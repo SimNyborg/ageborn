@@ -57,6 +57,9 @@ Brief: `docs/art-round/polish-1.md`; shared rules: `docs/art-round/COMMON.md`. T
   8208: ui-budget, memory.spec) and `dist10b` (the final tree: hud.spec); scratch `S/polish/j10/`, shots
   `S/polish/shots10/`, boards `S/polish/boards10/`. `main-ipy06f` c42faf0 merged before the last runs (da7ca65).
   **Job 10 done 12:12 UTC**; servers stopped by PID.
+- **Job 11** (2026-12-24, from 12:15 UTC; `orch-check` a4d632b merged, 060d4f0): four follow-ups for the release after
+  R2, section 15. The before tree `S/polish/before11` and its build `S/polish/dist11-before` (on 8208), the worktree on
+  8206; scratch `S/polish/j11/`, boards `S/polish/boards11/`. Light probes only while R2 was being verified.
 
 ## 1. Fonts (T-U1)
 
@@ -1010,6 +1013,58 @@ the names' title case. By method (10): one method, a word dropped or cut to the 
 its weapon goes by the weapon (Sling, Belly Bow, Longbow, Crossbow, Harpoon, Lance), as players call such units.
 "Sergeant" now stands for a Medieval and a Modern card, as "Grenadier" does for a Gunpowder and a Modern one (job 9):
 a deck is one age, so they never share a tray. Seen in the set (2): the trays below.
+
+## 15. Job 11: a long list's portraits, the left cluster on notched iPhones, T-R4, the tray's tap
+
+The orchestrator's job 11: four follow-ups for the release after R2, in order.
+
+### Item 1: the Collection asks only for the portraits near its screen (3340669)
+
+A 3x iPhone held about 30 MB of portraits in the Collection, because every tile asked for its full measured size as
+soon as it mounted. Now a tile in a scrolled list (`usePortraitPx(..., near)`, used by `CardArt`) watches its
+scroller (the nearest scrolling ancestor, `.ui-screen__body` here) with two IntersectionObservers: within two screens
+(a 200 % margin) it asks for a 48 px preview, within half a screen (50 %) for its measured size. The tiles further away
+get their previews one or two at a time while the page is idle (`requestIdleCallback`, or a 60 ms timer in Safari),
+so a long fling meets previews rather than empty frames. A tile shows the same picture at any size while another size
+loads, so a preview is replaced in place.
+
+Settled memory at 844 x 390 on 3x (`S/polish/j11/settle.mjs`, the encodes counted at the canvas): before (a4d632b)
+272 portraits at full size, 29,137 KB; after, 2 s after opening 16 at full size (2,100 KB) and 57 previews, at 20 s
+16 at full size and 265 previews (1,662 KB): about 3.8 MB in all, 87 % less.
+
+### Item 2: the left cluster on notched iPhones, and one rule for the round labels (260b9bd)
+
+**The housing.** In landscape the iPhone X to 12 (insets 44-50 a side) has its housing at mid-height, about
+`inset - 14` px deep and 210-226 px long, so it reaches 6-40 px down into the tray's top corners: at 812 x 375 it covered
+the gold counter's coin (x 19-32) and the "A" of "Army" (job 10's finding). Moving the text clear needed about 13-19 px
+that the gold row did not have: it held the coin, the gold, the income and, under them, the army counter, and four
+digits with the top income ("1240 +15.5/s", Overdrive with both income picks) already ran past the pill at 812 and 844
+without any notch. Taking the room from the cards would have pushed their name box under the 39 px every name is
+fitted to.
+
+**The change** (Tray.tsx, Stance.tsx, hud.css):
+- The gold counter holds the gold and, under its digits, the income (18 px and 12 px on phones; 22 px and 13 px on
+  desktops, where the pill had room to spare). Four digits fit inside the pill's padding on every phone (3-21 px to
+  spare); on the 12 mini, whose housing is the deepest (insets 50), they reach 3 px into the pill's right padding.
+- On a notched iPhone the gold starts 2 px past the housing (`--hud-notch`: `inset - 14` for insets 40-55, else 0;
+  the pill's face still runs under the housing). Safari reports the same inset on both sides whichever way the phone
+  is held, so the rule holds either way; the Dynamic Island (59-62) ends above the tray. At the right end, the outer
+  power ring's top-right arc meets the rounded housing only at its edge (`S/polish/j11/notch0/*-R.png`).
+- The army counter ("Army 44/60") is a badge set into the top of the stance's frame, like a legend: DESIGN A9.2 lists
+  it with the stance (item 3), and A16.1 names this very move ("the Army counter becomes a badge on the stance flag").
+  It arrives with the stance (the same tutorial beat), sits inside the tray, and turns red at the cap.
+
+**The round labels.** At 812 x 375, 800 x 360 and 667 x 375 the round buttons are 44 px and "Council" (37 px at the
+11 px floor) needed a pixel more than its button gave, so it gave way to its icon while Evolve kept its label. One rule
+now: a rim label may reach a pixel past its button (`rimLabelAvail`, with 2 px tags on phones, which keeps 2 px between
+two such labels on buttons 4 px apart), and the pair shows or hides together (`:has` in hud.css), never one bare beside
+one labelled. Both now show at every size; with a label made too wide on purpose both give way
+(`S/polish/j11/notch5/`).
+
+**Boards** (`S/polish/boards11/`; the widest state: four digits, the top income, a full army):
+- `cluster-wide.png`: the left cluster before and after at 1280 x 720, 800 x 360, 812 x 375 (insets 44) and
+  844 x 390 (insets 47), the housing drawn in red.
+- `stance-wide.png`: the stance and the army badge, the same sizes.
 
 ## Checks
 

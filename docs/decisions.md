@@ -4076,3 +4076,25 @@ The orchestrator's job 10 and its addition (both blocking R2). Report: `docs/art
   here with the face held back); the cache now counts finished font loads.
 - **800 x 360 now shows names too**: its 40 px box fits every name, so the all-or-none rule shows them; 667 x 375
   (21 px) shows none.
+
+## A long list's portraits, and the left cluster on notched iPhones (Track POLISH, job 11; 2026-12-24)
+
+The orchestrator's job 11 (follow-ups for the release after R2). Report: `docs/art-round/reports/polish.md`, section 15.
+- **A long list asks only for the portraits near its screen** (item 1): a card tile in a scrolled list (the
+  Collection) asks for a 48 px preview once it is within two screens of its scroller's view, and for its measured size
+  within half a screen; tiles further away get their previews one or two at a time while the page is idle. At
+  844 x 390 on a 3x phone the Collection's portraits drop from 29.1 MB to about 3.8 MB once settled (the 16 tiles in
+  view at full size, the rest as previews).
+- **The gold counter clears a notched iPhone's housing** (item 2): in landscape the iPhone X to 12 (insets 44-50 a
+  side) has its housing about `inset - 14` px deep at mid-height and 210-226 px long, so it reaches 6-40 px down into
+  the tray's top corners and covered the gold counter's coin and the "A" of "Army". The gold now starts 2 px past it
+  (`--hud-notch` in hud.css). Safari reports the same inset on both sides whichever way the phone is held, so the rule
+  holds on both; the Dynamic Island (59-62) ends above the tray and gets none.
+- **The gold counter holds the gold and, under its digits, the income**: four digits and the top income ("1240",
+  "+15.5/s") ran past the pill at 812 and 844 before, and could not fit beside the housing at all.
+- **The army counter is a badge on the stance** (DESIGN A9.2 item 3 and A16.1 put it with the stance, "a badge on the
+  stance flag"): a small plate set into the top of the stance's frame like a legend, inside the tray. It arrives with
+  the stance (the same tutorial beat) and turns red at the cap.
+- **The Council and Evolve labels show or hide as a pair**: a rim label may reach a pixel past its button (2 px tags
+  on phones), so "Council" (37 px at the 11 px floor) fits the 44 px buttons at 812 x 375, 800 x 360 and 667 x 375,
+  where it gave way alone before; when either label cannot fit, both give way to their icons.
