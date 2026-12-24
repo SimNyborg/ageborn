@@ -130,3 +130,11 @@ The town and the headland work now. At phone 1x the town reads as a packed Aegea
 2. The second island, on the right, with its small temple, is still a smooth pale cream dome with a flat lip. At phone M and R it reads as a dune or a meringue on the sea (round 0 item 3; the audit's #3 for this island). Fix: give it an irregular rocky outline at its haze value: a shoulder or saddle, a low cliff toward the viewer with a few vertical joints, a slightly widening foot and a thin foam line. It can stay pale and hazy, as long as its silhouette reads as rock.
 
 Nit (fold in, no re-review): the scrub on the headland's lower left slope is a short row of small pale-green ovals. Scatter it in patches of their own sizes, or leave it out.
+
+## bronze.bronze_city_siege round 2: FIX
+
+The city and its value work now. The walls are a battered mud-brick curtain on a stone socle, with rectangular towers of their own sizes. The gate sits between the two biggest towers. The smoke columns and the pall darken the sky over the city, so the walls stand against them. The wooden horse reads as a carved horse on a big-wheeled sledge, and the camp frames the lane. One thing still makes no sense at game scale:
+
+1. The ram's tortoise points at the camp tent beside it. The A-frame is turned so that its gable and the ram's bronze head face down and to the right, straight into the small tent's door a few lu away, not toward the city gate. At phone L and M the skewed hide roof beside that tent reads as a second, bigger tent, with a pole poking into its neighbour. Fix: aim the shed at the gate. Turn it so its front, with the ram's head, faces up the plain toward the city: we see its rear gable and one long side in three-quarter view, with the ridge rising toward the gate. Move the small tent clear of its nose, and let two or three of its solid wheels show under the eave, so it reads as a vehicle and not a tent.
+
+Nit (fold in, no re-review): the relieving triangle over the gate reads as a pale pyramid at 1x. Cut the two lions as a darker relief on a lighter slab, or give the lintel a dark shadow line, so the gate reads as the city's focal point.
