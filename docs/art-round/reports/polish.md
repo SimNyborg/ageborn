@@ -59,7 +59,9 @@ Brief: `docs/art-round/polish-1.md`; shared rules: `docs/art-round/COMMON.md`. T
   **Job 10 done 12:12 UTC**; servers stopped by PID.
 - **Job 11** (2026-12-24, from 12:15 UTC; `orch-check` a4d632b merged, 060d4f0): four follow-ups for the release after
   R2, section 15. The before tree `S/polish/before11` and its build `S/polish/dist11-before` (on 8208), the worktree on
-  8206; scratch `S/polish/j11/`, boards `S/polish/boards11/`. Light probes only while R2 was being verified.
+  8206; scratch `S/polish/j11/`, boards `S/polish/boards11/`. Light probes only while R2 was being verified; the
+  e2e runs and the scroll proof once the machine was quiet (load 1-2). The production builds `S/polish/dist11d` (the
+  tree, on 8207) and `dist11-before` (on 8208). **Job 11 done 14:30 UTC**; servers stopped by PID.
 
 ## 1. Fonts (T-U1)
 
@@ -1247,6 +1249,17 @@ old code opened the tip and trained nothing; the new code trains and closes the 
   fails it the same way at the same load: round 3 alone, the two builds in turn at a load of 22-25, c42faf0 failed twice
   and passed once (at 18), job 10's build failed three times and passed once (peak 449 MB), so it is the machine, not
   this job. The portraits' data URLs and the DOM's images are not in the hook's count ("What it costs" above).
+- **Job 11** (through `heavy.sh`; the scroll proof through `quiet.sh`; the machine quiet, load 1-2, from 13:40 UTC).
+  `npm run typecheck` and `npm run lint` (the whole tree) pass. The whole unit suite: 430 files, **9,686 passed** and 2
+  skipped (new: `trayPress.test.tsx`, the late-frame tap; `heldByEvents` in `model.test.ts`; the frame budget and the
+  near tile in `portraitPx.test.tsx`; the rim labels' room in `fit.test.ts`). **hud.spec** (Chromium, one worker, the
+  dev server): 24 passed after item 2 and **24 passed** after items 3 and 4 (with the new checks: both round labels at
+  every budget size, the pair rule at every size, the coin past the housing on the notched 812 and 844, the army badge
+  on the stance inside the tray). **power.spec, forts.spec, customize.spec** (the dev server): **20 passed**.
+  **boot, ux, onboarding** (the production build `dist11d`): **9 passed**. **ui-budget** (the whole spec, Chromium, 2
+  workers, a 120 s test timeout, `dist11d`, 14:13-14:24 UTC): **280 passed**. memory.spec was not run: the job changes
+  the Collection's portraits (less held) and the avatar's drawing, neither on the battles it measures. The scroll proof
+  and its numbers are in section 15 (item 1).
 
 ## Commits
 
@@ -1312,3 +1325,13 @@ old code opened the tip and trained nothing; the new code trains and closes the 
   sides (HUD's `hud.css`); bd07b38 the 39 px floor in the tests and hud.spec reading the tray's own fit; 0b3a4a0 the
   decisions and the report; da7ca65 the merge of `main-ipy06f` c42faf0; the commit carrying this version of the report:
   the checks.
+- (job 11, on `orch-check` a4d632b merged, 060d4f0) 3340669 a long list asks only for the portraits near its screen
+  (`portraitPx.ts`, `CardTile`, the test); 260b9bd the gold counter clear of a notched iPhone's housing, the army counter
+  a badge on the stance, the round labels as a pair (HUD's `Tray.tsx`, `Stance.tsx`, `Council.tsx`, `fit.ts`,
+  `hud.css`; hud.spec, fit.test); c43851c ui-plan 4.7, the decisions entry, this section's first part; e3cb40d the
+  General's avatar to the troops' rule and head kit (the renderer, the features, the complexions, the line weight, the
+  style page); b351f2c the starter hats and tops of the Carbineer, the Trench Raider and the Javelineer; 573e324 the
+  eye pieces and the Result's stage (the victory art and scenes: the line, the peeking and dizzy eyes); 92318a0 T-R4's
+  docs; d37472d tap or hold from the events' timestamps (HUD's `model.ts`, `Tray.tsx`, `FortButton.tsx`,
+  `PowerButton.tsx`, the tests); 1babb69 item 4's report; c087362 the per-frame budget for a list's portrait starts;
+  92edd38 the scroll proof's report and the cache request; the commit carrying this version of the report: the checks.
