@@ -1191,6 +1191,55 @@ match each other.
 - the CPU x1 numbers hold.
 The evidence is one `quiet.sh` run of `S/polish/tools/slow4b_r3.sh` (three builds) and `S/polish/tools/ship_x1.sh`.
 
+**On again, on the preview sheets** (6890a10 merges SIG-ART's `portrait-sheet` b1eb2d1; 11a9a6b):
+- a list tile's 48 px preview asks for `preview: true`, so the provider draws it from two WebP sheets, two decodes
+  for the whole list;
+- `LIST_PORTRAITS_LAZY` is on;
+- `PORTRAIT_FLING_PX_S` is 100 px/s, so the full sizes wait through a steady reading scroll and the tiles sharpen
+  where it slows. With 2000 px/s, SIG-ART measured the 4x case at 3.2 fps with 45 of 100 frames bare.
+
+REVIEW's ship gate, one `quiet.sh` run, 22:48-23:00 UTC at load 3-5 (`S/polish/tools/gate_r3.sh`, log
+`S/polish/logs/j11-gate.log`). The slow phone first: the game's Collection at 844 x 390 on 3x, CPU x4, 300 px/s down
+from the first portrait and back:
+
+| | 11a9a6b (lazy, the sheets) | b7effa3 (switch off) | R2 (a4d632b) |
+|---|---|---|---|
+| first portrait after the album tap | 1.50 s (12 drawn) | 17.6 s (all drawn) | 15.3 s (all drawn) |
+| down: fps, frames with a bare tile | 12.6, 0 | 16.9, 0 | 20.6, 0 |
+| bare tiles left at the end | 0 | 0 | 0 |
+| back: fps, bare frames | 13.9, 0 | 16.3, 0 | 21.0, 0 |
+| strings after the round trip | 74.8 MB | 95.8 MB | 95.8 MB |
+
+R2's opening took 4.3 s in the earlier slow-phone run and 15.3 s here, so the gate's "no later than R2" holds either
+way.
+
+At CPU x1, the opening from the list's mount (`open2.mjs`, medians of 3): first portrait 248 ms, every tile in view
+318 ms, all 272 drawn 1,030 ms (256 at 1 s), 53 fps over the first 3 s, 4 frames over 50 ms. With the switch off: 889
+ms, 2,755 ms, 3,175 ms, 7.7 fps and 19 frames.
+
+Flings and jumps (`coll.mjs`, the dev Collection; "glyph" frames show a tile without its art):
+
+| starting after the first portrait | 844 x 390, 3x | 1280 x 720, 2x |
+|---|---|---|
+| 0.3 s, 3000 px/s | no glyph frame, 35.5 fps | 5 frames with at most 6 tiles, 38.1 fps |
+| 0.3 s, a jump to the end | the view bare for 13 of 120 frames, all drawn within 2 s | 26 of 120 frames, all drawn within 2 s |
+| 1.6 s, 3000 px/s and a jump | none; 48.9 fps | none; 50.6 fps |
+| 2.6 s, 3000 px/s and a jump | none; 50.5 fps | none; 52.9 fps |
+| 2.6 s, 300 / 600 / 1500 px/s | none; 59.4 / 58.1 / 54.6 fps | 1500 px/s: none, 53.6 fps |
+
+The game's Collection at 300 px/s down and back, at CPU x1:
+
+| | 844 x 390, 3x: 11a9a6b | 844 x 390, 3x: switch off | 1280 x 720, 2x: 11a9a6b | 1280 x 720, 2x: switch off |
+|---|---|---|---|---|
+| blank frames, down / back | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| fps, down / back | 54.9 / 55.3 | 54.8 / 55.4 | 38.4 / 40.2 | 40.2 / 39.9 |
+| strings after the round trip | 74.0 MB | 95.8 MB | 75.2 MB | 93.1 MB |
+
+Holding the full sizes at 100 px/s means a steady reading scroll shows previews for the rows coming in: in the 300
+px/s scroll, 891 of 937 frames had a preview in view. The tiles sharpen once the scroll slows or stops. On a loaded
+machine after a 300 px/s scroll, the 6 previews left in view at 844 x 390 sharpened within 0.9 s, and 22 at 1280 x
+720 within 2.2 s.
+
 **SIG-ART's decode, tried and not shipping** (`portrait-decode` d6fd8c7, merged in scratch onto 020ce88; `quiet.sh`
 at load 0.3-1.8; `S/polish/tools/final_r3.sh`, log `S/polish/logs/j11-final-r3-d6fd.log`). At CPU x1 it brought every
 preview in about a second after the first portrait. At 4x CPU, SIG-ART measured REVIEW's case going from 22 frames with
