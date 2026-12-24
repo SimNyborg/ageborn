@@ -1,0 +1,170 @@
+{
+  "tool": "balance",
+  "title": "Ageborn balance matrix (DESIGN A2.14), signatures drop 1",
+  "createdAt": "2026-12-24T15:16:57.899Z",
+  "durationMs": 189422,
+  "params": {
+    "mode": "full",
+    "deck": 5,
+    "pairsPerCard": 1000,
+    "matchesPerCard": 2000,
+    "mirrorMatchesPerFormat": 0,
+    "cards": [
+      "brigand"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "ciBound": 3,
+    "contentHash": "8222bb3c",
+    "cardFormat": "w1.medieval",
+    "liveRows": true,
+    "signatures": 1
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 4000",
+      "verdict": "pass"
+    },
+    {
+      "id": "card.brigand",
+      "metric": "Win-rate delta, brigand (medieval common unit)",
+      "target": "estimate within ±3 points and its 95% CI within ±6, of 0 or of its live row (paired seeds)",
+      "value": "-9.3 pts [-11.4, -7.2]; live -0.6 pts [-2.7, 1.6]; drop − live -8.8 pts [-11.8, -5.7]",
+      "verdict": "fail"
+    },
+    {
+      "id": "info.damagePerGold",
+      "metric": "Damage per gold per card",
+      "target": "reported, not gated",
+      "value": "8 cards, see table",
+      "verdict": "info"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "mirrors": [],
+    "cards": [
+      {
+        "card": "brigand",
+        "age": "medieval",
+        "kind": "unit",
+        "rarity": "common",
+        "inBaseline": false,
+        "replaces": "footman",
+        "matches": 2000,
+        "winRatePct": 40.675,
+        "delta": {
+          "value": -9.325,
+          "lo": -11.447145713316846,
+          "hi": -7.202854286683151,
+          "n": 1000
+        },
+        "verdict": "fail",
+        "live": {
+          "delta": {
+            "value": -0.5749999999999977,
+            "lo": -2.708778507520436,
+            "hi": 1.5587785075204403,
+            "n": 1000
+          },
+          "diff": {
+            "value": -8.75,
+            "lo": -11.812897387608533,
+            "hi": -5.687102612391467,
+            "n": 1000
+          }
+        }
+      }
+    ],
+    "baseKill": [],
+    "powerCoverage": [],
+    "powerBudgets": [],
+    "damagePerGold": [
+      {
+        "card": "pikeman",
+        "age": "medieval",
+        "damage": 12968241.22,
+        "gold": 1905700,
+        "perGold": 6.804975190218817
+      },
+      {
+        "card": "footman",
+        "age": "medieval",
+        "damage": 10870828.46,
+        "gold": 1808250,
+        "perGold": 6.011795083644408
+      },
+      {
+        "card": "crossbow_nest",
+        "age": "medieval",
+        "damage": 1342122.6,
+        "gold": 230700,
+        "perGold": 5.81760988296489
+      },
+      {
+        "card": "brigand",
+        "age": "medieval",
+        "damage": 9940403.97,
+        "gold": 1933100,
+        "perGold": 5.142208871760385
+      },
+      {
+        "card": "destrier_knight",
+        "age": "medieval",
+        "damage": 10520169.4,
+        "gold": 2073450,
+        "perGold": 5.073751187634136
+      },
+      {
+        "card": "pitch_cauldron",
+        "age": "medieval",
+        "damage": 298788.78,
+        "gold": 73675,
+        "perGold": 4.055497522904649
+      },
+      {
+        "card": "longbowman",
+        "age": "medieval",
+        "damage": 5360550.5,
+        "gold": 1655025,
+        "perGold": 3.238954396459268
+      },
+      {
+        "card": "friar",
+        "age": "medieval",
+        "damage": 468440.81,
+        "gold": 374330,
+        "perGold": 1.2514113482755858
+      }
+    ],
+    "powerUse": [
+      {
+        "power": "arrow_storm",
+        "casts": 5874,
+        "unitsHitPerCast": 1.9046646237657474,
+        "killMean": 68.1622403813415,
+        "valuePerGold": 0.7088872999659483,
+        "zeroKillPct": 36.90840994211781
+      },
+      {
+        "power": "knights_charge",
+        "casts": 13901,
+        "unitsHitPerCast": 2.801165383785339,
+        "killMean": 102.87821020070498,
+        "valuePerGold": 1.3374167326091795,
+        "zeroKillPct": 15.380188475649234
+      }
+    ],
+    "matches": 4000,
+    "avgMatchMs": 187.75765220950035
+  }
+}

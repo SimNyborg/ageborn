@@ -1,0 +1,6 @@
+formations: 1/4000 (0%) 1 s, eta 5479 s   formations: 200/4000 (5%) 15 s, eta 291 s   formations: 400/4000 (10%) 26 s, eta 231 s   formations: 600/4000 (15%) 36 s, eta 204 s   formations: 800/4000 (20%) 47 s, eta 187 s   formations: 1000/4000 (25%) 57 s, eta 170 s   formations: 1200/4000 (30%) 68 s, eta 158 s   formations: 1400/4000 (35%) 79 s, eta 146 s   formations: 1600/4000 (40%) 89 s, eta 133 s   formations: 1800/4000 (45%) 99 s, eta 121 s   formations: 2000/4000 (50%) 110 s, eta 110 s   formations: 2200/4000 (55%) 120 s, eta 98 s   formations: 2400/4000 (60%) 130 s, eta 87 s   formations: 2600/4000 (65%) 139 s, eta 75 s   formations: 2800/4000 (70%) 149 s, eta 64 s   formations: 3000/4000 (75%) 158 s, eta 53 s   formations: 3200/4000 (80%) 168 s, eta 42 s   formations: 3400/4000 (85%) 178 s, eta 31 s   formations: 3600/4000 (90%) 187 s, eta 21 s   formations: 3800/4000 (95%) 196 s, eta 10 s   formations: 4000/4000 (100%) 205 s, eta 0 s   
+  PASS Matches that crashed: 0 of 4000 (target 0)
+  FAIL pack: its value to kennel_master (medieval, card row): 1.3 pts [0.3, 2.3] (target +2 to +8 points)
+  info pack: mean value over its 1 cards: 1.3 points (target reported, not gated)
+formations: 1 pass, 1 fail, 0 skipped, 1 info
+report: reports/sig1-release/g6.medieval.pack/formations.md

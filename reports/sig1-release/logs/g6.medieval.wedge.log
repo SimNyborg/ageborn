@@ -1,0 +1,9 @@
+formations: 1/4000 (0%) 1 s, eta 5967 s   formations: 200/4000 (5%) 15 s, eta 277 s   formations: 400/4000 (10%) 24 s, eta 218 s   formations: 600/4000 (15%) 34 s, eta 194 s   formations: 800/4000 (20%) 44 s, eta 175 s   formations: 1000/4000 (25%) 53 s, eta 159 s   formations: 1200/4000 (30%) 62 s, eta 145 s   formations: 1400/4000 (35%) 73 s, eta 135 s   formations: 1600/4000 (40%) 85 s, eta 127 s   formations: 1800/4000 (45%) 97 s, eta 118 s   formations: 2000/4000 (50%) 108 s, eta 108 s   formations: 2200/4000 (55%) 118 s, eta 96 s   formations: 2400/4000 (60%) 127 s, eta 85 s   formations: 2600/4000 (65%) 139 s, eta 75 s   formations: 2800/4000 (70%) 149 s, eta 64 s   formations: 3000/4000 (75%) 159 s, eta 53 s   formations: 3200/4000 (80%) 168 s, eta 42 s   formations: 3400/4000 (85%) 177 s, eta 31 s   formations: 3600/4000 (90%) 187 s, eta 21 s   formations: 3800/4000 (95%) 196 s, eta 10 s   formations: 4000/4000 (100%) 206 s, eta 0 s   
+  PASS Matches that crashed: 0 of 4000 (target 0)
+  FAIL wedge: its value to destrier_knight (medieval, swap-out row vs greatsword_knight): -0.1 pts [-0.7, 0.4] (target +2 to +8 points)
+  info wedge: mean value over its 1 cards: -0.1 points (target reported, not gated)
+  info wedge (medieval): its value against squire_pair (neutral): 2.2 points (on 20.0%, off 17.8%) (target reported, not gated)
+  FAIL wedge (medieval): pikeman (braced) breaks it: value 5.3, cut -3.0 (target its value ≤ 0, or ≥ 5 points below the neutral 2.2)
+  FAIL wedge (medieval): longbowman (a slow) breaks it: value 1.6, cut 0.6 (target its value ≤ 0, or ≥ 5 points below the neutral 2.2)
+formations: 1 pass, 3 fail, 0 skipped, 2 info
+report: reports/sig1-release/g6.medieval.wedge/formations.md

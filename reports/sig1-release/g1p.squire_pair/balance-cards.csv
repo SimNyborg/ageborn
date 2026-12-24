@@ -1,0 +1,2 @@
+card,age,kind,rarity,in_baseline,replaces,matches,win_rate_pct,delta_pts,ci_lo,ci_hi,verdict
+squire_pair,medieval,unit,common,false,footman,2000,37.83,-12.18,-14.17,-10.18,fail

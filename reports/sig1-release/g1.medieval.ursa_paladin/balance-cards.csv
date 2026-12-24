@@ -1,0 +1,2 @@
+card,age,kind,rarity,in_baseline,replaces,matches,win_rate_pct,delta_pts,ci_lo,ci_hi,verdict
+ursa_paladin,medieval,unit,legendary,false,friar,2000,75.75,25.75,23.88,27.62,pass
