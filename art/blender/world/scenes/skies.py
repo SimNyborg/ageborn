@@ -23,7 +23,7 @@ POLDER_B_FRONT = [(-96, 12, 20), (-62, 18, 28), (-18, 22, 34), (30, 20, 32), (74
 
 def polder(arr, f):
     """The Windmill Polder: a Dutch summer sky lit from the upper left. Cloud B, low and far, stands right behind the
-    gallery mill (back x 0-200 at the views where the mill shows): its sunlit flank is the strongest light in the
+    gallery mill (back x 250-480 at the views where the mill shows): its sunlit flank is the strongest light in the
     frame, so the mill's dark sails cut across it. The big tower A rides above it at lower contrast (desktop), C, D and
     E step down toward the horizon, a row of flat streaks of uneven length lies along it."""
     sky = sp.Sky(f, sun=(-0.6, 0.6, 0.53))
@@ -42,12 +42,12 @@ def polder(arr, f):
         sp.paint_heap(sky, lobes, base, base - h, tones, edge=0.05)
         sp.base_band(sky, x, base, w * 0.96, max(4.0, h * 0.1), tones[3], tones[2], seed=seed)
     # A (near, high: the desktop's tower over the mill), softer than B
-    lobes = sp.heap(230, -356, 420, 212, peaks=[(-0.22, 1.0, 0.3), (0.32, 0.62, 0.22), (-0.66, 0.5, 0.18)], seed=14, lean=0.08, r_top=0.12,
+    lobes = sp.heap(300, -356, 420, 212, peaks=[(-0.22, 1.0, 0.3), (0.32, 0.62, 0.22), (-0.66, 0.5, 0.18)], seed=14, lean=0.08, r_top=0.12,
                     r_bot=0.21, density=0.62)
     sp.paint_heap(sky, lobes, -356, -568, (0xE6EAEC, 0xD4DCE2, 0xB8C3CF, 0xA4B0BE))
-    sp.base_band(sky, 230, -356, 410, 18, 0xA2AEBD, 0xB4BFCB, seed=1)
+    sp.base_band(sky, 300, -356, 410, 18, 0xA2AEBD, 0xB4BFCB, seed=1)
     # B (low and far, right behind the mill): the brightest lit flank in the frame, a light underside
-    lobes = sp.heap(110, -220, 270, 90, peaks=[(-0.25, 1.0, 0.32), (0.3, 0.66, 0.26)], seed=15, lean=0.04, r_top=0.17, r_bot=0.28, density=0.64)
+    lobes = sp.heap(330, -220, 270, 90, peaks=[(-0.25, 1.0, 0.32), (0.3, 0.66, 0.26)], seed=15, lean=0.04, r_top=0.17, r_bot=0.28, density=0.64)
     sp.paint_heap(sky, lobes, -220, -310, (0xFFFFFC, 0xF1F3F4, 0xD9E0E6, 0xCFD7DF), edge=0.04)
-    sp.base_band(sky, 110, -220, 264, 7, 0xCDD5DE, 0xD9E0E6, seed=3)
+    sp.base_band(sky, 330, -220, 264, 7, 0xCDD5DE, 0xD9E0E6, seed=3)
     return sp.over_under(arr, sky.buf)

@@ -189,19 +189,19 @@
  "gunpowder.windmill_polder": {
   "rule": {
    "back.webp": 0.0,
-   "far.webp": 0.0006,
-   "mid.webp": 0.004,
-   "thumb.webp": 0.001
+   "far.webp": 0.0,
+   "mid.webp": 0.0013,
+   "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 2510,
-   "far.webp": 30420,
-   "layers.json": 2386,
-   "mid.webp": 38016,
-   "props.webp": 13456,
-   "thumb.webp": 4516
+   "back.webp": 12798,
+   "far.webp": 30106,
+   "layers.json": 2466,
+   "mid.webp": 36020,
+   "props.webp": 13936,
+   "thumb.webp": 6160
   },
-  "total": 91304
+  "total": 101486
  },
  "industrial.classic": {
   "rule": {

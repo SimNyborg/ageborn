@@ -789,20 +789,23 @@ WP = dict(
     # meadows: grass of a few greens, a hay meadow, a mown one
     hay=0x9EA46C, mown=0x8E9C64,
 )
-WP_SKY = {"top": "#5E8EC2", "bottom": "#E6ECEC", "horizon": "#F2F4F0", "cloudTint": "#FAFBF8", "celestial": "none",
+WP_SKY = {"top": "#7A9CC4", "bottom": "#E6ECEC", "horizon": "#F2F4F0", "cloudTint": "#FAFBF8", "celestial": "none",
           "sunAt": [180, -520, 36], "clouds": 0.0}
 WP_FAR_E = math.radians(8.0)
 WP_MID_E = math.radians(12.0)
 WP_LAND_Z = 40.0
-# far mills: x, y, height, radius, build: a post mill and a round tower mill on the left; on the right a molengang, four
-# drainage mills in a row along the far boezem, each farther back and smaller (clear of the village tower)
-WP_MILLS = ((110.0, 470.0, 66.0, 20.0, "post"), (290.0, 500.0, 84.0, 17.0, "round"), (1020.0, 560.0, 74.0, 20.0, "ground"),
+# far mills: x, y, height, radius, build: a post mill and a round tower mill on the left (clear of the gallery mill in the
+# desktop view); on the right a molengang, four drainage mills in a row along the far boezem, each farther back and
+# smaller (clear of the village tower)
+WP_MILLS = ((-60.0, 470.0, 66.0, 20.0, "post"), (120.0, 500.0, 84.0, 17.0, "round"), (1020.0, 560.0, 74.0, 20.0, "ground"),
             (1096.0, 600.0, 66.0, 18.0, "ground"), (1166.0, 640.0, 60.0, 16.0, "round"), (1232.0, 680.0, 54.0, 15.0, "ground"))
 # the hero (mid): x, y, ground z, height to the cap's foot, foot radius, the cap's turn (deg; the sails face the camera's
-# left, so the tail and its winding wheel show on the right), the sails' length. Placed so that at every phone pan it sits
-# left of the HUD's centre bar (at most a fifth of the width in at the leftmost camera), and sized so its top sail tip
-# stays under the side panel (screen y -287) and its lowest tip clears the stage's railing.
-WP_HERO = (15.0, 34.0, 40.0, 134.0, 34.0, 50.0, 95.0)
+# left, so the tail and its winding wheel show on the right), the sails' length. The phone's HUD bar covers the strip
+# down to screen y -205 at the game's default zoom (the mid strip is not shrunk there), so the top sail tip stays at
+# -198 at every pan; the mill stands at the dyke's foot on the road side, nearer than the bank, its brick foot behind the
+# lane's edge (it reads bigger for being cut by the foreground), the stage's railing just showing; its lowest sail tip
+# clears the railing.
+WP_HERO = (300.0, -16.0, 30.0, 99.0, 30.0, 50.0, 69.0)
 WP_CANAL = (100.0, 176.0, 38.2)         # far: the ringvaart's near and far edges (depth) and its water level
 WP_TOW = (184.0, 40.75)                 # far: the towpath's middle (depth) and its top
 WP_SIDE = (783.0, 817.0)                # far: the side canal's banks (x), from the towpath back to the town's canal
@@ -1057,7 +1060,7 @@ def wp_far(st, P):
             st.amb("emit", "fx.p.smoke", (x + w * 0.3, 486, zl + 44), rate=0.4, speed=8, scale=1.2, tint=0xE6E4DC, alpha=0.36, life=5200, drift=7)
         x += w
         k += 1
-    _, cwin = kit.church(pt, 560, 540, zl, 90, 40, 68, stone=WP["brick"], stone_dk=WP["brick_dk"], roof=WP["slate"], spire=WP["slate"], dark=WP["dark"])
+    _, cwin = kit.church(pt, 560, 540, zl, 90, 40, 62, stone=WP["brick"], stone_dk=WP["brick_dk"], roof=WP["slate"], spire=WP["slate"], dark=WP["dark"])
     wins.append(cwin)
     gtr, gtr2, gtt = pt.g(WP["willow"], outline=0.3), pt.g(WP["willow_dk"], outline=0.3), pt.g(WP["trunk"], outline=0.0)
     with kit.planted():
@@ -1216,7 +1219,7 @@ def _hero_mill(pt, st, x, y, z, h, r, yaw):
     its front to the sails' stock (the prop, at the returned hub); and at its back the tail pole with its struts down to
     the stage, where the winding wheel stands. Returns (hub, a window point)."""
     from mathutils import Matrix
-    hb = h * 0.3
+    hb = h * 0.24
     zs = z + hb
     rb, rt = r * 0.9, r * 0.5
     seg = 8
@@ -1466,6 +1469,8 @@ def wp_mid(st, P):
     rnd = random.Random(137)
     # the near bank: one continuous dyke slope from the lane up to the canal's edge, a gentle uneven crest
     def bank_z(x, y):
+        if y < 0.0:
+            return 30.0 + y * 0.3
         t = min(1.0, max(0.0, y / 56.0))
         crest = 41.0 + 1.1 * math.sin(x / 97.0 + 0.6) + 0.6 * math.sin(x / 41.0 + 2.1)
         z = 30.0 + (crest - 30.0) * (t * t * (3 - 2 * t))
@@ -1473,17 +1478,17 @@ def wp_mid(st, P):
             z = crest - (y - 56.0) * 1.1
         return z
     gb = pt.g(WP["near"], outline=0.0)
-    kit.terrain(gb, -300, 1700, -10, 62, bank_z, step_x=10.0, step_y=4.0)
+    kit.terrain(gb, -300, 1700, -44, 62, bank_z, step_x=10.0, step_y=4.0)
     G = kit.Ground(gb)
     gtu, gtu2 = pt.g(WP["near_lt"], outline=0.0), pt.g(WP["near_dk"], outline=0.0)
-    for k in range(100):                                 # tufts on the bank, in drifts
+    for k in range(64):                                  # tufts on the bank, in drifts
         x = rnd.uniform(-290, 1690)
         y = rnd.uniform(14, 54)
         z = bank_z(x, y)
         (gtu if k % 3 else gtu2).blob((x, y, z + 0.4), (rnd.uniform(2, 5), 1.6, rnd.uniform(0.8, 1.6)), p=2.2, cuts=1)
     # the timber revetment along the water, in stretches (a plank wall on posts), reeds where it gives way
     gpo, gpl = pt.g(WP["bark"], outline=0.3), pt.g(0x5A4A3C, outline=0.3)
-    reeds = ((-230, -170), (230, 270), (560, 700), (880, 1010), (1150, 1230))
+    reeds = ((-230, -170), (186, 234), (580, 700), (880, 1010), (1150, 1230))
     edges = [-300.0] + [v for ab in reeds for v in ab] + [1700.0]
     for a, b in zip(edges[0::2], edges[1::2]):
         x = a
@@ -1507,32 +1512,33 @@ def wp_mid(st, P):
     ghd = pt.g(WP["head"], outline=0.4)
     grod = pt.g(WP["rod"], outline=0.2)
     glf, glf2 = pt.g(WP["leaf"], outline=0.0), pt.g(WP["leaf_dk"], outline=0.0)
-    for k, (x, y, h, lean, age) in enumerate(((-152, 48, 29, 0.08, "old"), (-114, 50, 23, -0.06, "mature"), (-86, 47, 17, 0.1, "young"),
-                                              (118, 49, 28, 0.06, "old"), (156, 51, 21, -0.08, "mature"), (196, 48, 16, 0.08, "cut"),
-                                              (452, 49, 20, 0.05, "cut"), (494, 47, 25, -0.08, "mature"), (1100, 50, 18, 0.1, "young"),
-                                              (1146, 48, 15, -0.04, "cut"), (1300, 48, 28, -0.06, "old"), (1338, 51, 22, 0.08, "mature"))):
+    for k, (x, y, h, lean, age) in enumerate(((-152, 48, 19, 0.08, "old"), (-122, 50, 15, -0.06, "mature"), (-98, 47, 12, 0.1, "young"),
+                                              (138, 49, 19, 0.06, "old"), (166, 51, 15, -0.08, "mature"), (196, 48, 11, 0.08, "cut"),
+                                              (522, 49, 14, 0.05, "cut"), (546, 47, 17, -0.08, "mature"), (1100, 50, 13, 0.1, "young"),
+                                              (1136, 48, 11, -0.04, "cut"), (1300, 48, 19, -0.06, "old"), (1328, 51, 15, 0.08, "mature"))):
         _knotwilg(gbk, gbk2, grod, glf, glf2, x, y, G.at(x, y, 40.0) - 1, h, seed=820 + k, lean=lean, age=age, headg=ghd)
     # the white gate in the fence along the bank, the cattle's way down to the water
     gfe = pt.g(WP["wood"], outline=0.25)
-    for x in list(range(282, 326, 11)) + list(range(372, 424, 11)):
+    gx0 = 418.0                                          # the gate's hinge post
+    for x in list(range(374, int(gx0) - 2, 11)) + list(range(int(gx0) + 54, 506, 11)):
         z = bank_z(x, 40)
         gfe.capsule((x, 40, z - 1), (x, 40, z + 9), 0.6)
-    gfe.capsule((282, 40, bank_z(282, 40) + 7.5), (326, 40, bank_z(326, 40) + 7.5), 0.4)
-    gfe.capsule((372, 40, bank_z(372, 40) + 7.5), (424, 40, bank_z(424, 40) + 7.5), 0.4)
+    gfe.capsule((374, 40, bank_z(374, 40) + 7.5), (gx0, 40, bank_z(gx0, 40) + 7.5), 0.4)
+    gfe.capsule((gx0 + 42, 40, bank_z(gx0 + 42, 40) + 7.5), (506, 40, bank_z(506, 40) + 7.5), 0.4)
     gwg = pt.g(WP["white"], outline=0.4)
-    zg = bank_z(350, 40)
-    for gx in (328, 370):
+    zg = bank_z(gx0 + 21, 40)
+    for gx in (gx0, gx0 + 42):
         gwg.capsule((gx, 40, zg - 2), (gx, 40, zg + 13), 1.2)
         gwg.sphere((gx, 40, zg + 13.6), 1.5)
     for gz in (2.5, 6.0, 9.5):
-        gwg.capsule((330, 40, zg + gz), (368, 40, zg + gz + 0.8), 0.65)
-    gwg.capsule((330, 40, zg + 11.6), (368, 40, zg + 12.4), 0.8)
-    gwg.capsule((330, 40, zg + 1.5), (368, 40, zg + 11), 0.65)
+        gwg.capsule((gx0 + 2, 40, zg + gz), (gx0 + 40, 40, zg + gz + 0.8), 0.65)
+    gwg.capsule((gx0 + 2, 40, zg + 11.6), (gx0 + 40, 40, zg + 12.4), 0.8)
+    gwg.capsule((gx0 + 2, 40, zg + 1.5), (gx0 + 40, 40, zg + 11), 0.65)
     # a hay barrack on the right (the phone's right frame)
     _hooiberg(pt, 1256, 36, G.at(1256, 36, 40.0) - 1, 1.6, near=True)
     # cows on the dyke, each its own pose: grazing, lying, standing, a calf
     gcw, gck = pt.g(WP["cow"], outline=0.4), pt.g(WP["cow_dk"], outline=0.3)
-    for k, (x, y, fl, pose, s_) in enumerate(((392, 26, 1, "graze", 1.0), (566, 24, -1, "lie", 1.0), (612, 30, 1, "stand", 0.7), (1066, 28, -1, "graze", 1.0))):
+    for k, (x, y, fl, pose, s_) in enumerate(((178, 26, 1, "graze", 1.0), (640, 24, -1, "lie", 1.0), (684, 30, 1, "stand", 0.7), (1066, 28, -1, "graze", 1.0))):
         zb = bank_z(x, y)
         zc = zb + (6 if pose == "lie" else 10) * s_
         (gck if k == 2 else gcw).blob((x, y, zc), (9 * s_, 4 * s_, 5 * s_), p=2.4)
