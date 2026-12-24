@@ -47,3 +47,10 @@ how you applied it.
 5. The Nebula Shipyard: a yard where the Fleet's finned ships are built and serviced (slipways, cranes, scaffolds,
    half-built hulls with visible ribs), not a field of identical parked ships. Vary the ships' sizes and stages of
    build.
+
+## modern.classic round 1: FIX
+Much better than the freeze in every view: distinct buildings in districts, no tower on the water, an anchored bridge, a painted sky with no sun disc, a continuous near bank. The Art Deco tower is the tallest and darkest shape at phone L, M and R, on desktop and in Lite. Three fixes:
+1. (S2) The tower's needle touches the bottom edge of the war-progress bar at phone L, M and R: the beacon dot sits on the bar's outline. Lower the tower or shorten the needle so the tip ends at least 8 lu below the bar in all three views, with the stepped crown fully clear.
+2. (S2) The city's east end, just left of the bridge, is a box. Behind the last buildings stands a flat light-grey rectangle with nothing on it, and it ends in a straight vertical edge over the water. Below it the bridge's stone mole is two stacked pale blocks with a flat slanted top. End the city with buildings or a waterfront that steps down (a pier shed, a lower warehouse row, a quay wall), and let the haze behind the skyline fade out instead of ending in a cut. Give the mole a masonry face: a lit top, a shaded side and a waterline.
+3. (S2) Both near-bank trees use the same ball-lobe crown (kit.tree; your own open item), so they read as two copies of one bush of balls. The small trees on the far hills right of the bridge are lollipops (a ball on a stick). Give the near bank one or two species with their own silhouette that suit a harbour city, such as a plane tree with a broken, layered crown, or street trees of different sizes. Make the far-hill trees small irregular clumps.
+4. (nit) At phone M the middle tree's dark crown sits beside the tower's base at the same value. Move that tree away from the tower or lift its value one step, so the tower stays the darkest tall shape.
