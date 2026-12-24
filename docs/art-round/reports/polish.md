@@ -1026,9 +1026,9 @@ A 3x iPhone held about 30 MB of portraits in the Collection, because every tile 
 soon as it mounted. Now a tile in a scrolled list (`usePortraitPx(..., near)`, used by `CardArt`) watches its
 scroller (the nearest scrolling ancestor, `.ui-screen__body` here) with two IntersectionObservers: within two screens
 (a 200 % margin) it asks for a 48 px preview, within half a screen (50 %) for its measured size. The tiles further away
-get their previews one or two at a time while the page is idle (`requestIdleCallback`, or a 60 ms timer in Safari),
-so a long fling meets previews rather than empty frames. A tile shows the same picture at any size while another size
-loads, so a preview is replaced in place.
+got their previews one or two at a time while the page was idle (`requestIdleCallback`, or a 60 ms timer in Safari);
+REVIEW's R3 check replaced that: every tile now asks for its preview as it mounts (below). A tile shows the same
+picture at another size while a size loads, so a preview is replaced in place.
 
 Settled memory at 844 x 390 on 3x (`S/polish/j11/settle.mjs`, the encodes counted at the canvas): before (a4d632b)
 272 portraits at full size, 29,137 KB; after, 2 s after opening 16 at full size (2,100 KB) and 57 previews, at 20 s
@@ -1058,6 +1058,73 @@ and none once the idle previews have run (about 20 s). One more cost, for the vi
 whole list draws every tile's full size, and the provider's portrait cache keeps each (about 22.9 MB after a scroll
 to the end), so the saving holds for the screens a player has not scrolled to. A bound on that cache is requested
 (`docs/requests/polish-portrait-cache-bound.md`).
+
+### REVIEW's R3 check of item 1 (S2), and the UI side of the cache bound
+
+REVIEW's early R3 verdict asked three things of item 1:
+- every tile's 48 px preview within about a second of opening, so a hard fling meets previews and never bare tiles;
+- no full size started while the list moves faster than about 2000 px/s;
+- with SIG-ART's byte-bounded provider cache (e48d388, merged as 9128ec4), the UI side bounded too.
+
+The scroll proof above started its scrolls 0.6 s after its wait, so "from 2 s" there means 2.6 s after the first
+portrait showed. Below, every time says what it counts from.
+
+**What changed** (all in `src/ui/components/portraitPx.ts` and `kit.ts` unless named):
+- **Every tile asks for its preview as it mounts** (8a50c0e). The tiles within two screens of the view jump the line,
+  and a near-line start is skipped once its tile has left the zone (4a6b7b0): a fling's passed tiles wait in list
+  order. The idle-time previews are gone.
+- **No full size while flung** (8a50c0e). A full size waits while the scroller moves faster than 2000 px/s. The speed
+  is smoothed over the scroller's own scroll events and reads 0 after 120 ms without one, so the tiles where a fling
+  comes to rest start at once.
+- **The frame ration** (4a6b7b0): the full sizes about to show go first, 2 a frame, then up to 8 previews. Two other
+  ways were measured and dropped:
+  - a separate allowance of 12 previews beside the full sizes (8a50c0e) finished the previews no sooner (2.01 against
+    2.05 s from the list's mount). It drew the view later (533 against 338 ms), with more frames over 100 ms in the
+    first 3 s (10 against 4);
+  - at most 6 previews in flight ran the opening at 53 fps, but the previews took 2.3 s and early flings outran them.
+- **The UI's caches within byte bounds** (8fa0b90): full sizes 8 MB, previews 4 MB apart, so a run of full sizes
+  never pushes the previews out, and the latest of each picture 4 MB.
+- **A far tile goes back to its preview** (8fa0b90, 244aab5). Two screens away, a tile on its full size goes back to
+  its 48 px preview. `usePortrait`'s `release` lets go of the replaced size in the kit, and in the provider through
+  `dropPortrait`. That is duck-typed and passed through the screens' environment (`context.tsx`, `ScreenHost.tsx`),
+  `MetaHost.tsx` and the dev screens page. The tile asks for its full size again once it is about to show.
+- **One observer per scroller, one zone per tile** (e834bf4). Every tile kept watching both zones and cost the
+  300 px/s scroll 40 fps against 53. Now each scroller and margin has one IntersectionObserver, and a tile is watched
+  only for what it waits for:
+  - until its preview, whether it is near;
+  - on its preview, whether it is about to show;
+  - on its full size, whether it is two screens away.
+- **Never bare while a size loads** (e834bf4). The meanwhile picture is the latest shown, else the preview, else what
+  the tile shows now. The latest-of-each-picture cache could have let a preview go: one back pass showed a tile
+  without its art for a frame.
+
+**Why not "within a second" from the UI side.** A Chromium trace of the Collection's first 2.5 s at 844 x 390 on 3x
+(`S/polish/j11/trace.mjs`): the main thread was busy for 1,768 ms, and 648 ms of it went to "Decode Image" (736
+slices). Every portrait, preview or full size, decoded its card's two 320 px stills on the main thread. So a preview
+costs nearly what a full size costs, and the previews were in about 2.0 s after the list mounted at desktop speed,
+however they were paced. The fix is the visuals' (`docs/requests/polish-portrait-still-decode.md`): SIG-ART decodes
+the stills off the main thread (its commit merges into polish for the combined re-proof below).
+
+**The UI side's bound, before SIG-ART's decode** (e834bf4 against 9128ec4, the provider's bound alone). The game's
+Collection, 300 px/s to the end and back to the top (SIG-ART's script with the memory read after a forced collection,
+`S/polish/j11/scroll2.mjs`; `quiet.sh`; log `S/polish/logs/j11-scroll2-k.log`). "Blank" counts the frames with a tile
+on screen without its art. "Strings" is CDP's `backingStorageSize`. A portrait's data URL is an external string:
+holding 510,448 bytes of data URLs leaves `usedSize` flat and raises `backingStorageSize` by exactly that much. So the
+heap of about 44 MB read before (`usedSize`) never saw the portraits.
+
+| | e834bf4 (the UI's bound) | 9128ec4 (the provider's bound alone) |
+|---|---|---|
+| 844 x 390, 3x: blank frames, down / back | 0 / 0 | 0 / 0 |
+| fps, down / back | 51.0 / 52.4 | 51.8 / 55.3 |
+| the provider's portraits after the round trip | 5.06 MB (476 dropped) | 23.99 MB (195 evicted) |
+| strings after the round trip (opening: 73.9 MB) | 78.62 MB | 97.34 MB |
+| 1280 x 720, 2x: blank frames, down / back | 0 / 0 | 0 / 0 |
+| fps, down / back | 30.7 / 31.6 | 31.8 / 37.4 |
+| the provider's portraits after the round trip | 7.56 MB (408 dropped) | 23.97 MB (3 evicted) |
+| strings after the round trip (opening: 75.0 MB) | 80.88 MB | 94.55 MB |
+
+The way back draws again the full sizes the bound let go of, which costs some frames at 1280 x 720. The combined
+re-proof with SIG-ART's decode follows.
 
 ### Item 2: the left cluster on notched iPhones, and one rule for the round labels (260b9bd)
 
