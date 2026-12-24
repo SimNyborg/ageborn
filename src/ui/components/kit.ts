@@ -173,6 +173,11 @@ interface Shown {
   url: string;
 }
 
+/** The same picture at another size, to show while the asked one loads: the latest shown, else its preview. */
+function meanwhile(picture: string): string | undefined {
+  return latestPortrait.get(picture) ?? previewCache.peek(`${picture}|${PORTRAIT_PREVIEW_PX}`);
+}
+
 function letGo(s: Shown, drop: DropPortraitFn | undefined): void {
   const c = cacheFor(s.size);
   if (c.peek(s.key) === s.url) c.delete(s.key);
@@ -203,7 +208,7 @@ export function usePortrait(
   const side = o.side ?? 0;
   const picture = card ? `${card}|${skin ?? ''}|${foil}|${plate ? 1 : 0}|${side}` : '';
   const key = picture && o.size > 0 ? `${picture}|${o.size}` : '';
-  const [url, setUrl] = useState<string | null>(() => (key ? cacheFor(o.size).get(key) : undefined) ?? (picture ? latestPortrait.get(picture) : undefined) ?? null);
+  const [url, setUrl] = useState<string | null>(() => (key ? cacheFor(o.size).get(key) : undefined) ?? (picture ? meanwhile(picture) : undefined) ?? null);
   useEffect(() => {
     if (!portrait || !card) {
       setUrl(null);
@@ -230,7 +235,9 @@ export function usePortrait(
       show(hit);
       return;
     }
-    setUrl(latestPortrait.get(picture) ?? null);
+    // meanwhile the same picture at another size (never a bare tile while a size loads): the latest shown, else its
+    // preview, else what this card shows now
+    setUrl(meanwhile(picture) ?? (shown.current?.picture === picture ? shown.current.url : null));
     if (!key) return;
     let live = true;
     portrait(req).then(

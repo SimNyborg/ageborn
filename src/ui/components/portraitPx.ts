@@ -153,6 +153,36 @@ function trackList(view: Window, root: HTMLElement | null): object {
   return target;
 }
 
+/**
+ * One IntersectionObserver per scroller and margin, shared by its tiles: the Collection's 272 tiles used to make two
+ * each, and every observer costs the browser work on every frame of a scroll. Reports to `cb` whether `el` is within
+ * `margin` of the scroller's view; returns the stop function.
+ */
+const sharedWatch = new WeakMap<object, Map<string, { io: IntersectionObserver; subs: Map<Element, (hit: boolean) => void> }>>();
+function watchWithin(view: Window & typeof globalThis, root: HTMLElement | null, margin: string, el: HTMLElement, cb: (hit: boolean) => void): () => void {
+  const scope: object = root ?? view;
+  let byMargin = sharedWatch.get(scope);
+  if (!byMargin) {
+    byMargin = new Map();
+    sharedWatch.set(scope, byMargin);
+  }
+  let w = byMargin.get(margin);
+  if (!w) {
+    const subs = new Map<Element, (hit: boolean) => void>();
+    // entries arrive in order, so a target's last entry in a batch is its state now
+    const io = new view.IntersectionObserver((entries) => entries.forEach((e) => subs.get(e.target)?.(e.isIntersecting)), { root, rootMargin: margin });
+    w = { io, subs };
+    byMargin.set(margin, w);
+  }
+  const shared = w;
+  shared.subs.set(el, cb);
+  shared.io.observe(el);
+  return () => {
+    if (shared.subs.get(el) === cb) shared.subs.delete(el);
+    shared.io.unobserve(el);
+  };
+}
+
 /** The nearest ancestor that scrolls (overflow auto, scroll or overlay on either axis), or null for the page itself. */
 export function scrollParent(el: HTMLElement): HTMLElement | null {
   const view = el.ownerDocument?.defaultView;
@@ -194,6 +224,7 @@ export function watchPortraitBox(el: HTMLElement, fallback: number, fit: Portrai
     return () => undefined;
   }
   if (near && typeof view.IntersectionObserver !== 'undefined') {
+    const win = view;
     const root = scrollParent(el);
     const list = trackList(view, root);
     let stop: (() => void) | null = null;
@@ -202,11 +233,33 @@ export function watchPortraitBox(el: HTMLElement, fallback: number, fit: Portrai
     let inShow = false;
     let fullQueued = false;
     let dead = false;
+    // A tile is watched for what it waits for, one zone at a time where it can be (every watched tile costs the
+    // browser work on every frame of a scroll): until its preview, whether it is near the view (its turn); on its
+    // preview, whether it is about to show (its full size); on its full size, whether it is two screens away (back to
+    // the preview).
+    let unNear: (() => void) | null = null;
+    let unShow: (() => void) | null = null;
+    const watchNear = (on: boolean): void => {
+      if (on && !unNear) unNear = watchWithin(view, root, PORTRAIT_NEAR_MARGIN, el, onNear);
+      else if (!on && unNear) {
+        unNear();
+        unNear = null;
+      }
+    };
+    const watchShow = (on: boolean): void => {
+      if (on && !unShow) unShow = watchWithin(view, root, PORTRAIT_SHOW_MARGIN, el, onShow);
+      else if (!on && unShow) {
+        unShow();
+        unShow = null;
+        inShow = false;
+      }
+    };
     const preview: Job = {
       run: () => {
         if (dead || previewed || stop) return 'skip';
         previewed = true;
         set(PORTRAIT_PREVIEW_PX);
+        watchNear(false);
         return 'done';
       },
     };
@@ -224,45 +277,42 @@ export function watchPortraitBox(el: HTMLElement, fallback: number, fit: Portrai
         if (listSpeed(list, nowOf(view)) > PORTRAIT_FLING_PX_S) return 'defer';
         fullQueued = false;
         stop = watchPortraitBox(el, fallback, fit, set);
+        watchShow(false);
+        watchNear(true);
         return 'done';
       },
     };
-    const last = (entries: readonly { isIntersecting: boolean }[]): boolean => entries[entries.length - 1]?.isIntersecting ?? false;
+    function onNear(hit: boolean): void {
+      isNear = hit;
+      if (isNear) {
+        if (!previewed && !stop) queueJob(win, nearPreviews, nearPreview);
+        return;
+      }
+      // two screens away, a tile on its full size goes back to its preview, so the full size can be let go of
+      // (`usePortrait`'s `release`); it asks again once it is about to show
+      if (stop) {
+        stop();
+        stop = null;
+        previewed = true;
+        set(PORTRAIT_PREVIEW_PX);
+        watchNear(false);
+        watchShow(true);
+      }
+    }
+    function onShow(hit: boolean): void {
+      inShow = hit;
+      if (!inShow || stop || fullQueued) return;
+      fullQueued = true;
+      queueJob(win, fullJobs, full);
+    }
     // every tile's preview as it mounts, in list order; the tiles near the view jump the line
     queueJob(view, previewJobs, preview);
-    const far = new view.IntersectionObserver(
-      (entries) => {
-        isNear = last(entries);
-        if (isNear) {
-          if (!previewed && !stop) queueJob(view, nearPreviews, nearPreview);
-          return;
-        }
-        // two screens away, a tile on its full size goes back to its preview, so the full size can be let go of
-        // (`usePortrait`'s `release`); it asks again once it is about to show
-        if (stop) {
-          stop();
-          stop = null;
-          previewed = true;
-          set(PORTRAIT_PREVIEW_PX);
-        }
-      },
-      { root, rootMargin: PORTRAIT_NEAR_MARGIN },
-    );
-    const show = new view.IntersectionObserver(
-      (entries) => {
-        inShow = last(entries);
-        if (!inShow || stop || fullQueued) return;
-        fullQueued = true;
-        queueJob(view, fullJobs, full);
-      },
-      { root, rootMargin: PORTRAIT_SHOW_MARGIN },
-    );
-    far.observe(el);
-    show.observe(el);
+    watchNear(true);
+    watchShow(true);
     return () => {
       dead = true;
-      far.disconnect();
-      show.disconnect();
+      watchNear(false);
+      watchShow(false);
       stop?.();
     };
   }

@@ -123,6 +123,7 @@ describe('watchPortraitBox: following the box', () => {
         ios.push(this);
       }
       observe(): void {}
+      unobserve(): void {}
       disconnect(): void {}
     }
     const frames: (() => void)[] = [];
@@ -140,7 +141,11 @@ describe('watchPortraitBox: following the box', () => {
         view['performance'] = { now: () => clock.now };
         view['scrollY'] = 0;
         watchPortraitBox(box.el, 72, 'cover', (px) => seen.push(px), true);
-        return { far: ios[ios.length - 2]!, show: ios[ios.length - 1]!, view };
+        // the list's shared observers report entries by target
+        const io = (o: { cb: (e: { isIntersecting: boolean }[]) => void }): { cb: (e: { isIntersecting: boolean }[]) => void } => ({
+          cb: (e) => o.cb(e.map((x) => ({ ...x, target: box.el }))),
+        });
+        return { far: io(ios[ios.length - 2]!), show: io(ios[ios.length - 1]!), view };
       },
     };
   }
