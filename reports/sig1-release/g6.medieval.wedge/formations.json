@@ -1,0 +1,127 @@
+{
+  "tool": "formations",
+  "title": "Formations, links on and off (DESIGN A18.17.14 G6), signatures drop 1",
+  "createdAt": "2026-12-24T09:42:58.578Z",
+  "durationMs": 281243,
+  "params": {
+    "mode": "full",
+    "pairsPerCard": 1000,
+    "matchesPerCard": 4000,
+    "formations": [
+      "wedge"
+    ],
+    "ages": [
+      "medieval"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "breakerSeeds": 5,
+    "forcedGroup": 3,
+    "contentHash": "01fd449e",
+    "signatures": 1
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 4000",
+      "verdict": "pass"
+    },
+    {
+      "id": "formation.wedge.destrier_knight",
+      "metric": "wedge: its value to destrier_knight (medieval, swap-out row vs greatsword_knight)",
+      "target": "+2 to +8 points",
+      "value": "-0.2 pts [-0.7, 0.4]",
+      "verdict": "fail"
+    },
+    {
+      "id": "info.formation.wedge.mean",
+      "metric": "wedge: mean value over its 1 cards",
+      "target": "reported, not gated",
+      "value": "-0.2 points",
+      "verdict": "info"
+    },
+    {
+      "id": "info.formation.wedge.medieval.neutral",
+      "metric": "wedge (medieval): its value against squire_pair (neutral)",
+      "target": "reported, not gated",
+      "value": "2.2 points (on 20.0%, off 17.8%)",
+      "verdict": "info"
+    },
+    {
+      "id": "formation.wedge.medieval.breaker.pikeman",
+      "metric": "wedge (medieval): pikeman (braced) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 2.2",
+      "value": "value 5.3, cut -3.0",
+      "verdict": "fail"
+    },
+    {
+      "id": "formation.wedge.medieval.breaker.longbowman",
+      "metric": "wedge (medieval): longbowman (a slow) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 2.2",
+      "value": "value 1.6, cut 0.6",
+      "verdict": "fail"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "members": [
+      {
+        "kind": "wedge",
+        "card": "destrier_knight",
+        "age": "medieval",
+        "row": "swap",
+        "standIn": "greatsword_knight",
+        "matches": 4000,
+        "value": {
+          "value": -0.17500000000000002,
+          "lo": -0.7359960006815826,
+          "hi": 0.38599600068158246,
+          "n": 1000
+        },
+        "exercised": true,
+        "forced": null
+      }
+    ],
+    "breakers": [
+      {
+        "kind": "wedge",
+        "age": "medieval",
+        "opponent": "squire_pair",
+        "what": "neutral",
+        "onBp": 1998,
+        "offBp": 1777,
+        "value": 2.21,
+        "cut": null
+      },
+      {
+        "kind": "wedge",
+        "age": "medieval",
+        "opponent": "pikeman",
+        "what": "braced",
+        "onBp": 1876,
+        "offBp": 1351,
+        "value": 5.25,
+        "cut": -3.04
+      },
+      {
+        "kind": "wedge",
+        "age": "medieval",
+        "opponent": "longbowman",
+        "what": "a slow",
+        "onBp": 8174,
+        "offBp": 8015,
+        "value": 1.59,
+        "cut": 0.6199999999999999
+      }
+    ],
+    "matches": 4000
+  }
+}

@@ -1,0 +1,8 @@
+formations: 1/4000 (0%) 2 s, eta 6622 s   formations: 200/4000 (5%) 18 s, eta 336 s   formations: 400/4000 (10%) 28 s, eta 256 s   formations: 600/4000 (15%) 39 s, eta 223 s   formations: 800/4000 (20%) 52 s, eta 206 s   formations: 1000/4000 (25%) 63 s, eta 189 s   formations: 1200/4000 (30%) 76 s, eta 176 s   formations: 1400/4000 (35%) 86 s, eta 160 s   formations: 1600/4000 (40%) 98 s, eta 148 s   formations: 1800/4000 (45%) 110 s, eta 135 s   formations: 2000/4000 (50%) 122 s, eta 122 s   formations: 2200/4000 (55%) 134 s, eta 110 s   formations: 2400/4000 (60%) 146 s, eta 98 s   formations: 2600/4000 (65%) 159 s, eta 86 s   formations: 2800/4000 (70%) 171 s, eta 73 s   formations: 3000/4000 (75%) 184 s, eta 61 s   formations: 3200/4000 (80%) 196 s, eta 49 s   formations: 3400/4000 (85%) 209 s, eta 37 s   formations: 3600/4000 (90%) 219 s, eta 24 s   formations: 3800/4000 (95%) 231 s, eta 12 s   formations: 4000/4000 (100%) 244 s, eta 0 s   
+  PASS Matches that crashed: 0 of 4000 (target 0)
+  PASS phalanx: its value to pikeman (medieval, swap-out row vs warhammer_sergeant): 3.6 pts [1.7, 5.5] (target +2 to +8 points)
+  info phalanx: mean value over its 1 cards: 3.6 points (target reported, not gated)
+  info phalanx (medieval): its value against destrier_knight (neutral): 0.0 points (on 75.0%, off 75.0%) (target reported, not gated)
+  PASS phalanx (medieval): yeoman_archer (arcs) breaks it: value 0.0, cut 0.0 (target its value ≤ 0, or ≥ 5 points below the neutral 0.0)
+formations: 3 pass, 0 fail, 0 skipped, 2 info
+report: reports/sig1-release/g6.medieval.phalanx/formations.md
