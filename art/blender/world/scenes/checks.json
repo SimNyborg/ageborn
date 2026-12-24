@@ -8,13 +8,13 @@
   },
   "sizes": {
    "back.webp": 9822,
-   "far.webp": 23936,
+   "far.webp": 23516,
    "layers.json": 2491,
    "mid.webp": 32512,
    "props.webp": 7846,
-   "thumb.webp": 4606
+   "thumb.webp": 4604
   },
-  "total": 81213
+  "total": 80791
  },
  "bronze.bronze_city_siege": {
   "rule": {

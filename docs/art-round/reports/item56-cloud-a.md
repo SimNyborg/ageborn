@@ -472,6 +472,19 @@ Nit: the row of small pale-green scrub ovals on the headland is left out (its ra
 moves).
 Sizes: total 81,213 B. No lint line. Guard tests 51/51.
 
+## REVIEW round 3 fixes
+
+Round 3 passed Siege of the Bronze City.
+
+### Aegean Harbour (`bronze.aegean_harbour`), round 3
+
+1. **The temple on a ridge point.** A level terrace (z 134) is cut into the second island's summit, 76 x 38 lu, wider
+   than the temple's platform turned by its yaw. Its uphill side is a cut rock face and its downhill end a retaining
+   face, both in the cliff's darker tone. The skyline runs flat under the temple before it falls away on both sides.
+   The island's terrain grid is finer (2 x 1.5 lu) and its smallest skyline wave is gone, so its slopes no longer step.
+
+Sizes: total 80,791 B. No lint line. Guard tests 51/51.
+
 ## Commits
 
 | Scene | First pass | REVIEW round 1 | REVIEW round 2 | Status |
@@ -480,8 +493,8 @@ Sizes: total 81,213 B. No lint line. Guard tests 51/51.
 | Hill Temples | `69e56cc9` | `360ef943` | | PASS (round 2) |
 | Glacier Valley | `6123633e` | `61011e91` | `da4cd434` | round 2 fixes pushed, awaiting review |
 | Sabre Savanna | `60372e47` | `0113b34c` | | PASS (round 2) |
-| Aegean Harbour | `4a88191d` | `44cf1bd1` | see the log | round 2 fixes pushed, awaiting review |
-| Siege of the Bronze City | `5c91b1d9` | `50550851` | see the log | round 2 fixes pushed, awaiting review |
+| Aegean Harbour | `4a88191d` | `44cf1bd1` | `919f9ceb` | round 3 fixes pushed (see the log), awaiting review |
+| Siege of the Bronze City | `5c91b1d9` | `50550851` | `574df11c` | PASS (round 3) |
 
 ## Scenes with no lint line (for STRICT)
 

@@ -842,11 +842,16 @@ def _ah_isle_z(x, y):
         return base
     yf = 392 + 4 * _wave(x * 1.5, 531)
     H = (60 * math.exp(-((u + 0.36) / 0.3) ** 2) + 40 * math.exp(-((u - 0.42) / 0.26) ** 2) + 14 * (1 - u * u)
-         + 8 * _wave(x * 2.6, 532) + 5 * _wave(x * 6.1, 533) + 7 * max(0.0, _wave(x * 4.2, 535)) ** 2) * min(1.0, (1 - abs(u)) * 4.0)
+         + 8 * _wave(x * 2.6, 532) + 3 * _wave(x * 4.4, 533) + 6 * max(0.0, _wave(x * 3.4, 535)) ** 2) * min(1.0, (1 - abs(u)) * 4.0)
     C = (22 + 6 * _wave(x * 3.1, 534)) * min(1.0, (1 - abs(u)) * 5.0)
     foot = 10.5 * _ss(yf - 9, yf - 3, y) * min(1.0, (1 - abs(u)) * 5.0)     # the foot: a rock shelf just above the water
     h = max(foot, min(H + 22, C * _ss(yf, yf + 2.5, y) + 1.3 * max(0.0, y - yf - 2.5)))
-    return base + h * (1 - _ss(480, 515, y))
+    z = base + h * (1 - _ss(480, 515, y))
+    if abs(x - 1150) < 38 and 432 < y < 470:
+        # (round 3 #1: the temple balanced on a ridge point) a level terrace cut into the summit, wider than the temple's
+        # platform: a cut rock face on its uphill side, a retaining face under its downhill end
+        z = 134.0
+    return z
 
 
 def _ah_house(pt, x, y, z, w, h, d, yaw, wall, seed, foot=None, windows="shutters", foot_color=None):
@@ -973,7 +978,7 @@ def ah_far(st, P):
     # 5. the second island on the right, lower and hazier so the sea reads between, with a small temple and houses
     gi, gi2 = pt.g(hz(AH["lime"], 0.22), outline=0.0), pt.g(hz(mixc(AH["lime_dk"], AH["dark"], 0.3), 0.22), outline=0.0)   # (round 2 #2) the cliff a step darker
     kit.terrain_split((gi, gi2), 960, 1500, 380, 530, _ah_isle_z,
-                      lambda x, y: 1 if abs(_ah_isle_z(x, y + 2) - _ah_isle_z(x, y - 2)) > 5 else 0, step_x=3.0, step_y=2.0, skirt=12.0)
+                      lambda x, y: 1 if abs(_ah_isle_z(x, y + 2) - _ah_isle_z(x, y - 2)) > 5 else 0, step_x=2.0, step_y=1.5, skirt=12.0)
     Gi = kit.Ground(gi, gi2)
     x = 990.0
     while x < 1450:
