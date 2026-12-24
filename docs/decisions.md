@@ -4167,3 +4167,20 @@ SIG-CONTENT's spec, approved by the coordinator. Report: `docs/signatures/report
   were 19-24 points harder on drop content than live. With the gate: Bronze L3 -8.5, Medieval L3 -2.6.
 - **Every other style applies at every tier.** Gating Kettle too cost Bronze L2 about 5 points, so his raiders and
   chargers stay.
+
+## Queue item 55, FACES: who wears the deep complexions (Track FACES; WP4 visuals art; 2026-12-24)
+
+- **The cast (approved by the orchestrator as proposed in `docs/art-round/reports/faces.md` section 9).** Three cards
+  in each human age from Stone to Modern move to umber, mahogany and ebony: Spear Hunter, Elk Chieftain, Bolas
+  Thrower; Hoplite, Cretan Archer, Standard Bearer; Squire Pair, Greatsword Knight, Friar; Highlander, Grand Marshal,
+  Hussar; Spark Scientist, Harpoon Gunner, Bomb Bowler; SMG Squad, Commando, the Behemoth Tank's commander (and the
+  Aurora Elk and Marble Hoplite skins with their units). Future and Cosmic keep their visors.
+- **Why these.** Every age then runs from porcelain to ebony with one card in each new tone, and its light and dark
+  shares hardly move. Each new tone lands on every head type, role and rarity and on three of the ages' leaders, so
+  deep skin is not tied to the rank and file, brutes, servants or outlaws; the Powder Monkey (a child powder
+  carrier), the Coal Miners, the Brigand and the Corsair were kept off the deepest tones for that reason. The
+  feature-by-complexion check passes in all six ages. None is a SIG-ART unit.
+- **Only the complexion changes; the kit follows it.** On a deep warm skin the open mouths (grit, yell, O, KO) take
+  the resting mouth's deeper dark, freckles keep the skin's own saturation, and a unit's own cheek or far-limb colour
+  is made from its skin (the Friar's and the Bolas Thrower's cheeks through `heads.rosy`, the Elk Chieftain's far arm
+  at 0.83 of it, the Spear Hunter's own mouth through `heads.mouth_col`). Every other complexion renders as before.

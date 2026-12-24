@@ -66,7 +66,7 @@ LOOK_RIM = IW.RIM_SOLDIER
 # the head (Track FACES, item 55 T-R2): the Industrial lean type with a long chin and sly half-lids, smirking: the
 # bomb bowler, a lean build
 HEAD_TYPE = H.card("industrial", "lean", hair=None, beard=None, moustache=None, jaw="long", chin_k=1.2, lid=0.36,
-                   mouth="smirk", tone="brown")
+                   mouth="smirk", tone="umber")
 BUILD = "lean"
 SKIN_PALETTE = H.tone_palette(HEAD_TYPE, I.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = IW.kinds({I.SKIN: "skin", I.HAIR_RED: "fur", I.CREAM: "cloth", I.CREAM_DK: "cloth", KI.CREAM: "cloth",

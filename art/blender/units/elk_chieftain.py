@@ -61,7 +61,7 @@ NOSE = "#2E2826"
 # beard, proud half-lids looking up, a smirk)
 CHIEF_TYPE = H.card("stone", "bruiser", jaw="jut", beard="braids", hair=None, moustache=None, eyes="round", eye_k=1.0,
                     pupil_k=1.0, lid=0.3, lid_tilt=0.3, look=(0.2, 0.3), mouth="smirk", marks=(), tone=None)
-SKIN = "#C49C80"
+SKIN = H.tone("mahogany")   # (Track FACES, the deep complexions, 2026-12-24; was #C49C80)
 BEARD = "#4A3A30"
 FEATHER = "#EDE6D6"
 FEATHER_TIP = "#5B4A3E"
@@ -77,7 +77,7 @@ HORN_TIP = (14.0, -12.0, 96.0)
 # W1 (the detail standard)
 NECK_DK = "#6A5848"       # the elk's darker neck and shoulders under the mane (16 levels under the coat)
 MANE_LT = "#86735F"       # lighter tips in the mane clumps (two tones)
-SKIN_FAR = "#A3826A"
+SKIN_FAR = CC.scale(SKIN, 0.83)   # the far arm and leg (0.83 of the skin, as #A3826A was of #C49C80)
 FUR_TOE = "#75685B"
 LEATHER_DK = "#56412F"
 

@@ -38,8 +38,8 @@ ROSE = "#D88A7A"      # mixed into the skin for rosy cheeks and a drinker's nose
 # (the A11 skin rule as look.py applies it). Deep skin at 38% renders ashen grey-brown, so the three deep warm
 # complexions under them keep the saturation deep skin has (0.50-0.57) at values of 0.42-0.27 (the creator's old
 # deepest was #4E2C1C): no team colour, lit or shaded, is that dark, and the colour rule's dark-warm exemption
-# (DESIGN A11; sheet.dark_warm) leaves such colours out of the rule and out of look.py's 38% clamp. No card uses them
-# yet (the boards: S/faces/boards/tones.png, team_deep_844x390.png).
+# (DESIGN A11; sheet.dark_warm) leaves such colours out of the rule and out of look.py's 38% clamp. Three cards in
+# each age from Stone to Modern wear them (docs/art-round/reports/faces.md, sections 9 and 10).
 TONES = {
     "porcelain": "#F0CFB4",
     "fair": "#EBC4A0",
@@ -687,7 +687,9 @@ def _marks(rig, s, f, face, skin, joint, cxw, rxw, ez_eye):
         for u, v in ((-2.2, 0.8), (-0.4, 1.6), (1.2, 0.6), (-1.2, 2.7)):
             c = face.hit(f.cx + u * k, f.cz - ez_eye - v * k)
             face.decal(g, c, F.ellipse(0, 0, 0.55 * k, 0.55 * k, 8), 0.3)
-        rig.part(joint, g, _under(scale(skin, 0.72)), highlight=False, outline=0)
+        # a deep warm skin keeps its own saturation (capped at 0.38 its freckles would be grey specks)
+        rig.part(joint, g, _under(scale(skin, 0.72), cap=_sat(skin) if deep_warm(skin) else 0.38), highlight=False,
+                 outline=0)
     if "crow" in marks:
         g = Geo()
         x0 = cxw - rxw - 0.4 * k
@@ -846,7 +848,9 @@ def head(rig, s, *, skin, hair, c=(2.0, 0.0, 48.5), r=(11.6, 11.0, 11.4), cx=12.
     if not lite:
         face.eye_marks([(ex_vis, cz)], erz * 0.95, part_skin)
     if "mouth" not in own and not lite:
-        face.mouths((f.mx + 0.6 * k, f.mz - 0.4 * k), f.mouth_w * 1.05)
+        # the open mouths (grit, yell, O, KO) in the resting mouth's dark: deeper on a deep warm skin, where the face
+        # kit's #4A2424 would match the skin's own value (the same hex on every other complexion)
+        face.mouths((f.mx + 0.6 * k, f.mz - 0.4 * k), f.mouth_w * 1.05, dark=mouth_col(skin))
     _marks(rig, s, f, face, skin, joint, cxw, erx, erz)
     # the skin, the nose, the hair
     rig.part(joint, sk, part_skin)
