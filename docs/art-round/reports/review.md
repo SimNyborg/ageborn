@@ -4135,15 +4135,16 @@ Shot, War Cry, Momentum, Backstep, Overrun, Rampage, Tunnel, Spotting and more) 
   and the head-and-shoulders stills then read as one head repeated. **Half landed:** POLISH job 9 (459fd75) shows
   every name at 844 x 390 in every age. Still open: the stills, for 800 x 360 and notched iPhones, where no names
   fit.
+  - Owners: FACES re-frames every still on the card's identifier (head and weapon, the mount, the machine), proven on
+    a squint board at the tray's size in colour and greyscale. POLISH gives every name that does not fit at
+    844 x 390 a short tray name, with a test over every card (done in job 9).
   - The coordinator's decision (08:3x UTC): POLISH job 10 takes the corner-only padding on notched iPhones with about
     17 more short names tested in a 40 px box, together with the portraits at CSS size x DPR.
+  - REVIEW re-checks every age's tray at 844 x 390 (with and without a notched iPhone's insets), 800 x 360 and
+    1280 x 720 (`bin/tray10.mjs`).
 - **S2 (blocks R2), the `signatures` sound sheet on live (item 7; AUDIO).** It is fetched after the first tap and
   kept decoded (213 KB, about 8 MB) for cues that cannot play without drop 1. AUDIO loads it on the first signature
   cue instead, with a test.
-  - Owners: FACES re-frames every still on the card's identifier (head and weapon, the mount, the machine), proven on
-    a squint board at the tray's size in colour and greyscale. POLISH gives every name that does not fit at
-    844 x 390 a short tray name, with a test over every card.
-  - REVIEW re-checks both, every age's tray at 844 x 390, 800 x 360 and 1280 x 720 (`bin/tray10.mjs`).
 - **Everything else can ship:**
   - item 1 (the bot's feel, the WebKit budget, the live catch-up);
   - item 2 (POLISH's jobs 7 and 8);
