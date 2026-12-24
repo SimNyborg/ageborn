@@ -1,0 +1,171 @@
+{
+  "tool": "balance",
+  "title": "Ageborn balance matrix (DESIGN A2.14), signatures drop 1",
+  "createdAt": "2026-12-24T09:16:53.184Z",
+  "durationMs": 126427,
+  "params": {
+    "mode": "full",
+    "deck": 5,
+    "pairsPerCard": 1000,
+    "matchesPerCard": 2000,
+    "mirrorMatchesPerFormat": 0,
+    "cards": [
+      "scorpion"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "ciBound": 3,
+    "contentHash": "01fd449e",
+    "cardFormat": "w1.bronze",
+    "liveRows": true,
+    "signatures": 1
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 4000",
+      "verdict": "pass"
+    },
+    {
+      "id": "card.scorpion",
+      "metric": "Win-rate delta, scorpion (bronze epic unit)",
+      "target": "estimate within ±3 points and its 95% CI within ±6, of 0 or of its live row (paired seeds)",
+      "value": "0.3 pts [-1.6, 2.3]; live 0.9 pts [-1.1, 3.0]; drop − live -0.6 pts [-3.4, 2.3]",
+      "verdict": "pass",
+      "note": "passes against 0"
+    },
+    {
+      "id": "info.damagePerGold",
+      "metric": "Damage per gold per card",
+      "target": "reported, not gated",
+      "value": "8 cards, see table",
+      "verdict": "info"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "mirrors": [],
+    "cards": [
+      {
+        "card": "scorpion",
+        "age": "bronze",
+        "kind": "unit",
+        "rarity": "epic",
+        "inBaseline": false,
+        "replaces": "standard_bearer",
+        "matches": 2000,
+        "winRatePct": 50.35,
+        "delta": {
+          "value": 0.34999999999999476,
+          "lo": -1.6291241819057194,
+          "hi": 2.329124181905709,
+          "n": 1000
+        },
+        "verdict": "pass",
+        "live": {
+          "delta": {
+            "value": 0.924999999999998,
+            "lo": -1.1102956471305658,
+            "hi": 2.960295647130562,
+            "n": 1000
+          },
+          "diff": {
+            "value": -0.575,
+            "lo": -3.421103261356058,
+            "hi": 2.2711032613560587,
+            "n": 1000
+          }
+        }
+      }
+    ],
+    "baseKill": [],
+    "powerCoverage": [],
+    "powerBudgets": [],
+    "damagePerGold": [
+      {
+        "card": "phalangite",
+        "age": "bronze",
+        "damage": 13613041.52,
+        "gold": 2482800,
+        "perGold": 5.482939229901723
+      },
+      {
+        "card": "archer_tower",
+        "age": "bronze",
+        "damage": 1591964.75,
+        "gold": 299850,
+        "perGold": 5.309203768550942
+      },
+      {
+        "card": "war_chariot",
+        "age": "bronze",
+        "damage": 12659807.33,
+        "gold": 2987850,
+        "perGold": 4.237096015529562
+      },
+      {
+        "card": "hoplite",
+        "age": "bronze",
+        "damage": 12039774.03,
+        "gold": 3789200,
+        "perGold": 3.1773920695661353
+      },
+      {
+        "card": "sun_mirror",
+        "age": "bronze",
+        "damage": 237296.6,
+        "gold": 78575,
+        "perGold": 3.020001272669424
+      },
+      {
+        "card": "javelineer",
+        "age": "bronze",
+        "damage": 4964004.05,
+        "gold": 2003175,
+        "perGold": 2.478068091904102
+      },
+      {
+        "card": "scorpion",
+        "age": "bronze",
+        "damage": 36015.07,
+        "gold": 25800,
+        "perGold": 1.395932945736434
+      },
+      {
+        "card": "standard_bearer",
+        "age": "bronze",
+        "damage": 81365.15,
+        "gold": 82940,
+        "perGold": 0.9810121774776946
+      }
+    ],
+    "powerUse": [
+      {
+        "power": "chariot_rush",
+        "casts": 17284,
+        "unitsHitPerCast": 2.947176579495487,
+        "killMean": 99.44949085859754,
+        "valuePerGold": 1.2928433811617086,
+        "zeroKillPct": 15.204813700532284
+      },
+      {
+        "power": "tidal_wave",
+        "casts": 7655,
+        "unitsHitPerCast": 2.204702808621816,
+        "killMean": 89.74591770084912,
+        "valuePerGold": 0.9333575440888691,
+        "zeroKillPct": 26.453298497713913
+      }
+    ],
+    "matches": 4000,
+    "avgMatchMs": 125.08700967125056
+  }
+}

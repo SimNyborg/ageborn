@@ -1,0 +1,2 @@
+card,age,kind,rarity,in_baseline,replaces,matches,win_rate_pct,delta_pts,ci_lo,ci_hi,verdict
+bolas_thrower,stone,unit,common,false,pebbler,2000,58.05,8.05,6.02,10.08,pass

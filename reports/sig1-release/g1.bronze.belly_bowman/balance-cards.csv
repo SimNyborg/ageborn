@@ -1,0 +1,2 @@
+card,age,kind,rarity,in_baseline,replaces,matches,win_rate_pct,delta_pts,ci_lo,ci_hi,verdict
+belly_bowman,bronze,unit,rare,false,phalangite,2000,50.38,0.38,-1.71,2.46,pass

@@ -1,0 +1,2 @@
+card,age,kind,rarity,in_baseline,replaces,matches,win_rate_pct,delta_pts,ci_lo,ci_hi,verdict
+sabertooth,stone,unit,epic,false,drum_shaman,2000,50.35,0.35,-1.57,2.27,pass
