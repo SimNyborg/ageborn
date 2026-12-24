@@ -18,7 +18,7 @@ const tex = (n: number): Texture[] => Array.from({ length: n }, () => new Textur
 
 /** The shot timing every Fusilier shot clip shares (art/blender/units/fusilier.py ATTACK_MS: the shot at step 5). */
 const SHOT_MS = [40, 50, 54, 160, 70, 70, 60, 60, 56, 50, 50, 70];
-const SHOT = { durationsMs: SHOT_MS, impactAt: 0.4734, impactStep: 5, impactFrame: 5, holdStep: 3, holdLoop: [3, 4], sequence: [0, 1, 2, 3, 4, 5, 6, 6, 7, 8, 9, 10] };
+const SHOT = { durationsMs: SHOT_MS, impactAt: 0.4734, impactStep: 5, impactFrame: 5, holdStep: 3, holdLoop: [3, 4] as const, sequence: [0, 1, 2, 3, 4, 5, 6, 6, 7, 8, 9, 10] };
 
 interface TestSheet {
   data: AtlasData;
@@ -53,7 +53,9 @@ function sheet(kneelShot = true): TestSheet {
   return { data: { luPerUnit: 1, animations: anims, clips }, anims };
 }
 
-type KneelView = UnitView & {
+/** The atlas view's duck-typed battle hooks: the shot's variant and launch angle (C2), the poses, the hit reaction. */
+type KneelView = Omit<UnitView, 'play'> & {
+  play(clip: string, o?: { durationMs?: number; impactAtMs?: number; loop?: boolean; variant?: string; aimAt?: number }): void;
   setPoses(o: { stand: string | null; move: string | null }): void;
   react(tier: 'light', dir: 1 | -1): void;
 };
@@ -72,12 +74,12 @@ function view(s: TestSheet): KneelView {
   return v;
 }
 
-const body = (v: UnitView): Container => v.root.children[1] as Container;
-const shown = (v: UnitView): Texture => (body(v).children[1] as Sprite).texture;
+const body = (v: KneelView): Container => v.root.children[1] as Container;
+const shown = (v: KneelView): Texture => (body(v).children[1] as Sprite).texture;
 /** The ghost of the cross-dissolve (atlas.ts: team, base, ghost team, ghost base, flash). */
-const ghost = (v: UnitView): Sprite => body(v).children[3] as Sprite;
+const ghost = (v: KneelView): Sprite => body(v).children[3] as Sprite;
 /** The clip and step of the frame on screen. */
-function frame(s: TestSheet, v: UnitView): { anim: string; step: number } {
+function frame(s: TestSheet, v: KneelView): { anim: string; step: number } {
   const t = shown(v);
   for (const [anim, list] of Object.entries(s.anims)) {
     const step = list.indexOf(t);
@@ -86,7 +88,7 @@ function frame(s: TestSheet, v: UnitView): { anim: string; step: number } {
   return { anim: '?', step: -1 };
 }
 /** Runs the view `ms` in 16 ms frames and returns what each frame showed. */
-function run(s: TestSheet, v: UnitView, ms: number): { anim: string; step: number }[] {
+function run(s: TestSheet, v: KneelView, ms: number): { anim: string; step: number }[] {
   const out: { anim: string; step: number }[] = [];
   for (let t = 0; t < ms; t += 16) {
     v.update(16);

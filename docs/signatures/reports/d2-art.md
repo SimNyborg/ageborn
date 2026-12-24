@@ -33,3 +33,52 @@ re-dealt faces and Q5 stills, drop 2's sim and VIEW-2's tells). Scratch `S/d2-ar
 Industrial (waits for the coordinator): `carbineer.x` `kneel_fire` (6 frames, 765 ms, one shot: the same mismatch as
 the Fusilier's), `steam_golem.x` `charge` (8 frames, 560 ms), `iron_mantlet.x` `shield_lock` (4 frames, 800 ms loop),
 `sapper.x` `burrow` (6 frames, 1000 ms) and `surface` (6 frames, 1500 ms); the Mammoth Matriarch has no `stomp_walk`.
+
+## Decisions (the coordinator's, 2026-12-23)
+
+1. **The kneel is a stance and a shot** (option 1). `kneel_fire` kneels in once (about 200 ms) and then holds a
+   kneeling aim, breathing (`loopFrom`); the new `kneel_shot` has the attack's timing exactly and starts and ends in
+   that aim, never rising. The atlas view plays `kneel_shot` instead of the attack while the stand pose is
+   `kneel_fire` (the switch lives in `atlas.ts`, where clips are chosen, not in `signatureFeel.ts`, which AUDIO is
+   editing). The Carbineer gets the same.
+2. **The stronger Square:** a braced lunge with the bayonet angled up at a rider's chest, with a short brace-in before
+   the held loop. It must still read as the Square at phone scale beside Fusiliers who are not in it.
+3. **Flyers from the knee too:** aimed `kneel_shot` variants and `kneel_shot` in the aimed bases (a front rank that
+   stands for every anti-air volley would be the blinking tell REVIEW 9 flagged on drop 1; item 44's rule stays kept),
+   after the five Gunpowder clips are judged at game scale and only within the byte budget, with its bytes reported.
+4. **Industrial** goes once Gunpowder's five clips are judged (REVIEW job 10 passed FACES' Industrial faces, so those
+   sheets are final; their faces stay byte for byte).
+
+## Shared code changed by this track (every cross-track hunk)
+
+The coordinator allowed these small changes (nobody else was in those files):
+
+| File | Owner | Hunk |
+|---|---|---|
+| `art/blender/ageborn_art/pipeline.py` | art pipeline | `"kneel_shot"` added to `POSE_CLIPS` |
+| `art/blender/gen_unit_manifest.mjs` | art pipeline | `'kneel_shot'` added to `POSE_CLIPS` and to `AIMED_BASES` |
+| `src/visuals/test/unitSheets.test.ts` | visuals | `'kneel_shot'` added to `POSE_CLIPS` (`tests/integrity/poseClips.test.ts` keeps the three lists equal) |
+| `art/blender/ageborn_art/aimdata.py` | AIM (item 44) | `"kneel_shot"` added to `ATTACKS`, so the kneeling shot and its aimed variants carry aim data |
+| `src/visuals/adapters/atlasAim.ts` | AIM (item 44) | `'kneel_shot'` added to `AIMED_BASES` |
+| `tests/integrity/aimData.test.ts` | AIM / CONTENT | `'kneel_shot'` added to `BASES`, and its header names it |
+| `src/visuals/adapters/atlas.ts` | visuals (VIEW's poses) | the kneel (below) |
+| `src/visuals/test/poseClipsManifest.test.ts` | this track (drop 1) | a pose that shoots (the kneeling shot) may carry its aim data in the summary |
+| `src/visuals/test/kneelShot.test.ts` | new, this track | the kneel's behaviour and the installed sheets |
+
+The `atlas.ts` hunks, all on the visuals side:
+
+- `KNEEL_STANCE`, `KNEEL_SHOT` and `isKneelShot` (the kneeling shot or one of its aimed variants); `isAttackAnim` counts
+  `kneel_shot`, so the R5 timeline (the held aim stretching with the wind-up), the impact and the release apply.
+- `kneels()`: the stand pose is `kneel_fire` and the sheet has loaded `kneel_fire` and `kneel_shot`.
+- `play('attack')`: while the unit kneels, the shot is the kneeling shot, aimed like any shot (C2: its aimed clip
+  drawn closest to the launch angle). A shot aimed up that the kneeling shot has no aimed clip for (a sheet without
+  them) keeps its standing aimed clip, so it leaves along the drawn musket (item 44), and the kneel locks again after.
+- `react()`: a kneeling unit takes its hits as the reaction alone (push, tilt, squash, flash). The hit clip and its
+  insert start from the standing guard, so they would stand the front member up every time it is shot.
+- `RELOCK_STANCES` (`kneel_fire`, `square`) and `lockMs`: a stance whose lock is the move into it from the guard holds
+  its lock's start while an action covers it and locks once that action ends; an action that starts from the guard (a
+  standing shot, the Square's shot, a hit) makes it lock again after. The line forms while its members shoot, so
+  without this the kneel-in played hidden under the shot in flight and the front member popped down when it ended;
+  the Square braces in again after each of its shots. The kneeling shot does not re-lock the kneel (it ends kneeling).
+  Drop 1's stances keep their behaviour (they are not in the set).
+- `show()`: a kneeling shot that ends after the line broke dissolves back to the guard, as every pose swap does.
