@@ -1,0 +1,394 @@
+/**
+ * Level marks (P3 phase 1, design 4.5): the switch, the tier from the level trim, the loose parse of the marks bundle
+ * and kit, the piece choice, the runtime's placement on the frame on screen (position, turn, foreshortening,
+ * visibility), the pop, the tassel's spring, the lift of the over-head stack, and the shipped Stone files (every Stone
+ * troop has its three marks, every spot has its kit piece, every frame is in range).
+ */
+import { Container, Rectangle, Sprite, Texture, TextureSource } from 'pixi.js';
+import { describe, expect, it } from 'vitest';
+import { content } from '@/content';
+import { damageSlug } from '../damage/families';
+import { LevelMarksStore, choosePiece, isMarksSource, marksAgeOf, parseKit, parseMarksBundle, parseMarksUnit, type KitSheet } from '../levelMarks/store';
+import { LEVEL_MARKS_LIVE, levelMarksEnabled, levelMarksOverride } from '../levelMarks/switch';
+import { markTierOf, type MarksBundle, type MarksKit } from '../levelMarks/types';
+import { MARK_FADE_MS, MARK_POP_MS, UnitLevelMarks } from '../levelMarks/unitMarks';
+import { MANIFEST } from '../manifest';
+
+const source = new TextureSource({ width: 256, height: 256 });
+function tex(w: number, h: number, ax = 0.5, ay = 0.5): Texture {
+  return new Texture({ source, frame: new Rectangle(0, 0, w, h), defaultAnchor: { x: ax, y: ay } });
+}
+
+/** A kit sheet like the shipped one: pxPerLu 2, a token, a crest and a 3-segment tassel (native 16 lu). */
+function sheet(): KitSheet {
+  return {
+    textures: {
+      'stripes@7': tex(14, 8),
+      'crescent@12': tex(24, 16, 0.5, 0.75),
+      'crescent@26': tex(52, 34, 0.5, 0.75),
+      'tassel@16.0': tex(4, 8, 0.5, 0),
+      'tassel@16.1': tex(4, 8, 0.5, 0),
+      'tassel@16.2': tex(8, 18, 0.5, 0),
+    },
+    data: {
+      meta: {
+        ageborn: {
+          v: 1,
+          age: 'stone',
+          pxPerLu: 2,
+          pieces: {
+            'stripes@7': { tier: 4, piece: 'stripes', lu: 7 },
+            'crescent@12': { tier: 7, piece: 'crescent', lu: 12 },
+            'crescent@26': { tier: 7, piece: 'crescent', lu: 26 },
+            'tassel@16.0': { tier: 10, piece: 'tassel', lu: 16, seg: 0, len: 3.4 },
+            'tassel@16.1': { tier: 10, piece: 'tassel', lu: 16, seg: 1, len: 3.6 },
+            'tassel@16.2': { tier: 10, piece: 'tassel', lu: 16, seg: 2, len: 9 },
+            'ghost@9': { tier: 4, piece: 'ghost', lu: 9 },
+          },
+        },
+      },
+    },
+  };
+}
+
+const BUNDLE = {
+  v: 1,
+  units: {
+    bonker: {
+      spots: [
+        { id: 'token', tier: 4, piece: 'stripes', size: 7, layer: 'front' },
+        { id: 'crest', tier: 7, piece: 'crescent', size: 15, layer: 'behind', turn: 12 },
+        { id: 'motion', tier: 10, piece: 'tassel', size: 20, layer: 'front', turn: -25 },
+      ],
+      clips: {
+        idle: {
+          token: [[-2, 23, -1, 100, 100], [-2, 24, -2, 50, 35]],
+          crest: [[-3, 68, -2, 100, 100], null],
+          motion: [[-10, 71, -2, 100, 100], [-9, 72, -4, 100, 100]],
+        },
+      },
+    },
+    broken: { spots: [{ id: 'x', tier: 5, piece: 'stripes', size: 7 }], clips: {} },
+  },
+};
+
+function kitAndBundle(): { kit: MarksKit; bundle: MarksBundle } {
+  const kit = parseKit('stone', sheet());
+  const bundle = parseMarksBundle(BUNDLE);
+  if (!kit || !bundle) throw new Error('fixture');
+  return { kit, bundle };
+}
+
+function storeWith(): LevelMarksStore {
+  const s = new LevelMarksStore(
+    () => Promise.reject(new Error('no fetch in tests')),
+    () => Promise.reject(new Error('no sheet in tests')),
+    () => '/',
+    () => {},
+  );
+  const { kit, bundle } = kitAndBundle();
+  s.add('stone', bundle, kit);
+  return s;
+}
+
+function rig(slug = 'bonker'): { body: Container; base: Sprite; marks: UnitLevelMarks; store: LevelMarksStore } {
+  const body = new Container();
+  const team = new Sprite(Texture.EMPTY);
+  const base = new Sprite(Texture.EMPTY);
+  const flash = new Sprite(Texture.EMPTY);
+  body.addChild(team, base, flash);
+  const store = storeWith();
+  const marks = new UnitLevelMarks({ body, after: base, slug, age: 'stone', seed: 7, store });
+  return { body, base, marks, store };
+}
+
+const layer = (body: Container, label: string): Container | undefined => body.children.find((c) => c.label === label) as Container | undefined;
+
+describe('the switch', () => {
+  it('is off in the live game (the design does not turn the marks on)', () => {
+    expect(LEVEL_MARKS_LIVE).toBe(false);
+    expect(levelMarksEnabled('')).toBe(false);
+    expect(levelMarksEnabled('?marks=1')).toBe(false);
+  });
+  it('turns on with ?dev=1&marks=1 only', () => {
+    expect(levelMarksOverride('?dev=1&marks=1')).toBe(true);
+    expect(levelMarksOverride('?marks=1&dev=1')).toBe(true);
+    expect(levelMarksOverride('?dev=1')).toBe(false);
+    expect(levelMarksOverride('?dev=0&marks=1')).toBe(false);
+    expect(levelMarksEnabled('?dev=1&marks=1')).toBe(true);
+    expect(levelMarksEnabled('', true)).toBe(true);
+  });
+});
+
+describe('tiers', () => {
+  it('reads the tier from the level trim (L4 bronze, L7 silver, L10 gold)', () => {
+    expect(markTierOf('none')).toBe(0);
+    expect(markTierOf('bronze')).toBe(4);
+    expect(markTierOf('silver')).toBe(7);
+    expect(markTierOf('gold')).toBe(10);
+  });
+});
+
+describe('parsing', () => {
+  it('keeps good units and drops broken ones', () => {
+    const b = parseMarksBundle(BUNDLE);
+    expect(b && Object.keys(b.units)).toEqual(['bonker']);
+    expect(b?.units['bonker']?.spots.map((s) => s.turn)).toEqual([0, 12, -25]);
+    expect(parseMarksBundle({ v: 2, units: {} })).toBeNull();
+    expect(parseMarksBundle(null)).toBeNull();
+    expect(parseMarksUnit({ spots: [] })).toBeNull();
+  });
+  it('drops a frame list that does not fit', () => {
+    const u = parseMarksUnit({ spots: BUNDLE.units.bonker.spots, clips: { idle: { token: [[1, 2, 3]], crest: [null, [1, 2, 3, 4, 5]] } } });
+    expect(u?.clips['idle']?.['token']).toBeUndefined();
+    expect(u?.clips['idle']?.['crest']).toEqual([null, [1, 2, 3, 4, 5]]);
+  });
+  it('reads a kit sheet, skipping pieces without a texture', () => {
+    const kit = parseKit('stone', sheet());
+    expect(kit?.pxPerLu).toBe(2);
+    expect(kit?.pieces.has('ghost@9')).toBe(false);
+    expect(kit?.pieces.get('tassel@16.2')?.len).toBe(9);
+    expect(parseKit('stone', { textures: {}, data: {} })).toBeNull();
+  });
+  it('tells marks sources and ages apart', () => {
+    expect(isMarksSource('art/marks/stone.kit.json')).toBe(true);
+    expect(isMarksSource('art/units/stone/bonker.json')).toBe(false);
+    expect(marksAgeOf('art/units/stone/bonker@x.json')).toBe('stone');
+    expect(marksAgeOf('unit.bonker')).toBeNull();
+  });
+});
+
+describe('piece choice', () => {
+  it('picks the size class closest by ratio, with all its segments', () => {
+    const { kit } = kitAndBundle();
+    expect(choosePiece(kit, 'crescent', 15)?.parts[0]?.name).toBe('crescent@12');
+    expect(choosePiece(kit, 'crescent', 20)?.parts[0]?.name).toBe('crescent@26');
+    const t = choosePiece(kit, 'tassel', 20);
+    expect(t?.parts.map((p) => p.name)).toEqual(['tassel@16.0', 'tassel@16.1', 'tassel@16.2']);
+    expect(t?.scale).toBeCloseTo(20 / 16);
+    expect(choosePiece(kit, 'nothing', 10)).toBeNull();
+  });
+});
+
+describe('the runtime', () => {
+  it('adds nothing to the view below L4', () => {
+    const { body, marks } = rig();
+    marks.setTier(0);
+    marks.update(16);
+    marks.layout(0.5);
+    expect(body.children.length).toBe(3);
+  });
+
+  it('wears the marks of its tier and below, crest behind, token and tassel in front', () => {
+    const { body, base, marks } = rig();
+    marks.setTier(4);
+    expect(layer(body, 'levelMarks')?.children.length).toBe(1);
+    expect(layer(body, 'levelMarksBehind')).toBeUndefined();
+    expect(body.getChildIndex(layer(body, 'levelMarks') as Container)).toBe(body.getChildIndex(base) + 1);
+    marks.setTier(10);
+    expect(layer(body, 'levelMarks')?.children.length).toBe(4);
+    expect(body.getChildIndex(layer(body, 'levelMarksBehind') as Container)).toBe(0);
+    expect(layer(body, 'levelMarksBehind')?.children.length).toBe(1);
+    marks.setTier(4);
+    expect(layer(body, 'levelMarks')?.children.length).toBe(1);
+    expect(layer(body, 'levelMarksBehind')?.children.length).toBe(0);
+  });
+
+  it('places a token on its spot for the frame, foreshortened, and hides it when covered', () => {
+    const { body, marks } = rig();
+    marks.setTier(4);
+    marks.setFrame('idle', 0);
+    marks.update(0);
+    marks.layout(0.5);
+    const s = layer(body, 'levelMarks')?.children[0] as Sprite;
+    expect(s.visible).toBe(true);
+    // lu -> sheet px at 0.5 lu per px: x2, y up
+    expect(s.position.x).toBeCloseTo(-4);
+    expect(s.position.y).toBeCloseTo(-46);
+    expect(s.rotation).toBeCloseTo((1 * Math.PI) / 180);
+    // size 7 / class 7, a 2 px/lu page on a 0.5 lu/px sheet: drawn 1:1
+    expect(s.scale.x).toBeCloseTo(1);
+    expect(s.scale.y).toBeCloseTo(1);
+    expect(s.alpha).toBeCloseTo(1);
+    // frame 1: half turned away (foreshortened) and barely visible (35% -> transparent)
+    marks.setFrame('idle', 1);
+    marks.layout(0.5);
+    expect(s.visible).toBe(false);
+  });
+
+  it('keeps a crest mostly at size when its frame turns away, and hides it on a frame without a spot', () => {
+    const { body, marks } = rig();
+    marks.setTier(7);
+    marks.setFrame('idle', 0);
+    marks.update(0);
+    marks.layout(0.5);
+    const c = layer(body, 'levelMarksBehind')?.children[0] as Sprite;
+    expect(c.visible).toBe(true);
+    expect(c.rotation).toBeCloseTo((-(-2 + 12) * Math.PI) / 180);
+    expect(c.scale.x).toBeCloseTo(15 / 12);
+    marks.setFrame('idle', 1);
+    marks.layout(0.5);
+    expect(c.visible).toBe(false);
+    // an unknown clip hides the marks too (as the damage marks)
+    marks.setFrame('stun', 0);
+    marks.layout(0.5);
+    expect(c.visible).toBe(false);
+  });
+
+  it('pops a mark that arrives by a level-up, but not one the troop was made with', () => {
+    const { body, marks } = rig();
+    marks.setTier(4);
+    marks.setFrame('idle', 0);
+    marks.update(16);
+    marks.layout(0.5);
+    const tok = layer(body, 'levelMarks')?.children[0] as Sprite;
+    expect(tok.scale.x).toBeCloseTo(1);
+    marks.setTier(7);
+    marks.update(0);
+    marks.layout(0.5);
+    const crest = layer(body, 'levelMarksBehind')?.children[0] as Sprite;
+    expect(crest.scale.x).toBeCloseTo((15 / 12) * 1.25);
+    marks.update(MARK_POP_MS * 0.5);
+    marks.layout(0.5);
+    // the overshoot: under 1 around two thirds in
+    marks.update(MARK_POP_MS * 0.2);
+    marks.layout(0.5);
+    expect(crest.scale.x).toBeLessThan(15 / 12);
+    marks.update(MARK_POP_MS);
+    marks.layout(0.5);
+    expect(crest.scale.x).toBeCloseTo(15 / 12);
+  });
+
+  it('fades instead of popping with Reduce motion', () => {
+    const { body, marks } = rig();
+    marks.setMotion({ reduce: true, lite: false });
+    marks.setTier(4);
+    marks.setTier(7);
+    marks.setFrame('idle', 0);
+    marks.update(MARK_FADE_MS / 2);
+    marks.layout(0.5);
+    const crest = layer(body, 'levelMarksBehind')?.children[0] as Sprite;
+    expect(crest.scale.x).toBeCloseTo(15 / 12);
+    expect(crest.alpha).toBeCloseTo(0.5, 1);
+  });
+
+  it('hangs the tassel as a chain that settles after a kick', () => {
+    const { body, marks } = rig();
+    marks.setTier(10);
+    marks.setFrame('idle', 0);
+    marks.update(16);
+    marks.layout(0.5);
+    const segs = (layer(body, 'levelMarks')?.children ?? []).slice(1) as Sprite[];
+    expect(segs.length).toBe(3);
+    // each segment hangs from the end of the one above
+    const [a, b] = segs as [Sprite, Sprite];
+    const th = -a.rotation;
+    const len = 3.4 * (20 / 16) * 2;
+    expect(b.position.x - a.position.x).toBeCloseTo(Math.sin(th) * len, 3);
+    expect(b.position.y - a.position.y).toBeCloseTo(Math.cos(th) * len, 3);
+    marks.pop();
+    let peak = 0;
+    for (let i = 0; i < 30; i++) {
+      marks.update(16);
+      marks.layout(0.5);
+      peak = Math.max(peak, Math.abs(-a.rotation * (180 / Math.PI) + 25));
+    }
+    expect(peak).toBeGreaterThan(2);
+    for (let i = 0; i < 400; i++) marks.update(16);
+    marks.layout(0.5);
+    // back near its rest lean (the breeze keeps it within a couple of degrees)
+    expect(Math.abs(-a.rotation * (180 / Math.PI) + 25)).toBeLessThan(4);
+  });
+
+  it('halves the sway with Reduce motion', () => {
+    const swing = (reduce: boolean): number => {
+      const { body, marks } = rig();
+      marks.setMotion({ reduce, lite: false });
+      marks.setTier(10);
+      marks.setFrame('idle', 0);
+      marks.update(16);
+      marks.pop();
+      let peak = 0;
+      const a = (layer(body, 'levelMarks')?.children ?? [])[1] as Sprite;
+      for (let i = 0; i < 40; i++) {
+        marks.update(16);
+        marks.layout(0.5);
+        peak = Math.max(peak, Math.abs(-a.rotation * (180 / Math.PI) + 25));
+      }
+      return peak;
+    };
+    const full = swing(false);
+    expect(swing(true)).toBeLessThan(full * 0.65);
+  });
+
+  it('reports how high its crest reaches (the over-head lift), 0 below L7', () => {
+    const { marks } = rig();
+    marks.setTier(4);
+    expect(marks.topLu()).toBe(0);
+    marks.setTier(7);
+    // crest at 68 lu, its texture reaching 16 px * 0.75 / 2 px/lu = 6 lu above its anchor, at 15/12
+    expect(marks.topLu()).toBeCloseTo(68 + 6 * (15 / 12));
+  });
+
+  it('picks the marks up once they arrive, and a skin wears its unit\'s', () => {
+    const body = new Container();
+    const base = new Sprite(Texture.EMPTY);
+    body.addChild(base);
+    const store = new LevelMarksStore(
+      () => Promise.reject(new Error('404')),
+      () => Promise.reject(new Error('404')),
+      () => '/',
+      () => {},
+    );
+    const marks = new UnitLevelMarks({ body, after: base, slug: 'bonker@ember', age: 'stone', seed: 1, store });
+    marks.setTier(10);
+    marks.update(16);
+    expect(body.children.length).toBe(1);
+    const { kit, bundle } = kitAndBundle();
+    store.add('stone', bundle, kit);
+    marks.update(16);
+    expect(layer(body, 'levelMarks')?.children.length).toBe(4);
+  });
+});
+
+describe('the shipped Stone marks', () => {
+  // read at test time (never bundled into the game)
+  const files = import.meta.glob<unknown>('/public/art/marks/stone*.json', { eager: true, import: 'default' });
+  const bundle = parseMarksBundle(files['/public/art/marks/stone.json']);
+  const kitJson = files['/public/art/marks/stone.kit.hd.json'] as { frames: Record<string, unknown>; meta: { ageborn: { pieces: Record<string, { piece: string }> } } };
+  const lowJson = files['/public/art/marks/stone.kit.json'] as { frames: Record<string, unknown> };
+  // the 20 cards (summons, levies, forts and the dummy are hidden: they wear no marks)
+  const stone = Object.values(content.units).filter((u) => u.age === 'stone' && !('hidden' in u && u.hidden));
+
+  it('has a bundle and both kit pages with the same pieces', () => {
+    expect(bundle).not.toBeNull();
+    expect(Object.keys(lowJson.frames).sort()).toEqual(Object.keys(kitJson.frames).sort());
+  });
+
+  it('has all 20 Stone troops, each with a token, a crest and a moving piece the kit has', () => {
+    expect(stone.length).toBe(20);
+    const pieces = new Set(Object.values(kitJson.meta.ageborn.pieces).map((p) => p.piece));
+    for (const u of stone) {
+      const def = MANIFEST[`unit.${u.id}`];
+      expect(def, u.id).toBeDefined();
+      const slug = damageSlug(def?.source ?? '');
+      const e = bundle?.units[slug];
+      expect(e, slug).toBeDefined();
+      const tiers = new Set(e?.spots.map((s) => s.tier));
+      expect([...tiers].sort((a, b) => a - b), slug).toEqual([4, 7, 10]);
+      for (const s of e?.spots ?? []) expect(pieces.has(s.piece), `${slug} ${s.piece}`).toBe(true);
+      // every spot is placed in the idle, walk and attack clips
+      for (const clip of ['idle', 'walk', 'attack']) for (const s of e?.spots ?? []) expect(e?.clips[clip]?.[s.id]?.length ?? 0, `${slug} ${clip} ${s.id}`).toBeGreaterThan(0);
+    }
+  });
+
+  it('keeps each L7 crest at least 10 lu and each L10 piece at least 12 lu (design 4.2)', () => {
+    for (const [slug, e] of Object.entries(bundle?.units ?? {})) {
+      const crest = e.spots.filter((s) => s.tier === 7);
+      const motion = e.spots.filter((s) => s.tier === 10);
+      // a spread crest (the elk's antler caps) counts all its parts
+      expect(crest.reduce((n, s) => n + s.size, 0), slug).toBeGreaterThanOrEqual(10);
+      expect(Math.max(...motion.map((s) => s.size)), slug).toBeGreaterThanOrEqual(12);
+    }
+  });
+});

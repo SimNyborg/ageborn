@@ -38,7 +38,7 @@ sys.dont_write_bytecode = True
 
 PAD_LU = 4.0     # room round a piece for the outline (2.8 lu) and the filter
 THIN_OUTLINE_PX = 0.9   # px at render scale 1 (x 3 = 2.7 px = 1.1 lu on the HD page)
-GUTTER_PX = 2    # empty pixels between packed pieces on the page (bilinear sampling never bleeds a neighbour in)
+GUTTER_PX = 4    # empty pixels between packed pieces on the page (bilinear sampling never bleeds a neighbour in)
 
 
 def _screen_box(objs, se, ce):
@@ -183,23 +183,33 @@ def main():
         sheet.save(page, f"{stem}.hd.png")
         sd = pipeline._half(page)
         sheet.save(sd, f"{stem}.png")
-        pieces = {}
+        # two Pixi spritesheets (HD and 1x) over the two pages: a frame per piece (and per tassel segment) with its
+        # anchor, and the kit's own data under meta.ageborn (tier, piece, native long side, segment and chain length)
+        px_hd = round(C.PX_PER_LU_1X * C.UNIT_SCALE_V3, 4)
+        info = {}
         for n in sorted(meta):
-            m = meta[n]
-            x, y = pos[n]
-            h, w = hd[n].shape[:2]
-            ox, oy = m.pop("anchor")
-            x, y, w, h = int(x), int(y), int(w), int(h)
-            m["hd"] = [x, y, w, h, round(ox, 1), round(oy, 1)]
-            m["sd"] = [x // 2, y // 2, w // 2, h // 2, round(ox / 2, 1), round(oy / 2, 1)]
-            pieces[n] = m
-        doc = {"v": 1, "age": args.age, "pxPerLu": {"hd": round(C.PX_PER_LU_1X * C.UNIT_SCALE_V3, 4),
-                                                    "sd": round(C.PX_PER_LU_1X * C.UNIT_SCALE_V3 / 2, 4)},
-               "size": {"hd": list(size), "sd": [size[0] // 2, size[1] // 2]}, "pieces": pieces}
-        with open(f"{stem}.json", "w") as fh:
-            fh.write(json.dumps(doc, separators=(",", ":"), sort_keys=True) + "\n")
-        print(f"wrote {os.path.relpath(stem, REPO)}.{{hd.png,png,json}}: {size[0]}x{size[1]} px HD, "
-              f"{len(pieces)} pieces in {time.time() - t0:.0f} s")
+            m = dict(meta[n])
+            m.pop("anchor")
+            info[n] = m
+        for tag, div, img, ppl in (("hd", 1, f"{args.age}.kit.hd.png", px_hd), ("sd", 2, f"{args.age}.kit.png", round(px_hd / 2, 4))):
+            frames = {}
+            for n in sorted(meta):
+                x, y = pos[n]
+                h, w = hd[n].shape[:2]
+                ox, oy = meta[n]["anchor"]
+                x, y, w, h = int(x) // div, int(y) // div, int(w) // div, int(h) // div
+                frames[n] = {"frame": {"x": x, "y": y, "w": w, "h": h}, "rotated": False, "trimmed": False,
+                             "spriteSourceSize": {"x": 0, "y": 0, "w": w, "h": h}, "sourceSize": {"w": w, "h": h},
+                             "anchor": {"x": round(ox / div / w, 4), "y": round(oy / div / h, 4)}}
+            doc = {"frames": frames,
+                   "meta": {"app": "ageborn art/blender marks kit", "version": "1", "image": img, "format": "RGBA8888",
+                            "size": {"w": size[0] // div, "h": size[1] // div}, "scale": "1",
+                            "ageborn": {"v": 1, "age": args.age, "pxPerLu": ppl, "pieces": info}}}
+            out = f"{stem}.hd.json" if tag == "hd" else f"{stem}.json"
+            with open(out, "w") as fh:
+                fh.write(json.dumps(doc, separators=(",", ":"), sort_keys=True) + "\n")
+        print(f"wrote {os.path.relpath(stem, REPO)}.{{hd.png,png,hd.json,json}}: {size[0]}x{size[1]} px HD, "
+              f"{len(meta)} pieces in {time.time() - t0:.0f} s")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

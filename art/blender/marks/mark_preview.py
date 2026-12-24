@@ -29,10 +29,18 @@ BG = (176, 196, 160, 255)
 
 
 def load_kit(kit_dir, age):
-    with open(os.path.join(kit_dir, f"{age}.kit.json")) as fh:
-        doc = json.load(fh)
-    page = Image.open(os.path.join(kit_dir, f"{age}.kit.hd.png")).convert("RGBA")
-    return doc, page
+    """The age's HD kit sheet (a Pixi spritesheet) as {"pxPerLu": {"hd"}, "pieces": {name: {..., "hd": rect}}} and its
+    page; a rect is [x, y, w, h, anchor x, anchor y] in page px."""
+    with open(os.path.join(kit_dir, f"{age}.kit.hd.json")) as fh:
+        sheet = json.load(fh)
+    meta = sheet["meta"]["ageborn"]
+    pieces = {}
+    for name, info in meta["pieces"].items():
+        f = sheet["frames"][name]
+        r, a = f["frame"], f["anchor"]
+        pieces[name] = dict(info, hd=[r["x"], r["y"], r["w"], r["h"], a["x"] * r["w"], a["y"] * r["h"]])
+    page = Image.open(os.path.join(kit_dir, sheet["meta"]["image"])).convert("RGBA")
+    return {"pxPerLu": {"hd": meta["pxPerLu"]}, "pieces": pieces}, page
 
 
 def choose(doc, piece, size):

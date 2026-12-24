@@ -17,6 +17,8 @@ import { spriteStripArt, stripInfoUrl, stripRequest, type StripSource } from './
 import { forgetPortraitStills, portraitStillBase, warmStillPortrait } from './adapters/atlasPortrait';
 import { AtlasFortView } from './fortViews/atlasFortView';
 import { damageBundles } from './damage/bundle';
+import { levelMarks } from './levelMarks/store';
+import { levelMarksEnabled } from './levelMarks/switch';
 import { bakeDamageKit } from './damage/unitDamage';
 import { damageFxVariants } from './effects/recipes';
 import { fortSource, type FortKindId } from './forts';
@@ -263,6 +265,12 @@ export class VisualsArtProvider implements ArtProvider {
     this.atlas.world.onHdChange = () => this.scheduleRecheck(this.clock());
     this.adapters = { placeholder: this.placeholder, procedural: this.procedural, atlas: this.atlas, spine: new SpineAdapter() };
     this.fortHd = this.quality !== 'lite' && wantsHdSheets(world, o.hdDpr ?? rawDpr);
+    // P3: the level marks' kit page at the unit sheets' density, its source from the manifest (`marks.<age>`)
+    levelMarks.hd = this.quality !== 'lite' && wantsHdSheets(world, o.hdDpr ?? rawDpr);
+    levelMarks.sourceOf = (age) => {
+      const d = this.manifest[`marks.${age}`];
+      return d && d.kind === 'atlas' ? d.source : null;
+    };
     const base = (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/';
     this.forts = new WorldAtlas((s) => (/^(https?:|data:|\/)/.test(s) ? s : `${base}${s}`));
     this.forts.gate = this.loadGate;
@@ -1128,6 +1136,16 @@ export class VisualsArtProvider implements ArtProvider {
   private damageFxSprites: string[] | null = null;
 
   /**
+   * P3 (duck-typed for VS and the battle view): an age's level marks (its marks bundle and kit page), loaded once per
+   * page; null while the marks are off (`levelMarksEnabled`) or once they are in, else a promise that settles once they
+   * have loaded or failed. A troop drawn before they arrive wears its marks from a later frame.
+   */
+  levelMarksReady(age: AgeId): Promise<void> | null {
+    if (!levelMarksEnabled() || levelMarks.loaded(age)) return null;
+    return this.loadGate.after(() => levelMarks.request(age));
+  }
+
+  /**
    * Holds the big GPU uploads of newly loaded unit sheets for `ms` (the battle view at your evolve, whose camera
    * push and new base show a long frame most; review S1). Duck-typed; small uploads go on, and a sheet a view
    * draws meanwhile is uploaded by Pixi on that frame anyway.
@@ -1188,6 +1206,9 @@ export class VisualsArtProvider implements ArtProvider {
     // after VS waited 1.0-1.5 s for it at CPU 4x)
     const bundle = this.damageBundleReady(o.age);
     if (bundle) waits.push(bundle);
+    // P3: the opening age's level marks (while the marks are on), so the first frame's troops wear them
+    const marks = this.levelMarksReady(o.age);
+    if (marks) waits.push(marks);
     if (o.units && o.units.length > 0) {
       // the battle's own hold takes the same sheets over when it starts; this one lets go a while later
       const hold = this.holdArt();

@@ -1941,7 +1941,7 @@ export class ShowcaseStage implements ShowcaseHandle {
       alpha: () => (this.clockMs % 50) / 50,
       // a mark over a troop (a formation's glyph, a state pip) stays clear of the controls row: on a short stage a
       // keyword beat's troops reach the top, where the glyph would sit under the caption (F1)
-      barTop: (u) => Math.max(u.y + u.view.anchors.head.y - 12, (MARKS_TOP_PX - this.world.position.y) / Math.max(0.0001, this.scale)),
+      barTop: (u) => Math.max(u.y + u.view.anchors.head.y - 12 - ((u.view as { overheadLiftLu?: number }).overheadLiftLu ?? 0), (MARKS_TOP_PX - this.world.position.y) / Math.max(0.0001, this.scale)),
       barWidth: (u) => barWidthLu(u.sizeLu),
       emitOn: (effectId, unitId, part, opts, priority) => {
         const a = this.actors.get(unitId);
