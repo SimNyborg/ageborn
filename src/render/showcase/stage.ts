@@ -157,7 +157,7 @@ const SIG_FRAME_MS = 450;
 /** A legionary eases into its shell's depth row at this pace, lu/s. */
 const SHELL_ROW_LU_S = 48;
 /** The actors a signature beat brings on stage besides the heroes and the dummy. */
-const SIG_EXTRAS = [SIG_FOE, PARTNER, PARTNER + 1, PARTNER + 2, SIG_ALLY, SIG_ALLY + 1] as const;
+const SIG_EXTRAS = [SIG_FOE, SIG_FOE + 1, PARTNER, PARTNER + 1, PARTNER + 2, SIG_ALLY, SIG_ALLY + 1] as const;
 
 function levelTrim(level: number): UnitPose['levelTrim'] {
   if (level >= 10) return 'gold';
@@ -1228,18 +1228,35 @@ export class ShowcaseStage implements ShowcaseHandle {
         const a = this.actors.get(b.id);
         if (!a || a.dying || (!a.view && !a.fort)) return;
         if (b.variant) a.variant = b.variant;
-        this.event({ e: 'attackStarted', id: b.id, targetId: b.target, windupTicks: Math.round(b.windupMs / 50), attackIndex: b.index, ...(b.charge ? { charge: true } : {}), ...(b.shove ? { shove: true } : {}) });
+        this.event({
+          e: 'attackStarted',
+          id: b.id,
+          targetId: b.target,
+          windupTicks: Math.round(b.windupMs / 50),
+          attackIndex: b.index,
+          ...(b.charge ? { charge: true } : {}),
+          ...(b.shove ? { shove: true } : {}),
+          ...(b.focus !== undefined ? { focus: b.focus } : {}),
+        });
         return;
       }
       case 'shot': {
         const target = this.actors.get(b.target);
         if (!target) return;
-        this.event({ e: 'projectileFired', pid: this.pid++, from: b.from, targetId: b.target, toX: Math.round(target.x * 1000), travelTicks: Math.max(1, Math.round(b.travelMs / 50)), visualId: b.visualId }, { attackIndex: b.index, travelMs: b.travelMs });
+        this.event(
+          { e: 'projectileFired', pid: this.pid++, from: b.from, targetId: b.target, toX: Math.round(target.x * 1000), travelTicks: Math.max(1, Math.round(b.travelMs / 50)), visualId: b.visualId, ...(b.spotted ? { spotted: true } : {}) },
+          { attackIndex: b.index, travelMs: b.travelMs },
+        );
         return;
       }
       case 'hit': {
         const target = this.actors.get(b.target);
         if (!target || target.dying) return;
+        if (b.burn) {
+          // a burn tick (drop 2): the flames flare on the burning troop, no blow and no flinch (the mapper's)
+          this.event({ e: 'hit', targetId: b.target, sourceId: b.source, sourceCard: b.card, castId: null, sourceKind: b.by, damage: 120, shieldAbsorbed: 0, heavy: false, modBp: 10000, x: Math.round(target.x * 1000), dmgType: b.dmgType, burn: true });
+          return;
+        }
         if (b.target === DUMMY) this.dummyHits += 1;
         if (b.target === STRUCTURE) this.structureHits += 1;
         if (b.glance) {
@@ -1858,6 +1875,10 @@ export class ShowcaseStage implements ShowcaseHandle {
       const a = this.actors.get(id);
       if (a && row !== a.y) a.y = easeToward(a.y, row, (SHELL_ROW_LU_S * gameDt) / 1000);
     }
+    // Tunnel (drop 2): the overlay hides a tunneler's body while it is under and leaves showing it again to the view's
+    // owner (the battle view culls every frame); the stage shows it once it is no longer under
+    const tunnels = this.mapper?.sig.tunnels;
+    for (const a of this.actors.values()) if (a.view && !a.fort && !a.view.root.visible && tunnels?.get(a.id)?.phase !== 'under') a.view.root.visible = true;
     o.update(gameDt);
   }
 
@@ -1870,6 +1891,17 @@ export class ShowcaseStage implements ShowcaseHandle {
       sig.formations.clear();
       sig.testudo.clear();
       sig.weaves.clear();
+      sig.version += 1;
+    }
+    // drop 2: the flames, a tunneler's phase, a tumble, the rage, a spotted arc and a hop (the overlay lets their
+    // effects go and puts the body's scale back once they are gone)
+    if (sig && (sig.burning.size > 0 || sig.tunnels.size > 0 || sig.tumbles.size > 0 || sig.rampage.size > 0 || sig.spots.length > 0 || sig.hops.size > 0)) {
+      sig.burning.clear();
+      sig.tunnels.clear();
+      sig.tumbles.clear();
+      sig.rampage.clear();
+      sig.spots.length = 0;
+      sig.hops.clear();
       sig.version += 1;
     }
     for (const id of SIG_EXTRAS) {

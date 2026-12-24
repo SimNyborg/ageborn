@@ -16,6 +16,7 @@ import { BEAT_FAMILIES, PARTNER, SIG_ALLY, SIG_FOE } from '../signature';
 import { ShowcaseStage, type StageApp } from '../stage';
 
 const sig1 = contentFor({ signatures: 1 });
+const sig2 = contentFor({ signatures: 2 });
 
 function plan(id: string, c = sig1): TroopPlan {
   const p = showcasePlan(c, id);
@@ -24,8 +25,34 @@ function plan(id: string, c = sig1): TroopPlan {
 }
 
 /** The signature move's beats (Reduce motion with `reduce`). */
-function beats(id: string, reduce = false): Beat[] {
-  return moveScript(plan(id), 'signature', { reduce }).beats;
+function beats(id: string, reduce = false, c = sig1): Beat[] {
+  return moveScript(plan(id, c), 'signature', { reduce }).beats;
+}
+
+/** The drop-2 cards whose family has a beat of its own, one per family (and both line troops). */
+const DROP2_BEATS: Record<string, string> = {
+  lindworm: 'burn',
+  steam_driller: 'focus',
+  voltigeurs: 'backstep',
+  sapper: 'tunnel',
+  mammoth_matriarch: 'overrun',
+  hydra: 'rampage',
+  flare_spotter: 'spotting',
+  fusilier: 'firingLine',
+  carbineer: 'firingLine',
+};
+
+/**
+ * How much a beat widens the stage, as the stage frames it (bounds(): the hero's back and the dummy's, with the
+ * beat's span), with the sheet's measured reach taken as the body's.
+ */
+function widening(p: TroopPlan): number {
+  const back = Math.min(0, ...p.layout.members.map((m) => m.dx));
+  const base = { minX: p.layout.heroX + back - p.sizeLu * 0.7 - 4, maxX: p.layout.dummyX + 22 + 8 };
+  const e = p.sig!.extent;
+  const minX = Math.min(base.minX, e.minX);
+  const maxX = Math.max(base.maxX, e.maxX + 22);
+  return (maxX - minX) / (base.maxX - base.minX);
 }
 
 /** Every event body the beats emit, in order (the `events` beats and the glances of hits). */
@@ -179,6 +206,168 @@ describe('the signature beat: each family', () => {
   });
 });
 
+describe('the signature beat: drop 2 (PLAN-2 6.5)', () => {
+  it('gives every drop-2 troop with a beat family its beat, and names the same parts as the UI', () => {
+    let n = 0;
+    for (const def of Object.values(sig2.units)) {
+      if (def.fort || def.hidden) continue;
+      const p = troopPlan(sig2, def);
+      const fam = def.signature?.family;
+      if (fam && BEAT_FAMILIES.includes(fam) && !def.tags.includes('air')) {
+        expect(p.sig?.beat?.k, def.id).toBe(fam);
+        n += 1;
+      }
+      expect(p.sig?.parts ?? [], def.id).toEqual(signatureParts(sig2, def.id));
+    }
+    expect(n).toBeGreaterThan(40);
+    for (const [id, fam] of Object.entries(DROP2_BEATS)) expect(plan(id, sig2).sig?.beat?.k, id).toBe(fam);
+    // drop 1 never sees a drop-2 beat (the showpieces are drop 2's)
+    for (const def of Object.values(sig1.units)) {
+      const k = def.fort || def.hidden ? undefined : troopPlan(sig1, def).sig?.beat?.k;
+      expect(['burn', 'focus', 'backstep', 'tunnel', 'overrun', 'rampage', 'spotting', 'firingLine'].includes(k ?? ''), def.id).toBe(false);
+    }
+  });
+
+  it('keeps each drop-2 beat in a stage at most a third wider than the card at rest, as drop 1 (F1)', () => {
+    let worst1 = 0;
+    for (const def of Object.values(sig1.units)) {
+      if (def.fort || def.hidden || def.tags.includes('air')) continue;
+      const p = troopPlan(sig1, def);
+      if (p.sig && p.sig.beat?.k !== 'momentum') worst1 = Math.max(worst1, widening(p));
+    }
+    for (const def of Object.values(sig2.units)) {
+      if (def.fort || def.hidden || def.tags.includes('air')) continue;
+      const p = troopPlan(sig2, def);
+      if (!p.sig || p.sig.beat?.k === 'momentum') continue;
+      expect(widening(p), def.id).toBeLessThanOrEqual(worst1);
+      // a beat that starts its hero further left (a tunnel, an overrun) or brings a gun on starts them in its framing
+      // (a partner walking in from the left steps in past the card, the stage's rule)
+      const starts = p.sig.beat?.k === 'tunnel' || p.sig.beat?.k === 'overrun' || p.sig.beat?.k === 'spotting';
+      for (const x of moveScript(p, 'signature', {}).beats) if (starts && x.k === 'spawn' && x.side === 0 && (x.id === HERO || x.id === SIG_ALLY)) expect(x.x, `${def.id} ${x.id}`).toBeGreaterThanOrEqual(p.sig.extent.minX);
+      // and every beat stays inside the stage's own test window (drop 1's longest is 7.2 s)
+      expect(moveScript(p, 'signature', {}).ms, def.id).toBeLessThan(8500);
+    }
+  });
+
+  it('Burn: the flames catch with the blow and flare on the half-second ticks of the sim', () => {
+    const b = beats('lindworm', false, sig2);
+    const blow = b.find((x) => x.k === 'hit' && x.source === HERO && x.target === DUMMY && !x.burn);
+    expect(blow?.k === 'hit' && blow.then?.[0]).toMatchObject({ e: 'statusApplied', id: DUMMY, kind: 'burn', ms: 3000 });
+    const ticks = b.filter((x) => x.k === 'hit' && x.burn === true);
+    expect(ticks.length).toBe(6);
+    expect(ticks.map((x) => x.at - blow!.at)).toEqual([500, 1000, 1500, 2000, 2500, 3000]);
+  });
+
+  it('Focus: hits in a row on the dummy, each with its step, the last one heavy', () => {
+    const b = beats('steam_driller', false, sig2);
+    const swings = b.filter((x) => x.k === 'attack' && x.id === HERO);
+    expect(swings.map((x) => x.k === 'attack' && x.focus)).toEqual([1, 2, 3]);
+    const hits = b.filter((x) => x.k === 'hit' && x.source === HERO);
+    expect(hits.map((x) => x.k === 'hit' && x.heavy)).toEqual([false, false, true]);
+    expect(plan('steam_driller', sig2).sig?.parts).toEqual([{ family: 'focus' }, { formation: 'phalanx' }]);
+  });
+
+  it('Backstep: the dummy steps in, each skirmisher hops back and shoots again', () => {
+    const p = plan('voltigeurs', sig2);
+    const b = beats('voltigeurs', false, sig2);
+    const hops = events(b).filter((e) => e.e === 'backstep');
+    expect(hops.map((e) => e['id'])).toEqual([HERO, HERO + 1, HERO + 2]);
+    for (const h of hops) expect((h['fromX'] as number) - (h['toX'] as number)).toBe(42_000);
+    const dashes = b.filter((x) => x.k === 'dash');
+    expect(dashes.length).toBe(3);
+    const landed = Math.max(...dashes.map((x) => x.at + (x.k === 'dash' ? x.ms : 0)));
+    expect(b.filter((x) => x.k === 'attack' && x.at >= landed).length).toBe(3);
+    // the dummy came within the trigger (30 lu, edge to edge) and goes back
+    const walks = b.flatMap((x) => (x.k === 'walk' && x.id === DUMMY ? [x] : []));
+    expect(walks[0]!.toX - p.layout.heroX).toBeLessThan(p.sizeLu / 2 + 30 + 24);
+    expect(walks.at(-1)!.toX).toBe(p.layout.dummyX);
+  });
+
+  it('Tunnel: it digs in left of its spot, runs under the lane, warns for the whole telegraph and breaks out', () => {
+    const p = plan('sapper', sig2);
+    const b = beats('sapper', false, sig2);
+    const phases = b.filter((x) => x.k === 'events' && x.evs.some((e) => e.e === 'tunnel'));
+    expect(phases.map((x) => (x.k === 'events' ? x.evs[0]!['phase'] : ''))).toEqual(['digging', 'under', 'surfacing', 'up']);
+    const at = Object.fromEntries(phases.map((x) => [x.k === 'events' ? (x.evs[0]!['phase'] as string) : '', x.at]));
+    expect(at['up']! - at['surfacing']!).toBe(1500);
+    const run = b.find((x) => x.k === 'walk' && x.id === HERO);
+    expect(run?.at).toBeGreaterThan(at['under']!);
+    expect(run?.k === 'walk' && run.toX).toBe(p.layout.heroX);
+    expect(b.find((x) => x.k === 'attack' && x.id === HERO)?.at).toBeGreaterThan(at['up']!);
+  });
+
+  it('Overrun: the giant walks through two small foes, tramples each, and stomps the dummy', () => {
+    const b = beats('mammoth_matriarch', false, sig2);
+    expect(b.filter((x) => x.k === 'spawn' && x.side === 1).map((x) => x.k === 'spawn' && x.card)).toEqual(['bonker', 'bonker']);
+    const tramples = events(b).filter((e) => e.e === 'trampled');
+    expect(tramples.map((e) => e['id'])).toEqual([SIG_FOE, SIG_FOE + 1]);
+    for (const id of [SIG_FOE, SIG_FOE + 1]) expect(b.find((x) => x.k === 'hit' && x.target === id && x.source === HERO)).toBeDefined();
+    expect(b.find((x) => x.k === 'hit' && x.target === DUMMY && x.heavy)).toBeDefined();
+    expect(plan('mammoth_matriarch', sig2).sig?.cards).toContain('bonker');
+  });
+
+  it('Rampage: two kills, a stack each, then the raging bite', () => {
+    const b = beats('hydra', false, sig2);
+    const deaths = b.filter((x) => x.k === 'die');
+    expect(deaths.map((x) => x.k === 'die' && x.id)).toEqual([SIG_FOE, SIG_FOE + 1]);
+    expect(events(b).filter((e) => e.e === 'rampage').map((e) => e['stacks'])).toEqual([1, 2]);
+    const last = b.filter((x) => x.k === 'hit' && x.source === HERO).at(-1)!;
+    expect(last.k === 'hit' && [last.target, last.heavy]).toEqual([DUMMY, true]);
+  });
+
+  it('Spotting: the flare marks the dummy and the long gun fires a spotted shell on the mark', () => {
+    const p = plan('flare_spotter', sig2);
+    expect(p.sig?.beat).toMatchObject({ k: 'spotting', gun: { card: 'trench_mortar' } });
+    const b = beats('flare_spotter', false, sig2);
+    const flare = b.find((x) => x.k === 'hit' && x.source === HERO);
+    expect(flare?.k === 'hit' && flare.then?.[0]).toMatchObject({ e: 'statusApplied', id: DUMMY, kind: 'mark' });
+    const shell = b.find((x) => x.k === 'shot' && x.from === SIG_ALLY);
+    expect(shell?.k === 'shot' && [shell.spotted, shell.arc]).toEqual([true, true]);
+    expect(shell!.at).toBeGreaterThan(flare!.at);
+    expect(b.find((x) => x.k === 'spawn' && x.id === SIG_ALLY && x.card === 'trench_mortar')).toBeDefined();
+  });
+
+  it('the Firing Line turns into the Square when the charger of the age comes in: braced, no charge blow, no knockback', () => {
+    for (const [id, charger] of [['fusilier', 'cuirassier'], ['carbineer', 'steam_golem']] as const) {
+      const p = plan(id, sig2);
+      expect(p.sig?.parts, id).toEqual([{ family: 'firingLine' }, { formation: 'square' }]);
+      expect(p.sig?.formation?.charger?.card, id).toBe(charger);
+      const b = beats(id, false, sig2);
+      const ev = events(b);
+      const line = ev.find((e) => e.e === 'formed' && e['kind'] === 'firingLine');
+      expect(line?.['ids'], id).toEqual([HERO, PARTNER]);
+      // the line becomes the Square in one batch, as the caption moves on to it
+      const turn = b.find((x) => x.k === 'events' && x.evs.some((e) => e.e === 'formed' && e['kind'] === 'square'));
+      expect(turn?.k === 'events' && turn.evs.map((e) => `${e.e}:${String(e['kind'])}`), id).toEqual(['unformed:firingLine', 'formed:square']);
+      expect(b.find((x) => x.k === 'part' && x.index === 2)?.at, id).toBe(turn!.at);
+      expect(b.filter((x) => x.k === 'spawn' && x.id === PARTNER).length, id).toBe(1);
+      // the charge comes in and breaks: on, then off at the line, a plain blow and no knockback
+      expect(ev.filter((e) => e.e === 'charged' && e['id'] === SIG_FOE).map((e) => e['on']), id).toEqual([true, false]);
+      const blow = b.find((x) => x.k === 'attack' && x.id === SIG_FOE);
+      expect(blow?.k === 'attack' && blow.charge, id).toBeUndefined();
+      expect(ev.some((e) => e.e === 'knockback'), id).toBe(false);
+      expect(b.filter((x) => x.k === 'hit' && x.target === SIG_FOE).length, id).toBe(2);
+      expect(ev.at(-1), id).toMatchObject({ e: 'unformed', kind: 'square' });
+    }
+  });
+
+  it('Reduce motion keeps the pose and the chip only for every drop-2 beat', () => {
+    for (const id of Object.keys(DROP2_BEATS)) {
+      const b = beats(id, true, sig2);
+      expect(b.filter((x) => x.k === 'walk' || x.k === 'dash' || x.k === 'shot' || x.k === 'attack').length, id).toBe(0);
+      expect(events(b).filter((e) => e.e === 'knockback' || e.e === 'raidPast' || e.e === 'trampled' || e.e === 'backstep').length, id).toBe(0);
+      expect(b.filter((x) => x.k === 'spawn' && x.pop).length, id).toBe(0);
+      expect(b.filter((x) => x.k === 'hit' && x.burn).length, id).toBe(0);
+    }
+    // the states that are the tell still show: the flames, the tunnel's phases, the stacks, the mark, the Square
+    expect(events(beats('lindworm', true, sig2)).some((e) => e.e === 'statusApplied' && e['kind'] === 'burn')).toBe(true);
+    expect(events(beats('sapper', true, sig2)).filter((e) => e.e === 'tunnel').length).toBe(4);
+    expect(events(beats('hydra', true, sig2)).filter((e) => e.e === 'rampage').length).toBe(2);
+    expect(events(beats('flare_spotter', true, sig2)).some((e) => e.e === 'statusApplied' && e['kind'] === 'mark')).toBe(true);
+    expect(events(beats('fusilier', true, sig2)).some((e) => e.e === 'formed' && e['kind'] === 'square')).toBe(true);
+  });
+});
+
 describe('the signature beat: the stage', () => {
   function fakeApp(): StageApp {
     return { stage: new Container(), render: () => {}, resize: () => {}, destroy: () => {} };
@@ -234,24 +423,15 @@ describe('the signature beat: the stage', () => {
   });
 
   it('the stagger reels a view that has one once: from the F1-VIEW action in the batch, else from the stage', async () => {
-    for (const mapperStaggers of [false, true]) {
+    for (const mapperStaggers of [true, false]) {
       const s = await live('bonker');
       const st = s as unknown as { actors: Map<number, { view: Record<string, unknown> | null }>; mapper: { map(evs: unknown[], l: unknown): unknown[] } };
-      {
-        // With F1-VIEW merged the real mapper makes the `unitStagger` (a zero-length knockback after the hit in one
-        // batch). The stage's own path is checked with the action filtered out, as a mapper without it would map; the
-        // mapper's path makes the action only where the mapper did not, so a batch never carries two.
+      if (!mapperStaggers) {
+        // the mapper's path is the real mapper's (F1-VIEW's makes the `unitStagger` from the hit and its zero-length
+        // knockback in one batch); the stage's own path runs with that action filtered out, as a mapper without it maps
         const m = st.mapper;
         const map = m.map.bind(m);
-        m.map = (evs, l) => {
-          const out = map(evs, l) as { a?: string; id?: number; [k: string]: unknown }[];
-          if (!mapperStaggers) return out.filter((a) => a.a !== 'unitStagger');
-          for (const e of evs as { e: string; id?: number; fromX?: number; toX?: number; spoiled?: true }[]) {
-            const made = out.some((a) => a.a === 'unitStagger' && a.id === e.id);
-            if (e.e === 'knockback' && e.fromX === e.toX && !made) out.push({ a: 'unitStagger', id: e.id, dir: 1, ...(e.spoiled ? { spoiled: true } : {}) });
-          }
-          return out;
-        };
+        m.map = (evs, l) => map(evs, l).filter((x) => (x as { a?: string }).a !== 'unitStagger');
       }
       s.play('signature');
       s.step(16);
@@ -274,6 +454,60 @@ describe('the signature beat: the stage', () => {
     expect(arcs).toHaveLength(1);
     expect(arcs[0]).toMatchObject({ liftLu: 0, kind: 'knockback' });
     s.destroy();
+  });
+
+  it('plays each drop-2 beat to its end, names its parts, and leaves nothing behind', async () => {
+    for (const card of Object.keys(DROP2_BEATS)) {
+      const s = await live(card, { content: sig2 });
+      const st = s as unknown as { actors: Map<number, { view: { root: { visible: boolean; scale: { x: number; y: number } } } | null }>; mapper: { sig: { rampage: Map<number, unknown>; tunnels: Map<number, unknown>; burning: Map<number, unknown> } } };
+      s.play('signature');
+      const parts = plan(card, sig2).sig!.parts.length;
+      expect(s.state().of, card).toBe(parts);
+      let maxIndex = 1;
+      let hidden = false;
+      for (let t = 0; t < 9000 && s.state().move === 'signature'; t += 16) {
+        s.step(16);
+        maxIndex = Math.max(maxIndex, s.state().index);
+        if (st.actors.get(HERO)?.view?.root.visible === false) hidden = true;
+      }
+      expect(s.state().move, card).toBe('idle');
+      expect(maxIndex, card).toBe(parts);
+      // the tunneler hid while under the lane and is back in view once up
+      expect(hidden, card).toBe(card === 'sapper');
+      expect(st.actors.get(HERO)?.view?.root.visible, card).toBe(true);
+      s.play('attack');
+      for (let t = 0; t < 600; t += 16) s.step(16);
+      const actors = (s as unknown as { debug(): { actors: number[] } }).debug().actors;
+      for (const id of [SIG_FOE, SIG_FOE + 1, PARTNER, PARTNER + 1, SIG_ALLY, SIG_ALLY + 1]) expect(actors.includes(id), `${card} ${id}`).toBe(false);
+      expect(actors.includes(DUMMY), card).toBe(true);
+      // the beat's state is gone with it: no rage (the body at its own size), no tunnel, no flames
+      expect(st.mapper.sig.rampage.size + st.mapper.sig.tunnels.size + st.mapper.sig.burning.size, card).toBe(0);
+      expect(st.actors.get(HERO)?.view?.root.scale.y, card).toBe(1);
+      s.destroy();
+    }
+  });
+
+  it('a raging beast grows with its stacks on the stage', async () => {
+    const s = await live('hydra', { content: sig2 });
+    const st = s as unknown as { actors: Map<number, { view: { root: { scale: { x: number; y: number } } } | null }> };
+    s.play('signature');
+    let biggest = 1;
+    for (let t = 0; t < 9000 && s.state().move === 'signature'; t += 16) {
+      s.step(16);
+      biggest = Math.max(biggest, st.actors.get(HERO)?.view?.root.scale.x ?? 1);
+    }
+    expect(biggest).toBeGreaterThan(1.05);
+    s.destroy();
+  });
+
+  it('plays the drop-2 Reduce motion beats in place', async () => {
+    for (const card of Object.keys(DROP2_BEATS)) {
+      const s = await live(card, { content: sig2, reduceMotion: true });
+      s.play('signature');
+      for (let t = 0; t < 9000 && s.state().move === 'signature'; t += 16) s.step(16);
+      expect(s.state().move, card).toBe('idle');
+      s.destroy();
+    }
   });
 
   it('plays the Reduce motion beat in place', async () => {

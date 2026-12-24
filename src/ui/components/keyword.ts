@@ -57,13 +57,14 @@ export interface CardKeywords {
 
 /**
  * The chips of a unit card, or null for a card that shows none (no signature and no formation role, or not a unit).
- * The Legion's testudo is its signature family; its role chip lists the link formations its role joins.
+ * The Legion's testudo is its signature family; its role chip lists the link formations its role joins, except one
+ * its family already names (a Fusilier's family is the Firing Line: its role chip says "Forms: Square", drop 2).
  */
 export function unitKeywords(c: Pick<CompiledContent, 'economy'>, def: Pick<UnitDef, 'signature' | 'formation'> | undefined): CardKeywords | null {
   if (!def) return null;
   const family = def.signature?.family ?? null;
   const on = def.formation ? linksOn(c) : [];
-  const formations = def.formation ? ROLE_FORMATIONS[def.formation].filter((k) => on.includes(k)) : [];
+  const formations = def.formation ? ROLE_FORMATIONS[def.formation].filter((k) => on.includes(k) && k !== family) : [];
   return family === null && formations.length === 0 ? null : { family, formations };
 }
 
@@ -85,7 +86,26 @@ export function familiesIn(c: Pick<CompiledContent, 'units'> & { order?: { units
 }
 
 /** The families whose Info preview has a beat of its own (A18.17.9), as render's showcase `BEAT_FAMILIES`. */
-export const BEAT_FAMILIES: readonly SignatureFamily[] = ['momentum', 'cover', 'hardened', 'shatter', 'shove', 'aimedShot', 'raider', 'warCry', 'testudo'];
+export const BEAT_FAMILIES: readonly SignatureFamily[] = [
+  'momentum',
+  'cover',
+  'hardened',
+  'shatter',
+  'shove',
+  'aimedShot',
+  'raider',
+  'warCry',
+  'testudo',
+  // drop 2 (A18.17.17)
+  'burn',
+  'focus',
+  'backstep',
+  'tunnel',
+  'overrun',
+  'rampage',
+  'spotting',
+  'firingLine',
+];
 
 /** One part of a card's signature move, as its caption names it: the family's beat, then the formation. */
 export type SignaturePart = { family: SignatureFamily } | { formation: FormationKind };

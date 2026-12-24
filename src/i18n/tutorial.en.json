@@ -148,7 +148,13 @@
       "aimedShot": "Aimed Shot: a long aim, then one heavy shot. Stagger or stun the shooter to spoil it.",
       "testudo": "Tortoise: arrows glance off the shell. Melee breaks it.",
       "hardened": "Hardened: small hits barely hurt it. Big hits and Shatter still do.",
-      "shove": "Stagger: every third blow staggers the target and spoils its swing. Big troops shrug it off."
+      "shove": "Stagger: every third blow staggers the target and spoils its swing. Big troops shrug it off.",
+      "tunnel": "Tunnel: a Sapper is coming up at your gate. Meet it there with melee or a gate turret.",
+      "focus": "Focus: every hit in a row on one target hits harder. Swarms, stuns and staggers reset it.",
+      "burn": "Burn: the flames keep hurting for a few seconds and halve healing. Bring down the burner fast.",
+      "overrun": "Overrun: it tramples through small and medium troops. Braced and bigger troops stop it.",
+      "firingLine": "Firing Line: line troops side by side shoot harder over a kneeling front. Shells break it up.",
+      "square": "Square: line troops close ranks and brace against a charge or a leap. Shoot or shell it instead."
     }
   }
 }
