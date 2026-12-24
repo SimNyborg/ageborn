@@ -7,12 +7,13 @@ the side's colour, `src/visuals/adapters/atlasPortrait.ts`), 320 x 320 px: twice
 
 The frame, by the card's kind (the tables and `frame_card` below):
 - "card", a person: a bust from the hat to the waist with the weapon or prop across the frame, the face large: the
-  skull's top 22% under the frame's top edge, the waist at 97%, the hat under 4%, the body inside the middle 74% of the
-  width; a weapon or prop widens the frame by up to 30% (never so far that the skull drops under 20% of the frame);
+  hat's top 4% under the frame's top edge, the waist at 97%, the body (trunk, shoulders, elbows, hands) inside the
+  middle 74% of the width; a weapon or prop widens the frame by up to 15% (never so far that the skull drops under
+  20% of the frame) and draws it its way (a pike's head, a banner) as far as the head and the waist stay in;
 - "mount", a rider (`MOUNT`): the rider's bust with the mount's head and neck in the frame;
 - "whole", a machine, a crew at its gun or mortar, a vehicle, a flyer, a beast or a beast that carries riders
   (`WHOLE_CARDS`, `WHOLE_HEADS`, and any head with no arms beside it): the whole unit inside 78% of the frame, centred
-  across and 58% down.
+  across and 58% down, a team flag or antenna free to leave it at the top.
 Each keeps its subject inside the middle of the width (the battle tray shows a still as a portrait card with
 `object-fit: cover`, which cuts the sides to the middle 79%) and under the top fifth (the cost and class badges).
 The render is made at twice the size and filtered down; its outlines are drawn for this size (6 px outer, 3 px
@@ -485,6 +486,8 @@ def probe_card(slug):
     joint, skull, box, _ = pick_head(rig, slug)
     label, kind, left, top, F = frame_card(rig, slug)
     r1 = lambda v: round(float(v), 1)   # noqa: E731
+    skull = skull or [left, top - F, left + F, top]       # no head showing (a drone): its still's frame
+    box = box or skull
     return {"slug": slug, "head": joint, "frame": label, "kind": kind,
             "centre": [r1((skull[0] + skull[2]) / 2), r1((skull[1] + skull[3]) / 2)],
             "skull": [r1(v) for v in skull], "box": [r1(v) for v in box], "still": [r1(left), r1(top), r1(F)]}
