@@ -128,7 +128,9 @@ const stone: Record<CardId, UnitPatch> = {
   // Shatter, with the class kit (triple to armored and mech, Brace)
   boulder_hurler: { attackPatches: { 0: { shatter: true } }, descKey: text('boulder_hurler'), signature: sig('boulder_hurler', 'shatter', ['bonker', 'hunting_wolves', 'sabertooth']) },
   herbalist: { signature: sig('herbalist', 'heal', ['sabertooth', 'atlatl_thrower', 'rockfall_shaman']) },
-  pelt_rager: { signature: sig('pelt_rager', 'frenzy', ['atlatl_thrower', 'tuskback', 'cave_bear']) },
+  // Renamed (F1e, 2026-12-24): the Woolly Rhino (81.8 in sig1-b0c59377; its armor and wool dull the blunt blows) for
+  // the Atlatl Thrower, which loses the duel (28.5) and, after the two-pass de-phase, its front scenario too (56.6)
+  pelt_rager: { signature: sig('pelt_rager', 'frenzy', ['woolly_rhino', 'tuskback', 'cave_bear']) },
   // Summon kept; its pups join a Pack (the Cave Pup's beast role)
   beast_caller: { descKey: text('beast_caller'), signature: sig('beast_caller', 'summon', ['pebbler', 'sabertooth', 'atlatl_thrower']) },
   cave_bear: { signature: sig('cave_bear', 'daze', ['spear_hunter', 'boulder_hurler', 'mammoth_matriarch']) },
