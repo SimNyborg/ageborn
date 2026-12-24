@@ -1032,6 +1032,31 @@ Settled memory at 844 x 390 on 3x (`S/polish/j11/settle.mjs`, the encodes counte
 272 portraits at full size, 29,137 KB; after, 2 s after opening 16 at full size (2,100 KB) and 57 previews, at 20 s
 16 at full size and 265 previews (1,662 KB): about 3.8 MB in all, 87 % less.
 
+**The scroll proof** (c087362; production builds, `S/polish/j11/coll.mjs` through `quiet.sh` at load 0.6-1.5, a fresh
+page per run, scrolling from 2 s after opening, the hardest moment for lazy portraits; logs
+`S/polish/logs/j11-scroll{,-b,-c}.log`). The first run showed a cost: a 3000 px/s fling drew a portrait for every tile
+it passed and fell to 12.8 fps. A long list's starts now share a per-frame budget (`PORTRAIT_FRAME_BUDGET`: at most 2
+a frame, a preview a quarter), and a tile flung past before its turn starts nothing. With it, on the Collection's 272
+cards ("glyph" frames: a tile on screen without its portrait yet, its frame, cost, name and class glyph showing):
+
+| 844 x 390, 3x | before (a4d632b) | after |
+|---|---|---|
+| on opening | 272 portraits, 29,137 KB | 96-100, about 2.6 MB |
+| 300 px/s | 59.3 fps, no glyph frame | 59.4 fps, no glyph frame |
+| 600 px/s | 58.1 fps, none | 58.6 fps, none |
+| 1500 px/s | 55.8 fps, none | 54.4 fps, none (previews in 4 of 172 frames) |
+| 3000 px/s (a hard fling) | 53.2 fps, none | 36.8 fps, glyphs in 18 of 60 frames (at most 17 tiles), previews in 53 |
+| a jump to the end | none | glyphs for 18 of 120 frames (about 0.3 s), all drawn within 2 s |
+| settled 20 s, then 300 px/s | (as opening) | 3.75 MB, every tile drawn; 59 fps, none |
+
+At 1280 x 720 on 2x: 1500 px/s 51.7 fps (before 55.7), no glyph frame; a jump to the end shows glyph tiles for 33
+of 120 frames (about 0.55 s), none after 2 s. So scrolling at reading and flick speeds never shows a tile without
+its art; a hard fling or a jump in the first seconds after opening shows previews and, for a moment, glyph tiles,
+and none once the idle previews have run (about 20 s). One more cost, for the visuals' owner: a scroll through the
+whole list draws every tile's full size, and the provider's portrait cache keeps each (about 22.9 MB after a scroll
+to the end), so the saving holds for the screens a player has not scrolled to. A bound on that cache is requested
+(`docs/requests/polish-portrait-cache-bound.md`).
+
 ### Item 2: the left cluster on notched iPhones, and one rule for the round labels (260b9bd)
 
 **The housing.** In landscape the iPhone X to 12 (insets 44-50 a side) has its housing at mid-height, about

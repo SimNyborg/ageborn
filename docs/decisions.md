@@ -4084,7 +4084,11 @@ The orchestrator's job 11 (follow-ups for the release after R2). Report: `docs/a
   Collection) asks for a 48 px preview once it is within two screens of its scroller's view, and for its measured size
   within half a screen; tiles further away get their previews one or two at a time while the page is idle. At
   844 x 390 on a 3x phone the Collection's portraits drop from 29.1 MB to about 3.8 MB once settled (the 16 tiles in
-  view at full size, the rest as previews).
+  view at full size, the rest as previews). The starts share a per-frame budget (2 a frame; a preview costs a quarter),
+  so a hard fling no longer stalls on drawing (3000 px/s: 12.8 fps without it, 36.8 with it); scrolls at 300-1500
+  px/s never show a tile without its art. A scroll through the whole list still draws and caches every full size
+  (about 22.9 MB), because the provider's portrait cache never drops an entry: a bound is requested
+  (`docs/requests/polish-portrait-cache-bound.md`).
 - **The gold counter clears a notched iPhone's housing** (item 2): in landscape the iPhone X to 12 (insets 44-50 a
   side) has its housing about `inset - 14` px deep at mid-height and 210-226 px long, so it reaches 6-40 px down into
   the tray's top corners and covered the gold counter's coin and the "A" of "Army". The gold now starts 2 px past it
