@@ -5,7 +5,7 @@ import { AGE_CUES, fileMusic, MUSIC_CUES, music as seqMusic, type MusicDef } fro
 import { FALLBACK_AFTER_S, HANDOFF_MAX_S, MusicEngine, type FilePlayer } from '../musicEngine';
 import { PREPARE_DUCK_MS, SFX_SHEET_IDLE_MS, WebAudioService, type WebAudioServiceOptions } from '../service';
 import { RECORDED_SFX_FILES, RECORDED_SFX_SHEETS } from '../recorded.gen';
-import { SIGNATURE_SOUND_IDS, SOUND_GROUPS, SOUND_IDS, sounds } from '../sounds';
+import { SIGNATURE_SOUND_IDS, signatureDropOf, SOUND_GROUPS, SOUND_IDS, sounds } from '../sounds';
 import { FakeBuffer, FakeBufferSource, FakeContext, FakeOscillator } from './fakeContext';
 
 const tick = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
@@ -424,6 +424,39 @@ describe('decoded audio memory (2026-10-18)', () => {
     now += 2 * SFX_SHEET_IDLE_MS;
     svc.tick();
     expect(svc.sheetStates().signatures).toBe('ready');
+  });
+
+  it('warms a drop\'s signature sheets when a battle on its content asks, before or after unlock, and no others (AUDIO-3)', async () => {
+    expect([signatureDropOf('signatures'), signatureDropOf('signatures2'), signatureDropOf('battle'), signatureDropOf('ui')]).toEqual([1, 2, 0, 0]);
+    const sigSheets = Object.keys(RECORDED_SFX_SHEETS).filter((g) => signatureDropOf(g) > 0);
+    expect(sigSheets).toContain('signatures');
+    const top = Math.max(...sigSheets.map(signatureDropOf));
+    const fetches = (fetched: string[], g: string): number => fetched.filter((f) => f.endsWith(RECORDED_SFX_SHEETS[g]!.src) || f.endsWith(RECORDED_SFX_SHEETS[g]!.alt ?? '\0')).length;
+    // asked before unlock (a battle set up before the first tap): the sheet loads right after the boot sheets, once,
+    // with no cue played; a higher drop's sheet stays idle
+    {
+      const { svc, fetched } = fileService({ sfxFiles });
+      svc.warmSignatures(1);
+      svc.warmSignatures(1);
+      await svc.unlock();
+      for (let k = 0; k < 20; k++) await tick();
+      for (const g of sigSheets) expect(svc.sheetStates()[g], g).toBe(signatureDropOf(g) <= 1 ? 'ready' : 'idle');
+      expect(fetches(fetched, 'signatures')).toBe(1);
+      expect(svc.stats.started).toBe(0);
+    }
+    // asked after unlock: the live game (drop 0) warms nothing; a drop's battle loads its sheets and every lower drop's
+    {
+      const { svc } = fileService({ sfxFiles });
+      await svc.unlock();
+      for (let k = 0; k < 20; k++) await tick();
+      svc.warmSignatures(0);
+      svc.warmSignatures(Number.NaN);
+      for (let k = 0; k < 5; k++) await tick();
+      for (const g of sigSheets) expect(svc.sheetStates()[g], g).toBe('idle');
+      svc.warmSignatures(top);
+      for (let k = 0; k < 10; k++) await tick();
+      for (const g of sigSheets) expect(svc.sheetStates()[g], g).toBe('ready');
+    }
   });
 });
 

@@ -36,6 +36,16 @@ export type SoundGroup = 'ui' | 'battle' | AgeId | 'match' | 'capsule' | 'curren
 export const SOUND_GROUPS: readonly SoundGroup[] = ['ui', 'battle', 'stone', 'bronze', 'medieval', 'match', 'gunpowder', 'industrial', 'modern', 'future', 'cosmic', 'capsule', 'currency', 'signatures'];
 
 /**
+ * The signature drop whose cues a sound group (and its sheet) holds: `signatures` is drop 1, `signatures<n>` drop n,
+ * every other group 0. A drop's content plays the cues of drops 1 to its own.
+ */
+export function signatureDropOf(group: string): number {
+  const m = /^signatures(\d*)$/.exec(group);
+  if (!m) return 0;
+  return m[1] ? Number(m[1]) : 1;
+}
+
+/**
  * Groups rendered at boot (B7 with A17.17: UI and the first two ages, now Stone and Bronze, plus the
  * shared battle sounds they need). The rest render in idle time right after boot, long before a match
  * reaches them, or on first use. These ZzFX renders are only the fallback until the recorded sheets
