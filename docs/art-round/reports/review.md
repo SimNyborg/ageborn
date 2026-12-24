@@ -4471,3 +4471,26 @@ approved:
   phone, the far willows are leafy fans, and the cut pollards are bare knobs.
 - **The roll-out has started** (Treasure Cove and Iron Valley first). I judge each scene against the polder's bar and
   the audit's S1/S2 list for that scene.
+
+**The roll-out, first two scenes (world-d: Treasure Cove 5358be6 and 28db201, Iron Valley 00103b0): logic fixed, not
+yet at the polder's bar.** Both fix the audit's logic items, fit under the HUD and pass the guard. Three of the kit
+rules the polder set are not yet applied (crops in `S/review/j10/j6look/roll/`).
+
+- **Treasure Cove.**
+  - In: one rock islet with a sea cave and a stair to the gate; the wreck in place of the rope bridge; no bushes over
+    the sea; square bastions; the black flag.
+  - Style: the islet's broad planar facets and the green pyramid hills read as a low-poly asset pack, foreign to the
+    game's soft toon forms. Basalt needs a dense rhythm of narrow columns, overhangs and foam.
+  - The rock is mid-grey: the wreck and the near palm are darker than the hero in the posterize.
+  - The palms still have bead-chain fronds on an even rod.
+  - Bead rows: the round bushes along the waterline, and the fort's eight identical round gun ports.
+- **Iron Valley.**
+  - In: the audit's three items; a smog canopy that fills the desktop's upper half; the low sun as the light source;
+    the mill dark as the hero.
+  - Roofs are still one flat value. In the real game on phone, the brick works' roof is a grey box lid.
+  - The canopy is not fed: the stacks' smoke does not rise into it.
+  - Its banks are four lenses of one shape.
+  - The composition is a frieze: everything in one row before the viaduct, and the terraces do not step up the
+    valley.
+- Asks sent to WORLD-D: put the roof, tree and repeat rules into the kit, and check each scene's posterize, a 1x phone
+  crop and its tags before its proof.
