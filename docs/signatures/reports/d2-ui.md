@@ -28,14 +28,15 @@ family (tests below).
 | Tunnel | an enemy tunneler's `tunnel { phase: 'surfacing' }` | "Tunnel: a Sapper is coming up at your gate. Meet it there with melee or a gate turret." |
 | Focus | `attackStarted.focus` of 2 or more (the second hit in a row) | "Focus: every hit in a row on one target hits harder. Swarms, stuns and staggers reset it." |
 | Burn | `statusApplied { kind: 'burn' }` | "Burn: the flames keep hurting for a few seconds and halve healing. Bring down the burner fast." |
-| Overrun | `trampled` | "Overrun: it walks through small and medium troops and tramples them. Braced and bigger troops stop it." |
-| Firing Line | `formed { kind: 'firingLine' }` | "Firing Line: line troops side by side shoot harder from a kneeling front. Lobs and cannon break it up." |
+| Overrun | `trampled` | "Overrun: it tramples through small and medium troops. Braced and bigger troops stop it." |
+| Firing Line | `formed { kind: 'firingLine' }` | "Firing Line: line troops side by side shoot harder over a kneeling front. Shells break it up." |
 | Square | `formed { kind: 'square' }` (waits for a line troop on the field when carried) | "Square: line troops close ranks and brace against a charge or a leap. Shoot or shell it instead." |
 
 - Every line keeps drop 1's template, "Keyword: what it does. What stops it." (the copy guide's signature hint row):
   sentence case, no exclamation mark, no em dash. Each says what its chip's rule says, in the rule's own terms (one term
   per concept): Overrun's "small and medium" and "braced and bigger", the Firing Line's kneeling front (only the front
-  kneels), the Square against "a charge or a leap".
+  kneels), the Square against "a charge or a leap". Each fits the bubble in two lines at 844 x 390 (under 95
+  characters; a first wording of Overrun and the Firing Line took three).
 - **The Sapper warning is urgent.** PLAN-2 6.5 wants it on the telegraph, "so the player can still answer it". It shows
   at the surfacing tick itself: past the calm (no tutorial prompt in the last 10 s) and past the 10 s rest between
   captions, and it replaces a calmer caption that is on screen. It still never shows beside another teaching text (it
