@@ -362,6 +362,24 @@ bare, the tip green (no grey cone). The far-right range's streaks: not changed t
 range's snowline; I gave the time to the six items). Question 2: kept as answered.
 Sizes: total 105,787 B, json 2,773 B. No lint line. Guard tests 51/51.
 
+### Sabre Savanna (`stone.sabre_savanna`), round 1
+
+1. **The acacias.** A new builder, `_thorn`: the trunk forks low (16-28% of the height) into four or five limbs that
+   fan up and out, each kinking sideways at its own joints; the crown is a flat, thin canopy of many small clumps in
+   three layers (a dark underside, the body out to a scalloped rim with two or three breaks where sky shows, a paler
+   sunlit top shifted toward the sun). Young trees are spindly with two limbs and a sparse crown. Every tree has its own
+   height and width; the great acacia, the frame trees, the far plain's trees and two young ones all use it.
+2. **The arch and the hoodoo.** Painted per pixel as dark warm silhouettes (`_ss_silhouettes`) over the pale dust
+   haze: about 60% toward a deep brown, the span's underside darkest, a rim of warm light on the faces turned to the
+   low sun on the left.
+
+Nits: the butte has an irregular plan, a caprock whose rim is broken by bites and a wide talus apron; the dust devil
+is drawn in a frame twice as wide and in the plain's own colours, so it reads narrow at its dust skirt and widening
+upward; the termite mounds are irregular leaning chimneys with one to three side chimneys of their own heights
+(`_chimney_mound`); the kopjes carry split angular slabs and dark joints (`_kopje_blocks`), and one request covers
+both the ridge humps and the kopjes (`docs/requests/world56-a-savanna-kit.md`).
+Sizes: total 103,479 B, props 14,100 B, json 3,069 B. No lint line. Guard tests 51/51.
+
 ## Commits
 
 | Scene | Commit |

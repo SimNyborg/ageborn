@@ -1432,9 +1432,13 @@ def _ss_scarp_z(x, y):
     cliff = _sm_ss(edge - 18, edge, y)
     talus = (top * 0.45) * _sm_ss(edge - 90, edge - 14, y)
     z = -40 + max(talus, (top + 40) * cliff * (1.0 - gap * 0.0)) * 1.0
-    bt = ((x - 860) / 50.0) ** 2 + ((y - 1440) / 30.0) ** 2
-    if bt < 1:
-        z = max(z, -40 + 54 * (1 - bt) + 104 * _sm_ss(0.46, 0.4, bt))      # a talus skirt under a flat-topped cliff
+    # (round 1 nit: the butte read as a drum) an irregular plan, a caprock whose rim is broken by bites, a wide talus apron
+    u, w_ = (x - 860) / 50.0, (y - 1440) / 30.0
+    ang = math.atan2(w_, u)
+    bt = (u * u + w_ * w_) / (1.0 + 0.14 * math.sin(3 * ang + 1.2) + 0.08 * math.sin(7 * ang)) ** 2
+    if bt < 1.6:
+        cap = 104.0 - (16.0 if bt > 0.22 and math.sin(5 * ang + 0.4) > 0.5 else 0.0)
+        z = max(z, -40 + 60 * max(0.0, 1 - bt / 1.6) ** 1.3 + cap * _sm_ss(0.46, 0.38, bt))
     return z
 
 
@@ -1532,6 +1536,94 @@ def _arch(pt, x, y, z):
     return (x, y, zt + 158)
 
 
+SS_LEAF_LT = 0x7E9852       # the umbrella thorn's sunlit top
+
+
+def _thorn(pt, x, y, z, h, seed=0, w=1.0, young=False, outline=0.4):
+    """(round 1 #1: crowns of two or three stacked lens pads) an umbrella thorn: the trunk forks low into zigzag limbs
+    that fan up and out; the crown a flat, thin, layered canopy of many small clumps, its rim scalloped and broken (sky
+    shows near the edges), the darkest value only on its underside, its sunlit top paler. A young tree is spindly and
+    sparse."""
+    rnd = random.Random(seed)
+    gb = pt.g(SS["bark"], outline=outline)
+    gu, gm, gt = pt.g(SS["acacia_dk"], outline=outline * 0.6), pt.g(SS["acacia"], outline=0.0), pt.g(SS_LEAF_LT, outline=0.0)
+    W = h * (0.62 if not young else 0.4) * w
+    zc = z + h * rnd.uniform(0.76, 0.84)
+    lean = rnd.uniform(-0.1, 0.1) * h
+    fork = (x + lean * 0.5, y, z + h * rnd.uniform(0.16, 0.28))
+    rt = max(0.6, h * (0.04 if not young else 0.022))
+    gb.capsule((x, y, z - 1), fork, rt, rt * 0.82)
+    n = rnd.choice((4, 5)) if not young else 2
+    for k in range(n):
+        a = -0.95 + 1.9 * (k + rnd.uniform(0.2, 0.8)) / n
+        end = (fork[0] + a * W * 0.72, y + rnd.uniform(-0.3, 0.3) * W * 0.4, zc - h * 0.02)
+        p0, r0 = fork, rt * 0.7
+        for j in range(3):                              # each limb kinks sideways at its own joints
+            t = (j + 1) / 3
+            q = (fork[0] + (end[0] - fork[0]) * t + (rnd.uniform(-1, 1) * W * 0.1 if j < 2 else 0.0), fork[1] + (end[1] - fork[1]) * t,
+                 fork[2] + (end[2] - fork[2]) * t ** 0.85)
+            r1 = max(0.35, r0 * 0.7)
+            gb.capsule(p0, q, r0, r1)
+            p0, r0 = q, r1
+    RX, RY = W, W * 0.42
+    ph = rnd.uniform(0, 6.3)
+    gaps = [rnd.uniform(0, 6.3) for _ in range(rnd.choice((2, 3)))]
+    N = int((10 + h * 0.14) * (0.55 if young else 1.0))
+
+    def spot(maxr, bias=0.0):
+        for _ in range(30):
+            a = rnd.uniform(0, 6.283)
+            rr = rnd.uniform(0, 1) ** 0.5 * maxr
+            edge = 1.0 + 0.12 * math.sin(5 * a + ph) + 0.08 * math.sin(9 * a + ph * 2)
+            if rr > 0.72 and any(abs((a - g + math.pi) % (2 * math.pi) - math.pi) < 0.32 for g in gaps):
+                continue                                # a break in the rim
+            return x + lean + math.cos(a) * RX * rr * edge + bias * RX, y + math.sin(a) * RY * rr * edge
+        return x + lean, y
+
+    for _ in range(max(3, N // 3)):                     # the underside, darkest
+        cx, cy = spot(0.84)
+        gu.blob((cx, cy, zc), (RX * rnd.uniform(0.16, 0.24), RY * rnd.uniform(0.24, 0.34), h * 0.03), p=2.2, cuts=2)
+    for _ in range(N):                                  # the canopy's body, clump by clump out to the scalloped rim
+        cx, cy = spot(1.0)
+        gm.blob((cx, cy, zc + h * rnd.uniform(0.03, 0.05)), (RX * rnd.uniform(0.12, 0.2), RY * rnd.uniform(0.2, 0.3), h * rnd.uniform(0.028, 0.04)),
+                p=2.2, cuts=2)
+    for _ in range(max(2, N // 2)):                     # the top layer, lit, toward the sun
+        cx, cy = spot(0.72, bias=-0.06)
+        gt.blob((cx, cy, zc + h * rnd.uniform(0.065, 0.085)), (RX * rnd.uniform(0.1, 0.17), RY * rnd.uniform(0.18, 0.26), h * 0.026), p=2.2, cuts=2)
+
+
+def _chimney_mound(g, g2, x, y, z, h, seed=0):
+    """(round 1 nit: cones of one shape) a termite mound as irregular chimneys: a leaning main stack of uneven girths
+    and one to three side chimneys of their own heights, fused at the foot."""
+    rnd = random.Random(seed)
+    lean = rnd.uniform(-0.18, 0.18) * h
+    prof = [(0.01, 0), (h * 0.3, 0)] + [(h * r * rnd.uniform(0.85, 1.15), h * t) for r, t in ((0.22, 0.1), (0.15, 0.26), (0.14, 0.46),
+                                                                                         (0.12, 0.66), (0.1, 0.84), (0.07, 0.96))] + [(0.01, h)]
+    g.lathe(prof, (x, y, z - 1), (x + lean, y, z + h), segs=10)
+    for k in range(rnd.choice((1, 2, 3))):
+        side = rnd.choice((-1, 1))
+        sh = h * rnd.uniform(0.3, 0.7)
+        sx = x + side * h * rnd.uniform(0.12, 0.22)
+        g2.lathe([(0.01, 0), (sh * 0.28, 0), (sh * 0.17, sh * 0.4), (sh * 0.1, sh * 0.8), (0.01, sh)], (sx, y + rnd.uniform(-2, 2), z - 1),
+                 (sx + side * sh * rnd.uniform(0.05, 0.2), y, z + sh), segs=8)
+
+
+def _kopje_blocks(pt, x, y, z, r, h, seed=0):
+    """(round 1 nit) a kopje's angular blocks and cracks: split slabs leaning at its foot and crest, dark joints down the
+    big boulders, so the tor reads as jointed granite."""
+    rnd = random.Random(seed)
+    for k in range(3):
+        bx = x + rnd.uniform(-0.8, 0.8) * r
+        bz = z + (h * 0.7 if k == 0 else rnd.uniform(2, 6))
+        sz = r * rnd.uniform(0.16, 0.26)
+        _tilt_box(pt, SS["rock"] if k % 2 else SS["rock_dk"], (bx, y - r * 0.2, bz + sz * 0.5), (sz, sz * 0.7, sz * 0.6), yaw=rnd.uniform(-30, 30),
+                  roll=rnd.uniform(-25, 25), taper=0.85, k=(1.12, 1.0, 0.72), outline=0.4)
+    gj = pt.g(SS["rock_dk"], outline=0.0, highlight=False)
+    for k in range(3):
+        jx = x + rnd.uniform(-0.45, 0.45) * r
+        gj.capsule((jx, y - r * 0.42, z + h * 0.1), (jx + rnd.uniform(-3, 3), y - r * 0.42, z + h * rnd.uniform(0.35, 0.55)), 0.7, 0.4)
+
+
 def _ss_plain_z(x, y):
     """(item 56: rows of hill cushions) the plain as one ground sheet: long low swells, rising a little toward the
     horizon."""
@@ -1555,16 +1647,17 @@ def ss_far(st, P):
     gk, gk2 = pt.g(SS["rock"], outline=0.4), pt.g(SS["rock_dk"], outline=0.4)
     for k, (x, y, r, h) in enumerate(((1150, 470, 70, 58), (1240, 500, 46, 40), (-120, 480, 64, 52))):
         kit.kopje(gk, gk2, x, y, G.at(x, y, 40) - 4, r, h, seed=70 + k)
+        _kopje_blocks(pt, x, y, G.at(x, y, 40) - 4, r, h, seed=170 + k)
     gbb, gba = pt.g(SS["bark_lt"], outline=0.4), pt.g(SS["acacia_dk"], outline=0.3)
     kit.baobab(gbb, gba, 1030, 430, G.at(1030, 430, 36) - 1, 64, seed=5)
     gt, gt2 = pt.g(SS["termite"], outline=0.3), pt.g(SS["termite_dk"], outline=0.3)
     for k, (x, y, h) in enumerate(((180, 380, 40), (740, 372, 48), (1320, 376, 30))):
-        kit.termite_mound(gt if k % 2 else gt2, gt2, x, y, G.at(x, y, 34) - 1, h, seed=300 + k)
+        _chimney_mound(gt if k % 2 else gt2, gt2, x, y, G.at(x, y, 34) - 1, h, seed=300 + k)
     # flat-topped acacias across the plain, in twos and threes, and a far herd grazing in loose groups
     ga, ga2, gb = pt.g(SS["acacia"], outline=0.3), pt.g(SS["acacia_dk"], outline=0.3), pt.g(SS["bark"], outline=0.2)
     for k, (x, y, h) in enumerate(((-230, 400, 40), (-190, 420, 30), (40, 410, 46), (250, 470, 34), (660, 420, 52), (712, 446, 26),
                                    (930, 400, 44), (1360, 420, 42), (1420, 446, 30), (1100, 540, 24), (120, 530, 22))):
-        kit.acacia(gb, ga, ga2, x, y, G.at(x, y, 34) - 1, h, seed=400 + k, spread=(1.0, 0.7, 1.35)[k % 3])
+        _thorn(pt, x, y, G.at(x, y, 34) - 1, h, seed=400 + k, w=(1.0, 0.8, 1.2)[k % 3], young=h < 31, outline=0.25)
     for k, (x, y) in enumerate(kit.scatter(780, 1060, 420, 470, 9, seed=487, clusters=3, gap=14)):
         fauna.giant_deer(size=0.42)(kit.StaticRig(pt, (x, y, G.at(x, y, 44)), flip=k % 3 == 0))
     # a hunters' camp by the arch's left foot: two hide tents and a fire (lit at night)
@@ -1580,8 +1673,28 @@ def ss_far_paint(arr, f, depth, normals):
     shade on the right of the plain."""
     from world.scenes import skypaint
     arr = skypaint.sun_shade(arr, normals, kl=0.14, ks=0.28, lit=0xFFEAC8, shade=0x4A3A3A)
-    return skypaint.ground_light(arr, f, shadows=[(1260, 420, 360, 140)], lights=[(470, 380, 420, 120)], top=150, bottom=900, shade=0x5A4A40,
-                                 sun=0xFFEACC, ks=0.24, kl=0.12, seed=489, depth=depth)
+    arr = skypaint.ground_light(arr, f, shadows=[(1260, 420, 360, 140)], lights=[(470, 380, 420, 120)], top=150, bottom=900, shade=0x5A4A40,
+                                sun=0xFFEACC, ks=0.24, kl=0.12, seed=489, depth=depth)
+    return _ss_silhouettes(arr, depth, normals)
+
+
+def _ss_silhouettes(arr, depth, normals):
+    """(round 1 #2) The arch and the hoodoo against the low sun: dark warm silhouettes over the pale dust haze, the
+    span's underside darkest, a rim of light on the faces turned to the sun."""
+    import numpy as np
+    X, Y, Z = depth[..., 0], depth[..., 1], depth[..., 2]
+    ax, ay, az = SS_ARCH
+    k = (depth[..., 3] > 0.5) & (X > ax - 160) & (X < ax + 200) & (Y > ay - 44) & (Y < ay + 50) & (Z > az + 14)
+    m = (k * np.clip((Z - az - 14) / 10.0, 0, 1))[..., None]
+    nx, nz = normals[..., 0][..., None], normals[..., 2][..., None]
+    dark = np.array([0x5C / 255.0, 0x42 / 255.0, 0x36 / 255.0], np.float32)
+    rim = np.array([0xF4 / 255.0, 0xD4 / 255.0, 0xA4 / 255.0], np.float32)
+    out = arr.copy()
+    t = m * (0.62 + 0.22 * np.clip(-nz * 2.0, 0, 1))
+    out[..., :3] = out[..., :3] * (1.0 - t) + dark * t
+    r = m * np.clip((-nx - 0.55) / 0.25, 0, 1) * np.clip(nz + 0.4, 0, 1) * 0.55
+    out[..., :3] = out[..., :3] * (1.0 - r) + rim * r
+    return out
 
 
 ss_far_paint.wants_depth = True
@@ -1639,12 +1752,13 @@ def ss_mid(st, P):
     ga, ga2, gb = pt.g(SS["acacia"], outline=0.5), pt.g(SS["acacia_dk"], outline=0.5), pt.g(SS["bark"], outline=0.4)
     # (job 5: three builds at uneven spacing, in place of five of one build: a broad flat-topped thorn, a tall narrow
     # umbrella and a low wide young tree; and one huge near acacia, the right half's foreground piece)
-    for k, (x, y, h, sp) in enumerate(((-196, 110, 140, 1.0), (60, 124, 168, 0.66), (556, 126, 92, 1.45), (1330, 118, 120, 1.0))):
-        kit.acacia(gb, ga, ga2, x, y, gz(x, y) - 1.5, h, seed=500 + k, spread=sp)
-    kit.acacia(gb, ga, ga2, 1058, 52, gz(1058, 52) - 1.5, 236, seed=511, spread=0.92)
+    for k, (x, y, h, sp, yg) in enumerate(((-196, 110, 140, 1.0, False), (60, 124, 168, 0.8, False), (556, 126, 72, 0.9, True),
+                                           (1330, 118, 120, 1.1, False), (604, 134, 54, 0.8, True))):
+        _thorn(pt, x, y, gz(x, y) - 1.5, h, seed=500 + k, w=sp, young=yg, outline=0.5)
+    _thorn(pt, 1058, 52, gz(1058, 52) - 1.5, 236, seed=511, w=1.0, outline=0.5)
     st.mark("great acacia", "near", (960, 30, 40), (1160, 70, 280))
     gb.capsule((1100, 60, gz(1100, 60) + 2.5), (1160, 66, gz(1160, 66) + 2.8), 4.0, 3.2)
-    kit.termite_mound(pt.g(SS["termite"], outline=0.5), pt.g(SS["termite_dk"], outline=0.5), 1220, 96, gz(1220, 96) - 1.5, 70, seed=7)
+    _chimney_mound(pt.g(SS["termite"], outline=0.5), pt.g(SS["termite_dk"], outline=0.5), 1220, 96, gz(1220, 96) - 1.5, 70, seed=7)
     # 3. the sabre-tooth's kopje (x 700): stacked granite boulders (the cat on top is a prop: its tail flicks)
     cx, cy, cz = SS_CAT
     grk, grk2 = pt.g(SS["rock"], outline=0.5), pt.g(SS["rock_dk"], outline=0.5)
@@ -1653,6 +1767,7 @@ def ss_mid(st, P):
     rock(grk2, (cx - 34, cy - 6, 52), (20, 16, 14), seed=92, jag=0.12, p=2.2)
     rock(grk2, (cx + 34, cy - 4, 48), (16, 13, 10), seed=93, jag=0.12, p=2.2)
     rock(grk, (cx + 18, cy - 12, 44), (12, 10, 7), seed=94, jag=0.14, p=2.2)
+    _kopje_blocks(pt, cx, cy, kz, 40, cz - kz, seed=95)
     st.light((cx - 14.6 * 1.6, cy - 6, cz + 14.4 * 1.6), 1.6)
     # 4. a hunters' rest on the right (x 1000): a lean-to of hides, a drying rack, an ember pit (lit at night)
     kit.hide_tent(pt, 1040, 70, gz(1040, 70) - 1, 22, 44, hide=SS["hide"], seed=8, yaw=20)
@@ -1707,7 +1822,10 @@ def ss_props():
         Prop("grass", "mid", _grass_clump, [_grass_sway(f) for f in range(3)], (60, 40, 3), g1[1]),
         Prop("deer", "mid", fauna.giant_deer(size=1.15), [fauna.walk4_pose(f, swing=14, bob=0.5, head=2.0) for f in range(4)], (70, 56, 3), SS_DEER_Y),
         Prop("vulture", "far", vulture, [fauna.bird_v_pose(f) for f in range(5)], (50, 26, 26), ring[0][2]),
-        PaintedProp("devil", "far", lambda i: fauna.dust_devil(i, w=46, h=164), 4, ax=0.5, ay=1.0, ppl=0.9),
+        # (round 1 nit: a straight grey pillar) a wider frame, so the funnel reads narrow at the foot and widening upward,
+        # in the plain's own colours
+        PaintedProp("devil", "far", lambda i: fauna.dust_devil(i, w=104, h=150, light=(0.84, 0.75, 0.55), dark=(0.66, 0.57, 0.40)), 4, ax=0.5,
+                    ay=1.0, ppl=0.9),
     ]
     sprites = [
         # the signature: a dust devil crosses the plain every 40 s, with the lane's wind (+x) across your half; first

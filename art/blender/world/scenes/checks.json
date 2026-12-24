@@ -393,19 +393,19 @@
  "stone.sabre_savanna": {
   "rule": {
    "back.webp": 0.0,
-   "far.webp": 0.0022,
-   "mid.webp": 0.0156,
-   "thumb.webp": 0.0048
+   "far.webp": 0.0028,
+   "mid.webp": 0.017,
+   "thumb.webp": 0.0055
   },
-  "signatureAlpha": 0.366,
+  "signatureAlpha": 0.373,
   "sizes": {
-   "back.webp": 13278,
-   "far.webp": 21538,
-   "layers.json": 3060,
-   "mid.webp": 45828,
-   "props.webp": 13808,
-   "thumb.webp": 4888
+   "back.webp": 13302,
+   "far.webp": 21610,
+   "layers.json": 3069,
+   "mid.webp": 46560,
+   "props.webp": 14100,
+   "thumb.webp": 4838
   },
-  "total": 102400
+  "total": 103479
  }
 }
