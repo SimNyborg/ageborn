@@ -286,6 +286,7 @@ screens. The stones are still rounded rectangles at close range (crisper than be
 |---|---|---|
 | 1 and 1b | Castle Hills (`medieval.classic`) | Art: item 56, Castle Hills: REVIEW round 1 fixes |
 | 1 | Harbour Town (`medieval.harbour_town`) | Art: item 56, Harbour Town: REVIEW round 1 fixes |
+| 1 | Misty Moor (`medieval.misty_moor`) | Art: item 56, Misty Moor: REVIEW round 1 fixes |
 
 ### Castle Hills, REVIEW round 1 and 1b
 
@@ -354,3 +355,34 @@ with two slits off the axis in place of the single window.
 
 **What is missing.** At far scale the cliff island's grassy back reads as a smooth ramp; the tavern's hips are narrow,
 so its front plane still dominates at 1x.
+
+### Misty Moor, REVIEW round 1
+
+1. **Light, sky and the hero's value.** The runtime clouds are off (`clouds` 0) and the scene has paint hooks.
+   `mm_sky` paints a moorland overcast: layered stratus at their own heights, the low ones torn, heavier and darker
+   toward the top of the frame, with one brighter break low behind the abbey's west front and tower (`MM_BREAK`). The
+   back ridges lie in the cloud's shade except under the break. `mm_far_paint` lights the forms from the break's side
+   (`sun_shade`), lays one sunlit patch on the abbey's rise and the rest of the moor in cloud shade (`ground_light` with
+   depth), keeps the abbey's walls at their own value, and lays low fog banks of their own lengths in the hollows
+   between the rear hills. The posterize shows the abbey two steps under the white break, its west window open to it.
+   `mm_mid_paint` puts the near bank in the overcast's shade.
+2. **Hawthorns.** `_mm_hawthorn` is rewritten: a leaning, kinked trunk, a few limbs streaming to the lee, and one dense
+   low crown in two big masses with lobes breaking the outline, sheared into a wedge whose top rises from the windward
+   edge to the lee. A darker mass under and in front of the lit one gives the darkest underside; the windward edge
+   bristles with dead twigs and fine dark twigs show under the crown. The crown groups have no outline and no gloss.
+   The rowan and the slope trees use the same build.
+3. **Stone circle.** `_sarsen` builds crisp blocks (p 18, light jitter for chipped corners, the top broken at a slant);
+   the standing lintel is a squared block resting on both uprights, the fallen trilithon is kept.
+4. **The abbey at phone L.** Measured on the fit guard (mid x 73-261, 413-598, 750-938) and on the proof boards (about
+   160-332, 403-573, 693-865). The circle with both trilithons moved right of every band, onto the bank past the bothy
+   (x 1196-1404), and is tagged `near`. The abbey is clear at phone L, M, R and in the opening view; backdropFit 51/51.
+
+**Nits.** Heather mats are low masses with a bumpy top edge on a darker skirt (`_mm_mat`), far and mid. The tor is
+crisp granite blocks with dark joints and a turf collar. The ivy hangs from the wall tops in trailing strands of their
+own lengths. Every other rear hill has a shoulder and some front rises have saddles.
+
+**Budget.** Total 82.2 KB of 110 KB (back 12.1 KB after cutting the torn layers to the low three); `layers.json` 2109
+B; mid colour rule 0.12%.
+
+**What is missing.** The hawthorn's sheared crown is heavy and a little boxy at desktop; the break's edges show soft
+WebP banding on the back strip.
