@@ -5,7 +5,7 @@
  * atlas tier and is cached apart. The sheets against the stills and the cards: tests/integrity/portraitPreviews.test.ts.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { portraitStillBase } from '../adapters/atlasPortrait';
+import { forgetPortraitStills, portraitStillBase } from '../adapters/atlasPortrait';
 import { PreviewSheets, renderPreviewPortrait } from '../adapters/portraitPreview';
 import { MANIFEST } from '../manifest';
 import { PORTRAIT_PREVIEW_SHEET as SHEET, type PortraitPreviewSheet } from '../portraitPreviews.gen';
@@ -47,6 +47,7 @@ function stubLoads(missing = false) {
 }
 
 afterEach(() => {
+  forgetPortraitStills();
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });
@@ -68,6 +69,18 @@ describe('a preview from the sheets', () => {
     // drawn into the portrait's inner square, as from the stills
     const into = (fromSheet[2] ?? []).slice(5) as number[];
     [48 * 0.04, 48 * 0.04, 48 * 0.92, 48 * 0.92].forEach((v, i) => expect(into[i]).toBeCloseTo(v, 9));
+  });
+
+  it("a list's previews draw on one pair of scratch canvases; a full size on its own", async () => {
+    const made: unknown[] = [];
+    const doc = fakeDocument([]);
+    vi.stubGlobal('document', { createElement: (k: string) => (made.push(k), doc.createElement()) });
+    stubLoads();
+    const sheets = new PreviewSheets(SMALL, (p) => p);
+    for (const still of ['art/portraits/a', 'art/portraits/f', 'art/portraits/a']) expect(await renderPreviewPortrait(sheets, still, O)).toBe('data:image/png;base64,PREVIEW');
+    expect(made).toHaveLength(2);
+    await renderPreviewPortrait(sheets, 'art/portraits/a', { ...O, size: 256 });
+    expect(made).toHaveLength(4);
   });
 
   it('loads the sheets once for many previews, lets them go when idle, and loads them again for the next list', async () => {
