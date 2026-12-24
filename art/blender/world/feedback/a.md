@@ -142,3 +142,9 @@ Nit (fold in, no re-review): the relieving triangle over the gate reads as a pal
 ## bronze.bronze_city_siege round 3: PASS
 
 The ram's tortoise now reads as a wheeled siege shed at phone 1x: three solid wheels under its near side, the hide A-frame in three-quarter view, its ridge running away up the plain toward the city. The tent stands clear of its nose. With the rectangular towers, the gate between the two biggest, the smoke's pall over the city and the carved horse, the scene tells its story. The lintel's shadow line and the lions' relief are in.
+
+## bronze.aegean_harbour round 3: FIX
+
+Both items landed: the quay's olives are merged crowns, and the second island is rock with a summit, a saddle, a shoulder and a low jointed cliff over the foam. One thing is left:
+
+1. The second island's temple stands on a pointed summit with nothing under half its platform. At desktop and at phone M and R, the summit is a narrow ridge point and the temple's plinth sticks out past it on both sides, with sea showing under its right end. It reads as a temple balanced on a peak, the "floating" fault of the guide's rule 5. Fix: cut a level terrace into the summit, at least as wide as the temple's platform plus a margin, with a short retaining wall or a cut rock face under its outer edge. The skyline then runs flat under the temple before it falls away on both sides. While there, smooth the island's skyline: at 1.5x and above, its slopes still show stair-steps from the terrain grid.
