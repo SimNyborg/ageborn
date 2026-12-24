@@ -56,7 +56,7 @@ Brief: `docs/art-round/polish-1.md`; shared rules: `docs/art-round/COMMON.md`. T
   14. The before tree `S/polish/before10` on 8207, the worktree on 8206, the production builds `S/polish/dist10` (on
   8208: ui-budget, memory.spec) and `dist10b` (the final tree: hud.spec); scratch `S/polish/j10/`, shots
   `S/polish/shots10/`, boards `S/polish/boards10/`. `main-ipy06f` c42faf0 merged before the last runs (da7ca65).
-  **Job 10 done 12:05 UTC**; servers stopped by PID once the last memory A/B run ends.
+  **Job 10 done 12:12 UTC**; servers stopped by PID.
 
 ## 1. Fonts (T-U1)
 
@@ -1099,13 +1099,21 @@ a deck is one age, so they never share a tray. Seen in the set (2): the trays be
   (da7ca65, `main-ipy06f` c42faf0 in): `npm run typecheck` and `npm run lint` (the whole tree) pass; `tests/integrity`,
   `src/ui`, `src/i18n`, `src/content`, `src/app/test` and the provider's test with `--testTimeout=120000`: 135 files,
   2,549 passed and 1 skipped; two files hit their own fixed timeouts at that load (`modes.test.ts`, 30 s;
-  `replayPlayer.test.ts`, 60 s), none touched by this job: `modes.test.ts` passes alone and `replayPlayer.test.ts` too at a load of 18 (6 passed). The levy
-  roster test (`signatures.drop1.test.ts`, red on 459fd75 as on `orch-check`) passes after the merge (6bd5136).
-  **ui-budget** (the whole spec, Chromium, 2 workers, a 120 s test timeout, against 9516288's production build
-  `S/polish/dist10`, 09:14-09:59 UTC): **280 passed**, no clip, no backlog note, no flaky test; the commits after it
-  change the HUD, the tests and the docs, which the spec does not draw. **hud.spec** (Chromium, one worker): 24 passed
-  on 9516288's build (09:01-09:14); on the merged tree's build (`dist10d`, 10:59-11:12) **24 passed**: the three smallest notched iPhones with their insets, 800 x 360's names, 667 x 375's nameless box and U10, which on an earlier build hit its 20 s wait once at a load of 30, as in job 8. **memory.spec** (Chromium, one
-  worker, DPR 2; no WebKit here: CI's runs it): on the merged tree's build (`dist10d`, 11:12-11:36 UTC) 3 passed: the long Standard War peaked at 435 MB and Customize-then-a-war at 462 MB, under the 600 MB budget (437 MB on 9516288's build); round 3 (the test profile's war) failed its opening check, Hunting Wolves drawn by their stand-in because the art was not in within the battle's 15 s wait at a machine load of 20-30. `main-ipy06f` c42faf0's own build fails it the same way at the same load (and passed it once at a load of 18), so it is the machine, not this job. The portraits' data URLs and the DOM's images are not in the hook's count ("What it costs" above).
+  `replayPlayer.test.ts`, 60 s), none touched by this job: `modes.test.ts` passes alone and `replayPlayer.test.ts` too
+  at a load of 18 (6 passed). The levy roster test (`signatures.drop1.test.ts`, red on 459fd75 as on `orch-check`)
+  passes after the merge (6bd5136). **ui-budget** (the whole spec, Chromium, 2 workers, a 120 s test timeout, against
+  9516288's production build `S/polish/dist10`, 09:14-09:59 UTC): **280 passed**, no clip, no backlog note, no flaky
+  test; the commits after it change the HUD, the tests and the docs, which the spec does not draw. **hud.spec**
+  (Chromium, one worker): 24 passed on 9516288's build (09:01-09:14); on the merged tree's build (`dist10d`,
+  10:59-11:12) **24 passed**: the three smallest notched iPhones with their insets, 800 x 360's names, 667 x 375's
+  nameless box and U10, which on an earlier build hit its 20 s wait once at a load of 30, as in job 8. **memory.spec**
+  (Chromium, one worker, DPR 2; no WebKit here: CI's runs it): on the merged tree's build (`dist10d`, 11:12-11:36 UTC) 3
+  passed: the long Standard War peaked at 435 MB and Customize-then-a-war at 462 MB, under the 600 MB budget (437 MB on
+  9516288's build); round 3 (the test profile's war) failed its opening check, Hunting Wolves drawn by their stand-in
+  because the art was not in within the battle's 15 s wait at a machine load of 20-30. `main-ipy06f` c42faf0's own build
+  fails it the same way at the same load: round 3 alone, the two builds in turn at a load of 22-25, c42faf0 failed twice
+  and passed once (at 18), job 10's build failed three times and passed once (peak 449 MB), so it is the machine, not
+  this job. The portraits' data URLs and the DOM's images are not in the hook's count ("What it costs" above).
 
 ## Commits
 
