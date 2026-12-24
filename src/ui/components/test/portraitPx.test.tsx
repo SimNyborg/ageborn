@@ -163,7 +163,7 @@ describe('watchPortraitBox: following the box', () => {
     expect(seen).toEqual([48, 144]);
   });
 
-  it('a long list starts at most two full sizes a frame, and a tile scrolled past before its turn starts nothing', () => {
+  it('a long list starts at most two full sizes a frame, before any preview, and a tile scrolled past before its turn starts nothing', () => {
     const l = listView();
     const seen: number[][] = [[], [], [], [], []];
     const tiles = seen.map((s) => l.tile(s));
@@ -177,8 +177,25 @@ describe('watchPortraitBox: following the box', () => {
     l.flush();
     expect(full()).toEqual([1, 1, 1, 0, 1]);
     l.flush();
-    // the previews ran beside them from the first frame: every tile not yet started got one
-    expect(seen).toEqual([[144], [144], [48, 144], [48], [48, 144]]);
+    // then the previews: only the tile that never showed still wants one
+    expect(seen).toEqual([[144], [144], [144], [48], [144]]);
+  });
+
+  it('a tile that leaves the near zone before its turn waits in list order, and the frame’s previews go to the tiles still near', () => {
+    const l = listView();
+    const seen: number[][] = Array.from({ length: 10 }, () => []);
+    const tiles = seen.map((s) => l.tile(s));
+    // tiles 8 and 9 come near; 8 leaves again before its turn (a fling passed it)
+    tiles[8]!.far.cb([{ isIntersecting: true }]);
+    tiles[9]!.far.cb([{ isIntersecting: true }]);
+    tiles[8]!.far.cb([{ isIntersecting: false }]);
+    const got = (): number[] => seen.flatMap((s, i) => (s.length > 0 ? [i] : []));
+    l.flush();
+    // eight previews a frame: tile 9 from the near line, then tiles 0-6 in list order; tile 8 waits for its turn
+    expect(got()).toEqual([0, 1, 2, 3, 4, 5, 6, 9]);
+    l.flush();
+    expect(got()).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(seen.every((s) => s.length === 1 && s[0] === 48)).toBe(true);
   });
 
   it('starts no full size while the list is flung faster than 2000 px/s, and at once when it rests', () => {

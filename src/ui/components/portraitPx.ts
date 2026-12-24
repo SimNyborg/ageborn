@@ -32,11 +32,12 @@ export type PortraitFit = 'cover' | 'contain';
 /**
  * A long list (the Collection's 272 cards) asks for what is near the screen, not for every tile's full size at once
  * (IntersectionObserver margins on the list's scroller). Every tile asks for a small preview
- * ({@link PORTRAIT_PREVIEW_PX}, about thirty times cheaper to draw and to hold than a full size) as it mounts, the tiles
- * within {@link PORTRAIT_NEAR_MARGIN} of the view first, so within about a second of opening every tile has its preview
- * (272 x 48² px, about 2.5 MB) and a fling or a jump meets previews, never a bare tile (REVIEW's R3 check). Within
- * {@link PORTRAIT_SHOW_MARGIN} a tile asks for its full size, which replaces the preview as it lands, unless the list is
- * being flung ({@link PORTRAIT_FLING_PX_S}). Both go through a per-frame budget ({@link PORTRAIT_FRAME_BUDGET}).
+ * ({@link PORTRAIT_PREVIEW_PX}: about twenty times smaller to hold than a full size, though nearly as costly to draw,
+ * as both decode the card's stills) as it mounts, the tiles within {@link PORTRAIT_NEAR_MARGIN} of the view first, so a
+ * fling or a jump meets previews rather than bare tiles (REVIEW's R3 check). Every tile has its preview (272 x 48² px,
+ * about 2.5 MB) about 2 s after the list mounts at desktop speed; the stills' decoding on the main thread bounds that.
+ * Within {@link PORTRAIT_SHOW_MARGIN} a tile asks for its full size, which replaces the preview as it lands, unless the
+ * list is being flung ({@link PORTRAIT_FLING_PX_S}). Both go through a per-frame budget ({@link PORTRAIT_FRAME_BUDGET}).
  */
 export const PORTRAIT_NEAR_MARGIN = '200%';
 /** The margin within which a list's tile asks for its full-size portrait (half a view ahead on every side). */
@@ -45,14 +46,16 @@ export const PORTRAIT_SHOW_MARGIN = '50%';
 export const PORTRAIT_PREVIEW_PX = 48;
 
 /**
- * A list's portrait starts are spread over frames: each frame starts at most {@link PORTRAIT_FRAME_BUDGET} full sizes
- * and {@link PORTRAIT_FRAME_PREVIEWS} previews, and only for tiles still in their zone when their turn comes, so a
- * fling never stalls on drawing and encoding portraits (a 3x phone's full-size portrait takes several milliseconds,
- * a preview about one). The Collection's 272 previews are in within about a second of opening.
+ * A list's portrait starts are spread over frames: each frame starts at most {@link PORTRAIT_FRAME_BUDGET} worth (a
+ * full size costs 1, a preview {@link PORTRAIT_PREVIEW_COST}), full sizes first, and only for tiles still in their zone
+ * when their turn comes, so a fling never stalls on drawing portraits. The tiles about to show get their full sizes
+ * before any preview starts, then up to eight previews a frame follow. (An allowance of 12 previews beside the full
+ * sizes finished the Collection's previews no sooner, about 2 s after its list mounts at desktop speed either way, and
+ * drew the view later, with more long frames: every portrait decodes its card's stills on the main thread.)
  */
 export const PORTRAIT_FRAME_BUDGET = 2;
-/** Previews started per frame, besides the full sizes. */
-export const PORTRAIT_FRAME_PREVIEWS = 12;
+/** What a preview start costs against {@link PORTRAIT_FRAME_BUDGET}. */
+export const PORTRAIT_PREVIEW_COST = 0.25;
 /**
  * While a list moves faster than this (CSS px a second, smoothed over its scroll events), no tile starts its full size:
  * a fling passes over previews, and the tiles where it comes to rest load at once.
@@ -76,19 +79,18 @@ function nextFrame(view: Window, cb: () => void): void {
 
 function pumpFrame(view: Window): void {
   framePump = false;
+  let spent = 0;
   // full sizes first; a flung list holds them all (the first one defers)
-  let fulls = 0;
-  while (fullJobs.length > 0 && fulls < PORTRAIT_FRAME_BUDGET) {
+  while (fullJobs.length > 0 && spent < PORTRAIT_FRAME_BUDGET) {
     const r = fullJobs[0]!.run();
     if (r === 'defer') break;
     fullJobs.shift();
-    if (r === 'done') fulls += 1;
+    if (r === 'done') spent += 1;
   }
-  // previews near the view, then the rest of the list
-  let previews = 0;
+  // then previews: near the view first, then the rest of the list
   for (const q of [nearPreviews, previewJobs]) {
-    while (q.length > 0 && previews < PORTRAIT_FRAME_PREVIEWS) {
-      if (q.shift()!.run() === 'done') previews += 1;
+    while (q.length > 0 && spent < PORTRAIT_FRAME_BUDGET) {
+      if (q.shift()!.run() === 'done') spent += PORTRAIT_PREVIEW_COST;
     }
   }
   if (fullJobs.length + nearPreviews.length + previewJobs.length > 0) schedule(view);
@@ -193,6 +195,7 @@ export function watchPortraitBox(el: HTMLElement, fallback: number, fit: Portrai
     const list = trackList(view, root);
     let stop: (() => void) | null = null;
     let previewed = false;
+    let isNear = false;
     let inShow = false;
     let fullQueued = false;
     let dead = false;
@@ -204,6 +207,9 @@ export function watchPortraitBox(el: HTMLElement, fallback: number, fit: Portrai
         return 'done';
       },
     };
+    // the same start from the near line, only while the tile is still near: a tile a fling has passed waits in list
+    // order, and the frame's starts go to the tiles ahead
+    const nearPreview: Job = { run: () => (isNear ? preview.run() : 'skip') };
     // about to show: the full size, measured from then on, if the tile is still about to show and the list is not
     // being flung when its turn comes
     const full: Job = {
@@ -225,7 +231,8 @@ export function watchPortraitBox(el: HTMLElement, fallback: number, fit: Portrai
     queueJob(view, previewJobs, preview);
     const far = new view.IntersectionObserver(
       (entries) => {
-        if (last(entries) && !previewed && !stop) queueJob(view, nearPreviews, preview);
+        isNear = last(entries);
+        if (isNear && !previewed && !stop) queueJob(view, nearPreviews, nearPreview);
       },
       { root, rootMargin: PORTRAIT_NEAR_MARGIN },
     );
