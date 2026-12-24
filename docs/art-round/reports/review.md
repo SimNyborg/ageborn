@@ -3900,8 +3900,64 @@ What I judged:
   lead's choice (POLISH lists three options). I would take the corner-only padding (16 px a side) with about 17 more
   short names, tested in a 40 px box: that brings names back on every notched iPhone POLISH measured.
 
-**Verdict, item 3:** Industrial, Modern, Future and Cosmic faces **can ship** (0 S1, 0 S2). Q5's stills **cannot ship
-until the tray S2 is fixed** (1 S2, 1 nit: the Walker Mech's frame). T-R4 follows the release items.
+**Re-check 2: the R2 candidate.** This ran on `orch-check` a4d632b, which carries FACES' re-framed stills (06c0895) and
+POLISH job 10 (521aeb2). I built it from `review` b21737a, which has the same code. The shots are in
+`item3/tray/{a4,a4inset,a4x,a4se}/` and the boards in `item3/r2/`. Each run shows every age's battle tray, with the
+tester profile, a one-age war and DPR 2.
+
+| Viewport | 459fd75 | a4d632b |
+|---|---|---|
+| 844 x 390 | Every name; soft portraits | Every name in all eight ages; sharp portraits |
+| 844 x 390, an iPhone 12's insets (47/47/21) | No names in any of the 4 ages tried | Every name in all eight ages |
+| 812 x 375, an iPhone X's insets (44/44/21) | Not tried | Every name in all eight ages |
+| 800 x 360 | No names (as decided) | Every name in all eight ages (short names fitted to 39 px) |
+| 1280 x 720 | Every full name | Every full name; sharp |
+| 667 x 375 (iPhone SE, 8) | Not tried | No names: the cards are 29 x 39 CSS px |
+
+- **Sharp portraits.** At 844 x 390 the portraits were a 72 px bitmap shown on about 145 device pixels. They are now
+  asked for at the box size x DPR (160 px) and are crisp at 2x (`item3/r2/med_zoom_j9_a4.png`).
+- **The stills carry the identifier.**
+  - Busts hold their weapon or prop: the Footman's sword, the Pikeman's pike, the Grenadier's bomb.
+  - Riders come with the mount: the Destrier Knight's lance and horse.
+  - Machines show whole: the Ram, the Bronze Cannon, the Scorpion, the Tankette, the Hover Tank.
+  - At 1280 x 720 the machines read at a glance; 459fd75 showed a crewman's head there
+    (`item3/r2/tray_1280_j9_a4.jpg`).
+- **CI's red row, checked on a cold page.** `bin/fontlate10.mjs` (run in heavy.sh) holds every request under `/fonts/`
+  for 120 s, so the battle comes up on the fallback face.
+  - On the fallback face the tray hides every name: 11 troops miss at 43 px (`data-name-misses`).
+  - 4 s after the text face arrives, all 7 names show.
+  - Before POLISH job 10, that first measure was cached for good.
+- **667 x 375: S2, older than R2, not a blocker.** No names fit there, and the 29 x 39 CSS px cards leave the stills
+  little room (`item3/r2/se_med_cards.png`).
+  - The cost pill covers the top half of the art, and the class badge sits above it. A card shows its cost, its
+    badge and the bottom of a bust.
+  - The cost and the badge still tell the five troops apart, because every age's five have different costs. But the
+    still cannot carry the card there.
+  - FACES measured the same card size on 459fd75, so R2 does not make it worse.
+  - Ask (POLISH, the next HUD pass): in the compact tray, move the cost to a corner tag or a strip at the card's foot,
+    so the art shows.
+- **The notch over the gold counter (POLISH's note): S2, a follow-up, not an R2 blocker.**
+  - The method (`bin/notch.sh`): I drew the sensor housing and the display corners over the notched shots. For an
+    iPhone X: a 30 x 209 pt housing at mid-height and 39 pt corners. For an iPhone 12: about 32 x 210 pt and 47 pt
+    corners.
+  - Notch on the left: the housing's lower end covers the gold coin, and the "A" of "Army" sits at its edge. The
+    digits, "+6/s", the army count, the Council button and the cards stay clear (`item3/r2/notchX_medieval_bl.png`,
+    `notch12_medieval_bl.png`).
+  - Notch on the right: nothing is covered. The power rings sit below the housing's end (`notchX_medieval_br.png`).
+  - Why it does not block R2:
+    - the numbers a player reads stay clear, and the coin repeats what the gold digits say;
+    - no control is covered;
+    - it happens only on the iPhone X to 12, in one of the two landscape orientations;
+    - R2 makes those phones much better, with a name on every card.
+  - The fix is a layout change: keep the counter below the housing's lower end (78% of the height on an iPhone X), or
+    inset the counter alone by the safe area. The overlay can serve as its test.
+- **Not checked by me: the Collection's tiles and the card detail's figure.** `CardTile` and `CardStage` now also ask
+  for portraits at box size x DPR. My script did not reach the Collection from the tester's home, so this rests on
+  POLISH's `portraitPx.test.tsx` and the full verification.
+
+**Verdict, item 3:** Industrial, Modern, Future and Cosmic faces **can ship** (0 S1, 0 S2). **After re-check 2, the
+tray S2 is fixed, and Q5's stills can ship.** Follow-ups: the 667 x 375 tray's cost pill over the art (S2, older than
+R2), the notch over the gold coin (S2), and the Walker Mech's frame (nit). T-R4 follows the release items.
 
 ### 4. Wave D's backdrops: the 24 scenes composed by hand (WORLD-D job 5)
 
@@ -4140,11 +4196,14 @@ Shot, War Cry, Momentum, Backstep, Overrun, Rampage, Tunnel, Spotting and more) 
      a camp fort spawned; `mvpCard` counts every unit of the side. A padlock on the match's best troop reads as a
      broken image. This is older than R2 too: credit the fort, or show the card's art with a "not yours yet" tag.
 
-**One verdict for R2: ship after two named fixes; one is in (AUDIO's, c42faf0), the Q5 tray is left.**
-- **S2 (blocks R2), the Q5 tray (item 3).** At 844 x 390 the battle tray dropped every name when one did not fit,
-  and the head-and-shoulders stills then read as one head repeated. **Half landed:** POLISH job 9 (459fd75) shows
-  every name at 844 x 390 in every age. Still open: the stills, for 800 x 360 and notched iPhones, where no names
-  fit.
+**One verdict for R2 (`orch-check` a4d632b): can ship once the full verification is green.** Both named fixes are in
+and verified: AUDIO's sheet (c42faf0) and the Q5 tray (FACES 06c0895, POLISH 521aeb2; item 3, re-check 2).
+- **S2, the Q5 tray (item 3): fixed in a4d632b.** At 844 x 390 the battle tray used to drop every name when one did
+  not fit, and the head-and-shoulders stills then read as one head repeated.
+  - **Now:** every card shows its name from 800 x 360 up, and on notched iPhones (the iPhone 12's and the iPhone X's
+    insets). The portraits are sharp at DPR 2, and the stills show the weapon, the mount or the whole machine.
+  - CI's red row (names hidden for good on a cold page) is fixed too: checked with the text face held 120 s.
+  - The history follows.
   - Owners: FACES re-frames every still on the card's identifier (head and weapon, the mount, the machine), proven on
     a squint board at the tray's size in colour and greyscale. POLISH gives every name that does not fit at
     844 x 390 a short tray name, with a test over every card (done in job 9).
@@ -4182,6 +4241,16 @@ Shot, War Cry, Momentum, Backstep, Overrun, Rampage, Tunnel, Spotting and more) 
   - The lead: the tray's side padding on notched iPhones (POLISH job 9's finding).
   - The online preview's owner: weight the found player's "any flag" pick by a plausible player share.
   - The HUD: tap or hold by the events' timestamps, not by the 450 ms timer (hud.spec's tap test flakes under load).
+  - The HUD (POLISH), both S2 follow-ups from re-check 2:
+    - the 667 x 375 tray's cost pill covers the stills (older than R2);
+    - on an iPhone X to 12 with the notch on the left, the housing covers the gold coin.
+- **The rest of a4d632b since 459fd75, read for its effect on live:**
+  - AUDIO-3 caps three of the commonest repeated cues, so fewer copies pile up: `fuse_hiss` to 1 voice and 800 ms,
+    `base_hit` to 2 voices and 600 ms, `aim_draw` to 1 voice and 500 ms (it was 2 and 300). I did not listen.
+  - Drop 2's sheet, `signatures2`, is not a boot sheet. It loads only when a drop warms it.
+  - The event mapper's new keys are all `sig.*`. Content's `focus` is a drop-2 field that plain levies strip. Both are
+    inert on live.
+  - The rest is docs, the gates' go file and the audit report.
   - The Result's owner: a fort-spawned MVP the player does not own shows as a padlocked silhouette.
   - Watch: the VS flag pair drew black once (not reproduced).
 
