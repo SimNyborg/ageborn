@@ -120,9 +120,11 @@ Commands:
                   --signatures n (required) --mode smoke|full --pairs N (seeds per card) --formations a,b --ages a,b
                   --tier 5 --level 7 --seed 1 --no-breakers --breaker-seeds N --no-forced (no forced rows in threes)
   sigrows         the new-player raid report (A18.17.12: Short Wars vs tiers II-IV, War Path Stone and Bronze
-                  levels) and G8's Heavy share of winning armies (tier VII mirror)
+                  levels), G8's Heavy share of winning armies (tier VII mirror), and the new player's win rate on
+                  the War Path's Bronze and Medieval levels 1-3, drop against live (review 9b)
                   --signatures n (required) --mode smoke|full --tiers 2,3,4 --regions stone,bronze --short-seeds N
                   --level-seeds N --mirror N --formats short,standard --level 7 --seed 1
+                  --wp-regions bronze,medieval --wp-levels 3 --wp-seeds N (the War Path win-rate rows)
   bench           G9's headless worst-case Full War, live against drop content, and with the Legion (a
                   measurement: run it through S/bin/quiet.sh); each battle in its own worker thread
                   --signatures n (required) --runs N (per round, 3) --rounds N (3, the order rotated) --seed 1
@@ -167,7 +169,7 @@ export const COMMAND_FLAGS: Record<string, readonly string[]> = {
   match: ['format', 'seed', 'level', 'p0', 'p1', 'replay', 'signatures'],
   gates: ['signatures', 'scenarios', 'seeds', 'from', 'patch'],
   formations: ['signatures', 'mode', 'pairs', 'formations', 'ages', 'tier', 'level', 'seed', 'breakers', 'breaker-seeds', 'forced', 'patch'],
-  sigrows: ['signatures', 'mode', 'tiers', 'regions', 'short-seeds', 'level-seeds', 'mirror', 'formats', 'level', 'seed', 'patch'],
+  sigrows: ['signatures', 'mode', 'tiers', 'regions', 'short-seeds', 'level-seeds', 'mirror', 'formats', 'wp-regions', 'wp-levels', 'wp-seeds', 'level', 'seed', 'patch'],
   bench: ['signatures', 'runs', 'rounds', 'seed', 'in-process'],
   duels: ['signatures', 'pairs', 'patch'],
   ablation: ['signatures', 'proxy', 'format', 'matches', 'tier', 'level', 'seed'],
@@ -476,6 +478,7 @@ export async function main(argv: readonly string[]): Promise<number> {
       const tiers = list(a, 'tiers').map(Number);
       for (const t of tiers) if (!Number.isInteger(t) || t < 0 || t > 10) throw new Error(`--tiers: "${t}" is not a tier 0-10`);
       const regions = list(a, 'regions');
+      const wpRegions = list(a, 'wp-regions');
       const report = await runRows(
         {
           ...d,
@@ -485,6 +488,9 @@ export async function main(argv: readonly string[]): Promise<number> {
           levelSeeds: int(a, 'level-seeds', d.levelSeeds),
           mirrorMatches: int(a, 'mirror', d.mirrorMatches),
           mirrorFormats: formatList(list(a, 'formats'), d.mirrorFormats),
+          wpRegions: wpRegions.length > 0 ? (wpRegions as typeof d.wpRegions) : d.wpRegions,
+          wpLevels: int(a, 'wp-levels', d.wpLevels),
+          wpSeeds: int(a, 'wp-seeds', d.wpSeeds),
           level: int(a, 'level', d.level),
           seed: int(a, 'seed', d.seed),
           workers,

@@ -27,11 +27,11 @@ import { referenceDrop } from '../lib/signatures';
 import { baselinePlan, unitsOfAge } from '../lib/plans';
 import { signatureProxies } from '../proxies';
 import type { Estimate } from '../lib/stats';
-import { ciWithinCheck, fmtEstimate, markdownTable, startReport, type Check, type Report } from '../report';
+import { estimateWithinCheck, fmtEstimate, markdownTable, startReport, type Check, type Report } from '../report';
 import { baselineProbes, changedCards, type BaselineProbe, type ChangedCard } from './cards';
 import { familyChecks, g2Rows, g3Rows, g4Failures, G2_MIN_BP, G3_MIN_BP, G4_MAX_R, matrixBp, profilePairs, signatureAges, type FamilyCheck, type G2Row, type G3Row, type G4Pair } from './static';
 
-export type GateId = 'G1' | 'G1P' | 'G2' | 'G3' | 'G4' | 'G5' | 'G6' | 'G7' | 'G8' | 'G9' | 'G10' | 'SIG' | 'LEG' | 'RAID' | 'AI';
+export type GateId = 'WP' | 'G1' | 'G1P' | 'G2' | 'G3' | 'G4' | 'G5' | 'G6' | 'G7' | 'G8' | 'G9' | 'G10' | 'SIG' | 'LEG' | 'RAID' | 'AI';
 
 export type RowVerdict = Check['verdict'] | 'pending';
 
@@ -66,8 +66,8 @@ export interface ToolReport {
 
 /** The gates' order and names, for the summary table. */
 export const GATES: readonly { id: GateId; name: string; target: string }[] = [
-  { id: 'G1', name: 'Per-card rows', target: 'win-rate delta within ±6 at smoke (±3 at release) of 0, or of the card\'s live row (paired), one-age window, tier V Balanced, L7; a new card against 0' },
-  { id: 'G1P', name: 'G1\'s probes', target: 'an unchanged card in a changed baseline card\'s slot: its drop row within the bound of its live row (A18.17.14\'s G1 note)' },
+  { id: 'G1', name: 'Per-card rows', target: 'win-rate delta of 0, or of the card\'s live row (paired): the estimate within ±6 at smoke (±3 at release) and its 95% CI within twice that; one-age window, tier V Balanced, L7; a new card against 0' },
+  { id: 'G1P', name: 'G1\'s probes', target: 'an unchanged card in a changed baseline card\'s slot: drop − live with its estimate within the bound and its 95% CI within twice the bound (A18.17.14\'s G1 note and judging rule)' },
   { id: 'G2', name: 'Named counter', target: '≥ 60 in the drop\'s matrix, or the scenario passes (raiders: the raider scenario only; breakers of Cover and the testudo: G6\'s cut)' },
   { id: 'G3', name: 'Two answers', target: 'two same-age answers ≥ 55, one costing no more' },
   { id: 'G4', name: 'Distinctness', target: 'no same-age fighting pair with profile r ≥ 0.92' },
@@ -79,6 +79,7 @@ export const GATES: readonly { id: GateId; name: string; target: string }[] = [
   { id: 'G8', name: 'Item 13', target: 'mono Heavy ≤ 35%; Heavy beats Infantry ≥ 65; Heavy share reported' },
   { id: 'G9', name: 'Performance', target: 'Full War bench per unit-tick within +15% (raw ratio reported; budget 850 ms); stress battle (SIG-VIEW)' },
   { id: 'G10', name: 'Readability', target: 'captures of every tell (SIG-VIEW) and the owner\'s video check' },
+  { id: 'WP', name: 'War Path levels', target: 'the new player\'s win rate on the Bronze and Medieval levels 1-3, drop against live, paired seeds (reported; review 9b, PLAN 10.2)' },
   { id: 'RAID', name: 'New-player raid report', target: 'share of matches where raids dealt > 30% of the loser\'s base damage (reported)' },
   { id: 'AI', name: 'AI rows (strength)', target: 'the AI track\'s rows on drop content (reported)' },
 ];
@@ -239,6 +240,7 @@ export function gateOf(tool: string, checkId: string, changed: ReadonlySet<strin
     case 'bench':
       return { gate: 'G9', info: false };
     case 'sigrows':
+      if (checkId.startsWith('warpath.')) return { gate: 'WP', info: true };
       return checkId.startsWith('item13.') ? { gate: 'G8', info: true } : { gate: 'RAID', info: true };
     case 'duels':
       if (checkId.startsWith('duel.legion.')) return { gate: 'LEG', info: false };
@@ -425,12 +427,12 @@ export function runGates(o: GatesOptions): Report<GatesData> {
       const bound = Number(r.params['ciBound']);
       const c = ((r.data as { cards?: ProbeCard[] } | null)?.cards ?? []).find((x) => x.card === p.probe);
       if (!c?.live || bySize.has(bound)) continue;
-      const v = ciWithinCheck(`probe.${p.probe}`, name, c.live.diff, bound);
+      const v = estimateWithinCheck(`probe.${p.probe}`, name, c.live.diff, bound);
       const window = typeof r.params['cardFormat'] === 'string' ? ` [${r.params['cardFormat'] as string}]` : '';
       bySize.set(bound, {
         gate: 'G1P',
         row: `${name}${window}`,
-        target: `drop − live within ±${bound} (95% CI, paired seeds)`,
+        target: `drop − live: estimate within ±${bound} and its 95% CI within ±${2 * bound} (paired seeds)`,
         value: `drop ${fmtEstimate(c.delta, 1, ' pts')}; live ${fmtEstimate(c.live.delta, 1, ' pts')}; drop − live ${fmtEstimate(c.live.diff, 1, ' pts')}`,
         verdict: v.verdict,
         contentHash: typeof r.params['contentHash'] === 'string' ? (r.params['contentHash'] as string) : '-',
@@ -439,7 +441,7 @@ export function runGates(o: GatesOptions): Report<GatesData> {
         note: [`${bound <= 3 ? 'release' : 'smoke'} size, ${c.matches} matches a row`, v.note, c.replaces !== p.baseline ? `replaces ${c.replaces ?? 'nothing'}, not ${p.baseline}` : undefined].filter((x) => x).join('; '),
       });
     }
-    if (bySize.size === 0) add({ gate: 'G1P', row: name, target: 'drop − live within the bound (95% CI, paired seeds)', value: '-', verdict: 'pending', note: 'not measured yet' });
+    if (bySize.size === 0) add({ gate: 'G1P', row: name, target: 'drop − live: estimate within the bound and its 95% CI within twice the bound (paired seeds)', value: '-', verdict: 'pending', note: 'not measured yet' });
     else rows.push(...[...bySize.values()].sort((a, b) => a.target.localeCompare(b.target)));
   }
   // G1: every changed card has a row: a baseline card is the control (the Balanced mirror measures it, A2.14); the
@@ -451,7 +453,7 @@ export function runGates(o: GatesOptions): Report<GatesData> {
     add({
       gate: 'G1',
       row: `Win-rate delta, ${c.card} (${c.age}, ${c.why})`,
-      target: 'within ±6 (smoke), w1 window',
+      target: 'estimate within ±6 (smoke) and its 95% CI within ±12, w1 window',
       value: control ? 'control (in the baseline plan)' : '-',
       verdict: control ? 'info' : 'pending',
       note: control
@@ -461,7 +463,7 @@ export function runGates(o: GatesOptions): Report<GatesData> {
         : 'not measured yet',
     });
   }
-  for (const g of ['G5', 'G6', 'G7', 'G9', 'RAID'] as const) {
+  for (const g of ['G5', 'G6', 'G7', 'G9', 'RAID', 'WP'] as const) {
     if (!rows.some((r) => r.gate === g)) add({ gate: g, row: GATES.find((x) => x.id === g)?.name ?? g, target: GATES.find((x) => x.id === g)?.target ?? '', value: '-', verdict: 'pending', note: 'no drop report yet' });
   }
   add({ gate: 'G10', row: 'Readability', target: GATES.find((x) => x.id === 'G10')?.target ?? '', value: '-', verdict: 'pending', note: 'SIG-VIEW captures and the owner\'s video check' });
