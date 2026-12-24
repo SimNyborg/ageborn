@@ -377,6 +377,11 @@ export interface SideState {
   callStrikeReadyTick: number;
   /** The shared Fort slot is recharged from this tick (A16.14.2: first at 0:20, then 25 s after each placement). */
   fortReadyTick: number;
+  /**
+   * Lead a troop (queue item 28 prototype): the side's lead, present only once a lead command was applied in a match
+   * that allows leading (`MatchConfig.lead`). `id` 0 = not leading. Read-only for views (the plume, the camera).
+   */
+  readonly lead?: { readonly id: number; readonly dir: -1 | 0 | 1; readonly armed: boolean };
 }
 
 /** The whole match state. Entities iterate in id order (DESIGN B3 Entities). */

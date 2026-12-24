@@ -69,6 +69,7 @@ import {
   type HudPulse,
 } from './model';
 import { FortButton } from './FortButton';
+import { LeadBar, LeadPad, LeadPip } from './Lead';
 import { PowerDock } from './PowerButton';
 import { useFitLabel } from './fit';
 import { fitTrayName, trayNames, trayNamesHidden, type MeasureText, type NameFit } from './nameFit';
@@ -726,11 +727,19 @@ export function Tray(p: {
   const hasFort = fortSlotView(c.m) !== null;
   const [fortAiming, setFortAiming] = useState(false);
   const [powerAiming, setPowerAiming] = useState(false);
+  const lead = c.m.me.lead;
+  const isLeading = lead?.led != null;
+  const fortCol = hasFort ? (
+    <div class="hud-fort-col">
+      <FortButton c={c} powerAiming={powerAiming} onAiming={setFortAiming} onSpend={(n) => addFloat({ text: `-${n}`, kind: 'spend', slot: -1 })} />
+    </div>
+  ) : null;
   return (
     <div class={`hud-tray${hasFort ? ' has-fort' : ''}`} data-testid="hud-tray" ref={p.trayRef}>
       <div class="hud-cluster">
         <GoldCounter c={c} goldRef={p.goldRef} bump={p.goldBump} floats={floats} />
-        <div class="hud-cluster-row">
+        <div class={cls('hud-cluster-row', lead && 'hud-lead-swap', isLeading && 'is-leading')}>
+          {isLeading ? <LeadPad c={c} /> : null}
           {p.council ? (
             <CouncilButton c={c} v={p.council.v} open={p.council.open} onToggle={p.council.toggle} burst={p.council.burst} stamp={p.council.stamp} btnRef={p.council.btnRef} />
           ) : (
@@ -750,12 +759,19 @@ export function Tray(p: {
           {hasPendingUnlock(c) ? <LockedSlot c={c} /> : null}
         </div>
       </div>
-      <StanceControl c={c} />
-      {hasFort ? (
-        <div class="hud-fort-col">
-          <FortButton c={c} powerAiming={powerAiming} onAiming={setFortAiming} onSpend={(n) => addFloat({ text: `-${n}`, kind: 'spend', slot: -1 })} />
+      {lead ? (
+        // Lead a troop (queue item 28 prototype, 6.10): Rejoin and Strike swap in over the stance and Fort, same width
+        <div class={cls('hud-lead-swap', 'hud-lead-group', isLeading && 'is-leading')}>
+          <StanceControl c={c} />
+          {fortCol}
+          {isLeading ? <LeadBar c={c} lead={lead} /> : <LeadPip c={c} lead={lead} />}
         </div>
-      ) : null}
+      ) : (
+        <Fragment>
+          <StanceControl c={c} />
+          {fortCol}
+        </Fragment>
+      )}
       <div class="hud-power-col">
         <LastStandButton c={c} />
         <PowerDock
