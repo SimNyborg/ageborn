@@ -3880,6 +3880,22 @@ What I judged:
       all-or-none rule lands on "all" there.
   - I re-check both when they land.
 
+**Re-check 1, the names half (orch-check 459fd75, POLISH job 9;** `item3/tray/j9/`, board `item3/tray_j9_844.jpg`**).**
+- **844 x 390: fixed.** All eight ages' trays now show every name, so the cards no longer rest on their portraits
+  alone.
+  - Two lines with at most one hyphen: "Tusk-back", "Saber-tooth", "Car-bineer", "Behe-moth", "Mother-ship".
+  - The seven new short names read well: Mammoth, Elk Chief, Standard, Ram, Grenadier, Saboteur, Engineer.
+- **1280 x 720:** every full name, as before.
+- **800 x 360:** no names, as decided.
+- **A notched iPhone in landscape: no names.** With Safari's safe-area insets (47 px a side, 21 at the foot), the tray
+  at 844 x 390 shows no names in any age I tried (Stone, Gunpowder, Industrial, Future; `item3/tray/j9inset/`, board
+  `item3/tray_j9_inset.jpg`). This confirms POLISH's own finding on the production build. On those phones, and at
+  800 x 360, the portraits still carry the card alone.
+- **The S2 stays open.** Its names half has landed. The stills half (FACES' re-framed stills, and POLISH job 10's
+  portraits at CSS size x DPR) must carry the card where no names fit. The tray's padding on notched phones is the
+  lead's choice (POLISH lists three options). I would take the corner-only padding (16 px a side) with about 17 more
+  short names, tested in a 40 px box: that brings names back on every notched iPhone POLISH measured.
+
 **Verdict, item 3:** Industrial, Modern, Future and Cosmic faces **can ship** (0 S1, 0 S2). Q5's stills **cannot ship
 until the tray S2 is fixed** (1 S2, 1 nit: the Walker Mech's frame). T-R4 follows the release items.
 
@@ -4048,6 +4064,17 @@ next touch the bot).
   can emit those events.
 - The rule texts (Backstep, Overrun, Rampage, Tunnel, Spotting, the Stagger caption) are in the strings chunk and show
   only for a signature card.
+- **Again on orch-check 459fd75** (f1-tune2, GATES' kit, F1-AUDIO, POLISH job 9, the card detail's partner rule,
+  DESIGN A13; build `dist-after` from 459fd75): no drop-1 token in any chunk, the new matrix tag `8c84e76a` included.
+  - Every change to `feel.config.json`, `eventMapper.ts` and `signatureFeel.ts` is on a `sig.*` path: charge, glance,
+    shatter, aim, plunder, formations, Tortoise, War Cry, the Hardened clink.
+  - **One live cost (a nit for F1-AUDIO):** the new `signatures` sound sheet sits in the audio service's boot sheets
+    and in the sheets it never lets go of (`service.ts`). Every live player now fetches it after the first tap and
+    keeps it decoded for the session, though none of its 20 cues can play without drop 1:
+    - 213 KB Ogg (301 KB m4a on Safari);
+    - 42.5 s mono at 48 kHz, about 8 MB decoded, which iOS counts against the tab (the service's own note).
+  - Ask: boot and keep the sheet only when the content carries signatures, or load it on the first signature event.
+    It is a one-line gate.
 
 **The AI-tells pass** (`docs/research/ai-tells.md` Part 8: the twelve rules as yes or no for everything new in R2;
 "n/a" where a rule does not reach the item; each "no" with its tell IDs):
@@ -4101,8 +4128,10 @@ Shot, War Cry, Momentum, Backstep, Overrun, Rampage, Tunnel, Spotting and more) 
      broken image. This is older than R2 too: credit the fort, or show the card's art with a "not yours yet" tag.
 
 **One verdict for R2: ship after one named fix.**
-- **S2 (blocks R2), the Q5 tray (item 3).** At 844 x 390 the battle tray drops every name when one does not fit,
-  and the head-and-shoulders stills then read as one head repeated.
+- **S2 (blocks R2), the Q5 tray (item 3).** At 844 x 390 the battle tray dropped every name when one did not fit,
+  and the head-and-shoulders stills then read as one head repeated. **Half landed:** POLISH job 9 (459fd75) shows
+  every name at 844 x 390 in every age. Still open: the stills, for 800 x 360 and notched iPhones, where no names
+  fit.
   - Owners: FACES re-frames every still on the card's identifier (head and weapon, the mount, the machine), proven on
     a squint board at the tray's size in colour and greyscale. POLISH gives every name that does not fit at
     844 x 390 a short tray name, with a test over every card.
@@ -4126,6 +4155,9 @@ Shot, War Cry, Momentum, Backstep, Overrun, Rampage, Tunnel, Spotting and more) 
   - F1-AI and SIG-AI: trace the 27-run (live content) and the 38-run (drop 1) in item 6's grids. The bot's bad
     pushes into a held ball at tiers VI-X are a note.
   - CI-FIX: a smaller first slice on a hidden tab's return would look smoother (a note).
+  - F1-AUDIO: do not boot or keep the `signatures` sound sheet on live (213 KB, about 8 MB decoded, for cues that
+    cannot play until drop 1).
+  - The lead: the tray's side padding on notched iPhones (POLISH job 9's finding).
   - The online preview's owner: weight the found player's "any flag" pick by a plausible player share.
   - The Result's owner: a fort-spawned MVP the player does not own shows as a padlocked silhouette.
   - Watch: the VS flag pair drew black once (not reproduced).
