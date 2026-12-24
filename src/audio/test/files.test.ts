@@ -168,7 +168,7 @@ describe('generated audio assets', () => {
     // The combat sound pass (queue item 38, A7) added about 131 KB: 96 KB to the battle sheet (the ambience
     // loop, the kill accent, material layers, falls, the clash, the landing) and 34 KB to the match sheet
     // (the huge bodies' deaths and fall): 3.75 MiB. Signatures drop 1 (F1-AUDIO) adds its recorded sheet, about 210 KB,
-    // and drop 2 (AUDIO-2) its own, about 215 KB, which loads only on a drop-2 cue: 4.25 MiB.
+    // and drop 2 (AUDIO-2) its own, about 215 KB; each loads only on its drop's first cue: 4.25 MiB.
     expect(sfxBytes).toBeLessThan(4.25 * 1024 * 1024);
     // The battle sheet loads at every unlock: keep it small (B16, A7's +150 KB budget).
     expect(SFX_SHEETS.battle!.bytes).toBeLessThan(330 * 1024);

@@ -509,7 +509,7 @@
     "sig.glance.legion": { "particles": [{ "effectId": "fx.shield_glance", "count": 1, "priority": 2 }], "sound": "legion_glance", "soundGapMs": 120 },
     "sig.cover.arc": { "particles": [{ "effectId": "fx.cover_arc", "count": 1, "priority": 1 }] },
     "sig.shatter": { "particles": [{ "effectId": "fx.shatter", "count": 1, "priority": 3 }], "sound": "shield_shatter", "soundGapMs": 90 },
-    "sig.shatter.metal": { "particles": [{ "effectId": "fx.shatter", "count": 1, "priority": 3 }], "sound": "shield_shatter_metal", "soundGapMs": 90 },
+    "sig.shatter.metal": { "particles": [{ "effectId": "fx.shatter", "count": 1, "priority": 3 }], "sound": "shield_shatter_metal", "soundGapMs": 1200 },
     "sig.aim": { "sound": "aim_draw", "soundGapMs": 300 },
     "sig.aim.gunpowder": { "sound": "aim_cock", "soundGapMs": 300 },
     "sig.aim.industrial": { "sound": "aim_cock", "soundGapMs": 300 },

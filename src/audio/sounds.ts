@@ -2281,8 +2281,10 @@ export const SIGNATURE_SOUND_IDS: readonly SoundId[] = Object.keys(SIGNATURE_SOU
  * drop-1 Legendaries' showpieces (the Mammoth Matriarch's Overrun, the Hydra's Rampage, the Lindworm's Burn), the two
  * formations drop 2 switches on, and the drop-1 families' cues where a drop-2 card needs its own (a steam machine's
  * charge, plate and steel shields, a musket's aim, a motorbike raider). The recorded `signatures2` sheet carries them
- * (`recorded.gen.ts`); only drop-2 events play them, so until drop 2 ships the sheet loads on first use. Focus's whine
- * is pitched by the caller (a whole tone a step, `focusPitchBp`), the War Cry holds Gunpowder's key E.
+ * (`recorded.gen.ts`); only drop-2 events play them, so the sheet loads on their first use (no signature sheet boots,
+ * `service.ts`). Focus's whine is pitched by the caller (a whole tone a step, `focusPitchBp`), the War Cry holds
+ * Gunpowder's key E. The cues that come with every blow or tick have retrigger gaps across all troops, set by the
+ * fatigue check (busy Gunpowder and Industrial battles, the showpieces' crowds; docs/signatures/reports/d2-audio.md).
  */
 const SIG2: Extra = { lazy: true };
 const SIGNATURE2_SOUNDS: Record<SoundId, SoundDef> = {
@@ -2291,14 +2293,15 @@ const SIGNATURE2_SOUNDS: Record<SoundId, SoundDef> = {
     noiseBurst(0, { vol: 0.3, freq: 500 * (1 + 0.05 * v), attack: 0.03, sustain: 0.1, release: 0.2, slide: 1.5, lowpass: 2400 }),
     noiseBurst(40, { vol: 0.16, freq: 2600, sustain: 0.2, release: 0.1, tremolo: 0.8, repeat: 0.025, highpass: 1800 }),
   ]), { ...SIG2, maxVoices: 2, gapMs: 150 }),
+  // a burning crowd crackles as one bed, a crackle after the last (they ran to 6 a second, stacked, under the Lindworm)
   burn_crackle: mix('signatures2', mixVariants(3, (v) => [
     noiseBurst(0, { vol: 0.18, freq: 2200 * (1 + 0.06 * v), sustain: 0.12, release: 0.06, tremolo: 0.9, repeat: 0.018 + 0.004 * v, highpass: 1500 }),
-  ]), { ...SIG2, maxVoices: 3, gapMs: 120 }),
+  ]), { ...SIG2, maxVoices: 1, gapMs: 400 }),
   // Focus: the drill's whine biting deeper, step by step (the caller raises it a whole tone a step).
   focus_drill: mix('signatures2', mixVariants(3, (v) => [
     at(0, { vol: 0.2, freq: 880 * (1 + 0.03 * v), attack: 0.02, sustain: 0.18, release: 0.08, shape: 'saw', slide: 0.4, mod: 30, lowpass: 5000 }),
     noiseBurst(0, { vol: 0.1, freq: 3000, sustain: 0.2, release: 0.06, tremolo: 0.5, repeat: 0.012, highpass: 2400 }),
-  ]), { ...CALLER_PITCHED, ...SIG2, maxVoices: 2, gapMs: 120 }),
+  ]), { ...CALLER_PITCHED, ...SIG2, maxVoices: 2, gapMs: 200 }),
   // Backstep: a skirmisher's quick hop back, boots and gear (the leap's landing has its own thump).
   backstep_hop: mix('signatures2', mixVariants(3, (v) => [
     noiseBurst(0, { vol: 0.22, freq: 1200 * (1 + 0.05 * v), attack: 0.005, release: 0.06, lowpass: 5000 }),
@@ -2361,14 +2364,17 @@ const SIGNATURE2_SOUNDS: Record<SoundId, SoundDef> = {
     ...[0, 160, 290, 390, 470, 540].map((t, i) => noiseBurst(t, { vol: 0.18 + 0.03 * i, freq: 300 * (1 + 0.05 * v), attack: 0.005, release: 0.08, lowpass: 2500 })),
     ...[80, 340, 520].map((t) => thump(t, 70 * (1 + 0.05 * v), 0.4, 0.12, -0.8)),
   ]), { ...SIG2, maxVoices: 2, gapMs: 150 }),
+  // the ping stands in for the hit sound, so Dragoons under a musket line rang 14 times a second: one start per 180 ms
   armour_ping: mix('signatures2', mixVariants(3, (v) => [
     at(0, { vol: 0.24, freq: 2600 * (1 + 0.05 * v), attack: 0.001, release: 0.15, shape: 'sin', curve: 1.5 }),
     at(0, { vol: 0.14, freq: 5200 * (1 + 0.05 * v), attack: 0.001, release: 0.06, shape: 'tri' }),
-  ]), { ...SIG2, maxVoices: 3 }),
+  ]), { ...SIG2, maxVoices: 2, gapMs: 180 }),
+  // a kneeling Firing Line's glances count as steel in Gunpowder and Industrial, so they ricochet too: one at a time,
+  // at most one per 450 ms (lines trading fire ran to 4 a second)
   glance_ricochet: mix('signatures2', mixVariants(3, (v) => [
     at(0, { vol: 0.22, freq: 3200 * (1 + 0.05 * v), attack: 0.001, sustain: 0.04, release: 0.2, shape: 'sin', slide: -8 }),
     noiseBurst(0, { vol: 0.16, freq: 3800, release: 0.02, highpass: 2600 }),
-  ]), { ...SIG2, maxVoices: 3 }),
+  ]), { ...SIG2, maxVoices: 1, gapMs: 450 }),
   aim_cock: mix('signatures2', mixVariants(3, (v) => [
     at(0, { vol: 0.12, freq: 160 * (1 + 0.05 * v), attack: 0.04, sustain: 0.12, release: 0.04, shape: 'saw', tremolo: 0.5, repeat: 0.025, lowpass: 1600 }),
     at(220, { vol: 0.3, freq: 1500 * (1 + 0.04 * v), attack: 0.001, release: 0.025, shape: 'square', lowpass: 6000 }),
@@ -2378,11 +2384,13 @@ const SIGNATURE2_SOUNDS: Record<SoundId, SoundDef> = {
     at(0, { vol: 0.24, freq: 95 * (1 + 0.05 * v), attack: 0.1, sustain: 0.25, release: 0.25, shape: 'saw', slide: -0.25, tremolo: 0.4, repeat: 0.03, lowpass: 1600 }),
     noiseBurst(0, { vol: 0.12, freq: 800, attack: 0.15, sustain: 0.1, release: 0.2, slide: 1, lowpass: 3000 }),
   ]), { ...SIG2, maxVoices: 2, gapMs: 300 }),
+  // every Riveter blow on plate or a steel shield smashes it (two Riveters, 2 a second): one start per 250 ms, and the
+  // mapping's gap holds each target to one per 1.2 s (`feel.config.json` `sig.shatter.metal`)
   shield_shatter_metal: mix('signatures2', mixVariants(3, (v) => [
     at(0, { vol: 0.24, freq: 900 * (1 + 0.05 * v), attack: 0.001, release: 0.3, shape: 'tri', curve: 2, mod: 11 }),
     noiseBurst(0, { vol: 0.3, freq: 1500 * (1 + 0.05 * v), attack: 0.001, decay: 0.03, sustainVol: 0.3, release: 0.1, lowpass: 7500 }),
     thump(0, 110 * (1 + 0.05 * v), 0.26, 0.14, -1),
-  ]), { ...SIG2, maxVoices: 2, gapMs: 90 }),
+  ]), { ...SIG2, maxVoices: 2, gapMs: 250 }),
 };
 
 /** Signatures drop 2's ids (AUDIO-2), for the DESIGN A13 row ("Signatures drop 2") and the tests. */
