@@ -906,8 +906,8 @@ MM = dict(
     stone=0x9AA0A6, stone_dk=0x7E838A, stone_lt=0xB0B4B6, lichen=0xA4A68A, ivy=0x4E6448, gorse=0x4E6448, gorse_fl=0xC8AE52,
     thatch=0xA8946E, wood=0x5E4E40, dark=0x3E3A44, path=0x8E826C, wool=0xE6E2D8, bark=0x5E5048,
 )
-MM_SKY = {"top": "#8E9AA6", "bottom": "#D6D8D4", "horizon": "#E0E0DA", "cloudTint": "#D6D6D2", "celestial": "sun",
-          "sunAt": [540, -560, 26], "clouds": 1.0}
+MM_SKY = {"top": "#8E9AA6", "bottom": "#D6D8D4", "horizon": "#E0E0DA", "cloudTint": "#D6D6D2", "celestial": "none",
+          "clouds": 1.0}   # (item 56, review round 0 #1: no sun disc; a grey day)
 MM_FAR_E = math.radians(8.0)
 MM_MID_E = math.radians(12.0)
 MM_ABBEY_S = 1.2                    # (job 5) the abbey ruin's scale about MM_ABBEY_O, its rise's top
@@ -935,7 +935,7 @@ def _pointed(xl, xr, zs, n=7, k=1.5):
     return left + right
 
 
-def arcade(g, x0, x1, y, z, spring, tops, depth=8.0, pier=None):
+def arcade(g, x0, x1, y, z, spring, tops, depth=8.0, pier=None, p=6):
     """A wall of pointed arches open to the sky behind: piers, and a spandrel over each opening up to
     that bay's (ruined) top; a top of None leaves the bay collapsed (piers only)."""
     n = len(tops)
@@ -944,7 +944,7 @@ def arcade(g, x0, x1, y, z, spring, tops, depth=8.0, pier=None):
     for k in range(n + 1):
         px = x0 + k * bay
         th = max(t or spring for t in tops[max(0, k - 1):k + 1]) if 0 < k < n else (tops[min(k, n - 1)] or spring)
-        box(g, (px, y, z + (th - z) / 2), (pw / 2, depth / 2, (th - z) / 2), p=6, cuts=2)
+        box(g, (px, y, z + (th - z) / 2), (pw / 2, depth / 2, (th - z) / 2), p=p, cuts=2 if p < 10 else 1)
     for k, top in enumerate(tops):
         if top is None:
             continue
@@ -961,11 +961,102 @@ def mm_back(st, P):
     ridge(st, hz(MM["moor_dk"], 0.3), -300, 1500, -40, 110, 1300, 5, lumps=10, jag=0.06, peaks=False)
 
 
+def _mm_wall(pt, ground, x0, x1, y, h, seed, gaps=(), body=None, cope=None, t=5.0, outline=0.3, step=6.0):
+    """(job 6, item 56: the moor's walls were chains of identical round beads) a dry-stone wall that follows the ground
+    from x0 to x1 at depth y: one battered body in straight runs between sample points (its foot sunk), a course line
+    and a few joints on its face, a darker cope along its top; breaks at `gaps` [(xa, xb)] for a gate or a stile and
+    where the ground does."""
+    rnd = random.Random(seed)
+    body = MM["stone_dk"] if body is None else body
+    cope = mixc(body, MM["dark"], 0.3) if cope is None else cope
+    gb, gc, gj = pt.g(body, outline=outline), pt.g(cope, outline=0.0), pt.g(mixc(body, MM["dark"], 0.45), outline=0.0, highlight=False)
+    xs, x = [], x0
+    while x < x1:
+        xs.append(x)
+        x += step * rnd.uniform(0.8, 1.2)
+    xs.append(x1)
+    pts = [(x_, ground(x_, y)) for x_ in xs]
+    for (xa, za), (xb, zb) in zip(pts, pts[1:]):
+        if za is None or zb is None or any(a <= (xa + xb) / 2 <= b for a, b in gaps):
+            continue
+        ha, hb = h * rnd.uniform(0.94, 1.06), h * rnd.uniform(0.94, 1.06)
+        gb.slab([(xa, za - 2.0), (xb, zb - 2.0), (xb, zb + hb), (xa, za + ha)], y, t)
+        gc.slab([(xa - 0.2, za + ha - 0.2), (xb + 0.2, zb + hb - 0.2), (xb + 0.2, zb + hb + h * 0.22), (xa - 0.2, za + ha + h * 0.2)], y, t * 0.8)
+        gj.capsule((xa, y - t / 2 - 0.1, za + ha * 0.48), (xb, y - t / 2 - 0.1, zb + hb * 0.5), max(0.18, h * 0.03))
+        if rnd.random() < 0.6:
+            jx = xa + (xb - xa) * rnd.uniform(0.2, 0.8)
+            jz = za + (zb - za) * (jx - xa) / max(0.1, xb - xa)
+            lo = rnd.random() < 0.5
+            gj.capsule((jx, y - t / 2 - 0.1, jz + (0.08 if lo else 0.55) * h), (jx + rnd.uniform(-0.6, 0.6), y - t / 2 - 0.1, jz + (0.42 if lo else 0.9) * h),
+                       max(0.16, h * 0.025))
+
+
+def _mm_hawthorn(gt, gl, gl2, x, y, z, h, seed=0, side=1):
+    """(job 6, item 56: the moor's hawthorns were flat pads tilted like plates, a bonsai or an umbrella acacia) a
+    wind-shorn hawthorn: a trunk leaning downwind with a kink, many thin limbs all streaming to the lee side, a low dense
+    crown of many small clumps on their outer halves whose top rises from the windward side to the lee (sheared), and
+    bare twigs sticking out on the windward edge."""
+    rnd = random.Random(seed)
+    r0 = max(0.8, h * 0.05)
+    k1 = (x + side * h * 0.08, y, z + h * 0.22)
+    k2 = (x + side * h * 0.24, y, z + h * 0.36)
+    gt.capsule((x, y, z - 1.0), k1, r0 * 1.2, r0)
+    gt.capsule(k1, k2, r0, r0 * 0.75)
+    clumps = []
+    nl = 11
+    for k in range(nl):
+        u = k / (nl - 1)
+        base = (k1[0] + (k2[0] - k1[0]) * (0.3 + 0.7 * u), y + rnd.uniform(-1, 1) * h * 0.05, k1[2] + (k2[2] - k1[2]) * (0.3 + 0.7 * u))
+        a = math.radians(rnd.uniform(8, 42) + (12 if k % 3 == 0 else 0))
+        L = h * rnd.uniform(0.4, 0.72) * (0.7 + 0.5 * u)
+        tip = (base[0] + side * math.cos(a) * L, base[1] + rnd.uniform(-1, 1) * h * 0.06, base[2] + math.sin(a) * L * 0.8)
+        gt.capsule(base, tip, r0 * 0.42, r0 * 0.14)
+        for j in range(rnd.randint(6, 9)):
+            f = rnd.uniform(0.35, 1.08)
+            c = (base[0] + (tip[0] - base[0]) * f, tip[1] + rnd.uniform(-1, 1) * h * 0.06, base[2] + (tip[2] - base[2]) * f + rnd.uniform(-0.02, 0.06) * h)
+            clumps.append(c)
+    # the shear: nothing above a line rising from the windward edge to the lee
+    xs = [c[0] for c in clumps]
+    xw, xl = (min(xs), max(xs)) if side > 0 else (max(xs), min(xs))
+    n0, n1 = len(gl.bm.verts), len(gl2.bm.verts)
+    for c in clumps:
+        u = (c[0] - xw) / (xl - xw) if xl != xw else 0.5
+        cap = z + h * (0.5 + 0.32 * u)
+        cz = min(c[2], cap - h * 0.03 * rnd.uniform(0.5, 2.0))
+        rr = h * rnd.uniform(0.045, 0.072)
+        lit = cz > z + h * (0.44 + 0.28 * u) and rnd.random() < 0.85
+        (gl if lit else gl2).blob((c[0], c[1], cz), (rr * rnd.uniform(1.15, 1.45), rr * 0.95, rr * rnd.uniform(0.72, 0.92)), p=2.0, cuts=2)
+    _jitter(gl, n0, (x, y, z + h * 0.6), 0.12, seed, 0.6 / max(1.0, h * 0.02))
+    _jitter(gl2, n1, (x, y, z + h * 0.6), 0.12, seed + 1, 0.6 / max(1.0, h * 0.02))
+    # bare twigs on the windward edge (the wind kills the shoots there)
+    for k in range(5):
+        b = (xw + side * h * rnd.uniform(0.02, 0.1), y - h * 0.04, z + h * rnd.uniform(0.34, 0.5))
+        gt.capsule(b, (b[0] - side * h * rnd.uniform(0.06, 0.12), b[1], b[2] + h * rnd.uniform(0.02, 0.08)), r0 * 0.12, r0 * 0.06)
+    kit.note_base("tree:hawthorn", x, y, z, h)
+
+
+def _sarsen(g, x, y, z, w, d, h, seed, lean=0.0, yaw=0.0):
+    """(item 56: the circle's stones were round-topped slabs like gravestones) a rough sarsen: a blocky slab whose faces
+    are dressed flat but uneven, its top broken at a slant, sunk into the turf."""
+    rnd = random.Random(seed)
+    g.bm.verts.ensure_lookup_table()
+    n0 = len(g.bm.verts)
+    box(g, (x, y, z + h / 2 - 2.0), (w / 2, d / 2, h / 2 + 2.0), p=7.0, cuts=3, rot=(0, lean, yaw), taper=(1.0, rnd.uniform(0.72, 0.9)),
+        shift=(rnd.uniform(-0.12, 0.12), 0.0))
+    _jitter(g, n0, (x, y, z + h / 2), 0.07, seed, 0.05)
+    g.bm.verts.ensure_lookup_table()
+    tilt = rnd.uniform(-0.25, 0.25)
+    for v in g.bm.verts[n0:]:
+        if v.co.z > z + h * 0.8:
+            v.co.z -= max(0.0, (v.co.x - x) * tilt)
+
+
 def mm_far(st, P):
     pt = Parts()
     rnd = random.Random(13)
     # 1. rolling moor hills: heather and moor grass in patches
     gh, gh2, gm = pt.g(MM["heather"], outline=0.0), pt.g(MM["heather_dk"], outline=0.0), pt.g(MM["moor"], outline=0.0)
+    hills = [gh, gh2, gm]
     # (job 5: the moor dips into a valley at x 860-1100, beyond the lone tower's rise, so the rises do not run as one line)
     dip = lambda x: 0.45 if 860 < x < 1100 else 1.0  # noqa: E731
     for i in range(9):
@@ -975,83 +1066,107 @@ def mm_far(st, P):
         x = -280 + i * 170 + rnd.uniform(-30, 30)
         kit.hill(gh if i % 2 else gm, x, 330, -10, rnd.uniform(130, 170), 80, rnd.uniform(80, 104) * dip(x), seed=30 + i, jag=0.05, p=2.4)
     # the abbey's rise
-    kit.hill(pt.g(MM["moor_dk"], outline=0.0), 470, 360, -10, 220, 80, 132, seed=51, jag=0.04, p=2.6)
-    # heather tufts on the slopes
-    gt1, gt2 = pt.g(MM["heather_lt"], outline=0.0), pt.g(MM["moss_dk"], outline=0.0)
-    for i in range(120):
-        x = rnd.uniform(-260, 1460)
-        kit.round_bush(gt1 if i % 3 else gt2, x, rnd.uniform(250, 300), rnd.uniform(4, 8), seed=200 + i, z=rnd.uniform(20, 90))
-    # a granite tor (stacked weathered slabs) on the hill at x 160, and heather patches on the slopes
+    grise = pt.g(MM["moor_dk"], outline=0.0)
+    kit.hill(grise, 470, 360, -10, 220, 80, 132, seed=51, jag=0.04, p=2.6)
+    grt = pt.g(mixc(MM["moor"], MM["moor_dk"], 0.4), outline=0.0)
+    kit.hill(grt, 770, 330, -10, 110, 60, 96, seed=61, jag=0.05)
+    hills += [grise, grt]
+    G = kit.Ground(*hills)
+    # (job 6, item 56: heather as rows of round tufts floating over the slopes) heather and bilberry lying on the ground in
+    # low mats of their own sizes, in drifts
+    gt1, gt2, gt3 = (pt.g(mixc(MM["heather_lt"], MM["moor"], 0.4), outline=0.0), pt.g(mixc(MM["moss_dk"], MM["moor"], 0.3), outline=0.0),
+                     pt.g(mixc(MM["heather_dk"], MM["moor"], 0.3), outline=0.0))
+    for i, (x, y) in enumerate(kit.scatter(-260, 1460, 250, 300, 40, seed=201, clusters=12, gap=14)):
+        zg = G.z(x, y)
+        if zg is None:
+            continue
+        rx = rnd.uniform(18, 40)
+        (gt1, gt2, gt3)[i % 3].blob((x, y, zg - 0.6), (rx, 4.0, rnd.uniform(1.6, 2.6)), p=2.0, cuts=2)
+    # a granite tor on the hill at x 160: weathered blocks in beds, jointed, the top ones rounded by the weather
     gto, gto2 = pt.g(MM["stone"], outline=0.4), pt.g(MM["stone_dk"], outline=0.4)
-    for k, (dx, z, rx, rz) in enumerate(((0, 92, 30, 10), (-6, 110, 24, 9), (4, 126, 20, 8), (-2, 140, 14, 7), (40, 90, 18, 8), (46, 104, 13, 7))):
-        rock(gto if k % 2 else gto2, (160 + dx, 330, z), (rx, 16, rz), seed=500 + k, jag=0.1, p=3.2)
-    gp1, gp2 = pt.g(MM["heather_dk"], outline=0.0), pt.g(MM["moss"], outline=0.0)
-    for i in range(22):
-        x0, z0 = rnd.uniform(-260, 1460), rnd.uniform(36, 92)
-        for k in range(5):
-            kit.round_bush(gp1 if i % 2 else gp2, x0 + rnd.uniform(-26, 26), rnd.uniform(240, 262), rnd.uniform(5, 8), seed=700 + i * 5 + k,
-                           z=z0 + rnd.uniform(-4, 4))
-    # 2. dry-stone walls running over the hills
-    gw = pt.g(MM["stone_dk"], outline=0.2)
-    for (ax, az, bx, bz, yy) in ((-260, 40, 120, 96, 300), (120, 96, 300, 70, 300), (620, 60, 900, 110, 316), (900, 110, 1300, 64, 316)):
-        n = int(math.hypot(bx - ax, bz - az) / 7)
-        for k in range(n):
-            t = k / n
-            rock(gw, (ax + (bx - ax) * t, yy, az + (bz - az) * t), (4.2, 3, 3.4), seed=k + int(ax), jag=0.2, p=2.4, cuts=2)
-    # sheep grazing
+    tz = G.at(160, 330, 90.0)
+    for k, (dx, dz, rx, rz) in enumerate(((0, 2, 30, 14), (-10, 22, 20, 11), (34, 0, 18, 12), (-34, -2, 14, 9), (8, 36, 9, 6))):
+        rock(gto2 if k % 3 else gto, (160 + dx, 330 + (k % 2) * 4, tz + dz), (rx, 16, rz), seed=500 + k, jag=0.16, p=3.0)
+    # 2. dry-stone walls running over the hills (on the ground, coursed, coped)
+    for (ax, bx, yy, gaps) in ((-260, 300, 300, ((88, 98),)), (620, 1300, 316, ((960, 972),))):
+        _mm_wall(pt, G, ax, bx, yy, 6.0, seed=int(ax) + 7, gaps=gaps, t=3.0, outline=0.0, step=8.0)
+    # sheep grazing (on the ground)
     gwo, gdk = pt.g(MM["wool"], outline=0.3), pt.g(MM["dark"], outline=0.0)
     for i in range(10):
         x = rnd.uniform(-200, 1400)
         if 330 < x < 620:
             continue
-        z = rnd.uniform(40, 86)
-        gwo.blob((x, 290, z + 4), (5.2, 3.4, 3.4), p=2.2)
-        gdk.sphere((x + 5.6, 289, z + 5.4), 1.7)
-    # 3. the abbey ruin on its rise: the nave's arcade, the west gable with its tall window, the bell tower (job 5: built at MM_ABBEY_S about its rise's top, the left half's landmark)
+        zg = G.z(x, 290)
+        if zg is None:
+            continue
+        gwo.blob((x, 290, zg + 3.2), (5.2, 3.4, 3.4), p=2.2)
+        gdk.sphere((x + 5.6, 289, zg + 4.4), 1.7)
+    # 3. the abbey ruin on its rise: the nave's arcade, the west gable with its tall window, the bell tower (job 5: built at
+    # MM_ABBEY_S about its rise's top, the left half's landmark; item 56: crisp coursed stone, a broken tower top)
     def _abbey(tp):
         rnd_a = random.Random(401)
-        gs, gs2 = tp.g(MM["stone"], outline=0.5), tp.g(MM["stone_dk"], outline=0.5)
+        # (item 56: the abbey sat at the sky's own value in the grey; a step darker so its west front reads against it)
+        gs, gs2 = tp.g(0x868C93, outline=0.5), tp.g(0x6E737B, outline=0.5)
+        gj = tp.g(mixc(MM["stone_dk"], MM["dark"], 0.3), outline=0.0, highlight=False)
         zb = 112
-        arcade(gs, 360, 520, 360, zb, zb + 34, [zb + 86, zb + 80, None, zb + 70, zb + 88], depth=9, pier=10)
-        arcade(gs2, 372, 512, 400, zb, zb + 34, [zb + 84, None, zb + 76, zb + 82, None], depth=8, pier=9)
+        arcade(gs, 360, 520, 360, zb, zb + 34, [zb + 86, zb + 80, None, zb + 70, zb + 88], depth=9, pier=10, p=12)
+        arcade(gs2, 372, 512, 400, zb, zb + 34, [zb + 84, None, zb + 76, zb + 82, None], depth=8, pier=9, p=12)
         # the west gable: two buttressed piers, a tall pointed window and a gable to a broken peak
         gx0, gx1 = 322, 362
         for px in (gx0, gx1):
-            box(gs, (px, 372, zb + 52), (7, 26, 52), p=6, cuts=2)
+            box(gs, (px, 372, zb + 52), (7, 26, 52), p=12, cuts=1, taper=(1.12, 0.9))
         pts = _pointed(gx0 + 7, gx1 - 7, zb + 54, n=8)
-        g = tp.g(MM["stone"], outline=0.5)
+        g = tp.g(0x868C93, outline=0.5)
         g.slab(pts + [(gx1 + 7, zb + 104), (gx0 + 30, zb + 132), (gx0 + 18, zb + 122), (gx0 - 7, zb + 104)], 360, 9)
-        box(gs, ((gx0 + gx1) / 2, 360, zb + 6), (26, 5, 6), p=6, cuts=1)
-        # the bell tower (east end): a square tower with an open belfry, its parapet broken
-        tx = 548
-        box(gs, (tx, 340, zb + 70), (20, 18, 70), p=6, cuts=2)
-        box(tp.g(MM["dark"], outline=0.0, highlight=False), (tx, 321.5, MM_BELL0[2] - 16), (10, 0.6, 16), p=4, cuts=1)
-        for dx, h in ((-17, 12), (-6, 7), (6, 10), (17, 5)):
-            box(gs2, (tx + dx, 340, zb + 140 + h / 2), (4.6, 18, h / 2), p=5, cuts=1)
-        pts = _pointed(tx - 9, tx + 9, MM_BELL0[2] - 12, n=6)
-        tp.g(MM["stone"], outline=0.4).slab(pts + [(tx + 12, MM_BELL0[2] + 8), (tx - 12, MM_BELL0[2] + 8)], 320.6, 1.6)
-        # rubble and ivy on the ruin
+        box(gs, ((gx0 + gx1) / 2, 360, zb + 6), (26, 5, 6), p=10, cuts=1)
+        # the bell tower (east end): square and crisp, two string courses, its belfry opening pointed with louvres under
+        # the bell, its top broken (the left corner standing higher, jagged) instead of a row of merlons
+        tx, th = 548, 124
+        box(gs, (tx, 340, zb + th / 2), (20, 18, th / 2), p=12, cuts=1)
+        for zz in (zb + 46, zb + 92):
+            box(gs2, (tx, 340, zz), (21.2, 19.2, 1.4), p=10, cuts=1)
+        gs.slab([(tx - 20, zb + th - 1), (tx + 20, zb + th - 1), (tx + 20, zb + th + 4), (tx + 13, zb + th + 8), (tx + 8, zb + th + 3), (tx + 1, zb + th + 11),
+                 (tx - 6, zb + th + 16), (tx - 11, zb + th + 24), (tx - 16, zb + th + 21), (tx - 20, zb + th + 28)], 340, 36)
+        bz = MM_BELL0[2]
+        tp.g(MM["dark"], outline=0.0, highlight=False).slab(_pointed(tx - 7, tx + 7, bz - 30, n=6) + [], 321.6, 0.6)
+        tp.g(0x868C93, outline=0.4).slab(_pointed(tx - 9.5, tx + 9.5, bz - 32, n=6) + [(tx + 12, bz + 6), (tx - 12, bz + 6)], 321.2, 1.0)
+        for k in range(3):
+            gs2.slab([(tx - 7, bz - 30 + k * 4.4), (tx + 7, bz - 30 + k * 4.4), (tx + 7, bz - 28 + k * 4.4), (tx - 7, bz - 28 + k * 4.4)], 320.8, 0.6)
+        gj.slab([(tx - 2.2, zb + 60), (tx + 2.2, zb + 60), (tx + 2.2, zb + 74), (tx, zb + 78), (tx - 2.2, zb + 74)], 321.4, 0.5)
+        # rubble at the foot and ivy climbing the walls in trailing clusters (not pads)
         gr = tp.g(MM["stone_dk"], outline=0.3)
         for k in range(12):
             x = rnd_a.uniform(330, 560)
-            rock(gr, (x, rnd_a.uniform(345, 380), zb + 2), (rnd_a.uniform(4, 8), 4, rnd_a.uniform(3, 5)), seed=400 + k, jag=0.25)
-        gi = tp.g(MM["ivy"], outline=0.2)
-        for (x, z, rx, rz) in ((372, zb + 60, 9, 16), (440, zb + 30, 12, 10), (500, zb + 66, 8, 12), (556, zb + 40, 10, 22), (330, zb + 90, 6, 14)):
-            gi.blob((x, 352, z), (rx, 4, rz), p=2.2)
+            rock(gr, (x, rnd_a.uniform(345, 380), zb + 1), (rnd_a.uniform(4, 8), 4, rnd_a.uniform(2.5, 4)), seed=400 + k, jag=0.25, p=3.0)
+        gi, gi2 = tp.g(MM["ivy"], outline=0.0), tp.g(mixc(MM["ivy"], MM["moss"], 0.35), outline=0.0)
+        for (x, yv, z0, z1) in ((372, 350, zb, zb + 58), (560, 321, zb, zb + 70), (334, 350, zb + 24, zb + 88)):
+            gi.bm.verts.ensure_lookup_table()
+            n0 = len(gi.bm.verts)
+            gi.blob((x, yv - 1.5, z0 + (z1 - z0) * 0.72), (rnd_a.uniform(5, 8), 1.6, (z1 - z0) * 0.26), p=2.0, cuts=3)
+            _jitter(gi, n0, (x, yv, z0 + (z1 - z0) * 0.6), 0.35, int(x), 0.4)
+            for k in range(3):
+                gi2.blob((x + rnd_a.uniform(-6, 6), yv - 2.0, z0 + (z1 - z0) * rnd_a.uniform(0.2, 0.9)), (rnd_a.uniform(2.4, 4.0), 1.2, rnd_a.uniform(2.6, 5.0)),
+                         p=2.0, cuts=2)
     kit.scaled(pt, MM_ABBEY_S, MM_ABBEY_O, _abbey)
-    gs, gs2 = pt.g(MM["stone"], outline=0.5), pt.g(MM["stone_dk"], outline=0.5)
-    # 4. the lone tower on its own rise (x 760): round, ruined at the top
-    kit.hill(pt.g(MM["moor"], outline=0.0), 770, 330, -10, 110, 60, 96, seed=61, jag=0.05)
-    cyl(gs2, (770, 330, 80), (770, 330, 196), 16, 14, bevel=1.0, segs=18)
-    for k in range(5):
-        a = math.radians(k * 72)
-        h = (8, 3, 11, 5, 9)[k]
-        box(gs2, (770 + math.cos(a) * 11, 330 + math.sin(a) * 11, 196 + h / 2), (4, 4, h / 2), p=5, cuts=1)
-    box(pt.g(MM["dark"], outline=0.0, highlight=False), (770, 313.6, 150), (2.6, 0.6, 6), p=4, cuts=1)
-    # 5. a few wind-bent hawthorns on the slopes
-    gc, gc2, gtr = pt.g(MM["moss_dk"], outline=0.2), pt.g(mixc(MM["moss_dk"], MM["moss"], 0.4), outline=0.2), pt.g(MM["bark"], outline=0.0)
-    for k, (x, z) in enumerate(((80, 60), (240, 76), (680, 62), (1040, 70), (1220, 52))):   # (job 6: wind-shorn, not a disc on a stick)
-        kit.windswept(gtr, gc2, gc, x, 300, z - 2, 36 + (k % 3) * 6, seed=640 + k, side=1)
+    st.mark("abbey", "landmark", kit.scale_pt((316, 330, 112), MM_ABBEY_S, MM_ABBEY_O), kit.scale_pt((570, 400, 252), MM_ABBEY_S, MM_ABBEY_O))
+    # 4. the lone tower on its own rise (x 770): round, its top broken off at a slant with a notch
+    gtw = pt.g(0x7C8189, outline=0.5)
+    cyl(gtw, (770, 330, 80), (770, 330, 212), 16, 14, bevel=1.0, segs=24)
+    gtw.clip((770, 330, 196), (0.32, 0.0, 1.0))
+    gtw.clip((780, 330, 184), (0.8, 0.0, 0.6))
+    gtd = pt.g(MM["dark"], outline=0.0, highlight=False)
+    gtd.slab([(768, 140), (771.4, 140), (771.4, 152), (769.7, 155), (768, 152)], 313.8, 0.6)
+    gtd.slab([(762, 82), (772, 82), (772, 96), (767, 101), (762, 96)], 313.2, 0.6)
+    gtw2 = pt.g(mixc(0x7C8189, MM["dark"], 0.3), outline=0.0)
+    for zz in (118.0, 164.0):
+        gtw2.capsule((755, 315, zz), (785, 315, zz + 0.4), 0.5)
+    kit.note_base("house", 770, 330, (G.z(770, 330) or 86) - 4, 30, top=G.z(770, 330) or 86)
+    # 5. a few wind-shorn hawthorns on the slopes, the wind from the left
+    gc, gc2, gtr = pt.g(MM["moss_dk"], outline=0.0), pt.g(mixc(MM["moss_dk"], MM["moss"], 0.4), outline=0.0), pt.g(MM["bark"], outline=0.0)
+    for k, x in enumerate((80, 240, 680, 1220)):
+        zg = G.z(x, 300)
+        if zg is not None:
+            _mm_hawthorn(gtr, gc2, gc, x, 300, zg - 1.0, 30 + (k % 3) * 6, seed=640 + k, side=1)
     pt.flush(st)
 
 
@@ -1063,74 +1178,121 @@ def mm_mid(st, P):
     for i in range(15):
         x = -300 + i * 130
         rock(g, (x, 80, 8), (96, 60, 40 + rnd.uniform(0, 10)), seed=i, jag=0.05, p=2.4)
-    # heather and gorse all along
     G = kit.Ground(g)
-    gh, gh2, gh3 = pt.g(MM["heather"], outline=0.4), pt.g(MM["heather_dk"], outline=0.4), pt.g(MM["heather_lt"], outline=0.4)
-    for i, (x, y) in enumerate(kit.scatter(-250, 1450, 28, 48, 70, seed=1000, clusters=12, gap=8)):   # (job 6: in drifts, on the bank)
+    # (job 6, item 56) heather in low mats lying on the bank, in drifts of their own sizes (round tufts in rows before)
+    gh, gh2, gh3 = (pt.g(mixc(MM["heather"], MM["moor"], 0.25), outline=0.0), pt.g(mixc(MM["heather_dk"], MM["moor"], 0.2), outline=0.0),
+                    pt.g(mixc(MM["heather_lt"], MM["moor"], 0.3), outline=0.0))
+    for i, (x, y) in enumerate(kit.scatter(-250, 1450, 34, 60, 26, seed=1000, clusters=8, gap=24)):
         z = G.z(x, y)
         if z is not None:
-            kit.round_bush((gh, gh2, gh3)[i % 3], x, y, rnd.uniform(6, 11), seed=1000 + i, z=z - 2, flat=0.62)
+            rx = rnd.uniform(30, 60)
+            g_ = (gh, gh2, gh3)[i % 3]
+            g_.bm.verts.ensure_lookup_table()
+            n0 = len(g_.bm.verts)
+            g_.blob((x, y, z - 1.6), (rx, rnd.uniform(10, 16), rnd.uniform(3.0, 4.6)), p=2.0, cuts=3)
+            _jitter(g_, n0, (x, y, z), 0.25, 1000 + i, 0.12)
     gg, gfl = pt.g(MM["gorse"], outline=0.4), pt.g(MM["gorse_fl"], outline=0.0, highlight=False)
-    for i, x in enumerate((-180, -40, 150, 470, 660, 940, 1200, 1380)):
-        kit.round_bush(gg, x, 54, 13, seed=1300 + i, z=G.at(x, 54, 46.0) - 4, flat=0.8)
+    for i, x in enumerate((-180, -46, 152, 470, 668, 936, 1210, 1384)):
+        r = (13, 10, 15, 11, 14, 12, 16, 10)[i]
+        kit.round_bush(gg, x, 54 + (i % 3) * 3, r, seed=1300 + i, z=G.at(x, 54, 46.0) - 4, flat=0.8)
         for k in range(7):
             a = rnd.uniform(-3.0, -0.1)
-            gfl.sphere((x + math.cos(a) * 14, 54 + math.sin(a) * 8, 46 + rnd.uniform(0, 10)), 1.6, cuts=2)
-    # the stone circle (x 240-420): standing stones in a ring, a trilithon at the back
+            gfl.sphere((x + math.cos(a) * r * 1.05, 54 + math.sin(a) * 8, 46 + rnd.uniform(0, r * 0.75)), 1.6, cuts=2)
+    # the stone circle (x 240-420): rough sarsens of their own widths and heights in a ring, two trilithons at the back,
+    # one of them fallen (its lintel in the grass against an upright that leans)
     gsn, gsn2, gli = pt.g(MM["stone"], outline=0.5), pt.g(MM["stone_dk"], outline=0.5), pt.g(MM["lichen"], outline=0.0)
     cx, cy = 330, 92
     for k in range(12):
-        a = 2 * math.pi * k / 12 + 0.15
-        x, y = cx + math.cos(a) * 100, cy + math.sin(a) * 28
-        if 0.6 < a < 1.5 or 1.9 < a < 2.6:
-            continue  # the two trilithons stand there
-        h = rnd.uniform(46, 66)
-        lean = rnd.uniform(-7, 7)
-        box(gsn if k % 2 else gsn2, (x, y, 40 + h / 2), (rnd.uniform(8.5, 11), 6, h / 2), p=3.4, cuts=2, rot=(0, lean, rnd.uniform(-20, 20)),
-            taper=(1.1, 0.8))
-        gli.blob((x + rnd.uniform(-3, 3), y - 6.4, 40 + h * rnd.uniform(0.4, 0.7)), (3.6, 0.6, 3), p=2.0)
-    for tx, ty, h in ((cx + 40, cy + 26, 40), (cx - 30, cy + 26, 36)):
-        for dx in (-16, 16):
-            box(gsn, (tx + dx, ty, 40 + h), (8, 6.4, h), p=3.4, cuts=2, taper=(1.05, 0.9))
-        box(gsn2, (tx, ty, 40 + 2 * h + 6), (29, 7, 6.4), p=3.6, cuts=2)
-    # a fallen stone in the grass
-    box(gsn2, (cx - 60, cy - 30, 44), (24, 8, 6), p=3.4, cuts=2, rot=(0, 4, 18))
+        a = 2 * math.pi * k / 12 + 0.15 + rnd.uniform(-0.08, 0.08)
+        x, y = cx + math.cos(a) * 104, cy + math.sin(a) * 40
+        if 0.6 < a < 1.5 or 1.9 < a < 2.6 or k in (4, 9):
+            continue  # the two trilithons stand there; two stones are gone
+        h = (26.0, 50.0, 14.0, 44.0, 0, 58.0, 34.0, 20.0, 48.0, 0, 40.0, 30.0)[k]
+        w = rnd.uniform(14, 26) if h > 18 else rnd.uniform(18, 24)
+        _sarsen(gsn if k % 2 else gsn2, x, y, (G.z(x, y) or 42.0) - 1.0, w, 12, h, seed=60 + k, lean=rnd.uniform(-8, 8), yaw=rnd.uniform(-24, 24))
+        gli.blob((x + rnd.uniform(-3, 3), y - 5.6, 40 + h * rnd.uniform(0.3, 0.6)), (rnd.uniform(2.4, 4.2), 0.6, rnd.uniform(1.8, 3.0)), p=2.0)
+    # the standing trilithon (right): two uprights of their own widths, the lintel lying level across them
+    tx, ty = cx + 40, cy + 26
+    tz = G.at(tx, ty, 42.0) - 1.0
+    _sarsen(gsn, tx - 17, ty, tz, 15, 12, 78, seed=71, lean=-1.5)
+    _sarsen(gsn2, tx + 17, ty, tz, 13, 12, 76, seed=72, lean=1.0)
+    box(gsn2, (tx, ty, tz + 82), (31, 7, 5.6), p=6, cuts=2, rot=(0, 1.2, 0))
+    # the fallen one (left): one upright leaning out, the other broken to a stump, the lintel in the grass
+    fx, fy = cx - 34, cy + 26
+    fz = G.at(fx, fy, 42.0) - 1.0
+    _sarsen(gsn, fx - 16, fy, fz, 14, 12, 66, seed=73, lean=-11)
+    _sarsen(gsn2, fx + 16, fy, fz, 13, 12, 20, seed=74)
+    box(gsn2, (fx + 20, fy - 22, fz + 5), (30, 7, 5.4), p=6, cuts=2, rot=(0, 5, 24))
     st.light((cx - 20, cy - 30, 46), 6)
-    # a crooked dry-stone wall (x 520-940)
-    kit.dry_wall(pt.g(MM["stone_dk"], outline=0.5), 520, 940, 62, 38, 16, seed=8, block=11)
-    # gorse in flower by the wall (x 600; job 5: the near hawthorn on the left took the moor's one hawthorn's place)
+    # a dry-stone wall (x 520-940) following the bank, a stile where the path crosses it
+    _mm_wall(pt, G, 520, 940, 62, 13.0, seed=8, gaps=((744, 758),), t=6.0, outline=0.4)
+    gsw = pt.g(MM["wood"], outline=0.3)
+    sz_ = G.at(751, 62, 44.0)
+    for dx in (-5.0, 5.0):
+        gsw.capsule((751 + dx, 60, sz_ - 1), (751 + dx, 60, sz_ + 16), 0.8)
+    gsw.capsule((744, 58, sz_ + 6), (758, 58, sz_ + 6), 0.7)
+    gsw.capsule((743, 58, sz_ + 12), (759, 58, sz_ + 12), 0.6)
+    # gorse in flower by the wall (x 600)
     gtr, gc = pt.g(MM["bark"], outline=0.5), pt.g(MM["moss_dk"], outline=0.5)
     ggo, ggf = pt.g(MM["moss"], outline=0.5), pt.g(0xBEAE78, outline=0.0, highlight=False)
     for k, (x, r) in enumerate(((582, 14), (604, 18), (630, 12))):
         kit.round_bush(ggo, x, 70, r, seed=1500 + k, z=G.at(x, 70, 48.0) - 3, flat=0.85)
         for j in range(4):
             ggf.sphere((x + rnd.uniform(-r, r) * 0.7, 70 - r * 0.5, 40 + rnd.uniform(0.5, 1.4) * r), 1.6, cuts=2)
-    # the near piece: a wind-shorn hawthorn close to the camera on the left (job 6, REVIEW's nit: the kit's hawthorn, its
-    # low dense crown streaming downwind on many limbs, in place of six flat pads tilted over two limbs), and a leaning
-    # standing stone
-    gcl, gc2 = pt.g(mixc(MM["moss_dk"], MM["moss"], 0.35), outline=0.3), pt.g(MM["moss_dk"], outline=0.4)   # (one sheared crown, not pads)
-    kit.windswept(gtr, gcl, gc2, 18, 44, G.at(18, 44, 38.0) - 3, 176, seed=141, side=1)
-    kit.menhir(pt.g(MM["stone"], outline=0.5), 128, 40, 36, 96, 22, seed=141, lean=7, yaw=-8)
-    pt.g(MM["moss"], outline=0.0).blob((126, 28.6, 70), (6, 0.8, 9), p=2.0)
-    # the shepherd's bothy (x 1080): stone walls, a thatched roof, a chimney, a lit window
-    gwl, gth = pt.g(MM["stone"], outline=0.5), pt.g(MM["thatch"], outline=0.5)
-    box(gwl, (1080, 90, 60), (36, 22, 20), p=10, cuts=2)
-    # (job 6: a thatched gable roof on its walls, the ridge along its length with a rolled ridge, the chimney stack on the
-    # gable end through the ridge; the rhombus thatch and a chimney beside the roof before)
-    kit.gable_roof(gth, 1080, 90, 79.6, 72, 44, 28, oh=3.0)
-    gth.capsule((1080 - 39, 90, 79.6 + 28 - 1.6), (1080 + 39, 90, 79.6 + 28 - 1.6), 2.2)
-    box(gwl, (1112, 90, 96), (5, 5, 27), p=8, cuts=1)
-    box(pt.g(MM["stone_dk"], outline=0.4), (1112, 90, 123.6), (6, 6, 1.4), p=8, cuts=1)
+    # the near piece: a wind-shorn hawthorn close to the camera on the left, its crown streaming to the lee, and a
+    # leaning standing stone beyond it
+    gcl, gc2 = pt.g(mixc(MM["moss_dk"], MM["moss"], 0.35), outline=0.0), pt.g(MM["moss_dk"], outline=0.25)
+    _mm_hawthorn(gtr, gcl, gc2, -72, 44, G.at(-72, 44, 38.0) - 2.0, 170, seed=141, side=1)
+    st.mark("hawthorn", "near", (-96, 30, 40), (96, 60, 190))
+    _sarsen(pt.g(MM["stone"], outline=0.5), 128, 40, G.at(128, 40, 38.0) - 1.0, 28, 16, 84, seed=141, lean=7, yaw=-8)
+    pt.g(MM["lichen"], outline=0.0).blob((134, 31.4, 98), (7.0, 0.8, 4.2), p=2.0, rot=(0, 20, 0))
+    # the shepherd's bothy (x 1080): rubble walls in courses with quoins, a thatched gable roof (the ridge along its length,
+    # equal eaves, a rolled ridge), the chimney stack built in the right gable wall and up through the ridge, a framed
+    # door and window, a peat stack
+    bx, by, bw, bd, bh = 1080.0, 90.0, 72.0, 44.0, 40.0
+    bz = G.at(bx, by - bd / 2, 44.0) - 1.0
+    gwl, gwl2 = pt.g(MM["stone"], outline=0.5), pt.g(MM["stone_dk"], outline=0.4)
+    box(gwl, (bx, by, bz + bh / 2 - 3), (bw / 2, bd / 2, bh / 2 + 3), p=12, cuts=1)
+    gq = pt.g(mixc(MM["stone"], MM["stone_lt"], 0.5), outline=0.0)
+    for qx in (bx - bw / 2 + 2.6, bx + bw / 2 - 2.6):
+        for k in range(5):
+            box(gq, (qx + (1.2 if k % 2 else -1.2), by - bd / 2 - 0.4, bz + 3 + k * 7.4), (3.0 if k % 2 else 2.2, 0.6, 2.8), p=8, cuts=1)
+    gjm = pt.g(mixc(MM["stone_dk"], MM["dark"], 0.25), outline=0.0, highlight=False)
+    for zz in (bz + 11, bz + 23, bz + 33):
+        gjm.capsule((bx - bw / 2 + 5, by - bd / 2 - 0.5, zz), (bx + bw / 2 - 5, by - bd / 2 - 0.5, zz + rnd.uniform(-0.5, 0.5)), 0.3)
+    kit.roof3(pt, MM["thatch"], bx, by, bz + bh - 0.4, bw + 2, bd + 2, 30, kind="hip", oh=3.0, courses=2, outline=0.5,
+              course_color=mixc(MM["thatch"], MM["dark"], 0.28))
+    pt.g(mixc(MM["thatch"], MM["dark"], 0.35), outline=0.0, highlight=False).capsule((bx - bw / 2 - 4, by - bd / 2 - 4.2, bz + bh - 0.6),
+                                                                                    (bx + bw / 2 + 4, by - bd / 2 - 4.2, bz + bh - 0.6), 1.3)
+    pt.g(mixc(MM["thatch"], MM["dark"], 0.2), outline=0.4).capsule((bx - 12, by, bz + bh + 29), (bx + 12, by, bz + bh + 29), 2.4)
+    chx = bx + bw / 2 - 12.0
+    box(gwl, (chx, by, bz + (bh + 42) / 2), (5.0, 6.0, (bh + 42) / 2), p=12, cuts=1)
+    box(gwl2, (chx, by, bz + bh + 43.2), (6.2, 7.2, 1.4), p=10, cuts=1)
     gd = pt.g(MM["dark"], outline=0.0, highlight=False)
-    box(gd, (1066, 67.4, 56), (5, 0.6, 12), p=4, cuts=1)
-    box(pt.g(0xE8C890, outline=0.0, highlight=False), (1094, 67.4, 64), (5, 0.6, 5), p=4, cuts=1)
-    st.light((1094, 66, 64), 6)
-    st.amb("emit", "fx.p.smoke", (1112, 90, 127), rate=0.45, speed=8, scale=0.9, tint=0xD8D8D2, alpha=0.32, life=2800)
-    # boulders
+    gfr = pt.g(MM["wood"], outline=0.0)
+    box(gfr, (bx - 18, by - bd / 2 - 0.5, bz + 12.5), (6.2, 0.5, 13.0), p=8, cuts=1)
+    box(gd, (bx - 18, by - bd / 2 - 0.9, bz + 11.5), (4.6, 0.5, 11.5), p=8, cuts=1)
+    box(gfr, (bx + 12, by - bd / 2 - 0.5, bz + 22), (6.0, 0.5, 5.6), p=8, cuts=1)
+    box(pt.g(0xE8C890, outline=0.0, highlight=False), (bx + 12, by - bd / 2 - 0.9, bz + 22), (4.6, 0.5, 4.2), p=8, cuts=1)
+    gfr.capsule((bx + 12, by - bd / 2 - 1.3, bz + 17.8), (bx + 12, by - bd / 2 - 1.3, bz + 26.2), 0.45)
+    box(gwl2, (bx + 12, by - bd / 2 - 1.0, bz + 15.6), (6.8, 1.2, 0.8), p=8, cuts=1)
+    st.light((bx + 12, by - bd / 2 - 2, bz + 22), 6)
+    st.amb("emit", "fx.p.smoke", (chx, by, bz + bh + 46), rate=0.45, speed=8, scale=0.9, tint=0xD8D8D2, alpha=0.32, life=2800)
+    gpe = pt.g(0x4E4038, outline=0.3)
+    for k in range(4):
+        box(gpe, (bx - bw / 2 - 16, by - 6, bz + 2.6 + k * 4.4), (9 - k * 1.4, 6, 2.0), p=6, cuts=1, rot=(0, 0, 4 * (k % 2)))
+    kit.note_base("house", bx, by, bz - 3, bw, top=bz)
+    kit.note_building(bx, by, bz, bw, bd, 0.0)
+    # a rowan by the bothy (item 56 #6: a flat disc on a stick): a small hawthorn of the near tree's build
+    _mm_hawthorn(gtr, gcl, gc2, 968, 104, G.at(968, 104, 44.0) - 1.0, 60, seed=151, side=1)
+    # boulders half in the turf
     gb = pt.g(MM["stone_dk"], outline=0.5)
     for i in range(10):
         x = rnd.uniform(-240, 1440)
-        rock(gb, (x, rnd.uniform(34, 50), 38), (rnd.uniform(7, 12), 7, rnd.uniform(5, 8)), seed=900 + i, jag=0.2)
+        if 960 < x < 1150 or 230 < x < 440:
+            continue
+        y = rnd.uniform(34, 50)
+        rock(gb, (x, y, (G.z(x, y) or 42.0) - 2.0), (rnd.uniform(7, 12), 7, rnd.uniform(4, 6)), seed=900 + i, jag=0.2)
     pt.flush(st)
 
 

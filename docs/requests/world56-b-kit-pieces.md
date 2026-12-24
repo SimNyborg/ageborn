@@ -24,3 +24,12 @@ only. Later B scenes (Harbour Town, Misty Moor) may use them too; this file will
 n-gons), with strakes, castles, mast, furled sail and rigging. `fauna.cog` (the sprite builder) reads as a barge with
 two tubs when scaled up past about 2x; a kit hull builder of this kind would serve the other harbour scenes (Aegean
 Harbour, Treasure Cove).
+
+## Addendum (Misty Moor)
+
+- `_mm_wall(pt, ground, x0, x1, y, h, seed, gaps, ...)` in `medieval.py`: a dry-stone wall that follows a `kit.Ground`
+  in straight runs with a course line, joints and a cope. `kit.dry_wall` with round stones reads as beads at 1x; a
+  kit version of this would help every age with field walls.
+- `_mm_hawthorn(...)`: a wind-shorn tree (limbs streaming to the lee, a sheared crown). `kit.windswept` builds flat
+  pads; this could replace it.
+- `_sarsen(...)`: a rough standing stone with dressed faces and a broken top, in place of `kit.menhir`'s rounded slab.

@@ -125,3 +125,53 @@ sheds. A painted sea sky without a sun disc.
 
 **Local pieces** (scene-specific, no kit request): `_ht_cog`, `_ht_crane`, `_ht_church`, `_ht_island`, `_ht_boat`.
 A kit cog hull would help other harbour scenes; noted in the kit request file.
+
+## medieval.misty_moor (Misty Moor)
+
+**Audit items fixed.**
+1. The bothy's crooked roof: the bothy is now a square rubble house with quoins and course lines, under a symmetric
+   hipped thatch with two courses, a dark eave line and a short rolled ridge.
+2. The chimney beside the roof: the stack is built inside the right end of the house and rises through the thatch,
+   capped.
+3. The near hawthorn as pads or a bonsai: a local `_mm_hawthorn` builds a wind-shorn tree (a kinked trunk leaning
+   downwind, eleven thin limbs streaming leeward, many small clumps on their outer halves, the crown sheared to a
+   wedge that rises to the lee, bare twigs on the windward edge). It is used for the near tree (moved to x -72 so it
+   no longer sits in front of the abbey; the guard found 51 %), the rowan by the bothy and the far slope trees.
+4. The abbey tower as a pill with an egg-shaped belfry and merlons: a square crisp tower with two string courses, a
+   pointed belfry opening with louvres under the bell, a narrow slit lower down and a jagged broken top instead of
+   merlons. The arcade piers and the west gable are crisp too (`arcade` takes a `p`), and the whole abbey is a step
+   darker than the grey sky so its west front reads against it. The lone round tower lost its merlon blocks; its top
+   is broken off at a slant.
+5. Dry-stone walls as round beads: a local `_mm_wall` builds a continuous wall that follows the ground in short
+   straight runs, with a course line, joints, a darker cope and gaps (a stile on the mid wall, gateways on the far
+   walls). Both the far and the mid walls use it.
+6. The little tree by the bothy as a disc on a stick: now a small hawthorn of the near tree's build, set apart from the
+   house.
+7. The trilithons as evenly spaced round-topped slabs: the circle is now rough sarsens of their own widths and
+   heights (a local `_sarsen`: flat dressed faces, a broken slanted top, the foot sunk), two stones gone; one
+   trilithon stands with a level lintel, the other has fallen (an upright leaning out, a stump, the lintel in the
+   grass). The menhir near the hawthorn is a rough sarsen too.
+
+**Other changes.**
+- Heather: the rows of round tufts are now low, wide mats lying on the slopes in drifts, close to the moor's own
+  value so they read as ground cover, not as objects.
+- The granite tor is fewer, rougher blocks in beds instead of stacked pancakes.
+- Sky: no sun disc (REVIEW round 0 #1); a grey day suits the moor.
+- Tags: `abbey` (landmark, far), `hawthorn` (near, mid).
+
+**Self-checks.**
+- Posterize: the abbey, the trilithon and the near hawthorn are the darkest masses on the left half and read as
+  shapes; the bothy and the round tower carry the right half.
+- 1x crop: the abbey reads as a ruin, the stones as a circle with a standing and a fallen trilithon, the walls as
+  walls, the tree as a wind-bent hawthorn; no faces, no beads, nothing floating.
+- Lint: no `lint` line. Sizes: back 3.5, far 21.0, mid 34.0, props 5.2 KB; total 68.0 of 110 KB; colour rule 0.13 %.
+  HUD-fit guard and scene tests: 51/51.
+- REVIEW round 0: no sun disc; no repeated round things in a line (the bead walls are gone; the gorse bushes stand
+  apart); the moor bank is a broken line of hills, not a frieze.
+
+**What is missing.**
+- The heather mats are simple; at desktop size the drifts read a little like flat stepping stones on the right half.
+- No cloud shadow on the moor (planned, not done: the far strip's paint hooks are not used here).
+- The near hawthorn's crown is still made of rounded clumps; at desktop size it reads as clipped rather than ragged.
+
+**Local pieces** (noted in the kit request file): `_mm_wall`, `_mm_hawthorn`, `_sarsen`.
