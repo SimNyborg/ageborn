@@ -14,6 +14,11 @@ The other three early levels were within 3 points. Target: each level within ±5
 
 ## Status (newest first)
 
+- 2026-12-24 ~20:25 UTC: **the verdict on release run 2** (f1-gates fb03717, measured commit 8c9145f, content
+  8222bb3c): section "Verdict for drop 1". Four levels and the RAID rows ship. Kettle's Bronze L2 is traced to the
+  Hunting Wolves' damage 12 with the Pack (fix: damage 11). Ledger's Medieval L2 (the Kennel Master's hounds) and Bronze
+  L3 go to the lead with readings.
+
 - 2026-12-24 ~13:05 UTC: **the lead's item 3 and the vanguard fix are in `f1-tune2` 47bb344** (the vanguard is the
   age's starter Infantry: Medieval's is the Footman; my scratch edit had taken the Flailman, corrected below). Release
   run 2 measures the six WP rows on the combined tree, so no separate re-read from me. The final per-level verdict
@@ -33,6 +38,80 @@ The other three early levels were within 3 points. Target: each level within ±5
 - 2026-12-24 ~11:50 UTC: the carrier of the Moss levels is found (Moss's signature style at tiers I-II), the fix is
   measured at release size, and the proposal went to the coordinator. Moss's style is SIG-AI's file, so the change
   waits for the coordinator's answer. Bronze L3's residual and Ledger's level are being read.
+
+## Verdict for drop 1 (release run 2)
+
+Release run 2 (f1-gates fb03717, measured commit 8c9145f: `f1-tune2` 47bb344's item 3 and vanguard fix with
+`f1-ai2`'s Moss gate; content 8222bb3c), 200 seeds × 2 sides a level and content:
+
+| Level | Run 1 | Run 2 | Verdict |
+|---|---|---|---|
+| Bronze L1 (Pip 0) | −1.9 | −1.9 [−4.0, 0.3] | **ships** |
+| Bronze L2 (Kettle I) | −1.0 | −11.9 [−18.1, −5.7] | **fix: the Hunting Wolves' damage 12 → 11** (below) |
+| Bronze L3 (Moss I) | −24.0 | −8.5 [−15.3, −1.7] | **to the lead** with the reading below |
+| Medieval L1 (Kettle I) | −3.0 | −2.9 [−8.9, 3.1] | **ships** |
+| Medieval L2 (Ledger II) | −11.9 | −11.1 [−16.3, −5.9] | **to the lead**: the Kennel Master's hounds (below) |
+| Medieval L3 (Moss II) | −19.4 | −3.8 [−10.1, 2.6] | **ships** (Moss's gate) |
+
+The RAID rows ship too: raids over 30% of the loser's base damage are 1.1%, 1.4% and 0.6% in Short Wars against tiers
+II-IV (run 1: 7.5, 3.3, 2.2), 2.0% on the War Path's Stone levels and 3.5% on its Bronze levels.
+
+**Kettle's Bronze L2: traced to the Hunting Wolves' retune with the Pack.** F1d item 3 set the wolves back to today's
+HP 100 and damage 12 (they were 97 and 11). Kettle's Stone plan opens with them. On run 2's tree (100 seeds × 2;
+live 63.5%):
+
+| Entry | Win rate | − live |
+|---|---|---|
+| Run 2's drop (HP 100, damage 12) | 53.8% | −9.8 |
+| The Pack off, or the wolves back to live (the same 200 matches: today's numbers leave them only their Pack) | 64.5% | +1.0 |
+| HP 97, damage 11 (run 1's numbers) | 61.5% | −2.0 [−10.6, 6.6] |
+| HP 100, damage 11 | 62.0% | **−1.5** [−9.9, 6.9] |
+| HP 97, damage 12 | 53.0% | −10.5 [−19.9, −1.1] |
+| AI's drop-1 rules off (Kettle's style) | 57.0% | −6.5 |
+
+The bite is what matters: with damage 12 their Pack (three or more beasts run and bite faster) makes them stronger than
+live; HP does not move the row. **Proposal: damage 12 → 11 at today's HP 100.** It is a G1 lever as well, and run 2's
+G1 row for the wolves reads +23.4 against the live row's −11.0 (+34.3), far over, so G1 points the same way. (The
+lead's f1-tune2 reading at 100/12 was −10.9 on 1,000 matches; run 2's tree adds `f1-ai2`'s job 5, which acts at tier
+V, where G1 plays, and not at the War Path's tier I. That difference is the lead's and SIG-AI's to read; the WP row
+moved for the wolves' numbers alone.)
+
+**Ledger's Medieval L2: the Kennel Master's hounds.** On run 2's tree (150 seeds × 2; drop 79.7%, live 88.5%, −8.8;
+the release row reads −11.1), one lever at a time:
+
+| Entry | Entry − drop | − live |
+|---|---|---|
+| The Kennel Master back to live (HP 175, its hounds without the leap and the Pack) | **+5.3** [1.9, 8.7] | −3.5 |
+| The hounds' leap off (a content patch) | +2.5 [−0.4, 5.4] | −6.3 |
+| The Pack off (every card) | +2.0 [−0.3, 4.3] | −6.8 |
+| The AI's drop-1 rules off (at tier II: Ledger's Hardened style) | +2.0 [−1.1, 5.1] | −6.8 |
+| The hounds' first bite ×1.25 instead of ×1.5 | +0.7 [−1.2, 2.5] | −8.2 |
+| The Kennel Master at HP 195 instead of 210 | +0.5 [−1.8, 2.8] | −8.3 |
+| The Footman back to live (now the Medieval vanguard too); Cover off | 0.0; −0.7 | |
+
+- The vanguard fix did not move this level: the Footman marches for both sides, and its Cover nets 0 here.
+- What is left is the drop-1 Kennel Master itself: its hounds leap the front at the stand-in's Longbowmen (18% of its
+  gold) and hunt as a Pack. Its G1 row passes in run 2 (+1.7 against 0; +3.8 over its live row), so G1 alone does not
+  ask for more.
+- **No small lever that keeps the Kennel Master's design reaches ±5.** Each gives 0.5-2.5 points; Ledger's style
+  from tier III (+2.0, SIG-AI's file, the same form as Moss's) is the cleanest of them. Only the hounds' drop changes
+  undone together (+5.3) get there, and that is the card's drop-1 identity.
+- So this level goes to the lead too, with two choices: accept it (the new player still wins about four in five, 78-80%
+  against 89%), or take the hounds' leap or Pack down a notch with G1 re-read (untested values: a longer leap
+  cooldown or a shorter search than 10 s and 150 lu).
+
+**Bronze L3 goes to the lead** (−8.5 after Moss's gate; run 2 left it exactly as the gated run 1 tree had it, 39.9%,
+since item 3 changed no card in play there). The reading, from the gated card ablation above ("The residuals"):
+- Moss is no longer the cause: with the style off below III she never trains her Hide Shields at tier I, and Cover off
+  adds 1.3 [−4.9, 7.4].
+- What is left is the stand-in's own Bronze cards, a few points each, every interval across 0: the Hoplite +4.0 (its
+  damage 23 → 19 and HP 190 for the stagger, which Moss's Heavies shrug off), the War Chariot +3.3, the Spear Hunter
+  +2.0, against the Tuskback's −5.0 (its charge helps a stand-in that is always on Charge).
+- No lever keeps drop 1's design: one tier lower overshoots by 30 points, the deck has nothing left to take out, and
+  the Bonker change item 3 did not make measured only +2.3.
+- So the choice is the lead's: accept −8.5 for this level (an owner call: a new player's third Bronze match a little
+  harder than today), or a Bronze card change G1 allows (the Hoplite is the largest single reading and also the
+  vanguard of every age-up into Bronze).
 
 ## What carries it
 
@@ -186,4 +265,5 @@ GATES' rows.ts change (the live rows' level from live content) is not needed for
 | 6eb3c0b | This report: the finding, the release-size measurement, the proposal |
 | 6f7c984 | Bronze L3's residual on the gated code; SIG-AI's gate |
 | 6024360 | Ledger's carriers, the Medieval vanguard, the tier lever, the per-level table |
-| (next) | The vanguard correction (the Flailman, not the Footman), the lead's fix in `f1-tune2` 47bb344 |
+| 5fbad70 | The vanguard correction (the Flailman, not the Footman), the lead's fix in `f1-tune2` 47bb344 |
+| (next) | The verdict on release run 2 |
