@@ -834,13 +834,18 @@ def _ah_head_pick(x, y):
 
 def _ah_isle_z(x, y):
     """The second island (x 980-1460): lower, a long back of rock rising from the sea, its higher end on the left."""
+    # (round 2 #2: a smooth cream dome with a flat lip, a meringue on the sea) a rock island: a higher summit on the left,
+    # a saddle, a lower shoulder on the right, a ragged skyline; a low cliff toward the viewer over a widening foot
     base = AH_SEA_Z - 8
     u = (x - 1220) / 250.0
-    if abs(u) >= 1 or not (380 < y < 520):
+    if abs(u) >= 1 or not (372 < y < 520):
         return base
     yf = 392 + 4 * _wave(x * 1.5, 531)
-    H = 64 * (1 - u * u) ** 0.7 * (1 - 0.3 * _ss(-0.2, 0.8, u)) + 6 * _wave(x * 1.1, 532)
-    h = min(H, 14 * _ss(yf, yf + 8, y) + 0.8 * max(0.0, y - yf - 8))
+    H = (60 * math.exp(-((u + 0.36) / 0.3) ** 2) + 40 * math.exp(-((u - 0.42) / 0.26) ** 2) + 14 * (1 - u * u)
+         + 8 * _wave(x * 2.6, 532) + 5 * _wave(x * 6.1, 533) + 7 * max(0.0, _wave(x * 4.2, 535)) ** 2) * min(1.0, (1 - abs(u)) * 4.0)
+    C = (22 + 6 * _wave(x * 3.1, 534)) * min(1.0, (1 - abs(u)) * 5.0)
+    foot = 10.5 * _ss(yf - 9, yf - 3, y) * min(1.0, (1 - abs(u)) * 5.0)     # the foot: a rock shelf just above the water
+    h = max(foot, min(H + 22, C * _ss(yf, yf + 2.5, y) + 1.3 * max(0.0, y - yf - 2.5)))
     return base + h * (1 - _ss(480, 515, y))
 
 
@@ -950,10 +955,7 @@ def ah_far(st, P):
     for i, (x, y) in enumerate(kit.scatter(160, 640, 320, 430, 14, seed=60, clusters=4, gap=12)):
         z = G.z(x, y)
         if z is not None and z > AH_SEA_Z + 14:
-            r_ = rnd.uniform(3.5, 6.5)
-            kit.round_bush(go, x, y, r_, seed=60 + i, z=z - 2, flat=0.6)
-            if i % 3 == 0:                                                   # oleander in flower
-                gfl.sphere((x + r_ * 0.3, y - r_ * 0.6, z + r_ * 0.6), r_ * 0.35)
+            r_ = rnd.uniform(3.5, 6.5)          # (round 2 nit: a row of small pale-green ovals) left out; the draw is kept
     # 4. the lighthouse on its islet: a tapered stone tower, a gallery, the fire basket
     lx, ly, lz = AH_LIGHT
     lbz = G.at(lx, ly, AH_SEA_Z + 30) - 2
@@ -969,9 +971,9 @@ def ah_far(st, P):
     st.light((lx, ly, lz + 2), 12)
     st.amb("emit", "fx.p.smoke", (lx, ly, lz + 14), rate=0.6, speed=9, scale=1.0, tint=0xE8E4DA, alpha=0.35, life=2800)
     # 5. the second island on the right, lower and hazier so the sea reads between, with a small temple and houses
-    gi, gi2 = pt.g(hz(AH["lime"], 0.22), outline=0.0), pt.g(hz(AH["lime_dk"], 0.22), outline=0.0)
+    gi, gi2 = pt.g(hz(AH["lime"], 0.22), outline=0.0), pt.g(hz(mixc(AH["lime_dk"], AH["dark"], 0.3), 0.22), outline=0.0)   # (round 2 #2) the cliff a step darker
     kit.terrain_split((gi, gi2), 960, 1500, 380, 530, _ah_isle_z,
-                      lambda x, y: 1 if abs(_ah_isle_z(x, y + 3) - _ah_isle_z(x, y - 3)) > 7 else 0, step_x=4.0, step_y=3.0, skirt=12.0)
+                      lambda x, y: 1 if abs(_ah_isle_z(x, y + 2) - _ah_isle_z(x, y - 2)) > 5 else 0, step_x=3.0, step_y=2.0, skirt=12.0)
     Gi = kit.Ground(gi, gi2)
     x = 990.0
     while x < 1450:
@@ -991,7 +993,24 @@ def ah_far_paint(arr, f, depth, normals):
     arr = skypaint.sun_shade(arr, normals, kl=0.12, ks=0.3)
     arr = skypaint.ground_light(arr, f, shadows=[(1240, 440, 300, 90)], lights=[(440, 380, 300, 100)], top=160, bottom=900, shade=0x4E5260,
                                 sun=0xFFF4E0, ks=0.2, kl=0.1, seed=545, depth=depth)
-    return _ah_cliff_marks(arr, depth, normals)
+    arr = _ah_cliff_marks(arr, depth, normals)
+    return _ah_isle_joints(arr, depth, normals)
+
+
+def _ah_isle_joints(arr, depth, normals):
+    """(round 2 #2) The second island's low sea cliff broken by vertical joints, a little darker, at its haze value."""
+    import numpy as np
+    X, Y, Z = depth[..., 0], depth[..., 1], depth[..., 2]
+    cov = depth[..., 3] > 0.5
+    m = cov & (X > 975) & (X < 1465) & (Y > 384) & (Y < 404) & (Z > AH_SEA_Z - 6) & (Z < AH_SEA_Z + 12) & (normals[..., 1] < -0.45)
+    q = X / 6.7 + 0.35 * np.sin(X * 0.19)
+    fr = q - np.floor(q)
+    v = np.sin(np.floor(q) * 12.9898) * 43758.5453
+    keep = (v - np.floor(v)) > 0.35
+    j = m & keep & (fr < 0.14)
+    out = arr.copy()
+    out[..., :3] = np.where(j[..., None], out[..., :3] * 0.86, out[..., :3])
+    return out
 
 
 def _ah_cliff_marks(arr, depth, normals):
@@ -1073,11 +1092,12 @@ def ah_mid(st, P):
         gwd2.capsule((tx - 4, 44, 44), (tx, 44, 52), 0.9)
         gwd2.capsule((tx + 4, 44, 44), (tx, 44, 52), 0.9)
     gwd.capsule((hx - 116, 44, 53), (hx - 52, 44, 53), 1.8, 1.4)
-    # (round 1 #3: balls) the olives at the quay's ends grown with the Hill Temples builder
-    got = pt.g(AH["trunk"], outline=0.4)
-    gol, gol2, gol3 = pt.g(AH["olive"], outline=0.4), pt.g(mixc(AH["olive"], 0x5E6A50, 0.35), outline=0.4), pt.g(mixc(AH["olive"], 0xFFFFFF, 0.15), outline=0.4)
+    # (round 2 #1: the first builder's separate pads read as bonsai) the olives at the quay's ends grown with
+    # `_olive_mass`, the merged crown that passed in Hill Temples, in its colours
+    got = pt.g(HT["bark"], outline=0.45)
+    gol, gol2, gou = pt.g(HT["leaf"], outline=0.0), pt.g(HT["leaf_dk"], outline=0.0), pt.g(HT["leaf_under"], outline=0.0)
     for i, (x, h) in enumerate(((-84, 78), (1188, 66))):
-        _olive(got, gol, gol2, x, 96, 44, h, seed=700 + i, lean=(-0.15, 0.2)[i], gl3=gol3)
+        _olive_mass(got, gol, gol2, gou, x, 96, 44, h, seed=700 + i, lean=(-0.15, 0.2)[i], w=1.15)
     for i, (mx, my) in enumerate(AH_MOORED):           # the moored galleys (props): tagged so the guard keeps them off the town
         st.mark(f"moored galley {i + 1}", "near", (mx - 70, my - 10, 38), (mx + 70, my + 10, 112))
     # bollards, amphorae, crates, coiled ropes along the quay

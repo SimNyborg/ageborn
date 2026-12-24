@@ -458,6 +458,20 @@ Sizes: total 106,577 B, far 38,844 B. No lint line. Guard tests 51/51.
 Nit: the lintel has a dark shadow line under it, and the two lions are a darker relief on the pale relieving slab.
 Sizes: total 104,863 B. No lint line. Guard tests 51/51.
 
+### Aegean Harbour (`bronze.aegean_harbour`), round 2
+
+1. **The quay's olives.** Both are built with `_olive_mass` (the merged crown that passed in Hill Temples) in Hill
+   Temples' leaf, bark and underside colours, a little wider than tall.
+2. **The second island.** Rebuilt as rock: a higher summit on the left, a saddle, a lower shoulder on the right and a
+   ragged skyline. A low cliff (about 22 lu over 2.5 lu of depth) rises toward the viewer over a widening foot, a rock
+   shelf just above the water. The cliff takes a darker tone at the island's haze value and carries vertical joints
+   (`_ah_isle_joints`, per pixel). The foam line stays. The terrain grid is finer on the island (3 x 2 lu), so the
+   cliff's edge does not step.
+
+Nit: the row of small pale-green scrub ovals on the headland is left out (its random draws are kept, so nothing else
+moves).
+Sizes: total 81,213 B. No lint line. Guard tests 51/51.
+
 ## Commits
 
 | Scene | First pass | REVIEW round 1 | REVIEW round 2 | Status |
@@ -466,7 +480,7 @@ Sizes: total 104,863 B. No lint line. Guard tests 51/51.
 | Hill Temples | `69e56cc9` | `360ef943` | | PASS (round 2) |
 | Glacier Valley | `6123633e` | `61011e91` | `da4cd434` | round 2 fixes pushed, awaiting review |
 | Sabre Savanna | `60372e47` | `0113b34c` | | PASS (round 2) |
-| Aegean Harbour | `4a88191d` | `44cf1bd1` | | round 1 fixes pushed, awaiting review |
+| Aegean Harbour | `4a88191d` | `44cf1bd1` | see the log | round 2 fixes pushed, awaiting review |
 | Siege of the Bronze City | `5c91b1d9` | `50550851` | see the log | round 2 fixes pushed, awaiting review |
 
 ## Scenes with no lint line (for STRICT)
