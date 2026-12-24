@@ -203,3 +203,38 @@ paired pill leaves. Both read at 1x but are the weakest near pieces.
 3. (S2) The back buttes right of the control tower: caprock on scree cones (cliff 34-36% of their height), a bench
    between them, uneven tops (`rough`), aprons that merge into the sand; every back form now has a scree apron and a
    rough top. Sizes 102.8 KB of 110; lint clean; the two vitest files 51 passed; proof boards redone.
+
+## cosmic.ringed_giant (Ringed Giant)
+
+**Plan.** The giant as the backdrop, clean and lit from one sun; the moonlet as one ground of violet dust; the Fleet's
+outpost built from WORLD-D's World's Fair kit; the docking tub replaced by a flush pad and a hangar vault.
+
+**Kit taken.** `kit.py` and `SCENE_GUIDE.md` checked out from main-ipy06f (c564bad and later, as "worlds fair kit round
+0" asks; I had not edited kit.py). Used: `kit.rocket_gantry` (the hero rocket on its gantry, `pal=kit.WF_MOON`) and
+`kit.saucer_tower` (the port's control tower). Not used: `monorail` and `boomerang_roof` (the strip had no room for a
+second transport line or pavilion without crowding the pad and the rocket).
+
+**Audit items fixed.**
+- S1 wheel on a stick: the habitat wheel turns in orbit in the back strip, off the giant's right limb in open sky (it
+  stood in front of the giant's bands in the job 6 version), with its spindle, hub and a blinking light. On the ground:
+  vaulted habitats under regolith berms, an airlock with a lit door, a walkway on legs to the dome (job 6, kept and set
+  on the new ground), the relay dish on its lattice mast.
+- S2 docking tub: the box with its dark hole and clamp arm is gone. The mid strip has a landing pad flush with the
+  regolith (a deck of plates, a marking ring, uneven edge lights) where the yard shuttle stands, and behind it a hangar
+  vault half buried in a long berm: a low arched portal with shut doors, a lit wicket door, a concrete apron.
+
+**Cosmic brief applied.** Rocket-age craft on a gantry (the finned rocket, a fuel line to two fuel spheres on legs), a
+lander on a landing ring (four splayed legs with footpads, a gold-foiled descent stage, a cabin with window and hatch,
+a ladder), pressurised domes and walkways, beacons, a hangar. Every piece has a job and a scale cue (doors, ladders,
+windows, rails). Moon rock (boulders half sunk in groups by crater rims), crystal shards breaking through the dust in
+four clusters of mixed sizes (`_rg_cluster`), violet-grey ground, mint as the signal colour (pad and ring lights,
+beacons). The giant: one ball, its bands painted by latitude about its tilted axis with a slow wave and a storm oval,
+a soft terminator on the right, the rings' shadow across the ball, the planet's shadow across the rings behind it,
+ringlets with the dark gap (`rg_back_paint`, the same sun as `rg_light` on the far and mid strips).
+
+**Self-checks.** Lint clean. Sizes 74.4 KB of 110; colour rule at most 0.01%. The two vitest files: 51 passed. Proof
+boards in `../proof/cosmic.ringed_giant`. **Still missing:** the vault's berm reads a little like a flat mound from
+the phone's view; the left truss with its two arrays is the same as before.
+
+**Requests.** None. Local helpers: `_rg_crater_dz`, `_rg_shard`, `_rg_cluster`, `_rg_lander`, `_rg_far_ground`,
+`_rg_mid_ground`, `rg_back_paint`, `rg_light`. Shared cosmic helpers (`dome`, `habitat`, `crater`) are only called.

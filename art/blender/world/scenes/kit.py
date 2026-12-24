@@ -1087,10 +1087,16 @@ def star_outline(cx, cy, Rb, n=4, yaw=0.0, k_sh=0.7, a_sh=19.0, k_fl=0.56, a_fl=
     return pts
 
 
-def _parapet(g, outer, inner, z, h, closed=True, gap=2.6):
+def _parapet(g, outer, inner, z, h, closed=True, gap=2.6, gun=None, g_cope=None):
     """(job 6) A parapet along a plan's edges: one crisp band between the `outer` and `inner` outlines (point for point),
     `h` high from `z`, broken by square embrasures (one on a face of medium length, two on a long one, none on a short
-    flank), each segment a flat-shaded prism."""
+    flank), each segment a flat-shaded prism.
+    (the review's second round: a prism per face read as a row of cushions along a curtain) `gun`: the band runs on
+    unbroken round the corners, its embrasures cut at gun spacing along the whole perimeter (none within 4 lu of a
+    corner); `g_cope` lays a straight coping along its top."""
+    if gun is not None:
+        _parapet_run(g, outer, inner, z, h, closed, gap, gun, g_cope)
+        return
     n = len(outer)
     for i in range(n if closed else n - 1):
         (ax, ay), (bx, by) = outer[i], outer[(i + 1) % n]
@@ -1105,6 +1111,43 @@ def _parapet(g, outer, inner, z, h, closed=True, gap=2.6):
             q = [(ax + (bx - ax) * t0, ay + (by - ay) * t0), (ax + (bx - ax) * t1, ay + (by - ay) * t1),
                  (iax + (ibx - iax) * t1, iay + (iby - iay) * t1), (iax + (ibx - iax) * t0, iay + (iby - iay) * t0)]
             plate(g, q, z, z + h)
+
+
+def _parapet_run(g, outer, inner, z, h, closed, gap, gun, g_cope):
+    """`_parapet` with `gun`: one band along the perimeter, cut only at the embrasures."""
+    po = list(outer) + ([outer[0]] if closed else [])
+    pi = list(inner) + ([inner[0]] if closed else [])
+    lens = [math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(po, po[1:])]
+    cum = [0.0]
+    for L in lens:
+        cum.append(cum[-1] + L)
+    total = cum[-1]
+
+    def at(path, sv):
+        for i in range(len(lens)):
+            if sv <= cum[i + 1] or i == len(lens) - 1:
+                t = 0.0 if lens[i] < 1e-9 else min(1.0, max(0.0, (sv - cum[i]) / lens[i]))
+                a, b = path[i], path[i + 1]
+                return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+        return path[-1]
+    cuts, e = [], gun * 0.5
+    while e < total - gun * 0.25:
+        if min(abs(e - c) for c in cum) > 4.0:
+            cuts.append(e)
+        e += gun
+    bounds = [0.0]
+    for e in cuts:
+        bounds += [e - gap / 2, e + gap / 2]
+    bounds.append(total)
+    for s0, s1 in zip(bounds[0::2], bounds[1::2]):
+        if s1 - s0 < 0.5:
+            continue
+        mids = [i for i in range(1, len(cum) - 1) if s0 < cum[i] < s1]
+        o = [at(po, s0)] + [po[i] for i in mids] + [at(po, s1)]
+        n_ = [at(pi, s0)] + [pi[i] for i in mids] + [at(pi, s1)]
+        plate(g, o + list(reversed(n_)), z, z + h)
+        if g_cope is not None:
+            plate(g_cope, o + list(reversed(n_)), z + h - 0.2, z + h + 0.9)
 
 
 def strata_cliff(P, colors, front, depth, z0, layers, seed=0, outline=0.4, joint=(26.0, 58.0), cap=None, cap_h=2.2):
@@ -1147,7 +1190,7 @@ def strata_cliff(P, colors, front, depth, z0, layers, seed=0, outline=0.4, joint
 
 
 def star_fort(P, cx, cy, z0, h, Rb, yaw=-10.0, stone=0xE6DCC2, stone_dk=0xC8BCA0, cord=0xD8CCB0, grass=0x7E9466, roof=0x6E6A70,
-              roof2=0x8A6E5E, dark=0x3E3A40, outline=0.4, front=-45.0, ravelin=True):
+              roof2=0x8A6E5E, dark=0x3E3A40, outline=0.4, front=-45.0, ravelin=True, gun=None):
     """A bastioned star fort (round 3, Gunpowder classic): four arrowhead bastions (one pointing at the
     camera) and curtains in pale dressed stone on a darker plinth, a cordon, a grass rampart on top behind
     a parapet with embrasures, sentry boxes on the bastion tips, the gate with its pediment on the left
@@ -1166,7 +1209,14 @@ def star_fort(P, cx, cy, z0, h, Rb, yaw=-10.0, stone=0xE6DCC2, stone_dk=0xC8BCA0
     # the parapet with its embrasures, along every outer edge (job 6, the review's bead rows: one continuous band of crisp
     # stone with a few square embrasures where the guns look out, in place of a rounded block every 9 lu, which read as a
     # string of beads at the strip's scale)
-    _parapet(gs, star, star_outline(cx, cy, Rb * 0.955, yaw=yaw, front=front), z0 + h, 3.6)
+    # (the review's fourth look: the curtain's merlons, short blocks under the wall's heavy outline, read as rounded pads
+    # at desktop 2x) with `gun`, longer and taller merlons with wider embrasures under a thin outline, so each reads as a
+    # square-cornered block with a straight top and sharp cuts
+    if gun is not None:
+        _parapet(P.g(stone, outline=0.22), star, star_outline(cx, cy, Rb * 0.955, yaw=yaw, front=front), z0 + h, 4.4, gap=3.8, gun=gun,
+                 g_cope=P.g(cord, outline=0.15))
+    else:
+        _parapet(gs, star, star_outline(cx, cy, Rb * 0.955, yaw=yaw, front=front), z0 + h, 3.6)
     # sentry boxes (guerites) on the bastion tips
     for k in range(4):
         tx, ty = star[k * 5 + 2]
@@ -2010,6 +2060,39 @@ def wall_on(g, ground, x0, x1, y, h=4.0, seed=0, block=8.0):
     return g
 
 
+def hedge(g, g_foot, x0, x1, y, zf, h=8.0, seed=0, gate=False, depth=7.0, spill=0.0, g_spill=None, tall=True):
+    """(job 6, the review: lobes and clumps in a line read as pills and beads) a hedge or a planted bed as one band from
+    x0 to x1 at depth y on the ground `zf(x, y)` (-> z): a flat-sided mass `h` high whose top edge wanders and breaks
+    (with `tall`, one taller bush stands out of it), its foot in shade (`g_foot`, None: no shade), a gap for a gate in
+    a long one (`gate`). `spill` > 0: the planting spills over the bed's front edge and hangs that far down its face (a
+    terrace's planting, in `g_spill` or `g`), its lower edge ragged. The Star Fort's hedges, as a kit piece."""
+    rh = random.Random(seed)
+    gx = x0 + (x1 - x0) * rh.uniform(0.3, 0.7) if gate and x1 - x0 > 140 else None
+    runs = [(x0, gx - 5), (gx + 5, x1)] if gx is not None else [(x0, x1)]
+    for (ra, rb) in runs:
+        n = max(3, int((rb - ra) / 3.0))
+        xs = [ra + (rb - ra) * i / n for i in range(n + 1)]
+        ph, tx = rh.uniform(0, 6.28), rh.uniform(ra + 10, rb - 10) if rb - ra > 24 else None
+        top = [zf(x, y) - 1.0 + h + 0.2 * h * math.sin(x * 0.21 + ph) + 0.12 * h * math.sin(x * 0.53 + ph * 2)
+               + (0.6 * h * max(0.0, 1.0 - abs(x - tx) / 7.0) if (tall and tx is not None) else 0.0) for x in xs]
+        top[0] -= 0.3 * h
+        top[-1] -= 0.3 * h
+        pts = [(xs[0], zf(xs[0], y) - 3.0), (xs[-1], zf(xs[-1], y) - 3.0)] + [(x, z) for x, z in zip(reversed(xs), reversed(top))]
+        g.slab(pts, y, depth)
+        if g_foot is not None:
+            foot = [(xs[0], zf(xs[0], y) - 3.0), (xs[-1], zf(xs[-1], y) - 3.0)] + [(x, zf(x, y) + 0.28 * h) for x in reversed(xs)]
+            g_foot.slab(foot, y - depth / 2 - 0.1, 0.6)
+        if spill > 0.0:                                   # the planting hanging over the front edge, its lower edge ragged
+            ys = y - depth / 2 - 0.6                      # (a wandering edge, not a periodic one: a sine read as icing drips)
+            v, low = rh.uniform(0.4, 0.9), []
+            for i, x in enumerate(xs):
+                v = min(1.0, max(0.25, v + rh.uniform(-0.22, 0.22)))
+                low.append(zf(x, y) - spill * v * (0.4 if i in (0, n) else 1.0))
+            pts = [(x, zf(x, y) + 1.0) for x in xs] + [(x, z) for x, z in zip(reversed(xs), reversed(low))]
+            (g_spill if g_spill is not None else g).slab(pts, ys, 1.0)
+    return g
+
+
 def scatter(x0, x1, y0, y1, n, seed=0, clusters=None, gap=8.0, spread=None):
     """Points for a scatter in clusters with open ground between them (no row at even steps): `n` points about
     `clusters` centres along x, none closer than `gap` to another, depth spread over [y0, y1]. Returns [(x, y)]."""
@@ -2128,6 +2211,75 @@ def tree(gt, gl, gl2, x, y, z, h, preset="broadleaf", seed=0, lean=0.0, width=1.
         _jitter(gl2, n2, (x, y, cz), 0.07, seed + 1, 0.25 / max(1.0, h * 0.02))
     note_base("tree:" + preset, x, y, z, h)
     return (x, y, topz)
+
+
+def city_tree(gt, gbark, gl, gdk, x, y, z, h, species="plane", seed=0, lean=0.0, width=1.0):
+    """(job 6, the review: at a near frame the preset crowns read as clouds of spheres, each clump outlined) a street tree
+    for a near frame, blocked in the way a painter blocks one: one crown mass with a few big lobes sunk deep into it, all
+    one mesh, so the outline runs round the crown's outer edge only and the sun models the lobes; two or three dark
+    openings low in the crown where the limbs show; under it the trunk and the limbs that carry it. `species` 'plane' (a
+    tall clean trunk with the plane's flaking, mottled bark, a broad crown leaning a little off its trunk) or 'linden' (a
+    shorter trunk, an upright ovate crown). `gbark` the plane's pale bark patches; `gdk` the openings. Returns the
+    crown's top point."""
+    rnd = random.Random(seed)
+    plane = species == "plane"
+    th, cw, chh, cz = (0.44, 0.36, 0.25, 0.7) if plane else (0.32, 0.27, 0.34, 0.64)
+    cw *= width
+    r0 = max(1.2, h * 0.034)
+    tx = x + lean * h * th
+    gt.capsule((x, y, z - 1.0), (tx, y, z + h * th), r0, r0 * 0.8)
+    gt.blob((x, y, z + 0.4), (r0 * 1.5, r0 * 1.15, r0 * 0.55), p=2.2, cuts=2)          # the root flare
+    if plane and gbark is not None:                     # flakes of old bark gone, the paler under-bark in a few long patches
+        # (round 2: six small pale dots read as a dotted stick at 1x) three, long, soft-edged, a step from the bark's tone
+        for k in range(3):
+            f = 0.18 + 0.64 * (k + rnd.uniform(0.2, 0.8)) / 3
+            a = -math.pi / 2 + rnd.uniform(-0.6, 0.6)
+            gbark.blob((x + (tx - x) * f + math.cos(a) * r0 * 0.78, y + math.sin(a) * r0 * 0.78, z + h * th * f),
+                       (r0 * rnd.uniform(0.5, 0.7), r0 * 0.32, r0 * rnd.uniform(1.4, 2.2)), p=2.0, cuts=2)
+    top = (tx, y, z + h * th)
+    ccx = tx + rnd.uniform(-0.04, 0.04) * h
+    ccz = z + h * cz
+    rx, rz = h * cw, h * chh
+    ry = rx * 0.6
+    n = 4 if plane else 3
+    tips = []
+    for k in range(n):                                  # the limbs, each forking once, into the crown's lower half
+        a = math.radians((-1 + 2 * (k + 0.5) / n) * (46 if plane else 28) + rnd.uniform(-7, 7))
+        L = h * rnd.uniform(0.22, 0.3)
+        tip = (tx + math.sin(a) * L, y + rnd.uniform(-1.5, 1.5), top[2] + math.cos(a) * L)
+        gt.capsule(top, tip, r0 * 0.58, r0 * 0.34)
+        a2 = a + math.radians(rnd.choice((-1, 1)) * rnd.uniform(16, 28))
+        tip2 = (tip[0] + math.sin(a2) * L * 0.45, tip[1], tip[2] + math.cos(a2) * L * 0.45)
+        gt.capsule(tip, tip2, r0 * 0.34, r0 * 0.2)
+        tips.append(tip)
+    # the crown: one body and four or five big lobes sunk into it round the top and the sides, of their own sizes, at
+    # uneven angles (never under it: the underside stays one flat-ish shaded mass)
+    # (the first render: lobes standing in front of the body drew their outlines across the crown, balls again) the
+    # lobes sit behind the body's middle, so the body covers them where they overlap it: only their bumps on the rim
+    # show, and the outline runs round the crown's edge
+    rock(gl, (ccx, y + 2.0, ccz), (rx * 0.9, ry * 0.9, rz * 0.88), seed=seed, jag=0.1, p=2.0, cuts=5, freq=1.4 / rz)
+    m = 5 if plane else 4
+    angs = sorted(rnd.uniform(-1.0, 1.0) for _ in range(m))
+    for k, u in enumerate(angs):
+        a = u * math.radians(105)                       # from straight up; the lobes reach down the sides, not under
+        s = h * rnd.uniform(0.12, 0.17) * (1.0 if plane else 0.9)
+        ex, ez = math.sin(a) * (rx - s * 0.6), math.cos(a) * (rz - s * 0.55)
+        rnd.uniform(-1.0, 1.0)
+        rock(gl, (ccx + ex, y + 2.0 + ry * 0.3, ccz + ez), (s * 1.12, s * 0.8, s * 0.86), seed=seed * 13 + k, jag=0.14, p=2.0, cuts=4,
+             freq=1.8 / s)
+    # dark openings low in the crown where it parts and the limbs show through (no outline, sunk in)
+    if gdk is not None:
+        # (round 2: a row of identical dark ovals) one or two gaps of their own sizes and shapes at different heights,
+        # ragged, where the crown parts over a limb
+        for k, (fu, fh, sw, sh) in enumerate(((-0.42, -0.24, 0.075, 0.05), (0.34, -0.5, 0.045, 0.03))[:2 if plane else 1]):
+            ox = ccx + fu * rx + rnd.uniform(-0.05, 0.05) * rx
+            oz = ccz + fh * rz
+            fx, fz = (ox - ccx) / (rx * 0.9), (oz - ccz) / (rz * 0.88)
+            oy = y + 2.0 - ry * 0.9 * math.sqrt(max(0.05, 1.0 - fx * fx - fz * fz)) - 0.6    # on the body's front face
+            rock(gdk, (ox, oy, oz), (h * sw * rnd.uniform(0.85, 1.2), 1.0, h * sh * rnd.uniform(0.8, 1.3)), seed=seed * 7 + k, jag=0.38, p=1.8, cuts=3,
+                 rot=(0, rnd.uniform(-25, 25), 0))
+    note_base("tree:" + species, x, y, z, h)
+    return (ccx, y, ccz + rz)
 
 
 def windswept(gt, gl, gl2, x, y, z, h, seed=0, side=1):
@@ -2481,7 +2633,7 @@ def _drape(g, cx, cy, rx, ry, zf, lift=0.4, segs=14, rings=3, edge=None):
 
 
 def green_mountain(P, color, dark, rock_c, x, y, z0, rx, h, seed=0, squash=0.55, crater=0.0, ravines=5, outcrops=4, segs=20, outline=0.3,
-                   canopy=None, canopy2=None, trees=60, bare=0.0, bare_color=0x8A7E70, lava_color=0x5E5650, lit=None):
+                   canopy=None, canopy2=None, trees=60, bare=0.0, bare_color=0x8A7E70, lava_color=0x5E5650, lit=None, dome=False):
     """(job 6, the review: faceted cones read as a low-poly asset pack) a soft vegetated mountain or island hill: a
     smooth lathed mass with a concave profile, lumpy, its foot under z0; ravines as dark clefts down its camera-facing
     slopes, rock outcrops breaking through, an optional `crater` rim at its summit (a volcano that makes its own
@@ -2494,7 +2646,10 @@ def green_mountain(P, color, dark, rock_c, x, y, z0, rx, h, seed=0, squash=0.55,
     rnd = random.Random(seed)
     g = P.g(color, outline=outline)
     prof = [(0.01, -12.0), (rx * 1.08, -12.0), (rx * 1.0, 0.0), (rx * 0.74, h * 0.16), (rx * 0.5, h * 0.42), (rx * 0.3, h * 0.7), (rx * 0.16, h * 0.9)]
-    if crater > 0:
+    if dome:                                             # (the review's second round: the hills read as cones) a rounded crown
+        prof = prof[:5] + [(rx * 0.36, h * 0.7), (rx * 0.25, h * 0.86), (rx * 0.14, h * 0.96)]
+        prof += [(rx * 0.05, h * 0.995), (0.01, h)]
+    elif crater > 0:
         prof += [(rx * 0.13, h), (rx * 0.1, h - h * 0.05 * crater), (rx * 0.06, h - h * 0.1 * crater), (0.01, h - h * 0.1 * crater)]
     else:
         prof += [(rx * 0.06, h * 0.99), (0.01, h)]
@@ -2687,3 +2842,740 @@ def roof3(P, color, x, y, z, w, d, rh, kind="gable", yaw=0.0, oh=1.2, courses=0,
     gr = P.g(ridge_color if ridge_color is not None else _lift(color, 0.32), outline=0.0, highlight=False)     # (a lead or tile ridge, lighter)
     gr.capsule(tuple(m @ Vector((-r, 0.0, rh + 0.25))), tuple(m @ Vector((r, 0.0, rh + 0.25))), max(0.35, min(0.8, rh * 0.05)))
     return used
+
+
+# -- (job 6) the cloud workers' kit requests (docs/requests/world56-a-*.md, world56-b-kit-pieces.md) -----------------------
+# Each is the worker's local piece as they wrote it, renamed into the kit: new functions only, so nothing that renders
+# today changes. A worker's scene switches to the kit version and drops its local copy when its branch merges.
+
+
+def _mixc(a, b, t):
+    ar, ag, ab = (a >> 16) & 255, (a >> 8) & 255, a & 255
+    br, bg, bb = (b >> 16) & 255, (b >> 8) & 255, b & 255
+    return (round(ar + (br - ar) * t) << 16) | (round(ag + (bg - ag) * t) << 8) | round(ab + (bb - ab) * t)
+
+
+# (worker A, stone.py)
+def _wave(x, seed, freqs=((0.011, 1.0), (0.027, 0.5), (0.063, 0.22))):
+    """Deterministic smooth noise along x (-1..1 roughly): a few sines of their own phases."""
+    r = random.Random(seed)
+    s = sum(a * math.sin(x * fr + r.uniform(0, 6.283)) for fr, a in freqs)
+    return s / sum(a for _, a in freqs)
+
+
+# (worker A, stone.py `_ridge`)
+def ridge_crest(x, peaks, base, seed, rough=0.06):
+    """A mountain range's crest height at x: the highest of a few asymmetric peaks (cx, h, w_left, w_right), each falling
+    off in a concave curve, over a low `base`; a little noise breaks the slopes into shoulders and notches."""
+    z = base
+    for (cx, h, wl, wr) in peaks:
+        w = wl if x < cx else wr
+        t = min(1.0, abs(x - cx) / w)
+        prof = 1.0 - t ** 1.25 * (1.6 - 0.6 * t)                # rounded near the summit, concave on the flanks
+        z = max(z, base + (h - base) * max(0.0, prof))
+    return z * (1.0 + rough * _wave(x, seed, ((0.045, 1.0), (0.11, 0.5), (0.23, 0.25))))
+
+
+# (worker A, stone.py `_range`)
+def mountain_range(pt, g_rock, g_snow, x0, x1, yc, dy, z0, crest, snowline, seed, step=5.0):
+    """(item 56: faceted snow cones read as an asset pack) one continuous range as a terrain sheet: its crest follows
+    `crest(x)`, its face falls toward the camera from a ridge line at depth `yc` with spurs and couloirs across it (so
+    the side light draws ribs), snow above `snowline(x)` reaching down the couloirs."""
+    def spur(x):
+        return _wave(x, seed + 7, ((0.035, 1.0), (0.08, 0.4)))
+
+    def fz(x, y):
+        v = (y - yc) / dy
+        c = crest(x)
+        prof = max(0.0, 1.0 - abs(v) ** 1.7) if v < 0 else max(0.0, 1.0 - v * v)
+        rib = 0.025 * spur(x) * (1.0 - prof) * c
+        return z0 + (c - z0) * prof + rib
+
+    def pick(x, y):
+        z = fz(x, y)
+        s = snowline(x) - 26.0 * max(0.0, -spur(x)) ** 1.5     # snow reaches down the couloirs, stays off the spurs
+        return 1 if z > s else 0
+
+    terrain_split((g_rock, g_snow), x0, x1, yc - dy, yc + dy * 0.6, fz, pick, step_x=step, step_y=dy / 36.0, skirt=40.0)
+
+
+# (worker A, stone.py `_birch`)
+def silver_birch(gt, gm, gl, gl2, x, y, z, h, seed=0, lean=0.0):
+    """(item 56, the audit's nit: birch is a lollipop) a birch: a slender white trunk with a slight bend and dark
+    bark marks, thin limbs rising and arching over, each hung with small loose leaf masses that droop from it; the crown
+    narrow and open, with gaps that show the limbs."""
+    rnd = random.Random(seed)
+    r0 = max(0.9, h * 0.028)
+    b = rnd.uniform(-0.04, 0.04)
+    pts = [(x, y, z), (x + (lean + b) * h * 0.35, y, z + h * 0.4), (x + (lean * 1.6 + b) * h * 0.4, y, z + h * 0.86)]
+    gt.capsule(pts[0], pts[1], r0, r0 * 0.8)
+    gt.capsule(pts[1], pts[2], r0 * 0.8, r0 * 0.35)
+    for k in range(4 if h < 60 else 6):                   # bark marks: short dark dashes, a few
+        t = rnd.uniform(0.08, 0.7)
+        px = x + (pts[2][0] - x) * t
+        gm.blob((px + rnd.uniform(-0.3, 0.3) * r0, y - r0 * 0.9, z + h * 0.86 * t), (r0 * rnd.uniform(0.5, 0.9), 0.4, r0 * 0.22), p=2.4, cuts=1)
+    n = 5 if h < 60 else 7
+    for k in range(n):
+        f = rnd.uniform(0.42, 0.82)
+        bx = pts[0][0] + (pts[2][0] - pts[0][0]) * f
+        bz = z + h * 0.86 * f
+        side = -1 if k % 2 else 1
+        a = math.radians(side * rnd.uniform(24, 48))
+        L = h * rnd.uniform(0.18, 0.3) * (1.1 - f * 0.4)
+        mid = (bx + math.sin(a) * L * 0.6, y + rnd.uniform(-1, 1), bz + math.cos(a) * L * 0.6)
+        tip = (mid[0] + math.sin(a) * L * 0.5, mid[1], mid[2] + L * 0.05)          # it arches over
+        gt.capsule((bx, y, bz), mid, r0 * 0.32, r0 * 0.2)
+        gt.capsule(mid, tip, r0 * 0.2, r0 * 0.12)
+        for j in range(2):                                # the leaves hang from the limb in small drooping masses
+            u = 0.55 + 0.45 * j
+            cx = bx + (tip[0] - bx) * u
+            cz = bz + (tip[2] - bz) * u - h * 0.03
+            rr = h * rnd.uniform(0.05, 0.075)
+            (gl if (k + j) % 2 else gl2).blob((cx, y + rnd.uniform(-1.5, 1.5), cz), (rr * 0.9, rr * 0.7, rr * 1.35), p=2.0, cuts=2, taper=(1.0, 0.55))
+    # the leader's own small mass at the top
+    gl.blob((pts[2][0], y, pts[2][2] + h * 0.02), (h * 0.05, h * 0.04, h * 0.08), p=2.0, cuts=2, taper=(1.0, 0.6))
+    note_base("tree:birch", x, y, z, h)
+
+
+# (worker A, stone.py `_snow_spruce`)
+def snow_spruce(g_green, g_snow, gt, x, y, h, r, seed=0, z=0.0, tiers=4):
+    """(item 56: the kit's snow lumps read as cotton balls along every branch) a spruce whose tiers each carry one thin
+    cap of snow over their upper slope, ragged at its lower edge, the tip white."""
+    rnd = random.Random(seed)
+    spruce(g_green, None, gt, x, y, h, r, seed=seed, z=z, tiers=tiers, snow=False)
+    rnd2 = random.Random(seed)
+    rnd2.random()
+    for k in range(tiers):
+        t = k / max(1, tiers - 1)
+        rr = r * (1.0 - 0.62 * t)
+        z0 = z + h * (0.12 + 0.2 * k * (4.0 / tiers))
+        th = h * (0.36 - 0.03 * k)
+        if k == tiers - 1:
+            th = (z + h) - z0
+        u0 = rnd.uniform(0.36, 0.5)
+        r0 = rr * (1.0 - u0) + rr * 0.08
+        g_snow.lathe([(0.01, th * u0), (r0, th * u0), (r0 * 0.5 + rr * 0.03, th * (u0 + 0.5 * (1 - u0))), (rr * 0.06, th * 0.97), (0.01, th * 1.01)],
+                     (x, y - 0.2, z0), (x, y - 0.2, z0 + th), segs=9, rot=(0, 0, rnd.uniform(0, 40)))
+
+
+# (worker A, bronze.py `_olive`)
+def olive_tree(gt, gl, gl2, x, y, z, h, seed=0, lean=0.0, w=1.0, gl3=None):
+    """(item 56, the audit: olives as bonsai pads, balls and mushrooms) an olive: a short thick trunk split in two
+    twisting stems over a flared foot, four to six gnarled limbs spreading up and out with a kink, each ending inside its
+    own flattened silver-green clump; the crown wider than tall and broken, the limbs showing between the clumps."""
+    rnd = random.Random(seed)
+    r0 = h * 0.075
+    gt.blob((x, y, z + r0 * 0.5), (r0 * 1.7, r0 * 1.2, r0 * 1.0), p=2.2, cuts=2)               # the flared foot
+    fork = h * rnd.uniform(0.24, 0.32)
+    stems = []
+    for s in (-1, 1):
+        a = (x + s * r0 * 0.45, y + s * 0.4, z)
+        m = (x + s * r0 * 0.2 + lean * h * 0.08 - s * r0 * 0.5, y, z + fork * 0.5)               # the twist: the stems cross over
+        b = (x + s * h * rnd.uniform(0.06, 0.12) + lean * h * 0.14, y + rnd.uniform(-1, 1), z + fork * rnd.uniform(0.95, 1.15))
+        gt.capsule(a, m, r0 * 0.75, r0 * 0.62)
+        gt.capsule(m, b, r0 * 0.62, r0 * 0.48)
+        stems.append(b)
+    n = rnd.randint(5, 7)
+    for k in range(n):
+        base = stems[k % 2]
+        ang = math.radians(-74 + 148 * (k + rnd.uniform(0.2, 0.8)) / n + lean * 20)
+        L = h * rnd.uniform(0.3, 0.42)
+        kink = (base[0] + math.sin(ang) * L * 0.45 + rnd.uniform(-1, 1) * r0 * 0.4, base[1] + rnd.uniform(-2, 2),
+                base[2] + math.cos(ang) * L * 0.45 * rnd.uniform(0.8, 1.1))
+        ang2 = ang * rnd.uniform(1.2, 1.5)
+        tip = (kink[0] + math.sin(ang2) * L * 0.55 * w, kink[1] + rnd.uniform(-2, 2), kink[2] + max(0.15, math.cos(ang2)) * L * 0.5)
+        gt.capsule(base, kink, r0 * 0.4, r0 * 0.3)
+        gt.capsule(kink, tip, r0 * 0.3, r0 * 0.16)
+        rx = h * rnd.uniform(0.12, 0.17) * w
+        # the clump: three or four lumpy masses of their own sizes round the limb's end, at their own heights and depths,
+        # so the crown's edge is broken and see-through (one smooth dome per limb read as a bonsai pad)
+        for j in range(rnd.randint(3, 4)):
+            g = (gl, gl2, gl3 or gl)[(k + j + seed) % 3]
+            ox, oz = rnd.uniform(-1.0, 1.0) * rx * 0.9, rnd.uniform(-0.4, 0.6) * rx * 0.6
+            rr = rx * rnd.uniform(0.55, 0.85)
+            rock(g, (tip[0] + ox, tip[1] + rnd.uniform(-3, 3), tip[2] + oz), (rr, rr * 0.7, rr * rnd.uniform(0.55, 0.7)),
+                 seed=seed * 31 + k * 7 + j, jag=0.28, p=2.2)
+        if rnd.random() < 0.6:                       # a smaller mass part-way along, the limb showing on both sides of it
+            px, pz = (kink[0] + tip[0]) / 2, (kink[2] + tip[2]) / 2
+            r2 = rx * 0.6
+            rock(gl2, (px, kink[1] - 1.5, pz + r2 * 0.2), (r2, r2 * 0.7, r2 * 0.6), seed=seed * 17 + k, jag=0.28, p=2.2)
+    note_base("tree:olive", x, y, z, h)
+
+
+# (worker A, bronze.py `_ah_house`)
+def block_house(pt, x, y, z, w, h, d, yaw, wall, seed, foot=None, pal=None):
+    """(item 56, the audit: a heap of dice with faces) a whitewashed house of the age: a crisp block with a flat roof and
+    a parapet of its own height, a door at street level on one side, its window a pair of shutters set off the door's
+    line (never two dots over a door). Returns the window's point (lit at night)."""
+    AH = dict({"door": 0x6A5868, "lime_dk": 0xA8987E, "wood": 0x7A6450}, **(pal or {}))
+    rnd = random.Random(seed)
+    gw = pt.g(wall, outline=0.45)
+    gd = pt.g(AH["door"], outline=0.0, highlight=False)
+    gs = pt.g(AH["wood"], outline=0.0, highlight=False)
+    if foot is not None and z - foot > 0.6:                                  # the footing down to the lower corner
+        box(pt.g(AH["lime_dk"], outline=0.4), (x, y, (z + foot) / 2), (w / 2 + 0.3, d / 2 + 0.3, (z - foot) / 2 + 0.8), p=10, rot=(0, 0, yaw), cuts=1)
+    box(gw, (x, y, z + h / 2), (w / 2, d / 2, h / 2), p=12, rot=(0, 0, yaw), cuts=1)
+    ph = rnd.choice((0.0, 1.4, 2.2))
+    if ph:
+        box(gw, (x, y, z + h + ph / 2), (w / 2 + 0.3, d / 2 + 0.3, ph / 2), p=12, rot=(0, 0, yaw), cuts=1)
+    c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    fy = -d / 2 - 0.3
+
+    def at(lx, lz):
+        return (x + lx * c - fy * s, y + lx * s + fy * c, z + lz)
+    side = rnd.choice((-1, 1))
+    if rnd.random() < 0.7:
+        box(gd, at(side * w * 0.28, 3.6), (1.6, 0.4, 3.6), p=6, rot=(0, 0, yaw), cuts=1)
+    wx = -side * w * rnd.uniform(0.12, 0.3)
+    wz = h * rnd.uniform(0.55, 0.7)
+    if rnd.random() < 0.45:                                                  # open: the dark opening, its shutters folded back
+        box(gd, at(wx, wz), (1.3, 0.4, 1.8), p=6, rot=(0, 0, yaw), cuts=1)
+        for k in (-1, 1):
+            box(gs, at(wx + k * 2.1, wz), (0.6, 0.45, 1.8), p=6, rot=(0, 0, yaw), cuts=1)
+    else:                                                                    # shut against the noon sun
+        box(gs, at(wx, wz), (1.5, 0.45, 1.9), p=6, rot=(0, 0, yaw), cuts=1)
+    return at(wx, wz)
+
+
+# (worker B, medieval.py `_wall_path`)
+def wall_path(g, pts, h, t=4.0, sink=3.0):
+    """(job 6, item 56: the outer wall read as a row of rounded slabs stepping down the hill) one continuous wall along
+    (x, y, z_foot) points: its foot sunk into the ground, its top `h` over the foot, so it follows the slope as one
+    piece; square ends."""
+    from mathutils import Matrix
+    from mathutils import Matrix
+    verts, faces = [], []
+    for (x, y, z) in pts:
+        verts += [(x, y - t / 2, z - sink), (x, y - t / 2, z + h), (x, y + t / 2, z + h), (x, y + t / 2, z - sink)]
+    for i in range(len(pts) - 1):
+        a, b = 4 * i, 4 * (i + 1)
+        for k in range(3):
+            faces.append([a + k, b + k, b + k + 1, a + k + 1])
+    faces.append([3, 2, 1, 0])
+    n = 4 * (len(pts) - 1)
+    faces.append([n, n + 1, n + 2, n + 3])
+    g._add(verts, faces, Matrix.Identity(4), smooth=False)
+
+
+# (worker B, medieval.py `_crenels`)
+def crenels(g, ax, ay, az, bx, by, bz, w=3.0, gap=2.2, h=3.2, d=2.6):
+    """Square merlons along a wall top from (ax, ay, az) to (bx, by, bz) (crisp teeth: the kit's small rounded merlons
+    read as a row of beads at game scale)."""
+    L = math.hypot(bx - ax, by - ay)
+    n = max(1, int((L + gap) / (w + gap)))
+    ang = math.degrees(math.atan2(by - ay, bx - ax))
+    off = (L - (n * w + (n - 1) * gap)) / 2
+    for k in range(n):
+        t = (off + k * (w + gap) + w / 2) / max(L, 1e-6)
+        box(g, (ax + (bx - ax) * t, ay + (by - ay) * t, az + (bz - az) * t + h / 2), (w / 2, d / 2, h / 2), p=14, cuts=1, rot=(0, 0, ang))
+
+
+# (worker B, medieval.py `_crown_tree`)
+def crown_tree(gt, gl, gl2, gsh, x, y, z, h, seed=0, kind="oak", lean=0.0):
+    """(job 6, item 56: the near oaks read as stacks of shiny balls) a broadleaf grown as a crown of many small leaf
+    masses: the trunk forks into limbs, each limb forks again, and every shoot ends in a cluster of small flattened
+    masses, so the crown's edge is lumpy and broken with sky holes; the masses on the sun's side (upper left) in the lit
+    tone, the rest and the crown's inner body in the shade tones; no sheen (the strip's side light models it). `kind`
+    "oak" (broad, low, wide-reaching), "lime" (taller, domed), "apple" (small, round, low). Returns the crown's top."""
+    rnd = random.Random(seed)
+    sp_ = {"oak": (0.3, 7, 66, 0.42, 0.072), "lime": (0.28, 6, 40, 0.44, 0.08), "apple": (0.36, 5, 66, 0.38, 0.1)}[kind]
+    tf, nl, spread, reach, cr = sp_
+    th = h * tf
+    r0 = max(1.0, h * 0.042)
+    top_ = (x + lean * h * 0.3, y, z + th)
+    mid_ = (x + lean * h * 0.12 + rnd.uniform(-1, 1) * h * 0.02, y, z + th * 0.5)
+    gt.capsule((x, y, z - 1.0), mid_, r0 * 1.15, r0 * 0.95)
+    gt.capsule(mid_, top_, r0 * 0.95, r0 * 0.7)
+    masses = []
+    for k in range(nl):
+        t = (k + 0.5) / nl
+        a = math.radians(-spread + 2 * spread * t + rnd.uniform(-8, 8))
+        f = rnd.uniform(0.75, 1.0)
+        b = (mid_[0] + (top_[0] - mid_[0]) * f, y, mid_[2] + (top_[2] - mid_[2]) * f)
+        L = h * reach * rnd.uniform(0.8, 1.1) * (1.0 - 0.25 * math.cos(a) ** 2 if kind == "oak" else 1.0)
+        fk = (b[0] + math.sin(a) * L * 0.55, y + rnd.uniform(-1, 1) * h * 0.04, b[2] + math.cos(a) * L * 0.55)
+        gt.capsule(b, fk, r0 * 0.55, r0 * 0.34)
+        for sg in (-1, 1):
+            a2 = a + math.radians(sg * rnd.uniform(16, 30))
+            L2 = L * rnd.uniform(0.42, 0.55)
+            tip = (fk[0] + math.sin(a2) * L2, fk[1] + rnd.uniform(-1, 1) * h * 0.04, fk[2] + math.cos(a2) * L2 * (0.9 if kind == "oak" else 1.0))
+            gt.capsule(fk, tip, r0 * 0.32, r0 * 0.16)
+            for j in range(rnd.randint(3, 5)):
+                rr = h * cr * rnd.uniform(0.7, 1.15)
+                c = (tip[0] + rnd.uniform(-1, 1) * rr * 0.9, tip[1] + rnd.uniform(-1, 1) * rr * 0.5, tip[2] + rnd.uniform(-0.3, 1.0) * rr * 0.6)
+                masses.append((c, rr))
+        masses.append((fk, h * cr * 1.1))
+    # the leader: the crown's top, a few masses over the trunk (so the crown domes, not an umbrella)
+    lead = (top_[0] + rnd.uniform(-1, 1) * h * 0.04, y, z + h * 0.8 - h * cr)
+    gt.capsule(top_, lead, r0 * 0.5, r0 * 0.25)
+    for j in range(4 if kind != "apple" else 2):
+        rr = h * cr * rnd.uniform(0.9, 1.25)
+        masses.append(((lead[0] + (j - 1.5) * h * 0.07 + rnd.uniform(-1, 1) * h * 0.03, y + rnd.uniform(-1, 1) * rr * 0.4, lead[2] + rnd.uniform(-0.6, 0.3) * rr), rr))
+    xs = [c[0] for c, _ in masses]
+    zs = [c[2] for c, _ in masses]
+    cxm, czm = (min(xs) + max(xs)) / 2, (min(zs) + max(zs)) / 2
+    # the crown's inner body (shade), well inside the masses, so the edge stays broken
+    gsh.blob((cxm, y + h * 0.05, czm - h * 0.05), ((max(xs) - min(xs)) * 0.3, h * 0.12, (max(zs) - min(zs)) * 0.24), p=2.2, cuts=3)
+    n0, n1 = len(gl.bm.verts), len(gl2.bm.verts)
+    topz = z
+    for (c, rr) in masses:
+        lit = (c[0] - cxm) / max(1.0, max(xs) - min(xs)) - (c[2] - czm) / max(1.0, max(zs) - min(zs)) < -0.05
+        (gl if lit else gl2).blob(c, (rr * rnd.uniform(1.0, 1.3), rr * 0.8, rr * rnd.uniform(0.62, 0.8)), p=2.0, cuts=2)
+        topz = max(topz, c[2] + rr * 0.7)
+    _jitter(gl, n0, (x, y, z + h * 0.7), 0.1, seed, 0.3 / max(1.0, h * 0.02))
+    _jitter(gl2, n1, (x, y, z + h * 0.7), 0.1, seed + 1, 0.3 / max(1.0, h * 0.02))
+    note_base("tree:" + kind, x, y, z, h)
+    return (x, y, topz)
+
+
+# (worker B, medieval.py `_hedgerow`)
+def hedgerow(g, g2, pts, r, rnd, gap=0.0, gt=None, oaks=None):
+    """(job 6, item 56: the audit's hedges were chains of identical round lumps at even steps) a hedgerow along (x, y, z)
+    points: one continuous body whose height wanders (a swept band), looser crowns of their own sizes breaking its top
+    at uneven spacing, gaps where a gate or a lost stretch is. `oaks` (a list) gets the points where a hedgerow oak
+    could stand in it."""
+    # resample the line every r * 0.7
+    line = []
+    for (ax, ay, az), (bx, by, bz) in zip(pts, pts[1:]):
+        n = max(1, int(math.hypot(bx - ax, bz - az) / (r * 0.7)))
+        for k in range(n):
+            t = k / n
+            line.append((ax + (bx - ax) * t, ay + (by - ay) * t, az + (bz - az) * t))
+    line.append(pts[-1])
+    runs, cur, skip = [], [], 0
+    for p in line:
+        if skip:
+            skip -= 1
+            continue
+        if gap and len(cur) > 4 and rnd.random() < gap * 0.35:
+            runs.append(cur)
+            cur = []
+            skip = rnd.randint(1, 3)
+            continue
+        cur.append(p)
+    runs.append(cur)
+    ph = rnd.uniform(0, 6.3)
+    for run in runs:
+        if len(run) < 3:
+            continue
+        rad = [r * (0.72 + 0.22 * math.sin(ph + i * 0.9) + 0.12 * rnd.random()) for i in range(len(run))]
+        rad[0] *= 0.6
+        rad[-1] *= 0.6
+        path = [(x, y, z + rr * 0.55) for (x, y, z), rr in zip(run, rad)]
+        sweep(g, path, rad, squash=0.7, segs=8)
+        i = rnd.randint(0, 2)
+        while i < len(run):
+            x, y, z = run[i]
+            rr = r * rnd.uniform(0.45, 0.85)
+            (g2 if rnd.random() < 0.5 else g).blob((x + rnd.uniform(-1, 1) * r * 0.3, y - r * 0.1, z + rad[i] * 1.05 + rr * 0.25),
+                                                   (rr * rnd.uniform(1.0, 1.5), rr * 0.7, rr * 0.8), p=2.0, cuts=2)
+            i += rnd.randint(2, 5)
+        if oaks is not None and len(run) > 8:
+            oaks.append(run[rnd.randint(2, len(run) - 3)])
+
+
+# (worker B, medieval.py `_mm_wall`)
+def field_wall(pt, ground, x0, x1, y, h, seed, gaps=(), body=None, cope=None, t=5.0, outline=0.3, step=6.0, pal=None):
+    """(job 6, item 56: the moor's walls were chains of identical round beads) a dry-stone wall that follows the ground
+    from x0 to x1 at depth y: one battered body in straight runs between sample points (its foot sunk), a course line
+    and a few joints on its face, a darker cope along its top; breaks at `gaps` [(xa, xb)] for a gate or a stile and
+    where the ground does."""
+    MM = dict({"dark": 0x3E3A44, "stone_dk": 0x7E838A}, **(pal or {}))
+    rnd = random.Random(seed)
+    body = MM["stone_dk"] if body is None else body
+    cope = _mixc(body, MM["dark"], 0.3) if cope is None else cope
+    gb, gc, gj = pt.g(body, outline=outline), pt.g(cope, outline=0.0), pt.g(_mixc(body, MM["dark"], 0.45), outline=0.0, highlight=False)
+    xs, x = [], x0
+    while x < x1:
+        xs.append(x)
+        x += step * rnd.uniform(0.8, 1.2)
+    xs.append(x1)
+    pts = [(x_, ground(x_, y)) for x_ in xs]
+    for (xa, za), (xb, zb) in zip(pts, pts[1:]):
+        if za is None or zb is None or any(a <= (xa + xb) / 2 <= b for a, b in gaps):
+            continue
+        ha, hb = h * rnd.uniform(0.94, 1.06), h * rnd.uniform(0.94, 1.06)
+        gb.slab([(xa, za - 2.0), (xb, zb - 2.0), (xb, zb + hb), (xa, za + ha)], y, t)
+        gc.slab([(xa - 0.2, za + ha - 0.2), (xb + 0.2, zb + hb - 0.2), (xb + 0.2, zb + hb + h * 0.22), (xa - 0.2, za + ha + h * 0.2)], y, t * 0.8)
+        gj.capsule((xa, y - t / 2 - 0.1, za + ha * 0.48), (xb, y - t / 2 - 0.1, zb + hb * 0.5), max(0.18, h * 0.03))
+        if rnd.random() < 0.6:
+            jx = xa + (xb - xa) * rnd.uniform(0.2, 0.8)
+            jz = za + (zb - za) * (jx - xa) / max(0.1, xb - xa)
+            lo = rnd.random() < 0.5
+            gj.capsule((jx, y - t / 2 - 0.1, jz + (0.08 if lo else 0.55) * h), (jx + rnd.uniform(-0.6, 0.6), y - t / 2 - 0.1, jz + (0.42 if lo else 0.9) * h),
+                       max(0.16, h * 0.025))
+
+
+# (worker B, medieval.py `_mm_hawthorn`)
+def hawthorn(gt, gl, gl2, x, y, z, h, seed=0, side=1):
+    """(job 6, item 56: the moor's hawthorns were flat pads tilted like plates, a bonsai or an umbrella acacia) a
+    wind-shorn hawthorn: a trunk leaning downwind with a kink, many thin limbs all streaming to the lee side, a low dense
+    crown of many small clumps on their outer halves whose top rises from the windward side to the lee (sheared), and
+    bare twigs sticking out on the windward edge."""
+    rnd = random.Random(seed)
+    r0 = max(0.8, h * 0.05)
+    k1 = (x + side * h * 0.08, y, z + h * 0.22)
+    k2 = (x + side * h * 0.24, y, z + h * 0.36)
+    gt.capsule((x, y, z - 1.0), k1, r0 * 1.2, r0)
+    gt.capsule(k1, k2, r0, r0 * 0.75)
+    clumps = []
+    nl = 11
+    for k in range(nl):
+        u = k / (nl - 1)
+        base = (k1[0] + (k2[0] - k1[0]) * (0.3 + 0.7 * u), y + rnd.uniform(-1, 1) * h * 0.05, k1[2] + (k2[2] - k1[2]) * (0.3 + 0.7 * u))
+        a = math.radians(rnd.uniform(8, 42) + (12 if k % 3 == 0 else 0))
+        L = h * rnd.uniform(0.4, 0.72) * (0.7 + 0.5 * u)
+        tip = (base[0] + side * math.cos(a) * L, base[1] + rnd.uniform(-1, 1) * h * 0.06, base[2] + math.sin(a) * L * 0.8)
+        gt.capsule(base, tip, r0 * 0.42, r0 * 0.14)
+        for j in range(rnd.randint(6, 9)):
+            f = rnd.uniform(0.35, 1.08)
+            c = (base[0] + (tip[0] - base[0]) * f, tip[1] + rnd.uniform(-1, 1) * h * 0.06, base[2] + (tip[2] - base[2]) * f + rnd.uniform(-0.02, 0.06) * h)
+            clumps.append(c)
+    # the shear: nothing above a line rising from the windward edge to the lee
+    xs = [c[0] for c in clumps]
+    xw, xl = (min(xs), max(xs)) if side > 0 else (max(xs), min(xs))
+    n0, n1 = len(gl.bm.verts), len(gl2.bm.verts)
+    for c in clumps:
+        u = (c[0] - xw) / (xl - xw) if xl != xw else 0.5
+        cap = z + h * (0.5 + 0.32 * u)
+        cz = min(c[2], cap - h * 0.03 * rnd.uniform(0.5, 2.0))
+        rr = h * rnd.uniform(0.045, 0.072)
+        lit = cz > z + h * (0.44 + 0.28 * u) and rnd.random() < 0.85
+        (gl if lit else gl2).blob((c[0], c[1], cz), (rr * rnd.uniform(1.15, 1.45), rr * 0.95, rr * rnd.uniform(0.72, 0.92)), p=2.0, cuts=2)
+    _jitter(gl, n0, (x, y, z + h * 0.6), 0.12, seed, 0.6 / max(1.0, h * 0.02))
+    _jitter(gl2, n1, (x, y, z + h * 0.6), 0.12, seed + 1, 0.6 / max(1.0, h * 0.02))
+    # bare twigs on the windward edge (the wind kills the shoots there)
+    for k in range(5):
+        b = (xw + side * h * rnd.uniform(0.02, 0.1), y - h * 0.04, z + h * rnd.uniform(0.34, 0.5))
+        gt.capsule(b, (b[0] - side * h * rnd.uniform(0.06, 0.12), b[1], b[2] + h * rnd.uniform(0.02, 0.08)), r0 * 0.12, r0 * 0.06)
+    note_base("tree:hawthorn", x, y, z, h)
+
+
+# (worker B, medieval.py `_sarsen`)
+def sarsen(g, x, y, z, w, d, h, seed, lean=0.0, yaw=0.0):
+    """(item 56: the circle's stones were round-topped slabs like gravestones) a rough sarsen: a blocky slab whose faces
+    are dressed flat but uneven, its top broken at a slant, sunk into the turf."""
+    rnd = random.Random(seed)
+    g.bm.verts.ensure_lookup_table()
+    n0 = len(g.bm.verts)
+    box(g, (x, y, z + h / 2 - 2.0), (w / 2, d / 2, h / 2 + 2.0), p=7.0, cuts=3, rot=(0, lean, yaw), taper=(1.0, rnd.uniform(0.72, 0.9)),
+        shift=(rnd.uniform(-0.12, 0.12), 0.0))
+    _jitter(g, n0, (x, y, z + h / 2), 0.07, seed, 0.05)
+    g.bm.verts.ensure_lookup_table()
+    tilt = rnd.uniform(-0.25, 0.25)
+    for v in g.bm.verts[n0:]:
+        if v.co.z > z + h * 0.8:
+            v.co.z -= max(0.0, (v.co.x - x) * tilt)
+
+
+# (worker B, medieval.py `_ht_cog`)
+def cog_hull(pt, x, y, z, pal=None):
+    """(job 6, item 56: a mast with yard and shrouds stood on the quay stones with no ship) a cog moored in the basin, bow
+    to the right: a deep clinker hull whose sheer rises to a straight raked stem and a high sternpost, the sterncastle on
+    its stern and the forecastle over the stem, a stepped mast with its sail furled on the lowered yard, shrouds to the
+    chainwales, a forestay to the stem, a rudder hung on the sternpost. Returns the masthead (the pennant's foot)."""
+    HT = dict({"hull": 0x5A4636, "hull_dk": 0x46362C, "hull_lt": 0x7C6650, "sail": 0xE2D8C4, "tar": 0x34302C, "wood": 0x7A6450}, **(pal or {}))
+    gh, ghd, ghl = pt.g(HT["hull"], outline=0.5), pt.g(HT["hull_dk"], outline=0.0), pt.g(HT["hull_lt"], outline=0.0)
+    gc, gr = pt.g(HT["wood"], outline=0.4), pt.g(HT["tar"], outline=0.0)
+    B = 18.0                                  # half the beam
+    X = [-74, -62, -46, -28, -10, 8, 26, 44, 60, 72, 80]
+    top = [34, 29, 25.5, 24, 23.5, 23.5, 24, 25.5, 28.5, 33, 38]
+    bot = [-6, -12, -14, -14, -14, -14, -14, -14, -12, -6, 2]
+    for i in range(len(X) - 1):
+        gh.slab([(x + X[i], z + bot[i]), (x + X[i + 1], z + bot[i + 1]), (x + X[i + 1], z + top[i + 1]), (x + X[i], z + top[i])], y, 2 * B)
+    # the strakes (the clinker laps), a wale, the rail along the sheer
+    for k, (dz, g_, r_) in enumerate(((-4.0, ghl, 0.5), (-9.5, ghd, 0.9), (-15.0, ghl, 0.5), (-20.0, ghl, 0.5))):
+        for i in range(len(X) - 1):
+            a, b = top[i] + dz, top[i + 1] + dz
+            if a < 0.5 and b < 0.5:
+                continue
+            g_.capsule((x + X[i], y - B - 0.4, z + max(a, 0.5)), (x + X[i + 1], y - B - 0.4, z + max(b, 0.5)), r_)
+    for i in range(len(X) - 1):
+        gc.capsule((x + X[i], y - B - 0.2, z + top[i] + 0.6), (x + X[i + 1], y - B - 0.2, z + top[i + 1] + 0.6), 1.0)
+    # the sterncastle: a raised deck on posts with a rail, overhanging the stern a little
+    box(gc, (x - 60, y, z + 36), (17, B + 1.2, 3.0), p=6, cuts=1)
+    for k in range(6):
+        gc.capsule((x - 75 + k * 6, y - B - 1.0, z + 39), (x - 75 + k * 6, y - B - 1.0, z + 46), 0.7)
+    gc.capsule((x - 76, y - B - 1.0, z + 46.4), (x - 45, y - B - 1.0, z + 46.4), 0.9)
+    box(gh, (x - 60, y, z + 31), (15, B + 0.4, 3.0), p=6, cuts=1)
+    # the forecastle: a triangular platform over the stem
+    gc.slab([(x + 54, z + 34), (x + 86, z + 41), (x + 86, z + 45), (x + 54, z + 40)], y, 2 * B - 4)
+    for k in range(4):
+        gc.capsule((x + 58 + k * 8, y - B + 1.0, z + 40 + k * 1.6), (x + 58 + k * 8, y - B + 1.0, z + 46 + k * 1.6), 0.6)
+    # the rudder on the sternpost
+    gr.slab([(x - 76, z + 30), (x - 74, z + 30), (x - 72, z - 6), (x - 82, z - 4)], y, 2.0)
+    # the mast, a fighting top, the lowered yard and the furled sail
+    mx = x + 6
+    cyl(gc, (mx, y, z + 20), (mx, y, z + 184), 2.4, bevel=0.6, segs=12)
+    cyl(gc, (mx, y, z + 160), (mx, y, z + 166), 6.0, bevel=0.6, segs=14)
+    yz = z + 128
+    gc.capsule((mx - 54, y - 3, yz), (mx + 58, y - 3, yz), 1.4, 1.2)
+    furl = [(mx - 50 + k * 10.4, y - 4, yz - 2.4 - 1.4 * math.sin(math.pi * k / 10)) for k in range(11)]
+    sweep(pt.g(HT["sail"], outline=0.4), furl, [2.2 + 1.6 * math.sin(math.pi * k / 10) + 0.4 * ((k * 7) % 3) / 2 for k in range(11)], squash=0.8,
+              segs=10)
+    for k in range(4):                         # the gaskets round the furled sail
+        gx = mx - 34 + k * 22
+        gr.capsule((gx, y - 7.8, yz - 0.8), (gx, y - 7.8, yz - 6.6), 0.45)
+    # the standing rigging: shrouds from the masthead to the chainwales, the forestay to the stem, halyard and lifts
+    mh = (mx, y, z + 164)
+    for cx_ in (-22.0, -12.0, 22.0, 32.0):
+        gr.capsule(mh, (mx + cx_, y - B - 1.2, z + top[5] + 1.0), 0.32)
+    gr.capsule(mh, (x + 84, y, z + 44), 0.36)
+    gr.capsule((mx, y - 1, z + 182), (mx - 54, y - 3, yz), 0.25)
+    gr.capsule((mx, y - 1, z + 182), (mx + 58, y - 3, yz), 0.25)
+    return (mx, y, z + 184)
+
+
+# (worker B, industrial.py `_vg_scots_pine`)
+def scots_pine(gt, gt2, gc, gc2, x, y, z, h, seed=0):
+    """(job 6, item 56 #5: a bare trunk under six stacked flat pads wider than its limbs reach) a Scots pine: a grey-brown
+    lower trunk turning orange above a kink, long crooked limbs from its upper third, each reaching out to a flat-topped
+    clump of needles at its tip, so the crown is a few irregular plates at their own heights, flat on top, dark below."""
+    from world.common import _jitter
+    rnd = random.Random(seed)
+    r0 = h * 0.04
+    k1 = (x + h * 0.02, y, z + h * 0.5)
+    k2 = (x - h * 0.03, y, z + h * 0.8)
+    gt.capsule((x, y, z - 2), k1, r0 * 1.15, r0 * 0.85)
+    gt2.capsule(k1, k2, r0 * 0.85, r0 * 0.55)
+    # limbs: (height share on the trunk, side, reach, rise) and their clumps
+    limbs = ((0.62, -1, 0.3, 0.1), (0.66, 1, 0.34, 0.06), (0.72, -1, 0.2, 0.16), (0.76, 1, 0.22, 0.18), (0.8, 0, 0.06, 0.14))
+    for k, (u, side, reach, rise) in enumerate(limbs):
+        bz = z + h * u
+        bx = x + (k2[0] - x) * (u - 0.5) / 0.3 if u > 0.5 else x
+        mx = bx + side * h * reach * 0.55
+        mz = bz + h * rise * 0.35 + h * rnd.uniform(-0.02, 0.02)
+        tx_, tz_ = bx + side * h * reach + rnd.uniform(-1, 1) * h * 0.02, bz + h * rise
+        gt2.capsule((bx, y, bz), (mx, y - 1, mz), r0 * 0.42, r0 * 0.3)
+        gt2.capsule((mx, y - 1, mz), (tx_, y - 1, tz_), r0 * 0.3, r0 * 0.16)
+        # the clump: a flat plate on the limb's tip, wider than tall, flat on top; a lit top layer over a dark underside
+        w = h * rnd.uniform(0.09, 0.13) * (1.0 if side else 1.15)
+        subs = ((0.0, 0.0, 1.0), (-0.6, -0.025, 0.62), (0.7, 0.02, 0.55)) if side else ((0.0, 0.0, 1.0), (0.55, 0.03, 0.6))
+        for j, (ox, oz, sc0) in enumerate(subs):
+            cx_, cz_ = tx_ + side * ox * w + (ox * w if not side else 0), tz_ + oz * h
+            for gg, dz, sc in ((gc, -h * 0.012, 1.0), (gc2, h * 0.014, 0.84)):
+                gg.bm.verts.ensure_lookup_table()
+                n0 = len(gg.bm.verts)
+                gg.blob((cx_, y - 2 - (2 if gg is gc2 else 0), cz_ + dz * sc0), (w * sc * sc0, w * 0.5 * sc * sc0, h * 0.04 * sc * (0.6 + 0.4 * sc0)),
+                        p=2.6, cuts=3)
+                _jitter(gg, n0, (cx_, y, cz_), 0.18, seed + k * 7 + j * 3 + (1 if gg is gc2 else 0), 0.08)
+    note_base("tree:pine", x, y, z, h)
+
+
+# (worker B, industrial.py `_vg_portal`)
+def tunnel_portal(pt, tx, vy, dz, seed=0, pal=None):
+    """(item 56 #3: the portal read as a boulder on two white stilts) a tunnel mouth: a bedded rock face across the
+    line with the hillside rising over it, and in it a dressed stone portal (a rectangular face with a cornice, a
+    semicircular arch ringed with voussoirs, wing walls splaying out to the cutting's sides), the dark bore behind."""
+    VG = dict({"cream": 0xD8D0BE, "forest": 0x5C7650, "stone": 0x9AA0A6, "stone_lt": 0xB4B8BC, "window": 0x3C3B42}, **(pal or {}))
+    rnd = random.Random(seed)
+    gpo, gpo2 = pt.g(VG["stone_lt"], outline=0.5), pt.g(VG["stone"], outline=0.4)
+    gv = pt.g(_mixc(VG["stone_lt"], VG["cream"], 0.4), outline=0.3)
+    # the rock face of the cutting
+    strata_cliff(pt, (0x6C6760, 0x5C5852), [(tx - 70, vy + 4), (tx - 30, vy - 2), (tx + 34, vy - 2), (tx + 60, vy + 6)], 30, dz - 8,
+                     [(14, 1.5), (10, 4.0), (16, -0.5), (12, 3.4)], seed=seed, outline=0.4, joint=(10.0, 24.0), cap=VG["forest"])
+    r, sp = 16.0, dz + 20.0
+    face = [(tx - 26, dz - 1), (tx - r, dz - 1), (tx - r, sp)] + [(tx - r * math.cos(math.pi * k / 12), sp + r * math.sin(math.pi * k / 12)) for k in range(1, 12)] + \
+        [(tx + r, sp), (tx + r, dz - 1), (tx + 26, dz - 1), (tx + 26, dz + 46), (tx - 26, dz + 46)]
+    gpo.slab(face, vy - 8, 6)
+    box(gpo2, (tx, vy - 9, dz + 48), (29, 3.6, 2.4), p=12, cuts=1)                       # the cornice
+    box(gpo, (tx, vy - 8, dz + 53), (26, 3.0, 3.0), p=12, cuts=1)                        # the parapet over it
+    for k in range(9):                                                                   # the voussoirs
+        a0, a1 = math.pi * k / 9, math.pi * (k + 1) / 9
+        q = [(tx + r * math.cos(a), sp + r * math.sin(a)) for a in (a0, a1)]
+        q += [(tx + (r + 5.2) * math.cos(a), sp + (r + 5.2) * math.sin(a)) for a in (a1, a0)]
+        (gv if k % 2 else gpo).slab(q, vy - 11.4, 0.8)
+    for s in (-1, 1):                                                                    # wing walls
+        gpo2.slab([(tx + s * 26, dz - 1), (tx + s * 46, dz - 1), (tx + s * 46, dz + 8), (tx + s * 26, dz + 36)], vy - 6, 4)
+    bore = [(tx - r + 0.6, dz), (tx + r - 0.6, dz), (tx + r - 0.6, sp)] + [(tx + (r - 0.6) * math.cos(math.pi * k / 12), sp + (r - 0.6) * math.sin(math.pi * k / 12))
+                                                                       for k in range(1, 12)] + [(tx - r + 0.6, sp)]
+    pt.g(0x26262C, outline=0.0, highlight=False).slab(bore, vy - 5, 2)
+    pt.g(VG["window"], outline=0.0, highlight=False).slab(bore, vy - 9.6, 0.4)
+    _ = rnd
+
+
+# -- (item 15) the World's Fair city: the future as the twentieth century promised it ------------------------------------
+# Four landmark pieces for the Future's City and its Moon outpost. Each carries its own scale cue (a door, a row of
+# windows, a rail), so it reads at game scale beside the units. The palette is a dict: WF_CITY (charcoal, white,
+# magenta, mint) for the City, WF_MOON (violet, star white, the shared mint signal) for the Moon; any key can be passed.
+WF_CITY = dict(white=0xE8EAF0, white_dk=0xC4C8D2, char=0x2E323C, char2=0x4C525E, accent=0xC2457E, signal=0x3AE0B0,
+               glass=0x4E5C72, glass_lt=0x8A9CB4, window=0xFFE6C0, metal=0x8A8E9A)
+WF_MOON = dict(white=0xE6E4F0, white_dk=0xB8B4CC, char=0x2A2638, char2=0x4A4660, accent=0x7460B0, signal=0x3FE0B0,
+               glass=0x4A4466, glass_lt=0xD6D0EE, window=0xFFE4BC, metal=0x9A98AC)
+
+
+def _wf(pal):
+    return dict(WF_CITY, **(pal or {}))
+
+
+def saucer_tower(pt, x, y, z, h, pal=None, seed=0, st=None):
+    """A saucer-topped tower on a stalk: a low drum of a lobby with its door and glazed band at the foot, three thin
+    buttress fins flaring out round the stalk's base, a tapering stalk with the lift shaft's glazed strip up its face, and
+    at the top a saucer in tiers: a shallow cone under it, a glazed observation ring with its mullions, the deck over it
+    with a coloured fascia, a smaller upper deck and a needle mast with its light. Returns (the needle's tip, the
+    observation ring's front point)."""
+    W = _wf(pal)
+    rnd = random.Random(seed)
+    gw, gw2 = pt.g(W["white"], outline=0.45), pt.g(W["white_dk"], outline=0.4)
+    gc, gg = pt.g(W["char"], outline=0.3), pt.g(W["glass"], finish="gloss", outline=0.35)
+    rs0, rs1 = h * 0.048, h * 0.03
+    zs = z + h * 0.76
+    cyl(gw2, (x, y, z), (x, y, z + 9), rs0 * 2.4, rs0 * 2.3, bevel=0.5, segs=20)              # the lobby drum
+    cyl(gg, (x, y, z + 4.5), (x, y, z + 7.4), rs0 * 2.42, bevel=0.2, segs=20)
+    box(gc, (x - rs0 * 0.6, y - rs0 * 2.35, z + 3.2), (1.8, 0.5, 3.2), p=8, cuts=1)          # its door
+    for k in range(3):                                                                       # the buttress fins
+        a = math.degrees(math.radians(-90 + (k - 1) * 120 + rnd.uniform(-6, 6)))
+        gw.slab([(x, z + 1), (x + rs0 * 2.3, z + 1), (x + rs0 * 0.3, z + h * 0.17), (x, z + h * 0.17)], y, 1.4, rot=(0, 0, a),
+                origin=(x, y, 0))
+    cyl(gw, (x, y, z + 2), (x, y, zs), rs0, rs1, bevel=0.4, segs=16)                         # the stalk
+    gg.capsule((x, y - rs0 * 0.97, z + 10), (x, y - rs1 * 0.97, zs - 1), 0.9, 0.7)            # the lift's glazed strip
+    R = h * 0.17
+    pt.g(W["white_dk"], outline=0.4).lathe([(rs1, 0.0), (R * 0.98, h * 0.045), (0.01, h * 0.045)], (x, y, zs - h * 0.045), (x, y, zs), segs=28)
+    cyl(gg, (x, y, zs), (x, y, zs + h * 0.034), R, bevel=0.3, segs=28)                     # the observation ring
+    gm = pt.g(W["white"], outline=0.0)
+    for k in range(9):                                                                       # its mullions, the front half
+        a = math.radians(-90 + (k - 4) * 19)
+        box(gm, (x + math.cos(a) * R * 1.005, y + math.sin(a) * R * 1.005, zs + h * 0.017), (0.45, 0.35, h * 0.017), p=6, cuts=1,
+            rot=(0, 0, math.degrees(a) + 90))
+    cyl(gw, (x, y, zs + h * 0.034), (x, y, zs + h * 0.052), R * 1.04, R * 0.98, bevel=0.4, segs=28)   # the deck
+    cyl(pt.g(W["accent"], outline=0.0, highlight=False), (x, y, zs + h * 0.036), (x, y, zs + h * 0.041), R * 1.045, bevel=0.1, segs=28)
+    cyl(gw2, (x, y, zs + h * 0.052), (x, y, zs + h * 0.07), R * 0.56, R * 0.5, bevel=0.3, segs=22)   # the upper deck
+    top = zs + h * 0.07 + h * 0.16
+    pt.g(W["metal"], outline=0.3).capsule((x, y, zs + h * 0.07), (x, y, top), 0.9, 0.35)
+    if st is not None:
+        st.amb("blink", "bd.light", (x, y - 0.5, top + 1.2), period=1400 + seed % 7 * 60, tint=W["signal"])
+        st.light((x, y - R, zs + h * 0.017), 5)
+    return (x, y, top), (x, y - R, zs + h * 0.017)
+
+
+def monorail(pt, x0, x1, y, ground, track_z, pal=None, seed=0, spacing=(74, 118), train=None, st=None):
+    """A monorail: a box beam of white concrete with its running rail on top, carried on Y pylons at their own spacing
+    (a tapering column from a footing, forking into a cradle under the beam); `ground(x)` gives the footing's height.
+    `train` (x of its middle, cars) sets a train on the beam: rounded cars straddling it, a nose at each end, a glazed
+    band with mullions, a coloured stripe and a door on each car. Returns the pylons' x."""
+    W = _wf(pal)
+    rnd = random.Random(seed)
+    gw, gw2 = pt.g(W["white"], outline=0.45), pt.g(W["white_dk"], outline=0.4)
+    gc, gm = pt.g(W["char2"], outline=0.3), pt.g(W["metal"], outline=0.25)
+    L = x1 - x0
+    box(gw2, ((x0 + x1) / 2, y, track_z - 2.6), (L / 2, 2.6, 2.6), p=12, cuts=1)                 # the beam
+    box(gc, ((x0 + x1) / 2, y - 2.7, track_z - 4.6), (L / 2, 0.3, 0.5), p=6, cuts=1)            # its shadowed lower lip
+    gm.capsule((x0, y, track_z + 0.4), (x1, y, track_z + 0.4), 0.55)                            # the running rail
+    xs = []
+    x = x0 + rnd.uniform(10, 30)
+    while x < x1 - 10:
+        gz = ground(x)
+        box(gw2, (x, y, gz + 1.2), (4.2, 4.2, 1.6), p=12, cuts=1)                              # the footing
+        cyl(gw, (x, y, gz + 2.6), (x, y, track_z - 12), 2.6, 1.9, bevel=0.3, segs=12)           # the column
+        for s in (-1, 1):                                                                      # the fork into the cradle
+            gw.capsule((x, y, track_z - 12), (x + s * 4.4, y, track_z - 5.4), 1.4, 1.1)
+        box(gw, (x, y, track_z - 5.6), (5.4, 2.9, 0.8), p=10, cuts=1)
+        xs.append(x)
+        x += rnd.uniform(*spacing)
+    if train is not None:
+        tx, n = train
+        gb, gs = pt.g(W["white"], finish="gloss", outline=0.45), pt.g(W["accent"], outline=0.0, highlight=False)
+        gg, gd = pt.g(W["glass"], finish="gloss", outline=0.3), pt.g(W["char"], outline=0.0, highlight=False)
+        cl = 24.0
+        xa = tx - n * cl / 2
+        for k in range(n):
+            cx = xa + cl * (k + 0.5)
+            box(gb, (cx, y - 0.2, track_z + 3.6), (cl / 2 - 0.8, 3.6, 3.8), p=6, cuts=2)           # the car
+            box(gg, (cx, y - 3.75, track_z + 4.9), (cl / 2 - 2.4, 0.3, 1.3), p=8, cuts=1)          # its glazed band
+            for j in range(4):
+                box(gb, (cx - cl / 2 + 3.4 + j * (cl - 6.8) / 3, y - 3.95, track_z + 4.9), (0.35, 0.3, 1.3), p=6, cuts=1)
+            box(gs, (cx, y - 3.8, track_z + 2.4), (cl / 2 - 1.0, 0.3, 0.45), p=6, cuts=1)          # the stripe
+            box(gd, (cx + (k % 2 * 2 - 1) * cl * 0.22, y - 3.85, track_z + 3.6), (1.4, 0.3, 2.6), p=6, cuts=1)  # a door
+        for s, xe in ((-1, xa), (1, xa + n * cl)):                                             # the noses
+            gb.blob((xe + s * 3.0, y - 0.2, track_z + 3.4), (6.0, 3.5, 3.4), p=2.4, taper=(1.0, 1.0))
+            gg.blob((xe + s * 5.2, y - 1.6, track_z + 4.8), (2.6, 2.2, 1.4), p=2.2)
+        if st is not None:
+            st.light((tx, y - 4, track_z + 4.9), 5)
+    return xs
+
+
+def boomerang_roof(pt, x, y, z, w, d, h, pal=None, seed=0, flip=False):
+    """A low pavilion under a boomerang roof (the World's Fair's diner and ticket hall): a glazed front between white
+    mullions on a plinth, a door with its little canopy, and over it a thin roof slab bent in a shallow V whose two
+    wings rise to their tips, the longer one higher, a coloured fascia along its edge, raked steel struts under the tips.
+    `flip` mirrors it. Returns the door's point."""
+    W = _wf(pal)
+    rnd = random.Random(seed)
+    s = -1 if flip else 1
+    gw, gg = pt.g(W["white"], outline=0.45), pt.g(W["glass"], finish="gloss", outline=0.35)
+    gc, ga = pt.g(W["char2"], outline=0.3), pt.g(W["accent"], outline=0.0, highlight=False)
+    box(pt.g(W["white_dk"], outline=0.4), (x, y, z + 0.9), (w / 2 + 1.0, d / 2 + 1.0, 0.9), p=12, cuts=1)   # the plinth
+    box(gg, (x, y, z + 1.8 + h / 2), (w / 2, d / 2, h / 2), p=12, cuts=1)                       # the glazed hall
+    n = max(3, int(w / 8))
+    for k in range(n + 1):
+        box(gw, (x - w / 2 + k * w / n, y - d / 2 - 0.3, z + 1.8 + h / 2), (0.45, 0.35, h / 2), p=6, cuts=1)
+    dx = x - s * w * 0.18
+    box(pt.g(W["char"], outline=0.0, highlight=False), (dx, y - d / 2 - 0.5, z + 1.8 + 3.4), (2.0, 0.3, 3.4), p=6, cuts=1)   # the door
+    box(gw, (dx, y - d / 2 - 2.2, z + 1.8 + 7.6), (3.2, 2.2, 0.35), p=8, cuts=1)                 # its canopy
+    zr = z + 1.8 + h + 0.4
+    lw, rw = w * 0.62, w * 0.72                                                                # the wings, the longer one higher
+    lt, rt = zr + w * 0.12 + rnd.uniform(0, 2), zr + w * 0.22 + rnd.uniform(0, 2)
+    top = [(x - s * lw, lt), (x - s * w * 0.06, zr), (x + s * w * 0.06, zr), (x + s * rw, rt)]
+    bot = [(x + s * rw, rt - 1.4), (x + s * w * 0.06, zr - 1.4), (x - s * w * 0.06, zr - 1.4), (x - s * lw, lt - 1.4)]
+    gw.slab(top + bot, y, d + 8)
+    ga.slab([(px, pz + 0.55) for px, pz in top] + [(px, pz - 0.25) for px, pz in reversed(top)], y - d / 2 - 4.05, 0.3)   # the fascia
+    for tx_, tz_ in ((x - s * lw * 0.9, lt - 1.2), (x + s * rw * 0.9, rt - 1.2)):                 # the raked struts
+        gc.capsule((tx_, y - d / 2 - 1.5, tz_), (x + (tx_ - x) * 0.84, y - d / 2 - 1.5, z + 1.8), 0.7)
+    return (dx, y - d / 2 - 0.5, z + 1.8 + 3.4)
+
+
+def rocket_gantry(pt, x, y, z, h, pal=None, seed=0, side=1, st=None):
+    """A rocket on its launch table beside its gantry: a finned rocket (a white body with coloured bands, a row of
+    portholes under the ogive nose, three swept fins, one to the front), on a table over a dark flame pit; the gantry a
+    square lattice tower of four legs braced in X panels, two access arms with their rails reaching the rocket, a
+    platform with a short crane jib on top and its warning light. `side` puts the gantry left (-1) or right (1).
+    Returns (the nose's tip, the gantry's top)."""
+    W = _wf(pal)
+    rnd = random.Random(seed)
+    gw, gw2 = pt.g(W["white"], outline=0.45), pt.g(W["white_dk"], outline=0.4)
+    gc, ga = pt.g(W["char"], outline=0.35), pt.g(W["accent"], outline=0.3)
+    gm = pt.g(W["metal"], outline=0.3)
+    rr = h * 0.06
+    zb = z + h * 0.07
+    box(gw2, (x, y, z + h * 0.035), (rr * 2.4, rr * 2.0, h * 0.035), p=12, cuts=1)              # the launch table
+    box(pt.g(W["char"], outline=0.0, highlight=False), (x, y - rr * 2.0 - 0.3, z + h * 0.03), (rr * 1.1, 0.3, h * 0.022), p=6, cuts=1)  # the pit
+    L = h * 0.82
+    gw.lathe([(0.01, 0.0), (rr * 0.92, 0.0), (rr, L * 0.08), (rr, L * 0.62), (rr * 0.86, L * 0.76), (rr * 0.52, L * 0.9), (rr * 0.18, L * 0.98),
+              (0.01, L)], (x, y, zb), (x, y, zb + L), segs=20)                                  # the body and its ogive nose
+    for f, t in ((0.18, 0.035), (0.6, 0.025)):                                                # its bands
+        cyl(ga, (x, y, zb + L * f), (x, y, zb + L * (f + t)), rr * 1.015, bevel=0.1, segs=20)
+    for k in range(3):                                                                        # the portholes
+        pz = zb + L * (0.66 + 0.055 * k)
+        rz = rr * (1.0 - 0.14 * (pz - zb - L * 0.62) / (L * 0.14))
+        cyl(gc, (x - 0.0, y - rz * 0.98, pz), (x, y - rz * 0.98 - 0.4, pz), rr * 0.16, bevel=0.1, segs=12)
+    for k, a in enumerate((-90.0, 30.0, 150.0)):                                              # the fins, one to the front
+        gfin = ga if k == 0 else gc
+        gfin.slab([(x + rr * 0.6, zb + L * 0.02), (x + rr * 2.3, zb - h * 0.03), (x + rr * 2.1, zb + L * 0.08), (x + rr * 0.6, zb + L * 0.24)],
+                  y, 1.2, rot=(0, 0, a), origin=(x, y, 0))
+    gx = x + side * (rr * 2.4 + h * 0.07)                                                     # the gantry
+    gwid, gh = h * 0.07, h * 0.94
+    for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+        gm.capsule((gx + sx * gwid, y + sy * gwid * 0.8, z), (gx + sx * gwid * 0.8, y + sy * gwid * 0.7, z + gh), 0.6, 0.45)
+    nseg = 9
+    for k in range(nseg):
+        z0, z1 = z + gh * k / nseg, z + gh * (k + 1) / nseg
+        wa, wb = gwid * (1 - 0.2 * k / nseg), gwid * (1 - 0.2 * (k + 1) / nseg)
+        gm.capsule((gx - wa, y - wa * 0.8, z0), (gx + wb, y - wb * 0.8, z1), 0.3)
+        gm.capsule((gx + wa, y - wa * 0.8, z0), (gx - wb, y - wb * 0.8, z1), 0.3)
+        gm.capsule((gx - wb, y - wb * 0.8, z1), (gx + wb, y - wb * 0.8, z1), 0.28)
+    for f in (0.42, 0.7):                                                                     # the access arms with their rails
+        az = z + gh * f
+        x_in = x + side * rr * 1.05
+        box(gw2, ((gx + x_in) / 2, y - 1.0, az), (abs(gx - x_in) / 2, 2.0, 0.7), p=10, cuts=1)
+        gm.capsule((gx, y - 2.8, az + 2.6), (x_in, y - 2.8, az + 2.6), 0.28)
+        for t in (0.25, 0.5, 0.75):
+            px_ = gx + (x_in - gx) * t
+            gm.capsule((px_, y - 2.8, az + 0.6), (px_, y - 2.8, az + 2.6), 0.22)
+    box(gw2, (gx, y, z + gh + 0.8), (gwid * 1.2, gwid * 1.0, 0.8), p=10, cuts=1)               # the platform
+    gm.capsule((gx, y, z + gh + 1.6), (gx, y, z + gh + 9), 0.5)                                # the crane's mast and jib
+    gm.capsule((gx, y, z + gh + 8.6), (gx - side * h * 0.09, y, z + gh + 6.4), 0.4)
+    gm.capsule((gx - side * h * 0.09, y, z + gh + 6.4), (gx - side * h * 0.09, y, z + gh + 1.0 - rnd.uniform(0, 2)), 0.15)
+    tip = (x, y, zb + L)
+    if st is not None:
+        st.amb("blink", "bd.light", (gx, y - 0.5, z + gh + 9.8), period=1100 + seed % 5 * 70, tint=W["signal"])
+    return tip, (gx, y, z + gh + 9)

@@ -105,6 +105,7 @@ pieces (section 5).
 | `kit.cypress`, `kit.windswept`, `kit.spruce`, `kit.birch`, `kit.acacia`, `kit.baobab` | more species |
 | `kit.palm(..., gt2=, gdead=, gnut=)`, `kit.frond` | palms: pinnate fronds, a swollen ringed trunk, dead fronds, a coconut cluster |
 | `kit.creeper(g, g2, x0, x1, y, ground, seed, dens)` | beach and ground creepers in patches of varied sizes and gaps |
+| `kit.hedge(g, g_foot, x0, x1, y, zf, h, seed, gate=, spill=, g_spill=, tall=)` | a hedge, a planted bed or a dry-stone wall as one band with a wandering top and a shaded foot, a gate gap in a long one; `spill` hangs a terrace's planting over its edge. Never a row of round bushes or pebbles |
 | `kit.roof3(P, color, x, y, z, w, d, rh, kind="gable"/"hip", yaw, oh, courses)` | a roof in three values with courses and a ridge line; turn the building a few degrees, or hip it, so the pitch shows |
 | `kit.pyramid3`; `kit.timber_house(..., courses=n)` | a three-value pyramid cap; a timber house with a roof3 roof |
 | `kit.faceted`, `kit.faceted_box`, `kit.faceted_mesa` | crisp walls and cut masses lit by where they turn |
@@ -112,6 +113,11 @@ pieces (section 5).
 | `kit.basalt_columns(...)`, `kit.strata_cliff(P, colors, front, depth, z0, layers, ...)` | geology: a basalt column cliff; a bedded limestone cliff with joints |
 | `kit.scaled_xyz(pt, (sx, sy, sz), origin, build)` | builds a block stretched in depth, so its plan reads from the low camera (the Star Fort's star) |
 | `kit.street`, `kit.house`, `kit.stepped_gable_house`, `kit.church`, `kit.castle`, `kit.star_fort` | buildings. A street shares one grid: houses in one row turn alike (within 1 degree; the lint checks it) |
+| `kit.city_tree(gt, gbark, gl, gdk, x, y, z, h, species="plane"/"linden")` | a street tree for a near frame: one crown mass with its lobes sunk behind it, a plane's mottled bark |
+| `kit.silver_birch`, `kit.olive_tree`, `kit.crown_tree(..., kind="oak"/"lime"/"apple")`, `kit.scots_pine`, `kit.hawthorn`, `kit.snow_spruce` | the cloud workers' species (their requests): a forked birch with hanging masses, an olive with crossing stems and kinked limbs, a broadleaf whose shoots end in flattened masses, a pine of clumps on long limbs, a wind-shorn hawthorn, a spruce with a thin snow cap per tier |
+| `kit.hedgerow`, `kit.field_wall`, `kit.wall_path`, `kit.crenels` | a hedgerow of wandering width with real gaps; a dry-stone field wall that follows a Ground in straight runs; one wall prism along a path; square merlons |
+| `kit.mountain_range`, `kit.ridge_crest`; `kit.sarsen`; `kit.block_house`; `kit.cog_hull`; `kit.tunnel_portal` | a range as one terrain sheet with spurs, couloirs and snow down them; a rough standing stone; a crisp house with its door to one side and windows off its line; a cog's hull; a tunnel mouth in a bedded cutting |
+| `kit.saucer_tower`, `kit.monorail`, `kit.boomerang_roof`, `kit.rocket_gantry` (`pal=kit.WF_CITY` or `kit.WF_MOON`) | item 15's World's Fair city and its Moon outpost: a saucer-topped tower on a stalk (lobby door, lift strip, glazed observation ring), a monorail beam on Y pylons with an optional train, a glazed pavilion under a boomerang roof, a finned rocket beside its lattice gantry with access arms and rails; each with a door, window row or rail for scale |
 
 The sky and the light live in `scenes/skypaint.py` (pieces) and `scenes/skies.py` (the passed scenes' skies:
 `polder`, `cove`, `iron`, `coast`; helpers `TONES_FAR`, `TONES_MID`, `TONES_NEAR`, `warm()`, `grey()`, `cu()`,

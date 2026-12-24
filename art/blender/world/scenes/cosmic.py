@@ -494,6 +494,10 @@ RG = dict(
     regolith=0x5C5B63, regolith_dk=0x4A4951, regolith_lt=0x706F77, crater=0x42414A, hull=0xE6E4F0, hull_dk=0xB8B4CC, band=0x7460B0,
     metal=0x9A98AC, metal_dk=0x5E5C70, panel=0x4A4A7A, panel_lt=0x6A6AA0, glass=0xD6D0EE, mint=0x3FE0B0, window=0xBFF3E0, pod=0xC8B8A4,
     rock=0x67656D,
+    # item 56 (the cosmic brief: moon rock, crystal shards, violet ground): the moonlet's dust a violet grey, its rock
+    # darker, the shards a cool violet (hue 262-270, inside the cosmic band, under the team bands' saturation)
+    dust=0x4E4862, dust_dk=0x3E384F, dust_lt=0x605A74, stone=0x3A3644, stone_lt=0x544F60, shard=0x8C74C8, shard_lt=0xC4B4EE, shard_dk=0x5E4C96,
+    pad=0x5A566A, pad_lt=0x7A768C,
 )
 RG_SKY = {"top": "#1C1630", "bottom": "#3E3262", "horizon": "#4A3C70", "cloudTint": "#5A4C80", "celestial": "none",
           "stars": 220, "nebula": False, "clouds": 0}
@@ -501,51 +505,92 @@ RG_FAR_E = math.radians(8.0)
 RG_MID_E = math.radians(12.0)
 RG_PLANET = (430.0, 1500.0, 120.0, 168.0)     # the giant (back): x, depth, z, radius (rising behind the
                                              # moonlet, so a phone shows its banded middle under the HUD)
-RG_DOCK = (690.0, 60.0, 92.0)                # the docking clamp (mid)
+RG_TILT = (14.0, -12.0, 0.0)                 # the giant's axis and its rings' plane (degrees, XYZ)
+RG_SUN = (-0.55, -0.42, 0.72)                # item 56: one light for the whole scene, high on the left and in front
+RG_PAD = (690.0, 64.0, 44.0)                 # the landing pad's deck (mid): flush with the regolith
+RG_DOCK = (690.0, 60.0, 45.0)                # where the shuttle stands on the pad (mid)
+
+
+# item 56 (the audit: "a station wheel on a stick", "the docking tub"; the cosmic brief: "the future as the twentieth
+# century promised it"): the Fleet's outpost on a moonlet of the giant. The giant is the backdrop, clean: one ball, its
+# bands and the rings' shadow painted on from one sun (`rg_back_paint`), the planet's shadow across the rings behind it,
+# the station wheel turning in orbit off its limb. The far strip is one ground of violet dust (craters with rims,
+# a ridge behind, boulders half sunk, crystal shards breaking through), and on it the outpost as the World's Fair
+# built it: a finned rocket on its gantry (the hero), a lander on a landing ring, the saucer-topped control tower,
+# vaulted habitats under regolith berms with an airlock and a walkway on legs to the dome, a winged solar mast, a ground
+# array and a relay dish. The mid strip: a flush landing pad with its lights where the yard shuttle stands, a hangar
+# vault half buried in a berm behind it, a habitat, cargo racks and the big relay dish.
+def _rg_crater_dz(x, y, craters):
+    """A height field's craters: a bowl inside `r`, a raised rim round it fading outward."""
+    dz = 0.0
+    for (cx, cy, r, d) in craters:
+        q = math.hypot((x - cx) / r, (y - cy) / (r * 0.8))
+        if q < 1.0:
+            dz += -d * (1.0 - q * q) + d * 0.35 * q ** 6
+        elif q < 1.8:
+            dz += d * 0.35 * (1.0 - (q - 1.0) / 0.8) ** 2
+    return dz
+
+
+def _rg_shard(g, gl, x, y, z, h, r, lean_x, lean_y, seed):
+    """A crystal shard: a six-sided prism with a pointed tip, leaning out of the ground (its foot sunk a little), the
+    face toward the light in the lighter tone."""
+    from mathutils import Vector
+    ax = Vector((lean_x, lean_y, 1.0)).normalized()
+    a = (x, y, z - r * 0.6)
+    b = (x + ax.x * h, y + ax.y * h, z - r * 0.6 + ax.z * h)
+    g.lathe([(0.01, 0.0), (r, 0.0), (r * 0.92, h * 0.72), (0.01, h)], a, b, segs=6)
+    gl.lathe([(0.01, h * 0.1), (r * 0.5, h * 0.12), (r * 0.42, h * 0.7), (0.01, h * 0.9)],
+             (a[0] - r * 0.4, a[1] - r * 0.5, a[2]), (b[0] - r * 0.4, b[1] - r * 0.5, b[2]), segs=6)
+
+
+def _rg_cluster(pt, G, x, y, n, size, seed):
+    """Shards breaking through the dust in a cluster: one big one, the rest smaller and leaning out from it."""
+    rnd = random.Random(seed)
+    g, gl = pt.g(RG["shard"], outline=0.35), pt.g(RG["shard_lt"], outline=0.0, highlight=False)
+    gd = pt.g(RG["shard_dk"], outline=0.35)
+    for k in range(n):
+        a = rnd.uniform(0, math.tau)
+        d = 0.0 if k == 0 else rnd.uniform(0.3, 1.0) * size * 0.9
+        sx, sy = x + math.cos(a) * d, y + math.sin(a) * d * 0.6
+        h = size * (1.0 if k == 0 else rnd.uniform(0.3, 0.7))
+        lean = 0.0 if k == 0 else rnd.uniform(0.25, 0.6)
+        _rg_shard(gd if k % 3 == 2 else g, gl, sx, sy, G.at(sx, sy, 60.0), h, h * rnd.uniform(0.13, 0.18),
+                  math.cos(a) * lean + rnd.uniform(-0.08, 0.08), math.sin(a) * lean * 0.5, seed + k)
 
 
 def rg_back(st, P):
-    """The ringed giant: a banded sphere, its rings tilted across it, an asteroid belt beyond."""
+    """The ringed giant: one banded ball (its bands painted by `rg_back_paint`), its rings tilted across it, the station
+    wheel in orbit off its right limb, an asteroid belt beyond in clumps."""
     pt = Parts()
     px, py, pz, R = RG_PLANET
-    pt.g(RG["planet"], outline=0.0).sphere((px, py, pz), R, cuts=8)
-    bands = [(-0.62, 0.1, RG["band3"]), (-0.36, 0.08, RG["band1"]), (-0.12, 0.05, RG["band2"]), (0.1, 0.09, RG["band1"]), (0.34, 0.06, RG["band4"]),
-             (0.55, 0.07, RG["band3"]), (0.76, 0.05, RG["band2"])]
-    for (lat, w, c) in bands:
-        z0, z1 = R * lat, R * (lat + w)
-        r0 = math.sqrt(max(1.0, R * R - z0 * z0)) + 0.6
-        r1 = math.sqrt(max(1.0, R * R - z1 * z1)) + 0.6
-        pt.g(c, outline=0.0).lathe([(r0 - 0.4, 0), (r0, 0), (r1, z1 - z0), (r1 - 0.4, z1 - z0)], (px, py, pz + z0), (px, py, pz + z1), segs=48)
-    # a storm spot
-    pt.g(RG["band4"], outline=0.0).blob((px - R * 0.36, py - R * 0.92, pz - R * 0.2), (R * 0.16, R * 0.06, R * 0.07), p=2.0)
-    # the rings: three annuli round the planet, tipped toward the camera and tilted a little on screen
-    tilt = (14.0, -12.0, 0.0)
-    for (r0, r1, c) in ((R * 1.3, R * 1.6, RG["ring"]), (R * 1.64, R * 1.76, RG["ring2"]), (R * 1.82, R * 1.94, RG["ring3"])):
-        kit.annulus(pt.g(c, outline=0.0), (px, py, pz), r0, r1, 1.6, rot=tilt, segs=128)
-    # (job 6) the station's habitat wheel in orbit, in front of the giant's bands: a wheel spins for its gravity in space,
-    # it cannot stand on a moon (it stood on the ground on a pole that stopped short of its hub)
+    pt.g(RG["planet"], outline=0.0, highlight=False).sphere((px, py, pz), R, cuts=10)
+    # the rings: three annuli round the planet in its equator's plane, tipped toward the camera
+    for (r0, r1, c) in ((R * 1.3, R * 1.6, RG["ring"]), (R * 1.65, R * 1.78, RG["ring2"]), (R * 1.82, R * 1.94, RG["ring3"])):
+        kit.annulus(pt.g(c, outline=0.0, highlight=False), (px, py, pz), r0, r1, 1.2, rot=RG_TILT, segs=160)
+    # the station's habitat wheel in orbit (a wheel spins for its gravity in space): off the giant's right limb, beyond
+    # the rings' tips, in open sky, its spindle to the docking hub
     from mathutils import Euler, Vector
-    sx_, sy_, sz_ = px + 96, py - 220, pz + 104
-    tip = (64.0, 0.0, -18.0)
-    gsh, gsb, gsm = pt.g(mixc(RG["hull"], P["skyBottom"], 0.18), outline=0.0), pt.g(mixc(RG["band"], P["skyBottom"], 0.2), outline=0.0), \
-        pt.g(mixc(RG["metal_dk"], P["skyBottom"], 0.16), outline=0.0)
-    kit.tube_ring(gsh, (sx_, sy_, sz_), 34, 4.0, rot=tip, segs=40)
-    kit.annulus(gsb, (sx_, sy_, sz_), 30.0, 30.8, 8.0, rot=tip, segs=64)
+    sx_, sy_, sz_ = 1170.0, py - 260, 250.0
+    tip = (64.0, 0.0, -22.0)
+    gsh, gsb, gsm = pt.g(mixc(RG["hull"], P["skyBottom"], 0.12), outline=0.0), pt.g(mixc(RG["band"], P["skyBottom"], 0.14), outline=0.0), \
+        pt.g(mixc(RG["metal_dk"], P["skyBottom"], 0.1), outline=0.0)
+    kit.tube_ring(gsh, (sx_, sy_, sz_), 26, 3.2, rot=tip, segs=40)
+    kit.annulus(gsb, (sx_, sy_, sz_), 23.0, 23.6, 6.4, rot=tip, segs=64)
     e = Euler(tuple(math.radians(v) for v in tip), "XYZ").to_matrix()
     for k in range(6):
         a = math.pi * 2 * k / 6
-        q = Vector((sx_, sy_, sz_)) + e @ Vector((31 * math.cos(a), 31 * math.sin(a), 0))
-        gsm.capsule((sx_, sy_, sz_), tuple(q), 1.1)
-    gsh.sphere((sx_, sy_, sz_), 6.4, cuts=4)
+        q = Vector((sx_, sy_, sz_)) + e @ Vector((24 * math.cos(a), 24 * math.sin(a), 0))
+        gsm.capsule((sx_, sy_, sz_), tuple(q), 0.9)
+    gsh.sphere((sx_, sy_, sz_), 5.0, cuts=4)
     ax_ = e @ Vector((0, 0, 1))
-    gsm.capsule((sx_, sy_, sz_), tuple(Vector((sx_, sy_, sz_)) + ax_ * 22), 2.0, 1.6)      # the spindle to its docking port
-    gsh.blob(tuple(Vector((sx_, sy_, sz_)) + ax_ * 24), (4.0, 4.0, 4.0), p=2.6)
-    # the asteroid belt: small rocks along a shallow arc across the sky
+    gsm.capsule((sx_, sy_, sz_), tuple(Vector((sx_, sy_, sz_)) + ax_ * 17), 1.6, 1.3)
+    gsh.blob(tuple(Vector((sx_, sy_, sz_)) + ax_ * 19), (3.2, 3.2, 3.2), p=2.6)
+    st.amb("blink", "bd.light", tuple(Vector((sx_, sy_, sz_)) + ax_ * 22), period=2100, tint=0xD8FFF0)
+    # the asteroid belt: clumps of mixed sizes along the rings' plane with gaps between them
     rnd = random.Random(9)
     ga = pt.g(mixc(RG["rock"], P["skyBottom"], 0.2), outline=0.0)
-    # (job 5, T-R3: clumps of mixed sizes along the rings' plane with gaps between them, where forty-six rocks of one size
-    # ran across the sky as a dotted line)
-    for c, (cx, n, spread) in enumerate(((-150, 9, 70), (130, 4, 40), (560, 7, 60), (1120, 10, 80), (1380, 5, 46))):
+    for c, (cx, n, spread) in enumerate(((-150, 9, 70), (130, 4, 40), (1120, 10, 80), (1380, 5, 46))):
         for k in range(n):
             x = cx + rnd.gauss(0, spread * 0.5)
             z = 196 + 0.05 * (x - 430) + rnd.uniform(-12, 12)
@@ -554,158 +599,347 @@ def rg_back(st, P):
     pt.flush(st)
 
 
+def rg_back_paint(arr, f, depth, normals):
+    """The giant lit by the one sun: its bands by latitude about its tilted axis (soft edges, a slow wave along them, the
+    storm oval), a soft terminator on the right, the rings' shadow across the ball; the rings in their ringlets (a
+    bright inner ring, the dark gap, the outer ring with its own line), the planet's shadow across the rings behind it."""
+    import numpy as np
+    from mathutils import Euler, Vector
+    from world.scenes import skypaint as sp
+    px, py, pz, R = RG_PLANET
+    out = arr.copy()
+    X, Y, Z, W = depth[..., 0] - px, depth[..., 1] - py, depth[..., 2] - pz, depth[..., 3]
+    e = Euler(tuple(math.radians(v) for v in RG_TILT), "XYZ").to_matrix()
+    axv = e @ Vector((0, 0, 1))
+    ax = np.array(axv, np.float32)
+    s = np.array(RG_SUN, np.float32)
+    s = s / np.linalg.norm(s)
+    d = np.sqrt(X * X + Y * Y + Z * Z)
+    on = W > 0.5
+    ball = on & (np.abs(d - R) < 4.0)
+    ring = on & (d > R * 1.2) & (d < R * 2.1)
+    # the ball: bands by latitude
+    lat = (X * ax[0] + Y * ax[1] + Z * ax[2]) / R
+    lon = np.arctan2(Y, X)
+    latw = lat + 0.012 * np.sin(lon * 7.0 + lat * 20.0) + 0.006 * np.sin(lon * 17.0 - lat * 31.0)
+    bands = ((-1.1, RG["band3"]), (-0.6, RG["band1"]), (-0.44, RG["planet"]), (-0.3, RG["band2"]), (-0.18, RG["planet"]), (-0.04, RG["band4"]),
+             (0.05, RG["band2"]), (0.16, RG["planet"]), (0.3, RG["band1"]), (0.44, RG["planet"]), (0.58, RG["band3"]), (0.76, RG["band1"]))
+    col = np.zeros(X.shape + (3,), np.float32)
+    lv = np.array([b[0] for b in bands], np.float32)
+    cs = np.array([sp.rgb(b[1]) for b in bands], np.float32)
+    i = np.clip(np.searchsorted(lv, latw, side="right") - 1, 0, len(bands) - 1)
+    j = np.clip(i + 1, 0, len(bands) - 1)
+    t0 = np.where(j > i, np.clip((latw - lv[i]) / np.maximum(1e-3, lv[j] - lv[i]), 0, 1), 0.0)
+    soft = np.clip((t0 - 0.82) / 0.18, 0, 1)[..., None]           # (each band soft only at its lower edge)
+    col = cs[i] * (1 - soft) + cs[j] * soft
+    # the storm oval in the southern belt, on the lit side
+    so = ((lon - 2.5) / 0.22) ** 2 + ((latw + 0.36) / 0.05) ** 2
+    so_m = np.clip(1.2 - so, 0, 1)[..., None]
+    col = col * (1 - so_m * 0.8) + np.array(sp.rgb(RG["band4"]), np.float32) * so_m * 0.8
+    # light: a soft terminator (lambert with a little wrap), the rings' shadow across the ball
+    n = np.stack([X, Y, Z], -1) / np.maximum(d, 1e-3)[..., None]
+    lam = np.clip((n @ s + 0.08) / 1.08, 0, 1) ** 0.8
+    tt = np.where(np.abs(s @ ax) > 1e-3, -(np.stack([X, Y, Z], -1) @ ax) / (s @ ax), -1.0)
+    hit = np.stack([X, Y, Z], -1) + tt[..., None] * s
+    hr = np.sqrt((hit ** 2).sum(-1)) / R
+    shadow_r = (tt > 0) & (((hr > 1.3) & (hr < 1.6)) | ((hr > 1.65) & (hr < 1.78)) | ((hr > 1.82) & (hr < 1.94)))
+    lam = np.where(shadow_r, lam * 0.45, lam)
+    lit, dark = np.array(sp.rgb(0xF4EEFA), np.float32), np.array(sp.rgb(0x2A2240), np.float32)
+    shade = lam[..., None]
+    ballc = col * (0.32 + 0.78 * shade) + (lit - col) * np.clip(shade - 0.85, 0, 1) * 0.6
+    ballc = ballc * (1 - (1 - shade) * 0.35) + dark * (1 - shade) * 0.35
+    # the rings: ringlets by radius, the planet's shadow on those behind it
+    rr = d / R
+    rl = 1.0 + 0.035 * np.sin(rr * 61.0) + 0.02 * np.sin(rr * 157.0)
+    rl = rl * np.where((rr > 1.3) & (rr < 1.36), 0.8, 1.0) * np.where((rr > 1.86) & (rr < 1.875), 0.6, 1.0)
+    pv = np.stack([X, Y, Z], -1)
+    b_ = pv @ s
+    c_ = (pv ** 2).sum(-1) - R * R
+    disc = b_ * b_ - c_
+    in_shadow = (disc > 0) & ((-b_ + np.sqrt(np.maximum(disc, 0))) > 0) & (b_ < 0)
+    ringk = rl * np.where(in_shadow, 0.35, 1.0)
+    base = out[..., :3]
+    out[..., :3] = np.where(ball[..., None], ballc, np.where(ring[..., None], base * ringk[..., None], base))
+    return out
+
+
+rg_back_paint.wants_depth = True
+rg_back_paint.wants_normals = True
+
+
+# the far ground: craters (x, depth, radius, depth of the bowl), the outpost's flats kept level
+RG_FAR_CRATERS = ((-120, 300, 30, 6), (40, 318, 18, 4), (500, 300, 22, 4.5), (560, 322, 14, 3), (1100, 296, 26, 5), (1300, 318, 34, 7),
+                  (1420, 290, 16, 3.5), (760, 330, 20, 4))
+RG_FLATS = ((180, 470, 290, 312), (590, 1060, 286, 316))      # x0, x1, y0, y1: graded flats under the outpost
+
+
+def _rg_far_ground(x, y):
+    """The moonlet: a plain at z 64 in front, a ridge of rounded hills rising behind (y over 320), craters with rims;
+    the outpost's flats graded level."""
+    k = max(0.0, min(1.0, (y - 318.0) / 70.0))
+    z = 64.0 + 2.0 * math.sin(x * 0.013 + 0.4) + 1.4 * math.sin(x * 0.041 + y * 0.03)
+    z += k * k * (48.0 + 34.0 * math.sin(x * 0.0061 + 1.1) + 16.0 * math.sin(x * 0.017 + 0.3) + 6.0 * math.sin(x * 0.051))
+    flat = 0.0
+    for (x0, x1, y0, y1) in RG_FLATS:
+        fx = min(1.0, max(0.0, min(x - x0, x1 - x) / 24.0))
+        fy = min(1.0, max(0.0, min(y - y0, y1 - y) / 10.0))
+        flat = max(flat, fx * fy)
+    z += _rg_crater_dz(x, y, RG_FAR_CRATERS) * (1.0 - flat)
+    return z * (1.0 - flat) + 64.0 * flat
+
+
 def rg_far(st, P):
     pt = Parts()
     rnd = random.Random(81)
     hz = lambda c, t: mixc(c, P["skyBottom"], t)  # noqa: E731
-    # 1. the moonlet: cratered ridges
-    ridge(st, hz(0x5A5276, 0.26), -300, 1500, -20, 150, 640, 17, lumps=9, jag=0.1, peaks=False)
-    g = pt.g(RG["regolith"], outline=0.0)
-    for x, rx, h, seed in ((-150, 260, 110, 1), (330, 240, 90, 2), (760, 280, 104, 3), (1220, 300, 118, 4)):
-        kit.hill(g, x, 340, -10, rx, 90, h, seed=seed, jag=0.06, p=2.3)
-    for k in range(14):
-        crater(pt, rnd.uniform(-240, 1440), rnd.uniform(250, 270), rnd.uniform(30, 80), rnd.uniform(10, 22), seed=k)
-    # 2. the station: a habitat wheel on a pylon, a docking tower, domes, solar arrays
+    # 1. the moonlet: a hazed ridge on the horizon, then one ground of violet dust with its craters, the floors darker
+    ridge(st, hz(RG["dust_dk"], 0.34), -300, 1500, -20, 150, 640, 17, lumps=9, jag=0.1, peaks=False)
+    g, gd, gl = pt.g(RG["dust"], outline=0.0), pt.g(RG["dust_dk"], outline=0.0), pt.g(RG["dust_lt"], outline=0.0)
+
+    def pick(x, y):
+        c = _rg_crater_dz(x, y, RG_FAR_CRATERS)
+        return 1 if c < -1.2 else 2 if c > 1.0 else 0
+    kit.terrain_split((g, gd, gl), -320, 1540, 250, 420, _rg_far_ground, pick, step_x=4.0, step_y=3.0, skirt=60.0)
+    G = kit.Ground(g, gd, gl)
+    # boulders half sunk in the dust (mixed sizes, in groups by the crater rims), and the shards breaking through
+    gs, gs2 = pt.g(RG["stone"], outline=0.3), pt.g(RG["stone_lt"], outline=0.3)
+    for k, (bx, by, s_) in enumerate(((-150, 274, 9), (-138, 280, 5), (-96, 270, 4), (26, 296, 6), (484, 284, 7), (522, 282, 4), (1080, 272, 8),
+                                      (1118, 276, 4.5), (1270, 290, 10), (1320, 292, 5), (1394, 276, 6))):
+        rock(gs if k % 3 else gs2, (bx, by, G.at(bx, by, 64.0) - s_ * 0.35), (s_, s_ * 0.8, s_ * 0.62), seed=300 + k, jag=0.22, p=2.2, cuts=2)
+    for (cx, cy, n, size, seed) in ((-60, 282, 6, 52, 11), (520, 296, 4, 30, 12), (1240, 284, 7, 60, 13), (1450, 300, 3, 28, 14)):
+        _rg_cluster(pt, G, cx, cy, n, size, seed)
     gh, gb, gm, gmd = pt.g(RG["hull"], outline=0.5), pt.g(RG["band"], outline=0.4), pt.g(RG["metal"], finish="metal", outline=0.4), \
         pt.g(RG["metal_dk"], outline=0.4)
     gw = pt.g(RG["window"], glow=True)
-    # (job 6) the outpost's living quarters as a moon base builds them: two vaulted habitats half buried under regolith
-    # berms (shielding), an airlock with its lit door, a pressurised walkway on legs to the dome (the habitat wheel now
-    # turns in orbit, in the back strip)
-    grg = pt.g(RG["regolith_lt"], outline=0.4)
-    G = kit.Ground(g)
+    # 2. the living quarters: two vaulted habitats half buried under regolith berms (shielding), an airlock with its lit
+    # door, a pressurised walkway on legs to the dome
+    grg = pt.g(RG["dust_lt"], outline=0.4)
     for (hx_, hl, hr) in ((262.0, 58.0, 22.0), (352.0, 44.0, 18.0)):
-        hz_ = G.at(hx_, 300, 70.0)
+        hz_ = G.at(hx_, 300, 64.0)
         gh.lathe([(0.01, 0), (hr, 0.8), (hr, hl - 0.8), (0.01, hl)], (hx_ - hl / 2, 300, hz_), (hx_ + hl / 2, 300, hz_), segs=24, squash=(1.0, 0.8))
-        rock(grg, (hx_, 314, hz_), (hl * 0.62, 16, hr * 0.95), seed=int(hx_), jag=0.1, p=2.4)     # the berm over its back
+        rock(grg, (hx_, 314, hz_), (hl * 0.62, 16, hr * 0.95), seed=int(hx_), jag=0.1, p=2.4)
         for t_ in (0.25, 0.75):
             gb.lathe([(hr + 0.2, -1.2), (hr + 0.8, -1.2), (hr + 0.8, 1.2), (hr + 0.2, 1.2)], (hx_ - hl / 2 + hl * t_, 300, hz_),
                      (hx_ - hl / 2 + hl * t_ + 1, 300, hz_), segs=24, squash=(1.0, 0.8))
-    az_ = G.at(226, 296, 66.0)
-    box(gh, (226, 296, az_ + 8), (8, 7, 10), p=8, cuts=1)                                       # the airlock
+    az_ = G.at(226, 296, 64.0)
+    box(gh, (226, 296, az_ + 8), (8, 7, 10), p=8, cuts=1)
     box(pt.g(RG["window"], glow=True), (226, 288.6, az_ + 7), (3.0, 0.4, 5.4), p=8, cuts=1)
     st.light((226, 287, az_ + 8), 5)
-    wz0, wz1 = G.at(374, 296, 70.0) + 10, G.at(430, 292, 64.0) + 10                            # the walkway to the dome, on legs
+    wz0, wz1 = G.at(374, 296, 64.0) + 10, G.at(430, 292, 64.0) + 10
     gm.capsule((374, 296, wz0), (430, 292, wz1), 3.6)
     for lx_ in (388, 412):
         gz_ = G.at(lx_, 295, 64.0)
         gmd.capsule((lx_, 295, gz_ - 1), (lx_, 295, wz0 + (wz1 - wz0) * (lx_ - 374) / 56), 1.0)
-    hz0 = G.at(262, 300, 70.0)
-    for k in range(5):
-        gw.sphere((246 + k * 9, 278.6, hz0 + 10), 1.4, cuts=2)
+    hz0 = G.at(262, 300, 64.0)
+    for k, wx_ in enumerate((244, 255, 263, 276, 284)):
+        gw.sphere((wx_, 278.6, hz0 + 10), 1.4, cuts=2)
         if k % 2 == 0:
-            st.light((246 + k * 9, 277, hz0 + 10), 3)
-    # the docking tower with a beacon
-    tx = 620.0
-    box(gh, (tx, 310, 120), (16, 14, 60), p=6, cuts=2, taper=(1.12, 0.9))
-    for t in (0.3, 0.6, 0.9):
-        box(gb, (tx, 295.4, 64 + 120 * t), (14, 0.8, 2.2), p=4, cuts=1)
-    cyl(gh, (tx, 310, 180), (tx, 310, 190), 24, bevel=1.2, segs=28)
-    gm.capsule((tx, 310, 190), (tx, 310, 232), 1.6)
-    st.amb("blink", "bd.light", (tx, 310, 236), period=1300, tint=0xD8FFF0)
-    for k in range(3):
-        st.light((tx - 8 + k * 8, 293, 150), 4)
-    # domes
-    dome(pt, 450, 290, 64, 30)
-    dome(pt, 980, 300, 70, 36)
+            st.light((wx_, 277, hz0 + 10), 3)
+    dome(pt, 450, 290, G.at(450, 290, 64.0), 30)
     st.light((450, 256, 74), 5)
-    # (world wave D, T-R3: three identical winged solar masts stood in the strip; now one winged mast, a low ground
-    # array of tilted panels on short legs, and a relay dish on a lattice mast: no prop twice in the view)
-    gp, gpl = pt.g(RG["panel"], finish="gloss", outline=0.4), pt.g(RG["panel_lt"], outline=0.0)
+    # 3. the Fleet's port: the saucer-topped control tower, a lander on its landing ring, the finned rocket on its gantry
+    tip, ring_ = kit.saucer_tower(pt, 640.0, 300.0, G.at(640, 300, 64.0), 150.0, pal=kit.WF_MOON, seed=3, st=st)
+    st.light(ring_, 5)
+    lx, ly = 790.0, 300.0
+    lz = G.at(lx, ly, 64.0)
+    gpad, gpl = pt.g(RG["pad"], outline=0.0, highlight=False), pt.g(RG["pad_lt"], outline=0.0, highlight=False)
+    gpad.lathe([(0.01, 0), (56, 0), (56, 0.8), (0.01, 0.8)], (lx, ly, lz - 0.2), (lx, ly, lz + 0.6), segs=40, squash=(1.0, 0.5))
+    gpl.lathe([(44, 0), (50, 0), (50, 0.3), (44, 0.3)], (lx, ly, lz + 0.6), (lx, ly, lz + 0.9), segs=40, squash=(1.0, 0.5))
+    gmint = pt.g(RG["mint"], glow=True)
+    for a in (0.3, 1.25, 2.2, 3.4, 4.3, 5.35):
+        bx_, by_ = lx + math.cos(a) * 54, ly + math.sin(a) * 27
+        gmint.sphere((bx_, by_, lz + 1.2), 1.1, cuts=2)
+    st.amb("blink", "bd.light", (lx - 42, ly - 2, lz + 2), period=900, tint=0xD8FFF0)
+    st.amb("blink", "bd.light", (lx + 42, ly - 2, lz + 2), period=900, tint=0xD8FFF0)
+    _rg_lander(pt, st, lx, ly, lz + 0.8, s=1.7)
+    rx, ry = 1000.0, 302.0
+    tip, gtop = kit.rocket_gantry(pt, rx, ry, G.at(rx, ry, 64.0), 200.0, pal=kit.WF_MOON, seed=5, side=-1, st=st)
+    st.mark("rocket", "landmark", (rx - 40, ry - 14, G.at(rx, ry, 64.0)), (rx + 16, ry + 14, tip[2]))
+    st.light((rx, ry - 14, G.at(rx, ry, 64.0) + 8), 6)
+    # a fuel line from the spheres to the table, the fuel spheres on their legs beside the pad
+    for k, (fx_, fr_) in enumerate(((1070, 13), (1098, 10))):
+        fz_ = G.at(fx_, 312, 64.0)
+        for sx_ in (-0.6, 0.6):
+            gmd.capsule((fx_ + sx_ * fr_, 312, fz_), (fx_ + sx_ * fr_ * 0.5, 312, fz_ + fr_ + 6), 0.9)
+        pt.g(RG["hull_dk"], outline=0.45).sphere((fx_, 312, fz_ + fr_ + 6), fr_, cuts=4)
+    gmd.capsule((1062, 308, G.at(1062, 308, 64.0) + 2), (1012, 304, G.at(1012, 304, 64.0) + 2), 1.1)
+    # 4. the power and the link: one winged solar mast, a low ground array of tilted panels, a relay dish on a lattice mast
+    gp, gpl2 = pt.g(RG["panel"], finish="gloss", outline=0.4), pt.g(RG["panel_lt"], outline=0.0)
     x = 100.0
-    gmd.capsule((x, 300, 80), (x, 300, 150), 2.0)
+    mz = G.at(x, 300, 64.0)
+    gmd.capsule((x, 300, mz - 1), (x, 300, mz + 70), 2.0)
     for side in (-1, 1):
-        box(gp, (x + side * 30, 300, 150), (24, 1.0, 12), p=10, cuts=1, rot=(-20, 0, 0))
+        box(gp, (x + side * 30, 300, mz + 70), (24, 1.0, 12), p=10, cuts=1, rot=(-20, 0, 0))
         for k in range(3):
-            box(gpl, (x + side * 30 - 16 + k * 16, 298.6, 150), (0.5, 1.0, 12), p=4, cuts=1, rot=(-20, 0, 0))
-    st.amb("blink", "bd.light", (x, 300, 156), period=1700, tint=0xF6C6E4)
-    for k, (gx, gw) in enumerate(((790, 20), (836, 26), (888, 18))):          # the ground array, panels of three widths
+            box(gpl2, (x + side * 30 - 16 + k * 16, 298.6, mz + 70), (0.5, 1.0, 12), p=4, cuts=1, rot=(-20, 0, 0))
+    st.amb("blink", "bd.light", (x, 300, mz + 76), period=1700, tint=0xF6C6E4)
+    for k, (gx, gw_) in enumerate(((1170, 20), (1214, 26), (1264, 18))):
+        gz_ = G.at(gx, 304, 64.0)
         for side in (-0.7, 0.7):
-            gmd.capsule((gx + side * gw, 304, 78), (gx + side * gw, 304, 92 + k * 3), 1.2)
-        box(gp, (gx, 304, 96 + k * 3), (gw, 1.0, 9), p=10, cuts=1, rot=(-34, 0, 0))
-        box(gpl, (gx, 302.8, 96 + k * 3), (0.5, 1.0, 9), p=4, cuts=1, rot=(-34, 0, 0))
-    dx = 1170.0                                                                # the relay dish on a lattice mast
-    for a, b in (((dx - 8, 302, 80), (dx - 2, 302, 150)), ((dx + 8, 302, 80), (dx + 2, 302, 150)),
-                 ((dx - 7, 302, 96), (dx + 6, 302, 118)), ((dx + 7, 302, 118), (dx - 5, 302, 140))):
+            gmd.capsule((gx + side * gw_, 304, gz_ - 1), (gx + side * gw_, 304, gz_ + 14 + k * 3), 1.2)
+        box(gp, (gx, 304, gz_ + 18 + k * 3), (gw_, 1.0, 9), p=10, cuts=1, rot=(-34, 0, 0))
+        box(gpl2, (gx, 302.8, gz_ + 18 + k * 3), (0.5, 1.0, 9), p=4, cuts=1, rot=(-34, 0, 0))
+    dx = 1380.0
+    dz0 = G.at(dx, 302, 64.0)
+    for a, b in (((dx - 8, 302, dz0 - 1), (dx - 2, 302, dz0 + 70)), ((dx + 8, 302, dz0 - 1), (dx + 2, 302, dz0 + 70)),
+                 ((dx - 7, 302, dz0 + 16), (dx + 6, 302, dz0 + 38)), ((dx + 7, 302, dz0 + 38), (dx - 5, 302, dz0 + 60))):
         gmd.capsule(a, b, 1.2)
-    pt.g(RG["hull"], finish="gloss", outline=0.4).lathe([(0.01, 0), (16, 3.0), (18, 6.4), (0.01, 3.4)], (dx, 300, 150),
-                                                       (dx - 10, 292, 166), segs=20)
-    st.amb("blink", "bd.light", (dx, 300, 172), period=1700, tint=0xF6C6E4)
+    pt.g(RG["hull"], finish="gloss", outline=0.4).lathe([(0.01, 0), (16, 3.0), (18, 6.4), (0.01, 3.4)], (dx, 300, dz0 + 70),
+                                                       (dx - 10, 292, dz0 + 86), segs=20)
+    st.amb("blink", "bd.light", (dx, 300, dz0 + 92), period=1700, tint=0xF6C6E4)
     pt.flush(st)
+
+
+def _rg_lander(pt0, st, x0, y0, z0, s=1.0):
+    """A lander standing on the landing ring: four splayed legs with footpads, a gold-foiled octagonal descent stage, the
+    white ascent cabin with its window and hatch, a ladder down the front leg, a small dish (built at the origin, then
+    scaled `s` and set down at (x0, y0, z0))."""
+    from mathutils import Matrix
+    pt = Parts()
+    x = y = z = 0.0
+    gf, gfd = pt.g(0xB8A070, outline=0.4), pt.g(0x8E7A56, outline=0.3)
+    gh, gk = pt.g(RG["hull"], outline=0.45), pt.g(RG["metal_dk"], outline=0.35)
+    gm = pt.g(RG["metal"], outline=0.3)
+    for (sx, sy) in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+        foot = (x + sx * 17, y + sy * 10, z + 0.6)
+        gm.capsule((x + sx * 7, y + sy * 5, z + 13), foot, 0.8)
+        gm.capsule((x + sx * 7, y + sy * 5, z + 8), (foot[0] - sx * 3, foot[1], z + 3), 0.5)
+        gk.blob(foot, (2.6, 2.0, 0.6), p=2.4)
+    box(gf, (x, y, z + 12), (9, 7, 4.4), p=8, cuts=1)
+    box(gfd, (x, y - 7.2, z + 12), (9, 0.3, 0.6), p=6, cuts=1)
+    box(gh, (x - 1, y, z + 20.5), (6.5, 5.6, 4.4), p=6, cuts=1, taper=(0.85, 0.9))
+    box(pt.g(RG["window"], glow=True), (x - 3, y - 5.4, z + 21.5), (1.8, 0.3, 1.4), p=6, cuts=1)
+    box(pt.g(RG["hull_dk"], outline=0.3), (x + 2.5, y - 5.5, z + 19.5), (1.6, 0.3, 2.4), p=6, cuts=1)
+    for k in range(4):                                                                       # the ladder on the front leg
+        gk.capsule((x - 11 + k * 0.9, y - 8.4, z + 3 + k * 2.4), (x - 8.4 + k * 0.9, y - 8.4, z + 3 + k * 2.4), 0.25)
+    gm.capsule((x + 4, y, z + 25), (x + 6, y, z + 30), 0.3)
+    pt.g(RG["hull"], outline=0.3).lathe([(0.01, 0), (2.6, 0.6), (0.01, 0.9)], (x + 6, y, z + 30), (x + 7, y - 1, z + 31), segs=12)
+    st.light((x0 - 3 * s, y0 - 6 * s, z0 + 21 * s), 3)
+    m = Matrix.Translation((x0, y0, z0)) @ Matrix.Scale(s, 4)
+    for key in pt.order:
+        geo = pt.groups[key]
+        if geo.bm.verts:
+            color, finish, outline, glow, highlight = key
+            pt0.g(color, finish, outline, glow, highlight)._add_bm(geo.bm, m)
+        geo.bm.free()
+
+
+def _rg_mid_ground(x, y):
+    """The deck: one regolith bank (z 44 at its crest), a lip at its front, small craters; the pad's ground level."""
+    z = 44.0 + 1.8 * math.sin(x * 0.011 + 0.7) + 1.0 * math.sin(x * 0.037 + 2.0) + 0.5 * math.sin(x * 0.09 + y * 0.2)
+    if y < 34:
+        z -= (34 - y) * 0.6
+    if y > 110:
+        z -= (y - 110) * 0.3
+    px, py, pz = RG_PAD
+    q = math.hypot((x - px) / 70.0, (y - py) / 40.0)
+    if q < 1.6:
+        t = min(1.0, max(0.0, (1.6 - q) / 0.6))
+        z = z * (1 - t) + pz * t
+    craters = ((120, 60, 12, 2.4), (430, 52, 9, 1.8), (1000, 64, 14, 2.6), (1290, 50, 10, 2.0), (-120, 56, 11, 2.2))
+    return z + _rg_crater_dz(x, y, craters) * (1.0 - (1.0 if q < 1.6 else 0.0))
 
 
 def rg_mid(st, P):
     pt = Parts()
     rnd = random.Random(83)
-    # the deck: a regolith bank with plates
-    g = pt.g(RG["regolith_dk"], outline=0.0)
-    # (world wave D, T-R3: broad swells at uneven spacing with a dip, in place of fifteen equal lumps in a row)
-    x, i = -320.0, 0
-    while x < 1480:
-        w = rnd.uniform(160, 260)
-        h = 30.0 if 520 < x + w / 2 < 640 else rnd.uniform(38, 50)
-        rock(g, (x + w / 2, 82, 8), (w * 0.6, 60, h), seed=i, jag=0.04, p=2.4)
-        x += w * rnd.uniform(0.55, 0.7)
-        i += 1
-    for i in range(6):
-        crater(pt, rnd.uniform(-240, 1440), rnd.uniform(40, 60), 40, rnd.uniform(9, 15), seed=100 + i)
-    # truss struts along the deck (world wave D, T-R3: two runs of different lengths and heights, in place of two equal
-    # 400 lu runs)
+    # the deck: one regolith bank (a sheet), a few craters, boulders half sunk
+    g = pt.g(RG["dust_dk"], outline=0.0)
+    kit.terrain(g, -330, 1550, 22, 130, _rg_mid_ground, step_x=5.0, step_y=3.0, skirt=60.0)
+    G = kit.Ground(g)
+    gs = pt.g(RG["stone"], outline=0.4)
+    for k, (bx, by, s_) in enumerate(((60, 46, 7), (74, 50, 4), (520, 44, 5), (1190, 46, 8), (1206, 52, 4.4), (1460, 48, 6))):
+        rock(gs, (bx, by, G.at(bx, by, 44.0) - s_ * 0.4), (s_, s_ * 0.8, s_ * 0.6), seed=400 + k, jag=0.24, p=2.2, cuts=2)
+    # truss struts along the deck: one run of eight bays carrying two solar arrays of different widths and tilts
     gt = pt.g(RG["metal_dk"], outline=0.4)
-    for x0, n, top in ((-240, 8, 96),):
-        for k in range(n):
-            x = x0 + k * 40
-            gt.capsule((x, 70, 40), (x, 70, top), 1.6)
-            gt.capsule((x, 70, top), (x + 40, 70, top), 1.4)
-            gt.capsule((x, 70, 40), (x + 40, 70, top), 1.0)
-        gt.capsule((x0, 70, 68), (x0 + n * 40, 70, 68), 1.2)
-    # solar panel arrays on the trusses: five of different widths and tilts with a gap (six equal ones stood in a row)
+    for k in range(7):
+        x = -240 + k * 40
+        z0 = G.at(x, 70, 44.0)
+        gt.capsule((x, 70, z0 - 1), (x, 70, 96), 1.6)
+        gt.capsule((x, 70, 96), (x + 40, 70, 96), 1.4)
+        gt.capsule((x, 70, z0), (x + 40, 70, 96), 1.0)
+    gt.capsule((-200, 70, 96), (-200, 70, G.at(-200, 70, 44.0) - 1), 1.6)
     gp, gpl = pt.g(RG["panel"], finish="gloss", outline=0.5), pt.g(RG["panel_lt"], outline=0.0)
     for x, w, z, tilt in ((-170, 30, 110, -24), (-20, 40, 112, -30)):
         box(gp, (x, 74, z), (w, 1.0, 15), p=10, cuts=1, rot=(tilt, 0, 0))
         for k in range(int(w // 10)):
             box(gpl, (x - w + 14 + k * 17, 72.2, z), (0.6, 1.0, 15), p=4, cuts=1, rot=(tilt, 0, 0))
-    # the docking bay (x 600-780): a hangar ring with a clamp arm; the shuttle is a prop
-    gh, gb = pt.g(RG["hull"], outline=0.5), pt.g(RG["band"], outline=0.4)
-    dx, dy, dz = RG_DOCK
-    box(gh, (dx, dy + 30, 64), (78, 22, 24), p=6, cuts=2)
-    box(pt.g(0x2E2A44, outline=0.0, highlight=False), (dx, dy + 7.4, 66), (56, 0.6, 18), p=4, cuts=1)
-    box(gb, (dx, dy + 7, 88), (76, 1.0, 2.4), p=4, cuts=1)
-    gmd = pt.g(RG["metal"], finish="metal", outline=0.4)
-    gmd.capsule((dx - 50, dy + 10, 88), (dx - 20, dy, dz - 4), 2.4)
+    # the landing pad (flush with the regolith: a deck of plates, its marking ring, edge lights) where the yard shuttle
+    # stands (a prop), and behind it the hangar vault half buried in a berm, its doors shut
+    px, py, pz = RG_PAD
+    gpd, gpd2 = pt.g(RG["pad"], outline=0.0, highlight=False), pt.g(RG["pad_lt"], outline=0.0, highlight=False)
+    gpd.lathe([(0.01, 0), (62, 0), (62, 0.9), (0.01, 0.9)], (px, py, pz - 0.4), (px, py, pz + 0.5), segs=48, squash=(1.0, 0.55))
+    gpd2.lathe([(46, 0), (51, 0), (51, 0.3), (46, 0.3)], (px, py, pz + 0.5), (px, py, pz + 0.8), segs=48, squash=(1.0, 0.55))
     for k in range(5):
-        st.light((dx - 48 + k * 24, dy + 6, 84), 4)
+        a = math.pi * (0.1 + 0.2 * k)
+        gpd2.capsule((px + math.cos(a) * 20, py - math.sin(a) * 11, pz + 0.7), (px + math.cos(a) * 36, py - math.sin(a) * 19.8, pz + 0.7), 0.6)
+    gmint = pt.g(RG["mint"], glow=True)
+    for a in (-0.15, 0.55, 1.4, 2.1, 2.95, 3.6, 4.5, 5.3):
+        lx_, ly_ = px + math.cos(a) * 60, py + math.sin(a) * 33
+        gmint.sphere((lx_, ly_, pz + 1.4), 1.3, cuts=2)
+        if math.sin(a) < 0:
+            st.light((lx_, ly_ - 1, pz + 2), 4)
+    vx, vy = 840.0, 108.0
+    vz = G.at(vx, vy - 30, 44.0) - 2.0
+    gv, gv2 = pt.g(RG["hull_dk"], outline=0.5), pt.g(RG["hull"], outline=0.5)
+    grg = pt.g(RG["dust"], outline=0.4)
+    rock(grg, (vx, vy + 10, vz - 4), (110, 46, 34), seed=88, jag=0.06, p=2.4)             # the berm over the vault
+    box(pt.g(RG["pad"], outline=0.0, highlight=False), (vx, vy - 52, vz + 0.4), (44, 10, 0.8), p=8, cuts=1)   # its apron
+    gv.lathe([(0.01, 0), (44, 0), (44, 3), (0.01, 3)], (vx, vy - 40, vz), (vx, vy - 43, vz), segs=32, squash=(1.0, 0.6))   # the portal's rim
+    gv2.lathe([(0.01, 0), (40, 0), (40, 1), (0.01, 1)], (vx, vy - 42.4, vz), (vx, vy - 43.6, vz), segs=32, squash=(1.0, 0.6))  # the doors
+    gk = pt.g(RG["metal_dk"], outline=0.0, highlight=False)
+    gk.slab([(vx - 0.5, vz), (vx + 0.5, vz), (vx + 0.5, vz + 23.6), (vx - 0.5, vz + 23.6)], vy - 44.0, 0.4)           # the doors' seam
+    for k, hh in enumerate((6.0, 12.5, 19.0)):
+        w_ = math.sqrt(max(0.0, 40 ** 2 - (hh / 0.6) ** 2)) * 0.96
+        gk.slab([(vx - w_, vz + hh - 0.3), (vx + w_, vz + hh - 0.3), (vx + w_, vz + hh + 0.3), (vx - w_, vz + hh + 0.3)], vy - 44.0, 0.3)
+    box(pt.g(RG["window"], glow=True), (vx + 22, vy - 44.2, vz + 4), (2.6, 0.3, 3.6), p=6, cuts=1)                  # the wicket door
+    st.light((vx + 22, vy - 45, vz + 4), 4)
+    box(pt.g(RG["band"], outline=0.3), (vx, vy - 43.8, vz + 25.6), (14, 0.6, 1.2), p=6, cuts=1)
+    st.amb("blink", "bd.light", (vx, vy - 44, vz + 29), "mid", period=1300, tint=0xD8FFF0)
     # cargo pods and an antenna mast
     gpo = pt.g(RG["pod"], outline=0.5)
-    for (x, z) in ((460, 40), (482, 40), (470, 60)):
-        gpo.capsule((x - 8, 66, z + 8), (x + 8, 66, z + 8), 8)
-    gt.capsule((380, 66, 40), (380, 66, 150), 1.6)
+    for (x, dz_) in ((460, 0), (482, 0), (470, 20)):
+        z0 = G.at(x, 66, 44.0)
+        gpo.capsule((x - 8, 66, z0 + dz_ + 7.4), (x + 8, 66, z0 + dz_ + 7.4), 8)
+    az0 = G.at(380, 66, 44.0)
+    gt.capsule((380, 66, az0 - 1), (380, 66, 150), 1.6)
     pt.g(RG["hull"], finish="gloss", outline=0.4).lathe([(0.01, 0), (9, 1.6), (10, 3.6), (0.01, 1.8)], (381, 65, 132), (387, 60, 137), segs=16)
     st.amb("blink", "bd.light", (380, 66, 154), period=1200, tint=0xD8FFF0)
-    habitat(pt, st, 220, 84, 40, 90, 17, windows=3)
-    dome(pt, 1380, 88, 40, 30)
+    habitat(pt, st, 220, 84, G.at(220, 84, 44.0) - 1.0, 90, 17, windows=3)
+    dome(pt, 1380, 88, G.at(1380, 88, 44.0) - 1.0, 30)
     st.light((1380, 58, 52), 4)
-    # (job 5) a stack of cargo pods in a rack, where a second truss of one build stood
+    # a stack of cargo pods in a rack
     grk = pt.g(RG["metal_dk"], outline=0.4)
     for x in (1060, 1164):
-        grk.capsule((x, 74, 40), (x, 74, 104), 1.4)
+        grk.capsule((x, 74, G.at(x, 74, 44.0) - 1), (x, 74, 104), 1.4)
+    rz = G.at(1112, 74, 44.0)
     grk.capsule((1060, 74, 72), (1164, 74, 72), 1.2)
     grk.capsule((1060, 74, 104), (1164, 74, 104), 1.2)
-    for k, (x, z) in enumerate(((1082, 48), (1112, 48), (1142, 48), (1096, 80), (1126, 80))):
+    for k, (x, z) in enumerate(((1082, rz + 8.4), (1112, rz + 8.4), (1142, rz + 8.4), (1096, 80), (1126, 80))):
         (gpo if k % 2 else pt.g(RG["hull_dk"], outline=0.5)).capsule((x - 11, 72, z), (x + 11, 72, z), 8.4)
-    # (job 5) the near piece: a big relay dish on a truss mast at the deck's front (x 944: in the phone's view at the
-    # capture's camera)
+    # the near piece: a big relay dish on a truss mast at the deck's front
     gtm = pt.g(RG["metal_dk"], outline=0.5)
-    for (a, b) in (((934, 44, 40), (944, 44, 196)), ((954, 44, 40), (946, 44, 196)), ((934, 56, 40), (944, 50, 196)), ((954, 56, 40), (946, 50, 196))):
+    fz0 = G.at(566, 44, 44.0)
+    for (a, b) in (((556, 44, fz0 - 1), (566, 44, 196)), ((576, 44, fz0 - 1), (568, 44, 196)), ((556, 56, fz0 - 1), (566, 50, 196)),
+                   ((576, 56, fz0 - 1), (568, 50, 196))):
         gtm.capsule(a, b, 1.6, 1.2)
     for k in range(6):
         z0 = 56 + k * 24
-        gtm.capsule((934 + k * 1.6, 44, z0), (954 - k * 1.4, 44, z0 + 22), 0.7)
+        gtm.capsule((556 + k * 1.6, 44, z0), (576 - k * 1.4, 44, z0 + 22), 0.7)
     dsh = pt.g(RG["hull"], finish="gloss", outline=0.5)
-    dsh.lathe([(0.01, 0), (16, 2.2), (30, 8.4), (34, 12.0), (32, 12.6), (0.01, 4.0)], (948, 40, 196), (958, 30, 214), segs=32)
-    pt.g(RG["metal"], outline=0.4).capsule((955, 33, 210), (964, 24, 232), 0.9)
-    st.amb("blink", "bd.light", (964, 24, 234), "mid", period=1600, tint=0xD8FFF0)
+    dsh.lathe([(0.01, 0), (16, 2.2), (30, 8.4), (34, 12.0), (32, 12.6), (0.01, 4.0)], (570, 40, 196), (580, 30, 214), segs=32)
+    pt.g(RG["metal"], outline=0.4).capsule((577, 33, 210), (586, 24, 232), 0.9)
+    st.amb("blink", "bd.light", (586, 24, 234), "mid", period=1600, tint=0xD8FFF0)
     pt.flush(st)
+
+
+def rg_light(arr, f, normals):
+    """The moonlet lit by the giant's sun: high on the left and in front (one direction with the giant's terminator)."""
+    from world.scenes import skypaint
+    return skypaint.sun_shade(arr, normals, sun=RG_SUN, lit=0xF2EEFF, shade=0x221C36, kl=0.08, ks=0.24, t_shade=0.15)
+
+
+rg_light.wants_normals = True
 
 
 def _star_streak(i):
@@ -1143,7 +1377,8 @@ SCENES = {
     "ringed_giant": Scene("cosmic", "ringed_giant", RG_PAL, rg_far, rg_mid, back=rg_back, sky=RG_SKY, props=rg_props,
                           hints={"celestial": "own", "weather": "space", "skyGrade": 0.35}, ground="deck", back_fade=10.0,
                           # space: the giant keeps its colours (little haze), the station a little more
-                          look={"back": (0.12, 0.06, 0.12), "far": (0.16, 0.06, 0.14), "mid": (0.1, 0.0, 0.06)}),
+                          look={"back": (0.12, 0.06, 0.12), "far": (0.16, 0.06, 0.14), "mid": (0.1, 0.0, 0.06)},
+                          paint={"back": rg_back_paint, "far": rg_light, "mid": rg_light}),
     "nebula_shipyard": Scene("cosmic", "nebula_shipyard", NS_PAL, ns_far, ns_mid, back=ns_back, sky=NS_SKY, props=ns_props,
                              hints={"celestial": "own", "weather": "space", "skyGrade": 0.35}, ground="deck", back_fade=10.0,
                              look={"back": (0.1, 0.04, 0.1), "far": (0.16, 0.06, 0.14), "mid": (0.1, 0.0, 0.06)}),
