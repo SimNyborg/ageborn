@@ -635,14 +635,19 @@ VG = dict(
     pine_lt=0x5E7E56, forest=0x5C7650, forest_dk=0x4E6646, ballast=0x8E8A84, grass=0x748A5A, grass_dk=0x5E7448, iron=0x5B6168, iron_dk=0x45494F, wood=0x6A5444, brick=0x8C6C64, roof=0x5F6570,
     water=0xD4E2E4, water2=0xB4C8CC, river=0x7E9A9C, window=0x3C3B42, cream=0xD8D0BE, mount=0x8E8C9A, snow=0xEEF0F0,
 )
+# (item 56, review round 0 #1: no bare sun disc; the light's direction carries it) (item 56 review round 1 #5: the
+# runtime's band of round puffs gave way to a painted mountain sky, `vg_sky`)
 VG_SKY = {"top": "#7AA4C6", "bottom": "#E6ECEC", "horizon": "#EEF2F0", "cloudTint": "#F6F8F8", "celestial": "none",
-          "clouds": 0.8}   # (item 56, review round 0 #1: no bare sun disc; the light's direction carries it)
+          "clouds": 0.0}
 VG_FAR_E = math.radians(8.0)
 VG_MID_E = math.radians(12.0)
 VG_DECK = {"y": 330.0, "z": 168.0, "x0": -300.0, "x1": 1500.0}
 VG_DECK_Y = -round((VG_DECK["z"] + 4) * math.cos(VG_FAR_E) + VG_DECK["y"] * math.sin(VG_FAR_E), 1)
 VG_TUNNEL_X = 96.0
 VG_FALL = (470.0, 556.0, 150.0, 146.0)   # the waterfall (far): x, depth, lip z, drop (item 56: in the gorge's back wall)
+VG_GORGE = (214.0, 712.0)                 # the viaduct's abutments (far x): the gorge's near rims fall between them
+VG_HEAD = (500.0, 880.0, 210.0)           # the snow peak at the valley's head (far): x, depth, height over its 150 lu base
+VG_DIP = (490.0, 54.0, 24.0)              # the mid bank's dip where the river runs out (mid x, half width, depth)
 
 
 def _vg_cliff_z(x):
@@ -652,32 +657,171 @@ def _vg_cliff_z(x):
     return VG_DECK["z"] - 6
 
 
+def _vg_vtop(x):
+    """(item 56 review round 1 #1: the piers stood on the meadow at the signal box's level, the viaduct spanned a
+    meadow) The top of the gorge's near rims under the viaduct: a V from both abutments down to the river, steeper at
+    the rims and easing toward the bottom, where the river runs out through a notch."""
+    c = (VG_GORGE[0] + VG_GORGE[1]) / 2
+    u = min(1.0, abs(x - c) / ((VG_GORGE[1] - VG_GORGE[0]) / 2))
+    z = 2.0 + 156.0 * u ** 1.3
+    if abs(x - c) < 20:
+        z = min(z, 0.0)
+    return z
+
+
+def _vg_course(y):
+    """The river's course down the valley behind the gorge (far): its x at depth `y`."""
+    u = max(0.0, y - VG_FALL[1])
+    return VG_FALL[0] + 16.0 * math.sin(u / 74.0) + 0.06 * u
+
+
+def _vg_peak(x, y, cx, cy, h, rx, ry, rib_n=7, phase=0.0):
+    """A massif's height at (x, y) with ribs: a soft cone whose camera-facing flanks are ribbed (rock ribs and the gullies
+    between them, radiating from the summit); returns (height, rib, share of the height)."""
+    r = math.hypot((x - cx) / rx, (y - cy) / ry)
+    if r >= 1.0:
+        return 0.0, 0.0, 0.0
+    a = math.atan2(x - cx, cy - y)
+    rib = math.cos(a * rib_n + phase)
+    z = h * (1.0 - r) ** 1.2 * (1.0 + 0.07 * rib * min(1.0, r * 3.0))
+    return z, rib, z / h
+
+
+def _vg_valley(x, y):
+    """(item 56 review round 1 #2 and #6: the river was a pale ribbon on a faceted green hill, starting at its top with
+    sky behind it; the hills polygons with straight facets) The valley behind the gorge as one soft ground sheet: two
+    forested slopes rising either side of the river's course, with shoulders and saddles along them; the valley floor
+    climbing to a snow peak at its head; the river's cleft cut into the floor as a narrow V. Returns (height, distance
+    from the course, the peak's rib, its share of the peak's height)."""
+    fx, fy, fz, drop = VG_FALL
+    u = max(0.0, y - fy)
+    ax = _vg_course(y)
+    d = abs(x - ax)
+    floor = fz + 2.0 + min(u, 214.0) * 0.32
+    side = 84.0 * (1.0 - math.exp(-(d / 160.0) ** 2))
+    side *= 0.62 + 0.38 * min(1.0, u / 150.0)
+    sh = (22.0 * math.sin(x / 140.0 + 0.6) + 10.0 * math.sin(x / 57.0 + 2.1)) * min(1.0, d / 220.0)
+    z = floor + side + sh - max(0.0, y - 770.0) * 1.3          # the slopes' crests at about y 770; behind them they fall away
+    z -= 15.0 * max(0.0, 1.0 - d / 19.0) * min(1.0, u / 24.0) * (1.0 - min(1.0, max(0.0, y - 740.0) / 40.0))
+    best = (0.0, 0.0, 0.0)
+    for (hx, hy, hh, rx, ry, n, ph) in ((VG_HEAD[0], VG_HEAD[1], VG_HEAD[2], 230.0, 130.0, 8, 0.7), (VG_HEAD[0] - 120, VG_HEAD[1] + 24, VG_HEAD[2] * 0.7, 160.0,
+                                        110.0, 7, 2.6), (780.0, 900.0, 150.0, 170.0, 110.0, 7, 1.9)):
+        zp, rib, share = _vg_peak(x, y, hx, hy, hh, rx, ry, rib_n=n, phase=ph)
+        r = math.hypot((x - hx) / rx, (y - hy) / ry)
+        if r < 1.0:
+            zp += 150.0 * min(1.0, (1.0 - r) * 4.0)
+        if zp > best[0]:
+            best = (zp, rib, share)
+    if best[0] > z:
+        return best[0], d, best[1], best[2]
+    return z, d, 0.0, 0.0
+
+
+def _vg_near(x, y):
+    """(item 56 review round 1 #6 and the nit on the tunnel) The gorge's near sides as one ground sheet: the ledge the
+    line runs on either side of the gorge, the hillside falling toward the camera in front of it and rising behind it
+    with shoulders; the hill over the tunnel wrapping round the portal's cutting, which comes down to the ledge east of
+    the portal; nothing inside the gorge's plan (its rims and walls are rock)."""
+    led = VG_DECK["z"] - 2.0
+    if y >= 342:
+        xl, xr = 236 + (y - 342) * 150 / 206, 690 - (y - 342) * 132 / 206
+    elif y >= 306:
+        xl, xr = 198 + (y - 306) * 38 / 36, 728 - (y - 306) * 38 / 36
+    else:
+        xl, xr = 198.0, 728.0
+    if xl - 2 < x < xr + 2:
+        return -60.0
+    e = min(abs(x - xl), abs(x - xr))
+    if y < 338:                                          # (the hillside keeps its height by the rims, wrapping their ends)
+        z = led - (338.0 - y) * 1.4 * min(1.0, 0.15 + e / 60.0)
+    elif y < 374:
+        z = led
+    else:
+        b = y - 374.0
+        z = led + 118.0 * (1.0 - math.exp(-b / 62.0)) + (16.0 * math.sin(x / 120.0 + 1.3) + 8.0 * math.sin(x / 47.0)) * min(1.0, b / 60.0)
+    tx = VG_TUNNEL_X
+    if x < 200 and y >= 336:                            # the hill over the tunnel
+        t = max(0.0, min(1.0, (200.0 - x) / 54.0))
+        t = t * t * (3 - 2 * t)
+        z = max(z, led + 48.0 * t + min(44.0, max(0.0, y - 336) * 0.9) * t + 18.0 * math.exp(-((x - tx + 40) / 90.0) ** 2) * t)
+    if y > 380:                                          # the ground comes down to the gorge walls' tops at the rim
+        z = min(z, 132.0 + 1.5 * max(0.0, e - 34.0))
+    return max(-30.0, z - 8.0 * math.exp(-e / 10.0))
+
+
+def vg_sky(arr, f):
+    """(item 56 review round 1 #5) A mountain sky on a fine summer afternoon, lit from the upper left: cumulus building
+    over the high massifs, their flat bases at their own heights just over the summits, their ends torn by the wind;
+    smaller clouds lower toward the horizon, showing between the peaks; one cloud's shadow on the right massif."""
+    from world.scenes import skypaint as sp
+    sky = sp.Sky(f, sun=(-0.6, 0.6, 0.53))
+    for (x, base, w, h, seed, peaks) in ((300, -272, 96, 18, 41, [(0.0, 1.0, 0.45)]), (760, -262, 130, 24, 42, [(-0.1, 1.0, 0.4), (0.35, 0.7, 0.3)]),
+                                         (1010, -276, 80, 15, 43, [(0.0, 1.0, 0.5)]), (-140, -284, 110, 20, 44, [(0.1, 1.0, 0.42)])):
+        skies.cu(sky, x, base, w, h, peaks, seed, skies.TONES_FAR)
+    for (x, y, w, h, seed) in ((560, -300, 210, 7, 51), (1300, -296, 160, 6, 52), (-60, -318, 180, 6, 53)):
+        sky.wisp(x, y, w, h, skies.STREAK, seed=seed, n=3)
+    skies.cu(sky, 640, -352, 190, 50, [(-0.25, 1.0, 0.32), (0.3, 0.72, 0.26)], 45, skies.TONES_MID, lean=0.07)
+    # the towers over the massifs: the left one the biggest, building; its base a dark flat band just over the summit
+    skies.cu(sky, 150, -452, 420, 160, [(-0.32, 0.82, 0.26), (0.02, 1.0, 0.3), (0.42, 0.62, 0.22)], 46, skies.TONES_NEAR, lean=0.06,
+             r_top=0.12, r_bot=0.21, height_k=0.7)
+    skies.cu(sky, 1240, -420, 330, 118, [(-0.2, 1.0, 0.3), (0.32, 0.7, 0.24)], 47, skies.TONES_NEAR, lean=0.07, r_top=0.13, r_bot=0.22,
+             height_k=0.7)
+    for (x, y, w, h, seed) in ((-90, -446, 150, 8, 61), (420, -470, 120, 7, 62), (1460, -424, 140, 8, 63), (960, -440, 110, 6, 64)):
+        sky.wisp(x, y, w, h, (0xF2F4F4, 0xE4E9EC, 0xD2DAE0), seed=seed, n=3, torn=0.5)
+    arr = sp.ground_light(arr, f, shadows=[(1240, -300, 300, 120)], top=-560, bottom=-150, shade=0x4C5868, ks=0.3, seed=48, columns=True)
+    return sp.over_under(arr, sky.buf)
+
+
 def vg_back(st, P):
     """Rocky mountains with a little snow (low under the moons' place, x 820-980). (item 56, review round 0 #3: each
-    massif is a main summit with shoulders and a saddle, built of overlapping peaks of their own heights and leans,
-    in place of one snow-capped cone per mountain)"""
+    massif a main summit with shoulders and a saddle) (item 56 review round 1 #6: white cones on grey bases) The range is
+    one soft sheet: each massif a summit with lower shoulders and the saddles between them, its camera-facing flanks
+    ribbed, the snow lying in the gullies between the rock ribs and only the highest parts white all over."""
     hz = lambda c, t: mixc(c, P["skyBottom"], t)  # noqa: E731
     pt = Parts()
-    gr, gs = pt.g(hz(VG["mount"], 0.26), outline=0.0), pt.g(hz(VG["snow"], 0.1), outline=0.0)
-    gr2 = pt.g(hz(mixc(VG["mount"], VG["cliff_dk"], 0.3), 0.3), outline=0.0)
+    gr, gs = pt.g(hz(VG["mount"], 0.26), outline=0.0), pt.g(hz(VG["snow"], 0.1), outline=0.0, highlight=False)
+    gr2 = pt.g(hz(mixc(VG["mount"], VG["cliff_dk"], 0.4), 0.3), outline=0.0)
+    gs2 = pt.g(hz(mixc(VG["snow"], VG["mount"], 0.25), 0.12), outline=0.0, highlight=False)
     rnd = random.Random(5)
-    # (x, main height, half width, snowline) for each massif; its shoulders are lower peaks leaning off its flanks
-    for i, (x, h, rx, sn) in enumerate(((-220, 250, 170, 0.78), (110, 352, 210, 0.7), (470, 214, 150, 0.82), (880, 104, 150, 0.95), (1180, 280, 190, 0.74),
-                                        (1460, 300, 170, 0.74))):
+    cones = []
+    # (x, main height, half width, snowline) for each massif; its shoulders are lower summits off its flanks
+    for i, (x, h, rx, sn) in enumerate(((-220, 250, 170, 0.62), (110, 352, 210, 0.56), (470, 214, 150, 0.7), (880, 104, 150, 1.1), (1180, 280, 190, 0.6),
+                                        (1460, 300, 170, 0.6))):
         y = 1500 + rnd.uniform(-60, 60)
-        kit.peak(gr, gs, x, y, -60, rx, h, seed=80 + i, snow=sn, jag=0.2, lean=rnd.uniform(-0.08, 0.08))
-        for k, (dx, hk, rk, lean) in enumerate(((-0.42, 0.86, 0.55, -0.1), (0.38, 0.92, 0.5, 0.12), (0.8, 0.74, 0.45, 0.18))):
+        cones.append((x, y, h, rx, sn, i * 1.3))
+        for k, (dx, hk, rk) in enumerate(((-0.46, 0.8, 0.6), (0.42, 0.88, 0.55), (0.86, 0.66, 0.5))):
             if h < 150 and k > 0:
                 break
-            kit.peak(gr2 if k % 2 else gr, gs, x + dx * rx * rnd.uniform(0.85, 1.15), y - 30 + k * 20, -60, rx * rk, h * hk * rnd.uniform(0.9, 1.04),
-                     seed=180 + i * 5 + k, snow=min(0.97, sn + 0.12), jag=0.22, lean=lean)
+            cones.append((x + dx * rx * rnd.uniform(0.85, 1.15), y - 30 + k * 20, h * hk * rnd.uniform(0.9, 1.04), rx * rk, min(1.1, sn + 0.08), i + k * 2.1))
+
+    def at(x, y):
+        best = (0.0, 0.0, 0.0, 1.0)
+        for (cx, cy, h, rx, sn, ph) in cones:
+            z, rib, share = _vg_peak(x, y, cx, cy, h, rx, rx * 0.8, rib_n=9, phase=ph)
+            if z > best[0]:
+                best = (z, rib, share, sn)
+        return best
+
+    def fz(x, y):
+        return at(x, y)[0] - 60.0
+
+    def pick(x, y):
+        z, rib, share, sn = at(x, y)
+        if share > sn + 0.3 or (share > sn and rib < 0.15):
+            return 2 if rib < -0.4 or share > sn + 0.3 else 3
+        return 0 if rib > -0.1 else 1
+
+    kit.terrain_split([gr, gr2, gs, gs2], -320, 1560, 1280, 1720, fz, pick, step_x=6.0, step_y=8.0, skirt=30.0)
     pt.flush(st)
 
 
-def _vg_scots_pine(gt, gt2, gc, gc2, x, y, z, h, seed=0):
+def _vg_scots_pine(gt, gt2, gc, gc2, gn, x, y, z, h, seed=0):
     """(job 6, item 56 #5: a bare trunk under six stacked flat pads wider than its limbs reach) a Scots pine: a grey-brown
     lower trunk turning orange above a kink, long crooked limbs from its upper third, each reaching out to a flat-topped
-    clump of needles at its tip, so the crown is a few irregular plates at their own heights, flat on top, dark below."""
+    clump of needles at its tip, so the crown is a few irregular plates at their own heights, flat on top, dark below.
+    (item 56 review round 1 #3: outlined, highlighted lens pads read as an umbrella pine) The clumps are needle masses:
+    ragged, broken flat tops, their edges and undersides bristling with needle tufts (`gn`), some dense and some thin
+    with sky through them; `gc` (under) and `gc2` (lit top) want no outline and no gloss."""
     from world.common import _jitter
     rnd = random.Random(seed)
     r0 = h * 0.04
@@ -685,9 +829,9 @@ def _vg_scots_pine(gt, gt2, gc, gc2, x, y, z, h, seed=0):
     k2 = (x - h * 0.03, y, z + h * 0.8)
     gt.capsule((x, y, z - 2), k1, r0 * 1.15, r0 * 0.85)
     gt2.capsule(k1, k2, r0 * 0.85, r0 * 0.55)
-    # limbs: (height share on the trunk, side, reach, rise) and their clumps
-    limbs = ((0.62, -1, 0.3, 0.1), (0.66, 1, 0.34, 0.06), (0.72, -1, 0.2, 0.16), (0.76, 1, 0.22, 0.18), (0.8, 0, 0.06, 0.14))
-    for k, (u, side, reach, rise) in enumerate(limbs):
+    # limbs: (height share on the trunk, side, reach, rise, dense) and their clumps
+    limbs = ((0.62, -1, 0.3, 0.1, True), (0.66, 1, 0.34, 0.06, False), (0.72, -1, 0.2, 0.16, False), (0.76, 1, 0.22, 0.18, True), (0.8, 0, 0.06, 0.14, True))
+    for k, (u, side, reach, rise, dense) in enumerate(limbs):
         bz = z + h * u
         bx = x + (k2[0] - x) * (u - 0.5) / 0.3 if u > 0.5 else x
         mx = bx + side * h * reach * 0.55
@@ -695,18 +839,89 @@ def _vg_scots_pine(gt, gt2, gc, gc2, x, y, z, h, seed=0):
         tx_, tz_ = bx + side * h * reach + rnd.uniform(-1, 1) * h * 0.02, bz + h * rise
         gt2.capsule((bx, y, bz), (mx, y - 1, mz), r0 * 0.42, r0 * 0.3)
         gt2.capsule((mx, y - 1, mz), (tx_, y - 1, tz_), r0 * 0.3, r0 * 0.16)
-        # the clump: a flat plate on the limb's tip, wider than tall, flat on top; a lit top layer over a dark underside
         w = h * rnd.uniform(0.09, 0.13) * (1.0 if side else 1.15)
-        subs = ((0.0, 0.0, 1.0), (-0.6, -0.025, 0.62), (0.7, 0.02, 0.55)) if side else ((0.0, 0.0, 1.0), (0.55, 0.03, 0.6))
+        if dense:
+            subs = ((0.0, 0.0, 1.0), (-0.62, -0.02, 0.6), (0.7, 0.015, 0.55))
+        else:                                           # a thin clump: small masses apart, the sky between them
+            subs = ((-0.55, 0.0, 0.55), (0.45, 0.02, 0.5), (1.15, -0.01, 0.36))
         for j, (ox, oz, sc0) in enumerate(subs):
-            cx_, cz_ = tx_ + side * ox * w + (ox * w if not side else 0), tz_ + oz * h
-            for gg, dz, sc in ((gc, -h * 0.012, 1.0), (gc2, h * 0.014, 0.84)):
-                gg.bm.verts.ensure_lookup_table()
-                n0 = len(gg.bm.verts)
-                gg.blob((cx_, y - 2 - (2 if gg is gc2 else 0), cz_ + dz * sc0), (w * sc * sc0, w * 0.5 * sc * sc0, h * 0.04 * sc * (0.6 + 0.4 * sc0)),
-                        p=2.6, cuts=3)
-                _jitter(gg, n0, (cx_, y, cz_), 0.18, seed + k * 7 + j * 3 + (1 if gg is gc2 else 0), 0.08)
+            cx_, cz_ = tx_ + (side or 1) * ox * w, tz_ + oz * h
+            rw, rh = w * sc0, h * 0.034 * (0.6 + 0.4 * sc0)
+            # the clump: a flat cloud of needle tufts, each a small mass of its own size, dark below, lit on top; its
+            # top flat but broken, its edge ragged
+            for gg, nn, lift, sh in ((gc, 16 if dense else 8, -0.35, 1.0), (gc2, 10 if dense else 5, 0.45, 0.8)):
+                for t in range(nn):
+                    a = rnd.uniform(0, 2 * math.pi)
+                    rr = math.sqrt(rnd.random())
+                    ex = cx_ + math.cos(a) * rw * rr * sh
+                    ez = cz_ + math.sin(a) * rh * rr * 0.8 + lift * rh
+                    s_ = rnd.uniform(0.2, 0.36) * rw
+                    gg.bm.verts.ensure_lookup_table()
+                    n0 = len(gg.bm.verts)
+                    gg.blob((ex, y - 2 - (1.5 if gg is gc2 else 0) - rnd.uniform(0, 0.4) * rw, ez), (s_, s_ * 0.6, s_ * rnd.uniform(0.32, 0.5)), p=2.0,
+                            cuts=2)
+                    _jitter(gg, n0, (ex, y, ez), 0.3, seed + k * 31 + j * 7 + t, 0.1)
+                    gg.bm.verts.ensure_lookup_table()
+                    cap = cz_ + rh * 0.9
+                    for v in gg.bm.verts[n0:]:
+                        if v.co.z > cap:
+                            v.co.z = cap + (v.co.z - cap) * 0.25
+            yf = y - 3 - rw * 0.55                       # needle tufts bristling outward from the clump's ends and top edge
+            for t in range(10 if dense else 6):
+                end = -1 if t % 2 else 1
+                a = (0.0 if end > 0 else math.pi) + end * rnd.uniform(-0.25, 0.7)
+                L = rw * rnd.uniform(0.1, 0.2)
+                ex = cx_ + end * rw * rnd.uniform(0.75, 1.0)
+                ez = cz_ + rnd.uniform(-0.4, 0.8) * rh
+                gn.capsule((ex, yf, ez), (ex + math.cos(a) * L, yf, ez + abs(math.sin(a)) * L), r0 * 0.1, r0 * 0.035)
     kit.note_base("tree:pine", x, y, z, h)
+
+
+def _vg_birch(gt, gm, gw, gl, gl2, x, y, z, h, seed=0, lean=0.0):
+    """(item 56 review round 1 #3: the birches' crowns were clusters of balls) a birch: a slender white trunk with dark
+    marks, a narrow open crown of thin limbs rising steeply and arching over, and from them twig sprays hanging down,
+    each a dark thread with small sparse leaf clusters along it (`gl`, `gl2`: no outline), the sky showing through."""
+    rnd = random.Random(seed)
+    r0 = h * 0.018
+    top = (x + lean * h, y, z + h * 0.92)
+    gt.capsule((x, y, z - 1), top, r0, r0 * 0.4)
+    for k in range(6):
+        t = 0.08 + k * 0.13 + rnd.uniform(-0.03, 0.03)
+        px, pz = x + lean * h * t, z + h * 0.92 * t
+        gm.blob((px + rnd.uniform(-0.2, 0.2) * r0, y - r0 * 0.9, pz), (r0 * rnd.uniform(0.7, 1.1), 0.4, r0 * 0.28), p=2.4)
+    for k in range(9):                                   # the limbs: steep, arching over at their ends
+        u = 0.36 + 0.065 * k + rnd.uniform(-0.02, 0.02)
+        side = -1 if k % 2 else 1
+        b = (x + lean * h * u, y + rnd.uniform(-1, 1), z + h * 0.92 * u)
+        reach = h * rnd.uniform(0.1, 0.16) * (1.0 - 0.45 * (u - 0.36) / 0.56)
+        m = (b[0] + side * reach * 0.5, b[1], b[2] + h * 0.13)
+        e = (b[0] + side * reach, b[1], b[2] + h * rnd.uniform(0.1, 0.15))
+        gw.capsule(b, m, r0 * 0.3, r0 * 0.2)
+        gw.capsule(m, e, r0 * 0.2, r0 * 0.08)
+        for s in range(5):                               # twig sprays: out from the limb, then hanging
+            tt = 0.3 + 0.17 * s + rnd.uniform(-0.04, 0.04)
+            sx = m[0] + (e[0] - m[0]) * tt if tt > 0.5 else b[0] + (m[0] - b[0]) * tt * 2
+            sz = (m[2] + (e[2] - m[2]) * tt) if tt > 0.5 else b[2] + (m[2] - b[2]) * tt * 2
+            L = h * rnd.uniform(0.1, 0.22)
+            p1 = (sx + side * rnd.uniform(1.5, 3.5), y - 1.2, sz + rnd.uniform(0.5, 2.0))
+            p2 = (p1[0] + side * rnd.uniform(0.3, 1.5), y - 1.2, p1[2] - L)
+            gw.capsule((sx, y - 1.2, sz), p1, r0 * 0.07, r0 * 0.05)
+            gw.capsule(p1, p2, r0 * 0.05, r0 * 0.03)
+            for q in range(6):                           # small leaf clusters along the spray, sparse, of their own sizes
+                qq = rnd.uniform(0.05, 1.0)
+                lx = p1[0] + (p2[0] - p1[0]) * qq + rnd.uniform(-1.6, 1.6)
+                lz = p1[2] + (p2[2] - p1[2]) * qq
+                r_ = rnd.uniform(1.0, 2.2) * (1.0 - 0.35 * qq)
+                (gl if rnd.random() < 0.55 else gl2).blob((lx, y - 1.8, lz), (r_, 1.0, r_ * rnd.uniform(1.0, 1.5)), p=2.0, cuts=1)
+    kit.note_base("tree:birch", x, y, z, h)
+
+
+def _vg_spruce(gs_, gt, x, y, z, h, seed):
+    """(item 56 review round 1 nit: many near-identical cones) a spruce of its own make: its green from the given ones,
+    its width and its number of tiers its own, a few lopsided or thin-topped."""
+    rnd = random.Random(seed)
+    kit.spruce(gs_[rnd.randrange(len(gs_))], None, gt, x, y, h, h * rnd.uniform(0.17, 0.3), seed=seed, z=z, tiers=rnd.choice((3, 4, 4, 5, 6)),
+               snow=False)
 
 
 def _vg_portal(pt, tx, vy, dz, seed=0):
@@ -716,8 +931,9 @@ def _vg_portal(pt, tx, vy, dz, seed=0):
     rnd = random.Random(seed)
     gpo, gpo2 = pt.g(VG["stone_lt"], outline=0.5), pt.g(VG["stone"], outline=0.4)
     gv = pt.g(mixc(VG["stone_lt"], VG["cream"], 0.4), outline=0.3)
-    # the rock face of the cutting
-    kit.strata_cliff(pt, (0x6C6760, 0x5C5852), [(tx - 70, vy + 4), (tx - 30, vy - 2), (tx + 34, vy - 2), (tx + 60, vy + 6)], 30, dz - 8,
+    # the rock face of the cutting (item 56 review round 1 nit: it stood proud of the slope as a block) its ends sunk in
+    # the hill, which wraps round it
+    kit.strata_cliff(pt, (0x6C6760, 0x5C5852), [(tx - 70, vy + 10), (tx - 30, vy - 2), (tx + 34, vy - 2), (tx + 60, vy + 10)], 26, dz - 8,
                      [(14, 1.5), (10, 4.0), (16, -0.5), (12, 3.4)], seed=seed, outline=0.4, joint=(10.0, 24.0), cap=VG["forest"])
     r, sp = 16.0, dz + 20.0
     face = [(tx - 26, dz - 1), (tx - r, dz - 1), (tx - r, sp)] + [(tx - r * math.cos(math.pi * k / 12), sp + r * math.sin(math.pi * k / 12)) for k in range(1, 12)] + \
@@ -739,48 +955,116 @@ def _vg_portal(pt, tx, vy, dz, seed=0):
     _ = rnd
 
 
+def _vg_rims(pt, rnd):
+    """(item 56 review round 1 #1) The gorge's near rims in front of the viaduct: bedded rock falling in a V from both
+    abutments to the river, in columns of their own widths split by dark joints, each standing a little in or out, beds
+    dipping across them, a lit edge along the top where the sun catches the ledges, the darkest rock low in the gorge."""
+    tones = (0x4A4540, 0x3A3632, 0x58524A, 0x433E39, 0x514A43)
+    gj = pt.g(0x22201E, outline=0.0, highlight=False)
+    glit = pt.g(0x8A8276, outline=0.0, highlight=False)
+    gturf, gturf2 = pt.g(VG["forest"], outline=0.0), pt.g(VG["forest_dk"], outline=0.0)
+    x = VG_GORGE[0] - 16
+    k = 0
+    while x < VG_GORGE[1] + 16:
+        w = rnd.uniform(18, 42)
+        x1 = min(VG_GORGE[1] + 16, x + w)
+        # each column's top a ledge sloping toward the gorge less steeply than the rim: the rim breaks down into the
+        # gorge in steps of their own sizes
+        c = (VG_GORGE[0] + VG_GORGE[1]) / 2
+        za, zb_ = _vg_vtop(x), _vg_vtop(x1)
+        hi, lo = max(za, zb_), min(za, zb_)
+        k_ = rnd.uniform(0.25, 0.65)
+        j = rnd.uniform(-2.0, 4.0)
+        top_hi, top_lo = hi + j, lo + (hi - lo) * k_ + j
+        t0, t1 = (top_hi, top_lo) if za >= zb_ else (top_lo, top_hi)
+        if abs(c - (x + x1) / 2) < 26:
+            t0, t1 = za, zb_
+        yy = 306 + rnd.uniform(0, 6)
+        # the column's beds: layers of their own thickness and tone, dipping across it, each standing a little in or out
+        tilt = math.tan(math.radians(rnd.uniform(6, 16)))
+        za = -40.0
+        b_ = k
+        while za < max(t0, t1) - 0.5:
+            th = rnd.uniform(9, 20)
+            a0, a1 = za, za - (x1 - x) * tilt
+            c0, c1 = min(t0, a0 + th), min(t1, a1 + th)
+            if c0 > a0 + 0.5 or c1 > a1 + 0.5:
+                pt.g(tones[b_ % len(tones)], outline=0.4).slab([(x, a0), (x1, a1), (x1, max(a1, c1)), (x, max(a0, c0))], yy + rnd.uniform(-1.6, 1.6), 10)
+            za += th
+            b_ += rnd.choice((1, 2))
+        if min(t0, t1) > 70 and k % 3 != 1:          # turf and heather on the upper ledges, hanging over their edges
+            (gturf if k % 2 else gturf2).slab([(x - 0.6, t0 - rnd.uniform(3, 7)), (x1 + 0.6, t1 - rnd.uniform(3, 7)), (x1 + 0.6, t1 + 1.6),
+                                                (x - 0.6, t0 + 1.6)], yy - 1.0, 6.0)
+        else:
+            glit.slab([(x + 0.4, t0 - 2.6), (x1 - 0.4, t1 - 2.6), (x1 - 0.4, t1 + 0.4), (x + 0.4, t0 + 0.4)], yy - 0.6, 0.4)
+        gj.slab([(x - 1.1, -40), (x + 1.1, -40), (x + 1.1, t0 - 1), (x - 1.1, t0 - 1)], yy - 0.8, 0.4)
+        for q in range(2):                               # a cleft opening down the column's face
+            if rnd.random() < 0.5:
+                qx = x + (x1 - x) * rnd.uniform(0.3, 0.7)
+                qt = min(t0, t1) - rnd.uniform(4, 16)
+                gj.slab([(qx - 0.8, qt - rnd.uniform(20, 50)), (qx + 0.8, qt - rnd.uniform(20, 50)), (qx + 0.5, qt), (qx - 0.5, qt)], yy - 0.8, 0.4)
+        x, k = x1, k + 1
+
+
 def vg_far(st, P):
     pt = Parts()
     rnd = random.Random(53)
     dz = VG_DECK["z"]
     vy = VG_DECK["y"]
     gp, gp2, gt = pt.g(VG["pine"], outline=0.3), pt.g(VG["pine_dk"], outline=0.3), pt.g(VG["wood"], outline=0.0)
+    gp3 = pt.g(mixc(VG["pine"], VG["pine_lt"], 0.5), outline=0.3)
+    spr = (gp, gp2, gp2, gp3)
     gfo, gfo2 = pt.g(VG["forest"], outline=0.0), pt.g(VG["forest_dk"], outline=0.0)
     # (item 56: the gorge's rock warmer and darker than the viaduct's dressed stone, so the arches stand out against it)
     rocks = (0x625E58, 0x54504C, 0x6C6760)
     rocks_bk = (0x4A484C, 0x524F50, 0x444246)
     fx, fy, fz, drop = VG_FALL
-    # 1. the valley behind the gorge: two forested slopes meeting in a V, the river coming down between them in a
-    #    ribbon with white steps (item 56 #1: the waterfall had no river), into a cleft in the gorge's back wall
-    kit.hill(gfo2, 120, 660, -20, 340, 110, 262, seed=3, jag=0.06, p=2.2)
-    kit.hill(gfo2, 830, 670, -20, 350, 110, 250, seed=4, jag=0.06, p=2.2)
-    kit.hill(gfo, 250, 600, -30, 210, 80, 196, seed=5, jag=0.06, p=2.2)
-    kit.hill(gfo, 690, 610, -30, 210, 80, 186, seed=6, jag=0.06, p=2.2)
-    kit.hill(gfo2, fx + 10, 740, -20, 150, 90, 236, seed=7, jag=0.05, p=2.4)      # the shoulder the river comes down
-    Gv = kit.Ground(gfo, gfo2)
-    grv, grv2 = pt.g(VG["river"], outline=0.0), pt.g(VG["water"], outline=0.0, highlight=False)
-    pts_l, pts_r = [], []
-    for k in range(9):
-        u = k / 8
-        zc = fz + 4 + u * 64
-        cx_ = fx + 6 * math.sin(u * 7.0) + (u - 0.5) * 8
-        hw = 19 - 13 * u
-        pts_l.append((cx_ - hw, zc))
-        pts_r.append((cx_ + hw, zc))
-    grv.slab(pts_r + pts_l[::-1], fy + 110, 2)
-    for k, u in enumerate((0.2, 0.42, 0.66, 0.86)):
-        zc, hw = fz + 4 + u * 64, 19 - 13 * u
-        cx_ = fx + 6 * math.sin(u * 7.0) + (u - 0.5) * 8
-        grv2.slab([(cx_ - hw * 0.9, zc - 1.2), (cx_ + hw * 0.8, zc - 2.0), (cx_ + hw * 0.7, zc + 1.0), (cx_ - hw * 0.6, zc + 1.6)], fy + 108, 0.6)
-    for i in range(64):
-        x = rnd.uniform(-200, 1140)
-        if abs(x - fx) < 34:
+    # 1. the valley behind the gorge (item 56 review round 1 #2, #6): one soft sheet, the river's course cut into it,
+    #    the snow peak at its head; forest in belts along the slopes, bare rock and snow above them
+    grk, grk2 = pt.g(mixc(VG["mount"], VG["cliff"], 0.5), outline=0.0), pt.g(mixc(VG["cliff_dk"], VG["mount"], 0.3), outline=0.0)
+    gsn, gsn2 = pt.g(VG["snow"], outline=0.0, highlight=False), pt.g(mixc(VG["snow"], VG["mount"], 0.22), outline=0.0, highlight=False)
+    gcl, gcl2 = pt.g(0x3A4238, outline=0.0, highlight=False), pt.g(mixc(VG["forest"], 0xD8D8C8, 0.3), outline=0.0, highlight=False)
+
+    def vz(x, y):
+        return _vg_valley(x, y)[0]
+
+    def vpick(x, y):
+        z, d, rib, share = _vg_valley(x, y)
+        ax = _vg_course(y)
+        if y < 760 and d < 22 and y > fy + 6:
+            if d < 7:
+                return 6
+            return 7 if x > ax else 6
+        if share > 0.0:
+            if share > 0.86 or (share > 0.42 and rib < -0.05):
+                return 4 if rib < -0.45 or share > 0.86 else 5
+            if share > 0.18:
+                return 2 if rib > 0.0 else 3
+            if abs(x - _vg_course(760)) < 70 and y < 800:  # the snowfield at the peak's foot, where the river starts
+                return 4
+        return 1 if math.sin(z / 13.0 + x / 85.0) > 0.35 else 0
+
+    kit.terrain_split([gfo, gfo2, grk, grk2, gsn, gsn2, gcl, gcl2], -320, 1520, fy + 4, 1020, vz, vpick, step_x=7.0, step_y=7.0, skirt=30.0)
+    # the river in its cleft: from the snowfield under the head down to the gorge's lip, white where it steps down
+    grv, gfoam = pt.g(VG["water2"], outline=0.0, highlight=False), pt.g(0xEEF2F2, outline=0.0, highlight=False)
+    pts = [(_vg_course(fy + 6 + k * 8.0), fy + 6 + k * 8.0, k / 26) for k in range(27)]
+    kit._ribbon(grv, pts, lambda u: 7.0 - 3.6 * u, lambda x, y: vz(x, y), lift=0.6)
+    for k in range(2, 26, 4):
+        yy = fy + 6 + k * 8.0
+        seg = [(_vg_course(yy + s * 3.0), yy + s * 3.0, s / 2) for s in range(3)]
+        kit._ribbon(gfoam, seg, lambda u, k=k: 8.0 - 3.6 * k / 26, lambda x, y: vz(x, y), lift=0.9)
+    # trees along the cleft, then the forest on the slopes below the rock
+    for i in range(30):
+        yy = rnd.uniform(fy + 20, 740)
+        side = -1 if i % 2 else 1
+        x = _vg_course(yy) + side * rnd.uniform(24, 40)
+        _vg_spruce(spr, gt, x, yy, vz(x, yy) - 3, rnd.uniform(18, 30), 140 + i)
+    for i in range(110):
+        x, yy = rnd.uniform(-300, 1500), rnd.uniform(fy + 30, 770)
+        z, d, rib, share = _vg_valley(x, yy)
+        if d < 26 or share > 0.0:
             continue
-        y = rnd.uniform(560, 640)
-        z = Gv.z(x, y)
-        if z is None or z < 60:
-            continue
-        kit.spruce(gp if i % 3 else gp2, None, gt, x, y, rnd.uniform(24, 36), rnd.uniform(6, 9), seed=100 + i, z=z - 3, tiers=3, snow=False)
+        _vg_spruce(spr, gt, x, yy, z - 3, rnd.uniform(20, 34), 100 + i)
     # 2. the gorge (item 56 #2: smooth grey blobs): walls of bedded rock with joints, the side walls running back from in
     #    front of the viaduct to the back wall, the back wall cut by the waterfall's cleft; scree at their feet; the floor
     #    a river over gravel
@@ -805,37 +1089,30 @@ def vg_far(st, P):
     gfm = pt.g(0xEEF2F2, outline=0.0, highlight=False)
     for k, (dx, rx, rz) in enumerate(((-16, 10, 3.4), (-2, 14, 4.6), (13, 9, 3.0), (24, 6, 2.2), (-26, 6, 2.0))):
         gfm.blob((fx + dx, fy - 12 - k % 2 * 4, fz - drop + 2 + rz * 0.4), (rx, 8, rz), p=2.0, cuts=2)
-    # the gorge floor: gravel and the river running out toward the viewer under the arches
-    kit.plate(pt.g(mixc(VG["ballast"], VG["cliff_dk"], 0.4), outline=0.0), [(300, 300), (640, 300), (560, 548), (388, 548)], -10, -1)
-    kit.plate(pt.g(VG["river"], finish="gloss", outline=0.0), [(430, 300), (540, 300), (fx + 24, 540), (fx - 24, 540)], -10, 0.2)
+    # the gorge floor: gravel and the river running out toward the viewer under the arches, at the bottom of the V
+    kit.plate(pt.g(0x55524C, outline=0.0), [(300, 314), (640, 314), (560, 548), (388, 548)], -10, 1)
+    kit.plate(pt.g(VG["river"], finish="gloss", outline=0.0), [(446, 300), (482, 300), (fx + 24, 540), (fx - 24, 540)], -10, 2.2)
     gsc = pt.g(VG["cliff_dk"], outline=0.3)
     for k in range(16):
         side = -1 if k % 2 else 1
         u = rnd.uniform(0.1, 0.95)
         x = (300 + (392 - 300) * u + 10) if side < 0 else (712 - (712 - 552) * u - 10)
         yy = 300 + 248 * u
-        rock(gsc, (x, yy - 8, -3), (rnd.uniform(5, 10), 5, rnd.uniform(3, 6)), seed=520 + k, jag=0.22, p=2.6)
-    # 3. the near sides: forested hills up to the rims, the line along them
-    gfo3 = pt.g(mixc(VG["forest"], VG["forest_dk"], 0.3), outline=0.0)
-    kit.hill(gfo, VG_TUNNEL_X - 80, VG_DECK["y"] + 50, dz - 10, 130, 50, 96, seed=41, jag=0.08, p=2.4)   # the hill the line tunnels into
-    for x, rx, h, seed in ((-150, 300, 236, 21), (40, 180, 206, 22), (980, 280, 196, 23), (1270, 290, 214, 24)):
-        kit.hill(gfo, x, 400, -20, rx, 80, h, seed=seed, jag=0.05, p=2.4)
-    # the ledge the line runs on, either side of the gorge (it stood in the air over the slopes)
-    for k, (x, rx) in enumerate(((-230, 120), (-70, 110), (90, 128), (812, 120), (980, 130), (1160, 120), (1340, 130), (1500, 110))):
-        kit.hill(gfo3, x, 352, -20, rx, 36, dz + 16, seed=60 + k, jag=0.03, p=2.6)
-    Gn = kit.Ground(gfo, gfo3)
-    for i in range(84):
-        x, y = rnd.uniform(-280, 1480), rnd.uniform(400, 470)
-        if 170 < x < 760:
+        rock(gsc, (x, yy - 8, 0), (rnd.uniform(5, 10), 5, rnd.uniform(3, 6)), seed=520 + k, jag=0.22, p=2.6)
+    # 3. the near sides (item 56 review round 1 #6): one soft sheet, the line's ledge along it, forest above
+    kit.terrain_split([gfo, gfo2], -320, 1520, 240, fy + 8, _vg_near,
+                      lambda x, y: 1 if y > 390 and math.sin(x / 53.0 + 1.7 * math.sin(y / 41.0)) * math.sin(y / 29.0 + x / 97.0) > 0.3 else 0, step_x=8.0,
+                      step_y=6.0, skirt=170.0)
+    for i in range(90):
+        x, y = rnd.uniform(-280, 1480), rnd.uniform(384, 520)
+        z = _vg_near(x, y)
+        if z < 100:
             continue
-        z = Gn.z(x, y)
-        if z is None:
-            continue
-        kit.spruce(gp if i % 3 else gp2, None, gt, x, y, rnd.uniform(30, 48), rnd.uniform(8, 12), seed=300 + i, z=z - 3, tiers=3, snow=False)
+        _vg_spruce(spr, gt, x, y, z - 3, rnd.uniform(28, 50), 300 + i)
     # 4. the viaduct: tall stone piers founded on rock ledges in the gorge, two tiers of arches, a parapet; its ends built
-    #    into the gorge's rims (abutments in the rock)
+    #    into the gorge's rims (abutments in the rock); the near rims in front of its feet
     gs, gs2, gl = pt.g(VG["stone"], outline=0.5), pt.g(VG["stone_dk"], outline=0.5), pt.g(VG["stone_lt"], outline=0.4)
-    vx0, vx1 = 214.0, 712.0
+    vx0, vx1 = VG_GORGE
     n = 6
     span = (vx1 - vx0) / n
     pier = span * 0.24
@@ -849,8 +1126,9 @@ def vg_far(st, P):
         box(gs, (px, vy, (spring1 - 8) / 2), (pier / 2 * 1.18, 9, spring1 / 2 + 5), p=12, taper=(1.25, 1.0), cuts=1)
         box(gs2, (px, vy, (spring1 + spring2) / 2), (pier / 2, 8.6, (spring2 - spring1) / 2 + 1), p=12, cuts=1)
         box(gl, (px, vy - 0.6, spring1 + 1.2), (pier / 2 + 1.4, 9.6, 1.6), p=10, cuts=1)
-        if 0 < i < n:
-            box(gled, (px + rnd.uniform(-3, 3), vy + 1, -4), (pier * 0.95, 14, 6 + rnd.uniform(0, 3)), p=10, cuts=1, rot=(0, rnd.uniform(-4, 4), 0))
+        if 0 < i < n:                                   # the rock ledge each pier is founded on, on the rim's slope
+            zl = _vg_vtop(px)
+            box(gled, (px + rnd.uniform(-2, 2), vy - 12, zl + 1.5), (pier * 0.9, 9, 4.5), p=10, cuts=1, rot=(0, rnd.uniform(-3, 3), 0))
     for i in range(n):
         cx = vx0 + (i + 0.5) * span
         for (sp, top) in ((spring1, tier), (spring2, dz)):
@@ -865,6 +1143,10 @@ def vg_far(st, P):
     box(gl, ((vx0 + vx1) / 2, vy - 0.6, dz + 2), ((vx1 - vx0) / 2 + 4, 10, 2.4), p=10, cuts=1)
     box(gs2, ((vx0 + vx1) / 2, vy + 4, dz + 7.6), ((vx1 - vx0) / 2 + 2, 2.6, 3.6), p=10, cuts=1)
     st.mark("viaduct", "landmark", (vx0, vy - 10, 0), (vx1, vy + 10, dz + 12))
+    _vg_rims(pt, rnd)
+    for i in range(7):                                   # a few spruces on the rims' upper ledges
+        x = rnd.choice((rnd.uniform(222, 300), rnd.uniform(626, 704)))
+        _vg_spruce(spr, gt, x, 300, _vg_vtop(x) - 3, rnd.uniform(16, 26), 620 + i)
     # the track bed along the line, from the tunnel over the viaduct and on to the right
     tx = VG_TUNNEL_X
     gtr = pt.g(VG["iron_dk"], outline=0.0, highlight=False)
@@ -872,12 +1154,10 @@ def vg_far(st, P):
     box(pt.g(VG["ballast"], outline=0.0), (800 + tx / 2, vy - 2, dz + 1.6), (700 - tx / 2, 8, 2.4), p=4, cuts=1)
     # the tunnel: the hillside over the line on the left, a dressed portal in its rock face
     _vg_portal(pt, tx, vy, dz, seed=42)
-    Gt = kit.Ground(gfo)
     for i in range(9):
         x = tx - 130 + i * 24 + rnd.uniform(-6, 6)
-        z = Gt.z(x, vy + 52)
-        if z is not None:
-            kit.spruce(gp, None, gt, x, vy + 52, rnd.uniform(28, 40), 9, seed=600 + i, z=z - 3, tiers=3, snow=False)
+        z = _vg_near(x, vy + 52)
+        _vg_spruce(spr, gt, x, vy + 52, z - 3, rnd.uniform(28, 42), 600 + i)
     # 5. a linesman's hut on the right, telegraph poles along the line
     box(pt.g(VG["brick"], outline=0.5), (880, vy + 20, dz + 14), (18, 12, 14), p=12, cuts=1)
     kit.hip_roof(pt.g(VG["roof"], outline=0.5), 880, vy + 20, dz + 27.7, 36, 24, 13, oh=1.2)   # job 6: on its walls
@@ -896,34 +1176,84 @@ def vg_far(st, P):
     pt.flush(st)
 
 
+def vg_far_paint(arr, f, depth, normals):
+    """(item 56 review round 1 #5) The light on the ground plan: the viaduct, the gorge's rims and the portal in a
+    sunlit patch, cloud shadows on the valley's left slope and on the right-hand hills; the forms and the rock lit from
+    the upper left."""
+    from world.scenes import skypaint as sp
+    arr = sp.sun_shade(arr, normals, kl=0.14, ks=0.28)
+    return sp.ground_light(arr, f, shadows=[(120, 720, 420, 220), (1240, 470, 440, 160), (900, 980, 300, 160)],
+                           lights=[(450, 348, 600, 34), (560, 760, 200, 160)], top=260, bottom=1300, shade=0x2C3A34, sun=0xFFF2D8,
+                           ks=0.5, kl=0.16, seed=31, depth=depth)
+
+
+vg_far_paint.wants_depth = True
+vg_far_paint.wants_normals = True
+
+
+def vg_mid_paint(arr, f, normals):
+    """(item 56 review round 1 #5) The near bank lit from the upper left, the right-hand trees under a cloud's shadow."""
+    from world.scenes import skypaint as sp
+    arr = sp.sun_shade(arr, normals, kl=0.12, ks=0.24)
+    return sp.ground_light(arr, f, shadows=[(1260, 0, 300, 0)], columns=True, ks=0.18, seed=19)
+
+
+vg_mid_paint.wants_normals = True
+
+
+def _vg_bank_z(x, y):
+    """(item 56 review round 1 #4: fifteen cushions at even steps) The near bank as one sheet: a gently rolling top,
+    falling to the lane in front; (#1) it dips where the gorge's river runs out toward the camera, so the gorge floor
+    shows between the signal box and the water tower."""
+    z = 44.0 + 2.2 * math.sin(x * 0.011 + 0.7) + 1.4 * math.sin(x * 0.029 + 2.1) + 0.8 * math.sin(x * 0.07) - max(0.0, -y) * 0.3
+    cx, hw, dep = VG_DIP
+    t = math.exp(-((x - cx) / hw) ** 4)
+    return z - dep * t
+
+
 def vg_mid(st, P):
     pt = Parts()
     rnd = random.Random(59)
-    # the grassy bank
+    # the grassy bank (item 56 review round 1 #4) one continuous sheet
     g = pt.g(VG["grass"], outline=0.0)
     for i in range(15):
-        x = -300 + i * 130
-        rock(g, (x, 80, 8), (96, 60, 40 + rnd.uniform(0, 10)), seed=i, jag=0.05, p=2.4)
+        rnd.uniform(0, 10)                               # (the draws the cushions took, so what follows keeps its place)
+    kit.terrain(g, -320, 1520, -20, 140, _vg_bank_z, step_x=8.0, step_y=6.0, skirt=40.0)
     G = kit.Ground(g)
+    # the river running out of the gorge through the dip, over stones
+    cx, hw, dep = VG_DIP
+    grv = pt.g(mixc(VG["river"], 0x3E5258, 0.45), outline=0.0, highlight=False)
+    kit._ribbon(grv, [(cx + 6 * math.sin(k * 0.5), 140 - k * 10.0, k / 16) for k in range(17)], lambda u: 12.0 + 14.0 * u, _vg_bank_z, lift=0.4)
+    gst = pt.g(VG["stone_dk"], outline=0.4)
+    for k in range(7):
+        sx, sy = cx + rnd.uniform(-22, 22), rnd.uniform(0, 120)
+        rock(gst, (sx, sy, _vg_bank_z(sx, sy) - 1), (rnd.uniform(3, 6), 3, rnd.uniform(2, 3.4)), seed=1200 + k, jag=0.2)
     gg = pt.g(VG["grass_dk"], finish="hair", outline=0.3)
     for (x, y) in kit.scatter(-250, 1450, 34, 46, 24, seed=1001, clusters=8, gap=16):
+        if abs(x - cx) < hw + 10:
+            continue
         kit.round_bush(gg, x, y, rnd.uniform(4, 8), seed=1000 + int(x), z=G.at(x, y, 40.0) - 2, flat=0.42)
-    # pines in clusters
+    # pines in clusters (item 56 review round 1 nit: each its own height, width and tiers)
     gp, gp2, gt = pt.g(VG["pine"], outline=0.5), pt.g(VG["pine_dk"], outline=0.5), pt.g(VG["wood"], outline=0.4)
-    for i, (x, h) in enumerate(((-220, 170), (-176, 136), (-120, 186), (140, 150), (180, 120), (790, 160), (1110, 160), (1160, 190), (1380, 170),
-                                (1430, 138))):
-        kit.spruce(gp if i % 2 else gp2, None, gt, x, 66 + (i % 3) * 8, h, h * 0.2, seed=700 + i, z=G.at(x, 66 + (i % 3) * 8, 40.0) - 3, tiers=4, snow=False)
+    gp3 = pt.g(mixc(VG["pine"], VG["pine_lt"], 0.45), outline=0.5)
+    for i, (x, h) in enumerate(((-220, 170), (-176, 126), (-120, 196), (140, 150), (180, 104), (790, 168), (1110, 150), (1160, 200), (1380, 176),
+                                (1430, 130))):
+        yy = 66 + (i % 3) * 8
+        _vg_spruce((gp, gp2, gp3), gt, x, yy, G.at(x, yy, 40.0) - 3, h, 700 + i)
     glr = pt.g(mixc(VG["pine_lt"], VG["grass"], 0.35), outline=0.5)
     for i, (x, h) in enumerate(((716, 122),)):      # a larch: slim, light, many short tiers
         kit.spruce(glr, None, gt, x, 72, h, h * 0.15, seed=760 + i, z=G.at(x, 72, 40.0) - 3, tiers=6, snow=False)
-    gbc, gbc2, gbt, gbm = pt.g(mixc(VG["grass"], VG["pine_lt"], 0.5), outline=0.4), pt.g(VG["grass"], outline=0.4), pt.g(0xD8D4CA, outline=0.4), \
-        pt.g(0x45433F, outline=0.0)
-    kit.birch(gbc, gbc2, gbt, gbm, 1214, 64, 120, 40, seed=731, z=G.at(1214, 64, 40.0) - 3, lean=0.05)
-    kit.birch(gbc2, gbc, gbt, gbm, 1236, 72, 92, 32, seed=732, z=G.at(1236, 72, 40.0) - 3, lean=-0.07)
+    gbt, gbm = pt.g(0xD8D4CA, outline=0.4), pt.g(0x45433F, outline=0.0)
+    gbw = pt.g(0x4E4640, outline=0.0, highlight=False)
+    gbl, gbl2 = pt.g(mixc(VG["grass"], VG["pine_lt"], 0.5), outline=0.0, highlight=False), pt.g(mixc(VG["grass"], 0xC8D088, 0.25), outline=0.0,
+                                                                                                    highlight=False)
+    _vg_birch(gbt, gbm, gbw, gbl, gbl2, 1214, 64, G.at(1214, 64, 40.0) - 2, 130, seed=731, lean=0.04)
+    _vg_birch(gbt, gbm, gbw, gbl2, gbl, 1240, 72, G.at(1240, 72, 40.0) - 2, 100, seed=732, lean=-0.06)
     # the Scots pine at the bank's front (item 56 #5)
-    gsc, gsc2 = pt.g(VG["pine_dk"], outline=0.5), pt.g(mixc(VG["pine"], VG["pine_lt"], 0.4), outline=0.4)
+    gsc, gsc2 = pt.g(VG["pine_dk"], outline=0.0, highlight=False), pt.g(mixc(VG["pine"], VG["pine_lt"], 0.4), outline=0.0, highlight=False)
+    gnd = pt.g(mixc(VG["pine_dk"], 0x2A3428, 0.4), outline=0.0, highlight=False)
     gbk, gbk2 = pt.g(0x6A564A, outline=0.5), pt.g(0x8E6A58, outline=0.5)
-    _vg_scots_pine(gbk, gbk2, gsc, gsc2, 930, 40, G.at(930, 40, 38.0) - 2, 250, seed=741)
+    _vg_scots_pine(gbk, gbk2, gsc, gsc2, gnd, 930, 40, G.at(930, 40, 38.0) - 2, 250, seed=741)
     st.mark("pine", "near", (870, 30, 150), (1000, 50, 290))
     # the signal box (x 330; item 56 #4: a skewed pyramid over three black squares that read as eyes): a brick locking
     # room, a timber cabin with a continuous band of framed windows with glazing bars, a hipped slate roof square on
@@ -1510,7 +1840,8 @@ SCENES = {
                      paint={"back": skies.iron, "far": far_paint, "mid": mid_paint}),
     "viaduct_gorge": Scene("industrial", "viaduct_gorge", VG_PAL, vg_far, vg_mid, back=vg_back, sky=VG_SKY, props=vg_props,
                            hints={"celestial": "keep", "weather": "ground", "skyGrade": 0.5}, ground="earth",
-                           look={"far": (0.12, 0.05, 0.12)}),
+                           look={"far": (0.12, 0.05, 0.12)},
+                           paint={"back": vg_sky, "far": vg_far_paint, "mid": vg_mid_paint}),
     "zeppelin_docks": Scene("industrial", "zeppelin_docks", ZD_PAL, zd_far, zd_mid, back=zd_back, sky=ZD_SKY, props=zd_props,
                             hints={"celestial": "keep", "weather": "ground", "skyGrade": 0.5}, ground="earth",
                             # job 5: less haze (the hangars' iron and the brick keep their colour)

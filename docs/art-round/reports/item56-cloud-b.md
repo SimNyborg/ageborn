@@ -287,6 +287,7 @@ screens. The stones are still rounded rectangles at close range (crisper than be
 | 1 and 1b | Castle Hills (`medieval.classic`) | Art: item 56, Castle Hills: REVIEW round 1 fixes |
 | 1 | Harbour Town (`medieval.harbour_town`) | Art: item 56, Harbour Town: REVIEW round 1 fixes |
 | 1 | Misty Moor (`medieval.misty_moor`) | Art: item 56, Misty Moor: REVIEW round 1 fixes |
+| 1 | Viaduct Gorge (`industrial.viaduct_gorge`) | Art: item 56, Viaduct Gorge: REVIEW round 1 fixes |
 
 ### Castle Hills, REVIEW round 1 and 1b
 
@@ -386,3 +387,40 @@ B; mid colour rule 0.12%.
 
 **What is missing.** The hawthorn's sheared crown is heavy and a little boxy at desktop; the break's edges show soft
 WebP banding on the back strip.
+
+### Viaduct Gorge, REVIEW round 1
+
+1. **The gorge.** The ground now falls from both abutments in a V to the river (`_vg_vtop`). In front of the piers
+   stand the gorge's near rims (`_vg_rims`): columns of bedded rock of their own widths, each bed its own thickness and
+   tone, dipping across the column and standing in or out, dark joints and clefts, turf on the upper ledges. Their tops
+   step down into the gorge as ledges. Each pier is founded on a rock ledge on that slope, so the piers grow taller
+   toward the middle. The gorge floor and the river lie at the bottom of the V, behind the rims. The mid bank dips where
+   the river runs out (`VG_DIP`, mid x 436-544, with a stream over stones), so at phone M and on desktop the falls, the
+   plunge pool and the V's foot show below the signal box's ground. The value board shows the pale viaduct on the dark
+   rock.
+2. **The waterfall's source.** The valley behind the gorge is one soft ground sheet (`_vg_valley`): its floor climbs
+   to a ribbed snow peak at its head (`VG_HEAD`, with a lower shoulder) and a snowfield at the peak's foot. The river's
+   cleft is cut into the sheet as a narrow V, its sun-side wall lit; the water runs in it with white steps, spruces
+   along both sides, and drops into the gorge's back wall.
+3. **Trees.** The Scots pine's clumps are flat clouds of needle tufts, dark below and lit on top, with a broken flat
+   top, a ragged edge and tufts bristling from their ends. Some are dense and some thin with sky between the masses. The
+   clump groups have no outline and no gloss. The birches (`_vg_birch`) have a narrow open crown: steep limbs arching
+   over, twig sprays hanging from them with small sparse leaf clusters.
+4. **The bank.** One `kit.terrain` sheet (`_vg_bank_z`) with a gently rolling top in place of the fifteen cushions.
+5. **Sky and light.** `clouds` is 0. `vg_sky` paints cumulus building over the high massifs, with flat bases at their
+   own heights and smaller clouds lower toward the horizon, torn wisps, and one cloud's shadow on the right massif.
+   `vg_far_paint` lights the forms from the side (`sun_shade`), puts the viaduct in a sunlit patch and lays cloud
+   shadows on the valley's left slope and the right-hand hills (`ground_light` with depth). `vg_mid_paint` lights the
+   bank and shades the right-hand trees.
+6. **Landforms.** The faceted `kit.hill` blobs are gone. The valley, the gorge's near sides and the line's ledge are
+   soft ground sheets with shoulders and saddles, forest in belts along the slopes. The back range (`vg_back`) is one
+   sheet of ribbed massifs with shoulders and saddles, the snow lying in the gullies between the rock ribs.
+
+**Nits.** The hill wraps round the tunnel's cutting, which comes down to the ledge east of the portal, and the line runs
+on its ledge from the bore to the viaduct. Spruces each have their own green, width and number of tiers (`_vg_spruce`).
+
+**Budget.** Total 107.3 KB of 110 KB (far 35.8 KB, mid 48.1 KB at the mid budget's quality steps); `layers.json`
+2059 B; mid colour rule 0.04%.
+
+**What is missing.** The snow on the head peak follows the ground sheet's 7 lu grid, so its edges are stepped at
+desktop 2x. At phone L the signal box still stands in front of the viaduct's middle (the fit guard passes).

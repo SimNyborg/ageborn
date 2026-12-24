@@ -228,14 +228,14 @@
    "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 7156,
-   "far.webp": 26884,
-   "layers.json": 2061,
-   "mid.webp": 47938,
+   "back.webp": 12394,
+   "far.webp": 35832,
+   "layers.json": 2059,
+   "mid.webp": 48060,
    "props.webp": 4234,
-   "thumb.webp": 5214
+   "thumb.webp": 7306
   },
-  "total": 93487
+  "total": 109885
  },
  "industrial.zeppelin_docks": {
   "rule": {
