@@ -159,12 +159,15 @@ describe('the sound registry covers every sound the game names (F1-AUDIO)', () =
     for (const key of Object.keys(beats)) expect(standIns.has(ev[key]?.sound ?? ''), key).toBe(false);
   });
 
-  it('gives every drop 1 cue a recorded file and a ZzFX fallback, and every drop 2 cue its fallback group', () => {
+  it('gives every drop 1 and drop 2 cue a recorded file and a ZzFX fallback', () => {
     for (const id of SIGNATURE_SOUND_IDS) {
       expect(Object.hasOwn(sounds, id), id).toBe(true);
       expect(sfxFiles.entries[id], id).toBe(RECORDED_SFX_FILES[id]);
       expect(sounds[id]!.group, id).toBe('signatures');
     }
-    for (const id of SIGNATURE2_SOUND_IDS) expect(sounds[id]!.group, id).toBe('signatures2');
+    for (const id of SIGNATURE2_SOUND_IDS) {
+      expect(sounds[id]!.group, id).toBe('signatures2');
+      expect(sfxFiles.entries[id], id).toBe(RECORDED_SFX_FILES[id]);
+    }
   });
 });

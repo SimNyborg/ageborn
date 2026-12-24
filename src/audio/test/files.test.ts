@@ -84,10 +84,8 @@ describe('generated audio assets', () => {
     ]);
     // the shipped manifest: the rendered sheets (`assets.gen.ts`) and the recorded ones (`recorded.gen.ts`, drop 1's cues)
     const { sheets, entries } = sfxFiles;
-    // AUDIO-2: drop 2's cues play their ZzFX fallbacks until their recorded sheet lands (d2-audio, before its merge)
-    const pending = new Set<string>(RECORDED_SFX_SHEETS['signatures2'] ? [] : SIGNATURE2_SOUND_IDS);
-    expect(Object.keys(entries).sort()).toEqual([...SOUND_IDS].filter((id) => (!zzfxOnly.has(id) || entries[id]) && !pending.has(id)).sort());
-    expect(Object.keys(sheets).sort()).toEqual([...SOUND_GROUPS].filter((g) => g !== 'signatures2' || pending.size === 0).sort());
+    expect(Object.keys(entries).sort()).toEqual([...SOUND_IDS].filter((id) => !zzfxOnly.has(id) || entries[id]).sort());
+    expect(Object.keys(sheets).sort()).toEqual([...SOUND_GROUPS].sort());
     // a group comes from one source: no id is both rendered and recorded
     for (const id of Object.keys(RECORDED_SFX_FILES)) expect(Object.hasOwn(SFX_FILES, id), id).toBe(false);
     for (const g of Object.keys(RECORDED_SFX_SHEETS)) expect(Object.hasOwn(SFX_SHEETS, g), g).toBe(false);
@@ -124,6 +122,22 @@ describe('generated audio assets', () => {
     expect(sheet.bytes).toBeLessThan(260 * 1024);
   });
 
+  it('records every signatures drop 2 cue, three variants each, in its own sheet (AUDIO-2)', () => {
+    expect(SIGNATURE2_SOUND_IDS).toHaveLength(20);
+    expect(Object.keys(RECORDED_SFX_FILES).filter((id) => RECORDED_SFX_FILES[id]!.sheet === 'signatures2').sort()).toEqual([...SIGNATURE2_SOUND_IDS].sort());
+    for (const id of SIGNATURE2_SOUND_IDS) {
+      const e = RECORDED_SFX_FILES[id]!;
+      expect(e.variants, id).toHaveLength(3);
+      // a tell is short: the War Cry and the gate's 1.5 s warning the longest, a run-up or the rumble about 1.2 s
+      const longest = Math.max(...e.variants.map(([, d]) => d));
+      expect(longest, id).toBeLessThanOrEqual(/^(warcry_|surface_crack)/.test(id) ? 1.75 : /^(charge_rise|tunnel_rumble)/.test(id) ? 1.25 : 0.95);
+    }
+    const sheet = RECORDED_SFX_SHEETS.signatures2!;
+    expect(sheet.src).toMatch(/^audio\/sfx-rec\/signatures2\.[0-9a-f]{8}\.ogg$/);
+    // drop 2 is not live: its sheet loads on the first drop-2 cue (service.ts, not a boot sheet)
+    expect(sheet.bytes).toBeLessThan(260 * 1024);
+  });
+
   it('keeps timed sounds at their designed length (evolve riser 2.5 s, telegraph 1.0 s)', () => {
     expect(SFX_FILES.evolve_riser!.variants[0]![1]).toBeCloseTo(2.5, 2);
     expect(SFX_FILES.power_telegraph!.variants[0]![1]).toBeCloseTo(1.0, 2);
@@ -153,9 +167,9 @@ describe('generated audio assets', () => {
     // 3.5 MiB for the W5 Industrial and W6 Modern waves (each age sheet still loads only with its age).
     // The combat sound pass (queue item 38, A7) added about 131 KB: 96 KB to the battle sheet (the ambience
     // loop, the kill accent, material layers, falls, the clash, the landing) and 34 KB to the match sheet
-    // (the huge bodies' deaths and fall): 3.75 MiB. Signatures drop 1 (F1-AUDIO) adds its recorded sheet, about 210 KB:
-    // 4 MiB.
-    expect(sfxBytes).toBeLessThan(4 * 1024 * 1024);
+    // (the huge bodies' deaths and fall): 3.75 MiB. Signatures drop 1 (F1-AUDIO) adds its recorded sheet, about 210 KB,
+    // and drop 2 (AUDIO-2) its own, about 215 KB, which loads only on a drop-2 cue: 4.25 MiB.
+    expect(sfxBytes).toBeLessThan(4.25 * 1024 * 1024);
     // The battle sheet loads at every unlock: keep it small (B16, A7's +150 KB budget).
     expect(SFX_SHEETS.battle!.bytes).toBeLessThan(330 * 1024);
   });
