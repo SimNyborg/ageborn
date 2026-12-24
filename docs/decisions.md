@@ -4075,3 +4075,23 @@ Report: `docs/signatures/reports/d2-art.md`. This adds to the ART-2 entry above.
 - **Bytes.** The Carbineer's `square` adds +29.6 KB (1x) and +105.5 KB (HD) of PNG, and +0.26 M decoded HD pixels.
   The Industrial damage bundle grows 0.2 KB gzip. Every other frame of the Carbineer is pixel for pixel as before.
 - **`stomp_walk` waits (coordinator)** until the view plays it.
+
+## Signatures drop 2, ART-2: drop-only poses in their own sheets (Track SIG-ART; 2026-12-24)
+
+Report: `docs/signatures/reports/d2-art.md`, section "Drop-only pose sheets". The coordinator approved the design.
+
+- **Frames only a signature drop plays cost live players nothing (coordinator).** The signature and formation poses
+  and their aimed variants move out of the extras sheet into pose sheets: `<slug>.sig<N>.x` (and `.x.hd`) for the drop
+  that owns them, `<slug>.sig.x` for poses no drop owns yet. The game loads a pose sheet only on content that carries
+  its drop (`ArtProviderOptions.signatureDrop`, set by the app from the built content), or on a pose's first use (a dev
+  page, a showcase). A live battle loads none.
+- **One mechanism for every drop.** `art/blender/pose_drops.gen.json` names the owning drop: the first drop that gives
+  the unit a signature, with a per-clip list for a pose a later drop adds. It is generated from the content and checked
+  by `tests/integrity/poseDrops.test.ts`. The pipeline files new renders by it; `art/blender/split_pose_sheets.py`
+  re-files installed sheets without a render, pixel for pixel, when the table changes.
+- **Poses no drop owns load on first use only (coordinator).** The split tool moves them once a drop claims them.
+- **The damage bundles keep their pose rows (coordinator):** 9.6 KB gzip over eight ages, not worth a second mechanism.
+- **The gate is the content's drop number (coordinator),** not a unit's signature fields: those would load a later
+  drop's poses (a future Overrun walk) into an earlier drop's battles.
+- **What it saves.** On the 38 sheets with poses, live battles load 34% fewer extras-sheet pixels (HD 87.1 to 57.3 M),
+  about 4.5 MB less HD PNG and 1.6 MB less 1x PNG. A drop battle loads about what it did before.

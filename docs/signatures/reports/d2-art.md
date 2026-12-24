@@ -47,6 +47,13 @@ re-dealt faces and Q5 stills, drop 2's sim and VIEW-2's tells). Scratch `S/d2-ar
   real sim at phone and desktop size. **Done**: everything is in the commit that carries this entry.
 - 08:55 UTC: the coordinator's next requirement: drop-only frames must cost live players nothing (Open 5). The design
   and an estimate go to the coordinator first.
+- 09:20 UTC: the coordinator's go, as designed: (a) poses no drop owns go to `<slug>.sig.x` and load on first use only;
+  (b) the damage bundles' pose rows stay; (c) gate by the content's drop number. Leave for `atlas.ts`, `provider.ts`,
+  `sheetBudget.ts`, `render/matchArt.ts` and `app/services.ts`; each runtime change in its own commit with tests;
+  every cross-track hunk listed; three proofs at the end.
+- 09:40 to 10:00 UTC: the runtime in three commits (b1c9152 the atlas tier, 9ed47e1 the provider and the memory plan,
+  ef5dcde the app). 10:30 UTC: the pipeline, the split tool and the installed sheets split (8bb7331). 10:35 UTC on:
+  the proofs (section "Drop-only pose sheets").
 
 ## For FACES: no core sheet or idle frame changed
 
@@ -56,7 +63,8 @@ extras sheets and the damage bundles), so FACES' faces and every idle frame are 
 `build()`, `_idle()`, the walk, the hit, the die and the attack poses are unchanged (an AST comparison against
 b1349a3: only the pose clips' functions, their tables and `clips()` changed), so card stills rendered from today's
 idle poses come out as before. The Carbineer's re-render for its Square (2026-12-24) keeps this: its core sheets are
-byte for byte, and every extras frame but the five new `square` frames is pixel for pixel as in 6318554.
+byte for byte, and every extras frame but the five new `square` frames is pixel for pixel as in 6318554. The split of
+the poses into their pose sheets (8bb7331) touches no core sheet: it re-files extras frames only, pixel for pixel.
 
 ## Survey (2026-12-23, orch-check b1349a3)
 
@@ -135,6 +143,33 @@ The `atlas.ts` hunks, all on the visuals side:
 - `CUT_IN_POSES` (`burrow`, `surface`, `hop_back`): drop 2's one-shot poses that start their own motion cut straight
   in, as an attack does. The walk's dissolve showed a ghost of the last walk frame over them: a Sapper surfacing from
   its hidden walk underground stood up for about 100 ms before it burst out (seen at game scale on the `tunnel` scene).
+
+### The drop-only pose sheets (2026-12-24): every cross-track hunk
+
+The coordinator granted `atlas.ts`, `provider.ts`, `sheetBudget.ts`, `render/matchArt.ts` and `app/services.ts`
+(`matchArt.ts` needed no change: the provider's memory plan knows the drop). Runtime commits: b1c9152, 9ed47e1, ef5dcde;
+the art side: 8bb7331.
+
+| File | Owner | Hunk |
+|---|---|---|
+| `src/visuals/adapters/atlas.ts` | visuals | `AtlasOptions.signatureDrop` and `poseSheets`; `PoseSheet`, `poseSheetUrl`; `SheetSet.poses`; `loadExtras` loads the pose sheets the drop owns after the extras sheet (an aimed pose clip no longer triggers the extras sheet); `fetchSheet` (HD, falling back to 1x), `mergeLoaded` (the merged sheet keeps every file's frame names, so a pose frame can name an extras frame), `trackExtras` (unloads, leases and the HD switch wait for pose loads), `wantPose` (first use); `unloadNow` forgets the pose loads; `createUnit` hands the view `wantPose`. The view: `AtlasUnitOptions.wantPose`, `hasPose` and `setPoses` ask for a missing pose's sheet once (`askedPoses`, cleared by `swapSheet`), `posesArrived` takes the pose once it merged |
+| `src/visuals/provider.ts` | visuals | `ArtProviderOptions.signatureDrop`, the public `signatureDrop`, passed to the adapter with `poseSheets: poseSheetsFor`; the memory plan's `unitSheetBytes(source, this.signatureDrop)` |
+| `src/visuals/sheetBudget.ts` | visuals (memory governor) | `unitSheetBytes(source, drop, tables)`: a sheet's pose sheets count for drops up to `drop` (none on live) |
+| `src/visuals/manifest.units.ts` | visuals (this track's entries) | `SheetClipSummary.sheet`; `poseSheetsOf`, `buildPoseSheets`, `poseSheetsFor` |
+| `src/visuals/unitSheetPixels.gen.ts`, `src/visuals/test/unitSheetPixels.test.ts` | visuals (memory governor) | the new `SIG_SHEET_PIXELS` table, generated with the unit table |
+| `src/app/services.ts` | app | `ArtOptions.signatureDrop`; the real art factory passes it; `buildServices` gives every art provider the built content's drop (`LIVE_SIGNATURE_DROP`, a preview's drop, the live drop when a preview asks for a drop the build lacks, 0 on fake content) |
+| `src/visuals/test/unitSheets.test.ts` | visuals | a pose sheet (`<slug>.sig<N>.x.json`) belongs to its core sheet as an extras sheet does |
+| `tests/integrity/aimData.test.ts` | AIM / CONTENT | reads the pose sheets with the extras sheet (the kneeling shot's aim data) |
+| `tests/integrity/damageBundles.test.ts` | DATA (W0) | reads the pose sheets with the extras sheet (the bundle keeps the poses' rows) |
+| `art/blender/ageborn_art/pipeline.py` | art pipeline | the pack step files each pose into its pose sheet (`_check_reuse`: a pose frame may name a core or extras frame, never the other way round) |
+| `art/blender/ageborn_art/look.py` | art pipeline (W0) | the colour rule reads the pose sheets; their pixels are reported with the poses, outside the +2% |
+| `art/blender/ageborn_art/aimdata.py` | AIM (item 44) | the JSON-only aim rewrite covers the pose sheets |
+| `art/blender/render_all.py` | art pipeline | install copies the pose sheets (and removes stale ones); skin parity compares them |
+| `art/blender/anchors_only.py` | art pipeline (W0) | its self-check reads the pose sheets with the extras sheet |
+| `art/blender/check_timing.mjs` | art pipeline (W0) | its aim checks read the pose sheets |
+| `art/blender/gen_unit_manifest.mjs` | art pipeline | pose sheets in the summaries (`sheet`), in the skin pairs, and a pose left in an extras sheet fails the run |
+| new: `art/blender/ageborn_art/pose_sheets.py`, `art/blender/split_pose_sheets.py`, `art/blender/pose_drops.gen.json`, `tests/integrity/poseDrops.test.ts`, `src/visuals/test/poseSheets.test.ts`, `src/app/test/artDrop.test.ts` | this track | the rule, the split tool, the owner table and the tests |
+| `src/visuals/test/kneelShot.test.ts`, `src/visuals/test/poseClipsManifest.test.ts` | this track | read the installed poses from the pose sheets |
 
 ## Game scale (`?dev=1&sig=2`)
 
@@ -281,6 +316,21 @@ and MOT judge the clip at game scale (the boards, the strips and the sigfx captu
   clean; `gen_unit_manifest.mjs --check` up to date; the pixel table regenerated.
 - The full run on the final tree (with `orch-check` 459fd75 merged): `tests/integrity`, `src/visuals` and
   `src/render`, 110 files, 5,014 passed and 1 skipped, no failures (round 8 fixed the two above).
+- The drop-only pose sheets (2026-12-24): `src/visuals/test/poseSheets.test.ts` (a live battle loads the core and
+  extras sheets only; an aimed pose clip is no reason to load the extras sheet; drop 2's content loads the drop-1 and
+  drop-2 pose sheets after the extras sheet and never the unowned one, and a pose frame that names an extras frame
+  resolves; HD with its fallback; a pose's first use loads its sheet and the view takes the pose; an adapter without
+  pose sheets asks for none; a sheet that unloads lets go of its pose sheets and loads them again with it; summaries
+  to pose sheets; the memory plan by drop; the provider's wiring), `src/app/test/artDrop.test.ts` (the provider gets
+  the built content's drop: live, a preview's, a missing drop's fallback), `tests/integrity/poseDrops.test.ts` (the
+  owner table follows the content; no extras sheet holds a pose and each pose sits in its drop's sheet) and the pose
+  table in `unitSheetPixels.test.ts`. The tests that read installed poses read them from the pose sheets
+  (`kneelShot`, `poseClipsManifest`, `unitSheets`, `aimData`, `damageBundles`; only where the frames live changed).
+  `tests/integrity`, `src/visuals` and `src/render` after the split: 112 files, 5,025 passed and 1 skipped; three files
+  timed out at the machine's load of 30 (`animator`, `hard-rules`, and `damageBundles` before it read the pose sheets)
+  and pass alone. `src/app` passes (three sim-heavy files time out at that load and pass with longer timeouts).
+  typecheck and eslint clean; `gen_unit_manifest.mjs --check` up to date; `check_timing.mjs` unchanged against HEAD
+  (888 sheet files, aim data well formed on 850 clips, as before the split).
 
 ## Evidence (scratchpad `S/d2-art/`)
 
@@ -293,54 +343,64 @@ and MOT judge the clip at game scale (the boards, the strips and the sigfx captu
   `carb_sq_compare.png`, the Carbineer's Square hip-braced and shouldered).
 - `evidence/ind3_board.png`: the Carbineer's Square at game scale (beside the guard, against a charging Steam Golem,
   beside the Fusiliers' Square); `judge3/`: the real-sim captures of it, phone and desktop.
+- Drop-only pose sheets: `tools/split_proof.py` (the independent proof of the split), `e2e/` (the network proof spec,
+  its config and `net_*.json` results; `mem_runs.sh` for memory.spec before and after), `logs/mem_*.log`, `judge4/`
+  (drop-1 and drop-2 poses at game scale on the sigfx page, with the pose files it requested).
 
-## Proposal: drop-only frames out of the live sheets (2026-12-24, waits for the coordinator)
+## Drop-only pose sheets (2026-12-24)
 
-The coordinator's requirement: frames that only a signature drop can play must cost live players nothing. Today every
-pose clip rides in its unit's extras sheet (`.x`), which live battles load for attack B and the aimed shots.
+The coordinator's requirement: frames that only a signature drop can play must cost live players nothing. Every pose
+clip rode in its unit's extras sheet (`.x`), which live battles load for attack B and the aimed shots. The design went
+to the coordinator first (estimate about 12 hours, no Blender) and was approved as designed, with three decisions: (a)
+poses no drop owns yet go to `<slug>.sig.x` and load only on first use, and the split tool re-files them once a drop
+claims them; (b) the damage bundles' 9.6 KB gzip of pose rows stays; (c) the gate is the content's drop number.
 
-**What live players pay now** (measured on the installed sheets). 35 extras sheets (units and skins; each 1x and HD)
-carry pose clips (`POSE_CLIPS` and the kneeling shot's aimed variants). Their own frames (not shared with a live clip)
-are 4.3 M of 21.8 M sheet pixels at 1x and 17.0 M of 83.3 M at HD: by area about 1.1 MB of 1x PNG and 3.0 MB of HD
-PNG, and while a unit is held its share of decoded memory (a third of the Fusilier's HD extras, about 6 MB RGBA; half
-of the Legion's). The damage bundles carry 9.6 KB gzip of pose rows over the eight ages. Of the 35 sheets, 16 hold
-drop 1's poses, 12 drop 2's, and 7 poses that no drop plays yet (Crystal Guard, Graviton Halberdier, Hover Tank,
-Barrier Trooper, Sandbag Carrier, Tankette and its Tin Tankette).
+**How it works.**
 
-**One mechanism for every drop:**
+1. *Which drop owns a pose:* `art/blender/pose_drops.gen.json`, written from the content by
+   `tests/integrity/poseDrops.test.ts` (`UPDATE_POSE_DROPS=1`; stale fails): a unit's poses belong to the first drop
+   whose content gives it a signature, skins follow their unit, and a per-clip list names a pose a later drop adds
+   (the Mammoth Matriarch's `stomp_walk`: her riders are drop 1's, Overrun drop 2's).
+2. *The files:* drop N's poses (and their aimed variants) in `<slug>.sig<N>.x.json/png` and `.x.hd`, next to the
+   extras sheet; poses no drop owns in `<slug>.sig.x`. A pose sheet's meta names it (`poseSheet`, `drop`). A pose
+   frame may name a core or extras frame (the Carbineer's kneel is attack B's frames); an extras or core frame never
+   names a pose sheet's, and one pose sheet never names another's.
+3. *The pipeline* files a render's poses itself (`ageborn_art/pose_sheets.py`, `pipeline.py`), and the tools that read
+   extras sheets read the pose sheets too (install, look checks, skin parity, the aim rewrite, `anchors_only.py`,
+   `check_timing.mjs`). `gen_unit_manifest.mjs` lists each pose with its `sheet` and fails on a pose left in an extras
+   sheet. `art/blender/split_pose_sheets.py` files installed sheets without a render (and re-files them when a drop
+   claims poses): each file is re-packed from the installed PNG's palette indices, so every frame keeps its pixels,
+   proved before and after writing.
+4. *The runtime:* the app gives the art provider the built content's drop (`LIVE_SIGNATURE_DROP` on live, the preview's
+   drop on `?dev=1&sig=N`, 0 on fake content). A unit sheet's pose sheets owned by that drop or an earlier one load
+   with its extras sheet and merge after it; any other pose sheet loads on a pose's first use (`hasPose`,
+   `setPoses`: a dev page, a showcase), and the view takes the pose once it has merged. The memory governor counts a
+   sheet's pose sheets only for drops the content carries. The atlas rules, their tests and `signatureFeel.ts` are
+   unchanged.
 
-1. *Which drop owns a pose:* a generated table `art/blender/pose_drops.gen.json`, unit slug to drop: the first drop
-   whose content gives the unit its signature (`contentFor`, drops 1 to the latest), with a per-clip override for a
-   unit that gains a pose in a later drop (none installed today; the Mammoth Matriarch's `stomp_walk` would be the
-   first: her riders are drop 1, Overrun drop 2). Skins follow their unit. Written and checked like the pixel table
-   (an integrity test with `UPDATE_POSE_DROPS=1`; stale fails).
-2. *The pipeline:* `pipeline.py` packs the core sheet, the live extras `.x` (attack variants, the live clips' aimed
-   variants) and one `<slug>.sig<N>.x` per drop that owns poses of the unit (1x and HD as today); poses no drop owns
-   go to `<slug>.sig.x`. A pose frame may reuse a core or live frame by name (the Carbineer's kneel is attack B's
-   frames); a live clip never points into a sig sheet (the packer refuses). `render_all.install` copies the new files;
-   `gen_unit_manifest.mjs` marks each pose clip's summary with its sheet (`sig: 2`), so the runtime knows where a pose
-   lives before it loads; the pixel table lists sig sheets apart; `check_timing.mjs` reads them too.
-3. *The installed sheets, without Blender:* a split tool re-packs the 35 installed extras sheets (70 files) into `.x`
-   and `.sig<N>.x`, cutting frames from the installed PNGs on their own palette, so every frame stays pixel for pixel
-   and every clip's meta is unchanged; proved per sheet as `same_frames.py` does.
-4. *The runtime:* the art provider learns the content's drop once (`buildServices`: `LIVE_SIGNATURE_DROP`, or the
-   preview's `?sig=N`). `AtlasAdapter.loadExtras` loads, after the `.x` merge, every `.sig<k>.x` with k up to that
-   drop that the unit's manifest lists, merges it the same way (frames by name from the core, `.x` and its own
-   textures) and unloads it with the sheet; the governor's 1x copy does the same. First use: a pose asked for that
-   sits in a sig sheet not loaded yet starts that load (the card showcase, dev pages) and the view takes the pose once
-   it merges; until then it plays the base clip, as today. The memory governor and `render/matchArt.ts` count a
-   unit's sig sheets only for drops the battle carries. The atlas rules and their tests stay as they are;
-   `signatureFeel.ts` is untouched.
-5. *Tests:* no live `.x` holds a pose clip; at drop 0 the provider requests no sig sheet; at drop 2 it requests sig1
-   and sig2 for the units that have them and the poses play; a first-use pose loads; the table is current; the
-   installed-sheet tests (kneel, Square, line troops, pose manifest) read the sig sheets.
-6. *Optional:* the damage bundles' pose rows (9.6 KB gzip) move to per-drop damage files the same way.
+**The split (8bb7331).** 38 installed sheets (units and skins) had poses: 18 now have a drop-1 pose sheet, 12 a drop-2
+one, and 8 a `.sig.x` (Crystal Guard, Graviton Halberdier, Hover Tank, Barrier Trooper, Ghillie Sniper, Sandbag
+Carrier, Tankette and its Tin Tankette). Three of them (Belly Bowman, Crossbowman, Ghillie Sniper) have an aim pose
+made of attack frames only, so their pose sheet is a 1x1 placeholder that names those frames. Every frame, animation
+and clip meta is unchanged: proved by the tool, and again by an independent script against HEAD
+(`S/d2-art/tools/split_proof.py`: 76 sheet files re-filed, no difference). Core sheets are untouched.
 
-**Estimate:** about 12 hours of this track's work and no Blender time: the table and its check 1 h; the pipeline,
-install and generators 2.5 h; the split tool, the migration and its proofs 2 h; the runtime 3.5 h; tests 2 h; the
-full suite and a game-scale check (drop-2 poses still play on the sigfx page and in `?sig=2`; a live battle requests
-no sig file) 1 h. Item 6 adds about 1.5 h. Files outside the art pipeline: `atlas.ts`, `provider.ts`,
-`sheetBudget.ts` (visuals), `render/matchArt.ts` (render), `app/services.ts` (app).
+**What live battles load now** on those 38 sheets (the extras sheets; a pose sheet never loads on live):
+
+| | Before | After | Change |
+|---|---|---|---|
+| HD extras pixels | 87.10 M | 57.32 M | -29.78 M (-34%; about 119 MB RGBA over all 38, each only while its unit is held) |
+| HD extras PNG | 13.1 MB | 8.6 MB | -4.5 MB |
+| 1x extras pixels | 22.81 M | 15.07 M | -7.75 M (-34%) |
+| 1x extras PNG | 4.8 MB | 3.2 MB | -1.6 MB |
+
+The Fusilier's HD extras go from 4.54 to 2.44 M pixels (about 8.4 MB less RGBA while one is held), the Toy Soldier's
+from 4.67 to 2.52 M, the Legion's from 1.96 to 0.55 M. Part of the saving is a denser pack (the split re-packs with
+the detail standard's MaxRects packer); the frames are the same. A battle on a drop's content loads about what it
+loaded before (the extras plus the pose sheets: HD 88.0 M pixels against 87.1 M, 12.9 MB PNG against 13.1 MB). All
+figures against 68ab82c, the tree before the split.
+
+**Proofs.** (in progress; see State)
 
 ## Open
 
@@ -349,6 +409,9 @@ no sig file) 1 h. Item 6 adds about 1.5 h. Files outside the art pipeline: `atla
 3. `stomp_walk` waits for a view that plays it (the coordinator agreed).
 4. VIEW: a Firing Line that turns into a Square changes pose with the 110 ms dissolve (kneel to the brace), as any
    pose swap; fine at game scale.
-5. The coordinator's next requirement (2026-12-24): drop-only frames must cost live players nothing (the pose clips
-   ride in the units' extras sheets today). The design and estimate go to the coordinator first; nothing changes
-   until then.
+5. Closed: drop-only frames cost live players nothing (2026-12-24, section "Drop-only pose sheets").
+6. When a drop claims the poses of a `.sig.x` sheet (Modern to Cosmic), regenerate the owner table and run
+   `art/blender/split_pose_sheets.py`, then the generators: the sheets re-file without a render.
+7. The sigfx dev page builds its own art provider without the content's drop, so there every pose sheet loads on its
+   first use (a pose shows a moment after its first ask). Passing `signatureDrop` there would preload them; the page is
+   not this track's.
