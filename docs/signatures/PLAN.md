@@ -712,6 +712,33 @@ below: an F1e job, live debt left as it is, or the owner's.
 5. **The cover ball's Final Bell share, Standard War, 3% against 0% on live rules (slack +2).**
    - One point over, at 400 matches (±1.7). No lever; re-read in run 3.
 
+**F1e results (the lead, 2026-12-24):**
+- **Job 2: the first-mover bias came from the de-phase coin, not the processing order.**
+  - The two passes alone left the paired mirrors at Full 46.0% and Standard 47.8% (300 seeds each).
+  - A match's first clash comes at nearly the same tick between the same ids, so the coin (a hash of id and tick)
+    was nearly the same in every match. At tick 250, the first Bonkers' usual clash, side 0's unit waited in every
+    seed.
+  - With the match seed in the drop's coins: Full 53.2% ± 3.8 and Standard 48.0% ± 3.8 (300 seeds each). Pooled,
+    50.6% ± 2.7.
+  - The two passes stay (order-free). Golden 18 is re-recorded; goldens 01-17 keep their hashes.
+- **Job 1: four rounds, each on its own regenerated matrix (final matrix `sig1-b0c59377`):**
+
+  | Card | Change | Readings | Final |
+  |---|---|---|---|
+  | Hunting Wolves | HP 100, damage 12 → 11, bite 1,000 → 1,050 ms | +4.2 at damage 11 | -9.8 (live -11.0) |
+  | Brigand | HP 205 → 209, swing 1,000 → 1,050 ms | +5.3 at 209, +9.9 at 211 | -1.3 |
+
+  - HP 97 would let the Woolly Rhino kill a wolf in one hit fewer. HP 208 would let the Destrier kill the Brigand in
+    four hits instead of five.
+  - Static gates:
+    - G2: 159 of 162. The new one is the Pelt Rager's named counter, the Atlatl Thrower, at 56.6% in its front
+      scenario (40 seeds; matrix 28.5%, unchanged). The de-phase change moved it: SIG-CONTENT renames it or accepts it.
+    - G3: 48 of 61. The wolves pass again; the Shield Bearer fails.
+    - G4: 30 pairs.
+- **Full War length on the final tree: 13:44** (600 paired games). Run 2 read 13:13 on 2,000 games; the one-pass
+  de-phase read 13:36 on the same seeds. Still under 14:15, so the cause ablation runs as release run 3's extra
+  batches.
+
 **Live debt, left as it is (no F1e job):**
 - **G5's `siege_turtle` at 0%.**
   - Every turtle is 0% against tier VII on live content too: the 4-turret turtle and the tech turtle.

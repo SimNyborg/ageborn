@@ -4168,3 +4168,23 @@ SIG-CONTENT's spec, approved by the coordinator. Report: `docs/signatures/report
     from seed to seed: a test checks 40 seeds.
   - The two passes stay: they are order-free.
   - Golden 18 is re-recorded (its fixture is drop content). 01-17 keep their hashes.
+
+## Signatures drop 1 (SIG-LEAD, F1e job 1): the Wolves and the Brigand on regenerated matrices (2026-12-24)
+
+- **The rule from here on: every card lever is read on its own regenerated matrix.** The bots' card book reads the
+  drop's counter matrix, and on a stale matrix F1d misread the Wolves by 34 points.
+- **Hunting Wolves:** HP 100, damage 12 → 11, bite 1,000 → 1,050 ms.
+  - Readings: +23.4 at today's numbers (release run 2); +4.2 at damage 11; -9.8 with the slower bite, against the
+    live row's -11.0.
+  - HP stays 100: at 97 the Woolly Rhino kills a wolf in one hit fewer, and the matrix row jumps.
+  - Damage 11 is also SIG-CONTENT's fix for Kettle's Bronze L2.
+- **Brigand:** HP 213 → 209, swing 1,000 → 1,050 ms.
+  - Readings on the final code: +5.3 at 209, +9.9 at 211; -1.3 with the slower swing.
+  - HP 209 keeps the Destrier at five hits; at 208 it takes four.
+  - A swing lever avoids the HP breakpoints the matrix reacts to.
+- **Matrix `sig1-b0c59377`** (with the two-pass, seeded de-phase):
+  - G2: 159 of 162. The new one is the Atlatl Thrower against the Pelt Rager, 56.6% in its front scenario at 40 seeds,
+    for SIG-CONTENT.
+  - G3: 48 of 61. G4: 30 pairs.
+- **A test follows the seeded coin.** The summons duel test no longer asks that a Beast Caller's pup still stand at the
+  end: that follows the coins.
