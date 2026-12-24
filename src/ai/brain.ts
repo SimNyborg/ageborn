@@ -47,7 +47,12 @@ import {
 import type { BotAction } from './actions';
 import {
   ballMixBonus,
+  isLineBall,
   isShieldBall,
+  LINE_BALL_MIN_VALUE,
+  LINE_BALL_READ_TICKS,
+  lineAnswers,
+  lineFrontValue,
   LONG_RANGE_BALL_MIN,
   LR_BALL_WAVE_BP,
   longRangeValue,
@@ -188,7 +193,7 @@ export interface DecisionTrace {
    * SIG-AI jobs 2 and 3 (`balls.ts`): the enemy's ball as this decision read it: a long-range ball held or set, or a
    * shield ball (read in the last 2 minutes); null: none.
    */
-  ball: 'held' | 'set' | 'shield' | null;
+  ball: 'held' | 'set' | 'shield' | 'line' | null;
   /**
    * Drop 2 (`signatures2.ts`): the drop-2 reads of this decision that moved a score (a gate guard wanted against an
    * enemy tunneler, an enemy Square seen, a marker wanted, Burn against healers); absent when none did.
@@ -548,6 +553,8 @@ export class Brain {
   private foeHoldSince: number | null = null;
   /** When the bot last read a held shield ball (SIG-AI job 3, `balls.ts`). */
   private shieldSeen = -1000000;
+  /** When the bot last read a held line ball behind a stagger or Cover front (SIG-AI job 5, `balls.ts`). */
+  private lineSeen = -1000000;
   /**
    * The card the bot trained last, how many times in a row, and the run's length against a shield ball once drawn (0
    * before; SIG-AI job 4: the shield answer keeps the bot's card variety).
@@ -637,6 +644,12 @@ export class Brain {
     if (t.answersBall && readSince && ballRaw >= BALL_MIN_VALUE && isShieldBall(shieldWallValue(v, e.midLane, LANE_MLU - GATE_ZONE), ballRaw)) this.shieldSeen = v.now;
     const shieldBall = t.answersBall && v.now - this.shieldSeen <= SHIELD_BALL_MEMORY_TICKS;
     const shieldHeld = shieldBall && obs.foe.stance === 'hold' && ballRaw > 0;
+    // A held line ball (SIG-AI job 5, V+, `balls.ts`, drop facts only): a held line worth LINE_BALL_MIN_VALUE or more with
+    // a stagger or Cover front, read after LINE_BALL_READ_TICKS, remembered as the shield ball is, and fought as one.
+    const lineSince = this.foeHoldSince !== null && v.now - this.foeHoldSince >= LINE_BALL_READ_TICKS;
+    if (t.answersBall && lineSince && ballRaw >= LINE_BALL_MIN_VALUE && isLineBall(lineFrontValue(v, e.midLane, LANE_MLU - GATE_ZONE), ballRaw)) this.lineSeen = v.now;
+    const lineBall = t.answersBall && v.now - this.lineSeen <= SHIELD_BALL_MEMORY_TICKS;
+    const lineHeld = lineBall && obs.foe.stance === 'hold' && ballRaw > 0;
     const heldLine = setBall ? mulBp(heldRaw, BALL_SET_BP) : heldRaw;
     // A18.17.11 (V+): an enemy turret the shields of the bot's leading legionary stop counts half.
     const fixedDefence = gateUnits + turretDefence(v, book, t.sigLegion, TURRET_DEFENCE) + fortDefence(v.foeForts, v.foeTraps);
@@ -646,7 +659,7 @@ export class Brain {
     // their reach.
     const lrHeld = lrBall && obs.foe.stance === 'hold' && ballRaw > 0;
     // SIG-AI job 3: a held shield ball's D is its plain value too.
-    const defence = lrHeld || shieldHeld ? ballRaw : fixedDefence + heldLine;
+    const defence = lrHeld || shieldHeld || lineHeld ? ballRaw : fixedDefence + heldLine;
     // Attack clock (A7.2): after 60 s without a ground unit past mid-lane, train scores rise 10% per 5 s,
     // and the push gate relaxes by 0.1 per 5 s down to parity, so two banking bots cannot stall a match.
     const quiet = v.now - mem.pastMidTick;
@@ -665,7 +678,7 @@ export class Brain {
     // A new wave goes at LR_BALL_WAVE_BP of a long-range ball's value and at SHIELD_BALL_WAVE_BP of a shield ball's (the
     // wave margin included): a shield front needs parity, where 0.6 breaks a thin one (SIG-AI job 3).
     if (lrHeld && !hot) gateBp = Math.trunc((LR_BALL_WAVE_BP * BP) / WAVE_MARGIN_BP);
-    else if (shieldHeld && !hot) gateBp = Math.trunc((SHIELD_BALL_WAVE_BP * BP) / WAVE_MARGIN_BP);
+    else if ((shieldHeld || lineHeld) && !hot) gateBp = Math.trunc((SHIELD_BALL_WAVE_BP * BP) / WAVE_MARGIN_BP);
     // An army at the pop cap cannot grow by banking, so it goes.
     const popFull = v.popCommitted + POP_FULL_MARGIN >= e.popCap && v.myArmy >= heldLine;
     // A18.6 (Normal and up): an army 1.5× the enemy's that can soak its turrets goes, whatever the gate.
@@ -826,7 +839,7 @@ export class Brain {
     // `baseTurrets` (owner feedback 2026-09-28): from Bronze on the upper tiers keep 1-2 turrets up on
     // spare gold, without waiting for pressure (the turrets pay for themselves in bounties). SIG-AI job 3: no more than
     // SHIELD_BALL_BASE_TURRETS while a shield ball is read; it holds out of their reach, and the gold goes to the army.
-    const baseTurrets = v.ageIndex >= 1 && !allIn && this.goal?.kind !== 'treasury' ? (shieldBall ? Math.min(t.baseTurrets, SHIELD_BALL_BASE_TURRETS) : t.baseTurrets) : 0;
+    const baseTurrets = v.ageIndex >= 1 && !allIn && this.goal?.kind !== 'treasury' ? (shieldBall || lineBall ? Math.min(t.baseTurrets, SHIELD_BALL_BASE_TURRETS) : t.baseTurrets) : 0;
     const wantTurret = v.turretsBuilt < wantedTurrets && !allIn && turretPressure >= DEFENCE_PRESSURE_BP ? WANT_BONUS : 0;
     const baseWant = v.turretsBuilt < baseTurrets ? BASE_TURRET_BONUS : 0;
     const wantModernise = !urgent && !allIn ? WANT_BONUS : 0;
@@ -856,7 +869,7 @@ export class Brain {
 
     // Train. Against a shield ball, the length of the current run of one card is drawn once (SIG-AI job 4).
     if (shieldBall && this.lastTrain && this.lastTrain.cap === 0) this.lastTrain.cap = shieldRunCap(rng);
-    let trains = this.trainCandidates(v, mem, { banking: gateFailed && !keepPace, allIn, clockBp, mono, wave, ballMix: lrHeld, shieldMix: shieldBall });
+    let trains = this.trainCandidates(v, mem, { banking: gateFailed && !keepPace, allIn, clockBp, mono, wave, ballMix: lrHeld, shieldMix: shieldBall, lineMix: lineBall });
     // A16.3 rule 1: the best counter is out of reach but clearly better than anything affordable: save
     // for it (the goal replaces a Treasury or Legendary goal, and the trains are scored again under it).
     // A defensive fort goal (A16.14.7) is not replaced by a counter goal: the wall is for the wave now coming.
@@ -866,7 +879,7 @@ export class Brain {
       this.counterGoal = { card: c.card, amount: c.cost, until: v.now + COUNTER_GOAL_TICKS };
       this.goal = { kind: 'counter', amount: c.cost, card: c.card };
       this.spending = false;
-      trains = this.trainCandidates(v, mem, { banking: gateFailed && !keepPace, allIn, clockBp, mono, wave, ballMix: lrHeld, shieldMix: shieldBall });
+      trains = this.trainCandidates(v, mem, { banking: gateFailed && !keepPace, allIn, clockBp, mono, wave, ballMix: lrHeld, shieldMix: shieldBall, lineMix: lineBall });
     }
     if (mayTrain) for (const s of trains.scored) add(s.action, s.score);
     else if (guardTrain) {
@@ -967,7 +980,7 @@ export class Brain {
       if (want !== v.stance && !formUp) {
         const spot = want === 'hold' && t.movesFlag ? this.flagSpot(v, weak || facingBall || ballCharging, ropeSoon(obs, v.now)) : null;
         add(spot !== null && spot * MILLI !== v.holdP && !this.flagReverses(v, spot) ? { kind: 'stance', stance: want, holdP: spot } : { kind: 'stance', stance: want }, SCORE.stance);
-      } else if (want !== 'charge' && v.now - this.stanceTick >= OVERCOMMIT_AFTER_TICKS && !facingBall && !lrHeld && !shieldHeld) {
+      } else if (want !== 'charge' && v.now - this.stanceTick >= OVERCOMMIT_AFTER_TICKS && !facingBall && !lrHeld && !shieldHeld && !lineHeld) {
         // Not into a held ball it reads (F1-AI): since a mistaken stance keeps the stance dwell, an over-commit into a
         // held ball is a charge of 8 s or more into it, which made the shield and flag balls win 10 points more in
         // Standard War (tier VII, n = 200: 38.5% → 48% and 8.5% → 19.5%); an impatient charge elsewhere stays.
@@ -1025,7 +1038,7 @@ export class Brain {
       turretPressureBp: turretPressure,
       foeGold,
       clockBp,
-      ball: lrSet ? 'set' : lrHeld ? 'held' : shieldBall ? 'shield' : null,
+      ball: lrSet ? 'set' : lrHeld ? 'held' : shieldBall ? 'shield' : lineBall ? 'line' : null,
     };
     if (this.sig2Read) trace.sig2 = this.sig2Read;
 
@@ -1383,12 +1396,14 @@ export class Brain {
   private trainCandidates(
     v: View,
     mem: BotMemory,
-    s: { banking: boolean; allIn: boolean; clockBp: number; mono?: number; wave?: boolean; ballMix?: boolean; shieldMix?: boolean },
+    s: { banking: boolean; allIn: boolean; clockBp: number; mono?: number; wave?: boolean; ballMix?: boolean; shieldMix?: boolean; lineMix?: boolean },
   ): { scored: Scored[]; eager?: BotAction; noAntiAir?: BotAction; counterGoal?: { card: CardId; cost: number } } {
     const { book, tier: t, persona: P, weights: W } = this.cfg;
     const e = book.econ;
     if (v.ageUncertain) return { scored: [] };
     const sig = this.sigTrainRules(v, s.wave === true);
+    // SIG-AI job 5: against a held line ball, the front cards' own answers (`balls.ts` `lineAnswers`).
+    const lineAnswer = s.lineMix ? lineAnswers(v, book, this.recentTrains) : null;
     const ctx = this.counterContext(v, mem);
     const push = fPush(v.myArmy, v.foeArmy);
     // f_role counts cards, not bodies: a squad member (X0 M1) is its share of one card, so a Pair does
@@ -1442,7 +1457,8 @@ export class Brain {
         // SIG-AI job 2 (V+): against a held long-range ball, healers and splash (`balls.ts` `ballMixBonus`); jobs 3-4:
         // against a shield ball, no Heavies and no long run of one card (`shieldMixBonus`).
         (s.ballMix ? ballMixBonus(c) : 0) +
-        (s.shieldMix ? shieldMixBonus(c, this.lastTrain?.card === c.id ? this.lastTrain.run : 0, this.lastTrain?.cap ?? 0) : 0);
+        (s.shieldMix ? shieldMixBonus(c, this.lastTrain?.card === c.id ? this.lastTrain.run : 0, this.lastTrain?.cap ?? 0) : 0) +
+        (lineAnswer ? lineAnswer(c) : 0);
       base = mulBp(base, s.clockBp);
       const bankingBonus = s.banking && c.range >= BANKING_RANGE ? TRAIN.banking : 0;
       const savePenalty = saving && !s.allIn ? TRAIN.save : 0;
@@ -1463,7 +1479,8 @@ export class Brain {
 
   /**
    * The signature rules of the train scores (A18.17.11; `signatures.ts`), each on drop-1 facts only:
-   * - `style`: the General's style by signature (on content with the drop in play), added like a group bias;
+   * - `style`: the General's style by signature (on content with the drop in play), added like a group bias; Mama
+   *   Moss's walls and shooters from III, the Cover-first column (F1d item 4);
    * - `bonus`: raids into an all-ranged army or a held line with no melee troop (III+), at most one raider in three
    *   trains (F1-AI); the partner of a formation card trained in a banked wave (V+); Cover's answers while enemy
    *   Cover troops stand on the lane (III+, F1-AI);
@@ -1484,7 +1501,8 @@ export class Brain {
     const answersCover = t.counterDepth > 0 ? coverAnswers(v, book, this.recentTrains) : null;
     const sig2 = this.sig2TrainBonus(v);
     return {
-      style: (c) => sigStyleBonus(book, P, c, scouted, raidOk),
+      // F1d item 4: Mama Moss's walls and shooters from tier III (the Cover-first column), every other style at every tier.
+      style: (c) => sigStyleBonus(book, P, c, scouted, raidOk, t.sigCoverFirst),
       bonus: (c) =>
         (raiding && c.sig?.raider ? RAID_OPEN_BONUS : 0) +
         (pair && c.sig?.role && pair.includes(c.sig.role) ? PAIR_BONUS : 0) +

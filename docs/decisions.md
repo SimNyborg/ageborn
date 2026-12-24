@@ -4100,3 +4100,70 @@ The orchestrator's job 10 and its addition (both blocking R2). Report: `docs/art
   pull down; re-rendered, they would draw those browns warmer (visibly only on three Industrial cards and the
   Longbowman). Listed for REVIEW in `docs/art-round/reports/faces.md` section 9, with the proposal of which troops take
   the deep complexions.
+
+## Signatures drop 1 (SIG-LEAD, F1d item 1): no side bias; the first-mover row is paired (2026-12-24)
+
+- **No sim change.** A symmetric setup played from both sides stays a mirror image, tick for tick, in five kits that
+  play every drop-1 kind and one live kit (`src/sim/test/signatures.mirror.test.ts`). Two tie-breaks part twins on
+  purpose: the A9a de-phase and the ranks' jitter. Both are hashes of a unit's id, so they are fair by side, and the
+  de-phase gives the same result whichever twin is processed first.
+- **The first-mover row is paired.** Each Balanced-mirror seed is played twice, the second time with the two bots'
+  random streams swapped (`BotProfile.seedSide`, which the game never sets). On release run 1's 1,000 Standard seeds,
+  single games gave side 0 44.8%, and the bot holding side 0's streams won 46.4% whichever side it played. The pairs
+  gave 48.5% ± 2.0; fresh seeds gave 50.2% ± 3.0, and Full 47.1% ± 4.4 on 240 seeds.
+- **Release size is 1,000 seeds (2,000 matches) per format**, for a 95% CI of about ±2. A single-game row of 1,000
+  matches carries ±3.1 of luck in the bots' streams, the width of its band.
+- **Left for after the switch-on (live):** the Cave Bear's Time Stop is cast in unit order. Two bears meeting on one
+  tick do not stun each other at once: the one processed first stuns the other, which then casts nearer contact.
+
+## Signatures drop 1 (SIG-LEAD, F1d item 4 follow-up): a raider never marches as the vanguard (2026-12-24)
+
+- **Rule.** A2.4's vanguard is the age's first Common Infantry by id. When that card is a raider (A18.17.3), the age's
+  starter Infantry takes its place: the first Common Infantry of its table that is no raider. On drop 1 the Footman
+  replaces the Brigand, which drop 1 makes a raider. Before this, every age-up into Medieval sent two free raiders past
+  the front (SIG-CONTENT's finding; +5.2 at Ledger's Medieval level 2 with the Brigand reverted).
+- **Why the starter and not the next card by id.** The next card by id is the Flailman, a Shatter specialist. The
+  starter is the age's plain front-line Infantry, and DESIGN's Medieval script already says "2 Vanguard Footmen".
+- **Scope.** Live content has no raider, so the live game and goldens 01-17 are unchanged. Mail's scale (A18.5.2) keeps
+  the first Common Infantry by id.
+- **Reported, not changed.** On live content, five of eight ages' vanguards (by id) are not their starter Infantry (by
+  table). Changing that moves the live game, so it is the owner's call after the switch-on.
+
+## Signatures drop 1 (SIG-LEAD, F1d item 3): four card levers; the starter cards stay (2026-12-24)
+
+- **Levers:** Hunting Wolves back to today's HP 100 and damage 12; Flailman damage 28 → 27; Brigand HP 213 → 205; Kennel
+  Master HP 225 → 210. Each was read at 1,000 matches against release run 1's live rows. The matrix is regenerated
+  (`sig1-f8f8393c`).
+- **The starter cards are not tuned to their probes.** A starter (baseline) card sits in every opponent deck, so a card
+  in its slot moves with it:
+  - Bonker 18 fixed its probe (+7.0 → +0.9) but sent the Hide Shield from 0.9 to -7.8.
+  - Footman 26 (probe -3.6 → +0.7) needs a seventh hit to kill a War Hound, and the Kennel Master's row jumped to +19.7.
+  - The Longbowman's Snag costs its own deck about 4 points: +0.6 with today's Longbowman. A damage lever pushes the
+    Crossbowman to the edge of its gate.
+  - The three probes go to the owner with these numbers. The Snag gets a design look after the switch-on.
+
+## Signatures drop 1, SIG-AI job 5: the held line ball behind a stagger or Cover front (2026-12-24)
+
+From the coordinator's job 5 (GATES-2's `line_ball` on drop 1: 50.5% in Short War against 17.8% live, PLAN 10.1
+decision 4). Report: `docs/signatures/reports/ai.md` ("Job 5").
+- **The bot reads a held line whose front staggers or gives Cover** (tier V+, `balls.ts`; the drop's facts only, so
+  live play never sees it). The read takes an enemy line held 10 s, worth 150 or more, whose stagger (`sig.shove`) or
+  Cover troops are worth 100 or more and a tenth of it. That is sooner and smaller than the shield ball's read (20 s,
+  300 gold): the staggering front wins the first small fights, and the ball then outgrows a bot that banks against
+  its turrets and 1.5x its line.
+- **It is fought as a shield ball** (job 3): its D is its plain value and a wave goes at parity. VIII-X keep one
+  base turret, and no over-commit goes into it. The front cards' named counters score up to 6,000 more, halved per
+  own answer. Bigger or smaller waves, keeping pace by training, counting the enemy's bank, meeting the released ball
+  at home and reading sooner all measured worse.
+- **No drop-1 number changes.** At release size `line_ball` reads 24.0% / 6.9% (live 17.8% / 8.8%). Standard is
+  within decision 4's +5; Short is +6.2. With the lead's reserve lever 1 (the stagger every 4th swing), Short reads
+  20.5%; that call is the lead's. Every other held ball falls or stays within its noise.
+
+## Signatures drop 1 (SIG-AI, F1d item 4): Mama Moss's walls and shooters from tier III (2026-12-24)
+
+SIG-CONTENT's spec, approved by the coordinator. Report: `docs/signatures/reports/ai.md` (job 5, "F1d item 4").
+- **The `cover` and `shooter` terms of a General's style apply from the Cover-first column** (`sigCoverFirst`, III+).
+  Only Mama Moss has them. At tiers I-II they walled a new player's straight shooters out, and her War Path levels
+  were 19-24 points harder on drop content than live. With the gate: Bronze L3 -8.5, Medieval L3 -2.6.
+- **Every other style applies at every tier.** Gating Kettle too cost Bronze L2 about 5 points, so his raiders and
+  chargers stay.

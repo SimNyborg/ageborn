@@ -5,13 +5,16 @@
  * A raider never anchors its side's ranks. Off without the field.
  */
 import { describe, expect, it } from 'vitest';
-import type { UnitDef } from '@/contracts';
+import type { AgeId, UnitDef } from '@/contracts';
+import { contentFor } from '@/content/drops';
 import { MILLI } from '@/core';
+import { createSim } from '../createSim';
 import { makeImpact } from '../damage';
 import { devPlaceFort, devSetGold, devSpawn, simCtx, stepN } from '../debug';
+import { rulesFor } from '../rules';
 import { raidPassable, plunder } from '../signatures';
 import { BASE_TARGET } from '../state';
-import { arena, ofKind, pLu } from './helpers';
+import { Stamper, arena, matchConfig, ofKind, pLu, sideConfig } from './helpers';
 import { sigFixture } from './sigHelpers';
 
 const still = (u: UnitDef): UnitDef => ({ ...u, speed: 0 });
@@ -147,5 +150,36 @@ describe('Raider and the ranks (A2.7)', () => {
     expect(walk(RAID)).toBe(300);
     // ... while a plain runner ahead is the front and the Longbowman follows it up the lane.
     expect(walk(PLAIN)).toBeGreaterThan(400);
+  });
+});
+
+describe('the vanguard is a front-line fighter (A2.4; F1d, 2026-12-24)', () => {
+  const drop = contentFor({ signatures: 1 });
+  const live = contentFor({ signatures: 0 });
+
+  it("is never a raider: drop 1's raider Brigand gives way to the Footman, the age's starter Infantry; live unchanged", () => {
+    const d = rulesFor(drop);
+    const l = rulesFor(live);
+    expect(d.units.brigand?.sig?.raider).not.toBeNull();
+    expect(d.vanguard.medieval).toBe('footman');
+    expect(l.vanguard.medieval).toBe('brigand');
+    for (const age of Object.keys(l.vanguard) as AgeId[]) {
+      const id = d.vanguard[age];
+      expect(id === null || (d.units[id]?.sig?.raider ?? null) === null, age).toBe(true);
+      // an age whose first Common Infantry is no raider keeps it
+      if (id !== l.vanguard[age]) expect(d.units[l.vanguard[age] ?? '']?.sig?.raider, age).not.toBeNull();
+    }
+    // the Mail research's scale stays the age's first Common Infantry's damage (A18.5.2): the Brigand's, as live
+    expect(d.research.infantryDamage.medieval).toBe(l.research.infantryDamage.medieval);
+  });
+
+  it('an age-up into Medieval on drop content sends two Footmen', () => {
+    const sim = createSim(matchConfig({ seed: 7, format: 'w2.bronze', content: drop, sides: [sideConfig(drop), sideConfig(drop, { label: 'AI Test', isBot: true })] }));
+    const st = new Stamper(sim);
+    stepN(sim, 5);
+    simCtx(sim).s.sides[0].xp = 100000 * MILLI;
+    const ev = [...st.step({ t: 'evolve', side: 0 }), ...stepN(sim, 60)];
+    const vanguard = ofKind(ev, 'unitSpawned').filter((u) => u.summoned && u.side === 0);
+    expect(vanguard.map((v) => v.card)).toEqual(['footman', 'footman']);
   });
 });

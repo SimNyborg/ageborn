@@ -17,10 +17,13 @@ import { sideConfig, type Plan } from './plans';
 import { contentVariant } from '../signatures/variants';
 
 /**
- * A seat: the AI at a tier (`sigOff`: with its signature drop rules off, G5's ablation), or a scripted proxy (`group`:
- * G6's forced rows train that card `n` at a time).
+ * A seat: the AI at a tier (`sigOff`: with its signature drop rules off, G5's ablation; `seedSide`: drawing the other
+ * side's random streams, the paired mirrors' second game), or a scripted proxy (`group`: G6's forced rows train that
+ * card `n` at a time).
  */
-export type SeatSpec = { kind: 'bot'; generalId: string; tier: number; sigOff?: boolean } | { kind: 'proxy'; proxy: ProxyId; group?: TrainGroup };
+export type SeatSpec =
+  | { kind: 'bot'; generalId: string; tier: number; sigOff?: boolean; seedSide?: Side }
+  | { kind: 'proxy'; proxy: ProxyId; group?: TrainGroup };
 
 export interface MatchJob {
   /** Position in the batch; results come back in this order. */
@@ -60,18 +63,22 @@ export const BALANCED_GENERAL = 'echo';
 
 /** Seat labels: bots are always labeled AI, even in headless tools (A7.1). */
 export function seatLabel(s: SeatSpec): string {
-  return s.kind === 'bot' ? `AI ${s.generalId} T${s.tier}${s.sigOff ? ' (signature rules off)' : ''}` : `Proxy ${s.proxy}${s.group ? ` (${s.group.card} ×${s.group.n})` : ''}`;
+  if (s.kind !== 'bot') return `Proxy ${s.proxy}${s.group ? ` (${s.group.card} ×${s.group.n})` : ''}`;
+  return `AI ${s.generalId} T${s.tier}${s.sigOff ? ' (signature rules off)' : ''}${s.seedSide !== undefined ? ` (side ${s.seedSide}'s streams)` : ''}`;
 }
+
+/** A bot seat's stream side, when it draws another side's random streams (the paired mirrors). */
+const streams = (s: { seedSide?: Side }): { seedSide?: Side } => (s.seedSide === undefined ? {} : { seedSide: s.seedSide });
 
 function controller(bots: BotFactory, content: CompiledContent, job: MatchJob, side: Side): BotController {
   const s = job.seats[side];
   if (s.kind === 'proxy') return createProxy(s.proxy, content, side, job.seed, job.format, s.group ?? null);
   if (s.sigOff === true) {
     // SIG-AI's "off" (its A/B runs): the book's signature facts cleared, the observation's signature fields stripped
-    const inner = bots.create(sigOffContent(content), { generalId: s.generalId, tier: s.tier, side, seed: job.seed, format: job.format });
+    const inner = bots.create(sigOffContent(content), { generalId: s.generalId, tier: s.tier, side, seed: job.seed, format: job.format, ...streams(s) });
     return { snapshotDelayTicks: inner.snapshotDelayTicks, onTick: (o) => inner.onTick(stripSignatures(o)) };
   }
-  return bots.create(content, { generalId: s.generalId, tier: s.tier, side, seed: job.seed, format: job.format });
+  return bots.create(content, { generalId: s.generalId, tier: s.tier, side, seed: job.seed, format: job.format, ...streams(s) });
 }
 
 const offContents = new WeakMap<CompiledContent, CompiledContent>();

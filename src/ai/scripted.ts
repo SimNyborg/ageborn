@@ -151,7 +151,7 @@ export class ScriptedController implements AiBotController {
     this.snapshotDelayTicks = this.tier.snapshotDelayTicks;
     this.memory = new BotMemory(this.book);
     this.ledger = new Ledger(this.book);
-    this.emotes = new EmotePolicy(botSeed(seed, side, 'emote'));
+    this.emotes = new EmotePolicy(botSeed(seed, profile.seedSide ?? side, 'emote'));
     const script = parseScriptFull(profile.openings.length > 0 ? profile.openings : GROGG_SCRIPT);
     this.lines = script.lines.map((line) => ({ line, next: line.from, due: false }));
     this.maxAlive = script.maxAlive;

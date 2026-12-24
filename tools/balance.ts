@@ -7,7 +7,8 @@
  *   gates (`--full-war` or the full mode; A18.3.4): match length distribution against the A18.12 medians
  *   and 80% bands, Final Bell rate, the median stay per window position (A18.3.1), the winner's evolve
  *   lead at the 3rd evolve, the War Council's share of gold and items per side (A18.12), evolve timings,
- *   first-mover advantage, turret share of kills, power coverage.
+ *   first-mover advantage, turret share of kills, power coverage. Each mirror seed is played twice, the second
+ *   time with the two bots' random streams swapped, so side 0's score reads the side alone (F1d).
  * - **Per card**: mirrored-seed matches of the card's test plan vs the baseline plan (each seed twice,
  *   the test plan once on each side) in the Standard window that holds the card's age (its second
  *   position where possible). Passes when the 95% CI of the win-rate delta lies within ±3 points (full:
@@ -24,7 +25,7 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import type { AgeId, CardId, CompiledContent, FormatId } from '../src/contracts';
+import type { AgeId, CardId, CompiledContent, FormatId, Side } from '../src/contracts';
 import { content as gameContent } from '../src/content';
 import { BALANCED_GENERAL, playedResults, type JobResult, type MatchJob } from './lib/jobs';
 import { totalKills, type MatchSummary } from './lib/metrics';
@@ -60,7 +61,10 @@ export interface BalanceOptions {
   mode: BalanceMode;
   /** Seeds per tested card; each seed is played twice (mirrored), so matches = 2 × pairs. */
   pairsPerCard: number;
-  /** Balanced-mirror matches per format (Full War and Short War). */
+  /**
+   * Balanced-mirror matches per format (Full War and Short War). Each seed is played twice, the second time with the
+   * two bots' random streams swapped (F1d), so matches = 2 × seeds.
+   */
   mirrorMatches: number;
   /** Cards to test (null = every card outside the baseline). */
   cards: CardId[] | null;
@@ -105,7 +109,7 @@ export interface BalanceOptions {
 /** A2.14 run sizes: full 2,000 matches per card (±3), smoke 400 (±6). */
 export function balanceDefaults(mode: BalanceMode): Omit<BalanceOptions, 'workers' | 'onProgress'> {
   return mode === 'full'
-    ? { mode, pairsPerCard: 1000, mirrorMatches: 1000, cards: null, tier: 5, level: 7, seed: 1, bound: 3, mirror: true, mirrorFormats: ['short', 'standard', 'full'], scenarios: true }
+    ? { mode, pairsPerCard: 1000, mirrorMatches: 2000, cards: null, tier: 5, level: 7, seed: 1, bound: 3, mirror: true, mirrorFormats: ['short', 'standard', 'full'], scenarios: true }
     : { mode, pairsPerCard: 200, mirrorMatches: 200, cards: null, tier: 5, level: 7, seed: 1, bound: 6, mirror: true, mirrorFormats: ['short', 'standard'], scenarios: true };
 }
 
@@ -138,6 +142,7 @@ export const TARGETS = {
   /** A18.12: research takes 15-25% of the gold; 5-8 items per side in a Standard War (median). */
   researchShare: { lo: 15, hi: 25 },
   researchItems: { lo: 5, hi: 8 },
+  /** Side 0's score in the mirror, its seeds paired with the bots' streams swapped (F1d). */
   firstMover: { lo: 47, hi: 53 },
   baseKill: { lo: 40, hi: 60 },
   /** A2.9.12 power gates on the tier V mirror. */
@@ -191,8 +196,8 @@ export function cardFormat(content: CompiledContent, age: AgeId): FormatId {
   return content.formats[key] ? key : 'standard';
 }
 
-function botSeat(tier: number): MatchJob['seats'][number] {
-  return { kind: 'bot', generalId: BALANCED_GENERAL, tier };
+function botSeat(tier: number, seedSide?: Side): MatchJob['seats'][number] {
+  return { kind: 'bot', generalId: BALANCED_GENERAL, tier, ...(seedSide === undefined ? {} : { seedSide }) };
 }
 
 /** The tested cards: `cards` (baseline members are reported as control) or every non-baseline card. */
@@ -205,12 +210,17 @@ export function balanceJobs(content: CompiledContent, o: BalanceOptions, tests: 
   const jobs: MatchJob[] = [];
   const base = baselinePlan(content, o.deck ?? 5);
   const seats: MatchJob['seats'] = [botSeat(o.tier), botSeat(o.tier)];
+  // F1d (2026-12-24): a mirror seed's second game swaps the two bots' random streams (`BotProfile.seedSide`), so the
+  // first-mover row reads the side and not the streams' luck: on 1,000 Standard seeds of release run 1 the bot holding
+  // side 0's streams won 46.4% whichever side it played, and side 0 44.9% in single games, 48.5% ± 2.0 in pairs
+  const swapped: MatchJob['seats'] = [botSeat(o.tier, 1), botSeat(o.tier, 0)];
   // a variant (a probe) is played by every job but the live rows
   const v = o.variant ? { variant: o.variant } : {};
   if (o.mirror) {
     for (const format of o.mirrorFormats) {
       for (let k = 0; k < o.mirrorMatches; k += 1) {
-        jobs.push({ id: jobs.length, tag: `mirror.${format}`, seed: o.seed + k, format, level: o.level, plans: [base, base], seats, subject: null, ...v });
+        const pair = { seed: o.seed + Math.trunc(k / 2), seats: k % 2 === 0 ? seats : swapped };
+        jobs.push({ id: jobs.length, tag: `mirror.${format}`, format, level: o.level, plans: [base, base], subject: null, ...pair, ...v });
       }
     }
   }
