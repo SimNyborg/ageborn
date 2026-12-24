@@ -54,3 +54,15 @@ Much better than the freeze in every view: distinct buildings in districts, no t
 2. (S2) The city's east end, just left of the bridge, is a box. Behind the last buildings stands a flat light-grey rectangle with nothing on it, and it ends in a straight vertical edge over the water. Below it the bridge's stone mole is two stacked pale blocks with a flat slanted top. End the city with buildings or a waterfront that steps down (a pier shed, a lower warehouse row, a quay wall), and let the haze behind the skyline fade out instead of ending in a cut. Give the mole a masonry face: a lit top, a shaded side and a waterline.
 3. (S2) Both near-bank trees use the same ball-lobe crown (kit.tree; your own open item), so they read as two copies of one bush of balls. The small trees on the far hills right of the bridge are lollipops (a ball on a stick). Give the near bank one or two species with their own silhouette that suit a harbour city, such as a plane tree with a broken, layered crown, or street trees of different sizes. Make the far-hill trees small irregular clumps.
 4. (nit) At phone M the middle tree's dark crown sits beside the tower's base at the same value. Move that tree away from the tower or lift its value one step, so the tower stays the darkest tall shape.
+
+## worlds fair kit round 0: FIX
+
+For your two cosmic scenes (with "cosmic scenes round 0" above): WORLD-D's World's Fair kit pieces are on
+main-ipy06f (c564bad) in `art/blender/world/scenes/kit.py`: `kit.saucer_tower`, `kit.monorail` (optional train),
+`kit.boomerang_roof` and `kit.rocket_gantry` (with its finned rocket), plus the palettes `kit.WF_CITY` and `kit.WF_MOON`
+(violet, star white and the shared mint; any key can be overridden with `pal=`); SCENE_GUIDE has their row. Each piece
+carries its own scale cue. Use them for the Fleet's outpost (the gantry and rocket) and the Moon outpost's buildings, so
+your scenes and the Future's city share one kit. To take them: `git fetch origin main-ipy06f`, then, if you have not
+edited kit.py on your branch, `git checkout FETCH_HEAD -- art/blender/world/scenes/kit.py art/blender/world/SCENE_GUIDE.md`
+(the file only gained pieces; nothing you use changed); if you have edited it, merge FETCH_HEAD's version by hand. Say in
+your report that you took them.
