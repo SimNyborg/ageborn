@@ -251,3 +251,35 @@ Sabre Savanna's commit is `60372e47`.
   little soft at the edges at 1x.
 - **Local kit copies:** `_ah_house` (a house of the age in place of `kit.cube_house`, whose two windows over a door
   read as a face). Request: `docs/requests/world56-a-house.md`.
+
+## Siege of the Bronze City (`bronze.bronze_city_siege`)
+
+Aegean Harbour's commit is `4a88191d`.
+
+### Plan
+
+- **Hero:** the gate of the burning city with the horse in the camp before it; the camp frames the lane at both ends.
+- **Audit:** S1 #1 the cushion side walls (job 6 ended the front wall in two corner towers; checked at 1x, kept); S2 #2
+  the bare standard (job 6 put a bronze disc with horns and a red cloth on it; checked); S2 #3 the ram's shed; S2 #4 the
+  smoke as strings of balls (job 6's plume was still a stack of discs at 1x); S2 #5 the olive rows (job 6 felled them;
+  checked); nit #6 the horse's head (in `fauna.py`, not mine; left).
+- **Also at 1x:** the plain as rows of cushion swells, the tell as stacked boxes, the bank as a row of cushions, the
+  bare runtime sun and clouds; the review asked for smoke darkening the sky over the city.
+
+### Result
+
+- **Commit:** the `Art: item 56, Siege of the Bronze City` commit on `world56-a`.
+- **Audit items fixed:**
+  - S2 #3: the ram's "tortoise" in profile: a long A-frame on six solid wheels, its hide roof reaching near the ground,
+    seams down the slope, the ram log slung from the ridge on ropes with its bronze head out of the front.
+  - S2 #4: the smoke painted (`sb_far_paint`): sooty and narrow at the fire, widening and paling as it rises, bent
+    downwind into a brown pall over the city's right half (`sb_sky`). The moving smoke at the foot stays.
+- **Other changes:** the plain and the tell as one ground sheet, the tell's terraces cut square into it with mud-brick
+  retaining faces; the far tents on the ground; the bank as one ground sheet (about level, the camp's trampled
+  ground); the sky painted with the sun off the frame and runtime clouds off; light from high on the left.
+- **Self-checks:** posterize: the camp and the horse darkest, the walls mid, the smoke dark against the pale sky. 1x
+  crop: no beads, no table shed, no cushion rows in front. Tags: landmark "wooden horse". No lint line. Sizes: total
+  101,629 B, json 2,413 B. Guard tests 51/51.
+- **Missing / nits:** the back strip's dunes on the right are soft humps (the shared `ridge`); the horse's head and
+  sledge (nit #6) are `fauna.wooden_horse`, outside my files; the citadel's platform is still a box.
+- **Local kit copies:** none.

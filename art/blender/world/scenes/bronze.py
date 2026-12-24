@@ -1009,8 +1009,11 @@ SB = dict(
     white=0xE2D8C2, brick_deep=0x866C50, cypress=0x5E6A4A, smoke=0x7E766E, smoke_lt=0x9A928A, smoke_dk=0x6A625C, char=0x4E4640,
     fire=0xC88A4A, hide=0xA89070,
 )
+# (item 56) the sky is painted (sb_sky): smoke-darkened over the city; the runtime sun stays a sun for the sky themes
+# but above every frame's top, runtime clouds off
 SB_SKY = {"top": "#A8B0B0", "bottom": "#EEDDBC", "horizon": "#F2E4C8", "cloudTint": "#F6EEDC", "celestial": "sun",
-          "sunAt": [240, -520, 44], "clouds": 0.5, "smog": 0.16}
+          "sunAt": [-200, -800, 44], "clouds": 0.0, "smog": 0.16}
+SB_SMOKE = ((452.0, 548.0, 112.0, 0.42), (704.0, 540.0, 112.0, 0.5))   # the burning quarters (far): x, y, z, lean
 SB_FAR_E = math.radians(8.0)
 SB_MID_E = math.radians(12.0)
 SB_GROUND = 40.0                       # the plain's level (far)
@@ -1029,6 +1032,30 @@ def sb_back(st, P):
     ridge(st, hz(SB["plain_dk"], 0.42), -300, 1500, -40, 100, 1320, 17, lumps=12, jag=0.05, peaks=False)
 
 
+def sb_back_paint(arr, f, normals):
+    from world.scenes import skypaint
+    arr = skypaint.sun_shade(arr, normals, kl=0.06, ks=0.14)
+    return sb_sky(arr, f)
+
+
+sb_back_paint.wants_normals = True
+
+
+def sb_sky(arr, f):
+    """Siege of the Bronze City: a hot, dusty sky lit from high on the left (the sun off the frame), the smoke of the
+    burning city spreading downwind into a brown pall over its right half; a few flat cumulus far off, their bases at
+    their own heights; a torn high streak."""
+    from world.scenes import skies
+    from world.scenes import skypaint as sp
+    sky = sp.Sky(f, sun=(-0.6, 0.62, 0.5))
+    skies.streaks(sky, -232, ((-200, 200, 6, 1), (1200, 220, 7, 3)), tones=(0xF6EEDC, 0xEDE2CC, 0xE0D2B8))
+    for (x, base, w, h, seed, peaks) in ((-120, -262, 110, 24, 551, [(0.1, 1.0, 0.45)]), (130, -276, 150, 32, 552, [(-0.2, 1.0, 0.4), (0.3, 0.6, 0.3)])):
+        skies.cu(sky, x, base, w, h, peaks, seed, (0xFBF4E6, 0xF0E6D4, 0xDCD0BC, 0xD0C2AC))
+    for (x, y, w, h, seed) in ((800, -372, 300, 30, 553), (980, -392, 460, 40, 554), (1200, -382, 380, 26, 555)):   # the pall, downwind
+        sky.wisp(x, y, w, h, (0xC4B8A8, 0xB0A496, 0x9C9084), seed=seed, n=6, torn=0.45)
+    sky.wisp(80, -520, 300, 14, (0xF8F2E6, 0xEEE6D8, 0xE0D6C6), seed=556, n=4, torn=0.5)
+    return sp.over_under(arr, sky.buf)
+
 def _sb_tower(pt, g, gtop, x, y, z, w, d, h, yaw=0.0):
     """A battered mud-brick tower with a parapet of merlons and a dark window slit. Returns its top centre."""
     box(g, (x, y, z + h / 2), (w / 2, d / 2, h / 2), p=8, cuts=2, rot=(0, 0, yaw), taper=(1.0, 0.86))
@@ -1039,26 +1066,6 @@ def _sb_tower(pt, g, gtop, x, y, z, w, d, h, yaw=0.0):
     pt.g(SB["dark"], outline=0.0, highlight=False).slab([(x - 1.4, z + h * 0.62), (x + 1.4, z + h * 0.62), (x + 1.4, z + h * 0.78), (x - 1.4, z + h * 0.78)],
                                                           y - d * 0.43 - 0.4, 0.8)
     return (x, y, z + h + 6)
-
-
-def _smoke_plume(pt, x, y, z, H, lean, seed=0):
-    """A smoke column painted into the strip: sooty and narrow at its foot, widening and paling as it rises and leans
-    with the wind, its edge broken by puffs of their own sizes (job 6: in place of a string of equal balls; the moving
-    smoke is an emitter at its foot)."""
-    rnd = random.Random(seed)
-    gs = [pt.g(SB["smoke_dk"], outline=0.0), pt.g(SB["smoke"], outline=0.0), pt.g(SB["smoke_lt"], outline=0.0)]
-    t = 0.0
-    while t < 1.0:
-        r = 4.0 + 26.0 * t ** 1.25
-        cx = x + lean * H * t ** 1.6
-        cz = z + H * t
-        g = gs[min(2, int(t * 3.2))]
-        g.blob((cx, y, cz), (r * rnd.uniform(0.8, 1.0), r * 0.55, r * rnd.uniform(0.55, 0.7)), p=2.0, cuts=3)
-        for j in range(2 + int(t * 3)):
-            a = rnd.uniform(0, 2 * math.pi)
-            rr = r * rnd.uniform(0.3, 0.6)
-            g.blob((cx + math.cos(a) * r * 0.7, y + 1.5 + j, cz + math.sin(a) * r * 0.45), (rr, rr * 0.6, rr * rnd.uniform(0.6, 0.9)), p=2.0, cuts=2)
-        t += (r * 0.55) / H
 
 
 def _siege_tower(pt, x, y, z, h):
@@ -1088,20 +1095,13 @@ def sb_far(st, P):
     pt = Parts()
     rnd = random.Random(97)
     zg = SB_GROUND
-    # 1. the dusty plain (golden swells) and the low tell the city stands on
-    g, g2 = pt.g(SB["plain"], outline=0.0), pt.g(SB["plain_dk"], outline=0.0)
-    for i in range(12):
-        x = -300 + i * 160 + rnd.uniform(-20, 20)
-        kit.hill(g if i % 2 else g2, x, 620, -10, rnd.uniform(150, 190), 90, rnd.uniform(58, 68), seed=10 + i, jag=0.03, p=2.6)
-    for i in range(14):
-        x = -300 + i * 130 + rnd.uniform(-20, 20)
-        kit.hill(g2 if i % 2 else g, x, 360, -10, rnd.uniform(110, 150), 80, zg + 6 + rnd.uniform(-2, 2), seed=40 + i, jag=0.03, p=2.8)
-    # the tell: three terraces of packed earth and retaining walls stepping up behind the front wall
-    gt, gt2 = pt.g(SB["brick_dk"], outline=0.3), pt.g(SB["plain_dk"], outline=0.2)
+    # 1. (item 56: rows of cushion swells, a tell of stacked boxes) the dusty plain and the tell as one ground sheet: the
+    # plain in long low swells rising to the far slopes, the tell's three terraces cut square into it, their faces
+    # battered retaining walls of mud brick
     terraces = ((480, 640, 250, 70, 40, 90), (530, 650, 200, 60, 90, 112), (590, 652, 140, 46, 112, 128))   # y0, y1, half width, -, z0, z1
-    for (y0, y1, hw, _, z0, z1) in terraces:
-        box(gt, (560, (y0 + y1) / 2, (z0 + z1) / 2), (hw, (y1 - y0) / 2, (z1 - z0) / 2), p=8, cuts=2, taper=(1.0, 0.97))
-        box(gt2, (560, (y0 + y1) / 2, z1 + 0.6), (hw - 2, (y1 - y0) / 2 - 2, 0.8), p=8, cuts=1)
+    g, g2 = pt.g(SB["plain"], outline=0.0), pt.g(SB["plain_dk"], outline=0.0)
+    gt = pt.g(SB["brick_dk"], outline=0.0)
+    kit.terrain_split((g, g2, gt), -320, 1520, 340, 720, _sb_far_z, _sb_far_pick, step_x=4.0, step_y=3.0, skirt=30.0)
     # 2. the city inside: flat-roofed mud-brick houses packed on the terraces, the citadel and its palace on top
     gh, gh2, gh3 = pt.g(SB["brick"], outline=0.4), pt.g(SB["white"], outline=0.4), pt.g(SB["brick_deep"], outline=0.4)
     gh4 = pt.g(SB["brick_lt"], outline=0.4)
@@ -1156,12 +1156,11 @@ def sb_far(st, P):
     # smoke columns rising from the burning quarters (the siege): charred houses with a small fire glow, a
     # painted plume leaning with the wind, and the moving smoke at its foot
     gch, gfi = pt.g(SB["char"], outline=0.3), pt.g(SB["fire"], glow=True)
-    for (x, y, z, H, lean) in ((452, 548, 112, 150, 0.42), (704, 540, 112, 128, 0.5)):
+    for (x, y, z, lean) in SB_SMOKE:          # (item 56: the plumes are painted in sb_far_paint; they were stacks of discs)
         for dx in (-9, 8):
             box(gch, (x + dx, y, z + 7), (7, 6, 7), p=8, cuts=1, rot=(0, 0, dx))
         gfi.blob((x, y - 6.4, z + 9), (4.6, 0.8, 2.6), p=2.4, cuts=2)
         st.light((x, y - 8, z + 10), 4)
-        _smoke_plume(pt, x, y + 4, z + 12, H, lean, seed=int(x))
         st.amb("emit", "fx.p.smoke", (x, y - 4, z + 16), rate=0.9, speed=14, scale=1.8, tint=0x5E5650, alpha=0.6, life=4200)
     # 3. the front wall (battered mud brick on a stone footing) with its towers and the great gate
     x0, x1, wy, wh = SB_WALL
@@ -1219,7 +1218,8 @@ def sb_far(st, P):
         x = rnd.choice((rnd.uniform(-260, 160), rnd.uniform(900, 1460)))
         y = rnd.uniform(400, 440)
         w = rnd.uniform(9, 14)
-        (gc if k % 2 else gc2).slab([(x - w, zg), (x + w, zg), (x, zg + w * 0.9)], y, w * 1.4)
+        z_ = _sb_far_z(x, y) - 1.5
+        (gc if k % 2 else gc2).slab([(x - w, z_), (x + w, z_), (x, z_ + w * 0.9)], y, w * 1.4)
     # olive groves in rows on the plain either side of the city
     # (job 6: the groves before the city are felled, stumps and trunks left by the besiegers' axes; living olives stand
     # only on the far slopes, in loose rows along them with gaps; four rows of one tree stood on the plain before)
@@ -1229,7 +1229,7 @@ def sb_far(st, P):
         cyl(gtk2, (sx_, sy_, zg - 1), (sx_, sy_, zg + rnd.uniform(2.5, 5)), rnd.uniform(1.6, 2.4), bevel=0.4, segs=8)
     for (fx_, fy_, a_) in ((40, 490, 0.3), (980, 506, -0.4), (1150, 496, 0.2)):
         gtk2.capsule((fx_, fy_, zg + 1.4), (fx_ + 30 * math.cos(a_), fy_ + 10 * math.sin(a_), zg + 1.6), 1.8, 1.2)
-    Gf = kit.Ground(g, g2)
+    Gf = kit.Ground(g, g2, gt)
     for i, (ox, oy) in enumerate(kit.scatter(-260, 1460, 600, 680, 60, seed=903, clusters=10, gap=12)):
         if 300 < ox < 820:
             continue
@@ -1248,6 +1248,46 @@ def sb_far(st, P):
             kit.round_bush(gol, x, y, rnd.uniform(8, 12), seed=360 + i, z=z - 2)
     pt.flush(st)
     return gate_tops
+
+
+def sb_far_paint(arr, f, depth, normals):
+    """(item 56, the audit: smoke as strings of equal balls) the burning quarters' smoke painted: sooty and narrow at the
+    fire, widening and paling as it rises, bent downwind into the pall; light from high on the left on the city."""
+    from world.scenes import skypaint
+    arr = skypaint.sun_shade(arr, normals, kl=0.12, ks=0.26)
+    arr = skypaint.ground_light(arr, f, shadows=[(980, 520, 420, 160)], lights=[(380, 500, 300, 120)], top=170, bottom=900, shade=0x4E4440,
+                                sun=0xFFEED0, ks=0.22, kl=0.1, seed=561, depth=depth)
+    for k, (x, y, z, lean) in enumerate(SB_SMOKE):
+        sx, sy = _scr((x, y, z + 12), SB_FAR_E)
+        arr = skypaint.plume(arr, f, sx, sy, h=170 - 30 * k, w0=10, w1=120 - 20 * k, tones=(0xB4ACA2, 0x8A8279, 0x5E5751), lean=lean * 2.2,
+                             amax=0.5, seed=571 + k, n=30)
+    return arr
+
+
+sb_far_paint.wants_depth = True
+sb_far_paint.wants_normals = True
+
+
+def _sb_far_z(x, y):
+    """The plain and the tell (see sb_far)."""
+    t = _ss(400, 700, y)
+    z = SB_GROUND + 4 * _wave(x * 0.8 + y * 0.4, 562) + (22 + 10 * _wave(x * 0.6, 563)) * t
+    for (y0, y1, hw, _, z0, z1) in ((480, 640, 250, 70, 40, 90), (530, 650, 200, 60, 90, 112), (590, 652, 140, 46, 112, 128)):
+        d = _sq(x, y, 560, (y0 + y1) / 2 + 30, hw, (y1 - y0) / 2 + 30)
+        z = max(z, z1 + 0.6 - (z1 - z0) * _ss(0.97, 1.06, d) - 30 * max(0.0, d - 1.06))
+    return z
+
+
+def _sb_far_pick(x, y):
+    dz = max(abs(_sb_far_z(x + 3, y) - _sb_far_z(x - 3, y)), abs(_sb_far_z(x, y + 3) - _sb_far_z(x, y - 3))) / 6.0
+    if dz > 1.8:
+        return 2                                                             # the terraces' retaining walls
+    return 1 if _wave(x * 1.4 + y * 1.1, 564) > 0.3 else 0
+
+
+def _sb_bank_z(x, y):
+    t = _ss(0, 80, y)
+    return 38.4 + 1.2 * t + 1.6 * _wave(x * 1.3, 565) * t          # the camp's trampled ground, about level at 40
 
 
 def _ridge_tent(g, gdark, gpole, x, y, z, w, d, h, yaw):
@@ -1280,11 +1320,10 @@ def _shield_rack(pt, x, y, z, n=4):
 def sb_mid(st, P):
     pt = Parts()
     rnd = random.Random(101)
-    # the bank: dusty grass with trampled earth
+    # (item 56: a row of cushions) the bank as one ground sheet, dusty grass with trampled earth
     g, g2 = pt.g(SB["plain"], outline=0.0), pt.g(SB["dust"], outline=0.0)
-    for i in range(15):
-        x = -300 + i * 130
-        rock(g if i % 2 else g2, (x, 80, 8), (96, 60, 40 + rnd.uniform(0, 10)), seed=i, jag=0.05, p=2.4)
+    kit.terrain_split((g, g2), -320, 1520, -10, 220, _sb_bank_z, lambda x, y: 1 if _wave(x * 1.5 + y * 2.0, 566) > 0.2 else 0,
+                      step_x=6.0, step_y=5.0, skirt=40.0)
     # the siege camp: ridge tents seen three-quarter in loose rows (canvas, hide), the command pavilion
     gc, gc2, gcd = pt.g(SB["canvas"], outline=0.5), pt.g(SB["canvas_dk"], outline=0.5), pt.g(SB["dark"], outline=0.0, highlight=False)
     gch = pt.g(SB["hide"], outline=0.5)
@@ -1325,23 +1364,33 @@ def sb_mid(st, P):
         gsd.capsule((tx + 64 + sx * 4, ty - 16, 164), (tx + 64 + sx * 11, ty - 16, 172), 1.4, 0.8)
     pt.g(SB["wood_dk"], outline=0.3).capsule((tx + 52, ty - 15, 142), (tx + 76, ty - 15, 142), 0.9)
     pt.g(SB["red"], outline=0.3).slab([(tx + 54, 142), (tx + 74, 142), (tx + 72, 116), (tx + 64, 121), (tx + 56, 116)], ty - 15.4, 0.8)
-    # a battering ram in its shed (x 340): six wheels, a hide-covered gable roof, the bronze-capped ram log (job 5: nearer and a third bigger, the near piece)
+    # (item 56, the audit: a hide gable on a table of four posts, turned so the roof read twisted) the ram's "tortoise" in
+    # profile: a long low A-frame on six solid wheels, its hide roof reaching nearly to the ground on both sides, the ram
+    # log slung from the ridge on ropes with its bronze head out of the front (toward the city, on the right)
     def _ram(tp):
-        rx_, ry_, yaw_ = 356.0, 72.0, -32.0
-        sn, cs = math.sin(math.radians(yaw_)), math.cos(math.radians(yaw_))
-        at = lambda lx, ly, z: (rx_ + lx * cs - ly * sn, ry_ + lx * sn + ly * cs, z)  # noqa: E731
-        gwr, gdk = tp.g(SB["wood_dk"], outline=0.5), tp.g(SB["dark"], outline=0.4)
-        for ly in (-22, 0, 22):
-            for lx in (-15, 15):
-                a_, b_ = at(lx, ly, 45), at(lx * 1.13, ly, 45)
-                cyl(gdk, a_, b_, 5.0, bevel=0.5, segs=12)
-        box(gwr, (rx_, ry_, 52), (14, 30, 2.4), p=6, cuts=1, rot=(0, 0, yaw_))
-        for ly in (-26, 26):
-            for lx in (-12, 12):
-                gwr.capsule(at(lx, ly, 52), at(lx, ly, 70), 1.1)
-        kit.gable_roof(tp.g(SB["hide"], outline=0.5), rx_, ry_, 70, 34, 60, 20, oh=2.0, yaw=yaw_, along_x=False)
-        gwr.capsule(at(0, -40, 61), at(0, 28, 61), 3.4)
-        tp.g(SB["bronze"], outline=0.4).lathe([(0.01, 0), (4.6, 0), (4.0, 5), (0.01, 7)], at(0, -40, 61), at(0, -47, 61), segs=12)
+        rx_, ry_ = 356.0, 72.0
+        gwr, gdk, gwh = tp.g(SB["wood_dk"], outline=0.5), tp.g(SB["dark"], outline=0.4), tp.g(SB["wood"], outline=0.4)
+        for lx in (-26, 0, 26):                                               # six solid wheels, three a side, the near ones seen
+            for ly, gg in ((-14, gwh), (14, gdk)):
+                cyl(gg, (rx_ + lx, ry_ + ly - 1.6, 46), (rx_ + lx, ry_ + ly + 1.6, 46), 6.0, bevel=0.6, segs=16)
+                gdk.sphere((rx_ + lx, ry_ + ly - 2.0, 46), 1.4)
+        box(gwr, (rx_, ry_, 53), (40, 14, 2.0), p=8, cuts=1)                  # the chassis
+        gh = tp.g(SB["hide"], outline=0.5)
+        L, H = 44.0, 28.0
+        kit.gable_roof(gh, rx_, ry_, 50, 2 * L, 38, H, oh=0.0, along_x=True)  # the roof, its eaves near the ground on both sides
+        ghs = tp.g(mixc(SB["hide"], SB["wood_dk"], 0.35), outline=0.0, highlight=False)
+        for k in range(5):                                                    # the hides' seams down the near slope
+            sx = rx_ - L + 12 + k * 17 + (k % 2) * 3
+            ghs.capsule((sx, ry_ - 19.6, 50.4), (sx + 1.5, ry_ - 0.6, 50 + H - 0.6), 0.55)
+        gwr.capsule((rx_ - L - 3, ry_, 50 + H + 0.4), (rx_ + L + 3, ry_, 50 + H + 0.4), 1.8)          # the ridge beam
+        gwh.slab([(rx_ + L - 0.5, 50), (rx_ + L + 1.5, 50), (rx_ + L + 1.5, 50 + H), (rx_ + L - 0.5, 50 + H)], ry_, 30)   # the front gable's frame
+        gwh.capsule((rx_ + 20, ry_, 66), (rx_ + 74, ry_, 64), 4.0, 3.6)        # the ram log, out of the front
+        grp = tp.g(SB["canvas_dk"], outline=0.0, highlight=False)
+        for sx in (-18, 6, 30):                                               # slung from the ridge on ropes
+            grp.capsule((rx_ + sx, ry_ - 1, 52 + H), (rx_ + sx, ry_ - 1, 68), 0.5)
+        gwh.capsule((rx_ - 30, ry_, 67), (rx_ + 20, ry_, 66), 3.8)
+        tp.g(SB["bronze"], finish="bronze", outline=0.4).lathe([(0.01, 0), (5.0, 0), (4.6, 4), (3.0, 7), (0.01, 9)], (rx_ + 74, ry_, 64),
+                                                               (rx_ + 83, ry_, 63.6), segs=14)
 
     kit.scaled(pt, 1.32, (356.0, 72.0, 40.0), _ram)
     # the wooden horse (the signature) on its wheeled platform in the camp, beside the ram's shed: on the mid strip with
@@ -1422,5 +1471,6 @@ SCENES = {
                             paint={"back": ah_back_paint, "far": ah_far_paint}),
     "bronze_city_siege": Scene("bronze", "bronze_city_siege", SB_PAL, sb_far, sb_mid, back=sb_back, sky=SB_SKY, props=sb_props,
                                hints={"celestial": "keep", "weather": "ground", "skyGrade": 0.45}, ground="earth",
-                               look={"far": (0.13, 0.05, 0.12)}),
+                               look={"back": (0.2, 0.26, 0.3), "far": (0.1, 0.1, 0.1)},
+                               paint={"back": sb_back_paint, "far": sb_far_paint}),
 }
