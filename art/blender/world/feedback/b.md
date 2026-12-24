@@ -112,3 +112,8 @@ Nits (fold in, no re-review):
 - The wheel's water is a pale rounded tray on the grass with soft ends. Square its ends into a stone-lined race, run it left toward the pond, and let the tail race leave to the right.
 - At desktop 2x the oaks' lobes show flat polygon facets. Give them more subdivision, or break their edges with small masses.
 - The mid hedgerows are still chains of rounded dark bumps at desktop. Vary the bump sizes and let the hedge's top run flatter between a few taller shrubs.
+
+## medieval.harbour_town round 2: PASS
+Nits (fold in, no re-review):
+- The cliff island's grassy back is one straight, smooth ramp, a wedge silhouette at 1x and on desktop. Give it a knoll or a dip, and break the slope with a rock outcrop or two.
+- At desktop 2x a few of the hill-town houses still read as boxes under their roofs. Give them a dark eave line, and seat their feet in the slope.
