@@ -12,5 +12,5 @@
     "types": ["@cloudflare/workers-types"],
     "paths": { "@/*": ["./../src/*"] }
   },
-  "include": ["src", "shared", "client"]
+  "include": ["src", "shared", "client", "board"]
 }
