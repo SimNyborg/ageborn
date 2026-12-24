@@ -1273,7 +1273,7 @@ def mm_sky(arr, f):
 
     near_break = np.exp(-((x1d - bx) / 240.0) ** 2)
     # the deck: one mass across the top, darker upward, its base ragged
-    edge = (-480.0 + 20.0 * noise1(700, ((260.0, 1.0), (97.0, 0.7), (37.0, 0.45), (13.0, 0.25)))
+    edge = (-480.0 + 20.0 * noise1(700, ((260.0, 1.0), (97.0, 0.7), (37.0, 0.45)))
             + 10.0 * np.maximum(0.0, noise1(701, ((70.0, 1.0), (23.0, 0.5)))))
     soft = 26.0 + 14.0 * (0.5 + 0.5 * noise1(702))
     a = smooth(0.0, 1.0, (edge[None, :] - Y) / soft[None, :])
@@ -1289,14 +1289,19 @@ def mm_sky(arr, f):
         if low:                                          # over the break the low layers thin and sag
             cover = cover * (1.0 - 0.6 * near_break)
         h0 *= 1.7
-        hh = h0 * (0.4 + 0.6 * smooth(thr - 0.1, thr + 0.6, n)) * (0.6 + 0.4 * (0.5 + 0.5 * noise1(500 + seed)))
+        # (item 56 review round 3 nit: a few pieces still ended in a clean point) the ends keep more of their thickness, so
+        # a piece ends by fraying into streaks rather than by tapering
+        fr = seed in (18, 17, 14)                        # (the long pieces over the abbey)
+        fr_k = 0.24
+        hh = h0 * ((0.62 + 0.38 * smooth(thr - 0.1, thr + 0.6, n)) if fr else (0.4 + 0.6 * smooth(thr - 0.1, thr + 0.6, n))) * (
+            0.6 + 0.4 * (0.5 + 0.5 * noise1(500 + seed)))
         yc = y0 + 0.5 * h0 * noise1(600 + seed, ((310.0, 1.0), (120.0, 0.4))) + (14.0 * near_break if low else 0.0)
         v = (Y - yc[None, :]) / np.maximum(hh[None, :], 0.5)
         frayed = 0.22 * np.sin(X / 11.3 + 2.1 * np.sin(X / 47.0 + seed) + Y / 6.0) * (0.5 + 0.5 * np.sin(X / 83.0 + 3.0 * seed))
         top = smooth(-1.0, -0.35, v + frayed * (v < 0))
         base = 1.0 - smooth(0.55, 0.85, v)
         # the ends shred into strands: the cover's threshold wavers with height, so a piece frays into thin streaks
-        shred = 0.17 * np.sin(Y * 0.62 + 0.8 * np.sin(X / 31.0 + seed)) + 0.06 * np.sin(Y * 0.31 + X / 57.0)
+        shred = (fr_k if fr else 0.17) * np.sin(Y * 0.62 + 0.8 * np.sin(X / 31.0 + seed)) + 0.06 * np.sin(Y * 0.31 + X / 57.0)
         cover2 = smooth(thr, thr + 0.32, n[None, :] + shred * (1.0 - smooth(thr + 0.15, thr + 0.4, n))[None, :])   # (at the ends only)
         if low:
             cover2 = cover2 * (1.0 - 0.6 * near_break[None, :])
@@ -1466,6 +1471,20 @@ def _mm_hawthorn(gt, gl, gl2, x, y, z, h, seed=0, side=1, open_=False, gtw=None)
             ux = xw_ + (xl_ - xw_) * min(1.0, u0 + 0.02)
             gl.blob((ux, y - h * 0.045, cap(ux) + h * r2.uniform(0.0, 0.02)), (h * r2.uniform(0.018, 0.034), h * 0.016, h * r2.uniform(0.012, 0.022)),
                     p=2.0, cuts=2)
+        # (item 56 review round 3 nit: still one heavy mass at desktop) on the lee side, where the wind leaves the
+        # longest shoots, long whippy shoots stream out past the crown's end, a few small leaf tufts along them
+        r3 = random.Random(seed + 9101)
+        for k in range(9):
+            fz_ = r3.uniform(0.42, 0.74)
+            x0_ = x + side * h * (0.86 + 0.06 * (1.0 - abs(fz_ - 0.6) * 3.0))
+            L = h * r3.uniform(0.08, 0.17)
+            a = math.radians(r3.uniform(-14, 22))
+            tip = (x0_ + side * math.cos(a) * L, y - h * 0.05, z + h * fz_ + math.sin(a) * L)
+            mid = (x0_ + side * math.cos(a) * L * 0.5, y - h * 0.05, z + h * fz_ + math.sin(a) * L * 0.5 + h * 0.01)
+            gtw.capsule((x0_, y - h * 0.05, z + h * fz_), mid, r0 * 0.12, r0 * 0.07, segs=5)
+            gtw.capsule(mid, tip, r0 * 0.07, r0 * 0.03, segs=5)
+            if k % 2 == 0:
+                (gl if k % 4 else gl2).blob((mid[0] + side * L * 0.15, mid[1], mid[2] + h * 0.006), (h * 0.022, h * 0.014, h * 0.013), p=2.0, cuts=1)
     kit.note_base("tree:hawthorn", x, y, z, h)
 
 

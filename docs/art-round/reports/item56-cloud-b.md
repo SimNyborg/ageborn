@@ -296,6 +296,7 @@ screens. The stones are still rounded rectangles at close range (crisper than be
 | 2 (PASS, nits) | Harbour Town (`medieval.harbour_town`) | Art: item 56, Harbour Town: review round 2 nits |
 | 2 (PASS, nits) | Zeppelin Docks (`industrial.zeppelin_docks`) | Art: item 56, Zeppelin Docks: review round 2 nits |
 | 3 (PASS, nits) | Viaduct Gorge (`industrial.viaduct_gorge`) | Art: item 56, Viaduct Gorge: review round 3 nits |
+| 3 (PASS, nits) | Misty Moor (`medieval.misty_moor`) | Art: item 56, Misty Moor: review round 3 nits |
 
 ### Castle Hills, REVIEW round 1 and 1b
 
@@ -582,3 +583,13 @@ Total 89.8 KB of 110 KB; the fit guard passes.
    settled. They remain open for a later pass.
 
 Total 108.7 KB of 110 KB (far 37.2 KB of 38); the fit guard passes.
+
+### Misty Moor, review round 3 nits (PASS)
+
+- The three long stratus pieces over the abbey keep more of their thickness toward their ends and shred harder there,
+  so they end by fraying into streaks instead of tapering to a point. To stay inside the back strip's budget the deck's
+  finest edge noise came out (back 14138 B of 14336).
+- The near hawthorn's lee end has nine long, whippy shoots streaming out past the crown, with small leaf tufts along
+  them, so its outline breaks where the wind leaves the longest growth.
+
+Total 86.4 KB of 110 KB; the fit guard passes.
