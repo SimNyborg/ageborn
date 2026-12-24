@@ -379,10 +379,23 @@ def _quonset(gmet, gmet2, gd, x, y, z, r, L, yaw=0.0, ribs=5):
 _MESA_PROFILE = ((0.0, 1.0), (0.45, 0.975), (0.86, 0.945), (0.875, 0.972), (1.0, 0.962))
 
 
+def _angular_plan(rx, ry, seed):
+    """A mesa's plan (job 6): seven to ten corners at uneven angles and distances, one or two pulled in as bays, so its
+    cliffs are straight faces of their own lengths and turns (the kit's lobed ellipse read as a drum)."""
+    rnd = random.Random(seed * 7 + 3)
+    n = rnd.randint(7, 10)
+    pts = []
+    for i in range(n):
+        a = 2 * math.pi * (i + rnd.uniform(-0.32, 0.32)) / n
+        k = rnd.uniform(0.78, 1.12) * (0.72 if rnd.random() < 0.18 else 1.0)
+        pts.append((math.cos(a) * rx * k, math.sin(a) * ry * k))
+    return pts
+
+
 def _mesa(g_body, g_talus, g_cap, g_gully, g_rib, g_line, x, y, z, rx, ry, h, seed=0, tier=0.0, flutes=True):
     from world.common import _jitter
     rnd = random.Random(seed)
-    plan = kit._butte_plan(rx, ry, seed)
+    plan = _angular_plan(rx, ry, seed)
 
     def inset(f):
         for (f0, s0), (f1, s1) in zip(_MESA_PROFILE, _MESA_PROFILE[1:]):
@@ -393,10 +406,12 @@ def _mesa(g_body, g_talus, g_cap, g_gully, g_rib, g_line, x, y, z, rx, ry, h, se
     kit._prism(g_body, x, y, z, plan, [(z + f * h, sc) for f, sc in _MESA_PROFILE])
     kit._prism(g_cap, x, y, z, plan, [(z + 0.878 * h, 0.976), (z + h + 0.5, 0.966)])
     if tier > 0:
-        sub = [(px * 0.5 + rx * 0.18, py * 0.6) for px, py in kit._butte_plan(rx, ry, seed + 3)]
-        th = h * tier
-        kit._prism(g_body, x, y, z + h, sub, [(z + h - 1, 1.0), (z + h + th * 0.88, 0.96), (z + h + th, 0.97)])
-        kit._prism(g_cap, x, y, z + h, sub, [(z + h + th * 0.88, 0.99), (z + h + th + 0.5, 0.98)])
+        # (job 6: a second, taller block grown into one end of the mesa from the ground, so the skyline steps up on one side;
+        # a smaller tier centred on top read as a two-tier cake)
+        sub = [(px * 0.36 - rx * 0.7, py * 0.7 + ry * 0.04) for px, py in _angular_plan(rx, ry, seed + 3)]   # (at the left end)
+        th = h * (1.0 + tier)
+        kit._prism(g_body, x, y, z, sub, [(z + f * th, sc) for f, sc in _MESA_PROFILE])
+        kit._prism(g_cap, x, y, z, sub, [(z + 0.878 * th, 0.976), (z + th + 0.5, 0.966)])
     # the flutes: on every camera-facing side of the plan, gullies from under the cap down to the talus, each with a
     # lit rib on its left (the light comes from above and in front: the rib's top catches it)
     n = len(plan)
@@ -815,26 +830,37 @@ def mr_far(st, P):
                 kit.round_bush(pt.g(MR["jungle"], outline=0.3), fx + side * (26 + j * 14) * k_, fy - 4, rnd.uniform(9, 13), seed=int(fx) + 80 + j + side,
                                z=fz - 6 + j * 2, flat=0.86)
         _falls(pt, st, fall, rnd)
+        # (job 6) a karst spring: the river comes out of a cave in the limestone face and pours over its sill (it fell
+        # from a flat top with nothing above it); the cave's arch stands over the lip
+        gcv = pt.g(MR["dark"], outline=0.0, highlight=False)
+        cw, ch_ = 13 * k_ + 4, 16 * k_ + 4
+        gcv.slab([(fx - cw, fz - 1), (fx + cw, fz - 1), (fx + cw, fz + ch_ * 0.5)]
+                 + [(fx + cw * math.cos(math.pi * j / 8), fz + ch_ * 0.5 + ch_ * 0.5 * math.sin(math.pi * j / 8)) for j in range(1, 8)]
+                 + [(fx - cw, fz + ch_ * 0.5)], fy - 18.6, 1.2)
+        pt.g(MR["water"], finish="gloss", outline=0.3).blob((fx, fy - 20.4, fz + 1.4), (cw * 0.86, 3.2, 2.0), p=2.6, cuts=2)
+        kit.note_fall((fx, fy, fz), (fx, fy, fz + ch_))
     # 2. the rope bridge (the signature) across the gorge above the great fall: plank deck sagging between two
     # pairs of posts on the cliff tops, rope rails and hangers
+    # (job 6: from cliff top to cliff top over the fall's notch, its posts on the rock; it ran from the karst to a lone post
+    # standing on nothing above the canopy)
     fx, fy, fz, drop = MR_FALL
-    x0, x1, zb, sag = fx - 150, fx + 150, fz + 30, 30
+    x0, x1, zb, sag = fx - 44, fx + 44, fz + 22, 9
     gwd, grp = pt.g(MR["wood"], outline=0.3), pt.g(MR["rope"], outline=0.0, highlight=False)
     deck = []
-    for k in range(31):
-        t = k / 30
+    for k in range(13):
+        t = k / 12
         x = x0 + (x1 - x0) * t
         z = zb - sag * (1 - (2 * t - 1) ** 2)
         deck.append((x, fy - 30, z))
-        box(gwd, (x, fy - 30, z), (4.4, 6, 0.9), p=6, cuts=1)
+        box(gwd, (x, fy - 30, z), (3.4, 6, 0.9), p=6, cuts=1)
     for dz, dy in ((12, -6.4), (12, 6.4)):
         for (a, b) in zip(deck, deck[1:]):
             grp.capsule((a[0], a[1] + dy, a[2] + dz), (b[0], b[1] + dy, b[2] + dz), 0.6)
-    for k in range(0, 31, 2):
+    for k in range(0, 13, 2):
         grp.capsule((deck[k][0], deck[k][1] - 6.4, deck[k][2]), (deck[k][0], deck[k][1] - 6.4, deck[k][2] + 12), 0.4)
     for x in (x0, x1):
         for dy in (-7, 7):
-            gwd.capsule((x, fy - 30 + dy, zb - 22), (x, fy - 30 + dy, zb + 20), 1.6)
+            gwd.capsule((x, fy - 30 + dy, fz + 6), (x, fy - 30 + dy, zb + 18), 1.6)
     # 3. the temple ruin on the cliff right of the falls: stepped stone terraces with a shrine, vines, a fire
     tx, ty, tz = 640.0, 520.0, 168.0
     gt, gt2 = pt.g(MR["temple"], outline=0.5), pt.g(MR["temple_dk"], outline=0.4)
@@ -955,27 +981,36 @@ def mr_mid(st, P):
     # (job 5: six in a pair, two lone ones and a pair, in place of eight in even pairs; the near bamboo takes the left)
     for k, (x, h, lean) in enumerate(((-200, 150, 0.2), (-120, 120, -0.22), (330, 130, -0.2), (1010, 150, 0.24), (1250, 156, 0.2), (1380, 128, -0.22))):
         kit.palm(gp, gp2, gtr, x, 96, h, lean=lean, seed=60 + k, z=40, r=1.0)
-    # the near piece (job 5): a great clump of bamboo at the bank's front on the left, its culms fanning out and arching over,
-    # sprays of narrow leaves along their tops
+    # the near piece: a clump of bamboo at the bank's front on the left (job 6: many upright culms of their own heights from a
+    # spreading base, arching out only near their tops under their leaves, a few dead pale ones; a fan of equal culms from
+    # one point read as a fountain)
     gcu, gcu2 = pt.g(mixc(MR["jungle_lt"], MR["bamboo"], 0.45), outline=0.5), pt.g(mixc(MR["moss"], MR["bamboo"], 0.3), outline=0.5)
+    gdead = pt.g(mixc(MR["bamboo"], 0xD8D0B8, 0.3), outline=0.5)
     gbl, gbl2 = pt.g(MR["jungle_lt"], outline=0.4), pt.g(MR["jungle"], outline=0.4)
     rb = random.Random(171)
-    for k in range(10):
-        a = math.radians(-34 + 68 * k / 9 + rb.uniform(-5, 5))
-        L = rb.uniform(184, 236)
-        bx_ = 112 + (k - 4.5) * 3.2
+    for k in range(22):
+        bx_ = 112 + rb.gauss(0, 26)
+        lean_ = (bx_ - 112) / 26 * 0.12 + rb.uniform(-0.05, 0.05)
+        L = rb.uniform(120, 250)
+        arch = rb.uniform(0.3, 0.7) * (1 if lean_ >= 0 else -1)
         pts = []
         for j in range(7):
             t = j / 6
-            bend = a + math.copysign(1, a if abs(a) > 0.05 else 1) * 0.5 * t * t
-            pts.append((bx_ + math.sin(bend) * L * t * 0.92, 40 + (k % 3) * 2.0, 34 + math.cos(bend) * L * t))
+            bend = lean_ + arch * max(0.0, t - 0.6) ** 2 * 6.0
+            px_ = pts[-1][0] + math.sin(bend) * L / 6 if pts else bx_
+            pz_ = pts[-1][2] + math.cos(bend) * L / 6 if pts else 34.0
+            pts.append((px_, 40 + (k % 4) * 1.5, pz_))
+        dead = k % 9 == 4
+        g_ = gdead if dead else (gcu if k % 2 else gcu2)
         for j, (p_, q_) in enumerate(zip(pts, pts[1:])):
-            (gcu if k % 2 else gcu2).capsule(p_, q_, 2.0 - j * 0.24, 2.0 - (j + 1) * 0.24)
-        for j in (4, 6):
+            g_.capsule(p_, q_, 1.9 - j * 0.2, 1.9 - (j + 1) * 0.2)
+        if dead:
+            continue
+        for j in (4, 5, 6):
             px, py, pz = pts[j]
             for side in (-1, 1):
-                (gbl if (k + j + side) % 2 else gbl2).blob((px + side * 9, py - 1, pz - 4), (12.0, 3.0, 2.8), p=2.0, cuts=2,
-                                                          rot=(0, side * 22 - math.degrees(a) * 0.5, 0))
+                (gbl if (k + j + side) % 2 else gbl2).blob((px + side * 7, py - 1, pz - 3), (9.0, 2.6, 2.2), p=2.0, cuts=2,
+                                                          rot=(0, side * 24 - math.degrees(lean_) * 0.5, 0))
     gdk = pt.g(MR["moss"], outline=0.4)
     for k in range(5):
         kit.round_bush(gdk, 92 + k * 10, 36 + (k % 2) * 4, 9 + (k % 3) * 2, seed=880 + k, z=38, flat=0.7)

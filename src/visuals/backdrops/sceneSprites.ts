@@ -10,8 +10,10 @@
  * - `emit`: the existing particle ambient (smoke, sparks) at a point.
  *
  * Motion runs on render time only, from a seeded phase per sprite, so it is deterministic per match and
- * independent of the sim (presentation only). Limits per half (B16): at most 6 moving sprites and 40
- * particles on High; Lite halves both. Reduce motion holds every sprite still at a good pose.
+ * independent of the sim (presentation only). Limits per half (B16): at most 6 travelling (path) sprites and
+ * 40 particles on High; Lite halves both. Anchored sprites (a loop or a bob at its fixed point: sails, a palm's
+ * crown, a drawbridge's leaves, a dish) finish a structure the strip draws without them, so they always draw;
+ * Lite holds them on their first frame. Reduce motion holds every sprite still at a good pose.
  *
  * Pure functions here (unit-tested); the backdrop view draws the instances.
  */
@@ -88,8 +90,22 @@ export interface SpriteInstance {
   rot: number;
 }
 
-/** Per-half limits (B16; PLAN 2b "Motion limits"). */
+/** Per-half limits on travelling sprites and particles (B16; PLAN 2b "Motion limits"). Anchored sprites are not counted. */
 export const SPRITE_LIMITS = { high: { sprites: 6, particles: 40 }, lite: { sprites: 3, particles: 20 } } as const;
+
+/**
+ * Whether a sprite is anchored: a loop or a bob at a fixed point. It finishes a structure that the strip draws
+ * without it (a mill without its sails, a palm trunk without its crown), so it is never dropped by the limits
+ * (owner item 56: Lite's cap dropped the polder's mill sails and its drawbridge's deck).
+ */
+export function isAnchored(s: SceneSprite): s is LoopSprite | BobSprite {
+  return s.kind === 'loop' || s.kind === 'bob';
+}
+
+/** Whether a sprite holds still: every sprite under Reduce motion, and the anchored ones on Lite (frame 0, at rest). */
+export function holdsStill(s: SceneSprite, reduce: boolean, lite: boolean): boolean {
+  return reduce || (lite && isAnchored(s));
+}
 
 type Json = Record<string, unknown>;
 const isObj = (v: unknown): v is Json => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -304,13 +320,14 @@ export function emitterLoad(spec: Pick<AmbientSpec, 'rate' | 'life'>): number {
 }
 
 /**
- * Applies the per-half limits: the first moving sprites up to the cap (Lite: half), and a rate scale
- * that keeps the scene's particles (its emitters and the trails) within the cap (Lite halves rates on
- * top, in the view).
+ * Applies the per-half limits: every anchored sprite, the first travelling sprites up to the cap (Lite: half),
+ * in the scene's order, and a rate scale that keeps the scene's particles (its emitters and the trails) within
+ * the cap (Lite halves rates on top, in the view).
  */
 export function limitSprites(list: readonly SceneSprite[], emitters: readonly Pick<AmbientSpec, 'rate' | 'life'>[], quality: 'high' | 'lite'): { sprites: SceneSprite[]; rateScale: number } {
   const lim = SPRITE_LIMITS[quality];
-  const moving = list.filter((s) => s.kind !== 'emit').slice(0, lim.sprites);
+  let travelling = 0;
+  const moving = list.filter((s) => s.kind !== 'emit' && (isAnchored(s) || travelling++ < lim.sprites));
   const emits = list.filter((s): s is EmitSprite => s.kind === 'emit');
   const trails = moving.filter((s): s is PathSprite => s.kind === 'path' && s.trail !== null).map((s) => s.trail!);
   const load = [...emitters, ...emits.map((e) => e.spec), ...trails].reduce((a, e) => a + emitterLoad(e), 0) * (quality === 'lite' ? 0.5 : 1);

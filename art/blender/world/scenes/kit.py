@@ -144,7 +144,7 @@ def temple(P, x, y, z, w, d, h, cols, yaw=0.0, stone=0xE2DACB, roof=0xA9836B, tr
     r = min(w / (cols * 2.0 + 1) * 0.55, h * 0.06)
     # the cella wall, dark between the columns (the shaded interior reads as depth)
     if cella:
-        box(gd, (x, y + d * 0.1, top + ch * 0.5), (w / 2 - r * 2.2, d / 2 - r * 2, ch * 0.5), p=6, rot=(0, 0, yaw), cuts=2)
+        box(gd, (x, y + d * 0.1, top + ch * 0.5), (w / 2 - r * 3.2, d / 2 - r * 2, ch * 0.5), p=14, rot=(0, 0, yaw), cuts=2)   # (job 6: square-ended)
     span = w - r * 2.6
     for i in range(cols):
         cx = x - span / 2 + span * i / max(1, cols - 1)
@@ -174,11 +174,12 @@ def temple(P, x, y, z, w, d, h, cols, yaw=0.0, stone=0xE2DACB, roof=0xA9836B, tr
         g.slab([(px_, pz_) for px_, pz_ in pts], y - d / 2 + 1.5, 3.0, rot=(0, 0, yaw), origin=(x, y, rt))
         inner = [(x - w / 2 + r * 1.2, rt + ph * 0.12), (x + w / 2 - r * 1.2, rt + ph * 0.12), (x, rt + ph * 0.8)]
         gd.slab(inner, y - d / 2 - 0.4, 1.0, rot=(0, 0, yaw), origin=(x, y, rt))
-        for side in (-1, 1):
-            # one slope: a thin box tilted along the gable (the left one rises to the right)
-            ang = math.degrees(math.atan2(ph, w / 2)) * side
-            box(gr, (x + side * w * 0.25, y + 2, rt + ph * 0.5), (w * 0.28 + r, d / 2 + r * 0.6, ph * 0.12), p=5,
-                rot=(0, ang, yaw), cuts=2)
+        # the roof (job 6): one gable prism in the temple's own frame, its ridge on the centre line, the pediment's pitch,
+        # equal eaves, from behind the pediment to past the back; turned with the temple (two tilted boards that
+        # crossed at the ridge, placed without the yaw, made every temple roof crooked)
+        rd = d + r - 1.6
+        rx_, ry_ = rot_xy(x, y - d / 2 + 1.6 + rd / 2, x, y, yaw)
+        gable_roof(gr, rx_, ry_, rt - 0.1, w + r * 1.2, rd, ph, oh=r * 0.5, yaw=yaw, along_x=False)
     return rt + ph
 
 
@@ -216,28 +217,56 @@ def cube_house(P, x, y, z, w, h, d, yaw=0.0, wall=0xE8E2D4, roof=None, dark=0x6A
         box(gw, (x, y, z + h + 0.8), (w / 2 + 0.6, d / 2 + 0.6, 1.0), p=6, rot=(0, 0, yaw), cuts=1)
     else:
         gr = P.g(roof, outline=outline)
-        gr.lathe([(0, 0), (w * 0.72, 0), (0.4, h * 0.42), (0, h * 0.44)], (x, y, z + h), (x, y, z + h * 1.44), segs=4,
-                 rot=(0, 0, 45 + yaw), squash=(1.0, d / w))
+        hip_roof(gr, x, y, z + h - 0.3, w, d, min(h * 0.42, min(w, d) * 0.5), oh=1.0, yaw=yaw)   # job 6: on its walls
     fy = y - d / 2 - 0.3
+    # (job 6) the door to one side, the windows off its line (a door under two windows read as a face): one window beside
+    # the door, one upper window over the far side; square openings with a pale frame and sill
+    side = rnd.choice((-1, 1))
+    dx = x + side * w * rnd.uniform(0.2, 0.3)
     if door:
-        dx = x + rnd.uniform(-0.25, 0.25) * w
         px, py = rot_xy(dx, fy, x, y, yaw)
-        box(gd, (px, py, z + h * 0.24), (w * 0.09, 0.6, h * 0.24), p=5, rot=(0, 0, yaw), cuts=1)
-    for i in range(windows):
-        wx = x + (i - (windows - 1) / 2) * w * 0.36 + rnd.uniform(-1, 1)
+        box(gd, (px, py, z + min(h * 0.26, 5.5)), (min(w * 0.09, 2.6), 0.6, min(h * 0.26, 5.5)), p=6, rot=(0, 0, yaw), cuts=1)
+    gfr = P.g(_shade(wall, 0.9), outline=0.0)
+    spots = [(x - side * w * 0.22, z + h * 0.42), (x - side * w * rnd.uniform(0.05, 0.25), z + h * 0.74)][:max(0, windows)]
+    if h < 13:
+        spots = spots[:1]
+    out = (x, fy, z + h * 0.68)
+    for wx, wz in spots:
         px, py = rot_xy(wx, fy, x, y, yaw)
-        box(gd, (px, py, z + h * 0.68), (w * 0.065, 0.6, h * 0.09), p=5, rot=(0, 0, yaw), cuts=1)
-    return (x, fy, z + h * 0.68)
+        ww, wh = min(w * 0.08, 2.2), min(h * 0.1, 2.4)
+        box(gfr, (px, py + 0.2, wz), (ww + 0.7, 0.5, wh + 0.7), p=6, rot=(0, 0, yaw), cuts=1)
+        px2, py2 = rot_xy(wx, fy - 0.3, x, y, yaw)
+        box(gd, (px2, py2, wz), (ww, 0.5, wh), p=6, rot=(0, 0, yaw), cuts=1)
+        out = (px2, py2, wz)
+    return out
+
+
+def _coursed(g, x0, x1, y, zf, h, rnd, block, seed):
+    """Two courses of flat stones of their own lengths with staggered joints and a cope of upright stones on top, each
+    stone's foot from `zf(x)` (job 6: in place of one course of round beads)."""
+    for c, (z0, ch, off) in enumerate(((0.0, 0.42, 0.0), (0.42, 0.36, 0.5))):
+        x = x0 - block * off * rnd.uniform(0.6, 1.0)
+        while x < x1:
+            bw = block * rnd.uniform(0.55, 1.5)
+            a, b = max(x, x0), min(x + bw, x1)
+            if b - a > 1.0:
+                zz = zf((a + b) / 2)
+                if zz is not None:
+                    box(g, ((a + b) / 2, y, zz + h * (z0 + ch / 2)), ((b - a) / 2 + 0.3, h * (0.42 - c * 0.04), h * ch / 2 + 0.3), p=4.5,
+                        rot=(0, rnd.uniform(-3, 3), 0), cuts=1)
+            x += bw
+    x = x0
+    while x < x1:                       # the cope: thin stones on edge, tilted a little
+        cw = rnd.uniform(1.8, 3.2)
+        zz = zf(min(x + cw / 2, x1))
+        if zz is not None:
+            box(g, (min(x + cw / 2, x1), y, zz + h * 0.88), (cw / 2, h * 0.3, h * 0.12 + 0.3), p=4.0, rot=(0, rnd.uniform(-9, 9), 0), cuts=1)
+        x += cw + rnd.uniform(0.1, 0.6)
 
 
 def dry_wall(g, x0, x1, y, z, h, seed=0, block=9.0):
-    """A dry-stone wall: one course of rounded blocks of varying size."""
-    rnd = random.Random(seed)
-    x = x0
-    while x < x1:
-        bw = block * rnd.uniform(0.7, 1.3)
-        rock(g, (x + bw / 2, y, z + h / 2), (bw / 2 + 0.6, h * 0.45, h / 2), seed=seed + int(x), jag=0.1, p=3.0, cuts=2)
-        x += bw
+    """A dry-stone wall: two courses of flat stones of their own lengths, joints staggered, a cope of upright stones."""
+    _coursed(g, x0, x1, y, lambda _x: z, h, random.Random(seed), block, seed)
     return g
 
 
@@ -297,6 +326,24 @@ def scaled(pt, s, origin, build):
     out = build(tmp)
     o = Vector(origin)
     m = Matrix.Translation(o) @ Matrix.Scale(s, 4) @ Matrix.Translation(-o)
+    for key in tmp.order:
+        geo = tmp.groups[key]
+        if geo.bm.verts:
+            color, finish, outline, glow, highlight = key
+            pt.g(color, finish, outline, glow, highlight)._add_bm(geo.bm, m)
+        geo.bm.free()
+    return out
+
+
+def scaled_xyz(pt, s3, origin, build):
+    """`scaled` with a scale per axis (sx, sy, sz): (job 6) a fort's plan stretched in depth so its star reads from the
+    game's low camera (the orthographic camera foreshortens a plan to a seventh of its depth), its walls' heights kept."""
+    from mathutils import Matrix, Vector
+    tmp = Parts()
+    out = build(tmp)
+    o = Vector(origin)
+    S = Matrix.Diagonal((s3[0], s3[1], s3[2], 1.0))
+    m = Matrix.Translation(o) @ S @ Matrix.Translation(-o)
     for key in tmp.order:
         geo = tmp.groups[key]
         if geo.bm.verts:
@@ -503,45 +550,88 @@ def icicles(g, x0, x1, y, z_top, length, seed=0, n=None):
     return g
 
 
-def frond(g, top, a, L, w, segs=4):
-    """A palm frond from `top`: a broad leaf arching out at angle `a` (about z) and drooping, built from
-    flattened lobes along its curve, widest a third of the way out."""
+def frond(g, top, a, L, w, segs=4, leaflets=None, rib=None, droop=1.0):
+    """A palm frond from `top` (job 6, the review: a chain of lobes read as beads): a pinnate leaf, a midrib arching
+    out at angle `a` (about z) and drooping, with narrow leaflets in pairs along it, swept forward and hanging a little,
+    longest a third of the way out and short at the tip; the comb of leaflets is the palm's silhouette. `w` is the
+    leaflets' length at their longest; `rib` a group for the midrib (else `g`); `leaflets` per side (by size)."""
     dx, dy = math.cos(a), math.sin(a) * 0.6
-    prev = top
-    for j in range(segs):
-        t = (j + 1) / segs
-        droop = -(t ** 1.8) * L * 0.55 + t * L * 0.18
-        p = (top[0] + dx * L * t, top[1] + dy * L * t, top[2] + droop)
-        mx, my, mz = (prev[0] + p[0]) / 2, (prev[1] + p[1]) / 2, (prev[2] + p[2]) / 2
-        hx, hy, hz = p[0] - prev[0], p[1] - prev[1], p[2] - prev[2]
-        seg = math.sqrt(hx * hx + hy * hy + hz * hz)
-        elev = math.degrees(math.atan2(hz, math.hypot(hx, hy)))
-        yaw = math.degrees(math.atan2(hy, hx))
-        ww = w * (0.75 + 0.6 * math.sin(math.pi * min(1.0, (t - 0.5 / segs) * 1.3)))
-        g.blob((mx, my, mz), (seg * 0.62, ww, max(0.6, w * 0.16)), p=2.0, rot=(0, -elev, yaw))
-        prev = p
+    n = leaflets or max(6, min(16, int(L / max(2.0, w * 0.55))))
+    pts = []
+    for j in range(segs * 3 + 1):
+        t = j / (segs * 3)
+        dz = (-(t ** 1.8) * L * 0.55 + t * L * 0.18) * droop
+        pts.append((top[0] + dx * L * t, top[1] + dy * L * t, top[2] + dz))
+    gr = rib if rib is not None else g
+    for p0, p1 in zip(pts, pts[1:]):
+        gr.capsule(p0, p1, max(0.35, w * 0.06), max(0.3, w * 0.05))
+    sx, sy = -dy, dx
+    ln = math.hypot(sx, sy) or 1.0
+    sx, sy = sx / ln, sy / ln
+    for i in range(n):
+        t = 0.1 + 0.88 * i / max(1, n - 1)
+        k = min(len(pts) - 2, int(t * (len(pts) - 1)))
+        p0, p1 = pts[k], pts[k + 1]
+        tx, ty, tz = p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]
+        tl = math.sqrt(tx * tx + ty * ty + tz * tz) or 1.0
+        tx, ty, tz = tx / tl, ty / tl, tz / tl
+        ll = w * (0.35 + 1.0 * math.sin(math.pi * min(1.0, t * 1.15)) ** 0.7)
+        for side in (-1, 1):
+            vx, vy, vz = 0.45 * tx + 0.85 * side * sx, 0.45 * ty + 0.85 * side * sy, 0.45 * tz - 0.4
+            vl = math.sqrt(vx * vx + vy * vy + vz * vz)
+            e = (p0[0] + vx / vl * ll, p0[1] + vy / vl * ll, p0[2] + vz / vl * ll)
+            g.capsule(p0, e, max(0.4, w * 0.1), max(0.25, w * 0.04))
     return g
 
 
-def palm(gf, gf2, gt, x, y, h, lean=0.25, seed=0, z=0.0, fronds=7, r=1.0):
-    """A palm: a curved, ringed trunk leaning to one side and a crown of drooping fronds (each a long
-    tapered leaf arching out and down), with a few coconuts."""
+def palm_heart(g, top, s):
+    """The crown's heart (job 6): a low tuft at the trunk's top in the frond colour, so the fronds grow from one crown
+    and none starts in the air."""
+    x, y, z = top
+    g.blob((x, y, z + s * 0.2), (s * 1.3, s * 1.05, s * 0.75), p=2.0, cuts=3)
+    return g
+
+
+def palm(gf, gf2, gt, x, y, h, lean=0.25, seed=0, z=0.0, fronds=7, r=1.0, gt2=None, gdead=None, gnut=None):
+    """A coconut palm (job 6, the review: an even rod under beads): a trunk with a swollen foot that tapers as it
+    rises, leaning from its foot and growing back toward upright, ringed with leaf scars (`gt2`, darker); a crown of
+    pinnate fronds; under it a few dead fronds hanging against the trunk (`gdead`) and a cluster of coconuts (`gnut`)."""
     rnd = random.Random(seed)
     pts = []
-    for k in range(6):
-        t = k / 5
-        pts.append((x + lean * h * t * t, y, z + h * t))
-    for (ax, ay, az), (bx, by, bz) in zip(pts, pts[1:]):
-        gt.capsule((ax, ay, az), (bx, by, bz), 2.4 * r * (1.1 - 0.3 * (az - z) / h), 2.2 * r * (1.1 - 0.3 * (bz - z) / h))
+    for k in range(9):
+        t = k / 8
+        pts.append((x + lean * h * 0.62 * t * (2.0 - t), y, z + h * t))
+
+    def rad(t):
+        return r * (2.0 * (1.0 + 0.9 * max(0.0, 1.0 - t / 0.12) ** 2) * (1.0 - 0.28 * t))
+    for k, ((ax, ay, az), (bx, by, bz)) in enumerate(zip(pts, pts[1:])):
+        gt.capsule((ax, ay, az), (bx, by, bz), rad(k / 8), rad((k + 1) / 8))
+    if gt2 is not None:                                  # the leaf scars' rings, closer toward the top
+        t = 0.06
+        while t < 0.96:
+            k = min(7, int(t * 8))
+            f = t * 8 - k
+            cx = pts[k][0] + (pts[k + 1][0] - pts[k][0]) * f
+            cz = pts[k][2] + (pts[k + 1][2] - pts[k][2]) * f
+            rr = rad(t) * 1.06
+            gt2.blob((cx, y - 0.2, cz), (rr, rr, max(0.3, 0.22 * r)), p=2.0, cuts=1)
+            t += 0.055 - 0.02 * t
     top = pts[-1]
+    if gdead is not None and fronds:                     # dead fronds hanging against the trunk under the crown
+        for k in range(3):
+            a = math.pi * (1.2 + 0.6 * k) + rnd.uniform(-0.3, 0.3)
+            L = h * rnd.uniform(0.3, 0.38) * r
+            frond(gdead, (top[0], top[1] + 0.6, top[2] - 1.5 * r), a, L, L * 0.12, droop=2.6, leaflets=8)
     for k in range(fronds):
         a = 2 * math.pi * k / fronds + rnd.uniform(-0.2, 0.2)
         L = h * rnd.uniform(0.42, 0.55) * r
-        frond(gf if k % 2 else gf2, top, a, L, L * 0.13)
-    gc = gt
-    for k in range(3):
-        a = k * 2.1
-        gc.sphere((top[0] + math.cos(a) * 2.2 * r, top[1] - 1 + math.sin(a) * 1.4, top[2] - 2.6 * r), 1.6 * r, cuts=2)
+        frond(gf if k % 2 else gf2, top, a, L, L * 0.16)
+    if fronds:
+        palm_heart(gf2, top, h * 0.04 * r)
+    gc = gnut if gnut is not None else gt
+    for k in range(5):
+        a = k * 1.3 + rnd.uniform(-0.2, 0.2)
+        gc.sphere((top[0] + math.cos(a) * 2.4 * r, top[1] - 1.2 + math.sin(a) * 1.2, top[2] - 2.4 * r - (k % 2) * 1.6 * r), 1.7 * r, cuts=2)
     return top
 
 
@@ -721,10 +811,12 @@ def dolmen(g, gcap, x, y, z, w, h, seed=0):
     rock(gcap, (x, y, z + h * 0.98), (w * 0.6, w * 0.22, h * 0.14), seed=seed + 5, jag=0.12, p=2.8, cuts=3, rot=(0, -4, 6))
 
 
-def waterfall(P, x, y, z_top, z_bot, w, water=0xBCCED2, water_hi=0xDCE8EA, foam=0xEEF2F2, pool=0x9AB2B8, seed=0, pool_r=None):
+def waterfall(P, x, y, z_top, z_bot, w, water=0xBCCED2, water_hi=0xDCE8EA, foam=0xEEF2F2, pool=0x9AB2B8, seed=0, pool_r=None, source=None):
     """A falling sheet of water in front of a cliff notch: a gently widening sheet (gloss), lighter streaks
-    down it, foam blobs where it meets its pool, and the pool itself. Returns the sheet's mid point (for its
-    shimmer prop) as (x, y, z)."""
+    down it, foam blobs where it meets its pool, and the pool itself. `source` (job 6) is where the stream that feeds
+    its lip comes from (a point higher up and behind, drawn by the scene); the build's checks fail a fall without one.
+    Returns the sheet's mid point (for its shimmer prop) as (x, y, z)."""
+    note_fall((x, y, z_top), source)
     rnd = random.Random(seed)
     gw = P.g(water, finish="gloss", outline=0.4)
     gw.slab([(x - w * 0.42, z_top + 1.0), (x + w * 0.42, z_top + 1.0), (x + w * 0.5, z_bot), (x - w * 0.5, z_bot)], y, 3.0)
@@ -893,10 +985,12 @@ def castle(P, cx, cy, z, yaw=-12.0, stone=0xBDB4A2, stone_dk=0x9E9584, roof=0x6B
 
 
 def timber_house(P, x, y, z, w, d, h1, h2, rh, plaster=0xE8DFC8, timber=0x5E4A3E, roof=0x6B7682, base=0xA09888, dark=0x46404A,
-                 yaw=0.0, jetty=1.6, thatch=False, chimney=0x8E7E70, seed=0, outline=0.5, along_x=True):
+                 yaw=0.0, jetty=1.6, thatch=False, chimney=0x8E7E70, seed=0, outline=0.5, along_x=True, courses=None):
     """A timber-framed house (round 3, Medieval): a plaster ground floor on a stone sill, a jettied upper
     floor, dark posts, rails and braces on the camera face, a steep gable roof (slate, or thatch with a
-    rounded ridge), a chimney stack. Returns (a window point, the chimney top or None)."""
+    rounded ridge), a chimney stack. Returns (a window point, the chimney top or None).
+    (job 6) `courses` set (0 or more): the roof is `roof3`, its planes in three values with that many courses and a
+    ridge line, in place of the one-value prism (a slab roof reads as a lid)."""
     rnd = random.Random(seed)
     gw, gt = P.g(plaster, outline=outline), P.g(timber, outline=0.0)
     gr, gd, gb = P.g(roof, outline=outline), P.g(dark, outline=0.0, highlight=False), P.g(base, outline=outline)
@@ -920,20 +1014,32 @@ def timber_house(P, x, y, z, w, d, h1, h2, rh, plaster=0xE8DFC8, timber=0x5E4A3E
     for lz, half in ((z + h1 - 0.7, 0.8), (z + h1 + h2 * 0.5, 0.55), (z + h1 + h2 - 0.6, 0.7)):
         px, py = at(0, f1 if lz < z + h1 else f2)
         box(gt, (px, py, lz), (w / 2 + (0.6 if lz > z + h1 else 0), 0.4, half), p=4, cuts=1, rot=(0, 0, yaw))
-    # door and windows
+    # door and windows (job 6: framed openings with a mullion and a sill, set in the frame's bays and off the door's line;
+    # two soft dark blobs over the door read as eyes)
     px, py = at(-w * 0.2 + rnd.uniform(-1, 1), f1 - 0.2)
-    box(gd, (px, py, z + h1 * 0.36), (w * 0.08, 0.4, h1 * 0.36), p=4, cuts=1, rot=(0, 0, yaw))
-    win = None
-    for k, lx in enumerate((-w * 0.24, w * 0.24)):
-        px, py = at(lx, f2 - 0.2)
-        box(gd, (px, py, z + h1 + h2 * 0.55), (w * 0.07, 0.4, h2 * 0.2), p=4, cuts=1, rot=(0, 0, yaw))
-        win = win or (px, py - 0.4, z + h1 + h2 * 0.55)
-    px, py = at(w * 0.22, f1 - 0.2)
-    box(gd, (px, py, z + h1 * 0.55), (w * 0.08, 0.4, h1 * 0.16), p=4, cuts=1, rot=(0, 0, yaw))
+    box(gd, (px, py, z + h1 * 0.36), (w * 0.08, 0.4, h1 * 0.36), p=10, cuts=1, rot=(0, 0, yaw))
+    gfr = P.g(_shade(plaster, 0.84), outline=0.0)
+
+    def window(lx, face, zc, hw, hh):
+        qx, qy = at(lx, face - 0.15)
+        box(gfr, (qx, qy, zc), (hw + 0.9, 0.4, hh + 0.9), p=10, cuts=1, rot=(0, 0, yaw))
+        qx, qy = at(lx, face - 0.45)
+        box(gd, (qx, qy, zc), (hw, 0.4, hh), p=10, cuts=1, rot=(0, 0, yaw))
+        qx, qy = at(lx, face - 0.8)
+        box(gt, (qx, qy, zc), (0.35, 0.3, hh), p=6, cuts=1, rot=(0, 0, yaw))                 # the mullion
+        box(gt, (qx, qy, zc - hh - 0.7), (hw + 1.2, 0.6, 0.5), p=6, cuts=1, rot=(0, 0, yaw))   # the sill
+        return (qx, qy - 0.4, zc)
+
+    win = window(-w * 0.27, f2, z + h1 + h2 * 0.55, min(w * 0.07, 2.6), h2 * 0.2)
+    window(w * 0.14, f2, z + h1 + h2 * 0.55, min(w * 0.07, 2.6), h2 * 0.2)
+    window(w * 0.24, f1, z + h1 * 0.55, min(w * 0.08, 3.0), h1 * 0.16)
     # the roof
     rz = z + h1 + h2
     rx, ry = at(0, -jetty / 2)
-    gable_roof(gr, rx, ry, rz - 0.4, w + 1.2, d + jetty + 1.2, rh, oh=1.8 if thatch else 1.2, yaw=yaw, along_x=along_x)
+    if courses is not None and along_x and not thatch:
+        roof3(P, roof, rx, ry, rz - 0.4, w + 1.2, d + jetty + 1.2, rh, kind="gable", yaw=yaw, oh=1.2, courses=courses, outline=outline)
+    else:
+        gable_roof(gr, rx, ry, rz - 0.4, w + 1.2, d + jetty + 1.2, rh, oh=1.8 if thatch else 1.2, yaw=yaw, along_x=along_x)
     if thatch:
         if along_x:
             a, b = at(-w / 2 - 1.4, -jetty / 2), at(w / 2 + 1.4, -jetty / 2)
@@ -981,6 +1087,65 @@ def star_outline(cx, cy, Rb, n=4, yaw=0.0, k_sh=0.7, a_sh=19.0, k_fl=0.56, a_fl=
     return pts
 
 
+def _parapet(g, outer, inner, z, h, closed=True, gap=2.6):
+    """(job 6) A parapet along a plan's edges: one crisp band between the `outer` and `inner` outlines (point for point),
+    `h` high from `z`, broken by square embrasures (one on a face of medium length, two on a long one, none on a short
+    flank), each segment a flat-shaded prism."""
+    n = len(outer)
+    for i in range(n if closed else n - 1):
+        (ax, ay), (bx, by) = outer[i], outer[(i + 1) % n]
+        (iax, iay), (ibx, iby) = inner[i], inner[(i + 1) % n]
+        L = math.hypot(bx - ax, by - ay)
+        emb = [] if L < 16.0 else ([0.5] if L < 44.0 else [0.3, 0.7])
+        cuts = [0.0]
+        for t in emb:
+            cuts += [t - gap / 2 / L, t + gap / 2 / L]
+        cuts.append(1.0)
+        for t0, t1 in zip(cuts[0::2], cuts[1::2]):
+            q = [(ax + (bx - ax) * t0, ay + (by - ay) * t0), (ax + (bx - ax) * t1, ay + (by - ay) * t1),
+                 (iax + (ibx - iax) * t1, iay + (iby - iay) * t1), (iax + (ibx - iax) * t0, iay + (iby - iay) * t0)]
+            plate(g, q, z, z + h)
+
+
+def strata_cliff(P, colors, front, depth, z0, layers, seed=0, outline=0.4, joint=(26.0, 58.0), cap=None, cap_h=2.2):
+    """(job 6, the review: cliffs as rows of rounded pillows) a sea cliff of bedded rock along a plan line `front`
+    [(x, y)], left to right: `layers` [(height, outset)] stacked from `z0`, each bed a crisp prism `depth` deep whose face
+    stands `outset` (plus a little jitter) proud of the line, so the beds step in and out; vertical joints every
+    `joint` lu split each bed into blocks of their own outsets. Colours cycle through `colors` bed by bed (softer and
+    harder beds); `cap` adds a turf lip over the top bed, overhanging a little. Returns the top's height."""
+    rnd = random.Random(seed)
+    xs = [p[0] for p in front]
+
+    def y_at(x):
+        for (xa, ya), (xb, yb) in zip(front, front[1:]):
+            if xa <= x <= xb:
+                return ya + (yb - ya) * (x - xa) / max(1e-6, xb - xa)
+        return front[0][1] if x < xs[0] else front[-1][1]
+
+    z = z0
+    for k, (hh, out) in enumerate(layers):
+        g = P.g(colors[k % len(colors)], outline=outline)
+        x = xs[0]
+        while x < xs[-1] - 1e-6:
+            x1 = min(xs[-1], x + rnd.uniform(*joint))
+            if xs[-1] - x1 < joint[0] * 0.5:
+                x1 = xs[-1]
+            o = out + rnd.uniform(-1.6, 1.6)
+            n = max(2, int((x1 - x) / 8.0) + 1)
+            pts = [(x + (x1 - x) * i / (n - 1), y_at(x + (x1 - x) * i / (n - 1)) - o) for i in range(n)]
+            back = [(px, py + o + depth) for px, py in reversed(pts)]
+            plate(g, pts + back, z, z + hh)
+            x = x1
+        z += hh
+    if cap is not None:
+        n = max(2, int((xs[-1] - xs[0]) / 8.0) + 1)
+        pts = [(xs[0] + (xs[-1] - xs[0]) * i / (n - 1), 0.0) for i in range(n)]
+        pts = [(px, y_at(px) - layers[-1][1] - 2.4) for px, _ in pts]
+        back = [(px, py + depth + 2.4) for px, py in reversed(pts)]
+        plate(P.g(cap, outline=outline), pts + back, z - 0.4, z + cap_h)
+    return z
+
+
 def star_fort(P, cx, cy, z0, h, Rb, yaw=-10.0, stone=0xE6DCC2, stone_dk=0xC8BCA0, cord=0xD8CCB0, grass=0x7E9466, roof=0x6E6A70,
               roof2=0x8A6E5E, dark=0x3E3A40, outline=0.4, front=-45.0, ravelin=True):
     """A bastioned star fort (round 3, Gunpowder classic): four arrowhead bastions (one pointing at the
@@ -998,14 +1163,10 @@ def star_fort(P, cx, cy, z0, h, Rb, yaw=-10.0, stone=0xE6DCC2, stone_dk=0xC8BCA0
     plate(P.g(cord, outline=0.2), cords, z0 + h - 3.2, z0 + h - 1.6)
     # the rampart: grass a little inside the parapet
     plate(P.g(grass, outline=0.0), star_outline(cx, cy, Rb * 0.93, yaw=yaw, front=front), z0 + h, z0 + h + 1.6)
-    # the parapet with its embrasures, along every outer edge
-    for (ax, ay), (bx, by) in zip(star, star[1:] + star[:1]):
-        L = math.hypot(bx - ax, by - ay)
-        n = max(1, int(L / 9.0))
-        ang = math.degrees(math.atan2(by - ay, bx - ax))
-        for k in range(n):
-            t = (k + 0.5) / n
-            box(gs, (ax + (bx - ax) * t, ay + (by - ay) * t, z0 + h + 2.2), (L / n / 2 - 1.6, 1.6, 2.4), p=6, cuts=1, rot=(0, 0, ang))
+    # the parapet with its embrasures, along every outer edge (job 6, the review's bead rows: one continuous band of crisp
+    # stone with a few square embrasures where the guns look out, in place of a rounded block every 9 lu, which read as a
+    # string of beads at the strip's scale)
+    _parapet(gs, star, star_outline(cx, cy, Rb * 0.955, yaw=yaw, front=front), z0 + h, 3.6)
     # sentry boxes (guerites) on the bastion tips
     for k in range(4):
         tx, ty = star[k * 5 + 2]
@@ -1069,13 +1230,12 @@ def star_fort(P, cx, cy, z0, h, Rb, yaw=-10.0, stone=0xE6DCC2, stone_dk=0xC8BCA0
         hr = h * 0.62
         plate(gs2, [(x_ + (x_ - (bl[0] + br[0] + tip[0]) / 3) * 0.07, y_ + (y_ - (bl[1] + br[1] + tip[1]) / 3) * 0.07) for x_, y_ in tri], z0 - 8, z0 + 2)
         plate(gs, tri, z0 - 2, z0 + hr)
-        for (ax_, ay_), (bx_, by_) in ((bl, tip), (tip, br)):
-            L = math.hypot(bx_ - ax_, by_ - ay_)
-            a_ = math.degrees(math.atan2(by_ - ay_, bx_ - ax_))
-            n = max(1, int(L / 9.0))
-            for k in range(n):
-                t = (k + 0.5) / n
-                box(gs, (ax_ + (bx_ - ax_) * t, ay_ + (by_ - ay_) * t, z0 + hr + 2.2), (L / n / 2 - 1.6, 1.4, 2.2), p=6, cuts=1, rot=(0, 0, a_))
+        cen = ((bl[0] + br[0] + tip[0]) / 3, (bl[1] + br[1] + tip[1]) / 3)
+        inn = [(x_ + (cen[0] - x_) * 0.07, y_ + (cen[1] - y_) * 0.07) for x_, y_ in tri]
+        i_tip = tri.index(tip)
+        # (job 6) the ravelin's two faces' parapet, as the fort's: a band with an embrasure on each face
+        _parapet(gs, [tri[(i_tip - 1) % 3], tip, tri[(i_tip + 1) % 3]], [inn[(i_tip - 1) % 3], inn[i_tip], inn[(i_tip + 1) % 3]], z0 + hr, 3.2,
+                 closed=False)
         sb = max(2.4, Rb * 0.034)
         gx, gy = tip[0] - nx * 2.4, tip[1] - ny * 2.4
         cyl(gs, (gx, gy, z0 + hr - 2), (gx, gy, z0 + hr + sb * 2.6), sb, bevel=0.3, segs=12)
@@ -1475,7 +1635,7 @@ def windmill_hub(x, y, z, h, r):
 
 
 def windmill_tower(P, x, y, z, h, r, body=0x8E8270, body_dk=0x766A5A, cap=0x5E5450, trim=0xE6DECC, dark=0x3E3834, octagon=True,
-                   gallery=True, base=None, outline=0.5):
+                   gallery=True, base=None, outline=0.5, sun=False):
     """A tower (smock) mill: on an optional brick `base`, a strongly tapering body (eight-sided, or round), a
     stage gallery round its middle, a door and small windows on the camera face, a boat-shaped cap turned to
     the wind. The sails are a prop (`fauna.windmill_sails`, at `windmill_hub`). Returns the hub point and a
@@ -1486,8 +1646,20 @@ def windmill_tower(P, x, y, z, h, r, body=0x8E8270, body_dk=0x766A5A, cap=0x5E54
     if base is not None:
         zb = z + h * 0.22
         P.g(base, outline=outline).lathe([(0.01, 0), (r * 1.04, 0), (r, h * 0.22), (0.01, h * 0.22)], (x, y, z), (x, y, zb), segs=segs, rot=(0, 0, 22.5))
-    gb.lathe([(0.01, 0), (r * 0.98, 0), (r * 0.9, (z + h - zb) * 0.12), (r * 0.5, z + h - zb), (0.01, z + h - zb)], (x, y, zb), (x, y, z + h), segs=segs,
-             rot=(0, 0, 22.5))
+    if sun:                     # (job 6) the body's facets in three values: lit toward the scene's sun, shaded away (`faceted`)
+        from mathutils import Matrix
+        ang = [math.radians(22.5 + 360.0 * k / segs) for k in range(segs)]
+        rings = [(r * 0.98, zb), (r * 0.9, zb + (z + h - zb) * 0.12), (r * 0.5, z + h)]
+        verts, faces = [], []
+        for (rr, zz) in rings:
+            verts += [(x + math.cos(a) * rr, y + math.sin(a) * rr, zz) for a in ang]
+        for j in range(len(rings) - 1):
+            faces += [[j * segs + k, j * segs + (k + 1) % segs, (j + 1) * segs + (k + 1) % segs, (j + 1) * segs + k] for k in range(segs)]
+        faces += [list(range(segs - 1, -1, -1)), list(range((len(rings) - 1) * segs, len(rings) * segs))]
+        faceted(P, body, verts, faces, Matrix.Identity(4), outline=outline)
+    else:
+        gb.lathe([(0.01, 0), (r * 0.98, 0), (r * 0.9, (z + h - zb) * 0.12), (r * 0.5, z + h - zb), (0.01, z + h - zb)], (x, y, zb), (x, y, z + h), segs=segs,
+                 rot=(0, 0, 22.5))
     if gallery:
         gg = P.g(body_dk, outline=0.3)
         zg = z + h * 0.3
@@ -1505,6 +1677,7 @@ def windmill_tower(P, x, y, z, h, r, body=0x8E8270, body_dk=0x766A5A, cap=0x5E54
     gc.blob((x, y + r * 0.06, z + h + r * 0.22), (r * 0.58, r * 0.7, r * 0.3), p=2.4, taper=(1.0, 0.7))
     hub = windmill_hub(x, y, z, h, r)
     P.g(trim, outline=0.3).capsule((x, y - r * 0.4, hub[2]), (hub[0], hub[1] + 0.6, hub[2]), r * 0.12)
+    note_anchor("mill", hub)
     return hub, win
 
 
@@ -1581,3 +1754,936 @@ def stone_lighthouse(P, st, x, y, z, h, stone=0xD6CCB8, band=0x8E6A5A, stone_dk=
     st.light(lamp, 6)
     st.light((x, y - r0, z + h * 0.5), 3)
     return lamp
+
+
+# -- job 6 (owner item 56): buildings that stand true, things on the ground, crowns on branches -------------
+# A registry the build's checks read (`scenes/lint.py`): every house, tree and bush a kit builder makes records its base
+# point, every building its plan and yaw, every structure a sprite finishes its anchor. `begin_layer` clears it for each
+# strip, `begin_scene` the anchors for each scene.
+REG = {"layer": None, "bases": [], "buildings": [], "anchors": [], "builds": [], "grounds": []}
+SCENE_ANCHORS = []
+_PLANTED = [0]
+
+
+def begin_layer(layer):
+    REG.update(layer=layer, bases=[], buildings=[], anchors=[], builds=[], grounds=[])
+
+
+def begin_scene():
+    del SCENE_ANCHORS[:]
+    WATER.clear()
+    del FALLS[:]
+
+
+class planted:
+    """`with kit.planted():` marks the trees, bushes and houses built inside as a planted row (an avenue along a canal,
+    an orchard, a vineyard): even steps are meant there, so the clone check leaves them out."""
+
+    def __enter__(self):
+        _PLANTED[0] += 1
+
+    def __exit__(self, *exc):
+        _PLANTED[0] -= 1
+
+
+def note_base(kind, x, y, z, size=0.0, row=False, top=None):
+    """Records a placed thing's base for the checks: the footing's foot `z` and the floor `top` (for a house on a
+    footing; a tree's or bush's base is both), its kind and size (the clone check groups equal ones)."""
+    REG["bases"].append((kind, float(x), float(y), float(z), float(z if top is None else top)))
+    if not row and not _PLANTED[0]:
+        REG["builds"].append((kind, round(float(size) / 4.0), float(x), float(y)))
+
+
+def note_building(x, y, z, w, d, yaw, landmark=False):
+    REG["buildings"].append((float(x), float(y), float(z), float(w), float(d), float(yaw), bool(landmark)))
+
+
+WATER = {}
+FALLS = []
+
+
+def note_fall(lip, source):
+    """A waterfall's (or an icefall's) lip and the point its feeding stream or snowfield comes from (None: nothing feeds
+    it, which the build's checks fail)."""
+    FALLS.append((REG["layer"], tuple(lip), None if source is None else tuple(source)))
+
+
+def note_water(color, frames):
+    """Registers a strip's open water (its colour) and the path sprites that sail on it (their frames' names start with
+    one of `frames`): the build's lane check samples the rendered strip under their waterlines (scenes/lint.py, 6)."""
+    WATER.setdefault(REG["layer"], []).append((color, tuple(frames)))
+
+
+def note_anchor(kind, p):
+    """A point a sprite must finish (a mill's hub: its sails; a crownless palm trunk's top: its crown), in 3D."""
+    a = (kind, REG["layer"], tuple(float(v) for v in p))
+    REG["anchors"].append(a)
+    SCENE_ANCHORS.append(a)
+
+
+def _shade(c, k):
+    r, g, b = (c >> 16) & 255, (c >> 8) & 255, c & 255
+    return (int(r * k) << 16) | (int(g * k) << 8) | int(b * k)
+
+
+def hip_roof(g, x, y, z, w, d, rh, oh=1.2, yaw=0.0):
+    """A hipped roof over a w x d plan at height z: its eaves a true rectangle round the walls (`oh` past them), a
+    straight ridge along the longer side, four planes; a square plan makes a pyramid. (A four-segment lathe with a
+    squash, which this replaces, came out a rhombus over rectangular walls: the crooked roofs.)"""
+    from mathutils import Matrix
+    W, D = w / 2 + oh, d / 2 + oh
+    a, b, c, e = (-W, -D, 0.0), (W, -D, 0.0), (W, D, 0.0), (-W, D, 0.0)
+    if abs(W - D) < 1e-3:
+        verts = [a, b, c, e, (0.0, 0.0, rh)]
+        faces = [[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4], [3, 2, 1, 0]]
+    elif W > D:
+        r = W - D
+        verts = [a, b, c, e, (-r, 0.0, rh), (r, 0.0, rh)]
+        faces = [[0, 1, 5, 4], [2, 3, 4, 5], [3, 0, 4], [1, 2, 5], [3, 2, 1, 0]]
+    else:
+        r = D - W
+        verts = [a, b, c, e, (0.0, -r, rh), (0.0, r, rh)]
+        faces = [[0, 1, 4], [1, 2, 5, 4], [2, 3, 5], [3, 0, 4, 5], [3, 2, 1, 0]]
+    m = Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(yaw), 4, "Z")
+    g._add(verts, faces, m, smooth=False)
+    return g
+
+
+def pyramid_roof(g, x, y, z, s, rh, oh=1.2, yaw=0.0):
+    """A square pyramid roof (a stolp farm, a hay barrack, a tower's cap) aligned with its walls."""
+    return hip_roof(g, x, y, z, s, s, rh, oh=oh, yaw=yaw)
+
+
+def spire_cap(g, x, y, z, s, h, yaw=0.0):
+    """A four-sided spire on a square tower of side s, its base on the tower's walls (not turned 45 degrees off
+    them, as a bare four-segment lathe sits)."""
+    return hip_roof(g, x, y, z, s, s, h, oh=0.4, yaw=yaw)
+
+
+def house(P, x, y, z, w, d, h, wall=0xD8D0BE, roof_color=0x6E6A70, roof="gable", rh=None, yaw=0.0, along_x=True,
+          base=None, dark=0x3E3834, trim=None, door=True, windows=2, chimney=None, footing=None, oh=1.2, outline=0.5,
+          seed=0, landmark=False, _row=False):
+    """A house that stands true: walls on a footing down to the lowest ground under them (`footing`), the roof's
+    eaves on the wall top by construction ("gable", "hip", "pyramid" or "flat"), a door and windows on the camera
+    face, a chimney that stands on the roof. One yaw for walls, roof and openings. Returns (a window point for a
+    night light, the chimney's top or None)."""
+    rnd = random.Random(seed)
+    at = lambda lx, ly: _at(x, y, lx, ly, yaw)  # noqa: E731
+    gw = P.g(wall, outline=outline)
+    if footing is not None and footing < z - 0.4:
+        box(P.g(base if base is not None else _shade(wall, 0.78), outline=outline), (x, y, (footing + z) / 2 + 0.4),
+            (w / 2 + 0.6, d / 2 + 0.6, (z - footing) / 2 + 0.4), p=6, cuts=1, rot=(0, 0, yaw))
+    box(gw, (x, y, z + h / 2), (w / 2, d / 2, h / 2), p=8, cuts=2, rot=(0, 0, yaw))
+    rz = z + h
+    gr = P.g(roof_color, outline=outline)
+    if rh is None:
+        rh = (min(w, d) if roof != "flat" else 0) * (0.55 if roof == "gable" else 0.45)
+    if roof == "gable":
+        gable_roof(gr, x, y, rz - 0.3, w, d, rh, oh=oh, yaw=yaw, along_x=along_x)
+    elif roof == "hip":
+        hip_roof(gr, x, y, rz - 0.3, w, d, rh, oh=oh, yaw=yaw)
+    elif roof == "pyramid":
+        s = max(w, d)
+        hip_roof(gr, x, y, rz - 0.3, s, s, rh, oh=oh, yaw=yaw)
+    else:
+        box(gr, (x, y, rz + 0.9), (w / 2 + 0.6, d / 2 + 0.6, 1.0), p=6, cuts=1, rot=(0, 0, yaw))
+        rh = 1.8
+    # openings by storeys (about 12 lu each) on the camera face: a door on the ground floor, windows over each other
+    gd = P.g(dark, outline=0.0, highlight=False)
+    fy = -d / 2 - 0.35
+    storeys = max(1, int(round(h / 12.0)))
+    sh = h / storeys
+    cols = max(1, windows)
+    door_col = rnd.randrange(cols) if door else None
+    win = None
+    for s_ in range(storeys):
+        for c in range(cols):
+            lx = (c - (cols - 1) / 2) * (w * 0.78 / cols)
+            px, py = at(lx, fy)
+            if s_ == 0 and c == door_col:
+                box(gd, (px, py, z + sh * 0.37), (min(2.4, w * 0.09), 0.4, sh * 0.37), p=5, cuts=1, rot=(0, 0, yaw))
+                continue
+            wz = z + sh * (s_ + 0.56)
+            box(gd, (px, py, wz), (min(2.0, w * 0.07), 0.4, sh * 0.21), p=5, cuts=1, rot=(0, 0, yaw))
+            if trim is not None:
+                box(P.g(trim, outline=0.0), (px, py - 0.2, wz - sh * 0.24), (min(2.5, w * 0.09), 0.5, 0.5), p=4, cuts=1, rot=(0, 0, yaw))
+            if s_ == storeys - 1 or win is None:
+                win = (px, py - 0.5, wz)
+    top = None
+    if chimney is not None and roof != "flat":
+        cx_, cy_ = at(w * 0.28, d * 0.12)
+        ch = rh * 0.75 + 3.0
+        box(P.g(chimney, outline=outline), (cx_, cy_, rz + ch / 2 - 1.0), (1.8, 1.8, ch / 2 + 1.0), p=6, cuts=1, rot=(0, 0, yaw))
+        top = (cx_, cy_, rz + ch)
+    note_building(x, y, z, w, d, yaw, landmark)
+    note_base("house", x, y, footing if footing is not None else z, max(w, h), row=_row, top=z)
+    return win, top
+
+
+def street(P, x0, x1, y, ground, widths=(20.0, 32.0), heights=(18.0, 30.0), d=20.0, yaw=0.0, roofs=("gable",),
+           walls=(0xD8D0BE,), roof_colors=(0x6E6A70,), seed=0, every=None, max_footing=8.0, **kw):
+    """Houses side by side along a street from x0 to x1 at depth y: one yaw for the whole row, party walls touching (no
+    gaps, no overlaps), each house its own width, height, roof and colour, each standing on the ground under it with a
+    footing down to its lowest corner (`ground` is a callable (x, y) -> z or None; None skips the plot, and so does a
+    plot whose corners differ by more than `max_footing`). `every` is called with each house's (window, chimney top).
+    Returns the houses' window points."""
+    rnd = random.Random(seed)
+    ca, sa = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    s, wins, k = 0.0, [], 0
+    L = x1 - x0
+    while s < L:
+        w = rnd.uniform(*widths)
+        if s + w > L:
+            break
+        cx, cy = x0 + (s + w / 2) * ca, y + (s + w / 2) * sa
+        corners = [(cx + lx * ca - ly * sa, cy + lx * sa + ly * ca) for lx in (-w / 2, w / 2) for ly in (-d / 2, d / 2)]
+        zs = [ground(px, py) for px, py in corners]
+        if any(zz is None for zz in zs) or max(zs) - min(zs) > max_footing:   # no plot over water or on a cliff edge
+            s += w
+            continue
+        zt, zb = max(zs), min(zs)
+        h = rnd.uniform(*heights)
+        res = house(P, cx, cy, zt, w, d, h, wall=walls[k % len(walls)] if len(walls) < 3 else rnd.choice(walls),
+                    roof_color=rnd.choice(roof_colors), roof=rnd.choice(roofs), yaw=yaw, footing=zb - 0.5 if zt - zb > 0.4 else None,
+                    seed=seed * 31 + k, _row=True, **kw)
+        if res[0]:
+            wins.append(res[0])
+        if every:
+            every(res)
+        s += w
+        k += 1
+    REG["builds"].append(("street", round(L / 40.0), float(x0), float(y)))
+    return wins
+
+
+class Ground:
+    """The ground under a strip's things: a BVH of the given groups' faces. `z(x, y)` is the height of the surface
+    under a point (a ray straight down), None where nothing is under it (the sea, the sky): every scattered tree, bush,
+    rock and house stands on it, or is not placed."""
+
+    def __init__(self, *groups, top=4000.0):
+        from mathutils.bvhtree import BVHTree
+        self.top = top
+        self.trees = []
+        for g in groups:
+            if g is not None and len(g.bm.faces):
+                g.bm.verts.ensure_lookup_table()
+                g.bm.faces.ensure_lookup_table()
+                self.trees.append(BVHTree.FromBMesh(g.bm))
+        REG["grounds"].append(self)
+
+    def z(self, x, y):
+        from mathutils import Vector
+        best = None
+        for t in self.trees:
+            hit = t.ray_cast(Vector((x, y, self.top)), Vector((0.0, 0.0, -1.0)))
+            if hit[0] is not None and (best is None or hit[0].z > best):
+                best = hit[0].z
+        return best
+
+    __call__ = z
+
+    def at(self, x, y, default):
+        """The ground's height under (x, y), or `default` where nothing is under it."""
+        zz = self.z(x, y)
+        return default if zz is None else zz
+
+
+def footprint_z(ground, x, y, w, d, yaw=0.0):
+    """The ground under a w x d plan: (the highest corner, the lowest corner), or None where a corner is over nothing.
+    A building stands its floor on the first and its footing on the second."""
+    zs = []
+    for lx in (-w / 2, 0.0, w / 2):
+        for ly in (-d / 2, d / 2):
+            px, py = _at(x, y, lx, ly, yaw)
+            zz = ground(px, py)
+            if zz is None:
+                return None
+            zs.append(zz)
+    return max(zs), min(zs)
+
+
+def wall_on(g, ground, x0, x1, y, h=4.0, seed=0, block=8.0):
+    """A dry-stone field wall that follows the ground from x0 to x1 at depth y (coursed stones and a cope, each stone on
+    the ground under it); breaks where the ground does."""
+    _coursed(g, x0, x1, y, lambda x: (None if ground(x, y) is None else ground(x, y) - h * 0.1), h, random.Random(seed), block, seed)
+    return g
+
+
+def scatter(x0, x1, y0, y1, n, seed=0, clusters=None, gap=8.0, spread=None):
+    """Points for a scatter in clusters with open ground between them (no row at even steps): `n` points about
+    `clusters` centres along x, none closer than `gap` to another, depth spread over [y0, y1]. Returns [(x, y)]."""
+    rnd = random.Random(seed)
+    k = clusters or max(1, n // 5)
+    centres = sorted(rnd.uniform(x0, x1) for _ in range(k))
+    sd = spread or max(gap, (x1 - x0) / (k * 7.0))
+    pts, tries = [], 0
+    while len(pts) < n and tries < n * 60:
+        tries += 1
+        x = rnd.choice(centres) + rnd.gauss(0.0, sd)
+        y = rnd.uniform(y0, y1)
+        if not x0 <= x <= x1 or any((x - px) ** 2 + ((y - py) * 0.5) ** 2 < gap * gap for px, py in pts):
+            continue
+        pts.append((x, y))
+    return pts
+
+
+TREE_PRESETS = {
+    # trunk: share of the height to the crown's base; limbs: count; spread: half the fan (degrees from upright); reach:
+    # limb length (share of h); clump: clump radius (share of h); flat: clump height/width; umbrella: tips level at
+    # `crown` of the height (a flat-topped canopy); top: a leader clump over the trunk
+    "broadleaf": dict(trunk=0.42, limbs=5, spread=62, reach=0.3, clump=0.17, flat=0.8, top=True),
+    "oak": dict(trunk=0.34, limbs=6, spread=78, reach=0.38, clump=0.17, flat=0.72, top=True, gnarl=0.12),
+    "plane": dict(trunk=0.4, limbs=6, spread=70, reach=0.36, clump=0.16, flat=0.7, top=True, gnarl=0.06),
+    "olive": dict(trunk=0.3, limbs=5, spread=70, reach=0.38, clump=0.17, flat=0.78, top=True, gnarl=0.2, sub=True),
+    "stone_pine": dict(trunk=0.66, limbs=7, spread=64, reach=0.36, clump=0.17, flat=0.4, top=True, umbrella=0.9),
+    "scots_pine": dict(trunk=0.56, limbs=7, spread=70, reach=0.28, clump=0.14, flat=0.42, top=True, broken=True, gnarl=0.08),
+    "rain_tree": dict(trunk=0.4, limbs=6, spread=82, reach=0.52, clump=0.16, flat=0.38, top=True, umbrella=0.82),
+    "hawthorn": dict(trunk=0.28, limbs=8, spread=46, reach=0.46, clump=0.11, flat=0.8, top=True, gnarl=0.16, wind=1.0, sub=True),
+    "willow": dict(trunk=0.32, limbs=7, spread=74, reach=0.42, clump=0.15, flat=0.95, top=True, gnarl=0.12, sub=True),
+    "linden": dict(trunk=0.34, limbs=6, spread=36, reach=0.4, clump=0.17, flat=1.05, top=True),
+}
+
+
+def tree(gt, gl, gl2, x, y, z, h, preset="broadleaf", seed=0, lean=0.0, width=1.0, gt2=None):
+    """A tree grown from its trunk: limbs leave the upper trunk and end inside foliage clumps centred on their tips
+    (sub-clumps along the outer limb for olives and hawthorns), so no clump floats and no limb ends in the air.
+    Presets: TREE_PRESETS (broadleaf, oak, plane, olive, stone pine, Scots pine with its broken crown, rain tree,
+    wind-bent hawthorn, white willow, linden). `width` widens the fan, `lean` leans the trunk (a share of its height), `gt2` colours the
+    upper trunk (the Scots pine's orange bark). Returns the crown's top point."""
+    pr = TREE_PRESETS[preset]
+    rnd = random.Random(seed)
+    wind = pr.get("wind", 0.0)
+    th = h * pr["trunk"]
+    r0 = max(1.0, h * 0.04)
+    # the trunk: two capsules with a kink (gnarl) toward the lean
+    pts = [(x, y, z)]
+    for t in (0.5, 1.0):
+        g_ = pr.get("gnarl", 0.0) * h * rnd.uniform(-1, 1) * (1 - t * 0.5)
+        pts.append((x + lean * th * t + g_ + wind * h * 0.18 * t * t, y, z + th * t))
+    for i, (a, b) in enumerate(zip(pts, pts[1:])):
+        (gt2 if (gt2 is not None and i == 1) else gt).capsule(a, b, r0 * (1.0 - 0.2 * i), r0 * (0.8 - 0.2 * i))
+    tx, _, tz = pts[-1]
+
+    def on_trunk(f):
+        a, b, t = (pts[0], pts[1], f / 0.5) if f <= 0.5 else (pts[1], pts[2], (f - 0.5) / 0.5)
+        return tuple(a[i] + (b[i] - a[i]) * t for i in range(3))
+
+    clumps = []
+    n = pr["limbs"]
+    for k in range(n):
+        t = (k + 0.5) / n
+        a = math.radians((-pr["spread"] + 2 * pr["spread"] * t) * width + rnd.uniform(-7, 7) + wind * 32)
+        bx, _, bz = on_trunk(rnd.uniform(0.72, 1.0))
+        L = h * pr["reach"] * rnd.uniform(0.82, 1.15) * (1.0 + 0.4 * wind * (math.sin(a) > 0))
+        tip_x = bx + math.sin(a) * L
+        if pr.get("umbrella"):
+            tip_z = z + h * pr["umbrella"] * rnd.uniform(0.95, 1.04) - h * pr["clump"] * 0.3
+        else:
+            tip_z = bz + math.cos(a) * L * (0.75 if wind else 1.0)
+        tip = (tip_x, y + rnd.uniform(-1.0, 1.0) * h * 0.05, tip_z)
+        glimb = gt2 if gt2 is not None else gt
+        if h > 70 and not pr.get("umbrella"):
+            # a big tree's limb forks two thirds out into two shoots, each ending in a smaller leaf mass, so the crown
+            # reads as many masses on its branches rather than a few big balls
+            fk = (bx + (tip[0] - bx) * 0.62, tip[1], bz + (tip[2] - bz) * 0.62)
+            glimb.capsule((bx, y, bz), fk, r0 * 0.5, r0 * 0.3)
+            L2 = L * 0.48
+            for sgn in (-1, 1):
+                a2 = a + math.radians(sgn * rnd.uniform(18, 32))
+                tip2 = (fk[0] + math.sin(a2) * L2, fk[1] + rnd.uniform(-1, 1) * h * 0.05, fk[2] + math.cos(a2) * L2 * (0.75 if wind else 1.0))
+                glimb.capsule(fk, tip2, r0 * 0.3, r0 * 0.14)
+                clumps.append((tip2, 0.72))
+            clumps.append((fk, 0.62))
+        else:
+            glimb.capsule((bx, y, bz), tip, r0 * 0.5, r0 * 0.22)
+            clumps.append((tip, 1.0))
+        if pr.get("sub"):
+            mid = (bx + (tip[0] - bx) * 0.55, y + (tip[1] - y) * 0.55, bz + (tip[2] - bz) * 0.55)
+            clumps.append((mid, 0.7))
+    if pr.get("top") and not (pr.get("broken") and rnd.random() < 0.5):
+        lead = (tx + wind * h * 0.1, y, z + h * (pr.get("umbrella") or 0.92) - h * pr["clump"] * 0.4)
+        (gt2 if gt2 is not None else gt).capsule((tx, y, tz), lead, r0 * 0.5, r0 * 0.25)
+        clumps.append((lead, 1.1))
+    if pr.get("broken"):            # an old pine's crown: plates with gaps where a limb has lost its foliage
+        clumps = [c for i, c in enumerate(clumps) if i % 4 != 2] or clumps
+    topz = 0.0
+    gl.bm.verts.ensure_lookup_table()
+    gl2.bm.verts.ensure_lookup_table()
+    n1, n2 = len(gl.bm.verts), len(gl2.bm.verts)
+    if len(clumps) > 3 and not (pr.get("umbrella") or pr.get("broken")):
+        # the crown's body: one mass in the darker tone through the clumps' middle, so the clumps read as the lobes of one
+        # crown (lit bumps on its edge), not as balls (job 6)
+        xs, zs = [c[0][0] for c in clumps], [c[0][2] for c in clumps]
+        cr = h * pr["clump"]
+        rx, rz = (max(xs) - min(xs)) / 2 * 0.74 + cr * 0.2, (max(zs) - min(zs)) / 2 * 0.7 + cr * pr["flat"] * 0.25
+        gl2.blob(((min(xs) + max(xs)) / 2, y + h * 0.03, (min(zs) + max(zs)) / 2 - cr * 0.1), (rx, rx * 0.6, rz), p=2.2, cuts=4)
+    for k, (c, s) in enumerate(clumps):
+        rx = h * pr["clump"] * rnd.uniform(0.85, 1.15) * s
+        (gl if k % 2 else gl2).blob(c, (rx * (1.0 + wind * 0.4), rx * 0.72, rx * pr["flat"]), p=2.0, cuts=3)
+        topz = max(topz, c[2] + rx * pr["flat"])
+    cz = z + h * 0.75
+    _jitter(gl, n1, (x, y, cz), 0.07, seed, 0.25 / max(1.0, h * 0.02))
+    if gl2 is not gl:
+        _jitter(gl2, n2, (x, y, cz), 0.07, seed + 1, 0.25 / max(1.0, h * 0.02))
+    note_base("tree:" + preset, x, y, z, h)
+    return (x, y, topz)
+
+
+def windswept(gt, gl, gl2, x, y, z, h, seed=0, side=1):
+    """A wind-shorn tree (job 6: the moor's hawthorn): a trunk leaning with the wind, a low dense crown streaming to the lee
+    as one sheared wedge, rising from the windward side, small lumps along its top and lee edge, bare twigs on its
+    windward edge (round pads on limbs read as a bonsai). `side` is the lee (+1 right)."""
+    rnd = random.Random(seed)
+    s = side
+    base, top = (x, y, z), (x + s * h * 0.32, y, z + h * 0.42)
+    mid_ = (x + s * h * 0.12 + rnd.uniform(-1, 1) * h * 0.03, y, z + h * 0.22)
+    gt.capsule(base, mid_, h * 0.06, h * 0.05)
+    gt.capsule(mid_, top, h * 0.05, h * 0.035)
+    for k in range(4):                                                  # limbs out into the crown, toward the lee
+        a = math.radians(rnd.uniform(40, 80)) * s
+        L = h * rnd.uniform(0.22, 0.36)
+        f = rnd.uniform(0.5, 1.0)
+        p0 = (mid_[0] + (top[0] - mid_[0]) * f, y, mid_[2] + (top[2] - mid_[2]) * f)
+        gt.capsule(p0, (p0[0] + math.sin(a) * L, y + rnd.uniform(-1, 1) * h * 0.04, p0[2] + math.cos(a) * L * 0.4), h * 0.022, h * 0.012)
+    cx, cz = x + s * h * 0.42, z + h * 0.56
+    gl2.blob((cx, y, cz), (h * 0.5, h * 0.24, h * 0.17), p=2.4, cuts=4, rot=(0, -9 * s, 0), taper=(1.0, 0.86))
+    gl.bm.verts.ensure_lookup_table()
+    n0 = len(gl.bm.verts)
+    for k in range(14):                                                 # lumps along the top and the lee edge
+        t = rnd.uniform(-0.75, 1.0)
+        lx = cx + s * t * h * 0.42
+        lz = cz + h * (0.12 + 0.05 * t) - abs(t) ** 2 * h * 0.08
+        r = h * rnd.uniform(0.06, 0.1)
+        gl.blob((lx, y - h * rnd.uniform(0.04, 0.12), lz), (r * 1.3, r * 0.9, r * 0.8), p=2.0, cuts=2)
+    _jitter(gl, n0, (cx, y, cz), 0.06, seed, 0.3 / max(1.0, h * 0.02))
+    for k in range(9):                                                  # bare twigs on the windward edge
+        a = math.radians(rnd.uniform(-40, 40))
+        p0 = (cx - s * h * rnd.uniform(0.32, 0.46), y + rnd.uniform(-1, 1) * h * 0.08, cz + math.sin(a) * h * 0.08)
+        gt.capsule(p0, (p0[0] - s * h * rnd.uniform(0.04, 0.09), p0[1], p0[2] + math.sin(a) * h * 0.05), h * 0.006, h * 0.003)
+    note_base("tree:windswept", x, y, z, h)
+    return (cx, y, cz + h * 0.2)
+
+
+def _register_builders():
+    """Records the base of the kit's older builders for the checks (job 6), without changing what they draw; a building
+    builder takes `landmark=True` (a building that may turn on its own in a row)."""
+    import functools
+    import inspect
+    g = globals()
+
+    def wrap(name, kind, size_arg, building=False):
+        fn = g[name]
+        sig = inspect.signature(fn)
+
+        @functools.wraps(fn)
+        def inner(*a, **k):
+            landmark = k.pop("landmark", False)
+            b = sig.bind(*a, **k)
+            b.apply_defaults()
+            ar = b.arguments
+            out = fn(*a, **k)
+            size = ar.get(size_arg, 0.0) or 0.0
+            if building:                # one build is one width and one height (a row of one width, each its own height, is no clone)
+                size = round(size) * 100 + round(float(ar.get("h", ar.get("h1", 0.0)) or 0.0) / 4.0)
+            note_base(kind, ar["x"], ar["y"], ar.get("z", 0.0), size)
+            if building:
+                note_building(ar["x"], ar["y"], ar.get("z", 0.0), ar.get("w", 0.0), ar.get("d", 0.0) or ar.get("w", 0.0), ar.get("yaw", 0.0) or 0.0,
+                              landmark)
+            return out
+        g[name] = inner
+
+    for name, kind, size_arg in (("round_bush", "bush", "r"), ("broadleaf", "broadleaf", "h"), ("spruce", "spruce", "h"),
+                                 ("cypress", "cypress", "h"), ("olive", "olive", "s"), ("palm", "palm", "h"), ("birch", "birch", "h"),
+                                 ("acacia", "acacia", "h"), ("baobab", "baobab", "h")):
+        wrap(name, kind, size_arg)
+    for name in ("cube_house", "timber_house", "stepped_gable_house", "warehouse", "setback_tower"):
+        wrap(name, "house", "w", building=True)
+
+
+_register_builders()
+
+
+# -- job 6, the polder's lessons: terrain as one sheet, roofs and facets in three values ----------------------------
+def terrain(g, x0, x1, y0, y1, fz, step_x=10.0, step_y=4.0, skirt=24.0):
+    """A ground sheet z = fz(x, y) over [x0, x1] x [y0, y1], smooth shaded, with skirts down from its front and back
+    edges (no gap shows under it): one continuous bank in place of a row of cushions (rounded boxes side by side read
+    as clones, with a seam at every join)."""
+    from mathutils import Matrix
+    nx = max(2, int(math.ceil((x1 - x0) / step_x)) + 1)
+    ny = max(2, int(math.ceil((y1 - y0) / step_y)) + 1)
+    xs = [x0 + (x1 - x0) * i / (nx - 1) for i in range(nx)]
+    ys = [y0 + (y1 - y0) * j / (ny - 1) for j in range(ny)]
+    verts, faces = [], []
+    for j, y in enumerate(ys):
+        for x in xs:
+            verts.append((x, y, fz(x, y)))
+    idx = lambda i, j: j * nx + i  # noqa: E731
+    for j in range(ny - 1):
+        for i in range(nx - 1):
+            faces.append([idx(i, j), idx(i + 1, j), idx(i + 1, j + 1), idx(i, j + 1)])
+    base = len(verts)
+    for k, j in enumerate((0, ny - 1)):              # the skirts: the edge row dropped by `skirt`
+        for i in range(nx):
+            x, y, z = verts[idx(i, j)]
+            verts.append((x, y, z - skirt))
+        for i in range(nx - 1):
+            a, b = idx(i, j), idx(i + 1, j)
+            c, d = base + k * nx + i + 1, base + k * nx + i
+            faces.append([b, a, d, c] if j == 0 else [a, b, c, d])
+    g._add(verts, faces, Matrix.Identity(4), smooth=True)
+    return g
+
+
+def terrain_split(groups, x0, x1, y0, y1, fz, pick, step_x=6.0, step_y=5.0, skirt=24.0):
+    """(job 6, the audit: sand and grass lumps butting with a straight seam) one ground sheet as `terrain`, its faces
+    shared out among `groups` by `pick(x, y)` (an index) at each face's centre: a dune running into the grass along a
+    ragged edge, on one continuous surface (the edge's steps lie across the depth, which the camera foreshortens to a
+    fringe). The skirts take the colour of the face above them."""
+    from mathutils import Matrix
+    nx = max(2, int(math.ceil((x1 - x0) / step_x)) + 1)
+    ny = max(2, int(math.ceil((y1 - y0) / step_y)) + 1)
+    xs = [x0 + (x1 - x0) * i / (nx - 1) for i in range(nx)]
+    ys = [y0 + (y1 - y0) * j / (ny - 1) for j in range(ny)]
+    quads = {k: [] for k in range(len(groups))}
+    for j in range(ny - 1):
+        for i in range(nx - 1):
+            k = pick((xs[i] + xs[i + 1]) / 2, (ys[j] + ys[j + 1]) / 2)
+            quads[k].append(((xs[i], ys[j]), (xs[i + 1], ys[j]), (xs[i + 1], ys[j + 1]), (xs[i], ys[j + 1])))
+            if j in (0, ny - 2):                       # the skirt under this edge face
+                yy = ys[0] if j == 0 else ys[-1]
+                quads[k].append(("skirt", xs[i], xs[i + 1], yy, j == 0))
+    for k, g in enumerate(groups):
+        verts, faces, index = [], [], {}
+
+        def vid(p):
+            if p not in index:
+                index[p] = len(verts)
+                verts.append(p)
+            return index[p]
+        for q in quads[k]:
+            if q[0] == "skirt":
+                _, xa, xb, yy, front = q
+                za, zb = fz(xa, yy), fz(xb, yy)
+                a, b = vid((xa, yy, za)), vid((xb, yy, zb))
+                c, d = vid((xb, yy, zb - skirt)), vid((xa, yy, za - skirt))
+                faces.append([b, a, d, c] if front else [a, b, c, d])
+            else:
+                faces.append([vid((x, y, fz(x, y))) for (x, y) in q])
+        if faces:
+            g._add(verts, faces, Matrix.Identity(4), smooth=True)
+    return groups
+
+
+def faceted(P, color, verts, faces, matrix=None, outline=0.4, k=(1.1, 1.0, 0.8), finish="matte", sun_x=-1.0, highlight=True):
+    """Faces in three values by where they turn: toward the scene's sun (from the left by default) lit, facing the
+    camera mid, away dark. The toon light has no side component (mirrored units light alike), so walls, roof planes and
+    a mill's facets would all fall in one band; this puts the light the scene's sky shows into the colour."""
+    from mathutils import Matrix, Vector
+    m = matrix or Matrix.Identity(4)
+    wv = [m @ Vector(v) for v in verts]
+    groups = {}
+    for f in faces:
+        a, b, c = wv[f[0]], wv[f[1]], wv[f[2]]
+        n = (b - a).cross(c - a)
+        if n.length < 1e-9:
+            continue
+        n.normalize()
+        side = n.x * sun_x
+        val = k[0] if side > 0.25 else k[2] if side < -0.25 else k[1]
+        groups.setdefault(val, []).append(f)
+    used = []
+    for val, fs in groups.items():
+        c = color if val == 1.0 else (_shade(color, val) if val < 1.0 else _lift(color, val - 1.0))
+        g = P.g(c, outline=outline, finish=finish, highlight=highlight)
+        g._add([tuple(v) for v in verts], fs, m, smooth=False)
+        used.append(g)
+    return used
+
+
+def _lift(c, t):
+    r, g, b = (c >> 16) & 255, (c >> 8) & 255, c & 255
+    return (int(r + (255 - r) * t) << 16) | (int(g + (255 - g) * t) << 8) | int(b + (255 - b) * t)
+
+
+def faceted_box(P, color, center, half, yaw=0.0, taper=1.0, outline=0.4, k=(1.1, 1.0, 0.8), highlight=True):
+    """(job 6) A box in three values (`faceted`): the face turned to the sun lit, the camera face mid, the far side
+    dark; crisp edges (masonry, a bastion, a wall block). `taper` < 1 narrows its top (a battered wall)."""
+    from mathutils import Matrix
+    hx, hy, hz = half
+    t = taper
+    verts = [(-hx, -hy, -hz), (hx, -hy, -hz), (hx, hy, -hz), (-hx, hy, -hz),
+             (-hx * t, -hy * t, hz), (hx * t, -hy * t, hz), (hx * t, hy * t, hz), (-hx * t, hy * t, hz)]
+    faces = [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7], [4, 5, 6, 7], [3, 2, 1, 0]]
+    m = Matrix.Translation(center) @ Matrix.Rotation(math.radians(yaw), 4, "Z")
+    return faceted(P, color, verts, faces, m, outline=outline, k=k, highlight=highlight)
+
+
+def faceted_mesa(P, color, plan, z0, z1, inset=0.0, tiers=(), outline=0.4, k=(1.12, 1.0, 0.76), seed=0, jag=0.0, highlight=True):
+    """(job 6) A rock mass in three values: the polygon `plan` [(x, y), ...] (counter-clockwise seen from above)
+    extruded from z0 to z1, its top drawn in by `inset` (the cliff's batter), with `tiers` [(z, inset)] as ledges part
+    way up; `jag` jitters the ring points (a broken face, not a machined prism). Its faces take the light by where they
+    turn: a cliff's sunward faces lit, the faces to the camera mid, the far ones dark (angular planes, strata and joints
+    are drawn over it by the caller)."""
+    rnd = random.Random(seed)
+    n = len(plan)
+    cx = sum(p[0] for p in plan) / n
+    cy = sum(p[1] for p in plan) / n
+    rings = [(z0, 0.0)] + list(tiers) + [(z1, inset)]
+    verts = []
+    for (z, ins) in rings:
+        for (x, y) in plan:
+            dx, dy = x - cx, y - cy
+            L = math.hypot(dx, dy) or 1.0
+            s = max(0.05, 1.0 - ins / L)
+            j = (rnd.uniform(-jag, jag), rnd.uniform(-jag, jag) * 0.5) if jag and 0 < z - z0 < z1 - z0 else (0.0, 0.0)
+            verts.append((cx + dx * s + j[0], cy + dy * s + j[1], z))
+    faces = []
+    for r in range(len(rings) - 1):
+        for i in range(n):
+            a, b = r * n + i, r * n + (i + 1) % n
+            faces.append([a, b, b + n, a + n])
+    top = len(rings) - 1
+    faces.append([top * n + i for i in range(n)])
+    return faceted(P, color, verts, faces, None, outline=outline, k=k, highlight=highlight)
+
+
+def faceted_island(P, color, x, y, z0, rx, ry, h, ridges=5, seed=0, rings=7, segs=18, crater=0.0, lean=0.0, outline=0.3, k=(1.12, 1.0, 0.78)):
+    """(job 6) A volcanic island or a wooded hill as one faceted cone in three values: `segs` radial facets on `rings`
+    height bands, a concave profile (steep near the summit, spreading to the shore), `ridges` spurs running down its
+    flanks (alternate facets pushed out, so sunward spurs catch the light and the gullies between them fall into
+    shade), the summit offset by `lean` x h downwind, an optional `crater` rim. Its foot goes under z0 (the sea or the
+    plain cuts the shoreline). Returns its geometry groups (a `Ground` over them stands things on its surface)."""
+    rnd = random.Random(seed)
+    ph = rnd.uniform(0, 2 * math.pi)
+    amp = [rnd.uniform(0.75, 1.25) for _ in range(segs)]
+    top_x = x + lean * h
+
+    def rad(a, t):
+        spur = 1.0 + 0.16 * math.cos(ridges * a + ph) * (1.0 - t) * amp[int((a % (2 * math.pi)) / (2 * math.pi) * segs) % segs]
+        return (1.0 - t) ** 1.35 * spur
+
+    verts = []
+    ts = [i / rings for i in range(rings)] + [0.97]
+    for i, t in enumerate(ts):
+        zz = z0 - 8.0 + (h + 8.0) * t if i else z0 - 10.0
+        for s in range(segs):
+            a = 2 * math.pi * s / segs
+            r_ = rad(a, t) * (1.0 + 0.06 * rnd.uniform(-1, 1) * (0 < i < rings))
+            cxx = x + (top_x - x) * t
+            verts.append((cxx + math.cos(a) * rx * r_ * (1.12 if i == 0 else 1.0), y + math.sin(a) * ry * r_ * (1.12 if i == 0 else 1.0), zz))
+    apex = len(verts)
+    verts.append((top_x, y, z0 + h * (1.0 - crater * 0.15)))
+    faces = []
+    nb = len(ts)
+    for i in range(nb - 1):
+        for s in range(segs):
+            a, b = i * segs + s, i * segs + (s + 1) % segs
+            faces.append([a, b, b + segs, a + segs])
+    last = (nb - 1) * segs
+    for s in range(segs):
+        faces.append([last + s, last + (s + 1) % segs, apex])
+    return faceted(P, color, verts, faces, None, outline=outline, k=k)
+
+
+def pyramid3(P, color, x, y, z, s, rh, oh=1.2, yaw=0.0, outline=0.4, courses=0, course_color=None):
+    """A square pyramid roof in three values (`faceted`), with `courses` thatch or tile lines across each visible plane."""
+    from mathutils import Matrix
+    W = s / 2 + oh
+    verts = [(-W, -W, 0.0), (W, -W, 0.0), (W, W, 0.0), (-W, W, 0.0), (0.0, 0.0, rh)]
+    faces = [[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4], [3, 2, 1, 0]]
+    m = Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(yaw), 4, "Z")
+    faceted(P, color, verts, faces, m, outline=outline)
+    if courses:
+        gc = P.g(course_color if course_color is not None else _shade(color, 0.82), outline=0.0, highlight=False)
+        for kk in range(1, courses + 1):
+            t = kk / (courses + 1)
+            for (a, b) in ((0, 1), (3, 0), (1, 2)):
+                pa, pb = verts[a], verts[b]
+                # a line across the plane at height t, just proud of it
+                p0 = (pa[0] * (1 - t), pa[1] * (1 - t), rh * t)
+                p1 = (pb[0] * (1 - t), pb[1] * (1 - t), rh * t)
+                nrm = ((p0[0] + p1[0]) * 0.5, (p0[1] + p1[1]) * 0.5)
+                ln = math.hypot(*nrm) or 1.0
+                off = (nrm[0] / ln * 0.35, nrm[1] / ln * 0.35)
+                q0 = m @ __import__("mathutils").Vector((p0[0] + off[0], p0[1] + off[1], p0[2] + 0.2))
+                q1 = m @ __import__("mathutils").Vector((p1[0] + off[0], p1[1] + off[1], p1[2] + 0.2))
+                gc.capsule(tuple(q0), tuple(q1), 0.32)
+
+
+def creeper(g, g2, x0, x1, y, ground, seed=0, dens=0.6, h=(1.4, 3.2), dy=3.0):
+    """(job 6, the review: round bushes in a row read as beads) creeping beach plants, sea grape and morning glory in
+    low mats along the sand: patches of their own lengths and heights with gaps between, hugging the ground under
+    them (`ground(x, y)` -> z or None)."""
+    rnd = random.Random(seed)
+    x = x0
+    while x < x1:
+        if rnd.random() > dens:
+            x += rnd.uniform(8, 34)
+            continue
+        L = rnd.uniform(6, 28)
+        hh = rnd.uniform(*h)
+        yy = y + rnd.uniform(-dy, dy)
+        zz = ground(x + L / 2, yy)
+        if zz is not None:
+            (g if rnd.random() < 0.6 else g2).blob((x + L / 2, yy, zz + hh * 0.25), (L / 2, rnd.uniform(3.0, 6.5), hh), p=2.2, cuts=2)
+        x += L * rnd.uniform(0.75, 1.25)
+
+
+def _ribbon(g, pts, width, zf, lift=0.5, offset=None):
+    """(job 6) A flat strip lying on a surface along `pts` [(x, y, u)] (u: 0..1 along it): `width(u)` wide, its middle
+    `offset(u)` to the screen-right side of the path, every edge point set on the surface `zf(x, y)` plus `lift`. A cleft
+    or a shadow drawn on a slope, with no relief of its own (a tube on a slope reads as wax)."""
+    from mathutils import Matrix
+    n = len(pts)
+    dx, dy = pts[-1][0] - pts[0][0], pts[-1][1] - pts[0][1]
+    flip = -1.0 if -dy < 0 else 1.0                      # the path's normal toward screen right (+x)
+    verts, faces = [], []
+    for i, (px, py, u) in enumerate(pts):
+        a, b = pts[max(0, i - 1)], pts[min(n - 1, i + 1)]
+        tx, ty = b[0] - a[0], b[1] - a[1]
+        L = math.hypot(tx, ty) or 1.0
+        nx, ny = -ty / L * flip, tx / L * flip
+        w, o = width(u), (offset(u) if offset else 0.0)
+        z_mid = zf(px, py)
+        for s in (-0.5, 0.5):
+            qx, qy = px + nx * (o + s * w), py + ny * (o + s * w)
+            z = zf(qx, qy)
+            if z is None:
+                z = z_mid if z_mid is not None else 0.0
+            verts.append((qx, qy, z + lift))
+    for i in range(n - 1):
+        faces.append([2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2])
+    g._add(verts, faces, Matrix.Identity(4), smooth=False)
+
+
+def _drape(g, cx, cy, rx, ry, zf, lift=0.4, segs=14, rings=3, edge=None):
+    """(job 6) A patch lying on a surface: an ellipse about (cx, cy), `edge(a)` (0..1, default 1) scaling its rim per
+    angle, every point on `zf(x, y)` plus `lift` (a contact shadow under a boulder, a scree field)."""
+    from mathutils import Matrix
+    zc = zf(cx, cy)
+    verts = [(cx, cy, (zc if zc is not None else 0.0) + lift)]
+    faces = []
+    for i in range(1, rings + 1):
+        for j in range(segs):
+            a = 2 * math.pi * j / segs
+            k = (edge(a) if edge else 1.0) * i / rings
+            px, py = cx + math.cos(a) * rx * k, cy + math.sin(a) * ry * k
+            z = zf(px, py)
+            verts.append((px, py, (z if z is not None else verts[0][2] - lift) + lift))
+    for j in range(segs):
+        faces.append([0, 1 + j, 1 + (j + 1) % segs])
+    for i in range(1, rings):
+        for j in range(segs):
+            a0, a1 = 1 + (i - 1) * segs + j, 1 + (i - 1) * segs + (j + 1) % segs
+            faces.append([a0, a1, a1 + segs, a0 + segs])
+    g._add(verts, faces, Matrix.Identity(4), smooth=False)
+
+
+def green_mountain(P, color, dark, rock_c, x, y, z0, rx, h, seed=0, squash=0.55, crater=0.0, ravines=5, outcrops=4, segs=20, outline=0.3,
+                   canopy=None, canopy2=None, trees=60, bare=0.0, bare_color=0x8A7E70, lava_color=0x5E5650, lit=None):
+    """(job 6, the review: faceted cones read as a low-poly asset pack) a soft vegetated mountain or island hill: a
+    smooth lathed mass with a concave profile, lumpy, its foot under z0; ravines as dark clefts down its camera-facing
+    slopes, rock outcrops breaking through, an optional `crater` rim at its summit (a volcano that makes its own
+    weather), and a forest canopy of crowns clustered on it (`canopy`, `canopy2` groups). Its side light comes from
+    the strip's normal pass (skypaint.sun_shade). Returns (the mass's group, a height function on its surface).
+    (the review's second round) The ravines are cut, not laid on: a dark V lying flush on the slope, widening downhill,
+    with a lit edge along its sun-side wall (`lit`, default the mass's colour lifted); the outcrops sit half buried
+    with a contact shadow under them; `bare` (a share of the height) leaves the summit bare, grey-brown scree with a
+    ragged lower edge and tongues running down, old dark lava toward a crater, the green starting below."""
+    rnd = random.Random(seed)
+    g = P.g(color, outline=outline)
+    prof = [(0.01, -12.0), (rx * 1.08, -12.0), (rx * 1.0, 0.0), (rx * 0.74, h * 0.16), (rx * 0.5, h * 0.42), (rx * 0.3, h * 0.7), (rx * 0.16, h * 0.9)]
+    if crater > 0:
+        prof += [(rx * 0.13, h), (rx * 0.1, h - h * 0.05 * crater), (rx * 0.06, h - h * 0.1 * crater), (0.01, h - h * 0.1 * crater)]
+    else:
+        prof += [(rx * 0.06, h * 0.99), (0.01, h)]
+    n0 = len(g.bm.verts)
+    g.lathe(prof, (x, y, z0), (x, y, z0 + h), segs=segs, rot=(0, 0, rnd.uniform(0, 30)), squash=(1.0, squash))
+    _jitter(g, n0, (x, y, z0 + h * 0.4), 0.06, seed, 2.0 / max(1.0, rx * 0.5))
+    for f in g.bm.faces:
+        f.smooth = True
+    G_ = Ground(g)                                       # the mass's real surface (lumps and all), for what stands on it
+
+    def R(t):                                            # the profile's radius at height share t (0..1)
+        pts = [(r_, z_) for (r_, z_) in prof if z_ >= 0]
+        zt = t * h
+        for (r0, z0_), (r1, z1_) in zip(pts, pts[1:]):
+            if z0_ <= zt <= z1_:
+                return r0 + (r1 - r0) * (zt - z0_) / max(1e-6, z1_ - z0_)
+        return pts[-1][0]
+
+    def surf(px, py):
+        u, v = (px - x) / rx, (py - y) / (rx * squash)
+        d = math.hypot(u, v) * rx
+        if d > R(0.0):
+            return None
+        lo, hi = 0.0, 1.0
+        for _ in range(24):
+            mid = (lo + hi) / 2
+            if R(mid) > d:
+                lo = mid
+            else:
+                hi = mid
+        return z0 + lo * h
+    gd = P.g(dark, outline=0.0, highlight=False)
+    if bare > 0:                                         # the bare summit, draped on the mass (before the clefts, which lie over it)
+        rb = random.Random(seed + 91)
+        tongues = {j: rb.uniform(0.1, 0.24) for j in range(28) if rb.random() < 0.22}
+        edge_r = [R(max(0.04, bare + rb.uniform(-0.05, 0.05) - tongues.get(j, 0.0))) for j in range(28)]
+        r_top = max(edge_r)
+
+        def bare_edge(a):
+            j = (a / (2 * math.pi)) * 28
+            j0 = int(j) % 28
+            f_ = j - int(j)
+            return (edge_r[j0] * (1 - f_) + edge_r[(j0 + 1) % 28] * f_) / r_top
+        _drape(P.g(bare_color, outline=0.0), x, y, r_top, r_top * squash, G_.z, lift=0.45, segs=28, rings=6, edge=bare_edge)
+        if crater > 0:
+            rl = R(bare + (1.0 - bare) * 0.55)
+            _drape(P.g(lava_color, outline=0.0), x, y, rl, rl * squash, G_.z, lift=0.55, segs=20, rings=3,
+                   edge=lambda a: 0.8 + 0.2 * math.sin(3 * a + seed))
+    gl_ = P.g(lit if lit is not None else _lift(color, 0.24), outline=0.0, highlight=False)
+    for k in range(ravines):                             # clefts down the camera-facing slopes
+        phi = math.radians(-90 + rnd.uniform(-62, 62))
+        t0, t1 = rnd.uniform(0.5, 0.86), rnd.uniform(0.0, 0.12)
+        if bare > 0:
+            t0 = min(t0, bare + 0.03)                    # (they start where the green does)
+        pts = []
+        for j in range(13):
+            t = t0 + (t1 - t0) * j / 12
+            rr = R(t) * 0.995
+            pts.append((x + math.cos(phi) * rr, y + math.sin(phi) * rr * squash, j / 12))
+            phi += math.radians(rnd.uniform(-3, 3))
+        wmax = rx * rnd.uniform(0.03, 0.045)
+        _ribbon(gd, pts, lambda u, w=wmax: max(0.9, w * (0.15 + 0.85 * u ** 0.7)), G_.z, lift=0.7)
+        _ribbon(gl_, pts, lambda u, w=wmax: max(0.5, w * 0.22 * (0.2 + 0.8 * u ** 0.7)), G_.z, lift=0.75,
+                offset=lambda u, w=wmax: max(0.9, w * (0.15 + 0.85 * u ** 0.7)) * 0.5 + max(0.5, w * 0.22 * (0.2 + 0.8 * u ** 0.7)) * 0.5)
+    gk = P.g(rock_c, outline=0.3)
+    for k in range(outcrops):                            # rock breaking through the forest: seated, half buried, a shadow below
+        phi = math.radians(-90 + rnd.uniform(-70, 70))
+        t = rnd.uniform(0.2, 0.8)
+        rr = R(t) * 0.97
+        px_, py_ = x + math.cos(phi) * rr, y + math.sin(phi) * rr * squash
+        zz_ = G_.z(px_, py_)
+        zz_ = zz_ if zz_ is not None else z0 + t * h
+        ro, rz_ = rx * rnd.uniform(0.03, 0.055) * 1.3, h * rnd.uniform(0.025, 0.05) * 1.15
+        _drape(gd, px_ + ro * 0.15, py_ - 1.0, ro * 1.25, ro * 0.9, G_.z, lift=0.6, segs=12, rings=2,
+               edge=lambda a: 0.75 + 0.25 * math.cos(a + 1.6))                 # its contact shadow, longer downhill
+        rock(gk, (px_, py_, zz_ - rz_ * 0.45), (ro, 5, rz_), seed=seed * 10 + k, jag=0.22, p=2.4)
+    if canopy is not None:                               # the forest: crowns clustered over the slopes, none on the rocks
+        for i, (px, py) in enumerate(scatter(x - rx, x + rx, y - rx * squash, y - rx * squash * 0.2, trees, seed=seed + 7, clusters=max(3, trees // 10), gap=6)):
+            zz = G_.z(px, py)
+            if zz is None or zz < z0 + 2 or (bare > 0 and zz > z0 + bare * h - 2):
+                continue
+            # (the review's second round: flat round crowns on a slope string into pills along its contours) rough
+            # crowns of their own sizes, taller than wide, sunk into the slope
+            r_ = rnd.uniform(4.0, 8.0) * max(0.6, rx / 220)
+            rock(canopy if (i % 3) else (canopy2 or canopy), (px, py, zz - r_ * 0.2), (r_, r_ * 0.8, r_ * 0.95), seed=seed * 100 + i, jag=0.2, p=2.0)
+    return g, G_.z
+
+
+def basalt_columns(P, color, x0, x1, y, z_sea, z_top, seed=0, r=7.0, stumps=8, ledges=((0.3, 0.55),), outline=0.4, highlight=False,
+                   steps=None, doubled=0.0, fallen=0, gaps=(), color2=None):
+    """(job 6, the review: broad planar facets read as low-poly) a basalt cliff face as a dense rhythm of narrow
+    six-sided columns along its front, their tops stepping (the full height, ledges part way down whose hexagonal tops
+    show), broken stumps in the surf before them. The sun's side light (the normal pass) lights each column's left
+    faces and shades its right: the rhythm of the face.
+    (the review's second round: one width and one height read as a fence) `doubled` is the share of columns of twice
+    the girth, in `color2` when given; `steps` ("left" or "right", and the share of the face they take) steps the
+    columns down toward the sea at that end in causeway steps of falling heights; `fallen` columns lie broken at the
+    foot; `gaps` [(xa, xb, z)] leave a run open below z (a sea cave's mouth)."""
+    from mathutils import Matrix
+    rnd = random.Random(seed)
+    rnd2 = random.Random(seed + 7)
+    side, share = steps if steps else (None, 0.0)
+    x = x0
+    while x < x1:
+        rr = r * rnd.uniform(0.75, 1.2)
+        big = rnd2.random() < doubled
+        if big:
+            rr *= 1.75
+        t = 1.0
+        for (a, b) in ledges:                            # a ledge: a run of columns broken off lower
+            if a < (x - x0) / max(1.0, x1 - x0) < b and rnd.random() < 0.7:
+                t = rnd.uniform(0.45, 0.75)
+        u = (x - x0) / max(1.0, x1 - x0)
+        if side is not None:                             # the causeway: steps falling toward the sea, each a few columns wide
+            v = (1.0 - u) if side == "left" else u
+            if v > 1.0 - share:
+                s_ = (v - (1.0 - share)) / share
+                t = min(t, 1.0 - 0.9 * (math.floor(s_ * 5.0) / 5.0) - rnd2.uniform(0.0, 0.05))
+        zt = z_sea + (z_top - z_sea) * t - rnd.uniform(0, 5)
+        z_bot = z_sea - 10.0
+        for (ga, gb_, gz_) in gaps:                      # a cave's mouth: the columns start over it
+            if ga < x < gb_:
+                z_bot = max(z_bot, gz_)
+        if zt > z_bot + 2.0:
+            verts, faces = [], []
+            for zz in (z_bot, zt):
+                for k in range(6):
+                    a_ = math.radians(60 * k + 30)
+                    verts.append((x + math.cos(a_) * rr, y + math.sin(a_) * rr * 0.8, zz))
+            faces = [[k, (k + 1) % 6, 6 + (k + 1) % 6, 6 + k] for k in range(6)] + [list(range(11, 5, -1))]
+            faceted(P, (color2 if (big and color2 is not None) else color), verts, faces, None, outline=outline, k=(1.08, 1.0, 0.82), highlight=highlight)
+        x += rr * 1.55
+    for k in range(fallen):                              # columns fallen at the foot, broken in lengths
+        fx = rnd2.uniform(x0 + 10, x1 - 10)
+        L = rnd2.uniform(14, 30)
+        a = math.radians(rnd2.uniform(-25, 25))
+        rr = r * rnd2.uniform(0.8, 1.1)
+        cx_, cy_ = fx, y - rnd2.uniform(8, 16)
+        m = Matrix.Translation((cx_, cy_, z_sea + rr * 0.55)) @ Matrix.Rotation(a, 4, "Z") @ Matrix.Rotation(math.radians(90), 4, "Y") \
+            @ Matrix.Rotation(math.radians(rnd2.uniform(0, 60)), 4, "Z")
+        verts = []
+        for zz in (-L / 2, L / 2):
+            for j in range(6):
+                a_ = math.radians(60 * j + 30)
+                verts.append((math.cos(a_) * rr, math.sin(a_) * rr, zz))
+        faces = [[j, (j + 1) % 6, 6 + (j + 1) % 6, 6 + j] for j in range(6)] + [list(range(11, 5, -1)), list(range(6))]
+        faceted(P, color, verts, faces, m, outline=outline, k=(1.08, 1.0, 0.82), highlight=highlight)
+    for k in range(stumps):                               # broken stumps standing in the surf
+        sx = rnd.uniform(x0 - 20, x1 + 20)
+        rr = r * rnd.uniform(0.7, 1.1)
+        zt = z_sea + rnd.uniform(3, 14)
+        yy = y - rnd.uniform(10, 22)
+        verts = []
+        for zz in (z_sea - 10.0, zt):
+            for j in range(6):
+                a_ = math.radians(60 * j + 30 + rnd.uniform(-8, 8))
+                verts.append((sx + math.cos(a_) * rr, yy + math.sin(a_) * rr * 0.8, zz))
+        faces = [[j, (j + 1) % 6, 6 + (j + 1) % 6, 6 + j] for j in range(6)] + [list(range(11, 5, -1))]
+        faceted(P, color, verts, faces, None, outline=outline, k=(1.08, 1.0, 0.82), highlight=highlight)
+
+
+def roof3(P, color, x, y, z, w, d, rh, kind="gable", yaw=0.0, oh=1.2, courses=0, course_color=None, ridge_color=None, outline=0.5,
+          k=(1.12, 1.0, 0.8)):
+    """(job 6, the review: roofs of one value read as lids) a roof whose planes take the light by where they turn
+    (`faceted`, and the strip's side sun from its normal pass): the gable ends or hips toward the sun lit, away from it
+    dark; slate or tile courses across its front plane, a ridge line along its top. `kind` "gable" (the ridge along
+    the w side, gable ends at its sides: turn the building a few degrees with `yaw` and one end shows its pitch) or
+    "hip" (its ends sloped, so the pitch shows even square to the camera)."""
+    from mathutils import Matrix, Vector
+    W, D = w / 2 + oh, d / 2 + oh
+    if kind == "hip" and W > D:
+        r = W - D
+        verts = [(-W, -D, 0.0), (W, -D, 0.0), (W, D, 0.0), (-W, D, 0.0), (-r, 0.0, rh), (r, 0.0, rh)]
+    else:
+        r = W
+        verts = [(-W, -D, 0.0), (W, -D, 0.0), (W, D, 0.0), (-W, D, 0.0), (-W, 0.0, rh), (W, 0.0, rh)]
+    faces = [[0, 1, 5, 4], [2, 3, 4, 5], [3, 0, 4], [1, 2, 5], [3, 2, 1, 0]]
+    m = Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(yaw), 4, "Z")
+    used = faceted(P, color, verts, faces, m, outline=outline, k=k, highlight=False)
+    if courses:
+        gc = P.g(course_color if course_color is not None else _shade(color, 0.6), outline=0.0, highlight=False)
+        for i in range(1, courses + 1):
+            t = i / (courses + 1)
+            half = (r + (W - r) * (1.0 - t)) if r < W else W
+            yy, zz = -D * (1.0 - t), rh * t
+            n_ = Vector((0.0, -rh, D)).normalized() * 0.3
+            p0 = m @ (Vector((-half + 0.4, yy, zz)) + n_)
+            p1 = m @ (Vector((half - 0.4, yy, zz)) + n_)
+            gc.capsule(tuple(p0), tuple(p1), max(0.22, min(0.4, rh * 0.03)))
+    gr = P.g(ridge_color if ridge_color is not None else _lift(color, 0.32), outline=0.0, highlight=False)     # (a lead or tile ridge, lighter)
+    gr.capsule(tuple(m @ Vector((-r, 0.0, rh + 0.25))), tuple(m @ Vector((r, 0.0, rh + 0.25))), max(0.35, min(0.8, rh * 0.05)))
+    return used

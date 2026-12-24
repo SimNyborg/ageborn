@@ -112,6 +112,12 @@ export interface SceneLayerFile {
   image: string;
   pxPerLu: number;
   ambient: AmbientSpec[];
+  /**
+   * The strip's skyline: the highest point of its art and of the props drawn on it (lu above the ground line,
+   * positive), so the backdrop can fit the strip under the HUD on a short screen (`backdropView` `bandFit`).
+   * Absent in older files (the layer's `LAYER_CONTENT_LU` stands in).
+   */
+  top?: number;
 }
 
 /** A props atlas frame: px in the atlas, the anchor as a fraction of the frame, its px per lu. */
@@ -241,7 +247,8 @@ function readLayer(v: unknown, layer: SceneLayer, where: string): SceneLayerFile
       } else ambient.push({ ...spec, x: num(a['x'], 0), y: num(a['y'], 0) });
     }
   }
-  return { image: v['image'], pxPerLu: Math.max(0.05, num(v['pxPerLu'], 1)), ambient };
+  const top = num(v['top'], NaN);
+  return { image: v['image'], pxPerLu: Math.max(0.05, num(v['pxPerLu'], 1)), ambient, ...(Number.isFinite(top) && top > 0 ? { top } : {}) };
 }
 
 function readFrames(v: unknown): Record<string, SceneFrame> {
