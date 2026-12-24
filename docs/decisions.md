@@ -3997,3 +3997,18 @@ The report is `docs/signatures/reports/f1-sim.md` ("F1-TUNE 2").
 - **The Mammoth Matriarch's two G2 rows are a live property**, reported. She is unchanged by drop 1 and beats every
   Stone card on both contents.
 - **The matrix is `sig1-8c84e76a`.**
+
+## REVIEW job 10's tray S2: every deck shows its names at 844 x 390 (Track POLISH, job 9; 2026-12-23)
+
+The orchestrator's job 9 (blocking R2). Report: `docs/art-round/reports/polish.md`, section 13.
+- **All or none stays, and "all" is guaranteed from 844 x 390 up.** Every troop a tray can hold has a tray name that
+  fits the tightest tray's name box there (43 px at the 11 px floor; 73 px from 12 px at 1280 x 720), in the copy
+  guide's two lines with at most one hyphen, never squeezed. A unit test walks every troop with the shipped face's
+  real widths, so a new card with a long name fails CI instead of switching every deck's names off.
+- **A short tray name is the card's own words with one dropped or cut to a shorter word it begins with**, never an
+  abbreviation or a new name (Mammoth, Elk Chief, Standard, Ram, Grenadier, Saboteur, Engineer), and exists only where
+  the full name cannot fit.
+- **Notched iPhones are open**: their landscape safe-area insets narrow the tray's name box to 29-40 px, so no deck
+  shows names there; the lead chooses what to do (the report's section 13).
+- **One line was not the bar**: in one line at 11 px, 138 of the 160 names miss the 43 px box, so one-line names would
+  rename most of the roster in battle. 800 x 360 and 667 x 375 keep no names, as decided in job 7.

@@ -70,39 +70,25 @@ import {
 import { FortButton } from './FortButton';
 import { PowerDock } from './PowerButton';
 import { useFitLabel } from './fit';
-import { fitCardName, type MeasureText, type NameFit } from './nameFit';
+import { fitTrayName, trayNames, trayNamesHidden, type MeasureText, type NameFit } from './nameFit';
 import { ReasonTip } from './Reason';
 import { StanceControl } from './Stance';
 import { usePortrait } from './usePortrait';
 
 let measureCanvas: CanvasRenderingContext2D | null | undefined;
 /** One 2D context for measuring card names (null where there is no canvas, as in the unit tests). */
-/** A troop's tray name: its name, and the shorter one the tray may use instead (`hud.trayName.<id>`, a few long names). */
-function trayNames(t: HudCtx['t'], u: { id: string; nameKey: string }): [string, string | null] {
-  const shortKey = `hud.trayName.${u.id}`;
-  const short = t(shortKey);
-  return [t(u.nameKey), short && short !== shortKey ? short : null];
-}
-
-/** The name as the tray draws it: the full name where it fits in two lines, else its short name, else none. */
-function fitTrayName(names: [string, string | null], measure: MeasureText, avail: number, base: number): NameFit {
-  const full = fitCardName(names[0], measure, avail, base);
-  return full.hidden && names[1] ? fitCardName(names[1], measure, avail, base) : full;
-}
-
 /**
- * Whether the tray shows no names at this card width: true when any troop a tray can hold (summons, levies and hidden
- * cards left out) would lose its name there, so no card shows a name and the tray never mixes named and nameless
- * cards (item 55, job 6). Cached per font, width and size.
+ * Whether the tray shows no names at this card width: true when any troop a tray can hold would lose its name there
+ * (`trayNamesHidden`), so no card shows a name and the tray never mixes named and nameless cards (item 55, job 6).
+ * Every troop's tray name fits the tightest tray at 844 x 390 and up (`test/trayNames.test.ts`), so this is true only
+ * on the narrower phones. Cached per font, width and size.
  */
 const namesOffCache = new Map<string, boolean>();
 function trayNamesOff(content: HudCtx['config']['content'], t: HudCtx['t'], measure: MeasureText, font: string, avail: number, base: number): boolean {
   const key = `${font}|${avail}|${base}|${Object.keys(content.units).length}`;
   const hit = namesOffCache.get(key);
   if (hit !== undefined) return hit;
-  const off = Object.values(content.units)
-    .filter((u) => !u.hidden && !u.summon && !u.levy && !u.fort)
-    .some((u) => fitTrayName(trayNames(t, u), measure, avail, base).hidden);
+  const off = trayNamesHidden(Object.values(content.units), t, measure, avail, base).length > 0;
   namesOffCache.set(key, off);
   return off;
 }

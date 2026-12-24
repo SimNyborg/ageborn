@@ -198,6 +198,21 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
         expect(c.overlap).toBe(false);
         expect(c.top).toBe(cards[0]!.top);
       }
+      // REVIEW job 10: from 844 px wide the tightest tray shows every card's name (all or none, and "all" for every
+      // deck: src/ui/hud/test/trayNames.test.ts fits every troop's tray name in these boxes); 800 x 360 shows none.
+      const names = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>('.hud-cards .hud-card')].map((el) => ({
+          box: el.clientWidth - 4,
+          hidden: el.querySelector('.hud-card-name')?.classList.contains('is-hidden') ?? true,
+        })),
+      );
+      const box = w >= 1280 ? 73 : 43;
+      for (const n of names) {
+        if (w >= 844) {
+          expect(n.box).toBeGreaterThanOrEqual(box);
+          expect(n.hidden).toBe(false);
+        } else expect(n.hidden).toBe(true);
+      }
       expect(problems.errors).toEqual([]);
     });
   }
