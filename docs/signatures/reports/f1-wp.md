@@ -14,6 +14,11 @@ The other three early levels were within 3 points. Target: each level within ±5
 
 ## Status (newest first)
 
+- 2026-12-24 ~12:15 UTC: **the coordinator approved the Moss-only gate; SIG-AI built it** on `f1-ai2` 54b3cb5 (on job
+  5's 917961f), to my spec and test. Bronze L3's residual on the gated code is diffuse (section "The residuals"). Next:
+  Ledger's level at 150 seeds, the Moss rows on 54b3cb5, then a re-read of Bronze L3 and Medieval L2 after the lead's
+  F1d item 3 (the Bonker, the Kennel Master), before any card tuning of mine.
+
 - 2026-12-24 ~11:50 UTC: the carrier of the Moss levels is found (Moss's signature style at tiers I-II), the fix is
   measured at release size, and the proposal went to the coordinator. Moss's style is SIG-AI's file, so the change
   waits for the coordinator's answer. Bronze L3's residual and Ledger's level are being read.
@@ -68,13 +73,39 @@ matches are run 1's, and Moss's levels are the middle column's.
   points. So the proposal gates only Moss's walls and shooters.
 - Medieval L3 is inside ±5. Bronze L3 (−8.5) and Medieval L2 (−11.9) are not.
 
-## Proposal (sent to the coordinator; SIG-AI's file)
+## The residuals
+
+**Bronze L3 on the gated code** (Moss's style off at tier I; 100 seeds × 2 sides, 200 matches an entry; entry − drop,
+paired): drop 41.3%, live 48.5% (−7.3; the release-size row reads −8.5).
+
+| Entry | Entry − drop |
+|---|---|
+| Cover off (every card) | +1.3 [−4.9, 7.4] |
+| The stand-in's Hoplite back to live | +4.0 [−5.2, 13.2] |
+| The stand-in's War Chariot back to live | +3.3 [−4.0, 10.5] |
+| The stand-in's Spear Hunter back to live | +2.0 [−4.2, 8.2] |
+| The Bonker at damage 18 (the lead's candidate G1 lever, a content patch) | +2.3 [−4.5, 9.0] |
+| The Phalangite, the Shield Bearer, the Bonker back to live | −1.5, −2.0, −2.5 |
+| The stand-in's Tuskback back to live | −5.0 [−8.6, −1.4] (the drop's charge helps a stand-in that is always on Charge) |
+| The Hide Shield, the Bolas Thrower, both raiders back to live | 0.0 in every match: with the style off, nobody trains them here |
+
+- With the style gated, Cover no longer carries this level: Moss's Hide Shields are never trained at tier I. What is
+  left is diffuse, a few points each, every interval across 0: the stand-in's Bronze cards (the Hoplite, the War
+  Chariot) a little weaker than live, its Tuskback a little stronger.
+- The Hoplite shows in both residuals (here +4.0, at Ledger's level +5.9). It is the stand-in's most-trained Bronze
+  card, and the drop traded its damage (23 → 19, HP 190) for the stagger, which Heavies shrug off. A lever for the
+  lead's item 3, not one I take before it.
+
+## Proposal (approved 2026-12-24 for Moss only; SIG-AI built it on `f1-ai2` 54b3cb5)
 
 1. **Moss's walls-and-shooters style from tier III**, the Cover-first column of A18.17.11's tiers: the `cover` and
    `shooter` terms of `sigStyleBonus` count only when the tier trains Cover first (`TierParams.sigCoverFirst`). Below
    III, Moss plays its turtle personality as on live content (walls and traps, Hold, its War Plan's Cover cards at
-   their own rate). Tier III and up keep it: the Medieval boss, the side nodes, the ladder's tiers III-IV. No content
-   change, so GATES' WP rows measure it as they stand.
+   their own rate). The War Path's Moss levels at tier 0-II lose it (Stone L7, L9 and s2; Bronze L3, L7 and s2;
+   Medieval L3; Gunpowder L1); those at III or more keep it (the Medieval boss, Gunpowder L4 and s2, Industrial L3 and
+   s2, Modern L4, Cosmic s2), and so do the ladder's tiers III-IV. No content change,
+   so GATES' WP rows measure it as they stand. DESIGN A18.17.11's Tiers line (the lead's) would add: "III+ ... and Mama
+   Moss's walls-and-shooters style".
 2. **Bronze L3's residual and Ledger's level** with the lead's F1d item 3: its G1 levers touch both (the Bonker 7
    weaker than live, the stand-in's most-trained Stone card; the Kennel Master +7). Read both levels again after item
    3.
