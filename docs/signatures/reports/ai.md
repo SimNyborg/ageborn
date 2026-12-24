@@ -5,11 +5,13 @@ scratch `S/sig-ai/`.
 
 ## Status (kept current; newest first)
 
-- 2026-12-24 ~11:40 UTC: **job 5 in progress** (the held line ball behind a stagger or Cover front, drop 1; section
-  "Job 5" below), branch `f1-ai2` from `main-ipy06f` c42faf0 with `f1-gates` ff3d8cd merged (dcb2064). From tier V
-  the bot reads a held line whose front staggers or gives Cover and fights it as a shield ball (c8279fd, 917961f): at
-  n = 100 `line_ball` falls from 51% / 19% to 22% / 5% (live 20% / 12%), and every other held ball falls or stays
-  within its noise. Release-size runs and the drop checks are running.
+- 2026-12-24 ~13:15 UTC: **job 5 done, one row short** (the held line ball behind a stagger or Cover front, drop 1;
+  section "Job 5" below). Branch `f1-ai2` from `main-ipy06f` c42faf0 with `f1-gates` ff3d8cd (dcb2064) and
+  `f1-tune2` b83a523 (c7259ca) merged. From tier V the bot reads a held line whose front staggers or gives Cover and
+  fights it as a shield ball (c8279fd, 917961f). At release size `line_ball` falls from 50.5% / 14.8% to 24.0% / 6.9%
+  (live 17.8% / 8.8%): Standard passes decision 4, Short is +6.2 against its +5 (20.5% with the lead's reserve
+  lever 1). Every other held ball falls or stays within its noise; live play and the live regression are unchanged.
+  Also F1d item 4: Mama Moss's walls and shooters from tier III (54b3cb5).
 - 2026-12-23 (F1-AI, report `docs/signatures/reports/f1-ai.md`): review 9's six bot issues and the held balls (branch
   `f1-ai`, 562f18e).
 - 2026-12-23 ~16:35 UTC: **job 4 done**: the shield answer keeps the bot's card variety (REVIEW job 8's S2-1;
@@ -107,7 +109,7 @@ turrets and 1.5x the held line (D 487-987) while the ball grows (900 gold at 4:4
 charges at the pop cap the armies are level; the ball wins the fight in the bot's half and the Siege rope takes the
 bot's base (6:40-8:01). Every match ends in Medieval, the ball's wins at 8:01 or 8:30.
 
-### The answer (`src/ai/balls.ts`, `brain.ts`)
+### The answer (`src/ai/balls.ts`, `brain.ts`; 917961f)
 
 From tier V (`TierParams.answersBall`, as jobs 2-4), on the drop's facts only: a stagger troop (`sig.shove`) or a
 Cover troop (`sig.cover`); live cards carry neither, so live play is untouched.
@@ -120,13 +122,16 @@ Cover troop (`sig.cover`); live cards carry neither, so live play is untouched.
 2. **Fought as a shield ball** (job 3): while it holds, its D is its plain value and a wave goes at parity; tiers
    VIII-X keep one base turret; no over-commit goes into it (F1-AI).
 3. **The front cards' own answers**: their named counters (`signature.counters`) score up to 6,000 more, halved per
-   own answer out, queued or among the bot's last four trains (`lineAnswers`). It measured no gain here, where those
-   cards are already the bot's own, but it is the drop's answer for a General whose tray holds them otherwise. Cover's
-   splash, arcs and Shatter stay F1-AI's rule (item 5).
+   own answer out, queued or among the bot's last four trains (`lineAnswers`). It measures nothing on the line ball
+   (24.0% with it, 24.5% without, n = 400 below), where the War Chariot and the Tuskback are already the bot's own; it
+   stays as the drop's teaching applied (the counters the front card's Weak line names) for a General whose tray
+   holds them otherwise. Cover's splash, arcs and Shatter stay F1-AI's rule (item 5).
 
 The trace shows the read as `ball: 'line'` (a shield or long-range read takes precedence in the label).
 
-### What I tried (drop, tier VII, Short War, n = 100, seeds 1+)
+### What I tried (drop, tier VII, Short War, seeds 1+)
+
+At n = 100 (the read and the answer):
 
 | Variant | `line_ball` Short |
 |---|---|
@@ -136,15 +141,30 @@ The trace shows the read as `ball: 'line'` (a shield or long-range read takes pr
 | The same, no train mix | 33.0% |
 | The same, waves at 0.8x / 1.2x / 1.4x the ball | 38.0% / 39.0% / 41.0% |
 | The same, matching by training (no banking while the bot's army is worth less, as job 2's set ball) | 43.0% |
-| **Read at 10 s and 150 gold** | **22.0%** |
+| **Read at 10 s and 150 gold** (917961f) | **22.0%** |
 | The same with matching by training | 27.0% |
 | Read at 5 s and 100 gold | 21.0% |
 | Live content (no answer needed) | 20.0% |
 
-The read's timing is what matters: the earlier the bot sees the ball, the less it grows. The train mix moves nothing
-measurable (the front cards' named counters, the War Chariot against the Hoplite and the Tuskback against the Bonker,
-are already in the bot's Bronze and Stone trays); larger or smaller waves are worse than parity; and keeping pace by
-training, which helped against the long-range ball, feeds troops into the staggering front one by one.
+At release size (n = 400, `line_ball` alone), to close the last points to decision 4's +5 (live 17.8%):
+
+| Variant of 917961f | `line_ball` Short |
+|---|---|
+| **917961f** | **24.0% [20.1, 28.4]** |
+| No named-counter answer | 24.5% |
+| The same, a front of one troop (50 gold) | 24.3% |
+| The same, read at 5 s and 100 gold | 26.5% |
+| The same, the ball's D counts the enemy's estimated bank (the ball reinforces as a wave walks over) | 25.8% |
+| The same, the released ball met inside the turret cover unless the bot is clearly stronger | 29.0% |
+| The same, both | 26.3% |
+| 917961f with the lead's reserve lever 1 (the stagger every 4th swing; a drop-1 number, scratch only) | 20.5% [16.8, 24.7] |
+
+The read's timing is what matters: the earlier the bot sees the ball, the less it grows; earlier still (5 s) is
+worse at release size. The train mix moves nothing measurable; larger or smaller waves are worse than parity; keeping
+pace by training, which helped against the long-range ball, feeds troops into the staggering front one by one. What
+is left is the fight itself: traced (seed 8, `linetimeline.ts`), the first wave at parity into a Hoplite front loses
+(250 gold against 250 at 3:00; 20 s later the bot has 100 and the ball 500, its bank spent as the wave walked over),
+and the bot meets the ball's pop-cap charge 225 gold behind. Neither counting the bank nor waiting at home helped.
 
 ### Measured (through `heavy.sh`)
 
@@ -163,11 +183,75 @@ content `01fd449e`, except the `line_ball` and `formation_ball` rows, mine at n 
 | `formation_ball` (the line ball's control) | 10% / 1.5% | 10% / 2% | 15% / 2% |
 | Final Bell: `line_ball` / `cover_ball` / `legion_screen` | 7% / 2%; -; - | 10% / 1%; 1% / 1%; 0% / 1% | 5% / 0%; 2% / 1%; 0% / 1% |
 
-(Release size and the remaining checks: running.)
+Every held ball falls or stays within its noise; the only rises are `shield_ball` Standard (+3) and `formation_ball`
+Short (+5), both checked at release size below.
+
+**Release size** (n = 400, seeds 1+; before and live are GATES' rows on the same content, 459fd75 and 8b1e041):
+
+| Row | Live | Before | After (917961f) | After − live |
+|---|---|---|---|---|
+| `line_ball` Short | 17.8% [14.3, 21.8] | 50.5% [45.6, 55.4] | **24.0% [20.1, 28.4]** | **+6.2** (target ≤ +5) |
+| `line_ball` Standard | 8.8% [6.4, 11.9] | 14.8% [11.6, 18.6] | **6.9% [4.8, 9.8]** | -1.9 |
+| `line_ball` at the Final Bell, Short / Standard | 6% / 1% | 8% / 2% | 4% / 1% | |
+| `formation_ball` Short / Standard | 11.3% / 1.6% | 17.0% / 2.5% | 16.3% / 2.5% | |
+| `shield_ball` Standard | 39.0% | 36.3% | 34.0% [29.5, 38.8] | |
 
 `sim-cli exploits` marks `line_ball` FAIL in every run, live included: it holds the row to drop 2's G5 (the turtle
 band 35-45% and at most `formation_ball`'s rate), which applies once drop 2's `line` cards exist. Drop 1 reads the
 row by decision 4, as GATES' gate table does.
+
+**The other holders on drop content** (`S/sig-ai/job5/scratch/linereads.ts`: the exploit tool's own jobs played in
+process, a match counted when any bot's `lineSeen` was ever set): the read never woke in 20 matches a format of the
+4-turret, tech, long-range, siege and home turtles, the power hoarder, the stance toggler and dancer, Heavy plus mass
+Ranged or the Balanced control (400 matches): they hold inside their gate zone or never 10 s, so their rows are
+unchanged (every job-5 change waits on the read). The proxies that hold at 640-800 (the six balls above and
+`formation_ball`) are the ones it reads.
+
+**Live play.** The read needs a stagger or Cover troop, which no live card has (`sig` null), so on live content it
+never wakes. The live `line_ball` rows on 917961f equal dcb2064's in every field of the report (20.0% / 12.0%, the
+Bells, the medians); the live regression (`signatures.live.test.ts`) keeps all 18 matches' commands and hashes.
+
+**Drop-1 checks** (as in jobs 2-4): fuzz 200: 24,284 commands, 0 rejected, 0 over the cap; tier ordering X vs I 100-0
+and VII vs III 90-10, the same as before (dcb2064: 100-0, 90-10). `value.legion` (Echo VII against Echo VII in the
+Bronze window, the Legion in the standard bearer's slot; band 50-62% with draws half): at n = 100 53% before, 43.5%
+after; at n = 400 **49.0% before** (157 wins, 78 draws), 46.1% after (159, 51) and 50.0% without the named-counter
+answer (167, 66). The base is under the band at n = 400 already, the three are within their noise of one another,
+and the Legion side trains a Legion in about one match in two (`legionprobe.ts`: 22 Legions in 40 matches); both
+sides read a line ball in about 20% of their decisions, so the read acts on both alike.
+
+### F1d item 4: Mama Moss's walls and shooters from tier III (54b3cb5)
+
+The coordinator's addition (SIG-CONTENT's spec, F1d item 4): at tiers I-II Moss's style (+2,500 for Cover troops,
++1,000 for shooters) walled a new player's straight shooters out, and her War Path levels were 19-24 points harder on
+drop content than live. `sigStyleBonus` takes the tier's Cover-first column (`sigCoverFirst`, III+) as `walls`, which
+gates the `cover` and `shooter` terms only; Kettle, Ledger, Boomsworth, Rook and Tempest keep their styles at every
+tier (only Moss has those two terms). Tests (`signatures.generals.test.ts`): SIG-CONTENT's test (Moss with and without
+the column, every other General unchanged, the column false at tiers 0-II and true from III) and one in the brain:
+with gold for one train (no burst), Moss at tiers I and II scores the Hide Shield, the Pebbler and the Bolas Thrower
+below her scores with the column forced on, and the Bonker the same. SIG-CONTENT re-read the War Path rows on
+54b3cb5 (200 seeds x 2 sides): Bronze L3 39.9% and Medieval L3 43.4%, as predicted. The held-ball rows and live play
+cannot move: Echo has no style, and no style applies on live content.
+
+`f1-tune2` (b83a523, the lead's F1d item 1: `BotProfile.seedSide` for the paired mirrors) is merged as c7259ca, with
+no conflict; the game and these runs never set it.
+
+### Checks
+
+- **Unit tests** (c7259ca): `src/ai`, 24 files, 302 tests pass (`--testTimeout=240000` for the load); among them
+  `balls.test.ts` (job 5: the front's value on the drop and on live, the read's thresholds, the read after 10 s and
+  not before, the answer halved per own answer), the Generals' tests and the live regression.
+- **`tsc`** on both projects and **`eslint src/ai`** (c7259ca): clean.
+- **Determinism**: no new RNG draw; every change waits on the read.
+
+### Open
+
+- **`line_ball` Short is +6.2 over its live row at release size** (24.0% against 17.8%; its CI ±4), 1.2 points past
+  decision 4's +5; Standard passes (-1.9), and every other held ball is better than before. Six variants of the read
+  and the answer at n = 400 did no better. With the lead's reserve lever 1 (the stagger every 4th swing) on top of
+  this answer, the row reads 20.5% (+2.7). The lever is a drop-1 number, so the call is the lead's and the
+  coordinator's.
+- **`value.legion`** sits under its 50-62% band on the base at n = 400 (49.0%), with or without job 5; a band set at
+  n = 100 on older content, for the lead.
 
 ## Job 4: the shield answer keeps the bot's card variety (REVIEW job 8's S2-1, 2026-12-23)
 

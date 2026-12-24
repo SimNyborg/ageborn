@@ -4027,3 +4027,29 @@ The orchestrator's job 9 (blocking R2). Report: `docs/art-round/reports/polish.m
   matches carries ±3.1 of luck in the bots' streams, the width of its band.
 - **Left for after the switch-on (live):** the Cave Bear's Time Stop is cast in unit order. Two bears meeting on one
   tick do not stun each other at once: the one processed first stuns the other, which then casts nearer contact.
+
+## Signatures drop 1, SIG-AI job 5: the held line ball behind a stagger or Cover front (2026-12-24)
+
+From the coordinator's job 5 (GATES-2's `line_ball` on drop 1: 50.5% in Short War against 17.8% live, PLAN 10.1
+decision 4). Report: `docs/signatures/reports/ai.md` ("Job 5").
+- **The bot reads a held line whose front staggers or gives Cover** (tier V+, `balls.ts`; the drop's facts only, so
+  live play never sees it). The read takes an enemy line held 10 s, worth 150 or more, whose stagger (`sig.shove`) or
+  Cover troops are worth 100 or more and a tenth of it. That is sooner and smaller than the shield ball's read (20 s,
+  300 gold): the staggering front wins the first small fights, and the ball then outgrows a bot that banks against
+  its turrets and 1.5x its line.
+- **It is fought as a shield ball** (job 3): its D is its plain value and a wave goes at parity. VIII-X keep one
+  base turret, and no over-commit goes into it. The front cards' named counters score up to 6,000 more, halved per
+  own answer. Bigger or smaller waves, keeping pace by training, counting the enemy's bank, meeting the released ball
+  at home and reading sooner all measured worse.
+- **No drop-1 number changes.** At release size `line_ball` reads 24.0% / 6.9% (live 17.8% / 8.8%). Standard is
+  within decision 4's +5; Short is +6.2. With the lead's reserve lever 1 (the stagger every 4th swing), Short reads
+  20.5%; that call is the lead's. Every other held ball falls or stays within its noise.
+
+## Signatures drop 1 (SIG-AI, F1d item 4): Mama Moss's walls and shooters from tier III (2026-12-24)
+
+SIG-CONTENT's spec, approved by the coordinator. Report: `docs/signatures/reports/ai.md` (job 5, "F1d item 4").
+- **The `cover` and `shooter` terms of a General's style apply from the Cover-first column** (`sigCoverFirst`, III+).
+  Only Mama Moss has them. At tiers I-II they walled a new player's straight shooters out, and her War Path levels
+  were 19-24 points harder on drop content than live. With the gate: Bronze L3 -8.5, Medieval L3 -2.6.
+- **Every other style applies at every tier.** Gating Kettle too cost Bronze L2 about 5 points, so his raiders and
+  chargers stay.
