@@ -212,3 +212,42 @@ Glacier Valley's commit is `6123633e`.
 - **Missing / nits:** the kopjes are the kit's boulder heaps (round stones; they read as granite at 1x, so I left them);
   the mid's deer and the near acacia are unchanged.
 - **Local kit copies:** none.
+
+## Aegean Harbour (`bronze.aegean_harbour`)
+
+Sabre Savanna's commit is `60372e47`.
+
+### Plan
+
+- **Hero:** the headland town as the review describes it: one limestone headland rising from the sea, the town
+  clinging to its harbour slope, a shrine of the age at its crown, the lighthouse on its islet as the counterweight, the
+  sea as the quiet middle plane, the quay as the near frame.
+- **Audit:** S1 #1 the town as dice with faces; S2 #3 the islands as stone pillows; S2 #4 the chapel and bougainvillea
+  (job 6 already replaced them with a temple; checked); S2 #5 the second island's temple roof (the `kit.temple` fix,
+  checked); S2 #6 the statue; nit #7 the cypress on the water (job 6 moved it onto the bank; checked). S1 #2 the galley's
+  stern (job 6 redrew it as a galley drawn up on a slip; checked at 1x, kept).
+- **Also at 1x:** the bare runtime sun and clouds, the far islands as rock blobs.
+
+### Result
+
+- **Commit:** the `Art: item 56, Aegean Harbour` commit on `world56-a`.
+- **Audit items fixed:**
+  - S1 #1: about 25 houses instead of about a hundred, each a crisp block of its own width and height with a parapet of
+    its own height, a door at street level on one side, one window off the door's line (open with folded shutters, or
+    shut), barrel vaults on a few; gaps between the groups so the slope shows; two stepped lanes as runs of steps on the
+    ground. The town sits on one side of the headland, so its silhouette climbs to the crown and the cliff, not a cone.
+  - S2 #3: the headland, the lighthouse islet, the second island and the far islands are ground sheets rising out of
+    the sea: a sea-worn shelf and a low sea cliff at the foot, the slope stepping in terraces, a sheer cliff with dark
+    cracks over the water on the right, foam at the rocks' feet. The second island is lower and hazier, its houses
+    removed, so the sea reads between.
+  - S2 #6: the statue as a striding warrior in verdigris bronze (kilt, tapered torso, crested helmet, round shield, a
+    spear held upright) on the stepped plinth.
+- **Other changes:** sky painted (small cumulus at their own heights, torn streaks), the runtime sun above every
+  frame's top, runtime clouds off; light from high on the left; oleander in flower in the scrub.
+- **Self-checks:** posterize: the near cypresses and the galley darkest, the town and the sea mid to light, the
+  islands pale. 1x crop: no grid of windows, no pillows. Tags: landmark "headland town". No lint line. Sizes: total
+  79,146 B, json 2,274 B. Guard tests 51/51.
+- **Missing / nits:** the near banks at both ends of the quay are still rounded rocks; the houses' walls are a
+  little soft at the edges at 1x.
+- **Local kit copies:** `_ah_house` (a house of the age in place of `kit.cube_house`, whose two windows over a door
+  read as a face). Request: `docs/requests/world56-a-house.md`.
