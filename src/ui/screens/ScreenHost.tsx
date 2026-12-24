@@ -222,8 +222,15 @@ export function ScreenHost(p: ScreenHostProps) {
   }, []);
   const reduceMotion = save.settings.reduceMotion || osReduced;
   const kit: UiKit = useMemo(
-    () => ({ t: env.t, locale: env.locale, portrait: env.portrait, reduceMotion, ...(env.sound ? { sound: env.sound } : {}) }),
-    [env.t, env.locale, env.portrait, reduceMotion, env.sound],
+    () => ({
+      t: env.t,
+      locale: env.locale,
+      portrait: env.portrait,
+      reduceMotion,
+      ...(env.sound ? { sound: env.sound } : {}),
+      ...(env.dropPortrait ? { dropPortrait: env.dropPortrait } : {}),
+    }),
+    [env.t, env.locale, env.portrait, reduceMotion, env.sound, env.dropPortrait],
   );
   useEffect(() => setHapticsEnabled(save.settings.vibrate !== false), [save.settings.vibrate]);
   const shellRef = useRef(p.shell);
