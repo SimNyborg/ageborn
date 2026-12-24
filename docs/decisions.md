@@ -4143,3 +4143,19 @@ SIG-CONTENT's spec, approved by the coordinator. Report: `docs/signatures/report
   were 19-24 points harder on drop content than live. With the gate: Bronze L3 -8.5, Medieval L3 -2.6.
 - **Every other style applies at every tier.** Gating Kettle too cost Bronze L2 about 5 points, so his raiders and
   chargers stay.
+
+## Signatures drop 1 (SIG-LEAD, F1e job 2): the de-phase runs in two passes on drop content (2026-12-24)
+
+- **Cause of the Full War first-mover row (46.5% in release run 2).** On paired Full War mirrors (300 seeds), side 0
+  scored 46.8% as shipped, 50.2% with the A9a de-phase off, and 49.3% with the ranks' jitter off too.
+- **Mechanism.** In the one-pass rule a fresh first swing adapts to its target's pending swing only if the target was
+  processed before it in the tick. For two fresh swings that meet, the result is symmetric. But when the target's
+  swing is not a fresh one, or the two units spawned on one tick, the unit processed second adapts and the first
+  cannot. Processing follows spawn order, and side 0 spawns first within a tick.
+- **Rule on drop content (`rules.sigActive`):**
+  - Pass 1: each fresh first swing takes its drawn wait.
+  - Pass 2 (`dephaseMoves`), once every unit has started: each one whose target's pending swing is on it keeps the
+    impacts apart, whenever that target started.
+  - When both swings are fresh, a coin of the pair (ids and tick) picks the one that keeps them apart.
+- **Scope.** The live path is unchanged and goldens 01-18 keep their hashes. Golden 18 had no case the two passes
+  change.
