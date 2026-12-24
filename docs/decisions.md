@@ -4080,15 +4080,39 @@ The orchestrator's job 10 and its addition (both blocking R2). Report: `docs/art
 ## A long list's portraits, and the left cluster on notched iPhones (Track POLISH, job 11; 2026-12-24)
 
 The orchestrator's job 11 (follow-ups for the release after R2). Report: `docs/art-round/reports/polish.md`, section 15.
-- **A long list asks only for the portraits near its screen** (item 1): a card tile in a scrolled list (the
-  Collection) asks for a 48 px preview once it is within two screens of its scroller's view, and for its measured size
-  within half a screen; tiles further away get their previews one or two at a time while the page is idle. At
-  844 x 390 on a 3x phone the Collection's portraits drop from 29.1 MB to about 3.8 MB once settled (the 16 tiles in
-  view at full size, the rest as previews). The starts share a per-frame budget (2 a frame; a preview costs a quarter),
-  so a hard fling no longer stalls on drawing (3000 px/s: 12.8 fps without it, 36.8 with it); scrolls at 300-1500
-  px/s never show a tile without its art. A scroll through the whole list still draws and caches every full size
-  (about 22.9 MB), because the provider's portrait cache never drops an entry: a bound is requested
-  (`docs/requests/polish-portrait-cache-bound.md`).
+- **A long list asks only for the portraits near its screen** (item 1, with REVIEW's R3 S2):
+  - a Collection tile asks for a 48 px preview as it mounts, the tiles within two screens of the view first;
+  - it asks for its measured size within half a screen of the view;
+  - two screens away again, it goes back to its preview.
+  At 844 x 390 on a 3x phone, opening the Collection holds about 3.8 MB of portraits, where it held 29.1 MB.
+- **A list's portrait starts are rationed per frame**:
+  - the full sizes about to show go first, 2 a frame, then up to 8 previews;
+  - a tile that has left its zone before its turn starts nothing, so a hard fling no longer stalls on drawing
+    (3000 px/s ran at 12.8 fps with every start at once);
+  - no full size starts while the list moves faster than 2000 px/s (its speed smoothed over the scroller's own scroll
+    events); where a fling comes to rest, the tiles start at once.
+  Two other ways were measured and dropped. Previews for far tiles only while the page was idle left bare tiles under
+  a hard fling for the first 20 s. An allowance of 12 previews a frame finished the previews no sooner and drew the
+  view later, with more long frames.
+- **Every portrait decodes its card's two 320 px stills on the main thread**: a preview costs nearly what a full size
+  costs, and that bounds how soon a list's previews are in. A trace of the Collection's first 2.5 s: 648 ms of the
+  main thread's 1,768 ms busy went to decoding. The fix is the visuals' (`docs/requests/polish-portrait-still-decode.md`,
+  SIG-ART: decode off the main thread with `createImageBitmap`, or a preview sheet).
+- **The UI's portraits within byte bounds** (REVIEW's R3 S2, on SIG-ART's provider bound, e48d388):
+  - the kit's caches are bounded by size: full sizes 8 MB, previews 4 MB apart, so a run of full sizes never pushes
+    them out, and the latest of each picture 4 MB;
+  - a tile that goes back to its preview lets go of its full size, in the kit and in the provider (`dropPortrait`,
+    duck-typed, through the screens' environment);
+  - while a size loads, a tile shows the same picture at another size, never a bare tile.
+  The game's Collection at 300 px/s, to the end and back: no tile without its art at 844 x 390 on 3x or at
+  1280 x 720 on 2x. The provider then holds 5.1 MB, where it held 24.0 MB with its own bound alone. The page's string
+  memory is 78.6 MB, where it was 97.3 MB. That memory is the data URLs (CDP's `backingStorageSize`); `usedSize`, the
+  heap read before, never counts them.
+- **One IntersectionObserver per scroller and margin, and a tile watched in one zone at a time**:
+  - until its preview, whether it is near;
+  - on its preview, whether it is about to show;
+  - on its full size, whether it is two screens away.
+  Keeping all 272 tiles in both zones cost the 300 px/s scroll 40 fps against 53. It now runs at 51-52.
 - **The gold counter clears a notched iPhone's housing** (item 2): in landscape the iPhone X to 12 (insets 44-50 a
   side) has its housing about `inset - 14` px deep at mid-height and 210-226 px long, so it reaches 6-40 px down into
   the tray's top corners and covered the gold counter's coin and the "A" of "Army". The gold now starts 2 px past it

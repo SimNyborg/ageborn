@@ -1,5 +1,18 @@
 # Request: a bound on the art provider's portrait cache
 
+**Status: done** (2026-12-24). The provider side is SIG-ART's (e48d388): a byte-bounded LRU
+(`src/visuals/portraitCache.ts`, 24 MB, 8 MB on WebKit), `dropPortrait(req)` and `portraitStats()`. The UI side is
+POLISH's (8fa0b90, 244aab5, e834bf4):
+- the kit's caches are byte-bounded (full sizes 8 MB, previews 4 MB apart, the latest of each picture 4 MB);
+- a Collection tile two screens away goes back to its 48 px preview and lets go of its full size, in the kit and
+  through `dropPortrait`;
+- each tile is watched for one zone at a time, on observers shared per scroller.
+
+The game's Collection, 300 px/s to the end and back to the top: no tile without its art at 844 x 390 on 3x or at
+1280 x 720 on 2x. The provider holds 5.1 MB, where it held 24.0 MB. The page's string memory is 78.6 MB, where it was
+97.3 MB. That memory is the data URLs: CDP's `backingStorageSize`. `usedSize`, the heap SIG-ART read, never counts
+them. The final numbers are in POLISH's report, section 15.
+
 - **From:** Track POLISH (job 11, item 1: the Collection asks only for the portraits near its screen).
 - **Why:** the art provider keeps every portrait it has drawn: `portraits` in `src/visuals/provider.ts` is a map of
   promises of data URLs that never drops an entry, and the UI kit's `portraitCache` in `src/ui/components/kit.ts` does
