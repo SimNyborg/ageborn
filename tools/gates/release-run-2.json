@@ -1,0 +1,17 @@
+{
+  "run": "Signatures drop 1, release-size gate run 2, after F1d: every drop batch again (DESIGN A18.17.14, PLAN 10.5, tools/gates/README.md 'Release run 2: five machines')",
+  "commit": "8c9145f4a78fd003acb88cd9d610981ecf7b07fb",
+  "note": "Read this file with `git show FETCH_HEAD:tools/gates/release-run-2.json`: the measured commit is this file's parent, so the file is not in its checkout. Follow run 1's shard commands in the README exactly, with the env below exported for the list, the tiny check and the run, and your shard's expression below as RX. Shard 1 then runs its appends before its git add. Run 2 plays the 58 drop batches; run 1's six live baselines (live.g7.exploits.*, live.g7.lane, live.g7.forts.camp) and its bench stay, unchanged on this tree.",
+  "env": { "GATES_EXCEPT": "legion,testudo,mono_legion,legion_screen,legion_push" },
+  "workers": 4,
+  "shards": {
+    "1": "^(g7\\.exploits\\.|g7\\.lane$|duels$)",
+    "2": "^(g1\\.(stone|bronze)\\.|g1p\\.(pelt_rager|shield_bearer)$|sigrows$)",
+    "3": "^(g1\\.medieval\\.|g1p\\.(squire_pair|yeoman_archer|greatsword_knight)$|g6\\.medieval\\.)",
+    "4": "^(g6\\.(stone|bronze)\\.|g7\\.forts\\.)",
+    "5": "^(g5\\.|g7\\.mirror\\.|live\\.g7\\.mirror\\.)"
+  },
+  "shard1_appends": "line_ball's live rows (run 1's live batches predate line_ball), after the shard's run and before its git add: `GATES_ONLY=line_ball GATES_TAG=lineball GATES_SIZE=tiny tools/gates/run.sh live.g7.exploits.short.a live.g7.exploits.standard.a`, then the same with `GATES_SIZE=release GATES_WORKERS=4`. They land in reports/sig1-release-live/g7.exploits.<format>.a.lineball and must read 17.8% (Short) and 8.8% (Standard), as on 459fd75.",
+  "minutes": { "1": "about 48 with the appends", "2": "about 51", "3": "about 46", "4": "about 52", "5": "about 52" },
+  "results": "push reports/sig1-release and reports/sig1-release-live (git add -f; mkdir -p both first) to your own branch gates-rel2-<N>"
+}
