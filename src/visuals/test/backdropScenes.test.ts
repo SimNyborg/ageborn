@@ -13,7 +13,7 @@ import { PartBaker } from '../bake';
 import { content } from '@/content';
 import { BACK_FRAME, drawnScene, isSpaceScene, parseScene, propStands, SCENE_ART, sceneDir, sceneIdOf, sceneThumbPath, SPACE_SCENES, type SceneData } from '../backdrops/scenes';
 import { backdropWeatherSvg } from '../cosmetics/backdropPreview';
-import { frameList, limitSprites, lightAlpha, pathPoint, readSprites, spriteInstances, spritePhaseMs, SPRITE_LIMITS, type PathSprite, type SceneSprite } from '../backdrops/sceneSprites';
+import { frameList, holdsStill, isAnchored, limitSprites, lightAlpha, pathPoint, readSprites, spriteInstances, spritePhaseMs, SPRITE_LIMITS, type PathSprite, type SceneSprite } from '../backdrops/sceneSprites';
 import { BACK_GRADE_SCALE, BACKDROP_THEMES, isNightSky, layerGradeAt, moteGradeTint, mulTint, propGradeTint, sceneGradeKey, spaceWeather, themeForScene, themeLayer, themeProps, themeSky } from '../backdrops/themes';
 import { WORLD } from '../style';
 
@@ -398,7 +398,7 @@ describe('scene sprites (render clock, seeded, limits)', () => {
     expect(lightAlpha(1000, 0, true)).toBe(lightAlpha(5000, 300, true));
   });
 
-  it('keeps 6 moving sprites and 40 particles per half (Lite: 3 and 20)', () => {
+  it('keeps 6 travelling sprites and 40 particles per half (Lite: 3 and 20)', () => {
     const many: SceneSprite[] = Array.from({ length: 9 }, () => path);
     expect(limitSprites(many, [], 'high').sprites).toHaveLength(SPRITE_LIMITS.high.sprites);
     expect(limitSprites(many, [], 'lite').sprites).toHaveLength(SPRITE_LIMITS.lite.sprites);
@@ -406,6 +406,35 @@ describe('scene sprites (render clock, seeded, limits)', () => {
     expect(limitSprites([], smoke, 'high').rateScale).toBeCloseTo(40 / 80);
     expect(limitSprites([], smoke, 'lite').rateScale).toBeCloseTo(20 / 40);
     expect(limitSprites([], [{ rate: 1, life: 2000 }], 'high').rateScale).toBe(1);
+  });
+});
+
+describe('anchored sprites (owner item 56)', () => {
+  const FR = { a: {}, b: {}, c: {} };
+  const sail = readSprites([{ kind: 'loop', layer: 'mid', frames: ['a', 'b'], fps: 3, at: [360, -180] }], FR)[0]!;
+  const moored = readSprites([{ kind: 'bob', layer: 'far', frames: ['c'], at: [100, -90], amp: [1, 1], periodS: 5 }], FR)[0]!;
+  const boat = readSprites([{ kind: 'path', layer: 'mid', fps: 1, periodS: 60, keys: [[0, -300, -60, 1], [60, 1500, -60, 1]], group: [{ frames: ['c'] }] }], FR)[0]!;
+
+  it('always draws the anchored ones: the limits count travelling sprites only, in the scene order', () => {
+    expect(isAnchored(sail) && isAnchored(moored) && !isAnchored(boat)).toBe(true);
+    // the polder's order: three far sails first, the landmark mill's sails, the drawbridge leaf, then the barge
+    const scene: SceneSprite[] = [sail, sail, sail, sail, sail, boat, boat, boat, boat];
+    const lite = limitSprites(scene, [], 'lite').sprites;
+    expect(lite.filter(isAnchored)).toHaveLength(5);
+    expect(lite.filter((s) => s.kind === 'path')).toHaveLength(SPRITE_LIMITS.lite.sprites);
+    expect(lite.slice(0, 5)).toEqual(scene.slice(0, 5));
+    expect(limitSprites(scene, [], 'high').sprites).toHaveLength(9);
+  });
+
+  it('holds the anchored ones still on Lite and every sprite under Reduce motion', () => {
+    expect(holdsStill(sail, false, true)).toBe(true);
+    expect(holdsStill(moored, false, true)).toBe(true);
+    expect(holdsStill(boat, false, true)).toBe(false);
+    expect(holdsStill(boat, true, false)).toBe(true);
+    expect(holdsStill(sail, false, false)).toBe(false);
+    const still = spriteInstances(sail, 4321, 0, holdsStill(sail, false, true));
+    expect(still[0]?.frame).toBe('a');
+    expect(spriteInstances(moored, 1234, 99, true)).toEqual(spriteInstances(moored, 9876, 5, true));
   });
 });
 

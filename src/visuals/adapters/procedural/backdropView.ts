@@ -49,7 +49,7 @@ import { FAR_FRAME, paintFar, type AmbientSpec } from '../../backdrops/silhouett
 import { extraAmbient, finishLayer } from '../../backdrops/lighting';
 import { BACK_FRAME, drawnScene, parseScene, propStands, SCENE_ART, sceneDir, sceneIdOf, type SceneData, type SceneFrame, type SceneLight } from '../../backdrops/scenes';
 import { forgetSceneImages, inSceneDir, sceneImage, sceneJson } from '../../backdrops/sceneFiles';
-import { lightAlpha, limitSprites, spriteInstances, spritePeriodMs, spritePhaseMs, type SceneSprite } from '../../backdrops/sceneSprites';
+import { holdsStill, lightAlpha, limitSprites, spriteInstances, spritePeriodMs, spritePhaseMs, type SceneSprite } from '../../backdrops/sceneSprites';
 import { CLOUD_TINT, paintSceneSky, paintSky, SKY_FRAME, type LayerFrame } from '../../backdrops/sky';
 import { backdropId, BACKDROP_THEMES, isNightSky, moteGradeTint, mulTint, propGradeTint, sceneGradeKey, spaceWeather, themeForScene, themeGround, themeLayer, themeProps, themeSky, type BackdropTheme, type PropGradeRect } from '../../backdrops/themes';
 import { BACKDROP_PALETTES, desaturate, mix } from '../../palette';
@@ -1730,7 +1730,7 @@ export class ProceduralBackdropView implements BackdropView {
     const regions = this.regions;
     for (const p of this.propNodes) {
       const at = this.placements[p.sprite.layer];
-      const inst = spriteInstances(p.sprite, this.clock, p.phase, this.reduceMotion);
+      const inst = spriteInstances(p.sprite, this.clock, p.phase, holdsStill(p.sprite, this.reduceMotion, lite));
       const moving = p.sprite.kind === 'path';
       p.nodes.forEach((n, k) => {
         const it = inst[k];
