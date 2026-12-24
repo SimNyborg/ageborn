@@ -360,18 +360,18 @@
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0,
-   "mid.webp": 0.0012,
-   "thumb.webp": 0.0016
+   "mid.webp": 0.0014,
+   "thumb.webp": 0.0014
   },
   "sizes": {
-   "back.webp": 14144,
-   "far.webp": 29392,
-   "layers.json": 3068,
-   "mid.webp": 46882,
+   "back.webp": 13530,
+   "far.webp": 30192,
+   "layers.json": 3069,
+   "mid.webp": 47032,
    "props.webp": 10690,
-   "thumb.webp": 6010
+   "thumb.webp": 6304
   },
-  "total": 110186
+  "total": 110817
  },
  "stone.glacier_valley": {
   "rule": {

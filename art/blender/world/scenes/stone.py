@@ -73,7 +73,7 @@ SM_MID_E = math.radians(12.0)
 # the volcano (far): x, depth, base z, base radius, height. (item 56) a little taller and with a smaller crater, so its top
 # is a broken rim, not a table; an older eroded summit stands on its left shoulder (SM_OLD) with a saddle between
 SM_VOLCANO = (470.0, 400.0, -20.0, 330.0, 286.0)
-SM_OLD = (372.0, 424.0, 236.0, 178.0)                # the old summit: x, depth, base radius, height
+SM_OLD = (340.0, 430.0, 210.0, 172.0)                # the old summit: x, depth, base radius, height (round 1: clear of the cone)
 SM_SHELF_Z = 60.0                                    # the far meadow shelf where the herd grazes
 SM_FIRE_XY = (318.0, 64.0)                           # the camp fire (mid)
 SM_FALLS = (972.0, 112.0, 108.0, 28.0)               # the fall (mid): x, depth (its face), lip z, width
@@ -167,9 +167,8 @@ def sm_sky(arr, f):
     # the lit heap behind the volcano's left flank (the brightest flank in the frame)
     skies.cu(sky, 250, -318, 300, 96, [(-0.3, 1.0, 0.3), (0.25, 0.7, 0.26), (0.62, 0.42, 0.18)], 44,
              (0xFFFFFA, 0xF1F2F0, 0xD6DDE3, 0xC8D0D8), lean=0.05, r_top=0.15, r_bot=0.26)
-    # the desktop's tower, high on the left, softer
-    skies.cu(sky, -40, -420, 380, 200, [(-0.24, 1.0, 0.3), (0.3, 0.64, 0.22), (-0.66, 0.48, 0.18)], 45, skies.TONES_NEAR, lean=0.08,
-             r_top=0.12, r_bot=0.21, height_k=0.7)
+    # (round 1 nit: the desktop's tower touched the frame's edge) a smaller heap high on the left, clear of the edge
+    skies.cu(sky, 30, -404, 170, 64, [(-0.2, 1.0, 0.34), (0.32, 0.62, 0.26)], 45, skies.TONES_NEAR, lean=0.06, r_top=0.12, r_bot=0.21)
     # a high wisp torn by the wind over the right half (it blows the plume the same way)
     sky.wisp(1060, -470, 420, 22, (0xF6F7F4, 0xECEFF0, 0xDCE2E8), seed=47, n=5, torn=0.4)
     return sp.over_under(arr, sky.buf)
@@ -252,15 +251,23 @@ def sm_far(st, P):
     Gv = kit.Ground(pt.g(SM["rock"], outline=0.0), pt.g(SM["meadow_dk"], outline=0.0, highlight=False))   # the cone (its trees stand on it)
     # (the kit's treeline trees stand off the ridged cone) the forest on the volcano's foot, placed on its real surface,
     # in stands that climb the gullies
+    # (round 1 nit) in stands with clearings between, the trees small inside a stand and larger along its edge
     gvf, gvf2, gvt = pt.g(SM["forest"], outline=0.0), pt.g(SM["forest_dk"], outline=0.0), pt.g(SM["trunk"], outline=0.0)
-    for k, (x, y) in enumerate(kit.scatter(vx - 220, vx + 220, vy - 118, vy - 50, 120, seed=91, clusters=12, gap=5.0, spread=24)):
-        z = Gv.z(x, y)
-        if z is None or z > vz + H * 0.46 or z < 70:
-            continue
-        h = rnd.uniform(10, 16)
-        kit.spruce(gvf if k % 3 else gvf2, None, gvt, x, y, h, h * 0.3, seed=900 + k, z=z - 1.0, tiers=3, snow=False)
+    frn = random.Random(91)
+    k = 0
+    for (sx, sy, srx, sry, n) in ((vx - 176, vy - 84, 46, 16, 16), (vx - 70, vy - 106, 30, 10, 9), (vx + 70, vy - 104, 38, 12, 12),
+                                  (vx + 178, vy - 80, 52, 18, 18)):
+        for _ in range(n):
+            a, rr = frn.uniform(0, 6.283), frn.uniform(0, 1) ** 0.6
+            x, y = sx + math.cos(a) * srx * rr, sy + math.sin(a) * sry * rr
+            z = Gv.z(x, y)
+            k += 1
+            if z is None or z > vz + H * 0.46 or z < 70:
+                continue
+            h = frn.uniform(9, 12) + 9 * rr ** 2 + frn.uniform(-1, 2)
+            kit.spruce(gvf if k % 3 else gvf2, None, gvt, x, y, h, h * 0.3, seed=900 + k, z=z - 1.0, tiers=3, snow=False)
     ox, oy, orx, oh = SM_OLD
-    g_old, _ = kit.green_mountain(pt, SM["meadow_dk"], SM["forest_dk"], SM["rock_dk"], ox, oy, vz, orx, oh, seed=7, squash=0.6, ravines=2, outcrops=2,
+    g_old, _ = kit.green_mountain(pt, SM["meadow_dk"], SM["forest_dk"], SM["rock_dk"], ox, oy, vz, orx, oh, seed=7, squash=0.6, ravines=2, outcrops=0,
                        canopy=pt.g(SM["forest"], outline=0.0), canopy2=pt.g(SM["forest_dk"], outline=0.0), trees=50, bare=0.0,
                        bare_color=SM["rock_dk"], lava_color=SM["rib"])
     # the crater's rim is broken: its far left lip stands higher, in crags (the cone's top is not a level table)
@@ -268,10 +275,27 @@ def sm_far(st, P):
     for k, (dx, dy, dz, rx_, rz_) in enumerate(((-22, 14, 0, 11, 9), (-10, 18, 3, 8, 8), (14, 20, -2, 8, 5))):
         rock(grim, (top[0] + dx, top[1] + dy, top[2] + dz), (rx_, 8, rz_), seed=550 + k, jag=0.22, p=2.4)
     st.light((top[0], top[1] - 20, top[2] - 4), 12)
+    # (round 1 nit: a symmetric cone) the right rim is breached: a dark lava channel runs from the breach down the right
+    # flank, widening, with a lit edge on its left (the sun's side)
+    glv, gle = pt.g(SM["rib"], outline=0.0, highlight=False), pt.g(SM["ash"], outline=0.0, highlight=False)
+    prev = None
+    for i in range(11):
+        t = i / 10.0
+        r = R * (0.1 + 0.36 * t)
+        a = math.radians(30 + 10 * t)
+        x, y = vx + math.sin(a) * r, vy - math.cos(a) * r
+        z = Gv.z(x, y)
+        if z is None:
+            continue
+        if prev is not None:
+            w = 4.0 + 6.0 * t
+            glv.capsule((prev[0], prev[1] - 2, prev[2] + 0.6), (x, y - 2, z + 0.6), w, w)
+            gle.capsule((prev[0] - w * 0.8, prev[1] - 3, prev[2] + 0.9), (x - w * 0.8, y - 3, z + 0.9), 0.9, 0.9)
+        prev = (x, y, z)
     st.mark("volcano", "landmark", (vx - 180, vy - 60, 100), (vx + 180, vy + 20, vz + H))      # (item 56: the HUD fit guard)
     SM_CRATER[:] = _scr(top, SM_FAR_E)
-    # the plume's motion over the painted column (sm_far_paint): one slow heavy puff train leaning with the wind
-    st.amb("emit", "bd.puff", (top[0], top[1], top[2] + 6), rate=1.0, speed=7, scale=3.0, tint=0xD6D0C8, alpha=0.32, life=8000, drift=9)
+    # the plume's motion over the painted column (sm_far_paint): one slow heavy puff train blown downwind, low (round 1 #3)
+    st.amb("emit", "bd.puff", (top[0], top[1], top[2] + 6), rate=1.0, speed=2.5, scale=3.0, tint=0xD6D0C8, alpha=0.32, life=9000, drift=14)
     # 3. (item 56: a row of hill cushions and a row of rock pillows) the foothills and the meadow shelf as one ground
     # sheet: the shelf level where the herd grazes, the hills rising behind it, low in front of the volcano so its forested
     # foot shows, higher and wooded at the sides
@@ -320,6 +344,49 @@ def sm_far(st, P):
 SM_CRATER = [0.0, 0.0]          # the crater's screen point (far strip lu), set by sm_far, read by sm_far_paint
 
 
+def _bent_plume(arr, f, x, y, run, rise, bend, w0, w1, tones, amax=0.5, seed=0, n=36, sun=(-0.7, -0.6)):
+    """(round 1 #3: the plume rose straight into the phone's top HUD bar) skypaint.plume's puffs laid along a path that
+    climbs `bend` lu out of the crater, bends over and streams away downwind to the right at a low angle (`run` lu
+    across, `rise` lu more up), widening from `w0` to `w1` and thinning as it goes. Alpha stays at or under 0.5."""
+    import numpy as np
+    from world.scenes.skypaint import _smooth, rgb
+    rnd = random.Random(seed)
+    lit, body, shade = (rgb(c) for c in tones)
+    ppl = f["ppl"]
+    h_, w_ = arr.shape[:2]
+    out = arr.copy()
+    L = np.array(sun, np.float32)
+    L /= np.linalg.norm(L)
+    for i in range(n):
+        t = (i + rnd.uniform(0.0, 0.6)) / n
+        w = w0 + (w1 - w0) * t ** 0.8
+        cx = x + run * t ** 1.25 + rnd.uniform(-0.1, 0.1) * w
+        cy = y - bend * (1.0 - math.exp(-t * 11.0)) - rise * t + rnd.uniform(-0.12, 0.12) * w
+        r = w * rnd.uniform(0.75, 1.15) / 2
+        a0 = amax * (1.0 - t) ** 0.8 * rnd.uniform(0.75, 1.0)
+        px, py = (cx - f["x0"]) * ppl, (cy - f["yTop"]) * ppl
+        rp = r * ppl
+        x0, x1 = int(max(0, px - rp - 2)), int(min(w_, px + rp + 2))
+        y0, y1 = int(max(0, py - rp - 2)), int(min(h_, py + rp + 2))
+        if x1 <= x0 or y1 <= y0:
+            continue
+        yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+        dx, dy = (xx + 0.5 - px) / rp, (yy + 0.5 - py) / rp
+        d = np.sqrt(dx * dx + dy * dy)
+        a = np.clip((1.0 - d) * 2.2, 0.0, 1.0) * a0
+        ell = dx * L[0] + dy * L[1]
+        col = body[None, None, :] + (lit - body)[None, None, :] * _smooth(0.1, 0.5, ell)[..., None]
+        col = col + (shade - col) * _smooth(-0.1, -0.55, ell)[..., None]
+        dst = out[y0:y1, x0:x1]
+        da = dst[..., 3:4]
+        aa = a[..., None]
+        oa = da + aa * (1.0 - da)
+        safe = np.where(oa > 1e-6, oa, 1.0)
+        dst[..., :3] = (dst[..., :3] * da + col * aa * (1.0 - da)) / safe
+        dst[..., 3:4] = np.minimum(oa, np.maximum(da, 0.5))
+    return out
+
+
 def sm_far_paint(arr, f, depth, normals):
     """(item 56) The far strip's light, laid on the ground plan: the forms lit from the sun on the left; the volcano's
     rock graded dark, so its cone carries the frame's strongest contrast against the lit cloud behind it; its plume
@@ -337,7 +404,8 @@ def sm_far_paint(arr, f, depth, normals):
     arr = arr.copy()
     arr[..., :3] = c * (1.0 - m[..., None] * (1.0 - k[..., None]))
     cx, cy = SM_CRATER
-    arr = skypaint.plume(arr, f, cx + 2, cy - 2, h=250, w0=22, w1=150, tones=(0xF2EEE6, 0xD8D2CA, 0xAEA69E), lean=0.9, amax=0.5, seed=23, n=34)
+    arr = _bent_plume(arr, f, cx + 2, cy - 2, run=440, rise=16, bend=8, w0=18, w1=112, tones=(0xF2EEE6, 0xD8D2CA, 0xAEA69E), amax=0.5,
+                      seed=23, n=40)
     return skypaint.ground_light(arr, f, shadows=[(-150, 360, 420, 180), (1300, 560, 380, 200)], lights=[(470, 300, 520, 120)], top=200,
                                  bottom=900, shade=0x34463A, sun=0xFFF0D2, ks=0.3, kl=0.16, seed=29, depth=depth)
 
@@ -351,24 +419,113 @@ def _sm_ss(a, b, v):
     return t * t * (3 - 2 * t)
 
 
+def _seg_d(px, py, pts):
+    """The distance from (px, py) to a polyline [(x, y)], and the polyline's parameter there (0..len-1)."""
+    best, bt = 1e9, 0.0
+    for i, ((ax, ay), (bx, by)) in enumerate(zip(pts, pts[1:])):
+        vx, vy = bx - ax, by - ay
+        L2 = vx * vx + vy * vy
+        t = 0.0 if L2 == 0 else min(1.0, max(0.0, ((px - ax) * vx + (py - ay) * vy) / L2))
+        d = math.hypot(px - ax - vx * t, py - ay - vy * t)
+        if d < best:
+            best, bt = d, i + t
+    return best, bt
+
+
+# (round 1 #2) the stream on the spur, from the pines down to the notch in the crag's lip, and the brook from the pool
+# across the bank to the lane, winding
+SM_STREAM = [(1034, 278), (1022, 250), (1008, 222), (996, 196), (986, 170), (978, 148), (972, 127)]
+SM_BROOK = [(972, 104), (986, 92), (994, 78), (986, 62), (980, 48), (992, 34), (1010, 20), (1018, 4), (1016, -8)]
+
+
+def _sm_front(x):
+    """(round 1 #1) The crag's foot line: ragged; its left end turned toward the sun, its right end turned away (in
+    shade); cut back at the notch where the stream has worn into the lip."""
+    wx, wy = SM_FALLS[0], SM_FALLS[1]
+    return (wy - 2 + 3.0 * _wave(x * 1.9, 87) + 0.16 * max(0.0, 948 - x) + 0.3 * max(0.0, x - 1010)
+            + 6.0 * math.exp(-((x - wx) / 15.0) ** 2))
+
+
+def _sm_bell(x):
+    """How much of the spur's front is bare crag at x: tallest at the notch, dying into turfed slopes at both ends."""
+    return _sm_ss(884, 950, x) * (1.0 - _sm_ss(1010, 1136, x))
+
+
 def _sm_spur(x, y):
-    """(S1 #1) The spur of the mountain the fall comes off: a shelf at the lip's height behind the cliff's face, its back
-    rising toward the snowfields, its two ends sloping down to the bank as turfed flanks (no walls)."""
+    """(S1 #1; round 1 #1) The spur of the mountain the fall comes off: a turfed slope at its two ends, a crag in the
+    middle tallest at the notch, with a ragged top following the ground; behind it the spur rises toward the snowfields."""
     wx, wy, wz, ww = SM_FALLS
     P = _sm_ss(820, 912, x) * (1.0 - _sm_ss(1140, 1300, x) * 0.85)
-    inner = _sm_ss(900, 916, x) * (1.0 - _sm_ss(1112, 1128, x))      # where the bedded cliff stands, the step hides behind it
-    y0 = wy - 2 - 26 * (1.0 - inner)
-    ramp = _sm_ss(y0, y0 + 16 + 14 * (1.0 - inner), y)
+    if P <= 0.0:
+        return 0.0
+    T0 = wz + 4 - 51.0
+    b = _sm_bell(x)
+    yf = _sm_front(x)
+    L = 34.0 - 26.0 * b                                       # the turfed slope's length (long where there is no crag)
+    face = 20.0 - 13.0 * math.exp(-((x - wx) / 18.0) ** 2)   # the crag's depth in plan (steeper at the notch)
+    talus = T0 * (1.0 - b) * _sm_ss(yf - L, yf, y)
+    crag = (T0 * b + b * 3.5 * _wave(x * 4.3, 86)) * _sm_ss(yf, yf + face, y)
     u = max(0.0, (y - wy - 10) / 140.0)
     back = 26 * u ** 1.1 + 14 * _sm_ss(970, 1170, x) * min(1.0, u * 2) + 3 * _wave(x * 2.1 + y, 83) * min(1.0, u * 3)
-    return P * ramp * (wz + 4 - 51.0 + back)
+    return P * (talus + crag + back)
+
+
+def _sm_cut(x, y):
+    """(round 1 #2) The stream's cleft cut into the spur (a V, 7 to 8 lu deep at the lip: the notch) and the brook's
+    shallow bed across the bank. Returns (depth, distance to the water's line, which line: 1 stream, 2 brook, 0 none)."""
+    if 940 < x < 1060 and 100 < y < 290:
+        d, t = _seg_d(x, y, SM_STREAM)
+        if d < 8.0:
+            k = min(1.0, (t + 0.3) / 1.2)
+            return 8.0 * k * (1.0 - d / 8.0) ** 1.2, d, 1
+    if 950 < x < 1040 and -12 < y < 110:
+        d, t = _seg_d(x, y, SM_BROOK)
+        if d < 7.0:
+            return 2.2 * (1.0 - d / 7.0) ** 0.8, d, 2
+    return 0.0, 99.0, 0
 
 
 def _sm_bank_z(x, y):
     """The mid bank's height: about 44 at the lane's edge, rising gently to 52 behind, with long low swells; the spur
-    rises out of it on the right."""
+    rises out of it on the right, the stream and the brook cut into both."""
     t = min(1.0, max(0.0, y / 70.0))
-    return 43.0 + 8.0 * (t * t * (3 - 2 * t)) + 2.2 * _wave(x, 81) * t + _sm_spur(x, y)
+    return 43.0 + 8.0 * (t * t * (3 - 2 * t)) + 2.2 * _wave(x, 81) * t + _sm_spur(x, y) - _sm_cut(x, y)[0]
+
+
+def _sm_is_rock(x, y):
+    """The crag's bare rock: the steep band between its foot line and its top, as tall as the crag is there (so the
+    rock tapers out at both ends into the turfed slope), its lower edge ragged where turf and scree climb into it."""
+    b = _sm_bell(x)
+    if b < 0.04:
+        return False
+    yf = _sm_front(x)
+    face = 20.0 - 13.0 * math.exp(-((x - SM_FALLS[0]) / 18.0) ** 2)
+    lo = yf + face * (0.08 + 0.22 * max(0.0, _wave(x * 4.1 + y * 0.5, 90))) * (1.0 - b) ** 0.5
+    return lo < y < yf + face * (0.96 + 0.05 * _wave(x * 6.0, 91))
+
+
+def _sm_bank_pick(x, y):
+    """The bank's faces: turf in two greens; on the spur, bare rock where the ground is steep, in beds that dip to the
+    right and break (three tones, darker on the crag's shaded right end); scree under the crag's ends; the stream's
+    cleft dark with a lit near lip; the brook's bed darker turf."""
+    cut, d, which = _sm_cut(x, y)
+    if which == 2 and d < 4.5:
+        return 1
+    if which != 1 and _sm_is_rock(x, y):
+        return 3                                                # bare rock (its beds and the cleft are painted: sm_mid_paint)
+    if _sm_spur(x, y) > 3.0 and which != 1:
+        if (_sm_spur(x, y + 1.5) - _sm_spur(x, y - 1.5)) / 3.0 > 0.8:
+            return 1
+    return 1 if (_sm_spur(x, y) > 6 or (y > 20 and _wave(x * 0.9, 82) * _wave(y * 3.0 + x * 0.3, 85) > 0.25)) else 0
+
+
+def _seg_point_x(y):
+    """The stream line's x at depth y (its left wall is the side away from the sun)."""
+    for (ax, ay), (bx, by) in zip(SM_STREAM, SM_STREAM[1:]):
+        if min(ay, by) <= y <= max(ay, by):
+            t = (y - ay) / (by - ay) if by != ay else 0.0
+            return ax + (bx - ax) * t
+    return SM_STREAM[-1][0]
 
 
 def sm_mid(st, P):
@@ -376,10 +533,11 @@ def sm_mid(st, P):
     rnd = random.Random(29)
     # (item 56: a row of rock cushions) the meadow bank as one ground sheet
     gbk, gbk2 = pt.g(SM["bank"], outline=0.0), pt.g(SM["bank_dk"], outline=0.0)
-    kit.terrain_split((gbk, gbk2), -320, 1520, -10, 280, _sm_bank_z,
-                      lambda x, y: 1 if (_sm_spur(x, y) > 6 or (y > 20 and _wave(x * 0.9, 82) * _wave(y * 3.0 + x * 0.3, 85) > 0.25)) else 0,
-                      step_x=6.0, step_y=6.0, skirt=40.0)
-    Gb = kit.Ground(gbk, gbk2)
+    # (round 1 #1) the spur's crag is part of the ground sheet: rock where it is steep, in beds, scree at its ends
+    gcr = [pt.g(SM[c], outline=0.0) for c in ("cliff_dk", "cliff", "cliff_lt")]
+    kit.terrain_split((gbk, gbk2, gcr[0], gcr[1], gcr[2]), -320, 1520, -10, 280, _sm_bank_z, _sm_bank_pick,
+                      step_x=4.0, step_y=2.5, skirt=40.0)
+    Gb = kit.Ground(gbk, gbk2, *gcr)
     gz = lambda x, y: Gb.z(x, y)  # noqa: E731
     # ground cover: tussocks in drifts and low creeping mats (the rows of round grass balls are gone); flowers few
     gg, gg2 = pt.g(SM["grass"], outline=0.3), pt.g(SM["grass_dk"], outline=0.3)
@@ -444,40 +602,61 @@ def sm_mid(st, P):
         kit.menhir(gsn if k % 2 else gsn2, x, y, z_, h, w, seed=120 + k, lean=lean, yaw=rnd.uniform(-15, 15))
         gli.blob((x + rnd.uniform(-3, 3), y - 6.4, z_ + h * rnd.uniform(0.4, 0.7)), (3.4, 0.6, 2.8), p=2.0)
     kit.dolmen(gsn2, gsn, 474, 110, gz(474, 110) - 2, 50, 38, seed=130)
-    # (S1 #1, water from nowhere) the fall comes off a spur of the mountain: the spur's ground rises from the bank back and
-    # to the right toward the snowfields; its front breaks off in a cliff of bedded rock; the stream comes down the spur
-    # in a cleft to the lip, falls into a pool at the cliff's foot and runs across the bank toward the lane
+    # (S1 #1, water from nowhere; round 1 #1, #2) the fall comes off a spur of the mountain: the spur's ground rises from
+    # the bank back and to the right toward the snowfields; its front breaks off in a crag of bedded rock (part of the
+    # ground sheet above) whose ends die into outcrops and scree; the stream comes down the spur in a cleft cut into it,
+    # white at two steps, pours from the notch it has worn into the lip, falls into a dark pool ringed with foam and
+    # winds across the bank toward the lane
     wx, wy, wz, ww = SM_FALLS
-    front = [(906, wy + 4), (940, wy), (1014, wy - 1), (1074, wy + 3), (1126, wy + 8)]
-    zb = 45.0
-    beds = [(14, 3.0), (10, 0.5), (16, 2.2), (12, 1.0), (14, 2.6), (wz + 2 - zb - 66, 1.8)]
-    kit.strata_cliff(pt, (SM["cliff"], SM["cliff_dk"], SM["cliff_lt"]), front, 40, zb, beds, seed=86, outline=0.45, joint=(16.0, 34.0),
-                     cap=SM["bank_dk"], cap_h=2.4)
     Gs = Gb
-    # the stream on the spur: down from the snow side to the lip, never climbing, in a cleft with dark lips
+    gso, gso2 = pt.g(SM["cliff"], outline=0.4), pt.g(SM["cliff_dk"], outline=0.4)
+    for k, (x_, y_, r_, h_) in enumerate(((896, 104, 11, 9), (914, 112, 7, 6), (1112, 126, 12, 8), (1138, 140, 8, 6), (1090, 116, 6, 4))):
+        z_ = Gs.at(x_, y_, 50.0)
+        rock(gso if k % 2 else gso2, (x_, y_, z_ - h_ * 0.45), (r_, r_ * 0.8, h_), seed=1600 + k, jag=0.2, p=2.5)
+    for k in range(3):                                     # blocks breaking the crag's top edge (lit on top)
+        x_ = (930, 1004, 1048)[k]
+        y_ = _sm_front(x_) + 18
+        z_ = Gs.at(x_, y_, 110.0)
+        rock(gso, (x_, y_, z_ - 2), ((9, 7, 6)[k], 5, (5, 4, 3.5)[k]), seed=1620 + k, jag=0.22, p=2.6)
+    gsx = pt.g(SM["stone"], outline=0.3)
+    srn = random.Random(1640)
+    for (x0_, x1_) in ((888, 934), (1060, 1130)):           # scree fanning out under the crag's ends
+        for k in range(9):
+            x_ = srn.uniform(x0_, x1_)
+            y_ = _sm_front(x_) - srn.uniform(4, 22)
+            r_ = srn.uniform(1.4, 3.2)
+            rock(gsx, (x_, y_, Gs.at(x_, y_, 50.0) - r_ * 0.35), (r_, r_ * 0.8, r_ * 0.6), seed=1650 + k + int(x0_), jag=0.2)
+    # the stream in its cleft: the water on the cleft's floor, never climbing; foam at two steps
     stream, zp = [], 1e9
-    for (x_, y_) in ((1130, 250), (1080, 214), (1036, 182), (1000, 150), (980, 126)):
-        zp = min(Gs.at(x_, y_, _sm_bank_z(x_, y_)) + 0.8, zp - 1.5)
+    for (x_, y_) in SM_STREAM:
+        zp = min(Gs.at(x_, y_, _sm_bank_z(x_, y_)) + 0.9, zp - 0.8)
         stream.append((x_, y_, zp))
-    stream.append((wx, wy - 1.0, wz + 2.6))
-    gst_ = pt.g(SM["pool"], finish="gloss", outline=0.3)
-    gcl2 = pt.g(SM["cliff_dk"], outline=0.3)
+    lip = stream[-1][2] - 0.5
+    gst_ = pt.g(mixc(SM["pool"], SM["water_hi"], 0.3), finish="gloss", outline=0.0)
     for (ax, ay, az), (bx, by, bz) in zip(stream, stream[1:]):
-        # one continuous flat ribbon sunk into its dark bed (a chain of ovals read as stepping stones)
-        za, zb_ = Gs.at(ax, ay, az), Gs.at(bx, by, bz)
-        gcl2.capsule((ax, ay + 1.0, za - 2.6), (bx, by + 1.0, zb_ - 2.6), 3.4, 3.2)
-        gst_.capsule((ax, ay, za - 1.7), (bx, by, zb_ - 1.7), 2.4, 2.2)
-    fall_bot = _sm_bank_z(wx, wy - 14) + 0.4
-    kit.waterfall(pt, wx, wy - 6.0, wz + 2, fall_bot, ww, water=SM["water"], water_hi=SM["water_hi"], foam=SM["foam"], pool=SM["pool"], seed=5,
-                  source=stream[0])
-    SM_FALL_SPRITE[:] = [wx, wy - 8.0, wz + 2, fall_bot]
-    # the stream from the pool across the bank toward the lane, bending, on the bank's surface
-    gwa = pt.g(SM["pool"], finish="gloss", outline=0.3)
-    brook = ((972, 100), (984, 84), (998, 66), (1016, 50), (1028, 34), (1036, 18), (1040, 0))
-    for (ax, ay), (bx, by) in zip(brook, brook[1:]):
-        gwa.capsule((ax, ay, gz(ax, ay) - 2.2), (bx, by, gz(bx, by) - 2.2), 3.0, 3.0)
+        gst_.capsule((ax, ay, az - 0.6), (bx, by, bz - 0.6), 1.8, 1.8)
+    gfo = pt.g(SM["foam"], outline=0.3)
+    for i in (2, 4):
+        ax, ay, az = stream[i]
+        gfo.blob((ax, ay - 0.5, az + 0.9), (3.2, 2.4, 1.8), p=2.0, cuts=2)
+        gfo.blob((ax + 1.2, ay + 3, az + 1.6), (2.2, 1.8, 1.4), p=2.0, cuts=2)
+    fy_, _top, fall_bot = _sm_fall_geom()
+    lip = _top - 1.5
+    kit.waterfall(pt, wx, fy_, lip + 1.5, fall_bot, ww, water=SM["water"], water_hi=SM["water_hi"], foam=SM["foam"],
+                  pool=mixc(SM["pool"], 0x3C4E58, 0.35), seed=5, source=stream[0], pool_r=ww * 1.25)
+    SM_FALL_SPRITE[:] = [wx, fy_ - 2.0, lip + 1.5, fall_bot]
+    # the plunge pool: dark water, a lit ring of foam round the fall's foot
+    gfr = pt.g(SM["foam"], outline=0.25)
+    for k in range(9):
+        a = math.pi * (0.1 + 0.8 * k / 8)
+        gfr.blob((wx + math.cos(a) * ww * 0.95, fy_ - 4 - math.sin(a) * 9, fall_bot - 0.2), (3.6 - 0.8 * (k % 2), 2.0, 1.0), p=2.0, cuts=2)
+    # the brook from the pool across the bank toward the lane, winding in its shallow bed
+    gwa = pt.g(SM["pool"], finish="gloss", outline=0.2)
+    for (ax, ay), (bx, by) in zip(SM_BROOK, SM_BROOK[1:]):
+        gwa.capsule((ax, ay, gz(ax, ay) - 0.5), (bx, by, gz(bx, by) - 0.5), 2.6, 2.6)
     # Scots pines on the spur, of their own sizes, its rock breaking through
-    for k, (x_, y_, h_) in enumerate(((930, 150, 92), (948, 178, 66), (1084, 160, 104), (1120, 214, 80), (1170, 236, 62))):
+    for k, (x_, y_, h_) in enumerate(((930, 150, 92), (948, 178, 66), (1084, 160, 104), (1120, 214, 80), (1170, 236, 62), (1056, 270, 64),
+                                      (1010, 276, 52))):
         z_ = Gs.at(x_, y_, None)
         if z_ is not None:
             kit.spruce(gp if k % 2 else gp2, None, gt, x_, y_, h_, h_ * 0.24, seed=670 + k, z=z_ - 1.5, tiers=4, snow=False)
@@ -495,15 +674,57 @@ def sm_mid(st, P):
 SM_FALL_SPRITE = [0.0, 0.0, 0.0, 0.0]
 
 
-def sm_mid_paint(arr, f, normals):
-    """(item 56) The near bank's forms lit from the sun on the left; the near spruce knoll and the spur's right end under a
-    cloud's shade (the frame darker), the camp and the stones in front of the volcano in the light."""
+def _crag_beds(arr, depth):
+    """(round 1 #1: the crag read as a weir of level stripes) the beds painted onto the crag's bare rock, pixel by pixel
+    (the terrain's quads would step them): beds of their own thickness that dip to the right and wave, a dark parting
+    under each, joints across a bed here and there, and the crag's right end, turned from the sun, in shade."""
+    import numpy as np
+    X, Y, Z = depth[..., 0], depth[..., 1], depth[..., 2]
+    cand = (depth[..., 3] > 0.5) & (X > 870) & (X < 1160) & (Y > 84) & (Y < 290) & (Z > 46) & (Z < 160)
+    out = arr.copy()
+    for (r, c) in zip(*np.nonzero(cand)):
+        x, y, z = float(X[r, c]), float(Y[r, c]), float(Z[r, c])
+        if abs(z - _sm_bank_z(x, y)) > 1.6:
+            continue                                            # not the ground (a rock, a tree, the fall)
+        cut, d, which = _sm_cut(x, y)
+        if which == 1:
+            # (round 1 #2) the stream's cleft: its left wall in shade, darkest at the floor, its right lip lit
+            left = x < _seg_point_x(y)
+            k = 1.0 - (0.42 if left else 0.22) * (1.0 - _sm_ss(2.0, 8.0, d))
+            if not left and 4.5 < d < 7.5:
+                k = 1.1
+            out[r, c, :3] = np.clip(out[r, c, :3] * k, 0.0, 1.0)
+            continue
+        if y > 175 or not _sm_is_rock(x, y):
+            continue
+        bed = (z + 0.09 * (x - 972) + 2.6 * _wave(x * 2.7, 89) + 1.2 * _wave(x * 9.1, 84)) % 11.0
+        k = 1.0
+        if bed < 0.8:
+            k = 0.66                                            # the parting
+        elif bed < 3.4:
+            k = 0.84
+        elif bed > 8.2:
+            k = 1.09
+        jx = (x + 9.0 * _wave(math.floor(bed + z / 11.0) * 37.0, 85)) % 23.0
+        if jx < 1.3 and 0.8 < bed:
+            k *= 0.74                                           # a joint
+        k *= 1.0 - 0.26 * _sm_ss(1012, 1062, x) - 0.1 * (1.0 - _sm_ss(900, 936, x))
+        out[r, c, :3] = np.clip(out[r, c, :3] * k, 0.0, 1.0)
+    return out
+
+
+def sm_mid_paint(arr, f, normals, depth):
+    """(item 56) The near bank's forms lit from the sun on the left; the crag's beds; the near spruce knoll and the
+    spur's right end under a cloud's shade (the frame darker), the camp and the stones in front of the volcano in the
+    light."""
     from world.scenes import skypaint
     arr = skypaint.sun_shade(arr, normals, kl=0.12, ks=0.26)
+    arr = _crag_beds(arr, depth)
     return skypaint.ground_light(arr, f, shadows=[(-60, 0, 520, 0), (1380, 0, 420, 0)], columns=True, ks=0.22, seed=30)
 
 
 sm_mid_paint.wants_normals = True
+sm_mid_paint.wants_depth = True
 
 
 def _flame(rig):
@@ -515,10 +736,20 @@ def _flame(rig):
         rig.part(j, Geo().blob((0.5 * lean, -3.2, 4.8), (2.2, 1.6, 4.0), p=2.0, taper=(1.0, 0.3)), glow="#FFF7E2", outline=0)
 
 
-def _sm_fall_dims():
+def _sm_fall_geom():
+    """The fall's sheet: its y (just before the crag's foot at the notch), its top (the stream's floor at the lip) and
+    its foot (the pool), from the ground's formula (the props are built without the strip)."""
     wx, wy, wz, ww = SM_FALLS
-    bot = _sm_bank_z(wx, wy - 14) + 0.4
-    return ww, (wz + 2 - bot), bot
+    zp = 1e9
+    for (x_, y_) in SM_STREAM:
+        zp = min(_sm_bank_z(x_, y_) + 0.9, zp - 0.8)
+    return _sm_front(wx) - 2.0, zp + 1.0, _sm_bank_z(wx, wy - 14) + 0.4
+
+
+def _sm_fall_dims():
+    ww = SM_FALLS[3]
+    _, top, bot = _sm_fall_geom()
+    return ww, (top - bot), bot
 
 
 def _falls_shimmer(i):
@@ -548,7 +779,8 @@ def sm_props():
     fx_, fy = SM_FIRE_XY
     fire = _scr((fx_, fy, _sm_bank_z(fx_, fy) + 3), SM_MID_E)
     wx, wy, wz, ww = SM_FALLS
-    falls = _scr((wx, wy - 8.0, wz + 2), SM_MID_E)
+    fy_, top, _bot = _sm_fall_geom()
+    falls = _scr((wx, fy_ - 2.0, top), SM_MID_E)
     crow = fauna.bird_v(body="#433C3A", wing="#342E2C", tip="#2A2524", span=26, size=0.85)   # world wave A part 2: the gull-wing M
     cx, cy = SM_CROWS
     ring = [[i * 2, round(cx + 84 * math.cos(math.pi * i / 3)), round(cy + 18 * math.sin(math.pi * i / 3)), 1] for i in range(7)]

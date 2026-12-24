@@ -284,6 +284,31 @@ Aegean Harbour's commit is `4a88191d`.
   sledge (nit #6) are `fauna.wooden_horse`, outside my files; the citadel's platform is still a box.
 - **Local kit copies:** none.
 
+## REVIEW round 1 fixes
+
+### Smoke Mountain (`stone.classic`), round 1
+
+1. **The fall's cliff read as a built wall.** The `kit.strata_cliff` block is gone. The crag is now part of the bank's
+   ground sheet (`_sm_spur`, `_sm_is_rock`): bare rock only in the steep band between a ragged foot line and the
+   spur's top, as tall as the crag is there, so it is tallest at the notch and tapers out into turfed slopes at both
+   ends. Its top follows the ground, with the notch the stream has cut 7 lu into the lip. The beds are painted pixel
+   by pixel (`_crag_beds`, the terrain's quads stepped them): beds of their own thickness that dip to the right and
+   wave, a dark parting under each, joints here and there. The crag's right end is turned from the sun and darker.
+   Outcrops and scree fan out under both ends, and three lit blocks break the top edge.
+2. **The stream did not read.** It now comes down the spur toward the camera from the pines on the skyline (a stream
+   running across the view foreshortens to a hairline at 12 degrees) in a V-cleft cut into the ground, 16 lu across:
+   its left wall in shade, its right lip lit, the water on the floor, white at two steps. It pours from the notch into
+   a dark pool ringed with lit foam, and the brook winds across the bank to the lane in a shallow bed.
+3. **The plume hid behind the HUD bar.** It is painted along a bent path (`_bent_plume`): it climbs 8 lu out of the
+   crater, bends over and streams 440 lu downwind at a low angle. In the Lite battle shot it reads as a grey band
+   under the bar. The ambient puffs rise 2.5 lu/s and drift 14 lu/s to match.
+
+Nits: the old summit moved left and down (x 340, 172 high), so it stands as a lower shoulder with a saddle, and a
+dark lava channel with a lit edge runs from the breached right rim down the right flank. The cone's forest is four
+stands with clearings, small trees inside and larger ones along their edges. The dark lump was one of the old
+summit's outcrops; outcrops are off. The desktop's top-left tower is now a smaller heap clear of the frame's edge.
+Sizes: total 110,817 B, json 3,069 B. No lint line. Guard tests 51/51.
+
 ## Commits
 
 | Scene | Commit |
@@ -309,6 +334,7 @@ All six: `stone.classic`, `bronze.classic`, `stone.glacier_valley`, `stone.sabre
 | `_olive` | `bronze.py` | `kit.tree(preset="olive")` (round balls) | `docs/requests/world56-a-olive.md` |
 | `_snow_spruce` | `stone.py` | `kit.spruce(..., snow=True)` (snow lumps) | `docs/requests/world56-a-snow-spruce.md` |
 | `_ah_house` | `bronze.py` | `kit.cube_house` (windows over a door read as a face) | `docs/requests/world56-a-house.md` |
+| `_bent_plume` | `stone.py` | `skypaint.plume` (a column that rises straight into the HUD bar) | `docs/requests/world56-a-plume.md` |
 
 ## Setup check (end)
 
