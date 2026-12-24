@@ -298,6 +298,7 @@ screens. The stones are still rounded rectangles at close range (crisper than be
 | 3 (PASS, nits) | Viaduct Gorge (`industrial.viaduct_gorge`) | Art: item 56, Viaduct Gorge: review round 3 nits |
 | 3 (PASS, nits) | Misty Moor (`medieval.misty_moor`) | Art: item 56, Misty Moor: review round 3 nits |
 | 3 (PASS, nits) | Castle Hills (`medieval.classic`) | Art: item 56, Castle Hills: review round 3 nits |
+| 4 (FIX) | Viaduct Gorge (`industrial.viaduct_gorge`) | Art: item 56, Viaduct Gorge: REVIEW round 4 fixes |
 
 ### Castle Hills, REVIEW round 1 and 1b
 
@@ -605,3 +606,15 @@ Total 86.4 KB of 110 KB; the fit guard passes.
   lies only downstream, on the water. The mid strip's race got the same darker coping and shadow band.
 
 Total 99.8 KB of 110 KB; the fit guard passes.
+
+### Viaduct Gorge, review round 4 (FIX)
+
+1. The glassy band right of the right rim. The cause was the near sheet's shoulder: by the rims the hillside keeps its
+   height and wraps the rims' ends, and on the right that shoulder stood out past the rim's rock as a pale vertical
+   edge with a shaded wedge beside it. The wrap is now kept only by the left rim; on the right the slope falls as it
+   does everywhere else, so the rim's rock end meets the slope directly, with no pale edge, no wedge and no lip
+   (checked in the opening view at desktop 2x and on the phone 1x board).
+- Nit: the dry-stone wall still read as poles at 1x after it was darkened and thickened, so it is dropped, as the
+  review allowed; the cattle stay where they were (their random draws are kept).
+
+Total 107.6 KB of 110 KB; the fit guard passes.

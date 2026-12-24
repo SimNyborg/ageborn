@@ -733,7 +733,11 @@ def _vg_near(x, y):
         return -60.0
     e = min(abs(x - xl), abs(x - xr))
     if y < 338:                                          # (the hillside keeps its height by the rims, wrapping their ends)
-        z = led - (338.0 - y) * 1.4 * min(1.0, 0.15 + e / 60.0)
+        # (item 56 review round 4 #1: right of the right rim that wrapping shoulder stood as a pale strip with a shaded
+        # wedge beside it, a pane of glass by the viaduct) on the right the slope falls as it does elsewhere, so the
+        # rim's rock end meets it with nothing between
+        wrap = 0.15 if x < 460 else 1.0
+        z = led - (338.0 - y) * 1.4 * min(1.0, wrap + e / 60.0)
     elif y < 374:
         z = led
     else:
@@ -1164,23 +1168,12 @@ def vg_far(st, P):
         x = rnd.choice((rnd.uniform(222, 300), rnd.uniform(626, 704)))
         _vg_spruce(spr, gt, x, 300, _vg_vtop(x) - 3, rnd.uniform(16, 26), 620 + i)
     # (item 56 review round 3 nit 2: with the tower and spruces moved out, the slope right of the gorge was an empty
-    # green plane) a pasture: a dry-stone wall running down the slope with a gate gap, and a few cattle grazing by it;
-    # all low, none reaching the viaduct (own stream)
+    # green plane) a pasture with a few cattle grazing; all low, none reaching the viaduct (own stream). (Review round 4
+    # nit: the dry-stone wall read as fallen poles at the far strip's scale, so it is dropped; its draws are kept so
+    # the cattle stay where they were.)
     rp = random.Random(5631)
-    gwl = pt.g(0x857F74, outline=0.4)
-    wall = [(770 + 30 * i, 334 - 9 * i - 6 * math.sin(i * 0.7)) for i in range(15)]
-    for run in (wall[:7], wall[7:]):                      # one continuous wall each side of the gate gap
-        path, rad = [], []
-        for (ax, ay), (bx, by) in zip(run, run[1:]):
-            for j in range(6):
-                t_ = j / 6
-                x_, y_ = ax + (bx - ax) * t_, ay + (by - ay) * t_
-                path.append((x_, y_, _vg_near(x_, y_) + 1.2))
-                rad.append(2.5 + 0.35 * math.sin(len(path) * 0.9) + 0.25 * math.sin(len(path) * 2.3) + rp.uniform(-0.2, 0.2))
-        x_, y_ = run[-1]
-        path.append((x_, y_, _vg_near(x_, y_) + 1.2))
-        rad.append(2.6)
-        kit.sweep(gwl, path, rad, squash=1.0, segs=6)
+    for _ in range(14 * 6 - 3 * 6):
+        rp.uniform(-0.45, 0.45)
     gcw, gcw2, gcw3 = pt.g(0x6A4A36, outline=0.3), pt.g(0xE6E0D4, outline=0.3), pt.g(0x2E2A28, outline=0.3)
     for k, (cx_, cy_) in enumerate(((860, 288), (884, 292), (918, 276), (1010, 262), (1032, 270))):
         cz_ = _vg_near(cx_, cy_)
