@@ -625,20 +625,34 @@ def tc_far(st, P):
     # normal pass; the volcano lower and broader with a crater rim, its own cumulus tower standing on it in the sky)
     gb, gb2 = pt.g(mixc(TC["jungle"], TC["jungle_lt"], 0.45), outline=0.0), pt.g(TC["jungle_dk"], outline=0.0)
     masses = []
-    for (x, y, rx, h, seed, col, crater, trees) in ((-150, 520, 210, 100, 11, TC["jungle"], 0.0, 40), (50, 470, 132, 64, 12, TC["jungle_dk"], 0.0, 22),
+    # (the review's second round: the small left hill a cone strung with pills) two humps with a saddle between them; the
+    # volcano's upper third bare scree and old lava, the forest starting below it; every ravine a cleft cut in the slope
+    for (x, y, rx, h, seed, col, crater, trees) in ((-150, 520, 210, 100, 11, TC["jungle"], 0.0, 40), (24, 470, 104, 62, 12, TC["jungle_dk"], 0.0, 22),
+                                                     (122, 492, 80, 42, 16, TC["jungle_dk"], 0.0, 12),
                                                      (1210, 560, 262, 206, 13, TC["jungle"], 1.0, 70), (1080, 520, 160, 112, 15, TC["jungle_dk"], 0.0, 30),
                                                      (1440, 480, 116, 80, 14, TC["jungle_dk"], 0.0, 18)):
         g_, _ = kit.green_mountain(pt, col, TC["jungle_dk"] if col != TC["jungle_dk"] else 0x355A35, TC["rock"], x, y, TC_SEA_Z, rx, h, seed=seed,
-                                   squash=0.55, crater=crater, ravines=4 if rx > 150 else 2, outcrops=3 if rx > 150 else 1)
+                                   squash=0.55, crater=crater, ravines=4 if rx > 150 else 2, outcrops=3 if rx > 150 else 1,
+                                   bare=0.6 if crater else 0.0, bare_color=0x8A7C6A, lava_color=0x4E4642)
         masses.append(g_)
     gi = kit.Ground(*{id(g): g for g in masses}.values()).z
     # the forest canopy: crowns in clusters over all the islands' slopes, each on the highest surface under it
     rcn = random.Random(4100)
-    for i, (x, y) in enumerate(kit.scatter(-260, 1460, 360, 520, 96, seed=101, clusters=14, gap=8)):
+    # (the review's second round: flat round crowns strung along the contours read as pills) groves of rough crowns of
+    # their own sizes, taller than wide and sunk into the slope, close enough to merge into canopy; none on the volcano's
+    # bare summit
+    for i, (x, y) in enumerate(kit.scatter(-260, 1460, 380, 520, 120, seed=101, clusters=16, gap=6, spread=22)):
         z = gi(x, y)
-        if z is None or z < TC_SEA_Z + 3 or TC_HEAD - 280 < x < TC_HEAD + 280:
+        r_ = rcn.uniform(4.5, 9.0)
+        if z is None or z < TC_SEA_Z + 3 or TC_HEAD - 280 < x < TC_HEAD + 280 or (1000 < x < 1420 and z > TC_SEA_Z + 0.6 * 206 - 6):
             continue
-        kit.round_bush(gb if (i % 3) else gb2, x, y, rcn.uniform(4.5, 8.5), seed=100 + i, z=z - 2.0, flat=0.6)
+        rock(gb if (i % 3) else gb2, (x, y, z - r_ * 0.25), (r_, r_ * 0.8, r_ * 0.95), seed=100 + i, jag=0.2, p=2.0)
+    # palms standing out of the forest on the left hills' crests (the cove's own trees on its skyline)
+    gpf_, gpf2_, gpt_ = pt.g(TC["frond"], outline=0.3), pt.g(TC["frond_dk"], outline=0.3), pt.g(TC["trunk"], outline=0.3)
+    for i, (x, y, h_) in enumerate(((-188, 500, 50), (-120, 512, 42), (36, 462, 40), (84, 478, 34))):
+        z = gi(x, y)
+        if z is not None:
+            kit.palm(gpf_, gpf2_, gpt_, x, y, h_, lean=(0.2, -0.24, 0.16, -0.12)[i], seed=330 + i, z=z - 2, r=0.5)
     # 3-4. the headland and its fort (job 6: one cliff with a level top the fort stands on, a stair up from a jetty to the
     # gate, in place of three even tiers of rock with the gate out of reach)
     _tc_fort(pt, st, rnd, TC_HEAD)
@@ -689,6 +703,16 @@ def tc_mid_paint(arr, f, normals):
 tc_mid_paint.wants_normals = True
 
 
+def _fern(g, g2, x, y, z, L, n, seed, droop=1.5):
+    """(job 6, the review's second round: ball bushes on a cliff's ledge) a fern in a crevice: `n` pinnate fronds from one
+    root, fanned out sideways and forward, arching and hanging over the rock."""
+    r = random.Random(seed)
+    for k in range(n):
+        a = math.radians(-90 + (k - (n - 1) / 2) * (150 / max(1, n - 1)) + r.uniform(-12, 12))
+        Lk = L * r.uniform(0.65, 1.0)
+        kit.frond(g if k % 2 else g2, (x, y, z), a, Lk, Lk * 0.2, segs=3, leaflets=7, droop=droop)
+
+
 def _tc_fort(pt, st, rnd, cx):
     """Treasure Cove's headland and fort about x `cx` (far): one cliff of rock from the sea to a level top, buttresses of
     their own sizes and fallen blocks at its foot, jungle on its ledges and behind the walls; on the top the bastion walls
@@ -711,20 +735,38 @@ def _tc_fort(pt, st, rnd, cx):
         front = [(x0 + (x1 - x0) * i / n + r_.uniform(-0.15, 0.15) * (x1 - x0) / n * (0 < i < n), yf + (dj * r_.uniform(0.6, 1.0) if i % 2 else 0.0))
                  for i in range(n + 1)]
         return front + [(x1 + 6, (yf + yb) / 2), (x1 - 10, yb), (x0 + 10, yb), (x0 - 6, (yf + yb) / 2)]
-    # the talus at its foot in the surf, then the cliff to its level top, a ledge part way up
-    rk = kit.faceted_mesa(pt, basalt_dk, zig(cx - 214, cx + 214, 292, 386, 9, 8, 201), TC_SEA_Z - 12, TC_SEA_Z + 10, inset=12, seed=21, jag=2.0, k=kk)
-    rk += kit.faceted_mesa(pt, basalt, zig(cx - 190, cx + 196, 302, 392, 13, 11, 202), TC_SEA_Z - 12, fz, inset=10, tiers=[(TC_SEA_Z + 30, 2), (fz - 40, 6)],
+    # the talus at its foot in the surf (open where the sea cave is), then the cliff to its level top, a ledge part way up
+    # (the review's second round: the islet read as a box) the cliff full height only under the fort; at its left end the
+    # columns step down to the sea as a causeway, on two lower masses
+    kx = cx - 62                                         # the sea cave's mouth
+    rk = kit.faceted_mesa(pt, basalt_dk, zig(cx - 214, kx - 24, 292, 386, 5, 8, 201), TC_SEA_Z - 12, TC_SEA_Z + 10, inset=12, seed=21, jag=2.0, k=kk)
+    rk += kit.faceted_mesa(pt, basalt_dk, zig(kx + 24, cx + 214, 292, 386, 5, 8, 205), TC_SEA_Z - 12, TC_SEA_Z + 10, inset=12, seed=25, jag=2.0, k=kk)
+    rk += kit.faceted_mesa(pt, basalt, zig(cx - 170, cx + 196, 302, 392, 12, 11, 202), TC_SEA_Z - 12, fz, inset=10, tiers=[(TC_SEA_Z + 30, 2), (fz - 40, 6)],
                            seed=20, jag=3.0, k=kk, highlight=False)
-    rk += kit.faceted_mesa(pt, basalt_dk, zig(cx - 252, cx - 150, 312, 366, 5, 9, 203), TC_SEA_Z - 12, TC_SEA_Z + 60, inset=8, tiers=[(TC_SEA_Z + 20, 2)],
-                           seed=22, jag=2.5, k=kk, highlight=False)                                                  # the left buttress
+    rk += kit.faceted_mesa(pt, basalt_dk, zig(cx - 262, cx - 214, 306, 372, 3, 7, 203), TC_SEA_Z - 12, TC_SEA_Z + 22, inset=6, seed=22, jag=2.0, k=kk,
+                           highlight=False)                                                                          # the causeway's foot
+    rk += kit.faceted_mesa(pt, basalt, zig(cx - 218, cx - 166, 304, 380, 3, 8, 206), TC_SEA_Z - 12, TC_SEA_Z + 58, inset=6, seed=26, jag=2.0, k=kk,
+                           highlight=False)                                                                          # its middle step
     rk += kit.faceted_mesa(pt, basalt, zig(cx + 150, cx + 272, 314, 372, 5, 9, 204), TC_SEA_Z - 12, TC_SEA_Z + 52, inset=8, tiers=[(TC_SEA_Z + 18, 2)],
                            seed=23, jag=2.5, k=kk, highlight=False)                                                  # the right one, lower
     G = kit.Ground(*{id(g): g for g in rk}.values())
-    kit.basalt_columns(pt, 0x211F1E, cx - 186, cx + 192, 300, TC_SEA_Z, fz - 2, seed=210, r=6.2, stumps=9, ledges=((0.12, 0.3), (0.62, 0.84)))
-    for (ox, ow) in ((-150, 46), (-30, 60), (104, 52)):                # an overhang: the top's lip standing out over the columns
+    # the columns: some of twice the girth, a causeway stepping down at the left end with the surf on its steps, columns
+    # fallen at the foot, the run open over the sea cave's mouth
+    kit.basalt_columns(pt, 0x211F1E, cx - 262, cx + 192, 300, TC_SEA_Z, fz - 2, seed=210, r=6.2, stumps=9, ledges=((0.38, 0.5), (0.66, 0.84)),
+                       steps=("left", 0.22), doubled=0.16, color2=0x272422, fallen=4, gaps=[(kx - 19, kx + 19, TC_SEA_Z + 25)])
+    for (ox, ow) in ((-126, 40), (-30, 60), (104, 52)):                # an overhang: the top's lip standing out over the columns
         kit.faceted_box(pt, basalt_dk, (cx + ox, 294, fz - 4), (ow / 2, 6, 3.4), taper=0.9, k=kk, highlight=False)
+    # the cap over the colonnade: rougher, darker rock, broken and uneven, plants in its cracks
+    gcap = pt.g(0x1A1817, outline=0.4)
+    rcap = random.Random(207)
+    x_ = cx - 166.0
+    while x_ < cx + 190:
+        w_ = rcap.uniform(9, 20)
+        rock(gcap, (x_ + w_ / 2, 297 + rcap.uniform(-1.5, 1.5), fz - 2.5 + rcap.uniform(-1.2, 1.6)), (w_ * 0.62, 7, rcap.uniform(3.0, 5.6)), seed=2070 + int(x_),
+             jag=0.3, p=2.2)
+        x_ += w_ * rcap.uniform(0.7, 1.0)
     # a broken skyline: rocks of their own sizes standing proud of the top at both ends, clear of the walls
-    for k, (dx, w_, h_) in enumerate(((-176, 18, 16), (-158, 12, 24), (-142, 14, 10), (154, 16, 20), (172, 20, 13), (192, 12, 8))):
+    for k, (dx, w_, h_) in enumerate(((-164, 12, 14), (-152, 10, 22), (-142, 12, 9), (154, 16, 20), (172, 20, 13), (192, 12, 8))):
         kit.faceted_box(pt, basalt if k % 2 else basalt_dk, (cx + dx, 340, fz - 4 + h_ / 2), (w_ * 0.6, 10, h_ / 2 + 4), yaw=(k * 23) % 40 - 20, taper=0.7, k=kk, highlight=False)
     for i, (dx, s_) in enumerate(((-120, 1.0), (40, 0.7), (150, 0.9))):
         rock(gr2, (cx + dx, 304, TC_SEA_Z + 3), (14 * s_, 9, 9 * s_), seed=24 + i, jag=0.25)   # blocks fallen from it
@@ -737,8 +779,10 @@ def _tc_fort(pt, st, rnd, cx):
         yy = 296 + rnd.uniform(-3, 3)
         gfo.capsule((x, yy - 8, TC_SEA_Z + 0.9), (x + L, yy - 8, TC_SEA_Z + 0.9), 1.9, 1.3)
         x += L + rnd.uniform(2, 12)
+    for (fx_, fw_, fz_) in ((cx - 256, 22, TC_SEA_Z + 1.0), (cx - 236, 18, TC_SEA_Z + 1.2), (cx - 214, 14, TC_SEA_Z + 1.0), (kx - 12, 26, TC_SEA_Z + 0.8),
+                            (kx + 8, 16, TC_SEA_Z + 1.1)):                # foam breaking on the steps and in the cave's mouth
+        gfo.capsule((fx_, 289, fz_), (fx_ + fw_, 290, fz_ + 0.4), 2.2, 1.4)
     gd0 = pt.g(mixc(TC["dark"], 0x101014, 0.5), outline=0.0, highlight=False)
-    kx = cx - 62
     gd0.slab([(kx - 19, TC_SEA_Z - 1), (kx + 19, TC_SEA_Z - 1), (kx + 18, TC_SEA_Z + 13)]
              + [(kx + 18 * math.cos(math.pi * k / 8), TC_SEA_Z + 13 + 11 * math.sin(math.pi * k / 8)) for k in range(1, 8)] + [(kx - 18, TC_SEA_Z + 13)],
              296.6, 1.4)
@@ -763,17 +807,25 @@ def _tc_fort(pt, st, rnd, cx):
     for (lx_, lz_) in ledges:
         box(gle, (lx_, 300, lz_), (14, 8, 2.4), p=5, cuts=1)
     kit.Ground(gle)
+    gfr, gfr2 = pt.g(TC["frond"], outline=0.2), pt.g(TC["frond_dk"], outline=0.2)
     for k, (lx_, lz_) in enumerate(ledges):
         r_ = rnd.uniform(6, 9)
         if k in (0, 2):                                    # (two ledges keep a plant: ferns hanging from a crack)
-            kit.round_bush(gjl_, lx_ + rnd.uniform(-4, 4), 300, r_ * (0.7 if k else 1.0), seed=150 + k, z=lz_ + 1, flat=0.55)
-    # jungle on the cliff's ledges, its shoulders and behind the walls (none on the fort or the stair)
+            _fern(gfr, gfr2, lx_ + rnd.uniform(-4, 4), 296, lz_ + 1.5, r_ * (1.4 if k else 1.8), 5, 150 + k, droop=1.9)
+    # (the review's second round: round ball bushes on the shoulders read as beads) ferns in the cracks and creepers in
+    # mats over the islet's shoulders and the causeway's steps, behind the walls a few crowns (none on the fort or the stair)
     gjl, gjt = pt.g(TC["jungle"], outline=0.3), pt.g(TC["jungle_dk"], outline=0.4)
     for i, (x, y) in enumerate(kit.scatter(cx - 270, cx + 280, 304, 392, 46, seed=600, clusters=9, gap=8)):
         z = G.z(x, y)
+        r_ = rnd.uniform(7, 13)
         if z is None or z < TC_SEA_Z + 10 or (cx - 150 < x < cx + 150 and y < 352) or (cx + 40 < x < cx + 190 and y < 316):
             continue
-        kit.round_bush(gjl if i % 3 else gjt, x, y, rnd.uniform(7, 13), seed=600 + i, z=z - 3, flat=0.72)
+        if y > 352 and cx - 150 < x < cx + 150:            # behind the walls: crowns
+            rock(gjl if i % 3 else gjt, (x, y, z - r_ * 0.3), (r_ * 0.8, r_ * 0.7, r_ * 0.75), seed=600 + i, jag=0.2, p=2.0)
+        elif i % 2:
+            _fern(gfr, gfr2, x, y, z - 0.5, r_ * 1.3, 4 + i % 3, 600 + i, droop=1.4)
+        else:
+            gjt.blob((x, y, z + 0.6), (r_ * 0.9, r_ * 0.5, r_ * 0.22), p=2.2, cuts=2)       # a creeper's mat on the rock
     # 4. the fort: bastion walls with embrasures, corner sentry turrets, a broken watchtower, creepers down the walls
     gf, gf2 = pt.g(TC["fort"], outline=0.5), pt.g(TC["fort_dk"], outline=0.5)
     gd = pt.g(TC["dark"], outline=0.0, highlight=False)
@@ -1013,7 +1065,9 @@ def tc_props():
     sx, sy = TC_SLOOP
     sloop_at = _scr((sx, sy, TC_SEA_Z - 2), TC_FAR_E)
     fx = TC_HEAD
-    ring = [[i * 2, round(fx + 110 * math.cos(math.pi * i / 4)), round(-230 + 18 * math.sin(math.pi * i / 4)), 1] for i in range(9)]
+    # (the review's second round: two birds held over the gate read as eyebrows over a mouth) round the watchtower, over
+    # the walls' top, off the gate's axis
+    ring = [[i * 2, round(fx + 40 + 92 * math.cos(math.pi * i / 4)), round(-304 + 14 * math.sin(math.pi * i / 4)), 1] for i in range(9)]
     plist = [Prop("sloop", "far", fauna.sloop(size=1.3), [{}], (100, 70, 8), sloop_at[1]),
              Prop("parrot", "far", parrot, [fauna.bird_v_pose(f) for f in range(5)], (36, 22, 22), ring[0][2])]
     sprites = [

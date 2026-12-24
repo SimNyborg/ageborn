@@ -156,18 +156,18 @@
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0,
-   "mid.webp": 0.0003,
-   "thumb.webp": 0.0002
+   "mid.webp": 0.0,
+   "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 12366,
-   "far.webp": 27888,
-   "layers.json": 2609,
-   "mid.webp": 38144,
-   "props.webp": 6130,
-   "thumb.webp": 4558
+   "back.webp": 6810,
+   "far.webp": 21864,
+   "layers.json": 2233,
+   "mid.webp": 34760,
+   "props.webp": 6278,
+   "thumb.webp": 4476
   },
-  "total": 91695
+  "total": 76421
  },
  "gunpowder.treasure_cove": {
   "rule": {

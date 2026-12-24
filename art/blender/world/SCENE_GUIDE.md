@@ -228,13 +228,15 @@ If yes to the last, it is not done.
 
 ## 7. Changing shared code
 
-- **Your scene modules** are yours: `scenes/<age>.py` for your ages. Put new local helpers and sky designs there.
-- **`kit.py` is shared by every scene.**
-  - Adding a function, or an opt-in parameter whose default keeps the old behaviour, is fine.
-  - Changing what an existing function draws changes every scene that calls it. If all of its callers are your
-    scenes, re-render them all. Otherwise add an opt-in parameter, or prove the other scenes byte-identical: render
-    them before and after and `cmp` every file.
-  - Find the callers with `grep -n "kit.<name>(" art/blender/world/scenes/*.py`.
+- **Your scene modules** are yours: `scenes/<age>.py` for your ages. Put new local helpers and sky designs there. In a
+  module shared with another worker, change only your scenes' functions and constants: copy a shared helper under a
+  new name rather than change it.
+- **`kit.py` is shared by every scene, and WORLD-D owns it.**
+  - Cloud workers do not edit it (`CLOUD_BRIEF.md`). A fix or a new piece goes in your age module as a local copy, with
+    a request in `docs/requests/world56-<w>-<topic>.md` (what, why, the code, the scenes using it); WORLD-D folds it in.
+  - WORLD-D may add a function, or an opt-in parameter whose default keeps the old behaviour. To change what an
+    existing function draws, WORLD-D re-renders its callers, which must be byte-identical unless they are the scenes
+    being reworked. Find the callers with `grep -n "kit.<name>(" art/blender/world/scenes/*.py`.
 - **Never change these:**
   - `ageborn_art/geometry.py`, `ageborn_art/materials.py`, `scenes/common.py`, `scenes/skypaint.py`, `scenes/lint.py`,
     `scenes/sizes.py`, `backdrop.py`;

@@ -2430,13 +2430,67 @@ def creeper(g, g2, x0, x1, y, ground, seed=0, dens=0.6, h=(1.4, 3.2), dy=3.0):
         x += L * rnd.uniform(0.75, 1.25)
 
 
+def _ribbon(g, pts, width, zf, lift=0.5, offset=None):
+    """(job 6) A flat strip lying on a surface along `pts` [(x, y, u)] (u: 0..1 along it): `width(u)` wide, its middle
+    `offset(u)` to the screen-right side of the path, every edge point set on the surface `zf(x, y)` plus `lift`. A cleft
+    or a shadow drawn on a slope, with no relief of its own (a tube on a slope reads as wax)."""
+    from mathutils import Matrix
+    n = len(pts)
+    dx, dy = pts[-1][0] - pts[0][0], pts[-1][1] - pts[0][1]
+    flip = -1.0 if -dy < 0 else 1.0                      # the path's normal toward screen right (+x)
+    verts, faces = [], []
+    for i, (px, py, u) in enumerate(pts):
+        a, b = pts[max(0, i - 1)], pts[min(n - 1, i + 1)]
+        tx, ty = b[0] - a[0], b[1] - a[1]
+        L = math.hypot(tx, ty) or 1.0
+        nx, ny = -ty / L * flip, tx / L * flip
+        w, o = width(u), (offset(u) if offset else 0.0)
+        z_mid = zf(px, py)
+        for s in (-0.5, 0.5):
+            qx, qy = px + nx * (o + s * w), py + ny * (o + s * w)
+            z = zf(qx, qy)
+            if z is None:
+                z = z_mid if z_mid is not None else 0.0
+            verts.append((qx, qy, z + lift))
+    for i in range(n - 1):
+        faces.append([2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2])
+    g._add(verts, faces, Matrix.Identity(4), smooth=False)
+
+
+def _drape(g, cx, cy, rx, ry, zf, lift=0.4, segs=14, rings=3, edge=None):
+    """(job 6) A patch lying on a surface: an ellipse about (cx, cy), `edge(a)` (0..1, default 1) scaling its rim per
+    angle, every point on `zf(x, y)` plus `lift` (a contact shadow under a boulder, a scree field)."""
+    from mathutils import Matrix
+    zc = zf(cx, cy)
+    verts = [(cx, cy, (zc if zc is not None else 0.0) + lift)]
+    faces = []
+    for i in range(1, rings + 1):
+        for j in range(segs):
+            a = 2 * math.pi * j / segs
+            k = (edge(a) if edge else 1.0) * i / rings
+            px, py = cx + math.cos(a) * rx * k, cy + math.sin(a) * ry * k
+            z = zf(px, py)
+            verts.append((px, py, (z if z is not None else verts[0][2] - lift) + lift))
+    for j in range(segs):
+        faces.append([0, 1 + j, 1 + (j + 1) % segs])
+    for i in range(1, rings):
+        for j in range(segs):
+            a0, a1 = 1 + (i - 1) * segs + j, 1 + (i - 1) * segs + (j + 1) % segs
+            faces.append([a0, a1, a1 + segs, a0 + segs])
+    g._add(verts, faces, Matrix.Identity(4), smooth=False)
+
+
 def green_mountain(P, color, dark, rock_c, x, y, z0, rx, h, seed=0, squash=0.55, crater=0.0, ravines=5, outcrops=4, segs=20, outline=0.3,
-                   canopy=None, canopy2=None, trees=60):
+                   canopy=None, canopy2=None, trees=60, bare=0.0, bare_color=0x8A7E70, lava_color=0x5E5650, lit=None):
     """(job 6, the review: faceted cones read as a low-poly asset pack) a soft vegetated mountain or island hill: a
     smooth lathed mass with a concave profile, lumpy, its foot under z0; ravines as dark clefts down its camera-facing
     slopes, rock outcrops breaking through, an optional `crater` rim at its summit (a volcano that makes its own
     weather), and a forest canopy of crowns clustered on it (`canopy`, `canopy2` groups). Its side light comes from
-    the strip's normal pass (skypaint.sun_shade). Returns (the mass's group, a height function on its surface)."""
+    the strip's normal pass (skypaint.sun_shade). Returns (the mass's group, a height function on its surface).
+    (the review's second round) The ravines are cut, not laid on: a dark V lying flush on the slope, widening downhill,
+    with a lit edge along its sun-side wall (`lit`, default the mass's colour lifted); the outcrops sit half buried
+    with a contact shadow under them; `bare` (a share of the height) leaves the summit bare, grey-brown scree with a
+    ragged lower edge and tongues running down, old dark lava toward a crater, the green starting below."""
     rnd = random.Random(seed)
     g = P.g(color, outline=outline)
     prof = [(0.01, -12.0), (rx * 1.08, -12.0), (rx * 1.0, 0.0), (rx * 0.74, h * 0.16), (rx * 0.5, h * 0.42), (rx * 0.3, h * 0.7), (rx * 0.16, h * 0.9)]
@@ -2473,61 +2527,121 @@ def green_mountain(P, color, dark, rock_c, x, y, z0, rx, h, seed=0, squash=0.55,
                 hi = mid
         return z0 + lo * h
     gd = P.g(dark, outline=0.0, highlight=False)
+    if bare > 0:                                         # the bare summit, draped on the mass (before the clefts, which lie over it)
+        rb = random.Random(seed + 91)
+        tongues = {j: rb.uniform(0.1, 0.24) for j in range(28) if rb.random() < 0.22}
+        edge_r = [R(max(0.04, bare + rb.uniform(-0.05, 0.05) - tongues.get(j, 0.0))) for j in range(28)]
+        r_top = max(edge_r)
+
+        def bare_edge(a):
+            j = (a / (2 * math.pi)) * 28
+            j0 = int(j) % 28
+            f_ = j - int(j)
+            return (edge_r[j0] * (1 - f_) + edge_r[(j0 + 1) % 28] * f_) / r_top
+        _drape(P.g(bare_color, outline=0.0), x, y, r_top, r_top * squash, G_.z, lift=0.45, segs=28, rings=6, edge=bare_edge)
+        if crater > 0:
+            rl = R(bare + (1.0 - bare) * 0.55)
+            _drape(P.g(lava_color, outline=0.0), x, y, rl, rl * squash, G_.z, lift=0.55, segs=20, rings=3,
+                   edge=lambda a: 0.8 + 0.2 * math.sin(3 * a + seed))
+    gl_ = P.g(lit if lit is not None else _lift(color, 0.24), outline=0.0, highlight=False)
     for k in range(ravines):                             # clefts down the camera-facing slopes
         phi = math.radians(-90 + rnd.uniform(-62, 62))
         t0, t1 = rnd.uniform(0.5, 0.86), rnd.uniform(0.0, 0.12)
-        prev = None
-        for j in range(9):
-            t = t0 + (t1 - t0) * j / 8
-            rr = R(t) * 0.97
-            px_, py_ = x + math.cos(phi) * rr, y + math.sin(phi) * rr * squash
-            zz_ = G_.z(px_, py_)
-            p_ = (px_, py_, (zz_ if zz_ is not None else z0 + t * h) + 0.6)
-            if prev is not None:
-                gd.capsule(prev, p_, max(0.8, rx * 0.012 * (1.0 + 2.0 * (j / 8))), max(0.8, rx * 0.012 * (1.0 + 2.0 * ((j + 1) / 8))))
-            prev = p_
-            phi += math.radians(rnd.uniform(-4, 4))
+        if bare > 0:
+            t0 = min(t0, bare + 0.03)                    # (they start where the green does)
+        pts = []
+        for j in range(13):
+            t = t0 + (t1 - t0) * j / 12
+            rr = R(t) * 0.995
+            pts.append((x + math.cos(phi) * rr, y + math.sin(phi) * rr * squash, j / 12))
+            phi += math.radians(rnd.uniform(-3, 3))
+        wmax = rx * rnd.uniform(0.03, 0.045)
+        _ribbon(gd, pts, lambda u, w=wmax: max(0.9, w * (0.15 + 0.85 * u ** 0.7)), G_.z, lift=0.7)
+        _ribbon(gl_, pts, lambda u, w=wmax: max(0.5, w * 0.22 * (0.2 + 0.8 * u ** 0.7)), G_.z, lift=0.75,
+                offset=lambda u, w=wmax: max(0.9, w * (0.15 + 0.85 * u ** 0.7)) * 0.5 + max(0.5, w * 0.22 * (0.2 + 0.8 * u ** 0.7)) * 0.5)
     gk = P.g(rock_c, outline=0.3)
-    for k in range(outcrops):                            # rock breaking through the forest
+    for k in range(outcrops):                            # rock breaking through the forest: seated, half buried, a shadow below
         phi = math.radians(-90 + rnd.uniform(-70, 70))
         t = rnd.uniform(0.2, 0.8)
         rr = R(t) * 0.97
         px_, py_ = x + math.cos(phi) * rr, y + math.sin(phi) * rr * squash
         zz_ = G_.z(px_, py_)
-        rock(gk, (px_, py_, (zz_ if zz_ is not None else z0 + t * h) - 1.5), (rx * rnd.uniform(0.03, 0.055), 5, h * rnd.uniform(0.025, 0.05)),
-             seed=seed * 10 + k, jag=0.22, p=2.4)
+        zz_ = zz_ if zz_ is not None else z0 + t * h
+        ro, rz_ = rx * rnd.uniform(0.03, 0.055) * 1.3, h * rnd.uniform(0.025, 0.05) * 1.15
+        _drape(gd, px_ + ro * 0.15, py_ - 1.0, ro * 1.25, ro * 0.9, G_.z, lift=0.6, segs=12, rings=2,
+               edge=lambda a: 0.75 + 0.25 * math.cos(a + 1.6))                 # its contact shadow, longer downhill
+        rock(gk, (px_, py_, zz_ - rz_ * 0.45), (ro, 5, rz_), seed=seed * 10 + k, jag=0.22, p=2.4)
     if canopy is not None:                               # the forest: crowns clustered over the slopes, none on the rocks
         for i, (px, py) in enumerate(scatter(x - rx, x + rx, y - rx * squash, y - rx * squash * 0.2, trees, seed=seed + 7, clusters=max(3, trees // 10), gap=6)):
             zz = G_.z(px, py)
-            if zz is None or zz < z0 + 2:
+            if zz is None or zz < z0 + 2 or (bare > 0 and zz > z0 + bare * h - 2):
                 continue
-            round_bush(canopy if (i % 3) else (canopy2 or canopy), px, py, rnd.uniform(4.0, 7.5) * max(0.6, rx / 220), seed=seed * 100 + i, z=zz - 2.0, flat=0.62)
+            # (the review's second round: flat round crowns on a slope string into pills along its contours) rough
+            # crowns of their own sizes, taller than wide, sunk into the slope
+            r_ = rnd.uniform(4.0, 8.0) * max(0.6, rx / 220)
+            rock(canopy if (i % 3) else (canopy2 or canopy), (px, py, zz - r_ * 0.2), (r_, r_ * 0.8, r_ * 0.95), seed=seed * 100 + i, jag=0.2, p=2.0)
     return g, G_.z
 
 
-def basalt_columns(P, color, x0, x1, y, z_sea, z_top, seed=0, r=7.0, stumps=8, ledges=((0.3, 0.55),), outline=0.4, highlight=False):
+def basalt_columns(P, color, x0, x1, y, z_sea, z_top, seed=0, r=7.0, stumps=8, ledges=((0.3, 0.55),), outline=0.4, highlight=False,
+                   steps=None, doubled=0.0, fallen=0, gaps=(), color2=None):
     """(job 6, the review: broad planar facets read as low-poly) a basalt cliff face as a dense rhythm of narrow
     six-sided columns along its front, their tops stepping (the full height, ledges part way down whose hexagonal tops
     show), broken stumps in the surf before them. The sun's side light (the normal pass) lights each column's left
-    faces and shades its right: the rhythm of the face."""
+    faces and shades its right: the rhythm of the face.
+    (the review's second round: one width and one height read as a fence) `doubled` is the share of columns of twice
+    the girth, in `color2` when given; `steps` ("left" or "right", and the share of the face they take) steps the
+    columns down toward the sea at that end in causeway steps of falling heights; `fallen` columns lie broken at the
+    foot; `gaps` [(xa, xb, z)] leave a run open below z (a sea cave's mouth)."""
     from mathutils import Matrix
     rnd = random.Random(seed)
+    rnd2 = random.Random(seed + 7)
+    side, share = steps if steps else (None, 0.0)
     x = x0
     while x < x1:
         rr = r * rnd.uniform(0.75, 1.2)
+        big = rnd2.random() < doubled
+        if big:
+            rr *= 1.75
         t = 1.0
         for (a, b) in ledges:                            # a ledge: a run of columns broken off lower
             if a < (x - x0) / max(1.0, x1 - x0) < b and rnd.random() < 0.7:
                 t = rnd.uniform(0.45, 0.75)
+        u = (x - x0) / max(1.0, x1 - x0)
+        if side is not None:                             # the causeway: steps falling toward the sea, each a few columns wide
+            v = (1.0 - u) if side == "left" else u
+            if v > 1.0 - share:
+                s_ = (v - (1.0 - share)) / share
+                t = min(t, 1.0 - 0.9 * (math.floor(s_ * 5.0) / 5.0) - rnd2.uniform(0.0, 0.05))
         zt = z_sea + (z_top - z_sea) * t - rnd.uniform(0, 5)
-        verts, faces = [], []
-        for zz in (z_sea - 10.0, zt):
-            for k in range(6):
-                a_ = math.radians(60 * k + 30)
-                verts.append((x + math.cos(a_) * rr, y + rnd.uniform(-1.5, 1.5) * 0 + math.sin(a_) * rr * 0.8, zz))
-        faces = [[k, (k + 1) % 6, 6 + (k + 1) % 6, 6 + k] for k in range(6)] + [list(range(11, 5, -1))]
-        faceted(P, color, verts, faces, None, outline=outline, k=(1.08, 1.0, 0.82), highlight=highlight)
+        z_bot = z_sea - 10.0
+        for (ga, gb_, gz_) in gaps:                      # a cave's mouth: the columns start over it
+            if ga < x < gb_:
+                z_bot = max(z_bot, gz_)
+        if zt > z_bot + 2.0:
+            verts, faces = [], []
+            for zz in (z_bot, zt):
+                for k in range(6):
+                    a_ = math.radians(60 * k + 30)
+                    verts.append((x + math.cos(a_) * rr, y + math.sin(a_) * rr * 0.8, zz))
+            faces = [[k, (k + 1) % 6, 6 + (k + 1) % 6, 6 + k] for k in range(6)] + [list(range(11, 5, -1))]
+            faceted(P, (color2 if (big and color2 is not None) else color), verts, faces, None, outline=outline, k=(1.08, 1.0, 0.82), highlight=highlight)
         x += rr * 1.55
+    for k in range(fallen):                              # columns fallen at the foot, broken in lengths
+        fx = rnd2.uniform(x0 + 10, x1 - 10)
+        L = rnd2.uniform(14, 30)
+        a = math.radians(rnd2.uniform(-25, 25))
+        rr = r * rnd2.uniform(0.8, 1.1)
+        cx_, cy_ = fx, y - rnd2.uniform(8, 16)
+        m = Matrix.Translation((cx_, cy_, z_sea + rr * 0.55)) @ Matrix.Rotation(a, 4, "Z") @ Matrix.Rotation(math.radians(90), 4, "Y") \
+            @ Matrix.Rotation(math.radians(rnd2.uniform(0, 60)), 4, "Z")
+        verts = []
+        for zz in (-L / 2, L / 2):
+            for j in range(6):
+                a_ = math.radians(60 * j + 30)
+                verts.append((math.cos(a_) * rr, math.sin(a_) * rr, zz))
+        faces = [[j, (j + 1) % 6, 6 + (j + 1) % 6, 6 + j] for j in range(6)] + [list(range(11, 5, -1)), list(range(6))]
+        faceted(P, color, verts, faces, m, outline=outline, k=(1.08, 1.0, 0.82), highlight=highlight)
     for k in range(stumps):                               # broken stumps standing in the surf
         sx = rnd.uniform(x0 - 20, x1 + 20)
         rr = r * rnd.uniform(0.7, 1.1)
