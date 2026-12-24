@@ -189,7 +189,7 @@ stage time).
 - No change requests: everything this job needed was in its own paths.
 - **For Danish (v1.1): the own-troop marker must be translatable.** The name reader's "your" skip (`OWN_BEFORE`,
   orch-check 0530d59) is English only. When the lines are translated, the word or words that mark the player's own
-  troops before a card name ("dine", "jeres") need to come from i18n (a key per language, for example
+  troops before a card name ("din", "dit", "dine" for "your") need to come from i18n (a key per language, for example
   `ui.card.sig.ownBefore`, holding the possessive forms), or the lines need a marker of their own; otherwise a Danish
   pairing line reads its own troops as targets again and a class row drops their class.
 - REVIEW job 10's quiet window: one `tsc` run (about a minute, around 22:05 UTC) went outside `heavy.sh`; reported to
