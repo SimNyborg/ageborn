@@ -144,8 +144,11 @@ voice A or B (or no announcer), and whether the new effects are better.
 
 ## AUDIO-3 (2026-12-24): the fatigue tool, the signature warm-up, the crowd-fatigue pass
 
-- Branch `audio-3`, from `main-ipy06f` `c42faf0`. Commits: `17c501d` (the tool and the warm-up), then this section's
-  commit (the caps).
+- Branch `audio-3`, from `main-ipy06f` `c42faf0`. Commits:
+  - `17c501d`: the tool and the warm-up;
+  - `64eabb7`: the caps;
+  - the merge of `d2-audio` (`303a52f`, AUDIO-2's recordings), so `audio-3` carries both. In the two conflicts both
+    sides are kept. The numbers on the merged tree are in part 4.
 - No ElevenLabs call: no credits spent. The December total stays 6,312 of the 60,000 cap.
 
 ### 1. The fatigue tool
@@ -175,8 +178,7 @@ npx tsx tools/audio/fatigue.ts --set live|drop1|drop2 [--seeds 3] [--only <battl
   - Three siege crowds hit an undefended gate for a minute: Medieval, Industrial with four Sappers, and Cosmic.
 - `drop1`: Bronze and Medieval AI battles with Belly Bowmen and Crossbowmen in the decks, plus an aim crowd.
 - `drop2`: AUDIO-2's battles (`docs/signatures/reports/d2-audio.md`).
-  - On this base, drop 2's cue group is not in yet; it comes with `d2-audio`. Until then the set says that the
-    stand-ins play.
+  - With `d2-audio` merged, it plays drop 2's own recorded cues; without it the set says that the stand-ins play.
 
 **Not counted.**
 
@@ -261,3 +263,34 @@ feel config's own gates stay.
 - the ordinary hit sounds at their densest: `hit_laser` 119 a minute in Future, 15 in its busiest second;
 - the gun shots' duty: `shot_musket` and `shot_rifle` about 28%, `shot_ion` 22%;
 - `heal_tick`: 34 a minute at 20% duty in Gunpowder, behind its own 220 ms gate.
+
+### 4. On the merged tree (`audio-3` with `d2-audio`)
+
+All three sets ran on the merged tree (`S/audio/fatigue/merged_{live,drop1,drop2}.{txt,json}`):
+
+- **`live` and `drop1`:** identical to the numbers above for `base_hit`, `fuse_hiss` and `aim_draw`. Drop 2's changes
+  touch only drop-2 rules and sounds.
+- **`drop2`:** drop 2's own recorded cues now play, not the stand-ins. Main's sim, AI and content changes since
+  AUDIO-2's base (formations, impacts, the AI's signature rules, drop 1's tuning) change the battles themselves, so
+  the counts differ from `d2-audio.md`'s. Every cap still holds:
+  - `glance_ricochet` (Industrial AI): 14.1 a minute, at most 2 a second.
+  - `armour_ping` (Gunpowder AI): 7.1 a minute, at most 6 a second; the new battles asked for it 138 times, against
+    440 before.
+  - `focus_drill`: 4.1 a minute, 7 in the busiest 5 s.
+  - `shield_shatter_metal`: 3.8 a minute, at most 1 a second.
+  - `burn_crackle` (the Lindworm crowd): 31 a minute, at most 2 a second.
+  - The tunnel stages: one each per Sapper.
+  - Under the new caps:
+    - `base_hit` stays at most 2 a second in every drop-2 battle. Gunpowder's AI battles now siege more: 25 a minute,
+      22% duty.
+    - `fuse_hiss` with six Sappers stays at most 1 a second.
+
+Checks on the merged tree:
+
+- `npx tsc -p tsconfig.json` and `-p tsconfig.node.json`: pass.
+- eslint on the audio, render, soundboard and tool files of both branches: pass.
+- vitest, 24 files and 944 tests, all pass:
+  - `src/audio`, all of it;
+  - `src/render/test/signatures`, `signatures2`, `signaturesReal`, `eventMapper`, `battleView` and `feel`;
+  - `tests/integrity/ids.test.ts`;
+  - `src/content/test/signatures`, `signatures.drop2` and `cards`.

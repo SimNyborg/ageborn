@@ -155,7 +155,7 @@ Everything else is 0.26 or more apart. Near pairs within one family are meant to
 
 **What it plays.**
 
-- The tool, `S/audio/bin/fatigue.ts`, plays busy battles on drop 2's content headless. That is
+- The tool (now `tools/audio/fatigue.ts`, `--set drop2`, since AUDIO-3) plays busy battles on drop 2's content headless. That is
   `contentFor({ signatures: 2 })`, the same content `?dev=1&sig=2` plays.
 - It feeds every event to the battle view's real `EventMapper`, the way `battleView.ts` does: unit lookups, and
   shields from the previous frame.
@@ -266,10 +266,9 @@ The signature cues make up 5-14% of all the battle sounds the mapper asks for.
 - `tools/audio/eleven/d2_batch.json` (the recipe) and `install_rec.py`, which now keeps the other groups' lines.
 - In scratch:
   - the takes and masters (`S/audio/takes_d2`, `S/audio/masters/d2`);
-  - the fatigue tool and its runs (`S/audio/bin/fatigue.ts`, `S/audio/fatigue/`).
+  - the fatigue check's runs (`S/audio/fatigue/`).
 
-  The tool is not committed, because `tools/**` is GATES-2's under PLAN-2 section 5. It goes into `tools/audio/`
-  unchanged if wanted. It typechecks under `tsconfig.node.json` and passes eslint.
+  The fatigue tool itself was committed later, in AUDIO-3, as `tools/audio/fatigue.ts`.
 
 ## Checks
 
@@ -333,8 +332,9 @@ The same ids, one per line, with their triggers (for reference, not for DESIGN):
   Once he chooses, it is one speech call for two or three short takes (about 10-20 credits), layered 6-8 dB under
   the bugle's first note.
 - **The sheet at the switch-on.** No signature sheet boots (the R2 fix), so the first drop-2 cue of a session plays
-  its ZzFX fallback while the sheet loads. At the switch-on, the battle could warm the drop's sheets when its content
-  carries signatures. That needs a small service method (mine, on request) and one VIEW call at battle start.
+  its ZzFX fallback while the sheet loads. AUDIO-3 added the service method, `warmSignatures(drop)`. The switch-on
+  job adds its one call at battle start (`src/app/main.tsx` `createView`; the exact line is in the AUDIO-3 section of
+  `docs/art-round/reports/audio.md`).
 - **For VIEW-2:**
   - My edits in your files are the ones listed under Result. This commit changes only `sig.shatter.metal`'s
     `soundGapMs`, from 90 to 1,200.
