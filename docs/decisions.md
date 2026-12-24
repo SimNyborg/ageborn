@@ -3919,3 +3919,44 @@ From review 9's bots item (`review-drop1.md`, item 7) and the lead's F1 decision
   nothing beyond their noise. That is F1-TUNE's data side. The bots' answers do not miss a shield ball there: on drop
   content GATES' `shield_ball` proxy has no shield troop in Stone and Bronze, so there is none to read. With F1-AI the
   drop's cover ball (41% / 40%) and Legion screen (41% / 41%) pass their gates.
+
+## Signatures drop 2, ART-2: the drop-2 pose clips (Track SIG-ART; 2026-12-23 and 24)
+
+Report: `docs/signatures/reports/d2-art.md`. The coordinator's decisions are marked as such.
+
+- **The kneel is a stance and a shot (coordinator, option 1).** `kneel_fire` was one kneel-fire-reload-stand shot,
+  which the view held as the Firing Line front member's stand pose (a loop). It is now a stance: a 200 ms kneel-in
+  played once, then a breathing kneeling aim (`loopFrom` 2). The new pose clip `kneel_shot` has the attack's timing
+  exactly (steps, impact step, `holdStep`, `holdLoop`) and starts and ends in that aim. The Fusilier's is new art; the
+  Carbineer's is attack B's kneeling frames plus one landing frame. The atlas view plays `kneel_shot` for the attack
+  while the stand pose is `kneel_fire` (`atlas.ts`, where clips are chosen; not `signatureFeel.ts`).
+- **The front member kneels for its whole time in the line.** A kneeling unit takes hits as the reaction alone (the
+  standing hit clip stood it up at every hit). A kneel or Square stance asked for under an action that starts from the
+  guard holds its lock until the action ends: the line forms while its members shoot, and the kneel-in otherwise
+  played hidden under the shot in flight. The Square braces in again after each of its standing shots. Drop 1's
+  stances keep their behaviour.
+- **Flyers from the knee too (coordinator).** `kneel_shot` is a shot clip with aimed variants (`kneel_shot_up45`,
+  `_up70`). It is in the aimed bases of `aimdata.py`, `gen_unit_manifest.mjs`, `atlasAim.ts`, `aimData.test.ts`
+  and `check_timing.mjs`, and it carries aim data. A sheet without the variants keeps the standing aimed clip for a
+  flyer (item 44: the shot leaves along the drawn musket), and the kneel locks again after it.
+- **The level kneeling aim is drawn level.** The Fusilier's kneeling musket measured -12 degrees on screen: the
+  forward lean tipped it down, so the shot left about 20 degrees off it. It now points at -0.7 degrees, as attack B,
+  with the head along it. The Carbineer's keeps attack B's shipped -9.1 degrees.
+- **The stronger Square (coordinator).** A 180 ms brace-in, then a low lunge with the bayonet about 30 degrees up
+  (`loopFrom` 2). At game scale it reads as a hedge of bayonets beside Fusiliers who are not in it.
+- **The Iron Mantlet locks before it holds.** Like drop 1's stances: a dip, a slam, a rebound, then its shipped
+  held loop (`loopFrom` 3). The four shipped held frames are unchanged.
+- **Drop 2's one-shot poses cut straight in** (`burrow`, `surface`, `hop_back`). The walk's dissolve showed a
+  surfacing Sapper standing for about 100 ms before it burst out.
+- **Kept as shipped after the game-scale check:** the Cuirassier's and the Steam Golem's `charge`, the Wall Gunner's
+  `aim` (nothing in the view plays it yet), and the Sapper's `burrow` and `surface`.
+- **Not made:** the Mammoth Matriarch's optional `stomp_walk`, because nothing would play it.
+- **The Toy Soldier's pixel-check exception** (awaits the coordinator's approval). Same case as drop 1's Woolly
+  Tuskback: the skin is checked against its unit, and the shipped skin is already 3.85% over it. The render is 0.4%
+  under its own shipped sheet, and it was installed with `render_all.install`.
+- **Every shipped frame is kept.** Core sheets are byte for byte, so FACES' faces and the idle frames are unchanged.
+  Every shipped extras frame of a clip this job did not re-author is pixel for pixel on the shipped palette. Only
+  the re-authored pose clips change timing.
+- **Bytes.** The Fusilier's extras sheets grow by +65 KB (1x) and +240 KB (HD) of PNG, and +1.26 M decoded HD
+  pixels. Of that, the aimed kneeling shots are +65 KB / +157 KB and +0.91 M px; the Toy Soldier's are about the
+  same. The Carbineer's aimed kneeling shots reuse attack B's aimed frames and add only +5 KB / +11 KB.

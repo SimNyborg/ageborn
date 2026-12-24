@@ -33,6 +33,19 @@ re-dealt faces and Q5 stills, drop 2's sim and VIEW-2's tells). Scratch `S/d2-ar
   variants, the Iron Mantlet's lock before its hold; the Steam Golem's `charge` and the Sapper's `burrow` and
   `surface` judged at game scale and kept; a surfacing Sapper's walk ghost removed in `atlas.ts`. The Mammoth
   Matriarch's optional `stomp_walk` not made (below).
+- 2026-12-24 08:10 UTC: the container restarted overnight; the orchestrator committed the report as left (42cf7fb).
+  Nothing else was lost: every install and code change was in 6318554 and before, the tree was clean. The full
+  suite (interrupted by the restart) re-run on the final tree: green apart from the two failures that are not this
+  track's (section "Tests and checks"). **The brief is done**; open items below.
+
+## For FACES: no core sheet or idle frame changed
+
+Every unit this job re-rendered (Voltigeurs, Fusilier, Toy Soldier, Carbineer, Iron Mantlet) has its core sheets (1x
+and HD, JSON and PNG: idle, walk, attack, hit, die) byte for byte as at b1349a3 (`git diff b1349a3` lists only `.x`
+extras sheets and the damage bundles), so FACES' faces and every idle frame are as they were. In the unit scripts
+`build()`, `_idle()`, the walk, the hit, the die and the attack poses are unchanged (an AST comparison against
+b1349a3: only the pose clips' functions, their tables and `clips()` changed), so card stills rendered from today's
+idle poses come out as before.
 
 ## Survey (2026-12-23, orch-check b1349a3)
 
@@ -209,7 +222,8 @@ and MOT judge the clip at game scale (the boards, the strips and the sigfx captu
 ## Tests and checks
 
 - typecheck and eslint clean; `gen_unit_manifest.mjs --check` up to date; the sheet pixel table regenerated.
-- `tests/integrity`, `src/visuals` and `src/render`: green apart from two failures that are not this track's:
+- `tests/integrity`, `src/visuals` and `src/render` (110 files, 5,010 tests; re-run on the final tree after the
+  restart: 5,007 passed, 1 skipped): green apart from two failures that are not this track's:
   `tests/integrity/copyLint.test.ts` (eight content strings spell "Armoured"; this branch does not touch `src/i18n`
   or `src/content`) and `src/render/showcase/test/signature.test.ts` "the stagger reels a view that has one once"
   (the preview's stagger is called twice when the mapper also staggers; it fails the same with b1349a3's `atlas.ts`
