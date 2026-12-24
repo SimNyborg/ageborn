@@ -1056,8 +1056,8 @@ ZD = dict(
     glass=0x8E9C9E, grass=0x86906A, grass_dk=0x70795A, cinder=0x8A8478, hill=0x8E9478, wood=0x6E5A48, wood_dk=0x584838, dark=0x34363A,
     roof=0x6A6E74, tank=0xB8B4A8, lamp=0x4A4C50, cream=0xD8D0BE,
 )
-ZD_SKY = {"top": "#7EA6C8", "bottom": "#E6E8E2", "horizon": "#EEF0EA", "cloudTint": "#FAFBF8", "celestial": "sun",
-          "sunAt": [240, -540, 40], "clouds": 1.0, "smog": 0.1}
+ZD_SKY = {"top": "#7EA6C8", "bottom": "#E6E8E2", "horizon": "#EEF0EA", "cloudTint": "#FAFBF8", "celestial": "none",
+          "clouds": 1.0, "smog": 0.1}   # (item 56, review round 0 #1: no bare sun disc)
 ZD_FAR_E = math.radians(8.0)
 ZD_MID_E = math.radians(12.0)
 ZD_FIELD_Z = 40.0
@@ -1125,24 +1125,17 @@ def zd_far(st, P):
     box(pt.g(ZD["cinder"], outline=0.0), (600, 420, fz + 1.2), (1100, 6, 0.8), p=6, cuts=1)
     # 2. the two great hangars (left), an airship's nose showing in the first one's door
     lamps = [_vault_hangar(pt, st, 40, 540, fz, 190, 140, 320), _vault_hangar(pt, st, 290, 580, fz, 170, 126, 300)]
-    # (it points out at the camera: a round nose cone with its battens and rings, in the hall's shade)
-    gn, gn2 = pt.g(mixc(ZD["canvas_dk"], ZD["dark"], 0.16), outline=0.4), pt.g(mixc(ZD["iron"], ZD["dark"], 0.3), outline=0.0)
-    ncx, ncy, ncz, nR, nL = 40.0, 548.0, fz + 60, 50.0, 32.0
-    gn.lathe([(max(0.01, nR * (1 - (k / 10) ** 2) ** 0.5), nL * k / 10) for k in range(11)], (ncx, ncy, ncz), (ncx, ncy - nL, ncz), segs=32)
-    for t in (0.3, 0.55, 0.78):
-        r = nR * (1 - t ** 2) ** 0.5 + 1.4
-        gn2.lathe([(0.01, 0), (r, 0), (r, 1.0), (0.01, 1.0)], (ncx, ncy - nL * t, ncz), (ncx, ncy - nL * t - 1.0, ncz), segs=32)
-    for j in range(8):
-        a = math.pi * 2 * j / 8 + 0.2
-        pts = [(ncx + math.cos(a) * nR * (1 - t ** 2) ** 0.5, ncy - nL * t - 0.6, ncz + math.sin(a) * nR * (1 - t ** 2) ** 0.5) for t in (0.2, 0.5, 0.75, 0.93)]
-        for p_, q_ in zip(pts, pts[1:]):
-            gn2.capsule(p_, q_, 0.8)
-    gn2.sphere((ncx, ncy - nL - 0.4, ncz), 3.0)
+    # (item 56 #3: the nose seen head-on read as a fan or a clock) an airship being walked out of the first hangar, turned
+    # toward the field so its bow and flank show in three-quarter view; the rest of it is still in the dark hall
+    fauna.airship(size=2.0)(_ZdYaw(kit.StaticRig(pt, (-4, 528, fz + 44)), -30.0))
+    gcr_ = pt.g(ZD["dark"], outline=0.0)
+    for k, (dx, dy) in enumerate(((40, 486), (70, 478), (14, 494))):   # the handling lines down to the crew's winches
+        gcr_.capsule((dx, dy + 6, fz + 30), (dx + 10 + k * 4, dy - 14, fz), 0.3)
     # a great airship on the field before the hangars, held low by its ground lines
-    fauna.airship(size=2.2)(kit.StaticRig(pt, (170, 430, fz + 50)))
+    fauna.airship(size=2.2)(kit.StaticRig(pt, (330, 430, fz + 50)))
     gln = pt.g(ZD["dark"], outline=0.0)
     for k in range(6):
-        x = 100 + k * 30
+        x = 260 + k * 30
         gln.capsule((x, 424, fz), (x + 8, 428, fz + 30), 0.3)
     # 3. the mooring mast (the signature): a tall lattice tower with its cone head and platform (the moored
     # airship sways at it: a prop), a winch house at its foot
@@ -1168,9 +1161,19 @@ def zd_far(st, P):
     # the works along the field's far edge (job 5: a saw-tooth shed, a row of poplars, the envelope works with a water tank
     # on its roof and a low store, in place of nine of one block)
     gws, gws2 = pt.g(mixc(ZD["brick"], ZD["hill"], 0.2), outline=0.3), pt.g(mixc(ZD["roof"], ZD["hill"], 0.2), outline=0.2)
-    box(gws, (750, 720, fz + 12), (110, 16, 12), p=8, cuts=1)
+    # (item 56 #2: the shed's base tapered to points, so it read as a ship) the envelope shop: square brick walls and
+    # gable ends, a band of windows along the front, its saw-tooth roof's teeth with their glazed faces lit
+    kit.plate(gws, [(640, 704), (860, 704), (860, 736), (640, 736)], fz - 2, fz + 24)
+    gwl = pt.g(mixc(ZD["dark"], ZD["hill"], 0.25), outline=0.0, highlight=False)
+    gwg = pt.g(mixc(ZD["glass"], 0xFAF6EC, 0.35), outline=0.0, highlight=False)
     for j in range(7):
-        gws2.slab([(640 + j * 31.4, fz + 24), (640 + (j + 1) * 31.4, fz + 24), (640 + (j + 1) * 31.4, fz + 34)], 720, 30)
+        x0 = 640 + j * 31.4
+        gws2.slab([(x0, fz + 24), (x0 + 31.4, fz + 24), (x0 + 31.4, fz + 36)], 720, 32)
+        gwg.slab([(x0 + 29.6, fz + 25), (x0 + 31.2, fz + 25), (x0 + 31.2, fz + 35), (x0 + 29.6, fz + 34)], 719, 30)
+        for i in range(2):
+            wx = x0 + 9 + i * 13
+            gwl.slab([(wx - 3.4, fz + 8), (wx + 3.4, fz + 8), (wx + 3.4, fz + 18), (wx - 3.4, fz + 18)], 703.4, 0.6)
+    gwl.slab([(842, fz - 1), (854, fz - 1), (854, fz + 16), (842, fz + 16)], 703.2, 0.6)
     gpp = pt.g(mixc(ZD["grass_dk"], ZD["hill"], 0.15), outline=0.2)
     for k, (x, h) in enumerate(((888, 46), (900, 54), (913, 50), (927, 58), (940, 44))):
         gpp.blob((x, 734, fz + h * 0.5), (4.6, 4.0, h * 0.5), p=2.0, cuts=3)
@@ -1287,7 +1290,7 @@ def zd_mid(st, P):
     for a in (0.3, 1.9, 3.5, 5.1):
         gi.capsule((1086, 74, 54), (1086 + math.cos(a) * 14, 74 + math.sin(a) * 8, 55), 0.8)
     # 3. searchlight towers (lit at night; job 5: two, the second a timber tower), fuel tanks, gas cylinder racks, crates
-    _searchlight_tower(pt, st, 40, 96, 40, 110)
+    _searchlight_tower(pt, st, 984, 96, 40, 110)   # (item 56 #3: it stood in front of the hangar's door)
     gtt_ = pt.g(ZD["wood_dk"], outline=0.4)
     for sx in (-6, 6):
         gtt_.capsule((1320 + sx, 96, 40), (1320 + sx * 0.5, 96, 140), 1.4)
@@ -1298,13 +1301,13 @@ def zd_mid(st, P):
     st.light((1324, 92, 147), 6)
     # the near piece (job 5): the tail of an airship's hull frame on its timber cradles on the apron, turned so its length
     # shows: main rings of duralumin girders narrowing to the tail cone's point, stringers, wire bracing in some panels
-    _hull_section(pt, 850, 60, 40, 58, 150, 24.0)
+    _zd_hull_works(pt, 850, 60, 40, 58, 150, 24.0)
     gt = pt.g(ZD["tank"], finish="metal", outline=0.5)
     for (x, r) in ((290, 16), (320, 14)):
         cyl(gt, (x, 94, 40), (x, 94, 40 + r * 2.2), r, bevel=1.2, segs=20)
     gcy = pt.g(ZD["iron"], finish="metal", outline=0.3)
     for k in range(8):
-        cyl(gcy, (980 + k * 5, 70, 40), (980 + k * 5, 70, 58), 2.0, bevel=0.4, segs=10)
+        cyl(gcy, (1204 + k * 5 + (k // 4) * 3, 70, 40), (1204 + k * 5 + (k // 4) * 3, 70, 58), 2.0, bevel=0.4, segs=10)
     gcr = pt.g(ZD["wood_dk"], outline=0.4)
     for (x, s_) in ((520, 1.0), (536, 0.8), (1040, 0.9)):
         box(gcr, (x, 64, 40 + 9 * s_), (9 * s_, 9 * s_, 9 * s_), p=5, cuts=1)
@@ -1382,13 +1385,58 @@ def _hull_section(pt, x, y, z, R, L, yaw):
         gw.capsule((cx + u[0] * 18, cy + u[1] * 18, z + 12), (cx + u[0] * 8, cy + u[1] * 8, cz - R * 0.86), 1.6)
 
 
+def _zd_hull_works(pt, x, y, z, R, L, yaw):
+    """(item 56 #1: the frame read as a wire basket or a lobster trap) the tail of an airship being built: the bare
+    frame (`_hull_section`), its forward bay already covered in doped fabric with the seams of its panels, a gas cell
+    half filled and sagging inside the next bay, and a timber scaffold with planks and a ladder along its near side."""
+    from world.common import _jitter
+    _hull_section(pt, x, y, z, R, L, yaw)
+    a = math.radians(yaw)
+    d = (math.cos(a), math.sin(a))
+    u = (-math.sin(a), math.cos(a))
+    cz = z + R + 10
+    at = lambda s_, off=0.0, dz=0.0: (x + d[0] * L * s_ - u[0] * off, y + d[1] * L * s_ - u[1] * off, cz + dz)  # noqa: E731
+    # the covered bay: fabric over the first bay and a little of the second, its panel seams
+    gsk, gsk2 = pt.g(ZD["canvas"], outline=0.5), pt.g(ZD["canvas_dk"], outline=0.0, highlight=False)
+    p0, p1 = at(-0.17), at(0.16)
+    gsk.lathe([(R * 0.99, 0.0), (R * 0.93, L * 0.165), (R * 0.86, L * 0.33)], p0, p1, segs=30)
+    for s_ in (-0.06, 0.05):
+        q0, q1 = at(s_), at(s_ + 0.006)
+        rr = R * (0.99 - 0.13 * (s_ + 0.17) / 0.33) + 0.5
+        gsk2.lathe([(rr, 0.0), (rr, L * 0.006)], q0, q1, segs=30)
+    # the gas cell, half filled: a slack bag hanging low in the second and third bays
+    gc = pt.g(0xCAC2A6, outline=0.3)
+    gc.bm.verts.ensure_lookup_table()
+    n0 = len(gc.bm.verts)
+    c = at(-0.34, 0.0, -R * 0.3)
+    gc.blob(c, (L * 0.14, R * 0.62, R * 0.52), p=2.0, cuts=3)
+    _jitter(gc, n0, c, 0.12, 77, 0.09)
+    # the scaffold on the near side of the second bay: standards, two lifts of planks, a ladder
+    gsc, gpl = pt.g(ZD["wood"], outline=0.4), pt.g(ZD["wood_dk"], outline=0.3)
+    off = R + 12
+    for s_ in (-0.18, 0.0, 0.18):
+        b0 = at(s_, off)
+        gsc.capsule((b0[0], b0[1], z), (b0[0], b0[1], cz + R * 0.75), 1.0)
+    for lift in (cz - R * 0.25, cz + R * 0.42):
+        q0, q1 = at(-0.18, off - 3), at(0.18, off - 3)
+        gpl.capsule((q0[0], q0[1], lift), (q1[0], q1[1], lift), 1.3)
+        gsc.capsule((q0[0], q0[1] - 2, lift + 7), (q1[0], q1[1] - 2, lift + 7), 0.5)
+    l0 = at(0.08, off + 3)
+    for dx in (-3.2, 3.2):
+        gsc.capsule((l0[0] + dx, l0[1], z), (l0[0] + dx + 2, l0[1] + 3, cz - R * 0.25), 0.6)
+    for k in range(6):
+        t = (k + 0.5) / 6
+        gsc.capsule((l0[0] - 3.2 + 2 * t, l0[1] + 3 * t, z + (cz - R * 0.25 - z) * t), (l0[0] + 3.2 + 2 * t, l0[1] + 3 * t, z + (cz - R * 0.25 - z) * t),
+                    0.4)
+
+
 def zd_props():
     mx, my, mh = ZD_MAST
     moored = scr((mx - 2, my - 2, ZD_FIELD_Z + mh - 6), ZD_FAR_E)
     gull = fauna.bird_v(body="#EEEAE2", wing="#D6D2C8", tip="#55504C", span=27, size=0.9)   # world wave C: the gull-wing M
     ring = [[i * 2, round(980 + 90 * math.cos(math.pi * i / 3)), round(-200 + 14 * math.sin(math.pi * i / 3)), 1] for i in range(7)]
     plist = [
-        Prop("moored", "far", _moored_airship, [{}], (240, 50, 40), moored[1]),
+        Prop("moored", "far", _zd_moored_airship, [{}], (300, 62, 50), moored[1]),
         Prop("ship", "far", fauna.airship(size=0.8, envelope="#D2CABA"), [{}], (120, 40, 30), ZD_DRIFT_Y),
         Prop("gull", "far", gull, [fauna.bird_v_pose(f) for f in range(5)], (40, 24, 24), ring[0][2]),
     ]
@@ -1409,6 +1457,11 @@ def _moored_airship(rig):
     fauna.airship(size=1.6)(_Shift(rig, (-62.0, 0.0, -2.0)))
 
 
+def _zd_moored_airship(rig):
+    """(item 56: the hero made bigger) the moored airship, its nose at the mast's head, the envelope streaming back."""
+    fauna.airship(size=2.0)(_Shift(rig, (-77.5, 0.0, -2.5)))
+
+
 class _Shift:
     """Moves every part a builder adds by an offset (the airship's nose to the prop's anchor)."""
 
@@ -1426,6 +1479,24 @@ class _Shift:
             v.co.x += ox
             v.co.y += oy
             v.co.z += oz
+        return self.rig.part(joint, geo, *a, **k)
+
+
+class _ZdYaw:
+    """(item 56) Turns every part a builder adds by `deg` about the vertical axis through its origin, then hands it on."""
+
+    def __init__(self, rig, deg):
+        self.rig = rig
+        self.c, self.s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+
+    def joint(self, *a, **k):
+        return self.rig.joint(*a, **k)
+
+    def part(self, joint, geo, *a, **k):
+        geo.bm.verts.ensure_lookup_table()
+        for v in geo.bm.verts:
+            x, y = v.co.x, v.co.y
+            v.co.x, v.co.y = x * self.c - y * self.s, x * self.s + y * self.c
         return self.rig.part(joint, geo, *a, **k)
 
 

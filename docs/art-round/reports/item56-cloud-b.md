@@ -219,3 +219,37 @@ A kit cog hull would help other harbour scenes; noted in the kit request file.
 - The mid bank is still the age's row of rounded mounds along its front edge (shared bank construction).
 
 **Local pieces:** `_vg_portal`, `_vg_scots_pine` (the portal would suit the kit; added to the request file).
+
+## industrial.zeppelin_docks (Zeppelin Docks)
+
+**Audit items fixed.**
+1. The near airship frame as a wire basket: a local `_zd_hull_works` keeps the bare frame (`_hull_section`, unchanged)
+   and adds what makes it a ship being built: the middle bays covered in doped fabric with panel seams, a gas cell
+   half filled and sagging in the open forward bay, and a timber scaffold with two lifts of planks and a ladder along
+   its near side.
+2. The saw-tooth shed tapering to points like a ship: the envelope shop is now a crisp brick block with square gable
+   ends, a band of windows and a door along its front, and a glazed face on each tooth of its saw-tooth roof.
+3. The nose-on airship in the left hangar (a fan or a clock) with the searchlight tower in front of it: an airship is
+   being walked out of the hangar, turned so its bow and flank show in three-quarter view (a local `_ZdYaw` rig
+   wrapper turns `fauna.airship`), with handling lines down to the field; the searchlight tower moved to x 984.
+
+**Other changes.**
+- The moored airship at the mast (the hero, a prop) is a quarter bigger (`_zd_moored_airship`).
+- The airship on the field moved in front of the second hangar, so the two ships do not overlap.
+- The gas cylinder rack moved to x 1204 (two groups of four) to make room for the searchlight tower.
+- No sun disc (review round 0 #1).
+
+**Self-checks.**
+- Posterize: the dark hangar mouths and gas holders carry the left half; the hull works the right.
+- 1x crop: the emerging airship, the hull under construction, the shed and the mast with its moored ship read at once;
+  no faces, no row of round things (the cylinder rack is two short groups).
+- Lint: no `lint` line. Sizes: back 4.6, far 29.1, mid 38.3, props 2.9 KB; total 81.6 of 110 KB; colour rule 0 %.
+  HUD-fit guard and scene tests: 51/51.
+
+**What is missing.**
+- The two airships at the hangars are the same model at nearly the same size; one turned, one side-on.
+- No crew figures; the scene's scale cue is still the huts and lorries.
+- The searchlights do not sweep at night (the audit's "impressive" suggestion; it needs a props sprite kind I did not
+  add).
+
+**Local pieces:** `_zd_hull_works`, `_ZdYaw`, `_zd_moored_airship`.
