@@ -20,8 +20,9 @@ Branch `faces` in `S/wt-faces` (from `main-ipy06f` bf70e26). Brief: `docs/art-ro
   f3c08ad, Modern f3a23ed. Future 1a7d83c and Cosmic 3dcf80a carry the helmeted cards' resting visor glyphs and the
   three old nits (the Pulse Trooper's and Ion Ranger's attack_b aimed variants, the Star Leviathan's fold lips;
   section 5.7). REVIEW judges Industrial and Modern next, Future and Cosmic in a later round.
-- Q5 (the card portraits as 320 px head-and-shoulders RGBA WebP; `art/blender/render_portraits.py`): done, all 203
-  stills installed, the PNG stills deleted (section 6). T-R4's three sample avatars
+- Q5 (the card portraits as 320 px RGBA WebP; `art/blender/render_portraits.py`): done, all 203 stills installed, the
+  PNG stills deleted (section 6); after REVIEW job 10 every still is framed on the card's identifier (a person's bust
+  with the weapon, a rider with the mount, machines and beasts whole; section 6.1, squint boards per age). T-R4's three sample avatars
   (`S/faces/tools/avatar_samples.py`, board `S/faces/tools/tr4_board.py`) come after it, for REVIEW and the
   orchestrator to compare with POLISH's vectors.
 - Task 4 (README): "Faces vary inside an age" in `art/blender/README.md`, "Detail standard".
@@ -1097,7 +1098,8 @@ coarse for a 320 px head and shoulders anyway, so every card's still is rendered
 (`art/blender/render_portraits.py`, README "Card stills"): the first idle frame of the rig as built, at twice the size,
 outlined for that size and filtered down. The sheets, clips and damage bundles are not touched.
 
-**The frame, the same rule on every card.** The head is the card's person (a rider over its mount, a crew member over
+**The frame, the same rule on every card** (Q5 as first shipped; section 6.1 replaces it after REVIEW job 10). The head
+is the card's person (a rider over its mount, a crew member over
 the machine); a head-kit head is drawn at 9 px/lu with its skull's top 12% under the frame's top edge and its centre
 45% from the left (room on the side the card faces); headwear may rise to 3% under the top edge and never past it, so
 no hat is cut, the frame widening (a smaller head) only as far as that needs; helmets, beasts and machines are framed
@@ -1166,6 +1168,65 @@ passes alone (4 of 4, 13 s).
 (`post_install`) still calls it, so a realistic-style install would write PNG stills the game no longer reads; that
 style's owner moves it to `render_portraits.py` if it is ever installed. `ageborn_art/skins.py`'s docstring still names
 `gen_portraits.py`.
+
+### 6.1 REVIEW job 10 (S2): the card's identifier, not only its face (2026-12-23/24)
+
+**The finding.** Head and shoulders made the battle tray and the Army rows hard to read on a phone: within an age the
+troops share the army's coat and hat, so seven heads read as one, and the weapon and the silhouette that told them
+apart on live's whole-unit crops were cut away (`S/review/j10/tray_live_after.jpg`). The Bronze Cannon's card showed a
+gunner's head instead of the cannon.
+
+**The tray, measured in a real battle** (`S/faces/tools/tray_measure.mjs`, DPR 2): the card art is 52.3 x 72.3 CSS
+px at 844 x 390, 49.6 x 68.6 at 800 x 360 and 30.6 x 42.8 at 667 x 375; the portrait is a 72 px square bitmap shown
+with `object-fit: cover` at 50% 30%, so the still's sides are cut to its middle 79%; the cost pill and the class badge
+cover the card's top corners; names show at 844 x 390 only. (The 72 px bitmap is shown at 145 device px on DPR 2,
+about 2x upscaled; asking for the size times devicePixelRatio is POLISH's, sent by the orchestrator.)
+
+**The rule** (`art/blender/render_portraits.py`, README "Card stills"; no unit script changed), in three frames:
+- *card*, a person (131 stills): a bust from the hat (4% under the top edge) to the waist (97%), the weapon or
+  prop across the frame, the face large; the body (trunk, shoulders, elbows, hands) inside the middle 74% of the
+  width; a weapon or prop widens the frame by up to 15%, never so far that the skull drops under a fifth of the frame,
+  and draws it its way (a pike's head, a banner) as far as the head and the waist stay in;
+- *mount*, a rider (12): the rider's bust with the mount's head and neck (the Amazon Rider, Elk Chieftain,
+  Destrier Knight, Ursa Paladin, Hussar, Cuirassier, Dragoon and Grand Marshal, with skins);
+- *whole* (60): machines, crews at their gun or mortar, vehicles, flyers, beasts and beasts that carry riders,
+  inside 78% of the frame, a team flag or antenna free to leave it at the top (REVIEW's Walker Mech nit: its pennant had
+  made the mech small).
+A person is a head with a waist joint above it and arms hanging from it; a head without arms beside it (a wolf's, a
+hydra's, a machine's eyes) frames the whole unit, as do the crews' head joints (`WHOLE_HEADS`) and the cards in
+`WHOLE_CARDS`, each named with its reason in the renderer.
+
+**Proof before install.** All 203 stills rendered into a trial folder (`S/faces/q6/all/`), then a squint board per
+age: every card of the age in one row as the tray at 844 x 390 draws it (the age's plate, the 72 px portrait shown at
+52 x 72 CSS px, the badges, no names), live's stills, today's Q5 and the new ones, in colour and in greyscale:
+`S/faces/boards/squint/squint_<age>.png` (eight ages). In every age the new row reads like live's whole-unit crops,
+sharper and with larger faces: each person shows the weapon or prop (the Fusilier's musket, the Bagpiper's pipes, the
+Drummer Boy's drum, the Grenadier's bomb, the Field Surgeon's bag, the Phalangite's pike), the riders their mounts,
+and beasts, crews and siege cards their silhouettes; checked one by one against live at full size where it was close
+(`S/faces/q6/_z_*.png`). The orchestrator approved the rule on the Bronze board. One card changed after the boards:
+the Legion's sheet is one legionary (the game draws four), who stood small as a whole unit; as a bust his scutum and
+crest tell him from the Hoplite. Wide machines fill 79-82% of the width, so the tray's 79% window may shave a pixel
+off a nose or a tail.
+
+**Bytes** (base and team layer, KB):
+
+| Age | Stills | PNG (live) | Q5 | New | Against live |
+|---|---:|---:|---:|---:|---:|
+| Stone | 28 | 617.1 | 608.1 | 670.5 | +9% |
+| Bronze | 24 | 520.1 | 528.9 | 595.7 | +15% |
+| Medieval | 26 | 557.6 | 583.8 | 651.0 | +17% |
+| Gunpowder | 25 | 569.8 | 613.2 | 610.0 | +7% |
+| Industrial | 24 | 529.3 | 575.7 | 588.4 | +11% |
+| Modern | 25 | 510.0 | 595.4 | 596.4 | +17% |
+| Future | 27 | 547.0 | 663.2 | 712.1 | +30% |
+| Cosmic | 24 | 495.1 | 521.7 | 575.8 | +16% |
+| All | 203 | 4346.0 | 4690.0 | 4999.8 | +15.0% |
+
++654 KB against live's PNG stills (+310 KB against Q5), inside the +0.7 MB allowed for the stills; a whole figure
+with its weapon carries more edges than a face.
+
+**Render.** A still needs the first idle frame only, so the renderer skips the aimed attack variants, and it renders
+with 4 samples at twice the size (16 per still pixel; mean 1.4/255 from 12 on the Fusilier, half the time).
 
 ## 7. T-R4 (not decided): three sample General avatars from existing parts
 

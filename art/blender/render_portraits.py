@@ -70,10 +70,11 @@ WHOLE_HEADS = ("c_head", "p_head", "crew_head", "cmdr", "pilot", "driver", "peek
 # Cards whose person is not the subject, so the whole unit is framed: a crew at its gun or mortar (the Bronze Cannon,
 # Coehorn Crew, Mortar Team, Trench Mortar, Scorpion), a rider whose vehicle is the card (the War Chariot, Dispatch
 # Rider, Hover Bike), a flyer (the Balloon Admiral), a beast that carries riders (the Mammoth Matriarch, War Elephant),
-# a block of shields (the Legion), and the machines whose crew is a face at a window or hidden in the idle pose (the
-# Armoured Train, Mothership, Rocket Cart, Dive Bomber, Sky Fortress, Land Dreadnought).
+# and the machines whose crew is a face at a window or hidden in the idle pose (the Armoured Train, Mothership, Rocket
+# Cart, Dive Bomber, Sky Fortress, Land Dreadnought). (The Legion's sheet is one legionary, the game draws four: whole,
+# he stood small in his frame; as a bust his scutum and crest tell him from the Hoplite.)
 WHOLE_CARDS = {"bronze_cannon", "coehorn_crew", "mortar_team", "trench_mortar", "scorpion", "war_chariot",
-               "dispatch_rider", "hover_bike", "balloon_admiral", "mammoth_matriarch", "war_elephant", "legion",
+               "dispatch_rider", "hover_bike", "balloon_admiral", "mammoth_matriarch", "war_elephant",
                "armoured_train", "mothership", "rocket_cart", "dive_bomber", "sky_fortress", "land_dreadnought"}
 # A rider's mount: its head joint (the mount's head and neck share the rider's frame).
 MOUNT = {"hussar": "hhead", "grand_marshal": "hhead", "cuirassier": "hhead", "dragoon": "hhead",
