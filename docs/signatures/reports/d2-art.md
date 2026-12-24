@@ -27,6 +27,12 @@ re-dealt faces and Q5 stills, drop 2's sim and VIEW-2's tells). Scratch `S/d2-ar
   so the shot left 20 degrees off its musket): the kneeling aim raised to about level (-0.7 drawn, as attack B), the
   head along it; the aimed kneeling shots (45 and 70) keep their cloud up where the shot left. Re-rendering the
   Fusilier and the Toy Soldier with both.
+- 01:00 UTC: the five Gunpowder clips judged at desktop size too; the aimed kneeling shots and the levelled kneel
+  installed and committed (cece778).
+- 01:30 UTC: Industrial installed and committed (6318554): the Carbineer's stance, kneeling shot and its aimed
+  variants, the Iron Mantlet's lock before its hold; the Steam Golem's `charge` and the Sapper's `burrow` and
+  `surface` judged at game scale and kept; a surfacing Sapper's walk ghost removed in `atlas.ts`. The Mammoth
+  Matriarch's optional `stomp_walk` not made (below).
 
 ## Survey (2026-12-23, orch-check b1349a3)
 
@@ -71,7 +77,8 @@ The coordinator allowed these small changes (nobody else was in those files):
 | `tests/integrity/aimData.test.ts` | AIM / CONTENT | `'kneel_shot'` added to `BASES`, and its header names it |
 | `src/visuals/adapters/atlas.ts` | visuals (VIEW's poses) | the kneel (below) |
 | `src/visuals/test/poseClipsManifest.test.ts` | this track (drop 1) | a pose that shoots (the kneeling shot) may carry its aim data in the summary |
-| `src/visuals/test/kneelShot.test.ts` | new, this track | the kneel's behaviour and the installed sheets |
+| `src/visuals/test/kneelShot.test.ts` | new, this track | the kneel's behaviour, the one-shot poses' cut-in and the installed sheets |
+| `art/blender/check_timing.mjs` | art pipeline (W0) | its aimed-variant pattern and its "aim keys on an attack" check accept `kneel_shot` |
 
 The `atlas.ts` hunks, all on the visuals side:
 
@@ -90,6 +97,9 @@ The `atlas.ts` hunks, all on the visuals side:
   the Square braces in again after each of its shots. The kneeling shot does not re-lock the kneel (it ends kneeling).
   Drop 1's stances keep their behaviour (they are not in the set).
 - `show()`: a kneeling shot that ends after the line broke dissolves back to the guard, as every pose swap does.
+- `CUT_IN_POSES` (`burrow`, `surface`, `hop_back`): drop 2's one-shot poses that start their own motion cut straight
+  in, as an attack does. The walk's dissolve showed a ghost of the last walk frame over them: a Sapper surfacing from
+  its hidden walk underground stood up for about 100 ms before it burst out (seen at game scale on the `tunnel` scene).
 
 ## Game scale (`?dev=1&sig=2`)
 
@@ -123,3 +133,105 @@ colour) and proved with `S/d2-art/tools/same_frames.py` (the core sheets byte fo
 pixel for pixel with its size, anchor and clip meta) and `S/d2-art/tools/damage_diff.py` (the damage bundle only gains
 rows). `--redo` names the clips this job re-authors (their frames may change; every other one may not). These are
 drop 1's tools (`S/sig-art/tools/`) with that one option added.
+
+| Card | Sheet | Core | Shipped extras frames | Re-authored / new clips | Damage bundle | Checks |
+|---|---|---|---|---|---|---|
+| Voltigeurs | `gunpowder/voltigeurs.x` | byte for byte | all 70 kept | `hop_back` (6 frames, 350 ms) new | `hop_back` rows added | no failures (colour 8.95%, shipped `attack_b_up70_03`; team 18.8%, shipped) |
+| Fusilier | `gunpowder/fusilier.x` | byte for byte | all 70 kept | `kneel_fire` (5 frames, 1080 ms loop, `loopFrom` 2), `square` (5 frames, 1140 ms loop, `loopFrom` 2) re-authored; `kneel_shot` (11 unique, 790 ms, frame 0 the stance's) and `kneel_shot_up45`/`_up70` (7 new frames each) new | the two re-authored clips' rows, the three new clips' rows | no failures (colour 8.59%, shipped core; 8.1% on a new frame; team 18.8%; HD pixels 0.999 of the reference) |
+| Toy Soldier | `gunpowder/fusilier@toy_soldier.x` | byte for byte | all 70 kept | as the Fusilier | (a skin uses its unit's entry) | the +2% pixel check fails against its unit, as before this job (below); colour 1.39%, team 18.0%; parity with the unit clean |
+| Carbineer | `industrial/carbineer.x` | byte for byte | all 76 kept | `kneel_fire` (4 frames, 760 ms loop, `loopFrom` 2: one new) re-authored; `kneel_shot` (all attack B's) and `kneel_shot_up45`/`_up70` (2 new frames each) new | re-authored and new rows only | no failures (colour 0.26%; team 19.1%; HD pixels 0.997) |
+| Iron Mantlet | `industrial/iron_mantlet.x` | byte for byte | all 38 kept (the four held `shield_lock` frames among them) | `shield_lock` re-authored: three lock frames before the held loop (1060 ms, `loopFrom` 3) | `shield_lock` rows re-authored | no failures (colour 0.32%; team 36.9%; HD pixels 0.998) |
+
+New frames are mapped to the shipped palette: at most 9-23/255 on any channel, on 4-16% of their pixels.
+`check_timing.mjs` against b1349a3: every clip's timing unchanged except the four re-authored pose clips
+(`fusilier.kneel_fire` 790 to 1080 ms, now a stance without an impact; `fusilier.square` 920 to 1140 ms;
+`carbineer.kneel_fire` 765 to 760 ms, now a stance; `iron_mantlet.shield_lock` 800 to 1060 ms, its 800 ms hold
+unchanged after the 260 ms lock); impact steps agree with `impactAt` everywhere and the aim data is well formed.
+
+**One recorded exception: the Toy Soldier's pixel check** (as drop 1's Woolly Tuskback). The pipeline checks a skin's
+HD sheet pixels against its unit's reference sheet. The shipped Toy Soldier is already 3.85% over the shipped Fusilier
+(his wind-up key), so any re-render of it fails the +2% check. This one is 0.4% under its own shipped sheet; its parity
+with the unit is clean (IoU min 0.936) and every other check passes. Installed with the pipeline's own
+`render_all.install` after the render. **Needs the coordinator's approval.**
+
+### Bytes (against b1349a3)
+
+| Sheet | PNG 1x | PNG HD | Decoded pixels 1x | Decoded pixels HD |
+|---|---|---|---|---|
+| `fusilier.x` | 205.4 to 270.3 KB (+64.9) | 573.0 to 813.0 KB (+240.0) | 0.88 to 1.18 M (+0.31 M) | 3.28 to 4.54 M (+1.26 M) |
+| `fusilier@toy_soldier.x` | 210.5 to 291.9 KB (+81.4) | 591.8 to 845.3 KB (+253.4) | 0.91 to 1.25 M (+0.33 M) | 3.44 to 4.67 M (+1.23 M) |
+| `voltigeurs.x` | 149.3 to 150.9 KB (+1.6) | 390.9 to 423.2 KB (+32.2) | 0.63 to 0.71 M (+0.09 M) | 2.35 to 2.62 M (+0.27 M) |
+| `carbineer.x` | 143.1 to 148.5 KB (+5.3) | 380.0 to 390.9 KB (+10.9) | 0.51 to 0.58 M (+0.07 M) | 1.91 to 2.12 M (+0.21 M) |
+| `iron_mantlet.x` | 72.7 to 76.1 KB (+3.5) | 203.1 to 199.0 KB (-4.1) | 0.28 to 0.31 M (+0.04 M) | 1.05 to 1.20 M (+0.15 M) |
+
+Of the Fusilier's, the aimed kneeling shots alone are +65 KB (1x) and +157 KB (HD) of PNG and +0.24 M / +0.91 M
+decoded pixels (about 1 MB and 3.65 MB RGBA); the Carbineer's cost little because they reuse attack B's aimed frames.
+The +2% check budgets aimed and pose frames apart (audit 6.5): every sheet's other pixels stay within 1.02 of the
+reference (0.997-1.002). No test caps an extras sheet's bytes; the memory governor plans with the regenerated table
+(`unitSheetPixels.gen.ts`). The damage bundles: Gunpowder 44.8 to 45.8 KB gzip, Industrial 54.1 to 54.5 KB gzip.
+
+### Industrial at game scale
+
+The same page and method (`S/d2-art/judge2.mjs`, `S/d2-art/judge2/`): the scripted `tunnel` and `firingLine` (its
+middle member is a Carbineer) scenes, and two real-sim scenes on `w1.industrial`: `r.art2ind`, an Iron Mantlet before
+three Carbineers against a charging Steam Golem and Coal Miners, and `r.art2cover`, two Iron Mantlets (a Shield Wall)
+before a Carbineer against two Carbineers and a Bomb Bowler.
+
+- **Carbineer.** The real sim forms the line (ids 2-4) and the front one kneels in and holds; under the wide hats the
+  kneel reads at once (the front hat a head lower, the carbine level under the others'). The enemy's line kneels the
+  same way. Its kneeling shot is attack B's kneeling shot, so its aim stays attack B's (-9.1 degrees drawn, as shipped).
+- **Iron Mantlet.** The lock reads: the dip, the SLAM low behind the plate with the yell and the dust, the rebound
+  into the held hunch, under the Shield Wall's pip. Before, the stance only sank a few pixels from the guard.
+- **Steam Golem `charge`.** Kept: the hull pitched into the run, the plume blowing on every step, the pennant streaming,
+  with the charge pip and VIEW's trail it reads against the upright walk.
+- **Sapper `burrow` and `surface`.** Kept: the dig (kneel, claw, head down, curl into the hole) and the breakout
+  (curled in the dirt, the burst, arms high, landing) read and fit `digMs` 1000 and `telegraphMs` 1500. The ghost
+  of its hidden walk over the first surfacing frames is gone (`CUT_IN_POSES`).
+- **Mammoth Matriarch `stomp_walk` (optional): not made.** Nothing plays it: Overrun's tell is the trampled troops'
+  tumble and dust, and the view sets no move pose for an overrunning troop. It is worth a clip only once VIEW plays
+  one; then a W1 re-render of her and the Frost Matriarch.
+
+## Scores (rubric 1-5: SS, MAT, SHD, OUT, READ, MOT)
+
+SS, MAT, SHD and OUT are the model's (a pose on the shipped rig changes none of them; judged on the new frames); READ
+and MOT judge the clip at game scale (the boards, the strips and the sigfx captures). Before = b1349a3.
+
+| Card | Clip | Before (mean) | After (mean) | Note |
+|---|---|---|---|---|
+| Fusilier (+ Toy Soldier) | `kneel_fire` | 3.8 3.7 3.7 3.8 2.0 2.5 (3.25): a one-shot shot the view looped as a stance | 3.8 3.7 3.7 3.8 4.0 3.8 (3.80) | kneel-in with a squash and dust, a level breathing aim; the front of a crowded line a head lower |
+| Fusilier (+ Toy Soldier) | `kneel_shot` (+ aimed) | (none: the standing attack stood him up every shot) | 3.8 3.7 3.7 3.8 4.0 4.0 (3.83) | shot, kick, cloud and reload all on the knee; flyers from the knee, the cloud staying up |
+| Fusilier (+ Toy Soldier) | `square` | 3.8 3.7 3.7 3.8 2.5 2.5 (3.33): a bayonet levelled at chest height, two frames | 3.8 3.7 3.7 3.8 4.0 3.8 (3.80) | a brace-in, then a low lunge, the bayonets a row of diagonals at the horse |
+| Voltigeurs | `hop_back` | (none: the leap arc alone) | 3.7 3.7 3.7 3.8 3.8 3.8 (3.75) | spring, tuck, landing crouch over the view's leap |
+| Carbineer | `kneel_fire`, `kneel_shot` (+ aimed) | 3.8 3.7 3.7 3.8 2.0 2.5 (3.25): a looped shot (its impact on the kick) | 3.8 3.7 3.7 3.8 4.0 3.8 (3.80) | attack B's kneel as a stance and a shot; the landing frame new |
+| Iron Mantlet | `shield_lock` | 3.7 3.7 3.7 3.8 3.0 3.0 (3.48) | 3.7 3.7 3.7 3.8 3.8 4.0 (3.78) | the lock (dip, slam, rebound) before the shipped hold |
+| Cuirassier, Wall Gunner, Steam Golem, Sapper | `charge`, `aim`, `charge`, `burrow`/`surface` | as shipped | unchanged | judged and kept |
+
+## Tests and checks
+
+- typecheck and eslint clean; `gen_unit_manifest.mjs --check` up to date; the sheet pixel table regenerated.
+- `tests/integrity`, `src/visuals` and `src/render`: green apart from two failures that are not this track's:
+  `tests/integrity/copyLint.test.ts` (eight content strings spell "Armoured"; this branch does not touch `src/i18n`
+  or `src/content`) and `src/render/showcase/test/signature.test.ts` "the stagger reels a view that has one once"
+  (the preview's stagger is called twice when the mapper also staggers; it fails the same with b1349a3's `atlas.ts`
+  and `atlasAim.ts`).
+  Under the machine's load (40+) some integrity files time out at their own limits; they pass alone.
+- `check_timing.mjs`: as above (only the re-authored pose clips).
+
+## Evidence (scratchpad `S/d2-art/`)
+
+- `judge/` and `judge2/`: the sigfx captures, phone and desktop (full frames at the beats; `*-run*.png` frame runs).
+- `evidence/gp_board.png`, `evidence/ind_board.png`, `evidence/ind2_board.png`: game-scale boards (1.83 px/lu, x2)
+  of the Firing Line, the kneeling shots, the Square beside Fusiliers not in it, the Square against the charge, the
+  hop, the Cuirassier and the Wall Gunner, the Carbineers' line and shots and the Iron Mantlet's lock.
+- `evidence/strips/final_*.png`: game-scale strips of every new and re-authored clip from the installed sheets.
+- `strips/`: the look-dev previews (including `fus_aim.png`, the -12 degree droop that led to the levelled aim).
+
+## Open
+
+1. The Toy Soldier's pixel-check exception (above) needs approval.
+2. **The Carbineer has no `square` clip.** In the real sim Carbineers form a Square against a charger
+   (`r.art2ind`, tick 148) and the view falls back to their guard. A `square` for the Carbineer (or a rule that keeps
+   the Firing Line's kneel) is for the coordinator to decide.
+3. `stomp_walk` waits for a view that plays it.
+4. VIEW: a Firing Line that turns into a Square changes pose with the 110 ms dissolve (kneel to the brace), as any
+   pose swap; fine at game scale.
