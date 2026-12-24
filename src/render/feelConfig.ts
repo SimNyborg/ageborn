@@ -216,6 +216,8 @@ export function validateFeelConfig(c: RenderFeelConfig): string[] {
     nonNeg(sig.formationShow?.afterMs, 'tuning.signatures.formationShow.afterMs');
     nonNeg(sig.formationShow?.lingerMs, 'tuning.signatures.formationShow.lingerMs');
     nonNeg(sig.warCryMuteMs, 'tuning.signatures.warCryMuteMs');
+    nonNeg(sig.warCryGapMs, 'tuning.signatures.warCryGapMs');
+    if (sig.warCryEnemyDb !== undefined && !(sig.warCryEnemyDb <= 0)) out.push('tuning.signatures.warCryEnemyDb must be 0 or below (the enemy\'s cry is never louder)');
     nonNeg(sig.hardenedFlash?.ms, 'tuning.signatures.hardenedFlash.ms');
     if (sig.weave && !(sig.weave.ms > 0 && sig.weave.ms <= 400)) out.push('tuning.signatures.weave.ms must be in (0, 400] (A18.17.1: a tell of at most about 400 ms)');
     if (sig.trailEveryMs !== undefined && !(sig.trailEveryMs >= 60)) out.push('tuning.signatures.trailEveryMs must be at least 60');

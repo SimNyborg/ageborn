@@ -95,14 +95,25 @@ describe('signatures: live content maps as before (A18.17.13, the release switch
 });
 
 describe('signatures: Momentum (A18.17.3)', () => {
-  it('a charge starts with dust and a whoosh and is kept as state until it ends', () => {
+  it('a charge starts with dust and its run-up and is kept as state until it ends', () => {
     const m = mapper();
     const out = run(m, [ev('charged', { id: 1, on: true })]);
     expect(fx(out)).toEqual(['fx.land_dust']);
-    expect(sounds(out)).toEqual(['swing_whoosh']);
+    expect(sounds(out)).toEqual(['charge_rise_stone']);
     expect(m.sig.charging.has(1)).toBe(true);
     run(m, [ev('charged', { id: 1, on: false })]);
     expect(m.sig.charging.has(1)).toBe(false);
+  });
+
+  it('a charge runs up in its age\'s sound: a beast in Stone, wheels in Bronze, hooves from the Medieval age on (F1-AUDIO)', () => {
+    const runUp = (card: string): string[] => {
+      const m = mapper();
+      m.tick = T;
+      return sounds(m.map([ev('charged', { id: 1, on: true })], () => ({ side: 0, card, x: 500 })));
+    };
+    expect(runUp('tuskback')).toEqual(['charge_rise_stone']);
+    expect(runUp('war_chariot')).toEqual(['charge_rise_bronze']);
+    expect(runUp('destrier_knight')).toEqual(['charge_rise']);
   });
 
   it('the charge swing\'s hit lands heavy: the impact, a hit-stop on both, a kick along the blow', () => {
@@ -139,7 +150,7 @@ describe('signatures: Cover and the Shield Wall (A18.17.3-5)', () => {
     expect(glance?.opts?.['dir']).toBe(1);
     expect(glance?.contact).toEqual({ dir: 1 });
     expect(glance?.opts?.['mat']).toBe(SIG_MAT_CODE.hide);
-    expect(sounds(out)).toContain('mat_wood');
+    expect(sounds(out)).toContain('shield_glance');
     const arc = pick(out, 'fx').find((f) => f.effectId === 'fx.cover_arc');
     expect(arc?.opts).toMatchObject({ dir: -1, length: 60, side: 1 });
     // a second glance 200 ms later: the glance again, no second arc
@@ -148,11 +159,13 @@ describe('signatures: Cover and the Shield Wall (A18.17.3-5)', () => {
     expect(fx(again)).not.toContain('fx.cover_arc');
   });
 
-  it('a Shield Wall\'s arc reaches its wall length; a bronze shield sounds as metal', () => {
+  it('a Shield Wall\'s arc reaches its wall length; a bronze shield shows as bronze and sounds the glance', () => {
     const out = run(mapper(), [ev('glanced', { id: 17, by: 16, sourceId: 9, kind: 'shieldWall', x: 660_000 })]);
     expect(pick(out, 'fx').find((f) => f.effectId === 'fx.cover_arc')?.opts?.['length']).toBe(100);
     expect(pick(out, 'fx').find((f) => f.effectId === 'fx.cover_glance')?.opts?.['mat']).toBe(SIG_MAT_CODE.bronze);
-    expect(sounds(out)).toContain('mat_armour');
+    // a glance is one sound on every shield (F1-AUDIO): not the Hardened clink, not a material hit
+    expect(sounds(out)).toContain('shield_glance');
+    expect(sounds(out)).not.toContain('armour_clink');
   });
 
   it('a shot the struck troop\'s own shield stopped shows at the shield, not as a body spark', () => {
@@ -173,7 +186,8 @@ describe('signatures: Hardened and Shatter (A18.17.3)', () => {
     const small = run(mapper(), [hit({ targetId: 5, sourceId: 2, sourceCard: 'pebbler', damage: 600 })]);
     expect(fx(small)).toContain('fx.hardened_clink');
     expect(fx(small)).not.toContain('fx.contact_spark');
-    expect(sounds(small)).toContain('mat_armour');
+    expect(sounds(small)).toContain('armour_clink');
+    expect(sounds(small)).not.toContain('mat_armour');
     // a pebble does not make the rhino flinch, nor flash white: its hide flashes grey (F1), as long as the feel says
     const flashes = pick(small, 'unitFlash').filter((f) => f.id === 5);
     expect(flashes).toEqual([{ a: 'unitFlash', id: 5, ms: 120, color: 0x9aa1a8 }]);
@@ -214,7 +228,9 @@ describe('signatures: Hardened and Shatter (A18.17.3)', () => {
     const onShield = run(mapper(), [hit({ targetId: 3, sourceId: 6, sourceCard: 'boulder_hurler', damage: 2000 })]);
     const s = pick(onShield, 'fx').find((f) => f.effectId === 'fx.shatter');
     expect(s?.opts).toMatchObject({ mat: SIG_MAT_CODE.hide, pop: 0 });
-    expect(sounds(onShield)).toContain('hit_armor_crack');
+    // its own crack (F1-AUDIO), not the Anti-heavy crack a x3 hit plays
+    expect(sounds(onShield)).toContain('shield_shatter');
+    expect(sounds(onShield)).not.toContain('hit_armor_crack');
     const onHide = run(mapper(), [hit({ targetId: 5, sourceId: 6, sourceCard: 'boulder_hurler', damage: 2000 })]);
     expect(fx(onHide)).toContain('fx.shatter');
     // a Shatter hit is never clinked off (it ignores Hardened)
@@ -303,11 +319,12 @@ describe('signatures: the stagger (F1, PLAN 10.3 F1-VIEW 1)', () => {
 });
 
 describe('signatures: Aimed Shot (A18.17.3)', () => {
-  it('an aim sounds its tone and is kept (the reticle and the sight line are the view\'s) until the shot leaves', () => {
+  it('an aim sounds the draw and is kept (the reticle and the sight line are the view\'s) until the shot leaves', () => {
     const m = mapper();
     const out = run(m, [ev('attackStarted', { id: 9, targetId: 2, windupTicks: 40, attackIndex: 0 })]);
     expect(fx(out)).not.toContain('fx.aim_line');
-    expect(sounds(out)).toContain('power_lock');
+    expect(sounds(out)).toContain('aim_draw');
+    expect(sounds(out)).not.toContain('power_lock');
     expect(m.sig.aims.get(9)).toEqual({ targetId: 2, tick: T, impactTick: T + 40 });
     run(m, [ev('projectileFired', { pid: 99, from: 9, targetId: 2, toX: 640_000, travelTicks: 6, visualId: 'proj.bolt' })], T + 40);
     expect(m.sig.aims.has(9)).toBe(false);
@@ -340,7 +357,8 @@ describe('signatures: War Cry (A18.17.3)', () => {
     const ring = pick(out, 'fx').find((f) => f.effectId === 'fx.war_cry_ring');
     expect(ring?.opts).toMatchObject({ variant: WAR_CRY_CODE.damage, radius: 200, side: 0 });
     expect(fx(out)).not.toContain('fx.roar_ring');
-    expect(sounds(out)).toContain('escalate_horn');
+    expect(sounds(out)).toContain('warcry_horn');
+    expect(sounds(out)).not.toContain('escalate_horn');
     const flash = signatureTuning(defaultFeelConfig).warCryFlash;
     expect(pick(out, 'unitFlash').filter((f) => f.color === flash.color).map((f) => f.id).sort()).toEqual([11, 7].sort());
     expect(pick(out, 'unitClip').some((c) => c.id === 10 && c.clip === 'ability')).toBe(true);
@@ -348,7 +366,7 @@ describe('signatures: War Cry (A18.17.3)', () => {
 });
 
 describe('signatures: a War Cry is not its crier\'s attack note (F1, review 9b)', () => {
-  /** The Herald as a crier (drop 1's Medieval War Cry): its attack note is the same fanfare as its cry's stand-in. */
+  /** The Herald as a crier (drop 1's Medieval War Cry): its attack note was its cry's stand-in until F1-AUDIO. */
   const heraldCries = (c: CompiledContent): CompiledContent => {
     const herald = c.units['herald'];
     const elk = c.units['elk_chieftain'];
@@ -363,8 +381,10 @@ describe('signatures: a War Cry is not its crier\'s attack note (F1, review 9b)'
     const muteTicks = Math.ceil(signatureTuning(defaultFeelConfig).warCryMuteMs / 50);
     // the note alone, before any cry
     expect(notes(run(m, [shot(1, T - 20)], T - 20))).toBe(1);
-    // the cry's tick: its fanfare (the stand-in) and no attack note with it
-    expect(notes(run(m, [ev('abilityUsed', { id: 12, ability: 'periodicShieldAura', x: 720_000 }), shot(2, T)]))).toBe(1);
+    // the cry's tick: its fanfare and no attack note with it
+    const cry = run(m, [ev('abilityUsed', { id: 12, ability: 'periodicShieldAura', x: 720_000 }), shot(2, T)]);
+    expect(notes(cry)).toBe(0);
+    expect(sounds(cry)).toContain('warcry_fanfare');
     expect(notes(run(m, [shot(3, T + muteTicks)], T + muteTicks))).toBe(0);
     expect(notes(run(m, [shot(4, T + muteTicks + 1)], T + muteTicks + 1))).toBe(1);
   });
@@ -375,6 +395,20 @@ describe('signatures: a War Cry is not its crier\'s attack note (F1, review 9b)'
     const swing = (id: number): boolean => pick(out, 'sound').some((x) => x.id === attackSfx(id));
     expect(swing(10)).toBe(false);
     expect(swing(11)).toBe(true);
+  });
+
+  it('a side\'s War Cries sound at most once per its gap (4 s), the enemy\'s softer; each still rings (F1-AUDIO, A13)', () => {
+    const t = signatureTuning(defaultFeelConfig);
+    expect(t.warCryGapMs).toBe(4000);
+    expect(t.warCryEnemyDb).toBe(-3);
+    const ours = pick(run(mapper(), [ev('abilityUsed', { id: 10, ability: 'periodicShieldAura', x: 470_000 })]), 'sound').find((x) => x.id === 'warcry_horn');
+    expect(ours?.gap).toEqual({ key: 'sig.warcry:0', gapMs: 4000 });
+    expect(ours?.volumeDb).toBeUndefined();
+    const out = run(mapper(heraldCries(DROP1)), [ev('abilityUsed', { id: 12, ability: 'periodicShieldAura', x: 720_000 })]);
+    const theirs = pick(out, 'sound').find((x) => x.id === 'warcry_fanfare');
+    expect(theirs?.gap).toEqual({ key: 'sig.warcry:1', gapMs: 4000 });
+    expect(theirs?.volumeDb).toBe(-3);
+    expect(fx(out)).toContain('fx.war_cry_ring');
   });
 });
 
@@ -390,7 +424,7 @@ describe('signatures: Raider and Plunder (A18.17.3, A18.17.12)', () => {
     const out = run(m, [ev('raidPast', { id: 13, pastId: 4, x: 690_000 })]);
     const t = pick(out, 'fx').find((f) => f.effectId === 'fx.raider_trail');
     expect(t?.follow).toBe(true);
-    expect(sounds(out)).toEqual(['swing_whoosh']);
+    expect(sounds(out)).toEqual(['raid_dash']);
     expect(m.sig.weaves.get(13)).toEqual({ tick: T, pastId: 4 });
   });
 
@@ -399,9 +433,12 @@ describe('signatures: Raider and Plunder (A18.17.3, A18.17.12)', () => {
     expect(fx(ours)).toContain('fx.plunder_coins');
     expect(pick(ours, 'fxFly')).toHaveLength(1);
     expect(pick(ours, 'number').find((n) => n.kind === 'gold')?.value).toBe(3);
+    expect(sounds(ours)).toEqual(['plunder_coins']);
     const theirs = run(mapper(), [ev('plundered', { id: 4, from: 0, gold: 3 })]);
     expect(fx(theirs)).toContain('fx.plunder_coins');
     expect(pick(theirs, 'fxFly')).toHaveLength(0);
+    // gold leaving us does not sound like gold arriving (F1-AUDIO): their raider plays the loss cue
+    expect(sounds(theirs)).toEqual(['plunder_loss']);
   });
 });
 
@@ -409,7 +446,8 @@ describe('signatures: formations and the testudo (A18.17.5, A18.17.6)', () => {
   it('a formation that forms is kept with its members front first, locks with a clack, and goes when it breaks', () => {
     const m = mapper();
     const out = run(m, [ev('formed', { side: 1, kind: 'shieldWall', ids: [3, 16] })]);
-    expect(sounds(out)).toContain('stance_hold');
+    expect(sounds(out)).toContain('shield_lock');
+    expect(sounds(out)).not.toContain('stance_hold');
     expect([...m.sig.formations.values()].map((f) => ({ kind: f.kind, ids: f.ids }))).toEqual([{ kind: 'shieldWall', ids: [3, 16] }]);
     expect(m.sig.formationOf(16)?.kind).toBe('shieldWall');
     run(m, [ev('unformed', { side: 1, kind: 'shieldWall', ids: [3, 16] })]);
@@ -425,7 +463,7 @@ describe('signatures: formations and the testudo (A18.17.5, A18.17.6)', () => {
     expect([...m.sig.formations.values()].map((f) => f.ids)).toEqual([[3, 16, 17]]);
     // the same formation (its band and glyph stay), no second clack or dust
     expect([...m.sig.formations.keys()]).toEqual(key);
-    expect(sounds(again)).not.toContain('stance_hold');
+    expect(sounds(again)).not.toContain('shield_lock');
     expect(fx(again)).not.toContain('fx.land_dust');
     run(m, [ev('died', { id: 16, side: 1, card: 'shield_bearer', killerId: 1, killerCard: 'tuskback', killerKind: 'unit', killerSide: 0, bountyGold: 0, bountyXp: 0, x: 610_000 })]);
     expect([...m.sig.formations.values()].map((f) => f.ids)).toEqual([[3, 17]]);
@@ -436,11 +474,11 @@ describe('signatures: formations and the testudo (A18.17.5, A18.17.6)', () => {
     run(m, [ev('formed', { side: 1, kind: 'shieldWall', ids: [3, 16] }, T)], T);
     run(m, [ev('unformed', { side: 1, kind: 'shieldWall', ids: [3, 16] }, T + 10)], T + 10);
     const soon = run(m, [ev('formed', { side: 1, kind: 'shieldWall', ids: [3, 16] }, T + 14)], T + 14);
-    expect(sounds(soon)).not.toContain('stance_hold');
+    expect(sounds(soon)).not.toContain('shield_lock');
     expect(m.sig.formations.size).toBe(1);
     run(m, [ev('unformed', { side: 1, kind: 'shieldWall', ids: [3, 16] }, T + 20)], T + 20);
     const later = run(m, [ev('formed', { side: 1, kind: 'shieldWall', ids: [3, 16] }, T + 60)], T + 60);
-    expect(sounds(later)).toContain('stance_hold');
+    expect(sounds(later)).toContain('shield_lock');
   });
 
   it('a troop that leaves a formation leaves it alone; the formation ends when fewer than two are left', () => {
@@ -486,9 +524,10 @@ describe('signatures: formations and the testudo (A18.17.5, A18.17.6)', () => {
       [14, 0],
     ]);
     expect(m.sig.testudo.get(14)?.phase).toBe('closing');
+    expect(sounds(lock)).toContain('legion_lock');
     run(m, [ev('testudo', { id: 14, phase: 'closed' })], T + 8);
     const brk = run(m, [ev('testudo', { id: 14, phase: 'opening' })], T + 40);
-    expect(sounds(brk)).toContain('swing_whoosh');
+    expect(sounds(brk)).toContain('legion_break');
     // a stun drops a closed shell open at once: the break plays too
     run(m, [ev('testudo', { id: 15, phase: 'closed' })], T + 8);
     const drop = run(m, [ev('testudo', { id: 15, phase: 'open' })], T + 50);

@@ -1,0 +1,16 @@
+{
+  "run": "Signatures drop 1, release-size gate run 1 (DESIGN A18.17.14, PLAN 10.5, tools/gates/README.md 'Release run 1: five machines')",
+  "commit": "8b1e0413b8c53b5159d70afa23186aca9ba6e0ba",
+  "note": "Read this file with `git show FETCH_HEAD:tools/gates/release-run-1.json`: the measured commit is this file's parent, so the file is not in its checkout. Follow the README's shard commands exactly, with the env below exported for the list, the tiny check and the run.",
+  "env": { "GATES_EXCEPT": "legion,testudo,mono_legion,legion_screen,legion_push" },
+  "workers": 4,
+  "shards": {
+    "1": "^(g1\\.(stone|bronze)\\.|g7\\.exploits\\.short\\.a$)",
+    "2": "^(duels$|g1\\.medieval\\.|g1p\\.)",
+    "3": "^(g6\\.|sigrows$)",
+    "4": "^(g5\\.|g7\\.mirror\\.|g7\\.exploits\\.[a-z]+\\.b$|g7\\.lane$|g7\\.forts\\.)",
+    "5": "^(g7\\.exploits\\.standard\\.a$|live\\.)"
+  },
+  "shard5_appends": "bench (run last, alone on the machine)",
+  "results": "push reports/sig1-release and reports/sig1-release-live (git add -f; mkdir -p both first) to your own branch gates-rel-<N>"
+}

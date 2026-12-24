@@ -16,6 +16,7 @@ import { PATCH_ENV, patchedGameContent } from '../lib/patch';
 import { baselinePlan } from '../lib/plans';
 import { runJobs } from '../lib/runner';
 import type { Estimate } from '../lib/stats';
+import { estimateWithinCheck } from '../report';
 import { SIGNATURES_ENV, dropContent, dropParams, dropReportDir, dropTitle, isDropRun, parseDrop, setSignatureDrop, signatureDrop } from '../lib/signatures';
 import { COMMAND_FLAGS, HELP, main } from '../sim-cli';
 
@@ -179,16 +180,33 @@ describe("G1's live rows (A18.17.14, the lead's reading of 2026-12-21)", () => {
   const metric = 'Win-rate delta, x';
 
   it('passes a card within the bound of 0, or of its live row; a card the live content lacks is held to 0', () => {
-    expect(g1Check('x', metric, est(1, 4), { delta: est(-20, 4), diff: est(21, 3) }, 6)).toMatchObject({ id: 'card.x', verdict: 'pass', note: 'within the bound of 0' });
+    expect(g1Check('x', metric, est(1, 4), { delta: est(-20, 4), diff: est(21, 3) }, 6)).toMatchObject({ id: 'card.x', verdict: 'pass', note: 'passes against 0' });
     const vsLive = g1Check('x', metric, est(25, 4), { delta: est(23, 4), diff: est(2, 3) }, 6);
-    expect(vsLive).toMatchObject({ id: 'card.x', verdict: 'pass', note: 'within the bound of its live row' });
+    expect(vsLive).toMatchObject({ id: 'card.x', verdict: 'pass', note: 'passes against its live row' });
     expect(vsLive.value).toContain('live 23.0');
     expect(vsLive.value).toContain('drop − live 2.0');
+    expect(vsLive.target).toContain('estimate within ±6 points and its 95% CI within ±12');
     expect(g1Check('x', metric, est(25, 4), { delta: est(5, 4), diff: est(20, 3) }, 6).verdict).toBe('fail');
-    const held = g1Check('legion', metric, est(4, 5), null, 6);
+    const held = g1Check('legion', metric, est(8, 5), null, 6);
     expect(held.verdict).toBe('fail');
     expect(held.note).toContain('held to 0');
     expect(g1Check('legion', metric, est(1, 4), null, 6).verdict).toBe('pass');
+  });
+
+  it('judges each reading on the estimate, with its 95% CI within twice the bound (the lead\'s rule of 2026-12-23)', () => {
+    // inside the bound with a CI inside twice the bound: a pass, though the CI reaches past the bound
+    expect(estimateWithinCheck('c', 'm', est(-0.8, 6.4), 6)).toMatchObject({ verdict: 'pass' });
+    expect(estimateWithinCheck('c', 'm', est(2.9, 2.9), 3)).toMatchObject({ verdict: 'pass', target: 'estimate within ±3 points and its 95% CI within ±6' });
+    // the estimate outside: a fail, however narrow the CI
+    expect(estimateWithinCheck('c', 'm', est(-8.2, 2.8), 3).verdict).toBe('fail');
+    expect(estimateWithinCheck('c', 'm', est(3.1, 0.5), 3).verdict).toBe('fail');
+    // the estimate inside but the CI past twice the bound: an undersized run fails, and says so
+    const wide = estimateWithinCheck('c', 'm', est(1, 5.5), 3);
+    expect(wide.verdict).toBe('fail');
+    expect(wide.note).toContain('CI wider than ±6');
+    // both readings of a card follow the rule: the live reading passes a card whose CI against 0 is too wide
+    expect(g1Check('x', metric, est(5, 8), { delta: est(4, 8), diff: est(1, 10) }, 6)).toMatchObject({ verdict: 'pass', note: 'passes against its live row' });
+    expect(g1Check('x', metric, est(5, 8), { delta: est(4, 8), diff: est(1, 13) }, 6)).toMatchObject({ verdict: 'fail' });
   });
 
   it("pairs the drop row with the live row by seed (a seed without its pair is left out)", () => {

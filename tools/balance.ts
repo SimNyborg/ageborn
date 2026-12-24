@@ -38,6 +38,7 @@ import { meanDiff, median, pairedDelta, proportion, quantile, shareWithin, type 
 import {
   ciWithinCheck,
   crashCheck,
+  estimateWithinCheck,
   fmtClock,
   fmtEstimate,
   fmtNum,
@@ -552,21 +553,28 @@ export function situationalDelta(test: readonly JobResult[], ctrl: readonly JobR
 }
 
 /**
- * G1's check of a changed card (DESIGN A18.17.14, the lead's reading of 2026-12-21): the card passes when its row's 95%
- * CI lies within ±bound of 0, or the paired difference from its live row does; both rows are reported.
+ * G1's check of a changed card (DESIGN A18.17.14: the lead's reading of 2026-12-21 and judging rule of 2026-12-23).
+ * Each of its two readings, the row against 0 and the paired difference from its live row, passes when its estimate
+ * lies within ±bound and its 95% CI within ±2 × bound (`estimateWithinCheck`); the card passes when either does. A
+ * card the live content lacks (the Legion) has only the first reading. Both rows and the difference are reported.
  */
 export function g1Check(card: string, metric: string, delta: Estimate, live: { delta: Estimate; diff: Estimate } | null, bound: number): Check {
-  const vs0 = ciWithinCheck(`card.${card}`, metric, delta, bound);
-  if (!live) return { ...vs0, note: [vs0.note, 'not on the live content: held to 0'].filter((x) => x).join('; ') };
-  const vsLive = ciWithinCheck(`card.${card}.vsLive`, metric, live.diff, bound);
+  const vs0 = estimateWithinCheck(`card.${card}`, metric, delta, bound);
+  const clauses = `estimate within ±${bound} points and its 95% CI within ±${2 * bound}`;
+  if (!live) {
+    return { ...vs0, target: `${clauses}, of 0 (not on the live content: held to 0)`, note: [vs0.note, 'not on the live content: held to 0'].filter((x) => x).join('; ') };
+  }
+  const vsLive = estimateWithinCheck(`card.${card}.vsLive`, metric, live.diff, bound);
   const pass = vs0.verdict === 'pass' || vsLive.verdict === 'pass';
+  const why = vs0.verdict === 'pass' ? 'passes against 0' : 'passes against its live row';
+  const notes = [vs0.note && `against 0: ${vs0.note}`, vsLive.note && `drop − live: ${vsLive.note}`].filter((x) => x);
   return {
     id: `card.${card}`,
     metric,
-    target: `95% CI within ±${bound} points of 0, or of its live row (paired seeds)`,
+    target: `${clauses}, of 0 or of its live row (paired seeds)`,
     value: `${fmtEstimate(delta, 1, ' pts')}; live ${fmtEstimate(live.delta, 1, ' pts')}; drop − live ${fmtEstimate(live.diff, 1, ' pts')}`,
     verdict: pass ? 'pass' : 'fail',
-    ...(pass ? { note: vs0.verdict === 'pass' ? 'within the bound of 0' : 'within the bound of its live row' } : vs0.note || vsLive.note ? { note: [vs0.note, vsLive.note && `drop − live: ${vsLive.note}`].filter((x) => x).join('; ') } : {}),
+    ...(pass ? { note: why } : notes.length > 0 ? { note: notes.join('; ') } : {}),
   };
 }
 

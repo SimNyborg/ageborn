@@ -4,10 +4,11 @@ Reads the recipe (`test_batch.json`, "sfx") and the takes folder(s) `fetch.py` f
 24-bit WAV per variant to `<out>/<id>.<k>.wav` plus `<out>/index.json` with the numbers. Per variant, as the
 in-house renderer does (`tools/audio/sfx/render_sfx.py`):
 
-1. the take (or a mix of `layers`, each with its own high pass, playback rate and gain) summed to mono;
+1. the take (or a mix of `layers`, each with its own window of the take, high pass, low pass, playback rate or
+   `semitones`, gain, start `at` (ms) and length `max_s`) summed to mono;
 2. a 4th-order high pass at the id's `hp`, then the recipe's `eq` (an ffmpeg filter string);
 3. trimmed: from 3 ms before the onset (with a 2 ms fade in) to where it falls 50 dB under its loudest 5 ms block,
-   at most `max_s`, with a 20 ms fade out;
+   at most `max_s`, with a 20 ms fade out (`fade_s` for a take the model cut off while it still sounded);
 4. the 2-5 kHz harshness dip when one 1/3 octave sticks out more than 6 dB above the median;
 5. the phone-speaker check: while it loses more than `phone_gap` LU (default -4) through the 350 Hz-12 kHz model,
    the lows are lowered in 3 dB steps (at most 12 dB);
@@ -42,17 +43,34 @@ def hp_chain(hz: float) -> str:
 
 
 def load_layer(dirs: list[Path], layer: dict) -> np.ndarray:
+    """One layer, from its onset: `from_ms`/`to_ms` (a window of the take), `rate` (or `semitones`, a varispeed: the
+    pitch and the length change together), `hp`/`lp` (Hz), `gain` (dB), `max_s` (cut with a 10 ms fade) and `at`
+    (ms of silence before it)."""
     x = A.mono(A.decode(find_take(dirs, layer["take"])))
-    rate = float(layer.get("rate", 1.0))
+    # a window of the take (ms, before the rate change): a part to level on its own, such as a quiet creak
+    lo, hi = int(float(layer.get("from_ms", 0)) / 1000 * A.SR), layer.get("to_ms")
+    x = x[lo : int(float(hi) / 1000 * A.SR) if hi is not None else len(x)]
+    rate = float(layer.get("rate", 2 ** (float(layer.get("semitones", 0.0)) / 12)))
     filters = []
     if rate != 1.0:
-        filters.append(f"asetrate={int(A.SR * rate)},aresample={A.SR}")
+        filters.append(f"asetrate={int(round(A.SR * rate))},aresample={A.SR}")
     if layer.get("hp"):
         filters.append(hp_chain(layer["hp"]))
+    if layer.get("lp"):
+        filters.append(f"lowpass=f={layer['lp']}:poles=2,lowpass=f={layer['lp']}:poles=2")
     if filters:
         x = A.filt(x, ",".join(filters))
     on = onset(x)
     x = x[max(0, on - int(0.003 * A.SR)) :]
+    if layer.get("max_s"):
+        n = min(len(x), int(float(layer["max_s"]) * A.SR))
+        x = x[:n].copy()
+        fo = min(int(0.01 * A.SR), n // 2)
+        if fo > 0:
+            x[-fo:] *= np.cos(np.linspace(0, np.pi / 2, fo)) ** 2
+    pad = int(float(layer.get("at", 0.0)) / 1000 * A.SR)
+    if pad > 0:
+        x = np.concatenate([np.zeros(pad), x])
     return x * 10 ** (float(layer.get("gain", 0.0)) / 20)
 
 
@@ -61,7 +79,7 @@ def onset(x: np.ndarray) -> int:
     return int(np.argmax(env > float(np.max(env)) - 40)) * int(0.001 * A.SR)
 
 
-def trim(x: np.ndarray, max_s: float) -> np.ndarray:
+def trim(x: np.ndarray, max_s: float, fade_s: float = 0.02) -> np.ndarray:
     on = onset(x)
     start = max(0, on - int(0.003 * A.SR))
     x = x[start:]
@@ -70,7 +88,7 @@ def trim(x: np.ndarray, max_s: float) -> np.ndarray:
     end = (int(above[-1]) + 1) * int(0.005 * A.SR) if len(above) else len(x)
     end = min(end, int(max_s * A.SR), len(x))
     x = x[:end].copy()
-    fi, fo = int(0.002 * A.SR), min(int(0.02 * A.SR), len(x) // 2)
+    fi, fo = int(0.002 * A.SR), min(int(fade_s * A.SR), len(x) // 2)
     x[:fi] *= np.linspace(0, 1, fi)
     if fo > 0:
         x[-fo:] *= np.cos(np.linspace(0, np.pi / 2, fo)) ** 2
@@ -118,7 +136,7 @@ def master_variant(dirs: list[Path], spec: dict, var: dict | str) -> tuple[np.nd
     if spec.get("eq"):
         chain.append(spec["eq"])
     x = A.filt(x, ",".join(chain))
-    x = trim(x, float(spec.get("max_s", 1.0)))
+    x = trim(x, float(spec.get("max_s", 1.0)), float(spec.get("fade_s", 0.02)))
     x, dip = tame_presence(x)
     x, cut = fit_phone(x, float(spec.get("phone_gap", -4.0)))
     x = loudness_to(x, float(spec["target"]), float(spec.get("ceiling", -1.5)))
@@ -156,7 +174,7 @@ def main(argv: list[str] | None = None) -> int:
             x, info = master_variant(args.takes, spec, var)
             A.encode_wav(args.out / f"{sid}.{k}.wav", x)
             rows.append(info)
-            print(f"{sid:13s} v{k} {info['seconds']:5.3f}s L200 {info['max200']:6.1f} tp {info['true_peak']:5.1f} phone {info['phone_gap']:5.1f} dip {info['presence_dip_db']:3.1f} lowcut {info['low_cut_db']:4.0f} cen {info['centroid']:5d}")
+            print(f"{sid:18s} v{k} {info['seconds']:5.3f}s L200 {info['max200']:6.1f} tp {info['true_peak']:5.1f} phone {info['phone_gap']:5.1f} dip {info['presence_dip_db']:3.1f} lowcut {info['low_cut_db']:4.0f} cen {info['centroid']:5d}")
         index[sid] = {"target": spec["target"], "ceiling": spec.get("ceiling", -1.5), "variants": rows}
     index_file.write_text(json.dumps(index, indent=1, sort_keys=True))
     return 0
