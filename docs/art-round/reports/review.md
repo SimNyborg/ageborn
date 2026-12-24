@@ -3698,6 +3698,68 @@ software-GL browsers, a weak phone): a second quiet window measures 12x and 20x 
 visibility path (live.spec's way: hidden, then visible with the wall clock moved on 8 s; the first window's hidden tab
 used the dev hook `live.dev.away`, which the two builds treat differently, so it is not counted).
 
+### 2. POLISH's jobs 7 and 8: one art family, the last stock names, job 8's asks
+
+What I judged:
+- **The capsule openings.** My own runs on the capsule bench, round 8, stepped in virtual time so the timing is the
+  game's (`bin/capsule10.mjs`, `item2/capsule/`, contact sheets `item2/sheet_*.jpg`):
+  - a first-time Legendary at 1280 x 720 and a NEW Epic at both sizes, at 10 fps;
+  - the openings of C5a (below).
+- **POLISH's own recordings** of every tier's climb at both sizes, 20 fps, made after its last capsule commit (c5bbf0c)
+  on the same code (`S/polish/shots7/after/capsule/`), and its before/after boards per tier (`S/polish/boards7/`).
+- **The power cards** at the Army tile's 84 px (`S/polish/boards7/power-cards-84px.png`), in the HUD's round button
+  (`p7_battle-power-button-phone.jpg`), and in the gallery (C6).
+- **Job 8's boards** (`S/polish/boards8/`) and the strings diff live -> round 8.
+
+**The capsule stage: calmer, and the peaks are now the peaks.**
+- Before the burst the stage is a spotlight, the drum and the hammer: no rays behind the drum and none in the fan.
+  - The strike's flash is small and round; the burst is a white core in the tier's colour; the embers are sparse.
+  - The one loud moment before the burst is the climb's own flash: a full-screen teal wash as the drum turns Jade (3.8 s
+    in the Legendary run). It is the climb's signal, kept on purpose.
+- The rarity bursts carry the opening.
+  - The Epic: a purple glow with streaks and shards where the lightning was, then the NEW EPIC mini-walkout.
+  - The Legendary: the gold card back, the room darkening, the silhouette in the spotlight, the walkout on its stage,
+    LEGENDARY and the confetti.
+- Timing at game speed:
+  - The NEW Epic Silver capsule (4 cards) reaches its summary at 16.3 s on the phone and 18.3 s on the desktop.
+  - The first-time Legendary (6 cards, the full walkout, unskippable by design) takes 29 s and more.
+  - Both have Skip and "Hold to fast-forward" throughout.
+- POLISH's boards show the same, before against after, at every tier: the rays, the Gold shafts, the Epic lightning and
+  the star flares are gone, and the burst and the rarity bursts are kept.
+
+**The power cards (T-R4).**
+- At 84 px each card now shows its own power landing: the meteors, the tar, the vines, the stampede, the wave, Zeus's
+  bolts, the bell, the decree, the zeppelin, the tank, the drone swarm. This is a clear step from the medallions, and
+  they sit beside the troop portraits on the same age plates.
+- In the HUD's round button the effect still reads while greyed, behind the countdown.
+- Weak at 84 px:
+  - Hunt Cry: a pale fan on a pale plate.
+  - Caltrops: small spikes at the foot of an empty card.
+  - Cannon Salute, Smoke Screen and Sandstorm: clouds.
+  - Gun Line: white streaks.
+  - Pulsar Pulse: rings.
+- Two more nits:
+  - Nano Mesh carries a big four-point glint over its dome. That is the kind of light job 7 took off the capsule stage
+    (ART-8). The two sniper cards' scope glints have a reason; this one has none.
+  - 18 cards share one impact kit (X-3, as POLISH says).
+
+**Copy (T-C1, T-C8).**
+- The seven Cosmic levels each have a reason: Moon Customs, Tin Can Alley, Sea of Showers, Tempest's Countdown,
+  Ticker-Tape Parade, Early Bird and Square Peg.
+- The Commanders are names of their age with jobs of its world: Burr Flintknapper, Hester Powdermonkey, Ethel
+  Boilerstoker, Gus Moonduster.
+- No "!" except at peaks, no em dash, and "Muskets" is gone from the strings.
+- Nit: "Early Bird" (a Cosmic level) and "Early Riser" (the Aeon base flag, renamed in this round) are one idiom twice.
+
+**Job 8's asks.**
+- S2-1 (the Gunpowder age's two names) is fixed. The short form is "Gunpowder" everywhere, and at 1280 x 720 the
+  Army's header fits it, its mark under the arrow as before (`army-ages-desktop-zoom.png`).
+- S2-2 (no class mark on the phone's In battle tiles) is fixed: a spare corner glyph shows where the screen hides the
+  class word, on the Army's slots and the Result's MVP (`army-slots-phone-zoom.png`, `result-mvp.png`).
+- Nits 2, 3, 4, 5 and 7 are fixed.
+  - Nit 1 (four stock names) is the owner's call.
+  - Nit 6 (the names at 800 x 360) is now part of the Q5 tray fix (item 3).
+
 ### 3. FACES: Industrial, Modern, Future and Cosmic, the Q5 stills
 
 What I judged:
@@ -3862,3 +3924,31 @@ setting forced, the CPU throttled 4x for 20 s once the battle runs, live and rou
 
 No scene costs a phone more: round 8 is level or faster in nine pairs of twelve, and the three that are slower (Viaduct
 Gorge High, Smoke Mountain Lite, Monsoon River Lite) are inside the run-to-run spread the faster pairs show.
+
+**At game scale** (WORLD-D's pairs in battle, High, both sizes; my boards per age):
+- **Across all 24:**
+  - The sun's rays are gone (a stock tell).
+  - The haze is a third lower, so the far layers carry their colour.
+  - The pale seam column no longer draws when both halves show the same scene.
+  - The flocks fly inside a phone's view.
+  - Each scene has a landmark per half and a near piece that overlaps the far strip. That gives the depth the strips
+    lacked, and the three scenes of an age no longer share one layout.
+- **Future:**
+  - The white-on-white is fixed in the cities: slate glass and sandstone, with the robots a value step over them.
+    Spire City's arch now stands against the sky.
+  - Terraformed Gardens stays the palest scene of the game (sky, hills and lawn). Its robots stand on the same pale
+    paving as live.
+- **Cosmic:** job 7's last stock motif, the hex-and-zigzag deck strip, is gone (a dark basalt band with cracks), and
+  the mesas are bigger and darker.
+- **One tree for six ages.** The same flat-topped tree (a bare trunk under an umbrella crown) is the near piece in Sabre
+  Savanna, Hill Temples, the Misty Moor, the Gunpowder coast, the Viaduct Gorge and City Skyline
+  (`item4/boards/umbrella_trees_desktop.jpg`).
+  - It is right in the savanna (an acacia) and passes as a stone pine on the two Mediterranean scenes.
+  - On the moor and in the pine gorge it could be a wind-bent tree or an old Scots pine, but it has the same
+    silhouette, size and crown everywhere, so across the set it reads as one stamp (X-3; rules 2 and 11).
+- **Lite**: (C2 and C3, pending.)
+
+**Verdict, item 4: can ship** (frame time and the look; Lite pending). Asks: 0 S1, 0 S2, 2 nits:
+1. Give the Misty Moor and the Viaduct Gorge their own near tree (a wind-bent hawthorn; a Scots pine with its orange
+   trunk and broken crown), and vary the crown elsewhere.
+2. Terraformed Gardens: a value step on the lawn or the paving behind the robots, as Spire City got.
