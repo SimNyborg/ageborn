@@ -8,7 +8,12 @@ POLISH's (8fa0b90, 244aab5, e834bf4):
   through `dropPortrait`;
 - each tile is watched for one zone at a time, on observers shared per scroller.
 
-The game's Collection, 300 px/s to the end and back to the top: no tile without its art at 844 x 390 on 3x or at
+Since b7effa3 the UI side is behind `LIST_PORTRAITS_LAZY` (`portraitPx.ts`), off until the provider's preview sheet:
+REVIEW's R3 found the lazy list worse than R2 on a 4x-slow CPU. With it off, the UI keeps every portrait as in R2, and
+the provider's own bound holds.
+
+The game's Collection with the UI side on, 300 px/s to the end and back to the top: no tile without its art at
+844 x 390 on 3x or at
 1280 x 720 on 2x. The provider holds 5.1 MB, where it held 24.0 MB. The page's string memory is 78.6 MB, where it was
 97.3 MB. That memory is the data URLs: CDP's `backingStorageSize`. `usedSize`, the heap SIG-ART read, never counts
 them. The final numbers are in POLISH's report, section 15.

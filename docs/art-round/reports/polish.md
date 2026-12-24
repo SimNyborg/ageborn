@@ -1167,6 +1167,30 @@ make this case worse than R2:
 The preview sheet removes nearly all of that drawing, so the follow-up that switches the tiles to it is the fix.
 Without it, the list could start no far previews while it scrolls. That was not tried here.
 
+**Behind one switch, off** (b7effa3). REVIEW's R3 verdict: the lazy path is an S1 on slow phones until the preview
+sheet ships, and everything else in job 11 ships. `LIST_PORTRAITS_LAZY` in `portraitPx.ts` now holds the whole lazy
+path: CardArt's near-the-view asks, its release of far full sizes, and the UI caches' byte bounds. It is off, so every
+card tile asks for its full size as it mounts and the UI keeps every portrait, as in R2. The off state was checked
+against R2 on the game's Collection, 844 x 390 on 3x, 300 px/s down from the first portrait and back (one run each,
+`S/polish/logs/j11-off.log`):
+
+| | x4: b7effa3 | x4: R2 (a4d632b) | x1: b7effa3 | x1: R2 |
+|---|---|---|---|---|
+| first portrait after the album tap (all 272 drawn by then) | 13.3 s | 14.9 s | 1.70 s | 1.43 s |
+| down: fps, bare frames | 22.7, 0 | 15.8, 0 | 55.2, 0 | 55.0, 0 |
+| back: fps, bare frames | 17.3, 0 | 17.7, 0 | 55.6, 0 | 55.5, 0 |
+| strings after the round trip | 95.8 MB | 95.8 MB | 95.6 MB | 95.6 MB |
+
+The x4 opening took 13-15 s in this run, where R2's took 4.3 s in the slow-phone run above; in this run the two builds
+match each other.
+
+**The ship gate for the lazy path** (REVIEW), with the tiles on the preview sheet and the switch on:
+- at 4x CPU and 844 x 390 on 3x, a 300 px/s scroll started as the list appears shows no bare tile (previews count) at
+  about 10 fps or more;
+- the list appears no later than R2's (4.3 s);
+- the CPU x1 numbers hold.
+The evidence is one `quiet.sh` run of `S/polish/tools/slow4b_r3.sh` (three builds) and `S/polish/tools/ship_x1.sh`.
+
 **SIG-ART's decode, tried and not shipping** (`portrait-decode` d6fd8c7, merged in scratch onto 020ce88; `quiet.sh`
 at load 0.3-1.8; `S/polish/tools/final_r3.sh`, log `S/polish/logs/j11-final-r3-d6fd.log`). At CPU x1 it brought every
 preview in about a second after the first portrait. At 4x CPU, SIG-ART measured REVIEW's case going from 22 frames with

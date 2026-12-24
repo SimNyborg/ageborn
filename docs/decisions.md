@@ -4106,6 +4106,15 @@ The orchestrator's job 11 (follow-ups for the release after R2). Report: `docs/a
   - R2, which drew every portrait before showing the first, scrolls at 13 fps;
   - the UI's bound changes nothing on the way down.
   The preview sheet is the fix (a list's previews then cost two decodes in all).
+- **The Collection's lazy portraits are behind one switch, off** (`LIST_PORTRAITS_LAZY` in `portraitPx.ts`; REVIEW's
+  R3 S1). Off, every card tile asks for its full size as it mounts and the UI keeps every portrait, as in R2, on every
+  device. The lazy path, the UI's byte bounds and the S2 work stay in the code. The switch turns on once the tiles use
+  the provider's preview sheet and REVIEW's ship gate passes:
+  - at 4x CPU and 844 x 390 on 3x, a 300 px/s scroll started as the list appears shows no bare tile at about 10 fps
+    or more;
+  - the list appears no later than R2's;
+  - the CPU x1 numbers hold.
+  The rest of job 11 ships.
 - **The UI's portraits within byte bounds** (REVIEW's R3 S2, on SIG-ART's provider bound, e48d388):
   - the kit's caches are bounded by size: full sizes 8 MB, previews 4 MB apart, so a run of full sizes never pushes
     them out, and the latest of each picture 4 MB;
