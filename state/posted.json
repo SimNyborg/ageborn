@@ -1171,6 +1171,21 @@
    "pillar": "devlog",
    "hook": "batch2 story",
    "trial": false
+  },
+  {
+   "id": "18020879753764124",
+   "permalink": "https://www.instagram.com/reel/DhVG3L2tosz/",
+   "timestamp": "2026-12-24T11:35:08+0000",
+   "name": "dv40-christmas-eve-twist",
+   "kind": "reel",
+   "pillar": "devlog",
+   "hook": "batch2 xmas",
+   "trial": false,
+   "length_s": 24.3,
+   "format": "devlog",
+   "hook_type": "twist",
+   "experiment": "batch2-variety-xmas",
+   "arm": "devlog"
   }
  ]
 }

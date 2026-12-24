@@ -6,13 +6,6 @@
     "experiment": "indie-angle",
     "arm": "devlog"
   },
-  "dv40-christmas-eve-twist": {
-    "length_s": 24.3,
-    "format": "devlog",
-    "hook_type": "twist",
-    "experiment": "batch2-variety-xmas",
-    "arm": "devlog"
-  },
   "dv41-eight-giants-for-christmas": {
     "length_s": 27.0,
     "format": "devlog",
