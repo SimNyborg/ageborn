@@ -1928,8 +1928,11 @@ def _ht_cliff_isle(pt, x, y, sz, seed):
     faces the open sea (right). The rock runs down into the water with its beds stepping out at the waterline, never
     in; surf breaks at the cliff's foot and on the seaward side, the lee toward the harbour is calm."""
     rnd = random.Random(seed)
-    top = [(x - 112, sz - 2.0), (x - 96, sz + 4.0), (x - 64, sz + 13.0), (x - 26, sz + 25.0), (x + 18, sz + 37.0), (x + 56, sz + 45.0),
-           (x + 80, sz + 47.0), (x + 92, sz + 44.0)]
+    # (item 56 review round 2 nit: the back one straight ramp, a wedge) the back rises in a knoll, dips behind it and
+    # climbs again to the cliff top, with two outcrops of the rock breaking the slope
+    top = [(x - 112, sz - 2.0), (x - 96, sz + 4.0), (x - 72, sz + 12.0), (x - 54, sz + 20.0), (x - 42, sz + 22.5), (x - 30, sz + 21.0),
+           (x - 16, sz + 20.0), (x - 2, sz + 23.0), (x + 18, sz + 31.0), (x + 38, sz + 39.0), (x + 56, sz + 44.0), (x + 80, sz + 47.0),
+           (x + 92, sz + 44.0)]
     cliff = [(x + 97, sz + 31.0), (x + 101, sz + 18.0), (x + 104, sz + 8.0), (x + 110, sz - 2.0)]
     poly = [(x - 112, sz - 2.0)] + [(x + 110, sz - 2.0)] + cliff[::-1][1:] + top[::-1][:-1]
     # the island's mass, grass on its back and top (a slab: its top face is the island's grassy top seen from above)
@@ -1947,6 +1950,10 @@ def _ht_cliff_isle(pt, x, y, sz, seed):
         xa = x + 46 + k * 9.0
         grd.slab([(xa, z0 - 3.4), (x + 104 - k * 1.6, z0 + 0.6), (x + 104 - k * 1.6, z0 + 1.6), (xa, z0 - 2.4)], y - 17.0, 0.3)
         grl.slab([(xa + 2, z0 - 2.4), (x + 103 - k * 1.6, z0 + 1.6), (x + 103 - k * 1.6, z0 + 2.4), (xa + 2, z0 - 1.6)], y - 17.0, 0.3)
+    for (ox, oz, w, h) in ((-40, 20.5, 9, 5.0), (26, 33.0, 7, 4.0), (32, 35.0, 4, 2.6)):   # the outcrops on the back
+        rock(gr, (x + ox, y - 15.0, sz + oz - h * 0.45), (w, 5, h), seed=int(ox) + seed + 77, jag=0.32)
+        grl.slab([(x + ox - w * 0.7, sz + oz + h * 0.42), (x + ox + w * 0.5, sz + oz + h * 0.3), (x + ox + w * 0.4, sz + oz + h * 0.5),
+                  (x + ox - w * 0.5, sz + oz + h * 0.56)], y - 19.0, 0.3)          # its lit ledge
     for k in range(3):                         # joints down the face
         jx = x + 64 + k * 13 + rnd.uniform(-2, 2)
         grd.slab([(jx, sz), (jx + 1.4, sz), (jx + 5.0, sz + 34 - k * 6), (jx + 3.6, sz + 34 - k * 6)], y - 17.2, 0.3)
@@ -2037,6 +2044,8 @@ def ht_far(st, P):
     # (item 56 review round 1 #3c: a pile of small cubes with pale flat tops read as crates) fewer, bigger houses, every
     # one turned alike with its long side and eaves to the street, gable roofs in roof3's values with a dark eave
     k = 0
+    gev = pt.g(mixc(HT["dark"], HT["hill"], 0.35), outline=0.0, highlight=False)
+    gbank = pt.g(HT["hill"], outline=0.0)
     for j, (y, x0, x1) in enumerate(((474.0, -250.0, 520.0), (506.0, -236.0, 500.0), (538.0, -250.0, 480.0))):
         x = x0 + rnd.uniform(0, 30)
         while x < x1:
@@ -2053,6 +2062,18 @@ def ht_far(st, P):
             zt = max(zf) + h
             # (all turned 16 degrees alike, so each roof's right gable end shows its pitch in a second value)
             box(pt.g(walls[k % 4], outline=0.3), (x, y, (z - 6 + zt) / 2), (w / 2, d / 2, (zt - z + 6) / 2), p=22, cuts=1, rot=(0, 0, -16))
+            # (item 56 review round 2 nit: boxes under their roofs, standing on the slope) the eave's shadow along the
+            # front wall, and the slope banked up against the foot, so each house is seated in the hill
+            ex_, ey_ = kit._at(x, y, 0, -d / 2 - 0.3, -16)
+            box(gev, (ex_, ey_, zt - 2.4), (w / 2 - 0.2, 0.3, 1.6), p=22, cuts=1, rot=(0, 0, -16))
+            fx_, fy_ = kit._at(x, y, 0, -d / 2 - 2.5, -16)
+            gbank.blob((fx_, fy_, z + 0.8), (w * 0.6, 5.0, 4.6), p=2.0, cuts=2)
+            for (wu, wz, ww, wh) in ((-0.3, 0.55, 1.6, 2.0), (0.05, 0.55, 1.6, 2.0), (0.32, 0.55, 1.6, 2.0), (-0.1 + 0.2 * (k % 3) - 0.2, 0.0, 2.0, 3.4)):
+                zz_ = max(zf) + (zt - max(zf)) * wz + wh + (1.0 if wz == 0.0 else 0.0)   # three windows over the street, a door
+                if zz_ + wh > zt - 3.0:
+                    continue
+                qx_, qy_ = kit._at(x, y, w * wu, -d / 2 - 0.35, -16)
+                box(gev, (qx_, qy_, zz_), (ww / 2, 0.3, wh / 2), p=10, cuts=1, rot=(0, 0, -16))
             kit.roof3(pt, mixc(HT["roof"] if k % 3 else HT["slate"], HT["hill"], 0.12), x, y, zt, w, d, h * 0.8, kind="gable", yaw=-16, oh=1.4,
                       courses=0, outline=0.5)
             if k % 7 == 2:

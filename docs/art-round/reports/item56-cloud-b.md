@@ -293,6 +293,7 @@ screens. The stones are still rounded rectangles at close range (crisper than be
 | 2 | Viaduct Gorge (`industrial.viaduct_gorge`) | Art: item 56, Viaduct Gorge: REVIEW round 2 fixes |
 | 2 | Misty Moor (`medieval.misty_moor`) | Art: item 56, Misty Moor: REVIEW round 2 fixes |
 | 2 | Castle Hills (`medieval.classic`) | Art: item 56, Castle Hills: REVIEW round 2 fixes |
+| 2 (PASS, nits) | Harbour Town (`medieval.harbour_town`) | Art: item 56, Harbour Town: review round 2 nits |
 
 ### Castle Hills, REVIEW round 1 and 1b
 
@@ -542,3 +543,12 @@ berries.
   shrubs standing out of it, drawn from their own stream so the far hedges are unchanged.
 
 **Budget.** Total 99.5 KB of 110 KB; mid colour rule 0.39%; the fit guard passes.
+
+### Harbour Town, review round 2 nits (PASS)
+
+- The cliff island's grassy back now rises in a knoll, dips behind it and climbs again to the cliff top. Two rock
+  outcrops break the slope, each half sunk in the turf with a lit ledge.
+- Every hill-town house has the eave's shadow as a dark line along its front wall under the roof, three small windows
+  over the street and a door, and the slope banked up against its foot so it sits in the hill.
+
+Total 104.0 KB of 110 KB; the fit guard passes.
