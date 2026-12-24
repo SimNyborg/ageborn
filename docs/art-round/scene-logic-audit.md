@@ -328,3 +328,66 @@ nose-on airship is the same.
 1. The brick works' roof and the terraces' roofs (the rhombus builder; Iron Valley #1, #2; the signal box).
 2. The viaduct's ends, the gorge's waterfall source and rocks, the tunnel portal.
 3. The airship frame, the shed, the hangar's disc; the pine's crown.
+
+---
+
+## Gunpowder (Age of Muskets)
+
+S1: 3. S2: 6. Nits: 3. Lite: 2 (the polder's landmark mill loses its sails, the drawbridge its leaf).
+
+Treasure Cove carries most of it: the pirates' fort stands on a stack of rock pancakes and a rope bridge joins two
+sea stacks that stand on the sand. On the Star Fort Coast the frigates' sprite lanes run across the island, so a
+three-master slides over the rocks. The Windmill Polder is the most logical scene in the game on High; on Lite its
+landmark mill has no sails.
+
+### Star Fort Coast (classic)
+
+| # | What | Where | Sev | Fix | Crop |
+|---|---|---|---|---|---|
+| 1 | **The frigates sail over the island.** The two ship sprites run along fixed lanes (shipA at y -96 from x 700 to 1058, shipB at y -143 from x 1110 to 714, far layer) that cross the fort's island and its rocky shore: in battle a three-master's hull sits on the rocks behind the cypresses (phone M). | far sprites, x 700-1110, y -96 and -143 | S1 | Lanes on open water only, checked at the phone's and the desktop's layer scales: beyond the island (smaller, hazier) or between the island and the near shore where only water shows; fade in and out behind a headland, never over land. | `gunpowder_classic_1` (lanes drawn over the strip), `gunpowder_classic_2` (in battle) |
+| 2 | The frigates' sails are stacks of round cushions, like cotton balls. | far sprites | nit | Square sails with a slight belly, reef bands and yards. | `gunpowder_classic_2` |
+| 3 | The bank's sand and grass lumps butt with a straight vertical seam. | mid, x -100 and 1050, y -30 to -100 | nit | Blend the dune into the grass with a ragged edge and marram tufts. | `gunpowder_classic_3` |
+
+**Impressive.** The star fort is the right hero, but it is small and pale on a flat island. Make it bigger and seen a
+little from above so its star shape reads, cannon in the embrasures, the flag on the ravelin (it exists), the
+lighthouse as the right half's note; frigates under sail on the open sea (#1), with a puff of cannon smoke now and
+then as a salute. The stone pine frames the right (it does).
+
+**Compared with live:** the lanes and the sails are the same in live.
+
+### Treasure Cove
+
+| # | What | Where | Sev | Fix | Crop |
+|---|---|---|---|---|---|
+| 1 | **The fort stands on a stack of rock pancakes.** Its islet is four flat, rounded slabs stacked on the sea with a flat bottom, with rows of bushes evenly spaced on each shelf; the bastions are soft, rounded blobs. The scene's landmark, centre of every phone view. | far, x 140-700, y -100 to -320 | S1 | A rocky islet with a cliff face rising from the surf (vertical joints, overhangs, a sea cave), the fort's walls following the rock's outline with crisp masonry edges, steps cut in the rock up from a landing stage, foam at the foot, plants in the crevices. | `gunpowder_treasure_cove_1` |
+| 2 | **A rope bridge joins two sea stacks that stand on the sand.** Neither stack has a way up, and the bridge leads nowhere. | mid/far, x 850-1090, y -80 to -200 | S1 | The rope bridge from the cove's cliff path to the fort's islet (a real crossing), or none; sea stacks stand in the surf. | `gunpowder_treasure_cove_2` |
+| 3 | Green bush blobs float on the open sea with nothing under them. | far, x 690-800 and 920-1010, y -140 to -215 | S2 | Scatter only where the ground is land (the kit-level fix: sample the terrain's height and mask before placing). | `gunpowder_treasure_cove_3` |
+
+**Impressive.** A pirates' cove wants a hero with menace: the fort on a black cliff islet (#1), a wreck on the reef,
+the sloop at anchor, the near palm framing the left (it does). Ambient exists (the sloop, parrots, the swaying
+crown, the surf foam); add a Jolly Roger on the fort's tower and waves breaking on the reef.
+
+**Compared with live:** live had two matching islands (worse); the pancake islet, the rope bridge and the floating
+bushes are the same.
+
+### Windmill Polder
+
+| # | What | Where | Sev | Fix | Crop |
+|---|---|---|---|---|---|
+| 1 | **Lite:** the landmark gallery mill's sails (`bigsail`, sprite 4 of 6) and the drawbridge's leaf (sprite 5) are dropped, so the hero mill stands without sails and the bridge is a white frame over the canal with no deck. | mid, x 360 (mill) and 610 (bridge) | Lite | Put the structural sprites first in the file (the big sails, the leaf, then the far mills' sails, the barge last), or bake still sails and a lowered leaf into the layer and let the sprites only animate them. | `gunpowder_windmill_polder_1` (High), `gunpowder_windmill_polder_2` (Lite) |
+| 2 | The near pollard willow is a thick leaning tube under a crown of upright leaf "fingers", like a giant thumb or a hand. | mid, x 80-160, y -40 to -215 | S2 | A knotwilg: a short, upright, knobbly trunk with a swollen head, a fan of straight thin rods rising from it, lightly leafed, on the ditch's edge. | `gunpowder_windmill_polder_3` |
+| 3 | The drawbridge's white balance frame reads as a goalpost in the fields; even on High its leaf is a thin sliver. | mid, x 560-660, y -60 to -140 | S2 | A Dutch drawbridge: the white balance beam on two tall posts, chains down to a deck over the canal, the road meeting it on both banks. | `gunpowder_windmill_polder_1` |
+| 4 | A row of identical lollipop poplars at even steps on the horizon. | far, x -40 to 60, y -200 to -250 | nit | Poplars of a few heights with gaps, along a dike. | `gunpowder_windmill_polder_4` |
+
+**Impressive.** Four mills of four builds, stolp farms, a step-gabled town and a canal: specific and logical. It
+needs depth more than fixes: the town and church a value step back, the near knotwilg and the gallery mill as the
+dark near plane, a cloudscape with big Dutch skies on the desktop's empty upper half, and the barge on the canal.
+
+**Compared with live:** live had three mills of one build (worse).
+
+### Gunpowder: the order to fix
+
+1. Treasure Cove's islet and rope bridge (#1, #2).
+2. Star Fort Coast's ship lanes (#1).
+3. The polder's sprite order for Lite (#1).
+4. The S2s and nits.
