@@ -9,3 +9,26 @@ migrations from colliding, the free versions are assigned: **v17 ranks-code, v18
 p3-marks.** upgrades-12 makes no save change. If you need a save change, use your number (and only one); if you do
 not, say so in your report. Migrations must stay forward-safe and chain in order, so write yours to apply on top of
 any lower version.
+
+## mint-42 phase 0 round 1: FIX
+
+Judged: origin/mint-42 28dbb08 (only `docs/design-history/item42-gold-building.md`, +104), read against the code at its base acdc55b, the October design, the owner's answers, upgrades-12 (4efd764), lead-proto and P3. The rules and numbers match the owner's answers:
+- Home pads only, attackable, gold by itself with a coin pop and a sound;
+- 150 gold, 5 s scaffold, 25 gold every 10 s ten times, then it closes;
+- ×2 from Heavy and artillery (plus Legendary and siege, the fort rule);
+- 75 gold to the killer, no XP;
+- no payout from the Siege tick, flat in Overdrive, one fort at a time.
+The switch (`LIVE_MINT`, false, a separate `mintContentFor` entry, Mint state hashed only when present) is the drop pattern and is sound. Two of your choices are good: the first payout comes 10 s after completion, and a closing Mint frees its pad at once with no bounty. The AI and phone UI plans are concrete. The fort identifiers named exist (`planFort`, `fortGoal`, `fortPrefer`, `fortNoBank`, `fortAnswer`; tier kind lists at `src/ai/tiers.ts:200-201`).
+
+1. **The builder report is missing.** 28dbb08's message says "and the builder report", but no report is in it, and none is in 694dc36 either. The save-versions round 0 FIX asks you to say in your report that you make no save change (v19 unused), and the copy guide asks the report to list the web checks of every new name (`docs/copy-guide.md` "Names", last rule). Fix: commit `docs/reports/cloud-mint-42.md` with both, and the eight card names with what was checked.
+2. **Breaker against the Mint contradicts the design and upgrades-12.** A3 says "Research: none reads it, except Engineers' scaffold time". The design (5.2, Research row) says "Heavy Breaker (Option C) deals +25% to it", and UPGRADES-12's addendum A.1 counts Breaker's +25% against forts. Since the Mint is a fort, the two builds meet here. Fix: the A3 Research row reads "none reads its gold or its payouts; Engineers' scaffold time (the fort rule) and, with item 12's overlay, Breaker's +25% against bases and forts apply as to every fort". Scope 5.5's static check "no research reads a Mint" to gold.
+3. **The bots' estimate of the player's gold misses the Mint's payouts.** Design 4.1 has "the bots' estimate of the player's gold adds the enemy Mint's public payouts"; A4 drops it. Today the estimate subtracts a fort's price when it appears (`src/ai/estimate.ts:16-18`), so with the switch on a full Mint leaves the estimate 250 gold too low. That estimate drives the counter-timing that holds the Home power while the enemy banks (`src/ai/brain.ts:1760`). Fix: add to A4: "the estimate adds 25 for every payout it sees on a foe Mint (its `mintLeft` falls by one) and keeps the 150 as spent; nothing more on a close".
+4. **The merge plan leaves out lead-proto, the dev preview and composition with item 12.** A9 covers UPGRADES-12's content, AI and strings. lead-proto also edits `src/sim/systems/forts.ts`, `src/ui/hud/{Tray,Hud}.tsx`, `src/ui/hud/model.ts`, `src/sim/hashState.ts` and the contracts, which your phases 1-3 touch. UPGRADES-12's `?dev=1&paths=1` will edit the same app boot as your `?dev=1&mint=1`. Fix: extend A9:
+   - your HUD additions in their own components (purse pips, the coin chip, the Fort button face), with one mount line each in `Tray.tsx`, `Hud.tsx` and `FortButton.tsx`;
+   - the preview flag in its own module beside `sigSwitch.ts`, composing with `sig` and with item 12's `paths`;
+   - the order in which the overlays compose for the tools (`--mint` with `--upgrades 1`), so 5.5's "turret_rank_turtle plus Mints" row can run once both branches land.
+
+Nits:
+- N1. A3 says Forage applies to a destroyed Mint's bounty. It never can: Forage pays only for kills in the killer's own half, and a Mint stands in its owner's half. Drop it from the list.
+- N2. "Comet Mine" reads as a trap: the live Gunpowder trap Fougasse is "a buried powder mine" (`src/i18n/content.en.json`). Pick a name without "mine" (e.g. "Ore Crane"), or let item 15's Future/Cosmic merge remove the row.
+- N3. "Gold Printer": check the tray fit (`src/ui/hud/test/trayNames.test.ts`); "Printer" is 7 letters against a line of about 6.
