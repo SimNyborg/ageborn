@@ -6,6 +6,36 @@ light: small far clouds and pale sky). The brightest lit flank sits behind the s
 from world.scenes import skypaint as sp
 
 
+# cloud tones (lit, body, shade, under): far ones pale and low in contrast, near ones with a deeper shade (job 6)
+TONES_FAR = (0xF4F5F3, 0xE8ECEE, 0xD7DDE3, 0xCDD4DC)
+TONES_MID = (0xFCFBF6, 0xEDEFEE, 0xCFD8DE, 0xBFCAD3)
+TONES_NEAR = (0xF6F7F6, 0xE0E5E9, 0xBEC8D2, 0xAAB6C2)
+STREAK = (0xF6F7F4, 0xEDF0F0, 0xDDE3E8)
+
+
+def warm(tones, t=0.35, to=0xFFF0D8):
+    """A cloud palette warmed toward `to` (a Mediterranean or desert light)."""
+    return tuple(sp.mixhex(c, to, t * (1.0 - 0.5 * i / max(1, len(tones) - 1))) for i, c in enumerate(tones))
+
+
+def grey(tones, t=0.3, to=0x9AA0A6):
+    """A cloud palette greyed toward `to` (an overcast or a moor's light)."""
+    return tuple(sp.mixhex(c, to, t) for c in tones)
+
+
+def cu(sky, x, base, w, h, peaks, seed, tones, lean=0.06, r_top=0.15, r_bot=0.26, band=0.1, **kw):
+    """One painted cumulus (heap, cel bands, its flat shaded base inside the silhouette)."""
+    lobes = sp.heap(x, base, w, h, peaks=peaks, seed=seed, lean=lean, r_top=r_top, r_bot=r_bot, density=0.63)
+    sp.paint_heap(sky, lobes, base, base - h, tones, edge=0.05, **kw)
+    sp.base_band(sky, x, base, w * 0.97, max(4.0, h * band), tones[3], tones[2], seed=seed)
+
+
+def streaks(sky, base, items, tones=STREAK):
+    """Far streaks along the horizon: (x, w, h, seed) each, a few thin lenses with frayed ends."""
+    for (x, w, h, seed) in items:
+        sky.wisp(x, base - h * 0.55 - (seed % 3) * 2.0, w, h * 0.9, tones, seed=seed, n=4)
+
+
 def _rel(cx, base, lobes):
     """Lobes given relative to a cloud's centre and base: (dx, up, r) -> (x, screen y, r)."""
     return [(cx + dx, base - up, r) for (dx, up, r) in lobes]
@@ -123,4 +153,20 @@ def iron(arr, f):
         body = sp.mixhex(0xD2C6B4, 0xB0A496, t)
         shade = sp.mixhex(0xC0B4A4, 0x968A7E, t)
         sky.wisp(x, y, w, h, (lit, body, shade), seed=100 + seed, n=7)
+    return sp.over_under(arr, sky.buf)
+
+
+def coast(arr, f):
+    """The Star Fort Coast: an Atlantic fair-weather sky, lit from the upper left. A tall cumulus builds over the
+    headland on the right (the desktop's), a row of smaller ones further off, their bases stepping down to the sea's
+    horizon (about y -198), flat streaks along it; the sky over the fort stays open, so its pale walls stand on clear
+    blue."""
+    sky = sp.Sky(f, sun=(-0.6, 0.6, 0.53))
+    streaks(sky, -204, ((-180, 260, 9, 1), (160, 180, 7, 2), (700, 240, 10, 3), (1040, 160, 8, 4), (1360, 220, 9, 5)))
+    for (x, base, w, h, seed, peaks) in ((-90, -238, 160, 40, 31, [(-0.2, 1.0, 0.4), (0.4, 0.7, 0.3)]), (300, -232, 110, 28, 32, [(0.0, 1.0, 0.5)]),
+                                         (780, -236, 140, 34, 33, [(0.1, 1.0, 0.45)]), (1320, -242, 150, 40, 34, [(-0.1, 1.0, 0.4)])):
+        cu(sky, x, base, w, h, peaks, seed, TONES_FAR)
+    cu(sky, 90, -304, 240, 72, [(-0.3, 1.0, 0.3), (0.25, 0.72, 0.26)], 35, TONES_MID, lean=0.07)
+    cu(sky, 1120, -350, 420, 196, [(-0.25, 1.0, 0.28), (0.18, 0.8, 0.24), (0.6, 0.5, 0.16)], 36, TONES_NEAR, lean=0.08, r_top=0.12, r_bot=0.21,
+       height_k=0.7)
     return sp.over_under(arr, sky.buf)

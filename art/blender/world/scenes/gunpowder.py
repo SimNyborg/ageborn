@@ -53,8 +53,8 @@ SF = dict(
     poplar=0x5E7A50, poplar_dk=0x4E6A44, hedge=0x5A7450, plaster=0xEFE6CF, dark=0x3E3A40, iron=0x3E3C3C, wicker=0x9A8460,
     light_band=0x8E2A4A, glass=0xB4C4C4, crop=0xB8AE7C, crop2=0x9EA670,
 )
-SF_SKY = {"top": "#8FB8D2", "bottom": "#EAE8DE", "horizon": "#F2F0E6", "cloudTint": "#F8F8F4", "celestial": "sun",
-          "sunAt": [240, -540, 40], "clouds": 1.0}
+SF_SKY = {"top": "#8FB8D2", "bottom": "#EAE8DE", "horizon": "#F2F0E6", "cloudTint": "#F8F8F4", "celestial": "none",
+          "sunAt": [240, -540, 40], "clouds": 0.0}
 SF_FAR_E = math.radians(8.0)
 SF_MID_E = math.radians(12.0)
 SF_SEA_Z = -10.0
@@ -133,8 +133,7 @@ def _cloud_bank(st, x, y, z, w, h, seed, color=None, belly=None):
 
 def sf_back(st, P):
     """The far coast across the water: low, hazy downs on the horizon (lowest under the moons' place); a distant
-    headland with a sheer cliff to the sea right of the fort, and cloud banks in two layers over the upper sky (world
-    wave B)."""
+    headland with a sheer cliff to the sea right of the fort."""
     hz = lambda c, t: mixc(c, P["skyBottom"], t)  # noqa: E731
     pt = Parts()
     g, g2 = pt.g(hz(SF["grass_dk"], 0.42), outline=0.0), pt.g(hz(SF["rock"], 0.4), outline=0.0)
@@ -146,11 +145,27 @@ def sf_back(st, P):
     for k, (dx, dz, rz) in enumerate(((-176, 34, 44), (-160, 64, 40), (-190, 10, 24))):
         rock(gc, (1000 + dx, 1440, SF_SEA_Z + dz), (26, 40, rz), seed=90 + k, jag=0.14, p=2.4)
     pt.flush(st)
-    # cloud banks: a higher row of three (bases at screen y about -440 to -460, tops to -545), a lower row of two between
-    # them (bases about -340, tops about -395); clear of the sun's disc (x 240, y -540)
-    for x, y, z, w, h, seed in ((-40, 2100, 258, 300, 70, 11), (560, 2200, 269, 360, 84, 12), (1240, 2100, 262, 320, 74, 13),
-                                (250, 1900, 175, 240, 54, 14), (900, 1900, 182, 260, 58, 15)):
-        _cloud_bank(st, x, y, z, w, h, seed)
+    # (job 6: the sky is painted under this strip, skies.coast; the 3D cloud banks read as plaster)
+
+
+def sf_far_paint(arr, f, depth):
+    """(job 6) Light on the coast, laid on the ground plan: the fort's island in the sun (the hero takes the light),
+    the island's left end and the lighthouse's point in a cloud's shade, faint bands of shade on the open sea."""
+    from world.scenes import skypaint
+    arr = skypaint.ground_light(arr, f, shadows=[(150, 420, 300, 200), (1240, 470, 320, 200)], lights=[(SF_FORT[0], SF_FORT[1], 520, 220)], top=150,
+                                bottom=1400, shade=0x34463A, sun=0xFFF2D8, ks=0.3, kl=0.16, seed=29, depth=depth)
+    return skypaint.ground_light(arr, f, shadows=[(-60, 900, 520, 420), (860, 1000, 480, 380)], top=600, bottom=1400, shade=0x3A5A62, ks=0.12,
+                                 seed=30, depth=depth)
+
+
+sf_far_paint.wants_depth = True
+
+
+def sf_mid_paint(arr, f):
+    """(job 6) The battery's dunes on the left and the boat's dunes on the right in a cloud's shade, framing the fields
+    and the cottage in the light."""
+    from world.scenes import skypaint
+    return skypaint.ground_light(arr, f, shadows=[(-120, 0, 420, 0), (1340, 0, 360, 0)], columns=True, ks=0.2, seed=31)
 
 
 def _lighthouse(pt, st, x, y, z):
@@ -194,7 +209,7 @@ def sf_far(st, P):
     for k, (x, rx, h) in enumerate(((-200, 140, 52), (-30, 120, 44), (120, 90, 30))):
         rock(gr if k % 2 else gr2, (x, 400, SF_SEA_Z + h * 0.45), (rx, 40, h * 0.55), seed=10 + k, jag=0.16, p=2.8)
         kit.hill(gg if k % 2 else gg2, x, 410, SF_SEA_Z + h * 0.7, rx * 1.02, 44, h * 0.42, seed=20 + k, jag=0.04, p=2.6)
-    for k, (x, y, w, roof, yaw) in enumerate(((-210, 420, 18, SF["tile"], 12), (-176, 430, 14, SF["slate"], -8), (-60, 420, 16, SF["tile"], 6), (40, 426, 14, SF["slate"], -12))):
+    for k, (x, y, w, roof, yaw) in enumerate(((-210, 420, 18, SF["tile"], -8), (-176, 430, 14, SF["slate"], -8), (-60, 420, 16, SF["tile"], -8), (40, 426, 14, SF["slate"], -8))):
         zz = SF_SEA_Z + (52, 52, 44, 30)[k] * 0.7 + (52, 52, 44, 30)[k] * 0.42 - 6
         kit.timber_house(pt, x, y, zz, w, 10, 8, 0.6, 9, plaster=SF["plaster"], timber=SF["plaster"], roof=roof, base=SF["stone_dk"], dark=SF["dark"],
                          yaw=yaw, jetty=0.0, chimney=None, seed=80 + k, outline=0.3)
@@ -245,6 +260,9 @@ def sf_far(st, P):
         rock(gr if k % 2 else gr2, (x, 480, SF_SEA_Z + h * 0.5), (rx, 44, h * 0.6), seed=50 + k, jag=0.18, p=2.8)
         kit.hill(gg if k % 2 else gg2, x, 490, SF_SEA_Z + h * 0.82, rx * 1.02, 46, h * 0.34, seed=60 + k, jag=0.04, p=2.6)
     lamp = _lighthouse(pt, st, lx, ly, lz)
+    # (job 6: the HUD fit guard) the star fort is the landmark
+    st.mark("star fort", "landmark", (SF_FORT[0] - SF_FORT[4] - 20, SF_FORT[1] - SF_FORT[4], SF_FORT[2]),
+            (SF_FORT[0] + SF_FORT[4] + 20, SF_FORT[1] + 20, SF_FORT[2] + SF_FORT[3] + 64))
     del lamp
     box(pt.g(SF["plaster"], outline=0.3), (lx + 18, ly + 4, lz + 5), (8, 6, 5), p=7, cuts=2)
     kit.gable_roof(pt.g(SF["tile"], outline=0.3), lx + 18, ly + 4, lz + 10, 16, 12, 6)
@@ -330,8 +348,15 @@ def sf_mid(st, P):
     # 3. poplars, and the cottage with green shutters and a smoking chimney (x 760-860)
     gp, gp2, gt = pt.g(SF["poplar"], outline=0.5), pt.g(SF["poplar_dk"], outline=0.5), pt.g(SF["wood"], outline=0.4)
     # (job 5: a pair, a lone one and a tall pair on the left, in place of eight poplars in two even rows of three)
-    for k, (x, y, h) in enumerate(((664, 110, 166), (690, 120, 128), (1186, 116, 176), (-236, 120, 130), (-210, 112, 104))):
+    # (job 6: the pair moved from x 664/690, where the camera's pan at the right base put it in front of the fort, to the
+    # track's left end: the middle of the bank stays low, so the fort behind it stands clear at every pan)
+    for k, (x, y, h) in enumerate(((112, 110, 166), (138, 120, 128), (1186, 116, 176), (-236, 120, 130), (-210, 112, 104))):
         kit.cypress(gp if k % 2 else gp2, gt, x, y, h, h * 0.13, seed=1300 + k, z=34)
+    # (job 6: the HUD fit guard) the near pieces composed beside the fort
+    for (name, lo, hi) in (("cypress pair", (98, 104, 34), (152, 126, 34 + 170)), ("cottage", (770, 80, 40), (830, 112, 100)),
+                           ("stone pine", (860, 30, 34), (1036, 58, 216)), ("cypress R", (1172, 110, 34), (1200, 122, 34 + 180)),
+                           ("magazine", (536, 60, 38), (624, 100, 96))):
+        st.mark(name, "near", lo, hi)
     # the near piece (job 5): a stone pine at the bank's front, right of the cottage, a tall bare trunk forking under a flat
     # umbrella crown (the right frame of the phone's view)
     gsp, gsp2 = pt.g(SF["poplar_dk"], outline=0.5), pt.g(SF["poplar"], outline=0.5)
@@ -362,12 +387,19 @@ def sf_mid(st, P):
     gn.slab([(1200, 68), (1240, 66), (1240, 52), (1200, 56)], 79, 0.6)
     gn.slab([(1240, 66), (1280, 69), (1280, 55), (1240, 52)], 79, 0.6)
     fauna.rowboat(hull="#6A5642", inner="#4A3B2E")(kit.StaticRig(pt, (1330, 56, 40), s=2.2))
-    # hedges along the field edges
+    # hedges along the field edges (job 6: each one continuous mass with an uneven top, of overlapping long lobes of
+    # their own lengths, in place of a row of round beads at even steps; the houses in the far hamlet share the fort's
+    # grid, -8 degrees, as a street does)
     gh, gh2 = pt.g(SF["grass_dk"], outline=0.5), pt.g(SF["hedge"], outline=0.5)
     for (x0, x1, y) in ((60, 200, 134), (260, 420, 140), (700, 860, 136), (1000, 1120, 138)):
-        n = int((x1 - x0) / 11)
-        for k in range(n):
-            kit.round_bush(gh if k % 3 else gh2, x0 + k * 11 + rnd.uniform(-2, 2), y, rnd.uniform(7, 10), seed=1500 + k + x0, z=40, flat=0.66)
+        x = x0
+        k = 0
+        while x < x1:
+            L = min(x1 - x, rnd.uniform(26, 52))
+            hh = rnd.uniform(7.0, 10.5)
+            (gh if k % 3 else gh2).blob((x + L / 2, y + rnd.uniform(-2, 2), 40 + hh * 0.55), (L / 2 + 4, 6.5, hh * 0.62), p=2.2, cuts=2)
+            x += L * rnd.uniform(0.62, 0.8)
+            k += 1
     pt.flush(st)
 
 
@@ -1708,9 +1740,10 @@ SCENES = {
     "classic": Scene("gunpowder", "classic", SF_PAL, sf_far, sf_mid, back=sf_back, sky=SF_SKY, props=sf_props,
                      # a pale coast: light skies grade it gently (Winterfall washed the fort out at 0.5)
                      hints={"celestial": "keep", "weather": "ground", "skyGrade": 0.4}, ground="earth",
-                     # the fort stands low in the far strip, where the haze is thickest: a little less of it (world
-                     # wave B: less again, for the fort's contrast)
-                     look={"far": (0.11, 0.04, 0.1)}),
+                     # the fort stands low in the far strip: clear at the strip's foot, the haze toward the horizon
+                     # (job 6, the value ladder); the sky and the light on the coast painted
+                     look={"back": (0.25, 0.3, 0.4), "far": (0.11, 0.3, 0.04), "mid": (0.02, 0.0, 0.0)},
+                     paint={"back": skies.coast, "far": sf_far_paint, "mid": sf_mid_paint}),
     "treasure_cove": Scene("gunpowder", "treasure_cove", TC_PAL, tc_far, tc_mid, back=tc_back, sky=TC_SKY, props=tc_props,
                            hints={"celestial": "keep", "weather": "ground", "skyGrade": 0.55}, ground="earth",
                            # job 6, the value ladder: the far strip lighter and cooler toward the horizon (the islands, the
