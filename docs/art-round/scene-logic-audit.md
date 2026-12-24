@@ -10,7 +10,111 @@ impressive. It changes no art and no code. Track SCENE-AUDIT, branch `scene-audi
 
 ## Summary
 
-(Filled in as the ages are done; see the end of this file while it grows.)
+**The count.** 16 S1, 63 S2, 10 nits and 5 Lite findings over the 24 scenes.
+
+| Age | S1 | S2 | Nits | Lite | Worst scene |
+|---|---|---|---|---|---|
+| Bronze | 5 | 15 | 2 | 0 | Hill Temples (every temple roof crooked, the stoa's roof floating) |
+| Gunpowder | 3 | 3 | 3 | 2 | Treasure Cove (a fort on rock pancakes, a rope bridge to nowhere) |
+| Medieval | 2 | 16 | 2 | 0 | Harbour Town (a mast with no ship, sails turning through its rigging) |
+| Stone | 2 | 3 | 2 | 0 | Smoke Mountain and Glacier Valley (waterfalls from nowhere) |
+| Modern | 2 | 6 | 0 | 0 | Desert Airbase (every mesa a drum, the landmark a cake) |
+| Cosmic | 1 | 6 | 1 | 1 | Ringed Giant (a space-station wheel planted on a stick) |
+| Industrial | 1 | 10 | 0 | 0 | Iron Valley (the brick works' roof slides off as a blade) |
+| Future | 0 | 4 | 0 | 2 minor | Skyway Metropolis (ghost capsules: the median sci-fi city) |
+
+**Why the backgrounds read as AI-made.** Almost nothing is wrong at random. The faults come from a handful of kit
+builders and habits, so the fix should change those first; then every scene that uses them improves at once.
+
+1. **Roofs that cannot sit on their walls** (WORLD-D's first cause, confirmed and widened). Three builders:
+   - *The rhombus roof:* a 4-segment lathe turned 45° and then squashed (`kit.cube_house`, `terrace_row`, the
+     bothy, the brick works, the signal box). The squash after the turn makes a rhombus, so the apex leaves the
+     centre and one eave flares past the wall. Over a long hall it becomes a sliding blade (Iron Valley S1).
+   - *The two-board gable:* `kit.temple` builds the roof as two boxes, each tilted with `rot=(0, ang, yaw)`, which
+     cross at the ridge and miss the pediment's pitch, so every temple in Bronze has a lopsided roof (S1).
+   - *Hand-placed slabs:* the stoa's roof is a separate tilted box that floats over its colonnade (S1).
+
+   **Kit fix:** one roof module that builds gable and hip roofs in the building's own frame (ridge on the centre
+   line, eaves equal, the eave line at the wall top), then turns the whole building. `kit.gable_roof` already does
+   this right for gables. Retire the 4-segment lathe for roofs; a terrace gets one continuous roof.
+2. **Things joined to nothing.** Six of the S1s are one object without its context (two of them job 5's new
+   "near pieces"): a mast without its ship (Harbour Town), a galley's stern as a bent pipe (Aegean), rope bridges
+   between sea stacks on the sand and from a post on nothing (Treasure Cove, Monsoon River), a station wheel on a
+   pole that stops under its hub (Ringed Giant), a viaduct that runs into a chapel or stops in the air, a bare
+   standard pole, a chimney beside its roof. **Review fix:** follow every structure to its feet, its ends and its
+   way in (`ai-tells.md` X-4), on a crop, before it ships.
+3. **Water without a source.** Every waterfall in the game springs from the top of a rock or a ridge: Smoke Mountain,
+   Glacier Valley (both S1), Viaduct Gorge, Monsoon River; the gardens' sky bridge pours from mid-air. **Kit fix:**
+   `kit.waterfall` takes its source (a stream course, a glacier's edge, a cave spring) and the lip is part of a slope
+   that runs on behind it.
+4. **Landforms as stacked primitives.** Rock and land are boxes and lathes with flat tops, flat bottoms and rounded
+   edges: islands as stone pillows (Aegean, Harbour Town), a fort on rock pancakes (Treasure Cove S1), mesas as
+   grooved drums (Desert Airbase S1) and tin cans (Basalt Moon), a hoodoo as a barrel, a city's side walls as
+   cushions (the Siege S1), the gorge's cliffs as pebbles. **Kit fix:** landform builders with a foot that widens
+   into the ground or the surf (talus, scree, foam), angular irregular plans, strata and joints.
+5. **Scatter that ignores the ground** (WORLD-D's third cause, confirmed): bushes floating on the open sea (Treasure
+   Cove), a tower block on the water (City Skyline), and sprites placed without the baked art under them: the
+   frigates' lanes cross the Star Fort's island (S1), the windmill's sails sweep through the mast's rigging (S1).
+   **Kit fix:** scatter samples the surface (height and a land mask); a check draws every sprite's whole path and
+   sweep over the composed layers at the phone's and the desktop's layer scales.
+6. **Tree crowns as free pads** (WORLD-D's fourth cause, confirmed): the great olive, the moor's hawthorn, the
+   gorge's Scots pine, the moor's disc tree, the oaks, the moss pads on rocks. The same flat stacked pads make every
+   near tree in the game look like one bonsai, whatever the species. **Kit fix:** a tree builder that grows limbs to
+   the clump centres (each clump at a limb's tip) with a silhouette per species (olive, hawthorn, Scots pine,
+   stone pine, acacia, oak).
+7. **Beads and clones** (WORLD-D's fifth cause, confirmed): walls and hedges as chains of identical round beads
+   (`kit.dry_wall`, Bronze and the moor), vines as lollipops at 17 lu steps, olive rows at 22 lu, terraces of huts,
+   and whole fabrics of one block (Modern's city, the Future's capsules, the jungle canopy of one puff). **Fix:** walls
+   in coursed flat stones with a cope; rows with gaps, ages and builds; fabrics with a few distinct buildings and
+   avenues of light.
+8. **Windows as eyes.** Dark soft blobs in pairs over a dark door read as faces at game scale: the Aegean town (S1),
+   the Castle Hills cottage, the Harbour Town quay houses, the signal box. **Kit fix:** a window builder with a frame,
+   a sill, glazing bars or shutters, spaced by the facade's bays.
+9. **Houses at random yaws** (WORLD-D's second cause): confirmed in Bronze's white village and Castle Hills'
+   cottages; at game scale it only adds to the "crooked" read. A row or a street shares one yaw.
+10. **Sprite order for Lite.** Lite keeps a scene's first 3 moving sprites in file order, so the Windmill Polder's
+    landmark mill loses its sails and its drawbridge its leaf, and the Basalt Moon's dish mast its dish. **Fix:**
+    structural sprites first, ambient traffic after; or bake a still pose and let the sprite only animate it.
+
+**What already works.** The scenes have specific ideas: the volcano, the glacier tongue, the Trojan horse before a
+burning city, the step-gabled harbour, the four mills of four builds, the cotton mill and the viaduct train, the
+karst towers, the ringed giant, the ark in its gantry. In battle, the troops and the lane stay readable on top of
+every scene. The fix is about logic and craft, not about new concepts.
+
+**Impressive, across the game.** Every scene's notes below name one hero, three planes and the ambient life. Three
+things apply everywhere:
+
+- **The desktop's empty sky.** At 1280 x 720 the art fills the lower third and the sky above is empty and flat.
+  Taller heroes in the back plane (a volcano's plume, a ringed giant, karst towers, a skyline) and skies with
+  designed cloudscapes would use it; the phone, which shows less sky, keeps its framing.
+- **One hero per half.** Job 5 placed landmarks per half; most are still small and pale. The hero should be the
+  scene's largest, most contrasted shape in the far plane, a value step lighter than the near plane and darker than
+  the sky.
+- **Near pieces that belong.** A near piece frames the lane only when it is part of the place (the mill's own
+  chimney, the castle's oak). Both new S1s are near pieces made as single statements (the galley's stern, the mast).
+
+**Compared with live** (`main` 35372c9): 14 of the 16 S1s are the same in live. Two are new, both job 5 near
+pieces: the Aegean galley's stern and Harbour Town's mast (with the windmill turning through its rigging). The rest
+of job 5 (broken rows, a landmark per half, less haze, the Future's value step against the robots) made the scenes
+better, so the fix should build on `orch-check`, not on live.
+
+**The order to fix, worst first.**
+
+1. The roof module (Bronze's temples and stoa, the moor's bothy, Iron Valley's brick works and terraces, every
+   cube house).
+2. The objects joined to nothing: Harbour Town's mast and windmill, the Aegean galley, Treasure Cove's rope bridge,
+   the Monsoon's rope bridge, the Ringed Giant's wheel, the Star Fort's frigate lanes.
+3. The landforms: Treasure Cove's islet, the airbase's mesas, the Siege's side walls, the Aegean town and islands.
+4. The four waterfalls and the aqueduct.
+5. The S2 sets: tree crowns, beads and clones, windows, the Future's identity, the Siege's smoke and groves.
+6. The Lite sprite order.
+
+**Other scenery.** The Home diorama (the floating island stage with each arena's landmark silhouette) and the War
+Path map are DOM and SVG art, not the Blender kit, and none of the kit's faults appear there: no crooked roofs, no
+beads, no floating scatter (the Home island floats by design, as the stage of its own fiction). The one shared
+tell is cloned clusters: the War Path's Bronze region repeats one cluster of two cypresses, a palm and a round tree
+four times in one view, and the Cosmic region scatters one crystal-and-mushroom clump at even spacing
+(`S/scene-audit/crops/warpath_bronze_1.png`, `warpath_cosmic_1.png`; the Home stage in `home_1.png`; S2 each).
 
 ## How to read this
 
@@ -33,7 +137,8 @@ impressive. It changes no art and no code. Track SCENE-AUDIT, branch `scene-audi
 
 ## The ages
 
-Delivered worst first: Bronze, then the rest as they are done.
+In the order they were delivered (worst first as judged at the start: Bronze, Medieval, Cosmic, Industrial, Gunpowder,
+Stone, Modern, Future). The summary's table gives the final order by S1 count.
 
 ---
 
