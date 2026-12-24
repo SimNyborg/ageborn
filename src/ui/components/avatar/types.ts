@@ -28,8 +28,29 @@ export const LAYERS = [
 ] as const;
 export type Layer = (typeof LAYERS)[number];
 
-/** A colour: a tint slot of the look or a fixed hex colour. `eyesDark` is the eye tint darkened for dot eyes. */
-export type Tone = 'skin' | 'skinDark' | 'hair' | 'eyes' | 'eyesDark' | 'cloth' | 'clothDark' | 'clothLight' | 'mouth' | 'ink' | 'white' | `#${string}`;
+/**
+ * A colour: a tint slot of the look or a fixed hex colour. `eyesDark` is the eye tint darkened for dot eyes. The head
+ * kit's own (queue item 55, T-R4: the troops' faces, `art/blender/ageborn_art/heads.py`): `eye` the eye white, `pupil`
+ * the near-black pupil with a hint of the eye tint, `brow` the hair a step darker, `mouth` and `tooth`; `ink` is the
+ * skin's own outline (never a fixed near-black).
+ */
+export type Tone =
+  | 'skin'
+  | 'skinDark'
+  | 'hair'
+  | 'brow'
+  | 'eyes'
+  | 'eyesDark'
+  | 'eye'
+  | 'pupil'
+  | 'cloth'
+  | 'clothDark'
+  | 'clothLight'
+  | 'mouth'
+  | 'tooth'
+  | 'ink'
+  | 'white'
+  | `#${string}`;
 
 export interface Shape {
   d: string;
@@ -58,8 +79,9 @@ export interface Shape {
   /** Fill with a gradient instead of a flat tone (skies and glows only, AUDIT §3.1). */
   grad?: { kind: 'radial' | 'linear'; stops: [number, Tone, number?][]; cx?: number; cy?: number; r?: number; angle?: number };
   /**
-   * `troop`: the rendered troops' outline and highlight (queue item 55, T-R4; `color.ts` `troopRamp`) instead of the
-   * avatar sheet's. The emotes' props and effects use it; the faces keep the sheet's own rule (FACES' head kit).
+   * `troop`: the rendered troops' outline and rim (queue item 55, T-R4; `color.ts` `troopRamp`) where the drawing
+   * would otherwise take the art sheet's (the profile frames and banners). The General and everything drawn with it
+   * take the troops' rule anyway.
    */
   rule?: 'troop';
 }

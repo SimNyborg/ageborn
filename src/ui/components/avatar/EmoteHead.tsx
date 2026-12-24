@@ -11,18 +11,21 @@ import type { AvatarSpec, BaseEmoteId } from '@/contracts';
 import { useMemo } from 'preact/hooks';
 import { avatarLibrary, loadWearableArt, resolveLook } from '../Avatar';
 import { lookKey, wearablesIn } from './look';
-import { avatarSvg, type ResolvedLook } from './render';
+import { avatarLine, avatarSvg, type ResolvedLook } from './render';
 import type { PartLibrary } from './types';
 
 const cache = new Map<string, string>();
 const CACHE_MAX = 120;
 
-/** The SVG of a look performing `emote` (memoised per look, emote and detail; ids carry the `§` placeholder). */
-export function emoteMarkup(look: ResolvedLook, emote: BaseEmoteId, detail: 'low' | 'full', lib: PartLibrary = avatarLibrary()): string {
-  const key = `${lookKey(look)}|${emote}|${detail}|${Object.keys(lib).length}`;
+/**
+ * The SVG of a look performing `emote` (memoised per look, emote, detail and line; ids carry the `§` placeholder).
+ * `line` is the outlines' weight for the size shown (`avatarLine`).
+ */
+export function emoteMarkup(look: ResolvedLook, emote: BaseEmoteId, detail: 'low' | 'full', lib: PartLibrary = avatarLibrary(), line?: number): string {
+  const key = `${lookKey(look)}|${emote}|${detail}|${line ?? ''}|${Object.keys(lib).length}`;
   let svg = cache.get(key);
   if (svg === undefined) {
-    svg = avatarSvg(look, lib, { crop: 'head', detail, motion: false, emote });
+    svg = avatarSvg(look, lib, { crop: 'head', detail, motion: false, emote, ...(line !== undefined ? { line } : {}) });
     if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value as string);
     cache.set(key, svg);
   }
@@ -50,7 +53,7 @@ export function EmoteHead(p: EmoteHeadProps) {
   const lib = avatarLibrary();
   if (!look) return null;
   if (wearablesIn(look).some((w) => !lib[w])) void loadWearableArt();
-  const html = emoteMarkup(look, p.emote, p.size < 48 ? 'low' : 'full', lib).replace(/§/g, `em${id}-`);
+  const html = emoteMarkup(look, p.emote, p.size < 48 ? 'low' : 'full', lib, avatarLine(p.size, 'emote')).replace(/§/g, `em${id}-`);
   return (
     <span
       class={`emo-v${p.still ? ' is-still' : ''} ${p.class ?? ''}`}
