@@ -219,9 +219,13 @@ def _cs_deco(pt, st, x, y, z, s=1.0):
         gr.capsule((x + math.sin(a) * 3 * s, y - 9 * s, zz + 10), (x + math.sin(a) * 9 * s, y - 9 * s, zz + 10 + math.cos(a) * 7 * s), 0.45)
     zz += 10
     # (REVIEW round 1, item 1: the needle touched the war-progress bar at the phone views; shortened from 53 lu to 18, the shaft lowered 30, the setbacks 9)
-    pt.g(gt, outline=0.3).lathe([(0.01, 0), (2.2 * s, 0), (0.7 * s, 8 * s), (0.25, 17 * s), (0.01, 18 * s)], (x, y, zz), (x, y, zz + 18 * s), segs=8)
-    top = (x, y, zz + 18 * s)
-    st.amb("blink", "bd.light", (top[0], top[1], top[2] + 1), "far", period=1600, tint=0xF06A9A)
+    # (REVIEW round 2, item 1: the strip's highest point is always fitted 6 lu under the HUD (backdropView bandFit), so
+    # lowering the tower cannot move its tip; the aircraft light moves off the tip onto the crown's lantern, 12 lu
+    # lower, and the needle is a thin unlit pin above it: the bright point now ends ~18 lu under the bar)
+    pt.g(gt, outline=0.3).lathe([(0.01, 0), (2.2 * s, 0), (0.7 * s, 6 * s), (0.22, 11 * s), (0.01, 12 * s)], (x, y, zz), (x, y, zz + 12 * s), segs=8)
+    top = (x, y, zz + 12 * s)
+    pt.g(CS["deco_trim"], outline=0.25).sphere((x, y - 1.2 * s, zz + 1.6), 1.6 * s, cuts=2)
+    st.amb("blink", "bd.light", (x, y - 2.6 * s, zz + 1.6), "far", period=1600, tint=0xF06A9A)
     st.mark("deco tower", "landmark", (x - 34 * s, y - 22 * s, z), (x + 34 * s, y + 22 * s, top[2]))
     return lights, top
 
@@ -238,11 +242,11 @@ def _cs_tree(gl, gd, gb, x, y, z, h, seed, kind="plane"):
     if kind == "plane":
         fork = z + h * rnd.uniform(0.3, 0.36)
         gb.capsule((x, y, z - 1.0), (x + h * 0.01, y, fork), h * 0.05, h * 0.042)
-        n, spread, lo, hi, size = 13, 0.38, 0.44, 0.96, 0.17
+        n, spread, lo, hi, size = 9, 0.38, 0.46, 0.94, 0.2
     else:
         fork = z + h * 0.3
         gb.capsule((x, y, z - 1.0), (x, y, fork), h * 0.04, h * 0.032)
-        n, spread, lo, hi, size = 9, 0.22, 0.36, 0.98, 0.16
+        n, spread, lo, hi, size = 6, 0.22, 0.4, 0.96, 0.18
     limbs = []
     for k in range(3 if kind == "plane" else 2):
         a = (-0.9 + 0.9 * k + rnd.uniform(-0.2, 0.2)) if kind == "plane" else (-0.4 + 0.8 * k)
@@ -255,9 +259,18 @@ def _cs_tree(gl, gd, gb, x, y, z, h, seed, kind="plane"):
         zc = z + h * (lo + (hi - lo) * (f * rnd.uniform(0.7, 1.0) if kind == "plane" else rnd.uniform(0.0, 1.0) * (0.4 + 0.6 * f)))
         xc = x + u * h * spread + rnd.uniform(-0.03, 0.03) * h
         rx = h * size * rnd.uniform(0.75, 1.15) * (1.0 if kind == "plane" else 0.9)
-        r = (rx, rx * rnd.uniform(0.6, 0.8), rx * rnd.uniform(0.58, 0.78) * (1.0 if kind == "plane" else 1.2))
+        # (REVIEW round 2, item 2: fewer, flatter masses with ragged edges: an angular, jagged lobe and two small
+        # torn tufts at its rim, in place of smooth ellipsoids stacked like a topiary)
+        r = (rx, rx * rnd.uniform(0.6, 0.8), rx * rnd.uniform(0.42, 0.56))
         lit = (u < 0.15 and zc > z + h * 0.62) or rnd.random() < 0.15
-        rock(gl if lit else gd, (xc, y + rnd.uniform(-3, 3), zc), r, seed=seed * 13 + k, jag=0.24, p=2.0, cuts=3)
+        gg = gl if lit else gd
+        yc = y + rnd.uniform(-3, 3)
+        rock(gg, (xc, yc, zc), r, seed=seed * 13 + k, jag=0.42, p=1.6, cuts=3)
+        for t in range(2):
+            a_ = rnd.uniform(-1.2, 1.2) + (0 if t == 0 else math.pi)
+            rr = rx * rnd.uniform(0.28, 0.4)
+            rock(gg, (xc + math.cos(a_) * rx * 0.95, yc, zc + math.sin(a_) * r[2] * 0.7 - rr * 0.2), (rr, rr * 0.8, rr * 0.6),
+                 seed=seed * 29 + k * 3 + t, jag=0.5, p=1.5, cuts=2)
         if kind == "plane" and k % 2 == 0:                            # a branch into the mass (seen in the gaps)
             src = limbs[min(2, int((u + 1) * 1.5))]
             gb.capsule(src, (xc, y, zc - r[2] * 0.4), h * 0.012, h * 0.008)
@@ -429,6 +442,15 @@ def cs_far(st, P):
     kit.faceted_box(pt, mixc(CS["quay"], CS["grey_dk"], 0.4), (ax - 40, by + 38, zb + 0.7), (45.6, 59.6, 0.4), outline=0.0)     # its paving
     kit.faceted_box(pt, CS["stone"], (ax - 40, by - 21.4, zb + 0.9), (46.8, 1.4, 0.7), outline=0.25)                          # the coping
     kit.faceted_box(pt, mixc(CS["water_dk"], CS["dark"], 0.4), (ax - 40, by + 38, zr + 0.9), (46.5, 60.5, 1.1), outline=0.0, highlight=False)
+    # (REVIEW round 2, item 3) a dark wet band above the waterline, the blocks' vertical joints staggered course by course
+    box(pt.g(mixc(CS["quay_dk"], CS["dark"], 0.85), outline=0.0, highlight=False), (ax - 40, by + 38 - 60.4, zr + 2.6), (45.6, 0.3, 1.0), p=6, cuts=1)
+    for c_, (z0_, z1_) in enumerate(((zr + 3.6, zr + 7.6), (zr + 7.6, zb - 0.2))):
+        if z1_ - z0_ < 1.0:
+            continue
+        jx = ax - 84 + (5.5 if c_ else 0.0)
+        while jx < ax + 4:
+            box(gco, (jx, by + 38 - 60.4, (z0_ + z1_) / 2), (0.25, 0.3, (z1_ - z0_) / 2 - 0.2), p=6, cuts=1)
+            jx += 11.0
     kit.faceted_box(pt, CS["stone_dk"], (ax, by + 2, (zb + bz - 2) / 2), (16, 14, (bz - 2 - zb) / 2), outline=0.35)     # the anchorage
     kit.faceted_box(pt, CS["stone"], (ax, by + 2, bz - 1.6), (17, 15, 0.6), outline=0.25)
     pt.g(mixc(CS["stone_dk"], CS["dark"], 0.25), outline=0.35).slab([(ax - 92, zb), (ax - 16, zb), (ax - 16, bz - 1.2), (ax - 92, zb + 0.6)], by, 7.6)   # the approach ramp
@@ -592,7 +614,7 @@ def cs_mid(st, P):
     # 6. trees: an old oak by the siding (wide, gnarled), planes at the left landing and the far right
     # (REVIEW round 1, items 3 and 4: two species of their own silhouette, a step lighter than the hero's dark stone)
     gt, gt2, gtr = pt.g(mixc(CS["tree"], 0xD8E0B0, 0.16), outline=0.5), pt.g(CS["tree"], outline=0.5), pt.g(CS["bark"], outline=0.45)
-    for k, (x, y, h, pr) in enumerate(((600, 98, 92, "plane"), (-30, 96, 70, "street"), (1420, 98, 104, "plane"))):
+    for k, (x, y, h, pr) in enumerate(((600, 98, 92, "plane"), (-30, 96, 64, "plane"), (1420, 98, 104, "plane"))):
         _cs_tree(gt, gt2, gtr, x, y, G.at(x, y, 40), h, 900 + k, kind=pr)
     pt.flush(st)
 
