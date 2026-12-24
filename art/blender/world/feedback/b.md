@@ -103,3 +103,12 @@ Nits (fold in, no re-review):
 - Every stone carries the same pale crescent highlight. Vary a few: darker, mossy, a long through-stone, a patched repair.
 - The turf patches on the bank are smooth flat ovals. Break their edges.
 - The bank is the only part a phone shows between the deck cards, and apart from the stubs it is empty. A fallen palisade log or a worn path down to the water would give it one more object.
+
+## medieval.classic round 2: FIX
+
+1. The rock spur (round 1 #3, still open). `_ch_spur` now makes the crag from separate bed runs, each 18 to 34 lu wide and all tilted at the same 20 degrees, set side by side along the hill's right flank below the curtain. At phone 1x and on desktop they read as a row of leaning grey panels, like solar panels, a grandstand or a collapsed roof, not as rock; and the curtain itself stands on grass, with the "rock" beside it down the slope. Fix: make it read as one crag at phone 1x. Break the even sawtooth: vary each run's tilt (about 10 to 30 degrees), height and width (some blocks three times others). Cut deep dark joints between blocks, let a few blocks stand proud and one lie fallen, and let turf lap over the lower ledges so the rock grows out of the hill. Keep the mass under the walls, so the curtain's battered foot stands on the rock's top and steps down with it, rather than a long run beside the gate. This is the last item: if the crop reads as rock, the scene passes.
+
+Nits (fold in, no re-review):
+- The wheel's water is a pale rounded tray on the grass with soft ends. Square its ends into a stone-lined race, run it left toward the pond, and let the tail race leave to the right.
+- At desktop 2x the oaks' lobes show flat polygon facets. Give them more subdivision, or break their edges with small masses.
+- The mid hedgerows are still chains of rounded dark bumps at desktop. Vary the bump sizes and let the hedge's top run flatter between a few taller shrubs.
