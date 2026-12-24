@@ -3392,3 +3392,190 @@ def tunnel_portal(pt, tx, vy, dz, seed=0, pal=None):
     pt.g(0x26262C, outline=0.0, highlight=False).slab(bore, vy - 5, 2)
     pt.g(VG["window"], outline=0.0, highlight=False).slab(bore, vy - 9.6, 0.4)
     _ = rnd
+
+
+# -- (item 15) the World's Fair city: the future as the twentieth century promised it ------------------------------------
+# Four landmark pieces for the Future's City and its Moon outpost. Each carries its own scale cue (a door, a row of
+# windows, a rail), so it reads at game scale beside the units. The palette is a dict: WF_CITY (charcoal, white,
+# magenta, mint) for the City, WF_MOON (violet, star white, the shared mint signal) for the Moon; any key can be passed.
+WF_CITY = dict(white=0xE8EAF0, white_dk=0xC4C8D2, char=0x2E323C, char2=0x4C525E, accent=0xC2457E, signal=0x3AE0B0,
+               glass=0x4E5C72, glass_lt=0x8A9CB4, window=0xFFE6C0, metal=0x8A8E9A)
+WF_MOON = dict(white=0xE6E4F0, white_dk=0xB8B4CC, char=0x2A2638, char2=0x4A4660, accent=0x7460B0, signal=0x3FE0B0,
+               glass=0x4A4466, glass_lt=0xD6D0EE, window=0xFFE4BC, metal=0x9A98AC)
+
+
+def _wf(pal):
+    return dict(WF_CITY, **(pal or {}))
+
+
+def saucer_tower(pt, x, y, z, h, pal=None, seed=0, st=None):
+    """A saucer-topped tower on a stalk: a low drum of a lobby with its door and glazed band at the foot, three thin
+    buttress fins flaring out round the stalk's base, a tapering stalk with the lift shaft's glazed strip up its face, and
+    at the top a saucer in tiers: a shallow cone under it, a glazed observation ring with its mullions, the deck over it
+    with a coloured fascia, a smaller upper deck and a needle mast with its light. Returns (the needle's tip, the
+    observation ring's front point)."""
+    W = _wf(pal)
+    rnd = random.Random(seed)
+    gw, gw2 = pt.g(W["white"], outline=0.45), pt.g(W["white_dk"], outline=0.4)
+    gc, gg = pt.g(W["char"], outline=0.3), pt.g(W["glass"], finish="gloss", outline=0.35)
+    rs0, rs1 = h * 0.048, h * 0.03
+    zs = z + h * 0.76
+    cyl(gw2, (x, y, z), (x, y, z + 9), rs0 * 2.4, rs0 * 2.3, bevel=0.5, segs=20)              # the lobby drum
+    cyl(gg, (x, y, z + 4.5), (x, y, z + 7.4), rs0 * 2.42, bevel=0.2, segs=20)
+    box(gc, (x - rs0 * 0.6, y - rs0 * 2.35, z + 3.2), (1.8, 0.5, 3.2), p=8, cuts=1)          # its door
+    for k in range(3):                                                                       # the buttress fins
+        a = math.degrees(math.radians(-90 + (k - 1) * 120 + rnd.uniform(-6, 6)))
+        gw.slab([(x, z + 1), (x + rs0 * 2.3, z + 1), (x + rs0 * 0.3, z + h * 0.17), (x, z + h * 0.17)], y, 1.4, rot=(0, 0, a),
+                origin=(x, y, 0))
+    cyl(gw, (x, y, z + 2), (x, y, zs), rs0, rs1, bevel=0.4, segs=16)                         # the stalk
+    gg.capsule((x, y - rs0 * 0.97, z + 10), (x, y - rs1 * 0.97, zs - 1), 0.9, 0.7)            # the lift's glazed strip
+    R = h * 0.17
+    pt.g(W["white_dk"], outline=0.4).lathe([(rs1, 0.0), (R * 0.98, h * 0.045), (0.01, h * 0.045)], (x, y, zs - h * 0.045), (x, y, zs), segs=28)
+    cyl(gg, (x, y, zs), (x, y, zs + h * 0.034), R, bevel=0.3, segs=28)                     # the observation ring
+    gm = pt.g(W["white"], outline=0.0)
+    for k in range(9):                                                                       # its mullions, the front half
+        a = math.radians(-90 + (k - 4) * 19)
+        box(gm, (x + math.cos(a) * R * 1.005, y + math.sin(a) * R * 1.005, zs + h * 0.017), (0.45, 0.35, h * 0.017), p=6, cuts=1,
+            rot=(0, 0, math.degrees(a) + 90))
+    cyl(gw, (x, y, zs + h * 0.034), (x, y, zs + h * 0.052), R * 1.04, R * 0.98, bevel=0.4, segs=28)   # the deck
+    cyl(pt.g(W["accent"], outline=0.0, highlight=False), (x, y, zs + h * 0.036), (x, y, zs + h * 0.041), R * 1.045, bevel=0.1, segs=28)
+    cyl(gw2, (x, y, zs + h * 0.052), (x, y, zs + h * 0.07), R * 0.56, R * 0.5, bevel=0.3, segs=22)   # the upper deck
+    top = zs + h * 0.07 + h * 0.16
+    pt.g(W["metal"], outline=0.3).capsule((x, y, zs + h * 0.07), (x, y, top), 0.9, 0.35)
+    if st is not None:
+        st.amb("blink", "bd.light", (x, y - 0.5, top + 1.2), period=1400 + seed % 7 * 60, tint=W["signal"])
+        st.light((x, y - R, zs + h * 0.017), 5)
+    return (x, y, top), (x, y - R, zs + h * 0.017)
+
+
+def monorail(pt, x0, x1, y, ground, track_z, pal=None, seed=0, spacing=(74, 118), train=None, st=None):
+    """A monorail: a box beam of white concrete with its running rail on top, carried on Y pylons at their own spacing
+    (a tapering column from a footing, forking into a cradle under the beam); `ground(x)` gives the footing's height.
+    `train` (x of its middle, cars) sets a train on the beam: rounded cars straddling it, a nose at each end, a glazed
+    band with mullions, a coloured stripe and a door on each car. Returns the pylons' x."""
+    W = _wf(pal)
+    rnd = random.Random(seed)
+    gw, gw2 = pt.g(W["white"], outline=0.45), pt.g(W["white_dk"], outline=0.4)
+    gc, gm = pt.g(W["char2"], outline=0.3), pt.g(W["metal"], outline=0.25)
+    L = x1 - x0
+    box(gw2, ((x0 + x1) / 2, y, track_z - 2.6), (L / 2, 2.6, 2.6), p=12, cuts=1)                 # the beam
+    box(gc, ((x0 + x1) / 2, y - 2.7, track_z - 4.6), (L / 2, 0.3, 0.5), p=6, cuts=1)            # its shadowed lower lip
+    gm.capsule((x0, y, track_z + 0.4), (x1, y, track_z + 0.4), 0.55)                            # the running rail
+    xs = []
+    x = x0 + rnd.uniform(10, 30)
+    while x < x1 - 10:
+        gz = ground(x)
+        box(gw2, (x, y, gz + 1.2), (4.2, 4.2, 1.6), p=12, cuts=1)                              # the footing
+        cyl(gw, (x, y, gz + 2.6), (x, y, track_z - 12), 2.6, 1.9, bevel=0.3, segs=12)           # the column
+        for s in (-1, 1):                                                                      # the fork into the cradle
+            gw.capsule((x, y, track_z - 12), (x + s * 4.4, y, track_z - 5.4), 1.4, 1.1)
+        box(gw, (x, y, track_z - 5.6), (5.4, 2.9, 0.8), p=10, cuts=1)
+        xs.append(x)
+        x += rnd.uniform(*spacing)
+    if train is not None:
+        tx, n = train
+        gb, gs = pt.g(W["white"], finish="gloss", outline=0.45), pt.g(W["accent"], outline=0.0, highlight=False)
+        gg, gd = pt.g(W["glass"], finish="gloss", outline=0.3), pt.g(W["char"], outline=0.0, highlight=False)
+        cl = 24.0
+        xa = tx - n * cl / 2
+        for k in range(n):
+            cx = xa + cl * (k + 0.5)
+            box(gb, (cx, y - 0.2, track_z + 3.6), (cl / 2 - 0.8, 3.6, 3.8), p=6, cuts=2)           # the car
+            box(gg, (cx, y - 3.75, track_z + 4.9), (cl / 2 - 2.4, 0.3, 1.3), p=8, cuts=1)          # its glazed band
+            for j in range(4):
+                box(gb, (cx - cl / 2 + 3.4 + j * (cl - 6.8) / 3, y - 3.95, track_z + 4.9), (0.35, 0.3, 1.3), p=6, cuts=1)
+            box(gs, (cx, y - 3.8, track_z + 2.4), (cl / 2 - 1.0, 0.3, 0.45), p=6, cuts=1)          # the stripe
+            box(gd, (cx + (k % 2 * 2 - 1) * cl * 0.22, y - 3.85, track_z + 3.6), (1.4, 0.3, 2.6), p=6, cuts=1)  # a door
+        for s, xe in ((-1, xa), (1, xa + n * cl)):                                             # the noses
+            gb.blob((xe + s * 3.0, y - 0.2, track_z + 3.4), (6.0, 3.5, 3.4), p=2.4, taper=(1.0, 1.0))
+            gg.blob((xe + s * 5.2, y - 1.6, track_z + 4.8), (2.6, 2.2, 1.4), p=2.2)
+        if st is not None:
+            st.light((tx, y - 4, track_z + 4.9), 5)
+    return xs
+
+
+def boomerang_roof(pt, x, y, z, w, d, h, pal=None, seed=0, flip=False):
+    """A low pavilion under a boomerang roof (the World's Fair's diner and ticket hall): a glazed front between white
+    mullions on a plinth, a door with its little canopy, and over it a thin roof slab bent in a shallow V whose two
+    wings rise to their tips, the longer one higher, a coloured fascia along its edge, raked steel struts under the tips.
+    `flip` mirrors it. Returns the door's point."""
+    W = _wf(pal)
+    rnd = random.Random(seed)
+    s = -1 if flip else 1
+    gw, gg = pt.g(W["white"], outline=0.45), pt.g(W["glass"], finish="gloss", outline=0.35)
+    gc, ga = pt.g(W["char2"], outline=0.3), pt.g(W["accent"], outline=0.0, highlight=False)
+    box(pt.g(W["white_dk"], outline=0.4), (x, y, z + 0.9), (w / 2 + 1.0, d / 2 + 1.0, 0.9), p=12, cuts=1)   # the plinth
+    box(gg, (x, y, z + 1.8 + h / 2), (w / 2, d / 2, h / 2), p=12, cuts=1)                       # the glazed hall
+    n = max(3, int(w / 8))
+    for k in range(n + 1):
+        box(gw, (x - w / 2 + k * w / n, y - d / 2 - 0.3, z + 1.8 + h / 2), (0.45, 0.35, h / 2), p=6, cuts=1)
+    dx = x - s * w * 0.18
+    box(pt.g(W["char"], outline=0.0, highlight=False), (dx, y - d / 2 - 0.5, z + 1.8 + 3.4), (2.0, 0.3, 3.4), p=6, cuts=1)   # the door
+    box(gw, (dx, y - d / 2 - 2.2, z + 1.8 + 7.6), (3.2, 2.2, 0.35), p=8, cuts=1)                 # its canopy
+    zr = z + 1.8 + h + 0.4
+    lw, rw = w * 0.62, w * 0.72                                                                # the wings, the longer one higher
+    lt, rt = zr + w * 0.12 + rnd.uniform(0, 2), zr + w * 0.22 + rnd.uniform(0, 2)
+    top = [(x - s * lw, lt), (x - s * w * 0.06, zr), (x + s * w * 0.06, zr), (x + s * rw, rt)]
+    bot = [(x + s * rw, rt - 1.4), (x + s * w * 0.06, zr - 1.4), (x - s * w * 0.06, zr - 1.4), (x - s * lw, lt - 1.4)]
+    gw.slab(top + bot, y, d + 8)
+    ga.slab([(px, pz + 0.55) for px, pz in top] + [(px, pz - 0.25) for px, pz in reversed(top)], y - d / 2 - 4.05, 0.3)   # the fascia
+    for tx_, tz_ in ((x - s * lw * 0.9, lt - 1.2), (x + s * rw * 0.9, rt - 1.2)):                 # the raked struts
+        gc.capsule((tx_, y - d / 2 - 1.5, tz_), (x + (tx_ - x) * 0.84, y - d / 2 - 1.5, z + 1.8), 0.7)
+    return (dx, y - d / 2 - 0.5, z + 1.8 + 3.4)
+
+
+def rocket_gantry(pt, x, y, z, h, pal=None, seed=0, side=1, st=None):
+    """A rocket on its launch table beside its gantry: a finned rocket (a white body with coloured bands, a row of
+    portholes under the ogive nose, three swept fins, one to the front), on a table over a dark flame pit; the gantry a
+    square lattice tower of four legs braced in X panels, two access arms with their rails reaching the rocket, a
+    platform with a short crane jib on top and its warning light. `side` puts the gantry left (-1) or right (1).
+    Returns (the nose's tip, the gantry's top)."""
+    W = _wf(pal)
+    rnd = random.Random(seed)
+    gw, gw2 = pt.g(W["white"], outline=0.45), pt.g(W["white_dk"], outline=0.4)
+    gc, ga = pt.g(W["char"], outline=0.35), pt.g(W["accent"], outline=0.3)
+    gm = pt.g(W["metal"], outline=0.3)
+    rr = h * 0.06
+    zb = z + h * 0.07
+    box(gw2, (x, y, z + h * 0.035), (rr * 2.4, rr * 2.0, h * 0.035), p=12, cuts=1)              # the launch table
+    box(pt.g(W["char"], outline=0.0, highlight=False), (x, y - rr * 2.0 - 0.3, z + h * 0.03), (rr * 1.1, 0.3, h * 0.022), p=6, cuts=1)  # the pit
+    L = h * 0.82
+    gw.lathe([(0.01, 0.0), (rr * 0.92, 0.0), (rr, L * 0.08), (rr, L * 0.62), (rr * 0.86, L * 0.76), (rr * 0.52, L * 0.9), (rr * 0.18, L * 0.98),
+              (0.01, L)], (x, y, zb), (x, y, zb + L), segs=20)                                  # the body and its ogive nose
+    for f, t in ((0.18, 0.035), (0.6, 0.025)):                                                # its bands
+        cyl(ga, (x, y, zb + L * f), (x, y, zb + L * (f + t)), rr * 1.015, bevel=0.1, segs=20)
+    for k in range(3):                                                                        # the portholes
+        pz = zb + L * (0.66 + 0.055 * k)
+        rz = rr * (1.0 - 0.14 * (pz - zb - L * 0.62) / (L * 0.14))
+        cyl(gc, (x - 0.0, y - rz * 0.98, pz), (x, y - rz * 0.98 - 0.4, pz), rr * 0.16, bevel=0.1, segs=12)
+    for k, a in enumerate((-90.0, 30.0, 150.0)):                                              # the fins, one to the front
+        gfin = ga if k == 0 else gc
+        gfin.slab([(x + rr * 0.6, zb + L * 0.02), (x + rr * 2.3, zb - h * 0.03), (x + rr * 2.1, zb + L * 0.08), (x + rr * 0.6, zb + L * 0.24)],
+                  y, 1.2, rot=(0, 0, a), origin=(x, y, 0))
+    gx = x + side * (rr * 2.4 + h * 0.07)                                                     # the gantry
+    gwid, gh = h * 0.07, h * 0.94
+    for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+        gm.capsule((gx + sx * gwid, y + sy * gwid * 0.8, z), (gx + sx * gwid * 0.8, y + sy * gwid * 0.7, z + gh), 0.6, 0.45)
+    nseg = 9
+    for k in range(nseg):
+        z0, z1 = z + gh * k / nseg, z + gh * (k + 1) / nseg
+        wa, wb = gwid * (1 - 0.2 * k / nseg), gwid * (1 - 0.2 * (k + 1) / nseg)
+        gm.capsule((gx - wa, y - wa * 0.8, z0), (gx + wb, y - wb * 0.8, z1), 0.3)
+        gm.capsule((gx + wa, y - wa * 0.8, z0), (gx - wb, y - wb * 0.8, z1), 0.3)
+        gm.capsule((gx - wb, y - wb * 0.8, z1), (gx + wb, y - wb * 0.8, z1), 0.28)
+    for f in (0.42, 0.7):                                                                     # the access arms with their rails
+        az = z + gh * f
+        x_in = x + side * rr * 1.05
+        box(gw2, ((gx + x_in) / 2, y - 1.0, az), (abs(gx - x_in) / 2, 2.0, 0.7), p=10, cuts=1)
+        gm.capsule((gx, y - 2.8, az + 2.6), (x_in, y - 2.8, az + 2.6), 0.28)
+        for t in (0.25, 0.5, 0.75):
+            px_ = gx + (x_in - gx) * t
+            gm.capsule((px_, y - 2.8, az + 0.6), (px_, y - 2.8, az + 2.6), 0.22)
+    box(gw2, (gx, y, z + gh + 0.8), (gwid * 1.2, gwid * 1.0, 0.8), p=10, cuts=1)               # the platform
+    gm.capsule((gx, y, z + gh + 1.6), (gx, y, z + gh + 9), 0.5)                                # the crane's mast and jib
+    gm.capsule((gx, y, z + gh + 8.6), (gx - side * h * 0.09, y, z + gh + 6.4), 0.4)
+    gm.capsule((gx - side * h * 0.09, y, z + gh + 6.4), (gx - side * h * 0.09, y, z + gh + 1.0 - rnd.uniform(0, 2)), 0.15)
+    tip = (x, y, zb + L)
+    if st is not None:
+        st.amb("blink", "bd.light", (gx, y - 0.5, z + gh + 9.8), period=1100 + seed % 5 * 70, tint=W["signal"])
+    return tip, (gx, y, z + gh + 9)
