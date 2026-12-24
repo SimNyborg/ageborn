@@ -27,6 +27,7 @@ import { AGE_COLOR, HammerIcon, LockIcon, RoleGlyph } from '../../components/ico
 import { useKit, usePortrait } from '../../components/kit';
 import { signatureParts } from '../../components/keyword';
 import { CopiesBar } from '../../components/Meters';
+import { usePortraitPx } from '../../components/portraitPx';
 import type { cardGlyph } from '../model/cards';
 import { ShowcaseControls, useCardShowcase } from './CardShowcase';
 
@@ -36,9 +37,11 @@ import { ShowcaseControls, useCardShowcase } from './CardShowcase';
  */
 function StageArt(p: { card: CardId; glyph: ReturnType<typeof cardGlyph>; skin: string | null; silhouette: boolean; fortKind?: FortKind; age: CardStageProps['tile']['age'] }) {
   const fortArt = p.fortKind !== undefined && !FORT_PORTRAITS;
-  const url = usePortrait(fortArt ? null : p.card, { skin: p.skin, size: 320, plate: false });
+  // at the size the figure's box shows it on this screen (`contain`: the box's smaller side; `portraitPx.ts`)
+  const [px, box] = usePortraitPx(320, 'contain');
+  const url = usePortrait(fortArt ? null : p.card, { skin: p.skin, size: px, plate: false });
   return (
-    <span class={`cd-stage__figure${p.silhouette ? ' is-silhouette' : ''}${fortArt ? ' is-fort' : ''}`} aria-hidden="true">
+    <span ref={box} class={`cd-stage__figure${p.silhouette ? ' is-silhouette' : ''}${fortArt ? ' is-fort' : ''}`} aria-hidden="true">
       {url ? (
         <img src={url} alt="" draggable={false} />
       ) : fortArt ? (
