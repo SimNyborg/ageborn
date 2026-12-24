@@ -197,6 +197,16 @@ Reviewer: REVIEW (strict art director). Brief: `docs/art-round/review-1.md`; sha
   budget is judged the way CI-FIX measured it: Chromium with an iPhone Safari user agent, which takes WebKit's rules.
   - Item 1's bot batch: `bin/chainAI10.sh` runs `item1/botfeel.ts` (each tree's untracked `rvscratch/`) through
     `heavy.sh` on both trees, the same seeds; results `item1/feel_{after,before}.txt`.
+  - State at 01:15 UTC on the 24th: every item has its verdict. `review` merged `orch-check` 113930a (f1-content and
+    the showcase-test fix) at 23:02. Open: the Q5 tray S2's re-check, when FACES' re-framed stills and POLISH's short
+    tray names land; `bin/tray10.mjs` is ready for it (every age's battle tray at 844 x 390, 800 x 360 and
+    1280 x 720 from the tester profile).
+  - Lessons:
+    - From 23:30 to 00:20 the machine ran at load 45-50 (three ui-budget runs, Blender, tsx matrices). Specs then fail
+      on test timeouts only: re-run them with `--last-failed` when the load drops.
+    - A capture batch's first page on a cold dev server needs a long `goto` timeout (240 s here).
+    - The dev gallery's VS states advance to the Result before a loaded page settles.
+    - `?dev=1` alone opens the dev page list; the game needs `&game=1`.
 
 ## Job 1: the W4 review's fixes and two runtime fixes (before the next release)
 
@@ -3611,13 +3621,12 @@ next job), 1 nit.
 
 ## Job 10: release R2 (the live bot and catch-up fixes, POLISH's jobs 7 and 8, FACES' last four ages and Q5, wave D's backdrops, WORLD-F's finish wave)
 
-Under review: `orch-check` b1349a3 (round 8; it becomes `main-ipy06f` when green). Before: live `main` 35372c9
-(released 2026-12-22 17:17 UTC). Same seeds on both sides; phone 844 x 390 and desktop 1280 x 720 at DPR 2.
+Under review: `orch-check` b1349a3 (round 8; it becomes `main-ipy06f` when green), and from 23:02 UTC 113930a (with
+f1-content and the showcase-test fix; production build `dist-after` from `review` 2c88ad5). Before: live `main`
+35372c9 (released 2026-12-22 17:17 UTC). Same seeds on both sides; phone 844 x 390 and desktop 1280 x 720 at DPR 2.
 
-Progress (kept current until the verdicts): item 1's bot batch, the first WebKit war and the first quiet window (the
-catch-up at 4x and 6x, six backdrops' frame time; 22:01-22:23 UTC) are done; captures C1-C3 (a late-age WebKit war,
-FACES, WORLD-F, the 24 scenes) run, then a second quiet window (the catch-up at 12x and 20x), the capsule openings,
-the gallery and a first session, and the two specs.
+**R2: ship after one named fix**, the Q5 tray S2 (item 3; FACES and POLISH, re-check by REVIEW). Every other item can
+ship. The verdict and the nits by owner are at the end of item 7.
 
 ### 1. The live game's changed behaviour
 
@@ -4086,6 +4095,36 @@ Shot, War Cry, Momentum, Backstep, Overrun, Rampage, Tunnel, Spotting and more) 
      silhouette (`item7/mvp_044.png`). The Brigand was in none of the player's trays, so it was most likely a unit
      a camp fort spawned; `mvpCard` counts every unit of the side. A padlock on the match's best troop reads as a
      broken image. This is older than R2 too: credit the fort, or show the card's art with a "not yours yet" tag.
+
+**One verdict for R2: ship after one named fix.**
+- **S2 (blocks R2), the Q5 tray (item 3).** At 844 x 390 the battle tray drops every name when one does not fit,
+  and the head-and-shoulders stills then read as one head repeated.
+  - Owners: FACES re-frames every still on the card's identifier (head and weapon, the mount, the machine), proven on
+    a squint board at the tray's size in colour and greyscale. POLISH gives every name that does not fit at
+    844 x 390 a short tray name, with a test over every card.
+  - REVIEW re-checks both, every age's tray at 844 x 390, 800 x 360 and 1280 x 720 (`bin/tray10.mjs`).
+- **Everything else can ship:**
+  - item 1 (the bot's feel, the WebKit budget, the live catch-up);
+  - item 2 (POLISH's jobs 7 and 8);
+  - item 3's faces of the last four ages;
+  - item 4 (wave D's backdrops);
+  - item 5 (WORLD-F's finish wave);
+  - item 6 (SIG-AI job 4);
+  - item 7: the specs pass, both first sessions are clean, and drop 1 and drop 2 are invisible on live.
+- **No S1.**
+- **Nits, by owner** (none blocks R2):
+  - POLISH: the seven weak power cards at 84 px; Nano Mesh's glint; a second impact kit for the 18 cards that share
+    one; "Early Bird" or "Early Riser".
+  - FACES: the Walker Mech's still is small in its frame.
+  - WORLD-D: the Misty Moor's and the Viaduct Gorge's own near trees; a value step behind Terraformed Gardens'
+    robots.
+  - WORLD-F: the Gas Lamp's breathing amplitude. Its next job should be the forts' and traps' size on the phone lane.
+  - F1-AI and SIG-AI: trace the 27-run (live content) and the 38-run (drop 1) in item 6's grids. The bot's bad
+    pushes into a held ball at tiers VI-X are a note.
+  - CI-FIX: a smaller first slice on a hidden tab's return would look smoother (a note).
+  - The online preview's owner: weight the found player's "any flag" pick by a plausible player share.
+  - The Result's owner: a fort-spawned MVP the player does not own shows as a padlocked silhouette.
+  - Watch: the VS flag pair drew black once (not reproduced).
 
 ### T-R4: the General's avatar, rendered or vector (after the release items; not an R2 blocker)
 
