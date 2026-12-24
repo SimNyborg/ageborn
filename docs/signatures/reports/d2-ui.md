@@ -132,6 +132,11 @@ tree (`S/sig-ui/d2/probe_sw.txt`):
   Trench Mortar. F1's rule drops a class whenever the other line names a card of it; letting a row keep a class its own
   line names would also bring back the Boulder Hurler's "Weak vs Infantry", which F1 removed on purpose, so the rule
   stays as it is.
+- Pairing lines: F1-CONTENT's new Strong lines teach pairings ("Slowing a Tuskback for your Spear Hunters"), and the
+  name reader took the player's own Spear Hunters for a named target, so a class row could drop their class (also the
+  Tragic Chorus's Phalangites and the Longbowman's Pikemen). The coordinator fixed it on orch-check 0530d59:
+  `readsName` (`src/ui/screens/model/cards.ts`) skips a name right after "your" (`OWN_BEFORE`), with an assertion in
+  `src/ui/screens/cardDetail/test/signatures.test.tsx`; it merges cleanly with `d2-ui`.
 
 ## The Collection's family filter
 
@@ -182,5 +187,10 @@ stage time).
 - VIEW-2's question on the Burn number (its report, note 3): UI-2 keeps it as VIEW-2 made it, the ticks rolled into one
   small number per troop. The flames and the pip carry the burn; the small number says it is doing damage.
 - No change requests: everything this job needed was in its own paths.
+- **For Danish (v1.1): the own-troop marker must be translatable.** The name reader's "your" skip (`OWN_BEFORE`,
+  orch-check 0530d59) is English only. When the lines are translated, the word or words that mark the player's own
+  troops before a card name ("dine", "jeres") need to come from i18n (a key per language, for example
+  `ui.card.sig.ownBefore`, holding the possessive forms), or the lines need a marker of their own; otherwise a Danish
+  pairing line reads its own troops as targets again and a class row drops their class.
 - REVIEW job 10's quiet window: one `tsc` run (about a minute, around 22:05 UTC) went outside `heavy.sh`; reported to
   the coordinator, who told REVIEW to discount 22:04-22:07 UTC.
