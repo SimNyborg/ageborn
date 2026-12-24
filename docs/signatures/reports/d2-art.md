@@ -52,8 +52,10 @@ re-dealt faces and Q5 stills, drop 2's sim and VIEW-2's tells). Scratch `S/d2-ar
   `sheetBudget.ts`, `render/matchArt.ts` and `app/services.ts`; each runtime change in its own commit with tests;
   every cross-track hunk listed; three proofs at the end.
 - 09:40 to 10:00 UTC: the runtime in three commits (b1c9152 the atlas tier, 9ed47e1 the provider and the memory plan,
-  ef5dcde the app). 10:30 UTC: the pipeline, the split tool and the installed sheets split (8bb7331). 10:35 UTC on:
-  the proofs (section "Drop-only pose sheets").
+  ef5dcde the app). 10:30 UTC: the pipeline, the split tool and the installed sheets split (8bb7331). 10:35 to 12:50
+  UTC: the three proofs (section "Drop-only pose sheets"): a live war requests no pose sheet, memory.spec's three DPR-2
+  wars are no worse (one better), drop 1 and drop 2 poses play at game scale. **Done**: everything is in the commit
+  that carries this entry; the servers are stopped.
 
 ## For FACES: no core sheet or idle frame changed
 
@@ -345,7 +347,8 @@ and MOT judge the clip at game scale (the boards, the strips and the sigfx captu
   beside the Fusiliers' Square); `judge3/`: the real-sim captures of it, phone and desktop.
 - Drop-only pose sheets: `tools/split_proof.py` (the independent proof of the split), `e2e/` (the network proof spec,
   its config and `net_*.json` results; `mem_runs.sh` for memory.spec before and after), `logs/mem_*.log`, `judge4/`
-  (drop-1 and drop-2 poses at game scale on the sigfx page, with the pose files it requested).
+  (drop-1 and drop-2 poses at game scale on the sigfx page, with the pose files it requested) and `judge4w/` (the drop-1
+  charges with the pose sheets in).
 
 ## Drop-only pose sheets (2026-12-24)
 
@@ -417,11 +420,12 @@ server for a drop's content; Chromium headless at DPR 2; scripts and results in 
    |---|---|---|
    | Standard War (mirror, your side skinned) | 448 MB peak; unit HD 309 MB; planned 16 HD (309 MB); 13 copy changes, 59 HD + 7 1x loads | **431 MB** peak; unit HD 298 MB; planned 13 HD (263 MB); 2 copy changes, 58 HD + 1 1x loads |
    | The test profile (every card owned) | 448 MB peak; 16 HD + 3 on 1x (273 MB planned); 45 copy changes, 62 HD + 26 1x loads | **445 MB** peak; all 16 in HD, none on 1x (317 MB planned); 41 copy changes, 62 HD + 25 1x loads |
-   | Customize browsed, then a Standard War | PENDING_C | 471 MB peak; unit HD 312 MB; planned 16 HD + 1 1x (292 MB); 4 copy changes, 40 HD + 1 1x loads |
+   | Customize browsed, then a Standard War | 472 MB peak; unit HD 303 MB + 1x 10 MB; planned 14 HD (280 MB); 9 copy changes, 40 HD + 3 1x loads (its first two runs failed at the opening: one and three units drawn by their stand-ins before their sheets were in, at load 30) | 471 MB peak; unit HD 312 MB; planned 16 HD + 1 1x (292 MB); 4 copy changes, 40 HD + 1 1x loads |
 
-   No war got worse: the mirror war's peak fell 17 MB and its plan 46 MB with far fewer copy changes; in the test
-   profile's war, where the budget binds, the same memory now holds every sheet in HD (before, three were held on
-   their 1x copies).
+   No war got worse: the mirror war's peak fell 17 MB and its plan 46 MB, with 2 copy changes instead of 13; in the
+   test profile's war, where the budget binds, the same memory now holds every sheet in HD (before, three were held on
+   their 1x copies); the Customize war is level (471 against 472 MB) with 4 copy changes instead of 9 and one 1x load
+   instead of three. One run each on a machine at load 25 to 30.
 3. *Drop 1 and drop 2 poses still play at game scale* (the sigfx page at phone size, `judge4/`; the page builds its own
    art provider without the content's drop, so every pose sheet loads on its first use there, and the page requested
    13 of them): the real sim's Shield Wall (`r.wall`, the Hide Shields' `shield_lock`), the Bronze Phalanx
@@ -430,7 +434,10 @@ server for a drop's content; Chromium headless at DPR 2; scripts and results in 
    Line and Square (`r.art2line`, `r.art2square`: `kneel_fire`, `square`, and the Cuirassiers' `charge`) and the
    Industrial scene (`r.art2ind`: the Iron Mantlet's `shield_lock`, the Carbineers' `kneel_fire` and `square`, the Steam
    Golem's `charge`) all switch their troops' base clip to the pose (the page's log of base clips) and show it in the
-   frame runs. WARM_NOTE
+   frame runs. Only a charge that starts before its sheet arrives can miss it on this page (the Knights' run-up in
+   `r.knight`); in a battle the sheets load with the units, so a second pass with the sheets in (`judge4w/`, `--warm`)
+   shows the drop-1 charges: the Destrier Knights' (`r.knight`), the War Chariots' (`r.chariot`) and the Tuskbacks'
+   (`r.charge`, with the Spear Hunter's `spear_set`).
 
 ## Open
 
