@@ -121,6 +121,16 @@ function coinWait(id: number, tick: number, max: number): number {
 }
 
 /**
+ * The match seed's part in the drop's de-phase coins (signatures F1e, 2026-12-24). Without it, a coin is the same in
+ * every match for the same unit id and tick, and a match's first clash comes at nearly the same tick between the
+ * same ids (1 and 2): for the first Bonkers at tick 250, side 0's unit waited in every seed. Over ticks 200-319, ids 1
+ * and 2 favour side 1 by 40 to 27. With the seed in the hash the first clash's coin differs from match to match.
+ */
+export function dephaseSalt(seed: number): number {
+  return Math.imul((seed | 0) ^ 0x3c6ef372, 0x27d4eb2d) >>> 0;
+}
+
+/**
  * The wait (0 to `max`) for a swing landing at `impact` plus the wait, drawn `d`, against a pending impact at
  * `other`: `d` when it lands `max` or more apart, else the nearest wait that keeps them `max` apart, else the one
  * that keeps them furthest apart.
@@ -164,11 +174,11 @@ export interface FreshSwing {
  * attack-0 swing as it stands once every unit has started: its target and impact tick, or null.
  * - A fresh swing whose target's pending swing is on it keeps the two impacts apart as A9a does
  *   (`keepApart`), whether that target started before or after it in the processing order.
- * - When both swings are fresh first swings of this tick, a coin of the pair (the two ids and the tick) picks the
- *   one that keeps them apart, once per pair.
+ * - When both swings are fresh first swings of this tick, a coin of the pair (the two ids, the tick and the match's
+ *   `salt`, {@link dephaseSalt}) picks the one that keeps them apart, once per pair.
  * The result does not depend on the order of `fresh` (the old one-pass rule let the unit processed second adapt).
  */
-export function dephaseMoves(fresh: readonly FreshSwing[], pending: (id: number) => { target: number; impact: number } | null, tick: number, max: number): Map<number, number> {
+export function dephaseMoves(fresh: readonly FreshSwing[], pending: (id: number) => { target: number; impact: number } | null, tick: number, max: number, salt = 0): Map<number, number> {
   const byId = new Map<number, FreshSwing>();
   for (const x of fresh) byId.set(x.id, x);
   const moves = new Map<number, number>();
@@ -182,7 +192,7 @@ export function dephaseMoves(fresh: readonly FreshSwing[], pending: (id: number)
     if (y) {
       // both fresh this tick: once per pair (from the lower id); the pair's coin picks who keeps them apart
       if (x.id > y.id) continue;
-      if ((phaseHash(x.id ^ Math.imul(y.id, 0x27d4eb2d), tick) & 1) === 0) {
+      if ((phaseHash((x.id ^ Math.imul(y.id, 0x27d4eb2d)) ^ salt, tick) & 1) === 0) {
         ad = y;
         other = x.impact;
       }
@@ -204,7 +214,7 @@ function settleDephase(ctx: Ctx, list: readonly Dephased[], max: number): void {
     const st = findUnit(ctx, id)?.attacks[0];
     return st && st.impactTick !== 0 ? { target: st.targetId, impact: st.impactTick } : null;
   };
-  const moves = dephaseMoves(fresh, pending, ctx.tick, max);
+  const moves = dephaseMoves(fresh, pending, ctx.tick, max, dephaseSalt(ctx.cfg.seed));
   if (moves.size === 0) return;
   for (const x of list) {
     const delta = moves.get(x.u.id);
@@ -235,7 +245,7 @@ function startAttack(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackRul
   let drawn = -1;
   if (wait > 0 && ai === 0 && u.lastEngagedTick < tick - 1) {
     // Drop content: the drawn wait only; `settleDephase` keeps the impacts apart once every unit has started
-    const d = dephased !== null ? coinWait(u.id, tick, wait) : firstSwingWait(ctx, u, st, tick + windup, wait);
+    const d = dephased !== null ? coinWait(u.id ^ dephaseSalt(ctx.cfg.seed), tick, wait) : firstSwingWait(ctx, u, st, tick + windup, wait);
     windup += d;
     interval += d;
     if (dephased !== null) drawn = d;

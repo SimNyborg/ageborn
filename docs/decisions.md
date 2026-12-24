@@ -4159,3 +4159,12 @@ SIG-CONTENT's spec, approved by the coordinator. Report: `docs/signatures/report
   - When both swings are fresh, a coin of the pair (ids and tick) picks the one that keeps them apart.
 - **Scope.** The live path is unchanged and goldens 01-18 keep their hashes. Golden 18 had no case the two passes
   change.
+- **Correction, same day: the cause was the coin, not the order.**
+  - The two passes alone left the paired Full War mirror at 46.0% (Standard 47.8%; 300 seeds each).
+  - A match's first clash comes at nearly the same tick between the same unit ids, so the de-phase coin (a hash of
+    the id and the tick) is nearly the same in every match. At tick 250, the first Bonkers' usual clash, side 0's unit
+    waited in every seed. Over ticks 200-319, ids 1 and 2 favour side 1 by 40 to 27.
+  - On drop content the coins now also hash the match seed (`dephaseSalt`). The first clash then goes either way
+    from seed to seed: a test checks 40 seeds.
+  - The two passes stay: they are order-free.
+  - Golden 18 is re-recorded (its fixture is drop content). 01-17 keep their hashes.

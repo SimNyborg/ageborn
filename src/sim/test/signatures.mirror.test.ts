@@ -179,10 +179,10 @@ describe('side symmetry: a symmetric setup played from both sides stays a mirror
 });
 
 /** The first swings of a mirror duel of `card` (one each) started after `offset` idle ticks: impact ticks by unit id. */
-function firstImpacts(content: CompiledContent, card: string, offset: number): number[] {
+function firstImpacts(content: CompiledContent, card: string, offset: number, seed = 1): number[] {
   const empty = { units: [null, null, null, null, null, null], turrets: [null, null], powers: { home: null, field: null } };
   const side = (label: string) => ({ label, isBot: true, loadouts: { stone: empty }, levels: {}, skins: {} });
-  const sim = new SimImpl({ seed: 1, format: 'full', content, sides: [side('A'), side('B')], training: { noClock: true, manualLastStand: [false, false], stanceEnabled: [false, false] } });
+  const sim = new SimImpl({ seed, format: 'full', content, sides: [side('A'), side('B')], training: { noClock: true, manualLastStand: [false, false], stanceEnabled: [false, false] } });
   const ctx = sim.ctx;
   ctx.s.sides[0].lastStand = 'used';
   ctx.s.sides[1].lastStand = 'used';
@@ -239,6 +239,25 @@ describe('the de-phase on drop content does not depend on the processing order (
     }
     expect(lower).toBeGreaterThan(70);
     expect(lower).toBeLessThan(130);
+  });
+
+  it('lets the match seed pick who strikes first: the same first clash goes either way across seeds', () => {
+    // the unsalted coin gave the first clash of every match to the same side (the same ids at nearly the same tick)
+    const drop = contentFor({ signatures: 1 });
+    const live = contentFor({ signatures: 0 });
+    const side0First = (c: CompiledContent): number => {
+      let n = 0;
+      for (let seed = 1; seed <= 40; seed += 1) {
+        const [a, b] = firstImpacts(c, 'bonker', 0, seed);
+        if ((a ?? 0) < (b ?? 0)) n += 1;
+      }
+      return n;
+    };
+    const d = side0First(drop);
+    expect(d).toBeGreaterThan(8);
+    expect(d).toBeLessThan(32);
+    // live content keeps today's coin: one side every time
+    expect([0, 40]).toContain(side0First(live));
   });
 
   it("still lands a mirror duel's first blows 3 ticks apart (the sim's two passes)", () => {
