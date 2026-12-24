@@ -42,6 +42,28 @@ Live unchanged: the AI suites, the sim golden and the meta suites pass; one asse
 
 First AI reading (40 matches a row, smoke): the fort-AI mirror with Mints places about 1.0 (Short) to 1.5 (Standard) Mints per side, nearly all pay back, few are destroyed (0.1 per side), and value.mint scores 62.5% (Short) and 57.5% (Standard). Measured properly in phase 4.
 
+## Phase 3: UI, art and sound behind the switch (done)
+
+**Try it (dev server, `npm run dev`):**
+- The game with Mints: `?dev=1&game=1&mint=1`. Its storage sits behind the `ageborn.mint/` prefix (`src/app/mintSwitch.ts`), seeded once from the save the same URL without the flag reads; once the Fort slot is open (`fort.slot`) the copy owns all eight Mints (`withMints`). The live save is never written. It composes with `sig=1` (the drop is laid under the Mint) and leaves room for item 12's `paths`.
+- The art sheet: `?dev=1#mint/sides=0` (you), `sides=1` (foe), `zoom=N`: every Mint in nine states (scaffold, full, paying, half, last, hit, crumble, collapse, close) with its card portrait.
+- A battle: the sandbox with `&fort=mint&art=procedural`; `window.__sandboxDev.fort(side, 'gold_sluice', { pad: 1, done: true })` places one.
+
+**What is built:**
+- **War Plan:** the fort slot offers the age's Mint with its portrait; the card detail shows the Mint class line, Weak vs Heavy, "Break it with Heavies, siege or artillery (×2) for 75 gold. It stops paying in Siege.", 25 gold every 10 s, 250 in all, cost 150, and a flavour line per Mint. The tip (`fortInfo.ts`) lists "25 gold every 10 s" and "10 payouts", and three traits replace the decay line: "Closes after its last coin", "Breaking it pays the enemy half its cost", "Stops paying in Siege".
+- **Art** (`src/visuals/fortViews/mintArt.ts`, `mintFortView.ts`, `mintPortrait.ts`): a code-drawn, cel-shaded building per age (log sluice with a panner, bronze screw press, timber forge with a moneyer, brick assay house with a scale, stamp mill with a headframe, concrete vault, gold printer pod, comet-rock ore crane), each with a working part that winds up 350 ms before a payout and strikes on it, idle life (water, smoke, wheels, glints), a coin heap that shrinks in four stages, ten purse pips over it, a rising scaffold, hit shake and chips, crumble cracks, a collapse with a coin spill, and a quiet shutter-down close. 1.25 × scale so it reads next to walls; Reduce motion keeps it still and fades instead. It goes through the ArtProvider (`createFort` with kind `mint`) and the manifest (`fort.<id>` with source `mint:<age>`); every entry is tagged `placeholder: true` in `MINT_VISUALS`, so release tooling can block it while it stands.
+- **Battle:** a payout of yours shows "+25" over the Mint, a coin that flies to the gold counter and the coin sound (the existing `coin_gain` through the `death.coins` rule, with its rate gap and pitch climb; no new sound). The enemy's payout has no number and no sound, only its building's coin pop and the purse running down, so it reads as a target without noise. The tray's gold rate adds the Mint's 2.5 a second while one stands (not in Siege) and turns gold. The close is a soft settle with the decay sound, never a collapse or shake.
+- **Placement:** the Fort button places it like a wall, on the Home pads, greyed while recharging, capped 1/1.
+
+**Checks:** typecheck and lint clean; `src/visuals`, `src/render`, `src/app`, `src/ui/hud`, `src/ui/components`, `src/i18n`, `src/content` and `tests/integrity` pass (about 6,900 tests). New tests: `src/visuals/test/mint.test.ts`, `src/render/test/mint.test.ts`, `src/app/test/mintSwitch.test.ts`, `src/ui/components/test/fortInfoMint.test.ts`; the manifest coverage test accepts a `mint:<age>` source.
+
+**Screenshots** (`docs/reports/cloud-mint-42/`): `battle-844x390-payout.jpg`, `battle-1280x720-both-mints.jpg`, `art-all-ages-you.jpg`, `warplan-1280x720-fort-slot.jpg`, `warplan-844x390-in-slot.jpg`, `card-detail-1280x720.jpg`. Improved after looking: the Mint was too small next to walls (scaled 1.25 ×), "+25" covered the purse pips (moved up), dev sheet labels overlapped (re-laid out).
+
+**Not done in phase 3:**
+- The art is code-drawn placeholder, not final sprite sheets.
+- The foe Mint in the battle shots stands at p 1250 rather than on a foe Home pad, because the sandbox camera does not pan; the foe pads use the same view, mirrored.
+- The gold rate's class is one line in `Tray.tsx`; there is no separate HUD component, since the pips and the coin pop live in the fort view.
+
 ## Feedback answered
 
 - **save versions round 0 (FIX):** mint-42 makes no save change and does not use v19. The War Plan's fort slot already stores any fort card id, and the Mint is only reachable behind `LIVE_MINT` through the dev preview, whose own preview save owns the Mints (`seedPreviewSave`). If the Mint ships, giving players the cards is the release's work; v19 stays reserved for it.
@@ -52,6 +74,8 @@ First AI reading (40 matches a row, smoke): the fort-AI mirror with Mints places
   3. The gold estimate (`src/ai/estimate.ts`) adds 25 for every payout seen on a foe Mint, keeps the 150 spent, adds the last payout when a Mint closes and pays no bounty then; an own Mint that closes next to enemies pays the foe nothing. Tests in `src/ai/test/mint.test.ts`. A4 says so.
   4. A9 now covers lead-proto (own HUD components, one mount line each), the preview module beside `sigSwitch.ts` composing with `sig` and item 12's `paths`, and the overlay order (drop, item 12, Mint).
   - N1: Forage dropped from A3. N2: Comet Mine is now **Ore Crane** (`ore_crane`). N3: "Gold Printer" fits; "Hammer Mint" did not, so the Medieval Mint is now **Penny Forge** (`penny_forge`). `src/ui/hud/test/mintNames.test.ts` fits all eight names in the tightest tray box with the tray's own fitter.
+
+- **phase 0 round 2 (PASS), nit N1:** A9 now gives the order that works with both branches: drop, then Mint, then item 12's paths, as `withUpgradePaths(mintContentFor({ signatures }))`.
 
 ## Name checks (web search, 2026-12-24)
 

@@ -164,7 +164,7 @@ function GoldCounter(p: { c: HudCtx; goldRef: (el: HTMLElement | null) => void; 
         <span class="hud-gold-value" data-testid="hud-gold-value">
           {m.me.gold}
         </span>
-        <span class="hud-gold-rate">{t('hud.goldRate', { n: m.me.goldPerSec })}</span>
+        <span class={cls('hud-gold-rate', (m.me.mintGoldPerSec ?? 0) > 0 && 'is-mint')}>{t('hud.goldRate', { n: m.me.goldPerSec })}</span>
       </span>
       {m.me.stanceVisible ? (
         <span class={cls('hud-army-count', full && 'is-full', c.denied('army') && 'is-denied')} data-testid="hud-army" aria-label={t('hud.armyLabel')}>

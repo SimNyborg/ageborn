@@ -46,6 +46,8 @@ export interface FortPoseExtras {
   decayCarryBp?: number;
   /** Is the tower's current target still alive? A dead target means no shot follows, so no wind-up. */
   targetAlive?: (id: number) => boolean;
+  /** A Mint's payouts when full (its content's `mint.payouts`; queue item 42). */
+  mintPayouts?: number;
 }
 
 /** The fort part of a pose from sim state (`startTick`: when the view saw it placed; `scaffoldMs`: the owner's scaffold time). */
@@ -64,7 +66,19 @@ export function fortPoseOf(u: Readonly<UnitState>, tick: number, startTick: numb
   const pose: Omit<FortPose, 'x' | 'y' | 'hpBp' | 'crumbleStage'> = { scaffoldBp, decayBp, silenced: tick < f.silencedUntilTick };
   const st = u.attacks[0];
   if (f.kind === 'tower' && f.done && st && st.targetId !== 0 && (!x.targetAlive || x.targetAlive(st.targetId))) pose.nextAttackInMs = (st.nextAttackTick - tick) * TICK_MS;
+  if (f.kind === 'mint') mintPose(f, tick, siege, x, pose);
   return pose;
+}
+
+/**
+ * A Mint's purse (queue item 42): payouts left and when the next lands (none once Siege stops them, so the crew
+ * never winds up for a payout that does not come).
+ */
+function mintPose(f: NonNullable<UnitState['fort']>, tick: number, siege: boolean, x: FortPoseExtras, pose: Omit<FortPose, 'x' | 'y' | 'hpBp' | 'crumbleStage'>): void {
+  const left = f.mintLeft ?? 0;
+  pose.purseLeft = left;
+  pose.purseMax = Math.max(left, x.mintPayouts ?? left);
+  if (f.done && !siege && left > 0 && f.mintNextTick !== undefined) pose.nextPayoutInMs = Math.max(0, (f.mintNextTick - tick) * TICK_MS);
 }
 
 /** A `FortView` in the `UnitView` shape the battle view's unit map expects. */

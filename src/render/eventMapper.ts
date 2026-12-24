@@ -322,6 +322,8 @@ export class EventMapper {
   private readonly traps = new Map<number, { card: string; side: Side }>();
   /** Forts that crumbled away (decay): their removal is quiet (A16.14.8). */
   private readonly decayed = new Set<number>();
+  /** Mints that closed on their last payout (queue item 42): their removal is a quiet close. */
+  private readonly emptied = new Set<number>();
   /** The sim tick of the events being mapped (the view sets it before `map`); slow marks are timed by it. */
   tick = 0;
   /** Per unit, the tick its slow or snare mark runs out (a field re-applies every pulse: one mark at a time). */
@@ -537,8 +539,29 @@ export class EventMapper {
     }
   }
 
+  /**
+   * A Mint pays (queue item 42, addendum A5): for the player, a gold number over it, a coin flying to the gold
+   * counter and the coin sound (the existing `death.coins` rule: the same sound means the same thing, gold in);
+   * the enemy's payout shows only on its building (its view pops a coin), never a number or a sound.
+   */
+  private mintPaid(side: Side, amountMilli: number, xMilli: number | undefined, out: ViewAction[]): void {
+    if (side !== this.mySide || xMilli === undefined) return;
+    const at: Anchor = { k: 'world', x: xMilli / MILLI_LU, y: -70 };
+    const r = feelRule(this.feel, 'death.coins');
+    const coins = r.particles?.[0];
+    if (coins) out.push({ a: 'fxFly', effectId: coins.effectId, from: at, to: 'gold', count: 1, priority: coins.priority });
+    out.push({ a: 'number', kind: 'gold', value: amountMilli / 1000, at: { k: 'world', x: xMilli / MILLI_LU, y: -108 }, important: true });
+    if (r.sound) out.push({ a: 'sound', id: r.sound, gap: { key: 'coin', gapMs: this.feel.tuning.coinSoundGapMs }, climb: 'coin' });
+  }
+
   /** A fort falls (A16.14.8): debris of its material, dust, trauma +0.2; a decayed one crumbles quietly. */
   private fortFell(id: number, card: string, at: Anchor, out: ViewAction[]): void {
+    if (this.emptied.delete(id)) {
+      // a Mint that paid its last coin: a soft settle, no debris and no shake (its view draws the shutter)
+      out.push({ a: 'fx', effectId: 'fx.dust_poof', at: { k: 'unit', id, part: 'feet' }, count: 1, priority: 1, spreadLu: 14 });
+      out.push({ a: 'sound', id: FORT_SOUNDS.decay });
+      return;
+    }
     const quiet = this.decayed.delete(id);
     const mat = fortMaterial(card);
     out.push({ a: 'fx', effectId: `fx.fort_debris_${mat}`, at, count: 1, priority: 3, opts: { radius: 30 } });
@@ -1000,6 +1023,10 @@ export class EventMapper {
         return;
       }
       case 'goldEarned': {
+        if (ev.reason === 'mint') {
+          this.mintPaid(ev.side, ev.amount, ev.x, out);
+          return;
+        }
         if (ev.reason !== 'bounty' || ev.side !== this.mySide) return;
         const x = ev.x !== undefined ? ev.x / MILLI_LU : gateX(other(ev.side));
         out.push({ a: 'number', kind: 'gold', value: ev.amount / 1000, at: { k: 'world', x, y: -70 }, important: true });
@@ -1164,9 +1191,10 @@ export class EventMapper {
         if (this.decayed.size > 256) this.decayed.clear();
         return;
       case 'fortEmptied':
-        // A Mint closes quietly (queue item 42): its removal reads like a decay, never a collapse.
-        this.decayed.add(ev.id);
-        if (this.decayed.size > 256) this.decayed.clear();
+        // A Mint closes quietly (queue item 42): the shutter comes down, no debris, never a collapse.
+        this.emptied.add(ev.id);
+        if (this.emptied.size > 256) this.emptied.clear();
+        out.push({ a: 'fortClip', id: ev.id, clip: 'close' });
         return;
       case 'trapArmed':
         out.push({ a: 'trapClip', id: ev.id, clip: 'armed' });

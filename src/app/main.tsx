@@ -24,6 +24,7 @@ import { silenceable } from './live/silence';
 import { createNarration } from './narration';
 import { createPixiHost, releaseGpuOnPageHide } from './pixiHost';
 import { documentVisibility, type SessionView } from './session';
+import { mintFromUrl, mintStorage } from './mintSwitch';
 import { previewStorage, signatureDropFromUrl } from './sigSwitch';
 import { AppRoot } from './ui/AppRoot';
 import type { AppUi } from './ui/context';
@@ -44,7 +45,8 @@ function safeStorage(): KeyValueStore | null {
 }
 
 function previewKv(s: KeyValueStore | null, drop: number): KeyValueStore | null {
-  return s ? previewStorage(s, drop) : null;
+  // a Mint preview (`?dev=1&mint=1`, `mintSwitch.ts`) keeps its own records too, outside a signatures preview's
+  return s ? previewStorage(mintStorage(s, mintFromUrl(window.location.search)), drop) : null;
 }
 
 function idle(task: () => void): void {
@@ -305,7 +307,7 @@ if (!root) throw new Error('#app element missing');
 const devGame =
   bootFlags(window.location.search).autopilot ||
   new URLSearchParams(window.location.search).get('game') === '1' ||
-  (signatureDropFromUrl(window.location.search) > 0 && window.location.hash.replace(/^#/, '') === '');
+  ((signatureDropFromUrl(window.location.search) > 0 || mintFromUrl(window.location.search)) && window.location.hash.replace(/^#/, '') === '');
 if (isDevMode() && !devGame) {
   void stylesReady().then(() => {
     render(<DevRouter />, root);

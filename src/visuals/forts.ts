@@ -117,7 +117,45 @@ export const FORT_SHEETS: Readonly<Record<AgeId, readonly string[]>> = {
   cosmic: ['void_rampart', 'ion_spire', 'warp_barracks', 'void_mine', 'star_bulwark', 'stardust_snare'],
 };
 
-export type FortKindId = 'wall' | 'tower' | 'camp' | 'trap';
+export type FortKindId = 'wall' | 'tower' | 'camp' | 'trap' | 'mint';
+
+/**
+ * The Mints (queue item 42, behind the content switch `LIVE_MINT`): one per age, drawn in code by
+ * `fortViews/mintFortView.ts` (`mintArt.ts`) in the battle and on their card. `placeholder: true` marks code art the
+ * Blender rigs replace before the Mint ships (it blocks a release while it stands, `ai-tells.md` R-residue).
+ * `src/visuals/test/mint.test.ts` checks the list against the Mint content.
+ */
+export const MINT_VISUALS: readonly { id: string; age: AgeId; placeholder: boolean }[] = [
+  { id: 'gold_sluice', age: 'stone', placeholder: true },
+  { id: 'coin_press', age: 'bronze', placeholder: true },
+  { id: 'penny_forge', age: 'medieval', placeholder: true },
+  { id: 'assay_house', age: 'gunpowder', placeholder: true },
+  { id: 'stamp_mill', age: 'industrial', placeholder: true },
+  { id: 'bank_vault', age: 'modern', placeholder: true },
+  { id: 'gold_printer', age: 'future', placeholder: true },
+  { id: 'ore_crane', age: 'cosmic', placeholder: true },
+];
+
+/** The manifest source of a code-drawn Mint (`mint:<age>`), or null. */
+export function mintSource(source: string): AgeId | null {
+  if (!source.startsWith('mint:')) return null;
+  const age = source.slice(5);
+  return MINT_VISUALS.some((m) => m.age === age) ? (age as AgeId) : null;
+}
+
+/** A Mint's manifest entry: procedural, drawn by its fort view and the card renderer (`mintPortrait.ts`). */
+function mintDef(m: { age: AgeId }): VisualDef {
+  const k = KIND_SHAPE.mint;
+  return {
+    kind: 'procedural',
+    source: `mint:${m.age}`,
+    anchors: { feet: { x: 0, y: 0 }, head: { x: 0, y: -k.height }, muzzle: { x: 0, y: -k.height * 0.6 }, hitCenter: { x: 0, y: -k.hit } },
+    heightLu: k.height,
+    team: { kind: 'zones', zones: ['team'] },
+    clips: {},
+    events: { attack: { impactAt: 0.5 } },
+  };
+}
 
 /** The sheet source of a fort (`art/forts/<age>/<slug>.json`). */
 export function fortSheetSource(age: AgeId, slug: string): string {
@@ -136,6 +174,7 @@ const KIND_SHAPE: Record<FortKindId, { height: number; hit: number }> = {
   tower: { height: 100, hit: 30 },
   camp: { height: 86, hit: 26 },
   trap: { height: 24, hit: 6 },
+  mint: { height: 88, hit: 36 },
 };
 
 function fortDef(f: { id: string; age: AgeId; kind: FortKindId }): VisualDef {
@@ -155,6 +194,7 @@ function fortDef(f: { id: string; age: AgeId; kind: FortKindId }): VisualDef {
 export function buildFortOverrides(): Record<string, VisualDef> {
   const out: Record<string, VisualDef> = {};
   for (const f of FORT_VISUALS) if (FORT_SHEETS[f.age].includes(f.id)) out[`fort.${f.id}`] = fortDef(f);
+  for (const m of MINT_VISUALS) out[`fort.${m.id}`] = mintDef(m);
   return out;
 }
 

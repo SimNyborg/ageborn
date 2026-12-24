@@ -17,6 +17,7 @@ export function fortNumbers(c: { t: T }, def: FortDef): string[] {
     out.push(t('fort.stat.levyMax', { n: def.camp.maxAlive }));
   }
   if (def.trap) out.push(`${t('fort.stat.charges')} ${def.trap.charges}`);
+  if (def.mint) out.push(...mintNumbers(t, def.mint));
   return out;
 }
 
@@ -38,8 +39,17 @@ export function fortTraits(def: FortDef, withSiege = false, suppress = true): st
   if (def.fortKind === 'camp') out.push('fort.trait.levyMarch');
   if (def.fortKind === 'trap') out.push('fort.trait.trapVisible');
   if (def.fortKind !== 'trap') out.push('fort.trait.heavyX2');
-  out.push('fort.trait.decay');
+  if (def.fortKind === 'mint') out.push(...MINT_TRAITS);
+  else out.push('fort.trait.decay');
   if (withSiege) out.push('fort.trait.siege');
   out.push('fort.trait.powerImmune');
   return out;
 }
+
+/** A Mint's numbers (queue item 42): its payout and how many it makes. */
+function mintNumbers(t: T, m: NonNullable<FortDef['mint']>): string[] {
+  return [t('fort.stat.mintPays', { g: m.goldPerPayout, s: Math.round(m.everyMs / 1000) }), t('fort.stat.mintPayouts', { n: m.payouts })];
+}
+
+/** A Mint's trait lines in place of the decay line (queue item 42): it closes, it is a target, Siege stops it. */
+const MINT_TRAITS: readonly string[] = ['fort.trait.mintClose', 'fort.trait.mintBounty', 'fort.trait.mintSiege'];

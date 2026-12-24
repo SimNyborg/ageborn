@@ -1227,6 +1227,33 @@
   line-height: 1;
 }
 
+/* A standing Mint's income (queue item 42): the rate turns gold and breathes while it pays */
+.hud-gold-rate.is-mint {
+  color: #ffd75e;
+  text-shadow: 0 0 6px rgba(255, 200, 60, 0.55);
+  animation: hud-mint-rate 2.4s ease-in-out infinite;
+}
+
+@keyframes hud-mint-rate {
+  0%,
+  100% {
+    text-shadow: 0 0 4px rgba(255, 200, 60, 0.35);
+  }
+  50% {
+    text-shadow: 0 0 9px rgba(255, 200, 60, 0.75);
+  }
+}
+
+.hud[data-reduce-motion='true'] .hud-gold-rate.is-mint {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-gold-rate.is-mint {
+    animation: none;
+  }
+}
+
 .hud-army-count {
   color: var(--hud-dim);
   font-size: 12px;
