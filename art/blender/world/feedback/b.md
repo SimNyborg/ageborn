@@ -139,3 +139,9 @@ Nits (fold in, no re-review):
 - The bow coming out of the first hangar is drawn whole in front of the dark hall, so close up it floats in the mouth. Let the door edges and the hall's shadow cut it, so only the front of the hull is out.
 - The five poplars behind the hull works are one spindle at even spacing. Vary their heights and gaps, or plant three of different sizes.
 - The grey cumulus sits dead centre behind the mast, the same device as the cloud behind Castle Hills' castle. Shift it a little off the mast or lean its top downwind, so it reads as passing weather rather than a backdrop.
+
+## industrial.viaduct_gorge round 3: PASS
+Nits (nit 1 must be folded in before the merge; none needs a re-review):
+1. A pale, translucent, glass-like band hangs along the outer edge of the gorge's near rims. It is clearest just right of the right rim, in the opening view and at phone L and M, and it reads as a sheet of glass beside the viaduct. It is probably a ground sheet's or skirt's edge, or a light patch's rim, drawn half-transparent over the rock. Remove it or make it opaque turf, so the rim meets the slope cleanly.
+2. Now that the water tower and spruces have moved out, the valley floor right of the viaduct is a flat, empty green plane across half of the opening view. Give it something low that does not reach the viaduct: a field wall, a track to the signal box, a band of hay meadow, grazing cattle.
+3. At desktop 2x the boundary between the head peak's two rock tones and the right hill's shading still follow the sheet's grid in small steps, and the rims' beds read as a regular grid of blocks. Smooth the first, and vary the block widths of the second.
