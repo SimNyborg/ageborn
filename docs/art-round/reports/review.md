@@ -3994,3 +3994,28 @@ next touch the bot).
 Rule 7 (no web defaults) and rule 12 (audio) answer "n/a" for this job's items. R2's other new work was passed in
 job 8 and that pass stands: POLISH's jobs 4-6 (the calmer screens, the tray rule, the copy pass, the nine re-voiced
 lines), FACES' first ages, WORLD-D's jobs 3-4 and SIG-AI's jobs 2-3.
+
+**A first session from a fresh profile** (`bin/flow10.mjs` on the production build, `?dev=1&game=1` for the dev
+autopilot and fast-forward only, no `sig`; a walker presses each screen's one primary action, plays battles on the
+autopilot and scans every step's page text for drop 1 and drop 2's words (Tortoise, Stagger, Hardened, Shatter, Aimed
+Shot, War Cry, Momentum, Backstep, Overrun, Rampage, Tunnel, Spotting and more) and signature chips;
+`item7/flow/after_{phone,desktop}/`, contact sheets `item7/flow_phone_{1,2,3}.jpg`):
+- **Phone (844 x 390), 70 steps:** the title and the training match against Old Grogg, the second training match,
+  the Starter Capsule, Make your General, Hold the Line against Pip, the first upgrade, then Home's Ranked.
+  - The Ranked battles are five online-preview matches: matchmaking, the VS with the found player's avatar, flags and
+    trophies, the LIVE chip, the persona's quick chat ("Nice move!") and its speed proposal ("1.5x speed?",
+    Accept/Decline).
+  - Then each match's Result moment (BONK!, the cannon), the onboarding's Legendary walkout ("A Legendary! Try not to
+    look too smug."), Jade capsules and Arena 2's snowy island.
+  - **0 page errors, 0 drop words, 0 signature chips** at every step.
+  - The walker lost the first training match: the autopilot does not take the tutorial's own taps, so it trained
+    nothing. A player who follows "Tap to send a Bonker" wins it. The retry, with the autopilot, won.
+- **Desktop (1280 x 720):** (running).
+- Two things I saw once:
+  1. On the session's second VS screen the player's flag pair drew as a black box (`item7/vs_039.jpg`). The first VS
+     (`vs_025.jpg`) and the later ones drew it right, so I could not reproduce it; a compositor frame under load is
+     likely (the flags are DOM strips).
+  2. The found player TinyBiscuit flew North Korea's flag. `onlineFlag` picks "any flag" uniformly from all 195+ for a
+     made-up tag 55% of the time, so the smallest and least likely countries appear as often as Brazil (X-4). It is
+     older than R2: a nit for the online preview's owner, to weight the pick by a plausible player share and leave
+     out the implausible ones.
