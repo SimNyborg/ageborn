@@ -491,7 +491,7 @@ Sizes: total 80,791 B. No lint line. Guard tests 51/51.
 |---|---|---|---|---|
 | Smoke Mountain | `ade5406b` | `9413e56d` | | PASS (round 2) |
 | Hill Temples | `69e56cc9` | `360ef943` | | PASS (round 2) |
-| Glacier Valley | `6123633e` | `61011e91` | `da4cd434` | round 2 fixes pushed, awaiting review |
+| Glacier Valley | `6123633e` | `61011e91` | `da4cd434` | PASS (round 3) |
 | Sabre Savanna | `60372e47` | `0113b34c` | | PASS (round 2) |
 | Aegean Harbour | `4a88191d` | `44cf1bd1` | `919f9ceb` | round 3 fixes pushed (see the log), awaiting review |
 | Siege of the Bronze City | `5c91b1d9` | `50550851` | `574df11c` | PASS (round 3) |
