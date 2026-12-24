@@ -97,3 +97,9 @@ Nits (fold in, no re-review):
 Nits (fold in, no re-review):
 - The hull under construction lies tilted, nose up, on its cradles. A hull being built lies level on its trestles.
 - The town on the right-hand hill is a row of identical pale cubes with stick chimneys. Give the houses roofs and vary them.
+
+## kingsmoat round 1: PASS
+Nits (fold in, no re-review):
+- Every stone carries the same pale crescent highlight. Vary a few: darker, mossy, a long through-stone, a patched repair.
+- The turf patches on the bank are smooth flat ovals. Break their edges.
+- The bank is the only part a phone shows between the deck cards, and apart from the stubs it is empty. A fallen palisade log or a worn path down to the water would give it one more object.
