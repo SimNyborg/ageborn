@@ -190,3 +190,16 @@ paired pill leaves. Both read at 1x but are the weakest near pieces.
 
 **Requests.** None. **Local helpers:** `_MrCrowns`, `_MrField`, `_mr_ground`, `_mr_forms`, `mr_far_paint`, `mr_sky`
 (and `_DaForm` gained an optional rounded crown, used only by Monsoon River).
+
+## modern.desert_airbase round 1 (REVIEW FIX)
+
+1. (S2) The cumulus behind the great mesa: painted as many small cauliflower lobes (`r_top` 0.055, `r_bot` 0.12 of
+   its height, four turrets stepping down to the right) with a flat shaded base and the lit flank on the left; its top
+   lowered from -482 to -426 lu so the flank shows between the phone's bar and the mesa top (checked on the 1x board).
+2. (S2) The drips: the apron is now a straight scree slope (`_DaForm(scree=...)`, 0.62 rise per lu at its head) in
+   place of the steep curve whose upper part the paint took for cliff, so the cliff meets it at a level, broken line;
+   a fan of rockfall swells under each gully. The far forms' cliffs take 64% of their height (was 56%). Varnish streaks
+   fewer (a stricter threshold) and thinner, fading out within 34 px-per-lu of the caprock, well above the talus.
+3. (S2) The back buttes right of the control tower: caprock on scree cones (cliff 34-36% of their height), a bench
+   between them, uneven tops (`rough`), aprons that merge into the sand; every back form now has a scree apron and a
+   rough top. Sizes 102.8 KB of 110; lint clean; the two vitest files 51 passed; proof boards redone.

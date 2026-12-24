@@ -758,12 +758,18 @@ class _DaForm:
     outward from the plan's edge, then the talus apron falling to the base over `talus` lu. `gullies`: (x, half width,
     depth) V-clefts cut into the edge. `tilt`: the top's slope along x (lu per lu)."""
 
-    def __init__(self, x, y, base, rx, ry, top, seed, cliff=0.56, batter=5.0, talus=None, tilt=0.0, gullies=(), plan=None, dome=0.0, dome_r=30.0):
+    def __init__(self, x, y, base, rx, ry, top, seed, cliff=0.56, batter=5.0, talus=None, tilt=0.0, gullies=(), plan=None, dome=0.0, dome_r=30.0,
+                 scree=None, rough=0.0):
         self.x, self.y, self.base, self.top, self.seed = x, y, base, top, seed
+        # (round 1: `scree` gives the apron a straight scree slope (rise per lu at its head) in place of the steep curve,
+        # so the cliff meets it at a level, broken line; rockfall fans out under each gully. `rough`: an uneven top)
+        self.scree, self.rough = scree, rough
         self.dome, self.dome_r = dome, dome_r            # (a karst tower's rounded crown: the top rises `dome` lu inward)
         self.plan = plan or _angular_plan(rx, ry, seed)
         self.cliff, self.batter, self.tilt, self.gullies = cliff, batter, tilt, gullies
         self.talus = talus if talus is not None else max(14.0, top * 0.5)
+        if scree:
+            self.talus = top * (1.0 - cliff) / scree * 1.25
         reach = self.batter + self.talus + max(max(abs(p[0]) for p in self.plan), max(abs(p[1]) for p in self.plan)) + 4
         self.reach = reach
 
@@ -778,6 +784,8 @@ class _DaForm:
             fade = max(0.0, 1.0 - max(0.0, d0 - self.batter) / (self.talus * 0.6))
             d += dep * fade * max(0.0, 1.0 - abs(x - gx) / w)
         top = self.base + self.top + self.tilt * (x - self.x) + 1.4 * _da_noise(x, self.seed)
+        if self.rough:
+            top += self.rough * (0.6 * _da_noise(x * 0.35, self.seed + 7) + 0.4 * (1.0 if _da_noise(x * 0.12, self.seed + 3) > 0.25 else -1.0))
         ht = self.base + self.top * (1.0 - self.cliff)
         if d <= 0.0:
             if self.dome:
@@ -785,6 +793,15 @@ class _DaForm:
             return top, 0
         if d <= self.batter:
             return top - (top - ht) * (d / self.batter) ** 0.9, 1
+        if self.scree:
+            # the scree from the cliff foot (the gully's notch does not cut it), a fan of rockfall under each gully
+            t = max(0.0, d0 - self.batter) / self.talus
+            if t >= 1.0:
+                return None
+            z = self.base + (ht - self.base) * (1.0 - t) ** 1.35
+            for (gx, w, dep) in self.gullies:
+                z += dep * 0.35 * max(0.0, 1.0 - abs(x - gx) / (w * 1.5)) * math.sin(math.pi * min(1.0, t * 1.4)) ** 0.7
+            return min(z, ht), 2
         t = (d - self.batter) / self.talus
         if t >= 1.0:
             return None
@@ -846,10 +863,14 @@ DA_BACK_FORMS = (
     dict(x=96, y=1520, rx=66, ry=46, top=292, seed=42),
     dict(x=110, y=1524, rx=104, ry=62, top=150, seed=54, cliff=0.4),
     dict(x=420, y=1500, rx=130, ry=50, top=232, seed=43, tilt=-0.05, gullies=((380, 14, 20),)),
-    dict(x=616, y=1490, rx=50, ry=42, top=262, seed=44, tilt=0.08),
-    dict(x=716, y=1496, rx=40, ry=36, top=206, seed=56, tilt=-0.1),
+    # (round 1: the two buttes right of the tower as caprock on scree cones, a bench between them, uneven tops)
+    dict(x=616, y=1490, rx=46, ry=38, top=246, seed=44, tilt=0.1, cliff=0.34, rough=9.0),
+    dict(x=600, y=1500, rx=74, ry=50, top=176, seed=60, cliff=0.3, rough=6.0),
+    dict(x=716, y=1496, rx=36, ry=32, top=200, seed=56, tilt=-0.12, cliff=0.36, rough=8.0),
     dict(x=660, y=1500, rx=120, ry=60, top=126, seed=57, cliff=0.4),
-    dict(x=905, y=1520, rx=64, ry=40, top=112, seed=45),
+    dict(x=905, y=1520, rx=64, ry=40, top=112, seed=45, tilt=0.06, cliff=0.3),
+    dict(x=880, y=1510, rx=110, ry=60, top=64, seed=58, cliff=0.4),
+    dict(x=740, y=1502, rx=84, ry=56, top=150, seed=59, cliff=0.3),
     dict(x=1180, y=1500, rx=150, ry=52, top=246, seed=46, tilt=0.05, gullies=((1150, 12, 18),)),
     dict(x=1306, y=1466, rx=12, ry=10, top=208, seed=47, cliff=0.75, batter=4.0, talus=70),
     dict(x=1440, y=1494, rx=70, ry=46, top=278, seed=48, tilt=-0.07),
@@ -861,9 +882,10 @@ DA_BACK_FORMS = (
 )
 
 
-def _da_forms(specs, base, batter=9.0, cliff=0.56):
+def _da_forms(specs, base, batter=9.0, cliff=0.56, scree=None, rough=0.0):
     return [_DaForm(s["x"], s["y"], base, s["rx"], s["ry"], s["top"], s["seed"], cliff=s.get("cliff", cliff), batter=s.get("batter", batter),
-                    talus=s.get("talus"), tilt=s.get("tilt", 0.0), gullies=s.get("gullies", ())) for s in specs]
+                    talus=s.get("talus"), tilt=s.get("tilt", 0.0), gullies=s.get("gullies", ()),
+                    scree=(None if "talus" in s else s.get("scree", scree)), rough=s.get("rough", rough)) for s in specs]
 
 
 def da_back(st, P):
@@ -871,7 +893,7 @@ def da_back(st, P):
     between them, one spire), low under the moons' place (x 820-1000)."""
     hz = lambda c, t: mixc(c, P["skyBottom"], t)  # noqa: E731
     pt = Parts()
-    field = _DaField(lambda x, y: -60.0 + 4.0 * _da_noise(x * 0.6 + y, 9), _da_forms(DA_BACK_FORMS, -60.0, batter=14.0, cliff=0.46))
+    field = _DaField(lambda x, y: -60.0 + 4.0 * _da_noise(x * 0.6 + y, 9), _da_forms(DA_BACK_FORMS, -60.0, batter=14.0, cliff=0.38, scree=0.75, rough=6.0))
     groups = (pt.g(hz(mixc(DA["cap"], DA["mesa"], 0.5), 0.36), outline=0.0), pt.g(hz(DA["mesa"], 0.36), outline=0.0),
               pt.g(hz(mixc(DA["mesa"], DA["sand_dk"], 0.5), 0.36), outline=0.0), pt.g(hz(DA["sand_dk"], 0.32), outline=0.0))
     kit.terrain_split(groups, -330, 1550, 1380, 1650, field.z, field.zone, step_x=3.0, step_y=3.0, skirt=40.0)
@@ -883,7 +905,7 @@ def da_far(st, P):
     rnd = random.Random(61)
     fz = DA_FIELD_Z
     # 1. the desert: the level field and the dunes and landforms behind it, one ground
-    field = _DaField(_da_far_ground, _da_forms(DA_FAR_FORMS, DA_FORM_BASE))
+    field = _DaField(_da_far_ground, _da_forms(DA_FAR_FORMS, DA_FORM_BASE, cliff=0.64, scree=0.62))
     gsand = pt.g(DA["sand"], outline=0.0)
     kit.terrain(gsand, -340, 1580, 200, 528, field.z, step_x=12.0, step_y=8.0, skirt=120.0)
     groups = (pt.g(mixc(DA["cap"], DA["cliff"], 0.45), outline=0.0), pt.g(DA["cliff"], outline=0.0), pt.g(DA["talus"], outline=0.0), pt.g(DA["sand"], outline=0.0))
@@ -1146,9 +1168,10 @@ def da_far_paint(arr, f, depth, normals):
     cap = steep & (run <= 7.0 * ppl)
     capc = np.array(skypaint.rgb(DA["cap"]), np.float32)
     c = np.where(cap[..., None], c * 0.6 + capc[None, None, :] * 0.32, c)
-    streak = (np.sin(X * 0.83 + 1.3) * np.sin(X * 0.29 + 0.4) * np.sin(X * 0.071)) > 0.34
-    fade = np.clip(1.0 - run / (70.0 * ppl), 0.0, 1.0)
-    c = c * np.where((steep & streak & ~cap)[..., None], 1.0 - 0.16 * fade[..., None], 1.0)
+    # (round 1: thinner and fewer, from the caprock down and gone well above the talus)
+    streak = (np.sin(X * 1.31 + 1.3) * np.sin(X * 0.29 + 0.4) * np.sin(X * 0.071)) > 0.62
+    fade = np.clip(1.0 - run / (34.0 * ppl), 0.0, 1.0)
+    c = c * np.where((steep & streak & ~cap)[..., None], 1.0 - 0.13 * fade[..., None], 1.0)
     out = arr.copy()
     out[..., :3] = c
     # the cliffs' normals smoothed along each row (the height field's steps across an oblique cliff read as planks)
@@ -1202,10 +1225,12 @@ def da_sky(arr, f, normals):
                                          (1420, -238, 80, 20, 33, [(0.0, 1.0, 0.5)])):
         skies.cu(sky, x, base, w, h, peaks, seed, warm(skies.TONES_FAR))
     # behind the great mesa: the tower of cloud, its lit flank the brightest light
-    lobes = sp.heap(330, -246, 360, 236, peaks=[(-0.3, 1.0, 0.28), (0.12, 0.8, 0.24), (0.48, 0.5, 0.2)], seed=21, lean=0.06, r_top=0.14,
-                    r_bot=0.24, density=0.64)
-    sp.paint_heap(sky, lobes, -246, -482, warm((0xFFFFFA, 0xF6F0E6, 0xE2DCD6, 0xD6D0CE)), edge=0.04)
-    sp.base_band(sky, 330, -246, 352, 8, 0xDCD4CC, 0xE6DED6, seed=5)
+    # (round 1: many small cauliflower lobes in place of three big balls, its top lower so the lit flank shows under
+    # the phone's bar; a flat shaded base)
+    lobes = sp.heap(330, -242, 380, 184, peaks=[(-0.34, 1.0, 0.22), (-0.02, 0.84, 0.2), (0.3, 0.66, 0.18), (0.6, 0.42, 0.16)], seed=21, lean=0.08,
+                    r_top=0.055, r_bot=0.12, density=0.6)
+    sp.paint_heap(sky, lobes, -242, -426, warm((0xFFFFFA, 0xF6F0E6, 0xE2DCD6, 0xD2CCCA)), edge=0.05)
+    sp.base_band(sky, 330, -242, 370, 9, 0xD6CEC6, 0xE2DAD2, seed=5)
     return sp.over_under(arr, sky.buf)
 
 
