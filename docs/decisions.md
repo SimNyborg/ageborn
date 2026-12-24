@@ -4098,3 +4098,24 @@ The orchestrator's job 11 (follow-ups for the release after R2). Report: `docs/a
 - **The Council and Evolve labels show or hide as a pair**: a rim label may reach a pixel past its button (2 px tags
   on phones), so "Council" (37 px at the 11 px floor) fits the 44 px buttons at 812 x 375, 800 x 360 and 667 x 375,
   where it gave way alone before; when either label cannot fit, both give way to their icons.
+- **The General's avatar takes the troops' rule** (item 3, REVIEW's T-R4: keep the vector avatar, restyle it to the
+  troops' rule, FACES' renders as the reference sheet):
+  - the troops' ramp for every part of the General and for the Result's props drawn with it: the outline in the
+    fill's own dark (x 0.46, value at most 0.42), the shadow band, the top rim in the fill's own hue; the fixed
+    near-black "ink" is the skin's own outline. The profile frames and banners keep the art sheet's rule;
+  - the outlines' weight follows the size shown (about 1.1 px at 26 px, 1.6 at 64, 2.5 at 150; the Result's stage
+    0.65 of the parts' widths), where a fixed line was 4.4 px at 150 px;
+  - the head kit's features: big eye whites with near-black pupils (the eye tint warms the pupil only, as the troops
+    show no iris), skin lids for the sleepy, sharp, almond and tired eyes, the happy closed arc, dark rounded brows,
+    bulbous noses, the kit's dark mouth, teeth and rose tongue. The eye pieces (glasses, patches, goggles) grow with
+    the eyes;
+  - the kit's eight complexions as the skin tints, as the troops' renders show them lit (value x 0.92, saturation
+    x 1.08 within the kit's 38%): the raw base colours read pale beside the renders in a flat drawing. The kit's
+    deepest (#7E6151) is lighter than the creator's old deepest (#4E2C1C), so the deepest General is now a
+    medium-deep brown; a deeper ninth tone would belong to the head kit, for the troops too (a question for the
+    lead and FACES);
+  - three starter hats and three tops are now their troops' (FACES' mapping): Ranger Hat the Carbineer's grey
+    slouch hat, Olive Helmet the Trench Raider's Brodie, Red Headband the Javelineer's with its laurel; the vest
+    takes the Carbineer's neckerchief and bandolier, the padded jacket the Trench Raider's webbing and pocket, the
+    tunic the Javelineer's brooches. Names unchanged. No troop wears a horned helm or a crown: Horned Helm and Tin
+    Crown stay costume pieces in the new rule. The 96 earned wearables take the rule and keep their own drawings.

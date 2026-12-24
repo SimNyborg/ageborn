@@ -1066,6 +1066,45 @@ one labelled. Both now show at every size; with a label made too wide on purpose
   844 x 390 (insets 47), the housing drawn in red.
 - `stance-wide.png`: the stance and the army badge, the same sizes.
 
+### Item 3: the General's avatar to the troops' rule (REVIEW's T-R4; e3cb40d, b351f2c, 573e324)
+
+REVIEW's recommendation was to keep the vector route (it reads at chip size, composes at runtime and acts in
+expressions) and close the style gap inside it, with FACES' three renders (`S/faces/tr4/`) as the reference sheet.
+Its five points, as done:
+1. **The troops' line.** The General and everything drawn with it (the Result's props) take `troopRamp`: the outline
+   in the fill's own dark (x 0.46, value at most 0.42), never the fixed near-black "ink", which is now the skin's own
+   outline. Its weight follows the size shown (`avatarLine`): about 1.1 px at 26 px, 1.6 at 64 and 2.5 at 150, where
+   the fixed 3.5-unit line was 4.4 px at 150 px; the Result's stage draws at 0.65. The profile frames and banners
+   keep the art sheet's rule (their tone test caps the line's value at 0.385).
+2. **The troops' shading.** The shadow band and the top rim in the fill's own hue, lit from the upper left, on the
+   face, the hat and the top (the parts' own bands and slivers, now through the troops' ramp).
+3. **The head kit's features** (`heads.py`): big eye whites (7 x 7.8 units, about twice the old eye) with
+   near-black pupils, the eye tint only warming the pupil as the troops show no iris; skin lids over the sleepy,
+   sharp, almond and tired eyes (a polygon along the white's own top arc, so the lid's outline follows the eye);
+   the happy closed arc; dark rounded brows (the hair a step darker, each a bar with its own outline); bulbous noses
+   with the rim and band; the kit's dark mouth, its teeth and a rose tongue. The eye pieces (glasses, monocles, the
+   patch, goggles, shades) grow with the eyes; the Result's peeking and dizzy eyes take the kit's white and pupil.
+4. **The kit's eight complexions** as the skin tints, as the troops' renders show them lit: value x 0.92 and
+   saturation x 1.08, within the kit's 38%. The raw base colours read pale beside FACES' renders in a flat drawing
+   (olive most of all). For the lead: the kit's deepest (#7E6151) is lighter than the creator's old deepest
+   (#4E2C1C), so a player who chose the deepest skin now shows a medium-deep brown; a deeper tone belongs in the
+   head kit, where the troops would gain it too.
+5. **Hats and tops from the troops' kits**, as FACES mapped its samples: Ranger Hat is the Carbineer's grey felt
+   slouch hat (the very wide brim dipping at the front, the pinched crown, the leather band, the stitched binding);
+   Olive Helmet the Trench Raider's Brodie (the "soup bowl" brim with its rivets, the band, khaki netting, worn paint,
+   the chin strap); Red Headband the Javelineer's, with its verdigris laurel sprig and trailing ties. The Leather Vest
+   takes the Carbineer's cream neckerchief and leather bandolier with brass cartridge tips, the Padded Jacket the
+   Trench Raider's khaki webbing and breast pocket, the Tunic the Javelineer's verdigris brooches. The names stay
+   true, so none changes. No troop wears a horned helm or a crown, so Horned Helm and Tin Crown stay costume pieces
+   in the new rule (a question for the lead). The 96 earned wearables take the rule and keep their own drawings;
+   matching each to a troop is the next step if wanted.
+
+A dev page, `?dev=1#avatarstyle`, shows FACES' three looks at 150, 96, 64, 32 and 26 px, every skin, every part and
+wearable, the emotes and the moods. Boards (`S/polish/boards11/`):
+- `tr4-samples.png`: FACES' three looks, before and after at 150, 64, 32 and 26 px, beside the renders;
+- `tr4-parts.png`: the skins, eyes, brows, noses, mouths, starter hats and tops and the emotes, before over after;
+- `tr4-result.png`: the Result's mallet moment, before and after.
+
 ## Checks
 
 - `npm run typecheck`: passes (the tree of 5a9d69d).
