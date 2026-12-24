@@ -44,3 +44,50 @@ Nits (fold in, no re-review):
 Nits (fold in, no re-review):
 - The village's cube houses are small and soft-cornered at 1x (your own note). Crisp their corners.
 - The procession on the stair and the swallows (the audit's ambient ideas) would add life, if the budget allows.
+
+## stone.glacier_valley round 1: FIX
+
+1. The hero's value (rule 2). In the posterize the glacier is white among white peaks and snowfields, and the darkest shapes are the near spruces and the tents. Fix: put the valley walls (the inner faces of the twin horns that frame the glacier) in shade, about two value steps down: dark rock, with snow only on ledges. The bright tongue is then framed by dark rock. Give the ice blocks at the snout a blue shadow side and lit tops.
+2. The glacier's head. Between the horns it ends at a flat white plateau whose top is a straight horizontal edge against the sky: a slab. Fix: make the snowfield a basin that rises to a curved col (a saddle) between the horns, its skyline curving up into both horns. If it fits, add a hazier far peak beyond.
+3. The snout. Its seracs are a row of eight or nine pale-blue rounded blocks of nearly one size: a bead row at phone 1x (round 0, item 6). Fix: a broken ice cliff. Use blocks of very different sizes, some leaning and one or two fallen onto the moraine, with dark-blue crevasses between them and the meltwater portal at the foot.
+4. The icefall (audit S1 #1, half fixed). At phone 1x it hangs from a shelf just under a summit, with no source in view: a curtain of six vertical icicle pipes. Fix: show the hanging valley. Cut a U-shaped notch into the ridge, with its snowfield sloping down to the lip. Let the frozen fall widen as it drops, with columns of very different widths fused at the top into one frozen sheet, and a cone of fallen ice at its foot. Alternatively, make it the hanging glacier's own icefall: blocky seracs tumbling out of the notch.
+5. The ice cave mound (the big grey dome right of centre). It is a smooth hemisphere with a dark mouth. At phone M and R it is the largest near shape and reads as a rock igloo (round 0, item 3). Fix: a faceted outcrop with joints and a ragged top, with snow only on its upper surfaces, or a cave mouth in a wall of blue ice. Make it lower and narrower, so it frames the scene and does not dominate it.
+6. The camp hides the hero (rule 1). At phone L and in the real opening view (camera at the left base, as in the Lite battle shot), the tusk arch and the tipis stand in front of the glacier's snout. Fix: move them left of the snout, so the snout is clear at phone L, M and R and in the opening view. Tag the tusk arch and the tipis as near, so the guard checks them.
+
+Nits (fold in, no re-review):
+- The snow spruces carry one white band on every tier, which reads as tinsel. Lay the snow in uneven clumps on the branches' upper sides, leave some tiers bare, and drop the grey cone tip.
+- The far-right range's vertical streaks (your own note).
+- Your report's question 2: yes. Keep celestial "sun" with sunAt above every frame's top and paint the light's direction into the strips. That is the reading wanted.
+
+## stone.sabre_savanna round 1: FIX
+
+1. The acacias (rule 4). The great acacia on the right and the other acacias have crowns of two or three smooth, outlined lens pads stacked flat: stacked plates, the same fault that REVIEW sent back on the Star Fort's stone pine. The small acacias are single discs on sticks. Fix: build an umbrella thorn (Vachellia tortilis). The trunk forks low into several zigzag limbs that fan up and out. The crown is a flat-topped, thin, layered canopy of many small clumps, with a scalloped, broken rim and sky showing through near the edges, and its darkest value only on the underside. Make the young trees spindly and irregular, and give every tree its own size.
+2. The hero's value (rule 2). The arch is a mid value in the pale haze, and the strongest contrasts in the frame are the near acacias. The sun is low on the left behind the escarpment, so light the arch against it. Make the arch and the hoodoo dark, warm silhouettes against the glowing dust haze near the sun, with the span's underside the darkest part and a rim of light on the sun's side. Alternatively, lay a cloud's shade on the plain behind the arch.
+
+Nits (fold in, no re-review):
+- The flat-topped butte standing off the escarpment, right of centre, reads as a round drum (a tin can). Give it a caprock with a broken rim and a talus apron.
+- The dust devil is a straight grey pillar, like smoke. Make it narrow at the ground with a dust skirt, widening upward, in the plain's colour.
+- The termite mounds are cones of one shape. Make them irregular chimneys of their own heights.
+- The kopjes read as granite tors, which is right. A few cracks and some angular blocks would help.
+- Your report's question 3: yes, file one request for both the shared ridge humps and the kopjes.
+
+## bronze.aegean_harbour round 1: FIX
+
+1. The town (audit S1 #1, not yet at game scale). At phone 1x and on the desktop, the houses read as white drums or paint cans: rounded white cylinders with a lid, standing apart in an even grid on the slope (round 0, item 6). Fix: make them crisp, square-cornered blocks with flat roofs and low parapets, each with a lit face and a shadow side. Pack them tightly in tiers that share walls and step up the slope, the roofs of one row forming the terrace of the next, with lanes as dark stepped gaps. Vary the blocks' widths and heights, and give them small, dark, rectangular windows off the centre line.
+2. The hero's form and value (rule 2; the audit's "impressive"). The headland is a pale, smooth, sandy wedge rising to a vertical edge on the right, at about the value of the sea and the sky, so the town on it does not stand out. Fix: make it the dark limestone headland the audit asked for. Use grey rock about two steps darker than the sea, a cliff face with vertical cracks and ledges, an irregular skyline (a shoulder below the crown), and surf foam at its foot. The white town and the temple then stand on dark rock, the strongest contrast in the frame.
+3. The olive trees at both ends of the quay are clusters of four or five round balls (rule 4). Fix: use your `_olive` builder from Hill Temples.
+
+Nits (fold in, no re-review):
+- In the real opening view and at phone M, a moored boat's mast and yard cross in front of the town. Moor it clear of the town, and tag it as near.
+- The near banks at both ends of the quay are still rounded rocks (your own note).
+
+## bronze.bronze_city_siege round 1: FIX
+
+1. The ram's tortoise reads as a covered wagon at phone 1x: a flat-topped box on wheels with a light oval on its side, and the chariot's horse stands just in front of it as if hitched. Fix: show the A-frame in profile. Put the steep gable end toward the gate, show the ridge line along the top, and bring the hide roof down to just above the ground, so the wheels barely show. Let the ram's bronze head stick out of the front end. Move the chariot and its horse clear of it, so nothing reads as harnessed to it.
+2. The city's front wall is a row of eight round drum towers of one size at nearly even steps, each with one dark slit (round 0, item 6): a generic castle. Fix: build the walls of a Bronze Age city such as Troy or Hattusa. Give it rectangular towers projecting from a battered wall at uneven intervals, on a stone socle with mud-brick above, and vary the towers' widths and heights. Make the two towers flanking the gate the biggest, with a lit lintel and the lion relief over the gate.
+3. The hero's value (rule 2). In the posterize the walls share the top step with the plain and the dunes, and the darkest shapes are the ram, the horse and the smoke. Fix: darken the sky behind the city with the smoke's pall, about two steps down, and lay a cloud's or the smoke's shade on the plain in front. Keep the city lit from the left, with shadow sides on the towers, so the pale walls stand against the dark pall. Make the gate a dark opening.
+
+Nits (fold in, no re-review):
+- The white houses inside the walls read as rows of white beads at phone 1x. Pack them, give them shadow sides, and vary their sizes.
+- The citadel's platform is still a box (your own note).
+- Your report's question 1: carry a local copy of the wooden horse in bronze.py, with a carved head, a plank mane and a sledge on four big solid wheels, and file a request. That is the brief's route for kit needs.
