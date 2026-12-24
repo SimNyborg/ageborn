@@ -119,3 +119,82 @@ crows); add sparks rising from the fires at night. Remove the cushion walls and 
 3. The siege's side walls (Siege #1).
 4. The S2s: the olive near piece, the groves, the islands, the pavilion's standard, the ram, the smoke, the bead
    wall, the vineyard, the statue, the stoa's cella.
+
+---
+
+## Medieval
+
+S1: 2. S2: 16. Nits: 2. Lite: none structural (crows, a swan, the cart, a gull and the moor's low mist drop).
+
+Castle Hills holds together; the faults are in Harbour Town (a ship's mast planted on the quay with no ship, and a
+windmill whose sails sweep through its rigging) and in the moor's bothy, which has the kit's rhombus roof. The
+age shares two kit faults with every other: windows drawn as dark blobs that read as eyes, and walls and hedges
+built as chains of identical round beads.
+
+### Castle Hills (classic)
+
+| # | What | Where | Sev | Fix | Crop |
+|---|---|---|---|---|---|
+| 1 | The water wheel turns on dry grass about 15 lu from the mill, with no axle into a wall, no race and no water under it (the pond ends left of it). | mid, x 460-505, y -50 to -95 | S2 | The wheel against the mill's gable end on its axle, in a stone-lined race fed from the pond through a sluice, the tail water running off toward the bank. | `medieval_classic_2` |
+| 2 | The castle stands on a flat oval plate with a rounded lip and a dark rim, like a cake stand, instead of on the hill's rock. | far, x 330-600, y -145 to -170 | S2 | A rock scarp under the walls; the curtain walls' battered feet step down the slope; the path ends at the gate (it does). | `medieval_classic_1` |
+| 3 | The thatched cottage's two round dark windows sit close together like eyes; the barn is a barrel under a lid. | mid, x 730-790 and 832-890, y -60 to -130 | S2 | Framed rectangular windows with a cross mullion, a sill and shutters, spaced by the timber frame's bays; the barn in vertical boards under a roof with eaves. | `medieval_classic_3` |
+| 4 | The hedgerows and the orchard are chains of identical round lumps at even steps. | mid, x -260 to 260 (y -90 to -100) and x 1050-1250 (y -60 to -110) | S2 | Hedgerows as continuous irregular bands with an oak standing in them, gaps and a gate; orchard trees of different ages and crowns. | `medieval_classic_5`, `medieval_classic_4` |
+| 5 | The near oaks' crowns are stacks of puffs above two limbs that reach only the crown's underside. | mid, x 30-170 and 960-1060 | nit | Limbs that branch into the crown, each clump on its own limb, sky holes that show branches. | `medieval_classic_6` |
+
+**Impressive.** The age's best scene already: a castle on its hill, a village, a mill pond. It gains from weight:
+the castle a little bigger and less symmetric on a real rock spur, its keep the highest point; the mill working
+(#1) so the pond, the race and the wheel tell one story; a drifting cloud shadow across the downs and chimney smoke
+in the village for life; the near oak as the frame (it is). Remove the bead hedges.
+
+**Compared with live:** the same in live (the plate, the wheel, the hedges); job 5's tree builds and the bigger
+castle are better.
+
+### Harbour Town
+
+| # | What | Where | Sev | Fix | Crop |
+|---|---|---|---|---|---|
+| 1 | **A ship's mast is planted on the quay with no ship.** The mast, its yard with the furled sail and its shrouds are anchored on the quay stones; there is no hull. The windmill beside it (hub x 780) turns its sails through the mast's yard and shrouds. Both read at game scale (phone M and R). New in job 5. | mid, x 680-765, y -95 to -300; the sails x 730-830 | S1 | A cog moored alongside the quay: the hull with its castles, the mast stepped in it, the shrouds to its chainwales. Move the windmill clear of all rigging (on the town wall's bastion at the right end, say). | `medieval_harbour_town_2` |
+| 2 | The treadwheel crane is a dark box on a post with a jib: no treadwheel shows, so it reads as a gallows or a post box. | mid, x 590-650, y -85 to -150 | S2 | A timber crane house with a pitched roof on a stone base, the jib out of its gable over the water, the big treadwheel seen through its open side, a rope, a hook and a barrel. | `medieval_harbour_town_2` |
+| 3 | The church on the hill hovers: the far layer's pale horizon band (at y -250) is painted across its tower and nave, its base fades into the haze, and its nave roof overhangs at one end only. | far, x 230-455, y -210 to -365 | S2 | The church on a churchyard terrace with a wall, the town's roofs climbing to it; the horizon glow applied behind the hill, never across a building. | `medieval_harbour_town_1` |
+| 4 | The quay houses' windows are dark soft blobs, two on each upper floor, and read as eyes. | mid, x -260 to 330, y -60 to -130 | S2 | Framed windows with leaded panes suggested by a mullion, sills and shutters. | `medieval_harbour_town_4` |
+| 5 | The stepped street is a stair seen head-on, so it reads as a stack of grey plates between two egg-shaped posts, and it climbs into the harbour water behind. | mid, x -125 to -60, y -60 to -125 | S2 | A lane of steps climbing across the view between two houses, with a wall and a handrail, ending at a door or an arch. | `medieval_harbour_town_3` |
+| 6 | The fishmonger's stall reads as a red bench, and the two boats drawn up are dark pebbles. | mid, x 1110-1190 and 1270-1390, y -55 to -80 | S2 | A stall with an awning on poles and a counter of fish; two clinker boats on their sides on the shingle, oars and a net over one. | `medieval_harbour_town_5` |
+| 7 | The offshore islands are flat green lozenges with undercut edges, floating on the sea. | far, x 1080-1460, y -140 to -210 | S2 | Low islands rising from the water with a beach or rocks at the foot and a foam line. | `medieval_harbour_town_5` |
+| 8 | The right third is an empty beach and sea: the town stops at x 850, so in a mirror battle the opponent's half shows almost nothing. | mid and far, x 850-1460 | S2 | Carry the harbour to the end: a mole with the lighthouse at its tip, net sheds, a slipway with boats, the windmill on a bastion. | `medieval_harbour_town_5` |
+
+**Impressive.** The stepped gables against the sea are this age's most specific image. Make the harbour the hero:
+a moored cog as the near piece (#1), the crane as the waterfront's landmark beside it, the step-gabled warehouses
+behind, the church above the town, and a mole that runs out to the lighthouse on the right so the opponent's half
+has its own landmark. Ambient exists (two cogs, the windmill, gulls, smoke); add a cog sailing in under full sail
+(a `path`) and pennants on the masts.
+
+**Compared with live:** live had one row of identical timber houses (worse) and no mast (the mast is new). The
+crane, the church, the islands and the empty right are the same.
+
+### Misty Moor
+
+| # | What | Where | Sev | Fix | Crop |
+|---|---|---|---|---|---|
+| 1 | **The bothy's roof is crooked.** Its thatch is the kit's rhombus roof (a 4-segment lathe turned 45° and squashed to half its depth, `medieval.py` line 712): the apex sits over the left third, the right eave flares far past the wall and the left one barely overhangs. A lopsided tent at game scale (phone R). | mid, x 1040-1140, y -75 to -130 | S1 | Kit level: hipped and gable roofs built in the house's own frame, the ridge along the long axis and centred on the walls, equal eaves; thatch with a thick rounded edge and a ridge cap. | `medieval_misty_moor_1` |
+| 2 | The bothy's chimney stands beside the roof, not through it, and smokes. | mid, x 1100-1115, y -115 to -150 | S2 | The chimney on the gable end, through the ridge, with a stone cap; the smoke from its top. | `medieval_misty_moor_1` |
+| 3 | The near hawthorn has a crown of six flat pads tilted like plates on a bent trunk: it reads as an umbrella acacia or a bonsai, and the top pads are not on the limbs. | mid, x -10 to 190, y -40 to -195 | S2 | A wind-shorn hawthorn: a low, dense crown streaming to one side, twiggy edges, many thin branches, the trunk leaning with the wind. | `medieval_misty_moor_3` |
+| 4 | The abbey's tower is a rounded pill with an egg-shaped black hole for its belfry, and its merlons perch on the rounded top, the left one hanging past the edge. | far, x 540-600, y -190 to -345 | S2 | A square tower with crisp edges and coursing, a pointed belfry opening with louvres where the bell swings, a broken top (one corner higher, jagged) instead of merlons. | `medieval_misty_moor_2` |
+| 5 | The dry-stone wall is a chain of identical round grey beads, along the bank and up the hill. | mid, x 520-940 (y -55 to -65); far, x 850-1170 (y -130 to -160) | S2 | Flat stones in courses under a cope of upright stones, its top following the slope, a stile or a gate in it. | `medieval_misty_moor_4` |
+| 6 | The little tree by the bothy is a flat green disc on a stick that meets the disc's edge, not its centre. | mid, x 1025-1060, y -110 to -160 | S2 | A rowan or a small hawthorn of the near tree's build. | `medieval_misty_moor_1` |
+| 7 | The trilithons are evenly spaced, round-topped slabs, like gravestones. | mid, x 290-430, y -60 to -150 | nit | Rough sarsens of different widths and heights under flat lintels, one fallen. | `medieval_misty_moor_5` |
+
+**Impressive.** A moor with a ruin and a stone circle is a strong, specific mood. Make the abbey's west front the
+hero against a brighter gap in the cloud: a big empty window with the sky through it, the tower crisp (#4), a value
+step darker than the sky and lighter than the moor's near bank. The near hawthorn (#3) frames the left; the stone
+circle sits in the middle distance. Ambient exists (fog banks, crows, the bell); add a cloud shadow drifting over
+the heather. Remove the bead walls.
+
+**Compared with live:** the bothy's roof, the chimney, the tower and the bead walls are the same in live; the near
+hawthorn is new in job 5 (bonsai-like, as is its live small version).
+
+### Medieval: the order to fix
+
+1. Harbour Town's mast and windmill (#1).
+2. The rhombus roof in the kit (Misty Moor #1; the same builder makes the cube houses' roofs in Bronze and others).
+3. Harbour Town's crane, church and empty right; the moor's tower and hawthorn; Castle Hills' mill.
+4. The kit-wide S2s: windows as framed openings, walls and hedges without beads.
