@@ -1527,7 +1527,7 @@ def windmill_hub(x, y, z, h, r):
 
 
 def windmill_tower(P, x, y, z, h, r, body=0x8E8270, body_dk=0x766A5A, cap=0x5E5450, trim=0xE6DECC, dark=0x3E3834, octagon=True,
-                   gallery=True, base=None, outline=0.5):
+                   gallery=True, base=None, outline=0.5, sun=False):
     """A tower (smock) mill: on an optional brick `base`, a strongly tapering body (eight-sided, or round), a
     stage gallery round its middle, a door and small windows on the camera face, a boat-shaped cap turned to
     the wind. The sails are a prop (`fauna.windmill_sails`, at `windmill_hub`). Returns the hub point and a
@@ -1538,8 +1538,20 @@ def windmill_tower(P, x, y, z, h, r, body=0x8E8270, body_dk=0x766A5A, cap=0x5E54
     if base is not None:
         zb = z + h * 0.22
         P.g(base, outline=outline).lathe([(0.01, 0), (r * 1.04, 0), (r, h * 0.22), (0.01, h * 0.22)], (x, y, z), (x, y, zb), segs=segs, rot=(0, 0, 22.5))
-    gb.lathe([(0.01, 0), (r * 0.98, 0), (r * 0.9, (z + h - zb) * 0.12), (r * 0.5, z + h - zb), (0.01, z + h - zb)], (x, y, zb), (x, y, z + h), segs=segs,
-             rot=(0, 0, 22.5))
+    if sun:                     # (job 6) the body's facets in three values: lit toward the scene's sun, shaded away (`faceted`)
+        from mathutils import Matrix
+        ang = [math.radians(22.5 + 360.0 * k / segs) for k in range(segs)]
+        rings = [(r * 0.98, zb), (r * 0.9, zb + (z + h - zb) * 0.12), (r * 0.5, z + h)]
+        verts, faces = [], []
+        for (rr, zz) in rings:
+            verts += [(x + math.cos(a) * rr, y + math.sin(a) * rr, zz) for a in ang]
+        for j in range(len(rings) - 1):
+            faces += [[j * segs + k, j * segs + (k + 1) % segs, (j + 1) * segs + (k + 1) % segs, (j + 1) * segs + k] for k in range(segs)]
+        faces += [list(range(segs - 1, -1, -1)), list(range((len(rings) - 1) * segs, len(rings) * segs))]
+        faceted(P, body, verts, faces, Matrix.Identity(4), outline=outline)
+    else:
+        gb.lathe([(0.01, 0), (r * 0.98, 0), (r * 0.9, (z + h - zb) * 0.12), (r * 0.5, z + h - zb), (0.01, z + h - zb)], (x, y, zb), (x, y, z + h), segs=segs,
+                 rot=(0, 0, 22.5))
     if gallery:
         gg = P.g(body_dk, outline=0.3)
         zg = z + h * 0.3

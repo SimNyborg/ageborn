@@ -1110,10 +1110,10 @@ def wp_far(st, P):
             _post_mill(pt, x, y, zl + 6, h, r)
         elif kind == "round":
             kit.windmill_tower(pt, x, y, zl + 6, h, r, body=fd(WP["brick"]), body_dk=fd(WP["brick_dk"]), cap=fd(WP["thatch_dk"]), trim=WP["white"],
-                               dark=fd(WP["dark"]), octagon=False, gallery=False)
+                               dark=fd(WP["dark"]), octagon=False, gallery=False, sun=True)
         else:
             kit.windmill_tower(pt, x, y, zl + 6, h, r, body=fd(WP["thatch"]), body_dk=fd(WP["thatch_dk"]), cap=fd(WP["thatch_dk"]), trim=WP["white"],
-                               dark=fd(WP["dark"]), gallery=False)
+                               dark=fd(WP["dark"]), gallery=False, sun=True)
     # farms: stolps under their great pyramids, long farms with a hay barrack, a cottage; each in its windbreak
     farms = ((-120, 420, "stolp"), (850, 430, "long"), (1360, 440, "stolp"), (60, 600, "cottage"), (1040, 760, "stolp"))
     for k, (x, y, kind) in enumerate(farms):

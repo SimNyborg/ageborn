@@ -195,13 +195,13 @@
   },
   "sizes": {
    "back.webp": 14326,
-   "far.webp": 29922,
+   "far.webp": 29902,
    "layers.json": 2468,
    "mid.webp": 43934,
    "props.webp": 14304,
-   "thumb.webp": 6316
+   "thumb.webp": 6298
   },
-  "total": 111270
+  "total": 111232
  },
  "industrial.classic": {
   "rule": {
