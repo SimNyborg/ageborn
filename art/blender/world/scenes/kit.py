@@ -335,6 +335,24 @@ def scaled(pt, s, origin, build):
     return out
 
 
+def scaled_xyz(pt, s3, origin, build):
+    """`scaled` with a scale per axis (sx, sy, sz): (job 6) a fort's plan stretched in depth so its star reads from the
+    game's low camera (the orthographic camera foreshortens a plan to a seventh of its depth), its walls' heights kept."""
+    from mathutils import Matrix, Vector
+    tmp = Parts()
+    out = build(tmp)
+    o = Vector(origin)
+    S = Matrix.Diagonal((s3[0], s3[1], s3[2], 1.0))
+    m = Matrix.Translation(o) @ S @ Matrix.Translation(-o)
+    for key in tmp.order:
+        geo = tmp.groups[key]
+        if geo.bm.verts:
+            color, finish, outline, glow, highlight = key
+            pt.g(color, finish, outline, glow, highlight)._add_bm(geo.bm, m)
+        geo.bm.free()
+    return out
+
+
 def scale_pt(p, s, origin):
     return tuple(o + (v - o) * s for v, o in zip(p, origin))
 

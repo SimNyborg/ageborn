@@ -222,40 +222,52 @@ def sf_far(st, P):
                       z=SF_SEA_Z + 40 - abs(x + 60) * 0.08)
     gdn = pt.g(SF["dune"], outline=0.0)
     gdn.blob((250, 380, SF_SEA_Z), (120, 30, 7), p=2.4, cuts=3)
-    # 3. the fort's headland: a green plateau with cliffs to the sea, surf at their foot, a gentle glacis
-    # round the fort, a quay with boats below it
+    # (job 6, the review and the audit: the star fort small and pale on a flat island; its star must read from the game's
+    # low camera) the headland and the fort built at 1.1 x their size with their plan stretched 2.2 x in depth (the
+    # orthographic camera at 8 degrees foreshortens a plan to a seventh of its depth), the walls' heights kept: the
+    # bastions' points, the ditch and the glacis now read as a star
     fx, fy, fz, fh, frb = SF_FORT
-    kit.hill(pt.g(SF["grass"], outline=0.0), fx, fy + 20, SF_SEA_Z, 300, 130, fz + 6 - SF_SEA_Z, seed=40, jag=0.03, p=3.4)
-    for L, (zc, rz, half) in enumerate(((SF_SEA_Z + 12, 16, 300), (SF_SEA_Z + 34, 15, 280), (SF_SEA_Z + 54, 10, 250))):
-        n = max(3, int(half / 30))
-        for k in range(n):
-            x = fx - half + (k + 0.5) * 2 * half / n + rnd.uniform(-10, 10)
+    wins = []
+
+    def _fort_block(tp):
+        gr, gr2 = tp.g(SF["rock"], outline=0.4), tp.g(SF["rock_dk"], outline=0.4)
+        # 3. the fort's headland: a green plateau with cliffs to the sea, surf at their foot, a gentle glacis
+        # round the fort, a quay with boats below it
+        kit.hill(tp.g(SF["grass"], outline=0.0), fx, fy + 20, SF_SEA_Z, 300, 130, fz + 6 - SF_SEA_Z, seed=40, jag=0.03, p=3.4)
+        for L, (zc, rz, half) in enumerate(((SF_SEA_Z + 12, 16, 300), (SF_SEA_Z + 34, 15, 280), (SF_SEA_Z + 54, 10, 250))):
+            n = max(3, int(half / 30))
+            for k in range(n):
+                x = fx - half + (k + 0.5) * 2 * half / n + rnd.uniform(-10, 10)
+                yfront = fy + 20 - 130 * (1 - min(1.0, abs((x - fx) / 300)) ** 3.4) ** (1 / 3.4)
+                rock(gr if (k + L) % 3 else gr2, (x, yfront + 10 + L * 10, zc + rnd.uniform(-5, 5)), (half / n + rnd.uniform(8, 16), 26, rz * rnd.uniform(0.7, 1.25)),
+                     seed=30 + L * 40 + k, jag=0.28, p=2.4)
+        gsf = tp.g(SF["foam"], outline=0.0, highlight=False)
+        for k in range(26):
+            x = fx - 300 + k * 24 + rnd.uniform(-6, 6)
             yfront = fy + 20 - 130 * (1 - min(1.0, abs((x - fx) / 300)) ** 3.4) ** (1 / 3.4)
-            rock(gr if (k + L) % 3 else gr2, (x, yfront + 10 + L * 10, zc + rnd.uniform(-5, 5)), (half / n + rnd.uniform(8, 16), 26, rz * rnd.uniform(0.7, 1.25)),
-                 seed=30 + L * 40 + k, jag=0.28, p=2.4)
-    gsf = pt.g(SF["foam"], outline=0.0, highlight=False)
-    for k in range(26):
-        x = fx - 300 + k * 24 + rnd.uniform(-6, 6)
-        yfront = fy + 20 - 130 * (1 - min(1.0, abs((x - fx) / 300)) ** 3.4) ** (1 / 3.4)
-        gsf.blob((x, yfront + 4, SF_SEA_Z + 1.0), (rnd.uniform(9, 16), 3.0, 1.4), p=2.2, cuts=2)
-    kit.hill(pt.g(SF["grass_dk"], outline=0.0), fx, fy, fz - 12, frb * 1.6, frb * 1.0, 13, seed=41, jag=0.03, p=2.8)
-    ditch = kit.star_outline(fx, fy, frb * 1.24, yaw=-8.0, front=-45.0)
-    kit.plate(pt.g(SF["stone_dk"], outline=0.3), kit.star_outline(fx, fy, frb * 1.3, yaw=-8.0, front=-45.0), fz - 9, fz + 1.4)
-    kit.plate(pt.g(SF["sea_dk"], finish="gloss", outline=0.0), ditch, fz - 9, fz + 1.8)
-    box(pt.g(SF["stone_dk"], outline=0.3), (fx - 236, 330, SF_SEA_Z + 4), (30, 8, 5), p=6, cuts=1, rot=(0, 0, 8))
-    # 4. the star fort (the signature)
-    # (world wave B: more contrast, a darker plinth and slate under a firmer outline round the pale walls)
-    out = kit.star_fort(pt, fx, fy, fz, fh, frb, yaw=-8.0, stone=SF["stone"], stone_dk=0xAEA286, cord=SF["cord"], grass=SF["grass_lt"],
-                        roof=0x5C5860, roof2=SF["tile"], dark=SF["dark"], outline=0.55)
-    for w in out["windows"]:
-        st.light(w, 3)
-    # cannon on the front bastions
-    gi = pt.g(SF["iron"], outline=0.3)
-    inner = kit.star_outline(fx, fy, frb * 0.86, yaw=-8.0, front=-45.0)
-    for k in (0, 3):
-        for idx in (1, 3):
-            tx, ty = inner[k * 5 + idx]
-            gi.capsule((tx, ty, fz + fh + 3.2), (tx + (tx - fx) * 0.1, ty + (ty - fy) * 0.1 - 1, fz + fh + 3.6), 1.4, 1.0)
+            gsf.blob((x, yfront + 4, SF_SEA_Z + 1.0), (rnd.uniform(9, 16), 3.0, 1.4), p=2.2, cuts=2)
+        kit.hill(tp.g(SF["grass_dk"], outline=0.0), fx, fy, fz - 12, frb * 1.6, frb * 1.0, 13, seed=41, jag=0.03, p=2.8)
+        ditch = kit.star_outline(fx, fy, frb * 1.24, yaw=-8.0, front=-45.0)
+        kit.plate(tp.g(SF["stone_dk"], outline=0.3), kit.star_outline(fx, fy, frb * 1.3, yaw=-8.0, front=-45.0), fz - 9, fz + 1.4)
+        kit.plate(tp.g(SF["sea_dk"], finish="gloss", outline=0.0), ditch, fz - 9, fz + 1.8)
+        box(tp.g(SF["stone_dk"], outline=0.3), (fx - 236, 330, SF_SEA_Z + 4), (30, 8, 5), p=6, cuts=1, rot=(0, 0, 8))
+        # 4. the star fort (the signature)
+        # (world wave B: more contrast, a darker plinth and slate under a firmer outline round the pale walls)
+        out = kit.star_fort(tp, fx, fy, fz, fh, frb, yaw=-8.0, stone=SF["stone"], stone_dk=0xAEA286, cord=SF["cord"], grass=SF["grass_lt"],
+                            roof=0x5C5860, roof2=SF["tile"], dark=SF["dark"], outline=0.55)
+        for w in out["windows"]:
+            wins.append(w)
+        # cannon on the front bastions
+        gi = tp.g(SF["iron"], outline=0.3)
+        inner = kit.star_outline(fx, fy, frb * 0.86, yaw=-8.0, front=-45.0)
+        for k in (0, 3):
+            for idx in (1, 3):
+                tx, ty = inner[k * 5 + idx]
+                gi.capsule((tx, ty, fz + fh + 3.2), (tx + (tx - fx) * 0.1, ty + (ty - fy) * 0.1 - 1, fz + fh + 3.6), 1.4, 1.0)
+    FS = (1.1, 2.2, 1.1)
+    kit.scaled_xyz(pt, FS, (fx, fy, SF_SEA_Z), _fort_block)
+    for (wx_, wy_, wz_) in wins:
+        st.light((fx + (wx_ - fx) * FS[0], fy + (wy_ - fy) * FS[1], SF_SEA_Z + (wz_ - SF_SEA_Z) * FS[2]), 3)
     # 5. the right: cliffs and the lighthouse on its rock
     lx, ly, lz = SF_LIGHT
     for k, (x, rx, h) in enumerate(((1060, 110, 40), (1190, 90, 56), (1330, 140, 62), (1460, 120, 50))):
@@ -263,15 +275,15 @@ def sf_far(st, P):
         kit.hill(gg if k % 2 else gg2, x, 490, SF_SEA_Z + h * 0.82, rx * 1.02, 46, h * 0.34, seed=60 + k, jag=0.04, p=2.6)
     lamp = _lighthouse(pt, st, lx, ly, lz)
     # (job 6: the HUD fit guard) the star fort is the landmark
-    st.mark("star fort", "landmark", (SF_FORT[0] - SF_FORT[4] - 20, SF_FORT[1] - SF_FORT[4], SF_FORT[2]),
-            (SF_FORT[0] + SF_FORT[4] + 20, SF_FORT[1] + 20, SF_FORT[2] + SF_FORT[3] + 64))
+    st.mark("star fort", "landmark", (fx - (frb + 20) * 1.1, fy - frb * 2.2, SF_SEA_Z + (fz - SF_SEA_Z) * 1.1),
+            (fx + (frb + 20) * 1.1, fy + 20 * 2.2, SF_SEA_Z + (fz + fh + 64 - SF_SEA_Z) * 1.1))
     del lamp
     box(pt.g(SF["plaster"], outline=0.3), (lx + 18, ly + 4, lz + 5), (8, 6, 5), p=7, cuts=2)
     kit.gable_roof(pt.g(SF["tile"], outline=0.3), lx + 18, ly + 4, lz + 10, 16, 12, 6)
     # a frigate at anchor in the bay and two fishing boats (static: the moving ships sail beyond the fort)
-    fauna.frigate(size=1.0, hull="#52443A")(kit.StaticRig(pt, (250, 640, SF_SEA_Z), s=1.0, flip=True))
+    fauna.frigate(size=1.0, hull="#52443A")(kit.StaticRig(pt, (110, 800, SF_SEA_Z), s=1.0, flip=True))   # (job 6: clear of the deeper headland)
     fauna.sloop(size=0.5, hull="#6A5642")(kit.StaticRig(pt, (60, 560, SF_SEA_Z), s=1.0))
-    fauna.rowboat(hull="#6A5642", inner="#4A3B2E")(kit.StaticRig(pt, (330, 470, SF_SEA_Z - 1), s=1.4))
+    fauna.rowboat(hull="#6A5642", inner="#4A3B2E")(kit.StaticRig(pt, (330, 160, SF_SEA_Z - 1), s=1.4))
     # rocks in the water, a buoy
     for i, (x, s_) in enumerate(((200, 1.0), (760, 0.7), (960, 1.0), (1050, 0.6))):
         rock(gr2, (x, 360 + i * 10, SF_SEA_Z), (14 * s_, 10, 9 * s_), seed=70 + i, jag=0.25)

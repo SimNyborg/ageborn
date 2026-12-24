@@ -160,14 +160,14 @@
    "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 12164,
-   "far.webp": 21050,
-   "layers.json": 2610,
+   "back.webp": 12366,
+   "far.webp": 24640,
+   "layers.json": 2609,
    "mid.webp": 33504,
    "props.webp": 6138,
-   "thumb.webp": 4112
+   "thumb.webp": 4362
   },
-  "total": 79578
+  "total": 83619
  },
  "gunpowder.treasure_cove": {
   "rule": {
