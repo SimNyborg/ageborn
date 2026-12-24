@@ -146,6 +146,8 @@ tools/gates/run.sh list | grep -E "$REUSE" | while read -r b; do
   d="$(folder "$M" "$b")"; rm -rf "$d" && mkdir -p "$(dirname "$d")" && cp -r "$M/d1/reports/sig1-release/${b#live.}" "$d"
 done
 rm -rf "$M/d1"
+# G9: the bench measured on 8783233 (f1-gates' reports/d2-bench/bench), replacing shard 5's (see below)
+rm -rf "$M/reports/sig2-release/bench" && cp -r reports/d2-bench/bench "$M/reports/sig2-release/bench"
 # every batch has its report (prints nothing when complete)
 tools/gates/run.sh list | while read -r b; do ls "$(folder "$M" "$b")"/*.json > /dev/null 2>&1 || echo "missing $b"; done
 npx tsx tools/sim-cli.ts gates --signatures 2 --from "$M/reports/sig2-release" --out "$M/reports/sig2-release" --no-gate
@@ -153,6 +155,11 @@ npx tsx tools/sim-cli.ts gates --signatures 2 --from "$M/reports/sig2-release" -
 
 The table is `reports/d2rel1/reports/sig2-release/gates.md`. Every report in its reference folder plays drop 1's
 content (`signatures` 1), and the eight copied ones keep 8c9145f's dates.
+
+**G9.** On 8e45d24 the isolated bench's worker built the live content for drop 2's reference battle, and the hash check
+stopped it (`bench worker (live) played content 7261ed9b, not 8222bb3c`). Shard 5's bench fails there and goes into
+its failure note. 52e95fe fixes the worker. Drop 2's bench is measured on 8783233 (sim code identical to 8e45d24),
+under `quiet.sh`, with 3 runs and 3 rounds, and kept at `reports/d2-bench/bench`. The merge copies it in.
 
 ## The release-size plan for drop 1
 
