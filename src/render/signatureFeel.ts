@@ -95,6 +95,16 @@ export interface SignatureTuning {
   /** The War Cry sound by the crier's age (a horn, a tune, a fanfare; A18.17.10). */
   warCrySounds: Readonly<Record<string, string>>;
   /**
+   * F1-AUDIO (A13, review 9b): a side's War Cries sound at most once per `warCryGapMs` (several criers on one side
+   * would otherwise cry every 3-4 s), and the enemy's play `warCryEnemyDb` softer (the ring still shows each cry).
+   */
+  warCryGapMs: number;
+  warCryEnemyDb: number;
+  /** F1-AUDIO: the sound of a small blow on a Hardened troop, in place of its hit sound (not a material layer). */
+  clinkSound: string;
+  /** AUDIO-2: the clink by the Hardened troop's hide or plates (`hardMats`: a ball pings off plate); else `clinkSound`. */
+  clinkSounds: Readonly<Record<string, string>>;
+  /**
    * Drop 2 (A18.17.17): a trampled troop tumbles aside (`ms`, how far in depth `lu`, a tilt `tiltDeg`; view only); a
    * raging troop grows `rampageGrowBp` per stack and pops `rampagePopBp` for `rampagePopMs` on a new one; a tunneler
    * leaves a furrow every `tunnelTrailEveryMs`, and sinks over `digFallbackMs` when its view has no `burrow` clip; a
@@ -124,6 +134,10 @@ export const SIGNATURE_DEFAULTS: SignatureTuning = {
   hardenedFlash: { color: 0x9aa1a8, ms: 120 },
   warCryFlash: { color: 0xfff1d0, ms: 130 },
   warCrySounds: {},
+  warCryGapMs: 4000,
+  warCryEnemyDb: -3,
+  clinkSound: 'armour_clink',
+  clinkSounds: {},
   drop2: { tumbleMs: 340, tumbleLu: 16, tumbleTiltDeg: 16, rampageGrowBp: 400, rampagePopBp: 1200, rampagePopMs: 320, tunnelTrailEveryMs: 170, spotFadeMs: 260 },
 };
 

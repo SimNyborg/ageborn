@@ -47,6 +47,10 @@ Brief: `docs/art-round/polish-1.md`; shared rules: `docs/art-round/COMMON.md`. T
   REVIEW job 8's two S2s and its plain nits (section 12). The before tree `S/polish/before8` on 8207, the worktree on
   8206, the production build `S/polish/dist8` on 8208 for ui-budget and, from this job on, hud.spec (the before
   tree's build `S/polish/dist8-before` on 8207 for the U10 A/B). **Job 8 done 16:15 UTC**; servers stopped by PID.
+- **Job 9** (2026-12-23, from 22:26 UTC; `orch-check` 113930a, round 8, a fast-forward): REVIEW job 10's S2,
+  the tray's names in every deck at 844 x 390 (section 13). The worktree on 8206 for the trays, the production build
+  `S/polish/dist9` on 8208 for ui-budget and hud.spec; scratch `S/polish/j9/`, shots `S/polish/shots9/`. **Job 9
+  done 00:15 UTC (2026-12-24)**; servers stopped by PID. Open: the lead's choice for notched iPhones (section 13).
 
 ## 1. Fonts (T-U1)
 
@@ -808,6 +812,70 @@ age tabs and slots, Horse Artillery's card, Mode select, the Result, the War Pla
 In battle band at 844 x 390, before over after); `result-mvp.png` (the MVP at 844 x 390 and 1280 x 720, before and
 after); `army-ages-desktop-zoom.png` (the Army's header at 1280 x 720, before over after).
 
+## 13. Job 9: the tray's names in every deck at 844 x 390 (REVIEW job 10, S2, blocking R2)
+
+REVIEW job 10: at 844 x 390 the battle tray often showed no names at all. The tray shows all names or none (job 6), and
+the check walks every troop a tray can hold: in the tightest tray (seven troops, both powers and the Fort button) a
+name has a 43 px box at the 11 px floor, seven names could not fit it even in two lines with one hyphen, so every
+deck lost its names there. With FACES' head-and-shoulders stills the cards became a row of near-identical heads. On
+`polish` 113930a (`orch-check`, round 8, a fast-forward).
+
+**Measured** (`S/polish/j9/probe.mjs`, the tightest tray in Chromium, every troop's name through the tray's own fitter
+with the page's canvas): 844 x 390 and 844 x 340: card 50.6 px, name box 43 px, 11 px; 1280 x 720: card 80.6 px, box
+73 px, 12 px; 800 x 360: box 40 px (24 names cannot fit, so none show, as decided); 667 x 375: box 21 px. Of the 160
+troops a tray can hold, 7 could not fit at 844 x 390: Mammoth Matriarch (its tray name "Matriarch" could not either),
+Elk Chieftain, Standard Bearer, Battering Ram, Rifle Grenadier, EMP Saboteur, Overclock Engineer. In one line at the
+11 px floor, 138 of the 160 full names would not fit the 43 px box; the copy guide's two lines with one hyphen stay
+the rule, and every short name is checked against it.
+
+**The short tray names** (4125cc5; `hud.trayName`, the card's own words with one dropped or cut to a shorter word it
+begins with, as job 6's six): Mammoth Matriarch -> Mammoth, Elk Chieftain -> Elk Chief, Standard Bearer -> Standard,
+Battering Ram -> Ram, Rifle Grenadier -> Grenadier, EMP Saboteur -> Saboteur, Overclock Engineer -> Engineer. In the
+tightest tray at 844 x 390, Mammoth, Standard, Grenadier and Saboteur break once with a hyphen ("Mam-moth",
+"Sabo-teur"), Elk Chief takes two lines, Ram and Engineer one; at 1280 x 720 the full names show.
+
+**The test** (089a2f6, HUD's files): the tray's name rules move from `Tray.tsx` into `nameFit.ts` unchanged, and
+`src/ui/hud/test/trayNames.test.ts` walks every troop of every age and size class through them in the tightest tray's
+boxes (43 px from 11 px, 73 px from 12 px) with the shipped text face's real widths:
+`fixtures/ageborn-text-700.metrics.json`, written by `tools/fonts/face_metrics.py` from the face (advances and GPOS
+kerning; within 0.3 px of Chrome's canvas on all 160 names, erring wide) and checked against the face's SHA-256. It
+also fails on a short name the tray would never draw and on one not made of the card's own words. hud.spec's tightest
+tray now checks the boxes are at least that wide and every name shows from 844 px, and none at 800 x 360 and
+667 x 375.
+
+**The AI-tells pass on the seven.** Specific (rule 1): each is made of the card's own words, none a stock name. No residue (3): no abbreviations or dots; the test rejects dead or foreign short names. Plain (9): plain nouns in
+the names' title case. By method (10): the tray's one method (job 6's names too); checked for clashes within each age, since a deck
+is one age: "Grenadier" repeats the Gunpowder card's name but never shares a tray with it; "Standard" stands on a card
+with its banner; "Mammoth" is the roster's only mammoth; "Engineer" and "Saboteur" are the Future age's only ones.
+Seen in the set (2): the trays below.
+
+**The trays** (`S/polish/j9/trays.mjs` on the worktree's server: a Full War on the autopilot, the tightest tray, each
+age's seven widest-named troops, the cards' names read from the page): every name shows at 844 x 390 and 1280 x 720,
+in High and in Lite, in all eight ages (the Future and Cosmic decks ride in the first two ages' slots, since the
+autopilot's war ends by Modern), and in REVIEW's two decks; at 800 x 360 none shows, as decided. In the tightest tray
+at 844 x 390, 24 of the 160 names take one line, 100 two lines between words and 36 break once with a hyphen
+("Cuiras-sier", "Car-bineer", "Dread-nought"); at 1280 x 720, 107 one line and 53 two, none broken.
+
+**Boards** (`S/polish/boards9/`): `review-decks-844x390.png` (REVIEW's evidence, live over round 8 twice, above this
+job's trays for the same two decks at 844 x 390 High); `review-decks-1280x720.png`; `trays-844x390-high.png`,
+`trays-844x390-lite.png`, `trays-1280x720-high.png`, `trays-1280x720-lite.png` (Stone to Modern);
+`trays-late-ages.png` (Future and Cosmic, both sizes and presets); `trays-800x360-high.png` (no names, every age).
+
+**A finding for the lead: notched iPhones get no names** (`S/polish/j9/probe_inset.mjs`: the tightest tray in
+Chromium with a phone's safe-area insets set through CDP's `Emulation.setSafeAreaInsetsOverride`; log
+`S/polish/logs/j9-insets.log`). The tray pads each side to `env(safe-area-inset-left/right)`, which a notched iPhone
+reports in landscape (44-59 px a side); Playwright's 844 x 390 has none, so the tray keeps 8 px there. With the
+insets the name box is 31 px at 844 x 390 (insets 47, iPhone 12 to 14) and at 812 x 375 (44), 29 px at 852 x 393 (59,
+iPhone 14 Pro to 16), 39 px at 896 x 414 (48), 40 px at 926 x 428 (47) and 37 px at 932 x 430 (59): under 43 px on
+every one, so no deck shows names there (at 31 px, 101 of the 160 names cannot fit). Neither the specs nor REVIEW's
+runs set insets. In landscape the tray sits below the notch, so its sides need to clear only the display's rounded
+corners: with 16 px side padding the box is 40 px at 844 x 390 (17 names miss), 41 px at 852 x 393 (12 miss) and
+49 px at 926 x 428 and 932 x 430 (all show). The wider notch of the iPhone X to 12 reaches about 20 px into the
+tray's top corners, so a smaller padding needs a look on such a phone. Not changed in this job: the tray's padding
+is HUD's, and the choice is the lead's: nameless trays on notched iPhones (the class mark and FACES' re-framed stills
+carry the card), corner-only padding with about 17 more short names (the test would then walk a 40 px box), or more
+room for the cards on such trays.
+
 ## Checks
 
 - `npm run typecheck`: passes (the tree of 5a9d69d).
@@ -881,6 +949,17 @@ after); `army-ages-desktop-zoom.png` (the Army's header at 1280 x 720, before ov
   this build and twice on the before build (a573489) in turns at a load of 19-23 (clicked in 1.4-3.8 s at frames of
   30-167 ms): a load flake, not this job's. So 21/21.
 
+- **Job 9** (through `heavy.sh`, at a machine load of 30-50 on 4 cores from the other tracks): `npm run typecheck`
+  and `npm run lint` (the whole tree) pass on 36bfe60; `tests/integrity`, `src/visuals/test`, `src/ui/hud`,
+  `src/ui/components`, `src/i18n` and `src/content` with `--testTimeout=120000`: 120 files, 5,241 passed and 1 skipped
+  (23:28-23:43 UTC). **ui-budget** (the whole spec, Chromium, 2 workers and a 120 s test timeout, against job 9's
+  production build `S/polish/dist9` served under `/ageborn/`, 23:12-00:00 UTC): 276 passed; 4 hit the spec's own 30 s
+  wait for the app's root at a load of 40-50 (Room joined and the Album at 844 x 390 and 844 x 340, while the kernel
+  killed a process for memory), and those two pages pass at all four sizes alone (one worker, 8 passed), so
+  **280/280**, no clip, no backlog note. **hud.spec** (Chromium, one worker, the same build, 00:00-00:06 UTC): **21
+  passed**, among them the tightest tray's new name checks at 667 x 375, 800 x 360, 844 x 340, 844 x 390 and
+  1280 x 720.
+
 ## Commits
 
 - cc4b847 battle numbers in the display face, drawn once the face is in (SIG-VIEW's `numbers.ts`: the font line and a
@@ -931,3 +1010,7 @@ after); `army-ages-desktop-zoom.png` (the Army's header at 1280 x 720, before ov
   slate; 18ce7e7 the new names in the content's comments; 9a9273c the age strip keeps "Gunpowder" whole; f968ee2,
   a8d94e9 and 445b11c the decisions entry and the report; the commit carrying this version of the report: the e2e
   results.
+- (job 9, on `orch-check` 113930a, a fast-forward) 4125cc5 the seven short tray names, the copy guide's tray rule and
+  `tools/fonts/face_metrics.py`; 089a2f6 the tray-name test, its face metrics and hud.spec's name checks (HUD's
+  files); 36bfe60 the decisions entry and the report; 0ae77cb the trays, the boards and the notched-iPhone finding;
+  abfda24 the short-name rule's wording; the commit carrying this version of the report: the checks.

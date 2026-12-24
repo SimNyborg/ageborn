@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { MUSIC_FILES, SFX_FILES, SFX_SHEETS } from '../assets.gen';
-import { altSource, assetUrl, detectSync, SfxFileBank, sourceOrder, type SfxFiles } from '../files';
+import { altSource, assetUrl, detectSync, sfxFiles, SfxFileBank, sourceOrder, type SfxFiles } from '../files';
 import { AGE_CUES, fileMusic, MUSIC_CUES, music as seqMusic, type MusicDef } from '../music';
 import { FALLBACK_AFTER_S, HANDOFF_MAX_S, MusicEngine, type FilePlayer } from '../musicEngine';
 import { PREPARE_DUCK_MS, SFX_SHEET_IDLE_MS, WebAudioService, type WebAudioServiceOptions } from '../service';
-import { SOUND_GROUPS, SOUND_IDS, sounds } from '../sounds';
+import { RECORDED_SFX_FILES, RECORDED_SFX_SHEETS } from '../recorded.gen';
+import { SIGNATURE2_SOUND_IDS, SIGNATURE_SOUND_IDS, signatureDropOf, SOUND_GROUPS, SOUND_IDS, sounds } from '../sounds';
 import { FakeBuffer, FakeBufferSource, FakeContext, FakeOscillator } from './fakeContext';
 
 const tick = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
@@ -81,11 +82,16 @@ describe('generated audio assets', () => {
       'pw_comet',
       'pw_ion',
     ]);
-    expect(Object.keys(SFX_FILES).sort()).toEqual([...SOUND_IDS].filter((id) => !zzfxOnly.has(id) || SFX_FILES[id]).sort());
-    expect(Object.keys(SFX_SHEETS).sort()).toEqual([...SOUND_GROUPS].sort());
-    for (const [id, e] of Object.entries(SFX_FILES)) {
+    // the shipped manifest: the rendered sheets (`assets.gen.ts`) and the recorded ones (`recorded.gen.ts`, drop 1's cues)
+    const { sheets, entries } = sfxFiles;
+    expect(Object.keys(entries).sort()).toEqual([...SOUND_IDS].filter((id) => !zzfxOnly.has(id) || entries[id]).sort());
+    expect(Object.keys(sheets).sort()).toEqual([...SOUND_GROUPS].sort());
+    // a group comes from one source: no id is both rendered and recorded
+    for (const id of Object.keys(RECORDED_SFX_FILES)) expect(Object.hasOwn(SFX_FILES, id), id).toBe(false);
+    for (const g of Object.keys(RECORDED_SFX_SHEETS)) expect(Object.hasOwn(SFX_SHEETS, g), g).toBe(false);
+    for (const [id, e] of Object.entries(entries)) {
       expect(e.sheet, id).toBe(sounds[id]!.group);
-      const sheet = SFX_SHEETS[e.sheet]!;
+      const sheet = sheets[e.sheet]!;
       for (const [offset, duration] of e.variants) {
         expect(offset, id).toBeGreaterThan(0);
         expect(duration, id).toBeGreaterThan(0.01);
@@ -95,6 +101,41 @@ describe('generated audio assets', () => {
     for (const id of ['hit_blunt', 'hit_slash', 'hit_pierce', 'spawn_pop', 'die_bio', 'die_mech', 'swing_whoosh', 'coin_gain', 'explosion_s']) {
       expect(SFX_FILES[id]!.variants.length, id).toBeGreaterThanOrEqual(2);
     }
+  });
+
+  it('records every signatures drop 1 cue, three variants each, in its own sheet (F1-AUDIO)', () => {
+    expect(SIGNATURE_SOUND_IDS).toHaveLength(20);
+    expect(Object.keys(RECORDED_SFX_FILES).filter((id) => RECORDED_SFX_FILES[id]!.sheet === 'signatures').sort()).toEqual([...SIGNATURE_SOUND_IDS].sort());
+    for (const id of SIGNATURE_SOUND_IDS) {
+      const e = RECORDED_SFX_FILES[id]!;
+      expect(e.sheet, id).toBe('signatures');
+      // the frequent ones (glances, the clink, the stagger, plunder, the Legion's thrust) and the rest alike: three
+      expect(e.variants, id).toHaveLength(3);
+      // a tell is short: a War Cry about 1.2-1.7 s, a charge's run-up about 1.1 s, everything else under 0.8 s
+      const longest = Math.max(...e.variants.map(([, d]) => d));
+      expect(longest, id).toBeLessThanOrEqual(/^warcry_/.test(id) ? 1.8 : /^charge_rise/.test(id) ? 1.25 : 0.8);
+    }
+    const sheet = RECORDED_SFX_SHEETS.signatures!;
+    expect(sheet.src).toMatch(/^audio\/sfx-rec\/signatures\.[0-9a-f]{8}\.ogg$/);
+    expect(sheet.alt).toMatch(/^audio\/sfx-rec\/signatures\.[0-9a-f]{8}\.m4a$/);
+    // about 43 s of mono Opus at 40 kbps; no boot sheet: it loads on the first drop-1 cue and is kept (service.ts)
+    expect(sheet.bytes).toBeLessThan(260 * 1024);
+  });
+
+  it('records every signatures drop 2 cue, three variants each, in its own sheet (AUDIO-2)', () => {
+    expect(SIGNATURE2_SOUND_IDS).toHaveLength(20);
+    expect(Object.keys(RECORDED_SFX_FILES).filter((id) => RECORDED_SFX_FILES[id]!.sheet === 'signatures2').sort()).toEqual([...SIGNATURE2_SOUND_IDS].sort());
+    for (const id of SIGNATURE2_SOUND_IDS) {
+      const e = RECORDED_SFX_FILES[id]!;
+      expect(e.variants, id).toHaveLength(3);
+      // a tell is short: the War Cry and the gate's 1.5 s warning the longest, a run-up or the rumble about 1.2 s
+      const longest = Math.max(...e.variants.map(([, d]) => d));
+      expect(longest, id).toBeLessThanOrEqual(/^(warcry_|surface_crack)/.test(id) ? 1.75 : /^(charge_rise|tunnel_rumble)/.test(id) ? 1.25 : 0.95);
+    }
+    const sheet = RECORDED_SFX_SHEETS.signatures2!;
+    expect(sheet.src).toMatch(/^audio\/sfx-rec\/signatures2\.[0-9a-f]{8}\.ogg$/);
+    // drop 2 is not live: its sheet loads on the first drop-2 cue (service.ts, not a boot sheet)
+    expect(sheet.bytes).toBeLessThan(260 * 1024);
   });
 
   it('keeps timed sounds at their designed length (evolve riser 2.5 s, telegraph 1.0 s)', () => {
@@ -114,7 +155,7 @@ describe('generated audio assets', () => {
     // (`prefetch`), so what matters per match is one battle loop and its stem; the total grew with the
     // three A17 arrangements (eight ages).
     const musicBytes = Object.values(MUSIC_FILES).reduce((a, f) => a + f.bytes, 0);
-    const sfxBytes = Object.values(SFX_SHEETS).reduce((a, f) => a + f.bytes, 0);
+    const sfxBytes = Object.values(sfxFiles.sheets).reduce((a, f) => a + f.bytes, 0);
     expect(musicBytes).toBeLessThan(7 * 1024 * 1024);
     for (const c of AGE_CUES) {
       const age = c.slice('music.'.length);
@@ -126,14 +167,15 @@ describe('generated audio assets', () => {
     // 3.5 MiB for the W5 Industrial and W6 Modern waves (each age sheet still loads only with its age).
     // The combat sound pass (queue item 38, A7) added about 131 KB: 96 KB to the battle sheet (the ambience
     // loop, the kill accent, material layers, falls, the clash, the landing) and 34 KB to the match sheet
-    // (the huge bodies' deaths and fall): 3.75 MiB.
-    expect(sfxBytes).toBeLessThan(3.75 * 1024 * 1024);
+    // (the huge bodies' deaths and fall): 3.75 MiB. Signatures drop 1 (F1-AUDIO) adds its recorded sheet, about 210 KB,
+    // and drop 2 (AUDIO-2) its own, about 215 KB; each loads only on its drop's first cue: 4.25 MiB.
+    expect(sfxBytes).toBeLessThan(4.25 * 1024 * 1024);
     // The battle sheet loads at every unlock: keep it small (B16, A7's +150 KB budget).
     expect(SFX_SHEETS.battle!.bytes).toBeLessThan(330 * 1024);
   });
 
   it('has an AAC copy of every file, a sync time for every sheet, and stingers in every age key', () => {
-    for (const [g, sh] of Object.entries(SFX_SHEETS)) {
+    for (const [g, sh] of Object.entries(sfxFiles.sheets)) {
       expect(sh.alt, g).toMatch(/\.m4a$/);
       expect(sh.sync, g).toBeGreaterThan(0.01);
       expect(sh.sync, g).toBeLessThan(0.05);
@@ -367,6 +409,75 @@ describe('decoded audio memory (2026-10-18)', () => {
     for (let k = 0; k < 3; k++) await tick();
     expect(fetched.filter((f) => f === 'audio/sfx/gp.ogg')).toHaveLength(2);
     expect(svc.sheetStates().gunpowder).toBe('ready');
+  });
+
+  it('boots the live game without a signature sheet; a drop\'s sheet loads on its first cue and then stays (R2 review)', async () => {
+    let now = 0;
+    // the shipped manifest: the rendered sheets and the recorded signature sheets
+    const { svc, fetched } = fileService({ sfxFiles, now: () => now });
+    const recorded = Object.entries(RECORDED_SFX_SHEETS);
+    expect(recorded.map(([g]) => g)).toEqual(expect.arrayContaining(['signatures', 'signatures2']));
+    const fetchedSheet = (g: string): boolean => {
+      const s = RECORDED_SFX_SHEETS[g]!;
+      return fetched.some((f) => f.endsWith(s.src) || (s.alt !== undefined && f.endsWith(s.alt)));
+    };
+    await svc.unlock();
+    for (let k = 0; k < 20; k++) await tick();
+    // the boot loads the UI, battle, match and opening ages' sheets, and no drop's: the live game plays no drop, so
+    // no signature cue can sound, and each sheet would cost every player its download and about 8 MB decoded
+    expect(svc.sheetStates()).toMatchObject({ ui: 'ready', currency: 'ready', battle: 'ready', stone: 'ready', bronze: 'ready', match: 'ready' });
+    for (const [g] of recorded) {
+      expect(svc.sheetStates()[g], g).toBe('idle');
+      expect(fetchedSheet(g), g).toBe(false);
+    }
+    // a drop's content (the dev preview, a drop once live) plays a cue: the ZzFX fallback plays it while the sheet loads
+    svc.play('shield_glance');
+    for (let k = 0; k < 5; k++) await tick();
+    expect(svc.sheetStates().signatures).toBe('ready');
+    expect(fetchedSheet('signatures')).toBe(true);
+    for (const [g] of recorded) if (g !== 'signatures') expect(svc.sheetStates()[g], g).toBe('idle');
+    // and it stays through the idle minute (its cues sound in every age)
+    now += 2 * SFX_SHEET_IDLE_MS;
+    svc.tick();
+    expect(svc.sheetStates().signatures).toBe('ready');
+    // drop 2's content: its first cue (the Sapper surfacing) loads drop 2's sheet the same way
+    svc.play('surface_crack');
+    for (let k = 0; k < 5; k++) await tick();
+    expect(svc.sheetStates()).toMatchObject({ signatures: 'ready', signatures2: 'ready' });
+    expect(fetchedSheet('signatures2')).toBe(true);
+  });
+
+  it('warms a drop\'s signature sheets when a battle on its content asks, before or after unlock, and no others (AUDIO-3)', async () => {
+    expect([signatureDropOf('signatures'), signatureDropOf('signatures2'), signatureDropOf('battle'), signatureDropOf('ui')]).toEqual([1, 2, 0, 0]);
+    const sigSheets = Object.keys(RECORDED_SFX_SHEETS).filter((g) => signatureDropOf(g) > 0);
+    expect(sigSheets).toContain('signatures');
+    const top = Math.max(...sigSheets.map(signatureDropOf));
+    const fetches = (fetched: string[], g: string): number => fetched.filter((f) => f.endsWith(RECORDED_SFX_SHEETS[g]!.src) || f.endsWith(RECORDED_SFX_SHEETS[g]!.alt ?? '\0')).length;
+    // asked before unlock (a battle set up before the first tap): the sheet loads right after the boot sheets, once,
+    // with no cue played; a higher drop's sheet stays idle
+    {
+      const { svc, fetched } = fileService({ sfxFiles });
+      svc.warmSignatures(1);
+      svc.warmSignatures(1);
+      await svc.unlock();
+      for (let k = 0; k < 20; k++) await tick();
+      for (const g of sigSheets) expect(svc.sheetStates()[g], g).toBe(signatureDropOf(g) <= 1 ? 'ready' : 'idle');
+      expect(fetches(fetched, 'signatures')).toBe(1);
+      expect(svc.stats.started).toBe(0);
+    }
+    // asked after unlock: the live game (drop 0) warms nothing; a drop's battle loads its sheets and every lower drop's
+    {
+      const { svc } = fileService({ sfxFiles });
+      await svc.unlock();
+      for (let k = 0; k < 20; k++) await tick();
+      svc.warmSignatures(0);
+      svc.warmSignatures(Number.NaN);
+      for (let k = 0; k < 5; k++) await tick();
+      for (const g of sigSheets) expect(svc.sheetStates()[g], g).toBe('idle');
+      svc.warmSignatures(top);
+      for (let k = 0; k < 10; k++) await tick();
+      for (const g of sigSheets) expect(svc.sheetStates()[g], g).toBe('ready');
+    }
   });
 });
 

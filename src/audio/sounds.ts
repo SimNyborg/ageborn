@@ -30,10 +30,20 @@ export type SoundBus = 'sfx' | 'ui';
  * Siege, Last Stand, Legendary spawns, the end of the match); the capsule show; and `currency`, Amber and
  * Dust's collect moment (queue item 48, on the UI bus; its small sheet loads with the UI's).
  */
-export type SoundGroup = 'ui' | 'battle' | AgeId | 'match' | 'capsule' | 'currency';
+export type SoundGroup = 'ui' | 'battle' | AgeId | 'match' | 'capsule' | 'currency' | 'signatures' | 'signatures2';
 
 /** Every group, in lazy render order after boot (the eight ages in match order, A17.8). */
-export const SOUND_GROUPS: readonly SoundGroup[] = ['ui', 'battle', 'stone', 'bronze', 'medieval', 'match', 'gunpowder', 'industrial', 'modern', 'future', 'cosmic', 'capsule', 'currency'];
+export const SOUND_GROUPS: readonly SoundGroup[] = ['ui', 'battle', 'stone', 'bronze', 'medieval', 'match', 'gunpowder', 'industrial', 'modern', 'future', 'cosmic', 'capsule', 'currency', 'signatures', 'signatures2'];
+
+/**
+ * The signature drop whose cues a sound group (and its sheet) holds: `signatures` is drop 1, `signatures<n>` drop n,
+ * every other group 0. A drop's content plays the cues of drops 1 to its own.
+ */
+export function signatureDropOf(group: string): number {
+  const m = /^signatures(\d*)$/.exec(group);
+  if (!m) return 0;
+  return m[1] ? Number(m[1]) : 1;
+}
 
 /**
  * Groups rendered at boot (B7 with A17.17: UI and the first two ages, now Stone and Bronze, plus the
@@ -1161,7 +1171,11 @@ const BASE_SOUNDS = {
     at(0, { vol: 0.45, freq: 420 * (1 + 0.05 * v), attack: 0.002, release: 0.1, slide: 6 }),
     noiseBurst(40, { vol: 0.25, freq: 4000, attack: 0.03, sustain: 0.2, release: 0.2, highpass: 3600, tremolo: 0.3, repeat: 0.03 }),
   ])),
-  fuse_hiss: fx('industrial', variants(3, (v) => ({ vol: 0.3, freq: 5200 * (1 + 0.06 * v), attack: 0.03, sustain: 0.35, release: 0.08, shape: 'noise', tremolo: 0.35, repeat: 0.03, highpass: 4000 }))),
+  // The Sapper's attack: one fuse at a time, at most one per 800 ms (four Sappers at a gate hissed over half the time)
+  fuse_hiss: fx('industrial', variants(3, (v) => ({ vol: 0.3, freq: 5200 * (1 + 0.06 * v), attack: 0.03, sustain: 0.35, release: 0.08, shape: 'noise', tremolo: 0.35, repeat: 0.03, highpass: 4000 })), {
+    maxVoices: 1,
+    gapMs: 800,
+  }),
   shot_gatling: mix('industrial', mixVariants(4, (v) => [
     noiseBurst(0, { vol: 0.42, freq: 1300 * (1 + 0.1 * v), attack: 0.001, decay: 0.01, sustainVol: 0.3, release: 0.05, lowpass: 8000 }),
     at(0, { vol: 0.12, freq: 90, attack: 0.002, release: 0.04, shape: 'square', curve: 0.4 }),
@@ -1258,10 +1272,12 @@ const BASE_SOUNDS = {
     thump(0, 180 * (1 + 0.06 * v), 0.5, 0.12, -2),
     coin(60, 1600),
   ])),
+  // A siege pounds, it does not drum: at most one start per 600 ms, longer than the thump, so each lands on its own (a
+  // crowd at a gate ran to 5 a second, four deep, sounding 90% of the time; the shake's own gap is 500 ms)
   base_hit: mix('battle', mixVariants(3, (v) => [
     thump(0, 75 * (1 + 0.08 * v), 0.6, 0.25, -0.6),
     noiseBurst(0, { vol: 0.4, freq: 260, decay: 0.03, sustainVol: 0.5, release: 0.22, lowpass: 1800 }),
-  ])),
+  ]), { maxVoices: 2, gapMs: 600 }),
   // Off-screen "base under attack" badge (A17.4): a short two-tone alarm, rare by design (gap 4 s).
   alert_base: mix('battle', mixVariants(3, (v) => [
     note(0, 'E5', { vol: 0.32, attack: 0.004, sustain: 0.06, release: 0.08, shape: 'square', lowpass: 3600 }),
@@ -2151,6 +2167,253 @@ const DAMAGE_SOUNDS: Record<SoundId, SoundDef> = {
 export const DAMAGE_SOUND_IDS: readonly SoundId[] = Object.keys(DAMAGE_SOUNDS);
 
 /**
+ * Signatures drop 1 (DESIGN A18.17.10, docs/signatures/PLAN.md 10.3, F1-AUDIO): the sounds that tell the drop's
+ * mechanics apart, named by its content (`gladius_thrust`) and by the view's feel rules (`sig.*`,
+ * `tuning.signatures`). The recorded `signatures` sheet (`signatures.gen.ts`, ElevenLabs takes mastered with
+ * `tools/audio/eleven`) carries them; these ZzFX versions are the fallback while it decodes or where it cannot, and
+ * render on first use. Only drop-1 events play them (the release switch, A18.17.13). The War Cries hold their pitch
+ * (in the age's key: Stone C, Bronze and Medieval D) and are lower and longer than their criers' own attack notes.
+ */
+const SIG: Extra = { lazy: true };
+const SIGNATURE_SOUNDS: Record<SoundId, SoundDef> = {
+  // A charge's run-up by age: hooves breaking into a gallop (Medieval and later ages)...
+  charge_rise: mix('signatures', mixVariants(3, (v) => [
+    ...[0, 150, 270, 370, 450, 520, 580].map((t, i) => at(t, { vol: 0.2 + 0.035 * i, freq: 260 * (1 + 0.05 * v), attack: 0.001, release: 0.05, shape: 'tri', slide: -4 })),
+    noiseBurst(200, { vol: 0.08, freq: 5200, attack: 0.15, sustain: 0.2, release: 0.15, tremolo: 0.6, repeat: 0.04, highpass: 3500 }),
+  ]), { ...SIG, maxVoices: 2, gapMs: 150 }),
+  // ...a chariot's wheels rattling up to speed (Bronze)...
+  charge_rise_bronze: mix('signatures', mixVariants(3, (v) => [
+    noiseBurst(0, { vol: 0.2, freq: 300 * (1 + 0.05 * v), attack: 0.35, sustain: 0.2, release: 0.12, tremolo: 0.7, repeat: 0.03, slide: 0.6, lowpass: 2400 }),
+    ...[0, 180, 320, 430, 520].map((t, i) => at(t, { vol: 0.2 + 0.04 * i, freq: 220 * (1 + 0.05 * v), attack: 0.001, release: 0.05, shape: 'tri', slide: -4 })),
+  ]), { ...SIG, maxVoices: 2, gapMs: 150 }),
+  // ...and a beast's trampling with a snort (Stone).
+  charge_rise_stone: mix('signatures', mixVariants(3, (v) => [
+    ...[0, 170, 310, 420, 510].map((t, i) => thump(t, 90 * (1 + 0.06 * v), 0.3 + 0.06 * i, 0.1, -1)),
+    noiseBurst(380, { vol: 0.16, freq: 900 * (1 + 0.05 * v), attack: 0.02, sustain: 0.06, release: 0.08, lowpass: 3000 }),
+  ]), { ...SIG, maxVoices: 2, gapMs: 150 }),
+  // A shot glancing off a Cover troop's shield or a Shield Wall: a dull tock and a deflected whizz (not a hit).
+  shield_glance: mix('signatures', mixVariants(3, (v) => [
+    at(0, { vol: 0.4, freq: 600 * (1 + 0.06 * v), attack: 0.001, release: 0.05, shape: 'tri', slide: -3 }),
+    at(15, { vol: 0.12, freq: 2400 * (1 + 0.05 * v), attack: 0.005, sustain: 0.03, release: 0.08, shape: 'sin', slide: -12 }),
+  ]), { ...SIG, maxVoices: 3 }),
+  // A small blow on a Hardened troop: a muted knock that does not get through (softer than a body hit).
+  armour_clink: mix('signatures', mixVariants(3, (v) => [
+    at(0, { vol: 0.34, freq: 340 * (1 + 0.06 * v), attack: 0.001, release: 0.04, shape: 'tri', slide: -2 }),
+    noiseBurst(0, { vol: 0.12, freq: 3800, release: 0.015, highpass: 2800 }),
+  ]), { ...SIG, maxVoices: 3 }),
+  // A Shatter blow breaking a shield, a hide or a shield bubble: a crack and splinters (not the Anti-heavy crack).
+  shield_shatter: mix('signatures', mixVariants(3, (v) => [
+    noiseBurst(0, { vol: 0.42, freq: 1200 * (1 + 0.05 * v), attack: 0.001, decay: 0.03, sustainVol: 0.3, release: 0.12, lowpass: 7000 }),
+    thump(0, 120 * (1 + 0.05 * v), 0.36, 0.15, -1),
+    noiseBurst(60, { vol: 0.18, freq: 2600, sustain: 0.12, release: 0.12, tremolo: 0.7, repeat: 0.025, lowpass: 8000 }),
+  ]), { ...SIG, maxVoices: 2, gapMs: 90 }),
+  // An aimed shot's wind-up: a bow or crossbow creaking as it is drawn, and the click as it holds.
+  aim_draw: mix('signatures', mixVariants(3, (v) => [
+    at(0, { vol: 0.14, freq: 140 * (1 + 0.05 * v), attack: 0.08, sustain: 0.25, release: 0.06, shape: 'saw', tremolo: 0.5, repeat: 0.03, slide: 0.3, lowpass: 1800 }),
+    at(380, { vol: 0.3, freq: 1800 * (1 + 0.04 * v), attack: 0.001, release: 0.02, shape: 'square', lowpass: 6000 }),
+    // one draw at a time, at most one per 500 ms: Belly Bowmen on both sides drew in stacked pairs, 3 a second
+  ]), { ...SIG, maxVoices: 1, gapMs: 500 }),
+  // The War Cries: a raw horn (Stone), a marching phrase on double pipes (Bronze), a herald's fanfare (Medieval).
+  warcry_horn: mix('signatures', mixVariants(3, (_v, k) => [
+    note(0, ['C3', 'C3', 'G2'][k] as string, { vol: 0.34, attack: 0.05, sustain: 0.5, release: 0.25, shape: 'saw', curve: 0.8, slide: 0.02, lowpass: 1400, tremolo: 0.08, repeat: 0.09 }),
+    note(0, ['C4', 'G3', 'G3'][k] as string, { vol: 0.12, attack: 0.08, sustain: 0.45, release: 0.25, shape: 'saw', lowpass: 2200 }),
+  ]), { ...MUSICAL, ...SIG, maxVoices: 1, gapMs: 1000 }),
+  warcry_tune: mix('signatures', mixVariants(3, (_v, k) => {
+    const reed: Zz = { attack: 0.015, release: 0.05, shape: 'saw', lowpass: 2600, tremolo: 0.06, repeat: 0.12 };
+    const lines = [['D4', 'F#4', 'A4', 'D5'], ['A3', 'D4', 'F#4', 'A4'], ['D4', 'E4', 'F#4', 'A4']] as const;
+    const line = lines[k] ?? lines[0];
+    return line.flatMap((n, i) => [
+      note(i * 170, n, { ...reed, vol: 0.2, sustain: i === 3 ? 0.3 : 0.1 }),
+      // the second pipe, a few cents sharp (the aulos is a double pipe)
+      note(i * 170, n, { ...reed, vol: 0.1, sustain: i === 3 ? 0.3 : 0.1 }, 0.08),
+    ]);
+  }), { ...MUSICAL, ...SIG, maxVoices: 1, gapMs: 1000 }),
+  warcry_fanfare: mix('signatures', mixVariants(3, (_v, k) => {
+    const horn: Zz = { attack: 0.02, release: 0.12, shape: 'saw', lowpass: 5200 };
+    const lines = [['A4', 'D5', 'F#5'], ['D5', 'F#5', 'A5'], ['A4', 'A4', 'D5']] as const;
+    const [a, b, c] = lines[k] ?? lines[0];
+    return [
+      note(0, a, { ...horn, vol: 0.28, sustain: 0.08 }),
+      note(150, b, { ...horn, vol: 0.3, sustain: 0.08 }),
+      note(300, c, { ...horn, vol: 0.34, sustain: 0.4, release: 0.25 }),
+    ];
+  }), { ...MUSICAL, ...SIG, maxVoices: 1, gapMs: 1000 }),
+  // A raider slipping past a shooter: a sharp whoosh over quick footfalls.
+  raid_dash: mix('signatures', mixVariants(3, (v) => [
+    noiseBurst(0, { vol: 0.25, freq: 900 * (1 + 0.05 * v), attack: 0.12, sustain: 0.04, release: 0.14, slide: 3, lowpass: 5000 }),
+    ...[20, 95, 170, 245].map((t) => at(t, { vol: 0.18, freq: 420 * (1 + 0.05 * v), attack: 0.001, release: 0.03, shape: 'tri', slide: -3 })),
+  ]), { ...SIG, maxVoices: 2, gapMs: 200 }),
+  // Plunder: coins flying out of the enemy's base for your raider (bright), and out of yours for theirs (dull, falling).
+  plunder_coins: mix('signatures', mixVariants(3, (v) => [
+    coin(0, 1700 * (1 + 0.03 * v), 0.3),
+    coin(55, 2100 * (1 + 0.03 * v), 0.26),
+    coin(110, 1500 * (1 + 0.03 * v), 0.24),
+    noiseBurst(0, { vol: 0.1, freq: 4200, sustain: 0.12, release: 0.08, tremolo: 0.8, repeat: 0.02, highpass: 3000 }),
+  ]), { ...SIG, maxVoices: 2, gapMs: 150 }),
+  plunder_loss: mix('signatures', mixVariants(3, (v) => [
+    ...[[0, 1100, 0.26], [90, 900, 0.22], [190, 700, 0.2]].map(([t, f, vol]) =>
+      at(t!, { vol, freq: f! * (1 + 0.03 * v), attack: 0.001, sustain: 0.02, release: 0.12, shape: 'tri', curve: 1.6, jump: -f! / 4, jumpTime: 0.04, lowpass: 3000 })),
+    at(0, { vol: 0.2, freq: 420 * (1 + 0.04 * v), attack: 0.01, sustain: 0.1, release: 0.2, shape: 'tri', slide: -1.5, lowpass: 1500 }),
+  ]), { ...SIG, maxVoices: 2, gapMs: 150 }),
+  // Formations locking: shields slammed into a wall, and a pike's butt thudding into the ground (the Phalanx).
+  shield_lock: mix('signatures', mixVariants(3, (v) => [
+    ...[0, 70, 140].map((t, i) => at(t, { vol: 0.32, freq: (360 - 30 * i) * (1 + 0.05 * v), attack: 0.001, release: 0.07, shape: 'tri', slide: -3 })),
+    thump(140, 95 * (1 + 0.05 * v), 0.4, 0.14, -1),
+  ]), { ...SIG, maxVoices: 1, gapMs: 300 }),
+  pike_set: mix('signatures', mixVariants(3, (v) => [
+    thump(0, 110 * (1 + 0.05 * v), 0.5, 0.12, -1),
+    at(0, { vol: 0.2, freq: 300 * (1 + 0.05 * v), attack: 0.001, release: 0.06, shape: 'tri', slide: -2 }),
+    noiseBurst(30, { vol: 0.14, freq: 1500, sustain: 0.08, release: 0.06, tremolo: 0.7, repeat: 0.02, lowpass: 5000 }),
+  ]), { ...SIG, maxVoices: 1, gapMs: 300 }),
+  // A shove's stagger: a dull bash into the body and the victim's stumble (the hit sound plays with it).
+  stagger_thud: mix('signatures', mixVariants(3, (v) => [
+    thump(0, 100 * (1 + 0.06 * v), 0.55, 0.12, -1),
+    noiseBurst(60, { vol: 0.16, freq: 500, attack: 0.01, sustain: 0.05, release: 0.07, lowpass: 2200 }),
+  ]), { ...SIG, maxVoices: 3, gapMs: 60 }),
+  // The Legion (item 45 4.1): the shell's lock (four clacks 60 ms apart and a low thud), an arrow off a scutum (a
+  // dull tock with a bronze ping), the shell breaking (shields swung out, swords drawn) and the gladius's thrust.
+  legion_lock: mix('signatures', mixVariants(3, (v) => [
+    ...[0, 60, 120, 180].map((t, i) => at(t, { vol: 0.28, freq: (620 - 25 * i) * (1 + 0.05 * v), attack: 0.001, release: 0.045, shape: 'tri', slide: -2.5 })),
+    thump(190, 80 * (1 + 0.05 * v), 0.5, 0.18, -0.8),
+  ]), { ...SIG, maxVoices: 1, gapMs: 300 }),
+  legion_glance: mix('signatures', mixVariants(3, (v) => [
+    at(0, { vol: 0.36, freq: 480 * (1 + 0.06 * v), attack: 0.001, release: 0.05, shape: 'tri', slide: -3 }),
+    at(5, { vol: 0.16, freq: 2900 * (1 + 0.04 * v), attack: 0.001, release: 0.16, shape: 'sin', curve: 1.5 }),
+  ]), { ...SIG, maxVoices: 3, gapMs: 60 }),
+  legion_break: mix('signatures', mixVariants(3, (v) => [
+    noiseBurst(0, { vol: 0.24, freq: 700 * (1 + 0.05 * v), attack: 0.06, sustain: 0.05, release: 0.12, slide: 2, lowpass: 3000 }),
+    at(150, { vol: 0.12, freq: 3200 * (1 + 0.04 * v), attack: 0.02, sustain: 0.12, release: 0.08, shape: 'saw', tremolo: 0.3, repeat: 0.01, highpass: 2000 }),
+  ]), { ...SIG, maxVoices: 1, gapMs: 300 }),
+  gladius_thrust: mix('signatures', mixVariants(3, (v) => [
+    noiseBurst(0, { vol: 0.22, freq: 1500 * (1 + 0.05 * v), attack: 0.03, release: 0.06, slide: 4, lowpass: 6000 }),
+    thump(70, 140 * (1 + 0.06 * v), 0.4, 0.08, -1.2),
+  ]), SIG),
+};
+
+/** Signatures drop 1's ids (F1-AUDIO), for the DESIGN A13 row ("Signatures drop 1") and the tests. */
+export const SIGNATURE_SOUND_IDS: readonly SoundId[] = Object.keys(SIGNATURE_SOUNDS);
+
+/**
+ * Signatures drop 2 (docs/signatures/PLAN-2.md 6.9, AUDIO-2): the tells of Gunpowder and Industrial's kinds and of three
+ * drop-1 Legendaries' showpieces (the Mammoth Matriarch's Overrun, the Hydra's Rampage, the Lindworm's Burn), the two
+ * formations drop 2 switches on, and the drop-1 families' cues where a drop-2 card needs its own (a steam machine's
+ * charge, plate and steel shields, a musket's aim, a motorbike raider). The recorded `signatures2` sheet carries them
+ * (`recorded.gen.ts`); only drop-2 events play them, so the sheet loads on their first use (no signature sheet boots,
+ * `service.ts`). Focus's whine is pitched by the caller (a whole tone a step, `focusPitchBp`), the War Cry holds
+ * Gunpowder's key E. The cues that come with every blow or tick have retrigger gaps across all troops, set by the
+ * fatigue check (busy Gunpowder and Industrial battles, the showpieces' crowds; docs/signatures/reports/d2-audio.md).
+ */
+const SIG2: Extra = { lazy: true };
+const SIGNATURE2_SOUNDS: Record<SoundId, SoundDef> = {
+  // Burn: flames catching (once per burn), then a soft crackle on its ticks.
+  burn_ignite: mix('signatures2', mixVariants(3, (v) => [
+    noiseBurst(0, { vol: 0.3, freq: 500 * (1 + 0.05 * v), attack: 0.03, sustain: 0.1, release: 0.2, slide: 1.5, lowpass: 2400 }),
+    noiseBurst(40, { vol: 0.16, freq: 2600, sustain: 0.2, release: 0.1, tremolo: 0.8, repeat: 0.025, highpass: 1800 }),
+  ]), { ...SIG2, maxVoices: 2, gapMs: 150 }),
+  // a burning crowd crackles as one bed, a crackle after the last (they ran to 6 a second, stacked, under the Lindworm)
+  burn_crackle: mix('signatures2', mixVariants(3, (v) => [
+    noiseBurst(0, { vol: 0.18, freq: 2200 * (1 + 0.06 * v), sustain: 0.12, release: 0.06, tremolo: 0.9, repeat: 0.018 + 0.004 * v, highpass: 1500 }),
+  ]), { ...SIG2, maxVoices: 1, gapMs: 400 }),
+  // Focus: the drill's whine biting deeper, step by step (the caller raises it a whole tone a step).
+  focus_drill: mix('signatures2', mixVariants(3, (v) => [
+    at(0, { vol: 0.2, freq: 880 * (1 + 0.03 * v), attack: 0.02, sustain: 0.18, release: 0.08, shape: 'saw', slide: 0.4, mod: 30, lowpass: 5000 }),
+    noiseBurst(0, { vol: 0.1, freq: 3000, sustain: 0.2, release: 0.06, tremolo: 0.5, repeat: 0.012, highpass: 2400 }),
+  ]), { ...CALLER_PITCHED, ...SIG2, maxVoices: 2, gapMs: 200 }),
+  // Backstep: a skirmisher's quick hop back, boots and gear (the leap's landing has its own thump).
+  backstep_hop: mix('signatures2', mixVariants(3, (v) => [
+    noiseBurst(0, { vol: 0.22, freq: 1200 * (1 + 0.05 * v), attack: 0.005, release: 0.06, lowpass: 5000 }),
+    at(10, { vol: 0.14, freq: 2400 * (1 + 0.04 * v), attack: 0.001, sustain: 0.03, release: 0.05, shape: 'square', curve: 0.4, tremolo: 0.6, repeat: 0.02, lowpass: 7000 }),
+  ]), { ...SIG2, maxVoices: 2, gapMs: 150 }),
+  // Tunnel: the spade biting in, the rumble under the lane, the cracks at the gate (its 1.5 s warning), the breakout.
+  sapper_dig: mix('signatures2', mixVariants(3, (v) => [
+    noiseBurst(0, { vol: 0.3, freq: 700 * (1 + 0.05 * v), attack: 0.01, sustain: 0.05, release: 0.1, slide: -1, lowpass: 3500 }),
+    thump(40, 90 * (1 + 0.05 * v), 0.4, 0.12, -1),
+    noiseBurst(260, { vol: 0.22, freq: 600 * (1 + 0.05 * v), attack: 0.01, sustain: 0.05, release: 0.12, slide: -1, lowpass: 3000 }),
+  ]), { ...SIG2, maxVoices: 1, gapMs: 300 }),
+  tunnel_rumble: fx('signatures2', variants(3, (v) => ({ vol: 0.22, freq: 70 * (1 + 0.05 * v), attack: 0.15, sustain: 0.5, release: 0.3, shape: 'noise', tremolo: 0.4, repeat: 0.11, lowpass: 600 })), { ...SIG2, maxVoices: 1, gapMs: 800 }),
+  surface_crack: mix('signatures2', mixVariants(3, (v) => [
+    noiseBurst(0, { vol: 0.4, freq: 1400 * (1 + 0.05 * v), attack: 0.001, release: 0.08, lowpass: 7000 }),
+    at(0, { vol: 0.3, freq: 55 * (1 + 0.04 * v), attack: 0.4, sustain: 0.7, release: 0.3, shape: 'noise', tremolo: 0.5, repeat: 0.07, slide: 0.05, lowpass: 900 }),
+    noiseBurst(600, { vol: 0.22, freq: 1800, release: 0.05, lowpass: 7000 }),
+    noiseBurst(1000, { vol: 0.28, freq: 1600, release: 0.06, lowpass: 7000 }),
+  ]), { ...SIG2, maxVoices: 1, gapMs: 600 }),
+  sapper_burst: mix('signatures2', mixVariants(3, (v) => [
+    thump(0, 70 * (1 + 0.05 * v), 0.45, 0.3, -0.6),
+    noiseBurst(0, { vol: 0.32, freq: 500 * (1 + 0.05 * v), attack: 0.005, decay: 0.05, sustainVol: 0.4, release: 0.35, lowpass: 2800 }),
+    noiseBurst(200, { vol: 0.14, freq: 2200, sustain: 0.2, release: 0.15, tremolo: 0.7, repeat: 0.04, lowpass: 6000 }),
+  ]), { ...SIG2, maxVoices: 1, gapMs: 300 }),
+  // Overrun: the Matriarch's foot coming down on a troop she walks through.
+  overrun_trample: mix('signatures2', mixVariants(3, (v) => [
+    thump(0, 60 * (1 + 0.05 * v), 0.5, 0.3, -0.5),
+    noiseBurst(20, { vol: 0.28, freq: 450 * (1 + 0.05 * v), attack: 0.005, decay: 0.05, sustainVol: 0.35, release: 0.2, lowpass: 2000 }),
+  ]), { ...SIG2, maxVoices: 2, gapMs: 120 }),
+  // Rampage: the Hydra's heads roaring together as it grows on a kill.
+  rampage_roar: mix('signatures2', mixVariants(3, (v) => [
+    at(0, { vol: 0.3, freq: 110 * (1 + 0.05 * v), attack: 0.05, sustain: 0.35, release: 0.25, shape: 'saw', curve: 0.8, slide: -0.3, tremolo: 0.3, repeat: 0.05, lowpass: 1800 }),
+    at(30, { vol: 0.2, freq: 165 * (1 + 0.05 * v), attack: 0.06, sustain: 0.3, release: 0.25, shape: 'saw', slide: -0.4, mod: 8, lowpass: 2400 }),
+    noiseBurst(0, { vol: 0.18, freq: 3000, attack: 0.04, sustain: 0.3, release: 0.2, highpass: 2200 }),
+  ]), { ...SIG2, maxVoices: 1, gapMs: 300 }),
+  // Spotting: a flare fizzing over the marked target as the gun fires at it.
+  spot_flare: mix('signatures2', mixVariants(3, (v) => [
+    noiseBurst(0, { vol: 0.3, freq: 1800 * (1 + 0.05 * v), attack: 0.001, release: 0.04, lowpass: 7000 }),
+    noiseBurst(30, { vol: 0.16, freq: 4200, attack: 0.02, sustain: 0.3, release: 0.12, tremolo: 0.3, repeat: 0.02, highpass: 3000 }),
+  ]), { ...SIG2, maxVoices: 2, gapMs: 250 }),
+  // The formations drop 2 switches on: the Firing Line kneeling to present, the Square levelling its bayonets.
+  line_present: mix('signatures2', mixVariants(3, (v) => [
+    ...[0, 45, 90].map((t, i) => at(t, { vol: 0.26, freq: (520 - 30 * i) * (1 + 0.05 * v), attack: 0.001, release: 0.05, shape: 'tri', slide: -3 })),
+    noiseBurst(20, { vol: 0.12, freq: 900, sustain: 0.08, release: 0.06, lowpass: 3000 }),
+  ]), { ...SIG2, maxVoices: 1, gapMs: 300 }),
+  square_form: mix('signatures2', mixVariants(3, (v) => [
+    ...[0, 50].map((t) => at(t, { vol: 0.2, freq: 1900 * (1 + 0.04 * v), attack: 0.001, release: 0.12, shape: 'tri', curve: 2, mod: 6 })),
+    thump(80, 100 * (1 + 0.05 * v), 0.45, 0.12, -1),
+  ]), { ...SIG2, maxVoices: 1, gapMs: 300 }),
+  // The Grand Marshal's War Cry, "Forward!": a bugle's advance call on its natural notes, in Gunpowder's key E.
+  warcry_forward: mix('signatures2', mixVariants(3, (_v, k) => {
+    const bugle: Zz = { attack: 0.015, release: 0.08, shape: 'saw', lowpass: 4800 };
+    const lines = [['B4', 'B4', 'E5', 'G#5'], ['E4', 'B4', 'E5', 'E5'], ['B4', 'E5', 'G#5', 'E5']] as const;
+    const line = lines[k] ?? lines[0];
+    return line.map((n, i) => note(i * 140, n, { ...bugle, vol: 0.3, sustain: i === 3 ? 0.35 : 0.07 }));
+  }), { ...MUSICAL, ...SIG2, maxVoices: 1, gapMs: 1000 }),
+  // Drop-1 families on drop-2 cards: a steam machine's charge (the Steam Golem), a ball pinging off plate (Hardened
+  // metal), a ricochet off a steel shield (the Iron Mantlet), a musket cocked for its aim (the Wall Gunner), a
+  // motorbike raider's pass (the Dispatch Rider), a steel shield smashed (the Riveter's Shatter).
+  charge_rise_industrial: mix('signatures2', mixVariants(3, (v) => [
+    ...[0, 160, 290, 390, 470, 540].map((t, i) => noiseBurst(t, { vol: 0.18 + 0.03 * i, freq: 300 * (1 + 0.05 * v), attack: 0.005, release: 0.08, lowpass: 2500 })),
+    ...[80, 340, 520].map((t) => thump(t, 70 * (1 + 0.05 * v), 0.4, 0.12, -0.8)),
+  ]), { ...SIG2, maxVoices: 2, gapMs: 150 }),
+  // the ping stands in for the hit sound, so Dragoons under a musket line rang 14 times a second: one start per 180 ms
+  armour_ping: mix('signatures2', mixVariants(3, (v) => [
+    at(0, { vol: 0.24, freq: 2600 * (1 + 0.05 * v), attack: 0.001, release: 0.15, shape: 'sin', curve: 1.5 }),
+    at(0, { vol: 0.14, freq: 5200 * (1 + 0.05 * v), attack: 0.001, release: 0.06, shape: 'tri' }),
+  ]), { ...SIG2, maxVoices: 2, gapMs: 180 }),
+  // a kneeling Firing Line's glances count as steel in Gunpowder and Industrial, so they ricochet too: one at a time,
+  // at most one per 450 ms (lines trading fire ran to 4 a second)
+  glance_ricochet: mix('signatures2', mixVariants(3, (v) => [
+    at(0, { vol: 0.22, freq: 3200 * (1 + 0.05 * v), attack: 0.001, sustain: 0.04, release: 0.2, shape: 'sin', slide: -8 }),
+    noiseBurst(0, { vol: 0.16, freq: 3800, release: 0.02, highpass: 2600 }),
+  ]), { ...SIG2, maxVoices: 1, gapMs: 450 }),
+  aim_cock: mix('signatures2', mixVariants(3, (v) => [
+    at(0, { vol: 0.12, freq: 160 * (1 + 0.05 * v), attack: 0.04, sustain: 0.12, release: 0.04, shape: 'saw', tremolo: 0.5, repeat: 0.025, lowpass: 1600 }),
+    at(220, { vol: 0.3, freq: 1500 * (1 + 0.04 * v), attack: 0.001, release: 0.025, shape: 'square', lowpass: 6000 }),
+    at(260, { vol: 0.22, freq: 1100 * (1 + 0.04 * v), attack: 0.001, release: 0.03, shape: 'square', lowpass: 5000 }),
+  ]), { ...SIG2, maxVoices: 2, gapMs: 300 }),
+  raid_dash_motor: mix('signatures2', mixVariants(3, (v) => [
+    at(0, { vol: 0.24, freq: 95 * (1 + 0.05 * v), attack: 0.1, sustain: 0.25, release: 0.25, shape: 'saw', slide: -0.25, tremolo: 0.4, repeat: 0.03, lowpass: 1600 }),
+    noiseBurst(0, { vol: 0.12, freq: 800, attack: 0.15, sustain: 0.1, release: 0.2, slide: 1, lowpass: 3000 }),
+  ]), { ...SIG2, maxVoices: 2, gapMs: 300 }),
+  // every Riveter blow on plate or a steel shield smashes it (two Riveters, 2 a second): one start per 250 ms, and the
+  // mapping's gap holds each target to one per 1.2 s (`feel.config.json` `sig.shatter.metal`)
+  shield_shatter_metal: mix('signatures2', mixVariants(3, (v) => [
+    at(0, { vol: 0.24, freq: 900 * (1 + 0.05 * v), attack: 0.001, release: 0.3, shape: 'tri', curve: 2, mod: 11 }),
+    noiseBurst(0, { vol: 0.3, freq: 1500 * (1 + 0.05 * v), attack: 0.001, decay: 0.03, sustainVol: 0.3, release: 0.1, lowpass: 7500 }),
+    thump(0, 110 * (1 + 0.05 * v), 0.26, 0.14, -1),
+  ]), { ...SIG2, maxVoices: 2, gapMs: 250 }),
+};
+
+/** Signatures drop 2's ids (AUDIO-2), for the DESIGN A13 row ("Signatures drop 2") and the tests. */
+export const SIGNATURE2_SOUND_IDS: readonly SoundId[] = Object.keys(SIGNATURE2_SOUNDS);
+
+/**
  * Content-wave sounds in the boot groups (the Stone and Bronze waves' attacks, turrets and powers) that skip
  * the boot ZzFX render (`docs/requests/done/audio-boot-budget.md`): the boot set was at 299.6 of its 300 ms
  * before the waves. The recorded sheets carry them; the ZzFX fallback renders on first use or when idle.
@@ -2173,7 +2436,10 @@ function withLazy(all: Record<SoundId, SoundDef>, ids: readonly SoundId[]): Reco
   return out;
 }
 
-export const sounds: Readonly<Record<SoundId, SoundDef>> = withLazy({ ...BASE_SOUNDS, ...MVP_SOUNDS, ...MOMENT_SOUNDS, ...COMBAT_SOUNDS, ...DAMAGE_SOUNDS, ...CURRENCY_SOUNDS }, LAZY_BOOT_SOUNDS);
+export const sounds: Readonly<Record<SoundId, SoundDef>> = withLazy(
+  { ...BASE_SOUNDS, ...MVP_SOUNDS, ...MOMENT_SOUNDS, ...COMBAT_SOUNDS, ...DAMAGE_SOUNDS, ...CURRENCY_SOUNDS, ...SIGNATURE_SOUNDS, ...SIGNATURE2_SOUNDS },
+  LAZY_BOOT_SOUNDS,
+);
 
 /** Every sound id in the manifest, in declaration order. */
 export const SOUND_IDS: readonly SoundId[] = Object.keys(sounds);

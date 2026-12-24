@@ -103,10 +103,13 @@ describe('card detail: the class rows beside the named lines (F1)', () => {
 
   it('reads the Strong line by its names, plurals too, and never part of a word', () => {
     const bolas = sig1.units['bolas_thrower']!;
-    expect(namedTroops(sig1, bolas, t(bolas.signature!.strongKey), t).map((u) => u.id)).toEqual(['tuskback']);
+    // a line of its own (the content's lines change with the drops' copy passes)
+    expect(namedTroops(sig1, bolas, 'The Tuskback (no charge while slowed), and raiders it slows for a blocker.', t).map((u) => u.id)).toEqual(['tuskback']);
     const pike = sig1.units['warhammer_sergeant']!;
     expect(namedTroops(sig1, pike, 'Footmen and Pikemen hold; Squires run.', t).map((u) => u.id).sort()).toEqual(['footman', 'pikeman', 'squire_pair']);
     expect(namedTroops(sig1, pike, 'Footmanship and Pikemanlike.', t)).toEqual([]);
+    // the player's own troops ("for your Footmen") are partners, not troops the line is about
+    expect(namedTroops(sig1, pike, 'Slowing Squires for your Footmen.', t).map((u) => u.id)).toEqual(['squire_pair']);
   });
 
   it('Hide Shield no longer reads strong against the classes its Weak line names', () => {

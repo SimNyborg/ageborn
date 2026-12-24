@@ -109,6 +109,26 @@ export function ciWithinCheck(id: string, metric: string, e: Estimate, bound: nu
   return check;
 }
 
+/**
+ * The judging rule of G1 and its probes (DESIGN A18.17.14, the lead's decision of 2026-12-23): a reading passes when
+ * its estimate lies within ±`bound` and its 95% CI within ±2 × `bound` (±3 and ±6 at release size, ±6 and ±12 at
+ * smoke). The CI clause stops an undersized run from passing on luck.
+ */
+export function estimateWithinCheck(id: string, metric: string, e: Estimate, bound: number): Check {
+  const ciBound = 2 * bound;
+  const inside = Number.isFinite(e.value) && Math.abs(e.value) <= bound;
+  const ciInside = Number.isFinite(e.value) && e.lo >= -ciBound && e.hi <= ciBound;
+  const check: Check = {
+    id,
+    metric,
+    target: `estimate within ±${bound} points and its 95% CI within ±${ciBound}`,
+    value: fmtEstimate(e, 1, ' pts'),
+    verdict: inside && ciInside ? 'pass' : 'fail',
+  };
+  if (inside && !ciInside) check.note = `CI wider than ±${ciBound} for ${e.n} pairs; run more matches`;
+  return check;
+}
+
 /** Fewer samples than this cannot pass a statistical target (a CI from a handful of matches means nothing). */
 export const MIN_SAMPLES = 30;
 

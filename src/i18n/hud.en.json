@@ -6,12 +6,18 @@
     "evolve": "Evolve",
     "evolving": "Evolving",
     "trayName": {
+      "mammoth_matriarch": "Mammoth",
+      "elk_chieftain": "Elk Chief",
+      "standard_bearer": "Standard",
       "greatsword_knight": "Greatsword",
       "warhammer_sergeant": "Sergeant",
+      "battering_ram": "Ram",
       "land_dreadnought": "Dreadnought",
-      "mammoth_matriarch": "Matriarch",
       "clockwork_tinker": "Tinker",
-      "behemoth_tank": "Behemoth"
+      "behemoth_tank": "Behemoth",
+      "rifle_grenadier": "Grenadier",
+      "emp_saboteur": "Saboteur",
+      "overclock_engineer": "Engineer"
     },
     "clockLabel": "Match clock",
     "phase": {

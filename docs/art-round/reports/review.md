@@ -190,6 +190,23 @@ Reviewer: REVIEW (strict art director). Brief: `docs/art-round/review-1.md`; sha
   - Lessons: a capture chain file edited while it runs keeps running its old text (bash holds the old inode), so
     re-queue a changed chain instead; the War Path's tier V+ levels and both grids are the cheapest way to see what an
     ordinary player meets (about 10 minutes a tree at this load).
+- **Job 10** (brief `S/briefs/review-10.md`, the review for release R2) started 2026-12-23 21:41 UTC by job 8's agent.
+  Branch `review` = `orch-check` b1349a3 (round 8, fast-forward; it already held job 8's report). Before = live `main`
+  35372c9 in `S/wt-review-before` (unchanged). Scratch `S/review/j10/` (`bin/`, `logs/`, `item1/`...); `S/review`
+  may hold up to 2 GB this job. WebKit is not installed on this machine (CI-FIX found the same), so the WebKit sheet
+  budget is judged the way CI-FIX measured it: Chromium with an iPhone Safari user agent, which takes WebKit's rules.
+  - Item 1's bot batch: `bin/chainAI10.sh` runs `item1/botfeel.ts` (each tree's untracked `rvscratch/`) through
+    `heavy.sh` on both trees, the same seeds; results `item1/feel_{after,before}.txt`.
+  - State at 01:15 UTC on the 24th: every item has its verdict. `review` merged `orch-check` 113930a (f1-content and
+    the showcase-test fix) at 23:02. Open: the Q5 tray S2's re-check, when FACES' re-framed stills and POLISH's short
+    tray names land; `bin/tray10.mjs` is ready for it (every age's battle tray at 844 x 390, 800 x 360 and
+    1280 x 720 from the tester profile).
+  - Lessons:
+    - From 23:30 to 00:20 the machine ran at load 45-50 (three ui-budget runs, Blender, tsx matrices). Specs then fail
+      on test timeouts only: re-run them with `--last-failed` when the load drops.
+    - A capture batch's first page on a cold dev server needs a long `goto` timeout (240 s here).
+    - The dev gallery's VS states advance to the Result before a loaded page settles.
+    - `?dev=1` alone opens the dev page list; the game needs `&game=1`.
 
 ## Job 1: the W4 review's fixes and two runtime fixes (before the next release)
 
@@ -3601,3 +3618,572 @@ lane, so nothing is telepathic.
 with an exception the owner records). Ordinary players on Charge meet exactly the bot of before; the read is fair and
 deterministic; the live regression's moved matches are plausible. Asks: 0 S1, 2 S2 (one blocking job 3, one for the
 next job), 1 nit.
+
+## Job 10: release R2 (the live bot and catch-up fixes, POLISH's jobs 7 and 8, FACES' last four ages and Q5, wave D's backdrops, WORLD-F's finish wave)
+
+Under review: `orch-check` b1349a3 (round 8; it becomes `main-ipy06f` when green), and from 23:02 UTC 113930a (with
+f1-content and the showcase-test fix; production build `dist-after` from `review` 2c88ad5). Before: live `main`
+35372c9 (released 2026-12-22 17:17 UTC). Same seeds on both sides; phone 844 x 390 and desktop 1280 x 720 at DPR 2.
+
+**R2: ship after one named fix**, the Q5 tray S2 (item 3; FACES and POLISH, re-check by REVIEW). Every other item can
+ship. The verdict and the nits by owner are at the end of item 7.
+
+### 1. The live game's changed behaviour
+
+**F1-AI's live fixes (562f18e): the bot's feel.** `S/review/j10/item1/botfeel.ts` (each tree's untracked
+`rvscratch/`, through `heavy.sh`) plays each named General at the low and high end of its Ladder tier range (Pip 0/2,
+Kettle 1/5, Moss 2/4, Ledger 3/6, Boomsworth 4/7, the Twins 5/8, Rook 6/9, Tempest 7/9, the Warden 10: every
+personality) in Short and Standard War against three scripted players on the baseline plan at card level 7 (Balanced
+on Charge, a holder on Hold at 600, a stance toggler), five seeds from both seats: 102 rows, 1,020 matches a tree, the
+same seeds on live 35372c9 and round 8. Each match reads the bot's side from the sim every tick. Results
+`item1/feel_{before,after}.txt`, compared in `item1/feel_cmp.txt` (`bin/cmp_feel.py`). Means over the 102 rows, live ->
+round 8:
+
+| What a player sees | Live | Round 8 |
+|---|---|---|
+| Stance changes a minute | 1.92 | 1.70 |
+| Stances held under 4 s, a match (flicker) | 1.70 | 0.01 |
+| A stance undone within 8 s (A-B-A), a match | 2.80 | 0.04 |
+| Flag moves a minute | 1.32 | 1.12 |
+| Flag reversals within 3 s, a match | 2.00 | 0.00 (high tiers 3.57 -> 0; against the toggler 6.64 -> 0) |
+| Time on Charge / Hold / Back | 75.7 / 24.2 / 0.1% | 76.3 / 23.6 / 0.1% |
+| Trains a minute; gold banked (mean) | 6.55; 131 | 6.79; 125 |
+| Pushes (a switch to Charge) a match; bad ones (it loses 3+ more units than it kills in the push) | 8.64; 0.69 | 7.55; 0.72 |
+| The scripted players' score | 13.3% | 13.0% |
+
+- The flicker is gone: the stance stays at least its dwell, and the flag no longer hunts.
+- No new passivity: the same share of Charge, more trains, less gold banked.
+- At least as hard: every player row scores the same or lower (Balanced 25.9 -> 25.3%, the toggler 14.1 -> 13.8%,
+  the holder 0% on both).
+- Against the holder at tiers VI-X the bot pushes less (13.2 -> 8.0 a match) and trains more (6.2 -> 7.7 a minute),
+  but a larger share of the pushes it still makes goes badly (1.11 -> 1.33 a match: 8% -> 17% of pushes). It is the
+  dwell's cost F1-AI describes (a mistaken Charge now lasts 8 s); it never turns a result (the holder loses every
+  match on both trees), so a note, not an ask.
+
+**The WebKit sheet budget (993de73).** WebKit is not installed on this machine, so Chromium with an iPhone Safari user
+agent stands in: `webKitBrowser()` reads the agent, so the page plans unit sheets within 200 MB and gives the world HD
+tier no room, as Safari does (CI-FIX measured it the same way). `bin/webkit10.mjs`: memory.spec's round-3 war (the
+tester profile with every card owned, a Standard War against Kettle's plan at tier X with the profile's levels, the
+autopilot on your side), shots at fixed ticks reached by the dev fast-forward, the memory governor's plan and the cards
+on the lane at each; round 8 with the default agent and with Safari's, live with Safari's; 844 x 390 and 1280 x 720,
+DPR 2 (`item1/webkit/<tag>/<agent>_<vp>/`).
+- The war reaches Industrial on both sides and ends at about tick 13,000. Round 8 on Safari plans 6-10 sheets HD and
+  1-15 at 1x within 158-199 MB; the default agent (and live on Safari, where Safari still had 320 MB) 10-16 HD within
+  236-317 MB.
+- At every shot, on every agent and build, every unit on the lane draws from its HD copy (0 of 2-16 lane units on a
+  1x copy). The 1x copies are the rest of each deck, the queue and the next age; they move up when their units walk on.
+- Stand-ins (a unit drawn before its sheet is in) are counted the same with either budget: 41 on round 8 with either
+  agent, 48 on live, all of them from the fast-forward's jumps of 2,400 ticks (a war at real time loads ahead).
+- A late-age war (the same set-up in `w4.industrial`: Industrial to Cosmic, ending in Cosmic at tick 9,730; shots
+  every 3,000 ticks): the same. Safari plans 8-12 HD and 0-13 at 1x within 187-210 MB (the leaving room above 200),
+  the default agent 10-18 HD within 187-318 MB; every unit on the lane draws HD on both (0 of 6-21 on a 1x copy).
+  Stand-ins 23 on Safari against 17-20 on the default agent, again from the fast-forward's jumps.
+- Side by side at 844 x 390 (`S/review/j10/webkit_cosmic_pair.jpg`, the same Cosmic moment) the troops are the same.
+  What differs is older than this change: on WebKit the world HD tier has no room, so bases and turrets draw their 1x
+  sheets there (since R1), a step softer on a DPR 3 iPhone than on Chromium; effects are not under the unit budget.
+
+**Verdict, the WebKit budget: can ship.** Nothing on the lane looks softer or smaller on an iPhone-class browser; the
+price is more copy changes off the lane (each a load and an upload).
+
+**CI-FIX's live catch-up (993de73, 4ebc76c).** `bin/catchup10.mjs` on both production builds, in the quiet window
+(22:01-22:08 UTC): a veteran's Ranked battle from Home (the online preview, a live session), 844 x 390 at DPR 2, the
+CPU throttled by the DevTools protocol once the battle runs; a stance segment and a tray card tapped every 4 s for 64 s
+as a player does, every command the HUD issued recorded by wrapping the session's `issue` (it drops a command while the
+battle catches up), every drawn frame's interval, tick, catch-up and cue (`item1/catchup/`).
+
+| CPU | Build | Frames p50 / p95 / max (ms) | Game time a frame p50 / max (ms) | Taps that took | Commands dropped |
+|---|---|---|---|---|---|
+| 4x | live | 66 / 100 / 300 | 50 / 250 | 15 of 15 | 0 |
+| 4x | round 8 | 50 / 83 / 300 | 50 / 250 | 15 of 15 | 0 |
+| 6x | live | 84 / 150 / 300 | 100 / 250 | 14 of 14 | 0 |
+| 6x | round 8 | 83 / 133 / 349 | 100 / 300 | 15 of 15 | 0 |
+
+SIG-UI ran one `tsc` outside `heavy.sh` from 22:04 to 22:07 UTC, inside this window. It overlapped the round 8 run
+at 4x and both 6x runs, so their frame times may read high; the second window takes 4x again. The facts that count
+here (taps that took, commands dropped, no catch-up) do not depend on the load. At 4x and 6x this machine's frames stay
+under B6's 250 ms clamp, so neither build ever owes a frame's excess: no
+catch-up, no cue, no lost command, and the two play the same. CI-FIX's path starts where frames pass the clamp (CI's
+software-GL browsers, a weak phone): a second quiet window measures 12x and 20x and the hidden tab by the page's real
+visibility path (live.spec's way: hidden, then visible with the wall clock moved on 8 s; the first window's hidden tab
+used the dev hook `live.dev.away`, which the two builds treat differently, so it is not counted).
+
+**The second quiet window** (01:03-01:13 UTC, load 1.5-2.9, nothing else of mine running): the same battle at 4x, 12x
+and 20x on both builds, then the tab hidden and brought back with 8 s owed (`item1/catchup/{live,after}_b_x*.json`).
+
+| CPU | Build | Frames p50 / p95 / max (ms) | Catching up in play | Taps that took | Dropped | Hidden 8 s: caught up in | Largest step on the way back |
+|---|---|---|---|---|---|---|---|
+| 4x | live | 50 / 67 / 284 | 0% of frames | 15 of 15 | 0 of 16 | 2.8 s, 61 frames | 2.75 s of game in one frame |
+| 4x | round 8 | 50 / 67 / 267 | 0% | 15 of 15 | 0 of 16 | 2.8 s, 60 frames | 2.2 s |
+| 12x | live | 133 / 233 / 867 | 0% | 13 of 13 | 0 of 13 | 4.3 s, 37 frames, cue on 30% | 1.0 s |
+| 12x | round 8 | 133 / 216 / 567 | 0% | 14 of 14 | 0 of 14 | 4.5 s, 36 frames, cue on 17% | 1.85 s |
+| 20x | live | 217 / 466 / 1017 | 2% (input held) | 11 of 11 | 0 of 11 | 9.3 s, 38 frames, cue on 45% | 1.45 s |
+| 20x | round 8 | 217 / 417 / 967 | 0% | 12 of 12 | 0 of 12 | 6.2 s, 28 frames, cue on 25% | 1.65 s |
+
+- **No command is lost** on either build at any rate, in play or across the return.
+- **Round 8 never holds input in play**, even at 20x where a quarter of the frames pass the clamp. Live goes into
+  "catching up" on 2% of those frames, holding input and freezing the opponent: the bug CI-FIX fixed. A slow frame
+  now runs its own excess.
+- **The way back from a hidden tab is quicker at 20x** (6.2 s against 9.3 s): 4ebc76c's quarter-frame slices.
+- **Nothing jumps beyond the design.** The game keeps real time (19.3-19.4 ticks a second at 20x on both builds), and
+  an absence comes back as a fast-forward in slices under the cue.
+  - On a fast frame rate the first slices are large: up to 2.2 s of game in one frame at 4x, against 2.75 s on live.
+  - It is the same short fast-forward as live's, done in under a second at 4x and under the cue at 12x and 20x.
+  - A shorter slice cap on the return would make it look smoother. That would be a design change and is not a
+    regression: a note for CI-FIX, no ask.
+
+**Verdict, the live catch-up: can ship.** **Verdict, item 1 as a whole: can ship** (the bot's feel, the WebKit
+budget and the catch-up; 0 S1, 0 S2; one note each for F1-AI's held-ball pushes and the return's slice size).: one art family, the last stock names, job 8's asks
+
+What I judged:
+- **The capsule openings.** My own runs on the capsule bench, round 8, stepped in virtual time so the timing is the
+  game's (`bin/capsule10.mjs`, `item2/capsule/`, contact sheets `item2/sheet_*.jpg`):
+  - a first-time Legendary at 1280 x 720 and a NEW Epic at both sizes, at 10 fps;
+  - at 844 x 390, 4 fps: the Clay meter, the Bronze daily, Trophy Road Silver, Jade with a rolled Legendary, the first
+    Gold (with its banner), Gate 8 Platinum, Aeon with three NEW Legendaries, and an owned Epic.
+  - With POLISH's recordings below, that makes 2-3 distinct openings per tier on the phone. On the desktop it is one
+    per tier plus my Legendary and Epic. The stage is the same code at both sizes, so I did not take more desktop
+    runs on a machine at load 45-50.
+- **POLISH's own recordings** of every tier's climb at both sizes, 20 fps, made after its last capsule commit (c5bbf0c)
+  on the same code (`S/polish/shots7/after/capsule/`), and its before/after boards per tier (`S/polish/boards7/`).
+- **The power cards** at the Army tile's 84 px (`S/polish/boards7/power-cards-84px.png`), in the HUD's round button
+  (`p7_battle-power-button-phone.jpg`), and in the gallery (C6).
+- **Job 8's boards** (`S/polish/boards8/`) and the strings diff live -> round 8.
+
+**The capsule stage: calmer, and the peaks are now the peaks.**
+- Before the burst the stage is a spotlight, the drum and the hammer: no rays behind the drum and none in the fan.
+  - The strike's flash is small and round; the burst is a white core in the tier's colour; the embers are sparse.
+  - The one loud moment before the burst is the climb's own flash: a full-screen teal wash as the drum turns Jade (3.8 s
+    in the Legendary run). It is the climb's signal, kept on purpose.
+- The rarity bursts carry the opening.
+  - The Epic: a purple glow with streaks and shards where the lightning was, then the NEW EPIC mini-walkout.
+  - The Legendary: the gold card back, the room darkening, the silhouette in the spotlight, the walkout on its stage,
+    LEGENDARY and the confetti.
+- Timing at game speed:
+  - The NEW Epic Silver capsule (4 cards) reaches its summary at 16.3 s on the phone and 18.3 s on the desktop.
+  - The first-time Legendary (6 cards, the full walkout, unskippable by design) takes 29 s and more.
+  - Both have Skip and "Hold to fast-forward" throughout.
+- POLISH's boards show the same, before against after, at every tier: the rays, the Gold shafts, the Epic lightning and
+  the star flares are gone, and the burst and the rarity bursts are kept.
+
+**The power cards (T-R4).**
+- At 84 px each card now shows its own power landing: the meteors, the tar, the vines, the stampede, the wave, Zeus's
+  bolts, the bell, the decree, the zeppelin, the tank, the drone swarm. This is a clear step from the medallions, and
+  they sit beside the troop portraits on the same age plates.
+- In the HUD's round button the effect still reads while greyed, behind the countdown.
+- Weak at 84 px:
+  - Hunt Cry: a pale fan on a pale plate.
+  - Caltrops: small spikes at the foot of an empty card.
+  - Cannon Salute, Smoke Screen and Sandstorm: clouds.
+  - Gun Line: white streaks.
+  - Pulsar Pulse: rings.
+- Two more nits:
+  - Nano Mesh carries a big four-point glint over its dome. That is the kind of light job 7 took off the capsule stage
+    (ART-8). The two sniper cards' scope glints have a reason; this one has none.
+  - 18 cards share one impact kit (X-3, as POLISH says).
+
+**Copy (T-C1, T-C8).**
+- The seven Cosmic levels each have a reason: Moon Customs, Tin Can Alley, Sea of Showers, Tempest's Countdown,
+  Ticker-Tape Parade, Early Bird and Square Peg.
+- The Commanders are names of their age with jobs of its world: Burr Flintknapper, Hester Powdermonkey, Ethel
+  Boilerstoker, Gus Moonduster.
+- No "!" except at peaks, no em dash, and "Muskets" is gone from the strings.
+- Nit: "Early Bird" (a Cosmic level) and "Early Riser" (the Aeon base flag, renamed in this round) are one idiom twice.
+
+**Every tier at game speed** (`item2/sheets_tiers_a.jpg`, `sheet_legendary-jade_phone.jpg`,
+`sheet_legendary-three_phone.jpg`, `sheet_l3_late.jpg`, `sheet_epic-owned_phone.jpg`):
+- Each tier's own material carries its climb: the Silver ring white, the Jade ring green, gold leaf, the Platinum
+  frost on the summit strikes, the Aeon's indigo drum with its ring of age glyphs. The burst comes in the tier's
+  colour.
+- The fixed tiers start at the burst. The first Gold shows its banner after the pop.
+- Every card flips through its silhouette, and the Epics and Legendaries keep their bursts.
+- The Aeon with three NEW Legendaries runs 40 s and more to its third walkout: the longest show in the game, but each
+  of its peaks is earned, and Skip and fast-forward are always there.
+
+**Job 8's asks.**
+- S2-1 (the Gunpowder age's two names) is fixed. The short form is "Gunpowder" everywhere, and at 1280 x 720 the
+  Army's header fits it, its mark under the arrow as before (`army-ages-desktop-zoom.png`).
+- S2-2 (no class mark on the phone's In battle tiles) is fixed: a spare corner glyph shows where the screen hides the
+  class word, on the Army's slots and the Result's MVP (`army-slots-phone-zoom.png`, `result-mvp.png`).
+- Nits 2, 3, 4, 5 and 7 are fixed.
+  - Nit 1 (four stock names) is the owner's call.
+  - Nit 6 (the names at 800 x 360) is now part of the Q5 tray fix (item 3).
+- Confirmed on the production build's gallery at 844 x 390 (`item2/gal_board1.jpg`, `gal_board2.jpg`):
+  - the In battle tiles carry their corner glyph;
+  - the MVP carries its class mark;
+  - Mode select has one gold primary;
+  - the Army's power row shows the vignettes;
+  - Home's island and sky have no glows;
+  - the emotes' props have the troops' line.
+
+**Verdict, item 2: can ship.** Asks: 0 S1, 0 S2, 4 nits:
+1. The seven weak power cards at 84 px (Hunt Cry, Caltrops, Cannon Salute, Smoke Screen, Sandstorm, Gun Line,
+   Pulsar Pulse) need a focal subject.
+2. Drop Nano Mesh's glint.
+3. A second impact kit per age for the 18 cards that share one.
+4. Rename one of "Early Bird" and "Early Riser".
+
+### 3. FACES: Industrial, Modern, Future and Cosmic, the Q5 stills
+
+What I judged:
+- FACES' deck boards before and after for the four ages (`S/faces/boards/deck_<age>_{before,plan,after}.png`, the
+  Industrial re-deal's `deck_industrial_j8*.png`);
+- the plan tables' complexions against every feature, job 8's way (`bin/feat_by_complexion.py` from job 8 on round 8's
+  `faces.md`; `item3/feat_by_complexion_r8.txt`);
+- the sheets of the four ages, live 35372c9 against round 8 (`bin/sheetparity.py`; `item3/sheet_parity.txt` and
+  `item3/sheet_anchor_parity.txt`);
+- the faces in battle at game scale: five cards a side of each age (`u_<age>_<vp>` in `scen-j10.json`), round 8 High
+  and Lite and live High, 844 x 390 and 1280 x 720 at DPR 2, frames 40-240 (`frames/u_*`; boards
+  `faces_battle_after.jpg`, `faces_desktop_zoom.jpg`, `item3/faces_high_lite_phone.jpg`);
+- Q5's 203 stills: the 25 exceptions one by one, old beside new at full size (`q5_exceptions_all.jpg`, from FACES'
+  `q5_exceptions_{a..d}.png`), every age's old over new at the tile sizes (`S/faces/boards/q5_<age>.png`), and the
+  stills where the game shows them: the Army (`q5_army_gp_phone.jpg`) and the battle tray (`tray_live_after.jpg`).
+
+**The faces.**
+- *Complexions:* Industrial has 17 faces (8 light, 3 mid, 6 dark), Modern 22 (11, 3, 8). No feature value held by
+  three or more faces sits on one side only, and none is skewed against its age's share. Industrial has no heavy lid at
+  all; Modern's four heavy lids are on two light faces, one mid and one dark. Job 8's stereotype (every heavy lid on a
+  darker face) does not come back in the new ages. Stone to Gunpowder read exactly as at my job 8 check.
+- *The sheets change images only.* In the four ages, 400 sheets and 22,780 frames: every frame's source size and
+  anchor, and every sheet's height, scale, feet, attachment anchors and facing, are unchanged.
+  - The animations are unchanged except for two new up-aimed `attack_b` variants each on the Pulse Trooper (and its
+    Space Cadet skin) and the Ion Ranger. These were an old nit; the variants keep their base's timing.
+  - `widthLu` moves on 16 Industrial and 12 Modern sheets (the builds). Only the death effect's scale reads it.
+- *In battle* every face is on model at game scale beside its neighbours.
+  - Industrial's caps, bowlers, moustaches and complexions spread along the line; Modern's faces read under their
+    helmets.
+  - Future and Cosmic read as faces in helmets, and their resting visor glyphs give each card its own look at 2x. At
+    1280 x 720 the glyph is a few pixels, so the helmet and the kit carry the card there, as FACES intended.
+  - Lite draws the same faces as High: the same sheets, without the soft ground shadows.
+
+**Q5, the stills.**
+- The render is a clear step up from the old 3.7 px/lu crops: sharp at the card sizes, no banding and no cut hats.
+- The 25 exceptions are right one by one. The sabre riders read as a salute with the horse's head in frame, and the
+  mammoth and the elephant read as beast and riders. The eyed machines, the hidden crews and the Attack Drone show
+  whole.
+  - One is weak: the Walker Mech is the whole unit, tall and thin, and small in its frame at the tile sizes.
+- **S2 (blocks R2; FACES and POLISH, fixes under way): in battle at 844 x 390 the tray's cards look alike.** The tray
+  hides every name when one does not fit (job 6's all-or-none rule). Gunpowder's and Industrial's trays then show the
+  Q5 heads and shoulders alone.
+  - Five of seven tiles are near-identical blue-capped heads. The Bronze Cannon shows its gunner's head, not the cannon.
+  - Live's whole-unit stills told the same cards apart by silhouette (`tray_live_after.jpg`: live over round 8, two
+    ages).
+  - It holds in every age. The baseline for the re-check (`bin/tray10.mjs`: the tester profile's seven-card deck in
+    a one-age war, `item3/tray/r8/`, board `item3/tray_r8_844.jpg`) has no tray names in any of the eight ages at
+    844 x 390 and 800 x 360, and all of them at 1280 x 720. Bronze's three tan helmets and Medieval's two white
+    ones read alike too.
+  - The class glyph and the cost still differ, but the portrait no longer carries the card.
+  - The orchestrator's fix:
+    - FACES re-frames every still to show the card's identifier: head and weapon or prop in a waist-up bust, the
+      mount for cavalry, the machine for vehicles, cannons and crews. It proves this on a per-age squint board at the
+      tray's tile size, in colour and greyscale.
+    - POLISH gives every name that does not fit at 844 x 390 a short tray name, with a test over every card, so the
+      all-or-none rule lands on "all" there.
+  - I re-check both when they land.
+
+**Verdict, item 3:** Industrial, Modern, Future and Cosmic faces **can ship** (0 S1, 0 S2). Q5's stills **cannot ship
+until the tray S2 is fixed** (1 S2, 1 nit: the Walker Mech's frame). T-R4 follows the release items.
+
+### 4. Wave D's backdrops: the 24 scenes composed by hand (WORLD-D job 5)
+
+What I judged: WORLD-D's before/after pairs of all 24 scenes in battle at game scale (`S/world-d/boards/j5/pairs/`, 47
+of 48: the Desert Airbase has no desktop pair), stacked per age (`S/review/j10/item4/boards/wd_<age>_phone.jpg`); my
+own Lite captures of every scene with a battle running (`scen-j10.json` `s_*`, round 8, `lite=1`: the art's quality and
+the view's Graphics, frame 90, two troops a side); the frame time below.
+
+**Frame time** (`bin/bdframes10.mjs` in the quiet window, 22:08-22:23 UTC, after SIG-UI's stray `tsc` of 22:04-22:07):
+a one-age war (`w1.<age>`) with the scene on both halves, your side on the autopilot, 844 x 390 at DPR 2, the Graphics
+setting forced, the CPU throttled 4x for 20 s once the battle runs, live and round 8 interleaved. Software GL
+(SwiftShader), so the absolute numbers are this machine's; the pairs are what counts.
+
+| Scene | Graphics | Live: fps (frame p50 / p95 ms) | Round 8 |
+|---|---|---|---|
+| Monsoon River (the heaviest in bytes) | High | 8.0 (117 / 150) | 8.3 (117 / 150) |
+| | Lite | 20.6 (50 / 67) | 20.4 (50 / 67) |
+| City Skyline (the most props) | High | 8.2 (117 / 150) | 8.4 (117 / 150) |
+| | Lite | 18.3 (50 / 83) | 21.0 (50 / 67) |
+| Skyway Metropolis | High | 8.1 (117 / 150) | 8.9 (117 / 133) |
+| | Lite | 22.4 (50 / 67) | 22.9 (50 / 67) |
+| Smoke Mountain | High | 7.8 (133 / 150) | 8.5 (117 / 150) |
+| | Lite | 21.9 (50 / 50) | 20.0 (50 / 67) |
+| Viaduct Gorge | High | 8.3 (117 / 150) | 7.8 (133 / 150) |
+| | Lite | 18.7 (50 / 67) | 19.1 (50 / 83) |
+| Nebula Shipyard | High | 7.0 (150 / 167) | 8.0 (117 / 150) |
+| | Lite | 18.8 (50 / 67) | 21.9 (50 / 67) |
+
+No scene costs a phone more: round 8 is level or faster in nine pairs of twelve, and the three that are slower (Viaduct
+Gorge High, Smoke Mountain Lite, Monsoon River Lite) are inside the run-to-run spread the faster pairs show.
+
+**At game scale** (WORLD-D's pairs in battle, High, both sizes; my boards per age):
+- **Across all 24:**
+  - The sun's rays are gone (a stock tell).
+  - The haze is a third lower, so the far layers carry their colour.
+  - The pale seam column no longer draws when both halves show the same scene.
+  - The flocks fly inside a phone's view.
+  - Each scene has a landmark per half and a near piece that overlaps the far strip. That gives the depth the strips
+    lacked, and the three scenes of an age no longer share one layout.
+- **Future:**
+  - The white-on-white is fixed in the cities: slate glass and sandstone, with the robots a value step over them.
+    Spire City's arch now stands against the sky.
+  - Terraformed Gardens stays the palest scene of the game (sky, hills and lawn). Its robots stand on the same pale
+    paving as live.
+- **Cosmic:** job 7's last stock motif, the hex-and-zigzag deck strip, is gone (a dark basalt band with cracks), and
+  the mesas are bigger and darker.
+- **One tree for six ages.** The same flat-topped tree (a bare trunk under an umbrella crown) is the near piece in Sabre
+  Savanna, Hill Temples, the Misty Moor, the Gunpowder coast, the Viaduct Gorge and City Skyline
+  (`item4/boards/umbrella_trees_desktop.jpg`).
+  - It is right in the savanna (an acacia) and passes as a stone pine on the two Mediterranean scenes.
+  - On the moor and in the pine gorge it could be a wind-bent tree or an old Scots pine, but it has the same
+    silhouette, size and crown everywhere, so across the set it reads as one stamp (X-3; rules 2 and 11).
+- **Lite.** My sample, round 8 with `lite=1` and a battle running:
+  - at 844 x 390, one scene per age (Sabre Savanna, the Bronze classic, the Misty Moor, Treasure Cove, the Viaduct
+    Gorge, the Monsoon River, Terraformed Gardens, the Nebula Shipyard);
+  - at 1280 x 720, Skyway Metropolis and the Cosmic classic, and the Desert Airbase in High and Lite (WORLD-D's set
+    has no desktop pair of it).
+  - Boards: `item4/lite_phone_sample.jpg`, `item4/lite_desktop_sample.jpg`.
+  - Every layer, landmark and near piece draws in Lite. It drops only the soft extras, and the Desert Airbase at
+    1280 x 720 composes like the rest.
+  - The full 48 in Lite were not taken (the machine was at load 45-50 for two hours). The scenes differ only in art,
+    and Lite's code path is the same for all of them.
+
+**Verdict, item 4: can ship.** Asks: 0 S1, 0 S2, 2 nits:
+1. Give the Misty Moor and the Viaduct Gorge their own near tree (a wind-bent hawthorn; a Scots pine with its orange
+   trunk and broken crown), and vary the crown elsewhere.
+2. Terraformed Gardens: a value step on the lawn or the paving behind the robots, as Spire City got.
+
+### 5. WORLD-F's finish wave: forts, bases, base skins, collapse kits, debris, the decorations' loop
+
+What I judged:
+- Battle captures, live 35372c9 against round 8, 844 x 390 at DPR 2, at the same seeds (`scen-j10.json`), frames 30-231
+  through the crumble and the collapse: `f_gunpowder` and `f_medieval` (the forts and traps of wave B), `b_starfort`,
+  `b_bunker`, `b_rose_keep`, `b_galleon`, `b_windmill` and `b_clocktower`, and `d_loop` (the Gas Lamp, the Knight
+  Helm, the Gas Lamp, frames 40-100 one per tick).
+- My probe page equips base skins and decorations, which WORLD-F's capture page could not, so the skins, their kits
+  and the loop are seen in a battle here for the first time.
+- Boards: `item5_forts_gp.jpg`, `item5_forts_med_pair.jpg`, `item5_starfort_pair.jpg`, `item5_kits_pair.jpg`,
+  `item5_windmill_pair.jpg`, `item5_bunker_clock_pair.jpg` and `item5_deco_strip.jpg`.
+
+At game scale on a phone:
+- **The forts.** The Powder Keg's pale lid and the Militia Muster's keg heads read as pale accents. The Musket
+  Redoubt's courses, the Levy Camp's hem and the Cavalry Picket's split do not read at 1x. The forts stay small on the
+  lane. The Powder Keg is about 40 CSS px wide and 20 tall, with a keg of about 15 px, under half a troop's height
+  (`item5_keg_crop.png`).
+- **The bases.**
+  - The Star Fort's bastions have a lit upper course and a darker foot. The step is real but small.
+  - The Bunker's casemate gun bay reads as a dark slot low on its left, the value anchor the grey mass lacked. Its
+    turned shading is a step, not yet a form.
+  - The Clocktower Works' quoined corner reads only if you know where to look.
+- **The debris (`debrisOf`)** is the clearest gain. In the Bunker's damage frames (130-151), small concrete lumps and
+  rebar fly where live threw grey ovals; the Star Fort sheds sandstone and shot.
+- **The collapse kits** of the Galleon Bastion, the Rose Keep and the Windmill Redoubt fall like live's at game scale.
+  The colour-rule fix (the Windmill's worst frame 56% -> 8%) is compliance a player will not see; the Rose Keep's pink
+  is a touch calmer.
+- **The decorations' loop.**
+  - Measured: the Knight Helm's plume changes 400-640 px at DPR 2 every 4 ticks and the Gas Lamp 50-130 px. Live's
+    props are still.
+  - The plume's sway reads on a phone; the lamp's breathing is nearly invisible there.
+  - Only props whose fiction moves loop.
+- **Nothing regressed.**
+  - The units, the sequence and the timing match frame for frame.
+  - WORLD-F proved the other 29 kits byte-identical, and `look_world` passes on every sheet.
+  - The Foundry's sheet is 22% smaller (26% for HD).
+
+**Is it worth releasing?** Yes. It is small, measured and safe, and the debris and the Bunker's anchor are visible
+wins. Each item moved 0.02-0.07, as WORLD-F measured, so no wave reaches 3.5 through finish passes on single sheets.
+
+**The lever I would pull next: the forts' and traps' size on the phone lane.** It would be one view-side scale step
+for fort and trap sprites below about 900 px of width, checked against the pads' spacing and the troops' overlap. The
+forts and the traps hold waves B and C back (about 3.34 and 3.18-3.27). A player has to tell a Powder Keg from a
+Fougasse on a phone, which today takes the x2 view. After that, a sprung or hit beat for the traps at runtime. Both are
+WORLD-F's own levers; I rank size first because it lifts every fort and trap at once and helps play, not only the
+score.
+
+**Verdict, item 5: can ship.** Asks: 0 S1, 0 S2, 2 nits:
+1. The Levy Camp's hem, the Cavalry Picket's split and the Clocktower's corner do not read at 1x on a phone. This is
+   the wave's stated limit; it needs no fix of its own if the size lever comes.
+2. The Gas Lamp's breathing needs a little more amplitude in the glass to read on a phone; otherwise leave it still.
+
+### 6. SIG-AI job 4: the shield answer keeps the bot's card variety (e20ef4d)
+
+Job 8's S2-1 was the one-card stream: against a player who holds a shield ball the bot trained one card in runs of
+40 and more. Re-checked with job 8's own grids (`item6/ordinary10.ts` = job 8's `ordinary.ts` with `SIG=1` for drop
+1's content, the dev `?sig=1`; through `heavy.sh` on round 8; results `item6/grid_{short,med}_sig{0,1}.txt`). The
+bot's longest run of one card per match, mean over the rows (largest in brackets):
+
+| Grid (each seed from both seats) | Player | Live 35372c9 | Job 3 (job 8) | Round 8, live content | Round 8, drop 1 |
+|---|---|---|---|---|---|
+| Short War, Echo V/VII/X | Balanced holder | 7.4 (21) | 40.0 (77) | 7.5 (28) | 7.4 (16) |
+| | Archer holder | 11.5 (33) | 43.4 (75) | 8.1 (24) | 9.5 (38) |
+| | Long range holder | 7.0 (18) | 36.6 (72) | 5.4 (14) | 5.7 (13) |
+| | Balanced on Charge | 6.2 (13) | 6.2 (13) | 6.9 (27) | 6.7 (27) |
+| Medieval window, Echo and Tempest V/VII/X | Balanced holder | 6.5 (17) | 25.4 (62) | 7.1 (15) | 6.8 (15) |
+| | Archer holder | 6.6 (24) | 22.1 (65) | 7.0 (17) | 6.8 (15) |
+| | Long range holder | 4.8 (14) | 13.9 (52) | 5.4 (15) | 5.4 (15) |
+
+The streaks are back at the live bot's length, with drop 1 and without. Two single matches stand out and are not the
+shield answer's: one Short War against the archer holder with drop 1 (a run of 38; that row's mean is 9.5), and one
+against the Balanced player on Charge at tier V (27, where live's longest was 13; the shield read never wakes for a
+Charge player, so it comes with F1-AI's stance changes, item 1). Both are one match in 60; the means did not move.
+
+**Verdict, item 6: can ship.** S2-1 is fixed. Asks: 0 S1, 0 S2, 1 nit (trace the 27-run against a Charge player at
+tier V in Short War, seed and seat in `grid_short_sig0.txt`'s T5 row, and the 38-run with drop 1, when F1-AI or SIG-AI
+next touch the bot).
+
+### 7. The release as a whole (the production build of round 8, 2c88ad5)
+
+**The specs** (the repository's own, unchanged, on `dist-after` built from 2c88ad5, Chromium; `bin/run-specs.sh`,
+`bin/run-specs-redo.sh`; logs `logs/spec-*.log`):
+- `hud.spec.ts`: **21 passed** (8.6 min, 2 workers).
+- `ui-budget.spec.ts`: **280 of 280 pass**.
+  - The first run, from 23:14 UTC at a machine load of 45-50 on 4 cores, passed 262. The other 18 failed only on the
+    30 s test timeout, with no assertion failing (every error is "Test timeout of 30000ms exceeded").
+  - Re-run with `--last-failed` at load 10 (one worker, 3.9 min): all 18 passed.
+  - CI's clip of job 7 (the Home header's name) stays fixed: `home` passes at every size.
+
+**Drop 1 and drop 2 on live, static** (the bundle of 2c88ad5):
+- No drop-1 code or data: no `contentFor`, no `drop1`, no `sig1-` tag and no matrix hash `2308c11b` in any chunk.
+- Drop 2's content rows are only in the dev page `#sigfx`'s lazy chunk (reached by `?dev=1` alone).
+- The signature effects (`signature-*.js`: the reticles, tunnels, rampage, backstep) are view code that runs only on
+  the sim's signature events.
+- `signatureAges(live)` is empty (the repository's own test), so no live unit has a signature family and nothing
+  can emit those events.
+- The rule texts (Backstep, Overrun, Rampage, Tunnel, Spotting, the Stagger caption) are in the strings chunk and show
+  only for a signature card.
+
+**The AI-tells pass** (`docs/research/ai-tells.md` Part 8: the twelve rules as yes or no for everything new in R2;
+"n/a" where a rule does not reach the item; each "no" with its tell IDs):
+
+| Item | Yes | No (tells) |
+|---|---|---|
+| F1-AI's live bot | 11 (it holds a stance like a player with a plan; the flicker is gone) | - |
+| CI-FIX's catch-up and WebKit budget | 2 (seen at game scale on an iPhone agent) | - |
+| POLISH: the 64 power cards | 1, 2, 3, 4 (drawn, not rendered: POLISH's own ART-6 note), 8 | 5: seven cards have no focal subject at 84 px (X-2); 6: Nano Mesh's glint (ART-8); 11: 18 cards share one impact kit (X-3) |
+| POLISH: the Home island and sky, the emotes' props | 1, 2, 4, 6 (the glows are gone), 8 | - |
+| POLISH: the capsule stage | 2, 6, 8 (the rarity burst is the one big light) | - |
+| POLISH: the copy (Cosmic levels, Commanders, the copy pass) | 9, 10 | 11: "Early Bird" and "Early Riser" (X-3) |
+| FACES: the faces of Industrial, Modern, Future, Cosmic | 1, 2, 4, 6 (on model in every clip at game scale), 11 (complexions spread; job 8's stereotype gone) | - |
+| FACES: the Q5 stills | 1, 3, 4, 6 | 2: in the battle tray at 844 x 390 they read as one head repeated (X-3), the S2 of item 3; 5: the Walker Mech is small in its frame |
+| WORLD-D: the 24 backdrops | 1, 2, 3, 4, 6 (the rays are gone) | 5: Terraformed Gardens has no value step behind its robots (X-2); 11: one tree in six scenes, an acacia on a misty moor (X-4, X-3) |
+| WORLD-F: forts, bases, kits, debris, the loop | 1, 2, 3, 4, 6 (only what moves loops) | 5: the hems and splits do not read at 1x on a phone (ART-5) |
+| SIG-AI job 4 | 11 (the bot's card variety is back) | - |
+
+Rule 7 (no web defaults) and rule 12 (audio) answer "n/a" for this job's items. R2's other new work was passed in
+job 8 and that pass stands: POLISH's jobs 4-6 (the calmer screens, the tray rule, the copy pass, the nine re-voiced
+lines), FACES' first ages, WORLD-D's jobs 3-4 and SIG-AI's jobs 2-3.
+
+**A first session from a fresh profile** (`bin/flow10.mjs` on the production build, `?dev=1&game=1` for the dev
+autopilot and fast-forward only, no `sig`; a walker presses each screen's one primary action, plays battles on the
+autopilot and scans every step's page text for drop 1 and drop 2's words (Tortoise, Stagger, Hardened, Shatter, Aimed
+Shot, War Cry, Momentum, Backstep, Overrun, Rampage, Tunnel, Spotting and more) and signature chips;
+`item7/flow/after_{phone,desktop}/`, contact sheets `item7/flow_phone_{1,2,3}.jpg`):
+- **Phone (844 x 390), 70 steps:** the title and the training match against Old Grogg, the second training match,
+  the Starter Capsule, Make your General, Hold the Line against Pip, the first upgrade, then Home's Ranked.
+  - The Ranked battles are seven online-preview matches (ten battles in all): matchmaking, the VS with the found player's avatar, flags and
+    trophies, the LIVE chip, the persona's quick chat ("Nice move!") and its speed proposal ("1.5x speed?",
+    Accept/Decline).
+  - Then each match's Result moment (BONK!, the cannon), the onboarding's Legendary walkout ("A Legendary! Try not to
+    look too smug."), Jade capsules and Arena 2's snowy island.
+  - **0 page errors, 0 drop words, 0 signature chips** at every step.
+  - The walker lost the first training match: the autopilot does not take the tutorial's own taps, so it trained
+    nothing. A player who follows "Tap to send a Bonker" wins it. The retry, with the autopilot, won.
+- **Desktop (1280 x 720), 70 steps:** the same path with its own seeds: ten battles, seven of them Ranked.
+  **0 page errors, 0 drop words, 0 signature chips.**
+- Three things I saw once:
+  1. On the session's second VS screen the player's flag pair drew as a black box (`item7/vs_039.jpg`). The first VS
+     (`vs_025.jpg`) and the later ones drew it right, so I could not reproduce it; a compositor frame under load is
+     likely (the flags are DOM strips).
+  2. The found player TinyBiscuit flew North Korea's flag. `onlineFlag` picks "any flag" uniformly from all 195+ for a
+     made-up tag 55% of the time, so the smallest and least likely countries appear as often as Brazil (X-4). It is
+     older than R2: a nit for the online preview's owner, to weight the pick by a plausible player share and leave
+     out the implausible ones.
+  3. One desktop Result named a Brigand, a card the new player does not own, as MVP, drawn as a padlocked
+     silhouette (`item7/mvp_044.png`). The Brigand was in none of the player's trays, so it was most likely a unit
+     a camp fort spawned; `mvpCard` counts every unit of the side. A padlock on the match's best troop reads as a
+     broken image. This is older than R2 too: credit the fort, or show the card's art with a "not yours yet" tag.
+
+**One verdict for R2: ship after one named fix.**
+- **S2 (blocks R2), the Q5 tray (item 3).** At 844 x 390 the battle tray drops every name when one does not fit,
+  and the head-and-shoulders stills then read as one head repeated.
+  - Owners: FACES re-frames every still on the card's identifier (head and weapon, the mount, the machine), proven on
+    a squint board at the tray's size in colour and greyscale. POLISH gives every name that does not fit at
+    844 x 390 a short tray name, with a test over every card.
+  - REVIEW re-checks both, every age's tray at 844 x 390, 800 x 360 and 1280 x 720 (`bin/tray10.mjs`).
+- **Everything else can ship:**
+  - item 1 (the bot's feel, the WebKit budget, the live catch-up);
+  - item 2 (POLISH's jobs 7 and 8);
+  - item 3's faces of the last four ages;
+  - item 4 (wave D's backdrops);
+  - item 5 (WORLD-F's finish wave);
+  - item 6 (SIG-AI job 4);
+  - item 7: the specs pass, both first sessions are clean, and drop 1 and drop 2 are invisible on live.
+- **No S1.**
+- **Nits, by owner** (none blocks R2):
+  - POLISH: the seven weak power cards at 84 px; Nano Mesh's glint; a second impact kit for the 18 cards that share
+    one; "Early Bird" or "Early Riser".
+  - FACES: the Walker Mech's still is small in its frame.
+  - WORLD-D: the Misty Moor's and the Viaduct Gorge's own near trees; a value step behind Terraformed Gardens'
+    robots.
+  - WORLD-F: the Gas Lamp's breathing amplitude. Its next job should be the forts' and traps' size on the phone lane.
+  - F1-AI and SIG-AI: trace the 27-run (live content) and the 38-run (drop 1) in item 6's grids. The bot's bad
+    pushes into a held ball at tiers VI-X are a note.
+  - CI-FIX: a smaller first slice on a hidden tab's return would look smoother (a note).
+  - The online preview's owner: weight the found player's "any flag" pick by a plausible player share.
+  - The Result's owner: a fort-spawned MVP the player does not own shows as a padlocked silhouette.
+  - Watch: the VS flag pair drew black once (not reproduced).
+
+### T-R4: the General's avatar, rendered or vector (after the release items; not an R2 blocker)
+
+What I compared:
+- FACES' three samples (`S/faces/tr4/`, board `S/faces/boards/tr4_samples.png`) beside the game's vector avatars
+  after POLISH's job 7, built from the same creator parts and tints FACES' looks carry. They are drawn by
+  `AvatarLookView` in an uncommitted dev page, `src/dev/reviewavatar/` in the review tree.
+- Sizes: 150, 64 and 26 px, square and in the round iron chip, at DPR 2 and 3 (`tr4/avatars_dpr{2,3}.png`; halves
+  `tr4/avatars_vector.jpg` and `tr4/avatars_render.jpg`).
+- Both in the Profile's frame: FACES' renders pasted over the shipped one (`tr4/profile_mock.jpg`).
+- Where the avatar lives in R2's first session:
+  - the VS screens (`item7/vs_025.jpg`);
+  - the live battle's chat chip, round, about 32 CSS px (`tr4/battle_chip.png`);
+  - the Result's crest and its comic moments (`tr4/moments.jpg`: the mallet, the pie, the tar and feathers, the
+    cannon);
+  - the emotes (`item2/emotes_crop.jpg`);
+  - Make your General.
+
+What I see:
+- **The look.** FACES' renders are the troops' own sculpt, light and line: a General drawn this way is plainly one of
+  its army. The vector avatars have a near-black outline and flat fills with one soft shade, a second style beside
+  the rendered portraits. The Result shows both at once (the crest and the MVP tile).
+- **The read.**
+  - At 150 and 64 px both read.
+  - At 26-32 px the frontal vector face still reads (eyes, smile, hat, beard). The render is turned three-quarters
+    (yaw -50), so the face looks away from the player and at 26 px only the hat, the skin and the beard are left.
+  - In the Profile's frame the renders sit darker and lower in contrast on the frame's green.
+- **The system.**
+  - The avatar is composed at runtime from parts and four tints, and it acts. It has the emotes' four expressions
+    and props, and the Result moments' dizzy, pied, tarred and launched states. The creator shows a live preview.
+  - The vector route has all of that by construction.
+  - The rendered route has none of it yet; each sample is one render ("a creator on this route needs per-part
+    layers rendered from the kit and composited at runtime", FACES).
+
+**Recommendation: keep the vector route and restyle it to the troops' rule, with FACES' renders as its reference
+sheet.**
+- The avatar is an interface portrait that must read at chip size, compose at runtime and act in expressions; the
+  vector does all three today.
+- The style gap can be closed inside the vector, as POLISH closed it for the other code-drawn art (`tone.ts`,
+  `iconLook.ts`).
+
+What the vector must take from the renders to match them:
+1. The troops' line: the outline in the fill's own dark (x 0.46, value at most 0.42), never near-black, with a weight
+   set per size so 26 px stays clean.
+2. The troops' shading: the shadow band (x 0.74, warm fills nudged toward red) and the top rim, lit from the upper
+   left, on the face, the hat and the top.
+3. The head kit's features: its eye whites and pupils, lids, brows, noses and mouths, so a General's face is of the
+   troops' family. Today the vector's small almond eyes are another family's.
+4. The kit's eight complexions as the skin tints.
+5. Hats and tops redrawn from the troops' own kits. Today the creator's "ranger hat" is a green fedora with a yellow
+   band, not the Carbineer's grey slouch hat; its headband is plain red, not the Javelineer's with its leaves. A hat
+   should mean its troop.
+
+What the rendered route would need, if the owner prefers it:
+- per-part layers rendered from the head kit at one frontal yaw, not three-quarters, each with a tint mask and
+  composited at runtime in a fixed order (the hat over the hair);
+- an expression set for the emotes and the Result moments;
+- a byte budget for parts x expressions at the sizes shown.

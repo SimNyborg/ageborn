@@ -23,7 +23,7 @@ import { sigOffContent, stripSignatures } from '../lib/jobs';
 import { cardBook } from '../../src/ai/book';
 import { changedCards } from '../signatures/cards';
 import { G1_PROBES, gateOf, liveReading, readReports, runGates } from '../signatures/report';
-import { generalPlan, heavyShare, newPlayerPlan, plannedGenerals, raidShare, warPathLevels } from '../signatures/rows';
+import { earlyLevels, generalPlan, heavyShare, newPlayerPlan, plannedGenerals, raidShare, rowsDefaults, rowsJobs, runRows, warPathLevels } from '../signatures/rows';
 
 const drop1 = contentFor({ signatures: 1 });
 const tmp = mkdtempSync(path.join(tmpdir(), 'ageborn-gates-'));
@@ -88,6 +88,44 @@ describe('the reported rows (the raid report, G8\'s Heavy share)', () => {
     expect(new Set(levels.map((l) => l.region))).toEqual(new Set(['stone', 'bronze']));
     expect(levels.every((l) => l.tier >= 0 && l.tier <= 10)).toBe(true);
   });
+
+  it('play the War Path\'s Bronze and Medieval levels 1-3 on the drop and on live, the same plans and seeds (review 9b)', () => {
+    const o = { ...rowsDefaults('smoke'), shortSeeds: 0, levelSeeds: 0, mirrorMatches: 0, wpSeeds: 2, workers: 0 };
+    const levels = earlyLevels(drop1, o);
+    expect(levels.map((l) => l.id)).toEqual(['wp.bronze.l01', 'wp.bronze.l02', 'wp.bronze.l03', 'wp.medieval.l01', 'wp.medieval.l02', 'wp.medieval.l03']);
+    // the levels are the same on the live content: only the cards' rules differ between the two rows
+    expect(earlyLevels(live, o)).toEqual(levels);
+    const jobs = rowsJobs(drop1, o);
+    expect(jobs).toHaveLength(levels.length * 2 * 2 * 2);
+    const shape = (j: (typeof jobs)[number]) => ({ seed: j.seed, format: j.format, level: j.level, plans: j.plans, seats: j.seats, subject: j.subject });
+    for (const l of levels) {
+      const d = jobs.filter((j) => j.tag === `warpath.${l.id}`);
+      const lv = jobs.filter((j) => j.tag === `live.warpath.${l.id}`);
+      expect(d).toHaveLength(4);
+      expect(lv.map(shape)).toEqual(d.map(shape));
+      expect(d.every((j) => j.variant === undefined && j.format === l.format)).toBe(true);
+      expect(lv.every((j) => j.variant === 'live')).toBe(true);
+    }
+    expect(gateOf('sigrows', 'warpath.wp.bronze.l01', new Set(), 1, null)).toEqual({ gate: 'WP', info: true });
+  });
+
+  it('report each early level\'s win rate on the drop, on live and their paired difference', async () => {
+    const before = process.env[SIGNATURES_ENV];
+    setSignatureDrop(1);
+    try {
+      const r = await runRows({ ...rowsDefaults('smoke'), shortSeeds: 0, levelSeeds: 0, mirrorMatches: 0, wpRegions: ['bronze'], wpLevels: 1, wpSeeds: 2, workers: 0 }, drop1);
+      expect(r.data.warPath.map((x) => x.id)).toEqual(['wp.bronze.l01']);
+      const row = r.data.warPath[0];
+      expect(row?.matches).toBe(4);
+      expect(row?.diff.n).toBe(2);
+      const c = r.checks.find((x) => x.id === 'warpath.wp.bronze.l01');
+      expect(c?.verdict).toBe('info');
+      expect(c?.value).toMatch(/^drop .*; live .*; drop − live /);
+    } finally {
+      if (before === undefined) delete process.env[SIGNATURES_ENV];
+      else process.env[SIGNATURES_ENV] = before;
+    }
+  }, 120_000);
 
   it('measure the raiders\' share of the loser\'s base damage and the winner\'s Heavy gold', () => {
     const raid = summary(0, [side({ baseDamage: 1000, baseDamageBy: { torch_runner: 400, bonker: 600 } }), side()]);

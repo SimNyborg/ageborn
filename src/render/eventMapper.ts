@@ -679,10 +679,11 @@ export class EventMapper {
         const clink = victim !== undefined && blowByTroop && srcAtk?.shatter !== true && (tier === 'light' || tier === 'medium') && abilityOf(vDef, 'hardened') !== undefined;
         const glance = this.glancesNow.get(`${ev.sourceId}>${ev.targetId}`);
         const ownShield = glance !== undefined && glance.by === ev.targetId;
-        const hardMat = SIG_MAT_CODE[(vDef && sigT.hardMats[vDef.id]) || 'hide'];
+        const hardMatName = (vDef && sigT.hardMats[vDef.id]) || 'hide';
+        const hardMat = SIG_MAT_CODE[hardMatName];
         if (clink) {
           subs.spark = 'fx.hardened_clink';
-          subs.hitSound = 'mat_armour';
+          subs.hitSound = sigT.clinkSounds[hardMatName] ?? sigT.clinkSound;
         }
         if (ownShield) {
           delete subs.spark;
@@ -1289,7 +1290,12 @@ export class EventMapper {
         // a Momentum troop's run-up filled: it charges (the trail, the pip and the pose are the view's, from the state)
         this.sig.charged(ev.id, ev.on, ev.tick);
         const u = unit(ev.id);
-        if (ev.on && u) this.rule('sig.charge.start', { at: { k: 'unit', id: ev.id, part: 'feet' }, opts: { dir: dirOf(u.side), size: SIZE_CODE[bodySizeOf(C.units[u.card])] }, x: u.x, gapKey: String(ev.id) }, out);
+        if (ev.on && u) {
+          // the age's own run-up where the feel config has one (F1-AUDIO: a beast in Stone, wheels in Bronze), else hooves
+          const age = C.units[u.card]?.age;
+          const key = age !== undefined && this.has(`sig.charge.start.${age}`) ? `sig.charge.start.${age}` : 'sig.charge.start';
+          this.rule(key, { at: { k: 'unit', id: ev.id, part: 'feet' }, opts: { dir: dirOf(u.side), size: SIZE_CODE[bodySizeOf(C.units[u.card])] }, x: u.x, gapKey: String(ev.id) }, out);
+        }
         return;
       }
       case 'formed': {
@@ -1313,7 +1319,10 @@ export class EventMapper {
         const u = unit(ev.id);
         if (!u) return;
         this.sig.raidPast(ev.id, ev.pastId, ev.tick);
-        this.rule('sig.raid.past', { at: { k: 'unit', id: ev.id, part: 'feet' }, follow: true, opts: { dir: dirOf(u.side), durationMs: signatureTuning(this.feel).weave.ms + 120 }, x: u.x }, out);
+        // the age's own pass where the feel config has one (AUDIO-2: a motorbike in Industrial), else running feet
+        const raidAge = C.units[u.card]?.age;
+        const raidKey = raidAge !== undefined && this.has(`sig.raid.past.${raidAge}`) ? `sig.raid.past.${raidAge}` : 'sig.raid.past';
+        this.rule(raidKey, { at: { k: 'unit', id: ev.id, part: 'feet' }, follow: true, opts: { dir: dirOf(u.side), durationMs: signatureTuning(this.feel).weave.ms + 120 }, x: u.x }, out);
         return;
       }
       case 'plundered':
@@ -1407,7 +1416,10 @@ export class EventMapper {
     }
     this.sig.aim(ev.id, { targetId: ev.targetId, tick: ev.tick, impactTick: ev.tick + ev.windupTicks });
     // the aim tone (the reticle and the sight line are the view's, from the state: a spoiled aim breaks them at once)
-    this.rule('sig.aim', { at: { k: 'unit', id: ev.id, part: 'hit' }, x: u.x, gapKey: String(ev.id) }, out);
+    // the age's own draw where the feel config has one (AUDIO-2: a musket cocked from Gunpowder on), else a bow spanned
+    const aimAge = this.content.units[u.card]?.age;
+    const aimKey = aimAge !== undefined && this.has(`sig.aim.${aimAge}`) ? `sig.aim.${aimAge}` : 'sig.aim';
+    this.rule(aimKey, { at: { k: 'unit', id: ev.id, part: 'hit' }, x: u.x, gapKey: String(ev.id) }, out);
   }
 
   /** A blow lands (A18.17.3): the charge hit, the shove's dust and slide, a Shatter's shards. */
@@ -1435,7 +1447,9 @@ export class EventMapper {
       const hide = abilityOf(h.vDef, 'hardened') !== undefined;
       if (pop || shield || hide) {
         const mat = shield ? h.sigShieldMat : hide ? h.hardMat : SIG_MAT_CODE.metal;
-        this.rule('sig.shatter', { at: h.at, opts: { dir: h.dirX, mat, pop: pop ? 1 : 0, size: SIZE_CODE[bodySizeOf(h.aDef)] }, x: h.x, gapKey: String(ev.targetId), ...(h.contact ? { contact: h.contact } : {}) }, out);
+        // a steel shield or plate breaks as metal (AUDIO-2: the Riveter on the Iron Mantlet); a bubble pops as before
+        const shatterKey = (shield || hide) && mat === SIG_MAT_CODE.metal && this.has('sig.shatter.metal') ? 'sig.shatter.metal' : 'sig.shatter';
+        this.rule(shatterKey, { at: h.at, opts: { dir: h.dirX, mat, pop: pop ? 1 : 0, size: SIZE_CODE[bodySizeOf(h.aDef)] }, x: h.x, gapKey: String(ev.targetId), ...(h.contact ? { contact: h.contact } : {}) }, out);
       }
     }
   }
@@ -1531,7 +1545,7 @@ export class EventMapper {
     this.rule('sig.warcry', { at: { k: 'unit', id, part: 'feet' }, opts: { side: u.side, variant: warCryVariant(aura?.statuses), radius: aura?.radius ?? 180, heightLu }, x: u.x, gapKey: String(u.side) }, out);
     const t = signatureTuning(this.feel);
     const sound = def ? t.warCrySounds[def.age] : undefined;
-    if (sound) out.push({ a: 'sound', id: sound, x: u.x, gap: { key: `sig.warcry:${u.side}`, gapMs: 600 } });
+    if (sound) out.push({ a: 'sound', id: sound, x: u.x, ...(u.side === this.mySide ? {} : { volumeDb: t.warCryEnemyDb }), gap: { key: `sig.warcry:${u.side}`, gapMs: t.warCryGapMs } });
   }
 
   /** Is this troop's attack sound held back (it cried a War Cry a moment ago: its cry is not its attack note)? */
@@ -1566,7 +1580,9 @@ export class EventMapper {
       const mat = shieldMatOf(byDef, t);
       // one shot in three sticks in a legionary's shield (item 45 4.1), deterministically by match data
       const stick = legion && shot !== SIG_SHOT_CODE.stone && (ev.tick + ev.sourceId + ev.id) % 3 === 0;
-      const key = legion ? 'sig.glance.legion' : mat <= SIG_MAT_CODE.wood ? 'sig.glance.soft' : 'sig.glance.hard';
+      // a steel shield's glance is a ricochet where the feel config has one (AUDIO-2: the Iron Mantlet against bullets)
+      const metal = mat === SIG_MAT_CODE.metal && this.has('sig.glance.metal');
+      const key = legion ? 'sig.glance.legion' : mat <= SIG_MAT_CODE.wood ? 'sig.glance.soft' : metal ? 'sig.glance.metal' : 'sig.glance.hard';
       const at: Anchor = { k: 'unit', id: ev.by, part: 'hit' };
       this.rule(key, { at, contact: { dir: shotDir }, opts: { dir: shotDir, mat, shot, ...(stick ? { stick: 1 } : {}) }, x: by.x, gapKey: legion ? `${by.side}:${by.card}` : String(ev.by) }, out);
       const kind = stick ? stuckKindOf(visual, ct.stuck) : null;
@@ -1590,7 +1606,9 @@ export class EventMapper {
     const raider: Side = unit(ev.id)?.side ?? other(ev.from);
     const at: Anchor = { k: 'base', side: ev.from, part: 'front' };
     // toward the raider's own side
-    this.rule('sig.plunder', { at, opts: { dir: raider === 0 ? -1 : 1 }, gapKey: String(ev.from) }, out);
+    // gold leaving you does not sound like gold arriving (F1-AUDIO): the enemy's raider plays the loss rule
+    const key = raider !== this.mySide && this.has('sig.plunder.loss') ? 'sig.plunder.loss' : 'sig.plunder';
+    this.rule(key, { at, opts: { dir: raider === 0 ? -1 : 1 }, gapKey: String(ev.from) }, out);
     if (raider !== this.mySide || ev.gold <= 0) return;
     const coins = feelRule(this.feel, 'death.coins').particles?.[0];
     if (coins) out.push({ a: 'fxFly', effectId: coins.effectId, from: at, to: 'gold', count: Math.max(1, Math.min(4, ev.gold)), priority: coins.priority });

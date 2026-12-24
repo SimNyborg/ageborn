@@ -41,8 +41,12 @@ want; when in doubt, read theirs.
   early ages' method: a job ("Deckhand", "Projectionist", "Beacon Keeper"), a material ("Lens Ranger", "Goo
   Mortar"), a joke ("Queue Jumper", "Can Opener", "Laser Pointer") or the period's own future-talk ("Space Cadet",
   "Ray Gun", "Drop Pods").
-- A card name fits the battle tray: two lines at 11 px in the 48 px a card leaves its name at 844 x 390 (about 7
-  letters a line; one word may break with a hyphen). A longer name gets a short tray name (`hud.trayName.<id>`).
+- A card name fits the battle tray: two lines at 11 px in the 43 px name box of the tightest tray at 844 x 390 (seven
+  troops, both powers and the Fort button; about 7 letters a line; one word may break with a hyphen). A longer name
+  gets a short tray name (`hud.trayName.<id>`): the card's own words with one dropped ("Ram", "Saboteur") or cut to a
+  shorter word it begins with ("Elk Chief"), never an abbreviation. The tray shows all names or none, so
+  `src/ui/hud/test/trayNames.test.ts` fails on any name that would switch every deck's names off at 844 x 390 or
+  1280 x 720.
 - Check a new name with a web search for games, brands and films that use it; the report lists what was checked.
 
 ## Card text and flavour

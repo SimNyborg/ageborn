@@ -4,7 +4,8 @@
  * plays none of them.
  */
 import { describe, expect, it } from 'vitest';
-import type { CompiledContent, FormatId, Loadout } from '../../src/contracts';
+import { cardBook } from '../../src/ai/book';
+import type { AgeId, CompiledContent, FormatId, Loadout, UnitDef } from '../../src/contracts';
 import { content as live } from '../../src/content';
 import { contentFor } from '../../src/content/drops';
 import { createSim } from '../../src/sim';
@@ -13,8 +14,8 @@ import { HeadlessMatch } from '../lib/driver';
 import type { JobResult } from '../lib/jobs';
 import type { MatchSummary, SideStats } from '../lib/metrics';
 import { mergePatch } from '../lib/patch';
-import { planIssues, sideConfig } from '../lib/plans';
-import { createProxy, EXPLOIT_PROXIES, inMonoGroup, SIGNATURE_PROXIES, signatureProxies, STRATEGIES, type ProxyId } from '../proxies';
+import { agesOf, planIssues, sideConfig, unitsOfAge } from '../lib/plans';
+import { createProxy, EXPLOIT_PROXIES, hasShieldWall, inMonoGroup, SIGNATURE_PROXIES, signatureProxies, STRATEGIES, type ProxyId } from '../proxies';
 
 const drop1 = contentFor({ signatures: 1 });
 const G5: readonly ProxyId[] = ['raider_rush', 'cover_ball', 'formation_ball', 'mono_momentum', 'mono_hardened', 'siege_turtle', 'mono_legion', 'legion_screen', 'legion_push'];
@@ -91,6 +92,32 @@ describe('the G5 plans read the roles from the content', () => {
     expect(slotCard(live, 'raider_rush', 'stone', 5)).toBeNull();
     expect(slotCard(live, 'cover_ball', 'stone', 0)).toBe('bonker');
     expect(slotCard(live, 'mono_legion', 'bronze', 5)).toBeNull();
+  });
+});
+
+describe('the shield ball on a drop\'s content (F1-AI item 7)', () => {
+  it('reads a shield troop the way the bot does: Cover and the testudo count, so drop 1 fields the Cover troops in front', () => {
+    const plan = STRATEGIES.shield_ball.plan(drop1);
+    const fronts = (['stone', 'bronze', 'medieval'] as const).map((a) => (plan[a] as Loadout).units[0] ?? null);
+    expect(fronts).toEqual(['hide_shield', 'shield_bearer', 'footman']);
+    for (const id of fronts) expect(drop1.units[id as string]?.abilities.some((a) => a.kind === 'cover'), String(id)).toBe(true);
+    // the proxy's read and the bot's agree on every Infantry Common of both contents
+    for (const c of [live, drop1]) {
+      const book = cardBook(c);
+      for (const u of Object.values(c.units).filter((x) => x.group === 'infantry' && x.rarity === 'common')) {
+        expect(hasShieldWall(u), u.id).toBe(book.units[u.id]?.shieldWall);
+      }
+    }
+  });
+
+  it('keeps the live content\'s plan as the `resist`-only read gave it', () => {
+    const resistOnly = (u: UnitDef): boolean => u.group === 'infantry' && u.rarity === 'common' && u.abilities.some((a) => a.kind === 'resist');
+    const plan = STRATEGIES.shield_ball.plan(live);
+    for (const age of agesOf(live) as AgeId[]) {
+      const expected = unitsOfAge(live, age).find(resistOnly)?.id;
+      if (expected !== undefined) expect((plan[age] as Loadout).units[0], age).toBe(expected);
+    }
+    expect(['stone', 'bronze', 'medieval'].map((a) => (plan[a as AgeId] as Loadout).units[0])).toEqual(['hide_shield', 'shield_bearer', 'footman']);
   });
 });
 
