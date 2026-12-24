@@ -532,10 +532,14 @@ def box_geo(c, r):
 
 
 # -- round 3: the Gunpowder classic -----------------------------------------------------------------
-def frigate(hull="#4A3B2E", hull_lt="#6A5642", band="#D8CCAE", port="#2E2A28", sail="#E6DCC4", sail_dk="#CFC4AA", flag="#2E5E4E", size=1.0):
+def frigate(hull="#4A3B2E", hull_lt="#6A5642", band="#D8CCAE", port="#2E2A28", sail="#E6DCC4", sail_dk="#CFC4AA", flag="#2E5E4E", size=1.0,
+            furled=False):
     """A three-masted ship under sail facing right (Gunpowder): a dark hull with a pale gun-deck band and its
     row of ports, a raised stern castle and a bowsprit, square sails billowing on the fore and main masts,
-    a lateen-rigged mizzen, a jib, and a long pennant at the main truck."""
+    a lateen-rigged mizzen, a jib, and a long pennant at the main truck.
+    (job 6, owner item 56: a ship under full sail that never moves, or rides at anchor, makes no sense) `furled`: the
+    ship at anchor, its sails furled on their yards (a pale bundle along each yard, the mizzen's along its slanted
+    yard, the jib stowed along the bowsprit), the pennant still flying."""
     def build(rig):
         s = size
         rig.part("all", Geo().blob((0, 0, 6 * s), (34 * s, 6.4 * s, 5.6 * s), p=3.0, taper=(0.72, 1.0)), hull, outline=0.6)
@@ -551,6 +555,20 @@ def frigate(hull="#4A3B2E", hull_lt="#6A5642", band="#D8CCAE", port="#2E2A28", s
         for x, h in ((16, 50), (-2, 60), (-21, 44)):
             mast.capsule((x * s, 0, 9 * s), (x * s, 0, (9 + h) * s), 0.9 * s, 0.6 * s)
         rig.part("all", mast, "#3A3028", outline=0.3)
+        if furled:
+            yards, bundles = Geo(), Geo()
+            for x, h, w in ((16, 50, 11), (-2, 60, 13)):
+                for (z0, ww) in ((0.56, 1.0), (0.84, 0.84), (0.98, 0.6)):
+                    zy, wx = (9 + h * z0) * s, w * ww * s
+                    yards.capsule((x * s - wx, -0.6 * s, zy), (x * s + wx, -0.6 * s, zy), 0.45 * s, 0.35 * s)
+                    bundles.capsule((x * s - wx * 0.86, -1.1 * s, zy - 1.0 * s), (x * s + wx * 0.86, -1.1 * s, zy - 1.0 * s), 1.15 * s, 0.7 * s)
+            yards.capsule((-28 * s, -0.6 * s, 17 * s), (-12 * s, -0.6 * s, 47 * s), 0.4 * s, 0.3 * s)          # the mizzen's slanted yard
+            bundles.capsule((-26.4 * s, -1.1 * s, 19 * s), (-13.6 * s, -1.1 * s, 43 * s), 1.0 * s, 0.6 * s)
+            bundles.capsule((34 * s, -1.0 * s, 11.6 * s), (45 * s, -1.0 * s, 15.4 * s), 0.9 * s, 0.6 * s)      # the jib, stowed
+            rig.part("all", yards, "#3A3028", outline=0.3)
+            rig.part("all", bundles, sail_dk, outline=0.4)
+            rig.part("all", Geo().slab([(-2 * s, 69 * s), (14 * s, 67.6 * s), (-2 * s, 66.4 * s)], 0, 0.6 * s), flag, outline=0.2)
+            return
         sails = Geo()
         shade = Geo()
         for x, h, w in ((16, 50, 11), (-2, 60, 13)):

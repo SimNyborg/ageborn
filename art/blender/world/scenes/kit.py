@@ -1087,10 +1087,16 @@ def star_outline(cx, cy, Rb, n=4, yaw=0.0, k_sh=0.7, a_sh=19.0, k_fl=0.56, a_fl=
     return pts
 
 
-def _parapet(g, outer, inner, z, h, closed=True, gap=2.6):
+def _parapet(g, outer, inner, z, h, closed=True, gap=2.6, gun=None, g_cope=None):
     """(job 6) A parapet along a plan's edges: one crisp band between the `outer` and `inner` outlines (point for point),
     `h` high from `z`, broken by square embrasures (one on a face of medium length, two on a long one, none on a short
-    flank), each segment a flat-shaded prism."""
+    flank), each segment a flat-shaded prism.
+    (the review's second round: a prism per face read as a row of cushions along a curtain) `gun`: the band runs on
+    unbroken round the corners, its embrasures cut at gun spacing along the whole perimeter (none within 4 lu of a
+    corner); `g_cope` lays a straight coping along its top."""
+    if gun is not None:
+        _parapet_run(g, outer, inner, z, h, closed, gap, gun, g_cope)
+        return
     n = len(outer)
     for i in range(n if closed else n - 1):
         (ax, ay), (bx, by) = outer[i], outer[(i + 1) % n]
@@ -1105,6 +1111,43 @@ def _parapet(g, outer, inner, z, h, closed=True, gap=2.6):
             q = [(ax + (bx - ax) * t0, ay + (by - ay) * t0), (ax + (bx - ax) * t1, ay + (by - ay) * t1),
                  (iax + (ibx - iax) * t1, iay + (iby - iay) * t1), (iax + (ibx - iax) * t0, iay + (iby - iay) * t0)]
             plate(g, q, z, z + h)
+
+
+def _parapet_run(g, outer, inner, z, h, closed, gap, gun, g_cope):
+    """`_parapet` with `gun`: one band along the perimeter, cut only at the embrasures."""
+    po = list(outer) + ([outer[0]] if closed else [])
+    pi = list(inner) + ([inner[0]] if closed else [])
+    lens = [math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(po, po[1:])]
+    cum = [0.0]
+    for L in lens:
+        cum.append(cum[-1] + L)
+    total = cum[-1]
+
+    def at(path, sv):
+        for i in range(len(lens)):
+            if sv <= cum[i + 1] or i == len(lens) - 1:
+                t = 0.0 if lens[i] < 1e-9 else min(1.0, max(0.0, (sv - cum[i]) / lens[i]))
+                a, b = path[i], path[i + 1]
+                return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+        return path[-1]
+    cuts, e = [], gun * 0.5
+    while e < total - gun * 0.25:
+        if min(abs(e - c) for c in cum) > 4.0:
+            cuts.append(e)
+        e += gun
+    bounds = [0.0]
+    for e in cuts:
+        bounds += [e - gap / 2, e + gap / 2]
+    bounds.append(total)
+    for s0, s1 in zip(bounds[0::2], bounds[1::2]):
+        if s1 - s0 < 0.5:
+            continue
+        mids = [i for i in range(1, len(cum) - 1) if s0 < cum[i] < s1]
+        o = [at(po, s0)] + [po[i] for i in mids] + [at(po, s1)]
+        n_ = [at(pi, s0)] + [pi[i] for i in mids] + [at(pi, s1)]
+        plate(g, o + list(reversed(n_)), z, z + h)
+        if g_cope is not None:
+            plate(g_cope, o + list(reversed(n_)), z + h - 0.2, z + h + 0.9)
 
 
 def strata_cliff(P, colors, front, depth, z0, layers, seed=0, outline=0.4, joint=(26.0, 58.0), cap=None, cap_h=2.2):
@@ -1147,7 +1190,7 @@ def strata_cliff(P, colors, front, depth, z0, layers, seed=0, outline=0.4, joint
 
 
 def star_fort(P, cx, cy, z0, h, Rb, yaw=-10.0, stone=0xE6DCC2, stone_dk=0xC8BCA0, cord=0xD8CCB0, grass=0x7E9466, roof=0x6E6A70,
-              roof2=0x8A6E5E, dark=0x3E3A40, outline=0.4, front=-45.0, ravelin=True):
+              roof2=0x8A6E5E, dark=0x3E3A40, outline=0.4, front=-45.0, ravelin=True, gun=None):
     """A bastioned star fort (round 3, Gunpowder classic): four arrowhead bastions (one pointing at the
     camera) and curtains in pale dressed stone on a darker plinth, a cordon, a grass rampart on top behind
     a parapet with embrasures, sentry boxes on the bastion tips, the gate with its pediment on the left
@@ -1166,7 +1209,14 @@ def star_fort(P, cx, cy, z0, h, Rb, yaw=-10.0, stone=0xE6DCC2, stone_dk=0xC8BCA0
     # the parapet with its embrasures, along every outer edge (job 6, the review's bead rows: one continuous band of crisp
     # stone with a few square embrasures where the guns look out, in place of a rounded block every 9 lu, which read as a
     # string of beads at the strip's scale)
-    _parapet(gs, star, star_outline(cx, cy, Rb * 0.955, yaw=yaw, front=front), z0 + h, 3.6)
+    # (the review's fourth look: the curtain's merlons, short blocks under the wall's heavy outline, read as rounded pads
+    # at desktop 2x) with `gun`, longer and taller merlons with wider embrasures under a thin outline, so each reads as a
+    # square-cornered block with a straight top and sharp cuts
+    if gun is not None:
+        _parapet(P.g(stone, outline=0.22), star, star_outline(cx, cy, Rb * 0.955, yaw=yaw, front=front), z0 + h, 4.4, gap=3.8, gun=gun,
+                 g_cope=P.g(cord, outline=0.15))
+    else:
+        _parapet(gs, star, star_outline(cx, cy, Rb * 0.955, yaw=yaw, front=front), z0 + h, 3.6)
     # sentry boxes (guerites) on the bastion tips
     for k in range(4):
         tx, ty = star[k * 5 + 2]
@@ -2010,6 +2060,39 @@ def wall_on(g, ground, x0, x1, y, h=4.0, seed=0, block=8.0):
     return g
 
 
+def hedge(g, g_foot, x0, x1, y, zf, h=8.0, seed=0, gate=False, depth=7.0, spill=0.0, g_spill=None, tall=True):
+    """(job 6, the review: lobes and clumps in a line read as pills and beads) a hedge or a planted bed as one band from
+    x0 to x1 at depth y on the ground `zf(x, y)` (-> z): a flat-sided mass `h` high whose top edge wanders and breaks
+    (with `tall`, one taller bush stands out of it), its foot in shade (`g_foot`, None: no shade), a gap for a gate in
+    a long one (`gate`). `spill` > 0: the planting spills over the bed's front edge and hangs that far down its face (a
+    terrace's planting, in `g_spill` or `g`), its lower edge ragged. The Star Fort's hedges, as a kit piece."""
+    rh = random.Random(seed)
+    gx = x0 + (x1 - x0) * rh.uniform(0.3, 0.7) if gate and x1 - x0 > 140 else None
+    runs = [(x0, gx - 5), (gx + 5, x1)] if gx is not None else [(x0, x1)]
+    for (ra, rb) in runs:
+        n = max(3, int((rb - ra) / 3.0))
+        xs = [ra + (rb - ra) * i / n for i in range(n + 1)]
+        ph, tx = rh.uniform(0, 6.28), rh.uniform(ra + 10, rb - 10) if rb - ra > 24 else None
+        top = [zf(x, y) - 1.0 + h + 0.2 * h * math.sin(x * 0.21 + ph) + 0.12 * h * math.sin(x * 0.53 + ph * 2)
+               + (0.6 * h * max(0.0, 1.0 - abs(x - tx) / 7.0) if (tall and tx is not None) else 0.0) for x in xs]
+        top[0] -= 0.3 * h
+        top[-1] -= 0.3 * h
+        pts = [(xs[0], zf(xs[0], y) - 3.0), (xs[-1], zf(xs[-1], y) - 3.0)] + [(x, z) for x, z in zip(reversed(xs), reversed(top))]
+        g.slab(pts, y, depth)
+        if g_foot is not None:
+            foot = [(xs[0], zf(xs[0], y) - 3.0), (xs[-1], zf(xs[-1], y) - 3.0)] + [(x, zf(x, y) + 0.28 * h) for x in reversed(xs)]
+            g_foot.slab(foot, y - depth / 2 - 0.1, 0.6)
+        if spill > 0.0:                                   # the planting hanging over the front edge, its lower edge ragged
+            ys = y - depth / 2 - 0.6                      # (a wandering edge, not a periodic one: a sine read as icing drips)
+            v, low = rh.uniform(0.4, 0.9), []
+            for i, x in enumerate(xs):
+                v = min(1.0, max(0.25, v + rh.uniform(-0.22, 0.22)))
+                low.append(zf(x, y) - spill * v * (0.4 if i in (0, n) else 1.0))
+            pts = [(x, zf(x, y) + 1.0) for x in xs] + [(x, z) for x, z in zip(reversed(xs), reversed(low))]
+            (g_spill if g_spill is not None else g).slab(pts, ys, 1.0)
+    return g
+
+
 def scatter(x0, x1, y0, y1, n, seed=0, clusters=None, gap=8.0, spread=None):
     """Points for a scatter in clusters with open ground between them (no row at even steps): `n` points about
     `clusters` centres along x, none closer than `gap` to another, depth spread over [y0, y1]. Returns [(x, y)]."""
@@ -2128,6 +2211,71 @@ def tree(gt, gl, gl2, x, y, z, h, preset="broadleaf", seed=0, lean=0.0, width=1.
         _jitter(gl2, n2, (x, y, cz), 0.07, seed + 1, 0.25 / max(1.0, h * 0.02))
     note_base("tree:" + preset, x, y, z, h)
     return (x, y, topz)
+
+
+def city_tree(gt, gbark, gl, gdk, x, y, z, h, species="plane", seed=0, lean=0.0, width=1.0):
+    """(job 6, the review: at a near frame the preset crowns read as clouds of spheres, each clump outlined) a street tree
+    for a near frame, blocked in the way a painter blocks one: one crown mass with a few big lobes sunk deep into it, all
+    one mesh, so the outline runs round the crown's outer edge only and the sun models the lobes; two or three dark
+    openings low in the crown where the limbs show; under it the trunk and the limbs that carry it. `species` 'plane' (a
+    tall clean trunk with the plane's flaking, mottled bark, a broad crown leaning a little off its trunk) or 'linden' (a
+    shorter trunk, an upright ovate crown). `gbark` the plane's pale bark patches; `gdk` the openings. Returns the
+    crown's top point."""
+    rnd = random.Random(seed)
+    plane = species == "plane"
+    th, cw, chh, cz = (0.44, 0.36, 0.25, 0.7) if plane else (0.32, 0.27, 0.34, 0.64)
+    cw *= width
+    r0 = max(1.2, h * 0.034)
+    tx = x + lean * h * th
+    gt.capsule((x, y, z - 1.0), (tx, y, z + h * th), r0, r0 * 0.8)
+    gt.blob((x, y, z + 0.4), (r0 * 1.5, r0 * 1.15, r0 * 0.55), p=2.2, cuts=2)          # the root flare
+    if plane and gbark is not None:                     # flakes of old bark gone, the pale under-bark in patches
+        for k in range(6):
+            f = 0.1 + 0.8 * (k + rnd.uniform(0.1, 0.9)) / 6
+            a = -math.pi / 2 + rnd.uniform(-0.9, 0.9)
+            gbark.blob((x + (tx - x) * f + math.cos(a) * r0 * 0.8, y + math.sin(a) * r0 * 0.8, z + h * th * f),
+                       (r0 * rnd.uniform(0.3, 0.55), r0 * 0.3, r0 * rnd.uniform(0.45, 0.9)), p=2.0, cuts=2)
+    top = (tx, y, z + h * th)
+    ccx = tx + rnd.uniform(-0.04, 0.04) * h
+    ccz = z + h * cz
+    rx, rz = h * cw, h * chh
+    ry = rx * 0.6
+    n = 4 if plane else 3
+    tips = []
+    for k in range(n):                                  # the limbs, each forking once, into the crown's lower half
+        a = math.radians((-1 + 2 * (k + 0.5) / n) * (46 if plane else 28) + rnd.uniform(-7, 7))
+        L = h * rnd.uniform(0.22, 0.3)
+        tip = (tx + math.sin(a) * L, y + rnd.uniform(-1.5, 1.5), top[2] + math.cos(a) * L)
+        gt.capsule(top, tip, r0 * 0.58, r0 * 0.34)
+        a2 = a + math.radians(rnd.choice((-1, 1)) * rnd.uniform(16, 28))
+        tip2 = (tip[0] + math.sin(a2) * L * 0.45, tip[1], tip[2] + math.cos(a2) * L * 0.45)
+        gt.capsule(tip, tip2, r0 * 0.34, r0 * 0.2)
+        tips.append(tip)
+    # the crown: one body and four or five big lobes sunk into it round the top and the sides, of their own sizes, at
+    # uneven angles (never under it: the underside stays one flat-ish shaded mass)
+    # (the first render: lobes standing in front of the body drew their outlines across the crown, balls again) the
+    # lobes sit behind the body's middle, so the body covers them where they overlap it: only their bumps on the rim
+    # show, and the outline runs round the crown's edge
+    rock(gl, (ccx, y + 2.0, ccz), (rx * 0.9, ry * 0.9, rz * 0.88), seed=seed, jag=0.1, p=2.0, cuts=5, freq=1.4 / rz)
+    m = 5 if plane else 4
+    angs = sorted(rnd.uniform(-1.0, 1.0) for _ in range(m))
+    for k, u in enumerate(angs):
+        a = u * math.radians(105)                       # from straight up; the lobes reach down the sides, not under
+        s = h * rnd.uniform(0.12, 0.17) * (1.0 if plane else 0.9)
+        ex, ez = math.sin(a) * (rx - s * 0.6), math.cos(a) * (rz - s * 0.55)
+        rnd.uniform(-1.0, 1.0)
+        rock(gl, (ccx + ex, y + 2.0 + ry * 0.3, ccz + ez), (s * 1.12, s * 0.8, s * 0.86), seed=seed * 13 + k, jag=0.14, p=2.0, cuts=4,
+             freq=1.8 / s)
+    # dark openings low in the crown where it parts and the limbs show through (no outline, sunk in)
+    if gdk is not None:
+        for k, tp in enumerate(tips[:3 if plane else 2]):
+            ox = tp[0] + (tp[0] - tx) * 0.2
+            oz = ccz - rz * rnd.uniform(0.3, 0.42)
+            fx, fz = (ox - ccx) / (rx * 0.9), (oz - ccz) / (rz * 0.88)
+            oy = y + 2.0 - ry * 0.9 * math.sqrt(max(0.05, 1.0 - fx * fx - fz * fz)) - 0.6    # on the body's front face
+            rock(gdk, (ox, oy, oz), (h * rnd.uniform(0.045, 0.065), 1.0, h * rnd.uniform(0.028, 0.042)), seed=seed * 7 + k, jag=0.22, p=2.0, cuts=3)
+    note_base("tree:" + species, x, y, z, h)
+    return (ccx, y, ccz + rz)
 
 
 def windswept(gt, gl, gl2, x, y, z, h, seed=0, side=1):
@@ -2481,7 +2629,7 @@ def _drape(g, cx, cy, rx, ry, zf, lift=0.4, segs=14, rings=3, edge=None):
 
 
 def green_mountain(P, color, dark, rock_c, x, y, z0, rx, h, seed=0, squash=0.55, crater=0.0, ravines=5, outcrops=4, segs=20, outline=0.3,
-                   canopy=None, canopy2=None, trees=60, bare=0.0, bare_color=0x8A7E70, lava_color=0x5E5650, lit=None):
+                   canopy=None, canopy2=None, trees=60, bare=0.0, bare_color=0x8A7E70, lava_color=0x5E5650, lit=None, dome=False):
     """(job 6, the review: faceted cones read as a low-poly asset pack) a soft vegetated mountain or island hill: a
     smooth lathed mass with a concave profile, lumpy, its foot under z0; ravines as dark clefts down its camera-facing
     slopes, rock outcrops breaking through, an optional `crater` rim at its summit (a volcano that makes its own
@@ -2494,7 +2642,10 @@ def green_mountain(P, color, dark, rock_c, x, y, z0, rx, h, seed=0, squash=0.55,
     rnd = random.Random(seed)
     g = P.g(color, outline=outline)
     prof = [(0.01, -12.0), (rx * 1.08, -12.0), (rx * 1.0, 0.0), (rx * 0.74, h * 0.16), (rx * 0.5, h * 0.42), (rx * 0.3, h * 0.7), (rx * 0.16, h * 0.9)]
-    if crater > 0:
+    if dome:                                             # (the review's second round: the hills read as cones) a rounded crown
+        prof = prof[:5] + [(rx * 0.36, h * 0.7), (rx * 0.25, h * 0.86), (rx * 0.14, h * 0.96)]
+        prof += [(rx * 0.05, h * 0.995), (0.01, h)]
+    elif crater > 0:
         prof += [(rx * 0.13, h), (rx * 0.1, h - h * 0.05 * crater), (rx * 0.06, h - h * 0.1 * crater), (0.01, h - h * 0.1 * crater)]
     else:
         prof += [(rx * 0.06, h * 0.99), (0.01, h)]

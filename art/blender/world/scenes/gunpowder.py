@@ -163,8 +163,24 @@ def sf_far_paint(arr, f, depth, normals):
     forms lit from the sun at the side first (the normal pass): the bastions' sunward faces, the cliffs' left faces."""
     from world.scenes import skypaint
     arr = skypaint.sun_shade(arr, normals, kl=0.14, ks=0.26)
-    arr = skypaint.ground_light(arr, f, shadows=[(150, 420, 300, 200), (1240, 470, 320, 200)], lights=[(SF_FORT[0], SF_FORT[1], 520, 220)], top=150,
-                                bottom=1400, shade=0x34463A, sun=0xFFF2D8, ks=0.3, kl=0.16, seed=29, depth=depth)
+    # (the value ladder: the hero carries the strongest contrast) a cloud's shade over the headland round the fort, the
+    # fort itself in a break of sun: its pale walls against the shaded turf
+    arr = skypaint.ground_light(arr, f, shadows=[(150, 420, 300, 200), (1240, 470, 320, 200)], top=150,
+                                bottom=1400, shade=0x34463A, sun=0xFFF2D8, ks=0.36, kl=0.2, seed=29, depth=depth)
+    # (the review's second round: the pale walls one step over the hill) the headland deep in a cloud's shade, its dark
+    # cliff with it, the fort and its glacis lifted in a break of sun: on the plan as built (the fort's block stretched
+    # 2.2 x in depth), the shade kept off the fort's footprint, so the light does not have to win the walls back
+    X, Y, Z = depth[..., 0], depth[..., 1], depth[..., 2]
+    cov = np.clip(depth[..., 3] * 4.0, 0.0, 1.0)
+    fx_, fy_ = SF_FORT[0], SF_FORT[1]
+    fort = 1.0 - skypaint._smooth(0.75, 1.15, np.sqrt(((X - fx_) / 200.0) ** 2 + ((Y - fy_) / 340.0) ** 2))
+    head = 1.0 - skypaint._smooth(0.85, 1.1, np.sqrt(((X - fx_) / 350.0) ** 2 + ((Y - fy_ - 44.0) / 330.0) ** 2))
+    land = skypaint._smooth(SF_SEA_Z + 0.5, SF_SEA_Z + 3.0, Z)
+    sm = (head * (1.0 - fort) * land * cov * 0.46)[..., None]
+    lm = (fort * land * cov * 0.2)[..., None]
+    arr = arr.copy()
+    arr[..., :3] = arr[..., :3] + (skypaint.rgb(0x2A3A30)[None, None, :] - arr[..., :3]) * sm
+    arr[..., :3] = arr[..., :3] + (skypaint.rgb(0xFFF6E2)[None, None, :] - arr[..., :3]) * lm
     return skypaint.ground_light(arr, f, shadows=[(-60, 900, 520, 420), (860, 1000, 480, 380)], top=600, bottom=1400, shade=0x3A5A62, ks=0.12,
                                  seed=30, depth=depth)
 
@@ -208,12 +224,24 @@ def sf_far(st, P):
     # 1. the sea to the horizon, grey-teal (low saturation, A11), with pale crests
     box(pt.g(SF["sea"], finish="gloss", outline=0.0), (600, 900, SF_SEA_Z - 6), (1100, 620, 6), p=6, cuts=2)
     kit.note_water(SF["sea"], ("shipA", "shipB"))          # (job 6: the frigates' lanes are checked against it)
+    # (job 6, the review: the sea evenly peppered with one white dash) the sun's glitter: crests of their own lengths
+    # gathered in a path under the sun on the left, widening toward the shore; a few stray crests, the rest quiet water
     gw = pt.g(SF["foam"], outline=0.0, highlight=False)
-    for i in range(110):
-        x = rnd.uniform(-260, 1460)
-        y = rnd.uniform(520, 1400)
-        L = rnd.uniform(10, 24) * (1.0 - (y - 520) / 1400)
-        gw.capsule((x - L, y, SF_SEA_Z + 0.5), (x + L, y, SF_SEA_Z + 0.5), 1.6, 1.4)
+    rg_ = random.Random(5301)
+    for i in range(110):                                  # (the old crests' draws, so what is placed after keeps its place)
+        rnd.uniform(-260, 1460)
+        rnd.uniform(520, 1400)
+        rnd.uniform(10, 24)
+    for i in range(46):
+        y = rg_.uniform(560, 1380)
+        x = 240 + rg_.gauss(0.0, 40 + (1400 - y) * 0.16)
+        L = rg_.uniform(4, 22) * (1.0 - (y - 520) / 1500)
+        gw.capsule((x - L, y, SF_SEA_Z + 0.5), (x + L, y, SF_SEA_Z + 0.5), 1.5, 1.3)
+    for i in range(9):
+        y = rg_.uniform(600, 1300)
+        x = rg_.uniform(500, 1460)
+        L = rg_.uniform(5, 12)
+        gw.capsule((x - L, y, SF_SEA_Z + 0.5), (x + L, y, SF_SEA_Z + 0.5), 1.4, 1.2)
     gsd = pt.g(SF["sea_dk"], outline=0.0, highlight=False)
     for i in range(30):
         x = rnd.uniform(-260, 1460)
@@ -258,7 +286,8 @@ def sf_far(st, P):
         gr, gr2 = tp.g(SF["rock"], outline=0.4), tp.g(SF["rock_dk"], outline=0.4)
         # 3. the fort's headland: a green plateau with cliffs to the sea, surf at their foot, a gentle glacis
         # round the fort, a quay with boats below it
-        kit.hill(tp.g(SF["grass"], outline=0.0), fx, fy + 20, SF_SEA_Z, 300, 130, fz + 6 - SF_SEA_Z, seed=40, jag=0.03, p=3.4)
+        # (job 6, the value ladder: the pale fort on a pale headland had no contrast) the headland's turf a deeper green
+        kit.hill(tp.g(0x6A8656, outline=0.0), fx, fy + 20, SF_SEA_Z, 300, 130, fz + 6 - SF_SEA_Z, seed=40, jag=0.03, p=3.4)
         yfront = lambda x: fy + 20 - 130 * (1 - min(1.0, abs((x - fx) / 300)) ** 3.4) ** (1 / 3.4)  # noqa: E731
         for L, (zc, rz, half) in enumerate(((SF_SEA_Z + 12, 16, 300), (SF_SEA_Z + 34, 15, 280), (SF_SEA_Z + 54, 10, 250))):
             n = max(3, int(half / 30))
@@ -266,25 +295,29 @@ def sf_far(st, P):
                 x = fx - half + (k + 0.5) * 2 * half / n + rnd.uniform(-10, 10)
                 sz = (half / n + rnd.uniform(8, 16), 26, rz * rnd.uniform(0.7, 1.25))
                 # (job 6) the flanks only, where the headland comes down to the sea: the front is a cliff of beds now
-                if L == 0 and abs(x - fx) > 200:
+                if L == 0 and x - fx < -200:
                     rock(gr if k % 3 else gr2, (x, yfront(x) + 10, zc + rnd.uniform(-5, 5)), sz, seed=30 + k, jag=0.28, p=2.4)
                 else:
                     rnd.uniform(-5, 5)
         # (job 6, the review: the headland's front was rows of grey pillows) a limestone sea cliff: beds of their own
         # thicknesses stepping in and out, jointed into blocks, the lower beds running further along than the upper (the
         # cliff steps down toward the flanks), a turf lip over the top, fallen blocks and a white foam line at its foot
-        rc = (SF["rock_dk"], 0x9A9282, SF["rock"])
-        line = lambda h: [(x, yfront(x)) for x in np.linspace(fx - h, fx + h, max(3, int(2 * h / 12)))]  # noqa: E731
-        # (the mid bank hides the headland's foot at the game's framing: the beds top out under the green slope, which
-        # rises on above them to the glacis; no turf lip, which read as a flat table across the slope)
-        z1 = kit.strata_cliff(tp, rc, line(222), 34, SF_SEA_Z - 2, [(16, 3.4), (12, 1.4)], seed=401, outline=0.4)
-        kit.strata_cliff(tp, rc[1:] + rc[:1], line(196), 30, z1, [(10, 3.0)], seed=402, outline=0.4)
+        # (job 6, the review's second round: the pale fort one value step over its hill, the headland one smooth dome) the
+        # cliff of dark beds risen to the glacis's foot and wrapped round the seaward end, so the pale star stands on a
+        # dark mass, as the cove's fort on its basalt
+        rc = (0x4A463F, 0x575249, 0x403C36)
+        line = lambda h0, h1: [(x, yfront(x)) for x in np.linspace(fx - h0, fx + h1, max(3, int((h0 + h1) / 12)))]  # noqa: E731
+        # (the mid bank hides the headland's foot at the game's framing: the beds rise above it now, the green slope
+        # above them to the glacis; no turf lip, which read as a flat table across the slope)
+        z1 = kit.strata_cliff(tp, rc, line(222, 286), 34, SF_SEA_Z - 2, [(16, 3.4), (12, 1.4), (14, 2.6), (10, 1.2)], seed=401, outline=0.4)
+        kit.strata_cliff(tp, rc[1:] + rc[:1], line(196, 262), 30, z1, [(10, 3.0)], seed=402, outline=0.4)
+        zt_ = z1 + 10.0
         for k, (x, w_, d_) in enumerate(((fx - 168, 9, 6), (fx - 92, 6, 5), (fx - 20, 11, 7), (fx + 64, 7, 5), (fx + 140, 10, 6), (fx + 196, 6, 4))):
             kit.faceted_box(tp, SF["rock_dk"], (x, yfront(x) - 9 - k % 2 * 4, SF_SEA_Z + 1.6), (w_, d_, 3.6 + k % 3), yaw=17 * (k % 3 - 1), outline=0.4)
         gsf = tp.g(SF["foam"], outline=0.0, highlight=False)
         for k in range(26):
             x = fx - 300 + k * 24 + rnd.uniform(-6, 6)
-            gsf.blob((x, yfront(x) - (8 if abs(x - fx) < 222 else -4), SF_SEA_Z + 1.0), (rnd.uniform(9, 16), 3.0, 1.4), p=2.2, cuts=2)
+            gsf.blob((x, yfront(x) - (8 if -222 < x - fx < 286 else -4), SF_SEA_Z + 1.0), (rnd.uniform(9, 16), 3.0, 1.4), p=2.2, cuts=2)
         # the glacis (job 6: its depth held to the plateau; built 2.2 x deeper, its front rim stood out over the headland's
         # slope as a flat shelf)
         kit.hill(tp.g(SF["grass_dk"], outline=0.0), fx, fy, fz - 12, frb * 1.6, 80.0, 13, seed=41, jag=0.03, p=2.8)
@@ -294,10 +327,52 @@ def sf_far(st, P):
         box(tp.g(SF["stone_dk"], outline=0.3), (fx - 236, 330, SF_SEA_Z + 4), (30, 8, 5), p=6, cuts=1, rot=(0, 0, 8))
         # 4. the star fort (the signature)
         # (world wave B: more contrast, a darker plinth and slate under a firmer outline round the pale walls)
-        out = kit.star_fort(tp, fx, fy, fz, fh, frb, yaw=-8.0, stone=SF["stone"], stone_dk=0xAEA286, cord=SF["cord"], grass=SF["grass_lt"],
+        out = kit.star_fort(tp, fx, fy, fz, fh, frb, yaw=-8.0, stone=SF["stone"], stone_dk=0xAEA286, cord=SF["cord"], grass=SF["grass_lt"], gun=21.0,
                             roof=0x5C5860, roof2=SF["tile"], dark=SF["dark"], outline=0.55)
         for w in out["windows"]:
             wins.append(w)
+        # (job 6, the review's second round: the hill one smooth dome) the way up: a track from the quay climbs the
+        # cliff's face on a ramp of dressed blocks, then winds up the slope and the glacis to the ravelin before the gate;
+        # low outcrops and rough patches break the slope
+        Gh = kit.Ground(tp.g(0x6A8656, outline=0.0), tp.g(SF["grass_dk"], outline=0.0))
+        gx_, gy_, _ = out["gate"]
+        pts_ = [(fx - 166, yfront(fx - 166) + 9), (fx - 150, yfront(fx - 150) + 30), (fx - 112, yfront(fx - 112) + 46),
+                (gx_ - 40, gy_ - frb * 0.95), (gx_ - 10, gy_ - frb * 0.7)]
+        trk = [(x_, y_, i / (len(pts_) - 1)) for i, (x_, y_) in enumerate(pts_)]
+        kit._ribbon(tp.g(0xB8AC8A, outline=0.0, highlight=False), trk, lambda u: 6.0 - 1.5 * u,
+                    lambda x_, y_: max(Gh.at(x_, y_, zt_), zt_ if y_ < yfront(x_) + 28 else -1e9), lift=0.5)
+        x0_, x1_ = fx - 214, fx - 166
+        gramp, gpar = tp.g(0x8E8676, outline=0.3), tp.g(0x6E685C, outline=0.3)
+        n_ = 14
+        for i in range(n_ + 1):
+            t = i / n_
+            xr = x0_ + (x1_ - x0_) * t
+            box(gramp, (xr, yfront(xr) - 7.5, SF_SEA_Z + 4 + (zt_ - 1.5 - SF_SEA_Z - 4) * t), (2.6, 4.2, 1.6), p=6, cuts=1)
+            gpar.capsule((xr - 2.6, yfront(xr) - 10.6, SF_SEA_Z + 7.4 + (zt_ - 1.5 - SF_SEA_Z - 4) * t),
+                         (xr + 2.6, yfront(xr + 2.6) - 10.6, SF_SEA_Z + 7.4 + (zt_ - 1.5 - SF_SEA_Z - 4) * min(1.0, t + 2.6 / (x1_ - x0_))), 0.7)
+        rb_ = random.Random(4471)
+        # (the round-2 check at 1x: a dark patch round a small rock read as a hole in the turf) pale rock breaking through
+        # the turf in low outcrops of a few blocks each, a little scree below, the turf round them only a shade darker
+        gol2 = tp.g(mixc(SF["grass_dk"], SF["dark"], 0.1), outline=0.0, highlight=False)
+        gsc = tp.g(SF["rock"], outline=0.2)
+        for k, (ox, oy) in enumerate(((-190, 40), (-70, 58), (150, 44), (205, 40), (238, 62), (96, 70), (-150, 72))):
+            xo, yo = fx + ox, yfront(fx + ox) + oy
+            zo = Gh.z(xo, yo)
+            if zo is None:
+                continue
+            # (the review's third round: stuck-on lumps) seated half in the turf, a contact shadow on the downhill side
+            kit._drape(gol2, xo + 2, yo - 3.5, rb_.uniform(9, 13), rb_.uniform(4, 6), lambda x_, y_: Gh.z(x_, y_), lift=0.3)
+            for j in range(rb_.choice((2, 3))):
+                xj, yj = xo + rb_.uniform(-6, 6), yo + rb_.uniform(-2, 2)
+                zj = Gh.at(xj, yj, zo)
+                hz_ = rb_.uniform(2.2, 4.0)
+                kit.faceted_box(tp, SF["rock"] if j % 2 == 0 else 0xBDB5A2, (xj, yj, zj + hz_ * 0.15), (rb_.uniform(3.5, 6.5), rb_.uniform(2.5, 4), hz_),
+                                yaw=rb_.uniform(-30, 30), taper=0.7, outline=0.3)
+            for j in range(4):                            # scree spilling below it
+                xj, yj = xo + rb_.uniform(-8, 8), yo - rb_.uniform(4, 10)
+                zj = Gh.z(xj, yj)
+                if zj is not None:
+                    gsc.blob((xj, yj, zj + 0.4), (rb_.uniform(0.8, 1.6), 0.8, 0.6), p=2.2, cuts=1)
         # cannon on the front bastions
         gi = tp.g(SF["iron"], outline=0.3)
         inner = kit.star_outline(fx, fy, frb * 0.86, yaw=-8.0, front=-45.0)
@@ -320,14 +395,56 @@ def sf_far(st, P):
     # the keeper's cottage (job 6: turned a little, so its gable end shows the roof's pitch; the roof in three values)
     box(pt.g(SF["plaster"], outline=0.3), (lx + 18, ly + 4, lz + 5), (8, 6, 5), p=7, cuts=2, rot=(0, 0, -12))
     kit.roof3(pt, SF["tile"], lx + 18, ly + 4, lz + 10, 16, 12, 6, kind="gable", yaw=-12, oh=1.4, courses=1, outline=0.3)
-    # a frigate at anchor in the bay and two fishing boats (static: the moving ships sail beyond the fort)
-    fauna.frigate(size=1.0, hull="#52443A")(kit.StaticRig(pt, (110, 800, SF_SEA_Z), s=1.0, flip=True))   # (job 6: clear of the deeper headland)
+    # a frigate at anchor in the bay, its sails furled, and two fishing boats (the two frigates in the roads beyond the
+    # fort ride at anchor as sprites)
+    fauna.frigate(size=1.0, hull="#52443A", furled=True)(kit.StaticRig(pt, (110, 800, SF_SEA_Z), s=1.0, flip=True))   # (job 6: clear of the deeper headland)
     fauna.sloop(size=0.5, hull="#6A5642")(kit.StaticRig(pt, (60, 560, SF_SEA_Z), s=1.0))
     fauna.rowboat(hull="#6A5642", inner="#4A3B2E")(kit.StaticRig(pt, (330, 160, SF_SEA_Z - 1), s=1.4))
     # rocks in the water, a buoy
     for i, (x, s_) in enumerate(((200, 1.0), (760, 0.7), (960, 1.0), (1050, 0.6))):
         rock(gr2, (x, 360 + i * 10, SF_SEA_Z), (14 * s_, 10, 9 * s_), seed=70 + i, jag=0.25)
     pt.flush(st)
+
+
+def _stone_pine(pt, x, y, z, h, seed=0):
+    """(job 6, the review's third round) A stone pine (Pinus pinea) at a near frame: a tall bare trunk with a slight
+    lean, forking at two thirds into four or five upturned limbs that fan out to one level (the candelabra); on them a
+    broad, flat-topped umbrella built of needle tufts (small jagged lumps), dense in its middle, thinning and broken at
+    its rim so the sky shows between the outer tufts; a dark band only under the canopy, its top a lit mid green."""
+    rnd = random.Random(seed)
+    gt = pt.g(SF["wood"], outline=0.5)
+    lit, mid_, dk_ = mixc(SF["poplar"], SF["grass_lt"], 0.4), SF["poplar"], mixc(SF["poplar_dk"], SF["dark"], 0.3)
+    g1, g2 = pt.g(lit, outline=0.35), pt.g(mid_, outline=0.35)
+    zf = z + h * 0.6
+    top = (x + h * 0.03, y, zf)
+    gt.capsule((x, y, z), top, h * 0.034, h * 0.024)
+    # (job 6, the review's fourth look: on phone R the umbrella's top sat on the horizon line, a tangent, while on desktop
+    # the horizon crossed it) a deeper canopy, a little lower: the horizon runs through it on every frame
+    zc = z + h * 0.815                                   # the canopy's underside
+    tips = []
+    for k in range(5):
+        a = math.radians(-58 + 29 * k + rnd.uniform(-6, 6))
+        L = h * rnd.uniform(0.3, 0.38)
+        tip = (top[0] + math.sin(a) * L, y + rnd.uniform(-3, 3), zc + rnd.uniform(-2, 2))
+        gt.capsule(top, tip, h * 0.018, h * 0.01)
+        tips.append(tip)
+    rx, ry = h * 0.52, h * 0.16                          # the umbrella's plan
+    pt.g(dk_, outline=0.0, highlight=False).blob((x + h * 0.02, y + 1, zc + 1.0), (rx * 0.86, ry * 0.86, h * 0.022), p=2.4, cuts=2)
+    rock(g2, (x + h * 0.02, y + 1, zc + h * 0.05), (rx * 0.7, ry * 0.75, h * 0.055), seed=seed + 3, jag=0.18, p=2.3)
+    n = 0
+    while n < 34:                                        # the tufts: dense in the middle, broken at the rim
+        u, v = rnd.uniform(-1, 1), rnd.uniform(-1, 1)
+        r2 = u * u + v * v
+        if r2 > 1.0:
+            continue
+        n += 1
+        if r2 > 0.62 and rnd.random() < 0.45:
+            continue                                      # (the sky between the outer tufts)
+        cx, cy = x + h * 0.02 + u * rx, y + v * ry
+        cz = zc + h * 0.04 + (1.0 - r2) * h * 0.05 + rnd.uniform(-1.5, 1.5)
+        w = h * rnd.uniform(0.07, 0.1) * (1.0 - 0.3 * r2)
+        rock(g1 if (v < 0.2 and rnd.random() < 0.7) else g2, (cx, cy, cz), (w, w * 0.7, h * rnd.uniform(0.032, 0.044)), seed=seed * 31 + n, jag=0.34, p=2.0)
+    return (x, y, zc + h * 0.134)
 
 
 def _sf_dune(x, y):
@@ -390,16 +507,38 @@ def sf_mid(st, P):
                                                 2.6, 2.6)
     # stooks in the harvested strip, a few sheep grazing, a low stone wall along the track (job 6: each where it stands,
     # of its own size, not pairs at even steps)
-    gst = pt.g(SF["crop"], outline=0.4)
-    for k, (x, y, s) in enumerate(((204, 72, 1.0), (229, 79, 0.9), (262, 70, 1.08), (306, 77, 0.94), (338, 69, 1.0), (401, 74, 1.1), (441, 80, 0.88))):
-        zz = gz(x, y) - 0.5
-        gst.lathe([(0.01, 0), (5.6 * s, 0), (4.6 * s, 5 * s), (1.6 * s, 11 * s), (0.01, 12 * s)], (x, y, zz), (x + (k % 3 - 1) * 0.8, y, zz + 12 * s), segs=10)
+    # (job 6, the review's second round: seven stooks in one line at even steps read as beads) stooks set up across the
+    # stubble in three loose rows, each at its own spacing and size, some leaning, a gap where the cart turned
+    gst, gst2 = pt.g(SF["crop"], outline=0.4), pt.g(mixc(SF["crop"], SF["wood_lt"], 0.25), outline=0.4)
+    rs_ = random.Random(7120)
+    for row, (y0, xa, xb) in enumerate(((66.0, 196.0, 452.0), (75.0, 214.0, 470.0), (84.0, 190.0, 430.0))):
+        x = xa + rs_.uniform(0, 18)
+        while x < xb:
+            if not 300 < x < 336:
+                y = y0 + rs_.uniform(-2.5, 2.5)
+                s_ = rs_.uniform(0.82, 1.12)
+                hs = rs_.uniform(0.72, 1.3)                   # (the review's third round: one cone at 1x) heights and girths
+                zz = gz(x, y) - 0.5
+                lean = rs_.uniform(-3.6, 3.6) if rs_.random() < 0.5 else rs_.uniform(-0.8, 0.8)
+                (gst if rs_.random() < 0.6 else gst2).lathe([(0.01, 0), (5.6 * s_, 0), (4.6 * s_, 5 * s_ * hs), (1.6 * s_, 11 * s_ * hs), (0.01, 12 * s_ * hs)],
+                                                           (x, y, zz), (x + lean, y, zz + 12 * s_ * hs), segs=10)
+            x += rs_.uniform(22, 46)
+    for (x, y, a) in ((268, 70, 12), (388, 81, -20), (448, 68, 30)):   # a few fallen over in the stubble
+        zz = gz(x, y) + 2.4
+        gst2.lathe([(0.01, 0), (4.6, 0), (4.0, 4.4), (1.4, 9.6), (0.01, 10.4)], (x, y, zz), (x + 10.4 * math.cos(math.radians(a)), y + 3.0 * math.sin(math.radians(a)), zz + 1.2), segs=10)
     gwl, gwh = pt.g(SF["plaster"], outline=0.4), pt.g(SF["dark"], outline=0.0)
     for k, (x, y, face) in enumerate(((104, 60, 1), (131, 66, -1), (176, 58, 1), (468, 64, -1))):
         zz = gz(x, y)
         gwl.blob((x, y, zz + 4.6), (6.4, 4.0, 4.0), p=2.2)
         gwh.sphere((x + face * 6.8, y - 1, zz + 5.2 - (k % 2) * 1.6), 2.0)
-    kit.wall_on(pt.g(SF["stone_dk"], outline=0.5), G, 90, 520, 52, h=7, seed=6, block=9)
+    # (job 6, the review's second round: the wall's separate rounded stones read as a row of pebbles) one continuous dry-
+    # stone wall following the ground, its top uneven, its foot in shade, a few dark joints in its face
+    gwa, gwc = pt.g(SF["stone_dk"], outline=0.5), pt.g(mixc(SF["stone_dk"], SF["dark"], 0.35), outline=0.3)
+    kit.hedge(gwa, pt.g(mixc(SF["grass_dk"], SF["dark"], 0.3), outline=0.0, highlight=False), 90, 520, 52, gz, h=6.0, seed=6, depth=5.0, tall=False)
+    rw_ = random.Random(61)
+    for k in range(16):
+        xj = rw_.uniform(96, 514)
+        gwc.slab([(xj, gz(xj, 52) + 1.0), (xj + 0.7, gz(xj, 52) + 1.0), (xj + 0.7, gz(xj, 52) + 3.6), (xj, gz(xj, 52) + 3.6)], 49.1, 0.5)
     # 1. the coastal battery on the dunes (x -220..60): an earthwork with gabions, a cannon, shot
     ge, gwk = pt.g(SF["grass_dk"], outline=0.5), pt.g(SF["wicker"], outline=0.5)
     rock(ge, (-90, 92, gz(-90, 92) - 1.0), (90, 26, 14), seed=91, jag=0.06, p=2.6)
@@ -438,7 +577,7 @@ def sf_mid(st, P):
         box(gs2, (bx, by, m0 + 8), (3.0, 3.6, 8), p=5, cuts=1, rot=(0, 0, yaw), taper=(1.25, 0.7))
     # (job 6, the review: a one-value lid; the gable walls were boxes whose corners stood out over the roof's slopes) the
     # stone-slab roof in three values with its courses, the gable walls triangles a hand over the roof's pitch
-    kit.roof3(pt, SF["stone_dk"], mx, my, m0 + 25.6, 58, 34, 20, kind="gable", yaw=yaw, oh=1.6, courses=3, outline=0.5)
+    kit.roof3(pt, 0x8E8678, mx, my, m0 + 25.6, 58, 34, 20, kind="gable", yaw=yaw, oh=1.6, courses=3, outline=0.5)   # (a grey slab roof: no pale rival to the fort)
     ex, ey = kit._at(mx, my, 0, 0, yaw)
     for lx in (-30, 30):
         gx_, gy_ = kit._at(mx, my, lx, 0, yaw)
@@ -464,25 +603,17 @@ def sf_mid(st, P):
         kit.cypress(gp if k % 2 else gp2, gt, x, y, h, h * 0.13, seed=1300 + k, z=gz(x, y) - 3.0)
     # (job 6: the HUD fit guard) the near pieces composed beside the fort
     for (name, lo, hi) in (("cypress pair", (98, 104, 38), (152, 126, 38 + 170)), ("cottage", (770, 80, 40), (830, 112, 100)),
-                           ("stone pine", (860, 30, 38), (1036, 58, 216)), ("cypress R", (1172, 110, 38), (1200, 122, 38 + 180)),
+                           ("stone pine", (1236, 26, 38), (1424, 62, 214)), ("cypress R", (1172, 110, 38), (1200, 122, 38 + 180)),
                            ("magazine", (536, 60, 38), (624, 100, 96))):
         st.mark(name, "near", lo, hi)
     # the near piece (job 5): a stone pine at the bank's front, right of the cottage, a tall bare trunk forking under a flat
     # umbrella crown (the right frame of the phone's view); (job 6) a third limb into the crown's middle, every pad on a limb
-    gsp, gsp2 = pt.g(SF["poplar_dk"], outline=0.5), pt.g(SF["poplar"], outline=0.5)
-    gtw = pt.g(SF["wood"], outline=0.5)
-    z0 = gz(936, 44) - 4.0
-    gtw.capsule((936, 44, z0), (946, 44, 150), 5.6, 3.6)
-    gtw.capsule((946, 44, 140), (910, 44, 176), 3.2, 2.0)
-    gtw.capsule((946, 44, 146), (984, 44, 184), 3.0, 1.8)
-    gtw.capsule((946, 44, 148), (940, 44, 192), 2.8, 1.6)
-    gtw.capsule((912, 44, 172), (926, 44, 198), 1.8, 1.2)
-    gtw.capsule((980, 44, 180), (972, 44, 200), 1.7, 1.1)
-    # (job 6: the five flat pads read as stacked plates) one umbrella canopy: a broad flat-bottomed mass, a dark underside
-    # under its rim, lumps of their own sizes breaking its top and ends
-    rock(gsp, (948, 46, 186), (84, 30, 9), seed=1401, jag=0.1, p=2.6)
-    for k, (cx_, cz_, rx_, rz_) in enumerate(((892, 188, 30, 10), (936, 198, 36, 12), (982, 196, 34, 11), (1012, 186, 22, 8), (958, 205, 26, 9))):
-        rock(gsp2 if k % 2 else gsp, (cx_, 42 + k % 2 * 3, cz_), (rx_, rx_ * 0.55, rz_), seed=1410 + k, jag=0.16, p=2.3)
+    # (job 6, the review's second round: three flat pads on a Y read as stacked plates, the frame's strongest shape; the
+    # third: five smooth lens pads, and its crown over the anchored frigates' berth at phone M and on desktop) a stone
+    # pine on the right dunes, clear of the frigates at every pan: a tall bare trunk forking into upturned limbs (the
+    # candelabra), a broad flat-topped umbrella of needle tufts, dense in the middle and broken at the rim with sky
+    # between them, the dark value only under it, its top a lit mid green
+    _stone_pine(pt, 1330, 46, gz(1330, 46) - 4.0, 176, seed=1401)
     zh = gz(800, 96) - 0.6
     win, chim = kit.timber_house(pt, 800, 96, zh, 46, 24, 18, 14, 22, plaster=SF["plaster"], timber=SF["plaster"], roof=SF["tile"],
                                  base=SF["stone_dk"], dark=SF["dark"], yaw=-14, jetty=0.0, chimney=SF["stone_dk"], seed=5, courses=2)
@@ -501,33 +632,41 @@ def sf_mid(st, P):
     for x0, x1 in zip(posts, posts[1:]):
         gfe.capsule((x0, 60, gz(x0, 60) + 7.0), (x1, 60, gz(x1, 60) + 7.0), 0.7)
     # 4. nets drying on poles and a boat pulled up on the right dunes
-    zn = gz(1240, 80) - 40.0
-    for x in (1200, 1240, 1280):
+    zn = gz(1080, 80) - 40.0                               # (job 6: left of the right cypress; the stone pine stands here now)
+    for x in (1040, 1080, 1120):
         gfe.capsule((x, 80, gz(x, 80) - 2.0), (x, 80, 70 + zn), 1.0)
-    gn = pt.g(SF["wood_lt"], outline=0.3)
-    gn.slab([(1200, 68 + zn), (1240, 66 + zn), (1240, 52 + zn), (1200, 56 + zn)], 79, 0.6)
-    gn.slab([(1240, 66 + zn), (1280, 69 + zn), (1280, 55 + zn), (1240, 52 + zn)], 79, 0.6)
+    # (the round-3 check: two flat panels on poles read as a signboard) the nets hang from a line between the poles in
+    # sagging folds, their lower edges uneven, a paler hemp colour
+    gn = pt.g(mixc(SF["wood_lt"], SF["dune"], 0.45), outline=0.3)
+    for (xa_, xb_, za, zb) in ((1040, 1080, 68, 66), (1080, 1120, 66, 69)):
+        top_ = [(xa_ + (xb_ - xa_) * t, za + (zb - za) * t - 3.0 * math.sin(math.pi * t) + zn) for t in (0, 0.25, 0.5, 0.75, 1)]
+        bot_ = [(xa_ + (xb_ - xa_) * t, za - 12 + (zb - za) * t - 7.5 * math.sin(math.pi * t) - (1.6 if j % 2 else 0.0) + zn)
+                for j, t in enumerate((1, 0.8, 0.6, 0.4, 0.2, 0))]
+        gn.slab(top_ + bot_, 79, 0.6)
     fauna.rowboat(hull="#6A5642", inner="#4A3B2E")(kit.StaticRig(pt, (1330, 56, gz(1330, 56) - 1.0), s=2.2))
     # hedges along the field edges (job 6: each one continuous mass with an uneven top, of overlapping long lobes of
     # their own lengths, in place of a row of round beads at even steps; the houses in the far hamlet share the fort's
     # grid, -8 degrees, as a street does)
-    # (job 6, the review: the long lobes still read as green pills) each hedge a band of rough clumps of their own sizes,
-    # its top edge broken, a taller clump standing out of it here and there, a field gate's gap in the longer ones
-    gh, gh2 = pt.g(SF["grass_dk"], outline=0.0), pt.g(SF["hedge"], outline=0.0)     # (no line round each clump: one band)
+    # (job 6, the review: lobes and clumps in a line still read as pills and beads) each hedge one band: a flat-sided
+    # mass whose top edge wanders and breaks (a taller bush standing out of it here and there), its foot in shade, a
+    # field gate's gap in the longer ones
+    gh, gh2 = pt.g(SF["hedge"], outline=0.4), pt.g(mixc(SF["grass_dk"], SF["dark"], 0.25), outline=0.0, highlight=False)
     rh = random.Random(5931)
     for hk, (x0, x1, y) in enumerate(((60, 200, 134), (260, 420, 140), (700, 860, 136), (1000, 1120, 138))):
         gate = x0 + (x1 - x0) * rh.uniform(0.3, 0.7) if x1 - x0 > 140 else None
-        x = x0
-        while x < x1:
-            if gate is not None and gate - 5 < x < gate + 5:
-                x = gate + 5
-                continue
-            r_ = rh.uniform(4.2, 7.4)
-            hh = rh.uniform(5.5, 9.5) * (1.5 if rh.random() < 0.12 else 1.0)
-            zz = gz(x, y) - 1.0
-            rock(gh if rh.random() < 0.7 else gh2, (x, y + rh.uniform(-2.5, 2.5), zz + hh * 0.5), (r_, 5.6, hh * 0.62), seed=5931 + hk * 100 + int(x),
-                 jag=0.22, p=2.0)
-            x += r_ * rh.uniform(0.9, 1.4)
+        runs = [(x0, gate - 5), (gate + 5, x1)] if gate is not None else [(x0, x1)]
+        for (ra, rb) in runs:
+            n = max(3, int((rb - ra) / 3.0))
+            xs = [ra + (rb - ra) * i / n for i in range(n + 1)]
+            ph, tall = rh.uniform(0, 6.28), rh.uniform(ra + 10, rb - 10)
+            top = [gz(x, y) - 1.0 + 8.0 + 1.6 * math.sin(x * 0.21 + ph) + 1.0 * math.sin(x * 0.53 + ph * 2) + 5.0 * max(0.0, 1.0 - abs(x - tall) / 7.0)
+                   for x in xs]
+            top[0] -= 2.4
+            top[-1] -= 2.4
+            pts = [(xs[0], gz(xs[0], y) - 3.0), (xs[-1], gz(xs[-1], y) - 3.0)] + [(x, z) for x, z in zip(reversed(xs), reversed(top))]
+            gh.slab(pts, y, 7.0)
+            foot = [(xs[0], gz(xs[0], y) - 3.0), (xs[-1], gz(xs[-1], y) - 3.0)] + [(x, gz(x, y) + 2.2) for x in reversed(xs)]
+            gh2.slab(foot, y - 3.6, 0.6)                   # the shade at its foot
     pt.flush(st)
 
 
@@ -546,19 +685,18 @@ def sf_props():
     plist = [
         Prop("flag", "far", fauna.flag_frames(colour="#2E5E4E", stripe="#E6DCC2", length=18, width=11, pole=30), [{f"f{f}": {"show": True}} for f in range(4)],
              (26, 46, 2), fl[1]),
-        Prop("shipA", "far", fauna.frigate(size=0.9), [{}], (100, 70, 3), a_y),
-        Prop("shipB", "far", fauna.frigate(size=0.6, hull="#55463A"), [{}], (70, 48, 3), b_y),
+        Prop("shipA", "far", fauna.frigate(size=0.9, furled=True), [{}], (100, 70, 3), a_y),
+        Prop("shipB", "far", fauna.frigate(size=0.6, hull="#55463A", furled=True), [{}], (70, 48, 3), b_y),
         Prop("sloop", "far", fauna.sloop(size=0.7), [{}], (50, 36, 3), sl[1]),
         Prop("gull", "mid", gull, [fauna.bird_v_pose(f) for f in range(5)], (40, 24, 24), ring[0][2]),
     ]
     sprites = [
         {"kind": "loop", "layer": "far", "frames": [f"flag_{i}" for i in range(4)], "fps": 5, "at": fl},
-        # the ships sail the open water between the fort and the lighthouse (they would pass in front of the
-        # strip's fort elsewhere): they fade in behind the fort and out behind the cliffs
-        {"kind": "path", "layer": "far", "fps": 1, "periodS": 200,
-         "keys": [[0, 700, a_y, 0], [8, 718, a_y, 1], [150, 1040, a_y, 1], [158, 1058, a_y, 0], [200, 1058, a_y, 0]], "group": [{"frames": ["shipA_0"]}]},
-        {"kind": "path", "layer": "far", "fps": 1, "periodS": 260,
-         "keys": [[0, 1110, b_y, 0], [10, 1094, b_y, 1], [210, 730, b_y, 1], [220, 714, b_y, 0], [260, 714, b_y, 0]], "group": [{"frames": ["shipB_0"]}]},
+        # (job 6, owner item 56: the headland grew, and the frigates' lanes ran over its grass; a sprite cannot pass
+        # behind it, and one fading in on open water is a ghost) the two frigates ride at anchor in the roads between
+        # the fort and the lighthouse, sails furled, on open water at their depths
+        {"kind": "bob", "layer": "far", "frames": ["shipA_0"], "at": [952, a_y], "amp": [0.0, 0.5], "periodS": 7, "tilt": 1.2},
+        {"kind": "bob", "layer": "far", "frames": ["shipB_0"], "at": [862, b_y], "amp": [0.0, 0.4], "periodS": 6, "tilt": 1.0},
         {"kind": "bob", "layer": "far", "frames": ["sloop_0"], "at": sl, "amp": [0.0, 0.8], "periodS": 5, "tilt": 2.0},
         {"kind": "path", "layer": "mid", "fps": 6, "periodS": 16, "keys": ring,
          "group": [{"frames": ["gull_4", "gull_0", "gull_1", "gull_2", "gull_3"]}, {"frames": ["gull_0", "gull_1", "gull_2", "gull_3", "gull_4"], "dx": -30, "dy": 12, "phase": 2}]},
@@ -602,9 +740,11 @@ def tc_back(st, P):
     sky's trade cumulus and the volcano's own tower are painted under this strip (skies.cove; job 6)."""
     hz = lambda c, t: mixc(c, P["skyBottom"], t)  # noqa: E731
     pt = Parts()
-    for x, rx, h, seed in ((-160, 160, 110, 1), (90, 110, 64, 2), (1120, 170, 120, 3), (1380, 120, 70, 4), (600, 90, 40, 5), (900, 60, 24, 6)):
-        kit.faceted_island(pt, hz(TC["jungle"], 0.4), x, 1500, TC_SEA_Z - 6, rx, rx * 0.5, h, ridges=4, seed=seed, rings=5, segs=14, outline=0.0,
-                           k=(1.06, 1.0, 0.9))
+    # (job 6, the review's second round: a faceted cone over the left hills read as a low-poly asset) soft, rounded far
+    # islands, the haze taking their detail
+    for x, rx, h, seed in ((-160, 160, 96, 1), (90, 110, 58, 2), (1120, 170, 104, 3), (1380, 120, 64, 4), (600, 90, 36, 5), (900, 60, 22, 6)):
+        kit.green_mountain(pt, hz(TC["jungle"], 0.42), hz(TC["jungle_dk"], 0.42), hz(TC["rock"], 0.42), x, 1500, TC_SEA_Z - 6, rx, h, seed=seed,
+                           squash=0.5, ravines=0, outcrops=0, segs=24, outline=0.0, dome=True)
     pt.flush(st)
 
 
@@ -627,13 +767,13 @@ def tc_far(st, P):
     masses = []
     # (the review's second round: the small left hill a cone strung with pills) two humps with a saddle between them; the
     # volcano's upper third bare scree and old lava, the forest starting below it; every ravine a cleft cut in the slope
-    for (x, y, rx, h, seed, col, crater, trees) in ((-150, 520, 210, 100, 11, TC["jungle"], 0.0, 40), (24, 470, 104, 62, 12, TC["jungle_dk"], 0.0, 22),
-                                                     (122, 492, 80, 42, 16, TC["jungle_dk"], 0.0, 12),
+    for (x, y, rx, h, seed, col, crater, trees) in ((-196, 530, 172, 104, 11, TC["jungle"], 0.0, 40), (-86, 552, 122, 72, 17, TC["jungle"], 0.0, 20),
+                                                     (24, 470, 104, 62, 12, TC["jungle_dk"], 0.0, 22), (122, 492, 80, 42, 16, TC["jungle_dk"], 0.0, 12),
                                                      (1210, 560, 262, 206, 13, TC["jungle"], 1.0, 70), (1080, 520, 160, 112, 15, TC["jungle_dk"], 0.0, 30),
                                                      (1440, 480, 116, 80, 14, TC["jungle_dk"], 0.0, 18)):
-        g_, _ = kit.green_mountain(pt, col, TC["jungle_dk"] if col != TC["jungle_dk"] else 0x355A35, TC["rock"], x, y, TC_SEA_Z, rx, h, seed=seed,
+        g_, _ = kit.green_mountain(pt, col, TC["jungle_dk"] if col != TC["jungle_dk"] else 0x355A35, TC["rock_dk"], x, y, TC_SEA_Z, rx, h, seed=seed,
                                    squash=0.55, crater=crater, ravines=4 if rx > 150 else 2, outcrops=3 if rx > 150 else 1,
-                                   bare=0.6 if crater else 0.0, bare_color=0x8A7C6A, lava_color=0x4E4642)
+                                   bare=0.6 if crater else 0.0, bare_color=0x8A7C6A, lava_color=0x4E4642, dome=not crater)
         masses.append(g_)
     gi = kit.Ground(*{id(g): g for g in masses}.values()).z
     # the forest canopy: crowns in clusters over all the islands' slopes, each on the highest surface under it
@@ -641,12 +781,19 @@ def tc_far(st, P):
     # (the review's second round: flat round crowns strung along the contours read as pills) groves of rough crowns of
     # their own sizes, taller than wide and sunk into the slope, close enough to merge into canopy; none on the volcano's
     # bare summit
-    for i, (x, y) in enumerate(kit.scatter(-260, 1460, 380, 520, 120, seed=101, clusters=16, gap=6, spread=22)):
-        z = gi(x, y)
-        r_ = rcn.uniform(4.5, 9.0)
-        if z is None or z < TC_SEA_Z + 3 or TC_HEAD - 280 < x < TC_HEAD + 280 or (1000 < x < 1420 and z > TC_SEA_Z + 0.6 * 206 - 6):
+    # groves: a few crowns crowded together into one irregular mass, open slope between the groves
+    gb3 = pt.g(mixc(TC["jungle"], TC["jungle_lt"], 0.75), outline=0.0)
+    for i, (cx_, cy_) in enumerate(kit.scatter(-260, 1460, 400, 530, 40, seed=101, clusters=40, gap=26)):
+        zc = gi(cx_, cy_)
+        if zc is None or zc < TC_SEA_Z + 6 or TC_HEAD - 290 < cx_ < TC_HEAD + 290 or (1000 < cx_ < 1420 and zc > TC_SEA_Z + 0.6 * 206 - 10):
             continue
-        rock(gb if (i % 3) else gb2, (x, y, z - r_ * 0.25), (r_, r_ * 0.8, r_ * 0.95), seed=100 + i, jag=0.2, p=2.0)
+        for j in range(rcn.randint(5, 9)):
+            x, y = cx_ + rcn.gauss(0.0, 9.0), cy_ + rcn.gauss(0.0, 6.0)
+            z = gi(x, y)
+            r_ = rcn.uniform(4.5, 8.5)
+            if z is None or z < TC_SEA_Z + 3:
+                continue
+            rock((gb, gb2, gb3)[(i + j) % 3], (x, y, z - r_ * 0.3), (r_, r_ * 0.8, r_ * 0.9), seed=1000 + i * 16 + j, jag=0.22, p=2.0)
     # palms standing out of the forest on the left hills' crests (the cove's own trees on its skyline)
     gpf_, gpf2_, gpt_ = pt.g(TC["frond"], outline=0.3), pt.g(TC["frond_dk"], outline=0.3), pt.g(TC["trunk"], outline=0.3)
     for i, (x, y, h_) in enumerate(((-188, 500, 50), (-120, 512, 42), (36, 462, 40), (84, 478, 34))):
@@ -676,7 +823,9 @@ def tc_far_paint(arr, f, depth, normals):
     X, Y, Z = depth[..., 0], depth[..., 1], depth[..., 2]
     c = arr[..., :3]
     sat = (c.max(-1) - c.min(-1)) / np.maximum(c.max(-1), 1e-4)
-    m = ((np.abs(X - TC_HEAD) < 290) & (Y > 270) & (Y < 400) & (Z > TC_SEA_Z - 14) & (Z < TC_HEAD_Z - 1.0) & (sat < 0.16) & (depth[..., 3] > 0.5))
+    m = ((np.abs(X - TC_HEAD) < 290) & (Y > 270) & (Y < 400) & (Z > TC_SEA_Z - 14) & (Z < TC_HEAD_Z - 1.0) & (sat < 0.16) & (depth[..., 3] > 0.5)
+         & ((c.max(-1) < 0.55) | (Z > TC_SEA_Z + 12)))   # (not the surf: the foam keeps its white; the rock above it all darkens, so the
+                                                         # recess over a broken column stays rock, not a pale slot)
     arr = arr.copy()
     arr[..., :3] = np.where(m[..., None], c * 0.58, c)
     # the land: the volcano's lee and the low hills on the left in shade, the fort's islet in the sun
@@ -739,8 +888,8 @@ def _tc_fort(pt, st, rnd, cx):
     # (the review's second round: the islet read as a box) the cliff full height only under the fort; at its left end the
     # columns step down to the sea as a causeway, on two lower masses
     kx = cx - 62                                         # the sea cave's mouth
-    rk = kit.faceted_mesa(pt, basalt_dk, zig(cx - 214, kx - 24, 292, 386, 5, 8, 201), TC_SEA_Z - 12, TC_SEA_Z + 10, inset=12, seed=21, jag=2.0, k=kk)
-    rk += kit.faceted_mesa(pt, basalt_dk, zig(kx + 24, cx + 214, 292, 386, 5, 8, 205), TC_SEA_Z - 12, TC_SEA_Z + 10, inset=12, seed=25, jag=2.0, k=kk)
+    rk = kit.faceted_mesa(pt, basalt_dk, zig(cx - 214, kx - 30, 292, 386, 5, 8, 201), TC_SEA_Z - 12, TC_SEA_Z + 10, inset=12, seed=21, jag=2.0, k=kk)
+    rk += kit.faceted_mesa(pt, basalt_dk, zig(kx + 30, cx + 214, 292, 386, 5, 8, 205), TC_SEA_Z - 12, TC_SEA_Z + 10, inset=12, seed=25, jag=2.0, k=kk)
     rk += kit.faceted_mesa(pt, basalt, zig(cx - 170, cx + 196, 302, 392, 12, 11, 202), TC_SEA_Z - 12, fz, inset=10, tiers=[(TC_SEA_Z + 30, 2), (fz - 40, 6)],
                            seed=20, jag=3.0, k=kk, highlight=False)
     rk += kit.faceted_mesa(pt, basalt_dk, zig(cx - 262, cx - 214, 306, 372, 3, 7, 203), TC_SEA_Z - 12, TC_SEA_Z + 22, inset=6, seed=22, jag=2.0, k=kk,
@@ -753,7 +902,10 @@ def _tc_fort(pt, st, rnd, cx):
     # the columns: some of twice the girth, a causeway stepping down at the left end with the surf on its steps, columns
     # fallen at the foot, the run open over the sea cave's mouth
     kit.basalt_columns(pt, 0x211F1E, cx - 262, cx + 192, 300, TC_SEA_Z, fz - 2, seed=210, r=6.2, stumps=9, ledges=((0.38, 0.5), (0.66, 0.84)),
-                       steps=("left", 0.22), doubled=0.16, color2=0x272422, fallen=4, gaps=[(kx - 19, kx + 19, TC_SEA_Z + 25)])
+                       steps=("left", 0.22), doubled=0.16, color2=0x272422, fallen=4, gaps=[(kx - 24, kx + 24, TC_SEA_Z + 43)])
+    # the right buttress's face in columns too, stepping down toward the jetty (it read as a plain block)
+    kit.basalt_columns(pt, 0x211F1E, cx + 200, cx + 266, 309, TC_SEA_Z, TC_SEA_Z + 50, seed=211, r=5.6, stumps=2, ledges=(), steps=("right", 0.7),
+                       doubled=0.2, color2=0x272422, fallen=1)
     for (ox, ow) in ((-126, 40), (-30, 60), (104, 52)):                # an overhang: the top's lip standing out over the columns
         kit.faceted_box(pt, basalt_dk, (cx + ox, 294, fz - 4), (ow / 2, 6, 3.4), taper=0.9, k=kk, highlight=False)
     # the cap over the colonnade: rougher, darker rock, broken and uneven, plants in its cracks
@@ -781,11 +933,38 @@ def _tc_fort(pt, st, rnd, cx):
         x += L + rnd.uniform(2, 12)
     for (fx_, fw_, fz_) in ((cx - 256, 22, TC_SEA_Z + 1.0), (cx - 236, 18, TC_SEA_Z + 1.2), (cx - 214, 14, TC_SEA_Z + 1.0), (kx - 12, 26, TC_SEA_Z + 0.8),
                             (kx + 8, 16, TC_SEA_Z + 1.1)):                # foam breaking on the steps and in the cave's mouth
-        gfo.capsule((fx_, 289, fz_), (fx_ + fw_, 290, fz_ + 0.4), 2.2, 1.4)
+        gfo.capsule((fx_, 287.6, fz_), (fx_ + fw_, 288.4, fz_ + 0.4), 2.2, 1.4)
     gd0 = pt.g(mixc(TC["dark"], 0x101014, 0.5), outline=0.0, highlight=False)
-    gd0.slab([(kx - 19, TC_SEA_Z - 1), (kx + 19, TC_SEA_Z - 1), (kx + 18, TC_SEA_Z + 13)]
-             + [(kx + 18 * math.cos(math.pi * k / 8), TC_SEA_Z + 13 + 11 * math.sin(math.pi * k / 8)) for k in range(1, 8)] + [(kx - 18, TC_SEA_Z + 13)],
-             296.6, 1.4)
+    # (the review's second round: the cave hid under the near lagoon at the game's framing) a tall mouth, its arch over
+    # the lagoon's band, the surf running into it
+    # (the review's third round: a perfect semicircle with an even lighter ring read as a masonry tunnel's portal) the
+    # mouth's edge broken rock: its radius wanders, a block fallen from its crown leaves a notch, and its lip takes the
+    # sun on the left and falls into shade on the right
+    rr_ = random.Random(733)
+    n_ = 16
+    inner, outer = [], []
+    for k in range(n_ + 1):
+        a_ = math.pi * k / n_
+        ji = rr_.uniform(-1.6, 1.6) if 0 < k < n_ else 0.0
+        ji += 3.2 if k in (7, 8) else 0.0                # the notch where a block fell from the crown
+        jo = max(rr_.uniform(-3.0, 3.0), ji - 2.0) if 0 < k < n_ else 0.0     # (the lip never thinner than about 3)
+        inner.append((kx + (23 + ji) * math.cos(a_), TC_SEA_Z + 26 + (16 + ji) * math.sin(a_)))
+        outer.append((kx + (28 + jo) * math.cos(a_), TC_SEA_Z + 26 + (20 + jo) * math.sin(a_)))
+    gd0.slab([(kx - 24, TC_SEA_Z - 1), (kx + 24, TC_SEA_Z - 1), (kx + 23, TC_SEA_Z + 26)] + inner[1:-1] + [(kx - 23, TC_SEA_Z + 26)],
+             290.4, 1.4)                                   # (in front of the cliff's battered foot, which hid it at 296.6)
+    # its lip: the arch's rock round the black mouth, its sunward inner edge lit; the surf running in, a white line
+    # inside the mouth and spray at its sides (dark on dark read as nothing at the game's scale)
+    h_ = n_ // 2
+    for (k0, k1, col_, xo, xi) in ((0, h_ + 1, 0x47433D, kx + 28, kx + 23), (h_, n_ + 1, 0x5A554E, kx - 29.5, kx - 23)):
+        seg_o, seg_i = outer[k0:k1], inner[k0:k1]
+        foot = [(xo, TC_SEA_Z - 1)] if k0 == 0 else []
+        tail = [(xo, TC_SEA_Z - 1), (xi, TC_SEA_Z - 1)] if k1 == n_ + 1 else []
+        head = [(xi, TC_SEA_Z - 1)] if k0 == 0 else []
+        pt.g(col_, outline=0.3).slab(foot + seg_o + tail + list(reversed(seg_i)) + head, 289.6, 1.2)
+    glit_ = pt.g(0x7A746C, outline=0.0, highlight=False)
+    glit_.slab([(kx + 23, TC_SEA_Z), (kx + 25.5, TC_SEA_Z), (kx + 25.5, TC_SEA_Z + 26), (kx + 23, TC_SEA_Z + 26)], 289.2, 0.8)
+    for (fx_, fz_, fw_) in ((kx - 18, TC_SEA_Z + 2.2, 34), (kx - 10, TC_SEA_Z + 5.6, 18), (kx - 27, TC_SEA_Z + 1.4, 8), (kx + 21, TC_SEA_Z + 1.6, 9)):
+        gfo.capsule((fx_, 289.0, fz_), (fx_ + fw_, 289.0, fz_ + 0.3), 1.6, 1.0)
     # the face (job 6): bedding planes as broken darker bands across it, vertical joints, ledges with growth, and the rock
     # wet and dark where the surf meets it
     # (the roll-out: the basalt's columns are its joints now; the drawn bedding planes and joints read as dashes on them.
@@ -842,11 +1021,14 @@ def _tc_fort(pt, st, rnd, cx):
         cyl(gf, (x, 300, fz + 58), (x, 300, fz + 76), 7.6, bevel=0.6, segs=14)
         gf.lathe([(0.01, 0), (9.4, 0), (0.01, 10)], (x, 300, fz + 76), (x, 300, fz + 86), segs=14)
         box(gd, (x, 292, fz + 66), (2.0, 0.6, 4.2), p=4, cuts=1)
-    # the watchtower, its top broken
+    # the watchtower (the review's second round: its broken top was four rounded pots, its window a dark round mouth
+    # under the passing parrots): square merlons with crenels round its top, as on the curtain wall, one broken off; a
+    # tall narrow arrow slit for a window
     kit.faceted_box(pt, TC["fort"], (cx + 28, 352, fz + 66), (22, 18, 46), taper=0.96, outline=0.5)
-    for dx, h in ((-16, 11), (-4, 5), (9, 14), (17, 7)):
-        box(gf2, (cx + 28 + dx, 352, fz + 112 + h / 2), (5, 18, h / 2), p=5, cuts=1)
-    box(gd, (cx + 28, 333.4, fz + 74), (5, 0.6, 9), p=4, cuts=1)
+    for (dx, dy) in ((-17, -15), (-5, -15), (7, -15), (-17, 15), (-5, 15), (7, 15), (17, 15), (-19, 0), (19, 0)):
+        box(gf2, (cx + 28 + dx, 352 + dy, fz + 115), (3.2, 2.6, 3.2), p=14, cuts=1)
+    box(gf2, (cx + 28 + 17, 352 - 15, fz + 113.4), (3.2, 2.6, 1.6), p=14, cuts=1)          # the broken one
+    box(gd, (cx + 28, 333.4, fz + 76), (1.3, 0.6, 7.5), p=14, cuts=1)
     st.light((cx + 28, 333, fz + 60), 5)
     # the black flag on the tower (job 6: the cove is a pirates' hold)
     pt.g(TC["wood"], outline=0.3).capsule((cx + 42, 344, fz + 110), (cx + 42, 344, fz + 150), 0.9)
@@ -905,12 +1087,16 @@ def tc_mid(st, P):
     gfe, gfe2 = pt.g(TC["jungle"], outline=0.4), pt.g(TC["jungle_lt"], outline=0.4)
     kit.creeper(pt.g(TC["grape"], outline=0.3), pt.g(TC["glory"], outline=0.3), -250, 1450, 84, lambda x_, y_: None if 820 < x_ < 1060 else G.z(x_, y_),
                 seed=1001, dens=0.42, h=(1.6, 3.6), dy=6.0)
+    # (the review's third round: the last round bushes, by the chest, read as balls) the clumps are short runs of the
+    # same creeping mats, denser where they gather
+    ggr, ggl = pt.g(TC["grape"], outline=0.3), pt.g(TC["glory"], outline=0.3)
     for i, (x, y) in enumerate(kit.scatter(-250, 1450, 66, 96, 30, seed=1000, clusters=8, gap=14)):   # (job 6: in clumps, on the sand)
         z = G.z(x, y)
         r_ = rnd.uniform(9, 15)
         if 820 < x < 1060 or z is None or i % 3:
             continue
-        kit.round_bush(gfe if i % 2 else gfe2, x, y, r_ * rnd.uniform(0.6, 1.2), seed=1000 + i, z=z - 3, flat=0.62)
+        L_ = r_ * rnd.uniform(0.6, 1.2) * 1.6
+        kit.creeper(ggr if i % 2 else ggl, gfe2 if i % 2 else gfe, x - L_, x + L_, y, G.z, seed=1000 + i, dens=0.9, h=(1.8, 3.8), dy=4.0)
     # palms (two crowns sway as props; their trunks are here)
     gpf, gpf2, gpt = pt.g(TC["frond"], outline=0.5), pt.g(TC["frond_dk"], outline=0.5), pt.g(TC["trunk"], outline=0.5)
     # (job 5: clusters of different heights and leans, and one huge near palm over the lane on the left, in place of seven
@@ -958,8 +1144,8 @@ def tc_mid(st, P):
     rock(gro_, (1388, 44, 44), (34, 24, 30), seed=192, jag=0.2, p=2.4)
     rock(gro_, (1456, 58, 78), (26, 20, 26), seed=193, jag=0.2, p=2.4)
     Go_ = kit.Ground(gro_, gro2_)
-    for k, (x_, y_) in enumerate(((1404, 52), (1436, 56), (1460, 62))):
-        kit.round_bush(gfe if k % 2 else gfe2, x_, y_, rnd.uniform(10, 14), seed=1900 + k, z=Go_.at(x_, y_, 80.0) - 4, flat=0.75)
+    for k, (x_, y_) in enumerate(((1404, 52), (1436, 56), (1460, 62))):   # (the review's third round: ferns in its cracks, not balls)
+        _fern(gfe, gfe2, x_, y_, Go_.at(x_, y_, 80.0) - 1.5, rnd.uniform(10, 14) * 1.3, 5 + k % 2, 1900 + k, droop=1.6)
     kit.palm(gpf, gpf2, gpt, 1418, 58, 184, lean=-0.36, seed=195, z=Go_.at(1418, 58, 90.0) - 4, gt2=pt.g(TC["ring"], outline=0.0),
              gdead=pt.g(TC["dead"], outline=0.4), gnut=pt.g(TC["nut"], outline=0.4))
     # the beached rowboat, barrels and crates, the open treasure chest
@@ -1067,7 +1253,9 @@ def tc_props():
     fx = TC_HEAD
     # (the review's second round: two birds held over the gate read as eyebrows over a mouth) round the watchtower, over
     # the walls' top, off the gate's axis
-    ring = [[i * 2, round(fx + 40 + 92 * math.cos(math.pi * i / 4)), round(-304 + 14 * math.sin(math.pi * i / 4)), 1] for i in range(9)]
+    # (its second round: across the watchtower's face they still made a face of its window) left of the tower, above
+    # the merlons and the walls, against the sky
+    ring = [[i * 2, round(fx - 52 + 54 * math.cos(math.pi * i / 4)), round(-342 + 10 * math.sin(math.pi * i / 4)), 1] for i in range(9)]
     plist = [Prop("sloop", "far", fauna.sloop(size=1.3), [{}], (100, 70, 8), sloop_at[1]),
              Prop("parrot", "far", parrot, [fauna.bird_v_pose(f) for f in range(5)], (36, 22, 22), ring[0][2])]
     sprites = [

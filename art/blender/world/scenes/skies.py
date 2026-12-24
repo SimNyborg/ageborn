@@ -138,20 +138,29 @@ def iron(arr, f):
     sky = sp.Sky(f, sun=(-0.7, 0.5, 0.5))
     for (x, y, w, h, seed) in ((-120, -214, 520, 16, 1), (420, -210, 600, 14, 2), (980, -216, 560, 18, 3), (1380, -212, 300, 12, 4)):
         sky.wisp(x, y, w, h, (0xEDE4D2, 0xE4DACA, 0xD8CEBE), seed=70 + seed, n=3)
-    sun = (190, -384, 22)
+    # (job 6, the review's second round: a clean disc in a clear patch) the sun low behind the lowest bank's thin edge,
+    # glowing through it: the bank thinned over it, not cleared
+    sun = (196, -397, 20)
     sky.disc(sun[0], sun[1], sun[2], 0xF8F0DE, halo=1.8, halo_color=0xF2E6CE, halo_alpha=0.2)
-    thin = (sun[0], sun[1], 150)
+    thin = (sun[0], sun[1], 110)
     # the lower, thinner banks
     for (x, y, w, h, seed) in ((40, -296, 380, 12, 11), (560, -304, 460, 14, 12), (1080, -290, 520, 18, 13), (1420, -310, 300, 14, 14)):
         sky.wisp(x, y, w, h, (0xE0D6C6, 0xD2C8B8, 0xC4BAAC), seed=90 + seed, n=4, torn=0.35)
     # the canopy: torn layers, thin over the sun, thicker and darker downwind (t: how far downwind)
+    # (the review's second round: every bank ended in the same cigar tip) their ends torn into ragged strands; one bank
+    # (over the middle of the valley) broken up into streaks
     for (x, y, w, h, seed, t) in ((150, -404, 520, 22, 21, 0.0), (520, -446, 640, 40, 22, 0.3), (980, -420, 560, 54, 23, 0.6),
                                   (1340, -438, 460, 70, 24, 0.9), (360, -470, 700, 30, 25, 0.2), (860, -500, 820, 58, 26, 0.55),
-                                  (1300, -520, 560, 66, 27, 0.85), (700, -390, 380, 18, 28, 0.4)):
+                                  (1300, -520, 560, 66, 27, 0.85)):
         lit = sp.mixhex(0xE6DCCA, 0xC6BAAA, t)
         body = sp.mixhex(0xD4C8B6, 0xA89C8E, t)
         shade = sp.mixhex(0xC2B6A6, 0x8E8276, t)
-        sky.wisp(x, y, w, h, (lit, body, shade), seed=100 + seed, n=5, torn=0.45 - 0.2 * t, thin_at=thin)
+        sky.wisp(x, y, w, h, (lit, body, shade), seed=100 + seed, n=5, torn=0.45 - 0.2 * t, thin_at=thin, fray=0.75,
+                 thin_min=0.62 if seed == 21 else 0.35)
+    t = 0.4
+    tones = (sp.mixhex(0xE6DCCA, 0xC6BAAA, t), sp.mixhex(0xD4C8B6, 0xA89C8E, t), sp.mixhex(0xC2B6A6, 0x8E8276, t))
+    for k, (dx, dy, w, h) in enumerate(((-120, -6, 230, 5.0), (-30, 2, 190, 4.0), (60, -1, 250, 5.5), (150, 7, 150, 3.5), (-60, 11, 120, 3.0))):
+        sky.wisp(700 + dx, -390 + dy, w, h, tones, seed=128 + k, n=2, fray=0.9)
     return sp.over_under(arr, sky.buf)
 
 
@@ -168,4 +177,51 @@ def coast(arr, f):
     cu(sky, 90, -304, 240, 72, [(-0.3, 1.0, 0.3), (0.25, 0.72, 0.26)], 35, TONES_MID, lean=0.07)
     cu(sky, 1120, -350, 420, 196, [(-0.25, 1.0, 0.28), (0.18, 0.8, 0.24), (0.6, 0.5, 0.16)], 36, TONES_NEAR, lean=0.08, r_top=0.12, r_bot=0.21,
        height_k=0.7)
+    return sp.over_under(arr, sky.buf)
+
+
+# -- the Future (job 6, the review's first round: a band of identical round puffs behind every Future skyline read as a
+# bead row in the sky; bare sun discs at the top edge) --------------------------------------------------------------
+SPIRE_STREAK = (0xF4E6EE, 0xE6D6E2, 0xD2C0D4)
+SPIRE_FAR = (0xF2E6EE, 0xE4D6E2, 0xD0C2D6, 0xC4B6CC)
+SPIRE_DUSK = (0xD8BED2, 0x9A8CB2, 0x81749C, 0x73678E)   # (lit rim, body, shade, under) of the dusky cloud behind the arch
+
+
+def spire(arr, f):
+    """Spire City at a lilac dusk, the low sun off the left edge: long high streaks lit pink-white on their sunward
+    ends, thinning to the right; one low distant bank over the river mouth, flat-based. (job 6, the review: the white
+    arch stood on pale lilac, a thin line with nothing behind it) a dusky cloud stands low behind the arch, its body in
+    the shade of the low sun, a deep lilac-grey lit pink only along its sunward rim: the white arch on it is the frame's
+    strongest contrast."""
+    sky = sp.Sky(f, sun=(-0.8, 0.5, 0.33))
+    for (x, y, w, h, seed, fray) in ((-120, -470, 420, 7, 61, 0.8), (380, -520, 300, 5, 62, 0.9), (860, -455, 520, 8, 63, 0.75),
+                                     (1260, -505, 340, 6, 64, 0.85), (150, -392, 260, 4, 65, 0.9), (1080, -380, 300, 5, 66, 0.9)):
+        sky.wisp(x, y, w, h, SPIRE_STREAK, seed=seed, n=4, fray=fray)
+    cu(sky, 1060, -236, 260, 46, [(-0.15, 1.0, 0.4), (0.35, 0.7, 0.3)], 67, SPIRE_FAR, lean=0.05)
+    lobes = sp.heap(488, -186, 480, 176, peaks=[(-0.32, 0.8, 0.24), (0.06, 1.0, 0.3), (0.44, 0.66, 0.22)], seed=68, lean=0.06, r_top=0.12,
+                    r_bot=0.22, density=0.62)
+    sp.paint_heap(sky, lobes, -186, -362, SPIRE_DUSK, height_k=0.7, v0=0.35)
+    sp.base_band(sky, 488, -186, 470, 14, SPIRE_DUSK[3], SPIRE_DUSK[2], seed=68)
+    return sp.over_under(arr, sky.buf)
+
+
+def skyway(arr, f):
+    """Skyway Metropolis under a clear noon: one big cumulus standing behind the arcology on the left, its shaded body
+    behind the terraces (the hero's lit stone against a cloud's shade), its lit tops above them; small far heaps over the
+    right-hand towers' gaps; streaks along the horizon."""
+    sky = sp.Sky(f, sun=(-0.6, 0.6, 0.53))
+    streaks(sky, -206, ((420, 240, 8, 71), (760, 200, 7, 72), (1180, 260, 9, 73), (1420, 180, 7, 74)))
+    cu(sky, 960, -244, 120, 30, [(0.0, 1.0, 0.5)], 75, TONES_FAR)
+    cu(sky, 1300, -250, 150, 36, [(-0.1, 1.0, 0.45)], 76, TONES_FAR)
+    cu(sky, 150, -226, 520, 270, [(-0.3, 1.0, 0.3), (0.15, 0.85, 0.26), (0.55, 0.55, 0.2)], 77, TONES_NEAR, lean=0.07, r_top=0.12, r_bot=0.22,
+       height_k=0.7)
+    return sp.over_under(arr, sky.buf)
+
+
+def gardens(arr, f):
+    """Terraformed Gardens in a warm afternoon haze: flat warm streaks low over the hills, one soft far bank over the
+    lake's gap; the sun off the frame on the left."""
+    sky = sp.Sky(f, sun=(-0.6, 0.6, 0.53))
+    streaks(sky, -214, ((-140, 300, 9, 81), (420, 260, 8, 82), (820, 220, 7, 83), (1260, 300, 9, 84)), tones=warm(STREAK, 0.4))
+    cu(sky, 560, -232, 200, 40, [(-0.1, 1.0, 0.45), (0.35, 0.7, 0.3)], 85, warm(TONES_FAR, 0.3))
     return sp.over_under(arr, sky.buf)
