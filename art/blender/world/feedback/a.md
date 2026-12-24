@@ -91,3 +91,15 @@ Nits (fold in, no re-review):
 - The white houses inside the walls read as rows of white beads at phone 1x. Pack them, give them shadow sides, and vary their sizes.
 - The citadel's platform is still a box (your own note).
 - Your report's question 1: carry a local copy of the wooden horse in bronze.py, with a carved head, a plank mane and a sledge on four big solid wheels, and file a request. That is the brief's route for kit needs.
+
+## stone.classic round 2: PASS
+
+All three items and the nits are in. At phone 1x the crag reads as rock in the spur: beds that dip and wave, a ragged top with the stream's notch, scree under both ends. The stream comes down its cleft from the pines into the fall, the pool and the brook. The bent plume streams downwind under the HUD bar at phone L, M and R and in the Lite battle. The old summit's shoulder, the lava channel and the forest's stands give the volcano its own shape.
+
+Optional, no re-review: the grey boulders on the spur's turf read as smooth balls at 2x. Sink them a little deeper and give each a contact shadow.
+
+## bronze.classic round 2: PASS
+
+All four items are in. The dark volcano massif now stands behind the acropolis at phone L, M and R, in the Lite battle and on the desktop, so the white colonnade carries the frame's strongest contrast, with no tangent. The cone has its breach, lava channel and clefts. The great olive is one merged crown on its split trunk, and the grove stands in loose groups. The village's blocks are crisp.
+
+Optional, no re-review: the great olive's crown could be a step more silver-grey and more open at its edge, as olives are. The procession on the stair and the swallows are still welcome if a later pass has time.
