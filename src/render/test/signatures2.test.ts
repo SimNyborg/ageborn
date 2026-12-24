@@ -86,7 +86,7 @@ describe('drop 2 in the mapper: Burn', () => {
     const m = mapper();
     const first = run(m, [ev('statusApplied', { id: 2, kind: 'burn', ms: 3000, frozen: false })]);
     expect(fxOf(first, 'fx.burn_tick')).toHaveLength(1);
-    expect(sounds(first)).toContain('fuse_hiss');
+    expect(sounds(first)).toContain('burn_ignite');
     expect(m.sig.burning.get(2)).toBe(T + 60);
     const renew = run(m, [ev('statusApplied', { id: 2, kind: 'burn', ms: 3000, frozen: false })], T + 20);
     expect(fxOf(renew, 'fx.burn_tick')).toEqual([]);
@@ -148,14 +148,18 @@ describe('drop 2 in the mapper: Backstep, Tunnel, Overrun, Rampage, Spotting', (
     expect(m.sig.tunnels.get(4)).toEqual({ phase: 'digging', tick: T });
     run(m, [ev('tunnel', { id: 4, phase: 'under' })], T + 20);
     expect(m.sig.tunnels.get(4)?.phase).toBe('under');
-    // the enemy's tunneler surfacing at my gate: the alert and a little shake; my own at theirs: no alert
+    // the enemy's tunneler surfacing at my gate: the cracks at full level and a little shake; my own at theirs: softer
+    // (AUDIO-2: its own warning, not the Heavy alert)
     const threat = run(m, [ev('tunnel', { id: 4, phase: 'surfacing' })], T + 60);
     const own = run(m, [ev('tunnel', { id: 5, phase: 'surfacing' })], T + 60);
-    expect(sounds(threat)).toContain('alert_heavy');
-    expect(sounds(own)).not.toContain('alert_heavy');
+    const crack = (out: ViewAction[]) => pick(out, 'sound').find((s) => s.id === 'surface_crack');
+    expect(crack(threat)?.volumeDb).toBeUndefined();
+    expect(crack(own)?.volumeDb).toBe(-6);
+    expect(sounds(threat)).not.toContain('alert_heavy');
     expect(pick(threat, 'trauma').length).toBeGreaterThan(0);
     const up = run(m, [ev('tunnel', { id: 4, phase: 'up' })], T + 90);
     expect(fxOf(up, 'fx.tunnel_burst')[0]?.opts?.['out']).toBe(1);
+    expect(sounds(up)).toEqual(['sapper_burst']);
     expect(m.sig.tunnels.get(4)?.phase).toBe('up');
   });
 

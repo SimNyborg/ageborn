@@ -112,11 +112,11 @@ const SFX_IDLE_CHECK_MS = 5000;
 
 /**
  * Effect sheets never let go of once loaded: the UI and its Amber and Dust (queue item 48), the shared battle sounds,
- * the match's, and the signature cues (`recorded.gen.ts`; a drop's mechanics play in every age). A signature sheet is
- * no boot sheet (`BOOT_SHEETS`): it loads when a battle on a drop's content warms it (`warmSignatures`) or on its
- * first cue, and only a drop's content plays its cues.
+ * the match's, and the signature cues (`recorded.gen.ts`, drops 1 and 2; a drop's mechanics play in every age). A
+ * signature sheet is no boot sheet (`BOOT_SHEETS`): it loads when a battle on a drop's content warms it
+ * (`warmSignatures`) or on its first cue, and only a drop's content plays its cues.
  */
-const KEPT_SHEETS: readonly string[] = ['ui', 'currency', 'battle', 'match', 'signatures'];
+const KEPT_SHEETS: readonly string[] = ['ui', 'currency', 'battle', 'match', 'signatures', 'signatures2'];
 
 /** The battle ambience loop's sound id (a loop window in the battle sheet, `SfxFileEntry.loop`). */
 export const AMBIENCE_ID = 'ambience_battle';
