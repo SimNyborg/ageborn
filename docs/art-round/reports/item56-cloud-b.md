@@ -289,6 +289,7 @@ screens. The stones are still rounded rectangles at close range (crisper than be
 | 1 | Misty Moor (`medieval.misty_moor`) | Art: item 56, Misty Moor: REVIEW round 1 fixes |
 | 1 | Viaduct Gorge (`industrial.viaduct_gorge`) | Art: item 56, Viaduct Gorge: REVIEW round 1 fixes |
 | 1 | Zeppelin Docks (`industrial.zeppelin_docks`) | Art: item 56, Zeppelin Docks: REVIEW round 1 fixes |
+| 1 (PASS, nits) | kingsmoat (the Medieval lane) | Art: item 56, kingsmoat: review round 1 nits |
 
 ### Castle Hills, REVIEW round 1 and 1b
 
@@ -458,3 +459,18 @@ limewashed, under slate or tile gables, some turned end on.
 
 **What is missing.** The bow in the first hangar is drawn whole in front of the dark hall rather than cut by the door
 plane, which reads right at game scale but not on close inspection.
+
+### kingsmoat, review round 1 (PASS, nits folded in)
+
+The additions draw from their own stream (`random.Random(5601)`), so the lane keeps its layout.
+
+- **Stones.** About one in fourteen is darker and about one in fourteen green with moss (more in the wet lowest course),
+  now and then a long through-stone of 64 to 84 lu crosses two lengths, and one stretch of the middle courses is a
+  patched repair: two thin courses of smaller, paler stones of their own widths.
+- **Turf.** Each patch is a clump of four to seven tufts of their own sizes and two greens, so its edge is broken.
+- **The bank.** A stake of the old palisade lies fallen along the bank (its butt end muddy, its broken end splintered),
+  and a path is worn down the bank to the stretch where the wall fell, where people climb down to the water. On a
+  phone the path shows between the deck cards.
+
+The seven other lanes are byte-identical to `../g0` (`cmp`). `kingsmoat.webp` is 39.2 KB (it was 38.1 KB). Proved on
+`medieval.classic`.

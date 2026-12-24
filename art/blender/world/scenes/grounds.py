@@ -175,15 +175,24 @@ def decor_kingsmoat(st, G, rnd, xa, xb):
     a culvert arch in it with a dark stain under its mouth, and one stretch where the top courses have fallen into the
     moat; reeds at the wall's foot in clumps, a few lily pads, the water's glints. Its own random stream."""
     q = random.Random(5600)
+    q2 = random.Random(5601)     # (item 56 review round 1 nits: the additions draw from their own stream)
     # the earthen bank: turf patches and the stakes of an old palisade
-    gtf = Geo()
+    # (item 56 review round 1 nit: the patches were smooth flat ovals) each patch a clump of tufts of their own sizes,
+    # so its edge is broken
+    gtf, gtf2 = Geo(), Geo()
     x = xa + q.uniform(0, 60)
     while x < xb:
         w = q.uniform(50, 140)
         sy = q.uniform(36, 60)
-        gtf.blob((x + w / 2, dpt(sy), -4.2), (w / 2, q.uniform(14, 34), 0.4), p=2.2, cuts=2)
+        hy = q.uniform(14, 34)
+        for j in range(q2.randint(4, 7)):
+            t = q2.uniform(0.0, 1.0)
+            r = w * q2.uniform(0.12, 0.26)
+            (gtf if j % 3 else gtf2).blob((x + w * t, dpt(sy + q2.uniform(-0.3, 0.3) * hy * 0.25), -4.2), (r, hy * q2.uniform(0.35, 0.75), 0.4),
+                                          p=q2.uniform(1.6, 2.4), cuts=2)
         x += w + q.uniform(60, 260)
     st.part(gtf, mixc(G["grass"], G["face"], 0.45), outline=0.0, highlight=False)
+    st.part(gtf2, mixc(G["grass"], G["face"], 0.6), outline=0.0, highlight=False)
     gs, gsb = Geo(), Geo()
     x = xa + q.uniform(20, 90)
     k = 0
@@ -198,6 +207,26 @@ def decor_kingsmoat(st, G, rnd, xa, xb):
         x += q.uniform(150, 420)
     st.part(gs, 0x5E5040, outline=0.5)
     st.part(gsb, 0x4E4236, outline=0.5)
+    # (item 56 review round 1 nit: the bank was empty between the stubs) a stake of the old palisade fallen along the
+    # bank, its broken end splintered and its butt still muddy; and a path worn down the bank to where the wall fell,
+    # where people climb down to the water
+    fallen_x = xa + 1420.0
+    glg, gle = Geo(), Geo()
+    lx0, ly0, lx1, ly1 = xa + 470.0, 42.0, xa + 548.0, 56.0
+    glg.capsule((lx0, dpt(ly0), -3.0), (lx1, dpt(ly1), -3.0), 4.4, 3.8, segs=10)
+    gle.blob((lx0 - 3.4, dpt(ly0), -3.0), (1.4, 15.0, 4.0), p=2.0, cuts=2)
+    for k in range(3):
+        a = 0.9 + k * 0.7
+        glg.capsule((lx1, dpt(ly1), -3.0), (lx1 + 6 + k * 2, dpt(ly1 + math.cos(a) * 4), -3.0 + math.sin(a) * 2.0), 1.4, 0.4, segs=5)
+    st.part(glg, 0x5A4C3C, outline=0.45)
+    st.part(gle, 0x8A7A62, outline=0.3, highlight=False)
+    gpa = Geo()
+    for k in range(40):
+        t = k / 39
+        sy = 30.0 + t * 60.0
+        px = fallen_x - 110.0 + t * 150.0 + 10.0 * math.sin(t * 5.0) + q2.uniform(-2.5, 2.5)
+        gpa.blob((px, dpt(sy), -4.05), (q2.uniform(8, 12) * (1.0 - 0.3 * t), q2.uniform(22, 30), 0.3), p=1.8, cuts=2)
+    st.part(gpa, mixc(G["path"], G["face"], 0.35), outline=0.0, highlight=False)
     # the revetment: mortar behind, rubble courses of their own heights, every stone its own length
     wall_top, water = 92.0, 150.0
     culvert = xa + 760.0
@@ -207,13 +236,31 @@ def decor_kingsmoat(st, G, rnd, xa, xb):
     st.part(g, 0x4A4238, outline=0.0)
     courses = ((92.0, 104.0, (16, 34), 0x8E8676, 0x847C6E), (105.0, 119.0, (20, 46), 0x867E70, 0x7A7366),
                (120.0, 133.0, (14, 30), 0x7C7466, 0x726B5E), (134.0, 149.0, (22, 44), 0x645E52, 0x5C564C))
+    # (item 56 review round 1 nit: every stone had the same pale crescent) a few stones darker, a few green with moss and
+    # dull, now and then a long through-stone across two lengths, and a patched repair of smaller paler stones
+    patch = (xa + 1090.0, xa + 1170.0)
+    gdk, gms, grp = Geo(), Geo(), Geo()
     for ci, (y0, y1, (w0, w1), c_a, c_b) in enumerate(courses):
         ga, gb = Geo(), Geo()
         x = xa - q.uniform(0, w1)
         j = 0
         while x < xb:
             w = q.uniform(w0, w1)
+            roll = q2.random()
+            if ci in (1, 2) and roll < 0.05:
+                w = q2.uniform(64, 84)
             cx = x + w / 2
+            if 0 < ci < 3 and patch[0] < cx < patch[1]:
+                for ry in ((y0, (y0 + y1) / 2 - 0.5), ((y0 + y1) / 2 + 0.5, y1)):   # the repair: two thin courses of
+                    px = x + q2.uniform(-6, 0)                                      # smaller stones, paler and newer
+                    while px < x + w - 4:
+                        sw = q2.uniform(10, 19)
+                        grp.blob((px + sw / 2, (dpt(ry[0]) + dpt(ry[1])) / 2, -3.4), (sw / 2 - 0.8, (dpt(ry[0]) - dpt(ry[1])) / 2 - 0.6, 1.0),
+                                 p=q2.uniform(9.0, 14.0), cuts=1)
+                        px += sw + q2.uniform(1.0, 2.0)
+                x += w + 1.6
+                j += 1
+                continue
             if ci < 2 and fallen[0] < cx < fallen[1]:
                 x += w + 1.6
                 continue
@@ -222,12 +269,20 @@ def decor_kingsmoat(st, G, rnd, xa, xb):
                 continue
             hy0 = y0 + q.uniform(0, 1.6)
             hy1 = y1 - q.uniform(0, 1.6)
-            (ga if (j * 5 + ci) % 3 else gb).blob((cx, (dpt(hy0) + dpt(hy1)) / 2, -3.4 + q.uniform(-0.15, 0.15)),
-                                                  (w / 2 - 0.9, (dpt(hy0) - dpt(hy1)) / 2 - 0.7, 1.0), p=q.uniform(9.0, 16.0), cuts=1)
+            tgt = (ga if (j * 5 + ci) % 3 else gb)
+            if 0.05 <= roll < 0.12:
+                tgt = gdk
+            elif 0.12 <= roll < 0.19 or (ci == 3 and roll < 0.3):
+                tgt = gms
+            tgt.blob((cx, (dpt(hy0) + dpt(hy1)) / 2, -3.4 + q.uniform(-0.15, 0.15)),
+                     (w / 2 - 0.9, (dpt(hy0) - dpt(hy1)) / 2 - 0.7, 1.0), p=q.uniform(9.0, 16.0), cuts=1)
             x += w + q.uniform(1.2, 2.4)
             j += 1
         st.part(ga, c_a, outline=0.35)
         st.part(gb, c_b, outline=0.35)
+    st.part(gdk, 0x6E685C, outline=0.35)
+    st.part(gms, 0x767C5C, outline=0.35)
+    st.part(grp, 0x9C9482, outline=0.3)
     # the fallen stretch: the bank's earth showing where the top courses went, their stones in the water below
     g = Geo()
     box(g, ((fallen[0] + fallen[1]) / 2, (dpt(92) + dpt(119)) / 2, -4.0), ((fallen[1] - fallen[0]) / 2 - 6, (dpt(92) - dpt(119)) / 2, 0.4), p=3)
