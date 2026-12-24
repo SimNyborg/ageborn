@@ -290,6 +290,7 @@ screens. The stones are still rounded rectangles at close range (crisper than be
 | 1 | Viaduct Gorge (`industrial.viaduct_gorge`) | Art: item 56, Viaduct Gorge: REVIEW round 1 fixes |
 | 1 | Zeppelin Docks (`industrial.zeppelin_docks`) | Art: item 56, Zeppelin Docks: REVIEW round 1 fixes |
 | 1 (PASS, nits) | kingsmoat (the Medieval lane) | Art: item 56, kingsmoat: review round 1 nits |
+| 2 | Viaduct Gorge (`industrial.viaduct_gorge`) | Art: item 56, Viaduct Gorge: REVIEW round 2 fixes |
 
 ### Castle Hills, REVIEW round 1 and 1b
 
@@ -474,3 +475,26 @@ The additions draw from their own stream (`random.Random(5601)`), so the lane ke
 
 The seven other lanes are byte-identical to `../g0` (`cmp`). `kingsmoat.webp` is 39.2 KB (it was 38.1 KB). Proved on
 `medieval.classic`.
+
+### Viaduct Gorge, REVIEW round 2
+
+1. **The viaduct at the views the camera rests at.** Measured on the fitted screen boxes (with a throwaway test, since
+   deleted), the viaduct lies in front of the mid bank's x 74 to 934 at one pan or another. Nothing tall stands there
+   now. The signal box (with its semaphore and lamp) moved to the portal end of the line at x -40, the water tower past
+   the right abutment to x 1040, and the spruces and the larch into clumps either side; the left run of telegraph poles
+   ends at x -112. The signal box, the semaphore, the water tower and the nearest spruce on each side are tagged
+   `near`. Summed over all near pieces, the viaduct loses 0% at phone L, M and R on both phone sizes (the left pan is
+   the opening view at the left base).
+2. **The snow on the head peak.** The ground sheet's cells no longer carry snow: the peak is rock there, and `_vg_snow`
+   (run first in `vg_far_paint`) lays the snow as a soft mask on it from the position pass. Each pixel that shows the
+   sheet (not a tree) takes the peak's share of its height and its rib (`_vg_valley`): the summits white all over,
+   lower down snow in the gullies between the rock ribs thinning out, a ragged edge from a little noise, and the
+   snowfield at the peak's foot where the river starts. Lit snow faces the sun, the rest is blue-grey.
+
+**Nit.** The valley's spruces stand in a belt along the cleft and in fourteen clumps of four to eleven on the slopes,
+with open pasture between (their own stream; the old loops' draws are kept, so the gorge's beds keep their places).
+
+**Budget.** Total 107.3 KB of 110 KB; `layers.json` within 3 KB; mid colour rule 0.04%.
+
+**What is missing.** The boundary between the peak's two rock tones still follows the sheet's cells; it is faint
+beside the snow's edge, but visible at desktop 2x.

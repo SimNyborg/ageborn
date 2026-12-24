@@ -1035,13 +1035,12 @@ def vg_far(st, P):
             if d < 7:
                 return 6
             return 7 if x > ax else 6
-        if share > 0.0:
-            if share > 0.86 or (share > 0.42 and rib < -0.05):
-                return 4 if rib < -0.45 or share > 0.86 else 5
-            if share > 0.18:
-                return 2 if rib > 0.0 else 3
-            if abs(x - _vg_course(760)) < 70 and y < 800:  # the snowfield at the peak's foot, where the river starts
-                return 4
+        # (item 56 review round 2 #2: the snow followed the sheet's 7 lu cells, a staircase of square steps) the peak is
+        # rock here; `vg_far_paint` lays the snow on it as a soft mask from the same share and ribs (`_vg_snow`)
+        if share > 0.18:
+            return 2 if rib > 0.0 else 3
+        if share > 0.0 and abs(x - _vg_course(760)) < 70 and y < 800:
+            return 3
         return 1 if math.sin(z / 13.0 + x / 85.0) > 0.35 else 0
 
     kit.terrain_split([gfo, gfo2, grk, grk2, gsn, gsn2, gcl, gcl2], -320, 1520, fy + 4, 1020, vz, vpick, step_x=7.0, step_y=7.0, skirt=30.0)
@@ -1053,18 +1052,35 @@ def vg_far(st, P):
         yy = fy + 6 + k * 8.0
         seg = [(_vg_course(yy + s * 3.0), yy + s * 3.0, s / 2) for s in range(3)]
         kit._ribbon(gfoam, seg, lambda u, k=k: 8.0 - 3.6 * k / 26, lambda x, y: vz(x, y), lift=0.9)
-    # trees along the cleft, then the forest on the slopes below the rock
+    # trees along the cleft, then the forest on the slopes below the rock (item 56 review round 2 nit: sprinkled one by
+    # one at an even density, a polka-dot forest) in a belt along the cleft and the valley floor, and in clumps on the
+    # slopes with open pasture between; from their own stream (the draws the old loops took are kept, so the gorge's
+    # beds and scree keep their places)
     for i in range(30):
-        yy = rnd.uniform(fy + 20, 740)
-        side = -1 if i % 2 else 1
-        x = _vg_course(yy) + side * rnd.uniform(24, 40)
-        _vg_spruce(spr, gt, x, yy, vz(x, yy) - 3, rnd.uniform(18, 30), 140 + i)
+        rnd.uniform(0, 1), rnd.uniform(0, 1), rnd.uniform(0, 1)
     for i in range(110):
         x, yy = rnd.uniform(-300, 1500), rnd.uniform(fy + 30, 770)
         z, d, rib, share = _vg_valley(x, yy)
-        if d < 26 or share > 0.0:
+        if not (d < 26 or share > 0.0):
+            rnd.uniform(0, 1)
+    rt = random.Random(1062)
+    for i in range(48):
+        yy = rt.uniform(fy + 20, 750)
+        side = -1 if i % 2 else 1
+        x = _vg_course(yy) + side * (24 + abs(rt.gauss(0, 14)))
+        if _vg_valley(x, yy)[3] > 0.0:
             continue
-        _vg_spruce(spr, gt, x, yy, z - 3, rnd.uniform(20, 34), 100 + i)
+        _vg_spruce(spr, gt, x, yy, vz(x, yy) - 3, rt.uniform(18, 30), 140 + i)
+    clumps = [(rt.uniform(-300, 1500), rt.uniform(fy + 40, 760), rt.uniform(18, 46), rt.randint(4, 11)) for _ in range(14)]
+    k = 0
+    for (cx, cy, r, n) in clumps:
+        for j in range(n):
+            x, yy = cx + rt.gauss(0, r), cy + rt.gauss(0, r * 0.6)
+            z, d, rib, share = _vg_valley(x, yy)
+            if d < 26 or share > 0.0 or yy > 772:
+                continue
+            _vg_spruce(spr, gt, x, yy, z - 3, rt.uniform(20, 34), 100 + k)
+            k += 1
     # 2. the gorge (item 56 #2: smooth grey blobs): walls of bedded rock with joints, the side walls running back from in
     #    front of the viaduct to the back wall, the back wall cut by the waterfall's cleft; scree at their feet; the floor
     #    a river over gravel
@@ -1176,11 +1192,50 @@ def vg_far(st, P):
     pt.flush(st)
 
 
+def _vg_snow(arr, depth, normals):
+    """(item 56 review round 2 #2) The snow on the valley's head peaks as a soft mask on the ground sheet: each pixel that
+    shows the sheet (its position pass on the sheet's surface, not a tree) takes the peak's share of its height and its
+    rib at that point (`_vg_valley`); the summits are white all over, lower down the snow lies in the gullies between the
+    rock ribs and thins out; the edge is ragged with a little noise, and the snowfield at the peak's foot where the river
+    starts. Lit snow faces the sun, the rest is blue-grey."""
+    import numpy as np
+    X, Y, Z, cov = depth[..., 0], depth[..., 1], depth[..., 2], depth[..., 3]
+    fx, fy, fz, drop = VG_FALL
+    cand = (cov > 0.5) & (Y > 640) & (Y < 1030) & (Z > 120)
+    idx = np.nonzero(cand)
+    if not len(idx[0]):
+        return arr
+    xs, ys, zs = X[idx], Y[idx], Z[idx]
+    vals = np.array([_vg_valley(float(x), float(y)) for x, y in zip(xs, ys)], np.float32)
+    on = np.abs(zs - vals[:, 0]) < 4.0                   # the sheet itself (a spruce stands above it)
+    share, rib, d = vals[:, 3], vals[:, 2], vals[:, 1]
+    noise = 0.05 * np.sin(xs / 7.3 + 1.3 * np.sin(ys / 11.0)) + 0.035 * np.sin(ys / 4.1 + xs / 9.7) + 0.025 * np.sin((xs + ys) / 2.3)
+    sm = lambda a, b, v: np.clip((v - a) / (b - a), 0.0, 1.0) ** 2 * (3 - 2 * np.clip((v - a) / (b - a), 0.0, 1.0))  # noqa: E731
+    gully = sm(0.15, -0.35, rib + noise * 3.0)
+    snow = np.maximum(sm(0.8, 0.92, share + noise), sm(0.46, 0.6, share + noise) * gully)
+    cx = np.array([_vg_course(760.0)], np.float32)[0]
+    field = sm(76.0, 52.0, np.abs(xs - cx) + noise * 200.0) * sm(812.0, 790.0, ys) * (share > 0.0)
+    snow = np.maximum(snow, field * 0.92) * on * (d >= 0.0)
+    n = normals[idx][:, :3]
+    L = np.array([-0.8, -0.35, 0.45], np.float32)
+    L /= np.linalg.norm(L)
+    lit = np.clip((n @ L) * 1.6 + 0.35, 0.0, 1.0)[:, None]
+    from world.scenes.skypaint import rgb
+    hi, lo = rgb(VG["snow"]), rgb(mixc(VG["snow"], 0x5E6C84, 0.32))
+    col = lo + (hi - lo) * lit
+    out = arr.copy()
+    px = out[idx]
+    px[:, :3] = px[:, :3] + (col - px[:, :3]) * snow[:, None]
+    out[idx] = px
+    return out
+
+
 def vg_far_paint(arr, f, depth, normals):
     """(item 56 review round 1 #5) The light on the ground plan: the viaduct, the gorge's rims and the portal in a
     sunlit patch, cloud shadows on the valley's left slope and on the right-hand hills; the forms and the rock lit from
     the upper left."""
     from world.scenes import skypaint as sp
+    arr = _vg_snow(arr, depth, normals)
     arr = sp.sun_shade(arr, normals, kl=0.14, ks=0.28)
     return sp.ground_light(arr, f, shadows=[(120, 720, 420, 220), (1240, 470, 440, 160), (900, 980, 300, 160)],
                            lights=[(450, 348, 600, 34), (560, 760, 200, 160)], top=260, bottom=1300, shade=0x2C3A34, sun=0xFFF2D8,
@@ -1236,13 +1291,20 @@ def vg_mid(st, P):
     # pines in clusters (item 56 review round 1 nit: each its own height, width and tiers)
     gp, gp2, gt = pt.g(VG["pine"], outline=0.5), pt.g(VG["pine_dk"], outline=0.5), pt.g(VG["wood"], outline=0.4)
     gp3 = pt.g(mixc(VG["pine"], VG["pine_lt"], 0.45), outline=0.5)
-    for i, (x, h) in enumerate(((-220, 170), (-176, 126), (-120, 196), (140, 150), (180, 104), (790, 168), (1110, 150), (1160, 200), (1380, 176),
+    # (item 56 review round 2 #1: trees in front of the viaduct at the views the camera rests at) the bank between mid x 74
+    # and 934 lies in front of the viaduct at one pan or another: no tree stands there; they gather in clumps either side
+    for i, (x, h) in enumerate(((-220, 170), (-176, 126), (-120, 196), (1290, 150), (1330, 104), (1000, 168), (1110, 150), (1160, 200), (1380, 176),
                                 (1430, 130))):
+        if i == 5:
+            continue                                     # (the water tower stands there now)
         yy = 66 + (i % 3) * 8
         _vg_spruce((gp, gp2, gp3), gt, x, yy, G.at(x, yy, 40.0) - 3, h, 700 + i)
+        if x in (-120, 1110):
+            st.mark(f"spruce{x}", "near", (x - h * 0.2, yy, 40), (x + h * 0.2, yy, 37 + h))
     glr = pt.g(mixc(VG["pine_lt"], VG["grass"], 0.35), outline=0.5)
-    for i, (x, h) in enumerate(((716, 122),)):      # a larch: slim, light, many short tiers
+    for i, (x, h) in enumerate(((-268, 122),)):     # a larch: slim, light, many short tiers
         kit.spruce(glr, None, gt, x, 72, h, h * 0.15, seed=760 + i, z=G.at(x, 72, 40.0) - 3, tiers=6, snow=False)
+        st.mark("larch", "near", (x - h * 0.16, 72, 40), (x + h * 0.16, 72, 37 + h))
     gbt, gbm = pt.g(0xD8D4CA, outline=0.4), pt.g(0x45433F, outline=0.0)
     gbw = pt.g(0x4E4640, outline=0.0, highlight=False)
     gbl, gbl2 = pt.g(mixc(VG["grass"], VG["pine_lt"], 0.5), outline=0.0, highlight=False), pt.g(mixc(VG["grass"], 0xC8D088, 0.25), outline=0.0,
@@ -1258,7 +1320,7 @@ def vg_mid(st, P):
     # the signal box (x 330; item 56 #4: a skewed pyramid over three black squares that read as eyes): a brick locking
     # room, a timber cabin with a continuous band of framed windows with glazing bars, a hipped slate roof square on
     # its walls with a ridge vent, an outside stair to its door at the side, a lamp lit inside
-    bx, by = 330.0, 84.0
+    bx, by = -40.0, 84.0                                 # (item 56 review round 2 #1: at the portal end of the line)
     bz = G.at(bx, by - 18, 40.0) - 2
     gb, gw = pt.g(VG["brick"], outline=0.5), pt.g(VG["cream"], outline=0.5)
     box(gb, (bx, by, bz + 15), (30, 18, 17), p=12, cuts=1)
@@ -1290,25 +1352,31 @@ def vg_mid(st, P):
     box(pt.g(0x5A4A3C, outline=0.3), (bx + 32.6, by - 4, bz + 40), (0.6, 5, 7.6), p=8, cuts=1)
     kit.note_base("house", bx, by, bz - 3, 60, top=bz)
     kit.note_building(bx, by, bz, 60, 36, 0.0)
+    st.mark("signal box", "near", (bx - 34, by - 20, bz), (bx + 64, by + 20, bz + 76))
     # the semaphore signal by the box
-    gst.capsule((398, 70, 40), (398, 70, 136), 1.4)
-    box(pt.g(0xA8584A, outline=0.4), (406, 69, 128), (9, 1.0, 2.2), p=4, cuts=1, rot=(0, -30, 0))
-    # the water tower (x 610; item 56: moved clear of the waterfall): a round iron tank on a trestle, a spout
+    sx_ = bx + 88
+    gst.capsule((sx_, 70, 40), (sx_, 70, 136), 1.4)
+    box(pt.g(0xA8584A, outline=0.4), (sx_ + 8, 69, 128), (9, 1.0, 2.2), p=4, cuts=1, rot=(0, -30, 0))
+    st.mark("semaphore", "near", (sx_ - 2, 68, 40), (sx_ + 18, 72, 136))
+    # the water tower (item 56 review round 2 #1: moved past the viaduct's right abutment, out of its view): a round iron
+    # tank on a trestle, a spout
+    twx = 1040.0
     gi, gid = pt.g(VG["iron"], finish="metal", outline=0.5), pt.g(VG["iron_dk"], outline=0.4)
     for dx in (-14, 14):
         for dy in (-8, 8):
-            gid.capsule((610 + dx, 80 + dy, 40), (610 + dx * 0.8, 80 + dy * 0.8, 100), 1.6)
-    gid.capsule((596, 72, 64), (624, 72, 88), 1.0)
-    gid.capsule((624, 72, 64), (596, 72, 88), 1.0)
-    cyl(gi, (610, 80, 100), (610, 80, 132), 22, bevel=1.2, segs=24)
-    gi.lathe([(0, 0), (23, 0), (0.4, 8), (0, 9)], (610, 80, 132), (610, 80, 141), segs=24)
+            gid.capsule((twx + dx, 80 + dy, 40), (twx + dx * 0.8, 80 + dy * 0.8, 100), 1.6)
+    gid.capsule(((twx - 14), 72, 64), ((twx + 14), 72, 88), 1.0)
+    gid.capsule(((twx + 14), 72, 64), ((twx - 14), 72, 88), 1.0)
+    cyl(gi, (twx, 80, 100), (twx, 80, 132), 22, bevel=1.2, segs=24)
+    gi.lathe([(0, 0), (23, 0), (0.4, 8), (0, 9)], (twx, 80, 132), (twx, 80, 141), segs=24)
     for t in (0.3, 0.7):
-        cyl(gid, (610, 80, 100 + 32 * t), (610, 80, 101.6 + 32 * t), 22.6, bevel=0.3, segs=24)
-    gid.capsule((588, 70, 112), (576, 66, 100), 2.0, 1.6)
+        cyl(gid, (twx, 80, 100 + 32 * t), (twx, 80, 101.6 + 32 * t), 22.6, bevel=0.3, segs=24)
+    gid.capsule(((twx - 22), 70, 112), ((twx - 34), 66, 100), 2.0, 1.6)
+    st.mark("water tower", "near", ((twx - 24), 70, 40), ((twx + 24), 90, 141))
     # telegraph poles with wires (review round 0 #5: two short runs at the ends, not one line across the frame)
     gpo = pt.g(VG["wood"], outline=0.4)
     gins, gwi = pt.g(VG["cream"], outline=0.0), pt.g(mixc(VG["iron_dk"], VG["grass"], 0.35), outline=0.0, highlight=False)
-    poles = [(-240, 150, 0.0), (-80, 146, 1.5), (80, 152, -1.0), (1090, 148, -1.0), (1250, 152, 1.5), (1410, 146, -0.5)]
+    poles = [(-300, 150, 0.0), (-205, 146, 1.5), (-112, 152, -1.0), (1090, 148, -1.0), (1250, 152, 1.5), (1410, 146, -0.5)]
     tops = []
     for x, h, lean in poles:
         gpo.capsule((x, 50, 40), (x + lean, 50, 40 + h), 1.6)
@@ -1328,9 +1396,10 @@ def vg_mid(st, P):
     for i in range(6):
         x, y = rnd.uniform(-240, 1440), rnd.uniform(34, 50)
         rock(gr, (x, y, G.at(x, y, 40.0) - 3), (rnd.uniform(7, 12), 7, rnd.uniform(5, 8)), seed=900 + i, jag=0.2)
-    gpo.capsule((262, 60, 40), (262, 60, 100), 1.2)
-    box(pt.g(VG["cream"], outline=0.3), (268, 59, 99), (2.8, 2.4, 3.4), p=4, cuts=1)
-    st.light((268, 58, 99), 7)
+    lpx = bx - 52
+    gpo.capsule((lpx, 60, 40), (lpx, 60, 100), 1.2)
+    box(pt.g(VG["cream"], outline=0.3), (lpx + 6, 59, 99), (2.8, 2.4, 3.4), p=4, cuts=1)
+    st.light((lpx + 6, 58, 99), 7)
     pt.flush(st)
 
 
