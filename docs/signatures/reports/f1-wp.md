@@ -14,6 +14,11 @@ The other three early levels were within 3 points. Target: each level within ±5
 
 ## Status (newest first)
 
+- 2026-12-24 ~13:05 UTC: **the lead's item 3 and the vanguard fix are in `f1-tune2` 47bb344** (the vanguard is the
+  age's starter Infantry: Medieval's is the Footman; my scratch edit had taken the Flailman, corrected below). Release
+  run 2 measures the six WP rows on the combined tree, so no separate re-read from me. The final per-level verdict
+  follows run 2's table.
+
 - 2026-12-24 ~12:55 UTC: **SIG-AI's gate is verified** on `f1-ai2` 54b3cb5: the Moss drop rows read 39.9% and
   43.4%, as predicted. **Ledger's level is two things:** the Kennel Master (+6.5 [2.4, 10.6], the lead's item 3) and
   the Medieval vanguard, which drop 1 turns into a pair of raiders (+5.2; section "The Medieval vanguard"). The tier
@@ -125,10 +130,12 @@ the revert), yet the match summaries show Brigand damage on both sides.
   instead of to the front. A18.17.12 keeps the bots from opening with raids; this pair is a raid nobody chose. It
   comes from alphabetical order, not from a design decision (drop 2 changes no other age's vanguard).
 - Measured: the Brigand back to live gives Ledger's level +5.2 (n 300) and +5.3 (n 160). With the vanguard skipping
-  raiders (a scratch-tree edit; Medieval's vanguard becomes the Footman, live unchanged), Ledger's level reads 81.2%,
-  +3.2 [−3.2, 9.6] over the drop, and Moss's Medieval L3 +0.7 [−7.3, 8.7].
-- The fix is the sim's (the lead's or SIM's file): the vanguard skips raiders, or it spawns plain, as a camp's levy
-  does. It may bear on F1d item 1's side bias too: the side that ages up first raids first.
+  raiders (a scratch-tree edit, live unchanged), Ledger's level reads 81.2%, +3.2 [−3.2, 9.6] over the drop, and Moss's
+  Medieval L3 +0.7 [−7.3, 8.7]. **Correction:** that edit took the next Infantry Common by sorted id, which is the
+  Flailman, not the Footman as I first wrote (the coordinator's catch). These two numbers are the Flailman's.
+- The lead's fix is in `f1-tune2` 47bb344: the vanguard is the age's starter Infantry, so Medieval's is the Footman.
+  Release run 2 measures it on the combined tree (`f1-tune2` and `f1-ai2`'s Moss gate). It may bear on F1d item 1's
+  side bias too: the side that ages up first raids first.
 
 ## The tier lever
 
@@ -178,4 +185,5 @@ GATES' rows.ts change (the live rows' level from live content) is not needed for
 |---|---|
 | 6eb3c0b | This report: the finding, the release-size measurement, the proposal |
 | 6f7c984 | Bronze L3's residual on the gated code; SIG-AI's gate |
-| (next) | Ledger's carriers, the Medieval vanguard, the tier lever, the per-level table |
+| 6024360 | Ledger's carriers, the Medieval vanguard, the tier lever, the per-level table |
+| (next) | The vanguard correction (the Flailman, not the Footman), the lead's fix in `f1-tune2` 47bb344 |
