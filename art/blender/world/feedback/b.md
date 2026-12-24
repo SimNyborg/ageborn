@@ -45,3 +45,17 @@ Nits (fold in, no re-review):
    the mill and the farm right until those four views are clear, and tag every mid piece near the castle as near, so
    the guard checks it. If you have already done round 1's item 6, check it against this and keep whichever layout
    meets this text with the fuller middle ground.
+
+## medieval.harbour_town round 1: FIX
+
+1. The islands (audit #7, not fixed at game scale; round 0 #3). Both islands are the same build: a flat green dome on a grey rim. The strata beds' undersides show as anvil-shaped blocks under the rim, so at phone 1x (R) and on desktop they read as saucers or turtle shells hovering over the sea. Fix: make two different islands. One is a low rocky skerry; the other is higher, with a cliff toward the open sea and a grassy back that falls toward the harbour. Their rock runs down into the water with no ledge or overhang showing: beds stepping out, not in, at the waterline. Give each an irregular foot with surf on the seaward side and a calm lee.
+2. The lighthouse at the mole's head (`kit.stone_lighthouse` with `band=HT["wine"]`) is a white tower with two red bands under a black lantern. That is the modern candy-stripe lighthouse, three centuries after the cogs, and it would fit ten other games. Fix: a medieval harbour light. Build a squat round or square stone tower in the mole's own stone, with a battered base, a parapet and an open fire basket (a cresset) or a small stone lantern on top, its smoke leaning with the wind. No bands.
+3. Lids (the guide's self-check 2: no one-value roofs or slabs). (a) The crane house's roof is a flat slab with stripes and no pitch at 1x; the jib comes out of a box. Turn the house so a gable end shows and the jib leaves from it, or hip it so the ridge line and two slope values show. (b) The quay house with the pale yellow roof (left of the crane at phone M) shows one flat band: give it roof3's three values, a dark eave line and a ridge. (c) The hill town behind the waterfront is a pile of small cubes with pale flat tops and no gables. At 1x it reads as crates, not houses. Use fewer, bigger houses with gable roofs in two values and a dark eave, stepping up the hill in terraces, with the gables or the long sides all turned alike.
+4. The net spread to dry on poles (right third, beside the stall) is a dark solid rectangle on two legs: at 1x it reads as a sign board or a blackboard. Fix: a net that is see-through and sags. Drape it in loops over a pole rail, light enough that the shed or the sea shows through it, with a line of floats along its edge, or hang two nets over the rail.
+
+Nits (fold in, no re-review):
+- The windmill is the sea's value in the posterize. Give its tower a step darker, shaded side, or set it against the island.
+- The mole is a ruler-straight chain of pale capsules. Let it curve out toward the light (rising a little in screen y), with a darker seaward face.
+- The fish on the stall's counter are a row of identical white ovals at even steps. Vary them, or show baskets.
+- At desktop the church's terrace is a pale rounded tray. Give it coursed stone with a darker face and square corners.
+- The round town tower in the middle has one dark round window, a cyclops eye at 1x. Use a slit, or two windows off the axis.
