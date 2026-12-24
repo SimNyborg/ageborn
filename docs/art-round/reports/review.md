@@ -3626,9 +3626,11 @@ Under review: `orch-check` b1349a3 (round 8; it becomes `main-ipy06f` when green
 f1-content and the showcase-test fix; production build `dist-after` from `review` 2c88ad5). Before: live `main`
 35372c9 (released 2026-12-22 17:17 UTC). Same seeds on both sides; phone 844 x 390 and desktop 1280 x 720 at DPR 2.
 
-**R2: ship after two named fixes**: the Q5 tray S2 (item 3; FACES and POLISH, half landed in 459fd75) and the
-`signatures` sound sheet on live (item 7; AUDIO). REVIEW re-checks both on one `orch-check` hash. Every other item
-can ship. The verdict and the nits by owner are at the end of item 7.
+**R2: ship after two named fixes.**
+- The `signatures` sound sheet on live (item 7; AUDIO) is fixed in `main-ipy06f` c42faf0.
+- Left: the Q5 tray S2 (item 3). Its names half landed in 459fd75; still to come are FACES' re-framed stills and
+  POLISH job 10's portraits and notched-iPhone padding. REVIEW re-checks them on one `orch-check` hash.
+- Every other item can ship. The verdict and the nits by owner are at the end of item 7.
 
 ### 1. The live game's changed behaviour
 
@@ -4138,7 +4140,7 @@ Shot, War Cry, Momentum, Backstep, Overrun, Rampage, Tunnel, Spotting and more) 
      a camp fort spawned; `mvpCard` counts every unit of the side. A padlock on the match's best troop reads as a
      broken image. This is older than R2 too: credit the fort, or show the card's art with a "not yours yet" tag.
 
-**One verdict for R2: ship after two named fixes.**
+**One verdict for R2: ship after two named fixes; one is in (AUDIO's, c42faf0), the Q5 tray is left.**
 - **S2 (blocks R2), the Q5 tray (item 3).** At 844 x 390 the battle tray dropped every name when one did not fit,
   and the head-and-shoulders stills then read as one head repeated. **Half landed:** POLISH job 9 (459fd75) shows
   every name at 844 x 390 in every age. Still open: the stills, for 800 x 360 and notched iPhones, where no names
@@ -4150,9 +4152,14 @@ Shot, War Cry, Momentum, Backstep, Overrun, Rampage, Tunnel, Spotting and more) 
     17 more short names tested in a 40 px box, together with the portraits at CSS size x DPR.
   - REVIEW re-checks every age's tray at 844 x 390 (with and without a notched iPhone's insets), 800 x 360 and
     1280 x 720 (`bin/tray10.mjs`).
-- **S2 (blocks R2), the `signatures` sound sheet on live (item 7; AUDIO).** It is fetched after the first tap and
-  kept decoded (213 KB, about 8 MB) for cues that cannot play without drop 1. AUDIO loads it on the first signature
-  cue instead, with a test.
+- **S2, the `signatures` sound sheet on live (item 7; AUDIO): fixed in `main-ipy06f` c42faf0** (b877c2d, merged in
+  8b1e041). It was fetched after the first tap and kept decoded (213 KB, about 8 MB) for cues that cannot play
+  without drop 1.
+  - I read the change and its test. `signatures` is out of the boot sheets, and a drop's sheet loads on its first cue,
+    with the ZzFX fallback playing that one, and is then kept.
+  - `files.test.ts` boots the shipped manifest and asserts that no signature sheet is fetched or loaded. A drop cue
+    then loads the sheet, and it stays through the idle minute.
+  - On live no signature cue can play, so live never fetches it. No capture needed.
 - **Everything else can ship:**
   - item 1 (the bot's feel, the WebKit budget, the live catch-up);
   - item 2 (POLISH's jobs 7 and 8);
@@ -4260,6 +4267,8 @@ in `d2/`):
   - Ask, before `d2-art` reaches a live release: by the rule the coordinator set for the audio sheet, put drop-2-only
     frames where live does not load them (an extras sheet of their own, loaded with drop 2's content), or record the
     exception.
+  - The coordinator's decision: SIG-ART moves drop-only frames, drop 1's clips too, into per-drop sheets loaded with
+    the drop's content, before any live release carries them. The Toy Soldier's pixel-check exception is approved.
 - **At game scale** (ART-2's judging frames, `S/d2-art/judge/`; board `d2/look/art2_phone.jpg`):
   - the Square reads on a phone as a hedge of bayonets against the horse, unlike the port-arms guard;
   - the Firing Line's kneel reads as the front man a head lower with his musket level, subtle in a crowded clump,
