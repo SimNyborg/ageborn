@@ -53,11 +53,22 @@ def _load(path):
 
 
 def sheets_of(slug, age):
-    """The shipped HD core and extras sheets and the 1x core sheet (extras may be None)."""
+    """The shipped HD core and extras sheets and the 1x core sheet (extras may be None). The extras include the drop-only
+    pose sheets (ART-2, `<slug>.sig<N>.x.hd.json`): their frames and clips are merged into it."""
+    from ageborn_art import pose_sheets
     d = os.path.join(UNITS_DIR, age)
     hd = _load(os.path.join(d, f"{slug}.hd.json"))
     x = os.path.join(d, f"{slug}.x.hd.json")
-    return hd, (_load(x) if os.path.exists(x) else None), _load(os.path.join(d, f"{slug}.json"))
+    xhd = _load(x) if os.path.exists(x) else None
+    for f in pose_sheets.stale_files(d, slug):
+        if not f.endswith(".x.hd.json"):
+            continue
+        p = _load(os.path.join(d, f))
+        if xhd is None:
+            xhd = {"frames": {}, "meta": {"ageborn": {"clips": {}}}}
+        xhd["frames"].update(p["frames"])
+        xhd["meta"]["ageborn"]["clips"].update(p["meta"]["ageborn"]["clips"])
+    return hd, xhd, _load(os.path.join(d, f"{slug}.json"))
 
 
 def wait_for_quiet():

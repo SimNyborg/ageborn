@@ -1,0 +1,555 @@
+{
+ "frames": {
+  "war_chariot@sun_chariot_charge_00": {
+   "frame": {
+    "x": 1130,
+    "y": 2,
+    "w": 183,
+    "h": 153
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 156,
+    "y": 79,
+    "w": 183,
+    "h": 153
+   },
+   "sourceSize": {
+    "w": 402,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.58955,
+    "y": 0.89286
+   }
+  },
+  "war_chariot@sun_chariot_charge_00_team": {
+   "frame": {
+    "x": 2,
+    "y": 171,
+    "w": 157,
+    "h": 121
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 152,
+    "y": 90,
+    "w": 157,
+    "h": 121
+   },
+   "sourceSize": {
+    "w": 402,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.58955,
+    "y": 0.89286
+   }
+  },
+  "war_chariot@sun_chariot_charge_01": {
+   "frame": {
+    "x": 566,
+    "y": 2,
+    "w": 185,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 154,
+    "y": 80,
+    "w": 185,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 402,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.58955,
+    "y": 0.89286
+   }
+  },
+  "war_chariot@sun_chariot_charge_01_team": {
+   "frame": {
+    "x": 190,
+    "y": 166,
+    "w": 159,
+    "h": 126
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 150,
+    "y": 90,
+    "w": 159,
+    "h": 126
+   },
+   "sourceSize": {
+    "w": 402,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.58955,
+    "y": 0.89286
+   }
+  },
+  "war_chariot@sun_chariot_charge_02": {
+   "frame": {
+    "x": 755,
+    "y": 2,
+    "w": 186,
+    "h": 154
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 154,
+    "y": 81,
+    "w": 186,
+    "h": 154
+   },
+   "sourceSize": {
+    "w": 402,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.58955,
+    "y": 0.89286
+   }
+  },
+  "war_chariot@sun_chariot_charge_02_team": {
+   "frame": {
+    "x": 924,
+    "y": 163,
+    "w": 160,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 150,
+    "y": 91,
+    "w": 160,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 402,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.58955,
+    "y": 0.89286
+   }
+  },
+  "war_chariot@sun_chariot_charge_03": {
+   "frame": {
+    "x": 190,
+    "y": 2,
+    "w": 186,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 156,
+    "y": 83,
+    "w": 186,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 402,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.58955,
+    "y": 0.89286
+   }
+  },
+  "war_chariot@sun_chariot_charge_03_team": {
+   "frame": {
+    "x": 755,
+    "y": 160,
+    "w": 165,
+    "h": 133
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 152,
+    "y": 93,
+    "w": 165,
+    "h": 133
+   },
+   "sourceSize": {
+    "w": 402,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.58955,
+    "y": 0.89286
+   }
+  },
+  "war_chariot@sun_chariot_charge_04": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 184,
+    "h": 165
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 159,
+    "y": 83,
+    "w": 184,
+    "h": 165
+   },
+   "sourceSize": {
+    "w": 402,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.58955,
+    "y": 0.89286
+   }
+  },
+  "war_chariot@sun_chariot_charge_04_team": {
+   "frame": {
+    "x": 1130,
+    "y": 159,
+    "w": 162,
+    "h": 133
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 155,
+    "y": 94,
+    "w": 162,
+    "h": 133
+   },
+   "sourceSize": {
+    "w": 402,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.58955,
+    "y": 0.89286
+   }
+  },
+  "war_chariot@sun_chariot_charge_05": {
+   "frame": {
+    "x": 380,
+    "y": 2,
+    "w": 182,
+    "h": 163
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 161,
+    "y": 83,
+    "w": 182,
+    "h": 163
+   },
+   "sourceSize": {
+    "w": 402,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.58955,
+    "y": 0.89286
+   }
+  },
+  "war_chariot@sun_chariot_charge_05_team": {
+   "frame": {
+    "x": 566,
+    "y": 162,
+    "w": 162,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 156,
+    "y": 93,
+    "w": 162,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 402,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.58955,
+    "y": 0.89286
+   }
+  },
+  "war_chariot@sun_chariot_charge_06": {
+   "frame": {
+    "x": 945,
+    "y": 2,
+    "w": 181,
+    "h": 157
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 161,
+    "y": 81,
+    "w": 181,
+    "h": 157
+   },
+   "sourceSize": {
+    "w": 402,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.58955,
+    "y": 0.89286
+   }
+  },
+  "war_chariot@sun_chariot_charge_06_team": {
+   "frame": {
+    "x": 1296,
+    "y": 159,
+    "w": 160,
+    "h": 129
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 156,
+    "y": 92,
+    "w": 160,
+    "h": 129
+   },
+   "sourceSize": {
+    "w": 402,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.58955,
+    "y": 0.89286
+   }
+  },
+  "war_chariot@sun_chariot_charge_07": {
+   "frame": {
+    "x": 1317,
+    "y": 2,
+    "w": 181,
+    "h": 152
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 159,
+    "y": 80,
+    "w": 181,
+    "h": 152
+   },
+   "sourceSize": {
+    "w": 402,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.58955,
+    "y": 0.89286
+   }
+  },
+  "war_chariot@sun_chariot_charge_07_team": {
+   "frame": {
+    "x": 353,
+    "y": 169,
+    "w": 157,
+    "h": 124
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 154,
+    "y": 91,
+    "w": 157,
+    "h": 124
+   },
+   "sourceSize": {
+    "w": 402,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.58955,
+    "y": 0.89286
+   }
+  }
+ },
+ "animations": {
+  "charge": [
+   "war_chariot@sun_chariot_charge_00",
+   "war_chariot@sun_chariot_charge_01",
+   "war_chariot@sun_chariot_charge_02",
+   "war_chariot@sun_chariot_charge_03",
+   "war_chariot@sun_chariot_charge_04",
+   "war_chariot@sun_chariot_charge_05",
+   "war_chariot@sun_chariot_charge_06",
+   "war_chariot@sun_chariot_charge_07"
+  ],
+  "charge_team": [
+   "war_chariot@sun_chariot_charge_00_team",
+   "war_chariot@sun_chariot_charge_01_team",
+   "war_chariot@sun_chariot_charge_02_team",
+   "war_chariot@sun_chariot_charge_03_team",
+   "war_chariot@sun_chariot_charge_04_team",
+   "war_chariot@sun_chariot_charge_05_team",
+   "war_chariot@sun_chariot_charge_06_team",
+   "war_chariot@sun_chariot_charge_07_team"
+  ]
+ },
+ "meta": {
+  "app": "ageborn art/blender pipeline",
+  "version": "2",
+  "image": "war_chariot@sun_chariot.sig1.x.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 296
+  },
+  "scale": "1.5",
+  "ageborn": {
+   "visualId": "unit.war_chariot@sun_chariot",
+   "name": "War Chariot",
+   "heightLu": 110,
+   "widthLu": 144.7,
+   "pxPerLu": 1.23,
+   "feetPx": [
+    237.0,
+    225.0
+   ],
+   "anchorsLu": {
+    "head": [
+     -10,
+     104
+    ],
+    "hitCenter": [
+     0,
+     42
+    ]
+   },
+   "facing": "right",
+   "note": "anchorsLu are screen-plane lu from the feet (x right, y up)",
+   "gait": "rider",
+   "skinOf": "unit.war_chariot",
+   "skin": "sun_chariot",
+   "extrasOf": "war_chariot@sun_chariot",
+   "clips": {
+    "charge": {
+     "frames": 8,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "durationsMs": [
+      48,
+      48,
+      49,
+      48,
+      48,
+      49,
+      48,
+      48
+     ],
+     "durationMs": 386,
+     "gait": "rider",
+     "gaitSpeedLuPerS": 121.9,
+     "cycleMs": 386,
+     "anchorsLu": {
+      "poleTip": [
+       [
+        71.1,
+        24.0
+       ],
+       [
+        70.9,
+        25.1
+       ],
+       [
+        70.9,
+        23.8
+       ],
+       [
+        71.1,
+        20.9
+       ],
+       [
+        71.4,
+        18.0
+       ],
+       [
+        71.5,
+        16.9
+       ],
+       [
+        71.5,
+        18.2
+       ],
+       [
+        71.3,
+        21.2
+       ]
+      ],
+      "bladeTip": [
+       [
+        -51.7,
+        82.7
+       ],
+       [
+        -53.0,
+        81.3
+       ],
+       [
+        -52.8,
+        79.6
+       ],
+       [
+        -51.3,
+        78.6
+       ],
+       [
+        -49.2,
+        78.7
+       ],
+       [
+        -47.9,
+        80.0
+       ],
+       [
+        -48.0,
+        81.7
+       ],
+       [
+        -49.6,
+        82.9
+       ]
+      ]
+     }
+    }
+   },
+   "team": {
+    "mode": "tint-underlay",
+    "frameSuffix": "_team",
+    "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
+   },
+   "poseSheet": "sig1",
+   "drop": 1
+  }
+ }
+}

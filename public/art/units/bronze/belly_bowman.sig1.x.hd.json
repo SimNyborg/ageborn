@@ -1,0 +1,108 @@
+{
+ "frames": {
+  "belly_bowman_belly_bowman.sig1.x.hd_empty": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 1,
+    "h": 1
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 1,
+    "h": 1
+   },
+   "sourceSize": {
+    "w": 532,
+    "h": 422
+   },
+   "anchor": {
+    "x": 0.51504,
+    "y": 0.83886
+   }
+  }
+ },
+ "animations": {
+  "aim": [
+   "belly_bowman_attack_04",
+   "belly_bowman_attack_05"
+  ],
+  "aim_team": [
+   "belly_bowman_attack_04_team",
+   "belly_bowman_attack_05_team"
+  ]
+ },
+ "meta": {
+  "app": "ageborn art/blender pipeline",
+  "version": "2",
+  "image": "belly_bowman.sig1.x.hd.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 128,
+   "h": 8
+  },
+  "scale": "3",
+  "ageborn": {
+   "visualId": "unit.belly_bowman",
+   "name": "Belly Bowman",
+   "heightLu": 68,
+   "widthLu": 54.9,
+   "pxPerLu": 2.46,
+   "feetPx": [
+    274,
+    354
+   ],
+   "anchorsLu": {
+    "head": [
+     2,
+     66
+    ],
+    "hitCenter": [
+     0,
+     30
+    ]
+   },
+   "facing": "right",
+   "note": "anchorsLu are screen-plane lu from the feet (x right, y up)",
+   "gait": "biped",
+   "extrasOf": "belly_bowman",
+   "clips": {
+    "aim": {
+     "frames": 2,
+     "loop": true,
+     "sequence": [
+      0,
+      1
+     ],
+     "durationsMs": [
+      160,
+      160
+     ],
+     "durationMs": 320,
+     "anchorsLu": {
+      "muzzle": [
+       [
+        42.5,
+        38.6
+       ],
+       [
+        43.0,
+        38.9
+       ]
+      ]
+     }
+    }
+   },
+   "team": {
+    "mode": "tint-underlay",
+    "frameSuffix": "_team",
+    "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
+   },
+   "poseSheet": "sig1",
+   "drop": 1
+  }
+ }
+}

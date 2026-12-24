@@ -1,0 +1,1000 @@
+{
+ "frames": {
+  "carbineer_kneel_fire_01": {
+   "frame": {
+    "x": 678,
+    "y": 85,
+    "w": 87,
+    "h": 78
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 90,
+    "y": 104,
+    "w": 87,
+    "h": 78
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 198
+   },
+   "anchor": {
+    "x": 0.44269,
+    "y": 0.85859
+   }
+  },
+  "carbineer_kneel_fire_01_team": {
+   "frame": {
+    "x": 157,
+    "y": 94,
+    "w": 58,
+    "h": 76
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 89,
+    "y": 107,
+    "w": 58,
+    "h": 76
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 198
+   },
+   "anchor": {
+    "x": 0.44269,
+    "y": 0.85859
+   }
+  },
+  "carbineer_kneel_shot_up45_01": {
+   "frame": {
+    "x": 320,
+    "y": 91,
+    "w": 81,
+    "h": 79
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 87,
+    "y": 101,
+    "w": 81,
+    "h": 79
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 198
+   },
+   "anchor": {
+    "x": 0.44269,
+    "y": 0.85859
+   }
+  },
+  "carbineer_kneel_shot_up45_01_team": {
+   "frame": {
+    "x": 78,
+    "y": 95,
+    "w": 51,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 89,
+    "y": 106,
+    "w": 51,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 198
+   },
+   "anchor": {
+    "x": 0.44269,
+    "y": 0.85859
+   }
+  },
+  "carbineer_kneel_shot_up45_08": {
+   "frame": {
+    "x": 320,
+    "y": 2,
+    "w": 82,
+    "h": 85
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 84,
+    "y": 97,
+    "w": 82,
+    "h": 85
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 198
+   },
+   "anchor": {
+    "x": 0.44269,
+    "y": 0.85859
+   }
+  },
+  "carbineer_kneel_shot_up45_08_team": {
+   "frame": {
+    "x": 405,
+    "y": 91,
+    "w": 50,
+    "h": 79
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 88,
+    "y": 103,
+    "w": 50,
+    "h": 79
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 198
+   },
+   "anchor": {
+    "x": 0.44269,
+    "y": 0.85859
+   }
+  },
+  "carbineer_kneel_shot_up70_01": {
+   "frame": {
+    "x": 491,
+    "y": 88,
+    "w": 78,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 83,
+    "y": 100,
+    "w": 78,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 198
+   },
+   "anchor": {
+    "x": 0.44269,
+    "y": 0.85859
+   }
+  },
+  "carbineer_kneel_shot_up70_01_team": {
+   "frame": {
+    "x": 219,
+    "y": 94,
+    "w": 48,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 89,
+    "y": 106,
+    "w": 48,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 198
+   },
+   "anchor": {
+    "x": 0.44269,
+    "y": 0.85859
+   }
+  },
+  "carbineer_kneel_shot_up70_08": {
+   "frame": {
+    "x": 406,
+    "y": 2,
+    "w": 81,
+    "h": 85
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 82,
+    "y": 97,
+    "w": 81,
+    "h": 85
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 198
+   },
+   "anchor": {
+    "x": 0.44269,
+    "y": 0.85859
+   }
+  },
+  "carbineer_kneel_shot_up70_08_team": {
+   "frame": {
+    "x": 579,
+    "y": 2,
+    "w": 49,
+    "h": 79
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 88,
+    "y": 103,
+    "w": 49,
+    "h": 79
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 198
+   },
+   "anchor": {
+    "x": 0.44269,
+    "y": 0.85859
+   }
+  },
+  "carbineer_square_00": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 72,
+    "h": 90
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 85,
+    "y": 84,
+    "w": 72,
+    "h": 90
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 198
+   },
+   "anchor": {
+    "x": 0.44269,
+    "y": 0.85859
+   }
+  },
+  "carbineer_square_00_team": {
+   "frame": {
+    "x": 683,
+    "y": 2,
+    "w": 48,
+    "h": 78
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 88,
+    "y": 90,
+    "w": 48,
+    "h": 78
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 198
+   },
+   "anchor": {
+    "x": 0.44269,
+    "y": 0.85859
+   }
+  },
+  "carbineer_square_01": {
+   "frame": {
+    "x": 491,
+    "y": 2,
+    "w": 84,
+    "h": 82
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 85,
+    "y": 97,
+    "w": 84,
+    "h": 82
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 198
+   },
+   "anchor": {
+    "x": 0.44269,
+    "y": 0.85859
+   }
+  },
+  "carbineer_square_01_team": {
+   "frame": {
+    "x": 2,
+    "y": 96,
+    "w": 53,
+    "h": 74
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 92,
+    "y": 102,
+    "w": 53,
+    "h": 74
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 198
+   },
+   "anchor": {
+    "x": 0.44269,
+    "y": 0.85859
+   }
+  },
+  "carbineer_square_02": {
+   "frame": {
+    "x": 238,
+    "y": 2,
+    "w": 78,
+    "h": 87
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 86,
+    "y": 92,
+    "w": 78,
+    "h": 87
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 198
+   },
+   "anchor": {
+    "x": 0.44269,
+    "y": 0.85859
+   }
+  },
+  "carbineer_square_02_team": {
+   "frame": {
+    "x": 573,
+    "y": 88,
+    "w": 49,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 92,
+    "y": 98,
+    "w": 49,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 198
+   },
+   "anchor": {
+    "x": 0.44269,
+    "y": 0.85859
+   }
+  },
+  "carbineer_square_03": {
+   "frame": {
+    "x": 157,
+    "y": 2,
+    "w": 77,
+    "h": 88
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 86,
+    "y": 91,
+    "w": 77,
+    "h": 88
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 198
+   },
+   "anchor": {
+    "x": 0.44269,
+    "y": 0.85859
+   }
+  },
+  "carbineer_square_03_team": {
+   "frame": {
+    "x": 626,
+    "y": 85,
+    "w": 48,
+    "h": 79
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 92,
+    "y": 97,
+    "w": 48,
+    "h": 79
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 198
+   },
+   "anchor": {
+    "x": 0.44269,
+    "y": 0.85859
+   }
+  },
+  "carbineer_square_04": {
+   "frame": {
+    "x": 78,
+    "y": 2,
+    "w": 75,
+    "h": 89
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 87,
+    "y": 90,
+    "w": 75,
+    "h": 89
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 198
+   },
+   "anchor": {
+    "x": 0.44269,
+    "y": 0.85859
+   }
+  },
+  "carbineer_square_04_team": {
+   "frame": {
+    "x": 632,
+    "y": 2,
+    "w": 47,
+    "h": 79
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 93,
+    "y": 96,
+    "w": 47,
+    "h": 79
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 198
+   },
+   "anchor": {
+    "x": 0.44269,
+    "y": 0.85859
+   }
+  }
+ },
+ "animations": {
+  "kneel_fire": [
+   "carbineer_attack_b_01",
+   "carbineer_kneel_fire_01",
+   "carbineer_attack_b_02",
+   "carbineer_attack_b_03"
+  ],
+  "kneel_fire_team": [
+   "carbineer_attack_b_01_team",
+   "carbineer_kneel_fire_01_team",
+   "carbineer_attack_b_02_team",
+   "carbineer_attack_b_03_team"
+  ],
+  "kneel_shot": [
+   "carbineer_attack_b_02",
+   "carbineer_attack_b_02",
+   "carbineer_attack_b_02",
+   "carbineer_attack_b_03",
+   "carbineer_attack_b_04",
+   "carbineer_attack_b_05",
+   "carbineer_attack_b_06",
+   "carbineer_attack_b_07",
+   "carbineer_attack_b_07",
+   "carbineer_attack_b_07",
+   "carbineer_attack_b_02"
+  ],
+  "kneel_shot_team": [
+   "carbineer_attack_b_02_team",
+   "carbineer_attack_b_02_team",
+   "carbineer_attack_b_02_team",
+   "carbineer_attack_b_03_team",
+   "carbineer_attack_b_04_team",
+   "carbineer_attack_b_05_team",
+   "carbineer_attack_b_06_team",
+   "carbineer_attack_b_07_team",
+   "carbineer_attack_b_07_team",
+   "carbineer_attack_b_07_team",
+   "carbineer_attack_b_02_team"
+  ],
+  "kneel_shot_up45": [
+   "carbineer_attack_b_02",
+   "carbineer_kneel_shot_up45_01",
+   "carbineer_attack_b_up45_02",
+   "carbineer_attack_b_up45_03",
+   "carbineer_attack_b_up45_04",
+   "carbineer_attack_b_up45_05",
+   "carbineer_attack_b_up45_06",
+   "carbineer_attack_b_up45_07",
+   "carbineer_kneel_shot_up45_08",
+   "carbineer_kneel_shot_up45_08",
+   "carbineer_attack_b_02"
+  ],
+  "kneel_shot_up45_team": [
+   "carbineer_attack_b_02_team",
+   "carbineer_kneel_shot_up45_01_team",
+   "carbineer_attack_b_up45_02_team",
+   "carbineer_attack_b_up45_03_team",
+   "carbineer_attack_b_up45_04_team",
+   "carbineer_attack_b_up45_05_team",
+   "carbineer_attack_b_up45_06_team",
+   "carbineer_attack_b_up45_07_team",
+   "carbineer_kneel_shot_up45_08_team",
+   "carbineer_kneel_shot_up45_08_team",
+   "carbineer_attack_b_02_team"
+  ],
+  "kneel_shot_up70": [
+   "carbineer_attack_b_02",
+   "carbineer_kneel_shot_up70_01",
+   "carbineer_attack_b_up70_02",
+   "carbineer_attack_b_up70_03",
+   "carbineer_attack_b_up70_04",
+   "carbineer_attack_b_up70_05",
+   "carbineer_attack_b_up70_06",
+   "carbineer_attack_b_up70_07",
+   "carbineer_kneel_shot_up70_08",
+   "carbineer_kneel_shot_up70_08",
+   "carbineer_attack_b_02"
+  ],
+  "kneel_shot_up70_team": [
+   "carbineer_attack_b_02_team",
+   "carbineer_kneel_shot_up70_01_team",
+   "carbineer_attack_b_up70_02_team",
+   "carbineer_attack_b_up70_03_team",
+   "carbineer_attack_b_up70_04_team",
+   "carbineer_attack_b_up70_05_team",
+   "carbineer_attack_b_up70_06_team",
+   "carbineer_attack_b_up70_07_team",
+   "carbineer_kneel_shot_up70_08_team",
+   "carbineer_kneel_shot_up70_08_team",
+   "carbineer_attack_b_02_team"
+  ],
+  "square": [
+   "carbineer_square_00",
+   "carbineer_square_01",
+   "carbineer_square_02",
+   "carbineer_square_03",
+   "carbineer_square_04",
+   "carbineer_square_03"
+  ],
+  "square_team": [
+   "carbineer_square_00_team",
+   "carbineer_square_01_team",
+   "carbineer_square_02_team",
+   "carbineer_square_03_team",
+   "carbineer_square_04_team",
+   "carbineer_square_03_team"
+  ]
+ },
+ "meta": {
+  "app": "ageborn art/blender pipeline",
+  "version": "2",
+  "image": "carbineer.sig2.x.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 768,
+   "h": 172
+  },
+  "scale": "1.5",
+  "ageborn": {
+   "visualId": "unit.carbineer",
+   "name": "Carbineer",
+   "heightLu": 68,
+   "widthLu": 46.7,
+   "pxPerLu": 1.23,
+   "feetPx": [
+    112.0,
+    170.0
+   ],
+   "anchorsLu": {
+    "head": [
+     2,
+     67
+    ],
+    "hitCenter": [
+     0,
+     32
+    ],
+    "muzzle": [
+     54,
+     36
+    ]
+   },
+   "facing": "right",
+   "note": "anchorsLu are screen-plane lu from the feet (x right, y up)",
+   "gait": "biped",
+   "extrasOf": "carbineer",
+   "clips": {
+    "kneel_fire": {
+     "frames": 4,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "durationsMs": [
+      90,
+      110,
+      300,
+      260
+     ],
+     "durationMs": 760,
+     "loopFrom": 2,
+     "anchorsLu": {
+      "muzzle": [
+       [
+        44.0,
+        22.5
+       ],
+       [
+        48.5,
+        10.6
+       ],
+       [
+        47.6,
+        11.4
+       ],
+       [
+        47.7,
+        12.9
+       ]
+      ]
+     }
+    },
+    "kneel_shot": {
+     "frames": 9,
+     "loop": false,
+     "sequence": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      8,
+      0
+     ],
+     "durationsMs": [
+      40,
+      60,
+      130,
+      61,
+      60,
+      70,
+      60,
+      50,
+      70,
+      80,
+      84
+     ],
+     "durationMs": 765,
+     "impactFrame": 4,
+     "impactStep": 4,
+     "impactAt": 0.3804,
+     "holdStep": 2,
+     "holdLoop": [
+      2,
+      3
+     ],
+     "anchorsLu": {
+      "muzzle": [
+       [
+        47.6,
+        11.4
+       ],
+       [
+        47.6,
+        11.4
+       ],
+       [
+        47.6,
+        11.4
+       ],
+       [
+        47.7,
+        12.9
+       ],
+       [
+        42.6,
+        13.1
+       ],
+       [
+        33.6,
+        31.4
+       ],
+       [
+        40.1,
+        18.4
+       ],
+       [
+        42.1,
+        15.1
+       ],
+       [
+        42.1,
+        15.1
+       ]
+      ]
+     },
+     "muzzle": [
+      42.6,
+      13.1
+     ],
+     "aimDeg": -9.1,
+     "release": {
+      "frame": 4,
+      "atLu": [
+       42.6,
+       13.1
+      ]
+     }
+    },
+    "kneel_shot_up45": {
+     "frames": 9,
+     "loop": false,
+     "sequence": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      8,
+      0
+     ],
+     "durationsMs": [
+      40,
+      60,
+      130,
+      61,
+      60,
+      70,
+      60,
+      50,
+      70,
+      80,
+      84
+     ],
+     "durationMs": 765,
+     "impactFrame": 4,
+     "impactStep": 4,
+     "impactAt": 0.3804,
+     "holdStep": 2,
+     "holdLoop": [
+      2,
+      3
+     ],
+     "aimOf": "kneel_shot",
+     "anchorsLu": {
+      "muzzle": [
+       [
+        47.6,
+        11.4
+       ],
+       [
+        41.3,
+        30.0
+       ],
+       [
+        27.2,
+        45.9
+       ],
+       [
+        26.3,
+        47.1
+       ],
+       [
+        24.0,
+        51.1
+       ],
+       [
+        -3.6,
+        54.2
+       ],
+       [
+        23.5,
+        47.7
+       ],
+       [
+        32.6,
+        38.0
+       ],
+       [
+        39.5,
+        25.0
+       ]
+      ]
+     },
+     "muzzle": [
+      24.0,
+      51.1
+     ],
+     "aimDeg": 45.0,
+     "release": {
+      "frame": 4,
+      "atLu": [
+       24.0,
+       51.1
+      ]
+     }
+    },
+    "kneel_shot_up70": {
+     "frames": 9,
+     "loop": false,
+     "sequence": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      8,
+      0
+     ],
+     "durationsMs": [
+      40,
+      60,
+      130,
+      61,
+      60,
+      70,
+      60,
+      50,
+      70,
+      80,
+      84
+     ],
+     "durationMs": 765,
+     "impactFrame": 4,
+     "impactStep": 4,
+     "impactAt": 0.3804,
+     "holdStep": 2,
+     "holdLoop": [
+      2,
+      3
+     ],
+     "aimOf": "kneel_shot",
+     "anchorsLu": {
+      "muzzle": [
+       [
+        47.6,
+        11.4
+       ],
+       [
+        35.4,
+        38.2
+       ],
+       [
+        8.3,
+        56.2
+       ],
+       [
+        7.1,
+        57.0
+       ],
+       [
+        6.7,
+        62.3
+       ],
+       [
+        -25.9,
+        56.1
+       ],
+       [
+        10.0,
+        57.3
+       ],
+       [
+        24.3,
+        47.3
+       ],
+       [
+        37.5,
+        29.6
+       ]
+      ]
+     },
+     "muzzle": [
+      6.7,
+      62.3
+     ],
+     "aimDeg": 70.0,
+     "release": {
+      "frame": 4,
+      "atLu": [
+       6.7,
+       62.3
+      ]
+     }
+    },
+    "square": {
+     "frames": 5,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      3
+     ],
+     "durationsMs": [
+      80,
+      100,
+      260,
+      220,
+      260,
+      220
+     ],
+     "durationMs": 1140,
+     "loopFrom": 2,
+     "anchorsLu": {
+      "muzzle": [
+       [
+        32.4,
+        46.5
+       ],
+       [
+        41.9,
+        34.3
+       ],
+       [
+        37.9,
+        40.0
+       ],
+       [
+        37.0,
+        41.7
+       ],
+       [
+        36.2,
+        43.4
+       ]
+      ]
+     }
+    }
+   },
+   "team": {
+    "mode": "tint-underlay",
+    "frameSuffix": "_team",
+    "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
+   },
+   "poseSheet": "sig2",
+   "drop": 2
+  }
+ }
+}

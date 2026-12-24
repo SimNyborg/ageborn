@@ -1,0 +1,292 @@
+{
+ "frames": {
+  "crystal_guard_shield_lock_00": {
+   "frame": {
+    "x": 68,
+    "y": 2,
+    "w": 62,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 111,
+    "y": 106,
+    "w": 62,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 215
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.84651
+   }
+  },
+  "crystal_guard_shield_lock_00_team": {
+   "frame": {
+    "x": 67,
+    "y": 91,
+    "w": 61,
+    "h": 57
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 111,
+    "y": 125,
+    "w": 61,
+    "h": 57
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 215
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.84651
+   }
+  },
+  "crystal_guard_shield_lock_01": {
+   "frame": {
+    "x": 134,
+    "y": 2,
+    "w": 62,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 111,
+    "y": 106,
+    "w": 62,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 215
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.84651
+   }
+  },
+  "crystal_guard_shield_lock_01_team": {
+   "frame": {
+    "x": 2,
+    "y": 91,
+    "w": 61,
+    "h": 59
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 111,
+    "y": 126,
+    "w": 61,
+    "h": 59
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 215
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.84651
+   }
+  },
+  "crystal_guard_shield_lock_02": {
+   "frame": {
+    "x": 200,
+    "y": 2,
+    "w": 62,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 111,
+    "y": 106,
+    "w": 62,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 215
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.84651
+   }
+  },
+  "crystal_guard_shield_lock_02_team": {
+   "frame": {
+    "x": 132,
+    "y": 91,
+    "w": 61,
+    "h": 57
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 111,
+    "y": 125,
+    "w": 61,
+    "h": 57
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 215
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.84651
+   }
+  },
+  "crystal_guard_shield_lock_03": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 62,
+    "h": 85
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 111,
+    "y": 105,
+    "w": 62,
+    "h": 85
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 215
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.84651
+   }
+  },
+  "crystal_guard_shield_lock_03_team": {
+   "frame": {
+    "x": 197,
+    "y": 91,
+    "w": 61,
+    "h": 57
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 111,
+    "y": 125,
+    "w": 61,
+    "h": 57
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 215
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.84651
+   }
+  }
+ },
+ "animations": {
+  "shield_lock": [
+   "crystal_guard_shield_lock_00",
+   "crystal_guard_shield_lock_01",
+   "crystal_guard_shield_lock_02",
+   "crystal_guard_shield_lock_03"
+  ],
+  "shield_lock_team": [
+   "crystal_guard_shield_lock_00_team",
+   "crystal_guard_shield_lock_01_team",
+   "crystal_guard_shield_lock_02_team",
+   "crystal_guard_shield_lock_03_team"
+  ]
+ },
+ "meta": {
+  "app": "ageborn art/blender pipeline",
+  "version": "2",
+  "image": "crystal_guard.sig.x.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 320,
+   "h": 152
+  },
+  "scale": "1.5",
+  "ageborn": {
+   "visualId": "unit.crystal_guard",
+   "name": "Crystal Guard",
+   "heightLu": 70,
+   "widthLu": 38.2,
+   "pxPerLu": 1.23,
+   "feetPx": [
+    130.0,
+    182.0
+   ],
+   "anchorsLu": {
+    "head": [
+     2,
+     70
+    ],
+    "hitCenter": [
+     0,
+     32
+    ]
+   },
+   "facing": "right",
+   "note": "anchorsLu are screen-plane lu from the feet (x right, y up)",
+   "gait": "biped",
+   "extrasOf": "crystal_guard",
+   "clips": {
+    "shield_lock": {
+     "frames": 4,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "durationsMs": [
+      220,
+      180,
+      220,
+      180
+     ],
+     "durationMs": 800,
+     "anchorsLu": {
+      "clubHead": [
+       [
+        1.8,
+        13.8
+       ],
+       [
+        1.8,
+        13.4
+       ],
+       [
+        1.8,
+        13.8
+       ],
+       [
+        1.8,
+        14.2
+       ]
+      ]
+     }
+    }
+   },
+   "team": {
+    "mode": "tint-underlay",
+    "frameSuffix": "_team",
+    "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
+   },
+   "poseSheet": "sig",
+   "drop": null
+  }
+ }
+}

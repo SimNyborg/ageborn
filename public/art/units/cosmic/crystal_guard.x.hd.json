@@ -2,7 +2,7 @@
  "frames": {
   "crystal_guard_attack_b_01": {
    "frame": {
-    "x": 788,
+    "x": 1442,
     "y": 2,
     "w": 110,
     "h": 178
@@ -26,8 +26,8 @@
   },
   "crystal_guard_attack_b_01_team": {
    "frame": {
-    "x": 1719,
-    "y": 174,
+    "x": 1385,
+    "y": 184,
     "w": 110,
     "h": 117
    },
@@ -50,7 +50,7 @@
   },
   "crystal_guard_attack_b_02": {
    "frame": {
-    "x": 1028,
+    "x": 1662,
     "y": 2,
     "w": 108,
     "h": 176
@@ -74,8 +74,8 @@
   },
   "crystal_guard_attack_b_02_team": {
    "frame": {
-    "x": 675,
-    "y": 190,
+    "x": 1775,
+    "y": 182,
     "w": 108,
     "h": 114
    },
@@ -98,7 +98,7 @@
   },
   "crystal_guard_attack_b_03": {
    "frame": {
-    "x": 1140,
+    "x": 1774,
     "y": 2,
     "w": 104,
     "h": 176
@@ -122,8 +122,8 @@
   },
   "crystal_guard_attack_b_03_team": {
    "frame": {
-    "x": 440,
-    "y": 193,
+    "x": 1887,
+    "y": 137,
     "w": 100,
     "h": 113
    },
@@ -146,7 +146,7 @@
   },
   "crystal_guard_attack_b_04": {
    "frame": {
-    "x": 327,
+    "x": 711,
     "y": 2,
     "w": 109,
     "h": 188
@@ -170,7 +170,7 @@
   },
   "crystal_guard_attack_b_04_team": {
    "frame": {
-    "x": 902,
+    "x": 2,
     "y": 182,
     "w": 111,
     "h": 123
@@ -194,7 +194,7 @@
   },
   "crystal_guard_attack_b_05": {
    "frame": {
-    "x": 440,
+    "x": 128,
     "y": 2,
     "w": 113,
     "h": 187
@@ -218,7 +218,7 @@
   },
   "crystal_guard_attack_b_05_team": {
    "frame": {
-    "x": 1017,
+    "x": 1662,
     "y": 182,
     "w": 109,
     "h": 123
@@ -242,7 +242,7 @@
   },
   "crystal_guard_attack_b_06": {
    "frame": {
-    "x": 2002,
+    "x": 245,
     "y": 2,
     "w": 126,
     "h": 166
@@ -266,7 +266,7 @@
   },
   "crystal_guard_attack_b_06_team": {
    "frame": {
-    "x": 109,
+    "x": 475,
     "y": 198,
     "w": 119,
     "h": 108
@@ -290,7 +290,7 @@
   },
   "crystal_guard_attack_b_07": {
    "frame": {
-    "x": 902,
+    "x": 2,
     "y": 2,
     "w": 122,
     "h": 176
@@ -314,8 +314,8 @@
   },
   "crystal_guard_attack_b_07_team": {
    "frame": {
-    "x": 2211,
-    "y": 166,
+    "x": 117,
+    "y": 193,
     "w": 116,
     "h": 113
    },
@@ -338,7 +338,7 @@
   },
   "crystal_guard_attack_b_08": {
    "frame": {
-    "x": 557,
+    "x": 375,
     "y": 2,
     "w": 113,
     "h": 184
@@ -362,8 +362,8 @@
   },
   "crystal_guard_attack_b_08_team": {
    "frame": {
-    "x": 1130,
-    "y": 182,
+    "x": 938,
+    "y": 184,
     "w": 113,
     "h": 122
    },
@@ -386,7 +386,7 @@
   },
   "crystal_guard_attack_c_01": {
    "frame": {
-    "x": 1370,
+    "x": 1322,
     "y": 2,
     "w": 116,
     "h": 170
@@ -410,8 +410,8 @@
   },
   "crystal_guard_attack_c_01_team": {
    "frame": {
-    "x": 2331,
-    "y": 159,
+    "x": 237,
+    "y": 193,
     "w": 116,
     "h": 113
    },
@@ -434,7 +434,7 @@
   },
   "crystal_guard_attack_c_02": {
    "frame": {
-    "x": 2132,
+    "x": 1060,
     "y": 2,
     "w": 125,
     "h": 160
@@ -458,8 +458,8 @@
   },
   "crystal_guard_attack_c_02_team": {
    "frame": {
-    "x": 2394,
-    "y": 2,
+    "x": 711,
+    "y": 194,
     "w": 120,
     "h": 110
    },
@@ -482,7 +482,7 @@
   },
   "crystal_guard_attack_c_03": {
    "frame": {
-    "x": 2261,
+    "x": 1189,
     "y": 2,
     "w": 129,
     "h": 153
@@ -506,7 +506,7 @@
   },
   "crystal_guard_attack_c_03_team": {
    "frame": {
-    "x": 232,
+    "x": 1499,
     "y": 197,
     "w": 121,
     "h": 106
@@ -530,7 +530,7 @@
   },
   "crystal_guard_attack_c_04": {
    "frame": {
-    "x": 1248,
+    "x": 938,
     "y": 2,
     "w": 118,
     "h": 171
@@ -554,7 +554,7 @@
   },
   "crystal_guard_attack_c_04_team": {
    "frame": {
-    "x": 557,
+    "x": 357,
     "y": 190,
     "w": 114,
     "h": 114
@@ -578,7 +578,7 @@
   },
   "crystal_guard_attack_c_05": {
    "frame": {
-    "x": 221,
+    "x": 1556,
     "y": 2,
     "w": 102,
     "h": 191
@@ -602,7 +602,7 @@
   },
   "crystal_guard_attack_c_05_team": {
    "frame": {
-    "x": 1248,
+    "x": 1055,
     "y": 177,
     "w": 104,
     "h": 126
@@ -626,7 +626,7 @@
   },
   "crystal_guard_attack_c_06": {
    "frame": {
-    "x": 2,
+    "x": 604,
     "y": 2,
     "w": 103,
     "h": 201
@@ -650,8 +650,8 @@
   },
   "crystal_guard_attack_c_06_team": {
    "frame": {
-    "x": 1490,
-    "y": 175,
+    "x": 1882,
+    "y": 2,
     "w": 99,
     "h": 131
    },
@@ -674,7 +674,7 @@
   },
   "crystal_guard_attack_c_07": {
    "frame": {
-    "x": 109,
+    "x": 492,
     "y": 2,
     "w": 108,
     "h": 192
@@ -698,8 +698,8 @@
   },
   "crystal_guard_attack_c_07_team": {
    "frame": {
-    "x": 1356,
-    "y": 177,
+    "x": 1163,
+    "y": 176,
     "w": 104,
     "h": 126
    },
@@ -722,7 +722,7 @@
   },
   "crystal_guard_attack_c_08": {
    "frame": {
-    "x": 674,
+    "x": 824,
     "y": 2,
     "w": 110,
     "h": 184
@@ -746,7 +746,7 @@
   },
   "crystal_guard_attack_c_08_team": {
    "frame": {
-    "x": 788,
+    "x": 1271,
     "y": 184,
     "w": 110,
     "h": 119
@@ -758,198 +758,6 @@
     "y": 239,
     "w": 110,
     "h": 119
-   },
-   "sourceSize": {
-    "w": 514,
-    "h": 430
-   },
-   "anchor": {
-    "x": 0.50584,
-    "y": 0.84651
-   }
-  },
-  "crystal_guard_shield_lock_00": {
-   "frame": {
-    "x": 1618,
-    "y": 2,
-    "w": 124,
-    "h": 168
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 222,
-    "y": 212,
-    "w": 124,
-    "h": 168
-   },
-   "sourceSize": {
-    "w": 514,
-    "h": 430
-   },
-   "anchor": {
-    "x": 0.50584,
-    "y": 0.84651
-   }
-  },
-  "crystal_guard_shield_lock_00_team": {
-   "frame": {
-    "x": 1833,
-    "y": 174,
-    "w": 122,
-    "h": 113
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 222,
-    "y": 251,
-    "w": 122,
-    "h": 113
-   },
-   "sourceSize": {
-    "w": 514,
-    "h": 430
-   },
-   "anchor": {
-    "x": 0.50584,
-    "y": 0.84651
-   }
-  },
-  "crystal_guard_shield_lock_01": {
-   "frame": {
-    "x": 1874,
-    "y": 2,
-    "w": 124,
-    "h": 167
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 222,
-    "y": 213,
-    "w": 124,
-    "h": 167
-   },
-   "sourceSize": {
-    "w": 514,
-    "h": 430
-   },
-   "anchor": {
-    "x": 0.50584,
-    "y": 0.84651
-   }
-  },
-  "crystal_guard_shield_lock_01_team": {
-   "frame": {
-    "x": 1593,
-    "y": 175,
-    "w": 122,
-    "h": 118
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 222,
-    "y": 252,
-    "w": 122,
-    "h": 118
-   },
-   "sourceSize": {
-    "w": 514,
-    "h": 430
-   },
-   "anchor": {
-    "x": 0.50584,
-    "y": 0.84651
-   }
-  },
-  "crystal_guard_shield_lock_02": {
-   "frame": {
-    "x": 1746,
-    "y": 2,
-    "w": 124,
-    "h": 168
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 222,
-    "y": 212,
-    "w": 124,
-    "h": 168
-   },
-   "sourceSize": {
-    "w": 514,
-    "h": 430
-   },
-   "anchor": {
-    "x": 0.50584,
-    "y": 0.84651
-   }
-  },
-  "crystal_guard_shield_lock_02_team": {
-   "frame": {
-    "x": 1959,
-    "y": 173,
-    "w": 122,
-    "h": 113
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 222,
-    "y": 251,
-    "w": 122,
-    "h": 113
-   },
-   "sourceSize": {
-    "w": 514,
-    "h": 430
-   },
-   "anchor": {
-    "x": 0.50584,
-    "y": 0.84651
-   }
-  },
-  "crystal_guard_shield_lock_03": {
-   "frame": {
-    "x": 1490,
-    "y": 2,
-    "w": 124,
-    "h": 169
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 222,
-    "y": 211,
-    "w": 124,
-    "h": 169
-   },
-   "sourceSize": {
-    "w": 514,
-    "h": 430
-   },
-   "anchor": {
-    "x": 0.50584,
-    "y": 0.84651
-   }
-  },
-  "crystal_guard_shield_lock_03_team": {
-   "frame": {
-    "x": 2085,
-    "y": 172,
-    "w": 122,
-    "h": 113
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 222,
-    "y": 250,
-    "w": 122,
-    "h": 113
    },
    "sourceSize": {
     "w": 514,
@@ -1013,18 +821,6 @@
    "crystal_guard_attack_c_08_team",
    "crystal_guard_attack_09_team",
    "crystal_guard_attack_00_team"
-  ],
-  "shield_lock": [
-   "crystal_guard_shield_lock_00",
-   "crystal_guard_shield_lock_01",
-   "crystal_guard_shield_lock_02",
-   "crystal_guard_shield_lock_03"
-  ],
-  "shield_lock_team": [
-   "crystal_guard_shield_lock_00_team",
-   "crystal_guard_shield_lock_01_team",
-   "crystal_guard_shield_lock_02_team",
-   "crystal_guard_shield_lock_03_team"
   ]
  },
  "meta": {
@@ -1033,7 +829,7 @@
   "image": "crystal_guard.x.hd.png",
   "format": "RGBA8888",
   "size": {
-   "w": 2560,
+   "w": 2048,
    "h": 308
   },
   "scale": "3",
@@ -1221,50 +1017,15 @@
        ]
       ]
      }
-    },
-    "shield_lock": {
-     "frames": 4,
-     "loop": true,
-     "sequence": [
-      0,
-      1,
-      2,
-      3
-     ],
-     "durationsMs": [
-      220,
-      180,
-      220,
-      180
-     ],
-     "durationMs": 800,
-     "anchorsLu": {
-      "clubHead": [
-       [
-        1.8,
-        13.8
-       ],
-       [
-        1.8,
-        13.4
-       ],
-       [
-        1.8,
-        13.8
-       ],
-       [
-        1.8,
-        14.2
-       ]
-      ]
-     }
     }
    },
    "team": {
     "mode": "tint-underlay",
     "frameSuffix": "_team",
     "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
-   }
+   },
+   "poseSheet": "",
+   "drop": null
   }
  }
 }

@@ -277,7 +277,10 @@ def rewrite_sheets(slug, age, rig, clips, tracks, units_dir):
     "changed": [files], "skipped": [files]}."""
     keys = {c.name: aim_keys(rig, c, tracks.get(c.name)) for c in clips}
     report = {"clips": {k: v for k, v in keys.items() if v}, "changed": [], "skipped": []}
-    for stem in (slug, f"{slug}.hd", f"{slug}.x", f"{slug}.x.hd"):
+    # (ART-2: and the drop-only pose sheets, `<slug>.sig<N>.x`, which hold the kneeling shot)
+    from . import pose_sheets
+    poses = [f[:-len(".json")] for f in pose_sheets.stale_files(os.path.join(units_dir, age), slug) if f.endswith(".json")]
+    for stem in [slug, f"{slug}.hd", f"{slug}.x", f"{slug}.x.hd", *poses]:
         p = os.path.join(units_dir, age, f"{stem}.json")
         if not os.path.exists(p):
             continue

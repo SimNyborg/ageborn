@@ -2,8 +2,8 @@
  "frames": {
   "fusilier@toy_soldier_attack_b_01": {
    "frame": {
-    "x": 743,
-    "y": 451,
+    "x": 969,
+    "y": 111,
     "w": 115,
     "h": 99
    },
@@ -26,8 +26,8 @@
   },
   "fusilier@toy_soldier_attack_b_01_team": {
    "frame": {
-    "x": 628,
-    "y": 943,
+    "x": 2746,
+    "y": 90,
     "w": 45,
     "h": 87
    },
@@ -50,8 +50,8 @@
   },
   "fusilier@toy_soldier_attack_b_02": {
    "frame": {
-    "x": 2,
-    "y": 270,
+    "x": 1359,
+    "y": 2,
     "w": 114,
     "h": 101
    },
@@ -74,8 +74,8 @@
   },
   "fusilier@toy_soldier_attack_b_02_team": {
    "frame": {
-    "x": 567,
-    "y": 1035,
+    "x": 2889,
+    "y": 98,
     "w": 43,
     "h": 88
    },
@@ -98,8 +98,8 @@
   },
   "fusilier@toy_soldier_attack_b_03": {
    "frame": {
-    "x": 377,
-    "y": 354,
+    "x": 1088,
+    "y": 111,
     "w": 116,
     "h": 98
    },
@@ -122,8 +122,8 @@
   },
   "fusilier@toy_soldier_attack_b_03_team": {
    "frame": {
-    "x": 362,
-    "y": 1129,
+    "x": 2795,
+    "y": 90,
     "w": 46,
     "h": 85
    },
@@ -146,8 +146,8 @@
   },
   "fusilier@toy_soldier_attack_b_04": {
    "frame": {
-    "x": 2,
-    "y": 478,
+    "x": 816,
+    "y": 113,
     "w": 118,
     "h": 97
    },
@@ -170,8 +170,8 @@
   },
   "fusilier@toy_soldier_attack_b_04_team": {
    "frame": {
-    "x": 723,
-    "y": 849,
+    "x": 2746,
+    "y": 2,
     "w": 47,
     "h": 84
    },
@@ -194,8 +194,8 @@
   },
   "fusilier@toy_soldier_attack_b_05": {
    "frame": {
-    "x": 569,
-    "y": 238,
+    "x": 1123,
+    "y": 2,
     "w": 130,
     "h": 105
    },
@@ -218,8 +218,8 @@
   },
   "fusilier@toy_soldier_attack_b_05_team": {
    "frame": {
-    "x": 934,
-    "y": 753,
+    "x": 2845,
+    "y": 2,
     "w": 42,
     "h": 92
    },
@@ -242,8 +242,8 @@
   },
   "fusilier@toy_soldier_attack_b_06": {
    "frame": {
-    "x": 736,
-    "y": 555,
+    "x": 330,
+    "y": 114,
     "w": 150,
     "h": 94
    },
@@ -266,8 +266,8 @@
   },
   "fusilier@toy_soldier_attack_b_06_team": {
    "frame": {
-    "x": 896,
-    "y": 849,
+    "x": 2589,
+    "y": 95,
     "w": 54,
     "h": 82
    },
@@ -290,8 +290,8 @@
   },
   "fusilier@toy_soldier_attack_b_07": {
    "frame": {
-    "x": 865,
-    "y": 237,
+    "x": 969,
+    "y": 2,
     "w": 150,
     "h": 105
    },
@@ -314,8 +314,8 @@
   },
   "fusilier@toy_soldier_attack_b_07_team": {
    "frame": {
-    "x": 914,
-    "y": 656,
+    "x": 2980,
+    "y": 2,
     "w": 39,
     "h": 93
    },
@@ -338,8 +338,8 @@
   },
   "fusilier@toy_soldier_attack_up45_01": {
    "frame": {
-    "x": 377,
-    "y": 456,
+    "x": 1655,
+    "y": 2,
     "w": 104,
     "h": 98
    },
@@ -362,8 +362,8 @@
   },
   "fusilier@toy_soldier_attack_up45_01_team": {
    "frame": {
-    "x": 667,
-    "y": 1034,
+    "x": 2982,
+    "y": 99,
     "w": 40,
     "h": 87
    },
@@ -386,8 +386,8 @@
   },
   "fusilier@toy_soldier_attack_up45_02": {
    "frame": {
-    "x": 120,
-    "y": 356,
+    "x": 1932,
+    "y": 107,
     "w": 90,
     "h": 100
    },
@@ -410,8 +410,8 @@
   },
   "fusilier@toy_soldier_attack_up45_02_team": {
    "frame": {
-    "x": 582,
-    "y": 849,
+    "x": 2891,
+    "y": 2,
     "w": 40,
     "h": 88
    },
@@ -434,8 +434,8 @@
   },
   "fusilier@toy_soldier_attack_up45_03": {
    "frame": {
-    "x": 226,
-    "y": 250,
+    "x": 2026,
+    "y": 108,
     "w": 85,
     "h": 99
    },
@@ -458,8 +458,8 @@
   },
   "fusilier@toy_soldier_attack_up45_03_team": {
    "frame": {
-    "x": 677,
-    "y": 943,
+    "x": 3026,
+    "y": 99,
     "w": 40,
     "h": 87
    },
@@ -482,8 +482,8 @@
   },
   "fusilier@toy_soldier_attack_up45_04": {
    "frame": {
-    "x": 615,
-    "y": 452,
+    "x": 2115,
+    "y": 108,
     "w": 85,
     "h": 98
    },
@@ -506,8 +506,8 @@
   },
   "fusilier@toy_soldier_attack_up45_04_team": {
    "frame": {
-    "x": 678,
-    "y": 849,
+    "x": 134,
+    "y": 121,
     "w": 41,
     "h": 86
    },
@@ -530,8 +530,8 @@
   },
   "fusilier@toy_soldier_attack_up45_05": {
    "frame": {
-    "x": 708,
-    "y": 122,
+    "x": 1477,
+    "y": 2,
     "w": 99,
     "h": 110
    },
@@ -554,8 +554,8 @@
   },
   "fusilier@toy_soldier_attack_up45_05_team": {
    "frame": {
-    "x": 957,
-    "y": 656,
+    "x": 3023,
+    "y": 2,
     "w": 38,
     "h": 93
    },
@@ -578,8 +578,8 @@
   },
   "fusilier@toy_soldier_attack_up45_06": {
    "frame": {
-    "x": 570,
-    "y": 750,
+    "x": 484,
+    "y": 114,
     "w": 139,
     "h": 92
    },
@@ -602,8 +602,8 @@
   },
   "fusilier@toy_soldier_attack_up45_06_team": {
    "frame": {
-    "x": 2,
-    "y": 1131,
+    "x": 2530,
+    "y": 111,
     "w": 55,
     "h": 83
    },
@@ -626,8 +626,8 @@
   },
   "fusilier@toy_soldier_attack_up45_07": {
    "frame": {
-    "x": 2,
-    "y": 159,
+    "x": 816,
+    "y": 2,
     "w": 149,
     "h": 107
    },
@@ -650,8 +650,8 @@
   },
   "fusilier@toy_soldier_attack_up45_07_team": {
    "frame": {
-    "x": 124,
-    "y": 560,
+    "x": 2936,
+    "y": 2,
     "w": 40,
     "h": 94
    },
@@ -674,8 +674,8 @@
   },
   "fusilier@toy_soldier_attack_up70_01": {
    "frame": {
-    "x": 2,
-    "y": 375,
+    "x": 1655,
+    "y": 104,
     "w": 94,
     "h": 99
    },
@@ -698,8 +698,8 @@
   },
   "fusilier@toy_soldier_attack_up70_01_team": {
    "frame": {
-    "x": 582,
-    "y": 943,
+    "x": 2936,
+    "y": 100,
     "w": 42,
     "h": 88
    },
@@ -722,8 +722,8 @@
   },
   "fusilier@toy_soldier_attack_up70_02": {
    "frame": {
-    "x": 155,
-    "y": 250,
+    "x": 2117,
+    "y": 2,
     "w": 67,
     "h": 102
    },
@@ -746,8 +746,8 @@
   },
   "fusilier@toy_soldier_attack_up70_02_team": {
    "frame": {
-    "x": 356,
-    "y": 1036,
+    "x": 2697,
+    "y": 93,
     "w": 45,
     "h": 89
    },
@@ -770,8 +770,8 @@
   },
   "fusilier@toy_soldier_attack_up70_03": {
    "frame": {
-    "x": 490,
-    "y": 241,
+    "x": 2409,
+    "y": 2,
     "w": 61,
     "h": 105
    },
@@ -794,8 +794,8 @@
   },
   "fusilier@toy_soldier_attack_up70_03_team": {
    "frame": {
-    "x": 531,
-    "y": 849,
+    "x": 2593,
+    "y": 2,
     "w": 47,
     "h": 88
    },
@@ -818,8 +818,8 @@
   },
   "fusilier@toy_soldier_attack_up70_04": {
    "frame": {
-    "x": 865,
-    "y": 346,
+    "x": 2474,
+    "y": 2,
     "w": 61,
     "h": 105
    },
@@ -842,8 +842,8 @@
   },
   "fusilier@toy_soldier_attack_up70_04_team": {
    "frame": {
-    "x": 635,
-    "y": 1126,
+    "x": 2695,
+    "y": 2,
     "w": 47,
     "h": 87
    },
@@ -866,7 +866,7 @@
   },
   "fusilier@toy_soldier_attack_up70_05": {
    "frame": {
-    "x": 156,
+    "x": 1763,
     "y": 2,
     "w": 71,
     "h": 133
@@ -890,8 +890,8 @@
   },
   "fusilier@toy_soldier_attack_up70_05_team": {
    "frame": {
-    "x": 315,
-    "y": 559,
+    "x": 1208,
+    "y": 111,
     "w": 45,
     "h": 94
    },
@@ -914,8 +914,8 @@
   },
   "fusilier@toy_soldier_attack_up70_06": {
    "frame": {
-    "x": 226,
-    "y": 354,
+    "x": 179,
+    "y": 110,
     "w": 147,
     "h": 100
    },
@@ -938,8 +938,8 @@
   },
   "fusilier@toy_soldier_attack_up70_06_team": {
    "frame": {
-    "x": 831,
-    "y": 849,
+    "x": 2353,
+    "y": 125,
     "w": 61,
     "h": 82
    },
@@ -962,8 +962,8 @@
   },
   "fusilier@toy_soldier_attack_up70_07": {
    "frame": {
-    "x": 336,
-    "y": 134,
+    "x": 662,
+    "y": 2,
     "w": 150,
     "h": 108
    },
@@ -986,8 +986,8 @@
   },
   "fusilier@toy_soldier_attack_up70_07_team": {
    "frame": {
-    "x": 168,
-    "y": 460,
+    "x": 2845,
+    "y": 98,
     "w": 40,
     "h": 95
    },
@@ -1010,8 +1010,8 @@
   },
   "fusilier@toy_soldier_attack_b_up45_01": {
    "frame": {
-    "x": 743,
-    "y": 347,
+    "x": 1359,
+    "y": 107,
     "w": 103,
     "h": 100
    },
@@ -1034,8 +1034,8 @@
   },
   "fusilier@toy_soldier_attack_b_up45_01_team": {
    "frame": {
-    "x": 356,
-    "y": 943,
+    "x": 2647,
+    "y": 100,
     "w": 46,
     "h": 89
    },
@@ -1058,8 +1058,8 @@
   },
   "fusilier@toy_soldier_attack_b_up45_02": {
    "frame": {
-    "x": 930,
-    "y": 346,
+    "x": 1838,
+    "y": 107,
     "w": 90,
     "h": 102
    },
@@ -1082,8 +1082,8 @@
   },
   "fusilier@toy_soldier_attack_b_up45_02_team": {
    "frame": {
-    "x": 386,
-    "y": 657,
+    "x": 2418,
+    "y": 111,
     "w": 51,
     "h": 91
    },
@@ -1106,8 +1106,8 @@
   },
   "fusilier@toy_soldier_attack_b_up45_03": {
    "frame": {
-    "x": 930,
-    "y": 452,
+    "x": 2026,
+    "y": 2,
     "w": 87,
     "h": 102
    },
@@ -1130,8 +1130,8 @@
   },
   "fusilier@toy_soldier_attack_b_up45_03_team": {
    "frame": {
-    "x": 454,
-    "y": 1035,
+    "x": 743,
+    "y": 114,
     "w": 53,
     "h": 88
    },
@@ -1154,8 +1154,8 @@
   },
   "fusilier@toy_soldier_attack_b_up45_04": {
    "frame": {
-    "x": 651,
-    "y": 347,
+    "x": 1934,
+    "y": 2,
     "w": 88,
     "h": 101
    },
@@ -1178,8 +1178,8 @@
   },
   "fusilier@toy_soldier_attack_b_up45_04_team": {
    "frame": {
-    "x": 578,
-    "y": 1127,
+    "x": 2473,
+    "y": 111,
     "w": 53,
     "h": 87
    },
@@ -1202,7 +1202,7 @@
   },
   "fusilier@toy_soldier_attack_b_up45_05": {
    "frame": {
-    "x": 336,
+    "x": 1257,
     "y": 2,
     "w": 98,
     "h": 128
@@ -1226,8 +1226,8 @@
   },
   "fusilier@toy_soldier_attack_b_up45_05_team": {
    "frame": {
-    "x": 423,
-    "y": 558,
+    "x": 689,
+    "y": 114,
     "w": 50,
     "h": 95
    },
@@ -1250,8 +1250,8 @@
   },
   "fusilier@toy_soldier_attack_b_up45_06": {
    "frame": {
-    "x": 315,
-    "y": 246,
+    "x": 179,
+    "y": 2,
     "w": 163,
     "h": 104
    },
@@ -1274,8 +1274,8 @@
   },
   "fusilier@toy_soldier_attack_b_up45_06_team": {
    "frame": {
-    "x": 952,
-    "y": 943,
+    "x": 2282,
+    "y": 127,
     "w": 67,
     "h": 80
    },
@@ -1298,8 +1298,8 @@
   },
   "fusilier@toy_soldier_attack_b_up45_07": {
    "frame": {
-    "x": 708,
-    "y": 237,
+    "x": 505,
+    "y": 2,
     "w": 153,
     "h": 106
    },
@@ -1322,8 +1322,8 @@
   },
   "fusilier@toy_soldier_attack_b_up45_07_team": {
    "frame": {
-    "x": 2,
-    "y": 579,
+    "x": 2647,
+    "y": 2,
     "w": 44,
     "h": 94
    },
@@ -1346,8 +1346,8 @@
   },
   "fusilier@toy_soldier_attack_b_up70_01": {
    "frame": {
-    "x": 555,
-    "y": 347,
+    "x": 1838,
+    "y": 2,
     "w": 92,
     "h": 101
    },
@@ -1370,8 +1370,8 @@
   },
   "fusilier@toy_soldier_attack_b_up70_01_team": {
    "frame": {
-    "x": 353,
-    "y": 849,
+    "x": 2539,
+    "y": 2,
     "w": 50,
     "h": 89
    },
@@ -1394,7 +1394,7 @@
   },
   "fusilier@toy_soldier_attack_b_up70_02": {
    "frame": {
-    "x": 504,
+    "x": 2204,
     "y": 2,
     "w": 69,
     "h": 119
@@ -1418,8 +1418,8 @@
   },
   "fusilier@toy_soldier_attack_b_up70_02_team": {
    "frame": {
-    "x": 377,
-    "y": 752,
+    "x": 627,
+    "y": 114,
     "w": 58,
     "h": 90
    },
@@ -1442,7 +1442,7 @@
   },
   "fusilier@toy_soldier_attack_b_up70_03": {
    "frame": {
-    "x": 438,
+    "x": 2277,
     "y": 2,
     "w": 62,
     "h": 121
@@ -1466,8 +1466,8 @@
   },
   "fusilier@toy_soldier_attack_b_up70_03_team": {
    "frame": {
-    "x": 454,
-    "y": 1127,
+    "x": 2,
+    "y": 121,
     "w": 62,
     "h": 87
    },
@@ -1490,7 +1490,7 @@
   },
   "fusilier@toy_soldier_attack_b_up70_04": {
    "frame": {
-    "x": 577,
+    "x": 2343,
     "y": 2,
     "w": 62,
     "h": 119
@@ -1514,8 +1514,8 @@
   },
   "fusilier@toy_soldier_attack_b_up70_04_team": {
    "frame": {
-    "x": 828,
-    "y": 943,
+    "x": 68,
+    "y": 121,
     "w": 62,
     "h": 86
    },
@@ -1538,7 +1538,7 @@
   },
   "fusilier@toy_soldier_attack_b_up70_05": {
    "frame": {
-    "x": 2,
+    "x": 1580,
     "y": 2,
     "w": 71,
     "h": 153
@@ -1562,8 +1562,8 @@
   },
   "fusilier@toy_soldier_attack_b_up70_05_team": {
    "frame": {
-    "x": 50,
-    "y": 579,
+    "x": 1466,
+    "y": 116,
     "w": 59,
     "h": 93
    },
@@ -1586,7 +1586,7 @@
   },
   "fusilier@toy_soldier_attack_b_up70_06": {
    "frame": {
-    "x": 848,
+    "x": 2,
     "y": 2,
     "w": 173,
     "h": 115
@@ -1610,8 +1610,8 @@
   },
   "fusilier@toy_soldier_attack_b_up70_06_team": {
    "frame": {
-    "x": 851,
-    "y": 1123,
+    "x": 2204,
+    "y": 127,
     "w": 74,
     "h": 77
    },
@@ -1634,8 +1634,8 @@
   },
   "fusilier@toy_soldier_attack_b_up70_07": {
    "frame": {
-    "x": 156,
-    "y": 139,
+    "x": 346,
+    "y": 2,
     "w": 155,
     "h": 107
    },
@@ -1658,8 +1658,8 @@
   },
   "fusilier@toy_soldier_attack_b_up70_07_team": {
    "frame": {
-    "x": 265,
-    "y": 559,
+    "x": 1529,
+    "y": 116,
     "w": 46,
     "h": 94
    },
@@ -1670,1638 +1670,6 @@
     "y": 78,
     "w": 46,
     "h": 94
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_fire_00": {
-   "frame": {
-    "x": 713,
-    "y": 750,
-    "w": 117,
-    "h": 92
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 84,
-    "y": 97,
-    "w": 117,
-    "h": 92
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_fire_00_team": {
-   "frame": {
-    "x": 774,
-    "y": 846,
-    "w": 53,
-    "h": 83
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 94,
-    "y": 96,
-    "w": 53,
-    "h": 83
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_fire_01": {
-   "frame": {
-    "x": 406,
-    "y": 943,
-    "w": 120,
-    "h": 88
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 86,
-    "y": 103,
-    "w": 120,
-    "h": 88
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_fire_01_team": {
-   "frame": {
-    "x": 111,
-    "y": 1130,
-    "w": 56,
-    "h": 84
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 95,
-    "y": 102,
-    "w": 56,
-    "h": 84
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_fire_02": {
-   "frame": {
-    "x": 234,
-    "y": 1036,
-    "w": 118,
-    "h": 89
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 87,
-    "y": 101,
-    "w": 118,
-    "h": 89
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_fire_02_team": {
-   "frame": {
-    "x": 520,
-    "y": 1127,
-    "w": 54,
-    "h": 87
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 95,
-    "y": 99,
-    "w": 54,
-    "h": 87
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_fire_03": {
-   "frame": {
-    "x": 168,
-    "y": 657,
-    "w": 116,
-    "h": 91
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 88,
-    "y": 99,
-    "w": 116,
-    "h": 91
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_fire_03_team": {
-   "frame": {
-    "x": 296,
-    "y": 849,
-    "w": 53,
-    "h": 89
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 95,
-    "y": 97,
-    "w": 53,
-    "h": 89
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_fire_04": {
-   "frame": {
-    "x": 598,
-    "y": 653,
-    "w": 114,
-    "h": 93
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 88,
-    "y": 97,
-    "w": 114,
-    "h": 93
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_fire_04_team": {
-   "frame": {
-    "x": 118,
-    "y": 849,
-    "w": 51,
-    "h": 90
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 96,
-    "y": 95,
-    "w": 51,
-    "h": 90
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_01": {
-   "frame": {
-    "x": 407,
-    "y": 849,
-    "w": 120,
-    "h": 88
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 87,
-    "y": 102,
-    "w": 120,
-    "h": 88
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_01_team": {
-   "frame": {
-    "x": 302,
-    "y": 1129,
-    "w": 56,
-    "h": 85
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 95,
-    "y": 101,
-    "w": 56,
-    "h": 85
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_02": {
-   "frame": {
-    "x": 111,
-    "y": 1037,
-    "w": 119,
-    "h": 89
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 87,
-    "y": 101,
-    "w": 119,
-    "h": 89
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_02_team": {
-   "frame": {
-    "x": 792,
-    "y": 1124,
-    "w": 55,
-    "h": 86
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 95,
-    "y": 100,
-    "w": 55,
-    "h": 86
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_03": {
-   "frame": {
-    "x": 119,
-    "y": 943,
-    "w": 119,
-    "h": 89
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 87,
-    "y": 101,
-    "w": 119,
-    "h": 89
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_03_team": {
-   "frame": {
-    "x": 849,
-    "y": 1033,
-    "w": 54,
-    "h": 86
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 95,
-    "y": 100,
-    "w": 54,
-    "h": 86
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_04": {
-   "frame": {
-    "x": 173,
-    "y": 849,
-    "w": 119,
-    "h": 89
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 87,
-    "y": 101,
-    "w": 119,
-    "h": 89
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_04_team": {
-   "frame": {
-    "x": 894,
-    "y": 943,
-    "w": 54,
-    "h": 86
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 95,
-    "y": 100,
-    "w": 54,
-    "h": 86
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_05": {
-   "frame": {
-    "x": 598,
-    "y": 554,
-    "w": 134,
-    "h": 95
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 87,
-    "y": 96,
-    "w": 134,
-    "h": 95
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_05_team": {
-   "frame": {
-    "x": 809,
-    "y": 653,
-    "w": 49,
-    "h": 93
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 95,
-    "y": 93,
-    "w": 49,
-    "h": 93
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_06": {
-   "frame": {
-    "x": 711,
-    "y": 1034,
-    "w": 134,
-    "h": 86
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 77,
-    "y": 103,
-    "w": 134,
-    "h": 86
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_06_team": {
-   "frame": {
-    "x": 626,
-    "y": 849,
-    "w": 48,
-    "h": 86
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 86,
-    "y": 99,
-    "w": 48,
-    "h": 86
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_07": {
-   "frame": {
-    "x": 214,
-    "y": 458,
-    "w": 147,
-    "h": 97
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 84,
-    "y": 94,
-    "w": 147,
-    "h": 97
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_07_team": {
-   "frame": {
-    "x": 124,
-    "y": 460,
-    "w": 40,
-    "h": 96
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 97,
-    "y": 91,
-    "w": 40,
-    "h": 96
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_08": {
-   "frame": {
-    "x": 2,
-    "y": 772,
-    "w": 112,
-    "h": 90
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 84,
-    "y": 100,
-    "w": 112,
-    "h": 90
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_08_team": {
-   "frame": {
-    "x": 614,
-    "y": 1035,
-    "w": 49,
-    "h": 87
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 96,
-    "y": 99,
-    "w": 49,
-    "h": 87
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_09": {
-   "frame": {
-    "x": 485,
-    "y": 554,
-    "w": 109,
-    "h": 96
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 86,
-    "y": 95,
-    "w": 109,
-    "h": 96
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_09_team": {
-   "frame": {
-    "x": 862,
-    "y": 656,
-    "w": 48,
-    "h": 93
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 95,
-    "y": 94,
-    "w": 48,
-    "h": 93
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_10": {
-   "frame": {
-    "x": 151,
-    "y": 752,
-    "w": 118,
-    "h": 90
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 86,
-    "y": 100,
-    "w": 118,
-    "h": 90
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_10_team": {
-   "frame": {
-    "x": 511,
-    "y": 1035,
-    "w": 52,
-    "h": 88
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 95,
-    "y": 98,
-    "w": 52,
-    "h": 88
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_square_00": {
-   "frame": {
-    "x": 168,
-    "y": 559,
-    "w": 93,
-    "h": 94
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 85,
-    "y": 89,
-    "w": 93,
-    "h": 94
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_square_00_team": {
-   "frame": {
-    "x": 686,
-    "y": 1125,
-    "w": 40,
-    "h": 87
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 98,
-    "y": 85,
-    "w": 40,
-    "h": 87
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_square_01": {
-   "frame": {
-    "x": 721,
-    "y": 943,
-    "w": 103,
-    "h": 86
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 89,
-    "y": 102,
-    "w": 103,
-    "h": 86
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_square_01_team": {
-   "frame": {
-    "x": 171,
-    "y": 1130,
-    "w": 50,
-    "h": 84
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 101,
-    "y": 100,
-    "w": 50,
-    "h": 84
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_square_02": {
-   "frame": {
-    "x": 50,
-    "y": 676,
-    "w": 97,
-    "h": 91
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 89,
-    "y": 97,
-    "w": 97,
-    "h": 91
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_square_02_team": {
-   "frame": {
-    "x": 980,
-    "y": 753,
-    "w": 42,
-    "h": 91
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 101,
-    "y": 93,
-    "w": 42,
-    "h": 91
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_square_03": {
-   "frame": {
-    "x": 834,
-    "y": 753,
-    "w": 96,
-    "h": 92
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 89,
-    "y": 96,
-    "w": 96,
-    "h": 92
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_square_03_team": {
-   "frame": {
-    "x": 980,
-    "y": 848,
-    "w": 41,
-    "h": 91
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 101,
-    "y": 92,
-    "w": 41,
-    "h": 91
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_square_04": {
-   "frame": {
-    "x": 890,
-    "y": 558,
-    "w": 94,
-    "h": 94
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 89,
-    "y": 94,
-    "w": 94,
-    "h": 94
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_square_04_team": {
-   "frame": {
-    "x": 2,
-    "y": 677,
-    "w": 38,
-    "h": 91
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 102,
-    "y": 91,
-    "w": 38,
-    "h": 91
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_up45_01": {
-   "frame": {
-    "x": 242,
-    "y": 943,
-    "w": 110,
-    "h": 89
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 86,
-    "y": 101,
-    "w": 110,
-    "h": 89
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_up45_01_team": {
-   "frame": {
-    "x": 530,
-    "y": 943,
-    "w": 48,
-    "h": 88
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 95,
-    "y": 98,
-    "w": 48,
-    "h": 88
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_up45_02": {
-   "frame": {
-    "x": 288,
-    "y": 657,
-    "w": 94,
-    "h": 91
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 85,
-    "y": 99,
-    "w": 94,
-    "h": 91
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_up45_02_team": {
-   "frame": {
-    "x": 62,
-    "y": 1037,
-    "w": 45,
-    "h": 90
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 94,
-    "y": 96,
-    "w": 45,
-    "h": 90
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_up45_03": {
-   "frame": {
-    "x": 477,
-    "y": 654,
-    "w": 89,
-    "h": 93
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 84,
-    "y": 97,
-    "w": 89,
-    "h": 93
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_up45_03_team": {
-   "frame": {
-    "x": 441,
-    "y": 751,
-    "w": 47,
-    "h": 91
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 92,
-    "y": 95,
-    "w": 47,
-    "h": 91
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_up45_04": {
-   "frame": {
-    "x": 716,
-    "y": 653,
-    "w": 89,
-    "h": 93
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 84,
-    "y": 97,
-    "w": 89,
-    "h": 93
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_up45_04_team": {
-   "frame": {
-    "x": 492,
-    "y": 751,
-    "w": 47,
-    "h": 91
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 92,
-    "y": 95,
-    "w": 47,
-    "h": 91
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_up45_05": {
-   "frame": {
-    "x": 643,
-    "y": 2,
-    "w": 102,
-    "h": 116
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 84,
-    "y": 75,
-    "w": 102,
-    "h": 116
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_up45_05_team": {
-   "frame": {
-    "x": 862,
-    "y": 455,
-    "w": 46,
-    "h": 96
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 90,
-    "y": 90,
-    "w": 46,
-    "h": 96
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_up45_06": {
-   "frame": {
-    "x": 497,
-    "y": 452,
-    "w": 114,
-    "h": 98
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 73,
-    "y": 91,
-    "w": 114,
-    "h": 98
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_up45_06_team": {
-   "frame": {
-    "x": 730,
-    "y": 1124,
-    "w": 58,
-    "h": 86
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 76,
-    "y": 99,
-    "w": 58,
-    "h": 86
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_up45_07": {
-   "frame": {
-    "x": 848,
-    "y": 121,
-    "w": 122,
-    "h": 112
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 84,
-    "y": 79,
-    "w": 122,
-    "h": 112
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_up45_07_team": {
-   "frame": {
-    "x": 974,
-    "y": 121,
-    "w": 40,
-    "h": 97
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 96,
-    "y": 90,
-    "w": 40,
-    "h": 97
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_up70_01": {
-   "frame": {
-    "x": 273,
-    "y": 752,
-    "w": 100,
-    "h": 90
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 85,
-    "y": 100,
-    "w": 100,
-    "h": 90
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_up70_01_team": {
-   "frame": {
-    "x": 405,
-    "y": 1036,
-    "w": 45,
-    "h": 89
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 95,
-    "y": 97,
-    "w": 45,
-    "h": 89
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_up70_02": {
-   "frame": {
-    "x": 569,
-    "y": 125,
-    "w": 68,
-    "h": 108
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 82,
-    "y": 82,
-    "w": 68,
-    "h": 108
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_up70_02_team": {
-   "frame": {
-    "x": 62,
-    "y": 943,
-    "w": 53,
-    "h": 90
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 86,
-    "y": 96,
-    "w": 53,
-    "h": 90
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_up70_03": {
-   "frame": {
-    "x": 643,
-    "y": 122,
-    "w": 61,
-    "h": 112
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 79,
-    "y": 78,
-    "w": 61,
-    "h": 112
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_up70_03_team": {
-   "frame": {
-    "x": 2,
-    "y": 943,
-    "w": 56,
-    "h": 90
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 83,
-    "y": 96,
-    "w": 56,
-    "h": 90
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_up70_04": {
-   "frame": {
-    "x": 504,
-    "y": 125,
-    "w": 61,
-    "h": 112
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 79,
-    "y": 78,
-    "w": 61,
-    "h": 112
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_up70_04_team": {
-   "frame": {
-    "x": 2,
-    "y": 1037,
-    "w": 56,
-    "h": 90
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 83,
-    "y": 96,
-    "w": 56,
-    "h": 90
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_up70_05": {
-   "frame": {
-    "x": 77,
-    "y": 2,
-    "w": 75,
-    "h": 142
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 78,
-    "y": 49,
-    "w": 75,
-    "h": 142
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_up70_05_team": {
-   "frame": {
-    "x": 365,
-    "y": 558,
-    "w": 54,
-    "h": 95
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 82,
-    "y": 91,
-    "w": 54,
-    "h": 95
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_up70_06": {
-   "frame": {
-    "x": 749,
-    "y": 2,
-    "w": 95,
-    "h": 116
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 67,
-    "y": 73,
-    "w": 95,
-    "h": 116
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_up70_06_team": {
-   "frame": {
-    "x": 234,
-    "y": 1129,
-    "w": 64,
-    "h": 85
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 70,
-    "y": 100,
-    "w": 64,
-    "h": 85
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_up70_07": {
-   "frame": {
-    "x": 231,
-    "y": 2,
-    "w": 101,
-    "h": 130
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 84,
-    "y": 61,
-    "w": 101,
-    "h": 130
-   },
-   "sourceSize": {
-    "w": 274,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "fusilier@toy_soldier_kneel_shot_up70_07_team": {
-   "frame": {
-    "x": 497,
-    "y": 350,
-    "w": 39,
-    "h": 98
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 97,
-    "y": 89,
-    "w": 39,
-    "h": 98
    },
    "sourceSize": {
     "w": 274,
@@ -3453,122 +1821,6 @@
    "fusilier@toy_soldier_attack_08_team",
    "fusilier@toy_soldier_attack_09_team",
    "fusilier@toy_soldier_attack_10_team"
-  ],
-  "kneel_fire": [
-   "fusilier@toy_soldier_kneel_fire_00",
-   "fusilier@toy_soldier_kneel_fire_01",
-   "fusilier@toy_soldier_kneel_fire_02",
-   "fusilier@toy_soldier_kneel_fire_03",
-   "fusilier@toy_soldier_kneel_fire_04",
-   "fusilier@toy_soldier_kneel_fire_03"
-  ],
-  "kneel_fire_team": [
-   "fusilier@toy_soldier_kneel_fire_00_team",
-   "fusilier@toy_soldier_kneel_fire_01_team",
-   "fusilier@toy_soldier_kneel_fire_02_team",
-   "fusilier@toy_soldier_kneel_fire_03_team",
-   "fusilier@toy_soldier_kneel_fire_04_team",
-   "fusilier@toy_soldier_kneel_fire_03_team"
-  ],
-  "kneel_shot": [
-   "fusilier@toy_soldier_kneel_fire_02",
-   "fusilier@toy_soldier_kneel_shot_01",
-   "fusilier@toy_soldier_kneel_shot_02",
-   "fusilier@toy_soldier_kneel_shot_03",
-   "fusilier@toy_soldier_kneel_shot_04",
-   "fusilier@toy_soldier_kneel_shot_05",
-   "fusilier@toy_soldier_kneel_shot_06",
-   "fusilier@toy_soldier_kneel_shot_06",
-   "fusilier@toy_soldier_kneel_shot_07",
-   "fusilier@toy_soldier_kneel_shot_08",
-   "fusilier@toy_soldier_kneel_shot_09",
-   "fusilier@toy_soldier_kneel_shot_10"
-  ],
-  "kneel_shot_team": [
-   "fusilier@toy_soldier_kneel_fire_02_team",
-   "fusilier@toy_soldier_kneel_shot_01_team",
-   "fusilier@toy_soldier_kneel_shot_02_team",
-   "fusilier@toy_soldier_kneel_shot_03_team",
-   "fusilier@toy_soldier_kneel_shot_04_team",
-   "fusilier@toy_soldier_kneel_shot_05_team",
-   "fusilier@toy_soldier_kneel_shot_06_team",
-   "fusilier@toy_soldier_kneel_shot_06_team",
-   "fusilier@toy_soldier_kneel_shot_07_team",
-   "fusilier@toy_soldier_kneel_shot_08_team",
-   "fusilier@toy_soldier_kneel_shot_09_team",
-   "fusilier@toy_soldier_kneel_shot_10_team"
-  ],
-  "square": [
-   "fusilier@toy_soldier_square_00",
-   "fusilier@toy_soldier_square_01",
-   "fusilier@toy_soldier_square_02",
-   "fusilier@toy_soldier_square_03",
-   "fusilier@toy_soldier_square_04",
-   "fusilier@toy_soldier_square_03"
-  ],
-  "square_team": [
-   "fusilier@toy_soldier_square_00_team",
-   "fusilier@toy_soldier_square_01_team",
-   "fusilier@toy_soldier_square_02_team",
-   "fusilier@toy_soldier_square_03_team",
-   "fusilier@toy_soldier_square_04_team",
-   "fusilier@toy_soldier_square_03_team"
-  ],
-  "kneel_shot_up45": [
-   "fusilier@toy_soldier_kneel_fire_02",
-   "fusilier@toy_soldier_kneel_shot_up45_01",
-   "fusilier@toy_soldier_kneel_shot_up45_02",
-   "fusilier@toy_soldier_kneel_shot_up45_03",
-   "fusilier@toy_soldier_kneel_shot_up45_04",
-   "fusilier@toy_soldier_kneel_shot_up45_05",
-   "fusilier@toy_soldier_kneel_shot_up45_06",
-   "fusilier@toy_soldier_kneel_shot_up45_06",
-   "fusilier@toy_soldier_kneel_shot_up45_07",
-   "fusilier@toy_soldier_kneel_shot_08",
-   "fusilier@toy_soldier_kneel_shot_09",
-   "fusilier@toy_soldier_kneel_shot_10"
-  ],
-  "kneel_shot_up45_team": [
-   "fusilier@toy_soldier_kneel_fire_02_team",
-   "fusilier@toy_soldier_kneel_shot_up45_01_team",
-   "fusilier@toy_soldier_kneel_shot_up45_02_team",
-   "fusilier@toy_soldier_kneel_shot_up45_03_team",
-   "fusilier@toy_soldier_kneel_shot_up45_04_team",
-   "fusilier@toy_soldier_kneel_shot_up45_05_team",
-   "fusilier@toy_soldier_kneel_shot_up45_06_team",
-   "fusilier@toy_soldier_kneel_shot_up45_06_team",
-   "fusilier@toy_soldier_kneel_shot_up45_07_team",
-   "fusilier@toy_soldier_kneel_shot_08_team",
-   "fusilier@toy_soldier_kneel_shot_09_team",
-   "fusilier@toy_soldier_kneel_shot_10_team"
-  ],
-  "kneel_shot_up70": [
-   "fusilier@toy_soldier_kneel_fire_02",
-   "fusilier@toy_soldier_kneel_shot_up70_01",
-   "fusilier@toy_soldier_kneel_shot_up70_02",
-   "fusilier@toy_soldier_kneel_shot_up70_03",
-   "fusilier@toy_soldier_kneel_shot_up70_04",
-   "fusilier@toy_soldier_kneel_shot_up70_05",
-   "fusilier@toy_soldier_kneel_shot_up70_06",
-   "fusilier@toy_soldier_kneel_shot_up70_06",
-   "fusilier@toy_soldier_kneel_shot_up70_07",
-   "fusilier@toy_soldier_kneel_shot_08",
-   "fusilier@toy_soldier_kneel_shot_09",
-   "fusilier@toy_soldier_kneel_shot_10"
-  ],
-  "kneel_shot_up70_team": [
-   "fusilier@toy_soldier_kneel_fire_02_team",
-   "fusilier@toy_soldier_kneel_shot_up70_01_team",
-   "fusilier@toy_soldier_kneel_shot_up70_02_team",
-   "fusilier@toy_soldier_kneel_shot_up70_03_team",
-   "fusilier@toy_soldier_kneel_shot_up70_04_team",
-   "fusilier@toy_soldier_kneel_shot_up70_05_team",
-   "fusilier@toy_soldier_kneel_shot_up70_06_team",
-   "fusilier@toy_soldier_kneel_shot_up70_06_team",
-   "fusilier@toy_soldier_kneel_shot_up70_07_team",
-   "fusilier@toy_soldier_kneel_shot_08_team",
-   "fusilier@toy_soldier_kneel_shot_09_team",
-   "fusilier@toy_soldier_kneel_shot_10_team"
   ]
  },
  "meta": {
@@ -3577,8 +1829,8 @@
   "image": "fusilier@toy_soldier.x.png",
   "format": "RGBA8888",
   "size": {
-   "w": 1024,
-   "h": 1216
+   "w": 3072,
+   "h": 212
   },
   "scale": "1.5",
   "ageborn": {
@@ -4120,410 +2372,15 @@
        85.2
       ]
      }
-    },
-    "kneel_fire": {
-     "frames": 5,
-     "loop": true,
-     "sequence": [
-      0,
-      1,
-      2,
-      3,
-      4,
-      3
-     ],
-     "durationsMs": [
-      90,
-      110,
-      240,
-      200,
-      240,
-      200
-     ],
-     "durationMs": 1080,
-     "loopFrom": 2,
-     "anchorsLu": {
-      "muzzle": [
-       [
-        55.6,
-        28.0
-       ],
-       [
-        58.9,
-        13.8
-       ],
-       [
-        58.4,
-        17.2
-       ],
-       [
-        57.3,
-        19.2
-       ],
-       [
-        56.2,
-        21.3
-       ]
-      ]
-     }
-    },
-    "kneel_shot": {
-     "frames": 11,
-     "loop": false,
-     "sequence": [
-      0,
-      1,
-      2,
-      3,
-      4,
-      5,
-      6,
-      6,
-      7,
-      8,
-      9,
-      10
-     ],
-     "durationsMs": [
-      40,
-      50,
-      54,
-      160,
-      70,
-      70,
-      60,
-      60,
-      56,
-      50,
-      50,
-      70
-     ],
-     "durationMs": 790,
-     "impactFrame": 5,
-     "impactStep": 5,
-     "impactAt": 0.4734,
-     "holdStep": 3,
-     "holdLoop": [
-      3,
-      4
-     ],
-     "anchorsLu": {
-      "muzzle": [
-       [
-        58.4,
-        17.2
-       ],
-       [
-        59.8,
-        16.3
-       ],
-       [
-        59.1,
-        16.9
-       ],
-       [
-        58.9,
-        16.9
-       ],
-       [
-        58.9,
-        16.9
-       ],
-       [
-        53.1,
-        19.1
-       ],
-       [
-        47.2,
-        29.8
-       ],
-       [
-        48.7,
-        23.9
-       ],
-       [
-        52.1,
-        27.2
-       ],
-       [
-        51.5,
-        22.6
-       ],
-       [
-        56.9,
-        15.6
-       ]
-      ]
-     },
-     "muzzle": [
-      53.1,
-      19.1
-     ],
-     "aimDeg": -0.7,
-     "release": {
-      "frame": 5,
-      "atLu": [
-       53.1,
-       19.1
-      ]
-     }
-    },
-    "square": {
-     "frames": 5,
-     "loop": true,
-     "sequence": [
-      0,
-      1,
-      2,
-      3,
-      4,
-      3
-     ],
-     "durationsMs": [
-      80,
-      100,
-      260,
-      220,
-      260,
-      220
-     ],
-     "durationMs": 1140,
-     "loopFrom": 2,
-     "anchorsLu": {
-      "muzzle": [
-       [
-        40.1,
-        51.2
-       ],
-       [
-        49.9,
-        32.0
-       ],
-       [
-        45.9,
-        37.2
-       ],
-       [
-        44.8,
-        39.4
-       ],
-       [
-        43.6,
-        41.6
-       ]
-      ]
-     }
-    },
-    "kneel_shot_up45": {
-     "frames": 11,
-     "loop": false,
-     "sequence": [
-      0,
-      1,
-      2,
-      3,
-      4,
-      5,
-      6,
-      6,
-      7,
-      8,
-      9,
-      10
-     ],
-     "durationsMs": [
-      40,
-      50,
-      54,
-      160,
-      70,
-      70,
-      60,
-      60,
-      56,
-      50,
-      50,
-      70
-     ],
-     "durationMs": 790,
-     "impactFrame": 5,
-     "impactStep": 5,
-     "impactAt": 0.4734,
-     "holdStep": 3,
-     "holdLoop": [
-      3,
-      4
-     ],
-     "aimOf": "kneel_shot",
-     "anchorsLu": {
-      "muzzle": [
-       [
-        58.4,
-        17.2
-       ],
-       [
-        52.5,
-        36.3
-       ],
-       [
-        40.6,
-        51.4
-       ],
-       [
-        37.0,
-        54.5
-       ],
-       [
-        37.0,
-        54.5
-       ],
-       [
-        32.5,
-        59.5
-       ],
-       [
-        30.5,
-        50.0
-       ],
-       [
-        46.3,
-        30.5
-       ],
-       [
-        52.1,
-        27.2
-       ],
-       [
-        51.5,
-        22.6
-       ],
-       [
-        56.9,
-        15.6
-       ]
-      ]
-     },
-     "muzzle": [
-      32.5,
-      59.5
-     ],
-     "aimDeg": 45.0,
-     "release": {
-      "frame": 5,
-      "atLu": [
-       32.5,
-       59.5
-      ]
-     }
-    },
-    "kneel_shot_up70": {
-     "frames": 11,
-     "loop": false,
-     "sequence": [
-      0,
-      1,
-      2,
-      3,
-      4,
-      5,
-      6,
-      6,
-      7,
-      8,
-      9,
-      10
-     ],
-     "durationsMs": [
-      40,
-      50,
-      54,
-      160,
-      70,
-      70,
-      60,
-      60,
-      56,
-      50,
-      50,
-      70
-     ],
-     "durationMs": 790,
-     "impactFrame": 5,
-     "impactStep": 5,
-     "impactAt": 0.4734,
-     "holdStep": 3,
-     "holdLoop": [
-      3,
-      4
-     ],
-     "aimOf": "kneel_shot",
-     "anchorsLu": {
-      "muzzle": [
-       [
-        58.4,
-        17.2
-       ],
-       [
-        45.1,
-        46.5
-       ],
-       [
-        21.2,
-        65.1
-       ],
-       [
-        14.1,
-        68.1
-       ],
-       [
-        14.1,
-        68.1
-       ],
-       [
-        11.1,
-        73.9
-       ],
-       [
-        17.1,
-        58.7
-       ],
-       [
-        44.8,
-        34.0
-       ],
-       [
-        52.1,
-        27.2
-       ],
-       [
-        51.5,
-        22.6
-       ],
-       [
-        56.9,
-        15.6
-       ]
-      ]
-     },
-     "muzzle": [
-      11.1,
-      73.9
-     ],
-     "aimDeg": 70.1,
-     "release": {
-      "frame": 5,
-      "atLu": [
-       11.1,
-       73.9
-      ]
-     }
     }
    },
    "team": {
     "mode": "tint-underlay",
     "frameSuffix": "_team",
     "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
-   }
+   },
+   "poseSheet": "",
+   "drop": null
   }
  }
 }

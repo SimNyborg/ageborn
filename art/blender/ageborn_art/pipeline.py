@@ -24,6 +24,7 @@ import numpy as np
 from . import config as C
 from . import look, render, retime, scene, sheet
 from . import aimdata, damage  # W0: aim data (C2) and damage spots and body trackers (C1)
+from . import pose_sheets  # ART-2: drop-only pose sheets
 from .rig import Rig
 
 
@@ -45,6 +46,19 @@ POSE_CLIPS = ("kneel_fire", "kneel_shot", "square", "charge", "wheel_back", "aim
               "lock_front", "lock_side", "lock_roof", "walk_front", "walk_side", "walk_roof", "hold_front", "hold_side",
               "hold_roof", "break_front", "break_side", "break_roof", "glance_front", "glance_side", "glance_roof")
 EXTRA_CLIPS = _ExtraClips(("attack_b", "attack_c", "attack_alt") + POSE_CLIPS)   # and every aimed variant (W0)
+
+
+def _check_reuse(clips, where):
+    """ART-2: a frame may name a frame of its own file or the core sheet, and a pose frame an extras frame too (the game
+    merges the core, the extras and then the pose sheets); a core or extras frame never names a pose sheet's frame, and
+    one pose sheet never names another's. `where`: clip -> "core", "x" or a pose sheet (`sig2`)."""
+    for c in clips:
+        for i, (src, k) in getattr(c, "reuse", {}).items():
+            a, b = where.get(c.name, "core"), where.get(src, "core")
+            if a == b or b == "core" or (b == "x" and a != "core"):
+                continue
+            raise ValueError(f"{c.name} (in {a}) frame {i} reuses {src} frame {k}, which is in {b}: the game cannot "
+                             f"resolve it there")
 
 
 def walk_metrics(tracks, clip, planted_tol=1.0):
@@ -308,28 +322,34 @@ def run_unit(mod, out_dir, frame_root, log=print, previews=True, v3=False):
         # a variant frame that reuses an A frame points at the core frame's name (no pixels)
         reuse = {c.name: {i: f"{mod.SLUG}_{src}_{k:02d}" for i, (src, k) in getattr(c, "reuse", {}).items()}
                  for c in clips if getattr(c, "reuse", None)}
-        core = {k: v for k, v in frames.items() if k not in EXTRA_CLIPS}
-        xtra = {k: v for k, v in frames.items() if k in EXTRA_CLIPS}
-        core_meta = {k: v for k, v in clip_meta.items() if k not in EXTRA_CLIPS}
-        x_meta = {k: v for k, v in clip_meta.items() if k in EXTRA_CLIPS}
+        # ART-2: the poses go into the pose sheet of the drop that owns them (`pose_sheets.py`), not the extras sheet
+        table = pose_sheets.load_table()
+        where = {k: ("core" if k not in EXTRA_CLIPS else pose_sheets.sheet_of(mod.SLUG, k, POSE_CLIPS, table) or "x")
+                 for k in frames}
+        _check_reuse(clips, where)
+        core = {k: v for k, v in frames.items() if where[k] == "core"}
+        core_meta = {k: v for k, v in clip_meta.items() if where.get(k, "core") == "core"}
         half = _half_frames(frames, os.path.join(raw_dir, "final1x"))
         extra1 = dict(extra, pxPerLu=round(C.PX_PER_LU / 2, 4),
                       feetPx=[feet[0] / 2, feet[1] / 2])
         size = sheet.build_atlas(mod.SLUG, core, core_meta, extra, out_dir, C.RENDER_SCALE,
                                  f"{file_slug}.hd", variants=False)
-        sheet.build_atlas(mod.SLUG, {k: v for k, v in half.items() if k not in EXTRA_CLIPS}, core_meta,
+        sheet.build_atlas(mod.SLUG, {k: v for k, v in half.items() if where[k] == "core"}, core_meta,
                           extra1, out_dir, C.RENDER_SCALE / 2, file_slug, variants=False)
-        for stale in (f"{file_slug}.x.json", f"{file_slug}.x.png", f"{file_slug}.x.hd.json",
-                      f"{file_slug}.x.hd.png"):
+        for stale in [f"{file_slug}.x.json", f"{file_slug}.x.png", f"{file_slug}.x.hd.json",
+                      f"{file_slug}.x.hd.png"] + pose_sheets.stale_files(out_dir, file_slug):
             if os.path.exists(os.path.join(out_dir, stale)):
                 os.remove(os.path.join(out_dir, stale))
-        if xtra:
-            xex = dict(extra, extrasOf=mod.SLUG)
-            sheet.build_atlas(mod.SLUG, xtra, x_meta, xex, out_dir, C.RENDER_SCALE,
-                              f"{file_slug}.x.hd", variants=False, reuse=reuse)
-            sheet.build_atlas(mod.SLUG, {k: v for k, v in half.items() if k in EXTRA_CLIPS}, x_meta,
-                              dict(extra1, extrasOf=mod.SLUG), out_dir, C.RENDER_SCALE / 2,
-                              f"{file_slug}.x", variants=False, reuse=reuse)
+        for part in sorted({w for w in where.values() if w != "core"}):
+            names = {k for k, w in where.items() if w == part}
+            meta = {k: v for k, v in clip_meta.items() if k in names}
+            stem = f"{file_slug}.x" if part == "x" else f"{file_slug}.{part}.x"
+            tag = {"extrasOf": mod.SLUG} if part == "x" else \
+                {"extrasOf": mod.SLUG, "poseSheet": part, "drop": pose_sheets.drop_of(part)}
+            sheet.build_atlas(mod.SLUG, {k: v for k, v in frames.items() if k in names}, meta, dict(extra, **tag),
+                              out_dir, C.RENDER_SCALE, f"{stem}.hd", variants=False, reuse=reuse)
+            sheet.build_atlas(mod.SLUG, {k: v for k, v in half.items() if k in names}, meta, dict(extra1, **tag),
+                              out_dir, C.RENDER_SCALE / 2, stem, variants=False, reuse=reuse)
     else:
         size = sheet.build_atlas(mod.SLUG, frames, clip_meta, extra, out_dir, C.RENDER_SCALE,
                                  file_slug)
@@ -362,7 +382,10 @@ def run_unit(mod, out_dir, frame_root, log=print, previews=True, v3=False):
                 "json": kb(f"{file_slug}.json"),
                 **({"x_png8": kb(f"{file_slug}.x.png"), "x_png8_hd": kb(f"{file_slug}.x.hd.png"),
                     "x_json": kb(f"{file_slug}.x.json")}
-                   if os.path.exists(os.path.join(out_dir, f"{file_slug}.x.png")) else {})} if v3 else
+                   if os.path.exists(os.path.join(out_dir, f"{file_slug}.x.png")) else {}),
+                # ART-2: the drop-only pose sheets (`sig2_png8`, `sig2_png8_hd`, ...)
+                **{f"{f[len(file_slug) + 1:].split('.')[0]}_png8{'_hd' if '.hd.' in f else ''}": kb(f)
+                   for f in pose_sheets.stale_files(out_dir, file_slug) if f.endswith(".png")}} if v3 else
                {"png8": kb(f"{file_slug}.png"), "png32": kb(f"{file_slug}.rgba.png"),
                 "webp_lossless": kb(f"{file_slug}.webp"),
                 "webp_q90": kb(f"{file_slug}.q90.webp"), "json": kb(f"{file_slug}.json")}),

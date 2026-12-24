@@ -73,8 +73,10 @@ function hdSheet(age: string, slug: string): { clips: Record<string, ClipMeta>; 
   const clips = { ...core.meta.ageborn.clips };
   const frames = { ...core.frames };
   const anims = { ...core.animations };
-  const xp = path.join(UNITS, age, `${slug}.x.hd.json`);
-  if (fs.existsSync(xp)) {
+  // the extras sheet and (ART-2) the drop-only pose sheets, `<slug>.sig<N>.x.hd.json`, whose poses the bundle lists too
+  const poses = fs.readdirSync(path.join(UNITS, age)).filter((f) => f.startsWith(`${slug}.sig`) && /^\.sig\d*\.x\.hd\.json$/.test(f.slice(slug.length)));
+  for (const xp of [path.join(UNITS, age, `${slug}.x.hd.json`), ...poses.sort().map((f) => path.join(UNITS, age, f))]) {
+    if (!fs.existsSync(xp)) continue;
     const x = readJson<Sheet>(xp);
     for (const [k, v] of Object.entries(x.meta.ageborn.clips)) if (!(k in clips)) clips[k] = v;
     Object.assign(frames, x.frames);

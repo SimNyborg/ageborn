@@ -2,8 +2,8 @@
  "frames": {
   "voltigeurs_attack_b_01": {
    "frame": {
-    "x": 2,
-    "y": 505,
+    "x": 1319,
+    "y": 2,
     "w": 173,
     "h": 211
    },
@@ -26,8 +26,8 @@
   },
   "voltigeurs_attack_b_01_team": {
    "frame": {
-    "x": 980,
-    "y": 1131,
+    "x": 2731,
+    "y": 2,
     "w": 93,
     "h": 191
    },
@@ -50,8 +50,8 @@
   },
   "voltigeurs_attack_b_02": {
    "frame": {
-    "x": 2,
-    "y": 720,
+    "x": 1621,
+    "y": 423,
     "w": 175,
     "h": 203
    },
@@ -74,8 +74,8 @@
   },
   "voltigeurs_attack_b_02_team": {
    "frame": {
-    "x": 550,
-    "y": 1331,
+    "x": 2776,
+    "y": 391,
     "w": 100,
     "h": 185
    },
@@ -98,8 +98,8 @@
   },
   "voltigeurs_attack_b_03": {
    "frame": {
-    "x": 2,
-    "y": 1131,
+    "x": 2504,
+    "y": 203,
     "w": 178,
     "h": 196
    },
@@ -122,8 +122,8 @@
   },
   "voltigeurs_attack_b_03_team": {
    "frame": {
-    "x": 1098,
-    "y": 1331,
+    "x": 3076,
+    "y": 192,
     "w": 108,
     "h": 184
    },
@@ -146,8 +146,8 @@
   },
   "voltigeurs_attack_b_04": {
    "frame": {
-    "x": 184,
-    "y": 1131,
+    "x": 2549,
+    "y": 2,
     "w": 178,
     "h": 196
    },
@@ -170,8 +170,8 @@
   },
   "voltigeurs_attack_b_04_team": {
    "frame": {
-    "x": 1210,
-    "y": 1331,
+    "x": 3127,
+    "y": 2,
     "w": 108,
     "h": 184
    },
@@ -194,8 +194,8 @@
   },
   "voltigeurs_attack_b_05": {
    "frame": {
-    "x": 273,
-    "y": 272,
+    "x": 705,
+    "y": 235,
     "w": 229,
     "h": 226
    },
@@ -218,8 +218,8 @@
   },
   "voltigeurs_attack_b_05_team": {
    "frame": {
-    "x": 776,
-    "y": 505,
+    "x": 1438,
+    "y": 428,
     "w": 95,
     "h": 207
    },
@@ -242,8 +242,8 @@
   },
   "voltigeurs_attack_b_06": {
    "frame": {
-    "x": 618,
-    "y": 927,
+    "x": 2236,
+    "y": 205,
     "w": 264,
     "h": 198
    },
@@ -266,8 +266,8 @@
   },
   "voltigeurs_attack_b_06_team": {
    "frame": {
-    "x": 287,
-    "y": 1331,
+    "x": 3021,
+    "y": 2,
     "w": 102,
     "h": 186
    },
@@ -290,8 +290,8 @@
   },
   "voltigeurs_attack_b_07": {
    "frame": {
-    "x": 2,
-    "y": 272,
+    "x": 705,
+    "y": 2,
     "w": 267,
     "h": 229
    },
@@ -314,8 +314,8 @@
   },
   "voltigeurs_attack_b_07_team": {
    "frame": {
-    "x": 1055,
-    "y": 505,
+    "x": 1537,
+    "y": 428,
     "w": 80,
     "h": 207
    },
@@ -338,8 +338,8 @@
   },
   "voltigeurs_attack_up45_01": {
    "frame": {
-    "x": 600,
-    "y": 720,
+    "x": 1810,
+    "y": 208,
     "w": 159,
     "h": 201
    },
@@ -362,8 +362,8 @@
   },
   "voltigeurs_attack_up45_01_team": {
    "frame": {
-    "x": 893,
-    "y": 1131,
+    "x": 2686,
+    "y": 202,
     "w": 83,
     "h": 192
    },
@@ -386,8 +386,8 @@
   },
   "voltigeurs_attack_up45_02": {
    "frame": {
-    "x": 181,
-    "y": 720,
+    "x": 1671,
+    "y": 211,
     "w": 135,
     "h": 203
    },
@@ -410,8 +410,8 @@
   },
   "voltigeurs_attack_up45_02_team": {
    "frame": {
-    "x": 421,
-    "y": 720,
+    "x": 1800,
+    "y": 418,
     "w": 87,
     "h": 202
    },
@@ -434,8 +434,8 @@
   },
   "voltigeurs_attack_up45_03": {
    "frame": {
-    "x": 1198,
-    "y": 720,
+    "x": 1973,
+    "y": 207,
     "w": 127,
     "h": 201
    },
@@ -458,8 +458,8 @@
   },
   "voltigeurs_attack_up45_03_team": {
    "frame": {
-    "x": 134,
-    "y": 927,
+    "x": 2109,
+    "y": 2,
     "w": 86,
     "h": 200
    },
@@ -482,8 +482,8 @@
   },
   "voltigeurs_attack_up45_04": {
    "frame": {
-    "x": 2,
-    "y": 927,
+    "x": 2104,
+    "y": 207,
     "w": 128,
     "h": 200
    },
@@ -506,8 +506,8 @@
   },
   "voltigeurs_attack_up45_04_team": {
    "frame": {
-    "x": 1347,
-    "y": 927,
+    "x": 2482,
+    "y": 407,
     "w": 87,
     "h": 197
    },
@@ -530,8 +530,8 @@
   },
   "voltigeurs_attack_up45_05": {
    "frame": {
-    "x": 836,
-    "y": 272,
+    "x": 976,
+    "y": 2,
     "w": 173,
     "h": 220
    },
@@ -554,8 +554,8 @@
   },
   "voltigeurs_attack_up45_05_team": {
    "frame": {
-    "x": 1437,
-    "y": 272,
+    "x": 1288,
+    "y": 221,
     "w": 89,
     "h": 212
    },
@@ -578,8 +578,8 @@
   },
   "voltigeurs_attack_up45_06": {
    "frame": {
-    "x": 2,
-    "y": 1523,
+    "x": 3188,
+    "y": 190,
     "w": 299,
     "h": 182
    },
@@ -602,8 +602,8 @@
   },
   "voltigeurs_attack_up45_06_team": {
    "frame": {
-    "x": 515,
-    "y": 1523,
+    "x": 3239,
+    "y": 2,
     "w": 128,
     "h": 180
    },
@@ -626,8 +626,8 @@
   },
   "voltigeurs_attack_up45_07": {
    "frame": {
-    "x": 698,
-    "y": 2,
+    "x": 141,
+    "y": 239,
     "w": 281,
     "h": 232
    },
@@ -650,8 +650,8 @@
   },
   "voltigeurs_attack_up45_07_team": {
    "frame": {
-    "x": 267,
-    "y": 505,
+    "x": 1204,
+    "y": 445,
     "w": 81,
     "h": 208
    },
@@ -674,8 +674,8 @@
   },
   "voltigeurs_attack_up70_01": {
    "frame": {
-    "x": 763,
-    "y": 720,
+    "x": 1817,
+    "y": 2,
     "w": 145,
     "h": 201
    },
@@ -698,8 +698,8 @@
   },
   "voltigeurs_attack_up70_01_team": {
    "frame": {
-    "x": 651,
-    "y": 1131,
+    "x": 2683,
+    "y": 403,
     "w": 89,
     "h": 193
    },
@@ -722,8 +722,8 @@
   },
   "voltigeurs_attack_up70_02": {
    "frame": {
-    "x": 1329,
-    "y": 720,
+    "x": 2034,
+    "y": 412,
     "w": 115,
     "h": 201
    },
@@ -746,8 +746,8 @@
   },
   "voltigeurs_attack_up70_02_team": {
    "frame": {
-    "x": 512,
-    "y": 927,
+    "x": 2153,
+    "y": 411,
     "w": 102,
     "h": 199
    },
@@ -770,8 +770,8 @@
   },
   "voltigeurs_attack_up70_03": {
    "frame": {
-    "x": 400,
-    "y": 927,
+    "x": 2199,
+    "y": 2,
     "w": 108,
     "h": 199
    },
@@ -794,8 +794,8 @@
   },
   "voltigeurs_attack_up70_03_team": {
    "frame": {
-    "x": 1237,
-    "y": 927,
+    "x": 2372,
+    "y": 407,
     "w": 106,
     "h": 197
    },
@@ -818,8 +818,8 @@
   },
   "voltigeurs_attack_up70_04": {
    "frame": {
-    "x": 1124,
-    "y": 927,
+    "x": 2259,
+    "y": 407,
     "w": 109,
     "h": 197
    },
@@ -842,8 +842,8 @@
   },
   "voltigeurs_attack_up70_04_team": {
    "frame": {
-    "x": 454,
-    "y": 1131,
+    "x": 2573,
+    "y": 403,
     "w": 106,
     "h": 194
    },
@@ -890,8 +890,8 @@
   },
   "voltigeurs_attack_up70_05_team": {
    "frame": {
-    "x": 666,
-    "y": 505,
+    "x": 1381,
+    "y": 217,
     "w": 106,
     "h": 207
    },
@@ -914,8 +914,8 @@
   },
   "voltigeurs_attack_up70_06": {
    "frame": {
-    "x": 776,
-    "y": 1523,
+    "x": 3197,
+    "y": 376,
     "w": 316,
     "h": 177
    },
@@ -938,8 +938,8 @@
   },
   "voltigeurs_attack_up70_06_team": {
    "frame": {
-    "x": 1225,
-    "y": 1523,
+    "x": 270,
+    "y": 475,
     "w": 147,
     "h": 172
    },
@@ -962,7 +962,7 @@
   },
   "voltigeurs_attack_up70_07": {
    "frame": {
-    "x": 409,
+    "x": 140,
     "y": 2,
     "w": 285,
     "h": 233
@@ -986,8 +986,8 @@
   },
   "voltigeurs_attack_up70_07_team": {
    "frame": {
-    "x": 179,
-    "y": 505,
+    "x": 1116,
+    "y": 445,
     "w": 84,
     "h": 209
    },
@@ -1010,8 +1010,8 @@
   },
   "voltigeurs_attack_b_up45_01": {
    "frame": {
-    "x": 1099,
-    "y": 272,
+    "x": 1116,
+    "y": 226,
     "w": 168,
     "h": 215
    },
@@ -1034,8 +1034,8 @@
   },
   "voltigeurs_attack_b_up45_01_team": {
    "frame": {
-    "x": 564,
-    "y": 1131,
+    "x": 1026,
+    "y": 459,
     "w": 83,
     "h": 194
    },
@@ -1058,8 +1058,8 @@
   },
   "voltigeurs_attack_b_up45_02": {
    "frame": {
-    "x": 517,
-    "y": 505,
+    "x": 1289,
+    "y": 437,
     "w": 145,
     "h": 207
    },
@@ -1082,8 +1082,8 @@
   },
   "voltigeurs_attack_b_up45_02_team": {
    "frame": {
-    "x": 1380,
-    "y": 1131,
+    "x": 705,
+    "y": 465,
     "w": 85,
     "h": 189
    },
@@ -1106,8 +1106,8 @@
   },
   "voltigeurs_attack_b_up45_03": {
    "frame": {
-    "x": 912,
-    "y": 720,
+    "x": 1966,
+    "y": 2,
     "w": 139,
     "h": 201
    },
@@ -1130,8 +1130,8 @@
   },
   "voltigeurs_attack_b_up45_03_team": {
    "frame": {
-    "x": 2,
-    "y": 1331,
+    "x": 794,
+    "y": 465,
     "w": 88,
     "h": 188
    },
@@ -1154,8 +1154,8 @@
   },
   "voltigeurs_attack_b_up45_04": {
    "frame": {
-    "x": 1055,
-    "y": 720,
+    "x": 1891,
+    "y": 413,
     "w": 139,
     "h": 201
    },
@@ -1178,8 +1178,8 @@
   },
   "voltigeurs_attack_b_up45_04_team": {
    "frame": {
-    "x": 94,
-    "y": 1331,
+    "x": 2828,
+    "y": 2,
     "w": 88,
     "h": 188
    },
@@ -1202,8 +1202,8 @@
   },
   "voltigeurs_attack_b_up45_05": {
    "frame": {
-    "x": 658,
-    "y": 272,
+    "x": 938,
+    "y": 235,
     "w": 174,
     "h": 220
    },
@@ -1226,8 +1226,8 @@
   },
   "voltigeurs_attack_b_up45_05_team": {
    "frame": {
-    "x": 1139,
-    "y": 505,
+    "x": 1583,
+    "y": 213,
     "w": 84,
     "h": 206
    },
@@ -1250,8 +1250,8 @@
   },
   "voltigeurs_attack_b_up45_06": {
    "frame": {
-    "x": 1077,
-    "y": 1131,
+    "x": 2773,
+    "y": 197,
     "w": 299,
     "h": 190
    },
@@ -1274,8 +1274,8 @@
   },
   "voltigeurs_attack_b_up45_06_team": {
    "frame": {
-    "x": 647,
-    "y": 1523,
+    "x": 141,
+    "y": 475,
     "w": 125,
     "h": 178
    },
@@ -1298,7 +1298,7 @@
   },
   "voltigeurs_attack_b_up45_07": {
    "frame": {
-    "x": 1262,
+    "x": 429,
     "y": 2,
     "w": 272,
     "h": 230
@@ -1322,8 +1322,8 @@
   },
   "voltigeurs_attack_b_up45_07_team": {
    "frame": {
-    "x": 967,
-    "y": 505,
+    "x": 1496,
+    "y": 2,
     "w": 84,
     "h": 207
    },
@@ -1346,8 +1346,8 @@
   },
   "voltigeurs_attack_b_up70_01": {
    "frame": {
-    "x": 1271,
-    "y": 272,
+    "x": 1153,
+    "y": 2,
     "w": 162,
     "h": 215
    },
@@ -1370,8 +1370,8 @@
   },
   "voltigeurs_attack_b_up70_01_team": {
    "frame": {
-    "x": 366,
-    "y": 1131,
+    "x": 938,
+    "y": 459,
     "w": 84,
     "h": 195
    },
@@ -1394,8 +1394,8 @@
   },
   "voltigeurs_attack_b_up70_02": {
    "frame": {
-    "x": 1227,
-    "y": 505,
+    "x": 1584,
+    "y": 2,
     "w": 128,
     "h": 205
    },
@@ -1418,8 +1418,8 @@
   },
   "voltigeurs_attack_b_up70_02_team": {
    "frame": {
-    "x": 186,
-    "y": 1331,
+    "x": 2920,
+    "y": 2,
     "w": 97,
     "h": 187
    },
@@ -1442,8 +1442,8 @@
   },
   "voltigeurs_attack_b_up70_03": {
    "frame": {
-    "x": 886,
-    "y": 927,
+    "x": 2311,
+    "y": 2,
     "w": 115,
     "h": 197
    },
@@ -1466,8 +1466,8 @@
   },
   "voltigeurs_attack_b_up70_03_team": {
    "frame": {
-    "x": 305,
-    "y": 1523,
+    "x": 426,
+    "y": 473,
     "w": 101,
     "h": 181
    },
@@ -1490,8 +1490,8 @@
   },
   "voltigeurs_attack_b_up70_04": {
    "frame": {
-    "x": 1005,
-    "y": 927,
+    "x": 2430,
+    "y": 2,
     "w": 115,
     "h": 197
    },
@@ -1514,8 +1514,8 @@
   },
   "voltigeurs_attack_b_up70_04_team": {
    "frame": {
-    "x": 410,
-    "y": 1523,
+    "x": 531,
+    "y": 473,
     "w": 101,
     "h": 181
    },
@@ -1538,8 +1538,8 @@
   },
   "voltigeurs_attack_b_up70_05": {
    "frame": {
-    "x": 270,
-    "y": 2,
+    "x": 2,
+    "y": 272,
     "w": 135,
     "h": 239
    },
@@ -1562,8 +1562,8 @@
   },
   "voltigeurs_attack_b_up70_05_team": {
    "frame": {
-    "x": 320,
-    "y": 720,
+    "x": 1716,
+    "y": 2,
     "w": 97,
     "h": 202
    },
@@ -1586,8 +1586,8 @@
   },
   "voltigeurs_attack_b_up70_06": {
    "frame": {
-    "x": 654,
-    "y": 1331,
+    "x": 2880,
+    "y": 391,
     "w": 313,
     "h": 184
    },
@@ -1610,8 +1610,8 @@
   },
   "voltigeurs_attack_b_up70_06_team": {
    "frame": {
-    "x": 1376,
-    "y": 1523,
+    "x": 3371,
+    "y": 2,
     "w": 139,
     "h": 171
    },
@@ -1634,8 +1634,8 @@
   },
   "voltigeurs_attack_b_up70_07": {
    "frame": {
-    "x": 983,
-    "y": 2,
+    "x": 426,
+    "y": 239,
     "w": 275,
     "h": 230
    },
@@ -1658,8 +1658,8 @@
   },
   "voltigeurs_attack_b_up70_07_team": {
    "frame": {
-    "x": 875,
-    "y": 505,
+    "x": 1491,
+    "y": 217,
     "w": 88,
     "h": 207
    },
@@ -1670,294 +1670,6 @@
     "y": 137,
     "w": 88,
     "h": 207
-   },
-   "sourceSize": {
-    "w": 548,
-    "h": 430
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "voltigeurs_hop_back_00": {
-   "frame": {
-    "x": 744,
-    "y": 1131,
-    "w": 145,
-    "h": 192
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 189,
-    "y": 182,
-    "w": 145,
-    "h": 192
-   },
-   "sourceSize": {
-    "w": 548,
-    "h": 430
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "voltigeurs_hop_back_00_team": {
-   "frame": {
-    "x": 971,
-    "y": 1331,
-    "w": 123,
-    "h": 184
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 190,
-    "y": 175,
-    "w": 123,
-    "h": 184
-   },
-   "sourceSize": {
-    "w": 548,
-    "h": 430
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "voltigeurs_hop_back_01": {
-   "frame": {
-    "x": 140,
-    "y": 2,
-    "w": 126,
-    "h": 243
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 180,
-    "y": 134,
-    "w": 126,
-    "h": 243
-   },
-   "sourceSize": {
-    "w": 548,
-    "h": 430
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "voltigeurs_hop_back_01_team": {
-   "frame": {
-    "x": 1013,
-    "y": 272,
-    "w": 82,
-    "h": 217
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 185,
-    "y": 125,
-    "w": 82,
-    "h": 217
-   },
-   "sourceSize": {
-    "w": 548,
-    "h": 430
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "voltigeurs_hop_back_02": {
-   "frame": {
-    "x": 1359,
-    "y": 505,
-    "w": 157,
-    "h": 204
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 176,
-    "y": 133,
-    "w": 157,
-    "h": 204
-   },
-   "sourceSize": {
-    "w": 548,
-    "h": 430
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "voltigeurs_hop_back_02_team": {
-   "frame": {
-    "x": 314,
-    "y": 927,
-    "w": 82,
-    "h": 200
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 188,
-    "y": 125,
-    "w": 82,
-    "h": 200
-   },
-   "sourceSize": {
-    "w": 548,
-    "h": 430
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "voltigeurs_hop_back_03": {
-   "frame": {
-    "x": 352,
-    "y": 505,
-    "w": 161,
-    "h": 207
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 176,
-    "y": 137,
-    "w": 161,
-    "h": 207
-   },
-   "sourceSize": {
-    "w": 548,
-    "h": 430
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "voltigeurs_hop_back_03_team": {
-   "frame": {
-    "x": 512,
-    "y": 720,
-    "w": 84,
-    "h": 202
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 189,
-    "y": 129,
-    "w": 84,
-    "h": 202
-   },
-   "sourceSize": {
-    "w": 548,
-    "h": 430
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "voltigeurs_hop_back_04": {
-   "frame": {
-    "x": 506,
-    "y": 272,
-    "w": 148,
-    "h": 222
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 183,
-    "y": 143,
-    "w": 148,
-    "h": 222
-   },
-   "sourceSize": {
-    "w": 548,
-    "h": 430
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "voltigeurs_hop_back_04_team": {
-   "frame": {
-    "x": 224,
-    "y": 927,
-    "w": 86,
-    "h": 200
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 192,
-    "y": 134,
-    "w": 86,
-    "h": 200
-   },
-   "sourceSize": {
-    "w": 548,
-    "h": 430
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "voltigeurs_hop_back_05": {
-   "frame": {
-    "x": 393,
-    "y": 1331,
-    "w": 153,
-    "h": 185
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 187,
-    "y": 189,
-    "w": 153,
-    "h": 185
-   },
-   "sourceSize": {
-    "w": 548,
-    "h": 430
-   },
-   "anchor": {
-    "x": 0.41971,
-    "y": 0.83256
-   }
-  },
-  "voltigeurs_hop_back_05_team": {
-   "frame": {
-    "x": 1096,
-    "y": 1523,
-    "w": 125,
-    "h": 177
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 188,
-    "y": 181,
-    "w": 125,
-    "h": 177
    },
    "sourceSize": {
     "w": 548,
@@ -2109,22 +1821,6 @@
    "voltigeurs_attack_08_team",
    "voltigeurs_attack_09_team",
    "voltigeurs_attack_10_team"
-  ],
-  "hop_back": [
-   "voltigeurs_hop_back_00",
-   "voltigeurs_hop_back_01",
-   "voltigeurs_hop_back_02",
-   "voltigeurs_hop_back_03",
-   "voltigeurs_hop_back_04",
-   "voltigeurs_hop_back_05"
-  ],
-  "hop_back_team": [
-   "voltigeurs_hop_back_00_team",
-   "voltigeurs_hop_back_01_team",
-   "voltigeurs_hop_back_02_team",
-   "voltigeurs_hop_back_03_team",
-   "voltigeurs_hop_back_04_team",
-   "voltigeurs_hop_back_05_team"
   ]
  },
  "meta": {
@@ -2133,8 +1829,8 @@
   "image": "voltigeurs.x.hd.png",
   "format": "RGBA8888",
   "size": {
-   "w": 1536,
-   "h": 1708
+   "w": 3584,
+   "h": 656
   },
   "scale": "3",
   "ageborn": {
@@ -2674,62 +2370,15 @@
        59.0
       ]
      }
-    },
-    "hop_back": {
-     "frames": 6,
-     "loop": false,
-     "sequence": [
-      0,
-      1,
-      2,
-      3,
-      4,
-      5
-     ],
-     "durationsMs": [
-      40,
-      50,
-      70,
-      70,
-      60,
-      60
-     ],
-     "durationMs": 350,
-     "anchorsLu": {
-      "muzzle": [
-       [
-        37.6,
-        42.0
-       ],
-       [
-        26.4,
-        64.4
-       ],
-       [
-        37.5,
-        60.7
-       ],
-       [
-        39.2,
-        57.0
-       ],
-       [
-        36.6,
-        54.3
-       ],
-       [
-        40.0,
-        36.8
-       ]
-      ]
-     }
     }
    },
    "team": {
     "mode": "tint-underlay",
     "frameSuffix": "_team",
     "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
-   }
+   },
+   "poseSheet": "",
+   "drop": null
   }
  }
 }

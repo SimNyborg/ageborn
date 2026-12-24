@@ -1,0 +1,521 @@
+{
+ "frames": {
+  "destrier_knight@chess_knight_charge_00": {
+   "frame": {
+    "x": 759,
+    "y": 2,
+    "w": 176,
+    "h": 151
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 138,
+    "y": 82,
+    "w": 176,
+    "h": 151
+   },
+   "sourceSize": {
+    "w": 368,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.51087,
+    "y": 0.90079
+   }
+  },
+  "destrier_knight@chess_knight_charge_00_team": {
+   "frame": {
+    "x": 1068,
+    "y": 154,
+    "w": 144,
+    "h": 123
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 149,
+    "y": 78,
+    "w": 144,
+    "h": 123
+   },
+   "sourceSize": {
+    "w": 368,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.51087,
+    "y": 0.90079
+   }
+  },
+  "destrier_knight@chess_knight_charge_01": {
+   "frame": {
+    "x": 580,
+    "y": 2,
+    "w": 175,
+    "h": 152
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 140,
+    "y": 86,
+    "w": 175,
+    "h": 152
+   },
+   "sourceSize": {
+    "w": 368,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.51087,
+    "y": 0.90079
+   }
+  },
+  "destrier_knight@chess_knight_charge_01_team": {
+   "frame": {
+    "x": 1216,
+    "y": 151,
+    "w": 143,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 150,
+    "y": 82,
+    "w": 143,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 368,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.51087,
+    "y": 0.90079
+   }
+  },
+  "destrier_knight@chess_knight_charge_02": {
+   "frame": {
+    "x": 1312,
+    "y": 2,
+    "w": 178,
+    "h": 145
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 139,
+    "y": 91,
+    "w": 178,
+    "h": 145
+   },
+   "sourceSize": {
+    "w": 368,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.51087,
+    "y": 0.90079
+   }
+  },
+  "destrier_knight@chess_knight_charge_02_team": {
+   "frame": {
+    "x": 1363,
+    "y": 151,
+    "w": 145,
+    "h": 119
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 151,
+    "y": 87,
+    "w": 145,
+    "h": 119
+   },
+   "sourceSize": {
+    "w": 368,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.51087,
+    "y": 0.90079
+   }
+  },
+  "destrier_knight@chess_knight_charge_03": {
+   "frame": {
+    "x": 1122,
+    "y": 2,
+    "w": 186,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 134,
+    "y": 94,
+    "w": 186,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 368,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.51087,
+    "y": 0.90079
+   }
+  },
+  "destrier_knight@chess_knight_charge_03_team": {
+   "frame": {
+    "x": 505,
+    "y": 158,
+    "w": 148,
+    "h": 119
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 151,
+    "y": 90,
+    "w": 148,
+    "h": 119
+   },
+   "sourceSize": {
+    "w": 368,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.51087,
+    "y": 0.90079
+   }
+  },
+  "destrier_knight@chess_knight_charge_04": {
+   "frame": {
+    "x": 386,
+    "y": 2,
+    "w": 190,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 132,
+    "y": 94,
+    "w": 190,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 368,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.51087,
+    "y": 0.90079
+   }
+  },
+  "destrier_knight@chess_knight_charge_04_team": {
+   "frame": {
+    "x": 348,
+    "y": 158,
+    "w": 153,
+    "h": 119
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 151,
+    "y": 90,
+    "w": 153,
+    "h": 119
+   },
+   "sourceSize": {
+    "w": 368,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.51087,
+    "y": 0.90079
+   }
+  },
+  "destrier_knight@chess_knight_charge_05": {
+   "frame": {
+    "x": 192,
+    "y": 2,
+    "w": 190,
+    "h": 149
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 132,
+    "y": 90,
+    "w": 190,
+    "h": 149
+   },
+   "sourceSize": {
+    "w": 368,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.51087,
+    "y": 0.90079
+   }
+  },
+  "destrier_knight@chess_knight_charge_05_team": {
+   "frame": {
+    "x": 192,
+    "y": 158,
+    "w": 152,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 151,
+    "y": 86,
+    "w": 152,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 368,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.51087,
+    "y": 0.90079
+   }
+  },
+  "destrier_knight@chess_knight_charge_06": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 186,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 134,
+    "y": 84,
+    "w": 186,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 368,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.51087,
+    "y": 0.90079
+   }
+  },
+  "destrier_knight@chess_knight_charge_06_team": {
+   "frame": {
+    "x": 759,
+    "y": 157,
+    "w": 153,
+    "h": 121
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 149,
+    "y": 81,
+    "w": 153,
+    "h": 121
+   },
+   "sourceSize": {
+    "w": 368,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.51087,
+    "y": 0.90079
+   }
+  },
+  "destrier_knight@chess_knight_charge_07": {
+   "frame": {
+    "x": 939,
+    "y": 2,
+    "w": 179,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 137,
+    "y": 81,
+    "w": 179,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 368,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.51087,
+    "y": 0.90079
+   }
+  },
+  "destrier_knight@chess_knight_charge_07_team": {
+   "frame": {
+    "x": 916,
+    "y": 157,
+    "w": 148,
+    "h": 121
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 148,
+    "y": 78,
+    "w": 148,
+    "h": 121
+   },
+   "sourceSize": {
+    "w": 368,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.51087,
+    "y": 0.90079
+   }
+  }
+ },
+ "animations": {
+  "charge": [
+   "destrier_knight@chess_knight_charge_00",
+   "destrier_knight@chess_knight_charge_01",
+   "destrier_knight@chess_knight_charge_02",
+   "destrier_knight@chess_knight_charge_03",
+   "destrier_knight@chess_knight_charge_04",
+   "destrier_knight@chess_knight_charge_05",
+   "destrier_knight@chess_knight_charge_06",
+   "destrier_knight@chess_knight_charge_07"
+  ],
+  "charge_team": [
+   "destrier_knight@chess_knight_charge_00_team",
+   "destrier_knight@chess_knight_charge_01_team",
+   "destrier_knight@chess_knight_charge_02_team",
+   "destrier_knight@chess_knight_charge_03_team",
+   "destrier_knight@chess_knight_charge_04_team",
+   "destrier_knight@chess_knight_charge_05_team",
+   "destrier_knight@chess_knight_charge_06_team",
+   "destrier_knight@chess_knight_charge_07_team"
+  ]
+ },
+ "meta": {
+  "app": "ageborn art/blender pipeline",
+  "version": "2",
+  "image": "destrier_knight@chess_knight.sig1.x.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 280
+  },
+  "scale": "1.5",
+  "ageborn": {
+   "visualId": "unit.destrier_knight@chess_knight",
+   "name": "Destrier Knight",
+   "heightLu": 118,
+   "widthLu": 125.2,
+   "pxPerLu": 1.23,
+   "feetPx": [
+    188.0,
+    227.0
+   ],
+   "anchorsLu": {
+    "head": [
+     0,
+     112
+    ],
+    "hitCenter": [
+     0,
+     50
+    ]
+   },
+   "facing": "right",
+   "note": "anchorsLu are screen-plane lu from the feet (x right, y up)",
+   "gait": "rider",
+   "skinOf": "unit.destrier_knight",
+   "skin": "chess_knight",
+   "extrasOf": "destrier_knight@chess_knight",
+   "clips": {
+    "charge": {
+     "frames": 8,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "durationsMs": [
+      65,
+      65,
+      65,
+      65,
+      65,
+      65,
+      65,
+      65
+     ],
+     "durationMs": 520,
+     "gait": "rider",
+     "gaitSpeedLuPerS": 150.0,
+     "cycleMs": 520,
+     "anchorsLu": {
+      "lanceTip": [
+       [
+        98.3,
+        65.1
+       ],
+       [
+        98.5,
+        63.9
+       ],
+       [
+        100.5,
+        60.3
+       ],
+       [
+        102.8,
+        56.4
+       ],
+       [
+        104.3,
+        54.5
+       ],
+       [
+        104.1,
+        55.9
+       ],
+       [
+        102.4,
+        59.6
+       ],
+       [
+        99.9,
+        63.4
+       ]
+      ]
+     }
+    }
+   },
+   "team": {
+    "mode": "tint-underlay",
+    "frameSuffix": "_team",
+    "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
+   },
+   "poseSheet": "sig1",
+   "drop": 1
+  }
+ }
+}

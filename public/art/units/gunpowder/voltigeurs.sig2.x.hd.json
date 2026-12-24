@@ -1,0 +1,408 @@
+{
+ "frames": {
+  "voltigeurs_hop_back_00": {
+   "frame": {
+    "x": 319,
+    "y": 210,
+    "w": 145,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 189,
+    "y": 182,
+    "w": 145,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 430
+   },
+   "anchor": {
+    "x": 0.41971,
+    "y": 0.83256
+   }
+  },
+  "voltigeurs_hop_back_00_team": {
+   "frame": {
+    "x": 159,
+    "y": 228,
+    "w": 123,
+    "h": 184
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 190,
+    "y": 175,
+    "w": 123,
+    "h": 184
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 430
+   },
+   "anchor": {
+    "x": 0.41971,
+    "y": 0.83256
+   }
+  },
+  "voltigeurs_hop_back_01": {
+   "frame": {
+    "x": 480,
+    "y": 2,
+    "w": 126,
+    "h": 243
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 180,
+    "y": 134,
+    "w": 126,
+    "h": 243
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 430
+   },
+   "anchor": {
+    "x": 0.41971,
+    "y": 0.83256
+   }
+  },
+  "voltigeurs_hop_back_01_team": {
+   "frame": {
+    "x": 610,
+    "y": 183,
+    "w": 82,
+    "h": 217
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 185,
+    "y": 125,
+    "w": 82,
+    "h": 217
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 430
+   },
+   "anchor": {
+    "x": 0.41971,
+    "y": 0.83256
+   }
+  },
+  "voltigeurs_hop_back_02": {
+   "frame": {
+    "x": 319,
+    "y": 2,
+    "w": 157,
+    "h": 204
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 176,
+    "y": 133,
+    "w": 157,
+    "h": 204
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 430
+   },
+   "anchor": {
+    "x": 0.41971,
+    "y": 0.83256
+   }
+  },
+  "voltigeurs_hop_back_02_team": {
+   "frame": {
+    "x": 786,
+    "y": 208,
+    "w": 82,
+    "h": 200
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 188,
+    "y": 125,
+    "w": 82,
+    "h": 200
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 430
+   },
+   "anchor": {
+    "x": 0.41971,
+    "y": 0.83256
+   }
+  },
+  "voltigeurs_hop_back_03": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 161,
+    "h": 207
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 176,
+    "y": 137,
+    "w": 161,
+    "h": 207
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 430
+   },
+   "anchor": {
+    "x": 0.41971,
+    "y": 0.83256
+   }
+  },
+  "voltigeurs_hop_back_03_team": {
+   "frame": {
+    "x": 786,
+    "y": 2,
+    "w": 84,
+    "h": 202
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 189,
+    "y": 129,
+    "w": 84,
+    "h": 202
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 430
+   },
+   "anchor": {
+    "x": 0.41971,
+    "y": 0.83256
+   }
+  },
+  "voltigeurs_hop_back_04": {
+   "frame": {
+    "x": 167,
+    "y": 2,
+    "w": 148,
+    "h": 222
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 183,
+    "y": 143,
+    "w": 148,
+    "h": 222
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 430
+   },
+   "anchor": {
+    "x": 0.41971,
+    "y": 0.83256
+   }
+  },
+  "voltigeurs_hop_back_04_team": {
+   "frame": {
+    "x": 696,
+    "y": 183,
+    "w": 86,
+    "h": 200
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 192,
+    "y": 134,
+    "w": 86,
+    "h": 200
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 430
+   },
+   "anchor": {
+    "x": 0.41971,
+    "y": 0.83256
+   }
+  },
+  "voltigeurs_hop_back_05": {
+   "frame": {
+    "x": 2,
+    "y": 228,
+    "w": 153,
+    "h": 185
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 187,
+    "y": 189,
+    "w": 153,
+    "h": 185
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 430
+   },
+   "anchor": {
+    "x": 0.41971,
+    "y": 0.83256
+   }
+  },
+  "voltigeurs_hop_back_05_team": {
+   "frame": {
+    "x": 610,
+    "y": 2,
+    "w": 125,
+    "h": 177
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 188,
+    "y": 181,
+    "w": 125,
+    "h": 177
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 430
+   },
+   "anchor": {
+    "x": 0.41971,
+    "y": 0.83256
+   }
+  }
+ },
+ "animations": {
+  "hop_back": [
+   "voltigeurs_hop_back_00",
+   "voltigeurs_hop_back_01",
+   "voltigeurs_hop_back_02",
+   "voltigeurs_hop_back_03",
+   "voltigeurs_hop_back_04",
+   "voltigeurs_hop_back_05"
+  ],
+  "hop_back_team": [
+   "voltigeurs_hop_back_00_team",
+   "voltigeurs_hop_back_01_team",
+   "voltigeurs_hop_back_02_team",
+   "voltigeurs_hop_back_03_team",
+   "voltigeurs_hop_back_04_team",
+   "voltigeurs_hop_back_05_team"
+  ]
+ },
+ "meta": {
+  "app": "ageborn art/blender pipeline",
+  "version": "2",
+  "image": "voltigeurs.sig2.x.hd.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 896,
+   "h": 416
+  },
+  "scale": "3",
+  "ageborn": {
+   "visualId": "unit.voltigeurs",
+   "name": "Voltigeurs",
+   "heightLu": 66,
+   "widthLu": 48.4,
+   "pxPerLu": 2.46,
+   "feetPx": [
+    230,
+    358
+   ],
+   "anchorsLu": {
+    "head": [
+     2,
+     64
+    ],
+    "hitCenter": [
+     0,
+     30
+    ],
+    "muzzle": [
+     54,
+     33
+    ]
+   },
+   "facing": "right",
+   "note": "anchorsLu are screen-plane lu from the feet (x right, y up)",
+   "gait": "biped",
+   "extrasOf": "voltigeurs",
+   "clips": {
+    "hop_back": {
+     "frames": 6,
+     "loop": false,
+     "sequence": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "durationsMs": [
+      40,
+      50,
+      70,
+      70,
+      60,
+      60
+     ],
+     "durationMs": 350,
+     "anchorsLu": {
+      "muzzle": [
+       [
+        37.6,
+        42.0
+       ],
+       [
+        26.4,
+        64.4
+       ],
+       [
+        37.5,
+        60.7
+       ],
+       [
+        39.2,
+        57.0
+       ],
+       [
+        36.6,
+        54.3
+       ],
+       [
+        40.0,
+        36.8
+       ]
+      ]
+     }
+    }
+   },
+   "team": {
+    "mode": "tint-underlay",
+    "frameSuffix": "_team",
+    "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
+   },
+   "poseSheet": "sig2",
+   "drop": 2
+  }
+ }
+}

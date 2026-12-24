@@ -2,8 +2,8 @@
  "frames": {
   "footman_attack_b_02": {
    "frame": {
-    "x": 135,
-    "y": 163,
+    "x": 310,
+    "y": 2,
     "w": 56,
     "h": 136
    },
@@ -26,8 +26,8 @@
   },
   "footman_attack_b_02_team": {
    "frame": {
-    "x": 612,
-    "y": 99,
+    "x": 212,
+    "y": 468,
     "w": 52,
     "h": 91
    },
@@ -50,8 +50,8 @@
   },
   "footman_attack_b_03": {
    "frame": {
-    "x": 267,
-    "y": 252,
+    "x": 2,
+    "y": 163,
     "w": 82,
     "h": 118
    },
@@ -74,8 +74,8 @@
   },
   "footman_attack_b_03_team": {
    "frame": {
-    "x": 118,
-    "y": 322,
+    "x": 113,
+    "y": 285,
     "w": 51,
     "h": 97
    },
@@ -98,8 +98,8 @@
   },
   "footman_attack_b_04": {
    "frame": {
-    "x": 2,
-    "y": 163,
+    "x": 177,
+    "y": 2,
     "w": 129,
     "h": 155
    },
@@ -122,8 +122,8 @@
   },
   "footman_attack_b_04_team": {
    "frame": {
-    "x": 466,
-    "y": 109,
+    "x": 109,
+    "y": 493,
     "w": 46,
     "h": 97
    },
@@ -170,8 +170,8 @@
   },
   "footman_attack_b_05_team": {
    "frame": {
-    "x": 575,
-    "y": 2,
+    "x": 159,
+    "y": 488,
     "w": 49,
     "h": 93
    },
@@ -194,8 +194,8 @@
   },
   "footman_attack_b_06": {
    "frame": {
-    "x": 446,
-    "y": 2,
+    "x": 370,
+    "y": 95,
     "w": 125,
     "h": 103
    },
@@ -218,8 +218,8 @@
   },
   "footman_attack_b_06_team": {
    "frame": {
-    "x": 835,
-    "y": 95,
+    "x": 447,
+    "y": 483,
     "w": 59,
     "h": 81
    },
@@ -242,8 +242,8 @@
   },
   "footman_attack_b_07": {
    "frame": {
-    "x": 268,
-    "y": 127,
+    "x": 88,
+    "y": 163,
     "w": 78,
     "h": 118
    },
@@ -266,8 +266,8 @@
   },
   "footman_attack_b_07_team": {
    "frame": {
-    "x": 628,
-    "y": 2,
+    "x": 416,
+    "y": 300,
     "w": 52,
     "h": 91
    },
@@ -290,8 +290,8 @@
   },
   "footman_attack_b_08": {
    "frame": {
-    "x": 462,
-    "y": 322,
+    "x": 2,
+    "y": 285,
     "w": 107,
     "h": 97
    },
@@ -314,8 +314,8 @@
   },
   "footman_attack_b_08_team": {
    "frame": {
-    "x": 780,
-    "y": 95,
+    "x": 317,
+    "y": 496,
     "w": 51,
     "h": 85
    },
@@ -338,8 +338,8 @@
   },
   "footman_attack_c_01": {
    "frame": {
-    "x": 462,
-    "y": 220,
+    "x": 111,
+    "y": 386,
     "w": 96,
     "h": 98
    },
@@ -362,8 +362,8 @@
   },
   "footman_attack_c_01_team": {
    "frame": {
-    "x": 689,
-    "y": 283,
+    "x": 389,
+    "y": 395,
     "w": 54,
     "h": 89
    },
@@ -386,8 +386,8 @@
   },
   "footman_attack_c_02": {
    "frame": {
-    "x": 353,
-    "y": 327,
+    "x": 2,
+    "y": 493,
     "w": 103,
     "h": 95
    },
@@ -410,8 +410,8 @@
   },
   "footman_attack_c_02_team": {
    "frame": {
-    "x": 731,
-    "y": 186,
+    "x": 317,
+    "y": 406,
     "w": 65,
     "h": 86
    },
@@ -434,8 +434,8 @@
   },
   "footman_attack_c_03": {
    "frame": {
-    "x": 516,
-    "y": 109,
+    "x": 416,
+    "y": 202,
     "w": 92,
     "h": 94
    },
@@ -458,8 +458,8 @@
   },
   "footman_attack_c_03_team": {
    "frame": {
-    "x": 800,
-    "y": 184,
+    "x": 447,
+    "y": 395,
     "w": 63,
     "h": 84
    },
@@ -482,8 +482,8 @@
   },
   "footman_attack_c_04": {
    "frame": {
-    "x": 350,
-    "y": 111,
+    "x": 300,
+    "y": 202,
     "w": 112,
     "h": 105
    },
@@ -506,8 +506,8 @@
   },
   "footman_attack_c_04_team": {
    "frame": {
-    "x": 562,
-    "y": 207,
+    "x": 211,
+    "y": 373,
     "w": 53,
     "h": 91
    },
@@ -530,8 +530,8 @@
   },
   "footman_attack_c_05": {
    "frame": {
-    "x": 323,
-    "y": 2,
+    "x": 177,
+    "y": 161,
     "w": 119,
     "h": 105
    },
@@ -554,8 +554,8 @@
   },
   "footman_attack_c_05_team": {
    "frame": {
-    "x": 573,
-    "y": 302,
+    "x": 286,
+    "y": 311,
     "w": 50,
     "h": 91
    },
@@ -578,7 +578,7 @@
   },
   "footman_attack_c_06": {
    "frame": {
-    "x": 689,
+    "x": 370,
     "y": 2,
     "w": 133,
     "h": 89
@@ -602,8 +602,8 @@
   },
   "footman_attack_c_06_team": {
    "frame": {
-    "x": 800,
-    "y": 272,
+    "x": 386,
+    "y": 488,
     "w": 52,
     "h": 79
    },
@@ -626,8 +626,8 @@
   },
   "footman_attack_c_07": {
    "frame": {
-    "x": 353,
-    "y": 220,
+    "x": 2,
+    "y": 386,
     "w": 105,
     "h": 103
    },
@@ -650,8 +650,8 @@
   },
   "footman_attack_c_07_team": {
    "frame": {
-    "x": 619,
-    "y": 194,
+    "x": 340,
+    "y": 311,
     "w": 45,
     "h": 91
    },
@@ -674,8 +674,8 @@
   },
   "footman_attack_c_08": {
    "frame": {
-    "x": 2,
-    "y": 322,
+    "x": 170,
+    "y": 270,
     "w": 112,
     "h": 99
    },
@@ -698,8 +698,8 @@
   },
   "footman_attack_c_08_team": {
    "frame": {
-    "x": 731,
-    "y": 95,
+    "x": 268,
+    "y": 488,
     "w": 45,
     "h": 87
    },
@@ -710,198 +710,6 @@
     "y": 75,
     "w": 45,
     "h": 87
-   },
-   "sourceSize": {
-    "w": 257,
-    "h": 195
-   },
-   "anchor": {
-    "x": 0.42802,
-    "y": 0.86667
-   }
-  },
-  "footman_shield_lock_00": {
-   "frame": {
-    "x": 195,
-    "y": 252,
-    "w": 68,
-    "h": 120
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 88,
-    "y": 58,
-    "w": 68,
-    "h": 120
-   },
-   "sourceSize": {
-    "w": 257,
-    "h": 195
-   },
-   "anchor": {
-    "x": 0.42802,
-    "y": 0.86667
-   }
-  },
-  "footman_shield_lock_00_team": {
-   "frame": {
-    "x": 627,
-    "y": 289,
-    "w": 58,
-    "h": 90
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 91,
-    "y": 80,
-    "w": 58,
-    "h": 90
-   },
-   "sourceSize": {
-    "w": 257,
-    "h": 195
-   },
-   "anchor": {
-    "x": 0.42802,
-    "y": 0.86667
-   }
-  },
-  "footman_shield_lock_01": {
-   "frame": {
-    "x": 177,
-    "y": 2,
-    "w": 69,
-    "h": 121
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 88,
-    "y": 57,
-    "w": 69,
-    "h": 121
-   },
-   "sourceSize": {
-    "w": 257,
-    "h": 195
-   },
-   "anchor": {
-    "x": 0.42802,
-    "y": 0.86667
-   }
-  },
-  "footman_shield_lock_01_team": {
-   "frame": {
-    "x": 668,
-    "y": 97,
-    "w": 59,
-    "h": 89
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 91,
-    "y": 81,
-    "w": 59,
-    "h": 89
-   },
-   "sourceSize": {
-    "w": 257,
-    "h": 195
-   },
-   "anchor": {
-    "x": 0.42802,
-    "y": 0.86667
-   }
-  },
-  "footman_shield_lock_02": {
-   "frame": {
-    "x": 195,
-    "y": 127,
-    "w": 69,
-    "h": 121
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 88,
-    "y": 57,
-    "w": 69,
-    "h": 121
-   },
-   "sourceSize": {
-    "w": 257,
-    "h": 195
-   },
-   "anchor": {
-    "x": 0.42802,
-    "y": 0.86667
-   }
-  },
-  "footman_shield_lock_02_team": {
-   "frame": {
-    "x": 826,
-    "y": 2,
-    "w": 60,
-    "h": 89
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 91,
-    "y": 82,
-    "w": 60,
-    "h": 89
-   },
-   "sourceSize": {
-    "w": 257,
-    "h": 195
-   },
-   "anchor": {
-    "x": 0.42802,
-    "y": 0.86667
-   }
-  },
-  "footman_shield_lock_03": {
-   "frame": {
-    "x": 250,
-    "y": 2,
-    "w": 69,
-    "h": 121
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 88,
-    "y": 57,
-    "w": 69,
-    "h": 121
-   },
-   "sourceSize": {
-    "w": 257,
-    "h": 195
-   },
-   "anchor": {
-    "x": 0.42802,
-    "y": 0.86667
-   }
-  },
-  "footman_shield_lock_03_team": {
-   "frame": {
-    "x": 668,
-    "y": 190,
-    "w": 59,
-    "h": 89
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 91,
-    "y": 81,
-    "w": 59,
-    "h": 89
    },
    "sourceSize": {
     "w": 257,
@@ -965,18 +773,6 @@
    "footman_attack_c_08_team",
    "footman_attack_09_team",
    "footman_attack_10_team"
-  ],
-  "shield_lock": [
-   "footman_shield_lock_00",
-   "footman_shield_lock_01",
-   "footman_shield_lock_02",
-   "footman_shield_lock_03"
-  ],
-  "shield_lock_team": [
-   "footman_shield_lock_00_team",
-   "footman_shield_lock_01_team",
-   "footman_shield_lock_02_team",
-   "footman_shield_lock_03_team"
   ]
  },
  "meta": {
@@ -985,8 +781,8 @@
   "image": "footman.x.png",
   "format": "RGBA8888",
   "size": {
-   "w": 896,
-   "h": 424
+   "w": 512,
+   "h": 592
   },
   "scale": "1.5",
   "ageborn": {
@@ -1180,50 +976,15 @@
        ]
       ]
      }
-    },
-    "shield_lock": {
-     "frames": 4,
-     "loop": true,
-     "sequence": [
-      0,
-      1,
-      2,
-      3
-     ],
-     "durationsMs": [
-      220,
-      180,
-      220,
-      180
-     ],
-     "durationMs": 800,
-     "anchorsLu": {
-      "swordTip": [
-       [
-        -9.5,
-        85.9
-       ],
-       [
-        -7.0,
-        86.6
-       ],
-       [
-        -4.4,
-        87.1
-       ],
-       [
-        -7.0,
-        86.6
-       ]
-      ]
-     }
     }
    },
    "team": {
     "mode": "tint-underlay",
     "frameSuffix": "_team",
     "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
-   }
+   },
+   "poseSheet": "",
+   "drop": null
   }
  }
 }

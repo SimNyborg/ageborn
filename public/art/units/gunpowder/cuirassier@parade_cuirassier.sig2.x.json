@@ -1,0 +1,521 @@
+{
+ "frames": {
+  "cuirassier@parade_cuirassier_charge_00": {
+   "frame": {
+    "x": 442,
+    "y": 155,
+    "w": 147,
+    "h": 142
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 178,
+    "y": 121,
+    "w": 147,
+    "h": 142
+   },
+   "sourceSize": {
+    "w": 410,
+    "h": 299
+   },
+   "anchor": {
+    "x": 0.54634,
+    "y": 0.85284
+   }
+  },
+  "cuirassier@parade_cuirassier_charge_00_team": {
+   "frame": {
+    "x": 203,
+    "y": 304,
+    "w": 72,
+    "h": 115
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 190,
+    "y": 117,
+    "w": 72,
+    "h": 115
+   },
+   "sourceSize": {
+    "w": 410,
+    "h": 299
+   },
+   "anchor": {
+    "x": 0.54634,
+    "y": 0.85284
+   }
+  },
+  "cuirassier@parade_cuirassier_charge_01": {
+   "frame": {
+    "x": 150,
+    "y": 155,
+    "w": 142,
+    "h": 145
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 179,
+    "y": 120,
+    "w": 142,
+    "h": 145
+   },
+   "sourceSize": {
+    "w": 410,
+    "h": 299
+   },
+   "anchor": {
+    "x": 0.54634,
+    "y": 0.85284
+   }
+  },
+  "cuirassier@parade_cuirassier_charge_01_team": {
+   "frame": {
+    "x": 2,
+    "y": 304,
+    "w": 65,
+    "h": 117
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 190,
+    "y": 116,
+    "w": 65,
+    "h": 117
+   },
+   "sourceSize": {
+    "w": 410,
+    "h": 299
+   },
+   "anchor": {
+    "x": 0.54634,
+    "y": 0.85284
+   }
+  },
+  "cuirassier@parade_cuirassier_charge_02": {
+   "frame": {
+    "x": 296,
+    "y": 155,
+    "w": 142,
+    "h": 145
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 175,
+    "y": 119,
+    "w": 142,
+    "h": 145
+   },
+   "sourceSize": {
+    "w": 410,
+    "h": 299
+   },
+   "anchor": {
+    "x": 0.54634,
+    "y": 0.85284
+   }
+  },
+  "cuirassier@parade_cuirassier_charge_02_team": {
+   "frame": {
+    "x": 139,
+    "y": 304,
+    "w": 60,
+    "h": 117
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 190,
+    "y": 115,
+    "w": 60,
+    "h": 117
+   },
+   "sourceSize": {
+    "w": 410,
+    "h": 299
+   },
+   "anchor": {
+    "x": 0.54634,
+    "y": 0.85284
+   }
+  },
+  "cuirassier@parade_cuirassier_charge_03": {
+   "frame": {
+    "x": 2,
+    "y": 155,
+    "w": 144,
+    "h": 145
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 172,
+    "y": 117,
+    "w": 144,
+    "h": 145
+   },
+   "sourceSize": {
+    "w": 410,
+    "h": 299
+   },
+   "anchor": {
+    "x": 0.54634,
+    "y": 0.85284
+   }
+  },
+  "cuirassier@parade_cuirassier_charge_03_team": {
+   "frame": {
+    "x": 71,
+    "y": 304,
+    "w": 64,
+    "h": 117
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 186,
+    "y": 113,
+    "w": 64,
+    "h": 117
+   },
+   "sourceSize": {
+    "w": 410,
+    "h": 299
+   },
+   "anchor": {
+    "x": 0.54634,
+    "y": 0.85284
+   }
+  },
+  "cuirassier@parade_cuirassier_charge_04": {
+   "frame": {
+    "x": 469,
+    "y": 2,
+    "w": 147,
+    "h": 145
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 171,
+    "y": 115,
+    "w": 147,
+    "h": 145
+   },
+   "sourceSize": {
+    "w": 410,
+    "h": 299
+   },
+   "anchor": {
+    "x": 0.54634,
+    "y": 0.85284
+   }
+  },
+  "cuirassier@parade_cuirassier_charge_04_team": {
+   "frame": {
+    "x": 279,
+    "y": 304,
+    "w": 65,
+    "h": 115
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 187,
+    "y": 112,
+    "w": 65,
+    "h": 115
+   },
+   "sourceSize": {
+    "w": 410,
+    "h": 299
+   },
+   "anchor": {
+    "x": 0.54634,
+    "y": 0.85284
+   }
+  },
+  "cuirassier@parade_cuirassier_charge_05": {
+   "frame": {
+    "x": 161,
+    "y": 2,
+    "w": 153,
+    "h": 149
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 169,
+    "y": 115,
+    "w": 153,
+    "h": 149
+   },
+   "sourceSize": {
+    "w": 410,
+    "h": 299
+   },
+   "anchor": {
+    "x": 0.54634,
+    "y": 0.85284
+   }
+  },
+  "cuirassier@parade_cuirassier_charge_05_team": {
+   "frame": {
+    "x": 348,
+    "y": 304,
+    "w": 68,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 190,
+    "y": 111,
+    "w": 68,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 410,
+    "h": 299
+   },
+   "anchor": {
+    "x": 0.54634,
+    "y": 0.85284
+   }
+  },
+  "cuirassier@parade_cuirassier_charge_06": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 155,
+    "h": 149
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 170,
+    "y": 117,
+    "w": 155,
+    "h": 149
+   },
+   "sourceSize": {
+    "w": 410,
+    "h": 299
+   },
+   "anchor": {
+    "x": 0.54634,
+    "y": 0.85284
+   }
+  },
+  "cuirassier@parade_cuirassier_charge_06_team": {
+   "frame": {
+    "x": 499,
+    "y": 304,
+    "w": 73,
+    "h": 113
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 190,
+    "y": 113,
+    "w": 73,
+    "h": 113
+   },
+   "sourceSize": {
+    "w": 410,
+    "h": 299
+   },
+   "anchor": {
+    "x": 0.54634,
+    "y": 0.85284
+   }
+  },
+  "cuirassier@parade_cuirassier_charge_07": {
+   "frame": {
+    "x": 318,
+    "y": 2,
+    "w": 147,
+    "h": 147
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 179,
+    "y": 120,
+    "w": 147,
+    "h": 147
+   },
+   "sourceSize": {
+    "w": 410,
+    "h": 299
+   },
+   "anchor": {
+    "x": 0.54634,
+    "y": 0.85284
+   }
+  },
+  "cuirassier@parade_cuirassier_charge_07_team": {
+   "frame": {
+    "x": 420,
+    "y": 304,
+    "w": 75,
+    "h": 113
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 190,
+    "y": 116,
+    "w": 75,
+    "h": 113
+   },
+   "sourceSize": {
+    "w": 410,
+    "h": 299
+   },
+   "anchor": {
+    "x": 0.54634,
+    "y": 0.85284
+   }
+  }
+ },
+ "animations": {
+  "charge": [
+   "cuirassier@parade_cuirassier_charge_00",
+   "cuirassier@parade_cuirassier_charge_01",
+   "cuirassier@parade_cuirassier_charge_02",
+   "cuirassier@parade_cuirassier_charge_03",
+   "cuirassier@parade_cuirassier_charge_04",
+   "cuirassier@parade_cuirassier_charge_05",
+   "cuirassier@parade_cuirassier_charge_06",
+   "cuirassier@parade_cuirassier_charge_07"
+  ],
+  "charge_team": [
+   "cuirassier@parade_cuirassier_charge_00_team",
+   "cuirassier@parade_cuirassier_charge_01_team",
+   "cuirassier@parade_cuirassier_charge_02_team",
+   "cuirassier@parade_cuirassier_charge_03_team",
+   "cuirassier@parade_cuirassier_charge_04_team",
+   "cuirassier@parade_cuirassier_charge_05_team",
+   "cuirassier@parade_cuirassier_charge_06_team",
+   "cuirassier@parade_cuirassier_charge_07_team"
+  ]
+ },
+ "meta": {
+  "app": "ageborn art/blender pipeline",
+  "version": "2",
+  "image": "cuirassier@parade_cuirassier.sig2.x.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 640,
+   "h": 424
+  },
+  "scale": "1.5",
+  "ageborn": {
+   "visualId": "unit.cuirassier@parade_cuirassier",
+   "name": "Cuirassier",
+   "heightLu": 120,
+   "widthLu": 94.7,
+   "pxPerLu": 1.23,
+   "feetPx": [
+    224.0,
+    255.0
+   ],
+   "anchorsLu": {
+    "head": [
+     0,
+     116
+    ],
+    "hitCenter": [
+     0,
+     50
+    ]
+   },
+   "facing": "right",
+   "note": "anchorsLu are screen-plane lu from the feet (x right, y up)",
+   "gait": "rider",
+   "skinOf": "unit.cuirassier",
+   "skin": "parade_cuirassier",
+   "extrasOf": "cuirassier@parade_cuirassier",
+   "clips": {
+    "charge": {
+     "frames": 8,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "durationsMs": [
+      70,
+      70,
+      70,
+      70,
+      70,
+      70,
+      70,
+      70
+     ],
+     "durationMs": 560,
+     "gait": "rider",
+     "gaitSpeedLuPerS": 150.0,
+     "cycleMs": 560,
+     "anchorsLu": {
+      "sabreTip": [
+       [
+        77.4,
+        55.0
+       ],
+       [
+        74.3,
+        56.1
+       ],
+       [
+        71.4,
+        58.1
+       ],
+       [
+        70.3,
+        59.8
+       ],
+       [
+        71.9,
+        60.4
+       ],
+       [
+        74.9,
+        59.4
+       ],
+       [
+        77.7,
+        57.3
+       ],
+       [
+        78.7,
+        55.4
+       ]
+      ]
+     }
+    }
+   },
+   "team": {
+    "mode": "tint-underlay",
+    "frameSuffix": "_team",
+    "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
+   },
+   "poseSheet": "sig2",
+   "drop": 2
+  }
+ }
+}

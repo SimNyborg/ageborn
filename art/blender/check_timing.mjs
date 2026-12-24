@@ -108,10 +108,15 @@ for (const age of readdirSync(UNITS, { withFileTypes: true }).filter((d) => d.is
   const files = readdirSync(path.join(UNITS, age)).filter((f) => f.endsWith('.json'));
   for (const core of files.filter((f) => !f.includes('.x.') && !f.endsWith('.x.json'))) {
     const stem = core.replace(/\.json$/, '');
-    const xFile = stem.endsWith('.hd') ? `${stem.slice(0, -3)}.x.hd.json` : `${stem}.x.json`;
-    const coreClips = JSON.parse(readFileSync(path.join(UNITS, age, core), 'utf8')).meta?.ageborn?.clips ?? {};
-    const xClips = files.includes(xFile) ? (JSON.parse(readFileSync(path.join(UNITS, age, xFile), 'utf8')).meta?.ageborn?.clips ?? {}) : {};
-    for (const [where, clips] of [[`${age}/${core}`, coreClips], [`${age}/${xFile}`, xClips]]) {
+    const hd = stem.endsWith('.hd') ? '.hd' : '';
+    const base = hd ? stem.slice(0, -3) : stem;
+    // the extras sheet and (ART-2) the drop-only pose sheets `<slug>.sig<N>.x`, which hold the kneeling shot's variants
+    const extras = files.filter((f) => f === `${base}.x${hd}.json` || (f.startsWith(`${base}.sig`) && new RegExp(`^\\.sig\\d*\\.x${hd ? '\\.hd' : ''}\\.json$`).test(f.slice(base.length))));
+    const read = (f) => JSON.parse(readFileSync(path.join(UNITS, age, f), 'utf8')).meta?.ageborn?.clips ?? {};
+    const coreClips = read(core);
+    const byFile = extras.map((f) => [`${age}/${f}`, read(f)]);
+    const xClips = Object.assign({}, ...byFile.map(([, c]) => c));
+    for (const [where, clips] of [[`${age}/${core}`, coreClips], ...byFile]) {
       for (const [name, c] of Object.entries(clips)) {
         const at = `${where} ${name}`;
         const variant = AIMED.exec(name);

@@ -282,8 +282,9 @@ describe('the installed kneel (signatures drop 2)', () => {
     let n = 0;
     for (const [path, x] of Object.entries(SHEETS)) {
       const shot = x.meta.ageborn.clips['kneel_shot'];
-      if (!shot || !/\.x\.(hd\.)?json$/.test(path)) continue;
-      const core = SHEETS[path.replace(/\.x\.(hd\.)?json$/, (_m, hd: string | undefined) => (hd ? '.hd.json' : '.json'))];
+      // (ART-2: the kneel and its shots live in the drop-only pose sheet of drop 2, `<slug>.sig2.x.json`)
+      if (!shot || !/\.sig\d*\.x\.(hd\.)?json$/.test(path)) continue;
+      const core = SHEETS[path.replace(/\.sig\d*\.x\.(hd\.)?json$/, (_m, hd: string | undefined) => (hd ? '.hd.json' : '.json'))];
       const attack = core?.meta.ageborn.clips['attack'];
       expect(attack, path).toBeDefined();
       for (const k of ['durationsMs', 'impactAt', 'impactStep', 'holdStep', 'holdLoop'] as const) expect(shot[k], `${path} ${k}`).toEqual(attack?.[k]);
@@ -308,14 +309,17 @@ describe('the installed kneel (signatures drop 2)', () => {
   });
 });
 
-/** A card's installed 1x sheets (the core and the extras) as one atlas, each clip's frames its own textures. */
+/** A card's installed 1x sheets (the core, the extras and the pose sheets) as one atlas, each clip's frames its own textures. */
 function installed(age: string, slug: string): TestSheet {
   const core = SHEETS[`/public/art/units/${age}/${slug}.json`];
   const x = SHEETS[`/public/art/units/${age}/${slug}.x.json`];
   if (!core || !x) throw new Error(`${age}/${slug}`);
+  const poses = Object.entries(SHEETS)
+    .filter(([path]) => path.startsWith(`/public/art/units/${age}/${slug}.sig`) && /\.sig\d*\.x\.json$/.test(path))
+    .map(([, sh]) => sh);
   const anims: Record<string, Texture[]> = {};
-  for (const sh of [core, x]) for (const [anim, names] of Object.entries(sh.animations)) anims[anim] = tex(names.length);
-  const clips = { ...core.meta.ageborn.clips, ...x.meta.ageborn.clips } as AtlasData['clips'];
+  for (const sh of [core, x, ...poses]) for (const [anim, names] of Object.entries(sh.animations)) anims[anim] = tex(names.length);
+  const clips = Object.assign({}, ...[core, x, ...poses].map((sh) => sh.meta.ageborn.clips)) as AtlasData['clips'];
   return { data: { luPerUnit: 1, animations: anims, clips }, anims };
 }
 
@@ -380,14 +384,20 @@ describe('the Square (signatures drop 2)', () => {
     for (const u of line) {
       const sum = UNIT_SHEETS.find((x) => x.visualId === u.visualId);
       expect(sum, u.id).toBeDefined();
-      const re = new RegExp(`^/public/art/units/${sum?.age ?? ''}/${sum?.slug ?? ''}(@[a-z0-9_]+)?\\.x\\.(hd\\.)?json$`);
-      const sheets = Object.entries(SHEETS).filter(([path]) => re.test(path));
-      // the card's own extras, 1x and HD, and its skins'
-      expect(sheets.length, u.id).toBeGreaterThanOrEqual(2);
-      for (const [path, x] of sheets) {
-        for (const clip of ['square', 'kneel_fire', 'kneel_shot']) expect(x.animations[clip]?.length ?? 0, `${path} ${clip}`).toBeGreaterThan(0);
+      // (ART-2: in the drop-only pose sheets, `<slug>.sig<N>.x.json`; per sheet and density, their clips together)
+      const re = new RegExp(`^/public/art/units/${sum?.age ?? ''}/(${sum?.slug ?? ''}(?:@[a-z0-9_]+)?)\\.sig\\d*\\.x\\.(hd\\.)?json$`);
+      const sheets = new Map<string, SheetJson[]>();
+      for (const [path, x] of Object.entries(SHEETS)) {
+        const m = re.exec(path);
+        if (m) sheets.set(`${m[1] ?? ''}${m[2] ? ' hd' : ''}`, [...(sheets.get(`${m[1] ?? ''}${m[2] ? ' hd' : ''}`) ?? []), x]);
+      }
+      // the card's own pose sheets, 1x and HD, and its skins'
+      expect(sheets.size, u.id).toBeGreaterThanOrEqual(2);
+      for (const [key, files] of sheets) {
+        const has = (clip: string): SheetJson | undefined => files.find((f) => (f.animations[clip]?.length ?? 0) > 0);
+        for (const clip of ['square', 'kneel_fire', 'kneel_shot']) expect(has(clip), `${key} ${clip}`).toBeDefined();
         // the stances hold their loop after their lock (the view keeps them while the formation holds)
-        for (const clip of ['square', 'kneel_fire']) expect(x.meta.ageborn.clips[clip]?.loopFrom ?? 0, `${path} ${clip}`).toBeGreaterThan(0);
+        for (const clip of ['square', 'kneel_fire']) expect(has(clip)?.meta.ageborn.clips[clip]?.loopFrom ?? 0, `${key} ${clip}`).toBeGreaterThan(0);
       }
     }
   });

@@ -76,8 +76,9 @@ describe('unit sprite sheets in the manifest', () => {
     }
     // every extras sheet belongs to a core sheet and holds only variant clips (and their aimed variants, contract
     // C2: `<clip>_up45`, `_up70`, `_down`) and the items 51/52 pose clips (`pipeline.POSE_CLIPS`), each with its team layer
+    // (ART-2: the poses in the drop-only pose sheets `<slug>.sig<N>.x.json`, tests/integrity/poseDrops.test.ts)
     for (const [path, x] of Object.entries(X_SHEETS)) {
-      expect(SHEETS[path.replace(/\.x\.json$/, '.json')], path).toBeDefined();
+      expect(SHEETS[path.replace(/(\.sig\d*)?\.x\.json$/, '.json')], path).toBeDefined();
       expect(PNGS.has(path.replace(/\.json$/, '.png')), path).toBe(true);
       for (const name of Object.keys(x.animations).filter((n) => !n.endsWith('_team'))) {
         if (aimedBaseOf(name) === null) expect([...X_VARIANTS, ...POSE_CLIPS], `${path} ${name}`).toContain(name);

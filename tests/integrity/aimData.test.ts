@@ -8,8 +8,9 @@
  * - well formed: `aimDeg` a number in [-180, 180] at 0.1 degree, never together with `omni`; `release` a unique frame of
  *   the clip and a point that is not [0, 0];
  * - melee clips and the other clips (idle, walk, hit, die) carry none of the keys;
- * - aimed variants (`<clip>_up45`, `<clip>_up70`, `<clip>_down`) live in the extras sheet, name their base with `aimOf` and
- *   keep its timing exactly (frames, sequence, step durations, impactAt, impactStep, holdStep, holdLoop);
+ * - aimed variants (`<clip>_up45`, `<clip>_up70`, `<clip>_down`) live in the extras sheet (a pose's in its pose sheet,
+ *   ART-2), name their base with `aimOf` and keep its timing exactly (frames, sequence, step durations, impactAt,
+ *   impactStep, holdStep, holdLoop);
  * - the 1x and HD sheets carry the same aim data.
  */
 import fs from 'node:fs';
@@ -88,6 +89,13 @@ function launches(slug: string, clip: string): boolean {
   return atk?.projectile !== undefined;
 }
 
+/** The clips of a sheet's drop-only pose sheets at a density (`''` or `'.hd'`), together. */
+function poseClips(dir: string, slug: string, hd: string): Clips {
+  const out: Clips = {};
+  for (const f of fs.readdirSync(dir).sort()) if (f.startsWith(`${slug}.sig`) && new RegExp(`^\\.sig\\d*\\.x${hd.replace('.', '\\.')}\\.json$`).test(f.slice(slug.length))) Object.assign(out, readClips(path.join(dir, f)));
+  return out;
+}
+
 const sheets = installed().map(([age, slug]) => {
   const dir = path.join(UNITS, age);
   return {
@@ -95,8 +103,9 @@ const sheets = installed().map(([age, slug]) => {
     slug,
     core: readClips(path.join(dir, `${slug}.json`))!,
     coreHd: readClips(path.join(dir, `${slug}.hd.json`))!,
-    x: readClips(path.join(dir, `${slug}.x.json`)) ?? {},
-    xHd: readClips(path.join(dir, `${slug}.x.hd.json`)) ?? {},
+    // (ART-2: the extras sheet with the drop-only pose sheets, `<slug>.sig<N>.x.json`, which hold the kneeling shot)
+    x: { ...readClips(path.join(dir, `${slug}.x.json`)), ...poseClips(dir, slug, '') },
+    xHd: { ...readClips(path.join(dir, `${slug}.x.hd.json`)), ...poseClips(dir, slug, '.hd') },
   };
 });
 

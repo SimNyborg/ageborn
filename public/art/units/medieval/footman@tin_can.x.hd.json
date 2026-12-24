@@ -26,8 +26,8 @@
   },
   "footman@tin_can_attack_b_02_team": {
    "frame": {
-    "x": 214,
-    "y": 1186,
+    "x": 1129,
+    "y": 530,
     "w": 103,
     "h": 181
    },
@@ -50,8 +50,8 @@
   },
   "footman@tin_can_attack_b_03": {
    "frame": {
-    "x": 142,
-    "y": 561,
+    "x": 720,
+    "y": 2,
     "w": 162,
     "h": 235
    },
@@ -74,8 +74,8 @@
   },
   "footman@tin_can_attack_b_03_team": {
    "frame": {
-    "x": 912,
-    "y": 805,
+    "x": 314,
+    "y": 530,
     "w": 102,
     "h": 192
    },
@@ -122,8 +122,8 @@
   },
   "footman@tin_can_attack_b_04_team": {
    "frame": {
-    "x": 921,
-    "y": 391,
+    "x": 220,
+    "y": 530,
     "w": 90,
     "h": 193
    },
@@ -170,8 +170,8 @@
   },
   "footman@tin_can_attack_b_05_team": {
    "frame": {
-    "x": 590,
-    "y": 816,
+    "x": 814,
+    "y": 530,
     "w": 97,
     "h": 184
    },
@@ -194,8 +194,8 @@
   },
   "footman@tin_can_attack_b_06": {
    "frame": {
-    "x": 720,
-    "y": 183,
+    "x": 455,
+    "y": 318,
     "w": 250,
     "h": 204
    },
@@ -218,8 +218,8 @@
   },
   "footman@tin_can_attack_b_06_team": {
    "frame": {
-    "x": 896,
-    "y": 1186,
+    "x": 1041,
+    "y": 727,
     "w": 118,
     "h": 161
    },
@@ -242,8 +242,8 @@
   },
   "footman@tin_can_attack_b_07": {
    "frame": {
-    "x": 308,
-    "y": 561,
+    "x": 886,
+    "y": 2,
     "w": 154,
     "h": 235
    },
@@ -266,8 +266,8 @@
   },
   "footman@tin_can_attack_b_07_team": {
    "frame": {
-    "x": 214,
-    "y": 1000,
+    "x": 2,
+    "y": 727,
     "w": 102,
     "h": 181
    },
@@ -290,8 +290,8 @@
   },
   "footman@tin_can_attack_b_08": {
    "frame": {
-    "x": 694,
-    "y": 805,
+    "x": 2,
+    "y": 530,
     "w": 214,
     "h": 193
    },
@@ -314,8 +314,8 @@
   },
   "footman@tin_can_attack_b_08_team": {
    "frame": {
-    "x": 712,
-    "y": 1002,
+    "x": 808,
+    "y": 727,
     "w": 100,
     "h": 169
    },
@@ -338,8 +338,8 @@
   },
   "footman@tin_can_attack_c_01": {
    "frame": {
-    "x": 210,
-    "y": 800,
+    "x": 936,
+    "y": 318,
     "w": 190,
     "h": 196
    },
@@ -362,8 +362,8 @@
   },
   "footman@tin_can_attack_c_01_team": {
    "frame": {
-    "x": 534,
-    "y": 1186,
+    "x": 201,
+    "y": 727,
     "w": 107,
     "h": 178
    },
@@ -386,8 +386,8 @@
   },
   "footman@tin_can_attack_c_02": {
    "frame": {
-    "x": 2,
-    "y": 800,
+    "x": 420,
+    "y": 530,
     "w": 204,
     "h": 188
    },
@@ -410,8 +410,8 @@
   },
   "footman@tin_can_attack_c_02_team": {
    "frame": {
-    "x": 2,
-    "y": 563,
+    "x": 674,
+    "y": 727,
     "w": 130,
     "h": 170
    },
@@ -434,8 +434,8 @@
   },
   "footman@tin_can_attack_c_03": {
    "frame": {
-    "x": 404,
-    "y": 816,
+    "x": 628,
+    "y": 530,
     "w": 182,
     "h": 186
    },
@@ -458,8 +458,8 @@
   },
   "footman@tin_can_attack_c_03_team": {
    "frame": {
-    "x": 767,
-    "y": 1175,
+    "x": 912,
+    "y": 727,
     "w": 125,
     "h": 166
    },
@@ -482,8 +482,8 @@
   },
   "footman@tin_can_attack_c_04": {
    "frame": {
-    "x": 466,
-    "y": 603,
+    "x": 1044,
+    "y": 2,
     "w": 224,
     "h": 209
    },
@@ -506,8 +506,8 @@
   },
   "footman@tin_can_attack_c_04_team": {
    "frame": {
-    "x": 912,
-    "y": 1001,
+    "x": 1019,
+    "y": 530,
     "w": 106,
     "h": 181
    },
@@ -530,8 +530,8 @@
   },
   "footman@tin_can_attack_c_05": {
    "frame": {
-    "x": 628,
-    "y": 391,
+    "x": 2,
+    "y": 318,
     "w": 237,
     "h": 208
    },
@@ -554,8 +554,8 @@
   },
   "footman@tin_can_attack_c_05_team": {
    "frame": {
-    "x": 921,
-    "y": 588,
+    "x": 915,
+    "y": 530,
     "w": 100,
     "h": 182
    },
@@ -578,8 +578,8 @@
   },
   "footman@tin_can_attack_c_06": {
    "frame": {
-    "x": 720,
-    "y": 2,
+    "x": 312,
+    "y": 727,
     "w": 264,
     "h": 177
    },
@@ -602,8 +602,8 @@
   },
   "footman@tin_can_attack_c_06_team": {
    "frame": {
-    "x": 2,
-    "y": 1211,
+    "x": 1163,
+    "y": 727,
     "w": 102,
     "h": 158
    },
@@ -626,8 +626,8 @@
   },
   "footman@tin_can_attack_c_07": {
    "frame": {
-    "x": 2,
-    "y": 1002,
+    "x": 243,
+    "y": 318,
     "w": 208,
     "h": 205
    },
@@ -650,8 +650,8 @@
   },
   "footman@tin_can_attack_c_07_team": {
    "frame": {
-    "x": 321,
-    "y": 1186,
+    "x": 108,
+    "y": 727,
     "w": 89,
     "h": 181
    },
@@ -674,8 +674,8 @@
   },
   "footman@tin_can_attack_c_08": {
    "frame": {
-    "x": 694,
-    "y": 603,
+    "x": 709,
+    "y": 318,
     "w": 223,
     "h": 198
    },
@@ -698,8 +698,8 @@
   },
   "footman@tin_can_attack_c_08_team": {
    "frame": {
-    "x": 443,
-    "y": 1006,
+    "x": 580,
+    "y": 727,
     "w": 90,
     "h": 172
    },
@@ -710,198 +710,6 @@
     "y": 151,
     "w": 90,
     "h": 172
-   },
-   "sourceSize": {
-    "w": 514,
-    "h": 390
-   },
-   "anchor": {
-    "x": 0.42802,
-    "y": 0.86667
-   }
-  },
-  "footman@tin_can_shield_lock_00": {
-   "frame": {
-    "x": 142,
-    "y": 318,
-    "w": 134,
-    "h": 239
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 177,
-    "y": 117,
-    "w": 134,
-    "h": 239
-   },
-   "sourceSize": {
-    "w": 514,
-    "h": 390
-   },
-   "anchor": {
-    "x": 0.42802,
-    "y": 0.86667
-   }
-  },
-  "footman@tin_can_shield_lock_00_team": {
-   "frame": {
-    "x": 414,
-    "y": 1186,
-    "w": 116,
-    "h": 179
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 182,
-    "y": 160,
-    "w": 116,
-    "h": 179
-   },
-   "sourceSize": {
-    "w": 514,
-    "h": 390
-   },
-   "anchor": {
-    "x": 0.42802,
-    "y": 0.86667
-   }
-  },
-  "footman@tin_can_shield_lock_01": {
-   "frame": {
-    "x": 488,
-    "y": 315,
-    "w": 136,
-    "h": 241
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 177,
-    "y": 115,
-    "w": 136,
-    "h": 241
-   },
-   "sourceSize": {
-    "w": 514,
-    "h": 390
-   },
-   "anchor": {
-    "x": 0.42802,
-    "y": 0.86667
-   }
-  },
-  "footman@tin_can_shield_lock_01_team": {
-   "frame": {
-    "x": 590,
-    "y": 1004,
-    "w": 118,
-    "h": 177
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 182,
-    "y": 162,
-    "w": 118,
-    "h": 177
-   },
-   "sourceSize": {
-    "w": 514,
-    "h": 390
-   },
-   "anchor": {
-    "x": 0.42802,
-    "y": 0.86667
-   }
-  },
-  "footman@tin_can_shield_lock_02": {
-   "frame": {
-    "x": 347,
-    "y": 315,
-    "w": 137,
-    "h": 242
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 177,
-    "y": 114,
-    "w": 137,
-    "h": 242
-   },
-   "sourceSize": {
-    "w": 514,
-    "h": 390
-   },
-   "anchor": {
-    "x": 0.42802,
-    "y": 0.86667
-   }
-  },
-  "footman@tin_can_shield_lock_02_team": {
-   "frame": {
-    "x": 320,
-    "y": 1006,
-    "w": 119,
-    "h": 176
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 183,
-    "y": 165,
-    "w": 119,
-    "h": 176
-   },
-   "sourceSize": {
-    "w": 514,
-    "h": 390
-   },
-   "anchor": {
-    "x": 0.42802,
-    "y": 0.86667
-   }
-  },
-  "footman@tin_can_shield_lock_03": {
-   "frame": {
-    "x": 2,
-    "y": 318,
-    "w": 136,
-    "h": 241
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 177,
-    "y": 115,
-    "w": 136,
-    "h": 241
-   },
-   "sourceSize": {
-    "w": 514,
-    "h": 390
-   },
-   "anchor": {
-    "x": 0.42802,
-    "y": 0.86667
-   }
-  },
-  "footman@tin_can_shield_lock_03_team": {
-   "frame": {
-    "x": 645,
-    "y": 1186,
-    "w": 118,
-    "h": 177
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 182,
-    "y": 162,
-    "w": 118,
-    "h": 177
    },
    "sourceSize": {
     "w": 514,
@@ -965,18 +773,6 @@
    "footman@tin_can_attack_c_08_team",
    "footman@tin_can_attack_09_team",
    "footman@tin_can_attack_10_team"
-  ],
-  "shield_lock": [
-   "footman@tin_can_shield_lock_00",
-   "footman@tin_can_shield_lock_01",
-   "footman@tin_can_shield_lock_02",
-   "footman@tin_can_shield_lock_03"
-  ],
-  "shield_lock_team": [
-   "footman@tin_can_shield_lock_00_team",
-   "footman@tin_can_shield_lock_01_team",
-   "footman@tin_can_shield_lock_02_team",
-   "footman@tin_can_shield_lock_03_team"
   ]
  },
  "meta": {
@@ -985,8 +781,8 @@
   "image": "footman@tin_can.x.hd.png",
   "format": "RGBA8888",
   "size": {
-   "w": 1024,
-   "h": 1372
+   "w": 1280,
+   "h": 912
   },
   "scale": "3",
   "ageborn": {
@@ -1182,50 +978,15 @@
        ]
       ]
      }
-    },
-    "shield_lock": {
-     "frames": 4,
-     "loop": true,
-     "sequence": [
-      0,
-      1,
-      2,
-      3
-     ],
-     "durationsMs": [
-      220,
-      180,
-      220,
-      180
-     ],
-     "durationMs": 800,
-     "anchorsLu": {
-      "swordTip": [
-       [
-        -9.5,
-        85.9
-       ],
-       [
-        -7.0,
-        86.6
-       ],
-       [
-        -4.4,
-        87.1
-       ],
-       [
-        -7.0,
-        86.6
-       ]
-      ]
-     }
     }
    },
    "team": {
     "mode": "tint-underlay",
     "frameSuffix": "_team",
     "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
-   }
+   },
+   "poseSheet": "",
+   "drop": null
   }
  }
 }

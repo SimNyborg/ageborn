@@ -1,0 +1,519 @@
+{
+ "frames": {
+  "steam_golem_charge_00": {
+   "frame": {
+    "x": 395,
+    "y": 2,
+    "w": 92,
+    "h": 163
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 98,
+    "y": 78,
+    "w": 92,
+    "h": 163
+   },
+   "sourceSize": {
+    "w": 308,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.44481,
+    "y": 0.90476
+   }
+  },
+  "steam_golem_charge_00_team": {
+   "frame": {
+    "x": 172,
+    "y": 179,
+    "w": 69,
+    "h": 124
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 100,
+    "y": 98,
+    "w": 69,
+    "h": 124
+   },
+   "sourceSize": {
+    "w": 308,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.44481,
+    "y": 0.90476
+   }
+  },
+  "steam_golem_charge_01": {
+   "frame": {
+    "x": 202,
+    "y": 2,
+    "w": 94,
+    "h": 173
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 98,
+    "y": 70,
+    "w": 94,
+    "h": 173
+   },
+   "sourceSize": {
+    "w": 308,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.44481,
+    "y": 0.90476
+   }
+  },
+  "steam_golem_charge_01_team": {
+   "frame": {
+    "x": 695,
+    "y": 171,
+    "w": 71,
+    "h": 125
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 99,
+    "y": 104,
+    "w": 71,
+    "h": 125
+   },
+   "sourceSize": {
+    "w": 308,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.44481,
+    "y": 0.90476
+   }
+  },
+  "steam_golem_charge_02": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 92,
+    "h": 180
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 97,
+    "y": 62,
+    "w": 92,
+    "h": 180
+   },
+   "sourceSize": {
+    "w": 308,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.44481,
+    "y": 0.90476
+   }
+  },
+  "steam_golem_charge_02_team": {
+   "frame": {
+    "x": 472,
+    "y": 184,
+    "w": 71,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 98,
+    "y": 95,
+    "w": 71,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 308,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.44481,
+    "y": 0.90476
+   }
+  },
+  "steam_golem_charge_03": {
+   "frame": {
+    "x": 300,
+    "y": 2,
+    "w": 91,
+    "h": 171
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 98,
+    "y": 69,
+    "w": 91,
+    "h": 171
+   },
+   "sourceSize": {
+    "w": 308,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.44481,
+    "y": 0.90476
+   }
+  },
+  "steam_golem_charge_03_team": {
+   "frame": {
+    "x": 621,
+    "y": 184,
+    "w": 70,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 99,
+    "y": 89,
+    "w": 70,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 308,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.44481,
+    "y": 0.90476
+   }
+  },
+  "steam_golem_charge_04": {
+   "frame": {
+    "x": 98,
+    "y": 2,
+    "w": 100,
+    "h": 163
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 93,
+    "y": 78,
+    "w": 100,
+    "h": 163
+   },
+   "sourceSize": {
+    "w": 308,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.44481,
+    "y": 0.90476
+   }
+  },
+  "steam_golem_charge_04_team": {
+   "frame": {
+    "x": 2,
+    "y": 186,
+    "w": 72,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 100,
+    "y": 88,
+    "w": 72,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 308,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.44481,
+    "y": 0.90476
+   }
+  },
+  "steam_golem_charge_05": {
+   "frame": {
+    "x": 491,
+    "y": 2,
+    "w": 84,
+    "h": 168
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 97,
+    "y": 69,
+    "w": 84,
+    "h": 168
+   },
+   "sourceSize": {
+    "w": 308,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.44481,
+    "y": 0.90476
+   }
+  },
+  "steam_golem_charge_05_team": {
+   "frame": {
+    "x": 395,
+    "y": 174,
+    "w": 73,
+    "h": 146
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 99,
+    "y": 87,
+    "w": 73,
+    "h": 146
+   },
+   "sourceSize": {
+    "w": 308,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.44481,
+    "y": 0.90476
+   }
+  },
+  "steam_golem_charge_06": {
+   "frame": {
+    "x": 579,
+    "y": 2,
+    "w": 78,
+    "h": 178
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 98,
+    "y": 61,
+    "w": 78,
+    "h": 178
+   },
+   "sourceSize": {
+    "w": 308,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.44481,
+    "y": 0.90476
+   }
+  },
+  "steam_golem_charge_06_team": {
+   "frame": {
+    "x": 98,
+    "y": 169,
+    "w": 70,
+    "h": 152
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 101,
+    "y": 82,
+    "w": 70,
+    "h": 152
+   },
+   "sourceSize": {
+    "w": 308,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.44481,
+    "y": 0.90476
+   }
+  },
+  "steam_golem_charge_07": {
+   "frame": {
+    "x": 661,
+    "y": 2,
+    "w": 84,
+    "h": 165
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 99,
+    "y": 69,
+    "w": 84,
+    "h": 165
+   },
+   "sourceSize": {
+    "w": 308,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.44481,
+    "y": 0.90476
+   }
+  },
+  "steam_golem_charge_07_team": {
+   "frame": {
+    "x": 547,
+    "y": 184,
+    "w": 70,
+    "h": 135
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 99,
+    "y": 86,
+    "w": 70,
+    "h": 135
+   },
+   "sourceSize": {
+    "w": 308,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.44481,
+    "y": 0.90476
+   }
+  }
+ },
+ "animations": {
+  "charge": [
+   "steam_golem_charge_00",
+   "steam_golem_charge_01",
+   "steam_golem_charge_02",
+   "steam_golem_charge_03",
+   "steam_golem_charge_04",
+   "steam_golem_charge_05",
+   "steam_golem_charge_06",
+   "steam_golem_charge_07"
+  ],
+  "charge_team": [
+   "steam_golem_charge_00_team",
+   "steam_golem_charge_01_team",
+   "steam_golem_charge_02_team",
+   "steam_golem_charge_03_team",
+   "steam_golem_charge_04_team",
+   "steam_golem_charge_05_team",
+   "steam_golem_charge_06_team",
+   "steam_golem_charge_07_team"
+  ]
+ },
+ "meta": {
+  "app": "ageborn art/blender pipeline",
+  "version": "2",
+  "image": "steam_golem.sig2.x.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 768,
+   "h": 324
+  },
+  "scale": "1.5",
+  "ageborn": {
+   "visualId": "unit.steam_golem",
+   "name": "Steam Golem",
+   "heightLu": 110,
+   "widthLu": 55.3,
+   "pxPerLu": 1.23,
+   "feetPx": [
+    137.0,
+    228.0
+   ],
+   "anchorsLu": {
+    "head": [
+     4,
+     106
+    ],
+    "hitCenter": [
+     0,
+     58
+    ]
+   },
+   "facing": "right",
+   "note": "anchorsLu are screen-plane lu from the feet (x right, y up)",
+   "gait": "walker",
+   "extrasOf": "steam_golem",
+   "clips": {
+    "charge": {
+     "frames": 8,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "durationsMs": [
+      70,
+      70,
+      70,
+      70,
+      70,
+      70,
+      70,
+      70
+     ],
+     "durationMs": 560,
+     "gait": "walker",
+     "gaitSpeedLuPerS": 137.5,
+     "cycleMs": 560,
+     "anchorsLu": {
+      "fist": [
+       [
+        10.6,
+        17.0
+       ],
+       [
+        11.9,
+        10.6
+       ],
+       [
+        9.4,
+        8.9
+       ],
+       [
+        5.1,
+        16.7
+       ],
+       [
+        2.5,
+        15.5
+       ],
+       [
+        1.5,
+        9.4
+       ],
+       [
+        3.7,
+        8.6
+       ],
+       [
+        7.3,
+        17.4
+       ]
+      ]
+     }
+    }
+   },
+   "team": {
+    "mode": "tint-underlay",
+    "frameSuffix": "_team",
+    "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
+   },
+   "poseSheet": "sig2",
+   "drop": 2
+  }
+ }
+}
