@@ -56,6 +56,8 @@ re-dealt faces and Q5 stills, drop 2's sim and VIEW-2's tells). Scratch `S/d2-ar
   UTC: the three proofs (section "Drop-only pose sheets"): a live war requests no pose sheet, memory.spec's three DPR-2
   wars are no worse (one better), drop 1 and drop 2 poses play at game scale. **Done**: everything is in the commit
   that carries this entry; the servers are stopped.
+- 12:45 UTC: the coordinator's follow-up: the sigfx dev page passes its drop to the provider (ae3f8b1, with its test),
+  checked on the page (the first charge shows on the first pass). **Done** until REVIEW's notes come back.
 
 ## For FACES: no core sheet or idle frame changed
 
@@ -171,6 +173,7 @@ the art side: 8bb7331.
 | `art/blender/check_timing.mjs` | art pipeline (W0) | its aim checks read the pose sheets |
 | `art/blender/gen_unit_manifest.mjs` | art pipeline | pose sheets in the summaries (`sheet`), in the skin pairs, and a pose left in an extras sheet fails the run |
 | new: `art/blender/ageborn_art/pose_sheets.py`, `art/blender/split_pose_sheets.py`, `art/blender/pose_drops.gen.json`, `tests/integrity/poseDrops.test.ts`, `src/visuals/test/poseSheets.test.ts`, `src/app/test/artDrop.test.ts` | this track | the rule, the split tool, the owner table and the tests |
+| `src/dev/sigfx/page.tsx` (follow-up, ae3f8b1) and new `src/dev/sigfx/test/artDrop.test.ts` | dev page (the coordinator's leave) | `sigfxArtOptions`: the page's provider gets `signatureDrop` (the newest drop, which its content carries) |
 | `src/visuals/test/kneelShot.test.ts`, `src/visuals/test/poseClipsManifest.test.ts` | this track | read the installed poses from the pose sheets |
 
 ## Game scale (`?dev=1&sig=2`)
@@ -449,6 +452,7 @@ server for a drop's content; Chromium headless at DPR 2; scripts and results in 
 5. Closed: drop-only frames cost live players nothing (2026-12-24, section "Drop-only pose sheets").
 6. When a drop claims the poses of a `.sig.x` sheet (Modern to Cosmic), regenerate the owner table and run
    `art/blender/split_pose_sheets.py`, then the generators: the sheets re-file without a render.
-7. The sigfx dev page builds its own art provider without the content's drop, so there every pose sheet loads on its
-   first use (a pose shows a moment after its first ask). Passing `signatureDrop` there would preload them; the page is
-   not this track's.
+7. Closed (the coordinator's follow-up, ae3f8b1): the sigfx dev page passes its content's drop to its art provider
+   (`sigfxArtOptions`), so the page preloads every pose sheet of its ages with the units' sheets (60 pose files on its
+   preload) and a scene's first charge shows on the first pass: the Destrier Knights' at tick 43 in `r.knight` and the
+   War Chariots' at tick 30 in `r.chariot` (`S/d2-art/judge4p/`). Test: `src/dev/sigfx/test/artDrop.test.ts`.
