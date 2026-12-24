@@ -118,7 +118,7 @@ describe('generated audio assets', () => {
     const sheet = RECORDED_SFX_SHEETS.signatures!;
     expect(sheet.src).toMatch(/^audio\/sfx-rec\/signatures\.[0-9a-f]{8}\.ogg$/);
     expect(sheet.alt).toMatch(/^audio\/sfx-rec\/signatures\.[0-9a-f]{8}\.m4a$/);
-    // about 43 s of mono Opus at 40 kbps; it loads after unlock (service.ts BOOT_SHEETS) and is kept
+    // about 43 s of mono Opus at 40 kbps; no boot sheet: it loads on the first drop-1 cue and is kept (service.ts)
     expect(sheet.bytes).toBeLessThan(260 * 1024);
   });
 
@@ -393,6 +393,37 @@ describe('decoded audio memory (2026-10-18)', () => {
     for (let k = 0; k < 3; k++) await tick();
     expect(fetched.filter((f) => f === 'audio/sfx/gp.ogg')).toHaveLength(2);
     expect(svc.sheetStates().gunpowder).toBe('ready');
+  });
+
+  it('boots the live game without a signature sheet; a drop\'s sheet loads on its first cue and then stays (R2 review)', async () => {
+    let now = 0;
+    // the shipped manifest: the rendered sheets and the recorded signature sheets
+    const { svc, fetched } = fileService({ sfxFiles, now: () => now });
+    const recorded = Object.entries(RECORDED_SFX_SHEETS);
+    expect(recorded.map(([g]) => g)).toContain('signatures');
+    const fetchedSheet = (g: string): boolean => {
+      const s = RECORDED_SFX_SHEETS[g]!;
+      return fetched.some((f) => f.endsWith(s.src) || (s.alt !== undefined && f.endsWith(s.alt)));
+    };
+    await svc.unlock();
+    for (let k = 0; k < 20; k++) await tick();
+    // the boot loads the UI, battle, match and opening ages' sheets, and no drop's: the live game plays no drop, so
+    // no signature cue can sound, and each sheet would cost every player its download and about 8 MB decoded
+    expect(svc.sheetStates()).toMatchObject({ ui: 'ready', currency: 'ready', battle: 'ready', stone: 'ready', bronze: 'ready', match: 'ready' });
+    for (const [g] of recorded) {
+      expect(svc.sheetStates()[g], g).toBe('idle');
+      expect(fetchedSheet(g), g).toBe(false);
+    }
+    // a drop's content (the dev preview, a drop once live) plays a cue: the ZzFX fallback plays it while the sheet loads
+    svc.play('shield_glance');
+    for (let k = 0; k < 5; k++) await tick();
+    expect(svc.sheetStates().signatures).toBe('ready');
+    expect(fetchedSheet('signatures')).toBe(true);
+    for (const [g] of recorded) if (g !== 'signatures') expect(svc.sheetStates()[g], g).toBe('idle');
+    // and it stays through the idle minute (its cues sound in every age)
+    now += 2 * SFX_SHEET_IDLE_MS;
+    svc.tick();
+    expect(svc.sheetStates().signatures).toBe('ready');
   });
 });
 
