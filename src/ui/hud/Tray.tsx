@@ -79,19 +79,30 @@ import { usePortrait } from './usePortrait';
 let measureCanvas: CanvasRenderingContext2D | null | undefined;
 /** One 2D context for measuring card names (null where there is no canvas, as in the unit tests). */
 /**
- * Whether the tray shows no names at this card width: true when any troop a tray can hold would lose its name there
- * (`trayNamesHidden`), so no card shows a name and the tray never mixes named and nameless cards (item 55, job 6).
- * Every troop's tray name fits the tightest tray at 844 x 390 and up (`test/trayNames.test.ts`), so this is true only
- * on the narrower phones. Cached per font, width and size.
+ * The troops that would lose their name at this card width (`trayNamesHidden`): any at all, and no card shows a name,
+ * so the tray never mixes named and nameless cards (item 55, job 6). Every troop's tray name fits a 39 px box
+ * (`test/trayNames.test.ts`), so the list is empty on every tray from 800 x 360 and every notched iPhone up. Cached
+ * per font, width, size and finished font load: a list measured before the text face had arrived (the fallback
+ * face's widths) is never reused once a face loads (POLISH job 10: on CI's cold page the first measure hid every name
+ * for good).
  */
-const namesOffCache = new Map<string, boolean>();
-function trayNamesOff(content: HudCtx['config']['content'], t: HudCtx['t'], measure: MeasureText, font: string, avail: number, base: number): boolean {
-  const key = `${font}|${avail}|${base}|${Object.keys(content.units).length}`;
+const namesOffCache = new Map<string, string[]>();
+/** Finished font loads so far ({@link trayNameMisses}' cache key); counted from the first measure on. */
+let faceLoads = 0;
+let watchingFaces = false;
+function trayNameMisses(content: HudCtx['config']['content'], t: HudCtx['t'], measure: MeasureText, font: string, avail: number, base: number): string[] {
+  if (!watchingFaces && typeof document !== 'undefined') {
+    watchingFaces = true;
+    document.fonts?.addEventListener?.('loadingdone', () => {
+      faceLoads += 1;
+    });
+  }
+  const key = `${faceLoads}|${font}|${avail}|${base}|${Object.keys(content.units).length}`;
   const hit = namesOffCache.get(key);
   if (hit !== undefined) return hit;
-  const off = trayNamesHidden(Object.values(content.units), t, measure, avail, base).length > 0;
-  namesOffCache.set(key, off);
-  return off;
+  const misses = trayNamesHidden(Object.values(content.units), t, measure, avail, base);
+  namesOffCache.set(key, misses);
+  return misses;
 }
 
 function measureCtx(): CanvasRenderingContext2D | null {
@@ -301,7 +312,10 @@ function Card(p: { c: HudCtx; card: HudCard; floats: Float[]; onFloat: (f: Omit<
     };
     // the name's own box: the card's inner width less its 2 px side padding (`.hud-card-name`)
     const avail = box.clientWidth - 4;
-    const off = trayNamesOff(c.config.content, t, measure, `${cs.fontWeight} ${cs.fontFamily}`, avail, base);
+    const misses = trayNameMisses(c.config.content, t, measure, `${cs.fontWeight} ${cs.fontFamily}`, avail, base);
+    const off = misses.length > 0;
+    // which names switched the tray's names off, and at what box (read by hud.spec when names are hidden)
+    el.dataset['nameMisses'] = off ? `${avail}px: ${misses.slice(0, 8).join(', ')}${misses.length > 8 ? ` and ${misses.length - 8} more` : ''}` : '';
     const next: NameFit = off || !def ? { px: base, lines: [], hidden: true } : fitTrayName(trayNames(t, def), measure, avail, base);
     setFit((f) => (f && f.px === next.px && f.hidden === next.hidden && f.lines.join('|') === next.lines.join('|') ? f : next));
   }, [nameText, c.compact, fitSeq]);
