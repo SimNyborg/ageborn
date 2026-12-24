@@ -3782,7 +3782,7 @@ What I judged:
   - the emotes' props have the troops' line.
 
 **Verdict, item 2: can ship.** Asks: 0 S1, 0 S2, 4 nits:
-1. The six weak power cards at 84 px (Hunt Cry, Caltrops, Cannon Salute, Smoke Screen with Sandstorm, Gun Line,
+1. The seven weak power cards at 84 px (Hunt Cry, Caltrops, Cannon Salute, Smoke Screen, Sandstorm, Gun Line,
    Pulsar Pulse) need a focal subject.
 2. Drop Nano Mesh's glint.
 3. A second impact kit per age for the 18 cards that share one.
@@ -4009,7 +4009,7 @@ next touch the bot).
 |---|---|---|
 | F1-AI's live bot | 11 (it holds a stance like a player with a plan; the flicker is gone) | - |
 | CI-FIX's catch-up and WebKit budget | 2 (seen at game scale on an iPhone agent) | - |
-| POLISH: the 64 power cards | 1, 2, 3, 4 (drawn, not rendered: POLISH's own ART-6 note), 8 | 5: six cards have no focal subject at 84 px (X-2); 6: Nano Mesh's glint (ART-8); 11: 18 cards share one impact kit (X-3) |
+| POLISH: the 64 power cards | 1, 2, 3, 4 (drawn, not rendered: POLISH's own ART-6 note), 8 | 5: seven cards have no focal subject at 84 px (X-2); 6: Nano Mesh's glint (ART-8); 11: 18 cards share one impact kit (X-3) |
 | POLISH: the Home island and sky, the emotes' props | 1, 2, 4, 6 (the glows are gone), 8 | - |
 | POLISH: the capsule stage | 2, 6, 8 (the rarity burst is the one big light) | - |
 | POLISH: the copy (Cosmic levels, Commanders, the copy pass) | 9, 10 | 11: "Early Bird" and "Early Riser" (X-3) |
