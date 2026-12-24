@@ -232,6 +232,26 @@ describe('the Firing Line kneel (signatures drop 2)', () => {
   });
 });
 
+describe("drop 2's one-shot poses (the tunnel, the backstep)", () => {
+  it('cut straight in from the walk, with no dissolve ghost of the walk frame over them', () => {
+    for (const clip of ['surface', 'hop_back']) {
+      const s = sheet();
+      // (the sheet's animation list is `anims` itself)
+      s.anims[clip] = tex(6);
+      (s.data.clips as Record<string, AtlasData['clips'][string]>)[clip] = { durationsMs: [260, 240, 200, 200, 280, 320] };
+      const v = view(s);
+      v.play('walk', { loop: true });
+      run(s, v, 200);
+      expect(frame(s, v).anim).toBe('walk');
+      v.play(clip);
+      v.update(16);
+      expect(frame(s, v).anim, clip).toBe(clip);
+      expect(ghost(v).visible, clip).toBe(false);
+      v.destroy();
+    }
+  });
+});
+
 interface ClipMeta {
   durationsMs?: number[];
   sequence?: number[];

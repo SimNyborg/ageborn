@@ -100,7 +100,8 @@ for (const age of readdirSync(UNITS, { withFileTypes: true }).filter((d) => d.is
 // Aim data (queue item 44's art part; W0 COMMON C2): `aimDeg`, `release` and `omni` well formed on attack clips only, and
 // every aimed variant (`<clip>_up45`, `_up70`, `_down`, in the extras sheet) naming its base with `aimOf` and keeping the
 // base clip's timing exactly. Which clips must carry aim data comes from the content: tests/integrity/aimData.test.ts.
-const AIMED = /^(attack(?:_b|_c|_alt)?)_(up45|up70|down)$/;
+// (The Firing Line's kneeling shot `kneel_shot`, signatures drop 2, is a shot clip with aimed variants too.)
+const AIMED = /^(attack(?:_b|_c|_alt)?|kneel_shot)_(up45|up70|down)$/;
 let aimed = 0;
 let aimClips = 0;
 for (const age of readdirSync(UNITS, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name)) {
@@ -117,7 +118,7 @@ for (const age of readdirSync(UNITS, { withFileTypes: true }).filter((d) => d.is
         if (variant && where.endsWith(core)) errors.push(`${at}: an aimed variant belongs in the extras sheet`);
         if (c.aimDeg === undefined && c.release === undefined && c.omni === undefined && c.aimOf === undefined) continue;
         aimClips++;
-        if (!/^attack/.test(name) || c.impactAt === undefined) errors.push(`${at}: aim keys on a clip that is not an attack`);
+        if (!/^(attack|kneel_shot)/.test(name) || c.impactAt === undefined) errors.push(`${at}: aim keys on a clip that is not an attack`);
         if (c.aimDeg !== undefined && !(Number.isFinite(c.aimDeg) && Math.abs(c.aimDeg) <= 180)) errors.push(`${at}: aimDeg ${c.aimDeg}`);
         if (c.aimDeg !== undefined && c.omni !== undefined) errors.push(`${at}: aimDeg and omni together`);
         if (c.omni !== undefined && c.omni !== true) errors.push(`${at}: omni ${c.omni}`);

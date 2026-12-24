@@ -265,6 +265,12 @@ function isKneelShot(anim: string): boolean {
  * that action ends instead of cutting into its held part.
  */
 const RELOCK_STANCES: ReadonlySet<string> = new Set([KNEEL_STANCE, 'square']);
+/**
+ * Drop 2's one-shot poses that start their own motion (the tunneler's dig and breakout, the skirmisher's hop back):
+ * they cut straight in, as an attack does. A dissolve from the walk showed the last walk frame as a ghost over them
+ * (a tunneler surfacing from its hidden walk underground stood up for a frame before it burst out).
+ */
+const CUT_IN_POSES: ReadonlySet<string> = new Set(['burrow', 'surface', 'hop_back']);
 
 /** The length of a looping pose's lock (the steps before `loopFrom`) at the track's length, ms; 0 without one. */
 function lockMs(tr: Pick<Track, 'durationMs' | 'steps' | 'loopFrom'>): number {
@@ -3240,7 +3246,7 @@ class AtlasUnitView implements UnitView {
     const prev = this.shownTrack;
     // (only a track change can start or cut a dissolve: the attack test runs then, not every frame)
     const changed = prev !== tr;
-    const cutIn = changed && (isAttackAnim(tr.anim) || tr.name === 'attack' || tr.name === 'ability');
+    const cutIn = changed && (isAttackAnim(tr.anim) || tr.name === 'attack' || tr.name === 'ability' || CUT_IN_POSES.has(tr.anim));
     // items 51/52: a pose taking over the guard or the walk (or giving it back) dissolves the same way, and so does a
     // kneeling shot that ends after the line has broken (the kneel gives the guard back)
     const poseSwap = prev !== null && ((prev.name === tr.name && (isPoseAnim(prev.anim) || isPoseAnim(tr.anim))) || (isKneelShot(prev.anim) && tr === this.base && tr.anim !== KNEEL_STANCE));

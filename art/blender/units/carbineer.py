@@ -23,9 +23,13 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
           flies) and rises
   hit     light: the head snaps back, the hat lifts, eyes squeezed
   die     D1 fling and spin: the hat pops off and lands behind him, X eyes and tongue
-  kneel_fire  (items 51/52, the front rank of a Firing Line; extras sheet) KNEELING FIRE: attack B's kneeling
-          frames as a loop that stays down on the knee (aim, wobble, fire, kick, lever, home), with the attack's
-          timing and fire step; every frame reused, so it costs no pixels
+  kneel_fire  (signatures drop 2, the front rank of a Firing Line; the extras sheet) A STANCE: from port arms he
+          drops to one knee, the carbine coming up to his shoulder, and the knee lands with a squash and a puff of
+          dust (200 ms, played once); then he holds attack B's kneeling aim, the barrel rising and settling with his
+          breath (`loopFrom` 2). One new frame (the landing); the rest are attack B's
+  kneel_shot  (drop 2, the extras sheet) THE SHOT FROM THE KNEE, in place of the attack while he kneels: the
+          attack's timing and fire step (765 ms, the shot at 291 ms), from the held aim to the held aim: aim, wobble,
+          FIRE, kick, the lever (a casing flies), home and back to the aim, never rising. Every frame is attack B's
 
 Detail standard (art round W3, Track INDUSTRIAL): the duster as worn canvas (a team-dark yoke seam over the
 shoulders and a seam down the back, a pocket flap, pleats and a team-dark hem band down the long skirt, the cog
@@ -390,18 +394,63 @@ def _attack_b():
                   reuse=reuse, extra={"holdStep": 2, "holdLoop": [2, 3]})
 
 
-# kneel_fire (items 51/52, the front rank of a Firing Line; the extras sheet, pipeline.POSE_CLIPS): attack B's
-# kneeling frames as a loop that stays down on the knee: home (lever closed), aim, the held aim and its wobble
-# (holdLoop), FIRE on the attack's fire step, kick, lever, home again. The attack's 765 ms and fire step, so a
-# Firing Line can swap it for the attack; every frame is attack B's, reused (no new pixels).
-KNEEL_FROM = [7, 2, 3, 4, 5, 6]               # attack B's unique frames: home, HOLD, wobble, FIRE, kick, lever
-KNEEL_SEQ = [0, 1, 1, 2, 3, 4, 5, 0, 0, 0, 0]  # the 11 steps of ATTACK_MS (fire on step 4)
+# The kneel (signatures drop 2, the front rank of a Firing Line; the extras sheet, pipeline.POSE_CLIPS): a stance and
+# a shot, as the Fusilier's. Until drop 2 `kneel_fire` was one kneeling shot the view could not hold as a stance.
+#
+# kneel_fire: steps 0-1 the 200 ms kneel, played once: attack B's drop (the carbine coming up), then the knee landing a
+# touch below the hold with a squash and dust; steps 2-3 the 560 ms held aim (`loopFrom` 2): attack B's HOLD and its
+# wobble, the barrel rising and settling with his breath.
+STANCE_MS = [90, 110, 300, 260]
 
 
-def _kneel_fire():
-    return M.clip("kneel_fire", [_b_pose(i) for i in KNEEL_FROM], ATTACK_MS, impact=ATTACK_IMPACT,
-                  sequence=KNEEL_SEQ, reuse={j: ("attack_b", i) for j, i in enumerate(KNEEL_FROM)},
+def _land_pose():
+    """The knee lands: attack B's HOLD a little lower, squashed, the carbine still settling to the shoulder."""
+    k = 1
+    pose = merge(hold(KB_GX[k], KB_GZ[k] - 0.4, KB_DEG[k] + 3.0), {
+        "torso": {"r": KB_TR[k] - 1.0}, "head": {"r": KB_HR[k] + 2.0, "x": 0.6}, "hat": {"r": 2.0},
+        "lever": {"r": 0},
+    }, M.body_about((0, 0, 22), x=KB_BX[k] + 0.3, q=-0.07))
+    pose = KI.kneel(RIG, pose, LEGS, drop=15.4, front=KB_FRONT[k])
+    return merge(pose, F.expr("grit"), {"brow": {"z": -0.8}})
+
+
+def _kneel_stance():
+    ov = {1: [{"kind": "dust", "ground": (-6.0, 0.0), "size_lu": 5.0, "puffs": 3, "seed": 22, "spread": 0.8}]}
+    return M.clip("kneel_fire", [_b_pose(1), _land_pose(), _b_pose(2), _b_pose(3)], STANCE_MS, loop=True,
+                  overlays=ov, reuse={0: ("attack_b", 1), 2: ("attack_b", 2), 3: ("attack_b", 3)},
+                  extra={"loopFrom": 2})
+
+
+# kneel_shot: the attack's 765 ms and fire step (step 4, impactAt 0.3804), the held aim at step 2 looping with its
+# wobble while the sim wind-up lasts (ANIM_SPEC R5). Its unique frames are attack B's (B_OF): the HOLD three times over
+# (level, rising and held: the aimed variants turn them by their own weights), the wobble, FIRE, the kick, the lever,
+# home twice. It starts and ends on the HOLD the stance holds.
+B_OF = [2, 2, 2, 3, 4, 5, 6, 7, 7]
+SHOT_SEQ = [0, 1, 2, 3, 4, 5, 6, 7, 8, 8, 0]
+#             HOLD rise HOLD wob FIRE kick lever home home
+SHOT_AIM_W = [0.0, 0.5, 1.0, 1.0, 1.0, 1.0, 0.8, 0.6, 0.25]
+
+
+def _kneel_shot():
+    return M.clip("kneel_shot", [_b_pose(i) for i in B_OF], ATTACK_MS, impact=4, sequence=SHOT_SEQ,
+                  reuse={j: ("attack_b", i) for j, i in enumerate(B_OF)},
                   extra={"holdStep": 2, "holdLoop": [2, 3]})
+
+
+def _reuse_aimed_b(aimed_k, aimed_b):
+    """The kneeling shot aimed up (drop 2) turns attack B's kneeling frames by attack B's own aim, so a frame it poses
+    exactly as attack B's aimed variant does (the same solved turn at the same weight) is that variant's frame, reused:
+    only the rising and the lowering frames are new."""
+    by = {v.name: v for v in aimed_b}
+    for v in aimed_k:
+        b = by[v.name.replace("kneel_shot", "attack_b", 1)]
+        reuse = dict(getattr(v, "reuse", None) or {})
+        b_reuse = getattr(b, "reuse", None) or {}
+        for u, i in enumerate(B_OF):
+            if u not in reuse and v.pose(u) == b.pose(i):
+                reuse[u] = b_reuse.get(i, (b.name, i))
+        v.reuse = reuse
+        print(f"  {v.name}: {v.frames - len(reuse)} new frames (the rest attack B's)")
 
 
 def _hit(k):
@@ -450,6 +499,12 @@ def clips():
         AIMED.check_timing(attack, v)
     for v in aimed_b:
         AIMED.check_timing(attack_b, v)
+    # and the kneeling shot (drop 2), so the Firing Line's front member shoots flyers on his knee
+    kneel_shot = _kneel_shot()
+    aimed_k = AIMED.variants(RIG, kneel_shot, lambda u, t: _b_pose(B_OF[u], t), SHOT_AIM_W, aims=("up45", "up70"))
+    for v in aimed_k:
+        AIMED.check_timing(kneel_shot, v)
+    _reuse_aimed_b(aimed_k, aimed_b)
     cl = [
         M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
@@ -458,6 +513,5 @@ def clips():
         M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
         M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
                sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
-        _kneel_fire(),
-    ] + aimed_a + aimed_b
+    ] + aimed_a + aimed_b + [_kneel_stance(), kneel_shot] + aimed_k
     return M.check_variants(M.check_contract(cl, attack_ms=765, attack_impact_at=0.3804))

@@ -23,7 +23,10 @@ guard-and-cut from behind the shield, over-the-rim drive):
   die       D1 fling: the helmet pops off, the rifle flies; the mantlet tips over
   shield_lock  (items 51/52, extras sheet) crouched in a brace behind the mantlet, his shoulder to the plate and
             his eyes at the sight slot, the bayonet held level through it: the pose of Cover and of the Shield Wall
-            (a held loop: he leans in and the plate nudges forward on its wheels; the feet never move)
+            (a held loop: he leans in and the plate nudges forward on its wheels; the feet never move). Signatures
+            drop 2 adds the lock before it, as drop 1's stances have: he dips, then SLAMS the mantlet forward and
+            drops in behind it (a squash, dust at the wheels, impact lines off the plate) and rebounds into the hold
+            (260 ms, played once; `loopFrom` 3)
 
 Detail standard (art round W3, Track INDUSTRIAL): riveted steel. The mantlet's plate with its team panel, cream cog,
 sight slot and hazard bands laid conforming (the flat decals sank into the turned plate: the panel read as a narrow
@@ -438,9 +441,9 @@ LOCK_FEET = {"r": (6.0, 0.0), "l": (-14.0, -26.0)}     # ankle x of each foot an
 LOCK = {"grip": (-84.0, -34.0, 6.0), "torso": -14.0, "head": 10.0, "x": 2.5, "z": -6.0}
 
 
-def _lock_target(s, x, ang):
+def _lock_target(s, x, ang, raise_lu=0.0):
     lift = 5.6 * math.sin(math.radians(-ang)) if ang < 0 else 0.0
-    return (LEGS[s], x, KI.V3_ANKLE_Z + lift, ang)
+    return (LEGS[s], x, KI.V3_ANKLE_Z + lift + raise_lu, ang)
 
 
 def _lock_pose(f):
@@ -454,6 +457,41 @@ def _lock_pose(f):
     }, I.wheel_spin(WHEELS, 0.8 * br), M.body_about((0, 0, 22), x=LOCK["x"] + 0.5 * br, z=LOCK["z"] - 0.4 * br))
     pose = merge(pose, F.expr("grit"), {"brow": {"z": -0.9}})
     return GT.solve(RIG, pose, {s: _lock_target(s, *LOCK_FEET[s]) for s in ("r", "l")})
+
+
+# The lock (signatures drop 2), played once before the held loop above, whose four frames stay as they shipped (unique
+# frames 0-3; the lock's are 4-6): from the guard he DIPS (the knees give, the mantlet drawn back a little on its
+# wheels, the near foot lifting to step in), SLAMS it forward and drops in behind it (a 0.9 / 1.1 squash onto the
+# planted feet, dust at the wheels, three impact lines off the plate's top edge), then rebounds into the hold.
+LOCK_IN_MS = [80, 90, 90]
+#           body (x, z, q)        torso  head  grip a  mantlet (x, r)  near foot (x, ang, raise)  far foot
+LOCK_IN = [((-1.0, -2.2, -0.04), -6.0, 4.0, -80.0, (-1.2, 0.6), (3.0, 10.0, 2.5), (-9.0, -12.0, 0.0)),   # dip
+           ((3.7, -7.4, -0.10), -17.0, 13.0, -88.0, (0.8, -1.2), (6.0, 0.0, 0.0), (-14.0, -26.0, 0.0)),  # SLAM
+           ((2.9, -6.2, 0.03), -15.0, 11.0, -85.0, (0.4, -0.4), (6.0, 0.0, 0.0), (-14.0, -26.0, 0.0))]   # rebound
+
+
+def _lock_in_pose(f):
+    (bx, bz, q), t, h, ga, (mx, mr), near, far = LOCK_IN[f]
+    _, fo, w = LOCK["grip"]
+    pose = merge(grip(ga, fo, w, lean=t), {
+        "torso": {"r": t}, "head": {"r": h}, "hat": {"r": [-2.0, 4.0, 2.0][f]},
+        "mantlet": {"x": mx, "r": mr}, "pupils": {"x": 0.8},
+    }, I.wheel_spin(WHEELS, mx), M.body_about((0, 0, 22), x=bx, z=bz, q=q))
+    if f == 1:
+        pose = merge(pose, F.expr("yell"), {"brow": {"z": -1.2}})
+    else:
+        pose = merge(pose, F.expr("grit"), {"brow": {"z": -0.9}})
+    return GT.solve(RIG, pose, {"r": _lock_target("r", near[0], near[1], near[2]),
+                                "l": _lock_target("l", far[0], far[1], far[2])})
+
+
+def _shield_lock():
+    ov = {5: [{"kind": "dust", "ground": (MX, 0.0), "size_lu": 5.5, "puffs": 3, "seed": 63, "spread": 0.9},
+              {"kind": "burst", "joint": "mantlet", "point": (MX - 5.0, -15.0, 36.0), "r0_lu": 12.0, "r1_lu": 16.0,
+               "n": 3, "a0": -30.0, "arc": 60.0}]}
+    poses = [_lock_pose(f) for f in range(4)] + [_lock_in_pose(f) for f in range(3)]
+    return M.clip("shield_lock", poses, LOCK_IN_MS + [220, 180, 220, 180], loop=True, sequence=[4, 5, 6, 0, 1, 2, 3],
+                  overlays=ov, extra={"loopFrom": 3})
 
 
 def _hit(k):
@@ -509,6 +547,6 @@ def clips():
         M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
         M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
                sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
-        M.clip("shield_lock", [_lock_pose(f) for f in range(4)], [220, 180, 220, 180], loop=True),
+        _shield_lock(),
     ]
     return M.check_variants(M.check_contract(cl))
