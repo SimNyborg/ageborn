@@ -1105,6 +1105,20 @@ wearable, the emotes and the moods. Boards (`S/polish/boards11/`):
 - `tr4-parts.png`: the skins, eyes, brows, noses, mouths, starter hats and tops and the emotes, before over after;
 - `tr4-result.png`: the Result's mallet moment, before and after.
 
+### Item 4: tap or hold from the events' own timestamps (REVIEW's HUD nit; d37472d)
+
+A tray card trains on a release within 450 ms and opens its tip at 450 ms, from a timer started at the press. Under
+load one long frame can hold back a quick release until after the timer has run, and the tap then opened the tip
+instead of training (hud.spec's tap test flaked this way). `heldByEvents` (model.ts) now decides from the press's and
+the release's own `timeStamp`s, which keep the times the events happened at:
+- a release within 450 ms of its press is a tap: it trains, and a tip the late timer opened closes again;
+- a release at 450 ms or later is a hold: it opens the tip even when the timer has not run yet, and never spends;
+- without usable timestamps (a synthetic event at 0, a clock that went back) the timer decides, as before.
+
+The Fort button and the power buttons follow the same rule (a tap aims or picks up, a hold shows the tip).
+`src/ui/hud/test/trayPress.test.tsx` drives a card through a late frame with fake timers and event timestamps: the
+old code opened the tip and trained nothing; the new code trains and closes the tip.
+
 ## Checks
 
 - `npm run typecheck`: passes (the tree of 5a9d69d).
