@@ -197,10 +197,11 @@ Reviewer: REVIEW (strict art director). Brief: `docs/art-round/review-1.md`; sha
   budget is judged the way CI-FIX measured it: Chromium with an iPhone Safari user agent, which takes WebKit's rules.
   - Item 1's bot batch: `bin/chainAI10.sh` runs `item1/botfeel.ts` (each tree's untracked `rvscratch/`) through
     `heavy.sh` on both trees, the same seeds; results `item1/feel_{after,before}.txt`.
-  - State at 01:15 UTC on the 24th: every item has its verdict. `review` merged `orch-check` 113930a (f1-content and
-    the showcase-test fix) at 23:02. Open: the Q5 tray S2's re-check, when FACES' re-framed stills and POLISH's short
-    tray names land; `bin/tray10.mjs` is ready for it (every age's battle tray at 844 x 390, 800 x 360 and
-    1280 x 720 from the tester profile).
+  - State at 08:30 UTC on the 24th (after the container's restart overnight): every item has its verdict.
+    - `review` is fast-forwarded to `orch-check` 459fd75, and `dist-after` is rebuilt from it.
+    - The Q5 tray S2's names half is re-checked (POLISH job 9).
+    - Open: the stills half (FACES' re-framed stills, POLISH job 10's portraits at CSS size x DPR). For it, run
+      `bin/run-tray.sh <tag>` and `bin/run-tray2.sh <tag> 844x390 --insets 47` inside `capture.sh`.
   - Lessons:
     - From 23:30 to 00:20 the machine ran at load 45-50 (three ui-budget runs, Blender, tsx matrices). Specs then fail
       on test timeouts only: re-run them with `--last-failed` when the load drops.
