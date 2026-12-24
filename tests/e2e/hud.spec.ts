@@ -10,7 +10,9 @@
  * - train on release: a click trains within a second (the card is stable for Playwright), a press held
  *   past 450 ms never trains and opens the card's tip instead (U10);
  * - a denied press says why next to the card (MR-03, MR-67);
- * - the stance buttons: one tap chooses a stance.
+ * - the stance buttons: one tap chooses a stance;
+ * - the left cluster: the Council and Evolve labels show or hide as a pair, the gold counter starts clear of a
+ *   notched iPhone's housing, and the army counter sits on the stance (POLISH job 11).
  */
 import { expect as baseExpect, test, type Page } from '@playwright/test';
 import { fastForward, requireFlow, watchPage } from './helpers';
@@ -49,6 +51,30 @@ async function trayNames(page: Page): Promise<{ box: number; hidden: boolean; mi
       return { box: el.clientWidth - 4, hidden: name?.classList.contains('is-hidden') ?? true, misses: `misses: ${name?.dataset['nameMisses'] || 'none'}` };
     }),
   );
+}
+
+/**
+ * The left cluster and the army counter (POLISH job 11): whether the Council and Evolve labels show (one rule for the
+ * pair), where the gold counter's coin starts, and whether the army counter sits on the stance, inside the tray.
+ */
+async function cluster(page: Page): Promise<{ council: boolean | null; evolve: boolean | null; coinLeft: number | null; armyOnStance: boolean | null }> {
+  return page.evaluate(() => {
+    const shown = (sel: string): boolean | null => {
+      const el = document.querySelector<HTMLElement>(sel);
+      return el ? getComputedStyle(el).visibility === 'visible' : null;
+    };
+    const box = (sel: string): DOMRect | null => document.querySelector(sel)?.getBoundingClientRect() ?? null;
+    const coin = box('[data-testid="hud-gold"] .hud-gold-main > svg');
+    const army = box('[data-testid="hud-army"]');
+    const stance = box('[data-testid="hud-stance"]');
+    const tray = box('[data-testid="hud-tray"]');
+    return {
+      council: shown('.hud-cbtn-label'),
+      evolve: shown('.hud-evolve-label'),
+      coinLeft: coin ? coin.left : null,
+      armyOnStance: army && stance && tray ? army.left >= stance.left - 0.5 && army.right <= stance.right + 0.5 && army.top >= tray.top - 0.5 && army.bottom <= stance.top + 4 : null,
+    };
+  });
 }
 
 async function battle(page: Page, full = false): Promise<void> {
@@ -222,6 +248,9 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
         expect(n.box, n.misses).toBeGreaterThanOrEqual(TRAY_NAME_FLOOR);
         expect(n.hidden, n.misses).toBe(false);
       }
+      // POLISH job 11: the Council and Evolve labels follow one rule (both show, or both give way to their icons; at
+      // every size here both show), and the army counter is a badge on the stance, inside the tray.
+      expect(await cluster(page)).toMatchObject({ council: true, evolve: true, armyOnStance: true });
       expect(problems.errors).toEqual([]);
     });
   }
@@ -260,6 +289,12 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
         expect(n.box, n.misses).toBeGreaterThanOrEqual(TRAY_NAME_FLOOR);
         expect(n.hidden, n.misses).toBe(false);
       }
+      // POLISH job 11: the iPhone X-to-12 housing (about `inset - 14` px deep) reaches down into the tray's top corners,
+      // so the gold counter's coin starts past it; the Dynamic Island (59) ends above the tray. Both round labels show.
+      const cl = await cluster(page);
+      const housing = inset < 56 ? inset - 14 : 0;
+      expect(cl.coinLeft).toBeGreaterThanOrEqual(Math.max(14, housing + 1));
+      expect(cl).toMatchObject({ council: true, evolve: true, armyOnStance: true });
       expect(problems.errors).toEqual([]);
     });
   }
@@ -315,6 +350,9 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
             expect(n.hidden).toBe(true);
           }
         }
+        // POLISH job 11: one rule for the cluster's two round labels, at every size: both or neither.
+        const cl = await cluster(page);
+        if (cl.council !== null && cl.evolve !== null) expect(cl.council).toBe(cl.evolve);
         expect(problems.errors).toEqual([]);
       });
     }
