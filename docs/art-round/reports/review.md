@@ -3626,8 +3626,9 @@ Under review: `orch-check` b1349a3 (round 8; it becomes `main-ipy06f` when green
 f1-content and the showcase-test fix; production build `dist-after` from `review` 2c88ad5). Before: live `main`
 35372c9 (released 2026-12-22 17:17 UTC). Same seeds on both sides; phone 844 x 390 and desktop 1280 x 720 at DPR 2.
 
-**R2: ship after one named fix**, the Q5 tray S2 (item 3; FACES and POLISH, re-check by REVIEW). Every other item can
-ship. The verdict and the nits by owner are at the end of item 7.
+**R2: ship after two named fixes**: the Q5 tray S2 (item 3; FACES and POLISH, half landed in 459fd75) and the
+`signatures` sound sheet on live (item 7; AUDIO). REVIEW re-checks both on one `orch-check` hash. Every other item
+can ship. The verdict and the nits by owner are at the end of item 7.
 
 ### 1. The live game's changed behaviour
 
@@ -4069,13 +4070,14 @@ next touch the bot).
   DESIGN A13; build `dist-after` from 459fd75): no drop-1 token in any chunk, the new matrix tag `8c84e76a` included.
   - Every change to `feel.config.json`, `eventMapper.ts` and `signatureFeel.ts` is on a `sig.*` path: charge, glance,
     shatter, aim, plunder, formations, Tortoise, War Cry, the Hardened clink.
-  - **One live cost (a nit for F1-AUDIO):** the new `signatures` sound sheet sits in the audio service's boot sheets
+  - **One live cost (S2, AUDIO; the coordinator made it a must-fix for R2):** the new `signatures` sound sheet sits in
+    the audio service's boot sheets
     and in the sheets it never lets go of (`service.ts`). Every live player now fetches it after the first tap and
     keeps it decoded for the session, though none of its 20 cues can play without drop 1:
     - 213 KB Ogg (301 KB m4a on Safari);
     - 42.5 s mono at 48 kHz, about 8 MB decoded, which iOS counts against the tab (the service's own note).
   - Ask: boot and keep the sheet only when the content carries signatures, or load it on the first signature event.
-    It is a one-line gate.
+    AUDIO is moving it to load on the first signature cue, with a test; I re-check it with the tray.
 
 **The AI-tells pass** (`docs/research/ai-tells.md` Part 8: the twelve rules as yes or no for everything new in R2;
 "n/a" where a rule does not reach the item; each "no" with its tell IDs):
@@ -4128,11 +4130,16 @@ Shot, War Cry, Momentum, Backstep, Overrun, Rampage, Tunnel, Spotting and more) 
      a camp fort spawned; `mvpCard` counts every unit of the side. A padlock on the match's best troop reads as a
      broken image. This is older than R2 too: credit the fort, or show the card's art with a "not yours yet" tag.
 
-**One verdict for R2: ship after one named fix.**
+**One verdict for R2: ship after two named fixes.**
 - **S2 (blocks R2), the Q5 tray (item 3).** At 844 x 390 the battle tray dropped every name when one did not fit,
   and the head-and-shoulders stills then read as one head repeated. **Half landed:** POLISH job 9 (459fd75) shows
   every name at 844 x 390 in every age. Still open: the stills, for 800 x 360 and notched iPhones, where no names
   fit.
+  - The coordinator's decision (08:3x UTC): POLISH job 10 takes the corner-only padding on notched iPhones with about
+    17 more short names tested in a 40 px box, together with the portraits at CSS size x DPR.
+- **S2 (blocks R2), the `signatures` sound sheet on live (item 7; AUDIO).** It is fetched after the first tap and
+  kept decoded (213 KB, about 8 MB) for cues that cannot play without drop 1. AUDIO loads it on the first signature
+  cue instead, with a test.
   - Owners: FACES re-frames every still on the card's identifier (head and weapon, the mount, the machine), proven on
     a squint board at the tray's size in colour and greyscale. POLISH gives every name that does not fit at
     844 x 390 a short tray name, with a test over every card.
@@ -4156,8 +4163,6 @@ Shot, War Cry, Momentum, Backstep, Overrun, Rampage, Tunnel, Spotting and more) 
   - F1-AI and SIG-AI: trace the 27-run (live content) and the 38-run (drop 1) in item 6's grids. The bot's bad
     pushes into a held ball at tiers VI-X are a note.
   - CI-FIX: a smaller first slice on a hidden tab's return would look smoother (a note).
-  - F1-AUDIO: do not boot or keep the `signatures` sound sheet on live (213 KB, about 8 MB decoded, for cues that
-    cannot play until drop 1).
   - The lead: the tray's side padding on notched iPhones (POLISH job 9's finding).
   - The online preview's owner: weight the found player's "any flag" pick by a plausible player share.
   - The Result's owner: a fort-spawned MVP the player does not own shows as a padlocked silhouette.
