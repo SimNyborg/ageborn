@@ -6,12 +6,18 @@
  * 1.5 s after the list mounted at desktop speed and much longer on a slow phone. From the sheets, all the previews take
  * two decodes, done off the main thread where the browser can (`createImageBitmap`), and small draws.
  *
- * The sheets load at the first preview and are let go after {@link SHEET_IDLE_MS} without one (5.5 MB decoded). A card
- * without a cell (a puppet, a turret, a power) draws its portrait as before.
+ * A turret card's preview comes from the cells of its drawn frames (the mount, the head at rest): drawn from its world
+ * sheet, each preview decoded the whole sheet on the page's thread (`worldPortrait.ts`), 48 of them in the Collection.
+ *
+ * The sheets load at the first preview and are let go after {@link SHEET_IDLE_MS} without one (7.6 MB decoded). A card
+ * without a cell (a power's vignette, a puppet) draws its portrait as before.
  */
+import type { AgeId, Foil } from '@/contracts/ids';
+import { portraitCanvas } from '../portraitCanvas';
+import { drawPortraitPlate, foilFrame } from '../portraits';
 import { imageLedger, type LedgerImage } from '../textureMemory';
 import { PORTRAIT_PREVIEW_SHEET, type PortraitPreviewSheet } from '../portraitPreviews.gen';
-import { composeStillPortrait, type StillPortraitOptions } from './atlasPortrait';
+import { composeStillPortrait, type StillLayer, type StillPortraitOptions } from './atlasPortrait';
 
 /** The sheets are let go this long after the last preview drawn from them (ms): a list's previews come in a burst. */
 export const SHEET_IDLE_MS = 20_000;
@@ -62,6 +68,20 @@ export class PreviewSheets {
   /** The cell of a still (its base path, `portraitStillBase`), or undefined when it has none. */
   cellOf(still: string): number | undefined {
     return this.sheet.cells[still]?.[0];
+  }
+
+  /** The cells of a turret card's drawn frames back to front (its world sheet, the card's source), or undefined. */
+  worldCellsOf(source: string): readonly number[] | undefined {
+    return this.sheet.world[source]?.[0];
+  }
+
+  /** Draws `cell` of one sheet into the square at (x, y) of side w. */
+  layer(image: LedgerImage, cell: number): StillLayer {
+    const { cell: side, pad, cols } = this.sheet;
+    const stride = side + 2 * pad;
+    const sx = (cell % cols) * stride + pad;
+    const sy = Math.floor(cell / cols) * stride + pad;
+    return (ctx, x, y, w) => ctx.drawImage(image, sx, sy, side, side, x, y, w, w);
   }
 
   /** The sheets for a draw (`done` when drawn), loading them first if need be; null when they cannot load. */
@@ -137,16 +157,68 @@ export async function renderPreviewPortrait(sheets: PreviewSheets, still: string
   const open = await sheets.use();
   if (!open) return null;
   try {
-    const { cell: side, pad, cols } = sheets.sheet;
-    const stride = side + 2 * pad;
-    const sx = (cell % cols) * stride + pad;
-    const sy = Math.floor(cell / cols) * stride + pad;
     const { base, team } = open.sheets;
-    return composeStillPortrait(
-      o,
-      (ctx, x, y, w) => ctx.drawImage(base, sx, sy, side, side, x, y, w, w),
-      (ctx, x, y, w) => ctx.drawImage(team, sx, sy, side, side, x, y, w, w),
-    );
+    return composeStillPortrait(o, sheets.layer(base, cell), sheets.layer(team, cell));
+  } finally {
+    open.done();
+  }
+}
+
+/** A turret card's portrait options (`worldPortrait.ts` `WorldPortraitOptions`, its card on the age plate). */
+export interface WorldPreviewOptions {
+  age: AgeId | null;
+  size: number;
+  foil: Foil;
+  teamColor: number;
+  plate: boolean;
+}
+
+const css = (c: number): string => `#${c.toString(16).padStart(6, '0')}`;
+
+/**
+ * A turret card's portrait drawn from the preview sheets' cells of its frames (its world sheet, the card's source), as
+ * `renderWorldPortrait` draws the card from the sheet: the age plate, each frame over its grey team layer tinted in the
+ * side's colour, back to front, the frames' union fitted to the plate and set a touch low, and the foil frame. Null
+ * without cells, without the plate (a base's picture stands on its square's edge) or when the sheets did not load (the
+ * caller draws it from the world sheet).
+ */
+export async function renderPreviewWorldPortrait(sheets: PreviewSheets, source: string, o: WorldPreviewOptions): Promise<string | null> {
+  if (typeof document === 'undefined' || !o.plate) return null;
+  const cells = sheets.worldCellsOf(source);
+  if (!cells || cells.length === 0) return null;
+  const open = await sheets.use();
+  if (!open) return null;
+  try {
+    const { size } = o;
+    const drawn = portraitCanvas('main', size);
+    if (!drawn) return null;
+    const { canvas, ctx } = drawn;
+    drawPortraitPlate(ctx, o.age, size);
+    // each cell holds the frames' union fitted to its side and centred: the card's square for it (`renderWorldPortrait`)
+    const inner = size * (o.foil === 'none' ? 0.8 : 0.7);
+    const x = (size - inner) / 2;
+    const y = x + size * 0.04;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    for (const cell of cells) {
+      // the grey team layer x team colour (multiply), clipped back to the layer's own alpha, under the frame
+      const team = sheets.layer(open.sheets.team, cell);
+      const tint = portraitCanvas('team', size);
+      if (tint) {
+        const tc = tint.ctx;
+        tc.imageSmoothingQuality = 'high';
+        team(tc, x, y, inner);
+        tc.globalCompositeOperation = 'multiply';
+        tc.fillStyle = css(o.teamColor);
+        tc.fillRect(0, 0, size, size);
+        tc.globalCompositeOperation = 'destination-in';
+        team(tc, x, y, inner);
+        ctx.drawImage(tint.canvas, 0, 0);
+      }
+      sheets.layer(open.sheets.base, cell)(ctx, x, y, inner);
+    }
+    foilFrame(ctx, o.foil, size);
+    return canvas.toDataURL('image/png');
   } finally {
     open.done();
   }

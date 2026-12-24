@@ -1,13 +1,15 @@
 /**
  * Previews from the portrait preview sheets (POLISH's request, docs/requests/polish-portrait-still-decode.md, option 2):
- * a preview draws from its card's cell; the sheets load once for a list's previews and are let go when idle; a card
- * without a cell, or sheets that do not load, draw from the stills as before; the provider's `preview` flag reaches the
- * atlas tier and is cached apart. The sheets against the stills and the cards: tests/integrity/portraitPreviews.test.ts.
+ * a preview draws from its card's cell, a turret card's from its frames' cells; the sheets load once for a list's
+ * previews and are let go when idle; a card without a cell, or sheets that do not load, draw as before; the provider's
+ * `preview` flag reaches the atlas tier and is cached apart. The sheets against the installed art and the cards:
+ * tests/integrity/portraitPreviews.test.ts.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { forgetPortraitStills, portraitStillBase } from '../adapters/atlasPortrait';
-import { PreviewSheets, renderPreviewPortrait } from '../adapters/portraitPreview';
+import { PreviewSheets, renderPreviewPortrait, renderPreviewWorldPortrait } from '../adapters/portraitPreview';
 import { MANIFEST } from '../manifest';
+import { forgetPortraitCanvases } from '../portraitCanvas';
 import { PORTRAIT_PREVIEW_SHEET as SHEET, type PortraitPreviewSheet } from '../portraitPreviews.gen';
 import { createArtProvider } from '../provider';
 
@@ -35,7 +37,17 @@ function fakeDocument(draws: unknown[][]) {
   return { createElement: () => ({ width: 0, height: 0, getContext: () => ctx, toDataURL: () => 'data:image/png;base64,PREVIEW' }) };
 }
 
-const SMALL: PortraitPreviewSheet = { base: 'art/previews/portraits.0000000000.webp', team: 'art/previews/portraits_team.0000000000.webp', width: 208, height: 104, cell: 48, pad: 2, cols: 4, cells: { 'art/portraits/a': [0, 'x'], 'art/portraits/f': [5, 'y'] } };
+const SMALL: PortraitPreviewSheet = {
+  base: 'art/previews/portraits.0000000000.webp',
+  team: 'art/previews/portraits_team.0000000000.webp',
+  width: 208,
+  height: 104,
+  cell: 48,
+  pad: 2,
+  cols: 4,
+  cells: { 'art/portraits/a': [0, 'x'], 'art/portraits/f': [5, 'y'] },
+  world: { 'art/turrets/stone/t.json': [[2, 3], 'z'] },
+};
 const O = { url: '/ageborn/art/portraits/f', age: 'medieval' as const, size: 48, foil: 'none' as const, teamColor: 0x3366ff, plate: true };
 
 function stubLoads(missing = false) {
@@ -48,6 +60,7 @@ function stubLoads(missing = false) {
 
 afterEach(() => {
   forgetPortraitStills();
+  forgetPortraitCanvases();
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });
@@ -111,6 +124,52 @@ describe('a preview from the sheets', () => {
     stubLoads();
     vi.stubGlobal('document', fakeDocument([]));
     expect(await renderPreviewPortrait(sheets, 'art/portraits/a', O)).toBe('data:image/png;base64,PREVIEW');
+  });
+});
+
+describe("a turret card's preview from the sheets", () => {
+  const W = { age: 'stone' as const, size: 48, foil: 'none' as const, teamColor: 0x3366ff, plate: true };
+
+  it('draws its frames back to front, each over its team layer, into the square the card fits them to', async () => {
+    const draws: unknown[][] = [];
+    vi.stubGlobal('document', fakeDocument(draws));
+    stubLoads();
+    const sheets = new PreviewSheets(SMALL, (p) => `/ageborn/${p}`);
+    expect(await renderPreviewWorldPortrait(sheets, 'art/turrets/stone/t.json', W)).toBe('data:image/png;base64,PREVIEW');
+    const fromSheet = draws.filter((d) => d[0] instanceof FakeBitmap).map((d) => [(d[0] as FakeBitmap).from.replace('/ageborn/art/previews/', ''), d[1], d[2]]);
+    // cells 2 and 3 of 4 a row: the mount, then the head, each team layer (tint, then its alpha) before its base
+    expect(fromSheet).toEqual([
+      ['portraits_team.0000000000.webp', 106, 2],
+      ['portraits_team.0000000000.webp', 106, 2],
+      ['portraits.0000000000.webp', 106, 2],
+      ['portraits_team.0000000000.webp', 158, 2],
+      ['portraits_team.0000000000.webp', 158, 2],
+      ['portraits.0000000000.webp', 158, 2],
+    ]);
+    // the card's plate square without a foil frame (80 %), centred and set 4 % low (`renderWorldPortrait`)
+    const into = (draws.find((d) => d[0] instanceof FakeBitmap && (d[0] as FakeBitmap).from.endsWith('portraits.0000000000.webp')) ?? []).slice(5) as number[];
+    [4.8, 6.72, 38.4, 38.4].forEach((v, i) => expect(into[i]).toBeCloseTo(v, 9));
+  });
+
+  it('gives null (the caller draws from the world sheet) without cells, without the plate, and while the sheets cannot load', async () => {
+    vi.stubGlobal('document', fakeDocument([]));
+    const fetch = stubLoads(true);
+    const sheets = new PreviewSheets(SMALL, (p) => p);
+    expect(await renderPreviewWorldPortrait(sheets, 'art/turrets/stone/none.json', W)).toBeNull();
+    expect(await renderPreviewWorldPortrait(sheets, 'art/turrets/stone/t.json', { ...W, plate: false })).toBeNull();
+    expect(fetch).not.toHaveBeenCalled();
+    expect(await renderPreviewWorldPortrait(sheets, 'art/turrets/stone/t.json', W)).toBeNull();
+  });
+
+  it('the atlas tier draws a turret card from the sheets without loading its world sheet', async () => {
+    vi.stubGlobal('document', fakeDocument([]));
+    const fetch = stubLoads();
+    const art = createArtProvider({ warn: () => {}, dpr: 1 });
+    const [key, def] = Object.entries(MANIFEST).find(([, d]) => d.kind === 'atlas' && /^art\/turrets\/[a-z]+\/[a-z_]+\.json$/.test(d.source))!;
+    expect(SHEET.world[def.source]).toBeDefined();
+    const url = await art.atlas.portrait({ key, def, size: 48, foil: 'none', side: 0, plate: true, teamPreset: 'default', preview: true });
+    expect(url).toBe('data:image/png;base64,PREVIEW');
+    expect(fetch.mock.calls.map(([u]) => String(u).replace(/^.*\/art\/previews\//, ''))).toEqual([SHEET.base, SHEET.team].map((p) => p.split('/').pop()));
   });
 });
 

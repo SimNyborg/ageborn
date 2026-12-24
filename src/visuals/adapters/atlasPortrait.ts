@@ -7,6 +7,7 @@
  * draws the procedural portrait).
  */
 import type { AgeId, Foil } from '@/contracts/ids';
+import { portraitCanvas } from '../portraitCanvas';
 import { drawPortraitPlate, foilFrame } from '../portraits';
 import { drawCloth2d, PORTRAIT_DRESS } from '../fortViews/fortDress';
 import { imageLedger } from '../textureMemory';
@@ -137,14 +138,9 @@ export function warmStillPortrait(url: string): Promise<void> {
   return Promise.allSettled([loadImage(base), loadImage(team)]).then(() => undefined);
 }
 
-/** Lets go of every cached still and the scratch canvases (the page is going away: the provider's `releaseAll`). */
+/** Lets go of every cached still (the page is going away: the provider's `releaseAll`). */
 export function forgetPortraitStills(): void {
   stills.clear();
-  for (const role of ['main', 'team'] as const) {
-    const sc = scratches[role];
-    if (sc) sc.canvas.width = sc.canvas.height = 0;
-    delete scratches[role];
-  }
 }
 
 const css = (c: number): string => `#${c.toString(16).padStart(6, '0')}`;
@@ -187,40 +183,6 @@ export async function renderStillPortrait(o: StillPortraitOptions): Promise<stri
 
 /** Draws one layer of a still (its base or its grey team layer) into the square at (x, y) of side w. */
 export type StillLayer = (ctx: CanvasRenderingContext2D, x: number, y: number, w: number) => void;
-
-/** Up to this size (px) a still portrait draws on the page's two scratch canvases (a long list's 48 px previews). */
-export const SCRATCH_PORTRAIT_PX = 64;
-
-interface Scratch {
-  canvas: HTMLCanvasElement;
-  ctx: CanvasRenderingContext2D;
-}
-
-const scratches: Partial<Record<'main' | 'team', Scratch>> = {};
-
-/**
- * A blank canvas of `size` px for one portrait: a fresh one above {@link SCRATCH_PORTRAIT_PX}, else the page's scratch
- * canvas of that role. A list's hundreds of previews each made two canvases and contexts (a quarter of the page's
- * JavaScript while a slow phone scrolled the Collection); a portrait draws and encodes in one go, so one pair serves
- * them all. Setting the size, even to the same value, clears the bitmap and resets the whole context (transform, clip,
- * styles, compositing) as on a fresh canvas, and both engines keep the buffer when the size is unchanged.
- */
-function portraitCanvas(role: 'main' | 'team', size: number): Scratch | null {
-  let s = size > SCRATCH_PORTRAIT_PX ? undefined : scratches[role];
-  if (!s) {
-    const canvas = document.createElement('canvas');
-    canvas.width = size;
-    canvas.height = size;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return null;
-    s = { canvas, ctx };
-    if (size <= SCRATCH_PORTRAIT_PX) scratches[role] = s;
-    return s;
-  }
-  s.canvas.width = size;
-  s.canvas.height = size;
-  return s;
-}
 
 /**
  * A still portrait from its two layers (the stills, or a preview sheet's cells: `portraitPreview.ts`): the age plate,

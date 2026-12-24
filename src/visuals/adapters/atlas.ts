@@ -42,7 +42,7 @@ import type { ClipDef } from '../types';
 import { puppetById } from '../library';
 import { renderPortrait } from '../portraits';
 import { portraitStillBase, renderStillPortrait } from './atlasPortrait';
-import { previewSheets, renderPreviewPortrait } from './portraitPreview';
+import { previewSheets, renderPreviewPortrait, renderPreviewWorldPortrait } from './portraitPreview';
 import { partSprite, PuffList, tintPartSprite } from './procedural/shared';
 import { aimedBulge, classicBulge } from '../effects/flight';
 import { leanPolicyOf, unitAimFor, type ClipAim, type LeanPolicy, type UnitAim } from '../unitAim';
@@ -1286,7 +1286,11 @@ export class AtlasAdapter implements VisualAdapter {
     const puppet = puppetById(r.key);
     const color = teamColor(r.side, r.teamPreset);
     if (isWorldSource(r.def.source)) {
-      const url = await renderWorldPortrait({ url: this.url(r.def.source), age: worldSourceAge(r.def.source), size: r.size, foil: r.foil, teamColor: color, plate: r.plate });
+      const wo = { age: worldSourceAge(r.def.source), size: r.size, foil: r.foil, teamColor: color, plate: r.plate };
+      // a long list's preview of a turret card: from the preview sheets' cells of its frames (no sheet decode)
+      const preview = r.preview === true ? await renderPreviewWorldPortrait(previewSheets((p) => this.url(p)), r.def.source, wo) : null;
+      if (preview) return preview;
+      const url = await renderWorldPortrait({ url: this.url(r.def.source), ...wo });
       if (url) return url;
     }
     if (still) {

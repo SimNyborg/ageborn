@@ -15,6 +15,7 @@ import { forgetWorldSheets, renderWorldPortrait } from './adapters/worldPortrait
 import { BASE_SKINS } from './cosmetics/baseSkins';
 import { spriteStripArt, stripInfoUrl, stripRequest, type StripSource } from './adapters/spriteStrip';
 import { forgetPortraitStills, portraitStillBase, warmStillPortrait } from './adapters/atlasPortrait';
+import { forgetPortraitCanvases } from './portraitCanvas';
 import { forgetPreviewSheets } from './adapters/portraitPreview';
 import { AtlasFortView } from './fortViews/atlasFortView';
 import { damageBundles } from './damage/bundle';
@@ -1337,6 +1338,7 @@ export class VisualsArtProvider implements ArtProvider {
     this.procedural.baker.releaseCanvases();
     forgetPortraitStills();
     forgetPreviewSheets();
+    forgetPortraitCanvases();
   }
 
   /**

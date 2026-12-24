@@ -1,9 +1,10 @@
 /**
  * The portrait preview sheets (POLISH's request, docs/requests/polish-portrait-still-decode.md, option 2;
- * `art/blender/pack_portrait_previews.py`) against the installed stills and the cards: the index holds every installed
- * still with a hash of its two files (a re-rendered still without a new pack fails here), every card the art draws
- * from a still has a cell (a new card or skin cannot be missed), and the sheets on disk are the ones it names, at its
- * size, one cell per still.
+ * `art/blender/pack_portrait_previews.py`) against the installed art and the cards: the index holds every installed
+ * still with a hash of its two files and every installed turret sheet with a hash of its JSON and image (re-rendered
+ * art without a new pack fails here), every card the art draws from a still or a turret sheet has its cells (a new
+ * card or skin cannot be missed), and the sheets on disk are the ones it names, at its size, one cell per still and
+ * per turret frame.
  */
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -42,6 +43,23 @@ function installed(): Map<string, readonly [string, string]> {
       if (!n.endsWith('.portrait.png')) continue;
       const team = path.join(adir, n.replace(/\.png$/, '_team.png'));
       if (exists(team)) out.set(`art/forts/${age}/${n.slice(0, -'.png'.length)}`, [path.join(adir, n), team]);
+    }
+  }
+  return out;
+}
+
+/** The installed turret world sheets (not their HD twins): source → its JSON and image files. */
+function turretSheets(): Map<string, readonly [string, string]> {
+  const out = new Map<string, readonly [string, string]>();
+  const tdir = path.join(PUBLIC, 'art/turrets');
+  for (const age of readdirSync(tdir)) {
+    const adir = path.join(tdir, age);
+    if (!statSync(adir).isDirectory()) continue;
+    for (const n of readdirSync(adir)) {
+      if (!n.endsWith('.json') || n.endsWith('.hd.json')) continue;
+      const json = path.join(adir, n);
+      const image = (JSON.parse(readFileSync(json, 'utf8')) as { meta: { image: string } }).meta.image;
+      out.set(`art/turrets/${age}/${n}`, [json, path.join(adir, image)]);
     }
   }
   return out;
@@ -86,7 +104,27 @@ describe('the preview sheets and their index', () => {
     expect(n).toBeGreaterThan(200);
   });
 
-  it('the sheets it names are on disk at its size, the cells in rows, one per still', () => {
+  it('holds every installed turret sheet, with the hash of its JSON and image, one cell per frame a card draws', () => {
+    const sheets = turretSheets();
+    expect(Object.keys(SHEET.world).sort()).toEqual([...sheets.keys()].sort());
+    for (const [source, files] of sheets) {
+      expect(SHEET.world[source]?.[1], `${source}: run art/blender/pack_portrait_previews.py`).toBe(hashOf(files));
+      // the mount and the head at rest (worldPortrait.ts)
+      expect(SHEET.world[source]?.[0], source).toHaveLength(2);
+    }
+  });
+
+  it('every turret card has its cells (a new turret cannot be missed)', () => {
+    let n = 0;
+    for (const [id, def] of Object.entries(MANIFEST)) {
+      if (def.kind !== 'atlas' || !/^art\/turrets\//.test(def.source)) continue;
+      n++;
+      expect(SHEET.world[def.source], `${id} (${def.source})`).toBeDefined();
+    }
+    expect(n).toBeGreaterThanOrEqual(48);
+  });
+
+  it('the sheets it names are on disk at its size, the cells in rows, one per still and turret frame', () => {
     for (const file of [SHEET.base, SHEET.team]) {
       expect(file).toMatch(/^art\/previews\/portraits(_team)?\.[0-9a-f]{10}\.webp$/);
       expect(webpSize(path.join(PUBLIC, file))).toEqual([SHEET.width, SHEET.height]);
@@ -95,7 +133,7 @@ describe('the preview sheets and their index', () => {
     expect(readdirSync(path.join(PUBLIC, 'art/previews')).sort()).toEqual([SHEET.base, SHEET.team].map((p) => p.split('/').pop()).sort());
     const stride = SHEET.cell + 2 * SHEET.pad;
     expect(SHEET.width).toBe(SHEET.cols * stride);
-    const cells = Object.values(SHEET.cells).map(([c]) => c);
+    const cells = [...Object.values(SHEET.cells).map(([c]) => c), ...Object.values(SHEET.world).flatMap(([cs]) => cs)];
     expect(new Set(cells).size).toBe(cells.length);
     expect(Math.max(...cells)).toBe(cells.length - 1);
     expect(Math.ceil(cells.length / SHEET.cols) * stride).toBe(SHEET.height);
