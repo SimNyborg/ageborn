@@ -175,3 +175,47 @@ A kit cog hull would help other harbour scenes; noted in the kit request file.
 - The near hawthorn's crown is still made of rounded clumps; at desktop size it reads as clipped rather than ragged.
 
 **Local pieces** (noted in the kit request file): `_mm_wall`, `_mm_hawthorn`, `_sarsen`.
+
+## industrial.viaduct_gorge (Viaduct Gorge)
+
+**Audit items fixed.**
+1. The waterfall from between two boulders with sky behind: the river now comes down a forested shoulder between the
+   valley's slopes (a ribbon with white steps) to a cleft in the gorge's back wall, and falls in two drops (onto a
+   rock ledge, then into a plunge pool with foam) behind the viaduct's middle arches. The sheen prop follows it.
+2. The cliffs and abutments as smooth grey blobs: the gorge is now bedded rock (`kit.strata_cliff`) in side walls
+   running back from behind the viaduct to a back wall, darker and warmer than the dressed stone so the arches stand
+   out; scree at the walls' feet, a gravel floor with the river running out under the arches, and every pier on a
+   rock ledge. The viaduct's ends are built into the rims.
+3. The tunnel portal as a boulder on stilts: a local `_vg_portal` builds a bedded rock cutting with a turf cap and a
+   dressed portal in it (a face with cornice and parapet, a semicircular arch ringed with voussoirs, wing walls, the
+   dark bore). The line runs on a forested ledge to it instead of hanging over the slope.
+4. The signal box's skewed roof and eye-like windows: crisp walls, a hipped roof square on them with a ridge vent, a
+   continuous band of five framed windows with glazing bars (two lit, off the axis), an off-axis locking-room window,
+   and a proper outside stair with a rail to the door.
+5. The Scots pine as six stacked pads: a local `_vg_scots_pine` (grey-brown lower trunk, orange-brown above a kink,
+   long crooked limbs, each carrying its own flat-topped clumps at its tip).
+
+**Other changes.**
+- The mountains are massifs with shoulders and saddles (overlapping peaks of their own heights and leans), not one
+  cone each (review round 0 #3).
+- No sun disc (review round 0 #1); the sky's top is a little less saturated so the thumbnail keeps the colour rule.
+- The mid telegraph line no longer runs across the whole frame: two short runs at the ends (review round 0 #5).
+- The water tower moved to x 610 and a spruce to x 790 so they no longer stand in front of the waterfall.
+- Trees in the far strip stand on their slopes (they floated in the sky over the valley before); mid spruces and
+  birches stand on the bank's surface.
+- Tags: `viaduct` (landmark, far), `pine` (near, mid).
+
+**Self-checks.**
+- Posterize: the pale viaduct against the dark gorge is the strongest value step; the portal and the signal box are
+  the secondary accents.
+- 1x crop: viaduct, portal, signal box, water tower and pine read at once; no faces, no floating trees.
+- Lint: no `lint` line. Sizes: back 7.0, far 26.3, mid 46.8, props 4.1 KB; total 91.3 of 110 KB; colour rule 0.04 %.
+  HUD-fit guard and scene tests: 51/51.
+
+**What is missing.**
+- The orthographic far camera flattens the gorge: the side walls read more as dark rock behind the arches than as a
+  deep cleft. The waterfall is visible only through the middle arches.
+- The Scots pine's clumps are still rounded; at desktop size it reads a little like a stylised umbrella pine.
+- The mid bank is still the age's row of rounded mounds along its front edge (shared bank construction).
+
+**Local pieces:** `_vg_portal`, `_vg_scots_pine` (the portal would suit the kit; added to the request file).

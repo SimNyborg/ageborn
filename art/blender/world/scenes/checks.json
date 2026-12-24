@@ -224,18 +224,18 @@
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0,
-   "mid.webp": 0.0039,
-   "thumb.webp": 0.0275
+   "mid.webp": 0.0004,
+   "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 6260,
-   "far.webp": 35862,
-   "layers.json": 1955,
-   "mid.webp": 46604,
+   "back.webp": 7156,
+   "far.webp": 26884,
+   "layers.json": 2061,
+   "mid.webp": 47938,
    "props.webp": 4234,
-   "thumb.webp": 5912
+   "thumb.webp": 5214
   },
-  "total": 100827
+  "total": 93487
  },
  "industrial.zeppelin_docks": {
   "rule": {

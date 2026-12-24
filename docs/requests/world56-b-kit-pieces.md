@@ -33,3 +33,9 @@ Harbour, Treasure Cove).
 - `_mm_hawthorn(...)`: a wind-shorn tree (limbs streaming to the lee, a sheared crown). `kit.windswept` builds flat
   pads; this could replace it.
 - `_sarsen(...)`: a rough standing stone with dressed faces and a broken top, in place of `kit.menhir`'s rounded slab.
+
+## Addendum (Viaduct Gorge)
+
+- `_vg_portal(pt, tx, vy, dz)` in `industrial.py`: a tunnel mouth in a bedded cutting (portal face, cornice,
+  voussoirs, wing walls). Other railway scenes could share it.
+- `_vg_scots_pine(...)`: a pine whose crown is clumps carried on long limbs, an alternative to `kit.spruce` stands.
