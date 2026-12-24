@@ -32,6 +32,7 @@ import type {
 import { BP, LANE_MLU, MILLI, TICK_MS, assert, seedSfc32 } from '@/core';
 import { matchMods, type MatchMods } from './modifiers';
 import { emptySideFx, unlockPositions, type SideFx, type UnitFx } from './researchRules';
+import type { ShotPath } from './pathRules';
 import { rulesFor, type AreaKind, type AttackRules, type EconRules, type EscalationRt, type FormatRules, type SimRules, type StatusRules } from './rules';
 import { createSpatial, type SpatialIndex } from './spatial';
 
@@ -207,6 +208,8 @@ export interface ProjectileRt extends ProjectileState {
   vsBp: number;
   /** Troops class index of the source unit (−1 for turrets and powers): Plating, Skirmish (A18.5.2). */
   srcCls: number;
+  /** Turret paths and War Council III (queue item 12 prototype, `paths.ts`); absent unless in use, hashed then. */
+  path?: ShotPath;
   /** A field tower's shot (A16.14.3): ×0.5 in Siege like a turret, never hits a fort. */
   tower: boolean;
   /** Shove (A18.17.3): the knockback a shove shot gives its primary, mlu (0 = a stagger only). */
@@ -334,6 +337,8 @@ export interface Impact {
   focusBp?: number;
   /** Rampage (A18.17.17): targets added to the area's count (cleave, pierce, chain) or cap (splash, follow-behind, line). */
   extraTargets?: number;
+  /** Turret paths and War Council III (queue item 12 prototype, `paths.ts`); absent unless in use. */
+  path?: ShotPath;
 }
 
 /** A queued displacement, applied after all damage in step 13 (A2.7 Knockback and pulls). */

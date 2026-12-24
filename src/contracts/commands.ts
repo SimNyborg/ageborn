@@ -27,6 +27,12 @@ export type Command =
   | { t: 'replaceTurret'; side: Side; mount: 0 | 1 | 2 | 3; slot: 0 | 1 }
   /** Sell: stops firing at once, 50% refund after 1 s (DESIGN A2.8). */
   | { t: 'sellTurret'; side: Side; mount: 0 | 1 | 2 | 3 }
+  /**
+   * Rank up the turret on `mount` along its path (queue item 12 prototype, the `upgradePaths` overlay): the next rank,
+   * paid at once, then a 1 s refit; rank III needs `branch` 0 (Heavy Shot) or 1 (Tar Shot). Rejections, in order:
+   * `badCommand`, `noTurret`, `mountLocked`, `turretBusy`, `rankMax`, `rankLocked`, `branchNeeded`, `noGold`.
+   */
+  | { t: 'turretRank'; side: Side; mount: 0 | 1 | 2 | 3; branch?: 0 | 1 }
   /** Buy the next mount: 150 / 350 / 700 (DESIGN A2.3). */
   | { t: 'buyMount'; side: Side }
   /**

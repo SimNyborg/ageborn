@@ -1035,7 +1035,88 @@ export type ResearchEffect =
    * War Horns: while Charging, own ground units +`chargeSpeedBp` speed; while Holding with the flag at
    * p ≤ `flagMaxP`, own units within `nearLu` of the flag deal +`holdDamageBp` damage.
    */
-  | { kind: 'warHorns'; chargeSpeedBp: number; holdDamageBp: number; flagMaxP: number; nearLu: number };
+  | { kind: 'warHorns'; chargeSpeedBp: number; holdDamageBp: number; flagMaxP: number; nearLu: number }
+  | UpgradePathEffect;
+
+/**
+ * War Council III effect kinds (queue item 12, `docs/design-history/item12-upgrade-paths.md` addendum A.4). Only the
+ * `upgradePaths` overlay (`src/content/upgradePaths.ts`, off in the live game) uses them; the sim acts on each only
+ * when a pick carries it, so content without them plays as before.
+ */
+export type UpgradePathEffect =
+  /** A second tag bonus kept apart from `damageVs` (Tank Killers: mech, beside Hunters' armored). */
+  | { kind: 'damageVs2'; tags: Tag[]; bp: number }
+  /** Veterans: +`perKillBp` damage per kill of the unit's own attacks, up to `maxStacks` (inside the cap). */
+  | { kind: 'veteran'; perKillBp: number; maxStacks: number }
+  /** Phalanx: the unit braces (A2.7 Brace: full knockback resist, ignores first-hit bonuses). */
+  | { kind: 'brace' }
+  /** Juggernaut: knockback never moves the unit. */
+  | { kind: 'kbImmune' }
+  /** Fire Arrows: each hit of a ranged attack burns for `durationMs` at `magnitudeBp` of the hit per second. */
+  | { kind: 'burn'; magnitudeBp: number; durationMs: number }
+  /** Pierce: a ranged hit also hits the nearest enemy within `radius` lu behind its target for `bp` of it. */
+  | { kind: 'pierce'; radius: number; bp: number }
+  /** Breaker: +bp damage to bases and forts. */
+  | { kind: 'vsStructures'; bp: number }
+  /** Miracle: once per age per side, the first own unit to fall within `radius` lu of a carrier stands up at `hpBp`. */
+  | { kind: 'revive'; radius: number; hpBp: number }
+  /** Banners: the radius of research auras (War Drums, Rally, Bulwark) +bp. */
+  | { kind: 'auraRadius'; bp: number }
+  /** Thick and Keep Walls: base max HP +bp (current HP raised by the same amount; kept through evolves). */
+  | { kind: 'baseHp'; bp: number }
+  /** Sally Port: trained units spawn `spawnLu` further forward; the Hold flag's near end becomes `holdMinLu`. */
+  | { kind: 'sallyPort'; spawnLu: number; holdMinLu: number }
+  /** Bastion: while the base is at or below `belowBp`, units trained deal +`damageBp` (fixed at spawn). */
+  | { kind: 'spawnBuffBelow'; belowBp: number; damageBp: number }
+  /** Guildhall: the training queue holds `delta` units more (negative: fewer). */
+  | { kind: 'queue'; delta: number }
+  /** Levy: units of this rarity cost −bp; with an `income` effect of its own for the upkeep. */
+  | { kind: 'unitCost'; rarity: Rarity; bp: number }
+  /** Passive income change, milli-gold per second; may be negative (Levy's upkeep). Never Overdrive-doubled. */
+  | { kind: 'upkeep'; milliGoldPerSec: number }
+  /** Standing Orders: stuns, snares, slows and marks of the side's powers last +bp longer. */
+  | { kind: 'powerControl'; bp: number }
+  /** Master Gunners: the side's power damage +bp. */
+  | { kind: 'powerDamage'; bp: number }
+  /** Last Stand Drill: Last Stand arms at `thresholdBp` base HP and hits +`damageBp`. */
+  | { kind: 'lastStandDrill'; thresholdBp: number; damageBp: number };
+
+/**
+ * One branch of a turret path's rank III (item 12 prototype): Heavy Shot appends a type mod against `tags`
+ * (outside the damage cap, after the attack's own mods); Tar Shot snares on every hit.
+ */
+export interface TurretBranchDef {
+  /** Stable id, e.g. `heavy_shot`. */
+  id: string;
+  vsTags?: Tag[];
+  vsModBp?: number;
+  /** Snare on hit (move and attack speed), bp and ms; Legendaries keep `legendaryBp` of the duration. */
+  snare?: { bp: number; durationMs: number; legendaryBp: number };
+  nameKey: string;
+  descKey: string;
+  visualId?: VisualId;
+}
+
+/**
+ * The turret path (queue item 12, addendum A.4): every turret on a mount ranks I-III, bought instantly with a refit
+ * pause; rank III is a choice of two branches. Ranks open on the War Council's window table.
+ */
+export interface TurretPathRules {
+  /** Gold per rank, index 0 = rank I. */
+  cost: number[];
+  /** The refit after a rank: no firing, ms. */
+  refitMs: number;
+  /** Rank I Reinforced: turret damage +bp (inside the cap). */
+  damageBp: number;
+  /** Rank II Drilled Crew: fire rate +bp (inside the cap). */
+  attackSpeedBp: number;
+  /** Rank III: pick one. */
+  branches: [TurretBranchDef, TurretBranchDef];
+  /** Sell refunds this share of what the ranks cost. */
+  sellRefundBp: number;
+  rankNameKeys: [string, string];
+  rankDescKeys: [string, string];
+}
 
 /** How the AI reads a pick (A18.5.8 tiers II-IV pick by hint; higher tiers score counters). */
 export type ResearchAiHint = 'opener' | 'vsSwarm' | 'vsHeavy' | 'vsRanged' | 'defend' | 'push' | 'busy' | 'quiet' | 'power';
@@ -1135,6 +1216,8 @@ export interface CompiledContent {
   skins: Record<SkinId, SkinDef>;
   /** The War Council (DESIGN A18.5). */
   research: ResearchRules;
+  /** Turret paths (queue item 12 prototype): only in the `upgradePaths` overlay; absent = no turret ranks. */
+  turretPaths?: TurretPathRules;
   rarities: unknown;
   capsules: unknown;
   arenas: unknown;

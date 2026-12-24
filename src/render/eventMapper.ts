@@ -1347,6 +1347,10 @@ export class EventMapper {
         if (u) this.rule('sig.rampage', { at: { k: 'unit', id: ev.id, part: 'feet' }, opts: { stacks: ev.stacks, heightLu: bodyHeightOf(C.units[u.card]), dir: dirOf(u.side) }, x: u.x, gapKey: String(ev.id) }, out);
         return;
       }
+      case 'turretRanked':
+      case 'revived':
+        // Queue item 12 prototype: drawn by the path marks (`src/render/paths.ts`) from state, no event cue yet.
+        return;
       default: {
         const never: never = ev;
         void never;

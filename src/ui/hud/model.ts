@@ -547,6 +547,7 @@ export function denyTargetFor(t: Command['t']): DenyTarget | null {
     case 'replaceTurret':
     case 'sellTurret':
     case 'buyMount':
+    case 'turretRank':
       return 'mounts';
     case 'research':
     case 'researchCancel':

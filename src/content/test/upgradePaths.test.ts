@@ -1,0 +1,62 @@
+/**
+ * The `upgradePaths` overlay (queue item 12 prototype; `docs/design-history/item12-upgrade-paths.md` addendum A.2):
+ * it validates like any content, every string it names exists, it never changes the live content or its hash, and it
+ * composes with a signature drop.
+ */
+import { describe, expect, it } from 'vitest';
+import { i18n } from '@/i18n';
+import { SIGNATURE_DROP_IDS, contentFor } from '../drops';
+import { content } from '../index';
+import { councilThree, turretPaths } from '../raw/upgradePaths';
+import { validateContent } from '../schema';
+import { LIVE_UPGRADE_PATHS, hasUpgradePaths, withUpgradePaths } from '../upgradePaths';
+
+describe('upgradePaths overlay', () => {
+  it('is off in the live game; the live content stays without it and still validates', () => {
+    expect(LIVE_UPGRADE_PATHS).toBe(false);
+    expect(hasUpgradePaths(content)).toBe(false);
+    expect(validateContent(content)).toEqual([]);
+  });
+
+  it('validates: schema and semantic checks pass on the overlaid content', () => {
+    const c = withUpgradePaths(content);
+    expect(validateContent(c)).toEqual([]);
+    expect(c.research).toEqual(councilThree);
+    expect(c.turretPaths).toEqual(turretPaths);
+  });
+
+  it('a broken turret path is caught', () => {
+    const c = withUpgradePaths(content);
+    const bad = { ...c, turretPaths: { ...turretPaths, cost: [200, 175, 250] } };
+    expect(validateContent(bad).map((i) => i.path)).toContain('turretPaths.cost');
+    const both = { ...c, turretPaths: { ...turretPaths, branches: [{ ...turretPaths.branches[0], snare: { bp: 2500, durationMs: 1500, legendaryBp: 5000 } }, turretPaths.branches[1]] } };
+    expect(validateContent(both as never).map((i) => i.path)).toContain('turretPaths.branches.0');
+  });
+
+  it('every string key it names exists in English', () => {
+    const keys = new Set(i18n.keys());
+    const named = [
+      ...councilThree.picks.flatMap((p) => [p.nameKey, p.descKey]),
+      ...turretPaths.rankNameKeys,
+      ...turretPaths.rankDescKeys,
+      ...turretPaths.branches.flatMap((b) => [b.nameKey, b.descKey]),
+    ];
+    expect(named.filter((k) => !keys.has(k))).toEqual([]);
+  });
+
+  it('gets its own hash, is cached and frozen, and composes with every signature drop', () => {
+    const c = withUpgradePaths(content);
+    expect(c.hash).toMatch(/^[0-9a-f]{8}$/);
+    expect(c.hash).not.toBe(content.hash);
+    expect(withUpgradePaths(content)).toBe(c);
+    expect(Object.isFrozen(c.research)).toBe(true);
+    for (const id of SIGNATURE_DROP_IDS) {
+      const d = contentFor({ signatures: id });
+      const o = withUpgradePaths(d);
+      expect(o.hash).not.toBe(d.hash);
+      if (d !== content) expect(o.hash).not.toBe(c.hash);
+      expect(o.units).toBe(d.units);
+      expect(validateContent(o)).toEqual([]);
+    }
+  });
+});

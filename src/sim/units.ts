@@ -6,6 +6,7 @@ import type { CardId, Side, SimEvent } from '@/contracts';
 import { BP, assert } from '@/core';
 import { emit } from './events';
 import { clampToLane } from './geometry';
+import { countsKills } from './paths';
 import { unitFxAtSpawn } from './research';
 import { levelBp, scaleCenti, type UnitRules } from './rules';
 import { initSig2b } from './sig2bRules';
@@ -129,6 +130,8 @@ export function spawnUnit(
   if (r.sig?.testudo) u.testudo = { phase: 'open', since: ctx.tick, aimedTick: NEVER, relockTick: 0 };
   // Rampage (A18.17.17): the kill count, on its troops only.
   if (r.rampage) u.kills = 0;
+  // Veterans (queue item 12 prototype) shares the count, on its troops only.
+  else if (countsKills(fx)) u.kills = 0;
   ctx.s.nextId += 1;
   ctx.s.units.push(u);
   // A squad member uses its share of the card's pop (X0 M1: pop ÷ count).

@@ -70,6 +70,10 @@ type EventBody =
     }
   | { e: 'turretBuildStart' | 'turretBuilt' | 'turretSold' | 'turretReplaced'; side: Side; mount: number; card: CardId }
   | { e: 'turretFired'; side: Side; mount: number; targetId: number }
+  /** Queue item 12 prototype: a turret reached `rank` on its path (`branch` 0 / 1 at rank III, −1 before). */
+  | { e: 'turretRanked'; side: Side; mount: number; rank: number; branch: number; cost: number }
+  /** Queue item 12 prototype, Miracle: a fallen unit stood up again at `hp` (centi). */
+  | { e: 'revived'; id: number; hp: number }
   | { e: 'baseDamaged'; side: Side; sourceId: number | null; damage: number; hp: number; maxHp: number }
   | { e: 'goldEarned'; side: Side; amount: number; reason: 'bounty' | 'passive'; x?: number }
   | { e: 'xpEarned'; side: Side; amount: number; reason: 'passive' | 'kill' | 'loss' | 'base' }

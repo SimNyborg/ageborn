@@ -30,6 +30,7 @@ import {
   type TurretRt,
 } from './state';
 import { cancelResearch, startResearch } from './research';
+import { holdMinFor, queueMaxFor, rankTurret, trainPrice } from './paths';
 import { addPower } from './systems/economy';
 import { startLastStand } from './systems/laststand';
 import { placeFort } from './systems/forts';
@@ -59,12 +60,15 @@ const isSlot = (n: unknown, max: number): n is number => typeof n === 'number' &
 export const TRAY_SLOTS = 7;
 
 /** Clamps a Hold flag p (lu) to the flag range and snaps it to the flag step (A18.4.2), in mlu. */
-export function clampHoldP(ctx: Ctx, holdP: number): number {
+export function clampHoldP(ctx: Ctx, holdP: number, side?: Side): number {
   const e = ctx.econ;
   const want = Math.trunc(holdP * MILLI);
-  const c = want < e.holdMin ? e.holdMin : want > e.holdMax ? e.holdMax : want;
+  // Sally Port (queue item 12 prototype) moves the near end forward for its side; the snap grid stays the economy's.
+  const lo = side === undefined ? e.holdMin : holdMinFor(ctx.s.sides[side], e.holdMin);
+  const c = want < lo ? lo : want > e.holdMax ? e.holdMax : want;
   if (e.holdSnap <= 0) return c;
-  const snapped = e.holdMin + Math.trunc((c - e.holdMin + (e.holdSnap >> 1)) / e.holdSnap) * e.holdSnap;
+  let snapped = e.holdMin + Math.trunc((c - e.holdMin + (e.holdSnap >> 1)) / e.holdSnap) * e.holdSnap;
+  if (snapped < lo) snapped += e.holdSnap;
   return snapped > e.holdMax ? e.holdMax : snapped;
 }
 
@@ -90,9 +94,9 @@ export function applyCommand(ctx: Ctx, c: Command): string | null {
       if (!card || !r) return 'emptySlot';
       const tray = s.trays?.[ageOf(ctx, side)];
       if (tray && !tray.includes(c.slot)) return 'lockedSlot';
-      if (s.queue.length >= e.queueMax) return 'queueFull';
+      if (s.queue.length >= queueMaxFor(s, e.queueMax)) return 'queueFull';
       if (r.legendary && legendaryCount(ctx, side) >= e.legendaryLimit) return 'legendaryLimit';
-      const cost = unitCost(ctx, card);
+      const cost = trainPrice(s, r, unitCost(ctx, card));
       if (s.gold < cost) return 'noGold';
       s.gold -= cost;
       s.queue.push({ card, group: r.group, progress: 0, total: r.trainTicks, waiting: false, paid: cost });
@@ -165,6 +169,8 @@ export function applyCommand(ctx: Ctx, c: Command): string | null {
         state: 'replacing',
         readyTick: ctx.tick + (s.fx.moderniseTicks > 0 ? s.fx.moderniseTicks : e.turretBuildTicks),
         attack: freshAttack(),
+        // Turret paths (queue item 12 prototype): Modernise keeps the rank and the branch.
+        ...(t.path ? { path: { ...t.path, refitUntil: 0 } } : {}),
       };
       markPlayed(s, card);
       emit(ctx, { e: 'turretReplaced', side, mount: c.mount, card });
@@ -191,6 +197,8 @@ export function applyCommand(ctx: Ctx, c: Command): string | null {
       emit(ctx, { e: 'mountBought', side, mount });
       return null;
     }
+    case 'turretRank':
+      return rankTurret(ctx, side, c);
     case 'research':
       return startResearch(ctx, side, c);
     case 'researchCancel':
@@ -210,7 +218,7 @@ export function applyCommand(ctx: Ctx, c: Command): string | null {
       if (!ctx.stanceEnabled[side]) return 'stanceLocked';
       if (c.mode !== 'charge' && c.mode !== 'hold' && c.mode !== 'fallback') return 'badCommand';
       if (c.holdP !== undefined && (typeof c.holdP !== 'number' || !Number.isFinite(c.holdP))) return 'badCommand';
-      const flag = c.holdP === undefined ? s.holdP : clampHoldP(ctx, c.holdP);
+      const flag = c.holdP === undefined ? s.holdP : clampHoldP(ctx, c.holdP, side);
       if (c.mode === s.stance) {
         // Same mode: a Hold flag move while holding, else nothing to do.
         if (c.mode !== 'hold' || flag === s.holdP) return 'sameStance';

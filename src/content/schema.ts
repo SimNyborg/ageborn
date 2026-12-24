@@ -446,7 +446,47 @@ const ResearchEffectSchema = v.variant('kind', [
   v.strictObject({ kind: v.literal('powerReload'), bp: pos }),
   v.strictObject({ kind: v.literal('powerCost'), bp: pos }),
   v.strictObject({ kind: v.literal('warHorns'), chargeSpeedBp: nonNeg, holdDamageBp: nonNeg, flagMaxP: pos, nearLu: pos }),
+  // War Council III (queue item 12 prototype; only the `upgradePaths` overlay uses these)
+  v.strictObject({ kind: v.literal('damageVs2'), tags: v.array(TAG), bp: pos }),
+  v.strictObject({ kind: v.literal('veteran'), perKillBp: pos, maxStacks: pos }),
+  v.strictObject({ kind: v.literal('brace') }),
+  v.strictObject({ kind: v.literal('kbImmune') }),
+  v.strictObject({ kind: v.literal('burn'), magnitudeBp: pos, durationMs: pos }),
+  v.strictObject({ kind: v.literal('pierce'), radius: pos, bp: pos }),
+  v.strictObject({ kind: v.literal('vsStructures'), bp: pos }),
+  v.strictObject({ kind: v.literal('revive'), radius: pos, hpBp: pos }),
+  v.strictObject({ kind: v.literal('auraRadius'), bp: pos }),
+  v.strictObject({ kind: v.literal('baseHp'), bp: pos }),
+  v.strictObject({ kind: v.literal('sallyPort'), spawnLu: nonNeg, holdMinLu: pos }),
+  v.strictObject({ kind: v.literal('spawnBuffBelow'), belowBp: bp, damageBp: pos }),
+  v.strictObject({ kind: v.literal('queue'), delta: int }),
+  v.strictObject({ kind: v.literal('unitCost'), rarity: v.picklist(['common', 'rare', 'epic', 'legendary']), bp: bp }),
+  v.strictObject({ kind: v.literal('upkeep'), milliGoldPerSec: int }),
+  v.strictObject({ kind: v.literal('powerControl'), bp: pos }),
+  v.strictObject({ kind: v.literal('powerDamage'), bp: pos }),
+  v.strictObject({ kind: v.literal('lastStandDrill'), thresholdBp: bp, damageBp: nonNeg }),
 ]);
+
+/** The turret path (queue item 12 prototype; `src/content/raw/upgradePaths.ts`). */
+const TurretBranchSchema = v.strictObject({
+  id: v.pipe(v.string(), v.regex(/^[a-z_]+$/)),
+  vsTags: v.optional(v.array(TAG)),
+  vsModBp: v.optional(pos),
+  snare: v.optional(v.strictObject({ bp: bp, durationMs: pos, legendaryBp: bp })),
+  nameKey: key,
+  descKey: key,
+  visualId: v.optional(visual),
+});
+export const TurretPathsSchema = v.strictObject({
+  cost: v.pipe(v.array(pos), v.length(3)),
+  refitMs: nonNeg,
+  damageBp: pos,
+  attackSpeedBp: pos,
+  branches: v.tuple([TurretBranchSchema, TurretBranchSchema]),
+  sellRefundBp: bp,
+  rankNameKeys: v.tuple([key, key]),
+  rankDescKeys: v.tuple([key, key]),
+});
 const ResearchPickSchema = v.strictObject({
   id: v.pipe(v.string(), v.regex(/^[a-z]+(\.[a-zA-Z]+)?\.[a-z_]+$/, 'research ids look like "economy.granary" or "troops.infantry.mail"')),
   track: RESEARCH_TRACK,
@@ -989,6 +1029,8 @@ export const ContentSchema = v.strictObject({
   forts: v.record(id, FortSchema),
   skins: v.record(id, SkinSchema),
   research: ResearchSchema,
+  // Queue item 12 prototype: only the `upgradePaths` overlay carries it (`src/content/upgradePaths.ts`).
+  turretPaths: v.optional(TurretPathsSchema),
   rarities: RaritiesSchema,
   capsules: CapsulesSchema,
   arenas: ArenasSchema,
@@ -1340,9 +1382,28 @@ function checkResearch(issues: Issues, c: Content): void {
     const a = r.picks.find((q) => q !== p && q.track === p.track && q.group === p.group && q.rank === p.rank);
     if (a) issues.check(JSON.stringify(a.effects) !== JSON.stringify(p.effects), path, 'the two picks of a pair differ (A18.2 rule 3)');
   }
-  // A18.5.4: every rank-I price is 150 g in every track
-  for (const t of ['troops', 'defences', 'economy', 'command'] as const) issues.check(r.cost[t][0] === 150, `research.cost.${t}`, 'rank I costs 150 (A18.5.4)');
+  // A18.5.4: every rank-I price is 150 g in every track (125 g in War Council III, the item 12 overlay)
+  const rankOne = c.turretPaths !== undefined ? 125 : 150;
+  for (const t of ['troops', 'defences', 'economy', 'command'] as const) issues.check(r.cost[t][0] === rankOne, `research.cost.${t}`, `rank I costs ${rankOne} (A18.5.4)`);
+  checkTurretPaths(issues, c);
   issues.check(r.picks.length === 0 || r.unlockAt['1']?.[0] === 0, 'research.unlockAt', 'rank I opens from the start');
+}
+
+/**
+ * The turret path (queue item 12 prototype, addendum A.4): ranks cost more as they go, the first rank costs less than a
+ * Council rank I, and the two branches differ (Heavy Shot a type mod, Tar Shot a snare).
+ */
+function checkTurretPaths(issues: Issues, c: Content): void {
+  const p = c.turretPaths;
+  if (!p) return;
+  issues.check(p.cost.every((x, i) => i === 0 || x > (p.cost[i - 1] as number)), 'turretPaths.cost', 'each rank costs more than the one before');
+  issues.check((p.cost[0] ?? 0) < (c.research.cost.defences[0] ?? 0), 'turretPaths.cost', 'a turret rank I costs less than a Council rank I');
+  const [a, b] = p.branches;
+  issues.check(a.id !== b.id, 'turretPaths.branches', 'the two branches have their own ids');
+  for (const [i, x] of p.branches.entries()) {
+    const kinds = (x.vsTags && x.vsModBp ? 1 : 0) + (x.snare ? 1 : 0);
+    issues.check(kinds === 1, `turretPaths.branches.${i}`, 'a branch is a type mod (vsTags with vsModBp) or a snare, not both');
+  }
 }
 
 /**

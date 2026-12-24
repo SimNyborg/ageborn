@@ -285,6 +285,20 @@ export interface TurretState {
   state: 'building' | 'active' | 'selling' | 'replacing';
   readyTick: number;
   attack: AttackState;
+  /**
+   * The turret path (queue item 12 prototype): present only once the turret is ranked, hashed then. `rank` 1-3,
+   * `branch` the rank III choice (0 Heavy Shot, 1 Tar Shot, −1 none yet), `rankPaid` milli-gold for the Sell refund,
+   * `refitUntil` the tick its refit ends (no firing before it).
+   */
+  path?: TurretPathState;
+}
+
+/** A ranked turret's path state (queue item 12 prototype). */
+export interface TurretPathState {
+  rank: number;
+  branch: number;
+  rankPaid: number;
+  refitUntil: number;
 }
 
 export interface ProjectileState {
@@ -352,6 +366,8 @@ export interface SideState {
   callStrikeReadyTick: number;
   /** The shared Fort slot is recharged from this tick (A16.14.2: first at 0:20, then 25 s after each placement). */
   fortReadyTick: number;
+  /** Miracle (queue item 12 prototype): the window position of the age whose revive was used; present once used. */
+  miracleAge?: number;
 }
 
 /** The whole match state. Entities iterate in id order (DESIGN B3 Entities). */

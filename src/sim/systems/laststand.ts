@@ -11,6 +11,7 @@ import { emit } from '../events';
 import { distFromGate } from '../geometry';
 import { LAST_STAND_SOURCE_ID, ageOf, baseHpBp, type Ctx } from '../state';
 import { alive, unitRules } from '../units';
+import { lastStandDamageFor, lastStandThresholdFor } from '../paths';
 import { loadoutLevelBp } from './powers';
 
 /** `sourceCard` of Last Stand hits and kills. */
@@ -30,7 +31,8 @@ export function lastStandSystem(ctx: Ctx): void {
     const s = ctx.s.sides[side];
     if (s.lastStand === 'used') continue;
     const bp = baseHpBp(s);
-    if (s.lastStand === 'locked' && bp <= ls.thresholdBp) {
+    // Last Stand Drill (queue item 12 prototype) arms it earlier.
+    if (s.lastStand === 'locked' && bp <= (s.fx.path ? lastStandThresholdFor(s, ls.thresholdBp) : ls.thresholdBp)) {
       s.lastStand = 'armed';
       emit(ctx, { e: 'lastStandArmed', side });
     }
@@ -47,7 +49,7 @@ function fire(ctx: Ctx, side: Side): void {
   emit(ctx, { e: 'lastStandFire', side });
   const pBp = ctx.rules.pBp[ageOf(ctx, side)];
   const perP = Math.trunc((ls.damagePerP * 100 * pBp) / BP);
-  const dmg = Math.trunc((perP * loadoutLevelBp(ctx, side)) / BP);
+  const dmg = lastStandDamageFor(s, Math.trunc((perP * loadoutLevelBp(ctx, side)) / BP));
   for (const e of ctx.s.units) {
     // Last Stand never touches forts (A16.14.2).
     if (e.side === side || !alive(e) || e.fort) continue;

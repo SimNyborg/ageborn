@@ -11,6 +11,7 @@ import { BP, chanceBp } from '@/core';
 import { makeImpact } from '../damage';
 import { emit } from '../events';
 import { centreDist } from '../geometry';
+import type { ShotPath } from '../pathRules';
 import type { AttackRules, UnitRules } from '../rules';
 import { BASE_TARGET, NO_TARGET, type Ctx, type ProjectileRt } from '../state';
 import { alive, findUnit } from '../units';
@@ -52,6 +53,8 @@ export interface FireOpts {
   focusBp?: number;
   /** Rampage (A18.17.17): extra targets for the shot's area. */
   extraTargets?: number;
+  /** Turret paths and War Council III (queue item 12 prototype). */
+  path?: ShotPath;
   /** Spotting (A18.17.17): a shot at a marked enemy beyond the shooter's range (the event flag only). */
   spotted?: boolean;
 }
@@ -121,6 +124,7 @@ export function fireProjectile(ctx: Ctx, o: FireOpts): ProjectileRt {
   // Signatures drop 2 (A18.17.17): set only on the shots that use them, hashed then.
   if (o.focusBp !== undefined) p.focusBp = o.focusBp;
   if (o.extraTargets !== undefined && o.extraTargets > 0) p.extraTargets = o.extraTargets;
+  if (o.path !== undefined) p.path = o.path;
   ctx.s.nextId += 1;
   ctx.s.projectiles.push(p);
   emit(ctx, {
@@ -177,6 +181,7 @@ function collectProjectileImpact(ctx: Ctx, p: ProjectileRt): void {
   imp.vsTags = p.vsTags;
   imp.vsBp = p.vsBp;
   imp.srcCls = p.srcCls;
+  if (p.path !== undefined) imp.path = p.path;
   imp.turret = p.owner === 'turret' || p.tower;
   // Unit shots and called strikes may touch forts; turret and field-tower shots never (A16.14.2).
   imp.forts = p.owner === 'unit' && !p.tower;
