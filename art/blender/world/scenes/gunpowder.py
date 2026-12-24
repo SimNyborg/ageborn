@@ -1087,8 +1087,8 @@ def wp_far(st, P):
                                       trim=WP["cream"], dark=WP["dark"], hoist=trnd.random() < 0.5, outline=0.4)
         if k % 3 == 0 and win:
             wins.append(win)
-        if k in (2, 6, 9):
-            st.amb("emit", "fx.p.smoke", (x + w * 0.3, 486, zl + 44), rate=0.4, speed=8, scale=1.2, tint=0xE6E4DC, alpha=0.36, life=5200, drift=7)
+        if k == 6:                                       # the bakehouse's chimney (one thin wisp; three grey puffs read as stains)
+            st.amb("emit", "fx.p.smoke", (x + w * 0.3, 486, zl + 44), rate=0.3, speed=8, scale=0.8, tint=0xF2F0EA, alpha=0.24, life=4600, drift=7)
         x += w
         k += 1
     _, cwin = kit.church(pt, 560, 540, zl, 90, 40, 62, stone=WP["brick"], stone_dk=WP["brick_dk"], roof=WP["slate"], spire=WP["slate"], dark=WP["dark"])
@@ -1146,14 +1146,14 @@ def wp_far_paint(arr, f):
     off; every shadow bigger than a farm, crossing fields and buildings alike."""
     from world.scenes import skypaint
     return skypaint.ground_light(arr, f, shadows=[(260, -84, 820, 34), (1240, -86, 560, 36), (420, -176, 560, 18), (1160, -170, 520, 20)],
-                                 lights=[(760, -126, 1000, 40)], top=-196, bottom=-68, shade=0x34463A, sun=0xFFF0D0, ks=0.3, kl=0.18, seed=6)
+                                 lights=[(760, -126, 1000, 40)], top=-196, bottom=-68, shade=0x34463A, sun=0xFFF0D0, ks=0.36, kl=0.24, seed=6)
 
 
 def wp_mid_paint(arr, f):
     """The near bank under a cloud's shadow from the left edge past the mill (the mill darker against the lit sky), the
     right part of the bank in the sun."""
     from world.scenes import skypaint
-    return skypaint.ground_light(arr, f, shadows=[(300, 0, 1300, 0)], columns=True, ks=0.22, seed=7)
+    return skypaint.ground_light(arr, f, shadows=[(300, 0, 1300, 0)], columns=True, ks=0.26, seed=7)
 
 
 def _post_mill(pt, x, y, z, h, r):

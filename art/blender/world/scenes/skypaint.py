@@ -292,16 +292,30 @@ def heap(cx, base, w, h, peaks, seed=0, lean=0.05, body=0.34, r_top=0.09, r_bot=
 
 
 def paint_heap(sky, lobes, base, top, tones, height_k=0.65, lit_t=0.6, shade_t=0.2, under_t=-0.08, soft=0.04, flank=0.3, edge=0.06, v0=0.3,
-               feather=3.0):
+               feather=3.0, corner=0.3):
     """Paints `heap` lobes in order (the highest first, each lower one over the feet of those above), each a soft-cel
     sphere lit from the sky's sun, plus the cloud's height in it (its mass shades its lower part); the flat base cuts
-    them all. `edge` darkens each lobe's rim a touch where it lies over the one behind, so the turrets read."""
+    them all, and rounds up into the silhouette's two ends (`corner` x the cloud's height: a cumulus base is flat, its
+    corners are not). `edge` darkens each lobe's rim a touch where it lies over the one behind, so the turrets read."""
     lit, body, shade, under = (rgb(c) for c in tones)
     hgt = max(1.0, base - top)
     xs = [l[0] for l in lobes]
     cx, half = 0.5 * (min(xs) + max(xs)), max(1.0, 0.5 * (max(xs) - min(xs)))
     L = sky.sun
     yb = (base - sky.f["yTop"]) * sky.ppl
+    low = [(lx, r) for (lx, ly, r) in lobes if ly + r > base]
+    rc = corner * hgt if low else 0.0
+    xL = min(lx - r for lx, r in low) if low else 0.0
+    xR = max(lx + r for lx, r in low) if low else 0.0
+
+    def cut(xx):
+        """The base line under pixel columns `xx` (px): flat, a quarter circle of radius rc at each end."""
+        if rc <= 0.0:
+            return yb
+        X = xx / sky.ppl + sky.f["x0"]
+        s = np.clip(np.maximum(xL + rc - X, X - (xR - rc)) / rc, 0.0, 1.0)
+        return yb - rc * (1.0 - np.sqrt(1.0 - s * s)) * sky.ppl
+
     for (lx, ly, r) in lobes:
         px, py = sky.px(lx, ly)
         rp = r * sky.ppl
@@ -318,7 +332,7 @@ def paint_heap(sky, lobes, base, top, tones, height_k=0.65, lit_t=0.6, shade_t=0
         # crisp toward the sun, soft and wispy on the downwind flank (`feather` px at the far side)
         lx_rel = np.clip(((lx - cx) / half) * (-np.sign(L[0])), 0.0, 1.0)
         fe = 1.0 + feather * lx_rel
-        a = np.clip((1.0 - d) * rp / fe + 0.5 / fe, 0.0, 1.0) * np.clip(yb - yy + 0.5, 0.0, 1.0)
+        a = np.clip((1.0 - d) * rp / fe + 0.5 / fe, 0.0, 1.0) * np.clip(cut(xx) - yy + 0.5, 0.0, 1.0)
         if not a.any():
             continue
         nz = np.sqrt(np.clip(1.0 - dx * dx - dy * dy, 0.0, 1.0))

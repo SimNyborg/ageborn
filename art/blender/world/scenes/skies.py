@@ -41,11 +41,12 @@ def polder(arr, f):
         sp.paint_heap(sky, lobes, base, base - h, tones, edge=0.05)
         sp.base_band(sky, x, base, w * 0.96, max(4.0, h * 0.1), tones[3], tones[2], seed=seed)
     # C (middle distance, right): the heavier cloud with a dark belly, a shower forming under it, balancing the mill
+    # (the shower first, its top behind the cloud, so it falls from the base instead of starting under it)
+    sky.veil(1130, -308, -214, 190, 0x9AA6B2, alpha=0.2, slant=0.1, seed=13)
     lobes = sp.heap(1110, -300, 400, 158, peaks=[(-0.28, 1.0, 0.26), (0.22, 0.78, 0.24), (0.62, 0.5, 0.16)], seed=13, lean=0.07, r_top=0.12,
                     r_bot=0.22, density=0.62)
     sp.paint_heap(sky, lobes, -300, -458, (0xE8EBEC, 0xCCD4DB, 0xA4B0BD, 0x8A97A8), height_k=0.75, v0=0.4)
     sp.base_band(sky, 1110, -300, 390, 22, 0x86929F, 0x9CA8B6, seed=13)
-    sky.veil(1130, -296, -214, 190, 0x9AA6B2, alpha=0.2, slant=0.1, seed=13)
     # A (near, high: the desktop's tower over the mill), softer than B
     lobes = sp.heap(300, -356, 420, 212, peaks=[(-0.22, 1.0, 0.3), (0.32, 0.62, 0.22), (-0.66, 0.5, 0.18)], seed=14, lean=0.08, r_top=0.12,
                     r_bot=0.21, density=0.62)
