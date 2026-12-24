@@ -1102,8 +1102,10 @@ portrait showed. Below, every time says what it counts from.
 (`S/polish/j11/trace.mjs`): the main thread was busy for 1,768 ms, and 648 ms of it went to "Decode Image" (736
 slices). Every portrait, preview or full size, decoded its card's two 320 px stills on the main thread. So a preview
 costs nearly what a full size costs, and the previews were in about 2.0 s after the list mounted at desktop speed,
-however they were paced. The fix is the visuals' (`docs/requests/polish-portrait-still-decode.md`): SIG-ART decodes
-the stills off the main thread (its commit merges into polish for the combined re-proof below).
+however they were paced. The fix is the visuals' (`docs/requests/polish-portrait-still-decode.md`). SIG-ART's first
+answer, decoding the stills off the main thread, was tried below and does not ship: at 4x CPU it made REVIEW's case
+worse. SIG-ART builds the request's second option instead: a 48 px preview sheet, `portrait({ ..., preview: true })`,
+2 decodes in place of about 320. Switching the list's tiles to it is POLISH's follow-up.
 
 **The UI side's bound, before SIG-ART's decode** (e834bf4 against 9128ec4, the provider's bound alone). The game's
 Collection, 300 px/s to the end and back to the top (SIG-ART's script with the memory read after a forced collection,
@@ -1125,13 +1127,55 @@ heap of about 44 MB read before (`usedSize`) never saw the portraits.
 
 The way back draws again the full sizes the bound let go of, which costs some frames at 1280 x 720.
 
-**The combined re-proof** (SIG-ART's decode, `portrait-decode` d6fd8c7, merged onto 020ce88; `quiet.sh` at load
-0.3-1.8; `S/polish/tools/final_r3.sh`, log `S/polish/logs/j11-final-r3-d6fd.log`).
+**What ships: d36710d, without the decode, at CPU x1** (`quiet.sh`; logs `S/polish/logs/j11-final-r3-d6fd.log`
+for the opening, `j11-ship-x1.log` for the flings, `j11-scroll2-k.log` for the round trip above). The opening, from
+the Collection list's mount (`open2.mjs`, 844 x 390 on 3x, medians of 3 runs, load 0.3): first portrait 163 ms, every
+tile in view 214 ms, all 272 drawn 1,437 ms (171 at 1 s), 46 fps over the first 3 s, 10 frames over 50 ms. Flings and
+jumps (`coll.mjs`, the dev Collection; "glyph" frames show a tile without its art):
+
+| starting after the first portrait | 844 x 390, 3x | 1280 x 720, 2x |
+|---|---|---|
+| 0.3 s, 3000 px/s | no glyph frame, 27.2 fps | 9 frames with at most 4 tiles, 16.7 fps |
+| 0.3 s, a jump to the end | the view bare for 13 of 120 frames, all drawn within 2 s | 25 of 120 frames, all drawn within 2 s |
+| 1.6 s, 3000 px/s and a jump | none; 50.8 fps | none; 51.4 fps |
+| 2.6 s, 3000 px/s and a jump | none; 51.4 fps | none; 51.2 fps |
+| 2.6 s, 300 / 600 / 1500 px/s | none; 59.1 / 56.4 / 49.0 fps | 1500 px/s: none, 51.9 fps |
+
+The round trip at 300 px/s is the table above (e834bf4, the same code): no blank frame either way at either size.
+
+**A slow phone: REVIEW's case at 4x CPU** (the game's Collection at 844 x 390 on 3x under CDP's 4x CPU slowdown, 300
+px/s down from the moment the first portrait shows, then back; `scroll2.mjs` with `CPU_RATE=4 WAIT_MS=0`; log
+`S/polish/logs/j11-slow4b.log`, one run each, d36710d's first run in `j11-slow4.log`):
+
+| | R2 (a4d632b) | job 11 without the UI's bound (9128ec4) | d36710d (ships) |
+|---|---|---|---|
+| first portrait after the album tap | 4,289 ms (all 272 drawn by then) | 1,905 ms (16 drawn) | 1,845 ms (17 drawn) |
+| down: frame rate | 12.7 fps | 1.3 fps | 1.2 fps (first run 1.5) |
+| down: frames with a bare tile | 0 | 39 of 40, up to 24 tiles | 39 of 41, up to 24 tiles (first run 45 of 48) |
+| bare tiles left in the list at the end | 0 | 111 | 39 |
+| back: frame rate, bare frames | 12.9 fps, 0 | 8.3 fps, 0 | 7.0 fps, 0 |
+| strings after the round trip | 95.8 MB | 97.0 MB | 79.6 MB |
+
+So the UI's bound does not make a slow phone worse: the way down is the same as job 11 without it. The way back is
+1.3 fps slower, because it draws again the full sizes it let go of, and it holds 17 MB less. Job 11 as a whole does
+make this case worse than R2:
+- R2 drew every portrait before it showed the first, a 4.3 s wait, and then scrolled at about 13 fps with every tile
+  drawn;
+- job 11 shows the Collection 2.4 s sooner, but a scroll started at once meets about 1.3 fps and bare tiles for most
+  of the way down, while the previews are still being drawn.
+
+The preview sheet removes nearly all of that drawing, so the follow-up that switches the tiles to it is the fix.
+Without it, the list could start no far previews while it scrolls. That was not tried here.
+
+**SIG-ART's decode, tried and not shipping** (`portrait-decode` d6fd8c7, merged in scratch onto 020ce88; `quiet.sh`
+at load 0.3-1.8; `S/polish/tools/final_r3.sh`, log `S/polish/logs/j11-final-r3-d6fd.log`). At CPU x1 it brought every
+preview in about a second after the first portrait. At 4x CPU, SIG-ART measured REVIEW's case going from 22 frames with
+bare tiles to 98, up to 24 tiles, with 32 tiles still bare at the end of the list: each still needed three async steps.
 
 The opening, from the Collection list's mount (`S/polish/j11/open2.mjs`, 844 x 390 on 3x, CPU x1, medians of 3 runs;
 the earlier builds from the runs above, at a busier load):
 
-| | before job 11 (a4d632b) | job 11's report (c087362) | R3, before the decode (e834bf4) | final |
+| | before job 11 (a4d632b) | job 11's report (c087362) | R3, what ships (e834bf4) | with the decode |
 |---|---|---|---|---|
 | first portrait | 846 ms | 233 ms | 163 ms | 149 ms |
 | every tile in view drawn | 2,988 ms | 609 ms | 214 ms | 208 ms |
@@ -1140,31 +1184,29 @@ the earlier builds from the runs above, at a busier load):
 | frame rate over the first 3 s | 7.3 fps (longest frame 846 ms) | 51 fps | 46 fps | 56.7 fps |
 | frames over 50 ms | 20 | 6 | 10 | 1 |
 
-Flings and jumps on the final build (`coll.mjs`, the dev Collection; "glyph" frames show a tile without its art):
+Flings and jumps with the decode (`coll.mjs`, the dev Collection):
 
 | starting after the first portrait | 844 x 390, 3x | 1280 x 720, 2x |
 |---|---|---|
-| 0.3 s, 3000 px/s | no glyph frame, 49.7 fps (before the decode: up to 6 glyph frames at 11-15 fps) | 3 frames with at most 3 tiles, 45 fps (before: 20-24 frames, up to 32 tiles, 13-14 fps) |
+| 0.3 s, 3000 px/s | no glyph frame, 49.7 fps | 3 frames with at most 3 tiles, 45 fps |
 | 0.3 s, a jump to the end | the view bare for 15 of 120 frames, all drawn within 2 s | 25 of 120 frames, all drawn within 2 s |
 | 1.6 s, 3000 px/s and a jump | none; 54.4 fps | none; 54.1 fps |
 | 2.6 s, 3000 px/s and a jump | none; 54.1 fps | none; 55.3 fps |
 | 2.6 s, 300 / 600 / 1500 px/s | none; 59.5 / 59.1 / 55.8 fps | 1500 px/s: none, 56.4 fps |
 
-The game's Collection, 300 px/s to the end and back (`scroll2.mjs`; REVIEW's condition: no blank tile either way at
-either size):
+The game's Collection, 300 px/s to the end and back, with the decode (`scroll2.mjs`):
 
-| | 844 x 390, 3x: final | 844 x 390, 3x: the provider's bound alone | 1280 x 720, 2x: final | 1280 x 720, 2x: the provider's bound alone |
+| | 844 x 390, 3x: with the decode | 844 x 390, 3x: the provider's bound alone | 1280 x 720, 2x: with the decode | 1280 x 720, 2x: the provider's bound alone |
 |---|---|---|---|---|
 | blank frames, down / back | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
 | fps, down / back | 55.3 / 55.5 | 54.6 / 55.6 | 47.1 / 49.0 | 47.9 / 49.9 |
 | the provider's portraits after the round trip | 5.10 MB (476 dropped) | 23.99 MB (195 evicted) | 7.60 MB (408 dropped) | 23.97 MB (3 evicted) |
 | strings after the round trip (opening: 73.7 / 74.8 MB) | 78.49 MB | 97.16 MB | 80.76 MB | 94.37 MB |
 
-So every tile's preview is in about 1.2 s after the list mounts, about a second after the first portrait. Flings
-from 1.6 s and every reading speed meet art in every frame. A hard fling in the first half second meets previews at
-844 x 390 and, for 3 frames, 3 bare tiles at 1280 x 720. A jump to the end in that half second shows the far end
-bare for a quarter to half a second. The round trip leaves the portraits at the opening's level plus the view's
-full sizes, 18.7 MB (844) and 13.6 MB (1280) less than the provider's bound alone, at the same frame rate.
+With the decode at CPU x1, every tile's preview was in about 1.2 s after the list mounted. Flings from 1.6 s and every
+reading speed met art in every frame. A hard fling in the first half second met previews at 844 x 390, and 3 bare tiles
+for 3 frames at 1280 x 720. The round trip held 18.7 MB (844) and 13.6 MB (1280) less than the provider's bound alone,
+at the same frame rate.
 
 ### Item 2: the left cluster on notched iPhones, and one rule for the round labels (260b9bd)
 
