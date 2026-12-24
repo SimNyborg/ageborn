@@ -4096,8 +4096,16 @@ The orchestrator's job 11 (follow-ups for the release after R2). Report: `docs/a
   view later, with more long frames.
 - **Every portrait decodes its card's two 320 px stills on the main thread**: a preview costs nearly what a full size
   costs, and that bounds how soon a list's previews are in. A trace of the Collection's first 2.5 s: 648 ms of the
-  main thread's 1,768 ms busy went to decoding. The fix is the visuals' (`docs/requests/polish-portrait-still-decode.md`,
-  SIG-ART: decode off the main thread with `createImageBitmap`, or a preview sheet).
+  main thread's 1,768 ms busy went to decoding. The fix is the visuals' (`docs/requests/polish-portrait-still-decode.md`).
+  SIG-ART's off-thread decode was tried and does not ship: at 4x CPU it made a scroll right after opening worse. SIG-ART
+  builds a 48 px preview sheet (`portrait({ ..., preview: true })`), and switching the list's tiles to it is POLISH's
+  follow-up.
+- **A slow phone (4x CPU) shows the Collection sooner but scrolls it worse right after opening** (REVIEW's case):
+  - job 11 shows the first portrait 2.4 s sooner than R2 (1.8 against 4.3 s);
+  - a 300 px/s scroll started at once runs at about 1.3 fps, with bare tiles for most of the way down;
+  - R2, which drew every portrait before showing the first, scrolls at 13 fps;
+  - the UI's bound changes nothing on the way down.
+  The preview sheet is the fix (a list's previews then cost two decodes in all).
 - **The UI's portraits within byte bounds** (REVIEW's R3 S2, on SIG-ART's provider bound, e48d388):
   - the kit's caches are bounded by size: full sizes 8 MB, previews 4 MB apart, so a run of full sizes never pushes
     them out, and the latest of each picture 4 MB;
