@@ -275,18 +275,18 @@
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0002,
-   "mid.webp": 0.0,
+   "mid.webp": 0.0001,
    "thumb.webp": 0.0004
   },
   "sizes": {
    "back.webp": 10358,
-   "far.webp": 27466,
-   "layers.json": 2874,
-   "mid.webp": 47526,
+   "far.webp": 27168,
+   "layers.json": 2980,
+   "mid.webp": 45416,
    "props.webp": 13974,
-   "thumb.webp": 5842
+   "thumb.webp": 5928
   },
-  "total": 108040
+  "total": 105824
  },
  "medieval.misty_moor": {
   "rule": {

@@ -285,6 +285,7 @@ screens. The stones are still rounded rectangles at close range (crisper than be
 | Round | Scene | Commit message |
 |---|---|---|
 | 1 and 1b | Castle Hills (`medieval.classic`) | Art: item 56, Castle Hills: REVIEW round 1 fixes |
+| 1 | Harbour Town (`medieval.harbour_town`) | Art: item 56, Harbour Town: REVIEW round 1 fixes |
 
 ### Castle Hills, REVIEW round 1 and 1b
 
@@ -323,3 +324,33 @@ stair turret has a conical cap. The far downs have shoulder hills and saddle kno
 
 **What is missing.** The crag is stylised: at far scale its runs still read a little as panels. The church light and
 two castle window lights were removed to keep `layers.json` under budget.
+
+### Harbour Town, REVIEW round 1
+
+1. **Islands.** Two builds in place of one: `_ht_cliff_isle` (x 1110) is the higher island, its grassy back falling
+   toward the harbour and a rock cliff facing the open sea, with beds dipping left, joints, a wet dark band at the
+   waterline and low ledges stepping out into the water (nothing undercut). Surf breaks at the cliff's foot and beyond
+   the seaward end; the lee toward the harbour is a smooth pale band. `_ht_skerry` (x 1296, moved into view at phone R)
+   is a low skerry of four rock humps with a wet shaded foot and surf on its seaward end.
+2. **Harbour light.** `kit.stone_lighthouse` with its bands is gone. `_ht_harbour_light` is a squat round tower in the
+   mole's stone: a battered base, a string course, corbels under a crenellated parapet, a door at the foot, two slits
+   off the axis, and an iron cresset on a post with a fire in it and smoke leaning with the wind (`drift` 14).
+3. **Lids.** (a) The crane house has a hipped roof (ridge and two slope values), the jib leaving under its right hip.
+   (b) The pale yellow quay house (the tavern) has a hipped tile roof from `roof3` with courses, a dark eave and a
+   ridge, square to the quay like its neighbours (turning it alone tripped the row lint). (c) The hill town has fewer,
+   bigger houses (32-46 lu wide), all turned 16 degrees alike with their long sides to the street, crisp walls and
+   `roof3` gable roofs whose right gable end shows its pitch in a second value, in three terraced streets.
+4. **Net.** The solid board is replaced by a net hung over a pole rail on four poles: thin threads you see the shingle
+   through, sagging in a loop between each pair of poles, with a line of corks along its foot.
+
+**Nits.** The windmill's round body is faceted toward the sun (`sun=True`), so its shaded side is a step darker. The
+mole curves out toward the light (the light moved back to y 468) in crisp blocks: a pale walk, a darker face with
+joints. The stall's catch is laid out unevenly (herring, cod, a flatfish) with two baskets at the counter's ends. The
+church terrace is crisp coursed stone with a darker face and square corners. The market belfry is crisp and square,
+with two slits off the axis in place of the single window.
+
+**Budget.** Total 103.3 KB of 110 KB; `layers.json` 2980 B; mid colour rule 0.01%. backdropFit and backdropScenes
+51/51.
+
+**What is missing.** At far scale the cliff island's grassy back reads as a smooth ramp; the tavern's hips are narrow,
+so its front plane still dominates at 1x.
