@@ -347,14 +347,14 @@
    "thumb.webp": 0.0001
   },
   "sizes": {
-   "back.webp": 8046,
-   "far.webp": 37688,
-   "layers.json": 2116,
-   "mid.webp": 49082,
+   "back.webp": 13854,
+   "far.webp": 33104,
+   "layers.json": 2170,
+   "mid.webp": 44126,
    "props.webp": 5760,
-   "thumb.webp": 6994
+   "thumb.webp": 5692
   },
-  "total": 109686
+  "total": 104706
  },
  "stone.classic": {
   "rule": {

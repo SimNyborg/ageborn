@@ -758,8 +758,9 @@ class _DaForm:
     outward from the plan's edge, then the talus apron falling to the base over `talus` lu. `gullies`: (x, half width,
     depth) V-clefts cut into the edge. `tilt`: the top's slope along x (lu per lu)."""
 
-    def __init__(self, x, y, base, rx, ry, top, seed, cliff=0.56, batter=5.0, talus=None, tilt=0.0, gullies=(), plan=None):
+    def __init__(self, x, y, base, rx, ry, top, seed, cliff=0.56, batter=5.0, talus=None, tilt=0.0, gullies=(), plan=None, dome=0.0, dome_r=30.0):
         self.x, self.y, self.base, self.top, self.seed = x, y, base, top, seed
+        self.dome, self.dome_r = dome, dome_r            # (a karst tower's rounded crown: the top rises `dome` lu inward)
         self.plan = plan or _angular_plan(rx, ry, seed)
         self.cliff, self.batter, self.tilt, self.gullies = cliff, batter, tilt, gullies
         self.talus = talus if talus is not None else max(14.0, top * 0.5)
@@ -779,6 +780,8 @@ class _DaForm:
         top = self.base + self.top + self.tilt * (x - self.x) + 1.4 * _da_noise(x, self.seed)
         ht = self.base + self.top * (1.0 - self.cliff)
         if d <= 0.0:
+            if self.dome:
+                top += self.dome * math.sqrt(min(1.0, -d / self.dome_r))
             return top, 0
         if d <= self.batter:
             return top - (top - ht) * (d / self.batter) ** 0.9, 1
@@ -1295,35 +1298,140 @@ MR = dict(
     fall2=0xBCC6C2, thatch=0x7A6A4A, thatch_dk=0x5E5038, bamboo=0xA49A74, wood=0x6E5A46, wood_dk=0x564636, palm=0x5E7E4A, palm_dk=0x4A6A3E,
     trunk=0x6E5E4C, rope=0x8A7A5E, lamp=0x4A4440, dark=0x2E302C,
 )
-MR_SKY = {"top": "#9AAAAA", "bottom": "#D8DCD4", "horizon": "#E2E4DE", "cloudTint": "#E6E8E4", "celestial": "sun",
-          "sunAt": [300, -520, 40], "clouds": 0.9, "smog": 0.2}
+# item 56: the sky is painted (mr_sky): no sun disc in the monsoon
+MR_SKY = {"top": "#9AAAAA", "bottom": "#D8DCD4", "horizon": "#E2E4DE", "cloudTint": "#E6E8E4", "celestial": "none",
+          "clouds": 0.0, "smog": 0.2}
 MR_FAR_E = math.radians(8.0)
 MR_MID_E = math.radians(12.0)
-MR_FALL = (420.0, 560.0, 230.0, 168.0)     # the great waterfall (far): x, depth, lip z, drop
-MR_FALL2 = (1170.0, 600.0, 190.0, 124.0)   # the second fall (far)
+MR_FALL = (420.0, 622.0, 180.0, 122.0)     # the great waterfall (far): x, depth, lip z, drop (item 56: from a cave at the
+MR_FALL2 = (1170.0, 640.0, 176.0, 110.0)   # back of the cleft between the two karst towers); the second fall (far)
 MR_RIVER_Y = 116.0                         # the river along the mid strip (its centre, depth)
 MR_BOAT_Y = -64.0                          # the patrol boat's waterline (mid, screen lu)
 MR_FOG_FAR = -120.0
 MR_FOG_MID = -74.0
 
 
+# item 56 (the audit: "the canopy is identical puffs", "the rope bridge hangs in the sky", "the waterfall springs from a
+# flat top"): the far jungle is one height field. Limestone karst towers (the Desert's landform engine with a rounded
+# crown, sheer grey faces, almost no talus) rise from rolling jungle; the canopy is crowns grown on that ground as bumps
+# of their own sizes and tones (emergent giants standing over the rest, gaps of dark understorey between groups), so it
+# reads as a forest roof, not a heap of balls. The great fall pours from a cave at the back of the cleft between two
+# towers, and the rope bridge spans the cleft from tower top to tower top. Mist bands are painted in the far strip's hook.
+class _MrCrowns:
+    """Tree crowns over a ground: jittered centres `spacing` apart, each a dome of its own radius and height and a tone
+    (0-3); a few emergents twice the size; holes where a slow noise is low (the understorey shows)."""
+
+    def __init__(self, x0, x1, y0, y1, spacing, seed, emergent=0.05):
+        rnd = random.Random(seed)
+        self.s = spacing
+        self.cells = {}
+        y = y0
+        while y <= y1:
+            x = x0
+            while x <= x1:
+                cx, cy = x + rnd.uniform(-0.45, 0.45) * spacing, y + rnd.uniform(-0.45, 0.45) * spacing
+                gapn = math.sin(cx * 0.013 + 1.3) + math.sin(cx * 0.031 + cy * 0.02 + 4.0) * 0.7
+                if gapn > -1.1 or rnd.random() < 0.3:
+                    big = rnd.random() < emergent
+                    r = spacing * rnd.uniform(0.62, 0.95) * (1.9 if big else 1.0)
+                    h = r * rnd.uniform(0.3, 0.44) + (8.0 if big else 0.0)
+                    # (tones in stands: a slow noise picks the stand's tone, one crown in five its own)
+                    sn = math.sin(cx * 0.021 + cy * 0.013 + 0.7) + math.sin(cx * 0.0083 - cy * 0.031 + 2.2)
+                    tone = (0 if sn > 0.6 else 1 if sn < -0.6 else 3) if rnd.random() < 0.8 else rnd.choice((0, 1, 2, 3))
+                    if big:
+                        tone = 2
+                    self.cells.setdefault((int(cx // spacing), int(cy // spacing)), []).append((cx, cy, r, h, tone))
+                x += spacing
+            y += spacing * 0.8
+
+    def at(self, x, y):
+        i, j = int(x // self.s), int(y // self.s)
+        best, tone = 0.0, -1
+        for di in (-2, -1, 0, 1, 2):
+            for dj in (-2, -1, 0, 1, 2):
+                for (cx, cy, r, h, t) in self.cells.get((i + di, j + dj), ()):
+                    q = 1.0 - ((x - cx) ** 2 + (y - cy) ** 2) / (r * r)
+                    if q > 0:
+                        b = h * math.sqrt(q)
+                        if b > best:
+                            best, tone = b, t
+        return best, tone
+
+
+class _MrField(_DaField):
+    """The far jungle: ground and karst towers (`_DaField`), crowns grown on everything but the sheer faces.
+    zone: 0-3 a crown's tone, 4 the understorey, 5 rock face, 6 the plunge pools' gravel."""
+
+    def __init__(self, ground, forms, crowns):
+        super().__init__(ground, forms)
+        self.crowns, self.memo2 = crowns, {}
+
+    def eval2(self, x, y):
+        key = (round(x, 3), round(y, 3))
+        hit = self.memo2.get(key)
+        if hit is None:
+            z, zone = self.eval(x, y)
+            if zone == 1:
+                hit = (z, 5)
+            else:
+                b, t = self.crowns.at(x, y)
+                if zone == 0:
+                    b *= 0.8
+                hit = (z + b, t if b > 0.6 else 4)
+            self.memo2[key] = hit
+        return hit
+
+    def z(self, x, y):
+        return self.eval2(x, y)[0]
+
+    def zone(self, x, y):
+        return self.eval2(x, y)[1]
+
+
+def _mr_ground(x, y):
+    """The jungle's rolling ground: the river bank low at the front, rising into ridges behind, a dip where each fall's
+    stream runs down to the river."""
+    k = max(0.0, min(1.0, (y - 450.0) / 230.0))
+    z = 36.0 + k * k * (110.0 + 40.0 * _da_noise(x * 0.45, 61) + 10.0 * _da_noise(x * 0.9 + y * 0.3, 62))
+    for fx in (MR_FALL[0], MR_FALL2[0]):
+        z -= 14.0 * k * math.exp(-((x - fx) / 34.0) ** 2)
+    return z
+
+
+# the karst: the two towers either side of the great fall's cleft (their tops level with the bridge's posts), the cleft's
+# back wall the fall pours from, a terraced spur for the temple, the second fall's tower and others standing alone
+MR_KARST = (
+    dict(x=364, y=584, rx=40, ry=30, top=200, seed=81, dome=10, dome_r=20, plan=((-38, -26), (-6, -30), (34, -24), (40, 6), (30, 30), (-10, 32), (-42, 14))),
+    dict(x=480, y=588, rx=44, ry=32, top=200, seed=82, dome=12, dome_r=22, plan=((-42, -22), (-4, -30), (36, -26), (46, 4), (28, 32), (-14, 34), (-44, 10))),
+    dict(x=422, y=646, rx=70, ry=40, top=172, seed=83, dome=8, dome_r=30, plan=((-70, -32), (-20, -38), (24, -38), (72, -30), (80, 10), (30, 40), (-40, 40), (-80, 6))),
+    dict(x=1170, y=672, rx=70, ry=44, top=170, seed=85, dome=18, dome_r=30, plan=((-66, -42), (-16, -48), (30, -46), (70, -30), (74, 14), (20, 44), (-48, 40), (-78, 2))),
+    dict(x=40, y=660, rx=46, ry=34, top=236, seed=86, dome=16, dome_r=24),
+    dict(x=-150, y=690, rx=36, ry=28, top=190, seed=87, dome=12, dome_r=18),
+    dict(x=930, y=676, rx=34, ry=26, top=150, seed=88, dome=10, dome_r=16),
+    dict(x=1400, y=670, rx=44, ry=32, top=210, seed=89, dome=14, dome_r=22),
+)
+
+
+def _mr_forms(specs, base):
+    return [_DaForm(s["x"], s["y"], base, s["rx"], s["ry"], s["top"], s["seed"], cliff=0.9, batter=4.0, talus=10.0,
+                    plan=[(px, py) for px, py in s["plan"]] if "plan" in s else None, dome=s.get("dome", 0.0), dome_r=s.get("dome_r", 30.0))
+            for s in specs]
+
+
 def mr_back(st, P):
-    """Misty jungle ridges, layer behind layer (lowest under the moons' place)."""
+    """Misty jungle ridges, layer behind layer, with limestone karst towers rising out of them in two groups (sheer grey
+    faces under rounded jungle crowns, each its own plan and height; lowest under the moons' place)."""
     hz = lambda c, t: mixc(c, P["skyBottom"], t)  # noqa: E731
     ridge(st, hz(MR["jungle_dk"], 0.6), -300, 1500, -40, 190, 1500, 23, lumps=10, jag=0.12, peaks=False)
-    # (job 5: limestone karst towers rise out of the misty ridges in two groups, sheer grey sides under green caps, a gap
-    # between them; the near ridge in front of their feet)
     pt = Parts()
-    gk, gk2, gkc = pt.g(hz(MR["rock"], 0.46), outline=0.0), pt.g(hz(MR["rock_dk"], 0.46), outline=0.0), pt.g(hz(MR["jungle"], 0.5), outline=0.0)
-    rk = random.Random(19)
-    for k, (x, rx, h) in enumerate(((-150, 50, 250), (-86, 36, 196), (30, 58, 290), (100, 40, 214), (1080, 46, 236), (1150, 62, 300), (1240, 38, 200),
-                                    (1420, 52, 254))):
-        z0 = -40
-        (gk if k % 2 else gk2).blob((x, 1440, z0 + h / 2), (rx, rx * 0.7, h / 2), p=2.1, cuts=3, taper=(0.62, 1.0))
-        for j in range(4):           # the jungle clinging to its crown and ledges
-            t = 0.62 + j * 0.11
-            kit.round_bush(gkc, x + rk.uniform(-0.5, 0.5) * rx * (1.2 - t), 1428, rx * rk.uniform(0.26, 0.36), seed=1900 + k * 10 + j,
-                           z=z0 + h * t, flat=0.8)
+    specs = (dict(x=-150, y=1440, rx=40, ry=30, top=250, seed=91, dome=18, dome_r=22), dict(x=-80, y=1450, rx=28, ry=22, top=196, seed=92, dome=12, dome_r=14),
+             dict(x=40, y=1430, rx=48, ry=34, top=292, seed=93, dome=22, dome_r=26), dict(x=118, y=1440, rx=30, ry=24, top=214, seed=94, dome=14, dome_r=16),
+             dict(x=1080, y=1440, rx=36, ry=28, top=236, seed=95, dome=16, dome_r=20), dict(x=1160, y=1430, rx=50, ry=36, top=300, seed=96, dome=22, dome_r=28),
+             dict(x=1250, y=1450, rx=28, ry=22, top=200, seed=97, dome=12, dome_r=14), dict(x=1420, y=1440, rx=42, ry=30, top=254, seed=98, dome=16, dome_r=22))
+    field = _DaField(lambda x, y: -60.0, _mr_forms(specs, -40.0))
+    groups = (pt.g(hz(MR["jungle"], 0.5), outline=0.0), pt.g(hz(MR["rock"], 0.46), outline=0.0), pt.g(hz(MR["jungle_dk"], 0.5), outline=0.0),
+              pt.g(hz(MR["jungle_dk"], 0.55), outline=0.0))
+    kit.terrain_split(groups, -230, 1500, 1380, 1500, field.z, field.zone, step_x=3.0, step_y=3.0, skirt=30.0)
     pt.flush(st)
     ridge(st, hz(MR["jungle"], 0.5), -300, 1500, -40, 150, 1360, 29, lumps=13, jag=0.1, peaks=False)
 
@@ -1347,54 +1455,22 @@ def _falls(pt, st, fall, rnd, width=5):
         gf2.blob((fx - 10 + k * 10, fy - 22, fz - drop + 12 + k % 2 * 4), (rnd.uniform(9, 13), 6, rnd.uniform(6, 8)), p=2.0, cuts=3)
 
 
-def _canopy(gs, x, y, z, rx, ry, h, n, rnd, p=2.2, r=(12, 22)):
-    """Dense jungle canopy over a hill's camera face: round crowns packed on its surface (front points of the
-    hill's superellipsoid), smaller toward the crest."""
-    for k in range(n):
-        u = rnd.uniform(-0.96, 0.96)
-        v = rnd.uniform(0.04, 0.97) ** 0.8
-        q = 1 - abs(u) ** p - v ** p
-        if q <= 0.02:
-            continue
-        rc = rnd.uniform(*r) * (1.0 - 0.35 * v)
-        py = y - ry * q ** (1 / p) * 0.9
-        kit.round_bush(gs[k % len(gs)], x + u * rx, py, rc, seed=7000 + k + int(x), z=z + v * h - rc * 0.35, flat=0.86)
-
-
 def mr_far(st, P):
     pt = Parts()
     rnd = random.Random(151)
-    # 1. the jungle walls: steep slopes either side of the gorges, under a dense canopy of round crowns
-    gf2 = pt.g(MR["jungle_dk"], outline=0.0)
-    gc = [pt.g(MR["jungle"], outline=0.3), pt.g(MR["jungle_dk"], outline=0.3), pt.g(MR["jungle_lt"], outline=0.3), pt.g(MR["moss"], outline=0.3)]
-    for x, y, rx, h, seed, n in ((40, 640, 300, 250, 3, 170), (820, 660, 340, 236, 4, 170), (1400, 650, 260, 230, 5, 140), (240, 560, 160, 210, 6, 110),
-                                 (620, 570, 180, 204, 7, 110), (1000, 590, 150, 180, 8, 90), (1320, 580, 150, 196, 9, 90)):
-        kit.hill(gf2, x, y, -20, rx, 100, h, seed=seed, jag=0.08, p=2.2)
-        _canopy(gc, x, y, -20, rx, 100, h, n, rnd)
-    gr, gr2 = pt.g(MR["rock"], outline=0.4), pt.g(MR["rock_dk"], outline=0.4)
-    gm, gvn = pt.g(MR["moss"], outline=0.3), pt.g(MR["jungle_dk"], outline=0.0)
+    # 1. the jungle and the karst, one ground with its canopy grown on it
+    crowns = _MrCrowns(-360, 1600, 430, 780, 15.0, seed=153, emergent=0.06)
+    field = _MrField(_mr_ground, _mr_forms(MR_KARST, 30.0), crowns)
+    groups = (pt.g(MR["jungle"], outline=0.0, highlight=False), pt.g(MR["jungle_dk"], outline=0.0, highlight=False),
+              pt.g(MR["jungle_lt"], outline=0.0, highlight=False), pt.g(mixc(MR["moss"], MR["jungle"], 0.4), outline=0.0, highlight=False),
+              pt.g(mixc(MR["jungle_dk"], MR["dark"], 0.35), outline=0.0, highlight=False), pt.g(MR["rock"], outline=0.0), pt.g(MR["mud"], outline=0.0))
+    kit.terrain_split(groups, -340, 1580, 440, 780, field.z, field.zone, step_x=3.0, step_y=3.0, skirt=40.0)
+    G = kit.Ground(*groups)
     for fall in (MR_FALL, MR_FALL2):
         fx, fy, fz, drop = fall
         k_ = drop / 168
-        for side in (-1, 1):
-            # a cliff either side of the fall: lumpy dark rock walls stepping back, moss on the ledges, vines
-            # hanging down, the canopy closing over the top
-            for j, (dx, w, hf, dyy) in enumerate(((30, 26, 1.0, 0), (52, 24, 0.84, 8), (72, 22, 0.66, 14))):
-                h = (drop + 16) * hf
-                rock(gr2 if (j + (side > 0)) % 2 else gr, (fx + side * dx * k_, fy + dyy, fz - drop - 8 + h / 2), (w * k_, 18, h / 2), seed=int(fx) + j * 7 + side,
-                     jag=0.1, p=3.4, cuts=5)
-            for j in range(6):
-                zz = fz - drop * (0.12 + j * 0.15)
-                kit.round_bush(gm, fx + side * (24 + (j % 3) * 14) * k_, fy - 18, 5 * k_ + 3, seed=int(fx) + 40 + j + side, z=zz, flat=0.75)
-            for j in range(5):
-                vx = fx + side * (18 + j * 9) * k_
-                gvn.capsule((vx, fy - 19, fz - 2 - j * 3), (vx + side * 1.5, fy - 19, fz - 26 - j * 7), 0.7)
-            for j in range(4):
-                kit.round_bush(pt.g(MR["jungle"], outline=0.3), fx + side * (26 + j * 14) * k_, fy - 4, rnd.uniform(9, 13), seed=int(fx) + 80 + j + side,
-                               z=fz - 6 + j * 2, flat=0.86)
         _falls(pt, st, fall, rnd)
-        # (job 6) a karst spring: the river comes out of a cave in the limestone face and pours over its sill (it fell
-        # from a flat top with nothing above it); the cave's arch stands over the lip
+        # a karst spring: the river comes out of a cave in the limestone face and pours over its sill
         gcv = pt.g(MR["dark"], outline=0.0, highlight=False)
         cw, ch_ = 13 * k_ + 4, 16 * k_ + 4
         gcv.slab([(fx - cw, fz - 1), (fx + cw, fz - 1), (fx + cw, fz + ch_ * 0.5)]
@@ -1402,49 +1478,132 @@ def mr_far(st, P):
                  + [(fx - cw, fz + ch_ * 0.5)], fy - 18.6, 1.2)
         pt.g(MR["water"], finish="gloss", outline=0.3).blob((fx, fy - 20.4, fz + 1.4), (cw * 0.86, 3.2, 2.0), p=2.6, cuts=2)
         kit.note_fall((fx, fy, fz), (fx, fy, fz + ch_))
-    # 2. the rope bridge (the signature) across the gorge above the great fall: plank deck sagging between two
-    # pairs of posts on the cliff tops, rope rails and hangers
-    # (job 6: from cliff top to cliff top over the fall's notch, its posts on the rock; it ran from the karst to a lone post
-    # standing on nothing above the canopy)
+        # vines hanging from the cave's brow (uneven lengths)
+        gvn = pt.g(MR["jungle_dk"], outline=0.0)
+        for j in range(5):
+            vx = fx - cw + j * cw * 0.5 + rnd.uniform(-1.5, 1.5)
+            gvn.capsule((vx, fy - 19.4, fz + ch_ + 2), (vx + rnd.uniform(-1, 1), fy - 19.4, fz + ch_ - rnd.uniform(8, 22)), 0.6)
+        # the stream from the plunge pool down to the river, in its own gully
+        gst = pt.g(mixc(MR["water"], MR["jungle_dk"], 0.3), outline=0.0, highlight=False)
+        y0 = fy - 30
+        prev = None
+        for j in range(12):
+            yy = y0 - j * (y0 - 444) / 11
+            xx = fx + 6 * math.sin(j * 0.9)
+            zz = G.at(xx, yy, fz - drop) + 0.6
+            if prev is not None:
+                gst.capsule(prev, (xx, yy, zz - 0.8), 2.2 * k_ + 1.0, 2.2 * k_ + 1.0)
+            prev = (xx, yy, zz)
+    # 2. the rope bridge (the signature) across the cleft in front of the great fall, from tower top to tower top: a plank
+    # deck sagging between two pairs of posts on small plank platforms, rope rails and hangers
     fx, fy, fz, drop = MR_FALL
-    x0, x1, zb, sag = fx - 44, fx + 44, fz + 22, 9
+    x0, x1, by_ = fx - 40, fx + 40, fy - 44
+    za, zb_ = G.at(x0 - 6, by_, 230.0), G.at(x1 + 6, by_, 230.0)
+    zdeck = min(za, zb_) + 6
+    sag = 8
     gwd, grp = pt.g(MR["wood"], outline=0.3), pt.g(MR["rope"], outline=0.0, highlight=False)
+    for (xp, zp, sx) in ((x0, za, -1), (x1, zb_, 1)):
+        box(gwd, (xp + sx * 7, by_, zp + 1.0), (11, 10, 1.0), p=6, cuts=1)                       # the platform
+        for dy in (-7, 7):
+            gwd.capsule((xp, by_ + dy, zp - 2), (xp, by_ + dy, zdeck + 16), 1.5)
     deck = []
     for k in range(13):
         t = k / 12
         x = x0 + (x1 - x0) * t
-        z = zb - sag * (1 - (2 * t - 1) ** 2)
-        deck.append((x, fy - 30, z))
-        box(gwd, (x, fy - 30, z), (3.4, 6, 0.9), p=6, cuts=1)
-    for dz, dy in ((12, -6.4), (12, 6.4)):
+        z = zdeck - sag * (1 - (2 * t - 1) ** 2)
+        deck.append((x, by_, z))
+        box(gwd, (x, by_, z), (3.0, 6, 0.9), p=6, cuts=1)
+    for dz, dy in ((11, -6.4), (11, 6.4)):
         for (a, b) in zip(deck, deck[1:]):
             grp.capsule((a[0], a[1] + dy, a[2] + dz), (b[0], b[1] + dy, b[2] + dz), 0.6)
     for k in range(0, 13, 2):
-        grp.capsule((deck[k][0], deck[k][1] - 6.4, deck[k][2]), (deck[k][0], deck[k][1] - 6.4, deck[k][2] + 12), 0.4)
-    for x in (x0, x1):
-        for dy in (-7, 7):
-            gwd.capsule((x, fy - 30 + dy, fz + 6), (x, fy - 30 + dy, zb + 18), 1.6)
-    # 3. the temple ruin on the cliff right of the falls: stepped stone terraces with a shrine, vines, a fire
-    tx, ty, tz = 640.0, 520.0, 168.0
+        grp.capsule((deck[k][0], deck[k][1] - 6.4, deck[k][2]), (deck[k][0], deck[k][1] - 6.4, deck[k][2] + 11), 0.4)
+    st.mark("rope bridge", "landmark", (x0 - 10, by_ - 8, zdeck - 30), (x1 + 10, by_ + 8, zdeck + 16))
+    # 3. the temple ruin on the karst spur right of the falls: stepped stone terraces with a shrine, vines, a fire
+    tx, ty = 652.0, 604.0
+    tz = min(G.at(tx + dx, ty + dy, 90.0) for dx in (-50, 0, 50) for dy in (-30, 30)) - 2.0
     gt, gt2 = pt.g(MR["temple"], outline=0.5), pt.g(MR["temple_dk"], outline=0.4)
-    for k in range(5):
-        box(gt if k % 2 else gt2, (tx, ty, tz + 8 + k * 14), (74 - k * 13, 44 - k * 7, 8), p=8, cuts=1)
-    box(gt, (tx, ty, tz + 86), (16, 13, 12), p=8, cuts=1)
-    pt.g(MR["dark"], outline=0.0, highlight=False).slab([(tx - 4, tz + 74), (tx + 4, tz + 74), (tx + 4, tz + 88), (tx - 4, tz + 88)], ty - 13.6, 0.6)
-    gtv = pt.g(MR["jungle_lt"], outline=0.2)
-    for k in range(10):
-        a = rnd.uniform(0, math.pi)
-        kit.round_bush(gtv, tx + math.cos(a) * 64, ty - 24, rnd.uniform(5, 9), seed=700 + k, z=tz + rnd.uniform(4, 40), flat=0.8)
-    st.light((tx, ty - 15, tz + 80), 5)
-    st.amb("emit", "bd.puff", (tx, ty - 6, tz + 104), rate=0.3, speed=6, scale=0.7, tint=0xE6E8E2, alpha=0.3, life=3400, drift=4)
-    # 4. the canopy: round jungle trees and palms over the slopes, the river at the gorges' feet
+    for k in range(4):
+        box(gt if k % 2 else gt2, (tx, ty, tz + 8 + k * 13), (60 - k * 12, 36 - k * 6, 7.5), p=8, cuts=1)
+    box(gt, (tx, ty, tz + 66), (14, 12, 11), p=8, cuts=1)
+    pt.g(MR["dark"], outline=0.0, highlight=False).slab([(tx - 4, tz + 56), (tx + 4, tz + 56), (tx + 4, tz + 68), (tx - 4, tz + 68)], ty - 12.6, 0.6)
+    gtv = pt.g(MR["jungle_dk"], outline=0.0)                  # creepers hanging over the terraces' fronts
+    for k in range(9):
+        lvl = k % 4
+        vx = tx + rnd.uniform(-1, 1) * (52 - lvl * 12)
+        vz = tz + 15 + lvl * 13
+        gtv.capsule((vx, ty - 37 + lvl * 6, vz), (vx + rnd.uniform(-1, 1), ty - 37 + lvl * 6, vz - rnd.uniform(6, 14)), 0.9, 0.5)
+    st.light((tx, ty - 14, tz + 62), 5)
+    st.amb("emit", "bd.puff", (tx, ty - 6, tz + 84), rate=0.3, speed=6, scale=0.7, tint=0xE6E8E2, alpha=0.3, life=3400, drift=4)
+    # 4. palms in groups along the bank and the river at the jungle's foot
     gtr = pt.g(MR["trunk"], outline=0.0)
     gp, gp2 = pt.g(MR["palm"], outline=0.3), pt.g(MR["palm_dk"], outline=0.3)
-    for i in range(16):
-        x = rnd.uniform(-240, 1440)
-        kit.palm(gp, gp2, gtr, x, rnd.uniform(400, 430), rnd.uniform(40, 60), lean=rnd.uniform(-0.3, 0.3), seed=900 + i, z=36, r=0.5)
-    box(pt.g(MR["water"], finish="gloss", outline=0.0), (600, 420, 30), (1100, 80, 3), p=6, cuts=2)
+    i = 0
+    for (cx, n) in ((-170, 3), (150, 2), (560, 3), (860, 2), (1300, 3)):
+        for k in range(n):
+            x, y = cx + rnd.uniform(-34, 34), rnd.uniform(452, 476)
+            kit.palm(gp, gp2, gtr, x, y, rnd.uniform(40, 62), lean=rnd.uniform(-0.3, 0.3), seed=900 + i, z=G.at(x, y, 36.0) - 1.0, r=0.5)
+            i += 1
+    box(pt.g(MR["water"], finish="gloss", outline=0.0), (600, 410, 30), (1100, 70, 3), p=6, cuts=2)
     pt.flush(st)
+
+
+def mr_far_paint(arr, f, depth, normals):
+    """The monsoon light: a soft, high, grey light from the left on every crown and face, mist lying in bands along the
+    valleys and between the ridges (thicker low down and farther back, torn along x), a darker rain-shadow over the
+    right."""
+    import numpy as np
+    from world.scenes import skypaint
+    out = skypaint.sun_shade(arr, normals, sun=(-0.6, -0.1, 0.75), lit=0xF2F4EA, shade=0x2E3A34, kl=0.05, ks=0.3, t_shade=0.2)
+    X, Y, Z, W = depth[..., 0], depth[..., 1], depth[..., 2], depth[..., 3]
+    tear = 0.55 + 0.45 * np.sin(X * 0.011 + 0.6) * np.sin(X * 0.027 + 2.1)
+    band1 = np.exp(-((Z - 66.0) / 12.0) ** 2) * np.clip((Y - 500) / 60.0, 0, 1) * 0.7
+    band2 = np.exp(-((Z - (120.0 + 0.0 * X)) / 13.0) ** 2) * np.clip((Y - 600) / 60.0, 0, 1) * 0.8
+    tear = np.clip(tear * 1.4 - 0.3, 0, 1)
+    m = np.clip((band1 + band2) * tear, 0, 0.55) * (W > 0.5)
+    mist = np.array(skypaint.rgb(MR["mist"]), np.float32)
+    out[..., :3] = out[..., :3] * (1 - m[..., None]) + mist[None, None, :] * m[..., None]
+    return skypaint.ground_light(out, f, shadows=[(1200, 640, 360, 200), (-100, 620, 260, 160)], lights=[(430, 600, 360, 160)], top=430, bottom=900,
+                                 shade=0x36443C, sun=0xF2F2E4, ks=0.2, kl=0.08, seed=31, depth=depth)
+
+
+mr_far_paint.wants_depth = True
+mr_far_paint.wants_normals = True
+
+
+def mr_sky(arr, f):
+    """Monsoon River: the wet season's sky, low and heavy. A great bank of rain cloud over the right with a grey veil of
+    rain hanging from its base, broken lighter cumulus over the left where the light comes through (the brightest patch
+    behind the karst towers and the bridge), ragged scud low over the ridges. No sun disc."""
+    from world.scenes import skies
+    from world.scenes import skypaint as sp
+    sky = sp.Sky(f, sun=(-0.6, 0.6, 0.5))
+    grey = lambda t: skies.grey(t, 0.34, 0x8E9894)  # noqa: E731
+    # the bright gap behind the towers: a lit heap low over the left-centre
+    lobes = sp.heap(420, -250, 340, 120, peaks=[(-0.3, 1.0, 0.3), (0.2, 0.72, 0.26), (0.55, 0.45, 0.2)], seed=41, lean=0.05, r_top=0.15, r_bot=0.26, density=0.64)
+    sp.paint_heap(sky, lobes, -250, -370, (0xFAFAF4, 0xE8EAE4, 0xCED2CE, 0xBEC4C2), edge=0.05)
+    # the rain bank over the right, its base darker and lower
+    lobes = sp.heap(1180, -262, 620, 210, peaks=[(-0.45, 0.8, 0.26), (-0.05, 1.0, 0.3), (0.4, 0.86, 0.26), (0.75, 0.55, 0.2)], seed=42, lean=0.03, r_top=0.13,
+                    r_bot=0.22, density=0.66)
+    sp.paint_heap(sky, lobes, -262, -472, grey((0xE4E6E2, 0xC6CCC8, 0xA4AEAA, 0x8E9A96)), edge=0.05)
+    sp.base_band(sky, 1180, -262, 600, 12, 0x8E9894, 0x9AA4A0, seed=7)
+    # smaller cumulus over the left, shrinking toward the horizon
+    for (x, base, w, h, seed, peaks) in ((-120, -300, 220, 60, 43, [(-0.2, 1.0, 0.36), (0.3, 0.7, 0.3)]), (100, -262, 120, 32, 44, [(0.1, 1.0, 0.4)]),
+                                         (760, -246, 90, 22, 45, [(0.0, 1.0, 0.5)])):
+        skies.cu(sky, x, base, w, h, peaks, seed, grey(skies.TONES_FAR))
+    skies.streaks(sky, -216, ((-60, 220, 8, 1), (640, 160, 6, 2), (980, 240, 8, 3)), tones=grey(skies.STREAK))
+    # the rain veil under the bank: soft slanting streaks, fading downward (painted into the cloud canvas)
+    import numpy as np
+    ppl = f["ppl"]
+    yy, xx = np.mgrid[0:sky.h, 0:sky.w].astype(np.float32)
+    X = xx / ppl + f["x0"]
+    Y = yy / ppl + f["yTop"]
+    u = X + (Y + 262) * 0.18
+    veil = np.clip(1 - np.abs(u - 1180) / 300, 0, 1) ** 1.5 * np.clip((Y + 262) / 30, 0, 1) * np.clip(1 - (Y + 262) / 140, 0, 1)
+    veil *= 0.55 + 0.45 * np.sin(u * 0.21) * np.sin(u * 0.047 + 1.0)
+    col = np.broadcast_to(np.array(sp.rgb(0x8E9A96), np.float32), (sky.h, sky.w, 3)).copy()
+    sky._over(0, sky.h, 0, sky.w, col, np.clip(veil * 0.45, 0, 0.45).astype(np.float32))
+    return sp.over_under(arr, sky.buf)
 
 
 def _stilt_hut(pt, st, x, y, z, w, h, seed=0, kind="hut"):
@@ -1491,11 +1650,20 @@ def mr_mid(st, P):
     rnd = random.Random(157)
     ry = MR_RIVER_Y
     # the near bank (mud and grass), the river behind it (muddy grey-green, low saturation), the far bank
+    # (item 56: one bank in place of a row of cushions) moss and grass to the river's edge, mud where the bank is trodden
     g, g2 = pt.g(MR["moss"], outline=0.0), pt.g(MR["mud_lt"], outline=0.0)
-    for i in range(15):
-        rock(g, (-300 + i * 130, 70, 8), (96, 44, 38 + rnd.uniform(0, 6)), seed=i, jag=0.05, p=2.4)
-    for i in range(20):
-        g2.blob((rnd.uniform(-260, 1460), rnd.uniform(40, 60), 44), (rnd.uniform(20, 40), 8, 2), p=2.4, cuts=2)
+
+    def bank_z(x, y):
+        z = 43.0 + 1.6 * _da_noise(x * 0.9, 71) + 0.8 * _da_noise(x * 2.7 + y * 2.0, 72)
+        if y < 32:
+            z -= (32 - y) * 0.5
+        if y > 86:
+            z -= (y - 86) * 0.42
+        return z
+
+    kit.terrain(g, -320, 1540, 24, 104, bank_z, step_x=8.0, step_y=4.0, skirt=60.0)
+    G = kit.Ground(g)
+    g2.blob((670, 84, G.at(670, 84, 42) - 0.6), (230, 14, 1.2), p=2.6, cuts=3)      # the trodden mud under the village
     pt.g(MR["water"], finish="gloss", outline=0.0).blob((600, ry, 38.4), (1100, 30, 1.4), p=6, cuts=2)
     gwh = pt.g(MR["water_hi"], outline=0.0, highlight=False)
     for k in range(24):
@@ -1543,7 +1711,7 @@ def mr_mid(st, P):
     gp, gp2, gtr = pt.g(MR["palm"], outline=0.5), pt.g(MR["palm_dk"], outline=0.5), pt.g(MR["trunk"], outline=0.4)
     # (job 5: six in a pair, two lone ones and a pair, in place of eight in even pairs; the near bamboo takes the left)
     for k, (x, h, lean) in enumerate(((-200, 150, 0.2), (-120, 120, -0.22), (330, 130, -0.2), (1010, 150, 0.24), (1250, 156, 0.2), (1380, 128, -0.22))):
-        kit.palm(gp, gp2, gtr, x, 96, h, lean=lean, seed=60 + k, z=40, r=1.0)
+        kit.palm(gp, gp2, gtr, x, 80, h, lean=lean, seed=60 + k, z=G.at(x, 80, 40) - 1.0, r=1.0)
     # the near piece: a clump of bamboo at the bank's front on the left (job 6: many upright culms of their own heights from a
     # spreading base, arching out only near their tops under their leaves, a few dead pale ones; a fan of equal culms from
     # one point read as a fountain)
@@ -1575,8 +1743,8 @@ def mr_mid(st, P):
                 (gbl if (k + j + side) % 2 else gbl2).blob((px + side * 7, py - 1, pz - 3), (9.0, 2.6, 2.2), p=2.0, cuts=2,
                                                           rot=(0, side * 24 - math.degrees(lean_) * 0.5, 0))
     gdk = pt.g(MR["moss"], outline=0.4)
-    for k in range(5):
-        kit.round_bush(gdk, 92 + k * 10, 36 + (k % 2) * 4, 9 + (k % 3) * 2, seed=880 + k, z=38, flat=0.7)
+    for k, (bx2, by2, br) in enumerate(((84, 38, 10), (101, 44, 7), (128, 36, 12), (146, 42, 6))):   # (uneven, not a row of balls)
+        kit.round_bush(gdk, bx2, by2, br, seed=880 + k, z=G.at(bx2, by2, 40) - 1.5, flat=0.6)
     gl, gl2 = pt.g(MR["jungle_lt"], outline=0.5), pt.g(MR["jungle"], outline=0.5)
     for i in range(30):
         x = rnd.uniform(-250, 1450)
@@ -1588,7 +1756,7 @@ def mr_mid(st, P):
             (gl if (i + j) % 2 else gl2).blob((x + math.sin(a) * L * 0.6, rnd.uniform(46, 64), 40 + math.cos(a) * L * 0.5 + 6), (L * 0.5, 3, 3.2), p=2.2,
                                                rot=(0, -math.degrees(a) * 0.8, 0), cuts=2)
     # (job 5: one rain tree with a wide flat crown in place of two round ones)
-    gtr.capsule((1172, 100, 40), (1180, 100, 104), 4.6, 3.4)
+    gtr.capsule((1172, 84, G.at(1172, 84, 40) - 1.0), (1180, 100, 104), 4.6, 3.4)
     gtr.capsule((1180, 100, 96), (1136, 100, 122), 2.6, 1.6)
     gtr.capsule((1180, 100, 98), (1226, 100, 124), 2.6, 1.6)
     for k, (cx_, cz_, rx_, rz_) in enumerate(((1124, 128, 40, 14), (1180, 138, 52, 16), (1236, 128, 40, 14), (1150, 148, 30, 11), (1210, 147, 28, 10))):
@@ -1658,5 +1826,6 @@ SCENES = {
     "monsoon_river": Scene("modern", "monsoon_river", MR_PAL, mr_far, mr_mid, back=mr_back, sky=MR_SKY, props=mr_props,
                            hints={"celestial": "keep", "weather": "ground", "skyGrade": 0.45}, ground="earth",
                            # job 5: the global look's haze, a touch more on the far canopy's dense crowns (the monsoon's air)
-                           look={"far": (0.16, 0.08, 0.16)}),
+                           look={"far": (0.16, 0.08, 0.16)},
+                           paint={"back": mr_sky, "far": mr_far_paint}),
 }

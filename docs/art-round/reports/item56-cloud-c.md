@@ -150,3 +150,43 @@ bank, no row of identical sandbags, no fence across the whole frame.
 4. Nit: the near trees are a step lighter, so the tower stays the darkest tall shape.
 
 Checks: no lint line; 96.6 KB of 110 KB, colour rule 0%; the two vitest files 51 passed; proofs redone.
+
+## modern.monsoon_river (Monsoon River)
+
+**Plan.** The code already carried part of job 6 (a cave spring, an upright bamboo clump, a bridge moved onto the
+cliffs) but the installed art predated it, and the jungle was still kit hills under a carpet of identical round crowns
+with lumpy rock pillars beside the falls. Rebuild the far jungle as one ground with karst towers and a grown canopy,
+put the bridge across a real cleft between two towers, paint the monsoon sky and the mist.
+
+**Audit items fixed.**
+- S1 bridge in the sky: the great fall now pours from a cave at the back of the cleft between two karst towers, and the
+  rope bridge spans the cleft from tower top to tower top on two plank platforms, with sky behind its deck (the back
+  wall is lower than the towers). Tagged `rope bridge` (landmark, far).
+- S2 fall from a flat top: both falls leave caves in sheer limestone faces with creepers hanging from the brow, drop
+  into plunge pools and run on as streams down their own gullies to the river.
+- S2 bamboo: the upright clump of job 6 kept (about 150 lu wide, culms of their own heights, a few dead ones); the row
+  of five equal moss balls at its foot is now four bushes of uneven size and spacing.
+- S2 identical puffs: `_MrCrowns`/`_MrField` grow the canopy on the ground as crowns of their own sizes (emergent giants
+  among them), in stands of one tone with strays, gaps of dark understorey; no outlines or specular highlights on the
+  crowns, a soft high light from the left; mist lies in two torn bands along the valleys and between the ridges
+  (`mr_far_paint`). The karst towers use the Desert's landform engine with a rounded crown (`dome`), sheer grey faces
+  and almost no talus, in the far strip and the back.
+- The temple ruin stands on the ridge (it stood on a cushion of canopy), creepers over its terrace fronts in place of a
+  ring of floating bushes; palms in groups on the bank (they stood in the river).
+
+**Round 0 applied.** 1: no sun disc, `mr_sky` paints a rain bank over the right with a slanting veil under its base,
+a lit heap low behind the towers (the brightest light behind the hero), broken cumulus shrinking toward the horizon.
+2: torn streaks only low on the horizon. 3: karst towers on angular plans, no cones; the near bank one sheet. 4: none.
+5: the river bank's long horizontal is broken by the village, the bamboo and palm groups. 6: no round things in a row
+(the moss balls fixed; the crowns are not separate balls).
+
+**Self-checks.** Lint: no lint line. Sizes: 102.3 KB of 110 KB (back 13.5, far 32.3, mid 43.1, props 5.6 KB); colour
+rule 0%. The mid strip is saved at q60 to fit its 48 KB (it was at the budget before too: the bamboo); at 1x its flat
+colours show no artefacts. `npx vitest run src/visuals/test/backdropFit.test.ts src/visuals/test/backdropScenes.test.ts`:
+51 passed. Proofs: `../proof/modern.monsoon_river/board_*`.
+
+**Still missing.** The rain tree on the near bank keeps its stacked flat crown discs from round 3; the near ferns are
+paired pill leaves. Both read at 1x but are the weakest near pieces.
+
+**Requests.** None. **Local helpers:** `_MrCrowns`, `_MrField`, `_mr_ground`, `_mr_forms`, `mr_far_paint`, `mr_sky`
+(and `_DaForm` gained an optional rounded crown, used only by Monsoon River).
