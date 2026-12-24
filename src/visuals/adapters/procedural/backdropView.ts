@@ -1320,13 +1320,19 @@ export class ProceduralBackdropView implements BackdropView {
   /** Where each layer sits for the current view (identity until the camera reports one). */
   private placement(kind: LayerKind, pieces: readonly Piece[]): LayerPlacement {
     if (this.viewLeft === null) return IDENTITY_PLACEMENT;
+    const band = this.viewAbove - this.viewHud - HUD_CLEAR_LU;
     if (kind === 'far' || kind === 'mid') {
       // fitted to the band under the HUD, toward the lane's back edge (`bandFit`)
-      const fit = bandFit(this.skylineTop(kind, pieces), this.viewAbove - this.viewHud - HUD_CLEAR_LU);
-      return placeLayer(FRAMES[kind], FACTOR[kind], this.viewLeft, this.viewWidth, fit, -LANE_EDGE_LU);
+      return placeLayer(FRAMES[kind], FACTOR[kind], this.viewLeft, this.viewWidth, bandFit(this.skylineTop(kind, pieces), band), -LANE_EDGE_LU);
     }
     const content = LAYER_CONTENT_LU[kind];
     const fit = content > 0 ? (this.viewAbove * 0.92) / content : 1;
+    if (kind === 'back') {
+      // the distance behind the far strip never stands larger than it: when the far strip shrinks under the HUD, the
+      // back strip shrinks with it, toward the same line (its mountains stay behind the far hills)
+      const far = Math.min(1, bandFit(this.skylineTop('far', pieces), band));
+      if (far < Math.min(1, fit)) return placeLayer(FRAMES[kind], FACTOR[kind], this.viewLeft, this.viewWidth, far, -LANE_EDGE_LU);
+    }
     return placeLayer(FRAMES[kind], FACTOR[kind], this.viewLeft, this.viewWidth, fit);
   }
 
