@@ -446,3 +446,104 @@ the warm, big sky the desktop view lacks.
 1. The two waterfalls' sources (Smoke Mountain #1, Glacier Valley #1).
 2. The arch and the hoodoo; the moss pads.
 3. The nits.
+
+---
+
+## Modern
+
+S1: 2. S2: 6. Lite: none structural (pigeons, a vulture, fog and birds drop).
+
+The Desert Airbase's table mountains are all one build, a grooved drum, and its landmark is a two-tier drum like a
+cake; the Monsoon River's rope bridge hangs in the sky from a post that stands on nothing. City Skyline is logical
+but its city is a texture of one block.
+
+### City Skyline (classic)
+
+| # | What | Where | Sev | Fix | Crop |
+|---|---|---|---|---|---|
+| 1 | The city is a carpet of near-identical white stepped blocks with window bands: no streets, no districts, one landmark (the Deco tower). It reads as a texture. | far, x -260 to 920, y -140 to -300 | S2 | Fewer, bigger, distinct buildings: the Deco tower, a stepped crown, a slab, tenements with roof tanks, a church; avenues as gaps of light; value steps by distance. | `modern_classic_1` |
+| 2 | A white tower block stands on the water across the river, with no shore under it. | far, x 1030-1085, y -170 to -230 | S2 | Stand it on the far shore's wharf, or drop it. | `modern_classic_2` |
+| 3 | The suspension bridge's city end lands on a grey mushroom dome in the river, not on an anchorage. | far, x 820-900, y -110 to -150 | S2 | A masonry anchorage and an approach viaduct on the city's shore; the deck meets the riverside street. | `modern_classic_2` |
+
+**Impressive.** A river city with a suspension bridge and a Deco tower is a real image. Make the skyline a
+silhouette with a few readable towers against a sunset (#1), the bridge as the right half's landmark with its
+cables lit at night, the timber water tank as the near frame (it is). Ambient exists (bridge traffic, the tug, the
+freight train, pigeons).
+
+**Compared with live:** live had a wall of blocks too (job 5 made the park notch and the tank, better).
+
+### Desert Airbase
+
+| # | What | Where | Sev | Fix | Crop |
+|---|---|---|---|---|---|
+| 1 | **The mesas are drums.** Every table mountain is a cylinder with a flat lid and vertical grooves, and the landmark is a two-tier drum, like a cake or a water tank; the desert reads as a field of tanks. The largest shapes in every phone view. | far/back, x -260 to 460 and 650-1460, y -100 to -340 | S1 | Mesas and buttes with angular, irregular plans, caprock edges, talus aprons, gullies and strata, one great mesa with a broken skyline (the kit's `butte` with an irregular plan, never round). | `modern_desert_airbase_1` |
+
+**Impressive.** The gate guardian, the tower, the hangars and the parked transport tell the story well. With real
+mesas (#1) the landmark becomes a red-rock wall behind the field; heat shimmer, a windsock (it exists) and a plane
+landing (it does) carry the life.
+
+**Compared with live:** live's buttes were drums too (job 5 made one great one, but kept the drum build).
+
+### Monsoon River
+
+| # | What | Where | Sev | Fix | Crop |
+|---|---|---|---|---|---|
+| 1 | **A rope bridge hangs in the sky.** It runs from the top of the waterfall's karst block to a lone post that stands on nothing above the canopy. | far, x 260-570, y -295 to -350 | S1 | A rope bridge across the river gorge between two karst towers, each end on a platform on the rock, with a path or a ladder up; or low over the river from the stilt village to the far bank. | `modern_monsoon_river_1` |
+| 2 | The waterfall falls from the flat top of a karst block with no river above it. | far, x 330-420, y -110 to -300 | S2 | Water that comes out of a cave in the karst face (a karst spring) or over a saddle between two towers. | `modern_monsoon_river_1` |
+| 3 | The bamboo near piece is a 380 lu fan of identical arching culms from one point, like a fountain or a broom. | mid, x -100 to 300, y -40 to -260 | S2 | A clump of many upright culms of varied heights from a spreading base, arching outward only at the tops under their leaves, a few dead culms; 150-200 lu wide. | `modern_monsoon_river_2` |
+| 4 | The jungle canopy is a carpet of identical round puffs. | far, x -260 to 1460, y -150 to -340 | S2 | Emergent trees standing above the canopy, palms and lianas, darker gaps where the river and the karst show, a mist band between layers. | `modern_monsoon_river_3` |
+
+**Impressive.** Karst towers over a monsoon river, a stilt village and a temple in the jungle: this age's most
+atmospheric scene. Make the karst towers the hero with the temple between them, mist in the valleys, rain (a sky
+theme) over the jungle; the river in front with the patrol boat (it exists). Remove the sky bridge's floating end.
+
+**Compared with live:** the rope bridge and the canopy are the same in live; job 5's karst towers and bamboo are new.
+
+### Modern: the order to fix
+
+1. The airbase's drum mesas (#1) and the monsoon's rope bridge (#1).
+2. The waterfall's source, the bamboo, the canopy.
+3. City Skyline's fabric, the floating tower block and the bridge's anchorage.
+
+---
+
+## Future
+
+S1: 0. S2: 4. Lite: 2 minor (the holo kiosk loses its hologram; the gardens' waterfall loses its shimmer, the fall
+itself is baked).
+
+Nothing here is impossible; the Future reads AI-like for another reason: it is the median sci-fi city. Grey
+capsule towers with window bands, translucent ghost capsules in the haze, a pyramid of identical lozenges. Its fix
+is identity, not logic.
+
+### Spire City (classic)
+
+| # | What | Where | Sev | Fix | Crop |
+|---|---|---|---|---|---|
+| 1 | The city fabric is a field of grey rounded boxes of a few sizes, with no districts or structure: the generic sci-fi city. | far, x -260 to 1460, y -110 to -330 | S2 | Give the Future one architectural idea of its own and use it everywhere: for example towers grown in white ceramic ribs with gardens in their crowns, linked by skybridges at shared heights, a few landmark silhouettes (the twisted tower, the crown spire) and the rest lower and quieter. | `future_classic_1` |
+
+**Compared with live:** better than live (job 5 broke the white-on-white).
+
+### Skyway Metropolis
+
+| # | What | Where | Sev | Fix | Crop |
+|---|---|---|---|---|---|
+| 1 | The ghost towers in the haze are translucent grey capsules with no detail, like placeholders. | far/back, x -160 to 330 and 880-1460, y -150 to -330 | S2 | Distant towers as clear silhouettes with a value step, their crowns and skybridges readable, or nothing. | `future_skyway_metropolis_1`, `future_skyway_metropolis_2` |
+| 2 | The arcology is a symmetric pyramid of eight identical beveled lozenges, each with a hedge on top. | far, x -40 to 280, y -50 to -440 | S2 | Terraces of different depths and heights, set back unevenly, with structure showing (columns, cantilevers), gardens that spill over the edges, one side cut open by an atrium. | `future_skyway_metropolis_1` |
+
+### Terraformed Gardens
+
+| # | What | Where | Sev | Fix | Crop |
+|---|---|---|---|---|---|
+| 1 | The waterfall pours from the middle of an arched sky bridge between two plain pylons; no water reaches the bridge. | far, x 850-1050, y -100 to -320 | S2 | Make it an aqueduct: the bridge carries a channel from the terraced hills (visible at its end) and spills into the lake, or pipes climb the pylons to a header tank. | `future_terraformed_gardens_1` |
+
+**Impressive (the age).** Each scene needs one silhouette nobody else has: Spire City's twisted tower and arch,
+Skyway's arcology and needle tower, the gardens' dome and aqueduct. Keep the city behind them lower, quieter and
+cooler, so the white robots read in front. Ambient exists in all three (flying cars, the maglev, the monorail,
+drones); light trails at night and the lit windows would give the Future the glow it should own (signals, not
+decoration).
+
+### Future: the order to fix
+
+1. The ghost capsules and the city fabric (identity).
+2. The arcology's lozenges; the aqueduct's source.
