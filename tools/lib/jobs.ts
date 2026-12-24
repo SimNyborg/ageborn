@@ -34,6 +34,11 @@ export interface MatchJob {
   format: FormatId;
   /** Card level for both sides (A2.14: L7). */
   level: number;
+  /**
+   * Per-side card levels, overriding `level` (item 1's level edge, `tools/rating.ts`: one side's cards some
+   * levels above the other's). Absent: both sides at `level`.
+   */
+  levels?: [number, number];
   plans: [Plan, Plan];
   seats: [SeatSpec, SeatSpec];
   /** Which side plays the tested plan or proxy (null for mirrors). */
@@ -124,8 +129,8 @@ export function playJob(job: MatchJob, bots: BotFactory, content: CompiledConten
     format: job.format,
     content,
     sides: [
-      sideConfig(content, job.plans[0], { level: job.level, label: seatLabel(job.seats[0]), isBot: job.seats[0].kind === 'bot' }),
-      sideConfig(content, job.plans[1], { level: job.level, label: seatLabel(job.seats[1]), isBot: job.seats[1].kind === 'bot' }),
+      sideConfig(content, job.plans[0], { level: job.levels?.[0] ?? job.level, label: seatLabel(job.seats[0]), isBot: job.seats[0].kind === 'bot' }),
+      sideConfig(content, job.plans[1], { level: job.levels?.[1] ?? job.level, label: seatLabel(job.seats[1]), isBot: job.seats[1].kind === 'bot' }),
     ],
     ...(job.training ? { training: job.training } : {}),
   };

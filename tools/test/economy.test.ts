@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import type { CardId, Meta, SaveDoc } from '../../src/contracts';
 import { content, isReleased } from '../../src/content';
 import { seedSfc32 } from '../../src/core/rng';
-import { amberBacklog, ECONOMY_TARGETS, economyChecks, economyDefaults, EconomyRecorder, medianMeasures, planChecks, questApi, runEconomy, simulateEconomy, syntheticStats, type EconomyMeasures } from '../economy';
+import { amberBacklog, armyStarts, rankPacingChecks, ECONOMY_TARGETS, economyChecks, economyDefaults, EconomyRecorder, medianMeasures, planChecks, questApi, runEconomy, simulateEconomy, syntheticStats, type EconomyMeasures } from '../economy';
 import { loadMeta } from '../lib/modules';
+import { ranks } from '../../src/content/raw/ranks';
 
 // The collectable cards the recorder counts: released ones only (an unreleased card never drops).
 const cards = [
@@ -133,6 +134,7 @@ describe('economyChecks', () => {
     amberPerBagCapsule: T.amberPerBagCapsule,
     perDay: { win: T.sundialCapsulesPerDay, daily: 0, clay: T.clayCapsulesPerDay, copies: T.copiesPerDay, amber: T.amberPerDay, dust: T.dustPerDay, quests: 3 },
     dustTotal: 30_000,
+    countingWins: { total: 1533, perDay: 4.2 },
     maxDay: { common: 110, rare: 101, epic: 69, legendary: 112 },
     allLegendariesDay: 21,
     cards100Day: 7,
@@ -209,6 +211,7 @@ describe('medianMeasures (the 30-seed gate)', () => {
     amberPerBagCapsule: 411,
     perDay: { win: 4.8, daily: 0, clay: 1.1, copies: 98, amber: 3030, dust: 40, quests: 3 },
     dustTotal: 30_000,
+    countingWins: { total: 1533, perDay: 4.2 },
     maxDay: { common: 110, rare: 101, epic: 69, legendary: 112 },
     allLegendariesDay: 9,
     cards100Day: 7,
@@ -293,4 +296,23 @@ describe('runEconomy', () => {
     const m = simulateEconomy(meta as Meta, content, { ...economyDefaults(), days: 6 }).measures([1, 5]);
     expect(m.perDay.quests).toBeGreaterThanOrEqual(2);
   }, 120_000);
+});
+
+describe('rankPacingChecks (item 9)', () => {
+  const at = (perDay: number, days: number): EconomyMeasures => ({ ...({} as EconomyMeasures), days, dustTotal: 470 * days, countingWins: { total: perDay * days, perDay } });
+  it('passes the design table and the P0 go/no-go at the A6.9 player (7 a day at 60%) and the casual one (3 a day)', () => {
+    const checks = rankPacingChecks(at(4.2, 365), at(1.8, 730));
+    const failed = checks.filter((c) => c.verdict === 'fail').map((c) => `${c.id}: ${c.value}`);
+    expect(failed).toEqual([]);
+    expect(checks.find((c) => c.id === 'economy.rank.go.top')?.value).toBe('2.57');
+    expect(checks.find((c) => c.id === 'economy.rank.dust')?.value).toMatch(/^16380 Dust/);
+  });
+  it('fails a player who climbs twice as fast', () => {
+    const checks = rankPacingChecks(at(8.4, 365), null);
+    expect(checks.find((c) => c.id === 'economy.rank.go.top')?.verdict).toBe('fail');
+    expect(checks.find((c) => c.id === 'economy.rank.go.hellas')?.verdict).toBe('fail');
+  });
+  it('takes the army starts from the grade-1 ranks and the top rank', () => {
+    expect(armyStarts(ranks)).toEqual([0, 30, 170, 460, 900, 1490, 2230, 3120, 3940]);
+  });
 });

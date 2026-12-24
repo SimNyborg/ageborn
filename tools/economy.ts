@@ -20,6 +20,7 @@
  */
 import type { AgeId, CardId, Clock, CompiledContent, FormatId, MatchStats, Meta, PendingCapsule, Rarity, Result, SaveDoc, Side } from '../src/contracts';
 import { asContent, content as gameContent, isReleased, type Content } from '../src/content';
+import { ranks as rankTable } from '../src/content/raw/ranks';
 import { chanceBp, seedSfc32, type Sfc32State } from '../src/core/rng';
 import { loadMeta } from './lib/modules';
 import { mean, median } from './lib/stats';
@@ -176,6 +177,7 @@ export function medianMeasures(list: readonly EconomyMeasures[]): EconomyMeasure
       legendary: day((m) => m.maxDay.legendary),
     },
     dustTotal: num((m) => m.dustTotal),
+    countingWins: { total: num((m) => m.countingWins.total), perDay: num((m) => m.countingWins.perDay) },
     allLegendariesDay: day((m) => m.allLegendariesDay),
     cards100Day: day((m) => m.cards100Day),
     albumCompleteDay: day((m) => m.albumCompleteDay),
@@ -241,6 +243,11 @@ export interface EconomyMeasures {
   perDay: { win: number; daily: number; clay: number; copies: number; amber: number; dust: number; quests: number };
   /** Dust earned over the whole run (reported: Dust buys card copies, skins and items, A6.6). */
   dustTotal: number;
+  /**
+   * Counting wins (A15.5) over the whole run: every Ranked win counts. The service ranks (item 9) climb on them;
+   * `rankPacingChecks` turns the rate into the day each army starts.
+   */
+  countingWins: { total: number; perDay: number };
   /** Median day a card of each rarity has received the copies for L10 (null = never). */
   maxDay: Record<Rarity, number | null>;
   allLegendariesDay: number | null;
@@ -482,6 +489,10 @@ export class EconomyRecorder {
         quests: perDay((t) => t.quests),
       },
       dustTotal: this.totals.reduce((n, t) => n + t.dust, 0),
+      countingWins: (() => {
+        const total = this.totals.reduce((n, t) => n + t.wins, 0);
+        return { total, perDay: this.totals.length ? total / this.totals.length : Number.NaN };
+      })(),
       maxDay: { common: byRarity('common'), rare: byRarity('rare'), epic: byRarity('epic'), legendary: byRarity('legendary') },
       allLegendariesDay: allOwned,
       cards100Day: ownedDays.length >= 100 ? (ownedDays[99] as number) : null,
@@ -613,6 +624,66 @@ export function flagSink(content: CompiledContent): FlagSink | null {
   const firstFree = col.drops.firstFlagFree === true;
   const cost = (n: number): number => Math.max(0, n - (firstFree ? 1 : 0)) * price;
   return { price, firstFree, atlas, all: flags.length, atlasDust: cost(atlas), allDust: cost(flags.length) };
+}
+
+/**
+ * Service-rank pacing (queue item 9, design item9-item1 6.2 and 7.1): the day each army starts for the engaged and the
+ * casual player, from the counting wins a day each model measured (projected past the run at that rate), against the
+ * design's table (±20%) and the P0 go/no-go (Hellas army in 4-10 days, Medieval army in 25-45, the top in 1.8-2.8 years;
+ * the casual player's top in 4-7 years). Also the Dust all promotions pay (reported).
+ */
+export const RANK_PACING = {
+  /** Design 6.2: the day each army's first rank is reached (index = army 1-8, then the top rank). */
+  engagedDays: [0, 6, 34, 92, 180, 298, 446, 624, 788],
+  casualDays: [0, 15, 85, 230, 450, 745, 1115, 1560, 1970],
+  tolerance: 0.2,
+  hellasDays: [4, 10] as const,
+  medievalDays: [25, 45] as const,
+  topYears: [1.8, 2.8] as const,
+  casualTopYears: [4, 7] as const,
+} as const;
+
+/** The wins each army starts at (its grade-1 rank), then the top rank's. */
+export function armyStarts(rs: readonly { index: number; grade: number; wins: number }[]): number[] {
+  const starts = rs.filter((r) => r.grade === 1).map((r) => r.wins);
+  const top = rs[rs.length - 1];
+  return top ? [...starts, top.wins] : starts;
+}
+
+export function rankPacingChecks(engaged: EconomyMeasures, casual: EconomyMeasures | null, rs: readonly { index: number; grade: number; wins: number; dust: number }[] = rankTable): Check[] {
+  const P = RANK_PACING;
+  const starts = armyStarts(rs);
+  const checks: Check[] = [];
+  const label = (i: number): string => (i < 8 ? `army ${i + 1}` : 'the top rank');
+  const rows = (who: 'engaged' | 'casual', m: EconomyMeasures, want: readonly number[]): void => {
+    const rate = m.countingWins.perDay;
+    starts.forEach((wins, i) => {
+      if (i === 0) return;
+      const day = rate > 0 ? wins / rate : Number.POSITIVE_INFINITY;
+      const target = want[i] ?? Number.NaN;
+      checks.push(
+        rangeCheck(`economy.rank.${who}.${i + 1}`, `Service ranks, ${who} player: day ${label(i)} starts (${wins} counting wins at ${fmtNum(rate, 2)} a day)`, day, target * (1 - P.tolerance), target * (1 + P.tolerance), {
+          target: `day ${target} ± ${P.tolerance * 100}% (design 6.2)`,
+          show: (v) => fmtNum(v, 0),
+        }),
+      );
+    });
+  };
+  rows('engaged', engaged, P.engagedDays);
+  const rate = engaged.countingWins.perDay;
+  const at = (i: number): number => (rate > 0 ? (starts[i] ?? 0) / rate : Number.POSITIVE_INFINITY);
+  checks.push(rangeCheck('economy.rank.go.hellas', 'P0 go/no-go: engaged player reaches the Hellas army (days)', at(1), P.hellasDays[0], P.hellasDays[1], { target: `${P.hellasDays[0]}-${P.hellasDays[1]} days`, show: (v) => fmtNum(v, 1) }));
+  checks.push(rangeCheck('economy.rank.go.medieval', 'P0 go/no-go: engaged player reaches the Medieval army (days)', at(2), P.medievalDays[0], P.medievalDays[1], { target: `${P.medievalDays[0]}-${P.medievalDays[1]} days`, show: (v) => fmtNum(v, 1) }));
+  checks.push(rangeCheck('economy.rank.go.top', 'P0 go/no-go: engaged player reaches the top rank (years)', at(8) / YEAR_DAYS, P.topYears[0], P.topYears[1], { target: `${P.topYears[0]}-${P.topYears[1]} years`, show: (v) => fmtNum(v, 2) }));
+  if (casual) {
+    rows('casual', casual, P.casualDays);
+    const cr = casual.countingWins.perDay;
+    const top = cr > 0 ? (starts[8] ?? 0) / cr / YEAR_DAYS : Number.POSITIVE_INFINITY;
+    checks.push(rangeCheck('economy.rank.go.casualTop', 'P0 go/no-go: casual player reaches the top rank (years)', top, P.casualTopYears[0], P.casualTopYears[1], { target: `${P.casualTopYears[0]}-${P.casualTopYears[1]} years`, show: (v) => fmtNum(v, 2) }));
+  }
+  const dust = rs.reduce((a, r) => a + r.dust, 0);
+  checks.push(infoCheck('economy.rank.dust', 'Dust all 39 promotions pay (design 6.1: 20 × n), and its share of the engaged player\'s Dust over the climb', `${dust} Dust; ${fmtPct(engaged.dustTotal > 0 && engaged.days > 0 ? dust / ((engaged.dustTotal / engaged.days) * at(8) + dust) : Number.NaN)}`));
+  return checks;
 }
 
 /**
@@ -961,7 +1032,8 @@ export async function runEconomy(m: EconomyModel, content: CompiledContent = gam
     if (plan) notes.push(`The War-Plan-only player levels only its active War Plan's cards (every age) and runs ${plan.days} days.`);
     if (!questApi(meta)) notes.push('src/meta exports no claimQuest: quests were never claimed, so quest rewards are missing from every figure.');
     const flagRows = flagChecks(flagSink(content), measures, casual);
-    return rep.finish([...economyChecks(measures), ...planRows, casualCheck, ...casualPlanCheck, ...flagRows], { meta: 'src/meta', model: m, measures, casual, plan, casualPlan }, notes);
+    const rankRows = rankPacingChecks(measures, casual);
+    return rep.finish([...economyChecks(measures), ...planRows, casualCheck, ...casualPlanCheck, ...flagRows, ...rankRows], { meta: 'src/meta', model: m, measures, casual, plan, casualPlan }, notes);
   } catch (e) {
     return rep.finish([{ id: 'economy.run', metric: 'Player model through Meta', target: 'runs', value: 'error', verdict: 'fail', note: String(e) }], { meta: 'src/meta', ...empty });
   }

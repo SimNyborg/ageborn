@@ -701,6 +701,29 @@ export interface FrameDef {
   nameKey: string;
 }
 
+/**
+ * One service rank (queue item 9, design item9-item1 6.2): forty real ranks in eight armies, one army per age,
+ * five grades each. A rank is earned by lifetime counting wins (A15.5) and never lost. Ids are stable forever:
+ * later content may lower `wins` and rename a rank, never raise a threshold or remove a rank.
+ */
+export interface RankDef {
+  id: string;
+  /** 1-40, the rank's place in the ladder. */
+  index: number;
+  /** The army the rank belongs to: the age whose army it is. */
+  army: AgeId;
+  /** 1-5 inside its army: the badge's mark count. */
+  grade: 1 | 2 | 3 | 4 | 5;
+  /** Lifetime counting wins that reach it (rank 1: 0). */
+  wins: number;
+  /** Dust paid on promotion (20 × index; rank 1 pays nothing). */
+  dust: number;
+  /** The service frame the rank unlocks, if any. */
+  frame?: string;
+  nameKey: string;
+  lineKey: string;
+}
+
 export type TitleUnlock =
   | { kind: 'start' }
   | { kind: 'firstWin' }
