@@ -33,6 +33,7 @@ import type { PowerDef, PowerSlot } from '@/contracts';
 import { createPortal } from 'preact/compat';
 import { useEffect, useLayoutEffect, useRef, useState, type MutableRef } from 'preact/hooks';
 import { haptic as hapticTier } from '../components/haptics';
+import { usePortraitPx } from '../components/portraitPx';
 import { ReachGlyphIcon, SlotGlyph } from '../components/PowerGlyphs';
 import { perUnitShare, powerCap, reachGlyph, reachLabel, reloadSeconds } from '../components/powerInfo';
 import type { HudCtx } from './context';
@@ -268,7 +269,9 @@ function PowerSlotButton(p: {
   const { m, t } = c;
   const castable = v.state === 'castable' && m.phase !== 'ended';
   const def = v.p ? c.config.content.powers[v.p.card] : undefined;
-  const url = usePortrait(c.portrait, v.p?.card ?? null, 'none', 72);
+  // the icon at the size the ring's core shows on this screen (`portraitPx.ts`)
+  const [px, coreEl] = usePortraitPx(72);
+  const url = usePortrait(c.portrait, v.p?.card ?? null, 'none', px);
   const btn = useRef<HTMLButtonElement>(null);
   const [st, setSt] = useState<PowerAimState>(AIM_IDLE);
   const stRef = useRef<PowerAimState>(st);
@@ -684,7 +687,9 @@ function PowerSlotButton(p: {
       >
         <i class="hud-pw-frame" aria-hidden="true" />
         <ReloadRing frac={v.frac} drainKey={dip} />
-        <span class="hud-pw-core">{icon(c.compact ? 26 : 38)}</span>
+        <span class="hud-pw-core" ref={coreEl}>
+          {icon(c.compact ? 26 : 38)}
+        </span>
         {castable ? <i key={`b${readySeq.current.n}`} class="hud-pw-burst" /> : null}
         {castable ? <i key={`s${readySeq.current.n}`} class="hud-pw-sweep" aria-hidden="true" /> : null}
         {reloading ? (

@@ -1,0 +1,170 @@
+/**
+ * Card portraits at the size they are shown (FACES, 2026-12-24: the tray asked for 72 px and a 2x phone showed it on
+ * about 130 device pixels): the size rule (`portraitPx`), the box watcher (first size at once, growth once settled,
+ * no shrink, the unit tests' fallback) and the portrait hook's "nothing asked before the box is measured, the same
+ * picture at another size meanwhile".
+ */
+import { render } from 'preact';
+import { act } from 'preact/test-utils';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { CardId } from '@/contracts';
+import { clearPortraitCache, defaultKit, UiKitContext, usePortrait, type PortraitRequest } from '../kit';
+import { portraitPx, PORTRAIT_PX_MAX, PORTRAIT_SETTLE_MS, watchPortraitBox } from '../portraitPx';
+import { installDom, type FakeElement } from '../../screens/test/dom';
+
+describe('portraitPx: the size to ask for', () => {
+  it("is the box's side on this screen, rounded up to a 16 px step", () => {
+    // the tray's card at 844 x 390 (a 47 x 65 box, cover): 130 device px on a 2x phone, 65 on 1x
+    expect(portraitPx(47, 65, 2)).toBe(144);
+    expect(portraitPx(47, 65, 1)).toBe(80);
+    expect(portraitPx(47, 65, 3)).toBe(208);
+    // the Collection's tile at 1280 x 720 (113 px)
+    expect(portraitPx(113, 113, 2)).toBe(240);
+  });
+
+  it("uses the larger side for cover and the smaller for contain (the card detail's figure)", () => {
+    expect(portraitPx(443, 197, 2, 'contain')).toBe(400);
+    expect(portraitPx(443, 197, 2, 'cover')).toBe(PORTRAIT_PX_MAX);
+  });
+
+  it('caps the size and the ratio, and counts a ratio under 1 as 1', () => {
+    expect(portraitPx(952, 320, 2, 'contain')).toBe(PORTRAIT_PX_MAX);
+    expect(portraitPx(100, 100, 4)).toBe(304);
+    expect(portraitPx(100, 100, 0.5)).toBe(112);
+    expect(portraitPx(100, 100, Number.NaN)).toBe(112);
+  });
+
+  it('is 0 for an empty box', () => {
+    expect(portraitPx(0, 0, 2)).toBe(0);
+    expect(portraitPx(0, 80, 2, 'contain')).toBe(0);
+  });
+});
+
+/** A box with a size and a ResizeObserver to drive by hand. */
+function fakeBox(w: number, h: number, dpr = 2) {
+  const observers: (() => void)[] = [];
+  const listeners: (() => void)[] = [];
+  class RO {
+    constructor(private readonly cb: () => void) {}
+    observe(): void {
+      observers.push(this.cb);
+    }
+    disconnect(): void {
+      observers.splice(observers.indexOf(this.cb), 1);
+    }
+  }
+  const view = {
+    devicePixelRatio: dpr,
+    ResizeObserver: RO,
+    addEventListener: (_: string, f: () => void) => listeners.push(f),
+    removeEventListener: (_: string, f: () => void) => listeners.splice(listeners.indexOf(f), 1),
+  };
+  const el = { clientWidth: w, clientHeight: h, ownerDocument: { defaultView: view } };
+  return {
+    el: el as unknown as HTMLElement,
+    resize(nw: number, nh: number): void {
+      el.clientWidth = nw;
+      el.clientHeight = nh;
+      for (const f of [...observers]) f();
+    },
+    observers,
+    listeners,
+  };
+}
+
+describe('watchPortraitBox: following the box', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('reports the first size at once, a larger one once the box has settled, and never a smaller one', () => {
+    vi.useFakeTimers();
+    const box = fakeBox(47, 65);
+    const seen: number[] = [];
+    const stop = watchPortraitBox(box.el, 72, 'cover', (px) => seen.push(px));
+    expect(seen).toEqual([144]);
+    // growing: nothing until the size has held still
+    box.resize(60, 90);
+    box.resize(80, 110);
+    expect(seen).toEqual([144]);
+    vi.advanceTimersByTime(PORTRAIT_SETTLE_MS);
+    expect(seen).toEqual([144, 224]);
+    // shrinking keeps the sharper picture
+    box.resize(40, 50);
+    vi.advanceTimersByTime(PORTRAIT_SETTLE_MS);
+    expect(seen).toEqual([144, 224]);
+    stop();
+    expect(box.observers).toHaveLength(0);
+    expect(box.listeners).toHaveLength(0);
+  });
+
+  it('measures a box hidden at first as soon as it shows', () => {
+    const box = fakeBox(0, 0);
+    const seen: number[] = [];
+    watchPortraitBox(box.el, 72, 'cover', (px) => seen.push(px));
+    expect(seen).toEqual([]);
+    box.resize(47, 65);
+    expect(seen).toEqual([144]);
+  });
+
+  it('reports the fallback where there is no layout (the unit tests’ DOM)', () => {
+    const seen: number[] = [];
+    watchPortraitBox({ ownerDocument: {} } as unknown as HTMLElement, 88, 'cover', (px) => seen.push(px));
+    expect(seen).toEqual([88]);
+  });
+});
+
+describe('usePortrait: nothing asked before the box is measured', () => {
+  let container: FakeElement;
+  afterEach(() => {
+    render(null, container as unknown as HTMLElement);
+    clearPortraitCache();
+  });
+
+  function Pic(p: { size: number }) {
+    const url = usePortrait('bonker' as CardId, { size: p.size });
+    return <img data-testid="pic" src={url ?? ''} />;
+  }
+
+  it('asks for the measured size only, and shows the same picture at another size while a new size loads', async () => {
+    container = installDom().container;
+    const calls: number[] = [];
+    let release: ((u: string) => void) | null = null;
+    const portrait = (o: PortraitRequest): Promise<string> => {
+      calls.push(o.size);
+      return o.size === 144 ? Promise.resolve('bonker@144') : new Promise((resolve) => (release = resolve));
+    };
+    const kit = { ...defaultKit, portrait };
+    const show = async (size: number): Promise<string> => {
+      await act(async () => {
+        render(
+          <UiKitContext.Provider value={kit}>
+            <Pic size={size} />
+          </UiKitContext.Provider>,
+          container as unknown as HTMLElement,
+        );
+        await Promise.resolve();
+      });
+      await act(async () => {
+        await Promise.resolve();
+      });
+      return container.querySelector('[data-testid="pic"]')?.getAttribute('src') ?? '';
+    };
+    // not measured yet: nothing asked, nothing shown
+    expect(await show(0)).toBe('');
+    expect(calls).toEqual([]);
+    expect(await show(144)).toBe('bonker@144');
+    expect(calls).toEqual([144]);
+    // a remount before its box is measured shows the loaded picture at once (no glyph flash)
+    render(null, container as unknown as HTMLElement);
+    expect(await show(0)).toBe('bonker@144');
+    // a larger size keeps the smaller picture until it has loaded
+    expect(await show(208)).toBe('bonker@144');
+    expect(calls).toEqual([144, 208]);
+    await act(async () => {
+      release?.('bonker@208');
+      await Promise.resolve();
+    });
+    expect(container.querySelector('[data-testid="pic"]')?.getAttribute('src')).toBe('bonker@208');
+  });
+});

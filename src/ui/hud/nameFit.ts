@@ -30,13 +30,16 @@ const VOWELS = new Set('aeiouyAEIOUY');
 const DIGRAPHS = new Set(['ch', 'sh', 'th', 'ph', 'gh', 'ck', 'wh', 'qu', 'ng']);
 /** Pairs that start a syllable together, so a word breaks before them, not inside ("Para-troopers", "Fire-starter"). */
 const ONSETS = new Set(['bl', 'br', 'cl', 'cr', 'dr', 'fl', 'fr', 'gl', 'gr', 'pl', 'pr', 'sc', 'sk', 'sl', 'sm', 'sn', 'sp', 'st', 'sw', 'tr', 'tw', 'wr']);
+/** Digraphs that start a syllable too, so a word may break before them after a vowel ("Ele-phant"); not "ng" or "ck". */
+const ONSET_DIGRAPHS = new Set(['ch', 'sh', 'th', 'ph', 'wh']);
 
 /**
  * Where a word may break, best first: after an existing hyphen; then before the agent suffix "-eer" when a stem of
  * seven letters or more ends in a consonant, so the stem stays whole ("Javelin|eer", never "Jave|lineer"; REVIEW job 8;
  * a short stem keeps the syllable rule: "Engi|neer", "Volun|teer"); then between two consonants that are neither one
  * sound nor a syllable's start ("Long|bowman", "Sharp|shooter", "Watch|towers"); then after a vowel, before a
- * syllable's start ("Para|troopers") or a lone consonant ("Pala|din"). Among equals, the break nearest the middle.
+ * syllable's start ("Para|troopers", "Ele|phant") or a lone consonant ("Pala|din"). Among equals, the break nearest
+ * the middle.
  * Each part keeps three letters or more.
  */
 export function breakPoints(word: string): number[] {
@@ -54,7 +57,7 @@ export function breakPoints(word: string): number[] {
     let rank: number;
     if (a === '-') rank = 0;
     else if (cons(a) && cons(b) && !DIGRAPHS.has(pair) && !ONSETS.has(pair)) rank = 1;
-    else if (vowel(a) && cons(b) && ((cons(c) && ONSETS.has(`${b}${c}`)) || vowel(c))) rank = 2;
+    else if (vowel(a) && cons(b) && ((cons(c) && (ONSETS.has(`${b}${c}`) || ONSET_DIGRAPHS.has(`${b}${c}`))) || vowel(c))) rank = 2;
     else continue;
     // the second part should start like a syllable: not with two consonants that never start one ("Cros-sbow")
     const awkward = cons(b) && cons(c) && !ONSETS.has(`${b}${c}`) && !DIGRAPHS.has(`${b}${c}`) ? 50 : 0;

@@ -808,27 +808,24 @@ existing unit as a template, add the slug to `UNITS` in `render_all.py`, and ite
 come from the DESIGN A11 age table; keep large non-team areas under 40% saturation in the
 team hue bands. If `stats.json` lists clipped frames, enlarge `CANVAS`/`FEET`.
 
-## Card stills (Q5, audit finding T-R1, 2026-12)
+## Card stills (Q5, audit finding T-R1, 2026-12; the card's identifier, REVIEW job 10)
 
 `art/blender/render_portraits.py <slug | slug@skin | age | all>` renders each card's still: the first idle frame,
-framed head and shoulders on the card's own head, at 320 x 320 px (twice the largest card art, CardTile "lg" 160 CSS
-px), as `public/art/portraits/<slug>.webp` and the grey team layer `<slug>_team.webp` (RGBA WebP, q80 and q70; the
-game tints the team layer in the side's colour, `src/visuals/adapters/atlasPortrait.ts`). The rule, the same on every
-card:
-- the head is the card's person: a rider over its mount, a crew member over the machine, a beast's own head; where
-  the rider's face alone does not carry the card, mount and rider are one subject (`BUST` in the script: a beast that
-  carries riders, a horseman whose sabre stands before his face in the idle pose), the mount's own head and every
-  rider's head in one frame, centred, 5% margins; where no face carries the card, the whole unit is framed the same
-  way: a machine whose only face is its sensor eyes (the `eyes` joint), a crew that is a face at a window or hidden in
-  the idle pose (`OWN` "whole"), and a card with no head showing in its idle pose;
-- a head-kit head is drawn at 9 px/lu, its skull's top 12% under the frame's top edge and its centre 45% from the left
-  (room on the side the card faces); headwear rises to 3% under the top edge and no higher, a brim stops 2% inside the
-  sides, and the chin stays above 80% (the shoulders show), the frame widening only as far as that needs;
-- any other head (a helmet with a visor, a beast, a machine) is framed the same way on its joint's subtree (a snout
-  or a jaw stays inside), or on its own parts when a long appendage (a trunk) makes the subtree half again taller or
-  wider, the appendage free to leave the frame;
-- the render is made at twice the size and filtered down, with outlines drawn for this size (6 px outer, 3 px interior
-  at 320 px; the sheets' 3 lu and 1.2 lu lines are far too heavy this close).
-`--probe <json>` writes each card's portrait head without rendering (the review boards centre on it). The sheets,
-clips and damage bundles are not touched. `gen_portraits.py` (the old 256 px palette PNG crops of the sheet frames)
-is superseded: the game loads only the WebP stills.
+framed on what makes it this card, at 320 x 320 px (twice the largest card art, CardTile "lg" 160 CSS px), as
+`public/art/portraits/<slug>.webp` and the grey team layer `<slug>_team.webp` (RGBA WebP, q80 and q70; the game tints
+the team layer in the side's colour, `src/visuals/adapters/atlasPortrait.ts`). An age's troops share its coat and hat,
+so a face alone does not tell them apart: every still shows the card's identifier, in one of three frames:
+- **card**, a person: a bust from the hat (4% under the top edge) to the waist (at 97%), the weapon or prop across
+  the frame and the face large; the body (trunk, shoulders, elbows, hands) inside the middle 74% of the width; a
+  weapon or prop widens the frame by up to 15%, never so far that the skull drops under a fifth of the frame, and draws
+  it its way (a pike's head, a banner) as far as the head and the waist stay in;
+- **mount**, a rider (`MOUNT`): the rider's bust with the mount's head and neck;
+- **whole**, a machine, a crew at its gun or mortar, a vehicle, a flyer, a beast, a beast that carries riders
+  (`WHOLE_CARDS`, `WHOLE_HEADS`, and any head with no arms beside it): the whole unit inside 78% of the frame, a team
+  flag or antenna free to leave it at the top.
+Every frame keeps its subject inside the middle of the width, because the battle tray shows a still as a portrait
+card (52 x 72 CSS px at 844 x 390) with `object-fit: cover`, cutting its sides to the middle 79%, and keeps the face
+under the cost and class badges on the card's top corners. The render is made at twice the size with 4 samples and
+filtered down, with outlines drawn for this size (6 px outer, 3 px interior at 320 px). `--probe <json>` writes each
+card's head and frame without rendering. The sheets, clips and damage bundles are not touched. `gen_portraits.py`
+(the old 256 px palette PNG crops of the sheet frames) is superseded: the game loads only the WebP stills.

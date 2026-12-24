@@ -367,8 +367,9 @@ describe('WebAudioService', () => {
     expect(ev.some((e) => e.kind === 'linear' && Math.abs((e.value ?? 0) - 10 ** (-6 / 20)) < 1e-9)).toBe(true);
   });
 
-  // Renders all 405 ZzFX designs (about 4 s on a busy 4-core container), so it gets more than the default 5 s.
-  it('renders boot groups up front and the rest lazily in idle slices', { timeout: 20_000 }, () => {
+  // Renders every ZzFX design (459 with the signature drops; about 4 s on an idle 4-core container, over 20 s when the
+  // shared machine is loaded), so it gets far more than the default 5 s.
+  it('renders boot groups up front and the rest lazily in idle slices', { timeout: 60_000 }, () => {
     const queue: (() => void)[] = [];
     const { service, boot } = createWebAudioService({ createContext: () => null, scheduler: 'manual', idle: (t) => queue.push(t), sfxFiles: null });
     // Boot renders the boot groups except their lazy content-wave sounds (B16 budget); those join the idle queue.

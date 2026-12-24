@@ -38,6 +38,19 @@ interface HudDev {
  * A Quick Battle for a returning player (stance and army counter taught, hints seen). `full`: the
  * tightest tray (A18.9): seven Stone troops, the Field power and the Fort button.
  */
+/** The box every tray name is fitted to (`src/ui/hud/test/trayNames.test.ts`), a pixel under the smallest tray's. */
+const TRAY_NAME_FLOOR = 39;
+
+/** Each tray card's name box, whether its name is hidden, and the troops that hid the names, if any (`data-name-misses`). */
+async function trayNames(page: Page): Promise<{ box: number; hidden: boolean; misses: string }[]> {
+  return page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('.hud-cards .hud-card')].map((el) => {
+      const name = el.querySelector<HTMLElement>('.hud-card-name');
+      return { box: el.clientWidth - 4, hidden: name?.classList.contains('is-hidden') ?? true, misses: `misses: ${name?.dataset['nameMisses'] || 'none'}` };
+    }),
+  );
+}
+
 async function battle(page: Page, full = false): Promise<void> {
   await page.goto('./?dev=1&game=1');
   await page.waitForFunction(() => (window as unknown as { __agebornDev?: unknown }).__agebornDev !== undefined, null, { timeout: 30_000 });
@@ -198,20 +211,54 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
         expect(c.overlap).toBe(false);
         expect(c.top).toBe(cards[0]!.top);
       }
-      // REVIEW job 10: from 844 px wide the tightest tray shows every card's name (all or none, and "all" for every
-      // deck: src/ui/hud/test/trayNames.test.ts fits every troop's tray name in these boxes); 800 x 360 shows none.
-      const names = await page.evaluate(() =>
-        [...document.querySelectorAll<HTMLElement>('.hud-cards .hud-card')].map((el) => ({
-          box: el.clientWidth - 4,
-          hidden: el.querySelector('.hud-card-name')?.classList.contains('is-hidden') ?? true,
-        })),
-      );
-      const box = w >= 1280 ? 73 : 43;
+      // REVIEW job 10: the tightest tray shows every card's name (all or none, and "all" for every deck:
+      // src/ui/hud/test/trayNames.test.ts fits every troop's tray name in a 39 px box, a pixel under the smallest
+      // tray's, POLISH job 10), so 800 x 360's 40 px box shows them too (the lead, 2026-12-24: it was nameless only
+      // because the names did not fit, and recognition beats recall); 667 x 375's box is too small and shows none (the
+      // test below). The tray measures the fit itself, with this browser's font; a hidden name says which troops
+      // switched the names off, at what box (`data-name-misses`).
+      const names = await trayNames(page);
       for (const n of names) {
-        if (w >= 844) {
-          expect(n.box).toBeGreaterThanOrEqual(box);
-          expect(n.hidden).toBe(false);
-        } else expect(n.hidden).toBe(true);
+        expect(n.box, n.misses).toBeGreaterThanOrEqual(TRAY_NAME_FLOOR);
+        expect(n.hidden, n.misses).toBe(false);
+      }
+      expect(problems.errors).toEqual([]);
+    });
+  }
+
+  // POLISH job 10: a notched iPhone in landscape reports 44-62 px of safe area a side (and 21 px at the foot); the
+  // tray's sides keep 14 px there (its controls sit below the sensor housing, clear of the rounded corners), so the
+  // tightest tray keeps a name box of 40-42 px and shows every card's name (Chromium sets the insets).
+  for (const [w, h, inset] of [
+    [812, 375, 44],
+    [844, 390, 47],
+    [852, 393, 59],
+  ] as const) {
+    test(`a notched iPhone at ${w} x ${h} (safe area ${inset} px a side) shows the tightest tray's names`, async ({ page, browserName }) => {
+      test.skip(browserName !== 'chromium', 'the safe-area insets are set through Chromium');
+      test.setTimeout(120_000);
+      const cdp = await page.context().newCDPSession(page);
+      try {
+        await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { left: inset, right: inset, top: 0, bottom: 21 } });
+      } catch {
+        test.skip(true, 'this Chromium cannot set safe-area insets');
+      }
+      const problems = watchPage(page);
+      await page.setViewportSize({ width: w, height: h });
+      await battle(page, true);
+      await fastForward(page, 400);
+      await page.waitForTimeout(600);
+      await expect(page.locator('.hud-cards [data-testid="hud-card-6"]')).toBeVisible();
+      const pad = await page.evaluate(() => {
+        const cs = getComputedStyle(document.querySelector<HTMLElement>('[data-testid="hud-tray"]')!);
+        return [cs.paddingLeft, cs.paddingRight, cs.paddingBottom];
+      });
+      expect(pad).toEqual(['14px', '14px', '21px']);
+      const names = await trayNames(page);
+      expect(names).toHaveLength(7);
+      for (const n of names) {
+        expect(n.box, n.misses).toBeGreaterThanOrEqual(TRAY_NAME_FLOOR);
+        expect(n.hidden, n.misses).toBe(false);
       }
       expect(problems.errors).toEqual([]);
     });
@@ -261,6 +308,13 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
         });
         expect(cards.length).toBeGreaterThanOrEqual(4);
         for (const c of cards) expect(c).toEqual({ ...c, overCost: false, overName: false, overCard: false, offScreen: false });
+        if (w < 800) {
+          // all names or none: a box under the 39 px every tray name is fitted to (trayNames.test.ts) shows none
+          for (const n of await trayNames(page)) {
+            expect(n.box).toBeLessThan(TRAY_NAME_FLOOR);
+            expect(n.hidden).toBe(true);
+          }
+        }
         expect(problems.errors).toEqual([]);
       });
     }

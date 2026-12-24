@@ -48,7 +48,8 @@ const kinds = (id: string): string[] => unit(id).abilities.map((a) => a.kind);
 const a0 = (id: string) => unit(id).attacks[0];
 const live = (id: string) => content.units[id];
 /** A levy without its attacks' damage, which follows its template's (A16.14.3). */
-const levyShape = (u: UnitDef): UnitDef => ({ ...u, attacks: u.attacks.map(({ damage: _d, vsBaseDamage: _b, ...a }) => ({ ...a, damage: 0 })) });
+/** A levy without the numbers that follow its template's (A16.14.3: a share of the Infantry Common's HP and damage). */
+const levyShape = (u: UnitDef): UnitDef => ({ ...u, hp: 0, attacks: u.attacks.map(({ damage: _d, vsBaseDamage: _b, ...a }) => ({ ...a, damage: 0 })) });
 
 describe('drop 1 holds the roster (A18.17.7)', () => {
   it('gives every collectable card of Stone, Bronze and Medieval a signature, the Legion included', () => {
@@ -65,7 +66,7 @@ describe('drop 1 holds the roster (A18.17.7)', () => {
   it('leaves every card outside the three ages, and every turret, power and fort, as live', () => {
     for (const u of Object.values(content.units)) {
       if ((DROP1_AGES as readonly string[]).includes(u.age) && !u.fort && !u.levy) continue;
-      // A levy's damage follows its template's (see "keeps a levy plain"); the rest of it is today's levy
+      // A levy's HP and damage follow its template's (see "keeps a levy plain"); the rest of it is today's levy
       const shape = u.levy === true ? levyShape : (x: UnitDef): UnitDef => x;
       expect(stripPresentation(shape(c.units[u.id] as UnitDef)), u.id).toEqual(stripPresentation(shape(u)));
     }
@@ -187,6 +188,7 @@ describe('drop 1 holds the roster (A18.17.7)', () => {
 
   it('keeps a levy plain: a Bonker or Hoplite levy does not shove (A16.14.3)', () => {
     const share = (c.economy as { fort?: { levyDamageBp?: number } }).fort?.levyDamageBp ?? 0;
+    const hpShare = (c.economy as { fort?: { levyHpBp?: number } }).fort?.levyHpBp ?? 0;
     for (const [id, template] of [['cave_youth', 'bonker'], ['citizen_levy', 'hoplite'], ['peasant_levy', 'footman']] as const) {
       const u = unit(id);
       expect(u.levy, id).toBe(true);
@@ -194,6 +196,8 @@ describe('drop 1 holds the roster (A18.17.7)', () => {
       // Its damage is a share of its template's (A16.14.3), so a shover that pays for its stagger in damage (the Bonker
       // 20 → 17, the Hoplite 23 → 19; G1, 2026-12-22) hits softer as a levy too; everything else is today's levy
       expect(u.attacks[0]?.damage, id).toBe(Math.max(1, Math.trunc(((a0(template)?.damage ?? 0) * share) / 10000)));
+      // Its HP is a share of its template's too, so the Hoplite's HP 190 (F1-TUNE 2) gives its levy 66
+      expect(u.hp, id).toBe(Math.max(1, Math.trunc((unit(template).hp * hpShare) / 10000)));
       expect(levyShape(u), id).toEqual(levyShape(content.units[id] as UnitDef));
     }
   });

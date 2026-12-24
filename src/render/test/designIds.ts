@@ -143,9 +143,17 @@ const SIGNATURES1_SOUND_IDS = [
   'stagger_thud', 'legion_lock', 'legion_glance', 'legion_break', 'gladius_thrust',
 ];
 
+/** Signatures drop 2 (AUDIO-2; `SIGNATURE2_SOUND_IDS` in `src/audio/sounds.ts`, the A13 row "Signatures drop 2"). */
+const SIGNATURES2_SOUND_IDS = [
+  'burn_ignite', 'burn_crackle', 'focus_drill', 'backstep_hop', 'sapper_dig', 'tunnel_rumble', 'surface_crack', 'sapper_burst',
+  'overrun_trample', 'rampage_roar', 'spot_flare', 'line_present', 'square_form', 'warcry_forward', 'charge_rise_industrial',
+  'armour_ping', 'glance_ricochet', 'aim_cock', 'raid_dash_motor', 'shield_shatter_metal',
+];
+
 export const A13_SOUND_IDS = new Set([
   ...COMBAT38_SOUND_IDS,
   ...SIGNATURES1_SOUND_IDS,
+  ...SIGNATURES2_SOUND_IDS,
   ...DAMAGE40_SOUND_IDS,
   ...COSMIC_WAVE_SOUND_IDS,
   ...A17_SOUND_IDS,

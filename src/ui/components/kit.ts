@@ -59,16 +59,21 @@ export function useT(): Translate {
 export const PortalContext = createContext<{ current: HTMLElement | null }>({ current: null });
 
 const portraitCache = new Map<string, string>();
+/** The last portrait loaded for each picture (card, skin, foil, plate, side) at any size: shown while another loads. */
+const latestPortrait = new Map<string, string>();
 
 /** Clears cached portrait URLs (tests, or after the art provider changes). */
 export function clearPortraitCache(): void {
   portraitCache.clear();
+  latestPortrait.clear();
 }
 
 /**
  * Resolves a card portrait data URL through the injected provider, cached per
  * (card, skin, foil, size, plate, side). `side: 1` paints the team areas in the opponent's colour.
- * Returns null while loading, on failure (an empty URL), or without a provider.
+ * `size` 0 asks for nothing yet (the box is not measured: `usePortraitPx`); until the asked size has loaded, the same
+ * picture at another size shows if one has loaded before, so a remounted or resized card never flashes its fallback.
+ * Returns null while nothing has loaded, on failure (an empty URL), or without a provider.
  */
 export function usePortrait(card: CardId | null, o: { skin?: SkinId | null; foil?: Foil; size: number; plate?: boolean; side?: Side }): string | null {
   const { portrait } = useKit();
@@ -76,18 +81,21 @@ export function usePortrait(card: CardId | null, o: { skin?: SkinId | null; foil
   const foil = o.foil ?? 'none';
   const plate = o.plate ?? true;
   const side = o.side ?? 0;
-  const key = card ? `${card}|${skin ?? ''}|${foil}|${o.size}|${plate ? 1 : 0}|${side}` : '';
-  const [url, setUrl] = useState<string | null>(() => (key ? (portraitCache.get(key) ?? null) : null));
+  const picture = card ? `${card}|${skin ?? ''}|${foil}|${plate ? 1 : 0}|${side}` : '';
+  const key = picture && o.size > 0 ? `${picture}|${o.size}` : '';
+  const [url, setUrl] = useState<string | null>(() => (key ? portraitCache.get(key) : undefined) ?? (picture ? latestPortrait.get(picture) : undefined) ?? null);
   useEffect(() => {
     if (!portrait || !card) {
       setUrl(null);
       return;
     }
-    const hit = portraitCache.get(key);
+    const hit = key ? portraitCache.get(key) : undefined;
     if (hit) {
       setUrl(hit);
       return;
     }
+    setUrl(latestPortrait.get(picture) ?? null);
+    if (!key) return;
     let live = true;
     const req: PortraitRequest = { card, foil, size: o.size };
     if (skin) req.skin = skin;
@@ -95,7 +103,10 @@ export function usePortrait(card: CardId | null, o: { skin?: SkinId | null; foil
     if (side) req.side = side;
     portrait(req).then(
       (u) => {
-        if (u) portraitCache.set(key, u);
+        if (u) {
+          portraitCache.set(key, u);
+          latestPortrait.set(picture, u);
+        }
         if (live) setUrl(u || null);
       },
       () => {
@@ -105,7 +116,7 @@ export function usePortrait(card: CardId | null, o: { skin?: SkinId | null; foil
     return () => {
       live = false;
     };
-  }, [portrait, key]);
+  }, [portrait, picture, key]);
   return url;
 }
 

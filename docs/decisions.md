@@ -4012,3 +4012,67 @@ The orchestrator's job 9 (blocking R2). Report: `docs/art-round/reports/polish.m
   shows names there; the lead chooses what to do (the report's section 13).
 - **One line was not the bar**: in one line at 11 px, 138 of the 160 names miss the 43 px box, so one-line names would
   rename most of the roster in battle. 800 x 360 and 667 x 375 keep no names, as decided in job 7.
+
+## Signatures drop 2 (SIG-UI): UI-2, the drop-2 captions, Info preview beats and keyword glyphs (2026-12-23)
+
+PLAN-2 sections 5 and 6.5. Report: `docs/signatures/reports/d2-ui.md`.
+- **A Sapper surfacing at the player's gate is the one urgent caption.** It shows on its 1.5 s telegraph at once, past
+  the 10 s calm and the 10 s rest between captions, and replaces a calmer caption on screen, so the player can still
+  answer it. It still never shows beside another teaching text, waits no longer than the telegraph, and is never
+  carried to the next match. Focus (from the second hit in a row), Burn, Overrun, the Firing Line and the Square follow
+  drop 1's caption rules and template. Rampage and Backstep have no caption (their pips and hops read on their own).
+- **Each drop-2 family has an Info preview beat of its own,** built from the battle's events: Burn's flames and ticks,
+  Focus's three hits, the Voltigeurs' hop back, the Sapper's whole tunnel, the Matriarch walking through two small foes,
+  the Hydra's two kills and stacks, the flare's mark and the spotted shell, and the Firing Line turning into the Square
+  when the age's charger comes in (no charge blow, no knockback). Reduce motion keeps only the states (the flames, the
+  phases, the stacks, the mark, the Square). No drop-2 beat widens the stage more than drop 1's widest non-Momentum beat,
+  and none runs past 8.5 s.
+- **A role chip never repeats the family:** a Fusilier's chips read "Firing Line" and "Forms: Square".
+- **The drop-2 keyword glyphs come from what each troop does** (the AI-tells pass): Focus is the Steam Driller's bit
+  boring into a plate, Backstep a Voltigeur leaning back with its musket still firing, Spotting the Flare Spotter's star
+  shell over the bracketed foe. Burn, Tunnel, Overrun, Rampage and the Firing Line keep SIG-VIEW's glyphs (a mammoth
+  foot for Overrun read as a jar at chip size; the stamping glyph says "stomp").
+
+## Queue item 55, FACES Q5 after REVIEW job 10 (S2): card stills framed on the card's identifier (Track FACES; WP4 visuals art; 2026-12-24)
+
+- **Why.** Head-and-shoulders stills made an age's deck read as one face in the battle tray: the troops share the
+  army's coat and hat, and the weapon and silhouette that told them apart were cut away. Every still now shows what
+  makes it this card.
+- **The rule** (`art/blender/render_portraits.py`, README "Card stills"). A person: a bust from the hat to the waist
+  with the weapon or prop across the frame and the face large. A rider: the bust with the mount's head and neck.
+  Machines, crews at their gun or mortar, vehicles, flyers, beasts and beasts that carry riders: the whole unit, a team
+  flag free to leave the frame. Every subject stays inside the tray's visible middle (the tray shows a still as a
+  52 x 72 CSS px card with `object-fit: cover`) and under the cost and class badges.
+- **Proof.** Squint boards per age at the tray's size, live / Q5 / new, colour and greyscale, before the install; the
+  orchestrator approved the rule on the Bronze board. Bytes: 5.0 MB of stills, +654 KB against live's PNG stills.
+
+## Card portraits at their shown size, and the tray's names on notched iPhones (Track POLISH, job 10; 2026-12-24)
+
+The orchestrator's job 10 and its addition (both blocking R2). Report: `docs/art-round/reports/polish.md`, section 14.
+- **A portrait is asked for at the size it is shown**: its box's side in CSS px (the larger side for `cover`, the
+  smaller for `contain`) times the device pixel ratio, from 1 to 3, rounded up to 16 px and capped at 512
+  (`src/ui/components/portraitPx.ts`): the tray's cards, power rings and Fort button, every card tile (`CardArt`: the
+  Army, the Collection, the War Plan, the Result) and the card detail's figure. A fixed size was upscaled about 2x in
+  the tray on a 2x phone (FACES) and was two to three times too large on 1x screens. The capsule show, the HUD's
+  scouted list and minimap, and the Home diorama keep their own sizes for now. Nothing in the rule depends on the
+  stills, so FACES' re-framed or larger stills show as drawn.
+- **No flash**: nothing is asked for before the box is measured, and the same picture at another size shows while a
+  new size loads. A box that grows asks for a larger picture once it has settled; one that shrinks keeps its picture.
+- **The cap is 512 px**: the largest box, the card detail's figure, gets 0.8-0.87 image pixels a device pixel at
+  1280 x 720 on 2x and 844 x 390 on 3x, and one portrait stays at 1 MB decoded.
+- **The tray's sides keep 14 px on a notched iPhone**, not the 44-62 px of safe area it reports: in landscape the
+  sensor housing sits at mid-height, above the tray, and the rounded corners cut 3-14 px at the tray's lowest controls.
+  The top band keeps the full inset. (16 px first; 14 px for the margin below.)
+- **Every notched iPhone shows the tray's names**: every tray name is fitted to a 39 px box, 29 more short names (the
+  card's own words, as before; a weapon card goes by its weapon: Sling, Belly Bow, Longbow, Crossbow, Harpoon, Lance),
+  none repeating a name another card of its age goes by (tested). The fitter may break after a vowel before ch, sh,
+  th, ph or wh ("Ele-phant"); of every name at every box only "Elephant" changes.
+- **A pixel of margin, from the layout**: every name fits from 38.96 px, and the smallest boxes are 40 px (a notched
+  812 x 375 with 14 px sides, and 800 x 360), 41 and 42 px on the other small notched phones, 43 px at 844 x 390. More
+  short names could not buy the margin (Android Pair would be "Pair", Mothership "Mother"; Blunderbuss and Mesmerist
+  have no short form). hud.spec reads the tray's own fit and names the troops that did not fit.
+- **The tray re-measures once the text face has loaded**: the all-or-none answer measured on a cold page before
+  "Ageborn Text" arrived was cached and kept every name hidden (CI's last red row on `main-ipy06f` c42faf0, reproduced
+  here with the face held back); the cache now counts finished font loads.
+- **800 x 360 now shows names too**: its 40 px box fits every name, so the all-or-none rule shows them; 667 x 375
+  (21 px) shows none.

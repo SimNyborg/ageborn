@@ -14,8 +14,8 @@ Brief: `docs/signatures/PLAN.md` 10.3 "F1-AUDIO", with sections 2 and 10; review
   plunder, the Legion's thrust) and the rest alike.
 - **Shipped files**: one recorded sheet, `public/audio/sfx-rec/signatures.46b1960d.ogg` (208 KB Opus) and its AAC copy
   (294 KB), listed in `src/audio/recorded.gen.ts` (`tools/audio/eleven/install_rec.py`) and merged into the shipped
-  manifest (`files.ts` `sfxFiles`). The sheet loads after unlock, after the boot sheets, and is never let go
-  (`service.ts` `BOOT_SHEETS`, `KEPT_SHEETS`). `build.py` does not touch it: `list-sounds.ts` leaves the recorded ids
+  manifest (`files.ts` `sfxFiles`). The sheet is no boot sheet (the R2 review's fix, below): it loads on the first
+  drop-1 cue and is never let go (`service.ts` `KEPT_SHEETS`). `build.py` does not touch it: `list-sounds.ts` leaves the recorded ids
   out, and `build.py` prunes only `public/audio/sfx` and `public/audio/music`.
 - **Registry**: the new group `signatures` in `src/audio/sounds.ts`, with a ZzFX fallback (3 variants, rendered on first
   use) for each id, and `SIGNATURE_SOUND_IDS`.
@@ -100,7 +100,8 @@ brief; a short howl would fit the next sound round.
 - `src/audio/sounds.ts`: the `signatures` group, `SIGNATURE_SOUNDS` (the ZzFX fallbacks) and `SIGNATURE_SOUND_IDS`.
 - `src/audio/recorded.gen.ts` (generated) and `public/audio/sfx-rec/signatures.46b1960d.ogg`, `.24909ddf.m4a`.
 - `src/audio/files.ts`: the shipped manifest merges the recorded sheet.
-- `src/audio/service.ts`: the sheet loads after unlock and is kept.
+- `src/audio/service.ts`: the sheet is kept once loaded. Since the R2 fix it is no boot sheet; it loads on the first
+  drop-1 cue.
 - `src/audio/test/registry.test.ts` (new).
 - `src/audio/test/sounds.test.ts`: the A13 copy gains the 20 ids (419 → 439).
 - `src/audio/test/files.test.ts`:
@@ -174,7 +175,10 @@ The same ids, one per line, with their triggers:
   - the charge's run-up and the Stone horn on a phone;
   - the gladius's brightness;
   - fatigue from the stagger in a long fight.
-- **The sheet loads for everyone after unlock (208 KB, cached after the first visit), before the switch-on too.** Its
-  cues sound in every age once the drop is live. If the lead would rather fetch it only from the switch-on, it is one
-  line in `BOOT_SHEETS`; until then a first play renders the ZzFX fallback while the sheet loads.
+- **Fixed after the R2 review (2026-12-24): the sheet no longer boots.** It was a boot sheet, so every live player
+  fetched it after the first tap (208 KB, 294 KB as AAC on Safari) and kept about 8 MB decoded (42.5 s mono at 48 kHz)
+  for cues the live game cannot play. Now it loads on the first drop-1 cue (that one play is the ZzFX fallback) and
+  stays; `files.test.ts` checks that the shipped manifest's boot loads no signature sheet. At the switch-on, the battle
+  could warm it when its content carries signatures, so even the first cue is the recording (a VIEW call, not needed
+  before).
 - **The Pack forming stays silent.** It is outside this brief.
