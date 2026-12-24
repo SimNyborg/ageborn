@@ -1,0 +1,37 @@
+{
+  "freeze": "9dc22c4ac61840c6531cb600fbc39322c84f7ed7",
+  "brief": "art/blender/world/CLOUD_BRIEF.md",
+  "guide": "art/blender/world/SCENE_GUIDE.md",
+  "feedback": "art/blender/world/feedback/<w>.md on origin/main-ipy06f (brief section 8)",
+  "workers": {
+    "A": [
+      "stone.classic",
+      "bronze.classic",
+      "stone.glacier_valley",
+      "stone.sabre_savanna",
+      "bronze.aegean_harbour",
+      "bronze.bronze_city_siege"
+    ],
+    "B": [
+      "medieval.classic",
+      "medieval.harbour_town",
+      "medieval.misty_moor",
+      "industrial.viaduct_gorge",
+      "industrial.zeppelin_docks",
+      "ground:kingsmoat"
+    ],
+    "C": [
+      "modern.classic",
+      "modern.desert_airbase",
+      "modern.monsoon_river",
+      "cosmic.ringed_giant",
+      "cosmic.nebula_shipyard"
+    ]
+  },
+  "branches": {
+    "A": "world56-a",
+    "B": "world56-b",
+    "C": "world56-c"
+  },
+  "note": "The brief is the source of truth; its report path (docs/art-round/reports/item56-cloud-<w>.md) replaces the one in the start prompt."
+}
