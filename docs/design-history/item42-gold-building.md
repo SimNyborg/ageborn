@@ -455,3 +455,107 @@ Tre spørgsmål til dig:
 1. Skal bygningen stå på banen foran basen, hvor fjenden kan angribe den (min anbefaling), eller på en af basens tårnpladser i stedet for et tårn?
 2. Skal guldet komme af sig selv (min anbefaling), eller skal man trykke på mønterne, som med solerne i Plants vs. Zombies?
 3. Skal bygningen holde i knap to minutter og så lukke, så man bygger en ny (min anbefaling), eller skal den stå resten af kampen, indtil fjenden ødelægger den?
+
+---
+
+## Addendum 2026-12-24: the design against today's code
+
+Written by cloud builder MINT-42 at the start of the prototype build (branch `mint-42`, from `main-ipy06f` at `acdc55ba`). The owner approved the design with its recommendations on 2026-12-24 ("Items 12 and 42: yes", `docs/owner-queue.md`). This addendum records what changed in the code since October, every rule and number as built, and the choices this build makes where the design left one. Where it differs from sections 4-6 above, the addendum wins for the prototype.
+
+### A1. What changed since October
+
+- **Forts are live** (A16.14) with the rules the design assumed: pads 160/230/300 (Home) and 640/820 (Field), one fort or trap up at a time (`maxAlive` 1), 25 s recharge, first ready at 0:20, 5 s scaffold at 50% HP, decay from 60 s, the Siege switch (−2%/s, ×2 damage), the contact cap of 5, ×2 from Heavy, Legendary, siege and artillery, ×0.5 from other range ≥ 100, the 50% gold and 70% XP bounty. `src/core/fortPads.ts` serves the sim, AI, HUD and tools; `src/core/forts.ts` compiles forts and their hidden twin units. Nothing here needs to change for the Mint except a fifth kind.
+- **Release switches by content overlay.** The signature drops (A18.17.13) taught the pattern this build follows: new rows live in an overlay that compiles only when asked (`contentFor({ signatures: n })`, the tools' `--signatures n`, the app's `?dev=1&sig=n`), so the live content, its hash, stored replays and goldens 01-17 cannot move. The design's `released: false` flag (6.2) is replaced by this stronger gate: the live content has no Mint at all.
+- **Item 12 is built in parallel** by UPGRADES-12 (branch `upgrades-12`: War Council research and the turret paths). Nothing of it is on `main-ipy06f` yet. The Mint reads no research and no research reads the Mint; the shared files get separate blocks (A9).
+- **Item 28** (the lead-a-troop prototype) and the **signature drops 1 and 2** are behind their own switches and touch no fort rule. A Mint is a fort, so drop formations, Cover and the other drop mechanics skip it like every fort (A16.14.2 formations rule). The Mint overlay composes with any drop: `mintContentFor({ signatures: n })`.
+- **Item 58** (strategic depth): `docs/design-history/item58-strategic-depth.md` is not on `main-ipy06f` at this build's start (the queue entry exists, the design does not). I re-read the branch before each phase and say in the report how the build fits once it lands.
+- **Item 15** (approved, not built): Future and Cosmic merge into one Future Age and a Samurai Age joins. The Mint is one data row per age, so the merge deletes one row and the new age adds one; no rule depends on the age count.
+- **Seven troops per loadout** (2026-10-07): the tray is tighter than the October mock (section 4.1). The Mint adds no control: it is the Fort button's card.
+- **Bots and forts:** the fort AI now lives in the gold ledger (`fortGoal`, `planFort` in `src/ai/forts.ts`), with per-kind rules, tier kind lists (`tiers.ts`: II-IV wall and trap, V+ every kind) and General preferences in `personalities.ts` (AI code, not content).
+
+### A2. The switch
+
+- **Name: `LIVE_MINT`** (`src/content/raw/mint/index.ts`), `false`. Off by default: the live `content` holds no Mint, so the game, its content hash, replays, the counter matrix, `SIM_VERSION` and every golden stay as they are.
+- **On, for tools, tests and dev pages:** `mintContentFor({ signatures? })` in `src/content/mint.ts`, a separate entry like `@/content/drops` (the live content chunk never imports it). The tools take `--mint` (env `AGEBORN_MINT=1`, inherited by worker threads, combinable with `--signatures n` and `--patch`); reports name the Mint content in their hash. The app takes `?dev=1&mint=1` (dev builds), with a preview save of its own that owns the eight Mints.
+- The sim code for the Mint runs only for forts whose card has `mint` data, so with the switch off no new branch is ever taken; a test plays live matches and checks the hashes against the goldens, and another checks the live content hash is unchanged.
+- At the switch-on (a later lead commit, after the owner check and the art round): `LIVE_MINT` true with the rows in `raw/<age>.ts`, the War Path and Road sources, the save's grant step and a deliberate `SIM_VERSION` step (the new kind changes content, so stored replays of the new content need it).
+
+### A3. Rules and numbers as built
+
+| Property | As built | Note |
+|---|---|---|
+| Kind | `FortKind` + `'mint'`, Rare, one card per age (8) | `FortDef.mint { goldPerPayout, everyMs, payouts, bountyXpBp }` |
+| Cost, pop | 150 gold, 3 pop | as designed |
+| Pads | Home pads only (160, 230, 300) | `pads: 'home'` |
+| Build | the fort scaffold: 5 s at 50% HP (Engineers 3 s); a destroyed scaffold pays the bounty | unchanged fort rule |
+| HP, size | 0.5 × the age's Heavy Common HP × loadout multiplier; medium (a tower's body) | `hpBp` 5,000 on the row |
+| Blocking, targeting, contact cap, ×2 and ×0.5 damage | every fort rule | no exception |
+| Payout | **25 gold every 10 s from completion, 10 payouts (250)**; the first 10 s after completion | `goldEarned { reason: 'mint', x }` |
+| Payback | the 6th payout, 60 s after completion, 65 s after placement | |
+| Closing | after the 10th payout it closes: removed at once, pop freed, **no bounty, no XP**, event `fortEmptied { id }`; the slot follows its usual recharge (long ready by then) | |
+| Cap | one fort or trap up at a time (`maxAlive` 1) | the Mint counts |
+| Overdrive | never doubled (flat 25) | |
+| Siege | no placing; **no payout from the Siege start tick** (a payout due on that tick is not paid); the fort Siege switch (crumbles −2%/s, ×2 damage taken) | |
+| Decay | none before Siege (its purse is its clock) | `decayFromTick` stays at `NEVER` until Siege |
+| Destroyed | the killer gets the fort gold bounty, **75** (50% of cost; Bounty Hunters, Forage and the underdog +50% apply as for every fort); **no XP** (`bountyXpBp` 0); the owner no loss XP | |
+| Evolve | keeps paying with its own age's HP; the next age's Fort card waits for the cap | |
+| Research | none reads it, except Engineers' scaffold time (the fort rule) | research never boosts Mint gold |
+| Powers | never hit it | fort rule |
+| State | `FortState.mintNextTick`, `mintLeft` (present only on Mints, hashed only when present) | goldens unaffected |
+| Gold flat across ages | 25 in every age; a static test checks every row | |
+
+A choice the design left open: **the first payout comes 10 s after completion** (not at completion), so the payback grid is exactly the "60 s of work" of 5.2. And **a Mint that closes frees its pad at once**, with no bounty either way: closing is the end of the investment, not a loss.
+
+### A4. How the AI builds and attacks it (phase 2)
+
+- **Build** (`src/ai/mint.ts`, called from `planFort` and `fortGoal` for a Mint slot): slot ready; gold ≥ 150 + the tier's gold float; no enemy trained ground unit in the bot's half and no enemy wave worth 300+ within 900 lu of mid-lane; the bot's army worth ≥ 0.8 × the enemy's; the Mint pays back before Siege (now + scaffold + 60 s + 10 s margin ≤ the Siege tick); VII+ never while banking for a wave (`fortNoBank`).
+- **Pad:** the most rearward safe Home pad (160 in most states), the opposite of a wall.
+- **Ledger:** a `mint` saving goal after the income-research goal, so trains wait for it on a quiet lane.
+- **Tiers:** the Mint joins the kind list from tier III; tiers 0-II never build it. **Generals:** Baroness Ledger prefers it (`fortPrefer: ['mint']`; she never builds towers already); others keep their kinds; Echo plays the player's own plan, Mints included.
+- **Attack:** a standing enemy Mint counts in the push gate's D at 1 × its cost; from tier V a scouted, standing enemy Mint lowers the push threshold by 10% (VII+ only while the bot's army is at least 1.0 × D); Rook (`fortAnswer`) by 15%. Units break it on their own (it blocks like any fort), and the existing structure row in counter scoring brings Heavies, siege and artillery.
+- **Mistake:** a tier-scaled "builds a Mint with a wave coming" (from the mistake list).
+- Bots use only the public observation: the Mint, its purse and its payouts are visible to both sides.
+
+### A5. The UI on a phone (phase 3)
+
+- **War Plan:** the Fort slot takes a Mint like any fort; the card shows the kind glyph (a coin stack), "Pays 25 every 10 s, 10 times" and "Heavies break it ×2".
+- **Battle, placing:** the Fort button shows the Mint's face and price; the drag is the fort drag (Home pads light, amber "Builds under fire"); the ghost carries a short label "250 over 1:40".
+- **Payout:** the building squashes once (1.04), a coin pops with "+25" over it and flies to the gold counter (the existing `fxFly` to `gold`), with the existing `coin_gain` sound at its climbing pitch (placeholder through the audio manifest, tagged). Off screen: the counter bumps with the "+25" chip.
+- **Income:** while a completed Mint with payouts left stands (not in Siege), the counter's rate adds 2.5 ("+6/s" reads "+8.5/s").
+- **Purse:** ten small gold pips under the HP bar, emptying one per payout, plus a coin heap on the building in four stages; the enemy's shows too, so a full enemy Mint reads as a target.
+- **The enemy's payouts:** a muted orange coin glint with no number and no sound. **Closes:** shutters close with one last glint, quietly. **Falls:** fort debris plus a coin spill.
+- Reduce motion: the coin fades at the counter instead of flying; numbers and sounds stay.
+- Checked with Playwright at 844 × 390 and 1280 × 720.
+
+### A6. The look per age (code-drawn for this prototype, tagged placeholder)
+
+One building per age, drawn in code through the ArtProvider (`fort.<id>`, a `MintFortView` in `src/visuals/fortViews/`), in the A11 cartoon style: dark outline, two-tone cel shading, a highlight, team colour on an awning or banner, a small crew whose stroke lands on the payout tick (the view reads the next payout from the pose; the sim owns the timing), a coin heap in four stages, squash on build and payout. Blender art comes in a later art round; the manifest entries carry the placeholder tag so a release is blocked until it lands.
+
+| Age | Card (id) | Look |
+|---|---|---|
+| Stone | Gold Sluice (`gold_sluice`) | a log sluice on trestles with water, a hide awning and a panner |
+| Bronze | Coin Press (`coin_press`) | a stone workshop with a screw press and a bronze roof |
+| Medieval | Hammer Mint (`hammer_mint`) | a timber-framed hall; a moneyer strikes coins on an anvil |
+| Gunpowder | Assay House (`assay_house`) | a brick house with a scale sign and an iron-banded chest |
+| Industrial | Stamp Mill (`stamp_mill`) | a corrugated mill with a headframe wheel and stamps that drop on the beat |
+| Modern | Bank Vault (`bank_vault`) | a concrete vault with a round steel door that swings on payouts |
+| Future | Gold Printer (`gold_printer`) | a white printer pod that lays a coin on a tray |
+| Cosmic | Comet Mine (`comet_mine`) | a rock chunk on a crane rig, a drill beam and glittering ore |
+
+Names follow the copy guide: the period's own job or object, short enough for the tray (two lines of about six letters), no stock stems. The kind is called **Mint** in every string ("fort: a wall, a tower, a camp, a trap or a Mint").
+
+### A7. What this build cuts (for later rounds)
+
+- The Blender rigs (code-drawn stand-ins instead, tagged), and dedicated `mint_payout`, `mint_close`, `mint_collapse` sounds (existing sounds through the manifest, tagged).
+- War Path and Trophy Road sources, the unlock-set change and the save's grant step (no save-schema change: the preview save owns the Mints; live saves are untouched).
+- The Bronze L5 teaching level and the first-seen caption (the tooltip stays).
+- A new golden file (`19-mints.json`): instead a determinism test on the Mint content (same seed, same hash, twice and across a resume), because a golden on overlay content would move with every unrelated content change before the switch-on.
+- The salvage and underdog levers stay unbuilt unless the phase 4 rows need them.
+
+### A8. Measured in phase 4
+
+The fort gates with `--mint` (placebo, mirror, forced, value, spam, turtle and card rows for the kind `mint`), the exploit proxies in smoke mode, a payback report (Mints placed, paid out, destroyed, closed full, payback reached) split by the eventual winner and loser, and the Mint's share of gold. Numbers only are tuned; every run goes in `docs/reports/cloud-mint-42.md`.
+
+### A9. Merge hygiene with UPGRADES-12
+
+Shared files get separate blocks: the Mint's content types sit in their own interface (`MintDef`) and a single `mint?` field; the AI's Mint rules live in a new `src/ai/mint.ts`, called from two lines in `forts.ts`; the English strings for the Mint sit in one block of keys under `card.<id>.*`, `fort.kind.mint` and `hud.mint.*`; the fort kit gets one `mint()` builder at its end. No save-schema change.
