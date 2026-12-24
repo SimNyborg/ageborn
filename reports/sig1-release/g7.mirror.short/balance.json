@@ -1,0 +1,1803 @@
+{
+  "tool": "balance",
+  "title": "Ageborn balance matrix (DESIGN A2.14), signatures drop 1",
+  "createdAt": "2026-12-24T09:18:21.503Z",
+  "durationMs": 93806,
+  "params": {
+    "mode": "full",
+    "deck": 5,
+    "pairsPerCard": 1000,
+    "matchesPerCard": 2000,
+    "mirrorMatchesPerFormat": 1000,
+    "cards": [
+      "bonker"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "ciBound": 3,
+    "contentHash": "01fd449e",
+    "signatures": 1
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 1000",
+      "verdict": "pass"
+    },
+    {
+      "id": "mirror.short.median",
+      "metric": "Short War median length",
+      "target": "7:00 ± 30 s (A18.12)",
+      "value": "7:12",
+      "verdict": "pass"
+    },
+    {
+      "id": "mirror.short.window",
+      "metric": "Short War matches between 5:30 and 8:30",
+      "target": "≥ 80%",
+      "value": "86.9%",
+      "verdict": "pass"
+    },
+    {
+      "id": "mirror.short.finalBell",
+      "metric": "Short War Final Bell rate",
+      "target": "≤ 10% (A18.12)",
+      "value": "1.2%",
+      "verdict": "pass"
+    },
+    {
+      "id": "mirror.short.firstClash",
+      "metric": "Short War first clash (median)",
+      "target": "0:11-0:16 (A17.14)",
+      "value": "0:13",
+      "verdict": "pass"
+    },
+    {
+      "id": "info.short.contactMiddle",
+      "metric": "Short War contact between the turret covers",
+      "target": "reported, not gated",
+      "value": "67.5%",
+      "verdict": "info",
+      "note": "share of seconds with a contact point (A17.14, reported)"
+    },
+    {
+      "id": "mirror.short.stay1",
+      "metric": "Short War stay in position 1 (median)",
+      "target": "1:00-1:15 (A18.3.1)",
+      "value": "1:11",
+      "verdict": "pass"
+    },
+    {
+      "id": "info.short.stay2",
+      "metric": "Short War stay in position 2 (median)",
+      "target": "reported, not gated",
+      "value": "1:56",
+      "verdict": "info",
+      "note": "1:30-1:45 (A18.3.1)"
+    },
+    {
+      "id": "mirror.short.stay2.min",
+      "metric": "Short War stay in position 2 is not under 75 s",
+      "target": "≥ 1:15 (A18.3.1)",
+      "value": "1:56",
+      "verdict": "pass"
+    },
+    {
+      "id": "mirror.short.researchShare",
+      "metric": "Short War: research share of gold",
+      "target": "15-25% (A18.12)",
+      "value": "17.0%",
+      "verdict": "pass"
+    },
+    {
+      "id": "info.short.researchItems",
+      "metric": "Short War: research items per side (median)",
+      "target": "reported, not gated",
+      "value": "5.0",
+      "verdict": "info",
+      "note": "reported"
+    },
+    {
+      "id": "mirror.short.power.goldShare",
+      "metric": "Short War: power share of gold",
+      "target": "8-16% (A2.9.12)",
+      "value": "13.7%",
+      "verdict": "pass"
+    },
+    {
+      "id": "mirror.short.power.killShare",
+      "metric": "Short War: power share of enemy value killed",
+      "target": "5-12% (A2.9.12)",
+      "value": "17.8%",
+      "verdict": "fail"
+    },
+    {
+      "id": "mirror.short.power.armyShare",
+      "metric": "Short War: enemy army value touched by one cast (army ≥ 750, p50)",
+      "target": "≤ 40% (A2.9.12)",
+      "value": "34.9%",
+      "verdict": "pass"
+    },
+    {
+      "id": "mirror.short.power.largestCast",
+      "metric": "Short War: largest single cast, card value killed (p99)",
+      "target": "≤ 350 (A2.9.12)",
+      "value": "250 (max 500)",
+      "verdict": "pass"
+    },
+    {
+      "id": "mirror.short.power.castsPerStay",
+      "metric": "Short War: casts per side per age stay (median)",
+      "target": "1.5-3.5 (A2.9.12)",
+      "value": "1.0 (mean 2.45)",
+      "verdict": "fail"
+    },
+    {
+      "id": "mirror.short.power.staysWithCast",
+      "metric": "Short War: age stays with a cast",
+      "target": "≥ 70% (A2.9.12)",
+      "value": "75.7%",
+      "verdict": "pass"
+    },
+    {
+      "id": "mirror.short.power.fieldStays",
+      "metric": "Short War: age stays with a Field cast",
+      "target": "≥ 50% (A2.9.12)",
+      "value": "73.1%",
+      "verdict": "pass"
+    },
+    {
+      "id": "mirror.short.power.valuePerGold",
+      "metric": "Short War: value per gold of damaging casts (median)",
+      "target": "1.2-2 (A2.9.12)",
+      "value": "0.97",
+      "verdict": "fail"
+    },
+    {
+      "id": "info.short.power.castsPerMatch",
+      "metric": "Short War: casts per side per match (median)",
+      "target": "reported, not gated",
+      "value": "8.0",
+      "verdict": "info",
+      "note": "reported (A2.9.12: Short 5-11, Standard 9-18, Full 13-26)"
+    },
+    {
+      "id": "scenario.baseKill.stone",
+      "metric": "Base time to kill, stone (60 pop of L1 Commons)",
+      "target": "40-60 s",
+      "value": "100.0 s",
+      "verdict": "fail"
+    },
+    {
+      "id": "scenario.baseKill.bronze",
+      "metric": "Base time to kill, bronze (60 pop of L1 Commons)",
+      "target": "40-60 s",
+      "value": "95.0 s",
+      "verdict": "fail"
+    },
+    {
+      "id": "scenario.baseKill.medieval",
+      "metric": "Base time to kill, medieval (60 pop of L1 Commons)",
+      "target": "40-60 s",
+      "value": "100.0 s",
+      "verdict": "fail"
+    },
+    {
+      "id": "scenario.baseKill.gunpowder",
+      "metric": "Base time to kill, gunpowder (60 pop of L1 Commons)",
+      "target": "40-60 s",
+      "value": "73.0 s",
+      "verdict": "fail"
+    },
+    {
+      "id": "scenario.baseKill.industrial",
+      "metric": "Base time to kill, industrial (60 pop of L1 Commons)",
+      "target": "40-60 s",
+      "value": "100.0 s",
+      "verdict": "fail"
+    },
+    {
+      "id": "scenario.baseKill.modern",
+      "metric": "Base time to kill, modern (60 pop of L1 Commons)",
+      "target": "40-60 s",
+      "value": "79.0 s",
+      "verdict": "fail"
+    },
+    {
+      "id": "scenario.baseKill.future",
+      "metric": "Base time to kill, future (60 pop of L1 Commons)",
+      "target": "40-60 s",
+      "value": "111.0 s",
+      "verdict": "fail"
+    },
+    {
+      "id": "scenario.baseKill.cosmic",
+      "metric": "Base time to kill, cosmic (60 pop of L1 Commons)",
+      "target": "40-60 s",
+      "value": "62.4 s",
+      "verdict": "fail"
+    },
+    {
+      "id": "scenario.power.rockslide",
+      "metric": "Power budget, rockslide (sweep)",
+      "target": "80-100% of bonker / 20-30% of tuskback",
+      "value": "150 HP: 94% / 27%",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.stampede",
+      "metric": "Power budget, stampede (charge)",
+      "target": "60-95% of bonker / 15-27% of tuskback",
+      "value": "150 HP: 94% / 27%",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.meteor_shower",
+      "metric": "Power budget, meteor_shower (bombard)",
+      "target": "80-100% of bonker / 20-30% of tuskback",
+      "value": "140 HP: 88% / 25%",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.sticky_tar",
+      "metric": "Power budget, sticky_tar (snare)",
+      "target": "≥ 12 disabled unit-s per 100 g; damage 30-40% of bonker",
+      "value": "19.2 unit-s per 100 g; damage 38%",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.tangle_vines",
+      "metric": "Power budget, tangle_vines (pull)",
+      "target": "≥ 12 disabled unit-s per 100 g; damage 30-40% of bonker",
+      "value": "12.8 unit-s per 100 g; damage 35%",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.pebble_hail",
+      "metric": "Power budget, pebble_hail (volley)",
+      "target": "no static budget (gated through its ±3 row)",
+      "value": "-",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.hunt_cry",
+      "metric": "Power budget, hunt_cry (rally)",
+      "target": "shields + heals ≤ 70% of bonker; stats within the A18.2 caps; ≤ 8 units",
+      "value": "0%; 8 units",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.hunters_spear",
+      "metric": "Power budget, hunters_spear (strike)",
+      "target": "55-65% of tuskback; never kills a full tuskback or sabertooth",
+      "value": "340: 61%; sabertooth takes 170 of 380",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.tidal_wave",
+      "metric": "Power budget, tidal_wave (sweep)",
+      "target": "80-100% of hoplite / 20-30% of war_chariot",
+      "value": "170 HP: 89% / 27%",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.chariot_rush",
+      "metric": "Power budget, chariot_rush (charge)",
+      "target": "60-95% of hoplite / 15-27% of war_chariot",
+      "value": "160 HP: 84% / 25%",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.zeus_bolts",
+      "metric": "Power budget, zeus_bolts (bombard)",
+      "target": "80-100% of hoplite / 20-30% of war_chariot",
+      "value": "162 HP: 85% / 26%",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.medusa_gaze",
+      "metric": "Power budget, medusa_gaze (stun)",
+      "target": "≥ 12 disabled unit-s per 100 g; damage 0-45% of hoplite",
+      "value": "13.3 unit-s per 100 g; damage 0%",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.charybdis",
+      "metric": "Power budget, charybdis (pull)",
+      "target": "≥ 12 disabled unit-s per 100 g; damage 30-40% of hoplite",
+      "value": "14.4 unit-s per 100 g; damage 38%",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.aegis",
+      "metric": "Power budget, aegis (ward)",
+      "target": "shields + heals ≤ 70% of hoplite; stats within the A18.2 caps; ≤ 8 units",
+      "value": "63%; 8 units",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.sandstorm",
+      "metric": "Power budget, sandstorm (signal)",
+      "target": "no static budget (gated through its ±3 row)",
+      "value": "-",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.apollo_arrow",
+      "metric": "Power budget, apollo_arrow (strike)",
+      "target": "55-65% of war_chariot; never kills a full war_chariot or scorpion",
+      "value": "380: 60%; scorpion takes 190 of 330",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.arrow_storm",
+      "metric": "Power budget, arrow_storm (bombard)",
+      "target": "80-100% of footman / 20-30% of destrier_knight",
+      "value": "196 HP: 91% / 26%",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.knights_charge",
+      "metric": "Power budget, knights_charge (charge)",
+      "target": "60-95% of footman / 15-27% of destrier_knight",
+      "value": "180 HP: 83% / 24%",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.caltrops",
+      "metric": "Power budget, caltrops (snare)",
+      "target": "≥ 12 disabled unit-s per 100 g; damage 30-40% of footman",
+      "value": "22.4 unit-s per 100 g; damage 37%",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.boiling_oil",
+      "metric": "Power budget, boiling_oil (sweep)",
+      "target": "80-100% of footman / 20-30% of destrier_knight",
+      "value": "200 HP: 93% / 26%",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.great_bell",
+      "metric": "Power budget, great_bell (stun)",
+      "target": "≥ 12 disabled unit-s per 100 g; damage 0-45% of footman",
+      "value": "13.3 unit-s per 100 g; damage 0%",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.royal_decree",
+      "metric": "Power budget, royal_decree (rally)",
+      "target": "shields + heals ≤ 70% of footman; stats within the A18.2 caps; ≤ 8 units",
+      "value": "0%; 8 units",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.longbow_volley",
+      "metric": "Power budget, longbow_volley (volley)",
+      "target": "no static budget (gated through its ±3 row)",
+      "value": "-",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.undermine",
+      "metric": "Power budget, undermine (suppress)",
+      "target": "no static budget (gated through its ±3 row)",
+      "value": "-",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.volley_fire",
+      "metric": "Power budget, volley_fire (sweep)",
+      "target": "80-100% of corsair / 20-30% of cuirassier",
+      "value": "240 HP: 82% / 24%",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.smoke_screen",
+      "metric": "Power budget, smoke_screen (cloud)",
+      "target": "no static budget (gated through its ±3 row)",
+      "value": "-",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.broadside",
+      "metric": "Power budget, broadside (bombard)",
+      "target": "80-100% of corsair / 20-30% of cuirassier",
+      "value": "270 HP: 93% / 26%",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.boarding_nets",
+      "metric": "Power budget, boarding_nets (pull)",
+      "target": "≥ 12 disabled unit-s per 100 g; damage 30-40% of corsair",
+      "value": "12.8 unit-s per 100 g; damage 33%",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.cannon_salute",
+      "metric": "Power budget, cannon_salute (stun)",
+      "target": "≥ 12 disabled unit-s per 100 g; damage 0-45% of corsair",
+      "value": "16.0 unit-s per 100 g; damage 45%",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.rocket_volley",
+      "metric": "Power budget, rocket_volley (volley)",
+      "target": "no static budget (gated through its ±3 row)",
+      "value": "-",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.horse_artillery",
+      "metric": "Power budget, horse_artillery (frontBarrage)",
+      "target": "60-95% of corsair / 15-27% of cuirassier",
+      "value": "230 HP: 79% / 23%",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.sharpshooter",
+      "metric": "Power budget, sharpshooter (strike)",
+      "target": "55-65% of cuirassier; never kills a full cuirassier or bronze_cannon",
+      "value": "610: 60%; bronze_cannon takes 305 of 500",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.gun_line",
+      "metric": "Power budget, gun_line (sweep)",
+      "target": "80-100% of riveter / 20-30% of steam_golem",
+      "value": "280 HP: 85% / 24%",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.iron_horse",
+      "metric": "Power budget, iron_horse (charge)",
+      "target": "60-95% of riveter / 15-27% of steam_golem",
+      "value": "260 HP: 79% / 22%",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.zeppelin_raid",
+      "metric": "Power budget, zeppelin_raid (bombard)",
+      "target": "80-100% of riveter / 20-30% of steam_golem",
+      "value": "281 HP: 85% / 24%",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.barbed_wire",
+      "metric": "Power budget, barbed_wire (snare)",
+      "target": "≥ 12 disabled unit-s per 100 g; damage 30-40% of riveter",
+      "value": "19.2 unit-s per 100 g; damage 36%",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.great_magnet",
+      "metric": "Power budget, great_magnet (pull)",
+      "target": "≥ 12 disabled unit-s per 100 g; damage 30-40% of riveter",
+      "value": "12.8 unit-s per 100 g; damage 34%",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.shrapnel_shells",
+      "metric": "Power budget, shrapnel_shells (volley)",
+      "target": "no static budget (gated through its ±3 row)",
+      "value": "-",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.railway_gun",
+      "metric": "Power budget, railway_gun (strike)",
+      "target": "55-65% of steam_golem; never kills a full steam_golem or sapper",
+      "value": "710: 60%; sapper takes 355 of 560",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.field_hospital",
+      "metric": "Power budget, field_hospital (mend)",
+      "target": "shields + heals ≤ 70% of riveter; stats within the A18.2 caps; ≤ 8 units",
+      "value": "68%; 8 units",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.strafing_run",
+      "metric": "Power budget, strafing_run (sweep)",
+      "target": "80-100% of trench_raider / 20-30% of tankette",
+      "value": "360 HP: 91% / 26%",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.paratroopers",
+      "metric": "Power budget, paratroopers (drop)",
+      "target": "no static budget (gated through its ±3 row)",
+      "value": "-",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.carpet_bomber",
+      "metric": "Power budget, carpet_bomber (bombard)",
+      "target": "80-100% of trench_raider / 20-30% of tankette",
+      "value": "360 HP: 91% / 26%",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.aa_screen",
+      "metric": "Power budget, aa_screen (flak)",
+      "target": "≤ 100% of gyrocopter at the centre",
+      "value": "720 of 740: 97%",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.concussion_shells",
+      "metric": "Power budget, concussion_shells (stun)",
+      "target": "≥ 12 disabled unit-s per 100 g; damage 0-45% of trench_raider",
+      "value": "20.0 unit-s per 100 g; damage 45%",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.creeping_barrage",
+      "metric": "Power budget, creeping_barrage (volley)",
+      "target": "no static budget (gated through its ±3 row)",
+      "value": "-",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.tank_rush",
+      "metric": "Power budget, tank_rush (charge)",
+      "target": "60-95% of trench_raider / 15-27% of tankette",
+      "value": "340 HP: 86% / 25%",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.sniper_team",
+      "metric": "Power budget, sniper_team (strike)",
+      "target": "55-65% of tankette; never kills a full tankette or gyrocopter",
+      "value": "895: 65%; gyrocopter takes 447 of 740",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.orbital_lance",
+      "metric": "Power budget, orbital_lance (sweep)",
+      "target": "80-100% of photon_knight / 20-30% of walker_mech",
+      "value": "450 HP: 80% / 24%",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.drone_swarm",
+      "metric": "Power budget, drone_swarm (frontBarrage)",
+      "target": "60-95% of photon_knight / 15-27% of walker_mech",
+      "value": "350 HP: 63% / 19%",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.point_defense",
+      "metric": "Power budget, point_defense (bombard)",
+      "target": "80-100% of photon_knight / 20-30% of walker_mech",
+      "value": "540 HP: 96% / 29%",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.stasis_field",
+      "metric": "Power budget, stasis_field (stun)",
+      "target": "≥ 12 disabled unit-s per 100 g; damage 0-45% of photon_knight",
+      "value": "24.0 unit-s per 100 g; damage 0%",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.nano_mesh",
+      "metric": "Power budget, nano_mesh (snare)",
+      "target": "≥ 12 disabled unit-s per 100 g; damage 30-40% of photon_knight",
+      "value": "24.0 unit-s per 100 g; damage 32%",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.nanite_surge",
+      "metric": "Power budget, nanite_surge (mend)",
+      "target": "shields + heals ≤ 70% of photon_knight; stats within the A18.2 caps; ≤ 8 units",
+      "value": "60%; 8 units",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.target_painter",
+      "metric": "Power budget, target_painter (signal)",
+      "target": "no static budget (gated through its ±3 row)",
+      "value": "-",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.emp_blackout",
+      "metric": "Power budget, emp_blackout (suppress)",
+      "target": "no static budget (gated through its ±3 row)",
+      "value": "-",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.starfall",
+      "metric": "Power budget, starfall (bombard)",
+      "target": "80-100% of star_legionnaire / 20-30% of hover_tank",
+      "value": "608 HP: 87% / 24%",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.comet_run",
+      "metric": "Power budget, comet_run (charge)",
+      "target": "60-95% of star_legionnaire / 15-27% of hover_tank",
+      "value": "600 HP: 86% / 24%",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.singularity",
+      "metric": "Power budget, singularity (pull)",
+      "target": "≥ 12 disabled unit-s per 100 g; damage 30-40% of star_legionnaire",
+      "value": "12.0 unit-s per 100 g; damage 31%",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.solar_flare",
+      "metric": "Power budget, solar_flare (sweep)",
+      "target": "80-100% of star_legionnaire / 20-30% of hover_tank",
+      "value": "560 HP: 80% / 22%",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.pulsar_pulse",
+      "metric": "Power budget, pulsar_pulse (stun)",
+      "target": "≥ 12 disabled unit-s per 100 g; damage 0-45% of star_legionnaire",
+      "value": "16.0 unit-s per 100 g; damage 24%",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.warp_strike",
+      "metric": "Power budget, warp_strike (drop)",
+      "target": "no static budget (gated through its ±3 row)",
+      "value": "-",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.meteor_drizzle",
+      "metric": "Power budget, meteor_drizzle (volley)",
+      "target": "no static budget (gated through its ±3 row)",
+      "value": "-",
+      "verdict": "pass"
+    },
+    {
+      "id": "scenario.power.ion_cannon",
+      "metric": "Power budget, ion_cannon (strike)",
+      "target": "55-65% of hover_tank; never kills a full hover_tank or warp_stalker",
+      "value": "1500: 60%; warp_stalker takes 750 of 1600",
+      "verdict": "pass"
+    },
+    {
+      "id": "info.damagePerGold",
+      "metric": "Damage per gold per card",
+      "target": "reported, not gated",
+      "value": "20 cards, see table",
+      "verdict": "info"
+    }
+  ],
+  "notes": [
+    "Baseline cards (the control, measured by the Balanced mirror): bonker."
+  ],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "mirrors": [
+      {
+        "format": "short",
+        "matches": 1000,
+        "medianSec": 432,
+        "p10Sec": 304.315,
+        "p90Sec": 479.1,
+        "withinWindowPct": 86.9,
+        "stayMedianSec": [
+          71.1,
+          115.5
+        ],
+        "staySamples": [
+          2000,
+          1976
+        ],
+        "evolveLeadSec": null,
+        "evolveLeadSamples": 0,
+        "researchSharePct": 16.998867330039527,
+        "researchItems": 5,
+        "finalBellPct": 1.2,
+        "evolveMedianSec": [
+          71.1,
+          186.6
+        ],
+        "evolveSamples": [
+          2000,
+          1976
+        ],
+        "firstMover": {
+          "value": 46.8,
+          "lo": 43.725522419222735,
+          "hi": 49.89896883508483,
+          "n": 1000
+        },
+        "turretSharePct": 4.120142224440147,
+        "kills": 96186,
+        "draws": 0,
+        "firstClashSec": 12.9,
+        "firstClashSamples": 1000,
+        "contactMiddlePct": 67.45883965538285,
+        "power": {
+          "sides": 2000,
+          "casts": 14626,
+          "goldSharePct": 13.688030792486718,
+          "killSharePct": 17.80029296875,
+          "armyShareP50": 34.883720930232556,
+          "armyShareSamples": 567,
+          "largestCastP99": 250,
+          "largestCastMax": 500,
+          "castsPerStayMedian": 1,
+          "castsPerStayMean": 2.4493384692681293,
+          "stays": 5971,
+          "staysWithCastPct": 75.66571763523697,
+          "staysWithFieldCastPct": 73.12008038854464,
+          "castsPerMatchMedian": 8,
+          "valuePerGoldMedian": 0.975,
+          "valuePerGoldSamples": 14626
+        }
+      }
+    ],
+    "cards": [
+      {
+        "card": "bonker",
+        "age": "stone",
+        "kind": "unit",
+        "rarity": "common",
+        "inBaseline": true,
+        "replaces": null,
+        "matches": 0,
+        "winRatePct": null,
+        "delta": {
+          "value": null,
+          "lo": null,
+          "hi": null,
+          "n": 0
+        },
+        "verdict": "info"
+      }
+    ],
+    "baseKill": [
+      {
+        "age": "stone",
+        "army": {
+          "bonker": 3,
+          "hunting_wolves": 3,
+          "hide_shield": 3,
+          "torch_runner": 3,
+          "pebbler": 2,
+          "bolas_thrower": 2,
+          "tuskback": 2,
+          "woolly_rhino": 2
+        },
+        "pop": 60,
+        "seconds": 100,
+        "fromSpawnSeconds": 114.7,
+        "destroyed": true
+      },
+      {
+        "age": "bronze",
+        "army": {
+          "hoplite": 3,
+          "shield_bearer": 3,
+          "thracian_raider": 3,
+          "javelineer": 2,
+          "rhodian_slingers": 2,
+          "discus_thrower": 2,
+          "war_chariot": 2,
+          "war_elephant": 2
+        },
+        "pop": 60,
+        "seconds": 95,
+        "fromSpawnSeconds": 111.35,
+        "destroyed": true
+      },
+      {
+        "age": "medieval",
+        "army": {
+          "footman": 3,
+          "squire_pair": 3,
+          "flailman": 3,
+          "brigand": 3,
+          "longbowman": 2,
+          "crossbowman": 2,
+          "destrier_knight": 2,
+          "greatsword_knight": 2
+        },
+        "pop": 60,
+        "seconds": 100,
+        "fromSpawnSeconds": 114.85,
+        "destroyed": true
+      },
+      {
+        "age": "gunpowder",
+        "army": {
+          "corsair": 3,
+          "highlander": 3,
+          "powder_monkey": 3,
+          "fusilier": 2,
+          "voltigeurs": 2,
+          "blunderbuss": 2,
+          "cuirassier": 2,
+          "dragoon": 2
+        },
+        "pop": 60,
+        "seconds": 73,
+        "fromSpawnSeconds": 87.9,
+        "destroyed": true
+      },
+      {
+        "age": "industrial",
+        "army": {
+          "riveter": 3,
+          "coal_miners": 3,
+          "iron_mantlet": 3,
+          "dispatch_rider": 3,
+          "carbineer": 2,
+          "bomb_bowler": 2,
+          "steam_golem": 2,
+          "steam_tractor": 2
+        },
+        "pop": 60,
+        "seconds": 100,
+        "fromSpawnSeconds": 113.5,
+        "destroyed": true
+      },
+      {
+        "age": "modern",
+        "army": {
+          "trench_raider": 3,
+          "commando": 3,
+          "sandbag_carrier": 3,
+          "rifleman": 2,
+          "smg_squad": 2,
+          "rifle_grenadier": 2,
+          "tankette": 2,
+          "assault_gun": 2
+        },
+        "pop": 60,
+        "seconds": 78.95,
+        "fromSpawnSeconds": 92.45,
+        "destroyed": true
+      },
+      {
+        "age": "future",
+        "army": {
+          "photon_knight": 3,
+          "android_pair": 3,
+          "barrier_trooper": 3,
+          "hover_bike": 3,
+          "pulse_trooper": 2,
+          "needle_gunner": 2,
+          "walker_mech": 2,
+          "crab_mech": 2
+        },
+        "pop": 60,
+        "seconds": 111.05,
+        "fromSpawnSeconds": 124.4,
+        "destroyed": true
+      },
+      {
+        "age": "cosmic",
+        "army": {
+          "star_legionnaire": 3,
+          "crystal_guard": 3,
+          "void_skimmer": 3,
+          "ion_ranger": 2,
+          "moonlings": 2,
+          "nova_thrower": 2,
+          "hover_tank": 2,
+          "asteroid_golem": 2
+        },
+        "pop": 60,
+        "seconds": 62.4,
+        "fromSpawnSeconds": 75.85,
+        "destroyed": true
+      }
+    ],
+    "powerCoverage": [
+      {
+        "power": "rockslide",
+        "age": "stone",
+        "kind": "sweep",
+        "perUnit": 150,
+        "light": "bonker",
+        "lightPct": 93.75,
+        "heavy": "tuskback",
+        "heavyPct": 26.785714285714285
+      },
+      {
+        "power": "stampede",
+        "age": "stone",
+        "kind": "stampede",
+        "perUnit": 150,
+        "light": "bonker",
+        "lightPct": 93.75,
+        "heavy": "tuskback",
+        "heavyPct": 26.785714285714285
+      },
+      {
+        "power": "meteor_shower",
+        "age": "stone",
+        "kind": "barrage",
+        "perUnit": 140,
+        "light": "bonker",
+        "lightPct": 87.5,
+        "heavy": "tuskback",
+        "heavyPct": 25
+      },
+      {
+        "power": "tidal_wave",
+        "age": "bronze",
+        "kind": "sweep",
+        "perUnit": 170,
+        "light": "hoplite",
+        "lightPct": 89.47368421052632,
+        "heavy": "war_chariot",
+        "heavyPct": 26.984126984126984
+      },
+      {
+        "power": "chariot_rush",
+        "age": "bronze",
+        "kind": "stampede",
+        "perUnit": 160,
+        "light": "hoplite",
+        "lightPct": 84.21052631578948,
+        "heavy": "war_chariot",
+        "heavyPct": 25.396825396825395
+      },
+      {
+        "power": "zeus_bolts",
+        "age": "bronze",
+        "kind": "barrage",
+        "perUnit": 162,
+        "light": "hoplite",
+        "lightPct": 85.26315789473684,
+        "heavy": "war_chariot",
+        "heavyPct": 25.714285714285715
+      },
+      {
+        "power": "arrow_storm",
+        "age": "medieval",
+        "kind": "barrage",
+        "perUnit": 195.55555555555554,
+        "light": "footman",
+        "lightPct": 90.53497942386831,
+        "heavy": "destrier_knight",
+        "heavyPct": 25.867136978248087
+      },
+      {
+        "power": "knights_charge",
+        "age": "medieval",
+        "kind": "stampede",
+        "perUnit": 180,
+        "light": "footman",
+        "lightPct": 83.33333333333333,
+        "heavy": "destrier_knight",
+        "heavyPct": 23.80952380952381
+      },
+      {
+        "power": "boiling_oil",
+        "age": "medieval",
+        "kind": "sweep",
+        "perUnit": 200,
+        "light": "footman",
+        "lightPct": 92.5925925925926,
+        "heavy": "destrier_knight",
+        "heavyPct": 26.455026455026456
+      },
+      {
+        "power": "volley_fire",
+        "age": "gunpowder",
+        "kind": "sweep",
+        "perUnit": 240,
+        "light": "corsair",
+        "lightPct": 82.47422680412372,
+        "heavy": "cuirassier",
+        "heavyPct": 23.55250245338567
+      },
+      {
+        "power": "broadside",
+        "age": "gunpowder",
+        "kind": "barrage",
+        "perUnit": 270,
+        "light": "corsair",
+        "lightPct": 92.78350515463917,
+        "heavy": "cuirassier",
+        "heavyPct": 26.49656526005888
+      },
+      {
+        "power": "horse_artillery",
+        "age": "gunpowder",
+        "kind": "barrage",
+        "perUnit": 230,
+        "light": "corsair",
+        "lightPct": 79.03780068728523,
+        "heavy": "cuirassier",
+        "heavyPct": 22.571148184494604
+      },
+      {
+        "power": "gun_line",
+        "age": "industrial",
+        "kind": "sweep",
+        "perUnit": 280,
+        "light": "riveter",
+        "lightPct": 84.84848484848484,
+        "heavy": "steam_golem",
+        "heavyPct": 23.58887952822241
+      },
+      {
+        "power": "iron_horse",
+        "age": "industrial",
+        "kind": "stampede",
+        "perUnit": 260,
+        "light": "riveter",
+        "lightPct": 78.78787878787878,
+        "heavy": "steam_golem",
+        "heavyPct": 21.903959561920807
+      },
+      {
+        "power": "zeppelin_raid",
+        "age": "industrial",
+        "kind": "barrage",
+        "perUnit": 281.25,
+        "light": "riveter",
+        "lightPct": 85.22727272727273,
+        "heavy": "steam_golem",
+        "heavyPct": 23.69418702611626
+      },
+      {
+        "power": "strafing_run",
+        "age": "modern",
+        "kind": "sweep",
+        "perUnit": 360,
+        "light": "trench_raider",
+        "lightPct": 91.37055837563452,
+        "heavy": "tankette",
+        "heavyPct": 26.124818577648767
+      },
+      {
+        "power": "carpet_bomber",
+        "age": "modern",
+        "kind": "barrage",
+        "perUnit": 360,
+        "light": "trench_raider",
+        "lightPct": 91.37055837563452,
+        "heavy": "tankette",
+        "heavyPct": 26.124818577648767
+      },
+      {
+        "power": "aa_screen",
+        "age": "modern",
+        "kind": "barrage",
+        "perUnit": 720,
+        "light": "trench_raider",
+        "lightPct": 182.74111675126903,
+        "heavy": "tankette",
+        "heavyPct": 52.249637155297535
+      },
+      {
+        "power": "tank_rush",
+        "age": "modern",
+        "kind": "stampede",
+        "perUnit": 340,
+        "light": "trench_raider",
+        "lightPct": 86.29441624365482,
+        "heavy": "tankette",
+        "heavyPct": 24.673439767779392
+      },
+      {
+        "power": "orbital_lance",
+        "age": "future",
+        "kind": "sweep",
+        "perUnit": 450,
+        "light": "photon_knight",
+        "lightPct": 95.74468085106383,
+        "heavy": "walker_mech",
+        "heavyPct": 24.193548387096776
+      },
+      {
+        "power": "drone_swarm",
+        "age": "future",
+        "kind": "barrage",
+        "perUnit": 350,
+        "light": "photon_knight",
+        "lightPct": 74.46808510638297,
+        "heavy": "walker_mech",
+        "heavyPct": 18.817204301075268
+      },
+      {
+        "power": "point_defense",
+        "age": "future",
+        "kind": "barrage",
+        "perUnit": 540,
+        "light": "photon_knight",
+        "lightPct": 114.8936170212766,
+        "heavy": "walker_mech",
+        "heavyPct": 29.032258064516128
+      },
+      {
+        "power": "starfall",
+        "age": "cosmic",
+        "kind": "barrage",
+        "perUnit": 608,
+        "light": "star_legionnaire",
+        "lightPct": 86.85714285714286,
+        "heavy": "hover_tank",
+        "heavyPct": 24.232762056596254
+      },
+      {
+        "power": "comet_run",
+        "age": "cosmic",
+        "kind": "stampede",
+        "perUnit": 600,
+        "light": "star_legionnaire",
+        "lightPct": 85.71428571428571,
+        "heavy": "hover_tank",
+        "heavyPct": 23.91390992427262
+      },
+      {
+        "power": "solar_flare",
+        "age": "cosmic",
+        "kind": "sweep",
+        "perUnit": 560,
+        "light": "star_legionnaire",
+        "lightPct": 80,
+        "heavy": "hover_tank",
+        "heavyPct": 22.319649262654444
+      }
+    ],
+    "powerBudgets": [
+      {
+        "power": "rockslide",
+        "family": "sweep",
+        "target": "80-100% of bonker / 20-30% of tuskback",
+        "value": "150 HP: 94% / 27%",
+        "pass": true
+      },
+      {
+        "power": "stampede",
+        "family": "charge",
+        "target": "60-95% of bonker / 15-27% of tuskback",
+        "value": "150 HP: 94% / 27%",
+        "pass": true
+      },
+      {
+        "power": "meteor_shower",
+        "family": "bombard",
+        "target": "80-100% of bonker / 20-30% of tuskback",
+        "value": "140 HP: 88% / 25%",
+        "pass": true
+      },
+      {
+        "power": "sticky_tar",
+        "family": "snare",
+        "target": "≥ 12 disabled unit-s per 100 g; damage 30-40% of bonker",
+        "value": "19.2 unit-s per 100 g; damage 38%",
+        "pass": true
+      },
+      {
+        "power": "tangle_vines",
+        "family": "pull",
+        "target": "≥ 12 disabled unit-s per 100 g; damage 30-40% of bonker",
+        "value": "12.8 unit-s per 100 g; damage 35%",
+        "pass": true
+      },
+      {
+        "power": "pebble_hail",
+        "family": "volley",
+        "target": "no static budget (gated through its ±3 row)",
+        "value": "-",
+        "pass": true
+      },
+      {
+        "power": "hunt_cry",
+        "family": "rally",
+        "target": "shields + heals ≤ 70% of bonker; stats within the A18.2 caps; ≤ 8 units",
+        "value": "0%; 8 units",
+        "pass": true
+      },
+      {
+        "power": "hunters_spear",
+        "family": "strike",
+        "target": "55-65% of tuskback; never kills a full tuskback or sabertooth",
+        "value": "340: 61%; sabertooth takes 170 of 380",
+        "pass": true
+      },
+      {
+        "power": "tidal_wave",
+        "family": "sweep",
+        "target": "80-100% of hoplite / 20-30% of war_chariot",
+        "value": "170 HP: 89% / 27%",
+        "pass": true
+      },
+      {
+        "power": "chariot_rush",
+        "family": "charge",
+        "target": "60-95% of hoplite / 15-27% of war_chariot",
+        "value": "160 HP: 84% / 25%",
+        "pass": true
+      },
+      {
+        "power": "zeus_bolts",
+        "family": "bombard",
+        "target": "80-100% of hoplite / 20-30% of war_chariot",
+        "value": "162 HP: 85% / 26%",
+        "pass": true
+      },
+      {
+        "power": "medusa_gaze",
+        "family": "stun",
+        "target": "≥ 12 disabled unit-s per 100 g; damage 0-45% of hoplite",
+        "value": "13.3 unit-s per 100 g; damage 0%",
+        "pass": true
+      },
+      {
+        "power": "charybdis",
+        "family": "pull",
+        "target": "≥ 12 disabled unit-s per 100 g; damage 30-40% of hoplite",
+        "value": "14.4 unit-s per 100 g; damage 38%",
+        "pass": true
+      },
+      {
+        "power": "aegis",
+        "family": "ward",
+        "target": "shields + heals ≤ 70% of hoplite; stats within the A18.2 caps; ≤ 8 units",
+        "value": "63%; 8 units",
+        "pass": true
+      },
+      {
+        "power": "sandstorm",
+        "family": "signal",
+        "target": "no static budget (gated through its ±3 row)",
+        "value": "-",
+        "pass": true
+      },
+      {
+        "power": "apollo_arrow",
+        "family": "strike",
+        "target": "55-65% of war_chariot; never kills a full war_chariot or scorpion",
+        "value": "380: 60%; scorpion takes 190 of 330",
+        "pass": true
+      },
+      {
+        "power": "arrow_storm",
+        "family": "bombard",
+        "target": "80-100% of footman / 20-30% of destrier_knight",
+        "value": "196 HP: 91% / 26%",
+        "pass": true
+      },
+      {
+        "power": "knights_charge",
+        "family": "charge",
+        "target": "60-95% of footman / 15-27% of destrier_knight",
+        "value": "180 HP: 83% / 24%",
+        "pass": true
+      },
+      {
+        "power": "caltrops",
+        "family": "snare",
+        "target": "≥ 12 disabled unit-s per 100 g; damage 30-40% of footman",
+        "value": "22.4 unit-s per 100 g; damage 37%",
+        "pass": true
+      },
+      {
+        "power": "boiling_oil",
+        "family": "sweep",
+        "target": "80-100% of footman / 20-30% of destrier_knight",
+        "value": "200 HP: 93% / 26%",
+        "pass": true
+      },
+      {
+        "power": "great_bell",
+        "family": "stun",
+        "target": "≥ 12 disabled unit-s per 100 g; damage 0-45% of footman",
+        "value": "13.3 unit-s per 100 g; damage 0%",
+        "pass": true
+      },
+      {
+        "power": "royal_decree",
+        "family": "rally",
+        "target": "shields + heals ≤ 70% of footman; stats within the A18.2 caps; ≤ 8 units",
+        "value": "0%; 8 units",
+        "pass": true
+      },
+      {
+        "power": "longbow_volley",
+        "family": "volley",
+        "target": "no static budget (gated through its ±3 row)",
+        "value": "-",
+        "pass": true
+      },
+      {
+        "power": "undermine",
+        "family": "suppress",
+        "target": "no static budget (gated through its ±3 row)",
+        "value": "-",
+        "pass": true
+      },
+      {
+        "power": "volley_fire",
+        "family": "sweep",
+        "target": "80-100% of corsair / 20-30% of cuirassier",
+        "value": "240 HP: 82% / 24%",
+        "pass": true
+      },
+      {
+        "power": "smoke_screen",
+        "family": "cloud",
+        "target": "no static budget (gated through its ±3 row)",
+        "value": "-",
+        "pass": true
+      },
+      {
+        "power": "broadside",
+        "family": "bombard",
+        "target": "80-100% of corsair / 20-30% of cuirassier",
+        "value": "270 HP: 93% / 26%",
+        "pass": true
+      },
+      {
+        "power": "boarding_nets",
+        "family": "pull",
+        "target": "≥ 12 disabled unit-s per 100 g; damage 30-40% of corsair",
+        "value": "12.8 unit-s per 100 g; damage 33%",
+        "pass": true
+      },
+      {
+        "power": "cannon_salute",
+        "family": "stun",
+        "target": "≥ 12 disabled unit-s per 100 g; damage 0-45% of corsair",
+        "value": "16.0 unit-s per 100 g; damage 45%",
+        "pass": true
+      },
+      {
+        "power": "rocket_volley",
+        "family": "volley",
+        "target": "no static budget (gated through its ±3 row)",
+        "value": "-",
+        "pass": true
+      },
+      {
+        "power": "horse_artillery",
+        "family": "frontBarrage",
+        "target": "60-95% of corsair / 15-27% of cuirassier",
+        "value": "230 HP: 79% / 23%",
+        "pass": true
+      },
+      {
+        "power": "sharpshooter",
+        "family": "strike",
+        "target": "55-65% of cuirassier; never kills a full cuirassier or bronze_cannon",
+        "value": "610: 60%; bronze_cannon takes 305 of 500",
+        "pass": true
+      },
+      {
+        "power": "gun_line",
+        "family": "sweep",
+        "target": "80-100% of riveter / 20-30% of steam_golem",
+        "value": "280 HP: 85% / 24%",
+        "pass": true
+      },
+      {
+        "power": "iron_horse",
+        "family": "charge",
+        "target": "60-95% of riveter / 15-27% of steam_golem",
+        "value": "260 HP: 79% / 22%",
+        "pass": true
+      },
+      {
+        "power": "zeppelin_raid",
+        "family": "bombard",
+        "target": "80-100% of riveter / 20-30% of steam_golem",
+        "value": "281 HP: 85% / 24%",
+        "pass": true
+      },
+      {
+        "power": "barbed_wire",
+        "family": "snare",
+        "target": "≥ 12 disabled unit-s per 100 g; damage 30-40% of riveter",
+        "value": "19.2 unit-s per 100 g; damage 36%",
+        "pass": true
+      },
+      {
+        "power": "great_magnet",
+        "family": "pull",
+        "target": "≥ 12 disabled unit-s per 100 g; damage 30-40% of riveter",
+        "value": "12.8 unit-s per 100 g; damage 34%",
+        "pass": true
+      },
+      {
+        "power": "shrapnel_shells",
+        "family": "volley",
+        "target": "no static budget (gated through its ±3 row)",
+        "value": "-",
+        "pass": true
+      },
+      {
+        "power": "railway_gun",
+        "family": "strike",
+        "target": "55-65% of steam_golem; never kills a full steam_golem or sapper",
+        "value": "710: 60%; sapper takes 355 of 560",
+        "pass": true
+      },
+      {
+        "power": "field_hospital",
+        "family": "mend",
+        "target": "shields + heals ≤ 70% of riveter; stats within the A18.2 caps; ≤ 8 units",
+        "value": "68%; 8 units",
+        "pass": true
+      },
+      {
+        "power": "strafing_run",
+        "family": "sweep",
+        "target": "80-100% of trench_raider / 20-30% of tankette",
+        "value": "360 HP: 91% / 26%",
+        "pass": true
+      },
+      {
+        "power": "paratroopers",
+        "family": "drop",
+        "target": "no static budget (gated through its ±3 row)",
+        "value": "-",
+        "pass": true
+      },
+      {
+        "power": "carpet_bomber",
+        "family": "bombard",
+        "target": "80-100% of trench_raider / 20-30% of tankette",
+        "value": "360 HP: 91% / 26%",
+        "pass": true
+      },
+      {
+        "power": "aa_screen",
+        "family": "flak",
+        "target": "≤ 100% of gyrocopter at the centre",
+        "value": "720 of 740: 97%",
+        "pass": true
+      },
+      {
+        "power": "concussion_shells",
+        "family": "stun",
+        "target": "≥ 12 disabled unit-s per 100 g; damage 0-45% of trench_raider",
+        "value": "20.0 unit-s per 100 g; damage 45%",
+        "pass": true
+      },
+      {
+        "power": "creeping_barrage",
+        "family": "volley",
+        "target": "no static budget (gated through its ±3 row)",
+        "value": "-",
+        "pass": true
+      },
+      {
+        "power": "tank_rush",
+        "family": "charge",
+        "target": "60-95% of trench_raider / 15-27% of tankette",
+        "value": "340 HP: 86% / 25%",
+        "pass": true
+      },
+      {
+        "power": "sniper_team",
+        "family": "strike",
+        "target": "55-65% of tankette; never kills a full tankette or gyrocopter",
+        "value": "895: 65%; gyrocopter takes 447 of 740",
+        "pass": true
+      },
+      {
+        "power": "orbital_lance",
+        "family": "sweep",
+        "target": "80-100% of photon_knight / 20-30% of walker_mech",
+        "value": "450 HP: 80% / 24%",
+        "pass": true
+      },
+      {
+        "power": "drone_swarm",
+        "family": "frontBarrage",
+        "target": "60-95% of photon_knight / 15-27% of walker_mech",
+        "value": "350 HP: 63% / 19%",
+        "pass": true
+      },
+      {
+        "power": "point_defense",
+        "family": "bombard",
+        "target": "80-100% of photon_knight / 20-30% of walker_mech",
+        "value": "540 HP: 96% / 29%",
+        "pass": true
+      },
+      {
+        "power": "stasis_field",
+        "family": "stun",
+        "target": "≥ 12 disabled unit-s per 100 g; damage 0-45% of photon_knight",
+        "value": "24.0 unit-s per 100 g; damage 0%",
+        "pass": true
+      },
+      {
+        "power": "nano_mesh",
+        "family": "snare",
+        "target": "≥ 12 disabled unit-s per 100 g; damage 30-40% of photon_knight",
+        "value": "24.0 unit-s per 100 g; damage 32%",
+        "pass": true
+      },
+      {
+        "power": "nanite_surge",
+        "family": "mend",
+        "target": "shields + heals ≤ 70% of photon_knight; stats within the A18.2 caps; ≤ 8 units",
+        "value": "60%; 8 units",
+        "pass": true
+      },
+      {
+        "power": "target_painter",
+        "family": "signal",
+        "target": "no static budget (gated through its ±3 row)",
+        "value": "-",
+        "pass": true
+      },
+      {
+        "power": "emp_blackout",
+        "family": "suppress",
+        "target": "no static budget (gated through its ±3 row)",
+        "value": "-",
+        "pass": true
+      },
+      {
+        "power": "starfall",
+        "family": "bombard",
+        "target": "80-100% of star_legionnaire / 20-30% of hover_tank",
+        "value": "608 HP: 87% / 24%",
+        "pass": true
+      },
+      {
+        "power": "comet_run",
+        "family": "charge",
+        "target": "60-95% of star_legionnaire / 15-27% of hover_tank",
+        "value": "600 HP: 86% / 24%",
+        "pass": true
+      },
+      {
+        "power": "singularity",
+        "family": "pull",
+        "target": "≥ 12 disabled unit-s per 100 g; damage 30-40% of star_legionnaire",
+        "value": "12.0 unit-s per 100 g; damage 31%",
+        "pass": true
+      },
+      {
+        "power": "solar_flare",
+        "family": "sweep",
+        "target": "80-100% of star_legionnaire / 20-30% of hover_tank",
+        "value": "560 HP: 80% / 22%",
+        "pass": true
+      },
+      {
+        "power": "pulsar_pulse",
+        "family": "stun",
+        "target": "≥ 12 disabled unit-s per 100 g; damage 0-45% of star_legionnaire",
+        "value": "16.0 unit-s per 100 g; damage 24%",
+        "pass": true
+      },
+      {
+        "power": "warp_strike",
+        "family": "drop",
+        "target": "no static budget (gated through its ±3 row)",
+        "value": "-",
+        "pass": true
+      },
+      {
+        "power": "meteor_drizzle",
+        "family": "volley",
+        "target": "no static budget (gated through its ±3 row)",
+        "value": "-",
+        "pass": true
+      },
+      {
+        "power": "ion_cannon",
+        "family": "strike",
+        "target": "55-65% of hover_tank; never kills a full hover_tank or warp_stalker",
+        "value": "1500: 60%; warp_stalker takes 750 of 1600",
+        "pass": true
+      }
+    ],
+    "damagePerGold": [
+      {
+        "card": "spear_hunter",
+        "age": "stone",
+        "damage": 889500.94,
+        "gold": 131000,
+        "perGold": 6.790083511450382
+      },
+      {
+        "card": "tuskback",
+        "age": "stone",
+        "damage": 543605.9,
+        "gold": 171300,
+        "perGold": 3.1734144775248105
+      },
+      {
+        "card": "pebbler",
+        "age": "stone",
+        "damage": 845028.73,
+        "gold": 291000,
+        "perGold": 2.903878797250859
+      },
+      {
+        "card": "bonker",
+        "age": "stone",
+        "damage": 984283.06,
+        "gold": 389400,
+        "perGold": 2.5276914740626606
+      },
+      {
+        "card": "rock_tosser",
+        "age": "stone",
+        "damage": 4056,
+        "gold": 1950,
+        "perGold": 2.08
+      },
+      {
+        "card": "drum_shaman",
+        "age": "stone",
+        "damage": 10.4,
+        "gold": 220,
+        "perGold": 0.04727272727272727
+      },
+      {
+        "card": "phalangite",
+        "age": "bronze",
+        "damage": 1696874.99,
+        "gold": 281200,
+        "perGold": 6.034406081081081
+      },
+      {
+        "card": "archer_tower",
+        "age": "bronze",
+        "damage": 290364.15,
+        "gold": 50100,
+        "perGold": 5.795691616766468
+      },
+      {
+        "card": "war_chariot",
+        "age": "bronze",
+        "damage": 1952437.92,
+        "gold": 342000,
+        "perGold": 5.7088828070175435
+      },
+      {
+        "card": "hoplite",
+        "age": "bronze",
+        "damage": 2547805.2,
+        "gold": 475250,
+        "perGold": 5.36097885323514
+      },
+      {
+        "card": "sun_mirror",
+        "age": "bronze",
+        "damage": 71944.1,
+        "gold": 17850,
+        "perGold": 4.0304817927170875
+      },
+      {
+        "card": "javelineer",
+        "age": "bronze",
+        "damage": 533341.61,
+        "gold": 221175,
+        "perGold": 2.4114009720809313
+      },
+      {
+        "card": "standard_bearer",
+        "age": "bronze",
+        "damage": 28064.72,
+        "gold": 20570,
+        "perGold": 1.3643519688867283
+      },
+      {
+        "card": "crossbow_nest",
+        "age": "medieval",
+        "damage": 810437.09,
+        "gold": 115125,
+        "perGold": 7.039627274701411
+      },
+      {
+        "card": "pitch_cauldron",
+        "age": "medieval",
+        "damage": 563247.35,
+        "gold": 80464,
+        "perGold": 6.999991921853251
+      },
+      {
+        "card": "pikeman",
+        "age": "medieval",
+        "damage": 7949755.33,
+        "gold": 1214900,
+        "perGold": 6.543547065602107
+      },
+      {
+        "card": "footman",
+        "age": "medieval",
+        "damage": 8171406.03,
+        "gold": 1941250,
+        "perGold": 4.209352752092724
+      },
+      {
+        "card": "destrier_knight",
+        "age": "medieval",
+        "damage": 5408080.48,
+        "gold": 1403850,
+        "perGold": 3.852320746518503
+      },
+      {
+        "card": "longbowman",
+        "age": "medieval",
+        "damage": 595744.79,
+        "gold": 234450,
+        "perGold": 2.541031307314993
+      },
+      {
+        "card": "friar",
+        "age": "medieval",
+        "damage": 208944.55,
+        "gold": 142780,
+        "perGold": 1.4634020871270486
+      }
+    ],
+    "powerUse": [
+      {
+        "power": "arrow_storm",
+        "casts": 3240,
+        "unitsHitPerCast": 1.8703703703703705,
+        "killMean": 65.18981481481481,
+        "valuePerGold": 0.6779740740740596,
+        "zeroKillPct": 42.839506172839506
+      },
+      {
+        "power": "chariot_rush",
+        "casts": 2530,
+        "unitsHitPerCast": 3.1118577075098814,
+        "killMean": 98.17391304347827,
+        "valuePerGold": 1.2762608695652087,
+        "zeroKillPct": 13.91304347826087
+      },
+      {
+        "power": "knights_charge",
+        "casts": 6907,
+        "unitsHitPerCast": 3.454611263935138,
+        "killMean": 78.75488634718401,
+        "valuePerGold": 1.023813522513385,
+        "zeroKillPct": 26.248733169248588
+      },
+      {
+        "power": "rockslide",
+        "casts": 132,
+        "unitsHitPerCast": 1.4545454545454546,
+        "killMean": 51.89393939393939,
+        "valuePerGold": 0.5396969696969699,
+        "zeroKillPct": 36.36363636363637
+      },
+      {
+        "power": "stampede",
+        "casts": 825,
+        "unitsHitPerCast": 2.8642424242424243,
+        "killMean": 99.52727272727273,
+        "valuePerGold": 1.2938545454545436,
+        "zeroKillPct": 8.727272727272727
+      },
+      {
+        "power": "tidal_wave",
+        "casts": 992,
+        "unitsHitPerCast": 2.256048387096774,
+        "killMean": 74.64213709677419,
+        "valuePerGold": 0.7762782258064468,
+        "zeroKillPct": 36.391129032258064
+      }
+    ],
+    "matches": 1000,
+    "avgMatchMs": 368.9895754749994
+  }
+}
