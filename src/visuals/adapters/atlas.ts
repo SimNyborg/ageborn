@@ -260,11 +260,16 @@ function isKneelShot(anim: string): boolean {
   return anim === KNEEL_SHOT || aimedBaseOf(anim) === KNEEL_SHOT;
 }
 /**
- * Stances whose lock is the move into them from the guard (the kneel, the Square's brace): one asked for under an
- * action, or covered by an action that starts from the guard (a standing shot, the Square's shot, a hit), locks once
- * that action ends instead of cutting into its held part.
+ * Drop 2's Square (A18.17.5): the line's brace against a charger. A unit standing in it takes its hits braced, as the
+ * kneel does (`braced()`: the hit clip would stand it up into the guard and the brace would lock in again after).
  */
-const RELOCK_STANCES: ReadonlySet<string> = new Set([KNEEL_STANCE, 'square']);
+const SQUARE_STANCE = 'square';
+/**
+ * Stances whose lock is the move into them from the guard (the kneel, the Square's brace): one asked for under an
+ * action, or covered by an action that starts from the guard (a standing shot, the Square's shots among them), locks
+ * once that action ends instead of cutting into its held part.
+ */
+const RELOCK_STANCES: ReadonlySet<string> = new Set([KNEEL_STANCE, SQUARE_STANCE]);
 /**
  * Drop 2's one-shot poses that start their own motion (the tunneler's dig and breakout, the skirmisher's hop back):
  * they cut straight in, as an attack does. A dissolve from the walk showed the last walk frame as a ghost over them
@@ -1817,6 +1822,14 @@ class AtlasUnitView implements UnitView {
   }
 
   /**
+   * Drop 2: does the unit hold a stance that takes its hits as the reaction alone? The Firing Line's kneel, and the
+   * Square's brace while the unit stands in it (its base is the brace; a member walking on takes the walk's hit insert).
+   */
+  private braced(): boolean {
+    return this.kneels() || (this.poseStand === SQUARE_STANCE && this.base?.anim === SQUARE_STANCE);
+  }
+
+  /**
    * How far the frame on screen reaches from the feet (duck-typed, the card detail showcase): `front`
    * toward where the unit faces, `back` behind it and `top` above the feet, in lu, from the visible
    * (trimmed) part of the frame. With `clips`, the furthest any frame of those loaded clips reaches
@@ -2218,9 +2231,9 @@ class AtlasUnitView implements UnitView {
       squash: keep(m.squash * k, cur?.squash),
     };
     if (this.stunned) return;
-    // drop 2's Firing Line: the kneeling front member takes its hits on its knee, the reaction alone (the hit clip and
-    // its insert start from the standing guard)
-    if (this.kneels()) return;
+    // drop 2: the Firing Line's kneeling front member takes its hits on its knee and a Square's member in its brace, the
+    // reaction alone (the hit clip and its insert start from the standing guard)
+    if (this.braced()) return;
     const hitAnim = this.def.clips['hit']?.ref ?? 'hit';
     const hasHit = (this.sheet.animations[hitAnim]?.length ?? 0) >= 2;
     const a = this.action;

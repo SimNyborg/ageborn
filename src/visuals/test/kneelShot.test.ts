@@ -6,14 +6,18 @@
  * alone. A line formed during a standing shot kneels once that shot ends. A sheet without the kneeling aimed clips keeps
  * the standing aimed clip for a flyer (the shot leaves along the drawn musket, item 44) and the kneel locks again after
  * it, as the Square's brace does after each standing shot. The installed sheets carry the clips with the attack's
- * timing. Visual only.
+ * timing. The Square (A18.17.5): a member standing in its brace takes its hits as the reaction alone, as the kneel does,
+ * so a Carbineer in a Square (its installed sheets) never shows its guard; every line troop's installed sheets carry
+ * the Square, the kneel and the kneeling shot. Visual only.
  */
 import { Texture, type Container, type Sprite } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
 import type { UnitView, VisualDef } from '@/contracts/art';
+import { contentFor, LATEST_SIGNATURE_DROP } from '@/content/drops';
 import { AtlasAdapter, type AtlasData } from '@/visuals/adapters/atlas';
 import { MANIFEST } from '@/visuals/manifest';
 import { createArtProvider } from '@/visuals/provider';
+import { UNIT_SHEETS } from '@/visuals/unitSheets.gen';
 
 const tex = (n: number): Texture[] => Array.from({ length: n }, () => new Texture());
 
@@ -66,14 +70,14 @@ type KneelView = Omit<UnitView, 'play'> & {
   react(tier: 'light', dir: 1 | -1): void;
 };
 
-function view(s: TestSheet): KneelView {
-  const def = MANIFEST['unit.fusilier'];
-  if (!def) throw new Error('unit.fusilier');
+function view(s: TestSheet, key = 'unit.fusilier'): KneelView {
+  const def = MANIFEST[key];
+  if (!def) throw new Error(key);
   const art = createArtProvider({ warn: () => {} });
   const a = new AtlasAdapter({ entries: () => [def], decor: art.procedural.baker });
   const d: VisualDef = { ...def, heightLu: def.heightLu };
   a.register(def.source, { ...s.data, heightLu: def.heightLu });
-  const v = a.createUnit({ key: 'unit.fusilier', def: d, side: 0, teamPreset: 'default', seed: 9 }) as unknown as KneelView;
+  const v = a.createUnit({ key, def: d, side: 0, teamPreset: 'default', seed: 9 }) as unknown as KneelView;
   v.setPose({ x: 100, y: 0, facing: 1, hpBp: 10000, shieldBp: 0, stunned: false, frozen: false, alpha: 1, levelTrim: 'none', roleGlyph: 'ranged' });
   v.play('idle', { loop: true });
   v.update(16);
@@ -84,14 +88,17 @@ const body = (v: KneelView): Container => v.root.children[1] as Container;
 const shown = (v: KneelView): Texture => (body(v).children[1] as Sprite).texture;
 /** The ghost of the cross-dissolve (atlas.ts: team, base, ghost team, ghost base, flash). */
 const ghost = (v: KneelView): Sprite => body(v).children[3] as Sprite;
-/** The clip and step of the frame on screen. */
-function frame(s: TestSheet, v: KneelView): { anim: string; step: number } {
-  const t = shown(v);
+/** The clip and step of a texture of the sheet. */
+function clipOf(s: TestSheet, t: Texture): { anim: string; step: number } {
   for (const [anim, list] of Object.entries(s.anims)) {
     const step = list.indexOf(t);
     if (step >= 0) return { anim, step };
   }
   return { anim: '?', step: -1 };
+}
+/** The clip and step of the frame on screen. */
+function frame(s: TestSheet, v: KneelView): { anim: string; step: number } {
+  return clipOf(s, shown(v));
 }
 /** Runs the view `ms` in 16 ms frames and returns what each frame showed. */
 function run(s: TestSheet, v: KneelView, ms: number): { anim: string; step: number }[] {
@@ -298,5 +305,90 @@ describe('the installed kneel (signatures drop 2)', () => {
       n++;
     }
     expect(n).toBeGreaterThan(0);
+  });
+});
+
+/** A card's installed 1x sheets (the core and the extras) as one atlas, each clip's frames its own textures. */
+function installed(age: string, slug: string): TestSheet {
+  const core = SHEETS[`/public/art/units/${age}/${slug}.json`];
+  const x = SHEETS[`/public/art/units/${age}/${slug}.x.json`];
+  if (!core || !x) throw new Error(`${age}/${slug}`);
+  const anims: Record<string, Texture[]> = {};
+  for (const sh of [core, x]) for (const [anim, names] of Object.entries(sh.animations)) anims[anim] = tex(names.length);
+  const clips = { ...core.meta.ageborn.clips, ...x.meta.ageborn.clips } as AtlasData['clips'];
+  return { data: { luPerUnit: 1, animations: anims, clips }, anims };
+}
+
+describe('the Square (signatures drop 2)', () => {
+  it('a member standing in its brace takes its hits as the reaction alone; one walking on takes the walk\'s hit pose', () => {
+    const s = sheet();
+    const v = view(s);
+    v.setPoses({ stand: 'square', move: null });
+    run(s, v, 600);
+    const seen: { anim: string; step: number }[] = [];
+    for (let t = 0; t < 3000; t += 16) {
+      if (t % 500 < 16) v.react('light', -1);
+      v.update(16);
+      seen.push(frame(s, v));
+    }
+    expect(seen.filter((f) => f.anim !== 'square' || f.step < 2)).toEqual([]);
+    // the Square's slowed pace: a member walking on is not in its brace, and a hit shows the walk's hit pose as before
+    v.play('walk', { loop: true });
+    run(s, v, 300);
+    v.react('light', -1);
+    expect(run(s, v, 200).some((f) => f.anim === 'hit')).toBe(true);
+    v.destroy();
+  });
+
+  it('a Carbineer in a Square never shows its guard: its shots, a shot at a flyer, the hits it takes and the guard asked for between shots included', () => {
+    const s = installed('industrial', 'carbineer');
+    expect(s.anims['square']?.length ?? 0).toBeGreaterThan(0);
+    const v = view(s, 'unit.carbineer');
+    // it forms the Square from its guard (the pose swap's dissolve), then braces in
+    v.setPoses({ stand: 'square', move: null });
+    run(s, v, 300);
+    const seen: { anim: string; step: number }[] = [];
+    const ghosts: { anim: string; step: number }[] = [];
+    // ten seconds in the Square against a charger: a shot every 2.4 s (the Carbineer's 1200 ms at the Square's half
+    // rate, its impact at half of it), every third one at a flyer (an aimed clip); a hit every 700 ms; the guard asked
+    // for again between shots, as the battle view does
+    let shots = 0;
+    for (let t = 16; t < 10_000; t += 16) {
+      if (t % 2400 < 16) v.play('attack', { impactAtMs: 1200, aimAt: ++shots % 3 === 0 ? 50 : 2 });
+      if (t % 700 < 16) v.react('light', -1);
+      if (t % 2400 >= 2100 && t % 2400 < 2116) v.play('idle', { loop: true });
+      v.update(16);
+      seen.push(frame(s, v));
+      if (ghost(v).visible) ghosts.push(clipOf(s, ghost(v).texture));
+    }
+    const guard = (f: { anim: string }): boolean => f.anim === 'idle' || f.anim === 'hit';
+    expect(seen.filter(guard)).toEqual([]);
+    expect(ghosts.filter(guard)).toEqual([]);
+    expect(seen.filter((f) => f.anim !== 'square' && !/^attack/.test(f.anim))).toEqual([]);
+    // it shot (an aimed clip among the shots), braced in again after each shot and held the brace between them
+    expect(seen.some((f) => /^attack.*_up\d+$/.test(f.anim))).toBe(true);
+    const braceIns = seen.filter((f, i) => f.anim === 'square' && f.step === 0 && seen[i - 1]?.anim !== 'square').length;
+    expect(braceIns).toBeGreaterThanOrEqual(3);
+    expect(seen.filter((f) => f.anim === 'square' && f.step >= 2).length).toBeGreaterThan(seen.length / 3);
+    v.destroy();
+  });
+
+  it("every line troop's installed sheets carry the Square, the kneel and the kneeling shot, its skins' too", () => {
+    const c = contentFor({ signatures: LATEST_SIGNATURE_DROP });
+    const line = Object.values(c.units).filter((u) => u.formation === 'line');
+    expect(line.length).toBeGreaterThan(0);
+    for (const u of line) {
+      const sum = UNIT_SHEETS.find((x) => x.visualId === u.visualId);
+      expect(sum, u.id).toBeDefined();
+      const re = new RegExp(`^/public/art/units/${sum?.age ?? ''}/${sum?.slug ?? ''}(@[a-z0-9_]+)?\\.x\\.(hd\\.)?json$`);
+      const sheets = Object.entries(SHEETS).filter(([path]) => re.test(path));
+      // the card's own extras, 1x and HD, and its skins'
+      expect(sheets.length, u.id).toBeGreaterThanOrEqual(2);
+      for (const [path, x] of sheets) {
+        for (const clip of ['square', 'kneel_fire', 'kneel_shot']) expect(x.animations[clip]?.length ?? 0, `${path} ${clip}`).toBeGreaterThan(0);
+        // the stances hold their loop after their lock (the view keeps them while the formation holds)
+        for (const clip of ['square', 'kneel_fire']) expect(x.meta.ageborn.clips[clip]?.loopFrom ?? 0, `${path} ${clip}`).toBeGreaterThan(0);
+      }
+    }
   });
 });

@@ -37,6 +37,16 @@ re-dealt faces and Q5 stills, drop 2's sim and VIEW-2's tells). Scratch `S/d2-ar
   Nothing else was lost: every install and code change was in 6318554 and before, the tree was clean. The full
   suite (interrupted by the restart) re-run on the final tree: green apart from the two failures that are not this
   track's (section "Tests and checks"). **The brief is done**; open items below.
+- 08:19 UTC: the coordinator: the Toy Soldier's exception is approved (recorded in `docs/decisions.md`); make the
+  Carbineer's Square (the Fusilier's braced lunge in his own kit, with the same checks and a test that a Carbineer in
+  a Square never shows its guard); `stomp_walk` waits. `orch-check` 459fd75 (round 8, F1 final) merged first
+  (77aad60; `docs/decisions.md` keeps both appended sections, the main line's first).
+- 08:26 UTC: the Carbineer's Square previewed two ways at game scale: hip-braced (the Fusilier's carriage) hid the
+  short carbines behind the bodies; shouldered and aimed up at the rider reads. The shouldered one installed at 08:40.
+- 08:35 UTC: a Square member takes its hits braced (`atlas.ts`), with the tests. 08:57 UTC: the Square judged in the
+  real sim at phone and desktop size. **Done**: everything is in the commit that carries this entry.
+- 08:55 UTC: the coordinator's next requirement: drop-only frames must cost live players nothing (Open 5). The design
+  and an estimate go to the coordinator first.
 
 ## For FACES: no core sheet or idle frame changed
 
@@ -45,7 +55,8 @@ and HD, JSON and PNG: idle, walk, attack, hit, die) byte for byte as at b1349a3 
 extras sheets and the damage bundles), so FACES' faces and every idle frame are as they were. In the unit scripts
 `build()`, `_idle()`, the walk, the hit, the die and the attack poses are unchanged (an AST comparison against
 b1349a3: only the pose clips' functions, their tables and `clips()` changed), so card stills rendered from today's
-idle poses come out as before.
+idle poses come out as before. The Carbineer's re-render for its Square (2026-12-24) keeps this: its core sheets are
+byte for byte, and every extras frame but the five new `square` frames is pixel for pixel as in 6318554.
 
 ## Survey (2026-12-23, orch-check b1349a3)
 
@@ -76,6 +87,14 @@ the Fusilier's), `steam_golem.x` `charge` (8 frames, 560 ms), `iron_mantlet.x` `
 4. **Industrial** goes once Gunpowder's five clips are judged (REVIEW job 10 passed FACES' Industrial faces, so those
    sheets are final; their faces stay byte for byte).
 
+The coordinator's, 2026-12-24:
+
+5. **The Toy Soldier's pixel-check exception is approved** on drop 1's Woolly Tuskback precedent (below).
+6. **The Carbineer's Square:** a line troop that forms a Square in the sim must show it. The same braced lunge as the
+   Fusilier's in his own Industrial kit, with the same checks (bytes, timing, the atlas rules) and a test that a
+   Carbineer in a Square never shows its guard.
+7. **`stomp_walk` waits** for a view that plays it.
+
 ## Shared code changed by this track (every cross-track hunk)
 
 The coordinator allowed these small changes (nobody else was in those files):
@@ -88,9 +107,9 @@ The coordinator allowed these small changes (nobody else was in those files):
 | `art/blender/ageborn_art/aimdata.py` | AIM (item 44) | `"kneel_shot"` added to `ATTACKS`, so the kneeling shot and its aimed variants carry aim data |
 | `src/visuals/adapters/atlasAim.ts` | AIM (item 44) | `'kneel_shot'` added to `AIMED_BASES` |
 | `tests/integrity/aimData.test.ts` | AIM / CONTENT | `'kneel_shot'` added to `BASES`, and its header names it |
-| `src/visuals/adapters/atlas.ts` | visuals (VIEW's poses) | the kneel (below) |
+| `src/visuals/adapters/atlas.ts` | visuals (VIEW's poses) | the kneel and the Square's hits (below) |
 | `src/visuals/test/poseClipsManifest.test.ts` | this track (drop 1) | a pose that shoots (the kneeling shot) may carry its aim data in the summary |
-| `src/visuals/test/kneelShot.test.ts` | new, this track | the kneel's behaviour, the one-shot poses' cut-in and the installed sheets |
+| `src/visuals/test/kneelShot.test.ts` | new, this track | the kneel's behaviour, the Square's hits, a Carbineer in a Square (its installed sheets), the one-shot poses' cut-in, the installed kneel and every line troop's installed stances |
 | `art/blender/check_timing.mjs` | art pipeline (W0) | its aimed-variant pattern and its "aim keys on an attack" check accept `kneel_shot` |
 
 The `atlas.ts` hunks, all on the visuals side:
@@ -101,11 +120,14 @@ The `atlas.ts` hunks, all on the visuals side:
 - `play('attack')`: while the unit kneels, the shot is the kneeling shot, aimed like any shot (C2: its aimed clip
   drawn closest to the launch angle). A shot aimed up that the kneeling shot has no aimed clip for (a sheet without
   them) keeps its standing aimed clip, so it leaves along the drawn musket (item 44), and the kneel locks again after.
-- `react()`: a kneeling unit takes its hits as the reaction alone (push, tilt, squash, flash). The hit clip and its
-  insert start from the standing guard, so they would stand the front member up every time it is shot.
+- `react()` and `braced()`: a kneeling unit, and (since 2026-12-24) a unit standing in its Square's brace, takes its
+  hits as the reaction alone (push, tilt, squash, flash). The hit clip and its insert start from the standing guard,
+  so they would stand the front member up every time it is shot, and stand a Square's member up into its guard at
+  every blow of the charger it braces against (the brace then locked in again, yell and dust, every 1.5 s). A Square
+  member walking on at the Square's slowed pace is not in its brace and shows the walk's hit pose as before.
 - `RELOCK_STANCES` (`kneel_fire`, `square`) and `lockMs`: a stance whose lock is the move into it from the guard holds
   its lock's start while an action covers it and locks once that action ends; an action that starts from the guard (a
-  standing shot, the Square's shot, a hit) makes it lock again after. The line forms while its members shoot, so
+  standing shot, the Square's shots among them) makes it lock again after. The line forms while its members shoot, so
   without this the kneel-in played hidden under the shot in flight and the front member popped down when it ended;
   the Square braces in again after each of its shots. The kneeling shot does not re-lock the kneel (it ends kneeling).
   Drop 1's stances keep their behaviour (they are not in the set).
@@ -153,6 +175,7 @@ drop 1's tools (`S/sig-art/tools/`) with that one option added.
 | Fusilier | `gunpowder/fusilier.x` | byte for byte | all 70 kept | `kneel_fire` (5 frames, 1080 ms loop, `loopFrom` 2), `square` (5 frames, 1140 ms loop, `loopFrom` 2) re-authored; `kneel_shot` (11 unique, 790 ms, frame 0 the stance's) and `kneel_shot_up45`/`_up70` (7 new frames each) new | the two re-authored clips' rows, the three new clips' rows | no failures (colour 8.59%, shipped core; 8.1% on a new frame; team 18.8%; HD pixels 0.999 of the reference) |
 | Toy Soldier | `gunpowder/fusilier@toy_soldier.x` | byte for byte | all 70 kept | as the Fusilier | (a skin uses its unit's entry) | the +2% pixel check fails against its unit, as before this job (below); colour 1.39%, team 18.0%; parity with the unit clean |
 | Carbineer | `industrial/carbineer.x` | byte for byte | all 76 kept | `kneel_fire` (4 frames, 760 ms loop, `loopFrom` 2: one new) re-authored; `kneel_shot` (all attack B's) and `kneel_shot_up45`/`_up70` (2 new frames each) new | re-authored and new rows only | no failures (colour 0.26%; team 19.1%; HD pixels 0.997) |
+| Carbineer (2026-12-24) | `industrial/carbineer.x` | byte for byte | all 86 of 6318554 kept (`keep_palette.py 6318554`: the 76 shipped and the previous install's new ones) | `square` (5 frames, 1140 ms loop, `loopFrom` 2) new | `square` rows added | no failures (colour 1.45% RGBA, 0.14% encoded; team 19.1%; HD pixels 0.999) |
 | Iron Mantlet | `industrial/iron_mantlet.x` | byte for byte | all 38 kept (the four held `shield_lock` frames among them) | `shield_lock` re-authored: three lock frames before the held loop (1060 ms, `loopFrom` 3) | `shield_lock` rows re-authored | no failures (colour 0.32%; team 36.9%; HD pixels 0.998) |
 
 New frames are mapped to the shipped palette: at most 9-23/255 on any channel, on 4-16% of their pixels.
@@ -160,12 +183,14 @@ New frames are mapped to the shipped palette: at most 9-23/255 on any channel, o
 (`fusilier.kneel_fire` 790 to 1080 ms, now a stance without an impact; `fusilier.square` 920 to 1140 ms;
 `carbineer.kneel_fire` 765 to 760 ms, now a stance; `iron_mantlet.shield_lock` 800 to 1060 ms, its 800 ms hold
 unchanged after the 260 ms lock); impact steps agree with `impactAt` everywhere and the aim data is well formed.
+Against 6318554 after the Carbineer's Square: timing unchanged on all 168 units (the Square is a new clip).
 
 **One recorded exception: the Toy Soldier's pixel check** (as drop 1's Woolly Tuskback). The pipeline checks a skin's
 HD sheet pixels against its unit's reference sheet. The shipped Toy Soldier is already 3.85% over the shipped Fusilier
 (his wind-up key), so any re-render of it fails the +2% check. This one is 0.4% under its own shipped sheet; its parity
 with the unit is clean (IoU min 0.936) and every other check passes. Installed with the pipeline's own
-`render_all.install` after the render. **Needs the coordinator's approval.**
+`render_all.install` after the render. **Approved by the coordinator (2026-12-24)** on the Woolly Tuskback precedent;
+recorded in `docs/decisions.md`.
 
 ### Bytes (against b1349a3)
 
@@ -174,14 +199,17 @@ with the unit is clean (IoU min 0.936) and every other check passes. Installed w
 | `fusilier.x` | 205.4 to 270.3 KB (+64.9) | 573.0 to 813.0 KB (+240.0) | 0.88 to 1.18 M (+0.31 M) | 3.28 to 4.54 M (+1.26 M) |
 | `fusilier@toy_soldier.x` | 210.5 to 291.9 KB (+81.4) | 591.8 to 845.3 KB (+253.4) | 0.91 to 1.25 M (+0.33 M) | 3.44 to 4.67 M (+1.23 M) |
 | `voltigeurs.x` | 149.3 to 150.9 KB (+1.6) | 390.9 to 423.2 KB (+32.2) | 0.63 to 0.71 M (+0.09 M) | 2.35 to 2.62 M (+0.27 M) |
-| `carbineer.x` | 143.1 to 148.5 KB (+5.3) | 380.0 to 390.9 KB (+10.9) | 0.51 to 0.58 M (+0.07 M) | 1.91 to 2.12 M (+0.21 M) |
+| `carbineer.x` (6318554) | 143.1 to 148.5 KB (+5.3) | 380.0 to 390.9 KB (+10.9) | 0.51 to 0.58 M (+0.07 M) | 1.91 to 2.12 M (+0.21 M) |
+| `carbineer.x` with the Square | 143.1 to 178.0 KB (+34.9; the Square +29.6) | 380.0 to 496.4 KB (+116.4; the Square +105.5) | 0.51 to 0.65 M (+0.13 M; the Square +0.07 M) | 1.91 to 2.38 M (+0.47 M; the Square +0.26 M) |
 | `iron_mantlet.x` | 72.7 to 76.1 KB (+3.5) | 203.1 to 199.0 KB (-4.1) | 0.28 to 0.31 M (+0.04 M) | 1.05 to 1.20 M (+0.15 M) |
 
 Of the Fusilier's, the aimed kneeling shots alone are +65 KB (1x) and +157 KB (HD) of PNG and +0.24 M / +0.91 M
 decoded pixels (about 1 MB and 3.65 MB RGBA); the Carbineer's cost little because they reuse attack B's aimed frames.
 The +2% check budgets aimed and pose frames apart (audit 6.5): every sheet's other pixels stay within 1.02 of the
 reference (0.997-1.002). No test caps an extras sheet's bytes; the memory governor plans with the regenerated table
-(`unitSheetPixels.gen.ts`). The damage bundles: Gunpowder 44.8 to 45.8 KB gzip, Industrial 54.1 to 54.5 KB gzip.
+(`unitSheetPixels.gen.ts`). The damage bundles: Gunpowder 44.8 to 45.8 KB gzip, Industrial 54.1 to 54.5 KB gzip, and
+54.7 KB with the Carbineer's Square. The Carbineer's Square costs more than its kneel because none of its frames is
+reused (the kneel and its shots are attack B's frames); it is the same five frames as the Fusilier's Square.
 
 ### Industrial at game scale
 
@@ -203,6 +231,18 @@ before a Carbineer against two Carbineers and a Bomb Bowler.
 - **Mammoth Matriarch `stomp_walk` (optional): not made.** Nothing plays it: Overrun's tell is the trampled troops'
   tumble and dust, and the view sets no move pose for an overrunning troop. It is worth a clip only once VIEW plays
   one; then a W1 re-render of her and the Frost Matriarch.
+- **Carbineer `square` (2026-12-24).** Two looks were previewed side by side at game scale, four Carbineers in the
+  Square beside two at port arms (`S/d2-art/strips/carb_sq_compare.png`). Hip-braced, the Fusilier's carriage, the
+  short carbines hid behind the bodies and the group read as a crouch. Shouldered, the carbines stand out in a row of
+  barrels aimed up past the brims. A carbine has no bayonet to present, so his hedge is the held aim: the cheek on the
+  stock, about 32 degrees up at a rider's chest, in the Fusilier's lunge (the step, the plant with a yell and dust,
+  the far boot driven back, the breathing hold). On the board (`evidence/ind3_board.png`) the Square sits a head
+  lower than the port-arms guard (the carbine steep across the chest there), aims its barrels at a charging Steam
+  Golem's chest, and reads as the Fusiliers' Square in another kit. In the real sim (`r.art2ind`, `S/d2-art/judge3/`,
+  phone and desktop) the three Carbineers turn from the Firing Line into the Square at tick 148 under the Square pip
+  and brace in with the dust. The Steam Golem is on top of them, so it is a crowded read, but they hold the brace
+  through its blows (the hit flash shows on the braced pose), stand for their shots and brace in again after each, and
+  their base pose stays the Square until it ends (tick 209, the page's log of base clips).
 
 ## Scores (rubric 1-5: SS, MAT, SHD, OUT, READ, MOT)
 
@@ -217,6 +257,7 @@ and MOT judge the clip at game scale (the boards, the strips and the sigfx captu
 | Voltigeurs | `hop_back` | (none: the leap arc alone) | 3.7 3.7 3.7 3.8 3.8 3.8 (3.75) | spring, tuck, landing crouch over the view's leap |
 | Carbineer | `kneel_fire`, `kneel_shot` (+ aimed) | 3.8 3.7 3.7 3.8 2.0 2.5 (3.25): a looped shot (its impact on the kick) | 3.8 3.7 3.7 3.8 4.0 3.8 (3.80) | attack B's kneel as a stance and a shot; the landing frame new |
 | Iron Mantlet | `shield_lock` | 3.7 3.7 3.7 3.8 3.0 3.0 (3.48) | 3.7 3.7 3.7 3.8 3.8 4.0 (3.78) | the lock (dip, slam, rebound) before the shipped hold |
+| Carbineer | `square` (2026-12-24) | (none: a Carbineer in a Square showed its guard) | 3.8 3.7 3.7 3.8 3.8 3.8 (3.77) | the Fusilier's brace-in and lunge, the carbine shouldered at the rider; braced through the hits it takes |
 | Cuirassier, Wall Gunner, Steam Golem, Sapper | `charge`, `aim`, `charge`, `burrow`/`surface` | as shipped | unchanged | judged and kept |
 
 ## Tests and checks
@@ -230,6 +271,16 @@ and MOT judge the clip at game scale (the boards, the strips and the sigfx captu
   and `atlasAim.ts`).
   Under the machine's load (40+) some integrity files time out at their own limits; they pass alone.
 - `check_timing.mjs`: as above (only the re-authored pose clips).
+- The Carbineer's Square (2026-12-24), in `src/visuals/test/kneelShot.test.ts`: a Square member standing in its brace
+  takes its hits as the reaction alone, and one walking on takes the walk's hit pose (it fails with the old rule: the
+  hit clip on every blow); a Carbineer in a Square, on its installed sheets, never shows its guard (neither the idle
+  nor the hit clip, nor a dissolve ghost of them) through ten seconds of shots at the Square's half rate, a shot at a
+  flyer, a hit every 700 ms and the guard asked for between shots, and braces in again after each shot; every line
+  troop of the latest drop (the Fusilier, the Carbineer) has the Square, the kneel and the kneeling shot in every
+  installed extras sheet, its skins' included (both Carbineer tests failed before the install). typecheck and eslint
+  clean; `gen_unit_manifest.mjs --check` up to date; the pixel table regenerated.
+- The full run on the final tree (with `orch-check` 459fd75 merged): `tests/integrity`, `src/visuals` and
+  `src/render`, 110 files, 5,014 passed and 1 skipped, no failures (round 8 fixed the two above).
 
 ## Evidence (scratchpad `S/d2-art/`)
 
@@ -238,14 +289,66 @@ and MOT judge the clip at game scale (the boards, the strips and the sigfx captu
   of the Firing Line, the kneeling shots, the Square beside Fusiliers not in it, the Square against the charge, the
   hop, the Cuirassier and the Wall Gunner, the Carbineers' line and shots and the Iron Mantlet's lock.
 - `evidence/strips/final_*.png`: game-scale strips of every new and re-authored clip from the installed sheets.
-- `strips/`: the look-dev previews (including `fus_aim.png`, the -12 degree droop that led to the levelled aim).
+- `strips/`: the look-dev previews (including `fus_aim.png`, the -12 degree droop that led to the levelled aim, and
+  `carb_sq_compare.png`, the Carbineer's Square hip-braced and shouldered).
+- `evidence/ind3_board.png`: the Carbineer's Square at game scale (beside the guard, against a charging Steam Golem,
+  beside the Fusiliers' Square); `judge3/`: the real-sim captures of it, phone and desktop.
+
+## Proposal: drop-only frames out of the live sheets (2026-12-24, waits for the coordinator)
+
+The coordinator's requirement: frames that only a signature drop can play must cost live players nothing. Today every
+pose clip rides in its unit's extras sheet (`.x`), which live battles load for attack B and the aimed shots.
+
+**What live players pay now** (measured on the installed sheets). 35 extras sheets (units and skins; each 1x and HD)
+carry pose clips (`POSE_CLIPS` and the kneeling shot's aimed variants). Their own frames (not shared with a live clip)
+are 4.3 M of 21.8 M sheet pixels at 1x and 17.0 M of 83.3 M at HD: by area about 1.1 MB of 1x PNG and 3.0 MB of HD
+PNG, and while a unit is held its share of decoded memory (a third of the Fusilier's HD extras, about 6 MB RGBA; half
+of the Legion's). The damage bundles carry 9.6 KB gzip of pose rows over the eight ages. Of the 35 sheets, 16 hold
+drop 1's poses, 12 drop 2's, and 7 poses that no drop plays yet (Crystal Guard, Graviton Halberdier, Hover Tank,
+Barrier Trooper, Sandbag Carrier, Tankette and its Tin Tankette).
+
+**One mechanism for every drop:**
+
+1. *Which drop owns a pose:* a generated table `art/blender/pose_drops.gen.json`, unit slug to drop: the first drop
+   whose content gives the unit its signature (`contentFor`, drops 1 to the latest), with a per-clip override for a
+   unit that gains a pose in a later drop (none installed today; the Mammoth Matriarch's `stomp_walk` would be the
+   first: her riders are drop 1, Overrun drop 2). Skins follow their unit. Written and checked like the pixel table
+   (an integrity test with `UPDATE_POSE_DROPS=1`; stale fails).
+2. *The pipeline:* `pipeline.py` packs the core sheet, the live extras `.x` (attack variants, the live clips' aimed
+   variants) and one `<slug>.sig<N>.x` per drop that owns poses of the unit (1x and HD as today); poses no drop owns
+   go to `<slug>.sig.x`. A pose frame may reuse a core or live frame by name (the Carbineer's kneel is attack B's
+   frames); a live clip never points into a sig sheet (the packer refuses). `render_all.install` copies the new files;
+   `gen_unit_manifest.mjs` marks each pose clip's summary with its sheet (`sig: 2`), so the runtime knows where a pose
+   lives before it loads; the pixel table lists sig sheets apart; `check_timing.mjs` reads them too.
+3. *The installed sheets, without Blender:* a split tool re-packs the 35 installed extras sheets (70 files) into `.x`
+   and `.sig<N>.x`, cutting frames from the installed PNGs on their own palette, so every frame stays pixel for pixel
+   and every clip's meta is unchanged; proved per sheet as `same_frames.py` does.
+4. *The runtime:* the art provider learns the content's drop once (`buildServices`: `LIVE_SIGNATURE_DROP`, or the
+   preview's `?sig=N`). `AtlasAdapter.loadExtras` loads, after the `.x` merge, every `.sig<k>.x` with k up to that
+   drop that the unit's manifest lists, merges it the same way (frames by name from the core, `.x` and its own
+   textures) and unloads it with the sheet; the governor's 1x copy does the same. First use: a pose asked for that
+   sits in a sig sheet not loaded yet starts that load (the card showcase, dev pages) and the view takes the pose once
+   it merges; until then it plays the base clip, as today. The memory governor and `render/matchArt.ts` count a
+   unit's sig sheets only for drops the battle carries. The atlas rules and their tests stay as they are;
+   `signatureFeel.ts` is untouched.
+5. *Tests:* no live `.x` holds a pose clip; at drop 0 the provider requests no sig sheet; at drop 2 it requests sig1
+   and sig2 for the units that have them and the poses play; a first-use pose loads; the table is current; the
+   installed-sheet tests (kneel, Square, line troops, pose manifest) read the sig sheets.
+6. *Optional:* the damage bundles' pose rows (9.6 KB gzip) move to per-drop damage files the same way.
+
+**Estimate:** about 12 hours of this track's work and no Blender time: the table and its check 1 h; the pipeline,
+install and generators 2.5 h; the split tool, the migration and its proofs 2 h; the runtime 3.5 h; tests 2 h; the
+full suite and a game-scale check (drop-2 poses still play on the sigfx page and in `?sig=2`; a live battle requests
+no sig file) 1 h. Item 6 adds about 1.5 h. Files outside the art pipeline: `atlas.ts`, `provider.ts`,
+`sheetBudget.ts` (visuals), `render/matchArt.ts` (render), `app/services.ts` (app).
 
 ## Open
 
-1. The Toy Soldier's pixel-check exception (above) needs approval.
-2. **The Carbineer has no `square` clip.** In the real sim Carbineers form a Square against a charger
-   (`r.art2ind`, tick 148) and the view falls back to their guard. A `square` for the Carbineer (or a rule that keeps
-   the Firing Line's kneel) is for the coordinator to decide.
-3. `stomp_walk` waits for a view that plays it.
+1. Closed: the Toy Soldier's pixel-check exception is approved (2026-12-24).
+2. Closed: the Carbineer's `square` is made (2026-12-24, above).
+3. `stomp_walk` waits for a view that plays it (the coordinator agreed).
 4. VIEW: a Firing Line that turns into a Square changes pose with the 110 ms dissolve (kneel to the brace), as any
    pose swap; fine at game scale.
+5. The coordinator's next requirement (2026-12-24): drop-only frames must cost live players nothing (the pose clips
+   ride in the units' extras sheets today). The design and estimate go to the coordinator first; nothing changes
+   until then.

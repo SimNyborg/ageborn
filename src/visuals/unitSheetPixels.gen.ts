@@ -109,7 +109,7 @@ export const UNIT_SHEET_PIXELS: Readonly<Record<string, readonly [number, number
   'industrial/armoured_train@circus_train': [12214272, 8159232, 3088384, 2105344],
   'industrial/bandmaster': [1761280, 1771520, 479232, 498176],
   'industrial/bomb_bowler': [1495040, 275968, 397824, 71680],
-  'industrial/carbineer': [1878016, 2119680, 496640, 577536],
+  'industrial/carbineer': [1878016, 2377728, 496640, 645120],
   'industrial/clockwork_soldier': [1794048, 783360, 466944, 204800],
   'industrial/clockwork_tinker': [1400832, 528384, 376832, 139776],
   'industrial/coal_miners': [1740800, 671744, 465920, 176128],

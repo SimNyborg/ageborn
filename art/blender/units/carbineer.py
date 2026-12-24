@@ -30,6 +30,12 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
   kneel_shot  (drop 2, the extras sheet) THE SHOT FROM THE KNEE, in place of the attack while he kneels: the
           attack's timing and fire step (765 ms, the shot at 291 ms), from the held aim to the held aim: aim, wobble,
           FIRE, kick, the lever (a casing flies), home and back to the aim, never rising. Every frame is attack B's
+  square  (drop 2, the Square against a charger; the extras sheet) A BRACED LUNGE, the Fusilier's language in his own
+          kit: from port arms he steps the near foot out and drops into a deep lunge, the far leg driven back, the
+          duster's tails flaring, and snaps the carbine to his shoulder, the cheek on the stock, aimed up at a rider's
+          chest (a carbine has no bayonet to present, so his hedge is the held aim); the plant with a squash, a yell
+          and dust (180 ms, played once), then he holds it, breathing, the muzzle rising and settling, the brim tipped
+          up and his eyes down the sights (`loopFrom` 2)
 
 Detail standard (art round W3, Track INDUSTRIAL): the duster as worn canvas (a team-dark yoke seam over the
 shoulders and a seam down the back, a pocket flap, pleats and a team-dark hem band down the long skirt, the cog
@@ -46,6 +52,7 @@ from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
 from ageborn_art import look
 from ageborn_art import moves as M
+from ageborn_art import rigs_bronze as RB
 from ageborn_art import rigs_industrial as I
 from ageborn_art.anim import merge, squash
 from ageborn_art.geometry import Geo
@@ -453,6 +460,41 @@ def _reuse_aimed_b(aimed_k, aimed_b):
         print(f"  {v.name}: {v.frames - len(reuse)} new frames (the rest attack B's)")
 
 
+# square (signatures drop 2, the Square a line forms against a charger; the extras sheet, pipeline.POSE_CLIPS): the
+# Fusilier's braced lunge in the Carbineer's kit. Steps 0-1 the 180 ms brace-in, played once (from port arms the near
+# foot steps out and the carbine comes up to his shoulder; the foot plants in a deep lunge with a squash, a yell and
+# dust, a touch past the hold); steps 2-5 the 960 ms held loop (`loopFrom` 2: he breathes, the muzzle rising and
+# falling a little, the brim tipped up and his eyes down the sights). The feet are solved onto fixed marks from the
+# plant on. Shouldered, not hip-braced: the short carbine at the hip hid behind the bodies of a Square at game scale.
+SQUARE_MS = [80, 100, 260, 220, 260, 220]
+# (the carbine is shouldered, its angle in torso space: the lean tips it down by as much, so it aims about 32 degrees
+# up at a rider's chest; the cheek on the stock)
+#          (grip x, z, deg)    lean   head  hat   body (x, z, q)        near foot (x, lift, ang)  far foot
+SQUARE = [((4.0, 30.0, 40.0), -3.0, -2.0, 1.0, (0.4, -1.0, -0.03), (6.0, 4.0, 10.0), (-5.0, 0.0, 0.0)),    # step
+          ((4.6, 32.4, 36.0), -7.0, -4.0, 3.0, (3.2, -4.8, -0.08), (10.0, 0.0, 0.0), (-12.5, 0.0, -20.0)),  # PLANT
+          ((4.8, 33.0, 36.0), -4.0, -2.0, 4.0, (2.8, -3.8, -0.02), (10.0, 0.0, 0.0), (-12.5, 0.0, -20.0)),  # held
+          ((4.8, 33.3, 36.6), -3.6, -1.6, 4.4, (2.8, -3.4, -0.01), (10.0, 0.0, 0.0), (-12.5, 0.0, -20.0)),
+          ((4.8, 33.6, 37.2), -3.2, -1.2, 4.8, (2.8, -3.0, 0.0), (10.0, 0.0, 0.0), (-12.5, 0.0, -20.0))]
+
+
+def _square(f):
+    (gx, gz, deg), lean, head, hat, (bx, bz, q), near, far = SQUARE[f]
+    pose = merge(hold(gx, gz, deg), {
+        "torso": {"r": lean}, "head": {"r": head}, "hat": {"r": hat}, "pupils": {"z": 0.6},
+        "lever": {"r": 0}, "coattail": {"r": [4, 12, 8, 7, 6][f]},
+    }, M.body_about((0, 0, 22), x=bx, z=bz, q=q))
+    pose = RB.plant(RIG, pose, LEGS, r=near, l=far, max_drop=5.0)
+    if f == 1:
+        return merge(pose, F.expr("yell"), {"brow": {"z": -1.4}})
+    return merge(pose, F.expr("grit"), {"brow": {"z": -0.8 if f else -0.5}})
+
+
+def _square_clip():
+    ov = {1: [{"kind": "dust", "ground": (10.0, 0.0), "size_lu": 5.0, "puffs": 3, "seed": 23, "spread": 0.8}]}
+    return M.clip("square", [_square(f) for f in range(5)], SQUARE_MS, loop=True, sequence=[0, 1, 2, 3, 4, 3],
+                  overlays=ov, extra={"loopFrom": 2})
+
+
 def _hit(k):
     def recoil(a):
         return merge(hold(PORT[0], PORT[1], PORT[2] + 16 * a) if a > 0 else {},
@@ -513,5 +555,5 @@ def clips():
         M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
         M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
                sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
-    ] + aimed_a + aimed_b + [_kneel_stance(), kneel_shot] + aimed_k
+    ] + aimed_a + aimed_b + [_kneel_stance(), kneel_shot] + aimed_k + [_square_clip()]
     return M.check_variants(M.check_contract(cl, attack_ms=765, attack_impact_at=0.3804))

@@ -4053,3 +4053,25 @@ Report: `docs/signatures/reports/d2-art.md`. The coordinator's decisions are mar
 - **Bytes.** The Fusilier's extras sheets grow by +65 KB (1x) and +240 KB (HD) of PNG, and +1.26 M decoded HD
   pixels. Of that, the aimed kneeling shots are +65 KB / +157 KB and +0.91 M px; the Toy Soldier's are about the
   same. The Carbineer's aimed kneeling shots reuse attack B's aimed frames and add only +5 KB / +11 KB.
+
+## Signatures drop 2, ART-2: the Carbineer's Square, and the exception approved (Track SIG-ART; 2026-12-24)
+
+Report: `docs/signatures/reports/d2-art.md`. This adds to the ART-2 entry above.
+
+- **The Toy Soldier's pixel-check exception is approved (coordinator).** It follows drop 1's Woolly Tuskback. The
+  shipped skin was already 3.85% over its unit, this render is 0.4% under its own shipped sheet, and its parity with
+  the unit is clean.
+- **The Carbineer gets a Square (coordinator).** A line troop that forms a Square in the sim must show it. Without a
+  `square` clip the view fell back to the Carbineer's guard (seen in the real sim). It has the Fusilier's brace and
+  timing: a step, a plant with a squash, a yell and dust, then a held, breathing loop from step 2. The kit is his own.
+  A carbine has no bayonet to present, so he shoulders it, cheek on the stock, and aims about 32 degrees up at a
+  rider's chest. A hip-braced version hid the short carbines behind the bodies at game scale.
+- **A Square member takes its hits braced.** The kneel's hit rule now covers a unit standing in its Square: a hit
+  shows as the reaction alone (push, tilt, squash, flash). The standing hit clip starts from the guard, so every blow
+  stood the member up into its guard, and the brace locked in again after it with a yell and dust. The charger alone
+  strikes every 1.5 s. A member walking on at the Square's slowed pace still shows the walk's hit pose.
+  The Square's standing shots keep their relock. This covers the Fusilier's Square too. A test holds a Carbineer in a
+  Square for ten seconds of shots, hits and guard requests and checks that its guard never shows.
+- **Bytes.** The Carbineer's `square` adds +29.6 KB (1x) and +105.5 KB (HD) of PNG, and +0.26 M decoded HD pixels.
+  The Industrial damage bundle grows 0.2 KB gzip. Every other frame of the Carbineer is pixel for pixel as before.
+- **`stomp_walk` waits (coordinator)** until the view plays it.
