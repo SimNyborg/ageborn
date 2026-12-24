@@ -1,0 +1,2 @@
+card,age,kind,rarity,in_baseline,replaces,matches,win_rate_pct,delta_pts,ci_lo,ci_hi,verdict
+mangonel_cart,medieval,unit,epic,false,friar,2000,49.60,-0.40,-2.39,1.59,pass

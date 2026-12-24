@@ -1,0 +1,2 @@
+card,age,kind,rarity,in_baseline,replaces,matches,win_rate_pct,delta_pts,ci_lo,ci_hi,verdict
+pelt_rager,stone,unit,rare,false,bonker,2000,58.85,8.85,6.83,10.87,fail

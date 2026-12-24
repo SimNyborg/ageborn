@@ -1,0 +1,2 @@
+card,age,kind,rarity,in_baseline,replaces,matches,win_rate_pct,delta_pts,ci_lo,ci_hi,verdict
+crossbowman,medieval,unit,common,false,longbowman,2000,48.75,-1.25,-3.41,0.91,pass

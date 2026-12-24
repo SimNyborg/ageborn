@@ -1,0 +1,2 @@
+card,age,kind,rarity,in_baseline,replaces,matches,win_rate_pct,delta_pts,ci_lo,ci_hi,verdict
+flailman,medieval,unit,common,false,footman,2000,54.70,4.70,2.61,6.79,fail

@@ -1,0 +1,2 @@
+card,age,kind,rarity,in_baseline,replaces,matches,win_rate_pct,delta_pts,ci_lo,ci_hi,verdict
+greatsword_knight,medieval,unit,common,false,destrier_knight,2000,53.58,3.57,1.52,5.63,pass

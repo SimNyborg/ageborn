@@ -1,0 +1,172 @@
+{
+  "tool": "balance",
+  "title": "Ageborn balance matrix (DESIGN A2.14), signatures drop 1",
+  "createdAt": "2026-12-24T09:11:40.825Z",
+  "durationMs": 193790,
+  "params": {
+    "mode": "full",
+    "deck": 5,
+    "pairsPerCard": 1000,
+    "matchesPerCard": 2000,
+    "mirrorMatchesPerFormat": 0,
+    "cards": [
+      "shield_bearer"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "ciBound": 3,
+    "contentHash": "01fd449e",
+    "variant": "revert.shield_bearer",
+    "cardFormat": "w1.bronze",
+    "liveRows": true,
+    "signatures": 1
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 4000",
+      "verdict": "pass"
+    },
+    {
+      "id": "card.shield_bearer",
+      "metric": "Win-rate delta, shield_bearer (bronze common unit)",
+      "target": "estimate within ±3 points and its 95% CI within ±6, of 0 or of its live row (paired seeds)",
+      "value": "-2.5 pts [-4.6, -0.4]; live -4.3 pts [-6.4, -2.2]; drop − live 1.8 pts [-1.1, 4.7]",
+      "verdict": "pass",
+      "note": "passes against 0"
+    },
+    {
+      "id": "info.damagePerGold",
+      "metric": "Damage per gold per card",
+      "target": "reported, not gated",
+      "value": "8 cards, see table",
+      "verdict": "info"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "mirrors": [],
+    "cards": [
+      {
+        "card": "shield_bearer",
+        "age": "bronze",
+        "kind": "unit",
+        "rarity": "common",
+        "inBaseline": false,
+        "replaces": "hoplite",
+        "matches": 2000,
+        "winRatePct": 47.5,
+        "delta": {
+          "value": -2.500000000000002,
+          "lo": -4.590269554824333,
+          "hi": -0.4097304451756707,
+          "n": 1000
+        },
+        "verdict": "pass",
+        "live": {
+          "delta": {
+            "value": -4.299999999999998,
+            "lo": -6.407682623935205,
+            "hi": -2.1923173760647905,
+            "n": 1000
+          },
+          "diff": {
+            "value": 1.7999999999999998,
+            "lo": -1.0546802307025422,
+            "hi": 4.654680230702542,
+            "n": 1000
+          }
+        }
+      }
+    ],
+    "baseKill": [],
+    "powerCoverage": [],
+    "powerBudgets": [],
+    "damagePerGold": [
+      {
+        "card": "phalangite",
+        "age": "bronze",
+        "damage": 13245097.25,
+        "gold": 2343100,
+        "perGold": 5.652809205753062
+      },
+      {
+        "card": "archer_tower",
+        "age": "bronze",
+        "damage": 1439798.34,
+        "gold": 290100,
+        "perGold": 4.963110444674251
+      },
+      {
+        "card": "war_chariot",
+        "age": "bronze",
+        "damage": 12699117.13,
+        "gold": 2859450,
+        "perGold": 4.441104803371278
+      },
+      {
+        "card": "hoplite",
+        "age": "bronze",
+        "damage": 7104644.03,
+        "gold": 2002150,
+        "perGold": 3.5485073695777043
+      },
+      {
+        "card": "shield_bearer",
+        "age": "bronze",
+        "damage": 5502420.74,
+        "gold": 1786450,
+        "perGold": 3.08008661871309
+      },
+      {
+        "card": "sun_mirror",
+        "age": "bronze",
+        "damage": 236176.48,
+        "gold": 77350,
+        "perGold": 3.0533481577246286
+      },
+      {
+        "card": "javelineer",
+        "age": "bronze",
+        "damage": 5259979.65,
+        "gold": 2026125,
+        "perGold": 2.596078548954285
+      },
+      {
+        "card": "standard_bearer",
+        "age": "bronze",
+        "damage": 135822.95,
+        "gold": 152020,
+        "perGold": 0.8934544796737273
+      }
+    ],
+    "powerUse": [
+      {
+        "power": "chariot_rush",
+        "casts": 17426,
+        "unitsHitPerCast": 2.991908642258694,
+        "killMean": 101.32158843108,
+        "valuePerGold": 1.317180649603986,
+        "zeroKillPct": 15.694938597497991
+      },
+      {
+        "power": "tidal_wave",
+        "casts": 7620,
+        "unitsHitPerCast": 2.2216535433070868,
+        "killMean": 88.38582677165354,
+        "valuePerGold": 0.9192125984252365,
+        "zeroKillPct": 26.561679790026247
+      }
+    ],
+    "matches": 4000,
+    "avgMatchMs": 192.10694485800033
+  }
+}
