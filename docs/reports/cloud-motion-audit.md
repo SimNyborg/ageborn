@@ -3,7 +3,7 @@
 Branch `motion-audit`, from `main-ipy06f` c3852155. The audit is `docs/art-round/motion-audit.md`; the contact
 sheets are in `docs/art-round/motion-audit/`. No game code, content or art was changed.
 
-## Part 1 (this push): method, shared causes, Stone, Bronze, Medieval
+## Part 1: method, shared causes, Stone, Bronze, Medieval
 
 **Looked at.**
 
@@ -52,16 +52,52 @@ scratch folder, and they need nothing beyond the repo's own dependencies plus Pi
 
 Total about 2.5 MB.
 
+## Part 2: Gunpowder, Industrial, Modern, Future, Cosmic
+
+**Looked at.** Every troop of the five later ages, every clip: the same frame rebuild and metrics as Part 1, a
+death grid per age, idle and flight grids for the aircraft and vehicles, and the 20 phone-scale battles of these
+ages. No flyer died in those battles, so three more battles were run for it (a Sky Fortress, two Dive Bombers,
+and a Star Leviathan with two Star Fighters, each against anti-air). One small helper (`evid.py`) cuts a unit's
+death out of a capture by its id.
+
+**New findings.**
+
+- C11: dead aircraft hang in the sky for about 2 s and fade. This is S1 and now item 3 of the top ten. Seen in
+  battle for the Dive Bomber and the Sky Fortress. The other five end their clips the same way, and the runtime has
+  no fall for any dead flyer.
+- C12: tanks and aircraft die on the light infantry timing.
+- Gunpowder dies on four templates (sheet 08). Industrial has 13 identical D1 deaths.
+- The Star Leviathan's riders are drawn twice (sheet 10).
+- Smaller items: helmets and parts that float (Trench Mortar, Mortar Team, Walker Mech, Hover Tank), a Graviton
+  Halberdier whose halberd stays planted, and a Dispatch Rider that does not move at all at rest.
+
+**Corrections to Part 1.**
+
+- The keep list said 140 of 150 walk clips keep a planted foot within 0.15 lu. Recounted, it is 102 of 136. 128
+  of 136 are within 0.4 lu, which is under half a pixel at game scale. The conclusion (the walks are good) stands,
+  and the eight worst are named.
+- The idle line now separates the two counts. 164 of 168 idles loop in 900 or 920 ms. 166 of 168 use even steps.
+
+**Committed sheets.**
+
+- `docs/art-round/motion-audit/08-gunpowder-one-template.jpg`
+- `docs/art-round/motion-audit/09-battle-flyer-hangs.jpg`
+- `docs/art-round/motion-audit/10-battle-leviathan-double-riders.jpg`
+
+All ten sheets total about 3.4 MB.
+
 ## Not done yet
 
-- **Part 2.** The per-troop tables for Gunpowder, Industrial, Modern, Future and Cosmic. Their battles are already
-  captured; the frame-by-frame review and the tables are still to do. It may also add contact sheets for the D5
-  rider deaths, the flyer hover bob and the vehicle idles.
 - **Skins.** Not captured separately. They share their unit's clips frame for frame (item 46), so they move the
   same.
-- **Sound.** Not part of this audit. Motion is judged without sound.
-- **Leg-mask check.** An attempt to measure that bipeds share the same walk poses (leg-mask overlap, 10 bipeds)
-  gave no clear answer (IoU 0.5 to 0.7). The finding C8 rests on the shared timing and bob tables instead.
+- **Sound.** Not part of this audit.
+- **Some deaths are judged from the sheets only.** No battle captured a death for every troop. The judgement
+  rests on the sheet strips plus the runtime code, and battles were run where the runtime changes the picture
+  (light deaths, heavy beasts, melee, aircraft).
+- **Leg-mask check.** An attempt to measure shared walk poses gave no clear answer (IoU 0.5 to 0.7). C8 rests on
+  the shared timing and bob tables.
+- **Blinks.** 125 idle notes promise a blink. Whether it shows in the six sampled steps could not be confirmed at
+  sheet scale, so the audit makes no claim about it.
 
 ## Questions for the owner or reviewer
 
@@ -70,5 +106,7 @@ Total about 2.5 MB.
 2. **Order.** Batch 0 starts with the library, so every troop gets better at once. The other way is to start with
    the four Stone starters by hand, which shows the owner something within a day. The audit recommends the
    library.
-3. **Runtime fixes.** R1 (random loop phase) and the C6 ready loop are code changes in `src/visuals` and
+3. **Flyer fall first?** The audit proposes that the fall for dead flyers (C11) lands before the library work. It
+   is a few hours of code and removes an S1 at once.
+4. **Runtime fixes.** R1 (random loop phase) and the C6 ready loop are code changes in `src/visuals` and
    `src/render`. Should they be a separate small work package?

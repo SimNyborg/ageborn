@@ -7,10 +7,10 @@ This is the inventory the fix works from: for every live troop, what in its moti
 machine-made, with evidence, a severity, the cause and a fix. It changes no game code, content or art. Track
 MOTION-AUDIT, branch `motion-audit` (from `main-ipy06f` c3852155).
 
-**Status of this file.** Part 1 (this push): the method, the shared causes, the ten problems a player notices
-first, the Stone, Bronze and Medieval tables, the fix batches and what to keep. The shared causes already cover
-every age, because the same library code drives all eight. Part 2 adds the Gunpowder, Industrial, Modern, Future
-and Cosmic tables and their evidence; until then those ages are covered by the shared causes only.
+**Status of this file.** Complete for all eight ages. Part 1 brought the method, the shared causes, the Stone,
+Bronze and Medieval tables, the fix batches and the keep list. Part 2 added the Gunpowder, Industrial, Modern,
+Future and Cosmic tables, two more shared causes (C11 and C12, flyer and vehicle deaths), sheets 08-10 and a
+corrected walk-drift count in the keep list.
 
 ## Method
 
@@ -47,7 +47,7 @@ commands are in `docs/reports/cloud-motion-audit.md`, so anyone can rerun them.
 **Severity.** S1: obviously unnatural at game scale, a player notices without being told. S2: visible on a second
 look or up close (card detail, Home island, a slow battle). Nit: only an animator would see it.
 
-**Evidence committed** (`docs/art-round/motion-audit/`, JPEG, about 2.5 MB so far):
+**Evidence committed** (`docs/art-round/motion-audit/`, JPEG, about 3.4 MB):
 
 | Sheet | Shows |
 |---|---|
@@ -58,6 +58,9 @@ look or up close (card detail, Home island, a slow battle). Nit: only an animato
 | `05-helmet-pop.jpg` | the Bronze helmets that hang in the air over the falling body |
 | `06-battle-d1-death-30fps.jpg` | the D1 death in a real battle at phone game scale, every frame |
 | `07-battle-melee-standoff.jpg` | a melee stand-off in battle: statue pauses and clubs through faces |
+| `08-gunpowder-one-template.jpg` | four Gunpowder riders and four musketeers, each group dying the same way |
+| `09-battle-flyer-hangs.jpg` | a Dive Bomber and a Sky Fortress dying in battle, then hanging in the sky for 2 s |
+| `10-battle-leviathan-double-riders.jpg` | the Star Leviathan's riders drawn on its back and on the ground at once |
 
 ## The ten problems a player notices first
 
@@ -65,37 +68,44 @@ Ranked by how often they are on screen times how strongly they read as wrong. Mo
 cause repeated across many troops, which is exactly what makes motion read as machine-made: the same move with
 the same rhythm on figures that should differ.
 
-1. **Light troops die in a strobe (S1, 53 troops).** The D1 "fling and spin" death turns the body 60, 120, 130
-   and 115 degrees in four steps of 60-70 ms with only 9-16 lu of air. There is no in-between, so the eye sees four
-   unrelated poses (flat, head-down, upright, kneeling) flash past instead of a spin. It is the death of almost
-   every light infantry and ranged Common, so it plays many times in every battle. Sheets 01 and 06.
+1. **Light troops die in a strobe (S1, 53 troops, plus 24 on D3).** The D1 "fling and spin" death turns the body
+   60, 120, 130 and 115 degrees in four steps of 60-70 ms with only 9-16 lu of air. There is no in-between, so the
+   eye sees four unrelated poses (flat, head-down, upright, kneeling) flash past instead of a spin. It is the death
+   of almost every light infantry and ranged Common, so it plays many times in every battle. The D3 "dizzy sit" of
+   the supports does the same about the vertical axis (90-135 degrees of yaw a step), so the profile flashes
+   front-on and back. Sheets 01 and 06.
 2. **Heavy beasts and mounts tip over like cardboard (S1, about 15 troops).** The D4/D5 path holds a rear for
    150 ms and then lays a mammoth, elephant, rhino, bear, elk or horse on its back in 80 + 60 ms, faster than a
    38 lu pup falls, with no weight, no tip-over arc and no ground impact in the art; it then lies in the same
    legs-up pose whatever the beast. Sheet 02.
-3. **Every troop flinches on the same five beats (S1, all 168 sheets).** One hit timing (`HIT_MS` 45/75/60/60/70,
+3. **Dead aircraft hang in the sky (S1, 7 flyers).** The D8 deaths of the Dive Bomber, Sky Fortress, Gyrocopter,
+   Star Fighter, Jetpack Trooper and both drones tip the craft nose-down and end in mid-air, and the runtime has no
+   fall for a dead flyer (`atlas.ts` `stepDeath` only lifts and bounces; the hover bob just stops). In battle a
+   Dive Bomber and a Sky Fortress stood on their noses above the road for about 2 s and then faded out, never
+   crashing (sheet 09); the other five end their clips the same way and share the code.
+4. **Every troop flinches on the same five beats (S1, all 168 sheets).** One hit timing (`HIT_MS` 45/75/60/60/70,
    310 ms) for a pup, a man, a mammoth and a land dreadnought. The runtime react already scales the push by mass,
    but the drawn flinch does not, so heavy troops shiver like light ones. Sheet 03.
-4. **Everyone breathes on one metronome (S2, 166 of 168 idles).** Idles are 900 or 920 ms loops of six evenly timed
-   steps of one cosine (`moves.idle_v2`), the same for a pup and a colossus; and units that stop together start the
-   loop together (a clip switch restarts at t = 0, `atlas.ts`), so a waiting line pulses in unison. Sheet 04.
-5. **The same attack rhythm everywhere (S2, 84 + 33 attack clips).** 75 troops swing, stab or throw on one table
+5. **Everyone breathes on one metronome (S2, 166 of 168 idles).** 164 of the 168 idles loop in 900 or 920 ms, and
+   166 are evenly timed steps of one cosine (`moves.idle_v2`), the same for a pup and a colossus; and units that
+   stop together start the loop together (a clip switch restarts at t = 0, `atlas.ts`), so a waiting line pulses in unison. Sheet 04.
+6. **The same attack rhythm everywhere (S2, 84 + 33 attack clips).** 75 troops swing, stab or throw on one table
    (`SMALL_MELEE_MS`, 680 ms, impact at 42.6%), 29 heavies on another (`HEAVY_MELEE_MS`, 1,230 ms). A club, a
    javelin, a sling, a discus and a pike share one beat; within an age only the poses differ.
-6. **Melee stand-offs look paused and interpenetrate (S2, every melee pair).** Between swings a fighter falls
+7. **Melee stand-offs look paused and interpenetrate (S2, every melee pair).** Between swings a fighter falls
    back to its idle, which at 62 px barely moves, so pairs stand like statues for 250-300 ms; at the stand-off
    distance the raised guard of one passes through the other's head and weapon. Sheet 07.
-7. **Helmets and hats float off the head (S2, about 20 troops).** The D2 topple and some D1 deaths pop the helmet
+8. **Helmets and hats float off the head (S2, about 20 troops).** The D2 topple and some D1 deaths pop the helmet
    or hat and hang it over the body for several steps; at game scale a Bronze crest helmet above a falling body
    reads as the head coming off, which a family game must not suggest. Sheet 05.
-8. **Armoured infantry jog like cavemen (S2, about 45 bipeds).** One jog (G1, 616 ms, a flight frame, the same
+9. **Armoured infantry jog like cavemen (S2, about 45 bipeds).** One jog (G1, 616 ms, a flight frame, the same
    hip bob table) serves an unarmoured Bonker, a shield-and-bronze Hoplite, a Pikeman with a five-metre pike and a
    plate-armoured Footman; the armoured ones bounce with the same airborne lightness.
-9. **D3 "dizzy sit" deaths spin in three strobe steps (S2, 24 troops).** The same fault as D1 about the vertical
-   axis: 90, 110 and 135 degrees of yaw in 60-70 ms steps, so the profile sprite flashes front-on and back.
 10. **Every death reads alike within its class.** D1 for light troops, D2 for armoured, D3 for supports, D4 for
     beasts, D7 for vehicles: one path each, scaled by height, so within an age three or four troops die the same
-    way side by side. This is the motion form of `ai-tells.md` X-1 (one template repeated).
+    way side by side. Gunpowder is the plainest case: its 20 troops die on four paths, four or five troops each,
+    with the same poses on the same steps (sheet 08). This is the motion form of `ai-tells.md` X-1 (one template
+    repeated).
 
 ## Shared causes (fix these in the library first)
 
@@ -107,12 +117,14 @@ troop that uses it at once, and the scripts already re-render one age at a time 
 | C1 | `D1_PATH` and `DIE_MS` | `moves.py` 246-270 (and the kit wrappers `kit_stone.die_d1`, `kit_future_wave.die_d1`, `kit_modern_wave.die_d1_pose`) | 53 light troops in all ages | 1.25 turns in four 60-70 ms steps with 9-16 lu of lift: no in-between, and too little air for that much spin | Spend the death on weight, not rotation: a struck pose held 2 steps with the body already leaning back, then a launch of at most half a turn (about 45 degrees a step) on a readable arc with real height (about 0.4 x the troop's height), a hard ground contact with squash, one bounce, a settle. Keep the spin only where a troop's story asks for it, and then with a 2D smear on the fast step (`smear2.arc`). Vary it per troop (see C10). |
 | C2 | `D4_PATH` / D5 unhorsed and `DIE_MS_HEAVY` | `moves.py` D4 path and the rider scripts | tuskback, woolly rhino, cave bear, mammoth, elk chieftain, war elephant, sabertooth, hunting wolves, amazon rider, destrier, cuirassier, dragoon, hussar, grand marshal, ursa paladin | rear held 150 ms, then on the back in 140 ms; the same legs-up end pose | Heavy timing: knees buckle first (2-3 steps), the body drops onto the knees or the side with a delay that grows with mass (a mammoth's fall about 2.5 x a wolf's), a ground impact frame with a squash and dust from the art (not only the runtime fx), a slow settle; end poses per body (on the side, collapsed on the belly, head down), never the same legs-up for all. Riders: the mount stumbles and goes down on its knees while the rider is thrown, rather than both popping flat. |
 | C3 | `HIT_MS` and `HIT_AMT` | `moves.py` 41, 216-240 | all 168 sheets | one 310 ms five-beat flinch for every body | Three timing tables by mass (light about 250 ms with a sharp snap; medium 310 ms; heavy about 420-480 ms with a delayed reaction frame and a slow settle), and the recoil amount by mass in the art too. The runtime react (`atlasCombat.ts` react, already by mass) stays. |
-| C4 | `idle_v2` and the idle tables | `moves.py` 195-212, `retime.py` idle 8 | 107 scripts call `idle_v2`; 166 of 168 idles are 900-920 ms with equal steps | one period, one cosine, bob, chest and weight shift locked to the same cycle; at game scale the bob is 1-4 px | Period by size (small 1.2-1.6 s, large 2-3 s), uneven step times (a slower exhale, a held top), the weight shift on its own longer cycle (two breaths per shift), one secondary action per troop (a club tap, a look round, a tail flick, a crest shake) on a 2-3 s beat. In code: start a clip that loops from a random phase on every switch, not only at creation (`atlas.ts` `track()`). |
+| C4 | `idle_v2` and the idle tables | `moves.py` 195-212, `retime.py` idle 8 | 107 scripts call `idle_v2`; 164 of 168 idles loop in 900 or 920 ms; 166 have equal steps | one period, one cosine, bob, chest and weight shift locked to the same cycle; at game scale the bob is 1-4 px | Period by size (small 1.2-1.6 s, large 2-3 s), uneven step times (a slower exhale, a held top), the weight shift on its own longer cycle (two breaths per shift), one secondary action per troop (a club tap, a look round, a tail flick, a crest shake) on a 2-3 s beat. In code: start a clip that loops from a random phase on every switch, not only at creation (`atlas.ts` `track()`). |
 | C5 | `SMALL_MELEE_MS`, `HEAVY_MELEE_MS` | `moves.py` 35-39, `retime.py` | 84 attack clips at 680 ms, 33 at 1,230 ms | one beat for clubs, spears, slings, javelins, discus and bows | Timing families by weapon: an overhead club (long wind-up, fast drop, heavy follow-through), a thrust (short wind-up, snap, quick recover), a throw (a long cock, a whip, a long follow-through), a bow (a slow draw, a hold, a release with no follow-through). Keep `durationMs` and `impactAt` where the sim needs them (they only have to match the sim's wind-up), and move the beats inside. |
 | C6 | The idle between swings, and the stand-off distance | runtime: `battleView.ts` `ONE_SHOT_MS`, `contact.ts` stand-off clamps (back 22, forward 12 lu) | every melee pair | statue pauses between attacks; guards pass through the foe | A `ready` loop for melee units in contact (weight on the front foot, the weapon bobbing, a small step), played instead of the idle while a target is in range; widen the stand-off by the guard's reach (from the sheet's weapon anchor) or lower the guard pose in the ready loop so weapons meet weapons, not heads. |
 | C7 | Hat and helmet pops | `kit_industrial.hat_pop` / `loose`, the D2 scripts (`rigs_bronze.die_d2`, `kit_medieval.die_d2`) | about 20 (all Bronze hoplites, Medieval footmen and knights, several D1 troops) | the hat hangs in the air over the body | Helmets stay on (they are strapped) or fall and roll on the ground in one arc; never above the head for more than one step. |
 | C8 | One jog for all bipeds | `moves.walk_v3`, `JOG_BOB`, `jog_gait` | about 45 bipeds share 616 ms and the same bob | armoured and heavy-kit infantry bounce like light ones | A march gait (G2 brisk walk, no flight frame, lower bob, a heavier plant) for armoured and pike troops at the same ground speed; keep the jog for light skirmishers. |
 | C9 | D3 yaw spin | `moves.D3_PATH` | 24 supports and throwers | 90-135 degrees of yaw per step | Wobble without the full turn (about 30-40 degrees a step, back and forth), then the sit. |
+| C11 | D8 flyer deaths end in mid-air | the D8 path in the flyer scripts; runtime `atlas.ts` (a dead flyer keeps its altitude, the hover bob just stops) | Dive Bomber, Sky Fortress, Gyrocopter, Star Fighter, Jetpack Trooper, Attack Drone, Repair Drone; Balloon Admiral and Mothership tip but also stay up | the craft tips nose-down and hangs for the 2 s lie, then fades; no fall, no crash, no wreck on the ground | The clip ends on the ground: a fall with gravity (slow start, fast finish), an impact frame, a wreck that lies; or the runtime drops a dead flyer to the ground over 400-600 ms while the clip plays, with a dust and debris burst on contact. Big craft (Sky Fortress, Mothership, Balloon) fall slower and break up. |
+| C12 | Vehicles and flyers on the light death table | `DIE_MS` (695 ms) on tankette, assault gun, bulldozer, particle cannon, all D8 flyers incl. the Legendary Sky Fortress | a tank or a bomber dies on the same 45-100 ms steps as a pebble thrower; the Sky Fortress noses over in 175 ms | Use `DIE_MS_HEAVY` or longer for anything big or mechanical, scaled by mass like C2 |
 | C10 | One path per class | all death paths | every troop | the same death side by side | Two or three variants per path that differ in direction, height and end pose, chosen by the troop; the runtime already picks attack variants per unit, the same can pick a death variant (`atlas.ts` variant cycle). |
 
 Runtime causes that make good sheets look worse (all presentation only; the sim is untouched):
@@ -197,6 +209,7 @@ Starters Hoplite, Javelineer, War Chariot and Phalangite. Evidence: sheets 01-05
 | Tragic Chorus (R) | walk | nit | drift 0.53 lu a cycle | its gait | re-solve the IK |
 | Wooden Horse (E) | idle | nit | almost still (a siege engine may be, but the hatches could creak) | its idle | a sway or a hatch peek |
 | Amazon Rider (E) | die | S1 | the horse rears and lies flat with the rider in the same two steps | C2 | rider thrown, horse to its knees |
+| Amazon Rider | walk | nit | planted hooves drift 0.4 lu a cycle | its gait | re-solve the IK |
 | Minotaur (E) | die | S2 | D2 heavy topple on the plank path shared with the hoplites | C10 | a heavier stagger and a fall onto the knees first |
 | Hydra (L) | idle, die | keep | heads sway on their own beats; the heads droop one after another before the body falls | own script | keep |
 | every troop | idle | S2 | one metronome | C4, R1 | as C4 |
@@ -236,11 +249,105 @@ Starters Footman, Longbowman, Destrier Knight and Pikeman. Evidence: sheets 01-0
 | War Hound (summon) | die | S2 | the beast legs-up pose | C2, C10 | skid and roll |
 | every troop | idle | S2 | one metronome | C4, R1 | as C4 |
 
-## Gunpowder, Industrial, Modern, Future and Cosmic
+## Gunpowder Age
 
-Part 2 (next push). The shared causes above apply to them already: by the unit scripts' own clip notes, D1 serves
-about 20 of their troops, D2 and D3 most of the rest of the bipeds, and every one of their sheets uses `HIT_MS`
-and an idle of 900-920 ms.
+Starters Corsair, Fusilier, Cuirassier and Grenadier. Evidence: sheet 08; battles `gunpowder_0` to `gunpowder_3`.
+This age shows C10 most plainly: its 20 troops die on four paths, and each path looks the same on every troop
+that uses it.
+
+| Troop | Clip | Sev | What reads wrong | Cause | Fix |
+|---|---|---|---|---|---|
+| Corsair (C, starter), Grenadier (R, starter), Highlander (C), Powder Monkey (C) | die | S1 | the D1 strobe on four troops; the tricorne, mitre, bonnet or cask flies in the same arc on the same step and hangs beside the head | C1, C7, C10 | new D1 with variants; the hat falls in one arc |
+| Fusilier (C, starter), Voltigeurs (C), Blunderbuss (C), Wall Gunner (R) | die | S2 | the same D2 face-plant on four musketeers: from a slight lean to flat in one step (about 65 degrees in 60 ms), the same poses on the same steps (sheet 08) | C10, plank timing | two or three D2 variants (onto the back, onto the knees first, a stagger), with an in-between before the fall |
+| Corsair, Fusilier, Grenadier, Field Surgeon, Voltigeurs, Blunderbuss, Coehorn Crew, Wall Gunner | walk | S2 | eight bipeds on one 656 ms jog; the musketeers in shakos and crossbelts bounce like the corsair | C8 | march gait for the line infantry, the jog for the corsair and the skirmishers |
+| Cuirassier (C, starter), Dragoon (C), Hussar (E), Grand Marshal (L) | die | S1 | the same D5 on four horses: a rear held 150 ms, the rider thrown over the neck at 210 ms, then the horse squashed flat with its legs still straight and the rider beside it by 350 ms (sheet 08) | C2, C10 | the horse stumbles onto its knees and rolls onto its side; the rider is thrown clear; the Grand Marshal gets its own, slower fall |
+| Cuirassier, Grand Marshal | walk | nit | planted hooves drift 0.21 and 0.23 lu a cycle | their gait | re-solve the IK |
+| Coehorn Crew (R) | die | S1 | D1 fling of the gunner; his cap hangs over him for four steps | C1, C7 | new D1; the cap falls |
+| Field Surgeon (R), Drummer Boy (R), Bagpiper (R), Mesmerist (E) | die | S2 | the same D3 yaw strobe on four supports | C9, C10 | new D3 with variants |
+| Balloon Admiral (L) | die | S2 | the envelope sags and tips over, but the balloon stays at its altitude and fades | C11 | the basket drops with the falling envelope and lands |
+| Bronze Cannon (E), Rocket Cart (E) | die | nit | the wrecks read (a wheel rolls off, a rocket fizzes), but on the light 695 ms table and, for the cannon, in 45-60 ms steps | C12 | heavy timing |
+| Rocket Cart | idle | nit | almost still (the silhouette top moves 2.4 lu) | its idle | the crew checks a fuse, the rack creaks |
+| every troop | idle, hit | S2 | one metronome; one flinch | C3, C4, R1 | as C3, C4 |
+
+## Industrial Age
+
+Starters Riveter, Carbineer, Steam Golem and Harpoon Gunner. Evidence: battles `industrial_0` to `industrial_4`.
+The D1 age: 13 of its 21 troops die on the same fling.
+
+| Troop | Clip | Sev | What reads wrong | Cause | Fix |
+|---|---|---|---|---|---|
+| Riveter (C, starter), Carbineer (C, starter), Harpoon Gunner (R, starter), Sapper (E), Coal Miners (C), Iron Mantlet (C), Bomb Bowler (C), Steam Driller (R), Bandmaster (R), Clockwork Tinker (R), Alpine Climber (E), Spark Scientist (E), Clockwork Soldier (C) | die | S1 | the D1 strobe on 13 troops; all stand on their heads at +105 ms and lie in the same pose; the cap pops on most of them | C1, C7, C10 | new D1 with variants; the Clockwork troops can wind down and topple instead (they are toys), the Spark Scientist can be blown back by his own spark |
+| Clockwork Tinker | attack | S2 | the wind-up flips between frames 1 and 2 at 30-35 ms (sequence 0, 1, 2, 1): a twitch, like the Bonker's attack C | its table | one held wind-up |
+| Carbineer, Harpoon Gunner, Iron Mantlet, Bomb Bowler, Steam Driller, Bandmaster, Flare Spotter | walk | S2 | seven bipeds on one 616 ms jog | C8 | march gait for the soldiers |
+| Coal Miners, Alpine Climber, Clockwork Soldier | walk | nit | drift 0.25, 0.35 and 0.22 lu a cycle | their gait | re-solve the IK |
+| Steam Golem (C, starter) | die | S2 | tips back about 30 degrees as one rigid block and stops there, with no knees, no ground contact and no settling: a statue leaning | own script, C2 | the knees buckle, the boiler vents, it drops onto its seat and slumps forward |
+| Flare Spotter (R) | die | S2 | the D3 yaw strobe | C9 | new D3 |
+| Flare Spotter | idle | keep | the only foot soldier whose idle is not on the 900-920 ms clock (1,200 ms), though still on equal steps | own script | keep the period, add uneven steps (C4) |
+| Trench Mortar (R) | die | S2 | the gunner's helmet hangs above him for six steps | C7 | the helmet falls and rolls |
+| Dispatch Rider (C) | idle | S2 | no movement at all (the silhouette top does not move) | its idle | the rider revs, shifts his weight, the bike settles on its springs |
+| Dispatch Rider | die | S1 | the D1 strobe with the motorbike flipping upright with him on the head-down step | C1 | the bike skids and falls on its side, the rider rolls off |
+| Land Dreadnought (L) | die | S2 | over 1,100 ms the hull barely changes (a flash and a small tilt); the death is carried by the runtime fx alone | own script | a slow list onto one track, a turret blown askew, the crew bailing, smoke that keeps going |
+| Steam Tractor, Armoured Car, Armoured Train | die | keep | the boiler bursts, a wheel rolls off, the train jumps the rails: the wreck tells a story | own scripts | keep |
+| every troop | idle, hit | S2 | one metronome; one flinch | C3, C4, R1 | as C3, C4 |
+
+## Modern Age
+
+Starters Trench Raider, Rifleman, Tankette and Bazooka Trooper. Evidence: sheet 09; battles `modern_0` to
+`modern_3`, and two flyer battles (a Sky Fortress and two Dive Bombers against anti-air).
+
+| Troop | Clip | Sev | What reads wrong | Cause | Fix |
+|---|---|---|---|---|---|
+| Trench Raider (C, starter), Bazooka Trooper (R, starter), Commando (C), Sandbag Carrier (C), SMG Squad (C), Rifle Grenadier (C), Sticky Bomber (R), Combat Medic (R), Bulldog Sergeant (R), Ghillie Sniper (E) | die | S1 | the D1 strobe on ten troops; the helmet flies off in the same arc on most of them | C1, C7, C10 | new D1 with variants |
+| Rifleman (C, starter) | die | S2 | the D2 plank fall; the rifle flies a long way and lies apart | C10 | a variant |
+| Rifleman, Bazooka Trooper, Radio Operator, SMG Squad, Rifle Grenadier, Combat Medic | walk | S2 | six soldiers in full kit on one 616 ms jog | C8 | march gait |
+| Mortar Team (R) | die | S2 | the gunner's helmet hangs above him for five steps | C7 | the helmet falls |
+| Radio Operator (R) | die | S2 | the D3 yaw strobe | C9 | new D3 |
+| Tankette (C, starter), Assault Gun (C), Bulldozer (E) | die | S2 | the hop and tilt on the light 695 ms table in 45-60 ms steps: a light tank dies on the timing of a pebble thrower | C12 | heavy timing, a longer burn |
+| Tankette, Assault Gun | idle | nit | almost still (2.4 and 1.7 lu) | their idles | an engine judder, a commander's head turn |
+| Gyrocopter (E), Dive Bomber (E), Sky Fortress (L) | die | S1 | nose over and hang in the sky for about 2 s, then fade; the Sky Fortress turns 90 degrees in 175 ms on the light table (sheet 09) | C11, C12 | a fall with weight and a crash on the ground |
+| Gyrocopter, Dive Bomber, Sky Fortress | idle, walk | S2 | the same 400 ms idle and 500 ms flight loop for a gyrocopter and a four-engined bomber; with the shared hover bob (R3) the big bomber moves like the small craft | its loops, R3 | slower loops and a smaller, slower bob for the Sky Fortress |
+| Behemoth Tank (L) | die | keep | a blast lifts the turret askew, the hull drops, the crew bails, on the heavy table | own script | keep |
+| every troop | idle, hit | S2 | one metronome; one flinch | C3, C4, R1 | as C3, C4 |
+
+## Future Age
+
+Starters Photon Knight, Pulse Trooper, Walker Mech and Rail Gunner. Evidence: battles `future_0` to `future_3`.
+
+| Troop | Clip | Sev | What reads wrong | Cause | Fix |
+|---|---|---|---|---|---|
+| Pulse Trooper (C, starter), Rail Gunner (R, starter), Android Pair (C), Needle Gunner (C), Arc Lobber (R), Overclock Engineer (R), Holo Projector (R), EMP Saboteur (E) | die | S1 | the D1 strobe on eight troops | C1, C10 | new D1; the androids could short out and fold instead |
+| Photon Knight (C, starter), Barrier Trooper (C), Plasma Lancer (R), Overload Android (E), Holo Decoy (C) | die | S2 | five troops curl back into the same ball on the same steps | C10 | variants; the Holo Decoy should glitch out, not fall like flesh |
+| Photon Knight, Pulse Trooper, Barrier Trooper, Plasma Lancer, Overclock Engineer, Holo Projector, Holo Decoy | walk | S2 | seven troops on one 616 ms jog | C8 | march gait for the armoured ones |
+| Android Pair, EMP Saboteur, Needle Gunner | walk | nit | drift 0.3, 0.28 and 0.23 lu | their gait | re-solve the IK |
+| Walker Mech (C, starter) | die | S2 | the antenna pops off and hangs above the body for three steps | C7 | the antenna falls |
+| Crab Mech (C) | walk | S2 | drift 0.5 lu a cycle, the most of any walker | its gait | re-solve the leg IK |
+| Repair Drone (R), Attack Drone (E), Jetpack Trooper (E) | die | S1 | end in the air and hang (C11); the drones' sheets barely change over 695 ms, so they just stop | C11 | sputter, drop, bounce on the ground |
+| Particle Cannon (E) | die | nit | the dish drops, on the light table | C12 | heavy timing |
+| Chrono Titan (L), Drone Carrier (L) | die | keep | the titan comes apart piece by piece, the carrier's mast snaps and the hull sags on the heavy table | own scripts | keep |
+| every troop | idle, hit | S2 | one metronome; one flinch | C3, C4, R1 | as C3, C4 |
+
+## Cosmic Age
+
+Starters Star Legionnaire, Ion Ranger, Hover Tank and Graviton Halberdier. Evidence: sheet 10; battles `cosmic_0`
+to `cosmic_3`, and one battle with the Star Leviathan and two Star Fighters.
+
+| Troop | Clip | Sev | What reads wrong | Cause | Fix |
+|---|---|---|---|---|---|
+| Ion Ranger (C, starter), Moonlings (C), Nova Thrower (C), Star Mortar (R), Antimatter Rifler (R) | die | S1 | the D1 strobe on five troops | C1, C10 | new D1 with variants |
+| Star Legionnaire (C, starter), Crystal Guard (C) | die | S2 | the same curl onto the back | C10 | variants; the Crystal Guard could shatter |
+| Graviton Halberdier (R, starter) | die | S2 | the halberd stays upright beside the body for the whole clip, as if planted in the ground | own script | the halberd falls away in one arc |
+| Star Legionnaire, Graviton Halberdier, Crystal Guard, Bio Weaver, Void Whisperer | walk | S2 | five troops on one 616 ms jog | C8 | march gait for the armoured ones |
+| Starwarden (R), Bio Weaver (R), Void Whisperer (R), Gravity Sage (E) | die | S2 | the same D3 yaw strobe on four supports | C9, C10 | new D3 with variants |
+| Hover Tank (C, starter) | die | S2 | the turret dome pops and hangs above the hull for three steps | C7 | the dome falls and rolls |
+| Star Leviathan (L) | die | S2 | the riders are drawn twice: the two Moonlings it releases already stand on the ground while the clip still shows them on its back, until they vanish from it in one step (sheet 10) | spawn time against the clip | spawn the riders on the step they leap, and draw the leap |
+| Mothership (L) | die | S2 | tilts into a flat disc and stays aloft, then fades | C11 | a slow fall and a crash |
+| Star Fighter (E) | die | S1 | ends nose-down in the air and hangs | C11, C12 | a fall and a crash |
+| Swarm Matron (E) | die | S2 | the beast legs-up flop | C2, C10 | its own end pose |
+| Swarmling (C) | walk | S2 | drift 0.97 lu a cycle, the most of any troop, on a small body: it skates | its gait | re-solve the leg IK |
+| Asteroid Golem (C) | walk | nit | the stride is 9% slower than its ground speed, the largest mismatch of any troop (the runtime retimes it, so the cycle runs fast) | its gait | lengthen the stride |
+| Void Skimmer (C) | idle | nit | almost still (1.6 lu) | its idle | the board bobs, he rebalances |
+| Warp Stalker (E) | die | keep | the blink-out: folded in, squeezed thin, gone | own script | keep |
+| every troop | idle, hit | S2 | one metronome; one flinch | C3, C4, R1 | as C3, C4 |
 
 ## Fix batches
 
@@ -250,10 +357,12 @@ counting review.
 **Batch 0, the library (about 3-4 days, before any age).** C1 (new D1 with two variants), C2 (heavy death with
 mass-scaled timing and end poses), C3 (three hit tables), C4 (idle by size, uneven steps, its own weight-shift
 cycle), C9 (D3 without the strobe), C7 (helmets), C5 (weapon timing families, keeping `durationMs` and
-`impactAt`). Each gets a worked example on one Stone troop (Bonker for D1, light hit and idle; Tuskback for heavy
+`impactAt`), C11 and C12 (a D8 fall that ends on the ground, heavy timing for vehicles and aircraft), and the
+death variants C10 needs. Each gets a worked example on one Stone troop (Bonker for D1, light hit and idle; Tuskback for heavy
 death and hit; Pebbler for the throw beat) and a check in `check_timing.mjs` for the new tables. And the runtime
-fixes R1 (random phase on every loop switch; small, one file) and C6's ready loop hook in `atlas.ts` and
-`battleView.ts` (about 1 day of code with tests, outside the Blender slot).
+fixes R1 (random phase on every loop switch; small, one file), C6's ready loop hook in `atlas.ts` and
+`battleView.ts`, and a fall for dead flyers (C11) until their clips are redone (about 1.5 days of code with tests,
+outside the Blender slot). The flyer fall alone is a few hours and removes an S1 at once: do it first.
 
 **Batch 1, the most-seen troops (about 4 days).** The 32 starter cards (four per age) and every age's other
 Commons, re-rendered with the new library: Stone first (Bonker, Pebbler, Tuskback, Spear Hunter, Hunting Wolves,
@@ -265,7 +374,8 @@ Shield Bearer, Footman, Pikeman, Greatsword Knight and their later-age counterpa
 
 **Batches 3-6, the rest by age (about 1.5-2 days each, two ages a batch).** Stone and Bronze Rares, Epics and
 Legendaries; Medieval and Gunpowder; Industrial and Modern; Future and Cosmic. Each with the beasts' and mounts'
-heavy deaths (C2) and the per-troop rows in the tables.
+heavy deaths (C2), the aircraft and vehicle deaths (C11, C12) and the per-troop rows in the tables. Gunpowder
+needs the most variety work (four paths for 20 troops, C10); Industrial the most D1 replacements (13 troops).
 
 **Review per batch.** At game scale in real battles (the capture page at 844 x 390 and 1280 x 720) and up close
 on the card stage, with the "AI tells" pass (`ai-tells.md` Part 8): no two troops of one age with the same death
@@ -275,10 +385,12 @@ Total: about 15-18 agent-days, of which about 7 days (batches 0 and 1) fix most 
 
 ## What already moves well (keep it)
 
-- **Planted walks.** Every walking biped, quad, rider and walker plants its feet: the measured drift of a planted
-  foot is under 0.15 lu a cycle on 140 of 150 walking sheets, and the measured stride speed matches the sim's
-  ground speed within 2-3% (`naturalSpeedLuPerS` against card speed x 1.25). The runtime retimes the walk to the
-  real speed and frame-locks the body to the foot (R2), so no troop skates in a normal march. Keep `gait.py`, the
+- **Planted walks.** Walking bipeds, quads, riders and walkers plant their feet. Of the 136 walk clips that carry
+  a drift measure, 102 keep a planted foot within 0.15 lu a cycle and 128 within 0.4 lu, which is under half a pixel
+  at game scale; the eight above that are named in the age tables (worst: Swarmling 0.97, Cave Bear 0.83). The
+  stride speed matches the sim's ground speed within 3% on 155 of 166 troops (`naturalSpeedLuPerS` against card
+  speed x 1.25; the largest gap is the Asteroid Golem at 9%). The runtime retimes the walk to the real speed and
+  frame-locks the body to the foot (R2), so no troop skates in a normal march. Keep `gait.py`, the
   walk metrics and `check_walk.py`.
 - **Attack poses.** Every attack has a held extreme, a smear on the fast step and a follow-through; the B and C
   variants read differently at 62 px, and the runtime cycles them per unit (A, B, A, C from the unit's id) and
@@ -300,13 +412,16 @@ mange forskellige figurer bevæger sig præcis ens, ser det maskinlavet ud.
 
 Det værste er dødsfaldene. Små soldater snurrer rundt så hurtigt, at man ser fire tilfældige stillinger blinke
 forbi. Store dyr som mammut og elefant vælter om på ryggen på et splitsekund, som om de vejede ingenting.
+Fly, der bliver skudt ned, styrter ikke. De bliver hængende i luften med næsen nedad i to sekunder og forsvinder
+så. I krudtalderen dør alle ryttere på præcis samme måde, og det samme gælder musketererne.
 
 Desuden ryster alle figurer på samme måde, når de bliver ramt, uanset om det er en lille hund eller en kæmpe
 kampvogn. Og alle trækker vejret i samme takt, så en række soldater, der venter, pulserer som en metronom.
 
 Gåturen er derimod god. Fødderne står fast på jorden og glider ikke.
 
-Planen er først at rette de fælles bevægelser. Så bliver alle figurer bedre på én gang. Derefter laver vi de
+Planen er først at få flyene til at styrte rigtigt. Det er en lille rettelse, der fjerner en tydelig fejl med det
+samme. Derefter retter vi de fælles bevægelser. Så bliver alle figurer bedre på én gang. Derefter laver vi de
 figurer om, man ser mest: startkortene og de almindelige kort i hver tidsalder, begyndende med stenalderen.
 
 Det tager cirka 15 til 18 arbejdsdage for agenterne. De første 7 dage retter det meste af det, man lægger mærke
