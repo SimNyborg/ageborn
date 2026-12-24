@@ -332,6 +332,36 @@ Nits: the village's houses are crisp faceted blocks (`_ah_house` now builds wall
 are left out (they would need new props; the budget allows them, but I put the time into the other scenes' fixes).
 Sizes: total 104,871 B, json 2,189 B. No lint line. Guard tests 51/51.
 
+### Glacier Valley (`stone.glacier_valley`), round 1
+
+1. **The hero's value.** The valley walls (the inner faces of the twin horns and the walls along the ice, out to the
+   shoulders) are bare rock now and painted per pixel about two value steps down in a cool shade (`_gv_wall`,
+   `_gv_wall_shade`); snow stays only where a face turns up (a ledge). The white tongue is framed by dark rock. The snout's
+   blocks are three-value boxes: a blue shadow side, a lit face, snow on the broader tops.
+2. **The glacier's head.** The flat slab came from the valley-wall term, which held the ground at the ice's height
+   all the way to the back of the strip. The walls now end with the ice, and beyond its head the basin's snow rises to a
+   col shaped as a saddle whose skyline curves up into both horns (checked as a smooth skyline from 331 at the col to
+   364 and 373 at the horns' shoulders). No far peak was added (the back strip pans at another rate, so it would not stay
+   in the col).
+3. **The snout.** A broken ice cliff of nine blocks of very different widths (7 to 36 lu) and heights, leaning both
+   ways (`_tilt_box`, a faceted box with a roll), dark-blue clefts between them (a dark slab behind the cliff), two
+   blocks fallen onto the moraine, the meltwater portal at the foot.
+4. **The icefall.** A U-shaped notch cut into the ridge between two shoulders, its snowfield filling the trough and
+   sloping down to the lip (the fall's source note now sits on that snowfield). The fall is one frozen sheet over the
+   lip that splits into columns of very different widths and lengths, fanning out as they drop, with a cone of fallen
+   ice and a few blocks at its foot.
+5. **The ice cave mound.** Rebuilt as a low outcrop of four jointed crag blocks (`_crag`: an irregular ring battered
+   inward in two stages, a ragged top with each corner at its own height, three values by face), a thin snow cap on the
+   upper faces only, joints down the front, the cave mouth with icicles. It is about half the old height and narrower.
+6. **The camp.** Moved left of the snout (tusk arch at x -66, tents at -10, 82 and 114, rack, fire), the big spruce
+   moved further left, the spruce stand and the ice boulder that stood before the snout at the right pan removed or
+   moved. The tusk arch and the three tents are tagged near, and the guard passes at both phones and all three pans.
+
+Nits: the spruces' snow lies in two to four uneven clumps per tier on the camera's side, about a third of the tiers
+bare, the tip green (no grey cone). The far-right range's streaks: not changed this round (they come from the back
+range's snowline; I gave the time to the six items). Question 2: kept as answered.
+Sizes: total 105,787 B, json 2,773 B. No lint line. Guard tests 51/51.
+
 ## Commits
 
 | Scene | Commit |

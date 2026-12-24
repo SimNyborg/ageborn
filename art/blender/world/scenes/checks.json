@@ -377,18 +377,18 @@
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0,
-   "mid.webp": 0.0008,
-   "thumb.webp": 0.0007
+   "mid.webp": 0.0,
+   "thumb.webp": 0.0
   },
   "sizes": {
    "back.webp": 13166,
-   "far.webp": 34848,
-   "layers.json": 2554,
-   "mid.webp": 44856,
+   "far.webp": 37756,
+   "layers.json": 2773,
+   "mid.webp": 35620,
    "props.webp": 9240,
-   "thumb.webp": 7212
+   "thumb.webp": 7232
   },
-  "total": 111876
+  "total": 105787
  },
  "stone.sabre_savanna": {
   "rule": {
