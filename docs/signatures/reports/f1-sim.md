@@ -273,3 +273,62 @@ On the merged tree (PLAN 10.2 step 3):
 3. **The held balls' G7 rows.**
 4. **CONTENT's G2 renames** on `sig1-2308c11b`. A second regeneration is needed only if the held balls move Cover or
    Shield Wall numbers.
+
+## F1-TUNE 2 (branch `f1-tune2`, from orch-check b1349a3; 2026-12-23/24)
+
+The base:
+- The merged F1 tree (b1349a3).
+- SIG-GATES' shield-ball proxy fix (6d5844d).
+- orch-check 9e4a76a with SIG-CONTENT's final names (merge 13276ed).
+
+All rows below are at n = 400, tier VII, unless marked.
+
+### 1. The judging rule (47676c1)
+
+G1 and its probes pass on the estimate within the bound, with the 95% CI within twice the bound. See DESIGN A18.17.14
+and PLAN 10.4 item 1. SIG-GATES built it into the tools in 6ebc09d.
+
+### 2. The held balls
+
+**Before any change:**
+
+| Row | Format | Drop | Live | Drop − live |
+|---|---|---|---|---|
+| `flag_ball` | Short | 39.5% [34.8, 44.4] | 19.8% [16.1, 23.9] | +19.7 |
+| `flag_ball` | Standard | 13.0% | 8.8% | +4.2 |
+| `shield_ball` (GATES' plan: the Hide Shield and the Shield Bearer in front) | Short | 43.3% [38.5, 48.1] | 31.3% [26.9, 36.0] | +12.0 |
+| `shield_ball` | Standard | 37.5% | 39.0% | -1.5 |
+
+**The Hoplite's levers**, `flag_ball` Short:
+
+| Hoplite | `flag_ball` Short |
+|---|---|
+| as now (stagger every 3rd, damage 19) | 39.5% |
+| no stagger, damage 23 | 33.4% |
+| HP 160, damage 21 | 31.0% |
+| the stagger and today's first-hit knockback (15) | 31.0% |
+| today's Hoplite (`--variant revert.hoplite`) | 30.1% |
+
+**The ablation** (`ablation --proxy flag_ball --format short --matches 200`):
+- The gain is 17.5 [8.8, 26.2]: drop 37.5%, live rules 20.0%.
+- Reverting the Hoplite is the only single entry that lowers the ball: 32.5%, 5.0 points, 29% of the gain.
+- Every other single revert raises it:
+
+  | Entry | Points |
+  |---|---|
+  | the Footman | -6.5 [-12.1, -0.9] |
+  | the War Chariot | -6.8 |
+  | the links off | -3.8 |
+  | the Bonker | -3.5 |
+  | the Destrier | -3.5 |
+  | the Pikeman | -3.0 |
+  | the Longbowman | -2.5 |
+  | the AI's drop-1 rules off | -2.0 |
+  | the Spear Hunter and the Tuskback | about 0 |
+
+**Reading:**
+- F1-AI's earlier ablation (3a79f31, before F1-AI, the grace and round 8) put the whole gain on the Hoplite.
+- On the merged tree the Hoplite carries a third to a half of it. The rest comes from the drop's changes together;
+  no other single card carries it.
+- No Hoplite setting reaches decision 4's +5. HP 160 with damage 21 also breaks the Hoplite's probe: today's Shield
+  Bearer reads +32.4 [29.6, 35.2] against its live row.

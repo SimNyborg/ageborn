@@ -140,8 +140,10 @@ const stone: Record<CardId, UnitPatch> = {
 };
 
 const bronze: Record<CardId, UnitPatch> = {
-  // Shove "Shield Bash": every third swing staggers, knockback 0 (replaces its first-hit bonus); damage 23 → 19 for it
-  hoplite: { attackPatches: { 0: { shove: SHOVE, damage: 19 } }, abilities: [], formation: 'shove', descKey: text('hoplite'), signature: sig('hoplite', 'shove', ['war_chariot', 'war_elephant', 'minotaur']) },
+  // Shove "Shield Bash": every third swing staggers, knockback 0 (replaces its first-hit bonus); damage 23 → 19 for it;
+  // HP 186 → 190 (F1-TUNE 2: its probe, today's Shield Bearer, read +3.05 against the live row on the merged F1 tree at
+  // 19 and -4.9 at 20, so the last step is HP)
+  hoplite: { hp: 190, attackPatches: { 0: { shove: SHOVE, damage: 19 } }, abilities: [], formation: 'shove', descKey: text('hoplite'), signature: sig('hoplite', 'shove', ['war_chariot', 'war_elephant', 'minotaur']) },
   javelineer: { signature: sig('javelineer', 'pierce', ['shield_bearer', 'cretan_archer', 'amazon_rider']) },
   // Momentum "Scythe Charge": run-up 120, +50% pace, ×2, knockback 30
   war_chariot: { abilities: [momentum(30)], formation: 'charger', descKey: text('war_chariot'), signature: sig('war_chariot', 'momentum', ['phalangite', 'belly_bowman']) },
