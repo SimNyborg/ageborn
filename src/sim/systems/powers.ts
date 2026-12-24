@@ -634,7 +634,8 @@ function runCast(ctx: Ctx, c: CastRt, pr: PowerRules): void {
       for (let i = 0; i < n; i += 1) {
         const u = own[i] as UnitRt;
         c.hitIds.push(u.id);
-        for (const st of fx.statuses) applyStatus(ctx, u, st, -1, buffAmount(u, st.kind, st.magnitudeBp, st.amount, c.levelBp));
+        // Master Gunners (queue item 12 prototype) raises a power's shields and heals as its damage.
+        for (const st of fx.statuses) applyStatus(ctx, u, st, -1, powerDamageFor(ctx, c.side, buffAmount(u, st.kind, st.magnitudeBp, st.amount, c.levelBp)));
       }
       return;
     }

@@ -672,6 +672,7 @@ Measured numbers in section 2.2 date from October and are not re-measured here b
 - It is a **content overlay**, like a signature drop: `withUpgradePaths(content)` returns a copy with the War Council III table (`research`) and the turret path table (`turretPaths`), and its own hash (`<hash>+paths`), so a replay of one never plays on the other. The module is its own entry: `src/content/index.ts` does not import it, so the live content chunk holds none of it.
 - **Inert rules.** Every new sim rule acts only when the content has its field (a pick effect or `turretPaths`); new turret and unit state exists and is hashed only when used. Off, the live game, its content hash, goldens 01-17 and `SIM_VERSION` 10.0.0 stay as they are (tested: a golden-style run with the switch off hashes as before; no golden is re-recorded).
 - **Where it turns on:** the tools with `--upgrades 1` (env `AGEBORN_UPGRADES=1`, inherited by the worker threads, composable with `--signatures n` and `--patch`), tests, and the dev preview `?dev=1&paths=1` (dev builds only).
+- **Tables at switch-on (not now):** the overlay's two tables move into the live content: the War Council III picks replace the picks in `src/content/raw/research.ts`, and the turret path table becomes a raw table of its own (`src/content/raw/turretPaths.ts`), compiled into `CompiledContent.turretPaths`. `withUpgradePaths` and `src/content/raw/upgradePaths.ts` are then deleted.
 - **Versions at switch-on (not now):** one commit flips the constant, bumps `SIM_VERSION` by the F3 policy (a minor bump suffices if goldens 01-17 keep their hashes, which the inert pattern guarantees) and adds golden `NN-paths.json`. No save-schema change: the in-battle state is not saved; the teaching hint's flag is cut (A.8).
 
 ### A.3 Rules as built
@@ -696,7 +697,7 @@ Measured numbers in section 2.2 date from October and are not re-measured here b
 | Anti-heavy | Hunters +12% vs armored · Lightfoot +12% speed | Ambush first hit +40% while Holding · Skirmish −20% from Infantry | **Tank Killers** +20% vs mech · **Harriers** +15% attack speed |
 | Support | Field Care heals and shields +20% · Mail | War Drums allies within 160 lu +8% attack speed · Rally allies within 160 lu −10% | **Miracle** once per age per side, the first own unit to fall within 160 lu of an own Support that carries Miracle stands up at 30% HP (no bounty or XP to the killer; Veterans stacks reset) · **Banners** War Drums' and Rally's radius +50% |
 
-Decisions: Tank Killers and Hunters both name a tag. Today one unit carries one "vs tags" bonus, and summing two would make Hunters' +12% hit mech and Tank Killers' +20% hit armored. The prototype gives the line a second, separate tag bonus, so each stays on its own tag. Phalanx replaces Second Rank (section 4.6). Juggernaut drops "pulls", because no pull is live content and Hook's drop-2 pull counts as knockback in the sim.
+Decisions: Tank Killers and Hunters both name a tag. Today one unit carries one "vs tags" bonus, and summing two would make Hunters' +12% hit mech and Tank Killers' +20% hit armored. The prototype gives the line a second, separate tag bonus, so each stays on its own tag. Phalanx replaces Second Rank (section 4.6). Juggernaut is 100% knockback resist, which also stops Gravity Well's pull and Tractor Beam's drag: every knockback, pull and drag goes through one knock path (`applyKnock` in `impacts.ts`, which subtracts the resist; Gravity Well's pull queues a plain knock in `pullToCentre`, and a drag is refused outright for a Juggernaut). Its text says "cannot be knocked back or pulled".
 
 **Defences** (the base's line; apply at once):
 
@@ -710,7 +711,7 @@ Quick Loaders and Arsenal leave the Council in the overlay: their turret stats n
 
 **Economy** (never doubled by Overdrive, never the Mint's gold): Granary +1.5 gold/s · Forage +40% bounty in your own half; Market +2 gold/s · Bounty Hunters 50% → 65%; **Guildhall** +2.5 gold/s, the training queue holds one unit fewer · **Levy** Common units cost 12% less, passive income −1 gold/s.
 
-**Command**: Signal Fires (powers reload 15% faster) · War Horns; **Standing Orders** stuns, snares, slows and marks from your powers last 20% longer · **Master Gunners** power damage +12%; **Quartermasters** powers cost 20% less · **Last Stand Drill** Last Stand arms at 35% base HP and hits 20% harder.
+**Command**: Signal Fires (powers reload 15% faster) · War Horns; **Standing Orders** stuns, snares, slows and marks from your powers last 20% longer · **Master Gunners** power damage +12%, and the shields and heals of a power's buffs too (Aegis, Field Hospital, Nanite Surge: the buff's pool scales as an impact's damage does, so the pick is not worth less to a player whose plan carries a heal power); **Quartermasters** powers cost 20% less · **Last Stand Drill** Last Stand arms at 35% base HP and hits 20% harder.
 
 Decision: Survey Corps (wider power zones) is replaced by Standing Orders. A wider zone reaches into the reach band, the auto-aim, the Home-half clamp and every effect's own zone (`powers.ts` keeps `pr.zone` in five places), so it is a rules change with its own gates; a longer control effect is one multiplier in `applyPowerStatus`, differs in kind from Master Gunners (control against damage) and keeps the A2.9 reach caps untouched.
 
@@ -730,27 +731,83 @@ Command: `turretRank { side, mount, branch? }`. Rejections in order: `badCommand
 
 - **Research** (`chooseResearch`, unchanged rules): the new picks join through `startablePicks` with their `aiHint`: Veterans `push`, Phalanx `vsHeavy`, Fire Arrows `vsSwarm`, Pierce `busy`, Marksmen `vsHeavy`, Quick Nock `vsSwarm`, Juggernaut `vsHeavy`, Breaker `push`, Tank Killers `vsHeavy`, Harriers `busy`, Miracle `busy`, Banners `push`; Thick Walls `defend`, Sally Port `push`, Keep Walls `defend`, Bastion `defend`; Guildhall `quiet`, Levy `busy`; Standing Orders, Master Gunners and Quartermasters `power`, Last Stand Drill `defend`. Rank III needs 120 s left before the Final Bell (ranks I-II keep 90 s). The income helper (`nextIncomePick`) counts only picks with positive income, so Levy is never "the Treasury".
 - **Turret ranks** (a new action beside Modernise): a candidate when a turret is active, below the tier's cap and the open rank, and the gold is spare, scored like Modernise (`W.turret`, pressure, spare gold) plus a pop-cap term (at 54+ pop spare gold goes to ranks). An outdated turret modernises first. **Fork:** Heavy Shot when armored and mech units make 35%+ of the visible enemy value, else Tar Shot.
-- **Tiers** (`tiers.ts`, new column `turretRankMax`): 0-II rank I; III-IV rank II; V+ rank III.
+- **Tiers** (`tiers.ts`, new columns `turretRankMax` and `turretRankTiming`): 0-II rank I; III-IV rank II; V+ rank III. **VII and up time their ranks** (section 3.3): no rank while their own wave is out (a wave that passed the gate with ground troops past mid-lane), and a rank scores 0.6 × f_spare more while an enemy wave of 300+ gold gathers in its own half with none of it past mid-lane, so the rank lands before the wave crosses.
+- **Reading the player** (section 3.3; `paths.ts` beside the rest): the push gate's defence D counts each enemy turret as 300 + 75 per rank, +75 more for Heavy Shot while the bot fields armored or mech troops; the Legion's halving (`signatures.ts` `turretDefence`) applies to that whole sum. The foe gold estimate (`estimate.ts`) pays each rank a foe turret shows at list price (`RankTally`), keeps the ranks through a Modernise, adds 50% of the ranks' price back on a Sell, and prices the foe's Commons at the Levy price once Levy is among its public picks.
+- **Levy for the bot itself:** the bot's tray (`view.ts`) carries each card at the price the bot pays (`trainCostWith`), so its affordability, its wave gold and its scoring all read the Levy price; on live content the tray holds the same card objects as before.
 - **Generals:** Mama Moss ranks turrets eagerly and takes Thick and Keep Walls; Captain Kettle never ranks turrets; the others by tier. Same commands, public information (the bots' turret view reads the same observation fields a player sees).
 
 ### A.6 The UI plan on a phone (844 × 390)
 
-- **No new always-visible control.** A turret is tapped as today; the mount popover gains its path: the three rank studs, the next rank's row with price, at rank III the two branch buttons (Heavy Shot, Tar Shot). First tap selects ("Tap again"), the second buys; a denied press says why ("Opens in the <age>", "Need 75 gold", "Refitting"). Modernise and Sell stay where they are.
+- **No new always-visible control.** A turret is tapped as today; the mount popover gains its path: the three rank pips, the next rank's row with price, at rank III the two branch buttons (Heavy Shot, Tar Shot). First tap selects ("Tap again"), the second buys; a denied press says why ("Opens in the <age>", "Need 75 gold", "Refitting"). Modernise and Sell stay where they are.
 - **War Council sheet:** the class lines and the three other tracks show rank III when it opens; the rank strip reads I-II-III.
-- **Marks, one vocabulary: Council studs.** Small cut diamonds, filled when owned and hollow when not, the same shape everywhere: three on each tray card (its class line's ranks; none at rank 0, so a new player's tray stays clean), up to three at a soldier's feet in front of its ground ring (its class ranks at spawn), and up to three on a turret's mount plate, plus a band per rank and the branch's part (a dark iron cap for Heavy Shot, a smoking pot for Tar Shot). Base walls: a stone course per wall pick on the base's foot. Studs are a shape, never colour alone, and they are not P3's marks: P3 marks live on the troop's own art at L4, L7 and L10 and show a card's **collection** level, which the ring trims also read out; studs show **this battle's** Council ranks and sit at the feet, away from the head and the HP pip that P3 keeps clear.
-- **Through the ArtProvider:** manifest ids `fx.council_stud`, `turret.path.band`, `turret.path.heavy`, `turret.path.tar`, `base.walls.<1|2>`; this prototype draws them in code (vector, cel-shaded with a rim light), tagged `placeholder: proto-item12` in the manifest so a release check sees them.
+- **Marks, one vocabulary: Council pips.** A pip is a small round boss, a flat disc with a lighter rim and one top-left highlight (cel-shaded like the units), filled with the team's banner colour when owned and an empty dark ring when not. It is not faceted and not a crystal, and it is never bronze, silver or gold, which P3's ring trims and the rarities already own; the colours come from the A11 palette (the team colours and the ink outline). Three pips in a row read as the line's ranks; a pip is a shape and a count, never colour alone, so the colour-vision presets keep it readable.
+  - **Tray cards:** three pips along the card's bottom edge, for its class line's ranks; none while the line is at rank 0, so a new player's tray stays clean.
+  - **Troops:** up to three pips at the soldier's feet, in front of the ground ring, for its class ranks at spawn. They sit below the ring's front edge with a gap of 3 px at 1x (6 px at DPR 2) from the ring and its P3 trim, never on the ring and never over the head or the HP pip that P3 keeps clear.
+  - **Turrets:** up to three pips on the mount plate, a metal band per rank on the turret, and the branch's part at rank III (a dark iron cap for Heavy Shot, a smoking pot for Tar Shot).
+  - **Base walls:** a stone course per wall pick (Thick Walls, Keep Walls) on the base's foot.
+  - Pips are not P3's marks: P3's marks live on the troop's own art at L4, L7 and L10 and show a card's **collection** level, which the ring trims also read out; pips show **this battle's** Council ranks, at the feet.
+- **Through the ArtProvider:** manifest ids `fx.council_pip`, `turret.path.band`, `turret.path.heavy`, `turret.path.tar`, `base.walls.<1|2>`; this prototype draws them in code (vector, cel-shaded with a rim light), tagged `placeholder: proto-item12` in the manifest so a release check sees them.
+- **Contact sheet (phase 3):** at 1x and DPR 2 on 844×390, Stone Age troops at L1, L4, L7 and L10 with P3's Stone marks (`origin/p3-marks` a2fb4a2, `public/art/marks/stone.*`), crossed with Council ranks 0-3, both teams and the colour-vision presets, to show that the pips, the ring trims and P3's marks never touch or read as one another.
+- **Levy prices shown:** the sim exposes a per-group price multiplier for each side (`unitCostBp`, Levy's −12% for Commons), and the HUD joins it into `hudMods(config).costBp` (`src/render/hudModel.ts`), so the tray card's price, the deny reason ("Need 6 gold") and every price label read the effective price. The bots read the same price (A.5).
+- **The dev preview `?dev=1&paths=1`** keeps its own save, replays, event log and open-match record, as the signature preview does (`sigSwitch.ts` `previewStorage`): a preview match never writes into the player's real save. It offers Quick Battle and the sandbox page only.
 - **Motion:** a new rank stamps in (scale 1.35 → 1 with an overshoot, 220 ms), a turret dips 80 ms, puffs and pops its new part with an overshoot; Reduce motion cross-fades.
 
 ### A.7 What phase 4 measures
 
-`npx tsx tools/sim-cli.ts balance | exploits | strength --upgrades 1` at smoke size against the same runs with the switch off: the upgrade share (Council and turret ranks over all gold spent; target about 25%, band 20-30% Standard, 15-25% Short), purchases per Standard War (10-16), Final Bell share and match medians, first-mover, the no-research and turtle rows, and the strength rows. Numbers only are tuned.
+`npx tsx tools/sim-cli.ts balance | exploits | strength --upgrades 1` at smoke size against the same runs with the switch off: the upgrade share (Council and turret ranks over all gold spent; target about 25%), purchases per Standard War, Final Bell share and match medians, first-mover, the no-research and turtle rows, and the strength rows. Numbers only are tuned.
+
+**Rows under the overlay** (`tools/proxies.ts`):
+
+- `no_upgrades`: the Balanced script without any research or turret rank, against the upgrading Balanced script (today's `no_research` row).
+- `turret_rank_turtle` (new): Hold at 320, four turrets ranked to III as gold allows, Watchtowers, Thick Walls and Keep Walls.
+- `keep_turtle` (new): Fall back, three turrets, Thick Walls, Keep Walls, Bastion and Last Stand Drill.
+- **The old turtles map to the overlay's picks:** Quick Loaders becomes turret rank II and Arsenal becomes rank I on every turret, because both left the Council (A.4). `tech_turtle` (line 655: Watchtowers, Arsenal, ...) becomes Watchtowers, rank I on every turret, then its troop and Economy picks; `fallback_turtle` (line 675: Quick Loaders, Arsenal, ...) becomes ranks I and II on every turret, then the rest; `turret_turtle` (line 595) and the shared turtle list (line 547, `defences.arsenal`) get rank I on every turret for Arsenal. Off the switch the rows stay exactly as they are.
+- With the Mint (MINT-42): `--upgrades 1 --mint` composes both overlays, so the gate row "turret_rank_turtle plus Mints" runs on one content (A.9).
+
+**Verdict: the go/no-go of section 4.3**, all six must hold:
+
+1. `no_upgrades` wins at most 30% in Short and Standard.
+2. The upgrade share is 20-30% in Standard (15-25% in Short), and the median purchases per Standard War are 10-16 (tier V mirror).
+3. The Final Bell share is not above today's, and the match medians move at most ±30 s.
+4. `turret_rank_turtle`, `keep_turtle` and `tech_turtle` each win at most 45%, and at most 50% at the Bell.
+5. Each side of every pair or fork is taken at least 25% of the time by tier V.
+6. First-mover wins 47-53%, and a headless Full War stays at or under 850 ms.
+
+**Levers when a gate fails, in this order:** rank I 125 → 100 (or Economy back to 150); turret ranks ±25 gold; rank III ±25%; rank III one age later; Heavy Shot ×1.35.
 
 ### A.8 What is cut from the prototype (and why)
 
 - **Teaching:** the War Path node, the first-affordable hint and its save flag (`ui-hint.turretRank`): they need WP11 and a save flag, and the prototype must not change saves.
 - **Survey Corps** → Standing Orders (A.4).
-- **Per-age looks** of studs, turret parts and walls; one generic look for all ages.
+- **Per-age looks** of pips, turret parts and walls; one generic look for all ages.
 - **The `turret_branch` stinger:** the rank-up maps to the existing `turret_upgrade`-style sounds through the audio map if present, otherwise silent.
-- **"Their turrets" in Scouted:** the enemy's turret studs and parts on the lane carry it; a text line can follow.
+- **"Their turrets" in Scouted:** the enemy's turret pips and parts on the lane carry it; a text line can follow.
 - **Golden `NN-paths.json` and the `SIM_VERSION` bump:** at switch-on (A.2). A unit test plays every new kind twice and compares hashes instead.
 - **Option A's per-card signature ranks** and B's crosspath grid: later, as section 4.4 says.
+
+### A.9 Files and merge hygiene
+
+The prototype is built to merge into `main-ipy06f` next to MINT-42 (item 42) and the lead prototype (item 28) with few conflicts. The rules, in MINT-42's shape:
+
+- **New types sit behind one optional field each:** `CompiledContent.turretPaths?`, `TurretState.path?`, `SideState.miracleAge?`, `UnitState.fx.path?`, `ObservedTurret.rank?/branch?`; new pick effect kinds join the `ResearchEffect` union as their own members. Absent fields are neither hashed nor observed, so the live game is unchanged.
+- **Rules live in new modules, called from one line each:** `src/sim/paths.ts` (turret paths, Council III effects, Miracle), `src/sim/pathRules.ts` (the rank rules and rejections), `src/ai/paths.ts` (the bots' rank choice, the reading of the player, Levy prices). Each hook in a shared system file is one guarded call (`if (u.fx?.path ...)`, `if (ctx.content.turretPaths)`).
+- **Content and strings in their own files:** `src/content/raw/upgradePaths.ts`, `src/content/upgradePaths.ts` (a separate entry, not imported by `src/content/index.ts`), `src/i18n/paths.en.json` (its own key block, `paths.*`).
+- **The tools' switch in its own helper:** `tools/lib/upgrades.ts` (`--upgrades 1`, env `AGEBORN_UPGRADES`), with one call in `tools/lib/patch.ts` and one flag in `tools/sim-cli.ts`, beside MINT-42's `tools/lib/mint.ts`.
+- **UI in its own components:** the turret path in the mount popover, the tray pips and the marks are their own files (phase 3), each mounted from one line.
+
+**Existing files edited, and how each shared edit stays separate:**
+
+| File | Edit |
+|---|---|
+| `src/contracts/content.ts`, `commands.ts`, `sim.ts`, `events.ts`, `observation.ts` | one block each, marked "queue item 12 prototype": the optional fields, the `turretRank` command, the `turretRanked` and `revived` events |
+| `src/content/schema.ts` | `turretPaths: v.optional(...)`, one `checkTurretPaths` function, one line in `checkResearch` for the 125 rank I price |
+| `src/save/replaySchema.ts` | the `turretRank` command variant (replays only; no save field) |
+| `src/sim/commands.ts`, `rules.ts`, `state.ts`, `units.ts`, `hashState.ts`, `observe.ts`, `damage.ts`, `research.ts`, `researchRules.ts` | one guarded call or field each into `paths.ts` |
+| `src/sim/systems/{ascend,combat,deaths,impacts,laststand,powers,projectiles,training,turrets}.ts` | one guarded call each |
+| `src/render/eventMapper.ts`, `src/ui/hud/model.ts` | a case for each new event and rejection |
+| `src/core/research.ts` | `incomeMilliPerSec` also counts Levy's upkeep |
+| `src/ai/brain.ts`, `actions.ts`, `ledger.ts`, `view.ts`, `tiers.ts`, `personalities.ts`, `openings.ts`, `scripted.ts`, `estimate.ts`, `signatures.ts` | one candidate block, one action kind, one ledger case, the tray price and `queueMax`, one tier column pair, two personality fields, one rank term in `turretDefence`, the `RankTally` and Levy lines in the estimate |
+| `tools/lib/patch.ts`, `tools/sim-cli.ts` | one call and one flag |
+
+**MINT-42's overlap** (checked against `origin/mint-42` at 694dc36 and db30039): a trial merge conflicts only in `tools/lib/patch.ts` and `tools/sim-cli.ts`, where both builders add a flag and a content step at the same lines; every other shared file merges by itself. The two overlays compose: `withUpgradePaths(mintContentFor({ signatures }))` in code and `--upgrades 1 --mint` in the tools, the Mint applied first and the paths on top (the paths overlay only replaces `research` and adds `turretPaths`, which the Mint does not touch). Research never touches the Mint's gold (A.1).
+

@@ -1,7 +1,7 @@
 # Cloud builder UPGRADES-12: report
 
 Queue item 12, in-battle upgrade paths (owner yes on 2026-12-24). The design is
-`docs/design-history/item12-upgrade-paths.md` Option C with its addendum of 2026-12-24 (sections A.1-A.8), which
+`docs/design-history/item12-upgrade-paths.md` Option C with its addendum of 2026-12-24 (sections A.1-A.9; A.9 lists the files and merge hygiene), which
 holds every rule and number. Branch `upgrades-12`, from `main-ipy06f`. Everything sits behind the `upgradePaths`
 switch, off in the live game.
 
@@ -11,11 +11,46 @@ switch, off in the live game.
 |---|---|---|
 | 0. Addendum against today's code | done | `Item 12 prototype, phase 0` |
 | 1. Sim and content behind the switch | done | `7c58c4bb` (report in the next commit) |
-| 2. AI | done | `Item 12 prototype, phase 2` |
+| 2. AI | done | `ce8252e2`; the FIX round's AI work in the next commit |
 | 3. UI | not started | |
 | 4. Measurements and tuning | not started | |
 
 ## Feedback answered
+
+- **phase 0 round 1 (FIX), answered in the commit after phase 2:**
+  1. *The report:* this file is on the branch (force-added, see Questions) since the commit after phase 1. No save
+     change (below). Phase 0 read DESIGN A18.2, A18.5, A2.7, A2.9, A16.14, A7 and F3, the item 12 doc sections 2-4,
+     P3 (`p3-levels-you-can-see.md`), MINT-42's addendum and the code A.1 names.
+  2. *Merge hygiene:* new addendum section A.9, in MINT-42's shape: optional fields, new modules called from one line,
+     `tools/lib/upgrades.ts`, `paths.en.json`, UI in its own components, and a table of every existing file edited. A
+     trial merge with `origin/mint-42` (694dc36 and db30039) conflicts only in `tools/lib/patch.ts` and
+     `tools/sim-cli.ts`; the overlays compose as `withUpgradePaths(mintContentFor({ signatures }))` and
+     `--upgrades 1 --mint`.
+  3. *The AI reads turret ranks* (built, tested, A.5): push gate D adds 75 per enemy turret rank and 75 more for Heavy
+     Shot while the bot fields armored or mech troops, inside the Legion's halving (`signatures.ts` `turretDefence`,
+     `paths.ts` `rankDefence`). The foe gold estimate pays each rank seen at list price (`RankTally`), keeps the ranks
+     through a Modernise, refunds 50% of them on a Sell and prices the foe's Commons at the Levy price once Levy is seen.
+  4. *Levy prices shown:* A.6 says how (the sim's per-group `unitCostBp`, joined into `hudMods(config).costBp`); the
+     HUD part is built in phase 3. The bots already read the Levy price: their tray carries it (`view.ts`,
+     `trainCostWith`), so affordability, wave gold and scores use it.
+  5. *Phase 4 rows:* A.7 now names `no_upgrades`, `turret_rank_turtle`, `keep_turtle`, how `tech_turtle`,
+     `turret_turtle` and `fallback_turtle` map (Quick Loaders becomes rank II, Arsenal rank I on every turret), the
+     4.3 go/no-go items 1-6 as the verdict, and the levers in order.
+  6. *Juggernaut:* checked in `impacts.ts`. Gravity Well's pull queues a plain knock (`pullToCentre`), which
+     `applyKnock` cuts by the resist (100% for Juggernaut, so it only staggers); a drag is refused outright. A.4 now
+     says so, and the pick reads "Heavies cannot be knocked back or pulled."
+  7. *Unit marks:* studs are renamed **Council pips** throughout the addendum (manifest id `fx.council_pip`). A pip is
+     a flat round boss with a lighter rim and one highlight, in the team's banner colour or an empty ink ring: not
+     faceted, not a crystal, never bronze, silver or gold. On troops it sits below the ground ring's front edge with a
+     3 px gap at 1x (6 px at DPR 2). The phase 3 contact sheet is specified in A.6.
+  - *N1:* the `?dev=1&paths=1` preview keeps its own save, replays, event log and open-match record (A.6), built in
+    phase 3, and offers Quick Battle and the sandbox page only.
+  - *N2:* A.2 now says the tables move into `raw/research.ts` and a raw `turretPaths.ts` table at switch-on.
+  - *N3:* `docs/decisions.md` records Miracle's skipped loss XP as the one place research touches XP (rule 3.0.6).
+  - *N4:* Master Gunners now raises the shields and heals of a power's buffs as well as its damage (decided: a pick
+    called Master Gunners should not be worth nothing to a heal-power plan). Tested with Aegis (+12% shield).
+  - *N5:* built. Tier VII+ never ranks while its own wave is out and ranks sooner (+0.6 × f_spare) while a 300+ gold
+    enemy wave gathers in its own half. Tested.
 
 - **save versions round 0 (FIX):** upgrades-12 makes no save change. No `SAVE_VERSION` bump, no `SaveDoc` field, no
   migration; the number v17-v20 list does not include this builder and none is needed. The in-battle state (turret
@@ -114,8 +149,8 @@ rejection at the mounts).
   signature drop in the main thread and every worker; reports get ", upgrade paths" in the title,
   `params.upgradePaths` and `params.contentHash`, and go to `reports/paths/` unless `--out` says otherwise.
 
-Known limit: the AI prices a Common at its card cost even with Levy, so it slightly underestimates what it can
-afford (safe, never a rejected command).
+The phase 0 FIX round below closed the one known limit of phase 2 (the AI priced a Common at its card cost under
+Levy): the bot's tray now carries the Levy price.
 
 Tests: `src/ai/test/paths.test.ts` (10 tests: live content has no rank candidate; ranks by window, tier column,
 gold; the branch choice; refit and busy mounts; Moss, Kettle and the pop-cap term; Guildhall's queue; the rank III

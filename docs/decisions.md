@@ -4251,3 +4251,12 @@ phone draws about 23-27 MB of them.
   alone, which asks for every tile at the opening, 23,990,030 and 7,999,874. No tile was without its art on screen on
   the way back or anywhere in the list after it. The page's heap after a forced collection stayed about 44 MB in every
   run: the UI kit's own cache and the tiles still hold every URL until POLISH's UI side bounds them.
+
+## Item 12 prototype: Miracle skips the owner's loss XP (UPGRADES-12; behind `upgradePaths`; 2026-12-24)
+
+- **Miracle is the one place research touches XP** (the item 12 doc's rule 3.0.6 keeps research away from XP). A troop
+  that Miracle stands up again has not died: `deaths.ts` returns before the death's payouts, so the killer gets no
+  bounty and no XP, and the owner gets no loss XP (`ownLossXpBp`) either. The owner loses nothing to make up for, and
+  paying loss XP for a troop still on the lane would let a Support line farm XP. Once per age per side keeps it small.
+- **Master Gunners covers a power's shields and heals** as well as its damage (the FIX round's N4): Aegis, Field
+  Hospital and Nanite Surge scale their buff pools by the same +12%.

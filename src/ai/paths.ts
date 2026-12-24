@@ -22,10 +22,48 @@ export const TURRET_RANK_SCORE = 7000;
 export const TURRET_RANK_POP_CAP_BONUS = 6000;
 /** Heavy Shot when armored and mech troops are at least this share of the visible enemy value, bp. */
 export const HEAVY_SHOT_SHARE_BP = 3500;
+/** Push gate D (section 3.3 "Reading the player"): each enemy turret rank adds this much gold of defence ... */
+export const RANK_DEFENCE = 75;
+/** ... and Heavy Shot as much again while the bot fields armored or mech troops (what Heavy Shot punishes). */
+export const HEAVY_SHOT_DEFENCE = 75;
+/** Tier VII+ (section 3.3): a rank scores this much more, × f_spare, while an enemy wave gathers in its own half ... */
+export const RANK_BEFORE_WAVE_BONUS = 6000;
+/** ... worth at least this much (whole gold), none of it on the bot's half yet. */
+export const FOE_WAVE_VALUE = 300;
 /** Rank III research only with at least this long left before the Final Bell (it must have time to pay). */
 export const RANK3_HORIZON_TICKS = 120 * TICKS_PER_SECOND;
 
 type RankAction = Extract<BotAction, { kind: 'turretRank' }>;
+
+/**
+ * What a side paid for the ranks it shows on each mount, at list price (the foe gold estimate, `estimate.ts`): a new
+ * rank seen costs its list price, a sale refunds the path's Sell share of what the ranks cost.
+ */
+export class RankTally {
+  private readonly rank: number[] = [];
+  private readonly paid: number[] = [];
+
+  /** The mount shows `rank`: returns the milli-gold of the ranks not seen before. */
+  seen(content: CompiledContent, mount: number, rank: number): number {
+    const was = this.rank[mount] ?? 0;
+    if (rank <= was) return 0;
+    const p = turretPathsOf(content);
+    let cost = 0;
+    for (let r = was + 1; r <= rank; r += 1) cost += (p?.cost[r - 1] ?? 0) * MILLI;
+    this.rank[mount] = rank;
+    this.paid[mount] = (this.paid[mount] ?? 0) + cost;
+    return cost;
+  }
+
+  /** The turret on the mount was sold: returns the refund of its ranks (milli-gold) and forgets them. */
+  sold(content: CompiledContent, mount: number): number {
+    const p = turretPathsOf(content);
+    const back = p ? Math.trunc(((this.paid[mount] ?? 0) * p.sellRefundBp) / BP) : 0;
+    this.rank[mount] = 0;
+    this.paid[mount] = 0;
+    return back;
+  }
+}
 
 /** The turret path table of the content, or null (the live game). */
 export function turretPathsOf(content: CompiledContent): TurretPathRules | null {
@@ -43,6 +81,50 @@ export function queueMaxWith(content: CompiledContent, base: number, research: R
   return n < 1 ? 1 : n;
 }
 
+/** Is the seen unit armored or mech (the tags Heavy Shot's type mod names)? */
+function heavyTags(content: CompiledContent, id: string | undefined): boolean {
+  const tags = id ? content.units[id]?.tags : undefined;
+  return tags !== undefined && (tags.includes('armored') || tags.includes('mech'));
+}
+
+/**
+ * The extra push-gate defence of one enemy turret from its path, whole gold: 75 per rank, and 75 more for Heavy Shot
+ * while the bot fields armored or mech troops. 0 for an unranked turret.
+ */
+export function rankDefence(v: { mine: readonly { def?: { id: string } | undefined }[] }, content: CompiledContent, t: { rank?: number; branch?: number }): number {
+  const rank = t.rank ?? 0;
+  if (rank <= 0) return 0;
+  const heavyShot = rank >= 3 && t.branch === 0 && v.mine.some((u) => heavyTags(content, u.def?.id));
+  return rank * RANK_DEFENCE + (heavyShot ? HEAVY_SHOT_DEFENCE : 0);
+}
+
+/** An enemy wave gathers in its own half: its ground troops there are worth {@link FOE_WAVE_VALUE}+, none past mid. */
+export function foeWaveGathering(foes: readonly { p: number; value: number; air: boolean; summoned: boolean; levy: boolean }[], midLane: number): boolean {
+  let sum = 0;
+  for (const u of foes) {
+    if (u.air || u.summoned || u.levy) continue;
+    if (u.p < midLane) return false;
+    sum += u.value;
+  }
+  return sum >= FOE_WAVE_VALUE;
+}
+
+/**
+ * The train price of a card for a side owning `owned` (Levy: −bp for its rarity), milli-gold. `cost` when no pick
+ * of the side changes it (always on live content).
+ */
+export function trainCostWith(content: CompiledContent, owned: readonly string[], card: string, cost: number): number {
+  const rarity = content.units[card]?.rarity;
+  if (!rarity || owned.length === 0) return cost;
+  let bp = 0;
+  for (const id of owned) {
+    const p = content.research.picks.find((q) => q.id === id);
+    if (!p) continue;
+    for (const fx of p.effects) if (fx.kind === 'unitCost' && fx.rarity === rarity) bp += fx.bp;
+  }
+  return bp > 0 ? Math.trunc((cost * (BP - bp)) / BP) : cost;
+}
+
 /** The share of armored and mech troops in the visible enemy value, bp (0 with no visible enemy). */
 export function heavyShareBp(content: CompiledContent, foes: readonly { value: number; def?: { id: string } | undefined }[]): number {
   let all = 0;
@@ -50,8 +132,7 @@ export function heavyShareBp(content: CompiledContent, foes: readonly { value: n
   for (const u of foes) {
     if (u.value <= 0) continue;
     all += u.value;
-    const tags = u.def ? content.units[u.def.id]?.tags : undefined;
-    if (tags && (tags.includes('armored') || tags.includes('mech'))) heavy += u.value;
+    if (heavyTags(content, u.def?.id)) heavy += u.value;
   }
   return all > 0 ? Math.trunc((heavy * BP) / all) : 0;
 }

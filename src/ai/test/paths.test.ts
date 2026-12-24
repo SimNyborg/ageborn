@@ -14,7 +14,8 @@ import { cardBook, type CardBook } from '../book';
 import { Brain, type DecisionTrace } from '../brain';
 import { Ledger } from '../ledger';
 import { BotMemory } from '../memory';
-import { chooseTurretRank, heavyShareBp, queueMaxWith, RANK3_HORIZON_TICKS, turretRankScore } from '../paths';
+import { FoeGoldEstimator } from '../estimate';
+import { chooseTurretRank, heavyShareBp, queueMaxWith, RANK3_HORIZON_TICKS, rankDefence, trainCostWith, turretRankScore } from '../paths';
 import { BALANCED_WEIGHTS, personalityFor, weightsBp, type Weights } from '../personalities';
 import { tierParams, type TierParams } from '../tiers';
 import { buildView } from '../view';
@@ -119,6 +120,69 @@ describe('turret ranks beside Modernise (addendum A.5)', () => {
     expect(rankOf(decide(pathBook, brainFor(pathBook, { general: 'kettle', tierOverride: CALM }), quiet()))).toBeUndefined();
     const a = { kind: 'turretRank' as const, mount: 0, rank: 1, cost: 100 * MILLI };
     expect(turretRankScore(a, 900 * MILLI, 10000, 0, true)).toBeGreaterThan(turretRankScore(a, 900 * MILLI, 10000, 0, false));
+  });
+});
+
+describe('reading the player\'s upgrades (section 3.3)', () => {
+  it('push gate D: +75 per enemy turret rank, +75 more for Heavy Shot while the bot fields armored or mech troops', () => {
+    expect(rankDefence({ mine: [] }, PATHS, {})).toBe(0);
+    expect(rankDefence({ mine: [] }, PATHS, { rank: 2, branch: -1 })).toBe(150);
+    expect(rankDefence({ mine: [{ def: { id: 'bonker' } }] }, PATHS, { rank: 3, branch: 0 })).toBe(225);
+    expect(rankDefence({ mine: [{ def: { id: 'tuskback' } }] }, PATHS, { rank: 3, branch: 0 })).toBe(300);
+    expect(rankDefence({ mine: [{ def: { id: 'tuskback' } }] }, PATHS, { rank: 3, branch: 1 })).toBe(225);
+    const at = (rank?: number) =>
+      decide(pathBook, brainFor(pathBook, { tierOverride: CALM }), observation({ tick: 1200, units: [unit(1, 'tuskback', 300)], foe: { turrets: [turret(rank), null, null, null] } })).defence;
+    expect(at(3) - at()).toBe(300);
+  });
+
+  it('the foe gold estimate pays each rank seen at list price and refunds half of the ranks on a Sell', () => {
+    const est = new FoeGoldEstimator(pathBook);
+    const foeObs = (tick: number, t: Observation['foe']['turrets'][number]) => observation({ tick, foe: { turrets: [t, null, null, null] } });
+    est.observe(foeObs(100, turret()));
+    const s0 = est.spent;
+    est.observe(foeObs(120, turret(2)));
+    expect(est.spent - s0).toBe((100 + 175) * MILLI);
+    // A Modernise keeps the path: nothing new for the ranks.
+    const s1 = est.spent;
+    est.observe(foeObs(140, { card: 'archer_tower', age: 'bronze', rank: 2, branch: -1 }));
+    expect(est.spent - s1).toBe((pathBook.turrets['archer_tower']!.cost) - Math.trunc((pathBook.turrets['rock_tosser']!.cost * pathBook.econ.sellRefundBp) / 10000));
+    const income = est.income;
+    est.observe(foeObs(141, null));
+    const refund = Math.trunc((pathBook.turrets['archer_tower']!.cost * pathBook.econ.sellRefundBp) / 10000) + Math.trunc(((100 + 175) * MILLI * 5000) / 10000);
+    expect(est.income - income).toBeGreaterThanOrEqual(refund);
+    // Plus one tick of passive income.
+    expect(est.income - income).toBeLessThanOrEqual(refund + 1000);
+  });
+
+  it('Levy: the bot plans with its own lower Common price, and prices the foe\'s Commons the same once Levy is seen', () => {
+    const levy = { owned: ['economy.granary', 'economy.market', 'economy.levy'], current: null, progressBp: 0, ranksOpen: 3 };
+    expect(trainCostWith(PATHS, levy.owned, 'bonker', 50 * MILLI)).toBe(44 * MILLI);
+    expect(trainCostWith(PATHS, levy.owned, 'spear_hunter', 100 * MILLI)).toBe(100 * MILLI);
+    expect(trainCostWith(content, [], 'bonker', 50 * MILLI)).toBe(50 * MILLI);
+    const v = buildView(observation({ tick: 1200, research: levy }), 1206, pathBook, new Ledger(pathBook));
+    expect(v.tray.find((x) => x.card.id === 'bonker')?.card.cost).toBe(44 * MILLI);
+    const plain = buildView(observation({ tick: 1200 }), 1206, pathBook, new Ledger(pathBook));
+    expect(plain.tray.find((x) => x.card.id === 'bonker')?.card).toBe(pathBook.units['bonker']);
+    const est = new FoeGoldEstimator(pathBook);
+    const foeUnit = unit(0, 'bonker', 1800, { id: 77 });
+    est.observe(observation({ tick: 100, foe: { research: levy } }));
+    const s0 = est.spent;
+    est.observe(observation({ tick: 101, foe: { research: levy }, units: [foeUnit] }));
+    expect(est.spent - s0).toBe(44 * MILLI);
+  });
+
+  it('tier VII+ never ranks while its own wave is out, and ranks sooner while an enemy wave gathers in its half', () => {
+    expect(tierParams(6).turretRankTiming).toBe(false);
+    expect(tierParams(7).turretRankTiming).toBe(true);
+    const brain = brainFor(pathBook, { tier: 7, tierOverride: CALM });
+    (brain as unknown as { wavePeak: number | null }).wavePeak = 500;
+    const out = quiet({ units: [unit(1, 'tuskback', 1100), unit(1, 'tuskback', 1120)] });
+    expect(rankOf(decide(pathBook, brain, out))).toBeUndefined();
+    expect(rankOf(decide(pathBook, brainFor(pathBook, { tier: 6, tierOverride: CALM }), out))).toBeDefined();
+    const gathering = [unit(0, 'bonker', 1500), unit(0, 'tuskback', 1520), unit(0, 'tuskback', 1540)];
+    const calm = rankOf(decide(pathBook, brainFor(pathBook, { tier: 7, tierOverride: CALM }), quiet()))!.score;
+    const before = rankOf(decide(pathBook, brainFor(pathBook, { tier: 7, tierOverride: CALM }), quiet({ units: gathering })))!.score;
+    expect(before).toBeGreaterThan(calm);
   });
 });
 

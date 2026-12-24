@@ -22,7 +22,7 @@ import { BP, MILLI, PPM, TICKS_PER_SECOND, frontP } from '@/core';
 import type { CardBook, FortCard, PowerInfo, UnitCard } from './book';
 import type { Ledger } from './ledger';
 import { evolveVisible } from './memory';
-import { queueMaxWith } from './paths';
+import { queueMaxWith, trainCostWith } from './paths';
 
 export interface SeenUnit {
   id: number;
@@ -372,7 +372,10 @@ export function buildView(obs: Observation, now: number, book: CardBook, ledger:
   const tray: TraySlot[] = [];
   me.tray.forEach((c, slot) => {
     const card = c ? book.units[c] : undefined;
-    if (card) tray.push({ slot, card });
+    if (!card) return;
+    // Levy (queue item 12 prototype): the bot plans with the price it pays; the same card object on live content.
+    const cost = trainCostWith(book.content, me.research.owned, card.id, card.cost);
+    tray.push({ slot, card: cost === card.cost ? card : { ...card, cost } });
   });
   const age = obs.ages?.[me.ageIndex] ?? book.ageOrder[me.ageIndex] ?? null;
   const ageIndex = age ? Math.max(0, book.ageOrder.indexOf(age)) : me.ageIndex;

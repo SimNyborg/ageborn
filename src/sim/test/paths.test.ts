@@ -9,7 +9,7 @@ import type { CardId, CompiledContent, Command, MatchConfig, Observation, SimEve
 import { content as live } from '@/content';
 import { LIVE_UPGRADE_PATHS, hasUpgradePaths, withUpgradePaths } from '@/content/upgradePaths';
 import { createSim } from '../createSim';
-import { devGrantResearch, devPlaceTurret, devSetBaseBp, devSetGold, devSpawn, simCtx, stepN, unitById } from '../debug';
+import { devGrantResearch, devPlaceTurret, devSetBaseBp, devSetGold, devSetPower, devSetXp, devSpawn, simCtx, stepN, unitById } from '../debug';
 import { hashState } from '../hashState';
 import { pathStructure, pathTypeModBp, turretRankPrice } from '../paths';
 import type { Impact } from '../state';
@@ -562,6 +562,29 @@ describe('War Council III (addendum A.4)', () => {
     expect(rejected(new Stamper(levy).step({ t: 'train', side: 0, slot: 0 }))).toBeUndefined();
     expect(live.units.bonker!.cost).toBe(50);
     expect(levy.state.sides[0].gold - ref.state.sides[0].gold).toBe(6000 - 50);
+  });
+
+  it('Master Gunners raises a power\'s shields as its damage (+12%)', () => {
+    const shieldWith = (gunners: boolean): number => {
+      const sides = [sideConfig(PATHS, { plan: { power: 'aegis' } }), sideConfig(PATHS, { isBot: true })] as [ReturnType<typeof sideConfig>, ReturnType<typeof sideConfig>];
+      const sim = pathSim({ sides });
+      const st = new Stamper(sim);
+      devSetXp(sim, 0, 5000);
+      st.step({ t: 'evolve', side: 0 });
+      stepN(sim, 200);
+      expect(sim.state.sides[0].ageIndex).toBe(1);
+      if (gunners) devGrantResearch(sim, 0, 'command.master_gunners');
+      const u = devSpawn(sim, 0, 'hoplite', { p: 300 });
+      devSetPower(sim, 0, 1000000);
+      devSetGold(sim, 0, 1000);
+      const ev = st.step({ t: 'power', side: 0, slot: 'field' });
+      expect(rejected(ev)).toBeUndefined();
+      stepN(sim, 40);
+      return unitById(sim, u.id)?.shield ?? 0;
+    };
+    const plain = shieldWith(false);
+    expect(plain).toBeGreaterThan(0);
+    expect(shieldWith(true)).toBe(Math.trunc((plain * 11200) / 10000));
   });
 
   it('Standing Orders, Master Gunners, Quartermasters and Last Stand Drill set the side\'s power and Last Stand numbers', () => {

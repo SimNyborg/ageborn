@@ -12,7 +12,7 @@
         "quick_nock": { "name": "Quick Nock", "desc": "Ranged units attack 18% faster." }
       },
       "heavy": {
-        "juggernaut": { "name": "Juggernaut", "desc": "Heavies cannot be knocked back or dragged." },
+        "juggernaut": { "name": "Juggernaut", "desc": "Heavies cannot be knocked back or pulled." },
         "breaker": { "name": "Breaker", "desc": "Heavies deal +25% damage to bases and forts." }
       },
       "antiArmor": {
@@ -36,7 +36,7 @@
     },
     "command": {
       "standing_orders": { "name": "Standing Orders", "desc": "Stuns, snares, slows and marks from your powers last 20% longer." },
-      "master_gunners": { "name": "Master Gunners", "desc": "Your powers deal +12% damage." },
+      "master_gunners": { "name": "Master Gunners", "desc": "Your powers deal, heal and shield 12% more." },
       "quartermasters": { "name": "Quartermasters", "desc": "Your powers cost 20% less." },
       "last_stand_drill": { "name": "Last Stand Drill", "desc": "Last Stand is ready at 35% base HP and hits 20% harder." }
     }

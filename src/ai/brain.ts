@@ -140,7 +140,7 @@ import {
 } from './scoring';
 import type { TierParams } from './tiers';
 import { foeValueIn, type PowerSlotView, type View, type WeightsBp } from './view';
-import { chooseTurretRank, RANK3_HORIZON_TICKS, turretRankScore } from './paths';
+import { chooseTurretRank, foeWaveGathering, RANK3_HORIZON_TICKS, RANK_BEFORE_WAVE_BONUS, turretRankScore } from './paths';
 
 /** A scored candidate action. */
 export interface Scored {
@@ -919,9 +919,13 @@ export class Brain {
       if (mod) add(mod, mulBp(SCORE.modernise, mulBp(W.turret, fSpare(v.gold, mod.cost))) + wantModernise);
     }
     // Turret paths (queue item 12 prototype, paths.ts): rank a turret beside Modernise; none on live content.
-    if (!v.ageUncertain && !P.neverRanksTurrets) {
+    // VII+ time it: never while their own wave is out (a wave going with troops past mid-lane), and sooner while an
+    // enemy wave gathers in its half.
+    const waveOut = this.wavePeak !== null && v.mine.some((u) => !u.air && !u.summoned && u.p >= e.midLane);
+    if (!v.ageUncertain && !P.neverRanksTurrets && !(t.turretRankTiming && waveOut)) {
       const rank = chooseTurretRank(book, v, t.turretRankMax, t.turretRebuild);
-      if (rank) add(rank, turretRankScore(rank, v.gold, W.turret, P.turretRankBiasBp, this.popCapped(v)));
+      const before = t.turretRankTiming && rank !== null && foeWaveGathering(v.foes, e.midLane) ? mulBp(RANK_BEFORE_WAVE_BONUS, fSpare(v.gold, rank.cost)) : 0;
+      if (rank) add(rank, turretRankScore(rank, v.gold, W.turret, P.turretRankBiasBp, this.popCapped(v)) + before);
     }
 
     // Economy income research (the Treasury before A18.5.4).

@@ -351,7 +351,7 @@ export function powerControlTicks(ctx: Ctx, target: UnitRt, ticks: number): numb
   return bp > 0 ? Math.trunc((ticks * (BP + bp)) / BP) : ticks;
 }
 
-/** Master Gunners: a power impact's damage for the caster, centi. */
+/** Master Gunners: a power impact's damage, or a power's shield or heal pool, for the caster, centi. */
 export function powerDamageFor(ctx: Ctx, side: Side, dmg: number): number {
   const bp = ctx.s.sides[side].fx.path?.powerDamageBp ?? 0;
   return bp > 0 ? Math.trunc((dmg * (BP + bp)) / BP) : dmg;
