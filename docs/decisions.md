@@ -4032,3 +4032,16 @@ PLAN-2 sections 5 and 6.5. Report: `docs/signatures/reports/d2-ui.md`.
   boring into a plate, Backstep a Voltigeur leaning back with its musket still firing, Spotting the Flare Spotter's star
   shell over the bracketed foe. Burn, Tunnel, Overrun, Rampage and the Firing Line keep SIG-VIEW's glyphs (a mammoth
   foot for Overrun read as a jar at chip size; the stamping glyph says "stomp").
+
+## Queue item 55, FACES Q5 after REVIEW job 10 (S2): card stills framed on the card's identifier (Track FACES; WP4 visuals art; 2026-12-24)
+
+- **Why.** Head-and-shoulders stills made an age's deck read as one face in the battle tray: the troops share the
+  army's coat and hat, and the weapon and silhouette that told them apart were cut away. Every still now shows what
+  makes it this card.
+- **The rule** (`art/blender/render_portraits.py`, README "Card stills"). A person: a bust from the hat to the waist
+  with the weapon or prop across the frame and the face large. A rider: the bust with the mount's head and neck.
+  Machines, crews at their gun or mortar, vehicles, flyers, beasts and beasts that carry riders: the whole unit, a team
+  flag free to leave the frame. Every subject stays inside the tray's visible middle (the tray shows a still as a
+  52 x 72 CSS px card with `object-fit: cover`) and under the cost and class badges.
+- **Proof.** Squint boards per age at the tray's size, live / Q5 / new, colour and greyscale, before the install; the
+  orchestrator approved the rule on the Bronze board. Bytes: 5.0 MB of stills, +654 KB against live's PNG stills.
