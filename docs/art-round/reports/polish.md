@@ -885,7 +885,7 @@ room for the cards on such trays.
 
 Two parts in one series on `polish` (459fd75, `orch-check` round 8, a fast-forward): FACES found every card in the
 tray upscaled about 2x and soft on 2x screens; and REVIEW confirmed job 9's finding that a notched iPhone's tray showed
-no names, so the lead chose the 16 px sides and more short names. The before tree `S/polish/before10` (459fd75) on
+no names, so the lead chose the narrower sides and more short names; then CI's last red row (below). The before tree `S/polish/before10` (459fd75) on
 8207, the worktree on 8206, the production build `S/polish/dist10` on 8208; scratch `S/polish/j10/`.
 
 **The portraits.** The art provider draws a portrait at the pixel size it is asked for, and each place asked for one
@@ -929,50 +929,69 @@ cached data URLs by about 85 % at every size.
 `crops-tray-powers.png` (x2), `crops-army.png`, `crops-collection.png`, `crops-card.png` (the live showcase covers the
 figure there; the lg card's tile shows).
 
-**The notched tray.** The tray's sides keep 16 px where the safe area is larger (a75e871, HUD's `hud.css`): in
-landscape the sensor housing sits at mid-height, above the tray, and at the tray's lowest controls (above the 21 px home
-indicator) the rounded corners cut 4-12 px. Measured with each phone's insets (`S/polish/j10/notch.mjs`, CDP; log
-`S/polish/logs/j10-notch.log`), the tightest tray's name box:
+**The notched tray.** The tray's sides keep 14 px where the safe area is larger (a75e871 set 16, 4f4f29e 14; HUD's
+`hud.css`): in landscape the sensor housing sits at mid-height, above the tray, and at the tray's lowest controls
+(above the 21 px home indicator) the rounded corners cut 3-14 px. Measured with each phone's insets
+(`S/polish/j10/notch.mjs`, CDP; logs `S/polish/logs/j10-notch.log` for 16 px, `j10-notch14.log` for 14 px), the
+tightest tray's name box:
 
-| Screen (phones) | Insets | Box | Names that missed, before short names |
-|---|---|---|---|
-| 812 x 375 (iPhone X, XS, 11 Pro, 12 and 13 mini) | 44 / 50 | 39 px | 29 |
-| 844 x 390 (iPhone 12 to 14) | 47 | 40 px | 17 |
-| 852 x 393 (iPhone 14 Pro to 16) | 59 | 41 px | 12 |
-| 874 x 402 (iPhone 16 Pro) | 62 | 45 px | 0 |
-| 896 x 414 (iPhone XR, 11, XS Max, 11 Pro Max) | 48 / 44 | 48 px | 0 |
-| 926-956 x 428-440 (the Plus and Max models) | 47-62 | 49-53 px | 0 |
+| Screen (phones) | Insets | Box, 16 px sides | Box, 14 px sides | Names that missed, before short names |
+|---|---|---|---|---|
+| 812 x 375 (iPhone X, XS, 11 Pro, 12 and 13 mini) | 44 / 50 | 39 px | 40 px | 29 at 39 px |
+| 844 x 390 (iPhone 12 to 14) | 47 | 40 px | 41 px | 17 at 40 px |
+| 852 x 393 (iPhone 14 Pro to 16) | 59 | 41 px | 42 px | 12 at 41 px |
+| 874 x 402 (iPhone 16 Pro) | 62 | 45 px | 45 px | 0 |
+| 896 x 414 (iPhone XR, 11, XS Max, 11 Pro Max) | 48 / 44 | 48 px | 48 px | 0 |
+| 926-956 x 428-440 (the Plus and Max models) | 47-62 | 49-53 px | 49-50 px (956: 53) | 0 |
 
-The smallest box is 39 px, not the 40 of the brief, so the short names are tested at 39: 29 more (9516288), the card's
-own words as before. Stone: Bolas, Atlatl, Rockfall. Bronze: Colossus, Raider, Sling, Discus, Elephant, Belly Bow.
-Medieval: Longbow, Knight (Destrier Knight), Crossbow. Gunpowder: Surgeon, Coehorn, Drummer, Marshal. Industrial:
-Harpoon, Rider, Scientist, Train. Modern: Trooper (Bazooka Trooper), Radio, Sandbag, Sergeant (Bulldog Sergeant),
-Fortress. Future: Lance (Lance Corporal), Overload (Overload Android). Cosmic: Sunball, Golem. "Elephant" had no break
-the tray allows, so the fitter may now break after a vowel before ch, sh, th, ph or wh ("Ele-phant", 9aa5a62); of every
-troop's name and tray name at boxes of 21 to 73 px only "Elephant" changes. A short name shows only where the full name
-cannot fit: on a notched 844 x 390, "Rockfall Shaman" and "Atlatl Thrower" keep their full names.
+The smallest box with 16 px sides was 39 px, not the 40 of the brief, so the short names are fitted to 39: 29 more
+(9516288), the card's own words as before. Stone: Bolas, Atlatl, Rockfall. Bronze: Colossus, Raider, Sling, Discus,
+Elephant, Belly Bow. Medieval: Longbow, Knight (Destrier Knight), Crossbow. Gunpowder: Surgeon, Coehorn, Drummer,
+Marshal. Industrial: Harpoon, Rider, Scientist, Train. Modern: Trooper (Bazooka Trooper), Radio, Sandbag, Sergeant
+(Bulldog Sergeant), Fortress. Future: Lance (Lance Corporal), Overload (Overload Android). Cosmic: Sunball, Golem.
+"Elephant" had no break the tray allows, so the fitter may now break after a vowel before ch, sh, th, ph or wh
+("Ele-phant", 9aa5a62); of every troop's name and tray name at boxes of 21 to 73 px only "Elephant" changes. A short
+name shows only where the full name cannot fit: on a notched 844 x 390, "Rockfall Shaman" and "Atlatl Thrower" keep
+their full names.
 
-`trayNames.test.ts` walks the 39, 40 and 41 px boxes too, and now also fails on a tray name another card of the same
-age goes by. hud.spec: a Chromium test sets each of the three smallest phones' insets and checks the 16 px sides, the
-boxes and that every name shows; the tightest tray shows its names at 800 x 360 (40 px), as the lead agreed (it was
-nameless only because the names did not fit), and 667 x 375's box (21 px) shows none. The copy guide's tray rule says
-39 px.
+**A pixel of margin** (the lead, after CI's red row below). Every tray name fits from 38.96 px (Mothership's
+"Mother-" is the last), so a 39 px box had none. More short names cannot buy it: at 38 px eight more names miss, two
+of them with no fair short form (Android Pair would be "Pair", Mothership "Mother"), and at 37 px Blunderbuss and
+Mesmerist have none at all. So the margin comes from the layout: 14 px sides (still clear of every model's corners)
+give 40-42 px on the notched phones, and with 800 x 360's 40 px every tray that shows names has at least a pixel over
+the 39 px the names are fitted to; 844 x 390 has four.
 
-The notch, for the lead: the tray's controls start 265-323 px down. The iPhone 13's and 14's notch ends at about
+`trayNames.test.ts` walks 39 px (the floor), 40, 41, 42, 43 and 73, and now also fails on a tray name another card of
+the same age goes by. hud.spec reads the tray's own fit, in that browser's font: every tray that shows names keeps
+boxes of 39 px or more and shows every name, and a hidden name's `data-name-misses` (its box and the troops that did
+not fit) goes into the failure message; a Chromium test sets each of the three smallest phones' insets and checks the
+14 px sides too. The tightest tray shows its names at 800 x 360, as the lead agreed (it was nameless only because the
+names did not fit), and 667 x 375's box (21 px) shows none. The copy guide's tray rule says 39 px.
+
+**CI's red row** (`main-ipy06f` c42faf0: hud.spec's tightest tray at 844 x 390 and 844 x 340, every name hidden while
+the box check before it passed). Not the metrics: the tray cached its all-or-none answer per font family, width and
+size, and a cold page that measured before "Ageborn Text" had arrived (the fallback face's widths) kept every name
+hidden for good, even after the face loaded. Reproduced here with the face's files held back 5 s
+(`S/polish/j10/fontdelay2.mjs`): on job 10's first build the names stayed hidden before and after the face loaded; with
+ca1053c (the cache key counts finished font loads) they show. The same would have hit a phone on a slow link. The
+headless shell CI uses (`chromium-headless-shell`, tried here too) measures the same boxes and names as Chrome.
+
+**The notch, for the lead.** The tray's controls start 265-323 px down. The iPhone 13's and 14's notch ends at about
 276 px (the 13 mini's at about 269) and the Dynamic Island at about 259, so those phones are clear. The wider notch of
 the iPhone X to 12 (2017-2020) reaches about 292-319 px and 30 px in, so on those phones, held with the notch on the
-left, it covers the gold counter's coin and the first letter of "Army" (x 16-30, y 265-292 at 812 x 375; 278-300 at
+left, it covers the gold counter's coin and the first letter of "Army" (x 14-30, y 265-292 at 812 x 375; 278-300 at
 844 x 390; a few pixels at the pill's top on the XR, 11 and the Max models); the digits stay clear
-(`S/polish/boards10/notch-x-gold.png`). The pill has about 8 px to spare in later ages ("142 +9.5/s"), so moving its
-text clear needs HUD's layout (the cluster wider by 14 px would take the cards' 39 px box back under). Seen on the way
-(not this job's): at 812 x 375, as at 800 x 360, the Council button's label does not fit and hides while Evolve keeps
-its label.
+(`S/polish/boards10/notch-x-gold.png`, taken with 16 px sides). The pill has about 8 px to spare in later ages
+("142 +9.5/s"), so moving its text clear needs HUD's layout (a cluster 16 px wider would take the cards' boxes back
+under 39). Seen on the way (not this job's): at 812 x 375, as at 800 x 360, the Council button's label does not fit
+and hides while Evolve keeps its label.
 
 **The trays** (`S/polish/j10/trays.mjs`, job 9's with a phone's insets set through CDP: a Full War on the autopilot,
 the tightest tray, each age's seven widest-named troops): every name shows on the notched 812 x 375 (High and Lite),
 844 x 390 (High) and 852 x 393 (Lite) in every age, with the Future and Cosmic decks and the shortened names the long
 decks miss (Elephant, Belly Bow, Longbow, Crossbow, Drummer, Train, Fortress), and at 800 x 360; without a notch,
-844 x 390 and 1280 x 720 in High and Lite show every name as in job 9, in full wherever it fits. Boards
+844 x 390 and 1280 x 720 in High and Lite show every name as in job 9, in full wherever it fits. (Taken with 16 px
+sides; 14 px only widens the notched boxes by a pixel, `trays-812x375-notch44-high-14.png`.) Boards
 (`S/polish/boards10/`): `trays-812x375-notch44-{high,lite}.png`, `trays-844x390-notch47-high.png`,
 `trays-852x393-notch59-lite.png`, `trays-812x375-notch44-rest-late.png`, `trays-844x390-{high,lite}.png`,
 `trays-1280x720-{high,lite}.png`, `trays-800x360-high.png` and `trays-812x375-notch44-high-final.png` (after the tag

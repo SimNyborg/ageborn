@@ -4027,13 +4027,19 @@ The orchestrator's job 10 and its addition (both blocking R2). Report: `docs/art
   new size loads. A box that grows asks for a larger picture once it has settled; one that shrinks keeps its picture.
 - **The cap is 512 px**: the largest box, the card detail's figure, gets 0.8-0.87 image pixels a device pixel at
   1280 x 720 on 2x and 844 x 390 on 3x, and one portrait stays at 1 MB decoded.
-- **The tray's sides keep 16 px on a notched iPhone**, not the 44-62 px of safe area it reports: in landscape the
-  sensor housing sits at mid-height, above the tray, and the rounded corners cut 4-12 px at the tray's lowest controls.
-  The top band keeps the full inset.
-- **Every notched iPhone shows the tray's names**: the smallest, 812 x 375 (iPhone X to 11 Pro, 12 and 13 mini), leaves
-  a 39 px box, so the short names are tested in 39 px, not 40: 29 more of them (the card's own words, as before; a
-  weapon card goes by its weapon: Sling, Belly Bow, Longbow, Crossbow, Harpoon, Lance), and none repeats a name another
-  card of its age goes by (tested). The fitter may break after a vowel before ch, sh, th, ph or wh ("Ele-phant"); of
-  every name at every box only "Elephant" changes.
+- **The tray's sides keep 14 px on a notched iPhone**, not the 44-62 px of safe area it reports: in landscape the
+  sensor housing sits at mid-height, above the tray, and the rounded corners cut 3-14 px at the tray's lowest controls.
+  The top band keeps the full inset. (16 px first; 14 px for the margin below.)
+- **Every notched iPhone shows the tray's names**: every tray name is fitted to a 39 px box, 29 more short names (the
+  card's own words, as before; a weapon card goes by its weapon: Sling, Belly Bow, Longbow, Crossbow, Harpoon, Lance),
+  none repeating a name another card of its age goes by (tested). The fitter may break after a vowel before ch, sh,
+  th, ph or wh ("Ele-phant"); of every name at every box only "Elephant" changes.
+- **A pixel of margin, from the layout**: every name fits from 38.96 px, and the smallest boxes are 40 px (a notched
+  812 x 375 with 14 px sides, and 800 x 360), 41 and 42 px on the other small notched phones, 43 px at 844 x 390. More
+  short names could not buy the margin (Android Pair would be "Pair", Mothership "Mother"; Blunderbuss and Mesmerist
+  have no short form). hud.spec reads the tray's own fit and names the troops that did not fit.
+- **The tray re-measures once the text face has loaded**: the all-or-none answer measured on a cold page before
+  "Ageborn Text" arrived was cached and kept every name hidden (CI's last red row on `main-ipy06f` c42faf0, reproduced
+  here with the face held back); the cache now counts finished font loads.
 - **800 x 360 now shows names too**: its 40 px box fits every name, so the all-or-none rule shows them; 667 x 375
   (21 px) shows none.
