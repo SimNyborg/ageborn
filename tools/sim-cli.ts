@@ -44,6 +44,7 @@ import { runStrength, strengthDefaults, strengthSections } from './strength';
 import { bool, int, list, parseArgs, str, type Args } from './lib/args';
 import { HeadlessMatch } from './lib/driver';
 import { PATCH_ENV, patchedGameContent } from './lib/patch';
+import { parseUpgrades, setUpgrades, upgradesOn, upgradesParams, upgradesReportDir, upgradesTitle } from './lib/upgrades';
 import { dropParams, dropReportDir, dropTitle, isDropRun, parseDrop, referenceContent, setSignatureDrop, signatureDrop } from './lib/signatures';
 import { BALANCED_GENERAL, matchTickCap, seatLabel, type SeatSpec } from './lib/jobs';
 import { MatchTally } from './lib/metrics';
@@ -153,7 +154,7 @@ match: play signature drop n's content, DESIGN A18.17.13; workers inherit it thr
 reports name the drop and content hash and go to reports/sig<n>/ unless --out). Unknown flags are refused.`;
 
 /** Flags every command takes. */
-const COMMON_FLAGS = ['out', 'gate', 'workers'];
+const COMMON_FLAGS = ['out', 'gate', 'workers', 'upgrades'];
 
 /** The flags of each command; anything else is a typo and must not silently start a default run. */
 export const COMMAND_FLAGS: Record<string, readonly string[]> = {
@@ -215,7 +216,7 @@ function variantFlag(a: Args): string | undefined {
 
 /** The reports folder: `--out`, else `reports/` (a signature drop run: `reports/sig<n>/`). */
 function outDir(a: Args): string {
-  return str(a, 'out', dropReportDir(REPORTS_DIR, signatureDrop()));
+  return str(a, 'out', upgradesReportDir(dropReportDir(REPORTS_DIR, signatureDrop())));
 }
 
 /**
@@ -223,7 +224,9 @@ function outDir(a: Args): string {
  * (DESIGN A18.17.14: every report names its drop); a live run's report is written as it always was.
  */
 function finish(report: Report, sections: string[], a: Args): number {
-  const named: Report = isDropRun() ? { ...report, title: dropTitle(report.title), params: { ...report.params, ...dropParams(patchedGameContent()) } } : report;
+  const dropNamed: Report = isDropRun() ? { ...report, title: dropTitle(report.title), params: { ...report.params, ...dropParams(patchedGameContent()) } } : report;
+  // Queue item 12 prototype: an upgrade-paths run names itself too.
+  const named: Report = upgradesOn() ? { ...dropNamed, title: upgradesTitle(dropNamed.title), params: { ...dropNamed.params, ...upgradesParams(patchedGameContent()) } } : dropNamed;
   const files = writeReport(named, sections, outDir(a));
   printChecks(named);
   console.log(`report: ${files.md}`);
@@ -297,6 +300,8 @@ export async function main(argv: readonly string[]): Promise<number> {
   if (patch !== '') process.env[PATCH_ENV] = path.resolve(patch);
   // `--signatures <n>`: signature drop n's content (DESIGN A18.17.13); workers inherit it through the environment.
   if (a.flags['signatures'] !== undefined) setSignatureDrop(parseDrop(String(a.flags['signatures'])));
+  // `--upgrades 1`: War Council III and the turret paths (queue item 12 prototype); workers inherit it too.
+  if (a.flags['upgrades'] !== undefined) setUpgrades(parseUpgrades(String(a.flags['upgrades'])));
   switch (command) {
     case 'balance': {
       const d = balanceDefaults(mode(a));

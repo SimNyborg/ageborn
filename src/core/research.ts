@@ -70,13 +70,16 @@ export function pickIncomeMilliPerSec(p: ResearchPickDef): number {
   return sum;
 }
 
-/** Summed Economy income of the owned picks, milli-gold per second (for gold-per-second displays). */
+/**
+ * Summed Economy income of the owned picks, milli-gold per second (for gold-per-second displays), net of an upkeep
+ * (Levy, War Council III, queue item 12 prototype).
+ */
 export function incomeMilliPerSec(content: CompiledContent, owned: readonly string[]): number {
   let sum = 0;
   for (const id of owned) {
     const p = researchPick(content, id);
     if (!p) continue;
-    for (const e of p.effects) if (e.kind === 'income') sum += e.milliGoldPerSec;
+    for (const e of p.effects) if (e.kind === 'income' || e.kind === 'upkeep') sum += e.milliGoldPerSec;
   }
   return sum;
 }

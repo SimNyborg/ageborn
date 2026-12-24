@@ -140,6 +140,7 @@ import {
 } from './scoring';
 import type { TierParams } from './tiers';
 import { foeValueIn, type PowerSlotView, type View, type WeightsBp } from './view';
+import { chooseTurretRank, RANK3_HORIZON_TICKS, turretRankScore } from './paths';
 
 /** A scored candidate action. */
 export interface Scored {
@@ -814,7 +815,7 @@ export class Brain {
       // In a quiet moment a level is only worth it while it still pays back by 6:00.
       const paysBack = nextTreasury !== null && v.now + Math.trunc((nextTreasury * TICKS_PER_SECOND) / incomePerSec) <= incomeWindow.paybackBy;
       // SIG-AI job 2 (V+): no War Council item while a set long-range ball masses; the gold goes into the army.
-      const research = !lrSet && this.researchDue(v, clock) ? this.plannedResearch(v, mem, rng) : null;
+      const research = !lrSet && this.researchDue(v, clock) ? this.plannedResearch(v, mem, rng, clock) : null;
       if (nextTreasury !== null && v.treasury < treasuryMax && (rushing || (((gateFailed && !keepPace) || (quietGate && paysBack)) && v.now < incomeWindow.before) || (quietGate && this.passiveTreasury(v, mem, nextTreasury, incomePerSec)))) {
         this.goal = { kind: 'treasury', amount: nextTreasury };
       } else if (fortSave?.why === 'camp') {
@@ -890,7 +891,7 @@ export class Brain {
       // The bait: the cheapest tray unit while the bait stays within 150 gold.
       const b = this.bait;
       const cheap = v.tray.filter((x) => !x.card.legendary && v.popCommitted + x.card.pop <= e.popCap).sort((a, c) => a.card.cost - c.card.cost || a.slot - c.slot)[0];
-      if (cheap && b.spent + cheap.card.cost <= BAIT_SPEND && v.gold >= cheap.card.cost && v.queue.length < e.queueMax) {
+      if (cheap && b.spent + cheap.card.cost <= BAIT_SPEND && v.gold >= cheap.card.cost && v.queue.length < v.queueMax) {
         add({ kind: 'train', slot: cheap.slot, card: cheap.card.id, cost: cheap.card.cost }, BAIT_TRAIN_SCORE);
       }
     }
@@ -916,6 +917,11 @@ export class Brain {
     if (t.turretRebuild && !v.ageUncertain) {
       const mod = this.chooseModernise(v, v.gold);
       if (mod) add(mod, mulBp(SCORE.modernise, mulBp(W.turret, fSpare(v.gold, mod.cost))) + wantModernise);
+    }
+    // Turret paths (queue item 12 prototype, paths.ts): rank a turret beside Modernise; none on live content.
+    if (!v.ageUncertain && !P.neverRanksTurrets) {
+      const rank = chooseTurretRank(book, v, t.turretRankMax, t.turretRebuild);
+      if (rank) add(rank, turretRankScore(rank, v.gold, W.turret, P.turretRankBiasBp, this.popCapped(v)));
     }
 
     // Economy income research (the Treasury before A18.5.4).
@@ -1013,7 +1019,7 @@ export class Brain {
       for (let i = cand.length - 1; i >= 0; i -= 1) {
         const c = cand[i] as Scored;
         const k = c.action.kind;
-        if (k === 'build' || k === 'mount' || k === 'modernise' || k === 'research' || k === 'fort' || (k === 'train' && c.score !== BAIT_TRAIN_SCORE)) cand.splice(i, 1);
+        if (k === 'build' || k === 'mount' || k === 'modernise' || k === 'turretRank' || k === 'research' || k === 'fort' || (k === 'train' && c.score !== BAIT_TRAIN_SCORE)) cand.splice(i, 1);
       }
     }
     cand.sort((a, b) => b.score - a.score);
@@ -1144,12 +1150,20 @@ export class Brain {
     return Math.trunc((cost * TICKS_PER_SECOND) / incomePerSec) <= PASSIVE_PAYBACK_TICKS;
   }
 
+  /** Turret paths (queue item 12 prototype): no tray troop fits under the pop cap, so troops cannot take the gold. */
+  private popCapped(v: View): boolean {
+    const e = this.cfg.book.econ;
+    let fits = false;
+    for (const s of v.tray) if (v.popCommitted + s.card.pop <= e.popCap) fits = true;
+    return v.tray.length > 0 && !fits;
+  }
+
   /** The research the bot is saving for: kept until bought or no longer startable, then chosen afresh. */
-  private plannedResearch(v: View, mem: BotMemory, rng: Sfc32State): ResearchPickDef | null {
+  private plannedResearch(v: View, mem: BotMemory, rng: Sfc32State, clock: MatchClock): ResearchPickDef | null {
     const open = startableFor(this.cfg.book.content, v);
     const kept = this.researchPlan ? open.find((p) => p.id === this.researchPlan) : undefined;
     if (kept) return kept;
-    const pick = this.chooseResearch(v, mem, rng);
+    const pick = this.chooseResearch(v, mem, rng, clock);
     this.researchPlan = pick ? pick.id : null;
     return pick;
   }
@@ -1236,7 +1250,7 @@ export class Brain {
    * (research compatibility, A18.5.2); the income picks are the Treasury logic's. Tiers 0-I pick at
    * random, II-IV by `aiHint` with a fixed preference, V and up read the visible enemy army.
    */
-  private chooseResearch(v: View, mem: BotMemory, rng: Sfc32State): ResearchPickDef | null {
+  private chooseResearch(v: View, mem: BotMemory, rng: Sfc32State, clock: MatchClock): ResearchPickDef | null {
     const { book, tier: t, persona: P, weights: W } = this.cfg;
     const content = book.content;
     const classes = new Set<string>();
@@ -1259,7 +1273,9 @@ export class Brain {
         !(p.track === 'economy' && pickIncomeMilliPerSec(p) > 0) &&
         P.researchBiasBp[p.id] !== -BP &&
         (p.track !== 'defences' || defencesOk) &&
-        (holds || !p.effects.some((fx) => fx.kind === 'firstHit' && fx.whileHolding === true)),
+        (holds || !p.effects.some((fx) => fx.kind === 'firstHit' && fx.whileHolding === true)) &&
+        // War Council III (queue item 12 prototype): a rank III item needs 2:00 before the Final Bell to pay.
+        (p.rank < 3 || clock.finalBell === null || clock.finalBell - v.now >= RANK3_HORIZON_TICKS),
     );
     if (picks.length === 0) return null;
     // The General's research style (A18.5.8), by pick id, track and Troops class.
@@ -1441,7 +1457,7 @@ export class Brain {
         if (v.gold >= c.cost) bestAffordable = Math.max(bestAffordable, fc);
       }
       if (heavyAnswer && bestTray >= HEAVY_ANSWER_HAVE_BP && fc < HEAVY_ANSWER_SKIP_BELOW_BP) continue;
-      if (v.gold < c.cost || v.queue.length >= e.queueMax) continue;
+      if (v.gold < c.cost || v.queue.length >= v.queueMax) continue;
       const goal = this.goal;
       const saving = goal !== null && !((goal.kind === 'legendary' || goal.kind === 'counter') && goal.card === c.id) && v.gold - c.cost < goal.amount;
       let base =

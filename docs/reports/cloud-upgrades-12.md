@@ -11,7 +11,7 @@ switch, off in the live game.
 |---|---|---|
 | 0. Addendum against today's code | done | `Item 12 prototype, phase 0` |
 | 1. Sim and content behind the switch | done | `7c58c4bb` (report in the next commit) |
-| 2. AI | not started | |
+| 2. AI | done | `Item 12 prototype, phase 2` |
 | 3. UI | not started | |
 | 4. Measurements and tuning | not started | |
 
@@ -90,6 +90,39 @@ rejection at the mounts).
   are caught, every string key exists, the hash is new and the live hash unchanged, it composes with every drop.
 - Goldens 01-18 and every existing sim, content and save test pass unchanged.
 
+## Phase 2: what was built
+
+`src/ai/paths.ts` holds the AI's own rules; the shared AI files get short hooks.
+
+- **Turret ranks beside Modernise** (`brain.ts`): a `turretRank` candidate for the lowest-ranked built turret that is
+  up to date (a rebuilding tier modernises an outdated one first, the path carries over), within the new tier column
+  `turretRankMax` (0-II: rank I, III-IV: rank II, V and up: rank III) and the Council window (`ranksOpen`). Score:
+  0.7 × turret weight × f_spare, like Modernise at a lower base, plus 0.6 × f_spare while no tray troop fits under the
+  pop cap. Rank III takes Heavy Shot when armored and mech troops are 35% or more of the visible enemy value, else Tar
+  Shot. While baiting, ranks wait with the other buys.
+- **Generals:** Moss adds +0.8 to the turret weight of a rank (and her Defences bias takes the walls); Kettle never
+  ranks a turret. New personality fields `turretRankBiasBp`, `neverRanksTurrets`.
+- **Ledger and view:** a sent rank keeps the mount busy through the refit and shows as the new rank in the view; a
+  refitting turret in the observation counts as a busy mount; Modernise keeps the rank in the view.
+- **War Council III:** a rank III item needs 2:00 before the Final Bell (`RANK3_HORIZON_TICKS`). The new picks carry
+  their `aiHint`s in the data, so the existing hint and counter scoring choose among them. Guildhall comes through
+  the income logic (it has income); Levy through the normal research choice.
+- **Guildhall's queue:** the view's new `queueMax` reads the owned picks; brain, openings and the scripted brain use
+  it instead of the table's size.
+- **Income display:** `core.incomeMilliPerSec` nets Levy's upkeep (live content has none).
+- **Tools:** `sim-cli --upgrades 1` (env `AGEBORN_UPGRADES`, `tools/lib/upgrades.ts`) plays the overlay on top of the
+  signature drop in the main thread and every worker; reports get ", upgrade paths" in the title,
+  `params.upgradePaths` and `params.contentHash`, and go to `reports/paths/` unless `--out` says otherwise.
+
+Known limit: the AI prices a Common at its card cost even with Levy, so it slightly underestimates what it can
+afford (safe, never a rejected command).
+
+Tests: `src/ai/test/paths.test.ts` (10 tests: live content has no rank candidate; ranks by window, tier column,
+gold; the branch choice; refit and busy mounts; Moss, Kettle and the pop-cap term; Guildhall's queue; the rank III
+horizon; whole Standard and Short matches where bots rank turrets and research rank III with no rejected rank; the
+same commands twice; live bots never send a rank) and `tools/test/upgrades.switch.test.ts` (5 tests, including
+worker threads playing the same overlay). Every existing AI and tools test passes unchanged.
+
 ## Measurements
 
 None yet (phase 4).
@@ -100,8 +133,6 @@ None yet (phase 3).
 
 ## Not done yet
 
-- Phase 2: the AI does not rank turrets or plan rank III research yet. The AI also reads `queueMax` directly in five
-  places (brain, openings, scripted, book) and would ignore Guildhall's shorter queue; fixed in phase 2.
 - Phase 3: no UI. The two new events are ignored by the render event mapper for now.
 - Phase 4: no measurements.
 
