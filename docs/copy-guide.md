@@ -41,9 +41,9 @@ want; when in doubt, read theirs.
   early ages' method: a job ("Deckhand", "Projectionist", "Beacon Keeper"), a material ("Lens Ranger", "Goo
   Mortar"), a joke ("Queue Jumper", "Can Opener", "Laser Pointer") or the period's own future-talk ("Space Cadet",
   "Ray Gun", "Drop Pods").
-- A card name fits the battle tray: two lines at 11 px in the 39 px name box of the tightest tray (seven troops, both
-  powers and the Fort button) on the smallest notched iPhone, 812 x 375 in landscape (about 6 letters a line; one word
-  may break with a hyphen); 844 x 390 without a notch gives 43 px. A longer name gets a short tray name
+- A card name fits the battle tray: two lines at 11 px in a 39 px name box (about 6 letters a line; one word may break
+  with a hyphen), a pixel under the tightest tray's (seven troops, both powers and the Fort button) on the smallest
+  screens that show names: 40 px on a notched 812 x 375 and at 800 x 360; 844 x 390 gives 43 px. A longer name gets a short tray name
   (`hud.trayName.<id>`), shown only where the full name cannot fit: the card's own words with one dropped ("Ram",
   "Saboteur") or cut to a shorter word it begins with ("Elk Chief", "Longbow", "Belly Bow"), never an abbreviation, and
   never one another card of its age is called. The tray shows all names or none, so
