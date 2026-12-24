@@ -103,3 +103,21 @@ Optional, no re-review: the grey boulders on the spur's turf read as smooth ball
 All four items are in. The dark volcano massif now stands behind the acropolis at phone L, M and R, in the Lite battle and on the desktop, so the white colonnade carries the frame's strongest contrast, with no tangent. The cone has its breach, lava channel and clefts. The great olive is one merged crown on its split trunk, and the grove stands in loose groups. The village's blocks are crisp.
 
 Optional, no re-review: the great olive's crown could be a step more silver-grey and more open at its edge, as olives are. The procession on the stair and the swallows are still welcome if a later pass has time.
+
+## stone.sabre_savanna round 2: PASS
+
+Both items are in. The acacias read as umbrella thorns at phone 1x: low forks into zigzag limbs, flat layered canopies with broken rims, young trees spindly. The arch and the hoodoo are dark warm silhouettes against the glowing dust haze, so the arch carries the frame's strongest contrast, and the nits (the butte, the dust devil, the termite chimneys, the kopjes) are in.
+
+Optional, no re-review: the great acacia's canopy is still two rows of similar oval pads at desktop size. Vary the clumps' sizes and let a few hang lower at the rim.
+
+## stone.glacier_valley round 2: FIX
+
+The hero works now: the white tongue between the dark horns carries the frame's strongest contrast, the col is a curved saddle, the cave is a jointed outcrop, and the camp stands clear of the snout. Three things still read as made by a generator at phone 1x and on the desktop:
+
+1. The twin horns' faces are smooth grey gradients. Their snow is a few rounded white blobs with serrated edges, like stickers, and pale diagonal streaks cross the left horn's face like scratches or light beams. Fix: give the rock structure, with ribs and couloirs running down the faces as dark V-clefts with a lit edge. Lay the snow in thin streaks along the ledges and filling the couloirs, never as round patches. Remove the diagonal streaks.
+2. The icefall peak's top. On its left snowy shoulder stands a dark grey rectangle with a pointed top, cut into the snow; it reads as a keyhole or a chimney. Remove it. The thin needle peak just right of the icefall has a stair-stepped left edge, so the terrain grid shows. Make it a ragged rock spire with an uneven outline, or lower it, so it does not compete with the glacier.
+3. The fall's top is a flat, round, white lid with three or four fat tubes hanging from it. On the desktop it reads as a table on pipe legs. Fix: make the lip an uneven frozen sheet that pours over the notch's edge and breaks into many columns of very different widths, some thin, merging and separating as they drop, with no flat cap.
+
+Nits (fold in, no re-review):
+- The snout's blocks are clean rectangles with flat tops, like glass bricks. Give them jagged, leaning tops and broken edges.
+- The far-right range's vertical streaks (your own note).
