@@ -1091,7 +1091,13 @@
   display: flex;
   align-items: center;
   gap: var(--hud-gap);
-  padding: 0 max(var(--hud-edge-pad), env(safe-area-inset-right)) env(safe-area-inset-bottom) max(var(--hud-edge-pad), env(safe-area-inset-left));
+  /*
+   * The sides clear the display's rounded corners, not the notch: in landscape a notched iPhone reports 44-62 px a
+   * side for its sensor housing, which sits at mid-height, above the tray, and at the tray's lowest controls (above the
+   * 21 px home indicator) the corners cut 4-12 px. The full inset left the cards a 29-31 px name box on an iPhone 12-16,
+   * so no deck showed names (Track POLISH, job 10); 16 px gives them 40-41 px.
+   */
+  padding: 0 max(var(--hud-edge-pad), min(env(safe-area-inset-right), 16px)) env(safe-area-inset-bottom) max(var(--hud-edge-pad), min(env(safe-area-inset-left), 16px));
   box-sizing: border-box;
   /* A scrim under the controls; the ground line sits 12 px above it (the camera, 3.1). */
   background: linear-gradient(0deg, rgba(8, 10, 14, 0.9), rgba(8, 10, 14, 0.74) 72%, rgba(8, 10, 14, 0));
