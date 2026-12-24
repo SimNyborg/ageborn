@@ -31,10 +31,13 @@ function gpuBytes(s: TextureSource): number {
   return s.mipLevelCount > 1 ? Math.round((base * 4) / 3) : base;
 }
 
-/** Decoded images an art cache holds outside Pixi (menu portraits, scene strips, world sheets). */
+/** A decoded image an art cache holds: an image element, or a bitmap (the preview sheets, decoded off the main thread). */
+export type LedgerImage = HTMLImageElement | ImageBitmap;
+
+/** Decoded images an art cache holds outside Pixi (menu portraits, scene strips, world sheets), by URL. */
 export class ImageLedger {
-  private readonly held = new Map<string, HTMLImageElement>();
-  set(url: string, img: HTMLImageElement): void {
+  private readonly held = new Map<string, LedgerImage>();
+  set(url: string, img: LedgerImage): void {
     this.held.set(url, img);
   }
   delete(url: string): void {
@@ -43,8 +46,11 @@ export class ImageLedger {
   get size(): number {
     return this.held.size;
   }
-  images(): IterableIterator<HTMLImageElement> {
+  images(): IterableIterator<LedgerImage> {
     return this.held.values();
+  }
+  entries(): IterableIterator<[string, LedgerImage]> {
+    return this.held.entries();
   }
 }
 
@@ -137,11 +143,11 @@ export function textureMemory(renderer?: unknown, o: { detail?: number; kinds?: 
   const caches: Record<string, { images: number; bytes: number }> = {};
   for (const [name, l] of ledgers) {
     let bytes = 0;
-    for (const im of l.images()) {
+    for (const [url, im] of l.entries()) {
       if (counted.has(im)) continue;
       counted.add(im);
       bytes += resourceBytes(im);
-      if (list) items.push({ kind: 'cpu', label: `${name}: ${im.src}`, bytes: resourceBytes(im) });
+      if (list) items.push({ kind: 'cpu', label: `${name}: ${url}`, bytes: resourceBytes(im) });
     }
     caches[name] = { images: l.size, bytes };
     cpu += bytes;

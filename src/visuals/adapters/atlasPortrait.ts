@@ -173,6 +173,21 @@ export async function renderStillPortrait(o: StillPortraitOptions): Promise<stri
   } catch {
     return null;
   }
+  return composeStillPortrait(
+    o,
+    (ctx, x, y, w) => ctx.drawImage(base, x, y, w, w),
+    team ? (ctx, x, y, w) => ctx.drawImage(team, x, y, w, w) : null,
+  );
+}
+
+/** Draws one layer of a still (its base or its grey team layer) into the square at (x, y) of side w. */
+export type StillLayer = (ctx: CanvasRenderingContext2D, x: number, y: number, w: number) => void;
+
+/**
+ * A still portrait from its two layers (the stills, or a preview sheet's cells: `portraitPreview.ts`): the age plate,
+ * the grey team layer tinted with the side's colour, the base, a fort's cloth and the foil frame, as a PNG data URL.
+ */
+export function composeStillPortrait(o: StillPortraitOptions, base: StillLayer, team: StillLayer | null): string | null {
   const { size } = o;
   const dress = PORTRAIT_DRESS[stillSlug(o.url) ?? ''] ?? null;
   const c = document.createElement('canvas');
@@ -191,17 +206,17 @@ export async function renderStillPortrait(o: StillPortraitOptions): Promise<stri
     const tc = t.getContext('2d');
     if (tc) {
       tc.imageSmoothingQuality = 'high';
-      tc.drawImage(team, off, off, inner, inner);
+      team(tc, off, off, inner);
       tc.globalCompositeOperation = 'multiply';
       tc.fillStyle = css(dress ? dress.underlay : o.teamColor);
       tc.fillRect(0, 0, size, size);
       tc.globalCompositeOperation = 'destination-in';
-      tc.drawImage(team, off, off, inner, inner);
+      team(tc, off, off, inner);
       ctx.drawImage(t, 0, 0);
     }
   }
   ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(base, off, off, inner, inner);
+  base(ctx, off, off, inner);
   // a fort whose team layer reads as a blob wears its team cloth on the card too (fortDress.ts)
   if (dress) drawCloth2d(ctx, off + dress.banner.x * inner, off + dress.banner.y * inner, dress.banner.w * inner, dress.banner.h * inner, o.teamColor);
   foilFrame(ctx, o.foil, size);

@@ -42,6 +42,7 @@ import type { ClipDef } from '../types';
 import { puppetById } from '../library';
 import { renderPortrait } from '../portraits';
 import { portraitStillBase, renderStillPortrait } from './atlasPortrait';
+import { previewSheets, renderPreviewPortrait } from './portraitPreview';
 import { partSprite, PuffList, tintPartSprite } from './procedural/shared';
 import { aimedBulge, classicBulge } from '../effects/flight';
 import { leanPolicyOf, unitAimFor, type ClipAim, type LeanPolicy, type UnitAim } from '../unitAim';
@@ -1289,7 +1290,11 @@ export class AtlasAdapter implements VisualAdapter {
       if (url) return url;
     }
     if (still) {
-      const url = await renderStillPortrait({ url: this.url(still), age: unitSheetAge(r.def.source) ?? (/art\/forts\/([a-z]+)\//.exec(r.def.source)?.[1] as AgeId | undefined) ?? puppet?.age ?? null, size: r.size, foil: r.foil, teamColor: color, plate: r.plate });
+      const o = { url: this.url(still), age: unitSheetAge(r.def.source) ?? (/art\/forts\/([a-z]+)\//.exec(r.def.source)?.[1] as AgeId | undefined) ?? puppet?.age ?? null, size: r.size, foil: r.foil, teamColor: color, plate: r.plate };
+      // a long list's preview: from the preview sheets' cell (two decodes for every card), else from the stills
+      const preview = r.preview === true ? await renderPreviewPortrait(previewSheets((p) => this.url(p)), still, o) : null;
+      if (preview) return preview;
+      const url = await renderStillPortrait(o);
       if (url) return url;
     }
     if (!puppet) return '';

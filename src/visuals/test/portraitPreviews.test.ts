@@ -1,0 +1,128 @@
+/**
+ * Previews from the portrait preview sheets (POLISH's request, docs/requests/polish-portrait-still-decode.md, option 2):
+ * a preview draws from its card's cell; the sheets load once for a list's previews and are let go when idle; a card
+ * without a cell, or sheets that do not load, draw from the stills as before; the provider's `preview` flag reaches the
+ * atlas tier and is cached apart. The sheets against the stills and the cards: tests/integrity/portraitPreviews.test.ts.
+ */
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { portraitStillBase } from '../adapters/atlasPortrait';
+import { PreviewSheets, renderPreviewPortrait } from '../adapters/portraitPreview';
+import { MANIFEST } from '../manifest';
+import { PORTRAIT_PREVIEW_SHEET as SHEET, type PortraitPreviewSheet } from '../portraitPreviews.gen';
+import { createArtProvider } from '../provider';
+
+class FakeBitmap {
+  closed = false;
+  constructor(readonly from: string) {}
+  close(): void {
+    this.closed = true;
+  }
+}
+
+/** A canvas whose 2D context records drawImage calls and accepts every other call. */
+function fakeDocument(draws: unknown[][]) {
+  const ctx = new Proxy(
+    {},
+    {
+      get: (_t, k) => {
+        if (k === 'drawImage') return (...a: unknown[]) => draws.push(a);
+        if (k === 'createLinearGradient' || k === 'createRadialGradient') return () => ({ addColorStop: () => {} });
+        return () => {};
+      },
+      set: () => true,
+    },
+  );
+  return { createElement: () => ({ width: 0, height: 0, getContext: () => ctx, toDataURL: () => 'data:image/png;base64,PREVIEW' }) };
+}
+
+const SMALL: PortraitPreviewSheet = { base: 'art/previews/portraits.0000000000.webp', team: 'art/previews/portraits_team.0000000000.webp', width: 208, height: 104, cell: 48, pad: 2, cols: 4, cells: { 'art/portraits/a': [0, 'x'], 'art/portraits/f': [5, 'y'] } };
+const O = { url: '/ageborn/art/portraits/f', age: 'medieval' as const, size: 48, foil: 'none' as const, teamColor: 0x3366ff, plate: true };
+
+function stubLoads(missing = false) {
+  const fetch = vi.fn(async (url: string) => (missing ? new Response('', { status: 404 }) : new Response(new Blob([url]))));
+  vi.stubGlobal('fetch', fetch);
+  vi.stubGlobal('createImageBitmap', vi.fn(async (b: Blob) => new FakeBitmap(await b.text())));
+  vi.stubGlobal('ImageBitmap', FakeBitmap);
+  return fetch;
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
+
+describe('a preview from the sheets', () => {
+  it("draws the plate, the team layer and the base from the card's cell", async () => {
+    const draws: unknown[][] = [];
+    vi.stubGlobal('document', fakeDocument(draws));
+    stubLoads();
+    const sheets = new PreviewSheets(SMALL, (p) => `/ageborn/${p}`);
+    expect(await renderPreviewPortrait(sheets, 'art/portraits/f', O)).toBe('data:image/png;base64,PREVIEW');
+    // cell 5 of 4 a row: column 1, row 1, inside its 2 px gutter
+    const fromSheet = draws.filter((d) => d[0] instanceof FakeBitmap);
+    expect(fromSheet.map((d) => [(d[0] as FakeBitmap).from, d[1], d[2], d[3], d[4]])).toEqual([
+      ['/ageborn/art/previews/portraits_team.0000000000.webp', 54, 54, 48, 48],
+      ['/ageborn/art/previews/portraits_team.0000000000.webp', 54, 54, 48, 48],
+      ['/ageborn/art/previews/portraits.0000000000.webp', 54, 54, 48, 48],
+    ]);
+    // drawn into the portrait's inner square, as from the stills
+    const into = (fromSheet[2] ?? []).slice(5) as number[];
+    [48 * 0.04, 48 * 0.04, 48 * 0.92, 48 * 0.92].forEach((v, i) => expect(into[i]).toBeCloseTo(v, 9));
+  });
+
+  it('loads the sheets once for many previews, lets them go when idle, and loads them again for the next list', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('document', fakeDocument([]));
+    const fetch = stubLoads();
+    const sheets = new PreviewSheets(SMALL, (p) => p, 1000);
+    await Promise.all([renderPreviewPortrait(sheets, 'art/portraits/a', O), renderPreviewPortrait(sheets, 'art/portraits/f', O)]);
+    await renderPreviewPortrait(sheets, 'art/portraits/a', { ...O, size: 64 });
+    expect(fetch).toHaveBeenCalledTimes(2);
+    const first = await (sheets as unknown as { loading: Promise<{ base: FakeBitmap; team: FakeBitmap }> }).loading;
+    await vi.advanceTimersByTimeAsync(999);
+    expect(first.base.closed).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(first.base.closed && first.team.closed).toBe(true);
+    await renderPreviewPortrait(sheets, 'art/portraits/a', O);
+    expect(fetch).toHaveBeenCalledTimes(4);
+  });
+
+  it('gives null (the caller draws from the stills) for a still without a cell, and while the sheets cannot load', async () => {
+    vi.stubGlobal('document', fakeDocument([]));
+    const fetch = stubLoads(true);
+    const sheets = new PreviewSheets(SMALL, (p) => p);
+    expect(await renderPreviewPortrait(sheets, 'art/portraits/none', O)).toBeNull();
+    expect(fetch).not.toHaveBeenCalled();
+    expect(await renderPreviewPortrait(sheets, 'art/portraits/a', O)).toBeNull();
+    // the next preview tries again
+    stubLoads();
+    vi.stubGlobal('document', fakeDocument([]));
+    expect(await renderPreviewPortrait(sheets, 'art/portraits/a', O)).toBe('data:image/png;base64,PREVIEW');
+  });
+});
+
+describe("the provider's preview flag", () => {
+  it('reaches the atlas tier, and a preview is cached apart from a full size of the same size', async () => {
+    const art = createArtProvider({ warn: () => {}, dpr: 1 });
+    const seen: (boolean | undefined)[] = [];
+    vi.spyOn(art.atlas, 'portrait').mockImplementation(async (r) => (seen.push(r.preview), `data:${r.preview ? 'pv' : 'full'}`));
+    const full = art.portrait({ card: 'footman', size: 48 });
+    const preview = art.portrait({ card: 'footman', size: 48, preview: true });
+    expect(preview).not.toBe(full);
+    expect(await preview).toBe('data:pv');
+    expect(await full).toBe('data:full');
+    expect(art.portrait({ card: 'footman', size: 48, preview: true })).toBe(preview);
+    expect(seen).toEqual([false, true]);
+  });
+
+  it('the atlas tier draws a card with a cell from the sheets and one without from its stills', async () => {
+    vi.stubGlobal('document', fakeDocument([]));
+    stubLoads();
+    const art = createArtProvider({ warn: () => {}, dpr: 1 });
+    const def = MANIFEST['unit.footman']!;
+    const still = portraitStillBase(def.source)!;
+    expect(SHEET.cells[still]).toBeDefined();
+    const url = await art.atlas.portrait({ key: 'unit.footman', def, size: 48, foil: 'none', side: 0, plate: true, teamPreset: 'default', preview: true });
+    expect(url).toBe('data:image/png;base64,PREVIEW');
+  });
+});
