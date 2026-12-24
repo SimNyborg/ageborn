@@ -9,9 +9,10 @@
 import { Texture, type Container, type Sprite } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
 import type { UnitView, VisualDef } from '@/contracts/art';
-import { AtlasAdapter, poseSheetUrl, type AtlasData, type PoseSheet } from '@/visuals/adapters/atlas';
-import { unitSheetDef, type UnitSheetSummary } from '@/visuals/manifest.units';
+import { AtlasAdapter, poseSheetUrl, type AtlasData, type AtlasOptions, type PoseSheet } from '@/visuals/adapters/atlas';
+import { poseSheetsFor, poseSheetsOf, unitSheetDef, type UnitSheetSummary } from '@/visuals/manifest.units';
 import { createArtProvider } from '@/visuals/provider';
+import { unitSheetBytes } from '@/visuals/sheetBudget';
 
 const tex = (n: number): Texture[] => Array.from({ length: n }, () => new Texture());
 const SOURCE = 'art/units/gunpowder/fusilier.json';
@@ -243,5 +244,48 @@ describe('drop-only pose sheets (ART-2)', () => {
     expect(rel(urls).filter((u) => u === 'fusilier.sig2.x.json')).toHaveLength(2);
     expect(a.sheetFor(SOURCE)?.animations['square']).toHaveLength(2);
     again.release();
+  });
+});
+
+describe('pose sheets in the manifest, the provider and the memory plan (ART-2)', () => {
+  it("a summary's pose sheets come from its clips' `sheet`: drop N's `sig<N>`, no drop's `sig`", () => {
+    const s = summary();
+    const clips = Object.fromEntries(
+      Object.entries(s.clips).map(([k, c]) => [k, k === 'shield_lock' ? { ...c, sheet: 'sig1' } : k === 'charge' ? { ...c, sheet: 'sig' } : ['square', 'kneel_shot', 'kneel_shot_up45'].includes(k) ? { ...c, sheet: 'sig2' } : c]),
+    );
+    expect(poseSheetsOf({ ...s, clips })).toEqual([
+      { sheet: 'sig', drop: null, clips: ['charge'] },
+      { sheet: 'sig1', drop: 1, clips: ['shield_lock'] },
+      { sheet: 'sig2', drop: 2, clips: ['kneel_shot', 'kneel_shot_up45', 'square'] },
+    ]);
+    expect(poseSheetsOf(s)).toEqual([]);
+    expect(poseSheetsFor('art/units/stone/no_such_unit.json')).toEqual([]);
+  });
+
+  it("the memory plan counts a sheet's pose sheets only on the content of a drop that owns them", () => {
+    const tables = {
+      units: { 'gunpowder/fusilier': [400, 100, 100, 25] as const, 'stone/bonker': [40, 10, 10, 2] as const },
+      poses: { 'gunpowder/fusilier': { sig: [8, 2] as const, sig1: [40, 10] as const, sig2: [80, 20] as const } },
+    };
+    const at = (drop: number, source = SOURCE): { hd: number; sd: number } | null => unitSheetBytes(source, drop, tables);
+    expect(at(0)).toEqual({ hd: 500 * 4, sd: 125 * 4 });
+    expect(at(1)).toEqual({ hd: 540 * 4, sd: 135 * 4 });
+    expect(at(2)).toEqual({ hd: 620 * 4, sd: 155 * 4 });
+    expect(at(9)).toEqual({ hd: 620 * 4, sd: 155 * 4 });
+    // a skin the tables do not list counts as its unit, pose sheets included; a sheet without pose sheets counts as before
+    expect(at(2, 'art/units/gunpowder/fusilier@toy_soldier.json')).toEqual({ hd: 620 * 4, sd: 155 * 4 });
+    expect(at(2, 'art/units/stone/bonker.json')).toEqual({ hd: 50 * 4, sd: 12 * 4 });
+    expect(unitSheetBytes(SOURCE, 2)).not.toBeNull();
+  });
+
+  it("the provider hands its content's drop and the installed pose sheets to the atlas tier (none: drop 0)", () => {
+    const o = (p: ReturnType<typeof createArtProvider>): AtlasOptions => (p.atlas as unknown as { o: AtlasOptions }).o;
+    const live = createArtProvider({ warn: () => {} });
+    expect(live.signatureDrop).toBe(0);
+    expect(o(live).signatureDrop).toBe(0);
+    expect(o(live).poseSheets).toBe(poseSheetsFor);
+    const two = createArtProvider({ warn: () => {}, signatureDrop: 2 });
+    expect(two.signatureDrop).toBe(2);
+    expect(o(two).signatureDrop).toBe(2);
   });
 });

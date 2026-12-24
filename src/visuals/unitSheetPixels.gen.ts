@@ -207,3 +207,9 @@ export const UNIT_SHEET_PIXELS: Readonly<Record<string, readonly [number, number
   'stone/tuskback@woolly_tuskback': [5548032, 2727936, 1425408, 694272],
   'stone/woolly_rhino': [6062080, 1806336, 1546240, 457728],
 };
+
+/**
+ * Pixels (w x h) of each unit sheet's drop-only pose sheets (`<slug>.<sheet>.x.json`) by `<age>/<slug>` and sheet
+ * (`sig<N>`: drop N's poses; `sig`: no drop's yet): HD, 1x. A battle counts them on its drop's content only.
+ */
+export const SIG_SHEET_PIXELS: Readonly<Record<string, Readonly<Record<string, readonly [number, number]>>>> = {};

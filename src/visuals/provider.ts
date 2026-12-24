@@ -35,6 +35,7 @@ import { drawnScene, parseScene, sceneDir, sceneIdOf } from './backdrops/scenes'
 import { groundImageUrl } from './adapters/procedural/backdropView';
 import { puppetById } from './library';
 import { MANIFEST, PROCEDURAL_MANIFEST, type VisualManifest } from './manifest';
+import { poseSheetsFor } from './manifest.units';
 import { DEMOTE_CONFIRM_MS, HD_HOLD_MS, holdBackNewHd, LEAVING_LANE_BYTES, leavingRoom, planSheetDensities, plannedBytes, SHEET_RANK, unitSheetBudget, unitSheetBudgetBytes, unitSheetBytes, UNKNOWN_SHEET_BYTES, type SheetDensity, type SheetWant } from './sheetBudget';
 import { SKIN_PUPPETS } from './skins';
 import { STYLE } from './style';
@@ -73,6 +74,13 @@ export interface ArtProviderOptions {
    * (`WORLD_HD_LIVE`) or the page's `?dev=1&worldhd=1`. On, the tier still runs only where `wantsWorldHd` says.
    */
   worldHd?: boolean;
+  /**
+   * The signature drop the game's content carries (ART-2): 0, the default, for content without one. The unit sheets'
+   * drop-only pose sheets owned by this drop or an earlier one load with their extras sheets and count in the memory
+   * plan; the others load only on a pose's first use (`manifest.units.ts` `poseSheetsFor`). The app passes
+   * `LIVE_SIGNATURE_DROP`, or a preview's drop.
+   */
+  signatureDrop?: number;
 }
 
 /** A visual an art hold keeps loaded: a unit (with its skin) or a fort (G7, `holdArt`). */
@@ -197,6 +205,7 @@ export class VisualsArtProvider implements ArtProvider {
     this.force = o.force ?? null;
     this.quality = o.quality ?? 'high';
     this.preset = o.teamPreset ?? 'default';
+    this.signatureDrop = Math.max(0, Math.floor(o.signatureDrop ?? 0));
     const dpr = this.quality === 'lite' ? 1 : Math.min(2, Math.max(1, o.dpr ?? (typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1)));
     const world = o.worldPxPerLu ?? (typeof window !== 'undefined' ? screenWorldPxPerLu(window.innerWidth, window.innerHeight) : 1.25);
     // Puppets bake ahead only where this tier draws them (a skin, `?art=procedural`); a puppet that just
@@ -225,6 +234,9 @@ export class VisualsArtProvider implements ArtProvider {
       lazyUnits: o.unitSheets === 'match',
       ...(o.gpu ? { gpu: o.gpu } : {}),
       gate: this.loadGate,
+      // ART-2: the drop-only pose sheets load with the extras sheets on the content's drop, else on first use
+      signatureDrop: this.signatureDrop,
+      poseSheets: poseSheetsFor,
     });
     // a raised sheet's views switch to HD once its HD copy is on the GPU (`settle`)
     this.atlas.onHdUploaded = (source) => this.settle(source);
@@ -241,6 +253,8 @@ export class VisualsArtProvider implements ArtProvider {
   private readonly warn: (msg: string) => void;
   /** The game (`unitSheets: 'match'`): unit sheets, forts and skins load when a match or a stage holds them. */
   private readonly perMatch: boolean;
+  /** The signature drop the content carries (ART-2, `ArtProviderOptions.signatureDrop`); 0 for none. */
+  readonly signatureDrop: number;
 
   /** Changes the preset used by effects and projectiles (units take it per call). */
   setTeamPreset(p: TeamPreset): void {
@@ -622,7 +636,8 @@ export class VisualsArtProvider implements ArtProvider {
     const list: SheetWant[] = [];
     const lastHd = new Map<string, number>();
     for (const [source, { rank, optional, canWait, noRaise, leaving }] of merged) {
-      const b = unitSheetBytes(source) ?? UNKNOWN_SHEET_BYTES;
+      // (the pose sheets the content's drop loads with each sheet count too; a live battle loads none)
+      const b = unitSheetBytes(source, this.signatureDrop) ?? UNKNOWN_SHEET_BYTES;
       const hdResident = this.atlas.hasSheet(source);
       const hdDrawn = this.atlas.hdDrawn(source);
       const last = Math.max(this.hdAt.get(source) ?? -Infinity, this.atlas.hdDrawnAt(source));
