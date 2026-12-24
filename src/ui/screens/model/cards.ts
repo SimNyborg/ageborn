@@ -68,17 +68,24 @@ export function namedTroops(content: Content, def: UnitDef, line: string, t: Tra
   return Object.values(content.units).filter((u) => u.age === def.age && u.id !== def.id && !u.hidden && readsName(line, t(u.nameKey)));
 }
 
-/** Whether `line` reads `name` as whole words: the name itself, or its plural (-s, -es, -man to -men). */
+/**
+ * Whether `line` reads `name` as whole words: the name itself, or its plural (-s, -es, -man to -men). A name the line
+ * gives as the player's own ("Slowing a Tuskback for your Spear Hunters") is a partner, not a troop the line is about,
+ * so it does not count. The possessive is English, like every line today; Danish strings (v1.1) need their own.
+ */
 function readsName(line: string, name: string): boolean {
   if (name.length === 0) return false;
   const forms = [name, `${name}s`, `${name}es`, ...(name.endsWith('man') ? [`${name.slice(0, -3)}men`] : [])];
   for (const f of forms) {
     for (let i = line.indexOf(f); i >= 0; i = line.indexOf(f, i + 1)) {
-      if (!isLetter(line[i - 1] ?? ' ') && !isLetter(line[i + f.length] ?? ' ')) return true;
+      if (!isLetter(line[i - 1] ?? ' ') && !isLetter(line[i + f.length] ?? ' ') && !OWN_BEFORE.test(line.slice(0, i))) return true;
     }
   }
   return false;
 }
+
+/** The player's own troop, named right after "your". */
+const OWN_BEFORE = /\byour\s+$/i;
 
 /** A letter of any cased script (a name ends where a word ends). */
 const isLetter = (ch: string): boolean => ch.toLowerCase() !== ch.toUpperCase();

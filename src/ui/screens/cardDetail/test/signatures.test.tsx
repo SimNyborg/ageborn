@@ -107,6 +107,8 @@ describe('card detail: the class rows beside the named lines (F1)', () => {
     const pike = sig1.units['warhammer_sergeant']!;
     expect(namedTroops(sig1, pike, 'Footmen and Pikemen hold; Squires run.', t).map((u) => u.id).sort()).toEqual(['footman', 'pikeman', 'squire_pair']);
     expect(namedTroops(sig1, pike, 'Footmanship and Pikemanlike.', t)).toEqual([]);
+    // the player's own troops ("for your Footmen") are partners, not troops the line is about
+    expect(namedTroops(sig1, pike, 'Slowing Squires for your Footmen.', t).map((u) => u.id)).toEqual(['squire_pair']);
   });
 
   it('Hide Shield no longer reads strong against the classes its Weak line names', () => {

@@ -3546,6 +3546,30 @@ The orchestrator's decisions on T-U8, then item 55's batch Q1. Report: `docs/art
   traps' scores are held by MOT (the shipped stage set) and their size on the lane, which is the next lever if it is
   pulled.
 
+
+## Signatures drop 1 (SIG-LEAD): the fix round F1 before the switch-on (2026-12-23)
+
+From REVIEW job 9, REVIEW job 9b and GATES' smoke table on e00c89b (`docs/signatures/PLAN.md` section 10 has the
+briefs and the order).
+- **The Legion stays held back** (`released: false`) at the switch-on. It ships in its own job once its four sounds
+  exist, its testudo adds +2 or more in G6, and it does one thing a Hoplite cannot (counter profiles 0.987 today).
+- **`legion_screen` is not a switch-on blocker** while nobody can field the Legion. Its Short excess (+11) has the held
+  balls' cause: the testudo adds 0.0 in G6, and the screen read the same with the testudo off. The bot's shield-ball
+  read counts the testudo as a shield troop; the row is read again before the Legion's release.
+- **The Destrier Knight's charge is about 8 points too strong** (the Greatsword Knight probe, -8.2 [-11.0, -5.4] at
+  release size): its run-up 120 → 160 lu, then ×2 → ×1.75 if needed, until the probe is within ±3 of its live row. The
+  Tuskback and the War Chariot keep 120, so the three chargers no longer share one set of numbers.
+- **The held balls' drop-only gain** (G7: +13 to +19 points) is diagnosed by an ablation first, then fixed by its
+  cause's owner (the bots' held-ball read, or the Shield Wall's reach and stop); target within +5 of the live row and
+  under the B12 ceiling.
+- **Formations:** a 500 ms grace before a formation breaks (the Phalanx lived a median 0.3 s); the Wedge's hit behind
+  5,000 → 10,000 bp and +30 lu, chargers released together; a Wedge still under +2 with forced rows goes to the owner
+  as a cut for drop 1.
+- **No silent switch-on:** the 16 sound ids and a registry test are an S1.
+- **"Stagger" replaces "Shove" as the keyword players read**; the code id and the flavour names stay.
+- **Reported, not fixed:** G3 and G4 where the live game has the same property, the Crossbowman, the age-true
+  mechanical twists and the Stone infantry's silhouettes (after the switch-on).
+
 ## The backdrops composed by hand (Track WORLD-D, job 5: item 55's B3, T-R3 and T-R5; WP4 visuals art; 2026-12-22)
 
 ## Signatures drop 1 (SIG-LEAD): the fix round F1 before the switch-on (2026-12-23)
@@ -3769,7 +3793,6 @@ The orchestrator's job 8 from REVIEW job 8, item 1 (`docs/art-round/reports/revi
 - **Drop content**: the drop's cover ball (Cover is a shield to the read) pays the same price: 25% / 33% with job
   3's answer on today's matrix, 44% / 47% now (n = 100; its Standard row 2 points over its 45% gate). It goes to the
   F1 round's held balls on drop content (F1-AI item 7), where the drop's answer can be tuned on its own.
-
 ## Signatures drop 1 (SIG-LEAD): the fix round F1 before the switch-on (2026-12-23)
 
 From REVIEW job 9, REVIEW job 9b and GATES' smoke table on e00c89b (`docs/signatures/PLAN.md` section 10 has the
@@ -3793,6 +3816,23 @@ briefs and the order).
 - **Reported, not fixed:** G3 and G4 where the live game has the same property, the Crossbowman, the age-true
   mechanical twists and the Stone infantry's silhouettes (after the switch-on).
 
+
+## Signatures drop 1 (F1-CONTENT): words that teach the right thing (2026-12-23)
+
+- **The keyword players read is "Stagger"** (the lead's decision 7, PLAN 10.1): `kw.shove.name` changes, the code id
+  `shove`, the flavour names ("Bonk", "Shield Bash") and DESIGN's family rule stay. Every drop-1 line that spoke of a
+  shove or a push the stagger does not do now says what happens: the Bonker's and Hoplite's Weak lines "(they shrug off
+  a spoiled swing)", "a stagger or a stun" spoils an aim, the Phalanx's front is "a shield or stagger troop".
+- **One counter is named for G2 but left out of its line:** the Shield Bearer keeps the Bronze Colossus in
+  `signature.counters`, and its Weak line names the two counters a player answers a Common with (the Cretan Archer's
+  arcs, the Scorpion's siege bolts). The strings test lists such counters explicitly (`UNSHOWN`).
+- **Spelling: "armored" with "armor"** (the copy guide's templates spell the adjective "armored"), in the drop's card
+  texts and keyword rules and in one live card text the drop shows unchanged, the Warhammer Sergeant's "cracks the
+  armor" (a live text fix, spelling only). Card and cosmetic names with "Armour" (Armoured Car, Steamplate Armour) and
+  three skin looks are names and flavour outside this pass.
+- **The look-alike cards get one age-true detail each** (review 9 item 4): the Tuskback's tusks, the War Chariot's
+  scythed wheels and the Destrier's lance; the mammoth-hide, oval and kite shields; the Bonker's bonk on the head and
+  the Hoplite's round bronze shield. The siege carriers' Weak lines give a two-step answer a cheap deck can field.
 
 ## Signatures drop 1 (SIG-LEAD, F1-SIM): the grace, Momentum on Charge, the spoiled stagger (2026-12-23)
 
@@ -3919,6 +3959,59 @@ From review 9's bots item (`review-drop1.md`, item 7) and the lead's F1 decision
   nothing beyond their noise. That is F1-TUNE's data side. The bots' answers do not miss a shield ball there: on drop
   content GATES' `shield_ball` proxy has no shield troop in Stone and Bronze, so there is none to read. With F1-AI the
   drop's cover ball (41% / 40%) and Legion screen (41% / 41%) pass their gates.
+
+## Signatures drop 1 (F1-CONTENT, item 8): named counters that win the fight (2026-12-23)
+
+The 22 named counters that lost on the final drop-1 matrix (`sig1-2308c11b`, F1-SIM's list) are renamed. The report
+is `docs/signatures/reports/f1-content.md` ("Item 8").
+- **A charger names the cards that win the fight, not a slow.** A slow empties the run-up, but the slowing shooters
+  lose the fight (Tragic Chorus 9.1, Bolas Thrower 11.5, Rhodian Slingers 20.6, Longbowman 22.5). The chargers name
+  braced Anti-heavies that win instead. The slows' Strong lines teach the pairing: "Slowing a Tuskback for your Spear
+  Hunters (no charge while slowed), ...".
+- **No Legendary is named against a Common.** Where the only other winner is a Legendary, the card keeps two names
+  (the War Chariot, the Hunting Wolves). An Epic may answer a Common. A Legendary may answer an Epic or a Legendary.
+- **A Strong line names no card that beats its card at equal gold**, unless G2 judges that pair by a scenario or the
+  named card is a partner. Four lines changed for this: the Pebbler's, Javelineer's, Crossbowman's and Greatsword
+  Knight's.
+- **The Mammoth Matriarch keeps the Spear Hunter and Boulder Hurler**, the tuning target: no Stone card scores 60
+  against her (G3). The Kennel Master, which beats 18 of 19 Medieval cards with its hounds counted, is now named
+  against 12. That is a tuning note for the lead.
+- **The Lindworm's drop-2 counters follow drop 1's**, as the drop-2 test requires of the showpieces.
+
+## Signatures drop 1 (SIG-LEAD, F1-TUNE 2): the judging rule, the Hoplite's HP, the held balls (2026-12-24)
+
+The report is `docs/signatures/reports/f1-sim.md` ("F1-TUNE 2").
+- **G1 and its probes are judged on the estimate.** A reading passes within the bound (±3 at release, ±6 at smoke),
+  with its 95% CI within twice the bound (DESIGN A18.17.14). "The CI within the bound" could pass only within ±0.2 of a
+  live row at 2,000 matches.
+- **The Hoplite: HP 186 → 190, damage 19 kept.**
+  - On the merged F1 tree its probe (today's Shield Bearer) read +3.05 at damage 19 and −4.9 at 20.
+  - At HP 190 it reads +1.8 [−1.1, 4.7]. Its stagger and texts are unchanged.
+- **The held balls get no lever.**
+  - On the merged tree the flag ball's Short gain (+19.7) is a third to a half the Hoplite's (ablation, 200 an
+    entry). Every other single revert raises the ball.
+  - No Hoplite setting reaches +5: today's Hoplite reads 30.1% against a live row of 19.8%.
+  - The flag ball and the shield ball are under their 45% ceiling in every format. Their Short gains (+19.7, +12.0)
+    go to the owner. The bot's answer to a held ball on drop content becomes an AI job after the switch-on (pending
+    the coordinator's call on decision 4's target).
+- **The Mammoth Matriarch's two G2 rows are a live property**, reported. She is unchanged by drop 1 and beats every
+  Stone card on both contents.
+- **The matrix is `sig1-8c84e76a`.**
+
+## REVIEW job 10's tray S2: every deck shows its names at 844 x 390 (Track POLISH, job 9; 2026-12-23)
+
+The orchestrator's job 9 (blocking R2). Report: `docs/art-round/reports/polish.md`, section 13.
+- **All or none stays, and "all" is guaranteed from 844 x 390 up.** Every troop a tray can hold has a tray name that
+  fits the tightest tray's name box there (43 px at the 11 px floor; 73 px from 12 px at 1280 x 720), in the copy
+  guide's two lines with at most one hyphen, never squeezed. A unit test walks every troop with the shipped face's
+  real widths, so a new card with a long name fails CI instead of switching every deck's names off.
+- **A short tray name is the card's own words with one dropped or cut to a shorter word it begins with**, never an
+  abbreviation or a new name (Mammoth, Elk Chief, Standard, Ram, Grenadier, Saboteur, Engineer), and exists only where
+  the full name cannot fit.
+- **Notched iPhones are open**: their landscape safe-area insets narrow the tray's name box to 29-40 px, so no deck
+  shows names there; the lead chooses what to do (the report's section 13).
+- **One line was not the bar**: in one line at 11 px, 138 of the 160 names miss the 43 px box, so one-line names would
+  rename most of the roster in battle. 800 x 360 and 667 x 375 keep no names, as decided in job 7.
 
 ## Signatures drop 2, ART-2: the drop-2 pose clips (Track SIG-ART; 2026-12-23 and 24)
 

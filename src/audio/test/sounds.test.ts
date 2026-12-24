@@ -143,6 +143,12 @@ const A13: Record<string, string[]> = {
   damage: ['dmg_rip', 'dmg_clank', 'dmg_splinter', 'dmg_crunch', 'dmg_zap', 'dmg_ignite'],
   /** Amber and Dust's collect moment (queue item 48): pickup, tick, chime and spend for each. */
   currency: ['amber_pickup', 'amber_tick', 'amber_chime', 'amber_spend', 'dust_pickup', 'dust_tick', 'dust_chime', 'dust_spend'],
+  // Signatures drop 1 (F1-AUDIO, 2026-12-23; the A13 row "Signatures drop 1" goes in with the orchestrator's merge)
+  signatures: [
+    'charge_rise', 'charge_rise_stone', 'charge_rise_bronze', 'shield_glance', 'armour_clink', 'shield_shatter', 'aim_draw',
+    'warcry_horn', 'warcry_tune', 'warcry_fanfare', 'raid_dash', 'plunder_coins', 'plunder_loss', 'shield_lock', 'pike_set',
+    'stagger_thud', 'legion_lock', 'legion_glance', 'legion_break', 'gladius_thrust',
+  ],
 };
 const A13_IDS = Object.values(A13).flat();
 
@@ -162,7 +168,8 @@ describe('sound manifest (A13)', () => {
     // + the 4 of the rarity burst (2026-10-07) + the 10 of the base collapse (2026-10-08)
     // + the 17 of the Result's victory moments (2026-10-08) + the 11 of the combat sound pass (2026-10-18)
     // + the 6 of visible battle damage (queue item 40, 2026-11-01) + the 8 of Amber and Dust's collect moment (queue item 48)
-    expect(A13_IDS).toHaveLength(419);
+    // + the 20 of signatures drop 1 (F1-AUDIO, 2026-12-23)
+    expect(A13_IDS).toHaveLength(439);
     expect([...SOUND_IDS].sort()).toEqual([...A13_IDS].sort());
   });
 

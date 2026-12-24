@@ -42,7 +42,7 @@ describe('generated/counters.sig1.json (A18.17.13)', () => {
     }
   });
 
-  it('rates the counters renamed for G2 as answers (≥ 60; the lead\'s readings of 2026-12-21, CONTENT jobs 3 and 4)', () => {
+  it('rates the counters renamed for G2 as answers (≥ 60; the lead\'s readings of 2026-12-21, CONTENT jobs 3 and 4, F1)', () => {
     // Siege range inside 150 lu and cheaper cards that lose to a Legendary or an Epic gave way to cards that win, and
     // so did the counters that lose to a carrier with its riders or to a summoner with its summons
     const renamed: [string, string][] = [
@@ -54,6 +54,26 @@ describe('generated/counters.sig1.json (A18.17.13)', () => {
       ['bronze_colossus', 'wooden_horse'],
       ['kennel_master', 'siege_belfry'],
       ['yeoman_archer', 'kennel_master'],
+      // F1 (2026-12-23): the 22 named counters that still lost on the final matrix (sig1-2308c11b); the slows named
+      // against the chargers gave way to the braced Anti-heavies that win the fight
+      ['cave_bear', 'bonker'],
+      ['boulder_hurler', 'tuskback'],
+      ['tuskback', 'sabertooth'],
+      ['cave_bear', 'woolly_rhino'],
+      ['mammoth_matriarch', 'cave_bear'],
+      ['minotaur', 'hoplite'],
+      ['belly_bowman', 'war_chariot'],
+      ['javelineer', 'phalangite'],
+      ['war_chariot', 'amazon_rider'],
+      ['war_chariot', 'legion'],
+      ['warhammer_sergeant', 'destrier_knight'],
+      ['brigand', 'pikeman'],
+      ['kennel_master', 'flailman'],
+      ['kennel_master', 'greatsword_knight'],
+      ['destrier_knight', 'yeoman_archer'],
+      ['kennel_master', 'warhammer_sergeant'],
+      ['kennel_master', 'lindworm'],
+      ['ursa_paladin', 'lindworm'],
     ];
     for (const [x, card] of renamed) {
       expect(drop1.units[card]?.signature?.counters, card).toContain(x);

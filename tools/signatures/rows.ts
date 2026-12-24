@@ -11,13 +11,18 @@
  * - **G8's Heavy share of winning armies** (A18.17.14, item 13): the tier VII mirror on the baseline plan in Short
  *   and Standard War; the winner's unit gold spent on Heavy-group cards. Reported (expected to fall from
  *   28.5-31.2%).
+ * - **The War Path's early levels, drop against live** (review 9b, PLAN 10.2): the new-player stand-in's win rate on
+ *   the Bronze and Medieval regions' levels 1-3 (the level's General, Normal tier and bot level, as the raid rows),
+ *   on the drop's content and on the content below it (the live game for drop 1), the same plans on the same seeds,
+ *   and the paired difference. Reported.
  */
 import type { AgeId, CardId, CompiledContent, FormatId, Loadout } from '../../src/contracts';
 import { BALANCED_GENERAL, playedResults, type JobResult, type MatchJob } from '../lib/jobs';
 import type { MatchSummary } from '../lib/metrics';
 import { agesOf, baselinePlan, clonePlan, formatAges, type Plan } from '../lib/plans';
 import { runJobs } from '../lib/runner';
-import { mean, proportion } from '../lib/stats';
+import { mean, proportion, type Estimate } from '../lib/stats';
+import { rowDiff } from '../balance';
 import { crashCheck, fmtEstimate, fmtPct, infoCheck, markdownTable, startReport, type Check, type Report } from '../report';
 import { isRaider, unitsWith } from './roles';
 
@@ -38,6 +43,11 @@ export interface RowsOptions {
   regions: AgeId[];
   /** Tier VII mirror matches per format (G8's Heavy share). */
   mirrorMatches: number;
+  /** The War Path regions whose first `wpLevels` levels get a win-rate row, drop against live (review 9b). */
+  wpRegions: AgeId[];
+  wpLevels: number;
+  /** Seeds per War Path win-rate row (each played on both sides, on the drop's content and the live one). */
+  wpSeeds: number;
   mirrorFormats: FormatId[];
   level: number;
   seed: number;
@@ -47,8 +57,8 @@ export interface RowsOptions {
 
 export function rowsDefaults(mode: RowsMode): Omit<RowsOptions, 'workers' | 'onProgress'> {
   return mode === 'full'
-    ? { mode, shortSeeds: 20, tiers: [2, 3, 4], levelSeeds: 10, regions: ['stone', 'bronze'], mirrorMatches: 400, mirrorFormats: ['short', 'standard'], level: 7, seed: 1 }
-    : { mode, shortSeeds: 4, tiers: [2, 3, 4], levelSeeds: 2, regions: ['stone', 'bronze'], mirrorMatches: 60, mirrorFormats: ['short', 'standard'], level: 7, seed: 1 };
+    ? { mode, shortSeeds: 20, tiers: [2, 3, 4], levelSeeds: 10, regions: ['stone', 'bronze'], mirrorMatches: 400, mirrorFormats: ['short', 'standard'], wpRegions: ['bronze', 'medieval'], wpLevels: 3, wpSeeds: 200, level: 7, seed: 1 }
+    : { mode, shortSeeds: 4, tiers: [2, 3, 4], levelSeeds: 2, regions: ['stone', 'bronze'], mirrorMatches: 60, mirrorFormats: ['short', 'standard'], wpRegions: ['bronze', 'medieval'], wpLevels: 3, wpSeeds: 50, level: 7, seed: 1 };
 }
 
 interface GeneralRow {
@@ -118,9 +128,10 @@ export function rowsJobs(content: CompiledContent, o: RowsOptions): MatchJob[] {
   const jobs: MatchJob[] = [];
   const me = newPlayerPlan(content);
   const stand: MatchJob['seats'][number] = { kind: 'proxy', proxy: 'balanced' };
-  const both = (tag: string, seed: number, format: FormatId, level: number, plan: Plan, seat: MatchJob['seats'][number]): void => {
-    jobs.push({ id: jobs.length, tag, seed, format, level, plans: [me, plan], seats: [stand, seat], subject: 0 });
-    jobs.push({ id: jobs.length, tag, seed, format, level, plans: [plan, me], seats: [seat, stand], subject: 1 });
+  const both = (tag: string, seed: number, format: FormatId, level: number, plan: Plan, seat: MatchJob['seats'][number], variant?: string): void => {
+    const v = variant ? { variant } : {};
+    jobs.push({ id: jobs.length, tag, seed, format, level, plans: [me, plan], seats: [stand, seat], subject: 0, ...v });
+    jobs.push({ id: jobs.length, tag, seed, format, level, plans: [plan, me], seats: [seat, stand], subject: 1, ...v });
   };
   const generals = plannedGenerals(content, 'short');
   for (const tier of o.tiers) {
@@ -133,12 +144,30 @@ export function rowsJobs(content: CompiledContent, o: RowsOptions): MatchJob[] {
     const plan = generalPlan(content, l.general) ?? baselinePlan(content);
     for (let k = 0; k < o.levelSeeds; k += 1) both(`raid.warpath.${l.region}`, o.seed + k, l.format, l.botLevel, plan, { kind: 'bot', generalId: l.general, tier: l.tier });
   }
+  // the War Path's early levels, drop against live: the same plans and seeds on the content below the drop
+  for (const l of earlyLevels(content, o)) {
+    const plan = generalPlan(content, l.general) ?? baselinePlan(content);
+    const seat: MatchJob['seats'][number] = { kind: 'bot', generalId: l.general, tier: l.tier };
+    for (let k = 0; k < o.wpSeeds; k += 1) both(`warpath.${l.id}`, o.seed + k, l.format, l.botLevel, plan, seat);
+    for (let k = 0; k < o.wpSeeds; k += 1) both(`live.warpath.${l.id}`, o.seed + k, l.format, l.botLevel, plan, seat, 'live');
+  }
   const base = baselinePlan(content);
   const vii: MatchJob['seats'][number] = { kind: 'bot', generalId: BALANCED_GENERAL, tier: 7 };
   for (const f of o.mirrorFormats) {
     for (let k = 0; k < o.mirrorMatches; k += 1) jobs.push({ id: jobs.length, tag: `item13.${f}`, seed: o.seed + k, format: f, level: o.level, plans: [base, base], seats: [vii, vii], subject: null });
   }
   return jobs;
+}
+
+/** The first `wpLevels` War Path levels of each of `wpRegions` (the War Path win-rate rows, review 9b). */
+export function earlyLevels(content: CompiledContent, o: Pick<RowsOptions, 'wpRegions' | 'wpLevels'>): (WarPathLevelRow & { tier: number })[] {
+  return o.wpRegions.flatMap((r) => warPathLevels(content, [r]).slice(0, o.wpLevels));
+}
+
+/** The subject's score in a set of results, as a proportion (draws count half). */
+function winRate(rs: readonly JobResult[]): Estimate {
+  const score = rs.reduce((a, r) => a + (r.summary.winner === null ? 0.5 : r.summary.winner === r.subject ? 1 : 0), 0);
+  return proportion(score, rs.length);
 }
 
 /** The share of the loser's base damage its enemy's raiders dealt (percent), or null without a winner or damage. */
@@ -176,9 +205,24 @@ export interface RaidRow {
   meanRaidShare: number;
 }
 
+/** A War Path win-rate row: the new player's win rate on one early level, drop against live (review 9b). */
+export interface WarPathRow {
+  id: string;
+  region: AgeId;
+  format: FormatId;
+  general: string;
+  tier: number;
+  matches: number;
+  drop: Estimate;
+  live: Estimate;
+  /** The drop's row minus the live row, paired by seed (points). */
+  diff: Estimate;
+}
+
 export interface RowsData {
   bots: { source: string; reason: string | null };
   raids: RaidRow[];
+  warPath: WarPathRow[];
   heavy: { format: FormatId; matches: number; winnersHeavySharePct: number }[];
   notes: string[];
   matches: number;
@@ -192,6 +236,9 @@ export async function runRows(o: RowsOptions, content: CompiledContent): Promise
     levelSeeds: o.levelSeeds,
     regions: o.regions,
     mirrorMatches: o.mirrorMatches,
+    wpRegions: o.wpRegions,
+    wpLevels: o.wpLevels,
+    wpSeeds: o.wpSeeds,
     level: o.level,
     seed: o.seed,
     workers: o.workers,
@@ -211,6 +258,21 @@ export async function runRows(o: RowsOptions, content: CompiledContent): Promise
     raids.push({ tag, label, matches: rs.length, judged: shares.length, over, meanRaidShare: mean(shares) });
     checks.push(infoCheck(`${tag}`, `Raids > ${RAID_SHARE}% of the loser's base damage: ${label}`, `${fmtEstimate(over, 1, '%')} of ${shares.length} matches; mean raid share ${fmtPct(mean(shares), 1)}`, 'A18.17.12: reported; the hold-back order is the lever'));
   }
+  const warPath: WarPathRow[] = [];
+  for (const l of earlyLevels(content, o)) {
+    const d = played.filter((r) => r.tag === `warpath.${l.id}`);
+    const lv = played.filter((r) => r.tag === `live.warpath.${l.id}`);
+    const row: WarPathRow = { id: l.id, region: l.region, format: l.format, general: l.general, tier: l.tier, matches: d.length, drop: winRate(d), live: winRate(lv), diff: rowDiff(d, lv) };
+    warPath.push(row);
+    checks.push(
+      infoCheck(
+        `warpath.${l.id}`,
+        `War Path ${l.id} (${l.format}, ${l.general} at tier ${l.tier}): the new player's win rate, drop against live`,
+        `drop ${fmtEstimate(row.drop, 1, '%')}; live ${fmtEstimate(row.live, 1, '%')}; drop − live ${fmtEstimate(row.diff, 1, ' pts')}`,
+        'reported (review 9b, PLAN 10.2)',
+      ),
+    );
+  }
   const heavy: RowsData['heavy'] = [];
   for (const f of o.mirrorFormats) {
     const shares = played.filter((r) => r.tag === `item13.${f}`).map((r) => heavyShare(content, r.summary)).filter((x): x is number => x !== null);
@@ -219,7 +281,7 @@ export async function runRows(o: RowsOptions, content: CompiledContent): Promise
   }
   const notes = ['War Path levels play without their modifiers and boss bases; the stand-in plays at the level\'s bot level.'];
   if (run.botSource !== 'src/ai' && jobs.length > 0) notes.push(`Bots: the scripted Balanced proxy stood in for the AI (${run.botReason ?? 'src/ai unavailable'}). Results do not judge balance.`);
-  return rep.finish(checks, { bots: { source: run.botSource, reason: run.botReason }, raids, heavy, notes, matches: run.results.length }, notes);
+  return rep.finish(checks, { bots: { source: run.botSource, reason: run.botReason }, raids, warPath, heavy, notes, matches: run.results.length }, notes);
 }
 
 export function rowsSections(r: Report<RowsData>): string[] {
@@ -229,6 +291,13 @@ export function rowsSections(r: Report<RowsData>): string[] {
     markdownTable(
       ['Set', 'Matches', 'Judged', `Raids > ${RAID_SHARE}% [95% CI]`, 'Mean raid share'],
       r.data.raids.map((x) => [x.label, x.matches, x.judged, fmtEstimate(x.over, 1, '%'), fmtPct(x.meanRaidShare, 1)]),
+    ),
+    '',
+    '## The War Path\'s early levels, drop against live (review 9b, reported)',
+    '',
+    markdownTable(
+      ['Level', 'Window', 'General (tier)', 'Matches a content', 'Drop [95% CI]', 'Live [95% CI]', 'Drop − live [95% CI]'],
+      (r.data.warPath ?? []).map((x) => [x.id, x.format, `${x.general} (${x.tier})`, x.matches, fmtEstimate(x.drop, 1, '%'), fmtEstimate(x.live, 1, '%'), fmtEstimate(x.diff, 1, ' pts')]),
     ),
     '',
     '## Heavy share of winning armies (G8, reported)',

@@ -14,15 +14,20 @@ From a fresh clone: `npm install` (Node 22), then from the repository root:
 tools/gates/run.sh list                       # the batches, in order
 tools/gates/run.sh                            # smoke size: every batch, then the gate table
 tools/gates/run.sh g1.stone g5.short          # some batches (a batch with a report is skipped; FORCE=1 re-runs)
+GATES_SIZE=tiny tools/gates/run.sh            # a plumbing check: every batch with a few matches a row (no gate reads)
 GATES_SIZE=release tools/gates/run.sh         # release size (see the plan below before starting it)
 ```
 
-Settings are environment variables (the script's header lists them all): `GATES_SIZE` (smoke or release),
+Settings are environment variables (the script's header lists them all): `GATES_SIZE` (smoke, release or tiny),
 `GATES_DROP` (1), `GATES_OUT`, `GATES_WORKERS`, `GATES_TIMEOUT` (minutes per batch: 40 smoke, 240 release),
 `GATES_EXCEPT` (cards, proxies, formations and batch names to leave out), `GATES_ONLY` (only these cards, proxies and
 formations), `GATES_TAG` (a suffix for one run's folders, so a later partial run neither skips nor replaces an earlier
-one), and on the shared machine `GATES_HEAVY="S/bin/heavy.sh SIGG"` and `GATES_QUIET="S/bin/quiet.sh SIGG"`. On a
+one), and on the shared machine `GATES_HEAVY="S/bin/heavy.sh GATES"` and `GATES_QUIET="S/bin/quiet.sh GATES"`. On a
 machine of its own leave both unset, but start the bench only when nothing else runs: it is a timing.
+
+**Tiny** (`GATES_SIZE=tiny`, into `reports/sig<drop>-tiny/`) plays every batch with 8 matches a G1 row, 4 a proxy,
+4 pairs a G6 row, 4 a camp row, one seed a scenario and one bench run: a check that every batch starts, plays and
+writes its report on the tree, before a long run. Its gate table means nothing (too few samples).
 
 **Outputs.** `reports/sig<drop>/` at smoke size, `reports/sig<drop>-release/` at release size: one folder per batch
 (`<tool>.md` to read, `<tool>.json`), the live baselines in `<dir>-live/`, the logs in `<dir>/logs/`, and the gate
@@ -45,7 +50,7 @@ check, so batches from several machines can be copied into one folder before `np
 | `g7.lane` | G7, G8 | the per-age lane rows (mono Heavy) | 40 a row and age | 80 |
 | `g7.forts.camp` | G7 | each drop age's camp against its wall in the one-age window (a levy copies 35% of the age's Infantry Common) | 400 a window and row | 1,000 |
 | `live.g7.*` | G7 | the same batches on the live content: a row that fails there too predates the drop | as above | as above |
-| `sigrows` | G8, RAID | the new-player raid report and the Heavy share of winning armies | 4 Short seeds a tier, 2 a War Path level, 60 mirror matches | 20, 10, 400 |
+| `sigrows` | G8, RAID, WP | the new-player raid report, the Heavy share of winning armies, and the new player's win rate on the War Path's Bronze and Medieval levels 1-3 on the drop and on live (paired seeds, review 9b) | 4 Short seeds a tier, 2 a War Path level, 60 mirror matches, 50 seeds a win-rate level and content | 20, 10, 400, 200 |
 | `duels` | LEG, G8 | the Legion's item 45 duels and each age's triangle (equal gold, no AI) | fixed | fixed |
 | `ablation.<proxy>.<format>` | G5 (a diagnosis) | a proxy's drop gain undone one change at a time (smoke only) | 100 an entry | - |
 | `bench` | G9 | the worst-case Full War, live and drop and with the Legion, timed per unit-tick | 3 rounds of 3 runs | the same, on a quiet machine |
@@ -58,7 +63,7 @@ row, the live row and the difference side by side.
 **Run times on 4 cores** (3 workers, the tools' default; measured at smoke size on the shared machine under light
 load, scaled for release; a dedicated machine is likely somewhat faster): smoke about 2 hours (G1 with live rows 17
 minutes, the probes 4, G5 with its reads 14, G6 31, G7 with its baselines 38, the ablation 8, the bench 15). Release
-about 12 hours, below.
+about 7 hours on one dedicated machine, below.
 
 ## Drop 2 and later
 
@@ -71,41 +76,88 @@ picks (`npx tsx tools/sim-cli.ts probes --signatures 2`). The cover ball's ablat
 
 ## The release-size plan for drop 1
 
-DESIGN A18.17.14 gates every drop at smoke size on every run and at full size at the release. At release size:
+DESIGN A18.17.14 gates every drop at smoke size on every run and at full size at the release; PLAN 10.2 lists what
+the release-size table must hold before the switch-on. The Legion is held back at the switch-on (PLAN 10.1,
+decisions 1 and 2), so its rows stay out of the release run and are read in its own job:
+`GATES_EXCEPT=legion,testudo,mono_legion,legion_screen,legion_push` (G1's Legion row, G6's testudo, G5's three
+Legion proxies and the Legion screen's live row). With it, `GATES_SIZE=release tools/gates/run.sh list` names 65
+batches. Matches per batch, counted with the tools' own job builders (`--mode full`):
 
-| Gate | What | Matches | Time on 4 cores |
+| Gate | What | Matches |
+|---|---|---|
+| G1 | 22 changed cards, each with its live row, one batch a card | 88,000 (one-age) |
+| G1P | the 5 probes with their live rows (today's Shield Bearer through `--variant revert.shield_bearer`) | 20,000 (one-age) |
+| G5 | 6 proxies and the cover ball's control in Short, Standard and Full (2,800 a format); the cover ball on the live rules (800 a format) | 10,800 |
+| G6 | 11 batches (an age and a formation each) at 1,000 pairs a member card, forced rows where the bots never link (about 8,000), breakers | about 60,000 (one-age) |
+| G7 | the mirror in three formats (1,000 each), the B12 rows (25 proxies and a control, 400 each, Short and Standard), the A18 and power rows, the lane rows, the camps (1,000 a window and row); and the same again on the live content | 2 × 41,080 |
+| G8, RAID, WP | `sigrows` at full size: the raid report (2,280), the War Path's Bronze and Medieval levels 1-3 drop against live (6 levels × 400 × 2: 4,800) | 7,080 |
+| G9 | the bench (3 rounds of 3 runs), alone on its machine | - |
+| G2-G4, SIG, LEG | static from the drop's matrix (after CONTENT's renames), and the duels | - |
+
+About 268,000 matches. Rates measured on the shared machine (3 workers): about 800 one-age matches a minute in
+Stone and Bronze and 450 in Medieval under light load (the lead's release-size probe: 4,000 Medieval matches in 10
+minutes at load 5, 23-28 minutes at load 15-27), 200-300 Short and Standard proxy matches, 380-900 B12 matches,
+230-560 mirror matches; Full War estimated at 1.45 times Standard. A dedicated 4-core machine at `GATES_WORKERS=4`
+plays about 1.3 times that. So: **one dedicated machine about 7 hours (9 at 3 workers); five machines about 2 hours
+of wall time; this shared machine 14-20 hours** (it runs 1 to 4.5 times slower than a dedicated one with the load,
+`heavy.sh` waits out every other track's quiet window, and the bench needs a night with no Blender render).
+
+### Release run 1: five machines
+
+Each machine checks out the measured commit, sets the environment, takes its shard's batches from the list, checks
+them at tiny size, runs them at release size and pushes its two folders. The five regular expressions cover every
+batch of the list exactly once; shard 5 adds the bench and runs it last, alone.
+
+| Shard | `grep -E` on `run.sh list` | Batches | Minutes at 4 workers |
 |---|---|---|---|
-| G1 | the 23 changed cards with their live rows (22; the Legion against 0), one batch a card | 90,000 | 80-85 min (about 3.5 a card) |
-| G1P | the 5 probes (Pelt Rager, today's Shield Bearer, Squire Pair, Yeoman Archer, Greatsword Knight) with their live rows | 20,000 | 18 min |
-| G5 | the 9 proxies and their controls in Short, Standard and Full, the cover ball's live-rules runs and the Legion screen's live runs | 18,000 | about 2 hours |
-| G6 | every formation per age (12 batches), on and off at 1,000 pairs, forced rows, breakers | 56,000 | about 5 hours |
-| G7 | the mirror in three formats, the B12, A18 and power rows, the lane rows, the camps, each with its live baseline | 2 × 41,000 | about 3 hours |
-| G8, RAID | `sigrows` at full size (the lane rows and the duels come with G7 and `duels`) | about 2,300 | 5 min |
-| G9 | the bench, as at smoke size, alone on the machine | - | 15-20 min |
-| G2-G4, SIG, LEG | static from the matrix, and the duels: no size | - | - |
+| 1 | `^(g1\.(stone\|bronze)\.\|g7\.exploits\.short\.a$)` | G1 Stone and Bronze (16), G7's B12 Short | about 85 |
+| 2 | `^(duels$\|g1\.medieval\.\|g1p\.)` | the duels, G1 Medieval (6), the probes (5) | about 70 |
+| 3 | `^(g6\.\|sigrows$)` | G6 (11), `sigrows` (its War Path rows about 15 minutes) | about 90 |
+| 4 | `^(g5\.\|g7\.mirror\.\|g7\.exploits\.[a-z]+\.b$\|g7\.lane$\|g7\.forts\.)` | G5 and its live rules (6), G7's mirrors, A18 and power rows, lane, camps (7) | about 80 |
+| 5 | `^(g7\.exploits\.standard\.a$\|live\.)`, then `bench` | G7's B12 Standard, G7's live baselines (9), the bench | about 80, the bench 15-20 more |
 
-That is about 12 hours on one machine. Split it across machines by batch name (each writes its own folders; copy
-them into one `reports/sig1-release/` and run `gates` there): for example G1, G1P, G5 and `sigrows` (about 4 hours),
-G6 by age (about 5 hours), G7 with its baselines (about 3 hours), then the bench.
-
-**What runs now on e00c89b, and what waits for the lead's `legion_screen` call.** The call may give SIG-AI a small
-change to the bot's shield-ball read (the Legion's testudo is not a Shield Wall troop to it today). That moves only
-rows where a bot faces or fields the Legion, so those wait:
-
-- **Waits:** G1's Legion row, G5's `mono_legion`, `legion_screen` (and its live row) and `legion_push`, G6's
-  testudo (Bronze), and the bench (its Legion battle is played by the bots).
-- **Runs now:** everything else: G1's 22 other rows and the 5 probes, G5's `raider_rush`, `cover_ball` (and its
-  live-rules runs), `formation_ball`, `mono_momentum`, `mono_hardened` and `siege_turtle`, G6's Shield Wall,
-  Phalanx, Wedge and Pack, all of G7 with its baselines (the B12 list includes `longrange_ball` and `shield_ball`),
-  `sigrows` and the duels (equal-gold fights without an AI).
+(The `\|` in the table is markdown's escaped pipe; the expressions themselves use a plain `|`.)
 
 ```sh
-# now, on e00c89b
-GATES_SIZE=release GATES_EXCEPT=legion,mono_legion,legion_screen,legion_push,testudo,bench tools/gates/run.sh
-# after the call (and SIG-AI's change, if any): the Legion's rows in their own folders, then the bench
-GATES_SIZE=release GATES_ONLY=legion,mono_legion,legion_screen,legion_push,testudo GATES_TAG=after-call tools/gates/run.sh
-GATES_SIZE=release tools/gates/run.sh bench
+# on shard machine N, from the repository root, at the measured commit
+export GATES_EXCEPT=legion,testudo,mono_legion,legion_screen,legion_push
+RX='<shard N regular expression>'
+B="$(GATES_SIZE=release tools/gates/run.sh list | grep -E "$RX")"      # shard 5: B="$B bench"
+GATES_SIZE=tiny tools/gates/run.sh $B                                   # a plumbing check, into reports/sig1-tiny
+GATES_SIZE=release GATES_WORKERS=4 tools/gates/run.sh $B
+mkdir -p reports/sig1-release reports/sig1-release-live                 # git add fails on a missing folder
+git add -f reports/sig1-release reports/sig1-release-live
 ```
 
-If the change reaches beyond the Legion (for example the bot's read of any held ball), re-run G5 and G7 after it
-as well: `FORCE=1` with their batch names, or a new `GATES_TAG`.
+The environment applies to the list, the tiny check and the run alike. The tiny check took 15-130 seconds a batch on
+the shared machine at load 25-30 (every batch of the kit, 36 of them and the bench, on b1349a3 with f1-gates), so a
+shard's check is a few minutes on a machine of its own. Nothing else is needed on a machine of its
+own: no `GATES_HEAVY` or `GATES_QUIET`, no `GATES_TAG`, the default timeout (240 minutes a batch; the longest batch
+is about 25 minutes) and the default folders.
+
+**The merge** (on a checkout of the measured commit: the static gates read its content and matrix):
+
+```sh
+M=reports/rel1
+rm -rf "$M" && mkdir -p "$M"
+git fetch origin gates-rel-1 gates-rel-2 gates-rel-3 gates-rel-4 gates-rel-5
+for n in 1 2 3 4 5; do git archive "origin/gates-rel-$n" reports | tar -x -C "$M"; done
+# every batch has its report (prints nothing when complete)
+GATES_SIZE=release GATES_EXCEPT=legion,testudo,mono_legion,legion_screen,legion_push tools/gates/run.sh list |
+  while read -r b; do
+    case "$b" in live.*) d="$M/reports/sig1-release-live/${b#live.}" ;; *) d="$M/reports/sig1-release/$b" ;; esac
+    ls "$d"/*.json > /dev/null 2>&1 || echo "missing $b"
+  done
+npx tsx tools/sim-cli.ts gates --signatures 1 --from "$M/reports/sig1-release" --out "$M/reports/sig1-release" --no-gate
+```
+
+The table is `reports/rel1/reports/sig1-release/gates.md` (each shard's own partial table is overwritten by the
+merge; `gates` reads the batch reports, never another table). The Legion's rows run later in its own job, at the
+same size: `GATES_ONLY=legion,testudo,mono_legion,legion_screen,legion_push GATES_TAG=legion`.
+
+### On this shared machine
+
+`tools/gates/release-here.sh` runs the same 65 batches here: niced, 3 workers, every match batch through
+`heavy.sh GATES` (which waits out other tracks' quiet windows) and the bench through `quiet.sh GATES`, detached, in
+the shards' order. A batch that a container restart cuts off has no report and is played again; the finished ones are
+skipped, so starting the script again resumes the run.

@@ -237,14 +237,18 @@ describe('the signature beat: the stage', () => {
     for (const mapperStaggers of [false, true]) {
       const s = await live('bonker');
       const st = s as unknown as { actors: Map<number, { view: Record<string, unknown> | null }>; mapper: { map(evs: unknown[], l: unknown): unknown[] } };
-      if (mapperStaggers) {
-        // the mapper as F1-VIEW's: a zero-length knockback after the hit in one batch makes a `unitStagger`
+      {
+        // With F1-VIEW merged the real mapper makes the `unitStagger` (a zero-length knockback after the hit in one
+        // batch). The stage's own path is checked with the action filtered out, as a mapper without it would map; the
+        // mapper's path makes the action only where the mapper did not, so a batch never carries two.
         const m = st.mapper;
         const map = m.map.bind(m);
         m.map = (evs, l) => {
-          const out = map(evs, l);
+          const out = map(evs, l) as { a?: string; id?: number; [k: string]: unknown }[];
+          if (!mapperStaggers) return out.filter((a) => a.a !== 'unitStagger');
           for (const e of evs as { e: string; id?: number; fromX?: number; toX?: number; spoiled?: true }[]) {
-            if (e.e === 'knockback' && e.fromX === e.toX) out.push({ a: 'unitStagger', id: e.id, dir: 1, ...(e.spoiled ? { spoiled: true } : {}) });
+            const made = out.some((a) => a.a === 'unitStagger' && a.id === e.id);
+            if (e.e === 'knockback' && e.fromX === e.toX && !made) out.push({ a: 'unitStagger', id: e.id, dir: 1, ...(e.spoiled ? { spoiled: true } : {}) });
           }
           return out;
         };

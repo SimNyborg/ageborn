@@ -136,8 +136,16 @@ const COMBAT38_SOUND_IDS = [
 /** Queue item 40 (visible battle damage, 2026-11-01): a damage step's quiet material layers and the fire catching. */
 const DAMAGE40_SOUND_IDS = ['dmg_rip', 'dmg_clank', 'dmg_splinter', 'dmg_crunch', 'dmg_zap', 'dmg_ignite'];
 
+/** Signatures drop 1 (F1-AUDIO, 2026-12-23; `SIGNATURE_SOUND_IDS` in `src/audio/sounds.ts`, the A13 row "Signatures drop 1"). */
+const SIGNATURES1_SOUND_IDS = [
+  'charge_rise', 'charge_rise_stone', 'charge_rise_bronze', 'shield_glance', 'armour_clink', 'shield_shatter', 'aim_draw',
+  'warcry_horn', 'warcry_tune', 'warcry_fanfare', 'raid_dash', 'plunder_coins', 'plunder_loss', 'shield_lock', 'pike_set',
+  'stagger_thud', 'legion_lock', 'legion_glance', 'legion_break', 'gladius_thrust',
+];
+
 export const A13_SOUND_IDS = new Set([
   ...COMBAT38_SOUND_IDS,
+  ...SIGNATURES1_SOUND_IDS,
   ...DAMAGE40_SOUND_IDS,
   ...COSMIC_WAVE_SOUND_IDS,
   ...A17_SOUND_IDS,
