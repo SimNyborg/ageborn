@@ -483,6 +483,36 @@ export interface AtlasOptions {
    * where it applies (`wantsWorldHd`: an HD screen outside Lite, unless the device reports little memory); default off.
    */
   worldHd?: boolean;
+  /**
+   * The signature drop the game's content carries (0, the default: none; the app passes `LIVE_SIGNATURE_DROP`, or a
+   * preview's drop). A unit sheet's pose sheets owned by this drop or an earlier one load with its extras sheet; the
+   * rest only on a pose's first use (`poseSheets`).
+   */
+  signatureDrop?: number;
+  /**
+   * The drop-only pose sheets of a unit sheet (`<slug>.sig<N>.x.json`: the signature and formation poses only a drop
+   * plays, kept out of the extras sheet live battles load; `manifest.units.ts` `poseSheetsOf`). Default: none.
+   */
+  poseSheets?: (source: string) => readonly PoseSheet[];
+}
+
+/**
+ * A unit sheet's drop-only pose sheet (`<slug>.<sheet>.x.json` and `.x.hd.json`, next to its extras sheet): the poses
+ * of the signature drop that owns them (the pipeline's `pose_drops.gen.json`), which only a battle on that drop's
+ * content (or a later one) loads. Its frames may name the core or extras sheet's frames (merged first).
+ */
+export interface PoseSheet {
+  /** The file infix: `sig<N>` for the poses drop N owns, `sig` for poses no drop owns yet (loaded on first use only). */
+  readonly sheet: string;
+  /** The drop that owns the sheet's poses, or null for none yet. */
+  readonly drop: number | null;
+  /** The clips it holds (the poses and their aimed variants). */
+  readonly clips: readonly string[];
+}
+
+/** `.../<slug>.json` → `.../<slug>.<sheet>.x.json`, and `.hd.json` → `.<sheet>.x.hd.json` (a pose sheet's file). */
+export function poseSheetUrl(url: string, sheet: string): string {
+  return url.replace(/(\.hd)?\.json$/, (_m, hd: string | undefined) => `.${sheet}.x${hd ?? ''}.json`);
 }
 
 /**
@@ -525,10 +555,12 @@ interface SheetSet {
   readonly views: Map<string, number>;
   /** Unloads in flight: a new load of the same sheet waits for them (Pixi's loader would hand back the asset it is destroying). */
   readonly unloading: Map<string, Promise<void>>;
+  /** Pose sheets loaded or loading into a loaded sheet, by `<source>|<sheet>` (settles once merged or failed). */
+  readonly poses: Map<string, Promise<void>>;
 }
 
 function sheetSet(hd: boolean): SheetSet {
-  return { hd, sheets: new Map(), failed: new Set(), pending: new Map(), extrasPending: new Map(), urls: new Map(), sources: new Map(), views: new Map(), unloading: new Map() };
+  return { hd, sheets: new Map(), failed: new Set(), pending: new Map(), extrasPending: new Map(), urls: new Map(), sources: new Map(), views: new Map(), unloading: new Map(), poses: new Map() };
 }
 
 /** Device px per lu above which the HD unit sheets are worth their download (1x sheets are 1.23 px/lu). */
@@ -916,35 +948,104 @@ export class AtlasAdapter implements VisualAdapter {
   /**
    * Loads `<slug>.x.json` (or `.x.hd.json`) when the manifest lists variant clips the core sheet does
    * not have, and merges its animations into the loaded sheet. Views pick variants only from what has
-   * loaded, so a missing or failed extras sheet just keeps attack A.
+   * loaded, so a missing or failed extras sheet just keeps attack A. The sheet's pose sheets owned by the content's
+   * signature drop or an earlier one (`signatureDrop`, `poseSheets`) load with it and merge after it (their frames
+   * may name its frames); the others wait for a pose's first use (`wantPose`), so a live battle loads none.
    */
   private loadExtras(set: SheetSet, source: string, core: AtlasData, coreUrl: string): void {
     const def = this.o.entries().find((d) => d.kind === 'atlas' && d.source === source);
     if (!def) return;
-    // (aimed variants, contract C2, live in the extras sheet too: the manifest lists them)
-    const missing = Object.keys(def.clips).filter((c) => (EXTRA_CLIPS.includes(c) || aimedBaseOf(c) !== null) && !core.animations[def.clips[c]?.ref ?? c]);
-    if (missing.length === 0) return;
-    const xUrl = extrasSheetUrl(coreUrl);
-    const plainX = extrasSheetUrl(this.url(source));
-    const got = { url: xUrl };
-    // (an HD extras file that fails falls back to the plain one, which another set may hold too: `urlHolders`)
-    const p = (
-      xUrl === plainX
-        ? this.loadFile(set, xUrl)
-        : this.loadFile(set, xUrl).catch(() => {
-            got.url = plainX;
-            return this.loadFile(set, plainX);
-          })
-    )
-      .then((x) => {
-        set.urls.set(source, [...(set.urls.get(source) ?? []), got.url]);
-        this.adopt(set, source, x);
-        const added = mergeExtras(core, x);
-        if (added.length === 0) console.warn(`[visuals] extras sheet "${xUrl}" added no clips (scale mismatch or missing frames)`);
-      })
-      .catch((e: unknown) => console.warn(`[visuals] extras sheet for "${source}" failed to load; attack A is used`, e))
-      .finally(() => set.extrasPending.delete(source));
-    set.extrasPending.set(source, p);
+    const poses = this.o.poseSheets?.(source) ?? [];
+    const inPoseSheet = new Set(poses.flatMap((p) => p.clips));
+    // (aimed variants, contract C2, live in the extras sheet too: the manifest lists them; a pose sheet's clips, an
+    // aimed kneeling shot among them, are not the extras sheet's)
+    const missing = Object.keys(def.clips).filter((c) => !inPoseSheet.has(c) && (EXTRA_CLIPS.includes(c) || aimedBaseOf(c) !== null) && !core.animations[def.clips[c]?.ref ?? c]);
+    const drop = this.o.signatureDrop ?? 0;
+    const owned = poses.filter((p) => p.drop !== null && p.drop <= drop);
+    if (missing.length === 0 && owned.length === 0) return;
+    // every file starts loading now; the merges go in order (the extras sheet first)
+    const x = missing.length > 0 ? this.fetchSheet(set, extrasSheetUrl(coreUrl), extrasSheetUrl(this.url(source))) : null;
+    const loads = owned.map((p) => ({ p, file: this.fetchSheet(set, poseSheetUrl(coreUrl, p.sheet), poseSheetUrl(this.url(source), p.sheet)) }));
+    const xDone = (async () => {
+      if (!x) return;
+      try {
+        this.mergeLoaded(set, source, core, await x, 'extras sheet');
+      } catch (e: unknown) {
+        console.warn(`[visuals] extras sheet for "${source}" failed to load; attack A is used`, e);
+      }
+    })();
+    for (const { p, file } of loads) {
+      set.poses.set(
+        `${source}|${p.sheet}`,
+        xDone.then(async () => {
+          try {
+            this.mergeLoaded(set, source, core, await file, `pose sheet ${p.sheet}`);
+          } catch (e: unknown) {
+            console.warn(`[visuals] pose sheet ${p.sheet} of "${source}" failed to load; its poses fall back`, e);
+          }
+        }),
+      );
+    }
+    this.trackExtras(set, source, Promise.all([xDone, ...loads.map(({ p }) => set.poses.get(`${source}|${p.sheet}`))]).then(() => undefined));
+  }
+
+  /** Loads one sheet file for a set: the HD file where asked, falling back to the plain one (another set may hold it too). */
+  private fetchSheet(set: SheetSet, url: string, plain: string): Promise<{ data: AtlasData; url: string }> {
+    const first = this.loadFile(set, url).then((data) => ({ data, url }));
+    // (an HD extras or pose file that fails falls back to the plain one, which another set may hold too: `urlHolders`)
+    return url === plain ? first : first.catch(() => this.loadFile(set, plain).then((data) => ({ data, url: plain })));
+  }
+
+  /**
+   * Merges a loaded extras or pose sheet into its core sheet: the set holds its URL (unloaded with the sheet) and its
+   * texture source, and its frames join the names later sheets may reuse.
+   */
+  private mergeLoaded(set: SheetSet, source: string, core: AtlasData, got: { data: AtlasData; url: string }, what: string): void {
+    set.urls.set(source, [...(set.urls.get(source) ?? []), got.url]);
+    this.adopt(set, source, got.data);
+    const added = mergeExtras(core, got.data);
+    if (got.data.textures) (core as { textures?: Readonly<Record<string, Texture>> }).textures = { ...core.textures, ...got.data.textures };
+    if (added.length === 0) console.warn(`[visuals] ${what} "${got.url}" added no clips (scale mismatch or missing frames)`);
+  }
+
+  /** An extras or pose load of a sheet in flight: unloads, leases and the HD switch wait for every one. */
+  private trackExtras(set: SheetSet, source: string, p: Promise<void>): void {
+    const prev = set.extrasPending.get(source);
+    const all = prev ? Promise.all([prev, p]).then(() => undefined) : p;
+    set.extrasPending.set(source, all);
+    void all.finally(() => {
+      if (set.extrasPending.get(source) === all) set.extrasPending.delete(source);
+    });
+  }
+
+  /**
+   * A pose's first use (`AtlasUnitView.hasPose`, `setPoses`): loads the pose sheet that holds `pose` into the set
+   * whose copy `sheet` is, once its extras sheet has merged, unless it is loaded or on its way. Resolves once it has
+   * merged or failed; null when no pose sheet of the source holds the pose, or no set holds that copy.
+   */
+  private wantPose(source: string, sheet: AtlasData, pose: string): Promise<void> | null {
+    const p = (this.o.poseSheets?.(source) ?? []).find((s) => s.clips.includes(pose));
+    const set = [this.main, this.sd, this.hdOnly].find((s) => s.sheets.get(source) === sheet);
+    if (!p || !set) return null;
+    const key = `${source}|${p.sheet}`;
+    const had = set.poses.get(key);
+    if (had) return had;
+    const coreUrl = set.urls.get(source)?.[0] ?? this.url(source);
+    const file = this.fetchSheet(set, poseSheetUrl(coreUrl, p.sheet), poseSheetUrl(this.url(source), p.sheet));
+    const done = (async () => {
+      await set.extrasPending.get(source);
+      try {
+        const got = await file;
+        // the sheet may have gone while the file loaded
+        if (set.sheets.get(source) === sheet) this.mergeLoaded(set, source, sheet, got, `pose sheet ${p.sheet}`);
+        else void this.dropUrl(set, got.url);
+      } catch (e: unknown) {
+        console.warn(`[visuals] pose sheet ${p.sheet} of "${source}" failed to load; its poses fall back`, e);
+      }
+    })();
+    set.poses.set(key, done);
+    this.trackExtras(set, source, done);
+    return done;
   }
 
   /** Resolves once the source's extras sheet (if any) has loaded or failed (tests, screenshots). */
@@ -1129,6 +1230,7 @@ export class AtlasAdapter implements VisualAdapter {
     set.sheets.delete(source);
     set.urls.delete(source);
     set.failed.delete(source);
+    for (const k of [...set.poses.keys()]) if (k.startsWith(`${source}|`)) set.poses.delete(k);
     const done = Promise.all(urls.map((url) => this.dropUrl(set, url))).then(() => undefined);
     set.unloading.set(source, done);
     await done;
@@ -1260,6 +1362,7 @@ export class AtlasAdapter implements VisualAdapter {
       ...(this.o.quality ? { quality: this.o.quality } : {}),
       onDestroy: release,
       aim: unitAimFor(r.def.source),
+      ...(this.o.poseSheets ? { wantPose: (pose: string, s: AtlasData) => this.wantPose(src, s, pose) } : {}),
     });
     if (set === this.sd) this.sdViews.get(src)?.add(view);
     return view;
@@ -1499,6 +1602,11 @@ interface AtlasUnitOptions {
   onDestroy?: () => void;
   /** Queue item 44: the sheet's drawn aim per attack clip and its lean policy (`unitAim.ts`); null aims level. */
   aim?: UnitAim | null;
+  /**
+   * A pose asked for that the sheet `sheet` (the view's copy) has not loaded: loads the pose sheet holding it, if one
+   * does (`AtlasAdapter.wantPose`); resolves once that has merged or failed. Null: no pose sheet holds it.
+   */
+  wantPose?: (pose: string, sheet: AtlasData) => Promise<void> | null;
 }
 
 /** Sheets this tall (lu) or taller put dust at the foot on each contact step (R8). */
@@ -1611,6 +1719,10 @@ class AtlasUnitView implements UnitView {
   private destroyed = false;
   /** The adapter's view count on this sheet (G7); runs once on destroy. */
   private onDestroy: (() => void) | null;
+  /** Loads a drop-only pose sheet on a pose's first use (`AtlasUnitOptions.wantPose`). */
+  private readonly wantPoseSheet: ((pose: string, sheet: AtlasData) => Promise<void> | null) | null;
+  /** Poses this copy of the sheet was asked for that it had not loaded (each asks for its pose sheet once). */
+  private readonly askedPoses = new Set<string>();
   // ANIM_SPEC R1-R8 state
   private unitId = 0;
   private attackPlays = 0;
@@ -1720,6 +1832,7 @@ class AtlasUnitView implements UnitView {
     this.gait = o.gait ?? null;
     this.style = o.style ?? 'cartoon';
     this.onDestroy = o.onDestroy ?? null;
+    this.wantPoseSheet = o.wantPose ?? null;
     this.aim = o.aim ?? null;
     this.leanPolicy = leanPolicyOf(this.aim, this.gait);
     this.lite = o.quality === 'lite';
@@ -1799,15 +1912,37 @@ class AtlasUnitView implements UnitView {
     if (o.stand === this.poseStand && o.move === this.poseMove) return;
     this.poseStand = o.stand;
     this.poseMove = o.move;
+    // a drop-only pose this copy has not loaded starts its pose sheet's load (its first use)
+    for (const p of [o.stand, o.move]) if (p !== null) this.hasPose(p);
     // the base loop swaps at once (a held stance from the guard, a charge from the walk, and back); the same clip keeps
     // its phase
     const b = this.base;
     if (b && (b.name === 'idle' || b.name === 'walk') && !this.stunned && !this.dead) this.play(b.name, { loop: true });
   }
 
-  /** Items 51/52 (duck-typed): has the sheet (its extras included) loaded this pose clip? */
+  /**
+   * Items 51/52 (duck-typed): has the sheet (its extras and pose sheets included) loaded this pose clip? A pose not
+   * loaded that a drop-only pose sheet holds starts that sheet's load (its first use: a battle on the drop's content
+   * loads it with the extras sheet); once it has merged, a pose asked for in place of the base clip takes over.
+   */
   hasPose(name: string): boolean {
-    return (this.sheet.animations[name]?.length ?? 0) > 0;
+    if ((this.sheet.animations[name]?.length ?? 0) > 0) return true;
+    if (this.wantPoseSheet && !this.destroyed && !this.askedPoses.has(name)) {
+      this.askedPoses.add(name);
+      const sheet = this.sheet;
+      void this.wantPoseSheet(name, sheet)?.then(() => {
+        if (!this.destroyed && this.sheet === sheet) this.posesArrived();
+      });
+    }
+    return false;
+  }
+
+  /** A pose sheet merged: a pose asked for in place of the playing base clip takes over (as `setPoses` swaps). */
+  private posesArrived(): void {
+    const b = this.base;
+    if (!b || (b.name !== 'idle' && b.name !== 'walk') || this.stunned || this.dead) return;
+    const pose = this.poseFor(b.name);
+    if (pose !== undefined && b.anim !== pose) this.play(b.name, { loop: true });
   }
 
   /** The pose standing in for the base clip `name` (idle or walk), when one is asked for and loaded. */
@@ -3056,6 +3191,8 @@ class AtlasUnitView implements UnitView {
       t.team = sheet.animations[`${t.anim}_team`] ?? null;
     }
     this.sheet = sheet;
+    // a pose the new copy has not loaded asks for its pose sheet again
+    this.askedPoses.clear();
     const hk = sheet.heightLu && this.def.heightLu > 0 ? this.def.heightLu / sheet.heightLu : 1;
     this.k = sheet.luPerUnit * (Math.abs(hk - 1) > 0.02 ? hk : 1);
     this.hk = this.k / (sheet.luPerUnit || 1);
