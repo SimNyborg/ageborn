@@ -51,6 +51,11 @@ Brief: `docs/art-round/polish-1.md`; shared rules: `docs/art-round/COMMON.md`. T
   the tray's names in every deck at 844 x 390 (section 13). The worktree on 8206 for the trays, the production build
   `S/polish/dist9` on 8208 for ui-budget and hud.spec; scratch `S/polish/j9/`, shots `S/polish/shots9/`. **Job 9
   done 00:15 UTC (2026-12-24)**; servers stopped by PID. Open: the lead's choice for notched iPhones (section 13).
+- **Job 10** (2026-12-24, from 08:13 UTC after the machine's restart; `orch-check` 459fd75, a fast-forward): card
+  portraits at their shown size (FACES) and the tray's names on notched iPhones (the lead's choice from job 9), section
+  14. The before tree `S/polish/before10` on 8207, the worktree on 8206, the production builds `S/polish/dist10` (on
+  8208: ui-budget, memory.spec) and `dist10b` (the final tree: hud.spec); scratch `S/polish/j10/`, shots
+  `S/polish/shots10/`, boards `S/polish/boards10/`.
 
 ## 1. Fonts (T-U1)
 
@@ -875,6 +880,116 @@ tray's top corners, so a smaller padding needs a look on such a phone. Not chang
 is HUD's, and the choice is the lead's: nameless trays on notched iPhones (the class mark and FACES' re-framed stills
 carry the card), corner-only padding with about 17 more short names (the test would then walk a 40 px box), or more
 room for the cards on such trays.
+
+## 14. Job 10: card portraits at their shown size, and the tray's names on notched iPhones (blocking R2)
+
+Two parts in one series on `polish` (459fd75, `orch-check` round 8, a fast-forward): FACES found every card in the
+tray upscaled about 2x and soft on 2x screens; and REVIEW confirmed job 9's finding that a notched iPhone's tray showed
+no names, so the lead chose the 16 px sides and more short names. The before tree `S/polish/before10` (459fd75) on
+8207, the worktree on 8206, the production build `S/polish/dist10` on 8208; scratch `S/polish/j10/`.
+
+**The portraits.** The art provider draws a portrait at the pixel size it is asked for, and each place asked for one
+size on every screen: the tray's cards 72 or 88 px, the power rings 72, the Fort button 140, every card tile
+(`CardArt`) twice its nominal size, the card detail's figure 320. Now a portrait is asked for at its box's side (the
+larger for `cover`, the smaller for `contain`) times the device pixel ratio (1 to 3), rounded up to 16 px and capped at
+512 (`src/ui/components/portraitPx.ts`, ad6f4e1; the HUD's three in 5a0b87f, the card detail's in e4f28b7). A box is
+measured when it appears (a callback ref, so a tray slot that gets its card later is measured then); nothing is asked
+for before that, and both portrait hooks show the same picture at another size while a size loads, so a remounted or
+resized card never flashes its glyph. A box that grows asks again once it has settled (200 ms); one that shrinks keeps
+its picture. Nothing in it reads the stills, so FACES' re-framed stills, at any resolution, are drawn at the box's size.
+
+Image pixels per device pixel where each portrait is drawn (`S/polish/j10/inv.mjs`: every portrait `<img>` on screen,
+its natural size against the device pixels its box covers; under 1 is upscaled, soft):
+
+| Where (CSS px shown) | 844 x 390, 1x | 844 x 390, 2x | 844 x 390, 3x | 1280 x 720, 1x | 1280 x 720, 2x |
+|---|---|---|---|---|---|
+| Tray cards (65 / 102) | 1.11 -> 1.23 | **0.55 -> 1.11** | **0.37 -> 1.07** | 0.86 -> 1.10 | **0.43 -> 1.02** |
+| Power rings (44 / 75) | 1.64 -> 1.09 | 0.82 -> 1.09 | 0.55 -> 1.09 | 0.96 -> 1.07 | 0.48 -> 1.07 |
+| Fort button (41 / 74) | 3.41 -> 1.17 | 1.71 -> 1.17 | 1.14 -> 1.17 | 1.89 -> 1.30 | 0.95 -> 1.19 |
+| Army tiles (32-79 / 105-119) | 2.13-2.75 -> 1.00-1.19 | 1.06-1.38 -> 1.00-1.07 | 0.71-0.92 -> 1.00-1.03 | 1.41-1.60 -> 1.07-1.08 | 0.71-0.80 -> 1.01-1.07 |
+| Collection tiles (81 / 113) | 2.77 -> 1.19 | 1.38 -> 1.09 | 0.92 -> 1.05 | 1.98 -> 1.13 | 0.99 -> 1.06 |
+| Card detail figure (197 / 320) | 1.62 -> 1.06 | 0.81 -> 1.02 | 0.54 -> 0.87 | 1.00 -> 1.00 | 0.50 -> 0.80 |
+
+Only the card detail's figure stays under 1, where it reaches the 512 cap (1280 x 720 at 2x, 844 x 390 at 3x); it is
+seen until the live showcase cross-fades in. The stage's backdrop (a scene, not a card portrait) is not part of this.
+
+**What it costs** (the same runs; the bytes are exact, the times were taken at the other tracks' load and only show
+the direction). The Collection draws all 272 card portraits when it opens, as before; their data URLs stay cached for
+the session: 24.4 MB at every screen before (224 px each); now 5.9 MB at 844 x 390 1x, 9.6 MB at 1280 x 720 1x, 16.3 MB
+at 844 x 390 2x, 27.3 MB at 1280 x 720 2x and 30.5 MB at 844 x 390 3x (an iPhone: +6.1 MB). The encode work scales with
+the pixels: from 18 % (844 x 390 1x) and 62 % (2x) to 115 % (1280 x 720 2x) and 131 % (844 x 390 3x) of before. The tray's seven cards at 3x hold 0.73 MB of data URLs
+and 1.2 MB decoded (0.12 and 0.14 before). None of this is in the memory governor's plan (WebKit's 200 MB is the unit
+sheets' budget, on the GPU) or in the memory hook's total (`textureMemory.ts` counts textures and the art caches'
+decoded copies, not the DOM's own images or data URL strings); against WebKit's peak of 345-395 MB in a war the
+iPhone's extra 6-7 MB is small, and the war itself is unchanged: memory.spec below. A further saving is open: the
+Collection could ask only for the tiles near the screen (about 20 to 40 of 272), which would cut its encode work and
+cached data URLs by about 85 % at every size.
+
+**Boards** (`S/polish/boards10/`, before left, after right, device pixels): `crops-tray-cards.png` (x2),
+`crops-tray-powers.png` (x2), `crops-army.png`, `crops-collection.png`, `crops-card.png` (the live showcase covers the
+figure there; the lg card's tile shows).
+
+**The notched tray.** The tray's sides keep 16 px where the safe area is larger (a75e871, HUD's `hud.css`): in
+landscape the sensor housing sits at mid-height, above the tray, and at the tray's lowest controls (above the 21 px home
+indicator) the rounded corners cut 4-12 px. Measured with each phone's insets (`S/polish/j10/notch.mjs`, CDP; log
+`S/polish/logs/j10-notch.log`), the tightest tray's name box:
+
+| Screen (phones) | Insets | Box | Names that missed, before short names |
+|---|---|---|---|
+| 812 x 375 (iPhone X, XS, 11 Pro, 12 and 13 mini) | 44 / 50 | 39 px | 29 |
+| 844 x 390 (iPhone 12 to 14) | 47 | 40 px | 17 |
+| 852 x 393 (iPhone 14 Pro to 16) | 59 | 41 px | 12 |
+| 874 x 402 (iPhone 16 Pro) | 62 | 45 px | 0 |
+| 896 x 414 (iPhone XR, 11, XS Max, 11 Pro Max) | 48 / 44 | 48 px | 0 |
+| 926-956 x 428-440 (the Plus and Max models) | 47-62 | 49-53 px | 0 |
+
+The smallest box is 39 px, not the 40 of the brief, so the short names are tested at 39: 29 more (9516288), the card's
+own words as before. Stone: Bolas, Atlatl, Rockfall. Bronze: Colossus, Raider, Sling, Discus, Elephant, Belly Bow.
+Medieval: Longbow, Knight (Destrier Knight), Crossbow. Gunpowder: Surgeon, Coehorn, Drummer, Marshal. Industrial:
+Harpoon, Rider, Scientist, Train. Modern: Trooper (Bazooka Trooper), Radio, Sandbag, Sergeant (Bulldog Sergeant),
+Fortress. Future: Lance (Lance Corporal), Overload (Overload Android). Cosmic: Sunball, Golem. "Elephant" had no break
+the tray allows, so the fitter may now break after a vowel before ch, sh, th, ph or wh ("Ele-phant", 9aa5a62); of every
+troop's name and tray name at boxes of 21 to 73 px only "Elephant" changes. A short name shows only where the full name
+cannot fit: on a notched 844 x 390, "Rockfall Shaman" and "Atlatl Thrower" keep their full names.
+
+`trayNames.test.ts` walks the 39, 40 and 41 px boxes too, and now also fails on a tray name another card of the same
+age goes by. hud.spec: a Chromium test sets each of the three smallest phones' insets and checks the 16 px sides, the
+boxes and that every name shows; the tightest tray shows its names at 800 x 360 (40 px), as the lead agreed (it was
+nameless only because the names did not fit), and 667 x 375's box (21 px) shows none. The copy guide's tray rule says
+39 px.
+
+The notch, for the lead: the tray's controls start 265-323 px down. The iPhone 13's and 14's notch ends at about
+276 px (the 13 mini's at about 269) and the Dynamic Island at about 259, so those phones are clear. The wider notch of
+the iPhone X to 12 (2017-2020) reaches about 292-319 px and 30 px in, so on those phones, held with the notch on the
+left, it covers the gold counter's coin and the first letter of "Army" (x 16-30, y 265-292 at 812 x 375; 278-300 at
+844 x 390; a few pixels at the pill's top on the XR, 11 and the Max models); the digits stay clear
+(`S/polish/boards10/notch-x-gold.png`). The pill has about 8 px to spare in later ages ("142 +9.5/s"), so moving its
+text clear needs HUD's layout (the cluster wider by 14 px would take the cards' 39 px box back under). Seen on the way
+(not this job's): at 812 x 375, as at 800 x 360, the Council button's label does not fit and hides while Evolve keeps
+its label.
+
+**The trays** (`S/polish/j10/trays.mjs`, job 9's with a phone's insets set through CDP: a Full War on the autopilot,
+the tightest tray, each age's seven widest-named troops): every name shows on the notched 812 x 375 (High and Lite),
+844 x 390 (High) and 852 x 393 (Lite) in every age, with the Future and Cosmic decks and the shortened names the long
+decks miss (Elephant, Belly Bow, Longbow, Crossbow, Drummer, Train, Fortress), and at 800 x 360; without a notch,
+844 x 390 and 1280 x 720 in High and Lite show every name as in job 9, in full wherever it fits. Boards
+(`S/polish/boards10/`): `trays-812x375-notch44-{high,lite}.png`, `trays-844x390-notch47-high.png`,
+`trays-852x393-notch59-lite.png`, `trays-812x375-notch44-rest-late.png`, `trays-844x390-{high,lite}.png`,
+`trays-1280x720-{high,lite}.png`, `trays-800x360-high.png` and `trays-812x375-notch44-high-final.png` (after the tag
+fix below), `infield-tag-812.png` (the tag before over after), `notch-x-gold.png`.
+
+**A tag over a name** (354cf04, HUD's files): with names on the short cards of 812 x 375 and 800 x 360, the In field
+tag at 36 % covered a two-line name's first line ("Mar-" of Grand Marshal, seen in the notched trays). A state tag now
+sits 36 % down or just above the name's text, whichever is higher (`--name-top`, set where a name shows); on the taller
+cards of 844 x 390 and 1280 x 720 nothing moves.
+
+**The AI-tells pass on the 29.** Specific (rule 1): each is made of the card's own words; the role words ("Knight",
+"Trooper", "Rider", "Raider", "Sergeant", "Golem", "Train") are each the only one in their age, which the test now
+holds, and the portrait carries the rest. No residue (3): no abbreviations or dots (tested). Plain (9): plain nouns in
+the names' title case. By method (10): one method, a word dropped or cut to the word it begins with; a card named for
+its weapon goes by the weapon (Sling, Belly Bow, Longbow, Crossbow, Harpoon, Lance), as players call such units.
+"Sergeant" now stands for a Medieval and a Modern card, as "Grenadier" does for a Gunpowder and a Modern one (job 9):
+a deck is one age, so they never share a tray. Seen in the set (2): the trays below.
 
 ## Checks
 
