@@ -269,7 +269,7 @@ have it.
 - Reeds in clumps at the wall's foot (kept off the culvert), lily pads in four loose groups, the water's glints.
 
 **Checks.** All eight lanes rendered before (`../g0`) and after (`../g1`): `cmp` shows the other seven
-byte-identical. Installed `public/art/ground/kingsmoat.webp` (37.4 KB; `powder_bay` is 36.5 KB) and proved on
+byte-identical. Installed `public/art/ground/kingsmoat.webp` (38.1 KB; `powder_bay` is 36.5 KB) and proved on
 `medieval.classic`: at 1x the revetment's top course shows along the bottom edge as stonework, not pills.
 
 **What is missing.** At 1x only the top of the wall shows on a phone; the culvert and the moat are seen on taller
