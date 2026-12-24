@@ -907,12 +907,21 @@ def _gv_far_z(x, y):
     z = max(z, _gv_mtn(x, y, 860, 430, 220, 150, 340, 429))
     # (round 1 #4) the hanging valley seen whole: a U-shaped notch cut into the ridge, its snowfield sloping down to the lip
     # the two shoulders the notch is cut between
-    z = max(z, _gv_mtn(x, y, hx - 84, 410, 96, 120, 372, 433), _gv_mtn(x, y, hx + 96, 420, 124, 132, 368, 434))
+    # (round 2 #2: the right shoulder stood as a thin needle with a stair-stepped edge) both lower and broader
+    z = max(z, _gv_mtn(x, y, hx - 84, 410, 104, 120, 352, 433), _gv_mtn(x, y, hx + 104, 430, 160, 140, 318, 434))
+    # (round 2 #2: behind the notch the ground fell to 229, so its snowfield ended in a flat plateau with a straight back
+    # edge, a white box seen from the valley) the peak the cirque is cut into, rising behind the snowfield
+    # (lower than the horns, and ribbed: its spurs run down to the shoulders, so it is no cone)
+    pr = math.sqrt(dx * dx + (2.6 if y < 505.0 else 1.6) * (y - 505.0) ** 2)
+    pa = math.atan2(y - 505.0, x - hx)
+    z = max(z, 384.0 - 1.3 * pr * (1.0 + 0.16 * math.sin(3.0 * pa + 0.9) + 0.07 * math.sin(7.0 * pa + 2.0)) + 9.0 * _wave(x * 1.7 + y * 0.8, 436))
     if dx < 90 and y > hy + 4:
         floor = hz + 1.0 + 0.12 * (y - hy) + 2.0 * _wave(y * 1.3 + x, 431)
-        if dx < 64 and y < hy + 170:
-            z = max(z, floor - 0.6 * max(0.0, dx - 40.0) - 0.5 * max(0.0, y - hy - 140))   # the snowfield fills the trough
-        z = min(z, floor + 110.0 * max(0.0, (dx - 22.0) / 46.0) ** 1.5)
+        if dx < 70:
+            # the snowfield fills the trough, sagging toward its sides and dying back into the peak (round 2 #2: it stood as
+            # a flat block with square sides)
+            z = max(z, floor - 0.022 * max(0.0, dx - 18.0) ** 2 - 1.4 * max(0.0, y - hy - 130))
+        z = min(z, floor + 110.0 * max(0.0, (dx - 22.0) / 46.0) ** 1.5 + 3.0 * max(0.0, y - hy - 110.0))
     return z
 
 
@@ -924,6 +933,24 @@ def _tilt_box(pt, color, center, half, yaw=0.0, roll=0.0, taper=1.0, k=(1.1, 1.0
     verts = [(-hx_, -hy_, -hz2), (hx_, -hy_, -hz2), (hx_, hy_, -hz2), (-hx_, hy_, -hz2),
              (-hx_ * t, -hy_ * t, hz2), (hx_ * t, -hy_ * t, hz2), (hx_ * t, hy_ * t, hz2), (-hx_ * t, hy_ * t, hz2)]
     faces = [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7], [4, 5, 6, 7], [3, 2, 1, 0]]
+    m = Matrix.Translation(center) @ Matrix.Rotation(math.radians(yaw), 4, "Z") @ Matrix.Rotation(math.radians(roll), 4, "Y")
+    return kit.faceted(pt, color, verts, faces, m, outline=outline, k=k)
+
+
+def _shard(pt, color, center, half, yaw=0.0, roll=0.0, seed=0, k=(1.1, 0.94, 0.6), outline=0.5):
+    """(round 2 nit: the snout's blocks read as glass bricks) a broken ice block: its top corners at their own heights
+    and pulled in, a ragged crest between them, its sides tapering, in three values."""
+    from mathutils import Matrix
+    rnd = random.Random(seed)
+    hx_, hy_, hz_ = half
+    tz = [hz_ * rnd.uniform(0.55, 1.0) for _ in range(4)]
+    tin = [rnd.uniform(0.7, 0.92) for _ in range(4)]
+    verts = [(-hx_, -hy_, -hz_), (hx_, -hy_, -hz_), (hx_, hy_, -hz_), (-hx_, hy_, -hz_)]
+    verts += [(sx * hx_ * tin[i], sy * hy_ * tin[i], tz[i]) for i, (sx, sy) in enumerate(((-1, -1), (1, -1), (1, 1), (-1, 1)))]
+    verts += [(hx_ * rnd.uniform(-0.4, 0.4), -hy_ * 0.2, hz_ * rnd.uniform(1.0, 1.2)),
+              (hx_ * rnd.uniform(-0.3, 0.5), hy_ * 0.3, hz_ * rnd.uniform(0.85, 1.1))]
+    faces = [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7], [3, 2, 1, 0],
+             [4, 5, 8], [5, 6, 9, 8], [6, 7, 9], [7, 4, 8, 9]]
     m = Matrix.Translation(center) @ Matrix.Rotation(math.radians(yaw), 4, "Z") @ Matrix.Rotation(math.radians(roll), 4, "Y")
     return kit.faceted(pt, color, verts, faces, m, outline=outline, k=k)
 
@@ -1019,9 +1046,23 @@ def gv_back(st, P):
     pt.flush(st)
 
 
+def _blur_normals(normals, r=6):
+    """(round 2 nit: the far range's vertical streaks) the normals smoothed over a few pixels, so the light does not
+    step from one terrain quad to the next."""
+    import numpy as np
+    out = normals.copy()
+    for i in range(3):
+        v = normals[..., i]
+        c = np.cumsum(np.pad(v, ((r + 1, r), (0, 0)), mode="edge"), axis=0)
+        v = (c[2 * r + 1:] - c[:-2 * r - 1]) / (2 * r + 1)
+        c = np.cumsum(np.pad(v, ((0, 0), (r + 1, r)), mode="edge"), axis=1)
+        out[..., i] = (c[:, 2 * r + 1:] - c[:, :-2 * r - 1]) / (2 * r + 1)
+    return out
+
+
 def gv_back_paint(arr, f, normals):
     from world.scenes import skypaint
-    arr = skypaint.sun_shade(arr, normals, kl=0.1, ks=0.22)
+    arr = skypaint.sun_shade(arr, _blur_normals(normals), kl=0.1, ks=0.22)
     return gv_sky(arr, f)
 
 
@@ -1147,13 +1188,14 @@ def gv_far(st, P):
         z0 = 72 if abs(cx - CX) < 16 else 62
         hh = top - z0
         col = (GV["serac"], GV["serac_dk"], GV["ice"])[(k * 2) % 3]
-        _tilt_box(pt, col, (cx, 331 + srnd.uniform(-2, 2), z0 + hh / 2), (w * 0.5 - 0.9, 9 + w * 0.08, hh / 2), yaw=srnd.uniform(-8, 8),
-                  roll=roll, taper=srnd.uniform(0.8, 0.95), k=(1.1, 0.94, 0.6))
-        if w > 12:                                      # snow lying on the broader tops
-            _tilt_box(pt, GV["snow"], (cx, 331, top + 1.0), (w * 0.4, 7, 1.4), yaw=srnd.uniform(-8, 8), roll=roll, taper=0.8, k=(1.06, 1.0, 0.9))
+        _shard(pt, col, (cx, 331 + srnd.uniform(-2, 2), z0 + hh / 2), (w * 0.5 - 0.9, 9 + w * 0.08, hh / 2), yaw=srnd.uniform(-8, 8),
+               roll=roll, seed=470 + k)
+        srnd.uniform(0.8, 0.95)
+        if w > 12:                                      # (the flat snow lids are gone: the draws are kept)
+            srnd.uniform(-8, 8)
         x += w + srnd.uniform(1.2, 2.6)
     for (bx, by, w, h, roll, yaw) in ((338, 316, 16, 9, 64, 20), (472, 314, 11, 7, -58, -30)):        # fallen blocks
-        _tilt_box(pt, GV["serac_dk"], (bx, by, 64 + h * 0.4), (w * 0.5, 6, h * 0.5), yaw=yaw, roll=roll * 0.2, taper=0.9, k=(1.12, 1.0, 0.72))
+        _shard(pt, GV["serac_dk"], (bx, by, 64 + h * 0.4), (w * 0.5, 6, h * 0.5), yaw=yaw, roll=roll * 0.2, seed=int(bx), k=(1.12, 1.0, 0.72))
     mouth = [(-20, 0), (18, 0), (16, 5), (10, 9), (3, 11), (-5, 10), (-12, 8), (-18, 4)]
     gcw.slab([(CX + mx * 1.22, 62 + mz * 1.45) for mx, mz in mouth], 321.8, 1.6)
     gd.slab([(CX + mx, 62 + mz) for mx, mz in mouth], 321.4, 2.0)
@@ -1198,24 +1240,55 @@ def gv_far(st, P):
     frnd = random.Random(447)
     # (round 1 #4: six vertical pipes) the frozen sheet over the lip, fused, then columns of very different widths and
     # lengths fanning out as they drop, so the fall widens; a cone of fallen ice at its foot
-    gfw.blob((hx, hy - 3, hz_ - 9), (30, 5, 13), p=2.6, cuts=2)
+    # (round 2 #3: a flat round lid on four fat tubes, a table on pipe legs) an uneven frozen sheet pouring over the notch's
+    # edge, its lower rim ragged, breaking into many columns of very different widths, thin ones among thick, some
+    # merging as they drop and some ending short, fanning out a little; no cap
+    xs = [hx - 34 + 68 * q / 10 + frnd.uniform(-2.0, 2.0) * (0 < q < 10) for q in range(11)]
+    top = [(x_, hy + 6, G.at(x_, hy + 6, hz_) - 0.5) for x_ in xs]
+    mid = [(x_ + frnd.uniform(-1.5, 1.5), hy - 2.5, hz_ - 3.0 - frnd.uniform(0, 4) - 4 * (abs(x_ - hx) / 34) ** 2) for x_ in xs]
+    bot = [(x_ + frnd.uniform(-2.0, 2.0), hy - 5.0, hz_ - 9.0 - frnd.uniform(0, 11) - 6 * (abs(x_ - hx) / 34) ** 2) for x_ in xs]
+    verts = bot + mid + top
+    n_ = len(xs)
+    faces = [[r * n_ + q, r * n_ + q + 1, (r + 1) * n_ + q + 1, (r + 1) * n_ + q] for r in range(2) for q in range(n_ - 1)]
+    kit.faceted(pt, 0xDCE8EE, verts, faces, outline=0.4, k=(1.06, 1.0, 0.86))
     L0 = hz_ - 66
-    x = hx - 27
-    k = 0
-    while x < hx + 26:
-        w = (2.4, 7.5, 4.0, 9.5, 3.0, 5.5, 2.6, 8.0)[k % 8] * frnd.uniform(0.85, 1.15)
-        cx = x + w
-        L = L0 * ((0.95, 0.62, 1.0, 0.86, 0.5, 0.98, 0.7, 0.9)[k % 8])
-        bx = cx + (cx - hx) * 0.45 * L / L0
-        prof = [(0.01, 0)] + [(w * (0.9 + 0.4 * t) + 1.2 * math.sin(t * 7 + k * 1.7), t * L) for t in (0.04, 0.2, 0.36, 0.52, 0.68, 0.84)] + \
-            [(w * 0.4, L), (0.01, L + 2)]
-        (gfw, gfw2, gfw3)[k % 3].lathe(prof, (cx, hy - 4, hz_ - 6), (bx, hy - 4 - 0.1 * L, hz_ - 6 - L - 2), segs=8)
-        x += w * 2 + frnd.uniform(0.0, 1.5)
-        k += 1
-    pt.g(GV["snow"], outline=0.0).blob((hx, hy + 10, hz_ + 1.0), (30, 14, 3), p=2.4)          # the snowfield's tongue over the lip
+    starts = []
+    for q in range(n_ - 1):                              # one to three columns from each stretch of the rim
+        for j in range(frnd.choice((1, 2, 2, 3))):
+            u_ = frnd.uniform(0.1, 0.9)
+            p0, p1 = bot[q], bot[q + 1]
+            starts.append((p0[0] + (p1[0] - p0[0]) * u_, p0[2] + (p1[2] - p0[2]) * u_))
+    ends = []
+    for k, (sx_, sz_) in enumerate(starts):
+        w = frnd.choice((0.9, 1.3, 1.8, 2.6, 3.4, 4.6, 5.8)) * frnd.uniform(0.85, 1.15)
+        L = (sz_ - 66.0) * (frnd.choice((0.3, 0.5, 0.7, 0.9, 1.0, 1.0)) if w < 3 else frnd.uniform(0.75, 1.0))
+        fan = (sx_ - hx) * 0.3
+        merge = ends[-1] if (ends and frnd.random() < 0.28 and abs(ends[-1][0] - sx_) < 9 and ends[-1][1] > sz_ - L) else None
+        pts = []
+        for q in range(6):
+            t_ = q / 5
+            px = sx_ + fan * t_ + 1.2 * math.sin(t_ * 5 + k)
+            pz = sz_ - L * t_
+            if merge is not None:                        # it joins the column beside it part way down
+                tm = min(1.0, t_ * 1.6)
+                px = px + (merge[0] - px) * tm * tm
+                pz = sz_ + (merge[1] - sz_) * tm
+            pts.append((px, hy - 5.5 - 0.4 * (k % 3) - 0.08 * L * t_, pz))
+        g_ = (gfw, gfw2, gfw3)[k % 3]
+        for q in range(5):
+            r0 = w * (1.0 - 0.55 * q / 5) * (1.0 + 0.18 * math.sin(q * 2.1 + k))
+            r1 = w * (1.0 - 0.55 * (q + 1) / 5) * (1.0 + 0.18 * math.sin((q + 1) * 2.1 + k))
+            g_.capsule(pts[q], pts[q + 1], r0, r1)
+            if merge is not None and q >= 3:
+                break
+        if merge is None:
+            ends.append((pts[3][0], pts[3][2]))
+    for k in range(5):                                   # meltwater threads down the middle
+        x_ = hx - 10 + k * 5 + frnd.uniform(-1, 1)
+        gfw.capsule((x_, hy - 7.2, hz_ - 12), (x_ + frnd.uniform(-3, 3), hy - 7.2 - 0.1 * L0, 70), 0.5, 0.35)
     kit.icicles(gfw2, hx - 46, hx - 30, hy - 2, hz_ - 6, 30, seed=7)
     kit.icicles(gfw2, hx + 30, hx + 44, hy - 2, hz_ - 8, 26, seed=8)
-    kit.note_fall((hx, hy - 4, hz_), (hx, hy + 160, G.at(hx, hy + 160, hz_)))          # fed by the notch's snowfield
+    kit.note_fall((hx, hy - 4, hz_), (hx, hy + 124, G.at(hx, hy + 124, hz_)))          # fed by the notch's snowfield
     pz = G.at(hx, hy - 22, 66.0)
     gfw2.lathe([(0.01, 0), (34, 0), (24, 6), (12, 13), (4, 18), (0.01, 19)], (hx + 2, hy - 22, pz - 1.0), (hx + 2, hy - 22, pz + 18), segs=14,
                squash=(1.0, 0.45))
@@ -1254,12 +1327,95 @@ def _gv_wall_shade(arr, depth, normals):
     return out
 
 
+def _gv_rock(arr, depth, normals):
+    """(round 2 #1: smooth grey gradients, snow in round sticker patches, pale diagonal streaks) the range's rock and snow
+    painted per pixel, so nothing follows the terrain's quads: the rock in three values by where it faces, ribs and
+    couloirs running down the faces as dark V-clefts with a lit edge (the sun is on the left, so a cleft's right wall
+    catches it), snow filling the couloirs' lower reaches and lying in thin broken streaks along the strata's ledges; on
+    the gentler peaks a snowfield whose lower edge runs down the couloirs and is held back on the ribs. The twin horns
+    are too steep to hold a snowfield. The ice, the col's snowfield, the hanging valley's snowfield, the valley floor and
+    everything standing on it are left as they are."""
+    import numpy as np
+    X, Y, Z = depth[..., 0], depth[..., 1], depth[..., 2]
+    cov = depth[..., 3] > 0.5
+    ys = np.array([r[1] for r in GV_ROWS], np.float32)
+    Yc = np.clip(Y, ys[0], ys[-1])
+    fx = np.interp(Yc, ys, [r[0] for r in GV_ROWS])
+    hw = np.interp(Yc, ys, [r[3] for r in GV_ROWS])
+    d = np.abs(X - fx) - hw
+    hx, hy, hz = GV_HANG
+    m = cov & (Z > 86.0) & (Y > 300.0) & (d > 4.0) & ~((Y < 352.0) & (Z < 136.0))           # not the snout's blocks
+    m &= ~((np.abs(X - hx) < 60.0) & (Y < hy + 4.0))                                         # the icefall and its icicles
+
+    def hsh(a, b):
+        v = np.sin(a * 12.9898 + b * 78.233) * 43758.5453
+        return v - np.floor(v)
+
+    def blur(v, r=5):
+        c = np.cumsum(np.pad(v, ((r + 1, r), (0, 0)), mode="edge"), axis=0)
+        v = (c[2 * r + 1:] - c[:-2 * r - 1]) / (2 * r + 1)
+        c = np.cumsum(np.pad(v, ((0, 0), (r + 1, r)), mode="edge"), axis=1)
+        return (c[:, 2 * r + 1:] - c[:, :-2 * r - 1]) / (2 * r + 1)
+
+    # (the terrain's quads face in steps, so a band edge on the raw normals ran in straight vertical strips) the light
+    # from normals smoothed over a few pixels
+    nx, ny, nz = (blur(normals[..., i]) for i in range(3))
+    lit = -0.62 * nx - 0.3 * ny + 0.72 * nz
+    rock_lt, rock_md, rock_dk = (np.array([(c >> 16) / 255.0, ((c >> 8) & 255) / 255.0, (c & 255) / 255.0], np.float32)
+                                 for c in (0x949CA8, 0x747D8A, 0x525B68))
+    snow_lt, snow_dk = (np.array([(c >> 16) / 255.0, ((c >> 8) & 255) / 255.0, (c & 255) / 255.0], np.float32) for c in (0xE9EEF2, 0xBCC8D6))
+    b1 = np.clip((lit - 0.42) / 0.05, 0, 1)[..., None]
+    b2 = np.clip((lit - 0.7) / 0.05, 0, 1)[..., None]
+    rock = rock_dk * (1 - b1) + rock_md * b1
+    rock = rock * (1 - b2) + rock_lt * b2
+    # the horns' inner faces along the ice a step darker, so the white tongue stays the strongest contrast
+    inner = (np.clip((150.0 - d) / 60.0, 0, 1) * np.clip((X - 120.0) / 40.0, 0, 1) * np.clip((740.0 - X) / 40.0, 0, 1))[..., None]
+    rock = rock * (1.0 - 0.14 * inner)
+    # couloirs: down the fall line (about constant x seen from the valley), wandering, of their own widths and lengths
+    a = X + 6.0 * np.sin(Z * 0.03 + X * 0.011)
+    P = 38.0
+    cell = np.floor(a / P)
+    c = (cell + 0.2 + 0.6 * hsh(cell, 3.1)) * P
+    w = 2.6 + 4.0 * hsh(cell, 7.7)
+    zt = 150.0 + 210.0 * hsh(cell, 5.3)
+    zb = zt - 60.0 - 120.0 * hsh(cell, 9.1)
+    on = (hsh(cell, 1.9) < 0.62) & (Z < zt) & (Z > zb)
+    taper = np.clip((zt - Z) / 22.0, 0, 1) * np.clip((Z - zb) / 14.0, 0, 1)
+    t = (a - c) / (w * (0.5 + 0.5 * taper) + 1e-3)
+    inside = on & (np.abs(t) < 1.0)
+    dark = inside & (t < 0.42)
+    edge = inside & (t >= 0.42)
+    fill = inside & (np.abs(t) < 0.5) & (Z < zb + (zt - zb) * 0.4) & (hsh(np.floor(Z / 7.0), cell) > 0.4)
+    # strata ledges: thin broken streaks along the contours, a dark line under each
+    horn = np.clip(1.0 - np.minimum(np.abs(X - 236.0), np.abs(X - 600.0)) / 120.0, 0, 1)
+    sz = (Z + 0.06 * X) / 26.0                          # strata dipping gently to the left, straight
+    fr = sz - np.floor(sz)
+    seg = hsh(np.floor(sz), np.floor((X + 17.0 * np.floor(sz)) / 30.0))
+    ledge = (fr < 0.07) & (seg > 0.8) & (nz > 0.25) & (horn > 0.25) & ~inside
+    under = (fr >= 0.07) & (fr < 0.12) & (seg > 0.8) & (nz > 0.25) & (horn > 0.25) & ~inside
+    # the snowfield on the gentler peaks (none on the horns, whose faces are too steep), its edge down the couloirs
+    line = 158.0 + 18.0 * np.sin(X * 0.011 + 1.3) + 10.0 * np.sin(X * 0.029) + 260.0 * horn
+    line = line + 9.0 * np.sin(X * 0.09 + 0.6 * np.sin(X * 0.023)) - np.where(inside, 12.0 * (1.0 - np.abs(t)), 0.0)
+    field = (Z > line) & (nz > 0.5)
+    out = arr.copy()
+    col = rock.copy()
+    col = np.where(dark[..., None], rock_dk * 0.86, col)
+    col = np.where(edge[..., None], rock_lt * 1.04, col)
+    col = np.where(under[..., None], rock_dk * 0.92, col)
+    snow = snow_dk + (snow_lt - snow_dk) * np.clip((lit[..., None] - 0.45) / 0.12, 0, 1)
+    sn = fill | ledge | field
+    col = np.where(sn[..., None], snow, col)
+    out[..., :3] = np.where(m[..., None], np.clip(col, 0, 1), out[..., :3])
+    return out
+
+
 def gv_far_paint(arr, f, depth, normals):
     """(item 56) The valley lit from the sun high on the left: the walls' right-facing sides in a cool shade, the ice and
     the snowfields bright; a cloud's shade over the right shoulder."""
     from world.scenes import skypaint
     arr = skypaint.sun_shade(arr, normals, kl=0.12, ks=0.3, shade=0x2E3A4C)
     arr = _gv_wall_shade(arr, depth, normals)
+    arr = _gv_rock(arr, depth, normals)
     return skypaint.ground_light(arr, f, shadows=[(1240, 420, 420, 200)], lights=[(420, 360, 420, 160)], top=150, bottom=900,
                                  shade=0x3A4656, sun=0xFFF6E8, ks=0.24, kl=0.1, seed=449, depth=depth)
 

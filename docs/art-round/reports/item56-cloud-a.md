@@ -418,6 +418,35 @@ faceted podium with a ledge; the wooden horse is a local copy (`_wooden_horse`: 
 body, a sledge on four big solid wheels) and a request is filed (`docs/requests/world56-a-wooden-horse.md`).
 Sizes: total 104,743 B, far 38,394 B. No lint line. Guard tests 51/51.
 
+## REVIEW round 2 fixes
+
+Round 2 passed Smoke Mountain, Hill Temples and Sabre Savanna. Glacier Valley came back with three items.
+
+### Glacier Valley (`stone.glacier_valley`), round 2
+
+1. **The horns' faces.** The cause was the terrain pick: snow or rock was chosen per terrain quad, so the snow came out
+   as serrated patches and the light stepped from quad to quad. A new per-pixel pass (`_gv_rock`) now paints the
+   range's rock and snow from the depth and normal passes: the rock in three values from normals smoothed over a few
+   pixels, couloirs of their own widths and lengths running down the faces as dark V-clefts with a lit right edge (the
+   sun is on the left), snow filling the couloirs' lower reaches in broken streaks and lying in short streaks along
+   straight, gently dipping strata ledges. The horns hold no snowfield. The gentler peaks have one whose edge reaches a
+   little down the couloirs. The horns' inner faces along the ice are a step darker, so the tongue keeps the strongest
+   contrast. The diagonal streaks are gone.
+2. **The icefall peak's top.** The "keyhole" was a steep terrain quad on the left shoulder. It is gone with the
+   repaint and a lower, broader shoulder. The needle right of the icefall is lower and broader (318 in place of 368),
+   so its edge no longer steps. Behind the notch the ground fell away, so the notch's snowfield ended in a flat plateau
+   with a straight back edge (a white box). The cirque now lies under a ribbed peak, lower than the horns, that rises
+   behind the snowfield, and the snowfield sags toward its sides. The fall's source moved to y + 124 (lint).
+3. **The fall's top.** The flat lid and the snow disc over the lip are gone. An uneven faceted sheet pours over the
+   notch's edge and ends in a ragged rim. About twenty columns hang from it, 0.9 to 5.8 lu wide and of very different
+   lengths. Some end short, some merge with the one beside them part way down, and they fan out a little. Thin
+   meltwater threads run down the middle.
+
+Nits: the snout's blocks are broken shards (`_shard`: top corners at their own heights, a ragged crest) and the flat
+snow lids on them are gone. The back range's light comes from smoothed normals, so its vertical streaks are much
+weaker. Some short vertical tongues remain at the snow edge on the far-right peaks' steep faces.
+Sizes: total 106,577 B, far 38,844 B. No lint line. Guard tests 51/51.
+
 ## Commits
 
 | Scene | Commit |
