@@ -200,7 +200,8 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
       }
       // REVIEW job 10: the tightest tray shows every card's name (all or none, and "all" for every deck:
       // src/ui/hud/test/trayNames.test.ts fits every troop's tray name in a box of 39 px or more, POLISH job 10), so
-      // 800 x 360's 40 px box shows them too.
+      // 800 x 360's 40 px box shows them too (the lead, 2026-12-24: it was nameless only because the names did not
+      // fit, and recognition beats recall); 667 x 375's box is too small and shows none (the test below).
       const names = await page.evaluate(() =>
         [...document.querySelectorAll<HTMLElement>('.hud-cards .hud-card')].map((el) => ({
           box: el.clientWidth - 4,
@@ -304,6 +305,19 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
         });
         expect(cards.length).toBeGreaterThanOrEqual(4);
         for (const c of cards) expect(c).toEqual({ ...c, overCost: false, overName: false, overCard: false, offScreen: false });
+        if (w < 800) {
+          // all names or none: a box under the 39 px every tray name is fitted to (trayNames.test.ts) shows none
+          const names = await page.evaluate(() =>
+            [...document.querySelectorAll<HTMLElement>('.hud-cards .hud-card')].map((el) => ({
+              box: el.clientWidth - 4,
+              hidden: el.querySelector('.hud-card-name')?.classList.contains('is-hidden') ?? true,
+            })),
+          );
+          for (const n of names) {
+            expect(n.box).toBeLessThan(39);
+            expect(n.hidden).toBe(true);
+          }
+        }
         expect(problems.errors).toEqual([]);
       });
     }

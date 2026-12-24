@@ -4012,3 +4012,28 @@ The orchestrator's job 9 (blocking R2). Report: `docs/art-round/reports/polish.m
   shows names there; the lead chooses what to do (the report's section 13).
 - **One line was not the bar**: in one line at 11 px, 138 of the 160 names miss the 43 px box, so one-line names would
   rename most of the roster in battle. 800 x 360 and 667 x 375 keep no names, as decided in job 7.
+
+## Card portraits at their shown size, and the tray's names on notched iPhones (Track POLISH, job 10; 2026-12-24)
+
+The orchestrator's job 10 and its addition (both blocking R2). Report: `docs/art-round/reports/polish.md`, section 14.
+- **A portrait is asked for at the size it is shown**: its box's side in CSS px (the larger side for `cover`, the
+  smaller for `contain`) times the device pixel ratio, from 1 to 3, rounded up to 16 px and capped at 512
+  (`src/ui/components/portraitPx.ts`): the tray's cards, power rings and Fort button, every card tile (`CardArt`: the
+  Army, the Collection, the War Plan, the Result) and the card detail's figure. A fixed size was upscaled about 2x in
+  the tray on a 2x phone (FACES) and was two to three times too large on 1x screens. The capsule show, the HUD's
+  scouted list and minimap, and the Home diorama keep their own sizes for now. Nothing in the rule depends on the
+  stills, so FACES' re-framed or larger stills show as drawn.
+- **No flash**: nothing is asked for before the box is measured, and the same picture at another size shows while a
+  new size loads. A box that grows asks for a larger picture once it has settled; one that shrinks keeps its picture.
+- **The cap is 512 px**: the largest box, the card detail's figure, gets 0.8-0.87 image pixels a device pixel at
+  1280 x 720 on 2x and 844 x 390 on 3x, and one portrait stays at 1 MB decoded.
+- **The tray's sides keep 16 px on a notched iPhone**, not the 44-62 px of safe area it reports: in landscape the
+  sensor housing sits at mid-height, above the tray, and the rounded corners cut 4-12 px at the tray's lowest controls.
+  The top band keeps the full inset.
+- **Every notched iPhone shows the tray's names**: the smallest, 812 x 375 (iPhone X to 11 Pro, 12 and 13 mini), leaves
+  a 39 px box, so the short names are tested in 39 px, not 40: 29 more of them (the card's own words, as before; a
+  weapon card goes by its weapon: Sling, Belly Bow, Longbow, Crossbow, Harpoon, Lance), and none repeats a name another
+  card of its age goes by (tested). The fitter may break after a vowel before ch, sh, th, ph or wh ("Ele-phant"); of
+  every name at every box only "Elephant" changes.
+- **800 x 360 now shows names too**: its 40 px box fits every name, so the all-or-none rule shows them; 667 x 375
+  (21 px) shows none.
