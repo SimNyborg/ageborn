@@ -55,7 +55,8 @@ Brief: `docs/art-round/polish-1.md`; shared rules: `docs/art-round/COMMON.md`. T
   portraits at their shown size (FACES) and the tray's names on notched iPhones (the lead's choice from job 9), section
   14. The before tree `S/polish/before10` on 8207, the worktree on 8206, the production builds `S/polish/dist10` (on
   8208: ui-budget, memory.spec) and `dist10b` (the final tree: hud.spec); scratch `S/polish/j10/`, shots
-  `S/polish/shots10/`, boards `S/polish/boards10/`.
+  `S/polish/shots10/`, boards `S/polish/boards10/`. `main-ipy06f` c42faf0 merged before the last runs (da7ca65).
+  **Job 10 done 12:05 UTC**; servers stopped by PID once the last memory A/B run ends.
 
 ## 1. Fonts (T-U1)
 
@@ -1094,6 +1095,18 @@ a deck is one age, so they never share a tray. Seen in the set (2): the trays be
   passed**, among them the tightest tray's new name checks at 667 x 375, 800 x 360, 844 x 340, 844 x 390 and
   1280 x 720.
 
+- **Job 10** (through `heavy.sh`, at a machine load of 20-50 on 4 cores from the other tracks). On the merged tree
+  (da7ca65, `main-ipy06f` c42faf0 in): `npm run typecheck` and `npm run lint` (the whole tree) pass; `tests/integrity`,
+  `src/ui`, `src/i18n`, `src/content`, `src/app/test` and the provider's test with `--testTimeout=120000`: 135 files,
+  2,549 passed and 1 skipped; two files hit their own fixed timeouts at that load (`modes.test.ts`, 30 s;
+  `replayPlayer.test.ts`, 60 s), none touched by this job: `modes.test.ts` passes alone and `replayPlayer.test.ts` too at a load of 18 (6 passed). The levy
+  roster test (`signatures.drop1.test.ts`, red on 459fd75 as on `orch-check`) passes after the merge (6bd5136).
+  **ui-budget** (the whole spec, Chromium, 2 workers, a 120 s test timeout, against 9516288's production build
+  `S/polish/dist10`, 09:14-09:59 UTC): **280 passed**, no clip, no backlog note, no flaky test; the commits after it
+  change the HUD, the tests and the docs, which the spec does not draw. **hud.spec** (Chromium, one worker): 24 passed
+  on 9516288's build (09:01-09:14); on the merged tree's build (`dist10d`, 10:59-11:12) **24 passed**: the three smallest notched iPhones with their insets, 800 x 360's names, 667 x 375's nameless box and U10, which on an earlier build hit its 20 s wait once at a load of 30, as in job 8. **memory.spec** (Chromium, one
+  worker, DPR 2; no WebKit here: CI's runs it): on the merged tree's build (`dist10d`, 11:12-11:36 UTC) 3 passed: the long Standard War peaked at 435 MB and Customize-then-a-war at 462 MB, under the 600 MB budget (437 MB on 9516288's build); round 3 (the test profile's war) failed its opening check, Hunting Wolves drawn by their stand-in because the art was not in within the battle's 15 s wait at a machine load of 20-30. `main-ipy06f` c42faf0's own build fails it the same way at the same load (and passed it once at a load of 18), so it is the machine, not this job. The portraits' data URLs and the DOM's images are not in the hook's count ("What it costs" above).
+
 ## Commits
 
 - cc4b847 battle numbers in the display face, drawn once the face is in (SIG-VIEW's `numbers.ts`: the font line and a
@@ -1148,3 +1161,13 @@ a deck is one age, so they never share a tray. Seen in the set (2): the trays be
   `tools/fonts/face_metrics.py`; 089a2f6 the tray-name test, its face metrics and hud.spec's name checks (HUD's
   files); 36bfe60 the decisions entry and the report; 0ae77cb the trays, the boards and the notched-iPhone finding;
   abfda24 the short-name rule's wording; the commit carrying this version of the report: the checks.
+- (job 10, on `orch-check` 459fd75, a fast-forward; `main-ipy06f` c42faf0 merged before the last runs) ad6f4e1 card
+  portraits at their shown size (`portraitPx.ts`, `CardArt`, the kit's hook, the test); 5a0b87f the tray's cards, power
+  rings and Fort button (HUD's files); e4f28b7 the card detail's figure (SIG-UI's card detail); a75e871 the notched
+  tray's 16 px sides (HUD's `hud.css`); 9aa5a62 the "Ele-phant" break (HUD's `nameFit.ts`); 9516288 the 29 short tray
+  names, the test's notched boxes, hud.spec's notched test and the copy guide; 5854a3b hud.spec on 800 x 360 and
+  667 x 375, the decisions entry; 354cf04 a state tag clear of a shown name (HUD's files); cb3e38d the report section;
+  ca1053c the re-measure once the text face has loaded and `data-name-misses` (HUD's `Tray.tsx`); 4f4f29e the 14 px
+  sides (HUD's `hud.css`); bd07b38 the 39 px floor in the tests and hud.spec reading the tray's own fit; 0b3a4a0 the
+  decisions and the report; da7ca65 the merge of `main-ipy06f` c42faf0; the commit carrying this version of the report:
+  the checks.
