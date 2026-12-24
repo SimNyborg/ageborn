@@ -18,6 +18,7 @@
  */
 import type { ArtProvider, CardId, MatchConfig, Sim, SimEvent, TeamPreset } from '@/contracts';
 import { content as liveContent } from '@/content';
+import { LATEST_SIGNATURE_DROP } from '@/content/drops';
 import { FakeArtProvider } from '@/contracts/fakes/art';
 import { FakeAudio } from '@/contracts/fakes/audio';
 import { fakeMatchConfig } from '@/contracts/fakes/sim';
@@ -58,6 +59,16 @@ declare global {
 
 type VisualsModule = { createArtProvider?: (o?: Record<string, unknown>) => ArtProvider };
 const visualsModules = import.meta.glob<VisualsModule>('../../visuals/index.ts');
+
+/**
+ * The page's art provider options. ART-2 (2026-12-24): the page plays the newest drop's content (`sigContent`), so its
+ * provider learns that drop (`signatureDrop`) and every unit's drop-only pose sheets load with the unit's sheet, as in a
+ * battle on that content; before, each loaded on its pose's first use, and a scene's first charge could start before
+ * its sheet was in.
+ */
+export function sigfxArtOptions(o: { lite: boolean; dpr: number; teamPreset: TeamPreset }): Record<string, unknown> {
+  return { quality: o.lite ? 'lite' : 'high', dpr: o.dpr, teamPreset: o.teamPreset, signatureDrop: import.meta.env.DEV ? LATEST_SIGNATURE_DROP : 0 };
+}
 
 /** The production build's page: the signature tells need the drop-1 content, which only the dev server loads. */
 function DevServerOnly() {
@@ -112,7 +123,7 @@ function SigFxPage() {
         const load = Object.values(visualsModules)[0];
         const mod = load ? await load() : undefined;
         if (mod?.createArtProvider) {
-          art = mod.createArtProvider({ quality: lite ? 'lite' : 'high', dpr: Math.min(2, window.devicePixelRatio || 1), teamPreset });
+          art = mod.createArtProvider(sigfxArtOptions({ lite, dpr: Math.min(2, window.devicePixelRatio || 1), teamPreset }));
           await art.preload(['stone', 'bronze', 'medieval', 'gunpowder', 'industrial']);
         }
       }
