@@ -782,9 +782,12 @@ const GUN_WINDUP_MS = 600;
 const LINE_IN_LU = 44;
 /** The Square's charger runs in from this far right of the dummy's spot: just past the stage's edge (lu). */
 const CHARGE_IN_LU = 56;
-/** A charger's drawn front past its centre, by its body size, and the gap it stops at from the front man (lu). */
-const CHARGER_FRONT_K = 0.95;
-const CHARGER_GAP_LU = 8;
+/**
+ * A charger's drawn front past its centre, by its body size (a horse's head reaches well past it), and the gap it stops
+ * at from the front man: the bayonets' reach (lu).
+ */
+const CHARGER_FRONT_K = 1.1;
+const CHARGER_GAP_LU = 12;
 /** The charger's row: a step back in depth, so the line draws over the horse's head. */
 const CHARGER_ROW = -8;
 
