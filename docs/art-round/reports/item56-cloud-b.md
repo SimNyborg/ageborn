@@ -14,7 +14,7 @@ Branch `world56-b`, started from the freeze commit `9dc22c4`.
 
 ## Castle Hills (`medieval.classic`)
 
-Commit: see the `Art: item 56, Castle Hills` commit on `world56-b`.
+Commit: `ed2c807f`.
 
 **Plan.** The castle is the one landmark. It sits on a rock spur on the middle hill, reached by a road, with a village
 and church to the right and a mill pond with a working water mill in the foreground. Everything in front of it is
@@ -58,6 +58,11 @@ upper left; a shower cloud stands behind the castle so its pale walls read again
 - The pond is small at the game camera and mostly reads as reeds and swans.
 - The near trees read well but are still a little flat-topped at phone size.
 - The lane below still shows the old kingsmoat pills; that is the ground task at the end.
+
+**REVIEW round 0 (all scenes) applied.** No sun disc (the light direction carries it); horizon streaks at their own
+heights and lengths; no box or cone hills; no face over the gate (the window pair under the banner was removed); no
+frieze across the hero plane; the mid hedges wander in depth and break at gates, the orchard trees vary more in size.
+Follow-up commit: `Art: item 56, Castle Hills: REVIEW round 0 fixes`.
 
 **Local kit copies** (in `medieval.py`; request `docs/requests/world56-b-kit-pieces.md`): `_crown_tree`,
 `_hedgerow`, `_wall_path`, `_crenels`, `_ch_castle`.

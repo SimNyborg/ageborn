@@ -259,17 +259,17 @@
    "back.webp": 0.0,
    "far.webp": 0.0001,
    "mid.webp": 0.0013,
-   "thumb.webp": 0.0012
+   "thumb.webp": 0.0015
   },
   "sizes": {
-   "back.webp": 14218,
+   "back.webp": 14314,
    "far.webp": 30504,
    "layers.json": 3027,
-   "mid.webp": 34464,
+   "mid.webp": 34322,
    "props.webp": 12996,
-   "thumb.webp": 6762
+   "thumb.webp": 6714
   },
-  "total": 101971
+  "total": 101877
  },
  "medieval.harbour_town": {
   "rule": {

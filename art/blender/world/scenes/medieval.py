@@ -235,7 +235,11 @@ def ch_sky(arr, f):
     dark mass the castle's sunlit walls read against), a tall cumulus builds high on the right (the desktop's), flat
     streaks lie along the horizon."""
     sky = sp.Sky(f, sun=(-0.6, 0.6, 0.53))
-    skies.streaks(sky, -210, ((-220, 260, 9, 1), (120, 190, 8, 2), (420, 300, 11, 3), (760, 200, 9, 4), (1040, 260, 10, 5), (1380, 200, 9, 6)))
+    # (job 6, item 56, review round 0 #2: streaks of one length on one line read as a row of cigars) a few thin lenses
+    # at their own heights and lengths, fewer toward the castle
+    for (x, base, w, h, seed) in ((-220, -214, 300, 9, 1), (130, -204, 140, 7, 2), (760, -219, 230, 10, 4), (1060, -207, 330, 11, 5),
+                                  (1400, -212, 170, 8, 6)):
+        sky.wisp(x, base - h * 0.55, w, h * 0.9, skies.STREAK, seed=seed, n=4)
     for (x, base, w, h, seed, peaks) in ((-120, -248, 190, 46, 21, [(-0.2, 1.0, 0.36), (0.36, 0.7, 0.3)]),
                                          (860, -244, 150, 36, 22, [(0.05, 1.0, 0.45)]),
                                          (1240, -252, 170, 42, 23, [(-0.15, 1.0, 0.4), (0.4, 0.6, 0.28)])):
@@ -777,14 +781,17 @@ def ch_mid(st, P):
     gsh.blob((206, 92, wz0 + 52), (26, 8, 12), p=2.2, cuts=2)
     kit.note_base("tree:willow", 196, 86, wz0, 84)
     # hedgerows: continuous bands of uneven height with gaps (the audit: chains of identical round lumps)
-    ghe, ghe2 = pt.g(CH["hedge"], outline=0.5), pt.g(CH["hedge_dk"], outline=0.5)
+    # (review round 0 #6: a hedge on one contour read as a row of round lumps at 1x) each hedge wanders in depth, as a
+    # field edge does, and is broken by gates and lost stretches
+    ghe, ghe2 = pt.g(CH["hedge"], outline=0.3), pt.g(CH["hedge_dk"], outline=0.3)
     for (x0, x1, y, r) in ((-250, 190, 138, 9.0), (700, 960, 140, 8.0), (1080, 1460, 140, 9.0), (-250, -170, 34, 7.0), (1270, 1460, 32, 7.0)):
         pts = []
         x = x0
         while x <= x1:
-            pts.append((x, y, G.at(x, y, 46.0) - 1.2))
-            x += 40
-        _hedgerow(ghe if x0 % 2 else ghe2, ghe2, pts, r, rnd, gap=0.2)
+            yy = y + 7.0 * math.sin(x * 0.011 + x0) + rnd.uniform(-2, 2)
+            pts.append((x, yy, G.at(x, yy, 46.0) - 1.2))
+            x += rnd.uniform(30, 52)
+        _hedgerow(ghe if x0 % 2 else ghe2, ghe2, pts, r, rnd, gap=0.38)
     # 5. the orchard on the right: apple trees of different ages in rows, one gap where a tree has gone, and a well
     gfr, gfr2 = pt.g(CH["oak_lt"], outline=0.0, highlight=False), pt.g(CH["oak"], outline=0.0, highlight=False)
     with kit.planted():
@@ -793,7 +800,7 @@ def ch_mid(st, P):
                 continue
             x = 1086 + (k % 5) * 34 + (k // 5) * 16 + rnd.uniform(-3, 3)
             y = 92 + (k // 5) * 22
-            _crown_tree(gt, gfr, gfr2, gsh, x, y, G.at(x, y, 46.0) - 0.6, rnd.choice((34.0, 44.0, 50.0, 56.0)), seed=1200 + k, kind="apple",
+            _crown_tree(gt, gfr, gfr2, gsh, x, y, G.at(x, y, 46.0) - 0.6, rnd.choice((28.0, 38.0, 46.0, 54.0, 60.0)), seed=1200 + k, kind="apple",
                         lean=rnd.uniform(-0.1, 0.1))
     wz_ = G.at(1236, 70, 46.0) - 0.6
     cyl(gst, (1236, 70, wz_), (1236, 70, wz_ + 9), 8, bevel=0.8, segs=16)
