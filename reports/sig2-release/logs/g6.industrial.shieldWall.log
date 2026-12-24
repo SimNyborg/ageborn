@@ -1,0 +1,9 @@
+formations: 1/4000 (0%) 1 s, eta 4787 s   formations: 200/4000 (5%) 11 s, eta 218 s   formations: 400/4000 (10%) 19 s, eta 168 s   formations: 600/4000 (15%) 26 s, eta 149 s   formations: 800/4000 (20%) 34 s, eta 138 s   formations: 1000/4000 (25%) 42 s, eta 127 s   formations: 1200/4000 (30%) 50 s, eta 116 s   formations: 1400/4000 (35%) 58 s, eta 108 s   formations: 1600/4000 (40%) 66 s, eta 99 s   formations: 1800/4000 (45%) 75 s, eta 91 s   formations: 2000/4000 (50%) 83 s, eta 83 s   formations: 2200/4000 (55%) 92 s, eta 75 s   formations: 2400/4000 (60%) 100 s, eta 67 s   formations: 2600/4000 (65%) 108 s, eta 58 s   formations: 2800/4000 (70%) 116 s, eta 50 s   formations: 3000/4000 (75%) 124 s, eta 41 s   formations: 3200/4000 (80%) 132 s, eta 33 s   formations: 3400/4000 (85%) 140 s, eta 25 s   formations: 3600/4000 (90%) 147 s, eta 16 s   formations: 3800/4000 (95%) 155 s, eta 8 s   formations: 4000/4000 (100%) 163 s, eta 0 s   
+  PASS Matches that crashed: 0 of 4000 (target 0)
+  FAIL shieldWall: its value to iron_mantlet (industrial, card row): -1.7 pts [-4.2, 0.8] (target +2 to +8 points)
+  info shieldWall: mean value over its 1 cards: -1.7 points (target reported, not gated)
+  info shieldWall (industrial): its value against carbineer (neutral): 5.7 points (on 73.9%, off 68.2%) (target reported, not gated)
+  PASS shieldWall (industrial): trench_mortar (arcs) breaks it: value 0.0, cut 5.7 (target its value ≤ 0, or ≥ 5 points below the neutral 5.7)
+  PASS shieldWall (industrial): riveter (Shatter) breaks it: value 0.0, cut 5.7 (target its value ≤ 0, or ≥ 5 points below the neutral 5.7)
+formations: 3 pass, 1 fail, 0 skipped, 2 info
+report: reports/sig2-release/g6.industrial.shieldWall/formations.md

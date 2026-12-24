@@ -1,0 +1,11 @@
+formations: 1/4000 (0%) 1 s, eta 4383 s   formations: 200/4000 (5%) 10 s, eta 191 s   formations: 400/4000 (10%) 17 s, eta 149 s   formations: 600/4000 (15%) 23 s, eta 131 s   formations: 800/4000 (20%) 29 s, eta 118 s   formations: 1000/4000 (25%) 36 s, eta 108 s   formations: 1200/4000 (30%) 44 s, eta 102 s   formations: 1400/4000 (35%) 51 s, eta 95 s   formations: 1600/4000 (40%) 59 s, eta 88 s   formations: 1800/4000 (45%) 66 s, eta 80 s   formations: 2000/4000 (50%) 73 s, eta 73 s   formations: 2200/4000 (55%) 80 s, eta 66 s   formations: 2400/4000 (60%) 89 s, eta 59 s   formations: 2600/4000 (65%) 97 s, eta 52 s   formations: 2800/4000 (70%) 105 s, eta 45 s   formations: 3000/4000 (75%) 112 s, eta 37 s   formations: 3200/4000 (80%) 119 s, eta 30 s   formations: 3400/4000 (85%) 126 s, eta 22 s   formations: 3600/4000 (90%) 133 s, eta 15 s   formations: 3800/4000 (95%) 141 s, eta 7 s   formations: 4000/4000 (100%) 148 s, eta 0 s   
+  PASS Matches that crashed: 0 of 4000 (target 0)
+  FAIL square: its value to carbineer (industrial, swap-out row vs bomb_bowler): -0.1 pts [-0.8, 0.5] (target +2 to +8 points)
+  info square: mean value over its 1 cards: -0.1 points (target reported, not gated)
+  info square (industrial): its value against riveter (neutral): -2.4 points (on 32.2%, off 34.6%) (target reported, not gated)
+  PASS square (industrial): trench_mortar (artillery) breaks it: value -26.2, cut 23.8 (target its value ≤ 0, or ≥ 5 points below the neutral -2.4)
+  PASS square (industrial): bomb_bowler (a lob) breaks it: value -28.1, cut 25.7 (target its value ≤ 0, or ≥ 5 points below the neutral -2.4)
+  PASS square (industrial): spark_scientist (splash) breaks it: value -43.4, cut 41.0 (target its value ≤ 0, or ≥ 5 points below the neutral -2.4)
+  PASS square (industrial): harpoon_gunner (a shooter) breaks it: value -44.1, cut 41.8 (target its value ≤ 0, or ≥ 5 points below the neutral -2.4)
+formations: 5 pass, 1 fail, 0 skipped, 2 info
+report: reports/sig2-release/g6.industrial.square/formations.md

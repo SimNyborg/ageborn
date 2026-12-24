@@ -1,0 +1,2 @@
+card,age,kind,rarity,in_baseline,replaces,matches,win_rate_pct,delta_pts,ci_lo,ci_hi,verdict
+coal_miners,industrial,unit,common,false,riveter,2000,56.77,6.77,4.62,8.93,fail

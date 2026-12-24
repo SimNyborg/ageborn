@@ -1,0 +1,2 @@
+card,age,kind,rarity,in_baseline,replaces,matches,win_rate_pct,delta_pts,ci_lo,ci_hi,verdict
+sapper,industrial,unit,epic,false,flare_spotter,2000,49.55,-0.45,-2.44,1.54,pass

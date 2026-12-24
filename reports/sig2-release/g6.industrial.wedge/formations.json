@@ -1,0 +1,110 @@
+{
+  "tool": "formations",
+  "title": "Formations, links on and off (DESIGN A18.17.14 G6), signatures drop 2",
+  "createdAt": "2026-12-24T23:21:49.164Z",
+  "durationMs": 172080,
+  "params": {
+    "mode": "full",
+    "pairsPerCard": 1000,
+    "matchesPerCard": 4000,
+    "formations": [
+      "wedge"
+    ],
+    "ages": [
+      "industrial"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "breakerSeeds": 5,
+    "forcedGroup": 3,
+    "contentHash": "36bf1238",
+    "signatures": 2
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 4000",
+      "verdict": "pass"
+    },
+    {
+      "id": "formation.wedge.steam_golem",
+      "metric": "wedge: its value to steam_golem (industrial, swap-out row vs steam_tractor)",
+      "target": "+2 to +8 points",
+      "value": "-0.1 pts [-0.5, 0.4]",
+      "verdict": "fail"
+    },
+    {
+      "id": "info.formation.wedge.mean",
+      "metric": "wedge: mean value over its 1 cards",
+      "target": "reported, not gated",
+      "value": "-0.1 points",
+      "verdict": "info"
+    },
+    {
+      "id": "info.formation.wedge.industrial.neutral",
+      "metric": "wedge (industrial): its value against riveter (neutral)",
+      "target": "reported, not gated",
+      "value": "21.4 points (on 57.6%, off 36.2%)",
+      "verdict": "info"
+    },
+    {
+      "id": "formation.wedge.industrial.breaker.harpoon_gunner",
+      "metric": "wedge (industrial): harpoon_gunner (braced) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 21.4",
+      "value": "value 5.9, cut 15.4",
+      "verdict": "pass"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "members": [
+      {
+        "kind": "wedge",
+        "card": "steam_golem",
+        "age": "industrial",
+        "row": "swap",
+        "standIn": "steam_tractor",
+        "matches": 4000,
+        "value": {
+          "value": -0.05,
+          "lo": -0.5402263707114038,
+          "hi": 0.4402263707114038,
+          "n": 1000
+        },
+        "exercised": true,
+        "forced": null
+      }
+    ],
+    "breakers": [
+      {
+        "kind": "wedge",
+        "age": "industrial",
+        "opponent": "riveter",
+        "what": "neutral",
+        "onBp": 5758,
+        "offBp": 3620,
+        "value": 21.38,
+        "cut": null
+      },
+      {
+        "kind": "wedge",
+        "age": "industrial",
+        "opponent": "harpoon_gunner",
+        "what": "braced",
+        "onBp": 1892,
+        "offBp": 1298,
+        "value": 5.94,
+        "cut": 15.439999999999998
+      }
+    ],
+    "matches": 4000
+  }
+}

@@ -1,0 +1,170 @@
+{
+  "tool": "balance",
+  "title": "Ageborn balance matrix (DESIGN A2.14), signatures drop 2",
+  "createdAt": "2026-12-24T22:53:29.739Z",
+  "durationMs": 194697,
+  "params": {
+    "mode": "full",
+    "deck": 5,
+    "pairsPerCard": 1000,
+    "matchesPerCard": 2000,
+    "mirrorMatchesPerFormat": 0,
+    "cards": [
+      "iron_mantlet"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "ciBound": 3,
+    "contentHash": "36bf1238",
+    "cardFormat": "w1.industrial",
+    "liveRows": true,
+    "signatures": 2
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 4000",
+      "verdict": "pass"
+    },
+    {
+      "id": "card.iron_mantlet",
+      "metric": "Win-rate delta, iron_mantlet (industrial common unit)",
+      "target": "estimate within ±3 points and its 95% CI within ±6, of 0 or of its live row (paired seeds)",
+      "value": "8.9 pts [6.8, 11.0]; live 3.7 pts [1.7, 5.8]; drop − live 5.2 pts [2.3, 8.1]",
+      "verdict": "fail"
+    },
+    {
+      "id": "info.damagePerGold",
+      "metric": "Damage per gold per card",
+      "target": "reported, not gated",
+      "value": "8 cards, see table",
+      "verdict": "info"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "mirrors": [],
+    "cards": [
+      {
+        "card": "iron_mantlet",
+        "age": "industrial",
+        "kind": "unit",
+        "rarity": "common",
+        "inBaseline": false,
+        "replaces": "riveter",
+        "matches": 2000,
+        "winRatePct": 58.9,
+        "delta": {
+          "value": 8.899999999999997,
+          "lo": 6.7680283098265726,
+          "hi": 11.031971690173421,
+          "n": 1000
+        },
+        "verdict": "fail",
+        "live": {
+          "delta": {
+            "value": 3.7250000000000005,
+            "lo": 1.6667091031139014,
+            "hi": 5.7832908968861,
+            "n": 1000
+          },
+          "diff": {
+            "value": 5.175,
+            "lo": 2.251551468216548,
+            "hi": 8.098448531783452,
+            "n": 1000
+          }
+        }
+      }
+    ],
+    "baseKill": [],
+    "powerCoverage": [],
+    "powerBudgets": [],
+    "damagePerGold": [
+      {
+        "card": "gatling_gun",
+        "age": "industrial",
+        "damage": 2863090.13,
+        "gold": 291000,
+        "perGold": 9.8387976975945
+      },
+      {
+        "card": "steam_golem",
+        "age": "industrial",
+        "damage": 23142475.65,
+        "gold": 2899050,
+        "perGold": 7.982779065555958
+      },
+      {
+        "card": "harpoon_gunner",
+        "age": "industrial",
+        "damage": 17902278.23,
+        "gold": 2265100,
+        "perGold": 7.90352665665975
+      },
+      {
+        "card": "riveter",
+        "age": "industrial",
+        "damage": 18264302.02,
+        "gold": 2601050,
+        "perGold": 7.021895780550162
+      },
+      {
+        "card": "iron_mantlet",
+        "age": "industrial",
+        "damage": 12330749.2,
+        "gold": 2221500,
+        "perGold": 5.550641098356966
+      },
+      {
+        "card": "carbineer",
+        "age": "industrial",
+        "damage": 8530174.81,
+        "gold": 1706850,
+        "perGold": 4.997612449834491
+      },
+      {
+        "card": "mortar_pit",
+        "age": "industrial",
+        "damage": 413562,
+        "gold": 85925,
+        "perGold": 4.813057899330812
+      },
+      {
+        "card": "flare_spotter",
+        "age": "industrial",
+        "damage": 233402.1,
+        "gold": 102740,
+        "perGold": 2.2717743819349816
+      }
+    ],
+    "powerUse": [
+      {
+        "power": "gun_line",
+        "casts": 7724,
+        "unitsHitPerCast": 2.227602278612118,
+        "killMean": 82.31356809943034,
+        "valuePerGold": 0.8560611082341159,
+        "zeroKillPct": 30.618850336613153
+      },
+      {
+        "power": "iron_horse",
+        "casts": 17557,
+        "unitsHitPerCast": 3.305348294127698,
+        "killMean": 90.97653357635131,
+        "valuePerGold": 1.1826949364925492,
+        "zeroKillPct": 19.251580566155948
+      }
+    ],
+    "matches": 4000,
+    "avgMatchMs": 192.95040801600004
+  }
+}

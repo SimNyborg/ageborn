@@ -1,0 +1,8 @@
+formations: 1/4000 (0%) 1 s, eta 4523 s   formations: 200/4000 (5%) 11 s, eta 214 s   formations: 400/4000 (10%) 19 s, eta 171 s   formations: 600/4000 (15%) 28 s, eta 156 s   formations: 800/4000 (20%) 36 s, eta 143 s   formations: 1000/4000 (25%) 44 s, eta 131 s   formations: 1200/4000 (30%) 52 s, eta 121 s   formations: 1400/4000 (35%) 61 s, eta 112 s   formations: 1600/4000 (40%) 69 s, eta 104 s   formations: 1800/4000 (45%) 78 s, eta 96 s   formations: 2000/4000 (50%) 88 s, eta 88 s   formations: 2200/4000 (55%) 96 s, eta 79 s   formations: 2400/4000 (60%) 106 s, eta 71 s   formations: 2600/4000 (65%) 115 s, eta 62 s   formations: 2800/4000 (70%) 124 s, eta 53 s   formations: 3000/4000 (75%) 133 s, eta 44 s   formations: 3200/4000 (80%) 141 s, eta 35 s   formations: 3400/4000 (85%) 148 s, eta 26 s   formations: 3600/4000 (90%) 156 s, eta 17 s   formations: 3800/4000 (95%) 164 s, eta 9 s   formations: 4000/4000 (100%) 172 s, eta 0 s   
+  PASS Matches that crashed: 0 of 4000 (target 0)
+  FAIL wedge: its value to steam_golem (industrial, swap-out row vs steam_tractor): -0.1 pts [-0.5, 0.4] (target +2 to +8 points)
+  info wedge: mean value over its 1 cards: -0.1 points (target reported, not gated)
+  info wedge (industrial): its value against riveter (neutral): 21.4 points (on 57.6%, off 36.2%) (target reported, not gated)
+  PASS wedge (industrial): harpoon_gunner (braced) breaks it: value 5.9, cut 15.4 (target its value ≤ 0, or ≥ 5 points below the neutral 21.4)
+formations: 2 pass, 1 fail, 0 skipped, 2 info
+report: reports/sig2-release/g6.industrial.wedge/formations.md

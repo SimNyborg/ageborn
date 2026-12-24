@@ -1,0 +1,2 @@
+card,age,kind,rarity,in_baseline,replaces,matches,win_rate_pct,delta_pts,ci_lo,ci_hi,verdict
+steam_driller,industrial,unit,rare,false,harpoon_gunner,2000,65.70,15.70,13.80,17.60,fail

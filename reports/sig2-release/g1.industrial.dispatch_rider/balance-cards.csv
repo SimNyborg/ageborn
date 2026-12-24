@@ -1,0 +1,2 @@
+card,age,kind,rarity,in_baseline,replaces,matches,win_rate_pct,delta_pts,ci_lo,ci_hi,verdict
+dispatch_rider,industrial,unit,common,false,riveter,2000,29.57,-20.42,-22.41,-18.44,fail
