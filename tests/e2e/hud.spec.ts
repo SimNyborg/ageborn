@@ -198,20 +198,63 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
         expect(c.overlap).toBe(false);
         expect(c.top).toBe(cards[0]!.top);
       }
-      // REVIEW job 10: from 844 px wide the tightest tray shows every card's name (all or none, and "all" for every
-      // deck: src/ui/hud/test/trayNames.test.ts fits every troop's tray name in these boxes); 800 x 360 shows none.
+      // REVIEW job 10: the tightest tray shows every card's name (all or none, and "all" for every deck:
+      // src/ui/hud/test/trayNames.test.ts fits every troop's tray name in a box of 39 px or more, POLISH job 10), so
+      // 800 x 360's 40 px box shows them too.
       const names = await page.evaluate(() =>
         [...document.querySelectorAll<HTMLElement>('.hud-cards .hud-card')].map((el) => ({
           box: el.clientWidth - 4,
           hidden: el.querySelector('.hud-card-name')?.classList.contains('is-hidden') ?? true,
         })),
       );
-      const box = w >= 1280 ? 73 : 43;
+      const box = w >= 1280 ? 73 : w >= 844 ? 43 : 39;
       for (const n of names) {
-        if (w >= 844) {
-          expect(n.box).toBeGreaterThanOrEqual(box);
-          expect(n.hidden).toBe(false);
-        } else expect(n.hidden).toBe(true);
+        expect(n.box).toBeGreaterThanOrEqual(box);
+        expect(n.hidden).toBe(false);
+      }
+      expect(problems.errors).toEqual([]);
+    });
+  }
+
+  // POLISH job 10: a notched iPhone in landscape reports 44-62 px of safe area a side (and 21 px at the foot); the
+  // tray's sides keep 16 px there (its controls sit below the sensor housing, clear of the rounded corners), so the
+  // tightest tray keeps a name box of 39 px or more and shows every card's name (Chromium sets the insets).
+  for (const [w, h, inset, box] of [
+    [812, 375, 44, 39],
+    [844, 390, 47, 40],
+    [852, 393, 59, 41],
+  ] as const) {
+    test(`a notched iPhone at ${w} x ${h} (safe area ${inset} px a side) shows the tightest tray's names`, async ({ page, browserName }) => {
+      test.skip(browserName !== 'chromium', 'the safe-area insets are set through Chromium');
+      test.setTimeout(120_000);
+      const cdp = await page.context().newCDPSession(page);
+      try {
+        await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { left: inset, right: inset, top: 0, bottom: 21 } });
+      } catch {
+        test.skip(true, 'this Chromium cannot set safe-area insets');
+      }
+      const problems = watchPage(page);
+      await page.setViewportSize({ width: w, height: h });
+      await battle(page, true);
+      await fastForward(page, 400);
+      await page.waitForTimeout(600);
+      await expect(page.locator('.hud-cards [data-testid="hud-card-6"]')).toBeVisible();
+      const tray = await page.evaluate(() => {
+        const el = document.querySelector<HTMLElement>('[data-testid="hud-tray"]')!;
+        const cs = getComputedStyle(el);
+        return {
+          pad: [cs.paddingLeft, cs.paddingRight, cs.paddingBottom],
+          cards: [...document.querySelectorAll<HTMLElement>('.hud-cards .hud-card')].map((c) => ({
+            box: c.clientWidth - 4,
+            hidden: c.querySelector('.hud-card-name')?.classList.contains('is-hidden') ?? true,
+          })),
+        };
+      });
+      expect(tray.pad).toEqual(['16px', '16px', '21px']);
+      expect(tray.cards).toHaveLength(7);
+      for (const c of tray.cards) {
+        expect(c.box).toBeGreaterThanOrEqual(box);
+        expect(c.hidden).toBe(false);
       }
       expect(problems.errors).toEqual([]);
     });
