@@ -5,12 +5,13 @@ Worktree `S/wt-sig-gates`, branch `sig-gates` (from `main-ipy06f` c05a3fd). Brie
 
 ## Status (kept current; newest first)
 
-- 2026-12-24 ~15:15 UTC: **release run 2 is every drop batch** (the coordinator's call after the A/B below: a table
+- 2026-12-24 ~15:00 UTC: **release run 2 is every drop batch** (the coordinator's call after the A/B below: a table
   that mixes run 1's drop rows with this tree's is no switch-on gate). The 58 drop batches and the line ball's live
   rows on five machines (`gates-rel2-1` to `-5`, about 46-52 minutes each), measured commit 8c9145f; run 1's six live
   baselines and its bench stay. Go file `tools/gates/release-run-2.json`, shards and merge in the README ("Release
-  run 2: five machines"); the five expressions cover the 58 exactly once, and a dry run of the merge with stand-in
-  reports passed both completeness checks.
+  run 2: five machines", 519e77f); the five expressions cover the 58 exactly once, and a dry run of the merge with
+  stand-in reports passed both completeness checks. By 15:25 every one of the 58 batches and the two line-ball live
+  batches had exited 0 at tiny size on 8c9145f.
 - 2026-12-24 ~14:55 UTC: **release run 2 prepared** (after F1d, on orch-check 8c9145f, branch `f1-gates`). The 25
   batches the lead listed are all in `run.sh list` (65 with the Legion held back); the three shard expressions cover
   them exactly once (about 47, 52 and 50 minutes at 4 workers; README "Release run 2: three machines"; the go file's
