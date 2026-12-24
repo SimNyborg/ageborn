@@ -18,7 +18,7 @@ import { randomBelow, randomId, sha256Hex } from './crypto';
 import { dateStartUtc, nextUtcMidnight, seasonFreezeAt, seasonOf, utcDay } from './dates';
 import { DELETE, RETIRED_PAIRS } from './moderation';
 import type { Difficulty } from './points';
-import { ACCOUNT_IDLE_MS, ACCOUNT_NO_RUN_MS, DAY_BOARD_KEEP_DAYS, JOINS_PER_DAY, JOINS_PER_IP, MAX_STARTS, SEASON_TOP_KEEP_MS } from './rules';
+import { BUSY_FLOOR_MS, ACCOUNT_IDLE_MS, ACCOUNT_NO_RUN_MS, DAY_BOARD_KEEP_DAYS, JOINS_PER_DAY, JOINS_PER_IP, MAX_STARTS, SEASON_TOP_KEEP_MS } from './rules';
 import type { CountingStore } from './store';
 
 interface Attempt {
@@ -140,7 +140,7 @@ export class AccountsCore implements AccountsApi {
   /** Counts this request (every public method calls it first). */
   private async tick(): Promise<void> {
     await this.loadBudget();
-    this.meter.add(this.env.now(), { requests: 1 });
+    this.meter.add(this.env.now(), { requests: 1, busyMs: BUSY_FLOOR_MS });
   }
 
   private async saveBudget(): Promise<void> {

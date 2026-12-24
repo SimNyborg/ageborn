@@ -94,7 +94,6 @@ export class World {
         cs,
         {
           now,
-          perf: () => performance.now(),
           versions: this.versions,
           sliceTicks: this.sliceTicks,
         },

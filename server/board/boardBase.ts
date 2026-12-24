@@ -6,6 +6,7 @@ import type { AccountsApi } from './api';
 import { DayMeter, FLUSH_EVERY, type BoardMode, type GuardState } from './budget';
 import { nextUtcMidnight } from './dates';
 import { Standings, type Ranked } from './ranking';
+import { BUSY_FLOOR_MS } from './rules';
 import type { CountingStore } from './store';
 
 /** Entries per chunk row: ~150 bytes each, so a chunk stays far under a value's size limit. */
@@ -76,7 +77,7 @@ export abstract class BoardBase<E extends BoardEntry> {
    */
   protected async enter(key: string | undefined, create = false): Promise<void> {
     const t0 = this.env.now();
-    this.meter.add(t0, { requests: 1 });
+    this.meter.add(t0, { requests: 1, busyMs: BUSY_FLOOR_MS });
     if (!this.loaded) {
       this.meta = (await this.store.get<BoardMeta>('meta')) ?? null;
       const chunks = await this.store.list<Record<string, E>>({ prefix: 'c:' });

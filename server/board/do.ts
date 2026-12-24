@@ -165,7 +165,6 @@ export class VerifierDO extends DurableObject<Env> {
       store(ctx),
       {
         now: () => Date.now(),
-        perf: () => performance.now(),
         versions: VERSIONS,
         sliceTicks: sliceTicks(env),
       },

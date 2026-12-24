@@ -12,21 +12,20 @@ import type { AccountsApi, CheckOutput, CheckRequest, DayApi, QueuedCheck } from
 import { DayMeter, FLUSH_EVERY } from './budget';
 import { judge } from './judge';
 import type { Difficulty } from './points';
+import { BUSY_FLOOR_MS, BUSY_FLUSH_MS, busyMsFor } from './rules';
 import type { CountingStore } from './store';
 import type { BoardCheck } from '../shared/boardRun';
 import type { VersionEngine } from '../shared/engine';
 
 export interface VerifierEnv {
   now(): number;
-  /** Wall-time clock for measurements only (Workers freeze `Date.now` during execution). */
-  perf(): number;
   versions: ReadonlyMap<string, VersionEngine>;
   sliceTicks: number;
 }
 
 export class VerifierCore {
   private readonly meter: DayMeter;
-  private current: { attempt: string; check: BoardCheck; t0: number } | null = null;
+  private current: { attempt: string; check: BoardCheck } | null = null;
 
   constructor(
     private readonly store: CountingStore,
@@ -39,7 +38,8 @@ export class VerifierCore {
 
   private async count(busyMs: number): Promise<void> {
     this.meter.add(this.env.now(), { requests: 1, busyMs });
-    if (this.meter.pendingRequests >= FLUSH_EVERY) {
+    // a verifier reports after 200 requests or a few heavy checks, whichever comes first
+    if (this.meter.pendingRequests >= FLUSH_EVERY || this.meter.pendingBusyMs >= BUSY_FLUSH_MS) {
       const u = this.meter.take();
       u.rowsRead += this.store.counts.rowsRead;
       u.rowsWritten += this.store.counts.rowsWritten;
@@ -79,14 +79,14 @@ export class VerifierCore {
   }
 
   async check(i: CheckRequest) {
-    const t0 = this.env.perf();
     const c = this.start(i);
     if (!c) {
-      await this.count(0);
+      await this.count(BUSY_FLOOR_MS);
       return { ok: false as const, error: 'oldVersion' as const };
     }
     c.run();
-    const ms = this.env.perf() - t0;
+    // estimated from the ticks simulated: the clock does not move during a request on Workers
+    const ms = busyMsFor(c.tick);
     await this.count(ms);
     return { ok: true as const, out: this.output(c, ms) };
   }
@@ -95,21 +95,20 @@ export class VerifierCore {
     await this.store.put(`q:${String(i.endedAt).padStart(15, '0')}:${i.attempt}`, i);
     const at = await this.store.getAlarm();
     if (at === null) await this.store.setAlarm(this.env.now());
-    await this.count(0);
+    await this.count(BUSY_FLOOR_MS);
     const queued = (await this.store.list({ prefix: 'q:', limit: 1000 })).size;
     return { ok: true as const, queued };
   }
 
   /** One slice of the oldest queued check; the next slice is the next alarm. */
   async alarm(): Promise<void> {
-    const t0 = this.env.perf();
     const first = await this.store.list<QueuedCheck>({
       prefix: 'q:',
       limit: 1,
     });
     const entry = [...first.entries()][0];
     if (!entry) {
-      await this.count(0);
+      await this.count(BUSY_FLOOR_MS);
       return;
     }
     const [key, q] = entry;
@@ -118,21 +117,23 @@ export class VerifierCore {
       if (!c) {
         await this.store.delete(key);
         await this.store.setAlarm(this.env.now());
-        await this.count(0);
+        await this.count(BUSY_FLOOR_MS);
         return;
       }
-      this.current = { attempt: q.attempt, check: c, t0 };
+      this.current = { attempt: q.attempt, check: c };
     }
+    const before = this.current.check.tick;
     const done = this.current.check.run(this.env.sliceTicks);
+    const sliceMs = busyMsFor(this.current.check.tick - before);
     if (done) {
-      const out = this.output(this.current.check, 0);
+      const out = this.output(this.current.check, busyMsFor(this.current.check.tick));
       this.current = null;
       await this.deliver(q, out);
       await this.store.delete(key);
     }
     const more = done ? (await this.store.list({ prefix: 'q:', limit: 1 })).size > 0 : true;
     if (more) await this.store.setAlarm(this.env.now());
-    await this.count(this.env.perf() - t0);
+    await this.count(sliceMs);
   }
 
   private async deliver(q: QueuedCheck, out: CheckOutput): Promise<void> {

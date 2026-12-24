@@ -158,8 +158,10 @@ export class BoardApp {
     if (!ct.startsWith('text/plain')) return this.fail(origin, 'badRequest');
     const len = Number(req.headers.get('Content-Length') ?? '0');
     if (len > MAX_BODY_BYTES) return this.fail(origin, 'tooLarge');
-    const text = await req.text();
-    if (text.length > MAX_BODY_BYTES) return this.fail(origin, 'tooLarge');
+    // a chunked body has no Content-Length: read it in pieces and stop at the cap, never the whole stream
+    const text = await readCapped(req, MAX_BODY_BYTES);
+    if (text === null) return this.fail(origin, 'tooLarge');
+    if (text === false) return this.fail(origin, 'badRequest');
     let body: Record<string, unknown>;
     try {
       const v = JSON.parse(text) as unknown;
@@ -532,4 +534,36 @@ function readOutcome(v: unknown): {
     tick: o.tick,
     baseHpBp: [bp[0], bp[1]],
   };
+}
+
+/**
+ * The body as text, read piece by piece: null as soon as more than `max` bytes have arrived (the rest is never read),
+ * false for a body that is not UTF-8.
+ */
+export async function readCapped(req: Request, max: number): Promise<string | null | false> {
+  if (!req.body) return '';
+  const reader = req.body.getReader();
+  const parts: Uint8Array[] = [];
+  let n = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    n += value.byteLength;
+    if (n > max) {
+      await reader.cancel().catch(() => undefined);
+      return null;
+    }
+    parts.push(value);
+  }
+  const all = new Uint8Array(n);
+  let at = 0;
+  for (const p of parts) {
+    all.set(p, at);
+    at += p.byteLength;
+  }
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(all);
+  } catch {
+    return false;
+  }
 }

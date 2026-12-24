@@ -7,7 +7,7 @@ Nothing is deployed, no Cloudflare account was used, and no secret exists anywhe
 ## Summary for the owner (Danish)
 
 Serveren til ranglisten er bygget og testet lokalt. Den kører på Cloudflares gratis plan og tjekker hver Daily-kørsel
-ved selv at spille den igen, så snyd med resultatet ikke virker. Alle 36 servertests og den lokale ende-til-ende-test
+ved selv at spille den igen, så snyd med resultatet ikke virker. Alle 38 servertests og den lokale ende-til-ende-test
 under `wrangler dev` er grønne, og spillet opfører sig præcis som før (det kalder ikke serveren endnu).
 
 L0-målingerne holder på alt, jeg kan måle her: kørslerne genskabes 100 % ens i Chromium og Node, serveren med to
@@ -55,7 +55,7 @@ nås.
 | `commands.ts` | The command whitelist (every command kind of the contract), side forced to 0, the opponent's commands ignored, ticks in order, plausibility (burst, flood, machine-regular input) |
 | `crypto.ts`, `dates.ts`, `points.ts`, `ranking.ts`, `budget.ts`, `callSigns.ts`, `moderation.ts`, `rules.ts`, `store.ts` | Tokens (HMAC-SHA256), date windows, points, standings, the guard's arithmetic, word lists, moderation by commit, the rules' numbers, the storage interface |
 
-Tests (`npm test` in `server/`, node:test over esbuild bundles): 36 tests. They drive the same cores and routes as the
+Tests (`npm test` in `server/`, node:test over esbuild bundles): 38 tests. They drive the same cores and routes as the
 Worker through an in-process directory that applies Durable Object RPC's structured clone, a clock the test moves and
 alarms it fires. Covered: join idempotent, unique and never-blocked numbers, join limits, renames on the boards, one
 counted run, one more start, practice after a counted run, forged, re-signed, foreign and ghost tokens, early (held),
@@ -66,7 +66,8 @@ freeze, archive, drop and deletion, last season, day board deletion, Leave (no t
 in any object afterwards, also with a board unreachable at the time), retention of idle accounts, the guard's three
 steps and the next UTC day, readonly and off modes, usage reports every 200 requests, the sliced fallback (top
 candidates checked first, the rest unchecked and sampled, a failed sample hides the account), a verifier evicted
-mid-check, held rows off the season, deleted boards never coming back, and the cost of a run.
+mid-check, held rows off the season, deleted boards never coming back, the cost of a run, a chunked body over the
+cap refused without being read in full, and the guard closing on estimated duration while the clock stands still.
 
 End to end under `wrangler dev` (`npm run e2e:board`): local workerd with the real Durable Objects, SQLite storage and
 RPC, a random attempt key per run passed with `--var`. 19 checks, all pass: status, join and join again, start, a real
@@ -173,6 +174,25 @@ tested and switchable by that one var.
   become `content/raw/callSigns.ts`) live in `server/` for now, marked as prototypes.
 - **The package is renamed `ageborn-server`** (design 6.6); the root `package.json` and lockfile are untouched.
 - **Save versions (feedback FIX, round 0):** LB-SERVER makes no save change; v18 stays unused by this branch.
+
+## Feedback round 1 (REVIEW-3), both FIX items done
+
+1. **Duration is now estimated from work done, not the clock.** Workers freeze `performance.now()` and `Date.now()`
+   during execution, so the verifier's measured busy time would have read near zero and the guard's duration side
+   could never close. Now a check counts 40 µs per simulated tick (L0's slowest tier mean, rounded up) plus 2 ms per
+   request, and every request into an object (Accounts, boards, seasons, verifiers) counts at least 2 ms
+   (`rules.ts busyMsFor`). `CheckOutput.ms` is the same estimate. A verifier also reports to Accounts as soon as 5 s
+   of busy time are pending, not only every 200 requests. While at it: the GB-s arithmetic no longer rounds busy time
+   up to whole GB-seconds (it is now exact in ms·MB, at 128 MB = 0.125 GB). New test: with the clock frozen, heavy
+   checks close joins, then runs, then reads. **Duration figures are estimates**, to compare with Cloudflare's
+   dashboard in the first week.
+2. **POST bodies are read piece by piece and cut off at 64 KB** (`readCapped` in `app.ts`), so a chunked body with
+   no Content-Length can no longer fill the isolate's memory; a body that is not UTF-8 is a `badRequest`. New test:
+   a 200 KB chunked body with no Content-Length gets 413 after at most 66 KB has been read. Checked under
+   `wrangler dev` too (413).
+
+The note on lead commands (`FIELDS` is a `Record` over every command kind) is left for the orchestrator, as asked;
+a Daily runs without `MatchConfig.lead`, so rejecting them on the board is my recommendation.
 
 ## Capacity, measured (`server/test/board/cost.test.ts`)
 

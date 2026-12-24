@@ -58,3 +58,20 @@ export const VERIFIERS = 8;
 
 /** Reads (5.4/5.5): the dates whose day boards can be read: the open window plus one day back. */
 export const READ_DAYS_BACK = 2;
+
+/**
+ * Busy time (the guard's duration side, 5.5) is estimated from work done, never from the clock: Workers freeze
+ * `Date.now()` and `performance.now()` during execution, so a check that burns 0.5 s of CPU would read close to 0 ms.
+ * A check costs this many µs per simulated tick (L0: 24.6-39.1 mean by tier, rounded up), and every request into an
+ * object at least `BUSY_FLOOR_MS`. Billed duration is wall time while an object is active, so this is an estimate to
+ * compare with Cloudflare's dashboard.
+ */
+export const BUSY_US_PER_TICK = 40;
+export const BUSY_FLOOR_MS = 2;
+/** A verifier reports to Accounts at once when this much busy time is pending (a few heavy checks, not 200 requests). */
+export const BUSY_FLUSH_MS = 5_000;
+
+/** The estimated busy ms of a request that simulated `ticks` ticks. */
+export function busyMsFor(ticks: number): number {
+  return BUSY_FLOOR_MS + Math.ceil((ticks * BUSY_US_PER_TICK) / 1000);
+}

@@ -74,8 +74,8 @@ export interface GuardState {
 /** Share of the board's share used, bp, for the most used resource. */
 export function usedBp(u: Usage, l: Limits): number {
   const of = (used: number, limit: number): number => Math.floor((used * 10_000 * 10_000) / Math.max(1, limit * l.shareBp));
-  const gbs = (u.busyMs / 1000) * 0.128;
-  return Math.max(of(u.requests, l.doRequests), of(u.rowsRead, l.rowsRead), of(u.rowsWritten, l.rowsWritten), of(Math.ceil(gbs), l.gbSeconds));
+  // GB-s at 128 MB per object, in ms·MB against the limit in ms·MB (no rounding to whole GB-s)
+  return Math.max(of(u.requests, l.doRequests), of(u.rowsRead, l.rowsRead), of(u.rowsWritten, l.rowsWritten), of(u.busyMs * 128, l.gbSeconds * 1000 * 1024));
 }
 
 export function guardState(u: Usage, l: Limits, mode: BoardMode, now: number): GuardState {
@@ -111,6 +111,9 @@ export class DayMeter {
   }
   get pendingRequests(): number {
     return this.unsent.requests;
+  }
+  get pendingBusyMs(): number {
+    return this.unsent.busyMs;
   }
   take(): Usage {
     const u = this.unsent;

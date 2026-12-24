@@ -8,6 +8,9 @@ import { rowId, sha256Hex } from '../../board/crypto';
 import type { DayResult } from '../../board/points';
 import { DATE, endBody, finishAt, join, NOON, play, start } from './flow';
 import { Client, newSecret, World } from './world';
+import { busyMsFor } from '../../board/rules';
+import { version, type VersionEngine } from '../../shared/engine';
+import type { BoardCheck } from '../../shared/boardRun';
 
 const DAY = 86_400_000;
 const res = (points: number): DayResult => ({
@@ -489,4 +492,38 @@ test('a removal, a row lookup or a rename never brings back a deleted board; acc
   const before = w.calls.get(`day:${DATE}:veteran`) ?? 0;
   assert.equal((await c.post('/v1/leave', { secret })).body.complete, true);
   assert.equal(w.calls.get(`day:${DATE}:veteran`) ?? 0, before, 'Leave did not wake the deleted board');
+});
+
+test('the guard closes on estimated duration while the clock stands still (Workers freeze it)', async () => {
+  const w = new World(NOON);
+  // 1 GB-s a day: the board's 80% share is 6.4 s busy at 128 MB; joins stop at 3.84 s, runs at 5.44 s, reads at 6.08 s
+  w.limits = { ...w.limits, gbSeconds: 1 };
+  const real = w.versions.get(version.id) as VersionEngine;
+  // a check that reports 50,000 ticks (2 s busy at 40 us a tick) without spending them
+  const heavy: VersionEngine = {
+    ...real,
+    check: (setup) =>
+      ({
+        setup,
+        tick: 50_000,
+        done: true,
+        run: () => true,
+        result: () => ({ outcome: { winner: 1, reason: 'baseDestroyed', tick: 50_000, baseHpBp: [0, 10_000] }, finalHash: 1, ticks: 50_000, botCommands: 0, playerCommands: 0 }),
+      }) as unknown as BoardCheck,
+  };
+  w.versions.set(version.id, heavy);
+  const ac = w.core<AccountsCore>('accounts');
+  const frozen = w.now;
+  const req = { attempt: 'a', publicId: 'p', version: version.id, date: DATE, difficulty: 'veteran' as const, nonce: 1, commands: [] };
+  const out = await w.dir.verifier('a').check(req);
+  assert.ok(out.ok && out.out.ms === busyMsFor(50_000));
+  assert.equal((await ac.state()).joins, true, 'one check is not reported yet');
+  await w.dir.verifier('a').check(req);
+  await w.dir.verifier('a').check(req);
+  assert.equal(w.now, frozen, 'the clock never moved');
+  const g = await ac.state();
+  assert.deepEqual([g.joins, g.runs, g.reads], [false, false, true], `after 6 s of estimated checks`);
+  // three more: the verifier reports again once 5 s are pending
+  for (let i = 0; i < 3; i += 1) await w.dir.verifier('a').check(req);
+  assert.equal((await ac.state()).reads, false);
 });

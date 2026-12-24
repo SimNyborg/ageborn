@@ -307,3 +307,32 @@ test('the IP limit answers rateLimited past its rate', async () => {
   w.now += 60_000;
   assert.equal((await c.get('/v1/status')).status, 200);
 });
+
+test('a chunked body over the cap with no Content-Length is refused before it is read in full', async () => {
+  const w = new World(NOON);
+  const app = w.app();
+  const total = 200;
+  let pulled = 0;
+  const chunk = new TextEncoder().encode('x'.repeat(1024));
+  const body = new ReadableStream<Uint8Array>({
+    pull(ctl) {
+      pulled += 1;
+      if (pulled > total) ctl.close();
+      else ctl.enqueue(chunk);
+    },
+  });
+  const req = new Request('https://board.example/v1/me', {
+    method: 'POST',
+    headers: { Origin: ORIGIN, 'Content-Type': 'text/plain' },
+    body,
+    duplex: 'half',
+  } as RequestInit & { duplex: 'half' });
+  assert.equal(req.headers.get('content-length'), null);
+  const r = await app.fetch(req);
+  assert.equal(r.status, 413);
+  assert.equal(((await r.json()) as { error: string }).error, 'tooLarge');
+  assert.ok(pulled <= 66, `read ${pulled} of ${total} KB`);
+  // a body that is not UTF-8 is a bad request
+  const bad = await app.fetch(new Request('https://board.example/v1/me', { method: 'POST', headers: { Origin: ORIGIN, 'Content-Type': 'text/plain' }, body: new Uint8Array([0xff, 0xfe, 0x7b]) }));
+  assert.equal(bad.status, 400);
+});

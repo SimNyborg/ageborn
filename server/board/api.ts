@@ -206,6 +206,7 @@ export interface CheckOutput {
   finalHash: number;
   ticks: number;
   bellTick: number;
+  /** Estimated busy ms of the check (from the ticks simulated, `rules.ts busyMsFor`; the clock is frozen on Workers). */
   ms: number;
 }
 

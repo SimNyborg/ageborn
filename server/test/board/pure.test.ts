@@ -200,8 +200,9 @@ test('the guard: joins stop at 60% of the share, runs at 85%, reads at 95%', () 
   assert.deepEqual([at(0.86).joins, at(0.86).runs, at(0.86).reads], [false, false, true]);
   assert.deepEqual([at(0.96).joins, at(0.96).runs, at(0.96).reads], [false, false, false]);
   assert.equal(usedBp({ ...zeroUsage(), rowsWritten: 40_000 }, l), 5_000);
-  // duration: 13,000 GB-s at 128 MB is 101,562.5 s busy
-  assert.equal(usedBp({ ...zeroUsage(), busyMs: 52_000_000 }, l), 6_400);
+  // duration: 13,000 GB-s at 128 MB is 104,000 s busy; the share 83,200 s
+  assert.equal(usedBp({ ...zeroUsage(), busyMs: 52_000_000 }, l), 6_250);
+  assert.equal(usedBp({ ...zeroUsage(), busyMs: 1 }, l), 0, 'a little busy time is not rounded up to a whole GB-s');
   const ro = guardState(zeroUsage(), l, 'readonly', 0);
   assert.deepEqual([ro.joins, ro.runs, ro.reads], [false, false, true]);
   const off = guardState(zeroUsage(), l, 'off', 0);
