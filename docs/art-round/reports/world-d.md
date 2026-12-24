@@ -1641,3 +1641,180 @@ The mean goes from 3.38 to 3.47. Three things hold the scenes under 3.5:
    - the polder's far bushes;
    - the Star Fort's far broadleaves;
    - the telegraph-pole rhythm.
+
+### How the work was split
+
+- **Kit freeze** (b5bc020, merged as `orch-check` fa2da58): the kit upgrades, `art/blender/world/SCENE_GUIDE.md` (the
+  method), `art/blender/world/CLOUD_BRIEF.md` (the worker brief) and `tools/art/scene/` (render, install, preview and the
+  proof set: real framing, Lite, HUD, 1x, value and pair boards).
+- **REVIEW's six rules** (the polder's bar):
+  1. one hero sized for desktop, clear of the HUD at L/M/R;
+  2. a posterize-5 value ladder (near dark, hero strongest, far light, sky deeper above);
+  3. light and shade laid on the land;
+  4. trees by species silhouette, no ball crowns, no identical rows;
+  5. a logic pass against the audit's S1/S2;
+  6. grounds to the quay's standard.
+- **Three cloud workers** took fifteen scenes on `world56-<w>` branches. WORLD-D kept the kit and the requests, the
+  cove and Iron Valley passes, the Star Fort Coast, the four Future and Cosmic scenes below, and the Future lane edge.
+
+### WORLD-D's scenes
+
+| Scene | State | REVIEW | Last render, commit |
+|---|---|---|---|
+| Windmill Polder | passed | pass | (earlier rounds) |
+| Iron Valley | passed round 2; its nit (the receding deck rises in one line) folded in, no re-review | pass | iv11, 15dfec1 |
+| Treasure Cove | passed round 3; its two nits (a broken rock rim on the cave, the last ball bushes as creeper mats) folded in, no re-review | pass | tc21 8a6836d, tc22 4734637 |
+| Star Fort Coast | passed round 3; its nit (the curtain's merlons read as rounded pads at desktop 2x) folded in, no re-review | pass | sf21 222ada5 |
+| Spire City (Future classic) | round 1 FIX (A, B, C and three items); round 2 FIX (the pincushion, the arch); passed round 3; its optional fold-in (the near tower's lower drum a step lighter) folded in, no re-review | pass | x20 cabfcff, x25 2c1b8b3 |
+| Basalt Moon (Cosmic classic) | round 1 FIX (A, B, C and five items); round 2 FIX (the mesas, the tower, the berms and pad, the planet); round 3 sent as a full proof set | round 3 pending | x26 |
+| Skyway Metropolis | round 1 FIX (A, B, C and three items); round 2 FIX (the station hid the hero, the cars, the arcology); round 3: all four items landed, two fixes left (three needles of one build on round pads, floating tops in the haze) and a nit (pill glazing), to pass from crops | crops pending | x29 |
+| Terraformed Gardens | round 1 FIX (A, B, C and two items); round 2 FIX (the fall, the lens); round 3 sent as crops | round 3 pending | x29 |
+| The Future lane edge (`orbital_ring` ground) | deck marks (joints, drains, hatch covers) in place of tufts and pebbles; the other seven arenas re-render byte for byte | REVIEW's ground nit, with round 2 | gp56 or4, 222ada5 |
+
+### What changed, scene by scene
+
+- **Treasure Cove:**
+  - the islet is a dark basalt mass in columns: a causeway stepping down at the left, a buttress stepping down to the
+    jetty, columns fallen in the surf;
+  - a tall sea cave at the waterline with surf running in, its rim broken rock;
+  - the fort's watchtower has square merlons and an arrow slit, and the parrots circle it against the sky;
+  - ferns and creeper mats replace every ball bush.
+- **Iron Valley:**
+  - a viaduct crosses the valley and recedes into it, its deck rising in one line, the train riding on it;
+  - the terraces climb the slope with three-value roofs;
+  - a torn smog canopy with the sun behind its thinnest bank.
+- **Star Fort Coast:**
+  - the fort at twice its size on a raised headland, its plan stretched in depth so the star reads from the low camera;
+  - the frigates ride at anchor with furled sails on open water: they had sailed over the grown headland's grass;
+  - hedges as continuous bands; real gable roofs on the magazine and the cottage.
+  - Round 2 adds:
+    - a kit stone pine;
+    - stooks in loose rows;
+    - a continuous dry-stone wall;
+    - a dark bedded cliff wrapping the headland's seaward end;
+    - a track from the quay up the cliff and the glacis to the gate;
+    - outcrops breaking the slope;
+    - the headland in a cloud's shade with the fort kept in the sun;
+    - a glitter path on the sea.
+  - Round 3 (the pass): the near frigate moved clear of the right cypress at phone R; the nets hang in folds; the stone
+    pine's canopy is deeper and a little lower, so the horizon crosses it on every frame (at phone R its top had sat on
+    the horizon line). Then the pass's nit: the curtain's merlons longer and taller with wider embrasures under a thin
+    outline, so they read as square blocks.
+- **The Future (Spire City, Skyway Metropolis, Terraformed Gardens):** the audit's finding was identity: the median
+  sci-fi city.
+  - The age's own building, the ceramic spire (`future.ceramic_spire`), now makes the city: banded panels, charcoal
+    collars, decks on arms, garden crowns, skybridges at shared storeys.
+  - Spire City: its fabric lower and quieter round the arch and the twisted tower; the twisted tower rebuilt in thin
+    plates with a spiralling seam.
+  - Skyway: its arcology rebuilt with uneven terraces, cantilevers on struts, plantings spilling down the faces and a
+    glazed atrium; its needle tower has an open halo ring.
+  - Terraformed Gardens: the aqueduct is fed by pumps up its tower to a header tank, and the fall pours from a
+    spillway. The audit's S2: the fall had poured from an arch no water reached.
+  - In all three, plantings are bands and trees are kit species in place of round bushes, decorative glows are gone,
+    and the side sun is painted on.
+- **Basalt Moon:**
+  - the giant planet has no rings (they made it a hat, and they belong to Ringed Giant);
+  - it hangs clear of the horizon beside a butte, with its bands painted by latitude on its tilted axis and a night
+    side past the terminator.
+- **Round 2 of the four space scenes** (REVIEW's round 1 on 671cb25 was FIX, with three kit-level misses first):
+  - **A, ball crowns:** a new kit species for near frames, `kit.city_tree` (plane with its mottled bark, linden): one
+    crown mass with its lobes sunk behind it, so only the bumps on its rim carry the outline, and dark openings low in
+    the crown. It replaces the near trees of Spire City and Skyway and the Gardens' olive; the Gardens' own trees are
+    weeping birches with their foliage hanging from arching limbs. No pots: beds built into the deck with a coping.
+  - **B, the hero carries the strongest contrast:** Spire City's arch stands on a dusky cloud (`skies.spire`); Skyway's
+    arcology has sharp-cornered slabs with dark glazing and white rails against a white cumulus; the Gardens' aqueduct
+    is white on a hill in a cloud's shade; Basalt Moon's column tower has a hard terminator, its sunward flutes near
+    white and its far side near black.
+  - **C, stock sci-fi:** no sun discs and no bands of puffs (each sky is a painted design); no hover discs; lamps,
+    windows, landing lights and the shuttle's exhaust are warm, and the mint underglows are slate skirts.
+  - **Spire City:** the city in three districts on podiums with open air between them (the park under the arch, the
+    river mouth, a plaza), towers of their own girths with skybridges; the twisted tower a slab turning half a turn;
+    the arch broad and flattened with collars and a glazed station at its crown, and a sky tram that climbs to it; the
+    near tower a frame in mid values.
+  - **Skyway:** the arcology with a core, columns under its cantilevers, square-ended glazed slabs with rails, an atrium
+    cut through it; crowns varied; the needle's halo a glazed sky lobby; the far strip back under its byte budget.
+  - **Gardens:** the audit's first option whole: the channel leaves the hill through a portal, falls gently on piers to
+    the bridge, runs along its deck behind a parapet and spills through a notch at its left end into the lake; the
+    towers that made the goalpost are piers ending under the deck; the cake planter and the disc pagoda are gone.
+  - **Basalt Moon:** mesas with a caprock and gullies, low swells on their tops and no blocks; a lava-tube skylight in
+    place of the black column stand; the planet lower and bigger behind the far hills; a lander on legs in place of the
+    saucer; the habitats under regolith mounds with an airlock and a walkway; one shuttle descends to the pad.
+- **Round 3 of the four space scenes** (REVIEW's round 2 on 965a487 was FIX for all four):
+  - **Spire City (passed):**
+    - The pincushion is gone. Sharp tips stay on four towers only. Every other tower is on a fuller shaft and ends in a
+      roof terrace, a stepped ceramic cap or a low planted roof, and each district starts with its fat drums.
+    - The arch is about 1.5 times wider than tall, on a near-parabola whose legs splay onto stepped pedestals. The tram's
+      rail runs as a dark line along its outer edge to the crown station, and the tram climbs it, stops and comes back.
+    - The streaks have their own lengths and thicknesses. The plane tree has openings of its own sizes and long bark
+      patches.
+  - **Skyway Metropolis:**
+    - The arcology is asymmetric: its left face steps in slowly, its right face fast. It has two cantilevers on white
+      columns, an atrium slot with two bridges, and plantings spilling down the terraces.
+    - The station that hid it moved to the right edge as a near piece: a mid-grey hall with a glazed front and a canopy
+      on columns, on a guideway with pylons.
+    - The cars are car bodies (a wedge side profile, a canopy set forward, a fin, headlight and tail light) of two sizes
+      and colours, each on a skyway deck at its own height. A sky tram keeps the scene's second moving piece.
+    - The cumulus is one broad heap whose peaks fall away to the right, not a snowman.
+  - **Terraformed Gardens:**
+    - The fall leaves the channel through a notch cut in the parapet, clear of the piers. It widens from 11 to 26 lu
+      over a foam lip, in seven strands, into a foam pool with a ring of spray.
+    - The channel's water shows on desktop as a blue band with a white line along the deck.
+    - The lens became a glasshouse: a plinth, a glazed box with bars, a gabled glass roof with its ridge, and a door.
+    - The birches vary (weeping birches, lindens, poplar-like cypresses, a plane), with two strands to a curtain. The
+      pergola has box posts and beams, climbers twining up three posts and rafter runs with gaps.
+  - **Basalt Moon:**
+    - The mesas have uneven tops under a thin, broken dark caprock, V-gullies cut into their fronts with scree fans
+      below, and one splits in two over a scree saddle.
+    - The column tower is a broad rock stump: a core with tapered perimeter columns, plateau stubs on top, a talus apron
+      with fallen drums, and a hard terminator.
+    - The habitats are buried under regolith mounds with sandbag courses and windows in wells. The pad is a graded disc
+      with a band ring, scorch streaks and three lights.
+    - The planet is a gibbous with stronger bands and a night side, without the light oval.
+  - **After the round 3 captures, before sending** (x26), from my own look at desktop and phone 1x:
+    - Gardens: the birch curtains, rows of separate capsules, still read as a bead curtain at desktop. Each limb's foliage
+      is now one drape hanging from its arc, its hem ragged with strands of their own lengths, with darker streaks of
+      hanging twigs down it and the limbs' drapes at their own depths. The spray ring of twelve puffs read as a row of
+      eggs and is now one churned foam mound. The glasshouse's pale roof read as a white slab; its roof is now a ridge
+      and furrow of five glass gables with their ends to the camera (x29).
+    - Basalt Moon: the caprock, a disc with upright walls proud of the slope and lit on top, still read as a lid. It is
+      now the crest's own thin dark crust, flush with the slope, broken away in two to four places, its top
+      foreshortened. The tower's terminator cut its talus apron in two with a vertical line, the lit half white as snow;
+      the talus is now lit by its own faces.
+  - **Skyway, REVIEW's round 3** (two fixes and a nit; x27, x29):
+    - Left of the arcology three pale needles of one build hovered over their own round pads. One left district on one
+      podium with square corners and a white coping stands there now: a fat drum under a roof terrace, the district's
+      only needle and a stepped ceramic cap, each of its own girth, height and gap, with a skybridge from the drum to the
+      needle.
+    - Pale tower tops floated in the haze: the back strip's spires are one hazed value from crown to shaft, and only
+      those tall enough to stand clear of the strip's fade are drawn.
+    - The nit: the arcology's glazing is flat, square-ended bands with mullions.
+
+### Kit pieces added after the freeze (opt-in; nothing that renders today changes)
+
+- `kit.hedge`: the Star Fort's hedge band as a kit piece, with a `spill` over a terrace's edge.
+- `kit.city_tree`: a plane or a linden for a near frame (above).
+- `fauna.frigate(furled=True)`: a ship at anchor.
+- `skypaint.wisp(fray=, thin_min=)`: torn ends (before the freeze).
+- The cloud workers' requests (ac5d054):
+  - worker A: `kit.silver_birch`, `kit.olive_tree`, `kit.snow_spruce`, `kit.block_house(pal)`, `kit.mountain_range` with
+    `kit.ridge_crest`;
+  - worker B: `kit.wall_path`, `kit.crenels`, `kit.crown_tree`, `kit.hedgerow`, `kit.field_wall(pal)`, `kit.hawthorn`,
+    `kit.sarsen`, `kit.cog_hull(pal)`, `kit.scots_pine`, `kit.tunnel_portal(pal)`.
+- `future.ceramic_spire(tone0=)`: the lowest band in its own tone (Spire City's fold-in).
+
+### The lane grounds against Powder Bay's quay
+
+The coordinator's task: audit the eight lane grounds at phone 1x and desktop against Powder Bay's quay, and fix the
+ones with a tell.
+
+| Ground | Tell found | Change |
+|---|---|---|
+| tar_pits | round glossy tar pools with raised pale rims at even steps (manhole covers at phone 1x), cartoon dog bones between them | flat tar seeps of their own sizes, lobed where two run together, an oily stain round each, slow bubbles; a beast's rib cage half sunk in the largest, its spine running away from the camera and its ribs arching out of the tar, nested, two snapped and one missing; a tusk and long bones |
+| frostfang | white oval snow pills spread evenly, chevron marks stamped on the ice | drifts of their own sizes in loose groups, wind-shaped with a long tail to the lee; long wandering cracks with short branches |
+| iron_front | raised pale oval crater lids at even steps, a zigzag wire with a post every 60 lu | shell holes sunk into the mud with standing water and broken rings of thrown clods; a duckboard of two stringers and close slats (one missing, one askew); wire on stakes at their own spacing, some leaning, one snapped, sagging and broken in places |
+| neon_harbor | twenty identical rounded pillows between a mint and a pink glow line | a precast quay wall of panels of their own widths with dark joints, a steel kerb, flat rust stains running down from drain outlets, whole tyre fenders upright on their chains, a steel ladder; no glow |
+| kingsmoat | (worker B's: the cloud brief gave it `decor_kingsmoat` and `kingsmoat.webp`, and REVIEW-2 passed B's moat revetment on `world56-b`) | none here: left at the freeze, so the two branches do not collide |
+| powder_bay, orbital_ring, chrono_rift | none (chrono_rift: fissures, column stubs and fallen drums of the age's basalt, no stamped row) | re-render byte for byte |
+
+The byte proof is `S/world-d/diffs/j6_lanes.proof.txt`: kingsmoat, powder_bay, orbital_ring and chrono_rift come out
+SAME against the freeze's `grounds.py`.

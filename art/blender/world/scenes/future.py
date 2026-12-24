@@ -13,17 +13,16 @@ street lamps of different builds. Ambient: two hover discs bob, the monorail gli
 windows and lamps light up under night skies. Light appears only where the fiction needs it (windows,
 lamps, beacons); no glowing seams or rims.
 
-"Skyway Metropolis" (format 2, round 2; Rare, Time Capsule; a set with Midnight Neon): arcologies with
-flying traffic lanes under a clear sky with high clouds, crisp where Spire City is hazy. Back: terraced
-arcologies in the haze. Far: tall white towers with window bands, roof gardens and sign panels (no
-text), glazed skyways between them. Mid: a plaza terrace with planters and trees, holo kiosks, lamps
-and an elevated maglev guideway on pylons. Ambient: two streams of flying cars cross in opposite
-directions (`path`), a maglev glides along its guideway, a kiosk's holo flickers; windows, sign panels,
-kiosks and lamps light up under night skies. World wave D (T-R3, T-R5): the towers a step under white and the plaza
-a mid grey (white is the frames', the parapet's and the skyways': the city is not white on white behind the white
-robots), planters of different sizes at uneven spacing with one big tree in the foreground, the guideway's pylons
-uneven, podiums of different sizes with gaps, fewer lamps of two heights; the guideway's glow strip, the kiosks' and
-the ring crowns' glowing bands are dark.
+"Skyway Metropolis" (format 2, round 2; Rare, Time Capsule; a set with Midnight Neon): an arcology city with flying
+traffic under a clear sky with high clouds, crisp where Spire City is hazy. Back: the age's spires as hazed silhouettes.
+Far (job 6, round 3): the great arcology right of the player's base, an asymmetric terraced mass (a sheer left flank with
+two cantilevers on columns, a right flank stepping back hard, glazed slab bands with rails, planting hanging over the
+edges, a dark atrium cut with bridges, the lifts' core behind) against a big cumulus; a skyway deck leaving its flank and
+threading the cluster of ceramic spires (crowns of their own: roof gardens, needles, a coronet; a glazed sky lobby on
+the needle); a park between them. Mid: a plaza terrace with planters and beds, a plane and cypresses, lamps, the maglev
+station right of the arcology (a mid-grey hall with a glazed front, a canopy on columns) and its guideway running to
+the right edge. Ambient: a big car runs along the skyway deck, a small one crosses higher up, the maglev glides out;
+windows and lamps light up under night skies. Lamps warm; no glowing bands.
 
 Palette (PLAN 2b): white #E8EAF0, charcoal #23262E, mint accents (hue 160, outside the team bands);
 glass stays a pale grey-teal; three mint sign panels are small accents.
@@ -44,7 +43,7 @@ import random
 
 from ageborn_art.geometry import Geo
 
-from world.scenes import fauna, kit
+from world.scenes import fauna, kit, skies
 from world.scenes.common import PaintedProp, Prop, Scene, box, cyl, mixc, rock
 from world.scenes.kit import Parts
 
@@ -55,18 +54,34 @@ SC = dict(
     mint=0x3AF0B4, magenta=0xF03AA8, lilac=0x9A8AB0, lilac_dk=0x7A6E94, plaza=0xA8A4B4, plaza_dk=0x8A8698, tree=0x5E7A66, tree_dk=0x4C6656,
     trunk=0x5A5260, water=0x9AAAB4, glass_lt=0xAEC2CA,
 )
-SC_SKY = {"top": "#5C5E8E", "bottom": "#C9B6CF", "horizon": "#E2D2DC", "cloudTint": "#E8DCE8", "celestial": "sun",
-          "sunAt": [240, -520, 34], "clouds": 0.6}
+SC_SKY = {"top": "#5C5E8E", "bottom": "#C9B6CF", "horizon": "#E2D2DC", "cloudTint": "#E8DCE8", "celestial": "none",
+          "sunAt": [240, -520, 34], "clouds": 0.0}           # (job 6, the review: a bare sun disc and a band of puffs; skies.spire)
 SC_FAR_E = math.radians(8.0)
 SC_MID_E = math.radians(12.0)
 # (job 5, T-R3: the arch stands over the gap where the city parts, the left half's landmark against the sky)
-SC_ARCH = (366.0, 604.0, 520.0, 30.0, 214.0)   # x0, x1, y, foot z, apex z (far; off-centre over the park gap)
-SC_DISCS = ((180.0, 430.0, 150.0, 18.0), (980.0, 470.0, 104.0, 15.0))   # the two moving hover platforms (far): x, y, z, r
+SC_ARCH = (362.0, 608.0, 520.0, 60.0, 226.0)   # x0, x1, y, foot z, apex z (far; off-centre over the park gap; round 3:
+                                               # span 246, rise 166, about 1.5 to 1, springing from pedestals)
 SC_RAIL = (52.0, 410.0)                        # the monorail beam: top z, depth (far: job 5 moved it to the city's foot)
 # the skyline's height profile (job 5, T-R3): downtown left of the arch, the city parts at the park and at the river
 # mouth, a lower mid district, the twisted tower's district on the right
 SC_PARK = (372.0, 618.0)
 SC_MOUTH = (996.0, 1084.0)
+
+
+def _sc_arch_at(u):
+    """(round 2) The arch's centre line at u in -1..1 and its tube's radius there: a near-parabola whose legs splay out to
+    their footings (about 72 degrees at the feet), thicker toward them."""
+    ax0, ax1, ay, az0, aapex = SC_ARCH
+    xm, half = (ax0 + ax1) / 2, (ax1 - ax0) / 2
+    return xm + half * u, az0 + (aapex - az0) * max(0.0, 1.0 - abs(u) ** 2.2), 9.5 * (1.0 + 0.5 * abs(u) ** 1.5)
+
+
+def _sc_arch_out(u, gap):
+    """A point `gap` lu outside the arch's tube at u (along the centre line's outward normal), in x and z."""
+    x, z, w = _sc_arch_at(u)
+    (xa, za, _), (xb, zb, _) = _sc_arch_at(u - 0.01), _sc_arch_at(u + 0.01)
+    L = math.hypot(xb - xa, zb - za)
+    return x - (zb - za) / L * (w + gap), z + (xb - xa) / L * (w + gap)
 
 
 def sc_profile(x):
@@ -82,7 +97,8 @@ def sc_profile(x):
 # world wave D: the city's slate glass and dark glass (desaturated, hue 215-225, saturation under 0.3), the white
 # frames, a darker plaza and the quay; window light a pale mint white (the age's one light colour)
 SD = dict(slate=0x535B6C, slate_dk=0x3C424F, slate_lt=0x6E7586, glass=0x56637A, glass_dk=0x3A4352, glass_sky=0x7A879C,
-          frame=0xD2D5DE, frame2=0xB4B8C4, plaza=0x787488, plaza_dk=0x5E5A6E, quay=0x2C3039, lamp=0xDDF6EC, roof=0x474D5A)
+          frame=0xD2D5DE, frame2=0xB4B8C4, plaza=0x787488, plaza_dk=0x5E5A6E, quay=0x2C3039, lamp=0xFFF0D8, roof=0x474D5A)
+# (job 6, the review: teal glow is stock sci-fi) the lamps warm white
 
 
 def needle(pt, x, y, z, h, r, kind="rings", seed=0):
@@ -112,6 +128,113 @@ def needle(pt, x, y, z, h, r, kind="rings", seed=0):
             gw2.slab([(fx - r * 0.9, z), (fx + r * 0.2, z), (fx - r * 0.1, z + h * 0.34)], fy, r * 0.22, rot=(0, 0, a + 90), origin=(fx, fy, 0))
         box(gd, (x, y - r * 0.8, z + h * 0.42), (r * 0.16, 0.5, h * 0.24), p=4, cuts=1)
     return (x, y, z + h)
+
+
+def ceramic_spire(pt, x, y, z, h, r, tones, collar, bevel, collars=(0.3, 0.55, 0.76), decks=(), top="needle", garden=None, seed=0,
+                  windows=None, deck_c=None, taper=1.0, tone0=None):
+    """(job 6, the audit: the median sci-fi city, grey boxes of a few sizes) the Future's own building, the age's base
+    grown into a city: an engineered ceramic spire with a concave taper, its panels in two tones banded between its
+    storeys, charcoal collars with a lit upper bevel at the storeys, disc decks cantilevered on arms from some collars
+    (a garden on some), and a needle, a crown of fins or a roof garden at its top. `decks` [(collar index, side -1/1,
+    radius, garden)]; `taper` under 1 keeps more of its girth up the shaft (a drum, a pavilion); `tone0` (opt-in) gives
+    the lowest band its own tone. Returns (the collars' heights, the top point)."""
+    rnd = random.Random(seed)
+    cut = 1.0 if top == "needle" else 0.84
+    prof_f = [(1.0, 0.0), (0.94, 0.12), (0.8, 0.35), (0.6, 0.6), (0.4, 0.8), (0.24, 0.92), (0.12, 0.98), (0.0, 1.0)]
+
+    def R(f):
+        for (ra, fa), (rb, fb) in zip(prof_f, prof_f[1:]):
+            if fa <= f <= fb:
+                return r * (1.0 - (1.0 - (ra + (rb - ra) * (f - fa) / max(1e-6, fb - fa))) * taper)
+        return r * (1.0 - taper)
+    marks = [0.0] + [f for f in collars if f < cut - 0.04] + [cut]
+    for k, (fa, fb) in enumerate(zip(marks, marks[1:])):   # the shaft in bands of two tones, storey by storey
+        prof = [(0.01, 0.0), (R(fa), 0.0)]
+        for (rr, ff) in prof_f:
+            if fa < ff < fb:
+                prof.append((R(ff), (ff - fa) * h))
+        prof += [(max(0.01, R(fb)), (fb - fa) * h), (0.01, (fb - fa) * h)]
+        tone = tone0 if (k == 0 and tone0 is not None) else tones[k % 2]
+        pt.g(tone, finish="gloss", outline=0.3).lathe(prof, (x, y, z + fa * h), (x, y, z + fb * h), segs=20)
+    gc, gbv = pt.g(collar, outline=0.3), pt.g(bevel, outline=0.0, highlight=False)
+    zc = []
+    for f in marks[1:-1]:
+        rr = R(f) * 1.08 + 0.8
+        cyl(gc, (x, y, z + f * h - 1.4), (x, y, z + f * h + 1.4), rr, bevel=0.4, segs=20)
+        cyl(gbv, (x, y, z + f * h + 1.2), (x, y, z + f * h + 1.9), rr * 0.97, bevel=0.2, segs=20)
+        zc.append(z + f * h)
+    gd = pt.g(deck_c if deck_c is not None else bevel, finish="gloss", outline=0.3)
+    for (ci, side, dr, gdn) in decks:                     # cantilevered decks, a garden on some
+        if ci >= len(zc):
+            continue
+        f = marks[1 + ci]
+        rnd.uniform(52, 72)                               # (the old arm's angle draw, so the windows keep their places)
+        # (job 6, the review: a disc on an arm read as a saucer stuck to the tower) a deck is a slab with a rail: a
+        # rectangular terrace cantilevered off the shaft at the collar, a diagonal bracket under its outer end, a
+        # rail along its edge with a post at the end, a planted bed along the rail on some
+        r0, L = R(f) * 0.85, dr * 1.5
+        xi, xo = x + side * r0, x + side * (R(f) + L)
+        dz = zc[ci] - 0.6
+        box(gd, ((xi + xo) / 2, y - dr * 0.1, dz), (abs(xo - xi) / 2, dr * 0.42, 0.9), p=30, cuts=1)
+        gc.capsule((x + side * R(f) * 0.8, y - dr * 0.1, dz - L * 0.55), (xo - side * 1.2, y - dr * 0.1, dz - 0.8), 0.7, 0.55)
+        gc.capsule((xi, y - dr * 0.5, dz + 2.6), (xo, y - dr * 0.5, dz + 2.6), 0.35)
+        gc.capsule((xo, y - dr * 0.5, dz + 0.8), (xo, y - dr * 0.5, dz + 2.6), 0.35)
+        if gdn and garden is not None:
+            kit.hedge(pt.g(garden, outline=0.3), None, min(xi, xo) + 1.0, max(xi, xo) - 1.0, y + dr * 0.1, lambda x_, y_, dz=dz: dz + 0.9, h=2.6,
+                      seed=seed * 7 + ci, depth=dr * 0.5, tall=False)
+    if windows is not None:                               # a few dark slits on the face, storey by storey
+        gw = pt.g(windows, outline=0.0, highlight=False)
+        for f in marks[1:-1]:
+            for j in range(rnd.randint(1, 3)):
+                ff = f + rnd.uniform(0.04, 0.12)
+                if ff > cut - 0.06:
+                    continue
+                aa = math.radians(-90 + rnd.uniform(-38, 38))
+                rr = R(ff) * 0.98
+                box(gw, (x + math.cos(aa) * rr, y + math.sin(aa) * rr - 0.3, z + ff * h), (0.9, 0.4, h * 0.035), p=8, cuts=1)
+    zt = z + cut * h
+    if top == "crown":                                    # a crown of fins round a flat top
+        gf = pt.g(tones[0], finish="gloss", outline=0.3)
+        rt = R(cut)
+        # (job 6: tall thin fins read as a fork's prongs) short petals flaring outward, a coronet round the top
+        for k in range(6):
+            a = math.radians(-90 + (k - 2.5) * 30)
+            fx, fy = x + math.cos(a) * rt * 0.9, y + math.sin(a) * rt * 0.6
+            gf.slab([(fx - 1.0, zt - 2), (fx + 1.0, zt - 2), (fx + 2.4, zt + h * 0.06), (fx, zt + h * 0.075), (fx - 2.4, zt + h * 0.06)], fy, 1.4,
+                    rot=(0, 0, math.degrees(a) + 90), origin=(fx, fy, 0))
+        zt += h * 0.075
+    elif top == "garden":                                 # a roof garden: a lit coping round a green crown
+        rt = R(cut)
+        cyl(gbv, (x, y, zt - 0.4), (x, y, zt + 1.2), rt * 1.12, bevel=0.3, segs=20)
+        if garden is not None:
+            # (round 3: a big green dome on a drum read as a jar's lid) a low planted roof: a ragged bed inside the coping and
+            # a few shrubs of their own sizes standing out of it
+            gg_ = pt.g(garden, outline=0.3)
+            rock(gg_, (x, y, zt + 1.4), (rt * 0.92, rt * 0.72, max(1.2, rt * 0.16)), seed=seed * 11, jag=0.3, p=2.2)
+            rg_ = random.Random(seed * 13 + 5)
+            for j in range(2 if rt < 14 else 3):
+                ax_ = rg_.uniform(-0.6, 0.6) * rt
+                sz_ = rt * rg_.uniform(0.16, 0.26)
+                rock(gg_, (x + ax_, y - rt * 0.2, zt + 1.6 + sz_ * 0.7), (sz_, sz_ * 0.8, sz_ * 0.9), seed=seed * 17 + j, jag=0.3, p=2.0)
+        zt += max(2.0, rt * 0.3)
+    elif top == "terrace":                                # (round 2) a flat roof terrace: a lit coping, a small glazed pavilion
+        rt = R(cut)
+        cyl(gbv, (x, y, zt - 0.4), (x, y, zt + 1.2), rt * 1.07, bevel=0.3, segs=20)
+        box(pt.g(windows if windows is not None else collar, finish="gloss", outline=0.3), (x + rt * 0.22, y, zt + 3.4), (rt * 0.4, rt * 0.32, 2.4),
+            p=10, cuts=1)
+        box(gbv, (x + rt * 0.22, y, zt + 6.0), (rt * 0.44, rt * 0.36, 0.4), p=10, cuts=1)
+        zt += 6.4
+    elif top == "stepped":                                # (round 2) a stepped ceramic cap: two drums, each smaller, a lid
+        rt = R(cut)
+        cyl(pt.g(tones[0], finish="gloss", outline=0.3), (x, y, zt - 0.2), (x, y, zt + h * 0.045), rt * 0.8, bevel=0.4, segs=20)
+        cyl(gc, (x, y, zt + h * 0.045), (x, y, zt + h * 0.045 + 1.4), rt * 0.84, bevel=0.3, segs=20)
+        cyl(pt.g(tones[1], finish="gloss", outline=0.3), (x, y, zt + h * 0.045 + 1.4), (x, y, zt + h * 0.085), rt * 0.54, bevel=0.4, segs=20)
+        cyl(gbv, (x, y, zt + h * 0.085), (x, y, zt + h * 0.085 + 0.8), rt * 0.58, bevel=0.2, segs=20)
+        zt += h * 0.085 + 0.8
+    else:
+        gc.capsule((x, y, zt - 1.0), (x, y, zt + h * 0.06), 0.5, 0.3)  # the needle's mast
+        zt += h * 0.06
+    return zc, (x, y, zt)
 
 
 def glass_tower(pt, x, y, z, w, d, h, body, fin=None, crown=None, setback=0.0, yaw=0.0, bands=None, haze=None):
@@ -177,11 +300,21 @@ def sc_back(st, P):
         c = hz(rnd.choice((SD["slate_lt"], SD["glass_sky"], SD["slate"])), rnd.uniform(0.34, 0.44))
         box(pt.g(c, outline=0.0), (x + w / 2, 1480, h / 2), (w / 2, 30, h / 2), p=6, cuts=2, taper=(1.0, rnd.uniform(0.8, 1.0)))
         x += w + rnd.uniform(-6, 18)
-    # the twisted tower: stacked slabs, each turned a little more (the right half's landmark, crisper since job 5)
-    gt = [pt.g(hz(SD["slate_lt"], 0.3), outline=0.0), pt.g(hz(SD["glass_sky"], 0.3), outline=0.0)]
-    for k in range(24):
-        box(gt[(k // 3) % 2], (1110, 1420, 10 + k * 10), (28 - k * 0.55, 20 - k * 0.3, 6.0), p=6, cuts=1, rot=(0, 0, k * 3.8))
-    pt.g(hz(SD["frame"], 0.3), outline=0.0).lathe([(0.01, 0), (8, 0), (2, 46), (0.01, 70)], (1110, 1420, 246), (1110, 1420, 316), segs=10)
+    # the twisted tower: stacked floor plates, each turned a little more (the right half's landmark, crisper since job 5)
+    # (job 6, the review: plates on a near-square plan tapering to a point read as the Transamerica Pyramid, the twist
+    # hidden) a long slab plan turning half a turn up the shaft, its outline swelling and narrowing twice as the broad
+    # face comes round, no taper to a point; garden balconies at its leading corner follow the helix up
+    gt = pt.g(hz(SD["slate_lt"], 0.3), outline=0.0)
+    gg_ = pt.g(hz(SC["tree"], 0.3), outline=0.0)
+    for k in range(44):
+        a_ = k * 180.0 / 43
+        wx, wy, zc = 34 - k * 0.12, 11 - k * 0.04, 10 + k * 5.6
+        box(gt, (1110, 1420, zc), (wx, wy, 3.0), p=10, cuts=1, rot=(0, 0, a_))
+        if k % 3 == 1:
+            ra = math.radians(a_ + 180 + math.degrees(math.atan2(wy, wx)))
+            dc = math.hypot(wx, wy)
+            rock(gg_, (1110 + math.cos(ra) * dc, 1420 + math.sin(ra) * dc, zc + 2.4), (4.0, 3.0, 2.2), seed=500 + k, jag=0.25, p=2.2)
+    pt.g(hz(SD["frame"], 0.3), outline=0.0).lathe([(0.01, 0), (7, 0), (2, 30), (0.01, 44)], (1110, 1420, 256), (1110, 1420, 300), segs=10)
     pt.flush(st)
 
 
@@ -191,83 +324,146 @@ def sc_far(st, P):
     hz = lambda c, t: mixc(c, P["skyBottom"], t)  # noqa: E731
     # 1. the city floor: slate decks, the canal with a dark quay edge (no glowing edge)
     box(pt.g(SD["plaza_dk"], outline=0.0), (600, 600, 12), (1100, 260, 12), p=6, cuts=2)
+    kit.Ground(pt.g(SD["plaza_dk"], outline=0.0))         # (job 6: what the park's trees stand on, for the lint)
     box(pt.g(SC["water"], finish="gloss", outline=0.0), (600, 360, 18), (1100, 22, 2), p=6, cuts=2)
     box(pt.g(SD["quay"], outline=0.0), (600, 337.4, 19.4), (1100, 0.8, 1.6), p=4, cuts=1)
-    # 2. three rows of towers in value steps. Job 5 (T-R3): the rows follow the city's profile (`sc_profile`):
-    # downtown rises left of the arch, the city parts at the park (x 372-618) and the river mouth (x 996-1084), where
-    # only a few low blocks of the back row stand, the mid district runs lower, the right district rises again
+    # 2. (job 6, the audit: the median sci-fi city, a field of grey rounded boxes with no idea of its own) the city
+    # grown from the age's own building, the Spire: ceramic spires of their own heights and girths, banded panels, dark
+    # collars at their storeys, decks cantilevered on arms with gardens on some, needles, crowns of fins and roof
+    # gardens at their tops, skybridges between neighbours at a shared storey; three rows in value steps along the
+    # city's profile (`sc_profile`: downtown left of the arch, parted at the park and the river mouth, the right
+    # district rising again), the front row low and quiet (squat pavilions), so the white robots read in front
     lights = []
-    rows = ((790, 0.30, (SD["slate_lt"], SD["glass_sky"]), (60, 150), None),
-            (660, 0.13, (SD["slate"], SD["glass"]), (50, 120), SD["frame2"]),
-            (540, 0.03, (SD["slate_dk"], SD["glass_dk"]), (30, 76), None))
-    for ri, (y, haze, cols, (h0, h1), fin) in enumerate(rows):
-        x = -260.0 + ri * 17
-        while x < 1470:
-            # (job 5: wider towers with room between them in the middle row, so the rows read as buildings, not
-            # as a wall of pills)
-            w = rnd.uniform(36, 72) if ri == 1 else rnd.uniform(28, 58)
-            cx = x + w / 2
-            k = sc_profile(cx)
-            if k <= 0.0 and ri:
-                x += w + rnd.uniform(4, 12)
-                continue
-            h = rnd.uniform(h0, h1) * (k if k > 0 else 0.3)
-            body = hz(rnd.choice(cols), haze)
-            ck = rnd.random()
-            # (job 5: fewer domed and ringed caps, which read as a field of pills; flat roofs, slanted crowns and
-            # setbacks give the skyline its edges)
-            crown = (("ring", hz(SD["frame"], haze)) if ck < 0.07 else ("dome", hz(SD["frame2"], haze)) if ck < 0.12 else
-                     ("garden", hz(SD["frame2"], haze)) if ck < 0.22 else ("slant", hz(SD["roof"], haze)) if ck < 0.3 else
-                     ("box", hz(SD["roof"], haze)) if ck < 0.62 else None)
-            top = glass_tower(pt, cx, y, 24, w, 30, h, body, fin=hz(fin, haze) if fin else None, crown=crown,
-                              setback=rnd.choice((0.0, 0.0, 0.22, 0.3)), yaw=rnd.choice((-8, 0, 8)),
-                              bands=(hz(SD["glass_sky"], haze), rnd.uniform(14, 20)) if ri and rnd.random() < 0.6 else None)
-            if ri == 2 and rnd.random() < 0.45:
-                lights.append((cx, y - 16, 24 + h * 0.6))
-            x += w + (rnd.uniform(10, 30) if ri == 1 else rnd.uniform(3, 14))
-    # three white sky bridges at different heights (the city's white lifted clear of the robots' band)
-    gsb = pt.g(hz(SD["frame"], 0.12), finish="gloss", outline=0.3)
-    for (xa, xb, yy, z) in ((90, 170, 650, 104), (700, 790, 660, 92), (1150, 1250, 650, 118)):
-        gsb.capsule((xa, yy, z), (xb, yy, z), 3.0)
+    # (job 6, the audit: "the rest lower and quieter" round the landmarks) the back rows lower, hazier, plainer: one or
+    # two collars, few decks, mostly garden tops
+    # (job 6, the review's first round: dozens of near-identical small cones at near-even spacing, chess pawns) fewer
+    # towers of their own girths, grouped into districts with gaps between them (open air over a plaza, the park, the
+    # river mouth), the front row low podium drums under roof gardens, not pawns
+    # (job 6, the review's second look: still a field of small cones at near-even steps, a bead row across the skyline)
+    # the city in three districts, each a cluster round its landmark spire: towers of their own girths (fat drums beside
+    # slender needles, girth not tied to height) and heights (tallest near the cluster's middle), packed close with
+    # skybridges between neighbours, their feet hidden by a long low podium block; open air between the districts over
+    # the park, the river mouth and a plaza. Two haze steps: each cluster's back towers hazier, its front ones clearer.
+    districts = ((-262.0, 330.0, 150.0, 1.0, 7, 5), (640.0, 976.0, 830.0, 0.6, 4, 3), (1104.0, 1480.0, 1250.0, 0.86, 6, 4))
+    rows = ((790, 0.40, (0x9AA0B2, 0x8A90A2)), (660, 0.22, (0x8C92A4, 0x7A8094)))
+    for di, (xa, xb, xp, kp, n_mid, n_back) in enumerate(districts):
+        for ri, (y, haze, tones) in enumerate(rows):
+            n, placed, tries = (n_back if ri == 0 else n_mid), [], 0
+            # (the review's second look: most towers ended in the same sharp cone, a pincushion of needles at 1x) each row
+            # starts with its fat drums (two in the front row, one behind), then towers of their own girths
+            n_fat = 2 if ri == 1 else 1
+            while len(placed) < n and tries < 300:
+                tries += 1
+                if len(placed) < n_fat:
+                    r_ = rnd.uniform(23, 31)
+                else:
+                    r_ = (rnd.uniform(9, 13), rnd.uniform(13, 20), rnd.uniform(22, 30))[rnd.choices((0, 1, 2), (0.3, 0.5, 0.2))[0]]
+                cx = rnd.uniform(xa + r_, xb - r_)
+                if any(abs(cx - px) < r_ + pr + 5 for (px, pr) in placed):
+                    continue
+                placed.append((cx, r_))
+            placed.sort()
+            tn = (hz(tones[0], haze), hz(tones[1], haze))
+            col, bev = hz(SD["slate_dk"], haze), hz(SD["frame2"], haze)
+            specs = []
+            for (cx, r_) in placed:
+                bell = math.exp(-((cx - xp) / ((xb - xa) * 0.4)) ** 2)
+                h = (54 + 150 * bell) * kp * rnd.uniform(0.62, 1.12) * (1.12 if ri == 0 else 1.0)
+                if r_ > 21:                                # a fat drum stays low: a pavilion, a garden on its roof
+                    h = min(h, rnd.uniform(56, 96))
+                specs.append([cx, r_, h])
+            # sharp tips only on the tallest: one in the front row downtown and one in the right district (the mid
+            # district's tip is its landmark spire's needle, and downtown's crown spire is the other); the rest roof
+            # gardens, flat roof terraces and stepped ceramic caps on fuller shafts
+            n_tip = (0 if di == 1 else 1) if ri == 1 else 0
+            slim = [i for i in range(len(specs)) if specs[i][1] <= 21]
+            tips = set(sorted(slim, key=lambda i: -specs[i][2])[:n_tip])
+            prev = None
+            for i, (cx, r_, h) in enumerate(specs):
+                if i in tips:
+                    kind, taper, h = "needle", rnd.uniform(0.8, 1.0), h * 1.12
+                elif r_ > 21:
+                    kind, taper = "garden", rnd.uniform(0.12, 0.3)
+                else:
+                    kind, taper = rnd.choice(("terrace", "stepped", "garden", "terrace", "stepped")), rnd.uniform(0.22, 0.5)
+                nc = 1 if h < 90 else 2 if h < 170 else 3
+                cs = tuple(sorted(rnd.uniform(0.22, 0.82) for _ in range(nc)))
+                decks = tuple((j, rnd.choice((-1, 1)), rnd.uniform(6, 10), rnd.random() < 0.5) for j in range(nc) if rnd.random() < 0.12)
+                zc, tip = ceramic_spire(pt, cx, y, 24, h, r_, tn, col, bev, collars=cs, decks=decks, top=kind, garden=hz(SC["tree"], haze),
+                                        seed=700 + ri * 100 + int(cx), windows=hz(SD["glass_dk"], haze) if ri else None, deck_c=bev, taper=taper)
+                if prev is not None and zc and prev[1] and cx - prev[0] < prev[2] + r_ + 64 and rnd.random() < 0.6:
+                    zb = min(zc[0], prev[1][0])            # a skybridge at a storey the two share
+                    pt.g(hz(SD["frame"], haze), finish="gloss", outline=0.3).capsule((prev[0] + prev[2] * 0.6, y, zb + 1.0), (cx - r_ * 0.6, y, zb + 1.0),
+                                                                                    1.7)
+                if ri == 1 and rnd.random() < 0.5:
+                    lights.append((cx, y - r_ * 0.8, 24 + h * 0.4))
+                prev = (cx, zc, r_)
+        # the district's podium: a long low block in front of its towers' feet, a dark glazed storey, a planted roof edge
+        gpd = pt.g(hz(0x7E8496, 0.06), outline=0.4)
+        box(gpd, ((xa + xb) / 2, 600, 24 + 8), ((xb - xa) / 2 - 8, 26, 8), p=30, cuts=1)
+        box(pt.g(hz(SD["glass_dk"], 0.06), finish="gloss", outline=0.0), ((xa + xb) / 2, 573.4, 24 + 7), ((xb - xa) / 2 - 12, 0.4, 3.2), p=30, cuts=1)
+        box(pt.g(hz(SD["frame"], 0.06), outline=0.3), ((xa + xb) / 2, 574, 24 + 16.4), ((xb - xa) / 2 - 7, 1.4, 0.7), p=30, cuts=1)
+        kit.hedge(pt.g(hz(SC["tree"], 0.06), outline=0.3), None, xa + 14, xb - 14, 580, lambda x_, y_: 24 + 16.8, h=4.0, seed=760 + di, depth=6.0,
+                  gate=True, tall=False)
     # the park in the gap (job 5: the whole gap, under the arch): round trees of different sizes in clumps, a lawn
     # and a pond's edge by the canal, so the gap reads as a park, not as a hole in the city
     gt, gt2 = pt.g(SC["tree"], outline=0.4), pt.g(SC["tree_dk"], outline=0.4)
     pt.g(mixc(SC["tree_dk"], SD["plaza_dk"], 0.4), outline=0.0).blob((495, 470, 24.6), (122, 72, 1.4), p=2.6, cuts=2)
+    gtk = pt.g(SC["trunk"], outline=0.2)
     for k, (x, y, r) in enumerate(((386, 520, 13), (404, 486, 9), (440, 540, 15), (470, 470, 8), (548, 520, 11), (566, 486, 14),
                                    (600, 540, 10), (512, 560, 7))):
-        kit.round_bush(gt if k % 2 else gt2, x, y, r, seed=900 + k, z=26)
+        # (job 6, rule 4: round balls in the park) park trees of their own species and heights
+        kit.tree(gtk, gt if k % 2 else gt2, gt2 if k % 2 else gt, x, y, 26, r * 2.6, preset=("plane", "linden", "broadleaf")[k % 3], seed=900 + k)
     kit.cypress(gt2, pt.g(SC["trunk"], outline=0.3), 494, 500, 46, 6, seed=917, z=26)
     # 3. the sky arch (off-centre, over the canal) without its glowing seam
+    # (job 6, the review: a thin white parabola with window dashes read as St. Louis's arch, with no job) the sky-tram
+    # arch: a broad, flattened arch of the city's ceramic, thick enough to carry, ringed by charcoal collars like the
+    # towers', the tram's dark rail along its back, and a glazed station at its crown where the tram stops over the park
+    # (the review's second look: an upside-down U on straight parallel legs, a croquet hoop at 1x) wider than tall (its
+    # span 1.4 times its height), the legs splayed and planted in stepped footings on the park's podium; the tram's rail
+    # a dark line along its outer edge
     ax0, ax1, ay, az0, aapex = SC_ARCH
-    g = pt.g(SD["frame"], finish="gloss", outline=0.4)
-    xm, half = (ax0 + ax1) / 2, (ax1 - ax0) / 2
-    pts = []
-    for k in range(41):
-        xx = ax0 + (ax1 - ax0) * k / 40
-        u = (xx - xm) / half
-        pts.append((xx, az0 + (aapex - az0) * (1 - u * u)))
+    g = pt.g(SD["frame"], finish="gloss", outline=0.45)
+    gcl = pt.g(SD["slate_dk"], outline=0.3)
+    xm = (ax0 + ax1) / 2
+    pts = [_sc_arch_at(-1.0 + 2.0 * k / 40)[:2] for k in range(41)]
     for k, ((xa, za), (xb, zb)) in enumerate(zip(pts, pts[1:])):
-        w = 6.0 * (1.0 + 0.4 * abs(2 * k / 40 - 1))
+        w = _sc_arch_at(-1.0 + 2.0 * (k + 0.5) / 40)[2]
         g.capsule((xa, ay, za), (xb, ay, zb), w, w)
-    gd = pt.g(SD["slate_dk"], outline=0.0)
-    for k in range(3, 38, 5):
+    for k in (4, 9, 14, 26, 31, 36):                     # the collars, as on the towers
         (xa, za), (xb, zb) = pts[k], pts[k + 1]
-        gd.capsule((xa, ay - 6.4, za), (xb, ay - 6.4, zb), 1.2, 1.2)
-    st.amb("blink", "bd.light", (xm, ay, aapex + 8), "far", period=2200, tint=0xF6C6E4)
-    # 4. three needle spires of different builds, with aviation beacons (job 5: the crown spire downtown is the
-    # city's tallest, the rings spire stands in the lower mid district, the fins spire by the twisted tower)
-    for k, (x, y, h, r, kind) in enumerate(((252, 470, 262, 19, "crown"), (800, 500, 156, 14, "rings"), (1296, 480, 204, 16, "fins"))):
-        tip = needle(pt, x, y, 24, h, r, kind=kind, seed=10 + k)
+        ang = math.atan2(zb - za, xb - xa)
+        w = _sc_arch_at(-1.0 + 2.0 * (k + 0.5) / 40)[2] * 1.12
+        cyl(gcl, ((xa + xb) / 2 - math.cos(ang) * 1.4, ay, (za + zb) / 2 - math.sin(ang) * 1.4), ((xa + xb) / 2 + math.cos(ang) * 1.4, ay,
+            (za + zb) / 2 + math.sin(ang) * 1.4), w, bevel=0.4, segs=16)
+    grl_ = pt.g(SD["quay"], outline=0.0)                  # the tram's rail along its outer edge, in front of the tube
+    rail = [_sc_arch_out(-0.97 + 1.94 * k / 40, 1.0) for k in range(41)]
+    for (xa, za), (xb, zb) in zip(rail, rail[1:]):
+        grl_.capsule((xa, ay - 4.0, za), (xb, ay - 4.0, zb), 2.0)
+    # the footings: stepped pedestals from the park's floor to the springing, tall enough to show over the monorail
+    gft, gft2 = pt.g(SD["frame2"], outline=0.4), pt.g(SD["slate_lt"], outline=0.4)
+    for fx_ in (ax0, ax1):
+        box(gft2, (fx_, ay, 24 + 10.0), (23, 18, 10.0), p=30, cuts=1)
+        box(gft, (fx_, ay, 44 + 8.0), (17, 14, 8.0), p=30, cuts=1)
+        box(gcl, (fx_, ay, 44.4), (17.6, 14.6, 0.8), p=30, cuts=1)
+    gst_ = pt.g(SD["glass_dk"], finish="gloss", outline=0.45)
+    box(gst_, (xm, ay, aapex + 10.0), (24, 9, 6.0), p=8, cuts=1)                         # the crown station
+    box(pt.g(SD["frame"], outline=0.4), (xm, ay, aapex + 16.8), (26, 10, 1.2), p=10, cuts=1)
+    for dx in (-16, -6, 4, 14):
+        box(pt.g(SD["frame"], outline=0.0), (xm + dx, ay - 9.2, aapex + 10.0), (0.6, 0.4, 5.4), p=4, cuts=1)
+    st.light((xm, ay - 10, aapex + 10), 4)
+    st.amb("blink", "bd.light", (xm, ay, aapex + 20), "far", period=2200, tint=0xF6C6E4)
+    st.mark("sky arch", "landmark", (ax0 - 12, ay - 12, az0), (ax1 + 12, ay + 12, aapex + 22))   # (job 6: the HUD fit guard)
+    # 4. the three landmark spires (job 6: in the city's own build, the tallest of it): the crown spire downtown, the
+    # decked spire in the lower mid district, the garden spire by the twisted tower; aviation beacons on their tips
+    for k, (x, y, h, r, kind, cs, dk) in enumerate(((252, 470, 262, 22, "crown", (0.24, 0.46, 0.66, 0.8), ((1, -1, 14, True), (2, 1, 11, False))),
+                                                   (800, 500, 132, 17, "needle", (0.3, 0.56, 0.74), ((0, 1, 12, True), (1, -1, 9, False))),
+                                                   (1296, 480, 156, 19, "garden", (0.28, 0.5, 0.7), ((1, -1, 12, True),)))):
+        _, tip = ceramic_spire(pt, x, y, 24, h, r, (SD["frame2"], 0xA8ADBC), SD["slate_dk"], SD["frame"], collars=cs, decks=dk, top=kind,
+                               garden=SC["tree"], seed=10 + k, windows=SD["glass_dk"], deck_c=SD["frame"])
         st.amb("blink", "bd.light", (tip[0], tip[1], tip[2] + 3), "far", period=1000 + k * 260, tint=0xF6C6E4 if k % 2 else 0xD8FFF0)
         lights.append((x, y - r * 0.9, 24 + h * 0.3))
-    # one sky bridge (a dark tube with white collars) and one still hover platform
-    pt.g(SD["slate_dk"], finish="gloss", outline=0.3).capsule((1296, 480, 104), (1420, 560, 96), 3.6)
-    box(pt.g(SD["frame"], outline=0.0), (1358, 520, 100), (3.0, 4.4, 4.4), p=4, cuts=1)
-    gw, gdk = pt.g(SD["frame"], finish="gloss", outline=0.4), pt.g(SD["slate_dk"], outline=0.3)
-    x, y, z, r = (1180, 430, 92, 12)
-    gw.lathe([(0.01, 0), (r * 0.5, 0), (r, r * 0.12), (r * 1.02, r * 0.2), (r * 0.9, r * 0.26), (0.01, r * 0.26)], (x, y, z), (x, y, z + r * 0.26), segs=24)
-    cyl(gdk, (x, y, z + r * 0.26), (x, y, z + r * 0.36), r * 0.5, bevel=0.3, segs=16)
-    gdk.lathe([(0.01, 0), (r * 0.36, 0), (r * 0.3, r * 0.14), (0.01, r * 0.2)], (x, y, z + r * 0.36), (x, y, z + r * 0.56), segs=16)
+    # (job 6, owner item 56: a still disc hanging in the air made no sense; the two moving platforms are the traffic)
     # 5. the monorail along the city's foot (job 5: it ran on the plaza at one height across the whole strip; back here
     # the plaza's near tree and tower overlap it and its train), a long white span over the park gap
     rz, ry = SC_RAIL
@@ -303,16 +499,28 @@ def sc_mid(st, P):
         for xx in range(int(xa) + 10, int(xb), 36):
             grl.capsule((xx, 30, 44), (xx, 30, 51), 0.45)
     gc = pt.g(SD["frame2"], outline=0.4)
-    # 1. the near tree (job 5: twice the size, at the plaza's front, its crown over the city's downtown) in its round
-    # planter, and a columnar tree on the right
-    gpl = pt.g(SD["slate_lt"], outline=0.5)
-    cyl(gpl, (122, 46, 40), (122, 46, 58), 27, 25, bevel=0.9, segs=24)
-    cyl(pt.g(SD["frame"], outline=0.3), (122, 46, 57), (122, 46, 60), 25.6, bevel=0.4, segs=24)
-    gt, gt2, gtr = pt.g(SC["tree"], outline=0.5), pt.g(SC["tree_dk"], outline=0.5), pt.g(SC["trunk"], outline=0.4)
-    kit.broadleaf(gt2, gtr, 122, 46, 196, 62, seed=511, z=58)
-    kit.broadleaf(gt, gtr, 156, 38, 104, 30, seed=517, z=60)
-    cyl(gpl, (1010, 64, 40), (1010, 64, 50), 11, 10, bevel=0.6, segs=16)
-    kit.cypress(gt2, gtr, 1010, 64, 70, 9, seed=520, z=48)
+    # 1. the near trees (job 5: at the plaza's front, over the city's downtown) (job 6, the review's first round: a big
+    # cloud of spheres in a round pot, the darkest shape in the frame) a group of street trees of their own sizes, two
+    # lindens and a cypress column, each in a square bed built into the deck with a stone coping; their greens a mid
+    # value, so the hero keeps the frame's strongest contrast
+    gpl = pt.g(SD["slate_lt"], outline=0.4)
+    gcp = pt.g(SD["frame"], outline=0.3)
+    # (round 2: the fit guard found them over the arch's left leg at the phone's leftmost pan) the group 30 lu further left
+    beds = ((78, 50, 15, 11), (136, 40, 12, 9), (34, 44, 9, 8), (1010, 64, 11, 9))
+    for (bx, by, bw, bd) in beds:
+        box(gpl, (bx, by, 45.5), (bw, bd, 2.5), p=30, cuts=1)
+        box(gcp, (bx, by, 48.4), (bw + 0.8, bd + 0.8, 0.6), p=30, cuts=1)
+    kit.Ground(g, gcp, gpl)                              # (job 6: the beds' and the plaza's tops, for the lint)
+    gl_, gl2_ = pt.g(mixc(SC["tree"], 0xD4DACC, 0.26), outline=0.4), pt.g(mixc(SC["tree_dk"], 0xD4DACC, 0.2), outline=0.4)
+    gtr = pt.g(SC["trunk"], outline=0.4)
+    # (job 6, the review's second look: the preset crowns still clouds of spheres at this frame) a plane with its mottled
+    # bark and a linden, each one crown mass with sunk lobes (kit.city_tree)
+    gbk_ = pt.g(mixc(SC["trunk"], 0xCFC8B4, 0.5), outline=0.0, highlight=False)
+    gdk_ = pt.g(mixc(SC["tree_dk"], SD["quay"], 0.4), outline=0.0, highlight=False)
+    kit.city_tree(gtr, gbk_, gl_, gdk_, 78, 50, 48.6, 112, species="plane", seed=511)
+    kit.city_tree(gtr, None, gl2_, gdk_, 136, 40, 48.6, 84, species="linden", seed=517, lean=0.05)
+    kit.cypress(gl2_, gtr, 34, 44, 92, 9, seed=519, z=48.6)
+    kit.cypress(gl2_, gtr, 1010, 64, 70, 9, seed=520, z=48.6)
     # 2. (job 5: the monorail moved back to the city's foot, the far strip, so this tree and the near tower overlap it)
     # 3. one glass dome (dark glass, white ribs, a slate drum)
     x, r = 300, 40
@@ -342,64 +550,97 @@ def sc_mid(st, P):
             a0, a1 = math.pi * k / 8, math.pi * (k + 1) / 8
             grb.capsule((x, 88 - 22.4 * math.cos(a0), 70 + 22.4 * math.sin(a0)), (x, 88 - 22.4 * math.cos(a1), 70 + 22.4 * math.sin(a1)), 0.8)
     st.light((700, 74, 70), 5)
-    # 5. the near tower block (job 5: the right side's near piece, rising over the skyline; dark glass, white corner fins,
-    # pale spandrels, a lit lobby at its foot) and a slim lower block beyond it
-    top = glass_tower(pt, 944, 92, 44, 86, 32, 214, SD["glass_dk"], fin=SD["frame"], crown=("box", SD["roof"]), bands=(SD["glass_sky"], 13.0))
-    # its crown: two white blades rising past the roof, a dark mast between them with a beacon
-    gbl = pt.g(SD["frame"], finish="gloss", outline=0.4)
-    for sx in (-1, 1):
-        pts = [(944 + sx * 40, top[2] - 30), (944 + sx * 44, top[2] - 30), (944 + sx * 30, top[2] + 16), (944 + sx * 26, top[2] + 16)]
-        gbl.slab(pts if sx > 0 else pts[::-1], 76, 2.4)
-    pt.g(SD["quay"], outline=0.3).capsule((944, 92, top[2]), (944, 92, top[2] + 10), 1.0)
-    st.amb("blink", "bd.light", (944, 90, top[2] + 12), "mid", period=1700, tint=0xF6C6E4)
-    box(pt.g(SD["frame"], outline=0.4), (944, 74.6, 58), (30, 1.2, 1.6), p=4, cuts=1)
-    box(pt.g(SD["lamp"], glow=True), (944, 75.4, 51), (22, 0.6, 5.4), p=4, cuts=1)
-    st.light((944, 72, 52), 6)
-    st.light((930, 74, 150), 3)
-    st.light((958, 74, 214), 3)
-    glass_tower(pt, 1170, 104, 40, 52, 28, 112, SD["slate"], fin=SD["frame2"], crown=SD["roof"], bands=(SD["glass_sky"], 12.0))
-    st.light((1170, 88, 96), 4)
+    # 5. (job 6, the audit: the Future's own idea in the city) the near spire, the right side's near piece rising over
+    # the skyline, in the city's own build: banded ceramic, dark collars at its storeys, two decks on arms (a garden on
+    # one), a crown of fins and a mast with its beacon; a lit lobby at its foot; a lower drum beyond it
+    # (job 6, the review's first round: the dark ringed tower with discs on arms beat the arch) taken down to a frame: mid
+    # values, a lit side from the sun, no decks, a roof garden
+    # (the review's second look: its four dark collars still striped it, a ringed lighthouse) two collars a step under the
+    # panels' tone, the two panel tones close together
+    # (round 2: at phone R its top came within a few pixels of the HUD's bar) a tenth lower
+    # (round 3, the review's fold-in: at phone M and R its broad lower drum, half in shade, was still the frame's biggest
+    # dark mass) the lower drum a step lighter, so the arch alone carries the frame
+    zc_, top = ceramic_spire(pt, 944, 100, 44, 212, 42, (0xA4AABA, 0x9CA2B2), 0x848A9C, SD["frame2"], collars=(0.36, 0.7),
+                             decks=(), top="garden", garden=mixc(SC["tree"], 0xD4DACC, 0.2), seed=944, windows=0x6E7686, deck_c=SD["frame"],
+                             tone0=0xB6BCCA)
+    pt.g(SD["quay"], outline=0.3).capsule((944, 100, top[2]), (944, 100, top[2] + 10), 1.0)
+    st.amb("blink", "bd.light", (944, 98, top[2] + 12), "mid", period=1700, tint=0xF6C6E4)
+    box(pt.g(SD["frame"], outline=0.4), (944, 57.0, 58), (24, 1.2, 1.6), p=4, cuts=1)
+    box(pt.g(SD["glass_dk"], finish="gloss", outline=0.3), (944, 57.8, 51), (17, 0.6, 5.4), p=4, cuts=1)     # (no mint slot: dark glass)
+    for dx in (-8.5, 0.0, 8.5):
+        box(pt.g(SD["frame"], outline=0.0), (944 + dx, 57.2, 51), (0.6, 0.4, 5.4), p=4, cuts=1)
+    st.light((944, 56, 52), 6)
+    st.light((936, 64, 150), 3)
+    st.light((952, 76, 184), 3)
+    ceramic_spire(pt, 1170, 108, 40, 104, 30, (0x7A8094, 0x6E7486), SD["slate_dk"], SD["frame2"], collars=(0.4, 0.7), top="garden", garden=SC["tree"],
+                  seed=1170, windows=SD["glass_dk"], taper=0.55)
+    st.light((1170, 80, 96), 4)
+    # (job 6: the HUD fit guard) the near pieces composed beside the far strip's arch
+    st.mark("near spire", "near", (900, 58, 44), (988, 142, 44 + 236))
+    st.mark("near tree", "near", (20, 20, 48), (160, 70, 48 + 118))
     # 6. two street lamps of different builds (small lamp heads: the fiction's light)
     gl = pt.g(SD["quay"], outline=0.4)
-    gl.capsule((60, 40, 50), (60, 40, 96), 1.1)
-    gl.capsule((60, 40, 96), (70, 40, 99), 0.8)
-    pt.g(SD["lamp"], glow=True).blob((71, 39, 97.6), (2.6, 1.6, 0.8), p=2.2, cuts=2)
+    gl.capsule((196, 40, 50), (196, 40, 96), 1.1)
+    gl.capsule((196, 40, 96), (206, 40, 99), 0.8)
+    pt.g(SD["lamp"], glow=True).blob((207, 39, 97.6), (2.6, 1.6, 0.8), p=2.2, cuts=2)
     gl.capsule((1092, 40, 50), (1092, 40, 88), 1.4, 0.9)
     pt.g(SD["frame"], outline=0.3).lathe([(0.01, 0), (4.4, 0), (3.4, 3.2), (0.01, 3.6)], (1092, 40, 88), (1092, 40, 91.6), segs=12)
     pt.g(SD["lamp"], glow=True).sphere((1092, 39, 87.4), 1.6, cuts=2)
-    st.light((66, 38, 97), 4)
+    st.light((202, 38, 97), 4)
     st.light((1092, 38, 87), 4)
     pt.flush(st)
+
+
+def _sc_arch_track(n=13):
+    """(job 6, the review: give the arch a job) the sky tram's track over the arch's back, as far-strip screen points:
+    on the rail along its outer edge, from near the left foot to near the right one, denser at the feet."""
+    ax0, ax1, ay, az0, aapex = SC_ARCH
+    out = []
+    for k in range(n):
+        u = -0.97 * math.cos(math.pi * k / (n - 1))
+        x, z = _sc_arch_out(u, 2.4)
+        sx, sy = _scr((x, ay - 4, z), SC_FAR_E)
+        out.append((round(sx), round(sy)))
+    return out
 
 
 def sc_props():
     rz, ry = SC_RAIL
     rail = _scr((0, ry - 2, rz + 0.5), SC_FAR_E)[1]
-    discs = [_scr((x, y, z), SC_FAR_E) for (x, y, z, r) in SC_DISCS]
-    ax0, ax1, ay, az0, aapex = SC_ARCH
 
-    def disc(r):
-        def build(rig):
-            rig.part("all", Geo().lathe([(0.01, 0), (r * 0.5, 0), (r, r * 0.12), (r * 1.02, r * 0.2), (r * 0.9, r * 0.26), (0.01, r * 0.26)], (0, 0, 0), (0, 0, r * 0.26), segs=24),
-                     "#E4E6EE", finish="gloss", outline=0.4)
-            rig.part("all", Geo().lathe([(0.01, 0), (r * 0.36, 0), (r * 0.3, r * 0.14), (0.01, r * 0.2)], (0, 0, r * 0.26), (0, 0, r * 0.46), segs=16), "#3A3E48",
-                     outline=0.3)
-            rig.part("all", Geo().blob((0, 0, 0.4), (r * 0.42, r * 0.36, 0.8), p=2.0, cuts=2), glow="#9CF0D4", outline=0)
-        return build
+    # (job 6, the AI-tells pass: the mint light line under the cars is the stock sci-fi glow) a slate skirt instead
     plist = [
-        Prop("disc", "far", disc(SC_DISCS[0][3]), [{}], (2 * SC_DISCS[0][3] + 6, 12, 3), discs[0][1]),
-        Prop("disc2", "far", disc(SC_DISCS[1][3]), [{}], (2 * SC_DISCS[1][3] + 6, 10, 3), discs[1][1]),
-        Prop("mono", "far", fauna.monorail_car(size=1.0, length=34), [{}], (40, 16, 3), rail),
-        Prop("monoc", "far", fauna.monorail_car(size=1.0, length=30, nose=False), [{}], (36, 16, 3), rail),
+        Prop("mono", "far", fauna.monorail_car(size=1.0, length=34, glow="#6A7082"), [{}], (40, 16, 3), rail),
+        Prop("monoc", "far", fauna.monorail_car(size=1.0, length=30, nose=False, glow="#6A7082"), [{}], (36, 16, 3), rail),
     ]
+    # (job 6, the review: hover discs read as saucers) the city's traffic is the monorail, and (the review: give the arch a
+    # job) the sky tram: a small self-levelling cabin that climbs the arch's back from the park to the station at its
+    # crown, waits there, runs down the far side and comes back
+    track = _sc_arch_track()
+    plist.append(Prop("tram", "far", fauna.monorail_car(size=0.8, length=18, nose=False, glow="#6A7082"), [{}], (16, 11, 2), track[len(track) // 2][1]))
+    seg = [math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(track, track[1:])]
+    v = sum(seg) / 9.0                                   # nine seconds a run at a steady speed
+    keys, t = [[0.0, track[0][0], track[0][1], 0]], 0.6
+    keys.append([t, track[0][0], track[0][1], 1])
+    mid = len(track) // 2
+    for k in range(1, mid + 1):
+        t += seg[k - 1] / v
+        keys.append([round(t, 1), track[k][0], track[k][1], 1])
+    t += 5.0                                             # the stop at the crown station
+    keys.append([round(t, 1), track[mid][0], track[mid][1], 1])
+    for k in range(mid + 1, len(track)):
+        t += seg[k - 1] / v
+        keys.append([round(t, 1), track[k][0], track[k][1], 1])
+    t += 0.6
+    keys.append([round(t, 1), track[-1][0], track[-1][1], 0])
+    t_end = keys[-1][0]                                  # the run back, after a wait in the right foot
+    keys += [[round(t_end + 6.0 + (t_end - kk[0]), 1), kk[1], kk[2], kk[3]] for kk in reversed(keys)]
     sprites = [
-        {"kind": "bob", "layer": "far", "frames": ["disc_0"], "at": discs[0], "amp": [3.0, 2.6], "periodS": 7, "tilt": 1.2},
-        {"kind": "bob", "layer": "far", "frames": ["disc2_0"], "at": discs[1], "amp": [2.0, 2.2], "periodS": 9, "tilt": 1.0},
         {"kind": "path", "layer": "far", "fps": 1, "periodS": 40,
          "keys": [[0, -380, rail, 1], [22, 1600, rail, 1], [40, 1600, rail, 1]],
          "group": [{"frames": ["mono_0"]}, {"frames": ["monoc_0"], "dx": -34}, {"frames": ["monoc_0"], "dx": -66}]},
+        {"kind": "path", "layer": "far", "fps": 1, "periodS": round(keys[-1][0] + 6.0, 1), "keys": keys, "group": [{"frames": ["tram_0"]}]},
     ]
-    del ax0, ax1, ay, az0, aapex
     return plist, sprites
 
 
@@ -417,15 +658,18 @@ SM = dict(
     # frames, skyways and the parapet's coping; the arcology's tiers sandstone with slate glass bands
     glass_bg=0x6A7C90, glass_sl=0x56667A, sand=0xB4A48C, sand_dk=0x9A8B76, band=0xD8DBE4, parapet=0x5E6674,
 )
-SM_SKY = {"top": "#7EA4C9", "bottom": "#E4ECF2", "horizon": "#EEF2F4", "cloudTint": "#FAFBFC", "celestial": "sun",
-          "sunAt": [340, -560, 34], "clouds": 0.8}
+SM_SKY = {"top": "#7EA4C9", "bottom": "#E4ECF2", "horizon": "#EEF2F4", "cloudTint": "#FAFBFC", "celestial": "none",
+          "sunAt": [340, -560, 34], "clouds": 0.0}           # (job 6, the review: a band of identical puffs; skies.skyway)
 SM_FAR_E = math.radians(8.0)
 SM_MID_E = math.radians(12.0)
-SM_LANES = (-150.0, -196.0)           # the two flying lanes (far, screen lu)
+SM_LANES = (-150.0, -196.0)           # the two flying lanes (far, screen lu); lane 0 rides the skyway deck (round 3)
+SM_SKY_Y = 420.0                      # the skyway deck's depth (far)
+SM_SKY_X0 = 520.0                     # where the skyway deck leaves the arcology's right flank (far)
+SM_LAMP = 0xFFEED6                    # (job 6, the review: teal glow) the lamps' light warm white
 SM_RAIL = (128.0, 70.0)               # the maglev guideway: top z, depth (mid)
-SM_HOLO = (560.0, 52.0, 44.0)         # the holo kiosk (mid)
-SM_STATION = (290.0, 72.0)            # the guideway's station at the arcology's flank (mid): x, y (job 5)
-SM_ARCO = (128.0, 470.0, 392.0, 340.0, 8)   # the great arcology (far): x, y, base width, height, tiers (job 5)
+SM_STATION = (1180.0, 72.0)           # the guideway's station (mid): x, y (job 5; round 3: clear of the arcology, right)
+SM_ARCO = (400.0, 470.0, 392.0, 340.0, 8)   # the great arcology (far): x, y, base width, height, tiers (job 5; round 3:
+                                            # right of the player's base at the opening view)
 
 
 def _scr(p, e):
@@ -433,104 +677,115 @@ def _scr(p, e):
     return [round(x, 1), -round(z * math.cos(e) + y * math.sin(e), 1)]
 
 
-def tower(P, st, x, y, w, h, d=None, seed=0, z=0.0, signs=(), lights=True, top="garden", dark=False, greens=0, body=None, band=None):
-    """A tower: a rounded slab that tapers a little (glass, sandstone or dark glass with mint lines), floor bands,
-    a crown (a roof garden with trees, an antenna or a ring), green ledges, and sign panels (no text). `body` and
-    `band` give the slab's and the floor bands' colours (job 5)."""
-    rnd = random.Random(seed)
-    d = d or w * 0.8
-    gw = P.g(body if body is not None else (SM["dark"] if dark else (SM["tower"] if seed % 3 else SM["tower2"])),
-             finish="gloss" if dark or body is not None else "matte", outline=0.5)
-    box(gw, (x, y, z + h / 2), (w / 2, d / 2, h / 2), p=5.0, cuts=3, taper=(1.0, 0.9))
-    if band is not None:
-        gb = P.g(band, outline=0.0, highlight=False)
-    else:
-        gb = P.g(SM["mint_dk"], outline=0.0, highlight=False) if dark else P.g(SM["glass_dk"], outline=0.0, highlight=False)
-    for k in range(greens):
-        zz = z + h * (0.3 + 0.22 * k)
-        tw = w / 2 * (1.0 - 0.1 * (zz - z) / h)
-        box(P.g(SM["white3"], outline=0.3), (x, y - d / 2 * (1.0 - 0.1 * (zz - z) / h) - 2, zz), (tw + 2, 4, 1.6), p=4, cuts=1)
-        for j in range(4):
-            kit.round_bush(P.g(SM["leaf"], outline=0.3), x - tw * 0.75 + j * tw * 0.5, y - d / 2 - 3, 5.4, seed=seed * 31 + k * 5 + j, z=zz + 1, flat=0.8)
-    n = int(h / 16)
-    lit = []
-    for k in range(1, n):
-        zz = z + k * 16
-        tw = w / 2 * (1.0 - 0.1 * (zz - z) / h) - 2
-        box(gb, (x, y - d / 2 * (1.0 - 0.1 * (zz - z) / h) - 0.2, zz), (tw, 0.6, 2.4 if band is None else 1.3), p=4, cuts=1)
-        if lights and k % 3 == 1:
-            lit.append((x + rnd.uniform(-tw * 0.6, tw * 0.6), y - d / 2, zz))
-    for p in lit[:3]:
-        st.light(p, 4)
-    zt = z + h
-    if top == "garden":
-        box(P.g(SM["white3"], outline=0.4), (x, y, zt + 2), (w / 2 * 0.92, d / 2 * 0.92, 2.4), p=5, cuts=1)
-        for k in range(3):
-            kit.round_bush(P.g(SM["leaf"], outline=0.3), x - w * 0.3 + k * w * 0.3, y, w * 0.12, seed=seed * 7 + k, z=zt + 3, flat=0.9)
-    elif top == "antenna":
-        P.g(SM["char2"], outline=0.3).capsule((x, y, zt), (x, y, zt + h * 0.24), 1.0)
-        st.amb("blink", "bd.light", (x, y, zt + h * 0.24 + 3), period=1400, tint=0xF6D8EC)
-    elif top == "ring":
-        cyl(P.g(SM["white"], outline=0.4), (x, y, zt), (x, y, zt + 10), w * 0.36, bevel=1.0, segs=24)
-        cyl(P.g(SM["dark"], outline=0.0), (x, y, zt + 4), (x, y, zt + 6), w * 0.37, bevel=0.2, segs=24)
-    elif top == "needle":    # job 5: the tallest tower's crown: a white halo ring, a slim spire and a beacon
-        cyl(P.g(SM["white"], finish="gloss", outline=0.4), (x, y, zt - 14), (x, y, zt - 9), w * 0.78, bevel=0.6, segs=28, squash=(1.0, d / w))
-        P.g(SM["white2"], finish="gloss", outline=0.4).lathe([(0.01, 0), (w * 0.3, 0), (w * 0.12, h * 0.1), (0.01, h * 0.2)], (x, y, zt), (x, y, zt + h * 0.2), segs=14)
-        st.amb("blink", "bd.light", (x, y, zt + h * 0.2 + 3), period=1200, tint=0xF6D8EC)
-    for (sz, color) in signs:
-        g = P.g(color, glow=True)
-        box(g, (x + w * 0.18, y - d / 2 - 1.4, z + sz), (w * 0.22, 0.6, 9), p=4, cuts=1)
-        st.light((x + w * 0.18, y - d / 2 - 3, z + sz), 6)
-
-
 def arcology(pt, st, x, y, z, w, h, steps, seed=0):
-    """The great terraced arcology (job 5: Skyway Metropolis' one landmark in place of four alike in the haze): sandstone
-    tiers narrowing as they rise, a slate glass band across each face, a white parapet and a terrace brimming with green
-    along each front edge, a garden crown with two trees; lit windows at night."""
+    """The great terraced arcology (job 5: Skyway Metropolis' one landmark in place of four alike in the haze). (job 6,
+    the audit and REVIEW's rounds: a symmetric pyramid of bevelled trays) an asymmetric mass: its left flank rises almost
+    sheer with two cantilevered tiers jutting out over the plaza on white columns, its right flank steps back hard, tier
+    by tier, into terraces; square-ended slabs of deep sandstone with a glazed storey band and mullions, a rail on each
+    terrace's edge, planting hanging over the slab edges in long ragged curtains; the atrium a tall dark cut through the
+    middle tiers with white bridges across it at every floor; the lifts' massive core rising behind; trees in the crown
+    garden."""
     rnd = random.Random(seed)
-    sh = h / steps
-    gs, gs2 = pt.g(SM["sand"], outline=0.5), pt.g(SM["sand_dk"], outline=0.4)
+    gs, gs2 = pt.g(mixc(SM["sand"], 0x6E6252, 0.32), outline=0.5), pt.g(mixc(SM["sand_dk"], 0x5E5446, 0.32), outline=0.4)
     gg, gp = pt.g(SM["glass_sl"], finish="gloss", outline=0.3), pt.g(SM["white"], outline=0.3)
-    gl, gl2 = pt.g(SM["leaf"], outline=0.3), pt.g(SM["leaf_dk"], outline=0.3)
+    gl, gl2 = pt.g(mixc(SM["leaf"], SM["leaf_dk"], 0.3), outline=0.35), pt.g(mixc(SM["leaf_dk"], 0x3E5A44, 0.35), outline=0.35)
+    gfoot = pt.g(mixc(SM["leaf_dk"], SM["char2"], 0.35), outline=0.0, highlight=False)
+    shs = [rnd.uniform(0.75, 1.3) for _ in range(steps)]
+    shs = [v * h / sum(shs) for v in shs]
+    z0 = z
+    tiers = []
+    left0, right0 = x - w / 2, x + w / 2
     for k in range(steps):
-        ww = w * (1.0 - k / (steps + 1.2))
-        dd = 70.0 - k * 4.0
-        z0 = z + k * sh
-        box(gs if k % 2 == 0 else gs2, (x, y, z0 + sh / 2), (ww / 2, dd / 2, sh / 2), p=6, cuts=2)
-        box(gg, (x, y - dd / 2 - 0.3, z0 + sh * 0.46), (ww / 2 - 5, 0.5, sh * 0.24), p=4, cuts=1)
-        box(gp, (x, y - dd / 2 + 1.0, z0 + sh + 0.9), (ww / 2 + 0.4, 1.2, 0.9), p=4, cuts=1)
-        n = max(3, int(ww / 15))
-        for j in range(n):
-            kit.round_bush(gl if (j + k) % 2 else gl2, x - ww / 2 + 6 + j * (ww - 12) / max(1, n - 1), y - dd / 2 + 3.5, rnd.uniform(4.6, 6.4),
-                           seed=seed * 70 + k * 11 + j, z=z0 + sh + 0.6, flat=0.7)
+        sh = shs[k]
+        # the left flank nearly sheer (a few lu in per tier), the right flank stepping back hard
+        left = left0 + k * w * 0.018 + rnd.uniform(-2, 2)
+        right = right0 - k * w * 0.105 - rnd.uniform(0, 4)
+        cant = k in (2, 4)                                # cantilevered out over the plaza on the left only
+        if cant:
+            left -= 22.0
+        if right - left < 60:
+            right = left + 60
+        ww, cx = right - left, (left + right) / 2
+        dd = 70.0 - k * 4.0 + rnd.uniform(-5, 5)
+        yb = y + rnd.uniform(0, 5) * (k > 0)
+        kit._prism(gs if k % 2 == 0 else gs2, cx, yb, z0, [(-ww / 2, -dd / 2), (ww / 2, -dd / 2), (ww / 2, dd / 2), (-ww / 2, dd / 2)],
+                   [(z0, 1.0), (z0 + sh, 1.0)])
+        gz_ = rnd.uniform(0.4, 0.56)
+        gh_ = sh * rnd.uniform(0.2, 0.28)
+        # (round 3, REVIEW's nit: rounded glazing bands read as rows of cruise-ship windows) a flat, square-ended glazed band
+        gg.slab([(cx - ww / 2 + 4, z0 + sh * gz_ - gh_), (cx + ww / 2 - 4, z0 + sh * gz_ - gh_), (cx + ww / 2 - 4, z0 + sh * gz_ + gh_),
+                 (cx - ww / 2 + 4, z0 + sh * gz_ + gh_)], yb - dd / 2 - 0.3, 1.0)
+        xm_ = left + 10
+        while xm_ < right - 6:
+            box(gp, (xm_, yb - dd / 2 - 0.7, z0 + sh * gz_), (0.45, 0.4, gh_), p=8, cuts=1)
+            xm_ += rnd.uniform(22, 30)
+        box(gp, (cx, yb - dd / 2 + 1.0, z0 + sh + 0.9), (ww / 2 + 0.4, 1.2, 0.9), p=40, cuts=1)
+        gp.capsule((left + 2, yb - dd / 2 + 0.6, z0 + sh + 4.2), (right - 2, yb - dd / 2 + 0.6, z0 + sh + 4.2), 0.35)
+        if cant:                                          # white columns under the overhang, down to the plaza
+            for j in range(3):
+                xs_ = left + 5 + j * 7
+                gp.capsule((xs_, yb - dd / 2 + 5, z), (xs_, yb - dd / 2 + 5, z0 - 0.5), 1.3, 1.3)
+        tiers.append((cx, yb, ww, dd, z0, sh, left, right))
         if k % 2 == 0:
-            st.light((x + rnd.uniform(-ww * 0.3, ww * 0.3), y - dd / 2 - 1, z0 + sh * 0.46), 4)
+            st.light((cx + rnd.uniform(-ww * 0.3, ww * 0.3), yb - dd / 2 - 1, z0 + sh * gz_), 4)
+        z0 += sh
+    # the atrium: a tall dark cut through the middle tiers, white bridges across it at every floor
+    k1 = min(len(tiers) - 2, 5)
+    xa_ = x - w * 0.06
+    gat = pt.g(0x262A34, finish="gloss", outline=0.45)
+    for (cx, yb, ww, dd, zb, sh, left, right) in tiers[1:k1 + 1]:
+        if not (left + 16 < xa_ < right - 16):
+            continue
+        box(gat, (xa_, yb - dd / 2 - 0.6, zb + sh / 2), (10, 0.9, sh / 2 + 0.2), p=30, cuts=1)
+        for fz_ in (0.35, 0.7):                           # the bridges across it, floor by floor
+            box(gp, (xa_, yb - dd / 2 - 1.6, zb + sh * fz_), (10.4, 0.6, 0.8), p=8, cuts=1)
+    for k, (cx, yb, ww, dd, zb, sh, left, right) in enumerate(tiers):  # the plantings over each terrace's edge
+        if k == len(tiers) - 1:
+            break
+        zt = zb + sh
+        runs = [(left + 3, right - 3)]
+        if 1 <= k < k1 and left + 16 < xa_ < right - 16:  # broken where the atrium rises
+            runs = [(left + 3, xa_ - 13), (xa_ + 13, right - 3)]
+        for ri, (ra, rb) in enumerate(runs):
+            if rb - ra < 8:
+                continue
+            # (round 2: hairlines at 1x) taller beds, long ragged curtains down the slab face
+            kit.hedge(gl if k % 2 else gl2, gfoot, ra, rb, yb - dd / 2 + 4.5, lambda x_, y_, zt=zt: zt, h=rnd.uniform(6.5, 8.5),
+                      seed=seed * 70 + k * 3 + ri, depth=5.5, spill=sh * rnd.uniform(0.4, 0.62), g_spill=gl2 if k % 2 else gl, tall=k % 3 == ri)
     top = z + h
+    # the core: the lifts' and stairs' massive shaft rising behind the terraces and above the crown garden
+    kit._prism(pt.g(mixc(SM["sand_dk"], SM["char2"], 0.45), outline=0.5), x - w * 0.12, y + 24, z, [(-20, -16), (20, -16), (20, 16), (-20, 16)],
+               [(z, 1.0), (top + 26, 1.0)])
+    box(gp, (x - w * 0.12, y + 7.6, top + 24.4), (21, 1.0, 1.0), p=30, cuts=1)
     gt = pt.g(SM["char2"], outline=0.3)
-    kit.broadleaf(gl2, gt, x - 9, y, 34, 11, seed=seed + 3, z=top + 1)
-    kit.broadleaf(gl, gt, x + 10, y + 4, 26, 9, seed=seed + 4, z=top + 1)
+    cxt = tiers[-1][0]
+    kit.tree(gt, gl2, gl, cxt - 10, y, top + 1, 40, preset="plane", seed=seed + 3)
+    kit.tree(gt, gl, gl2, cxt + 11, y + 4, top + 1, 30, preset="linden", seed=seed + 4)
     return top
 
 
 def sm_back(st, P):
-    """A pale distant city in the haze: two low terraced arcologies (job 5: smaller and further than the great one), and
-    a low row of slabs that dips in the middle."""
+    """A pale distant city in the haze (job 6, the audit: translucent grey capsules read as placeholders, and two small
+    arcologies echoed the landmark): the age's spires as clear silhouettes in one hazed value, crowns and needles
+    readable, of their own heights, low where the sky opens in the middle."""
     hz = lambda c, t: mixc(c, P["skyBottom"], t)  # noqa: E731
     pt = Parts()
-    ga, gg = pt.g(hz(SM["arco"], 0.36), outline=0.0), pt.g(hz(SM["arco_g"], 0.36), outline=0.0)
-    for (x, w, h, steps) in ((620, 230, 130, 4), (1290, 280, 210, 5)):
-        for k in range(steps):
-            ww = w * (1 - k / (steps + 1))
-            box(ga, (x, 1500, -60 + k * h / steps + h / steps / 2), (ww / 2, ww / 3, h / steps / 2), p=6, cuts=2)
-            box(gg, (x, 1500 - ww / 3 + 2, -60 + (k + 1) * h / steps), (ww / 2 * 0.96, 3, 2.6), p=4, cuts=1)
     rnd = random.Random(23)
-    gs = pt.g(hz(SM["glass_bg"], 0.5), outline=0.0)
-    x = -280.0
-    while x < 1500:
-        w = rnd.uniform(24, 46)
-        h = rnd.uniform(60, 140) * (0.35 if 380 < x < 760 else 1.0)
-        box(gs, (x + w / 2, 1460, h / 2 - 50), (w / 2, 20, h / 2), p=5, cuts=2, taper=(1.0, 0.85))
-        x += w + rnd.uniform(14, 40)
+    # (round 3, REVIEW: pale tower tops hung in the haze with nothing under them: their dark crowns and collars showed
+    # while their pale shafts sank into the sky's value, and the short ones only poked their tops over the strip's fade)
+    # each spire one hazed value, crown, collars and shaft, so it reads whole down into the haze; only towers tall enough
+    # to stand clear of the fade
+    v = hz(SM["tower2"], 0.46)
+    tn, col = (v, v), v
+    x = -270.0
+    while x < 1490:
+        r_ = rnd.uniform(9, 18)
+        h = rnd.uniform(70, 170) * (0.4 if 380 < x < 760 else 1.0)
+        cs = tuple(sorted(rnd.uniform(0.3, 0.75) for _ in range(rnd.choice((1, 2)))))
+        top_, tp_ = rnd.choice(("needle", "crown", "garden", "garden")), rnd.uniform(0.7, 1.0)
+        if h >= 140:                                      # (x27, x31: towers just over the fade still showed as specks)
+            ceramic_spire(pt, x + r_, 1460, -40, h, r_, tn, col, col, collars=cs, top=top_, garden=v, seed=300 + int(x), taper=tp_)
+        x += 2 * r_ + rnd.uniform(10, 34)
     pt.flush(st)
 
 
@@ -538,52 +793,139 @@ def sm_far(st, P):
     pt = Parts()
     rnd = random.Random(71)
     hz = lambda c, t: mixc(c, P["skyBottom"], t)  # noqa: E731
-    # 1. a pale distant row of towers (blue-grey glass in the haze), low where the sky opens
-    gd = pt.g(hz(SM["glass_bg"], 0.42), outline=0.0)
-    for i in range(16):
-        x = -280 + i * 116 + rnd.uniform(-20, 20)
-        h = rnd.uniform(140, 250) if not (360 <= x <= 740) else rnd.uniform(46, 70)
-        box(gd, (x, 700, h / 2 - 10), (rnd.uniform(22, 36), 22, h / 2), p=5, cuts=2, taper=(1.0, 0.86))
+    # 1. (job 6, the audit: ghost capsules in the haze) a row of the age's spires a value step nearer than the back's,
+    # crowns, collars and a skybridge or two readable, low where the sky opens over the park
+    tn = (hz(SM["glass_bg"], 0.36), hz(SM["tower2"], 0.34))
+    col, bev = hz(SM["char2"], 0.36), hz(SM["white2"], 0.36)
+    # (job 6: the far strip over its byte budget at q60) fewer of them, wider apart, one or two storeys of collars
+    x, prev = -276.0, None
+    rr_ = random.Random(717)
+    while x < 1490:
+        r_ = rr_.uniform(14, 24)
+        cx = x + r_
+        low = 180 <= cx <= 760                           # (round 3: low behind the arcology, which moved right, and over the park)
+        h = rr_.uniform(46, 72) if low else rr_.uniform(130, 236)
+        cs = tuple(sorted(rr_.uniform(0.26, 0.78) for _ in range(1 if h < 120 else 2)))
+        # (round 3, REVIEW: left of the arcology three pale needles of one build hovered over their own round pads, rockets
+        # on launch pads) none of this row left of the arcology: the left district below stands there on its own podium
+        # (the row's draws kept, so the rest of it stays where it was); (x29: a low one poked its top over the podium
+        # as a speck) none left of the arcology's middle either, where the arcology hides them anyway
+        zc, _ = ceramic_spire(pt if cx >= 400 else Parts(), cx, 700, -10, h, r_, tn, col, bev, collars=cs,
+                              top=rr_.choice(("needle", "garden", "garden", "needle")), garden=hz(SM["leaf_dk"], 0.36), seed=500 + int(cx),
+                              taper=rr_.uniform(0.75, 1.0))
+        if prev is not None and zc and prev[1] and cx - prev[0] < 120 and not low and rr_.random() < 0.5 and prev[0] >= 400:
+            zb = min(zc[0], prev[1][0])
+            pt.g(bev, finish="gloss", outline=0.3).capsule((prev[0] + prev[2] * 0.6, 700, zb + 1.0), (cx - r_ * 0.6, 700, zb + 1.0), 1.8)
+        prev = (cx, zc, r_)
+        x += 2 * r_ + rr_.uniform(64, 120)              # (round 3: the far strip over its budget again; fewer still)
+    # 1b. (round 3, REVIEW) the left district in Spire City's vocabulary, on one podium with square corners and a white
+    # coping: a fat drum under a roof terrace, the district's one needle, a stepped ceramic cap; their own girths, heights
+    # and gaps, a skybridge from the drum to the needle; a planted bed along the podium's edge
+    tl = (hz(SM["glass_bg"], 0.2), hz(SM["tower2"], 0.18))
+    tl2 = (hz(SM["sand"], 0.2), hz(SM["sand_dk"], 0.2))
+    coll, bevl = hz(SM["char2"], 0.22), hz(SM["white2"], 0.2)
+    pz_ = 18.0
+    box(pt.g(hz(SM["paving_dk"], 0.2), outline=0.35), (-58, 520, pz_ / 2), (238, 42, pz_ / 2), p=40, cuts=1)
+    box(pt.g(hz(SM["white2"], 0.18), outline=0.3), (-58, 477.4, pz_ + 0.6), (239, 1.4, 0.8), p=40, cuts=1)
+    kit.hedge(pt.g(hz(SM["leaf_dk"], 0.2), outline=0.3), None, -286, -150, 484, lambda x_, y_: pz_, h=5.0, seed=471, depth=5.0, tall=False)
+    kit.hedge(pt.g(hz(SM["leaf"], 0.2), outline=0.3), None, 4, 150, 486, lambda x_, y_: pz_, h=4.4, seed=473, depth=5.0, tall=False)
+    zd, _ = ceramic_spire(pt, -232, 526, pz_, 116, 31, tl, coll, bevl, collars=(0.44,), top="terrace", garden=hz(SM["leaf_dk"], 0.2), seed=481,
+                          windows=hz(SM["glass_sl"], 0.2), taper=0.32)
+    zn, tipn = ceramic_spire(pt, -118, 540, pz_, 224, 16, tl, coll, bevl, collars=(0.32, 0.6), top="needle", seed=483, taper=1.0)
+    ceramic_spire(pt, 58, 520, pz_, 168, 22, tl2, coll, bevl, collars=(0.38, 0.7), top="stepped", garden=hz(SM["leaf_dk"], 0.2), seed=485,
+                  windows=hz(SM["glass_sl"], 0.2), taper=0.62)
+    zsb = zd[0] - 2.0
+    pt.g(bevl, finish="gloss", outline=0.35).capsule((-232 + 26, 532, zsb), (-118 - 12, 538, zsb), 3.4)
+    pt.g(hz(SM["glass"], 0.2), finish="gloss", outline=0.25).capsule((-232 + 26, 530.4, zsb + 1.2), (-118 - 12, 536.4, zsb + 1.2), 2.2)
+    st.amb("blink", "bd.light", (tipn[0], tipn[1], tipn[2] + 3), period=1500, tint=0xF6D8EC)
     # 2. the great arcology (job 5: the left half's one landmark)
     ax, ay, aw, ah, an = SM_ARCO
     arcology(pt, st, ax, ay, 0.0, aw, ah, an, seed=5)
-    # 3. the right half's cluster, joined by skyways at three heights, the tallest needle tower among them (job 5: the
-    # towers stood in clusters across the whole strip, pale grey; open sky now between the arcology and the cluster)
-    specs = [(-236, 56, 210, "antenna", (), SM["glass_sl"], SM["band"]),
-             (762, 58, 236, "garden", (), SM["glass_bg"], SM["band"]), (850, 48, 176, "garden", (), SM["sand"], SM["sand_dk"]),
-             (968, 62, 268, "antenna", ((150, SM["mint"]),), SM["dark"], None), (1052, 70, 296, "ring", (), SM["glass_sl"], SM["band"]),
-             (1134, 48, 352, "needle", (), SM["glass_bg"], SM["band"]), (1222, 56, 214, "antenna", (), SM["sand"], SM["sand_dk"]),
-             (1318, 64, 256, "ring", (), SM["dark"], None), (1418, 52, 196, "garden", (), SM["glass_sl"], SM["band"])]
+    st.mark("arcology", "landmark", (ax - aw / 2, ay - 40, 0.0), (ax + aw / 2, ay + 40, ah + 40))
+    # 3. the right half's cluster in the age's build (job 6, the audit: grey capsule towers with window bands, the median
+    # sci-fi city): ceramic spires of their own girths in slate glass, blue-grey and sandstone, joined by skyways at
+    # three heights; the needle tower the tallest, a white halo deck under its needle (job 5: open sky between the
+    # arcology and the cluster)
+    specs = [(-236, 26, 210, "needle", SM["glass_sl"], SM["tower2"]),
+             (762, 28, 236, "garden", SM["glass_bg"], SM["tower"]), (850, 22, 176, "garden", SM["sand"], SM["sand_dk"]),
+             (968, 30, 268, "garden", SM["glass_sl"], SM["glass_bg"]), (1052, 34, 296, "crown", SM["tower2"], SM["glass_bg"]),
+             (1134, 24, 352, "needle", SM["tower"], SM["tower2"]), (1222, 26, 214, "garden", SM["sand"], SM["sand_dk"]),
+             (1318, 30, 256, "needle", SM["glass_sl"], SM["tower2"]), (1418, 26, 196, "garden", SM["glass_bg"], SM["tower"])]
     depth = (6, 0, 30, 12, 22, 4, 34, 10, 26)
     tops = {}
-    for k, (x, w, h, top, signs, body, band) in enumerate(specs):
+    lights = []
+    for k, (x, r_, h, top, c1, c2) in enumerate(specs):
         y = 400 + depth[k]
-        dark = body == SM["dark"]
-        tower(pt, st, x, y, w, h, seed=k + 1, signs=signs, top=top, dark=dark, greens=1 if k == 2 else 0,
-              body=None if dark else body, band=band)
-        tops[k] = (x, y, w, h)
+        n = 2 if h < 240 else 3
+        cs = tuple(sorted(rnd.uniform(0.2, 0.82) for _ in range(n)))
+        dk = tuple((j, rnd.choice((-1, 1)), rnd.uniform(9, 14), rnd.random() < 0.6) for j in range(n) if rnd.random() < 0.3)
+        tp_ = rnd.uniform(0.7, 0.95)
+        # (job 6: the far strip over its byte budget) no window slits on the cluster: at 0.9 px a lu they were noise
+        # (round 3, REVIEW: the first of the three needles left of the arcology) the left district takes its place (its
+        # draws kept, so the cluster's towers keep their collars)
+        zc, tip = ceramic_spire(pt if k else Parts(), x, y, 0.0, h, r_, (c1, c2), SM["char2"], SM["white2"], collars=cs, decks=dk, top=top,
+                                garden=SM["leaf"], seed=40 + k, windows=None, deck_c=SM["white"], taper=tp_)
+        tops[k] = (x, y, r_, h, zc)
+        if top == "needle" and k:
+            st.amb("blink", "bd.light", (tip[0], tip[1], tip[2] + 3), period=1200 + k * 90, tint=0xF6D8EC)
+        lp_ = (x, y - r_ * 0.8, h * rnd.uniform(0.3, 0.6))
+        if k:
+            lights.append(lp_)
+        if k == 5:                                        # (the review: a halo ring read as the Space Needle) a sky lobby:
+            # (the review's second look: a lobby twice the shaft's girth still read as the needle's saucer) a glazed
+            # lantern only a little wider than the shaft at that height and taller than it is wide, its mullions white,
+            # a thin coping; no terrace, no ring
+            zh = h * 0.78
+            rl = r_ * (1.0 - 0.58 * tp_) * 1.22
+            cyl(pt.g(SM["glass_sl"], finish="gloss", outline=0.4), (x, y, zh), (x, y, zh + 22), rl, rl * 0.94, bevel=0.5, segs=20)
+            for j in range(4):
+                a = math.radians(-90 + (j - 1.5) * 34)
+                box(pt.g(SM["white"], outline=0.0), (x + math.cos(a) * rl * 0.98, y + math.sin(a) * rl * 0.98 - 0.4, zh + 11), (0.5, 0.4, 11), p=6,
+                    cuts=1)
+            cyl(pt.g(SM["white"], outline=0.4), (x, y, zh + 22), (x, y, zh + 23.4), rl * 1.04, bevel=0.3, segs=20)
+            cyl(pt.g(SM["white"], outline=0.4), (x, y, zh - 1.4), (x, y, zh), rl * 1.04, bevel=0.3, segs=20)
     gsk, gskg = pt.g(SM["white2"], outline=0.4), pt.g(SM["glass"], finish="gloss", outline=0.3)
     for (k0, k1, f) in ((1, 2, 0.62), (3, 4, 0.48), (5, 6, 0.74)):           # skyways at three heights
-        x0, y0, w0, h0 = tops[k0]
-        x1, y1, w1, h1 = tops[k1]
+        x0, y0, r0, h0, _ = tops[k0]
+        x1, y1, r1, h1, _ = tops[k1]
         zz = min(h0, h1) * f
         ya = (y0 + y1) / 2
-        gsk.capsule((x0 + w0 / 2 - 4, ya, zz), (x1 - w1 / 2 + 4, ya, zz), 6.0)
-        gskg.capsule((x0 + w0 / 2 - 4, ya - 1.6, zz + 1.6), (x1 - w1 / 2 + 4, ya - 1.6, zz + 1.6), 4.0)
-    # 4. low podiums and green terraces at the foot; a park in the open middle (low trees, no podiums)
+        gsk.capsule((x0 + r0 * 0.7, ya, zz), (x1 - r1 * 0.7, ya, zz), 6.0)
+        gskg.capsule((x0 + r0 * 0.7, ya - 1.6, zz + 1.6), (x1 - r1 * 0.7, ya - 1.6, zz + 1.6), 4.0)
+    for p_ in lights[:6]:
+        st.light(p_, 4)
+    # 4. low podiums and planted terraces at the foot; a park in the open middle (low trees, no podiums)
     gp, gl, gl2 = pt.g(SM["paving_dk"], outline=0.3), pt.g(SM["leaf"], outline=0.3), pt.g(SM["leaf_dk"], outline=0.3)
+    gfoot = pt.g(mixc(SM["leaf_dk"], SM["char2"], 0.35), outline=0.0, highlight=False)
     for i in range(14):
         x = -280 + i * 128 + rnd.uniform(-20, 20)
-        if 340 < x < 740 or -40 < x < 300:
+        if 170 < x < 770:
             continue
         hw, hh = rnd.uniform(36, 60), rnd.uniform(10, 20)
+        for k in range(rnd.choice((1, 2, 3))):            # (job 6, rule 4: round bushes on the podiums) a planted bed
+            rnd.uniform(5.5, 8.5)
+        xr_, hb_ = x + hw * rnd.uniform(0.2, 0.8), rnd.uniform(4, 7)
+        if x < 170:                                       # (round 3, REVIEW: the round pads) the left district's podium instead
+            continue
         box(gp, (x, 330, hh - 2), (hw, 26, hh), p=5, cuts=2)
-        for k in range(rnd.choice((1, 2, 3))):
-            kit.round_bush(gl, x - hw * 0.5 + k * hw * 0.5, 312, rnd.uniform(5.5, 8.5), seed=400 + i * 3 + k, z=hh * 2 - 2, flat=0.8)
+        kit.hedge(gl if i % 2 else gl2, gfoot, x - hw * 0.8, xr_, 308, lambda x_, y_, z_=hh * 2 - 2: z_, h=hb_,
+                  seed=400 + i, depth=6.0, spill=hh * 0.5, g_spill=gl2 if i % 2 else gl)
+    # (round 3, REVIEW: cars on a visible skyway lane) the skyway: an elevated deck threading the cluster at one height, a
+    # rail on its edge, on a pier where it leaves the park; the cars run along it (sm_props: lane 0 rides its deck)
+    lz_ = (-SM_LANES[0] - SM_SKY_Y * math.sin(SM_FAR_E)) / math.cos(SM_FAR_E) - 3.4
+    gsk_, gskd = pt.g(SM["white2"], outline=0.4), pt.g(mixc(SM["char2"], SM["white2"], 0.35), outline=0.3)
+    # (it leaves the arcology's stepped right flank, its skyport, and runs into the city)
+    box(gsk_, ((SM_SKY_X0 + 1490) / 2, SM_SKY_Y, lz_ - 1.6), ((1490 - SM_SKY_X0) / 2, 7.0, 1.6), p=30, cuts=1)
+    box(gskd, ((SM_SKY_X0 + 1490) / 2, SM_SKY_Y - 7.2, lz_ - 2.4), ((1490 - SM_SKY_X0) / 2, 0.4, 0.8), p=30, cuts=1)
+    pt.g(SM["char2"], outline=0.2).capsule((SM_SKY_X0, SM_SKY_Y - 6.4, lz_ + 1.6), (1490, SM_SKY_Y - 6.4, lz_ + 1.6), 0.4)
+    for xp_ in (612, 690):
+        cyl(gsk_, (xp_, SM_SKY_Y, 0), (xp_, SM_SKY_Y, lz_ - 3.0), 4.2, 3.2, bevel=0.5, segs=14)
     gt = pt.g(SM["char2"], outline=0.3)
-    for k, (x, y, h, r) in enumerate(((392, 360, 40, 13), (436, 400, 30, 10), (488, 350, 46, 15), (560, 390, 28, 9), (612, 356, 38, 12),
-                                      (676, 380, 32, 11))):
-        kit.broadleaf(gl if k % 2 else gl2, gt, x, y, h, r, seed=430 + k, z=0)
+    # (job 6, rule 4: six trees of one size at even steps read as a row) two clumps of their own sizes with a lawn between
+    for k, (x, y, h, r, pr_) in enumerate(((626, 372, 44, 13, "plane"), (652, 398, 30, 10, "linden"), (668, 352, 56, 15, "plane"),
+                                           (728, 384, 36, 11, "linden"), (748, 364, 24, 9, "broadleaf"))):
+        kit.tree(gt, gl if k % 2 else gl2, gl2 if k % 2 else gl, x, y, 0, h * 1.25, preset=pr_, seed=430 + k)
+        del r
     pt.flush(st)
 
 
@@ -600,112 +942,99 @@ def sm_mid(st, P):
         box(gl, (x, 80, 44.2), (0.6, 40, 0.3), p=4, cuts=1)
     gpl, gs = pt.g(SM["white2"], outline=0.5), pt.g(SM["soil"], outline=0.0)
     gtr, gtr2, gtk = pt.g(SM["leaf"], outline=0.5), pt.g(SM["leaf_dk"], outline=0.5), pt.g(SM["char2"], outline=0.4)
-    # planters of three builds (job 5: seven of one build stood along the terrace): a long box with a hedge and a small
-    # tree, a tiered round planter with a cypress, and the near tree's big round planter
-    for (x, w) in ((-150, 70), (1110, 56)):
+    # (round 3, REVIEW: the station's pod hid the arcology at phone M and was the frame's strongest contrast) the terrace
+    # re-laid round the arcology, which moved right of the player's base: in front of it only the low parapet; the near
+    # trees and the station stand to its right, the guideway running away from it to the right edge
+    # planters of two builds: a long box with a hedge and a linden at one end (left, behind the base; right edge), and
+    # square beds built into the terrace for the cypresses
+    for (x, w) in ((-150, 70), (1424, 52)):
         box(gpl, (x, 84, 50), (w, 11, 6), p=5, cuts=2)
         box(gs, (x, 84, 56.2), (w - 2.6, 9, 0.8), p=4, cuts=1)
-        for j in range(int(w / 9)):
-            kit.round_bush(gtr if j % 2 else gtr2, x - w + 8 + j * 18, 82, 6.2, seed=520 + int(x) + j, z=56, flat=0.8)
-        kit.broadleaf(gtr2, gtk, x + w * 0.4, 84, 62, 17, seed=530 + int(x) % 97, z=56)
-    for (x, sd) in ((470, 541), (1330, 547)):
-        cyl(gpl, (x, 88, 44), (x, 88, 52), 15, 14, bevel=1.0, segs=22)
-        cyl(gpl, (x, 88, 52), (x, 88, 58), 10, 9.4, bevel=0.8, segs=20)
-        kit.cypress(gtr2, gtk, x, 88, 64, 8.5, seed=sd, z=58)
-    # the near tree: a big round planter at the terrace's front, its crown over the far towers
-    cyl(gpl, (820, 50, 44), (820, 50, 60), 26, 24, bevel=1.2, segs=26)
-    cyl(gs, (820, 50, 60), (820, 50, 61), 23, bevel=0.3, segs=24)
-    kit.broadleaf(gtr, gtk, 820, 50, 168, 54, seed=505, z=60)
-    kit.broadleaf(gtr2, gtk, 846, 44, 92, 26, seed=509, z=60)
-    # the station at the arcology's flank (job 5): the guideway starts here, its portal facing the city
+        kit.hedge(gtr if x > 0 else gtr2, None, x - w + 4, x + w * 0.2, 80, lambda x_, y_: 56.0, h=9.0, seed=520 + int(x) % 97, depth=12.0, tall=False)
+        kit.city_tree(gtk, None, gtr2 if x > 0 else gtr, pt.g(mixc(SM["leaf_dk"], SM["char2"], 0.45), outline=0.0, highlight=False), x + w * 0.55, 84,
+                      56, 66, species="linden", seed=530 + int(x) % 97)
+    # (round 3: the mid strip from x 200 to 980 slides over the arcology somewhere in the camera's pan; nothing tall there)
+    # the near trees: a plane and two cypress columns in a long bed built into the terrace with a coping
+    nt_ = 1050
+    box(gpl, (nt_ + 8, 52, 46.5), (40, 12, 3.0), p=30, cuts=1)
+    box(gs, (nt_ + 8, 52, 49.8), (38, 10.4, 0.6), p=30, cuts=1)
+    gm1, gm2 = pt.g(mixc(SM["leaf"], 0xDCE4D8, 0.24), outline=0.4), pt.g(mixc(SM["leaf_dk"], 0xDCE4D8, 0.2), outline=0.4)
+    kit.city_tree(gtk, pt.g(mixc(SM["char2"], 0xD2CCB8, 0.5), outline=0.0, highlight=False), gm1,
+                  pt.g(mixc(SM["leaf_dk"], SM["char2"], 0.45), outline=0.0, highlight=False), nt_, 52, 50.2, 118, species="plane", seed=505)
+    kit.cypress(gm2, gtk, nt_ - 22, 50, 86, 8.5, seed=507, z=50.2)
+    kit.cypress(gm2, gtk, nt_ + 36, 54, 70, 7.5, seed=508, z=50.2)
+    st.mark("near tree", "near", (nt_ - 50, 30, 50), (nt_ + 50, 70, 50 + 124))
+    # the station (job 5; round 3): a hall in mid grey with a glazed front between white mullions, under the track; over the
+    # track's end a flat canopy roof on slender columns, its open end facing the city; no pod, no dark visor
     sx, sy = SM_STATION
     rz, ry = SM_RAIL
-    # a low hall (white, a slate glass front) under the track level, the track's end under a white vaulted canopy whose
-    # open end faces the city (its dark mouth is where the trains come out)
-    box(pt.g(SM["white2"], outline=0.5), (sx, sy, 74), (52, 16, 30), p=6, cuts=2)
-    box(pt.g(SM["glass_sl"], finish="gloss", outline=0.3), (sx, sy - 16.4, 76), (44, 0.6, 14), p=4, cuts=1)
-    for xx in (sx - 30, sx, sx + 30):
-        box(pt.g(SM["white"], outline=0.3), (xx, sy - 16.8, 76), (1.2, 0.5, 14.4), p=4, cuts=1)
-    box(pt.g(SM["white"], outline=0.4), (sx, sy, 104.8), (54, 18, 1.4), p=5, cuts=1)
-    box(pt.g(SM["white"], outline=0.5), (sx - 4, ry, rz - 6), (44, 7, 6), p=5, cuts=2)
-    canopy = Geo()
-    canopy.capsule((sx - 46, ry, rz - 2), (sx + 40, ry, rz - 2), 21, 21)
-    canopy.clip((sx, ry, rz - 2), (0, 0, -1))
-    kit._merge(pt.g(SM["white2"], finish="gloss", outline=0.5), canopy)
-    box(pt.g(SM["char"], outline=0.0), (sx + 41.2, ry, rz + 7), (0.6, 15, 9), p=4, cuts=1)
-    st.light((sx, sy - 18, 76), 6)
-    # the maglev guideway from the station into the city on T-pylons at uneven spacing
+    ghl, ggl_ = pt.g(0x9AA0AC, outline=0.5), pt.g(0x7E8A9A, finish="gloss", outline=0.3)
+    box(ghl, (sx, sy, 72), (50, 16, 28), p=30, cuts=1)
+    box(ggl_, (sx, sy - 16.3, 74), (44, 0.5, 13), p=30, cuts=1)
+    for xx in range(int(sx - 40), int(sx + 44), 10):
+        box(pt.g(SM["white"], outline=0.0), (xx, sy - 16.8, 74), (0.7, 0.4, 13.2), p=6, cuts=1)
+    box(pt.g(SM["white2"], outline=0.4), (sx, sy, 100.6), (52, 17.5, 1.2), p=30, cuts=1)
+    box(pt.g(SM["white"], outline=0.5), (sx + 4, ry, rz - 6), (44, 7, 6), p=30, cuts=1)
+    gcn = pt.g(0xB8BEC8, outline=0.45)
+    box(gcn, (sx + 2, ry, rz + 20), (48, 13, 1.4), p=30, cuts=1)                     # the canopy roof
+    for (cx_, cy_) in ((sx - 40, ry - 10), (sx - 8, ry - 10), (sx + 24, ry - 10), (sx - 40, ry + 10), (sx + 24, ry + 10)):
+        pt.g(SM["char2"], outline=0.3).capsule((cx_, cy_, rz), (cx_, cy_, rz + 19), 0.9)
+    st.light((sx, sy - 18, 74), 6)
+    st.mark("station", "near", (sx - 52, sy - 20, 44), (sx + 52, sy + 20, rz + 22))
+    # the maglev guideway from the station to the right edge on T-pylons at uneven spacing
     gw, gc = pt.g(SM["white"], outline=0.5), pt.g(SM["char2"], outline=0.4)
-    x0g = sx + 40
+    x0g = sx + 48
     box(gw, ((x0g + 1480) / 2, ry, rz - 6), ((1480 - x0g) / 2, 7, 6), p=5, cuts=2)
     box(pt.g(SM["dark"], outline=0.0), ((x0g + 1480) / 2, ry - 7.4, rz - 7), ((1480 - x0g) / 2, 0.4, 1.0), p=4, cuts=1)
-    for x in (420, 604, 758, 990, 1176, 1384):
+    for x in (1268, 1384):
         box(gw, (x, ry, (44 + rz - 12) / 2), (6, 6, (rz - 12 - 44) / 2), p=5, cuts=2, taper=(1.2, 1.0))
         box(gc, (x, ry, rz - 13), (14, 8, 2.4), p=4, cuts=1)
-    # the holo kiosk: a round pavilion with a dome and a dark ring (one kiosk: job 5)
-    x = SM_HOLO[0]
-    cyl(pt.g(SM["white2"], outline=0.5), (x, 60, 44), (x, 60, 62), 16, bevel=1.4, segs=24)
-    pt.g(SM["glass"], finish="gloss", outline=0.5).lathe([(17 * math.cos(math.pi / 2 * k / 8), 12 * math.sin(math.pi / 2 * k / 8)) for k in range(9)],
-                                                         (x, 60, 62), (x, 60, 74), segs=24)
-    cyl(pt.g(SM["dark"], outline=0.0), (x, 60, 56), (x, 60, 58), 16.4, bevel=0.2, segs=24)
-    st.light((x, 42, 54), 7)
     # lamps of three builds (job 5): a tall single-arm lamp, a bollard light and a double-arm lamp
     gc.capsule((40, 50, 44), (40, 50, 104), 1.2)
     gc.capsule((40, 50, 104), (48, 50, 106), 0.9)
-    box(pt.g(SM["mint_lt"], glow=True), (49, 49, 104), (3.0, 2.0, 1.2), p=4, cuts=1)
+    box(pt.g(SM_LAMP, glow=True), (49, 49, 104), (3.0, 2.0, 1.2), p=4, cuts=1)
     st.light((49, 47, 102), 7)
-    cyl(gc, (650, 46, 44), (650, 46, 58), 2.4, 2.0, bevel=0.5, segs=12)
-    pt.g(SM["mint_lt"], glow=True).sphere((650, 45, 59.4), 1.8, cuts=2)
-    st.light((650, 43, 58), 5)
-    gc.capsule((1060, 50, 44), (1060, 50, 96), 1.4, 1.0)
+    cyl(gc, (720, 46, 44), (720, 46, 58), 2.4, 2.0, bevel=0.5, segs=12)
+    pt.g(SM_LAMP, glow=True).sphere((720, 45, 59.4), 1.8, cuts=2)
+    st.light((720, 43, 58), 5)
+    gc.capsule((1330, 50, 44), (1330, 50, 96), 1.4, 1.0)
     for sx_ in (-1, 1):
-        gc.capsule((1060, 50, 94), (1060 + sx_ * 9, 50, 97), 0.8)
-        box(pt.g(SM["mint_lt"], glow=True), (1060 + sx_ * 10, 49, 95.6), (2.6, 1.8, 1.0), p=4, cuts=1)
-        st.light((1060 + sx_ * 10, 47, 94), 5)
+        gc.capsule((1330, 50, 94), (1330 + sx_ * 9, 50, 97), 0.8)
+        box(pt.g(SM_LAMP, glow=True), (1330 + sx_ * 10, 49, 95.6), (2.6, 1.8, 1.0), p=4, cuts=1)
+        st.light((1330 + sx_ * 10, 47, 94), 5)
     pt.flush(st)
-
-
-def _holo(rig):
-    """A holo emblem over the kiosk: a hexagon frame and a star, two flicker frames (glow)."""
-    for f in range(3):
-        j = rig.joint(f"h{f}", "all", (0, 0, 0), hidden=True)
-        a = [1.0, 0.86, 0.94][f]
-        g = Geo()
-        for k in range(6):
-            a0, a1 = math.pi / 3 * k, math.pi / 3 * (k + 1)
-            g.capsule((9 * math.cos(a0), 0, 9 * math.sin(a0) * a), (9 * math.cos(a1), 0, 9 * math.sin(a1) * a), 0.9)
-        g.star((0, -0.4, 0), 5.2 * a, 2.2 * a, 1.0)
-        rig.part(j, g, glow="#9CF0D4" if f != 1 else "#C4F6E2", outline=0)
 
 
 def _maglev(rig):
     rig.part("all", Geo().blob((0, 0, 7), (26, 6, 6), p=2.6, taper=(1.0, 0.8)), "#E8EAF0", finish="gloss", outline=0.5)
     rig.part("all", Geo().lathe([(0.01, 0), (6.2, 0), (0.01, 12)], (24, 0, 7), (36, 0, 6), segs=14), "#E8EAF0", finish="gloss", outline=0.5)
     rig.part("all", Geo().blob((4, -0.6, 9), (22, 5.6, 2.2), p=3.0), "#3A3E48", finish="gloss", outline=0.3)
-    rig.part("all", Geo().blob((0, 0, 1.2), (24, 4.6, 0.8), p=3.0), glow="#9CF0D4", outline=0)
+    rig.part("all", Geo().blob((0, 0, 1.2), (24, 4.6, 0.8), p=3.0), "#5A5E68", outline=0)      # (job 6: a slate skirt, no mint underglow)
 
 
 def sm_props():
-    car = [fauna.flying_car(size=1.7), fauna.flying_car(body="#D8DBE4", trim="#4A4E58", size=1.55),
-           fauna.flying_car(body="#E8E2D8", trim="#3A3E48", light="#F6C6E4", size=1.8)]
+    # (round 3, REVIEW: three identical white discs at one height) two cars of their own sizes and bodies: a big pale one
+    # along the skyway deck, a smaller dark one higher up between the towers, going the other way
+    car = [fauna.flying_car(size=1.7), fauna.flying_car(body="#5E6676", trim="#2E3238", glass="#8C9AAC", size=1.2)]
     rz, ry = SM_RAIL
     rail = -round((rz + 1) * math.cos(SM_MID_E) + ry * math.sin(SM_MID_E), 1)
-    holo = _scr((SM_HOLO[0], SM_HOLO[1], 92), SM_MID_E)
     x0 = SM_STATION[0] + 40
     plist = [Prop(f"car{k}", "far", c, [{}], (50, 24, 8), SM_LANES[0]) for k, c in enumerate(car)]
-    plist += [Prop("maglev", "mid", _maglev, [{}], (80, 20, 4), rail), Prop("holo", "mid", _holo, [{f"h{f}": {"show": True}} for f in range(3)],
-                                                                             (24, 12, 12), holo[1], outline=False)]
-    lane0 = [{"frames": ["car0_0"]}, {"frames": ["car1_0"], "dx": -90, "dy": 3}, {"frames": ["car2_0"], "dx": -170, "dy": -2},
-             {"frames": ["car0_0"], "dx": -260, "dy": 2}]
-    lane1 = [{"frames": ["car2_0"]}, {"frames": ["car0_0"], "dx": -120, "dy": -3}, {"frames": ["car1_0"], "dx": -210, "dy": 2}]
+    # (job 6, the AI-tells pass: a glowing emblem hanging over the kiosk is decoration, stock sci-fi; the kiosk stays)
+    plist += [Prop("maglev", "mid", _maglev, [{}], (80, 20, 4), rail)]
+    x_sky = SM_SKY_X0 + 30
     sprites = [
-        {"kind": "path", "layer": "far", "fps": 1, "periodS": 22, "keys": [[0, -360, SM_LANES[0], 1], [22, 1820, SM_LANES[0], 1]], "group": lane0},
-        {"kind": "path", "layer": "far", "fps": 1, "periodS": 28, "keys": [[0, 1820, SM_LANES[1], 1], [28, -360, SM_LANES[1], 1]], "group": lane1},
+        # the big car leaves the arcology's skyport along the skyway deck and runs out on the right
+        {"kind": "path", "layer": "far", "fps": 1, "periodS": 24, "keys": [[0, x_sky, SM_LANES[0], 0], [0.6, x_sky + 24, SM_LANES[0], 1],
+                                                                           [13, 1820, SM_LANES[0], 1], [24, 1820, SM_LANES[0], 1]],
+         "group": [{"frames": ["car0_0"]}]},
+        # the small dark one higher up between the towers, the other way
+        {"kind": "path", "layer": "far", "fps": 1, "periodS": 30, "keys": [[0, 1820, SM_LANES[1], 1], [30, -360, SM_LANES[1], 1]],
+         "group": [{"frames": ["car1_0"]}]},
         # (job 5: the maglev leaves the arcology's station, fading in at its portal, and runs out of the view on the right)
         {"kind": "path", "layer": "mid", "fps": 1, "periodS": 16, "keys": [[0, x0 - 6, rail, 0], [0.4, x0 + 34, rail, 1], [6.2, 1600, rail, 1],
                                                                             [6.3, 1600, rail, 0], [16, 1600, rail, 0]],
          "group": [{"frames": ["maglev_0"]}]},
-        {"kind": "loop", "layer": "mid", "frames": ["holo_0", "holo_1", "holo_0", "holo_2"], "fps": 5, "at": holo},
     ]
     return plist, sprites
 
@@ -717,16 +1046,19 @@ TG = dict(
     water=0x9AB4B0, water_hi=0xD2DEDA, sand=0xD2C8A8, rock=0x9A9C8E, trunk=0x7A6A58, mint=0x8ED8B8, gold=0xD8C48A, rose=0xC4A0A0,
     dark=0x3A3E3C, hill=0x8EA47E,
 )
-TG_SKY = {"top": "#8FB4BC", "bottom": "#EEE6CC", "horizon": "#F4ECD6", "cloudTint": "#FAF6EA", "celestial": "sun",
-          "sunAt": [260, -540, 44], "clouds": 0.7}
+TG_SKY = {"top": "#8FB4BC", "bottom": "#EEE6CC", "horizon": "#F4ECD6", "cloudTint": "#FAF6EA", "celestial": "none",
+          "sunAt": [260, -540, 44], "clouds": 0.0}           # (job 6, the review: a bare sun disc, a band of puffs; skies.gardens)
 TG_FAR_E = math.radians(8.0)
 TG_MID_E = math.radians(12.0)
 TG_LAKE_Z = 40.0
+TG_LAMP = 0xFFE8C4                          # (job 6) the shore lamps' light
 # (job 5, T-R3: the bridge moves right of centre and grows, the turbines stand on the right-hand hills, the hills part
 # at x 430-700 so the lake runs to the horizon)
 TG_TURBINES = ((-150.0, 580.0, 126.0), (1196.0, 600.0, 140.0), (1336.0, 630.0, 112.0))   # x, y, hub height (far)
-TG_BRIDGE = (858.0, 1042.0, 470.0, 226.0)   # the sky bridge: x0, x1, depth, deck z (far)
+TG_BRIDGE = (858.0, 1042.0, 470.0, 172.0)   # the sky bridge: x0, x1, depth, deck z (far; job 6: lower, under the hill's
+                                            # terrace its channel comes out of)
 TG_GAP = (430.0, 700.0)                     # where the hills part (far, back)
+TG_NOTCH = 902.0                            # (round 2) the notch in the bridge's front parapet the fall spills from (far)
 TG_LAKE_Y = 118.0                           # the lake shore water along the mid strip (centre depth)
 
 
@@ -758,9 +1090,10 @@ def _biodome(pt, st, x, y, z, r, seed=0):
             gl.capsule(p0, p1, 0.45)
     gf, gf2 = pt.g(TG["leaf"], outline=0.3), pt.g(TG["leaf_lt"], outline=0.3)
     rnd = random.Random(seed)
-    for k in range(8):
-        a = rnd.uniform(math.pi * 1.1, math.pi * 1.9)
-        kit.round_bush(gf if k % 2 else gf2, x + math.cos(a) * r * 1.1, y + math.sin(a) * r * 0.9, rnd.uniform(5, 8), seed=seed * 10 + k, z=z, flat=0.8)
+    # (job 6, rule 4: round bushes round its foot) planted beds along its front, of their own lengths, a path between
+    for k, (a0, a1) in enumerate(((-0.95, -0.42), (-0.18, 0.5), (0.66, 0.92))):
+        kit.hedge(gf if k % 2 else gf2, None, x + r * a0, x + r * a1, y - r * 1.02, lambda x_, y_: z, h=rnd.uniform(4.5, 7.0), seed=seed * 10 + k,
+                  depth=6.0, tall=k == 1)
     st.light((x, y - r * 0.9, z + r * 0.4), 6)
 
 
@@ -789,10 +1122,10 @@ def tg_far(st, P):
             zz = lz + h * (0.25 + k * 0.18)
             gh3.blob((x, 600 - k * 8, zz), (rx * (0.9 - k * 0.17), 6, 1.6), p=2.4, cuts=2)
             w = 0.86 - k * 0.17
-            n = int(rx * w / 16)
-            for j in range(n):
-                tx = x - rx * w + 2 * rx * w * (j + 0.5) / n + rnd.uniform(-3, 3)
-                kit.round_bush(gtree, tx, 596 - k * 8, rnd.uniform(5, 7), seed=9000 + i * 100 + k * 20 + j, z=zz + 1, flat=0.85)
+            # (job 6, rule 4: identical round trees in rows read as beads) each terrace's planting one band along its
+            # contour, its top wandering, broken where a path climbs
+            kit.hedge(gtree, None, x - rx * w, x + rx * w, 596 - k * 8, lambda x_, y_, zz=zz: zz + 0.6, h=rnd.uniform(4.5, 6.5), seed=9000 + i * 100 + k,
+                      depth=5.0, gate=True, tall=False)
     # long glass greenhouses in rows on the right-hand terraces (grey-teal glass on white frames)
     ggh, ggh2 = pt.g(TG["glass"], finish="gloss", outline=0.3), pt.g(TG["white_dk"], outline=0.2)
     for (gx, gy, gz, n) in ((752, 640, lz + 26, 3), (1120, 650, lz + 44, 4), (1380, 640, lz + 40, 3)):
@@ -805,37 +1138,77 @@ def tg_far(st, P):
     # (job 5: one great dome, the left half's landmark, and a small one beside it, in place of three alike in a row)
     for k, (x, y, r) in enumerate(((150, 556, 140), (414, 520, 52))):
         _biodome(pt, st, x, y, lz, r, seed=k)
-    # 3. the sky bridge (the signature): two slender white towers joined by an arched bridge, the waterfall
-    # pouring from its middle into the lake (its sheen is a prop), gardens on the deck
+    # 3. the sky bridge (the signature): two slender white towers joined by a level aqueduct (job 6, the audit: the fall
+    # poured from the middle of an arched bridge that no water reached; the review's first round: a white goalpost with a
+    # curtain from its crossbar, the riser a hairline) the audit's first option, whole: the channel comes out of the
+    # terraced hill behind the right tower through a portal in its face, crosses on slender piers to the tower, runs the
+    # length of the deck as a water line behind a low front parapet, and spills through a notch at the deck's left end
+    # by the left tower into the lake, with spray and a pool of foam (its sheen is a prop)
     x0, x1, by, bz = TG_BRIDGE
     gw, gw2 = pt.g(TG["white"], outline=0.5), pt.g(TG["white_dk"], outline=0.4)
+    # (round 2: the two towers rising past the deck were the goalpost, and at phone M and R their tops met the HUD's bar)
+    # piers that end under the deck, a capital on each, a slimmer one at mid-span: an aqueduct on its piers
+    for x, r0 in ((x0, 9.0), ((x0 + x1) / 2, 7.0), (x1, 9.0)):
+        cyl(gw, (x, by, lz), (x, by, bz - 6.0), r0, r0 * 0.74, bevel=0.6, segs=16)
+        cyl(gw2, (x, by, bz - 6.5), (x, by, bz - 3.0), r0 * 0.95, bevel=0.4, segs=16)
     for x in (x0, x1):
-        cyl(gw, (x, by, lz), (x, by, bz + 58), 10, 6.6, bevel=0.6, segs=16)
-        cyl(gw2, (x, by, bz + 58), (x, by, bz + 62), 11, bevel=0.4, segs=16)
-        pt.g(TG["mint"], glow=True).blob((x, by - 6, bz + 30), (1.2, 0.6, 14), p=2.2)
-        st.light((x, by - 9, bz + 20), 4)
-    pts = [(x0 + (x1 - x0) * t, by, bz + 18 * math.sin(math.pi * t)) for t in [k / 16 for k in range(17)]]
-    for p0, p1 in zip(pts, pts[1:]):
-        box(gw, ((p0[0] + p1[0]) / 2, by, (p0[2] + p1[2]) / 2), (abs(p1[0] - p0[0]) / 2 + 0.6, 8, 3), p=6, cuts=1,
-            rot=(0, -math.degrees(math.atan2(p1[2] - p0[2], p1[0] - p0[0])), 0))
-    gfl = pt.g(TG["leaf_lt"], outline=0.3)
-    for k in range(9):
-        p_ = pts[2 + k * 1 + (k // 3)]
-        kit.round_bush(gfl, p_[0], by, 4.6, seed=40 + k, z=p_[2] + 2, flat=0.7)
-    # the waterfall: one curtain of water (pale grey-teal sheets with lighter streaks, widening as it falls)
-    # pouring from a spout under the deck's crown, a cloud of spray where it meets the lake
-    fx, fz = (x0 + x1) / 2, bz + 16
-    L = fz - lz
-    gfa, gfa2, gfa3 = pt.g(mixc(TG["water"], TG["water_hi"], 0.45), finish="gloss", outline=0.3), pt.g(TG["water_hi"], finish="gloss", outline=0.0), pt.g(TG["white"], finish="gloss", outline=0.0)
-    gfa.slab([(fx - 9, fz), (fx + 9, fz), (fx + 14, lz + 6), (fx - 14, lz + 6)], by - 10, 6)
-    for k, dx in enumerate((-7, -2.5, 2.5, 7)):
-        (gfa3 if k % 2 else gfa2).slab([(fx + dx - 0.9, fz - 4), (fx + dx + 0.9, fz - 4), (fx + dx * 1.5 + 1.2, lz + 8), (fx + dx * 1.5 - 1.2, lz + 8)], by - 13.4, 0.8)
-    box(pt.g(TG["white_dk"], outline=0.4), (fx, by - 8, fz + 1), (11, 6, 3), p=6, cuts=1)
+        st.light((x, by - 9, bz - 30), 4)
+    fxm = (x0 + x1) / 2
+    box(gw, (fxm, by, bz), ((x1 - x0) / 2 + 4, 8, 3), p=30, cuts=1)                      # the deck, level
+    box(gw2, (fxm, by, bz - 4.2), ((x1 - x0) / 2 - 6, 5, 1.4), p=30, cuts=1)             # its soffit
+    gwa = pt.g(TG["water"], finish="gloss", outline=0.0)
+    gwh_ = pt.g(mixc(TG["water_hi"], 0xFFFFFF, 0.45), outline=0.0, highlight=False)
+    gp_ = pt.g(TG["white_dk"], outline=0.3)
+    # (round 2: at 1x the fall beside the left pier read as a second white pillar) the notch in the front parapet between
+    # the left pier and the middle one, open hill on both sides of the fall; the channel full along the deck, its water
+    # standing a little over the low front parapet's top, a blue-white line on desktop
+    xn = TG_NOTCH
+    box(gwa, ((x0 + 2 + x1) / 2, by, bz + 4.6), ((x1 - x0 - 2) / 2, 4.6, 0.6), p=30, cuts=1)
+    # (round 3: the water line invisible at desktop) its near edge a blue-white band standing over the parapet's top
+    # (round 3: too pale to tell from the white deck) a clear mid blue, its lit surface a white line on top
+    box(pt.g(0x6CA2BE, outline=0.0, highlight=False), ((x0 + 2 + x1) / 2, by - 4.0, bz + 5.0), ((x1 - x0 - 2) / 2, 0.8, 0.9), p=30, cuts=1)
+    box(pt.g(0xE6F4FA, outline=0.0, highlight=False), ((x0 + 2 + x1) / 2, by - 4.3, bz + 6.0), ((x1 - x0 - 2) / 2, 0.6, 0.22), p=30, cuts=1)
+    for (pa, pb) in ((x0 - 4, xn - 6), (xn + 6, x1 + 4)):       # the low front parapet, cut at the notch
+        box(gp_, ((pa + pb) / 2, by - 6.2, bz + 3.2), ((pb - pa) / 2, 1.0, 1.0), p=30, cuts=1)
+    box(gp_, ((x0 - 4 + x1) / 2, by + 6.2, bz + 5.2), ((x1 - x0 + 4) / 2, 1.0, 2.4), p=30, cuts=1)  # the back parapet
+    box(gp_, (x0 - 1, by, bz + 5.2), (1.0, 7.2, 2.4), p=30, cuts=1)                     # the channel's end wall
+    # the channel from the hill: a portal in the terraced hill's face behind the right tower, the channel on piers to it,
+    # falling gently from the portal to the deck (the water runs downhill to the notch: the lint's falls check)
+    hx, hy, hz = 1150.0, 650.0, bz + 16.0
+    gst_ = pt.g(TG["rock"], outline=0.4)
+    box(gst_, (hx, hy - 2, hz + 6), (14, 6, 10), p=30, cuts=1)                           # the portal's headwall
+    pt.g(TG["dark"], outline=0.0).slab([(hx - 6, hz + 1), (hx + 6, hz + 1), (hx + 6, hz + 8)] + [(hx + 6 * math.cos(math.pi * k / 6), hz + 8 + 6 * math.sin(math.pi * k / 6)) for k in range(1, 6)] + [(hx - 6, hz + 8)], hy - 8.2, 0.6)
+    n_ = 6
+    for k in range(n_ + 1):
+        t = k / n_
+        px_, py_ = x1 + (hx - x1) * t, by + (hy - 8 - by) * t
+        if 0 < k < n_ and k % 2 == 0:
+            cyl(gw2, (px_, py_, lz), (px_, py_, bz + 1.0 + (hz - bz - 1.0) * t - 3), 3.2, 2.6, bevel=0.4, segs=12)   # its slender piers
+    gw.capsule((x1, by, bz + 1.0), (hx, hy - 8, hz + 0.5), 6.0, 6.0)                     # the channel's trough
+    gwa.capsule((x1, by - 0.5, bz + 4.4), (hx, hy - 8.5, hz + 3.9), 3.8, 3.8)            # its water
+    # the fall: from the notch a white foam lip, then one curtain widening as it drops, blue-white with strands of white
+    # and of the lake's blue in it, clear of the piers; at its foot a pool of foam with a ring of spray
+    fx = xn
+    fz = bz + 4.6
+    fy = by - 9.5
+    gfa = pt.g(mixc(TG["water_hi"], 0xEAF6FA, 0.35), finish="gloss", outline=0.3)
+    gfs, gfb = pt.g(0xFFFFFF, outline=0.0, highlight=False), pt.g(mixc(TG["water"], 0x8CB8C8, 0.4), outline=0.0, highlight=False)
+    gfa.slab([(fx - 5.5, fz), (fx + 5.5, fz), (fx + 13, lz + 4), (fx - 13, lz + 4)], fy, 3.0)
+    rf = random.Random(31)
+    for k in range(7):                                    # the strands: white and blue, each widening with the curtain
+        u = -0.8 + 1.6 * k / 6 + rf.uniform(-0.06, 0.06)
+        wt = rf.uniform(0.5, 1.0)
+        (gfs if k % 2 == 0 else gfb).slab([(fx + u * 5.0 - wt * 0.6, fz - rf.uniform(0.5, 4)), (fx + u * 5.0 + wt * 0.6, fz - rf.uniform(0.5, 4)),
+                                            (fx + u * 12.5 + wt * 1.3, lz + 5), (fx + u * 12.5 - wt * 1.3, lz + 5)], fy - 1.7, 0.6)
+    pt.g(0xFFFFFF, outline=0.3).blob((fx, fy + 1.0, fz + 0.4), (7.0, 2.6, 1.8), p=2.2, cuts=2)     # the foam lip at the notch
+    kit.note_fall((fx, by - 8, fz), (hx, hy, hz))
+    # (round 3, the capture: a ring of twelve spray puffs read as a row of white eggs at the foot) one churned mound of
+    # foam where the curtain lands, ragged, highest under the fall, low and wide over the pool
     gsp = pt.g(TG["white"], outline=0.2)
-    rs = random.Random(29)
-    for k in range(9):
-        a = math.pi * k / 8
-        gsp.blob((fx + math.cos(a) * 18, by - 14 - math.sin(a) * 4, lz + 3 + math.sin(a) * 6), (rs.uniform(7, 11), 5, rs.uniform(5, 8)), p=2.0, cuts=3)
+    rock(gsp, (fx, fy - 2.0, lz + 2.4), (19.0, 6.0, 3.6), seed=29, jag=0.36, p=2.0, cuts=3)
+    rock(gsp, (fx + 1.5, fy - 2.6, lz + 4.8), (10.0, 4.2, 4.4), seed=30, jag=0.34, p=2.0, cuts=3)
+    pt.g(0xF4FAFA, outline=0.0, highlight=False).blob((fx, fy - 4, lz + 0.5), (26, 8, 0.6), p=2.2, cuts=2)   # the pool of foam
+    pt.g(TG["water_hi"], outline=0.0, highlight=False).blob((fx, fy - 8, lz + 0.4), (40, 11, 0.5), p=2.2, cuts=2)
     # 4. the wind turbines on the right hills (rotors: props), trees along the shore, terraced orchards
     for (x, y, h) in TG_TURBINES:
         _turbine(pt, x, y, lz + 30, h - 30)
@@ -844,58 +1217,80 @@ def tg_far(st, P):
         x = rnd.uniform(-260, 1460)
         if 820 < x < 1080 or TG_GAP[0] < x < TG_GAP[1]:
             continue
-        kit.broadleaf(gh if i % 3 else gh2, gt, x, rnd.uniform(620, 660), rnd.uniform(18, 26), rnd.uniform(7, 10), seed=500 + i, z=lz + rnd.uniform(10, 60))
+        rnd.uniform(7, 10)                                # (job 6, rule 4: ball crowns) trees of their own species
+        kit.tree(gt, gh if i % 3 else gh2, gh2 if i % 3 else gh, x, rnd.uniform(620, 660), lz + rnd.uniform(10, 60), rnd.uniform(18, 26) * 1.2,
+                 preset=("linden", "broadleaf", "plane")[i % 3], seed=500 + i)
     for i in range(24):
         x = rnd.uniform(-260, 1460)
         if 780 < x < 1110 or 20 < x < 300:
             continue
-        kit.broadleaf(pt.g(TG["leaf"], outline=0.3), gt, x, rnd.uniform(400, 430), rnd.uniform(20, 30), rnd.uniform(8, 11), seed=600 + i, z=lz)
+        y_, h_ = rnd.uniform(400, 430), rnd.uniform(20, 30)
+        rnd.uniform(8, 11)
+        kit.tree(gt, pt.g(TG["leaf"], outline=0.3), gh2, x, y_, lz, h_ * 1.25, preset=("broadleaf", "linden", "olive")[i % 3], seed=600 + i)
     pt.flush(st)
 
 
-def _vertical_farm(pt, st, x, y, z, h, r, seed=0):
-    """A vertical farm tower: a slim white core with stacked round terraces, each brimming with greenery and
-    a glazed band; lit windows at night. Returns the top."""
-    gw, gw2, gg = pt.g(TG["white"], outline=0.5), pt.g(TG["white_dk"], outline=0.4), pt.g(TG["glass_dk"], finish="gloss", outline=0.3)
-    gf, gf2 = pt.g(TG["leaf"], outline=0.4), pt.g(TG["leaf_lt"], outline=0.4)
-    cyl(gw, (x, y, z), (x, y, z + h), r * 0.45, r * 0.38, bevel=0.6, segs=16)
-    n = int(h / 22)
+def _weeping_birch(gbark, gmark, gl, gl2, x, y, z, h, seed=0, gstreak=None):
+    """(job 6, the review's first round: kit birches as lollipops) a weeping birch: a slender white trunk with dark
+    marks, leaning a little, five or six limbs leaving its upper half and arching out and over, and from each the
+    foliage hanging in a curtain, longest at the limb's tip: a fountain, not a ball on a stick.
+    (round 3, the capture: its curtains, rows of separate green capsules, read as a bead curtain at desktop) each limb's
+    foliage one drape hanging from its arc, its hem ragged with strands of their own lengths, a few darker streaks of
+    hanging twigs down it (`gstreak`), the drapes of the limbs at their own depths so they overlap into one crown, and a
+    short drape hanging from the leader."""
     rnd = random.Random(seed)
+    lean = rnd.uniform(-0.06, 0.06) * h
+    top = (x + lean, y, z + h * 0.92)
+    gbark.capsule((x, y, z), top, h * 0.028, h * 0.012)
+    for k in range(5):                                   # the bark's dark marks
+        t = rnd.uniform(0.1, 0.7)
+        gmark.blob((x + lean * t, y - h * 0.024, z + h * 0.92 * t), (h * 0.02, 0.4, h * 0.006), p=2.2, cuts=1)
+    n = rnd.randint(5, 6)
+    th = max(1.6, h * 0.03)                              # a drape's thickness
+    heavy = -1 if seed % 2 else 1                        # (round 3, REVIEW's nit: symmetric wings) one wing hangs lower
     for k in range(n):
-        zz = z + 14 + k * 22
-        rr = r * (1 - 0.04 * k)
-        cyl(gw2, (x, y, zz), (x, y, zz + 2.4), rr, bevel=0.5, segs=20)
-        cyl(gg, (x, y, zz + 2.4), (x, y, zz + 9), rr * 0.78, bevel=0.3, segs=20)
-        for j in range(7):
-            a = math.pi * (1.08 + 0.84 * j / 6)
-            kit.round_bush(gf if (j + k) % 2 else gf2, x + math.cos(a) * rr * 0.9, y + math.sin(a) * rr * 0.9, rnd.uniform(3.6, 5.2), seed=seed * 50 + k * 7 + j,
-                           z=zz + 2.0, flat=0.7)
-        if k % 2 == 1:
-            st.light((x, y - rr * 0.8, zz + 6), 3)
-    pt.g(TG["mint"], glow=True).blob((x, y, z + h + 2), (2.0, 2.0, 2.0), p=2.0)
-    return (x, y, z + h)
-
-
-def _terrace_garden(pt, st, x, y, z, h, steps, seed=0):
-    """A stepped terrace garden (world wave D, in place of a third vertical farm): white terraces that narrow as they
-    rise, each with a glazed band and its front edge brimming with greenery; lit windows at night."""
-    gw, gw2, gg = pt.g(TG["white"], outline=0.5), pt.g(TG["white_dk"], outline=0.4), pt.g(TG["glass_dk"], finish="gloss", outline=0.3)
-    gf, gf2 = pt.g(TG["leaf"], outline=0.4), pt.g(TG["leaf_lt"], outline=0.4)
-    rnd = random.Random(seed)
-    sh = h / steps
-    for k in range(steps):
-        w, d = 62 - k * 12, 26 - k * 3
-        z0 = z + k * sh
-        box(gw, (x, y, z0 + sh / 2), (w, d, sh / 2), p=6, cuts=2)
-        box(gg, (x, y - d - 0.2, z0 + sh * 0.45), (w * 0.84, 0.6, sh * 0.2), p=4, cuts=1)
-        box(gw2, (x, y, z0 + sh + 0.8), (w + 1.2, d + 1.2, 1.2), p=5, cuts=1)
-        n = max(3, int(w / 9))
-        for j in range(n):
-            kit.round_bush(gf if (j + k) % 2 else gf2, x - w + 4 + j * (2 * w - 8) / max(1, n - 1), y - d + 1.6,
-                           rnd.uniform(4.2, 5.8), seed=seed * 60 + k * 9 + j, z=z0 + sh + 1.4, flat=0.7)
-        if k % 2 == 0:
-            st.light((x + rnd.uniform(-w * 0.5, w * 0.5), y - d - 1, z0 + sh * 0.45), 3)
-    return (x, y, z + h)
+        side = -1 if k % 2 else 1
+        t0 = rnd.uniform(0.45, 0.8)
+        b0 = (x + lean * t0, y, z + h * 0.92 * t0)
+        reach = h * rnd.uniform(0.22, 0.34)
+        rise = h * rnd.uniform(0.06, 0.14)
+        yk = y - 2.0 + (k % 3) * 1.6                     # the limbs' drapes at their own depths
+        pts = []
+        for j in range(6):                               # the limb: out and up, then over and down
+            u = j / 5
+            pts.append((b0[0] + side * reach * u, yk + 1.2, b0[2] + rise * math.sin(math.pi * u) - h * 0.05 * u * u))
+        for p0, p1 in zip(pts, pts[1:]):
+            gbark.capsule(p0, p1, h * 0.008, h * 0.005)
+        # the drape: its top along the limb's arc, its hem ragged, the strands longest at the tip
+        edge = [(px_, pz_ + h * 0.014) for (px_, _, pz_) in pts[1:]]
+        tip_x = pts[5][0] + side * h * 0.02
+        edge.append((tip_x, pts[5][2] - h * 0.01))
+        hem = []
+        for j in range(5, 0, -1):
+            (ax_, _, az_), (bx_, _, bz_) = pts[j], pts[j - 1]
+            Lj = h * (0.12 + 0.2 * j / 5) * rnd.uniform(0.85, 1.12) * (1.28 if side == heavy else 0.86)
+            for tt, d0, d1 in ((0.0, 0.88, 1.1), (0.3, 0.5, 0.72), (0.55, 0.78, 1.0), (0.8, 0.42, 0.66)):
+                hx_ = ax_ + (bx_ - ax_) * tt + (side * h * 0.02 if j == 5 and tt == 0.0 else 0.0)
+                hem.append((hx_, az_ + (bz_ - az_) * tt - Lj * rnd.uniform(d0, d1)))
+        (gl if k % 2 else gl2).slab(edge + hem, yk, th)
+        if gstreak is not None:                          # a few darker streaks of hanging twigs down the drape
+            for m in range(rnd.randint(3, 4)):
+                u = rnd.uniform(0.25, 0.95)
+                sx_ = pts[0][0] + side * reach * u
+                sz_ = b0[2] + rise * math.sin(math.pi * u) - h * 0.05 * u * u
+                L_ = h * (0.12 + 0.2 * u) * rnd.uniform(0.45, 0.75)
+                gstreak.capsule((sx_, yk - th / 2 - 0.25, sz_ - h * 0.02), (sx_ + side * h * 0.004, yk - th / 2 - 0.25, sz_ - L_), h * 0.0035, h * 0.002)
+    # a short drape hanging from the leader: (the x26 capture: a hexagon on the trunk's top, a shield; x29, phone 1x: a
+    # narrow point rising to the tip, a spearhead; x32, REVIEW's nit: a rounded bulb, a palm's or a fountain's top) a
+    # narrow, uneven drape, leaning to the heavy wing, its sides ragged, its hem in strands of their own lengths
+    lx, lz = top[0] + heavy * h * 0.01, top[2]
+    lead = [(lx - h * 0.034, lz - h * 0.05), (lx - h * 0.03, lz - h * 0.01), (lx - h * 0.012, lz + h * 0.028), (lx + heavy * h * 0.008, lz + h * 0.04),
+            (lx + h * 0.016, lz + h * 0.022), (lx + h * 0.03, lz - h * 0.004), (lx + h * 0.036, lz - h * 0.045)]
+    for k in range(5):
+        u = 1.0 - (k + 0.5) / 5
+        lead.append((lx - h * 0.032 + h * 0.064 * u, lz - h * (0.1 + 0.06 * rnd.random()) - (0.04 * h if k % 2 == 0 else 0.0)))
+    (gl2 if n % 2 else gl).slab(lead, y - 2.6, th)
+    return top
 
 
 def tg_mid(st, P):
@@ -920,71 +1315,110 @@ def tg_mid(st, P):
     for k in range(24):
         gwh.blob((rnd.uniform(-260, 1460), ly + rnd.uniform(-18, 10), 39.9), (rnd.uniform(8, 18), 1.0, 0.25), p=2.4, cuts=1)
     pt.g(TG["sand"], outline=0.0).blob((600, ly - 30, 38.2), (1100, 6, 1.0), p=6, cuts=1)
-    # 1. two vertical farm towers (x -150, 1190), a stepped terrace garden between them (world wave D, T-R3: three
-    # farm towers of one build stood across the view) and a low glass pavilion
-    # (job 5: one vertical farm; at the left a low orchard terrace in place of the second farm of the same build)
-    _terrace_garden(pt, st, 330, 150, 40, 96, 4, seed=2)
-    _vertical_farm(pt, st, 1190, 146, 40, 160, 26, seed=3)
+    # 1. (job 6, the review's first round: a three-tier cake planter and a pagoda of discs, stacked plates) the orchard
+    # terrace on the left and a low glass pavilion; the shore otherwise open lawn under its trees
     gwt, gor, gor2 = pt.g(TG["white_dk"], outline=0.4), pt.g(TG["leaf"], outline=0.4), pt.g(TG["leaf_lt"], outline=0.4)
     box(gwt, (-160, 150, 46), (70, 22, 6), p=6, cuts=2)
     box(gwt, (-150, 156, 56), (50, 16, 4), p=6, cuts=2)
-    for k in range(5):
-        kit.round_bush(gor if k % 2 else gor2, -214 + k * 26, 134, 7.5, seed=640 + k, z=52, flat=0.8)
-    for k in range(3):
-        kit.round_bush(gor2 if k % 2 else gor, -180 + k * 30, 146, 8.5, seed=650 + k, z=60, flat=0.85)
-    box(pt.g(TG["white"], outline=0.5), (760, 96, 46), (60, 16, 6), p=8, cuts=2)
-    pt.g(TG["glass"], finish="gloss", outline=0.4).blob((760, 96, 52), (56, 14, 14), p=2.6, taper=(1.0, 0.7))
+    # (job 6, rule 4: round bushes in rows) the orchard terrace's two clipped rows, spilling over the lower one's edge
+    kit.hedge(gor, None, -226, -96, 134, lambda x_, y_: 52.0, h=8.0, seed=640, depth=8.0, spill=6.0, g_spill=gor2)
+    kit.hedge(gor2, None, -192, -112, 146, lambda x_, y_: 60.0, h=9.0, seed=650, depth=8.0, tall=True)
+    # (round 2: the flat glass lens on the lawn read as a landed saucer) a low glasshouse: a white plinth, glass walls
+    # between white glazing bars, a pitched glass roof on a white ridge, a door in the middle of its long side
+    gwt2, ggl = pt.g(TG["white"], outline=0.5), pt.g(TG["glass"], finish="gloss", outline=0.4)
+    box(gwt2, (760, 96, 43), (50, 15, 3), p=30, cuts=1)
+    box(ggl, (760, 96, 54), (47, 12.5, 8.5), p=30, cuts=1)
+    for xb_ in range(714, 808, 9):
+        box(gwt2, (xb_, 83.2, 54), (0.6, 0.4, 8.5), p=6, cuts=1)
+    box(gwt2, (760, 83.2, 62.6), (47.4, 0.5, 0.6), p=6, cuts=1)
+    # (round 3, the capture: its pale glass roof caught the sky and read as a white slab, a bus shelter; then, glazed and
+    # barred, its slope seen from the low camera still read as a second storey of glass) a ridge-and-furrow roof, the
+    # glasshouse's own: five small glass gables side by side, their ends to the camera, so the roofline is a row of
+    # peaks; each gable's end framed in white with a bar up its middle, a white ridge running back from each peak
+    groof = pt.g(mixc(TG["glass_dk"], 0x5E7A80, 0.4), finish="gloss", outline=0.4)
+    gw_ = 94.0 / 5
+    for i in range(5):
+        xc = 713 + gw_ * (i + 0.5)
+        kit.gable_roof(groof, xc, 96, 62.6, gw_, 26, 8.0, oh=0.2, along_x=False)
+        yf = 96 - 13.2 - 0.25
+        gwt2.capsule((xc - gw_ / 2, yf, 62.8), (xc, yf, 70.7), 0.5)
+        gwt2.capsule((xc, yf, 70.7), (xc + gw_ / 2, yf, 62.8), 0.5)
+        gwt2.capsule((xc, yf, 62.8), (xc, yf, 70.4), 0.38)
+        gwt2.capsule((xc, yf, 70.7), (xc, 96 + 13, 70.7), 0.5)
+    gwt2.capsule((713, 82.4, 62.9), (807, 82.4, 62.9), 0.55)                              # the eave rail
+    box(pt.g(TG["glass_dk"], finish="gloss", outline=0.3), (760, 83.0, 52), (4.2, 0.4, 6.5), p=6, cuts=1)
+    box(gwt2, (760, 82.6, 58.8), (5.0, 0.5, 0.6), p=6, cuts=1)
     st.light((760, 80, 52), 5)
     # 2. trees, flower beds in soft rows, white lamps along the shore path, benches
     gt = pt.g(TG["trunk"], outline=0.4)
     gl, gl2 = pt.g(TG["leaf"], outline=0.5), pt.g(TG["leaf_dk"], outline=0.5)
-    # (job 5: trees of different builds at uneven spacing: the near old tree on the left, a birch pair, a broadleaf
-    # and an olive, where five broadleaves stood in a row)
-    kit.broadleaf(gl2, gt, -260, 104, 120, 41, seed=80, z=40)
-    kit.birch(gl, pt.g(TG["leaf_lt"], outline=0.5), pt.g(0xE6E2D8, outline=0.4), pt.g(TG["dark"], outline=0.3), 520, 104, 124, 30, seed=82, z=40)
-    kit.birch(gl2, pt.g(TG["leaf_lt"], outline=0.5), pt.g(0xE6E2D8, outline=0.4), pt.g(TG["dark"], outline=0.3), 548, 112, 92, 24, seed=83, z=40, lean=0.08)
-    kit.broadleaf(gl, gt, 900, 104, 150, 51, seed=84, z=40)
-    kit.olive(pt.g(0x8EA488, outline=0.5), gt, 1342, 104, 3.4, seed=85, z=40)
-    # the near old tree (job 5: the left half's foreground piece, its crown over the great dome): a thick trunk that forks
-    # and a broad crown of overlapping lumps
-    gtk = pt.g(0x6A5A4A, outline=0.5)
-    gtk.capsule((44, 66, 40), (50, 66, 122), 8.6, 6.2)
-    gtk.capsule((50, 66, 116), (14, 66, 176), 4.8, 2.6)
-    gtk.capsule((50, 66, 116), (96, 66, 182), 4.4, 2.4)
-    gtk.capsule((50, 66, 120), (56, 66, 196), 4.0, 2.2)
-    gl.bm.verts.ensure_lookup_table()
-    rnd_t = random.Random(91)
-    for k, (cx, cz, r) in enumerate(((0, 176, 40), (52, 206, 50), (104, 182, 40), (26, 226, 38), (80, 234, 36), (-28, 150, 28),
-                                     (128, 152, 26))):
-        (gl2 if k % 2 else gl).blob((cx + rnd_t.uniform(-3, 3), 66 + rnd_t.uniform(-4, 4), cz), (r, r * 0.8, r * 0.78), p=2.0, cuts=3)
-    for k, (x, h) in enumerate(((186, 96), (1036, 84))):            # two cypresses among the broadleaves (T-R3)
-        kit.cypress(gl2, gt, x, 102, h, 10, seed=90 + k, z=40)
+    # (job 6, the review's first round: big trees as clouds of spheres, lollipop birches, the frame's darkest shapes) the
+    # lake shore's own trees: weeping birches with their foliage hanging in curtains from arching limbs, in groups of
+    # their own sizes, cypress columns among them, an olive; their greens a mid value
+    gw1, gw2 = pt.g(mixc(TG["leaf_lt"], 0xEEF0E0, 0.12), outline=0.4), pt.g(mixc(TG["leaf"], 0xEEF0E0, 0.18), outline=0.4)
+    gbk, gmk = pt.g(0xE6E2D8, outline=0.4), pt.g(TG["dark"], outline=0.0)
+    # (job 6, the review's second look: two birches stood in front of the aqueduct and hid its fall at the left pylon)
+    # the shore in front of the signature left open, low beds only; a plane in place of the olive's ball crown
+    # (round 2: one build at one size six times) birches of bolder sizes, two lindens and two Lombardy poplars among them
+    gws = pt.g(mixc(TG["leaf_dk"], 0x4A6A4A, 0.3), outline=0.0, highlight=False)
+    for k, (x, y, h) in enumerate(((-252, 104, 150), (36, 70, 190), (96, 84, 104), (520, 104, 138), (1236, 108, 78))):
+        _weeping_birch(gbk, gmk, gw1 if k % 2 else gw2, gw2 if k % 2 else gw1, x, y, 40, h, seed=820 + k, gstreak=gws)
+    gdk3 = pt.g(mixc(TG["leaf_dk"], TG["dark"], 0.35), outline=0.0, highlight=False)
+    for k, (x, y, h) in enumerate(((-200, 114, 96), (1190, 116, 112))):
+        kit.city_tree(gt, None, gw2 if k % 2 else gw1, gdk3, x, y, 40, h, species="linden", seed=870 + k)
+    for k, (x, y, h) in enumerate(((330, 120, 150), (566, 116, 120))):
+        kit.cypress(pt.g(mixc(TG["leaf"], 0xEEF0E0, 0.1), outline=0.4), gt, x, y, h, h * 0.085, seed=880 + k, z=40)
+    kit.city_tree(gt, None, pt.g(mixc(TG["leaf"], 0xEEF0E0, 0.14), outline=0.4), pt.g(mixc(TG["leaf_dk"], TG["dark"], 0.35), outline=0.0, highlight=False),
+                  1350, 104, 40, 128, species="plane", seed=85)
     for k, (x0, x1, c) in enumerate(((-230, -60, TG["rose"]), (420, 600, TG["gold"]), (980, 1120, TG["rose"]), (1250, 1440, TG["gold"]))):
-        gfl, gfl2 = pt.g(c, outline=0.0), pt.g(mixc(c, TG["leaf_dk"], 0.45), outline=0.0)
-        for j in range(3):
-            (gfl if j % 2 == 0 else gfl2).capsule((x0, 52 + j * 7, 43 + j * 0.6), (x1, 52 + j * 7, 43 + j * 0.6), 2.2, 2.2)
+        gfl, gfl2 = pt.g(c, outline=0.2), pt.g(mixc(c, TG["leaf_dk"], 0.45), outline=0.2)
+        for j in range(2):                               # (job 6: stripes of capsules read as pills) low beds, their tops wandering
+            kit.hedge(gfl if j % 2 == 0 else gfl2, None, x0 + j * 12, x1 - j * 8, 52 + j * 9, lambda x_, y_, j=j: 42.0 + j * 0.6, h=3.2, seed=70 + k * 5 + j,
+                      depth=6.0, tall=False)
     # lamps of two builds (job 5: four of one build stood along the path): a white post with a globe and a lantern on
     # a curved bracket
     gla = pt.g(TG["white_dk"], outline=0.3)
     gla.capsule((240, 60, 40), (240, 60, 80), 0.8)
-    pt.g(TG["mint"], glow=True).blob((240, 58, 82), (2.2, 2.2, 2.0), p=2.0)
+    pt.g(TG_LAMP, glow=True).blob((240, 58, 82), (2.2, 2.2, 2.0), p=2.0)        # (job 6: warm lamplight, not the stock mint)
     st.light((240, 56, 82), 4)
     gla.capsule((1080, 60, 40), (1080, 60, 90), 1.0, 0.7)
     gla.capsule((1080, 60, 90), (1088, 60, 92), 0.6)
     gla.capsule((1088, 60, 92), (1090, 60, 86), 0.5)
-    pt.g(TG["mint"], glow=True).blob((1090, 58, 83.6), (1.6, 1.6, 2.4), p=2.0)
+    pt.g(TG_LAMP, glow=True).blob((1090, 58, 83.6), (1.6, 1.6, 2.4), p=2.0)
     st.light((1090, 56, 84), 4)
     # a pergola with climbing greens by the shore path (x 556-642), a jetty with a moored electric boat (x 1180)
     gpg, gpv = pt.g(TG["white"], outline=0.4), pt.g(TG["leaf_lt"], outline=0.4)
+    # (round 2: a hedge on stilts) the frame reads: square white posts and beams, open rafters; the climbers twine up
+    # three posts and lie along the rafters in loose runs with gaps, a few tendrils hanging
     for x in (560, 586, 612, 638):
         for y in (74, 92):
-            gpg.capsule((x, y, 40), (x, y, 70), 1.1)
+            box(gpg, (x, y, 55), (1.4, 1.4, 15), p=8, cuts=1)
     for y in (74, 92):
-        gpg.capsule((556, y, 70), (642, y, 70), 1.2)
+        box(gpg, (599, y, 71), (45, 1.3, 1.4), p=8, cuts=1)
     for k in range(9):
-        gpg.capsule((558 + k * 10.5, 70, 71), (558 + k * 10.5, 96, 71), 0.7)
-    for k in range(7):
-        kit.round_bush(gpv, 562 + k * 13, 80, 6.0, seed=300 + k, z=67, flat=0.6)
+        box(gpg, (558 + k * 10.5, 83, 73.2), (0.8, 13.5, 0.8), p=8, cuts=1)
+    rcl = random.Random(301)
+    for (px_, py_) in ((560, 74), (612, 74), (638, 92)):
+        for j in range(10):                               # a climber twining up the post
+            a0, a1 = j * 1.3, (j + 1) * 1.3
+            gpv.capsule((px_ + math.cos(a0) * 2.0, py_ - 1.6 + math.sin(a0) * 1.2, 41 + j * 3.0),
+                        (px_ + math.cos(a1) * 2.0, py_ - 1.6 + math.sin(a1) * 1.2, 41 + (j + 1) * 3.0), 0.9)
+            if j > 5:
+                gpv.blob((px_ + math.cos(a1) * 2.6, py_ - 2.2, 41 + (j + 1) * 3.0), (2.4, 1.6, 1.8), p=2.0, cuts=1)
+    # (round 3, REVIEW's nit: the runs lay on top as chunky green slabs) looser runs: clumps of leaves strung along most
+    # of the rafters, each run broken by gaps of its own lengths, two rafters bare
+    for k in range(9):
+        if k in (2, 6):
+            continue
+        xr_ = 558 + k * 10.5
+        yy = 69.5 + rcl.uniform(0, 5)
+        while yy < 95:
+            L_ = rcl.uniform(3, 7)
+            gpv.blob((xr_ + rcl.uniform(-0.8, 0.8), yy + L_ / 2, 74.5), (rcl.uniform(1.5, 2.3), L_ / 2, rcl.uniform(0.9, 1.4)), p=2.0, cuts=1)
+            yy += L_ + rcl.uniform(1.5, 5.0)
+    for k in range(6):                                    # tendrils hanging from the runs
+        tx_ = rcl.uniform(560, 638)
+        gpv.capsule((tx_, 71.6, 73), (tx_ + rcl.uniform(-1, 1), 71.6, 73 - rcl.uniform(5, 11)), 0.6, 0.3)
     box(pt.g(TG["white_dk"], outline=0.4), (1180, ly - 18, 41), (8, 24, 1.2), p=6, cuts=1)
     gbt = pt.g(TG["white"], finish="gloss", outline=0.4)
     gbt.blob((1210, ly - 6, 41), (22, 6, 3.2), p=2.4, taper=(0.8, 1.0))
@@ -998,8 +1432,8 @@ def tg_mid(st, P):
 def tg_props():
     rotors = [_scr((x, y - 4, TG_LAKE_Z + h + 1.0), TG_FAR_E) for (x, y, h) in TG_TURBINES]
     x0, x1, by, bz = TG_BRIDGE
-    fx = (x0 + x1) / 2
-    fall = [round(fx, 1), -round(((bz + 16 + TG_LAKE_Z) / 2) * math.cos(TG_FAR_E) + (by - 10) * math.sin(TG_FAR_E), 1)]
+    fx = TG_NOTCH                                         # (round 2: the fall from the notch between the piers)
+    fall = [round(fx, 1), -round(((bz + 4 + TG_LAKE_Z) / 2) * math.cos(TG_FAR_E) + (by - 12) * math.sin(TG_FAR_E), 1)]
     plist = [
         Prop("rotor", "far", fauna.turbine_rotor(length=30), [{"s": {"r": -30 * f}} for f in range(4)], (70, 36, 36), rotors[0][1]),
         PaintedProp("sheen", "far", lambda i: _tg_shimmer(i), 3, ax=0.5, ay=0.5),
@@ -1021,12 +1455,12 @@ def tg_props():
 def _tg_shimmer(i):
     """The sky-bridge waterfall's sheen: thin pale streaks sliding down (three frames), soft alpha."""
     import numpy as np
-    w, h = 30, 186
+    w, h = 22, 122                                        # (round 2: the curtain widening from the notch)
     rnd = random.Random(17)
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     a = np.zeros((h, w), np.float32)
     for k in range(5):
-        x0 = 3 + k * 6 + rnd.uniform(-1, 1)
+        x0 = 2 + k * 3.5 + rnd.uniform(-0.6, 0.6)
         y0 = (rnd.uniform(0, h) + i * h / 3) % h
         L = rnd.uniform(26, 44)
         dy = (yy - y0) % h
@@ -1037,14 +1471,99 @@ def _tg_shimmer(i):
     return out
 
 
+
+def sc_far_paint(arr, f, depth, normals):
+    """(job 6, the review's rule 3) Spire City's forms lit from the low sun on the left (the normal pass), and a cloud's
+    shade lying across the right district on the city's plan, the arch and the park in the sun."""
+    from world.scenes import skypaint
+    arr = skypaint.sun_shade(arr, normals, sun=(-0.8, -0.35, 0.45), lit=0xFFF0E8, shade=0x3C3858, kl=0.14, ks=0.3)
+    # (the hero's value: the white arch one step over the hazed city behind it) a cloud's shade over the rows behind the
+    # arch as well, the arch's own row (depth 520) in the sun
+    return skypaint.ground_light(arr, f, shadows=[(1060, 560, 300, 260), (480, 740, 520, 260)], lights=[(480, 520, 300, 120)], top=300,
+                                 bottom=1300, shade=0x4A4466, sun=0xFFF0E8, ks=0.32, kl=0.12, seed=41, depth=depth)
+
+
+sc_far_paint.wants_depth = True
+sc_far_paint.wants_normals = True
+
+
+def sc_mid_paint(arr, f, normals):
+    """(job 6) The plaza's forms lit from the low sun on the left."""
+    from world.scenes import skypaint
+    return skypaint.sun_shade(arr, normals, sun=(-0.8, -0.35, 0.45), lit=0xFFF0E8, shade=0x3C3858, kl=0.1, ks=0.24)
+
+
+sc_mid_paint.wants_normals = True
+
+
+def sm_far_paint(arr, f, depth, normals):
+    """(job 6, the review's rule 3) Skyway's forms lit from the sun on the left (the normal pass); a cumulus's shade lying
+    across the right cluster's middle on the city's plan, the arcology in the sun."""
+    from world.scenes import skypaint
+    arr = _sm_hero(arr, depth, normals)
+    arr = skypaint.sun_shade(arr, normals, sun=(-0.8, -0.35, 0.45), lit=0xFFF8EC, shade=0x3E4658, kl=0.14, ks=0.28)
+    return skypaint.ground_light(arr, f, shadows=[(1000, 430, 260, 200)], lights=[(400, 470, 320, 200)], top=250, bottom=1300, shade=0x46506A,
+                                 sun=0xFFF6E8, ks=0.22, kl=0.1, seed=31, depth=depth)
+
+
+sm_far_paint.wants_depth = True
+
+
+def _sm_hero(arr, depth, normals):
+    """(job 6, the review's first round: the arcology pale on a pale sky) the arcology's faces lit harder from the left,
+    its right faces and the undersides of its slabs in deep shade, so the hero carries the frame's strongest contrast."""
+    import numpy as np
+    from world.scenes import skypaint
+    ax, ay, aw, ah, _ = SM_ARCO
+    X, Y, Z = depth[..., 0], depth[..., 1], depth[..., 2]
+    hero = ((np.abs(X - ax) < aw / 2 + 24) & (Y > ay - 60) & (Y < ay + 70) & (Z > 1.0) & (depth[..., 3] > 0.5)).astype(np.float32)
+    lit = skypaint.sun_shade(arr, normals, sun=(-0.8, -0.35, 0.45), lit=0xFFF8EC, shade=0x2C3444, kl=0.2, ks=0.52, soft=0.06)
+    out = arr.copy()
+    out[..., :3] = out[..., :3] * (1.0 - hero[..., None]) + lit[..., :3] * hero[..., None]
+    return out
+sm_far_paint.wants_normals = True
+
+
+def sm_mid_paint(arr, f, normals):
+    """(job 6) The terrace's forms lit from the sun on the left."""
+    from world.scenes import skypaint
+    return skypaint.sun_shade(arr, normals, sun=(-0.8, -0.35, 0.45), lit=0xFFF8EC, shade=0x3E4658, kl=0.1, ks=0.22)
+
+
+sm_mid_paint.wants_normals = True
+
+
+def tg_far_paint(arr, f, depth, normals):
+    """(job 6, the review's first round: the aqueduct white on white) the forms lit from the sun on the left, and a
+    cloud's shade on the terraced hills behind the aqueduct, so its white towers and deck stand on a darker ground; the
+    domes' shore in the sun."""
+    from world.scenes import skypaint
+    arr = skypaint.sun_shade(arr, normals, sun=(-0.8, -0.35, 0.45), lit=0xFFF6E0, shade=0x3A4A40, kl=0.14, ks=0.34)
+    return skypaint.ground_light(arr, f, shadows=[(1010, 690, 420, 200)], lights=[(200, 560, 360, 160)], top=520, bottom=1300, shade=0x324436,
+                                 sun=0xFFF6E0, ks=0.42, kl=0.12, seed=51, depth=depth)
+
+
+tg_far_paint.wants_depth = True
+tg_far_paint.wants_normals = True
+
+
+def tg_mid_paint(arr, f, normals):
+    """(job 6) The shore's forms lit from the sun on the left."""
+    from world.scenes import skypaint
+    return skypaint.sun_shade(arr, normals, sun=(-0.8, -0.35, 0.45), lit=0xFFF6E0, shade=0x3A4A40, kl=0.1, ks=0.24)
+
+
+tg_mid_paint.wants_normals = True
+
 SCENES = {
     "classic": Scene("future", "classic", SC_PAL, sc_far, sc_mid, back=sc_back, sky=SC_SKY, props=sc_props,
                      hints={"celestial": "keep", "weather": "ground", "skyGrade": 0.5}, ground="deck",
-                     look={"far": (0.12, 0.05, 0.12)}),
+                     look={"far": (0.12, 0.05, 0.12)}, paint={"back": skies.spire, "far": sc_far_paint, "mid": sc_mid_paint}),
     "skyway_metropolis": Scene("future", "skyway_metropolis", SM_PAL, sm_far, sm_mid, back=sm_back, sky=SM_SKY, props=sm_props,
-                               hints={"celestial": "keep", "weather": "ground", "skyGrade": 0.4}, ground="earth"),
+                               hints={"celestial": "keep", "weather": "ground", "skyGrade": 0.4}, ground="earth",
+                               paint={"back": skies.skyway, "far": sm_far_paint, "mid": sm_mid_paint}),
     "terraformed_gardens": Scene("future", "terraformed_gardens", TG_PAL, tg_far, tg_mid, back=tg_back, sky=TG_SKY, props=tg_props,
                                  hints={"celestial": "keep", "weather": "ground", "skyGrade": 0.45}, ground="earth",
                                  # crisper than the default haze (the domes' lattices and the orchards read; job 5 lower still)
-                                 look={"far": (0.12, 0.05, 0.12)}),
+                                 look={"far": (0.12, 0.05, 0.12)}, paint={"back": skies.gardens, "far": tg_far_paint, "mid": tg_mid_paint}),
 }
