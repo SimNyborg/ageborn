@@ -2,6 +2,36 @@
 
 Newest entry first. Each session appends what it finished, what is next, and anything the owner must do.
 
+## 2026-12-23 and 24: release R2 (item 55's second half, faces for every age, cards that show their weapon, wave D's recomposed backdrops, a smarter bot); signatures drop 1 through its release-size gates; item 56 started (cloud session, branch `main-ipy06f`, draft PR #18)
+
+**What happened.** Rounds 7 to 9 merged every finished track. REVIEW job 10 passed the release after two named fixes (the battle tray's card art, and drop 1's sound sheet loading for live players). Five cloud machines, approved by the owner, played signatures drop 1's release-size gate table in about an hour (276,000 matches). The orchestrator wrongly answered "no response requested" after a worker restart at 2026-12-23 23:05 UTC and idled until a container restart at 08:08; the agents kept working until about 01:30, and nothing was lost.
+
+**In release R2:**
+- **Item 55, the rest of the look (POLISH jobs 4-10):**
+  - calmer screens: one neutral mode-select stage, sentence case, one class mark per tile, the card detail's three deciding figures with the rest behind "More stats";
+  - a copy pass and new names for 29 Cosmic and 11 Future cards, Cosmic War Path levels and ten premium cosmetics (the owner can still veto any of them), and AI Commanders tied to their age;
+  - the 64 Age Power cards show their own in-battle effect; Home's island and sky, the emotes' props and the capsule stage follow the troops' outline, band and rim, with light only where it signals (the Epic and Legendary burst kept, and stronger by contrast);
+  - the battle tray: names on every phone from 800 x 360 (short names where needed, notched iPhones included), re-measured once the text face loads, and card portraits drawn at the screen's real resolution.
+- **FACES:** every age has its own head types and complexions, and the card stills now show each card's identifier: a waist-up bust with its weapon or prop, the mount for riders, the whole machine, crew or beast.
+- **World:** the 24 battle backdrops recomposed by hand (WORLD-D job 5), and WORLD-F's forts, bases, base skins, collapse kits, debris and the decorations' idle loop.
+- **The bot:** no stance flicker or flag hunting, no over-commit into a held ball, answers to held long-range and shield balls, and back to the live bot's card variety.
+- **The online preview and Safari:** a slow frame no longer drops the player's commands, and WebKit plans unit sheets within 200 MB, so iPhones no longer crash in long wars (CI's WebKit runs are green again).
+- **Sound:** busy battles are calmer (base hits, the Sapper's fuse).
+- **Off behind the release switch (no change for players):** signatures drop 1 after its fix round F1 (the formation grace, the stagger, its 20 recorded sounds, which load only when the drop is on) and drop 2 (the sim, content, effects, UI, bots, gate tools and 20 recorded sounds). The live content hash (7261ed9b), the live counter matrix (53203c9e) and goldens 01-17 are unchanged.
+
+**Signatures drop 1, release-size table run 1** (`docs/signatures/reports/gates.md`): SIG, the Legion's duels, G8 and G9 pass (the drop costs +3.7% per unit-tick). Red: a side bias in the mirrors (the player's side at 45-46%), the held balls on drop content (line_ball 50.5% against 17.8% live), six cards off their live rows, and Mama Moss's early War Path levels 19-24 points harder. The lead's reading is PLAN 10.6: fix round F1d (the side bias first, the bot's answer to the held balls, six card tunings, Moss's style from tier III), then release run 2 on the five machines.
+
+**Running, or next:**
+- **Signatures drop 1, fix round F1d** (PLAN 10.6): the side bias was luck in the bots' random streams (side 0 scores 48.5% ± 2.0 with paired seeds), so the mirror rows now play each seed twice with the streams swapped; four cards retuned (the Hunting Wolves, the Flailman, the Brigand, the Kennel Master); the Medieval vanguard is the Footman again instead of two raiders; SIG-AI job 5 makes the bot break held balls on drop content (line_ball Short 50.5% to 24.0%, 1.2 points over decision 4's +5; flag_ball 38% to 9%); Mama Moss's walls-and-shooters style starts at tier III, so her early War Path levels are no longer 19-24 points harder. Then release run 2 on the five machines for the batches F1d moved.
+- **Item 56, backdrops that make sense** (owner, 2026-12-24): SCENE-AUDIT listed 16 S1 and 63 S2 in `docs/art-round/scene-logic-audit.md`; WORLD-D job 6 fixed the kit's causes (roofs built on their walls, things that stand on the ground, waterfalls with a source, cloud shadows cast where things stand, a landmark guard), and the backdrops now fit under the phone HUD. REVIEW called the Windmill Polder impressive; the other 23 scenes follow it.
+- **SIG-ART:** the drops' pose frames moved into drop-only sheets, so live players download about 4.5 MB less on HD screens (d2-art, next release).
+- **POLISH job 11:** the Collection loads only the portraits near the screen (29 MB to about 4 MB on a 3x iPhone), the HUD clears the notch, the General's avatar follows the troops' look, and a tap on a slow phone always trains (next release).
+
+**The owner:**
+- Veto any of the new names (`nye-navne.md`), and answer the design questions (`designvalg.md`).
+- Listen to the ElevenLabs test page and answer its questions, and pick a voice for the Grand Marshal's "Forward!".
+- Answer item 55's P1, P3 and P4, and whether the Herald and the Alchemist stay.
+
 ## 2026-12-15 to 22: item 55's new look, the Future and Cosmic world, the world HD tier; signatures drop 1 in tuning; two idle stretches (cloud session, branch `main-ipy06f` 2ae287d and later, draft PR #17)
 
 **What happened.** REVIEW job 6 passed, and `main` b6f4d52 went live on 2026-12-15 at 19:46 UTC. The session then lay
