@@ -262,3 +262,69 @@ A real nebula (#3) would give this scene a sky of its own. Remove the cloud panc
 1. The Ringed Giant's wheel (#1).
 2. The ark's support and ribs, the nebula, the docking tub.
 3. The Basalt Moon's tin cans and the repeated column build; the dish on Lite.
+
+---
+
+## Industrial
+
+S1: 1. S2: 11. Lite: none structural (only Iron Valley's narrowboat drops).
+
+The age reads as a believable place: a viaduct with a train, a cotton mill, chimneys, a gorge, airship hangars. Its
+one S1 is the kit's rhombus roof stretched over a 156 lu brick works, which comes out as a dark blade sliding off
+the hall. The same builder gives every terraced house its own skewed pyramid, so the terraces read as rows of huts.
+
+### Iron Valley (classic)
+
+| # | What | Where | Sev | Fix | Crop |
+|---|---|---|---|---|---|
+| 1 | **The brick works' roof is a sliding blade.** The kit's 4-segment lathe roof, turned 45° and squashed to a quarter of its depth over a 156 lu hall (`industrial.py` mid, `gr.lathe(... segs=4, rot=(0, 0, 45), squash=(1.0, 0.24))`), starts at the left eave, rises to a point and hangs 15 lu past the right end, while the right half of the wall has no roof over it. A slanted dark lid at game scale (phone L and M, desktop). | mid, x 280-460, y -55 to -125 | S1 | `kit.gable_roof` (it exists and is correct) along the hall's length, with a raised lantern on the ridge as the far foundry has; equal eaves. | `industrial_classic_1` |
+| 2 | The terraces are rows of detached huts: every house has its own skewed pyramid roof, with gaps and small steps between them. | mid, x -260 to 10 and 1040-1210, y -50 to -110; far rows on the hills | S2 | One continuous pitched roof along each terrace, stepping at the party walls on a slope, chimney stacks with pots on the party walls, the fronts in one plane. | `industrial_classic_4`, `industrial_classic_5` |
+| 3 | The viaduct's left end runs straight into the side of the hill chapel, and its right end stops in the air short of the hill. | far, x -30 to 30 and 1240-1260, y -175 to -210 | S2 | The deck lands on embankments that run into the hillsides, with abutments and wing walls; the chapel stands clear of the line. | `industrial_classic_2`, `industrial_classic_3` |
+
+**Impressive.** The viaduct with its train is the best ambient motion in the game; the mill and its chimney are a
+good hero. It gains from a smoggy sky with a low sun glowing through it, smoke from chimneys of different heights
+all leaning with one wind and filling the empty upper half of the desktop view, and the terraces as continuous
+rows stepping up the valley sides. Remove the hut terraces.
+
+**Compared with live:** the blade roof, the terraces and the viaduct's ends are the same in live; job 5's mill and
+chimney are much better.
+
+### Viaduct Gorge
+
+| # | What | Where | Sev | Fix | Crop |
+|---|---|---|---|---|---|
+| 1 | The waterfall pours from between two round boulders on the ridge, with sky behind them: no stream feeds it. | far, x 450-495, y -230 to -290 | S2 | A river coming down a cleft from the mountains behind, its course visible through the forest, falling in steps into the gorge under the viaduct with spray rising. | `industrial_viaduct_gorge_1` |
+| 2 | The gorge's cliffs and the viaduct's abutments are smooth grey blobs, like river pebbles. | far, x 230-330 and 570-700, y -90 to -280 | S2 | Rock faces with bedding planes and vertical joints, scree at their feet, the piers founded on rock ledges. | `industrial_viaduct_gorge_2` |
+| 3 | The tunnel portal reads as a boulder standing on two white stilts. | far, x 30-140, y -220 to -305 | S2 | A dressed stone portal with a dark arch cut into the hillside and the track running into it. | `industrial_viaduct_gorge_3` |
+| 4 | The signal box has the kit's skewed pyramid roof over three black square windows that read as eyes. | mid, x 290-390, y -60 to -140 | S2 | A hipped roof built square on the cabin; windows with frames and glazing bars, the lit lamps inside. | `industrial_viaduct_gorge_4` |
+| 5 | The near Scots pine is a long bare trunk under a crown of six stacked flat pads, much wider than its two short limbs reach. | mid, x 870-1000, y -40 to -290 | S2 | A Scots pine: an orange upper trunk, an irregular flat-topped crown of a few clumps on long crooked branches, each branch reaching its clump. | `industrial_viaduct_gorge_5` |
+
+**Impressive.** A two-tier viaduct over a mountain gorge with a steam train and a waterfall is a postcard. Make the
+gorge deep and rocky (#2) so the viaduct spans something, the waterfall fed by a river from the snow peaks (#1),
+the train's smoke trailing along the arches. The near pine (#5) frames the right. Ambient exists (the train, the
+sheen, the hawk).
+
+**Compared with live:** the waterfall, the blobs and the portal are the same in live; job 5's tree kinds and the
+wires are better.
+
+### Zeppelin Docks
+
+| # | What | Where | Sev | Fix | Crop |
+|---|---|---|---|---|---|
+| 1 | The airship frame (the near piece) reads as a wire basket or a lobster trap: bare rings and stringers with no skin, scaffold or people. | mid, x 730-1000, y -60 to -180 | S2 | The forward bays covered in fabric, a work scaffold with ladders, a gas cell half inflated inside, so it reads as an airship being built. | `industrial_zeppelin_docks_1` |
+| 2 | The saw-tooth shed's base tapers to points at both ends, so the long low shed reads as a ship lying on the field. | far, x 545-760, y -140 to -160 | S2 | Square gable ends, windows along the side, the glazed faces of the teeth lit. | `industrial_zeppelin_docks_2` |
+| 3 | The airship in the left hangar is seen nose-on as a disc with radial lines, with the searchlight tower right in front of its centre: it reads as a fan or a clock. | far, x -50 to 135, y -100 to -290 | S2 | The hull coming out of the hangar in three-quarter view, or the doors half open on its flank; the searchlight tower moved clear. | `industrial_zeppelin_docks_3` |
+
+**Impressive.** Airship hangars are a rare, specific setting. Make the moored airship at the mast the hero (bigger,
+its nose on the mast, the ground crew's lines), the hangars as the backdrop's mass, and the near frame (#1) as a
+ship in the making. Ambient exists (the moored airship sways, one drifts across, gulls); add the searchlights
+sweeping at night.
+
+**Compared with live:** live had a row of ship-shaped shed bases (worse); the cage frame is new in job 5; the
+nose-on airship is the same.
+
+### Industrial: the order to fix
+
+1. The brick works' roof and the terraces' roofs (the rhombus builder; Iron Valley #1, #2; the signal box).
+2. The viaduct's ends, the gorge's waterfall source and rocks, the tunnel portal.
+3. The airship frame, the shed, the hangar's disc; the pine's crown.
