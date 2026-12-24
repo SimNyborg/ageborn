@@ -4056,6 +4056,14 @@ next touch the bot).
     30 s test timeout, with no assertion failing (every error is "Test timeout of 30000ms exceeded").
   - Re-run with `--last-failed` at load 10 (one worker, 3.9 min): all 18 passed.
   - CI's clip of job 7 (the Home header's name) stays fixed: `home` passes at every size.
+- **`hud.spec.ts` again on 459fd75** (POLISH job 9 changed the tray): 20 of 21 passed at load 16-19. The one failure,
+  "a tap trains on release", passed 2 of 3 when re-run alone at load 22; the failed run's trace shows why.
+  - Playwright's press lasted about 440 ms from down to up on the busy page, and the tray's long press is a
+    `setTimeout` of 450 ms (`LONG_PRESS_MS`, from pointerdown, `Tray.tsx`). On a late main thread the timer can run
+    before the pointerup, so the tap opens the tip and trains nothing.
+  - The code is older than R2 and job 9 did not touch it, so this is a flake under load, not a regression.
+  - A nit for the HUD: decide tap or hold by the events' own timestamps at pointerup, so a weak phone's late frame
+    never eats a tap.
 
 **Drop 1 and drop 2 on live, static** (the bundle of 2c88ad5):
 - No drop-1 code or data: no `contentFor`, no `drop1`, no `sig1-` tag and no matrix hash `2308c11b` in any chunk.
@@ -4166,6 +4174,7 @@ Shot, War Cry, Momentum, Backstep, Overrun, Rampage, Tunnel, Spotting and more) 
   - CI-FIX: a smaller first slice on a hidden tab's return would look smoother (a note).
   - The lead: the tray's side padding on notched iPhones (POLISH job 9's finding).
   - The online preview's owner: weight the found player's "any flag" pick by a plausible player share.
+  - The HUD: tap or hold by the events' timestamps, not by the 450 ms timer (hud.spec's tap test flakes under load).
   - The Result's owner: a fort-spawned MVP the player does not own shows as a padlocked silhouette.
   - Watch: the VS flag pair drew black once (not reproduced).
 
