@@ -283,9 +283,10 @@ floor's even mint light row and seams are unchanged; the mid strip is unchanged 
 
 1. (S2) The needle: the strip's highest point is always fitted 6 lu under the HUD (`bandFit`, `HUD_CLEAR_LU = 6`), so
    lowering the tower alone cannot move its tip (round 1's finding). This time the needle is shortened from 18 to 12
-   lu and the aircraft light moves off its tip onto a lantern on the crown. With the tower lower than the strip's other
-   tall pieces, the far strip's top now comes from them, and on the HUD board the tower's tip sits far below the war
-   bar at L, M and R (well over 8 lu; checked on `board_hud`).
+   lu and the aircraft light moves off its tip onto a lantern on the crown, 12 lu lower. The tower is still the far
+   strip's highest point (layers.json `top` 347), but on the HUD board its tip, and the light below it, now sit well
+   clear of the war bar at L, M and R (checked on `board_hud`). I have not traced why the clearance grew more than
+   the 6 lu cut; the request to raise `HUD_CLEAR_LU` still stands for a real fix.
 2. (S2) The near-bank trees: the left one is now a smaller tree of the right one's kind (a London plane, 64 lu), and
    both crowns are fewer, flatter leaf masses (9 in place of 13, height 0.42-0.56 of their width), each angular and
    jagged (`p` 1.6, `jag` 0.42) with two torn tufts at its rim, so the outline is broken; the trunk's fork and limbs
