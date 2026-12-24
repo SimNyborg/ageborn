@@ -35,6 +35,8 @@ sys.dont_write_bytecode = True
 
 SIZE = 320            # px: twice CardTile "lg" (160 CSS px)
 SS = 2                # rendered at SS x SIZE, then filtered down
+SAMPLES = 4           # Cycles samples per pixel: rendered at SS x SIZE and filtered down, 4 give 16 per still pixel,
+                      # no visible change from the sheets' 12 (mean 1.4/255 on the Fusilier) at half the render time
 OUTER_PX = 6.0        # outer outline at SIZE
 HULL_PX = 3.0         # interior (hull) lines at SIZE
 DST = os.path.join(HERE, "..", "..", "public", "art", "portraits")
@@ -176,10 +178,16 @@ def skull_box(rig, joint, c, r):
     return _box(_screen(pts))
 
 
-def whole_box(rig):
-    """The screen box of every visible part."""
+# A team flag, pennant or antenna on its pole is free to leave a whole unit's frame at the top (under the cost and
+# class badges): the box that frames a machine leaves them out (the Walker Mech's pennant made the mech small).
+FLAG_WORDS = ("flag", "banner", "pennant", "pennon", "pole", "mast", "antenna", "aerial", "standard")
+
+
+def whole_box(rig, flags=True):
+    """The screen box of every visible part (`flags=False`: leaving out the parts on flag, pennant and antenna
+    joints)."""
     return _box(_screen([tuple(p["obj"].matrix_world @ v.co) for p in rig.parts if not p["obj"].hide_render
-                         for v in p["obj"].data.vertices]))
+                         and (flags or not _has(p["joint"], FLAG_WORDS)) for v in p["obj"].data.vertices]))
 
 
 def pick_head(rig, slug):
@@ -249,10 +257,11 @@ def _union(*boxes):
 
 
 def person(rig, head):
-    """The person whose head is `head`: (waist joint, body joints, prop joints), or None when no waist joint stands
-    above it or no arm hangs from the joints between (a beast's head, a machine's face). The body is the head with its
-    hat and hair, the joints down to the waist and the arm chains; the props are everything else they hold or carry
-    (a weapon in the hand, a gun or a quiver on the chest), legs left out."""
+    """The person whose head is `head`: (waist joint, trunk joints, limb joints, prop joints), or None when no waist
+    joint stands above it or no arm hangs from the joints between (a beast's head, a machine's face). The trunk is the
+    head with its hat and hair and the joints down to the waist; the limbs are the arm chains (whose parts may hold a
+    pike or a shield); the props are everything else they hold or carry (a weapon in the hand, a gun or a quiver on the
+    chest), legs left out."""
     chain, j = [], rig.parent_of.get(head)
     while j is not None and j not in ("root", "body", "all"):
         chain.append(j)
@@ -261,17 +270,17 @@ def person(rig, head):
         j = rig.parent_of.get(j)
     if not chain or chain[-1] not in WAIST_JOINTS:
         return None
-    above = set(_subtree(rig, head)) | set(chain)
-    body, props = set(above), set()
+    trunk = set(_subtree(rig, head)) | set(chain)
+    limbs, props = set(), set()
     for j in chain:
-        for k in [n for n in rig.joints if rig.parent_of.get(n) == j and n not in above]:
+        for k in [n for n in rig.joints if rig.parent_of.get(n) == j and n not in trunk]:
             if _has(k, LEG_WORDS):
                 continue
             for n in _subtree(rig, k):
-                (body if _has(n, ARM_WORDS) else props).add(n)
-    if not any(_has(n, ARM_WORDS) for n in body):
+                (limbs if _has(n, ARM_WORDS) else props).add(n)
+    if not limbs:
         return None
-    return chain[-1], body, props
+    return chain[-1], trunk, limbs, props
 
 
 def card_frame(rig, skull, hat, who, mount=None):
@@ -279,17 +288,19 @@ def card_frame(rig, skull, hat, who, mount=None):
     (and a mount's head) inside CORE_W of the width. A weapon or prop widens the frame until it fits PROP_W, by at most
     PROP_GROW and never so far that the skull drops under FACE_MIN of the frame, and draws the frame its way as far as
     the head and the waist stay inside and the body inside CORE_W."""
-    waist, body, props = who
+    waist, trunk, limbs, props = who
     wy = _origin(rig, waist)[1]
     s_h = skull[3] - skull[1]
-    core = _box([p for p in _pts(rig, body) if p[1] >= wy - 2.0])
+    # the body: the trunk's parts and where the shoulders, elbows and hands are (not the parts on them: a pike or a
+    # shield in the hand is a prop)
+    core = _box([p for p in _pts(rig, trunk) if p[1] >= wy - 2.0] + [_origin(rig, j) for j in limbs])
     m = joint_box(rig, mount) if mount else None
     if m:
         core = _union(core, m)
         wy = min(wy, m[1])
     top_y = max(hat[3], core[3])
     F = max((top_y - wy) / (WAIST_AT - HAT_AT), (core[2] - core[0]) / CORE_W)
-    allp = _box(_pts(rig, props)) if props else None
+    allp = _box(_pts(rig, props | limbs))
     u = _union(core, allp) if allp else core
     need = max((u[2] - u[0]) / PROP_W, (u[3] - u[1]) / PROP_W)
     if need > F:
@@ -305,7 +316,7 @@ def card_frame(rig, skull, hat, who, mount=None):
         r = lambda b: [round(v, 1) for v in b] if b else None   # noqa: E731
         print(f"  frame: waist {waist} y {wy:.1f} skull {r(skull)} hat {r(hat)} core {r(core)} props {r(allp)} "
               f"base {max((top_y - wy) / (WAIST_AT - HAT_AT), (core[2] - core[0]) / CORE_W):.1f} need {need:.1f} "
-              f"F {F:.1f} body {sorted(body)[:12]} props {sorted(props)[:12]}", flush=True)
+              f"F {F:.1f} limbs {sorted(limbs)[:10]} props {sorted(props)[:12]}", flush=True)
     return left, top, F
 
 
@@ -323,10 +334,10 @@ def frame_card(rig, slug):
     base = slug.split("@")[0]
     joint, skull, hat, _ = pick_head(rig, slug)
     if base in WHOLE_CARDS or joint in WHOLE_HEADS or skull is None or hat is None:
-        return ("whole", "whole") + whole_frame(whole_box(rig))
+        return ("whole", "whole") + whole_frame(whole_box(rig, flags=False) or whole_box(rig))
     who = person(rig, joint)
     if who is None:
-        return (joint, "whole") + whole_frame(whole_box(rig))
+        return (joint, "whole") + whole_frame(whole_box(rig, flags=False) or whole_box(rig))
     mount = MOUNT.get(base)
     if mount not in rig.joints:
         mount = None
@@ -345,6 +356,7 @@ def render_card(slug, out_dir, hull_fn, log=print):
     t0 = time.time()
     mod = skins.load(slug)
     look.begin(mod)
+    C.SAMPLES = SAMPLES
     C.FILTER_WIDTH = 1.0
     C.OUTLINE_LU = 1.2
     scene.reset()
