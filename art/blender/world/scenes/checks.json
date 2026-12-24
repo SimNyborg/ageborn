@@ -245,14 +245,14 @@
    "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 4736,
-   "far.webp": 29768,
-   "layers.json": 1779,
-   "mid.webp": 39210,
-   "props.webp": 2952,
-   "thumb.webp": 5152
+   "back.webp": 14310,
+   "far.webp": 28050,
+   "layers.json": 1777,
+   "mid.webp": 38412,
+   "props.webp": 3488,
+   "thumb.webp": 6196
   },
-  "total": 83597
+  "total": 92233
  },
  "medieval.classic": {
   "rule": {
