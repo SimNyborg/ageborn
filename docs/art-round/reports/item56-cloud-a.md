@@ -449,14 +449,14 @@ Sizes: total 106,577 B, far 38,844 B. No lint line. Guard tests 51/51.
 
 ## Commits
 
-| Scene | Commit |
-|---|---|
-| Smoke Mountain | `ade5406b` |
-| Hill Temples | `69e56cc9` |
-| Glacier Valley | `6123633e` |
-| Sabre Savanna | `60372e47` |
-| Aegean Harbour | `4a88191d` |
-| Siege of the Bronze City | `5c91b1d9` |
+| Scene | First pass | REVIEW round 1 | REVIEW round 2 | Status |
+|---|---|---|---|---|
+| Smoke Mountain | `ade5406b` | `9413e56d` | | PASS (round 2) |
+| Hill Temples | `69e56cc9` | `360ef943` | | PASS (round 2) |
+| Glacier Valley | `6123633e` | `61011e91` | `da4cd434` | round 2 fixes pushed, awaiting review |
+| Sabre Savanna | `60372e47` | `0113b34c` | | PASS (round 2) |
+| Aegean Harbour | `4a88191d` | `44cf1bd1` | | round 1 fixes pushed, awaiting review |
+| Siege of the Bronze City | `5c91b1d9` | `50550851` | | round 1 fixes pushed, awaiting review |
 
 ## Scenes with no lint line (for STRICT)
 
@@ -473,10 +473,13 @@ All six: `stone.classic`, `bronze.classic`, `stone.glacier_valley`, `stone.sabre
 | `_snow_spruce` | `stone.py` | `kit.spruce(..., snow=True)` (snow lumps) | `docs/requests/world56-a-snow-spruce.md` |
 | `_ah_house` | `bronze.py` | `kit.cube_house` (windows over a door read as a face) | `docs/requests/world56-a-house.md` |
 | `_bent_plume` | `stone.py` | `skypaint.plume` (a column that rises straight into the HUD bar) | `docs/requests/world56-a-plume.md` |
+| `_thorn`, `_chimney_mound`, `_kopje_blocks` | `stone.py` | `kit.acacia`, the kit's termite mound and kopjes | `docs/requests/world56-a-savanna-kit.md` |
+| `_wooden_horse` | `bronze.py` | `fauna.wooden_horse` (box head, small wheels) | `docs/requests/world56-a-wooden-horse.md` |
 
 ## Setup check (end)
 
-- `npx vitest run tests/integrity src/visuals/test`: 73 files, 4,124 passed, 1 skipped.
+- `npx vitest run tests/integrity src/visuals/test`: 73 files, 4,124 passed, 1 skipped (rerun after the round 2
+  Glacier Valley push: the same).
 - `.venv-blender/bin/python art/blender/world/scenes/sizes.py`: `sizes: OK`.
 - No changes outside my two scene modules, my scenes' installed files, my `checks.json` entries, this report and my
   request files.
