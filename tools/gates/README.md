@@ -161,6 +161,79 @@ The table is `reports/rel1/reports/sig1-release/gates.md` (each shard's own part
 merge; `gates` reads the batch reports, never another table). The Legion's rows run later in its own job, at the
 same size: `GATES_ONLY=legion,testudo,mono_legion,legion_screen,legion_push GATES_TAG=legion`.
 
+### Release run 2: three machines
+
+Run 2 measures drop 1 again after F1d (2026-12-24): four G1 cards retuned (Hunting Wolves back to today's numbers,
+the Flailman, the Brigand, the Kennel Master), the mirrors' seeds paired (each seed played twice, the second time with
+the bots' random streams swapped: 2,000 matches a format), the bot's answer to held line balls and Mama Moss's walls
+from tier III. It plays only the batches the lead listed, in three shards, and every other batch keeps run 1's report
+in the merge. The go file is `tools/gates/release-run-2.json`, committed on top of the measured commit as in run 1.
+
+| Shard | `grep -E` on `run.sh list` | Batches | Minutes at 4 workers |
+|---|---|---|---|
+| 1 | `^g7\.exploits\.(short\|standard)\.[ab]$`, then `line_ball`'s live rows | G7's B12, A18 and power rows (4, `line_ball` among the B12 proxies), `line_ball` on the live content (2) | about 47 |
+| 2 | `^(g5\.\|g7\.mirror\.\|live\.g7\.mirror\.)` | G5 and its live rules (6), the paired mirrors and their live baselines (6) | about 52 |
+| 3 | `^(g1\.stone\.hunting_wolves\|g1\.medieval\.(flailman\|brigand\|kennel_master)\|sigrows\|g6\.stone\.pack\|g6\.medieval\.(pack\|shieldWall)\|duels)$` | G1's four retuned cards, `sigrows` (G8, RAID, WP); reported only: G6's two packs and the Medieval shield wall, the duels | about 50 (22 without the four reported-only batches) |
+
+The shard commands are run 1's, with the shard's expression. The three expressions cover the 25 batches exactly once.
+Shard 1 then plays `line_ball`'s live rows, which run 1's live batches predate (`DROP_G7_PROXIES`, 6ddad3c), into
+`reports/sig1-release-live/g7.exploits.<format>.a.lineball`, before its `git add`:
+
+```sh
+GATES_ONLY=line_ball GATES_TAG=lineball GATES_SIZE=tiny tools/gates/run.sh live.g7.exploits.short.a live.g7.exploits.standard.a
+GATES_ONLY=line_ball GATES_TAG=lineball GATES_SIZE=release GATES_WORKERS=4 tools/gates/run.sh live.g7.exploits.short.a live.g7.exploits.standard.a
+```
+
+The other live rows stand: the live game plays as it did. On 8c9145f the tiny live B12 batches matched the 2026-12-23
+tiny run field for field (52 of 52 proxy rows: win rate, Final Bell, match length, age times, power shares), so
+`line_ball`'s live rows come out as on 459fd75 (17.8% in Short, 8.8% in Standard, 400 a row), and a different number
+there means the live game moved.
+
+**The merge** (on a checkout of run 2's measured commit: the static gates read its content and its matrix,
+sig1-f8f8393c). Run 2's batches replace run 1's folders of the same name; every other folder is run 1's:
+
+```sh
+M=reports/rel2
+rm -rf "$M" && mkdir -p "$M/run2"
+git fetch origin gates-rel-1 gates-rel-2 gates-rel-3 gates-rel-4 gates-rel-5 gates-rel2-1 gates-rel2-2 gates-rel2-3
+for n in 1 2 3 4 5; do git archive "origin/gates-rel-$n" reports | tar -x -C "$M"; done
+for n in 1 2 3; do git archive "origin/gates-rel2-$n" reports | tar -x -C "$M/run2"; done
+export GATES_SIZE=release GATES_EXCEPT=legion,testudo,mono_legion,legion_screen,legion_push
+RX='^g7\.exploits\.(short|standard)\.[ab]$|^(g5\.|g7\.mirror\.|live\.g7\.mirror\.)|^(g1\.stone\.hunting_wolves|g1\.medieval\.(flailman|brigand|kennel_master)|sigrows|g6\.stone\.pack|g6\.medieval\.(pack|shieldWall)|duels)$'
+# run 2 is complete (prints nothing when it is; a reported-only batch left out of run 2 shows here and keeps run 1's)
+{ tools/gates/run.sh list | grep -E "$RX"; echo live.g7.exploits.short.a.lineball; echo live.g7.exploits.standard.a.lineball; } |
+  while read -r b; do
+    case "$b" in live.*) d="$M/run2/reports/sig1-release-live/${b#live.}" ;; *) d="$M/run2/reports/sig1-release/$b" ;; esac
+    ls "$d"/*.json > /dev/null 2>&1 || echo "run 2 missing $b"
+  done
+# run 2's batches replace run 1's folders of the same name; its logs join run 1's
+for s in sig1-release sig1-release-live; do
+  for d in "$M/run2/reports/$s"/*/; do
+    b="$(basename "$d")"
+    if [ "$b" = logs ]; then cp "$d"* "$M/reports/$s/logs/"; else rm -rf "${M:?}/reports/$s/$b" && cp -r "$d" "$M/reports/$s/$b"; fi
+  done
+done
+rm -rf "$M/run2"
+# every batch has its report (run 1's check; prints nothing when complete)
+tools/gates/run.sh list | while read -r b; do
+  case "$b" in live.*) d="$M/reports/sig1-release-live/${b#live.}" ;; *) d="$M/reports/sig1-release/$b" ;; esac
+  ls "$d"/*.json > /dev/null 2>&1 || echo "missing $b"
+done
+npx tsx tools/sim-cli.ts gates --signatures 1 --from "$M/reports/sig1-release" --out "$M/reports/sig1-release" --no-gate
+```
+
+The table is `reports/rel2/reports/sig1-release/gates.md`. Each row names its report, so a kept row shows run 1's
+folder and date. The static gates (G2-G4) read run 2's matrix, and G9 keeps run 1's bench (run 2 plays no bench).
+
+Kept drop rows are run 1's measurements on 8b1e041, not this tree's: F1d changed the matrix the bot reads and the bot
+itself, so the same seeds play differently here. An A/B of both commits on the same seeds (2026-12-24, 200 matches a G1
+row, no live rows): Sabertooth 0.0 → +1.0 points, Scorpion +1.2 → +3.2, Ursa Paladin +25.7 → +29.5, the Squire Pair's
+probe −15.3 → −15.7; the Bronze phalanx −1.5 → 0.0 (50 pairs); the lane's checks hold but its detail moves, and the
+camps move (40 a row). The live rows do not move. Run 1's kept G1 rows closest to the bound (Boulder Hurler +2.4 and
++2.5 against live, Torch Runner +2.1, Bolas Thrower +2.0 against live) can cross it on this tree. Every drop batch on
+this tree is 58 batches (the list without the six unchanged live baselines and the bench), about 250 minutes: five
+machines about 50 minutes each.
+
 ### On this shared machine
 
 `tools/gates/release-here.sh` runs the same 65 batches here: niced, 3 workers, every match batch through
