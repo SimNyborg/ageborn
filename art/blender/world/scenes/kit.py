@@ -2082,3 +2082,86 @@ def _register_builders():
 
 
 _register_builders()
+
+
+# -- job 6, the polder's lessons: terrain as one sheet, roofs and facets in three values ----------------------------
+def terrain(g, x0, x1, y0, y1, fz, step_x=10.0, step_y=4.0, skirt=24.0):
+    """A ground sheet z = fz(x, y) over [x0, x1] x [y0, y1], smooth shaded, with skirts down from its front and back
+    edges (no gap shows under it): one continuous bank in place of a row of cushions (rounded boxes side by side read
+    as clones, with a seam at every join)."""
+    from mathutils import Matrix
+    nx = max(2, int(math.ceil((x1 - x0) / step_x)) + 1)
+    ny = max(2, int(math.ceil((y1 - y0) / step_y)) + 1)
+    xs = [x0 + (x1 - x0) * i / (nx - 1) for i in range(nx)]
+    ys = [y0 + (y1 - y0) * j / (ny - 1) for j in range(ny)]
+    verts, faces = [], []
+    for j, y in enumerate(ys):
+        for x in xs:
+            verts.append((x, y, fz(x, y)))
+    idx = lambda i, j: j * nx + i  # noqa: E731
+    for j in range(ny - 1):
+        for i in range(nx - 1):
+            faces.append([idx(i, j), idx(i + 1, j), idx(i + 1, j + 1), idx(i, j + 1)])
+    base = len(verts)
+    for k, j in enumerate((0, ny - 1)):              # the skirts: the edge row dropped by `skirt`
+        for i in range(nx):
+            x, y, z = verts[idx(i, j)]
+            verts.append((x, y, z - skirt))
+        for i in range(nx - 1):
+            a, b = idx(i, j), idx(i + 1, j)
+            c, d = base + k * nx + i + 1, base + k * nx + i
+            faces.append([b, a, d, c] if j == 0 else [a, b, c, d])
+    g._add(verts, faces, Matrix.Identity(4), smooth=True)
+    return g
+
+
+def faceted(P, color, verts, faces, matrix=None, outline=0.4, k=(1.1, 1.0, 0.8), finish="matte", sun_x=-1.0):
+    """Faces in three values by where they turn: toward the scene's sun (from the left by default) lit, facing the
+    camera mid, away dark. The toon light has no side component (mirrored units light alike), so walls, roof planes and
+    a mill's facets would all fall in one band; this puts the light the scene's sky shows into the colour."""
+    from mathutils import Matrix, Vector
+    m = matrix or Matrix.Identity(4)
+    wv = [m @ Vector(v) for v in verts]
+    groups = {}
+    for f in faces:
+        a, b, c = wv[f[0]], wv[f[1]], wv[f[2]]
+        n = (b - a).cross(c - a)
+        if n.length < 1e-9:
+            continue
+        n.normalize()
+        side = n.x * sun_x
+        val = k[0] if side > 0.25 else k[2] if side < -0.25 else k[1]
+        groups.setdefault(val, []).append(f)
+    for val, fs in groups.items():
+        c = color if val == 1.0 else (_shade(color, val) if val < 1.0 else _lift(color, val - 1.0))
+        P.g(c, outline=outline, finish=finish)._add([tuple(v) for v in verts], fs, m, smooth=False)
+
+
+def _lift(c, t):
+    r, g, b = (c >> 16) & 255, (c >> 8) & 255, c & 255
+    return (int(r + (255 - r) * t) << 16) | (int(g + (255 - g) * t) << 8) | int(b + (255 - b) * t)
+
+
+def pyramid3(P, color, x, y, z, s, rh, oh=1.2, yaw=0.0, outline=0.4, courses=0, course_color=None):
+    """A square pyramid roof in three values (`faceted`), with `courses` thatch or tile lines across each visible plane."""
+    from mathutils import Matrix
+    W = s / 2 + oh
+    verts = [(-W, -W, 0.0), (W, -W, 0.0), (W, W, 0.0), (-W, W, 0.0), (0.0, 0.0, rh)]
+    faces = [[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4], [3, 2, 1, 0]]
+    m = Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(yaw), 4, "Z")
+    faceted(P, color, verts, faces, m, outline=outline)
+    if courses:
+        gc = P.g(course_color if course_color is not None else _shade(color, 0.82), outline=0.0, highlight=False)
+        for kk in range(1, courses + 1):
+            t = kk / (courses + 1)
+            for (a, b) in ((0, 1), (3, 0), (1, 2)):
+                pa, pb = verts[a], verts[b]
+                # a line across the plane at height t, just proud of it
+                p0 = (pa[0] * (1 - t), pa[1] * (1 - t), rh * t)
+                p1 = (pb[0] * (1 - t), pb[1] * (1 - t), rh * t)
+                nrm = ((p0[0] + p1[0]) * 0.5, (p0[1] + p1[1]) * 0.5)
+                ln = math.hypot(*nrm) or 1.0
+                off = (nrm[0] / ln * 0.35, nrm[1] / ln * 0.35)
+                q0 = m @ __import__("mathutils").Vector((p0[0] + off[0], p0[1] + off[1], p0[2] + 0.2))
+                q1 = m @ __import__("mathutils").Vector((p1[0] + off[0], p1[1] + off[1], p1[2] + 0.2))
+                gc.capsule(tuple(q0), tuple(q1), 0.32)

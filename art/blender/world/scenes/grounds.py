@@ -184,18 +184,59 @@ def decor_kingsmoat(st, G, rnd, xa, xb):
 
 
 def decor_powder_bay(st, G, rnd, xa, xb):
-    g = Geo()
-    for i in range(44):
-        box(g, (xa + i * 40, dpt(66), -4), (18.5, (dpt(40) - dpt(96)) / 2, 2.4), p=4)
-    st.part(g, 0x8A7560, outline=0.5)
+    """The harbour quay (job 6, in place of 44 identical pill stones, a bollard every third and a 260 lu gap): a dressed
+    stone wall laid in courses and bonded, every stone its own length, the long coping stones on top lighter, the wet
+    lowest course darker with a weed line at the water; mooring posts at uneven spacing (one with its rope), and a flight
+    of steps down to the water. Its own random stream, so the other arenas' grounds come out byte for byte as before."""
+    q = random.Random(4100)
+    g = Geo()                                            # the mortar behind the stones
+    box(g, ((xa + xb) / 2, (dpt(39) + dpt(99)) / 2, -4.6), ((xb - xa) / 2, (dpt(39) - dpt(99)) / 2, 1.6), p=8)
+    st.part(g, 0x4E4438, outline=0.0)
+    courses = ((39.0, 51.5, (34, 64), 0xA8957A, 0x9C8A70), (52.5, 66.5, (22, 42), 0x8E7A64, 0x857260), (67.5, 82.5, (24, 46), 0x84705C, 0x7A6856),
+               (83.5, 98.5, (20, 40), 0x6A5C4E, 0x625548))
+    steps = (604.0, 662.0)                               # the stair down to the water cuts the lower courses
+    for ci, (y0, y1, (w0, w1), c_a, c_b) in enumerate(courses):
+        ga, gb = Geo(), Geo()
+        x = xa - q.uniform(0, w1)
+        k = 0
+        while x < xb:
+            w = q.uniform(w0, w1)
+            if ci > 0 and steps[0] - 4 < x + w / 2 < steps[1] + 4:
+                x += w + 1.4
+                continue
+            jag = q.uniform(-0.6, 0.6)
+            (ga if (k * 7 + ci) % 3 else gb).blob((x + w / 2, (dpt(y0) + dpt(y1)) / 2, -3.2 + jag * 0.2),
+                                                  (w / 2 - 0.7, (dpt(y0) - dpt(y1)) / 2 - 0.6, 1.4), p=9, cuts=1)
+            x += w + 1.4
+            k += 1
+        st.part(ga, c_a, outline=0.35)
+        st.part(gb, c_b, outline=0.35)
+    g = Geo()                                            # the weed line at the waterline
+    box(g, ((xa + xb) / 2, dpt(97.6), -2.1), ((xb - xa) / 2, 3.2, 0.3), p=6)
+    st.part(g, 0x4E5844, outline=0.0)
+    g = Geo()                                            # the stair: treads stepping down the wall
+    for k in range(5):
+        sy0, sy1 = 53 + k * 9.2, 61.6 + k * 9.2
+        box(g, ((steps[0] + steps[1]) / 2 + k * 1.2, (dpt(sy0) + dpt(sy1)) / 2, -3.0), ((steps[1] - steps[0]) / 2 - 2, (dpt(sy0) - dpt(sy1)) / 2 - 0.5, 1.4),
+            p=9, cuts=1)
+    st.part(g, 0x988670, outline=0.35)
     g = Geo()
     box(g, ((xa + xb) / 2, (dpt(100) + dpt(260)) / 2, -5.4), ((xb - xa) / 2, (dpt(100) - dpt(260)) / 2, 2), p=8)
     st.part(g, 0x9CB6BC, outline=0.0, finish="gloss")
-    g = Geo()
-    for i in range(12):
-        x = xa + 60 + i * 150
-        g.capsule((x, dpt(96), -30), (x, dpt(96), 4), 4.5)
+    g, gr = Geo(), Geo()                                 # mooring posts, unevenly spaced, one leaning, one with its rope
+    x = xa + q.uniform(40, 120)
+    k = 0
+    while x < xb - 40:
+        if not (steps[0] - 30 < x < steps[1] + 30):
+            lean = q.uniform(-1.2, 1.2) if k % 3 else q.uniform(-3.4, 3.4)
+            g.capsule((x, dpt(44), -30), (x + lean, dpt(44), 4.5 + q.uniform(-0.6, 0.8)), 4.0, 3.6)
+            if k % 4 == 1:
+                gr.capsule((x - 4, dpt(42), 1.5), (x + 16, dpt(30), 0.4), 0.8)
+                gr.capsule((x + 16, dpt(30), 0.4), (x + 40, dpt(24), 0.3), 0.8)
+            k += 1
+        x += q.uniform(170, 430)
     st.part(g, 0x5E4E40, outline=0.5)
+    st.part(gr, 0x8A7A5C, outline=0.3)
 
 
 def decor_iron_front(st, G, rnd, xa, xb):

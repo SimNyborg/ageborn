@@ -316,7 +316,7 @@ class Prop:
     one pose dict per frame. `box` is the canvas (w, up, down) in lu around the anchor (the rig's
     origin, ax/ay); `haze_y` is the screen y (lu, layer space) the prop sits at, for its haze."""
 
-    def __init__(self, name, layer, build, poses, box, haze_y, outline=None):
+    def __init__(self, name, layer, build, poses, box, haze_y, outline=None, ppl=None):
         self.name = name
         self.layer = layer
         self.build = build
@@ -324,6 +324,9 @@ class Prop:
         self.box = box
         self.haze_y = haze_y
         self.outline = (layer == "mid") if outline is None else outline
+        # (job 6) px per lu to render at, when not the layer's: a big turning sprite (a mill's sails) drawn a little
+        # softer to keep the props sheet in its budget; the runtime scales each frame by its own ppl
+        self.ppl = ppl
 
 
 class PaintedProp:
@@ -377,7 +380,10 @@ def render_props(props, P, out_dir, log=print, looks=None):
             continue
         w, up, down = pr.box
         f = FRAMES[pr.layer]
-        st = Stage(pr.layer, {"x0": -w / 2, "width": w, "yTop": -up, "height": up + down})
+        fr = {"x0": -w / 2, "width": w, "yTop": -up, "height": up + down}
+        if pr.ppl:
+            fr["ppl"] = pr.ppl
+        st = Stage(pr.layer, fr)
         rig = st.rig
         pr.build(rig)
         for i, pose in enumerate(pr.poses):
@@ -395,7 +401,7 @@ def render_props(props, P, out_dir, log=print, looks=None):
             crop = im.crop((x0, y0, x1, y1))
             ax = (st.feet[0] - x0) / max(1, x1 - x0)
             ay = (st.feet[1] - y0) / max(1, y1 - y0)
-            frames.append((f"{pr.name}_{i}", crop, round(ax, 4), round(ay, 4), f["ppl"]))
+            frames.append((f"{pr.name}_{i}", crop, round(ax, 4), round(ay, 4), pr.ppl or f["ppl"]))
             os.remove(path)
         log(f"  prop {pr.name}: {len(pr.poses)} frames")
     atlas, pos = sheet.pack([fr[1] for fr in frames])
@@ -566,7 +572,7 @@ class Scene:
     Every scene writes layer format 2 (round 3 retired format 1, the first five ages' old classics)."""
 
     def __init__(self, age, sid, pal, far, mid, back=None, sky=None, props=None, hints=None,
-                 ground="earth", back_fade=26.0, look=None):
+                 ground="earth", back_fade=26.0, look=None, paint=None):
         self.age = age
         self.sid = sid
         self.pal = pal
@@ -579,6 +585,9 @@ class Scene:
         self.ground = ground
         self.back_fade = back_fade
         self.look = look or {}
+        # (job 6) per layer, a 2D pass over the finished render: fn(arr, frame) -> RGBA (skypaint: clouds under the back
+        # strip, soft cloud shadows over the far fields)
+        self.paint = paint or {}
 
     @property
     def key(self):
@@ -685,6 +694,8 @@ def render_scene(sc, out, install=True, log=print):
         if layer == "mid":
             arr, _ = sheet.outline(arr, None, *MID_OUTLINE, seed_inset_px=2)
         arr = finish_layer(arr, P, layer, look=sc.look.get(layer))
+        if layer in sc.paint:
+            arr = sc.paint[layer](arr, st.f)
         if layer == "back":
             arr = fade_bottom(arr, layer, sc.back_fade)
         arrays[layer] = arr
