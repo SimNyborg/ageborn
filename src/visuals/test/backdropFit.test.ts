@@ -5,8 +5,9 @@
  * phone sizes at the camera's whole zoom range, with the HUD insets the battle HUD measures there.
  */
 import { describe, expect, it } from 'vitest';
-import { bandFit, HUD_CLEAR_LU, LANE_EDGE_LU, LAYER_CONTENT_LU, placeLayer } from '../adapters/procedural/backdropView';
+import { BACK_PARALLAX, bandFit, HUD_CLEAR_LU, LANE_EDGE_LU, LAYER_CONTENT_LU, PARALLAX, placeLayer } from '../adapters/procedural/backdropView';
 import { parseScene, SCENE_ART, sceneDir, type SceneLayer } from '../backdrops/scenes';
+import { WORLD } from '../style';
 import { screenLayout } from '@/render/layout';
 import { CAMERA } from '@/render/camera';
 import type { AgeId } from '@/contracts/ids';
@@ -90,5 +91,123 @@ describe('the far and mid strips fit under the HUD (backdropView bandFit)', () =
     const v = view(1280, 720, null, 1);
     expect(fittedTop(250, v.above, v.hud).k).toBe(1);
     expect(fittedTop(330, v.above, v.hud).k).toBe(1);
+  });
+});
+
+/**
+ * The fit's guard (REVIEW, owner item 56): the fit scales and pans the far strip against the mid strip, so a piece
+ * composed beside a landmark of a farther strip can end up in front of it on a phone (the Siege's wooden horse slid
+ * behind the ram's shed). A scene's builder tags its landmarks and the nearer pieces composed beside them
+ * (`Stage.mark`: layers.json `marks`, screen boxes in strip lu); no tagged landmark may lose more than a small share of
+ * its visible box behind a nearer strip's tagged piece, at either phone size, at the left base, mid lane and right base, at
+ * the camera's default zoom (zoomed out the fit eases toward 1; a nearer piece may then cover part of a far one, as a
+ * nearer thing does).
+ */
+type Box = [number, number, number, number];
+interface Mark {
+  id: string;
+  role: string;
+  box: Box;
+}
+type Strip = 'back' | 'far' | 'mid';
+const FRAME = { x0: -260, width: 1720 };
+const NEARER: [Strip, Strip][] = [['back', 'far'], ['back', 'mid'], ['far', 'mid']];
+/** The share of a landmark's visible box a nearer piece may cover. */
+const COVER_LIMIT = 0.12;
+
+function marksOf(json: unknown, l: Strip): Mark[] {
+  const m = (json as Record<string, { marks?: unknown } | undefined> | undefined)?.[l]?.marks;
+  return Array.isArray(m) ? (m as Mark[]) : [];
+}
+
+type Placed = ReturnType<typeof placeLayer>;
+
+/** The strips' placements for one camera, as `ProceduralBackdropView.placement` makes them (both halves one scene). */
+function placements(tops: Record<'far' | 'mid', number>, left: number, width: number, above: number, hud: number): Record<Strip, Placed> {
+  const band = above - hud - HUD_CLEAR_LU;
+  const fFar = bandFit(tops.far, band);
+  const fitBack = (above * 0.92) / LAYER_CONTENT_LU.back;
+  const kFar = Math.min(1, fFar);
+  return {
+    back: kFar < Math.min(1, fitBack) ? placeLayer(FRAME, BACK_PARALLAX, left, width, kFar, -LANE_EDGE_LU) : placeLayer(FRAME, BACK_PARALLAX, left, width, fitBack),
+    far: placeLayer(FRAME, PARALLAX.far, left, width, fFar, -LANE_EDGE_LU),
+    mid: placeLayer(FRAME, PARALLAX.mid, left, width, bandFit(tops.mid, band), -LANE_EDGE_LU),
+  };
+}
+
+function placed(b: Box, p: Placed): Box {
+  return [p.offset + b[0] * p.stretch, p.oy + b[1] * p.scaleY, p.offset + b[2] * p.stretch, p.oy + b[3] * p.scaleY];
+}
+
+/** The share of `a`'s part inside the view [left, left + width] that `b` covers (0 when `a` is out of view). */
+function coverShare(a: Box, b: Box, left: number, width: number): number {
+  const ax0 = Math.max(a[0], left);
+  const ax1 = Math.min(a[2], left + width);
+  if (ax1 <= ax0) return 0;
+  const area = (ax1 - ax0) * (a[3] - a[1]);
+  const ix = Math.min(ax1, b[2]) - Math.max(ax0, b[0]);
+  const iy = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);
+  return ix > 0 && iy > 0 ? (ix * iy) / area : 0;
+}
+
+/** The camera's left edge at the left base, the mid lane and the right base. */
+function pans(width: number): number[] {
+  return [WORLD.worldLeftLu, (WORLD.worldLeftLu + WORLD.worldRightLu - width) / 2, WORLD.worldRightLu - width];
+}
+
+/** Every tagged landmark's worst cover by a nearer strip's tagged piece at the phones' pans (zoom 1 unless given). */
+function guard(json: unknown, tops: Record<'far' | 'mid', number>, zooms: readonly number[] = [1]): { worst: number; bad: string[]; checked: number } {
+  const bad: string[] = [];
+  let worst = 0;
+  let checked = 0;
+  for (const p of PHONES) {
+    for (const z of zooms) {
+      const L = screenLayout(p.w, p.h, p.insets);
+      const s = L.scale * z;
+      const width = L.viewLu / z;
+      for (const left of pans(width)) {
+        const at = placements(tops, left, width, L.groundY / s, L.topBarH / s);
+        for (const [fa, ne] of NEARER) {
+          for (const a of marksOf(json, fa).filter((m) => m.role === 'landmark')) {
+            for (const b of marksOf(json, ne).filter((m) => m.role === 'near')) {
+              const c = coverShare(placed(a.box, at[fa]), placed(b.box, at[ne]), left, width);
+              checked++;
+              worst = Math.max(worst, c);
+              if (c > COVER_LIMIT) bad.push(`${a.id} (${fa}) behind ${b.id} (${ne}) at ${p.w}x${p.h} zoom ${z} left ${left.toFixed(0)}: ${(c * 100).toFixed(0)}%`);
+            }
+          }
+        }
+      }
+    }
+  }
+  return { worst, bad, checked };
+}
+
+describe("the fit's guard: a landmark never slides behind a nearer strip's piece on a phone", () => {
+  it("catches the Siege's old composition: the horse on the far strip, the ram's shed on the mid", () => {
+    // (the horse's and the shed's screen boxes as the Siege had them before job 6 moved the horse into the camp)
+    const old = { far: { marks: [{ id: 'wooden horse', role: 'landmark', box: [134, -254, 266, -100] }] }, mid: { marks: [{ id: 'ram shed', role: 'near', box: [296, -124, 416, -49] }] } };
+    const fitted = guard(old, { far: 365, mid: 189 }, [1]);
+    expect(fitted.worst).toBeGreaterThan(COVER_LIMIT);
+    // unfitted (a strip that fits the band as it is), the two stand side by side
+    expect(guard(old, { far: 200, mid: 189 }, [1]).worst).toBeLessThan(COVER_LIMIT);
+  });
+
+  it('no installed scene hides a tagged landmark behind a nearer tagged piece, at either phone size or pan', () => {
+    const bad: string[] = [];
+    let checked = 0;
+    for (const [age, scenes] of Object.entries(SCENE_ART)) {
+      for (const [scene, format] of Object.entries(scenes ?? {})) {
+        if (format !== 2) continue;
+        const json = LAYERS_JSON[`/public/${sceneDir(age as AgeId, scene)}layers.json`];
+        const data = parseScene(json, age as AgeId, scene);
+        const tops = { far: data?.layers.far?.top ?? LAYER_CONTENT_LU.far, mid: data?.layers.mid?.top ?? LAYER_CONTENT_LU.mid };
+        const g = guard(json, tops);
+        checked += g.checked;
+        bad.push(...g.bad.map((b) => `${age}.${scene}: ${b}`));
+      }
+    }
+    expect(bad).toEqual([]);
+    expect(checked).toBeGreaterThan(0);
   });
 });

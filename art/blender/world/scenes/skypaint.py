@@ -112,6 +112,36 @@ class Sky:
             col = col + (lit - col) * _smooth(lit_t - s, lit_t + s, ell)[..., None]
             self._over(y0, y1, x0, x1, col.astype(np.float32), a.astype(np.float32))
 
+    def wisp(self, x, y, w, h, tones, seed=0, n=4):
+        """A far streak of cloud along the horizon as a few overlapping thin lenses of their own lengths and heights:
+        the ends fray and thin out (a single rounded band reads as a white pill). Lit along its top, cooler below.
+        `tones` = (lit, body, shade)."""
+        rnd = random.Random(seed)
+        lit, body, shade = (rgb(c) for c in tones[:3])
+        for k in range(n):
+            if k == 0:
+                cx, cy, rx, ry = x, y, w / 2, h / 2
+            else:
+                cx = x + rnd.uniform(-0.45, 0.45) * w
+                rx = w / 2 * rnd.uniform(0.3, 0.62)
+                ry = h / 2 * rnd.uniform(0.4, 0.75)
+                cy = y + rnd.uniform(-0.55, 0.35) * h
+            px0, py0 = self.px(cx - rx - 2, cy - ry - 2)
+            px1, py1 = self.px(cx + rx + 2, cy + ry + 2)
+            x0, x1 = int(max(0, math.floor(px0))), int(min(self.w, math.ceil(px1)))
+            y0, y1 = int(max(0, math.floor(py0))), int(min(self.h, math.ceil(py1)))
+            if x1 <= x0 or y1 <= y0:
+                continue
+            yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+            X = (xx + 0.5) / self.ppl + self.f["x0"]
+            Y = (yy + 0.5) / self.ppl + self.f["yTop"]
+            du, dv = (X - cx) / rx, (Y - cy) / ry
+            d = du * du + dv * dv
+            a = np.clip((1.0 - d) * ry * self.ppl * 0.9, 0.0, 1.0) * np.clip(1.0 - du * du, 0.0, 1.0) ** 0.6   # thinning to the tips
+            col = body[None, None, :] + (lit - body)[None, None, :] * _smooth(-0.1, -0.6, dv)[..., None]
+            col = col + (shade - col) * _smooth(0.2, 0.8, dv)[..., None]
+            self._over(y0, y1, x0, x1, col.astype(np.float32), (a * (0.92 if k == 0 else 0.85)).astype(np.float32))
+
     def veil(self, x, top, bottom, w, color, alpha=0.3, slant=0.12, seed=0):
         """Distant rain under a cloud: soft streaks falling from `top` to `bottom` (screen y), thinning out below."""
         rnd = random.Random(seed)
@@ -161,16 +191,27 @@ def ground_shadows(arr, f, blobs, top, bottom, tint=0x34463A, k=0.3, seed=0):
     return out
 
 
-def ground_light(arr, f, shadows=(), lights=(), top=-1e9, bottom=1e9, shade=0x34463A, sun=0xFFF2D6, ks=0.3, kl=0.16, seed=0, columns=False):
+def ground_light(arr, f, shadows=(), lights=(), top=-1e9, bottom=1e9, shade=0x34463A, sun=0xFFF2D6, ks=0.3, kl=0.16, seed=0, columns=False,
+                 depth=None):
     """Light on the land under a cumulus sky: cloud shadows (`shadows`: (x, y, w, h) in layer lu, screen y) darken what
     lies under them toward `shade`, sunlit gaps (`lights`) lift it toward `sun`; each a cluster of soft ellipses with an
     uneven edge, bigger than a farm, crossing fields and objects alike. `columns`: a shadow covers its whole height span
-    (`y` and `h` ignored): what stands in it is in shadow from foot to top. Only rows between `top` and `bottom`."""
+    (`y` and `h` ignored): what stands in it is in shadow from foot to top. Only rows between `top` and `bottom`.
+
+    With `depth` (the strip's position pass, Stage.render_depth) the patches lie on the ground PLAN: (x, depth, w, d)
+    in world lu, `top`/`bottom` a depth range, and each pixel takes the light of the point it shows. A mill, a church or
+    a tree is then in a cloud's shadow or out of it from its foot to its top, by where it stands (a band in screen rows
+    would cut across it)."""
     ppl = f["ppl"]
     h_, w_ = arr.shape[:2]
-    yy, xx = np.mgrid[0:h_, 0:w_].astype(np.float32)
-    X = xx / ppl + f["x0"]
-    Y = yy / ppl + f["yTop"]
+    if depth is not None:
+        X, Y = depth[..., 0], depth[..., 1]
+        cover = np.clip(depth[..., 3] * 4.0, 0.0, 1.0)
+    else:
+        yy, xx = np.mgrid[0:h_, 0:w_].astype(np.float32)
+        X = xx / ppl + f["x0"]
+        Y = yy / ppl + f["yTop"]
+        cover = 1.0
     rnd = random.Random(seed)
 
     def field(blobs):
@@ -188,7 +229,10 @@ def ground_light(arr, f, shadows=(), lights=(), top=-1e9, bottom=1e9, shade=0x34
                 m = np.maximum(m, np.clip(1.0 - d, 0.0, 1.0) ** 0.6)
         return _smooth(0.04, 0.5, m)
 
-    band = _smooth(top - 4, top + 6, Y) * (1.0 - _smooth(bottom - 6, bottom + 4, Y))
+    if depth is not None:                               # a depth range on the plan, with soft ends
+        band = _smooth(top - 30, top + 30, Y) * (1.0 - _smooth(bottom - 30, bottom + 30, Y)) * cover
+    else:
+        band = _smooth(top - 4, top + 6, Y) * (1.0 - _smooth(bottom - 6, bottom + 4, Y))
     out = arr.copy()
     if shadows:
         sm = (field(shadows) * band * ks)[..., None]

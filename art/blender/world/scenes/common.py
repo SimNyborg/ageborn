@@ -139,12 +139,93 @@ class Stage:
         x, y = self.screen(p)
         self.lights.append({"layer": self.layer, "x": x, "y": y, "r": round(r, 1)})
 
+    def mark(self, name, role, lo, hi):
+        """(job 6) Tags a piece for the HUD fit's guard (backdropFit.test.ts): `role` "landmark" (a hero the player must
+        see whole) or "near" (a nearer piece composed beside a landmark of a farther strip). `lo`/`hi` are opposite
+        corners of its 3D box; layers.json keeps the screen box (strip lu, y down). The test fails when, after the fit
+        has scaled and panned the strips on a phone, a landmark slides behind a nearer strip's tagged piece."""
+        xs, ys = [], []
+        for cx in (lo[0], hi[0]):
+            for cy in (lo[1], hi[1]):
+                for cz in (lo[2], hi[2]):
+                    sx, sy = self.screen((cx, cy, cz))
+                    xs.append(sx)
+                    ys.append(sy)
+        if not hasattr(self, "marks"):
+            self.marks = []
+        self.marks.append({"id": name, "role": role, "box": [int(math.floor(min(xs))), int(math.floor(min(ys))), int(math.ceil(max(xs))),
+                                                              int(math.ceil(max(ys)))]})
+
     def render(self, path):
         self.rig.apply({})
         render._update()
         self.rig.set_pass(False)
         render.render_to(path)
         return path
+
+    def render_depth(self, path):
+        """(job 6) A second pass after `render`: every part's surface as its world position (an emission of x, y, z,
+        scene-linear float EXR), the outline hulls hidden. Returns float32 (h, w, 4): x, y (depth), z in lu and the
+        coverage, rows top down. A paint pass uses it to lay light and shade on the ground plan, so whatever stands on
+        a patch of cloud shadow is in it from its foot to its top. Everything it changes is put back."""
+        import bpy
+        off = 4096.0                                    # (positions kept positive)
+        sc = bpy.context.scene
+        mat = bpy.data.materials.new("wd_depth_pos")
+        mat.use_nodes = True
+        nodes, links = mat.node_tree.nodes, mat.node_tree.links
+        nodes.clear()
+        geo = nodes.new("ShaderNodeNewGeometry")
+        add = nodes.new("ShaderNodeVectorMath")
+        add.operation = "ADD"
+        add.inputs[1].default_value = (off, off, off)
+        links.new(geo.outputs["Position"], add.inputs[0])
+        em = nodes.new("ShaderNodeEmission")
+        em.inputs["Strength"].default_value = 1.0
+        links.new(add.outputs[0], em.inputs["Color"])
+        outn = nodes.new("ShaderNodeOutputMaterial")
+        outn.target = "CYCLES"
+        links.new(em.outputs[0], outn.inputs["Surface"])
+        meshes, hulls = {}, []
+        for part in self.rig.parts:
+            o, hull = part["obj"], part["hull"]
+            me = o.data
+            if me is not None and me.name not in meshes:
+                meshes[me.name] = (me, list(me.materials))
+                for i in range(len(me.materials)):
+                    me.materials[i] = mat
+                if not len(me.materials):
+                    me.materials.append(mat)
+            if hull is not None:
+                hulls.append((hull, hull.hide_render))
+                hull.hide_render = True
+        fmt = sc.render.image_settings
+        old = (fmt.file_format, fmt.color_mode, fmt.color_depth)
+        fmt.file_format, fmt.color_mode, fmt.color_depth = "OPEN_EXR", "RGBA", "32"
+        try:
+            render._update()
+            render.render_to(path)
+        finally:
+            fmt.file_format, fmt.color_mode, fmt.color_depth = old
+            for me, mats in meshes.values():
+                me.materials.clear()
+                for m in mats:
+                    me.materials.append(m)
+            for hull, hid in hulls:
+                hull.hide_render = hid
+            render._update()
+        img = bpy.data.images.load(path)
+        img.alpha_mode = "CHANNEL_PACKED"
+        img.colorspace_settings.name = "Non-Color"
+        w, h = img.size
+        px = np.empty(w * h * 4, np.float32)
+        img.pixels.foreach_get(px)
+        bpy.data.images.remove(img)
+        os.remove(path)
+        px = px.reshape(h, w, 4)[::-1].copy()
+        a = px[..., 3:4]
+        pos = np.where(a > 1e-4, px[..., :3] / np.maximum(a, 1e-4) - off, 0.0)
+        return np.concatenate([pos, a], -1).astype(np.float32)
 
 
 # -- shared shapes (the first five ages' classic strips use these unchanged) ----------------------
@@ -695,7 +776,11 @@ def render_scene(sc, out, install=True, log=print):
             arr, _ = sheet.outline(arr, None, *MID_OUTLINE, seed_inset_px=2)
         arr = finish_layer(arr, P, layer, look=sc.look.get(layer))
         if layer in sc.paint:
-            arr = sc.paint[layer](arr, st.f)
+            fnp = sc.paint[layer]
+            if getattr(fnp, "wants_depth", False):      # (job 6) light and shade laid on the ground plan
+                arr = fnp(arr, st.f, st.render_depth(os.path.join(work, f"{layer}_pos.exr")))
+            else:
+                arr = fnp(arr, st.f)
         if layer == "back":
             arr = fade_bottom(arr, layer, sc.back_fade)
         arrays[layer] = arr
@@ -703,6 +788,8 @@ def render_scene(sc, out, install=True, log=print):
         sizes[layer], q = save_webp_budget(arr, dst, BUDGET[layer], q=88)
         log(f"[{tag}.{layer}] {sizes[layer] / 1024:.1f} KB (q{q}), {len(st.ambient)} ambient, {len(st.lights)} lights")
         meta[layer] = layer_meta(layer, f"{layer}.webp", compact_ambient(st.ambient))
+        if getattr(st, "marks", None):                   # (job 6) the HUD fit guard's tagged pieces
+            meta[layer]["marks"] = st.marks
         lights += st.lights
     doc = {"version": 2, "age": sc.age, "scene": sc.sid, "sky": sc.sky}
     for layer in ("back", "far", "mid"):

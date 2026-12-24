@@ -20,18 +20,18 @@
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0002,
-   "mid.webp": 0.0019,
-   "thumb.webp": 0.0007
+   "mid.webp": 0.004,
+   "thumb.webp": 0.0015
   },
   "sizes": {
    "back.webp": 4498,
-   "far.webp": 32104,
-   "layers.json": 2336,
-   "mid.webp": 32662,
+   "far.webp": 27248,
+   "layers.json": 2585,
+   "mid.webp": 37434,
    "props.webp": 11260,
-   "thumb.webp": 5126
+   "thumb.webp": 4850
   },
-  "total": 87986
+  "total": 87875
  },
  "bronze.classic": {
   "rule": {
@@ -190,18 +190,18 @@
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0,
-   "mid.webp": 0.0008,
-   "thumb.webp": 0.0001
+   "mid.webp": 0.0009,
+   "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 14238,
-   "far.webp": 29552,
-   "layers.json": 2437,
-   "mid.webp": 43734,
+   "back.webp": 14220,
+   "far.webp": 29430,
+   "layers.json": 2938,
+   "mid.webp": 43700,
    "props.webp": 14304,
-   "thumb.webp": 6294
+   "thumb.webp": 6168
   },
-  "total": 110559
+  "total": 110760
  },
  "industrial.classic": {
   "rule": {

@@ -916,22 +916,28 @@ def _far_knotwilg(gt, gr, gl, gl2, x, y, z, h, rnd, age):
     silvery leaves (the near ones' build, simplified)."""
     th = h * (0.8 if age == "young" else 1.0)
     rw = h * 0.2
+    # (the strip's shared generator gives exactly the draws the iteration-3 build took, so the meadows, farms and
+    # trees placed after the row keep their places; this tree's own shape comes from a local one)
+    lr = random.Random(int(x * 100) + int(sum(rnd.random() for _ in range(0 if age == "cut" else 14 if age == "young" else 18)) * 1e6))
     gt.capsule((x, y, z - 1), (x, y, z + th), rw * 0.85, rw)
     gt.blob((x, y, z + th + rw * 0.2), (rw * 1.5, rw * 1.2, rw * 0.9), p=2.2, cuts=2)
-    if age == "cut":
-        for k in range(5):
-            a = math.radians(-50 + 25 * k)
-            gr.capsule((x + math.sin(a) * rw, y, z + th + rw * 0.6), (x + math.sin(a) * rw * 1.8, y, z + th + rw * 1.6), 0.35)
+    if age == "cut":                                     # just pollarded: the knob and a few short dark stubs, no rods
+        for k in range(4):
+            a = math.radians(-45 + 30 * k + lr.uniform(-6, 6))
+            gt.capsule((x + math.sin(a) * rw * 0.8, y, z + th + rw * 0.6), (x + math.sin(a) * rw * 1.3, y, z + th + rw * 1.25), 0.4, 0.3)
         return
-    n = 7 if age == "young" else 9
+    # (job 6, the review's nit: rods with a leaf apiece read as a whisk broom at 1x) the crown as a mass: a fan of
+    # overlapping leafy plumes on the rods, the lit side lighter, the rods showing only at its foot
+    n = 5 if age == "young" else 6
+    L0 = h * (1.25 if age == "young" else 1.75)
     for k in range(n):
-        a = math.radians(-34 + 68 * (k + 0.5) / n + rnd.uniform(-5, 5))
-        L = h * rnd.uniform(1.4, 2.1) * (0.7 if age == "young" else 1.0)
+        a = math.radians(-30 + 60 * (k + 0.5) / n + lr.uniform(-4, 4))
+        L = L0 * lr.uniform(0.85, 1.1)
         b0 = (x + math.sin(a) * rw, y, z + th + rw * 0.5)
         tip = (x + math.sin(a) * L, y, z + th + rw * 0.5 + math.cos(a) * L)
-        gr.capsule(b0, tip, 0.45, 0.3)
-        (gl if k % 2 else gl2).blob(((b0[0] + tip[0] * 2) / 3, y - 0.4, (b0[2] + tip[2] * 2) / 3), (h * 0.09, h * 0.06, L * 0.32), p=2.0, cuts=1,
-                                    rot=(0, math.degrees(a), 0))
+        gr.capsule(b0, (b0[0] + (tip[0] - b0[0]) * 0.45, y, b0[2] + (tip[2] - b0[2]) * 0.45), 0.45, 0.35)
+        (gl if math.sin(a) < 0.05 else gl2).blob(((b0[0] + tip[0] * 2) / 3, y - 0.4, (b0[2] + tip[2] * 2) / 3), (h * 0.16, h * 0.11, L * 0.4), p=2.0,
+                                                  cuts=1, rot=(0, math.degrees(a), 0))
 
 
 def wp_far(st, P):
@@ -991,7 +997,7 @@ def wp_far(st, P):
     _praam(pt, sx1 + 64, cy1 - 9, wz)
     # the far bank's knotwilgen along the towpath, of their own ages and spacing, with gaps (planted)
     grd, grr = pt.g(WP["bark"], outline=0.25), pt.g(WP["rod"], outline=0.0)
-    gfl, gfl2 = pt.g(mixc(WP["leaf"], P["skyBottom"], 0.15), outline=0.0), pt.g(mixc(WP["leaf_dk"], P["skyBottom"], 0.15), outline=0.0)
+    gfl, gfl2 = pt.g(mixc(0xA6B292, P["skyBottom"], 0.1), outline=0.0), pt.g(mixc(0x84947A, P["skyBottom"], 0.1), outline=0.0)
     x = -280.0
     with kit.planted():
         while x < 1480:
@@ -1092,6 +1098,7 @@ def wp_far(st, P):
         x += w
         k += 1
     _, cwin = kit.church(pt, 560, 540, zl, 90, 40, 62, stone=WP["brick"], stone_dk=WP["brick_dk"], roof=WP["slate"], spire=WP["slate"], dark=WP["dark"])
+    st.mark("church", "landmark", (544, 530, zl), (660, 552, zl + 112))                                # (job 6: the HUD fit guard)
     gcr, grg = pt.g(0x4C535C, outline=0.0, highlight=False), pt.g(0x7A828C, outline=0.0)       # (the nave roof's courses and ridge)
     for t in (0.22, 0.44, 0.66, 0.86):
         gcr.capsule((560 + 54 - 46.2, 546 - 10.4 * (1 - t) - 0.3, zl + 40 + 28 * t + 0.25), (560 + 54 + 46.2, 546 - 10.4 * (1 - t) - 0.3, zl + 40 + 28 * t + 0.25), 0.35)
@@ -1102,6 +1109,7 @@ def wp_far(st, P):
         for k in range(11):
             kit.tree(gtt, gtr, gtr2, 372 + k * 33 + rnd.uniform(-4, 4), 452, zl, rnd.uniform(20, 29), preset="linden", seed=600 + k)
     # 4. the mills (sails: props), lighter with distance
+    st.mark("molengang", "landmark", (996, 560, zl), (1258, 680, zl + 106))                              # (job 6: the HUD fit guard)
     for (x, y, h, r, kind) in WP_MILLS:
         fade = 0.12 + (y - 470) / 210 * 0.22
         fd = lambda c: mixc(c, P["skyBottom"], fade)  # noqa: E731
@@ -1140,13 +1148,18 @@ def wp_far(st, P):
     pt.flush(st)
 
 
-def wp_far_paint(arr, f):
+def wp_far_paint(arr, f, depth):
     """Light on the polder as under a Ruisdael sky: the near fields behind the canal in the shadow of the clouds, a
     sunlit band across the middle distance under the gap between them (the town catching the light), shadows again far
-    off; every shadow bigger than a farm, crossing fields and buildings alike."""
+    off; every shadow bigger than a farm. The patches lie on the ground plan (x, depth; the strip's position pass), so
+    a mill, the church or a tree is in a shadow or out of it from its foot to its top, by where it stands."""
     from world.scenes import skypaint
-    return skypaint.ground_light(arr, f, shadows=[(260, -84, 820, 34), (1240, -86, 560, 36), (420, -176, 560, 18), (1160, -170, 520, 20)],
-                                 lights=[(760, -126, 1000, 40)], top=-196, bottom=-68, shade=0x34463A, sun=0xFFF0D0, ks=0.36, kl=0.24, seed=6)
+    return skypaint.ground_light(arr, f, shadows=[(260, 319, 820, 244), (1240, 333, 560, 259), (420, 980, 560, 129), (1160, 937, 520, 144)],
+                                 lights=[(760, 621, 1000, 287)], top=150, bottom=1120, shade=0x34463A, sun=0xFFF0D0, ks=0.36, kl=0.24, seed=6,
+                                 depth=depth)
+
+
+wp_far_paint.wants_depth = True
 
 
 def wp_mid_paint(arr, f):
@@ -1221,14 +1234,13 @@ def _knotwilg(gt, gt2, gr, gl, gl2, x, y, z, h, seed=0, lean=0.06, age="mature",
         gh.blob((hx + math.cos(a) * rw * 0.95, y + math.sin(a) * rw * 0.55, hz + rnd.uniform(-0.1, 0.55) * rw), (rr, rr * 0.85, rr * 0.8), p=2.2, cuts=2)
     gh.blob((hx, y, hz + rw * 0.4), (rw * 1.35, rw * 1.0, rw * 0.8), p=2.2, cuts=2)
     if age == "cut":
-        for k in range(9):                                                                    # stubs, two with a dark fresh shoot
-            a = math.radians(rnd.uniform(-70, 70))
-            L = h * rnd.uniform(0.07, 0.16)
+        # (job 6: nine light stubs read as a whisk broom at 1x) a few short stubs in the head's own dark wood: the
+        # bare knobbly fist of a willow just pollarded
+        for k in range(5):
+            a = math.radians(-60 + 30 * k + rnd.uniform(-8, 8))
+            L = h * rnd.uniform(0.05, 0.1)
             b0 = (hx + math.sin(a) * rw * 0.7, y + rnd.uniform(-0.5, 0.5) * rw, hz + rw * 0.4 + math.cos(a) * rw * 0.3)
-            gr.capsule(b0, (b0[0] + math.sin(a) * L, b0[1], b0[2] + math.cos(a) * L), max(0.5, h * 0.03), max(0.4, h * 0.024))
-            if k in (2, 6):
-                gl2.blob((b0[0] + math.sin(a) * L * 1.3, b0[1] - 0.5, b0[2] + math.cos(a) * L * 1.3), (h * 0.016, h * 0.012, h * 0.04), p=2.0, cuts=1,
-                         rot=(0, math.degrees(a), 0))
+            gh.capsule(b0, (b0[0] + math.sin(a) * L, b0[1], b0[2] + math.cos(a) * L), max(0.6, h * 0.035), max(0.45, h * 0.026))
         kit.note_base("tree:knotwilg", x, y, z, h)
         return (hx, y, hz)
     n = {"young": 9, "mature": 13, "old": 11}[age]
@@ -1549,6 +1561,7 @@ def wp_mid(st, P):
     # the gallery mill on the dyke
     mx, my, mz, mh, mr, myaw, _L = WP_HERO
     hub, mwin = _hero_mill(pt, st, mx, my, mz, mh, mr, myaw)
+    st.mark("gallery mill", "near", (mx - 46, my - 40, mz), (mx + 46, my + 40, mz + mh + 34))              # (job 6: the HUD fit guard)
     st.light(mwin, 4)
     # knotwilgen along the bank, of their own ages and spacing (one just cut back to its knob): the left frames (desktop
     # and phone), a pair past the gate, the right frames; nothing tall where the drawbridge shows behind (x 790-1270)
@@ -1561,6 +1574,10 @@ def wp_mid(st, P):
                                               (520, 49, 18, 0.05, "cut"), (550, 47, 23, -0.08, "mature"), (1100, 50, 17, 0.1, "young"),
                                               (1138, 48, 14, -0.04, "cut"), (1300, 48, 27, -0.06, "old"), (1334, 51, 21, 0.08, "mature"))):
         _knotwilg(gbk, gbk2, grod, glf, glf2, x, y, G.at(x, y, 40.0) - 1, h, seed=820 + k, lean=lean, age=age, headg=ghd)
+    # (job 6: the HUD fit guard) the knotwilg groups as near pieces
+    for (name, x0_, x1_, h_) in (("willows L", -196, -64, 27), ("willows ML", 80, 214, 26), ("willows M", 494, 586, 23), ("willows R", 1074, 1160, 17),
+                                 ("willows RR", 1260, 1366, 27)):
+        st.mark(name, "near", (x0_, 40, 40), (x1_, 56, 40 + 3.6 * h_))
     # the white gate in the fence along the bank, the cattle's way down to the water
     gfe = pt.g(WP["wood"], outline=0.25)
     gx0 = 418.0                                          # the gate's hinge post

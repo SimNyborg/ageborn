@@ -27,12 +27,12 @@ def polder(arr, f):
     frame, so the mill's dark sails cut across it. The big tower A rides above it at lower contrast (desktop), C, D and
     E step down toward the horizon, a row of flat streaks of uneven length lies along it."""
     sky = sp.Sky(f, sun=(-0.6, 0.6, 0.53))
-    # the horizon streaks first (the farthest), then the far clouds, then the near ones over them
+    # the horizon streaks first (the farthest), then the far clouds, then the near ones over them (review: rounded
+    # bands read as white pills; each streak is now a few thin lenses whose ends fray)
     for (x, w, h, seed) in ((-200, 300, 11, 1), (80, 150, 8, 2), (350, 330, 13, 3), (690, 180, 9, 4), (950, 300, 12, 5), (1250, 210, 10, 6),
                             (1430, 150, 8, 7)):
         base = -206 - (seed % 3) * 2.0
-        sky.cloud(sp.bank(x, base, w, h, seed=40 + seed), base, base - h * 1.5, (0xF5F6F3, 0xEDF0F0, 0xE0E6EA, 0xDAE1E6), rim=0.5, height_k=0.5,
-                  flank=0.05, smooth_k=0.6)
+        sky.wisp(x, base - h * 0.55, w, h * 0.9, (0xF6F7F4, 0xEDF0F0, 0xDDE3E8), seed=40 + seed, n=4)
     # E (far, left), D (far, right of centre): bases stepping down toward the horizon
     for (x, base, w, h, seed, peaks, tones) in (
             (-140, -262, 200, 52, 12, [(-0.2, 1.0, 0.35), (0.35, 0.7, 0.3)], (0xF4F5F3, 0xE8ECEE, 0xD7DDE3, 0xCDD4DC)),
@@ -40,13 +40,15 @@ def polder(arr, f):
         lobes = sp.heap(x, base, w, h, peaks=peaks, seed=seed, lean=0.06, r_top=0.16, r_bot=0.27, density=0.64)
         sp.paint_heap(sky, lobes, base, base - h, tones, edge=0.05)
         sp.base_band(sky, x, base, w * 0.96, max(4.0, h * 0.1), tones[3], tones[2], seed=seed)
-    # C (middle distance, right): the heavier cloud with a dark belly, a shower forming under it, balancing the mill
-    # (the shower first, its top behind the cloud, so it falls from the base instead of starting under it)
-    sky.veil(1130, -308, -214, 190, 0x9AA6B2, alpha=0.2, slant=0.1, seed=13)
-    lobes = sp.heap(1110, -300, 400, 158, peaks=[(-0.28, 1.0, 0.26), (0.22, 0.78, 0.24), (0.62, 0.5, 0.16)], seed=13, lean=0.07, r_top=0.12,
+    # C (far off on the right): the heavier cloud with a dark belly, a shower falling from it to the horizon, balancing
+    # the mill (the shower first, its top behind the cloud). Review: on the phone its belly sat behind the HUD's right
+    # cluster and darkened it; its base is lower (a distant shower cloud), so the belly falls just under the bar there
+    # (base -256: -243 on the phone after the fit) and the lit upper body is what the HUD covers
+    sky.veil(1130, -264, -200, 180, 0x9AA6B2, alpha=0.2, slant=0.1, seed=13)
+    lobes = sp.heap(1110, -256, 380, 150, peaks=[(-0.28, 1.0, 0.26), (0.22, 0.78, 0.24), (0.62, 0.5, 0.16)], seed=13, lean=0.07, r_top=0.12,
                     r_bot=0.22, density=0.62)
-    sp.paint_heap(sky, lobes, -300, -458, (0xE8EBEC, 0xCCD4DB, 0xA4B0BD, 0x8A97A8), height_k=0.75, v0=0.4)
-    sp.base_band(sky, 1110, -300, 390, 22, 0x86929F, 0x9CA8B6, seed=13)
+    sp.paint_heap(sky, lobes, -256, -406, (0xEAEDEE, 0xD0D7DE, 0xA9B4C1, 0x909CAD), height_k=0.75, v0=0.4)
+    sp.base_band(sky, 1110, -256, 370, 20, 0x8C98A6, 0xA0ABB8, seed=13)
     # A (near, high: the desktop's tower over the mill), softer than B
     lobes = sp.heap(300, -356, 420, 212, peaks=[(-0.22, 1.0, 0.3), (0.32, 0.62, 0.22), (-0.66, 0.5, 0.18)], seed=14, lean=0.08, r_top=0.12,
                     r_bot=0.21, density=0.62)
@@ -56,4 +58,43 @@ def polder(arr, f):
     lobes = sp.heap(330, -220, 270, 90, peaks=[(-0.25, 1.0, 0.32), (0.3, 0.66, 0.26)], seed=15, lean=0.04, r_top=0.17, r_bot=0.28, density=0.64)
     sp.paint_heap(sky, lobes, -220, -310, (0xFFFFFC, 0xF1F3F4, 0xD9E0E6, 0xCFD7DF), edge=0.04)
     sp.base_band(sky, 330, -220, 264, 7, 0xCDD5DE, 0xD9E0E6, seed=3)
+    return sp.over_under(arr, sky.buf)
+
+
+def cove(arr, f):
+    """Treasure Cove: a trade-wind sky over a tropical sea, lit from the upper left. The volcano island on the right
+    makes its own weather: a towering cumulus stands on its peak (base on the summit, the turrets leaning downwind), the
+    desktop's big cloud. Over the open sea the trade cumulus sail in rows, their flat bases at one height stepping down
+    toward the horizon, smaller and flatter as they go; the sky over the fort stays open, so its pale walls stand on
+    clear blue. Low flat streaks lie along the sea's horizon (about y -240)."""
+    sky = sp.Sky(f, sun=(-0.62, 0.58, 0.53))
+    # the horizon streaks (the farthest), partly behind the islands
+    for (x, w, h, seed) in ((-160, 220, 9, 1), (120, 260, 11, 2), (430, 160, 8, 3), (660, 280, 12, 4), (980, 180, 9, 5), (1300, 240, 10, 6)):
+        base = -246 - (seed % 3) * 2.0
+        sky.cloud(sp.bank(x, base, w, h, seed=60 + seed), base, base - h * 1.5, (0xFAF8F2, 0xF2F1EC, 0xE4E8E8, 0xDCE2E4), rim=0.5, height_k=0.5,
+                  flank=0.05, smooth_k=0.6)
+    # the trade cumulus over the open sea: one base height per row, stepping down toward the horizon
+    tones_far = (0xFAF8F2, 0xEEF0EE, 0xDCE2E6, 0xD0D8DE)
+    for (x, base, w, h, seed, peaks) in (
+            (-120, -276, 170, 46, 21, [(-0.2, 1.0, 0.36), (0.36, 0.72, 0.3)]),
+            (150, -270, 120, 32, 22, [(0.0, 1.0, 0.45)]),
+            (760, -266, 150, 38, 23, [(-0.15, 1.0, 0.4), (0.4, 0.6, 0.28)]),
+            (950, -258, 96, 24, 24, [(0.1, 1.0, 0.5)])):
+        lobes = sp.heap(x, base, w, h, peaks=peaks, seed=seed, lean=0.06, r_top=0.17, r_bot=0.28, density=0.64)
+        sp.paint_heap(sky, lobes, base, base - h, tones_far, edge=0.05)
+        sp.base_band(sky, x, base, w * 0.96, max(4.0, h * 0.1), tones_far[3], tones_far[2], seed=seed)
+    # a nearer row, higher (desktop): two cumulus left of the fort, the sky over the fort left open
+    tones_mid = (0xFCFBF6, 0xEDEFEE, 0xCFD8DE, 0xBFCAD3)
+    for (x, base, w, h, seed, peaks) in (
+            (-60, -350, 300, 96, 31, [(-0.3, 1.0, 0.3), (0.2, 0.74, 0.26), (0.6, 0.46, 0.18)]),
+            (240, -392, 190, 62, 32, [(0.05, 1.0, 0.4)])):
+        lobes = sp.heap(x, base, w, h, peaks=peaks, seed=seed, lean=0.07, r_top=0.14, r_bot=0.24, density=0.63)
+        sp.paint_heap(sky, lobes, base, base - h, tones_mid, edge=0.05)
+        sp.base_band(sky, x, base, w * 0.98, max(5.0, h * 0.12), tones_mid[3], tones_mid[2], seed=seed)
+    # the island's own tower: its base on the volcano's summit (x about 1200, y -336), turrets rising and leaning downwind
+    # (to the right), the shaded flank away from the sun, a grey base where it sits on the peak
+    lobes = sp.heap(1190, -334, 380, 236, peaks=[(-0.3, 0.8, 0.22), (0.02, 1.0, 0.26), (0.42, 0.66, 0.2)], seed=33, lean=0.09, r_top=0.11,
+                    r_bot=0.2, density=0.62)
+    sp.paint_heap(sky, lobes, -334, -570, (0xFFFEF8, 0xEDEFEE, 0xC4CFD8, 0xA9B6C2), height_k=0.7, v0=0.35)
+    sp.base_band(sky, 1190, -334, 370, 16, 0xA4B1BE, 0xB9C5CF, seed=33)
     return sp.over_under(arr, sky.buf)

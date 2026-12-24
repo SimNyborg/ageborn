@@ -675,7 +675,9 @@ SB_MID_E = math.radians(12.0)
 SB_GROUND = 40.0                       # the plain's level (far)
 SB_WALL = (330.0, 790.0, 470.0, 70.0)  # the city's front wall: x0, x1, y, height (far; job 5: 58 → 70, the landmark)
 SB_GATE = 540.0                        # the gate's centre (far)
-SB_HORSE = (200.0, 432.0)              # the wooden horse (far): x, y (it stands taller than the walls)
+SB_HORSE = (112.0, 124.0)              # the wooden horse (mid): x, y (it stands taller than the walls; job 6: moved from the far strip,
+                                       # where the HUD fit shrank it behind the ram's shed on a phone, into the camp left of the shed;
+                                       # at x 112 it stands left of the city on the desktop and clear of the gate on a phone at the left base)
 SB_CHARIOT_Y = -48.0                   # the chariot's track along the bank (mid, screen lu)
 
 
@@ -870,9 +872,8 @@ def sb_far(st, P):
         t = (z - zg) / (wh + 2)
         gl.capsule((376, wy - 30 + 20 * t, z), (384, wy - 30 + 20 * t, z), 0.6)
     _siege_tower(pt, 690.0, wy - 34, zg, 104.0)
-    # 4. the wooden horse (the signature) on the plain before the gate, and the besiegers' far tents
-    hx, hy = SB_HORSE
-    fauna.wooden_horse(size=1.5)(kit.StaticRig(pt, (hx, hy, zg)))
+    st.mark("gate", "landmark", (SB_GATE - 48, wy - 30, zg), (SB_GATE + 48, wy, zg + wh + 30))       # (job 6: the HUD fit guard)
+    # 4. the besiegers' far tents (the wooden horse stands in the camp, on the mid strip)
     gc, gc2 = pt.g(SB["canvas"], outline=0.3), pt.g(SB["canvas_dk"], outline=0.2)
     for k in range(18):
         x = rnd.choice((rnd.uniform(-260, 160), rnd.uniform(900, 1460)))
@@ -963,7 +964,7 @@ def sb_mid(st, P):
         g.lathe([(0.01, 0), (r + 1.4, 0), (r * 0.5, h * 0.42), (1.2, h * 0.8), (0.01, h * 0.82)], (x, y, 50), (x, y, 50 + h * 0.82), segs=20)
         gcd.slab([(x - r * 0.25, 40), (x + r * 0.25, 40), (x + r * 0.2, 52), (x - r * 0.2, 52)], y - r - 0.6, 0.6)
         gpo_.capsule((x, y, 50 + h * 0.78), (x, y, 50 + h * 0.98), 0.9)
-    for k, (x, y, w) in enumerate(((610, 92, 44), (40, 96, 36))):
+    for k, (x, y, w) in enumerate(((610, 92, 44),)):          # (job 6: the lean-to at x 40 gave its place to the horse)
         gpo_.capsule((x - w / 2, y - 12, 40), (x - w / 2, y - 12, 66), 1.2)
         gpo_.capsule((x + w / 2, y - 12, 40), (x + w / 2, y - 12, 66), 1.2)
         gch.slab([(x - w / 2 - 2, 68), (x + w / 2 + 2, 68), (x + w / 2 + 2, 40), (x - w / 2 - 2, 40)], y + 2, 1.0, rot=(-38, 0, 0), origin=(x, y, 54))
@@ -1003,11 +1004,19 @@ def sb_mid(st, P):
         tp.g(SB["bronze"], outline=0.4).lathe([(0.01, 0), (4.6, 0), (4.0, 5), (0.01, 7)], at(0, -40, 61), at(0, -47, 61), segs=12)
 
     kit.scaled(pt, 1.32, (356.0, 72.0, 40.0), _ram)
+    # the wooden horse (the signature) on its wheeled platform in the camp, beside the ram's shed: on the mid strip with
+    # the shed, so the HUD fit (which scales the far strip on a phone) never slides one behind the other
+    hx, hy = SB_HORSE
+    fauna.wooden_horse(size=1.45)(kit.StaticRig(pt, (hx, hy, 40.0)))
+    # (job 6) the HUD fit guard's near pieces, composed beside the city's gate
+    st.mark("wooden horse", "near", (hx - 64, hy - 20, 40), (hx + 64, hy + 20, 190))
+    st.mark("ram shed", "near", (296, 50, 40), (416, 95, 106))
+    st.mark("chariot", "near", (424, 62, 38), (536, 84, 92))
     # shield racks, spear stacks, amphorae, a parked chariot
     for (x, y) in ((-20, 70), (616, 74), (700, 72), (1380, 70)):
         _shield_rack(pt, x, y, 40)
     gw = pt.g(SB["wood"], outline=0.3)
-    for (x, y) in ((200, 66), (560, 62), (1060, 64)):
+    for (x, y) in ((236, 64), (560, 62), (1060, 64)):
         for k in range(6):
             a = 2 * math.pi * k / 6
             gw.capsule((x + math.cos(a) * 6, y + math.sin(a) * 3, 40), (x, y, 78), 0.45)
@@ -1017,7 +1026,7 @@ def sb_mid(st, P):
     fauna.chariot(size=1.6)(kit.StaticRig(pt, (480, 70, 38), flip=True))
     # camp fires in stone rings (lit at night), their smoke
     gst2, gem = pt.g(SB["stone_dk"], outline=0.4), pt.g(SB["ember"], outline=0.3)
-    for (x, y) in ((110, 58), (760, 60), (1180, 56)):
+    for (x, y) in ((-4, 62), (760, 60), (1180, 56)):
         for k in range(8):
             a = 2 * math.pi * k / 8
             rock(gst2, (x + math.cos(a) * 9, y + math.sin(a) * 4, 41), (3.2, 2.6, 2.4), seed=int(x) + k, jag=0.15)
