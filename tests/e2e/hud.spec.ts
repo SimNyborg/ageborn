@@ -43,12 +43,41 @@ const TRAY_NAME_FLOOR = 39;
 
 /** Each tray card's name box, whether its name is hidden, and the troops that hid the names, if any (`data-name-misses`). */
 async function trayNames(page: Page): Promise<{ box: number; hidden: boolean; misses: string }[]> {
-  return page.evaluate(() =>
-    [...document.querySelectorAll<HTMLElement>('.hud-cards .hud-card')].map((el) => {
+  return page.evaluate(() => {
+    // When a name is hidden, also say which face this browser measures with (R2's CI runs hid the names that fit with
+    // the text face; only CI reproduced it, so the failure message carries the evidence).
+    const diag = (name: HTMLElement | null): string => {
+      if (!name) return '';
+      const cs = getComputedStyle(name);
+      const font = `${cs.fontWeight} 11px ${cs.fontFamily}`;
+      const ctx = document.createElement('canvas').getContext('2d');
+      let canvasW = -1;
+      if (ctx) {
+        ctx.font = font;
+        canvasW = Math.round(ctx.measureText('Wooden').width * 10) / 10;
+      }
+      const probe = document.createElement('span');
+      probe.textContent = 'Wooden';
+      probe.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;font:${font}`;
+      document.body.appendChild(probe);
+      const domW = Math.round(probe.getBoundingClientRect().width * 10) / 10;
+      probe.remove();
+      const faces: string[] = [];
+      document.fonts.forEach((f) => faces.push(`${f.family}/${f.weight}/${f.status}`));
+      let check: string;
+      try {
+        check = String(document.fonts.check(font));
+      } catch (e) {
+        check = `throws ${String(e)}`;
+      }
+      return ` | diag: font=${font} status=${document.fonts.status} check=${check} canvas(Wooden)=${canvasW} dom(Wooden)=${domW} faces=[${faces.join('; ')}]`;
+    };
+    return [...document.querySelectorAll<HTMLElement>('.hud-cards .hud-card')].map((el) => {
       const name = el.querySelector<HTMLElement>('.hud-card-name');
-      return { box: el.clientWidth - 4, hidden: name?.classList.contains('is-hidden') ?? true, misses: `misses: ${name?.dataset['nameMisses'] || 'none'}` };
-    }),
-  );
+      const hidden = name?.classList.contains('is-hidden') ?? true;
+      return { box: el.clientWidth - 4, hidden, misses: `misses: ${name?.dataset['nameMisses'] || 'none'}${hidden ? diag(name ?? null) : ''}` };
+    });
+  });
 }
 
 async function battle(page: Page, full = false, beforeBattleLoad?: () => void): Promise<void> {
