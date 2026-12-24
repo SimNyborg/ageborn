@@ -3991,5 +3991,6 @@ next touch the bot).
 | WORLD-F: forts, bases, kits, debris, the loop | 1, 2, 3, 4, 6 (only what moves loops) | 5: the hems and splits do not read at 1x on a phone (ART-5) |
 | SIG-AI job 4 | 11 (the bot's card variety is back) | - |
 
-Rule 7 (no web defaults) and rule 12 (audio) answer "n/a" for every item. R2 adds no new screen and no new sound;
-the nine re-voiced lines were judged in job 8.
+Rule 7 (no web defaults) and rule 12 (audio) answer "n/a" for this job's items. R2's other new work was passed in
+job 8 and that pass stands: POLISH's jobs 4-6 (the calmer screens, the tray rule, the copy pass, the nine re-voiced
+lines), FACES' first ages, WORLD-D's jobs 3-4 and SIG-AI's jobs 2-3.
