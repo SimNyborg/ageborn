@@ -70,6 +70,16 @@ HOT = {"lo": 0.972, "hi": 0.984, "mix": 0.9}
 # stays where the game's light puts it (config.LIGHT_THRESHOLD), so a front-facing plane stays lit.
 SHADE = {"shadow": 1.0, "core": 0.0, "core_width": 0.32, "team_core": 0.5, "gradient": 1.0,
          "cavity": None, "rim_mix": None, "top": 0.0, "top_t": 0.62}
+# The deepest complexion's light structure (Track FACES, the deep complexions, 2026-12-24; the orchestrator's note on
+# the Squire Pair): ebony keeps its depth but gets the planes dark skin shows in light, so a face under a helmet reads
+# as a face and not a hole: a warm key-side plane on the planes that face the light (cheeks, nose bridge, brow
+# ridge; `key` x the value, `key_hue` degrees warmer, laid over the occlusion with `key_after` so a helmet's shadow
+# keeps it), a milder shadow band (`band` of the way back to the fill), less darkening from the gradient, occlusion
+# and cavity (`floor` of it: the helmet's shadow no longer takes the face to black) and a cool bounce on the shadow
+# side's grazing edges. Chosen from three settings on the Squire Pair and the Hoplite (S/faces/cx/var_*.png). Only ebony and its shaded copies (heads.ebony: a
+# deep warm skin at 0.54+ saturation under value 0.33); every other complexion and kind renders as before.
+DEEP_SKIN = {"key": 1.7, "key_hue": 4.0, "key_t": (0.30, 0.46), "key_mix": 0.8, "key_after": True, "band": 0.45,
+             "floor": 0.40, "bounce": "#8A86A8", "bounce_mix": 0.5, "bounce_k": 0.8}
 DIRT_BANDS = (0.20, 0.34)   # of the unit's height: full dirt below the first, half up to the second
 # outline v4 (audit rule 7): (width px at render scale 1, fill factor, HSV value cap, inner cover px at scale 1)
 # 2.30 x 3 = 6.9 px = 2.8 lu on the HD sheet; 0.287 x 3 = 0.86 px = 0.35 lu
@@ -138,6 +148,12 @@ def active():
 def _in_team_band(hue_deg):
     """The A11 colour rule's team hue bands (orange-red-yellow 350-81, blue 182-254 degrees)."""
     return hue_deg >= 350 or hue_deg <= 81 or 182 <= hue_deg <= 254
+
+
+def deep_skin(hex_):
+    """Whether a skin-kind colour takes the deepest complexion's light structure (DEEP_SKIN): heads.ebony."""
+    from . import heads
+    return heads.ebony(hex_)
 
 
 def _clamp_sat(hex_, limit=SAT_MAX):
@@ -304,10 +320,23 @@ def _lifted(nodes, links, fill_hex, finish, kind, team=False):
         import colorsys
         hh, ss, vv = colorsys.rgb_to_hsv(*hex_to_rgb(dark))
         dark = rgb_to_hex(colorsys.hsv_to_rgb(hh, ss * F["shadow_sat"], vv))
+    deep = not team and kind == "skin" and deep_skin(fill_hex)
+    if deep:
+        dark = mix(dark, fill_hex, DEEP_SKIN["band"])
     col = M._mix_rgb(nodes, links, m["lit"], to_linear(dark), to_linear(fill_hex))
     geo = nodes.new("ShaderNodeNewGeometry")
     N = geo.outputs["Normal"]
     ndl = M._dot(nodes, links, N, C.LIGHT_DIR)
+    if deep:   # the warm key-side plane
+        import colorsys
+        hh, ss, vv = colorsys.rgb_to_hsv(*hex_to_rgb(fill_hex))
+        key = rgb_to_hex(colorsys.hsv_to_rgb((hh * 360 + DEEP_SKIN["key_hue"]) / 360.0, ss * 0.96,
+                                             min(0.48, vv * DEEP_SKIN["key"])))
+        km = M._math(nodes, links, "MULTIPLY", M._smoothstep(nodes, links, ndl, *DEEP_SKIN["key_t"]),
+                     DEEP_SKIN["key_mix"])
+        km = M._math(nodes, links, "MULTIPLY", km, m["lit"])
+        if not DEEP_SKIN.get("key_after"):
+            col = M._mix_rgb(nodes, links, km, col, to_linear(key))
     gain = m["grad"]
     # LOOK_SHADE's core shadow: darkest just below the terminator (team surfaces at team_core of it)
     if sh["core"] and "core" in m:
@@ -346,12 +375,30 @@ def _lifted(nodes, links, fill_hex, finish, kind, team=False):
     cav_k = CAVITY["strength"] if sh["cavity"] is None else sh["cavity"]
     gain = M._math(nodes, links, "MULTIPLY", gain,
                    M._math(nodes, links, "SUBTRACT", 1.0, M._math(nodes, links, "MULTIPLY", cav, cav_k)))
+    if deep:   # the helmet's or hat's shadow and the creases darken a deep face less
+        gain = M._math(nodes, links, "SUBTRACT", 1.0, M._math(nodes, links, "MULTIPLY",
+                                                              M._math(nodes, links, "SUBTRACT", 1.0, gain),
+                                                              DEEP_SKIN["floor"]))
     g = nodes.new("ShaderNodeMixRGB")
     g.blend_type = "MULTIPLY"
     g.inputs[0].default_value = 1.0
     links.new(col, g.inputs[1])
     links.new(gain, g.inputs[2])
     col = g.outputs[0]
+    if deep and DEEP_SKIN.get("key_after"):   # the key plane over the occlusion (a helmet's shadow keeps it)
+        col = M._mix_rgb(nodes, links, km, col, to_linear(key))
+    if deep:   # a cool bounce on the shadow side's grazing edges
+        vb = nodes.new("ShaderNodeVectorMath")
+        vb.operation = "DOT_PRODUCT"
+        links.new(N, vb.inputs[0])
+        links.new(geo.outputs["Incoming"], vb.inputs[1])
+        graze = M._smoothstep(nodes, links, M._math(nodes, links, "SUBTRACT", 1.0,
+                                                    M._math(nodes, links, "ABSOLUTE", vb.outputs["Value"])),
+                              C.RIM_LO - 0.07, C.RIM_HI)
+        shade_side = M._math(nodes, links, "SUBTRACT", 1.0, M._smoothstep(nodes, links, ndl, 0.15, 0.35))
+        bm = M._math(nodes, links, "MULTIPLY", M._math(nodes, links, "MULTIPLY", graze, shade_side),
+                     DEEP_SKIN["bounce_k"])
+        col = M._mix_rgb(nodes, links, bm, col, to_linear(mix(fill_hex, DEEP_SKIN["bounce"], DEEP_SKIN["bounce_mix"])))
     # L2: convex edge highlight on the lit side (the bevel normal leaves the surface normal near edges)
     bev = nodes.new("ShaderNodeBevel")
     bev.samples = EDGE["samples"]

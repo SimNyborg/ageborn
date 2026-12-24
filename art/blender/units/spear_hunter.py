@@ -165,7 +165,7 @@ def build(rig):
     c = face.hit(11.4, 45.0)
     g = Geo()
     face.decal(g, c, [(-2.0, 0.5), (1.8, 0.7), (1.9, -0.3), (-1.9, -0.5)], 0.4)
-    rig.part("mouth", g, H.mouth_col(SKIN), outline=0, highlight=False)   # deeper than MOUTH on a deep skin
+    rig.part("mouth", g, H.lip_col(SKIN), outline=0, highlight=False)   # his tight mouth: the kit's lip line
     face.mouths((11.2, 44.8), 5.4, dark=H.mouth_col(SKIN))
 
     # team armband on the near arm, fur pad on the far shoulder

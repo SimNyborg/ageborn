@@ -245,6 +245,25 @@ def mouth_col(skin):
     return scale(MOUTH, 0.62) if skin and deep_warm(skin) else MOUTH
 
 
+def ebony(skin):
+    """Whether `skin` is the deepest complexion or one of its shaded copies (a scaled copy keeps ebony's 0.56
+    saturation; mahogany's keep 0.52): the ones look.py gives the deep skin light structure (look.deep_skin)."""
+    import colorsys
+    _, s_, v_ = colorsys.rgb_to_hsv(*hex_to_rgb(skin))
+    return bool(skin) and deep_warm(skin) and s_ >= 0.54 and v_ < 0.33
+
+
+def lip_col(skin):
+    """A closed resting mouth's line: the mouth's dark red, but on the deepest complexion a warm rose-brown a little
+    lighter than the skin (a darker line vanished into it, REVIEW of the Squire Pair, 2026-12-24); kept in the
+    skin's own family (its saturation, a little redder), never a pale or pink lip."""
+    if not (skin and ebony(skin)):
+        return mouth_col(skin)
+    import colorsys
+    h_, s_, v_ = colorsys.rgb_to_hsv(*hex_to_rgb(skin))
+    return rgb_to_hex(colorsys.hsv_to_rgb(max(0.0, h_ - 6.0 / 360.0), s_ * 0.92, v_ + 0.10))
+
+
 def _under(h, cap=0.38):
     """`h` with its HSV saturation brought down to `cap` (value kept): rosy mixes stay inside the skin rule."""
     r, g, b = hex_to_rgb(h)
@@ -626,7 +645,8 @@ def _mouth(rig, s, f, face, joint, lite=False, skin=None):
         face.decal(g, c, F.ellipse(0.0, -w * 0.06, w * 0.24, w * 0.2, 12), 0.4)
     elif m == "pursed":
         face.decal(g, c, F.ellipse(0.0, 0.0, w * 0.15, w * 0.14, 10), 0.4)
-    rig.part(mj, g, mouth_col(skin), outline=0, highlight=False)
+    # an open mouth keeps its dark inside; a closed line takes the lip colour (the same dark except on ebony)
+    rig.part(mj, g, mouth_col(skin) if m in ("open", "pursed") else lip_col(skin), outline=0, highlight=False)
 
 
 def _lids(s, f, cxw, eye):
