@@ -1171,7 +1171,11 @@ const BASE_SOUNDS = {
     at(0, { vol: 0.45, freq: 420 * (1 + 0.05 * v), attack: 0.002, release: 0.1, slide: 6 }),
     noiseBurst(40, { vol: 0.25, freq: 4000, attack: 0.03, sustain: 0.2, release: 0.2, highpass: 3600, tremolo: 0.3, repeat: 0.03 }),
   ])),
-  fuse_hiss: fx('industrial', variants(3, (v) => ({ vol: 0.3, freq: 5200 * (1 + 0.06 * v), attack: 0.03, sustain: 0.35, release: 0.08, shape: 'noise', tremolo: 0.35, repeat: 0.03, highpass: 4000 }))),
+  // The Sapper's attack: one fuse at a time, at most one per 800 ms (four Sappers at a gate hissed over half the time)
+  fuse_hiss: fx('industrial', variants(3, (v) => ({ vol: 0.3, freq: 5200 * (1 + 0.06 * v), attack: 0.03, sustain: 0.35, release: 0.08, shape: 'noise', tremolo: 0.35, repeat: 0.03, highpass: 4000 })), {
+    maxVoices: 1,
+    gapMs: 800,
+  }),
   shot_gatling: mix('industrial', mixVariants(4, (v) => [
     noiseBurst(0, { vol: 0.42, freq: 1300 * (1 + 0.1 * v), attack: 0.001, decay: 0.01, sustainVol: 0.3, release: 0.05, lowpass: 8000 }),
     at(0, { vol: 0.12, freq: 90, attack: 0.002, release: 0.04, shape: 'square', curve: 0.4 }),
@@ -1268,10 +1272,12 @@ const BASE_SOUNDS = {
     thump(0, 180 * (1 + 0.06 * v), 0.5, 0.12, -2),
     coin(60, 1600),
   ])),
+  // A siege pounds, it does not drum: at most one start per 600 ms, longer than the thump, so each lands on its own (a
+  // crowd at a gate ran to 5 a second, four deep, sounding 90% of the time; the shake's own gap is 500 ms)
   base_hit: mix('battle', mixVariants(3, (v) => [
     thump(0, 75 * (1 + 0.08 * v), 0.6, 0.25, -0.6),
     noiseBurst(0, { vol: 0.4, freq: 260, decay: 0.03, sustainVol: 0.5, release: 0.22, lowpass: 1800 }),
-  ])),
+  ]), { maxVoices: 2, gapMs: 600 }),
   // Off-screen "base under attack" badge (A17.4): a short two-tone alarm, rare by design (gap 4 s).
   alert_base: mix('battle', mixVariants(3, (v) => [
     note(0, 'E5', { vol: 0.32, attack: 0.004, sustain: 0.06, release: 0.08, shape: 'square', lowpass: 3600 }),
@@ -2205,7 +2211,8 @@ const SIGNATURE_SOUNDS: Record<SoundId, SoundDef> = {
   aim_draw: mix('signatures', mixVariants(3, (v) => [
     at(0, { vol: 0.14, freq: 140 * (1 + 0.05 * v), attack: 0.08, sustain: 0.25, release: 0.06, shape: 'saw', tremolo: 0.5, repeat: 0.03, slide: 0.3, lowpass: 1800 }),
     at(380, { vol: 0.3, freq: 1800 * (1 + 0.04 * v), attack: 0.001, release: 0.02, shape: 'square', lowpass: 6000 }),
-  ]), { ...SIG, maxVoices: 2, gapMs: 300 }),
+    // one draw at a time, at most one per 500 ms: Belly Bowmen on both sides drew in stacked pairs, 3 a second
+  ]), { ...SIG, maxVoices: 1, gapMs: 500 }),
   // The War Cries: a raw horn (Stone), a marching phrase on double pipes (Bronze), a herald's fanfare (Medieval).
   warcry_horn: mix('signatures', mixVariants(3, (_v, k) => [
     note(0, ['C3', 'C3', 'G2'][k] as string, { vol: 0.34, attack: 0.05, sustain: 0.5, release: 0.25, shape: 'saw', curve: 0.8, slide: 0.02, lowpass: 1400, tremolo: 0.08, repeat: 0.09 }),
