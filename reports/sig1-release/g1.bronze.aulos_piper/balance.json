@@ -1,0 +1,171 @@
+{
+  "tool": "balance",
+  "title": "Ageborn balance matrix (DESIGN A2.14), signatures drop 1",
+  "createdAt": "2026-12-24T16:02:28.294Z",
+  "durationMs": 218946,
+  "params": {
+    "mode": "full",
+    "deck": 5,
+    "pairsPerCard": 1000,
+    "matchesPerCard": 2000,
+    "mirrorMatchesPerFormat": 0,
+    "cards": [
+      "aulos_piper"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "ciBound": 3,
+    "contentHash": "8222bb3c",
+    "cardFormat": "w1.bronze",
+    "liveRows": true,
+    "signatures": 1
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 4000",
+      "verdict": "pass"
+    },
+    {
+      "id": "card.aulos_piper",
+      "metric": "Win-rate delta, aulos_piper (bronze rare unit)",
+      "target": "estimate within ±3 points and its 95% CI within ±6, of 0 or of its live row (paired seeds)",
+      "value": "-0.6 pts [-1.1, 0.0]; live 0.3 pts [-0.3, 0.9]; drop − live -0.9 pts [-1.7, -0.0]",
+      "verdict": "pass",
+      "note": "passes against 0"
+    },
+    {
+      "id": "info.damagePerGold",
+      "metric": "Damage per gold per card",
+      "target": "reported, not gated",
+      "value": "8 cards, see table",
+      "verdict": "info"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "mirrors": [],
+    "cards": [
+      {
+        "card": "aulos_piper",
+        "age": "bronze",
+        "kind": "unit",
+        "rarity": "rare",
+        "inBaseline": false,
+        "replaces": "standard_bearer",
+        "matches": 2000,
+        "winRatePct": 49.45,
+        "delta": {
+          "value": -0.5500000000000005,
+          "lo": -1.1494447907889593,
+          "hi": 0.04944479078895836,
+          "n": 1000
+        },
+        "verdict": "pass",
+        "live": {
+          "delta": {
+            "value": 0.30000000000000027,
+            "lo": -0.26293117956490575,
+            "hi": 0.8629311795649063,
+            "n": 1000
+          },
+          "diff": {
+            "value": -0.8500000000000001,
+            "lo": -1.6538139329677126,
+            "hi": -0.04618606703228756,
+            "n": 1000
+          }
+        }
+      }
+    ],
+    "baseKill": [],
+    "powerCoverage": [],
+    "powerBudgets": [],
+    "damagePerGold": [
+      {
+        "card": "phalangite",
+        "age": "bronze",
+        "damage": 13622834.85,
+        "gold": 2501700,
+        "perGold": 5.445431046888116
+      },
+      {
+        "card": "archer_tower",
+        "age": "bronze",
+        "damage": 1570478.25,
+        "gold": 303450,
+        "perGold": 5.1754102817597625
+      },
+      {
+        "card": "war_chariot",
+        "age": "bronze",
+        "damage": 12862258.93,
+        "gold": 3039150,
+        "perGold": 4.232189569451985
+      },
+      {
+        "card": "hoplite",
+        "age": "bronze",
+        "damage": 11937520.88,
+        "gold": 3761700,
+        "perGold": 3.173437775473855
+      },
+      {
+        "card": "sun_mirror",
+        "age": "bronze",
+        "damage": 250307.9,
+        "gold": 82950,
+        "perGold": 3.017575647980711
+      },
+      {
+        "card": "javelineer",
+        "age": "bronze",
+        "damage": 4912205.15,
+        "gold": 1982625,
+        "perGold": 2.477626959208121
+      },
+      {
+        "card": "aulos_piper",
+        "age": "bronze",
+        "damage": 83972.6,
+        "gold": 80960,
+        "perGold": 1.0372109683794468
+      },
+      {
+        "card": "standard_bearer",
+        "age": "bronze",
+        "damage": 71517.35,
+        "gold": 82170,
+        "perGold": 0.8703584033102106
+      }
+    ],
+    "powerUse": [
+      {
+        "power": "chariot_rush",
+        "casts": 17486,
+        "unitsHitPerCast": 2.91970719432689,
+        "killMean": 100.25248770444928,
+        "valuePerGold": 1.3032823401577818,
+        "zeroKillPct": 15.42376758549697
+      },
+      {
+        "power": "tidal_wave",
+        "casts": 7661,
+        "unitsHitPerCast": 2.2175956141495887,
+        "killMean": 90.38833050515599,
+        "valuePerGold": 0.9400386372536609,
+        "zeroKillPct": 26.17151807857982
+      }
+    ],
+    "matches": 4000,
+    "avgMatchMs": 216.88528672400054
+  }
+}

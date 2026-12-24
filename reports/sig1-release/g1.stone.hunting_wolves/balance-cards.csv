@@ -1,0 +1,2 @@
+card,age,kind,rarity,in_baseline,replaces,matches,win_rate_pct,delta_pts,ci_lo,ci_hi,verdict
+hunting_wolves,stone,unit,common,false,bonker,2000,73.35,23.35,21.40,25.30,fail

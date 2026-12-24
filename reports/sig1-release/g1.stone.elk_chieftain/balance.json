@@ -1,0 +1,171 @@
+{
+  "tool": "balance",
+  "title": "Ageborn balance matrix (DESIGN A2.14), signatures drop 1",
+  "createdAt": "2026-12-24T15:41:33.811Z",
+  "durationMs": 212248,
+  "params": {
+    "mode": "full",
+    "deck": 5,
+    "pairsPerCard": 1000,
+    "matchesPerCard": 2000,
+    "mirrorMatchesPerFormat": 0,
+    "cards": [
+      "elk_chieftain"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "ciBound": 3,
+    "contentHash": "8222bb3c",
+    "cardFormat": "w1.stone",
+    "liveRows": true,
+    "signatures": 1
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 4000",
+      "verdict": "pass"
+    },
+    {
+      "id": "card.elk_chieftain",
+      "metric": "Win-rate delta, elk_chieftain (stone legendary unit)",
+      "target": "estimate within ±3 points and its 95% CI within ±6, of 0 or of its live row (paired seeds)",
+      "value": "0.3 pts [-1.9, 2.4]; live 9.5 pts [7.4, 11.6]; drop − live -9.2 pts [-12.3, -6.2]",
+      "verdict": "pass",
+      "note": "passes against 0"
+    },
+    {
+      "id": "info.damagePerGold",
+      "metric": "Damage per gold per card",
+      "target": "reported, not gated",
+      "value": "8 cards, see table",
+      "verdict": "info"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "mirrors": [],
+    "cards": [
+      {
+        "card": "elk_chieftain",
+        "age": "stone",
+        "kind": "unit",
+        "rarity": "legendary",
+        "inBaseline": false,
+        "replaces": "drum_shaman",
+        "matches": 2000,
+        "winRatePct": 50.275,
+        "delta": {
+          "value": 0.275000000000003,
+          "lo": -1.8925308939871401,
+          "hi": 2.442530893987146,
+          "n": 1000
+        },
+        "verdict": "pass",
+        "live": {
+          "delta": {
+            "value": 9.499999999999996,
+            "lo": 7.399636898724777,
+            "hi": 11.600363101275216,
+            "n": 1000
+          },
+          "diff": {
+            "value": -9.225,
+            "lo": -12.271114341661532,
+            "hi": -6.1788856583384675,
+            "n": 1000
+          }
+        }
+      }
+    ],
+    "baseKill": [],
+    "powerCoverage": [],
+    "powerBudgets": [],
+    "damagePerGold": [
+      {
+        "card": "spear_hunter",
+        "age": "stone",
+        "damage": 11631092.02,
+        "gold": 2618100,
+        "perGold": 4.4425698101676785
+      },
+      {
+        "card": "rock_tosser",
+        "age": "stone",
+        "damage": 913118.5,
+        "gold": 206550,
+        "perGold": 4.420810941660615
+      },
+      {
+        "card": "tuskback",
+        "age": "stone",
+        "damage": 7917611.69,
+        "gold": 2598750,
+        "perGold": 3.0467000250120253
+      },
+      {
+        "card": "angry_beehive",
+        "age": "stone",
+        "damage": 725685.54,
+        "gold": 240800,
+        "perGold": 3.0136442691029903
+      },
+      {
+        "card": "bonker",
+        "age": "stone",
+        "damage": 9233632.12,
+        "gold": 3716950,
+        "perGold": 2.4841959456005593
+      },
+      {
+        "card": "pebbler",
+        "age": "stone",
+        "damage": 3900465.7,
+        "gold": 1710825,
+        "perGold": 2.279874154282291
+      },
+      {
+        "card": "elk_chieftain",
+        "age": "stone",
+        "damage": 2298589.25,
+        "gold": 1127700,
+        "perGold": 2.038298527977299
+      },
+      {
+        "card": "drum_shaman",
+        "age": "stone",
+        "damage": 54030.34,
+        "gold": 92730,
+        "perGold": 0.5826630001078399
+      }
+    ],
+    "powerUse": [
+      {
+        "power": "rockslide",
+        "casts": 8033,
+        "unitsHitPerCast": 2.13954935889456,
+        "killMean": 90.89817004854973,
+        "valuePerGold": 0.9453409685049575,
+        "zeroKillPct": 28.85596912734968
+      },
+      {
+        "power": "stampede",
+        "casts": 18441,
+        "unitsHitPerCast": 3.136868933355024,
+        "killMean": 102.6872186974676,
+        "valuePerGold": 1.334933843067047,
+        "zeroKillPct": 15.969849791226073
+      }
+    ],
+    "matches": 4000,
+    "avgMatchMs": 210.1699207677499
+  }
+}

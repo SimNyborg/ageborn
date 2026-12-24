@@ -1,0 +1,2 @@
+card,age,kind,rarity,in_baseline,replaces,matches,win_rate_pct,delta_pts,ci_lo,ci_hi,verdict
+aulos_piper,bronze,unit,rare,false,standard_bearer,2000,49.45,-0.55,-1.15,0.05,pass

@@ -1,0 +1,170 @@
+{
+  "tool": "balance",
+  "title": "Ageborn balance matrix (DESIGN A2.14), signatures drop 1",
+  "createdAt": "2026-12-24T16:10:08.337Z",
+  "durationMs": 247650,
+  "params": {
+    "mode": "full",
+    "deck": 5,
+    "pairsPerCard": 1000,
+    "matchesPerCard": 2000,
+    "mirrorMatchesPerFormat": 0,
+    "cards": [
+      "pelt_rager"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "ciBound": 3,
+    "contentHash": "8222bb3c",
+    "cardFormat": "w1.stone",
+    "liveRows": true,
+    "signatures": 1
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 4000",
+      "verdict": "pass"
+    },
+    {
+      "id": "card.pelt_rager",
+      "metric": "Win-rate delta, pelt_rager (stone rare unit)",
+      "target": "estimate within ±3 points and its 95% CI within ±6, of 0 or of its live row (paired seeds)",
+      "value": "8.5 pts [6.4, 10.5]; live 1.9 pts [-0.2, 4.0]; drop − live 6.6 pts [3.7, 9.5]",
+      "verdict": "fail"
+    },
+    {
+      "id": "info.damagePerGold",
+      "metric": "Damage per gold per card",
+      "target": "reported, not gated",
+      "value": "8 cards, see table",
+      "verdict": "info"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "mirrors": [],
+    "cards": [
+      {
+        "card": "pelt_rager",
+        "age": "stone",
+        "kind": "unit",
+        "rarity": "rare",
+        "inBaseline": false,
+        "replaces": "bonker",
+        "matches": 2000,
+        "winRatePct": 58.475,
+        "delta": {
+          "value": 8.475,
+          "lo": 6.421806266149245,
+          "hi": 10.528193733850754,
+          "n": 1000
+        },
+        "verdict": "fail",
+        "live": {
+          "delta": {
+            "value": 1.8750000000000044,
+            "lo": -0.2183572629558097,
+            "hi": 3.9683572629558186,
+            "n": 1000
+          },
+          "diff": {
+            "value": 6.6000000000000005,
+            "lo": 3.7228924704737767,
+            "hi": 9.477107529526224,
+            "n": 1000
+          }
+        }
+      }
+    ],
+    "baseKill": [],
+    "powerCoverage": [],
+    "powerBudgets": [],
+    "damagePerGold": [
+      {
+        "card": "spear_hunter",
+        "age": "stone",
+        "damage": 12064629.2,
+        "gold": 2675000,
+        "perGold": 4.510141757009346
+      },
+      {
+        "card": "rock_tosser",
+        "age": "stone",
+        "damage": 1279973.5,
+        "gold": 302850,
+        "perGold": 4.226427274228166
+      },
+      {
+        "card": "tuskback",
+        "age": "stone",
+        "damage": 10429392.1,
+        "gold": 3052050,
+        "perGold": 3.417176029226258
+      },
+      {
+        "card": "pelt_rager",
+        "age": "stone",
+        "damage": 6621086.31,
+        "gold": 1993650,
+        "perGold": 3.321087608155895
+      },
+      {
+        "card": "angry_beehive",
+        "age": "stone",
+        "damage": 211632.44,
+        "gold": 84175,
+        "perGold": 2.5141959013959014
+      },
+      {
+        "card": "bonker",
+        "age": "stone",
+        "damage": 5086466.11,
+        "gold": 2064900,
+        "perGold": 2.4632990023729966
+      },
+      {
+        "card": "pebbler",
+        "age": "stone",
+        "damage": 4025566.47,
+        "gold": 1790850,
+        "perGold": 2.247852399698467
+      },
+      {
+        "card": "drum_shaman",
+        "age": "stone",
+        "damage": 104534.82,
+        "gold": 145420,
+        "perGold": 0.7188476138082796
+      }
+    ],
+    "powerUse": [
+      {
+        "power": "rockslide",
+        "casts": 7896,
+        "unitsHitPerCast": 2.1039766970618032,
+        "killMean": 84.04065349544074,
+        "valuePerGold": 0.874022796352623,
+        "zeroKillPct": 28.900709219858157
+      },
+      {
+        "power": "stampede",
+        "casts": 18296,
+        "unitsHitPerCast": 2.994862264975951,
+        "killMean": 98.68003935286401,
+        "valuePerGold": 1.282840511587183,
+        "zeroKillPct": 16.293178836904243
+      }
+    ],
+    "matches": 4000,
+    "avgMatchMs": 245.4384864762502
+  }
+}

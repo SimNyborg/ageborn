@@ -1,0 +1,2 @@
+card,age,kind,rarity,in_baseline,replaces,matches,win_rate_pct,delta_pts,ci_lo,ci_hi,verdict
+torch_runner,stone,unit,common,false,bonker,2000,51.55,1.55,-0.63,3.73,pass
