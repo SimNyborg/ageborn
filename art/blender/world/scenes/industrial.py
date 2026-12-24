@@ -38,7 +38,7 @@ from world.scenes.kit import Parts
 
 PAL = dict(skyTop=0x96A2AA, skyBottom=0xE2D8C4, light=0xF4E8D0, far=0x8A8682, mid=0x6E6A64, near=0x54504C)
 K = dict(
-    brick=0x8C6C64, brick_dk=0x765A54, brick_lt=0xA0827A, slate=0x5F6570, slate_dk=0x50555F, iron=0x5B6168,
+    brick=0x8C6C64, brick_dk=0x765A54, brick_lt=0xA0827A, slate=0x5F6570, slate_dk=0x50555F, iron=0x5B6168, roof=0x737A86, roof_dk=0x646B77,
     iron_dk=0x45494F, coal=0x2E2D31, soot=0x48464C, smoke=0xDCD6C8, copper=0xB06A3B, verdigris=0x6E9A8A,
     hill=0x8C8C74, hill_dk=0x76786A, grass=0x7E8862, grass_dk=0x6A7454, stone=0xA8A296, water=0x7E9294,
     wood=0x6A5444, window=0x3C3B42, cream=0xD8D0BE,
@@ -104,6 +104,34 @@ def viaduct(P, x0, x1, y, z_deck, n, foot=-30.0, depth=16.0):
         box(gl, (ax + sgn * (pier / 2 + 10), y - 0.6, z_deck + 2.0), (13.2, depth / 2 + 1.4, 2.2), p=6, cuts=1)
 
 
+def viaduct_recede(P, x0, y0, z_deck, span0, n, foot=-10.0, depth=16.0, shrink=0.8, turn=10.0, sky=0xE2D8C4):
+    """(job 6, the review: the scene a frieze) the viaduct's far end curving away up the valley into the haze: each
+    arch a step smaller and a step paler than the one before it (the camera has no perspective, so the arches shrink
+    as they would), the deck held at its height and turning back into the valley (`turn` lu deeper per arch), its
+    piers' feet rising toward the horizon, till it lands on the embankment."""
+    x, y, span = x0, y0, span0
+    for i in range(n):
+        t = min(1.0, 0.16 * (i + 1))
+        gb = P.g(mixc(K["brick"], sky, t), outline=0.4)
+        gl = P.g(mixc(K["stone"], sky, t), outline=0.3)
+        pier = span * 0.22
+        r = (span - pier) / 2
+        f_ = foot + (z_deck - foot) * (1.0 - shrink ** (i + 1)) * 0.45
+        spring = z_deck - r - 12 * span / span0
+        box(gb, (x + span, y, (f_ + spring) / 2 + 1), (pier / 2, depth / 2, (spring - f_) / 2 + 1), p=6, taper=(1.25, 1.0), cuts=2)
+        cx = x + span / 2
+        pts = [(cx - span / 2, z_deck), (cx + span / 2, z_deck), (cx + span / 2, spring), (cx + r, spring)]
+        pts += [(cx + r * math.cos(math.pi * k / 14), spring + r * math.sin(math.pi * k / 14)) for k in range(1, 14)]
+        pts += [(cx - r, spring), (cx - span / 2, spring)]
+        gb.slab(pts, y, depth)
+        box(gl, (cx, y - 0.6, z_deck + 2.0), (span / 2 + 0.6, depth / 2 + 1.4, 2.2), p=6, cuts=1)
+        box(gb, (cx, y + 3, z_deck + 7.5 * span / span0), (span / 2 + 0.4, 2.6, 3.6 * span / span0), p=6, cuts=1)
+        x += span
+        y += turn
+        span *= shrink
+    return x, y
+
+
 def gas_holder(P, x, y, z, r, h, fill=0.7):
     """A lattice gas holder: columns and girder rings round a drum with a shallow domed top."""
     gi = P.g(K["iron_dk"], outline=0.3)
@@ -128,9 +156,12 @@ def shed_row(P, x0, n, y, z, w, h, d, roof=None):
     gr = P.g(roof or K["slate"], outline=0.5)
     gw = P.g(K["window"], outline=0.0, highlight=False)
     box(gb, (x0 + n * w / 2, y, z + h / 2), (n * w / 2, d / 2, h / 2), p=8, cuts=2)
+    gg = P.g(K["window"], outline=0.0, highlight=False)
     for i in range(n):
         cx = x0 + i * w
         gr.slab([(cx, z + h), (cx + w, z + h), (cx + w * 0.18, z + h + w * 0.45)], y, d + 2)
+        # (job 6) the north light's glazing on each tooth's steep face
+        gg.slab([(cx + 0.6, z + h + 1.0), (cx + w * 0.16, z + h + w * 0.42), (cx + w * 0.12, z + h + w * 0.42), (cx + 0.2, z + h + 2.4)], y - 0.4, d + 1.0)
         for k in range(2):
             box(gw, (cx + w * (0.3 + 0.4 * k), y - d / 2 - 0.3, z + h * 0.5), (w * 0.08, 0.6, h * 0.28), p=5, cuts=1)
 
@@ -164,7 +195,7 @@ def terrace_row(P, st, x0, n, y, z, w=26.0, h=26.0, d=20.0, step=0.0, lights=Tru
             kit.note_base("terrace", cx, y, zf - 0.5, top=zz, row=True)
             kit.note_building(cx, y, zz, w, d, 0.0)
         (gb if i % 2 else gb2).blob((cx, y, zz + h / 2), (w / 2 - 0.4, d / 2, h / 2), p=8, cuts=2)
-        kit.gable_roof(gr, cx, y, zz + h - 0.3, w + 0.4, d, rh, oh=0.8)   # job 6: one roof line along the row
+        kit.roof3(P, K["roof"], cx, y, zz + h - 0.3, w + 0.4, d, rh, oh=0.8, courses=2)   # job 6: one roof line along the row, in three values
         if i % 2 == 0:              # a stack on the party wall, at the ridge, its pots on top
             sx = cx + w / 2
             box(gc, (sx, y + 1, zz + h + rh * 0.5 + 2), (3.0, 2.4, rh * 0.5 + 3.4), p=6, cuts=1)
@@ -198,8 +229,10 @@ def foundry(P, x0, L, y, z, h, d):
     gb, gr = P.g(K["brick_dk"], outline=0.5), P.g(K["slate"], outline=0.5)
     gw = P.g(K["window"], outline=0.0, highlight=False)
     box(gb, (x0 + L / 2, y, z + h / 2), (L / 2, d / 2, h / 2), p=8, cuts=2)
-    kit.gable_roof(gr, x0 + L / 2, y, z + h, L, d, h * 0.34)
-    box(P.g(K["iron"], finish="metal", outline=0.4), (x0 + L / 2, y + 1, z + h + h * 0.34 + 2), (L / 2 - 8, d * 0.16, 3.0), p=6, cuts=1)
+    kit.roof3(P, K["roof"], x0 + L / 2, y, z + h, L, d, h * 0.34, kind="hip", courses=3)
+    # (job 6) the lantern: a raised glazed strip along the ridge under its own small roof
+    box(P.g(K["window"], outline=0.3), (x0 + L / 2, y + 1, z + h + h * 0.34 + 1.6), (L / 2 - 14, d * 0.14, 2.2), p=8, cuts=1)
+    kit.roof3(P, K["slate_dk"], x0 + L / 2, y + 1, z + h + h * 0.34 + 3.8, L - 26, d * 0.3, 3.2, kind="hip", oh=0.8)
     for k in range(int(L / 36)):
         box(gw, (x0 + 18 + k * 36, y - d / 2 - 0.3, z + h * 0.32), (5, 0.6, h * 0.28), p=5, cuts=1)
 
@@ -229,7 +262,7 @@ def cotton_mill(P, st, x, y, z, w, floors, fh=26.0, d=40.0):
     gb, gs = P.g(K["brick"], outline=0.6), P.g(K["stone"], outline=0.3)
     gr, gw = P.g(K["slate"], outline=0.5), P.g(K["window"], outline=0.0, highlight=False)
     H = floors * fh
-    box(gb, (x, y, z + H / 2), (w / 2, d / 2, H / 2), p=8, cuts=2)
+    kit.faceted_box(P, K["brick"], (x, y, z + H / 2), (w / 2, d / 2, H / 2), outline=0.6)   # (job 6: crisp brick corners)
     fy = y - d / 2 - 0.3
     n = int(w / 17)
     rnd = random.Random(int(x))
@@ -242,15 +275,15 @@ def cotton_mill(P, st, x, y, z, w, floors, fh=26.0, d=40.0):
             box(gw, (wx, fy, zf + fh * 0.5), (w / n * 0.26, 0.6, fh * 0.3), p=5, cuts=1)
             if rnd.random() < 0.12:
                 st.light((wx, fy - 0.6, zf + fh * 0.5), 4.5)
-    kit.gable_roof(gr, x, y, z + H, w + 2, d, 16)
+    kit.roof3(P, K["roof"], x, y, z + H, w + 2, d, 16, kind="hip", courses=3)     # (job 6: three values, courses, the hips show its pitch)
     tx = x - w / 2 - 9
     box(gb, (tx, y - 4, z + (H + 30) / 2), (11, 13, (H + 30) / 2), p=8, cuts=2)
     for f in range(floors + 1):
         box(gw, (tx, y - 17.3, z + f * fh + fh * 0.5), (2.6, 0.6, fh * 0.22), p=5, cuts=1)
-    gr.lathe([(0.01, 0), (17, 0), (0.01, 20)], (tx, y - 4, z + H + 30), (tx, y - 4, z + H + 50), segs=4, rot=(0, 0, 45))
+    kit.pyramid3(P, K["roof"], tx, y - 4, z + H + 30, 22, 20, oh=1.0, courses=2)
     ex = x + w / 2 + 14
     box(gb, (ex, y + 2, z + 36), (14, 16, 36), p=8, cuts=2)
-    kit.gable_roof(gr, ex, y + 2, z + 72, 30, 34, 12, along_x=False)
+    kit.roof3(P, K["roof"], ex, y + 2, z + 72, 34, 30, 12, kind="gable", yaw=90.0, courses=2)    # (its gable to the camera)
     pts = [(ex - 6, z + 14), (ex + 6, z + 14), (ex + 6, z + 46)] + [(ex + 6 * math.cos(math.pi * k / 8), z + 46 + 6 * math.sin(math.pi * k / 8)) for k in range(1, 8)] + [(ex - 6, z + 46)]
     gw.slab(pts, y + 2 - 16.4, 1.0)
     st.light((ex, y - 15, z + 34), 5)
@@ -278,7 +311,7 @@ def far(st, P):
     ridge(st, hz(0x8E8C90, 0.32), -300, 1500, -20, 150, 560, 5, lumps=9, jag=0.08, peaks=False)
     g = pt.g(hz(K["hill"], 0.08), outline=0.0)
     kit.hill(g, -120, 330, -10, 300, 90, 170, seed=2, jag=0.05, p=2.4)
-    kit.hill(g, 1380, 330, -10, 300, 90, 160, seed=3, jag=0.05, p=2.4)
+    kit.hill(g, 1530, 340, -10, 240, 90, 160, seed=3, jag=0.05, p=2.4)      # (job 6: further right, so the viaduct's far end shows)
     kit.hill(g, 620, 380, -20, 520, 90, 80, seed=4, jag=0.04, p=2.2)
     # job 6: the valley floor the sheds, the foundry and the pithead stand on (the strip had none under them)
     box(pt.g(hz(K["grass_dk"], 0.1), outline=0.0), (600, 300, 4), (1100, 150, 6), p=6, cuts=2)
@@ -291,7 +324,7 @@ def far(st, P):
         kit.wall_on(gwl, G, x0, x1, y, h=3.4, seed=40 + k, block=7.0)
     gt = pt.g(hz(K["wood"], 0.14), outline=0.0)
     gl, gl2 = pt.g(hz(K["grass_dk"], 0.08), outline=0.2), pt.g(hz(0x5E6A4C, 0.1), outline=0.2)
-    keep_out = ((-270, -30, 240, 320), (1220, 1460, 240, 320), (-240, -80, 320, 346), (1300, 1460, 320, 346),
+    keep_out = ((-270, -30, 240, 320), (1140, 1600, 240, 380), (-240, -80, 320, 346), (1300, 1460, 320, 346),
                 (-62, -18, 312, 346))     # the embankments, the rows and the chapel
     k = 0
     for (x, y) in kit.scatter(-260, 1460, 240, 420, 90, seed=311, clusters=14, gap=9):
@@ -307,27 +340,40 @@ def far(st, P):
     box(gs, (-40, 330, cz + 14), (16, 10, 14), p=7, cuts=2)
     cyl(gs, (-58, 330, cz - 4), (-58, 330, cz + 52), 6, 5, bevel=0.4, segs=10)
     pt.g(K["slate"], outline=0.4).lathe([(0, 0), (7, 0), (0.4, 30), (0, 31)], (-58, 330, cz + 52), (-58, 330, cz + 83), segs=8)
-    kit.gable_roof(pt.g(K["slate"], outline=0.4), -40, 330, cz + 27.7, 32, 20, 13, oh=1.0)   # job 6: the nave's gable
+    kit.roof3(pt, K["roof"], -40, 330, cz + 27.7, 32, 20, 13, oh=1.0, courses=2)   # job 6: the nave's gable, in three values
     # (the hills' faces under the embankments are too steep for a street: a row there stood on stilts)
     terrace_row(pt, st, -226, 7, 336, 0, w=20, h=18, d=14, lights=True, seed=5, ground=G)
     # (job 5: the right hill's row is stone weavers' cottages with their long top-floor windows, not more brick)
     terrace_row(pt, st, 1316, 7, 336, 0, w=20, h=18, d=14, lights=True, seed=6, wall=(K["stone"], dk(K["stone"], 0.1)), loom=True, ground=G)
+    # (job 6, the review and the audit: the terraces climb the valley sides) a row stepping down each slope toward the
+    # valley floor, behind the chapel on the left, behind the gas holder on the right
+    terrace_row(pt, st, -4, 6, 380, 0, w=20, h=17, d=14, lights=True, seed=7, ground=G)
+    terrace_row(pt, st, 1094, 6, 412, 0, w=20, h=17, d=14, lights=True, seed=8, wall=(K["stone"], dk(K["stone"], 0.1)), ground=G)
     # saw-tooth weaving sheds and a foundry hall on the valley floor (below the viaduct's deck)
     shed_row(pt, 210, 8, 196, 10, 28, 34, 24)
     foundry(pt, 760, 186, 192, 10, 38, 26)
     # the viaduct across the valley
-    viaduct(pt, DECK["x0"], DECK["x1"], DECK["y"], DECK["z"], 13, foot=-10)
+    # (job 6, the review: the frieze) the viaduct crosses the valley to x 1056, then curves away up the valley into the
+    # haze, its arches shrinking, to land on the right hill's embankment
+    span0 = (DECK["x1"] - DECK["x0"]) / 13
+    viaduct(pt, DECK["x0"], DECK["x0"] + span0 * 12, DECK["y"], DECK["z"], 12, foot=-10)
+    viaduct_recede(pt, DECK["x0"] + span0 * 12, DECK["y"], DECK["z"], span0 * 0.9, 6, foot=-10, sky=P["skyBottom"])
     # the embankments where the viaduct meets the valley sides
     ge = pt.g(hz(K["hill"], 0.04), outline=0.0)
-    for x, seed in ((-140, 21), (1330, 22)):   # (job 6: level-topped at the deck, as an embankment is)
+    for x, seed in ((-140, 21), (1500, 22)):   # (job 6: level-topped at the deck, as an embankment is)
         rock(ge, (x, 290, 40), (120, 26, 104), seed=seed, jag=0.03, p=3.4)
     # chimneys with their smoke
     # (job 5: three, of three heights, in place of five; the mill's own chimney stands near on the right)
-    for x, y, z, h, r in ((150, 330, 20, 230, 11.0), (470, 340, 10, 270, 13.0), (1290, 300, 80, 170, 9.0)):
+    PLUMES.clear()
+    for x, y, z, h, r, working in ((150, 330, 20, 230, 11.0, False), (470, 340, 10, 270, 13.0, True), (1290, 300, 80, 170, 9.0, True)):
         zg = G.z(x, y) - 2.0     # job 6: on the ground under it, its top where it was
         top = chimney(pt, x, y, zg, z + h - zg, r)
-        # (job 6: the plumes rise high and lean with one wind across the empty upper sky)
-        st.amb("emit", "fx.p.smoke", top, rate=1.0, speed=13, scale=2.8, tint=lt(K["smoke"], 0.1), alpha=0.5, life=6200, drift=9)
+        if not working:          # (job 6, the review: one stack idle, its mouth cold)
+            continue
+        # (job 6: the plumes rise high and lean with one wind; the review: as columns that bend downwind and feed the
+        # canopy, painted in this strip (far_paint), the emitter's puffs keep them moving at the mouth)
+        st.amb("emit", "fx.p.smoke", top, rate=0.8, speed=13, scale=2.4, tint=lt(K["smoke"], 0.1), alpha=0.4, life=4200, drift=9)
+        PLUMES.append((st.screen(top), r))
     # gas holders
     for x, y, z, r, h, fill in ((660, 360, 10, 54, 108, 0.62), (1180, 352, 30, 44, 90, 0.82)):
         zg = G.z(x, y - r * 0.9) - 2.0      # job 6: its front columns on the ground, its top where it was
@@ -355,15 +401,17 @@ def far(st, P):
 def mid(st, P):
     pt = Parts()
     rnd = random.Random(41)
-    # the ground: a sooty grass bank
+    # the ground: a sooty grass bank (job 6: one continuous bank, its top rolling gently, in place of fifteen cushions
+    # side by side, which read as a row of clones with a seam at every join)
     g = pt.g(K["grass"], outline=0.0)
     for i in range(15):
-        x = -300 + i * 130
-        rock(g, (x, 80, 8), (96, 60, 38 + rnd.uniform(0, 10)), seed=i, jag=0.05, p=2.4)
+        rnd.uniform(0, 10)                                 # (the draws the cushions took, so what follows keeps its place)
+    bank_z = lambda x, y: 44.0 + 2.2 * math.sin(x * 0.011 + 0.7) + 1.4 * math.sin(x * 0.029 + 2.1) - max(0.0, -y) * 0.3  # noqa: E731
+    kit.terrain(g, -320, 1520, -20, 140, bank_z, step_x=12.0, step_y=6.0, skirt=40.0)
     G = kit.Ground(g)
     gg = pt.g(K["grass_dk"], finish="hair", outline=0.3)
     # job 6: tufts in clumps on the bank's surface (they were at random heights, some in the air)
-    for i, (x, y) in enumerate(kit.scatter(-250, 1450, 26, 44, 60, seed=1000, clusters=14, gap=6)):
+    for i, (x, y) in enumerate(kit.scatter(-250, 1450, 22, 48, 46, seed=1004, clusters=12, gap=5, spread=46)):
         z = G.z(x, y)
         if z is not None:
             kit.round_bush(gg, x, y, rnd.uniform(4, 7), seed=1000 + i, z=z - 1.5, flat=0.6)
@@ -372,10 +420,10 @@ def mid(st, P):
     terrace_row(pt, st, 1066, 7, 76, 40, w=30, h=30, d=22, seed=4, smoke=1, ground=G)
     # the cotton mill by the canal (job 5: Iron Valley's landmark, its roof over the viaduct's deck) and the mill's own
     # chimney at the bank's front (the near piece), smoking
-    cotton_mill(pt, st, 886, 116, 40, 168, 5)
+    cotton_mill(pt, st, 886, 116, 40, 168, 6)            # (job 6, the review: six storeys, its mass over the viaduct's deck)
     top = mill_chimney(pt, 958, 42, 34, 246, 15)
     # (job 6: the HUD fit guard) the mill is the hero; the near pieces composed beside the far pithead
-    st.mark("cotton mill", "landmark", (782, 96, 40), (1004, 136, 40 + 5 * 26 + 50))
+    st.mark("cotton mill", "landmark", (782, 96, 40), (1004, 136, 40 + 6 * 26 + 50))
     st.mark("brick works", "near", (276, 66, 38), (444, 102, 116))
     st.mark("bottle kiln", "near", (444, 64, 38), (496, 116, 124))
     st.mark("crane", "near", (548, 56, 40), (578, 72, 140))
@@ -384,10 +432,12 @@ def mid(st, P):
     gb = pt.g(K["brick_dk"], outline=0.5)
     gr = pt.g(K["slate_dk"], outline=0.5)
     gw = pt.g(K["window"], outline=0.0, highlight=False)
-    box(gb, (360, 84, 64), (78, 18, 26), p=8, cuts=2)
-    kit.gable_roof(gr, 360, 84, 89.7, 156, 36, 20, oh=1.6)   # job 6: one long roof on its walls, a louvred lantern on its ridge
-    box(pt.g(K["iron"], finish="metal", outline=0.4), (360, 84, 111.6), (62, 4.6, 2.6), p=6, cuts=1)
-    box(gw, (360, 79.2, 111.4), (60, 0.4, 1.2), p=4, cuts=1)
+    kit.faceted_box(pt, K["brick_dk"], (360, 84, 64), (78, 18, 26), outline=0.5)       # (job 6: crisp brick walls, not a rounded drum)
+    # (job 6, the review: a grey box lid) one long hipped roof on its walls in three values with slate courses, and on
+    # its ridge the lantern: a raised glazed strip under its own small roof
+    kit.roof3(pt, K["roof_dk"], 360, 84, 89.7, 156, 36, 20, kind="hip", oh=1.6, courses=4)
+    box(pt.g(K["window"], outline=0.3), (360, 84, 112.0), (54, 4.0, 2.6), p=8, cuts=1)
+    kit.roof3(pt, K["slate"], 360, 84, 114.4, 112, 10, 4.0, kind="hip", oh=1.0)
     for k in range(6):
         x = 302 + k * 23
         pts = [(x - 5, 52), (x + 5, 52), (x + 5, 70)]
@@ -448,23 +498,36 @@ def mid(st, P):
     pt.flush(st)
 
 
-def far_paint(arr, f, depth):
+PLUMES = []          # (job 6) the far strip's working stacks' mouths (screen lu) and radii, filled by far(), painted by far_paint
+
+
+def far_paint(arr, f, depth, normals):
     """(job 6) Light in the valley, laid on the ground plan: the smoke canopy thick over the right half shades the
     valley there (the foundry, the gas holder, the right slope), the low sun from the left finds the valley floor in
     the middle (the sheds, the pithead) through a break in it; the left slope half lit."""
     from world.scenes import skypaint
+    arr = skypaint.sun_shade(arr, normals, sun=(-0.85, -0.3, 0.42), kl=0.16, ks=0.28)      # the low sun at the left on every form
+    # the working stacks' smoke: columns rising from the mouths, bending downwind to the right into the canopy
+    for k, ((sx, sy), r) in enumerate(PLUMES):
+        arr = skypaint.plume(arr, f, sx, sy, h=190 + 40 * k, w0=r * 1.8, w1=r * 9.0, tones=(0xE0D8CA, 0xC8BFB0, 0xA49A8E), lean=1.1, amax=0.5,
+                             seed=40 + k)
     return skypaint.ground_light(arr, f, shadows=[(1160, 380, 640, 320), (-200, 420, 300, 200)], lights=[(380, 250, 640, 180)], top=120, bottom=900,
                                  shade=0x3A3836, sun=0xFFE8C8, ks=0.3, kl=0.2, seed=12, depth=depth)
 
 
 far_paint.wants_depth = True
+far_paint.wants_normals = True
 
 
-def mid_paint(arr, f):
+def mid_paint(arr, f, normals):
     """(job 6) The bank's two ends, the terraced rows, under the smoke's shade; the mill and its chimney between them
     in the light: the hero lit, the near plane framing it."""
     from world.scenes import skypaint
+    arr = skypaint.sun_shade(arr, normals, sun=(-0.85, -0.3, 0.42), kl=0.14, ks=0.26)
     return skypaint.ground_light(arr, f, shadows=[(-80, 0, 560, 0), (1320, 0, 520, 0)], columns=True, ks=0.2, seed=13)
+
+
+mid_paint.wants_normals = True
 
 
 # -- props ----------------------------------------------------------------------------------------

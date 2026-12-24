@@ -118,12 +118,14 @@ class Sky:
             col = col + (lit - col) * _smooth(lit_t - s, lit_t + s, ell)[..., None]
             self._over(y0, y1, x0, x1, col.astype(np.float32), a.astype(np.float32))
 
-    def wisp(self, x, y, w, h, tones, seed=0, n=4):
+    def wisp(self, x, y, w, h, tones, seed=0, n=4, torn=0.0, thin_at=None):
         """A far streak of cloud along the horizon as a few overlapping thin lenses of their own lengths and heights:
         the ends fray and thin out (a single rounded band reads as a white pill). Lit along its top, cooler below.
-        `tones` = (lit, body, shade)."""
+        `tones` = (lit, body, shade). `torn` (0..1) breaks it with holes and ragged gaps (smoke and stratus tear);
+        `thin_at` (x, y, r): thinner round a point (the sun glowing through a thin part)."""
         rnd = random.Random(seed)
         lit, body, shade = (rgb(c) for c in tones[:3])
+        tph = [rnd.uniform(0, 6.28) for _ in range(6)]
         for k in range(n):
             if k == 0:
                 cx, cy, rx, ry = x, y, w / 2, h / 2
@@ -144,6 +146,12 @@ class Sky:
             du, dv = (X - cx) / rx, (Y - cy) / ry
             d = du * du + dv * dv
             a = np.clip((1.0 - d) * ry * self.ppl * 0.9, 0.0, 1.0) * np.clip(1.0 - du * du, 0.0, 1.0) ** 0.6   # thinning to the tips
+            if torn > 0:
+                nz = (np.sin(X * 0.031 + tph[0]) * 0.55 + np.sin(X * 0.071 + Y * 0.05 + tph[1]) * 0.3 + np.sin(X * 0.12 - Y * 0.08 + tph[2]) * 0.15)
+                a = a * ((1.0 - torn) + torn * _smooth(-0.35, 0.25, nz))
+            if thin_at is not None:
+                tx_, ty_, tr_ = thin_at
+                a = a * (0.35 + 0.65 * _smooth(0.0, 1.0, np.sqrt((X - tx_) ** 2 + ((Y - ty_) * 1.6) ** 2) / tr_))
             col = body[None, None, :] + (lit - body)[None, None, :] * _smooth(-0.1, -0.6, dv)[..., None]
             col = col + (shade - col) * _smooth(0.2, 0.8, dv)[..., None]
             self._over(y0, y1, x0, x1, col.astype(np.float32), (a * (0.92 if k == 0 else 0.85)).astype(np.float32))
@@ -292,6 +300,48 @@ def sun_shade(arr, normals, sun=(-0.8, -0.35, 0.45), lit=0xFFF4E0, shade=0x2E344
     out[..., :3] = out[..., :3] * (1.0 + lm * (lt_ / max(1e-6, float(lt_.max())))[None, None, :] * 1.0)
     out[..., :3] = out[..., :3] * (1.0 - sm) + sh_[None, None, :] * sm * 0.12
     out[..., :3] = np.clip(out[..., :3], 0.0, 1.0)
+    return out
+
+
+def plume(arr, f, x, y, h, w0, w1, tones, lean=0.6, amax=0.5, seed=0, n=28, sun=(-0.7, -0.6)):
+    """(job 6, the review: a stack's smoke must rise and feed the canopy, not stop in small puffs) a column of smoke
+    painted into the chimney's own strip (so it stays on its stack as the camera pans): from the mouth at (x, y)
+    (strip lu, y down) it rises `h`, bending downwind to the right (`lean` x h at its top), widening from `w0` to `w1`,
+    thinning as it goes, its puffs lit on the sun's side and shaded on the other. Its alpha stays at or under 0.5, so a
+    strip's skyline (skyline.strip_top) is the stack, not its smoke. `tones` = (lit, body, shade)."""
+    rnd = random.Random(seed)
+    lit, body, shade = (rgb(c) for c in tones)
+    ppl = f["ppl"]
+    h_, w_ = arr.shape[:2]
+    out = arr.copy()
+    L = np.array(sun, np.float32)
+    L /= np.linalg.norm(L)
+    for i in range(n):
+        t = (i + rnd.uniform(0.0, 0.6)) / n
+        cx = x + lean * h * t ** 1.6 + rnd.uniform(-0.12, 0.12) * (w0 + (w1 - w0) * t)
+        cy = y - h * t
+        r = (w0 + (w1 - w0) * t ** 0.8) * rnd.uniform(0.75, 1.15) / 2
+        a0 = amax * (1.0 - t) ** 0.7 * rnd.uniform(0.75, 1.0)
+        px, py = (cx - f["x0"]) * ppl, (cy - f["yTop"]) * ppl
+        rp = r * ppl
+        x0, x1 = int(max(0, px - rp - 2)), int(min(w_, px + rp + 2))
+        y0, y1 = int(max(0, py - rp - 2)), int(min(h_, py + rp + 2))
+        if x1 <= x0 or y1 <= y0:
+            continue
+        yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+        dx, dy = (xx + 0.5 - px) / rp, (yy + 0.5 - py) / rp
+        d = np.sqrt(dx * dx + dy * dy)
+        a = np.clip((1.0 - d) * 2.2, 0.0, 1.0) * a0
+        ell = dx * L[0] + dy * L[1]
+        col = body[None, None, :] + (lit - body)[None, None, :] * _smooth(0.1, 0.5, ell)[..., None]
+        col = col + (shade - col) * _smooth(-0.1, -0.55, ell)[..., None]
+        dst = out[y0:y1, x0:x1]
+        da = dst[..., 3:4]
+        aa = a[..., None]
+        oa = da + aa * (1.0 - da)                       # the smoke behind what the strip already holds above its mouth
+        safe = np.where(oa > 1e-6, oa, 1.0)
+        dst[..., :3] = (dst[..., :3] * da + col * aa * (1.0 - da)) / safe
+        dst[..., 3:4] = np.minimum(oa, np.maximum(da, 0.5))
     return out
 
 

@@ -2423,3 +2423,36 @@ def basalt_columns(P, color, x0, x1, y, z_sea, z_top, seed=0, r=7.0, stumps=8, l
                 verts.append((sx + math.cos(a_) * rr, yy + math.sin(a_) * rr * 0.8, zz))
         faces = [[j, (j + 1) % 6, 6 + (j + 1) % 6, 6 + j] for j in range(6)] + [list(range(11, 5, -1))]
         faceted(P, color, verts, faces, None, outline=outline, k=(1.08, 1.0, 0.82), highlight=highlight)
+
+
+def roof3(P, color, x, y, z, w, d, rh, kind="gable", yaw=0.0, oh=1.2, courses=0, course_color=None, ridge_color=None, outline=0.5,
+          k=(1.12, 1.0, 0.8)):
+    """(job 6, the review: roofs of one value read as lids) a roof whose planes take the light by where they turn
+    (`faceted`, and the strip's side sun from its normal pass): the gable ends or hips toward the sun lit, away from it
+    dark; slate or tile courses across its front plane, a ridge line along its top. `kind` "gable" (the ridge along
+    the w side, gable ends at its sides: turn the building a few degrees with `yaw` and one end shows its pitch) or
+    "hip" (its ends sloped, so the pitch shows even square to the camera)."""
+    from mathutils import Matrix, Vector
+    W, D = w / 2 + oh, d / 2 + oh
+    if kind == "hip" and W > D:
+        r = W - D
+        verts = [(-W, -D, 0.0), (W, -D, 0.0), (W, D, 0.0), (-W, D, 0.0), (-r, 0.0, rh), (r, 0.0, rh)]
+    else:
+        r = W
+        verts = [(-W, -D, 0.0), (W, -D, 0.0), (W, D, 0.0), (-W, D, 0.0), (-W, 0.0, rh), (W, 0.0, rh)]
+    faces = [[0, 1, 5, 4], [2, 3, 4, 5], [3, 0, 4], [1, 2, 5], [3, 2, 1, 0]]
+    m = Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(yaw), 4, "Z")
+    used = faceted(P, color, verts, faces, m, outline=outline, k=k, highlight=False)
+    if courses:
+        gc = P.g(course_color if course_color is not None else _shade(color, 0.6), outline=0.0, highlight=False)
+        for i in range(1, courses + 1):
+            t = i / (courses + 1)
+            half = (r + (W - r) * (1.0 - t)) if r < W else W
+            yy, zz = -D * (1.0 - t), rh * t
+            n_ = Vector((0.0, -rh, D)).normalized() * 0.3
+            p0 = m @ (Vector((-half + 0.4, yy, zz)) + n_)
+            p1 = m @ (Vector((half - 0.4, yy, zz)) + n_)
+            gc.capsule(tuple(p0), tuple(p1), max(0.22, min(0.4, rh * 0.03)))
+    gr = P.g(ridge_color if ridge_color is not None else _lift(color, 0.32), outline=0.0, highlight=False)     # (a lead or tile ridge, lighter)
+    gr.capsule(tuple(m @ Vector((-r, 0.0, rh + 0.25))), tuple(m @ Vector((r, 0.0, rh + 0.25))), max(0.35, min(0.8, rh * 0.05)))
+    return used

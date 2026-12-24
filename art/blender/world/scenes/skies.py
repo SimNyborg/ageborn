@@ -131,28 +131,27 @@ def cove(arr, f):
 
 
 def iron(arr, f):
-    """Iron Valley: a smoggy afternoon. A low sun on the left glows pale through the haze (a soft disc, no rays), a
-    streak of smoke drawn across it; the chimneys' smoke has spread into a canopy of long brown-grey banks that lean
-    and thicken downwind to the right, highest on the desktop; lighter, thinner banks lower down; a warm haze along the
-    horizon. No heaps: in this valley the cloud is smoke."""
+    """Iron Valley: a smoggy afternoon. The chimneys' smoke has spread into a canopy over the valley: torn layers of
+    their own thickness, brown-grey, thicker and darker downwind to the right; a low sun on the left glows through a thin
+    part of it (a soft pale disc, no rays); thinner banks lower down, a warm haze along the horizon. The stacks' own
+    columns rise into it from the far strip (industrial.far_paint). No heaps: in this valley the cloud is smoke."""
     sky = sp.Sky(f, sun=(-0.7, 0.5, 0.5))
-    # the haze along the horizon (behind the viaduct and the ridges)
     for (x, y, w, h, seed) in ((-120, -214, 520, 16, 1), (420, -210, 600, 14, 2), (980, -216, 560, 18, 3), (1380, -212, 300, 12, 4)):
         sky.wisp(x, y, w, h, (0xEDE4D2, 0xE4DACA, 0xD8CEBE), seed=70 + seed, n=3)
-    # the sun, low on the left, a smoke streak across its lower part
-    sky.disc(170, -352, 21, 0xF8F0DE, halo=1.6, halo_color=0xF2E6CE, halo_alpha=0.16)
-    sky.wisp(150, -344, 240, 7, (0xE2D8C6, 0xD8CEBC, 0xCCC2B2), seed=81, n=3)
-    # the lower, thinner banks (phone and desktop)
-    for (x, y, w, h, seed) in ((40, -292, 380, 12, 11), (560, -300, 460, 14, 12), (1080, -284, 520, 16, 13), (1420, -306, 300, 12, 14)):
-        sky.wisp(x, y, w, h, (0xE0D6C6, 0xD2C8B8, 0xC4BAAC), seed=90 + seed, n=4)
-    # the canopy (desktop): long banks leaning downwind, thicker and darker to the right where the plumes go
-    for (x, y, w, h, seed, t) in ((120, -436, 560, 34, 21, 0.0), (640, -462, 720, 48, 22, 0.35), (1180, -448, 660, 64, 23, 0.7),
-                                  (380, -398, 420, 24, 24, 0.15), (980, -392, 540, 38, 25, 0.55), (1400, -414, 400, 54, 26, 0.85),
-                                  (820, -512, 780, 56, 27, 0.6)):
-        lit = sp.mixhex(0xE4DAC8, 0xC9BEAE, t)
-        body = sp.mixhex(0xD2C6B4, 0xB0A496, t)
-        shade = sp.mixhex(0xC0B4A4, 0x968A7E, t)
-        sky.wisp(x, y, w, h, (lit, body, shade), seed=100 + seed, n=7)
+    sun = (190, -384, 22)
+    sky.disc(sun[0], sun[1], sun[2], 0xF8F0DE, halo=1.8, halo_color=0xF2E6CE, halo_alpha=0.2)
+    thin = (sun[0], sun[1], 150)
+    # the lower, thinner banks
+    for (x, y, w, h, seed) in ((40, -296, 380, 12, 11), (560, -304, 460, 14, 12), (1080, -290, 520, 18, 13), (1420, -310, 300, 14, 14)):
+        sky.wisp(x, y, w, h, (0xE0D6C6, 0xD2C8B8, 0xC4BAAC), seed=90 + seed, n=4, torn=0.35)
+    # the canopy: torn layers, thin over the sun, thicker and darker downwind (t: how far downwind)
+    for (x, y, w, h, seed, t) in ((150, -404, 520, 22, 21, 0.0), (520, -446, 640, 40, 22, 0.3), (980, -420, 560, 54, 23, 0.6),
+                                  (1340, -438, 460, 70, 24, 0.9), (360, -470, 700, 30, 25, 0.2), (860, -500, 820, 58, 26, 0.55),
+                                  (1300, -520, 560, 66, 27, 0.85), (700, -390, 380, 18, 28, 0.4)):
+        lit = sp.mixhex(0xE6DCCA, 0xC6BAAA, t)
+        body = sp.mixhex(0xD4C8B6, 0xA89C8E, t)
+        shade = sp.mixhex(0xC2B6A6, 0x8E8276, t)
+        sky.wisp(x, y, w, h, (lit, body, shade), seed=100 + seed, n=5, torn=0.45 - 0.2 * t, thin_at=thin)
     return sp.over_under(arr, sky.buf)
 
 

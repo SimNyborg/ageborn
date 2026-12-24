@@ -211,14 +211,14 @@
    "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 11966,
-   "far.webp": 24274,
-   "layers.json": 2957,
-   "mid.webp": 36482,
+   "back.webp": 12940,
+   "far.webp": 36210,
+   "layers.json": 2947,
+   "mid.webp": 38450,
    "props.webp": 3782,
-   "thumb.webp": 5092
+   "thumb.webp": 5460
   },
-  "total": 84553
+  "total": 99789
  },
  "industrial.viaduct_gorge": {
   "rule": {
