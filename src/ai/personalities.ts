@@ -157,7 +157,8 @@ const RULES: Record<PersonalityId, Omit<Personality, 'counterWeightBp' | 'signat
     // A18.5.8: Economy first (Guildhall is Economy III, v1.1: joins the bias with its pick)
     researchBiasBp: { economy: 8000 },
     opening: ['train:infantry', 'treasury', 'train:ranged', 'treasury|train:infantry'],
-    // A16.14.7: never towers (price).
+    // A16.14.7: never towers (price). Queue item 42: the Mint first (live content has none: her wall as before).
+    fortPrefer: ['mint'],
     fortNever: ['tower'],
     // A18.17.11: Hardened heavies.
     sigStyle: { hardened: 2500 },

@@ -78,6 +78,7 @@ import {
 } from './counters';
 import { gateThreat, raidThreat } from './estimate';
 import { fortDefence, fortGoal, planFort, type FortPlanInput } from './forts';
+import { mintRaidGate } from './mint';
 import { isTroops, type BotMemory } from './memory';
 import { pickMistake, type MistakeKind, type MistakeOptions } from './mistakes';
 import { parseOpenings, resolveStep, type OpeningPlan } from './openings';
@@ -675,6 +676,9 @@ export class Brain {
     const foeHomeArea = foeHomeInfo !== undefined && (foeHomeInfo.def.family === 'bombard' || foeHomeInfo.def.family === 'sweep');
     const foeHomeReady = foeHomeArea && (foeHome?.ppm ?? 0) >= PPM;
     if (t.readsRings && foeHomeReady && !hot) gateBp = mulBp(gateBp, RING_GATE_BP);
+    // Queue item 42 (mint.ts, V+): a standing enemy Mint with payouts left is worth raiding: the gate drops 10% (Rook 15%),
+    // from VII only while the army is worth at least D. Without Mints the gate is unchanged.
+    if (!hot) gateBp = mintRaidGate(gateBp, { raid: t.mintRaid, parity: t.mintRaidParity, answer: P.fortAnswer, foeForts: v.foeForts, myArmy: v.myArmy, defence, floorBp: TIMED_GATE_MIN_BP });
     // A new wave goes at LR_BALL_WAVE_BP of a long-range ball's value and at SHIELD_BALL_WAVE_BP of a shield ball's (the
     // wave margin included): a shield front needs parity, where 0.6 breaks a thin one (SIG-AI job 3).
     if (lrHeld && !hot) gateBp = Math.trunc((LR_BALL_WAVE_BP * BP) / WAVE_MARGIN_BP);
@@ -802,6 +806,7 @@ export class Brain {
           afterOpening: v.now >= OPENING_TICKS,
           campAge: this.campAge,
           force: this.opening.fortForce,
+          siegeTick: clock.siege,
         };
     const fortSave = fortIn && !allIn ? fortGoal(v, fortIn) : null;
     if (campTurret) this.goal = { kind: 'turret', amount: campTurret.cost, card: campTurret.card };
@@ -817,7 +822,7 @@ export class Brain {
       const research = !lrSet && this.researchDue(v, clock) ? this.plannedResearch(v, mem, rng) : null;
       if (nextTreasury !== null && v.treasury < treasuryMax && (rushing || (((gateFailed && !keepPace) || (quietGate && paysBack)) && v.now < incomeWindow.before) || (quietGate && this.passiveTreasury(v, mem, nextTreasury, incomePerSec)))) {
         this.goal = { kind: 'treasury', amount: nextTreasury };
-      } else if (fortSave?.why === 'camp') {
+      } else if (fortSave?.why === 'camp' || fortSave?.why === 'mint') {
         this.goal = { kind: 'fort', amount: fortSave.amount };
       } else if (legendaryCard && !v.legendaryInField && W.legendary >= LEGENDARY_GOAL_BP && !gateFailed) {
         // A16.3 rule 4: no Legendary saving goal while the push gate fails.
@@ -997,6 +1002,7 @@ export class Brain {
     const fort = fortIn ? planFort(v, { ...fortIn, goal: this.goal && this.goal.kind !== 'fort' ? this.goal.amount : null }) : null;
     if (fort?.action) add(fort.action, fort.score + goalBonus('fort'));
     if (fort?.inFrontOfHeavies) opts.fortInFrontOfHeavies = fort.inFrontOfHeavies;
+    if (fort?.mintIntoWave) opts.mintIntoWave = fort.mintIntoWave;
 
     // Last Stand. It fires on its own at 10%; if the base may reach that before the command runs, the
     // command would find it already charging, so the bot leaves it to the automatic trigger.
