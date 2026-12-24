@@ -73,28 +73,30 @@ SF_CLOUD_DK = 0xD6DDE2      # the flat belly under each bank, a cool step darker
 
 
 def _cumulus(st, x, y, z, w, h, seed, lit=0xFBFBF6, mid=0xE2E6EA, under=0xBCC6D0):
-    """A towering cumulus (job 6, the polder's Dutch sky): a broad flat-bottomed base of puffs, rows narrowing upward into
-    a cauliflower head, each row's puffs of their own sizes; a grey underside flat under the base, a mid grey on the shaded
-    lower rows, the lit head white. One mass that rises, not a row of cut-outs."""
+    """A towering cumulus (job 6, the polder's Dutch sky): one billowing mass, many puffs of their own sizes packed inside
+    a domed envelope (widest a third of the way up, a cauliflower head leaning a little downwind), so its edge is all
+    bumps and no row shows; the flat base clipped level with a grey underside, the lower puffs in the shaded mid grey, the
+    head lit white."""
     rnd = random.Random(seed)
     from mathutils import Matrix
     gl, gm, gu = Geo(), Geo(), Geo()
-    rows = max(3, int(h / (w * 0.22)))
-    for r in range(rows):
-        t = r / max(1, rows - 1)
-        rw = w * (1.0 - 0.62 * t ** 1.2) * rnd.uniform(0.9, 1.05)
-        cxr = x + (t ** 1.5) * w * 0.12 * (1 if seed % 2 else -1)
-        zc = z + h * t * 0.86
-        n = max(2, int(rw / (w * 0.18)))
-        for k in range(n):
-            u = (k + 0.5) / n - 0.5
-            rr = rw / n * rnd.uniform(0.75, 1.15)
-            px = cxr + u * rw + rnd.uniform(-0.1, 0.1) * rr
-            one = Geo().blob((px, y + rnd.uniform(-20, 20), zc + rr * 0.35), (rr, rr * 0.85, rr * rnd.uniform(0.75, 0.95)), p=2.0, cuts=3)
-            if r == 0:
-                one.clip((0, 0, z + 2.0), (0, 0, -1), fill=False)
-            (gm if t < 0.34 else gl)._add_bm(one.bm, Matrix.Identity(4))
-    gu.blob((x, y + 30, z + 2.4), (w * 0.52, 60, h * 0.035), p=2.6, cuts=2)
+    lean = w * 0.1 * (1 if seed % 2 else -1)
+
+    def half_width(t):
+        return w * 0.5 * (0.84 + 0.5 * math.sin(math.pi * min(1.0, t * 1.4)) ** 0.7) * (1.0 - t ** 2.2) ** 0.55
+
+    n = 46
+    for k in range(n):
+        t = rnd.random() ** 0.85
+        hw = half_width(t)
+        rr = max(w * 0.06, hw * rnd.uniform(0.32, 0.52))
+        u = rnd.uniform(-1.0, 1.0)
+        px = x + lean * t + u * max(0.0, hw - rr * 0.6)
+        pz = z + t * h * 0.88 + rr * 0.3
+        one = Geo().blob((px, y + rnd.uniform(-30, 30), pz), (rr, rr * 0.85, rr * rnd.uniform(0.78, 0.96)), p=2.0, cuts=3)
+        one.clip((0, 0, z + 1.5), (0, 0, -1), fill=False)
+        (gm if t < 0.3 or u * (1 if seed % 2 else -1) < -0.7 else gl)._add_bm(one.bm, Matrix.Identity(4))
+    gu.blob((x, y + 40, z + 2.0), (half_width(0.0) * 0.98, 70, h * 0.03), p=2.6, cuts=2)
     st.part(gl, lit, outline=0.0)
     st.part(gm, mid, outline=0.0)
     st.part(gu, under, outline=0.0, highlight=False)
@@ -1038,7 +1040,7 @@ def _knotwilg(gt, gwh, gl, gl2, x, y, z, h, seed=0, lean=0.06, age="mature"):
     th = h * (0.8 if age == "young" else 1.0)
     rw = h * (0.16 if age == "young" else 0.24 if age == "old" else 0.2)
     hx, hz = x + lean * th, z + th
-    gt.capsule((x, y, z - 3), (hx, y, hz - rw * 0.4), rw, rw * 0.86)
+    gt.capsule((x, y, z - 3), (hx, y, hz - rw * 0.4), rw * 0.86, rw * 1.04)         # (fattening upward into the club head)
     for k in range(5 if age != "young" else 2):                 # burrs and knobs down the trunk
         a = rnd.uniform(-1.2, 1.2) - math.pi / 2
         f = rnd.uniform(0.15, 0.85)
@@ -1048,10 +1050,10 @@ def _knotwilg(gt, gwh, gl, gl2, x, y, z, h, seed=0, lean=0.06, age="mature"):
     for k in range(4):                                          # the swollen club head
         a = 2 * math.pi * k / 4 + rnd.uniform(-0.4, 0.4)
         gt.blob((hx + math.cos(a) * rw * 0.62, y + math.sin(a) * rw * 0.4, hz + rnd.uniform(-0.1, 0.25) * rw), (rw * 0.62, rw * 0.5, rw * 0.52), p=2.2, cuts=2)
-    n = {"young": 11, "mature": 17, "old": 15, "cut": 7}[age]
+    n = {"young": 12, "mature": 20, "old": 17, "cut": 7}[age]
     for k in range(n):
         t = (k + 0.5) / n
-        a = math.radians(-34 + 68 * t + rnd.uniform(-7, 7))
+        a = math.radians(-44 + 88 * t + rnd.uniform(-7, 7))
         if age == "cut":
             L = h * rnd.uniform(0.08, 0.18)
         else:
@@ -1059,31 +1061,32 @@ def _knotwilg(gt, gwh, gl, gl2, x, y, z, h, seed=0, lean=0.06, age="mature"):
         dy_ = rnd.uniform(-1, 1) * rw * 0.6
         b0 = (hx + math.sin(a) * rw * 0.6, y + dy_ * 0.3, hz + rw * 0.3)
         tip = (hx + math.sin(a) * L, y + dy_, hz + rw * 0.3 + math.cos(a) * L)
-        gwh.capsule(b0, tip, max(0.6, h * 0.022), max(0.4, h * 0.012))
+        gwh.capsule(b0, tip, max(0.7, h * 0.032), max(0.45, h * 0.016))
         if age == "cut":
             continue
         for j in range(6):
             f = 0.42 + 0.58 * (j + rnd.uniform(0, 0.7)) / 6
             px, pz = hx + math.sin(a) * L * f, hz + rw * 0.3 + math.cos(a) * L * f
             side = 1 if (j + k) % 2 else -1
-            (gl if (k + j) % 3 else gl2).blob((px + side * h * 0.03, y + dy_ * f - 0.8, pz), (h * 0.026, h * 0.02, h * 0.085), p=2.0, cuts=1,
+            (gl if (k + j) % 3 else gl2).blob((px + side * h * 0.04, y + dy_ * f - 0.8, pz), (h * 0.036, h * 0.026, h * 0.11), p=2.0, cuts=1,
                                                rot=(0, math.degrees(a) + side * 26, 0))
     kit.note_base("tree:knotwilg", x, y, z, h)
     return (hx, y, hz)
 
 
 def _poplar(gt, gl, gl2, x, y, z, h, seed=0):
-    """A Lombardy poplar (job 6): a short trunk and a narrow column of leaf, irregular at its edge, a little wider below the
-    middle, its top a soft point (a row of them in a few heights reads as a dike's line, not a comb)."""
+    """A Lombardy poplar (job 6): a short trunk and a narrow flame-shaped column of leaf, built from many small lumps packed
+    inside the column so its edge is broken, widest a third of the way up, a soft point at the top (stacked balls read as a
+    bead string)."""
     rnd = random.Random(seed)
-    gt.capsule((x, y, z - 1), (x, y, z + h * 0.16), h * 0.035, h * 0.028)
-    w = h * 0.11
-    n = 6
-    for k in range(n):
-        t = (k + 0.5) / n
-        r = w * (1.0 - 0.55 * t ** 1.6) * rnd.uniform(0.88, 1.08)
-        (gl if k % 2 else gl2).blob((x + rnd.uniform(-0.18, 0.18) * w, y + rnd.uniform(-0.2, 0.2) * w, z + h * (0.14 + 0.84 * t)),
-                                    (r, r * 0.86, h / n * 0.8), p=2.0, cuts=2)
+    gt.capsule((x, y, z - 1), (x, y, z + h * 0.18), h * 0.03, h * 0.024)
+    w = h * 0.085
+    for k in range(18):
+        t = rnd.uniform(0.06, 1.0)
+        half = w * (0.55 + 0.6 * math.sin(math.pi * min(1.0, t * 1.5)) ** 0.6) * (1.0 - t ** 3) ** 0.5
+        r = half * rnd.uniform(0.5, 0.75)
+        (gl if k % 3 else gl2).blob((x + rnd.uniform(-1, 1) * max(0.0, half - r), y + rnd.uniform(-0.6, 0.6) * half, z + h * (0.14 + 0.82 * t)),
+                                    (r, r * 0.85, r * 1.7), p=2.0, cuts=2)
     kit.note_base("tree:poplar", x, y, z, h)
 
 
@@ -1188,7 +1191,7 @@ def wp_mid(st, P):
         _poplar(gbk, gpl, gpl2, x, y, G.at(x, y, 44.0) - 2, h, seed=880 + k)
     # (job 6: the near piece is a big pollard willow, a knotwilg on the dyke's front: its knobbed trunk and head, a fan of
     # long whips, narrow leaves along them)
-    _knotwilg(gbk, gbk2, glf, glf2, 60, 40, G.at(60, 40, 36.0) - 3, 62, seed=861, lean=0.08, age="old")
+    _knotwilg(gbk, gbk2, glf, glf2, 60, 40, G.at(60, 40, 36.0) - 3, 50, seed=861, lean=0.04, age="old")
     # cows on the dyke, black and white, each its own pose (job 5: in place of four of one): grazing head down, lying,
     # standing, a calf
     gcw, gck = pt.g(WP["cow"], outline=0.4), pt.g(WP["cow_dk"], outline=0.3)
