@@ -10,7 +10,9 @@
     "e2e": "node test/e2e.mjs",
     "bench": "esbuild test/bench.ts --bundle --platform=node --format=esm --tsconfig=tsconfig.json --outfile=test/results/bench.mjs --log-level=warning && node test/results/bench.mjs",
     "adversarial": "esbuild test/adversarial.ts --bundle --platform=node --format=esm --tsconfig=tsconfig.json --outfile=test/results/adversarial.mjs --log-level=warning && node test/results/adversarial.mjs",
-    "l0": "esbuild test/l0/l0.ts --bundle --platform=node --format=esm --tsconfig=tsconfig.json --outfile=test/results/l0.mjs --log-level=warning --external:esbuild --external:playwright-core && node test/results/l0.mjs"
+    "l0": "esbuild test/l0/l0.ts --bundle --platform=node --format=esm --tsconfig=tsconfig.json --outfile=test/results/l0.mjs --log-level=warning --external:esbuild --external:playwright-core && node test/results/l0.mjs",
+    "test": "node test/board/run.mjs",
+    "e2e:board": "esbuild test/board/e2e.ts --bundle --platform=node --format=esm --tsconfig=tsconfig.json --outfile=test/results/board-e2e.mjs --log-level=warning && node test/results/board-e2e.mjs"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20260928.1",
