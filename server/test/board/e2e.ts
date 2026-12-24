@@ -12,7 +12,7 @@ import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { engine } from '../../shared/engine';
+import { engine, version } from '../../shared/engine';
 import { recordRun } from '../l0/runs';
 import { newSecret } from './world';
 
@@ -83,6 +83,8 @@ const wrangler = spawn(
     '--var',
     'DEV:1',
     '--var',
+    'BOARD_MODE:open',
+    '--var',
     'IP_PER_MINUTE:100000',
   ],
   {
@@ -119,8 +121,8 @@ async function waitUp(): Promise<number> {
 try {
   const up = await waitUp();
   const status = await get('/v1/status');
-  const contentHash = (status.body.versions as { contentHash: string }[])[0]?.contentHash as string;
-  check('status: one version, runs on, budget open', status.status === 200 && contentHash === engine.content.hash && status.body.runs === true, status.body);
+  const versionId = (status.body.versions as { id: string }[])[0]?.id as string;
+  check('status: one version, runs on, budget open', status.status === 200 && versionId === version.id && status.body.runs === true, status.body);
   const date = (status.body.openDates as string[]).at(-1) as string;
 
   const secret = newSecret(Date.now() % 100_000);
@@ -135,7 +137,7 @@ try {
     secret,
     date,
     difficulty: DIFF,
-    contentHash,
+    version: versionId,
   });
   check('start', s.status === 200 && typeof s.body.token === 'string', s.body);
   const run = recordRun(engine, date, DIFF, s.body.nonce as number, 5, {
@@ -178,7 +180,7 @@ try {
     secret,
     date,
     difficulty: DIFF,
-    contentHash,
+    version: versionId,
   });
   check('next start of the slot is practice', practice.status === 409 && practice.body.error === 'practice', practice.body);
   const forged = await post(`/v1/run/end?now=${endAt}`, {
@@ -198,7 +200,7 @@ try {
     secret: s2secret,
     date,
     difficulty: DIFF,
-    contentHash,
+    version: versionId,
   });
   const run2 = recordRun(engine, date, DIFF, s2.body.nonce as number, 7, {
     retreatAt: null,

@@ -209,6 +209,7 @@ export class BoardApp {
 
   private async status(origin: string | null, now: number): Promise<Response> {
     const versions = [...this.d.versions.values()].map((v) => ({
+      id: v.id,
       contentHash: v.contentHash,
       simVersion: v.simVersion,
     }));
@@ -283,16 +284,16 @@ export class BoardApp {
   private async start(origin: string | null, body: Record<string, unknown>, now: number): Promise<Response> {
     const key = this.d.config.attemptKey;
     if (!key) return this.fail(origin, 'off');
-    const { date, difficulty, contentHash } = body;
-    if (typeof date !== 'string' || !isDiff(difficulty) || typeof contentHash !== 'string') return this.fail(origin, 'badRequest');
-    const engine = this.d.versions.get(contentHash);
+    const { date, difficulty, version } = body;
+    if (typeof date !== 'string' || !isDiff(difficulty) || typeof version !== 'string') return this.fail(origin, 'badRequest');
+    const engine = this.d.versions.get(version);
     if (!engine)
       return this.fail(origin, 'oldVersion', undefined, {
         versions: [...this.d.versions.keys()],
       });
     if (!isOpen(date, now)) return this.fail(origin, 'closedDate');
     return this.withSecret(origin, body, async (hash) => {
-      const r = await this.d.dir.accounts().start({ hash, date, difficulty, version: contentHash });
+      const r = await this.d.dir.accounts().start({ hash, date, difficulty, version });
       if (!r.ok) return this.fail(origin, r.error, r.budget);
       const s = r as StartOutput & { budget?: GuardState };
       const setup = engine.setup(date, difficulty, s.nonce);
@@ -303,7 +304,7 @@ export class BoardApp {
         f: difficulty,
         n: s.nonce,
         s: s.startedAt,
-        v: contentHash,
+        v: version,
       };
       const token = await signToken(key, claims);
       return this.json(origin, {

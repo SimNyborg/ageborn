@@ -240,20 +240,20 @@ test('requests: origin, content type, size, malformed bodies, unknown routes, da
       secret,
       date: '2027-01-13',
       difficulty: 'veteran',
-      contentHash: 'x',
+      version: 'x',
     }),
     426,
     'oldVersion',
   );
   const ch = (await c.get('/v1/status')).body.versions as {
-    contentHash: string;
+    id: string;
   }[];
   await bad(
     c.post('/v1/run/start', {
       secret,
       date: '2027-01-13',
       difficulty: 'veteran',
-      contentHash: ch[0]?.contentHash,
+      version: ch[0]?.id,
     }),
     409,
     'closedDate',
@@ -263,7 +263,7 @@ test('requests: origin, content type, size, malformed bodies, unknown routes, da
       secret,
       date: DATE,
       difficulty: 'easy',
-      contentHash: ch[0]?.contentHash,
+      version: ch[0]?.id,
     }),
     400,
     'badRequest',
@@ -282,7 +282,7 @@ test('requests: origin, content type, size, malformed bodies, unknown routes, da
       secret,
       date: DATE,
       difficulty: 'veteran',
-      contentHash: ch[0]?.contentHash,
+      version: ch[0]?.id,
     }),
     503,
     'off',

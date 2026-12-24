@@ -25,7 +25,8 @@ const int = (v: string | undefined, d: number): number => {
 };
 
 export function boardMode(v: BoardVars): BoardMode {
-  return v.BOARD_MODE === 'open' || v.BOARD_MODE === 'readonly' ? v.BOARD_MODE : v.BOARD_MODE === undefined ? 'open' : 'off';
+  // anything but an exact "open" or "readonly" is off (fail closed)
+  return v.BOARD_MODE === 'open' || v.BOARD_MODE === 'readonly' ? v.BOARD_MODE : 'off';
 }
 
 export function limits(v: BoardVars): Limits {

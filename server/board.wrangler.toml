@@ -1,6 +1,6 @@
 # The Daily Challenge leaderboard (item 41): a Worker on Workers Free with four SQLite-backed Durable Object classes.
-# No secrets here, ever. The one secret, ATTEMPT_KEY, is set with `wrangler secret put ATTEMPT_KEY -c board.wrangler.toml`
-# from `openssl rand -base64 48` (never logged, never committed). Without it runs are off (fail closed).
+# No secrets here, ever. The one secret, ATTEMPT_KEY, is set on the first deploy by piping `openssl rand -hex 32` into
+# `wrangler secret put ATTEMPT_KEY -c board.wrangler.toml` (never logged, never committed). Without it runs are off.
 name = "ageborn-board"
 main = "board/worker.ts"
 compatibility_date = "2026-09-01"
@@ -10,8 +10,8 @@ workers_dev = true
 preview_urls = false
 
 [vars]
-# open | readonly | off (the owner's switch: readonly keeps the boards readable, off stops everything)
-BOARD_MODE = "open"
+# open | readonly | off (the owner's switch: readonly keeps the boards readable, off stops everything). Off until L6.
+BOARD_MODE = "off"
 ALLOWED_ORIGINS = "https://simnyborg.github.io"
 # whole = check each run as it ends (5.4 branch 1); sliced = branch 2 (alarms, top-100 candidates first)
 VERIFY_MODE = "whole"
@@ -24,6 +24,10 @@ LIMIT_ROWS_READ = "1250000"
 LIMIT_ROWS_WRITTEN = "100000"
 LIMIT_GB_SECONDS = "13000"
 IP_PER_MINUTE = "60"
+
+# The previous release's engine, when the deploy job bundles one (--alias ageborn-prev-engine:<bundle>)
+[alias]
+"ageborn-prev-engine" = "./board/prev.ts"
 
 [[durable_objects.bindings]]
 name = "ACCOUNTS"

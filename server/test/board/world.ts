@@ -49,7 +49,7 @@ export class World {
   mode: BoardMode = 'open';
   limits: Limits = { ...DEFAULT_LIMITS };
   hidden = new Set<string>();
-  versions: Map<string, VersionEngine> = new Map([[version.contentHash, version]]);
+  versions: Map<string, VersionEngine> = new Map([[version.id, version]]);
   sliceTicks = 400;
   readonly objects = new Map<string, Obj>();
   readonly stores = new Map<string, MemoryStore>();

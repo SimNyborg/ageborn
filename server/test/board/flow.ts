@@ -1,6 +1,6 @@
 /** Helpers for tests that play real runs through the routes. */
 import type { Command } from '@/contracts';
-import { engine } from '../../shared/engine';
+import { engine, version } from '../../shared/engine';
 import { recordRun, type RecordedRun } from '../l0/runs';
 import { Client, newSecret, type World } from './world';
 
@@ -43,7 +43,7 @@ export async function start(
     secret,
     date,
     difficulty,
-    contentHash: engine.content.hash,
+    version: version.id,
   });
   return { status: r.status, body: r.body, ...(r.body as unknown as Started) };
 }
