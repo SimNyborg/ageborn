@@ -1,0 +1,163 @@
+{
+  "tool": "balance",
+  "title": "Ageborn balance matrix (DESIGN A2.14), signatures drop 2",
+  "createdAt": "2026-12-24T22:58:00.735Z",
+  "durationMs": 171815,
+  "params": {
+    "mode": "full",
+    "deck": 5,
+    "pairsPerCard": 1000,
+    "matchesPerCard": 2000,
+    "mirrorMatchesPerFormat": 0,
+    "cards": [
+      "bronze_cannon"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "ciBound": 3,
+    "contentHash": "36bf1238",
+    "cardFormat": "w1.gunpowder",
+    "liveRows": true,
+    "signatures": 2
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 4000",
+      "verdict": "pass"
+    },
+    {
+      "id": "card.bronze_cannon",
+      "metric": "Win-rate delta, bronze_cannon (gunpowder epic unit)",
+      "target": "estimate within ±3 points and its 95% CI within ±6, of 0 or of its live row (paired seeds)",
+      "value": "-10.9 pts [-12.9, -9.0]; live -14.9 pts [-16.9, -12.8]; drop − live 3.9 pts [1.0, 6.8]",
+      "verdict": "fail"
+    },
+    {
+      "id": "info.damagePerGold",
+      "metric": "Damage per gold per card",
+      "target": "reported, not gated",
+      "value": "7 cards, see table",
+      "verdict": "info"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "mirrors": [],
+    "cards": [
+      {
+        "card": "bronze_cannon",
+        "age": "gunpowder",
+        "kind": "unit",
+        "rarity": "epic",
+        "inBaseline": false,
+        "replaces": "field_surgeon",
+        "matches": 2000,
+        "winRatePct": 39.05,
+        "delta": {
+          "value": -10.95,
+          "lo": -12.949872797695846,
+          "hi": -8.950127202304152,
+          "n": 1000
+        },
+        "verdict": "fail",
+        "live": {
+          "delta": {
+            "value": -14.850000000000001,
+            "lo": -16.855278102704624,
+            "hi": -12.844721897295377,
+            "n": 1000
+          },
+          "diff": {
+            "value": 3.9,
+            "lo": 1.009824279165199,
+            "hi": 6.790175720834801,
+            "n": 1000
+          }
+        }
+      }
+    ],
+    "baseKill": [],
+    "powerCoverage": [],
+    "powerBudgets": [],
+    "damagePerGold": [
+      {
+        "card": "swivel_gun",
+        "age": "gunpowder",
+        "damage": 3901098.9,
+        "gold": 349200,
+        "perGold": 11.17153178694158
+      },
+      {
+        "card": "cuirassier",
+        "age": "gunpowder",
+        "damage": 22041595.96,
+        "gold": 2521800,
+        "perGold": 8.740421904988501
+      },
+      {
+        "card": "corsair",
+        "age": "gunpowder",
+        "damage": 30694976.53,
+        "gold": 4162950,
+        "perGold": 7.373371414501736
+      },
+      {
+        "card": "fusilier",
+        "age": "gunpowder",
+        "damage": 10641059.26,
+        "gold": 1583775,
+        "perGold": 6.718794816182854
+      },
+      {
+        "card": "grenadier",
+        "age": "gunpowder",
+        "damage": 12454865.38,
+        "gold": 2199000,
+        "perGold": 5.663876934970442
+      },
+      {
+        "card": "bronze_cannon",
+        "age": "gunpowder",
+        "damage": 303948.96,
+        "gold": 109800,
+        "perGold": 2.7682054644808747
+      },
+      {
+        "card": "field_surgeon",
+        "age": "gunpowder",
+        "damage": 1506934.59,
+        "gold": 583000,
+        "perGold": 2.58479346483705
+      }
+    ],
+    "powerUse": [
+      {
+        "power": "smoke_screen",
+        "casts": 4188,
+        "unitsHitPerCast": 0,
+        "killMean": 0,
+        "valuePerGold": 0,
+        "zeroKillPct": 100
+      },
+      {
+        "power": "volley_fire",
+        "casts": 8882,
+        "unitsHitPerCast": 2.5066426480522406,
+        "killMean": 101.11799144336861,
+        "valuePerGold": 1.0516271110110904,
+        "zeroKillPct": 20.9975230803873
+      }
+    ],
+    "matches": 4000,
+    "avgMatchMs": 170.03931031300056
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "tool": "balance",
+  "title": "Ageborn balance matrix (DESIGN A2.14), signatures drop 2",
+  "createdAt": "2026-12-24T23:09:52.623Z",
+  "durationMs": 176762,
+  "params": {
+    "mode": "full",
+    "deck": 5,
+    "pairsPerCard": 1000,
+    "matchesPerCard": 2000,
+    "mirrorMatchesPerFormat": 0,
+    "cards": [
+      "dragoon"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "ciBound": 3,
+    "contentHash": "36bf1238",
+    "cardFormat": "w1.gunpowder",
+    "liveRows": true,
+    "signatures": 2
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 4000",
+      "verdict": "pass"
+    },
+    {
+      "id": "card.dragoon",
+      "metric": "Win-rate delta, dragoon (gunpowder common unit)",
+      "target": "estimate within ±3 points and its 95% CI within ±6, of 0 or of its live row (paired seeds)",
+      "value": "5.5 pts [3.4, 7.7]; live -3.9 pts [-5.9, -2.0]; drop − live 9.5 pts [6.7, 12.3]",
+      "verdict": "fail"
+    },
+    {
+      "id": "info.damagePerGold",
+      "metric": "Damage per gold per card",
+      "target": "reported, not gated",
+      "value": "7 cards, see table",
+      "verdict": "info"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "mirrors": [],
+    "cards": [
+      {
+        "card": "dragoon",
+        "age": "gunpowder",
+        "kind": "unit",
+        "rarity": "common",
+        "inBaseline": false,
+        "replaces": "cuirassier",
+        "matches": 2000,
+        "winRatePct": 55.55,
+        "delta": {
+          "value": 5.549999999999999,
+          "lo": 3.431909655098269,
+          "hi": 7.668090344901729,
+          "n": 1000
+        },
+        "verdict": "fail",
+        "live": {
+          "delta": {
+            "value": -3.949999999999998,
+            "lo": -5.907900423609849,
+            "hi": -1.9920995763901468,
+            "n": 1000
+          },
+          "diff": {
+            "value": 9.5,
+            "lo": 6.670356115355797,
+            "hi": 12.329643884644202,
+            "n": 1000
+          }
+        }
+      }
+    ],
+    "baseKill": [],
+    "powerCoverage": [],
+    "powerBudgets": [],
+    "damagePerGold": [
+      {
+        "card": "swivel_gun",
+        "age": "gunpowder",
+        "damage": 3869898.27,
+        "gold": 342900,
+        "perGold": 11.285792563429572
+      },
+      {
+        "card": "cuirassier",
+        "age": "gunpowder",
+        "damage": 9453951.7,
+        "gold": 1027650,
+        "perGold": 9.199583223860262
+      },
+      {
+        "card": "corsair",
+        "age": "gunpowder",
+        "damage": 29683564.81,
+        "gold": 3820150,
+        "perGold": 7.770261589204612
+      },
+      {
+        "card": "dragoon",
+        "age": "gunpowder",
+        "damage": 10220160.97,
+        "gold": 1401900,
+        "perGold": 7.290221107068978
+      },
+      {
+        "card": "fusilier",
+        "age": "gunpowder",
+        "damage": 10647993.48,
+        "gold": 1490700,
+        "perGold": 7.142948601328236
+      },
+      {
+        "card": "grenadier",
+        "age": "gunpowder",
+        "damage": 11343853.34,
+        "gold": 2045900,
+        "perGold": 5.544676347817586
+      },
+      {
+        "card": "field_surgeon",
+        "age": "gunpowder",
+        "damage": 2780698.45,
+        "gold": 1007380,
+        "perGold": 2.7603272350056582
+      }
+    ],
+    "powerUse": [
+      {
+        "power": "smoke_screen",
+        "casts": 4269,
+        "unitsHitPerCast": 0,
+        "killMean": 0,
+        "valuePerGold": 0,
+        "zeroKillPct": 100
+      },
+      {
+        "power": "volley_fire",
+        "casts": 8520,
+        "unitsHitPerCast": 2.5305164319248825,
+        "killMean": 109.40845070422536,
+        "valuePerGold": 1.137847887324001,
+        "zeroKillPct": 20.528169014084508
+      }
+    ],
+    "matches": 4000,
+    "avgMatchMs": 174.9874367914997
+  }
+}

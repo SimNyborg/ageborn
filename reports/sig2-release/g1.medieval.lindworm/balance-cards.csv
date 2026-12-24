@@ -1,0 +1,2 @@
+card,age,kind,rarity,in_baseline,replaces,matches,win_rate_pct,delta_pts,ci_lo,ci_hi,verdict
+lindworm,medieval,unit,legendary,false,friar,2000,59.60,9.60,7.50,11.70,fail

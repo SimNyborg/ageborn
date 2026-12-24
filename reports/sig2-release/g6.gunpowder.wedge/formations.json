@@ -1,0 +1,127 @@
+{
+  "tool": "formations",
+  "title": "Formations, links on and off (DESIGN A18.17.14 G6), signatures drop 2",
+  "createdAt": "2026-12-24T23:23:13.827Z",
+  "durationMs": 195254,
+  "params": {
+    "mode": "full",
+    "pairsPerCard": 1000,
+    "matchesPerCard": 4000,
+    "formations": [
+      "wedge"
+    ],
+    "ages": [
+      "gunpowder"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "breakerSeeds": 5,
+    "forcedGroup": 3,
+    "contentHash": "36bf1238",
+    "signatures": 2
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 4000",
+      "verdict": "pass"
+    },
+    {
+      "id": "formation.wedge.cuirassier",
+      "metric": "wedge: its value to cuirassier (gunpowder, swap-out row vs dragoon)",
+      "target": "+2 to +8 points",
+      "value": "0.1 pts [-0.4, 0.5]",
+      "verdict": "fail"
+    },
+    {
+      "id": "info.formation.wedge.mean",
+      "metric": "wedge: mean value over its 1 cards",
+      "target": "reported, not gated",
+      "value": "0.1 points",
+      "verdict": "info"
+    },
+    {
+      "id": "info.formation.wedge.gunpowder.neutral",
+      "metric": "wedge (gunpowder): its value against corsair (neutral)",
+      "target": "reported, not gated",
+      "value": "0.0 points (on 33.9%, off 33.9%)",
+      "verdict": "info"
+    },
+    {
+      "id": "formation.wedge.gunpowder.breaker.grenadier",
+      "metric": "wedge (gunpowder): grenadier (braced) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 0.0",
+      "value": "value 4.2, cut -4.2",
+      "verdict": "fail"
+    },
+    {
+      "id": "formation.wedge.gunpowder.breaker.bagpiper",
+      "metric": "wedge (gunpowder): bagpiper (a slow) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 0.0",
+      "value": "value 0.0, cut 0.0",
+      "verdict": "pass"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "members": [
+      {
+        "kind": "wedge",
+        "card": "cuirassier",
+        "age": "gunpowder",
+        "row": "swap",
+        "standIn": "dragoon",
+        "matches": 4000,
+        "value": {
+          "value": 0.05,
+          "lo": -0.3829537652274317,
+          "hi": 0.48295376522743166,
+          "n": 1000
+        },
+        "exercised": true,
+        "forced": null
+      }
+    ],
+    "breakers": [
+      {
+        "kind": "wedge",
+        "age": "gunpowder",
+        "opponent": "corsair",
+        "what": "neutral",
+        "onBp": 3386,
+        "offBp": 3386,
+        "value": 0,
+        "cut": null
+      },
+      {
+        "kind": "wedge",
+        "age": "gunpowder",
+        "opponent": "grenadier",
+        "what": "braced",
+        "onBp": 2000,
+        "offBp": 1585,
+        "value": 4.15,
+        "cut": -4.15
+      },
+      {
+        "kind": "wedge",
+        "age": "gunpowder",
+        "opponent": "bagpiper",
+        "what": "a slow",
+        "onBp": 7809,
+        "offBp": 7809,
+        "value": 0,
+        "cut": 0
+      }
+    ],
+    "matches": 4000
+  }
+}

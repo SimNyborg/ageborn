@@ -1,0 +1,2 @@
+card,age,kind,rarity,in_baseline,replaces,matches,win_rate_pct,delta_pts,ci_lo,ci_hi,verdict
+wall_gunner,gunpowder,unit,rare,false,grenadier,2000,61.42,11.42,9.41,13.44,pass

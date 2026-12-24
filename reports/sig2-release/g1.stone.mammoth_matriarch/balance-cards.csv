@@ -1,0 +1,2 @@
+card,age,kind,rarity,in_baseline,replaces,matches,win_rate_pct,delta_pts,ci_lo,ci_hi,verdict
+mammoth_matriarch,stone,unit,legendary,false,drum_shaman,2000,95.22,45.23,44.25,46.20,pass

@@ -1,0 +1,163 @@
+{
+  "tool": "balance",
+  "title": "Ageborn balance matrix (DESIGN A2.14), signatures drop 2",
+  "createdAt": "2026-12-24T23:00:53.881Z",
+  "durationMs": 183581,
+  "params": {
+    "mode": "full",
+    "deck": 5,
+    "pairsPerCard": 1000,
+    "matchesPerCard": 2000,
+    "mirrorMatchesPerFormat": 0,
+    "cards": [
+      "highlander"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "ciBound": 3,
+    "contentHash": "36bf1238",
+    "cardFormat": "w1.gunpowder",
+    "liveRows": true,
+    "signatures": 2
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 4000",
+      "verdict": "pass"
+    },
+    {
+      "id": "card.highlander",
+      "metric": "Win-rate delta, highlander (gunpowder common unit)",
+      "target": "estimate within ±3 points and its 95% CI within ±6, of 0 or of its live row (paired seeds)",
+      "value": "-4.4 pts [-6.5, -2.4]; live 3.5 pts [1.5, 5.5]; drop − live -8.0 pts [-10.8, -5.1]",
+      "verdict": "fail"
+    },
+    {
+      "id": "info.damagePerGold",
+      "metric": "Damage per gold per card",
+      "target": "reported, not gated",
+      "value": "7 cards, see table",
+      "verdict": "info"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "mirrors": [],
+    "cards": [
+      {
+        "card": "highlander",
+        "age": "gunpowder",
+        "kind": "unit",
+        "rarity": "common",
+        "inBaseline": false,
+        "replaces": "corsair",
+        "matches": 2000,
+        "winRatePct": 45.55,
+        "delta": {
+          "value": -4.449999999999998,
+          "lo": -6.5323880157881415,
+          "hi": -2.3676119842118553,
+          "n": 1000
+        },
+        "verdict": "fail",
+        "live": {
+          "delta": {
+            "value": 3.500000000000003,
+            "lo": 1.4737168314188063,
+            "hi": 5.5262831685812,
+            "n": 1000
+          },
+          "diff": {
+            "value": -7.95,
+            "lo": -10.789511238868405,
+            "hi": -5.110488761131595,
+            "n": 1000
+          }
+        }
+      }
+    ],
+    "baseKill": [],
+    "powerCoverage": [],
+    "powerBudgets": [],
+    "damagePerGold": [
+      {
+        "card": "swivel_gun",
+        "age": "gunpowder",
+        "damage": 4056816.62,
+        "gold": 311100,
+        "perGold": 13.04023342976535
+      },
+      {
+        "card": "cuirassier",
+        "age": "gunpowder",
+        "damage": 21103807.38,
+        "gold": 2237700,
+        "perGold": 9.431026223354337
+      },
+      {
+        "card": "corsair",
+        "age": "gunpowder",
+        "damage": 20746050.57,
+        "gold": 2262400,
+        "perGold": 9.16993041460396
+      },
+      {
+        "card": "fusilier",
+        "age": "gunpowder",
+        "damage": 10135904.43,
+        "gold": 1394775,
+        "perGold": 7.267053417217831
+      },
+      {
+        "card": "highlander",
+        "age": "gunpowder",
+        "damage": 10899615.41,
+        "gold": 1624550,
+        "perGold": 6.709313600689422
+      },
+      {
+        "card": "grenadier",
+        "age": "gunpowder",
+        "damage": 11934071.15,
+        "gold": 1934200,
+        "perGold": 6.170029547099576
+      },
+      {
+        "card": "field_surgeon",
+        "age": "gunpowder",
+        "damage": 2588476.57,
+        "gold": 915310,
+        "perGold": 2.8279780293015477
+      }
+    ],
+    "powerUse": [
+      {
+        "power": "smoke_screen",
+        "casts": 3660,
+        "unitsHitPerCast": 0,
+        "killMean": 0,
+        "valuePerGold": 0,
+        "zeroKillPct": 100
+      },
+      {
+        "power": "volley_fire",
+        "casts": 7459,
+        "unitsHitPerCast": 2.497117576082585,
+        "killMean": 96.29172811368817,
+        "valuePerGold": 1.001433972382395,
+        "zeroKillPct": 24.735219198283954
+      }
+    ],
+    "matches": 4000,
+    "avgMatchMs": 181.72050876824952
+  }
+}

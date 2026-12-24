@@ -1,0 +1,2 @@
+card,age,kind,rarity,in_baseline,replaces,matches,win_rate_pct,delta_pts,ci_lo,ci_hi,verdict
+powder_monkey,gunpowder,unit,common,false,corsair,2000,10.82,-39.17,-40.56,-37.79,fail

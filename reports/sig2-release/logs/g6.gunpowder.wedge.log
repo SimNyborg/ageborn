@@ -1,0 +1,9 @@
+formations: 1/4000 (0%) 1 s, eta 5859 s   formations: 200/4000 (5%) 17 s, eta 315 s   formations: 400/4000 (10%) 28 s, eta 248 s   formations: 600/4000 (15%) 38 s, eta 215 s   formations: 800/4000 (20%) 48 s, eta 192 s   formations: 1000/4000 (25%) 57 s, eta 172 s   formations: 1200/4000 (30%) 66 s, eta 154 s   formations: 1400/4000 (35%) 75 s, eta 139 s   formations: 1600/4000 (40%) 84 s, eta 125 s   formations: 1800/4000 (45%) 93 s, eta 114 s   formations: 2000/4000 (50%) 103 s, eta 103 s   formations: 2200/4000 (55%) 113 s, eta 92 s   formations: 2400/4000 (60%) 122 s, eta 81 s   formations: 2600/4000 (65%) 131 s, eta 70 s   formations: 2800/4000 (70%) 140 s, eta 60 s   formations: 3000/4000 (75%) 149 s, eta 50 s   formations: 3200/4000 (80%) 158 s, eta 40 s   formations: 3400/4000 (85%) 167 s, eta 30 s   formations: 3600/4000 (90%) 176 s, eta 20 s   formations: 3800/4000 (95%) 185 s, eta 10 s   formations: 4000/4000 (100%) 195 s, eta 0 s   
+  PASS Matches that crashed: 0 of 4000 (target 0)
+  FAIL wedge: its value to cuirassier (gunpowder, swap-out row vs dragoon): 0.1 pts [-0.4, 0.5] (target +2 to +8 points)
+  info wedge: mean value over its 1 cards: 0.1 points (target reported, not gated)
+  info wedge (gunpowder): its value against corsair (neutral): 0.0 points (on 33.9%, off 33.9%) (target reported, not gated)
+  FAIL wedge (gunpowder): grenadier (braced) breaks it: value 4.2, cut -4.2 (target its value ≤ 0, or ≥ 5 points below the neutral 0.0)
+  PASS wedge (gunpowder): bagpiper (a slow) breaks it: value 0.0, cut 0.0 (target its value ≤ 0, or ≥ 5 points below the neutral 0.0)
+formations: 2 pass, 2 fail, 0 skipped, 2 info
+report: reports/sig2-release/g6.gunpowder.wedge/formations.md
