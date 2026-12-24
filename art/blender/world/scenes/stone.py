@@ -1058,124 +1058,210 @@ SS = dict(
     termite_dk=0x96785A, water=0x9AB0AC, water_hi=0xC8D6D2, mud=0x8E7A5E, hide=0xA88A6A, bone=0xE6DCC6, ember=0x5A4038,
     bark_lt=0x8E7C6A,
 )
+# (item 56: no bare sun disc, no runtime clouds) the sky is painted (ss_sky): a low sun sunk in the dust haze over the
+# plain, behind a torn streak; the runtime sun stays a sun for the sky themes but above every frame's top
 SS_SKY = {"top": "#A8B8C4", "bottom": "#F0E2C4", "horizon": "#F6E8CC", "cloudTint": "#FAF2E2", "celestial": "sun",
-          "sunAt": [300, -520, 44], "clouds": 0.5, "smog": 0.14}
+          "sunAt": [-200, -800, 44], "clouds": 0.0, "smog": 0.14}
 SS_FAR_E = math.radians(8.0)
 SS_MID_E = math.radians(12.0)
-SS_ARCH = (470.0, 420.0, 36.0)       # the arch's mesa (far): x, y, foot z
+SS_ARCH = (470.0, 420.0, 36.0)       # the arch (far): x, y, the plain's level under it
 SS_POND = (340.0, 84.0, 41.0, 118.0, 30.0)   # the watering hole (mid): x, y, z, rx, ry
 SS_CAT = (700.0, 92.0, 84.0)         # the sabre-tooth's rock top (mid)
 SS_DEVIL_Y = -96.0                   # the dust devil's foot on the plain (far, screen lu)
 SS_DEER_Y = -46.0                    # the giant deer's walk along the bank (mid, screen lu)
 
 
+def _ss_scarp_z(x, y):
+    """(item 56: the plateau was a row of stacked slabs) the escarpment on the horizon as one ground sheet: a table top
+    whose edge wanders and breaks into bays and a gap (x 700-1000, under the moons), a cliff band over a talus slope, a
+    lone butte standing off it."""
+    gap = _sm_ss(640, 720, x) * (1.0 - _sm_ss(980, 1060, x))
+    top = 118 + 20 * _wave(x, 461) - 90 * gap
+    edge = 1500 - 30 * _wave(x * 0.9, 462, ((0.02, 1.0), (0.05, 0.4)))
+    cliff = _sm_ss(edge - 18, edge, y)
+    talus = (top * 0.45) * _sm_ss(edge - 90, edge - 14, y)
+    z = -40 + max(talus, (top + 40) * cliff * (1.0 - gap * 0.0)) * 1.0
+    bt = ((x - 860) / 50.0) ** 2 + ((y - 1440) / 30.0) ** 2
+    if bt < 1:
+        z = max(z, -40 + 54 * (1 - bt) + 104 * _sm_ss(0.46, 0.4, bt))      # a talus skirt under a flat-topped cliff
+    return z
+
+
 def ss_back(st, P):
-    """A long table plateau along the horizon with a broken escarpment and a lone butte, hazed warm (lowest
-    under the moons' place, x 720-1000)."""
     hz = lambda c, t: mixc(c, P["skyBottom"], t)  # noqa: E731
     pt = Parts()
-    g, g2, gt = pt.g(hz(SS["sandstone"], 0.42), outline=0.0), pt.g(hz(SS["sandstone_dk"], 0.4), outline=0.0), pt.g(hz(SS["grass_dk"], 0.4), outline=0.0)
-    # (job 5: the plateau parts at x 700-1000, so the plain runs to the horizon there)
-    for k, (x, rx, h) in enumerate(((-230, 230, 210), (120, 210, 196), (430, 170, 176), (604, 80, 136), (1180, 210, 206), (1440, 180, 190))):
-        kit.butte(g if k % 2 else g2, [g2 if k % 2 else g], gt, x, 1500, -40, rx, 70, h, seed=80 + k, bands=((0.42, 0.5), (0.7, 0.75)))
+    g, g2, gt = pt.g(hz(SS["sandstone"], 0.4), outline=0.0), pt.g(hz(SS["sandstone_dk"], 0.38), outline=0.0), pt.g(hz(SS["grass_dk"], 0.4), outline=0.0)
+
+    def pick(x, y):
+        z = _ss_scarp_z(x, y)
+        dz = abs(_ss_scarp_z(x, y + 3) - _ss_scarp_z(x, y - 3)) / 6.0
+        if dz > 2.0:
+            return 1 if (z + 4 * _wave(x * 0.5, 463)) % 46 < 15 else 0      # the cliff band, its beds lying level
+        return 2 if z > 60 else 0
+    kit.terrain_split((g, g2, gt), -320, 1520, 1300, 1600, _ss_scarp_z, pick, step_x=3.0, step_y=3.0, skirt=30.0)
     pt.flush(st)
 
 
+def ss_back_paint(arr, f, normals):
+    from world.scenes import skypaint
+    arr = skypaint.sun_shade(arr, normals, kl=0.08, ks=0.18)
+    return ss_sky(arr, f)
+
+
+ss_back_paint.wants_normals = True
+
+
+def ss_sky(arr, f):
+    """Sabre Savanna: a big warm dry-season sky; the sun low on the left, sunk in the dust haze, a torn streak across it;
+    a line of small fair-weather cumulus far over the plain, their bases at their own heights and smaller toward the
+    horizon; a high mare's tail."""
+    from world.scenes import skies
+    from world.scenes import skypaint as sp
+    sky = sp.Sky(f, sun=(-0.75, 0.4, 0.5))
+    sky.disc(150, -268, 22, 0xFFF2D6, halo=2.6, halo_color=0xFFE8C0, halo_alpha=0.16)      # setting behind the escarpment
+    sky.wisp(170, -272, 300, 9, (0xF8EEDC, 0xEEE0C8, 0xE0CCAE), seed=471, n=5, torn=0.5)
+    skies.streaks(sky, -232, ((-200, 210, 6, 1), (520, 190, 6, 2), (1200, 230, 7, 3)), tones=(0xF8EEDC, 0xF0E4CE, 0xE2D2B8))
+    for (x, base, w, h, seed, peaks) in ((620, -262, 90, 20, 472, [(0.1, 1.0, 0.45)]), (900, -272, 120, 26, 473, [(-0.2, 1.0, 0.4), (0.3, 0.6, 0.3)]),
+                                         (1260, -284, 160, 34, 474, [(-0.15, 1.0, 0.4), (0.32, 0.66, 0.3)])):
+        skies.cu(sky, x, base, w, h, peaks, seed, (0xFFF8EE, 0xF4ECDE, 0xE2D6C4, 0xD6C8B4))
+    sky.wisp(980, -470, 480, 16, (0xFAF4EA, 0xF0E8DA, 0xE4D8C6), seed=475, n=5, torn=0.45)
+    return sp.over_under(arr, sky.buf)
+
+
+def _hoodoo(pt, x, y, z, h, seed=0):
+    """(item 56, the audit: a banded drum) a hoodoo: a soft-rock pillar of its own girths narrowing upward, leaning a
+    little, under a wider hard cap rock that overhangs it; a talus skirt round its foot."""
+    rnd = random.Random(seed)
+    gs, gs2, gc = pt.g(SS["sandstone"], outline=0.45), pt.g(SS["sandstone_lt"], outline=0.4), pt.g(SS["sandstone_dk"], outline=0.45)
+    prof = [(0.01, 0)]
+    for k, t in enumerate((0.0, 0.14, 0.3, 0.46, 0.6, 0.74, 0.86, 0.94)):
+        r = 15 * (1 - t * 0.62) * rnd.uniform(0.86, 1.1) + (2.4 if k in (2, 5) else 0)   # softer beds weather back, harder ones stand out
+        prof.append((r, t * h))
+    prof.append((0.01, h * 0.95))
+    gs.lathe(prof, (x, y, z - 4), (x + 3, y, z + h - 4), segs=11)
+    rock(gc, (x + 4, y, z + h), (13, 10, 6), seed=seed + 1, jag=0.14, p=2.6)
+    rock(gs2, (x + 5, y - 1, z + h - 5), (10, 8, 3), seed=seed + 2, jag=0.2, p=2.2)
+    for k in range(5):
+        a = rnd.uniform(-2.6, -0.5)
+        rr = rnd.uniform(3, 6)
+        rock(gs2 if k % 2 else gc, (x + math.cos(a) * 22, y + math.sin(a) * 10, z - rr * 0.3), (rr, rr * 0.8, rr * 0.6), seed=seed + 10 + k, jag=0.24)
+
+
 def _arch(pt, x, y, z):
-    """The natural arch (the signature) on its mesa: two thick weathered legs and a span thinning toward the
-    top (a tube swept along the arc, lumpy), strata bands lying across it, a sandstone fin beside it, tufts on
-    the mesa. `z` is the mesa's foot. Returns the span's top point."""
+    """(item 56, the audit: an arch on a pedestal, a horseshoe of one thickness) the eroded remnant of a sandstone fin:
+    two thick legs that widen into the plain in buttresses of fallen rock, a thinner span, the strata running through
+    both legs at the same heights, rubble at its feet. `z` is the plain's level. Returns the span's top point."""
     gs, gs2, gs3 = pt.g(SS["sandstone"], outline=0.5), pt.g(SS["sandstone_dk"], outline=0.4), pt.g(SS["sandstone_lt"], outline=0.0)
-    kit.butte(gs, [gs2, gs3], pt.g(SS["sand"], outline=0.2), x, y + 14, z, 150, 66, 60, seed=21, bands=((0.3, 0.38), (0.62, 0.68)))
-    zt = z + 58
+    zt = z - 2
     pts, radii = [], []
     for k in range(25):
         s = k / 24
         a = math.pi * s
-        pts.append((x - 92 * math.cos(a) + 6 * math.sin(2 * a), y - 6, zt + 104 * math.sin(a) ** 0.78))
-        radii.append(12.5 + 15 * (1 - math.sin(a)) ** 1.25 + (3 if s > 0.5 else 0) * (1 - math.sin(a)))
+        pts.append((x - 100 * math.cos(a) + 8 * math.sin(2 * a), y - 6, zt + 150 * math.sin(a) ** 0.72))
+        radii.append(11.0 + 30 * (1 - math.sin(a)) ** 1.6 + (5 if s > 0.5 else 0) * (1 - math.sin(a)))
     from world.common import _jitter
-    n0 = kit.sweep(gs, pts, radii, squash=1.3, segs=16)
-    _jitter(gs, n0, (x, y - 6, zt + 50), 0.1, 77, 0.09)
-    for k, (f0, f1) in enumerate(((0.18, 0.26), (0.5, 0.56), (0.8, 0.86))):
+    n0 = kit.sweep(gs, pts, radii, squash=1.25, segs=16)
+    _jitter(gs, n0, (x, y - 6, zt + 70), 0.1, 77, 0.09)
+    for k, (f0, f1) in enumerate(((0.12, 0.2), (0.42, 0.48), (0.72, 0.78))):
         tmp = Geo()
-        n1 = kit.sweep(tmp, pts, [r * 1.04 for r in radii], squash=1.3, segs=16)
-        _jitter(tmp, n1, (x, y - 6, zt + 50), 0.1, 77, 0.09)
-        tmp.clip((x, y, zt + 104 * f0), (0.0, 0.0, -1.0))
-        tmp.clip((x, y, zt + 104 * f1), (0.0, 0.0, 1.0))
+        n1 = kit.sweep(tmp, pts, [r * 1.04 for r in radii], squash=1.25, segs=16)
+        _jitter(tmp, n1, (x, y - 6, zt + 70), 0.1, 77, 0.09)
+        tmp.clip((x, y, zt + 150 * f0), (0.0, 0.0, -1.0))
+        tmp.clip((x, y, zt + 150 * f1), (0.0, 0.0, 1.0))
         kit._merge(gs2 if k % 2 else gs3, tmp)
-    kit.butte(gs2, [gs3], pt.g(SS["sand"], outline=0.2), x + 136, y + 18, zt - 4, 26, 13, 78, seed=24, bands=((0.4, 0.46),), tier=0.12)
-    gtu = pt.g(SS["grass_dk"], outline=0.3)
-    for k in range(7):
-        kit.round_bush(gtu, x - 120 + k * 36 + (k % 2) * 6, y - 30, 4.4, seed=260 + k, z=zt + 1, flat=0.7)
-    return (x, y, zt + 112)
+    # the legs' feet spread into the plain in heaps of fallen blocks; rubble scattered further out
+    rnd = random.Random(478)
+    for side in (-1, 1):
+        lx = x + side * 100
+        rock(gs2, (lx + side * 8, y - 4, z - 6), (46, 26, 22), seed=480 + side, jag=0.18, p=2.4)
+        for k in range(6):
+            rr = rnd.uniform(4, 9)
+            rock(gs if k % 2 else gs2, (lx + side * rnd.uniform(20, 70), y + rnd.uniform(-24, 0), z - rr * 0.35), (rr, rr * 0.8, rr * 0.7),
+                 seed=490 + k + (side > 0) * 10, jag=0.24)
+    return (x, y, zt + 158)
+
+
+def _ss_plain_z(x, y):
+    """(item 56: rows of hill cushions) the plain as one ground sheet: long low swells, rising a little toward the
+    horizon."""
+    t = _sm_ss(320, 620, y)
+    return 34.0 + 3.0 * _wave(x * 0.8 + y * 0.3, 481) + (14 + 8 * _wave(x * 0.6, 482)) * t
 
 
 def ss_far(st, P):
     pt = Parts()
     rnd = random.Random(83)
-    # 1. the plain: golden grass in long low swells, darker swathes
     g, g2 = pt.g(SS["grass"], outline=0.0), pt.g(SS["grass_dk"], outline=0.0)
-    for i in range(12):
-        x = -300 + i * 160 + rnd.uniform(-20, 20)
-        kit.hill(g if i % 2 else g2, x, 560, -10, rnd.uniform(140, 190), 90, rnd.uniform(56, 70), seed=10 + i, jag=0.03, p=2.6)
-    for i in range(14):
-        x = -300 + i * 130 + rnd.uniform(-20, 20)
-        kit.hill(g2 if i % 2 else g, x, 360, -10, rnd.uniform(110, 150), 80, rnd.uniform(42, 50), seed=40 + i, jag=0.03, p=2.8)
-    # 2. the arch (the signature) on its mesa
+    kit.terrain_split((g, g2), -320, 1520, 320, 640, _ss_plain_z, lambda x, y: 1 if _wave(x * 1.3 + y * 1.1, 483) > 0.3 else 0,
+                      step_x=6.0, step_y=6.0, skirt=40.0)
+    G = kit.Ground(g, g2)
+    # the arch (the signature) standing on the plain, a hoodoo beside it
     ax, ay, az = SS_ARCH
-    _arch(pt, ax, ay, az)
-    # 3. kopjes (granite boulder heaps) on the right and left, a baobab, termite mounds
+    top = _arch(pt, ax, ay, G.at(ax, ay, az))
+    st.mark("arch", "landmark", (ax - 130, ay - 20, az), (ax + 130, ay + 20, top[2]))
+    _hoodoo(pt, ax + 170, ay + 24, G.at(ax + 170, ay + 24, az), 82, seed=24)
+    # kopjes (granite boulder heaps) on the right and left, a baobab, termite mounds
     gk, gk2 = pt.g(SS["rock"], outline=0.4), pt.g(SS["rock_dk"], outline=0.4)
     for k, (x, y, r, h) in enumerate(((1150, 470, 70, 58), (1240, 500, 46, 40), (-120, 480, 64, 52))):
-        kit.kopje(gk, gk2, x, y, 40, r, h, seed=70 + k)
+        kit.kopje(gk, gk2, x, y, G.at(x, y, 40) - 4, r, h, seed=70 + k)
     gbb, gba = pt.g(SS["bark_lt"], outline=0.4), pt.g(SS["acacia_dk"], outline=0.3)
-    kit.baobab(gbb, gba, 1030, 430, 36, 64, seed=5)
+    kit.baobab(gbb, gba, 1030, 430, G.at(1030, 430, 36) - 1, 64, seed=5)
     gt, gt2 = pt.g(SS["termite"], outline=0.3), pt.g(SS["termite_dk"], outline=0.3)
-    for k, (x, y, h) in enumerate(((180, 380, 44), (220, 394, 28), (740, 372, 52), (1320, 376, 46), (-60, 386, 36), (860, 400, 30))):
-        kit.termite_mound(gt if k % 2 else gt2, gt2, x, y, 34, h, seed=300 + k)
-    # 4. flat-topped acacias across the plain, in twos and threes, and a far herd of grazers
+    for k, (x, y, h) in enumerate(((180, 380, 40), (740, 372, 48), (1320, 376, 30))):
+        kit.termite_mound(gt if k % 2 else gt2, gt2, x, y, G.at(x, y, 34) - 1, h, seed=300 + k)
+    # flat-topped acacias across the plain, in twos and threes, and a far herd grazing in loose groups
     ga, ga2, gb = pt.g(SS["acacia"], outline=0.3), pt.g(SS["acacia_dk"], outline=0.3), pt.g(SS["bark"], outline=0.2)
-    for k, (x, y, h) in enumerate(((-230, 400, 40), (-190, 420, 30), (40, 410, 46), (250, 470, 34), (640, 420, 52), (700, 446, 26),
+    for k, (x, y, h) in enumerate(((-230, 400, 40), (-190, 420, 30), (40, 410, 46), (250, 470, 34), (660, 420, 52), (712, 446, 26),
                                    (930, 400, 44), (1360, 420, 42), (1420, 446, 30), (1100, 540, 24), (120, 530, 22))):
-        z = 34 if y < 450 else 48
-        kit.acacia(gb, ga, ga2, x, y, z, h, seed=400 + k, spread=(1.0, 0.7, 1.35)[k % 3])
-    for k in range(9):
-        x = 800 + k * 26 + rnd.uniform(-8, 8)
-        fauna.giant_deer(size=0.42)(kit.StaticRig(pt, (x, 440 + rnd.uniform(-10, 10), 44), flip=k % 3 == 0))
-    # 5. a hunters' camp at the arch's foot: two hide tents and a fire (lit at night)
-    for k, (dx, r, h) in enumerate(((-118, 10.0, 22.0), (-96, 8.0, 18.0))):
-        kit.hide_tent(pt, ax + dx, 352, 34, r, h, hide=SS["hide"], seed=50 + k)
-    st.light((ax - 104, 344, 38), 5)
-    st.amb("emit", "bd.puff", (ax - 104, 344, 50), rate=0.3, speed=6, scale=0.7, tint=0xE8E2D6, alpha=0.3, life=3200, drift=5)
+        kit.acacia(gb, ga, ga2, x, y, G.at(x, y, 34) - 1, h, seed=400 + k, spread=(1.0, 0.7, 1.35)[k % 3])
+    for k, (x, y) in enumerate(kit.scatter(780, 1060, 420, 470, 9, seed=487, clusters=3, gap=14)):
+        fauna.giant_deer(size=0.42)(kit.StaticRig(pt, (x, y, G.at(x, y, 44)), flip=k % 3 == 0))
+    # a hunters' camp by the arch's left foot: two hide tents and a fire (lit at night)
+    for k, (dx, r, h) in enumerate(((-150, 10.0, 22.0), (-128, 8.0, 18.0))):
+        kit.hide_tent(pt, ax + dx, 352, G.at(ax + dx, 352, 34) - 0.5, r, h, hide=SS["hide"], seed=50 + k)
+    st.light((ax - 136, 344, 38), 5)
+    st.amb("emit", "bd.puff", (ax - 136, 344, 50), rate=0.3, speed=6, scale=0.7, tint=0xE8E2D6, alpha=0.3, life=3200, drift=5)
     pt.flush(st)
+
+
+def ss_far_paint(arr, f, depth, normals):
+    """(item 56) The plain lit from the low sun on the left: the arch's left faces warm, its right in shade; a cloud's
+    shade on the right of the plain."""
+    from world.scenes import skypaint
+    arr = skypaint.sun_shade(arr, normals, kl=0.14, ks=0.28, lit=0xFFEAC8, shade=0x4A3A3A)
+    return skypaint.ground_light(arr, f, shadows=[(1260, 420, 360, 140)], lights=[(470, 380, 420, 120)], top=150, bottom=900, shade=0x5A4A40,
+                                 sun=0xFFEACC, ks=0.24, kl=0.12, seed=489, depth=depth)
+
+
+ss_far_paint.wants_depth = True
+ss_far_paint.wants_normals = True
+
+
+def _ss_bank_z(x, y):
+    """The near bank: about 38 at the lane's edge rising to 46, the watering hole's hollow on the left."""
+    px, py, pz, prx, pry = SS_POND
+    t = _sm_ss(0, 80, y)
+    z = 38.0 + 8.0 * t + 2.0 * _wave(x, 491) * t
+    k = ((x - px) / (prx + 40)) ** 2 + ((y - py) / (pry + 30)) ** 2
+    if k < 1:
+        z -= 6.0 * (1 - k)
+    return z
 
 
 def ss_mid(st, P):
     pt = Parts()
     rnd = random.Random(89)
     px, py, pz, prx, pry = SS_POND
-    # the bank: golden grass, lower where the watering hole lies
+    # (item 56: a row of cushions; one fan of grass repeated along the bank) the bank as one ground sheet, golden grass in
+    # drifts of tussocks of their own sizes
     g, g2 = pt.g(SS["grass"], outline=0.0), pt.g(SS["grass_lt"], outline=0.0)
-    for i in range(15):
-        x = -300 + i * 130
-        low = abs(x - px) < prx + 30
-        rock(g if i % 2 else g2, (x, 80, 8), (96, 60, (30 if low else 40) + rnd.uniform(0, 10)), seed=i, jag=0.05, p=2.4)
-    # golden grass tussocks all along: a full base of grass with blades fanning out of it (one more sways: a prop)
-    gg, gg2, gg3 = pt.g(SS["straw"], finish="hair", outline=0.4), pt.g(SS["grass_dk"], finish="hair", outline=0.4), pt.g(SS["grass_lt"], finish="hair", outline=0.4)
-    gtb = pt.g(SS["grass"], finish="hair", outline=0.4)
-    for i in range(52):
-        x = rnd.uniform(-250, 1450)
-        if abs(x - px) < prx - 10 or abs(x - SS_CAT[0]) < 34:
-            continue
-        cx, cy, cz = x, rnd.uniform(34, 56), rnd.uniform(38, 44)
-        k_ = rnd.uniform(0.8, 1.2)
-        gtb.blob((cx, cy, cz + 2), (9 * k_, 5, 5 * k_), p=2.2, cuts=3, taper=(1.0, 0.7))
-        for j in range(9):
-            a = -0.75 + j * 0.19 + rnd.uniform(-0.06, 0.06)
-            L = rnd.uniform(16, 28) * k_
-            (gg3, gg, gg3, gg2)[(i + j) % 4].capsule((cx + math.sin(a) * 4, cy + rnd.uniform(-2, 2), cz + 3), (cx + math.sin(a) * L, cy + rnd.uniform(-3, 3), cz + math.cos(a) * L),
-                                                      1.4, 0.35)
+    kit.terrain_split((g, g2), -320, 1520, -10, 220, _ss_bank_z, lambda x, y: 1 if _wave(x * 1.2 + y * 2.0, 492) > 0.35 else 0,
+                      step_x=6.0, step_y=5.0, skirt=40.0)
+    G = kit.Ground(g, g2)
+    gz = lambda x, y: G.z(x, y)  # noqa: E731
+    gg, gg2 = pt.g(SS["straw"], outline=0.4), pt.g(SS["grass_dk"], outline=0.4)
+    gz2 = lambda x, y: None if (abs(x - px) < prx - 6 and abs(y - py) < pry + 6) or abs(x - SS_CAT[0]) < 34 else gz(x, y)  # noqa: E731
+    _tussocks(gg, gg2, gz2, -250, 1450, 30, 70, 80, seed=1300, h=(8.0, 20.0))
     # 1. the watering hole (x 220-460, low: the arch stands behind it at the game's camera): grey-teal water in
     # a muddy rim, reeds, a dead tree standing in the shallows, bones at the edge; it shimmers (blinks)
     pt.g(SS["mud"], outline=0.3).blob((px, py, pz - 0.6), (prx + 12, pry + 7, 1.6), p=2.4, cuts=3)
@@ -1183,7 +1269,7 @@ def ss_mid(st, P):
     gwh = pt.g(SS["water_hi"], outline=0.0, highlight=False)
     for k in range(6):
         gwh.blob((px + rnd.uniform(-0.7, 0.7) * prx, py - pry * rnd.uniform(0.1, 0.6), pz + 1.7), (rnd.uniform(10, 20), 1.2, 0.3), p=2.4, cuts=2)
-    for k, (dx, dy) in enumerate(((-0.4, -0.5), (0.2, -0.3), (0.55, -0.6))):
+    for k, (dx, dy) in enumerate(((-0.4, -0.5), (0.45, -0.4))):    # (item 56: two, for the json budget)
         st.amb("blink", "fx.p.star", (px + dx * prx, py + dy * pry, pz + 3), period=2300 + k * 400, tint=0xFFF6E0, scale=0.5)
     gre = pt.g(SS["acacia_dk"], finish="hair", outline=0.3)
     for k in range(9):
@@ -1203,39 +1289,40 @@ def ss_mid(st, P):
     # (job 5: three builds at uneven spacing, in place of five of one build: a broad flat-topped thorn, a tall narrow
     # umbrella and a low wide young tree; and one huge near acacia, the right half's foreground piece)
     for k, (x, y, h, sp) in enumerate(((-196, 110, 140, 1.0), (60, 124, 168, 0.66), (556, 126, 92, 1.45), (1330, 118, 120, 1.0))):
-        kit.acacia(gb, ga, ga2, x, y, 34, h, seed=500 + k, spread=sp)
-    kit.acacia(gb, ga, ga2, 1058, 52, 36, 236, seed=511, spread=0.92)
-    gb.capsule((1100, 60, 40), (1160, 66, 43), 4.0, 3.2)
-    kit.termite_mound(pt.g(SS["termite"], outline=0.5), pt.g(SS["termite_dk"], outline=0.5), 1220, 96, 34, 70, seed=7)
+        kit.acacia(gb, ga, ga2, x, y, gz(x, y) - 1.5, h, seed=500 + k, spread=sp)
+    kit.acacia(gb, ga, ga2, 1058, 52, gz(1058, 52) - 1.5, 236, seed=511, spread=0.92)
+    st.mark("great acacia", "near", (960, 30, 40), (1160, 70, 280))
+    gb.capsule((1100, 60, gz(1100, 60) + 2.5), (1160, 66, gz(1160, 66) + 2.8), 4.0, 3.2)
+    kit.termite_mound(pt.g(SS["termite"], outline=0.5), pt.g(SS["termite_dk"], outline=0.5), 1220, 96, gz(1220, 96) - 1.5, 70, seed=7)
     # 3. the sabre-tooth's kopje (x 700): stacked granite boulders (the cat on top is a prop: its tail flicks)
     cx, cy, cz = SS_CAT
     grk, grk2 = pt.g(SS["rock"], outline=0.5), pt.g(SS["rock_dk"], outline=0.5)
-    rock(grk, (cx, cy, 40 + (cz - 40) / 2), (36, 22, (cz - 40) / 2 + 2), seed=91, jag=0.1, p=2.6)
+    kz = gz(cx, cy) - 2
+    rock(grk, (cx, cy, kz + (cz - kz) / 2), (36, 22, (cz - kz) / 2 + 2), seed=91, jag=0.1, p=2.6)
     rock(grk2, (cx - 34, cy - 6, 52), (20, 16, 14), seed=92, jag=0.12, p=2.2)
     rock(grk2, (cx + 34, cy - 4, 48), (16, 13, 10), seed=93, jag=0.12, p=2.2)
     rock(grk, (cx + 18, cy - 12, 44), (12, 10, 7), seed=94, jag=0.14, p=2.2)
     st.light((cx - 14.6 * 1.6, cy - 6, cz + 14.4 * 1.6), 1.6)
     # 4. a hunters' rest on the right (x 1000): a lean-to of hides, a drying rack, an ember pit (lit at night)
-    kit.hide_tent(pt, 1040, 70, 36, 22, 44, hide=SS["hide"], seed=8, yaw=20)
-    kit.drying_rack(pt, 930, 76, 36, 40, 44)
+    kit.hide_tent(pt, 1040, 70, gz(1040, 70) - 1, 22, 44, hide=SS["hide"], seed=8, yaw=20)
+    kit.drying_rack(pt, 930, 76, gz(930, 76) - 1, 40, 44)
     gst = pt.g(SS["rock_dk"], outline=0.4)
     for k in range(7):
         a = 2 * math.pi * k / 7
-        rock(gst, (990 + math.cos(a) * 9, 56 + math.sin(a) * 4, 40), (3.4, 2.8, 2.4), seed=110 + k, jag=0.15)
-    pt.g(SS["ember"], outline=0.3).capsule((983, 56, 41), (997, 57, 42), 1.6)
+        rock(gst, (990 + math.cos(a) * 9, 56 + math.sin(a) * 4, gz(990, 56) + 0.4), (rnd.uniform(2.6, 4.0), 2.8, 2.4), seed=110 + k, jag=0.15)
+    pt.g(SS["ember"], outline=0.3).capsule((983, 56, gz(990, 56) + 1), (997, 57, gz(990, 56) + 2), 1.6)
     st.light((990, 56, 46), 8)
     st.light((1040, 50, 50), 5)
     st.amb("emit", "bd.puff", (990, 56, 60), rate=0.5, speed=8, scale=0.8, tint=0xE8E2D6, alpha=0.32, life=2800, drift=6)
     # two giant deer grazing by the water (a third walks the bank: a prop)
     for k, (x, fl) in enumerate(((150, False), (500, True))):
-        fauna.giant_deer(size=1.3)(kit.StaticRig(pt, (x, 64, 40), flip=fl))
+        fauna.giant_deer(size=1.3)(kit.StaticRig(pt, (x, 64, gz(x, 64)), flip=fl))
     # dry bushes elsewhere
     gbu = pt.g(SS["grass_dk"], outline=0.5)
-    for i in range(12):
-        x = rnd.uniform(-240, 1440)
+    for i, (x, y) in enumerate(kit.scatter(-240, 1440, 50, 76, 7, seed=1200, clusters=4, gap=40)):
         if 200 < x < 480:
             continue
-        kit.round_bush(gbu, x, rnd.uniform(40, 70), rnd.uniform(6, 10), seed=1200 + i, z=40, flat=0.6)
+        kit.round_bush(gbu, x, y, rnd.uniform(6, 10), seed=1200 + i, z=gz(x, y) - 1.5, flat=0.5)
     pt.flush(st)
 
 
@@ -1307,5 +1394,7 @@ SCENES = {
                             paint={"back": gv_back_paint, "far": gv_far_paint, "mid": gv_mid_paint}, quality={"mid": 86}),
     "sabre_savanna": Scene("stone", "sabre_savanna", SS_PAL, ss_far, ss_mid, back=ss_back, sky=SS_SKY, props=ss_props,
                            hints={"celestial": "keep", "weather": "ground", "skyGrade": 0.45}, ground="earth",
-                           look={"far": (0.13, 0.05, 0.12)}),
+                           # (item 56) the escarpment pale in the dust haze, the plain warm, the bank at full value
+                           look={"back": (0.24, 0.3, 0.36), "far": (0.1, 0.18, 0.06), "mid": (0.02, 0.0, 0.0)},
+                           paint={"back": ss_back_paint, "far": ss_far_paint}),
 }

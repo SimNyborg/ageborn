@@ -172,3 +172,43 @@ Hill Temples' commit is `69e56cc9`.
   biggest forms and fairly symmetric; the mammoth path in front of the snout was not moved.
 - **Local kit copies:** `_snow_spruce` (instead of `kit.spruce(..., snow=True)`). Request:
   `docs/requests/world56-a-snow-spruce.md`.
+
+## Sabre Savanna (`stone.sabre_savanna`)
+
+Glacier Valley's commit is `6123633e`.
+
+### Plan
+
+- **Hero:** the natural arch, now as rock that belongs to the plain; the sabre-tooth's kopje, the herd and the near
+  acacia stay.
+- **Audit:** S2 #1 the arch on a stepped pedestal, a horseshoe of one thickness: the eroded remnant of a sandstone fin
+  standing on the plain, thick legs that widen into the ground in heaps of fallen blocks, a thinner span, strata at the
+  same heights through both legs, rubble on the plain. S2 #2 the chimney rock as a banded drum: a hoodoo, a pillar of
+  its own girths narrowing upward under a wider cap rock.
+- **Also at 1x:** the horizon plateau as stacked slabs, the plain and the bank as rows of cushions, one fan of grass
+  repeated along the bank, the bare runtime sun and clouds; the review asked for a low sun behind the dust haze.
+
+### Result
+
+- **Commit:** the `Art: item 56, Sabre Savanna` commit on `world56-a`.
+- **Audit items fixed:**
+  - S2 #1: `_arch` is a fin remnant on the plain (no mesa); the legs flare into heaps of fallen blocks, the span thins,
+    three strata bands run through both legs at the same heights, rubble lies out on the plain.
+  - S2 #2: `_hoodoo`, a leaning soft-rock pillar with harder beds standing out, a wider cap rock on top and a talus
+    skirt.
+- **Other changes:**
+  - Back: the escarpment as one ground sheet (`_ss_scarp_z`): a cliff band with level beds over a talus slope, a gap
+    under the moons' place, a flat-topped butte standing off it.
+  - Far: the plain as one ground sheet; every tree, kopje, mound, tent and grazer placed on it; the far herd in loose
+    groups (`kit.scatter`). A normal-light pass from the low sun on the left, a cloud's shade on the right.
+  - Mid: the bank as one ground sheet with the watering hole's hollow; tussocks of their own sizes in drifts
+    (`_tussocks`, shared with Smoke Mountain); everything on the bank set at its ground height.
+  - Sky painted: a low sun setting behind the escarpment's rim, a torn streak across it, small cumulus over the plain at
+    their own heights, a high mare's tail. The runtime sun stays a sun but above every frame's top; runtime clouds off.
+  - The pond's shimmer has two points instead of three, to keep the json in its budget with the two marks.
+- **Self-checks:** posterize: the near acacia and kopjes darkest, the arch mid, the escarpment pale in the haze. 1x
+  crop: no pedestal, no drum, no cushion rows. Tags: landmark "arch", near "great acacia". No lint line. Sizes: total
+  102,400 B, json 3,060 B. Guard tests 51/51.
+- **Missing / nits:** the kopjes are the kit's boulder heaps (round stones; they read as granite at 1x, so I left them);
+  the mid's deer and the near acacia are unchanged.
+- **Local kit copies:** none.
