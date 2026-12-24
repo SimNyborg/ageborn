@@ -173,18 +173,18 @@
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0,
-   "mid.webp": 0.0013,
+   "mid.webp": 0.0055,
    "thumb.webp": 0.0001
   },
   "sizes": {
-   "back.webp": 9288,
-   "far.webp": 25324,
-   "layers.json": 2048,
-   "mid.webp": 46510,
-   "props.webp": 12638,
-   "thumb.webp": 5310
+   "back.webp": 14160,
+   "far.webp": 23884,
+   "layers.json": 2423,
+   "mid.webp": 45346,
+   "props.webp": 12848,
+   "thumb.webp": 5542
   },
-  "total": 101118
+  "total": 104203
  },
  "gunpowder.windmill_polder": {
   "rule": {

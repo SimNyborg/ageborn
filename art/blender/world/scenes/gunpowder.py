@@ -411,17 +411,19 @@ def sf_props():
 TC_PAL = dict(skyTop=0x7CB4C8, skyBottom=0xF2EAD2, light=0xFFF4DC, far=0x8EA898, mid=0x7E8C66, near=0x5E7050)
 TC = dict(
     sea=0x5FA89E, sea_far=0x7AB4AA, lagoon=0x6CB0A2, foam=0xE8F0E6, sand=0xD8C8A0, sand_dk=0xC2B086, jungle=0x4F7A4A, jungle_dk=0x40663E,
-    jungle_lt=0x6A9460, frond=0x5A8A50, frond_dk=0x48744A, trunk=0x8A7258, fort=0xA8987C, fort_dk=0x8C7E66, vine=0x4A6E44,
+    jungle_lt=0x6A9460, frond=0x5A8A50, frond_dk=0x48744A, trunk=0x8A7258, fort=0xC2B290, fort_dk=0xA4967A, vine=0x4A6E44,
     rock=0x8E8676, rock_dk=0x6E685C, wood=0x6A4E3A, wood_lt=0x8A6A4C, dark=0x3E3830, gold=0xD4AC48, iron=0x4A4844, rope=0xB4A07A,
     canvas=0xD8CCB0,
 )
-TC_SKY = {"top": "#7CB4C8", "bottom": "#F2EAD2", "horizon": "#F6EED8", "cloudTint": "#FBF6EA", "celestial": "sun",
-          "sunAt": [250, -520, 42], "clouds": 0.9}
+TC_SKY = {"top": "#7CB4C8", "bottom": "#F2EAD2", "horizon": "#F6EED8", "cloudTint": "#FBF6EA", "celestial": "none",
+          "sunAt": [250, -520, 42], "clouds": 0.0}
 TC_FAR_E = math.radians(8.0)
 TC_MID_E = math.radians(12.0)
 TC_SEA_Z = 58.0
 TC_SLOOP = (820.0, 360.0)            # the sloop at anchor (far): x, depth
-TC_PALMS = ((700.0, 76.0, 160.0, -0.2, 7),)   # the palm whose crown sways (mid): x, y, h, lean, seed (job 5: one; a second
+TC_PALMS = ((880.0, 76.0, 160.0, -0.2, 7),)   # the palm whose crown sways (mid): x, y, h, lean, seed (job 5: one; a second
+                                              # (job 6: x 700 -> 880: at 700 the HUD fit slid it in front of the fort at the right
+                                              # base on a phone; at 880 it leans over the wreck, toward the fort, clear of it)
                                               # drew the same crown in the same view)
 TC_HEAD = 440.0                               # the headland's centre (far x; job 5 moved it left of the strip's centre)
 TC_HEAD_Z = TC_SEA_Z + 118.0                  # its top, where the fort's walls stand (job 6: 34 lu higher, the cove's landmark up)
@@ -436,16 +438,14 @@ def _scr(p, e):
 
 
 def tc_back(st, P):
-    """Green volcanic islands on the horizon (low under the moons' place, x 820-980), and (job 6: the sky's story) tropical
-    cumulus building over them, out over the sea."""
+    """Green volcanic islands on the horizon (low under the moons' place, x 820-980), faceted, pale with distance. The
+    sky's trade cumulus and the volcano's own tower are painted under this strip (skies.cove; job 6)."""
     hz = lambda c, t: mixc(c, P["skyBottom"], t)  # noqa: E731
     pt = Parts()
-    gi = pt.g(hz(TC["jungle"], 0.34), outline=0.0)
-    for x, rx, h, seed in ((-160, 160, 150, 1), (90, 110, 80, 2), (1120, 170, 170, 3), (1380, 120, 90, 4), (600, 90, 46, 5), (900, 60, 26, 6)):
-        kit.peak(gi, None, x, 1500, TC_SEA_Z - 6, rx, h, seed=seed, snow=1.0, jag=0.08, squash=0.5)
+    for x, rx, h, seed in ((-160, 160, 110, 1), (90, 110, 64, 2), (1120, 170, 120, 3), (1380, 120, 70, 4), (600, 90, 40, 5), (900, 60, 24, 6)):
+        kit.faceted_island(pt, hz(TC["jungle"], 0.4), x, 1500, TC_SEA_Z - 6, rx, rx * 0.5, h, ridges=4, seed=seed, rings=5, segs=14, outline=0.0,
+                           k=(1.06, 1.0, 0.9))
     pt.flush(st)
-    for x, y, z, w, h, seed in ((-120, 2100, 236, 280, 120, 31), (520, 2200, 250, 240, 96, 32), (1180, 2100, 230, 320, 136, 33)):
-        _cloud_bank(st, x, y, z, w, h, seed, color=0xF4F1E8, belly=0xC9D6D8)
 
 
 def tc_far(st, P):
@@ -459,30 +459,51 @@ def tc_far(st, P):
         y = rnd.uniform(200, 1100)
         L = rnd.uniform(8, 18) * (1.0 - (y - 200) / 1800)
         gw.capsule((x - L, y, TC_SEA_Z + 0.4), (x + L, y, TC_SEA_Z + 0.4), 0.9, 0.9)
-    # 2. green islands left and right, peaked like old volcanoes, jungle to the water
-    gj, gj2 = pt.g(TC["jungle"], outline=0.3), pt.g(TC["jungle_dk"], outline=0.3)
-    # (job 5: low wooded hills on the left, one tall old volcano on the right, in place of two matching pairs of peaks)
-    kit.peak(gj, None, -150, 520, TC_SEA_Z - 8, 200, 104, seed=11, snow=1.0, jag=0.12, squash=0.5)
-    kit.peak(gj2, None, 50, 470, TC_SEA_Z - 8, 130, 70, seed=12, snow=1.0, jag=0.12, squash=0.5)
-    kit.peak(gj, None, 1200, 540, TC_SEA_Z - 8, 240, 286, seed=13, snow=1.0, jag=0.12, squash=0.5)
-    kit.peak(gj2, None, 1096, 520, TC_SEA_Z - 8, 150, 176, seed=15, snow=1.0, jag=0.14, squash=0.5)   # its shoulder (job 5)
-    kit.peak(gj2, None, 1430, 480, TC_SEA_Z - 8, 110, 96, seed=14, snow=1.0, jag=0.12, squash=0.5)
-    gi = kit.Ground(gj, gj2)
-    # (job 6: the islands' jungle in clumps on their slopes, in place of 60 bushes at random heights, many over open sea)
-    gb = pt.g(mixc(TC["jungle"], TC["jungle_lt"], 0.45), outline=0.0)
+    # 2. green islands left and right, jungle to the water (job 5: low wooded hills on the left, one old volcano on the
+    # right; job 6: each a faceted cone whose spurs take the sun from the left and whose gullies fall into shade, in
+    # place of smooth green cones; the volcano lower and broader, its own cumulus tower standing on it in the sky)
+    isl = (kit.faceted_island(pt, TC["jungle"], -150, 520, TC_SEA_Z, 210, 118, 100, ridges=4, seed=11, segs=16)
+           + kit.faceted_island(pt, TC["jungle_dk"], 50, 470, TC_SEA_Z, 132, 74, 64, ridges=3, seed=12, segs=14)
+           + kit.faceted_island(pt, TC["jungle"], 1210, 560, TC_SEA_Z, 262, 140, 206, ridges=6, seed=13, segs=20, lean=0.05, crater=0.5)
+           + kit.faceted_island(pt, TC["jungle_dk"], 1080, 520, TC_SEA_Z, 160, 90, 112, ridges=4, seed=15, segs=16)
+           + kit.faceted_island(pt, TC["jungle_dk"], 1440, 480, TC_SEA_Z, 116, 64, 80, ridges=3, seed=14, segs=14))
+    gi = kit.Ground(*{id(g): g for g in isl}.values()).z
+    # the forest's crowns along the spurs and the shore (job 6: flattened clumps of a few greens that merge into canopy,
+    # only where there is land under them, none on the fort's islet)
+    gb, gb2 = pt.g(mixc(TC["jungle"], TC["jungle_lt"], 0.45), outline=0.0), pt.g(TC["jungle_dk"], outline=0.0)
     for i, (x, y) in enumerate(kit.scatter(-260, 1460, 360, 500, 80, seed=100, clusters=12, gap=9)):
-        z = gi.z(x, y)
+        z = gi(x, y)
         if z is None or z < TC_SEA_Z + 3 or TC_HEAD - 280 < x < TC_HEAD + 280:
             continue
-        kit.round_bush(gb, x, y, rnd.uniform(6, 11), seed=100 + i, z=z - 2.5)
+        kit.round_bush(gb if x < 1300 and (i % 3) else gb2, x, y, rnd.uniform(6, 11), seed=100 + i, z=z - 3.0, flat=0.6)
     # 3-4. the headland and its fort (job 6: one cliff with a level top the fort stands on, a stair up from a jetty to the
     # gate, in place of three even tiers of rock with the gate out of reach)
     _tc_fort(pt, st, rnd, TC_HEAD)
+    st.mark("fort", "landmark", (TC_HEAD - 160, 300, TC_HEAD_Z - 60), (TC_HEAD + 160, 360, TC_HEAD_Z + 150))   # (job 6: the HUD fit guard)
     # rocks in the sea
     gr2 = pt.g(TC["rock_dk"], outline=0.4)
     for i, (x, s_) in enumerate(((150, 1.0), (790, 0.7), (980, 1.1))):
         rock(gr2, (x, 300, TC_SEA_Z), (18 * s_, 12, 12 * s_), seed=60 + i, jag=0.25)
     pt.flush(st)
+
+
+def tc_far_paint(arr, f, depth):
+    """(job 6) Light on the cove, laid on the ground plan: the volcano's own cloud shades its lee flank and the sea
+    beyond it, two trade cumulus throw their shadows on the open sea, the low hills on the left lie in a cloud's
+    shade (they frame), while the fort's islet and the water round it stand in the sun: the hero takes the light."""
+    from world.scenes import skypaint
+    return skypaint.ground_light(arr, f, shadows=[(1300, 600, 300, 240), (160, 760, 320, 200), (780, 880, 300, 180), (-140, 520, 300, 220)],
+                                 lights=[(TC_HEAD, 340, 560, 160)], top=150, bottom=1400, shade=0x2E4A50, sun=0xFFF2D8, ks=0.32, kl=0.18,
+                                 seed=9, depth=depth)
+
+
+tc_far_paint.wants_depth = True
+
+
+def tc_mid_paint(arr, f):
+    """(job 6) The near bank's left part, under the near palm, in a cloud's shade (the near plane darker, framing)."""
+    from world.scenes import skypaint
+    return skypaint.ground_light(arr, f, shadows=[(40, 0, 640, 0)], columns=True, ks=0.2, seed=10)
 
 
 def _tc_fort(pt, st, rnd, cx):
@@ -492,17 +513,34 @@ def _tc_fort(pt, st, rnd, cx):
     gate (job 6), palms round it."""
     gr, gr2 = pt.g(TC["rock"], outline=0.4), pt.g(TC["rock_dk"], outline=0.4)
     fz = TC_HEAD_Z
-    rock(gr2, (cx, 356, TC_SEA_Z + 14), (262, 60, 40), seed=20, jag=0.12, p=2.2)          # its foot in the sea
-    rock(gr, (cx - 6, 346, fz - 58), (186, 42, 64), seed=21, jag=0.16, p=3.0)             # the cliff, its top level
-    rock(gr2, (cx - 96, 328, fz - 92), (70, 26, 52), seed=28, jag=0.2, p=2.4)             # a spur down its face
-    # (job 6) a broken skyline: rocks of their own sizes standing proud of the top at both ends, clear of the walls
+    # (job 6, the kit's roll-out) the islet as a dark basalt mass in three values: one cliff from the surf to a level top,
+    # a ledge part way up, its faces taking the sun from the left; buttresses of their own heights at both ends, where
+    # the palms stand. The pale fort on the dark rock is the scene's strongest contrast (the review's "menace").
+    basalt, basalt_dk = 0x4A4541, 0x3E3A37
+    kk = (1.22, 1.0, 0.7)
+
+    def zig(x0, x1, yf, yb, n, dj, seed):
+        """A plan (counter-clockwise from above) whose front edge steps in and out (columnar buttresses: their faces
+        turn to the sun and away from it in turn), its back edge plain."""
+        r_ = random.Random(seed)
+        front = [(x0 + (x1 - x0) * i / n + r_.uniform(-0.15, 0.15) * (x1 - x0) / n * (0 < i < n), yf + (dj * r_.uniform(0.6, 1.0) if i % 2 else 0.0))
+                 for i in range(n + 1)]
+        return front + [(x1 + 6, (yf + yb) / 2), (x1 - 10, yb), (x0 + 10, yb), (x0 - 6, (yf + yb) / 2)]
+    # the talus at its foot in the surf, then the cliff to its level top, a ledge part way up
+    rk = kit.faceted_mesa(pt, basalt_dk, zig(cx - 214, cx + 214, 292, 386, 9, 8, 201), TC_SEA_Z - 12, TC_SEA_Z + 10, inset=12, seed=21, jag=2.0, k=kk)
+    rk += kit.faceted_mesa(pt, basalt, zig(cx - 190, cx + 196, 302, 392, 13, 11, 202), TC_SEA_Z - 12, fz, inset=10, tiers=[(TC_SEA_Z + 30, 2), (fz - 40, 6)],
+                           seed=20, jag=3.0, k=kk)
+    rk += kit.faceted_mesa(pt, basalt_dk, zig(cx - 252, cx - 150, 312, 366, 5, 9, 203), TC_SEA_Z - 12, TC_SEA_Z + 60, inset=8, tiers=[(TC_SEA_Z + 20, 2)],
+                           seed=22, jag=2.5, k=kk)                                                                   # the left buttress
+    rk += kit.faceted_mesa(pt, basalt, zig(cx + 150, cx + 272, 314, 372, 5, 9, 204), TC_SEA_Z - 12, TC_SEA_Z + 52, inset=8, tiers=[(TC_SEA_Z + 18, 2)],
+                           seed=23, jag=2.5, k=kk)                                                                   # the right one, lower
+    G = kit.Ground(*{id(g): g for g in rk}.values())
+    # a broken skyline: rocks of their own sizes standing proud of the top at both ends, clear of the walls
     for k, (dx, w_, h_) in enumerate(((-176, 18, 16), (-158, 12, 24), (-142, 14, 10), (154, 16, 20), (172, 20, 13), (192, 12, 8))):
-        rock(gr if k % 2 else gr2, (cx + dx, 338, fz - 4 + h_ / 2), (w_, 18, h_ / 2 + 6), seed=140 + k, jag=0.24, p=2.6)
-    rock(gr2, (cx - 182, 338, TC_SEA_Z + 34), (66, 34, 52), seed=22, jag=0.2, p=2.6)      # a buttress on the left
-    rock(gr, (cx + 188, 344, TC_SEA_Z + 26), (84, 34, 40), seed=23, jag=0.2, p=2.6)       # a lower one on the right
+        kit.faceted_box(pt, basalt if k % 2 else basalt_dk, (cx + dx, 340, fz - 4 + h_ / 2), (w_ * 0.6, 10, h_ / 2 + 4), yaw=(k * 23) % 40 - 20, taper=0.7, k=kk)
     for i, (dx, s_) in enumerate(((-120, 1.0), (40, 0.7), (150, 0.9))):
         rock(gr2, (cx + dx, 304, TC_SEA_Z + 3), (14 * s_, 9, 9 * s_), seed=24 + i, jag=0.25)   # blocks fallen from it
-    G = kit.Ground(gr, gr2)
+
     # the surf breaking at its foot, a sea cave at the waterline, joints down the cliff's face
     gfo = pt.g(TC["foam"], outline=0.0, highlight=False)
     x = cx - 262.0
@@ -518,15 +556,16 @@ def _tc_fort(pt, st, rnd, cx):
              296.6, 1.4)
     # the face (job 6): bedding planes as broken darker bands across it, vertical joints, ledges with growth, and the rock
     # wet and dark where the surf meets it
-    gj0 = pt.g(mixc(TC["rock_dk"], TC["dark"], 0.35), outline=0.0, highlight=False)
-    for (jx_, z0, L) in ((cx - 150, fz - 16, 40), (cx - 104, fz - 30, 46), (cx + 2, fz - 12, 34), (cx + 70, fz - 22, 50), (cx + 118, fz - 10, 30)):
-        gj0.capsule((jx_, 303.4, z0), (jx_ + rnd.uniform(-3, 3), 303.4, z0 - L), 0.9, 0.6)
-    gbd = pt.g(mixc(TC["rock_dk"], TC["rock"], 0.4), outline=0.0, highlight=False)
+    # (the roll-out: the basalt's columns are its joints now; the drawn bedding planes and joints read as dashes on them.
+    # The generator still takes their draws, so what is placed after keeps its place.)
+    for _ in range(5):
+        rnd.uniform(-3, 3)
     for zb_ in (fz - 34, fz - 66, fz - 92):
         x_ = cx - 180 + rnd.uniform(0, 20)
         while x_ < cx + 170:
             L_ = rnd.uniform(26, 70)
-            gbd.capsule((x_, 303.0, zb_ + rnd.uniform(-2, 2)), (x_ + L_, 303.0, zb_ + rnd.uniform(-2, 2)), 1.6, 1.3)
+            rnd.uniform(-2, 2)
+            rnd.uniform(-2, 2)
             x_ += L_ + rnd.uniform(6, 24)
     gwet = pt.g(mixc(TC["rock_dk"], TC["dark"], 0.55), finish="gloss", outline=0.0)
     gwet.blob((cx, 300.5, TC_SEA_Z + 4), (250, 6, 5), p=4.0, cuts=2)
@@ -548,7 +587,7 @@ def _tc_fort(pt, st, rnd, cx):
     # 4. the fort: bastion walls with embrasures, corner sentry turrets, a broken watchtower, creepers down the walls
     gf, gf2 = pt.g(TC["fort"], outline=0.5), pt.g(TC["fort_dk"], outline=0.5)
     gd = pt.g(TC["dark"], outline=0.0, highlight=False)
-    box(gf, (cx, 332, fz + 24), (130, 14, 30), p=5, cuts=2, taper=(1.08, 1.0))
+    kit.faceted_box(pt, TC["fort"], (cx, 332, fz + 24), (130, 14, 30), taper=0.97, outline=0.5)
     box(gf2, (cx, 316.8, fz + 50), (126, 1.6, 3), p=4, cuts=1)
     box(gf2, (cx, 316.6, fz + 2), (128, 1.6, 4), p=4, cuts=1)
     pts = [(cx - 14, fz - 4), (cx + 14, fz - 4), (cx + 14, fz + 14)] + [(cx + 14 * math.cos(math.pi * k / 8), fz + 14 + 12 * math.sin(math.pi * k / 8))
@@ -557,12 +596,12 @@ def _tc_fort(pt, st, rnd, cx):
     for k in range(8):
         box(gd, (cx - 96 + k * 28, 317.4, fz + 30), (5.4, 0.6, 6.4), p=4, cuts=1)
     for x in (cx - 134, cx + 134):
-        box(gf2, (x, 322, fz + 26), (24, 26, 34), p=9, cuts=2, rot=(0, 0, 45), taper=(1.1, 1.0))   # (job 6: crisp masonry)
+        kit.faceted_box(pt, TC["fort_dk"], (x, 322, fz + 26), (24, 26, 34), yaw=45, taper=0.92, outline=0.5)   # (job 6: crisp masonry, lit and shaded faces)
         cyl(gf, (x, 300, fz + 58), (x, 300, fz + 76), 7.6, bevel=0.6, segs=14)
         gf.lathe([(0.01, 0), (9.4, 0), (0.01, 10)], (x, 300, fz + 76), (x, 300, fz + 86), segs=14)
         box(gd, (x, 292, fz + 66), (2.0, 0.6, 4.2), p=4, cuts=1)
     # the watchtower, its top broken
-    box(gf, (cx + 28, 352, fz + 66), (22, 18, 46), p=5, cuts=2)
+    kit.faceted_box(pt, TC["fort"], (cx + 28, 352, fz + 66), (22, 18, 46), taper=0.96, outline=0.5)
     for dx, h in ((-16, 11), (-4, 5), (9, 14), (17, 7)):
         box(gf2, (cx + 28 + dx, 352, fz + 112 + h / 2), (5, 18, h / 2), p=5, cuts=1)
     box(gd, (cx + 28, 333.4, fz + 74), (5, 0.6, 9), p=4, cuts=1)
@@ -587,7 +626,10 @@ def _tc_fort(pt, st, rnd, cx):
         gwd.capsule((jx + dx, 277, TC_SEA_Z - 6), (jx + dx, 277, TC_SEA_Z + 11), 1.6)
     pt.g(TC["rope"], outline=0.3).capsule((jx + 44, 277, TC_SEA_Z + 9), (jx + 70, 300, TC_SEA_Z + 2), 0.5)   # a line out toward the sloop
     x0, z0, x1, z1 = jx - 26, TC_SEA_Z + 3.0, cx + 26, fz - 2.0
-    gf2.slab([(x0 + 4, TC_SEA_Z - 4), (x1 - 6, TC_SEA_Z - 4), (x1 - 6, z1), (x1, z1), (x0, z0)], 300, 12)
+    # (job 6, the roll-out: a full triangle of masonry down to the sea read as a ramp) the flight on a narrow band of
+    # masonry along the cliff's face, a parapet on its outer edge
+    gf2.slab([(x0, z0 - 7), (x1, z1 - 7), (x1, z1), (x0, z0)], 300, 10)
+    pt.g(TC["fort_dk"], outline=0.3).capsule((x0, 293.6, z0 + 3.0), (x1, 293.6, z1 + 3.0), 0.9)
     n = 18
     for i in range(n + 1):
         t = i / n
@@ -702,6 +744,11 @@ def tc_mid(st, P):
                                          wy - 28, 0.8)
     gr_ = pt.g(TC["rope"], outline=0.2)
     gr_.capsule((wx - 34, wy - 20, wz + 96), (wx - 98, wy - 30, wz + 4), 0.6)                  # a stay trailing to the sand
+    # (job 6: the HUD fit guard) the near pieces composed beside the fort
+    for (name, lo, hi) in (("near palm", (-120, 40, 40), (160, 60, 290)), ("swaying palm", (TC_PALMS[0][0] - 76, 66, 40), (TC_PALMS[0][0] + 50, 86, 240)),
+                           ("wreck", (800, 66, 40), (1100, 110, 160)), ("palms R", (1040, 74, 40), (1210, 94, 230)),
+                           ("outcrop palm", (1350, 40, 40), (1480, 70, 250))):
+        st.mark(name, "near", lo, hi)
     pt.flush(st)
 
 
@@ -1662,8 +1709,11 @@ SCENES = {
                      look={"far": (0.11, 0.04, 0.1)}),
     "treasure_cove": Scene("gunpowder", "treasure_cove", TC_PAL, tc_far, tc_mid, back=tc_back, sky=TC_SKY, props=tc_props,
                            hints={"celestial": "keep", "weather": "ground", "skyGrade": 0.55}, ground="earth",
-                           # job 5: less haze on the far strip (the fort's stone and the jungle keep their colour)
-                           look={"far": (0.12, 0.05, 0.12)}),
+                           # job 6, the value ladder: the far strip lighter and cooler toward the horizon (the islands, the
+                           # far sea), clear at its front (the fort's islet); the near strip at full value; the sky and the
+                           # light on the sea and the land painted
+                           look={"back": (0.25, 0.3, 0.4), "far": (0.12, 0.34, 0.04), "mid": (0.02, 0.0, 0.0)},
+                           paint={"back": skies.cove, "far": tc_far_paint, "mid": tc_mid_paint}),
     "windmill_polder": Scene("gunpowder", "windmill_polder", WP_PAL, wp_far, wp_mid, back=wp_back, sky=WP_SKY, props=wp_props,
                              hints={"celestial": "keep", "weather": "ground", "skyGrade": 0.5}, ground="earth",
                              # job 6, the value ladder: the far strip lighter and cooler toward its horizon and clearer at its

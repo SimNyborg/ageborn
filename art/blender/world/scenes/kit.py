@@ -2144,14 +2144,98 @@ def faceted(P, color, verts, faces, matrix=None, outline=0.4, k=(1.1, 1.0, 0.8),
         side = n.x * sun_x
         val = k[0] if side > 0.25 else k[2] if side < -0.25 else k[1]
         groups.setdefault(val, []).append(f)
+    used = []
     for val, fs in groups.items():
         c = color if val == 1.0 else (_shade(color, val) if val < 1.0 else _lift(color, val - 1.0))
-        P.g(c, outline=outline, finish=finish)._add([tuple(v) for v in verts], fs, m, smooth=False)
+        g = P.g(c, outline=outline, finish=finish)
+        g._add([tuple(v) for v in verts], fs, m, smooth=False)
+        used.append(g)
+    return used
 
 
 def _lift(c, t):
     r, g, b = (c >> 16) & 255, (c >> 8) & 255, c & 255
     return (int(r + (255 - r) * t) << 16) | (int(g + (255 - g) * t) << 8) | int(b + (255 - b) * t)
+
+
+def faceted_box(P, color, center, half, yaw=0.0, taper=1.0, outline=0.4, k=(1.1, 1.0, 0.8)):
+    """(job 6) A box in three values (`faceted`): the face turned to the sun lit, the camera face mid, the far side
+    dark; crisp edges (masonry, a bastion, a wall block). `taper` < 1 narrows its top (a battered wall)."""
+    from mathutils import Matrix
+    hx, hy, hz = half
+    t = taper
+    verts = [(-hx, -hy, -hz), (hx, -hy, -hz), (hx, hy, -hz), (-hx, hy, -hz),
+             (-hx * t, -hy * t, hz), (hx * t, -hy * t, hz), (hx * t, hy * t, hz), (-hx * t, hy * t, hz)]
+    faces = [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7], [4, 5, 6, 7], [3, 2, 1, 0]]
+    m = Matrix.Translation(center) @ Matrix.Rotation(math.radians(yaw), 4, "Z")
+    return faceted(P, color, verts, faces, m, outline=outline, k=k)
+
+
+def faceted_mesa(P, color, plan, z0, z1, inset=0.0, tiers=(), outline=0.4, k=(1.12, 1.0, 0.76), seed=0, jag=0.0):
+    """(job 6) A rock mass in three values: the polygon `plan` [(x, y), ...] (counter-clockwise seen from above)
+    extruded from z0 to z1, its top drawn in by `inset` (the cliff's batter), with `tiers` [(z, inset)] as ledges part
+    way up; `jag` jitters the ring points (a broken face, not a machined prism). Its faces take the light by where they
+    turn: a cliff's sunward faces lit, the faces to the camera mid, the far ones dark (angular planes, strata and joints
+    are drawn over it by the caller)."""
+    rnd = random.Random(seed)
+    n = len(plan)
+    cx = sum(p[0] for p in plan) / n
+    cy = sum(p[1] for p in plan) / n
+    rings = [(z0, 0.0)] + list(tiers) + [(z1, inset)]
+    verts = []
+    for (z, ins) in rings:
+        for (x, y) in plan:
+            dx, dy = x - cx, y - cy
+            L = math.hypot(dx, dy) or 1.0
+            s = max(0.05, 1.0 - ins / L)
+            j = (rnd.uniform(-jag, jag), rnd.uniform(-jag, jag) * 0.5) if jag and 0 < z - z0 < z1 - z0 else (0.0, 0.0)
+            verts.append((cx + dx * s + j[0], cy + dy * s + j[1], z))
+    faces = []
+    for r in range(len(rings) - 1):
+        for i in range(n):
+            a, b = r * n + i, r * n + (i + 1) % n
+            faces.append([a, b, b + n, a + n])
+    top = len(rings) - 1
+    faces.append([top * n + i for i in range(n)])
+    return faceted(P, color, verts, faces, None, outline=outline, k=k)
+
+
+def faceted_island(P, color, x, y, z0, rx, ry, h, ridges=5, seed=0, rings=7, segs=18, crater=0.0, lean=0.0, outline=0.3, k=(1.12, 1.0, 0.78)):
+    """(job 6) A volcanic island or a wooded hill as one faceted cone in three values: `segs` radial facets on `rings`
+    height bands, a concave profile (steep near the summit, spreading to the shore), `ridges` spurs running down its
+    flanks (alternate facets pushed out, so sunward spurs catch the light and the gullies between them fall into
+    shade), the summit offset by `lean` x h downwind, an optional `crater` rim. Its foot goes under z0 (the sea or the
+    plain cuts the shoreline). Returns its geometry groups (a `Ground` over them stands things on its surface)."""
+    rnd = random.Random(seed)
+    ph = rnd.uniform(0, 2 * math.pi)
+    amp = [rnd.uniform(0.75, 1.25) for _ in range(segs)]
+    top_x = x + lean * h
+
+    def rad(a, t):
+        spur = 1.0 + 0.16 * math.cos(ridges * a + ph) * (1.0 - t) * amp[int((a % (2 * math.pi)) / (2 * math.pi) * segs) % segs]
+        return (1.0 - t) ** 1.35 * spur
+
+    verts = []
+    ts = [i / rings for i in range(rings)] + [0.97]
+    for i, t in enumerate(ts):
+        zz = z0 - 8.0 + (h + 8.0) * t if i else z0 - 10.0
+        for s in range(segs):
+            a = 2 * math.pi * s / segs
+            r_ = rad(a, t) * (1.0 + 0.06 * rnd.uniform(-1, 1) * (0 < i < rings))
+            cxx = x + (top_x - x) * t
+            verts.append((cxx + math.cos(a) * rx * r_ * (1.12 if i == 0 else 1.0), y + math.sin(a) * ry * r_ * (1.12 if i == 0 else 1.0), zz))
+    apex = len(verts)
+    verts.append((top_x, y, z0 + h * (1.0 - crater * 0.15)))
+    faces = []
+    nb = len(ts)
+    for i in range(nb - 1):
+        for s in range(segs):
+            a, b = i * segs + s, i * segs + (s + 1) % segs
+            faces.append([a, b, b + segs, a + segs])
+    last = (nb - 1) * segs
+    for s in range(segs):
+        faces.append([last + s, last + (s + 1) % segs, apex])
+    return faceted(P, color, verts, faces, None, outline=outline, k=k)
 
 
 def pyramid3(P, color, x, y, z, s, rh, oh=1.2, yaw=0.0, outline=0.4, courses=0, course_color=None):
