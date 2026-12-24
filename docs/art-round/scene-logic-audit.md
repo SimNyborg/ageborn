@@ -267,7 +267,7 @@ A real nebula (#3) would give this scene a sky of its own. Remove the cloud panc
 
 ## Industrial
 
-S1: 1. S2: 11. Lite: none structural (only Iron Valley's narrowboat drops).
+S1: 1. S2: 10. Lite: none structural (only Iron Valley's narrowboat drops).
 
 The age reads as a believable place: a viaduct with a train, a cotton mill, chimneys, a gorge, airship hangars. Its
 one S1 is the kit's rhombus roof stretched over a 156 lu brick works, which comes out as a dark blade sliding off
@@ -333,7 +333,7 @@ nose-on airship is the same.
 
 ## Gunpowder (Age of Muskets)
 
-S1: 3. S2: 6. Nits: 3. Lite: 2 (the polder's landmark mill loses its sails, the drawbridge its leaf).
+S1: 3. S2: 3. Nits: 3. Lite: 2 (the polder's landmark mill loses its sails, the drawbridge its leaf).
 
 Treasure Cove carries most of it: the pirates' fort stands on a stack of rock pancakes and a rope bridge joins two
 sea stacks that stand on the sand. On the Star Fort Coast the frigates' sprite lanes run across the island, so a
