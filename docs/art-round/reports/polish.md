@@ -47,9 +47,10 @@ Brief: `docs/art-round/polish-1.md`; shared rules: `docs/art-round/COMMON.md`. T
   REVIEW job 8's two S2s and its plain nits (section 12). The before tree `S/polish/before8` on 8207, the worktree on
   8206, the production build `S/polish/dist8` on 8208 for ui-budget and, from this job on, hud.spec (the before
   tree's build `S/polish/dist8-before` on 8207 for the U10 A/B). **Job 8 done 16:15 UTC**; servers stopped by PID.
-- **Job 9** (2026-12-23, from about 22:10 UTC; `orch-check` 113930a, round 8, a fast-forward): REVIEW job 10's S2,
+- **Job 9** (2026-12-23, from 22:26 UTC; `orch-check` 113930a, round 8, a fast-forward): REVIEW job 10's S2,
   the tray's names in every deck at 844 x 390 (section 13). The worktree on 8206 for the trays, the production build
-  `S/polish/dist9` on 8208 for ui-budget and hud.spec; scratch `S/polish/j9/`, shots `S/polish/shots9/`.
+  `S/polish/dist9` on 8208 for ui-budget and hud.spec; scratch `S/polish/j9/`, shots `S/polish/shots9/`. **Job 9
+  done 00:15 UTC (2026-12-24)**; servers stopped by PID. Open: the lead's choice for notched iPhones (section 13).
 
 ## 1. Fonts (T-U1)
 
@@ -948,6 +949,17 @@ room for the cards on such trays.
   this build and twice on the before build (a573489) in turns at a load of 19-23 (clicked in 1.4-3.8 s at frames of
   30-167 ms): a load flake, not this job's. So 21/21.
 
+- **Job 9** (through `heavy.sh`, at a machine load of 30-50 on 4 cores from the other tracks): `npm run typecheck`
+  and `npm run lint` (the whole tree) pass on 36bfe60; `tests/integrity`, `src/visuals/test`, `src/ui/hud`,
+  `src/ui/components`, `src/i18n` and `src/content` with `--testTimeout=120000`: 120 files, 5,241 passed and 1 skipped
+  (23:28-23:43 UTC). **ui-budget** (the whole spec, Chromium, 2 workers and a 120 s test timeout, against job 9's
+  production build `S/polish/dist9` served under `/ageborn/`, 23:12-00:00 UTC): 276 passed; 4 hit the spec's own 30 s
+  wait for the app's root at a load of 40-50 (Room joined and the Album at 844 x 390 and 844 x 340, while the kernel
+  killed a process for memory), and those two pages pass at all four sizes alone (one worker, 8 passed), so
+  **280/280**, no clip, no backlog note. **hud.spec** (Chromium, one worker, the same build, 00:00-00:06 UTC): **21
+  passed**, among them the tightest tray's new name checks at 667 x 375, 800 x 360, 844 x 340, 844 x 390 and
+  1280 x 720.
+
 ## Commits
 
 - cc4b847 battle numbers in the display face, drawn once the face is in (SIG-VIEW's `numbers.ts`: the font line and a
@@ -998,3 +1010,7 @@ room for the cards on such trays.
   slate; 18ce7e7 the new names in the content's comments; 9a9273c the age strip keeps "Gunpowder" whole; f968ee2,
   a8d94e9 and 445b11c the decisions entry and the report; the commit carrying this version of the report: the e2e
   results.
+- (job 9, on `orch-check` 113930a, a fast-forward) 4125cc5 the seven short tray names, the copy guide's tray rule and
+  `tools/fonts/face_metrics.py`; 089a2f6 the tray-name test, its face metrics and hud.spec's name checks (HUD's
+  files); 36bfe60 the decisions entry and the report; 0ae77cb the trays, the boards and the notched-iPhone finding;
+  abfda24 the short-name rule's wording; the commit carrying this version of the report: the checks.
