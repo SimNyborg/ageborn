@@ -4455,3 +4455,19 @@ approved:
 - the horizon's streak clouds are pills;
 - cloud C's dark belly sits behind the phone HUD's right-hand cluster;
 - the freshly cut pollards read as pale whisk brooms at 1x.
+
+**Iteration 4 (world-d 4bd6219, 331b021): both must-fixes verified, and the polder is done.**
+- **Shadows.** The cloud shadows are now laid on the ground plan from the strip's position pass. The molengang's mills
+  and the church are lit from foot to top, while the field bands behind them stay in shade (`iter/it4/nits_zoom.png`,
+  WORLD-D's `boards/wpi4_shadow_*`).
+- **City Siege.**
+  - The wooden horse now stands in the camp on the mid strip, the same strip as the ram's shed, so the fit cannot
+    slide one behind the other.
+  - The guard (`backdropFit.test.ts`): tagged landmarks and near pieces (`Stage.mark`, layers.json `marks`), at most
+    12% cover, both phone sizes at the left-base, mid-lane and right-base pans. The old Siege is kept as a failing
+    case.
+  - Only tagged pieces are guarded, so each rolled-out scene needs its tags.
+- **The polder's nits are fixed.** The streaks are frayed lenses, cloud C is lighter with its belly under the bar on a
+  phone, the far willows are leafy fans, and the cut pollards are bare knobs.
+- **The roll-out has started** (Treasure Cove and Iron Valley first). I judge each scene against the polder's bar and
+  the audit's S1/S2 list for that scene.
