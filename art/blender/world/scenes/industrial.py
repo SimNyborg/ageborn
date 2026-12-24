@@ -1386,13 +1386,16 @@ ZD = dict(
     glass=0x8E9C9E, grass=0x86906A, grass_dk=0x70795A, cinder=0x8A8478, hill=0x8E9478, wood=0x6E5A48, wood_dk=0x584838, dark=0x34363A,
     roof=0x6A6E74, tank=0xB8B4A8, lamp=0x4A4C50, cream=0xD8D0BE,
 )
+# (item 56, review round 0 #1: no bare sun disc) (item 56 review round 1 #5: the runtime's row of round puffs gave way to
+# a painted sky, `zd_sky`)
 ZD_SKY = {"top": "#7EA6C8", "bottom": "#E6E8E2", "horizon": "#EEF0EA", "cloudTint": "#FAFBF8", "celestial": "none",
-          "clouds": 1.0, "smog": 0.1}   # (item 56, review round 0 #1: no bare sun disc)
+          "clouds": 0.0, "smog": 0.1}
 ZD_FAR_E = math.radians(8.0)
 ZD_MID_E = math.radians(12.0)
 ZD_FIELD_Z = 40.0
 ZD_MAST = (690.0, 460.0, 176.0)       # the mooring mast (far): x, y, height
 ZD_DRIFT_Y = -300.0                   # the drifting airship's height (far, screen lu)
+ZD_HERO = 2.7                         # the moored airship's size (item 56 review round 1 #1: the biggest ship in the frame)
 
 
 def zd_back(st, P):
@@ -1403,12 +1406,19 @@ def zd_back(st, P):
     for x, rx, h, seed in ((-180, 220, 190, 1), (160, 200, 170, 2), (480, 200, 150, 3), (1180, 240, 186, 4), (1450, 170, 170, 5), (740, 110, 110, 6)):
         kit.hill(g if seed % 2 else g2, x, 1500, -40, rx, 70, h, seed=seed, jag=0.04, p=2.4)
     gt = pt.g(hz(ZD["brick_dk"], 0.44), outline=0.0)
+    gtw = pt.g(hz(ZD["cream"], 0.4), outline=0.0)
+    gro, gro2 = pt.g(hz(ZD["roof"], 0.4), outline=0.0), pt.g(hz(ZD["brick_dk"], 0.34), outline=0.0)
     rnd = random.Random(5)
     for k in range(16):
         x = 1050 + k * 26 + rnd.uniform(-6, 6)
         if k in (5, 6, 11):         # job 5: the town in three clusters, not one even row
             continue
-        box(gt, (x, 1440, 120 + 6), (9, 6, rnd.uniform(6, 12)), p=8, cuts=1)
+        # (item 56 review round 1 nit: a row of pale cubes with stick chimneys) houses of their own widths and heights,
+        # brick or limewashed, under slate or tile gables, some turned end on
+        w, h = rnd.uniform(7, 12), rnd.uniform(6, 11)
+        yy = 1440 + rnd.uniform(-8, 8)
+        box(gt if k % 3 else gtw, (x, yy, 120 + h / 2), (w, 6, h / 2 + 0.5), p=8, cuts=1)
+        kit.gable_roof(gro if k % 2 else gro2, x, yy, 120 + h, w * 2 + 1.5, 13, rnd.uniform(4, 7), oh=0.6, along_x=(k % 4 != 1))
     cyl(gt, (1200, 1440, 120), (1200, 1440, 150), 4.0, 3.6, bevel=0.3, segs=8)
     gt.lathe([(0.01, 0), (4.4, 0), (0.3, 22), (0.01, 23)], (1200, 1440, 150), (1200, 1440, 173), segs=8)
     for x in (1100, 1230, 1330):
@@ -1444,29 +1454,25 @@ def zd_far(st, P):
     pt = Parts()
     rnd = random.Random(139)
     fz = ZD_FIELD_Z
-    # 1. the airfield: grass in long mown bands, a cinder track
+    # 1. the airfield (item 56 review round 1 #3: the works on its far edge lost their feet in the haze): one level sheet
+    #    of grass in long mown bands out to y 800, so every building on it stands on the ground; a cinder track
     g, g2 = pt.g(ZD["grass"], outline=0.0), pt.g(ZD["grass_dk"], outline=0.0)
-    for i in range(12):
-        x = -300 + i * 160 + rnd.uniform(-20, 20)
-        kit.hill(g if i % 2 else g2, x, 640, -10, rnd.uniform(150, 190), 110, fz + 14 + rnd.uniform(-2, 2), seed=10 + i, jag=0.02, p=3.0)
-    for i in range(14):
-        x = -300 + i * 130 + rnd.uniform(-20, 20)
-        kit.hill(g2 if i % 2 else g, x, 360, -10, rnd.uniform(110, 150), 90, fz + 2 + rnd.uniform(-1, 1), seed=40 + i, jag=0.02, p=3.0)
+    for i in range(26):
+        rnd.uniform(0, 1)                                # (the draws the field's mounds took, so what follows keeps its place)
+    kit.terrain_split([g, g2], -320, 1520, 300, 800, lambda x, y: fz + 1.2 * math.sin(x / 170.0) + 0.8 * math.sin(y / 60.0 + x / 300.0) - max(0.0, 330 - y) * 0.6,
+                      lambda x, y: 1 if math.sin(x / 46.0 + y / 260.0) > 0.0 else 0, step_x=10.0, step_y=10.0, skirt=60.0)
     box(pt.g(ZD["cinder"], outline=0.0), (600, 420, fz + 1.2), (1100, 6, 0.8), p=6, cuts=1)
-    # 2. the two great hangars (left), an airship's nose showing in the first one's door
-    lamps = [_vault_hangar(pt, st, 40, 540, fz, 190, 140, 320), _vault_hangar(pt, st, 290, 580, fz, 170, 126, 300)]
+    # 2. the two great hangars (left), hazed a step back (item 56 review round 1 #1, #2): of their own spans; the first's
+    #    doors half open with a ship's bow coming out nose first, the rest of her still in the hall; the second's doors
+    #    almost shut, so only one mouth is a black hole
+    lamps = [_zd_hangar(pt, P, 40, 540, fz, 196, 142, 320, door=0.62), _zd_hangar(pt, P, 300, 590, fz, 150, 110, 270, door=0.16)]
     # (item 56 #3: the nose seen head-on read as a fan or a clock) an airship being walked out of the first hangar, turned
     # toward the field so its bow and flank show in three-quarter view; the rest of it is still in the dark hall
-    fauna.airship(size=2.0)(_ZdYaw(kit.StaticRig(pt, (-4, 528, fz + 44)), -30.0))
+    # (item 56 review round 1 #2) centred in the half-open doors, her stern still in the hall behind the door plane
+    fauna.airship(size=1.7)(_ZdYaw(kit.StaticRig(pt, (44, 552, fz + 40)), -30.0))
     gcr_ = pt.g(ZD["dark"], outline=0.0)
-    for k, (dx, dy) in enumerate(((40, 486), (70, 478), (14, 494))):   # the handling lines down to the crew's winches
-        gcr_.capsule((dx, dy + 6, fz + 30), (dx + 10 + k * 4, dy - 14, fz), 0.3)
-    # a great airship on the field before the hangars, held low by its ground lines
-    fauna.airship(size=2.2)(kit.StaticRig(pt, (330, 430, fz + 50)))
-    gln = pt.g(ZD["dark"], outline=0.0)
-    for k in range(6):
-        x = 260 + k * 30
-        gln.capsule((x, 424, fz), (x + 8, 428, fz + 30), 0.3)
+    for k, (dx, dy) in enumerate(((84, 528), (66, 536), (100, 522))):   # the handling lines down to the crew's winches
+        gcr_.capsule((dx, dy, fz + 22), (dx + 12 + k * 4, dy - 30, fz), 0.3)
     # 3. the mooring mast (the signature): a tall lattice tower with its cone head and platform (the moored
     # airship sways at it: a prop), a winch house at its foot
     mx, my, mh = ZD_MAST
@@ -1477,6 +1483,21 @@ def zd_far(st, P):
     box(pt.g(ZD["brick"], outline=0.4), (mx + 22, my + 4, fz + 8), (12, 10, 8), p=8, cuts=1)
     kit.gable_roof(pt.g(ZD["roof"], outline=0.3), mx + 22, my + 4, fz + 16, 26, 22, 8)
     st.light((mx, my - 6, fz + mh - 4), 4)
+    # (item 56 review round 1 #1) the handling party under the hero: lines from her belly down to knots of men on the
+    # field, a winch lorry at the mast's foot
+    s_ = ZD_HERO
+    belly = fz + mh - 6 - 13 * s_
+    gcrew, ghead = pt.g(ZD["dark"], outline=0.0, highlight=False), pt.g(0xC8B8A0, outline=0.0, highlight=False)
+    for k, (bx, gx) in enumerate(((mx - 52, mx - 64), (mx - 98, mx - 118), (mx - 146, mx - 160))):
+        gcrew.capsule((bx, my - 6, belly + 2), (gx, my - 40, fz + 5), 0.35)
+        for q in range(4 if k != 1 else 5):
+            px_ = gx - 4 + q * 3.4 + rnd.uniform(-0.6, 0.6)
+            py_ = my - 42 + rnd.uniform(-2, 2)
+            lean = 0.8
+            gcrew.capsule((px_, py_, fz + 0.5), (px_ + lean, py_, fz + 4.4), 0.9, 0.8)
+            ghead.sphere((px_ + lean, py_ - 0.3, fz + 5.6), 0.8, cuts=1)
+    box(pt.g(ZD["brick_dk"], outline=0.3), (mx - 30, my - 30, fz + 4), (6, 4, 4), p=6, cuts=1)
+    cyl(pt.g(ZD["iron"], outline=0.3), (mx - 40, my - 34, fz + 4), (mx - 40, my - 26, fz + 4), 3.0, bevel=0.3, segs=10)
     # a stub mast farther out on the field with a smaller airship moored nose-on to it (static; job 5: a squat tripod on its
     # rail bogie, not a second lattice tower)
     m2x, m2y, m2h = 1010.0, 520.0, 74.0
@@ -1486,7 +1507,8 @@ def zd_far(st, P):
         gi.capsule((m2x - 18 * (1 - t), m2y - 8 * (1 - t), fz + 6 + (m2h - 10) * t), (m2x + 18 * (1 - t), m2y - 8 * (1 - t), fz + 6 + (m2h - 10) * t), 0.8)
     box(pt.g(ZD["iron"], finish="metal", outline=0.4), (m2x, m2y, fz + 3), (24, 12, 3), p=6, cuts=1)
     cyl(pt.g(ZD["iron"], outline=0.4), (m2x, m2y, fz + m2h - 5), (m2x, m2y, fz + m2h - 1), 6, bevel=0.4, segs=12)
-    fauna.airship(size=1.25, envelope="#D2CABA")(kit.StaticRig(pt, (m2x - 50, m2y - 2, fz + m2h - 6)))
+    # (item 56 review round 1 #2: four of one airship) a small non-rigid at it, a silvered gas bag of its own shape
+    _zd_blimp(0.95)(kit.StaticRig(pt, (m2x - 30, m2y - 2, fz + m2h - 6)))
     st.light((m2x, m2y - 5, fz + m2h - 3), 3)
     # the works along the field's far edge (job 5: a saw-tooth shed, a row of poplars, the envelope works with a water tank
     # on its roof and a low store, in place of nine of one block)
@@ -1507,18 +1529,12 @@ def zd_far(st, P):
     gpp = pt.g(mixc(ZD["grass_dk"], ZD["hill"], 0.15), outline=0.2)
     for k, (x, h) in enumerate(((888, 46), (900, 54), (913, 50), (927, 58), (940, 44))):
         gpp.blob((x, 734, fz + h * 0.5), (4.6, 4.0, h * 0.5), p=2.0, cuts=3)
-    box(gws, (1010, 716, fz + 20), (40, 18, 20), p=8, cuts=1)
-    kit.gable_roof(gws2, 1010, 716, fz + 40, 82, 38, 12)
-    gwt_ = pt.g(mixc(ZD["iron"], ZD["hill"], 0.2), outline=0.3)
-    for dx in (-6, 6):
-        gwt_.capsule((1030 + dx, 712, fz + 46), (1030 + dx, 712, fz + 58), 0.7)
-    cyl(gwt_, (1030, 712, fz + 58), (1030, 712, fz + 70), 9, bevel=0.6, segs=14)
-    box(gws, (1110, 726, fz + 8), (30, 14, 8), p=8, cuts=1)
-    box(gws2, (1110, 726, fz + 16.6), (31, 15, 0.8), p=6, cuts=1)
+    # (item 56 review round 1 #3: the envelope works and its store, far right behind the tripod, lost their feet in the
+    # haze and read as two brown blocks floating; the field ends there in grass and poplars)
     # 4. gas holders between the hangars and the mast (the gas works that fill the airships), a rail siding
     # with tank wagons in front of them, a boiler house with its chimney far right, huts
     for (x, y, r, h, f) in ((468, 640, 44, 96, 0.72), (574, 664, 36, 80, 0.5)):
-        _gas_holder_zd(pt, x, y, fz, r, h, f)
+        _zd_gas_holder(pt, P, x, y, fz, r, h, f)
     grl, gwg, gwg2 = pt.g(ZD["iron_dk"], outline=0.0), pt.g(ZD["tank"], finish="metal", outline=0.4), pt.g(ZD["iron_dk"], outline=0.3)
     for dy in (-3, 3):
         grl.capsule((360, 486 + dy, fz + 0.6), (660, 486 + dy, fz + 0.6), 0.5)
@@ -1554,6 +1570,137 @@ def zd_far(st, P):
     pt.flush(st)
 
 
+def _zd_hangar(pt, P, x, y, z, span, h, L, door=0.5):
+    """(item 56 review round 1 #1, #2) A great airship hangar (Zeppelin Docks' copy of `_vault_hangar`, hazed a step
+    toward the sky so the field's hero stands in front of it): a parabolic barrel vault of iron-framed sheeting `L` deep,
+    brick end walls, iron ribs, a glazed band along its crown; in the front arch two leaves of sliding doors open to
+    `door` (a share of the arch's width), the dark hall between them. Returns the door's lamp point."""
+    hz = lambda c, t=0.2: mixc(c, P["skyBottom"], t)  # noqa: E731
+    gr, gr2 = pt.g(hz(ZD["roof"]), finish="metal", outline=0.5), pt.g(hz(ZD["iron_dk"]), outline=0.3)
+    gb, gd = pt.g(hz(ZD["brick"]), outline=0.5), pt.g(hz(ZD["dark"], 0.12), outline=0.0, highlight=False)
+    gdr, gdl = pt.g(hz(mixc(ZD["roof"], ZD["cream"], 0.25)), finish="metal", outline=0.4), pt.g(hz(ZD["iron_dk"]), outline=0.0, highlight=False)
+    prof = [(x + span / 2 * math.cos(math.pi * k / 18), z + h * math.sin(math.pi * k / 18) ** 0.8) for k in range(19)]
+    gr.slab(prof, y + L / 2, L)
+    for k in range(7):
+        yy = y + 4 + k * (L - 8) / 6
+        pts = [(x + (span / 2 + 0.8) * math.cos(math.pi * j / 18), z + (h + 0.8) * math.sin(math.pi * j / 18) ** 0.8) for j in range(19)]
+        for (ax, az), (bx, bz) in zip(pts, pts[1:]):
+            gr2.capsule((ax, yy, az), (bx, yy, bz), 0.9)
+    pt.g(hz(ZD["glass"]), finish="gloss", outline=0.2).blob((x, y + L / 2, z + h + 0.4), (span * 0.12, L / 2 - 2, 2.0), p=4, cuts=2)
+    ring = [(x + (span / 2 + 3) * math.cos(math.pi * k / 18), z + (h + 3) * math.sin(math.pi * k / 18) ** 0.8) for k in range(19)]
+    ring += [(x + span / 2 * math.cos(math.pi * k / 18), z + h * math.sin(math.pi * k / 18) ** 0.8) for k in range(18, -1, -1)]
+    gb.slab(ring, y - 1.2, 3.0)
+    arch = lambda xx: z + h * 0.9 * max(0.0, 1.0 - (2.0 * (xx - x) / (span * 0.86)) ** 2) ** 0.4  # noqa: E731
+    gd.slab([(x + span * 0.43 * math.cos(math.pi * k / 18), z + h * 0.9 * math.sin(math.pi * k / 18) ** 0.8) for k in range(19)], y - 1.6, 1.2)
+    half = span * 0.43
+    o = half * door                                      # the opening's half width
+    for sgn in (-1, 1):                                  # the door leaves, slid back to the opening's sides
+        x0, x1 = (x + sgn * o, x + sgn * half)
+        xa, xb = min(x0, x1), max(x0, x1)
+        n = 6
+        pts = [(xa + (xb - xa) * i / n, arch(xa + (xb - xa) * i / n)) for i in range(n + 1)]
+        gdr.slab([(xa, z), (xb, z)] + pts[::-1], y - 2.6, 1.0)
+        for i in range(1, 4):                            # the leaves' panel joints
+            xx = xa + (xb - xa) * i / 4
+            gdl.slab([(xx - 0.4, z), (xx + 0.4, z), (xx + 0.4, arch(xx) - 1), (xx - 0.4, arch(xx) - 1)], y - 3.3, 0.3)
+    box(gb, (x - span / 2 - 4, y + 2, z + 8), (5, 6, 8), p=8, cuts=1)
+    box(gb, (x + span / 2 + 4, y + 2, z + 8), (5, 6, 8), p=8, cuts=1)
+    return (x, y - 4, z + h * 0.92)
+
+
+def _zd_blimp(size=1.0, envelope="#B4B8BA", envelope_dk="#959A9E", fin="#7E8488", gondola="#5B6168"):
+    """(item 56 review round 1 #2) A small non-rigid airship facing right: a plump gas bag with no frame (no ring seams,
+    a blunt nose, its belly sagging a little), three tail fins, one small car slung close under its middle with an
+    engine and its propeller disc."""
+    def build(rig):
+        s = size
+        L = 64 * s
+        prof = [(0.01, 0), (6 * s, 0.03 * L), (11.5 * s, 0.12 * L), (14 * s, 0.32 * L), (14 * s, 0.52 * L), (11 * s, 0.76 * L), (5.5 * s, 0.93 * L),
+                (0.01, L)]
+        rig.part("all", Geo().lathe(prof, (-L * 0.5, 0, 0), (L * 0.5, 0, 0), segs=22), envelope, outline=0.6)
+        rig.part("all", Geo().lathe([(r * 1.006, z) for r, z in prof[2:6]], (-L * 0.5, 0, -1.6 * s), (L * 0.5, 0, -1.6 * s), segs=22).clip(
+            (0, 0, -5 * s), (0, 0, 1)), envelope_dk, outline=0.0)
+        fins = Geo()
+        fins.slab([(-L * 0.46, 0), (-L * 0.3, 0), (-L * 0.4, 10 * s), (-L * 0.5, 10 * s)], 0, 1.2 * s)
+        fins.slab([(-L * 0.46, 0), (-L * 0.3, 0), (-L * 0.4, -9 * s), (-L * 0.5, -9 * s)], 0, 1.2 * s)
+        fins.blob((-L * 0.4, -4 * s, 0), (5 * s, 6 * s, 0.8 * s), p=3.0, cuts=2)
+        rig.part("all", fins, fin, outline=0.5)
+        rig.part("all", Geo().blob((L * 0.04, 0, -16 * s), (7 * s, 2.6 * s, 2.4 * s), p=3.0), gondola, outline=0.5)
+        for dx in (-5, 5):
+            rig.part("all", Geo().capsule((L * 0.04 + dx * s, 0, -14 * s), (L * 0.04 + dx * 1.6 * s, 0, -9 * s), 0.3 * s), gondola, outline=0.0)
+        rig.part("all", Geo().blob((L * 0.04 - 8.6 * s, 0, -16 * s), (0.4 * s, 3.4 * s, 3.4 * s), p=2.0), "#8A8C90", outline=0.2)
+    return build
+
+
+def _zd_gas_holder(pt, P, x, y, z, r, h, fill):
+    """A gas holder (Zeppelin Docks' copy of `_gas_holder_zd`), hazed a step back (item 56 review round 1 #1: the two
+    dark drums were accents as strong as the hero)."""
+    hz = lambda c: mixc(c, P["skyBottom"], 0.22)  # noqa: E731
+    gi, gdr = pt.g(hz(ZD["iron_dk"]), outline=0.3), pt.g(hz(ZD["iron"]), finish="metal", outline=0.5)
+    cyl(gdr, (x, y, z), (x, y, z + h * fill), r * 0.94, bevel=1.0, segs=28)
+    gdr.lathe([(0, 0), (r * 0.94, 0), (r * 0.6, r * 0.12), (0, r * 0.16)], (x, y, z + h * fill), (x, y, z + h * fill + r * 0.16), segs=28)
+    for k in range(10):
+        a = math.pi * 2 * k / 10 + 0.2
+        px, py = x + math.cos(a) * r, y + math.sin(a) * r * 0.9
+        if py > y + r * 0.45:
+            continue
+        gi.capsule((px, py, z), (px, py, z + h), 1.5)
+    for t in (0.33, 0.66, 1.0):
+        gi.lathe([(r - 1.2, -1.2), (r + 0.4, -1.2), (r + 0.4, 1.2), (r - 1.2, 1.2)], (x, y, z + h * t - 1), (x, y, z + h * t + 1), segs=32)
+
+
+def zd_sky(arr, f):
+    """(item 56 review round 1 #5, #1) Calm airship weather in the late morning, lit from the upper left: high streaks of
+    cirrus, a few fair-weather cumulus with flat bases at their own heights, smaller toward the horizon; and one broad
+    cloud standing behind the mooring mast, its grey shaded belly the darkest mass in the sky, so the moored airship's
+    pale hull reads against it at every pan."""
+    from world.scenes import skypaint as sp
+    sky = sp.Sky(f, sun=(-0.6, 0.6, 0.53))
+    # (high streaks drawn too thin read as a jet's trail, out of the age: broad soft mares' tails, torn)
+    for (x, y, w, h, seed) in ((-120, -500, 460, 22, 1), (1100, -486, 540, 26, 3), (1470, -470, 260, 16, 4), (560, -456, 240, 14, 5)):
+        sky.wisp(x, y, w, h, (0xF6F8F8, 0xE6ECF0, 0xC8D4DE), seed=seed, n=5, torn=0.45)
+    for (x, base, w, h, seed, peaks) in ((120, -236, 90, 16, 21, [(0.0, 1.0, 0.45)]), (1030, -240, 120, 20, 22, [(-0.1, 1.0, 0.4), (0.3, 0.7, 0.3)]),
+                                         (1380, -232, 80, 14, 23, [(0.0, 1.0, 0.5)]), (-160, -270, 150, 34, 24, [(-0.2, 1.0, 0.36), (0.3, 0.7, 0.3)]),
+                                         (1240, -300, 180, 44, 25, [(-0.25, 1.0, 0.3), (0.28, 0.74, 0.26)])):
+        skies.cu(sky, x, base, w, h, peaks, seed, skies.TONES_FAR if base > -260 else skies.TONES_MID)
+    lobes = sp.heap(600, -226, 540, 160, peaks=[(-0.34, 0.8, 0.24), (0.0, 1.0, 0.3), (0.36, 0.72, 0.24)], seed=32, lean=0.06, r_top=0.12, r_bot=0.22,
+                    density=0.62)
+    sp.paint_heap(sky, lobes, -226, -416, (0xE6E9EB, 0xB0B9C3, 0x848F9D, 0x6A7685), height_k=0.75, v0=0.5)
+    sp.base_band(sky, 600, -226, 520, 26, 0x687482, 0x7E8A98, seed=32)
+    arr = sp.ground_light(arr, f, shadows=[(600, -200, 460, 40)], top=-280, bottom=-150, shade=0x4A5460, ks=0.32, seed=33, columns=True)
+    return sp.over_under(arr, sky.buf)
+
+
+def zd_far_paint(arr, f, depth, normals):
+    """(item 56 review round 1 #5) The light on the field's plan: the mast, its airship's handling party and the gas
+    works in a sunlit patch, the hangars under a cloud's shadow (a step back behind the hero), another shadow on the
+    field's right; the vaults lit from the side."""
+    from world.scenes import skypaint as sp
+    arr = sp.sun_shade(arr, normals, kl=0.14, ks=0.28)
+    return sp.ground_light(arr, f, shadows=[(130, 560, 420, 200), (1220, 600, 380, 220)], lights=[(660, 460, 300, 120)], top=280, bottom=1300,
+                           shade=0x34403C, sun=0xFFF4DC, ks=0.42, kl=0.18, seed=41, depth=depth)
+
+
+zd_far_paint.wants_depth = True
+zd_far_paint.wants_normals = True
+
+
+def zd_mid_paint(arr, f, normals):
+    """(item 56 review round 1 #5) The field's edge lit from the upper left, a cloud's shadow over its left end."""
+    from world.scenes import skypaint as sp
+    arr = sp.sun_shade(arr, normals, kl=0.12, ks=0.24)
+    return sp.ground_light(arr, f, shadows=[(-120, 0, 320, 0)], columns=True, ks=0.16, seed=43)
+
+
+zd_mid_paint.wants_normals = True
+
+
+def _zd_bank_z(x, y):
+    """(item 56 review round 1 #4: fifteen cushions at even steps) The field's edge as one sheet with a gently rolling top,
+    falling to the lane in front."""
+    return 42.0 + 1.6 * math.sin(x * 0.012 + 0.4) + 1.0 * math.sin(x * 0.031 + 1.7) - max(0.0, -y) * 0.3
+
+
 def _gas_holder_zd(pt, x, y, z, r, h, fill):
     gi, gdr = pt.g(ZD["iron_dk"], outline=0.3), pt.g(ZD["iron"], finish="metal", outline=0.5)
     cyl(gdr, (x, y, z), (x, y, z + h * fill), r * 0.94, bevel=1.0, segs=28)
@@ -1583,10 +1730,14 @@ def zd_mid(st, P):
     pt = Parts()
     rnd = random.Random(149)
     # the field's edge: grass and a cinder apron
+    # (item 56 review round 1 #4) one continuous sheet, the cinder apron lying on it
     g, g2 = pt.g(ZD["grass"], outline=0.0), pt.g(ZD["grass_dk"], outline=0.0)
     for i in range(15):
-        rock(g if i % 2 else g2, (-300 + i * 130, 80, 8), (96, 60, 40 + rnd.uniform(0, 8)), seed=i, jag=0.05, p=2.4)
-    pt.g(ZD["cinder"], outline=0.0).blob((600, 60, 41), (900, 20, 1.2), p=4, cuts=2)
+        rnd.uniform(0, 8)                                # (the draws the cushions took, so what follows keeps its place)
+    kit.terrain_split([g, g2], -320, 1520, -20, 140, _zd_bank_z, lambda x, y: 1 if y > 96 and math.sin(x / 61.0 + y / 23.0) > 0.2 else 0, step_x=8.0,
+                      step_y=6.0, skirt=40.0)
+    kit._ribbon(pt.g(ZD["cinder"], outline=0.0), [(-320 + k * 40.0, 62 + 3 * math.sin(k * 0.7), k / 46) for k in range(47)],
+                lambda u: 34.0 + 6 * math.sin(u * 19.0), _zd_bank_z, lift=0.3)
     # 1. the ground crew's huts (timber with corrugated roofs), lit windows
     # (job 5: three builds, in place of five of one: the crew hut, the mess hut with its veranda, the brick store)
     for k, (x, w, kind) in enumerate(((-180, 54, "hut"), (420, 50, "mess"), (1100, 56, "store"))):
@@ -1631,7 +1782,7 @@ def zd_mid(st, P):
     st.light((1324, 92, 147), 6)
     # the near piece (job 5): the tail of an airship's hull frame on its timber cradles on the apron, turned so its length
     # shows: main rings of duralumin girders narrowing to the tail cone's point, stringers, wire bracing in some panels
-    _zd_hull_works(pt, 850, 60, 40, 58, 150, 24.0)
+    _zd_hull_works(pt, 850, 60, 40, 58, 150, 9.0)
     gt = pt.g(ZD["tank"], finish="metal", outline=0.5)
     for (x, r) in ((290, 16), (320, 14)):
         cyl(gt, (x, 94, 40), (x, 94, 40 + r * 2.2), r, bevel=1.2, segs=20)
@@ -1715,12 +1866,52 @@ def _hull_section(pt, x, y, z, R, L, yaw):
         gw.capsule((cx + u[0] * 18, cy + u[1] * 18, z + 12), (cx + u[0] * 8, cy + u[1] * 8, cz - R * 0.86), 1.6)
 
 
+def _zd_hull_frame(pt, x, y, z, R, L, yaw):
+    """(Zeppelin Docks' copy of `_hull_section`) (item 56 review round 1 nit: the hull lay tilted, nose up, on two
+    cradles) the tail of an airship's hull frame lying level: its axis horizontal, turned only a little from the strip,
+    each main ring standing on its own timber trestle under its keel, so the keel's rise toward the tail cone reads as
+    the hull's taper, not a tilt."""
+    n = 15
+    a = math.radians(yaw)
+    d = (math.cos(a), math.sin(a))
+    u = (-math.sin(a), math.cos(a))
+    cz = z + R + 10
+    gd, gd2 = pt.g(0xA8A69E, finish="metal", outline=0.45), pt.g(0x8E8C86, finish="metal", outline=0.3)
+    gwi = pt.g(ZD["iron_dk"], outline=0.0, highlight=False)
+    rings = []
+    radii = []
+    for s_, f in ((-0.5, 1.0), (-0.17, 0.97), (0.16, 0.84), (0.5, 0.52)):
+        cx, cy = x + d[0] * L * s_, y + d[1] * L * s_
+        r = R * f
+        radii.append((cx, cy, r))
+        rings.append([(cx + u[0] * r * math.sin(2 * math.pi * k / n), cy + u[1] * r * math.sin(2 * math.pi * k / n), cz + r * math.cos(2 * math.pi * k / n))
+                      for k in range(n)])
+    tip = (x + d[0] * L * 0.74, y + d[1] * L * 0.74, cz)
+    for q, ring in enumerate(rings):
+        for k in range(n):
+            gd.capsule(ring[k], ring[(k + 1) % n], 1.8 - 0.25 * q)
+    for q in range(len(rings)):
+        for k in range(n):
+            p0 = rings[q][k]
+            p1 = rings[q + 1][k] if q + 1 < len(rings) else tip
+            gd2.capsule(p0, p1, 0.9)
+            if q + 1 < len(rings) and (k + q) % 3 == 0:
+                gwi.capsule(p0, rings[q + 1][(k + 1) % n], 0.3)
+    gw = pt.g(ZD["wood"], outline=0.45)
+    for (cx, cy, r) in radii:                            # a trestle under each ring's keel, as tall as the keel stands
+        keel = cz - r
+        box(gw, (cx, cy, z + 2.4), (12, 9, 2.4), p=6, cuts=1, rot=(0, 0, yaw))
+        for sg in (-1, 1):
+            gw.capsule((cx + sg * u[0] * 11, cy + sg * u[1] * 11, z + 4), (cx + sg * u[0] * 3, cy + sg * u[1] * 3, keel), 1.4)
+        box(gw, (cx, cy, keel - 1.2), (4, 8, 1.2), p=6, cuts=1, rot=(0, 0, yaw))
+
+
 def _zd_hull_works(pt, x, y, z, R, L, yaw):
     """(item 56 #1: the frame read as a wire basket or a lobster trap) the tail of an airship being built: the bare
     frame (`_hull_section`), its forward bay already covered in doped fabric with the seams of its panels, a gas cell
     half filled and sagging inside the next bay, and a timber scaffold with planks and a ladder along its near side."""
     from world.common import _jitter
-    _hull_section(pt, x, y, z, R, L, yaw)
+    _zd_hull_frame(pt, x, y, z, R, L, yaw)
     a = math.radians(yaw)
     d = (math.cos(a), math.sin(a))
     u = (-math.sin(a), math.cos(a))
@@ -1766,8 +1957,8 @@ def zd_props():
     gull = fauna.bird_v(body="#EEEAE2", wing="#D6D2C8", tip="#55504C", span=27, size=0.9)   # world wave C: the gull-wing M
     ring = [[i * 2, round(980 + 90 * math.cos(math.pi * i / 3)), round(-200 + 14 * math.sin(math.pi * i / 3)), 1] for i in range(7)]
     plist = [
-        Prop("moored", "far", _zd_moored_airship, [{}], (300, 62, 50), moored[1]),
-        Prop("ship", "far", fauna.airship(size=0.8, envelope="#D2CABA"), [{}], (120, 40, 30), ZD_DRIFT_Y),
+        Prop("moored", "far", _zd_moored_airship, [{}], (420, 84, 68), moored[1]),
+        Prop("ship", "far", _zd_blimp(0.7), [{}], (110, 40, 34), ZD_DRIFT_Y),
         Prop("gull", "far", gull, [fauna.bird_v_pose(f) for f in range(5)], (40, 24, 24), ring[0][2]),
     ]
     sprites = [
@@ -1788,8 +1979,9 @@ def _moored_airship(rig):
 
 
 def _zd_moored_airship(rig):
-    """(item 56: the hero made bigger) the moored airship, its nose at the mast's head, the envelope streaming back."""
-    fauna.airship(size=2.0)(_Shift(rig, (-77.5, 0.0, -2.5)))
+    """(item 56: the hero made bigger) (item 56 review round 1 #1: the biggest ship in the frame) the moored airship, its
+    nose at the mast's head, the envelope streaming back."""
+    fauna.airship(size=ZD_HERO)(_Shift(rig, (-0.55 * 70 * ZD_HERO - 0.5, 0.0, -1.25 * ZD_HERO)))
 
 
 class _Shift:
@@ -1845,5 +2037,6 @@ SCENES = {
     "zeppelin_docks": Scene("industrial", "zeppelin_docks", ZD_PAL, zd_far, zd_mid, back=zd_back, sky=ZD_SKY, props=zd_props,
                             hints={"celestial": "keep", "weather": "ground", "skyGrade": 0.5}, ground="earth",
                             # job 5: less haze (the hangars' iron and the brick keep their colour)
-                            look={"far": (0.13, 0.05, 0.12)}),
+                            look={"far": (0.13, 0.05, 0.12)},
+                            paint={"back": zd_sky, "far": zd_far_paint, "mid": zd_mid_paint}),
 }

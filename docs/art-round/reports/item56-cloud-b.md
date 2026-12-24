@@ -288,6 +288,7 @@ screens. The stones are still rounded rectangles at close range (crisper than be
 | 1 | Harbour Town (`medieval.harbour_town`) | Art: item 56, Harbour Town: REVIEW round 1 fixes |
 | 1 | Misty Moor (`medieval.misty_moor`) | Art: item 56, Misty Moor: REVIEW round 1 fixes |
 | 1 | Viaduct Gorge (`industrial.viaduct_gorge`) | Art: item 56, Viaduct Gorge: REVIEW round 1 fixes |
+| 1 | Zeppelin Docks (`industrial.zeppelin_docks`) | Art: item 56, Zeppelin Docks: REVIEW round 1 fixes |
 
 ### Castle Hills, REVIEW round 1 and 1b
 
@@ -424,3 +425,36 @@ on its ledge from the bore to the viaduct. Spruces each have their own green, wi
 
 **What is missing.** The snow on the head peak follows the ground sheet's 7 lu grid, so its edges are stepped at
 desktop 2x. At phone L the signal box still stands in front of the viaduct's middle (the fit guard passes).
+
+### Zeppelin Docks, REVIEW round 1
+
+1. **One hero.** The airship moored at the mast is now the biggest ship in the frame (`ZD_HERO` 2.7, nose on the mast
+   head). It hangs in front of the one broad grey cloud in the sky, whose shaded belly is the darkest mass there, so
+   her pale hull reads at every pan. Lines run from her belly down to three knots of handling crew on the field, and a
+   winch lorry stands at the mast's foot. The hangars (`_zd_hangar`) and the gas holders (`_zd_gas_holder`) are hazed
+   a step toward the sky so they sit behind her.
+2. **No repeated airship.** The ship that stood on the field before the hangars is gone. The first hangar's sliding
+   doors are half open, with a ship's bow coming out between them and her stern still in the hall. The second hangar
+   has a narrower, lower vault and its doors almost shut, so only one mouth is a black hole. The stub mast holds a
+   small non-rigid (`_zd_blimp`: a plump silvered bag with no frame or seams, one small car), and the ship drifting
+   across the sky is a non-rigid too.
+3. **The floating blocks.** The envelope works and its store on the far right, whose feet were lost in the haze, are
+   removed. The field there ends in grass and poplars. The field itself is one level ground sheet out to y 800, so
+   every building left on it stands on the ground.
+4. **The bank.** One `kit.terrain` sheet (`_zd_bank_z`) with a gently rolling top, the cinder apron a ribbon lying on
+   it, in place of the fifteen cushions.
+5. **Sky and light.** `clouds` is 0. `zd_sky` paints calm airship weather: broad torn mares' tails high up (thin ones
+   read as a jet's trail, out of the age), a few fair-weather cumulus with flat bases at their own heights, smaller
+   toward the horizon, and the broad cloud behind the mast with its shadow on the land below. `zd_far_paint` lights the
+   vaults from the side (`sun_shade`), puts the mast and its crew in a sunlit patch and lays cloud shadows over the
+   hangars and the field's right side (`ground_light` with depth). `zd_mid_paint` lights the bank and shades its left
+   end.
+
+**Nits.** The hull under construction (`_zd_hull_frame`) lies level, turned only 9 degrees from the strip, each main
+ring on its own trestle under its keel. The far town (`zd_back`) is houses of their own widths and heights, brick or
+limewashed, under slate or tile gables, some turned end on.
+
+**Budget.** Total 90.1 KB of 110 KB; colour rule 0.0% on every strip.
+
+**What is missing.** The bow in the first hangar is drawn whole in front of the dark hall rather than cut by the door
+plane, which reads right at game scale but not on close inspection.
