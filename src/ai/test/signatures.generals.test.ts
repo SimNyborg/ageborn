@@ -5,18 +5,20 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { Observation } from '@/contracts';
+import { MILLI } from '@/core';
 import { personalityFor } from '../personalities';
 import { scoutedFamilies, sigStyleBonus } from '../signatures';
-import { live, liveBook, observation, sig1, sigBook, sigUnit, viewOf } from './sigHelpers';
+import { tierParams } from '../tiers';
+import { live, liveBook, observation, sig1, sigBook, sigBrain, sigDecide, sigUnit, viewOf } from './sigHelpers';
 
 const ME = 1 as const;
 const FOE = 0 as const;
 const NOTHING = { armour: false, chargers: false };
 
-function bonus(general: string, card: string, scouted = NOTHING, book = sigBook, raidOk = true): number {
+function bonus(general: string, card: string, scouted = NOTHING, book = sigBook, raidOk = true, walls = true): number {
   const c = book.units[card];
   if (!c) throw new Error(`no card ${card}`);
-  return sigStyleBonus(book, personalityFor(book === sigBook ? sig1 : live, general), c, scouted, raidOk);
+  return sigStyleBonus(book, personalityFor(book === sigBook ? sig1 : live, general), c, scouted, raidOk, walls);
 }
 
 describe('the Generals signature styles (A18.17.11)', () => {
@@ -37,6 +39,51 @@ describe('the Generals signature styles (A18.17.11)', () => {
     expect(bonus('moss', 'hide_shield')).toBeGreaterThan(bonus('moss', 'pebbler'));
     expect(bonus('moss', 'pebbler')).toBeGreaterThan(0);
     expect(bonus('moss', 'bonker')).toBe(0);
+  });
+
+  it('Mama Moss walls and shooters only from tier III, the Cover-first column (F1d item 4)', () => {
+    // The column the brain passes as `walls` (`brain.ts` `sigTrainRules`): A18.17.11 puts Cover first at III.
+    expect([0, 1, 2, 3, 5, 7, 10].map((t) => tierParams(t).sigCoverFirst)).toEqual([false, false, false, true, true, true, true]);
+    // walls false: a tier 0-II bot, which trains no Cover first
+    expect(bonus('moss', 'hide_shield', NOTHING, sigBook, true, false)).toBe(0);
+    expect(bonus('moss', 'pebbler', NOTHING, sigBook, true, false)).toBe(0);
+    expect(bonus('moss', 'hide_shield')).toBeGreaterThan(0);
+    expect(bonus('moss', 'pebbler')).toBeGreaterThan(0);
+    // every other General keeps its style at every tier
+    const kept = [
+      ['kettle', 'tuskback'],
+      ['kettle', 'thracian_raider'],
+      ['ledger', 'woolly_rhino'],
+      ['boomsworth', 'scorpion'],
+      ['tempest', 'aulos_piper'],
+      ['tempest', 'drum_shaman'],
+    ] as const;
+    for (const [g, card] of kept) {
+      expect(bonus(g, card), `${g} ${card}`).toBeGreaterThan(0);
+      expect(bonus(g, card, NOTHING, sigBook, true, false), `${g} ${card}`).toBe(bonus(g, card));
+    }
+    const armour = { armour: true, chargers: false };
+    expect(bonus('rook', 'boulder_hurler', armour)).toBeGreaterThan(0);
+    expect(bonus('rook', 'boulder_hurler', armour, sigBook, true, false)).toBe(bonus('rook', 'boulder_hurler', armour));
+  });
+
+  it('the brain gives Moss her walls and shooters with the Cover-first column, not before (F1d item 4)', () => {
+    // Gold for one train: no burst, so Cover first reorders nothing and the column's only effect is the style.
+    const gold = (sigBook.units['hide_shield']?.cost ?? 0) + (sigBook.units['pebbler']?.cost ?? 0) - MILLI;
+    const obs = observation({ side: ME, tick: 1200, gold, treasury: 3, tray: ['bonker', 'pebbler', 'spear_hunter', 'bolas_thrower', 'hide_shield'] });
+    const scores = (tier: number, walls: boolean) => {
+      const t = sigDecide(sigBrain({ general: 'moss', tier, tierOverride: { sigCoverFirst: walls } }).brain, obs);
+      return (card: string) => t.candidates.find((c) => c.action.kind === 'train' && c.action.card === card)?.score ?? Number.NaN;
+    };
+    for (const tier of [1, 2]) {
+      const plain = scores(tier, tierParams(tier).sigCoverFirst);
+      const walled = scores(tier, true);
+      for (const card of ['hide_shield', 'pebbler', 'bolas_thrower']) expect(plain(card), `tier ${tier} ${card}`).toBeLessThan(walled(card));
+      expect(plain('bonker'), `tier ${tier} bonker`).toBe(walled('bonker'));
+    }
+    const iii = scores(3, tierParams(3).sigCoverFirst);
+    const iiiOff = scores(3, false);
+    for (const card of ['hide_shield', 'pebbler']) expect(iii(card), `tier 3 ${card}`).toBeGreaterThan(iiiOff(card));
   });
 
   it('Baroness Ledger Hardened heavies, Sgt. Boomsworth artillery', () => {

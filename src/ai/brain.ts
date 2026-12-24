@@ -1479,7 +1479,8 @@ export class Brain {
 
   /**
    * The signature rules of the train scores (A18.17.11; `signatures.ts`), each on drop-1 facts only:
-   * - `style`: the General's style by signature (on content with the drop in play), added like a group bias;
+   * - `style`: the General's style by signature (on content with the drop in play), added like a group bias; Mama
+   *   Moss's walls and shooters from III, the Cover-first column (F1d item 4);
    * - `bonus`: raids into an all-ranged army or a held line with no melee troop (III+), at most one raider in three
    *   trains (F1-AI); the partner of a formation card trained in a banked wave (V+); Cover's answers while enemy
    *   Cover troops stand on the lane (III+, F1-AI);
@@ -1500,7 +1501,8 @@ export class Brain {
     const answersCover = t.counterDepth > 0 ? coverAnswers(v, book, this.recentTrains) : null;
     const sig2 = this.sig2TrainBonus(v);
     return {
-      style: (c) => sigStyleBonus(book, P, c, scouted, raidOk),
+      // F1d item 4: Mama Moss's walls and shooters from tier III (the Cover-first column), every other style at every tier.
+      style: (c) => sigStyleBonus(book, P, c, scouted, raidOk, t.sigCoverFirst),
       bonus: (c) =>
         (raiding && c.sig?.raider ? RAID_OPEN_BONUS : 0) +
         (pair && c.sig?.role && pair.includes(c.sig.role) ? PAIR_BONUS : 0) +

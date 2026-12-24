@@ -333,9 +333,9 @@ export interface SigStyle {
   raider?: number;
   /** ... and chargers (Momentum). */
   momentum?: number;
-  /** Mama Moss: walls (Cover troops) ... */
+  /** Mama Moss: walls (Cover troops) ... (from tier III, A18.17.11's Cover-first column; F1d item 4) */
   cover?: number;
-  /** ... and shooters. */
+  /** ... and shooters (from tier III, A18.17.11's Cover-first column; F1d item 4). */
   shooter?: number;
   /** Baroness Ledger: Hardened heavies. */
   hardened?: number;
@@ -373,17 +373,20 @@ export function scoutedFamilies(v: View, book: CardBook): ScoutedFamilies {
 /**
  * The style bonus of a card for a personality (bp of score); 0 off drop-1 content. A raider style applies only while
  * `raidOk` (F1-AI, review 9's "Kettle spams raiders and loses": raiders were 38-71% of Kettle's trains whatever the
- * enemy fielded): the raid is open ({@link raidOpen}) and the bot's last trains were no raider (`brain.ts`).
+ * enemy fielded): the raid is open ({@link raidOpen}) and the bot's last trains were no raider (`brain.ts`). The walls
+ * and shooters style applies only while `walls`, the tier's Cover-first column (`TierParams.sigCoverFirst`, III+; F1d
+ * item 4: at tiers I-II Mama Moss walled a new player's straight shooters out, her War Path levels 19-24 points harder
+ * on drop content than live); every other style applies at every tier.
  */
-export function sigStyleBonus(book: CardBook, P: Personality, c: UnitCard, scouted: ScoutedFamilies, raidOk = true): number {
+export function sigStyleBonus(book: CardBook, P: Personality, c: UnitCard, scouted: ScoutedFamilies, raidOk = true, walls = true): number {
   const st = P.sigStyle;
   if (!book.sigActive || !st) return 0;
   const s = c.sig;
   let bp = 0;
   if (st.raider && s?.raider && raidOk) bp += st.raider;
   if (st.momentum && s?.momentum) bp += st.momentum;
-  if (st.cover && s?.cover) bp += st.cover;
-  if (st.shooter && isShooter(c)) bp += st.shooter;
+  if (st.cover && s?.cover && walls) bp += st.cover;
+  if (st.shooter && isShooter(c) && walls) bp += st.shooter;
   if (st.hardened && (s?.hardened ?? 0) > 0) bp += st.hardened;
   if (st.siegeRange && s?.siegeRange) bp += st.siegeRange;
   if (st.warCry && c.warCryTicks > 0) bp += st.warCry;
