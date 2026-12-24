@@ -63,6 +63,7 @@ const GROUP_TITLES: Record<SoundGroup, string> = {
   cosmic: 'Cosmic (lazy)',
   capsule: 'Capsules (lazy)',
   currency: 'Amber and Dust (lazy; the sheet loads with the UI)',
+  signatures: 'Signatures drop 1 (lazy; its recorded sheet loads after unlock)',
 };
 
 const BUSES: Bus[] = ['master', 'music', 'sfx', 'ui', 'voice'];
