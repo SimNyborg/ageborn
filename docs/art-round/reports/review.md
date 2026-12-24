@@ -3867,6 +3867,10 @@ What I judged:
   - Five of seven tiles are near-identical blue-capped heads. The Bronze Cannon shows its gunner's head, not the cannon.
   - Live's whole-unit stills told the same cards apart by silhouette (`tray_live_after.jpg`: live over round 8, two
     ages).
+  - It holds in every age. The baseline for the re-check (`bin/tray10.mjs`: the tester profile's seven-card deck in
+    a one-age war, `item3/tray/r8/`, board `item3/tray_r8_844.jpg`) has no tray names in any of the eight ages at
+    844 x 390 and 800 x 360, and all of them at 1280 x 720. Bronze's three tan helmets and Medieval's two white
+    ones read alike too.
   - The class glyph and the cost still differ, but the portrait no longer carries the card.
   - The orchestrator's fix:
     - FACES re-frames every still to show the card's identifier: head and weapon or prop in a waist-up bust, the
