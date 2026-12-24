@@ -13,8 +13,8 @@ b1349a3 in `S/wt-sig-ui`, with orch-check 113930a merged in (cd90347); scratch a
 | The keyword glyphs of the drop-2 families on the chip | done | c639d43, and the Overrun revert after it |
 | The Strong and Weak lines on every drop-2 card | checked: no change needed in my files | - |
 | The Collection's family filter on drop 2 | checked: data-driven, no change needed | - |
-| Screenshots at 844 x 390 and 1280 x 720 on `?dev=1&sig=2`, Lite and Reduce motion | in progress | - |
-| `ui-budget.spec` and `hud.spec` | to run | - |
+| Screenshots at 844 x 390 and 1280 x 720 on `?dev=1&sig=2`, Lite and Reduce motion | done; the frames led to three fixes | af0282e, 4612acf, 0cc51ef |
+| `ui-budget.spec` and `hud.spec` | 301 of 301 pass (Chromium) | - |
 
 Nothing changes on live content: every new path acts only on drop-2 events, drop-2 fields or cards with a drop-2
 family (tests below).
@@ -75,6 +75,12 @@ does, so the stage runs them through the battle's mapper and the signature overl
   1.10. A hero that starts further left (the tunnel, the overrun) and the gun start inside the beat's framing.
 - **Length.** Every drop-2 signature move ends under 8.5 s (drop 1's longest is 7.2 s): Focus shows three hits, the
   Square's charger comes in from just past the edge, and the dummy walks back while the Square opens.
+- **Seen in the frames, then fixed** (af0282e, 4612acf): the Cuirassier's drawn horse covered the whole Firing Line at
+  contact, and the Trench Mortar's crew stood on the Flare Spotter. The charger now stops with its drawn front (1.1 of
+  its body past its centre) at the bayonets, 12 lu from the front man, a row back in depth so the braced line draws
+  over it: at both sizes the line stands with its bayonets levelled into the reared horse, and the Steam Golem's blow
+  still reaches. The gun stands 22 lu behind the spotter, and the Voltigeurs' hop lifts 12 lu. In Reduce motion the
+  dummy fades out before the charger fades in at the line (0cc51ef; the next move fades it back).
 - **The stage** passes `focus` on `attackStarted`, `spotted` on `projectileFired` and burn ticks as `hit { burn }` (no
   flinch, no dummy count); it shows a tunneler again once it is no longer under (the overlay hides it and leaves the
   showing to the view's owner, which the battle view does by culling every frame); and a tap that cuts a beat short
@@ -135,14 +141,37 @@ rename of Shove) sorts in its place.
 
 ## Checks
 
+On the final tree (0cc51ef) unless said:
+
 - `npx tsc -p tsconfig.json --noEmit` and `npx tsc -p tsconfig.node.json --noEmit`: clean.
-- `npx eslint` on every touched file: clean.
-- Vitest on the merged tree over `src/render/showcase`, `src/ui/components`, `src/ui/screens`, `src/ui/hud`,
-  `src/tutorial`, `src/sim/test/golden.test.ts` and `src/content/test`: 84 files, 1,812 tests, all pass after the name
-  reader's test was given a line of its own (F1-CONTENT's Bolas Thrower line now names the Spear Hunters it helps).
+- `npx eslint` on every file this job touched: clean.
+- Vitest over `src/render`, `src/ui`, `src/tutorial`, `src/core`, `src/i18n`, `src/sim/test/golden.test.ts` and
+  `src/content/test`: 130 files, 2,771 tests, all pass. (After the merge, the card detail's name-reader test was given
+  a line of its own: F1-CONTENT's Bolas Thrower line now names the Spear Hunters it helps.)
+- `ui-budget.spec` and `hud.spec` in Chromium (`tests/e2e/playwright.local.config.ts`, 2 workers, a production build
+  of af0282e on port 8202): 301 passed in 32 minutes. The two later commits change only drop-2 beats, which the live
+  content these specs play never reaches (the beat tests prove live content has none). A first run at load 42-46 was
+  stopped after 87 passed and 5 load-sensitive failures, when the kernel killed a process for memory while two e2e runs
+  overlapped; the full rerun at load 12-20 passed everything, those 5 included.
 
 ## Evidence
 
+All under `S/sig-ui/d2/` (S = `/tmp/claude-0/s/448263306536/scratchpad`), taken on `?dev=1&sig=2` through
+`capture.sh` (tag SIGU) with `S/sig-ui/shots2.mjs`, Playwright's fake clock for the beats (a frame every 160 ms of
+stage time).
+
+- The beats, as boards: `boards_<card>_phone.png` (Lindworm, Voltigeurs, Sapper, Matriarch, Hydra, Flare Spotter),
+  `boards_<card>_desktop.png` (Lindworm, Steam Driller), `boards2_*` (the retakes after the layout fix: Flare Spotter
+  and Voltigeurs at both sizes, Steam Driller and Carbineer on the phone), `boards3_*` (the line troops after the
+  charger moved to the bayonets), `boards_<card>_phone_reduce.png` (Sapper, Hydra, Fusilier, Lindworm, Flare Spotter).
+  The frames: `shots/clock_<card>_<phone|desktop>[_reduce|_lite]/`.
+- The Album: `shots/album_filters_phone_final.png` and `album_filters_end_phone_final.png` (the sheet's 40 chips),
+  `album_tunnel_phone_final.png` (filtered), `album_tip_desktop_final.png` (the Fusilier's tip: "Firing Line" and
+  "Forms: Square").
+- The card details: `shots/detail_<card>_<phone|desktop>.png` for the eight cards, and the rules:
+  `detail_fusilier_rule_phone.png`, `detail_fusilier_formsrule_phone.png`, `detail_sapper_rule_phone.png`.
+- The captions in the battle's bubble: `board_captions_phone.png` (all six), `board_captions_v2.png` (Overrun and the
+  Firing Line after the two-line pass, phone and desktop), `shots/caption_*_staged_*.png`.
 - Glyphs: `S/sig-ui/d2/glyphs/board_glyphs_d2.png` (the board), `before.png`, `after1.png`, `var*.png` (the drafts,
   Backstep's a-h, Focus's a-b, Spotting's a-b, Overrun's b-f).
 - Probes: `S/sig-ui/d2/probe_sw.txt` (the Strong and Weak lines), `probe_album.txt` (the filter),
@@ -150,5 +179,8 @@ rename of Shove) sorts in its place.
 
 ## Open and requests
 
+- VIEW-2's question on the Burn number (its report, note 3): UI-2 keeps it as VIEW-2 made it, the ticks rolled into one
+  small number per troop. The flames and the pip carry the burn; the small number says it is doing damage.
+- No change requests: everything this job needed was in its own paths.
 - REVIEW job 10's quiet window: one `tsc` run (about a minute, around 22:05 UTC) went outside `heavy.sh`; reported to
   the coordinator, who told REVIEW to discount 22:04-22:07 UTC.
