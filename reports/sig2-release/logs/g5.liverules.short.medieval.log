@@ -1,0 +1,7 @@
+exploits: 1/800 (0%) 3 s, eta 2151 s   exploits: 40/800 (5%) 11 s, eta 209 s   exploits: 80/800 (10%) 17 s, eta 151 s   exploits: 120/800 (15%) 22 s, eta 125 s   exploits: 160/800 (20%) 27 s, eta 109 s   exploits: 200/800 (25%) 33 s, eta 99 s   exploits: 240/800 (30%) 38 s, eta 89 s   exploits: 280/800 (35%) 44 s, eta 82 s   exploits: 320/800 (40%) 50 s, eta 74 s   exploits: 360/800 (45%) 55 s, eta 67 s   exploits: 400/800 (50%) 60 s, eta 60 s   exploits: 440/800 (55%) 64 s, eta 52 s   exploits: 480/800 (60%) 67 s, eta 45 s   exploits: 520/800 (65%) 71 s, eta 38 s   exploits: 560/800 (70%) 74 s, eta 32 s   exploits: 600/800 (75%) 77 s, eta 26 s   exploits: 640/800 (80%) 80 s, eta 20 s   exploits: 680/800 (85%) 83 s, eta 15 s   exploits: 720/800 (90%) 87 s, eta 10 s   exploits: 760/800 (95%) 90 s, eta 5 s   exploits: 800/800 (100%) 93 s, eta 0 s   
+  PASS Matches that crashed: 0 of 800 (target 0)
+  FAIL Cover ball (Cover, mass shooters, Hold at the flag) vs tier VII (short.medieval): 69.3% [64.6, 73.6] (target wins ≤ 45%)
+  info Cover ball (Cover, mass shooters, Hold at the flag): reaches the final age (median): 4:38 (100% of matches) (target reported, not gated)
+  PASS Cover ball (Cover, mass shooters, Hold at the flag): matches at the Final Bell vs the Balanced script (short.medieval): 1% (target ≤ 1% + 2 points (A18.17.14 G5))
+exploits: 2 pass, 1 fail, 0 skipped, 1 info
+report: reports/sig2-release/g5.liverules.short.medieval/exploits.md

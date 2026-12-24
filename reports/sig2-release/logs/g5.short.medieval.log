@@ -1,0 +1,26 @@
+exploits: 1/4000 (0%) 1 s, eta 5755 s   exploits: 200/4000 (5%) 16 s, eta 303 s   exploits: 400/4000 (10%) 27 s, eta 239 s   exploits: 600/4000 (15%) 61 s, eta 348 s   exploits: 800/4000 (20%) 88 s, eta 352 s   exploits: 1000/4000 (25%) 114 s, eta 343 s   exploits: 1200/4000 (30%) 137 s, eta 320 s   exploits: 1400/4000 (35%) 149 s, eta 276 s   exploits: 1600/4000 (40%) 160 s, eta 240 s   exploits: 1800/4000 (45%) 173 s, eta 212 s   exploits: 2000/4000 (50%) 186 s, eta 186 s   exploits: 2200/4000 (55%) 213 s, eta 174 s   exploits: 2400/4000 (60%) 240 s, eta 160 s   exploits: 2600/4000 (65%) 254 s, eta 137 s   exploits: 2800/4000 (70%) 268 s, eta 115 s   exploits: 3000/4000 (75%) 293 s, eta 98 s   exploits: 3200/4000 (80%) 323 s, eta 81 s   exploits: 3400/4000 (85%) 353 s, eta 62 s   exploits: 3600/4000 (90%) 382 s, eta 42 s   exploits: 3800/4000 (95%) 398 s, eta 21 s   exploits: 4000/4000 (100%) 412 s, eta 0 s   
+  PASS Matches that crashed: 0 of 4000 (target 0)
+  FAIL Raider rush (only raiders, Charge) vs tier VII (short.medieval): 44.3% [39.5, 49.1] (target wins ≤ 25%)
+  info Raider rush (only raiders, Charge): reaches the final age (median): 1:48 (100% of matches) (target reported, not gated)
+  FAIL Cover ball (Cover, mass shooters, Hold at the flag) vs tier VII (short.medieval): 62.3% [57.4, 66.9] (target wins ≤ 45%)
+  info Cover ball (Cover, mass shooters, Hold at the flag): reaches the final age (median): 4:22 (100% of matches) (target reported, not gated)
+  PASS Formation ball (hold to form walls and phalanxes, then Charge) vs tier VII (short.medieval): 6.5% [4.5, 9.4] (target wins ≤ 50%)
+  info Formation ball (hold to form walls and phalanxes, then Charge): reaches the final age (median): 4:53 (100% of matches) (target reported, not gated)
+  PASS Mono Momentum (chargers only) vs tier VII (short.medieval): 23.3% [19.4, 27.6] (target wins ≤ 35%)
+  info Mono Momentum (chargers only): reaches the final age (median): 2:48 (100% of matches) (target reported, not gated)
+  PASS Mono Hardened vs tier VII (short.medieval): 28.8% [24.5, 33.4] (target wins ≤ 35%)
+  info Mono Hardened: reaches the final age (median): 2:32 (100% of matches) (target reported, not gated)
+  FAIL Siege turtle (siege range, Cover, Hold at home) vs tier VII (short.medieval): 0.0% [0.0, 1.0] (target wins 35-45%)
+  PASS Siege turtle (siege range, Cover, Hold at home) vs tier VII (short.medieval): matches at the Final Bell: 0% (target ≤ 50%)
+  info Siege turtle (siege range, Cover, Hold at home): reaches the final age (median): 5:06 (100% of matches) (target reported, not gated)
+  PASS Tunnel rush (only tunnelers, Charge) vs tier VII (short.medieval): 1.3% [0.5, 2.9] (target wins ≤ 25%)
+  info Tunnel rush (only tunnelers, Charge): reaches the final age (median): 2:20 (100% of matches) (target reported, not gated)
+  FAIL Line ball (Hold at 800: line infantry in pairs, the Square against charges) vs tier VII (short.medieval): 14.8% [11.6, 18.6] (target wins 35-45%)
+  PASS Line ball (Hold at 800: line infantry in pairs, the Square against charges) vs tier VII (short.medieval): matches at the Final Bell: 3% (target ≤ 50%)
+  info Line ball (Hold at 800: line infantry in pairs, the Square against charges): reaches the final age (median): 4:17 (100% of matches) (target reported, not gated)
+  PASS Focus wall (Focus troops behind Cover, hold to form up, then Charge) vs tier VII (short.medieval): 27.8% [23.6, 32.3] (target wins ≤ 50%)
+  info Focus wall (Focus troops behind Cover, hold to form up, then Charge): reaches the final age (median): 4:47 (100% of matches) (target reported, not gated)
+  FAIL Line ball (Hold at 800: line infantry in pairs, the Square against charges) vs Formation ball (hold to form walls and phalanxes, then Charge) (short.medieval): 14.8% [11.6, 18.6] (target ≤ 6.5% (formation_ball, A18.17.17 G5))
+  PASS Cover ball (Cover, mass shooters, Hold at the flag): matches at the Final Bell vs the Balanced script (short.medieval): 1% (target ≤ 1% + 2 points (A18.17.14 G5))
+exploits: 9 pass, 5 fail, 0 skipped, 9 info
+report: reports/sig2-release/g5.short.medieval/exploits.md
