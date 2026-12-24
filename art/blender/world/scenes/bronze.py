@@ -1,11 +1,14 @@
 """Bronze Age scenes (Bronze Age: Hellas; DESIGN A17.12: stepped temples, colonnades, olive hills, a
 distant volcano).
 
-Classic "Hill Temples" (format 2, the first Blender layers for Bronze): olive hills under a clear Aegean
-sky; an acropolis with a Doric temple, a round tholos and terraced walls on its hill, a white village,
-and a long colonnade on the far right; olive groves, cypresses, a vineyard terrace and a small shrine
-with a burning brazier in the mid-ground. Ambient: the brazier flickers, a goatherd drives his goats
-along the mid-ground, the volcano smokes, gulls (the code flocks).
+Classic "Hill Temples" (format 2; rebuilt in item 56): olive hills under a painted Aegean summer sky (the sun
+high on the left, off the frame); the volcano island on the sea behind, its plume bent downwind; the acropolis
+as the hero: a big Doric temple on a plateau cut square into its rock, a lower terrace with a propylon at the head
+of a monumental stair and a tholos, retaining walls on the terraces' fronts; the white village on its knoll and the
+stoa on its terrace as the far plane's lower notes; olive groves in loose rows on grey trunks, cypresses. Mid: one
+ground sheet with the shrine's knoll and the vineyard's slope, the shrine with its bronze brazier, the vineyard
+terraces, the great olive framing the left, a cypress pair the right. Ambient: the brazier flickers, a goatherd
+drives his goats along the mid-ground, the altar smokes, gulls (the code flocks).
 
 Palette (A17.12): sandstone #CDBE9E, verdigris #4F8F7F, dusk plum #6A5566, polished bronze #B8863B as a
 small accent; olive and scrub greens kept under 40% saturation (A11 colour rule for backdrops).
@@ -36,6 +39,7 @@ from world.common import box, cyl, rock
 from world.scenes import fauna, kit
 from world.scenes.common import Prop, Scene, dk, lt, mixc, ridge
 from world.scenes.kit import Parts
+from world.scenes.stone import _range, _ridge, _tussocks, _wave
 
 PAL = dict(skyTop=0x7FAED0, skyBottom=0xF2E4C8, light=0xFFF0CC, far=0xA79C94, mid=0x8E8C6A, near=0x6E7650)
 K = dict(
@@ -44,88 +48,234 @@ K = dict(
     marble=0xEAE3D4, trim=0xD2C6AC, roof=0xA9836B, plum=0x6A5566, verdigris=0x5F9484, bronze=0xB8863B,
     whitewash=0xEEE8DB, stone=0xC2B49C, rock=0xAC9E8A, vine=0x7E8C58,
 )
-# The sun sits over the left half (with your base at the left, the strips' x 0-800 show; from about 850 the
-# seam cross-fades into the other age) and well clear of the volcano: rays fanning straight down over a
-# cone read as one huge mountain. The volcano also stays left of where the sky themes hang their moons
-# (x 820-980), so a night sky keeps its moon.
+# (item 56) Hill Temples: colours of the rebuilt land (the sea island, the limestone hills, the dry grass, the olive's
+# silver-green and grey bark)
+HT = dict(
+    sea=0x9CB4B4, isle=0x9A8E8E, isle_dk=0x847A7C, ridge=0xA49EA8, cliff=0xCFC2A6, cliff_dk=0xB4A68C, dry=0xB2AA7E, dry_dk=0x9E9870,
+    bank=0x9CA06C, bank_dk=0x8C9262, grass=0x88925C, grass_dk=0x76804E, bark=0x8A8276, bark_dk=0x6E665C, leaf=0x95A47C,
+    leaf_lt=0xAEBA98, leaf_dk=0x7A8A64, shadow=0x5E6048,
+)
+# (item 56: no bare sun disc in a clear sky, no runtime clouds) the sky is painted in the back strip (ht_sky); the
+# sun stays a sun for the sky themes but stands high on the left above every frame's top, so the light direction
+# carries it
 SKY = {"top": "#7FAED0", "bottom": "#F2E4C8", "horizon": "#F5EAD4", "cloudTint": "#F8F2E6", "celestial": "sun",
-       "sunAt": [380, -520, 46]}
-VOLCANO_X = 620.0
+       "sunAt": [-160, -780, 46], "clouds": 0.0}
+VOLCANO_X = 640.0
+BACK_E = math.radians(5.0)
+FAR_E = math.radians(8.0)
 MID_E = math.radians(12.0)
-# the shrine's brazier (mid layer): bowl rim position and its screen point (lu, y down)
-BRAZIER = (304.0, 50.0, 42.0)
-BRAZIER_TOP = BRAZIER[2] + 25.5
-BRAZIER_AT = [BRAZIER[0], -round(BRAZIER_TOP * math.cos(MID_E) + BRAZIER[1] * math.sin(MID_E), 1)]
 HERD_Y = -57.0
 
 
+def _ss(a, b, v):
+    t = min(1.0, max(0.0, (v - a) / (b - a)))
+    return t * t * (3 - 2 * t)
+
+
+def _sq(x, y, cx, cy, rx, ry):
+    """A rounded-rectangle distance (1 on the edge): terraces cut square into the hill, their corners eased."""
+    return ((abs(x - cx) / rx) ** 4 + (abs(y - cy) / ry) ** 4) ** 0.25
+
+
+def _olive(gt, gl, gl2, x, y, z, h, seed=0, lean=0.0, w=1.0, gl3=None):
+    """(item 56, the audit: olives as bonsai pads, balls and mushrooms) an olive: a short thick trunk split in two
+    twisting stems over a flared foot, four to six gnarled limbs spreading up and out with a kink, each ending inside its
+    own flattened silver-green clump; the crown wider than tall and broken, the limbs showing between the clumps."""
+    rnd = random.Random(seed)
+    r0 = h * 0.075
+    gt.blob((x, y, z + r0 * 0.5), (r0 * 1.7, r0 * 1.2, r0 * 1.0), p=2.2, cuts=2)               # the flared foot
+    fork = h * rnd.uniform(0.24, 0.32)
+    stems = []
+    for s in (-1, 1):
+        a = (x + s * r0 * 0.45, y + s * 0.4, z)
+        m = (x + s * r0 * 0.2 + lean * h * 0.08 - s * r0 * 0.5, y, z + fork * 0.5)               # the twist: the stems cross over
+        b = (x + s * h * rnd.uniform(0.06, 0.12) + lean * h * 0.14, y + rnd.uniform(-1, 1), z + fork * rnd.uniform(0.95, 1.15))
+        gt.capsule(a, m, r0 * 0.75, r0 * 0.62)
+        gt.capsule(m, b, r0 * 0.62, r0 * 0.48)
+        stems.append(b)
+    n = rnd.randint(5, 7)
+    for k in range(n):
+        base = stems[k % 2]
+        ang = math.radians(-74 + 148 * (k + rnd.uniform(0.2, 0.8)) / n + lean * 20)
+        L = h * rnd.uniform(0.3, 0.42)
+        kink = (base[0] + math.sin(ang) * L * 0.45 + rnd.uniform(-1, 1) * r0 * 0.4, base[1] + rnd.uniform(-2, 2),
+                base[2] + math.cos(ang) * L * 0.45 * rnd.uniform(0.8, 1.1))
+        ang2 = ang * rnd.uniform(1.2, 1.5)
+        tip = (kink[0] + math.sin(ang2) * L * 0.55 * w, kink[1] + rnd.uniform(-2, 2), kink[2] + max(0.15, math.cos(ang2)) * L * 0.5)
+        gt.capsule(base, kink, r0 * 0.4, r0 * 0.3)
+        gt.capsule(kink, tip, r0 * 0.3, r0 * 0.16)
+        rx = h * rnd.uniform(0.12, 0.17) * w
+        # the clump: three or four lumpy masses of their own sizes round the limb's end, at their own heights and depths,
+        # so the crown's edge is broken and see-through (one smooth dome per limb read as a bonsai pad)
+        for j in range(rnd.randint(3, 4)):
+            g = (gl, gl2, gl3 or gl)[(k + j + seed) % 3]
+            ox, oz = rnd.uniform(-1.0, 1.0) * rx * 0.9, rnd.uniform(-0.4, 0.6) * rx * 0.6
+            rr = rx * rnd.uniform(0.55, 0.85)
+            rock(g, (tip[0] + ox, tip[1] + rnd.uniform(-3, 3), tip[2] + oz), (rr, rr * 0.7, rr * rnd.uniform(0.55, 0.7)),
+                 seed=seed * 31 + k * 7 + j, jag=0.28, p=2.2)
+        if rnd.random() < 0.6:                       # a smaller mass part-way along, the limb showing on both sides of it
+            px, pz = (kink[0] + tip[0]) / 2, (kink[2] + tip[2]) / 2
+            r2 = rx * 0.6
+            rock(gl2, (px, kink[1] - 1.5, pz + r2 * 0.2), (r2, r2 * 0.7, r2 * 0.6), seed=seed * 17 + k, jag=0.28, p=2.2)
+    kit.note_base("tree:olive", x, y, z, h)
+
+
+# -- the back: the sea, the volcano island, the sky ---------------------------------------------------
+def _isle_z(x, y):
+    """The volcano island and two low islets on the sea (z 54): the volcano a broad stratovolcano with an older shoulder on
+    its left and a breached caldera (its rim higher on the left), so its outline has a saddle, not a cone's two lines."""
+    vx = VOLCANO_X
+    peaks = ((vx, 236, 210, 260), (vx - 130, 150, 170, 120), (vx + 120, 128, 70, 140), (290, 84, 110, 80), (1250, 78, 100, 120))
+    z = 40.0
+    for (cx, h, wl, wr) in peaks:
+        t = min(1.0, abs(x - cx) / (wl if x < cx else wr))
+        z = max(z, 40.0 + (h - 40.0) * max(0.0, 1.0 - t ** 1.3 * (1.6 - 0.6 * t)))
+    z -= 9.0 * max(0.0, 1.0 - ((x - vx - 8) / 40.0) ** 2) * _ss(150, 220, z)      # the caldera's notch
+    z *= 1.0 + 0.03 * _wave(x, 211, ((0.06, 1.0), (0.14, 0.5)))
+    v = (y - 1470.0) / 80.0
+    prof = max(0.0, 1.0 - abs(v) ** 1.6) if v < 0 else max(0.0, 1.0 - v * v)
+    rib = 3.0 * _wave(x, 213, ((0.09, 1.0), (0.2, 0.4))) * (1.0 - prof)
+    return 30.0 + (z - 30.0) * prof + rib
+
+
 def back(st, P):
-    """A hazy Aegean sea on the horizon with a smoking volcanic island and two small islands."""
+    """(item 56: the volcano was a pale cone, a lathe with a flat top) the Aegean on the horizon with the volcano island,
+    hazed but darker than the sky, its plume painted (back_paint)."""
     haze = lambda c, t=0.45: mixc(c, P["skyBottom"], t)  # noqa: E731
     pt = Parts()
-    # the sea's horizon at screen y -219, below where a sky theme hangs its moon (y -250): the moon stays in
-    # the sky instead of showing through the sea
-    sea = pt.g(haze(0x9DB0AE, 0.42), finish="gloss", outline=0.0)
-    box(sea, (600, 1560, 54), (1100, 340, 4), p=6, cuts=2)
-    g = pt.g(haze(0x9A9298, 0.36), outline=0.0)
-    vx = VOLCANO_X
-    g.lathe([(0, 0), (175, 0), (124, 30), (52, 128), (38, 142), (25, 138), (0, 135)], (vx, 1500, 50), (vx, 1500, 192),
-            segs=36)
-    rock(g, (300, 1650, 50), (120, 60, 40), seed=3, jag=0.08, p=2.4)
-    rock(g, (1250, 1600, 50), (110, 50, 38), seed=4, jag=0.08, p=2.4)
-    gd = pt.g(haze(0x887E86, 0.38), outline=0.0)
-    for a in (-0.45, -0.1, 0.3):
-        gd.capsule((vx + 44 * a, 1462, 182), (vx + 160 * a, 1400, 66), 4, 9)
+    sea = pt.g(haze(HT["sea"], 0.36), finish="gloss", outline=0.0)
+    box(sea, (600, 1600, 54), (1100, 240, 4), p=6, cuts=2)
+    gi, gi2 = pt.g(haze(HT["isle"], 0.1), outline=0.0), pt.g(haze(HT["isle_dk"], 0.08), outline=0.0)
+    kit.terrain_split((gi, gi2), -320, 1520, 1390, 1520, _isle_z,
+                      lambda x, y: 1 if _wave(x * 1.6, 215) > 0.2 else 0, step_x=3.0, step_y=3.5, skirt=30.0)
     pt.flush(st)
-    st.amb("emit", "fx.p.smoke", (vx, 1500, 196), rate=0.8, speed=8, scale=3.0, tint=lt(0xB8AEB4, 0.45), alpha=0.4,
-           life=4600)
+    crater = (VOLCANO_X + 8, 1470, _isle_z(VOLCANO_X + 8, 1470) - 2)
+    BACK_CRATER[:] = _scr(crater, BACK_E)
+
+
+BACK_CRATER = [0.0, 0.0]
+
+
+def back_paint(arr, f, normals):
+    """The island lit from the left, its plume (a thin column bent downwind to the right), the painted sky under it."""
+    from world.scenes import skypaint
+    arr = skypaint.sun_shade(arr, normals, kl=0.1, ks=0.2)
+    cx, cy = BACK_CRATER
+    arr = skypaint.plume(arr, f, cx, cy, h=130, w0=10, w1=90, tones=(0xF4EEE6, 0xDCD4CC, 0xB8AEA8), lean=1.1, amax=0.45, seed=61, n=24)
+    return ht_sky(arr, f)
+
+
+back_paint.wants_normals = True
+
+
+def ht_sky(arr, f):
+    """Hill Temples: a clear Aegean summer sky lit from high on the left (the sun off the frame). Small fair-weather
+    cumulus sitting on the haze over the sea, their bases at their own heights and smaller toward the horizon; a torn high
+    streak blowing the same way as the plume; the sky over the volcano left open."""
+    from world.scenes import skies
+    from world.scenes import skypaint as sp
+    sky = sp.Sky(f, sun=(-0.6, 0.62, 0.5))
+    skies.streaks(sky, -238, ((-200, 210, 7, 1), (180, 150, 6, 2), (1040, 230, 8, 4), (1380, 170, 6, 5)))
+    for (x, base, w, h, seed, peaks) in ((40, -262, 120, 26, 61, [(-0.2, 1.0, 0.4), (0.35, 0.6, 0.3)]),
+                                         (1120, -258, 100, 22, 62, [(0.1, 1.0, 0.45)]),
+                                         (1400, -276, 150, 34, 63, [(-0.15, 1.0, 0.4), (0.3, 0.7, 0.3)]),
+                                         (-180, -300, 190, 50, 64, [(-0.2, 1.0, 0.35), (0.3, 0.72, 0.28), (0.66, 0.4, 0.2)])):
+        skies.cu(sky, x, base, w, h, peaks, seed, skies.TONES_FAR)
+    skies.cu(sky, 260, -330, 230, 70, [(-0.3, 1.0, 0.3), (0.22, 0.74, 0.26), (0.6, 0.4, 0.18)], 65, skies.TONES_MID, lean=0.06)
+    sky.wisp(1000, -470, 460, 20, (0xF6F7F4, 0xECEFF0, 0xDCE2E8), seed=66, n=5, torn=0.45)
+    sky.wisp(-60, -520, 300, 16, (0xF6F7F4, 0xECEFF0, 0xDCE2E8), seed=67, n=4, torn=0.5)
+    return sp.over_under(arr, sky.buf)
+
+
+# -- the far strip: the acropolis, the village knoll, the stoa terrace ---------------------------------
+ACRO = (440.0, 108.0, 138.0)          # the acropolis: centre x, the lower terrace's and the temple plateau's height
+STOA_Z = 104.0
+HILLS = ((40, 330, 230, 92, 124, 1), (440, 300, 290, 140, 116, 2), (830, 320, 250, 100, 140, 3), (1190, 320, 260, 110, 124, 4),
+         (-240, 310, 130, 84, 92, 5), (1440, 330, 150, 84, 100, 6))
+
+
+def _far_z(x, y):
+    """(item 56: the hills were a row of round cushions) one ground sheet: a plain rising toward the sea, the hills on it of
+    their own sizes, the acropolis rock cut into two square terraces (the lower with the gate, the temple's plateau),
+    the stoa's terrace on the right hill, and low swells along the front with the olive groves."""
+    t = _ss(120, 420, y)
+    z = 14 + 26 * t + 4 * _wave(x + y * 0.5, 150)
+    for (cx, cy, rx, ry, h, s) in HILLS:
+        d2 = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
+        if d2 < 1:
+            z = max(z, h * (1 - d2) ** 1.25 * (1 + 0.07 * _wave(x * 2.0 + y, 150 + s)))
+    near = (30 + 16 * _wave(x * 1.2, 140) + 9 * _wave(x * 3.1, 141)) * math.exp(-((y - 150) / 46.0) ** 2)
+    z = max(z, near)
+    ax, zl, zu = ACRO
+    low = 1.0 - _ss(1.0, 1.09, _sq(x, y, ax - 5, 254, 168, 34))
+    up = 1.0 - _ss(1.0, 1.07, _sq(x, y, ax, 286, 128, 50))
+    z = max(z, z + (zl - z) * low)
+    z = max(z, z + (zu - z) * up)
+    st_ = 1.0 - _ss(1.0, 1.08, _sq(x, y, 1150, 262, 172, 28))
+    z = max(z, z + (STOA_Z - z) * st_)
+    return z
+
+
+def _far_pick(x, y):
+    dz = max(abs(_far_z(x + 2, y) - _far_z(x - 2, y)), abs(_far_z(x, y + 2) - _far_z(x, y - 2))) / 4.0
+    if dz > 1.1:
+        return 2                                    # limestone where the ground is steep (the terraces' rock faces)
+    return 1 if _wave(x * 1.3 + y * 0.7, 152) > 0.15 else 0
 
 
 def far(st, P):
     pt = Parts()
     rnd = random.Random(11)
     hz = lambda c, t: mixc(c, P["skyBottom"], t)  # noqa: E731
-    # 1. the distant ridge, pale lilac-grey (lower on the right, where the sea and the volcano show)
-    ridge(st, hz(0xA09AA8, 0.36), -300, 640, -10, 175, 520, 3, lumps=7, jag=0.12, peaks=False)
-    ridge(st, hz(0xA09AA8, 0.36), 560, 1500, -30, 120, 540, 13, lumps=6, jag=0.1, peaks=False)
-    # 2. the main hills: the acropolis (x 420), the village knoll (x 820), the stoa terrace (x 1160)
-    g = pt.g(hz(K["hill"], 0.1), outline=0.0)
-    kit.hill(g, 420, 300, 0, 250, 90, 118, seed=4, jag=0.05, p=2.6)
-    kit.hill(g, 820, 330, -10, 190, 90, 115, seed=5, jag=0.06)
-    kit.hill(g, 1170, 300, 0, 240, 90, 125, seed=6, jag=0.05, p=2.6)
-    kit.hill(g, 40, 330, -10, 230, 90, 118, seed=7, jag=0.06)
-    kit.hill(g, -230, 300, -10, 120, 80, 92, seed=8)
-    kit.hill(g, 1430, 320, -10, 140, 80, 98, seed=9)
-    G = kit.Ground(g)
-    # scrub on the hill flanks (maquis; job 6: in clumps on the slopes, in place of 150 bushes at random heights)
-    gs = pt.g(hz(K["scrub_dk"], 0.08), outline=0.0)
-    gs2 = pt.g(hz(K["scrub"], 0.08), outline=0.0)
-    for i, (x, y) in enumerate(kit.scatter(-260, 1460, 215, 250, 150, seed=100, clusters=22, gap=6)):
+    # 1. the distant ridge of the mainland, pale lilac in the haze, one ridged sheet (it was a row of grey cushions),
+    # sinking on the right where the sea and the volcano show
+    peaks = ((-220, 150, 260, 240), (160, 132, 240, 260), (1020, 112, 260, 220), (1360, 136, 240, 260))
+    crest = lambda x: _ridge(x, peaks, 70.0, 221, rough=0.04)  # noqa: E731
+    gr_ = pt.g(hz(HT["ridge"], 0.3), outline=0.0)
+    _range(pt, gr_, gr_, -320, 1520, 560, 90, -20, crest, lambda x: 1e9, seed=222, step=4.0)
+    # 2. the ground sheet with the hills and the acropolis rock
+    gh, gd, gk = pt.g(hz(K["hill"], 0.08), outline=0.0), pt.g(hz(HT["dry"], 0.08), outline=0.0), pt.g(HT["cliff"], outline=0.0)
+    kit.terrain_split((gh, gd, gk), -320, 1520, 90, 440, _far_z, _far_pick, step_x=5.0, step_y=4.0, skirt=60.0)
+    G = kit.Ground(gh, gd, gk)
+    # maquis on the slopes in loose patches, low and spreading (never on the terraces, never in a line)
+    gs, gs2 = pt.g(hz(K["scrub_dk"], 0.08), outline=0.0), pt.g(hz(K["scrub"], 0.08), outline=0.0)
+    for i, (x, y) in enumerate(kit.scatter(-260, 1460, 200, 330, 80, seed=100, clusters=16, gap=7)):
+        if _far_pick(x, y) == 2 or (260 < x < 620 and y < 340) or (960 < x < 1340 and y < 300):
+            continue
         z = G.z(x, y)
-        if z is not None and z > 20:
-            kit.round_bush(gs if i % 3 else gs2, x, y, rnd.uniform(5, 10), seed=100 + i, z=z - 2)
-    # the acropolis: terraces (retaining walls with stairs), the temple, a tholos, cypresses
-    gw = pt.g(K["stone"], outline=0.5)
-    for (x0, x1, z, d) in ((300, 560, 76, 236), (330, 530, 104, 252)):
-        box(gw, ((x0 + x1) / 2, d, z - 12), ((x1 - x0) / 2, 14, 14), p=6, cuts=2)
-        box(pt.g(K["sand"], outline=0.0), ((x0 + x1) / 2, d + 10, z + 1.5), ((x1 - x0) / 2 - 2, 16, 1.6), p=5, cuts=1)
-    kit.stairs(pt.g(K["trim"], outline=0.4), 352, 222, 52, 76, 14, 14)
-    kit.stairs(pt.g(K["trim"], outline=0.4), 498, 240, 82, 104, 12, 12)
-    kit.temple(pt, 430, 262, 104, 150, 64, 88, 6, yaw=-14, stone=K["marble"], roof=K["roof"], trim=K["trim"], dark=K["plum"])
-    kit.tholos(pt, 548, 238, 76, 17, 64, cols=8, stone=K["marble"], roof=K["verdigris"], trim=K["trim"], dark=K["plum"])
-    st.light((432, 230, 142), 6)
-    st.amb("emit", "fx.p.smoke", (382, 236, 110), rate=0.5, speed=8, scale=1.1, tint=lt(0xA89E98, 0.45), alpha=0.4,
-           life=3000)
+        if z is not None and z > 24:
+            kit.round_bush(gs if i % 3 else gs2, x, y, rnd.uniform(4, 8), seed=100 + i, z=z - 1.5, flat=0.5)
+    # the acropolis: retaining walls on the terraces' fronts, the monumental stair up to the gate (propylon) on the left,
+    # the great temple on its plateau, the tholos on the lower terrace's right end
+    ax, zl, zu = ACRO
+    gw, gw2 = pt.g(K["stone"], outline=0.5), pt.g(dk(K["stone"], 0.1), outline=0.5)
+    box(gw, (ax - 5, 226, zl - 16), (166, 6, 18), p=8, cuts=2)                 # the lower terrace's wall, its foot in the rock
+    box(gw2, (ax, 241, zu - 15), (126, 6, 16), p=8, cuts=2)                    # the plateau's wall
+    for (x0, x1, y_, z_) in ((ax - 171, ax + 161, 224, zl), (ax - 128, ax + 126, 239, zu)):
+        box(pt.g(K["trim"], outline=0.4), ((x0 + x1) / 2, y_ - 3, z_ + 1.2), ((x1 - x0) / 2, 1.6, 1.2), p=6, cuts=1)   # the coping
+    sx = ax - 120
+    z0 = G.at(sx, 172, 40.0)
+    kit.stairs(pt.g(K["trim"], outline=0.4), sx, 172, z0 - 1, zl, 30, 50)
+    kit.temple(pt, sx, 236, zl, 40, 16, 40, 2, yaw=-14, stone=K["marble"], roof=K["roof"], trim=K["trim"], dark=K["plum"], steps_n=1,
+               cella=False)                                                    # the propylon
+    kit.stairs(pt.g(K["trim"], outline=0.4), ax - 90, 233, zl, zu, 16, 9)
+    top = kit.temple(pt, ax + 6, 290, zu, 180, 72, 108, 7, yaw=-12, stone=K["marble"], roof=K["roof"], trim=K["trim"], dark=K["plum"])
+    st.mark("acropolis", "landmark", (ax - 96, 250, zu), (ax + 108, 330, top))
+    kit.tholos(pt, ax + 140, 244, zl, 15, 58, cols=8, stone=K["marble"], roof=K["verdigris"], trim=K["trim"], dark=K["plum"])
+    st.light((ax + 6, 246, zu + 40), 6)
+    # the altar before the temple, its smoke
+    box(pt.g(K["trim"], outline=0.4), (ax + 70, 246, zu + 3), (7, 4, 3), p=6, cuts=1)
+    st.amb("emit", "fx.p.smoke", (ax + 70, 246, zu + 8), rate=0.5, speed=8, scale=1.1, tint=lt(0xA89E98, 0.45), alpha=0.4, life=3000)
     gc, gt = pt.g(hz(K["cypress"], 0.06), outline=0.4), pt.g(K["trunk"], outline=0.0)
-    for x, y, z, h in ((318, 226, 76, 48), (334, 228, 76, 40), (586, 226, 76, 52), (604, 230, 74, 42),
-                       (262, 210, 52, 46), (640, 214, 60, 44)):
-        kit.cypress(gc, gt, x, y, h, h * 0.13, seed=int(x), z=z)
-    # the white village on its knoll
+    for x, y, h in ((ax - 196, 236, 46), (ax - 182, 244, 38), (ax + 182, 232, 50), (ax + 196, 240, 40), (ax - 260, 212, 44), (ax + 236, 218, 40)):
+        z = G.z(x, y)
+        if z is not None:
+            kit.cypress(gc, gt, x, y, h, h * 0.13, seed=int(x), z=z - 1)
+    # the white village on its knoll, each house square to the slope with a footing
     for i, (x, z, w, h) in enumerate(((730, 56, 22, 16), (756, 70, 18, 14), (782, 80, 24, 18), (806, 86, 18, 15),
                                       (832, 82, 22, 17), (858, 72, 20, 14), (884, 60, 24, 16), (770, 46, 20, 13),
                                       (842, 50, 18, 13), (812, 64, 16, 12))):
         roof = K["roof"] if i % 3 == 0 else None
-        # (job 6: every house square to the slope, facing the sea, each on the ground under it with a footing)
         hy = 300 - z * 0.4
         fz = kit.footprint_z(G, x, hy, w, 14, -6.0)
         if fz is None:
@@ -133,83 +283,126 @@ def far(st, P):
         if fz[0] - fz[1] > 0.6:
             box(pt.g(dk(K["whitewash"], 0.12), outline=0.4), (x, hy, (fz[0] + fz[1]) / 2), (w / 2 + 0.4, 7.4, (fz[0] - fz[1]) / 2 + 0.8), p=8,
                 rot=(0, 0, -6), cuts=1)
-        wx, wy, wz = kit.cube_house(pt, x, hy, fz[0], w, h, 14, yaw=-6.0, wall=K["whitewash"],
+        zc = G.at(x, hy, fz[0]) - 0.8              # (item 56) the floor at the ground under the house's middle, its back cut in
+        wx, wy, wz = kit.cube_house(pt, x, hy, zc, w, h, 14, yaw=-6.0, wall=K["whitewash"],
                                     roof=roof, dark=K["plum"], windows=1 + (i % 2), seed=i)
         if i % 2 == 0:
             st.light((wx, wy, wz), 4)
-    for x, z, h in ((716, 52, 34), (900, 56, 38), (790, 90, 30)):
-        kit.cypress(gc, gt, x, 300 - z * 0.4 + 6, h, h * 0.13, seed=int(x) + 1, z=z)
-    # the stoa terrace: a long colonnade under a tiled roof, and a small temple on the knoll above it
-    box(gw, (1150, 236, 94), (150, 14, 12), p=10, cuts=2)
-    # (job 6: the stoa's roof rests on its entablature, hipped, tiles to the eaves along its whole length; it floated 12 lu
-    # over the colonnade as a tilted slab. The small temple stands up on the knoll behind, clear of the stoa's end.)
-    rt = kit.temple(pt, 1140, 252, 104, 230, 44, 60, 11, yaw=0, stone=K["marble"], roof=K["roof"], trim=K["trim"],
+    for x, y, h in ((716, 284, 34), (900, 280, 38), (790, 266, 30)):
+        z = G.z(x, y)
+        if z is not None:
+            kit.cypress(gc, gt, x, y, h, h * 0.13, seed=int(x) + 1, z=z - 1)
+    # the stoa on its terrace: a long colonnade on a stepped base, its hipped roof resting on the entablature (the small
+    # temple that stood over its end is gone)
+    box(gw, (1150, 240, STOA_Z - 14), (156, 6, 16), p=8, cuts=2)
+    rt = kit.temple(pt, 1150, 258, STOA_Z, 230, 44, 60, 11, yaw=0, stone=K["marble"], roof=K["roof"], trim=K["trim"],
                     dark=K["plum"], steps_n=2, pediment=False) - 60 * 0.2
-    kit.hip_roof(pt.g(K["roof"], outline=0.5), 1140, 254, rt - 0.4, 236, 50, 15, oh=2.0)
-    tz, _ = kit.footprint_z(G, 1186, 336, 80, 40)
-    kit.temple(pt, 1186, 336, tz - 4, 80, 40, 66, 4, yaw=10, stone=K["marble"], roof=K["roof"], trim=K["trim"], dark=K["plum"])
-    for x, z, h in ((1030, 94, 44), (1046, 94, 36), (1360, 112, 44), (1222, 124, 40)):
-        kit.cypress(gc, gt, x, 232, h, h * 0.13, seed=int(x) + 2, z=z)
-    # a cyclopean wall with a gate tower winding over the left hill
-    # (job 6: polygonal blocks of several sizes in three courses with a battered face, a square gate tower with a lintel
-    # gate and a bastion where the wall turns, each on the ridge under it, in place of one course of round beads)
+    kit.hip_roof(pt.g(K["roof"], outline=0.5), 1150, 260, rt - 0.4, 236, 50, 15, oh=2.0)
+    for x, y, h in ((1010, 236, 44), (1024, 246, 36), (1300, 244, 46), (1318, 236, 38), (1250, 300, 40)):
+        z = G.z(x, y)
+        if z is not None:
+            kit.cypress(gc, gt, x, y, h, h * 0.13, seed=int(x) + 2, z=z - 1)
+    # a cyclopean wall with a gate tower over the left hill (polygonal blocks in three courses, battered)
     gb, gb2 = pt.g(K["stone"], outline=0.4), pt.g(dk(K["stone"], 0.08), outline=0.4)
     wrnd = random.Random(250)
     for c, (zc, hc, inset) in enumerate(((0.0, 7.0, 0.0), (6.6, 6.0, 0.8), (12.2, 5.0, 1.6))):
         x = -168.0 + wrnd.uniform(0, 6)
         while x < 150:
             bw = wrnd.uniform(6, 15)
-            zg = G.at(x + bw / 2, 250, 90.0)
-            (gb if wrnd.random() < 0.6 else gb2).blob((x + bw / 2, 250 + inset, zg - 2 + zc + hc / 2), (bw / 2 + 0.4, 6.4 - inset * 0.4, hc / 2 + 0.4),
+            zg = G.at(x + bw / 2, 262, 90.0)
+            (gb if wrnd.random() < 0.6 else gb2).blob((x + bw / 2, 262 + inset, zg - 2 + zc + hc / 2), (bw / 2 + 0.4, 6.4 - inset * 0.4, hc / 2 + 0.4),
                                                       p=3.6, rot=(0, wrnd.uniform(-7, 7), 0), cuts=1)
             x += bw
-    gz = G.at(0, 246, 110.0)
-    box(gb, (0, 246, gz + 22), (14, 12, 26), p=12, cuts=2)
-    box(gb2, (0, 233.4, gz + 30), (7.5, 1.2, 2.2), p=6, cuts=1)                      # the lintel
-    box(pt.g(K["plum"], outline=0.0, highlight=False), (0, 233, gz + 16), (5, 1, 12), p=10, cuts=1)
-    bz = G.at(152, 252, 100.0)
-    box(gb, (152, 252, bz + 12), (16, 14, 17), p=10, cuts=2, taper=(1.12, 1.0))
-    # 3. the near hills along the foot, with olive dots and cypresses
-    g = pt.g(hz(K["scrub"], 0.04), outline=0.0)
-    for i in range(12):
-        x = -300 + i * 160 + rnd.uniform(-30, 30)
-        kit.hill(g, x, 140, 0, rnd.uniform(110, 150), 60, rnd.uniform(70, 100), seed=40 + i, jag=0.05)
-    Gn = kit.Ground(g)
-    go, go2, got = pt.g(K["olive"], outline=0.3), pt.g(K["olive_dk"], outline=0.3), pt.g(K["trunk"], outline=0.2)
-    # (job 6: olives in loose rows across the near hills, each on its trunk on the ground, gaps between; mushrooms before)
-    for i, (x, y) in enumerate(kit.scatter(-250, 1450, 96, 124, 40, seed=200, clusters=7, gap=14)):
-        z = Gn.z(x, y)
+    gz = G.at(0, 258, 110.0)
+    box(gb, (0, 258, gz + 22), (14, 12, 26), p=12, cuts=2)
+    box(gb2, (0, 245.4, gz + 30), (7.5, 1.2, 2.2), p=6, cuts=1)
+    box(pt.g(K["plum"], outline=0.0, highlight=False), (-4, 245, gz + 16), (5, 1, 12), p=10, cuts=1)
+    bz = G.at(152, 264, 100.0)
+    box(gb, (152, 264, bz + 12), (16, 14, 17), p=10, cuts=2, taper=(1.12, 1.0))
+    # 3. the olive groves on the front swells: loose rows across the slope, each tree on its grey trunk, ground between
+    gol, gol2, gol3, got = pt.g(HT["leaf"], outline=0.3), pt.g(HT["leaf_dk"], outline=0.3), pt.g(HT["leaf_lt"], outline=0.3), pt.g(HT["bark"], outline=0.2)
+    orn = random.Random(200)
+    cnt = 0
+    for (x0, x1) in ((-260, 150), (560, 740), (960, 1440)):
+        for r, y in enumerate((112, 126, 140)):
+            x = x0 + orn.uniform(0, 20) + r * 9
+            while x < x1:
+                if orn.random() > 0.42:
+                    xx, yy = x + orn.uniform(-4, 4), y + orn.uniform(-3, 3)
+                    z = G.z(xx, yy)
+                    if z is not None:
+                        hs = (14.0, 19.5, 23.5, 16.0, 21.5, 25.5, 12.5)[cnt % 7] + orn.uniform(-0.8, 0.8)   # sizes cycle: no clone run
+                        cnt += 1
+                        _olive(got, gol, gol2, xx, yy, z - 0.8, hs, seed=200 + int(x), lean=orn.uniform(-0.2, 0.2), gl3=gol3)
+                x += orn.uniform(20, 52)
+    for i, (x, y) in enumerate(((-120, 104), (-100, 110), (650, 104), (1080, 108), (1100, 102), (1380, 110))):
+        z = G.z(x, y)
         if z is not None:
-            kit.tree(got, go, go2, x, y, z - 1, rnd.uniform(16, 22), preset="olive", seed=200 + i)
-    for i, (x, y) in enumerate(kit.scatter(-240, 1440, 100, 108, 12, seed=300, clusters=5, gap=30)):
-        z = Gn.z(x, y)
-        if z is not None:
-            kit.cypress(gc, gt, x, y, rnd.uniform(26, 38), 4.2, seed=300 + i, z=z - 1)
+            kit.cypress(gc, gt, x, y, rnd.uniform(28, 38), 4.2, seed=300 + i, z=z - 1)
     pt.flush(st)
+
+
+def far_paint(arr, f, depth, normals):
+    """(item 56) The far strip lit from the sun on the left: the marble warm on its lit faces with the shaded sides cool;
+    a cloud's shade over the left hill and one on the far right, the acropolis and the village in the light."""
+    from world.scenes import skypaint
+    arr = skypaint.sun_shade(arr, normals, kl=0.14, ks=0.26, lit=0xFFF0D8)
+    return skypaint.ground_light(arr, f, shadows=[(-120, 300, 380, 150), (1400, 300, 300, 140)], lights=[(440, 260, 460, 120)], top=150,
+                                 bottom=900, shade=0x4A4A52, sun=0xFFF0D2, ks=0.26, kl=0.14, seed=31, depth=depth)
+
+
+far_paint.wants_depth = True
+far_paint.wants_normals = True
+
+
+# -- the mid strip: the bank, the shrine, the vineyard, the olives ---------------------------------------
+def _vine_band(x):
+    return _ss(660, 700, x) * (1.0 - _ss(1024, 1060, x))
+
+
+def _bank_z(x, y):
+    """The near bank: about 41 at the lane's edge rising to 50 behind, with long low swells; the shrine's knoll on the left;
+    the vineyard's slope cut into terraces on the right (the ground under them stays below each terrace's fill)."""
+    t = _ss(0, 70, y)
+    z = 40.0 + 9.0 * t + 2.2 * _wave(x, 181) * t
+    k = 1.0 - ((x - 262) / 96.0) ** 2 - ((y - 72) / 44.0) ** 2
+    if k > 0:
+        z += 13.0 * k ** 1.2
+    v = _vine_band(x)
+    if v > 0:
+        zv = 36.0 - 4.0 * _ss(68, 78, y) + max(0.0, y - 80) * 0.7
+        zv = min(zv, 74.0)
+        z = z + (zv - z) * v
+    return z
+
+
+BRAZIER = (304.0, 50.0, round(_bank_z(304.0, 50.0) - 0.6, 1))
+BRAZIER_TOP = BRAZIER[2] + 25.5
+BRAZIER_AT = [BRAZIER[0], -round(BRAZIER_TOP * math.cos(MID_E) + BRAZIER[1] * math.sin(MID_E), 1)]
 
 
 def mid(st, P):
     pt = Parts()
     rnd = random.Random(21)
-    # the ground: a rolling bank whose top shows above the lane's grass verge
-    g = pt.g(K["bank"], outline=0.0)
-    for i in range(15):
-        x = -300 + i * 130
-        rock(g, (x, 80, 8), (96, 60, 38 + rnd.uniform(0, 12)), seed=i, jag=0.05, p=2.4)
-    G = kit.Ground(g)
-    gg = pt.g(K["grass"], finish="hair", outline=0.3)
-    for i, (x, y) in enumerate(kit.scatter(-250, 1450, 26, 44, 70, seed=1000, clusters=14, gap=6)):
-        z = G.z(x, y)
-        if z is not None:
-            kit.round_bush(gg, x, y, rnd.uniform(4, 7), seed=1000 + i, z=z - 1.5, flat=0.6)
-    # vineyard terraces (x 700-1010): stone walls and the vines trained along wires between posts, each row one leafy band
-    # with gaps (job 6: in place of round heads on posts at exact 17 lu steps), a vintner's hut at the top
+    # (item 56: a row of round rock cushions) the bank as one ground sheet, dry grass in drifts across it
+    gbk, gbk2 = pt.g(HT["bank"], outline=0.0), pt.g(HT["bank_dk"], outline=0.0)
+    kit.terrain_split((gbk, gbk2), -320, 1520, -10, 260, _bank_z,
+                      lambda x, y: 1 if (y > 16 and _wave(x * 0.9, 182) * _wave(y * 3.0 + x * 0.3, 183) > 0.22) else 0,
+                      step_x=6.0, step_y=5.0, skirt=40.0)
+    G = kit.Ground(gbk, gbk2)
+    gz = lambda x, y: G.z(x, y)  # noqa: E731
+    gg, gg2 = pt.g(HT["grass"], outline=0.3), pt.g(HT["grass_dk"], outline=0.3)
+    _tussocks(gg, gg2, gz, -250, 1450, 14, 60, 64, seed=1000, h=(4.0, 8.0))
+    gc_, gc2_ = pt.g(HT["grass"], outline=0.0), pt.g(HT["grass_dk"], outline=0.0)
+    kit.creeper(gc_, gc2_, -250, 1450, 38, gz, seed=1100, dens=0.2, h=(1.2, 2.2), dy=12.0)
+    # the vineyard terraces (x 690-1020): dry-stone walls, each terrace's fill, the vines trained along wires as low
+    # leafy bands with gaps, a vintner's hut at the top
     gw, gv, gv2, gp = pt.g(K["stone"], outline=0.5), pt.g(K["vine"], outline=0.4), pt.g(dk(K["vine"], 0.1), outline=0.4), pt.g(K["trunk"], outline=0.0)
     vr = random.Random(600)
     for k, (z, d) in enumerate(((44, 90), (60, 112), (76, 134))):
         x0, x1 = 690 + k * 18, 1020 - k * 14
         kit.dry_wall(gw, x0, x1, d - 14, z - 14, 14, seed=50 + k, block=10)
-        box(pt.g(K["earth"], outline=0.0), ((x0 + x1) / 2, d - 2, z - 9), ((x1 - x0) / 2, 12, 9), p=10, cuts=1)   # the terrace's fill
+        box(pt.g(K["earth"], outline=0.0), ((x0 + x1) / 2, d - 2, z - 9), ((x1 - x0) / 2, 12, 9), p=10, cuts=1)
         x = x0 + 8
         while x < x1 - 10:
             L = vr.uniform(40, 90)
@@ -224,34 +417,28 @@ def mid(st, P):
                                                          (L2 / 2 + 1.6, 3.0, vr.uniform(3.6, 4.6)), p=2.2, cuts=2)
                 xx += L2 * vr.uniform(0.7, 0.95)
             x = b + vr.uniform(10, 22)
-    box(pt.g(K["whitewash"], outline=0.5), (964, 142, 76 + 8), (12, 8, 8), p=10, cuts=1)            # the vintner's hut on the top terrace
-    kit.hip_roof(pt.g(K["roof"], outline=0.5), 964, 142, 76 + 15.7, 24, 16, 6, oh=1.0)
-    box(pt.g(K["plum"], outline=0.0, highlight=False), (958, 133.8, 76 + 5), (2.2, 0.4, 5), p=8, cuts=1)
-    # olive groves on the bank
-    go, got = pt.g(K["olive"], outline=0.5), pt.g(K["trunk"], outline=0.4)
-    go2 = pt.g(K["olive_dk"], outline=0.5)
-    # (job 5, T-R3: two groves with a clear gap, in place of thirteen olives spread along the bank, and one great gnarled
-    # olive at the bank's front, the left half's near piece over the volcano's foot)
-    # (job 6: olives on visible grey trunks, crowns wider than tall with gaps, each on the bank under it)
-    for i, (x, y, s) in enumerate(((-210, 66, 2.1), (-150, 82, 1.7), (-60, 70, 2.4), (1080, 72, 2.2), (1160, 86, 1.8),
-                                   (1240, 70, 2.5), (1330, 84, 1.9))):
-        kit.tree(got, go, go2, x, y, G.at(x, y, 40.0) - 2, s * 30, preset="olive", seed=700 + i, lean=rnd.uniform(-0.15, 0.15))
-    # the great olive (x 660, right of the hill temple so it frames the landmark, not hides it): a gnarled trunk twisting
-    # into three limbs, its crown in flattened clumps of two silvery greens with gaps between them (a scaled-up kit olive
-    # read as a cloud of round puffs)
-    # (job 6: the kit's olive grown big: a short split trunk leaning, gnarled limbs each ending in its own silver-green
-    # clump, a crown wider than tall with gaps that show the branches; it read as a bonsai of stacked pads)
-    gtk = pt.g(K["trunk"], outline=0.5)
-    kit.tree(gtk, go, go2, 662, 44, G.at(662, 44, 36.0) - 3, 150, preset="olive", seed=771, lean=0.12, width=1.15)
-    # cypresses: a stand of three by the shrine, a lone tall one in the vineyard, a pair on the right (job 5: eleven
-    # stood in even pairs along the bank)
+    hz_ = G.at(964, 146, 74.0)
+    box(pt.g(K["whitewash"], outline=0.5), (964, 146, hz_ + 8), (12, 8, 9), p=10, cuts=1)
+    kit.hip_roof(pt.g(K["roof"], outline=0.5), 964, 146, hz_ + 16.7, 24, 16, 6, oh=1.0)
+    box(pt.g(K["plum"], outline=0.0, highlight=False), (958, 137.8, hz_ + 5), (2.2, 0.4, 5), p=8, cuts=1)
+    # olive groves on the bank (two, a clear gap between): loose rows, each tree on its grey trunk, crowns wider than tall
+    gol, gol2, gol3 = pt.g(HT["leaf"], outline=0.45), pt.g(HT["leaf_dk"], outline=0.45), pt.g(HT["leaf_lt"], outline=0.45)
+    got = pt.g(HT["bark"], outline=0.45)
+    for i, (x, y, h) in enumerate(((-236, 70, 60), (-180, 92, 48), (-128, 98, 42), (1084, 74, 62), (1150, 96, 46),
+                                   (1214, 70, 70), (1290, 92, 50), (1352, 76, 58))):
+        _olive(got, gol, gol2, x, y, gz(x, y) - 1.5, h, seed=700 + i, lean=rnd.uniform(-0.2, 0.2), w=1.1, gl3=gol3)
+    # the great olive (the left frame, left of the shrine's cypresses: right of the shrine it slid over the acropolis at
+    # the phone's far pan)
+    _olive(got, gol, gol2, 40, 40, gz(40, 40) - 2, 128, seed=771, lean=0.16, w=1.25, gl3=gol3)
+    st.mark("great olive", "near", (-40, 20, 40), (130, 60, 170))
+    # cypresses: a stand of three by the shrine, a tall one at the vineyard's end, a pair on the right (the frame)
     gc, gc2, gt = pt.g(K["cypress"], outline=0.5), pt.g(K["cypress_dk"], outline=0.5), pt.g(K["trunk"], outline=0.4)
-    # (job 6: the vineyard's tall cypress moved to the vineyard's end, off the white village behind it)
-    for i, (x, y, h) in enumerate(((156, 62, 152), (178, 70, 118), (198, 58, 136), (1030, 76, 164), (1212, 66, 140), (1236, 74, 104))):
-        kit.cypress(gc if i % 2 else gc2, gt, x, y, h, h * 0.12, seed=800 + i, z=G.at(x, y, 40.0) - 6)
-    # the shrine (x 255) on a knoll: a small temple front, amphorae and the bronze brazier
-    rock(pt.g(K["bank"], outline=0.0), (262, 70, 14), (92, 44, 34), seed=33, jag=0.05, p=2.6)
-    kit.temple(pt, 246, 76, 42, 70, 32, 80, 2, yaw=-10, stone=K["marble"], roof=K["roof"], trim=K["trim"], dark=K["plum"],
+    for i, (x, y, h) in enumerate(((156, 62, 152), (178, 70, 118), (198, 58, 136), (1040, 80, 150), (1408, 64, 168), (1432, 74, 120))):
+        kit.cypress(gc if i % 2 else gc2, gt, x, y, h, h * 0.12, seed=800 + i, z=gz(x, y) - 3)
+    st.mark("cypress pair", "near", (1390, 50, 40), (1450, 90, 210))
+    # the shrine on its knoll: a small temple front, amphorae and the bronze brazier
+    sz = gz(246, 82)
+    kit.temple(pt, 246, 82, sz - 1.5, 70, 32, 80, 2, yaw=-10, stone=K["marble"], roof=K["roof"], trim=K["trim"], dark=K["plum"],
                steps_n=2)
     gb = pt.g(K["bronze"], finish="bronze", outline=0.5)
     gi = pt.g(0x5A4A3A, outline=0.4)
@@ -260,18 +447,31 @@ def mid(st, P):
         gi.capsule((bx + math.cos(a) * 7, by + math.sin(a) * 3.8, bz), (bx + math.cos(a) * 1.8, by + math.sin(a) * 1.2, bz + 20), 1.1)
     gb.lathe([(0.2, 0), (8.0, 0.8), (10.2, 4.5), (10.8, 6.5), (0.2, 6.8)], (bx, by, bz + 18.7), (bx, by, BRAZIER_TOP), segs=16)
     st.light((bx, by, BRAZIER_TOP + 6), 9)
-    st.amb("emit", "fx.p.smoke", (bx, by, BRAZIER_TOP + 14), rate=0.7, speed=10, scale=0.9, tint=0xE8E2D8, alpha=0.35,
-           life=2600)
+    st.amb("emit", "fx.p.smoke", (bx, by, BRAZIER_TOP + 14), rate=0.7, speed=10, scale=0.9, tint=0xE8E2D8, alpha=0.35, life=2600)
     ga = pt.g(K["roof"], outline=0.5)
-    for x, y in ((196, 56), (207, 60), (218, 54)):
-        ga.lathe([(0.2, 0), (2.2, 0.4), (4.4, 4), (4.6, 7), (2.4, 12), (1.6, 13.6), (2.2, 15), (0.2, 15.2)], (x, y, 42),
-                 (x, y, 57.2), segs=12)
-    # rocks on the bank
-    gr = pt.g(K["rock"], outline=0.5)
-    for i in range(14):
-        x = rnd.uniform(-240, 1440)
-        rock(gr, (x, rnd.uniform(30, 50), 34), (rnd.uniform(8, 14), 8, rnd.uniform(6, 10)), seed=950 + i, jag=0.18)
+    for x, y, s in ((206, 56, 1.0), (217, 61, 0.85), (226, 54, 0.92)):
+        z = gz(x, y) - 0.5
+        ga.lathe([(0.2, 0), (2.2 * s, 0.4), (4.4 * s, 4 * s), (4.6 * s, 7 * s), (2.4 * s, 12 * s), (1.6 * s, 13.6 * s), (2.2 * s, 15 * s), (0.2, 15.2 * s)],
+                 (x, y, z), (x, y, z + 15.2 * s), segs=12)
+    # limestone boulders, half sunk in the turf, a contact shadow on their right
+    gr, gr2 = pt.g(K["rock"], outline=0.5), pt.g(HT["cliff_dk"], outline=0.5)
+    gsh = pt.g(mixc(HT["bank_dk"], HT["shadow"], 0.5), outline=0.0, highlight=False)
+    for i, (x, y, r) in enumerate(((640, 38, 12), (420, 30, 9), (520, 44, 14), (870, 36, 10), (1010, 42, 8), (1250, 40, 13))):
+        z = gz(x, y)
+        gsh.blob((x + r * 0.5, y + 1, z + 0.25), (r * 1.4, r * 0.5, 0.4), p=2.2)
+        rock(gr if i % 2 else gr2, (x, y, z - r * 0.35), (r, r * 0.7, r * 0.75), seed=950 + i, jag=0.16)
     pt.flush(st)
+
+
+def mid_paint(arr, f, normals):
+    """(item 56) The near bank lit from the left; the frame's two ends under a cloud's shade (darker), the shrine and the
+    great olive in the light."""
+    from world.scenes import skypaint
+    arr = skypaint.sun_shade(arr, normals, kl=0.12, ks=0.26, lit=0xFFF0D8)
+    return skypaint.ground_light(arr, f, shadows=[(-120, 0, 420, 0), (1400, 0, 360, 0)], columns=True, ks=0.22, seed=32)
+
+
+mid_paint.wants_normals = True
 
 
 # -- props ----------------------------------------------------------------------------------------
@@ -1070,8 +1270,11 @@ def sb_props():
 SCENES = {
     "classic": Scene("bronze", "classic", PAL, far, mid, back=back, sky=SKY, props=props,
                      hints={"celestial": "keep", "weather": "ground", "skyGrade": 0.45}, ground="earth",
-                     # (job 5: less haze, the volcano and the limestone keep their colour)
-                     look={"far": (0.12, 0.05, 0.12)}),
+                     # (item 56) the value ladder: the island pale in the sea haze, the far strip lighter toward its
+                     # horizon and clear at the acropolis, the near strip at full value; the sky, the plume and the light
+                     # on the land painted
+                     look={"back": (0.22, 0.26, 0.34), "far": (0.1, 0.2, 0.04), "mid": (0.02, 0.0, 0.0)},
+                     paint={"back": back_paint, "far": far_paint, "mid": mid_paint}, quality={"far": 86}),
     "aegean_harbour": Scene("bronze", "aegean_harbour", AH_PAL, ah_far, ah_mid, back=ah_back, sky=AH_SKY, props=ah_props,
                             hints={"celestial": "keep", "weather": "ground", "skyGrade": 0.5}, ground="earth"),
     "bronze_city_siege": Scene("bronze", "bronze_city_siege", SB_PAL, sb_far, sb_mid, back=sb_back, sky=SB_SKY, props=sb_props,

@@ -37,18 +37,18 @@
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0,
-   "mid.webp": 0.0003,
-   "thumb.webp": 0.0
+   "mid.webp": 0.0009,
+   "thumb.webp": 0.0002
   },
   "sizes": {
-   "back.webp": 3240,
-   "far.webp": 25158,
-   "layers.json": 2095,
-   "mid.webp": 45598,
-   "props.webp": 7172,
-   "thumb.webp": 4452
+   "back.webp": 14326,
+   "far.webp": 34804,
+   "layers.json": 2189,
+   "mid.webp": 44066,
+   "props.webp": 7260,
+   "thumb.webp": 5662
   },
-  "total": 87715
+  "total": 108307
  },
  "cosmic.classic": {
   "rule": {
