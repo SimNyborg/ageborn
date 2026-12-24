@@ -147,8 +147,8 @@ These need the owner's and REVIEW's eyes at game scale before the switch goes on
 
 - Phases done: phase 1's pipeline, the Stone kit on all 20 troops, the runtime, the over-head lift, the moment's look
   beats, the Before paying line, Home's island with real levels, the contact sheet, the measurements.
-- Last pushed commit: see the end of this file (updated at each push).
+- Last pushed commit: see below.
 - Behind the switch: everything visible (`LEVEL_MARKS_LIVE = false`; `?dev=1&marks=1` turns it on).
 - What remains: the art review's open items above, the age sting, and the owner's look.
 
-Last pushed commit: (pending)
+Last pushed commit: dde1ce63 (content); this line is updated in a follow-up commit.
