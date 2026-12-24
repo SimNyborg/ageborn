@@ -5,6 +5,26 @@ Worktree `S/wt-sig-gates`, branch `sig-gates` (from `main-ipy06f` c05a3fd). Brie
 
 ## Status (kept current; newest first)
 
+- 2026-12-24 ~15:15 UTC: **release run 2 is every drop batch** (the coordinator's call after the A/B below: a table
+  that mixes run 1's drop rows with this tree's is no switch-on gate). The 58 drop batches and the line ball's live
+  rows on five machines (`gates-rel2-1` to `-5`, about 46-52 minutes each), measured commit 8c9145f; run 1's six live
+  baselines and its bench stay. Go file `tools/gates/release-run-2.json`, shards and merge in the README ("Release
+  run 2: five machines"); the five expressions cover the 58 exactly once, and a dry run of the merge with stand-in
+  reports passed both completeness checks.
+- 2026-12-24 ~14:55 UTC: **release run 2 prepared** (after F1d, on orch-check 8c9145f, branch `f1-gates`). The 25
+  batches the lead listed are all in `run.sh list` (65 with the Legion held back); the three shard expressions cover
+  them exactly once (about 47, 52 and 50 minutes at 4 workers; README "Release run 2: three machines"; the go file's
+  draft is `S/release-run-2.json`). Tiny check on 8c9145f: all 25 and the two live B12 batches exit 0 (the paired
+  mirrors play 2,000 a format at release; `line_ball` plays in the drop B12 rows). Two findings:
+  - `line_ball`'s held-ball row needs its live row, and run 1's live batches predate it, so it read PENDING in a test
+    merge. Shard 1 adds the line ball's live rows only (`GATES_ONLY=line_ball GATES_TAG=lineball`, about 4 minutes).
+    The live game has not moved: on 8c9145f the tiny live B12 batches match the 2026-12-23 tiny run field for field
+    (52 of 52 proxy rows), so the cloud's live line ball must read 17.8% / 8.8% again.
+  - The kept drop rows do move on this tree: an A/B of 8b1e041 and 8c9145f on the same seeds (200 matches a G1 row)
+    gives Sabertooth 0.0 → +1.0 points, Scorpion +1.2 → +3.2, Ursa Paladin +25.7 → +29.5, Squire Pair −15.3 → −15.7,
+    the Bronze phalanx −1.5 → 0.0 (50 pairs), and the camps move. Run 1's G1 rows closest to the bound (Boulder Hurler,
+    Torch Runner, Bolas Thrower, 2.0-2.5 points) can cross it here. Every drop batch on this tree: 58 batches, about 250
+    minutes, five machines about 50 minutes each.
 - 2026-12-24 ~10:40 UTC: **the release-size table, run 1** (below): the five cloud machines' shards of `main-ipy06f`
   8b1e041 (`gates-rel-1` to `-5`), merged with the README's commands on 8b1e041 plus f1-gates' gate tool (the
   decision-4 reading); the missing-batch check printed nothing (65 batches with the bench); the held line ball's
