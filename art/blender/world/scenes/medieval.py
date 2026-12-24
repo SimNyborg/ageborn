@@ -643,8 +643,8 @@ def mm_far(st, P):
     box(pt.g(MM["dark"], outline=0.0, highlight=False), (770, 313.6, 150), (2.6, 0.6, 6), p=4, cuts=1)
     # 5. a few wind-bent hawthorns on the slopes
     gc, gc2, gtr = pt.g(MM["moss_dk"], outline=0.2), pt.g(mixc(MM["moss_dk"], MM["moss"], 0.4), outline=0.2), pt.g(MM["bark"], outline=0.0)
-    for k, (x, z) in enumerate(((80, 60), (240, 76), (680, 62), (1040, 70), (1220, 52))):   # (job 6: the kit's hawthorn, not a disc on a stick)
-        kit.tree(gtr, gc, gc2, x, 300, z - 2, 34 + (k % 3) * 6, preset="hawthorn", seed=640 + k, lean=0.1)
+    for k, (x, z) in enumerate(((80, 60), (240, 76), (680, 62), (1040, 70), (1220, 52))):   # (job 6: wind-shorn, not a disc on a stick)
+        kit.windswept(gtr, gc2, gc, x, 300, z - 2, 36 + (k % 3) * 6, seed=640 + k, side=1)
     pt.flush(st)
 
 
@@ -665,7 +665,7 @@ def mm_mid(st, P):
             kit.round_bush((gh, gh2, gh3)[i % 3], x, y, rnd.uniform(6, 11), seed=1000 + i, z=z - 2, flat=0.62)
     gg, gfl = pt.g(MM["gorse"], outline=0.4), pt.g(MM["gorse_fl"], outline=0.0, highlight=False)
     for i, x in enumerate((-180, -40, 150, 470, 660, 940, 1200, 1380)):
-        kit.round_bush(gg, x, 54, 13, seed=1300 + i, z=40, flat=0.8)
+        kit.round_bush(gg, x, 54, 13, seed=1300 + i, z=G.at(x, 54, 46.0) - 4, flat=0.8)
         for k in range(7):
             a = rnd.uniform(-3.0, -0.1)
             gfl.sphere((x + math.cos(a) * 14, 54 + math.sin(a) * 8, 46 + rnd.uniform(0, 10)), 1.6, cuts=2)
@@ -695,14 +695,14 @@ def mm_mid(st, P):
     gtr, gc = pt.g(MM["bark"], outline=0.5), pt.g(MM["moss_dk"], outline=0.5)
     ggo, ggf = pt.g(MM["moss"], outline=0.5), pt.g(0xBEAE78, outline=0.0, highlight=False)
     for k, (x, r) in enumerate(((582, 14), (604, 18), (630, 12))):
-        kit.round_bush(ggo, x, 70, r, seed=1500 + k, z=38, flat=0.85)
+        kit.round_bush(ggo, x, 70, r, seed=1500 + k, z=G.at(x, 70, 48.0) - 3, flat=0.85)
         for j in range(4):
             ggf.sphere((x + rnd.uniform(-r, r) * 0.7, 70 - r * 0.5, 40 + rnd.uniform(0.5, 1.4) * r), 1.6, cuts=2)
     # the near piece: a wind-shorn hawthorn close to the camera on the left (job 6, REVIEW's nit: the kit's hawthorn, its
     # low dense crown streaming downwind on many limbs, in place of six flat pads tilted over two limbs), and a leaning
     # standing stone
-    gc2 = pt.g(mixc(MM["moss_dk"], MM["moss"], 0.4), outline=0.0)
-    kit.tree(gtr, gc, gc2, 34, 44, G.at(34, 44, 38.0) - 3, 168, preset="hawthorn", seed=141, lean=0.18, width=1.2)
+    gcl, gc2 = pt.g(mixc(MM["moss_dk"], MM["moss"], 0.35), outline=0.3), pt.g(MM["moss_dk"], outline=0.4)   # (one sheared crown, not pads)
+    kit.windswept(gtr, gcl, gc2, 18, 44, G.at(18, 44, 38.0) - 3, 176, seed=141, side=1)
     kit.menhir(pt.g(MM["stone"], outline=0.5), 128, 40, 36, 96, 22, seed=141, lean=7, yaw=-8)
     pt.g(MM["moss"], outline=0.0).blob((126, 28.6, 70), (6, 0.8, 9), p=2.0)
     # the shepherd's bothy (x 1080): stone walls, a thatched roof, a chimney, a lit window

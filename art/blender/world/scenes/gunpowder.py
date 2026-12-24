@@ -41,7 +41,7 @@ import random
 from ageborn_art.geometry import Geo
 
 from world.scenes import fauna, kit
-from world.scenes.common import Prop, Scene, box, cyl, mixc, rock
+from world.scenes.common import PaintedProp, Prop, Scene, box, cyl, mixc, rock, soft_blob
 from world.scenes.kit import Parts
 
 # -- Star Fort Coast (the classic, round 3) ----------------------------------------------------------
@@ -72,7 +72,35 @@ SF_CLOUD = 0xF6F4EE         # the cloud banks' lit tops (world wave B); their be
 SF_CLOUD_DK = 0xD6DDE2      # the flat belly under each bank, a cool step darker
 
 
-def _cloud_bank(st, x, y, z, w, h, seed):
+def _cumulus(st, x, y, z, w, h, seed, lit=0xFBFBF6, mid=0xE2E6EA, under=0xBCC6D0):
+    """A towering cumulus (job 6, the polder's Dutch sky): a broad flat-bottomed base of puffs, rows narrowing upward into
+    a cauliflower head, each row's puffs of their own sizes; a grey underside flat under the base, a mid grey on the shaded
+    lower rows, the lit head white. One mass that rises, not a row of cut-outs."""
+    rnd = random.Random(seed)
+    from mathutils import Matrix
+    gl, gm, gu = Geo(), Geo(), Geo()
+    rows = max(3, int(h / (w * 0.22)))
+    for r in range(rows):
+        t = r / max(1, rows - 1)
+        rw = w * (1.0 - 0.62 * t ** 1.2) * rnd.uniform(0.9, 1.05)
+        cxr = x + (t ** 1.5) * w * 0.12 * (1 if seed % 2 else -1)
+        zc = z + h * t * 0.86
+        n = max(2, int(rw / (w * 0.18)))
+        for k in range(n):
+            u = (k + 0.5) / n - 0.5
+            rr = rw / n * rnd.uniform(0.75, 1.15)
+            px = cxr + u * rw + rnd.uniform(-0.1, 0.1) * rr
+            one = Geo().blob((px, y + rnd.uniform(-20, 20), zc + rr * 0.35), (rr, rr * 0.85, rr * rnd.uniform(0.75, 0.95)), p=2.0, cuts=3)
+            if r == 0:
+                one.clip((0, 0, z + 2.0), (0, 0, -1), fill=False)
+            (gm if t < 0.34 else gl)._add_bm(one.bm, Matrix.Identity(4))
+    gu.blob((x, y + 30, z + 2.4), (w * 0.52, 60, h * 0.035), p=2.6, cuts=2)
+    st.part(gl, lit, outline=0.0)
+    st.part(gm, mid, outline=0.0)
+    st.part(gu, under, outline=0.0, highlight=False)
+
+
+def _cloud_bank(st, x, y, z, w, h, seed, color=None, belly=None):
     """A cumulus bank far beyond the coast (world wave B, the audit's F9: half the classic's sky was empty): a row of
     overlapping puffs, tallest near the middle, cut at the base over a cool belly. (Job 2, the review's nit 2: the
     banks, cut flat in one line over one straight grey belly, read a little paper-cut beside the painted sky: each
@@ -97,8 +125,8 @@ def _cloud_bank(st, x, y, z, w, h, seed):
         g._add_bm(one.bm, Matrix.Identity(4))
         gb.blob((px + rb.uniform(-6, 6), y + 40, zc + h * 0.03), (r * rb.uniform(0.72, 0.86), 40, h * rb.uniform(0.09, 0.13)),
                 p=2.0, cuts=2)
-    st.part(g, SF_CLOUD, outline=0.0)
-    st.part(gb, SF_CLOUD_DK, outline=0.0, highlight=False)
+    st.part(g, color if color is not None else SF_CLOUD, outline=0.0)
+    st.part(gb, belly if belly is not None else SF_CLOUD_DK, outline=0.0, highlight=False)
 
 
 def sf_back(st, P):
@@ -394,7 +422,7 @@ TC_SLOOP = (820.0, 360.0)            # the sloop at anchor (far): x, depth
 TC_PALMS = ((700.0, 76.0, 160.0, -0.2, 7),)   # the palm whose crown sways (mid): x, y, h, lean, seed (job 5: one; a second
                                               # drew the same crown in the same view)
 TC_HEAD = 440.0                               # the headland's centre (far x; job 5 moved it left of the strip's centre)
-TC_HEAD_Z = TC_SEA_Z + 84.0                   # its level top, where the fort's walls stand
+TC_HEAD_Z = TC_SEA_Z + 118.0                  # its top, where the fort's walls stand (job 6: 34 lu higher, the cove's landmark up)
 TC_WAVES = ((260.0, 112.0), (900.0, 118.0))
 
 
@@ -406,13 +434,16 @@ def _scr(p, e):
 
 
 def tc_back(st, P):
-    """Green volcanic islands on the horizon (low under the moons' place, x 820-980)."""
+    """Green volcanic islands on the horizon (low under the moons' place, x 820-980), and (job 6: the sky's story) tropical
+    cumulus building over them, out over the sea."""
     hz = lambda c, t: mixc(c, P["skyBottom"], t)  # noqa: E731
     pt = Parts()
     gi = pt.g(hz(TC["jungle"], 0.34), outline=0.0)
     for x, rx, h, seed in ((-160, 160, 150, 1), (90, 110, 80, 2), (1120, 170, 170, 3), (1380, 120, 90, 4), (600, 90, 46, 5), (900, 60, 26, 6)):
         kit.peak(gi, None, x, 1500, TC_SEA_Z - 6, rx, h, seed=seed, snow=1.0, jag=0.08, squash=0.5)
     pt.flush(st)
+    for x, y, z, w, h, seed in ((-120, 2100, 236, 280, 120, 31), (520, 2200, 250, 240, 96, 32), (1180, 2100, 230, 320, 136, 33)):
+        _cloud_bank(st, x, y, z, w, h, seed, color=0xF4F1E8, belly=0xC9D6D8)
 
 
 def tc_far(st, P):
@@ -460,8 +491,11 @@ def _tc_fort(pt, st, rnd, cx):
     gr, gr2 = pt.g(TC["rock"], outline=0.4), pt.g(TC["rock_dk"], outline=0.4)
     fz = TC_HEAD_Z
     rock(gr2, (cx, 356, TC_SEA_Z + 14), (262, 60, 40), seed=20, jag=0.12, p=2.2)          # its foot in the sea
-    rock(gr, (cx - 6, 346, fz - 42), (186, 42, 48), seed=21, jag=0.16, p=3.0)             # the cliff, its top level
-    rock(gr2, (cx - 96, 330, fz - 70), (70, 24, 40), seed=28, jag=0.2, p=2.4)             # a spur down its face
+    rock(gr, (cx - 6, 346, fz - 58), (186, 42, 64), seed=21, jag=0.16, p=3.0)             # the cliff, its top level
+    rock(gr2, (cx - 96, 328, fz - 92), (70, 26, 52), seed=28, jag=0.2, p=2.4)             # a spur down its face
+    # (job 6) a broken skyline: rocks of their own sizes standing proud of the top at both ends, clear of the walls
+    for k, (dx, w_, h_) in enumerate(((-176, 18, 16), (-158, 12, 24), (-142, 14, 10), (154, 16, 20), (172, 20, 13), (192, 12, 8))):
+        rock(gr if k % 2 else gr2, (cx + dx, 338, fz - 4 + h_ / 2), (w_, 18, h_ / 2 + 6), seed=140 + k, jag=0.24, p=2.6)
     rock(gr2, (cx - 182, 338, TC_SEA_Z + 34), (66, 34, 52), seed=22, jag=0.2, p=2.6)      # a buttress on the left
     rock(gr, (cx + 188, 344, TC_SEA_Z + 26), (84, 34, 40), seed=23, jag=0.2, p=2.6)       # a lower one on the right
     for i, (dx, s_) in enumerate(((-120, 1.0), (40, 0.7), (150, 0.9))):
@@ -475,14 +509,33 @@ def _tc_fort(pt, st, rnd, cx):
         yy = 296 + rnd.uniform(-3, 3)
         gfo.capsule((x, yy, TC_SEA_Z + 0.9), (x + L, yy, TC_SEA_Z + 0.9), 1.5, 1.1)
         x += L + rnd.uniform(6, 30)
-    gd0 = pt.g(TC["dark"], outline=0.0, highlight=False)
+    gd0 = pt.g(mixc(TC["dark"], 0x101014, 0.5), outline=0.0, highlight=False)
     kx = cx - 62
-    gd0.slab([(kx - 15, TC_SEA_Z - 1), (kx + 15, TC_SEA_Z - 1), (kx + 15, TC_SEA_Z + 10)]
-             + [(kx + 15 * math.cos(math.pi * k / 8), TC_SEA_Z + 10 + 8 * math.sin(math.pi * k / 8)) for k in range(1, 8)] + [(kx - 15, TC_SEA_Z + 10)],
-             297.0, 1.4)
+    gd0.slab([(kx - 19, TC_SEA_Z - 1), (kx + 19, TC_SEA_Z - 1), (kx + 18, TC_SEA_Z + 13)]
+             + [(kx + 18 * math.cos(math.pi * k / 8), TC_SEA_Z + 13 + 11 * math.sin(math.pi * k / 8)) for k in range(1, 8)] + [(kx - 18, TC_SEA_Z + 13)],
+             296.6, 1.4)
+    # the face (job 6): bedding planes as broken darker bands across it, vertical joints, ledges with growth, and the rock
+    # wet and dark where the surf meets it
     gj0 = pt.g(mixc(TC["rock_dk"], TC["dark"], 0.35), outline=0.0, highlight=False)
     for (jx_, z0, L) in ((cx - 150, fz - 16, 40), (cx - 104, fz - 30, 46), (cx + 2, fz - 12, 34), (cx + 70, fz - 22, 50), (cx + 118, fz - 10, 30)):
         gj0.capsule((jx_, 303.4, z0), (jx_ + rnd.uniform(-3, 3), 303.4, z0 - L), 0.9, 0.6)
+    gbd = pt.g(mixc(TC["rock_dk"], TC["rock"], 0.4), outline=0.0, highlight=False)
+    for zb_ in (fz - 34, fz - 66, fz - 92):
+        x_ = cx - 180 + rnd.uniform(0, 20)
+        while x_ < cx + 170:
+            L_ = rnd.uniform(26, 70)
+            gbd.capsule((x_, 303.0, zb_ + rnd.uniform(-2, 2)), (x_ + L_, 303.0, zb_ + rnd.uniform(-2, 2)), 1.6, 1.3)
+            x_ += L_ + rnd.uniform(6, 24)
+    gwet = pt.g(mixc(TC["rock_dk"], TC["dark"], 0.55), finish="gloss", outline=0.0)
+    gwet.blob((cx, 300.5, TC_SEA_Z + 4), (250, 6, 5), p=4.0, cuts=2)
+    gle = pt.g(TC["rock_dk"], outline=0.3)
+    gjl_ = pt.g(TC["jungle"], outline=0.3)
+    ledges = ((cx - 132, fz - 50), (cx - 40, fz - 76), (cx + 96, fz - 40), (cx + 150, fz - 84))
+    for (lx_, lz_) in ledges:
+        box(gle, (lx_, 300, lz_), (14, 8, 2.4), p=5, cuts=1)
+    kit.Ground(gle)
+    for k, (lx_, lz_) in enumerate(ledges):
+        kit.round_bush(gjl_, lx_ + rnd.uniform(-4, 4), 300, rnd.uniform(6, 9), seed=150 + k, z=lz_ + 1, flat=0.7)
     # jungle on the cliff's ledges, its shoulders and behind the walls (none on the fort or the stair)
     gjl, gjt = pt.g(TC["jungle"], outline=0.3), pt.g(TC["jungle_dk"], outline=0.4)
     for i, (x, y) in enumerate(kit.scatter(cx - 270, cx + 280, 304, 392, 46, seed=600, clusters=9, gap=8)):
@@ -571,7 +624,7 @@ def tc_mid(st, P):
     gpf, gpf2, gpt = pt.g(TC["frond"], outline=0.5), pt.g(TC["frond_dk"], outline=0.5), pt.g(TC["trunk"], outline=0.5)
     # (job 5: clusters of different heights and leans, and one huge near palm over the lane on the left, in place of seven
     # spread along the bank)
-    for i, (x, h, lean) in enumerate(((-226, 172, 0.34), (-196, 118, -0.18), (1112, 158, -0.3), (1138, 104, 0.2), (1404, 142, 0.26))):
+    for i, (x, h, lean) in enumerate(((-226, 172, 0.34), (-196, 118, -0.18), (1112, 158, -0.3), (1138, 104, 0.2))):
         kit.palm(gpf, gpf2, gpt, x, 84, h, lean=lean, seed=400 + i, z=G.at(x, 84, 44.0) - 2)
     # the near palm (job 6: its lean eased from an arch to a coconut palm's curve; its long fronds of overlapping lobes from
     # a heart, so none starts in the air)
@@ -584,10 +637,19 @@ def tc_mid(st, P):
     kit.palm_heart(gpf2, top, 9.0)
     for (x, y, h, lean, seed) in TC_PALMS:
         z0 = G.at(x, y, 40.0) - 2
-        pts = [(x + lean * h * t * t, y, z0 + (40 + h - z0) * t) for t in (0, 0.2, 0.4, 0.6, 0.8, 1.0)]
+        pts = [(x + lean * h * 0.62 * t * (2.0 - t), y, z0 + (40 + h - z0) * t) for t in (0, 0.2, 0.4, 0.6, 0.8, 1.0)]
         for (ax, ay, az), (bx, by, bz) in zip(pts, pts[1:]):
             gpt.capsule((ax, ay, az), (bx, by, bz), 2.6 - (az - 40) / h * 0.7, 2.6 - (bz - 40) / h * 0.7)
         kit.note_anchor("palm crown", pts[-1])
+    # (job 6) the right end framed by a rock outcrop at the bank's front, jungle on its shoulders, a palm leaning out of it
+    gro_, gro2_ = pt.g(TC["rock"], outline=0.5), pt.g(TC["rock_dk"], outline=0.5)
+    rock(gro2_, (1424, 50, 52), (52, 30, 44), seed=191, jag=0.16, p=2.4)
+    rock(gro_, (1388, 44, 44), (34, 24, 30), seed=192, jag=0.2, p=2.4)
+    rock(gro_, (1456, 58, 78), (26, 20, 26), seed=193, jag=0.2, p=2.4)
+    Go_ = kit.Ground(gro_, gro2_)
+    for k, (x_, y_) in enumerate(((1404, 52), (1436, 56), (1460, 62))):
+        kit.round_bush(gfe if k % 2 else gfe2, x_, y_, rnd.uniform(10, 14), seed=1900 + k, z=Go_.at(x_, y_, 80.0) - 4, flat=0.75)
+    kit.palm(gpf, gpf2, gpt, 1418, 58, 184, lean=-0.36, seed=195, z=Go_.at(1418, 58, 90.0) - 4)
     # the beached rowboat, barrels and crates, the open treasure chest
     gwd, gwl = pt.g(TC["wood"], outline=0.5), pt.g(TC["wood_lt"], outline=0.5)
     gwd.blob((270, 60, 50), (36, 13, 9.6), p=2.8, taper=(0.7, 1.0), rot=(0, -6, 8))
@@ -697,7 +759,7 @@ def tc_props():
     plist.append(Prop("crown", "mid", _crown(0.0, 7), [{"c": {"r": a}} for a in (-3.5, 0, 3.5)], (170, 30, 62),
                       _scr((0, TC_PALMS[0][1], 40 + TC_PALMS[0][2]), TC_MID_E)[1]))
     for k, (x, y, h, lean, seed) in enumerate(TC_PALMS):
-        top = _scr((x + lean * h, y, 40 + h), TC_MID_E)
+        top = _scr((x + lean * h * 0.62, y, 40 + h), TC_MID_E)
         sprites.append({"kind": "loop", "layer": "mid", "frames": [f"crown_{i}" for i in range(3)], "fps": 1.2 + 0.3 * k, "pingpong": True, "at": top})
     plist.append(Prop("foam", "mid", _foam, [{f"w{f}": {"show": True}} for f in range(4)], (300, 8, 8), _scr((0, TC_WAVES[0][1], 39.0), TC_MID_E)[1],
                       outline=False))
@@ -714,9 +776,12 @@ WP = dict(
     cream_dk=0xD8CCB2, thatch=0x6E6450, thatch_dk=0x5A5242, water=0x8EA6A6, water_hi=0xC8D4D0, slate=0x5E6670, roof=0x8E5E4E,
     dark=0x3A3634, wood=0x6E5A46, white=0xE8E4D8, rose=0xB88A8A, mauve=0x9A8AA0, butter=0xD8CC98, willow=0x8A9A6A, willow_dk=0x72825A,
     trunk=0x6A5A4A, cow=0xE6E2D8, cow_dk=0x3E3A38,
+    # (job 6, the value ladder: the near plane darkest and warmest) the dyke's greens, the near willows' bark and leaves
+    near=0x55674A, near_lt=0x627651, near_dk=0x4A5A40, bark=0x4A3E32, bark_lt=0x7A6A54, leaf=0x8C9A6C, leaf_dk=0x6E7C54,
+    cloud=0xFBFBF6, cloud_mid=0xE2E6EA, cloud_dk=0xBCC6D0,
 )
-WP_SKY = {"top": "#86AECC", "bottom": "#E8ECE6", "horizon": "#F0F2EC", "cloudTint": "#FAFBF8", "celestial": "sun",
-          "sunAt": [220, -540, 40], "clouds": 1.0}
+WP_SKY = {"top": "#5E8EC2", "bottom": "#E6ECEC", "horizon": "#F2F4F0", "cloudTint": "#FAFBF8", "celestial": "sun",
+          "sunAt": [180, -520, 36], "clouds": 0.0}
 WP_FAR_E = math.radians(8.0)
 WP_MID_E = math.radians(12.0)
 WP_LAND_Z = 40.0
@@ -726,7 +791,8 @@ WP_MILLS = ((110.0, 470.0, 66.0, 20.0, "post"), (290.0, 500.0, 84.0, 17.0, "roun
             (1252.0, 546.0, 62.0, 17.0, "ground"), (1316.0, 610.0, 56.0, 16.0, "round"))
 # (job 6: two more mills on the far boezem's dyke, so the drainage mills read as a row at work, not three that stand apart;
 # each mill's sails are a loop at its hub)
-WP_BIG_MILL = (360.0, 128.0, 40.0, 112.0, 32.0)   # the near mill (mid): x, y, foot z, height, radius
+WP_BIG_MILL = (380.0, 120.0, 40.0, 188.0, 50.0)   # the near mill (mid): x, y, foot z, height, radius (job 6: the hero, from 112 x 32,
+                                                  # so its sails cut the sky)
 WP_CANAL_Y = 112.0                                # the canal along the mid strip (its centre, depth)
 WP_BRIDGE = 640.0                                 # the drawbridge over the canal (mid x)
 WP_BARGE_Y = -66.0                                # the barge's waterline (mid, screen lu)
@@ -734,7 +800,7 @@ WP_BARGE_Y = -66.0                                # the barge's waterline (mid, 
 
 def wp_back(st, P):
     """The flat horizon: a faint far line of trees at the strip's foot (big sky; the horizon's trees and
-    spires stand on the far strip)."""
+    spires stand on the far strip), and (job 6: the sky's story) a Dutch sky of cumulus banks in two rows."""
     hz = lambda c, t: mixc(c, P["skyBottom"], t)  # noqa: E731
     pt = Parts()
     g, g2 = pt.g(hz(WP["willow_dk"], 0.46), outline=0.0), pt.g(hz(WP["green_dk"], 0.44), outline=0.0)
@@ -745,6 +811,12 @@ def wp_back(st, P):
             continue
         kit.round_bush(g if i % 3 else g2, x, 1500, rnd.uniform(14, 24), seed=i, z=-40 + 66, flat=0.7)
     pt.flush(st)
+    # (job 6) a Dutch sky: a great cumulus tower over the gallery mill that leads the eye down to it, two lesser ones,
+    # a low flat band of fair-weather cloud along the horizon for depth; bases light (the phone's HUD sits over them)
+    for x, y, z, w, h, seed in ((420, 2400, 82, 420, 330, 51), (-160, 2400, 70, 300, 210, 52), (1180, 2400, 76, 340, 250, 53)):
+        _cumulus(st, x, y, z, w, h, seed, lit=WP["cloud"], mid=WP["cloud_mid"], under=WP["cloud_dk"])
+    for x, y, z, w, h, seed in ((150, 1900, 40, 320, 26, 54), (840, 1900, 46, 380, 30, 55), (1420, 1900, 38, 260, 24, 56)):
+        _cloud_bank(st, x, y, z, w, h, seed, color=0xF2F4F2, belly=0xD4DCE2)
 
 
 def wp_far(st, P):
@@ -839,6 +911,8 @@ def wp_far(st, P):
                                       trim=WP["cream"], dark=WP["dark"], hoist=trnd.random() < 0.5, outline=0.4)
         if k % 3 == 0 and win:
             wins.append(win)
+        if k in (2, 6, 9):                 # (job 6) smoke from the town's hearths, leaning with the one wind
+            st.amb("emit", "fx.p.smoke", (x + w * 0.3, 486, zl + 44), rate=0.4, speed=8, scale=1.2, tint=0xE6E4DC, alpha=0.36, life=5200, drift=7)
         x += w
         k += 1
     _, cwin = kit.church(pt, 560, 540, zl, 90, 40, 76, stone=WP["brick"], stone_dk=WP["brick_dk"], roof=WP["slate"], spire=WP["slate"], dark=WP["dark"])
@@ -880,12 +954,18 @@ def wp_far(st, P):
         for (x, y) in kit.scatter(fx - 40, fx + 52, fy + 14, fy + 34, 5, seed=700 + k, clusters=2, gap=10):
             kit.tree(gtt, gtr, gtr2, x, y, zl, rnd.uniform(18, 28), preset=("broadleaf", "linden")[k % 2], seed=700 + k)
             k += 1
-    gwl, gwl2 = pt.g(mixc(WP["willow"], WP["butter"], 0.15), outline=0.3), pt.g(WP["willow_dk"], outline=0.3)
-    for (x0, x1, y) in ((-230, 40, 520), (900, 1180, 540)):
+    gwl, gwl2 = pt.g(mixc(WP["willow"], WP["butter"], 0.15), outline=0.0), pt.g(WP["willow_dk"], outline=0.0)
+    gtk_, gtk2_ = pt.g(WP["trunk"], outline=0.2), pt.g(mixc(WP["trunk"], WP["butter"], 0.3), outline=0.0)
+    for (x0, x1, y) in ((-230, 40, 520), (900, 1180, 540)):           # (job 6: knotwilgen planted along the ditches)
         x = x0
-        while x < x1:
-            kit.tree(gtt, gwl, gwl2, x, y, zl, rnd.uniform(12, 18), preset="willow", seed=760 + int(x), lean=rnd.uniform(-0.1, 0.1))
-            x += rnd.uniform(16, 30)
+        with kit.planted():
+            while x < x1:
+                _knotwilg(gtk_, gtk2_, gwl, gwl2, x, y, zl, rnd.uniform(6, 9), seed=760 + int(x), lean=rnd.uniform(-0.1, 0.1),
+                          age=rnd.choice(("mature", "mature", "young", "old")))
+                x += rnd.uniform(16, 30)
+    # (job 6) cloud shadows lying on the fields under the cumulus, soft-edged and darker (one more drifts across: a prop)
+    for (sx_, sy_, rx_, ry_) in ((160, 560, 170, 70), (930, 640, 210, 80), (1320, 420, 120, 50)):
+        pt.g(mixc(WP["green_dk"], WP["near_dk"], 0.5), outline=0.0, highlight=False).blob((sx_, sy_, zl + 1.8), (rx_, ry_, 0.4), p=2.2, cuts=3)
     for w in wins[:4]:
         st.light(w, 3)
     pt.flush(st)
@@ -949,6 +1029,64 @@ def _pollard(gt, gwh, gl, gl2, x, y, z, h, seed=0, lean=0.0):
             (gl if (k + int(j * 10)) % 2 else gl2).blob((px, y + dy_ * j - 1, pz), (h * 0.05, h * 0.04, h * 0.105), p=2.0, rot=(0, math.degrees(a), 0))
 
 
+def _knotwilg(gt, gwh, gl, gl2, x, y, z, h, seed=0, lean=0.06, age="mature"):
+    """A pollard willow, a knotwilg (job 6): a short, fat, knobbly trunk (about a unit's height) with a swollen club head,
+    and from the head a brush of 10-20 straight thin rods with narrow silver-green leaves along their upper parts, the sky
+    showing between them. `age`: "young" (a slim trunk, short rods), "mature", "old" (a split, hollow trunk), "cut" (just
+    pollarded: a bare knob with stubs). `h` is the trunk's height; the rods rise up to about twice it."""
+    rnd = random.Random(seed)
+    th = h * (0.8 if age == "young" else 1.0)
+    rw = h * (0.16 if age == "young" else 0.24 if age == "old" else 0.2)
+    hx, hz = x + lean * th, z + th
+    gt.capsule((x, y, z - 3), (hx, y, hz - rw * 0.4), rw, rw * 0.86)
+    for k in range(5 if age != "young" else 2):                 # burrs and knobs down the trunk
+        a = rnd.uniform(-1.2, 1.2) - math.pi / 2
+        f = rnd.uniform(0.15, 0.85)
+        gt.blob((x + (hx - x) * f + math.cos(a) * rw * 0.8, y + math.sin(a) * rw * 0.6, z + th * f), (rw * 0.36, rw * 0.3, rw * 0.32), p=2.2, cuts=2)
+    if age == "old":                                            # the trunk split open, hollow
+        gwh.blob((x + (hx - x) * 0.45, y - rw * 0.86, z + th * 0.45), (rw * 0.22, rw * 0.2, th * 0.3), p=2.4, cuts=2)
+    for k in range(4):                                          # the swollen club head
+        a = 2 * math.pi * k / 4 + rnd.uniform(-0.4, 0.4)
+        gt.blob((hx + math.cos(a) * rw * 0.62, y + math.sin(a) * rw * 0.4, hz + rnd.uniform(-0.1, 0.25) * rw), (rw * 0.62, rw * 0.5, rw * 0.52), p=2.2, cuts=2)
+    n = {"young": 11, "mature": 17, "old": 15, "cut": 7}[age]
+    for k in range(n):
+        t = (k + 0.5) / n
+        a = math.radians(-34 + 68 * t + rnd.uniform(-7, 7))
+        if age == "cut":
+            L = h * rnd.uniform(0.08, 0.18)
+        else:
+            L = h * rnd.uniform(0.9, 1.35) * (0.62 if age == "young" else 1.0) * (1.0 - 0.28 * abs(2 * t - 1))
+        dy_ = rnd.uniform(-1, 1) * rw * 0.6
+        b0 = (hx + math.sin(a) * rw * 0.6, y + dy_ * 0.3, hz + rw * 0.3)
+        tip = (hx + math.sin(a) * L, y + dy_, hz + rw * 0.3 + math.cos(a) * L)
+        gwh.capsule(b0, tip, max(0.6, h * 0.022), max(0.4, h * 0.012))
+        if age == "cut":
+            continue
+        for j in range(6):
+            f = 0.42 + 0.58 * (j + rnd.uniform(0, 0.7)) / 6
+            px, pz = hx + math.sin(a) * L * f, hz + rw * 0.3 + math.cos(a) * L * f
+            side = 1 if (j + k) % 2 else -1
+            (gl if (k + j) % 3 else gl2).blob((px + side * h * 0.03, y + dy_ * f - 0.8, pz), (h * 0.026, h * 0.02, h * 0.085), p=2.0, cuts=1,
+                                               rot=(0, math.degrees(a) + side * 26, 0))
+    kit.note_base("tree:knotwilg", x, y, z, h)
+    return (hx, y, hz)
+
+
+def _poplar(gt, gl, gl2, x, y, z, h, seed=0):
+    """A Lombardy poplar (job 6): a short trunk and a narrow column of leaf, irregular at its edge, a little wider below the
+    middle, its top a soft point (a row of them in a few heights reads as a dike's line, not a comb)."""
+    rnd = random.Random(seed)
+    gt.capsule((x, y, z - 1), (x, y, z + h * 0.16), h * 0.035, h * 0.028)
+    w = h * 0.11
+    n = 6
+    for k in range(n):
+        t = (k + 0.5) / n
+        r = w * (1.0 - 0.55 * t ** 1.6) * rnd.uniform(0.88, 1.08)
+        (gl if k % 2 else gl2).blob((x + rnd.uniform(-0.18, 0.18) * w, y + rnd.uniform(-0.2, 0.2) * w, z + h * (0.14 + 0.84 * t)),
+                                    (r, r * 0.86, h / n * 0.8), p=2.0, cuts=2)
+    kit.note_base("tree:poplar", x, y, z, h)
+
+
 def _farmhouse(pt, st, x, y, z, s=1.0):
     """A Dutch farmhouse: a brick front with white window frames and green shutters under a huge steep
     thatched roof, a barn door. Returns a window point."""
@@ -969,7 +1107,7 @@ def wp_mid(st, P):
     rnd = random.Random(137)
     cy = WP_CANAL_Y
     # the dyke in front (grass), the canal behind it (grey-teal, low saturation), the far bank
-    g, g2 = pt.g(WP["green"], outline=0.0), pt.g(WP["green_lt"], outline=0.0)
+    g, g2 = pt.g(WP["near"], outline=0.0), pt.g(WP["near_lt"], outline=0.0)
     for i in range(15):
         rock(g if i % 2 else g2, (-300 + i * 130, 62, 8), (96, 40, 32 + rnd.uniform(0, 4)), seed=i, jag=0.04, p=2.6)
     pt.g(WP["water"], finish="gloss", outline=0.0).blob((600, cy, 39.6), (1100, 40, 1.4), p=6, cuts=2)
@@ -978,6 +1116,8 @@ def wp_mid(st, P):
         gwh.blob((rnd.uniform(-260, 1460), cy + rnd.uniform(-18, 10), 40.1), (rnd.uniform(8, 18), 1.0, 0.25), p=2.4, cuts=1)
     rock(pt.g(WP["green_dk"], outline=0.0), (600, cy + 40, 20), (1100, 18, 24), seed=40, jag=0.03, p=3.0)
     G = kit.Ground(g, g2, pt.g(WP["green_dk"], outline=0.0))
+    gbk, gbk2 = pt.g(WP["bark"], outline=0.4), pt.g(WP["bark_lt"], outline=0.25)
+    glf, glf2 = pt.g(WP["leaf"], outline=0.0), pt.g(WP["leaf_dk"], outline=0.0)
     # bulb field rows on the dyke's slope, muted (rose, cream, mauve, butter), fences
     for k, (x0, x1, c) in enumerate(((-260, -40, WP["rose"]), (-20, 120, WP["butter"]), (420, 580, WP["mauve"]), (760, 1000, WP["rose"]), (1020, 1200, WP["butter"]),
                                      (1220, 1460, WP["cream_dk"]))):
@@ -1028,7 +1168,7 @@ def wp_mid(st, P):
         gwt.capsule((bx + sx * 40, cy - 17, 54), (bx + sx * 96, cy - 17, 54), 0.6)
     # 2. the near windmill on its dyke (x 930) and the farmhouse beside it (x 1120), pollard willows
     mx, my, mz, mh, mr = WP_BIG_MILL
-    rock(pt.g(WP["green_dk"], outline=0.0), (mx, my + 8, 20), (70, 40, 30), seed=51, jag=0.05, p=2.4)
+    rock(pt.g(WP["near_dk"], outline=0.0), (mx, my + 8, 22), (104, 52, 30), seed=51, jag=0.05, p=2.4)
     _, mwin = kit.windmill_tower(pt, mx, my, mz + 8, mh, mr, body=WP["thatch"], body_dk=WP["thatch_dk"], cap=WP["thatch_dk"], trim=WP["white"],
                                    dark=WP["dark"], base=WP["brick"])
     st.light(mwin, 4)
@@ -1038,14 +1178,17 @@ def wp_mid(st, P):
     # the right, each its own size and lean; the near one at the bank's front, over the farmhouse (the left frame)
     gwl, gwl2, gtt = pt.g(WP["willow"], outline=0.4), pt.g(WP["willow_dk"], outline=0.4), pt.g(WP["trunk"], outline=0.4)
     gwh = pt.g(mixc(WP["willow"], WP["butter"], 0.3), outline=0.3)
-    for k, (x, h, lean) in enumerate(((-214, 58, 0.1), (-182, 50, -0.08), (-150, 62, 0.14), (470, 54, -0.12), (792, 60, 0.08), (822, 48, -0.16),
-                                      (1100, 70, 0.18), (1316, 52, -0.1), (1348, 60, 0.06), (1380, 46, 0.12))):
-        _pollard(gtt, gwh, gwl, gwl2, x, 84, G.at(x, 84, 40.0) - 1, h, seed=820 + k, lean=lean)   # (job 6: on the bank, not in the water)
-        kit.note_base("pollard", x, 84, G.at(x, 84, 40.0) - 1, h, row=True)
-    # (job 6: the near piece is a full-grown white willow on the dyke's front, its crown on its limbs, in place of a pollard
-    # 150 lu tall that read as a fan of whips)
-    gwg, gwg2 = pt.g(mixc(WP["willow"], WP["butter"], 0.12), outline=0.0), pt.g(WP["willow_dk"], outline=0.0)   # one crown, not balls
-    kit.tree(gtt, gwg, gwg2, 72, 42, G.at(72, 42, 36.0) - 2, 176, preset="willow", seed=861, lean=0.16)
+    # (job 6) knotwilgen along the ditch, of their own ages and spacing (one just cut back to its knob), framing both ends
+    for k, (x, h, lean, age) in enumerate(((-236, 40, 0.1, "old"), (-196, 34, -0.08, "mature"), (-168, 26, 0.12, "young"), (-122, 36, 0.06, "cut"),
+                                           (470, 32, -0.1, "mature"), (796, 36, 0.08, "old"), (826, 26, -0.12, "young"), (1100, 38, 0.14, "mature"),
+                                           (1306, 34, -0.1, "cut"), (1338, 40, 0.06, "old"), (1374, 30, 0.1, "mature"))):
+        _knotwilg(gbk, gbk2, glf, glf2, x, 84, G.at(x, 84, 40.0) - 1, h, seed=820 + k, lean=lean, age=age)
+    gpl, gpl2 = pt.g(WP["leaf_dk"], outline=0.4), pt.g(WP["near_dk"], outline=0.4)
+    for k, (x, y, h) in enumerate(((1410, 64, 196), (1432, 76, 168), (1452, 60, 214), (1474, 72, 150))):   # a poplar stand: the right frame
+        _poplar(gbk, gpl, gpl2, x, y, G.at(x, y, 44.0) - 2, h, seed=880 + k)
+    # (job 6: the near piece is a big pollard willow, a knotwilg on the dyke's front: its knobbed trunk and head, a fan of
+    # long whips, narrow leaves along them)
+    _knotwilg(gbk, gbk2, glf, glf2, 60, 40, G.at(60, 40, 36.0) - 3, 62, seed=861, lean=0.08, age="old")
     # cows on the dyke, black and white, each its own pose (job 5: in place of four of one): grazing head down, lying,
     # standing, a calf
     gcw, gck = pt.g(WP["cow"], outline=0.4), pt.g(WP["cow_dk"], outline=0.3)
@@ -1084,11 +1227,13 @@ def wp_props():
     plist = [
         Prop("sail", "far", fauna.windmill_sails(sail="#E8E4D8", frame="#5A4E44", length=26, width=5.4), [{"s": {"r": -22.5 * f}} for f in range(4)],
              (60, 30, 30), mills[0][1]),
-        Prop("bigsail", "mid", fauna.windmill_sails(sail="#E8E4D8", frame="#5A4E44", length=42, width=8.4), [{"s": {"r": -22.5 * f}} for f in range(4)],
-             (96, 48, 48), big[1]),
+        Prop("bigsail", "mid", fauna.windmill_sails(sail="#E8E4D8", frame="#5A4E44", length=70, width=14), [{"s": {"r": -22.5 * f}} for f in range(4)],
+             (152, 76, 76), big[1]),
         Prop("leaf", "mid", _bridge_leaf, [{"l": {"r": a}} for a in (0, 24, 48, 72)], (140, 80, 6), hinge_l[1]),
         Prop("barge", "mid", fauna.barge(size=1.0), [{}], (90, 40, 3), WP_BARGE_Y),
     ]
+    plist.append(PaintedProp("cshadow", "far", lambda i: soft_blob(200, 30, 0x3E4A3A, alpha=0.2, lumps=6, seed=57, edge=0.6), 1, ax=0.5, ay=0.62,
+                             ppl=0.43))     # (soft: drawn at half the strip's resolution)
     up = ["leaf_0"] * 22 + ["leaf_1", "leaf_2", "leaf_3", "leaf_3", "leaf_3", "leaf_3", "leaf_3", "leaf_2", "leaf_2", "leaf_1"]
     sprites = [
         {"kind": "loop", "layer": "far", "frames": [f"sail_{i}" for i in range(4)], "fps": 3, "at": mills[0]},
@@ -1101,6 +1246,8 @@ def wp_props():
         # the barge glides along the canal under it
         {"kind": "loop", "layer": "mid", "frames": up, "fps": 32 / 30, "at": hinge_l},
         {"kind": "path", "layer": "mid", "fps": 1, "periodS": 60, "keys": [[0, -360, WP_BARGE_Y, 1], [60, 1560, WP_BARGE_Y, 1]], "group": [{"frames": ["barge_0"]}]},
+        # (job 6) a cloud's shadow drifting over the fields with the wind
+        {"kind": "path", "layer": "far", "fps": 1, "periodS": 150, "keys": [[0, -480, -104, 1], [150, 1680, -112, 1]], "group": [{"frames": ["cshadow_0"]}]},
     ]
     return plist, sprites
 
@@ -1118,6 +1265,6 @@ SCENES = {
                            look={"far": (0.12, 0.05, 0.12)}),
     "windmill_polder": Scene("gunpowder", "windmill_polder", WP_PAL, wp_far, wp_mid, back=wp_back, sky=WP_SKY, props=wp_props,
                              hints={"celestial": "keep", "weather": "ground", "skyGrade": 0.5}, ground="earth",
-                             # job 5: less haze (the polder's greens, the brick and the bulb fields keep their colour)
-                             look={"far": (0.13, 0.05, 0.12)}),
+                             # job 6, the value ladder: the far strip lighter and cooler with depth, the near strip at full value
+                             look={"back": (0.3, 0.3, 0.42), "far": (0.2, 0.22, 0.34), "mid": (0.02, 0.0, 0.0)}),
 }

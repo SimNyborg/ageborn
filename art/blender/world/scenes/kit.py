@@ -567,7 +567,9 @@ def palm(gf, gf2, gt, x, y, h, lean=0.25, seed=0, z=0.0, fronds=7, r=1.0):
     pts = []
     for k in range(6):
         t = k / 5
-        pts.append((x + lean * h * t * t, y, z + h * t))
+        # (job 6) a coconut palm leans from its foot and grows back toward upright at the crown (a long curve; the lean
+        # growing to the top bent tall palms into an arch)
+        pts.append((x + lean * h * 0.62 * t * (2.0 - t), y, z + h * t))
     for (ax, ay, az), (bx, by, bz) in zip(pts, pts[1:]):
         gt.capsule((ax, ay, az), (bx, by, bz), 2.4 * r * (1.1 - 0.3 * (az - z) / h), 2.2 * r * (1.1 - 0.3 * (bz - z) / h))
     top = pts[-1]
@@ -1913,11 +1915,11 @@ TREE_PRESETS = {
     "broadleaf": dict(trunk=0.42, limbs=5, spread=62, reach=0.3, clump=0.17, flat=0.8, top=True),
     "oak": dict(trunk=0.34, limbs=6, spread=78, reach=0.38, clump=0.17, flat=0.72, top=True, gnarl=0.12),
     "plane": dict(trunk=0.4, limbs=6, spread=70, reach=0.36, clump=0.16, flat=0.7, top=True, gnarl=0.06),
-    "olive": dict(trunk=0.3, limbs=5, spread=74, reach=0.42, clump=0.15, flat=0.55, top=False, gnarl=0.2, sub=True),
+    "olive": dict(trunk=0.3, limbs=5, spread=70, reach=0.38, clump=0.17, flat=0.78, top=True, gnarl=0.2, sub=True),
     "stone_pine": dict(trunk=0.66, limbs=7, spread=64, reach=0.36, clump=0.17, flat=0.4, top=True, umbrella=0.9),
     "scots_pine": dict(trunk=0.56, limbs=7, spread=70, reach=0.28, clump=0.14, flat=0.42, top=True, broken=True, gnarl=0.08),
     "rain_tree": dict(trunk=0.4, limbs=6, spread=82, reach=0.52, clump=0.16, flat=0.38, top=True, umbrella=0.82),
-    "hawthorn": dict(trunk=0.3, limbs=5, spread=50, reach=0.5, clump=0.14, flat=0.6, top=False, gnarl=0.16, wind=1.0, sub=True),
+    "hawthorn": dict(trunk=0.28, limbs=8, spread=46, reach=0.46, clump=0.11, flat=0.8, top=True, gnarl=0.16, wind=1.0, sub=True),
     "willow": dict(trunk=0.32, limbs=7, spread=74, reach=0.42, clump=0.15, flat=0.95, top=True, gnarl=0.12, sub=True),
     "linden": dict(trunk=0.34, limbs=6, spread=36, reach=0.4, clump=0.17, flat=1.05, top=True),
 }
@@ -2006,6 +2008,41 @@ def tree(gt, gl, gl2, x, y, z, h, preset="broadleaf", seed=0, lean=0.0, width=1.
         _jitter(gl2, n2, (x, y, cz), 0.07, seed + 1, 0.25 / max(1.0, h * 0.02))
     note_base("tree:" + preset, x, y, z, h)
     return (x, y, topz)
+
+
+def windswept(gt, gl, gl2, x, y, z, h, seed=0, side=1):
+    """A wind-shorn tree (job 6: the moor's hawthorn): a trunk leaning with the wind, a low dense crown streaming to the lee
+    as one sheared wedge, rising from the windward side, small lumps along its top and lee edge, bare twigs on its
+    windward edge (round pads on limbs read as a bonsai). `side` is the lee (+1 right)."""
+    rnd = random.Random(seed)
+    s = side
+    base, top = (x, y, z), (x + s * h * 0.32, y, z + h * 0.42)
+    mid_ = (x + s * h * 0.12 + rnd.uniform(-1, 1) * h * 0.03, y, z + h * 0.22)
+    gt.capsule(base, mid_, h * 0.06, h * 0.05)
+    gt.capsule(mid_, top, h * 0.05, h * 0.035)
+    for k in range(4):                                                  # limbs out into the crown, toward the lee
+        a = math.radians(rnd.uniform(40, 80)) * s
+        L = h * rnd.uniform(0.22, 0.36)
+        f = rnd.uniform(0.5, 1.0)
+        p0 = (mid_[0] + (top[0] - mid_[0]) * f, y, mid_[2] + (top[2] - mid_[2]) * f)
+        gt.capsule(p0, (p0[0] + math.sin(a) * L, y + rnd.uniform(-1, 1) * h * 0.04, p0[2] + math.cos(a) * L * 0.4), h * 0.022, h * 0.012)
+    cx, cz = x + s * h * 0.42, z + h * 0.56
+    gl2.blob((cx, y, cz), (h * 0.5, h * 0.24, h * 0.17), p=2.4, cuts=4, rot=(0, -9 * s, 0), taper=(1.0, 0.86))
+    gl.bm.verts.ensure_lookup_table()
+    n0 = len(gl.bm.verts)
+    for k in range(14):                                                 # lumps along the top and the lee edge
+        t = rnd.uniform(-0.75, 1.0)
+        lx = cx + s * t * h * 0.42
+        lz = cz + h * (0.12 + 0.05 * t) - abs(t) ** 2 * h * 0.08
+        r = h * rnd.uniform(0.06, 0.1)
+        gl.blob((lx, y - h * rnd.uniform(0.04, 0.12), lz), (r * 1.3, r * 0.9, r * 0.8), p=2.0, cuts=2)
+    _jitter(gl, n0, (cx, y, cz), 0.06, seed, 0.3 / max(1.0, h * 0.02))
+    for k in range(9):                                                  # bare twigs on the windward edge
+        a = math.radians(rnd.uniform(-40, 40))
+        p0 = (cx - s * h * rnd.uniform(0.32, 0.46), y + rnd.uniform(-1, 1) * h * 0.08, cz + math.sin(a) * h * 0.08)
+        gt.capsule(p0, (p0[0] - s * h * rnd.uniform(0.04, 0.09), p0[1], p0[2] + math.sin(a) * h * 0.05), h * 0.006, h * 0.003)
+    note_base("tree:windswept", x, y, z, h)
+    return (cx, y, cz + h * 0.2)
 
 
 def _register_builders():

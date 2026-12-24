@@ -895,13 +895,16 @@ def sb_far(st, P):
         z = Gf.z(ox, oy)
         if z is not None and z > zg + 6:
             kit.tree(gtk2, golv, golv2, ox, oy, z - 1, rnd.uniform(9, 14), preset="olive", seed=903 + i)
-    # olive and scrub on the plain
+    # olive and scrub on the plain (job 6: in clumps on the ground under them, in place of bushes at one height over the swells)
     gsc, gol = pt.g(SB["scrub"], outline=0.0), pt.g(SB["olive"], outline=0.3)
-    for i in range(30):
-        kit.round_bush(gsc, rnd.uniform(-260, 1460), rnd.uniform(380, 460), rnd.uniform(3, 6), seed=300 + i, z=zg - 2)
-    for i in range(10):
-        x = rnd.choice((rnd.uniform(-240, 200), rnd.uniform(880, 1440)))
-        kit.round_bush(gol, x, rnd.uniform(440, 520), rnd.uniform(8, 12), seed=360 + i, z=zg + 4)
+    for i, (x, y) in enumerate(kit.scatter(-260, 1460, 380, 460, 30, seed=300, clusters=7, gap=10)):
+        z = Gf.z(x, y)
+        if z is not None:
+            kit.round_bush(gsc, x, y, rnd.uniform(3, 6), seed=300 + i, z=z - 1.5)
+    for i, (x, y) in enumerate(kit.scatter(-240, 1440, 440, 520, 14, seed=360, clusters=4, gap=16)):
+        z = Gf.z(x, y)
+        if z is not None and not 220 < x < 900:
+            kit.round_bush(gol, x, y, rnd.uniform(8, 12), seed=360 + i, z=z - 2)
     pt.flush(st)
     return gate_tops
 

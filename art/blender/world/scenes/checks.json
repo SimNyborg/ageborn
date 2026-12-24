@@ -3,18 +3,18 @@
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0,
-   "mid.webp": 0.003,
-   "thumb.webp": 0.0003
+   "mid.webp": 0.0005,
+   "thumb.webp": 0.0
   },
   "sizes": {
    "back.webp": 4424,
-   "far.webp": 25062,
+   "far.webp": 21198,
    "layers.json": 2253,
-   "mid.webp": 30748,
+   "mid.webp": 32102,
    "props.webp": 7744,
-   "thumb.webp": 5128
+   "thumb.webp": 4384
   },
-  "total": 75359
+  "total": 72105
  },
  "bronze.bronze_city_siege": {
   "rule": {
@@ -37,18 +37,18 @@
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0,
-   "mid.webp": 0.0004,
+   "mid.webp": 0.0003,
    "thumb.webp": 0.0
   },
   "sizes": {
    "back.webp": 3240,
-   "far.webp": 29158,
-   "layers.json": 2074,
-   "mid.webp": 46146,
+   "far.webp": 25158,
+   "layers.json": 2075,
+   "mid.webp": 45598,
    "props.webp": 7172,
-   "thumb.webp": 4682
+   "thumb.webp": 4452
   },
-  "total": 92472
+  "total": 87695
  },
  "cosmic.classic": {
   "rule": {
@@ -87,19 +87,19 @@
  "cosmic.ringed_giant": {
   "rule": {
    "back.webp": 0.0,
-   "far.webp": 0.0002,
+   "far.webp": 0.0,
    "mid.webp": 0.0009,
    "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 11536,
-   "far.webp": 17056,
+   "back.webp": 12236,
+   "far.webp": 13442,
    "layers.json": 2192,
    "mid.webp": 27332,
    "props.webp": 3572,
-   "thumb.webp": 5536
+   "thumb.webp": 5534
   },
-  "total": 67224
+  "total": 64308
  },
  "future.classic": {
   "rule": {
@@ -161,30 +161,30 @@
   },
   "sizes": {
    "back.webp": 6810,
-   "far.webp": 21804,
-   "layers.json": 2208,
-   "mid.webp": 34756,
-   "props.webp": 6256,
-   "thumb.webp": 4530
+   "far.webp": 21864,
+   "layers.json": 2213,
+   "mid.webp": 34760,
+   "props.webp": 6278,
+   "thumb.webp": 4476
   },
-  "total": 76364
+  "total": 76401
  },
  "gunpowder.treasure_cove": {
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0,
-   "mid.webp": 0.0012,
+   "mid.webp": 0.0013,
    "thumb.webp": 0.0001
   },
   "sizes": {
-   "back.webp": 5604,
-   "far.webp": 24196,
-   "layers.json": 2026,
-   "mid.webp": 44454,
+   "back.webp": 9288,
+   "far.webp": 25324,
+   "layers.json": 2028,
+   "mid.webp": 46510,
    "props.webp": 12638,
-   "thumb.webp": 4788
+   "thumb.webp": 5310
   },
-  "total": 93706
+  "total": 101098
  },
  "gunpowder.windmill_polder": {
   "rule": {
@@ -212,13 +212,13 @@
   },
   "sizes": {
    "back.webp": 3696,
-   "far.webp": 26952,
-   "layers.json": 2577,
+   "far.webp": 26918,
+   "layers.json": 2597,
    "mid.webp": 36842,
    "props.webp": 3786,
    "thumb.webp": 4336
   },
-  "total": 78189
+  "total": 78175
  },
  "industrial.viaduct_gorge": {
   "rule": {
@@ -275,18 +275,18 @@
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0001,
-   "mid.webp": 0.0,
-   "thumb.webp": 0.0001
+   "mid.webp": 0.0001,
+   "thumb.webp": 0.0004
   },
   "sizes": {
-   "back.webp": 3436,
+   "back.webp": 3408,
    "far.webp": 23320,
-   "layers.json": 2239,
-   "mid.webp": 42498,
+   "layers.json": 2240,
+   "mid.webp": 40786,
    "props.webp": 13550,
-   "thumb.webp": 4616
+   "thumb.webp": 4530
   },
-  "total": 89659
+  "total": 87834
  },
  "medieval.misty_moor": {
   "rule": {

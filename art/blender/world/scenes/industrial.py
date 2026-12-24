@@ -326,7 +326,8 @@ def far(st, P):
     for x, y, z, h, r in ((150, 330, 20, 230, 11.0), (470, 340, 10, 270, 13.0), (1290, 300, 80, 170, 9.0)):
         zg = G.z(x, y) - 2.0     # job 6: on the ground under it, its top where it was
         top = chimney(pt, x, y, zg, z + h - zg, r)
-        st.amb("emit", "fx.p.smoke", top, rate=0.9, speed=12, scale=2.6, tint=lt(K["smoke"], 0.1), alpha=0.5, life=3600)
+        # (job 6: the plumes rise high and lean with one wind across the empty upper sky)
+        st.amb("emit", "fx.p.smoke", top, rate=1.0, speed=13, scale=2.8, tint=lt(K["smoke"], 0.1), alpha=0.5, life=6200, drift=9)
     # gas holders
     for x, y, z, r, h, fill in ((660, 360, 10, 54, 108, 0.62), (1180, 352, 30, 44, 90, 0.82)):
         zg = G.z(x, y - r * 0.9) - 2.0      # job 6: its front columns on the ground, its top where it was
@@ -370,7 +371,7 @@ def mid(st, P):
     # chimney at the bank's front (the near piece), smoking
     cotton_mill(pt, st, 886, 116, 40, 168, 5)
     top = mill_chimney(pt, 958, 42, 34, 246, 15)
-    st.amb("emit", "fx.p.smoke", top, rate=0.8, speed=12, scale=2.2, tint=lt(K["smoke"], 0.1), alpha=0.45, life=3400)
+    st.amb("emit", "fx.p.smoke", top, rate=0.9, speed=13, scale=2.4, tint=lt(K["smoke"], 0.1), alpha=0.45, life=5600, drift=9)
     # the brick works with a bottle kiln (x 280-500)
     gb = pt.g(K["brick_dk"], outline=0.5)
     gr = pt.g(K["slate_dk"], outline=0.5)
