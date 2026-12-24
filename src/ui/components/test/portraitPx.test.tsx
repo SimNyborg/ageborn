@@ -9,7 +9,7 @@ import { act } from 'preact/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { CardId } from '@/contracts';
 import { clearPortraitCache, defaultKit, UiKitContext, usePortrait, type PortraitRequest } from '../kit';
-import { portraitPx, PORTRAIT_FRAME_BUDGET, PORTRAIT_PX_MAX, PORTRAIT_SETTLE_MS, watchPortraitBox } from '../portraitPx';
+import { listSpeed, noteListScroll, portraitPx, PORTRAIT_FLING_PX_S, PORTRAIT_FRAME_BUDGET, PORTRAIT_PX_MAX, PORTRAIT_SETTLE_MS, watchPortraitBox } from '../portraitPx';
 import { installDom, type FakeElement } from '../../screens/test/dom';
 
 describe('portraitPx: the size to ask for', () => {
@@ -107,8 +107,13 @@ describe('watchPortraitBox: following the box', () => {
     expect(seen).toEqual([144]);
   });
 
-  it('with `near` (a long list), asks for nothing far away, a preview when near and its size when about to show', () => {
-    const box = fakeBox(47, 65);
+  /** A list tile's fake view: IntersectionObservers we fire by hand, frames we flush by hand, a clock we set. */
+  function listView(): {
+    ios: { cb: (e: { isIntersecting: boolean }[]) => void; o: { rootMargin?: string } }[];
+    flush: () => void;
+    tile: (seen: number[]) => { far: { cb: (e: { isIntersecting: boolean }[]) => void }; show: { cb: (e: { isIntersecting: boolean }[]) => void }; view: object };
+    clock: { now: number };
+  } {
     const ios: { cb: (e: { isIntersecting: boolean }[]) => void; o: { rootMargin?: string } }[] = [];
     class IO {
       constructor(
@@ -120,67 +125,77 @@ describe('watchPortraitBox: following the box', () => {
       observe(): void {}
       disconnect(): void {}
     }
-    const view = (box.el as unknown as { ownerDocument: { defaultView: Record<string, unknown> } }).ownerDocument.defaultView;
-    view['IntersectionObserver'] = IO;
-    view['getComputedStyle'] = () => ({ overflowX: 'visible', overflowY: 'visible' });
     const frames: (() => void)[] = [];
-    view['requestAnimationFrame'] = (cb: () => void) => frames.push(cb);
-    const flush = (): void => frames.splice(0).forEach((cb) => cb());
+    const clock = { now: 1000 };
+    return {
+      ios,
+      clock,
+      flush: () => frames.splice(0).forEach((cb) => cb()),
+      tile: (seen) => {
+        const box = fakeBox(47, 65);
+        const view = (box.el as unknown as { ownerDocument: { defaultView: Record<string, unknown> } }).ownerDocument.defaultView;
+        view['IntersectionObserver'] = IO;
+        view['getComputedStyle'] = () => ({ overflowX: 'visible', overflowY: 'visible' });
+        view['requestAnimationFrame'] = (cb: () => void) => frames.push(cb);
+        view['performance'] = { now: () => clock.now };
+        view['scrollY'] = 0;
+        watchPortraitBox(box.el, 72, 'cover', (px) => seen.push(px), true);
+        return { far: ios[ios.length - 2]!, show: ios[ios.length - 1]!, view };
+      },
+    };
+  }
+
+  it('with `near` (a long list), every tile asks for its preview as it mounts and its size when about to show', () => {
+    const l = listView();
     const seen: number[] = [];
-    watchPortraitBox(box.el, 72, 'cover', (px) => seen.push(px), true);
-    expect(seen).toEqual([]);
-    const [far, show] = ios;
-    expect(far?.o.rootMargin).toBe('200%');
-    expect(show?.o.rootMargin).toBe('50%');
-    far!.cb([{ isIntersecting: false }]);
-    show!.cb([{ isIntersecting: false }]);
-    flush();
-    expect(seen).toEqual([]);
+    const t = l.tile(seen);
+    expect(l.ios[0]?.o.rootMargin).toBe('200%');
+    expect(l.ios[1]?.o.rootMargin).toBe('50%');
     // each start waits for its turn in the next frame's budget
-    far!.cb([{ isIntersecting: true }]);
     expect(seen).toEqual([]);
-    flush();
+    l.flush();
     expect(seen).toEqual([48]);
-    show!.cb([{ isIntersecting: true }]);
-    flush();
+    t.far.cb([{ isIntersecting: true }]);
+    l.flush();
+    expect(seen).toEqual([48]);
+    t.show.cb([{ isIntersecting: true }]);
+    l.flush();
     expect(seen).toEqual([48, 144]);
   });
 
   it('a long list starts at most two full sizes a frame, and a tile scrolled past before its turn starts nothing', () => {
-    const ios: { cb: (e: { isIntersecting: boolean }[]) => void; o: { rootMargin?: string } }[] = [];
-    class IO {
-      constructor(
-        public cb: (e: { isIntersecting: boolean }[]) => void,
-        public o: { rootMargin?: string },
-      ) {
-        ios.push(this);
-      }
-      observe(): void {}
-      disconnect(): void {}
-    }
-    const frames: (() => void)[] = [];
-    const flush = (): void => frames.splice(0).forEach((cb) => cb());
-    const seen: number[][] = [];
-    const tiles = [0, 1, 2, 3, 4].map((i) => {
-      const box = fakeBox(47, 65);
-      const view = (box.el as unknown as { ownerDocument: { defaultView: Record<string, unknown> } }).ownerDocument.defaultView;
-      view['IntersectionObserver'] = IO;
-      view['getComputedStyle'] = () => ({ overflowX: 'visible', overflowY: 'visible' });
-      view['requestAnimationFrame'] = (cb: () => void) => frames.push(cb);
-      seen[i] = [];
-      watchPortraitBox(box.el, 72, 'cover', (px) => seen[i]!.push(px), true);
-      return { far: ios[ios.length - 2]!, show: ios[ios.length - 1]! };
-    });
+    const l = listView();
+    const seen: number[][] = [[], [], [], [], []];
+    const tiles = seen.map((s) => l.tile(s));
     expect(PORTRAIT_FRAME_BUDGET).toBe(2);
     for (const t of tiles) t.show.cb([{ isIntersecting: true }]);
     // the fourth tile is flung past before its turn
     tiles[3]!.show.cb([{ isIntersecting: false }]);
-    flush();
-    expect(seen.map((s) => s.length)).toEqual([1, 1, 0, 0, 0]);
-    flush();
-    expect(seen.map((s) => s.length)).toEqual([1, 1, 1, 0, 1]);
-    flush();
-    expect(seen.map((s) => s.length)).toEqual([1, 1, 1, 0, 1]);
+    const full = (): number[] => seen.map((s) => s.filter((px) => px === 144).length);
+    l.flush();
+    expect(full()).toEqual([1, 1, 0, 0, 0]);
+    l.flush();
+    expect(full()).toEqual([1, 1, 1, 0, 1]);
+    l.flush();
+    // the previews ran beside them from the first frame: every tile not yet started got one
+    expect(seen).toEqual([[144], [144], [48, 144], [48], [48, 144]]);
+  });
+
+  it('starts no full size while the list is flung faster than 2000 px/s, and at once when it rests', () => {
+    const l = listView();
+    const seen: number[] = [];
+    const t = l.tile(seen);
+    noteListScroll(t.view, 0, 1000);
+    noteListScroll(t.view, 300, 1100);
+    l.clock.now = 1150;
+    expect(listSpeed(t.view, l.clock.now)).toBeGreaterThan(PORTRAIT_FLING_PX_S);
+    t.show.cb([{ isIntersecting: true }]);
+    l.flush();
+    expect(seen).toEqual([48]);
+    l.clock.now = 1300;
+    expect(listSpeed(t.view, l.clock.now)).toBe(0);
+    l.flush();
+    expect(seen).toEqual([48, 144]);
   });
 
   it('reports the fallback where there is no layout (the unit tests’ DOM)', () => {

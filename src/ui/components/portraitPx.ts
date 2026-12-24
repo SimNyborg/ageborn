@@ -30,12 +30,13 @@ export const PORTRAIT_SETTLE_MS = 200;
 export type PortraitFit = 'cover' | 'contain';
 
 /**
- * A long list (the Collection's 272 cards) asks for what is near the screen, not for every tile at once, in two steps
- * (IntersectionObserver margins on the list's scroller). Within {@link PORTRAIT_NEAR_MARGIN} of the view a tile asks for
- * a small preview ({@link PORTRAIT_PREVIEW_PX}, about thirty times cheaper to draw and to hold) on the next frames, and
- * every other tile in idle time, so a fling rarely meets a tile without its art; within {@link PORTRAIT_SHOW_MARGIN} a
- * tile asks for its full size, which replaces the preview as it lands. Both go through a per-frame budget
- * ({@link PORTRAIT_FRAME_BUDGET}).
+ * A long list (the Collection's 272 cards) asks for what is near the screen, not for every tile's full size at once
+ * (IntersectionObserver margins on the list's scroller). Every tile asks for a small preview
+ * ({@link PORTRAIT_PREVIEW_PX}, about thirty times cheaper to draw and to hold than a full size) as it mounts, the tiles
+ * within {@link PORTRAIT_NEAR_MARGIN} of the view first, so within about a second of opening every tile has its preview
+ * (272 x 48² px, about 2.5 MB) and a fling or a jump meets previews, never a bare tile (REVIEW's R3 check). Within
+ * {@link PORTRAIT_SHOW_MARGIN} a tile asks for its full size, which replaces the preview as it lands, unless the list is
+ * being flung ({@link PORTRAIT_FLING_PX_S}). Both go through a per-frame budget ({@link PORTRAIT_FRAME_BUDGET}).
  */
 export const PORTRAIT_NEAR_MARGIN = '200%';
 /** The margin within which a list's tile asks for its full-size portrait (half a view ahead on every side). */
@@ -44,43 +45,28 @@ export const PORTRAIT_SHOW_MARGIN = '50%';
 export const PORTRAIT_PREVIEW_PX = 48;
 
 /**
- * List tiles far from the view wait here for their preview, which is drawn in idle time once the screen has settled
- * (two at a time, in the order the tiles mounted), so after a few seconds no tile of the list is without its art, however
- * far a player scrolls or jumps; only tiles near the view hold a full-size portrait.
- */
-const idlePreviews = new Set<() => void>();
-let idlePump: ReturnType<typeof setTimeout> | null = null;
-/** Idle previews started per idle period. */
-export const PORTRAIT_IDLE_BATCH = 2;
-
-function pumpIdlePreviews(view: Window): void {
-  if (idlePump !== null || idlePreviews.size === 0) return;
-  const run = (): void => {
-    idlePump = null;
-    let n = 0;
-    for (const start of idlePreviews) {
-      idlePreviews.delete(start);
-      start();
-      if (++n >= PORTRAIT_IDLE_BATCH) break;
-    }
-    pumpIdlePreviews(view);
-  };
-  // Safari has no requestIdleCallback: a short timer stands in for it
-  const idle = (view as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
-  idlePump = setTimeout(() => (idle ? idle.call(view, run, { timeout: 1000 }) : run()), 60);
-}
-
-/**
- * A list's portrait starts are spread over frames: each frame starts at most {@link PORTRAIT_FRAME_BUDGET} worth (a
- * full size costs 1, a preview {@link PORTRAIT_PREVIEW_COST}), and only for tiles still in their zone when their turn
- * comes, so a fling never stalls on drawing and encoding portraits (a 3x phone's full-size portrait takes several
- * milliseconds; a hard fling brings a dozen tiles near in one frame). A tile scrolled past before its turn starts
- * nothing, and its preview or glyph holds the place meanwhile.
+ * A list's portrait starts are spread over frames: each frame starts at most {@link PORTRAIT_FRAME_BUDGET} full sizes
+ * and {@link PORTRAIT_FRAME_PREVIEWS} previews, and only for tiles still in their zone when their turn comes, so a
+ * fling never stalls on drawing and encoding portraits (a 3x phone's full-size portrait takes several milliseconds,
+ * a preview about one). The Collection's 272 previews are in within about a second of opening.
  */
 export const PORTRAIT_FRAME_BUDGET = 2;
-/** What a preview start costs against {@link PORTRAIT_FRAME_BUDGET}. */
-export const PORTRAIT_PREVIEW_COST = 0.25;
-const frameQueue: { cost: number; run: () => boolean }[] = [];
+/** Previews started per frame, besides the full sizes. */
+export const PORTRAIT_FRAME_PREVIEWS = 12;
+/**
+ * While a list moves faster than this (CSS px a second, smoothed over its scroll events), no tile starts its full size:
+ * a fling passes over previews, and the tiles where it comes to rest load at once.
+ */
+export const PORTRAIT_FLING_PX_S = 2000;
+
+type JobResult = 'done' | 'skip' | 'defer';
+interface Job {
+  run: () => JobResult;
+}
+/** Full sizes (the tiles about to show), previews near the view, and every other preview, in that order each frame. */
+const fullJobs: Job[] = [];
+const nearPreviews: Job[] = [];
+const previewJobs: Job[] = [];
 let framePump = false;
 
 function nextFrame(view: Window, cb: () => void): void {
@@ -90,22 +76,77 @@ function nextFrame(view: Window, cb: () => void): void {
 
 function pumpFrame(view: Window): void {
   framePump = false;
-  let spent = 0;
-  while (frameQueue.length > 0 && spent < PORTRAIT_FRAME_BUDGET) {
-    const job = frameQueue.shift()!;
-    if (job.run()) spent += job.cost;
+  // full sizes first; a flung list holds them all (the first one defers)
+  let fulls = 0;
+  while (fullJobs.length > 0 && fulls < PORTRAIT_FRAME_BUDGET) {
+    const r = fullJobs[0]!.run();
+    if (r === 'defer') break;
+    fullJobs.shift();
+    if (r === 'done') fulls += 1;
   }
-  if (frameQueue.length > 0) {
-    framePump = true;
-    nextFrame(view, () => pumpFrame(view));
+  // previews near the view, then the rest of the list
+  let previews = 0;
+  for (const q of [nearPreviews, previewJobs]) {
+    while (q.length > 0 && previews < PORTRAIT_FRAME_PREVIEWS) {
+      if (q.shift()!.run() === 'done') previews += 1;
+    }
   }
+  if (fullJobs.length + nearPreviews.length + previewJobs.length > 0) schedule(view);
 }
 
-function queueFrame(view: Window, cost: number, run: () => boolean): void {
-  frameQueue.push({ cost, run });
+function schedule(view: Window): void {
   if (framePump) return;
   framePump = true;
   nextFrame(view, () => pumpFrame(view));
+}
+
+function queueJob(view: Window, q: Job[], job: Job): void {
+  q.push(job);
+  schedule(view);
+}
+
+/** A list scroller's speed, smoothed over its scroll events (CSS px a second); 0 once it has rested 120 ms. */
+const speeds = new WeakMap<object, { top: number; t: number; v: number; n: number }>();
+const tracked = new WeakSet<object>();
+
+/** Notes a list's scroll position at time `t` (ms), for {@link listSpeed}. The list's scroll listener calls it. */
+export function noteListScroll(target: object, top: number, t: number): void {
+  const s = speeds.get(target);
+  if (!s) {
+    speeds.set(target, { top, t, v: 0, n: 0 });
+    return;
+  }
+  const dt = t - s.t;
+  if (dt > 0) {
+    const v = (Math.abs(top - s.top) / dt) * 1000;
+    s.v = s.n === 0 || t - s.t > 120 ? v : s.v * 0.4 + v * 0.6;
+    s.n += 1;
+    s.t = t;
+  }
+  s.top = top;
+}
+
+/** How fast a list moves at `now` (CSS px a second): 0 once it has not scrolled for 120 ms. */
+export function listSpeed(target: object, now: number): number {
+  const s = speeds.get(target);
+  return !s || now - s.t > 120 ? 0 : s.v;
+}
+
+function nowOf(view: Window): number {
+  const p = (view as Window & { performance?: { now(): number } }).performance;
+  return p && typeof p.now === 'function' ? p.now() : Date.now();
+}
+
+/** Starts watching a list's scroller (once per scroller) and returns what its speed is kept under. */
+function trackList(view: Window, root: HTMLElement | null): object {
+  const target: object = root ?? view;
+  if (!tracked.has(target)) {
+    tracked.add(target);
+    const read = (): void => noteListScroll(target, root ? root.scrollTop : view.scrollY, nowOf(view));
+    read();
+    (target as EventTarget).addEventListener?.('scroll', read, { passive: true });
+  }
+  return target;
 }
 
 /** The nearest ancestor that scrolls (overflow auto, scroll or overlay on either axis), or null for the page itself. */
@@ -136,9 +177,9 @@ export function portraitPx(w: number, h: number, dpr: number, fit: PortraitFit =
  * transform such as a card's lift or pop does not count) on this screen. The first size counts at once (a box hidden
  * at first, when it shows); a box that grows later (a resize, a zoom, a move to a sharper screen) reports the larger
  * size once it has settled ({@link PORTRAIT_SETTLE_MS}); a box that shrinks keeps its sharper picture. With `near` (a
- * long list's tile), it reports nothing until the box comes within {@link PORTRAIT_NEAR_MARGIN} of its scroller's view,
- * then the preview size, then from {@link PORTRAIT_SHOW_MARGIN} on its measured size (once near, it stays so), each on
- * its turn in the per-frame budget ({@link PORTRAIT_FRAME_BUDGET}). Where
+ * long list's tile), it reports the preview size on its turn (near the view first), then from
+ * {@link PORTRAIT_SHOW_MARGIN} on its measured size (once near, it stays so), each on its turn in the per-frame budget
+ * ({@link PORTRAIT_FRAME_BUDGET}) and the full size never while the list is flung ({@link PORTRAIT_FLING_PX_S}). Where
  * there is no layout to measure (the unit tests' DOM) it reports `fallback`. Returns the stop function.
  */
 export function watchPortraitBox(el: HTMLElement, fallback: number, fit: PortraitFit, set: (px: number) => void, near = false): () => void {
@@ -149,49 +190,51 @@ export function watchPortraitBox(el: HTMLElement, fallback: number, fit: Portrai
   }
   if (near && typeof view.IntersectionObserver !== 'undefined') {
     const root = scrollParent(el);
+    const list = trackList(view, root);
     let stop: (() => void) | null = null;
     let previewed = false;
     let inShow = false;
-    let queued = { preview: false, show: false };
+    let fullQueued = false;
     let dead = false;
-    const preview = (): boolean => {
-      queued.preview = false;
-      if (dead || previewed || stop) return false;
-      previewed = true;
-      idlePreviews.delete(idlePreview);
-      far.disconnect();
-      set(PORTRAIT_PREVIEW_PX);
-      return true;
+    const preview: Job = {
+      run: () => {
+        if (dead || previewed || stop) return 'skip';
+        previewed = true;
+        set(PORTRAIT_PREVIEW_PX);
+        return 'done';
+      },
     };
-    const idlePreview = (): void => void preview();
-    // about to show: the full size, measured from then on, if the tile is still about to show when its turn comes
-    const start = (): boolean => {
-      queued.show = false;
-      if (dead || stop || !inShow) return false;
-      idlePreviews.delete(idlePreview);
-      far.disconnect();
-      show.disconnect();
-      stop = watchPortraitBox(el, fallback, fit, set);
-      return true;
+    // about to show: the full size, measured from then on, if the tile is still about to show and the list is not
+    // being flung when its turn comes
+    const full: Job = {
+      run: () => {
+        if (dead || stop || !inShow) {
+          fullQueued = false;
+          return 'skip';
+        }
+        if (listSpeed(list, nowOf(view)) > PORTRAIT_FLING_PX_S) return 'defer';
+        fullQueued = false;
+        far.disconnect();
+        show.disconnect();
+        stop = watchPortraitBox(el, fallback, fit, set);
+        return 'done';
+      },
     };
     const last = (entries: readonly { isIntersecting: boolean }[]): boolean => entries[entries.length - 1]?.isIntersecting ?? false;
-    // near: the preview on the next frames (unless the full size came first); far: in idle time
+    // every tile's preview as it mounts, in list order; the tiles near the view jump the line
+    queueJob(view, previewJobs, preview);
     const far = new view.IntersectionObserver(
       (entries) => {
-        if (!last(entries) || previewed || stop || queued.preview) return;
-        queued.preview = true;
-        queueFrame(view, PORTRAIT_PREVIEW_COST, preview);
+        if (last(entries) && !previewed && !stop) queueJob(view, nearPreviews, preview);
       },
       { root, rootMargin: PORTRAIT_NEAR_MARGIN },
     );
-    idlePreviews.add(idlePreview);
-    pumpIdlePreviews(view);
     const show = new view.IntersectionObserver(
       (entries) => {
         inShow = last(entries);
-        if (!inShow || stop || queued.show) return;
-        queued.show = true;
-        queueFrame(view, 1, start);
+        if (!inShow || stop || fullQueued) return;
+        fullQueued = true;
+        queueJob(view, fullJobs, full);
       },
       { root, rootMargin: PORTRAIT_SHOW_MARGIN },
     );
@@ -199,8 +242,6 @@ export function watchPortraitBox(el: HTMLElement, fallback: number, fit: Portrai
     show.observe(el);
     return () => {
       dead = true;
-      queued = { preview: false, show: false };
-      idlePreviews.delete(idlePreview);
       far.disconnect();
       show.disconnect();
       stop?.();
