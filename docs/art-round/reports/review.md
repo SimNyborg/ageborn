@@ -4038,8 +4038,9 @@ Shot, War Cry, Momentum, Backstep, Overrun, Rampage, Tunnel, Spotting and more) 
   - **0 page errors, 0 drop words, 0 signature chips** at every step.
   - The walker lost the first training match: the autopilot does not take the tutorial's own taps, so it trained
     nothing. A player who follows "Tap to send a Bonker" wins it. The retry, with the autopilot, won.
-- **Desktop (1280 x 720):** (running).
-- Two things I saw once:
+- **Desktop (1280 x 720), 70 steps:** the same path with its own seeds: ten battles, seven of them Ranked.
+  **0 page errors, 0 drop words, 0 signature chips.**
+- Three things I saw once:
   1. On the session's second VS screen the player's flag pair drew as a black box (`item7/vs_039.jpg`). The first VS
      (`vs_025.jpg`) and the later ones drew it right, so I could not reproduce it; a compositor frame under load is
      likely (the flags are DOM strips).
@@ -4047,6 +4048,10 @@ Shot, War Cry, Momentum, Backstep, Overrun, Rampage, Tunnel, Spotting and more) 
      made-up tag 55% of the time, so the smallest and least likely countries appear as often as Brazil (X-4). It is
      older than R2: a nit for the online preview's owner, to weight the pick by a plausible player share and leave
      out the implausible ones.
+  3. One desktop Result named a Brigand, a card the new player does not own, as MVP, drawn as a padlocked
+     silhouette (`item7/mvp_044.png`). The Brigand was in none of the player's trays, so it was most likely a unit
+     a camp fort spawned; `mvpCard` counts every unit of the side. A padlock on the match's best troop reads as a
+     broken image. This is older than R2 too: credit the fort, or show the card's art with a "not yours yet" tag.
 
 ### T-R4: the General's avatar, rendered or vector (after the release items; not an R2 blocker)
 
