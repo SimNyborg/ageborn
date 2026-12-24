@@ -87,6 +87,19 @@ export default function Page() {
           </div>
         ))}
       </section>
+      <section data-testid="as-tones">
+        {TINTS.skin.map((hex, i) => {
+          const look = { ...BASE, tints: { ...BASE.tints, skin: i } };
+          return (
+            <div key={hex} style={row}>
+              <div style={tag}>{`skin ${i} ${hex}`}</div>
+              <AvatarLookView look={look} size={150} crop="bust" />
+              <AvatarLookView look={look} size={64} crop="head" />
+              <AvatarLookView look={look} size={26} crop="head" class="as-round" />
+            </div>
+          );
+        })}
+      </section>
       <section data-testid="as-skins" style={row}>
         <div style={tag}>skin tints</div>
         {TINTS.skin.map((hex, i) => (

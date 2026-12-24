@@ -1111,11 +1111,12 @@ Its five points, as done:
    the happy closed arc; dark rounded brows (the hair a step darker, each a bar with its own outline); bulbous noses
    with the rim and band; the kit's dark mouth, its teeth and a rose tongue. The eye pieces (glasses, monocles, the
    patch, goggles, shades) grow with the eyes; the Result's peeking and dizzy eyes take the kit's white and pupil.
-4. **The kit's eight complexions** as the skin tints, as the troops' renders show them lit: value x 0.92 and
-   saturation x 1.08, within the kit's 38%. The raw base colours read pale beside FACES' renders in a flat drawing
-   (olive most of all). For the lead: the kit's deepest (#7E6151) is lighter than the creator's old deepest
-   (#4E2C1C), so a player who chose the deepest skin now shows a medium-deep brown; a deeper tone belongs in the
-   head kit, where the troops would gain it too.
+4. **The skin tones** stay the creator's own eight (#F7D7B5 to #4E2C1C), drawn with the troops' rule: the line, the
+   shadow band and the rim in each tone's own hue. Job 11 first took the head kit's eight complexions, lit as the
+   renders show them; REVIEW's early R3 check called that an S1: the kit's range is compressed toward ash, so every
+   player's chosen tone changed (the ranger's tan to pale pink, the deepest to a medium brown). The creator's tones are
+   back, and FACES adds deeper, warmer complexions to the troops' kit separately. Board
+   `S/polish/boards11/tr4-tones.png`: all eight tones at 150, 64 and 26 px, before (a4d632b) and after.
 5. **Hats and tops from the troops' kits**, as FACES mapped its samples: Ranger Hat is the Carbineer's grey felt
    slouch hat (the very wide brim dipping at the front, the pinched crown, the leather band, the stitched binding);
    Olive Helmet the Trench Raider's Brodie (the "soup bowl" brim with its rivets, the band, khaki netting, worn paint,

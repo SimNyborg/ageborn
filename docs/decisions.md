@@ -4113,11 +4113,11 @@ The orchestrator's job 11 (follow-ups for the release after R2). Report: `docs/a
     show no iris), skin lids for the sleepy, sharp, almond and tired eyes, the happy closed arc, dark rounded brows,
     bulbous noses, the kit's dark mouth, teeth and rose tongue. The eye pieces (glasses, patches, goggles) grow with
     the eyes;
-  - the kit's eight complexions as the skin tints, as the troops' renders show them lit (value x 0.92, saturation
-    x 1.08 within the kit's 38%): the raw base colours read pale beside the renders in a flat drawing. The kit's
-    deepest (#7E6151) is lighter than the creator's old deepest (#4E2C1C), so the deepest General is now a
-    medium-deep brown; a deeper ninth tone would belong to the head kit, for the troops too (a question for the
-    lead and FACES);
+  - the creator's own eight skin tones stay the avatar's fills (#F7D7B5 to #4E2C1C, the full warm range every player
+    chose from), drawn with the troops' rule: the line, the shadow band and the rim in each tone's own hue. Job 11
+    first took the head kit's eight complexions here; REVIEW's S1 (R3) rejected that as a representation regression
+    (the range compressed toward ash: the ranger's tan became pale pink, the deepest a medium brown), so no saved
+    choice changes. FACES adds deeper, warmer complexions to the troops' kit separately;
   - three starter hats and three tops are now their troops' (FACES' mapping): Ranger Hat the Carbineer's grey
     slouch hat, Olive Helmet the Trench Raider's Brodie, Red Headband the Javelineer's with its laurel; the vest
     takes the Carbineer's neckerchief and bandolier, the padded jacket the Trench Raider's webbing and pocket, the

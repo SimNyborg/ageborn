@@ -4,13 +4,13 @@
  */
 
 /**
- * 8 skin tones, light to deep: the troops' own eight complexions (queue item 55, T-R4; the head kit's `TONES` in
- * `art/blender/ageborn_art/heads.py`: porcelain, fair, rosy, warm, tan, olive, brown, deep), as the troops' renders
- * show them lit: value × 0.92 and saturation × 1.08, still at or under the kit's 38% (the A11 skin rule). A flat
- * drawing shows its fill everywhere, where a render shows the base colour only under the key light; FACES' three
- * samples (`S/faces/tr4/`) set the step. So a General has the skin of its army.
+ * 8 skin tones, light to deep: the creator's own, the full warm range every player chose from. The troops' rule draws
+ * them (queue item 55, T-R4): the outline in each tone's own dark, the shadow band and the top rim in its own hue
+ * (`render.ts`), so the style matches the troops without touching anyone's choice. (Job 11 first took the head kit's
+ * eight complexions here; REVIEW's S1 rejected that: they compress the range toward ash, and the deepest became a
+ * medium brown. FACES adds deeper, warmer complexions to the troops' kit separately.)
  */
-export const SKIN = ['#ddbaa1', '#d8af8e', '#d6a790', '#cea080', '#c19678', '#b28e70', '#97725e', '#745648'] as const;
+export const SKIN = ['#f7d7b5', '#efc39a', '#e0a97c', '#c98b5e', '#a86f47', '#8a5638', '#6b3f28', '#4e2c1c'] as const;
 
 /** 12 hair colours: 6 natural browns, black, blond, auburn, red, grey, white. */
 export const HAIR = ['#2b1d14', '#3d2617', '#5a3820', '#7a4e2a', '#9a6a3c', '#b88a5a', '#1c1a1f', '#e0b85a', '#8e3b1e', '#c4522a', '#b0b0b0', '#e8e4dc'] as const;
