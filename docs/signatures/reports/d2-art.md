@@ -400,7 +400,24 @@ the detail standard's MaxRects packer); the frames are the same. A battle on a d
 loaded before (the extras plus the pose sheets: HD 88.0 M pixels against 87.1 M, 12.9 MB PNG against 13.1 MB). All
 figures against 68ab82c, the tree before the split.
 
-**Proofs.** (in progress; see State)
+**Proofs** (production builds of 68ab82c, before the split, and of 8bb7331, after it, served by `vite preview`;
+Chromium headless at DPR 2; `S/d2-art/e2e/`):
+
+1. *A live battle requests no pose sheet.* The memory spec's first war (the mirror Standard War, your side skinned,
+   fast-forwarded through the evolves to Industrial, age index 4) on the live build, with every request logged
+   (`e2e/net.spec.ts`, `e2e/net_live.json`): 192 unit sheet files, 48 extras sheets, 23 of them of units that have pose
+   sheets installed (Hoplite, Phalangite, Shield Bearer, War Chariot, Destrier Knight, Footman, Pikeman, Spear Hunter,
+   Tuskback, Cuirassier, Fusilier, Carbineer, Iron Mantlet, Steam Golem and their skins), and **no pose sheet file**.
+2. *memory.spec's DPR-2 wars on live, before and after* (peak decoded images; the unit sheets' HD share; the memory
+   governor's plan):
+
+   | War | Before (68ab82c) | After (8bb7331) |
+   |---|---|---|
+   | Standard War (mirror, your side skinned) | 448 MB peak; unit HD 309 MB; planned 16 HD (309 MB); 13 copy changes, 59 HD + 7 1x loads | 431 MB peak; unit HD 298 MB; planned 13 HD (263 MB); 2 copy changes, 58 HD + 1 1x loads |
+   | Customize browsed, then a Standard War | (re-running: its first run lost the opening's race under load, three Hunting Wolves drawn by their stand-ins) | 471 MB peak; unit HD 312 MB; planned 16 HD + 1 1x (292 MB); 4 copy changes, 40 HD + 1 1x loads |
+   | The test profile (every card owned) | (running) | (running) |
+
+3. *Drop 1 and drop 2 poses still play at game scale:* (running)
 
 ## Open
 
