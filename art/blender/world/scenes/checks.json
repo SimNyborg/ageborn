@@ -309,18 +309,18 @@
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0,
-   "mid.webp": 0.0,
+   "mid.webp": 0.0035,
    "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 3612,
-   "far.webp": 38138,
-   "layers.json": 2603,
-   "mid.webp": 47214,
-   "props.webp": 3314,
-   "thumb.webp": 5256
+   "back.webp": 9616,
+   "far.webp": 31234,
+   "layers.json": 2668,
+   "mid.webp": 48678,
+   "props.webp": 3322,
+   "thumb.webp": 4642
   },
-  "total": 100137
+  "total": 100160
  },
  "modern.desert_airbase": {
   "rule": {

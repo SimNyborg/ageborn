@@ -43,218 +43,485 @@ from world.scenes import fauna, kit
 from world.scenes.common import PaintedProp, Prop, Scene, box, cyl, mixc, ridge, rock, soft_blob
 from world.scenes.kit import Parts
 
-# -- City Skyline (the classic, round 3) -------------------------------------------------------------
-CS_PAL = dict(skyTop=0x94A8BC, skyBottom=0xE4E0D6, light=0xF6F0E2, far=0x8E929A, mid=0x76786C, near=0x5A5C52)
+# -- City Skyline (the classic; job 6, item 56) -------------------------------------------------------
+# A river city of the 1950s in the late afternoon, lit from the upper left. The hero is the Art Deco tower downtown, the
+# darkest and tallest form, standing against the brightest cloud. Every block of the city shares one street grid (one
+# yaw), so the left side of each building catches the sun. Districts, left to right: the old wharves and the power
+# station's stacks, the park, downtown (the civic hall, a stepped tower, the Deco tower, a slab, the church), the bridge's
+# anchorage at the end of the quay, the suspension bridge over the bay to the wooded bluff on the right.
+CS_PAL = dict(skyTop=0x7E9CBC, skyBottom=0xEAE2D2, light=0xFFF2DC, far=0x9A9890, mid=0x76786C, near=0x55574E)
 CS = dict(
-    stone=0xBDB8AA, stone_dk=0xA09C90, tan=0xB8A67A, tan_dk=0x9C8C66, grey=0x9C9890, grey_dk=0x7E7A74, cream=0xD6CFBE,
-    glass=0x5A5E66, roof=0x6E7076, brick=0x8E6A5E, brick_dk=0x765A50, olive=0x62664A, olive_dk=0x4E5240, khaki=0xB8A67A,
-    gunmetal=0x3A3F45, signal=0xB0306A, water=0x9AA6A8, water_hi=0xC4CCCC, quay=0xA8A498, quay_dk=0x8A867C, grass=0x7E8A62,
-    grass_dk=0x68744E, tree=0x5E7050, tree_dk=0x4E5E44, asphalt=0x6A6A6C, rail=0x4A4642, sleeper=0x6A5A4C, wood=0x7A6450,
-    steel=0x8A8E94, dark=0x3A3E44, hill=0x8A9478, patina=0x7E9A86,
+    stone=0xC4BCA8, stone_dk=0xA8A090, tan=0xC2AE84, tan_dk=0xA0906C, grey=0xA6A49C, grey_dk=0x86847E, cream=0xE2D8C2,
+    glass=0x4E5460, roof=0x666870, brick=0x8E604E, brick_dk=0x6E4A3E, olive=0x5E6448, olive_dk=0x4A503A, khaki=0xB8A67A,
+    gunmetal=0x3A3F45, water=0xA4B0B2, water_hi=0xCED6D4, water_dk=0x8A9898, quay=0xB0AA9C, quay_dk=0x8E887C, grass=0x7A865E,
+    grass_dk=0x63704C, tree=0x5E7050, tree_dk=0x4C5C42, rail=0x4A4642, sleeper=0x6A5A4C, wood=0x7A6450, dark=0x3A3E44,
+    hill=0x8E9A88, hill_dk=0x7A8878, patina=0x7E9A86, slate=0x5E6066, deco=0x4E4A50, deco_pier=0x66606A, deco_trim=0xD8CCB0,
+    pave=0x8A867C, verge=0x5E6A48, verge_lt=0x6E7A54, bark=0x5A4A3C,
 )
-CS_SKY = {"top": "#94A8BC", "bottom": "#E4E0D6", "horizon": "#ECE8DE", "cloudTint": "#F2F0EA", "celestial": "sun",
-          "sunAt": [200, -560, 36], "clouds": 0.8}
+CS_SKY = {"top": "#7E9CBC", "bottom": "#EAE2D2", "horizon": "#F2EADA", "cloudTint": "#FBF6EC", "celestial": "none",
+          "sunAt": [180, -540, 36], "clouds": 0.0}
 CS_FAR_E = math.radians(8.0)
 CS_MID_E = math.radians(12.0)
 CS_RIVER_Z = 40.0                 # the river (lifted, like Treasure Cove's sea, so it shows over the mid strip)
-CS_BANK_Z = 54.0                  # the city's bank
-CS_BRIDGE = (860.0, 1460.0, 470.0, 70.0, 66.0)   # x0, x1, y, deck z, tower height (far)
-CS_MAST = (160.0, 690.0)          # the radio mast (far): x, y
+CS_BANK_Z = 54.0                  # the city's bank (the quay's top)
+CS_QUAY_Y = 566.0                 # the city's quay wall (far)
+CS_GRID = 9.0                     # the street grid's turn: every block turns alike, its sunward side showing
+CS_HERO = (430.0, 668.0)          # the Art Deco tower (far): x, y
+CS_BRIDGE = (790.0, 1500.0, 470.0, 70.0, 80.0)   # x0 (the anchorage), x1, y, deck z, tower height (far)
 CS_TRAIN_Y = -40.0                # the freight line along the bank (mid, screen lu)
 CS_PIGEONS = (300.0, -190.0)      # the pigeons' ring (mid, screen lu)
+CS_TUG_Y = 506.0                  # the tug's line on the river, along the city's quay (far, depth)
+
+
+def _cs_wave(x, seed, amps=((0.0061, 1.0), (0.0137, 0.5), (0.031, 0.22))):
+    """A smooth seeded profile in -1..1 along x (hill crests, a ground's swell)."""
+    r = random.Random(seed)
+    return sum(a * math.sin(x * f * r.uniform(0.8, 1.25) + r.uniform(0, 6.28)) for f, a in amps) / sum(a for _, a in amps)
 
 
 def cs_back(st, P):
-    """Low blue-grey hills beyond the city (lowest under the moons' place)."""
+    """(job 6, item 56: the hills were round cushions) two wooded ridges beyond the city, one sheet each, with a shoulder
+    and a saddle in each crest line; the farther one paler. Lowest behind the downtown, so the towers stand on sky."""
     hz = lambda c, t: mixc(c, P["skyBottom"], t)  # noqa: E731
     pt = Parts()
-    g, g2 = pt.g(hz(CS["hill"], 0.4), outline=0.0), pt.g(hz(CS["grass_dk"], 0.42), outline=0.0)
-    for x, rx, h, seed in ((-160, 220, 120, 1), (180, 200, 96, 2), (520, 220, 80, 3), (1180, 240, 116, 4), (1460, 180, 96, 5), (880, 140, 50, 6)):
-        kit.hill(g if seed % 2 else g2, x, 1500, CS_BANK_Z - 20, rx, 80, h, seed=seed, jag=0.04, p=2.4)
+    for (y0, y1, zf, H, seed, col, t, dip) in ((1560, 1760, 64, 120, 5, CS["hill"], 0.34, 0.4), (1380, 1540, 56, 70, 9, CS["hill_dk"], 0.24, 0.55)):
+        g = pt.g(hz(col, t), outline=0.0)
+
+        def fz(x, y, y0=y0, y1=y1, zf=zf, H=H, seed=seed, dip=dip):
+            u = (y - y0) / (y1 - y0)
+            crest = math.sin(math.pi * min(1.0, u / 0.8)) if u < 0.8 else math.cos((u - 0.8) / 0.2 * math.pi / 2)
+            # the downtown's saddle (x 240-760) and the bluffs at the ends
+            low = 1.0 - dip * math.exp(-((x - 480) / 300) ** 2)
+            hh = H * low * (0.62 + 0.38 * _cs_wave(x, seed))
+            return zf + hh * max(0.0, crest)
+        kit.terrain(g, -300, 1500, y0, y1, fz, step_x=12, step_y=10, skirt=40)
     pt.flush(st)
+
+
+def _cs_quads(g, x, y, z, yaw, face, rects, off=0.35):
+    """Flat window panes on one face of a block turned by `yaw`: `face` ("front", at local y = -d/2; or "left", at local
+    x = -w/2) with its offset, `rects` (u0, z0, u1, z1) along the face (u: local x on the front, local y on the left)."""
+    from mathutils import Matrix
+    side, at = face
+    verts, faces = [], []
+    for (u0, z0, u1, z1) in rects:
+        n = len(verts)
+        if side == "front":
+            verts += [(u0, at - off, z0), (u1, at - off, z0), (u1, at - off, z1), (u0, at - off, z1)]
+        else:
+            verts += [(at - off, u1, z0), (at - off, u0, z0), (at - off, u0, z1), (at - off, u1, z1)]
+        faces.append([n, n + 1, n + 2, n + 3])
+    if faces:
+        g._add(verts, faces, Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(yaw), 4, "Z"), smooth=False)
+
+
+def _cs_block(pt, x, y, z, w, d, h, wall, win, yaw=CS_GRID, kind="punched", trim=None, k=(1.12, 1.0, 0.78), outline=0.35, seed=0, side_wins=True):
+    """One crisp block in three values (the sunward side lit) with its windows: `kind` "punched" (a grid of small panes:
+    tenements, offices), "piers" (tall dark bays between pale piers: the Deco and stepped towers), "ribbon" (long
+    horizontal bands: the slab), "loft" (big arched-top factory panes in a few rows), or None. A cornice in `trim`."""
+    rnd = random.Random(seed)
+    kit.faceted_box(pt, wall, (x, y, z + h / 2), (w / 2, d / 2, h / 2), yaw=yaw, outline=outline, k=k)
+    gw = pt.g(win, outline=0.0, highlight=False)
+    fr, lf = [], []
+    if kind == "punched":
+        cols = max(2, int(w / 5.2))
+        rows = max(1, int((h - 4) / 5.0))
+        bw = w / cols
+        for r in range(rows):
+            for c in range(cols):
+                if rnd.random() < 0.06:
+                    continue
+                u = -w / 2 + bw * (c + 0.5)
+                zz = 3.0 + r * (h - 5) / rows
+                fr.append((u - bw * 0.22, zz, u + bw * 0.22, zz + 2.4))
+        if side_wins:
+            for r in range(rows):
+                for c in range(max(1, int(d / 6.5))):
+                    u = -d / 2 + 4 + c * 6.5
+                    zz = 3.0 + r * (h - 5) / rows
+                    lf.append((u - 1.0, zz, u + 1.0, zz + 2.4))
+    elif kind == "piers":
+        cols = max(3, int(w / 4.6))
+        bw = w / cols
+        for c in range(cols):
+            u = -w / 2 + bw * (c + 0.5)
+            fr.append((u - bw * 0.27, 2.2, u + bw * 0.27, h - 2.6))
+        if side_wins:
+            for c in range(max(2, int(d / 5.0))):
+                u = -d / 2 + 2.5 + c * 5.0
+                lf.append((u - 1.0, 2.2, u + 1.0, h - 2.6))
+    elif kind == "ribbon":
+        rows = max(2, int((h - 4) / 4.2))
+        for r in range(rows):
+            zz = 2.6 + r * (h - 4) / rows
+            fr.append((-w / 2 + 1.4, zz, w / 2 - 1.4, zz + 1.9))
+            if side_wins:
+                lf.append((-d / 2 + 1.4, zz, d / 2 - 1.4, zz + 1.9))
+    elif kind == "loft":
+        cols = max(2, int(w / 8.0))
+        rows = max(1, int(h / 11.0))
+        bw = w / cols
+        for r in range(rows):
+            for c in range(cols):
+                u = -w / 2 + bw * (c + 0.5)
+                zz = 2.6 + r * h / rows
+                fr.append((u - bw * 0.28, zz, u + bw * 0.28, zz + h / rows * 0.58))
+    _cs_quads(gw, x, y, z, yaw, ("front", -d / 2), fr)
+    if lf:
+        _cs_quads(pt.g(mixc(win, wall, 0.35), outline=0.0, highlight=False), x, y, z, yaw, ("left", -w / 2), lf)
+    if trim is not None:
+        kit.faceted_box(pt, trim, (x, y, z + h - 0.5), (w / 2 + 0.5, d / 2 + 0.5, 0.6), yaw=yaw, outline=0.2, k=k)
+    kit.note_building(x, y, z, w, d, yaw)
+    from world.scenes.kit import _at
+    return _at(x, y, rnd.uniform(-0.3, 0.3) * w, -d / 2 - 0.6, yaw) + (z + h * rnd.uniform(0.3, 0.7),)
+
+
+def _cs_saw(pt, color, x, y, z, w, d, n, rise, yaw=CS_GRID):
+    """A sawtooth roof over a w x d block turned by `yaw`: `n` teeth, each a sloping plane rising to the right and a steep
+    glazed face (the north lights), in three values by where they turn."""
+    verts, faces = [], []
+    tw = w / n
+    for k in range(n):
+        x0 = -w / 2 + tw * k
+        b = len(verts)
+        verts += [(x0, -d / 2, 0), (x0 + tw, -d / 2, 0), (x0 + tw, -d / 2, rise), (x0, d / 2, 0), (x0 + tw, d / 2, 0), (x0 + tw, d / 2, rise)]
+        faces += [[b, b + 1, b + 2], [b + 5, b + 4, b + 3], [b, b + 2, b + 5, b + 3], [b + 1, b + 4, b + 5, b + 2]]
+    from mathutils import Matrix
+    m = Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(yaw), 4, "Z")
+    kit.faceted(pt, color, verts, faces, m, outline=0.45, highlight=False)
+    gl = pt.g(0x40464E, outline=0.0, highlight=False)
+    for k in range(n):
+        xr = -w / 2 + tw * (k + 1) + 0.35
+        gl._add([(xr, -d / 2 + 1, 1.2), (xr, d / 2 - 1, 1.2), (xr, d / 2 - 1, rise - 1.6), (xr, -d / 2 + 1, rise - 1.6)], [[0, 1, 2, 3]], m, smooth=False)
+
+
+def _cs_deco(pt, st, x, y, z, s=1.0):
+    """The hero (job 6, item 56): an Art Deco tower of the city's boom. A two-storey podium with a tall entrance, the
+    shaft in dark stone between paler piers, three setbacks each with a cream band, a crown of stepped fins and a
+    sunburst of ribs, a needle mast with the aircraft light. Returns its window points."""
+    hz = CS_GRID
+    lights = []
+    lights.append(_cs_block(pt, x, y, z, 66 * s, 44 * s, 22 * s, CS["deco_pier"], CS["glass"], yaw=hz, kind="piers", trim=CS["deco_trim"], seed=71))
+    zz = z + 22 * s
+    for (w, d, h) in ((46, 32, 128), (38, 26, 34), (30, 21, 22), (22, 16, 14)):
+        w, d, h = w * s, d * s, h * s
+        p = _cs_block(pt, x, y, zz, w, d, h, CS["deco"], 0x2E3038, yaw=hz, kind="piers", trim=CS["deco_trim"], seed=72 + int(h))
+        if h > 100:
+            lights.append(p)
+        zz += h
+    # the crown: stepped fins at the corners, then the sunburst's ribs over the top block
+    gt = CS["deco_trim"]
+    for k in range(3):
+        kit.faceted_box(pt, gt, (x, y, zz + 1.6 + k * 3.2), ((15 - 4 * k) * s, (11 - 3 * k) * s, 1.6), yaw=hz, outline=0.25)
+    gr = pt.g(mixc(gt, CS["deco"], 0.25), outline=0.0, highlight=False)
+    for k in range(7):
+        a = math.radians(-60 + 20 * k)
+        gr.capsule((x + math.sin(a) * 3 * s, y - 9 * s, zz + 10), (x + math.sin(a) * 9 * s, y - 9 * s, zz + 10 + math.cos(a) * 7 * s), 0.45)
+    zz += 10
+    pt.g(gt, outline=0.3).lathe([(0.01, 0), (3.0 * s, 0), (0.9 * s, 26 * s), (0.25, 52 * s), (0.01, 53 * s)], (x, y, zz), (x, y, zz + 53 * s), segs=8)
+    top = (x, y, zz + 53 * s)
+    st.amb("blink", "bd.light", (top[0], top[1], top[2] + 1), "far", period=1600, tint=0xF06A9A)
+    st.mark("deco tower", "landmark", (x - 34 * s, y - 22 * s, z), (x + 34 * s, y + 22 * s, top[2]))
+    return lights, top
+
+
+def _cs_stack(pt, x, y, z, h, r):
+    """A power station's brick chimney: a tapering shaft, a dark band and a cap at the top, two iron bands."""
+    gb = pt.g(CS["brick"], outline=0.35)
+    cyl(gb, (x, y, z), (x, y, z + h), r, r * 0.72, bevel=0.4, segs=14)
+    cyl(pt.g(CS["brick_dk"], outline=0.2), (x, y, z + h * 0.88), (x, y, z + h * 0.94), r * 0.78, bevel=0.1, segs=14)
+    cyl(pt.g(CS["dark"], outline=0.2), (x, y, z + h - 1.0), (x, y, z + h + 0.6), r * 0.76, bevel=0.2, segs=14)
+    for f in (0.35, 0.62):
+        cyl(pt.g(CS["dark"], outline=0.0, highlight=False), (x, y, z + h * f), (x, y, z + h * f + 0.7), r * (1.0 - 0.28 * f) + 0.15, bevel=0.1, segs=14)
 
 
 def cs_far(st, P):
     pt = Parts()
     rnd = random.Random(61)
     hz = lambda c, t: mixc(c, P["skyBottom"], t)  # noqa: E731
-    # 1. the river across the frame, opening into a bay on the right under the bridge
-    box(pt.g(CS["water"], finish="gloss", outline=0.0), (600, 780, CS_RIVER_Z - 4), (1100, 500, 4), p=6, cuts=2)
-    gwh = pt.g(CS["water_hi"], outline=0.0, highlight=False)
-    for i in range(40):
-        x = rnd.uniform(-260, 1460)
-        y = rnd.uniform(420, 560) if x < 860 else rnd.uniform(420, 1000)
-        L = rnd.uniform(10, 26)
-        gwh.capsule((x - L, y, CS_RIVER_Z + 0.4), (x + L, y, CS_RIVER_Z + 0.4), 0.8, 0.8)
-    # 2. the far bank: a stone quay wall, then the city ground; the right headland where the bridge lands
-    box(pt.g(CS["quay"], outline=0.3), (300, 566, CS_RIVER_Z + (CS_BANK_Z - CS_RIVER_Z) / 2), (580, 6, (CS_BANK_Z - CS_RIVER_Z) / 2 + 2), p=6, cuts=2)
-    box(pt.g(CS["quay_dk"], outline=0.0), (300, 559.4, CS_RIVER_Z + 3), (580, 0.6, 1.4), p=4, cuts=1)
-    box(pt.g(CS["grey_dk"], outline=0.0), (300, 760, CS_BANK_Z - 6), (580, 190, 6), p=6, cuts=1)
-    gh, gh2 = pt.g(CS["grass"], outline=0.0), pt.g(CS["grass_dk"], outline=0.0)
-    kit.hill(gh, 1400, 600, CS_RIVER_Z - 6, 170, 110, 76, seed=31, jag=0.05, p=2.4)
-    kit.hill(gh2, 1250, 760, CS_RIVER_Z - 6, 150, 90, 60, seed=32, jag=0.05, p=2.4)
-    rock(pt.g(CS["quay_dk"], outline=0.3), (860, 520, CS_RIVER_Z + 6), (30, 30, 14), seed=33, jag=0.1, p=3.0)
-    # 3. the skyline: rows of towers from the back (hazier) to the quay, the Art Deco spire tower the landmark.
-    #    World wave C (the audit's F9: "an even pale wall with no value steps and no dark landmark"): three depth
-    #    bands with clear value steps, the back row taller and hazed toward the sky, the middle row half hazed, the
-    #    quay row and the fill along it in dark brick and slate (no haze); the Art Deco tower a dark landmark
-    lights = []
-    rows = (
-        # (y, haze, [(x, w, d, h, tiers, crown, wall), ...]): wide blocks and towers of different heights and crowns
-        # (job 5: the back row's towers beside the landmark come down, 250 from 96 and 560 from 100, so the Art Deco tower
-        # stands alone over the centre-left; the tall group stays on the left)
-        (840, 0.52, [(-210, 46, 26, 56, 2, "flat", "grey"), (-110, 30, 22, 88, 3, "mast", "stone"), (60, 54, 26, 50, 1, "flat", "tan"), (250, 34, 24, 62, 2, "flat", "stone"),
-                     (560, 30, 22, 58, 2, "mast", "tan"), (700, 50, 26, 60, 2, "flat", "grey"), (1060, 44, 24, 46, 1, "flat", "stone"), (1180, 30, 22, 66, 2, "flat", "tan")]),
-        (720, 0.26, [(-170, 36, 26, 66, 2, "flat", "tan"), (-40, 56, 30, 44, 1, "flat", "stone"), (120, 34, 24, 74, 3, "flat", "grey"), (300, 64, 34, 40, 2, "dome", "cream"),
-                    (650, 40, 28, 86, 3, "mast", "stone"), (780, 52, 30, 40, 1, "flat", "tan")]),
-        (630, 0.0, [(-230, 52, 28, 30, 1, "flat", "brick"), (-120, 40, 26, 40, 2, "flat", "slate"), (10, 46, 26, 34, 1, "flat", "brick"), (200, 50, 28, 30, 1, "flat", "slate"),
-                    (580, 44, 28, 38, 2, "flat", "brick"), (730, 56, 30, 26, 1, "flat", "slate")]),
-    )
-    walls = {"grey": (CS["grey"], CS["grey_dk"]), "stone": (CS["stone"], CS["stone_dk"]), "tan": (CS["tan"], CS["tan_dk"]), "cream": (CS["cream"], CS["stone"]),
-             "brick": (CS["brick"], CS["brick_dk"]), "slate": (0x6E6C6A, 0x5A5856)}
-    for y, haze, towers in rows:
-        for k, (x, w, d, h, tiers, crown, wall) in enumerate(towers):
-            if y == 840:
-                h = round(h * 1.3)                       # (the back row rises over the others: a distant band of towers)
-            wl, wd = walls[wall]
-            roof = CS["patina"] if (k + y) % 3 == 0 and wall != "brick" else CS["roof"]
-            top, ls = kit.setback_tower(pt, x + rnd.uniform(-6, 6), y + rnd.uniform(-8, 8), CS_BANK_Z, w, d, h, wall=hz(wl, haze), wall_dk=hz(wd, haze),
-                                        win=hz(mixc(CS["glass"], wl, 0.25), haze * 0.8), trim=hz(CS["cream"], haze), yaw=rnd.choice((-14, -8, 8, 14)), tiers=tiers,
-                                        crown=crown, roof=hz(roof, haze), seed=200 + k + y, outline=0.3 if haze > 0.1 else 0.4)
-            if haze < 0.3:                               # (the same rows light up at night as before)
-                lights += ls[:1]
-    # the city's fabric between the towers: rows of lower blocks along the quay and behind it (a continuous
-    # base for the skyline, no sky showing between the towers' feet)
-    fill = ((610, 0.0, 14, 30, ("brick", "slate", "brick_dk")), (680, 0.22, 22, 46, ("stone", "grey", "tan", "brick")), (770, 0.44, 26, 56, ("grey", "stone", "tan")))
-    walls["brick_dk"] = (CS["brick_dk"], 0x5E4A42)
-    for y, haze, hmin, hmax, kinds in fill:
-        x = -255.0
-        k = 0
-        while x < 830:
-            w = rnd.uniform(26, 44)
-            wl, wd = walls[kinds[k % len(kinds)]]
-            if y < 700 and 70 < x + w / 2 < 190:     # job 5: a park in the city's front blocks (a green notch in the wall)
-                x += w + rnd.uniform(-4, 2)
-                k += 1
-                continue
-            kit.setback_tower(pt, x + w / 2, y + rnd.uniform(-6, 6), CS_BANK_Z - 2, w, 20, rnd.uniform(hmin, hmax), wall=hz(wl, haze), wall_dk=hz(wd, haze),
-                              win=hz(mixc(CS["glass"], wl, 0.3), haze * 0.8), trim=hz(CS["cream"], haze), yaw=rnd.choice((-8, 0, 8)), tiers=1, crown="flat",
-                              roof=hz(CS["roof"], haze), seed=900 + k + y, outline=0.3, rows=4.0)
-            x += w + rnd.uniform(-4, 2)
-            k += 1
-    gpk, gpk2, gpkt = pt.g(CS["tree"], outline=0.3), pt.g(CS["tree_dk"], outline=0.3), pt.g(CS["wood"], outline=0.0)
-    for k, (x, y, h, r) in enumerate(((78, 620, 26, 12), (104, 640, 32, 14), (132, 616, 24, 11), (160, 650, 30, 13), (186, 626, 22, 10), (118, 672, 28, 12),
-                                      (150, 690, 26, 11))):
-        kit.broadleaf(gpk if k % 2 else gpk2, gpkt, x, y, h, r, seed=640 + k, z=CS_BANK_Z - 1)
-    # the landmark: an Art Deco tower with a stepped crown and a needle spire
-    top, ls = kit.setback_tower(pt, 430, 660, CS_BANK_Z, 44, 32, 128, wall=0x5E5C60, wall_dk=0x4A484C, win=0x8E98A0, trim=CS["cream"], yaw=-10,
-                                tiers=3, crown="spire", roof=CS["dark"], seed=7, outline=0.4, rows=4.2)   # (world wave C: the dark landmark;
-    # job 5: taller, 128 from 92, alone over the centre-left)
-    lights += ls
-    # 4. the radio mast on its block, its warning light blinking (a scene light at night too)
-    mx, my = CS_MAST
-    box(pt.g(CS["grey"], outline=0.3), (mx, my, CS_BANK_Z + 14), (16, 12, 14), p=7, cuts=2, rot=(0, 0, 10))
-    tip = kit.lattice_mast(pt.g(CS["gunmetal"], outline=0.0), mx, my, CS_BANK_Z + 28, 92, base=7.0)
-    st.amb("blink", "bd.light", (tip[0], tip[1], tip[2] + 1), "far", period=1600, tint=0xF06A9A)
-    # 5. a factory chimney by the water, smoking
-    cyl(pt.g(CS["brick"], outline=0.4), (-20, 600, CS_BANK_Z), (-20, 600, CS_BANK_Z + 66), 5.6, 4.4, bevel=0.5, segs=14)
-    cyl(pt.g(CS["dark"], outline=0.2), (-20, 600, CS_BANK_Z + 62), (-20, 600, CS_BANK_Z + 66), 4.8, bevel=0.2, segs=14)
-    st.amb("emit", "bd.puff", (-20, 600, CS_BANK_Z + 70), rate=0.6, speed=8, scale=1.2, tint=0xD8D6D0, alpha=0.42, life=4200, drift=6)
-    # 6. the suspension bridge over the bay's mouth, its lamps lit at night
+    zb, zr, qy = CS_BANK_Z, CS_RIVER_Z, CS_QUAY_Y
     bx0, bx1, by, bz, bh = CS_BRIDGE
+    # 1. the river, opening into the bay on the right under the bridge: the sky in it, the far bank's shadow along the quay
+    # (matte: a gloss sheet renders near white at this angle and reads as ice)
+    kit.faceted_box(pt, CS["water"], (600, 760, zr - 4), (1100, 480, 4), outline=0.0, k=(1.0, 1.0, 1.0), highlight=False)
+    gwd = pt.g(CS["water_dk"], outline=0.0, highlight=False)
+    box(gwd, (260, qy - 9, zr + 0.05), (560, 8, 0.12), p=6, cuts=1)
+    gwh = pt.g(CS["water_hi"], outline=0.0, highlight=False)
+    for i in range(26):
+        x = rnd.uniform(-260, 1460)
+        y = rnd.uniform(420, 548) if x < 790 else rnd.uniform(420, 620)
+        gwh.blob((x, y, zr + 0.1), (rnd.uniform(5, 22), 0.9, 0.1), p=2.4, cuts=1)
+    kit.note_water(CS["water"], ("tug",))
+    # 2. the city's ground behind a stone quay wall (the wall's foot in the river, a darker course at the waterline)
+    gq = pt.g(CS["grey_dk"], outline=0.0)
+    gq = kit.faceted_box(pt, CS["grey_dk"], (250, 833, zb - 8), (550, 263, 8), outline=0.0, k=(1.0, 1.0, 1.0), highlight=False)   # (square: it ends at its quays)
+    # behind the city its ground rises into the wooded foot of the hills (no flat edge, no lake behind the town)
+    ghl = pt.g(hz(CS["grass_dk"], 0.34), outline=0.0)
+
+    def hinter(x, y):
+        u = (y - 1040) / 160
+        e = min(1.0, max(0.0, (900 - x) / 220))          # (its right end slopes down into the bay)
+        e = e * e * (3 - 2 * e)
+        return (zb - 3 + 16 * u ** 1.3 * (0.8 + 0.2 * _cs_wave(x, 51)) + 3 * _cs_wave(x * 2.1, 52) * u) * e + (zr - 8) * (1 - e)
+    kit.terrain(ghl, -300, 900, 1040, 1200, hinter, step_x=12, step_y=10, skirt=30)
+    G = kit.Ground(*gq)
+    # the wooded bluff on the right where the bridge lands, and the headland behind it across the bay
+    gh, gh2 = pt.g(CS["grass"], outline=0.0), pt.g(CS["grass_dk"], outline=0.0)
+
+    def bluff(x, y):
+        u = max(0.0, 1.0 - ((x - 1500) / 190) ** 2 - ((y - 600) / 210) ** 2)
+        return zr - 6 + 82 * u ** 0.7 * (0.85 + 0.15 * _cs_wave(x + y, 33))
+    kit.terrain(gh, 1300, 1500, 420, 820, bluff, step_x=8, step_y=8, skirt=20)
+
+    def head(x, y):
+        # a long low headland rising to a wooded shoulder on the left, a saddle, a lower knoll toward the sea
+        u = max(0.0, 1.0 - ((y - 1000) / 130) ** 2) * max(0.0, 1.0 - ((x - 1190) / 280) ** 4)
+        prof = 0.7 * math.exp(-((x - 1060) / 90) ** 2) + 0.45 * math.exp(-((x - 1290) / 70) ** 2) + 0.25
+        return zr - 6 + 64 * u ** 0.6 * prof * (0.85 + 0.15 * _cs_wave(x * 1.7 + y, 41))
+    kit.terrain(gh2, 880, 1480, 860, 1140, head, step_x=8, step_y=10, skirt=20)
+    GB = kit.Ground(gh, gh2)
+    # 3. the city, district by district; rows of blocks share the grid's turn (the lint's rows) and step paler with
+    # distance. Each entry: x, y, w, d, h, wall, kind, roof extra
+    lights = []
+    walls = {"brick": CS["brick"], "brick_dk": CS["brick_dk"], "stone": CS["stone"], "tan": CS["tan"], "grey": CS["grey"], "cream": CS["cream"]}
+    # the back of the city: a few tall office towers far off, hazed toward the sky (their silhouettes, not a wall)
+    for (x, w, d, h, wall, kind, haze) in ((-200, 34, 24, 96, "grey", "ribbon", 0.5), (40, 30, 22, 74, "stone", "piers", 0.52), (250, 28, 22, 110, "tan", "piers", 0.48),
+                                          (600, 40, 26, 88, "grey", "ribbon", 0.5), (712, 26, 20, 64, "stone", "punched", 0.54)):
+        y = 900 + rnd.uniform(-10, 10)
+        z = G.at(x, y, zb)
+        _cs_block(pt, x, y, z, w, d, h, hz(walls[wall], haze), hz(CS["glass"], haze * 0.9), kind=kind, trim=hz(CS["cream"], haze), outline=0.2, seed=300 + x)
+    # the middle band: offices and apartment blocks of their own heights, gaps for the avenues
+    for (x, w, d, h, wall, kind) in ((-150, 40, 26, 58, "tan", "punched"), (-70, 32, 24, 46, "grey", "punched"), (120, 46, 28, 52, "stone", "punched"),
+                                     (205, 36, 26, 70, "grey", "piers"), (540, 34, 24, 62, "tan", "punched"), (680, 48, 28, 50, "grey", "punched")):
+        y = 760 + rnd.uniform(-8, 8)
+        z = G.at(x, y, zb)
+        p = _cs_block(pt, x, y, z, w, d, h, hz(walls[wall], 0.24), hz(CS["glass"], 0.2), kind=kind, trim=hz(CS["cream"], 0.2), outline=0.3, seed=400 + x)
+        lights.append(p)
+        if kind == "punched" and h < 60:
+            kit.water_tower(pt, x + w * 0.2, y, z + h, 9, 3.4, wood=hz(CS["wood"], 0.2), roof=hz(CS["roof"], 0.2), steel=hz(CS["gunmetal"], 0.2), outline=0.2)
+    # downtown's front: the stepped tower (left of the hero), the slab (right), the civic hall with its dome, the church
+    p = _cs_block(pt, 300, 700, zb, 40, 30, 70, CS["stone"], CS["glass"], kind="piers", trim=CS["cream"], seed=501)
+    p2 = _cs_block(pt, 300, 700, zb + 70, 30, 23, 30, CS["stone"], CS["glass"], kind="piers", trim=CS["cream"], seed=502)
+    _cs_block(pt, 300, 700, zb + 100, 20, 16, 14, CS["stone"], CS["glass"], kind="piers", trim=CS["cream"], seed=503)
+    kit.pyramid3(pt, CS["patina"], 300, 700, zb + 114, 18, 14, oh=0.6, yaw=CS_GRID, outline=0.3)
+    lights += [p, p2]
+    _cs_block(pt, 560, 700, zb, 56, 20, 96, CS["cream"], 0x5A6068, kind="ribbon", trim=CS["stone"], seed=504)
+    kit.faceted_box(pt, CS["grey"], (568, 702, zb + 99), (12, 7, 3), yaw=CS_GRID, outline=0.25)        # its plant room
+    # the civic hall (x 150-240, nearer): a long colonnaded block under a drum and a ribbed dome
+    _cs_block(pt, 186, 640, zb, 70, 30, 24, CS["cream"], 0x6A6A6E, kind="piers", trim=CS["stone"], seed=505)
+    cyl(pt.g(CS["stone"], outline=0.3), (186, 640, zb + 24), (186, 640, zb + 32), 12, bevel=0.4, segs=18)
+    pt.g(CS["patina"], outline=0.3).lathe([(0.01, 0), (12.6, 0), (11.0, 6), (6.8, 11.4), (2.0, 13.4), (0.01, 13.6)], (186, 640, zb + 32), (186, 640, zb + 45.6), segs=20)
+    cyl(pt.g(CS["cream"], outline=0.3), (186, 640, zb + 45.4), (186, 640, zb + 50), 1.6, bevel=0.2, segs=10)
+    _, cwin = kit.church(pt, 660, 640, zb, 36, 22, 44, stone=CS["stone_dk"], stone_dk=mixc(CS["stone_dk"], CS["dark"], 0.3), roof=CS["slate"],
+                         spire=CS["slate"], dark=CS["dark"], yaw=CS_GRID)
+    lights.append(cwin)
+    # the waterfront row (on the quay, darkest of the far city, no haze): wharf sheds, warehouses, tenements, a hotel
+    x = -255.0
+    k = 0
+    kinds = (("brick", "loft", 26, 30), ("brick_dk", "punched", 30, 22), ("tan", "punched", 34, 26), ("brick", "punched", 26, 36), ("stone", "punched", 22, 28),
+             ("brick_dk", "loft", 30, 24), ("tan", "punched", 24, 40))
+    while x < 760:
+        wall, kind, hmin, w = kinds[(k * 3) % len(kinds)]
+        w = w + rnd.uniform(-4, 10)
+        h = hmin + rnd.uniform(0, 12)
+        if 64 < x + w / 2 < 132 or 380 < x + w / 2 < 470:       # (the park and the hero's plaza: open to the quay)
+            x += w + 6
+            k += 1
+            continue
+        y = 606 + rnd.uniform(-3, 3)
+        if x > -180 and rnd.random() < 0.22:                    # (a cross street now and then)
+            x += rnd.uniform(8, 14)
+        z = G.at(x + w / 2, y, zb)
+        p = _cs_block(pt, x + w / 2, y, z, w, 22, h, walls[wall], 0x34363C, kind=kind, trim=mixc(CS["cream"], walls[wall], 0.3), outline=0.35, seed=600 + k)
+        if k % 3 == 1:
+            lights.append(p)
+        if kind == "punched" and k % 4 == 2:
+            kit.water_tower(pt, x + w * 0.65, y + 2, z + h, 11, 4.2, wood=CS["wood"], roof=CS["roof"], steel=CS["gunmetal"], outline=0.25)
+        x += w + rnd.uniform(1, 4)
+        k += 1
+    # the old wharves' power station (left): its turbine hall and two stacks, one smoking
+    _cs_block(pt, -150, 680, zb, 76, 36, 40, CS["brick_dk"], 0x30323A, kind="loft", trim=CS["brick"], seed=700)
+    kit.roof3(pt, CS["slate"], -150, 680, zb + 40, 76, 36, 9, kind="gable", yaw=CS_GRID, oh=1.0, courses=2)
+    for (sx, sh) in ((-196, 108), (-172, 100)):
+        _cs_stack(pt, sx, 706, zb, sh, 5.4)
+    st.amb("emit", "bd.puff", (-196, 706, zb + 112), rate=0.5, speed=8, scale=1.3, tint=0xE4E0D8, alpha=0.36, life=4600, drift=7)
+    # the park on the quay (x 64-132): planes and lindens in two groups, a lawn
+    gpk = pt.g(CS["grass"], outline=0.0)
+    box(gpk, (98, 600, zb + 0.2), (40, 30, 0.3), p=8, cuts=1)
+    gt, gt2, gtr = pt.g(CS["tree"], outline=0.3), pt.g(CS["tree_dk"], outline=0.3), pt.g(CS["bark"], outline=0.0)
+    for k, (tx, ty, th, pr) in enumerate(((72, 584, 24, "plane"), (90, 600, 30, "plane"), (112, 590, 20, "linden"), (128, 612, 26, "linden"), (102, 624, 22, "plane"))):
+        kit.tree(gtr, gt, gt2, tx, ty, G.at(tx, ty, zb), th, preset=pr, seed=640 + k)
+    # the hero's plaza and the hero
+    box(pt.g(CS["pave"], outline=0.0), (428, 610, zb + 0.15), (40, 28, 0.25), p=8, cuts=1)
+    hl, htop = _cs_deco(pt, st, CS_HERO[0], CS_HERO[1], zb, s=1.0)
+    lights += hl
+    # 4. the bridge: the city's anchorage at the end of the quay (a masonry block the cables run into), the approach
+    # from the riverside street, the towers on caissons in the bay, the far end on the bluff
+    ax = bx0
+    kit.faceted_box(pt, mixc(CS["quay_dk"], CS["dark"], 0.25), (ax - 40, by + 38, (zr + zb) / 2), (46, 60, (zb - zr) / 2 + 0.5), outline=0.3)     # the mole
+    kit.faceted_box(pt, CS["stone_dk"], (ax, by + 2, (zb + bz - 2) / 2), (16, 14, (bz - 2 - zb) / 2), outline=0.35)     # the anchorage
+    kit.faceted_box(pt, CS["stone"], (ax, by + 2, bz - 1.6), (17, 15, 0.6), outline=0.25)
+    pt.g(CS["stone_dk"], outline=0.35).slab([(ax - 92, zb), (ax - 16, zb), (ax - 16, bz - 1.2), (ax - 92, zb + 0.6)], by, 7.6)   # the approach ramp
+    gap = pt.g(mixc(CS["stone_dk"], CS["dark"], 0.35), outline=0.0, highlight=False)
+    for k in range(3):                                   # its arches' dark openings
+        cx_ = ax - 80 + k * 22
+        top_ = zb + (bz - zb) * (cx_ - ax + 92) / 76 - 4
+        if top_ - zb > 4:
+            gap.slab([(cx_ - 5, zb), (cx_ + 5, zb), (cx_ + 5, top_ - 3), (cx_, top_), (cx_ - 5, top_ - 3)], by - 4.0, 0.4)
+    gst = pt.g(CS["olive"], outline=0.4)
+    for tx in (bx0 + (bx1 - bx0) * 0.22, bx1 - (bx1 - bx0) * 0.22):
+        kit.faceted_box(pt, CS["stone_dk"], (tx, by, zr + 2), (6, 9, 4), outline=0.3)
     tops = kit.suspension_bridge(pt, bx0, bx1, by, bz, bh, steel=CS["olive"], steel_dk=CS["olive_dk"], deck=CS["grey_dk"], cable=CS["olive_dk"])
+    st.mark("bridge", "landmark", (bx0 + (bx1 - bx0) * 0.22 - 4, by - 5, bz - 30), (bx0 + (bx1 - bx0) * 0.22 + 4, by + 5, bz + bh))
     for tx, ty, tz in tops:
         st.light((tx, ty - 5, tz + 2), 3)
     for k in range(3):
         st.light((bx0 + (bx1 - bx0) * (0.3 + 0.2 * k), by - 5, bz + 6), 3)
-    # trees along the far quay and on the headland
-    gt, gt2, gtr = pt.g(CS["tree"], outline=0.3), pt.g(CS["tree_dk"], outline=0.3), pt.g(CS["wood"], outline=0.0)
-    for k in range(16):
-        x = -250 + k * 68 + rnd.uniform(-10, 10)
-        if 800 < x:
-            continue
-        kit.broadleaf(gt if k % 2 else gt2, gtr, x, 580, rnd.uniform(14, 18), rnd.uniform(6, 7.5), seed=600 + k, z=CS_BANK_Z - 1)
-    for k in range(10):
-        x = rnd.uniform(1260, 1460)
-        kit.broadleaf(gt if k % 2 else gt2, gtr, x, 560 + rnd.uniform(0, 60), rnd.uniform(14, 20), rnd.uniform(6, 8), seed=700 + k, z=CS_RIVER_Z + 50)
-    for p_ in lights[:8]:
+    del gst
+    # trees on the bluff and the headland in groups (oaks and pines of their own sizes)
+    k = 0
+    for (cx, cy, n, sd) in ((1400, 560, 6, 30), (1450, 700, 4, 26), (1100, 960, 5, 40), (1260, 1000, 4, 30)):
+        for (tx, ty) in kit.scatter(cx - sd * 2, cx + sd * 2, cy - 30, cy + 40, n, seed=800 + k, clusters=2, gap=9):
+            z = GB.z(tx, ty)
+            if z is None or z < zr + 2:
+                continue
+            kit.tree(gtr, gt, gt2, tx, ty, z, rnd.uniform(16, 26) * (1.0 if cy < 900 else 0.75), preset=("oak", "scots_pine", "broadleaf")[k % 3], seed=800 + k)
+            k += 1
+    for p_ in lights[:9]:
         st.light(p_, 3)
     pt.flush(st)
+
+
+def cs_far_paint(arr, f, depth, normals):
+    """The afternoon sun at the upper left on every form, a cloud's shadow over the old wharves and another over the bay,
+    the downtown and the river in front of it in the sun."""
+    from world.scenes import skypaint
+    arr = skypaint.sun_shade(arr, normals, sun=(-0.75, -0.35, 0.5), kl=0.12, ks=0.22)
+    # the hero's value (as the cove's islet): the Deco tower's dark stone graded deeper under the haze, so it carries the
+    # frame's strongest contrast against the lit cloud behind it (its cream bands and crown keep their light)
+    import numpy as np
+    X, Y, Z = depth[..., 0], depth[..., 1], depth[..., 2]
+    c = arr[..., :3]
+    m = (np.abs(X - CS_HERO[0]) < 36) & (np.abs(Y - CS_HERO[1]) < 26) & (Z > CS_BANK_Z + 20) & (c.mean(-1) < 0.62) & (depth[..., 3] > 0.5)
+    arr = arr.copy()
+    arr[..., :3] = np.where(m[..., None], c * 0.72, c)
+    return skypaint.ground_light(arr, f, shadows=[(-120, 640, 380, 200), (1180, 760, 420, 300)], lights=[(420, 640, 520, 160)], top=570, bottom=1300,
+                                 shade=0x3A4450, sun=0xFFF0D4, ks=0.26, kl=0.14, seed=17, depth=depth)
+
+
+cs_far_paint.wants_depth = True
+cs_far_paint.wants_normals = True
+
+
+def cs_mid_paint(arr, f, normals):
+    """The near bank: the left part (the warehouse) in a cloud's shadow, the middle in the sun, the tank tower's side in
+    shade."""
+    from world.scenes import skypaint
+    arr = skypaint.sun_shade(arr, normals, sun=(-0.75, -0.35, 0.5), kl=0.12, ks=0.24)
+    return skypaint.ground_light(arr, f, shadows=[(-60, 0, 520, 0), (1380, 0, 360, 0)], columns=True, ks=0.22, seed=19)
+
+
+cs_mid_paint.wants_normals = True
+
+
+def cs_sky(arr, f):
+    """City Skyline: a late afternoon over a river city, lit from the upper left, the air warm and a little hazy. A low
+    cumulus stands far off right behind the Deco tower (back x 350-520 at the views where it shows): its sunlit flank is
+    the brightest light in the frame, so the dark tower stands against it. A tall tower of cloud rides high on the
+    right (the desktop's), a torn layer of altocumulus over the left, smaller clouds stepping down toward the hills, a
+    few streaks along the horizon. No sun disc: the light's direction carries it."""
+    from world.scenes import skies
+    from world.scenes import skypaint as sp
+    sky = sp.Sky(f, sun=(-0.62, 0.58, 0.53))
+    warm = lambda t: skies.warm(t, 0.42, 0xFFE6C4)  # noqa: E731
+    skies.streaks(sky, -212, ((-150, 260, 9, 1), (170, 150, 7, 2), (720, 230, 10, 4), (1010, 140, 7, 5), (1330, 240, 9, 6)), tones=warm(skies.STREAK))
+    for (x, base, w, h, seed, peaks) in ((-110, -252, 170, 40, 31, [(-0.2, 1.0, 0.4), (0.35, 0.66, 0.3)]), (720, -246, 120, 30, 33, [(0.1, 1.0, 0.45)]),
+                                         (1310, -258, 150, 42, 34, [(-0.1, 1.0, 0.4), (0.4, 0.6, 0.3)])):
+        skies.cu(sky, x, base, w, h, peaks, seed, warm(skies.TONES_FAR))
+    # a nearer cumulus over the old wharves (desktop)
+    skies.cu(sky, -60, -372, 260, 70, [(-0.3, 1.0, 0.3), (0.25, 0.7, 0.26)], 35, warm(skies.TONES_MID), lean=0.07)
+    # the high tower on the right (desktop), softer
+    skies.cu(sky, 1040, -350, 400, 196, [(-0.24, 1.0, 0.28), (0.2, 0.74, 0.24), (0.58, 0.48, 0.16)], 36, warm(skies.TONES_NEAR), lean=0.08, r_top=0.12,
+             r_bot=0.21, height_k=0.72)
+    # behind the hero: the brightest flank, low and far
+    lobes = sp.heap(450, -232, 260, 96, peaks=[(-0.28, 1.0, 0.32), (0.26, 0.7, 0.26)], seed=15, lean=0.05, r_top=0.17, r_bot=0.28, density=0.64)
+    sp.paint_heap(sky, lobes, -232, -328, warm((0xFFFFFA, 0xF2F0EC, 0xDCDCDE, 0xD0D2D6)), edge=0.04)
+    sp.base_band(sky, 450, -232, 252, 7, 0xD4D2D2, 0xDEDCDA, seed=3)
+    return sp.over_under(arr, sky.buf)
 
 
 def cs_mid(st, P):
     pt = Parts()
     rnd = random.Random(67)
-    # the near bank: a paved quay with a grass verge
-    g, ga = pt.g(CS["grass"], outline=0.0), pt.g(CS["quay"], outline=0.0)
-    for i in range(15):
-        x = -300 + i * 130
-        rock(g, (x, 80, 8), (96, 60, 40 + rnd.uniform(0, 8)), seed=i, jag=0.04, p=2.6)
-    box(ga, (600, 120, 45), (900, 18, 3), p=6, cuts=2)
-    box(pt.g(CS["quay_dk"], outline=0.4), (600, 104, 41), (900, 2.4, 6), p=5, cuts=1)
-    # a railing with lamp posts along the river (the lamps glow at night)
+    # (job 6, item 56: the bank was a row of cushions) the near bank as one sheet: a grass verge swelling a little along
+    # the line, the riverside promenade behind it, its kerb at the water
+    g = pt.g(CS["verge"], outline=0.0)
+
+    def fz(x, y):
+        # level under the tracks (the railway's bed, y 50-84), a gentle swell in front of it and behind it
+        w = 0.0 if 50 <= y <= 84 else min(1.0, (50 - y) / 8.0 if y < 50 else (y - 84) / 8.0)
+        return 40.0 + w * (2.2 * _cs_wave(x, 71) + 1.0 * _cs_wave(x * 2.3 + y, 72) - (1.6 if y > 84 else 0.0))
+    kit.terrain(g, -300, 1500, 40, 106, fz, step_x=10, step_y=6, skirt=40)
+    G = kit.Ground(g)
+    kit.faceted_box(pt, CS["pave"], (600, 113, 44), (900, 8, 1.4), outline=0.0)
+    kit.faceted_box(pt, CS["quay_dk"], (600, 121.6, 43.2), (900, 0.8, 2.2), outline=0.3)
+    # an iron railing along the kerb: posts close together and two rails (a fence, not a necklace of chains)
+    grl = pt.g(CS["gunmetal"], outline=0.0)
+    for zz in (51.0, 47.6):
+        grl.capsule((-260, 120, zz), (1460, 120, zz), 0.32)
+    xx = -258.0
+    while xx < 1460:
+        grl.capsule((xx, 120, 45.4), (xx, 120, 51.4), 0.24)
+        xx += 4.6
+    # lamp posts at the promenade's landings, their lamps lit at night (three of two builds)
     gst = pt.g(CS["gunmetal"], outline=0.3)
-    # (job 5: four, the one by the landing stage double-headed, in place of six of one)
-    for k, x in enumerate((-180, 60, 520, 1240)):
-        gst.capsule((x, 112, 48), (x, 112, 92), 0.9, 0.7)
+    for k, x in enumerate((-120, 520, 1200)):
+        gst.capsule((x, 114, 45), (x, 114, 86), 0.9, 0.6)
         for sx in ((-1, 1) if x == 520 else (1,)):
-            gst.capsule((x, 112, 92), (x + sx * 6, 112, 94), 0.6)
-            pt.g(CS["cream"], outline=0.3).sphere((x + sx * 6.6, 111, 92.6), 1.8)
+            gst.capsule((x, 114, 86), (x + sx * 6, 114, 88), 0.55)
+            pt.g(CS["cream"], outline=0.3).sphere((x + sx * 6.6, 113, 86.6), 1.8)
             if k in (1, 2):
-                st.light((x + sx * 6.6, 109, 92), 4)
-    # 1. warehouses with water towers on their roofs (x -260..170, 590-930)
-    for k, (x, y, w, h, saw, yaw) in enumerate(((-190, 90, 120, 50, 3, -8), (80, 96, 110, 44, 0, 10), (680, 92, 140, 54, 4, -10), (880, 100, 100, 40, 0, 8))):
-        win = kit.warehouse(pt, x, y, 40, w, 34, h, brick=CS["brick"] if k % 2 == 0 else CS["tan_dk"], brick_dk=CS["brick_dk"] if k % 2 == 0 else CS["olive_dk"],
-                            roof=CS["roof"], win=CS["dark"], trim=CS["khaki"], yaw=yaw, saw=saw, seed=10 + k)
-        if k in (0, 2):
-            st.light(win, 4)
-    kit.water_tower(pt, -160, 96, 90 + 8, 46, 9, wood=CS["wood"], roof=CS["roof"], steel=CS["gunmetal"])
-    # the near piece (job 5, in place of two more roof tanks): a great timber water tank on its own steel tower at the bank's
-    # front, braced in two stages, a ladder up to its catwalk
-    _tank_tower(pt, 930, 40, 34, 180, 30)
-    st.amb("emit", "bd.puff", (650, 86, 104), rate=0.4, speed=9, scale=0.8, tint=0xE2E0DA, alpha=0.36, life=2600, drift=5)
-    # 2. the freight siding (x 180-560: low; the landmark tower stands behind it at the game's camera):
-    # rails, standing wagons, buffers
-    grl, gsl = pt.g(CS["rail"], outline=0.0), pt.g(CS["sleeper"], outline=0.0)
-    for y in (56, 62):
-        grl.capsule((-260, y, 40.6), (1460, y, 40.6), 0.5)
-    for x in range(-260, 1460, 6):
-        box(gsl, (x, 59, 40.2), (1.0, 5.0, 0.4), p=4, cuts=1)
-    for k, x in enumerate((230, 262, 294, 470)):
-        fauna.train_car(body="#7E6A5E" if k % 2 else "#62664A", roof="#4E4A46", window="#3E3A40", size=1.0, length=28)(kit.StaticRig(pt, (x, 74, 40), s=1.0))
-    # 3. telegraph poles with sagging wires along the line
-    gp, gwr = pt.g(CS["wood"], outline=0.4), pt.g(CS["dark"], outline=0.0, highlight=False)
-    poles = list(range(-240, 1480, 120))
-    for x in poles:
-        gp.capsule((x, 44, 38), (x, 44, 100), 1.0, 0.8)
-        gp.capsule((x - 7, 44, 96), (x + 7, 44, 96), 0.6)
-    for a, b in zip(poles, poles[1:]):
-        for dz in (95.6,):
-            pts = [(a + (b - a) * t / 8, 43.4, dz - 6 * math.sin(math.pi * t / 8)) for t in range(9)]
-            for p0, p1 in zip(pts, pts[1:]):
-                gwr.capsule(p0, p1, 0.2)
-    # 4. a crane on the quay, crates and a parked truck (x 1040-1300)
+                st.light((x + sx * 6.6, 111, 86), 4)
+    # 1. the freight siding along the verge (the train passes on the front track; wagons stand on the back one)
+    grl2, gsl = pt.g(CS["rail"], outline=0.0), pt.g(CS["sleeper"], outline=0.0)
+    for y in (56, 62, 72, 78):
+        grl2.capsule((-260, y, G.at(0, y, 40) + 0.8), (1460, y, G.at(0, y, 40) + 0.8), 0.5)
+    for yy in (59, 75):
+        for x in range(-260, 1460, 6):
+            box(gsl, (x, yy, G.at(x, yy, 40) + 0.3), (1.0, 5.0, 0.4), p=4, cuts=1)
+    for k, x in enumerate((236, 268, 300, 486)):
+        fauna.train_car(body="#7E6A5E" if k % 2 else "#62664A", roof="#4E4A46", window="#3E3A40", size=1.0, length=28)(kit.StaticRig(pt, (x, 75, G.at(x, 75, 40) + 0.8), s=1.0))
+    # 2. the near frame on the left: a brick warehouse's end with its sawtooth roof and a tank on its roof
+    zw = G.at(-180, 92, 40)
+    p = _cs_block(pt, -180, 92, zw, 120, 30, 50, CS["brick"], 0x30323A, kind="loft", trim=CS["brick_dk"], outline=0.5, seed=900, side_wins=False)
+    st.light(p, 4)
+    _cs_saw(pt, CS["roof"], -180, 92, zw + 50, 120, 30, 4, 11)
+    kit.water_tower(pt, -150, 96, zw + 61, 40, 8, wood=CS["wood"], roof=CS["roof"], steel=CS["gunmetal"])
+    # a pier shed on the right of the siding (x 640-760), a gabled roof in three values, its loading doors
+    zs = G.at(700, 94, 40)
+    p = _cs_block(pt, 700, 94, zs, 110, 26, 30, CS["tan_dk"], 0x30323A, kind="loft", trim=CS["olive_dk"], outline=0.5, seed=901, side_wins=False)
+    kit.roof3(pt, CS["roof"], 700, 94, zs + 30, 110, 26, 9, kind="gable", yaw=CS_GRID, oh=1.4, courses=3)
+    st.light(p, 4)
+    # 3. the great timber water tank on its steel tower (the near piece at the right)
+    _tank_tower(pt, 1090, 40, 34, 180, 30)
+    st.mark("tank tower", "near", (1060, 20, 34), (1120, 60, 220))
+    # 5. a crane on the quay, crates and a parked truck (x 1150-1350)
     gc = pt.g(CS["olive"], outline=0.4)
+    zc = G.at(1250, 104, 40)
     for dx in (-8, 8):
-        gc.capsule((1110 + dx, 104, 46), (1110 + dx * 0.4, 104, 120), 1.4, 1.0)
-    gc.capsule((1100, 104, 120), (1180, 104, 128), 1.2)
-    gc.capsule((1096, 104, 120), (1080, 104, 112), 1.0)
-    box(gc, (1110, 104, 122), (8, 5, 5), p=6, cuts=1)
-    pt.g(CS["dark"], outline=0.0).capsule((1172, 104, 127), (1172, 104, 96), 0.25)
-    gcr = pt.g(CS["wood"], outline=0.4)
-    for k, (x, z) in enumerate(((1160, 40), (1176, 40), (1168, 52), (1200, 40))):
-        box(gcr, (x, 90, z + 6), (7, 7, 6), p=5, cuts=1)
-    fauna.truck(body="#7E8064", cab="#62664A", tank="#8A8C74", size=1.6)(kit.StaticRig(pt, (1260, 70, 40), flip=True))
-    # trees and a few bushes
-    gt, gt2, gtr = pt.g(CS["tree"], outline=0.5), pt.g(CS["tree_dk"], outline=0.5), pt.g(CS["wood"], outline=0.4)
-    # (job 5: a plane tree with a wide, broken crown by the siding in place of a third round one; none by the tank)
-    for k, (x, y, h, r) in enumerate(((-250, 130, 110, 32), (1380, 128, 116, 34))):
-        kit.broadleaf(gt if k % 2 else gt2, gtr, x, y, h, r, seed=900 + k, z=40)
-    gtr.capsule((584, 128, 40), (588, 128, 92), 4.4, 3.2)
-    gtr.capsule((588, 128, 84), (560, 128, 116), 2.6, 1.6)
-    gtr.capsule((588, 128, 88), (622, 128, 112), 2.4, 1.5)
-    for k, (cx_, cz_, rx_, rz_) in enumerate(((556, 122, 30, 20), (590, 134, 34, 24), (626, 118, 28, 18), (572, 146, 22, 14), (610, 144, 20, 13))):
-        (gt if k % 2 else gt2).blob((cx_, 128 - k % 2 * 4, cz_), (rx_, rx_ * 0.7, rz_), p=2.2, cuts=3)
+        gc.capsule((1250 + dx, 104, zc), (1250 + dx * 0.4, 104, 120), 1.4, 1.0)
+    gc.capsule((1240, 104, 120), (1320, 104, 128), 1.2)
+    gc.capsule((1236, 104, 120), (1220, 104, 112), 1.0)
+    box(gc, (1250, 104, 122), (8, 5, 5), p=6, cuts=1)
+    pt.g(CS["dark"], outline=0.0).capsule((1312, 104, 127), (1312, 104, 96), 0.25)
+    for k, (x, dz, w) in enumerate(((1296, 0, 7), (1313, 0, 6), (1304, 12, 6), (1340, 0, 8))):
+        z = G.at(x, 92, 40) + dz
+        kit.faceted_box(pt, (CS["wood"], 0x6A5A48, CS["wood"], 0x847058)[k], (x, 92, z + w), (w, w, w), yaw=CS_GRID, outline=0.4)
+    fauna.truck(body="#7E8064", cab="#62664A", tank="#8A8C74", size=1.6)(kit.StaticRig(pt, (1160, 66, G.at(1160, 66, 40)), flip=True))
+    # 6. trees: an old oak by the siding (wide, gnarled), planes at the left landing and the far right
+    gt, gt2, gtr = pt.g(CS["tree"], outline=0.5), pt.g(CS["tree_dk"], outline=0.5), pt.g(CS["bark"], outline=0.45)
+    for k, (x, y, h, pr) in enumerate(((600, 98, 96, "oak"), (-30, 96, 88, "plane"), (1420, 98, 104, "plane"))):
+        kit.tree(gtr, gt, gt2, x, y, G.at(x, y, 40), h, preset=pr, seed=900 + k, width=1.2)
     pt.flush(st)
 
 
@@ -294,7 +561,7 @@ def _tank_tower(pt, x, y, z, h, r):
 def cs_props():
     bx0, bx1, by, bz, bh = CS_BRIDGE
     deck = _scr((0, by - 4, bz + 1.2), CS_FAR_E)[1]
-    river = _scr((0, 500, CS_RIVER_Z), CS_FAR_E)[1]
+    river = _scr((0, CS_TUG_Y, CS_RIVER_Z), CS_FAR_E)[1]
     px_, py_ = CS_PIGEONS
     ring = [[i * 2, round(px_ + 70 * math.cos(math.pi * i / 3)), round(py_ + 14 * math.sin(math.pi * i / 3)), 1] for i in range(7)]
     pigeon = fauna.bird_v(body="#8A8C94", wing="#6E7078", tip="#4E5058", span=24, size=0.8)   # world wave C: the gull-wing M
@@ -308,13 +575,13 @@ def cs_props():
         Prop("pigeon", "mid", pigeon, [fauna.bird_v_pose(f) for f in range(5)], (34, 20, 20), ring[0][2]),
     ]
     sprites = [
-        # traffic over the bridge: three vehicles 38 lu apart, out of the city and over the bay
+        # traffic over the bridge: three vehicles 38 lu apart, out of the city's anchorage and over the bay
         {"kind": "path", "layer": "far", "fps": 1, "periodS": 50,
-         "keys": [[0, bx0 - 10, deck, 0], [3, bx0 + 20, deck, 1], [44, bx1 - 30, deck, 1], [47, bx1, deck, 0], [50, bx1, deck, 0]],
+         "keys": [[0, bx0 + 4, deck, 0], [3, bx0 + 30, deck, 1], [44, 1440, deck, 1], [47, 1470, deck, 0], [50, 1470, deck, 0]],
          "group": [{"frames": ["car_0"]}, {"frames": ["bus_0"], "dx": -40}, {"frames": ["car2_0"], "dx": -76}]},
-        # the tug works up the river under the bridge (clear of the far bank's towers: their feet are behind the quay)
+        # (job 6, item 56) the tug works along the city's quay, behind the bridge's line, never across the bay's towers
         {"kind": "path", "layer": "far", "fps": 1, "periodS": 160,
-         "keys": [[0, 1300, river, 0], [8, 1270, river, 1], [140, 820, river, 1], [148, 790, river, 0], [160, 790, river, 0]], "group": [{"frames": ["tug_0"]}]},
+         "keys": [[0, 670, river, 0], [8, 640, river, 1], [140, -150, river, 1], [148, -180, river, 0], [160, -180, river, 0]], "group": [{"frames": ["tug_0"]}]},
         # a freight train along the bank every minute
         {"kind": "path", "layer": "mid", "fps": 1, "periodS": 60,
          "keys": [[0, -360, CS_TRAIN_Y, 1], [26, 1580, CS_TRAIN_Y, 1], [60, 1580, CS_TRAIN_Y, 1]],
@@ -1083,8 +1350,10 @@ def _mr_shimmer(i):
 SCENES = {
     "classic": Scene("modern", "classic", CS_PAL, cs_far, cs_mid, back=cs_back, sky=CS_SKY, props=cs_props,
                      hints={"celestial": "keep", "weather": "ground", "skyGrade": 0.5}, ground="earth",
-                     # job 5: less haze (the rows keep their own steps of haze toward the sky)
-                     look={"far": (0.13, 0.05, 0.12)}),
+                     # job 6, item 56: the value ladder (the far city lighter toward its back, the near bank at full value);
+                     # the sky and the light on the city painted
+                     look={"back": (0.28, 0.3, 0.4), "far": (0.12, 0.3, 0.04), "mid": (0.02, 0.0, 0.0)},
+                     paint={"back": cs_sky, "far": cs_far_paint, "mid": cs_mid_paint}),
     "desert_airbase": Scene("modern", "desert_airbase", DA_PAL, da_far, da_mid, back=da_back, sky=DA_SKY, props=da_props,
                             hints={"celestial": "keep", "weather": "ground", "skyGrade": 0.5}, ground="earth",
                             # job 5: less haze (the mesas' ochres keep their colour)
