@@ -5,6 +5,13 @@ scratch `S/sig-ai/`.
 
 ## Status (kept current; newest first)
 
+- 2026-12-24 ~11:40 UTC: **job 5 in progress** (the held line ball behind a stagger or Cover front, drop 1; section
+  "Job 5" below), branch `f1-ai2` from `main-ipy06f` c42faf0 with `f1-gates` ff3d8cd merged (dcb2064). From tier V
+  the bot reads a held line whose front staggers or gives Cover and fights it as a shield ball (c8279fd, 917961f): at
+  n = 100 `line_ball` falls from 51% / 19% to 22% / 5% (live 20% / 12%), and every other held ball falls or stays
+  within its noise. Release-size runs and the drop checks are running.
+- 2026-12-23 (F1-AI, report `docs/signatures/reports/f1-ai.md`): review 9's six bot issues and the held balls (branch
+  `f1-ai`, 562f18e).
 - 2026-12-23 ~16:35 UTC: **job 4 done**: the shield answer keeps the bot's card variety (REVIEW job 8's S2-1;
   section "Job 4" below). `main-ipy06f` 7e94cd0 merged (674872b). Against a read shield ball, Heavies score 8,000
   less and a card trained 4-6 times in a row (drawn per run) 8,000 less, in place of job 3's Infantry +8,000
@@ -73,6 +80,94 @@ scratch `S/sig-ai/`.
   rule (formation breakers ×1.25, tiers V+) and the tier columns. The live regression keeps every hash. Next: tasks
   3-6 (raid guard, the Legion's answers, Cover first, pairs, form-up hold, chargers, War Cry timing, mistake, styles).
 - 2026-12-15 ~09:21 UTC: the live regression recorded at c05a3fd (d470990), before any signature rule.
+
+## Job 5: the held line ball behind a stagger or Cover front (drop 1, 2026-12-24)
+
+GATES-2's `line_ball` (the baseline plan held at the flag at 800, Ranged weighted 5, Infantry 2, the rest 1, trained in
+pairs, the flag ball's research) wins Short War 50.5% on drop content against 17.8% on live at tier VII (n = 400), and
+Standard War 14.8% against 8.8%. The lead's ablation (Short, 200 an entry) puts the gain on the ball's front, one
+Infantry Common per age: the Hoplite's stagger 49%, the Footman's Cover 28%, the Bonker's stagger 22%; the bots'
+drop-1 rules off +4.5, inside the noise; the reserve levers (stagger every 4th swing, Cover 20%) move it -3.2 and
++0.3. The ask: the bot reads this ball and answers it, with no drop-1 number changed; target (PLAN 10.1, decision 4)
+Short under 45% and within +5 of its live row, Standard within +5, no other held-ball row worse, live play unchanged.
+Branch `f1-ai2` from `main-ipy06f` c42faf0 with `f1-gates` ff3d8cd merged (dcb2064).
+
+### Why the ball wins
+
+Per bot age (`S/sig-ai/job5/scratch/lineprobe.ts`, Echo VII against `line_ball`, Short War, 20 matches, drop
+content), the bot read no ball in Stone and Bronze: the ball has no Long range troop and no Shield Wall troop there
+(the Bonker and the Hoplite stagger, they do not resist), so the bot played it as an ordinary held line. It banked
+55-60% of its Bronze decisions and its push gate passed in 26%; in Medieval the Footman's Cover woke the shield read
+in 33% of the decisions (51% on live, where the Footman resists).
+
+Traced (seed 4, `linetimeline.ts`): both bots push at the age-up (1:40). On live that push and the next ones keep the
+ball at 0-300 gold through Bronze, and the bot kills its base at 6:44. On drop content the push into a Bonker and
+Hoplite front leaves the bot 175 gold of army against the ball's 225 at 2:00. It then holds and banks against the
+turrets and 1.5x the held line (D 487-987) while the ball grows (900 gold at 4:40, 1,475 at 5:20), and when the ball
+charges at the pop cap the armies are level; the ball wins the fight in the bot's half and the Siege rope takes the
+bot's base (6:40-8:01). Every match ends in Medieval, the ball's wins at 8:01 or 8:30.
+
+### The answer (`src/ai/balls.ts`, `brain.ts`)
+
+From tier V (`TierParams.answersBall`, as jobs 2-4), on the drop's facts only: a stagger troop (`sig.shove`) or a
+Cover troop (`sig.cover`); live cards carry neither, so live play is untouched.
+
+1. **The read.** A held enemy line (its ground troops between mid-lane and its gate zone while it Holds) worth 150 or
+   more (`LINE_BALL_MIN_VALUE`), with stagger or Cover troops worth 100 or more (`LINE_BALL_FRONT_MIN`) and a tenth of
+   it (`LINE_BALL_FRONT_BP`), held 10 s (`LINE_BALL_READ_TICKS`); remembered 2 minutes after the bot last saw it, as the
+   shield ball. Sooner and smaller than the shield ball's 20 s and 300 gold, because the staggering front wins the
+   first small fights and the ball then outgrows the bot.
+2. **Fought as a shield ball** (job 3): while it holds, its D is its plain value and a wave goes at parity; tiers
+   VIII-X keep one base turret; no over-commit goes into it (F1-AI).
+3. **The front cards' own answers**: their named counters (`signature.counters`) score up to 6,000 more, halved per
+   own answer out, queued or among the bot's last four trains (`lineAnswers`). It measured no gain here, where those
+   cards are already the bot's own, but it is the drop's answer for a General whose tray holds them otherwise. Cover's
+   splash, arcs and Shatter stay F1-AI's rule (item 5).
+
+The trace shows the read as `ball: 'line'` (a shield or long-range read takes precedence in the label).
+
+### What I tried (drop, tier VII, Short War, n = 100, seeds 1+)
+
+| Variant | `line_ball` Short |
+|---|---|
+| Before (job 4 and F1-AI, c42faf0) | 51.0% |
+| Read at 20 s and 300 gold (the shield ball's), the answer below | 32.0% |
+| The same, the front's named counters +10,000 | 33.0% |
+| The same, no train mix | 33.0% |
+| The same, waves at 0.8x / 1.2x / 1.4x the ball | 38.0% / 39.0% / 41.0% |
+| The same, matching by training (no banking while the bot's army is worth less, as job 2's set ball) | 43.0% |
+| **Read at 10 s and 150 gold** | **22.0%** |
+| The same with matching by training | 27.0% |
+| Read at 5 s and 100 gold | 21.0% |
+| Live content (no answer needed) | 20.0% |
+
+The read's timing is what matters: the earlier the bot sees the ball, the less it grows. The train mix moves nothing
+measurable (the front cards' named counters, the War Chariot against the Hoplite and the Tuskback against the Bonker,
+are already in the bot's Bronze and Stone trays); larger or smaller waves are worse than parity; and keeping pace by
+training, which helped against the long-range ball, feeds troops into the staggering front one by one.
+
+### Measured (through `heavy.sh`)
+
+**Every held ball on drop content, before and after** (`sim-cli exploits --signatures 1`, tier VII, n = 100, seeds
+1+; before is dcb2064, after is 917961f; the live column is GATES' release run at n = 400 on 8b1e041, the same
+content `01fd449e`, except the `line_ball` and `formation_ball` rows, mine at n = 100 on dcb2064):
+
+| Row (Short / Standard War) | Live | Before | After |
+|---|---|---|---|
+| `line_ball` | 20% / 12% | 51% / 19% | **22% / 5%** |
+| `flag_ball` | 19.8% / 8.8% | 38% / 21% | **9% / 10%** |
+| `shield_ball` | 31.3% / 39.0% | 39% / 35% | **18% / 38%** |
+| `longrange_ball` | 34.0% / 41.5% | 35% / 35% | **27% / 34%** |
+| `cover_ball` | - | 37% / 43% | **19% / 39%** |
+| `legion_screen` | - | 38% / 41% | **36% / 41%** |
+| `formation_ball` (the line ball's control) | 10% / 1.5% | 10% / 2% | 15% / 2% |
+| Final Bell: `line_ball` / `cover_ball` / `legion_screen` | 7% / 2%; -; - | 10% / 1%; 1% / 1%; 0% / 1% | 5% / 0%; 2% / 1%; 0% / 1% |
+
+(Release size and the remaining checks: running.)
+
+`sim-cli exploits` marks `line_ball` FAIL in every run, live included: it holds the row to drop 2's G5 (the turtle
+band 35-45% and at most `formation_ball`'s rate), which applies once drop 2's `line` cards exist. Drop 1 reads the
+row by decision 4, as GATES' gate table does.
 
 ## Job 4: the shield answer keeps the bot's card variety (REVIEW job 8's S2-1, 2026-12-23)
 
