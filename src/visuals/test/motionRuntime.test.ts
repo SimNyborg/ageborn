@@ -1,12 +1,13 @@
 /**
  * Owner item 57 (the motion audit's runtime batch 0): presentation-only fixes in the atlas unit view. C11, a dead
- * flyer falls and crashes instead of hanging in the sky.
+ * flyer falls and crashes instead of hanging in the sky. R1, every loop starts at the unit's own phase.
  */
-import { Rectangle, Texture, type Container } from 'pixi.js';
+import { Rectangle, Texture, type Container, type Sprite } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
 import type { UnitView, VisualDef } from '@/contracts/art';
 import { AtlasAdapter, type AtlasData } from '../adapters/atlas';
 import { crashRock, crashTip, CRASH_TIP_MS, fallShape, FALL_REF_LU, flyerFall, standsOnEnd } from '../adapters/atlasCombat';
+import { loopPhase } from '../adapters/atlasMotion';
 import { MANIFEST } from '../manifest';
 import { createArtProvider } from '../provider';
 
@@ -188,5 +189,126 @@ describe('C11: dieWith({ fallLu }) on the atlas view', () => {
     const r = body(v).rotation;
     v.update(100);
     expect(body(v).rotation).toBeCloseTo(r, 6);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// R1: loops start at the unit's own phase
+
+/** Eight distinct frames per loop, so the shown texture names the phase. */
+function loopSheet(): AtlasData & { anims: Record<string, Texture[]> } {
+  const anims: Record<string, Texture[]> = {
+    idle: Array.from({ length: 8 }, () => at(0)),
+    walk: Array.from({ length: 8 }, () => at(0)),
+    attack: Array.from({ length: 4 }, () => at(0)),
+    hit: [at(0)],
+    die: [at(0)],
+  };
+  return {
+    luPerUnit: 1,
+    animations: anims,
+    anims,
+    clips: {
+      idle: { durationsMs: Array(8).fill(150), loop: true },
+      walk: { durationsMs: Array(8).fill(80), loop: true },
+      attack: { durationsMs: [100, 100, 100, 100], impactAt: 0.5 },
+      hit: { durationsMs: [100] },
+      die: { durationsMs: [100], hideUnitAtMs: 100 },
+    },
+    heightLu: 46,
+  } as AtlasData & { anims: Record<string, Texture[]> };
+}
+
+type Looping = UnitView & { setIdentity(o: { id: number; seed: number }): void };
+
+function loopView(s: AtlasData, id: number | null): Looping {
+  const def = MANIFEST['unit.bonker'];
+  if (!def) throw new Error('bonker');
+  const art = createArtProvider({ warn: () => {} });
+  const a = new AtlasAdapter({ entries: () => [def], decor: art.procedural.baker });
+  a.register(def.source, s);
+  const v = a.createUnit({ key: 'unit.bonker', def: { ...def, heightLu: 46, events: { attack: { impactAt: 0.5 } } }, side: 0, teamPreset: 'default', seed: 9 }) as unknown as Looping;
+  if (id !== null) v.setIdentity({ id, seed: id ^ 77 });
+  v.setPose({ x: 0, y: 0, facing: 1, hpBp: 10000, shieldBp: 0, stunned: false, frozen: false, alpha: 1, levelTrim: 'none', roleGlyph: 'infantry' });
+  return v;
+}
+
+const shownIn = (s: { anims: Record<string, Texture[]> }, v: UnitView): string => {
+  const t = (body(v).children[1] as Sprite).texture;
+  for (const [name, list] of Object.entries(s.anims)) {
+    const i = list.indexOf(t);
+    if (i >= 0) return `${name}#${i}`;
+  }
+  return '?';
+};
+
+describe('R1: per-unit loop phase', () => {
+  it('is a stable function of the unit id and the clip, spread evenly over consecutive ids', () => {
+    expect(loopPhase(7, 'walk')).toBe(loopPhase(7, 'walk'));
+    for (const anim of ['idle', 'walk', 'hover', 'ready']) {
+      const ph = Array.from({ length: 8 }, (_, i) => loopPhase(i + 1, anim)).sort((x, y) => x - y);
+      for (const p of ph) expect(p >= 0 && p < 1).toBe(true);
+      const gaps = ph.map((p, i) => (i === ph.length - 1 ? (ph[0] as number) + 1 - p : (ph[i + 1] as number) - p));
+      // eight ids on a golden-ratio sequence: no two within a twelfth of a cycle of each other
+      expect(Math.min(...gaps)).toBeGreaterThan(1 / 12);
+    }
+    // the clip shifts the whole sequence, so idle and hover of one unit need not share a phase
+    expect(loopPhase(3, 'idle')).not.toBe(loopPhase(3, 'hover'));
+  });
+
+  it('a queue of five units that starts walking in the same frame shows five different walk frames', () => {
+    const s = loopSheet();
+    const views = [1, 2, 3, 4, 5].map((id) => loopView(s, id));
+    for (const v of views) {
+      v.play('idle', { loop: true });
+      v.update(16);
+    }
+    expect(new Set(views.map((v) => shownIn(s, v))).size).toBeGreaterThanOrEqual(4);
+    for (const v of views) {
+      v.play('walk', { loop: true });
+      v.update(1);
+    }
+    const frames = views.map((v) => shownIn(s, v));
+    expect(frames.every((f) => f.startsWith('walk#'))).toBe(true);
+    expect(new Set(frames).size).toBe(5);
+    // and they stay apart over the march
+    for (const v of views) v.update(500);
+    expect(new Set(views.map((v) => shownIn(s, v))).size).toBe(5);
+  });
+
+  it('a walk started after an attack starts at the unit phase too, and the same phase every time', () => {
+    const s = loopSheet();
+    const v = loopView(s, 4);
+    const w = loopView(s, 4);
+    v.play('attack', { impactAtMs: 200 });
+    v.update(450);
+    v.play('walk', { loop: true });
+    v.update(1);
+    w.play('idle', { loop: true });
+    w.update(16);
+    w.play('walk', { loop: true });
+    w.update(1);
+    const expected = `walk#${Math.floor(loopPhase(4, 'walk') * 8)}`;
+    expect(shownIn(s, v)).toBe(expected);
+    expect(shownIn(s, w)).toBe(expected);
+  });
+
+  it('asking again for the loop already playing keeps its phase (no restart on a repeated request)', () => {
+    const s = loopSheet();
+    const v = loopView(s, 2);
+    v.play('walk', { loop: true });
+    v.update(170);
+    const before = shownIn(s, v);
+    v.play('walk', { loop: true });
+    v.update(1);
+    expect(shownIn(s, v)).toBe(before);
+  });
+
+  it('a view with no identity (previews, the codex) keeps the authored start', () => {
+    const s = loopSheet();
+    const v = loopView(s, null);
+    v.play('walk', { loop: true });
+    v.update(1);
+    expect(shownIn(s, v)).toBe('walk#0');
   });
 });

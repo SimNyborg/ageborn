@@ -83,6 +83,7 @@ import {
   LEAN_TAU_MS,
   leanTarget,
   legacyGait,
+  loopPhase,
   loopStepAt,
   mergeExtras,
   pickAttackVariant,
@@ -2775,6 +2776,9 @@ class AtlasUnitView implements UnitView {
     if (loops && opts?.loop !== false) {
       // keep the phase when a loop restarts at a new speed (no foot pop; a pose that has locked stays in its held part)
       if (this.base && this.base.anim === t.anim && this.base.durationMs > 0) t.t = (this.base.loopFrom > 0 ? loopTime(this.base) : this.base.t % this.base.durationMs) * (t.durationMs / this.base.durationMs);
+      // item 57 R1: a new loop starts at the unit's own phase, never at 0, so units that switch together (a line that
+      // stops, a queue that walks on) do not move in step; a pose that locks first still plays its lock from the start
+      else if (t.loopFrom === 0) t.t = this.loopStart(t.anim) * t.durationMs;
       this.base = t;
     } else {
       this.action = t;
@@ -2785,6 +2789,14 @@ class AtlasUnitView implements UnitView {
       const b = this.base;
       if (b && b.loopFrom > 0 && RELOCK_STANCES.has(b.anim)) b.t = isKneelShot(t.anim) ? Math.max(b.t, lockMs(b)) : 0;
     }
+  }
+
+  /**
+   * R1: where a loop this unit switches to starts (share of its cycle): per unit and clip in a battle (the battle view
+   * gives every unit its id); a view alone on a stage without one (the card detail, the menus) starts at the top.
+   */
+  private loopStart(anim: string): number {
+    return this.unitId > 0 ? loopPhase(this.unitId, anim) : 0;
   }
 
   private startSpawn(): void {

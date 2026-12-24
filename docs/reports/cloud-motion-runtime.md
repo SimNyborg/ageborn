@@ -64,9 +64,42 @@ on the view: the beat, the gravity, a single landing, the pitch, the squash, the
 `fallLu`, Reduce motion); `src/render/test/combatView.test.ts` (the battle view hands over the height, follows the
 view's share to the road, crashes with its sound and sorts the wreck among the ground units).
 
+## Step 2: R1, every loop starts at the unit's own phase
+
+**What it was.** `play()` started every new looping clip at t = 0. Only the idle got a random phase, once, when the
+battle view set the unit's identity. So a line that started walking together stepped together, and REVIEW's blocked
+queue (five Bonkers behind a Hide Shield) resumed in one frame and kept the same walk frame for the whole march.
+
+**What it does now.** When a view switches to a looping clip it is not already playing (idle, walk, hover, ready, a
+stance), it starts at `loopPhase(unitId, clip)` of the cycle instead of 0. `loopPhase` is integer-hashed and
+deterministic: the unit id times the golden ratio, plus a fixed offset per clip name, wrapped to 0-1. Consecutive ids,
+which is what a queue or a wave gets, land evenly round the cycle (eight ids never within a twelfth of a cycle of each
+other). It covers a walk started from idle, from an attack or from a hit, because it lives in the one place every loop
+switch goes through. Asking again for the loop already playing keeps its phase as before; a clip with a held lead-in
+(`loopFrom`, the kneel stances) still plays its lead-in from the start; a view with no identity (codex, previews,
+cards) keeps the authored start. No `Math.random`.
+
+**The spread for units on one x.** The battle view's staging already pushes a side's drawn neighbours apart
+(`contact.ts`, at least 0.55 of a body, up to 20 lu, plus the depth rows), so units that share a sim x are already
+drawn apart. With their own phase they no longer show the same frame either. I did not add a 1-3 frame start delay:
+the sim moves the unit on that frame, so holding the walk back would make the body slide for those frames, which is
+the very thing R2 is about. The phase does the job the delay was meant to do.
+
+**Measured.** REVIEW's case on the capture page: Stone v Stone, a Hide Shield and five level-1 Bonkers against a
+Tuskback, at 844 x 390 and 1280 x 720. Before: when the Tuskback died, every Bonker took the same stride on the same
+frame. After: each is on its own frame for the whole march. The unit test checks the same thing exactly: five views
+switched from idle to walk in one frame show five different walk frames, and still do 500 ms later.
+
+**Evidence:** `r1-queue-phase-hd.jpg` (1280 x 720, every 66 ms) and `r1-queue-phase-phone.jpg` (844 x 390, every 33
+ms), before on top, after below.
+
+**Tests.** `motionRuntime.test.ts`, "R1": the phase is stable and evenly spread; the five-unit queue; a walk after an
+attack starts at the same unit phase as a walk after idle; a repeated request keeps the phase; no identity keeps the
+authored start. `atlasMotion.test.ts` (55 tests) passes unchanged.
+
 ## Not done yet
 
-R1, R6, C6's ready hook and R2-R5 follow in the next steps.
+R6, C6's ready hook and R2-R5 follow in the next steps.
 
 ## Questions for the reviewer
 

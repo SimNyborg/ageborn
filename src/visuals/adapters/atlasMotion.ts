@@ -372,6 +372,30 @@ export function hitSquash(mass: MotionMass, t: number): { sx: number; sy: number
 }
 
 // ---------------------------------------------------------------------------------------------
+// Owner item 57 R1: loops never start in step
+
+/** The golden ratio's fraction: consecutive ids land as far apart on the cycle as they can. */
+const GOLDEN = 0.6180339887498949;
+
+/**
+ * Where a looping clip starts when a unit switches to it (0..1 of its cycle): a stable phase per unit and clip, so
+ * units that stop together do not breathe together and a queue that walks on together does not step as clones. Units
+ * spawned one after the other (a queue, a wave) have consecutive ids, and the golden-ratio sequence puts any run of
+ * consecutive ids evenly round the cycle; each clip adds its own offset, so a unit's idle and walk are not tied. A
+ * hash of the id and the clip name, never a random draw, so a replay looks the same.
+ */
+export function loopPhase(unitId: number, anim: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < anim.length; i++) h = Math.imul(h ^ anim.charCodeAt(i), 0x01000193);
+  h ^= h >>> 15;
+  h = Math.imul(h, 0x2c1b3c6d);
+  h ^= h >>> 12;
+  const clip = (h >>> 0) / 4294967296;
+  const x = (unitId >>> 0) * GOLDEN + clip;
+  return x - Math.floor(x);
+}
+
+// ---------------------------------------------------------------------------------------------
 // R8: secondary motion in code
 
 /** Hover bob (G8): a sine of 5 lu peak to peak (about 4.6 px on a phone), period 1.2-1.6 s by seed. */
