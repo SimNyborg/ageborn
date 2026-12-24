@@ -117,3 +117,11 @@ Nits (fold in, no re-review):
 Nits (fold in, no re-review):
 - The cliff island's grassy back is one straight, smooth ramp, a wedge silhouette at 1x and on desktop. Give it a knoll or a dip, and break the slope with a rock outcrop or two.
 - At desktop 2x a few of the hill-town houses still read as boxes under their roofs. Give them a dark eave line, and seat their feet in the slope.
+
+## medieval.misty_moor round 2: FIX
+
+1. The stratus layers (REVIEW round 0 #2, the last open part of round 1 #1). The light, the break behind the abbey and the cloud shade work. But the sky's six or seven stratus layers are smooth lens bands stacked in parallel, each ending in the same tapered tip, so at phone 1x and on desktop the sky reads as a stack of cigars. Fix: tear the layers. Give their ends ragged, wispy edges of different lengths and let some break up into fragments. Vary their thickness and spacing so they are not parallel copies, and let one or two lower layers sag or thin out over the break. Keep the break and the light as they are. This is the last item: if the crop reads as a torn overcast, the scene passes.
+
+Nits (fold in, no re-review):
+- The near hawthorn's crown is one smooth, heavy loaf with an outline. Break its underside, so a few limbs show through gaps, and roughen the lit top edge into twigs.
+- The rowan by the bothy repeats the same loaf at a small size. Thin it a little, so it is not a copy of the near tree.
