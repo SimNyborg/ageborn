@@ -125,3 +125,11 @@ Nits (fold in, no re-review):
 Nits (fold in, no re-review):
 - The near hawthorn's crown is one smooth, heavy loaf with an outline. Break its underside, so a few limbs show through gaps, and roughen the lit top edge into twigs.
 - The rowan by the bothy repeats the same loaf at a small size. Thin it a little, so it is not a copy of the near tree.
+
+## industrial.viaduct_gorge round 2: FIX
+
+1. The viaduct hidden at the views where the camera rests (REVIEW's rule 1). The deeper gorge works, but the viaduct is smaller on screen now, and the fit guard sees only the pine, because nothing else near it is tagged. At phone L the signal box stands in front of the middle of the lower tier and two spruces in front of the left end, about a fifth of the viaduct. At phone M the water tower covers the right half's lower tier and the signal box the left end, again about a fifth. At phone R the water tower covers the left third and two spruces the right-middle arches, about a third. Fix: tag the signal box, the water tower and the spruces and pole near the viaduct as near. Move them, for example the signal box toward the portal end of the line and the water tower past the right abutment, until the viaduct loses at most 12% behind them at phone L, M and R and in the real opening view at the left base.
+2. The snow on the head peak (round 1 #6's form is right; its finish is not). The snow follows the ground sheet's 7 lu grid, so at phone 1x and on desktop its edges are a staircase of square steps. That reads as a rendering glitch, on the largest shape in the sky. Fix: give the snow smooth, ragged edges that follow the gullies and ribs. Either paint it as a mask from height and slope with a soft, noisy edge, or build it as separate snow pieces with smooth outlines, not as cells of the sheet.
+
+Nit (fold in, no re-review):
+- The valley's spruces are sprinkled one by one at an even density over every slope, a polka-dot forest at 1x. Gather them into belts and clumps with open pasture between, densest along the cleft and the valley floor.
