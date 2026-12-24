@@ -293,6 +293,15 @@ def build(rig):
     H.pin_head(rig, (0.53, 48.7))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (W0 COMMON C1)
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5 and 3.1): White clay stripes on the team pelt behind the sling arm, the ivory crescent tied behind the topknot (the
+    headband tails already stream, so the moving piece hangs from the pebble pouch and swings with the sling)."""
+    rig.mark_spot_at("token", "torso", -6.0, 24.5, 7.0, 4, "stripes", team=True)
+    rig.mark_spot("crest", "head", (-3.0, 0.0, 69.5), 15.0, 7, "crescent", layer="behind", turn=10)
+    rig.mark_spot_at("motion", "pouch", -7.5, 18.5, 18.0, 10, "tassel", team=True, surface=False)
 
 
 def _damage_spots(rig):

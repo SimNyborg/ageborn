@@ -392,6 +392,7 @@ def build(rig):
     rig.rest_scale["root"] = MODEL_SCALE
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _star_pelt(rig):
@@ -494,6 +495,17 @@ def _star_pelt(rig):
             dots.sphere(p, 0.7, cuts=2)
         rig.part(leg, g, glow=STARWHITE, outline=0)
         rig.part(leg, dots, glow=STARWHITE, outline=0)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5 and 3.1): Stripes on the team blanket, ivory caps on three tines of the near antler (the rack owns the silhouette,
+    so the crest rides on it), a tassel hanging from the palm."""
+    k = MODEL_SCALE
+    rig.mark_spot_at("token", "trunk", 8.0 * k, 62.0 * k, 9.0, 4, "stripes", team=True)
+    rig.mark_spot("crest", "head", (43.2, -13.6, 111.5), 6.0, 7, "cap", turn=5)
+    rig.mark_spot("crest_b", "head", (51.7, -13.6, 112.5), 6.0, 7, "cap", turn=-11)
+    rig.mark_spot("crest_c", "head", (61.1, -13.6, 108.0), 6.0, 7, "cap", turn=-40)
+    rig.mark_spot("motion", "head", (50.0, -13.6, 94.0), 24.0, 10, "tassel")
 
 
 def _damage_spots(rig):

@@ -287,6 +287,17 @@ def build(rig):
     H.pin_head(rig, (0.68, 50.21))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5 and 3.1): white clay stripes on the team pelt
+    over his chest (his near forearm already wears two ochre paint bands, so the stripes go on the pelt, as the
+    Sabertooth's do), the mammoth-ivory crescent tied in the messy hair behind the bone, and a hide tassel hanging from
+    the crescent's back horn that bounces with the club-bouncing idle."""
+    rig.mark_spot_at("token", "torso", -2.5, 25.5, 7.0, 4, "stripes", team=True)
+    rig.mark_spot("crest", "head", (-5.0, 0.0, 71.5), 15.0, 7, "crescent", layer="behind", turn=12)
+    rig.mark_spot("motion", "head", (-12.0, 0.0, 74.0), 20.0, 10, "tassel", turn=-25)
 
 
 def _damage_spots(rig):

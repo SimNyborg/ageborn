@@ -250,11 +250,19 @@ def build(rig):
     rig.damage_spot_at("quiver", "torso", -12.0, 38.0, 5.0, "hide", fill="#7A5E48")
     rig.damage_spot_at("wrap", "shin_r", -2.0, 7.0, 5.0, "cloth", team=True)
     rig.damage_spot_at("hem", "cloth", -6.0, 12.0, 9.0, "cloth", kind="strip", team=True)
+    _mark_spots(rig)                           # level marks (P3 2.5)
 
 
 ARM_R = ARM_L = None
 TIPSPEC = None  # set in build() (the v1 ribbon smear is replaced by smear2 overlays)
 
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5 and 3.1): Stripes on the team loincloth (his cheeks already wear ochre stripes, so none go near the face), the
+    crescent tied in the mane in front of the feathers, a tassel hanging from its back horn."""
+    rig.mark_spot_at("token", "cloth", -3.5, 19.5, 7.0, 4, "stripes", team=True)
+    rig.mark_spot("crest", "head", (3.0, 0.0, 67.0), 15.0, 7, "crescent", layer="behind", turn=-8)
+    rig.mark_spot("motion", "head", (-4.0, 0.0, 69.5), 20.0, 10, "tassel", turn=-25)
 
 # -- poses ---------------------------------------------------------------------------------
 def spear_arm(a, b, c, torso=0.0):

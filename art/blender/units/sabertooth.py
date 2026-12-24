@@ -271,10 +271,17 @@ def build(rig):
     rig.damage_spot_at("fang", "head", 39.0, 30.0, 5.0, "stone", fill="#F1E9D2")
     rig.damage_spot_at("fringe", "trunk", -2.0, 20.0, 8.0, "cloth", kind="strip", team=True)
     rig.damage_spot("breath", "head", (41.0, -1.0, 44.0), 4.0, "breath", kind="emit", normal=(1, 0, 0))
+    _mark_spots(rig)                           # level marks (P3 2.5)
 
 
 CLAWS = None
 
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5 and 3.1): Stripes across the team war pelt, the crescent strapped on the brow, a tassel on the collar."""
+    rig.mark_spot_at("token", "trunk", -10.0, 38.0, 10.0, 4, "stripes", team=True)
+    rig.mark_spot_at("crest", "head", 30.0, 60.0, 14.0, 7, "crescent", turn=-15, surface=False)
+    rig.mark_spot_at("motion", "neck", 18.0, 44.0, 18.0, 10, "tassel", surface=False)
 
 # -- poses ---------------------------------------------------------------------------------
 def _idle(f):
