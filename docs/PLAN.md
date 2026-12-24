@@ -376,3 +376,4 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
 - 2026-12-23 evening: DV38 188 at 33 h but 67 % skip (weak start); DV39 61 at 2 h. Followers 163, no new comments. No plan change.
 - 2026-12-24: daily run (batch 2 active: no new content). Token OK.
 - 2026-12-24 12:35: DV40 posted.
+- 2026-12-24 evening: Christmas reels so far DV38 188 (66 % skip), DV39 106 at 26 h (58 %), DV40 109 at 9 h (60 %). Skip is higher than batch 1's weekend reels (~39 %); festive framing is not lifting the start. Holiday days may also be quiet. Judge after DV41 and the weekend. Followers 163, no new comments.
