@@ -82,27 +82,28 @@ let measureCanvas: CanvasRenderingContext2D | null | undefined;
  * The troops that would lose their name at this card width (`trayNamesHidden`): any at all, and no card shows a name,
  * so the tray never mixes named and nameless cards (item 55, job 6). Every troop's tray name fits a 39 px box
  * (`test/trayNames.test.ts`), so the list is empty on every tray from 800 x 360 and every notched iPhone up. Cached
- * per font, width, size and finished font load: a list measured before the text face had arrived (the fallback
- * face's widths) is never reused once a face loads (POLISH job 10: on CI's cold page the first measure hid every name
+ * per font, width, size and whether the text face is in ({@link faceIn}): a list measured with the fallback face's
+ * widths is never reused once the face has arrived (POLISH job 10: on CI's cold page the first measure hid every name
  * for good).
  */
 const namesOffCache = new Map<string, string[]>();
-/** Finished font loads so far ({@link trayNameMisses}' cache key); counted from the first measure on. */
-let faceLoads = 0;
-let watchingFaces = false;
-function trayNameMisses(content: HudCtx['config']['content'], t: HudCtx['t'], measure: MeasureText, font: string, avail: number, base: number): string[] {
-  if (!watchingFaces && typeof document !== 'undefined') {
-    watchingFaces = true;
-    document.fonts?.addEventListener?.('loadingdone', () => {
-      faceLoads += 1;
-    });
-  }
-  const key = `${faceLoads}|${font}|${avail}|${base}|${Object.keys(content.units).length}`;
+function trayNameMisses(content: HudCtx['config']['content'], t: HudCtx['t'], measure: MeasureText, font: string, avail: number, base: number, face: boolean): string[] {
+  const key = `${face ? 'face' : 'fallback'}|${font}|${avail}|${base}|${Object.keys(content.units).length}`;
   const hit = namesOffCache.get(key);
   if (hit !== undefined) return hit;
   const misses = trayNamesHidden(Object.values(content.units), t, measure, avail, base);
   namesOffCache.set(key, misses);
   return misses;
+}
+
+/** True when the face `font` names is in, so a canvas measures with it (or when there is no font loading API to ask). */
+function faceIn(font: string): boolean {
+  try {
+    const fonts = typeof document === 'undefined' ? undefined : document.fonts;
+    return !fonts || typeof fonts.check !== 'function' || fonts.check(font);
+  } catch {
+    return true;
+  }
 }
 
 function measureCtx(): CanvasRenderingContext2D | null {
@@ -273,6 +274,15 @@ function Card(p: { c: HudCtx; card: HudCard; floats: Float[]; onFloat: (f: Omit<
   // power narrows them), so the fit reruns whenever the card itself changes width, and once the text face
   // has loaded (the first measure may use the fallback face).
   const [fitSeq, setFitSeq] = useState(0);
+  // the text face this card asked for (once per face: `document.fonts.load`), and whether the card is still there
+  const askedFace = useRef<string | null>(null);
+  const mounted = useRef(true);
+  useEffect(
+    () => () => {
+      mounted.current = false;
+    },
+    [],
+  );
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     const on = (): void => setFitSeq((n) => n + 1);
@@ -312,7 +322,22 @@ function Card(p: { c: HudCtx; card: HudCard; floats: Float[]; onFloat: (f: Omit<
     };
     // the name's own box: the card's inner width less its 2 px side padding (`.hud-card-name`)
     const avail = box.clientWidth - 4;
-    const misses = trayNameMisses(c.config.content, t, measure, `${cs.fontWeight} ${cs.fontFamily}`, avail, base);
+    const face = `${cs.fontWeight} ${base}px ${cs.fontFamily}`;
+    const ready = faceIn(face);
+    const misses = trayNameMisses(c.config.content, t, measure, `${cs.fontWeight} ${cs.fontFamily}`, avail, base, ready);
+    // Measured with the fallback face: ask for the text face itself (a canvas measure never does) and fit again once it
+    // is in. A 'loadingdone' that fired before this card listened (CI's R2 run: the face landed between the first
+    // measure and the listeners) can no longer leave the names off for good.
+    const fonts = el.ownerDocument?.fonts;
+    if (!ready && askedFace.current !== face && typeof fonts?.load === 'function') {
+      askedFace.current = face;
+      fonts.load(face).then(
+        (faces) => {
+          if (mounted.current && faces.length > 0) setFitSeq((n) => n + 1);
+        },
+        () => undefined,
+      );
+    }
     const off = misses.length > 0;
     // which names switched the tray's names off, and at what box (read by hud.spec when names are hidden)
     el.dataset['nameMisses'] = off ? `${avail}px: ${misses.slice(0, 8).join(', ')}${misses.length > 8 ? ` and ${misses.length - 8} more` : ''}` : '';
