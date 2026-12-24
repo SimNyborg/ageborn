@@ -1255,6 +1255,65 @@ def sb_sky(arr, f):
     sky.wisp(80, -520, 300, 14, (0xF8F2E6, 0xEEE6D8, 0xE0D6C6), seed=556, n=4, torn=0.5)
     return sp.over_under(arr, sky.buf)
 
+def _tbox(pt, color, center, half, yaw=0.0, roll=0.0, taper=1.0, k=(1.1, 1.0, 0.78), outline=0.5):
+    """(round 1) kit.faceted_box with a roll as well (a leaning board, a carved head), in the same three values."""
+    from mathutils import Matrix
+    hx_, hy_, hz_ = half
+    t = taper
+    verts = [(-hx_, -hy_, -hz_), (hx_, -hy_, -hz_), (hx_, hy_, -hz_), (-hx_, hy_, -hz_),
+             (-hx_ * t, -hy_ * t, hz_), (hx_ * t, -hy_ * t, hz_), (hx_ * t, hy_ * t, hz_), (-hx_ * t, hy_ * t, hz_)]
+    faces = [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7], [4, 5, 6, 7], [3, 2, 1, 0]]
+    m = Matrix.Translation(center) @ Matrix.Rotation(math.radians(yaw), 4, "Z") @ Matrix.Rotation(math.radians(roll), 4, "Y")
+    return kit.faceted(pt, color, verts, faces, m, outline=outline, k=k)
+
+
+SB_WOOD_LT = 0xA08A70
+
+
+def _wooden_horse(pt, x, y, z, s=1.3):
+    """(round 1 nit; a local copy of fauna.wooden_horse, see docs/requests/world56-a-wooden-horse.md) the giant wooden
+    horse facing the city: a carved head (a long tapered skull, a muzzle block, ears, an eye), a mane of planks standing
+    along the neck, a plank barrel of a body with seams and bands, square post legs, a rope tail, on a sledge of runners
+    and a deck riding on four big solid wheels. Returns its head's top point."""
+    W, Wd, Wl = SB["wood"], SB["wood_dk"], SB_WOOD_LT
+    gd = pt.g(SB["dark"], outline=0.0, highlight=False)
+    for ly in (-13, 13):                                                     # the runners
+        kit.faceted_box(pt, Wd, (x, y + ly * s, z + 3.2 * s), (40 * s, 1.8 * s, 1.8 * s), outline=0.5)
+    for lx in (-24, 24):                                                     # four big solid wheels
+        for ly in (-16, 16):
+            gw = pt.g(Wl if ly < 0 else Wd, outline=0.5)
+            cyl(gw, (x + lx * s, y + ly * s - 2 * s, z + 9 * s), (x + lx * s, y + ly * s + 2 * s, z + 9 * s), 9 * s, bevel=0.8, segs=20)
+            gd.sphere((x + lx * s, y + ly * s - 2.4 * s, z + 9 * s), 2.0 * s)
+    kit.faceted_box(pt, Wd, (x, y, z + 15 * s), (36 * s, 14 * s, 2.6 * s), outline=0.5)        # the deck
+    for lx in (-22, 22):                                                     # square post legs
+        for ly in (-7, 7):
+            kit.faceted_box(pt, W if ly < 0 else Wd, (x + lx * s, y + ly * s, z + 30 * s), (2.8 * s, 2.8 * s, 13 * s), outline=0.5)
+    kit.faceted_box(pt, W, (x, y, z + 54 * s), (30 * s, 11 * s, 12 * s), taper=0.88, outline=0.6)   # the plank barrel
+    kit.faceted_box(pt, W, (x + 28 * s, y, z + 56 * s), (6 * s, 10 * s, 11 * s), taper=0.84, outline=0.5)   # the chest
+    gs = pt.g(Wd, outline=0.0, highlight=False)
+    for zz in (46, 52, 58, 63):                                              # plank seams along the near side
+        gs.capsule((x - 29 * s, y - 11.2 * s, z + zz * s), (x + 30 * s, y - 11.2 * s, z + zz * s), 0.45 * s)
+    for lx in (-18, 0, 18):                                                  # the bands round the barrel
+        pt.g(SB["bronze"], outline=0.3).capsule((x + lx * s, y - 11.4 * s, z + 43 * s), (x + lx * s, y - 10.4 * s, z + 65 * s), 0.9 * s)
+    _tbox(pt, W, (x + 31 * s, y, z + 82 * s), (6.5 * s, 7.5 * s, 19 * s), roll=22, taper=0.8, outline=0.6)          # the neck
+    _tbox(pt, W, (x + 45 * s, y, z + 102 * s), (12 * s, 6.5 * s, 6 * s), roll=-16, taper=0.86, outline=0.6)         # the head
+    _tbox(pt, Wl, (x + 56 * s, y, z + 98 * s), (4.2 * s, 5.4 * s, 4.6 * s), roll=-16, taper=0.9, outline=0.5)        # the muzzle
+    gd.capsule((x + 59 * s, y - 5.6 * s, z + 97 * s), (x + 59.5 * s, y - 5.6 * s, z + 95 * s), 0.8 * s)            # the nostril
+    for ly in (-3.2, 3.2):                                                   # the ears
+        _tbox(pt, Wd, (x + 39 * s, y + ly * s, z + 111 * s), (1.8 * s, 1.3 * s, 4.2 * s), roll=-12, taper=0.5, outline=0.4)
+    gd.sphere((x + 47 * s, y - 6.4 * s, z + 104 * s), 1.2 * s)                # the eye
+    rnd = random.Random(812)
+    for k in range(7):                                                       # the mane: planks standing along the neck's back
+        t = k / 6
+        mx, mz = x + 21.5 * s + 15 * s * t, z + 66 * s + 36 * s * t
+        _tbox(pt, Wd if k % 2 else SB["wood_dk"], (mx - 2.4 * s, y, mz + 2 * s), (1.3 * s, 2.4 * s, 4.6 * s), roll=22 + rnd.uniform(-8, 8), taper=0.7,
+              outline=0.4)
+    grope = pt.g(SB["canvas_dk"], outline=0.3)                               # the rope tail
+    grope.capsule((x - 30 * s, y, z + 62 * s), (x - 36 * s, y - 1, z + 50 * s), 1.6 * s, 1.2 * s)
+    grope.capsule((x - 36 * s, y - 1, z + 50 * s), (x - 35 * s, y - 1, z + 38 * s), 1.2 * s, 0.7 * s)
+    return (x + 45 * s, y, z + 112 * s)
+
+
 def _sb_tower(pt, g, gtop, x, y, z, w, d, h, yaw=0.0):
     """A battered mud-brick tower with a parapet of merlons and a dark window slit. Returns its top centre."""
     box(g, (x, y, z + h / 2), (w / 2, d / 2, h / 2), p=8, cuts=2, rot=(0, 0, yaw), taper=(1.0, 0.86))
@@ -1313,11 +1372,13 @@ def sb_far(st, P):
             yy = y0 + 10 + row * (y1 - y0 - 30) / 1.5
             x = 560 - hw + 12
             while x < 560 + hw - 12:
-                w, d, h = rnd.uniform(14, 24), rnd.uniform(12, 16), rnd.uniform(12, 20)
+                w, d, h = rnd.uniform(10, 26), rnd.uniform(12, 16), rnd.uniform(9, 24)
                 if abs(x - 560) > 70 or row == 0 or z0 > 70:
                     hx_ = x + w / 2
                     _ = rnd.uniform(-4, 4)       # (job 6: square to the terrace; the draw keeps the scene's other numbers)
-                    box((gh2, gh, gh3, gh2, gh4)[k % 5], (hx_, yy, z1 + h / 2), (w / 2, d / 2, h / 2), p=8, cuts=1)
+                    # (round 1 nit: rows of white beads) packed square blocks of their own sizes with lit and shaded faces
+                    kit.faceted_box(pt, (SB["white"], SB["brick"], SB["brick_deep"], SB["white"], SB["brick_lt"])[k % 5], (hx_, yy, z1 + h / 2),
+                                    (w / 2, d / 2, h / 2), outline=0.4, k=(1.08, 0.97, 0.74))
                     # a door to one side and windows off its line (a door under a window pair read as a face), a roof
                     # parapet, now and then an awning
                     fy = yy - d / 2 - 0.5
@@ -1334,14 +1395,16 @@ def sb_far(st, P):
                     if k % 8 == 0:
                         wins.append((hx_, yy - d / 2 - 2, z1 + h * 0.55))
                     k += 1
-                x += w + rnd.uniform(1, 4)
+                x += w + rnd.uniform(-0.6, 1.0)
     gcy, gtk = pt.g(SB["cypress"], outline=0.3), pt.g(SB["wood_dk"], outline=0.0)
     for (x, y, z, h) in ((372, 520, 90, 30), (388, 526, 90, 24), (476, 560, 112, 28), (664, 556, 112, 30), (742, 518, 90, 26), (756, 524, 90, 32)):
         kit.cypress(gcy, gtk, x, y, h, h * 0.17, seed=int(x), z=z)
     cx, cy, cz = 560.0, 640.0, 128.0
     gs, gs2 = pt.g(SB["stone"], outline=0.5), pt.g(SB["stone_dk"], outline=0.4)
-    box(gs2, (cx, cy, cz + 6), (86, 30, 8), p=8, cuts=2, taper=(1.0, 0.95))
-    box(gs, (cx, cy + 6, cz + 30), (44, 18, 18), p=8, cuts=2)
+    # (round 1 nit: the platform was a box) a battered stone podium with a ledge part way up, its corners worn
+    kit.faceted_mesa(pt, SB["stone_dk"], [(cx - 86, cy - 30), (cx + 84, cy - 32), (cx + 88, cy + 30), (cx - 84, cy + 31)], cz - 4, cz + 14, inset=5.0,
+                     tiers=((cz + 5, 2.0),), outline=0.5, seed=581, jag=1.6)
+    kit.faceted_box(pt, SB["stone"], (cx, cy + 6, cz + 30), (44, 18, 18), outline=0.5)
     gr = pt.g(SB["roof"], outline=0.4)
     gr.slab([(cx - 50, cz + 47), (cx + 50, cz + 47), (cx, cz + 62)], cy + 6, 40)
     gcol = pt.g(SB["brick_lt"], outline=0.3)
@@ -1361,38 +1424,54 @@ def sb_far(st, P):
         gfi.blob((x, y - 6.4, z + 9), (4.6, 0.8, 2.6), p=2.4, cuts=2)
         st.light((x, y - 8, z + 10), 4)
         st.amb("emit", "fx.p.smoke", (x, y - 4, z + 16), rate=0.9, speed=14, scale=1.8, tint=0x5E5650, alpha=0.6, life=4200)
-    # 3. the front wall (battered mud brick on a stone footing) with its towers and the great gate
+    # 3. (round 1 #2: eight round drums of one size) the front wall of a Bronze Age city: a battered mud-brick wall on a
+    # tall stone socle, rectangular towers projecting from it at uneven intervals, of their own widths and heights, the
+    # two flanking the gate the biggest; the gate a dark opening under a lit lintel with the lion relief over it
     x0, x1, wy, wh = SB_WALL
-    gw, gw2, gtp = pt.g(SB["brick"], outline=0.6), pt.g(SB["stone"], outline=0.5), pt.g(SB["brick_lt"], outline=0.4)
+    gtp = pt.g(SB["brick_lt"], outline=0.4)
+    gw, gw2 = pt.g(SB["brick"], outline=0.6), pt.g(SB["stone"], outline=0.5)
     gcs = pt.g(SB["brick_dk"], outline=0.0, highlight=False)
-    for (ax, bx) in ((x0, SB_GATE - 30), (SB_GATE + 30, x1)):
+    SOC = 18.0
+    for (ax, bx) in ((x0, SB_GATE - 16), (SB_GATE + 16, x1)):
         L = bx - ax
-        box(gw, ((ax + bx) / 2, wy, zg + wh / 2), (L / 2, 8, wh / 2), p=8, cuts=2, taper=(1.0, 0.9))
-        box(gw2, ((ax + bx) / 2, wy, zg + 6), (L / 2 + 1, 9.5, 6), p=8, cuts=1)
-        for zz in (zg + 22, zg + 40):
-            box(gcs, ((ax + bx) / 2, wy - 7.6 + (zz - zg) * 0.05, zz), (L / 2 - 1, 0.6, 0.7), p=6, cuts=1)
+        kit.faceted_box(pt, SB["stone"], ((ax + bx) / 2, wy, zg + SOC / 2), (L / 2, 10, SOC / 2 + 0.5), taper=0.97, outline=0.5)
+        kit.faceted_box(pt, SB["brick"], ((ax + bx) / 2, wy + 1, zg + SOC + (wh - SOC) / 2), (L / 2, 8.6, (wh - SOC) / 2), taper=0.93, outline=0.6)
+        for zz in (zg + 34, zg + 52):                                        # the mud brick's courses
+            box(gcs, ((ax + bx) / 2, wy - 8.6 + (zz - zg - SOC) * 0.035, zz), (L / 2 - 1, 0.5, 0.6), p=6, cuts=1)
         n = int(L / 8)
         for k in range(n):
-            box(gtp, (ax + 4 + k * L / n, wy - 6, zg + wh + 2.4), (2.4, 1.6, 2.6), p=8, cuts=1)
-        for k in range(int(L / 26)):
-            sx_ = ax + 13 + k * 26
-            gd.slab([(sx_ - 0.9, zg + wh - 12), (sx_ + 0.9, zg + wh - 12), (sx_ + 0.9, zg + wh - 5), (sx_ - 0.9, zg + wh - 5)], wy - 8.4, 0.6)
-    tops = []
-    for x in (420, 650, 730):
-        tops.append(_sb_tower(pt, gw, gtp, x, wy - 2, zg, 28, 24, wh + 18))
-    for x in (x0 - 4, x1 + 4):          # (job 6: the corner towers that end the front wall, bigger, square to it)
-        tops.append(_sb_tower(pt, gw, gtp, x, wy + 4, zg, 40, 36, wh + 28))
-    gate_tops = [_sb_tower(pt, gw, gtp, SB_GATE + sx, wy - 4, zg, 34, 28, wh + 30) for sx in (-30, 30)]
-    # the gateway: a dark opening under a great lintel with the lion relief above it, bronze-studded doors ajar
-    gd.slab([(SB_GATE - 14, zg), (SB_GATE + 14, zg), (SB_GATE + 12, zg + 40), (SB_GATE - 12, zg + 40)], wy - 9, 1.0)
-    box(gw2, (SB_GATE, wy - 9, zg + 43), (18, 2.4, 3.2), p=8, cuts=1)
-    pt.g(SB["brick_lt"], outline=0.3).slab([(SB_GATE - 12, zg + 46.5), (SB_GATE + 12, zg + 46.5), (SB_GATE, zg + 60)], wy - 9.4, 1.2)
+            box(gtp, (ax + 4 + k * L / n, wy - 5.6, zg + wh + 2.4), (2.4, 1.6, 2.6), p=8, cuts=1)
+    tops, gate_tops = [], []
+    for (tx, tw, td, th) in ((x0 - 6, 40, 34, wh + 26), (392, 22, 20, wh + 12), (452, 30, 26, wh + 20), (SB_GATE - 36, 40, 32, wh + 34),
+                             (SB_GATE + 36, 42, 32, wh + 38), (626, 26, 22, wh + 14), (668, 18, 18, wh + 8), (744, 32, 26, wh + 22),
+                             (x1 + 6, 38, 34, wh + 28)):
+        ty = wy - 6 - td * 0.3                                               # projecting from the wall's face
+        kit.faceted_box(pt, SB["stone"], (tx, ty, zg + (SOC + 4) / 2), (tw / 2 + 1, td / 2 + 1, (SOC + 4) / 2 + 0.5), taper=0.97, outline=0.5)
+        kit.faceted_box(pt, SB["brick"], (tx, ty, zg + SOC + 4 + (th - SOC - 4) / 2), (tw / 2, td / 2, (th - SOC - 4) / 2), taper=0.94, outline=0.6)
+        kit.faceted_box(pt, SB["brick_lt"], (tx, ty, zg + th + 1.0), (tw * 0.49, td * 0.49, 1.4), outline=0.4)
+        nm = max(3, int(tw / 9))
+        for k in range(nm):
+            box(gtp, (tx - tw * 0.43 + tw * 0.86 * (k + 0.5) / nm, ty - td * 0.44, zg + th + 4.2), (tw * 0.06 + 0.6, 1.5, 2.2), p=8, cuts=1)
+        for k in range(1 if th < wh + 20 else 2):                            # window slits
+            sx_ = tx + (k - 0.5) * tw * 0.3 if th >= wh + 20 else tx
+            gd.slab([(sx_ - 1.2, zg + th * 0.66), (sx_ + 1.2, zg + th * 0.66), (sx_ + 1.2, zg + th * 0.8), (sx_ - 1.2, zg + th * 0.8)], ty - td * 0.47 - 0.4, 0.8)
+        (gate_tops if abs(tx - SB_GATE) < 50 else tops).append((tx, ty, zg + th + 6))
+    # the gateway: a dark opening, the doors ajar, a lit stone lintel, the lion relief in its relieving triangle
+    gd.slab([(SB_GATE - 16, zg), (SB_GATE + 16, zg), (SB_GATE + 15, zg + 46), (SB_GATE - 15, zg + 46)], wy - 10.5, 1.0)
+    kit.faceted_box(pt, 0xE6D8BA, (SB_GATE, wy - 11, zg + 49.5), (20, 3, 3.5), outline=0.5, k=(1.06, 1.0, 0.86))
+    pt.g(SB["brick_lt"], outline=0.3).slab([(SB_GATE - 14, zg + 53), (SB_GATE + 14, zg + 53), (SB_GATE, zg + 70)], wy - 11.2, 1.2)
+    glion = pt.g(SB["stone_dk"], outline=0.25)
+    glion.capsule((SB_GATE, wy - 12.2, zg + 54), (SB_GATE, wy - 12.2, zg + 64), 1.2, 0.9)              # the column between the lions
+    for sd in (-1, 1):                                                       # two lions rampant, facing it
+        glion.capsule((SB_GATE + sd * 9, wy - 12.2, zg + 54.5), (SB_GATE + sd * 4, wy - 12.2, zg + 62), 1.7, 1.4)
+        glion.sphere((SB_GATE + sd * 3.4, wy - 12.4, zg + 63.6), 1.7)
+        glion.capsule((SB_GATE + sd * 8.6, wy - 12.2, zg + 54.5), (SB_GATE + sd * 11.5, wy - 12.2, zg + 54), 0.8, 0.6)
     gdoor = pt.g(SB["wood_dk"], outline=0.3)
-    gdoor.slab([(SB_GATE - 12, zg), (SB_GATE - 4, zg), (SB_GATE - 5, zg + 38), (SB_GATE - 12, zg + 38)], wy - 10.6, 1.2, rot=(0, 0, -24),
-               origin=(SB_GATE - 12, wy - 10, 0))
+    gdoor.slab([(SB_GATE - 15, zg), (SB_GATE - 6, zg), (SB_GATE - 7, zg + 42), (SB_GATE - 15, zg + 42)], wy - 12, 1.2, rot=(0, 0, -24),
+               origin=(SB_GATE - 15, wy - 11.5, 0))
     gbz = pt.g(SB["bronze"], outline=0.0, highlight=False)
     for k in range(4):
-        gbz.sphere((SB_GATE - 9.6, wy - 13.2, zg + 8 + k * 8), 0.9)
+        gbz.sphere((SB_GATE - 12.4, wy - 14.6, zg + 8 + k * 9), 0.9)
     st.light((SB_GATE, wy - 14, zg + 20), 6)
     for t in gate_tops:
         st.light((t[0], t[1] - 12, t[2] - 4), 3)
@@ -1405,11 +1484,11 @@ def sb_far(st, P):
     # a scaling ladder against the wall and a siege tower rolled up to it (the siege)
     gl = pt.g(SB["wood"], outline=0.3)
     for sx in (-4, 4):
-        gl.capsule((380 + sx, wy - 30, zg), (380 + sx, wy - 10, zg + wh + 2), 0.9)
+        gl.capsule((418 + sx, wy - 30, zg), (418 + sx, wy - 10, zg + wh + 2), 0.9)
     for k in range(9):
         z = zg + 6 + k * 6
         t = (z - zg) / (wh + 2)
-        gl.capsule((376, wy - 30 + 20 * t, z), (384, wy - 30 + 20 * t, z), 0.6)
+        gl.capsule((414, wy - 30 + 20 * t, z), (422, wy - 30 + 20 * t, z), 0.6)
     _siege_tower(pt, 690.0, wy - 34, zg, 104.0)
     # 4. the besiegers' far tents (the wooden horse stands in the camp, on the mid strip)
     gc, gc2 = pt.g(SB["canvas"], outline=0.3), pt.g(SB["canvas_dk"], outline=0.2)
@@ -1453,13 +1532,16 @@ def sb_far_paint(arr, f, depth, normals):
     """(item 56, the audit: smoke as strings of equal balls) the burning quarters' smoke painted: sooty and narrow at the
     fire, widening and paling as it rises, bent downwind into the pall; light from high on the left on the city."""
     from world.scenes import skypaint
-    arr = skypaint.sun_shade(arr, normals, kl=0.12, ks=0.26)
-    arr = skypaint.ground_light(arr, f, shadows=[(980, 520, 420, 160)], lights=[(380, 500, 300, 120)], top=170, bottom=900, shade=0x4E4440,
-                                sun=0xFFEED0, ks=0.22, kl=0.1, seed=561, depth=depth)
-    for k, (x, y, z, lean) in enumerate(SB_SMOKE):
+    arr = skypaint.sun_shade(arr, normals, kl=0.12, ks=0.36)
+    # (round 1 #3) the smoke's shade on the plain in front of the walls
+    arr = skypaint.ground_light(arr, f, shadows=[(980, 520, 420, 160), (560, 420, 330, 44)], lights=[(380, 500, 300, 120)], top=170, bottom=900,
+                                shade=0x4E4440, sun=0xFFEED0, ks=0.26, kl=0.1, seed=561, depth=depth)
+    # (round 1 #3: the walls shared the top value with the sky) the burning quarters' smoke spreads into a dark pall over the
+    # city, about two steps under the sky, so the lit walls stand against it; a third, older fire on the left feeds it
+    for k, (x, y, z, lean) in enumerate(SB_SMOKE + ((392.0, 540.0, 92.0, 0.3),)):
         sx, sy = _scr((x, y, z + 12), SB_FAR_E)
-        arr = skypaint.plume(arr, f, sx, sy, h=170 - 30 * k, w0=10, w1=120 - 20 * k, tones=(0xB4ACA2, 0x8A8279, 0x5E5751), lean=lean * 2.2,
-                             amax=0.5, seed=571 + k, n=30)
+        arr = skypaint.plume(arr, f, sx, sy, h=(200, 176, 150)[k], w0=12, w1=(200, 170, 150)[k], tones=(0x9E948A, 0x726A62, 0x524C47),
+                             lean=lean * 1.5, amax=0.5, seed=571 + k, n=34)
     return arr
 
 
@@ -1536,8 +1618,9 @@ def sb_mid(st, P):
         door = _ridge_tent(g, gcd, gpo_, x, y, 40, w, d, h, yaw)
         if k % 2 == 0:
             lights.append(door)
-    for k, (x, y, r, h) in enumerate(((-30, 110, 22, 52), (520, 128, 18, 44), (1330, 104, 24, 56), (1210, 136, 16, 40))):
-        g = (gc2, gc, gch, gc)[k]
+    # (round 1 #3: the bell tent at x 520 stood in the gate's opening at the left base; it is struck)
+    for k, (x, y, r, h) in enumerate(((-30, 110, 22, 52), (1330, 104, 24, 56), (1210, 136, 16, 40))):
+        g = (gc2, gch, gc)[k]
         cyl(g, (x, y, 40), (x, y, 50), r, bevel=0.6, segs=20)
         g.lathe([(0.01, 0), (r + 1.4, 0), (r * 0.5, h * 0.42), (1.2, h * 0.8), (0.01, h * 0.82)], (x, y, 50), (x, y, 50 + h * 0.82), segs=20)
         gcd.slab([(x - r * 0.25, 40), (x + r * 0.25, 40), (x + r * 0.2, 52), (x - r * 0.2, 52)], y - r - 0.6, 0.6)
@@ -1567,38 +1650,44 @@ def sb_mid(st, P):
     # profile: a long low A-frame on six solid wheels, its hide roof reaching nearly to the ground on both sides, the ram
     # log slung from the ridge on ropes with its bronze head out of the front (toward the city, on the right)
     def _ram(tp):
-        rx_, ry_ = 356.0, 72.0
-        gwr, gdk, gwh = tp.g(SB["wood_dk"], outline=0.5), tp.g(SB["dark"], outline=0.4), tp.g(SB["wood"], outline=0.4)
-        for lx in (-26, 0, 26):                                               # six solid wheels, three a side, the near ones seen
-            for ly, gg in ((-14, gwh), (14, gdk)):
-                cyl(gg, (rx_ + lx, ry_ + ly - 1.6, 46), (rx_ + lx, ry_ + ly + 1.6, 46), 6.0, bevel=0.6, segs=16)
-                gdk.sphere((rx_ + lx, ry_ + ly - 2.0, 46), 1.4)
-        box(gwr, (rx_, ry_, 53), (40, 14, 2.0), p=8, cuts=1)                  # the chassis
-        gh = tp.g(SB["hide"], outline=0.5)
-        L, H = 44.0, 28.0
-        kit.gable_roof(gh, rx_, ry_, 50, 2 * L, 38, H, oh=0.0, along_x=True)  # the roof, its eaves near the ground on both sides
+        # (round 1 #1: it read as a covered wagon) the tortoise as a steep A-frame turned so its front gable faces the
+        # gate and the camera sees it with the long slope and the ridge line; the hide roof comes down nearly to the
+        # ground, so the wheels barely show under the eaves; the ram's bronze head sticks out of the front
+        rx_, ry_, yaw = 356.0, 72.0, -50.0
+        c, s_ = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+
+        def P(lx, ly, z):
+            return (rx_ + lx * c - ly * s_, ry_ + lx * s_ + ly * c, z)
+        L, Wd, H, z0 = 42.0, 22.0, 40.0, 42.0
+        gdk, gwh = tp.g(SB["dark"], outline=0.4), tp.g(SB["wood"], outline=0.4)
+        for lx in (-28, 0, 28):                                               # the wheels, under the near eave
+            a_, b_ = P(lx, -Wd + 4, 44.5), P(lx, -Wd + 7, 44.5)
+            cyl(gdk, a_, b_, 4.6, bevel=0.4, segs=14)
+        verts = [P(-L, -Wd, z0), P(L, -Wd, z0), P(L + 2, 0, z0 + H), P(-L - 2, 0, z0 + H), P(-L, Wd, z0), P(L, Wd, z0)]
+        kit.faceted(tp, SB["hide"], verts, [[0, 1, 2, 3], [5, 4, 3, 2], [1, 5, 2], [4, 0, 3]], outline=0.5, k=(1.1, 1.0, 0.72))
+        gfr = tp.g(SB_WOOD_LT, outline=0.4)
+        for (p0, p1) in ((P(L, -Wd, z0), P(L + 2, 0, z0 + H)), (P(L, Wd, z0), P(L + 2, 0, z0 + H)), (P(L, -Wd, z0 + 1), P(L, Wd, z0 + 1))):
+            gfr.capsule(p0, p1, 1.4, 1.2)                                     # the front gable's A-frame
+        tp.g(SB["wood_dk"], outline=0.5).capsule(P(-L - 5, 0, z0 + H + 0.6), P(L + 5, 0, z0 + H + 0.6), 1.8)   # the ridge beam
         ghs = tp.g(mixc(SB["hide"], SB["wood_dk"], 0.35), outline=0.0, highlight=False)
         for k in range(5):                                                    # the hides' seams down the near slope
-            sx = rx_ - L + 12 + k * 17 + (k % 2) * 3
-            ghs.capsule((sx, ry_ - 19.6, 50.4), (sx + 1.5, ry_ - 0.6, 50 + H - 0.6), 0.55)
-        gwr.capsule((rx_ - L - 3, ry_, 50 + H + 0.4), (rx_ + L + 3, ry_, 50 + H + 0.4), 1.8)          # the ridge beam
-        gwh.slab([(rx_ + L - 0.5, 50), (rx_ + L + 1.5, 50), (rx_ + L + 1.5, 50 + H), (rx_ + L - 0.5, 50 + H)], ry_, 30)   # the front gable's frame
-        gwh.capsule((rx_ + 20, ry_, 66), (rx_ + 74, ry_, 64), 4.0, 3.6)        # the ram log, out of the front
-        grp = tp.g(SB["canvas_dk"], outline=0.0, highlight=False)
-        for sx in (-18, 6, 30):                                               # slung from the ridge on ropes
-            grp.capsule((rx_ + sx, ry_ - 1, 52 + H), (rx_ + sx, ry_ - 1, 68), 0.5)
-        gwh.capsule((rx_ - 30, ry_, 67), (rx_ + 20, ry_, 66), 3.8)
-        tp.g(SB["bronze"], finish="bronze", outline=0.4).lathe([(0.01, 0), (5.0, 0), (4.6, 4), (3.0, 7), (0.01, 9)], (rx_ + 74, ry_, 64),
-                                                               (rx_ + 83, ry_, 63.6), segs=14)
+            lx = -L + 11 + k * 17 + (k % 2) * 3
+            ghs.capsule(P(lx, -Wd + 0.4, z0 + 0.6), P(lx + 1.0, -0.8, z0 + H - 0.8), 0.55)
+        gwh.capsule(P(L - 6, 0, 58), P(L + 26, 0, 57), 3.8, 3.6)              # the ram log, out of the front
+        gbr = tp.g(SB["bronze"], finish="bronze", outline=0.4)
+        gbr.lathe([(0.01, 0), (5.0, 0), (5.2, 3), (4.0, 7), (0.01, 10)], P(L + 26, 0, 57), P(L + 36, 0, 56.6), segs=14)   # the bronze head
+        for sd in (-1, 1):                                                    # its curled horns
+            gbr.capsule(P(L + 31, sd * 4.2, 59), P(L + 28, sd * 6.4, 55.5), 1.4, 1.0)
+            gbr.capsule(P(L + 28, sd * 6.4, 55.5), P(L + 31.5, sd * 5.6, 53), 1.0, 0.8)
 
     kit.scaled(pt, 1.32, (356.0, 72.0, 40.0), _ram)
     # the wooden horse (the signature) on its wheeled platform in the camp, beside the ram's shed: on the mid strip with
     # the shed, so the HUD fit (which scales the far strip on a phone) never slides one behind the other
     hx, hy = SB_HORSE
-    fauna.wooden_horse(size=1.45)(kit.StaticRig(pt, (hx, hy, 40.0)))
+    _wooden_horse(pt, hx, hy, 40.0, s=1.3)
     # (job 6) the HUD fit guard: the signature is the landmark, on the nearest scenic strip, so no nearer piece can
     # cover it (the city behind is the scene's backdrop: the camp stands in front of it, as a nearer thing does)
-    st.mark("wooden horse", "landmark", (hx - 64, hy - 20, 40), (hx + 64, hy + 20, 190))
+    st.mark("wooden horse", "landmark", (hx - 54, hy - 22, 40), (hx + 80, hy + 22, 196))
     # shield racks, spear stacks, amphorae, a parked chariot
     for (x, y) in ((-20, 70), (616, 74), (700, 72), (1380, 70)):
         _shield_rack(pt, x, y, 40)
@@ -1608,9 +1697,9 @@ def sb_mid(st, P):
             a = 2 * math.pi * k / 6
             gw.capsule((x + math.cos(a) * 6, y + math.sin(a) * 3, 40), (x, y, 78), 0.45)
     gam = pt.g(SB["brick_lt"], outline=0.4)
-    for (x, y) in ((300, 60), (312, 64), (306, 52), (860, 58), (872, 62)):
+    for (x, y) in ((300, 60), (312, 64), (306, 52), (896, 58), (908, 62)):
         gam.lathe([(0.01, 0), (2.6, 0.6), (4.6, 5), (4.0, 11), (1.6, 14), (1.8, 17), (0.01, 17.4)], (x, y, 40), (x, y, 57.4), segs=12)
-    fauna.chariot(size=1.6)(kit.StaticRig(pt, (480, 70, 38), flip=True))
+    fauna.chariot(size=1.6)(kit.StaticRig(pt, (824, 70, 38), flip=True))          # (round 1 #1) clear of the ram, so nothing reads as harnessed
     # camp fires in stone rings (lit at night), their smoke
     gst2, gem = pt.g(SB["stone_dk"], outline=0.4), pt.g(SB["ember"], outline=0.3)
     for (x, y) in ((-4, 62), (760, 60), (1180, 56)):

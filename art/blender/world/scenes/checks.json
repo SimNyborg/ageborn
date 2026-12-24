@@ -19,19 +19,19 @@
  "bronze.bronze_city_siege": {
   "rule": {
    "back.webp": 0.0,
-   "far.webp": 0.0005,
-   "mid.webp": 0.0041,
-   "thumb.webp": 0.0018
+   "far.webp": 0.0003,
+   "mid.webp": 0.0045,
+   "thumb.webp": 0.0012
   },
   "sizes": {
    "back.webp": 13660,
-   "far.webp": 35700,
+   "far.webp": 38394,
    "layers.json": 2413,
-   "mid.webp": 33314,
+   "mid.webp": 33906,
    "props.webp": 11264,
-   "thumb.webp": 5278
+   "thumb.webp": 5106
   },
-  "total": 101629
+  "total": 104743
  },
  "bronze.classic": {
   "rule": {

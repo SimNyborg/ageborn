@@ -397,6 +397,27 @@ Nits: the moored galleys moved to x -10 and 1236, clear of the town at every pan
 passes); the banks at the quay's ends are jointed faceted limestone ledges stepping down to the water.
 Sizes: total 79,587 B. No lint line. Guard tests 51/51.
 
+### Siege of the Bronze City (`bronze.bronze_city_siege`), round 1
+
+1. **The ram's tortoise.** Rebuilt as a steep A-frame (ridge 40 over a half-width of 22) turned 50 degrees, so its
+   front gable faces the gate and shows its triangle with a light timber A-frame, the ridge beam runs along the top and
+   the long hide slope with its seams comes down to 2 lu above the ground; the wheels sit under the eave and barely
+   show. The ram log comes out of the front gable with a bronze head with curled horns. The chariot and its horse moved
+   to x 824, clear of it.
+2. **The city's walls.** A battered mud-brick wall on a tall stone socle, with nine rectangular towers projecting from
+   it at uneven intervals (widths 18 to 42 lu, heights wall + 8 to wall + 38), each on its own socle, with a parapet,
+   merlons and one or two slits; the two towers flanking the gate are the biggest. The gate is a dark opening with a
+   door ajar under a lit stone lintel, and the relieving triangle carries two lions rampant facing a column.
+3. **The hero's value.** The smoke spreads into a dark pall over the city (three painted columns, darker tones, less
+   lean, a third older fire on the left), about two steps under the sky behind the walls; a smoke shade lies on the
+   plain in front of them; the side light is stronger (`ks` 0.36), so the towers have shadow sides. The bell tent that
+   stood in the gate's opening at the left base is struck.
+
+Nits: the houses inside the walls are packed three-value blocks of their own sizes; the citadel stands on a battered
+faceted podium with a ledge; the wooden horse is a local copy (`_wooden_horse`: a carved head, a plank mane, a plank
+body, a sledge on four big solid wheels) and a request is filed (`docs/requests/world56-a-wooden-horse.md`).
+Sizes: total 104,743 B, far 38,394 B. No lint line. Guard tests 51/51.
+
 ## Commits
 
 | Scene | Commit |
