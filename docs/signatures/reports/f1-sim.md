@@ -377,3 +377,80 @@ The Greatsword probe reads drop − live +0.5 [-2.4, 3.4] (live row +3.1), which
 - The drop-1 content, matrix, schema, AI-book and static-gate tests are green (85 tests).
 - The whole suite runs in the coordinator's verification of the merge with `f1-gates`. f1-tune2 changes only drop-1
   data (the Hoplite's HP), the drop-1 matrix and documents since the merged tree's own verification.
+
+## The held balls: facts for the owner's decision (2026-12-24)
+
+A **held ball** is a passive plan. The player keeps the army at their own flag, 800 lu out, with shooters and supports
+behind a front, waits for the bot to attack into it, and wins on the counter-attack. DESIGN's exploit gates (B12, G5)
+test such plans against the hard bot (tier VII). A plan that wins more than 45% of its matches there counts as an
+exploit.
+
+### 1. What drop 1 gives a held ball
+
+Merged F1 tree (f1-tune2), tier VII, 400 matches a row:
+
+| Held ball | What the player fields | Short War: drop 1 | Short War: today | Standard War: drop 1 / today |
+|---|---|---|---|---|
+| **line ball** (a GATES drop-2 proxy, which on drop 1 is a shooter ball) | mostly the age's basic shooter, trained in pairs, behind a little infantry | **50.5%** [45.6, 55.4] | 17.8% [14.3, 21.8] | not measured |
+| flag ball (B12) | shooters, supports and a Heavy, with the Bulwark and Shield Wall research | 39.5% [34.8, 44.4] | 19.8% [16.1, 23.9] | 13.0% / 8.8% |
+| shield ball (B12) | shooters behind shield infantry (the Hide Shield, the Shield Bearer, the Footman) | 43.3% [38.5, 48.1] | 31.3% [26.9, 36.0] | 37.5% / 39.0% |
+| cover ball (G5, F1-AI's run, 100 matches) | Cover troops and massed shooters | 41% | (live-rules row) | 40% |
+| long-range ball (B12, F1-AI's run, 100 matches) | Long range and Ranged with the aura | 30% | (under its live row) | 40% |
+| cover ball, Short War from Medieval (`short.medieval`, AI-2's row) | the Footman's Cover and massed shooters | **67.5%** [62.8, 71.9] | 71.5% [66.9, 75.7] on the live rules | - |
+
+What the table says:
+- In Short War, three held balls win clearly more often with drop 1 than today: the line ball **+32.7** points, the
+  flag ball **+19.7**, the shield ball **+12.0**.
+- The line ball is **over the 45% ceiling**; the flag and shield balls are under it.
+- In Standard War the difference is small (+4.2, −1.5), and the cover and long-range balls pass.
+- **The cover ball in a Short War that starts in Medieval** wins 67.5% with drop 1 and 71.5% on today's rules with the
+  same cards. That is **a live exploit that drop 1 does not cause** (it even lowers it by 4 points): SIG-AI's
+  shield-ball answer (job 3) reaches the Stone start but not the Medieval start. It is a live AI job and does not block
+  drop 1 (G5's cover-ball reading, drop within +2 of the live rules, passes).
+
+### 2. Why no lever closes it
+
+- **The ablation** (`sim-cli ablation`): the same ball plays with one drop change undone at a time, on the same seeds.
+  - For the flag ball (Short, 200 matches an entry), only one change takes something off: the Hoplite's Shield Bash
+    (its stagger), worth about a third of the gain.
+  - Every other single change undone makes the ball *stronger*: the Footman's Cover by 6.5 points, the War Chariot,
+    the formations, the Bonker, the Destrier, the Pikeman, the Longbowman.
+  - Turning off the bots' drop-1 rules changes nothing beyond the noise.
+  - So the gain comes from the drop's changes **together** meeting the bot's way of attacking a held ball. No single
+    card or number carries it.
+  - The line ball's ablation is running: the next section.
+- **The Hoplite alone cannot do it.** Undoing its stagger, giving back today's first-hit push, a full return to
+  today's Hoplite, or trading HP for damage all leave the flag ball at 30-33% in Short War, still +10 over today. Its
+  numbers are also pinned by its own balance check: one damage point moves its probe about 8 points.
+- **The earlier held balls were closed by the bots, not by numbers.** SIG-AI's jobs 2-4 took today's long-range, shield
+  and cover balls from 73-88% down to 29-44%: the bot learned to read a held ball and to attack it early with the right
+  troops. On drop content the bot reads Cover and the testudo as shields too (F1-AI), but not a shooter or flag ball
+  whose front is the drop's stagger troops.
+
+### 3. What it means for a player
+
+- A player who parks the army at the flag with a wall of shooters and waits will beat the hard bot in Short War about
+  every second time with drop 1 (the line ball), where today it is about one time in five.
+- The flag and shield balls win about two times in five, against one or 1.5 today.
+- Standard War barely changes.
+- It is a passive, slow way to play. It is not a trick that wins every time. The bots of the War Path and the easier
+  tiers are a different matter (A18.12's rows).
+- The game says "beat the hard bot by turtling" more loudly than today in its shortest format. It is visible, not
+  broken, except the line ball, which crosses the line the gates call an exploit.
+
+### 4. Options
+
+| Option | What happens | Cost | Recommendation |
+|---|---|---|---|
+| **A. Ship, with an AI fix right after** | drop 1 switches on as tuned. SIG-AI's next job teaches the bot to read and break a held shooter or flag ball on drop content, as its jobs 2-4 did on live content. Re-measured at release size | the line ball stays over the line in the bots' play until that job lands (a day's work, then about an hour on the cloud machines) | if the owner accepts a known turtle edge in Short War for a few days |
+| **B. Fix first, then ship** | the same AI job before the switch-on; the release-size rows re-run for the held balls only | drop 1 waits about one day | **recommended**, because the line ball crosses the exploit line; the flag and shield balls alone would not need it |
+| C. Cut drop content | for example, the Hoplite's and the Bonker's Shield Bash. The ablation says undoing one change at a time mostly makes the balls stronger | loses signatures the players see; does not close the gap | not recommended |
+| D. Accept and report only | the numbers go into the owner's report; no job | the turtle edge stays | not recommended for the line ball |
+
+### 5. What the release-size run adds
+
+- The flag, shield and long-range balls' rows: 400 matches each, Short and Standard, on the final tree (the Hoplite at
+  HP 190, the final matrix), with their live baselines.
+- The cover ball (G5), with its live-rules read, in Short, Standard and Full.
+- **The line ball is not in the run** (it is a drop-2 proxy), and neither are the Medieval-start rows. Their numbers
+  here come from this machine, 400 matches a row: one shard batch could add them, about 1,600 matches.

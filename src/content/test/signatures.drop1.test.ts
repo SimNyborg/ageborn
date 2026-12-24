@@ -47,7 +47,8 @@ function ability<K extends AbilityDef['kind']>(id: string, kind: K): Extract<Abi
 const kinds = (id: string): string[] => unit(id).abilities.map((a) => a.kind);
 const a0 = (id: string) => unit(id).attacks[0];
 const live = (id: string) => content.units[id];
-/** A levy without its HP and its attacks' damage, which are shares of its template's (A16.14.3: levyHpBp, levyDamageBp). */
+/** A levy without its attacks' damage, which follows its template's (A16.14.3). */
+/** A levy without the numbers that follow its template's (A16.14.3: a share of the Infantry Common's HP and damage). */
 const levyShape = (u: UnitDef): UnitDef => ({ ...u, hp: 0, attacks: u.attacks.map(({ damage: _d, vsBaseDamage: _b, ...a }) => ({ ...a, damage: 0 })) });
 
 describe('drop 1 holds the roster (A18.17.7)', () => {
@@ -186,9 +187,8 @@ describe('drop 1 holds the roster (A18.17.7)', () => {
   });
 
   it('keeps a levy plain: a Bonker or Hoplite levy does not shove (A16.14.3)', () => {
-    const fort = (c.economy as { fort?: { levyDamageBp?: number; levyHpBp?: number } }).fort;
-    const share = fort?.levyDamageBp ?? 0;
-    const hpShare = fort?.levyHpBp ?? 0;
+    const share = (c.economy as { fort?: { levyDamageBp?: number } }).fort?.levyDamageBp ?? 0;
+    const hpShare = (c.economy as { fort?: { levyHpBp?: number } }).fort?.levyHpBp ?? 0;
     for (const [id, template] of [['cave_youth', 'bonker'], ['citizen_levy', 'hoplite'], ['peasant_levy', 'footman']] as const) {
       const u = unit(id);
       expect(u.levy, id).toBe(true);
@@ -196,7 +196,7 @@ describe('drop 1 holds the roster (A18.17.7)', () => {
       // Its damage is a share of its template's (A16.14.3), so a shover that pays for its stagger in damage (the Bonker
       // 20 → 17, the Hoplite 23 → 19; G1, 2026-12-22) hits softer as a levy too; everything else is today's levy
       expect(u.attacks[0]?.damage, id).toBe(Math.max(1, Math.trunc(((a0(template)?.damage ?? 0) * share) / 10000)));
-      // and its HP likewise (the Hoplite 186 → 190, F1-TUNE 2: its levy 65 → 66)
+      // Its HP is a share of its template's too, so the Hoplite's HP 190 (F1-TUNE 2) gives its levy 66
       expect(u.hp, id).toBe(Math.max(1, Math.trunc((unit(template).hp * hpShare) / 10000)));
       expect(levyShape(u), id).toEqual(levyShape(content.units[id] as UnitDef));
     }
