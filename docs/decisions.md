@@ -4040,3 +4040,16 @@ The orchestrator's job 9 (blocking R2). Report: `docs/art-round/reports/polish.m
   the first Common Infantry by id.
 - **Reported, not changed.** On live content, five of eight ages' vanguards (by id) are not their starter Infantry (by
   table). Changing that moves the live game, so it is the owner's call after the switch-on.
+
+## Signatures drop 1 (SIG-LEAD, F1d item 3): four card levers; the starter cards stay (2026-12-24)
+
+- **Levers:** Hunting Wolves back to today's HP 100 and damage 12; Flailman damage 28 → 27; Brigand HP 213 → 205; Kennel
+  Master HP 225 → 210. Each was read at 1,000 matches against release run 1's live rows. The matrix is regenerated
+  (`sig1-f8f8393c`).
+- **The starter cards are not tuned to their probes.** A starter (baseline) card sits in every opponent deck, so a card
+  in its slot moves with it:
+  - Bonker 18 fixed its probe (+7.0 → +0.9) but sent the Hide Shield from 0.9 to -7.8.
+  - Footman 26 (probe -3.6 → +0.7) needs a seventh hit to kill a War Hound, and the Kennel Master's row jumped to +19.7.
+  - The Longbowman's Snag costs its own deck about 4 points: +0.6 with today's Longbowman. A damage lever pushes the
+    Crossbowman to the edge of its gate.
+  - The three probes go to the owner with these numbers. The Snag gets a design look after the switch-on.

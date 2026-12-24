@@ -600,6 +600,12 @@ pass. Every red row is read below: an F1d job, or the owner's, with the reason.
    | Squire Pair (probe for the Footman) | | | -3.6 [-6.4, -0.8] | the Footman 3.6 stronger: damage 27 → 26 |
    | Yeoman Archer (probe for the Longbowman) | | | +4.5 [1.5, 7.5] | read first: the Yeoman's arcs pass the drop's Cover and the Longbowman's straight shots do not, so this may be Cover working as designed rather than the Longbowman's numbers |
 
+   - **Done (the lead, 2026-12-24; `reports/f1-sim.md`, "F1d item 3").**
+     - Changes: Hunting Wolves back to today's HP 100 and damage 12; Flailman 27; Brigand HP 205; Kennel Master HP
+       210. Matrix `sig1-f8f8393c`.
+     - The three baseline probes (the Bonker +7.0, the Footman -3.6, the Longbowman +4.5) go to the owner. Each lever
+       moved its whole slot: the Bonker 18 sent the Hide Shield to -7.8, the Footman 26 crosses a War Hound breakpoint,
+       and the Longbowman's Snag costs its own deck about 4 points (a design look after the switch-on).
 4. **The War Path's early levels against Mama Moss (SIG-AI or CONTENT, with the owner told).**
    - Bronze level 3 is 24.4% against 48.4% live (-24.0 [-30.4, -17.6]); Medieval level 3 is -19.4; Medieval level 2
      (Ledger) is -11.9.

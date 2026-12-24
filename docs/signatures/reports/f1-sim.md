@@ -579,3 +579,48 @@ image.
   | Cosmic | Crystal Guard | Star Legionnaire |
 
   DESIGN's scripts name the starter. Changing it moves the live game, so it is the owner's call, after the switch-on.
+
+## F1d item 3: G1 and its probes (2026-12-24)
+
+Each row was read at 1,000 matches against release run 1's live row (same seeds, live content unchanged). Release run 2
+re-reads them at 2,000. The matrix is regenerated: `sig1-f8f8393c`.
+
+### 1. Applied
+
+| Card | Change | Release run 1 (drop / live) | Read after |
+|---|---|---|---|
+| Hunting Wolves | today's HP 100 and damage 12 again (were 97 and 11) | -16.9 / -11.0 | -10.9 (live -11.0) |
+| Flailman | damage 28 -> 27 | +4.7 / -9.6 | +0.5 |
+| Brigand | HP 213 -> 205 | +3.9 / -0.6 | +0.7 |
+| Kennel Master | HP 225 -> 210 | +5.0 / -2.1 | +2.4 at 216, +2.7 at 214; 210 for margin (about 0.3 a point) |
+
+- The Flailman stops at 27 because 27 keeps 28's hits to kill a War Hound, a Footman and the Squires. At 26, each of
+  those takes one hit more.
+- Static gates on the new matrix:
+  - G2: 160 of 162, as before (the Mammoth Matriarch's two counters).
+  - G3: 48 of 61. The wolves at today's numbers are answered only by dearer cards (the live property of the cheap
+    Infantry Commons).
+  - G4: 29 pairs.
+
+### 2. The three baseline probes stay as they are, for the owner
+
+A baseline card is in every test deck's opponent. A card that takes the baseline card's slot in its own deck moves when
+the baseline card moves, so a lever on a baseline card is a lever on its whole slot.
+
+| Probe | Release run 1 | Tried | What it did |
+|---|---|---|---|
+| Pelt Rager for the Bonker | +7.0 [4.1, 9.8] | Bonker damage 17 -> 18 | probe +0.9. The Hide Shield, which takes the Bonker's slot, went from 0.9 to -7.8 (live 6.9) and would fail. The Torch Runner, a raider, barely moved (2.4) |
+| Squire Pair for the Footman | -3.6 [-6.4, -0.8] | Footman damage 27 -> 26 | probe +0.7, but 26 needs a seventh hit to kill a War Hound: the Kennel Master's row jumped to +19.7 |
+| Yeoman Archer for the Longbowman | +4.5 [1.5, 7.5] | today's Longbowman on drop content; Cover off; Longbowman damage 25 | +0.6 with today's Longbowman; +2.2 with Cover off; with damage 25 the Crossbowman (its slot) fell to -3.3 |
+
+- **The lead's reading:**
+  - Each age's other cards are balanced around the drop's starter cards. A starter-card lever re-tunes its whole slot.
+  - The Bonker lever fails the Hide Shield.
+  - The Footman lever crosses a War Hound breakpoint.
+  - The Longbowman lever is within noise of failing the Crossbowman.
+- **The owner gets three facts:**
+  - The drop's Bonker reads 7 points weaker than today's against the Pelt Rager. It paid 3 damage for its stagger.
+  - The Footman reads 3.6 stronger, from its Cover.
+  - The Longbowman's Snag costs its own deck about 4 points. That is a design smell, not a number. A guess: slowed
+    enemies bunch up and form up, and a slowed charger cannot charge into a bad trade. It gets a design look after the
+    switch-on.
