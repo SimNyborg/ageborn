@@ -14,6 +14,11 @@ The other three early levels were within 3 points. Target: each level within ±5
 
 ## Status (newest first)
 
+- 2026-12-24 ~23:35 UTC: **the six rows on the final F1e tree** (`f1-tune2` c4b82d6, matrix `sig1-b0c59377`; GATES'
+  `sigrows` WP rows, 200 seeds × 2 sides): section "The final table". Kettle's Bronze L2 is fixed (+2.5); four levels
+  are within ±5; Ledger's Medieval L2 (−12.5) and Moss's Bronze L3 (−7.8) are the two the lead accepted. And the G2
+  rename the de-phase asked for: the Pelt Rager names the Woolly Rhino (61f117f).
+
 - 2026-12-24 ~20:40 UTC: **the lead's decisions** (SIG-LEAD, for PLAN 10.7): Kettle's Bronze L2 takes the wolves'
   damage 11 at HP 100 (the lead's F1e job 1); Ledger's Medieval L2 (−11.1) and Moss's Bronze L3 (−8.5) are accepted
   and go on the owner's list. The lead's correction: the wolves' G1 jump comes from the regenerated counter matrix
@@ -45,6 +50,34 @@ The other three early levels were within 3 points. Target: each level within ±5
 - 2026-12-24 ~11:50 UTC: the carrier of the Moss levels is found (Moss's signature style at tiers I-II), the fix is
   measured at release size, and the proposal went to the coordinator. Moss's style is SIG-AI's file, so the change
   waits for the coordinator's answer. Bronze L3's residual and Ledger's level are being read.
+
+## The final table (the F1e tree, `f1-tune2` c4b82d6)
+
+The lead's F1e job 1 (the Hunting Wolves at HP 100, damage 11 and a 1,050 ms bite; the Brigand at HP 209 with a
+1,050 ms swing; the two-pass de-phase; matrix `sig1-b0c59377`), on the run-2 tree with Moss's gate. GATES' `sigrows`
+WP rows, 200 seeds × 2 sides a level and content (`--short-seeds 0 --level-seeds 0 --mirror 0 --wp-seeds 200`, my
+scratch worktree at c4b82d6, 4,800 matches, none crashed):
+
+| Level | Run 1 | Run 2 | F1e (c4b82d6) | Verdict |
+|---|---|---|---|---|
+| Bronze L1 (Pip 0) | −1.9 | −1.9 | −1.4 [−3.5, 0.8] | ships |
+| Bronze L2 (Kettle I) | −1.0 | −11.9 | **+2.5** [−3.4, 8.4] | ships (the wolves' damage 11) |
+| Bronze L3 (Moss I) | −24.0 | −8.5 | −7.8 [−14.0, −1.5] | accepted by the lead (the owner's list) |
+| Medieval L1 (Kettle I) | −3.0 | −2.9 | −2.4 [−7.9, 3.2] | ships |
+| Medieval L2 (Ledger II) | −11.9 | −11.1 | −12.5 [−17.7, −7.3] | accepted by the lead (the owner's list) |
+| Medieval L3 (Moss II) | −19.4 | −3.8 | −2.1 [−9.2, 4.9] | ships |
+
+The live rows are run 1's (no drop rule acts on live content). Ledger's level moved −1.4 from run 2, inside its
+interval.
+
+**The G2 rename the de-phase asked for** (61f117f): the Atlatl Thrower, named against the Pelt Rager, lost its front
+scenario after the two-pass de-phase (56.6 at 40 seeds; the duel 28.5, unchanged). The Pelt Rager now names the
+**Woolly Rhino** (81.8 in `sig1-b0c59377`; it names no Pelt Rager itself). The only other Stone winners are the Tuskback
+and the Cave Bear, both already named, and the Mammoth Matriarch (89.6), a Legendary not named against a 50-gold Rare.
+Weak line: "Burst before it rages, such as a Tuskback charge or the Cave Bear's roar, and the Woolly Rhino's armor and
+thick wool." The Woolly Rhino's Strong line gains "Pelt Ragers"; the renamed-pairs test pins the pair at ≥ 60. The
+lead's DESIGN A18.17.7 row names it (`f1-tune2` a1997ea). Checks on f1-wp with c4b82d6 merged: both `tsc` projects
+0, `eslint` 0, vitest 30 files, 978 passed, 1 skipped.
 
 ## Verdict for drop 1 (release run 2)
 
@@ -276,4 +309,7 @@ GATES' rows.ts change (the live rows' level from live content) is not needed for
 | 6024360 | Ledger's carriers, the Medieval vanguard, the tier lever, the per-level table |
 | 5fbad70 | The vanguard correction (the Flailman, not the Footman), the lead's fix in `f1-tune2` 47bb344 |
 | 6cd9bb3 | The verdict on release run 2 |
-| (next) | The lead's decisions; the matrix correction on the wolves' G1 jump |
+| 43678ac | The lead's decisions; the matrix correction on the wolves' G1 jump |
+| 8205ad7 | Merge `f1-tune2` c4b82d6 (the final F1e tree) |
+| 61f117f | The Pelt Rager names the Woolly Rhino (G2 after the de-phase) |
+| (next) | The final table on c4b82d6 |
