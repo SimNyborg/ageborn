@@ -23,7 +23,7 @@ export type Translate = (key: string, params?: Record<string, string | number>) 
  * for silhouettes. Any contract `ArtProvider.portrait` is assignable, so the app passes
  * `art.portrait.bind(art)`.
  */
-export type PortraitRequest = Parameters<ArtProvider['portrait']>[0] & { plate?: boolean };
+export type PortraitRequest = Parameters<ArtProvider['portrait']>[0] & { plate?: boolean; preview?: boolean };
 export type PortraitFn = (o: PortraitRequest) => Promise<string>;
 /**
  * Lets the art provider go of a portrait the UI no longer shows at that size (the provider's `dropPortrait`,
@@ -227,6 +227,8 @@ export function usePortrait(
     if (skin) req.skin = skin;
     if (!plate) req.plate = false;
     if (side) req.side = side;
+    // a long list's 48 px preview comes from the provider's preview sheets (two decodes for the whole list)
+    if (size === PORTRAIT_PREVIEW_PX) req.preview = true;
     const show = (u: string): void => {
       setUrl(u);
       latestPortrait.set(picture, u);
