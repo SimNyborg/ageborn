@@ -32,7 +32,7 @@ const PORTRAITS = import.meta.glob('/public/art/portraits/*.webp', { query: '?ur
  * and formation poses (`art/blender/ageborn_art/pipeline.py` POSE_CLIPS; nothing plays them until those items ship). */
 const X_VARIANTS = ['attack_b', 'attack_c', 'attack_alt'];
 const POSE_CLIPS = [
-  'kneel_fire', 'square', 'charge', 'wheel_back', 'aim', 'pike_set', 'shield_lock', 'spear_set', 'hop_back', 'burrow', 'surface', 'stomp_walk',
+  'kneel_fire', 'kneel_shot', 'square', 'charge', 'wheel_back', 'aim', 'pike_set', 'shield_lock', 'spear_set', 'hop_back', 'burrow', 'surface', 'stomp_walk',
   // item 45: the testudo of the Legion, per role
   'lock_front', 'lock_side', 'lock_roof', 'walk_front', 'walk_side', 'walk_roof', 'hold_front', 'hold_side', 'hold_roof',
   'break_front', 'break_side', 'break_roof', 'glance_front', 'glance_side', 'glance_roof',
@@ -76,8 +76,9 @@ describe('unit sprite sheets in the manifest', () => {
     }
     // every extras sheet belongs to a core sheet and holds only variant clips (and their aimed variants, contract
     // C2: `<clip>_up45`, `_up70`, `_down`) and the items 51/52 pose clips (`pipeline.POSE_CLIPS`), each with its team layer
+    // (ART-2: the poses in the drop-only pose sheets `<slug>.sig<N>.x.json`, tests/integrity/poseDrops.test.ts)
     for (const [path, x] of Object.entries(X_SHEETS)) {
-      expect(SHEETS[path.replace(/\.x\.json$/, '.json')], path).toBeDefined();
+      expect(SHEETS[path.replace(/(\.sig\d*)?\.x\.json$/, '.json')], path).toBeDefined();
       expect(PNGS.has(path.replace(/\.json$/, '.png')), path).toBe(true);
       for (const name of Object.keys(x.animations).filter((n) => !n.endsWith('_team'))) {
         if (aimedBaseOf(name) === null) expect([...X_VARIANTS, ...POSE_CLIPS], `${path} ${name}`).toContain(name);

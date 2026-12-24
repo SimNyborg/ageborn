@@ -1,0 +1,184 @@
+{
+ "frames": {
+  "wall_gunner_aim_00": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 219,
+    "h": 188
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 187,
+    "y": 189,
+    "w": 219,
+    "h": 188
+   },
+   "sourceSize": {
+    "w": 616,
+    "h": 454
+   },
+   "anchor": {
+    "x": 0.38636,
+    "y": 0.79295
+   }
+  },
+  "wall_gunner_aim_00_team": {
+   "frame": {
+    "x": 549,
+    "y": 2,
+    "w": 96,
+    "h": 157
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 200,
+    "y": 190,
+    "w": 96,
+    "h": 157
+   },
+   "sourceSize": {
+    "w": 616,
+    "h": 454
+   },
+   "anchor": {
+    "x": 0.38636,
+    "y": 0.79295
+   }
+  },
+  "wall_gunner_aim_01": {
+   "frame": {
+    "x": 225,
+    "y": 2,
+    "w": 219,
+    "h": 188
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 187,
+    "y": 190,
+    "w": 219,
+    "h": 188
+   },
+   "sourceSize": {
+    "w": 616,
+    "h": 454
+   },
+   "anchor": {
+    "x": 0.38636,
+    "y": 0.79295
+   }
+  },
+  "wall_gunner_aim_01_team": {
+   "frame": {
+    "x": 448,
+    "y": 2,
+    "w": 97,
+    "h": 158
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 199,
+    "y": 190,
+    "w": 97,
+    "h": 158
+   },
+   "sourceSize": {
+    "w": 616,
+    "h": 454
+   },
+   "anchor": {
+    "x": 0.38636,
+    "y": 0.79295
+   }
+  }
+ },
+ "animations": {
+  "aim": [
+   "wall_gunner_aim_00",
+   "wall_gunner_aim_01"
+  ],
+  "aim_team": [
+   "wall_gunner_aim_00_team",
+   "wall_gunner_aim_01_team"
+  ]
+ },
+ "meta": {
+  "app": "ageborn art/blender pipeline",
+  "version": "2",
+  "image": "wall_gunner.sig2.x.hd.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 768,
+   "h": 192
+  },
+  "scale": "3",
+  "ageborn": {
+   "visualId": "unit.wall_gunner",
+   "name": "Wall Gunner",
+   "heightLu": 70,
+   "widthLu": 63.0,
+   "pxPerLu": 2.46,
+   "feetPx": [
+    238,
+    360
+   ],
+   "anchorsLu": {
+    "head": [
+     2,
+     68
+    ],
+    "hitCenter": [
+     0,
+     32
+    ],
+    "muzzle": [
+     72,
+     35
+    ]
+   },
+   "facing": "right",
+   "note": "anchorsLu are screen-plane lu from the feet (x right, y up)",
+   "gait": "biped",
+   "extrasOf": "wall_gunner",
+   "clips": {
+    "aim": {
+     "frames": 2,
+     "loop": true,
+     "sequence": [
+      0,
+      1
+     ],
+     "durationsMs": [
+      460,
+      460
+     ],
+     "durationMs": 920,
+     "anchorsLu": {
+      "muzzle": [
+       [
+        63.7,
+        27.4
+       ],
+       [
+        63.7,
+        27.0
+       ]
+      ]
+     }
+    }
+   },
+   "team": {
+    "mode": "tint-underlay",
+    "frameSuffix": "_team",
+    "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
+   },
+   "poseSheet": "sig2",
+   "drop": 2
+  }
+ }
+}

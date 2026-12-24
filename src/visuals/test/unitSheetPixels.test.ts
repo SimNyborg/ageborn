@@ -1,12 +1,13 @@
 /**
  * The unit sheet sizes the memory governor plans with (`unitSheetPixels.gen.ts`, 2026-10-18) match the
  * installed sheets: every unit sheet's four images (HD core, HD extras, 1x core, 1x extras) by the
- * `meta.size` of their JSON. After new or re-rendered unit art, regenerate the table:
+ * `meta.size` of their JSON, and (ART-2, 2026-12-24) each drop-only pose sheet's two (HD, 1x), which a battle
+ * counts only on the content of the drop that owns it. After new or re-rendered unit art, regenerate the tables:
  *
  *   UPDATE_SHEET_PIXELS=1 npx vitest run src/visuals/test/unitSheetPixels.test.ts
  */
 import { describe, expect, it } from 'vitest';
-import { UNIT_SHEET_PIXELS } from '../unitSheetPixels.gen';
+import { SIG_SHEET_PIXELS, UNIT_SHEET_PIXELS } from '../unitSheetPixels.gen';
 
 /** The test runs in Node; `src` has no Node types, so its two Node calls are reached untyped. */
 const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
@@ -40,11 +41,30 @@ function installed(): Record<string, [number, number, number, number]> {
   return out;
 }
 
+/** `<age>/<slug>` → its drop-only pose sheets (`<slug>.<sheet>.x.json`) → [HD, 1x] pixels. */
+function installedPoses(): Record<string, Record<string, [number, number]>> {
+  const px = (path: string): number => {
+    const s = JSONS[path]?.meta.size;
+    return s ? s.w * s.h : 0;
+  };
+  const out: Record<string, Record<string, [number, number]>> = {};
+  for (const path of Object.keys(JSONS).sort()) {
+    const m = /^\/public\/art\/units\/([a-z]+)\/([a-z0-9_]+(?:@[a-z0-9_]+)?)\.(sig\d*)\.x\.json$/.exec(path);
+    if (!m) continue;
+    const dir = `/public/art/units/${m[1]}/${m[2]}.${m[3]}.x`;
+    const key = `${m[1]}/${m[2]}`;
+    out[key] = { ...out[key], [m[3] as string]: [px(`${dir}.hd.json`), px(`${dir}.json`)] };
+  }
+  return out;
+}
+
 describe('unit sheet sizes (memory governor)', () => {
-  it('the table matches the installed sheets (else regenerate it, see the header)', async () => {
+  it('the tables match the installed sheets (else regenerate them, see the header)', async () => {
     const want = installed();
+    const poses = installedPoses();
     if (env['UPDATE_SHEET_PIXELS'] === '1') {
       const rows = Object.entries(want).map(([k, v]) => `  '${k}': [${v.join(', ')}],`);
+      const poseRows = Object.entries(poses).map(([k, v]) => `  '${k}': { ${Object.entries(v).map(([s, p]) => `${s}: [${p.join(', ')}]`).join(', ')} },`);
       await writeText(
         new URL('../unitSheetPixels.gen.ts', import.meta.url),
         [
@@ -56,12 +76,25 @@ describe('unit sheet sizes (memory governor)', () => {
           ...rows,
           '};',
           '',
+          '/**',
+          ' * Pixels (w x h) of each unit sheet\'s drop-only pose sheets (`<slug>.<sheet>.x.json`) by `<age>/<slug>` and sheet',
+          ' * (`sig<N>`: drop N\'s poses; `sig`: no drop\'s yet): HD, 1x. A battle counts them on its drop\'s content only.',
+          ' */',
+          `export const SIG_SHEET_PIXELS: Readonly<Record<string, Readonly<Record<string, readonly [number, number]>>>> = {${poseRows.length > 0 ? '' : '};'}`,
+          ...(poseRows.length > 0 ? [...poseRows, '};'] : []),
+          '',
         ].join('\n'),
       );
       return;
     }
     expect(Object.keys(UNIT_SHEET_PIXELS).sort()).toEqual(Object.keys(want).sort());
     for (const [k, v] of Object.entries(want)) expect(UNIT_SHEET_PIXELS[k], k).toEqual(v);
+    expect(Object.keys(SIG_SHEET_PIXELS).sort()).toEqual(Object.keys(poses).sort());
+    for (const [k, v] of Object.entries(poses)) expect(SIG_SHEET_PIXELS[k], k).toEqual(v);
+  });
+
+  it('every pose sheet has both images', () => {
+    for (const [k, sheets] of Object.entries(SIG_SHEET_PIXELS)) for (const [s, [hd, sd]] of Object.entries(sheets)) expect(hd > 0 && sd > 0, `${k} ${s}`).toBe(true);
   });
 
   it('every unit has all four images, and an HD copy holds about four times the pixels of its 1x copy', () => {

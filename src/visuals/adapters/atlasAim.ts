@@ -30,8 +30,11 @@ export interface ClipAimMeta {
 export const AIM_LEVELS = ['up45', 'up70', 'down'] as const;
 /** An aimed variant's level, or '' for the base clip. */
 export type AimLevel = (typeof AIM_LEVELS)[number] | '';
-/** The shot clips that may have aimed variants (the attack variants and the second attacker's clip). */
-const AIMED_BASES: readonly string[] = ['attack', 'attack_b', 'attack_c', 'attack_alt'];
+/**
+ * The shot clips that may have aimed variants (the attack variants, the second attacker's clip, and the Firing Line's
+ * kneeling shot, signatures drop 2).
+ */
+const AIMED_BASES: readonly string[] = ['attack', 'attack_b', 'attack_c', 'attack_alt', 'kneel_shot'];
 /** Each base's aimed variants in level order, and every aimed variant's base and level (no allocation per lookup). */
 const AIMED_NAMES = new Map<string, readonly string[]>(AIMED_BASES.map((b) => [b, AIM_LEVELS.map((l) => `${b}_${l}`)]));
 const AIMED_OF = new Map<string, { base: string; level: Exclude<AimLevel, ''> }>(AIMED_BASES.flatMap((b) => AIM_LEVELS.map((l) => [`${b}_${l}`, { base: b, level: l }] as const)));

@@ -1,0 +1,292 @@
+{
+ "frames": {
+  "footman_shield_lock_00": {
+   "frame": {
+    "x": 423,
+    "y": 2,
+    "w": 134,
+    "h": 239
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 177,
+    "y": 117,
+    "w": 134,
+    "h": 239
+   },
+   "sourceSize": {
+    "w": 514,
+    "h": 390
+   },
+   "anchor": {
+    "x": 0.42802,
+    "y": 0.86667
+   }
+  },
+  "footman_shield_lock_00_team": {
+   "frame": {
+    "x": 369,
+    "y": 247,
+    "w": 116,
+    "h": 179
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 182,
+    "y": 160,
+    "w": 116,
+    "h": 179
+   },
+   "sourceSize": {
+    "w": 514,
+    "h": 390
+   },
+   "anchor": {
+    "x": 0.42802,
+    "y": 0.86667
+   }
+  },
+  "footman_shield_lock_01": {
+   "frame": {
+    "x": 143,
+    "y": 2,
+    "w": 136,
+    "h": 241
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 177,
+    "y": 115,
+    "w": 136,
+    "h": 241
+   },
+   "sourceSize": {
+    "w": 514,
+    "h": 390
+   },
+   "anchor": {
+    "x": 0.42802,
+    "y": 0.86667
+   }
+  },
+  "footman_shield_lock_01_team": {
+   "frame": {
+    "x": 125,
+    "y": 248,
+    "w": 118,
+    "h": 177
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 182,
+    "y": 162,
+    "w": 118,
+    "h": 177
+   },
+   "sourceSize": {
+    "w": 514,
+    "h": 390
+   },
+   "anchor": {
+    "x": 0.42802,
+    "y": 0.86667
+   }
+  },
+  "footman_shield_lock_02": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 137,
+    "h": 242
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 177,
+    "y": 114,
+    "w": 137,
+    "h": 242
+   },
+   "sourceSize": {
+    "w": 514,
+    "h": 390
+   },
+   "anchor": {
+    "x": 0.42802,
+    "y": 0.86667
+   }
+  },
+  "footman_shield_lock_02_team": {
+   "frame": {
+    "x": 2,
+    "y": 248,
+    "w": 119,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 183,
+    "y": 165,
+    "w": 119,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 514,
+    "h": 390
+   },
+   "anchor": {
+    "x": 0.42802,
+    "y": 0.86667
+   }
+  },
+  "footman_shield_lock_03": {
+   "frame": {
+    "x": 283,
+    "y": 2,
+    "w": 136,
+    "h": 241
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 177,
+    "y": 115,
+    "w": 136,
+    "h": 241
+   },
+   "sourceSize": {
+    "w": 514,
+    "h": 390
+   },
+   "anchor": {
+    "x": 0.42802,
+    "y": 0.86667
+   }
+  },
+  "footman_shield_lock_03_team": {
+   "frame": {
+    "x": 247,
+    "y": 247,
+    "w": 118,
+    "h": 177
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 182,
+    "y": 162,
+    "w": 118,
+    "h": 177
+   },
+   "sourceSize": {
+    "w": 514,
+    "h": 390
+   },
+   "anchor": {
+    "x": 0.42802,
+    "y": 0.86667
+   }
+  }
+ },
+ "animations": {
+  "shield_lock": [
+   "footman_shield_lock_00",
+   "footman_shield_lock_01",
+   "footman_shield_lock_02",
+   "footman_shield_lock_03"
+  ],
+  "shield_lock_team": [
+   "footman_shield_lock_00_team",
+   "footman_shield_lock_01_team",
+   "footman_shield_lock_02_team",
+   "footman_shield_lock_03_team"
+  ]
+ },
+ "meta": {
+  "app": "ageborn art/blender pipeline",
+  "version": "2",
+  "image": "footman.sig1.x.hd.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 640,
+   "h": 428
+  },
+  "scale": "3",
+  "ageborn": {
+   "visualId": "unit.footman",
+   "name": "Footman",
+   "heightLu": 68,
+   "widthLu": 51.6,
+   "pxPerLu": 2.46,
+   "feetPx": [
+    220,
+    338
+   ],
+   "anchorsLu": {
+    "head": [
+     2,
+     66
+    ],
+    "hitCenter": [
+     0,
+     32
+    ]
+   },
+   "facing": "right",
+   "note": "anchorsLu are screen-plane lu from the feet (x right, y up)",
+   "gait": "biped",
+   "extrasOf": "footman",
+   "clips": {
+    "shield_lock": {
+     "frames": 4,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "durationsMs": [
+      220,
+      180,
+      220,
+      180
+     ],
+     "durationMs": 800,
+     "anchorsLu": {
+      "swordTip": [
+       [
+        -9.5,
+        85.9
+       ],
+       [
+        -7.0,
+        86.6
+       ],
+       [
+        -4.4,
+        87.1
+       ],
+       [
+        -7.0,
+        86.6
+       ]
+      ]
+     }
+    }
+   },
+   "team": {
+    "mode": "tint-underlay",
+    "frameSuffix": "_team",
+    "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
+   },
+   "poseSheet": "sig1",
+   "drop": 1
+  }
+ }
+}

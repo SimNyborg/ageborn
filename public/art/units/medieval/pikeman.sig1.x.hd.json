@@ -1,0 +1,292 @@
+{
+ "frames": {
+  "pikeman_pike_set_00": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 226,
+    "h": 178
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 220,
+    "y": 209,
+    "w": 226,
+    "h": 178
+   },
+   "sourceSize": {
+    "w": 588,
+    "h": 422
+   },
+   "anchor": {
+    "x": 0.45578,
+    "y": 0.86256
+   }
+  },
+  "pikeman_pike_set_00_team": {
+   "frame": {
+    "x": 305,
+    "y": 366,
+    "w": 96,
+    "h": 167
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 214,
+    "y": 205,
+    "w": 96,
+    "h": 167
+   },
+   "sourceSize": {
+    "w": 588,
+    "h": 422
+   },
+   "anchor": {
+    "x": 0.45578,
+    "y": 0.86256
+   }
+  },
+  "pikeman_pike_set_01": {
+   "frame": {
+    "x": 232,
+    "y": 2,
+    "w": 225,
+    "h": 178
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 220,
+    "y": 209,
+    "w": 225,
+    "h": 178
+   },
+   "sourceSize": {
+    "w": 588,
+    "h": 422
+   },
+   "anchor": {
+    "x": 0.45578,
+    "y": 0.86256
+   }
+  },
+  "pikeman_pike_set_01_team": {
+   "frame": {
+    "x": 2,
+    "y": 366,
+    "w": 97,
+    "h": 167
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 213,
+    "y": 205,
+    "w": 97,
+    "h": 167
+   },
+   "sourceSize": {
+    "w": 588,
+    "h": 422
+   },
+   "anchor": {
+    "x": 0.45578,
+    "y": 0.86256
+   }
+  },
+  "pikeman_pike_set_02": {
+   "frame": {
+    "x": 231,
+    "y": 184,
+    "w": 223,
+    "h": 178
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 221,
+    "y": 209,
+    "w": 223,
+    "h": 178
+   },
+   "sourceSize": {
+    "w": 588,
+    "h": 422
+   },
+   "anchor": {
+    "x": 0.45578,
+    "y": 0.86256
+   }
+  },
+  "pikeman_pike_set_02_team": {
+   "frame": {
+    "x": 103,
+    "y": 366,
+    "w": 97,
+    "h": 167
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 213,
+    "y": 205,
+    "w": 97,
+    "h": 167
+   },
+   "sourceSize": {
+    "w": 588,
+    "h": 422
+   },
+   "anchor": {
+    "x": 0.45578,
+    "y": 0.86256
+   }
+  },
+  "pikeman_pike_set_03": {
+   "frame": {
+    "x": 2,
+    "y": 184,
+    "w": 225,
+    "h": 178
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 220,
+    "y": 209,
+    "w": 225,
+    "h": 178
+   },
+   "sourceSize": {
+    "w": 588,
+    "h": 422
+   },
+   "anchor": {
+    "x": 0.45578,
+    "y": 0.86256
+   }
+  },
+  "pikeman_pike_set_03_team": {
+   "frame": {
+    "x": 204,
+    "y": 366,
+    "w": 97,
+    "h": 167
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 213,
+    "y": 205,
+    "w": 97,
+    "h": 167
+   },
+   "sourceSize": {
+    "w": 588,
+    "h": 422
+   },
+   "anchor": {
+    "x": 0.45578,
+    "y": 0.86256
+   }
+  }
+ },
+ "animations": {
+  "pike_set": [
+   "pikeman_pike_set_00",
+   "pikeman_pike_set_01",
+   "pikeman_pike_set_02",
+   "pikeman_pike_set_03"
+  ],
+  "pike_set_team": [
+   "pikeman_pike_set_00_team",
+   "pikeman_pike_set_01_team",
+   "pikeman_pike_set_02_team",
+   "pikeman_pike_set_03_team"
+  ]
+ },
+ "meta": {
+  "app": "ageborn art/blender pipeline",
+  "version": "2",
+  "image": "pikeman.sig1.x.hd.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 512,
+   "h": 536
+  },
+  "scale": "3",
+  "ageborn": {
+   "visualId": "unit.pikeman",
+   "name": "Pikeman",
+   "heightLu": 72,
+   "widthLu": 68.3,
+   "pxPerLu": 2.46,
+   "feetPx": [
+    268,
+    364
+   ],
+   "anchorsLu": {
+    "head": [
+     2,
+     68
+    ],
+    "hitCenter": [
+     0,
+     33
+    ]
+   },
+   "facing": "right",
+   "note": "anchorsLu are screen-plane lu from the feet (x right, y up)",
+   "gait": "biped",
+   "extrasOf": "pikeman",
+   "clips": {
+    "pike_set": {
+     "frames": 4,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "durationsMs": [
+      200,
+      180,
+      200,
+      180
+     ],
+     "durationMs": 760,
+     "anchorsLu": {
+      "pikeTip": [
+       [
+        68.2,
+        39.6
+       ],
+       [
+        67.9,
+        40.4
+       ],
+       [
+        67.6,
+        41.3
+       ],
+       [
+        67.9,
+        40.4
+       ]
+      ]
+     }
+    }
+   },
+   "team": {
+    "mode": "tint-underlay",
+    "frameSuffix": "_team",
+    "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
+   },
+   "poseSheet": "sig1",
+   "drop": 1
+  }
+ }
+}

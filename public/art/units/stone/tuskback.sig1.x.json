@@ -1,0 +1,519 @@
+{
+ "frames": {
+  "tuskback_charge_00": {
+   "frame": {
+    "x": 465,
+    "y": 161,
+    "w": 148,
+    "h": 154
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 124,
+    "y": 69,
+    "w": 148,
+    "h": 154
+   },
+   "sourceSize": {
+    "w": 328,
+    "h": 239
+   },
+   "anchor": {
+    "x": 0.54268,
+    "y": 0.89958
+   }
+  },
+  "tuskback_charge_00_team": {
+   "frame": {
+    "x": 159,
+    "y": 168,
+    "w": 90,
+    "h": 119
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 119,
+    "y": 76,
+    "w": 90,
+    "h": 119
+   },
+   "sourceSize": {
+    "w": 328,
+    "h": 239
+   },
+   "anchor": {
+    "x": 0.54268,
+    "y": 0.89958
+   }
+  },
+  "tuskback_charge_01": {
+   "frame": {
+    "x": 473,
+    "y": 2,
+    "w": 147,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 124,
+    "y": 72,
+    "w": 147,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 328,
+    "h": 239
+   },
+   "anchor": {
+    "x": 0.54268,
+    "y": 0.89958
+   }
+  },
+  "tuskback_charge_01_team": {
+   "frame": {
+    "x": 624,
+    "y": 2,
+    "w": 89,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 120,
+    "y": 78,
+    "w": 89,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 328,
+    "h": 239
+   },
+   "anchor": {
+    "x": 0.54268,
+    "y": 0.89958
+   }
+  },
+  "tuskback_charge_02": {
+   "frame": {
+    "x": 617,
+    "y": 161,
+    "w": 149,
+    "h": 152
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 122,
+    "y": 74,
+    "w": 149,
+    "h": 152
+   },
+   "sourceSize": {
+    "w": 328,
+    "h": 239
+   },
+   "anchor": {
+    "x": 0.54268,
+    "y": 0.89958
+   }
+  },
+  "tuskback_charge_02_team": {
+   "frame": {
+    "x": 770,
+    "y": 126,
+    "w": 85,
+    "h": 121
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 125,
+    "y": 80,
+    "w": 85,
+    "h": 121
+   },
+   "sourceSize": {
+    "w": 328,
+    "h": 239
+   },
+   "anchor": {
+    "x": 0.54268,
+    "y": 0.89958
+   }
+  },
+  "tuskback_charge_03": {
+   "frame": {
+    "x": 2,
+    "y": 168,
+    "w": 153,
+    "h": 150
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 117,
+    "y": 75,
+    "w": 153,
+    "h": 150
+   },
+   "sourceSize": {
+    "w": 328,
+    "h": 239
+   },
+   "anchor": {
+    "x": 0.54268,
+    "y": 0.89958
+   }
+  },
+  "tuskback_charge_03_team": {
+   "frame": {
+    "x": 943,
+    "y": 2,
+    "w": 79,
+    "h": 123
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 132,
+    "y": 81,
+    "w": 79,
+    "h": 123
+   },
+   "sourceSize": {
+    "w": 328,
+    "h": 239
+   },
+   "anchor": {
+    "x": 0.54268,
+    "y": 0.89958
+   }
+  },
+  "tuskback_charge_04": {
+   "frame": {
+    "x": 315,
+    "y": 2,
+    "w": 154,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 115,
+    "y": 74,
+    "w": 154,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 328,
+    "h": 239
+   },
+   "anchor": {
+    "x": 0.54268,
+    "y": 0.89958
+   }
+  },
+  "tuskback_charge_04_team": {
+   "frame": {
+    "x": 940,
+    "y": 129,
+    "w": 76,
+    "h": 124
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 136,
+    "y": 80,
+    "w": 76,
+    "h": 124
+   },
+   "sourceSize": {
+    "w": 328,
+    "h": 239
+   },
+   "anchor": {
+    "x": 0.54268,
+    "y": 0.89958
+   }
+  },
+  "tuskback_charge_05": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 154,
+    "h": 159
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 115,
+    "y": 71,
+    "w": 154,
+    "h": 159
+   },
+   "sourceSize": {
+    "w": 328,
+    "h": 239
+   },
+   "anchor": {
+    "x": 0.54268,
+    "y": 0.89958
+   }
+  },
+  "tuskback_charge_05_team": {
+   "frame": {
+    "x": 859,
+    "y": 128,
+    "w": 77,
+    "h": 123
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 135,
+    "y": 77,
+    "w": 77,
+    "h": 123
+   },
+   "sourceSize": {
+    "w": 328,
+    "h": 239
+   },
+   "anchor": {
+    "x": 0.54268,
+    "y": 0.89958
+   }
+  },
+  "tuskback_charge_06": {
+   "frame": {
+    "x": 160,
+    "y": 2,
+    "w": 151,
+    "h": 162
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 119,
+    "y": 68,
+    "w": 151,
+    "h": 162
+   },
+   "sourceSize": {
+    "w": 328,
+    "h": 239
+   },
+   "anchor": {
+    "x": 0.54268,
+    "y": 0.89958
+   }
+  },
+  "tuskback_charge_06_team": {
+   "frame": {
+    "x": 859,
+    "y": 2,
+    "w": 80,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 130,
+    "y": 73,
+    "w": 80,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 328,
+    "h": 239
+   },
+   "anchor": {
+    "x": 0.54268,
+    "y": 0.89958
+   }
+  },
+  "tuskback_charge_07": {
+   "frame": {
+    "x": 315,
+    "y": 161,
+    "w": 146,
+    "h": 157
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 125,
+    "y": 67,
+    "w": 146,
+    "h": 157
+   },
+   "sourceSize": {
+    "w": 328,
+    "h": 239
+   },
+   "anchor": {
+    "x": 0.54268,
+    "y": 0.89958
+   }
+  },
+  "tuskback_charge_07_team": {
+   "frame": {
+    "x": 717,
+    "y": 2,
+    "w": 87,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 123,
+    "y": 73,
+    "w": 87,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 328,
+    "h": 239
+   },
+   "anchor": {
+    "x": 0.54268,
+    "y": 0.89958
+   }
+  }
+ },
+ "animations": {
+  "charge": [
+   "tuskback_charge_00",
+   "tuskback_charge_01",
+   "tuskback_charge_02",
+   "tuskback_charge_03",
+   "tuskback_charge_04",
+   "tuskback_charge_05",
+   "tuskback_charge_06",
+   "tuskback_charge_07"
+  ],
+  "charge_team": [
+   "tuskback_charge_00_team",
+   "tuskback_charge_01_team",
+   "tuskback_charge_02_team",
+   "tuskback_charge_03_team",
+   "tuskback_charge_04_team",
+   "tuskback_charge_05_team",
+   "tuskback_charge_06_team",
+   "tuskback_charge_07_team"
+  ]
+ },
+ "meta": {
+  "app": "ageborn art/blender pipeline",
+  "version": "2",
+  "image": "tuskback.sig1.x.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1024,
+   "h": 320
+  },
+  "scale": "1.5",
+  "ageborn": {
+   "visualId": "unit.tuskback",
+   "name": "Tuskback",
+   "heightLu": 104,
+   "widthLu": 119.1,
+   "pxPerLu": 1.23,
+   "feetPx": [
+    178.0,
+    215.0
+   ],
+   "anchorsLu": {
+    "head": [
+     0,
+     100
+    ],
+    "hitCenter": [
+     0,
+     42
+    ]
+   },
+   "facing": "right",
+   "note": "anchorsLu are screen-plane lu from the feet (x right, y up)",
+   "gait": "quad",
+   "extrasOf": "tuskback",
+   "clips": {
+    "charge": {
+     "frames": 8,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "durationsMs": [
+      65,
+      65,
+      65,
+      65,
+      65,
+      65,
+      65,
+      65
+     ],
+     "durationMs": 520,
+     "gait": "quad",
+     "gaitSpeedLuPerS": 103.0,
+     "cycleMs": 520,
+     "anchorsLu": {
+      "tuskTip": [
+       [
+        66.8,
+        43.2
+       ],
+       [
+        66.9,
+        40.4
+       ],
+       [
+        67.1,
+        33.2
+       ],
+       [
+        66.9,
+        25.7
+       ],
+       [
+        66.5,
+        22.4
+       ],
+       [
+        66.6,
+        25.1
+       ],
+       [
+        67.0,
+        32.3
+       ],
+       [
+        67.1,
+        39.8
+       ]
+      ]
+     }
+    }
+   },
+   "team": {
+    "mode": "tint-underlay",
+    "frameSuffix": "_team",
+    "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
+   },
+   "poseSheet": "sig1",
+   "drop": 1
+  }
+ }
+}

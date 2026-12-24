@@ -1754,14 +1754,6 @@
    "ghillie_sniper_attack_b_08_team",
    "ghillie_sniper_attack_09_team"
   ],
-  "aim": [
-   "ghillie_sniper_attack_02",
-   "ghillie_sniper_attack_01"
-  ],
-  "aim_team": [
-   "ghillie_sniper_attack_02_team",
-   "ghillie_sniper_attack_01_team"
-  ],
   "attack_up45": [
    "ghillie_sniper_attack_00",
    "ghillie_sniper_attack_up45_01",
@@ -1984,31 +1976,6 @@
       "atLu": [
        74.6,
        -6.3
-      ]
-     }
-    },
-    "aim": {
-     "frames": 2,
-     "loop": true,
-     "sequence": [
-      0,
-      1
-     ],
-     "durationsMs": [
-      420,
-      260
-     ],
-     "durationMs": 680,
-     "anchorsLu": {
-      "muzzle": [
-       [
-        65.4,
-        14.3
-       ],
-       [
-        62.8,
-        15.0
-       ]
       ]
      }
     },
@@ -2377,7 +2344,9 @@
     "mode": "tint-underlay",
     "frameSuffix": "_team",
     "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
-   }
+   },
+   "poseSheet": "",
+   "drop": null
   }
  }
 }

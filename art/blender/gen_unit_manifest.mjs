@@ -21,7 +21,10 @@
  * second attacker's `attack_alt` may live in the core sheet or in an extras sheet next to it
  * (`<slug>.x.json`, `<slug>.x.hd.json`, loaded lazily by the game). Their clips are listed with the
  * core clips (the core sheet wins on a name clash), and `meta.ageborn.gait` is copied when present.
- * The items 51/52 pose clips (`POSE_CLIPS`) in an extras sheet are listed the same way (timing only).
+ * The items 51/52 pose clips (`POSE_CLIPS`) and their aimed variants live in drop-only pose sheets (ART-2,
+ * `<slug>.sig<N>.x.json` and `.x.hd.json` for the drop that owns them, `<slug>.sig.x.json` for none yet; the game loads
+ * them only on that drop's content): listed the same way (timing only), each with its `sheet` (`sig2`). A pose left in an
+ * extras sheet, or a pose sheet whose meta does not name it, fails the run (`art/blender/split_pose_sheets.py` files them).
  *
  * Aim data (queue item 44's art part, contract C2): a shot clip's `aimDeg`, `release` (`{ frame, atLu }`)
  * and `omni` are copied into its summary, and the aimed variants (`<clip>_up45`, `<clip>_up70`,
@@ -53,17 +56,17 @@ const GAITS = ['biped', 'heavy', 'quad', 'rider', 'wheeled', 'tracked', 'walker'
 const EXTRA_CLIPS = ['attack_b', 'attack_c', 'attack_alt'];
 /**
  * Items 51/52's signature and formation poses (`art/blender/ageborn_art/pipeline.py` POSE_CLIPS), rendered into the
- * extras sheet: listed in the summary (timing only), so the manifest entry names them (`manifest.units.ts`). Nothing
- * plays them until a signature drop ships (DESIGN A18.17.10).
+ * drop-only pose sheets (ART-2): listed in the summary (timing only, and the pose sheet), so the manifest entry names
+ * them (`manifest.units.ts`). Nothing plays them until a signature drop ships (DESIGN A18.17.10).
  */
 export const POSE_CLIPS = [
-  'kneel_fire', 'square', 'charge', 'wheel_back', 'aim', 'pike_set', 'shield_lock', 'spear_set', 'hop_back', 'burrow', 'surface', 'stomp_walk',
+  'kneel_fire', 'kneel_shot', 'square', 'charge', 'wheel_back', 'aim', 'pike_set', 'shield_lock', 'spear_set', 'hop_back', 'burrow', 'surface', 'stomp_walk',
   // item 45: the testudo of the Legion, per role
   'lock_front', 'lock_side', 'lock_roof', 'walk_front', 'walk_side', 'walk_roof', 'hold_front', 'hold_side', 'hold_roof',
   'break_front', 'break_side', 'break_roof', 'glance_front', 'glance_side', 'glance_roof',
 ];
 /** The shot clips that may have aimed variants (C2). */
-const AIMED_BASES = ['attack', 'attack_b', 'attack_c', 'attack_alt'];
+const AIMED_BASES = ['attack', 'attack_b', 'attack_c', 'attack_alt', 'kneel_shot'];
 /** The aimed variants' suffixes (C2): about 45 and 70 degrees up, and down. */
 export const AIM_SUFFIXES = ['up45', 'up70', 'down'];
 /** Timing an aimed variant shares exactly with its base clip (C2). */
@@ -125,19 +128,35 @@ export function aimProblems(clips, where) {
   return out;
 }
 
-/** The clips of a core sheet and its extras sheet (the core sheet wins on a name clash). */
-function allClips(json, extras) {
+/** The clip an aimed variant aims (`kneel_shot_up45` → `kneel_shot`), else the clip itself (any base). */
+const baseOfAny = (name) => /^(.+)_(?:up45|up70|down)$/.exec(name)?.[1] ?? name;
+/** A signature or formation pose, or an aimed variant of one (ART-2: they live in the drop-only pose sheets). */
+export const isPoseClip = (name) => POSE_CLIPS.includes(baseOfAny(name));
+
+/**
+ * The clips of a core sheet, its extras sheet and its drop-only pose sheets (the core sheet wins on a name clash);
+ * `sheetOf`: clip → the pose sheet (`sig2`) that holds it.
+ */
+function allClips(json, extras, poses = []) {
   const all = { ...(json.meta?.ageborn?.clips ?? {}) };
+  const sheetOf = {};
   if (extras) {
-    // only the variant clips, their aimed versions and the pose clips count from an extras sheet (anything else there
-    // is ignored)
-    for (const [name, c] of Object.entries(extras.meta?.ageborn?.clips ?? {})) if ((EXTRA_CLIPS.includes(name) || POSE_CLIPS.includes(name) || aimedBaseOf(name) !== null) && !all[name]) all[name] = c;
+    // only the variant clips and their aimed versions count from an extras sheet (anything else there is ignored)
+    for (const [name, c] of Object.entries(extras.meta?.ageborn?.clips ?? {})) if ((EXTRA_CLIPS.includes(name) || aimedBaseOf(name) !== null) && !isPoseClip(name) && !all[name]) all[name] = c;
   }
-  return all;
+  // ART-2: the poses and their aimed variants, from the pose sheet of the drop that owns them
+  for (const { sheet, json: p } of poses) {
+    for (const [name, c] of Object.entries(p.meta?.ageborn?.clips ?? {})) {
+      if (!isPoseClip(name) || all[name]) continue;
+      all[name] = c;
+      sheetOf[name] = sheet;
+    }
+  }
+  return { all, sheetOf };
 }
 
-/** One clip's summary: timing, plus the aim data (C2) where the sheet writes it, and `pose` for a pose clip. */
-function clipRow(c, name) {
+/** One clip's summary: timing, plus the aim data (C2) where the sheet writes it, `pose` for a pose clip and its pose sheet. */
+function clipRow(c, name, sheet) {
   const out = { durationMs: c.durationMs ?? (c.durationsMs ?? []).reduce((a, b) => a + b, 0), loop: Boolean(c.loop) };
   if (c.impactAt !== undefined) out.impactAt = Math.round(c.impactAt * 10000) / 10000;
   if (c.aimOf !== undefined) out.aimOf = c.aimOf;
@@ -145,18 +164,41 @@ function clipRow(c, name) {
   if (c.release !== undefined) out.release = { frame: c.release.frame, atLu: pt(c.release.atLu) };
   if (c.omni === true) out.omni = true;
   if (POSE_CLIPS.includes(name)) out.pose = true;
+  if (sheet !== undefined) out.sheet = sheet;
   return out;
 }
 
-export function summarize(json, age, slug, extras = null) {
+/**
+ * Problems with where a sheet's poses live (ART-2): a pose in the extras sheet (the split tool files it), a clip that is
+ * not a pose in a pose sheet, or a pose sheet whose meta does not name it.
+ */
+export function poseProblems(extras, poses, where) {
+  const out = [];
+  for (const name of Object.keys(extras?.meta?.ageborn?.clips ?? {})) if (isPoseClip(name)) out.push(`${where}.x.json: the pose ${name} belongs in a pose sheet (art/blender/split_pose_sheets.py)`);
+  for (const { sheet, json: p } of poses) {
+    const m = p.meta?.ageborn;
+    if (!m) {
+      out.push(`${where}.${sheet}.x.json has no meta.ageborn`);
+      continue;
+    }
+    const drop = /^sig(\d+)$/.exec(sheet)?.[1];
+    if (m.poseSheet !== sheet || m.drop !== (drop === undefined ? null : Number(drop))) out.push(`${where}.${sheet}.x.json: meta poseSheet ${JSON.stringify(m.poseSheet)} and drop ${JSON.stringify(m.drop)} must name the sheet`);
+    for (const name of Object.keys(m.clips ?? {})) if (!isPoseClip(name)) out.push(`${where}.${sheet}.x.json: ${name} is not a pose`);
+  }
+  return out;
+}
+
+export function summarize(json, age, slug, extras = null, poses = []) {
   const m = json.meta?.ageborn;
   if (!m) throw new Error(`${age}/${slug}.json has no meta.ageborn`);
   if (extras && !extras.meta?.ageborn) throw new Error(`${age}/${slug}.x.json has no meta.ageborn`);
-  const all = allClips(json, extras);
+  const misplaced = poseProblems(extras, poses, `${age}/${slug}`);
+  if (misplaced.length > 0) throw new Error(`misplaced poses:\n  ${misplaced.join('\n  ')}`);
+  const { all, sheetOf } = allClips(json, extras, poses);
   const bad = aimProblems(all, `${age}/${slug}`);
   if (bad.length > 0) throw new Error(`malformed aim data:\n  ${bad.join('\n  ')}`);
   const clips = {};
-  for (const [name, c] of Object.entries(all)) clips[name] = clipRow(c, name);
+  for (const [name, c] of Object.entries(all)) clips[name] = clipRow(c, name, sheetOf[name]);
   const atk = m.clips.attack ?? {};
   const imp = atk.impactFrame ?? 0;
   const per = atk.anchorsLu ?? {};
@@ -226,6 +268,10 @@ export function skinProblems(file, o) {
     ['.x', o.unitX, o.skinX],
     ['.hd', o.unitHd, o.skinHd],
     ['.x.hd', o.unitXHd, o.skinXHd],
+    // ART-2: each drop-only pose sheet, 1x and HD, pairs up as the extras sheet does
+    ...Object.keys({ ...o.unitPoses, ...o.skinPoses })
+      .sort()
+      .map((suffix) => [suffix, o.unitPoses?.[suffix] ?? null, o.skinPoses?.[suffix] ?? null]),
   ];
   for (const [suffix, unit, sk] of pairs) {
     const name = `${id}${suffix}.json`;
@@ -238,7 +284,7 @@ export function skinProblems(file, o) {
       out.push(`${where}: ${name} has no counterpart ${slug}${suffix}.json`);
       continue;
     }
-    if (suffix.startsWith('.x') && sk.meta?.ageborn?.extrasOf !== id) out.push(`${where}: ${name} must say extrasOf "${id}", got ${JSON.stringify(sk.meta?.ageborn?.extrasOf)}`);
+    if ((suffix.startsWith('.x') || suffix.startsWith('.sig')) && sk.meta?.ageborn?.extrasOf !== id) out.push(`${where}: ${name} must say extrasOf "${id}", got ${JSON.stringify(sk.meta?.ageborn?.extrasOf)}`);
     for (const f of Object.keys(sk.frames ?? {})) if (!f.startsWith(`${id}_`)) out.push(`${where}: frame "${f}" in ${name} is not prefixed "${id}_"`);
     if (!same(animNames(sk), animNames(unit))) out.push(`${where}: ${name} has clips ${animNames(sk).join(', ')}, the unit ${animNames(unit).join(', ')}`);
     for (const a of Object.keys(unit.animations ?? {})) {
@@ -262,8 +308,33 @@ export function summarizeSkin(file, age, o, still) {
   const bad = skinProblems(file, o);
   if (bad.length > 0) throw new Error(`malformed skin sheet:\n  ${bad.join('\n  ')}`);
   const { slug, skin } = sheetName(file);
-  const row = summarize(o.skin, age, `${slug}@${skin}`, o.skinX ?? null);
+  const row = summarize(o.skin, age, `${slug}@${skin}`, o.skinX ?? null, posesOf(o.skinPoses));
   return { ...row, skinOf: `unit.${slug}`, skin, still: Boolean(still) };
+}
+
+/** `{'.sig2.x': json, '.sig2.x.hd': json}` → the 1x pose sheets as `[{ sheet: 'sig2', json }]`. */
+function posesOf(bySuffix) {
+  return Object.entries(bySuffix ?? {})
+    .filter(([suffix]) => !suffix.endsWith('.hd'))
+    .map(([suffix, json]) => ({ sheet: suffix.slice(1, -'.x'.length), json }))
+    .sort((a, b) => (a.sheet < b.sheet ? -1 : 1));
+}
+
+/** A sheet's drop-only pose sheets in `dir` (ART-2): `{'.sig2.x': json, '.sig2.x.hd': json, ...}`. */
+function readPoses(dir, base) {
+  const out = {};
+  for (const f of existsSync(dir) ? readdirSync(dir).sort() : []) {
+    if (!f.startsWith(`${base}.sig`)) continue;
+    const suffix = f.slice(base.length).replace(/\.json$/, '');
+    if (!/^\.sig\d*\.x(\.hd)?$/.test(suffix) || !f.endsWith('.json')) continue;
+    if (!existsSync(path.join(dir, `${base}${suffix}.png`))) throw new Error(`${path.basename(dir)}/${f} has no PNG`);
+    out[suffix] = readJson(path.join(dir, f));
+  }
+  for (const suffix of Object.keys(out)) {
+    const twin = suffix.endsWith('.hd') ? suffix.slice(0, -3) : `${suffix}.hd`;
+    if (!out[twin]) throw new Error(`${path.basename(dir)}/${base}${suffix}.json has no ${base}${twin}.json`);
+  }
+  return out;
 }
 
 const readJson = (file) => (existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null);
@@ -286,7 +357,7 @@ export function collect(unitsDir = UNITS, portraitsDir = PORTRAITS) {
       for (const suffix of ['.hd', '.x', '.x.hd']) if (existsSync(path.join(dir, `${base}${suffix}.json`))) need(suffix);
       const { slug, skin } = sheetName(f);
       if (skin === null) {
-        rows.push(summarize(readJson(path.join(dir, f)), age, slug, readJson(path.join(dir, `${slug}.x.json`))));
+        rows.push(summarize(readJson(path.join(dir, f)), age, slug, readJson(path.join(dir, `${slug}.x.json`)), posesOf(readPoses(dir, slug))));
         continue;
       }
       // the HD copies pair up and match as the 1x ones do (the runtime loads the HD file on dense screens)
@@ -295,7 +366,7 @@ export function collect(unitsDir = UNITS, portraitsDir = PORTRAITS) {
       const [unitX, skinX] = pair('.x');
       const [unitHd, skinHd] = pair('.hd');
       const [unitXHd, skinXHd] = pair('.x.hd');
-      const o = { unit, unitX, skin: sk, skinX, unitHd, skinHd, unitXHd, skinXHd };
+      const o = { unit, unitX, skin: sk, skinX, unitHd, skinHd, unitXHd, skinXHd, unitPoses: readPoses(dir, slug), skinPoses: readPoses(dir, base) };
       const still = existsSync(path.join(portraitsDir, `${base}.webp`)) && existsSync(path.join(portraitsDir, `${base}_team.webp`));
       skins.push(summarizeSkin(f, age, o, still));
     }

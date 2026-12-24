@@ -20,7 +20,7 @@
  */
 import type { VisualDef } from '@/contracts/art';
 import type { AgeId } from '@/contracts/ids';
-import { atlasVisualDef, type AtlasJson } from './adapters/atlas';
+import { atlasVisualDef, type AtlasJson, type PoseSheet } from './adapters/atlas';
 import { puppetById } from './library';
 import { SKIN_SHEETS } from './skinSheets.gen';
 import { UNIT_SHEETS } from './unitSheets.gen';
@@ -46,6 +46,11 @@ export interface SheetClipSummary {
    * pipeline's POSE_CLIPS) in the extras sheet. Nothing plays one until a signature drop ships (DESIGN A18.17.10).
    */
   pose?: true;
+  /**
+   * The drop-only pose sheet that holds the clip (`<slug>.<sheet>.x.json`): `sig<N>` for drop N's poses (and their
+   * aimed variants), `sig` for poses no drop owns yet; absent for a clip of the core or extras sheet.
+   */
+  sheet?: string;
 }
 
 /** One installed unit sheet, summarised (see the generator). Points are lu from the feet, x right, y up. */
@@ -121,3 +126,35 @@ export function buildUnitOverrides(sheets: readonly UnitSheetSummary[] = UNIT_SH
 }
 
 export const UNIT_OVERRIDES: Readonly<Record<string, VisualDef>> = buildUnitOverrides();
+
+/**
+ * A sheet's drop-only pose sheets (ART-2, 2026-12-24) from its summary: each `sheet` its clips name, with the drop
+ * that owns it (`sig<N>`: drop N; `sig`: none yet), sorted. The atlas tier loads the ones the content's drop owns.
+ */
+export function poseSheetsOf(s: UnitSheetSummary): PoseSheet[] {
+  const by = new Map<string, string[]>();
+  for (const [name, c] of Object.entries(s.clips)) if (c.sheet !== undefined) by.set(c.sheet, [...(by.get(c.sheet) ?? []), name]);
+  return [...by.entries()]
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([sheet, clips]) => {
+      const m = /^sig(\d+)$/.exec(sheet);
+      return { sheet, drop: m ? Number(m[1]) : null, clips: clips.sort() };
+    });
+}
+
+/** Every installed unit and skin sheet's pose sheets, by sheet source (`art/units/<age>/<slug>.json`). */
+export function buildPoseSheets(sheets: readonly UnitSheetSummary[] = UNIT_SHEETS, skins: readonly SkinSheetSummary[] = SKIN_SHEETS): ReadonlyMap<string, readonly PoseSheet[]> {
+  const out = new Map<string, readonly PoseSheet[]>();
+  for (const s of [...sheets, ...skins]) {
+    const p = poseSheetsOf(s);
+    if (p.length > 0) out.set(unitSheetSource(s.age, s.slug), p);
+  }
+  return out;
+}
+
+const POSE_SHEETS = buildPoseSheets();
+
+/** The drop-only pose sheets of a unit sheet source (none for a sheet without poses, or any other source). */
+export function poseSheetsFor(source: string): readonly PoseSheet[] {
+  return POSE_SHEETS.get(source) ?? [];
+}

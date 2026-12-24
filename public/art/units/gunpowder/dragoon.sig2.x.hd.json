@@ -1,0 +1,408 @@
+{
+ "frames": {
+  "dragoon_wheel_back_00": {
+   "frame": {
+    "x": 519,
+    "y": 2,
+    "w": 250,
+    "h": 312
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 355,
+    "y": 217,
+    "w": 250,
+    "h": 312
+   },
+   "sourceSize": {
+    "w": 820,
+    "h": 598
+   },
+   "anchor": {
+    "x": 0.54634,
+    "y": 0.85284
+   }
+  },
+  "dragoon_wheel_back_00_team": {
+   "frame": {
+    "x": 532,
+    "y": 637,
+    "w": 129,
+    "h": 193
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 375,
+    "y": 257,
+    "w": 129,
+    "h": 193
+   },
+   "sourceSize": {
+    "w": 820,
+    "h": 598
+   },
+   "anchor": {
+    "x": 0.54634,
+    "y": 0.85284
+   }
+  },
+  "dragoon_wheel_back_01": {
+   "frame": {
+    "x": 2,
+    "y": 321,
+    "w": 246,
+    "h": 312
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 355,
+    "y": 222,
+    "w": 246,
+    "h": 312
+   },
+   "sourceSize": {
+    "w": 820,
+    "h": 598
+   },
+   "anchor": {
+    "x": 0.54634,
+    "y": 0.85284
+   }
+  },
+  "dragoon_wheel_back_01_team": {
+   "frame": {
+    "x": 134,
+    "y": 637,
+    "w": 129,
+    "h": 194
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 372,
+    "y": 260,
+    "w": 129,
+    "h": 194
+   },
+   "sourceSize": {
+    "w": 820,
+    "h": 598
+   },
+   "anchor": {
+    "x": 0.54634,
+    "y": 0.85284
+   }
+  },
+  "dragoon_wheel_back_02": {
+   "frame": {
+    "x": 512,
+    "y": 321,
+    "w": 243,
+    "h": 311
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 336,
+    "y": 211,
+    "w": 243,
+    "h": 311
+   },
+   "sourceSize": {
+    "w": 820,
+    "h": 598
+   },
+   "anchor": {
+    "x": 0.54634,
+    "y": 0.85284
+   }
+  },
+  "dragoon_wheel_back_02_team": {
+   "frame": {
+    "x": 759,
+    "y": 321,
+    "w": 128,
+    "h": 195
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 364,
+    "y": 248,
+    "w": 128,
+    "h": 195
+   },
+   "sourceSize": {
+    "w": 820,
+    "h": 598
+   },
+   "anchor": {
+    "x": 0.54634,
+    "y": 0.85284
+   }
+  },
+  "dragoon_wheel_back_03": {
+   "frame": {
+    "x": 252,
+    "y": 321,
+    "w": 256,
+    "h": 311
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 319,
+    "y": 208,
+    "w": 256,
+    "h": 311
+   },
+   "sourceSize": {
+    "w": 820,
+    "h": 598
+   },
+   "anchor": {
+    "x": 0.54634,
+    "y": 0.85284
+   }
+  },
+  "dragoon_wheel_back_03_team": {
+   "frame": {
+    "x": 2,
+    "y": 637,
+    "w": 128,
+    "h": 195
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 354,
+    "y": 246,
+    "w": 128,
+    "h": 195
+   },
+   "sourceSize": {
+    "w": 820,
+    "h": 598
+   },
+   "anchor": {
+    "x": 0.54634,
+    "y": 0.85284
+   }
+  },
+  "dragoon_wheel_back_04": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 257,
+    "h": 315
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 322,
+    "y": 215,
+    "w": 257,
+    "h": 315
+   },
+   "sourceSize": {
+    "w": 820,
+    "h": 598
+   },
+   "anchor": {
+    "x": 0.54634,
+    "y": 0.85284
+   }
+  },
+  "dragoon_wheel_back_04_team": {
+   "frame": {
+    "x": 267,
+    "y": 637,
+    "w": 129,
+    "h": 194
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 348,
+    "y": 255,
+    "w": 129,
+    "h": 194
+   },
+   "sourceSize": {
+    "w": 820,
+    "h": 598
+   },
+   "anchor": {
+    "x": 0.54634,
+    "y": 0.85284
+   }
+  },
+  "dragoon_wheel_back_05": {
+   "frame": {
+    "x": 263,
+    "y": 2,
+    "w": 252,
+    "h": 312
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 326,
+    "y": 216,
+    "w": 252,
+    "h": 312
+   },
+   "sourceSize": {
+    "w": 820,
+    "h": 598
+   },
+   "anchor": {
+    "x": 0.54634,
+    "y": 0.85284
+   }
+  },
+  "dragoon_wheel_back_05_team": {
+   "frame": {
+    "x": 400,
+    "y": 637,
+    "w": 128,
+    "h": 194
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 349,
+    "y": 255,
+    "w": 128,
+    "h": 194
+   },
+   "sourceSize": {
+    "w": 820,
+    "h": 598
+   },
+   "anchor": {
+    "x": 0.54634,
+    "y": 0.85284
+   }
+  }
+ },
+ "animations": {
+  "wheel_back": [
+   "dragoon_wheel_back_00",
+   "dragoon_wheel_back_01",
+   "dragoon_wheel_back_02",
+   "dragoon_wheel_back_03",
+   "dragoon_wheel_back_04",
+   "dragoon_wheel_back_05"
+  ],
+  "wheel_back_team": [
+   "dragoon_wheel_back_00_team",
+   "dragoon_wheel_back_01_team",
+   "dragoon_wheel_back_02_team",
+   "dragoon_wheel_back_03_team",
+   "dragoon_wheel_back_04_team",
+   "dragoon_wheel_back_05_team"
+  ]
+ },
+ "meta": {
+  "app": "ageborn art/blender pipeline",
+  "version": "2",
+  "image": "dragoon.sig2.x.hd.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 896,
+   "h": 836
+  },
+  "scale": "3",
+  "ageborn": {
+   "visualId": "unit.dragoon",
+   "name": "Dragoon",
+   "heightLu": 120,
+   "widthLu": 94.7,
+   "pxPerLu": 2.46,
+   "feetPx": [
+    448,
+    510
+   ],
+   "anchorsLu": {
+    "head": [
+     0,
+     116
+    ],
+    "hitCenter": [
+     0,
+     50
+    ],
+    "muzzle": [
+     52,
+     72
+    ]
+   },
+   "facing": "right",
+   "note": "anchorsLu are screen-plane lu from the feet (x right, y up)",
+   "gait": "rider",
+   "extrasOf": "dragoon",
+   "clips": {
+    "wheel_back": {
+     "frames": 6,
+     "loop": false,
+     "sequence": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "durationsMs": [
+      80,
+      70,
+      90,
+      90,
+      80,
+      90
+     ],
+     "durationMs": 500,
+     "anchorsLu": {
+      "muzzle": [
+       [
+        11.4,
+        106.0
+       ],
+       [
+        8.5,
+        104.7
+       ],
+       [
+        -7.6,
+        112.4
+       ],
+       [
+        -6.8,
+        112.5
+       ],
+       [
+        3.2,
+        105.8
+       ],
+       [
+        0.6,
+        106.5
+       ]
+      ]
+     }
+    }
+   },
+   "team": {
+    "mode": "tint-underlay",
+    "frameSuffix": "_team",
+    "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
+   },
+   "poseSheet": "sig2",
+   "drop": 2
+  }
+ }
+}

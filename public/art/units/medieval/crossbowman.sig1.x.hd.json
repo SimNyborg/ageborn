@@ -1,0 +1,112 @@
+{
+ "frames": {
+  "crossbowman_crossbowman.sig1.x.hd_empty": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 1,
+    "h": 1
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 1,
+    "h": 1
+   },
+   "sourceSize": {
+    "w": 478,
+    "h": 410
+   },
+   "anchor": {
+    "x": 0.4728,
+    "y": 0.87317
+   }
+  }
+ },
+ "animations": {
+  "aim": [
+   "crossbowman_attack_03",
+   "crossbowman_attack_04"
+  ],
+  "aim_team": [
+   "crossbowman_attack_03_team",
+   "crossbowman_attack_04_team"
+  ]
+ },
+ "meta": {
+  "app": "ageborn art/blender pipeline",
+  "version": "2",
+  "image": "crossbowman.sig1.x.hd.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 128,
+   "h": 8
+  },
+  "scale": "3",
+  "ageborn": {
+   "visualId": "unit.crossbowman",
+   "name": "Crossbowman",
+   "heightLu": 68,
+   "widthLu": 58.1,
+   "pxPerLu": 2.46,
+   "feetPx": [
+    226,
+    358
+   ],
+   "anchorsLu": {
+    "head": [
+     2,
+     66
+    ],
+    "hitCenter": [
+     0,
+     32
+    ],
+    "muzzle": [
+     38,
+     34
+    ]
+   },
+   "facing": "right",
+   "note": "anchorsLu are screen-plane lu from the feet (x right, y up)",
+   "gait": "biped",
+   "extrasOf": "crossbowman",
+   "clips": {
+    "aim": {
+     "frames": 2,
+     "loop": true,
+     "sequence": [
+      0,
+      1
+     ],
+     "durationsMs": [
+      160,
+      160
+     ],
+     "durationMs": 320,
+     "anchorsLu": {
+      "muzzle": [
+       [
+        39.7,
+        23.4
+       ],
+       [
+        40.3,
+        24.0
+       ]
+      ]
+     }
+    }
+   },
+   "team": {
+    "mode": "tint-underlay",
+    "frameSuffix": "_team",
+    "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
+   },
+   "poseSheet": "sig1",
+   "drop": 1
+  }
+ }
+}

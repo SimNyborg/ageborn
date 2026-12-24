@@ -34,7 +34,7 @@ import zlib
 import numpy as np
 
 from . import config as C
-from . import look2d
+from . import look2d, pose_sheets
 from .colors import hex_to_rgb, mix, rgb_to_hex, shadow, to_linear
 
 # value amplitude per kind (a fraction of sRGB value), its pattern, how much dirt it takes on its lower third,
@@ -615,7 +615,10 @@ def checks(mod, out_dir, file_slug, stats, clip_meta, log=print, ref_slug=None):
     rgba = stats.get("colourRule", {}).get("worstPct", 0.0)
     res["colourRuleRgbaPct"] = rgba
     enc = {}
-    for suffix in (".hd", "", ".x.hd", ".x"):
+    # (ART-2: and the drop-only pose sheets, `<slug>.sig<N>.x`, pose_sheets.py)
+    poses = sorted({f[len(file_slug):-len(".json")].replace(".hd", "") for f in pose_sheets.stale_files(out_dir, file_slug)
+                    if f.endswith(".json")})
+    for suffix in [".hd", "", ".x.hd", ".x"] + [s + hd for s in poses for hd in (".hd", "")]:
         p = os.path.join(out_dir, f"{file_slug}{suffix}.json")
         if os.path.exists(p):
             pct, fr = look2d.sheet_rule(p)
@@ -665,6 +668,12 @@ def checks(mod, out_dir, file_slug, stats, clip_meta, log=print, ref_slug=None):
             sa, sb = look2d.silhouette(a, name).sum(), look2d.silhouette(b, other).sum()
             if sb > 0:
                 ratios.append((sa / sb, name[len(pre_a):]))
+    # the pose sheets (ART-2) are poses only: reported with the poses, outside the +2%
+    for s in poses:
+        p = os.path.join(out_dir, f"{file_slug}{s}.hd.json")
+        if os.path.exists(p):
+            _, pd = look2d.frames_of(p)
+            pose_px += pd["meta"]["size"]["w"] * pd["meta"]["size"]["h"]
     if ratios:
         lo, hi = min(ratios), max(ratios)
         res["silhouetteAreaVsRef"] = {"min": round(lo[0], 3), "minFrame": lo[1], "max": round(hi[0], 3),

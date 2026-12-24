@@ -1,0 +1,292 @@
+{
+ "frames": {
+  "barrier_trooper_shield_lock_00": {
+   "frame": {
+    "x": 191,
+    "y": 2,
+    "w": 182,
+    "h": 159
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 181,
+    "y": 221,
+    "w": 182,
+    "h": 159
+   },
+   "sourceSize": {
+    "w": 514,
+    "h": 430
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.84651
+   }
+  },
+  "barrier_trooper_shield_lock_00_team": {
+   "frame": {
+    "x": 880,
+    "y": 2,
+    "w": 124,
+    "h": 157
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 224,
+    "y": 213,
+    "w": 124,
+    "h": 157
+   },
+   "sourceSize": {
+    "w": 514,
+    "h": 430
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.84651
+   }
+  },
+  "barrier_trooper_shield_lock_01": {
+   "frame": {
+    "x": 563,
+    "y": 2,
+    "w": 185,
+    "h": 158
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 181,
+    "y": 222,
+    "w": 185,
+    "h": 158
+   },
+   "sourceSize": {
+    "w": 514,
+    "h": 430
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.84651
+   }
+  },
+  "barrier_trooper_shield_lock_01_team": {
+   "frame": {
+    "x": 1136,
+    "y": 2,
+    "w": 124,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 224,
+    "y": 214,
+    "w": 124,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 514,
+    "h": 430
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.84651
+   }
+  },
+  "barrier_trooper_shield_lock_02": {
+   "frame": {
+    "x": 377,
+    "y": 2,
+    "w": 182,
+    "h": 159
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 181,
+    "y": 221,
+    "w": 182,
+    "h": 159
+   },
+   "sourceSize": {
+    "w": 514,
+    "h": 430
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.84651
+   }
+  },
+  "barrier_trooper_shield_lock_02_team": {
+   "frame": {
+    "x": 1008,
+    "y": 2,
+    "w": 124,
+    "h": 157
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 224,
+    "y": 213,
+    "w": 124,
+    "h": 157
+   },
+   "sourceSize": {
+    "w": 514,
+    "h": 430
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.84651
+   }
+  },
+  "barrier_trooper_shield_lock_03": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 185,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 181,
+    "y": 220,
+    "w": 185,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 514,
+    "h": 430
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.84651
+   }
+  },
+  "barrier_trooper_shield_lock_03_team": {
+   "frame": {
+    "x": 752,
+    "y": 2,
+    "w": 124,
+    "h": 158
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 224,
+    "y": 212,
+    "w": 124,
+    "h": 158
+   },
+   "sourceSize": {
+    "w": 514,
+    "h": 430
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.84651
+   }
+  }
+ },
+ "animations": {
+  "shield_lock": [
+   "barrier_trooper_shield_lock_00",
+   "barrier_trooper_shield_lock_01",
+   "barrier_trooper_shield_lock_02",
+   "barrier_trooper_shield_lock_03"
+  ],
+  "shield_lock_team": [
+   "barrier_trooper_shield_lock_00_team",
+   "barrier_trooper_shield_lock_01_team",
+   "barrier_trooper_shield_lock_02_team",
+   "barrier_trooper_shield_lock_03_team"
+  ]
+ },
+ "meta": {
+  "app": "ageborn art/blender pipeline",
+  "version": "2",
+  "image": "barrier_trooper.sig.x.hd.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1280,
+   "h": 164
+  },
+  "scale": "3",
+  "ageborn": {
+   "visualId": "unit.barrier_trooper",
+   "name": "Barrier Trooper",
+   "heightLu": 70,
+   "widthLu": 48.0,
+   "pxPerLu": 2.46,
+   "feetPx": [
+    260,
+    364
+   ],
+   "anchorsLu": {
+    "head": [
+     2,
+     68
+    ],
+    "hitCenter": [
+     0,
+     32
+    ]
+   },
+   "facing": "right",
+   "note": "anchorsLu are screen-plane lu from the feet (x right, y up)",
+   "gait": "biped",
+   "extrasOf": "barrier_trooper",
+   "clips": {
+    "shield_lock": {
+     "frames": 4,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "durationsMs": [
+      220,
+      180,
+      220,
+      180
+     ],
+     "durationMs": 800,
+     "anchorsLu": {
+      "clubHead": [
+       [
+        -27.6,
+        9.0
+       ],
+       [
+        -27.6,
+        8.6
+       ],
+       [
+        -27.6,
+        9.0
+       ],
+       [
+        -27.6,
+        9.3
+       ]
+      ]
+     }
+    }
+   },
+   "team": {
+    "mode": "tint-underlay",
+    "frameSuffix": "_team",
+    "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
+   },
+   "poseSheet": "sig",
+   "drop": null
+  }
+ }
+}

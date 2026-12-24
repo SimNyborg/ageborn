@@ -100,24 +100,30 @@ for (const age of readdirSync(UNITS, { withFileTypes: true }).filter((d) => d.is
 // Aim data (queue item 44's art part; W0 COMMON C2): `aimDeg`, `release` and `omni` well formed on attack clips only, and
 // every aimed variant (`<clip>_up45`, `_up70`, `_down`, in the extras sheet) naming its base with `aimOf` and keeping the
 // base clip's timing exactly. Which clips must carry aim data comes from the content: tests/integrity/aimData.test.ts.
-const AIMED = /^(attack(?:_b|_c|_alt)?)_(up45|up70|down)$/;
+// (The Firing Line's kneeling shot `kneel_shot`, signatures drop 2, is a shot clip with aimed variants too.)
+const AIMED = /^(attack(?:_b|_c|_alt)?|kneel_shot)_(up45|up70|down)$/;
 let aimed = 0;
 let aimClips = 0;
 for (const age of readdirSync(UNITS, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name)) {
   const files = readdirSync(path.join(UNITS, age)).filter((f) => f.endsWith('.json'));
   for (const core of files.filter((f) => !f.includes('.x.') && !f.endsWith('.x.json'))) {
     const stem = core.replace(/\.json$/, '');
-    const xFile = stem.endsWith('.hd') ? `${stem.slice(0, -3)}.x.hd.json` : `${stem}.x.json`;
-    const coreClips = JSON.parse(readFileSync(path.join(UNITS, age, core), 'utf8')).meta?.ageborn?.clips ?? {};
-    const xClips = files.includes(xFile) ? (JSON.parse(readFileSync(path.join(UNITS, age, xFile), 'utf8')).meta?.ageborn?.clips ?? {}) : {};
-    for (const [where, clips] of [[`${age}/${core}`, coreClips], [`${age}/${xFile}`, xClips]]) {
+    const hd = stem.endsWith('.hd') ? '.hd' : '';
+    const base = hd ? stem.slice(0, -3) : stem;
+    // the extras sheet and (ART-2) the drop-only pose sheets `<slug>.sig<N>.x`, which hold the kneeling shot's variants
+    const extras = files.filter((f) => f === `${base}.x${hd}.json` || (f.startsWith(`${base}.sig`) && new RegExp(`^\\.sig\\d*\\.x${hd ? '\\.hd' : ''}\\.json$`).test(f.slice(base.length))));
+    const read = (f) => JSON.parse(readFileSync(path.join(UNITS, age, f), 'utf8')).meta?.ageborn?.clips ?? {};
+    const coreClips = read(core);
+    const byFile = extras.map((f) => [`${age}/${f}`, read(f)]);
+    const xClips = Object.assign({}, ...byFile.map(([, c]) => c));
+    for (const [where, clips] of [[`${age}/${core}`, coreClips], ...byFile]) {
       for (const [name, c] of Object.entries(clips)) {
         const at = `${where} ${name}`;
         const variant = AIMED.exec(name);
         if (variant && where.endsWith(core)) errors.push(`${at}: an aimed variant belongs in the extras sheet`);
         if (c.aimDeg === undefined && c.release === undefined && c.omni === undefined && c.aimOf === undefined) continue;
         aimClips++;
-        if (!/^attack/.test(name) || c.impactAt === undefined) errors.push(`${at}: aim keys on a clip that is not an attack`);
+        if (!/^(attack|kneel_shot)/.test(name) || c.impactAt === undefined) errors.push(`${at}: aim keys on a clip that is not an attack`);
         if (c.aimDeg !== undefined && !(Number.isFinite(c.aimDeg) && Math.abs(c.aimDeg) <= 180)) errors.push(`${at}: aimDeg ${c.aimDeg}`);
         if (c.aimDeg !== undefined && c.omni !== undefined) errors.push(`${at}: aimDeg and omni together`);
         if (c.omni !== undefined && c.omni !== true) errors.push(`${at}: omni ${c.omni}`);

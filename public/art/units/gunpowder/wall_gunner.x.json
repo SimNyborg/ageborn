@@ -2,8 +2,8 @@
  "frames": {
   "wall_gunner_attack_b_01": {
    "frame": {
-    "x": 263,
-    "y": 198,
+    "x": 276,
+    "y": 2,
     "w": 108,
     "h": 95
    },
@@ -26,8 +26,8 @@
   },
   "wall_gunner_attack_b_01_team": {
    "frame": {
-    "x": 55,
-    "y": 299,
+    "x": 388,
+    "y": 88,
     "w": 49,
     "h": 81
    },
@@ -50,8 +50,8 @@
   },
   "wall_gunner_attack_b_02": {
    "frame": {
-    "x": 116,
-    "y": 206,
+    "x": 149,
+    "y": 200,
     "w": 107,
     "h": 97
    },
@@ -74,8 +74,8 @@
   },
   "wall_gunner_attack_b_02_team": {
    "frame": {
-    "x": 2,
-    "y": 299,
+    "x": 388,
+    "y": 2,
     "w": 49,
     "h": 82
    },
@@ -98,8 +98,8 @@
   },
   "wall_gunner_attack_b_03": {
    "frame": {
-    "x": 333,
-    "y": 99,
+    "x": 162,
+    "y": 2,
     "w": 110,
     "h": 95
    },
@@ -122,8 +122,8 @@
   },
   "wall_gunner_attack_b_03_team": {
    "frame": {
-    "x": 330,
-    "y": 297,
+    "x": 323,
+    "y": 191,
     "w": 48,
     "h": 79
    },
@@ -146,8 +146,8 @@
   },
   "wall_gunner_attack_b_04": {
    "frame": {
-    "x": 333,
-    "y": 2,
+    "x": 173,
+    "y": 101,
     "w": 111,
     "h": 93
    },
@@ -170,8 +170,8 @@
   },
   "wall_gunner_attack_b_04_team": {
    "frame": {
-    "x": 382,
-    "y": 281,
+    "x": 388,
+    "y": 173,
     "w": 50,
     "h": 78
    },
@@ -195,7 +195,7 @@
   "wall_gunner_attack_b_05": {
    "frame": {
     "x": 2,
-    "y": 95,
+    "y": 200,
     "w": 143,
     "h": 102
    },
@@ -218,8 +218,8 @@
   },
   "wall_gunner_attack_b_05_team": {
    "frame": {
-    "x": 263,
-    "y": 107,
+    "x": 288,
+    "y": 101,
     "w": 46,
     "h": 86
    },
@@ -243,7 +243,7 @@
   "wall_gunner_attack_b_06": {
    "frame": {
     "x": 2,
-    "y": 2,
+    "y": 107,
     "w": 167,
     "h": 89
    },
@@ -266,8 +266,8 @@
   },
   "wall_gunner_attack_b_06_team": {
    "frame": {
-    "x": 108,
-    "y": 307,
+    "x": 260,
+    "y": 198,
     "w": 59,
     "h": 75
    },
@@ -290,7 +290,7 @@
   },
   "wall_gunner_attack_b_07": {
    "frame": {
-    "x": 173,
+    "x": 2,
     "y": 2,
     "w": 156,
     "h": 101
@@ -314,8 +314,8 @@
   },
   "wall_gunner_attack_b_07_team": {
    "frame": {
-    "x": 227,
-    "y": 297,
+    "x": 338,
+    "y": 101,
     "w": 46,
     "h": 85
    },
@@ -326,102 +326,6 @@
     "y": 88,
     "w": 46,
     "h": 85
-   },
-   "sourceSize": {
-    "w": 308,
-    "h": 227
-   },
-   "anchor": {
-    "x": 0.38636,
-    "y": 0.79295
-   }
-  },
-  "wall_gunner_aim_00": {
-   "frame": {
-    "x": 149,
-    "y": 107,
-    "w": 110,
-    "h": 95
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 93,
-    "y": 94,
-    "w": 110,
-    "h": 95
-   },
-   "sourceSize": {
-    "w": 308,
-    "h": 227
-   },
-   "anchor": {
-    "x": 0.38636,
-    "y": 0.79295
-   }
-  },
-  "wall_gunner_aim_00_team": {
-   "frame": {
-    "x": 375,
-    "y": 198,
-    "w": 48,
-    "h": 79
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 100,
-    "y": 95,
-    "w": 48,
-    "h": 79
-   },
-   "sourceSize": {
-    "w": 308,
-    "h": 227
-   },
-   "anchor": {
-    "x": 0.38636,
-    "y": 0.79295
-   }
-  },
-  "wall_gunner_aim_01": {
-   "frame": {
-    "x": 2,
-    "y": 201,
-    "w": 110,
-    "h": 94
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 93,
-    "y": 95,
-    "w": 110,
-    "h": 94
-   },
-   "sourceSize": {
-    "w": 308,
-    "h": 227
-   },
-   "anchor": {
-    "x": 0.38636,
-    "y": 0.79295
-   }
-  },
-  "wall_gunner_aim_01_team": {
-   "frame": {
-    "x": 277,
-    "y": 297,
-    "w": 49,
-    "h": 79
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 99,
-    "y": 95,
-    "w": 49,
-    "h": 79
    },
    "sourceSize": {
     "w": 308,
@@ -461,14 +365,6 @@
    "wall_gunner_attack_08_team",
    "wall_gunner_attack_09_team",
    "wall_gunner_attack_10_team"
-  ],
-  "aim": [
-   "wall_gunner_aim_00",
-   "wall_gunner_aim_01"
-  ],
-  "aim_team": [
-   "wall_gunner_aim_00_team",
-   "wall_gunner_aim_01_team"
   ]
  },
  "meta": {
@@ -478,7 +374,7 @@
   "format": "RGBA8888",
   "size": {
    "w": 448,
-   "h": 384
+   "h": 304
   },
   "scale": "1.5",
   "ageborn": {
@@ -610,38 +506,15 @@
        32.3
       ]
      }
-    },
-    "aim": {
-     "frames": 2,
-     "loop": true,
-     "sequence": [
-      0,
-      1
-     ],
-     "durationsMs": [
-      460,
-      460
-     ],
-     "durationMs": 920,
-     "anchorsLu": {
-      "muzzle": [
-       [
-        63.7,
-        27.4
-       ],
-       [
-        63.7,
-        27.0
-       ]
-      ]
-     }
     }
    },
    "team": {
     "mode": "tint-underlay",
     "frameSuffix": "_team",
     "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
-   }
+   },
+   "poseSheet": "",
+   "drop": null
   }
  }
 }

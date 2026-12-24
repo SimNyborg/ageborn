@@ -1,0 +1,523 @@
+{
+ "frames": {
+  "hover_tank_charge_00": {
+   "frame": {
+    "x": 2,
+    "y": 624,
+    "w": 362,
+    "h": 322
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 276,
+    "y": 259,
+    "w": 362,
+    "h": 322
+   },
+   "sourceSize": {
+    "w": 856,
+    "h": 606
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.89109
+   }
+  },
+  "hover_tank_charge_00_team": {
+   "frame": {
+    "x": 777,
+    "y": 503,
+    "w": 227,
+    "h": 247
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 303,
+    "y": 263,
+    "w": 227,
+    "h": 247
+   },
+   "sourceSize": {
+    "w": 856,
+    "h": 606
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.89109
+   }
+  },
+  "hover_tank_charge_01": {
+   "frame": {
+    "x": 368,
+    "y": 956,
+    "w": 361,
+    "h": 305
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 276,
+    "y": 258,
+    "w": 361,
+    "h": 305
+   },
+   "sourceSize": {
+    "w": 856,
+    "h": 606
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.89109
+   }
+  },
+  "hover_tank_charge_01_team": {
+   "frame": {
+    "x": 779,
+    "y": 253,
+    "w": 228,
+    "h": 246
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 303,
+    "y": 262,
+    "w": 228,
+    "h": 246
+   },
+   "sourceSize": {
+    "w": 856,
+    "h": 606
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.89109
+   }
+  },
+  "hover_tank_charge_02": {
+   "frame": {
+    "x": 399,
+    "y": 326,
+    "w": 374,
+    "h": 316
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 263,
+    "y": 261,
+    "w": 374,
+    "h": 316
+   },
+   "sourceSize": {
+    "w": 856,
+    "h": 606
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.89109
+   }
+  },
+  "hover_tank_charge_02_team": {
+   "frame": {
+    "x": 2,
+    "y": 1275,
+    "w": 230,
+    "h": 245
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 302,
+    "y": 264,
+    "w": 230,
+    "h": 245
+   },
+   "sourceSize": {
+    "w": 856,
+    "h": 606
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.89109
+   }
+  },
+  "hover_tank_charge_03": {
+   "frame": {
+    "x": 2,
+    "y": 314,
+    "w": 393,
+    "h": 306
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 244,
+    "y": 262,
+    "w": 393,
+    "h": 306
+   },
+   "sourceSize": {
+    "w": 856,
+    "h": 606
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.89109
+   }
+  },
+  "hover_tank_charge_03_team": {
+   "frame": {
+    "x": 734,
+    "y": 754,
+    "w": 229,
+    "h": 243
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 303,
+    "y": 268,
+    "w": 229,
+    "h": 243
+   },
+   "sourceSize": {
+    "w": 856,
+    "h": 606
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.89109
+   }
+  },
+  "hover_tank_charge_04": {
+   "frame": {
+    "x": 2,
+    "y": 950,
+    "w": 362,
+    "h": 321
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 276,
+    "y": 260,
+    "w": 362,
+    "h": 321
+   },
+   "sourceSize": {
+    "w": 856,
+    "h": 606
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.89109
+   }
+  },
+  "hover_tank_charge_04_team": {
+   "frame": {
+    "x": 733,
+    "y": 1001,
+    "w": 229,
+    "h": 242
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 303,
+    "y": 268,
+    "w": 229,
+    "h": 242
+   },
+   "sourceSize": {
+    "w": 856,
+    "h": 606
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.89109
+   }
+  },
+  "hover_tank_charge_05": {
+   "frame": {
+    "x": 368,
+    "y": 646,
+    "w": 362,
+    "h": 306
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 276,
+    "y": 258,
+    "w": 362,
+    "h": 306
+   },
+   "sourceSize": {
+    "w": 856,
+    "h": 606
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.89109
+   }
+  },
+  "hover_tank_charge_05_team": {
+   "frame": {
+    "x": 779,
+    "y": 2,
+    "w": 228,
+    "h": 247
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 303,
+    "y": 262,
+    "w": 228,
+    "h": 247
+   },
+   "sourceSize": {
+    "w": 856,
+    "h": 606
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.89109
+   }
+  },
+  "hover_tank_charge_06": {
+   "frame": {
+    "x": 399,
+    "y": 2,
+    "w": 376,
+    "h": 320
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 262,
+    "y": 259,
+    "w": 376,
+    "h": 320
+   },
+   "sourceSize": {
+    "w": 856,
+    "h": 606
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.89109
+   }
+  },
+  "hover_tank_charge_06_team": {
+   "frame": {
+    "x": 368,
+    "y": 1265,
+    "w": 228,
+    "h": 251
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 303,
+    "y": 259,
+    "w": 228,
+    "h": 251
+   },
+   "sourceSize": {
+    "w": 856,
+    "h": 606
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.89109
+   }
+  },
+  "hover_tank_charge_07": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 393,
+    "h": 308
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 245,
+    "y": 261,
+    "w": 393,
+    "h": 308
+   },
+   "sourceSize": {
+    "w": 856,
+    "h": 606
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.89109
+   }
+  },
+  "hover_tank_charge_07_team": {
+   "frame": {
+    "x": 600,
+    "y": 1265,
+    "w": 227,
+    "h": 250
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 303,
+    "y": 262,
+    "w": 227,
+    "h": 250
+   },
+   "sourceSize": {
+    "w": 856,
+    "h": 606
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.89109
+   }
+  }
+ },
+ "animations": {
+  "charge": [
+   "hover_tank_charge_00",
+   "hover_tank_charge_01",
+   "hover_tank_charge_02",
+   "hover_tank_charge_03",
+   "hover_tank_charge_04",
+   "hover_tank_charge_05",
+   "hover_tank_charge_06",
+   "hover_tank_charge_07"
+  ],
+  "charge_team": [
+   "hover_tank_charge_00_team",
+   "hover_tank_charge_01_team",
+   "hover_tank_charge_02_team",
+   "hover_tank_charge_03_team",
+   "hover_tank_charge_04_team",
+   "hover_tank_charge_05_team",
+   "hover_tank_charge_06_team",
+   "hover_tank_charge_07_team"
+  ]
+ },
+ "meta": {
+  "app": "ageborn art/blender pipeline",
+  "version": "2",
+  "image": "hover_tank.sig.x.hd.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1024,
+   "h": 1524
+  },
+  "scale": "3",
+  "ageborn": {
+   "visualId": "unit.hover_tank",
+   "name": "Hover Tank",
+   "heightLu": 112,
+   "widthLu": 136.6,
+   "pxPerLu": 2.46,
+   "feetPx": [
+    428,
+    540
+   ],
+   "anchorsLu": {
+    "head": [
+     0,
+     100
+    ],
+    "hitCenter": [
+     0,
+     36
+    ],
+    "muzzle": [
+     59,
+     66
+    ]
+   },
+   "facing": "right",
+   "note": "anchorsLu are screen-plane lu from the feet (x right, y up)",
+   "gait": "hover",
+   "extrasOf": "hover_tank",
+   "clips": {
+    "charge": {
+     "frames": 8,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "durationsMs": [
+      62,
+      63,
+      62,
+      63,
+      62,
+      63,
+      62,
+      63
+     ],
+     "durationMs": 500,
+     "gait": "hover",
+     "gaitSpeedLuPerS": 103.125,
+     "cycleMs": 500,
+     "anchorsLu": {
+      "muzzle": [
+       [
+        79.5,
+        37.2
+       ],
+       [
+        79.5,
+        40.1
+       ],
+       [
+        79.6,
+        41.3
+       ],
+       [
+        79.7,
+        41.3
+       ],
+       [
+        79.9,
+        40.9
+       ],
+       [
+        79.9,
+        39.4
+       ],
+       [
+        79.8,
+        36.7
+       ],
+       [
+        79.6,
+        35.4
+       ]
+      ]
+     }
+    }
+   },
+   "team": {
+    "mode": "tint-underlay",
+    "frameSuffix": "_team",
+    "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
+   },
+   "poseSheet": "sig",
+   "drop": null
+  }
+ }
+}
