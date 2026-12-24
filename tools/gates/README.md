@@ -58,7 +58,8 @@ check, so batches from several machines can be copied into one folder before `np
 **The held balls in G7** (PLAN 10.1, decision 4): `flag_ball`, `shield_ball`, `longrange_ball` and, for drop 1, the
 held line ball (`line_ball`, drop 2's G5 proxy; before drop 2 it fields the baseline held at 800 with the Ranged slot
 weighted up) pass under their ceiling (45%) and within +5 points of their live row; the gate table reads them so
-(`HELD_BALLS`). Release run 1's commit predates `line_ball` in the B12 list; it was measured on its own (below).
+(`HELD_BALLS`). Release run 1's commit predates `line_ball` in the B12 list; it was measured on its own at release
+size on 459fd75 (`docs/signatures/reports/gates.md`, 2026-12-24).
 
 **Reading G1 against the live row.** The paired drop − live difference has about √2 the spread of one row: the two
 games part within seconds, so the shared seed barely correlates them. Its 95% CI is about ±6-7 at 400 matches and
