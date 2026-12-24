@@ -36,3 +36,12 @@ Nits (fold in, no re-review):
 - The village church's tower (a p=7 box) reads as a round white tube under a needle spire, a minaret at 1x. Give it crisp corners, a belfry opening and the spire's broaches.
 - The thin turret beside the keep is a pale pill with a rounded top. Give it a cap or crenels.
 - The far downs are symmetric domes with rows of tiny trees on their crests. Give some of them a shoulder or a saddle.
+
+## medieval.classic round 1b: FIX
+
+1. This replaces item 6 of round 1 (stricter than the rule as written). Item 6, clarified: the castle must be clear
+   (at most 12% covered) at the views where the camera rests: phone L, M and R, and the real opening view (the Lite
+   shot). A mid piece may pass in front of it while the camera pans between them. Move the lime and the willow left and
+   the mill and the farm right until those four views are clear, and tag every mid piece near the castle as near, so
+   the guard checks it. If you have already done round 1's item 6, check it against this and keep whichever layout
+   meets this text with the fuller middle ground.
