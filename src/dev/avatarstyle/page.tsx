@@ -7,6 +7,7 @@
 import type { AvatarSlot, BaseEmoteId } from '@/contracts';
 import { AvatarLookView, loadWearableArt, type ResolvedLook } from '@/ui/components/Avatar';
 import { EmoteHead } from '@/ui/components/avatar/EmoteHead';
+import { avatar as AVATAR } from '@/content/raw/avatar';
 import { starterParts } from '@/ui/components/avatar/look';
 import { TINTS } from '@/ui/components/avatar/palette';
 
@@ -102,6 +103,18 @@ export default function Page() {
               <AvatarLookView look={with_(slot, id)} size={slot === 'top' ? 96 : 72} crop={slot === 'top' ? 'bust' : 'head'} />
             </Cell>
           ))}
+        </section>
+      ))}
+      {(['headwear', 'top', 'accessory', 'hair', 'facialHair'] as const).map((slot) => (
+        <section key={`w${slot}`} data-testid={`as-w-${slot}`} style={row}>
+          <div style={tag}>all {slot}</div>
+          {AVATAR.parts
+            .filter((x) => x.slot === slot && x.rarity !== 'starter')
+            .map((x) => (
+              <Cell key={x.id} label={x.id.replace(/^[a-z]+_/, '')}>
+                <AvatarLookView look={with_(slot, x.id)} size={slot === 'top' || slot === 'accessory' ? 80 : 64} crop={slot === 'top' || slot === 'accessory' ? 'bust' : 'head'} />
+              </Cell>
+            ))}
         </section>
       ))}
       <section data-testid="as-emotes" style={row}>
