@@ -550,3 +550,32 @@ image.
     then gets its own fix (a same-tick cast lands for both).
 - **A leap's `moved` is a signed x step**, while a walk's is an own-side step. No rule reads its sign. The symmetry
   test compares its size.
+
+### 5. The Medieval vanguard was a pair of raiders (SIG-CONTENT's finding, F1d item 4)
+
+- **What happened.** The sim picks each age's vanguard (A2.4: 2 free troops at every age-up) as the age's first Common
+  Infantry by id. In Medieval that is the Brigand, which drop 1 makes a raider (Plunder 3, HP 213). So every age-up into
+  Medieval sent two free raiders past the front to the enemy base.
+  - SIG-CONTENT read +5.2 [-0.4, 10.7] at Ledger's Medieval level 2 (n 300) with the Brigand reverted.
+- **The rule now** (`src/sim/rules.ts`): a raider never marches as the vanguard. The age's starter Infantry takes its
+  place: the first Common Infantry of its table that is no raider.
+  - On drop content that is the Footman, as DESIGN's own Medieval script has it ("2 Vanguard Footmen march out").
+  - The first non-raider by id would have been the Flailman.
+  - Live content has no raider, so it is unchanged: goldens 01-17 keep their hashes. Golden 18 never ages up.
+  - Mail's scale (A18.5.2: a share of the age's Infantry Common damage) keeps the first Common Infantry by id, the
+    Brigand, as live.
+- **Tests** (`src/sim/test/signatures.raider.test.ts`): no age's vanguard is a raider on drop content; the ages whose
+  first Common Infantry is no raider keep it; an age-up into Medieval on drop content sends two Footmen; Mail's scale is
+  unchanged.
+- **Found on the way (live, for the owner after the switch-on).** By id, the live vanguard differs from the age's starter
+  Infantry, the table's first card, in five of eight ages:
+
+  | Age | Live vanguard (by id) | Starter Infantry (by table) |
+  |---|---|---|
+  | Medieval | Brigand | Footman |
+  | Industrial | Coal Miners | Riveter |
+  | Modern | Commando | Trench Raider |
+  | Future | Android Pair | Photon Knight |
+  | Cosmic | Crystal Guard | Star Legionnaire |
+
+  DESIGN's scripts name the starter. Changing it moves the live game, so it is the owner's call, after the switch-on.

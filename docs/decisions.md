@@ -4027,3 +4027,16 @@ The orchestrator's job 9 (blocking R2). Report: `docs/art-round/reports/polish.m
   matches carries ±3.1 of luck in the bots' streams, the width of its band.
 - **Left for after the switch-on (live):** the Cave Bear's Time Stop is cast in unit order. Two bears meeting on one
   tick do not stun each other at once: the one processed first stuns the other, which then casts nearer contact.
+
+## Signatures drop 1 (SIG-LEAD, F1d item 4 follow-up): a raider never marches as the vanguard (2026-12-24)
+
+- **Rule.** A2.4's vanguard is the age's first Common Infantry by id. When that card is a raider (A18.17.3), the age's
+  starter Infantry takes its place: the first Common Infantry of its table that is no raider. On drop 1 the Footman
+  replaces the Brigand, which drop 1 makes a raider. Before this, every age-up into Medieval sent two free raiders past
+  the front (SIG-CONTENT's finding; +5.2 at Ledger's Medieval level 2 with the Brigand reverted).
+- **Why the starter and not the next card by id.** The next card by id is the Flailman, a Shatter specialist. The
+  starter is the age's plain front-line Infantry, and DESIGN's Medieval script already says "2 Vanguard Footmen".
+- **Scope.** Live content has no raider, so the live game and goldens 01-17 are unchanged. Mail's scale (A18.5.2) keeps
+  the first Common Infantry by id.
+- **Reported, not changed.** On live content, five of eight ages' vanguards (by id) are not their starter Infantry (by
+  table). Changing that moves the live game, so it is the owner's call after the switch-on.
