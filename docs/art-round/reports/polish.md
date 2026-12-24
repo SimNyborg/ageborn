@@ -1240,6 +1240,15 @@ px/s scroll, 891 of 937 frames had a preview in view. The tiles sharpen once the
 machine after a 300 px/s scroll, the 6 previews left in view at 844 x 390 sharpened within 0.9 s, and 22 at 1280 x
 720 within 2.2 s.
 
+How a scroll in progress reads (REVIEW's condition; `S/polish/shots12/`):
+- `preview-vs-full-844x390.png` is the worst case: the 48 px previews at 3x, enlarged 4.7 times. They are soft but
+  read as their cards, with the same shapes, colours and framing (the cauldron, the trebuchet, the arrows), and the
+  cost, level and class marks stay sharp, as the tile draws them.
+- At 1280 x 720 on 2x (`scroll-moving-1280x720.png`) a preview is enlarged 3.6 times. The incoming rows there were
+  mostly unowned silhouettes, which read the same at any size.
+- When a preview sharpens, the detail steps in (arrowheads, a rim) without a change of colour or place. REVIEW's 120 ms
+  cross-fade would soften that step; it is left for a later pass, with the jump target's previews asked for first.
+
 **SIG-ART's decode, tried and not shipping** (`portrait-decode` d6fd8c7, merged in scratch onto 020ce88; `quiet.sh`
 at load 0.3-1.8; `S/polish/tools/final_r3.sh`, log `S/polish/logs/j11-final-r3-d6fd.log`). At CPU x1 it brought every
 preview in about a second after the first portrait. At 4x CPU, SIG-ART measured REVIEW's case going from 22 frames with
