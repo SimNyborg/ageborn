@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import type { UnitView, VisualDef } from '@/contracts/art';
 import { AtlasAdapter, type AtlasData } from '../adapters/atlas';
 import { crashRock, crashTip, CRASH_TIP_MS, fallShape, FALL_REF_LU, flyerFall, standsOnEnd } from '../adapters/atlasCombat';
-import { loopPhase } from '../adapters/atlasMotion';
+import { CHEER_DELAY_MAX_MS, cheerDelayMs, cheerKind, cheerMs, cheerPose, loopPhase, type CheerKind } from '../adapters/atlasMotion';
 import { MANIFEST } from '../manifest';
 import { createArtProvider } from '../provider';
 
@@ -196,7 +196,7 @@ describe('C11: dieWith({ fallLu }) on the atlas view', () => {
 // R1: loops start at the unit's own phase
 
 /** Eight distinct frames per loop, so the shown texture names the phase. */
-function loopSheet(): AtlasData & { anims: Record<string, Texture[]> } {
+function loopSheet(gait?: string): AtlasData & { anims: Record<string, Texture[]> } {
   const anims: Record<string, Texture[]> = {
     idle: Array.from({ length: 8 }, () => at(0)),
     walk: Array.from({ length: 8 }, () => at(0)),
@@ -216,6 +216,7 @@ function loopSheet(): AtlasData & { anims: Record<string, Texture[]> } {
       die: { durationsMs: [100], hideUnitAtMs: 100 },
     },
     heightLu: 46,
+    ...(gait ? { gait } : {}),
   } as AtlasData & { anims: Record<string, Texture[]> };
 }
 
@@ -310,5 +311,167 @@ describe('R1: per-unit loop phase', () => {
     v.play('walk', { loop: true });
     v.update(1);
     expect(shownIn(s, v)).toBe('walk#0');
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// R6: the cheer
+
+describe('R6: the cheer (curves)', () => {
+  it('picks the motion by gait and mass: soldiers hop, heavies stomp, animals and riders rear, cars rev, flyers swoop', () => {
+    expect(cheerKind('biped', 'light')).toBe('hop');
+    expect(cheerKind(null, 'medium')).toBe('hop');
+    expect(cheerKind('biped', 'heavy')).toBe('stomp');
+    expect(cheerKind('heavy', 'medium')).toBe('stomp');
+    expect(cheerKind('walker', 'medium')).toBe('stomp');
+    expect(cheerKind('quad', 'heavy')).toBe('rear');
+    expect(cheerKind('rider', 'medium')).toBe('rear');
+    expect(cheerKind('wheeled', 'medium')).toBe('rev');
+    expect(cheerKind('tracked', 'heavy')).toBe('rev');
+    expect(cheerKind('fly', 'light')).toBe('swoop');
+    expect(cheerKind('hover', 'heavy')).toBe('swoop');
+  });
+
+  it('gives each unit its own delay within 0-250 ms, spread over a wave of consecutive ids', () => {
+    const d = Array.from({ length: 8 }, (_, i) => cheerDelayMs(i + 1));
+    for (const v of d) expect(v >= 0 && v < CHEER_DELAY_MAX_MS).toBe(true);
+    expect(new Set(d).size).toBe(8);
+    const sorted = [...d].sort((a, b) => a - b);
+    expect((sorted[7] as number) - (sorted[0] as number)).toBeGreaterThan(180);
+    expect(cheerDelayMs(5)).toBe(cheerDelayMs(5));
+    expect(cheerDelayMs(0)).toBe(0);
+  });
+
+  const kinds: CheerKind[] = ['hop', 'stomp', 'rear', 'rev', 'swoop'];
+  const sample = (kind: CheerKind, h: number, mass: 'light' | 'medium' | 'heavy', reduce = false) => {
+    const total = cheerMs(kind, h, mass);
+    return Array.from({ length: 200 }, (_, i) => cheerPose(kind, (i + 0.5) * (total / 200), h, mass, reduce));
+  };
+
+  it('starts and ends at rest, with no jump anywhere (every kind, small and big)', () => {
+    for (const kind of kinds) {
+      for (const [h, mass] of [[40, 'light'], [110, 'medium'], [190, 'heavy']] as const) {
+        const total = cheerMs(kind, h, mass);
+        expect(cheerPose(kind, 0, h, mass)).toMatchObject({ x: 0, y: 0, rot: 0, sx: 1, sy: 1, done: false });
+        expect(cheerPose(kind, total, h, mass)).toMatchObject({ x: 0, y: 0, rot: 0, done: true });
+        const ps = [cheerPose(kind, 0, h, mass), ...sample(kind, h, mass), cheerPose(kind, total, h, mass)];
+        for (let i = 1; i < ps.length; i++) {
+          const a = ps[i - 1] as ReturnType<typeof cheerPose>;
+          const b = ps[i] as ReturnType<typeof cheerPose>;
+          // a step of 1/200 of the motion never moves more than 1.6 lu, turns more than 2 degrees or rescales more than 4%
+          expect(Math.abs(b.y - a.y)).toBeLessThan(1.6);
+          expect(Math.abs(b.x - a.x)).toBeLessThan(1.6);
+          expect(Math.abs(b.rot - a.rot)).toBeLessThan(0.035);
+          expect(Math.abs(b.sy - a.sy)).toBeLessThan(0.04);
+        }
+        expect(total).toBeLessThan(1400);
+      }
+    }
+  });
+
+  it('a pup hops higher and quicker than a big soldier; a mammoth rears less than a horse; a mothership climbs less than a drone', () => {
+    const peak = (ps: ReturnType<typeof cheerPose>[]) => Math.max(...ps.map((p) => -p.y));
+    const tilt = (ps: ReturnType<typeof cheerPose>[]) => Math.max(...ps.map((p) => p.rot));
+    expect(peak(sample('hop', 40, 'light'))).toBeGreaterThan(peak(sample('hop', 110, 'medium')));
+    expect(cheerMs('hop', 40, 'light')).toBeLessThan(cheerMs('hop', 110, 'medium'));
+    expect(tilt(sample('rear', 196, 'heavy'))).toBeLessThan(tilt(sample('rear', 118, 'medium')) * 0.6);
+    expect(tilt(sample('rear', 118, 'medium'))).toBeGreaterThan(0.25);
+    expect(peak(sample('swoop', 172, 'heavy'))).toBeLessThan(peak(sample('swoop', 40, 'light')));
+    // the rear and the rev turn about the hind feet, the swoop about the middle, the rest about the feet
+    expect(cheerPose('rear', 100, 118, 'medium').pivot).toBe('hind');
+    expect(cheerPose('rev', 100, 90, 'medium').pivot).toBe('hind');
+    expect(cheerPose('swoop', 100, 46, 'light').pivot).toBe('mid');
+    expect(cheerPose('hop', 100, 46, 'light').pivot).toBe('feet');
+  });
+
+  it('Reduce motion halves the motion and drops the judder', () => {
+    const peak = (ps: ReturnType<typeof cheerPose>[]) => Math.max(...ps.map((p) => Math.abs(p.y)));
+    expect(peak(sample('hop', 46, 'light', true))).toBeCloseTo(peak(sample('hop', 46, 'light')) / 2, 5);
+    const xs = sample('rev', 90, 'medium', true).map((p) => p.x);
+    // without the judder the rev's x only eases back and forth once (no sign flips from a shake)
+    let flips = 0;
+    for (let i = 2; i < xs.length; i++) if (Math.sign((xs[i] as number) - (xs[i - 1] as number)) * Math.sign((xs[i - 1] as number) - (xs[i - 2] as number)) < 0) flips++;
+    expect(flips).toBeLessThanOrEqual(2);
+  });
+});
+
+describe('R6: the cheer on the atlas view', () => {
+  const bodyY = (v: UnitView): number => body(v).y;
+
+  it('waits for the unit delay, then hops, and finishes on its own beat after the battle view moves back to idle', () => {
+    const s = loopSheet('biped');
+    const id = 4;
+    const v = loopView(s, id);
+    v.play('idle', { loop: true });
+    v.update(16);
+    const rest = bodyY(v);
+    v.play('victory');
+    const delay = cheerDelayMs(id);
+    v.update(Math.max(1, delay - 10));
+    expect(bodyY(v)).toBeCloseTo(rest, 5);
+    let top = 0;
+    for (let t = 0; t < 400; t += 16) {
+      v.update(16);
+      top = Math.max(top, rest - bodyY(v));
+    }
+    expect(top).toBeGreaterThan(5);
+    // the battle view's cheer window ends: the cheer is not cut off mid-air
+    v.play('idle', { loop: true });
+    v.update(16);
+    expect(Math.abs(bodyY(v) - rest)).toBeGreaterThan(0.01);
+    for (let t = 0; t < 1500; t += 16) v.update(16);
+    expect(bodyY(v)).toBeCloseTo(rest, 5);
+  });
+
+  it('two units of one side do not leave the ground on the same frame', () => {
+    const s = loopSheet('biped');
+    const a = loopView(s, 1);
+    const b = loopView(s, 2);
+    const first: number[] = [];
+    for (const v of [a, b]) {
+      v.play('idle', { loop: true });
+      v.update(16);
+      const rest = bodyY(v);
+      v.play('victory');
+      let t = 0;
+      while (Math.abs(bodyY(v) - rest) < 0.05 && t < 600) {
+        v.update(8);
+        t += 8;
+      }
+      first.push(t);
+    }
+    expect(Math.abs((first[0] as number) - (first[1] as number))).toBeGreaterThan(40);
+  });
+
+  it('a quad rears: the body turns front-up about its hind feet (feet stay on the ground)', () => {
+    const s = loopSheet('quad');
+    const v = loopView(s, 3);
+    v.play('idle', { loop: true });
+    v.update(16);
+    const r0 = body(v).rotation;
+    v.play('victory');
+    let most = 0;
+    for (let t = 0; t < 900; t += 16) {
+      v.update(16);
+      most = Math.min(most, body(v).rotation - r0);
+    }
+    // facing right, the front rises counter-clockwise (negative rotation)
+    expect(most).toBeLessThan(-0.15);
+  });
+
+  it('a unit that is sent walking lets the cheer go at once', () => {
+    const s = loopSheet('biped');
+    const v = loopView(s, 6) as Looping & { setGait(o: { speedLuPerS: number }): void };
+    v.play('idle', { loop: true });
+    v.update(16);
+    const rest = bodyY(v);
+    v.play('victory');
+    v.update(cheerDelayMs(6) + 120);
+    expect(rest - bodyY(v)).toBeGreaterThan(0.5);
+    v.setGait({ speedLuPerS: 60 });
+    v.play('walk', { loop: true });
+    for (let t = 0; t < 160; t += 16) v.update(16);
+    // only the walk's own step remains (no hop height)
+    expect(rest - bodyY(v)).toBeLessThan(4.5);
   });
 });

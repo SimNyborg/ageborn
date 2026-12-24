@@ -396,6 +396,165 @@ export function loopPhase(unitId: number, anim: string): number {
 }
 
 // ---------------------------------------------------------------------------------------------
+// Item 57 R6: the cheer (an age-up of the own side, a win)
+
+/**
+ * How a body celebrates. A light or medium foot soldier hops; a heavy one (a brute, a mech) stomps twice, rising onto
+ * its toes and slamming down; an animal or a rider rears about its hind feet; a car revs (squats, judders, lifts its
+ * nose); a flyer swoops up and waggles its wings.
+ */
+export type CheerKind = 'hop' | 'stomp' | 'rear' | 'rev' | 'swoop';
+
+export function cheerKind(gait: UnitGait | null, mass: MotionMass): CheerKind {
+  if (gait === 'fly' || gait === 'hover') return 'swoop';
+  if (gait === 'wheeled' || gait === 'tracked') return 'rev';
+  if (gait === 'quad' || gait === 'rider') return 'rear';
+  if (gait === 'walker' || gait === 'heavy' || mass === 'heavy') return 'stomp';
+  return 'hop';
+}
+
+/** The latest a unit starts its cheer after the call, ms: a side does not jump on one beat. */
+export const CHEER_DELAY_MAX_MS = 250;
+
+/** The unit's own delay before its cheer, 0..CHEER_DELAY_MAX_MS ms (R1's id sequence, so a wave spreads evenly). */
+export function cheerDelayMs(unitId: number): number {
+  return unitId > 0 ? Math.floor(loopPhase(unitId, 'cheer') * CHEER_DELAY_MAX_MS) : 0;
+}
+
+/**
+ * One frame of a cheer. `y` lu (+ is down), `x` lu along the facing, `rot` radians with + lifting the front (the
+ * caller turns it into screen rotation), turned about `pivot` (the feet, the hind feet, or the middle of a flyer),
+ * and a scale. `done` once the motion is over (every field then at rest).
+ */
+export interface CheerPose {
+  x: number;
+  y: number;
+  rot: number;
+  pivot: 'feet' | 'hind' | 'mid';
+  sx: number;
+  sy: number;
+  done: boolean;
+}
+
+const REST: Omit<CheerPose, 'pivot' | 'done'> = { x: 0, y: 0, rot: 0, sx: 1, sy: 1 };
+const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
+const easeOut = (v: number): number => 1 - (1 - v) * (1 - v);
+const pulse = (v: number): number => Math.sin(Math.PI * clamp01(v));
+
+/** The whole length of a cheer of this kind and size, ms (without the delay). */
+export function cheerMs(kind: CheerKind, heightLu: number, mass: MotionMass): number {
+  const h = Math.max(20, Math.min(220, heightLu));
+  switch (kind) {
+    case 'hop':
+      return 2 * hopMs(h, mass);
+    case 'stomp':
+      return 2 * (380 + 1.6 * h);
+    case 'rear':
+      return 640 + 2.6 * h;
+    case 'rev':
+      return 760 + 0.8 * h;
+    case 'swoop':
+      return 820 + 2 * h;
+  }
+}
+
+/** One hop: a small pup is quick, a big soldier slower. */
+function hopMs(h: number, mass: MotionMass): number {
+  return Math.min(520, 300 + 1.7 * h + (mass === 'medium' ? 40 : 0));
+}
+
+/**
+ * The cheer's pose `t` ms after its delay (before it, at rest). Pure: the same unit cheers the same way every time.
+ * Reduce motion halves every amplitude and drops the judder.
+ */
+export function cheerPose(kind: CheerKind, t: number, heightLu: number, mass: MotionMass, reduce = false): CheerPose {
+  const h = Math.max(20, Math.min(220, heightLu));
+  const total = cheerMs(kind, h, mass);
+  const pivot: CheerPose['pivot'] = kind === 'rear' || kind === 'rev' ? 'hind' : kind === 'swoop' ? 'mid' : 'feet';
+  if (t <= 0) return { ...REST, pivot, done: false };
+  if (t >= total) return { ...REST, pivot, done: true };
+  const k = reduce ? 0.5 : 1;
+  const u = t / total;
+  switch (kind) {
+    case 'hop': {
+      // two hops, the second lower: a crouch, a flight with a stretch and a small lean back, a landing squash
+      const one = hopMs(h, mass);
+      const i = t < one ? 0 : 1;
+      const v = (t - i * one) / one;
+      const peak = (mass === 'light' ? 9 : 6.5) * (i === 0 ? 1 : 0.7) * k;
+      if (v < 0.2) {
+        const c = pulse(v / 0.2);
+        return { x: 0, y: 1.2 * c * k, rot: 0, sx: 1 + 0.06 * c * k, sy: 1 - 0.1 * c * k, pivot, done: false };
+      }
+      if (v < 0.86) {
+        const a = (v - 0.2) / 0.66;
+        // stretched just after the take-off and just before the landing, round at the top
+        const fast = a < 0.3 ? pulse(a / 0.3) : a > 0.7 ? pulse((a - 0.7) / 0.3) : 0;
+        return { x: 0, y: -peak * 4 * a * (1 - a), rot: 0.07 * pulse(a) * k, sx: 1 - 0.04 * fast * k, sy: 1 + 0.07 * fast * k, pivot, done: false };
+      }
+      const c = pulse((v - 0.86) / 0.14);
+      return { x: 0, y: 0.8 * c * k, rot: 0, sx: 1 + 0.08 * c * k, sy: 1 - 0.12 * c * k, pivot, done: false };
+    }
+    case 'stomp': {
+      // twice: rise onto the toes with the chest out (a lean back), then slam down into a squash
+      const v = (u * 2) % 1;
+      const lift = h > 150 ? 3 : 5;
+      if (v < 0.55) {
+        const a = easeOut(v / 0.55);
+        return { x: 0, y: -lift * a * k, rot: 0.07 * a * k, sx: 1 - 0.02 * a * k, sy: 1 + 0.04 * a * k, pivot, done: false };
+      }
+      if (v < 0.7) {
+        const a = (v - 0.55) / 0.15;
+        const d = 1 - a * a;
+        return { x: 0, y: -lift * d * k, rot: 0.07 * d * k, sx: 1, sy: 1 + 0.04 * d * k, pivot, done: false };
+      }
+      const c = pulse((v - 0.7) / 0.3) * Math.exp(-(v - 0.7) * 4);
+      return { x: 0, y: 0.8 * c * k, rot: 0, sx: 1 + 0.1 * c * k, sy: 1 - 0.1 * c * k, pivot, done: false };
+    }
+    case 'rear': {
+      // a dip, the front rises about the hind feet (ease out), a short held wobble, the front drops (ease in), a thump
+      const max = (h > 150 ? 0.14 : mass === 'heavy' ? 0.2 : 0.3) * k;
+      if (u < 0.1) {
+        const c = pulse(u / 0.1);
+        return { x: 0, y: 0.8 * c * k, rot: -0.03 * c * k, sx: 1 + 0.03 * c * k, sy: 1 - 0.05 * c * k, pivot, done: false };
+      }
+      if (u < 0.42) return { x: 0, y: 0, rot: max * easeOut((u - 0.1) / 0.32), sx: 1, sy: 1, pivot, done: false };
+      if (u < 0.6) return { x: 0, y: 0, rot: max * (1 + 0.06 * Math.sin(((u - 0.42) / 0.18) * 2 * Math.PI)), sx: 1, sy: 1, pivot, done: false };
+      if (u < 0.82) {
+        const a = (u - 0.6) / 0.22;
+        return { x: 0, y: 0, rot: max * (1 - a * a), sx: 1, sy: 1, pivot, done: false };
+      }
+      const c = pulse((u - 0.82) / 0.18) * (1 - (u - 0.82) / 0.18);
+      return { x: 0, y: 1 * c * k, rot: -0.02 * c * k, sx: 1 + 0.08 * c * k, sy: 1 - 0.08 * c * k, pivot, done: false };
+    }
+    case 'rev': {
+      // squat back on the springs, judder as the engine revs and lift the nose, drop back with a bounce
+      const max = (h > 120 ? 0.045 : 0.09) * k;
+      if (u < 0.22) {
+        const c = easeOut(u / 0.22);
+        return { x: -1.2 * c * k, y: 0.8 * c * k, rot: -0.02 * c * k, sx: 1 + 0.04 * c * k, sy: 1 - 0.06 * c * k, pivot, done: false };
+      }
+      if (u < 0.78) {
+        const a = (u - 0.22) / 0.56;
+        const judder = reduce ? 0 : 0.7 * Math.sin((t / 46) * 2 * Math.PI) * (1 - a);
+        const back = 1 - easeOut(Math.min(1, a * 3));
+        return { x: -1.2 * back * k + judder, y: 0.8 * back * k, rot: max * pulse(a) - 0.02 * back * k, sx: 1 + 0.04 * back * k, sy: 1 - 0.06 * back * k, pivot, done: false };
+      }
+      const c = pulse((u - 0.78) / 0.22) * (1 - (u - 0.78) / 0.22);
+      return { x: 0, y: 0.8 * c * k, rot: 0, sx: 1 + 0.06 * c * k, sy: 1 - 0.07 * c * k, pivot, done: false };
+    }
+    case 'swoop': {
+      // up with the nose raised, a waggle of the wings at the top, back down to the hover
+      const rise = (h > 150 ? 5 : 10) * k;
+      const y = -rise * pulse(u);
+      const nose = 0.1 * k * Math.sin(2 * Math.PI * u);
+      const waggle = u >= 0.35 && u < 0.9 ? 0.09 * k * Math.sin(((u - 0.35) / 0.55) * 4 * Math.PI) * pulse((u - 0.35) / 0.55) : 0;
+      return { x: 0, y, rot: nose + waggle, sx: 1, sy: 1, pivot, done: false };
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
 // R8: secondary motion in code
 
 /** Hover bob (G8): a sine of 5 lu peak to peak (about 4.6 px on a phone), period 1.2-1.6 s by seed. */

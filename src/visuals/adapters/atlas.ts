@@ -84,6 +84,10 @@ import {
   leanTarget,
   legacyGait,
   loopPhase,
+  cheerDelayMs,
+  cheerKind,
+  cheerPose,
+  type CheerKind,
   loopStepAt,
   mergeExtras,
   pickAttackVariant,
@@ -1636,6 +1640,10 @@ const AIR_STRETCH = 0.12;
 const CRASH_PITCH_RAD = (14 * Math.PI) / 180;
 const CRASH_SQUASH = 0.22;
 const CRASH_BOUNCE_LU = 2.5;
+/** R6: how fast a cheer fades when the unit is busy again (an attack, a walk, a hit), ms. */
+const CHEER_FADE_MS = 120;
+/** R6: how long a cheer waits for a unit that is still stopping before it lets the cheer go, ms. */
+const CHEER_WAIT_MS = 600;
 /** A4: a thrown body leans along the throw by up to this (radians) on its way to the ground. */
 const DEATH_THROW_TILT_RAD = (7 * Math.PI) / 180;
 const LAND_SQUASH_DEPTH: Readonly<Record<UnitMass, number>> = { light: 0.16, medium: 0.12, heavy: 0.08 };
@@ -1717,7 +1725,11 @@ class AtlasUnitView implements UnitView {
   /** Items 51/52: the pose loops asked for in place of the idle and the walk (`setPoses`). */
   private poseStand: string | null = null;
   private poseMove: string | null = null;
-  private hop = 0;
+  /** Item 57 R6: the running cheer (its own clock, so it ends on its own beat, not when the battle view moves on). */
+  private cheer: { kind: CheerKind; t: number; delay: number; amp: number; wait: number } | null = null;
+  /** R6: a rear's or a rev's turn about the hind feet (lu from the feet along the facing). */
+  private cheerRot = 0;
+  private cheerPivotX = 0;
   private clockMs = 0;
   /** Spawn arrival or pop time, -1 when done. */
   private spawnT = -1;
@@ -2771,7 +2783,7 @@ class AtlasUnitView implements UnitView {
     // a body attack takes over from the riders' attack_alt: their throw still shows as the accent
     const alt = this.action;
     if (!loops && alt && alt.name === ALT_ATTACK && alt.impactAtMs !== null && alt.t < alt.impactAtMs) this.accents.push(this.clockMs + alt.impactAtMs - alt.t);
-    if (clip === 'victory') this.hop = 0;
+    if (clip === 'victory' && !this.cheer && !this.dead) this.cheer = { kind: cheerKind(this.gait, this.mass()), t: 0, delay: cheerDelayMs(this.unitId), amp: 1, wait: 0 };
     if (clip === 'die') this.die();
     if (loops && opts?.loop !== false) {
       // keep the phase when a loop restarts at a new speed (no foot pop; a pose that has locked stays in its held part)
@@ -2976,6 +2988,17 @@ class AtlasUnitView implements UnitView {
     }
   }
 
+  /**
+   * R6: where the hind feet are, lu from the feet along the ground (behind the unit: against its facing). From the idle
+   * frame's drawn box, a little inside its back edge; a quarter of the height without one.
+   */
+  private hindFeetLu(): number {
+    const idle = this.sheet.animations[this.def.clips['idle']?.ref ?? 'idle'] ?? this.sheet.animations['idle'];
+    const box = textureBox(idle?.[0]);
+    const back = box ? Math.max(0, -box.x0) * this.k * 0.8 : this.def.heightLu * 0.25;
+    return -this.facing * back;
+  }
+
   private mass(): UnitMass {
     return unitMass(this.glyphGroup, this.def.heightLu);
   }
@@ -2997,6 +3020,8 @@ class AtlasUnitView implements UnitView {
     }
     let sx = 1;
     let sy = 1;
+    let cheerSx = 1;
+    let cheerSy = 1;
     // item 40: weary motion at the last stage (presentation only: the idle's rate, dips, a judder, a pitch, a flicker)
     const weary = this.dmg.update(this.frozenPose ? 0 : animDt, this.isMoving());
     if (animDt > 0 && !this.frozenPose) {
@@ -3117,9 +3142,31 @@ class AtlasUnitView implements UnitView {
         oy += st.y;
         rot += st.rot;
       }
-      if (this.requested === 'victory' && !this.action) {
-        this.hop += animDt;
-        oy -= Math.abs(Math.sin((this.hop / 700) * Math.PI)) * 8;
+      // item 57 R6: the cheer (a per-unit delay, then a motion by kind and size); an action, a walk or death fades it out
+      this.cheerRot = 0;
+      if (this.cheer) {
+        const c = this.cheer;
+        // a unit still coming to a stop (a win stops the march) waits a little before it starts; one that keeps
+        // walking, attacks, is hit or dies lets the cheer go
+        const moving = this.isMoving();
+        if (moving && c.t < c.delay && c.wait < CHEER_WAIT_MS) c.wait += animDt;
+        else c.t += animDt;
+        if (this.action !== null || this.dead || (moving && c.t >= c.delay)) c.amp = Math.max(0, c.amp - animDt / CHEER_FADE_MS);
+        const p = cheerPose(c.kind, c.t - c.delay, this.def.heightLu, mass, this.reduceMotion);
+        if (p.done || c.amp <= 0) this.cheer = null;
+        else {
+          const a = c.amp;
+          oy += p.y * a;
+          ox += p.x * a * this.facing;
+          cheerSx = 1 + (p.sx - 1) * a;
+          cheerSy = 1 + (p.sy - 1) * a;
+          // + lifts the front: for a unit facing right that is a counter-clockwise (negative) screen rotation
+          const r = -this.facing * p.rot * a;
+          if (p.pivot === 'hind') {
+            this.cheerRot = r;
+            this.cheerPivotX = this.hindFeetLu();
+          } else rot += r;
+        }
       }
       if (this.dead && this.action && this.death) {
         this.deathHandoff(this.action.t);
@@ -3145,6 +3192,8 @@ class AtlasUnitView implements UnitView {
       sx = s.sx;
       sy = s.sy;
     }
+    sx *= cheerSx;
+    sy *= cheerSy;
     // A4: the landing beat of a weighted death flattens the body toward the ground
     if (this.death && this.death.sq !== 0) {
       sx *= 1 + 0.8 * this.death.sq;
@@ -3299,12 +3348,14 @@ class AtlasUnitView implements UnitView {
     // C11: a crashed wreck's tip turns the whole posed body once more, about its feet (its nose in the ground)
     let px = cx - (cx * cos - cy * sin);
     let py = cy - (cx * sin + cy * cos);
-    const f = this.feetRot;
+    // R6: a rear or a rev turns it about the hind feet (`ax` along the ground from the feet)
+    const f = this.feetRot + this.cheerRot;
     if (f !== 0) {
+      const ax = this.feetRot !== 0 ? 0 : this.cheerPivotX;
       const fc = Math.cos(f);
       const fs = Math.sin(f);
-      const qx = px * fc - py * fs;
-      py = px * fs + py * fc;
+      const qx = ax + (px - ax) * fc - py * fs;
+      py = (px - ax) * fs + py * fc;
       px = qx;
     }
     this.body.rotation = r + f;

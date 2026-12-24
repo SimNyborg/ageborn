@@ -97,9 +97,55 @@ ms), before on top, after below.
 attack starts at the same unit phase as a walk after idle; a repeated request keeps the phase; no identity keeps the
 authored start. `atlasMotion.test.ts` (55 tests) passes unchanged.
 
+## Step 3: R6, the cheer
+
+**What it was.** On an age-up of the own side and on a win, the battle view plays `victory` on every unit of the side
+in the same frame, and the view hopped each one |sin(t / 700 ms)| x 8 lu from t = 0: a pup and a mammoth hopped the
+same height on the same beat. The battle view ends the cheer after 900 ms, which cut the second hop off mid-air
+(about 5 lu), so every cheer ended with a pop.
+
+**What it does now.** The cheer runs on the view's own clock from `play('victory')` until its motion is over, so it
+always lands, whatever the battle view does after its 900 ms window. Each unit waits its own delay first (0-250 ms,
+`cheerDelayMs`, on R1's id sequence, so a wave spreads evenly). The motion depends on the gait and mass
+(`cheerKind`, `cheerPose` in `atlasMotion.ts`, pure and deterministic):
+
+- **hop** (light and medium foot soldiers): two hops, the second lower. A crouch, a flight with a stretch after the
+  take-off and before the landing and a small lean back, a landing squash. A light unit hops 9 lu, a medium one
+  6.5 lu, and a small one hops quicker (one hop is 300 ms + 1.7 ms per lu of height, at most 520 ms).
+- **stomp** (heavy bipeds, mechs, walkers): twice, rising onto the toes with the chest out, then slamming down into a
+  squash.
+- **rear** (animals and riders): a dip, then the front rises about the hind feet (17 degrees on a horse or a boar,
+  11 on a heavy animal, 8 on a giant), a short wobble at the top, the front drops with gravity and thumps down.
+- **rev** (wheeled and tracked): it squats back on its springs, judders as the engine revs and lifts its nose (5 degrees
+  on a car, half that on a big tank), then drops back with a bounce.
+- **swoop** (flyers and hover craft): it climbs (10 lu, 5 on a giant) with the nose up, waggles its wings at the top
+  and comes back down nose first.
+
+The view finds the hind feet from the idle frame's drawn box (the back edge, a little inside). An attack, a hit or
+death fades the cheer out over 120 ms. A unit that is still coming to a stop when the cheer starts (a win stops the
+march) waits up to 600 ms before it begins; one that keeps walking lets it go. Reduce motion halves every amplitude
+and drops the judder.
+
+**Decision.** The audit's "raise a weapon" needs drawn poses this job cannot render, so heavy bipeds get the stomp, a
+motion the whole body can do in code. Light animals rear too (a pup jumping up on its hind legs reads as an animal's
+cheer; a hop reads as a toy). None of this touches the sim or the battle view's 900 ms window.
+
+**Measured.** All twelve kinds in the art gallery at 1280 x 720 (clip `victory`, frozen at 0-1400 ms every 70 ms), and
+an age-up cheer on a held Stone line (five Bonkers, a Cave Pup, a Tuskback, a Mammoth Matriarch) on the capture page
+at 844 x 390. Every curve was checked for continuity: no step of 1/200 of a cheer moves more than 1.6 lu, turns more
+than 2 degrees or rescales more than 4%.
+
+**Evidence:** `r6-cheer-kinds-before.jpg` and `r6-cheer-kinds-after.jpg` (twelve units, eleven moments; the gallery has
+no unit ids, so every cell starts without a delay there), `r6-cheer-phone.jpg` (the held line, every 133 ms).
+
+**Tests.** `motionRuntime.test.ts`, "R6": the kind per gait and mass; the delays (range, spread, stable); every kind
+starts and ends at rest with no jump; size scales the hop, the rear and the swoop; Reduce motion; on the view: the
+delay, then the hop, finishing after the battle view moves back to idle; two units leaving the ground on different
+frames; a quad rearing about its hind feet; a walk letting the cheer go.
+
 ## Not done yet
 
-R6, C6's ready hook and R2-R5 follow in the next steps.
+C6's ready hook and R2-R5 follow in the next steps.
 
 ## Questions for the reviewer
 
