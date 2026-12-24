@@ -169,18 +169,121 @@ def decor_frostfang(st, G, rnd, xa, xb):
 
 
 def decor_kingsmoat(st, G, rnd, xa, xb):
+    """The castle's moat (item 56, in place of 40 identical blue pills and a bare bank): the earthen counterscarp going
+    down from the lane, a few old palisade stakes in it at uneven spacing (some leaning, one broken); at the water a
+    revetment of rubble stone laid in rough courses, every stone its own size, its wet foot darker with a weed line;
+    a culvert arch in it with a dark stain under its mouth, and one stretch where the top courses have fallen into the
+    moat; reeds at the wall's foot in clumps, a few lily pads, the water's glints. Its own random stream."""
+    q = random.Random(5600)
+    # the earthen bank: turf patches and the stakes of an old palisade
+    gtf = Geo()
+    x = xa + q.uniform(0, 60)
+    while x < xb:
+        w = q.uniform(50, 140)
+        sy = q.uniform(36, 60)
+        gtf.blob((x + w / 2, dpt(sy), -4.2), (w / 2, q.uniform(14, 34), 0.4), p=2.2, cuts=2)
+        x += w + q.uniform(60, 260)
+    st.part(gtf, mixc(G["grass"], G["face"], 0.45), outline=0.0, highlight=False)
+    gs, gsb = Geo(), Geo()
+    x = xa + q.uniform(20, 90)
+    k = 0
+    while x < xb - 20:
+        n = q.choice((1, 2, 2, 3))
+        for j in range(n):
+            sx = x + j * q.uniform(16, 26)
+            lean = q.uniform(-2.0, 2.0) if q.random() < 0.7 else q.uniform(-6, 6)
+            top = q.uniform(2.0, 6.5) if (k + j) % 5 else q.uniform(-6, -2)      # one in five broken off low
+            (gs if (k + j) % 3 else gsb).capsule((sx, dpt(52 + j * 1.5), -30), (sx + lean, dpt(52 + j * 1.5), top), 3.0, 2.4)
+        k += 1
+        x += q.uniform(150, 420)
+    st.part(gs, 0x5E5040, outline=0.5)
+    st.part(gsb, 0x4E4236, outline=0.5)
+    # the revetment: mortar behind, rubble courses of their own heights, every stone its own length
+    wall_top, water = 92.0, 150.0
+    culvert = xa + 760.0
+    fallen = (xa + 1420.0, xa + 1560.0)
     g = Geo()
-    for i in range(40):
-        box(g, (xa + i * 44 + rnd.uniform(-4, 4), dpt(48), -4), (18, 16, 3), p=4)
-    st.part(g, 0x9AA7AE, outline=0.5)
+    box(g, ((xa + xb) / 2, (dpt(wall_top) + dpt(water)) / 2, -4.6), ((xb - xa) / 2, (dpt(wall_top) - dpt(water)) / 2, 1.6), p=8)
+    st.part(g, 0x4A4238, outline=0.0)
+    courses = ((92.0, 104.0, (16, 34), 0x8E8676, 0x847C6E), (105.0, 119.0, (20, 46), 0x867E70, 0x7A7366),
+               (120.0, 133.0, (14, 30), 0x7C7466, 0x726B5E), (134.0, 149.0, (22, 44), 0x645E52, 0x5C564C))
+    for ci, (y0, y1, (w0, w1), c_a, c_b) in enumerate(courses):
+        ga, gb = Geo(), Geo()
+        x = xa - q.uniform(0, w1)
+        j = 0
+        while x < xb:
+            w = q.uniform(w0, w1)
+            cx = x + w / 2
+            if ci < 2 and fallen[0] < cx < fallen[1]:
+                x += w + 1.6
+                continue
+            if abs(cx - culvert) < 30 and ci > 0:
+                x += w + 1.6
+                continue
+            hy0 = y0 + q.uniform(0, 1.6)
+            hy1 = y1 - q.uniform(0, 1.6)
+            (ga if (j * 5 + ci) % 3 else gb).blob((cx, (dpt(hy0) + dpt(hy1)) / 2, -3.4 + q.uniform(-0.15, 0.15)),
+                                                  (w / 2 - 0.9, (dpt(hy0) - dpt(hy1)) / 2 - 0.7, 1.0), p=q.uniform(9.0, 16.0), cuts=1)
+            x += w + q.uniform(1.2, 2.4)
+            j += 1
+        st.part(ga, c_a, outline=0.35)
+        st.part(gb, c_b, outline=0.35)
+    # the fallen stretch: the bank's earth showing where the top courses went, their stones in the water below
+    g = Geo()
+    box(g, ((fallen[0] + fallen[1]) / 2, (dpt(92) + dpt(119)) / 2, -4.0), ((fallen[1] - fallen[0]) / 2 - 6, (dpt(92) - dpt(119)) / 2, 0.4), p=3)
+    st.part(g, dk(G["face"], 0.1), outline=0.0)
+    g = Geo()
+    for k in range(7):
+        x = q.uniform(fallen[0] - 10, fallen[1] + 10)
+        sy = q.uniform(152, 170)
+        s = q.uniform(6, 13)
+        rock(g, (x, dpt(sy), -4.0), (s * 1.3, s * 1.0, s * 0.6), seed=5600 + k, jag=0.15, p=3.4, cuts=2)
+    st.part(g, 0x7A7366, outline=0.4)
+    # the culvert: an arch of voussoirs in the wall, its dark mouth, a stain down the stones and into the water
+    g, gv, gd = Geo(), Geo(), Geo()
+    gd.blob((culvert, dpt(130), -3.2), (19, (dpt(108) - dpt(150)) / 2, 1.2), p=3.0, cuts=2)
+    for k in range(7):
+        a = math.pi * (k + 0.5) / 7
+        gv.blob((culvert + math.cos(a) * 25, dpt(134 - math.sin(a) * 28), -3.0), (6.4, 17, 1.0), p=8, cuts=1)
+    st.part(gd, 0x2A2826, outline=0.0)
+    st.part(gv, 0xA49C8A, outline=0.35)
+    g.blob((culvert, dpt(158), -2.2), (12, 22, 0.3), p=2.0, cuts=2)
+    st.part(g, 0x5E6A60, outline=0.0, highlight=False)
+    # the weed line along the water
+    g = Geo()
+    box(g, ((xa + xb) / 2, dpt(148.6), -2.1), ((xb - xa) / 2, 3.2, 0.3), p=6)
+    st.part(g, 0x4C5640, outline=0.0)
+    # the moat's water and its glints
     g = Geo()
     box(g, ((xa + xb) / 2, (dpt(150) + dpt(260)) / 2, -5.4), ((xb - xa) / 2, (dpt(150) - dpt(260)) / 2, 2), p=8)
-    st.part(g, 0x7F9AA8, outline=0.0, finish="gloss")
+    st.part(g, 0x7A949C, outline=0.0, finish="gloss")
     g = Geo()
-    for i in range(18):
-        g.blob((xa + i * 100 + rnd.uniform(0, 40), dpt(rnd.uniform(165, 240)), -3.2), (20, 3, 0.3), p=2.0)
-    st.part(g, 0xDCE8EE, outline=0.0, highlight=False)
-    soil_rocks(st, G, rnd, xa, xb, 20)
+    for i in range(14):
+        g.blob((xa + i * 130 + q.uniform(0, 70), dpt(q.uniform(175, 245)), -3.2), (q.uniform(10, 26), 2.6, 0.3), p=2.0)
+    st.part(g, 0xD8E4E8, outline=0.0, highlight=False)
+    # reeds in clumps at the wall's foot, lily pads in a few loose groups
+    gr, gr2 = Geo(), Geo()
+    x = xa + q.uniform(30, 120)
+    while x < xb:
+        if abs(x - culvert) < 50:
+            x += 60
+        for j in range(q.randint(5, 11)):
+            rx = x + q.uniform(-14, 14)
+            ry = dpt(q.uniform(151, 160))
+            a = q.uniform(-0.35, 0.35)
+            hh = q.uniform(14, 30)
+            (gr if j % 3 else gr2).capsule((rx, ry, -3), (rx + math.sin(a) * hh * 0.5, ry, hh), 1.0, 0.35, segs=5, rings=2)
+        x += q.uniform(180, 520)
+    st.part(gr, 0x6E7A4A, outline=0.3, finish="hair")
+    st.part(gr2, 0x8A8656, outline=0.3, finish="hair")
+    gl = Geo()
+    for c in range(4):
+        cx, csy = q.uniform(xa + 100, xb - 100), q.uniform(180, 235)
+        for j in range(q.randint(2, 5)):
+            r = q.uniform(5, 9)
+            gl.blob((cx + q.uniform(-26, 26), dpt(csy + q.uniform(-6, 6)), -3.0), (r, r * 2.2, 0.3), p=2.0, cuts=2)
+    st.part(gl, 0x5E7448, outline=0.3, highlight=False)
+    soil_rocks(st, G, rnd, xa, xb, 12)
 
 
 def decor_powder_bay(st, G, rnd, xa, xb):

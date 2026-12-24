@@ -253,3 +253,29 @@ A kit cog hull would help other harbour scenes; noted in the kit request file.
   add).
 
 **Local pieces:** `_zd_hull_works`, `_ZdYaw`, `_zd_moored_airship`.
+
+## The ground: kingsmoat (the Medieval lane)
+
+**Before:** a row of 40 identical pale-blue pills along the bank under the lane, bare soil, the water.
+
+**Now** (`decor_kingsmoat`, its own random stream `random.Random(5600)`): the moat's counterscarp as a castle lane would
+have it.
+- The earthen bank under the lane with turf patches and the stakes of an old palisade in groups of one to three at
+  uneven spacing (some leaning, one in five broken off low).
+- At the water a revetment of rubble stone in four rough courses: every stone its own length and height, the lower
+  courses darker and wet, a weed line at the water.
+- A culvert arch in the wall (voussoirs, a dark mouth, a stain into the water) and one stretch where the top two
+  courses have fallen and lie in the moat.
+- Reeds in clumps at the wall's foot (kept off the culvert), lily pads in four loose groups, the water's glints.
+
+**Checks.** All eight lanes rendered before (`../g0`) and after (`../g1`): `cmp` shows the other seven
+byte-identical. Installed `public/art/ground/kingsmoat.webp` (37.4 KB; `powder_bay` is 36.5 KB) and proved on
+`medieval.classic`: at 1x the revetment's top course shows along the bottom edge as stonework, not pills.
+
+**What is missing.** At 1x only the top of the wall shows on a phone; the culvert and the moat are seen on taller
+screens. The stones are still rounded rectangles at close range (crisper than before, less dressed than the quay's).
+
+## Final checks
+
+- `npx vitest run tests/integrity src/visuals/test`: 73 files, 4124 passed, 1 skipped.
+- `.venv-blender/bin/python art/blender/world/scenes/sizes.py`: `sizes: OK`.
