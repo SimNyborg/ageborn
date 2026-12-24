@@ -14,6 +14,13 @@ The other three early levels were within 3 points. Target: each level within ±5
 
 ## Status (newest first)
 
+- 2026-12-24 ~20:40 UTC: **the lead's decisions** (SIG-LEAD, for PLAN 10.7): Kettle's Bronze L2 takes the wolves'
+  damage 11 at HP 100 (the lead's F1e job 1); Ledger's Medieval L2 (−11.1) and Moss's Bronze L3 (−8.5) are accepted
+  and go on the owner's list. The lead's correction: the wolves' G1 jump comes from the regenerated counter matrix
+  (`sig1-f8f8393c`, which the bots' card book reads), not from SIG-AI's job 5. My wolf-patch reads ran on that matrix,
+  which still holds the 100/12 wolf rows, so Kettle's Bronze L2 is re-read on the lead's job 1 commit with its own
+  matrix (the lead sends the hash).
+
 - 2026-12-24 ~20:25 UTC: **the verdict on release run 2** (f1-gates fb03717, measured commit 8c9145f, content
   8222bb3c): section "Verdict for drop 1". Four levels and the RAID rows ship. Kettle's Bronze L2 is traced to the
   Hunting Wolves' damage 12 with the Pack (fix: damage 11). Ledger's Medieval L2 (the Kennel Master's hounds) and Bronze
@@ -47,10 +54,10 @@ Release run 2 (f1-gates fb03717, measured commit 8c9145f: `f1-tune2` 47bb344's i
 | Level | Run 1 | Run 2 | Verdict |
 |---|---|---|---|
 | Bronze L1 (Pip 0) | −1.9 | −1.9 [−4.0, 0.3] | **ships** |
-| Bronze L2 (Kettle I) | −1.0 | −11.9 [−18.1, −5.7] | **fix: the Hunting Wolves' damage 12 → 11** (below) |
-| Bronze L3 (Moss I) | −24.0 | −8.5 [−15.3, −1.7] | **to the lead** with the reading below |
+| Bronze L2 (Kettle I) | −1.0 | −11.9 [−18.1, −5.7] | **fix: the Hunting Wolves' damage 12 → 11** (the lead's F1e job 1; re-read on its matrix) |
+| Bronze L3 (Moss I) | −24.0 | −8.5 [−15.3, −1.7] | **accepted** by the lead (the owner's list) |
 | Medieval L1 (Kettle I) | −3.0 | −2.9 [−8.9, 3.1] | **ships** |
-| Medieval L2 (Ledger II) | −11.9 | −11.1 [−16.3, −5.9] | **to the lead**: the Kennel Master's hounds (below) |
+| Medieval L2 (Ledger II) | −11.9 | −11.1 [−16.3, −5.9] | **accepted** by the lead: the Kennel Master's hounds (the owner's list) |
 | Medieval L3 (Moss II) | −19.4 | −3.8 [−10.1, 2.6] | **ships** (Moss's gate) |
 
 The RAID rows ship too: raids over 30% of the loser's base damage are 1.1%, 1.4% and 0.6% in Short Wars against tiers
@@ -71,10 +78,12 @@ live 63.5%):
 
 The bite is what matters: with damage 12 their Pack (three or more beasts run and bite faster) makes them stronger than
 live; HP does not move the row. **Proposal: damage 12 → 11 at today's HP 100.** It is a G1 lever as well, and run 2's
-G1 row for the wolves reads +23.4 against the live row's −11.0 (+34.3), far over, so G1 points the same way. (The
-lead's f1-tune2 reading at 100/12 was −10.9 on 1,000 matches; run 2's tree adds `f1-ai2`'s job 5, which acts at tier
-V, where G1 plays, and not at the War Path's tier I. That difference is the lead's and SIG-AI's to read; the WP row
-moved for the wolves' numbers alone.)
+G1 row for the wolves reads +23.4 against the live row's −11.0 (+34.3), far over, so G1 points the same way. (I first
+put the gap between the lead's f1-tune2 reading at 100/12, −10.9, and run 2's +23.4 down to `f1-ai2`'s job 5. The
+lead traced it instead to the counter matrix regenerated at F1d, `sig1-f8f8393c`, which the bots' card book reads:
+the same code and content give −11.2 on the old matrix and +23.8 on the new one, with job 5 reverted or not. My wolf
+patches ran on that matrix, which holds the 100/12 wolf rows, so the −1.5 is re-read on the lead's job 1 commit with
+its own matrix.)
 
 **Ledger's Medieval L2: the Kennel Master's hounds.** On run 2's tree (150 seeds × 2; drop 79.7%, live 88.5%, −8.8;
 the release row reads −11.1), one lever at a time:
@@ -266,4 +275,5 @@ GATES' rows.ts change (the live rows' level from live content) is not needed for
 | 6f7c984 | Bronze L3's residual on the gated code; SIG-AI's gate |
 | 6024360 | Ledger's carriers, the Medieval vanguard, the tier lever, the per-level table |
 | 5fbad70 | The vanguard correction (the Flailman, not the Footman), the lead's fix in `f1-tune2` 47bb344 |
-| (next) | The verdict on release run 2 |
+| 6cd9bb3 | The verdict on release run 2 |
+| (next) | The lead's decisions; the matrix correction on the wolves' G1 jump |
