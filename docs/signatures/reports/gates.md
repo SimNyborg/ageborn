@@ -5,6 +5,13 @@ Worktree `S/wt-sig-gates`, branch `sig-gates` (from `main-ipy06f` c05a3fd). Brie
 
 ## Status (kept current; newest first)
 
+- 2026-12-24 ~19:05 UTC: **the release-size table, run 2** (below): the five shards of 8c9145f (`gates-rel2-1` to
+  `-5`: every drop batch and the line ball's live rows) merged with the README's run-2 commands, run 1's six live
+  baselines and its bench kept; both completeness checks printed nothing, every drop report is on content `8222bb3c`,
+  and the line ball's live rows came out at exactly 17.8% and 8.8% (the live game has not moved). Headline: G1 20 of
+  22 (Hunting Wolves +23.4 and the Brigand -9.3 fail), the held balls all pass but the line ball in Short (+5.7, slack
+  +5), G5 and G7 down to the turtles, one cover-ball Bell row and drop-only mirror rows; WP's Moss levels fixed, Kettle's
+  Bronze l02 now -11.9. The table: `reports/rel2/reports/sig1-release/gates.md`.
 - 2026-12-24 ~15:00 UTC: **release run 2 is every drop batch** (the coordinator's call after the A/B below: a table
   that mixes run 1's drop rows with this tree's is no switch-on gate). The 58 drop batches and the line ball's live
   rows on five machines (`gates-rel2-1` to `-5`, about 46-52 minutes each), measured commit 8c9145f; run 1's six live
@@ -216,6 +223,33 @@ the gate table in `S/sig-gates/dry/gates/gates.md`). Readings worth a look once 
   out, Pearson) finds exactly the 46 pairs at ≥ 0.95 that `item51-signatures.md` reports (and 69 at ≥ 0.92).
 - **War Hound:** hidden, no matrix row: its G2 rows are reported, not judged (CONTENT's question 2); the
   signatures-per-age check counts collectable cards only (Bronze 21 with the Legion, Medieval 20).
+
+## Release-size gate table, run 2 (2026-12-24, 8c9145f, after F1d)
+
+Drop content `8222bb3c`, matrix `sig1-f8f8393c` (fresh), five dedicated 4-core machines (`gates-rel2-1` to `-5`, one
+shard each, 4 workers): every drop batch again, at run 1's sizes, the mirrors paired at 2,000 a format; run 1's six
+live baselines and its bench kept (the live game has not moved: the line ball's live rows, played again, read
+exactly 17.8% and 8.8%). The whole table with every row: `reports/rel2/reports/sig1-release/gates.md` (force-added);
+the batch reports stay on the ten shard branches.
+
+| Gate | Run 2 | Run 1 | The rows that fail, and what moved |
+|---|---|---|---|
+| G1 (2,000, the lead's rule) | FAIL, 20 of 22 (the Legion pending) | 18 of 22 | Hunting Wolves +23.4 [21.4, 25.3] (live -11.0; drop − live +34.3; run 1 -16.9): today's numbers with the drop's rules overshoot; the Brigand -9.3 [-11.4, -7.2] (live -0.6; -8.8; run 1 +3.9): HP 205 overshoots. Now passing: the Kennel Master +1.7 [-0.3, 3.7], the Flailman +1.8 [-0.3, 3.9]. No kept card crossed the bound at full size: Scorpion +0.9, Ursa Paladin -0.6 against live, Boulder Hurler +2.3, Shield Bearer -2.9 and War Elephant -2.3 the closest |
+| G1P (probes) | FAIL, 2 of 5 | 2 of 5 | Pelt Rager for the Bonker +6.6 [3.7, 9.5]; Yeoman Archer for the Longbowman +4.1 [1.1, 7.1]; Squire Pair for the Footman -3.5 [-6.4, -0.7]. Pass: the Greatsword Knight, today's Shield Bearer |
+| G2 | FAIL, 160 of 162 | same | Spear Hunter vs Mammoth Matriarch 27.7%; Boulder Hurler vs Mammoth Matriarch 44.9% |
+| G3 | FAIL, 48 of 61 | 49 of 61 | run 1's thirteen less none, plus Hunting Wolves (answered only by dearer cards) |
+| G4 | FAIL, 29 of 393 pairs ≥ 0.92 | 30 | Footman and Flailman 0.995, Bonker and Pelt Rager 0.994, Tuskback and Woolly Rhino 0.992 ...; Sabertooth and Hunting Wolves 0.982 (0.963) |
+| SIG | PASS | PASS | 20 / 21 / 20 families |
+| G5 | FAIL, 20 of 24 | 20 of 24 | `siege_turtle` 0% in all three formats (band 35-45%); `cover_ball`'s Final Bell vs the Balanced script in Standard 3% against 0% on the live rules (slack +2). Now passing: `cover_ball` vs tier VII Short 22.1% against 37.5% on the live rules (-15.4; run 1 +2.8), Standard 41.3% (-6.5), Full 45.8% (-7.0); `raider_rush` ≤ 2.0%, `formation_ball` 18.3/3.3/7.3%, the monos ≤ 2.0% |
+| LEG | PASS, 9 of 9 | same | Hoplite vs Legion 56.0% |
+| G6 member rows | FAIL, 2 of 13 | 1 of 13 | new: Hunting Wolves' Pack +3.0 [0.3, 5.7]; the Pikeman's Phalanx +3.2 still passes. Under +2: Shield Wall (Hide Shield +0.8, Shield Bearer -2.8, Footman +1.8), Phalanx (Spear Hunter +0.2, Phalangite -0.1), Wedge (Tuskback +0.5, War Chariot +0.4, Destrier -0.1), Pack (Kennel Master +1.3; forced rows Sabertooth -0.1, Beast Caller +0.2) |
+| G6 breakers | FAIL, 16 of 22 | 15 of 22 | new: the Cave Bear's daze cuts the Stone Pack 6.3. Still failing: the leaper and the shove against the Phalanx (Stone: Sabertooth, Bonker; Bronze: Amazon Rider, Hoplite), the Pikeman's brace and the Longbowman's slow against the Medieval Wedge |
+| G7 | FAIL, 221 pass, 8 fail | 218 pass, 13 fail | Held balls (decision 4): only `line_ball` Short fails, 23.5% against 17.8% live (+5.7, slack +5; run 1 +32.7); passing now: `flag_ball` -9.3 / +1.0, `shield_ball` -7.5 / -5.2, `longrange_ball` -6.2 / -0.5, `line_ball` Standard +0.0 (Short / Standard, drop − live). Drop only (live passes): Full War median 13:13 (15:00 ± 45 s; live 14:23); Full War first-mover 46.5% [44.4, 48.7] (47-53, paired; live 51.5%; Standard now passes, 48.6%); casts per age stay 1.0 in Full and Short (1.5-3.5; live 2.0); the A2.14 duels Spear Hunter vs Woolly Rhino 86.7%, Phalangite vs War Elephant 86.3%, Pikeman vs Destrier 85.8% (65-85), as in run 1 |
+| G8 | PASS | PASS | mono Heavy ≤ 5% per age; Heavy share 30.4% (Short), 30.5% (Standard) |
+| G9 | PASS (run 1's bench, 8b1e041) | PASS | +3.7% per unit-tick; 728 / 789 ms |
+| G10 | pending | pending | SIG-VIEW's captures and the owner's video |
+| WP (reported) | | | Moss's levels fixed: Bronze l03 39.9% against 48.4% live (-8.5; run 1 -24.0), Medieval l03 42.3% against 46.0% (-3.8; run 1 -19.4). New: Bronze l02 (Kettle, tier I) 52.1% against 64.0% (-11.9; run 1 -1.0; cause not traced). Medieval l02 (Ledger) -11.1 (run 1 -11.9); l01s within 3 points |
+| RAID (reported) | | | raids > 30% of the loser's base damage: 1.1% (tier II), 1.4% (III), 0.6% (IV); War Path 2.0% (Stone), 3.5% (Bronze); run 1 7.5 / 3.3 / 2.2% and 5.0 / 3.5% |
 
 ## Release-size gate table, run 1 (2026-12-24, `main-ipy06f` 8b1e041)
 
