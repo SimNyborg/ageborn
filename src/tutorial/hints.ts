@@ -236,16 +236,28 @@ function antiHeavySlot(i: TickInput): number | null {
 // First-seen signature captions (DESIGN A18.17.9, queue items 51 and 52; F1, PLAN 10.3 F1-UI)
 // ---------------------------------------------------------------------------------------------
 
-/** The families with a first-seen caption (A18.17.9 and F1: Hardened and the stagger; the Square follows in drop 2). */
-export const SIG_CAPTION_FAMILIES = ['momentum', 'cover', 'raider', 'aimedShot', 'testudo', 'hardened', 'shove'] as const;
+/**
+ * The families with a first-seen caption (A18.17.9; F1: Hardened and the stagger; drop 2, PLAN-2 6.5: a Sapper
+ * surfacing at your gate, Focus, Burn, Overrun, the Firing Line and the Square). The Square is a formation, not a
+ * family: its caption has the same shape and rules.
+ */
+export const SIG_CAPTION_FAMILIES = ['momentum', 'cover', 'raider', 'aimedShot', 'testudo', 'hardened', 'shove', 'tunnel', 'focus', 'burn', 'overrun', 'firingLine', 'square'] as const;
 export type SigCaptionFamily = (typeof SIG_CAPTION_FAMILIES)[number];
+
+/**
+ * Captions that cannot wait for a calm screen (drop 2): a Sapper surfacing at your gate is shown on its telegraph, so
+ * the player can still answer it. It skips the calm and the rest between captions, replaces a caption on screen, and
+ * waits only as long as the telegraph lasts; one not shown by then is dropped (the next surfacing shows it), and none
+ * carries to the next match.
+ */
+const URGENT: ReadonlySet<SigCaptionFamily> = new Set<SigCaptionFamily>(['tunnel']);
 
 /**
  * The A8 limits of a first-seen caption: one at a time, 5 s on screen; one met while the screen is busy waits up to
  * 15 s; a tutorial prompt keeps the screen busy while it is due and for 10 s after it showed (F1); a caption that gave
  * way to another text within 2 s of showing goes back in the queue.
  */
-export const SIG_CAPTION = { showTicks: sec(5), waitTicks: sec(15), quietTicks: sec(10), requeueTicks: sec(2) } as const;
+export const SIG_CAPTION = { showTicks: sec(5), waitTicks: sec(15), quietTicks: sec(10), requeueTicks: sec(2), urgentWaitTicks: sec(1.5) } as const;
 
 /** A caption on screen: its id (also its count's key in `SaveDoc.tutorial.hintsShown`) and its text. */
 export interface SignatureCaption {
@@ -298,6 +310,8 @@ interface CaptionTraits {
   aim: ReadonlySet<string>;
   hardened: ReadonlySet<string>;
   family: ReadonlyMap<string, SigCaptionFamily>;
+  /** Cards with the line role (A18.17.5: the Firing Line and the Square). */
+  line: ReadonlySet<string>;
 }
 
 interface Waiting {
@@ -321,8 +335,13 @@ interface Waiting {
  * waits up to 15 s, and one still waiting when the match ends carries to the next (`waiting()`). The scripted training
  * match shows none (`quiet`).
  *
- * Fired by the sim's events only, so only drop-1 content can fire one (live content emits none of these events, has
- * no Hardened, stagger or aimed attack, A18.17.13). Pure and deterministic over the tick input.
+ * Drop 2 adds a Sapper surfacing at the player's gate (urgent: shown on its telegraph, see `URGENT`), Focus from its
+ * second hit in a row, a troop catching fire (Burn), a troop trampled (Overrun), and the Firing Line and the Square
+ * forming.
+ *
+ * Fired by the sim's events only, so only signature content can fire one (live content emits none of these events,
+ * has no Hardened, stagger, aimed, focus or burning attack and no tunneler, A18.17.13). Pure and deterministic over
+ * the tick input.
  */
 export class SignatureCaptions {
   private readonly counts: Record<string, number>;
@@ -364,9 +383,12 @@ export class SignatureCaptions {
     return { ...this.counts };
   }
 
-  /** The captions still waiting, for the next match (F1: a caption met late, or in the training match, is not lost). */
+  /**
+   * The captions still waiting, for the next match (F1: a caption met late, or in the training match, is not lost).
+   * An urgent one is about the moment it was met, so it stays behind.
+   */
   waiting(): WaitingCaption[] {
-    return this.pending.map((p) => ({ family: p.family, textKey: p.textKey }));
+    return this.pending.filter((p) => !URGENT.has(p.family)).map((p) => ({ family: p.family, textKey: p.textKey }));
   }
 
   /** The player dismissed the caption (a tap on the bubble). Returns its id, or null. */
@@ -398,12 +420,15 @@ export class SignatureCaptions {
     if (!this.quiet) {
       for (let k = this.pending.length - 1; k >= 0; k -= 1) {
         const p = this.pending[k]!;
-        if (!p.carried && tick - p.tick > SIG_CAPTION.waitTicks) this.pending.splice(k, 1);
+        const wait = URGENT.has(p.family) ? SIG_CAPTION.urgentWaitTicks : SIG_CAPTION.waitTicks;
+        if (!p.carried && tick - p.tick > wait) this.pending.splice(k, 1);
       }
     }
     let ended: string | null = null;
     const cur = this.current;
-    if (cur && (tick >= cur.until || gate.otherOnScreen)) {
+    // an urgent caption (a Sapper's telegraph) replaces a calmer one on screen
+    const urgent = this.quiet || gate.otherOnScreen ? -1 : this.pending.findIndex((p) => URGENT.has(p.family));
+    if (cur && (tick >= cur.until || gate.otherOnScreen || (urgent >= 0 && !URGENT.has(cur.caption.family)))) {
       ended = cur.caption.id;
       this.current = null;
       // gave way within 2 s of showing: it was hardly read, so it goes back in the queue and does not count (nor does
@@ -413,15 +438,24 @@ export class SignatureCaptions {
         this.pending.unshift({ family: cur.caption.family, textKey: cur.caption.textKey, tick, carried: false });
       } else this.lastEnd = tick;
     }
+    if (urgent >= 0 && !this.current) {
+      // the urgent caption skips the calm and the rest (`urgent` counted the queue before a cut caption went back in)
+      return { show: this.start(this.pending.findIndex((p) => URGENT.has(p.family)), tick), ended };
+    }
     if (this.quiet || this.current || gate.otherOnScreen || !gate.calm || tick - this.lastEnd < SIG_CAPTION.quietTicks) return { show: null, ended };
     const k = this.pending.findIndex((p) => !p.carried || this.onField(p.family, i));
     if (k < 0) return { show: null, ended };
+    return { show: this.start(k, tick), ended };
+  }
+
+  /** Shows the pending caption at `k` from `tick` on (it counts at once). */
+  private start(k: number, tick: number): SignatureCaption {
     const next = this.pending.splice(k, 1)[0]!;
     const id = sigCaptionId(next.family);
     this.counts[id] = (this.counts[id] ?? 0) + 1;
     const caption: SignatureCaption = { id, family: next.family, textKey: next.textKey };
     this.current = { caption, since: tick, until: tick + SIG_CAPTION.showTicks };
-    return { show: caption, ended };
+    return caption;
   }
 
   private seen(f: SigCaptionFamily): boolean {
@@ -444,7 +478,19 @@ export class SignatureCaptions {
       case 'glanced':
         return e.kind === 'testudo' ? 'testudo' : e.kind === 'cover' || e.kind === 'shieldWall' ? 'cover' : null;
       case 'formed':
+        // drop 2: the Firing Line and the Square have their own captions
+        if (e.kind === 'firingLine' || e.kind === 'square') return e.kind;
         return e.kind === 'shieldWall' ? 'cover' : e.kind === 'testudo' ? 'testudo' : null;
+      case 'tunnel': {
+        // drop 2: an enemy Sapper surfacing at the player's gate, on its telegraph (a player's own needs no warning)
+        if (e.phase !== 'surfacing') return null;
+        const u = i.state.units.find((x) => x.id === e.id);
+        return u && u.side !== i.side ? 'tunnel' : null;
+      }
+      case 'trampled':
+        return 'overrun';
+      case 'statusApplied':
+        return e.kind === 'burn' ? 'burn' : null;
       case 'raidPast':
         return 'raider';
       case 'plundered':
@@ -454,6 +500,8 @@ export class SignatureCaptions {
         return e.phase === 'closing' || e.phase === 'closed' ? 'testudo' : null;
       case 'attackStarted': {
         if (e.shove === true) return 'shove';
+        // drop 2: Focus from its second hit in a row on one target (the first is a plain blow)
+        if (e.focus !== undefined) return e.focus >= 2 ? 'focus' : null;
         if (e.attackIndex !== 0 || e.windupTicks <= 0 || this.seen('aimedShot')) return null;
         const t = this.traitsOf(i);
         if (t.aim.size === 0) return null;
@@ -473,10 +521,10 @@ export class SignatureCaptions {
     }
   }
 
-  /** A unit of the family stands on the field (either side): a carried caption shows only then. */
+  /** A unit of the family stands on the field (either side; the Square's: a line troop): a carried caption shows only then. */
   private onField(f: SigCaptionFamily, i: TickInput): boolean {
     const t = this.traitsOf(i);
-    return i.state.units.some((u) => t.family.get(u.card) === f);
+    return i.state.units.some((u) => (f === 'square' ? t.line.has(u.card) : t.family.get(u.card) === f));
   }
 
   private traitsOf(i: TickInput): CaptionTraits {
@@ -484,13 +532,15 @@ export class SignatureCaptions {
       const aim = new Set<string>();
       const hardened = new Set<string>();
       const family = new Map<string, SigCaptionFamily>();
+      const line = new Set<string>();
       for (const u of Object.values(i.config.content.units)) {
         if (u.attacks[0]?.aim === true) aim.add(u.id);
         if (u.abilities.some((a) => a.kind === 'hardened')) hardened.add(u.id);
+        if (u.formation === 'line') line.add(u.id);
         const f = u.signature?.family;
         if (f && (SIG_CAPTION_FAMILIES as readonly string[]).includes(f)) family.set(u.id, f as SigCaptionFamily);
       }
-      this.traits = { aim, hardened, family };
+      this.traits = { aim, hardened, family, line };
     }
     return this.traits;
   }

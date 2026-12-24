@@ -42,5 +42,9 @@ describe('tray card names keep their letters (item 55, T-U8)', () => {
     expect(at('Paladin')).toBe('Pala|din');
     expect(splitWord('Anti-heavy', () => true)).toEqual(['Anti-', 'heavy']);
     expect(breakPoints('Elephant').every((i) => i >= 3 && i <= 5)).toBe(true);
+    // after a vowel a word may break before a digraph that starts a syllable (POLISH job 10, the notched tray's
+    // "Elephant"), never inside one, nor before "ng" or "ck", which end one
+    expect(at('Elephant')).toBe('Ele|phant');
+    expect(breakPoints('Slingers')).toEqual([]);
   });
 });

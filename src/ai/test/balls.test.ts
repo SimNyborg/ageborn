@@ -13,10 +13,18 @@ import { describe, expect, it } from 'vitest';
 import type { Observation } from '@/contracts';
 import { MILLI, seedSfc32 } from '@/core';
 import {
-  ballMixBonus,
   BALL_SPLASH_BONUS,
   BALL_SUPPORT_BONUS,
+  ballMixBonus,
+  isLineBall,
   isShieldBall,
+  LINE_BALL_ANSWER_BONUS,
+  LINE_BALL_FRONT_BP,
+  LINE_BALL_FRONT_MIN,
+  LINE_BALL_MIN_VALUE,
+  LINE_BALL_READ_TICKS,
+  lineAnswers,
+  lineFrontValue,
   LONG_RANGE_BALL_MIN,
   longRangeValue,
   SHIELD_BALL_BASE_TURRETS,
@@ -305,3 +313,74 @@ describe('held shield balls (SIG-AI job 3)', () => {
     expect(build(shieldBall)).toBeLessThan(build(plainBall));
   });
 });
+
+/**
+ * Held line balls behind a stagger or Cover front (SIG-AI job 5, drop 1): GATES-2's `line_ball` holds shooters behind
+ * the age's Infantry Common, which drop 1 makes a stagger troop (the Hoplite in Bronze) or a Cover troop (the Footman).
+ * Bronze lanes on drop content and on live content (the same cards without their drop facts).
+ */
+describe('held line balls behind a stagger or Cover front (SIG-AI job 5)', () => {
+  const BRONZE = ['hoplite', 'javelineer', 'war_chariot', 'phalangite', 'standard_bearer'];
+  const bronze = (o: { tick: number; foes: [string, number][]; mine?: [string, number][]; gold?: number; queue?: string[] }): Observation =>
+    observation({
+      side: 0,
+      tick: o.tick,
+      ageIndex: 1,
+      gold: o.gold ?? 0,
+      stance: 'hold',
+      holdP: 400,
+      tray: BRONZE,
+      queue: o.queue ?? [],
+      foe: { stance: 'hold', ageIndex: 1, turrets: [{ card: 'ballista_tower', age: 'bronze' }, null, null, null] },
+      units: [...(o.mine ?? []).map(([c, p]) => unit(0, c, p)), ...o.foes.map(([c, p]) => unit(1, c, p))],
+    });
+  /** Six Hoplites in front of four Javelineers, held at the enemy's flag (bot frame 1,200-1,350): 600 gold. */
+  const lineBall: [string, number][] = [
+    ...Array.from({ length: 6 }, (_, i) => ['hoplite', 1200 + i * 5] as [string, number]),
+    ...Array.from({ length: 4 }, (_, i) => ['javelineer', 1300 + i * 10] as [string, number]),
+  ];
+  const decideOn = (b: typeof sigBook, ticks: number[], mine: [string, number][] = [['hoplite', 400]]) => {
+    const { brain } = sigBrain({ tier: 7, book: b });
+    const mem = new BotMemory(b);
+    let trace = null as ReturnType<Brain['decide']> | null;
+    for (const tick of ticks) {
+      const obs = bronze({ tick, foes: lineBall, mine });
+      mem.observe(obs);
+      trace = brain.decide(viewOf(obs, b), mem, seedSfc32(`line-${tick}`));
+    }
+    return trace as ReturnType<Brain['decide']>;
+  };
+
+  it('reads stagger and Cover troops from the drop facts only: the live Hoplite is no front', () => {
+    expect(lineFrontValue(viewOf(bronze({ tick: 1200, foes: lineBall }), sigBook), 1000 * MILLI, 1500 * MILLI)).toBe(300);
+    expect(lineFrontValue(viewOf(bronze({ tick: 1200, foes: lineBall }), liveBook), 1000 * MILLI, 1500 * MILLI)).toBe(0);
+    expect(sigBook.units['footman']?.sig?.cover).not.toBeNull();
+    expect(isLineBall(LINE_BALL_FRONT_MIN, 1000)).toBe(true);
+    expect(isLineBall(LINE_BALL_FRONT_MIN, 1001)).toBe(LINE_BALL_FRONT_BP > 1000);
+    expect(isLineBall(LINE_BALL_FRONT_MIN - 1, 500)).toBe(false);
+  });
+
+  it('reads the held line ball once held 10 s and fights it at its plain value; on live content the line reads as before', () => {
+    const value = 6 * 50 + 4 * 75;
+    const read = decideOn(sigBook, [1200, 1200 + LINE_BALL_READ_TICKS + 10]);
+    expect(read.ball).toBe('line');
+    expect(read.defence).toBe(value);
+    expect(decideOn(sigBook, [1200, 1200 + LINE_BALL_READ_TICKS - 10]).ball).toBe(null);
+    expect(LINE_BALL_MIN_VALUE).toBeLessThanOrEqual(value);
+    const live = decideOn(liveBook, READ);
+    expect(live.ball).toBe(null);
+    expect(live.defence).toBeGreaterThan(value);
+  });
+
+  it('adds the front cards named counters to the train scores, halved per own answer out or trained', () => {
+    const view = (mine: [string, number][], queue: string[] = []) => viewOf(bronze({ tick: 1200, foes: lineBall, mine, queue }), sigBook);
+    const answer = lineAnswers(view([]), sigBook, [])!;
+    expect(answer(sigBook.units['war_chariot']!)).toBe(LINE_BALL_ANSWER_BONUS);
+    expect(answer(sigBook.units['javelineer']!)).toBe(0);
+    expect(lineAnswers(view([['war_chariot', 300]]), sigBook, [])!(sigBook.units['war_chariot']!)).toBe(LINE_BALL_ANSWER_BONUS / 2);
+    expect(lineAnswers(view([]), sigBook, ['war_chariot', 'hoplite'])!(sigBook.units['war_chariot']!)).toBe(LINE_BALL_ANSWER_BONUS / 2);
+    expect(lineAnswers(viewOf(bronze({ tick: 1200, foes: [['javelineer', 1300]] }), sigBook), sigBook, [])).toBeNull();
+    expect(lineAnswers(view([]), liveBook, [])).toBeNull();
+  });
+});
+

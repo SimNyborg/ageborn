@@ -25,6 +25,7 @@ import { raw } from '../../src/content/raw';
 import { SIM_VERSION } from '../../src/sim';
 import { referenceDrop } from '../lib/signatures';
 import { baselinePlan, unitsOfAge } from '../lib/plans';
+import { DROP_G7_PROXIES, EXPLOIT_TARGETS } from '../exploits';
 import { signatureProxies } from '../proxies';
 import type { Estimate } from '../lib/stats';
 import { estimateWithinCheck, fmtEstimate, markdownTable, startReport, type Check, type Report } from '../report';
@@ -149,8 +150,39 @@ export interface LiveRefs {
   liveRules: Check | undefined;
 }
 
+/**
+ * G7's held balls (PLAN 10.1, decision 4, the lead's of 2026-12-23): on the drop's content each held ball stays under
+ * its ceiling and within `slack` points of its live row; a held ball the drop strengthens fails even under the
+ * ceiling. The B12 balls keep their B12 ceilings; drop 1's extra `line_ball` (`DROP_G7_PROXIES`) takes 45% (its own
+ * drop-2 gate, the turtle band, is drop 2's G5 and not read here).
+ */
+export const HELD_BALLS: Readonly<Record<string, { ceiling: number; slack: number }>> = {
+  flag_ball: { ceiling: EXPLOIT_TARGETS.flagBallMax, slack: 5 },
+  shield_ball: { ceiling: EXPLOIT_TARGETS.shieldBallMax, slack: 5 },
+  longrange_ball: { ceiling: EXPLOIT_TARGETS.longRangeBallMax, slack: 5 },
+  line_ball: { ceiling: 45, slack: 5 },
+};
+
 /** The leading number of a check's value ("77.0% [67.8, 84.2]" is 77). */
 const leading = (v: string): number => Number.parseFloat(v);
+
+/** A G7 win-rate row of a held ball in {@link HELD_BALLS}, read against its live row; null for any other check. */
+export function heldBallReading(c: Check, live: Check | undefined): { target: string; value: string; verdict: RowVerdict; note: string } | null {
+  const m = /^exploit\.([a-z_]+)\.[a-z0-9.]+\.winRate$/.exec(c.id);
+  const h = m ? HELD_BALLS[m[1] as string] : undefined;
+  if (!h) return null;
+  const target = `≤ ${h.ceiling}% and within +${h.slack} points of its live row (PLAN 10.1, decision 4)`;
+  if (!live || !Number.isFinite(leading(live.value))) return { target, value: c.value, verdict: 'pending', note: 'needs the live row (reports/sig<n>-live)' };
+  const drop = leading(c.value);
+  const d = drop - leading(live.value);
+  const over = [drop > h.ceiling ? `over ${h.ceiling}%` : '', d > h.slack ? `${d.toFixed(1)} points over its live row` : ''].filter((x) => x);
+  return {
+    target,
+    value: `drop ${c.value}; live ${live.value}; drop − live ${d >= 0 ? '+' : ''}${d.toFixed(1)} points`,
+    verdict: over.length === 0 ? 'pass' : 'fail',
+    note: over.length === 0 ? 'a held ball: under its ceiling and within its slack of the live row' : `a held ball: ${over.join(', ')}`,
+  };
+}
 
 /** A G5 win-rate row of a proxy in {@link LIVE_READ_PROXIES}, read against its reference; null for any other check. */
 export function liveReading(c: Check, refs: LiveRefs): { target: string; value: string; verdict: RowVerdict; note: string } | null {
@@ -227,6 +259,8 @@ export function gateOf(tool: string, checkId: string, changed: ReadonlySet<strin
       const p = /^(?:info\.)?exploit\.([a-z_]+)\./.exec(checkId)?.[1] ?? '';
       if (sig.has(p)) return { gate: 'G5', info: false };
       if (p === 'mono_heavy' || checkId.startsWith('exploit.lane.mono_heavy.')) return { gate: 'G8', info: false };
+      // a drop's extra held ball (DROP_G7_PROXIES): its win rate is read as a held ball, its own later-drop rows reported
+      if ((DROP_G7_PROXIES[drop] ?? []).includes(p as never) && !checkId.endsWith('.winRate')) return { gate: 'G7', info: true };
       return { gate: 'G7', info: false };
     }
     case 'formations':
@@ -396,11 +430,13 @@ export function runGates(o: GatesOptions): Report<GatesData> {
       // an unchanged card's row in a live-rows run is one of G1's probes (below), not a G7 row
       if (r.tool === 'balance' && r.params['liveRows'] === true && g.gate === 'G7' && c.id.startsWith('card.')) continue;
       if (g.gate === 'G1') g1Seen.add(c.id.replace(/^card\./, ''));
-      // a G7 row that fails on the live content too predates the drop
-      const lc = g.gate === 'G7' && c.verdict === 'fail' && c.id !== 'run.crashes' ? liveChecks.get(`${r.tool}|${c.id}`) : undefined;
+      // a G7 held ball is read against its live row (decision 4); another G7 row that fails on the live content too
+      // predates the drop
+      const held = g.gate === 'G7' && r.tool === 'exploits' ? heldBallReading(c, liveChecks.get(`exploits|${c.id}`)) : null;
+      const lc = g.gate === 'G7' && !held && c.verdict === 'fail' && c.id !== 'run.crashes' ? liveChecks.get(`${r.tool}|${c.id}`) : undefined;
       const before = lc?.verdict === 'fail';
       // a G5 row the lead reads against the live content (the same proxy, or the same cards on the live rules)
-      const vsLive = r.tool === 'exploits' ? liveReading(c, { live: liveChecks.get(`exploits|${c.id}`), liveRules: liveRules.get(c.id) }) : null;
+      const vsLive = held ?? (r.tool === 'exploits' ? liveReading(c, { live: liveChecks.get(`exploits|${c.id}`), liveRules: liveRules.get(c.id) }) : null);
       const note = [c.note, before ? `fails on the live content too (live: ${lc?.value}): not the drop's` : lc ? `live: ${lc.value} (${lc.verdict})` : undefined, vsLive?.note].filter((x) => x).join('; ');
       rows.push({
         gate: g.gate,

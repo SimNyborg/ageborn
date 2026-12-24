@@ -17,7 +17,7 @@ import { describe, expect, it } from 'vitest';
 import feel from '../../render/feel.config.json';
 import { sfxFiles } from '../files';
 import { RECORDED_SFX_FILES } from '../recorded.gen';
-import { SIGNATURE_SOUND_IDS, sounds } from '../sounds';
+import { SIGNATURE2_SOUND_IDS, SIGNATURE_SOUND_IDS, sounds } from '../sounds';
 
 interface Ref {
   where: string;
@@ -114,7 +114,7 @@ describe('the sound registry covers every sound the game names (F1-AUDIO)', () =
     };
     for (const [key, id] of Object.entries(beats)) expect(ev[key]?.sound, key).toBe(id);
     const sig = feel.tuning.signatures;
-    expect(sig.warCrySounds).toEqual({ stone: 'warcry_horn', bronze: 'warcry_tune', medieval: 'warcry_fanfare' });
+    expect(sig.warCrySounds).toMatchObject({ stone: 'warcry_horn', bronze: 'warcry_tune', medieval: 'warcry_fanfare' });
     expect(sig.clinkSound).toBe('armour_clink');
     // a War Cry at most once per 4 s per side, the enemy's 3 dB lower (A13: impacts stay the loudest beat)
     expect(sig.warCryGapMs).toBeGreaterThanOrEqual(4000);
@@ -125,11 +125,49 @@ describe('the sound registry covers every sound the game names (F1-AUDIO)', () =
     for (const key of Object.keys(beats)) expect(standIns.has(ev[key]?.sound ?? ''), key).toBe(false);
   });
 
-  it('gives every drop 1 cue a recorded file and a ZzFX fallback', () => {
+  it('plays drop 2 beats on their own cues, not stand-ins that mean something else (AUDIO-2)', () => {
+    const ev = feel.events as unknown as Record<string, { sound?: string; sounds?: string[] }>;
+    const beats: Record<string, string> = {
+      'sig.burn.ignite': 'burn_ignite',
+      'sig.burn.tick': 'burn_crackle',
+      'sig.focus': 'focus_drill',
+      'sig.backstep': 'backstep_hop',
+      'sig.tunnel.dig': 'sapper_dig',
+      'sig.tunnel.under': 'tunnel_rumble',
+      'sig.tunnel.surface': 'surface_crack',
+      'sig.tunnel.surface.threat': 'surface_crack',
+      'sig.tunnel.up': 'sapper_burst',
+      'sig.trample': 'overrun_trample',
+      'sig.rampage': 'rampage_roar',
+      'sig.spot.fire': 'spot_flare',
+      'sig.formed.firingLine': 'line_present',
+      'sig.formed.square': 'square_form',
+      'sig.charge.start.industrial': 'charge_rise_industrial',
+      'sig.glance.metal': 'glance_ricochet',
+      'sig.shatter.metal': 'shield_shatter_metal',
+      'sig.aim.gunpowder': 'aim_cock',
+      'sig.aim.industrial': 'aim_cock',
+      'sig.raid.past.industrial': 'raid_dash_motor',
+    };
+    for (const [key, id] of Object.entries(beats)) expect(ev[key]?.sound, key).toBe(id);
+    // the gate warning is the Sapper's own, not the Heavy alert (it means an enemy Heavy came)
+    expect(ev['sig.tunnel.surface.threat']?.sounds ?? []).not.toContain('alert_heavy');
+    const sig = feel.tuning.signatures;
+    expect(sig.warCrySounds.gunpowder).toBe('warcry_forward');
+    expect(sig.clinkSounds).toEqual({ metal: 'armour_ping' });
+    const standIns = new Set(['stance_hold', 'brace_clank', 'fuse_hiss', 'mat_armour', 'swing_whoosh', 'leap_land', 'step_mech', 'fort_crumble', 'fort_hit_stone', 'step_heavy', 'hydra_bite', 'flare_pop', 'alert_heavy']);
+    for (const key of Object.keys(beats)) expect(standIns.has(ev[key]?.sound ?? ''), key).toBe(false);
+  });
+
+  it('gives every drop 1 and drop 2 cue a recorded file and a ZzFX fallback', () => {
     for (const id of SIGNATURE_SOUND_IDS) {
       expect(Object.hasOwn(sounds, id), id).toBe(true);
       expect(sfxFiles.entries[id], id).toBe(RECORDED_SFX_FILES[id]);
       expect(sounds[id]!.group, id).toBe('signatures');
+    }
+    for (const id of SIGNATURE2_SOUND_IDS) {
+      expect(sounds[id]!.group, id).toBe('signatures2');
+      expect(sfxFiles.entries[id], id).toBe(RECORDED_SFX_FILES[id]);
     }
   });
 });

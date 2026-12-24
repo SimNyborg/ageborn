@@ -171,7 +171,7 @@ export function windupMs(intervalMs: number, pct: number): number {
   return Math.round((interval * pct) / 100) * TICK_MS;
 }
 
-function attackShow(a: AttackDef, index: number, o: { turret?: boolean; heavy?: boolean } = {}): AttackShow {
+export function attackShow(a: AttackDef, index: number, o: { turret?: boolean; heavy?: boolean } = {}): AttackShow {
   const p = a.projectile;
   const pct = a.windupPct ?? (o.turret ? 0 : p ? 50 : 40);
   const shot: AttackShow['shot'] = !p ? null : 'instant' in p ? { instant: p.effectId } : { visualId: p.visualId, speed: Math.max(60, p.speed), arc: p.arc === true };
@@ -403,15 +403,19 @@ export type Beat =
   | { at: number; k: 'vanish'; id: number }
   | { at: number; k: 'walk'; id: number; toX: number; speed: number }
   | { at: number; k: 'dash'; id: number; toX: number; ms: number; lift: number }
-  /** `charge` and `shove` mark a Momentum charge swing and a shove swing (A18.17.3, drop-1 content). */
-  | { at: number; k: 'attack'; id: number; target: number; windupMs: number; index: number; variant?: string; charge?: true; shove?: true }
-  | { at: number; k: 'shot'; from: number; target: number; index: number; visualId: string; travelMs: number; arc: boolean }
+  /**
+   * `charge` and `shove` mark a Momentum charge swing and a shove swing (A18.17.3, drop-1 content); `focus`, a Focus
+   * swing's step on its target (A18.17.17, drop-2 content: 1 for the first hit in a row).
+   */
+  | { at: number; k: 'attack'; id: number; target: number; windupMs: number; index: number; variant?: string; charge?: true; shove?: true; focus?: number }
+  /** `spotted`: a Spotting shot, fired on a marked enemy (A18.17.17, drop-2 content). */
+  | { at: number; k: 'shot'; from: number; target: number; index: number; visualId: string; travelMs: number; arc: boolean; spotted?: true }
   /**
    * `glance`: a shield stopped part of it (A18.17.4): the `glanced` event goes in the same batch as the hit. `then`:
    * signature events that follow the hit in its batch, as the sim's do (a stagger's zero-length `knockback`: the
    * battle's mapper reads the shove's hit and that knockback together as one stagger, F1).
    */
-  | { at: number; k: 'hit'; target: number; source: number; card: CardId; dmgType: DmgType; heavy: boolean; by: KillerKindLike; castId?: number; glance?: { by: number; kind: GlanceKind; covered?: number }; then?: SigEvent[] }
+  | { at: number; k: 'hit'; target: number; source: number; card: CardId; dmgType: DmgType; heavy: boolean; by: KillerKindLike; castId?: number; glance?: { by: number; kind: GlanceKind; covered?: number }; then?: SigEvent[]; burn?: true }
   | { at: number; k: 'die'; id: number; killer: number | null }
   | { at: number; k: 'ability'; id: number; ability: AbilityDef['kind']; x?: number }
   | { at: number; k: 'heal'; id: number }
@@ -475,16 +479,29 @@ export function attackBeats(
   card: CardId,
   dist: number,
   t0: number,
-  o: { variant?: string; by?: KillerKindLike; skipStart?: boolean; charge?: boolean; shove?: boolean } = {},
+  o: { variant?: string; by?: KillerKindLike; skipStart?: boolean; charge?: boolean; shove?: boolean; focus?: number; spotted?: boolean } = {},
 ): { beats: Beat[]; impact: number; end: number } {
   const beats: Beat[] = [];
-  if (!o.skipStart) beats.push({ at: t0, k: 'attack', id: from, target, windupMs: a.windupMs, index: a.index, ...(o.variant ? { variant: o.variant } : {}), ...(o.charge ? { charge: true as const } : {}), ...(o.shove ? { shove: true as const } : {}) });
+  if (!o.skipStart) {
+    beats.push({
+      at: t0,
+      k: 'attack',
+      id: from,
+      target,
+      windupMs: a.windupMs,
+      index: a.index,
+      ...(o.variant ? { variant: o.variant } : {}),
+      ...(o.charge ? { charge: true as const } : {}),
+      ...(o.shove ? { shove: true as const } : {}),
+      ...(o.focus !== undefined ? { focus: o.focus } : {}),
+    });
+  }
   const fire = t0 + a.windupMs;
   let impact = fire;
   if (a.shot) {
     const travel = 'instant' in a.shot ? TICK_MS : flightMs(dist, a.shot.speed);
     const visualId = 'instant' in a.shot ? a.shot.instant : a.shot.visualId;
-    beats.push({ at: fire, k: 'shot', from, target, index: a.index, visualId, travelMs: travel, arc: 'instant' in a.shot ? false : a.shot.arc });
+    beats.push({ at: fire, k: 'shot', from, target, index: a.index, visualId, travelMs: travel, arc: 'instant' in a.shot ? false : a.shot.arc, ...(o.spotted ? { spotted: true as const } : {}) });
     impact = fire + travel;
   }
   beats.push({ at: impact, k: 'hit', target, source: from, card, dmgType: a.dmgType, heavy: a.heavy, by: o.by ?? 'unit' });

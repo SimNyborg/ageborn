@@ -27,8 +27,9 @@
  *
  * Same observation, same commands as a player (A7.1). Money in whole gold, ratios in bp.
  */
+import type { CardId } from '@/contracts';
 import { BP, randRange, TICKS_PER_SECOND, type Sfc32State } from '@/core';
-import type { UnitCard } from './book';
+import type { CardBook, UnitCard } from './book';
 import type { View } from './view';
 
 /** An enemy army with Long range troops worth this much (whole gold) on the lane fields a long-range ball. */
@@ -145,3 +146,73 @@ export function shieldMixBonus(c: UnitCard, run: number, cap: number): number {
 export function shieldRunCap(rng: Sfc32State): number {
   return randRange(rng, SHIELD_BALL_RUN_MIN, SHIELD_BALL_RUN_MAX);
 }
+
+/*
+ * Held line balls behind a stagger or Cover front (SIG-AI job 5, drop 1; GATES-2's `line_ball`). Shooters held at the
+ * flag (800) behind the age's Infantry Common, which drop 1 makes a stagger troop (the Bonker, the Hoplite: every
+ * third swing cancels the target's pending windup) or a Cover troop (the Footman: straight shots from ahead lose a
+ * quarter), beat tier VII 50.5% in Short War on drop content against 17.8% on live (n = 400). The lead's ablation puts
+ * the gain on that front: the Hoplite's stagger 49%, the Footman's Cover 28%, the Bonker's stagger 22%.
+ *
+ * The bot read no ball in Stone and Bronze (no Long range troop, no Shield Wall troop), so it banked against the
+ * turrets and 1.5× the held line while the ball massed, then fed melee into the staggering front. So from tier V, on
+ * the drop's facts only (live cards have no stagger or Cover), once the enemy has held a line
+ * {@link LINE_BALL_READ_TICKS} worth {@link LINE_BALL_MIN_VALUE} with stagger or Cover troops worth
+ * {@link LINE_BALL_FRONT_MIN} and {@link LINE_BALL_FRONT_BP} of it in front, and for SHIELD_BALL_MEMORY_TICKS after the
+ * bot last saw that, it is fought as a shield ball is (its plain value, waves at parity), and the train scores add the
+ * front cards' own answers ({@link lineAnswers}).
+ */
+
+/** A held line with stagger or Cover troops worth this much (whole gold) and this share (bp) of it in front. */
+export const LINE_BALL_FRONT_MIN = 100;
+export const LINE_BALL_FRONT_BP = 1000;
+/**
+ * A line ball is read once held this long, worth this much (whole gold): sooner and smaller than a shield ball
+ * (20 s, 300), because the staggering front wins the first small fights and the ball then outgrows the bot (traced:
+ * the bot's first push into a Bonker and Hoplite front at 1:40 left it 175 gold of army against 225, and it banked
+ * while the ball grew to 1,475 by 5:20). Read at 20 s and 300 gold, the ball won 32% in Short War; here, 22%.
+ */
+export const LINE_BALL_READ_TICKS = 10 * TICKS_PER_SECOND;
+export const LINE_BALL_MIN_VALUE = 150;
+/**
+ * Train-score bonus (bp) for the answers to a held line ball's front: the named counters of its stagger and Cover
+ * cards (`signature.counters`, the drop's own answers). Halved per own answer out, queued or among the bot's last four
+ * trains, as job 4 keeps the bot's card variety.
+ */
+export const LINE_BALL_ANSWER_BONUS = 6000;
+
+/** The stagger and Cover troops of the enemy's ground army between `mid` and `to` (whole gold); 0 on live content. */
+export function lineFrontValue(v: View, mid: number, to: number): number {
+  let sum = 0;
+  for (const u of v.foes) {
+    const s = u.def?.sig;
+    if (u.air || u.summoned || u.levy || u.p < mid || u.p >= to || !s || (!s.shove && s.cover === null)) continue;
+    sum += u.value;
+  }
+  return sum;
+}
+
+/** A held line worth `held` with `front` of stagger or Cover troops is a line ball (both whole gold). */
+export function isLineBall(front: number, held: number): boolean {
+  return front >= LINE_BALL_FRONT_MIN && front * BP >= LINE_BALL_FRONT_BP * held;
+}
+
+/**
+ * The answers to the stagger and Cover troops on the lane: their cards' named counters. Each card's train bonus
+ * ({@link LINE_BALL_ANSWER_BONUS}, halved per own answer out, queued or among `recent`); null while none stands there.
+ */
+export function lineAnswers(v: View, book: CardBook, recent: readonly CardId[]): ((c: UnitCard) => number) | null {
+  const named = new Set<CardId>();
+  for (const u of v.foes) {
+    const s = u.def?.sig;
+    if (u.air || u.summoned || u.levy || !s || (!s.shove && s.cover === null)) continue;
+    for (const x of book.content.units[u.card]?.signature?.counters ?? []) named.add(x);
+  }
+  if (named.size === 0) return null;
+  let out = 0;
+  for (const u of v.mine) if (named.has(u.card)) out += 1;
+  for (const id of [...v.queue, ...recent]) if (named.has(id)) out += 1;
+  const bonus = Math.trunc(LINE_BALL_ANSWER_BONUS / (1 + out));
+  return (c) => (named.has(c.id) ? bonus : 0);
+}
+

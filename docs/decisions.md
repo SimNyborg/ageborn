@@ -4012,3 +4012,179 @@ The orchestrator's job 9 (blocking R2). Report: `docs/art-round/reports/polish.m
   shows names there; the lead chooses what to do (the report's section 13).
 - **One line was not the bar**: in one line at 11 px, 138 of the 160 names miss the 43 px box, so one-line names would
   rename most of the roster in battle. 800 x 360 and 667 x 375 keep no names, as decided in job 7.
+
+## Signatures drop 2 (SIG-UI): UI-2, the drop-2 captions, Info preview beats and keyword glyphs (2026-12-23)
+
+PLAN-2 sections 5 and 6.5. Report: `docs/signatures/reports/d2-ui.md`.
+- **A Sapper surfacing at the player's gate is the one urgent caption.** It shows on its 1.5 s telegraph at once, past
+  the 10 s calm and the 10 s rest between captions, and replaces a calmer caption on screen, so the player can still
+  answer it. It still never shows beside another teaching text, waits no longer than the telegraph, and is never
+  carried to the next match. Focus (from the second hit in a row), Burn, Overrun, the Firing Line and the Square follow
+  drop 1's caption rules and template. Rampage and Backstep have no caption (their pips and hops read on their own).
+- **Each drop-2 family has an Info preview beat of its own,** built from the battle's events: Burn's flames and ticks,
+  Focus's three hits, the Voltigeurs' hop back, the Sapper's whole tunnel, the Matriarch walking through two small foes,
+  the Hydra's two kills and stacks, the flare's mark and the spotted shell, and the Firing Line turning into the Square
+  when the age's charger comes in (no charge blow, no knockback). Reduce motion keeps only the states (the flames, the
+  phases, the stacks, the mark, the Square). No drop-2 beat widens the stage more than drop 1's widest non-Momentum beat,
+  and none runs past 8.5 s.
+- **A role chip never repeats the family:** a Fusilier's chips read "Firing Line" and "Forms: Square".
+- **The drop-2 keyword glyphs come from what each troop does** (the AI-tells pass): Focus is the Steam Driller's bit
+  boring into a plate, Backstep a Voltigeur leaning back with its musket still firing, Spotting the Flare Spotter's star
+  shell over the bracketed foe. Burn, Tunnel, Overrun, Rampage and the Firing Line keep SIG-VIEW's glyphs (a mammoth
+  foot for Overrun read as a jar at chip size; the stamping glyph says "stomp").
+
+## Queue item 55, FACES Q5 after REVIEW job 10 (S2): card stills framed on the card's identifier (Track FACES; WP4 visuals art; 2026-12-24)
+
+- **Why.** Head-and-shoulders stills made an age's deck read as one face in the battle tray: the troops share the
+  army's coat and hat, and the weapon and silhouette that told them apart were cut away. Every still now shows what
+  makes it this card.
+- **The rule** (`art/blender/render_portraits.py`, README "Card stills"). A person: a bust from the hat to the waist
+  with the weapon or prop across the frame and the face large. A rider: the bust with the mount's head and neck.
+  Machines, crews at their gun or mortar, vehicles, flyers, beasts and beasts that carry riders: the whole unit, a team
+  flag free to leave the frame. Every subject stays inside the tray's visible middle (the tray shows a still as a
+  52 x 72 CSS px card with `object-fit: cover`) and under the cost and class badges.
+- **Proof.** Squint boards per age at the tray's size, live / Q5 / new, colour and greyscale, before the install; the
+  orchestrator approved the rule on the Bronze board. Bytes: 5.0 MB of stills, +654 KB against live's PNG stills.
+
+## Card portraits at their shown size, and the tray's names on notched iPhones (Track POLISH, job 10; 2026-12-24)
+
+The orchestrator's job 10 and its addition (both blocking R2). Report: `docs/art-round/reports/polish.md`, section 14.
+- **A portrait is asked for at the size it is shown**: its box's side in CSS px (the larger side for `cover`, the
+  smaller for `contain`) times the device pixel ratio, from 1 to 3, rounded up to 16 px and capped at 512
+  (`src/ui/components/portraitPx.ts`): the tray's cards, power rings and Fort button, every card tile (`CardArt`: the
+  Army, the Collection, the War Plan, the Result) and the card detail's figure. A fixed size was upscaled about 2x in
+  the tray on a 2x phone (FACES) and was two to three times too large on 1x screens. The capsule show, the HUD's
+  scouted list and minimap, and the Home diorama keep their own sizes for now. Nothing in the rule depends on the
+  stills, so FACES' re-framed or larger stills show as drawn.
+- **No flash**: nothing is asked for before the box is measured, and the same picture at another size shows while a
+  new size loads. A box that grows asks for a larger picture once it has settled; one that shrinks keeps its picture.
+- **The cap is 512 px**: the largest box, the card detail's figure, gets 0.8-0.87 image pixels a device pixel at
+  1280 x 720 on 2x and 844 x 390 on 3x, and one portrait stays at 1 MB decoded.
+- **The tray's sides keep 14 px on a notched iPhone**, not the 44-62 px of safe area it reports: in landscape the
+  sensor housing sits at mid-height, above the tray, and the rounded corners cut 3-14 px at the tray's lowest controls.
+  The top band keeps the full inset. (16 px first; 14 px for the margin below.)
+- **Every notched iPhone shows the tray's names**: every tray name is fitted to a 39 px box, 29 more short names (the
+  card's own words, as before; a weapon card goes by its weapon: Sling, Belly Bow, Longbow, Crossbow, Harpoon, Lance),
+  none repeating a name another card of its age goes by (tested). The fitter may break after a vowel before ch, sh,
+  th, ph or wh ("Ele-phant"); of every name at every box only "Elephant" changes.
+- **A pixel of margin, from the layout**: every name fits from 38.96 px, and the smallest boxes are 40 px (a notched
+  812 x 375 with 14 px sides, and 800 x 360), 41 and 42 px on the other small notched phones, 43 px at 844 x 390. More
+  short names could not buy the margin (Android Pair would be "Pair", Mothership "Mother"; Blunderbuss and Mesmerist
+  have no short form). hud.spec reads the tray's own fit and names the troops that did not fit.
+- **The tray re-measures once the text face has loaded**: the all-or-none answer measured on a cold page before
+  "Ageborn Text" arrived was cached and kept every name hidden (CI's last red row on `main-ipy06f` c42faf0, reproduced
+  here with the face held back); the cache now counts finished font loads.
+- **800 x 360 now shows names too**: its 40 px box fits every name, so the all-or-none rule shows them; 667 x 375
+  (21 px) shows none.
+
+## Signatures drop 1 (SIG-LEAD, F1d item 1): no side bias; the first-mover row is paired (2026-12-24)
+
+- **No sim change.** A symmetric setup played from both sides stays a mirror image, tick for tick, in five kits that
+  play every drop-1 kind and one live kit (`src/sim/test/signatures.mirror.test.ts`). Two tie-breaks part twins on
+  purpose: the A9a de-phase and the ranks' jitter. Both are hashes of a unit's id, so they are fair by side, and the
+  de-phase gives the same result whichever twin is processed first.
+- **The first-mover row is paired.** Each Balanced-mirror seed is played twice, the second time with the two bots'
+  random streams swapped (`BotProfile.seedSide`, which the game never sets). On release run 1's 1,000 Standard seeds,
+  single games gave side 0 44.8%, and the bot holding side 0's streams won 46.4% whichever side it played. The pairs
+  gave 48.5% ± 2.0; fresh seeds gave 50.2% ± 3.0, and Full 47.1% ± 4.4 on 240 seeds.
+- **Release size is 1,000 seeds (2,000 matches) per format**, for a 95% CI of about ±2. A single-game row of 1,000
+  matches carries ±3.1 of luck in the bots' streams, the width of its band.
+- **Left for after the switch-on (live):** the Cave Bear's Time Stop is cast in unit order. Two bears meeting on one
+  tick do not stun each other at once: the one processed first stuns the other, which then casts nearer contact.
+
+## Signatures drop 1 (SIG-LEAD, F1d item 4 follow-up): a raider never marches as the vanguard (2026-12-24)
+
+- **Rule.** A2.4's vanguard is the age's first Common Infantry by id. When that card is a raider (A18.17.3), the age's
+  starter Infantry takes its place: the first Common Infantry of its table that is no raider. On drop 1 the Footman
+  replaces the Brigand, which drop 1 makes a raider. Before this, every age-up into Medieval sent two free raiders past
+  the front (SIG-CONTENT's finding; +5.2 at Ledger's Medieval level 2 with the Brigand reverted).
+- **Why the starter and not the next card by id.** The next card by id is the Flailman, a Shatter specialist. The
+  starter is the age's plain front-line Infantry, and DESIGN's Medieval script already says "2 Vanguard Footmen".
+- **Scope.** Live content has no raider, so the live game and goldens 01-17 are unchanged. Mail's scale (A18.5.2) keeps
+  the first Common Infantry by id.
+- **Reported, not changed.** On live content, five of eight ages' vanguards (by id) are not their starter Infantry (by
+  table). Changing that moves the live game, so it is the owner's call after the switch-on.
+
+## Signatures drop 1 (SIG-LEAD, F1d item 3): four card levers; the starter cards stay (2026-12-24)
+
+- **Levers:** Hunting Wolves back to today's HP 100 and damage 12; Flailman damage 28 → 27; Brigand HP 213 → 205; Kennel
+  Master HP 225 → 210. Each was read at 1,000 matches against release run 1's live rows. The matrix is regenerated
+  (`sig1-f8f8393c`).
+- **The starter cards are not tuned to their probes.** A starter (baseline) card sits in every opponent deck, so a card
+  in its slot moves with it:
+  - Bonker 18 fixed its probe (+7.0 → +0.9) but sent the Hide Shield from 0.9 to -7.8.
+  - Footman 26 (probe -3.6 → +0.7) needs a seventh hit to kill a War Hound, and the Kennel Master's row jumped to +19.7.
+  - The Longbowman's Snag costs its own deck about 4 points: +0.6 with today's Longbowman. A damage lever pushes the
+    Crossbowman to the edge of its gate.
+  - The three probes go to the owner with these numbers. The Snag gets a design look after the switch-on.
+
+## Signatures drop 1, SIG-AI job 5: the held line ball behind a stagger or Cover front (2026-12-24)
+
+From the coordinator's job 5 (GATES-2's `line_ball` on drop 1: 50.5% in Short War against 17.8% live, PLAN 10.1
+decision 4). Report: `docs/signatures/reports/ai.md` ("Job 5").
+- **The bot reads a held line whose front staggers or gives Cover** (tier V+, `balls.ts`; the drop's facts only, so
+  live play never sees it). The read takes an enemy line held 10 s, worth 150 or more, whose stagger (`sig.shove`) or
+  Cover troops are worth 100 or more and a tenth of it. That is sooner and smaller than the shield ball's read (20 s,
+  300 gold): the staggering front wins the first small fights, and the ball then outgrows a bot that banks against
+  its turrets and 1.5x its line.
+- **It is fought as a shield ball** (job 3): its D is its plain value and a wave goes at parity. VIII-X keep one
+  base turret, and no over-commit goes into it. The front cards' named counters score up to 6,000 more, halved per
+  own answer. Bigger or smaller waves, keeping pace by training, counting the enemy's bank, meeting the released ball
+  at home and reading sooner all measured worse.
+- **No drop-1 number changes.** At release size `line_ball` reads 24.0% / 6.9% (live 17.8% / 8.8%). Standard is
+  within decision 4's +5; Short is +6.2. With the lead's reserve lever 1 (the stagger every 4th swing), Short reads
+  20.5%; that call is the lead's. Every other held ball falls or stays within its noise.
+
+## Signatures drop 1 (SIG-AI, F1d item 4): Mama Moss's walls and shooters from tier III (2026-12-24)
+
+SIG-CONTENT's spec, approved by the coordinator. Report: `docs/signatures/reports/ai.md` (job 5, "F1d item 4").
+- **The `cover` and `shooter` terms of a General's style apply from the Cover-first column** (`sigCoverFirst`, III+).
+  Only Mama Moss has them. At tiers I-II they walled a new player's straight shooters out, and her War Path levels
+  were 19-24 points harder on drop content than live. With the gate: Bronze L3 -8.5, Medieval L3 -2.6.
+- **Every other style applies at every tier.** Gating Kettle too cost Bronze L2 about 5 points, so his raiders and
+  chargers stay.
+
+## Signatures drop 1 (SIG-LEAD, F1e job 2): the de-phase runs in two passes on drop content (2026-12-24)
+
+- **Cause of the Full War first-mover row (46.5% in release run 2).** On paired Full War mirrors (300 seeds), side 0
+  scored 46.8% as shipped, 50.2% with the A9a de-phase off, and 49.3% with the ranks' jitter off too.
+- **Mechanism.** In the one-pass rule a fresh first swing adapts to its target's pending swing only if the target was
+  processed before it in the tick. For two fresh swings that meet, the result is symmetric. But when the target's
+  swing is not a fresh one, or the two units spawned on one tick, the unit processed second adapts and the first
+  cannot. Processing follows spawn order, and side 0 spawns first within a tick.
+- **Rule on drop content (`rules.sigActive`):**
+  - Pass 1: each fresh first swing takes its drawn wait.
+  - Pass 2 (`dephaseMoves`), once every unit has started: each one whose target's pending swing is on it keeps the
+    impacts apart, whenever that target started.
+  - When both swings are fresh, a coin of the pair (ids and tick) picks the one that keeps them apart.
+- **Scope.** The live path is unchanged and goldens 01-18 keep their hashes. Golden 18 had no case the two passes
+  change.
+- **Correction, same day: the cause was the coin, not the order.**
+  - The two passes alone left the paired Full War mirror at 46.0% (Standard 47.8%; 300 seeds each).
+  - A match's first clash comes at nearly the same tick between the same unit ids, so the de-phase coin (a hash of
+    the id and the tick) is nearly the same in every match. At tick 250, the first Bonkers' usual clash, side 0's unit
+    waited in every seed. Over ticks 200-319, ids 1 and 2 favour side 1 by 40 to 27.
+  - On drop content the coins now also hash the match seed (`dephaseSalt`). The first clash then goes either way
+    from seed to seed: a test checks 40 seeds.
+  - The two passes stay: they are order-free.
+  - Golden 18 is re-recorded (its fixture is drop content). 01-17 keep their hashes.
+
+## Signatures drop 1 (SIG-LEAD, F1e job 1): the Wolves and the Brigand on regenerated matrices (2026-12-24)
+
+- **The rule from here on: every card lever is read on its own regenerated matrix.** The bots' card book reads the
+  drop's counter matrix, and on a stale matrix F1d misread the Wolves by 34 points.
+- **Hunting Wolves:** HP 100, damage 12 → 11, bite 1,000 → 1,050 ms.
+  - Readings: +23.4 at today's numbers (release run 2); +4.2 at damage 11; -9.8 with the slower bite, against the
+    live row's -11.0.
+  - HP stays 100: at 97 the Woolly Rhino kills a wolf in one hit fewer, and the matrix row jumps.
+  - Damage 11 is also SIG-CONTENT's fix for Kettle's Bronze L2.
+- **Brigand:** HP 213 → 209, swing 1,000 → 1,050 ms.
+  - Readings on the final code: +5.3 at 209, +9.9 at 211; -1.3 with the slower swing.
+  - HP 209 keeps the Destrier at five hits; at 208 it takes four.
+  - A swing lever avoids the HP breakpoints the matrix reacts to.
+- **Matrix `sig1-b0c59377`** (with the two-pass, seeded de-phase):
+  - G2: 159 of 162. The new one is the Atlatl Thrower against the Pelt Rager, 56.6% in its front scenario at 40 seeds,
+    for SIG-CONTENT.
+  - G3: 48 of 61. G4: 30 pairs.
+- **A test follows the seeded coin.** The summons duel test no longer asks that a Beast Caller's pup still stand at the
+  end: that follows the coins.

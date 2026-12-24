@@ -48,6 +48,7 @@ import {
   DEFAULT_PITCH_VAR_BP,
   DEFAULT_VOL_VAR_DB,
   SOUND_GROUPS,
+  signatureDropOf,
   sounds as defaultSounds,
   type SoundDef,
   type SoundGroup,
@@ -111,10 +112,11 @@ const SFX_IDLE_CHECK_MS = 5000;
 
 /**
  * Effect sheets never let go of once loaded: the UI and its Amber and Dust (queue item 48), the shared battle sounds,
- * the match's, and the signature cues (`recorded.gen.ts`; a drop's mechanics play in every age). A signature sheet is
- * no boot sheet (`BOOT_SHEETS`): it loads on its first cue, which only a drop's content can play.
+ * the match's, and the signature cues (`recorded.gen.ts`, drops 1 and 2; a drop's mechanics play in every age). A
+ * signature sheet is no boot sheet (`BOOT_SHEETS`): it loads when a battle on a drop's content warms it
+ * (`warmSignatures`) or on its first cue, and only a drop's content plays its cues.
  */
-const KEPT_SHEETS: readonly string[] = ['ui', 'currency', 'battle', 'match', 'signatures'];
+const KEPT_SHEETS: readonly string[] = ['ui', 'currency', 'battle', 'match', 'signatures', 'signatures2'];
 
 /** The battle ambience loop's sound id (a loop window in the battle sheet, `SfxFileEntry.loop`). */
 export const AMBIENCE_ID = 'ambience_battle';
@@ -169,8 +171,9 @@ const SHEETS_FOR_CUE: Readonly<Record<MusicCueId, readonly string[]>> = {
  * Sheets loaded right after unlock, in order (every match opens in Stone and moves to Bronze). The small `currency`
  * sheet (queue item 48) comes with the UI's: a quest or a road reward can be claimed in the first minute. No signature
  * drop's sheet boots (R2 review): the live game plays no drop, so its cues cannot sound, and a boot sheet would cost
- * every player its download and about 8 MB decoded (42.5 s mono at 48 kHz) for nothing. A drop's sheet loads on its
- * first cue (the ZzFX fallback plays that one) and stays (`KEPT_SHEETS`).
+ * every player its download and about 8 MB decoded (42.5 s mono at 48 kHz) for nothing. A drop's sheet loads when a
+ * battle on its content warms it (`warmSignatures`), else on its first cue (the ZzFX fallback plays that one), and
+ * stays (`KEPT_SHEETS`).
  */
 const BOOT_SHEETS: readonly string[] = ['ui', 'currency', 'battle', 'stone', 'bronze', 'match'];
 
@@ -234,6 +237,8 @@ export class WebAudioService implements AudioService {
   private lazyStarted = false;
   /** renderLazily() was asked for while files were expected; it runs if they fail. */
   private lazyWanted: ((task: () => void) => void) | null | undefined = undefined;
+  /** The highest signature drop whose sheets a battle asked to warm (`warmSignatures`); 0: none. */
+  private warmDrop = 0;
 
   constructor(private readonly o: WebAudioServiceOptions = {}) {
     this.soundDefs = o.sounds ?? defaultSounds;
@@ -270,6 +275,28 @@ export class WebAudioService implements AudioService {
    */
   private extraSheets(): string[] {
     return this.files ? this.files.sheets().filter((s) => !(SOUND_GROUPS as readonly string[]).includes(s)) : [];
+  }
+
+  /**
+   * Preloads the signature sheets a drop's content plays (drops 1 to `drop`: `signatures`, `signatures2`, ...), so a
+   * battle's first signature cue already plays its recording, not the ZzFX fallback while the sheet loads. A battle
+   * calls it when its content carries signatures: a drop's preview (`?dev=1&sig=<drop>`) or, once a drop is switched
+   * on, the live game. Without a drop nothing calls it, so the live game loads no signature sheet (R2). Asked before
+   * unlock, the sheets load right after the boot sheets; asked again, it loads only a higher drop's. Loaded sheets are
+   * kept (`KEPT_SHEETS`). Duck-typed: not part of the `AudioService` contract.
+   */
+  warmSignatures(drop: number): void {
+    if (!Number.isFinite(drop) || drop < 1) return;
+    const before = this.warmDrop;
+    this.warmDrop = Math.max(before, Math.floor(drop));
+    if (this.warmDrop > before) this.loadSheets(this.signatureSheets());
+  }
+
+  /** The signature sheets of drops 1 to the warmed drop, in drop order (`warmSignatures`). */
+  private signatureSheets(): string[] {
+    if (!this.files || this.warmDrop < 1) return [];
+    const warm = this.files.sheets().filter((s) => signatureDropOf(s) >= 1 && signatureDropOf(s) <= this.warmDrop);
+    return warm.sort((a, b) => signatureDropOf(a) - signatureDropOf(b));
   }
 
   /** Loads effect sheets in order, one after the other (after unlock). */
@@ -374,7 +401,8 @@ export class WebAudioService implements AudioService {
       for (const l of MUSIC_LAYERS) this.engine.setLayer(l, this.pendingLayers[l]);
       this.engine.transpose(this.pendingTranspose);
     }
-    this.loadSheets([...BOOT_SHEETS, ...this.extraSheets()]);
+    // a drop's signature sheets come after the boot sheets when a battle asked for them before unlock
+    this.loadSheets([...BOOT_SHEETS, ...this.extraSheets(), ...this.signatureSheets()]);
     const cue = this.engine.cue;
     if (cue) this.loadSheets(SHEETS_FOR_CUE[cue] ?? []);
     const doc = typeof document !== 'undefined' ? document : null;

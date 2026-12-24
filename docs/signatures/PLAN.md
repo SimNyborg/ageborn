@@ -562,3 +562,225 @@ in `tools/gates/README.md`:
 - The lead reads the table. Each red row is fixed in an F1d job, or reported to the owner with the lead's reading.
 - The Wedge's G6 row is the owner's call (decision 5).
 - Then the REVIEW re-check, the video and the owner's go (10.2).
+
+### 10.6 Release run 1: the lead's reading (2026-12-24)
+
+The table is SIG-GATES' (f1-gates 98746d9; `main-ipy06f` 8b1e041, five machines, 65 batches): G9, G8, SIG and LEG
+pass. Every red row is read below: an F1d job, or the owner's, with the reason.
+
+**F1d jobs (before the switch-on):**
+1. **A side bias in mirror matches (SIM, the lead).**
+   - G7's first-mover row: side 0 scores 46.1% in Full War and 44.9% in Standard on drop content, against 52.5% and
+     50.5% live (band 47-53).
+   - A 5-6 point swing in a mirror on the same seeds means some drop-1 rule treats the sides differently.
+   - The player is side 0, so it is a fairness bug until shown otherwise.
+   - First, find the rule with mirrors played on variants (links off, Cover off, AI rules off, one kind at a time).
+     Then fix it with a test that plays a symmetric setup from both sides.
+   - It may move other rows, so it comes first.
+   - **Done (the lead, 2026-12-24): no side bias; the row is paired.**
+     - The sim is symmetric: a symmetric setup played from both sides stays a mirror image in five kits (every drop-1
+       kind), apart from two fair id-hash tie-breaks (the de-phase and the ranks' jitter).
+     - Each seed played twice with the bots' random streams swapped: side 0 48.5% ± 2.0 (Standard, release run 1's
+       seeds), 50.2% ± 3.0 (fresh seeds), 47.1% ± 4.4 (Full, 240 seeds).
+     - The release run's 44.9% was luck in the bots' streams on those seeds.
+     - The first-mover row now plays each seed twice with the streams swapped (`BotProfile.seedSide`; 1,000 seeds,
+       2,000 matches at release size).
+     - `reports/f1-sim.md`, "F1d item 1".
+2. **The held balls (SIG-AI job 5, started).** `line_ball` Short 50.5% against 17.8% live; `flag_ball` +18.0 and +9.2;
+   `shield_ball` +8.7. Decision 4 holds. The owner gets the facts (`reports/f1-sim.md`).
+3. **G1 and G1P (TUNE, the lead, after 1):**
+
+   | Card | Drop | Live | Drop − live | Lever (one at a time, release size, the matrix after each) |
+   |---|---|---|---|---|
+   | Kennel Master | +5.0 [3.0, 7.0] | -2.1 | +7.0 | its HP 225, or the hounds; CONTENT named it against 12 cards because it beats 18 of 19 |
+   | Hunting Wolves | -16.9 | -11.0 | -5.9 | weaker than live; HP or damage up |
+   | Brigand | +3.9 | -0.6 | +4.5 | HP 213 down |
+   | Flailman | +4.7 | -9.6 | +14.3 | fails both readings by 1.7; damage 28 → 27 |
+   | Pelt Rager (probe for the Bonker) | | | +7.0 [4.1, 9.8] | the Bonker 7 weaker than today: damage 17 → 18 |
+   | Squire Pair (probe for the Footman) | | | -3.6 [-6.4, -0.8] | the Footman 3.6 stronger: damage 27 → 26 |
+   | Yeoman Archer (probe for the Longbowman) | | | +4.5 [1.5, 7.5] | read first: the Yeoman's arcs pass the drop's Cover and the Longbowman's straight shots do not, so this may be Cover working as designed rather than the Longbowman's numbers |
+
+   - **Done (the lead, 2026-12-24; `reports/f1-sim.md`, "F1d item 3").**
+     - Changes: Hunting Wolves back to today's HP 100 and damage 12; Flailman 27; Brigand HP 205; Kennel Master HP
+       210. Matrix `sig1-f8f8393c`.
+     - The three baseline probes (the Bonker +7.0, the Footman -3.6, the Longbowman +4.5) go to the owner. Each lever
+       moved its whole slot: the Bonker 18 sent the Hide Shield to -7.8, the Footman 26 crosses a War Hound breakpoint,
+       and the Longbowman's Snag costs its own deck about 4 points (a design look after the switch-on).
+4. **The War Path's early levels against Mama Moss (SIG-AI or CONTENT, with the owner told).**
+   - Bronze level 3 is 24.4% against 48.4% live (-24.0 [-30.4, -17.6]); Medieval level 3 is -19.4; Medieval level 2
+     (Ledger) is -11.9.
+   - Moss plays walls and shooters, which drop 1's Cover and Shield Wall make much harder for a new player.
+   - The levels' difficulty on drop content, or Moss's low-tier style, needs a job, and the new player's win rate
+     there must come back within a few points. This one matters for onboarding.
+
+**For the owner, with the lead's reading (no F1d job):**
+- **G2: the Mammoth Matriarch's two counters** (27.7%, 44.9%). A live property; her own job after the switch-on (10.4,
+  item 2).
+- **G3 (49 of 61) and G4 (30 pairs).** Mostly live properties: the cheap Infantry Commons answered only by dearer cards,
+  and look-alike pairs (decision 9). A follow-up after the switch-on, with design and ART.
+- **G5's `siege_turtle` at 0%** in every format (its band is 35-45%). The turtle is too weak, not too strong, as the
+  live turtles are. Nothing to fix for players.
+- **G5's `cover_ball` Short:** +2.8 over its live-rules row (slack +2, CIs ±5). Its Standard (49.3%) and Full (52.3%)
+  rows are over 45% on the live rules too, which makes them a live exploit. The live shield-ball answer's Medieval and
+  long-format gaps are SIG-AI's: in job 5, or after it.
+- **G6: the formations add +2 or more only for the Pikeman's Phalanx (+3.6) in bot play.**
+  - The Shield Wall, the Phalanx, the Pack and the Wedge are about 0 because the bots rarely hold them long.
+  - When formed on purpose they are worth much more (the Wedge +14.9 in the lane scenarios).
+  - The lead's reading: drop 1 ships formations as a readable layer (glyphs, poses, a small edge) that rewards a
+    player who forms them, not as a pillar of the bots' play. Raising their bonuses would feed the held balls.
+  - The Wedge stays (decision 5): it costs nothing when unused.
+  - The breakers that cannot cut a formation worth about 0 (7 of 22) follow from that.
+- **G7's three A2.14 counter duels** at 85.8-86.7% (band 65-85): the braced Anti-heavies beat the drop's Heavies by 1-2
+  points more than the band allows. Minor. Re-read after item 3's Heavy-adjacent changes.
+- **G7's Full War median** 13:42 against 15:00 ± 45 s (live 14:17). Drop 1's battles end about 35 s sooner. Read again
+  after items 1 and 3.
+- **G7's casts per side per age:** the median is 1.0 on drop against 2.0 live, but the means are 2.08 and 2.45 against
+  2.14 and 2.64. That is a median on a small count tipping over a boundary, not a change in power use. Reported as
+  such.
+
+**Then:** release run 2 on the five machines, for the batches F1d moves: G1, G1P, the G7 mirrors and duels, G5 and G7's
+held balls, WP. The REVIEW re-check, the video, the owner's go.
+
+### 10.7 Release run 2: the lead's reading and the F1e plan (2026-12-24)
+
+The table is SIG-GATES' (f1-gates fb03717; measured commit 8c9145f: F1d's paired mirrors, the starter vanguard, item 3's
+four cards, SIG-AI job 5, Moss's style). G8, G9, SIG and LEG pass; the live rows did not move. Every red row is read
+below: an F1e job, live debt left as it is, or the owner's.
+
+**Found while reading it: the AI reads the counter matrix, so a card lever is read with the matrix regenerated.**
+- The bots' card book (`src/ai/book.ts`) reads the drop's compile-time counter matrix to pick counters.
+- F1d item 3 read its levers as patches on the old matrix (sig1-8c84e76a), then regenerated the matrix at the commit
+  (sig1-f8f8393c). Same code, same content, 1,000 matches:
+
+  | Row | Old matrix | New matrix | Run 2 |
+  |---|---|---|---|
+  | Hunting Wolves | -11.2 | +23.8 | +23.4 |
+  | Brigand | +1.1 | -9.4 | -9.3 |
+
+- SIG-AI job 5 is not the cause: with job 5's AI reverted, the rows read +23.8 and -9.4.
+- From here on, every lever read regenerates the matrix first (3.5 minutes). DESIGN A18.17.14's G1 note gets that rule.
+
+**F1e jobs (drop-caused, fixable):**
+1. **Hunting Wolves and Brigand (TUNE, the lead).**
+   - The wolves swing from -16.9 at HP 97 and damage 11 to +23.4 at today's 100 and 12. Each read used its own matrix.
+     The matrix's wolf entries jump there (against the Woolly Rhino by 16.6 points), and the bots' counter picks jump
+     with them.
+   - Candidates in between: HP 100 with damage 11, then HP 98 with damage 12. The Brigand: HP 209, then 213. Each is
+     read on its own regenerated matrix at 1,000 matches.
+   - Release run 3 confirms the chosen values. The named counters must stay ≥ 60 in the matrix (G2).
+2. **Full War first-mover (SIM, the lead).**
+   - Paired Full War mirrors on 300 seeds:
+
+     | Variant | Side 0 | Mirror pairs |
+     |---|---|---|
+     | As shipped | 46.8% ± 3.9 (run 2: 46.5% [44.4, 48.7] on 1,000 seeds) | 155 of 300 |
+     | De-phase off | 50.2% ± 1.3 | 285 of 300 |
+     | De-phase and ranks' jitter off | 49.3% ± 0.8 | 294 of 300 |
+
+   - So the bias comes from the A9a de-phase. The paired side effect is about -3.5, against +1.5 live.
+   - For two units that start their first swings on one tick, the de-phase is order-symmetric: the faster swing lands
+     first, equal swings go by the first unit's coin. The bias therefore comes from bigger fights. There the second unit
+     processed adjusts its wait to its own target only, and drop 1 makes many more fresh engagements (knockbacks,
+     charges).
+   - Fix, on drop content only until the switch-on: the de-phase in two passes, so no unit's wait depends on processing
+     order.
+     - Pass 1: every fresh first swing takes its own coin.
+     - Pass 2: each pair of units that target each other and start on the same tick is kept 3 ticks apart by a rule of
+       the pair. The later impact waits; on a tie, the higher hash of id and tick.
+   - Tests: a both-orders duel test, and the twin-mirror test.
+   - Acceptance: paired Full and Standard mirrors at 48.5-51.5% on 300 seeds each, and goldens 01-17 unchanged.
+   - It does not move Full War's length: 13:36 with the de-phase on, 13:21 with it off, on the same seeds.
+3. **Full War length, 13:13 (target 15:00 ± 45 s; live 14:23) (TUNE, the lead).**
+   - The ages keep live's pace (age stays 1:53 / 2:13 / 2:19 / 2:20 / 2:21 against live's 1:56 / 2:19 / 2:19 / 2:20 /
+     2:20). More Full Wars simply end early: 75% of sides reach the 4th age, against 80% live. That is more knockouts in
+     Bronze and Medieval, drop 1's ages.
+   - Raids are not it: under 1.5% of Short Wars have raids worth over 30% of the loser's base damage.
+   - Release run 1 read 13:42, before item 3, the vanguard and job 5.
+   - Order:
+     - First, re-read after jobs 1-2.
+     - If it is still under 14:15, an ablation on paired Full mirrors: formations off, Cover off, the chargers and the
+       shovers reverted, Shatter reverted.
+     - Then a lever on the kind it names, or the owner's call: the drop's early ages are more decisive.
+4. **The line ball, Short War, 23.5% against live 17.8% (+5.7; slack +5).**
+   - **The stagger every 4th swing: no.**
+     - It was worth -3.2 on the old tree.
+     - It weakens every shover: the Bonker's probe (+6.6) would get worse and the Hoplite's (+1.8) would near its edge.
+     - The row is 0.7 over its slack, inside its own CI ([19.6, 27.9]).
+     - SIG-AI's job 5 already took it from 50.5%.
+   - Re-read in run 3. If it is still over +5, SIG-AI may make one bounded change to its line-ball read: sooner, or a
+     larger share of shooters. The G1 rows and the paired mirrors must stay put.
+5. **The cover ball's Final Bell share, Standard War, 3% against 0% on live rules (slack +2).**
+   - One point over, at 400 matches (±1.7). No lever; re-read in run 3.
+
+**F1e results (the lead, 2026-12-24):**
+- **Job 2: the first-mover bias came from the de-phase coin, not the processing order.**
+  - The two passes alone left the paired mirrors at Full 46.0% and Standard 47.8% (300 seeds each).
+  - A match's first clash comes at nearly the same tick between the same ids, so the coin (a hash of id and tick)
+    was nearly the same in every match. At tick 250, the first Bonkers' usual clash, side 0's unit waited in every
+    seed.
+  - With the match seed in the drop's coins: Full 53.2% ± 3.8 and Standard 48.0% ± 3.8 (300 seeds each). Pooled,
+    50.6% ± 2.7.
+  - The two passes stay (order-free). Golden 18 is re-recorded; goldens 01-17 keep their hashes.
+- **Job 1: four rounds, each on its own regenerated matrix (final matrix `sig1-b0c59377`):**
+
+  | Card | Change | Readings | Final |
+  |---|---|---|---|
+  | Hunting Wolves | HP 100, damage 12 → 11, bite 1,000 → 1,050 ms | +4.2 at damage 11 | -9.8 (live -11.0) |
+  | Brigand | HP 205 → 209, swing 1,000 → 1,050 ms | +5.3 at 209, +9.9 at 211 | -1.3 |
+
+  - HP 97 would let the Woolly Rhino kill a wolf in one hit fewer. HP 208 would let the Destrier kill the Brigand in
+    four hits instead of five.
+  - Static gates:
+    - G2: 159 of 162. The new one is the Pelt Rager's named counter, the Atlatl Thrower, at 56.6% in its front
+      scenario (40 seeds; matrix 28.5%, unchanged). The de-phase change moved it: SIG-CONTENT renames it or accepts it.
+    - G3: 48 of 61. The wolves pass again; the Shield Bearer fails.
+    - G4: 30 pairs.
+- **Full War length on the final tree: 13:44** (600 paired games). Run 2 read 13:13 on 2,000 games; the one-pass
+  de-phase read 13:36 on the same seeds. Still under 14:15, so the cause ablation runs as release run 3's extra
+  batches.
+
+**Live debt, left as it is (no F1e job):**
+- **G5's `siege_turtle` at 0%.**
+  - Every turtle is 0% against tier VII on live content too: the 4-turret turtle and the tech turtle.
+  - It is not the held-back Legion. The proxy is the siege-range Epic, a Cover troop and two turrets, holding at home;
+    it has no Legion or testudo.
+- **G2, G3 and G4**:
+  - G2: the Mammoth Matriarch's two counters.
+  - G3: cheap Infantry Commons answered only by dearer cards. The Hunting Wolves join them at today's numbers.
+  - G4: look-alike pairs.
+  - All after the switch-on, with design and ART.
+- **G7's A2.14 counter duels**, 85.8-86.7% against a band of 65-85.
+  - The Pikeman against the Destrier is 85.6% on live content too.
+  - The Woolly Rhino (79.9 → 86.7) and the War Elephant (82.7 → 86.3) lost their cleave for Hardened, so massed
+    Anti-heavies beat them a little more.
+  - HP does not fix the Rhino: 85.4 from HP 600 to 640, a breakpoint plateau. HP 760 would put the Elephant at 85.0.
+  - One or two points over a soft band: reported.
+- **G7's casts per side per age**: the median is 1.0 against the means of 2.06 (Full) and 2.41 (Short), live 2.15 and
+  2.65. A median on a small count, as in run 1.
+- **G6**: members 2 of 13, breakers 16 of 22. Formations ship as a readable layer (10.6).
+- **G1P's three starter-card probes** (the Bonker +6.6, the Footman -3.5, the Longbowman +4.1): the owner's (10.6 item
+  3).
+
+**Not the lead's:** WP goes to SIG-CONTENT: Kettle's Bronze level 2 at -11.9 and Ledger's Medieval level 2 at -11.1.
+Their levers must also be read on a regenerated matrix where they touch card numbers.
+
+**For the owner (plain words):**
+1. Three starter cards come out a little different from today: the Bonker a bit weaker, the Footman a bit stronger, the
+   Longbowman a bit weaker. Evening them out would unbalance the cards that share their place in the deck, so they stay.
+   The Longbowman's new slowing arrows seem to help the enemy a little; it gets a design look after the launch.
+2. The bots rarely hold formations, so formations add little in bot games. A player who forms them on purpose gets a
+   real edge, and they ship as that.
+3. Older issues from today's game stay for a later pass:
+   - turtling at home loses every game against the hard bot;
+   - a few cheap cards only have expensive answers;
+   - some card pairs play alike;
+   - the Mammoth has no cheap answer;
+   - two counter duels are a point or two too one-sided.
+4. Only if F1e cannot bring it back: Full Wars end about a minute sooner than planned, because drop 1's early ages are
+   more decisive.
+
+**Then:** release run 3 for the batches F1e moves:
+- G1: every Stone and Medieval row, because a regenerated matrix moves the bots' counter picks for every card.
+- The G7 mirrors and their live rows.
+- G5 and G7's held balls and exploits.
+- WP.

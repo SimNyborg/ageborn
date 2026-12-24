@@ -24,6 +24,9 @@ rules: `docs/art-round/COMMON.md`. `S` = `/tmp/claude-0/s/448263306536/scratchpa
   console errors, no sideways scroll (`S/audio/shots/`).
 - Checks on the dev switch (2026-12-21): typecheck clean, eslint on `src/audio` and `tools/audio` clean, `src/audio`
   and `tests/integrity` 28 files, 296 tests passed (1 skipped).
+- 2026-12-24: AUDIO-3 on branch `audio-3` (from `main-ipy06f` `c42faf0`). The fatigue tool is committed, the
+  signature sheets' warm-up is in place, and the live crowd-fatigue caps are set; see the AUDIO-3 section at the end.
+  No ElevenLabs call was made.
 - Next: the owner's answers (menu take, voice A or B, the effects). The full plan waits for them and for item 55's P4
   (own music per age: plan evolve transitions as a stinger or a downbeat cross-fade). Adaptive layers: keep the siege
   heartbeat, drop intensity and overdrive for the new cues (orchestrator, 2026-12-15; into decisions.md with the full
@@ -138,3 +141,156 @@ the effects), every effect before and after at its designed loudness, both annou
 countdown over the Stone cue's opening, "Victory!" over the victory stinger, "Legendary!" after the Legendary burst,
 the music ducked 6 dB as the narrator ducks it), and the ledger. Three questions for the owner: which menu take,
 voice A or B (or no announcer), and whether the new effects are better.
+
+## AUDIO-3 (2026-12-24): the fatigue tool, the signature warm-up, the crowd-fatigue pass
+
+- Branch `audio-3`, from `main-ipy06f` `c42faf0`. Commits:
+  - `17c501d`: the tool and the warm-up;
+  - `64eabb7`: the caps;
+  - the merge of `d2-audio` (`303a52f`, AUDIO-2's recordings), so `audio-3` carries both. In the two conflicts both
+    sides are kept. The numbers on the merged tree are in part 4.
+- No ElevenLabs call: no credits spent. The December total stays 6,312 of the 60,000 cap.
+
+### 1. The fatigue tool
+
+`tools/audio/fatigue.ts`. The README section "The fatigue check" says how to run it:
+
+```sh
+npx tsx tools/audio/fatigue.ts --set live|drop1|drop2 [--seeds 3] [--only <battle>] [--ids a,b] [--json <file>]
+```
+
+**What it does.**
+
+- It plays battles headless and feeds their events to the battle view's real `EventMapper`, as `battleView.ts` does.
+- It replays every sound the mapper asks for through the director's gap gate and the audio service's real
+  `VoicePolicy` (per-sound limits, stacks, the 32-voice cap, the burst rule).
+- For each sound it counts:
+  - starts per minute;
+  - the most starts in any 5 s and in any 1 s;
+  - the shortest time between two starts;
+  - its duty, meaning the share of the battle in which it sounds.
+
+**The sets.**
+
+- `live`: AI against AI in one-age windows from Medieval to Cosmic, 3 seeds each.
+  - Both seats are the Balanced General at tier VII, cards at level 7.
+  - The decks are the A2.14 baseline filled to seven troops.
+  - Three siege crowds hit an undefended gate for a minute: Medieval, Industrial with four Sappers, and Cosmic.
+- `drop1`: Bronze and Medieval AI battles with Belly Bowmen and Crossbowmen in the decks, plus an aim crowd.
+- `drop2`: AUDIO-2's battles (`docs/signatures/reports/d2-audio.md`).
+  - With `d2-audio` merged, it plays drop 2's own recorded cues; without it the set says that the stand-ins play.
+
+**Not counted.**
+
+- The view's own sounds outside the mapper: the damage layers, the line clash, the ambience and the music.
+- Fading off screen: every sound counts as heard. The numbers are an upper bound.
+
+### 2. The warm-up
+
+- `WebAudioService.warmSignatures(drop)` in `src/audio/service.ts` preloads the signature sheets of drops 1 to `drop`.
+  - The sheets come from `signatureDropOf(group)` in `sounds.ts`: `signatures` is drop 1, `signatures2` drop 2.
+  - So a battle's first signature cue plays its recording instead of the ZzFX fallback.
+- **Before unlock** it remembers the drop and loads the sheets right after the boot sheets.
+- **After unlock** it loads them at once.
+- **Asked again**, it loads only a higher drop's sheets. Loaded sheets are kept.
+- **Drop 0 or a bad number** does nothing, so the live game today still loads no signature sheet (the R2 rule).
+- It is duck-typed, like `setBattleAmbience`, because the `AudioService` contract is frozen.
+- Its test (`files.test.ts`) checks it before and after unlock: once per sheet, no others, and nothing for drop 0.
+
+**Where the call goes (for the switch-on job).** In `src/app/main.tsx`, inside `createView`, just before
+`new BattleView({`:
+
+```ts
+// a drop's battle warms its signature sheets, so its first cue plays the recording (AUDIO-3)
+(services.audio as { warmSignatures?(drop: number): void }).warmSignatures?.(Math.max(LIVE_SIGNATURE_DROP, signatureDropFromUrl(search)));
+```
+
+- `signatureDropFromUrl` is already imported in `main.tsx`.
+- `search` is `main.tsx`'s `window.location.search`.
+- `LIVE_SIGNATURE_DROP` comes from `@/content`.
+- The call runs for every battle view (a match, a replay, a spectated war). After the first it does nothing.
+- On today's live game (drop 0, no `?sig=`) it does nothing.
+
+### 3. The crowd-fatigue pass
+
+I measured with the tool before and after:
+
+- **`base_hit`**: the live set.
+- **The Sapper's `fuse_hiss`**: the Industrial siege crowd. The baseline decks never field the Sapper, an Epic, so the
+  AI battles did not ask for it.
+- **Drop 1's `aim_draw`**: the drop-1 set, plus the Crossbowmen in AUDIO-2's Lindworm crowd.
+
+The numbers are in `S/audio/fatigue/{live,drop1}_{before,after}.{txt,json}`.
+
+The caps are per sound, in `src/audio/sounds.ts`. Each is a retrigger gap across all troops and a voice limit; the
+feel config's own gates stay.
+
+| Sound | Was | Now | Why |
+|---|---|---|---|
+| `base_hit` | 4 voices, 40 ms (the feel config's 90 ms gate) | 2 voices, one start per 600 ms | A siege drummed up to 5 times a second, four deep: 0.52 s thumps overlapping, 90-97% of a siege. Now each thump lands on its own, a pounding rhythm, a little slower than the base's shake (500 ms). |
+| `fuse_hiss` | 4 voices, 40 ms | 1 voice, one per 800 ms | Four Sappers at a gate hissed 57% of the time (a 5 kHz hiss, 0.59 s). Their fuses are in step, so one hiss now stands for all. |
+| `aim_draw` | 2 voices, 300 ms | 1 voice, one per 500 ms | Belly Bowmen on both sides drew in stacked pairs, up to 3 a second. |
+
+**Before → after.**
+
+| Sound | Battle | Starts per min | Most in 5 s | Most in 1 s | Duty |
+|---|---|---|---|---|---|
+| `base_hit` | Medieval, AI (17 min) | 2.0 → 2.0 | 4 → 4 | 2 → 1 | 1.8% → 1.7% |
+| `base_hit` | Gunpowder, AI (17 min) | 3.9 → 1.8 | 20 → 7 | 6 → 2 | 2.0% → 1.5% |
+| `base_hit` | Industrial, AI (18 min) | 0.8 → 0.8 | 4 → 3 | 2 → 2 | 0.7% → 0.7% |
+| `base_hit` | Modern, AI (18 min) | 5.0 → 3.9 | 10 → 6 | 3 → 2 | 3.8% → 3.4% |
+| `base_hit` | Future, AI (17 min) | 3.8 → 2.2 | 15 → 6 | 5 → 2 | 2.4% → 1.9% |
+| `base_hit` | Cosmic, AI (17 min) | 14.1 → 7.7 | 20 → 7 | 5 → 2 | 9.1% → 6.7% |
+| `base_hit` | Medieval siege crowd | 204 → 73 | 20 → 8 | 5 → 2 | 89% → 64% |
+| `base_hit` | Industrial siege crowd (46 s; the base falls) | 84 → 55 | 9 → 6 | 3 → 2 | 54% → 48% |
+| `base_hit` | Cosmic siege crowd | 174 → 74 | 15 → 8 | 3 → 2 | 97% → 65% |
+| `fuse_hiss` | Industrial siege crowd, four Sappers | 87 → 29 | 9 → 3 | 3 → 1 | 57% → 29% |
+| `aim_draw` | Bronze, AI, drop 1 (18 min) | 17.5 → 15.9 | 8 → 7 | 3 → 2 | 15% → 14% |
+| `aim_draw` | Medieval aim crowd, drop 1 | 7 → 6 | 3 → 2 | 2 → 1 | 6.0% → 5.5% |
+
+**What a player hears now.**
+
+- **A siege pounds about once a second**, every thump distinct. The first hit after a quiet spell always plays. The
+  off-screen alarm (`alert_base`) and the shake are unchanged.
+- **The aim draw no longer stacks.** Three Crossbowmen firing all the time still draw about a quarter of the time (26
+  a minute in the Lindworm crowd). That is the tell doing its job: an aimed shot warns before it lands. If the owner
+  finds it tiring, the next step is your own side's draw a few dB softer, which is a VIEW change to the aim rule.
+- `base_hit` is also the fort structures' and traps' death sound (`fortKit.ts`). A fort falling within 600 ms of a base
+  hit is now silent; that is rare, since forts stand in the lane.
+
+**Seen, not capped (each battle's texture; for the listening pass):**
+
+- the ordinary hit sounds at their densest: `hit_laser` 119 a minute in Future, 15 in its busiest second;
+- the gun shots' duty: `shot_musket` and `shot_rifle` about 28%, `shot_ion` 22%;
+- `heal_tick`: 34 a minute at 20% duty in Gunpowder, behind its own 220 ms gate.
+
+### 4. On the merged tree (`audio-3` with `d2-audio`)
+
+All three sets ran on the merged tree (`S/audio/fatigue/merged_{live,drop1,drop2}.{txt,json}`):
+
+- **`live` and `drop1`:** identical to the numbers above for `base_hit`, `fuse_hiss` and `aim_draw`. Drop 2's changes
+  touch only drop-2 rules and sounds.
+- **`drop2`:** drop 2's own recorded cues now play, not the stand-ins. Main's sim, AI and content changes since
+  AUDIO-2's base (formations, impacts, the AI's signature rules, drop 1's tuning) change the battles themselves, so
+  the counts differ from `d2-audio.md`'s. Every cap still holds:
+  - `glance_ricochet` (Industrial AI): 14.1 a minute, at most 2 a second.
+  - `armour_ping` (Gunpowder AI): 7.1 a minute, at most 6 a second; the new battles asked for it 138 times, against
+    440 before.
+  - `focus_drill`: 4.1 a minute, 7 in the busiest 5 s.
+  - `shield_shatter_metal`: 3.8 a minute, at most 1 a second.
+  - `burn_crackle` (the Lindworm crowd): 31 a minute, at most 2 a second.
+  - The tunnel stages: one each per Sapper.
+  - Under the new caps:
+    - `base_hit` stays at most 2 a second in every drop-2 battle. Gunpowder's AI battles now siege more: 25 a minute,
+      22% duty.
+    - `fuse_hiss` with six Sappers stays at most 1 a second.
+
+Checks on the merged tree:
+
+- `npx tsc -p tsconfig.json` and `-p tsconfig.node.json`: pass.
+- eslint on the audio, render, soundboard and tool files of both branches: pass.
+- vitest, 24 files and 944 tests, all pass:
+  - `src/audio`, all of it;
+  - `src/render/test/signatures`, `signatures2`, `signaturesReal`, `eventMapper`, `battleView` and `feel`;
+  - `tests/integrity/ids.test.ts`;
+  - `src/content/test/signatures`, `signatures.drop2` and `cards`.

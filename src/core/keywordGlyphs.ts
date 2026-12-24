@@ -122,16 +122,22 @@ export const KEYWORD_GLYPHS: Readonly<Record<SignatureFamily, readonly KeywordGl
     { d: 'M12 2.4c1.2 3.6 6 6 6 11.4 0 4-2.6 7.4-6 7.4s-6-3.4-6-7.4c0-2.4 1-4.4 2.4-5.8.2 1.8 1 3 2.2 3.4-.4-3.2.2-6 1.4-9z', fill: 'glyph', stroke: 14 },
     { d: 'M12 12.4c.8 1.8 2.6 2.8 2.6 5 0 1.8-1.2 3-2.6 3s-2.6-1.2-2.6-3c0-1.6 1.2-2.6 2.6-5z', fill: 'accent', stroke: 10 },
   ],
-  // A target with an arrow in its gold heart.
+  // The Steam Driller's bit boring into an armour plate, sparks flying where it bites (every hit in a row bites deeper).
   focus: [
-    { d: circle(106, 134, 80), fill: 'glyph', stroke: 14 },
-    { d: circle(106, 134, 44), fill: 'accent', stroke: 11 },
-    { d: circle(106, 134, 14), fill: 'ink' },
-    ...line('M10.6 13.4 20.4 3.6', 30, 12),
-    { d: 'M18.4 2.4l4-.8-.8 4z', fill: 'glyph', stroke: 11 },
+    { d: 'M2.4 17.4h19.2v4.2H2.4z', fill: 'accent', stroke: 13 },
+    { d: 'M9.2 1.6h5.6v4.2H9.2z', fill: 'glyph', stroke: 13 },
+    { d: 'M7.2 5.8h9.6L12 19z', fill: 'glyph', stroke: 14 },
+    { d: 'M8.3 8.2l7 1.2M9.5 11.4l4.7 1M10.5 14.4l2.7.8', fill: 'none', stroke: 12 },
+    ...line('M4.2 14.6 2.6 12.4M19.8 14.6l1.6-2.2M3.8 10.6l-1.4-.6M20.2 10.6l1.4-.6', 26, 12, 'accent'),
   ],
-  // A U-turn arrow stepping back.
-  backstep: [...line('M19.4 18.4V11a5.2 5.2 0 0 0-5.2-5.2H7.6', 42, 20), { d: 'M8.6 1.8 2.6 5.8l6 4z', fill: 'accent', stroke: 13 }],
+  // A Voltigeur stepping back: it leans away with its musket still levelled and firing, the dash of its hop behind it.
+  backstep: [
+    ...line('M11.4 11.8 21.6 6.6', 30, 14, 'accent'),
+    { d: spark(222, 60, 24), fill: 'accent', stroke: 9 },
+    { d: circle(84, 58, 30), fill: 'glyph', stroke: 13, transform: 'rotate(-12 9 15)' },
+    { d: 'M4 20.6c0-5 2.2-8.6 4.8-8.6s4.8 3.6 4.8 8.6z', fill: 'glyph', stroke: 13, transform: 'rotate(-12 9 15)' },
+    ...line('M15.8 14.8h5M16.8 18.2h4.2', 30, 14),
+  ],
   // A burrow mound with its hole, an arrow going down.
   tunnel: [
     { d: 'M2 21c1.6-5.6 5.4-8.6 10-8.6s8.4 3 10 8.6z', fill: 'glyph', stroke: 14 },
@@ -153,11 +159,12 @@ export const KEYWORD_GLYPHS: Readonly<Record<SignatureFamily, readonly KeywordGl
     { d: circle(120, 184, 18), fill: 'none', stroke: 28 },
     { d: circle(120, 184, 18), fill: 'none', stroke: 12, strokeFill: 'accent' },
   ],
-  // An open eye.
+  // The Flare Spotter's flare: a star shell bursting over the foe it marks (the brackets the battle snaps on it).
   spotting: [
-    { d: 'M1.8 12c2.6-4.6 6.2-7 10.2-7s7.6 2.4 10.2 7c-2.6 4.6-6.2 7-10.2 7S4.4 16.6 1.8 12z', fill: 'glyph', stroke: 14 },
-    { d: circle(120, 120, 38), fill: 'accent', stroke: 12 },
-    { d: circle(120, 120, 16), fill: 'ink' },
+    ...line('M5.4 15.8v-3.2h3.2M15.4 12.6h3.2v3.2M18.6 18.4v3.2h-3.2M8.6 21.6H5.4v-3.2', 34, 16),
+    { d: circle(120, 171, 16), fill: 'glyph', stroke: 11 },
+    { d: 'M12 .8l1.11 2.52 2.57-1-1 2.57 2.52 1.11-2.52 1.11 1 2.57-2.57-1-1.11 2.52-1.11-2.52-2.57 1 1-2.57-2.52-1.11 2.52-1.11-1-2.57 2.57 1z', fill: 'accent', stroke: 12 },
+    { d: circle(120, 60, 14), fill: 'glyph' },
   ],
   // A charge stick with a sputtering fuse (never the Siege class's round bomb).
   fuse: [

@@ -46,7 +46,7 @@ check, so batches from several machines can be copied into one folder before `np
 | `live.g5.<format>` | G5 | the Legion screen's reference: the same proxy on the live content | as G5 | as G5 |
 | `g6.<age>` (release: `g6.<age>.<formation>`) | G6 | each formation's member cards with it on and off on paired seeds, forced rows in threes, the breaker scenarios | 100 pairs a card, on and off; breakers 5 seeds | 1,000 pairs |
 | `g7.mirror.<format>` | G7 | the Balanced mirror and the A2.14 scenarios | 200 a format, Short and Standard | 1,000 a format, Short, Standard and Full |
-| `g7.exploits.<format>.a`, `.b` | G7 | the live B12 proxies (`.a`, the tree's `EXPLOIT_PROXIES`); the A18 and power rows (`.b`) | 100 a proxy and format | 400 |
+| `g7.exploits.<format>.a`, `.b` | G7 | the live B12 proxies (`.a`, the tree's `EXPLOIT_PROXIES`, and the drop's extra held balls `DROP_G7_PROXIES`: drop 1's `line_ball` with its control); the A18 and power rows (`.b`) | 100 a proxy and format | 400 |
 | `g7.lane` | G7, G8 | the per-age lane rows (mono Heavy) | 40 a row and age | 80 |
 | `g7.forts.camp` | G7 | each drop age's camp against its wall in the one-age window (a levy copies 35% of the age's Infantry Common) | 400 a window and row | 1,000 |
 | `live.g7.*` | G7 | the same batches on the live content: a row that fails there too predates the drop | as above | as above |
@@ -54,6 +54,12 @@ check, so batches from several machines can be copied into one folder before `np
 | `duels` | LEG, G8 | the Legion's item 45 duels and each age's triangle (equal gold, no AI) | fixed | fixed |
 | `ablation.<proxy>.<format>` | G5 (a diagnosis) | a proxy's drop gain undone one change at a time (smoke only) | 100 an entry | - |
 | `bench` | G9 | the worst-case Full War, live and drop and with the Legion, timed per unit-tick | 3 rounds of 3 runs | the same, on a quiet machine |
+
+**The held balls in G7** (PLAN 10.1, decision 4): `flag_ball`, `shield_ball`, `longrange_ball` and, for drop 1, the
+held line ball (`line_ball`, drop 2's G5 proxy; before drop 2 it fields the baseline held at 800 with the Ranged slot
+weighted up) pass under their ceiling (45%) and within +5 points of their live row; the gate table reads them so
+(`HELD_BALLS`). Release run 1's commit predates `line_ball` in the B12 list; it was measured on its own at release
+size on 459fd75 (`docs/signatures/reports/gates.md`, 2026-12-24).
 
 **Reading G1 against the live row.** The paired drop − live difference has about √2 the spread of one row: the two
 games part within seconds, so the shared seed barely correlates them. Its 95% CI is about ±6-7 at 400 matches and
@@ -154,6 +160,72 @@ npx tsx tools/sim-cli.ts gates --signatures 1 --from "$M/reports/sig1-release" -
 The table is `reports/rel1/reports/sig1-release/gates.md` (each shard's own partial table is overwritten by the
 merge; `gates` reads the batch reports, never another table). The Legion's rows run later in its own job, at the
 same size: `GATES_ONLY=legion,testudo,mono_legion,legion_screen,legion_push GATES_TAG=legion`.
+
+### Release run 2: five machines
+
+Run 2 measures drop 1 again after F1d (2026-12-24), on 8c9145f: four G1 cards retuned (Hunting Wolves back to today's
+numbers, the Flailman, the Brigand, the Kennel Master), the matrix regenerated (sig1-f8f8393c), the mirrors' seeds
+paired (each seed played twice, the second time with the bots' random streams swapped: 2,000 matches a format), the
+bot's answer to held line balls and Mama Moss's walls from tier III. F1d changed the matrix the bot reads and the bot
+itself, so every drop row plays differently on this tree, the unchanged cards' rows too. An A/B of 8b1e041 and 8c9145f
+on the same seeds (2026-12-24, 200 matches a G1 row, no live rows): Sabertooth 0.0 → +1.0 points, Scorpion +1.2 →
++3.2, Ursa Paladin +25.7 → +29.5, the Squire Pair's probe −15.3 → −15.7, the Bronze phalanx −1.5 → 0.0 (50 pairs); the
+camps and the lane's detail move too. A table that mixed run 1's drop rows with this tree's would not gate the
+switch-on, so run 2 plays all 58 drop batches: the list without the six live baselines and the bench. The live game
+has not moved: on 8c9145f the tiny live B12 batches matched the 2026-12-23 tiny run field for field (52 of 52 proxy
+rows: win rate, Final Bell, match length, age times, power shares), so run 1's six live baselines and its bench stay.
+The go file is `tools/gates/release-run-2.json`, committed on top of the measured commit as in run 1.
+
+| Shard | `grep -E` on `run.sh list` | Batches | Minutes at 4 workers |
+|---|---|---|---|
+| 1 | `^(g7\.exploits\.\|g7\.lane$\|duels$)`, then `line_ball`'s live rows | G7's B12, A18 and power rows (4, `line_ball` among the B12 proxies), the lane rows, the duels; `line_ball` on the live content (2) | about 48 |
+| 2 | `^(g1\.(stone\|bronze)\.\|g1p\.(pelt_rager\|shield_bearer)$\|sigrows$)` | G1 Stone and Bronze (16), the Stone and Bronze probes (2), `sigrows` (G8, RAID, WP) | about 51 |
+| 3 | `^(g1\.medieval\.\|g1p\.(squire_pair\|yeoman_archer\|greatsword_knight)$\|g6\.medieval\.)` | G1 Medieval (6), the Medieval probes (3), G6 Medieval (4) | about 46 |
+| 4 | `^(g6\.(stone\|bronze)\.\|g7\.forts\.)` | G6 Stone and Bronze (7), the camps | about 52 |
+| 5 | `^(g5\.\|g7\.mirror\.\|live\.g7\.mirror\.)` | G5 and its live rules (6), the paired mirrors and their live baselines (6) | about 52 |
+
+The minutes are run 1's report times at 4 workers, with the mirrors doubled. The five expressions cover the 58 batches
+exactly once. The shard commands are run 1's, with the shard's expression. Shard 1 then plays `line_ball`'s live rows,
+which run 1's live batches predate (`DROP_G7_PROXIES`, 6ddad3c), into
+`reports/sig1-release-live/g7.exploits.<format>.a.lineball`, before its `git add`:
+
+```sh
+GATES_ONLY=line_ball GATES_TAG=lineball GATES_SIZE=tiny tools/gates/run.sh live.g7.exploits.short.a live.g7.exploits.standard.a
+GATES_ONLY=line_ball GATES_TAG=lineball GATES_SIZE=release GATES_WORKERS=4 tools/gates/run.sh live.g7.exploits.short.a live.g7.exploits.standard.a
+```
+
+The live game has not moved, so `line_ball`'s live rows come out as on 459fd75 (17.8% in Short, 8.8% in Standard, 400
+a row); a different number there means it moved after all.
+
+**The merge** (on a checkout of run 2's measured commit: the static gates read its content and its matrix). The drop
+folders and the live mirrors are run 2's alone; run 1 gives only its six live baselines and its bench:
+
+```sh
+M=reports/rel2
+KEEP='^(live\.g7\.exploits\.(short|standard)\.[ab]|live\.g7\.lane|live\.g7\.forts\.camp|bench)$'   # run 1's, unchanged here
+rm -rf "$M" && mkdir -p "$M/run1"
+git fetch origin gates-rel-1 gates-rel-2 gates-rel-3 gates-rel-4 gates-rel-5 \
+  gates-rel2-1 gates-rel2-2 gates-rel2-3 gates-rel2-4 gates-rel2-5
+for n in 1 2 3 4 5; do git archive "origin/gates-rel2-$n" reports | tar -x -C "$M"; done
+for n in 1 2 3 4 5; do git archive "origin/gates-rel-$n" reports | tar -x -C "$M/run1"; done
+export GATES_SIZE=release GATES_EXCEPT=legion,testudo,mono_legion,legion_screen,legion_push
+folder() { case "$2" in live.*) echo "$1/reports/sig1-release-live/${2#live.}" ;; *) echo "$1/reports/sig1-release/$2" ;; esac; }
+# run 2 played the 58 drop batches and line_ball's live rows (prints nothing when complete)
+{ tools/gates/run.sh list | grep -Ev "$KEEP"; echo live.g7.exploits.short.a.lineball; echo live.g7.exploits.standard.a.lineball; } |
+  while read -r b; do ls "$(folder "$M" "$b")"/*.json > /dev/null 2>&1 || echo "run 2 missing $b"; done
+# run 1's six live baselines and its bench join them, with their logs
+tools/gates/run.sh list | grep -E "$KEEP" | while read -r b; do
+  d="$(folder "$M" "$b")"; rm -rf "$d" && cp -r "$(folder "$M/run1" "$b")" "$d"
+  cp "$M/run1/reports/sig1-release/logs/$b.log" "$M/reports/sig1-release/logs/"
+done
+rm -rf "$M/run1"
+# every batch has its report (prints nothing when complete)
+tools/gates/run.sh list | while read -r b; do ls "$(folder "$M" "$b")"/*.json > /dev/null 2>&1 || echo "missing $b"; done
+npx tsx tools/sim-cli.ts gates --signatures 1 --from "$M/reports/sig1-release" --out "$M/reports/sig1-release" --no-gate
+```
+
+The table is `reports/rel2/reports/sig1-release/gates.md`. Each row names its report and its date, so every drop row
+shows run 2's. G2-G4 read run 2's matrix; G9 is run 1's bench (8b1e041).
 
 ### On this shared machine
 

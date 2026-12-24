@@ -270,3 +270,82 @@ Sound ids for the drop-2 tells, registered in `src/audio/sounds.ts`: Burn's crac
 Backstep hop, the Sapper's dig, underground rumble and surfacing crack, the Overrun trample, the Hydra's Rampage roar,
 the Spotting flare, the Square forming, the Grand Marshal's "Forward!" call. Short, distinct, tested in a busy battle
 for fatigue.
+
+## 7. The lead's rulings before X2 (2026-12-24)
+
+The open questions in the drop-2 reports (`docs/signatures/reports/d2-*.md`) are answered below. X2 itself waits for
+drop 1's switch-on (R4); M19 (golden 19) is the lead's, also after R4.
+
+**CONTENT-2** (its "decisions within the plan" are all confirmed):
+- Confirmed:
+  - The Steam Driller's range 50, so its Phalanx works.
+  - The Flare Spotter's `spotting` family.
+  - The Highlander's Frenzy at the Minotaur's numbers.
+  - The Grand Marshal's War Cry (every 10 s, 200 lu, 8 allies, +20% pace and +15% damage for 4 s).
+  - The Bronze Cannon's siege numbers.
+  - Raiders name melee stoppers only.
+  - The Trench Mortar's single counter (a G3 question on X2).
+  - The Carbineer squares up too.
+  - The showpieces keep drop 1's lines.
+- **Stale live texts:**
+  - The texts are wrong today: the Drummer Boy 15% (data 25%), the Bagpiper 130 lu and 20% (140, 35%), the Mesmerist
+    15 s (12 s), the Clockwork Tinker 8 s (7 s).
+  - CONTENT fixes them as live string fixes, with a test that reads each number from the data, as drop 1's
+    `signatures.drop1.test.ts` does.
+- **`plainLevy` strips `focus`.** Done here: f1-tune2, `src/content/compile.ts`. No levy template carries it, so no hash
+  moves.
+- **The Ranks comment** is back on `formation?`, above the drop-2 fields (`src/contracts/content.ts`, cosmetic).
+- **G2 pre-read:** noted. Read again on X2's matrix. Names change only on that matrix.
+
+**GATES-2:**
+- **Probes for Gunpowder and Industrial:** the lead picks them by hand in `G1_PROBES[2]` once C2's changed list is final
+  on X2. The rule is the first unchanged card of the slot's group in the age; with none, the closest group's card,
+  reported as such.
+- **`short.medieval` stays** drop 2's G5 Short format (Short War from Stone has no drop-2 age), with Standard beside it.
+- **A negative Square value** is tuning first (T2: its `vsChargeBp`, `fireRateBp`, `speedBp`). It becomes a rule
+  question for K2 only if no number gets it to +2.
+- **No tunnel raid report.** The tunnel scenario covers G2, and the Sapper (Industrial) is not on a new player's early
+  path.
+- **From AI-2's notes:** `stripSignatures` also drops `units[].burrowed`, and `sigOffContent` sets the book's
+  `spotting` to null, so "AI off" is fully off on drop 2. GATES-2 does both before T2.
+
+**SIM-A2** (all twelve readings confirmed as built):
+- Focus resets on the attacker. The base is no Focus target. The step count stops at the cap.
+- Burn: the larger burn wins its credit; the ticks are exact on the 0.5 s grid and skip the pipeline but for shields
+  and Mail/Hardened; Burn comes only from attacks.
+- Rampage applies to every multi-target area, and only the troop's own kills count.
+- Spotting reads timed statuses only.
+- `healBp` is clamped.
+- DESIGN's Burn row now says step 6, the status pass, where the regen pulse really is.
+- Item 12's Fire Arrows (research) will need its own path into `applyBurn` when it is built.
+
+**SIM-B2:**
+- Confirmed:
+  - Backstep only from melee ahead.
+  - Leapers trigger it, which G2's "Backstep against fast melee and leapers" wants.
+  - Last Stand reaches a tunneler at 50% as a power.
+  - The trample cadence; G1 watches it.
+  - A Square braces against Overrun.
+- **Foe auras still reach a tunneler underground:** kept (small). DESIGN's Tunnel row says so.
+
+**VIEW-2:**
+- **The 11 drop-2 effect ids** are now in DESIGN A18.17.10. Keep `designIds.ts`'s hunk.
+- **Real-sim scenes:**
+  - K1, K2 and C2 are in `main-ipy06f` since round 7, so VIEW-2's follow-up adds `r.burn`, `r.tunnel` and the rest to
+    `real.ts`.
+  - It then re-runs `signatures2.test.ts` and the sigfx captures at `?dev=1&sig=2`.
+  - It checks the Backstep's x over `hopMs` and that Focus counts from 1.
+- **Burn numbers** merge per troop for 1.1 s, as built.
+
+**AI-2:**
+- **The Square's end:** built only if G2's Square scenario still shows chargers dying in Squares with rule 8 (T2).
+- **Powers on a tunneler:** left at full value. It is rare.
+- **The Generals' styles:** after T2, if the War Plans give Boomsworth Spotting guns.
+- `foeOnMyHalf` stays.
+- **The three failing rows,** measured again on the merged F1 tree (drop 1, tier VII, 400 matches a row):
+
+  | Row | Drop 1 | Live | Ruling |
+  |---|---|---|---|
+  | `line_ball`, Short | 50.5% [45.6, 55.4] | 17.8% [14.3, 21.8] | **a drop-1 matter over the 45% ceiling.** It goes to the owner with the held balls (`docs/signatures/reports/f1-sim.md`, "The held balls: facts for the owner's decision"); its ablation is in that report |
+  | `cover_ball`, Short from Medieval | 67.5% [62.8, 71.9] | 71.5% [66.9, 75.7] on the live rules | **a live exploit drop 1 does not cause** (G5's +2 reading passes). SIG-AI's shield-ball answer does not reach the Medieval start: a live AI job, not a drop blocker |
+  | `raider_rush`, Short from Medieval | AI-2: 35.0% (n = 40) | | drop 2's content moves it (52.5% on drop 2, the same with AI-2's rules off): **T2's** |

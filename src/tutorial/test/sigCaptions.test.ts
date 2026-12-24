@@ -6,14 +6,18 @@
  * and Hardened fire only for drop-1 cards; live content's events and cards never fire one.
  */
 import { describe, expect, it } from 'vitest';
+import { content } from '@/content';
 import { contentFor } from '@/content/drops';
 import { i18n } from '@/i18n';
+import { createSim } from '@/sim';
+import { devSpawn } from '@/sim/debug';
 import { TutorialDirector } from '../director';
 import { SIG_CAPTION, SIG_CAPTION_FAMILIES, SIG_PLUNDER_KEY, SignatureCaptions, sigCaptionKey, type CaptionGate } from '../hints';
 import { MATCH1, MATCH1_PEBBLER_TICK, type MatchScript } from '../scripts';
 import { Harness, config } from './helpers';
 
 const sig1 = contentFor({ signatures: 1 });
+const sig2 = contentFor({ signatures: 2 });
 
 const FREE: CaptionGate = { otherOnScreen: false, calm: true };
 const OTHER: CaptionGate = { otherOnScreen: true, calm: false };
@@ -29,6 +33,12 @@ describe('first-seen signature captions', () => {
       testudo: 'Tortoise',
       hardened: 'Hardened',
       shove: 'Stagger',
+      tunnel: 'Tunnel',
+      focus: 'Focus',
+      burn: 'Burn',
+      overrun: 'Overrun',
+      firingLine: 'Firing Line',
+      square: 'Square',
     };
     for (const f of SIG_CAPTION_FAMILIES) {
       const text = i18n.t(sigCaptionKey(f));
@@ -184,6 +194,103 @@ describe('first-seen signature captions', () => {
     const d = new SignatureCaptions();
     expect(d.update(drop1.input([{ e: 'attackStarted', id: p.id, targetId: 1, windupTicks: 8, attackIndex: 0 }]), FREE).show).toBeNull();
     expect(d.update(drop1.input([{ e: 'attackStarted', id: b.id, targetId: 1, windupTicks: 40, attackIndex: 0 }]), FREE).show?.textKey).toBe('hint.sig.aimedShot');
+  });
+});
+
+describe('first-seen captions of drop 2 (PLAN-2 6.5)', () => {
+  it('read Focus, Burn, Overrun, the Firing Line and the Square from their events', () => {
+    const h = new Harness(config({ content: sig2 }));
+    const cases: [Parameters<Harness['input']>[0], string | null][] = [
+      [[{ e: 'attackStarted', id: 1, targetId: 2, windupTicks: 6, attackIndex: 0, focus: 2 }], 'focus'],
+      [[{ e: 'attackStarted', id: 1, targetId: 2, windupTicks: 6, attackIndex: 0, focus: 1 }], null],
+      [[{ e: 'statusApplied', id: 1, kind: 'burn', ms: 3000, frozen: false }], 'burn'],
+      [[{ e: 'statusApplied', id: 1, kind: 'slow', ms: 3000, frozen: false }], null],
+      [[{ e: 'trampled', id: 1, by: 2 }], 'overrun'],
+      [[{ e: 'formed', side: 0, kind: 'firingLine', ids: [1, 2] }], 'firingLine'],
+      [[{ e: 'formed', side: 1, kind: 'square', ids: [1, 2] }], 'square'],
+      [[{ e: 'rampage', id: 1, stacks: 1 }], null],
+      [[{ e: 'backstep', id: 1, fromX: 0, toX: 60_000 }], null],
+    ];
+    for (const [evs, family] of cases) {
+      const c = new SignatureCaptions();
+      expect(c.update(h.input(evs), FREE).show?.family ?? null, JSON.stringify(evs)).toBe(family);
+    }
+  });
+
+  it('warn of an enemy Sapper on its telegraph at once, past the calm and the rest, and never of the player own', () => {
+    const h = new Harness(config({ content: sig2 }));
+    const theirs = h.addUnit(1, 'sapper', 200_000);
+    const mine = h.addUnit(0, 'sapper', 1_800_000);
+    const c = new SignatureCaptions();
+    expect(c.update(h.input([{ e: 'tunnel', id: mine.id, phase: 'surfacing' }]), FREE).show).toBeNull();
+    expect(c.update(h.input([{ e: 'tunnel', id: theirs.id, phase: 'digging' }]), FREE).show).toBeNull();
+    // a calmer caption is on screen and the screen is not calm: the telegraph's warning replaces it at once
+    expect(c.update(h.input([{ e: 'charged', id: 9, on: true }]), FREE).show?.family).toBe('momentum');
+    h.advance(SIG_CAPTION.requeueTicks + 10);
+    const r = c.update(h.input([{ e: 'tunnel', id: theirs.id, phase: 'surfacing' }]), UNCALM);
+    expect(r.ended).toBe('sig.momentum');
+    expect(r.show?.textKey).toBe('hint.sig.tunnel');
+    expect(c.shown()).toEqual({ 'sig.momentum': 1, 'sig.tunnel': 1 });
+  });
+
+  it('warn on a real Sapper from the sim: at its own surfacing tick, the whole 1.5 s telegraph before it is up', () => {
+    const cfg = config({ content: sig2, training: { noClock: true } });
+    const sim = createSim(cfg);
+    // the enemy's Sapper, spawned on Charge (the default stance): it digs in and comes up before the player's gate
+    const id = devSpawn(sim, 1, 'sapper', { p: 600 }).id;
+    const c = new SignatureCaptions();
+    const at: Record<string, number> = {};
+    let shown = -1;
+    let onScreenAtUp = false;
+    for (let i = 0; i < 2400 && at['up'] === undefined; i++) {
+      const events = sim.step([]);
+      for (const e of events) if (e.e === 'tunnel' && e.id === id) at[e.phase] = e.tick;
+      const r = c.update({ state: sim.state, config: cfg, events, side: 0 }, UNCALM);
+      if (r.show?.family === 'tunnel') shown = sim.state.tick;
+      if (at['up'] !== undefined) onScreenAtUp = c.caption?.family === 'tunnel';
+    }
+    // (it dug in as it spawned: the `digging` event is the spawn's)
+    expect(Object.keys(at).sort()).toEqual(['surfacing', 'under', 'up']);
+    expect(shown).toBe(at['surfacing']);
+    expect(at['up']! - at['surfacing']!).toBe(30);
+    // still up when the Sapper breaks out (5 s on screen)
+    expect(onScreenAtUp).toBe(true);
+  });
+
+  it('let a Sapper warning wait only as long as the telegraph, and never carry it to the next match', () => {
+    const h = new Harness(config({ content: sig2 }));
+    const theirs = h.addUnit(1, 'sapper', 200_000);
+    const c = new SignatureCaptions();
+    expect(c.update(h.input([{ e: 'tunnel', id: theirs.id, phase: 'surfacing' }]), OTHER).show).toBeNull();
+    expect(c.waiting()).toEqual([]);
+    h.advance(SIG_CAPTION.urgentWaitTicks + 1);
+    expect(c.update(h.input(), FREE).show).toBeNull();
+    // the next surfacing warns again
+    expect(c.update(h.input([{ e: 'tunnel', id: theirs.id, phase: 'surfacing' }]), FREE).show?.family).toBe('tunnel');
+  });
+
+  it('carry a Square met in the training match until a line troop is on the field', () => {
+    const h = new Harness(config({ content: sig2 }));
+    const m1 = new SignatureCaptions({ quiet: true });
+    expect(m1.update(h.input([{ e: 'formed', side: 1, kind: 'square', ids: [1, 2] }]), FREE).show).toBeNull();
+    const carry = m1.waiting();
+    expect(carry.map((w) => w.family)).toEqual(['square']);
+    const m2h = new Harness(config({ content: sig2 }));
+    const m2 = new SignatureCaptions({ carried: carry });
+    m2h.addUnit(1, 'hussar', 1_000_000);
+    expect(m2.update(m2h.input(), FREE).show).toBeNull();
+    m2h.addUnit(1, 'carbineer', 1_200_000);
+    expect(m2.update(m2h.input(), FREE).show?.family).toBe('square');
+  });
+
+  it('never fire on live or drop-1 content (none of their cards has these kinds)', () => {
+    for (const c of [content, sig1]) {
+      for (const u of Object.values(c.units)) {
+        expect(u.abilities.some((a) => a.kind === 'tunnel' || a.kind === 'overrun'), u.id).toBe(false);
+        expect(u.attacks.some((a) => a.focus !== undefined || (a.onHit ?? []).some((s) => s.kind === 'burn')), u.id).toBe(false);
+        expect(u.formation === 'line', u.id).toBe(false);
+      }
+    }
   });
 });
 

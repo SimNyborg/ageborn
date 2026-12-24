@@ -8,7 +8,8 @@
  *   npx tsx tools/gates/lists.ts g1 <age> [drop]        the changed cards with a G1 row (outside the baseline plan)
  *   npx tsx tools/gates/lists.ts g5 [drop]              the drop's exploit proxies (G5)
  *   npx tsx tools/gates/lists.ts g5formats [drop]       G5's formats beyond Short and Standard (drop 2: short.medieval)
- *   npx tsx tools/gates/lists.ts b12                    the live exploit proxies (G7's B12 rows)
+ *   npx tsx tools/gates/lists.ts b12 [drop]             the live exploit proxies (G7's B12 rows) and the drop's extra
+ *                                                       held balls (`DROP_G7_PROXIES`: drop 1's `line_ball`)
  *   npx tsx tools/gates/lists.ts formations [drop]      the formations the drop switches on (G6)
  *   npx tsx tools/gates/lists.ts formed <age> [drop]    the formations with member cards in one age (G6 per age)
  *   npx tsx tools/gates/lists.ts probes [drop]          G1's probes as card:age[:today] (A18.17.14's G1 note)
@@ -21,7 +22,7 @@
 import { AGE_ORDER } from '../../src/content';
 import { contentFor } from '../../src/content/drops';
 import type { AgeId, CardId } from '../../src/contracts';
-import { DROP_FORMATS } from '../exploits';
+import { DROP_FORMATS, DROP_G7_PROXIES } from '../exploits';
 import { baselinePlan } from '../lib/plans';
 import { referenceContent } from '../lib/signatures';
 import { EXPLOIT_PROXIES, signatureProxies } from '../proxies';
@@ -56,7 +57,7 @@ export function gateList(args: readonly string[]): string[] {
     case 'g5formats':
       return Object.entries(DROP_FORMATS).flatMap(([d, fs]) => (Number(d) <= drop(a) ? [...fs] : []));
     case 'b12':
-      return [...EXPLOIT_PROXIES];
+      return [...EXPLOIT_PROXIES, ...(DROP_G7_PROXIES[drop(a)] ?? [])];
     case 'formations':
       return activeFormations(contentFor({ signatures: drop(a) }));
     case 'formed': {

@@ -127,7 +127,8 @@ export interface TierParams {
    * Signatures (DESIGN A18.17.11 "Tiers", docs/signatures/ai-1.md task 5). They act only on drop-1 content (the
    * cards' signature facts and the sim's formation reports), so live play is unchanged at every tier.
    *
-   * - `sigCoverFirst` (III+): a banked wave trains its Cover troop before its shooters.
+   * - `sigCoverFirst` (III+): a banked wave trains its Cover troop before its shooters, and Mama Moss's
+   *   walls-and-shooters style applies (F1d item 4).
    * - `sigFormations` (V+): builds formations (formation cards in pairs, Hold to form up before a push, chargers
    *   released onto a clear lane) and breaks them (×1.25 for splash, arcs, Shatter, shoves and divers against an
    *   observed formation). Tiers 0-II never plan one; their troops still form by chance.
