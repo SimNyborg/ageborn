@@ -1187,13 +1187,63 @@ def mm_sky(arr, f):
     sky.wisp(bx, by, 560, 56, (0xF6F4EC, 0xEEECE4, 0xDEDED8), seed=5, n=5)
     sky.wisp(bx + 30, by + 12, 380, 26, (0xFBF9F2, 0xF3F1EA, 0xE6E6E0), seed=6, n=3)
     thin = (bx, by, 260)
-    for (x, y, w, h, seed, t, torn) in ((-150, -268, 430, 20, 11, 0.1, 0.3), (1000, -262, 520, 22, 12, 0.15, 0.3), (-60, -320, 640, 30, 14, 0.3, 0.2),
-                                        (900, -330, 800, 34, 15, 0.35, 0.2), (1340, -370, 520, 40, 17, 0.45, 0.0), (120, -420, 960, 56, 18, 0.5, 0.0),
-                                        (980, -450, 900, 62, 19, 0.6, 0.0), (420, -530, 1300, 90, 21, 0.75, 0.0), (300, -620, 1500, 110, 23, 0.85, 0.0)):
-        lit = sp.mixhex(0xD8DCDE, 0xAAB0B8, t)
-        body = sp.mixhex(0xC2C8CC, 0x8E959E, t)
-        shade = sp.mixhex(0xA8AFB6, 0x6E7680, t)
-        sky.wisp(x, y, w, h, (lit, body, shade), seed=300 + seed, n=4, torn=torn, thin_at=thin)
+    # (item 56 review round 2 #1: the layers were smooth lenses stacked in parallel, each ending in the same tapered tip, a
+    # stack of cigars) the overcast painted as torn bands: under a dark deck with a ragged base, each stratus layer is a
+    # band whose cover along its length follows a noise, so it breaks into pieces of their own lengths that thin to
+    # frayed ends where the noise falls away; its thickness and height wander along it; its top wispy and lit, its base
+    # flatter and darker; the low layers sag and thin over the break; heights and spacing uneven
+    import numpy as np
+    hpx, wpx = sky.buf.shape[:2]
+    yy, xx = np.mgrid[0:hpx, 0:wpx].astype(np.float32)
+    X, Y = xx / sky.ppl + f["x0"], yy / sky.ppl + f["yTop"]
+    x1d = X[0]
+    rs = random.Random(5611)
+
+    def noise1(seed, scales=((230.0, 1.0), (101.0, 0.6), (43.0, 0.36), (17.0, 0.2))):
+        r = random.Random(seed)
+        n = sum(w * np.sin(x1d / L + r.uniform(0, 6.28)) for L, w in scales)
+        return n / sum(w for _, w in scales)
+
+    def smooth(a, b, v):
+        u = np.clip((v - a) / (b - a), 0.0, 1.0)
+        return u * u * (3 - 2 * u)
+
+    near_break = np.exp(-((x1d - bx) / 240.0) ** 2)
+    # the deck: one mass across the top, darker upward, its base ragged
+    edge = (-480.0 + 20.0 * noise1(700, ((260.0, 1.0), (97.0, 0.7), (37.0, 0.45), (13.0, 0.25)))
+            + 10.0 * np.maximum(0.0, noise1(701, ((70.0, 1.0), (23.0, 0.5)))))
+    soft = 26.0 + 14.0 * (0.5 + 0.5 * noise1(702))
+    a = smooth(0.0, 1.0, (edge[None, :] - Y) / soft[None, :])
+    t = np.clip((edge[None, :] - Y) / 160.0, 0.0, 1.0)[..., None]
+    c0, c1 = sp.rgb(0x9CA3AC), sp.rgb(0x767D88)
+    sky._over(0, hpx, 0, wpx, c0 + (c1 - c0) * t, a.astype(np.float32))
+    for (y0, h0, thr, t, seed) in ((-452, 13.0, -0.25, 0.62, 19), (-418, 16.0, -0.05, 0.55, 18), (-380, 10.0, 0.1, 0.45, 17),
+                                   (-336, 15.0, -0.1, 0.36, 14), (-284, 8.0, 0.15, 0.18, 12),
+                                   (-262, 11.0, 0.05, 0.1, 11)):
+        n = noise1(400 + seed)
+        cover = smooth(thr, thr + 0.32, n)
+        low = y0 > -350
+        if low:                                          # over the break the low layers thin and sag
+            cover = cover * (1.0 - 0.6 * near_break)
+        h0 *= 1.7
+        hh = h0 * (0.4 + 0.6 * smooth(thr - 0.1, thr + 0.6, n)) * (0.6 + 0.4 * (0.5 + 0.5 * noise1(500 + seed)))
+        yc = y0 + 0.5 * h0 * noise1(600 + seed, ((310.0, 1.0), (120.0, 0.4))) + (14.0 * near_break if low else 0.0)
+        v = (Y - yc[None, :]) / np.maximum(hh[None, :], 0.5)
+        frayed = 0.22 * np.sin(X / 11.3 + 2.1 * np.sin(X / 47.0 + seed) + Y / 6.0) * (0.5 + 0.5 * np.sin(X / 83.0 + 3.0 * seed))
+        top = smooth(-1.0, -0.35, v + frayed * (v < 0))
+        base = 1.0 - smooth(0.55, 0.85, v)
+        # the ends shred into strands: the cover's threshold wavers with height, so a piece frays into thin streaks
+        shred = 0.17 * np.sin(Y * 0.62 + 0.8 * np.sin(X / 31.0 + seed)) + 0.06 * np.sin(Y * 0.31 + X / 57.0)
+        cover2 = smooth(thr, thr + 0.32, n[None, :] + shred * (1.0 - smooth(thr + 0.15, thr + 0.4, n))[None, :])   # (at the ends only)
+        if low:
+            cover2 = cover2 * (1.0 - 0.6 * near_break[None, :])
+        a = (top * base * cover2).astype(np.float32)
+        lit = sp.rgb(sp.mixhex(0xD8DCDE, 0xAEB4BC, t))
+        body = sp.rgb(sp.mixhex(0xC0C6CB, 0x929AA3, t))
+        shade = sp.rgb(sp.mixhex(0xA2AAB2, 0x737B86, t))
+        w_ = smooth(-0.6, 0.6, v)[..., None]
+        col = np.where(w_ < 0.5, lit + (body - lit) * (w_ * 2), body + (shade - body) * (w_ * 2 - 1))
+        sky._over(0, hpx, 0, wpx, col.astype(np.float32), a)
     arr = sp.ground_light(arr, f, shadows=[(-80, -200, 620, 60), (1040, -200, 720, 60)], lights=[(bx, -200, 320, 50)], top=-320, bottom=-100,
                           shade=0x464A54, sun=0xF6F2E8, ks=0.34, kl=0.22, seed=7, columns=True)
     return sp.over_under(arr, sky.buf)
@@ -1266,14 +1316,17 @@ def _mm_wall(pt, ground, x0, x1, y, h, seed, gaps=(), body=None, cope=None, t=5.
                        max(0.16, h * 0.025))
 
 
-def _mm_hawthorn(gt, gl, gl2, x, y, z, h, seed=0, side=1):
+def _mm_hawthorn(gt, gl, gl2, x, y, z, h, seed=0, side=1, open_=False, gtw=None):
     """(item 56 review round 1 #2: about thirty small outlined pads read as a cloud-pruned niwaki or a bonsai) a
     wind-shorn hawthorn as the moor grows it: a trunk leaning downwind with a kink, a few limbs streaming to the lee,
     and one dense low crown in two big masses sheared into a wedge, its top a cut line rising from the windward edge to
     the lee. The underside is the darkest value (`gl2`, a mass under and in front of the lit one, `gl`), the edges are
     broken, the windward edge bristles with dead twigs, fine dark twigs show through the underside. `gl` and `gl2`
-    want no outline and no gloss."""
+    want no outline and no gloss. `open_` (the near tree; item 56 review round 2 nit: one smooth heavy loaf): the
+    underside broken by gaps where the limbs show through, and the lit top edge roughened into twigs."""
     rnd = random.Random(seed)
+    r2 = random.Random(seed + 9001)
+    gaps = [(0.24, 0.1), (0.52, 0.09), (0.76, 0.08)] if open_ else []
     r0 = max(0.8, h * 0.05)
     k1 = (x + side * h * 0.08, y, z + h * 0.22)
     k2 = (x + side * h * 0.24, y, z + h * 0.36)
@@ -1297,6 +1350,9 @@ def _mm_hawthorn(gt, gl, gl2, x, y, z, h, seed=0, side=1):
             if v.co.z > c:
                 v.co.z = c - (v.co.z - c) * 0.08
             lo = z + h * (0.3 if under else 0.36)
+            fxv = (v.co.x - x) * side / h
+            for (gx, gw) in gaps:                       # a gap in the underside: the crown's foot pulled up there
+                lo += h * 0.2 * max(0.0, 1.0 - ((fxv - gx) / gw) ** 2)
             if v.co.z < lo:
                 v.co.z = lo + (v.co.z - lo) * 0.25
 
@@ -1327,7 +1383,55 @@ def _mm_hawthorn(gt, gl, gl2, x, y, z, h, seed=0, side=1):
         bx = x + side * h * rnd.uniform(0.1, 0.8)
         b = (bx, y - h * 0.2, z + h * 0.32)
         gt.capsule(b, (bx + side * h * rnd.uniform(0.04, 0.12), b[1], z + h * rnd.uniform(0.38, 0.44)), r0 * 0.16, r0 * 0.06)
+    if open_:
+        for (gx, gw) in gaps:                           # limbs crossing the gaps up into the crown
+            b0 = (x + side * h * (gx - gw * 0.8), y - h * 0.1, z + h * 0.3)
+            gt.capsule(b0, (x + side * h * (gx + gw * 0.6), y - h * 0.1, z + h * 0.47), r0 * 0.34, r0 * 0.18)
+            gt.capsule((b0[0] + side * h * gw * 0.5, b0[1], b0[2] + h * 0.04), (x + side * h * (gx - gw * 0.2), y - h * 0.1, z + h * 0.48), r0 * 0.24,
+                       r0 * 0.1)
+        xw_, xl_ = x - side * h * 0.02, x + side * h * 0.84
+        gtw = gtw or gt
+        for c_ in range(13):                            # the lit top roughened into twigs in sprays, swept to the lee
+            u0 = r2.uniform(0.02, 0.96)
+            for k in range(r2.randint(2, 6)):
+                bxx = xw_ + (xl_ - xw_) * min(1.0, u0 + r2.uniform(-0.03, 0.03))
+                c = cap(bxx) - h * 0.02
+                L = h * r2.uniform(0.05, 0.14)
+                a = math.radians(r2.uniform(20, 75))
+                tip = (bxx + side * math.cos(a) * L, y - h * 0.04 + r2.uniform(-1, 1), c + math.sin(a) * L + h * 0.01)
+                gtw.capsule((bxx, y - h * 0.04, c), tip, r0 * 0.12, r0 * 0.04, segs=5)
+            ux = xw_ + (xl_ - xw_) * min(1.0, u0 + 0.02)
+            gl.blob((ux, y - h * 0.045, cap(ux) + h * r2.uniform(0.0, 0.02)), (h * r2.uniform(0.018, 0.034), h * 0.016, h * r2.uniform(0.012, 0.022)),
+                    p=2.0, cuts=2)
     kit.note_base("tree:hawthorn", x, y, z, h)
+
+
+def _mm_rowan(gt, gl, gl2, gb, x, y, z, h, seed=0):
+    """(item 56 review round 2 nit: the rowan repeated the near hawthorn's loaf at a small size) a young rowan in the
+    bothy's shelter: a slim upright grey trunk forking low into a few steep limbs, an open crown of small separate leaf
+    clusters (pinnate leaves read as loose tufts) with sky between, and a few bunches of berries."""
+    rnd = random.Random(seed)
+    r0 = max(0.7, h * 0.035)
+    fork = (x + h * 0.02, y, z + h * 0.34)
+    gt.capsule((x, y, z - 1.0), fork, r0 * 1.1, r0 * 0.85)
+    limbs = []
+    for k, (a, Lk) in enumerate(((-34, 0.36), (-14, 0.62), (4, 0.5), (22, 0.66), (44, 0.4))):
+        aa = math.radians(a + rnd.uniform(-5, 5))
+        L = h * (Lk + rnd.uniform(-0.04, 0.04))
+        mid = (fork[0] + math.sin(aa) * L * 0.5 + rnd.uniform(-1, 1), y, fork[2] + math.cos(aa) * L * 0.5)
+        tip = (fork[0] + math.sin(aa * 1.25) * L, y + rnd.uniform(-2, 2), fork[2] + math.cos(aa * 1.25) * L)
+        gt.capsule(fork, mid, r0 * 0.6, r0 * 0.4)
+        gt.capsule(mid, tip, r0 * 0.4, r0 * 0.15)
+        limbs.append((mid, tip))
+    for k, (m, t) in enumerate(limbs):                  # small loose tufts along each limb's outer half, some hanging
+        for j in range(6):
+            u = rnd.uniform(0.0, 1.0)
+            c = (m[0] + (t[0] - m[0]) * u + rnd.uniform(-0.05, 0.05) * h, m[1] - 1.5, m[2] + (t[2] - m[2]) * u - h * rnd.uniform(-0.02, 0.08))
+            r = h * rnd.uniform(0.03, 0.055)
+            (gl2 if j % 3 == 2 else gl).blob(c, (r * 1.4, r, r * 0.7), p=2.0, cuts=2)
+        if k in (1, 3):
+            gb.blob((t[0] + h * 0.02, t[1] - 3.0, t[2] - h * 0.1), (h * 0.02, 1.0, h * 0.016), p=2.0, cuts=1)
+    kit.note_base("tree:rowan", x, y, z, h)
 
 
 def _sarsen(g, x, y, z, w, d, h, seed, lean=0.0, yaw=0.0):
@@ -1564,7 +1668,8 @@ def mm_mid(st, P):
     # leaning standing stone beyond it
     gcl, gc2 = pt.g(mixc(MM["moss_dk"], MM["moss"], 0.45), outline=0.0, highlight=False), pt.g(mixc(MM["moss_dk"], MM["dark"], 0.3), outline=0.0,
                                                                                                highlight=False)
-    _mm_hawthorn(gtr, gcl, gc2, -72, 44, G.at(-72, 44, 38.0) - 2.0, 170, seed=141, side=1)
+    _mm_hawthorn(gtr, gcl, gc2, -72, 44, G.at(-72, 44, 38.0) - 2.0, 170, seed=141, side=1, open_=True,
+                 gtw=pt.g(mixc(MM["bark"], MM["dark"], 0.3), outline=0.0, highlight=False))
     st.mark("hawthorn", "near", (-96, 30, 40), (96, 60, 190))
     _sarsen(pt.g(MM["stone"], outline=0.5), 128, 40, G.at(128, 40, 38.0) - 1.0, 28, 16, 84, seed=141, lean=7, yaw=-8)
     pt.g(MM["lichen"], outline=0.0).blob((134, 31.4, 98), (7.0, 0.8, 4.2), p=2.0, rot=(0, 20, 0))
@@ -1605,8 +1710,10 @@ def mm_mid(st, P):
         box(gpe, (bx - bw / 2 - 16, by - 6, bz + 2.6 + k * 4.4), (9 - k * 1.4, 6, 2.0), p=6, cuts=1, rot=(0, 0, 4 * (k % 2)))
     kit.note_base("house", bx, by, bz - 3, bw, top=bz)
     kit.note_building(bx, by, bz, bw, bd, 0.0)
-    # a rowan by the bothy (item 56 #6: a flat disc on a stick): a small hawthorn of the near tree's build
-    _mm_hawthorn(gtr, gcl, gc2, 968, 104, G.at(968, 104, 44.0) - 1.0, 60, seed=151, side=1)
+    # a rowan by the bothy (item 56 #6: a flat disc on a stick; review round 2 nit: not a copy of the near hawthorn)
+    grw = pt.g(mixc(MM["moss"], 0x8A9A5A, 0.35), outline=0.0, highlight=False)
+    _mm_rowan(pt.g(0x7A7468, outline=0.4), grw, gc2, pt.g(0x9A4A3A, outline=0.0, highlight=False), 968, 104, G.at(968, 104, 44.0) - 1.0, 66,
+              seed=151)
     # boulders half in the turf
     gb = pt.g(MM["stone_dk"], outline=0.5)
     for i in range(10):

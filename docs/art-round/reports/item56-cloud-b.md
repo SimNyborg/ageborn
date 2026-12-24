@@ -291,6 +291,7 @@ screens. The stones are still rounded rectangles at close range (crisper than be
 | 1 | Zeppelin Docks (`industrial.zeppelin_docks`) | Art: item 56, Zeppelin Docks: REVIEW round 1 fixes |
 | 1 (PASS, nits) | kingsmoat (the Medieval lane) | Art: item 56, kingsmoat: review round 1 nits |
 | 2 | Viaduct Gorge (`industrial.viaduct_gorge`) | Art: item 56, Viaduct Gorge: REVIEW round 2 fixes |
+| 2 | Misty Moor (`medieval.misty_moor`) | Art: item 56, Misty Moor: REVIEW round 2 fixes |
 
 ### Castle Hills, REVIEW round 1 and 1b
 
@@ -498,3 +499,21 @@ with open pasture between (their own stream; the old loops' draws are kept, so t
 
 **What is missing.** The boundary between the peak's two rock tones still follows the sheet's cells; it is faint
 beside the snow's edge, but visible at desktop 2x.
+
+### Misty Moor, REVIEW round 2
+
+1. **The stratus layers.** `skypaint`'s wisp is a lens, so cutting the layers into more wisps only gave a sky of lenses.
+   `mm_sky` now paints the overcast itself. A dark deck crosses the top of the frame, darker upward, its base a ragged
+   line of its own heights and softness. Under it, six stratus bands at uneven heights and spacing: along each band its
+   cover follows a noise, so it breaks into pieces of their own lengths with gaps between; where the noise falls away a
+   piece thins and its end shreds into thin streaks (the cover's threshold wavers with height, at the ends only). Each
+   band's thickness and height wander along it; its top is wispy and lit, its base flatter and darker. The low bands
+   sag and thin over the break. The break and the ground light are as they were. `back.webp` 14158 B of 14336.
+
+**Nits.** The near hawthorn (`_mm_hawthorn(..., open_=True)`) has three gaps in its underside where the crown's foot is
+pulled up, with limbs crossing them into the crown, and its lit top is roughened by sprays of fine twigs swept to the
+lee with small leaf lobes among them. The rowan by the bothy is its own tree (`_mm_rowan`): a slim grey trunk forking low
+into five limbs of different lengths, small loose tufts along their outer halves with sky between, and two bunches of
+berries.
+
+**Budget.** Total 85.6 KB of 110 KB; mid colour rule 0.12%.
