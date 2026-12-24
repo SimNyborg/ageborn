@@ -156,15 +156,24 @@ export function shieldRunCap(rng: Sfc32State): number {
  *
  * The bot read no ball in Stone and Bronze (no Long range troop, no Shield Wall troop), so it banked against the
  * turrets and 1.5× the held line while the ball massed, then fed melee into the staggering front. So from tier V, on
- * the drop's facts only (live cards have no stagger or Cover), once the enemy has held a line SHIELD_BALL_READ_TICKS
- * with stagger or Cover troops worth {@link LINE_BALL_FRONT_MIN} and {@link LINE_BALL_FRONT_BP} of it in front, and for
- * SHIELD_BALL_MEMORY_TICKS after the bot last saw that, it is fought as a shield ball is (its plain value, waves at
- * parity), and the train scores add the front cards' own answers ({@link lineAnswers}).
+ * the drop's facts only (live cards have no stagger or Cover), once the enemy has held a line
+ * {@link LINE_BALL_READ_TICKS} worth {@link LINE_BALL_MIN_VALUE} with stagger or Cover troops worth
+ * {@link LINE_BALL_FRONT_MIN} and {@link LINE_BALL_FRONT_BP} of it in front, and for SHIELD_BALL_MEMORY_TICKS after the
+ * bot last saw that, it is fought as a shield ball is (its plain value, waves at parity), and the train scores add the
+ * front cards' own answers ({@link lineAnswers}).
  */
 
 /** A held line with stagger or Cover troops worth this much (whole gold) and this share (bp) of it in front. */
 export const LINE_BALL_FRONT_MIN = 100;
 export const LINE_BALL_FRONT_BP = 1000;
+/**
+ * A line ball is read once held this long, worth this much (whole gold): sooner and smaller than a shield ball
+ * (20 s, 300), because the staggering front wins the first small fights and the ball then outgrows the bot (traced:
+ * the bot's first push into a Bonker and Hoplite front at 1:40 left it 175 gold of army against 225, and it banked
+ * while the ball grew to 1,475 by 5:20). Read at 20 s and 300 gold, the ball won 32% in Short War; here, 22%.
+ */
+export const LINE_BALL_READ_TICKS = 10 * TICKS_PER_SECOND;
+export const LINE_BALL_MIN_VALUE = 150;
 /**
  * Train-score bonus (bp) for the answers to a held line ball's front: the named counters of its stagger and Cover
  * cards (`signature.counters`, the drop's own answers). Halved per own answer out, queued or among the bot's last four

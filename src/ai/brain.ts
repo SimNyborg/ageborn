@@ -49,6 +49,8 @@ import {
   ballMixBonus,
   isLineBall,
   isShieldBall,
+  LINE_BALL_MIN_VALUE,
+  LINE_BALL_READ_TICKS,
   lineAnswers,
   lineFrontValue,
   LONG_RANGE_BALL_MIN,
@@ -642,9 +644,10 @@ export class Brain {
     if (t.answersBall && readSince && ballRaw >= BALL_MIN_VALUE && isShieldBall(shieldWallValue(v, e.midLane, LANE_MLU - GATE_ZONE), ballRaw)) this.shieldSeen = v.now;
     const shieldBall = t.answersBall && v.now - this.shieldSeen <= SHIELD_BALL_MEMORY_TICKS;
     const shieldHeld = shieldBall && obs.foe.stance === 'hold' && ballRaw > 0;
-    // A held line ball (SIG-AI job 5, V+, `balls.ts`, drop facts only): a held line worth BALL_MIN_VALUE or more with a
-    // stagger or Cover front, read and remembered as the shield ball is, and fought as one.
-    if (t.answersBall && readSince && ballRaw >= BALL_MIN_VALUE && isLineBall(lineFrontValue(v, e.midLane, LANE_MLU - GATE_ZONE), ballRaw)) this.lineSeen = v.now;
+    // A held line ball (SIG-AI job 5, V+, `balls.ts`, drop facts only): a held line worth LINE_BALL_MIN_VALUE or more with
+    // a stagger or Cover front, read after LINE_BALL_READ_TICKS, remembered as the shield ball is, and fought as one.
+    const lineSince = this.foeHoldSince !== null && v.now - this.foeHoldSince >= LINE_BALL_READ_TICKS;
+    if (t.answersBall && lineSince && ballRaw >= LINE_BALL_MIN_VALUE && isLineBall(lineFrontValue(v, e.midLane, LANE_MLU - GATE_ZONE), ballRaw)) this.lineSeen = v.now;
     const lineBall = t.answersBall && v.now - this.lineSeen <= SHIELD_BALL_MEMORY_TICKS;
     const lineHeld = lineBall && obs.foe.stance === 'hold' && ballRaw > 0;
     const heldLine = setBall ? mulBp(heldRaw, BALL_SET_BP) : heldRaw;
