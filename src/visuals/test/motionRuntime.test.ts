@@ -1,0 +1,192 @@
+/**
+ * Owner item 57 (the motion audit's runtime batch 0): presentation-only fixes in the atlas unit view. C11, a dead
+ * flyer falls and crashes instead of hanging in the sky.
+ */
+import { Rectangle, Texture, type Container } from 'pixi.js';
+import { describe, expect, it } from 'vitest';
+import type { UnitView, VisualDef } from '@/contracts/art';
+import { AtlasAdapter, type AtlasData } from '../adapters/atlas';
+import { crashRock, crashTip, CRASH_TIP_MS, fallShape, FALL_REF_LU, flyerFall, standsOnEnd } from '../adapters/atlasCombat';
+import { MANIFEST } from '../manifest';
+import { createArtProvider } from '../provider';
+
+const frame = (w: number, h: number, tx: number, ty: number, tw: number, th: number, ax = 0.5, ay = 1): Texture =>
+  new Texture({ source: Texture.WHITE.source, frame: new Rectangle(0, 0, 1, 1), orig: new Rectangle(0, 0, w, h), trim: new Rectangle(tx, ty, tw, th), defaultAnchor: { x: ax, y: ay } });
+/** A frame `halfW` either side of the feet and `top` tall. */
+const at = (cx: number, halfW = 15, top = 60): Texture => frame(100, 100, 50 + cx - halfW, 100 - top, halfW * 2, top);
+
+function sheet(o: { standingEnd?: boolean } = {}): AtlasData {
+  // a craft at rest is wide and low; a die clip that ends nose-down stands on end (tall and narrow)
+  const end = o.standingEnd ? at(0, 10, 70) : at(0, 35, 20);
+  const anims: Record<string, Texture[]> = { idle: [at(0, 40, 30), at(0, 40, 30)], walk: [at(0, 40, 30), at(0, 40, 30)], hit: [at(0, 40, 30)], die: [at(0, 40, 30), at(0, 30, 40), end] };
+  return {
+    luPerUnit: 1,
+    animations: anims,
+    clips: {
+      idle: { durationsMs: [500, 500], loop: true },
+      walk: { durationsMs: [300, 300], loop: true },
+      hit: { durationsMs: [100] },
+      die: { durationsMs: [100, 100, 100], hideUnitAtMs: 300 },
+    },
+    heightLu: 46,
+  } as AtlasData;
+}
+
+function view(s: AtlasData, o: { reduce?: boolean } = {}): Dying {
+  const def = MANIFEST['unit.bonker'];
+  if (!def) throw new Error('bonker');
+  const art = createArtProvider({ warn: () => {} });
+  const a = new AtlasAdapter({ entries: () => [def], decor: art.procedural.baker });
+  const d: VisualDef = { ...def, heightLu: 46, events: { attack: { impactAt: 0.48 } } };
+  a.register(def.source, s);
+  const v = a.createUnit({ key: 'unit.bonker', def: d, side: 0, teamPreset: 'default', seed: 9 }) as unknown as Dying;
+  v.setPose({ x: 0, y: -118, facing: 1, hpBp: 10000, shieldBp: 0, stunned: false, frozen: false, alpha: 1, levelTrim: 'none', roleGlyph: 'epic' });
+  if (o.reduce) v.setMotion({ reduce: true, lite: false });
+  v.play('idle', { loop: true });
+  v.update(16);
+  return v;
+}
+
+type Dying = UnitView & {
+  dieWith(o: { dir: 1 | -1; tier: 'light' | 'medium' | 'heavy' | 'kill'; heavy: boolean; lieMs: number; fadeMs: number; onLand?: () => void; fallLu?: number }): void;
+  fallShare(): number;
+  setMotion(m: { reduce: boolean; lite: boolean }): void;
+  readonly finished: boolean;
+};
+const body = (v: UnitView): Container => v.root.children[1] as Container;
+const shadow = (v: UnitView): Container => (v.root.children[0] as Container).children[1] as Container;
+
+describe('C11: the fall of a dead flyer (curves)', () => {
+  it('a fighter falls in about 0.5 s from the flight altitude; big craft and greater heights take longer', () => {
+    const fighter = flyerFall(FALL_REF_LU, 46, false);
+    expect(fighter.ms).toBeGreaterThan(450);
+    expect(fighter.ms).toBeLessThan(600);
+    expect(fighter.delayMs).toBeGreaterThan(50);
+    expect(fighter.delayMs + fighter.ms).toBeLessThan(700);
+    const mothership = flyerFall(FALL_REF_LU, 172, false);
+    expect(mothership.ms).toBeGreaterThan(fighter.ms * 1.4);
+    expect(mothership.delayMs).toBeGreaterThan(fighter.delayMs);
+    expect(flyerFall(FALL_REF_LU * 1.2, 46, false).ms).toBeGreaterThan(fighter.ms);
+    // Reduce motion keeps the fall (the wreck must reach the ground) without the beat in the air
+    expect(flyerFall(FALL_REF_LU, 46, true)).toMatchObject({ delayMs: 0, ms: fighter.ms });
+    expect(flyerFall(0, 46, false).ms).toBe(0);
+  });
+
+  it('the drop starts slow, kicks up a little, and finishes fast', () => {
+    expect(fallShape(0)).toBe(0);
+    expect(fallShape(1)).toBe(1);
+    expect(fallShape(0.05)).toBeLessThan(0);
+    expect(fallShape(0.05)).toBeGreaterThan(-0.02);
+    expect(fallShape(0.5)).toBeLessThan(0.35);
+    // monotonic after the kick, and the speed at the end is over twice the mean
+    for (let u = 0.15; u < 1; u += 0.05) expect(fallShape(u + 0.05)).toBeGreaterThan(fallShape(u));
+    expect((fallShape(1) - fallShape(0.98)) / 0.02).toBeGreaterThan(2);
+  });
+
+  it('the wreck rocks to rest (big craft less); a wreck on end tips over and settles', () => {
+    expect(crashRock(0, 46)).toBe(0);
+    const peak = (h: number): number => Math.max(...Array.from({ length: 60 }, (_, i) => Math.abs(crashRock(i * 10, h))));
+    expect(peak(46)).toBeGreaterThan(0.3);
+    expect(peak(172)).toBeLessThan(peak(46));
+    expect(crashRock(3000, 46)).toBe(0);
+    expect(crashTip(0)).toBe(0);
+    expect(crashTip(CRASH_TIP_MS / 2)).toBeCloseTo(0.25, 6);
+    expect(Math.abs(crashTip(2000) - 1)).toBeLessThan(0.001);
+  });
+
+  it('a last die frame that stands on end is told apart from one that lies', () => {
+    const box = (w: number, h: number) => ({ x0: -w / 2, x1: w / 2, y0: 0, y1: h });
+    expect(standsOnEnd(box(20, 70), box(80, 30))).toBe(true);
+    expect(standsOnEnd(box(70, 20), box(80, 30))).toBe(false);
+    // a tall craft at rest (a drone) is not on end for being tall
+    expect(standsOnEnd(box(30, 50), box(30, 54))).toBe(false);
+    expect(standsOnEnd(null, box(80, 30))).toBe(false);
+  });
+});
+
+describe('C11: dieWith({ fallLu }) on the atlas view', () => {
+  const fall = flyerFall(118, 46, false);
+
+  it('hangs for the beat, falls with gravity, and lands once on the impact; the share stays 1 after', () => {
+    const v = view(sheet());
+    let lands = 0;
+    v.dieWith({ dir: -1, tier: 'medium', heavy: false, lieMs: 2000, fadeMs: 600, fallLu: 118, onLand: () => lands++ });
+    expect(v.fallShare()).toBe(0);
+    v.update(fall.delayMs - 5);
+    expect(v.fallShare()).toBe(0);
+    v.update(5 + fall.ms / 2);
+    const half = v.fallShare();
+    expect(half).toBeGreaterThan(0.1);
+    expect(half).toBeLessThan(0.35);
+    expect(lands).toBe(0);
+    v.update(fall.ms / 2 - 10);
+    expect(lands).toBe(0);
+    v.update(20);
+    expect(lands).toBe(1);
+    expect(v.fallShare()).toBe(1);
+    v.update(1500);
+    expect(v.fallShare()).toBe(1);
+    expect(lands).toBe(1);
+    expect(body(v).alpha).toBe(1);
+    // it lies, then fades as any body does
+    for (let i = 0; i < 60; i++) v.update(16);
+    expect(body(v).alpha).toBeLessThan(1);
+  });
+
+  it('pitches nose-down as it gains speed and lands with a squash', () => {
+    const v = view(sheet());
+    v.dieWith({ dir: -1, tier: 'medium', heavy: false, lieMs: 2000, fadeMs: 600, fallLu: 118 });
+    v.update(fall.delayMs + 10);
+    const early = body(v).rotation;
+    v.update(fall.ms * 0.8);
+    expect(body(v).rotation).toBeGreaterThan(early + 0.05);
+    v.update(fall.ms * 0.2 + 30);
+    // the squash at the impact: wider than tall
+    expect(Math.abs(body(v).scale.x)).toBeGreaterThan(Math.abs(body(v).scale.y));
+  });
+
+  it('the craft hides its own contact shadow while it falls and shows it on the ground', () => {
+    const v = view(sheet());
+    v.dieWith({ dir: 1, tier: 'light', heavy: false, lieMs: 2000, fadeMs: 600, fallLu: 118 });
+    v.update(16);
+    expect(shadow(v).visible).toBe(false);
+    v.update(fall.delayMs + fall.ms + 20);
+    expect(shadow(v).visible).toBe(true);
+  });
+
+  it('a wreck that came down on end tips over onto its nose; one that lies does not', () => {
+    const tipped = view(sheet({ standingEnd: true }));
+    const flat = view(sheet());
+    for (const v of [tipped, flat]) {
+      v.dieWith({ dir: 1, tier: 'light', heavy: false, lieMs: 3000, fadeMs: 600, fallLu: 118 });
+      v.update(fall.delayMs + fall.ms + 10);
+    }
+    const r0t = body(tipped).rotation;
+    const r0f = body(flat).rotation;
+    for (const v of [tipped, flat]) v.update(1200);
+    // facing right, the tail falls back: a turn against the nose-down pitch of about 40 degrees
+    expect(r0t - body(tipped).rotation).toBeGreaterThan(0.6);
+    expect(Math.abs(body(flat).rotation - r0f)).toBeLessThan(0.05);
+  });
+
+  it('a death without fallLu is the old one: no fall share, the clip ground frame lands it', () => {
+    const v = view(sheet());
+    let lands = 0;
+    v.dieWith({ dir: -1, tier: 'light', heavy: false, lieMs: 2000, fadeMs: 600, onLand: () => lands++ });
+    v.update(400);
+    expect(v.fallShare()).toBe(0);
+    expect(lands).toBe(1);
+  });
+
+  it('Reduce motion still falls to the ground, at once and without the rock', () => {
+    const v = view(sheet(), { reduce: true });
+    let lands = 0;
+    v.dieWith({ dir: -1, tier: 'medium', heavy: false, lieMs: 2000, fadeMs: 600, fallLu: 118, onLand: () => lands++ });
+    v.update(fall.ms + 10);
+    expect(lands).toBe(1);
+    v.update(200);
+    const r = body(v).rotation;
+    v.update(100);
+    expect(body(v).rotation).toBeCloseTo(r, 6);
+  });
+});

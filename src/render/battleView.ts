@@ -191,7 +191,9 @@ interface UnitEntry {
    * A4: the slide of a falling body along the killing blow (lu, signed world x) and its time; it also settles `dy` lu
    * back in depth from the row `y0` it fell in (review A, N7: the winner walking on passes in front of the body).
    */
-  slide: { t: number; ms: number; lu: number; y0: number; dy: number } | null;
+  slide: { t: number; ms: number; lu: number; y0: number; dy: number; fall?: true } | null;
+  /** Item 57 C11: a dead flyer has hit the ground (its wreck sorts among the ground units from then on). */
+  crashed?: true;
   /** A4: the view runs the death itself (`dieWith`: fall, landing, lying, fade); the entry ends when it is finished. */
   dieWith: boolean;
   /** A1: its staging input, updated in place every frame. */
@@ -2528,9 +2530,19 @@ export class BattleView {
           const lu = (d.slideLu[tier] ?? d.slideLu.medium) * (heavy ? d.heavySlideShare : 1);
           e.dieWith = true;
           e.dieLeftMs = d.lingerMs;
-          e.slide = { t: 0, ms: d.slideMs, lu: lu * a.dir, y0: e.y, dy: e.air ? 0 : -LYING_BACK_LU };
           cv.setGroundMarks?.(false);
           const size = a.size ?? bodySizeOf(e.def);
+          if (e.air) {
+            // item 57 C11: a dead flyer falls out of the sky and crashes onto the road (a row a little off the middle
+            // per unit, so two wrecks do not stack); the view times the fall and says how far it has dropped
+            // (`fallShare`), and it drifts on along the blow for as long as it falls
+            const ground = crashRowOf(e.id);
+            e.slide = { t: 0, ms: d.slideMs * CRASH_SLIDE_SHARE, lu: lu * CRASH_SLIDE_SHARE * a.dir, y0: e.y, dy: ground - e.y, fall: true };
+            const dir = a.dir;
+            cv.dieWith({ dir, tier, heavy, lieMs: d.lieMs, fadeMs: d.fadeMs, fallLu: ground - e.y, onLand: () => this.crashLanded(e.id, size, dir) });
+            return;
+          }
+          e.slide = { t: 0, ms: d.slideMs, lu: lu * a.dir, y0: e.y, dy: -LYING_BACK_LU };
           cv.dieWith({ dir: a.dir, tier, heavy, lieMs: d.lieMs, fadeMs: d.fadeMs, onLand: () => this.bodyLanded(e.id, size, a.dir ?? 1) });
           return;
         }
@@ -2908,6 +2920,21 @@ export class BattleView {
     if (!e || this.gone) return;
     const out: ViewAction[] = [];
     this.mapper.rule(`death.land.${size}`, { at: { k: 'unit', id, part: 'feet' }, dir: { x: dir, y: 0.35 }, x: e.drawX, opts: { dir, size: SIZE_CODE[size] } }, out);
+    this.execOwn(out, e.side);
+  }
+
+  /**
+   * Item 57 C11: a dead flyer hit the ground: it now lies among the ground units, and the crash beat of its size plays at
+   * its drawn feet (`death.crash.s` / `.m` / `.l`: dust and debris, a thud or a bang, a shake for the big craft).
+   */
+  private crashLanded(id: number, size: BodySize, dir: 1 | -1): void {
+    const e = this.units.get(id);
+    if (!e || this.gone) return;
+    e.crashed = true;
+    const sl = e.slide;
+    if (sl?.fall) e.y = sl.y0 + sl.dy;
+    const out: ViewAction[] = [];
+    this.mapper.rule(`death.crash.${size}`, { at: { k: 'unit', id, part: 'feet' }, dir: { x: dir, y: 0.6 }, x: e.drawX, opts: { dir, size: Math.min(SIZE_CODE.l, SIZE_CODE[size] + 1) } }, out);
     this.execOwn(out, e.side);
   }
 
@@ -3336,7 +3363,11 @@ export class BattleView {
       sl.t = Math.min(sl.ms, sl.t + gameDt);
       const k = easeOut3(sl.t / sl.ms);
       off += sl.lu * k;
-      if (sl.dy !== 0) e.y = sl.y0 + sl.dy * k;
+      if (sl.fall) {
+        // C11: the fall follows the view's own clock (gravity, the impact beat); a view without one drops on an ease-in
+        const share = (e.view as FallView).fallShare?.() ?? (sl.t / sl.ms) ** 2;
+        e.y = sl.y0 + sl.dy * Math.max(0, Math.min(1, e.crashed ? 1 : share));
+      } else if (sl.dy !== 0) e.y = sl.y0 + sl.dy * k;
     }
     // items 51/52: a closed legionary gathers toward its shell's middle (view only)
     e.drawX = e.x + off + this.sigOverlay.gatherOf(e.id);
@@ -3471,7 +3502,8 @@ export class BattleView {
     // draws in front of idle units in (nearly) the same row (A1); a fallen body behind the living near its row, so
     // the winner walking on passes in front of it instead of standing in it (review A, N7)
     const zBias = e.dying ? -LYING_Z_LU : e.engaged ? ENGAGED_Z_LU : 0;
-    e.view.root.zIndex = e.fort ? FORT_Z + (e.id % 1000) : depthZ(e.y + (w ? w.dy : 0) + zBias, e.air, e.id);
+    // a crashed flyer's wreck sorts among the ground units (C11); a falling one stays in front of them
+    e.view.root.zIndex = e.fort ? FORT_Z + (e.id % 1000) : depthZ(e.y + (w ? w.dy : 0) + zBias, e.air && !e.crashed, e.id);
   }
 
   /** `setGait`'s argument, reused (`syncUnits`). */
@@ -3558,10 +3590,18 @@ export class BattleView {
     if (!g.visible) return;
     for (const e of this.units.values()) {
       // a body lying after `dieWith` keeps the view's own contact shadow; its ring went at death (A4)
-      if (!e.view.root.visible || e.fort || (e.dying && e.dieWith)) continue;
-      const a = e.dying ? 0.2 * Math.min(1, e.dieLeftMs / 300) : 0.24;
+      const falling = e.dying && e.air && e.slide?.fall === true && !e.crashed;
+      if (!e.view.root.visible || e.fort || (e.dying && e.dieWith && !falling)) continue;
+      const a = e.dying && !falling ? 0.2 * Math.min(1, e.dieLeftMs / 300) : 0.24;
       const w = e.sizeLu * 0.62 + 6;
       const x = e.drawX;
+      if (falling && e.slide) {
+        // C11: the shadow of a falling craft grows and darkens on the road where it will hit
+        const s = e.slide.dy !== 0 ? Math.max(0, Math.min(1, (e.y - e.slide.y0) / e.slide.dy)) : 1;
+        const ground = e.slide.y0 + e.slide.dy;
+        g.ellipse(x, ground + 2, w * (0.7 + 0.35 * s), 4 + 2 * s).fill({ color: 0x000000, alpha: a * (0.5 + 0.9 * s) });
+        continue;
+      }
       if (e.air) {
         g.ellipse(x, 4, w * 0.7, 4).fill({ color: 0x000000, alpha: a * 0.5 });
         continue;
@@ -4114,6 +4154,11 @@ export class BattleView {
  * Optional unit view hooks (WP4 atlas views, ANIM_SPEC R1-R8; duck-typed, so the art contract stays
  * unchanged and views without them keep working).
  */
+/** Item 57 C11 (atlas unit views): how far a crashing flyer has fallen (0 in the air, 1 on the ground). */
+interface FallView {
+  fallShare?(): number;
+}
+
 interface GaitView {
   setGait?(o: { speedLuPerS: number }): void;
   setIdentity?(o: { id: number; seed: number }): void;
@@ -4186,7 +4231,7 @@ export interface CombatView {
    */
   stagger?(dir: 1 | -1, spoiled: boolean): void;
   /** A4: a death with weight: the fall along `dir`, a landing beat, then the body lies `lieMs` and fades over `fadeMs`. */
-  dieWith?(o: { dir: 1 | -1; tier: HitTier; heavy: boolean; lieMs: number; fadeMs: number; onLand?: () => void }): void;
+  dieWith?(o: { dir: 1 | -1; tier: HitTier; heavy: boolean; lieMs: number; fadeMs: number; onLand?: () => void; fallLu?: number }): void;
 }
 
 /** Older duck-typed atlas hooks the staging falls back on while `reach()` is missing (the card showcase uses them). */
@@ -4244,6 +4289,13 @@ const LYING_Z_LU = 8;
  * passes in front of the body instead of standing in it (review A, N7).
  */
 const LYING_BACK_LU = 8;
+/** Item 57 C11: a falling flyer drifts along the killing blow this much longer and further than a falling body. */
+const CRASH_SLIDE_SHARE = 1.6;
+/** The road rows a crashed flyer lands on (lu, + toward the viewer), picked by its id. */
+const CRASH_ROWS_LU = [-6, 4, -2, 8, 0, -8, 6] as const;
+function crashRowOf(id: number): number {
+  return CRASH_ROWS_LU[Math.abs(id) % CRASH_ROWS_LU.length] ?? 0;
+}
 /** Spring half-lives of the drawn offset (ms of game time): easing into contact, and out of it (A1). */
 const STAGE_ENGAGE_HALF_LIFE_MS = 90;
 const STAGE_RELEASE_HALF_LIFE_MS = 75;

@@ -105,10 +105,16 @@ import {
   clipImpactStep,
   compFromStep,
   computeReach,
+  CRASH_ROCK_RAD,
+  CRASH_TIP_RAD,
+  crashRock,
+  crashTip,
   deathFade,
   deathGroundMs,
   deathLanding,
   deathStyle,
+  fallShape,
+  flyerFall,
   HIT_INSERT_GAP_MS,
   HIT_INSERT_MS,
   jitterRecovery,
@@ -124,8 +130,11 @@ import {
   STAGGER,
   STAGGER_HOLD_MS,
   staggerShape,
+  standsOnEnd,
+  textureBox,
   type AirKind,
   type DeathStyle,
+  type FlyerFall,
   type HitTier,
   type Reach,
 } from './atlasCombat';
@@ -1622,6 +1631,10 @@ const KNOCK_TILT_DEG: Readonly<Record<UnitMass, number>> = { light: 14, medium: 
 const POUNCE_PITCH_DEG = 10;
 /** A2/A8: the take-off stretch (share) and the landing squash depth by mass. */
 const AIR_STRETCH = 0.12;
+/** Item 57 C11: a crashing flyer pitches nose-down by up to this on top of its die clip, and lands this hard. */
+const CRASH_PITCH_RAD = (14 * Math.PI) / 180;
+const CRASH_SQUASH = 0.22;
+const CRASH_BOUNCE_LU = 2.5;
 /** A4: a thrown body leans along the throw by up to this (radians) on its way to the ground. */
 const DEATH_THROW_TILT_RAD = (7 * Math.PI) / 180;
 const LAND_SQUASH_DEPTH: Readonly<Record<UnitMass, number>> = { light: 0.16, medium: 0.12, heavy: 0.08 };
@@ -1788,7 +1801,9 @@ class AtlasUnitView implements UnitView {
    * A4: the weighted death (`dieWith`), or null on the old path (`play('die')`: the cartoon poof hides the body).
    * Times are the die track's (animation ms); `sq` and `alpha` persist through a hitstop like the other offsets.
    */
-  private death: { dir: 1 | -1; style: DeathStyle; landAt: number; lieMs: number; fadeMs: number; onLand?: () => void; landed: boolean; sinkDust: boolean; sq: number; alpha: number; cached: boolean; layered: boolean } | null = null;
+  private death: { dir: 1 | -1; style: DeathStyle; landAt: number; lieMs: number; fadeMs: number; onLand?: () => void; landed: boolean; sinkDust: boolean; sq: number; alpha: number; cached: boolean; layered: boolean; fall: FlyerFall | null; tip: boolean } | null = null;
+  /** Item 57 C11: a crashed wreck's tip about its nose (radians, world; about the feet, after the other rotations). */
+  private feetRot = 0;
   /** The game time of the frame being drawn (ms), for the fade's picture-or-layers choice. */
   private frameDt = 0;
   // Queue item 44 (`atlasAim.ts`): the shooter leans toward its target and its shot leaves the weapon as drawn
@@ -2472,17 +2487,26 @@ class AtlasUnitView implements UnitView {
    * once; the contact shadow stays under the body and fades with it. The x travel is the battle view's
    * (`setOffsetX`). The KO stars of the sheet's hand-off still pop; its poof, which hid the body, does not. Reduce
    * motion: no throw, no bounce, half the squash. `play('die')` keeps the old cartoon path.
+   *
+   * Item 57 C11: `fallLu` (a flyer's height above the ground it lands on) makes the death a crash: the craft keeps its
+   * place for a beat, then falls with gravity while its die clip noses it over (`fallShare` says how far it has
+   * dropped; the battle view moves the body down by it), pitches further nose-down as it gains speed, and lands on
+   * the ground with a hard squash and a rocking settle; `onLand` fires on the impact.
    */
-  dieWith(o: { dir: 1 | -1; tier: HitTier; heavy: boolean; lieMs: number; fadeMs: number; onLand?: () => void }): void {
+  dieWith(o: { dir: 1 | -1; tier: HitTier; heavy: boolean; lieMs: number; fadeMs: number; onLand?: () => void; fallLu?: number }): void {
     if (this.destroyed || this.dead) return;
     this.dmg.die();
     this.play('die');
     const tr = this.action;
     if (!this.dead || !tr) return;
-    const style = deathStyle(o.tier, o.heavy, this.mass(), this.reduceMotion);
+    const falls = o.fallLu !== undefined && Number.isFinite(o.fallLu) && o.fallLu > 0;
+    const fall = falls ? flyerFall(o.fallLu ?? 0, this.def.heightLu, this.reduceMotion) : null;
+    let style = deathStyle(o.tier, o.heavy, this.mass(), this.reduceMotion);
+    // a crash is no throw (the fall is its arc) and lands hard: a deeper squash, a short bounce
+    if (fall) style = { ...style, fling: false, liftLu: 0, speed: 1, bounceLu: this.reduceMotion ? 0 : CRASH_BOUNCE_LU, squash: CRASH_SQUASH * (this.reduceMotion ? 0.5 : 1) };
     const authored = tr.steps.reduce((a, b) => a + b, 0);
     tr.durationMs = Math.max(1, authored / style.speed);
-    const landAt = deathGroundMs(tr.steps, this.sheet.clips[tr.anim]?.groundAtMs) / style.speed;
+    const landAt = fall ? fall.delayMs + fall.ms : deathGroundMs(tr.steps, this.sheet.clips[tr.anim]?.groundAtMs) / style.speed;
     this.deathFx = this.deathFx.filter((f) => f.id === 'fx.ko_stars').map((f) => ({ ...f, atMs: f.atMs / style.speed }));
     this.hideAtMs = -1;
     this.death = {
@@ -2498,8 +2522,31 @@ class AtlasUnitView implements UnitView {
       alpha: 1,
       cached: false,
       layered: false,
+      fall,
+      tip: fall !== null && this.endsOnEnd(tr),
     };
     this.setGroundMarks(false);
+    // the craft's own contact shadow shows once it is on the ground (the battle view draws the one on the ground below)
+    if (fall && this.shadow) this.shadow.visible = false;
+  }
+
+  /** C11: does the die clip end with the craft standing on its nose (`standsOnEnd`, against its idle frame)? */
+  private endsOnEnd(die: Track): boolean {
+    const idle = this.sheet.animations[this.def.clips['idle']?.ref ?? 'idle'] ?? this.sheet.animations['idle'];
+    return standsOnEnd(textureBox(die.frames[die.frames.length - 1]), textureBox(idle?.[0]));
+  }
+
+  /**
+   * Item 57 C11 (duck-typed, the battle view): how far a crashing flyer has fallen, as a share of its height above the
+   * ground (0 in the air, 1 on the ground; 0 for any other death). On the view's animation clock, so the impact the
+   * battle view draws and the view's own landing beat happen on the same frame.
+   */
+  fallShare(): number {
+    const d = this.death;
+    const tr = this.action;
+    if (!d?.fall || !tr) return 0;
+    if (d.landed) return 1;
+    return fallShape((tr.t - d.fall.delayMs) / Math.max(1, d.fall.ms));
   }
 
   /** A4: the weighted death at track time `t`: lift and lean of a throw, the landing beat, then lie, sink and fade. */
@@ -2515,7 +2562,11 @@ class AtlasUnitView implements UnitView {
     d.sq = 0;
     if (t < d.landAt) {
       const u = d.landAt > 0 ? t / d.landAt : 1;
-      if (d.style.fling) {
+      if (d.fall) {
+        // C11: the nose drops further as the craft gains speed (on top of the die clip's nose-over)
+        const f = Math.max(0, Math.min(1, (t - d.fall.delayMs) / Math.max(1, d.fall.ms)));
+        rot = this.facing * CRASH_PITCH_RAD * f * f * (this.reduceMotion ? 0.5 : 1);
+      } else if (d.style.fling) {
         y = -d.style.liftLu * 4 * u * (1 - u);
         rot = d.dir * DEATH_THROW_TILT_RAD * Math.sin(u * Math.PI);
       }
@@ -2524,6 +2575,13 @@ class AtlasUnitView implements UnitView {
       const land = deathLanding(since);
       d.sq = land.squash * d.style.squash;
       y = -d.style.bounceLu * land.bounce;
+      if (d.fall) {
+        // C11: the wreck keeps the pitch it hit with and rocks to rest; one that came down standing on its nose tips over
+        // onto it (the tail falls back toward the ground), about its nose
+        rot = this.facing * (CRASH_PITCH_RAD * (this.reduceMotion ? 0.5 : 1) + (this.reduceMotion ? 0 : CRASH_ROCK_RAD * crashRock(since, this.def.heightLu)));
+        this.feetRot = d.tip ? -this.facing * CRASH_TIP_RAD * (this.reduceMotion ? 1 : crashTip(since)) : 0;
+        if (this.shadow && !this.shadow.visible) this.shadow.visible = true;
+      }
       const fade = deathFade(since, d.lieMs, d.fadeMs);
       d.alpha = fade.alpha;
       // the fading body is one picture, not see-through layers (legs, harness and team colour showed through each
@@ -3226,15 +3284,27 @@ class AtlasUnitView implements UnitView {
     const sin = Math.sin(r);
     // A1: the lunge compensation steps the whole figure back along its facing (feet and shadow with it)
     const comp = -this.facing * this.compLu;
-    this.body.rotation = r;
-    this.body.x = ox + this.lockShift + comp + (cx - (cx * cos - cy * sin));
-    this.body.y = this.offY + this.airY + (cy - (cx * sin + cy * cos));
+    // C11: a crashed wreck's tip turns the whole posed body once more, about its feet (its nose in the ground)
+    let px = cx - (cx * cos - cy * sin);
+    let py = cy - (cx * sin + cy * cos);
+    const f = this.feetRot;
+    if (f !== 0) {
+      const fc = Math.cos(f);
+      const fs = Math.sin(f);
+      const qx = px * fc - py * fs;
+      py = px * fs + py * fc;
+      px = qx;
+    }
+    this.body.rotation = r + f;
+    this.body.x = ox + this.lockShift + comp + px;
+    this.body.y = this.offY + this.airY + py;
     const turn = this.turnT >= 0 ? turnScale(this.turnT) : 1;
     this.body.scale.set(this.k * this.facing * sx * this.pop * turn, this.k * sy * this.pop);
     if (this.shadow) {
       this.shadow.x = this.lockShift + comp;
-      // the contact shadow stays on the ground under a lifted body, smaller and lighter
-      if (!hovers(this.gait)) {
+      // the contact shadow stays on the ground under a lifted body, smaller and lighter (a crashed flyer's under its
+      // wreck, fading with it)
+      if (!hovers(this.gait) || this.death?.fall) {
         const s = 1 - Math.min(0.45, Math.max(0, -this.airY) / 50);
         const fade = this.death?.alpha ?? 1;
         // only when the lift or the fade moved (every frame for every unit otherwise)

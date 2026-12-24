@@ -432,6 +432,84 @@ export function deathFade(since: number, lieMs: number, fadeMs: number): { alpha
   return { alpha: 1 - f * f * (3 - 2 * f), sink: f };
 }
 
+// ---------------------------------------------------------------------------------------------
+// Item 57 C11: a dead flyer falls to the ground
+
+/**
+ * The fall of a dead flyer from its altitude (`fallLu` above the ground it lands on): a short beat in the air while
+ * the blow lands (`delayMs`, longer for a big craft), then the drop (`ms`). The time grows with the square root of
+ * the height (gravity) and with the craft's size, so a drone drops like a stone and a mothership or a balloon sinks
+ * for most of a second. The motion audit asks for about 400-600 ms on a fighter and slower falls on the big craft.
+ * Reduce motion keeps the fall (the body must reach the ground) but drops the beat.
+ */
+export interface FlyerFall {
+  delayMs: number;
+  ms: number;
+}
+
+/** The altitude the fall's timing is tuned for (render `AIR_ALTITUDE_LU`). */
+export const FALL_REF_LU = 118;
+
+export function flyerFall(fallLu: number, heightLu: number, reduce: boolean): FlyerFall {
+  const h = Math.max(0, Number.isFinite(fallLu) ? fallLu : 0);
+  const size = Math.max(20, Math.min(220, Number.isFinite(heightLu) ? heightLu : 60));
+  const ms = (430 + 2.4 * size) * Math.sqrt(h / FALL_REF_LU);
+  return { delayMs: reduce ? 0 : 60 + 0.45 * size, ms: Math.max(h > 0 ? 160 : 0, ms) };
+}
+
+/**
+ * The fall's drop at progress `u` (0..1 of `ms`), as a share of the height: a projectile thrown slightly up by the
+ * blow (`FALL_KICK`: it rises about 1% of the height for the first tenth), then gravity, so it starts slow and
+ * finishes fast (the speed at impact is about 2.2x the mean).
+ */
+export const FALL_KICK = 0.18;
+export function fallShape(u: number): number {
+  if (!(u > 0)) return 0;
+  if (u >= 1) return 1;
+  return u * ((1 + FALL_KICK) * u - FALL_KICK);
+}
+
+/**
+ * The crash's settle after the impact (radians, a share of `CRASH_ROCK_RAD` either way): the wreck rocks forward and
+ * back about its middle and comes to rest, heavier craft slower and less.
+ */
+export const CRASH_ROCK_RAD = (9 * Math.PI) / 180;
+export function crashRock(since: number, heightLu: number): number {
+  if (!(since > 0)) return 0;
+  const big = Math.max(0, Math.min(1, (heightLu - 50) / 120));
+  const period = 260 + 220 * big;
+  const tau = 170 + 140 * big;
+  if (since > tau * 6) return 0;
+  return (1 - 0.5 * big) * Math.exp(-since / tau) * Math.sin((since / period) * Math.PI * 2);
+}
+
+/**
+ * Does a crashed craft's last die frame stand on end? Some D8 clips end with the craft nose-down and upright, which on
+ * the ground reads as a plane balanced on its nose; such a wreck tips over onto its nose instead (`crashTip`). True when
+ * the last frame is clearly taller for its width than the craft at rest (`rest`, its idle frame).
+ */
+export function standsOnEnd(end: FrameBox | null, rest: FrameBox | null): boolean {
+  if (!end || !rest) return false;
+  const aspect = (b: FrameBox): number => (b.y1 - b.y0) / Math.max(1e-6, b.x1 - b.x0);
+  return aspect(end) > 1.15 && aspect(end) > aspect(rest) * 1.6;
+}
+
+/**
+ * A wreck standing on end tips over about its nose after the impact (a share of `CRASH_TIP_RAD`, 0..about 1.06): the
+ * tail falls under gravity for `CRASH_TIP_MS`, overshoots a little and settles.
+ */
+export const CRASH_TIP_RAD = (42 * Math.PI) / 180;
+export const CRASH_TIP_MS = 230;
+export function crashTip(since: number): number {
+  if (!(since > 0)) return 0;
+  if (since < CRASH_TIP_MS) {
+    const u = since / CRASH_TIP_MS;
+    return u * u;
+  }
+  const v = since - CRASH_TIP_MS;
+  return 1 + 0.08 * Math.exp(-v / 90) * Math.sin((v / 200) * Math.PI * 2);
+}
+
 function smoothstep01(x: number): number {
   const t = Math.max(0, Math.min(1, x));
   return t * t * (3 - 2 * t);

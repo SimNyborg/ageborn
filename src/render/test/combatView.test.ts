@@ -27,7 +27,8 @@ interface Spy {
   reacts: { tier: HitTier; dir: 1 | -1 }[];
   lifts: { ms: number; liftLu: number; kind: string; tumble: boolean }[];
   lands: (() => void)[];
-  deaths: { dir: 1 | -1; tier: HitTier; heavy: boolean; lieMs: number; fadeMs: number; onLand?: () => void }[];
+  deaths: { dir: 1 | -1; tier: HitTier; heavy: boolean; lieMs: number; fadeMs: number; onLand?: () => void; fallLu?: number }[];
+  fall: number;
   marks: boolean[];
   finished: boolean;
 }
@@ -40,7 +41,7 @@ class CombatArt extends FakeArtProvider {
   }
   override createUnit(o: Parameters<FakeArtProvider['createUnit']>[0]): FakeUnit {
     const v = super.createUnit(o) as FakeUnit & Spy & CombatView & { setGroundMarks?(on: boolean): void };
-    Object.assign(v, { offsets: [], comps: [], reacts: [], lifts: [], lands: [], deaths: [], marks: [], finished: false });
+    Object.assign(v, { offsets: [], comps: [], reacts: [], lifts: [], lands: [], deaths: [], marks: [], finished: false, fall: 0 });
     if (this.hooks) {
       v.reach = () => CLUB;
       v.setOffsetX = (lu: number) => void v.offsets.push(lu);
@@ -51,6 +52,7 @@ class CombatArt extends FakeArtProvider {
         if (a.onLand) v.lands.push(a.onLand);
       };
       v.dieWith = (d) => void v.deaths.push(d);
+      (v as unknown as { fallShare(): number }).fallShare = () => v.fall;
       v.setGroundMarks = (on: boolean) => void v.marks.push(on);
     }
     this.views.push(v);
@@ -81,6 +83,7 @@ function withCards(config: MatchConfig): MatchConfig {
   const extra: Record<string, UnitDef> = {
     sabertooth: { ...bonker, id: 'sabertooth', group: 'epic', size: 'medium', abilities: [{ kind: 'pounce', searchRange: 150, cooldownMs: 10000, leapMs: 500, firstBiteBp: 20000 }] },
     matriarch: { ...bonker, id: 'matriarch', group: 'legendary', rarity: 'legendary', size: 'huge' },
+    gull: { ...bonker, id: 'gull', group: 'epic', size: 'medium', tags: [...(bonker.tags ?? []), 'air'] },
   };
   return { ...config, content: { ...config.content, units: { ...units, ...extra } } };
 }
@@ -317,6 +320,44 @@ describe('A4 deaths with weight', () => {
     vb.finished = true;
     s.view.render(1, 1000 / 60);
     expect(vb.destroyed).toBe(true);
+  });
+});
+
+describe('item 57 C11: a dead flyer falls and crashes', () => {
+  it('hands its height to dieWith, follows the view\'s fall to the road, crashes there and then sorts among the ground units', () => {
+    const s = setup();
+    const gull = unitState(3, 0, 'gull', 480, { air: true });
+    const foot = unitState(4, 0, 'bonker', 300);
+    s.state.units.push(gull, foot);
+    for (let i = 0; i < 20; i++) s.view.render(1, 1000 / 60);
+    const vg = s.art.views[0]!;
+    const vf = s.art.views[1]!;
+    const y0 = vg.lastPose?.y ?? 0;
+    expect(y0).toBeLessThan(-100);
+    expect(vg.root.zIndex).toBeGreaterThan(vf.root.zIndex);
+    gull.hp = 0;
+    gull.mode = 'dying';
+    s.view.onEvents([{ e: 'died', tick: 10, id: 3, side: 0, card: 'gull', killerId: null, killerCard: null, killerKind: 'turret', killerSide: 1, bountyGold: 0, bountyXp: 0, x: 480_000 } as unknown as SimEvent]);
+    expect(vg.deaths).toHaveLength(1);
+    const fallLu = vg.deaths[0]?.fallLu ?? 0;
+    // it lands on a road row within 8 lu of the middle
+    expect(fallLu).toBeGreaterThan(-y0 - 9);
+    expect(fallLu).toBeLessThan(-y0 + 9);
+    // the body follows the view's own fall share
+    s.view.render(1, 1000 / 60);
+    expect(vg.lastPose?.y).toBeCloseTo(y0, 6);
+    vg.fall = 0.5;
+    s.view.render(1, 1000 / 60);
+    expect(vg.lastPose?.y).toBeCloseTo(y0 + fallLu / 2, 6);
+    // still in front of the ground units while it falls
+    expect(vg.root.zIndex).toBeGreaterThan(vf.root.zIndex);
+    vg.fall = 1;
+    vg.deaths[0]?.onLand?.();
+    s.view.render(1, 1000 / 60);
+    expect(vg.lastPose?.y).toBeCloseTo(y0 + fallLu, 6);
+    // the crash beat: a thud, and the wreck now lies among the ground units
+    expect(s.audio.played()).toContain('explosion_s');
+    expect(vg.root.zIndex).toBeLessThan(10_000_000);
   });
 });
 
