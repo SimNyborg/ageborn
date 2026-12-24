@@ -95,3 +95,9 @@
   - items 53/54: reconnect ElevenLabs, and the credits;
   - items 51/52;
   - the world HD tier.
+
+## Owner decisions 2026-12-24 (evening)
+- **Item 55, P3 (levels you can see): yes.** Owner: "Godt med opgradering man kan se på tropperne" (good with upgrades you can see on the troops). Design pass first (DESIGN-P3: `docs/design-history/p3-levels-you-can-see.md`); building starts after signatures drop 1 ships. P1 (fewer capsules) and P4 (music per age) are still open.
+- **Item 15 (merge Future and Cosmic): yes.** Owner: "ja de skal lægges sammen". Design pass first (DESIGN-15: `docs/design-history/item15-merge-future-cosmic.md`), with a shortlist for the freed age slot for the owner to pick.
+- **Item 41 (public leaderboard): it must be built and ready for the public release.** Owner: "den skal også implementeres, så den er klar til udgivelsen". Design pass first (DESIGN-41), on the existing plan: server-verified results (the server re-simulates each replay, `docs/online-spike.md`, Cloudflare's free plan); what it ranks before real online play is the open design question (today's Ranked opponents are simulated, and A16.28 keeps AI matches off an online rating).
+- **Item 6 (translations): wait, and at the end offer every major language, not only Danish.** Owner: "vent med oversættelsen. Til sidst skal det være muligt at vælge alle større sprog". Keep every string in i18n; later work must plan for text expansion, non-Latin scripts (fonts) and right-to-left layouts.
