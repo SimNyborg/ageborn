@@ -5,6 +5,10 @@ Worktree `S/wt-sig-gates`, branch `sig-gates` (from `main-ipy06f` c05a3fd). Brie
 
 ## Status (kept current; newest first)
 
+- 2026-12-24 ~10:40 UTC: **the release-size table, run 1** (below): the five cloud machines' shards of `main-ipy06f`
+  8b1e041 (`gates-rel-1` to `-5`), merged with the README's commands on 8b1e041 plus f1-gates' gate tool (the
+  decision-4 reading); the missing-batch check printed nothing (65 batches with the bench); the held line ball's
+  release rows from 459fd75 (same content, 01fd449e) beside them. The table: `reports/rel1/reports/sig1-release/gates.md`.
 - 2026-12-24 ~09:15 UTC: **the held line ball at release size** (on `main-ipy06f` 459fd75, round 8c; tier VII, 400
   matches a row, the line ball's control `formation_ball` alongside). GATES-2's `line_ball` was in neither drop 1's G5
   list nor the live B12 list. Before drop 2 no card has the `line` role, so on both contents it fields the baseline,
@@ -192,7 +196,33 @@ the gate table in `S/sig-gates/dry/gates/gates.md`). Readings worth a look once 
 - **War Hound:** hidden, no matrix row: its G2 rows are reported, not judged (CONTENT's question 2); the
   signatures-per-age check counts collectable cards only (Bronze 21 with the Legion, Medieval 20).
 
-## Gate table
+## Release-size gate table, run 1 (2026-12-24, `main-ipy06f` 8b1e041)
+
+Drop content `01fd449e`, matrix `sig1-8c84e76a` (fresh), five dedicated 4-core machines (one shard each, 4
+workers), 2,000 matches a G1 row and probe (±3, the CI within ±6), 400 a proxy row (Short, Standard and Full for
+G5), 1,000 pairs a G6 row, the Legion's rows left out (held back, its own job). The whole table with every row:
+`reports/rel1/reports/sig1-release/gates.md` (force-added); the batch reports stay on `gates-rel-1` to `-5`.
+
+| Gate | Verdict | The rows that fail, and the numbers that matter |
+|---|---|---|
+| G1 (2,000, the lead's rule) | FAIL, 18 of 22 (the Legion pending, held back) | Kennel Master +5.0 [3.0, 7.0] (live -2.1; drop − live +7.0); Hunting Wolves -16.9 (live -11.0; -5.9); Brigand +3.9 (live -0.6; +4.5); Flailman +4.7 (live -9.6; +14.3). Passing against their live rows: Ursa Paladin +25.8 (+26.4 live), Bolas Thrower +8.1 (+6.1 live) |
+| G1P (probes) | FAIL, 2 of 5 | Pelt Rager for the Bonker drop − live +7.0 [4.1, 9.8]; Yeoman Archer for the Longbowman +4.5 [1.5, 7.5]; Squire Pair for the Footman -3.6 [-6.4, -0.8]. Pass: the Greatsword Knight for the Destrier +0.5 [-2.4, 3.4] (the Destrier is fixed), today's Shield Bearer for the Hoplite +1.8 |
+| G2 | FAIL, 160 of 162 (1 not judged: the War Hound, a summon) | Spear Hunter vs Mammoth Matriarch 27.7%; Boulder Hurler vs Mammoth Matriarch 44.9% (front scenario 38.2%) |
+| G3 | FAIL, 49 of 61 | the cheap Infantry Commons (Bonker, Torch Runner, Pelt Rager, Hoplite, Thracian Raider, Footman, Flailman) answered only by dearer cards; Mammoth Matriarch none; Bronze Colossus, Wooden Horse, Kennel Master, Siege Belfry one each |
+| G4 | FAIL, 30 of 393 pairs ≥ 0.92 | Bonker and Pelt Rager 0.995, Footman and Flailman 0.994, Tuskback and Woolly Rhino 0.991, War Chariot and War Elephant 0.989, Longbowman and Crossbowman 0.988 ... |
+| SIG | PASS | 20 / 21 / 20 families |
+| G5 | FAIL, 20 of 24 | `siege_turtle` 0% in all three formats (turtle band 35-45%; the live turtles are at 0% too); `cover_ball` Short 40.3% against 37.5% on the live rules, +2.8 (slack +2; CIs ±5). Pass: `cover_ball` Standard 49.3% (+1.5 on the live rules) and Full 52.3% (-0.5), both over 45% alone; `raider_rush` 1.8%, `formation_ball` 17.0/2.5/6.3%, `mono_momentum` and `mono_hardened` ≤ 0.5%; Bells ≤ 1% |
+| LEG | PASS, 9 of 9 | Hoplite vs Legion 56.0% |
+| G6 member rows | FAIL, 1 of 13 (the testudo left out) | only the Pikeman's Phalanx +3.6 [1.7, 5.5] passes. Shield Wall: Hide Shield +1.0, Shield Bearer -3.0, Footman +1.6; Phalanx: Spear Hunter +0.5, Phalangite -0.2; Wedge: Tuskback +0.5, War Chariot +0.5, Destrier -0.2; Pack: Hunting Wolves 0.0, Kennel Master +1.2, forced rows Sabertooth -0.1 and Beast Caller +0.2 |
+| G6 breakers | FAIL, 15 of 22 | the leaper and the shove do not cut the Phalanx (Stone: Sabertooth 7.0, Bonker 0.5 against 2.2; Bronze: Amazon Rider 1.4, Hoplite 1.0 against 0.0); the Pikeman's brace and the Longbowman's slow the Medieval Wedge (5.3 and 1.6 against -0.5); the Cave Bear's daze the Stone Pack (2.1, cut 2.3) |
+| G7 | FAIL, 218 pass, 13 fail | the held balls (decision 4): `flag_ball` Short 37.8% against 19.8% live (+18.0), Standard 18.0% against 8.8% (+9.2); `shield_ball` Short 40.0% against 31.3% (+8.7); `line_ball` Short 50.5% against 17.8% (+32.7, over 45%), Standard 14.8% against 8.8% (+6.0). Pass: `shield_ball` Standard 36.3% (-2.7), `longrange_ball` 35.8% (+1.8) and 42.3% (+0.8). Drop only, besides: first-mover 46.1% Full and 44.9% Standard (live 52.5%, 50.5%), Full War median 13:42 (live 14:17), casts per age stay 1.0 in Full and Short (live 2.0), the A2.14 duels Spear Hunter vs Woolly Rhino 86.7%, Phalangite vs War Elephant 86.3%, Pikeman vs Destrier 85.8% (65-85) |
+| G8 | PASS | mono Heavy 0-5% per age; Heavy beats Infantry 6 of 6; Heavy share 27.9% (Short), 30.4% (Standard) |
+| G9 | PASS | per unit-tick +3.7%; 728 ms on the drop, 789 ms with the Legion (≤ 850); raw +18.0% |
+| G10 | pending | SIG-VIEW's captures and the owner's video |
+| WP (reported) | the early War Path levels are harder on drop content | Bronze l03 (Moss, tier I) 24.4% against 48.4% live (-24.0 [-30.4, -17.6]); Medieval l03 (Moss, tier II) 26.6% against 46.0% (-19.4); Medieval l02 (Ledger) 77.0% against 88.9% (-11.9); Bronze l01, l02 and Medieval l01 within 3 points |
+| RAID (reported) | | raids > 30% of the loser's base damage: 7.5% (tier II), 3.3% (III), 2.2% (IV); War Path 5.0% (Stone), 3.5% (Bronze) |
+
+## Smoke gate table (2026-12-22, `main-ipy06f` e00c89b)
 
 The full table at smoke size on **`main-ipy06f` e00c89b** (the lead's T: drop 1 tuned on its own matrix
 `sig1-4896cdb9`, the stagger-only shove; SIG-AI's job 3; my 0de537a), drop content `8f3e9d68`, live `7261ed9b`,
