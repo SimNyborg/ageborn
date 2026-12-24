@@ -1163,6 +1163,33 @@ def vg_far(st, P):
     for i in range(7):                                   # a few spruces on the rims' upper ledges
         x = rnd.choice((rnd.uniform(222, 300), rnd.uniform(626, 704)))
         _vg_spruce(spr, gt, x, 300, _vg_vtop(x) - 3, rnd.uniform(16, 26), 620 + i)
+    # (item 56 review round 3 nit 2: with the tower and spruces moved out, the slope right of the gorge was an empty
+    # green plane) a pasture: a dry-stone wall running down the slope with a gate gap, and a few cattle grazing by it;
+    # all low, none reaching the viaduct (own stream)
+    rp = random.Random(5631)
+    gwl = pt.g(0x857F74, outline=0.4)
+    wall = [(770 + 30 * i, 334 - 9 * i - 6 * math.sin(i * 0.7)) for i in range(15)]
+    for run in (wall[:7], wall[7:]):                      # one continuous wall each side of the gate gap
+        path, rad = [], []
+        for (ax, ay), (bx, by) in zip(run, run[1:]):
+            for j in range(6):
+                t_ = j / 6
+                x_, y_ = ax + (bx - ax) * t_, ay + (by - ay) * t_
+                path.append((x_, y_, _vg_near(x_, y_) + 1.2))
+                rad.append(2.5 + 0.35 * math.sin(len(path) * 0.9) + 0.25 * math.sin(len(path) * 2.3) + rp.uniform(-0.2, 0.2))
+        x_, y_ = run[-1]
+        path.append((x_, y_, _vg_near(x_, y_) + 1.2))
+        rad.append(2.6)
+        kit.sweep(gwl, path, rad, squash=1.0, segs=6)
+    gcw, gcw2, gcw3 = pt.g(0x6A4A36, outline=0.3), pt.g(0xE6E0D4, outline=0.3), pt.g(0x2E2A28, outline=0.3)
+    for k, (cx_, cy_) in enumerate(((860, 288), (884, 292), (918, 276), (1010, 262), (1032, 270))):
+        cz_ = _vg_near(cx_, cy_)
+        g_ = (gcw, gcw2, gcw3, gcw, gcw2)[k]
+        fl = 1 if k % 2 else -1
+        g_.blob((cx_, cy_, cz_ + 3.0), (4.4, 2.0, 2.0), p=2.2, cuts=1)                         # the body
+        g_.blob((cx_ + fl * 4.8, cy_, cz_ + (1.6 if k % 3 else 3.4)), (1.6, 1.1, 1.2), p=2.0, cuts=1)  # the head, grazing or up
+        for lx in (-2.8, 2.6):
+            gcw3.capsule((cx_ + lx, cy_ - 0.8, cz_ + 1.6), (cx_ + lx, cy_ - 0.8, cz_ - 0.4), 0.45)
     # the track bed along the line, from the tunnel over the viaduct and on to the right
     tx = VG_TUNNEL_X
     gtr = pt.g(VG["iron_dk"], outline=0.0, highlight=False)
@@ -1230,12 +1257,31 @@ def _vg_snow(arr, depth, normals):
     return out
 
 
+def _vg_gorge_walls(arr, depth):
+    """(item 56 review round 3 nit 1: a pale glass-like band beside the right rim) The near ground sheet drops into the
+    gorge along its plan's edge, and that drop showed behind the rims as a pale turf wall. It is the gorge's side wall:
+    painted as the rims' rock, in beds of two tones, opaque, so the rim meets the slope cleanly."""
+    import numpy as np
+    X, Y, Z, cov = depth[..., 0], depth[..., 1], depth[..., 2], depth[..., 3]
+    xr = np.where(Y >= 342, 690.0 - (Y - 342) * 132 / 206, np.where(Y >= 306, 728.0 - (Y - 306) * 38 / 36, 728.0))
+    xl = np.where(Y >= 342, 236.0 + (Y - 342) * 150 / 206, np.where(Y >= 306, 198.0 + (Y - 306) * 38 / 36, 198.0))
+    e = np.minimum(np.abs(X - xr), np.abs(X - xl))
+    wall = (cov > 0.5) & (Y > 300) & (Y < 620) & (e < 10.0) & (Z < VG_DECK["z"] - 14.0)
+    bed = (np.floor((Z + 0.35 * X) / 11.0) % 2) > 0
+    k = 1.0 if arr.max() > 1.5 else 1.0 / 255.0         # (the strip's own scale)
+    rock = np.where(bed[..., None], np.array([0x58, 0x52, 0x4A], np.float32) * k, np.array([0x4A, 0x45, 0x40], np.float32) * k)
+    out = arr.copy()
+    out[..., :3] = np.where(wall[..., None], rock, arr[..., :3])
+    return out
+
+
 def vg_far_paint(arr, f, depth, normals):
     """(item 56 review round 1 #5) The light on the ground plan: the viaduct, the gorge's rims and the portal in a
     sunlit patch, cloud shadows on the valley's left slope and on the right-hand hills; the forms and the rock lit from
     the upper left."""
     from world.scenes import skypaint as sp
     arr = _vg_snow(arr, depth, normals)
+    arr = _vg_gorge_walls(arr, depth)
     arr = sp.sun_shade(arr, normals, kl=0.14, ks=0.28)
     return sp.ground_light(arr, f, shadows=[(120, 720, 420, 220), (1240, 470, 440, 160), (900, 980, 300, 160)],
                            lights=[(450, 348, 600, 34), (560, 760, 200, 160)], top=260, bottom=1300, shade=0x2C3A34, sun=0xFFF2D8,

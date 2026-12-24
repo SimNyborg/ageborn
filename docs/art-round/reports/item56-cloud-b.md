@@ -295,6 +295,7 @@ screens. The stones are still rounded rectangles at close range (crisper than be
 | 2 | Castle Hills (`medieval.classic`) | Art: item 56, Castle Hills: REVIEW round 2 fixes |
 | 2 (PASS, nits) | Harbour Town (`medieval.harbour_town`) | Art: item 56, Harbour Town: review round 2 nits |
 | 2 (PASS, nits) | Zeppelin Docks (`industrial.zeppelin_docks`) | Art: item 56, Zeppelin Docks: review round 2 nits |
+| 3 (PASS, nits) | Viaduct Gorge (`industrial.viaduct_gorge`) | Art: item 56, Viaduct Gorge: review round 3 nits |
 
 ### Castle Hills, REVIEW round 1 and 1b
 
@@ -564,3 +565,20 @@ Total 104.0 KB of 110 KB; the fit guard passes.
   with it), so it reads as weather passing over.
 
 Total 89.8 KB of 110 KB; the fit guard passes.
+
+### Viaduct Gorge, review round 3 nits (PASS)
+
+1. **The glass-like band beside the right rim (fold in before the merge).** It was the near ground sheet's drop into
+   the gorge: the sheet ends at the gorge's plan, and its inner wall showed behind the rims as a pale, lit turf face.
+   That wall is the gorge's side, so `_vg_gorge_walls` (in `vg_far_paint`, before the light) paints it as the rims'
+   rock, opaque, in beds of two tones that dip like the rims'. The rim now meets the slope in rock, and the gorge's
+   sides seen through the arches are rock too.
+2. **The empty slope right of the viaduct.** A dry-stone wall runs down the slope there in two lengths with a gate gap,
+   and five cattle (brown, white, black, some grazing, some with their heads up) stand by it. All of it stays low and
+   right of the gorge, clear of the viaduct. I tried a cart track and a painted hay meadow as well; at the far strip's
+   scale the track read as a fallen pole and the meadow's edge as a ruled block, so both came out.
+3. **Not done:** the grid steps between the head peak's two rock tones, and the rims' block widths. Both come from
+   draws that the spruces, marks and fit-guard placings after them depend on; changing them now would move what round 2
+   settled. They remain open for a later pass.
+
+Total 108.7 KB of 110 KB (far 37.2 KB of 38); the fit guard passes.
