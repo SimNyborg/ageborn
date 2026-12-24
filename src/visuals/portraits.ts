@@ -9,6 +9,7 @@ import { ICON_ZONES } from './parts/icons';
 import { drawPowerVignette, powerVignette } from './parts/powerVignettes';
 import { getPart } from './parts/registry';
 import { AGE_PALETTES, BACKDROP_PALETTES, darken, lighten, mix, toCss } from './palette';
+import { portraitCanvas } from './portraitCanvas';
 import { CanvasTarget } from './targets';
 import type { PuppetDef } from './types';
 
@@ -114,13 +115,11 @@ export function drawPortrait(ctx: Ctx, o: PortraitOptions): void {
 
 export function renderPortrait(o: PortraitOptions): string {
   if (typeof document === 'undefined') return '';
-  const c = document.createElement('canvas');
-  c.width = o.size;
-  c.height = o.size;
-  const ctx = c.getContext('2d');
-  if (!ctx) return '';
-  drawPortrait(ctx, o);
-  return c.toDataURL('image/png');
+  // a list's previews (a power's vignette) share the page's scratch canvas (`portraitCanvas.ts`)
+  const drawn = portraitCanvas('main', o.size);
+  if (!drawn) return '';
+  drawPortrait(drawn.ctx, o);
+  return drawn.canvas.toDataURL('image/png');
 }
 
 /** The age plate behind a portrait (shared by the sheet-art portraits in `adapters/atlasPortrait.ts`). */

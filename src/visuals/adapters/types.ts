@@ -62,6 +62,11 @@ export interface PortraitRequest {
   plate: boolean;
   /** Colourblind preset for the team areas (A11). */
   teamPreset: TeamPreset;
+  /**
+   * A long list's preview: drawn from the preview sheets where the card has a cell (`portraitPreview.ts`); a tier
+   * without them draws the portrait as usual.
+   */
+  preview?: boolean;
 }
 
 /** What the provider is about to create (adapters may support only some, e.g. atlas units). */

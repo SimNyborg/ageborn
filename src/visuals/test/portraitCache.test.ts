@@ -107,10 +107,18 @@ describe('PortraitCache', () => {
     old.resolve(url(4000));
     await settle();
     expect(c.stats()).toMatchObject({ entries: 1, bytes: 1000 });
-    // a failed draw holds nothing
-    c.set('b', Promise.reject(new Error('no art')));
+  });
+
+  it('keeps no failed portrait (an empty URL, a rejection), so the next ask draws again; a strip without one stays', async () => {
+    const c = new PortraitCache(10_000);
+    c.set('empty', Promise.resolve(''));
+    c.set('threw', Promise.reject(new Error('no art')));
+    c.set('strip|none', Promise.resolve(''), { keep: true });
+    // still drawing: a second ask joins it
+    expect(c.has('empty')).toBe(true);
     await settle();
-    expect(c.stats()).toMatchObject({ entries: 2, bytes: 1000 });
+    expect(held(c, ['empty', 'threw', 'strip|none'])).toEqual(['strip|none']);
+    expect(c.stats()).toMatchObject({ entries: 0, bytes: 0, failed: 2, kept: { entries: 1, bytes: 0 } });
   });
 
   it('the bound is lower on WebKit, whose tabs plan with 200 MB', () => {
@@ -174,6 +182,22 @@ describe("the provider's portraits", () => {
     // strips stay
     await art.portrait({ card: 'strip:idle:footman', size: 160 });
     expect(art.dropPortrait({ card: 'strip:idle:footman', size: 160 })).toBe(false);
+  });
+
+  it('draw a failed portrait again on the next ask (REVIEW: failures were cached as an empty URL)', async () => {
+    const art = createArtProvider({ warn: () => {}, dpr: 1 });
+    const draw = vi.fn<() => Promise<string>>().mockResolvedValueOnce('').mockResolvedValue(url(1000));
+    vi.spyOn(art.atlas, 'portrait').mockImplementation(draw);
+    vi.spyOn(art.procedural, 'portrait').mockImplementation(draw);
+    expect(await art.portrait({ card: 'bonker', size: 64 })).toBe('');
+    await settle();
+    const again = art.portrait({ card: 'bonker', size: 64 });
+    expect(await again).toBe(url(1000));
+    await settle();
+    expect(draw).toHaveBeenCalledTimes(2);
+    // drawn, it is kept
+    expect(art.portrait({ card: 'bonker', size: 64 })).toBe(again);
+    expect(art.portraitStats()).toMatchObject({ entries: 1, failed: 1 });
   });
 
   it('take the lower bound on WebKit', () => {
