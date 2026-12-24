@@ -19,6 +19,14 @@ re-dealt faces and Q5 stills, drop 2's sim and VIEW-2's tells). Scratch `S/d2-ar
 - 22:50 UTC: the coordinator: a shot aimed up at a flyer must kneel too (aimed `kneel_shot` variants, `kneel_shot` in
   the aimed bases), after the five Gunpowder clips are judged at game scale and only within the byte budget, with
   the bytes it costs reported. Industrial still waits for the coordinator's go.
+- 23:15 UTC: the coordinator: go for Industrial once Gunpowder's five clips are judged (REVIEW job 10 passed FACES'
+  Industrial faces). Blender now runs at nice 10.
+- 23:46 UTC: the Fusilier and the Toy Soldier installed and committed (d174979; the skin's pixel-check exception
+  below). The five Gunpowder clips judged at phone size on the sigfx page (section "Game scale").
+- 00:05 UTC: the aimed kneeling shots measured the level kneel's drawn musket at -12 degrees (the lean tipped it down,
+  so the shot left 20 degrees off its musket): the kneeling aim raised to about level (-0.7 drawn, as attack B), the
+  head along it; the aimed kneeling shots (45 and 70) keep their cloud up where the shot left. Re-rendering the
+  Fusilier and the Toy Soldier with both.
 
 ## Survey (2026-12-23, orch-check b1349a3)
 
@@ -82,3 +90,36 @@ The `atlas.ts` hunks, all on the visuals side:
   the Square braces in again after each of its shots. The kneeling shot does not re-lock the kneel (it ends kneeling).
   Drop 1's stances keep their behaviour (they are not in the set).
 - `show()`: a kneeling shot that ends after the line broke dissolves back to the guard, as every pose swap does.
+
+## Game scale (`?dev=1&sig=2`)
+
+Judged on the sigfx page (the real art and battle view on drop 2's content) at 844 x 390 and 1280 x 720, DPR 2: the
+scripted scenes `firingLine`, `square` and `backstep`, and two real-sim scenes added to the page's `REAL_SCENES` at
+runtime by the capture script (`S/d2-art/judge.mjs`; nothing in the repository changes): `r.art2line`, four Fusiliers,
+a Voltigeur squad and a Wall Gunner against Highlanders and a Corsair on `w1.gunpowder`, and `r.art2square`, four
+Fusiliers against two charging Cuirassiers. Full frames at the beats and frame runs (every other 60 fps frame) cropped
+around the unit, in `S/d2-art/judge/`.
+
+- **Firing Line.** The real sim forms the line while its members shoot; the front member kneels in (the 110 ms pose
+  dissolve over the drop, then the land) and holds its aim, its shots stay on the knee, and the hits it takes in the
+  melee never stand it up. When the front member dies the next one kneels (`unformed` [1], then [2], [3]). In a
+  crowded line the kneel reads as the front soldier a head lower with its musket level under the others', with the
+  Firing Line pip over the group.
+- **Square.** Four Fusiliers brace in with dust and hold a low lunge, the bayonets a row of diagonals at the charging
+  horse: a hedge of bayonets, unlike the port-arms guard (the musket high and steep) and the sloped walk. A Firing
+  Line that turns into a Square changes pose with the usual dissolve.
+- **Backstep.** `hop_back` over the view's leap: the spring, the tuck in the air, the landing crouch, the Bonker left
+  behind.
+- **Cuirassier `charge`.** The sabre levelled at the point and the gallop read beside the walk (sword upright, trot),
+  with the charge pip and VIEW's trail; unchanged.
+- **Wall Gunner `aim`.** The wall gun levelled on its rest, as the attack's held aim; unchanged. Nothing in the view
+  plays `aim` yet (the aimed shot is the attack's held wind-up with the reticle and the pip).
+
+## Installs and proofs (against b1349a3)
+
+Every install is followed by `S/d2-art/tools/keep_palette.py b1349a3 <age>/<slug> --redo <clips>` (the extras PNG
+rewritten on the shipped palette: every shipped frame gets its shipped indices back, the new frames their nearest
+colour) and proved with `S/d2-art/tools/same_frames.py` (the core sheets byte for byte; every shipped extras frame
+pixel for pixel with its size, anchor and clip meta) and `S/d2-art/tools/damage_diff.py` (the damage bundle only gains
+rows). `--redo` names the clips this job re-authors (their frames may change; every other one may not). These are
+drop 1's tools (`S/sig-art/tools/`) with that one option added.

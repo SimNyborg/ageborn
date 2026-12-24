@@ -388,16 +388,30 @@ def _kneel(k):
 STANCE_MS = [90, 110, 240, 200, 240, 200]
 #            kneel  (grip x, z, deg)      lean  head  head x  body x  body z  q
 KNEEL_IN = [(0.62, (5.6, 27.5, 22.0), -6, -4, 0.4, 0.4, 0.0, -0.07),     # the drop
-            (1.0, (5.0, 31.2, 5.0), -10, -8, 1.0, 0.8, -0.8, -0.06)]    # the knee lands (a touch low)
-AIM_HOLD = [(1.0, (5.0, 32.0, 1.0), -11.0, -11.0, 1.4, 1.0, 0.0, -0.04),    # breathed out (the shot starts here)
-            (1.0, (5.0, 32.45, 1.4), -10.4, -10.5, 1.4, 1.0, 0.45, -0.02),
-            (1.0, (5.0, 32.9, 1.8), -9.8, -10.0, 1.4, 1.0, 0.9, 0.0)]      # breathed in
+            (1.0, (5.0, 31.2, 10.0), -10, -1, 1.0, 0.8, -0.8, -0.06)]   # the knee lands (a touch low)
+# (the musket's angle is in torso space: the lean tips it down by as much, so the held aim points about 2 degrees up,
+# drawn about level on screen like the attacks, and the head looks along it)
+AIM_HOLD = [(1.0, (5.0, 32.0, 13.0), -11.0, 3.0, 1.4, 1.0, 0.0, -0.04),    # breathed out (the shot starts here)
+            (1.0, (5.0, 32.45, 13.2), -10.4, 2.6, 1.4, 1.0, 0.45, -0.02),
+            (1.0, (5.0, 32.9, 13.4), -9.8, 2.2, 1.4, 1.0, 0.9, 0.0)]       # breathed in
 
 
-def _stance_pose(row, f=None):
+def _turned(gx, gz, deg, lean, head, turn):
+    """A kneeling aim turned `turn` degrees up (the standing shot B's aim rig: the grip rises and draws back toward the
+    cheek, the body leans back into the shot and the head goes with it). Returns the grip, the musket's angle in torso
+    space, the lean, the head and how far up the turn is."""
+    if not turn:
+        return gx, gz, deg, lean, head, 0.0
+    up = max(0.0, turn)
+    tl = AIM_LEAN * turn
+    return gx - AIM_DRAW * up, gz + AIM_RISE * up, deg + turn - tl, lean + tl, head + AIM_HEAD * turn, up
+
+
+def _stance_pose(row, f=None, turn=0.0):
     k, (gx, gz, deg), lean, head, hx, bx, bz, q = row
-    pose = merge(hold(gx, gz, deg), _kneel(k), {"torso": {"r": lean}, "head": {"r": head, "x": hx}},
-                 M.body_about((0, 0, 20), x=bx, z=bz, q=q))
+    gx, gz, deg, lean, head, up = _turned(gx, gz, deg, lean, head, turn)
+    pose = merge(hold(gx, gz, deg, fore=FORE - 0.06 * up), _kneel(k),
+                 {"torso": {"r": lean}, "head": {"r": head, "x": hx}}, M.body_about((0, 0, 20), x=bx, z=bz, q=q))
     if f == 0:
         # the near foot steps forward as he drops (it plants by the landing)
         return merge(pose, {"thigh_r": {"r": 6}}, F.expr("grit"), {"brow": {"z": -0.6}})
@@ -417,29 +431,43 @@ def _kneel_stance():
 # the knee and the last frame brings the musket back up to the aim the stance holds.
 #                (grip x, z, deg)      lean   head  head x  body x  q      near hand
 SHOT = [None,
-        ((5.0, 31.7, 0.4), -12.0, -12.0, 1.6, 1.2, -0.06, None),      # 1 the cheek settles on the stock
-        ((5.0, 32.0, 1.0), -11.5, -11.5, 1.4, 1.0, -0.05, None),      # 2 sighted
-        ((5.0, 32.0, 1.0), -11.0, -11.0, 1.4, 1.0, -0.05, None),      # 3 AIM (held)
-        ((5.0, 32.0, 1.0), -11.0, -11.0, 1.4, 1.0, -0.05, None),      # 4 the pan fizzes
-        ((4.6, 32.0, 0.0), -9.0, -9.0, 1.2, 0.0, 0.03, None),         # 5 FIRE
+        ((5.0, 31.7, 14.0), -12.0, 3.0, 1.6, 1.2, -0.06, None),       # 1 the cheek settles on the stock
+        ((5.0, 32.0, 13.5), -11.5, 3.0, 1.4, 1.0, -0.05, None),       # 2 sighted
+        ((5.0, 32.0, 13.0), -11.0, 3.0, 1.4, 1.0, -0.05, None),       # 3 AIM (held)
+        ((5.0, 32.0, 13.0), -11.0, 3.0, 1.4, 1.0, -0.05, None),       # 4 the pan fizzes
+        ((4.6, 32.0, 11.0), -9.0, 3.0, 1.2, 0.0, 0.03, None),         # 5 FIRE
         ((1.8, 33.8, 14.0), 2.0, 6.0, 0.0, -3.5, -0.1, None),         # 6 the kick (held while the cloud billows)
         ((6.0, 25.0, 16.0), -2.0, -4.0, 0.0, -1.0, 0.05, "box"),      # 7 to the cartridge box
         ((6.0, 26.0, 22.0), -2.0, -10.0, 0.0, 0.0, -0.04, "mouth"),   # 8 bites it open
         ((6.0, 27.0, 14.0), -3.0, -8.0, 0.0, 0.0, 0.03, "pan"),       # 9 primes the pan
-        ((5.0, 30.6, 5.0), -9.0, -8.0, 0.8, 0.6, -0.03, None)]        # 10 back up to the aim
+        ((5.0, 30.6, 10.0), -9.0, 1.0, 0.8, 0.6, -0.03, None)]        # 10 back up to the aim
 
 
-def _shot_pose(f):
+SMOKE_R = 60.0   # lu from the grip at his shoulder to the cloud's place in front of the level muzzle
+
+
+def _cloud(turn):
+    """Where the cloud goes when the shot left a musket turned `turn` degrees up: its place swung about the grip."""
+    a = math.radians(turn)
+    return SMOKE_R * (math.cos(a) - 1.0), SMOKE_R * math.sin(a)
+
+
+def _shot_pose(f, turn=0.0, cloud=0.0):
+    """Frame f of the kneeling shot, the musket turned `turn` degrees up; `cloud`: how far up the shot left (the cloud
+    stays where it billowed while the musket comes down for the reload)."""
     (gx, gz, deg), lean, head, hx, bx, q, hand = SHOT[f]
+    gx, gz, deg, lean, head, up = _turned(gx, gz, deg, lean, head, turn)
+    cx, cz = _cloud(cloud)
     near = {"box": RELOAD[8], "mouth": RELOAD[9], "pan": gun_point(gx, gz, deg, (G0[0] + 3.0, G0[2] + 5.0)),
             None: None}[hand]
-    pose = merge(hold(gx, gz, deg, near=near), _kneel(1.0), {
+    pose = merge(hold(gx, gz, deg, near=near, fore=FORE - 0.06 * up), _kneel(1.0), {
         "torso": {"r": lean},
         "head": {"r": head, "x": hx},
         "pan": {"show": f == 4},
         "flash": {"show": f == 5},
-        "smoke": {"show": f in (6, 7), "s": 0.8 if f == 6 else 1.0, "x": -4.0 if f == 6 else 8.0,
-                  "z": 0.0 if f == 6 else 8.0},
+        # (up in the air, clear of his body, a smaller cloud: the frame keeps its team share)
+        "smoke": {"show": f in (6, 7), "s": (0.8 if f == 6 else 1.0) * (0.8 if cloud else 1.0),
+                  "x": (-4.0 if f == 6 else 8.0) + cx, "z": (0.0 if f == 6 else 8.0) + cz},
     }, M.body_about((0, 0, 20), x=bx, q=q))
     if hand:
         pose["cart"] = {"show": True}
@@ -450,6 +478,21 @@ def _shot_pose(f):
     if f == 10:
         return merge(pose, F.expr("squeeze", "grit"), {"brow": {"z": -0.8}})
     return merge(pose, F.expr("grit"))
+
+
+# the kneeling shot aimed up about 45 and 70 degrees at flyers (signatures drop 2, ageborn_art/aimed.py): he stays on
+# his knee and swings the musket up from the shoulder through the settle and the held aim, fires up, and lowers it for
+# the reload, which ends on the level aim the stance holds. Per unique frame of kneel_shot:
+# (the box frame turns a little too: its cloud is still up where the shot left)
+#          aim  settle sight AIM pan FIRE kick box bite prime aim
+AIM_W_K = [0.0, 0.5, 0.9, 1.0, 1.0, 1.0, 0.6, 0.15, 0.0, 0.0, 0.0]
+
+
+def _shot_turned(u, t):
+    if not u:
+        return _stance_pose(AIM_HOLD[0], turn=t)
+    w = AIM_W_K[u]
+    return _shot_pose(u, t, cloud=t / w if w else 0.0)
 
 
 def _kneel_shot():
@@ -685,6 +728,9 @@ def clips():
     # aimed up about 45 and 70 degrees at flyers (both variants; the extras sheet)
     aimed_a = AIMED.variants(RIG, attack, lambda u, t: _attack_pose(KEEP[u], turn=t), AIM_W, aims=("up45", "up70"))
     aimed_b = AIMED.variants(RIG, attack_b, _b_turned, AIM_W, aims=("up45", "up70"))
+    # and the kneeling shot (drop 2), so the Firing Line's front member shoots flyers on his knee
+    kneel_shot = _kneel_shot()
+    aimed_k = AIMED.variants(RIG, kneel_shot, _shot_turned, AIM_W_K, aims=("up45", "up70"))
     cl = [
         M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
@@ -693,9 +739,11 @@ def clips():
         M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
         M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 9)], M.DIE_MS,
                sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
-    ] + aimed_a + aimed_b + [_kneel_stance(), _kneel_shot(), _square_clip()]
+    ] + aimed_a + aimed_b + [_kneel_stance(), kneel_shot, _square_clip()] + aimed_k
     for v in aimed_a:
         AIMED.check_timing(attack, v)
     for v in aimed_b:
         AIMED.check_timing(attack_b, v)
+    for v in aimed_k:
+        AIMED.check_timing(kneel_shot, v)
     return M.check_variants(M.check_contract(cl, attack_ms=790, attack_impact_at=0.4734))

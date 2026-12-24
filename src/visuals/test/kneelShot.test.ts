@@ -1,11 +1,12 @@
 /**
  * Signatures drop 2's Firing Line (items 51/52, A18.17.5; ART-2): the line's front member kneels (the battle view asks
  * its unit view for the stand pose `kneel_fire`, a stance that kneels in once and then holds a kneeling aim), and the
- * atlas view keeps it on its knee for its whole time in the line: a level shot plays the kneeling shot (`kneel_shot`,
- * the attack's timing, starting and ending in the held aim) and a hit shows as the reaction alone. A line formed during
- * a standing shot kneels once that shot ends; a shot aimed up at a flyer keeps its aimed clip (it leaves along the
- * drawn musket, item 44) and the kneel locks again after it, as the Square's brace does after each standing shot. The
- * installed Fusilier sheets carry the two clips with the attack's timing. Visual only.
+ * atlas view keeps it on its knee for its whole time in the line: its shots play the kneeling shot (`kneel_shot`, the
+ * attack's timing, starting and ending in the held aim; at a flyer its aimed variant) and a hit shows as the reaction
+ * alone. A line formed during a standing shot kneels once that shot ends. A sheet without the kneeling aimed clips keeps
+ * the standing aimed clip for a flyer (the shot leaves along the drawn musket, item 44) and the kneel locks again after
+ * it, as the Square's brace does after each standing shot. The installed sheets carry the clips with the attack's
+ * timing. Visual only.
  */
 import { Texture, type Container, type Sprite } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
@@ -26,11 +27,12 @@ interface TestSheet {
 }
 
 /**
- * A sheet in the Fusilier's layout: the base clips, the standing shot B, a shot aimed up at a flyer, and (unless
- * `kneelShot` is false) drop 2's poses: the kneel (a 200 ms kneel-in, then a held aim from step 2) with its kneeling
- * shot, and the Square (a 180 ms brace-in, then a held loop from step 2).
+ * A sheet in the Fusilier's layout: the base clips, the standing shot B, a shot aimed up at a flyer, and drop 2's poses:
+ * the kneel (a 200 ms kneel-in, then a held aim from step 2) with its kneeling shot (unless `kneelShot` is false) and
+ * that shot's aimed variant (unless `kneelAimed` is false), and the Square (a 180 ms brace-in, then a held loop from
+ * step 2).
  */
-function sheet(kneelShot = true): TestSheet {
+function sheet(kneelShot = true, kneelAimed = true): TestSheet {
   const anims: Record<string, Texture[]> = {
     idle: tex(6), walk: tex(8), attack: tex(12), attack_b: tex(12), attack_up45: tex(12), hit: tex(5), die: tex(10),
     kneel_fire: tex(6), square: tex(6),
@@ -48,7 +50,11 @@ function sheet(kneelShot = true): TestSheet {
   };
   if (kneelShot) {
     anims['kneel_shot'] = tex(12);
-    clips['kneel_shot'] = { ...SHOT, muzzle: [52.8, 9.4] };
+    clips['kneel_shot'] = { ...SHOT, aimDeg: 0.8, release: { frame: 5, atLu: [52.8, 9.4] } };
+  }
+  if (kneelShot && kneelAimed) {
+    anims['kneel_shot_up45'] = tex(12);
+    clips['kneel_shot_up45'] = { ...SHOT, aimDeg: 45, aimOf: 'kneel_shot', release: { frame: 5, atLu: [38.0, 44.1] } };
   }
   return { data: { luPerUnit: 1, animations: anims, clips }, anims };
 }
@@ -148,8 +154,26 @@ describe('the Firing Line kneel (signatures drop 2)', () => {
     v.destroy();
   });
 
-  it('a shot aimed up at a flyer keeps its aimed clip, and the kneel locks again after it', () => {
+  it('a shot aimed up at a flyer kneels too, on the kneeling shot aimed up, and the held aim goes on after it', () => {
     const s = sheet();
+    const v = view(s);
+    v.setPoses({ stand: 'kneel_fire', move: null });
+    run(s, v, 400);
+    v.play('attack', { impactAtMs: 1000, aimAt: 50, variant: 'attack' });
+    const seen = run(s, v, 1900);
+    const back = seen.findIndex((f) => f.anim === 'kneel_fire');
+    expect(back).toBeGreaterThan(0);
+    expect(seen.slice(0, back).every((f) => f.anim === 'kneel_shot_up45')).toBe(true);
+    expect(seen.slice(back).every((f) => f.anim === 'kneel_fire' && f.step >= 2)).toBe(true);
+    // and a level shot after it is the level kneeling shot
+    v.play('attack', { impactAtMs: 1000, aimAt: 2 });
+    v.update(16);
+    expect(frame(s, v).anim).toBe('kneel_shot');
+    v.destroy();
+  });
+
+  it('a sheet without the kneeling aimed shots keeps the standing aimed clip for a flyer, and the kneel locks again', () => {
+    const s = sheet(true, false);
     const v = view(s);
     v.setPoses({ stand: 'kneel_fire', move: null });
     run(s, v, 400);
@@ -227,7 +251,7 @@ interface SheetJson {
 const SHEETS = import.meta.glob<SheetJson>('/public/art/units/*/*.json', { eager: true, import: 'default' });
 
 describe('the installed kneel (signatures drop 2)', () => {
-  it("every sheet with a kneeling shot gives it the attack's timing, no aim of its own, and starts it on its stance's held aim", () => {
+  it("every sheet with a kneeling shot gives it the attack's timing and aimed variants, and starts it on its stance's held aim", () => {
     let n = 0;
     for (const [path, x] of Object.entries(SHEETS)) {
       const shot = x.meta.ageborn.clips['kneel_shot'];
@@ -237,9 +261,15 @@ describe('the installed kneel (signatures drop 2)', () => {
       expect(attack, path).toBeDefined();
       for (const k of ['durationsMs', 'impactAt', 'impactStep', 'holdStep', 'holdLoop'] as const) expect(shot[k], `${path} ${k}`).toEqual(attack?.[k]);
       expect(shot.loop === true, path).toBe(false);
-      // a level shot from the knee (flyers keep the standing aimed clips): no aim keys (tests/integrity/aimData.test.ts)
-      expect(shot.aimDeg, path).toBeUndefined();
-      expect(shot.release, path).toBeUndefined();
+      // a shot clip (its aim data: tests/integrity/aimData.test.ts) with its aimed variants, so a flyer is shot from the
+      // knee too, with the same timing
+      expect(shot.aimDeg, path).toBeDefined();
+      for (const aim of ['kneel_shot_up45', 'kneel_shot_up70']) {
+        const v = x.meta.ageborn.clips[aim];
+        expect(v, `${path} ${aim}`).toBeDefined();
+        for (const k of ['durationsMs', 'impactAt', 'impactStep', 'holdStep', 'holdLoop'] as const) expect(v?.[k], `${path} ${aim} ${k}`).toEqual(shot[k]);
+        expect(x.animations[aim]?.[0], `${path} ${aim}`).toBe(x.animations['kneel_shot']?.[0]);
+      }
       const stance = x.meta.ageborn.clips['kneel_fire'];
       expect(stance?.loop, path).toBe(true);
       const from = stance?.loopFrom ?? 0;

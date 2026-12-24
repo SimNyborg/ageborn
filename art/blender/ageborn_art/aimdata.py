@@ -22,7 +22,7 @@ import json
 import math
 import os
 
-ATTACKS = ("attack", "attack_b", "attack_c", "attack_alt")
+ATTACKS = ("attack", "attack_b", "attack_c", "attack_alt", "kneel_shot")   # kneel_shot: the Firing Line's (drop 2)
 AIMED_SUFFIXES = ("_up45", "_up70", "_down")
 AIM_KEYS = ("aimDeg", "release", "omni")
 # second attackers name their own trackers (riders, sponsons): the first one the rig has

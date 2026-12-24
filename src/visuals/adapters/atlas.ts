@@ -249,11 +249,16 @@ function isPoseAnim(anim: string): boolean {
 /**
  * Drop 2's Firing Line (items 51/52, A18.17.5): the front member's kneel (`kneel_fire`: it kneels in once, then holds a
  * kneeling aim) and the shot it fires from it (`kneel_shot`: the attack's timing, starting and ending in that aim and
- * never rising). While a unit kneels, a level shot plays the kneeling shot and a hit shows as the reaction alone (the
- * standing hit clip would stand it up), so it kneels for its whole time in the line.
+ * never rising; aimed up at flyers by its own aimed variants). While a unit kneels, its shots play the kneeling shot and
+ * a hit shows as the reaction alone (the standing hit clip would stand it up), so it kneels for its whole time in the
+ * line.
  */
 const KNEEL_STANCE = 'kneel_fire';
 const KNEEL_SHOT = 'kneel_shot';
+/** The Firing Line's kneeling shot or one of its aimed variants (`kneel_shot_up45`, ...). */
+function isKneelShot(anim: string): boolean {
+  return anim === KNEEL_SHOT || aimedBaseOf(anim) === KNEEL_SHOT;
+}
 /**
  * Stances whose lock is the move into them from the guard (the kneel, the Square's brace): one asked for under an
  * action, or covered by an action that starts from the guard (a standing shot, the Square's shot, a hit), locks once
@@ -2527,9 +2532,13 @@ class AtlasUnitView implements UnitView {
     }
     // R4: the attack variant comes from a fixed per-unit cycle over the variants that have loaded; C2: its aimed clip
     let anim = clip === 'attack' ? this.aimedFor(this.variantFor(o?.variant), o?.aimAt, this.lastAttackAnim) : pose;
-    // drop 2's Firing Line: a level shot from the kneel is the kneeling shot (one aimed up at a flyer keeps its aimed
-    // clip, so it leaves along the drawn musket, item 44; the kneel locks again after it)
-    if (clip === 'attack' && anim !== undefined && aimedBaseOf(anim) === null && this.kneels()) anim = KNEEL_SHOT;
+    // drop 2's Firing Line: a shot from the kneel is the kneeling shot, aimed like any shot (C2: its aimed clip drawn
+    // closest to the launch angle). A shot aimed up that it has no aimed clip for (a sheet without them) keeps its
+    // standing aimed clip, so it leaves along the drawn musket (item 44), and the kneel locks again after it.
+    if (clip === 'attack' && anim !== undefined && this.kneels()) {
+      const kneeling = this.aimedFor(KNEEL_SHOT, o?.aimAt, this.lastAttackAnim);
+      if (aimedBaseOf(anim) === null || aimedBaseOf(kneeling) !== null) anim = kneeling;
+    }
     // a one-shot never loops, whatever the clip it falls back to (review B1)
     const t = track(this.sheet, this.def, clip, loops ? { loop: true, ...opts } : { ...opts, loop: false }, anim);
     if (!t) return;
@@ -2562,7 +2571,7 @@ class AtlasUnitView implements UnitView {
       // a stance locked from the guard locks again after an action that starts from the guard; the kneeling shot
       // starts and ends in the kneel, so under it the kneel counts as in
       const b = this.base;
-      if (b && b.loopFrom > 0 && RELOCK_STANCES.has(b.anim)) b.t = t.anim === KNEEL_SHOT ? Math.max(b.t, lockMs(b)) : 0;
+      if (b && b.loopFrom > 0 && RELOCK_STANCES.has(b.anim)) b.t = isKneelShot(t.anim) ? Math.max(b.t, lockMs(b)) : 0;
     }
   }
 
@@ -3234,7 +3243,7 @@ class AtlasUnitView implements UnitView {
     const cutIn = changed && (isAttackAnim(tr.anim) || tr.name === 'attack' || tr.name === 'ability');
     // items 51/52: a pose taking over the guard or the walk (or giving it back) dissolves the same way, and so does a
     // kneeling shot that ends after the line has broken (the kneel gives the guard back)
-    const poseSwap = prev !== null && ((prev.name === tr.name && (isPoseAnim(prev.anim) || isPoseAnim(tr.anim))) || (prev.anim === KNEEL_SHOT && tr === this.base && tr.anim !== KNEEL_STANCE));
+    const poseSwap = prev !== null && ((prev.name === tr.name && (isPoseAnim(prev.anim) || isPoseAnim(tr.anim))) || (isKneelShot(prev.anim) && tr === this.base && tr.anim !== KNEEL_STANCE));
     if (prev && changed && prev.anim !== tr.anim && (prev.anim === 'walk' || tr.anim === 'walk' || poseSwap) && !cutIn && !this.dead && this.baseSprite.texture !== Texture.EMPTY) {
       setFrame(this.ghostBase, this.baseSprite.texture);
       setFrame(this.ghostTeam, this.teamSprite.texture);

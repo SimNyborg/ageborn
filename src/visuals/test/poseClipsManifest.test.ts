@@ -31,7 +31,12 @@ describe('pose clips in the manifest (items 51/52)', () => {
       const poses = Object.keys(x?.meta.ageborn.clips ?? {}).filter((c) => POSE_CLIPS.includes(c));
       for (const name of poses) {
         const meta = x?.meta.ageborn.clips[name];
-        expect(s.clips[name], `${s.slug} ${name}`).toEqual({ durationMs: meta?.durationMs, loop: meta?.loop === true, ...(s.clips[name]?.impactAt !== undefined ? { impactAt: s.clips[name]?.impactAt } : {}), pose: true });
+        // (a pose that shoots, the Firing Line's kneeling shot of drop 2, also carries its impact and aim data, as every
+        // shot clip does: tests/integrity/aimData.test.ts checks those)
+        const got = s.clips[name];
+        const shot = Object.fromEntries((['impactAt', 'aimDeg', 'release'] as const).filter((k) => got?.[k] !== undefined).map((k) => [k, got?.[k]]));
+        expect(got, `${s.slug} ${name}`).toEqual({ durationMs: meta?.durationMs, loop: meta?.loop === true, ...shot, pose: true });
+        if (got?.aimDeg !== undefined || got?.release !== undefined) expect(name, `${s.slug} ${name}: aim data on a pose that does not shoot`).toBe('kneel_shot');
         const def = MANIFEST[s.visualId];
         expect(def?.clips[name], `${s.visualId} ${name}`).toEqual({ kind: 'atlas', ref: name, durationMs: meta?.durationMs, loop: meta?.loop === true });
         n++;

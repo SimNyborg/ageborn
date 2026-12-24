@@ -63,7 +63,7 @@ export const POSE_CLIPS = [
   'break_front', 'break_side', 'break_roof', 'glance_front', 'glance_side', 'glance_roof',
 ];
 /** The shot clips that may have aimed variants (C2). */
-const AIMED_BASES = ['attack', 'attack_b', 'attack_c', 'attack_alt'];
+const AIMED_BASES = ['attack', 'attack_b', 'attack_c', 'attack_alt', 'kneel_shot'];
 /** The aimed variants' suffixes (C2): about 45 and 70 degrees up, and down. */
 export const AIM_SUFFIXES = ['up45', 'up70', 'down'];
 /** Timing an aimed variant shares exactly with its base clip (C2). */

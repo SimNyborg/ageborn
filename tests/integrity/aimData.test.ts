@@ -3,8 +3,8 @@
  * after the clip meta) and, for sheets nobody re-renders, by `art/blender/anchors_only.py --aim` as a JSON-only rewrite.
  *
  * - presence: every attack clip of a unit whose attack launches a projectile or an instant effect carries `aimDeg` or
- *   `omni: true` (the content decides: `attacks[0]` for attack, attack_b, attack_c and their aimed variants; `attacks[1]`
- *   or the riders' attack for attack_alt);
+ *   `omni: true` (the content decides: `attacks[0]` for attack, attack_b, attack_c, the Firing Line's kneeling shot
+ *   kneel_shot (signatures drop 2) and their aimed variants; `attacks[1]` or the riders' attack for attack_alt);
  * - well formed: `aimDeg` a number in [-180, 180] at 0.1 degree, never together with `omni`; `release` a unique frame of
  *   the clip and a point that is not [0, 0];
  * - melee clips and the other clips (idle, walk, hit, die) carry none of the keys;
@@ -22,7 +22,7 @@ import { contentFor, LATEST_SIGNATURE_DROP } from '../../src/content/drops';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const UNITS = path.join(ROOT, 'public/art/units');
-const BASES = ['attack', 'attack_b', 'attack_c', 'attack_alt'];
+const BASES = ['attack', 'attack_b', 'attack_c', 'attack_alt', 'kneel_shot'];
 const AIMS: Record<string, [number, number]> = { _up45: [35, 55], _up70: [60, 80], _down: [-80, -5] };
 const AIM_KEYS = ['aimDeg', 'release', 'omni', 'aimOf'];
 
