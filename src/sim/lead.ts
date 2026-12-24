@@ -5,7 +5,8 @@
  * Strike that arms the troop's next attack-0 swing at a troop (×`strikeBp` on the first-hit path, Brace included,
  * the larger of it and a charge or first hit applying, never both, plus a stagger). A ring empties one tick per tick
  * while leading and refills at `refillBp` otherwise; at 0 the lead ends. Only with `MatchConfig.lead`: without it
- * every lead command is rejected (`leadLocked`), no side ever gets a lead block, and nothing here changes a tick.
+ * `lead` is rejected with `leadLocked` (and `leadMove`, `leadStrike` and `leadEnd` with `notLeading`), no side ever
+ * gets a lead block, and nothing here changes a tick.
  *
  * Exclusions the other systems read through {@link isLed}: a led troop ignores the stance, the ranks, the follow
  * rule and every ally cap, and caps no ally (`movement.ts`); it is never the ranks' melee front, the power front F

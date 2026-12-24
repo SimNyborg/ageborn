@@ -1666,6 +1666,8 @@ class AtlasUnitView implements UnitView {
   private turned = false;
   private retreatMs = 0;
   private calmMs = 0;
+  /** Led by its player (queue item 28): a backing led troop backpedals, it never turns for home. */
+  private led = false;
   private turnT = -1;
   /** A rider shot that started during a body attack (clock ms of its impact): it may still play `attack_alt` (review N2). */
   private pendingAlt: number | null = null;
@@ -2600,6 +2602,7 @@ class AtlasUnitView implements UnitView {
     this.root.position.set(p.x + this.offsetX, p.y);
     this.rootX = p.x;
     this.poseFacing = p.facing;
+    this.led = p.led === true;
     if (this.turnT < 0 && this.drawnFacing() !== this.facing) this.applyFacing(this.drawnFacing());
     this.root.alpha = p.alpha;
     if (p.roleGlyph !== this.glyphGroup) {
@@ -2767,7 +2770,7 @@ class AtlasUnitView implements UnitView {
   /** Review N4: a retreat longer than `RETREAT_TURN_MS` turns round; standing or advancing turns back. */
   private updateRetreat(dt: number): void {
     if (this.dead || this.gaitV === null) return;
-    const retreating = this.gaitV < -MOVING_SHARE * (this.naturalSpeed() ?? FALLBACK_NATURAL_LU_PER_S) && !this.action && !this.stunned;
+    const retreating = !this.led && this.gaitV < -MOVING_SHARE * (this.naturalSpeed() ?? FALLBACK_NATURAL_LU_PER_S) && !this.action && !this.stunned;
     if (retreating) {
       this.retreatMs += dt;
       this.calmMs = 0;

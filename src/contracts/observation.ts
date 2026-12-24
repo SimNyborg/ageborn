@@ -103,6 +103,8 @@ export interface ObservedLead {
   startMinMs: number;
   /** Time until Strike is reloaded (0 = ready). */
   strikeInMs: number;
+  /** A led troop backs at this share of its pace (bp). */
+  backBp: number;
   /** The led troop, or null when not leading. */
   led: { id: number; dir: LeadDir; armed: boolean } | null;
 }

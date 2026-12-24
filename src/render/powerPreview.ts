@@ -23,6 +23,8 @@ export interface PreviewUnit {
   cost: number;
   /** Body half-width, lu (charges touch a body overlapping the run). */
   half: number;
+  /** Led by its player (queue item 28 prototype): never the front, as in the sim. */
+  led?: boolean;
 }
 
 /** Past the band's far edge an aim sticks to the edge for this much overshoot (lu), A2.9.10 step 3. */
@@ -70,6 +72,7 @@ export function previewFront(units: readonly PreviewUnit[], rules: PowerReachRul
         air: u.air,
         summoned: u.summoned,
         leaping: u.leaping,
+        ...(u.led ? { led: true } : {}),
       })),
     rules.frontRank,
   );

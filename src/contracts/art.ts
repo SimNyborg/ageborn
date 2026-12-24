@@ -58,6 +58,11 @@ export interface UnitPose {
   alpha: number;
   levelTrim: 'none' | 'bronze' | 'silver' | 'gold';
   roleGlyph: RoleGroup;
+  /**
+   * Led by its player (queue item 28 prototype). A led troop backing up backpedals facing the enemy: it never
+   * plays the long-retreat turn for home. Absent = not led.
+   */
+  led?: boolean;
 }
 
 export interface UnitView {

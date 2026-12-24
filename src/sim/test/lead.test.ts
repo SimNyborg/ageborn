@@ -3,19 +3,30 @@
  * their rejections, the ring, walking, the exclusions, Strike, and determinism. On the frozen fixture.
  */
 import { describe, expect, it } from 'vitest';
-import type { Command, LeadTuning, SimEvent } from '@/contracts';
+import type { Command, LeadTuning, Sim, SimEvent, UnitDef } from '@/contracts';
+import { content as realContent } from '@/content';
 import { LEAD_TUNING } from '@/content/lead';
 import { createSim } from '../createSim';
 import { makeImpact, unitDamage } from '../damage';
 import { devPlaceFort, devSpawn, simCtx, stepN } from '../debug';
 import { buildReplay, verifyReplay } from '../replay';
 import { powerFront } from '../systems/powers';
+import { fortPadReason, padContext } from '../systems/forts';
+import { FORM_NONE, FORM_WALL } from '../sigRules';
 import { L, arena, matchConfig, ofKind, pLu, Stamper, stun, unitOf } from './helpers';
 import { LEGION, phase, still } from './legionHelpers';
-import { rt, sigFixture } from './sigHelpers';
+import { LINKS, rt, sigFixture } from './sigHelpers';
 
 const TUNING: LeadTuning = { ...LEAD_TUNING };
 const leadArena = () => arena({ lead: TUNING });
+const WALLS = sigFixture({
+  units: { bonker: (u: UnitDef): UnitDef => ({ ...u, formation: 'cover', abilities: [{ kind: 'cover', behindLu: 60, bp: 2500, stops: ['blunt', 'pierce', 'slash'] }] }) },
+  links: LINKS,
+});
+const MOM = sigFixture({
+  units: { tuskback: (u: UnitDef): UnitDef => ({ ...u, formation: 'charger', abilities: [{ kind: 'firstHitBonus', multBp: 20000, knockback: 30, idleResetMs: 2000, runUpLu: 120, chargeSpeedBp: 5000 }] }) },
+  links: LINKS,
+});
 
 function rejected(ev: readonly SimEvent[]): string[] {
   return ofKind(ev, 'commandRejected').map((e) => e.reason);
@@ -325,5 +336,200 @@ describe('lead: determinism', () => {
     expect(r.commands.some((c) => c.t === 'lead')).toBe(true);
     expect(verifyReplay(r, sim.config.content).ok).toBe(true);
     expect(simCtx(sim).s.sides[0].lead).toBeDefined();
+  });
+});
+
+describe('lead: a struck splash shot (review FIX 1, real content)', () => {
+  it("a led atlatl_thrower's strike hits its primary ×1.5 and staggers it; one `struck`; the splash gets nothing extra", () => {
+    const run = (strike: boolean) => {
+      const sim = arena({ content: realContent, lead: TUNING });
+      const st = new Stamper(sim);
+      const u = devSpawn(sim, 0, 'atlatl_thrower', { p: 500 });
+      const primary = devSpawn(sim, 1, 'tuskback', { p: L - 620 });
+      const other = devSpawn(sim, 1, 'bonker', { p: L - 640 });
+      for (const id of [u.id, primary.id, other.id]) rt(sim, id).hp = 1_000_000;
+      const ev = [...st.step({ t: 'lead', side: 0, id: u.id }, ...(strike ? [{ t: 'leadStrike', side: 0 } as const] : [])), ...stepN(sim, 60)];
+      const first = (id: number) => ofKind(ev, 'hit').find((h) => h.sourceId === u.id && h.targetId === id)?.damage ?? 0;
+      return { ev, p: first(primary.id), o: first(other.id), primary: primary.id };
+    };
+    const plain = run(false);
+    const struck = run(true);
+    expect(plain.p).toBeGreaterThan(0);
+    expect(struck.p).toBe(Math.trunc((plain.p * 15000) / 10000));
+    expect(struck.o).toBe(plain.o);
+    expect(ofKind(struck.ev, 'struck')).toEqual([expect.objectContaining({ targetId: struck.primary })]);
+    expect(ofKind(struck.ev, 'knockback').some((k) => k.id === struck.primary)).toBe(true);
+    expect(ofKind(plain.ev, 'struck')).toHaveLength(0);
+  });
+});
+
+describe('lead: design rules of 6.16 (review FIX 2)', () => {
+  it('(a) a led front-rank troop walked ahead is never the melee front: a ranked shooter keeps its place behind the unled front', () => {
+    const sim = leadArena();
+    const st = new Stamper(sim);
+    const front = devSpawn(sim, 0, 'tuskback', { p: 400 });
+    stun(sim, front.id, 2000);
+    const led = devSpawn(sim, 0, 'tuskback', { p: 420 });
+    const peb = devSpawn(sim, 0, 'pebbler', { p: 100 });
+    st.step({ t: 'lead', side: 0, id: led.id }, { t: 'leadMove', side: 0, dir: 1 });
+    // inside the 15 s ring (at its end the troop rejoins and becomes the front again)
+    stepN(sim, 250);
+    expect(sim.observe(0).me.lead?.led?.id).toBe(led.id);
+    expect(pLu(sim, led.id)).toBeGreaterThan(1000);
+    // the fixture's Pebbler keeps 42.5-57.5 lu behind its melee front (movement.test.ts)
+    const gap = 400 - pLu(sim, peb.id);
+    expect(gap).toBeGreaterThanOrEqual(42);
+    expect(gap).toBeLessThanOrEqual(58);
+  });
+
+  it('(b) the Field-pad front ignores a led troop: the second frontmost led reads as if it were not there', () => {
+    const sim = leadArena();
+    const st = new Stamper(sim);
+    const ctx = simCtx(sim);
+    devSpawn(sim, 0, 'bonker', { p: 1000 });
+    const b = devSpawn(sim, 0, 'bonker', { p: 800 });
+    devSpawn(sim, 0, 'bonker', { p: 300 });
+    for (const u of ctx.s.units) stun(sim, u.id, 400);
+    const fr = { pads: 'any', def: { size: 'medium' } } as never;
+    const field = (ctx.econ.fort?.pads.pads ?? []).findIndex((p, i) => i >= 3 && p > 0);
+    expect(field).toBeGreaterThanOrEqual(3);
+    const reason = () => fortPadReason(ctx, field, padContext(ctx, 0, fr, []));
+    const unled = reason();
+    st.step({ t: 'lead', side: 0, id: b.id });
+    const led = reason();
+    // the same scene with that troop gone
+    const own = padContext(ctx, 0, fr, []);
+    const without = fortPadReason(ctx, field, { ...own, own: own.own.filter((x) => x.id !== b.id) });
+    expect(led).toBe(without);
+    expect(unled).toBeNull();
+    expect(led).toBe('fortPadField');
+  });
+
+  it('(c) the formation pass skips a led troop: it leaves its wall at once and bridges no link', () => {
+    const sim = arena({ content: WALLS, lead: TUNING });
+    const st = new Stamper(sim);
+    const ids = [300, 270, 240].map((p) => devSpawn(sim, 0, 'bonker', { p }).id);
+    stepN(sim, 1);
+    for (const id of ids) expect(rt(sim, id).form).toBe(FORM_WALL);
+    st.step({ t: 'lead', side: 0, id: ids[1] as number });
+    // the led one lost its formation and the wall's bonus; the two others are 60 lu apart (over 48): no link
+    for (const id of ids) expect(rt(sim, id).form).toBe(FORM_NONE);
+    expect(rt(sim, ids[1] as number).coverBp).not.toBe(3500);
+  });
+
+  describe('(d) a strike swing cancelled loses the strike, and the reload stays spent', () => {
+    function armed() {
+      const sim = leadArena();
+      const st = new Stamper(sim);
+      const u = devSpawn(sim, 0, 'bonker', { p: 500 });
+      const foe = devSpawn(sim, 1, 'bonker', { p: 2000 - 525 });
+      rt(sim, foe.id).hp = 1_000_000;
+      rt(sim, u.id).hp = 1_000_000;
+      stun(sim, foe.id, 2000);
+      let ev: readonly SimEvent[] = st.step({ t: 'lead', side: 0, id: u.id }, { t: 'leadStrike', side: 0 });
+      for (let i = 0; i < 60 && !ofKind(ev, 'attackStarted').some((e) => e.id === u.id && e.strike); i += 1) ev = st.step();
+      expect(ofKind(ev, 'attackStarted').some((e) => e.id === u.id && e.strike)).toBe(true);
+      return { sim, st, u };
+    }
+    const after = (sim: Sim) => {
+      const ev = stepN(sim, 80);
+      expect(ofKind(ev, 'struck')).toHaveLength(0);
+      const l = sim.observe(0).me.lead;
+      expect(l?.led?.armed ?? false).toBe(false);
+      expect(l?.strikeInMs).toBeGreaterThan(0);
+    };
+    it('by a stun', () => {
+      const { sim, u } = armed();
+      stun(sim, u.id, 40);
+      after(sim);
+    });
+    it('by a knockback', () => {
+      const { sim, u } = armed();
+      simCtx(sim).knocks.push({ id: u.id, dp: -20000, drag: false });
+      stepN(sim, 1);
+      // walk away so no later swing lands before the reload check
+      after(sim);
+    });
+    it('by a press on the pad', () => {
+      const { sim, st } = armed();
+      st.step({ t: 'leadMove', side: 0, dir: -1 });
+      after(sim);
+    });
+  });
+
+  it('(e) the reload belongs to the side: strike, switch troops, Strike is still reloading', () => {
+    const sim = leadArena();
+    const st = new Stamper(sim);
+    const u = devSpawn(sim, 0, 'bonker', { p: 500 });
+    const other = devSpawn(sim, 0, 'bonker', { p: 300 });
+    const foe = devSpawn(sim, 1, 'bonker', { p: 2000 - 525 });
+    rt(sim, foe.id).hp = 1_000_000;
+    stun(sim, foe.id, 2000);
+    let ev: readonly SimEvent[] = st.step({ t: 'lead', side: 0, id: u.id }, { t: 'leadStrike', side: 0 });
+    for (let i = 0; i < 60 && !ofKind(ev, 'attackStarted').some((e) => e.strike); i += 1) ev = st.step();
+    expect(rejected(st.step({ t: 'lead', side: 0, id: other.id }))).toEqual([]);
+    expect(rejected(st.step({ t: 'leadStrike', side: 0 }))).toEqual(['strikeReloading']);
+  });
+
+  it('(f) the strike waits while the target is a fort', () => {
+    const sim = leadArena();
+    const st = new Stamper(sim);
+    devPlaceFort(sim, 1, 'palisade', { pad: 2, done: true });
+    // pad 2 is 300 lu out from side 1's gate
+    const fortP = L - 300;
+    const u = devSpawn(sim, 0, 'bonker', { p: fortP - 40 });
+    rt(sim, u.id).hp = 1_000_000;
+    st.step({ t: 'lead', side: 0, id: u.id }, { t: 'leadStrike', side: 0 });
+    const ev = stepN(sim, 120);
+    expect(ofKind(ev, 'attackStarted').filter((e) => e.id === u.id).length).toBeGreaterThan(1);
+    expect(ofKind(ev, 'attackStarted').some((e) => e.strike)).toBe(false);
+    expect(sim.observe(0).me.lead?.led?.armed).toBe(true);
+  });
+
+  it('(g) a stunned led troop walking forward does not move', () => {
+    const sim = leadArena();
+    const st = new Stamper(sim);
+    const u = devSpawn(sim, 0, 'bonker', { p: 500 });
+    st.step({ t: 'lead', side: 0, id: u.id }, { t: 'leadMove', side: 0, dir: 1 });
+    stun(sim, u.id, 40);
+    const p0 = pLu(sim, u.id);
+    stepN(sim, 20);
+    expect(pLu(sim, u.id)).toBe(p0);
+  });
+
+  it('(h) a strike on a real charge swing (a Momentum run-up in the full sim) uses the larger multiplier, never both', () => {
+    const run = (strike: boolean) => {
+      const sim = arena({ content: MOM, lead: TUNING });
+      const st = new Stamper(sim);
+      simCtx(sim).s.sides[1].stance = 'hold';
+      const foe = devSpawn(sim, 1, 'tuskback', { p: 320 });
+      rt(sim, foe.id).hp = 1_000_000;
+      const t = devSpawn(sim, 0, 'tuskback', { p: 1400 });
+      const ev = [...st.step({ t: 'lead', side: 0, id: t.id }, { t: 'leadMove', side: 0, dir: 1 }, ...(strike ? [{ t: 'leadStrike', side: 0 } as const] : [])), ...stepN(sim, 200)];
+      const starts = ofKind(ev, 'attackStarted').filter((a) => a.id === t.id);
+      const hits = ofKind(ev, 'hit').filter((h) => h.sourceId === t.id).map((h) => h.damage);
+      return { starts, hits };
+    };
+    const plain = run(false);
+    const struck = run(true);
+    expect(plain.starts[0]?.charge).toBe(true);
+    expect(struck.starts[0]?.charge).toBe(true);
+    expect(struck.starts[0]?.strike).toBe(true);
+    // the charge's ×2 beats the strike's ×1.5: the same first hit, not ×3
+    expect(struck.hits[0]).toBe(plain.hits[0]);
+    expect(plain.hits[0]).toBe(2 * (plain.hits[1] as number));
+  });
+
+  it("(i) Momentum builds from a led troop's forward moves and empties when it backs", () => {
+    const sim = arena({ content: MOM, lead: TUNING });
+    const st = new Stamper(sim);
+    const t = devSpawn(sim, 0, 'tuskback', { p: 100 });
+    simCtx(sim).s.sides[0].stance = 'hold';
+    st.step({ t: 'lead', side: 0, id: t.id }, { t: 'leadMove', side: 0, dir: 1 });
+    stepN(sim, 40);
+    expect(rt(sim, t.id).runUp).toBe(120000);
+    st.step({ t: 'leadMove', side: 0, dir: -1 });
+    stepN(sim, 1);
+    expect(rt(sim, t.id).runUp).toBe(0);
   });
 });

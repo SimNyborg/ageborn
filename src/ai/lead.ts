@@ -3,23 +3,24 @@
  *
  * Same commands as a person and the same delayed observation. A lead starts only at one of the brain's normal
  * decisions, when a play this tier knows applies; from then the driver re-reads the observation every `stepTicks`
- * and sends at most one lead command per step. Human limits: a command waits `reactTicks` after the (already
- * delayed) observation that called for it; a direction is held at least 300 ms plus a seeded 0-100 ms; lead
- * commands draw on their own budget (`actionsPer10s`); the controller slows its macro decisions ×1.25 while a lead
- * runs. It is inert in a match that does not allow leading (`Observation.me.lead` is absent): no command, no RNG draw.
+ * and sends at most one lead command per step. Human limits: a command waits `reactTicks` plus a seeded 0 to half
+ * of it after the (already delayed) observation that called for it; a direction is held at least 300 ms plus a
+ * seeded 0-100 ms; lead commands draw on their own budget (`actionsPer10s`); the controller slows its macro
+ * decisions ×1.25 while a lead runs. It is inert in a match that does not allow leading (`Observation.me.lead` is absent): no command, no RNG draw.
  *
  * Plays (public information only; the prototype's set, see the report for what is cut):
  * - First try (0-II): now and then a random troop forward, Strike on reload, rejoin after a few seconds.
  * - Strike (III+): a troop in contact with an enemy worth 150+ (or a Legendary, or a charging troop): stand, Strike,
  *   rejoin after the swing.
- * - Save (III+): a troop worth 150+ at 30% HP or less, in contact, with an own troop behind it: walk it back until no
- *   enemy is within 80 lu, stand, rejoin when the ring runs low.
+ * - Save (III+): a troop worth 150+ at 30% HP or less, in contact, with an own troop within 150 lu behind it: walk
+ *   it back until no enemy is within 120 lu centre to centre (about 70 lu between bodies), stand, rejoin after 6 s
+ *   or when the ring runs low. Cut from 6.8: "a healer within 200 lu or turret cover" (the report lists it).
  * - Lead the push (V+): while Charging, the side's best Heavy, Epic or Legendary behind the front walks through to the
  *   contact and strikes on reload; it rejoins at 40% HP or when the ring runs low.
  * - Dodge (V+): an enemy telegraph whose zone holds an own troop worth 150+ that can walk out before the impact.
  */
 import type { Command, LeadDir, Observation, Side } from '@/contracts';
-import { BP, MILLI, randInt, type Sfc32State } from '@/core';
+import { BP, MILLI, TICK_MS, randInt, type Sfc32State } from '@/core';
 import type { CardBook, UnitCard } from './book';
 
 type Play = 'try' | 'strike' | 'save' | 'push' | 'dodge';
@@ -52,7 +53,6 @@ const ROWS: readonly Row[] = [
   { tier: 10, react: 100, step: 250, actions: 10, jitter: 60 },
 ];
 
-const TICK_MS = 50;
 const ms = (v: number): number => Math.max(1, Math.trunc((v + 25) / TICK_MS));
 const TEN_S = 200;
 /** The shortest hold of a direction, ticks (300 ms), plus a seeded 0-2 ticks. */
@@ -144,14 +144,15 @@ export class LeadDriver {
     }
     if (this.pending || now < this.quietUntil) return [];
     // Our lead ended without us (the ring ran out, the troop died): forget the run.
-    if (this.run && (!lead.led || lead.led.id !== this.run.id) && now > this.run.since + this.params.reactTicks + this.delayTicks + 4) this.endRun();
+    if (this.run && (!lead.led || lead.led.id !== this.run.id) && now > this.run.since + this.params.reactTicks + (this.params.reactTicks >> 1) + this.delayTicks + 4) this.endRun();
     if (lead.led && lead.led.armed) this.wasArmed = true;
     if (this.run && this.wasArmed && lead.led && !lead.led.armed && this.run.usedAt === 0) this.run.usedAt = now;
     if (now < this.nextStep && !decision) return [];
     this.nextStep = now + this.params.stepTicks;
     if (this.sent.length >= this.params.actionsPer10s) return [];
     const cmd = this.run ? this.continueRun(obs, now) : decision ? this.startRun(obs, now) : null;
-    if (cmd) this.pending = { at: now + this.params.reactTicks, cmd };
+    // The reaction: `reactTicks` plus a seeded 0 to half of it (never below `reactTicks`).
+    if (cmd) this.pending = { at: now + this.params.reactTicks + randInt(this.rng, (this.params.reactTicks >> 1) + 1), cmd };
     return [];
   }
 
@@ -272,8 +273,9 @@ export class LeadDriver {
             let best: ObsUnit | null = null;
             for (const u of mine) {
               if (this.value(u) < VALUE_BAR || Math.abs(u.p - t.p) > half) continue;
-              // Walking back at 70% of its pace (lu/s), out by the near (own) edge.
-              const pace = Math.trunc(((this.card(u)?.speed ?? 0) * MILLI * 7000) / BP / 20);
+              // Walking back at the lead's back pace (a share of its pace), out by the near (own) edge; mlu per tick.
+              const backBp = obs.me.lead?.backBp ?? 0;
+              const pace = Math.trunc(((this.card(u)?.speed ?? 0) * MILLI * backBp) / BP / (1000 / TICK_MS));
               const need = u.p - (t.p - half) + 30 * MILLI;
               if (pace <= 0 || need > pace * left) continue;
               if (!best || this.value(u) > this.value(best)) best = u;

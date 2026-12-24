@@ -1486,10 +1486,12 @@ export class BattleView {
   private previewUnits(): PreviewUnit[] {
     const out: PreviewUnit[] = [];
     const eco = this.config.content.economy;
+    const led = this.config.lead ? this.ledId(this.mySide) : null;
     for (const u of this.sim.state.units) {
       if (u.mode === 'dying' || u.hp <= 0) continue;
       const def = this.config.content.units[u.card];
       out.push({
+        ...(u.id === led ? { led: true } : {}),
         id: u.id,
         own: u.side === this.mySide,
         p: xToP(u.x / MILLI_LU, this.mySide),
@@ -3553,6 +3555,11 @@ export class BattleView {
     p.stunned = e.stunned;
     p.frozen = e.frozen;
     p.alpha = e.dying ? Math.min(1, e.dieLeftMs / 300) : 1;
+    if (this.config.lead) {
+      const led = this.ledId(e.side) === e.id;
+      if (led) p.led = true;
+      else if (p.led) delete p.led;
+    }
     e.view.setPose(p);
     // forts stand behind every unit row, so the troops at a wall read in front of it; a unit in melee contact
     // draws in front of idle units in (nearly) the same row (A1); a fallen body behind the living near its row, so

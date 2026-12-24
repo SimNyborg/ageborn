@@ -221,6 +221,13 @@ function collectProjectileImpact(ctx: Ctx, p: ProjectileRt): void {
       // (the target's x at fire time, A2.7), so its primary is the enemy whose centre is nearest the
       // impact (A2.6), not necessarily the unit it was fired at.
       imp.targetId = NO_TARGET;
+      // Lead (queue item 28): a struck splash shot strikes its primary (the enemy nearest the impact): ×strikeBp, a
+      // stagger with no push of its own, one `struck`. The other splash targets get nothing extra (impacts.ts).
+      if (p.strikeBp !== undefined) {
+        imp.strikeBp = p.strikeBp;
+        imp.shove = true;
+        imp.shoveKb = p.shove ? p.shoveKb : 0;
+      }
       break;
     default: {
       // Homing: needs the target alive on the impact tick.

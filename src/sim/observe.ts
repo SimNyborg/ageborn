@@ -32,6 +32,7 @@ function myLead(ctx: Ctx, side: Side): ObservedLead | null {
     ringMaxMs: ringMs(r.ringMax),
     startMinMs: ringMs(r.startMin),
     strikeInMs: left > 0 ? left * TICK_MS : 0,
+    backBp: r.backBp,
     led: l && l.id !== 0 ? { id: l.id, dir: l.dir, armed: l.armed } : null,
   };
 }

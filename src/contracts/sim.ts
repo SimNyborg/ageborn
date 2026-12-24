@@ -141,8 +141,8 @@ export interface MatchConfig {
   /** A War Path objective (DESIGN A18.7.3); default: destroy the base. */
   victory?: VictoryRule;
   /**
-   * "Lead a troop" (queue item 28 prototype): both sides may lead with this tuning. Absent = off: every `lead`
-   * command is rejected (`leadLocked`) and the match plays exactly as before (old configs, replays and goldens).
+   * "Lead a troop" (queue item 28 prototype): both sides may lead with this tuning. Absent = off: a `lead` command is
+   * rejected with `leadLocked` (`leadMove`, `leadStrike` and `leadEnd` with `notLeading`) and the match plays exactly as before (old configs, replays and goldens).
    */
   lead?: LeadTuning;
   /** Tutorial and onboarding overrides (DESIGN A8, A2.11: Last Stand automatic in the first 4 matches). */

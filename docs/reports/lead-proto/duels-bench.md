@@ -1,6 +1,6 @@
 # Lead a troop: the P0 go/no-go (queue item 28, 6.17)
 
-Generated 2026-12-24T22:44:55.240Z in 11.1 s by `tools/lead`.
+Generated 2026-12-24T23:27:44.060Z in 9.4 s by `tools/lead`.
 
 **Checks:** 24 pass, 1 fail, 0 skipped, 0 info.
 
@@ -8,8 +8,8 @@ Generated 2026-12-24T22:44:55.240Z in 11.1 s by `tools/lead`.
 
 | Parameter | Value |
 | --- | --- |
-| mode | smoke |
-| matches | 100 |
+| mode | full |
+| matches | 400 |
 | formats | ["short","standard"] |
 | tier | 7 |
 | level | 7 |
@@ -46,7 +46,7 @@ Generated 2026-12-24T22:44:55.240Z in 11.1 s by `tools/lead`.
 | PASS | Heavy vs Infantry (cosmic: hover_tank vs star_legionnaire) with star_legionnaire led | ≥ 65 | 82.7 (plain 85.4) |  |
 | PASS | Anti-heavy vs Heavy (cosmic: graviton_halberdier vs hover_tank) with hover_tank led | ≥ 60 | 70.8 (plain 72.7) |  |
 | PASS | Infantry vs Anti-heavy (cosmic: star_legionnaire vs graviton_halberdier) with graviton_halberdier led | ≥ 60 | 64.9 (plain 69.0) |  |
-| PASS | B3: the stress Full War replayed, both sides leading all the time (median of 5) | ≤ 850 ms | 686 ms (without leading: 546 ms) |  |
+| PASS | B3: the stress Full War replayed, both sides leading all the time (median of 5) | ≤ 850 ms | 557 ms (without leading: 465 ms) |  |
 
 ## Notes
 
@@ -86,4 +86,4 @@ Mean shift from leading the loser: -3.7 points.
 
 ## B3
 
-The signatures bench's stress Full War (gold shower, both sides at the pop cap), replayed in this thread (median of 5): 686 ms for 20680 ticks with both sides leading all the time (`lead_spam`: 246 leads, 79 strikes), 546 ms for 20600 ticks without leading (`balanced`). Per 1,000 ticks: 33.2 ms against 26.5 ms.
+The signatures bench's stress Full War (gold shower, both sides at the pop cap), replayed in this thread (median of 5): 557 ms for 20680 ticks with both sides leading all the time (`lead_spam`: 246 leads, 79 strikes), 465 ms for 20600 ticks without leading (`balanced`). Per 1,000 ticks: 26.9 ms against 22.6 ms.
