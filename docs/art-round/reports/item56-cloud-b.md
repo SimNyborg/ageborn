@@ -297,6 +297,7 @@ screens. The stones are still rounded rectangles at close range (crisper than be
 | 2 (PASS, nits) | Zeppelin Docks (`industrial.zeppelin_docks`) | Art: item 56, Zeppelin Docks: review round 2 nits |
 | 3 (PASS, nits) | Viaduct Gorge (`industrial.viaduct_gorge`) | Art: item 56, Viaduct Gorge: review round 3 nits |
 | 3 (PASS, nits) | Misty Moor (`medieval.misty_moor`) | Art: item 56, Misty Moor: review round 3 nits |
+| 3 (PASS, nits) | Castle Hills (`medieval.classic`) | Art: item 56, Castle Hills: review round 3 nits |
 
 ### Castle Hills, REVIEW round 1 and 1b
 
@@ -593,3 +594,14 @@ Total 108.7 KB of 110 KB (far 37.2 KB of 38); the fit guard passes.
   them, so its outline breaks where the wind leaves the longest growth.
 
 Total 86.4 KB of 110 KB; the fit guard passes.
+
+### Castle Hills, review round 3 nits (PASS)
+
+- The crag's blocks have crisp arrises (their superellipse exponent doubled) and four darker stone tones. In
+  `ch_far_paint` the rock under the walls is a step darker than before, and the blocks' faces turned from the sun (to
+  the right) a further step, so the crag reads as rock in light and shade, not as stacked pillars.
+- The wheel pit: the water in front of the wheel is now a thin surface behind a dark coped wall (it was a pale box whose
+  whole side showed), with a darker band in the wheel's shadow and a white break where the paddles strike. The spill
+  lies only downstream, on the water. The mid strip's race got the same darker coping and shadow band.
+
+Total 99.8 KB of 110 KB; the fit guard passes.

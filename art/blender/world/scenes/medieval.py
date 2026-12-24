@@ -452,7 +452,7 @@ def _ch_spur(pt, rnd):
     # joints between them (a dark backing face behind the blocks); a few blocks standing proud; one fallen on the slope;
     # turf lapping over the lower ledges, so the rock grows out of the hill; the walls' battered foot on its top
     from world.common import _jitter
-    tones = (pt.g(0x6C675F, outline=0.35), pt.g(0x615C55, outline=0.35), pt.g(0x76716A, outline=0.35), pt.g(0x57534D, outline=0.35))
+    tones = (pt.g(0x57524C, outline=0.35), pt.g(0x48443F, outline=0.35), pt.g(0x625D56, outline=0.35), pt.g(0x3E3B37, outline=0.35))
     gjo = pt.g(0x24221F, outline=0.0, highlight=False)
     gturf, gturf2 = pt.g(CH["meadow"], outline=0.0), pt.g(mixc(CH["meadow"], CH["meadow_dk"], 0.5), outline=0.0)
 
@@ -501,7 +501,8 @@ def _ch_spur(pt, rnd):
             g = tones[(ci * 3 + li + n_blk) % 4]
             g.bm.verts.ensure_lookup_table()
             n0 = len(g.bm.verts)
-            box(g, (xm + (x1 - x0) * rnd.uniform(-0.15, 0.15) * min(li, 1), yb - proud, (zt_ + zbot) / 2), (w_ / 2, 10.0 - 2.0 * li, hh_), p=14.0, cuts=2,
+            # (item 56 review round 3 nit: soft corners of one grey read as pillars) crisp arrises
+            box(g, (xm + (x1 - x0) * rnd.uniform(-0.15, 0.15) * min(li, 1), yb - proud, (zt_ + zbot) / 2), (w_ / 2, 10.0 - 2.0 * li, hh_), p=28.0, cuts=2,
                 rot=(0, tilt * min(1.0, w_ / (2.0 * hh_ + 1e-3)) * (0.7 if li == 0 else 0.4), a_), taper=(1.0, rnd.uniform(0.8, 0.96)), shift=(rnd.uniform(-0.12, 0.12), 0.0))
             _jitter(g, n0, (xm, yb, (zt_ + zbot) / 2), 0.05, 9500 + n_blk, 0.06)
             n_blk += 1
@@ -814,6 +815,16 @@ def ch_far_paint(arr, f, depth, normals):
     X, Y, Z = depth[..., 0], depth[..., 1], depth[..., 2]
     sunlit = (np.abs(X - CH_CASTLE[0]) < 170) & (Y < 470) & (Z > CH_CASTLE[2] - 42) & (depth[..., 3] > 0.5)
     arr = np.where(sunlit[..., None], keep, arr)
+    # (item 56 review round 3 nit: the crag's blocks all one light grey) the rock a step down under the pale walls, and
+    # the blocks' faces turned from the sun (to the right) a further step
+    k = 255.0 if arr.max() > 1.5 else 1.0
+    lum = arr[..., :3].mean(-1) / k
+    crag = ((np.abs(X - CH_CASTLE[0]) < 175) & (Y > 280) & (Y < 430) & (Z > CH_CASTLE[2] - 90) & (Z < CH_CASTLE[2] - 1.0)
+            & (depth[..., 3] > 0.5) & (lum < 0.62) & (np.abs(arr[..., 0] - arr[..., 2]) / k < 0.08))
+    away = np.clip((normals[..., 0] - 0.1) / 0.4, 0.0, 1.0)
+    dim = np.where(crag, 0.86 - 0.14 * away, 1.0)[..., None]
+    arr = arr.copy()
+    arr[..., :3] = arr[..., :3] * dim
     return skypaint.ground_light(arr, f, shadows=[(110, 398, 280, 70), (800, 396, 250, 70), (1330, 470, 240, 140)],
                                  lights=[(470, 360, 230, 80), (1080, 405, 190, 70)], top=120, bottom=1300, shade=0x30423A, sun=0xFFF2D8,
                                  ks=0.42, kl=0.16, seed=29, depth=depth)
@@ -940,7 +951,12 @@ def ch_mid(st, P):
     # step down between two coped walls of dressed stone from the pond's outlet past the wheel pit
     ex0, _ey0 = kit._at(mx, my, 38, -14, myaw)
     box(gwr, ((x0r + wx + wr) / 2, wy - 1, pz - 0.4), ((wx + wr - x0r) / 2, 6.0, 0.8), p=24, cuts=1)
-    gcp = pt.g(CH["stone"], outline=0.4)
+    gcp = pt.g(mixc(CH["stone_dk"], CH["dark"], 0.3), outline=0.4)
+    # (item 56 review round 3 nit: the pit's water one pale flat slab) darker in the wheel's shadow, a white break
+    # where the paddles strike
+    box(pt.g(mixc(CH["water"], CH["dark"], 0.5), outline=0.0, highlight=False), (wx, wy - 1, pz + 0.45), (wr * 0.95, 5.6, 0.06), p=10, cuts=1)
+    for k in range(5):
+        gfm.blob((wx - wr * 0.3 + wr * 0.2 * k, wy - 3.5 - (k % 2), pz + 0.9), (2.2 + 0.5 * (k % 2), 1.4, 0.9), p=2.0, cuts=2)
     for yy in (wy - 7.4, wy + 5.2):
         box(gst2, ((x0r + ex0) / 2, yy, pz + 0.4), ((ex0 - x0r) / 2, 1.4, 1.4), p=24, cuts=1)
         box(gcp, ((x0r + ex0) / 2, yy - 0.2, pz + 2.0), ((ex0 - x0r) / 2 + 0.4, 1.8, 0.4), p=24, cuts=1)    # the coping
@@ -1099,19 +1115,28 @@ def _wheel(rig):
     # (item 56 review round 1 #4: the wheel stood on grass at game scale) the race's water in front of the wheel's foot,
     # lit (the sky's value), and the white spill where the paddles throw it downstream
     wa = Geo()
-    box(wa, (0, -7.8, 2.7), (wr + 5, 3.8, 2.7), p=24, cuts=1)
-    rig.part("all", wa, hx(CH["water"]), outline=0.4)
+    box(wa, (0, -7.4, 4.9), (wr + 5, 4.2, 0.5), p=24, cuts=1)          # the water's surface, its side behind the wall
+    rig.part("all", wa, hx(mixc(CH["water"], CH["dark"], 0.18)), outline=0.4)
     cp = Geo()                                       # (review round 2 nit) the race's front wall and coping, square cut
-    box(cp, (0, -12.0, 2.2), (wr + 5, 0.9, 2.2), p=24, cuts=1)
-    box(cp, (0, -12.2, 4.6), (wr + 5, 1.3, 0.45), p=24, cuts=1)
-    rig.part("all", cp, hx(CH["stone"]), outline=0.4)
+    box(cp, (0, -12.0, 2.3), (wr + 5, 0.9, 2.3), p=24, cuts=1)
+    box(cp, (0, -12.2, 4.9), (wr + 5, 1.3, 0.35), p=24, cuts=1)
+    rig.part("all", cp, hx(mixc(CH["stone_dk"], CH["dark"], 0.62)), outline=0.4)
+    # (item 56 review round 3 nit: one pale flat slab) the water darker in the pit's shadow under the wheel
+    pit = Geo()
+    box(pit, (wr * 0.05, -7.0, 5.45), (wr * 0.95, 3.4, 0.1), p=8, cuts=1)
+    rig.part("all", pit, hx(mixc(CH["water"], CH["dark"], 0.5)), outline=0.0)
     rnd = random.Random(851)
     fm = Geo()
     for k in range(9):
         x = -wr * 0.4 + (wr * 1.4 + 3) * k / 8
-        fm.blob((x, -11.4, 5.2 + rnd.uniform(-0.3, 0.6)), (rnd.uniform(2.2, 3.6), 1.0, rnd.uniform(1.0, 1.8) * (1.4 if x > wr * 0.4 else 1.0)), p=2.0, cuts=2)
+        sz_ = (rnd.uniform(-0.3, 0.6), rnd.uniform(2.2, 3.6), rnd.uniform(1.0, 1.8))       # (the draws kept)
+        if x < wr * 0.3:
+            continue                                     # (review round 3 nit: the spill only downstream of the wheel, on the water)
+        fm.blob((x, -9.0, 5.4 + sz_[0] * 0.5), (sz_[1] * 0.8, 1.6, sz_[2] * 0.6), p=2.0, cuts=2)
     for k in range(4):
         fm.blob((wr * (0.62 + 0.1 * k), -4.4, 6.5 + k * 1.6), (1.6 - 0.2 * k, 1.2, 1.4), p=2.0, cuts=2)
+    for k in range(4):                               # the white break where the paddles strike the water
+        fm.blob((-wr * 0.25 + wr * 0.18 * k, -6.4 + 0.6 * (k % 2), 6.0 + 0.3 * (k % 3)), (2.0 + 0.4 * (k % 2), 1.2, 1.0), p=2.0, cuts=2)
     rig.part("all", fm, "#F2F6F4", outline=0.3)
 
 
