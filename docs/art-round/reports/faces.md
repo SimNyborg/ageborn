@@ -1284,3 +1284,100 @@ deep skin, leather, wood, hair) are outside the rule. No team colour falls in it
 Sergeant (card stills at 150 and 64 px), the three deep warm tones once as today's look pass renders them and once
 with the exemption, each with its colour rule both ways (`S/faces/tools/tone_ramp.py`, `tone_board.py`; the numbers in
 `S/faces/tones/final/*/ramp.json`).
+
+## 9. The colour rule's dark-warm exemption, made, and who could take the deep complexions (2026-12-24)
+
+The orchestrator approved `docs/requests/wp4-colour-rule-dark-warm-skin.md` as written, and FACES owns the change
+(the art-tool track that owned `look.py` and `sheet.py` has finished).
+
+**The change.** One test, `sheet.dark_warm` (HSV value under 0.50, hue 5-40 degrees, saturation at most 0.75), used by
+`sheet._rule_pct` (the rule on the rendered RGBA frames), `look2d.rule_pct` (the rule on the shipped, encoded sheets;
+it now calls `sheet._rule_pct` instead of keeping a copy) and `look._clamp_sat` (the 38% clamp of non-team colours).
+DESIGN A11's colour rule sentence gains the request's words. The TypeScript gallery check (`src/visuals/checks.ts`,
+for the code-drawn puppets and effects) keeps the old test, which is stricter, so nothing it passes can fail the new
+rule.
+
+**(a) No shipped troop's figure can rise.** `art/blender/tools/colour_rule_audit.py` measures every shipped unit and
+skin sheet (1x, HD and extras: 812 sheets, 22,698 frames) under the rule before and after, frame by frame: no frame's
+figure rose and no sheet crossed 10% (exit 0). The worst sheet was the Voltigeurs' extras at 9.29% and is now 7.85%;
+the mean worst figure fell from 1.24% to 0.74%, the most on the Hoplite's HD sheet (6.5 points). It cannot go the
+other way: the exemption only takes pixels out of the count.
+
+**(b) Team readability at battle scale.** `S/faces/boards/team_deep_844x390.png` is the phone's battle at 844 x 390,
+DPR 2 (1688 x 780 device px, 1.83 device px per lu, the HD sheets' line weights): one lane per deep complexion
+(umber, mahogany, ebony), the Friar, the Pelt Rager and the Bulldog Sergeant in the blue team facing right and in the
+orange team facing left, the team layer tinted as the game tints it. `team_deep_1x_crop.png` is the mahogany lane's
+clash at 1:1 device pixels and `team_deep_3x_zoom.png` the front pair at 3x. The deep skin reads as dark brown
+against the orange team's saturated cloth on every troop (the orange keeps saturation 0.88 at value 0.95, the skin
+0.50-0.57 at 0.27-0.42).
+
+**(c) For REVIEW: what a re-render of a shipped troop would now change.** `look._clamp_sat` leaves dark warm
+leathers, woods and hairs unclamped that it used to pull down to 38% saturation, so a future re-render of an existing
+troop may draw those browns warmer. Building every card with the clamp recorded (`S/faces/tools/clamp_audit.py`,
+`S/faces/tones/clamp_audit.json`) finds 13 such colours on 31 of the 203 cards and skins:
+
+| Colour | Saturation now kept (was 0.38) | Value | Cards |
+|---|---:|---:|---|
+| #7A4E36 | 0.56 | 0.48 | Harpoon Gunner, Bomb Bowler, Alpine Climber |
+| #5A3F2C | 0.51 | 0.35 | Longbowman, its Greenwood Archer skin |
+| #56412F | 0.45 | 0.34 | Bonker (and its Pumpkin Head skin), Drum Shaman, Mammoth Matriarch (and Frost), Spear Hunter, Hide Shield, Torch Runner, Bolas Thrower, Atlatl Thrower, Boulder Hurler, Herbalist, Pelt Rager, Rockfall Shaman, Elk Chieftain (and Aurora) |
+| #453426 | 0.45 | 0.27 | Bonker (and Pumpkin Head), Spear Hunter, Hide Shield, Boulder Hurler, Pelt Rager |
+| #2A2018 | 0.43 | 0.17 | Hydra, Lindworm, its Bone Wyrm skin |
+| #7A5E48, #7A5F48, #7A604A, #7E5E4C, #6A5040, #6A5240, #6E5842, #5A4636 | 0.39-0.41 | 0.35-0.49 | Bonker (and Pumpkin Head), Spear Hunter, Torch Runner, Atlatl Thrower, Rockfall Shaman, Pelt Rager, Harpoon Gunner, Kennel Master, Yeoman Archer, Beast Caller, Training Dummy, Tuskback (and Woolly), Mammoth Matriarch, Trench Raider's Desert Raider skin |
+
+Only the first two rows are a visible step (0.51-0.56 against 0.38: a richer leather); the rest move by 0.01-0.07.
+Nothing changes until one of these cards is re-rendered.
+
+**Proposal, not rendered: who takes the deep complexions.** Three cards in each human age move from the dark group
+(tan, olive, brown, deep) to the three new tones, plus one light-to-dark move in Industrial:
+
+| Age | Card | Type | Role | Now | Proposed |
+|---|---|---|---|---|---|
+| Stone | Spear Hunter | lean | anti-armour, rare | brown | ebony |
+| Stone | Elk Chieftain | bruiser | heavy, legendary (the chief) | olive | mahogany |
+| Stone | Bolas Thrower | round | ranged, common | tan | umber |
+| Bronze | Hoplite | bruiser | infantry, common | olive | ebony |
+| Bronze | Cretan Archer | lean | ranged, rare | brown | mahogany |
+| Bronze | Standard Bearer | elder | support, rare | brown | umber |
+| Medieval | Squire Pair | youth | infantry, common | brown | ebony |
+| Medieval | Greatsword Knight | bruiser | heavy, common | brown | mahogany |
+| Medieval | Friar | round | support, rare | tan | umber |
+| Gunpowder | Highlander | round | infantry, common | olive | ebony |
+| Gunpowder | Grand Marshal | elder | heavy, legendary (the commander) | deep | mahogany |
+| Gunpowder | Hussar | lean | skirmisher, epic | tan | umber |
+| Industrial | Spark Scientist | elder | support, epic | porcelain | ebony |
+| Industrial | Harpoon Gunner | round | anti-armour, rare | olive | mahogany |
+| Industrial | Bomb Bowler | lean | ranged, common | brown | umber |
+| Modern | Smg Squad | youth | ranged, common | olive | ebony |
+| Modern | Commando | lean | infantry, common | deep | mahogany |
+| Modern | Behemoth Tank (its commander) | bruiser | siege heavy, legendary | brown | umber |
+
+The reasoning:
+
+- *A natural range in every age.* Each age now runs from porcelain to ebony, one card in each new tone, so its darkest
+  faces are as deep as its lightest are fair. The light and dark shares hardly move: only Industrial's Spark
+  Scientist crosses from light to dark, and Industrial was the age with the fewest dark faces (6 of 17, now 7).
+- *No stereotypes.* Each new tone sits on every kind of head across the six ages (ebony: a lean, a bruiser, two
+  youths, a round and an elder; mahogany and umber likewise), on every role (infantry, ranged, anti-armour, heavy,
+  support, skirmisher, siege) and every rarity. Three are the age's leaders (the Elk Chieftain, the Grand Marshal,
+  the Behemoth's commander), and the knight, the hussar and the scientist are among them, so deep skin is not tied to
+  the rank and file, to brutes, to servants or to outlaws. For the same reason I left out the Powder Monkey (a child
+  powder carrier), the Coal Miners (labourers), and the Brigand and the Corsair (outlaws) as the deepest faces. In
+  Industrial every support and specialist face was light, so the Spark Scientist takes ebony.
+- *No identity reduced to its skin.* Each card keeps its head type, features, hair, prop and pose; only the skin
+  colour changes, and the kit's rosy marks and mouth follow it (section 8).
+- *The checks hold.* The feature-by-complexion check of REVIEW job 8 (every feature value on three or more faces has
+  a light and a dark face, its dark share within 25 points of the age's, clear of REVIEW's skew flag) passes in all
+  six ages with the proposal (simulated on the plan rows).
+- *Out of SIG-ART's way.* None of the eighteen is a unit SIG-ART edits (the Fusilier, Cuirassier, Wall Gunner,
+  Voltigeurs, Carbineer, Steam Golem, Iron Mantlet, Sapper, Mammoth Matriarch).
+- Future and Cosmic are left out: their faces are visors.
+
+**What it touches.** 18 cards and 2 skins (the Elk Chieftain's Aurora, the Hoplite's Marble), each a full sheet set
+(1x, HD, extras), its damage bundle and its card still. Stone's cards set their own skin colour (the Elk Chieftain also
+its fixed far-side skin), the others their head spec's tone; the Friar and the Bolas Thrower also take their cheek
+colour from the kit's `rosy` instead of the fixed light rose they carry now, which would read as a pale patch on a deep
+skin. **Cost**, from the
+roll-out's timings (4-6 minutes per unit's sheets at a moderate load, more with skins): about 1.5-2 hours of Blender
+for the sheets, 20 minutes for the stills, 30 minutes for the checks (look pass, parity, timing, manifest) and 15 for
+the export's tests: about 3 hours, longer if the machine is crowded. REVIEW judges the renders.

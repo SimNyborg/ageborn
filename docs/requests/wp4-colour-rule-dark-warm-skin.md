@@ -1,5 +1,9 @@
 # WP4 request: a dark-warm exemption in the A11 colour rule, so troops can have deep warm skin (from FACES, 2026-12-24)
 
+**Status: done (2026-12-24).** The orchestrator approved it as written; FACES made the change (the one test is
+`sheet.dark_warm` / `sheet._rule_pct`, which `look2d.rule_pct` and `look._clamp_sat` use) and added the sentence to DESIGN
+A11. Proof in `docs/art-round/reports/faces.md` section 9.
+
 **For:** whoever owns `art/blender/ageborn_art/look.py` (`SAT_MAX`, `_clamp_sat`) and `art/blender/ageborn_art/sheet.py`
 (`_rule_pct`), and the orchestrator for the colour rule's sentence in DESIGN A11. Nothing shipped changes until a card
 uses the new complexions; no troop is re-rendered with this request.

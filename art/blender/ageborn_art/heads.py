@@ -38,8 +38,8 @@ ROSE = "#D88A7A"      # mixed into the skin for rosy cheeks and a drinker's nose
 # (the A11 skin rule as look.py applies it). Deep skin at 38% renders ashen grey-brown, so the three deep warm
 # complexions under them keep the saturation deep skin has (0.50-0.57) at values of 0.42-0.27 (the creator's old
 # deepest was #4E2C1C): no team colour, lit or shaded, is that dark, and the colour rule's dark-warm exemption
-# (docs/requests/wp4-colour-rule-dark-warm-skin.md) leaves such pixels out. Until it lands, look.py clamps them to
-# 38% and the colour rule counts their dark pixels: no card uses them yet (board S/faces/boards/tones.png).
+# (DESIGN A11; sheet.dark_warm) leaves such colours out of the rule and out of look.py's 38% clamp. No card uses them
+# yet (the boards: S/faces/boards/tones.png, team_deep_844x390.png).
 TONES = {
     "porcelain": "#F0CFB4",
     "fair": "#EBC4A0",

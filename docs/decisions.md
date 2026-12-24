@@ -4087,3 +4087,16 @@ The orchestrator's job 10 and its addition (both blocking R2). Report: `docs/art
 - **The rule they need.** Under today's A11 colour rule they cannot ship (clamped to 38%, and their dark pixels push
   the rule over 10%). `docs/requests/wp4-colour-rule-dark-warm-skin.md` asks that dark warm browns (value under 0.5,
   hue 5-40 degrees, saturation up to 0.75) be outside the rule; no team colour is.
+
+## Queue item 55, FACES: the colour rule's dark-warm exemption made (Track FACES; WP4 visuals art; 2026-12-24)
+
+- **The change.** As approved (docs/requests/wp4-colour-rule-dark-warm-skin.md): dark warm browns (HSV value under
+  0.50, hue 5-40 degrees, saturation at most 0.75) are outside the A11 colour rule. One test, `sheet.dark_warm`, used
+  by `sheet._rule_pct`, `look2d.rule_pct` (which now calls it instead of keeping a copy) and `look._clamp_sat`; DESIGN
+  A11's sentence says so.
+- **Proof.** Every shipped troop sheet (812, 22,698 frames): no frame's figure rose and none crossed 10%
+  (`art/blender/tools/colour_rule_audit.py`); a battle-scale board shows deep skin apart from the orange team.
+- **What a re-render now changes.** 31 shipped cards hold dark warm leathers, woods or hairs the 38% clamp used to
+  pull down; re-rendered, they would draw those browns warmer (visibly only on three Industrial cards and the
+  Longbowman). Listed for REVIEW in `docs/art-round/reports/faces.md` section 9, with the proposal of which troops take
+  the deep complexions.

@@ -141,10 +141,12 @@ def _in_team_band(hue_deg):
 
 
 def _clamp_sat(hex_, limit=SAT_MAX):
-    """Saturation <= limit for colours in the team hue bands (other hues are outside the rule: kept)."""
+    """Saturation <= limit for colours in the team hue bands (other hues, and the dark warm browns the colour rule
+    leaves out, sheet.dark_warm: deep skin, leather, wood, hair, are kept)."""
     import colorsys
+    from . import sheet
     h, s, v = colorsys.rgb_to_hsv(*hex_to_rgb(hex_))
-    if s <= limit or not _in_team_band(h * 360):
+    if s <= limit or not _in_team_band(h * 360) or sheet.dark_warm(h * 360, s, v):
         return hex_
     return rgb_to_hex(colorsys.hsv_to_rgb(h, limit, v))
 

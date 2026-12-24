@@ -2135,7 +2135,7 @@ Rules:
   - Blue/Yellow: #2F7DF6 / #F2C21E
   - High contrast: #1F5FD6 / #FF6A00, plus a stripe pattern on banners
 - Health bars appear only once a unit is damaged, with a ghost segment that drains 300 ms after each hit.
-- **Colour rule (MUST, checked by a gallery test).** Non-team parts of units, turrets, projectiles and lane effects may not use a hue within ±35° of any team hue in any preset (the bands 350°-81° and 182°-254°) at HSV saturation above 40% for more than 10% of the silhouette. Level trims, Legendary auras (white) and effect flashes follow the same rule.
+- **Colour rule (MUST, checked by a gallery test).** Non-team parts of units, turrets, projectiles and lane effects may not use a hue within ±35° of any team hue in any preset (the bands 350°-81° and 182°-254°) at HSV saturation above 40% for more than 10% of the silhouette; dark warm browns (value under 0.5, hue 5-40 degrees, saturation up to 0.75: deep skin, leather, wood, hair) are outside it. Level trims, Legendary auras (white) and effect flashes follow the same rule.
 - **Counter feedback.** A hit whose type modifier is ≥ ×1.5 shows an orange-white "effective" spark (`fx.spark_effective`, `hit_effective`); a hit at ≤ ×0.75 shows a grey "resisted" puff.
 
 **Age palettes.** Large-area colours respect the colour rule; accents cover at most 10% of a silhouette.
