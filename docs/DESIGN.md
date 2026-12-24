@@ -6478,7 +6478,7 @@ Columns: card (rarity, class, cost); signature and numbers ("kept" = today's mec
 | Atlatl Thrower (R Rng 75, Long range) | Long range (kept) | shield walls, clumps, held lines | Sabertooth, Mammoth Matriarch | kept | | |
 | Boulder Hurler (R AH 100) | **Shatter** and the class kit | Woolly Rhino, a Hide Shield wall, Heavies, the Mammoth | Bonker, Hunting Wolves, Sabertooth | "Its boulders smash shields and thick hides: they ignore cover and armour, and deal triple damage to armored and mech." | | |
 | Herbalist (R Sup 110) | Heal (kept) | long fights; a Hardened Rhino | Sabertooth, Atlatl Thrower, Rockfall Shaman | kept | | |
-| Pelt Rager (R Inf 50) | Frenzy (kept) | long scrums | Atlatl Thrower, Tuskback, Cave Bear | kept | | |
+| Pelt Rager (R Inf 50) | Frenzy (kept) | long scrums | Woolly Rhino, Tuskback, Cave Bear (the Woolly Rhino replaces the Atlatl Thrower, which fell to 56.6% after the F1e de-phase change; SIG-CONTENT, 2026-12-24) | kept | | |
 | Beast Caller (E Sup 200) | Summon (kept); pups join a Pack | single big hitters, aimed shots | Pebbler, Sabertooth, Atlatl Thrower | kept, plus "Pups join a Pack with other beasts." | | |
 | Cave Bear (E Hvy 200) | Daze (kept) | clumps, a Sabertooth landing, chargers | Spear Hunter, Boulder Hurler, Mammoth Matriarch | kept | | |
 | Rockfall Shaman (E Sup 200) | Call-in (kept) | shield walls from above, clumps | Sabertooth, Atlatl Thrower | kept | | |
