@@ -197,10 +197,11 @@ Reviewer: REVIEW (strict art director). Brief: `docs/art-round/review-1.md`; sha
   budget is judged the way CI-FIX measured it: Chromium with an iPhone Safari user agent, which takes WebKit's rules.
   - Item 1's bot batch: `bin/chainAI10.sh` runs `item1/botfeel.ts` (each tree's untracked `rvscratch/`) through
     `heavy.sh` on both trees, the same seeds; results `item1/feel_{after,before}.txt`.
-  - State at 01:15 UTC on the 24th: every item has its verdict. `review` merged `orch-check` 113930a (f1-content and
-    the showcase-test fix) at 23:02. Open: the Q5 tray S2's re-check, when FACES' re-framed stills and POLISH's short
-    tray names land; `bin/tray10.mjs` is ready for it (every age's battle tray at 844 x 390, 800 x 360 and
-    1280 x 720 from the tester profile).
+  - State at 08:30 UTC on the 24th (after the container's restart overnight): every item has its verdict.
+    - `review` is fast-forwarded to `orch-check` 459fd75, and `dist-after` is rebuilt from it.
+    - The Q5 tray S2's names half is re-checked (POLISH job 9).
+    - Open: the stills half (FACES' re-framed stills, POLISH job 10's portraits at CSS size x DPR). For it, run
+      `bin/run-tray.sh <tag>` and `bin/run-tray2.sh <tag> 844x390 --insets 47` inside `capture.sh`.
   - Lessons:
     - From 23:30 to 00:20 the machine ran at load 45-50 (three ui-budget runs, Blender, tsx matrices). Specs then fail
       on test timeouts only: re-run them with `--last-failed` when the load drops.
@@ -3625,8 +3626,11 @@ Under review: `orch-check` b1349a3 (round 8; it becomes `main-ipy06f` when green
 f1-content and the showcase-test fix; production build `dist-after` from `review` 2c88ad5). Before: live `main`
 35372c9 (released 2026-12-22 17:17 UTC). Same seeds on both sides; phone 844 x 390 and desktop 1280 x 720 at DPR 2.
 
-**R2: ship after one named fix**, the Q5 tray S2 (item 3; FACES and POLISH, re-check by REVIEW). Every other item can
-ship. The verdict and the nits by owner are at the end of item 7.
+**R2: ship after two named fixes.**
+- The `signatures` sound sheet on live (item 7; AUDIO) is fixed in `main-ipy06f` c42faf0.
+- Left: the Q5 tray S2 (item 3). Its names half landed in 459fd75; still to come are FACES' re-framed stills and
+  POLISH job 10's portraits and notched-iPhone padding. REVIEW re-checks them on one `orch-check` hash.
+- Every other item can ship. The verdict and the nits by owner are at the end of item 7.
 
 ### 1. The live game's changed behaviour
 
@@ -3880,8 +3884,80 @@ What I judged:
       all-or-none rule lands on "all" there.
   - I re-check both when they land.
 
-**Verdict, item 3:** Industrial, Modern, Future and Cosmic faces **can ship** (0 S1, 0 S2). Q5's stills **cannot ship
-until the tray S2 is fixed** (1 S2, 1 nit: the Walker Mech's frame). T-R4 follows the release items.
+**Re-check 1, the names half (orch-check 459fd75, POLISH job 9;** `item3/tray/j9/`, board `item3/tray_j9_844.jpg`**).**
+- **844 x 390: fixed.** All eight ages' trays now show every name, so the cards no longer rest on their portraits
+  alone.
+  - Two lines with at most one hyphen: "Tusk-back", "Saber-tooth", "Car-bineer", "Behe-moth", "Mother-ship".
+  - The seven new short names read well: Mammoth, Elk Chief, Standard, Ram, Grenadier, Saboteur, Engineer.
+- **1280 x 720:** every full name, as before.
+- **800 x 360:** no names, as decided.
+- **A notched iPhone in landscape: no names.** With Safari's safe-area insets (47 px a side, 21 at the foot), the tray
+  at 844 x 390 shows no names in any age I tried (Stone, Gunpowder, Industrial, Future; `item3/tray/j9inset/`, board
+  `item3/tray_j9_inset.jpg`). This confirms POLISH's own finding on the production build. On those phones, and at
+  800 x 360, the portraits still carry the card alone.
+- **The S2 stays open.** Its names half has landed. The stills half (FACES' re-framed stills, and POLISH job 10's
+  portraits at CSS size x DPR) must carry the card where no names fit. The tray's padding on notched phones is the
+  lead's choice (POLISH lists three options). I would take the corner-only padding (16 px a side) with about 17 more
+  short names, tested in a 40 px box: that brings names back on every notched iPhone POLISH measured.
+
+**Re-check 2: the R2 candidate.** This ran on `orch-check` a4d632b, which carries FACES' re-framed stills (06c0895) and
+POLISH job 10 (521aeb2). I built it from `review` b21737a, which has the same code. The shots are in
+`item3/tray/{a4,a4inset,a4x,a4se}/` and the boards in `item3/r2/`. Each run shows every age's battle tray, with the
+tester profile, a one-age war and DPR 2.
+
+| Viewport | 459fd75 | a4d632b |
+|---|---|---|
+| 844 x 390 | Every name; soft portraits | Every name in all eight ages; sharp portraits |
+| 844 x 390, an iPhone 12's insets (47/47/21) | No names in any of the 4 ages tried | Every name in all eight ages |
+| 812 x 375, an iPhone X's insets (44/44/21) | Not tried | Every name in all eight ages |
+| 800 x 360 | No names (as decided) | Every name in all eight ages (short names fitted to 39 px) |
+| 1280 x 720 | Every full name | Every full name; sharp |
+| 667 x 375 (iPhone SE, 8) | Not tried | No names: the cards are 29 x 39 CSS px |
+
+- **Sharp portraits.** At 844 x 390 the portraits were a 72 px bitmap shown on about 145 device pixels. They are now
+  asked for at the box size x DPR (160 px) and are crisp at 2x (`item3/r2/med_zoom_j9_a4.png`).
+- **The stills carry the identifier.**
+  - Busts hold their weapon or prop: the Footman's sword, the Pikeman's pike, the Grenadier's bomb.
+  - Riders come with the mount: the Destrier Knight's lance and horse.
+  - Machines show whole: the Ram, the Bronze Cannon, the Scorpion, the Tankette, the Hover Tank.
+  - At 1280 x 720 the machines read at a glance; 459fd75 showed a crewman's head there
+    (`item3/r2/tray_1280_j9_a4.jpg`).
+- **CI's red row, checked on a cold page.** `bin/fontlate10.mjs` (run in heavy.sh) holds every request under `/fonts/`
+  for 120 s, so the battle comes up on the fallback face.
+  - On the fallback face the tray hides every name: 11 troops miss at 43 px (`data-name-misses`).
+  - 4 s after the text face arrives, all 7 names show.
+  - Before POLISH job 10, that first measure was cached for good.
+- **667 x 375: S2, older than R2, not a blocker.** No names fit there, and the 29 x 39 CSS px cards leave the stills
+  little room (`item3/r2/se_med_cards.png`).
+  - The cost pill covers the top half of the art, and the class badge sits above it. A card shows its cost, its
+    badge and the bottom of a bust.
+  - The cost and the badge still tell the five troops apart, because every age's five have different costs. But the
+    still cannot carry the card there.
+  - FACES measured the same card size on 459fd75, so R2 does not make it worse.
+  - Ask (POLISH, the next HUD pass): in the compact tray, move the cost to a corner tag or a strip at the card's foot,
+    so the art shows.
+- **The notch over the gold counter (POLISH's note): S2, a follow-up, not an R2 blocker.**
+  - The method (`bin/notch.sh`): I drew the sensor housing and the display corners over the notched shots. For an
+    iPhone X: a 30 x 209 pt housing at mid-height and 39 pt corners. For an iPhone 12: about 32 x 210 pt and 47 pt
+    corners.
+  - Notch on the left: the housing's lower end covers the gold coin, and the "A" of "Army" sits at its edge. The
+    digits, "+6/s", the army count, the Council button and the cards stay clear (`item3/r2/notchX_medieval_bl.png`,
+    `notch12_medieval_bl.png`).
+  - Notch on the right: nothing is covered. The power rings sit below the housing's end (`notchX_medieval_br.png`).
+  - Why it does not block R2:
+    - the numbers a player reads stay clear, and the coin repeats what the gold digits say;
+    - no control is covered;
+    - it happens only on the iPhone X to 12, in one of the two landscape orientations;
+    - R2 makes those phones much better, with a name on every card.
+  - The fix is a layout change: keep the counter below the housing's lower end (78% of the height on an iPhone X), or
+    inset the counter alone by the safe area. The overlay can serve as its test.
+- **Not checked by me: the Collection's tiles and the card detail's figure.** `CardTile` and `CardStage` now also ask
+  for portraits at box size x DPR. My script did not reach the Collection from the tester's home, so this rests on
+  POLISH's `portraitPx.test.tsx` and the full verification.
+
+**Verdict, item 3:** Industrial, Modern, Future and Cosmic faces **can ship** (0 S1, 0 S2). **After re-check 2, the
+tray S2 is fixed, and Q5's stills can ship.** Follow-ups: the 667 x 375 tray's cost pill over the art (S2, older than
+R2), the notch over the gold coin (S2), and the Walker Mech's frame (nit). T-R4 follows the release items.
 
 ### 4. Wave D's backdrops: the 24 scenes composed by hand (WORLD-D job 5)
 
@@ -4038,6 +4114,14 @@ next touch the bot).
     30 s test timeout, with no assertion failing (every error is "Test timeout of 30000ms exceeded").
   - Re-run with `--last-failed` at load 10 (one worker, 3.9 min): all 18 passed.
   - CI's clip of job 7 (the Home header's name) stays fixed: `home` passes at every size.
+- **`hud.spec.ts` again on 459fd75** (POLISH job 9 changed the tray): 20 of 21 passed at load 16-19. The one failure,
+  "a tap trains on release", passed 2 of 3 when re-run alone at load 22; the failed run's trace shows why.
+  - Playwright's press lasted about 440 ms from down to up on the busy page, and the tray's long press is a
+    `setTimeout` of 450 ms (`LONG_PRESS_MS`, from pointerdown, `Tray.tsx`). On a late main thread the timer can run
+    before the pointerup, so the tap opens the tip and trains nothing.
+  - The code is older than R2 and job 9 did not touch it, so this is a flake under load, not a regression.
+  - A nit for the HUD: decide tap or hold by the events' own timestamps at pointerup, so a weak phone's late frame
+    never eats a tap.
 
 **Drop 1 and drop 2 on live, static** (the bundle of 2c88ad5):
 - No drop-1 code or data: no `contentFor`, no `drop1`, no `sig1-` tag and no matrix hash `2308c11b` in any chunk.
@@ -4048,6 +4132,18 @@ next touch the bot).
   can emit those events.
 - The rule texts (Backstep, Overrun, Rampage, Tunnel, Spotting, the Stagger caption) are in the strings chunk and show
   only for a signature card.
+- **Again on orch-check 459fd75** (f1-tune2, GATES' kit, F1-AUDIO, POLISH job 9, the card detail's partner rule,
+  DESIGN A13; build `dist-after` from 459fd75): no drop-1 token in any chunk, the new matrix tag `8c84e76a` included.
+  - Every change to `feel.config.json`, `eventMapper.ts` and `signatureFeel.ts` is on a `sig.*` path: charge, glance,
+    shatter, aim, plunder, formations, Tortoise, War Cry, the Hardened clink.
+  - **One live cost (S2, AUDIO; the coordinator made it a must-fix for R2):** the new `signatures` sound sheet sits in
+    the audio service's boot sheets
+    and in the sheets it never lets go of (`service.ts`). Every live player now fetches it after the first tap and
+    keeps it decoded for the session, though none of its 20 cues can play without drop 1:
+    - 213 KB Ogg (301 KB m4a on Safari);
+    - 42.5 s mono at 48 kHz, about 8 MB decoded, which iOS counts against the tab (the service's own note).
+  - Ask: boot and keep the sheet only when the content carries signatures, or load it on the first signature event.
+    AUDIO is moving it to load on the first signature cue, with a test; I re-check it with the tray.
 
 **The AI-tells pass** (`docs/research/ai-tells.md` Part 8: the twelve rules as yes or no for everything new in R2;
 "n/a" where a rule does not reach the item; each "no" with its tell IDs):
@@ -4100,13 +4196,29 @@ Shot, War Cry, Momentum, Backstep, Overrun, Rampage, Tunnel, Spotting and more) 
      a camp fort spawned; `mvpCard` counts every unit of the side. A padlock on the match's best troop reads as a
      broken image. This is older than R2 too: credit the fort, or show the card's art with a "not yours yet" tag.
 
-**One verdict for R2: ship after one named fix.**
-- **S2 (blocks R2), the Q5 tray (item 3).** At 844 x 390 the battle tray drops every name when one does not fit,
-  and the head-and-shoulders stills then read as one head repeated.
+**One verdict for R2 (`orch-check` a4d632b): can ship once the full verification is green.** Both named fixes are in
+and verified: AUDIO's sheet (c42faf0) and the Q5 tray (FACES 06c0895, POLISH 521aeb2; item 3, re-check 2).
+- **S2, the Q5 tray (item 3): fixed in a4d632b.** At 844 x 390 the battle tray used to drop every name when one did
+  not fit, and the head-and-shoulders stills then read as one head repeated.
+  - **Now:** every card shows its name from 800 x 360 up, and on notched iPhones (the iPhone 12's and the iPhone X's
+    insets). The portraits are sharp at DPR 2, and the stills show the weapon, the mount or the whole machine.
+  - CI's red row (names hidden for good on a cold page) is fixed too: checked with the text face held 120 s.
+  - The history follows.
   - Owners: FACES re-frames every still on the card's identifier (head and weapon, the mount, the machine), proven on
     a squint board at the tray's size in colour and greyscale. POLISH gives every name that does not fit at
-    844 x 390 a short tray name, with a test over every card.
-  - REVIEW re-checks both, every age's tray at 844 x 390, 800 x 360 and 1280 x 720 (`bin/tray10.mjs`).
+    844 x 390 a short tray name, with a test over every card (done in job 9).
+  - The coordinator's decision (08:3x UTC): POLISH job 10 takes the corner-only padding on notched iPhones with about
+    17 more short names tested in a 40 px box, together with the portraits at CSS size x DPR.
+  - REVIEW re-checks every age's tray at 844 x 390 (with and without a notched iPhone's insets), 800 x 360 and
+    1280 x 720 (`bin/tray10.mjs`).
+- **S2, the `signatures` sound sheet on live (item 7; AUDIO): fixed in `main-ipy06f` c42faf0** (b877c2d, merged in
+  8b1e041). It was fetched after the first tap and kept decoded (213 KB, about 8 MB) for cues that cannot play
+  without drop 1.
+  - I read the change and its test. `signatures` is out of the boot sheets, and a drop's sheet loads on its first cue,
+    with the ZzFX fallback playing that one, and is then kept.
+  - `files.test.ts` boots the shipped manifest and asserts that no signature sheet is fetched or loaded. A drop cue
+    then loads the sheet, and it stays through the idle minute.
+  - On live no signature cue can play, so live never fetches it. No capture needed.
 - **Everything else can ship:**
   - item 1 (the bot's feel, the WebKit budget, the live catch-up);
   - item 2 (POLISH's jobs 7 and 8);
@@ -4126,7 +4238,19 @@ Shot, War Cry, Momentum, Backstep, Overrun, Rampage, Tunnel, Spotting and more) 
   - F1-AI and SIG-AI: trace the 27-run (live content) and the 38-run (drop 1) in item 6's grids. The bot's bad
     pushes into a held ball at tiers VI-X are a note.
   - CI-FIX: a smaller first slice on a hidden tab's return would look smoother (a note).
+  - The lead: the tray's side padding on notched iPhones (POLISH job 9's finding).
   - The online preview's owner: weight the found player's "any flag" pick by a plausible player share.
+  - The HUD: tap or hold by the events' timestamps, not by the 450 ms timer (hud.spec's tap test flakes under load).
+  - The HUD (POLISH), both S2 follow-ups from re-check 2:
+    - the 667 x 375 tray's cost pill covers the stills (older than R2);
+    - on an iPhone X to 12 with the notch on the left, the housing covers the gold coin.
+- **The rest of a4d632b since 459fd75, read for its effect on live:**
+  - AUDIO-3 caps three of the commonest repeated cues, so fewer copies pile up: `fuse_hiss` to 1 voice and 800 ms,
+    `base_hit` to 2 voices and 600 ms, `aim_draw` to 1 voice and 500 ms (it was 2 and 300). I did not listen.
+  - Drop 2's sheet, `signatures2`, is not a boot sheet. It loads only when a drop warms it.
+  - The event mapper's new keys are all `sig.*`. Content's `focus` is a drop-2 field that plain levies strip. Both are
+    inert on live.
+  - The rest is docs, the gates' go file and the audit report.
   - The Result's owner: a fort-spawned MVP the player does not own shows as a padlocked silhouette.
   - Watch: the VS flag pair drew black once (not reproduced).
 
@@ -4187,3 +4311,186 @@ What the rendered route would need, if the owner prefers it:
   composited at runtime in a fixed order (the hat over the hair);
 - an expression set for the emotes and the Result moments;
 - a byte budget for parts x expressions at the sizes shown.
+
+### A first look at drop 2's branches (`d2-art` 77aad60, `d2-ui` c5e5484; not in R2, inert on live by design)
+
+**`d2-art` (ART-2's pose clips).** Live inertness checked against `orch-check` (`bin/xsheetcmp.py`, the changed files
+in `d2/`):
+- **Live draws the same.**
+  - In the ten changed extras sheets (Fusilier, Toy Soldier, Voltigeurs, Carbineer, Iron Mantlet; 1x and HD), every
+    clip both trees have is pixel for pixel the same, with the same source sizes and anchors, apart from the
+    re-authored drop-2 poses (`kneel_fire`, `square`, `shield_lock`). `kneel_shot`, its aimed variants and `hop_back`
+    are new.
+  - The damage bundles change only those clips' tracks.
+  - The core sheets are byte for byte (ART-2's proof).
+  - The new view code in `atlas.ts` acts only while a unit's stance is drop 2's kneel or for drop 2's poses.
+- **One live cost, the same kind as the audio sheet.** Live loads a unit's extras sheet with it (its aimed variants
+  are there), and the drop-2 frames now ride in it. Live pays this for frames it never draws; ART-2's own table
+  gives the bytes:
+  - the Fusilier's extras +65 KB (1x) and +240 KB (HD), with +1.26 M decoded pixels in HD (about 5 MB RGBA) whenever
+    a Fusilier is on the field;
+  - the Toy Soldier +81 KB and +253 KB (+1.23 M pixels);
+  - the others +2 to +11 KB.
+  - The memory governor counts them (`unitSheetPixels.gen.ts`), so on WebKit's 200 MB budget they push other units
+    to 1x sooner.
+  - Ask, before `d2-art` reaches a live release: by the rule the coordinator set for the audio sheet, put drop-2-only
+    frames where live does not load them (an extras sheet of their own, loaded with drop 2's content), or record the
+    exception.
+  - The coordinator's decision: SIG-ART moves drop-only frames, drop 1's clips too, into per-drop sheets loaded with
+    the drop's content, before any live release carries them. The Toy Soldier's pixel-check exception is approved.
+- **At game scale** (ART-2's judging frames, `S/d2-art/judge/`; board `d2/look/art2_phone.jpg`):
+  - the Square reads on a phone as a hedge of bayonets against the horse, unlike the port-arms guard;
+  - the Firing Line's kneel reads as the front man a head lower with his musket level, subtle in a crowded clump,
+    where the pip carries it;
+  - both are on model, with the troops' line and light.
+- ART-2 asks the coordinator to approve the Toy Soldier's pixel-check exception (the shipped skin is already 3.85%
+  over its unit). I see no reason against it: its parity with the unit is clean (IoU min 0.936).
+
+**`d2-ui` (SIG-UI's UI-2).**
+- The six new captions (Tunnel, Focus, Burn, Overrun, Firing Line, Square) keep drop 1's template, "Keyword: what it
+  does. What stops it.", in plain words, with no exclamation mark and no em dash. The Sapper warning is the one urgent
+  caption, timed on the telegraph.
+- Its live inertness rests on its tests ("live and drop-1 content have none of the six"). I took no screens of
+  `d2-ui`; drop 2's own gate review should.
+
+### Owner item 56: WORLD-D job 6's first three proofs (`world-d` 71d7585; Iron Valley, Treasure Cove, Windmill Polder)
+
+The owner finds the backdrops AI-like and illogical and wants them beautiful, logical and impressive. SCENE-AUDIT's
+inventory is `docs/art-round/scene-logic-audit.md` (`orch-check` 2bea8ca). I judged WORLD-D's proof boards
+(`S/world-d/boards/j6p/pairs/`, before = job 5 on 459fd75, after = job 6) and its Lite shots, with my own DPR-2
+crops. No captures were needed.
+
+**Verdict: not ready to roll out to the other scenes.** Most logic fixes landed. The replacements still read as
+primitives, though, and none of the three scenes is impressive yet. Re-proof these three scenes after the kit fixes
+below.
+
+| Scene | Audit item | Status |
+|---|---|---|
+| Iron Valley | #1 S1, the brick works' blade roof | The logic is fixed (the roof sits square on the hall). The craft is not: the roof is a flat pale-grey lid, with no slate value, courses, eave shadow or ridge lantern |
+| Iron Valley | #2 S2, the terraces as huts | Fixed: the rows are continuous, with stacks on the party walls |
+| Iron Valley | #3 S2, the viaduct's ends | Fixed: both abutments land on the slopes, and the chapel stands clear |
+| Treasure Cove | #1 S1, the pancake islet | **Not fixed**: the pancakes became one flat-topped pale-grey plinth with a vertical front. The bastions are still soft round towers, and the walls sit on it as a second box |
+| Treasure Cove | #2 S1, the rope bridge | Fixed (removed). The Jolly Roger and a beached wreck are in |
+| Treasure Cove | #3 S2, the bushes on the sea | Fixed (none at phone M or on desktop) |
+| Windmill Polder | #1 Lite, the dropped sprites | Fixed: in Lite the gallery mill has its sails and the bridge has a deck |
+| Windmill Polder | #2 S2, the knotwilg | **Not fixed**: the left one is now a cloud-pruned tree of a dozen shaded balls (a niwaki, the strongest pad tell of the three scenes, and the biggest shape on the left). The others are still the hand |
+| Windmill Polder | #3 S2, the drawbridge | **Half fixed**: High has a beam, a chain and a raised leaf. But the leaf is a pale lattice (a ladder), the beam stays level while the leaf is up, the two posts left and right are the galg seen from the road (the goalpost), and the bridge crosses nothing |
+| Windmill Polder | #4 nit, the poplars | Better: 5 trees with gaps and two heights |
+
+**New findings.**
+- **S2, desktop:** the new far-right mill stands exactly in front of the distant tower. Its sails hang at 60% of its
+  height, with the tower's red top and spire above them, so it reads as a mill with a steeple for a cap
+  (`wp_tower.png`).
+- **Nit:** the polder's barge has a grey steel hull and a cabin with two portholes and a stove pipe. That reads as a
+  face, and as a steam launch in the Gunpowder age (`wp_barge.png`).
+- **Nit:** the polder's brown squares on red bases read as sign boards.
+- **Nit, outside the audit:** Powder Bay's ground, which both Gunpowder scenes show (WORLD-D's `grounds.py`), is a
+  quay of 24 identical pill-shaped stones, with a bollard every third stone and a gap of about 220 px
+  (`bands_3.png`).
+
+**Still generator-made** (the kit-level asks, sent to WORLD-D with the fixes):
+1. Ball crowns on every tree: the polder's new tree and its horizon bands, the valley's hill trees, and the cove's
+   palm fronds (chains of discs). Each species needs its own silhouette: a knotwilg as a brush of rods on a knobbly
+   head, a poplar as a column, an elm with gaps and limbs, and a palm with pinnate fronds on a tapering trunk.
+2. Roofs and rock in one flat value read as lids and plinths. They need three values plus slate courses, a ridge, a
+   gable end and a ridge lantern. The islet needs to be a dark rock with joints, an overhang, a cave and surf, with
+   the walls following its edge and arrowhead bastions.
+3. The drawbridge in profile: one post, because the galg's two posts overlap in depth, with a seesaw beam and chains
+   to a plank deck. It should cross a side channel, with the dike road meeting it, and the beam should tilt when the
+   leaf rises.
+4. No tangents between the far and near planes.
+5. Period objects: the barge as a trekschuit or a praam, and the stolps with pyramid roofs.
+
+**Impressive: no.** On desktop, the upper 55% of all three scenes is still a flat gradient with a sun disc and four
+flat cloud cut-outs. The heroes are the same size, and there is no value ladder or side framing. It is still a
+thin strip under a big sky. Each scene needs:
+- a designed sky: smog and a low sun for Iron Valley, a tall Dutch cumulus sky for the polder, tropical cumulus and
+  a squall for the cove;
+- the hero 1.5 to 2 times taller and nearer;
+- a dark near piece per side that belongs to the place;
+- a value ladder from a dark near plane to a light sky.
+
+**Evidence:** `S/review/j10/j6look/`:
+- Iron Valley: `iv_*`
+- Treasure Cove: `tc_*`
+- Windmill Polder: `wp_*`
+- Ground strips: `bands_3.png`, `ground/`
+
+#### The Windmill Polder taken to impressive (WORLD-D, iterations 1 to 3b, then the runtime HUD fit)
+
+The coordinator had WORLD-D take the polder alone to excellence first, iterating with me, and only then carry the kit
+into the other 23 scenes. My iteration looks are in `S/review/j10/j6look/iter/` (`bin/polder-look.sh`: before-over-after
+pairs, the 5-step value posterize, a squint). WORLD-D's boards are in `S/world-d/boards/`.
+
+| Iteration | What changed | Verdict |
+|---|---|---|
+| 1 (d798d01) | The gallery mill at 1.7x; a value ladder; three cumulus; knotwilgen | A real step, not impressive. **In the real game on phone, the HUD's tug-of-war bar hid the hero's cap and three of its four sails.** The cumulus read as plaster and stood in a row; the willows read as potted yuccas |
+| 2 (fb184da) | Painted 2D sky; the hero cut to 99 lu to clear the bar; real knotwilgen; the smock mill's craft (cap, tail, wheel, stage); the molengang; the trekschuit and a towpath drawbridge; the meadows, the stolps, the quay | Logical and beautiful on phone, with nothing generator-made at game scale. Not impressive: the land had no light, the clouds were cauliflowers, and on desktop the hero no longer held the frame |
+| 3b (123559a) | Cloud shadows and a sunlit band; one dominant tower, a heavy cloud with a shower; brick under the stage; the bridge's double beam, ballast box and chains, with a moored praam; plus the runtime HUD fit (031eac6, b2f2d7b), so the hero is sized for the desktop again | **Impressive**, on phone (real framing with the HUD, L/M/R) and on desktop. The roll-out may start once the two must-fixes below are in the kit |
+
+**Iteration 3b, the must-fixes before the roll-out:**
+1. **The cloud shadows are screen bands.** They slice vertical objects: each far mill carries a dark stripe that
+   continues the field band behind it, so the mills read as see-through. The church's upper half sits in a band whose
+   edge runs straight across it (`iter/it3b/desk_molengang.png`, `desk_town.png`, `phoneR_molengang.png`).
+   - A cloud shadow is a patch on the ground. An object is in it or out of it from its foot to its top.
+   - Fix: project the shadows from the sun lamp through a cloud gobo, or mask a 2D overlay per object by its foot.
+2. **The runtime fit's one regression, the City Siege.** At 844 x 390 and 812 x 375 the Trojan horse (mid strip,
+   scaled) now stands half hidden behind the siege shed (near strip, unscaled), and is smaller than the near tent.
+   - Cause: the fit moves mid pieces against near pieces (scale and pan).
+   - Fix the Siege, and add a guard: no landmark of a fitted strip may overlap a near piece at the phone's pans.
+
+**The runtime fit across the 24 scenes** (WORLD-D's contact sheets at 844 x 390, 812 x 375 and desktop) is
+approved:
+- Every skyline now sits under the HUD's bar on phone. Aegean's temple, Iron Valley's stacks, Cosmic's towers and
+  planet, the monsoon's rope bridge and temple, and the volcano's plume come out from behind the HUD.
+- The desktop is unchanged except three far strips, which shrink a little.
+- Side effects for the roll-out:
+  - Mid-strip heroes are smaller on phone (Medieval's castle about two thirds, the cove's fort about half, the moor's
+    abbey). Size each hero for the desktop, as the polder's is.
+  - The Ringed Giant's planet (back strip) still sits under the bar.
+  - The Future ground's white pills and the Medieval ground's blue ovals are the same cloned rows that Powder Bay's
+    quay had.
+
+**Polder nits:**
+- the horizon's streak clouds are pills;
+- cloud C's dark belly sits behind the phone HUD's right-hand cluster;
+- the freshly cut pollards read as pale whisk brooms at 1x.
+
+**Iteration 4 (world-d 4bd6219, 331b021): both must-fixes verified, and the polder is done.**
+- **Shadows.** The cloud shadows are now laid on the ground plan from the strip's position pass. The molengang's mills
+  and the church are lit from foot to top, while the field bands behind them stay in shade (`iter/it4/nits_zoom.png`,
+  WORLD-D's `boards/wpi4_shadow_*`).
+- **City Siege.**
+  - The wooden horse now stands in the camp on the mid strip, the same strip as the ram's shed, so the fit cannot
+    slide one behind the other.
+  - The guard (`backdropFit.test.ts`): tagged landmarks and near pieces (`Stage.mark`, layers.json `marks`), at most
+    12% cover, both phone sizes at the left-base, mid-lane and right-base pans. The old Siege is kept as a failing
+    case.
+  - Only tagged pieces are guarded, so each rolled-out scene needs its tags.
+- **The polder's nits are fixed.** The streaks are frayed lenses, cloud C is lighter with its belly under the bar on a
+  phone, the far willows are leafy fans, and the cut pollards are bare knobs.
+- **The roll-out has started** (Treasure Cove and Iron Valley first). I judge each scene against the polder's bar and
+  the audit's S1/S2 list for that scene.
+
+**The roll-out, first two scenes (world-d: Treasure Cove 5358be6 and 28db201, Iron Valley 00103b0): logic fixed, not
+yet at the polder's bar.** Both fix the audit's logic items, fit under the HUD and pass the guard. Three of the kit
+rules the polder set are not yet applied (crops in `S/review/j10/j6look/roll/`).
+
+- **Treasure Cove.**
+  - In: one rock islet with a sea cave and a stair to the gate; the wreck in place of the rope bridge; no bushes over
+    the sea; square bastions; the black flag.
+  - Style: the islet's broad planar facets and the green pyramid hills read as a low-poly asset pack, foreign to the
+    game's soft toon forms. Basalt needs a dense rhythm of narrow columns, overhangs and foam.
+  - The rock is mid-grey: the wreck and the near palm are darker than the hero in the posterize.
+  - The palms still have bead-chain fronds on an even rod.
+  - Bead rows: the round bushes along the waterline, and the fort's eight identical round gun ports.
+- **Iron Valley.**
+  - In: the audit's three items; a smog canopy that fills the desktop's upper half; the low sun as the light source;
+    the mill dark as the hero.
+  - Roofs are still one flat value. In the real game on phone, the brick works' roof is a grey box lid.
+  - The canopy is not fed: the stacks' smoke does not rise into it.
+  - Its banks are four lenses of one shape.
+  - The composition is a frieze: everything in one row before the viaduct, and the terraces do not step up the
+    valley.
+- Asks sent to WORLD-D: put the roof, tree and repeat rules into the kit, and check each scene's posterize, a 1x phone
+  crop and its tags before its proof.
