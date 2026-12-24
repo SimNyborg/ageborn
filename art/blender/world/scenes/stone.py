@@ -278,11 +278,23 @@ def sm_mid(st, P):
     rock(gcl, (716, 112, 72), (42, 34, 64), seed=63, jag=0.16, p=2.6)
     rock(gcl2, (658, 120, 140), (56, 32, 48), seed=64, jag=0.14, p=2.8)
     rock(gcl, (672, 118, 184), (40, 28, 24), seed=65, jag=0.18, p=2.6)
-    for (x, z, rx) in ((626, 108, 18), (698, 132, 22), (644, 192, 16), (688, 200, 14)):
-        gmo.blob((x, 92, z), (rx, 10, 5), p=2.2)
+    # (job 6) the cliff is the face of a spur of the mountain: its mass runs back and up from the cliff top, and the stream
+    # from the snowfields comes down a cleft in it to the lip (the fall sprang from an isolated stack); moss lies as a
+    # skin on the ledges' tops, not as pads stuck out of the faces
+    rock(gcl2, (668, 168, 150), (128, 54, 92), seed=66, jag=0.1, p=2.4)
+    rock(gcl, (690, 196, 188), (96, 40, 54), seed=67, jag=0.12, p=2.4)
+    kit.snow_cap(gmo, (672, 118, 184), (40, 28, 24), seed=65, jag=0.18, p=2.6, cut=196)
+    kit.snow_cap(gmo, (658, 120, 140), (56, 32, 48), seed=64, jag=0.14, p=2.8, cut=172)
+    kit.snow_cap(gmo, (716, 112, 72), (42, 34, 64), seed=63, jag=0.16, p=2.6, cut=120)
+    gst_ = pt.g(SM["water"], finish="gloss", outline=0.3)
+    stream = ((646, 206, 236), (650, 180, 226), (655, 150, 214), (658, 118, 202), (660, 92, 193), (660, 74, 187))
+    for (ax, ay, az), (bx, by, bz) in zip(stream, stream[1:]):
+        gst_.capsule((ax, ay, az + 1.2), (bx, by, bz + 1.2), 4.6, 4.2)
+        gcl2.capsule((ax - 7, ay, az + 1.0), (bx - 7, by, bz + 1.0), 2.6, 2.4)      # the cleft's lips
+        gcl2.capsule((ax + 7, ay, az + 1.4), (bx + 7, by, bz + 1.4), 2.6, 2.4)
     kit.spruce(gp, None, gt, 696, 120, 72, 17, seed=990, z=196, tiers=4, snow=False)
     wx, wy, wt, wb, ww = SM_FALLS
-    kit.waterfall(pt, wx, wy, wt, wb, ww, water=SM["water"], water_hi=SM["water_hi"], foam=SM["foam"], pool=SM["pool"], seed=5)
+    kit.waterfall(pt, wx, wy, wt, wb, ww, water=SM["water"], water_hi=SM["water_hi"], foam=SM["foam"], pool=SM["pool"], seed=5, source=stream[0])
     # the stream from the pool across the bank, to the right
     gwa = pt.g(SM["pool"], finish="gloss", outline=0.3)
     for k, (x, y) in enumerate(((684, 50), (716, 44), (752, 40), (790, 38), (828, 40))):
@@ -626,6 +638,13 @@ def gv_far(st, P):
         prof = [(0.01, 0)] + [(5.2 + 1.8 * math.sin(t * 7 + k), t * L) for t in (0.04, 0.2, 0.36, 0.52, 0.68, 0.84)] + [(1.6, L), (0.01, L + 2)]
         (gfw if k % 2 == 0 else gfw2).lathe(prof, (x, 292, 282), (x, 292, 282 - L - 2), segs=9)
     kit.icicles(gfw2, 790, 812, 294, 276, 56, seed=7)
+    # (job 6) the icefall comes off a snowfield in a notch of the mountain behind it: the cliff runs back into the slope and
+    # the snowfield's tongue spills over the lip (the cascade hung from the flat top of an isolated tower)
+    rock(gcl, (852, 412, 236), (126, 70, 150), seed=44, jag=0.12, p=2.6)
+    kit.snow_cap(gs, (852, 412, 236), (126, 70, 150), seed=44, jag=0.12, p=2.6, cut=286)
+    gs.blob((832, 330, 290), (30, 42, 12), p=2.4, rot=(-16, 0, 0))
+    gs.blob((838, 368, 318), (40, 34, 16), p=2.4, rot=(-20, 0, 0))
+    kit.note_fall((830, 292, 282), (842, 400, 352))
     kit.icicles(gfw2, 850, 872, 294, 272, 50, seed=8)
     # the frozen pool at the cascade's foot, on the valley floor (round 3: it hovered above the snow)
     gfw.lathe([(0.01, 0), (44, 0), (44, 3.4), (0.01, 4.4)], (830, 282, 66), (830, 282, 70.4), segs=24, squash=(1.0, 0.36))

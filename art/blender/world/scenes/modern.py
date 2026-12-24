@@ -379,10 +379,23 @@ def _quonset(gmet, gmet2, gd, x, y, z, r, L, yaw=0.0, ribs=5):
 _MESA_PROFILE = ((0.0, 1.0), (0.45, 0.975), (0.86, 0.945), (0.875, 0.972), (1.0, 0.962))
 
 
+def _angular_plan(rx, ry, seed):
+    """A mesa's plan (job 6): seven to ten corners at uneven angles and distances, one or two pulled in as bays, so its
+    cliffs are straight faces of their own lengths and turns (the kit's lobed ellipse read as a drum)."""
+    rnd = random.Random(seed * 7 + 3)
+    n = rnd.randint(7, 10)
+    pts = []
+    for i in range(n):
+        a = 2 * math.pi * (i + rnd.uniform(-0.32, 0.32)) / n
+        k = rnd.uniform(0.78, 1.12) * (0.72 if rnd.random() < 0.18 else 1.0)
+        pts.append((math.cos(a) * rx * k, math.sin(a) * ry * k))
+    return pts
+
+
 def _mesa(g_body, g_talus, g_cap, g_gully, g_rib, g_line, x, y, z, rx, ry, h, seed=0, tier=0.0, flutes=True):
     from world.common import _jitter
     rnd = random.Random(seed)
-    plan = kit._butte_plan(rx, ry, seed)
+    plan = _angular_plan(rx, ry, seed)
 
     def inset(f):
         for (f0, s0), (f1, s1) in zip(_MESA_PROFILE, _MESA_PROFILE[1:]):
@@ -393,10 +406,12 @@ def _mesa(g_body, g_talus, g_cap, g_gully, g_rib, g_line, x, y, z, rx, ry, h, se
     kit._prism(g_body, x, y, z, plan, [(z + f * h, sc) for f, sc in _MESA_PROFILE])
     kit._prism(g_cap, x, y, z, plan, [(z + 0.878 * h, 0.976), (z + h + 0.5, 0.966)])
     if tier > 0:
-        sub = [(px * 0.5 + rx * 0.18, py * 0.6) for px, py in kit._butte_plan(rx, ry, seed + 3)]
-        th = h * tier
-        kit._prism(g_body, x, y, z + h, sub, [(z + h - 1, 1.0), (z + h + th * 0.88, 0.96), (z + h + th, 0.97)])
-        kit._prism(g_cap, x, y, z + h, sub, [(z + h + th * 0.88, 0.99), (z + h + th + 0.5, 0.98)])
+        # (job 6: a second, taller block grown into one end of the mesa from the ground, so the skyline steps up on one side;
+        # a smaller tier centred on top read as a two-tier cake)
+        sub = [(px * 0.48 + rx * 0.42, py * 0.8 + ry * 0.06) for px, py in _angular_plan(rx, ry, seed + 3)]
+        th = h * (1.0 + tier)
+        kit._prism(g_body, x, y, z, sub, [(z + f * th, sc) for f, sc in _MESA_PROFILE])
+        kit._prism(g_cap, x, y, z, sub, [(z + 0.878 * th, 0.976), (z + th + 0.5, 0.966)])
     # the flutes: on every camera-facing side of the plan, gullies from under the cap down to the talus, each with a
     # lit rib on its left (the light comes from above and in front: the rib's top catches it)
     n = len(plan)
@@ -815,26 +830,37 @@ def mr_far(st, P):
                 kit.round_bush(pt.g(MR["jungle"], outline=0.3), fx + side * (26 + j * 14) * k_, fy - 4, rnd.uniform(9, 13), seed=int(fx) + 80 + j + side,
                                z=fz - 6 + j * 2, flat=0.86)
         _falls(pt, st, fall, rnd)
+        # (job 6) its river, down from the hills behind through a cleft in the canopy to the lip (it fell from a flat top
+        # with no river above it)
+        grv = pt.g(MR["water"], finish="gloss", outline=0.3)
+        riv = [(fx + 10 * k_, fy + 120, fz + 58 * k_), (fx + 4 * k_, fy + 80, fz + 34 * k_), (fx - 3 * k_, fy + 40, fz + 14 * k_), (fx, fy - 4, fz)]
+        for (ax, ay, az), (bx, by, bz) in zip(riv, riv[1:]):
+            grv.capsule((ax, ay, az + 1), (bx, by, bz + 1), 7 * k_ + 2, 7 * k_ + 2)
+            gr2.capsule((ax - 12 * k_, ay, az), (bx - 12 * k_, by, bz), 4 * k_ + 1, 4 * k_ + 1)
+            gr2.capsule((ax + 12 * k_, ay, az), (bx + 12 * k_, by, bz), 4 * k_ + 1, 4 * k_ + 1)
+        kit.note_fall((fx, fy, fz), riv[0])
     # 2. the rope bridge (the signature) across the gorge above the great fall: plank deck sagging between two
     # pairs of posts on the cliff tops, rope rails and hangers
+    # (job 6: from cliff top to cliff top over the fall's notch, its posts on the rock; it ran from the karst to a lone post
+    # standing on nothing above the canopy)
     fx, fy, fz, drop = MR_FALL
-    x0, x1, zb, sag = fx - 150, fx + 150, fz + 30, 30
+    x0, x1, zb, sag = fx - 44, fx + 44, fz + 22, 9
     gwd, grp = pt.g(MR["wood"], outline=0.3), pt.g(MR["rope"], outline=0.0, highlight=False)
     deck = []
-    for k in range(31):
-        t = k / 30
+    for k in range(13):
+        t = k / 12
         x = x0 + (x1 - x0) * t
         z = zb - sag * (1 - (2 * t - 1) ** 2)
         deck.append((x, fy - 30, z))
-        box(gwd, (x, fy - 30, z), (4.4, 6, 0.9), p=6, cuts=1)
+        box(gwd, (x, fy - 30, z), (3.4, 6, 0.9), p=6, cuts=1)
     for dz, dy in ((12, -6.4), (12, 6.4)):
         for (a, b) in zip(deck, deck[1:]):
             grp.capsule((a[0], a[1] + dy, a[2] + dz), (b[0], b[1] + dy, b[2] + dz), 0.6)
-    for k in range(0, 31, 2):
+    for k in range(0, 13, 2):
         grp.capsule((deck[k][0], deck[k][1] - 6.4, deck[k][2]), (deck[k][0], deck[k][1] - 6.4, deck[k][2] + 12), 0.4)
     for x in (x0, x1):
         for dy in (-7, 7):
-            gwd.capsule((x, fy - 30 + dy, zb - 22), (x, fy - 30 + dy, zb + 20), 1.6)
+            gwd.capsule((x, fy - 30 + dy, fz + 6), (x, fy - 30 + dy, zb + 18), 1.6)
     # 3. the temple ruin on the cliff right of the falls: stepped stone terraces with a shrine, vines, a fire
     tx, ty, tz = 640.0, 520.0, 168.0
     gt, gt2 = pt.g(MR["temple"], outline=0.5), pt.g(MR["temple_dk"], outline=0.4)

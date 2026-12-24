@@ -522,6 +522,24 @@ def rg_back(st, P):
     tilt = (14.0, -12.0, 0.0)
     for (r0, r1, c) in ((R * 1.3, R * 1.6, RG["ring"]), (R * 1.64, R * 1.76, RG["ring2"]), (R * 1.82, R * 1.94, RG["ring3"])):
         kit.annulus(pt.g(c, outline=0.0), (px, py, pz), r0, r1, 1.6, rot=tilt, segs=128)
+    # (job 6) the station's habitat wheel in orbit, in front of the giant's bands: a wheel spins for its gravity in space,
+    # it cannot stand on a moon (it stood on the ground on a pole that stopped short of its hub)
+    from mathutils import Euler, Vector
+    sx_, sy_, sz_ = px + 96, py - 220, pz + 104
+    tip = (64.0, 0.0, -18.0)
+    gsh, gsb, gsm = pt.g(mixc(RG["hull"], P["skyBottom"], 0.18), outline=0.0), pt.g(mixc(RG["band"], P["skyBottom"], 0.2), outline=0.0), \
+        pt.g(mixc(RG["metal_dk"], P["skyBottom"], 0.16), outline=0.0)
+    kit.tube_ring(gsh, (sx_, sy_, sz_), 34, 4.0, rot=tip, segs=40)
+    kit.annulus(gsb, (sx_, sy_, sz_), 30.0, 30.8, 8.0, rot=tip, segs=64)
+    e = Euler(tuple(math.radians(v) for v in tip), "XYZ").to_matrix()
+    for k in range(6):
+        a = math.pi * 2 * k / 6
+        q = Vector((sx_, sy_, sz_)) + e @ Vector((31 * math.cos(a), 31 * math.sin(a), 0))
+        gsm.capsule((sx_, sy_, sz_), tuple(q), 1.1)
+    gsh.sphere((sx_, sy_, sz_), 6.4, cuts=4)
+    ax_ = e @ Vector((0, 0, 1))
+    gsm.capsule((sx_, sy_, sz_), tuple(Vector((sx_, sy_, sz_)) + ax_ * 22), 2.0, 1.6)      # the spindle to its docking port
+    gsh.blob(tuple(Vector((sx_, sy_, sz_)) + ax_ * 24), (4.0, 4.0, 4.0), p=2.6)
     # the asteroid belt: small rocks along a shallow arc across the sky
     rnd = random.Random(9)
     ga = pt.g(mixc(RG["rock"], P["skyBottom"], 0.2), outline=0.0)
@@ -551,31 +569,32 @@ def rg_far(st, P):
     gh, gb, gm, gmd = pt.g(RG["hull"], outline=0.5), pt.g(RG["band"], outline=0.4), pt.g(RG["metal"], finish="metal", outline=0.4), \
         pt.g(RG["metal_dk"], outline=0.4)
     gw = pt.g(RG["window"], glow=True)
-    wx, wy, wz = 300.0, 300.0, 196.0
-    gmd.capsule((wx, wy, 70), (wx, wy, wz - 30), 4.0, 3.0)
-    # the wheel: a torus tipped toward the camera, spokes to a hub; hazed into the scene (round 3, review 2:
-    # in the station's white it was the brightest thing in the half, brighter than the units)
-    from mathutils import Euler, Vector
-    tip = (68.0, 0.0, 0.0)
-    ghw, gbw = pt.g(hz(RG["hull"], 0.34), outline=0.3), pt.g(hz(RG["band"], 0.3), outline=0.3)
-    gmw = pt.g(hz(RG["metal_dk"], 0.24), outline=0.3)
-    kit.tube_ring(ghw, (wx, wy, wz), 66, 7, rot=tip, segs=40)
-    kit.annulus(gbw, (wx, wy, wz), 58.4, 59.6, 15.2, rot=tip, segs=64)
-    e = Euler(tuple(math.radians(v) for v in tip), "XYZ").to_matrix()
-    for k in range(6):
-        a = math.pi * 2 * k / 6
-        q = Vector((wx, wy, wz)) + e @ Vector((60 * math.cos(a), 60 * math.sin(a), 0))
-        gmw.capsule((wx, wy, wz), tuple(q), 1.8)
-    ghw.sphere((wx, wy, wz), 12, cuts=4)
-    gbw.lathe([(12.4, -2), (13, -2), (13, 2), (12.4, 2)], (wx, wy, wz), (wx, wy, wz + 1), segs=24)
-    for k in range(12):
-        a = math.pi * 2 * (k + 0.5) / 12
-        q = Vector((wx, wy, wz)) + e @ Vector((66 * math.cos(a), 66 * math.sin(a), 0)) + Vector((0, -7.2, 0))
-        if q.y > wy:
-            continue
-        gw.sphere(tuple(q), 2.0, cuts=2)
+    # (job 6) the outpost's living quarters as a moon base builds them: two vaulted habitats half buried under regolith
+    # berms (shielding), an airlock with its lit door, a pressurised walkway on legs to the dome (the habitat wheel now
+    # turns in orbit, in the back strip)
+    grg = pt.g(RG["regolith_lt"], outline=0.4)
+    G = kit.Ground(g)
+    for (hx_, hl, hr) in ((262.0, 58.0, 22.0), (352.0, 44.0, 18.0)):
+        hz_ = G.at(hx_, 300, 70.0)
+        gh.lathe([(0.01, 0), (hr, 0.8), (hr, hl - 0.8), (0.01, hl)], (hx_ - hl / 2, 300, hz_), (hx_ + hl / 2, 300, hz_), segs=24, squash=(1.0, 0.8))
+        rock(grg, (hx_, 314, hz_), (hl * 0.62, 16, hr * 0.95), seed=int(hx_), jag=0.1, p=2.4)     # the berm over its back
+        for t_ in (0.25, 0.75):
+            gb.lathe([(hr + 0.2, -1.2), (hr + 0.8, -1.2), (hr + 0.8, 1.2), (hr + 0.2, 1.2)], (hx_ - hl / 2 + hl * t_, 300, hz_),
+                     (hx_ - hl / 2 + hl * t_ + 1, 300, hz_), segs=24, squash=(1.0, 0.8))
+    az_ = G.at(226, 296, 66.0)
+    box(gh, (226, 296, az_ + 8), (8, 7, 10), p=8, cuts=1)                                       # the airlock
+    box(pt.g(RG["window"], glow=True), (226, 288.6, az_ + 7), (3.0, 0.4, 5.4), p=8, cuts=1)
+    st.light((226, 287, az_ + 8), 5)
+    wz0, wz1 = G.at(374, 296, 70.0) + 10, G.at(430, 292, 64.0) + 10                            # the walkway to the dome, on legs
+    gm.capsule((374, 296, wz0), (430, 292, wz1), 3.6)
+    for lx_ in (388, 412):
+        gz_ = G.at(lx_, 295, 64.0)
+        gmd.capsule((lx_, 295, gz_ - 1), (lx_, 295, wz0 + (wz1 - wz0) * (lx_ - 374) / 56), 1.0)
+    hz0 = G.at(262, 300, 70.0)
+    for k in range(5):
+        gw.sphere((246 + k * 9, 278.6, hz0 + 10), 1.4, cuts=2)
         if k % 2 == 0:
-            st.light(tuple(q), 4)
+            st.light((246 + k * 9, 277, hz0 + 10), 3)
     # the docking tower with a beacon
     tx = 620.0
     box(gh, (tx, 310, 120), (16, 14, 60), p=6, cuts=2, taper=(1.12, 0.9))

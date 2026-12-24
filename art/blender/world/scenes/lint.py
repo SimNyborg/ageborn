@@ -13,8 +13,12 @@ make no sense"). A scene that breaks one fails its render, so no scene can make 
 5. clones: no build of one kind and size five or more times in a row at even steps (one depth within 12 lu, the steps'
    spread under an eighth of their mean, as a loop lays a row out); a planted row or a tree line whose crowns run into
    one mass (`with kit.planted():`) is meant to be even.
+6. lanes: a boat's path sprite runs over open water only: under its waterline, along every visible stretch, the
+   rendered strip shows the water's colour (registered with `kit.note_water`), not land.
+7. falls: every waterfall and icefall has a source: a stream or snowfield that comes from at least 10 lu above its lip
+   (`kit.waterfall(..., source=)`, `kit.note_fall`).
 
-Checks 1 and 4 hold for every scene. Checks 2, 3 and 5 fail the scenes in STRICT (the ones job 6 has rebuilt on the
+Checks 1, 4, 6 and 7 hold for every scene. Checks 2, 3 and 5 fail the scenes in STRICT (the ones job 6 has rebuilt on the
 kit's ground, streets and trees) and are reported for the rest, until every scene is in STRICT.
 """
 import ast
@@ -200,5 +204,73 @@ def anchor_problems(anchors, sprites):
 
 def check_anchors(sc, sprites, log=print):
     problems = anchor_problems(kit.SCENE_ANCHORS, sprites or [])
+    if problems:
+        raise LintError(f"[{sc.key}] " + "\n  ".join(problems))
+
+
+# -- 6. lanes over open water ---------------------------------------------------------------------
+def lane_problems(arrays, sprites, P, looks):
+    """Boats' path sprites whose stretches run over land: [text]."""
+    import numpy as np
+    from world.scenes.common import FRAMES, X0, finish_layer, rgb01
+    out = []
+    for layer, waters in kit.WATER.items():
+        arr = arrays.get(layer)
+        if arr is None:
+            continue
+        f = FRAMES[layer]
+        H, W = arr.shape[:2]
+        for color, names in waters:
+            col = np.zeros((H, 1, 4), np.float32)
+            col[..., :3] = rgb01(color)
+            col[..., 3] = 1.0
+            want = finish_layer(col, P, layer, look=(looks or {}).get(layer))[:, 0, :3]
+            for sp in sprites:
+                if sp.get("kind") != "path" or sp.get("layer") != layer:
+                    continue
+                first = sp["group"][0]["frames"]
+                first = first if isinstance(first, str) else first[0]
+                if not any(first.startswith(n) for n in names):
+                    continue
+                bad, total, xs = 0, 0, []
+                for a, b in zip(sp["keys"], sp["keys"][1:]):
+                    if min(a[3], b[3]) < 0.5:
+                        continue
+                    for k in range(9):
+                        t = k / 8
+                        x, y = a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t
+                        px, py = int(round((x - X0) * f["ppl"])), int(round((y - f["yTop"]) * f["ppl"])) + 3
+                        if not (0 <= px < W and 0 <= py < H):
+                            continue
+                        total += 1
+                        d = float(np.abs(arr[py, px, :3] - want[py]).max())
+                        if arr[py, px, 3] > 0.5 and d > 0.14:
+                            bad += 1
+                            xs.append(x)
+                if total and bad > total * 0.25:
+                    out.append(f"the {first.rsplit('_', 1)[0]} lane on the {layer} strip runs over land at x {min(xs):.0f}-{max(xs):.0f} "
+                               f"({bad} of {total} samples)")
+    return out
+
+
+def check_lanes(sc, arrays, sprites, log=print):
+    problems = lane_problems(arrays, sprites or [], sc.pal, sc.look)
+    if problems:
+        raise LintError(f"[{sc.key}] " + "\n  ".join(problems))
+
+
+# -- 7. falls with a source -----------------------------------------------------------------------
+def fall_problems(falls):
+    out = []
+    for layer, lip, src in falls:
+        if src is None:
+            out.append(f"the fall at ({lip[0]:.0f}, {lip[1]:.0f}, {lip[2]:.0f}) on the {layer} strip has nothing feeding it")
+        elif src[2] < lip[2] + 10:
+            out.append(f"the fall at ({lip[0]:.0f}, {lip[1]:.0f}, {lip[2]:.0f}) on the {layer} strip is fed from below its lip")
+    return out
+
+
+def check_falls(sc, log=print):
+    problems = fall_problems(kit.FALLS)
     if problems:
         raise LintError(f"[{sc.key}] " + "\n  ".join(problems))

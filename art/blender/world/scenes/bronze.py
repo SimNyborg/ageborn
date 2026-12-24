@@ -34,7 +34,7 @@ from ageborn_art.geometry import Geo
 
 from world.common import box, cyl, rock
 from world.scenes import fauna, kit
-from world.scenes.common import Prop, Scene, lt, mixc, ridge
+from world.scenes.common import Prop, Scene, dk, lt, mixc, ridge
 from world.scenes.kit import Parts
 
 PAL = dict(skyTop=0x7FAED0, skyBottom=0xF2E4C8, light=0xFFF0CC, far=0xA79C94, mid=0x8E8C6A, near=0x6E7650)
@@ -96,12 +96,14 @@ def far(st, P):
     kit.hill(g, 40, 330, -10, 230, 90, 118, seed=7, jag=0.06)
     kit.hill(g, -230, 300, -10, 120, 80, 92, seed=8)
     kit.hill(g, 1430, 320, -10, 140, 80, 98, seed=9)
-    # scrub on the hill flanks (maquis)
+    G = kit.Ground(g)
+    # scrub on the hill flanks (maquis; job 6: in clumps on the slopes, in place of 150 bushes at random heights)
     gs = pt.g(hz(K["scrub_dk"], 0.08), outline=0.0)
     gs2 = pt.g(hz(K["scrub"], 0.08), outline=0.0)
-    for i in range(150):
-        x = rnd.uniform(-260, 1460)
-        kit.round_bush(gs if i % 3 else gs2, x, rnd.uniform(215, 250), rnd.uniform(5, 10), seed=100 + i, z=rnd.uniform(36, 100))
+    for i, (x, y) in enumerate(kit.scatter(-260, 1460, 215, 250, 150, seed=100, clusters=22, gap=6)):
+        z = G.z(x, y)
+        if z is not None and z > 20:
+            kit.round_bush(gs if i % 3 else gs2, x, y, rnd.uniform(5, 10), seed=100 + i, z=z - 2)
     # the acropolis: terraces (retaining walls with stairs), the temple, a tholos, cypresses
     gw = pt.g(K["stone"], outline=0.5)
     for (x0, x1, z, d) in ((300, 560, 76, 236), (330, 530, 104, 252)):
@@ -123,42 +125,66 @@ def far(st, P):
                                       (832, 82, 22, 17), (858, 72, 20, 14), (884, 60, 24, 16), (770, 46, 20, 13),
                                       (842, 50, 18, 13), (812, 64, 16, 12))):
         roof = K["roof"] if i % 3 == 0 else None
-        wx, wy, wz = kit.cube_house(pt, x, 300 - z * 0.4, z, w, h, 14, yaw=rnd.uniform(-16, 16), wall=K["whitewash"],
+        # (job 6: every house square to the slope, facing the sea, each on the ground under it with a footing)
+        hy = 300 - z * 0.4
+        fz = kit.footprint_z(G, x, hy, w, 14, -6.0)
+        if fz is None:
+            continue
+        if fz[0] - fz[1] > 0.6:
+            box(pt.g(dk(K["whitewash"], 0.12), outline=0.4), (x, hy, (fz[0] + fz[1]) / 2), (w / 2 + 0.4, 7.4, (fz[0] - fz[1]) / 2 + 0.8), p=8,
+                rot=(0, 0, -6), cuts=1)
+        wx, wy, wz = kit.cube_house(pt, x, hy, fz[0], w, h, 14, yaw=-6.0, wall=K["whitewash"],
                                     roof=roof, dark=K["plum"], windows=1 + (i % 2), seed=i)
         if i % 2 == 0:
             st.light((wx, wy, wz), 4)
     for x, z, h in ((716, 52, 34), (900, 56, 38), (790, 90, 30)):
         kit.cypress(gc, gt, x, 300 - z * 0.4 + 6, h, h * 0.13, seed=int(x) + 1, z=z)
     # the stoa terrace: a long colonnade under a tiled roof, and a small temple on the knoll above it
-    box(gw, (1150, 236, 94), (150, 14, 12), p=6, cuts=2)
-    kit.temple(pt, 1140, 252, 104, 230, 44, 60, 11, yaw=0, stone=K["marble"], roof=K["roof"], trim=K["trim"],
-               dark=K["plum"], steps_n=2, pediment=False)
-    box(pt.g(K["roof"], outline=0.5), (1140, 256, 172), (122, 26, 4.2), p=5, rot=(-14, 0, 0), cuts=2)
-    kit.temple(pt, 1290, 286, 124, 80, 40, 66, 4, yaw=12, stone=K["marble"], roof=K["roof"], trim=K["trim"], dark=K["plum"])
+    box(gw, (1150, 236, 94), (150, 14, 12), p=10, cuts=2)
+    # (job 6: the stoa's roof rests on its entablature, hipped, tiles to the eaves along its whole length; it floated 12 lu
+    # over the colonnade as a tilted slab. The small temple stands up on the knoll behind, clear of the stoa's end.)
+    rt = kit.temple(pt, 1140, 252, 104, 230, 44, 60, 11, yaw=0, stone=K["marble"], roof=K["roof"], trim=K["trim"],
+                    dark=K["plum"], steps_n=2, pediment=False) - 60 * 0.2
+    kit.hip_roof(pt.g(K["roof"], outline=0.5), 1140, 254, rt - 0.4, 236, 50, 15, oh=2.0)
+    tz, _ = kit.footprint_z(G, 1186, 336, 80, 40)
+    kit.temple(pt, 1186, 336, tz - 4, 80, 40, 66, 4, yaw=10, stone=K["marble"], roof=K["roof"], trim=K["trim"], dark=K["plum"])
     for x, z, h in ((1030, 94, 44), (1046, 94, 36), (1360, 112, 44), (1222, 124, 40)):
         kit.cypress(gc, gt, x, 232, h, h * 0.13, seed=int(x) + 2, z=z)
     # a cyclopean wall with a gate tower winding over the left hill
-    gb = pt.g(K["stone"], outline=0.4)
-    pts = [(-160, 70), (-80, 96), (0, 112), (80, 118), (150, 104)]
-    for (ax, az), (bx, bz) in zip(pts, pts[1:]):
-        n = int(math.hypot(bx - ax, bz - az) / 9)
-        for k in range(n):
-            t = k / n
-            rock(gb, (ax + (bx - ax) * t, 250, az + (bz - az) * t), (5.6, 6, 6.4), seed=k + int(ax), jag=0.12, p=3.0, cuts=2)
-    box(gb, (0, 246, 128), (14, 12, 22), p=6, cuts=2)
-    box(pt.g(K["plum"], outline=0.0, highlight=False), (0, 233, 116), (4, 1, 7), p=4, cuts=1)
+    # (job 6: polygonal blocks of several sizes in three courses with a battered face, a square gate tower with a lintel
+    # gate and a bastion where the wall turns, each on the ridge under it, in place of one course of round beads)
+    gb, gb2 = pt.g(K["stone"], outline=0.4), pt.g(dk(K["stone"], 0.08), outline=0.4)
+    wrnd = random.Random(250)
+    for c, (zc, hc, inset) in enumerate(((0.0, 7.0, 0.0), (6.6, 6.0, 0.8), (12.2, 5.0, 1.6))):
+        x = -168.0 + wrnd.uniform(0, 6)
+        while x < 150:
+            bw = wrnd.uniform(6, 15)
+            zg = G.at(x + bw / 2, 250, 90.0)
+            (gb if wrnd.random() < 0.6 else gb2).blob((x + bw / 2, 250 + inset, zg - 2 + zc + hc / 2), (bw / 2 + 0.4, 6.4 - inset * 0.4, hc / 2 + 0.4),
+                                                      p=3.6, rot=(0, wrnd.uniform(-7, 7), 0), cuts=1)
+            x += bw
+    gz = G.at(0, 246, 110.0)
+    box(gb, (0, 246, gz + 22), (14, 12, 26), p=12, cuts=2)
+    box(gb2, (0, 233.4, gz + 30), (7.5, 1.2, 2.2), p=6, cuts=1)                      # the lintel
+    box(pt.g(K["plum"], outline=0.0, highlight=False), (0, 233, gz + 16), (5, 1, 12), p=10, cuts=1)
+    bz = G.at(152, 252, 100.0)
+    box(gb, (152, 252, bz + 12), (16, 14, 17), p=10, cuts=2, taper=(1.12, 1.0))
     # 3. the near hills along the foot, with olive dots and cypresses
     g = pt.g(hz(K["scrub"], 0.04), outline=0.0)
     for i in range(12):
         x = -300 + i * 160 + rnd.uniform(-30, 30)
         kit.hill(g, x, 140, 0, rnd.uniform(110, 150), 60, rnd.uniform(70, 100), seed=40 + i, jag=0.05)
-    go, got = pt.g(K["olive"], outline=0.3), pt.g(K["trunk"], outline=0.0)
-    for i in range(46):
-        x = rnd.uniform(-250, 1450)
-        kit.olive(go, got, x, rnd.uniform(96, 120), 0.62, seed=200 + i, z=rnd.uniform(52, 84))
-    for i in range(14):
-        x = rnd.uniform(-240, 1440)
-        kit.cypress(gc, gt, x, 104, rnd.uniform(26, 38), 4.2, seed=300 + i, z=rnd.uniform(52, 80))
+    Gn = kit.Ground(g)
+    go, go2, got = pt.g(K["olive"], outline=0.3), pt.g(K["olive_dk"], outline=0.3), pt.g(K["trunk"], outline=0.2)
+    # (job 6: olives in loose rows across the near hills, each on its trunk on the ground, gaps between; mushrooms before)
+    for i, (x, y) in enumerate(kit.scatter(-250, 1450, 96, 124, 40, seed=200, clusters=7, gap=14)):
+        z = Gn.z(x, y)
+        if z is not None:
+            kit.tree(got, go, go2, x, y, z - 1, rnd.uniform(16, 22), preset="olive", seed=200 + i)
+    for i, (x, y) in enumerate(kit.scatter(-240, 1440, 100, 108, 12, seed=300, clusters=5, gap=30)):
+        z = Gn.z(x, y)
+        if z is not None:
+            kit.cypress(gc, gt, x, y, rnd.uniform(26, 38), 4.2, seed=300 + i, z=z - 1)
     pt.flush(st)
 
 
@@ -170,44 +196,59 @@ def mid(st, P):
     for i in range(15):
         x = -300 + i * 130
         rock(g, (x, 80, 8), (96, 60, 38 + rnd.uniform(0, 12)), seed=i, jag=0.05, p=2.4)
+    G = kit.Ground(g)
     gg = pt.g(K["grass"], finish="hair", outline=0.3)
-    for i in range(70):
-        x = rnd.uniform(-250, 1450)
-        kit.round_bush(gg, x, rnd.uniform(26, 44), rnd.uniform(4, 7), seed=1000 + i, z=rnd.uniform(36, 46), flat=0.6)
-    # vineyard terraces (x 700-1010): stone walls and rows of vines on posts
-    gw, gv, gp = pt.g(K["stone"], outline=0.5), pt.g(K["vine"], outline=0.4), pt.g(K["trunk"], outline=0.0)
+    for i, (x, y) in enumerate(kit.scatter(-250, 1450, 26, 44, 70, seed=1000, clusters=14, gap=6)):
+        z = G.z(x, y)
+        if z is not None:
+            kit.round_bush(gg, x, y, rnd.uniform(4, 7), seed=1000 + i, z=z - 1.5, flat=0.6)
+    # vineyard terraces (x 700-1010): stone walls and the vines trained along wires between posts, each row one leafy band
+    # with gaps (job 6: in place of round heads on posts at exact 17 lu steps), a vintner's hut at the top
+    gw, gv, gv2, gp = pt.g(K["stone"], outline=0.5), pt.g(K["vine"], outline=0.4), pt.g(dk(K["vine"], 0.1), outline=0.4), pt.g(K["trunk"], outline=0.0)
+    vr = random.Random(600)
     for k, (z, d) in enumerate(((44, 90), (60, 112), (76, 134))):
-        kit.dry_wall(gw, 690 + k * 18, 1020 - k * 14, d - 14, z - 14, 14, seed=50 + k, block=10)
-        for i in range(int((330 - k * 32) / 17)):
-            x = 702 + k * 18 + i * 17
-            gp.capsule((x, d - 4, z), (x, d - 4, z + 13), 0.8)
-            kit.round_bush(gv, x, d - 6, 6.0, seed=600 + k * 40 + i, z=z + 4, flat=0.8)
+        x0, x1 = 690 + k * 18, 1020 - k * 14
+        kit.dry_wall(gw, x0, x1, d - 14, z - 14, 14, seed=50 + k, block=10)
+        box(pt.g(K["earth"], outline=0.0), ((x0 + x1) / 2, d - 2, z - 9), ((x1 - x0) / 2, 12, 9), p=10, cuts=1)   # the terrace's fill
+        x = x0 + 8
+        while x < x1 - 10:
+            L = vr.uniform(40, 90)
+            b = min(x + L, x1 - 8)
+            for px_ in (x, b):
+                gp.capsule((px_, d - 4, z), (px_, d - 4, z + 13), 0.9)
+            gp.capsule((x, d - 4.6, z + 12), (b, d - 4.6, z + 12), 0.3)
+            xx = x
+            while xx < b:
+                L2 = vr.uniform(7, 14)
+                (gv if vr.random() < 0.6 else gv2).blob((min(xx + L2 / 2, b), d - 5.6, z + 8.6 + vr.uniform(-0.8, 0.8)),
+                                                         (L2 / 2 + 1.6, 3.0, vr.uniform(3.6, 4.6)), p=2.2, cuts=2)
+                xx += L2 * vr.uniform(0.7, 0.95)
+            x = b + vr.uniform(10, 22)
+    box(pt.g(K["whitewash"], outline=0.5), (964, 142, 76 + 8), (12, 8, 8), p=10, cuts=1)            # the vintner's hut on the top terrace
+    kit.hip_roof(pt.g(K["roof"], outline=0.5), 964, 142, 76 + 15.7, 24, 16, 6, oh=1.0)
+    box(pt.g(K["plum"], outline=0.0, highlight=False), (958, 133.8, 76 + 5), (2.2, 0.4, 5), p=8, cuts=1)
     # olive groves on the bank
     go, got = pt.g(K["olive"], outline=0.5), pt.g(K["trunk"], outline=0.4)
     go2 = pt.g(K["olive_dk"], outline=0.5)
     # (job 5, T-R3: two groves with a clear gap, in place of thirteen olives spread along the bank, and one great gnarled
     # olive at the bank's front, the left half's near piece over the volcano's foot)
+    # (job 6: olives on visible grey trunks, crowns wider than tall with gaps, each on the bank under it)
     for i, (x, y, s) in enumerate(((-210, 66, 2.1), (-150, 82, 1.7), (-60, 70, 2.4), (1080, 72, 2.2), (1160, 86, 1.8),
                                    (1240, 70, 2.5), (1330, 84, 1.9))):
-        kit.olive(go if i % 3 else go2, got, x, y, s, seed=700 + i, z=30)
+        kit.tree(got, go, go2, x, y, G.at(x, y, 40.0) - 2, s * 30, preset="olive", seed=700 + i, lean=rnd.uniform(-0.15, 0.15))
     # the great olive (x 660, right of the hill temple so it frames the landmark, not hides it): a gnarled trunk twisting
     # into three limbs, its crown in flattened clumps of two silvery greens with gaps between them (a scaled-up kit olive
     # read as a cloud of round puffs)
+    # (job 6: the kit's olive grown big: a short split trunk leaning, gnarled limbs each ending in its own silver-green
+    # clump, a crown wider than tall with gaps that show the branches; it read as a bonsai of stacked pads)
     gtk = pt.g(K["trunk"], outline=0.5)
-    gtk.capsule((652, 44, 32), (668, 44, 84), 7.4, 5.0)
-    gtk.capsule((664, 44, 60), (656, 44, 70), 6.6, 6.0)
-    gtk.capsule((666, 44, 78), (628, 44, 116), 4.4, 2.4)
-    gtk.capsule((666, 44, 82), (708, 44, 118), 4.0, 2.2)
-    gtk.capsule((664, 44, 88), (672, 44, 130), 3.4, 1.8)
-    for k, (cx_, cz_, rx_, rz_) in enumerate(((612, 118, 26, 12), (640, 128, 30, 13), (676, 124, 28, 12), (708, 116, 24, 11), (626, 142, 22, 11),
-                                              (658, 150, 26, 12), (692, 144, 24, 11), (644, 162, 18, 9), (676, 164, 20, 9), (596, 108, 16, 8),
-                                              (724, 104, 16, 8))):
-        (go if k % 3 == 1 else go2).blob((cx_, 44 - (k % 2) * 4, cz_), (rx_, rx_ * 0.62, rz_), p=2.0, cuts=3)
+    kit.tree(gtk, go, go2, 662, 44, G.at(662, 44, 36.0) - 3, 150, preset="olive", seed=771, lean=0.12, width=1.15)
     # cypresses: a stand of three by the shrine, a lone tall one in the vineyard, a pair on the right (job 5: eleven
     # stood in even pairs along the bank)
     gc, gc2, gt = pt.g(K["cypress"], outline=0.5), pt.g(K["cypress_dk"], outline=0.5), pt.g(K["trunk"], outline=0.4)
-    for i, (x, y, h) in enumerate(((156, 62, 152), (178, 70, 118), (198, 58, 136), (816, 74, 164), (1212, 66, 140), (1236, 74, 104))):
-        kit.cypress(gc if i % 2 else gc2, gt, x, y, h, h * 0.12, seed=800 + i, z=26)
+    # (job 6: the vineyard's tall cypress moved to the vineyard's end, off the white village behind it)
+    for i, (x, y, h) in enumerate(((156, 62, 152), (178, 70, 118), (198, 58, 136), (1030, 76, 164), (1212, 66, 140), (1236, 74, 104))):
+        kit.cypress(gc if i % 2 else gc2, gt, x, y, h, h * 0.12, seed=800 + i, z=G.at(x, y, 40.0) - 6)
     # the shrine (x 255) on a knoll: a small temple front, amphorae and the bronze brazier
     rock(pt.g(K["bank"], outline=0.0), (262, 70, 14), (92, 44, 34), seed=33, jag=0.05, p=2.6)
     kit.temple(pt, 246, 76, 42, 70, 32, 80, 2, yaw=-10, stone=K["marble"], roof=K["roof"], trim=K["trim"], dark=K["plum"],
@@ -353,12 +394,6 @@ def ah_back(st, P):
     pt.flush(st)
 
 
-def _headland_z(x):
-    """Top of the town's headland (far) at x: a broad bump from the sea up to z 186."""
-    t = max(0.0, 1.0 - ((x - 450.0) / 260.0) ** 2)
-    return AH_SEA_Z + 128.0 * t ** 0.75
-
-
 def ah_far(st, P):
     pt = Parts()
     rnd = random.Random(17)
@@ -371,73 +406,69 @@ def ah_far(st, P):
         y = rnd.uniform(200, 1100)
         L = rnd.uniform(8, 20) * (1.0 - (y - 200) / 1800)
         gw.capsule((x - L, y, AH_SEA_Z + 0.4), (x + L, y, AH_SEA_Z + 0.4), 0.9, 0.9)
-    # 2. the headland: limestone ledges stepping up from the sea, each a terrace for a row of houses
+    # 2. the headland (job 6): one limestone mass that rises from the sea in a cliff on its right and slopes down to the
+    # left, its foot widening into the water, the surf at the foot; the town clings to the slope (it was five ledges
+    # stacked like pillows, the town a cone of dice)
     gl, gl2 = pt.g(AH["lime"], outline=0.4), pt.g(AH["lime_dk"], outline=0.4)
-    # each row: (centre x, half width, base z) - the houses of a row stand on its ledge
-    rows = [(430, 250, AH_SEA_Z + 26), (420, 214, AH_SEA_Z + 52), (446, 176, AH_SEA_Z + 78), (468, 132, AH_SEA_Z + 104),
-            (486, 88, AH_SEA_Z + 128)]
-    for L, (cx, half, zt) in enumerate(rows):
-        y = 334 + L * 14
-        n = max(2, int(half / 80))
-        for k in range(n):
-            x = cx - half + (k + 0.5) * 2 * half / n + rnd.uniform(-8, 8)
-            zb = AH_SEA_Z - 8 if L == 0 else rows[L - 1][2]
-            rock(gl if (k + L) % 2 else gl2, (x, y, (zb + zt) / 2), (half / n + 22, 34, (zt - zb) / 2 + 3), seed=20 + L * 10 + k, jag=0.08, p=3.4)
-    for k in range(8):
-        x = 200 + k * 66
-        rock(gl2, (x, 304, AH_SEA_Z + 3), (26, 18, 12), seed=40 + k, jag=0.25)
-    # 3. the town: whitewashed cubes crowding the terraces, a few terracotta roofs, bougainvillea on the walls
+    rock(gl2, (430, 372, AH_SEA_Z - 6), (300, 74, 26), seed=19, jag=0.1, p=2.2)                # the foot in the sea
+    rock(gl, (470, 380, AH_SEA_Z + 40), (230, 62, 96), seed=20, jag=0.08, p=2.4)               # the slope and its crown
+    rock(gl, (600, 378, AH_SEA_Z + 70), (92, 52, 92), seed=21, jag=0.12, p=3.2)                # the cliff on the right
+    rock(gl2, (650, 352, AH_SEA_Z + 30), (52, 26, 44), seed=22, jag=0.18, p=2.6)               # a buttress at its foot
+    G = kit.Ground(gl, gl2)
+    gfo = pt.g(AH["sea_hi"], outline=0.0, highlight=False)
+    x = 140.0
+    while x < 720:
+        L = rnd.uniform(10, 22)
+        gfo.capsule((x, 300 + rnd.uniform(-3, 3), AH_SEA_Z + 0.9), (x + L, 300 + rnd.uniform(-3, 3), AH_SEA_Z + 0.9), 1.5, 1.1)
+        x += L + rnd.uniform(6, 28)
+    # 3. the town: flat-roofed whitewashed blocks of their own widths and heights in rows along the slope, each on the
+    # ground under it with a footing, parapets and a few barrel vaults, doors to one side and windows off their line, one
+    # yaw for the town; a shrine of the age at the crown (job 6: in place of a chapel of the Christian era)
     lights = []
-    # (job 5, T-R3: houses of four sizes and heights, stair streets climbing between them, roof terraces and a few blue
-    # domes, where rows of one cube climbed the ledges)
-    sizes = ((20, 16), (30, 22), (38, 17), (24, 31))
-    gst_ = pt.g(AH["lime_dk"], outline=0.3)
-    gdm = pt.g(AH["dome"], finish="gloss", outline=0.5)
     gtr = pt.g(AH["white2"], outline=0.4)
-    for r, (cx, half, zt) in enumerate(rows):
-        y = 304 + r * 14
-        x, i = cx - half + 8, 0
-        while x < cx + half - 16:
-            if i in (2, 5) and r < 4:      # a stair street climbs here
-                kit.stairs(gst_, x + 7, y - 9, zt - 2, zt + 22, 9, 14)
-                x += 18
-                i += 1
+    gvault = pt.g(AH["white"], outline=0.4)
+    trnd = random.Random(331)
+    for r, (y, x0, x1) in enumerate(((318, 210, 560), (338, 240, 600), (358, 280, 590), (378, 330, 560))):
+        x = x0 + trnd.uniform(0, 10)
+        i = 0
+        while x < x1:
+            w = trnd.choice((16.0, 20.0, 24.0, 28.0, 34.0))
+            h = trnd.choice((12.0, 15.0, 18.0, 22.0))
+            fz = kit.footprint_z(G, x + w / 2, y, w, 14, -4.0)
+            if fz is None or fz[1] < AH_SEA_Z + 10:
+                x += w + trnd.uniform(2, 8)
                 continue
-            w, h = sizes[(i * 3 + r) % 4]
-            w, h = w + rnd.uniform(-3, 3), h + rnd.uniform(-2, 3)
-            roof = AH["terracotta"] if (i + r) % 5 == 0 else None
-            p = kit.cube_house(pt, x + w / 2, y, zt - 2, w, h, 16, yaw=rnd.uniform(-10, 10), wall=AH["white"] if (i + r) % 3 else AH["white2"],
-                               roof=roof, dark=AH["door"], windows=1 if w < 30 else 2, door=(i + r) % 4 != 1, seed=r * 17 + i)
-            lights.append(p)
-            if roof is None and (i + r) % 6 == 3 and w > 24:
-                gdm.lathe([(w * 0.32 * math.cos(math.pi / 2 * k / 8), w * 0.32 * math.sin(math.pi / 2 * k / 8)) for k in range(9)],
-                          (x + w / 2, y, zt - 2 + h + 1.8), (x + w / 2, y, zt - 2 + h + 1.8 + w * 0.32), segs=20)
-            elif roof is None and (i + r) % 6 == 1:
-                gtr.capsule((x + w / 2 - w * 0.3, y - 6, zt - 2 + h + 3.4), (x + w / 2 + w * 0.3, y - 6, zt - 2 + h + 3.4), 0.6)
-            x += w + rnd.uniform(0, 4)
+            if fz[0] - fz[1] > 0.6:
+                box(pt.g(AH["lime_dk"], outline=0.4), (x + w / 2, y, (fz[0] + fz[1]) / 2), (w / 2 + 0.3, 7.4, (fz[0] - fz[1]) / 2 + 0.8), p=8,
+                    rot=(0, 0, -4), cuts=1)
+            p_ = kit.cube_house(pt, x + w / 2, y, fz[0], w, h, 14, yaw=-4.0, wall=AH["white"] if (i + r) % 3 else AH["white2"], dark=AH["door"],
+                                windows=1 if w < 24 else 2, door=(i + r) % 3 != 1, seed=r * 17 + i)
+            lights.append(p_)
+            top = fz[0] + h
+            if (i + r) % 5 == 2 and w >= 24:       # a barrel vault over a storeroom
+                gvault.lathe([(w * 0.42 * math.cos(math.pi / 2 * k / 6), w * 0.42 * math.sin(math.pi / 2 * k / 6)) for k in range(7)],
+                             (x + w / 2, y - 7, top + 1.6), (x + w / 2, y + 7, top + 1.6), segs=16, squash=(1.0, 0.6))
+            elif (i + r) % 4 == 1:                  # a parapet round a roof terrace
+                gtr.capsule((x + w / 2 - w * 0.42, y - 6.6, top + 2.6), (x + w / 2 + w * 0.42, y - 6.6, top + 2.6), 0.8)
+            x += w + (trnd.uniform(6, 14) if trnd.random() < 0.25 else trnd.uniform(0, 2))
             i += 1
-    for p in lights[::3]:
-        st.light(p, 4)
-    # the chapel: a white drum with a pale grey-blue dome and a bell gable, on the top
-    cx, cz = 500, AH_SEA_Z + 150
-    gwh = pt.g(AH["white"], outline=0.5)
-    rock(gl, (cx, 392, cz - 16), (60, 30, 20), seed=29, jag=0.08, p=3.4)
-    box(gwh, (cx, 382, cz + 12), (22, 15, 13), p=7, cuts=2)
-    cyl(gwh, (cx + 4, 382, cz + 25), (cx + 4, 382, cz + 34), 13, bevel=0.6, segs=24)
-    pt.g(AH["dome"], finish="gloss", outline=0.5).lathe([(13.6 * math.cos(math.pi / 2 * k / 8), 13.6 * math.sin(math.pi / 2 * k / 8)) for k in range(9)],
-                                                        (cx + 4, 382, cz + 34), (cx + 4, 382, cz + 48), segs=24)
-    pt.g(AH["white"], outline=0.4).capsule((cx + 4, 382, cz + 48), (cx + 4, 382, cz + 54), 1.0)
-    box(gwh, (cx - 28, 376, cz + 24), (8, 5, 22), p=6, cuts=2)
-    box(pt.g(AH["dark"], outline=0.0, highlight=False), (cx - 28, 370.5, cz + 34), (3.4, 0.6, 5.2), p=4, cuts=1)
-    st.light((cx - 4, 366, cz + 10), 5)
+    for p_ in lights[::3]:
+        st.light(p_, 4)
+    # the shrine at the crown: a small temple on its platform
+    cz, _ = kit.footprint_z(G, 520, 400, 60, 28)
+    kit.temple(pt, 520, 400, cz - 2, 60, 28, 46, 4, yaw=-4, stone=AH["white"], roof=AH["terracotta"], trim=AH["lime"], dark=AH["dark"])
+    st.light((520, 384, cz + 18), 5)
     # cypresses and olive scrub on the headland's flanks
     gc, gt = pt.g(AH["cypress"], outline=0.4), pt.g(AH["trunk"], outline=0.0)
-    for x, z in ((176, AH_SEA_Z + 20), (192, AH_SEA_Z + 24), (686, AH_SEA_Z + 30), (702, AH_SEA_Z + 24), (586, AH_SEA_Z + 130), (402, AH_SEA_Z + 128)):
-        kit.cypress(gc, gt, x, 372, rnd.uniform(38, 50), 5.4, seed=int(x), z=z)
+    for x, y in ((236, 330), (250, 336), (586, 404), (470, 402), (420, 398)):
+        z = G.z(x, y)
+        if z is not None:
+            kit.cypress(gc, gt, x, y, rnd.uniform(38, 50), 5.4, seed=int(x), z=z - 1)
     go = pt.g(AH["olive"], outline=0.3)
-    for i in range(14):
-        x = rnd.uniform(200, 700)
-        kit.round_bush(go, x, 352, rnd.uniform(4, 7), seed=60 + i, z=_headland_z(x) - 10)
+    for i, (x, y) in enumerate(kit.scatter(180, 700, 330, 410, 16, seed=60, clusters=4, gap=10)):
+        z = G.z(x, y)
+        if z is not None and z > AH_SEA_Z + 12:
+            kit.round_bush(go, x, y, rnd.uniform(4, 7), seed=60 + i, z=z - 2)
     # 4. the lighthouse on its islet: a tapered stone tower, a gallery, the fire basket
     lx, ly, lz = AH_LIGHT
     rock(gl2, (lx, ly + 8, AH_SEA_Z + 10), (56, 34, 26), seed=81, jag=0.2)
@@ -454,12 +485,22 @@ def ah_far(st, P):
     st.light((lx, ly, lz + 2), 12)
     st.amb("emit", "fx.p.smoke", (lx, ly, lz + 14), rate=0.6, speed=9, scale=1.0, tint=0xE8E4DA, alpha=0.35, life=2800)
     # 5. a second island on the right with a small temple and houses
-    gi = pt.g(hz(AH["rock"], 0.12), outline=0.3)
-    rock(gi, (1180, 420, AH_SEA_Z + 30), (190, 50, 78), seed=91, jag=0.1, p=2.2)
-    rock(gi, (1380, 440, AH_SEA_Z + 16), (110, 40, 50), seed=92, jag=0.12, p=2.2)
-    kit.temple(pt, 1170, 430, AH_SEA_Z + 98, 70, 30, 48, 4, yaw=8, stone=AH["white"], roof=AH["terracotta"], trim=AH["lime"], dark=AH["dark"])
-    for i, x in enumerate((1080, 1104, 1250, 1276, 1300)):
-        kit.cube_house(pt, x, 420, AH_SEA_Z + 64 + (i % 2) * 8, 18, 13, 12, yaw=rnd.uniform(-12, 12), wall=AH["white"], dark=AH["door"], seed=90 + i)
+    gi, gi2 = pt.g(hz(AH["rock"], 0.12), outline=0.3), pt.g(hz(AH["lime_dk"], 0.14), outline=0.3)
+    rock(gi2, (1200, 430, AH_SEA_Z - 4), (250, 64, 22), seed=90, jag=0.1, p=2.2)              # (job 6: its foot widening into the sea)
+    rock(gi, (1180, 430, AH_SEA_Z + 26), (176, 48, 74), seed=91, jag=0.1, p=2.4)
+    rock(gi, (1380, 448, AH_SEA_Z + 12), (110, 40, 46), seed=92, jag=0.12, p=2.4)
+    Gi = kit.Ground(gi, gi2)
+    x = 980.0
+    while x < 1460:
+        L = rnd.uniform(10, 20)
+        gfo.capsule((x, 368 + rnd.uniform(-3, 3), AH_SEA_Z + 0.9), (x + L, 368 + rnd.uniform(-3, 3), AH_SEA_Z + 0.9), 1.3, 1.0)
+        x += L + rnd.uniform(8, 30)
+    tz, _ = kit.footprint_z(Gi, 1170, 436, 70, 30)
+    kit.temple(pt, 1170, 436, tz - 2, 70, 30, 48, 4, yaw=8, stone=AH["white"], roof=AH["terracotta"], trim=AH["lime"], dark=AH["dark"])
+    for i, (x, y) in enumerate(((1080, 412), (1106, 412), (1252, 418), (1280, 418), (1306, 418))):
+        fz = kit.footprint_z(Gi, x, y, 18, 12, 8.0)
+        if fz is not None:
+            kit.cube_house(pt, x, y, fz[0], 18, 13, 12, yaw=8.0, wall=AH["white"], dark=AH["door"], seed=90 + i)
     pt.flush(st)
 
 
@@ -483,19 +524,35 @@ def ah_mid(st, P):
         rock(gl, (x, 120, 30), (rx, 70, 44), seed=int(x) % 97, jag=0.1, p=2.4)
     gc, gc2, gt = pt.g(AH["cypress"], outline=0.5), pt.g(AH["cypress_dk"], outline=0.5), pt.g(AH["trunk"], outline=0.4)
     # (job 5: a pair and two lone ones, in place of nine in a row along the shore)
-    for i, (x, h) in enumerate(((-206, 152), (-182, 116), (60, 164), (1300, 140))):
-        kit.cypress(gc if i % 2 else gc2, gt, x, 90 + (i % 3) * 8, h, h * 0.12, seed=800 + i, z=44)
-    # the near piece (job 5): a galley drawn up at the quay's end, its high curved stern post and steering oar over the
-    # quay, an amphora stack beside it
+    for i, (x, y, h) in enumerate(((-206, 90, 152), (-182, 98, 116), (60, 80, 164), (1300, 90, 140))):   # (job 6: on the quay or bank)
+        kit.cypress(gc if i % 2 else gc2, gt, x, y, h, h * 0.12, seed=800 + i, z=44)
+    # the near piece (job 6, in place of job 5's stern of four straight pipes): a galley drawn up stern first on a shingle
+    # slip at the quay's end and propped on timber shores; its sheer rises in one curve into a stern post that curls
+    # inward, the steering oar lashed at its quarter, the mast unstepped on trestles beside it
+    gsh = pt.g(AH["quay_dk"], outline=0.0)
+    gsh.blob((1068, 70, 44), (92, 34, 5), p=2.4)                                              # the shingle slip
     gwd, gwd2 = pt.g(AH["wood"], outline=0.5), pt.g(AH["roof_dk"], outline=0.4)
-    gwd.blob((1046, 62, 56), (64, 15, 13), p=2.4, taper=(0.75, 1.0))
-    gwd2.capsule((986, 47.5, 60), (1104, 47.5, 62), 1.6)
-    pts = [(1104, 60), (1114, 84), (1116, 110), (1108, 134), (1094, 150), (1078, 156)]
+    hx, hy, hz0 = 1050.0, 64.0, 58.0
+    gwd.blob((hx, hy, hz0), (66, 14, 11), p=2.4, taper=(0.62, 1.0))                           # the hull
+    pts = []
+    for k in range(11):                                                                       # the sheer line rising into the stern post
+        t = k / 10
+        a = math.pi * 0.95 * t
+        pts.append((hx + 54 + 18 * math.sin(a) * (1 - 0.35 * t), hz0 + 4 + 21 * (1 - math.cos(a)) * 0.9 + 8 * t * t))
     for k, ((ax, az), (bx, bz)) in enumerate(zip(pts, pts[1:])):
-        gwd.capsule((ax, 62, az), (bx, 62, bz), 5.2 - k * 0.6, 4.6 - k * 0.6)
-    gwd2.capsule((1100, 50, 122), (1124, 46, 48), 1.6, 1.4)
-    gwd2.slab([(1116, 66), (1130, 66), (1128, 44), (1118, 44)], 46, 1.2)
-    pt.g(AH["white2"], outline=0.0, highlight=False).sphere((1004, 46.6, 60), 2.0, cuts=2)
+        gwd.capsule((ax, hy, az), (bx, hy, bz), 4.6 - k * 0.32, 4.3 - k * 0.32)
+    gwd2.capsule((hx - 62, hy - 14.6, hz0 + 3), (hx + 58, hy - 14.6, hz0 + 6), 1.5)             # the wale
+    for k in range(8):                                                                         # oar ports along it
+        box(pt.g(AH["dark"], outline=0.0, highlight=False), (hx - 50 + k * 13, hy - 14.4, hz0 - 1.5), (1.4, 0.4, 1.2), p=4, cuts=1)
+    gwd2.capsule((hx - 60, hy - 6, hz0 + 8), (hx - 74, hy - 6, hz0 + 22), 2.0, 1.4)              # the bow's ram post
+    for sx in (-40, -10, 22):                                                                  # the shores propping her upright
+        gwd2.capsule((hx + sx, hy - 12, hz0 - 4), (hx + sx - 6, hy - 22, 44), 1.4)
+    gwd2.capsule((hx + 60, hy - 8, hz0 + 24), (hx + 82, hy - 12, 46), 1.6, 1.3)                 # the steering oar at the quarter
+    gwd2.slab([(hx + 78, 52), (hx + 88, 52), (hx + 86, 44), (hx + 80, 44)], hy - 12.6, 1.2)
+    for tx in (hx - 100, hx - 70):                                                             # the mast on its trestles
+        gwd2.capsule((tx - 4, 44, 44), (tx, 44, 52), 0.9)
+        gwd2.capsule((tx + 4, 44, 44), (tx, 44, 52), 0.9)
+    gwd.capsule((hx - 116, 44, 53), (hx - 52, 44, 53), 1.8, 1.4)
     go, got = pt.g(AH["olive"], outline=0.5), pt.g(AH["trunk"], outline=0.4)
     for i, x in enumerate((-60, 1180, 1440)):
         kit.olive(go, got, x, 96, 2.0, seed=700 + i, z=44)
@@ -540,16 +597,23 @@ def ah_mid(st, P):
         for k in range(3):
             ga.lathe([(0.2, 0), (2.0, 0.4), (3.8, 3.6), (4.0, 6.4), (2.0, 10.8), (0.2, 11)], (x - 10 + k * 10, 60, 62), (x - 10 + k * 10, 60, 73),
                      segs=10)
-    box(pt.g(AH["quay_dk"], outline=0.5), (830, 76, 58), (12, 10, 12), p=6, cuts=2)
-    gst = pt.g(AH["bronze"], finish="bronze", outline=0.5)
-    gst.capsule((826, 76, 70), (826, 76, 86), 3.0, 3.6)
-    gst.capsule((834, 76, 70), (834, 76, 86), 3.0, 3.6)
-    gst.blob((830, 76, 96), (7.6, 5, 11), p=2.4)
-    gst.sphere((830, 75, 112), 5.2)
-    gst.capsule((838, 76, 102), (850, 74, 124), 2.0, 1.6)
-    gst.lathe([(0.01, 0), (2.4, 0), (0.01, 10)], (851, 74, 125), (853, 74, 135), segs=8)
-    gst.capsule((822, 76, 102), (816, 74, 88), 2.0, 1.8)
-    gst.lathe([(0.01, 0), (10, 1), (10.4, 2.4), (0.01, 3)], (814, 70, 88), (813, 64, 89), segs=16)
+    # (job 6) the statue larger than life on a tall stepped plinth, in a verdigris patina, so it reads as a monument, not a
+    # person on a box
+    gpl = pt.g(AH["quay_dk"], outline=0.5)
+    box(gpl, (830, 78, 50), (20, 16, 4), p=10, cuts=1)
+    box(gpl, (830, 78, 58), (16, 13, 4), p=10, cuts=1)
+    box(pt.g(AH["lime"], outline=0.5), (830, 78, 76), (11, 9, 14), p=10, cuts=1)
+    gst = pt.g(mixc(AH["bronze"], 0x5F9484, 0.7), finish="bronze", outline=0.5)
+    s_ = 1.5
+    b0 = 90.0
+    gst.capsule((824, 78, b0), (824, 78, b0 + 16 * s_), 3.0 * s_, 3.6 * s_)
+    gst.capsule((836, 78, b0), (834, 78, b0 + 16 * s_), 3.0 * s_, 3.6 * s_)
+    gst.blob((830, 78, b0 + 26 * s_), (7.6 * s_, 5 * s_, 11 * s_), p=2.4)
+    gst.sphere((830, 77, b0 + 42 * s_), 5.2 * s_)
+    gst.capsule((830 + 8 * s_, 78, b0 + 32 * s_), (830 + 20 * s_, 76, b0 + 54 * s_), 2.0 * s_, 1.6 * s_)
+    gst.lathe([(0.01, 0), (2.4 * s_, 0), (0.01, 10 * s_)], (830 + 21 * s_, 76, b0 + 55 * s_), (830 + 23 * s_, 76, b0 + 65 * s_), segs=8)
+    gst.capsule((830 - 8 * s_, 78, b0 + 32 * s_), (830 - 14 * s_, 76, b0 + 18 * s_), 2.0 * s_, 1.8 * s_)
+    gst.lathe([(0.01, 0), (10 * s_, 1), (10.4 * s_, 2.4), (0.01, 3)], (830 - 16 * s_, 72, b0 + 18 * s_), (830 - 17 * s_, 66, b0 + 19 * s_), segs=16)
     # quay lanterns on posts (lit under night skies)
     for x in (-40, 620, 1240):
         gp.capsule((x, 66, 46), (x, 66, 104), 1.2)
@@ -635,21 +699,23 @@ def _sb_tower(pt, g, gtop, x, y, z, w, d, h, yaw=0.0):
 
 
 def _smoke_plume(pt, x, y, z, H, lean, seed=0):
-    """A smoke column painted into the strip: puffs that widen and lighten as they rise and lean with the
-    wind (the moving smoke is an emitter at its foot)."""
+    """A smoke column painted into the strip: sooty and narrow at its foot, widening and paling as it rises and leans
+    with the wind, its edge broken by puffs of their own sizes (job 6: in place of a string of equal balls; the moving
+    smoke is an emitter at its foot)."""
     rnd = random.Random(seed)
-    gs = [pt.g(SB["smoke_dk"], outline=0.15), pt.g(SB["smoke"], outline=0.12), pt.g(SB["smoke_lt"], outline=0.1)]
-    n = 18
-    for k in range(n):
-        t = k / (n - 1)
-        r = 4.5 + 16.0 * t ** 1.1
+    gs = [pt.g(SB["smoke_dk"], outline=0.0), pt.g(SB["smoke"], outline=0.0), pt.g(SB["smoke_lt"], outline=0.0)]
+    t = 0.0
+    while t < 1.0:
+        r = 4.0 + 26.0 * t ** 1.25
         cx = x + lean * H * t ** 1.6
         cz = z + H * t
-        g = gs[min(2, int(t * 3))]
-        for j in range(3):
+        g = gs[min(2, int(t * 3.2))]
+        g.blob((cx, y, cz), (r * rnd.uniform(0.8, 1.0), r * 0.55, r * rnd.uniform(0.55, 0.7)), p=2.0, cuts=3)
+        for j in range(2 + int(t * 3)):
             a = rnd.uniform(0, 2 * math.pi)
-            g.blob((cx + math.cos(a) * r * 0.55, y + j * 2.5, cz + math.sin(a) * r * 0.35), (r * rnd.uniform(0.55, 0.85), r * 0.5, r * rnd.uniform(0.5, 0.7)),
-                   p=2.0, cuts=3)
+            rr = r * rnd.uniform(0.3, 0.6)
+            g.blob((cx + math.cos(a) * r * 0.7, y + 1.5 + j, cz + math.sin(a) * r * 0.45), (rr, rr * 0.6, rr * rnd.uniform(0.6, 0.9)), p=2.0, cuts=2)
+        t += (r * 0.55) / H
 
 
 def _siege_tower(pt, x, y, z, h):
@@ -708,12 +774,15 @@ def sb_far(st, P):
                 w, d, h = rnd.uniform(14, 24), rnd.uniform(12, 16), rnd.uniform(12, 20)
                 if abs(x - 560) > 70 or row == 0 or z0 > 70:
                     hx_ = x + w / 2
-                    box((gh2, gh, gh3, gh2, gh4)[k % 5], (hx_, yy, z1 + h / 2), (w / 2, d / 2, h / 2), p=8, cuts=1, rot=(0, 0, rnd.uniform(-4, 4)))
-                    # a dark door or window pair on the camera face, a roof parapet, now and then an awning
+                    _ = rnd.uniform(-4, 4)       # (job 6: square to the terrace; the draw keeps the scene's other numbers)
+                    box((gh2, gh, gh3, gh2, gh4)[k % 5], (hx_, yy, z1 + h / 2), (w / 2, d / 2, h / 2), p=8, cuts=1)
+                    # a door to one side and windows off its line (a door under a window pair read as a face), a roof
+                    # parapet, now and then an awning
                     fy = yy - d / 2 - 0.5
                     if k % 2 == 0:
-                        gd.slab([(hx_ - 1.6, z1), (hx_ + 1.6, z1), (hx_ + 1.6, z1 + h * 0.5), (hx_ - 1.6, z1 + h * 0.5)], fy, 0.8)
-                    for wx in ((-w * 0.25, w * 0.25) if w > 18 else (0.0,)):
+                        gd.slab([(hx_ - w * 0.24 - 1.6, z1), (hx_ - w * 0.24 + 1.6, z1), (hx_ - w * 0.24 + 1.6, z1 + h * 0.5), (hx_ - w * 0.24 - 1.6, z1 + h * 0.5)],
+                                fy, 0.8)
+                    for wx in ((w * 0.2, -w * 0.02) if w > 20 else (w * 0.18,)):
                         gd.slab([(hx_ + wx - 1.2, z1 + h * 0.62), (hx_ + wx + 1.2, z1 + h * 0.62), (hx_ + wx + 1.2, z1 + h * 0.8), (hx_ + wx - 1.2, z1 + h * 0.8)],
                                 fy, 0.8)
                     box(gpar, (hx_, yy, z1 + h + 0.8), (w / 2 + 0.4, d / 2 + 0.4, 0.9), p=8, cuts=1)
@@ -768,8 +837,10 @@ def sb_far(st, P):
             sx_ = ax + 13 + k * 26
             gd.slab([(sx_ - 0.9, zg + wh - 12), (sx_ + 0.9, zg + wh - 12), (sx_ + 0.9, zg + wh - 5), (sx_ - 0.9, zg + wh - 5)], wy - 8.4, 0.6)
     tops = []
-    for x in (x0, 420, 650, 730, x1):
+    for x in (420, 650, 730):
         tops.append(_sb_tower(pt, gw, gtp, x, wy - 2, zg, 28, 24, wh + 18))
+    for x in (x0 - 4, x1 + 4):          # (job 6: the corner towers that end the front wall, bigger, square to it)
+        tops.append(_sb_tower(pt, gw, gtp, x, wy + 4, zg, 40, 36, wh + 28))
     gate_tops = [_sb_tower(pt, gw, gtp, SB_GATE + sx, wy - 4, zg, 34, 28, wh + 30) for sx in (-30, 30)]
     # the gateway: a dark opening under a great lintel with the lion relief above it, bronze-studded doors ajar
     gd.slab([(SB_GATE - 14, zg), (SB_GATE + 14, zg), (SB_GATE + 12, zg + 40), (SB_GATE - 12, zg + 40)], wy - 9, 1.0)
@@ -786,12 +857,10 @@ def sb_far(st, P):
         st.light((t[0], t[1] - 12, t[2] - 4), 3)
     for w in wins[:4]:
         st.light(w, 3)
-    # side walls receding to the back corners
-    for (ax, bx, by) in ((x0, 270, 630), (x1, 850, 630)):
-        L = math.hypot(bx - ax, by - wy)
-        ang = math.degrees(math.atan2(by - wy, bx - ax))
-        box(gw, ((ax + bx) / 2, (wy + by) / 2, zg + wh / 2 + 6), (L / 2, 7, wh / 2 + 6), p=8, cuts=2, rot=(0, 0, ang), taper=(1.0, 0.9))
-        _sb_tower(pt, gw, gtp, bx, by, zg + 8, 24, 22, wh + 12)
+    # (job 6: the walls receding to the back corners were rounded slabs that bulged forward and lifted off the tell; the
+    # front wall now ends in its two corner towers, and the back wall's towers stand on the tell's top terrace)
+    for bx in (452, 668):
+        _sb_tower(pt, gw, gtp, bx, 646, 112, 22, 20, 40)
     # a scaling ladder against the wall and a siege tower rolled up to it (the siege)
     gl = pt.g(SB["wood"], outline=0.3)
     for sx in (-4, 4):
@@ -811,12 +880,21 @@ def sb_far(st, P):
         w = rnd.uniform(9, 14)
         (gc if k % 2 else gc2).slab([(x - w, zg), (x + w, zg), (x, zg + w * 0.9)], y, w * 1.4)
     # olive groves in rows on the plain either side of the city
-    golv, gtk2 = pt.g(mixc(SB["olive"], SB["cypress"], 0.35), outline=0.3), pt.g(SB["wood_dk"], outline=0.0)
-    for (gx0, gx1, gy) in ((-250, 120, 500), (-230, 140, 540), (880, 1300, 500), (900, 1320, 540)):
-        for k in range(int((gx1 - gx0) / 22)):
-            ox = gx0 + k * 22 + rnd.uniform(-3, 3)
-            kit.round_bush(golv, ox, gy + rnd.uniform(-3, 3), rnd.uniform(6, 8), seed=900 + k + int(gx0), z=zg + 3, flat=0.8)
-            gtk2.capsule((ox, gy, zg - 1), (ox, gy, zg + 4), 0.9)
+    # (job 6: the groves before the city are felled, stumps and trunks left by the besiegers' axes; living olives stand
+    # only on the far slopes, in loose rows along them with gaps; four rows of one tree stood on the plain before)
+    golv, golv2, gtk2 = pt.g(mixc(SB["olive"], SB["cypress"], 0.35), outline=0.3), pt.g(SB["olive"], outline=0.3), pt.g(SB["wood_dk"], outline=0.2)
+    for i, (sx_, sy_) in enumerate(kit.scatter(-250, 140, 470, 540, 14, seed=901, clusters=3, gap=12) + kit.scatter(880, 1300, 470, 540, 14, seed=902,
+                                                                                                                   clusters=3, gap=12)):
+        cyl(gtk2, (sx_, sy_, zg - 1), (sx_, sy_, zg + rnd.uniform(2.5, 5)), rnd.uniform(1.6, 2.4), bevel=0.4, segs=8)
+    for (fx_, fy_, a_) in ((40, 490, 0.3), (980, 506, -0.4), (1150, 496, 0.2)):
+        gtk2.capsule((fx_, fy_, zg + 1.4), (fx_ + 30 * math.cos(a_), fy_ + 10 * math.sin(a_), zg + 1.6), 1.8, 1.2)
+    Gf = kit.Ground(g, g2)
+    for i, (ox, oy) in enumerate(kit.scatter(-260, 1460, 600, 680, 60, seed=903, clusters=10, gap=12)):
+        if 300 < ox < 820:
+            continue
+        z = Gf.z(ox, oy)
+        if z is not None and z > zg + 6:
+            kit.tree(gtk2, golv, golv2, ox, oy, z - 1, rnd.uniform(9, 14), preset="olive", seed=903 + i)
     # olive and scrub on the plain
     gsc, gol = pt.g(SB["scrub"], outline=0.0), pt.g(SB["olive"], outline=0.3)
     for i in range(30):
@@ -895,7 +973,14 @@ def sb_mid(st, P):
         gst.slab([(tx - 54 + k * 10, 80), (tx - 49 + k * 10, 80), (tx - 49 + k * 10, 73), (tx - 54 + k * 10, 73)], ty - 41.4, 0.6)
     gcd.slab([(tx - 11, 40), (tx + 11, 40), (tx + 8, 70), (tx - 8, 70)], ty - 34.8, 0.8)
     lights.append((tx, ty - 38, 56))
-    pt.g(SB["wood_dk"], outline=0.3).capsule((tx + 64, ty - 14, 40), (tx + 64, ty - 14, 170), 1.2)
+    pt.g(SB["wood_dk"], outline=0.3).capsule((tx + 64, ty - 14, 40), (tx + 64, ty - 14, 150), 1.4)
+    # (job 6) the standard on it: a bronze disc with ox horns over a red cloth on a crossbar
+    gsd = pt.g(SB["bronze"], finish="bronze", outline=0.4)
+    gsd.lathe([(0.01, -1.2), (9.0, -1.2), (9.0, 1.2), (0.01, 1.2)], (tx + 64, ty - 16, 156), (tx + 64, ty - 18, 156), segs=20)
+    for sx in (-1, 1):
+        gsd.capsule((tx + 64 + sx * 4, ty - 16, 164), (tx + 64 + sx * 11, ty - 16, 172), 1.4, 0.8)
+    pt.g(SB["wood_dk"], outline=0.3).capsule((tx + 52, ty - 15, 142), (tx + 76, ty - 15, 142), 0.9)
+    pt.g(SB["red"], outline=0.3).slab([(tx + 54, 142), (tx + 74, 142), (tx + 72, 116), (tx + 64, 121), (tx + 56, 116)], ty - 15.4, 0.8)
     # a battering ram in its shed (x 340): six wheels, a hide-covered gable roof, the bronze-capped ram log (job 5: nearer and a third bigger, the near piece)
     def _ram(tp):
         rx_, ry_, yaw_ = 356.0, 72.0, -32.0

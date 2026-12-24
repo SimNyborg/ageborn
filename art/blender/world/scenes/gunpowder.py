@@ -61,7 +61,8 @@ SF_SEA_Z = -10.0
 SF_FORT = (500.0, 440.0, 62.0, 30.0, 122.0)  # the fort: x, y, base z, wall height, bastion radius (far; world wave B:
                                              # larger, from 26 and 100: the audit found it small and pale)
 SF_LIGHT = (1190.0, 470.0, 40.0)             # the lighthouse: x, y, base z (far)
-SF_SHIP_A = 760.0                            # the ships' depths (far)
+SF_SHIP_A = 980.0                            # the ships' depths (far; job 6: A's lane moved out from 760, where its hull
+                                             # sat on the island's near shore, to open water beyond it)
 SF_SHIP_B = 1100.0
 SF_SLOOP = (150.0, 700.0)                    # the sloop at anchor in the bay (far): x, depth
 SF_GULLS = (980.0, -170.0)                   # the gulls' ring (mid, screen lu)
@@ -145,6 +146,7 @@ def sf_far(st, P):
     rnd = random.Random(53)
     # 1. the sea to the horizon, grey-teal (low saturation, A11), with pale crests
     box(pt.g(SF["sea"], finish="gloss", outline=0.0), (600, 900, SF_SEA_Z - 6), (1100, 620, 6), p=6, cuts=2)
+    kit.note_water(SF["sea"], ("shipA", "shipB"))          # (job 6: the frigates' lanes are checked against it)
     gw = pt.g(SF["foam"], outline=0.0, highlight=False)
     for i in range(110):
         x = rnd.uniform(-260, 1460)
@@ -615,23 +617,27 @@ def tc_mid(st, P):
     # (job 6) a wreck beached on the sand bar, in place of a rope bridge between two rock stacks standing on the sand: the
     # hull heeled over and half sunk in the sand, its stern broken open to the ribs, the stump of its mast, the fallen
     # topmast with a torn sail across the sand
-    wx, wy = 940.0, 104.0
-    wz = G.at(wx, wy, 46.0)
+    wx, wy = 950.0, 92.0
+    wz = G.at(wx, wy, 48.0)
     gh, gh2 = pt.g(TC["wood"], outline=0.5), pt.g(TC["wood_lt"], outline=0.5)
-    gh.blob((wx, wy, wz + 4), (66, 20, 17), p=2.6, taper=(0.72, 1.0), rot=(22, 0, 3))
-    gh2.blob((wx - 6, wy - 9, wz + 14), (56, 2.0, 3.0), p=3.0, rot=(22, 0, 3))                 # the wale
-    pt.g(TC["dark"], outline=0.0, highlight=False).slab([(wx + 22, wz + 2), (wx + 50, wz + 4), (wx + 44, wz + 16), (wx + 26, wz + 12)], wy - 19.5, 1.0)
-    for k in range(6):                                                                         # the ribs past the broken stern
-        rx_ = wx + 64 + k * 8.5
-        h_ = 26 - k * 3.2
-        gh.capsule((rx_, wy + 4, wz - 2), (rx_ + 3, wy - 6, wz + h_ * 0.6), 1.5, 1.2)
-        gh.capsule((rx_ + 3, wy - 6, wz + h_ * 0.6), (rx_ + 5, wy - 2, wz + h_), 1.2, 0.9)
-    gh2.capsule((wx + 60, wy + 2, wz + 4), (wx + 112, wy, wz + 1), 1.6, 1.2)                    # the keel running out
-    gh.capsule((wx - 14, wy - 2, wz + 18), (wx - 26, wy - 14, wz + 58), 2.6, 2.2)              # the mast's stump
-    gh.capsule((wx - 120, wy - 22, wz - 1), (wx - 30, wy - 12, wz + 3), 2.0, 1.6)              # the topmast on the sand
-    gh.capsule((wx - 92, wy - 30, wz + 1), (wx - 78, wy - 6, wz + 2), 1.2)                      # its yard
-    pt.g(TC["canvas"], outline=0.4).slab([(wx - 96, wz + 1), (wx - 60, wz + 3), (wx - 66, wz + 12), (wx - 80, wz + 9), (wx - 94, wz + 14)],
-                                         wy - 24, 0.8)
+    gh.blob((wx, wy, wz + 8), (84, 24, 24), p=2.6, taper=(0.7, 1.0), rot=(24, -9, 3))       # the hull, heeled, its stern up
+    gh2.blob((wx - 8, wy - 12, wz + 22), (72, 2.2, 3.4), p=3.0, rot=(24, -9, 3))           # the wale
+    gdk = pt.g(TC["dark"], outline=0.0, highlight=False)
+    gdk.slab([(wx + 30, wz + 6), (wx + 62, wz + 14), (wx + 56, wz + 30), (wx + 34, wz + 22)], wy - 23.5, 1.0)   # stove in
+    for k in range(7):                                                                         # the ribs past the broken stern
+        rx_ = wx + 78 + k * 9.5
+        h_ = 44 - k * 4.4
+        gh.capsule((rx_, wy + 6, wz - 2), (rx_ + 4, wy - 8, wz + h_ * 0.6), 1.9, 1.5)
+        gh.capsule((rx_ + 4, wy - 8, wz + h_ * 0.6), (rx_ + 7, wy - 3, wz + h_), 1.5, 1.1)
+    gh2.capsule((wx + 70, wy + 2, wz + 6), (wx + 146, wy, wz + 1), 2.2, 1.6)                  # the keel running out
+    gh.capsule((wx - 16, wy - 2, wz + 30), (wx - 34, wy - 20, wz + 104), 3.2, 2.4)            # the mast's stump
+    gh.capsule((wx - 33, wy - 19, wz + 100), (wx - 38, wy - 22, wz + 110), 2.2, 1.0)           # its splintered top
+    gh.capsule((wx - 160, wy - 26, wz - 1), (wx - 46, wy - 14, wz + 3), 2.6, 2.0)             # the topmast on the sand
+    gh.capsule((wx - 124, wy - 36, wz + 1), (wx - 106, wy - 6, wz + 2), 1.5)                   # its yard
+    pt.g(TC["canvas"], outline=0.4).slab([(wx - 130, wz + 1), (wx - 84, wz + 3), (wx - 90, wz + 16), (wx - 108, wz + 12), (wx - 126, wz + 19)],
+                                         wy - 28, 0.8)
+    gr_ = pt.g(TC["rope"], outline=0.2)
+    gr_.capsule((wx - 34, wy - 20, wz + 96), (wx - 98, wy - 30, wz + 4), 0.6)                  # a stay trailing to the sand
     pt.flush(st)
 
 

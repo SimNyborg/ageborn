@@ -141,6 +141,18 @@ const ROUND3_EPICS: readonly [AgeId, string][] = [
 ];
 const EPICS_WITH_ART = ROUND3_EPICS.filter(([age, id]) => SCENE_ART[age]?.[id] === 2);
 const shipped = (age: AgeId, scene: string): SceneData | null => parseScene(LAYERS_JSON[`/public/${sceneDir(age, scene)}layers.json`], age, scene);
+/**
+ * The per-half sprite cap (owner item 56): only travelling sprites count toward the lane's limit (High 6); anchored ones
+ * (sails, crowns, a bridge's leaf, a dish) always draw, within a budget of their own.
+ */
+const ANCHORED_BUDGET = 10;
+const withinCap = (d: SceneData | null, what: string): void => {
+  const sprites = d?.props?.sprites ?? [];
+  expect(sprites.filter((s) => s.kind === 'path').length, `${what} travelling sprites within the per-half cap`).toBeLessThanOrEqual(6);
+  expect(sprites.filter((s) => s.kind === 'loop' || s.kind === 'bob').length, `${what} anchored sprites within their budget`).toBeLessThanOrEqual(
+    ANCHORED_BUDGET,
+  );
+};
 
 describe('the round 2 scenes (one new scene per age)', () => {
   it('each ships in format 2 with its sky, three strips, moving props, night lights, a tuned sky grade and a thumbnail', () => {
@@ -151,7 +163,7 @@ describe('the round 2 scenes (one new scene per age)', () => {
       expect(d?.sky, `${age}.${id} sky`).not.toBeNull();
       expect(Object.keys(d?.layers ?? {}).sort(), `${age}.${id} strips`).toEqual(['back', 'far', 'mid']);
       expect(d?.props?.sprites.filter((s) => s.kind !== 'emit').length ?? 0, `${age}.${id} moving props`).toBeGreaterThanOrEqual(2);
-      expect(d?.props?.sprites.filter((s) => s.kind !== 'emit').length ?? 0, `${age}.${id} within the per-half cap`).toBeLessThanOrEqual(6);
+      withinCap(d, `${age}.${id}`);
       expect(d?.lights.length ?? 0, `${age}.${id} lights`).toBeGreaterThan(0);
       expect(d?.hints.skyGrade ?? 1, `${age}.${id} skyGrade`).toBeLessThan(1);
       expect(d?.thumb, `${age}.${id}`).toBe('thumb.webp');
@@ -178,7 +190,7 @@ describe('the round 2 scenes (one new scene per age)', () => {
       expect(Object.keys(d?.layers ?? {}).sort(), `${age} strips`).toEqual(['back', 'far', 'mid']);
       const moving = d?.props?.sprites.filter((s) => s.kind !== 'emit').length ?? 0;
       expect(moving, `${age} moving props`).toBeGreaterThanOrEqual(2);
-      expect(moving, `${age} within the per-half cap`).toBeLessThanOrEqual(6);
+      withinCap(d, age);
       expect(d?.lights.length ?? 0, `${age} lights`).toBeGreaterThan(0);
       expect(d?.hints.skyGrade ?? 1, `${age} skyGrade`).toBeLessThan(1);
       expect(d?.thumb, age).toBe('thumb.webp');
@@ -187,7 +199,7 @@ describe('the round 2 scenes (one new scene per age)', () => {
     expect(shipped('stone', 'classic')?.layers.far?.ambient.some((a) => a.kind === 'emit' && (a.drift ?? 0) > 4)).toBe(true);
   });
 
-  it('the round 3 Epic scenes with art are richer than the Rare ones: format 2, sky, three strips, 3-6 moving props, night lights', () => {
+  it('the round 3 Epic scenes with art are richer than the Rare ones: format 2, sky, three strips, 3 or more moving props, night lights', () => {
     for (const [age, id] of EPICS_WITH_ART) {
       const d = shipped(age, id);
       expect(d?.version, `${age}.${id}`).toBe(2);
@@ -195,7 +207,7 @@ describe('the round 2 scenes (one new scene per age)', () => {
       expect(Object.keys(d?.layers ?? {}).sort(), `${age}.${id} strips`).toEqual(['back', 'far', 'mid']);
       const moving = d?.props?.sprites.filter((s) => s.kind !== 'emit').length ?? 0;
       expect(moving, `${age}.${id} moving props`).toBeGreaterThanOrEqual(3);
-      expect(moving, `${age}.${id} within the per-half cap`).toBeLessThanOrEqual(6);
+      withinCap(d, `${age}.${id}`);
       expect(d?.lights.length ?? 0, `${age}.${id} lights`).toBeGreaterThanOrEqual(3);
       expect(d?.hints.skyGrade ?? 1, `${age}.${id} skyGrade`).toBeLessThan(1);
       expect(d?.thumb, `${age}.${id}`).toBe('thumb.webp');

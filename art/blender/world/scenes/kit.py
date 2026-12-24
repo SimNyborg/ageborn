@@ -144,7 +144,7 @@ def temple(P, x, y, z, w, d, h, cols, yaw=0.0, stone=0xE2DACB, roof=0xA9836B, tr
     r = min(w / (cols * 2.0 + 1) * 0.55, h * 0.06)
     # the cella wall, dark between the columns (the shaded interior reads as depth)
     if cella:
-        box(gd, (x, y + d * 0.1, top + ch * 0.5), (w / 2 - r * 2.2, d / 2 - r * 2, ch * 0.5), p=6, rot=(0, 0, yaw), cuts=2)
+        box(gd, (x, y + d * 0.1, top + ch * 0.5), (w / 2 - r * 3.2, d / 2 - r * 2, ch * 0.5), p=14, rot=(0, 0, yaw), cuts=2)   # (job 6: square-ended)
     span = w - r * 2.6
     for i in range(cols):
         cx = x - span / 2 + span * i / max(1, cols - 1)
@@ -174,11 +174,12 @@ def temple(P, x, y, z, w, d, h, cols, yaw=0.0, stone=0xE2DACB, roof=0xA9836B, tr
         g.slab([(px_, pz_) for px_, pz_ in pts], y - d / 2 + 1.5, 3.0, rot=(0, 0, yaw), origin=(x, y, rt))
         inner = [(x - w / 2 + r * 1.2, rt + ph * 0.12), (x + w / 2 - r * 1.2, rt + ph * 0.12), (x, rt + ph * 0.8)]
         gd.slab(inner, y - d / 2 - 0.4, 1.0, rot=(0, 0, yaw), origin=(x, y, rt))
-        for side in (-1, 1):
-            # one slope: a thin box tilted along the gable (the left one rises to the right)
-            ang = math.degrees(math.atan2(ph, w / 2)) * side
-            box(gr, (x + side * w * 0.25, y + 2, rt + ph * 0.5), (w * 0.28 + r, d / 2 + r * 0.6, ph * 0.12), p=5,
-                rot=(0, ang, yaw), cuts=2)
+        # the roof (job 6): one gable prism in the temple's own frame, its ridge on the centre line, the pediment's pitch,
+        # equal eaves, from behind the pediment to past the back; turned with the temple (two tilted boards that
+        # crossed at the ridge, placed without the yaw, made every temple roof crooked)
+        rd = d + r - 1.6
+        rx_, ry_ = rot_xy(x, y - d / 2 + 1.6 + rd / 2, x, y, yaw)
+        gable_roof(gr, rx_, ry_, rt - 0.1, w + r * 1.2, rd, ph, oh=r * 0.5, yaw=yaw, along_x=False)
     return rt + ph
 
 
@@ -218,25 +219,54 @@ def cube_house(P, x, y, z, w, h, d, yaw=0.0, wall=0xE8E2D4, roof=None, dark=0x6A
         gr = P.g(roof, outline=outline)
         hip_roof(gr, x, y, z + h - 0.3, w, d, min(h * 0.42, min(w, d) * 0.5), oh=1.0, yaw=yaw)   # job 6: on its walls
     fy = y - d / 2 - 0.3
+    # (job 6) the door to one side, the windows off its line (a door under two windows read as a face): one window beside
+    # the door, one upper window over the far side; square openings with a pale frame and sill
+    side = rnd.choice((-1, 1))
+    dx = x + side * w * rnd.uniform(0.2, 0.3)
     if door:
-        dx = x + rnd.uniform(-0.25, 0.25) * w
         px, py = rot_xy(dx, fy, x, y, yaw)
-        box(gd, (px, py, z + h * 0.24), (w * 0.09, 0.6, h * 0.24), p=5, rot=(0, 0, yaw), cuts=1)
-    for i in range(windows):
-        wx = x + (i - (windows - 1) / 2) * w * 0.36 + rnd.uniform(-1, 1)
+        box(gd, (px, py, z + min(h * 0.26, 5.5)), (min(w * 0.09, 2.6), 0.6, min(h * 0.26, 5.5)), p=6, rot=(0, 0, yaw), cuts=1)
+    gfr = P.g(_shade(wall, 0.9), outline=0.0)
+    spots = [(x - side * w * 0.22, z + h * 0.42), (x - side * w * rnd.uniform(0.05, 0.25), z + h * 0.74)][:max(0, windows)]
+    if h < 13:
+        spots = spots[:1]
+    out = (x, fy, z + h * 0.68)
+    for wx, wz in spots:
         px, py = rot_xy(wx, fy, x, y, yaw)
-        box(gd, (px, py, z + h * 0.68), (w * 0.065, 0.6, h * 0.09), p=5, rot=(0, 0, yaw), cuts=1)
-    return (x, fy, z + h * 0.68)
+        ww, wh = min(w * 0.08, 2.2), min(h * 0.1, 2.4)
+        box(gfr, (px, py + 0.2, wz), (ww + 0.7, 0.5, wh + 0.7), p=6, rot=(0, 0, yaw), cuts=1)
+        px2, py2 = rot_xy(wx, fy - 0.3, x, y, yaw)
+        box(gd, (px2, py2, wz), (ww, 0.5, wh), p=6, rot=(0, 0, yaw), cuts=1)
+        out = (px2, py2, wz)
+    return out
+
+
+def _coursed(g, x0, x1, y, zf, h, rnd, block, seed):
+    """Two courses of flat stones of their own lengths with staggered joints and a cope of upright stones on top, each
+    stone's foot from `zf(x)` (job 6: in place of one course of round beads)."""
+    for c, (z0, ch, off) in enumerate(((0.0, 0.42, 0.0), (0.42, 0.36, 0.5))):
+        x = x0 - block * off * rnd.uniform(0.6, 1.0)
+        while x < x1:
+            bw = block * rnd.uniform(0.55, 1.5)
+            a, b = max(x, x0), min(x + bw, x1)
+            if b - a > 1.0:
+                zz = zf((a + b) / 2)
+                if zz is not None:
+                    box(g, ((a + b) / 2, y, zz + h * (z0 + ch / 2)), ((b - a) / 2 + 0.3, h * (0.42 - c * 0.04), h * ch / 2 + 0.3), p=4.5,
+                        rot=(0, rnd.uniform(-3, 3), 0), cuts=1)
+            x += bw
+    x = x0
+    while x < x1:                       # the cope: thin stones on edge, tilted a little
+        cw = rnd.uniform(1.8, 3.2)
+        zz = zf(min(x + cw / 2, x1))
+        if zz is not None:
+            box(g, (min(x + cw / 2, x1), y, zz + h * 0.88), (cw / 2, h * 0.3, h * 0.12 + 0.3), p=4.0, rot=(0, rnd.uniform(-9, 9), 0), cuts=1)
+        x += cw + rnd.uniform(0.1, 0.6)
 
 
 def dry_wall(g, x0, x1, y, z, h, seed=0, block=9.0):
-    """A dry-stone wall: one course of rounded blocks of varying size."""
-    rnd = random.Random(seed)
-    x = x0
-    while x < x1:
-        bw = block * rnd.uniform(0.7, 1.3)
-        rock(g, (x + bw / 2, y, z + h / 2), (bw / 2 + 0.6, h * 0.45, h / 2), seed=seed + int(x), jag=0.1, p=3.0, cuts=2)
-        x += bw
+    """A dry-stone wall: two courses of flat stones of their own lengths, joints staggered, a cope of upright stones."""
+    _coursed(g, x0, x1, y, lambda _x: z, h, random.Random(seed), block, seed)
     return g
 
 
@@ -730,10 +760,12 @@ def dolmen(g, gcap, x, y, z, w, h, seed=0):
     rock(gcap, (x, y, z + h * 0.98), (w * 0.6, w * 0.22, h * 0.14), seed=seed + 5, jag=0.12, p=2.8, cuts=3, rot=(0, -4, 6))
 
 
-def waterfall(P, x, y, z_top, z_bot, w, water=0xBCCED2, water_hi=0xDCE8EA, foam=0xEEF2F2, pool=0x9AB2B8, seed=0, pool_r=None):
+def waterfall(P, x, y, z_top, z_bot, w, water=0xBCCED2, water_hi=0xDCE8EA, foam=0xEEF2F2, pool=0x9AB2B8, seed=0, pool_r=None, source=None):
     """A falling sheet of water in front of a cliff notch: a gently widening sheet (gloss), lighter streaks
-    down it, foam blobs where it meets its pool, and the pool itself. Returns the sheet's mid point (for its
-    shimmer prop) as (x, y, z)."""
+    down it, foam blobs where it meets its pool, and the pool itself. `source` (job 6) is where the stream that feeds
+    its lip comes from (a point higher up and behind, drawn by the scene); the build's checks fail a fall without one.
+    Returns the sheet's mid point (for its shimmer prop) as (x, y, z)."""
+    note_fall((x, y, z_top), source)
     rnd = random.Random(seed)
     gw = P.g(water, finish="gloss", outline=0.4)
     gw.slab([(x - w * 0.42, z_top + 1.0), (x + w * 0.42, z_top + 1.0), (x + w * 0.5, z_bot), (x - w * 0.5, z_bot)], y, 3.0)
@@ -929,16 +961,25 @@ def timber_house(P, x, y, z, w, d, h1, h2, rh, plaster=0xE8DFC8, timber=0x5E4A3E
     for lz, half in ((z + h1 - 0.7, 0.8), (z + h1 + h2 * 0.5, 0.55), (z + h1 + h2 - 0.6, 0.7)):
         px, py = at(0, f1 if lz < z + h1 else f2)
         box(gt, (px, py, lz), (w / 2 + (0.6 if lz > z + h1 else 0), 0.4, half), p=4, cuts=1, rot=(0, 0, yaw))
-    # door and windows
+    # door and windows (job 6: framed openings with a mullion and a sill, set in the frame's bays and off the door's line;
+    # two soft dark blobs over the door read as eyes)
     px, py = at(-w * 0.2 + rnd.uniform(-1, 1), f1 - 0.2)
-    box(gd, (px, py, z + h1 * 0.36), (w * 0.08, 0.4, h1 * 0.36), p=4, cuts=1, rot=(0, 0, yaw))
-    win = None
-    for k, lx in enumerate((-w * 0.24, w * 0.24)):
-        px, py = at(lx, f2 - 0.2)
-        box(gd, (px, py, z + h1 + h2 * 0.55), (w * 0.07, 0.4, h2 * 0.2), p=4, cuts=1, rot=(0, 0, yaw))
-        win = win or (px, py - 0.4, z + h1 + h2 * 0.55)
-    px, py = at(w * 0.22, f1 - 0.2)
-    box(gd, (px, py, z + h1 * 0.55), (w * 0.08, 0.4, h1 * 0.16), p=4, cuts=1, rot=(0, 0, yaw))
+    box(gd, (px, py, z + h1 * 0.36), (w * 0.08, 0.4, h1 * 0.36), p=10, cuts=1, rot=(0, 0, yaw))
+    gfr = P.g(_shade(plaster, 0.84), outline=0.0)
+
+    def window(lx, face, zc, hw, hh):
+        qx, qy = at(lx, face - 0.15)
+        box(gfr, (qx, qy, zc), (hw + 0.9, 0.4, hh + 0.9), p=10, cuts=1, rot=(0, 0, yaw))
+        qx, qy = at(lx, face - 0.45)
+        box(gd, (qx, qy, zc), (hw, 0.4, hh), p=10, cuts=1, rot=(0, 0, yaw))
+        qx, qy = at(lx, face - 0.8)
+        box(gt, (qx, qy, zc), (0.35, 0.3, hh), p=6, cuts=1, rot=(0, 0, yaw))                 # the mullion
+        box(gt, (qx, qy, zc - hh - 0.7), (hw + 1.2, 0.6, 0.5), p=6, cuts=1, rot=(0, 0, yaw))   # the sill
+        return (qx, qy - 0.4, zc)
+
+    win = window(-w * 0.27, f2, z + h1 + h2 * 0.55, min(w * 0.07, 2.6), h2 * 0.2)
+    window(w * 0.14, f2, z + h1 + h2 * 0.55, min(w * 0.07, 2.6), h2 * 0.2)
+    window(w * 0.24, f1, z + h1 * 0.55, min(w * 0.08, 3.0), h1 * 0.16)
     # the roof
     rz = z + h1 + h2
     rx, ry = at(0, -jetty / 2)
@@ -1608,6 +1649,8 @@ def begin_layer(layer):
 
 def begin_scene():
     del SCENE_ANCHORS[:]
+    WATER.clear()
+    del FALLS[:]
 
 
 class planted:
@@ -1631,6 +1674,22 @@ def note_base(kind, x, y, z, size=0.0, row=False, top=None):
 
 def note_building(x, y, z, w, d, yaw, landmark=False):
     REG["buildings"].append((float(x), float(y), float(z), float(w), float(d), float(yaw), bool(landmark)))
+
+
+WATER = {}
+FALLS = []
+
+
+def note_fall(lip, source):
+    """A waterfall's (or an icefall's) lip and the point its feeding stream or snowfield comes from (None: nothing feeds
+    it, which the build's checks fail)."""
+    FALLS.append((REG["layer"], tuple(lip), None if source is None else tuple(source)))
+
+
+def note_water(color, frames):
+    """Registers a strip's open water (its colour) and the path sprites that sail on it (their frames' names start with
+    one of `frames`): the build's lane check samples the rendered strip under their waterlines (scenes/lint.py, 6)."""
+    WATER.setdefault(REG["layer"], []).append((color, tuple(frames)))
 
 
 def note_anchor(kind, p):
@@ -1823,16 +1882,9 @@ def footprint_z(ground, x, y, w, d, yaw=0.0):
 
 
 def wall_on(g, ground, x0, x1, y, h=4.0, seed=0, block=8.0):
-    """A dry-stone field wall that follows the ground from x0 to x1 at depth y (one course of rounded blocks, each on
-    the ground under it); stops where the ground does."""
-    rnd = random.Random(seed)
-    x = x0
-    while x < x1:
-        bw = block * rnd.uniform(0.7, 1.3)
-        zz = ground(x + bw / 2, y)
-        if zz is not None:
-            rock(g, (x + bw / 2, y, zz + h * 0.4), (bw / 2 + 0.6, h * 0.45, h / 2), seed=seed + int(x), jag=0.1, p=3.0, cuts=2)
-        x += bw
+    """A dry-stone field wall that follows the ground from x0 to x1 at depth y (coursed stones and a cope, each stone on
+    the ground under it); breaks where the ground does."""
+    _coursed(g, x0, x1, y, lambda x: (None if ground(x, y) is None else ground(x, y) - h * 0.1), h, random.Random(seed), block, seed)
     return g
 
 

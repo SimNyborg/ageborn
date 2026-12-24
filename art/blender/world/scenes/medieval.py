@@ -642,10 +642,9 @@ def mm_far(st, P):
         box(gs2, (770 + math.cos(a) * 11, 330 + math.sin(a) * 11, 196 + h / 2), (4, 4, h / 2), p=5, cuts=1)
     box(pt.g(MM["dark"], outline=0.0, highlight=False), (770, 313.6, 150), (2.6, 0.6, 6), p=4, cuts=1)
     # 5. a few wind-bent hawthorns on the slopes
-    gc, gtr = pt.g(MM["moss_dk"], outline=0.3), pt.g(MM["bark"], outline=0.0)
-    for x, z in ((80, 60), (240, 76), (680, 62), (1040, 70), (1220, 52)):
-        gtr.capsule((x, 300, z), (x + 10, 300, z + 22), 1.8, 1.2)
-        gc.blob((x + 16, 300, z + 26), (16, 9, 7), p=2.2, rot=(0, -12, 0))
+    gc, gc2, gtr = pt.g(MM["moss_dk"], outline=0.2), pt.g(mixc(MM["moss_dk"], MM["moss"], 0.4), outline=0.2), pt.g(MM["bark"], outline=0.0)
+    for k, (x, z) in enumerate(((80, 60), (240, 76), (680, 62), (1040, 70), (1220, 52))):   # (job 6: the kit's hawthorn, not a disc on a stick)
+        kit.tree(gtr, gc, gc2, x, 300, z - 2, 34 + (k % 3) * 6, preset="hawthorn", seed=640 + k, lean=0.1)
     pt.flush(st)
 
 
@@ -658,10 +657,12 @@ def mm_mid(st, P):
         x = -300 + i * 130
         rock(g, (x, 80, 8), (96, 60, 40 + rnd.uniform(0, 10)), seed=i, jag=0.05, p=2.4)
     # heather and gorse all along
+    G = kit.Ground(g)
     gh, gh2, gh3 = pt.g(MM["heather"], outline=0.4), pt.g(MM["heather_dk"], outline=0.4), pt.g(MM["heather_lt"], outline=0.4)
-    for i in range(70):
-        x = rnd.uniform(-250, 1450)
-        kit.round_bush((gh, gh2, gh3)[i % 3], x, rnd.uniform(28, 48), rnd.uniform(6, 11), seed=1000 + i, z=rnd.uniform(36, 46), flat=0.62)
+    for i, (x, y) in enumerate(kit.scatter(-250, 1450, 28, 48, 70, seed=1000, clusters=12, gap=8)):   # (job 6: in drifts, on the bank)
+        z = G.z(x, y)
+        if z is not None:
+            kit.round_bush((gh, gh2, gh3)[i % 3], x, y, rnd.uniform(6, 11), seed=1000 + i, z=z - 2, flat=0.62)
     gg, gfl = pt.g(MM["gorse"], outline=0.4), pt.g(MM["gorse_fl"], outline=0.0, highlight=False)
     for i, x in enumerate((-180, -40, 150, 470, 660, 940, 1200, 1380)):
         kit.round_bush(gg, x, 54, 13, seed=1300 + i, z=40, flat=0.8)
@@ -697,25 +698,27 @@ def mm_mid(st, P):
         kit.round_bush(ggo, x, 70, r, seed=1500 + k, z=38, flat=0.85)
         for j in range(4):
             ggf.sphere((x + rnd.uniform(-r, r) * 0.7, 70 - r * 0.5, 40 + rnd.uniform(0.5, 1.4) * r), 1.6, cuts=2)
-    # the near piece (job 5): a tall wind-bent hawthorn close to the camera on the left, and a leaning standing stone
-    gtr.capsule((30, 44, 36), (46, 44, 104), 6.4, 4.2)
-    gtr.capsule((46, 44, 104), (104, 44, 150), 4.2, 2.4)
-    gtr.capsule((44, 44, 96), (2, 44, 140), 3.2, 1.8)
-    gtr.capsule((70, 44, 124), (84, 44, 166), 2.4, 1.4)
-    for (x, z, r) in ((96, 152, 30), (58, 160, 26), (16, 142, 20), (134, 144, 26), (168, 136, 18), (84, 174, 20)):
-        gc.blob((x, 42, z), (r * 1.25, r * 0.7, r * 0.5), p=2.2, rot=(0, -16, 0))
+    # the near piece: a wind-shorn hawthorn close to the camera on the left (job 6, REVIEW's nit: the kit's hawthorn, its
+    # low dense crown streaming downwind on many limbs, in place of six flat pads tilted over two limbs), and a leaning
+    # standing stone
+    gc2 = pt.g(mixc(MM["moss_dk"], MM["moss"], 0.4), outline=0.0)
+    kit.tree(gtr, gc, gc2, 34, 44, G.at(34, 44, 38.0) - 3, 168, preset="hawthorn", seed=141, lean=0.18, width=1.2)
     kit.menhir(pt.g(MM["stone"], outline=0.5), 128, 40, 36, 96, 22, seed=141, lean=7, yaw=-8)
     pt.g(MM["moss"], outline=0.0).blob((126, 28.6, 70), (6, 0.8, 9), p=2.0)
     # the shepherd's bothy (x 1080): stone walls, a thatched roof, a chimney, a lit window
     gwl, gth = pt.g(MM["stone"], outline=0.5), pt.g(MM["thatch"], outline=0.5)
-    box(gwl, (1080, 90, 60), (36, 22, 20), p=6, cuts=2)
-    kit.hip_roof(gth, 1080, 90, 78, 72, 44, 31, oh=3.0)   # job 6: a hipped thatch on its walls
-    box(gwl, (1108, 96, 106), (5, 5, 14), p=5, cuts=1)
+    box(gwl, (1080, 90, 60), (36, 22, 20), p=10, cuts=2)
+    # (job 6: a thatched gable roof on its walls, the ridge along its length with a rolled ridge, the chimney stack on the
+    # gable end through the ridge; the rhombus thatch and a chimney beside the roof before)
+    kit.gable_roof(gth, 1080, 90, 79.6, 72, 44, 28, oh=3.0)
+    gth.capsule((1080 - 39, 90, 79.6 + 28 - 1.6), (1080 + 39, 90, 79.6 + 28 - 1.6), 2.2)
+    box(gwl, (1112, 90, 96), (5, 5, 27), p=8, cuts=1)
+    box(pt.g(MM["stone_dk"], outline=0.4), (1112, 90, 123.6), (6, 6, 1.4), p=8, cuts=1)
     gd = pt.g(MM["dark"], outline=0.0, highlight=False)
     box(gd, (1066, 67.4, 56), (5, 0.6, 12), p=4, cuts=1)
     box(pt.g(0xE8C890, outline=0.0, highlight=False), (1094, 67.4, 64), (5, 0.6, 5), p=4, cuts=1)
     st.light((1094, 66, 64), 6)
-    st.amb("emit", "fx.p.smoke", (1108, 96, 124), rate=0.45, speed=8, scale=0.9, tint=0xD8D8D2, alpha=0.32, life=2800)
+    st.amb("emit", "fx.p.smoke", (1112, 90, 127), rate=0.45, speed=8, scale=0.9, tint=0xD8D8D2, alpha=0.32, life=2800)
     # boulders
     gb = pt.g(MM["stone_dk"], outline=0.5)
     for i in range(10):
@@ -773,7 +776,8 @@ HT_SKY = {"top": "#8FAEC4", "bottom": "#E6EAE6", "horizon": "#EEF0EC", "cloudTin
 HT_FAR_E = math.radians(8.0)
 HT_MID_E = math.radians(12.0)
 HT_SEA_Z = 50.0
-HT_MILL = (780.0, 124.0, 52.0, 120.0, 26.0)    # the windmill (mid): x, y, foot z, tower height, radius
+HT_MILL = (1010.0, 124.0, 52.0, 120.0, 26.0)   # the windmill (mid): x, y, foot z, tower height, radius (job 6: at the quay's end,
+                                                # clear of the moored cog's rigging)
 HT_COGS = ((640.0, 330.0), (1150.0, 380.0))      # the bobbing cogs (far): x, y on the water
 HT_LIGHT = (790.0, 404.0)                        # the lighthouse at the end of the mole (far)
 
@@ -932,14 +936,12 @@ def ht_mid(st, P):
     # 2. the harbour crane (x 640) with its treadwheel; barrels, crates, sacks and nets on the quay
     # (job 5: the crane at about a third over its size, with the cog's mast the right half's near piece over the quay)
     kit.scaled(pt, 1.35, (610, 80, 44), lambda tp: _crane(tp, st, 610, 80, 44, HT["wood"], HT["wood_dk"], HT["dark"]))
-    # a moored cog's mast behind the quay beside it: the mast, its yard with the furled sail, the shrouds
-    gmast = pt.g(HT["wood_dk"], outline=0.4)
-    gmast.capsule((720, 150, 30), (722, 150, 232), 2.6, 1.6)
-    gmast.capsule((690, 148, 196), (754, 148, 192), 1.4)
-    pt.g(HT["sail"], outline=0.4).capsule((694, 146, 192), (750, 146, 189), 3.4, 2.6)
-    for (xa, za) in ((680, 40), (764, 40), (700, 40)):
-        pt.g(HT["dark"], outline=0.0).capsule((xa, 152, za), (721, 150, 220), 0.4)
-    box(pt.g(HT["wood"], outline=0.4), (721, 150, 238), (3, 3, 4), p=4, cuts=1)
+    # (job 6) a cog moored alongside the quay in the harbour's water, its sail furled on the yard, castles fore and aft,
+    # the mast stepped in its hull (a mast and shrouds stood on the quay stones with no ship)
+    box(pt.g(HT["sea"], finish="gloss", outline=0.0), (600, 184, 33), (980, 40, 3), p=6, cuts=2)
+    fauna.cog(size=3.4, sail_set=False)(kit.StaticRig(pt, (724, 186, 20)))
+    for (fx_, fz_) in ((640, 50), (812, 50)):          # its mooring lines to the quay's bollards
+        pt.g(HT["dark"], outline=0.0).capsule((fx_, 150, fz_), (724 + (fx_ - 724) * 0.5, 176, 66), 0.5)
     gbr, gcr = pt.g(HT["wood"], finish="matte", outline=0.4), pt.g(HT["wood_dk"], outline=0.4)
     for (x, y, z) in ((268, 60, 44), (282, 62, 44), (275, 60, 58), (690, 58, 44), (704, 60, 44)):
         cyl(gbr, (x, y, z), (x, y, z + 13), 6.0, bevel=0.8, segs=14)

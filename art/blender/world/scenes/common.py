@@ -701,6 +701,8 @@ def render_scene(sc, out, install=True, log=print):
     if sc.props:
         props, sprites = sc.props()
     lint.check_anchors(sc, sprites, log)
+    lint.check_lanes(sc, arrays, sprites, log)
+    lint.check_falls(sc, log)
     if sc.props:
         atlas, frames = render_props(props, P, work, log, looks=sc.look)
         if atlas is not None:
