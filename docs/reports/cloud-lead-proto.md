@@ -2,7 +2,7 @@
 
 Branch `lead-proto`, from `main-ipy06f` at `ac61a6f7`. Design: `docs/design-history/item28-unit-control.md` (sections 6 and 7, the P0 go/no-go in 6.17). Owner answers of 2026-12-24: option A ("Lead"), every ground troop, only Strike adds damage, unlocked from the start (not in the first tutorial battle; one short hint in the next battle).
 
-Status: in progress. This file is updated with each push.
+Status: prototype done (phases 1-4). The P0 go/no-go is **no-go at today's tuning** on two of the five measured items (see phase 4); item 6, the owner's hands, is still open. Work stops at the prototype, as the brief says.
 
 ## Phase 1: sim (done)
 
@@ -34,6 +34,42 @@ Status: in progress. This file is updated with each push.
 - **Screenshots** (`docs/reports/lead-proto/`): `phone-not-leading.jpg` (the pip), `phone-leading.jpg` and `desktop-leading.jpg` (the pad, Rejoin, Strike, the plume and ring), `phone-walking-back.jpg` (backing, the plume trailing), `phone-first-hint.jpg` (the hint in the real Battle flow).
 - **Tests:** `src/app/test/leadSwitch.test.ts`, `src/render/test/leadPick.test.ts`, `src/ui/hud/test/lead.test.ts` (12 tests). Checked by hand in Playwright: a tap leads the troop under the finger, the pad's slide from ◀ to ▶ turns the troop, release stops it, Rejoin ends the lead; the real Battle flow with `?dev=1&lead=1` shows the hint and the pip.
 
+## Phase 4: measurements and the P0 go/no-go (done)
+
+**Tools.** `--lead` on `sim-cli` (`balance`, `exploits`, `strength`, `lbs`, `match`): every match allows leading for both sides and the bots' lead driver wakes; the reports say "(leading on)". The scripted proxies gained lead habits (`tools/leadHabits.ts`): `lead_balanced` (saves a hurt troop worth 150+, else strikes a troop in contact with an enemy worth 100+), `lead_spam`, `lead_kite`, `lead_charger`, `lead_saver`, and `lead_balanced_1s` / `_3s` for the attention gap. The go/no-go itself is one command, `npx tsx tools/sim-cli.ts lead [--mode smoke|full]` (`tools/lead.ts`). A `match --lead --p0 proxy:lead_spam --p1 bot:echo:7 --replay out.json` replay verifies identical (320 lead commands in it). Tests: `tools/test/lead.test.ts` (7). A lead proxy in a match without leading hashes exactly like its plain script.
+
+**How I read the rows.** The tier VII bot beats the Balanced script 97-99% of the time, so a difference against tier VII reads against a floor. `lead.value` therefore plays the Balanced script with its habit head to head against the same script without it (an even baseline, paired seeds, both sides). The exploit rows are judged as the design says (against tier VII, minus `lead_balanced`), and I add the head-to-head reading of each beside it. The smoke run (100 matches a row) had intervals of ±10 points, too wide to judge, so I also ran the full size (400 a row). The verdict below uses the full run. Both reports are in `docs/reports/lead-proto/` (`gonogo-smoke.md`, `gonogo-full.md`, `duels-bench.md`).
+
+**The go/no-go (6.17), full size:**
+
+| # | Item | Result | Verdict |
+|---|---|---|---|
+| 1 | `lead.value` +2 to +8 (Short, Standard) | Short **+2.3** (52.3% [47.4, 57.1]); Standard **−1.0** (49.0% [44.1, 53.9]) | **Fail** (Standard): leading sensibly adds almost nothing |
+| 2 | `lead_spam` ≤ `lead_balanced` +3 and ≤ 55% vs VII; `lead_kite`, `lead_charger` ≤ +2 | spam +1.5 / −0.3, 4.0% / 1.5% vs VII; kite +0.3 / −0.4; charger +0.8 / −0.5 | Pass (but see the charger below) |
+| 3 | `lead_saver` ≤ +2, Bell ≤ +2, medians ±20 s | +0.8 / +0.3; Bell −0.3 / 0.0; medians +2 s / +3 s | Pass |
+| 4 | Triangle duels with the loser led | 23 of 24 hold; **gunpowder Heavy vs Infantry 69.1 → 53.3** (Cuirassier vs Corsair) | **Fail** |
+| 5 | First-mover 47-53%; B3 ≤ 850 ms | First-mover 50.8% (Short), 50.1% (Standard); B3 551-773 ms over four runs (482-677 ms without leading) | Pass |
+| 6 | The owner's hands | Not done: needs the owner | Open |
+
+Reported beside the gates:
+
+- `value.lead` (tier VII leading vs not): 49.0% Short, 48.0% Standard against the 50-60% target. The bots lead (about 30 leads a match) but gain nothing from it.
+- Head to head against the Balanced script without leading: `lead_charger` **62.5%** in Standard ([57.7, 67.1]; +13.5 points over `lead_balanced`, interval [6.6, 20.4]), `lead_spam` 57.3% in Short. The charger walks a troop with a first-hit bonus back 140 lu and in again; backing off re-arms the bonus (it re-arms after a short time out of a fight). This is the only clear exploit the runs found, and the tier VII frame hides it behind the floor. I have not tested a fix.
+- The mirror's Final Bell share with leading on: 2.3% / 8.3% against 3.5% / 6.5% off; medians 6 s and 5 s shorter.
+- Attention gap (smoke only): the sensible habit looking once a second scores within a point of the 300 ms one; every 3 s it loses 5-13 points head to head. Reported, no gate yet.
+- B3 on this machine under tsx is noisy (the same replay ran 482-677 ms across runs). Leading adds about 10-25% per tick in three runs of four. All runs are inside 850 ms, but the margin is thin in the worst run.
+
+**Why the duel fails.** A led troop ignores the ally caps (6.5), so a led Corsair walks past the three-wide front and fights as a fourth man; with 15 Corsairs against 5 Cuirassiers that extra fighter, plus Strikes that spoil the Cuirassier's slow swing, nearly evens the duel. This is the design's own last "too strong" lever ("a led troop respects the three-wide front").
+
+**What the numbers say.** At today's tuning leading is weak where it should help (sensible play adds 0-2 points, the bots gain nothing) and has one real exploit (re-arming the first hit). The fixes are cheap and sit in the design's levers, so this reads as "tune, then measure again", not "stop":
+
+1. The first-hit bonus does not re-arm while a troop is led (or the time out of a fight counts only while not led). This removes the charger exploit.
+2. A led troop respects the three-wide front. This removes the duel failure.
+3. Then the "too weak" levers in order (6.18): Strike ×1.5 → ×1.75, reload 6 → 5 s, ring 15 → 18 s.
+4. Re-run `npx tsx tools/sim-cli.ts lead --mode full` (about 20 minutes on this machine) and the duels.
+
+I did not apply these: the brief stops at the prototype, and the owner's hands test (item 6) should come first, since it can change what needs tuning.
+
 ## Decisions where the design left a choice
 
 1. **Tuning travels in the match config, not in compiled content.** `LEAD_TUNING` lives in `src/content/lead.ts` (content is data), and the app and tools copy it into `MatchConfig.lead`. Adding `economy.lead` to the compiled content would change the live content hash, so every replay players have saved would read "Recorded on an older build" even with the switch off. The replay records the tuning, so a lead match replays exactly.
@@ -46,3 +82,20 @@ Status: in progress. This file is updated with each push.
 8. **The plume is a third larger than the design's 18 / 24 px** (24 / 32 px): at game scale next to the troops the design's size read as a speck in the screenshots.
 9. **The plume and marks are code-drawn in `render`** (as the Hold flag is), not yet through the visual manifest. The P1 build moves them to `fx.lead_plume` and friends (6.14).
 10. **No new sounds:** the strike uses the existing `clash_crash`, the HUD the existing UI clicks. The five lead sounds of 6.14 belong to the audio track.
+11. **`lead.value` is read head to head** (the habit against the same script without it), not against tier VII, which beats both scripts 97-99% of the time. The tier VII readings are in the report beside it.
+12. **`lead_saver` saves every hurt troop, not only those worth 150+.** The Balanced script's army is almost all cheaper than 150, so the design's bar left the habit idle (0 leads in the first run). Saving everything is the stronger exploit, so a pass covers the design's version.
+13. **The duels' "best script" is the worse of two for the winner:** the sensible habit and the spam habit (its best troop forward, Strike on every reload), each with no delay. Duels play at L7, equal gold, on the real sim with leading allowed.
+14. **B3 times the signatures bench's stress Full War** (gold shower, both sides at the pop cap) as a replay, with both sides leading all the time (`lead_spam`), against the same battle without leading. Bot thinking is not part of B3.
+
+## What is not done
+
+- **Item 6, the owner's hands test.** See "How to try it" in phase 3.
+- The other rows of 6.17 that are not part of the P0 go/no-go: `lead_dodger`, `lead_turtle`, `lead_flag_ball`, `lead_raider`, `strength --lead`, the per-card rows, and the unchanged A2.14 / A18 rows with leading on. The tools can run them (`--lead`), but I did not, to stay inside the prototype.
+- Tuning (the levers above).
+- Art and sound through the manifest (6.14), the remaining HUD details (hover outline, pointerdown preview ring, off-screen badge, minimap ring, the 2 s follow return, a Tap to walk setting), Danish strings, `leadFocus`, and the bots' answering and Snipe plays. These belong to P1.
+- `SIM_VERSION` stays 10.0.0 and the save version is unchanged: the replay schema only accepts more (four commands and an optional `lead` field).
+
+## Questions for the owner
+
+1. After you have tried it on a phone and a desktop: is it fun, and is it fiddly? That answer decides whether item 28 goes on (6.17, item 6).
+2. If it goes on: may the next build apply the two exploit fixes and the "too weak" levers, then measure again before P1?
