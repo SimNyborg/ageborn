@@ -271,6 +271,30 @@ def ground_light(arr, f, shadows=(), lights=(), top=-1e9, bottom=1e9, shade=0x34
     return out
 
 
+def sun_shade(arr, normals, sun=(-0.8, -0.35, 0.45), lit=0xFFF4E0, shade=0x2E3440, kl=0.14, ks=0.24, t_lit=0.5, t_shade=-0.02, soft=0.14,
+              outline_px=0):
+    """(job 6) The scene's sun at the side on every form a strip shows: the toon shader lights from the camera, so a
+    hill, a rock, a crown or a roof's two planes all fall in one band; here each pixel turns by its surface normal (the
+    strip's normal pass, Stage.render_normals), lifted toward `lit` where it faces the sun (from the left and a little
+    in front by default), toward `shade` where it turns away, in soft bands, so forms stay round. Pixels the normal
+    pass does not cover (a 2D outline) keep their colour."""
+    n = normals[..., :3]
+    cover = np.clip(normals[..., 3] * 4.0, 0.0, 1.0)[..., None]
+    L = np.array(sun, np.float32)
+    L /= np.linalg.norm(L)
+    d = (n * L[None, None, :]).sum(-1)
+    lm = _smooth(t_lit - soft, t_lit + soft, d)[..., None] * kl * cover
+    sm = (1.0 - _smooth(t_shade - soft, t_shade + soft, d))[..., None] * ks * cover
+    out = arr.copy()
+    # light multiplies what a surface reflects: a pale wall lifts, near-black basalt stays near-black (a blend toward a
+    # light colour lifted dark materials most); the lit side warmed, the shaded side cooled a touch by the sky
+    lt_, sh_ = rgb(lit), rgb(shade)
+    out[..., :3] = out[..., :3] * (1.0 + lm * (lt_ / max(1e-6, float(lt_.max())))[None, None, :] * 1.0)
+    out[..., :3] = out[..., :3] * (1.0 - sm) + sh_[None, None, :] * sm * 0.12
+    out[..., :3] = np.clip(out[..., :3], 0.0, 1.0)
+    return out
+
+
 def over_under(arr, under):
     """The strip `arr` (straight alpha) over the painted `under` (the clouds lie behind what the strip rendered)."""
     ta, ba = arr[..., 3:4], under[..., 3:4]

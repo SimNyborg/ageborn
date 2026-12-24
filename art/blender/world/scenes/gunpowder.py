@@ -38,6 +38,8 @@ Palette (PLAN 2b): polder green #7A8E5A, brick #8A5A48, cream #EFE6CF; bulb colo
 import math
 import random
 
+import numpy as np
+
 from ageborn_art.geometry import Geo
 
 from world.scenes import fauna, kit, skies
@@ -445,7 +447,7 @@ TC = dict(
     sea=0x5FA89E, sea_far=0x7AB4AA, lagoon=0x6CB0A2, foam=0xE8F0E6, sand=0xD8C8A0, sand_dk=0xC2B086, jungle=0x4F7A4A, jungle_dk=0x40663E,
     jungle_lt=0x6A9460, frond=0x5A8A50, frond_dk=0x48744A, trunk=0x8A7258, fort=0xC2B290, fort_dk=0xA4967A, vine=0x4A6E44,
     rock=0x8E8676, rock_dk=0x6E685C, wood=0x6A4E3A, wood_lt=0x8A6A4C, dark=0x3E3830, gold=0xD4AC48, iron=0x4A4844, rope=0xB4A07A,
-    canvas=0xD8CCB0,
+    canvas=0xD8CCB0, ring=0x6A5642, dead=0xA48C5C, nut=0x5C6838, grape=0x5C8A4A, glory=0x7A9C58,
 )
 TC_SKY = {"top": "#7CB4C8", "bottom": "#F2EAD2", "horizon": "#F6EED8", "cloudTint": "#FBF6EA", "celestial": "none",
           "sunAt": [250, -520, 42], "clouds": 0.0}
@@ -492,22 +494,25 @@ def tc_far(st, P):
         L = rnd.uniform(8, 18) * (1.0 - (y - 200) / 1800)
         gw.capsule((x - L, y, TC_SEA_Z + 0.4), (x + L, y, TC_SEA_Z + 0.4), 0.9, 0.9)
     # 2. green islands left and right, jungle to the water (job 5: low wooded hills on the left, one old volcano on the
-    # right; job 6: each a faceted cone whose spurs take the sun from the left and whose gullies fall into shade, in
-    # place of smooth green cones; the volcano lower and broader, its own cumulus tower standing on it in the sky)
-    isl = (kit.faceted_island(pt, TC["jungle"], -150, 520, TC_SEA_Z, 210, 118, 100, ridges=4, seed=11, segs=16)
-           + kit.faceted_island(pt, TC["jungle_dk"], 50, 470, TC_SEA_Z, 132, 74, 64, ridges=3, seed=12, segs=14)
-           + kit.faceted_island(pt, TC["jungle"], 1210, 560, TC_SEA_Z, 262, 140, 206, ridges=6, seed=13, segs=20, lean=0.05, crater=0.5)
-           + kit.faceted_island(pt, TC["jungle_dk"], 1080, 520, TC_SEA_Z, 160, 90, 112, ridges=4, seed=15, segs=16)
-           + kit.faceted_island(pt, TC["jungle_dk"], 1440, 480, TC_SEA_Z, 116, 64, 80, ridges=3, seed=14, segs=14))
-    gi = kit.Ground(*{id(g): g for g in isl}.values()).z
-    # the forest's crowns along the spurs and the shore (job 6: flattened clumps of a few greens that merge into canopy,
-    # only where there is land under them, none on the fort's islet)
+    # right; job 6, the review: soft vegetated masses, not faceted cones: each a smooth lumpy mass with dark ravines down
+    # its slopes, rock breaking through the forest, a canopy of crowns in clusters, lit at the side by the strip's
+    # normal pass; the volcano lower and broader with a crater rim, its own cumulus tower standing on it in the sky)
     gb, gb2 = pt.g(mixc(TC["jungle"], TC["jungle_lt"], 0.45), outline=0.0), pt.g(TC["jungle_dk"], outline=0.0)
-    for i, (x, y) in enumerate(kit.scatter(-260, 1460, 360, 500, 80, seed=100, clusters=12, gap=9)):
+    masses = []
+    for (x, y, rx, h, seed, col, crater, trees) in ((-150, 520, 210, 100, 11, TC["jungle"], 0.0, 40), (50, 470, 132, 64, 12, TC["jungle_dk"], 0.0, 22),
+                                                     (1210, 560, 262, 206, 13, TC["jungle"], 1.0, 70), (1080, 520, 160, 112, 15, TC["jungle_dk"], 0.0, 30),
+                                                     (1440, 480, 116, 80, 14, TC["jungle_dk"], 0.0, 18)):
+        g_, _ = kit.green_mountain(pt, col, TC["jungle_dk"] if col != TC["jungle_dk"] else 0x355A35, TC["rock"], x, y, TC_SEA_Z, rx, h, seed=seed,
+                                   squash=0.55, crater=crater, ravines=4 if rx > 150 else 2, outcrops=3 if rx > 150 else 1)
+        masses.append(g_)
+    gi = kit.Ground(*{id(g): g for g in masses}.values()).z
+    # the forest canopy: crowns in clusters over all the islands' slopes, each on the highest surface under it
+    rcn = random.Random(4100)
+    for i, (x, y) in enumerate(kit.scatter(-260, 1460, 360, 520, 96, seed=101, clusters=14, gap=8)):
         z = gi(x, y)
         if z is None or z < TC_SEA_Z + 3 or TC_HEAD - 280 < x < TC_HEAD + 280:
             continue
-        kit.round_bush(gb if x < 1300 and (i % 3) else gb2, x, y, rnd.uniform(6, 11), seed=100 + i, z=z - 3.0, flat=0.6)
+        kit.round_bush(gb if (i % 3) else gb2, x, y, rcn.uniform(4.5, 8.5), seed=100 + i, z=z - 2.0, flat=0.6)
     # 3-4. the headland and its fort (job 6: one cliff with a level top the fort stands on, a stair up from a jetty to the
     # gate, in place of three even tiers of rock with the gate out of reach)
     _tc_fort(pt, st, rnd, TC_HEAD)
@@ -519,11 +524,21 @@ def tc_far(st, P):
     pt.flush(st)
 
 
-def tc_far_paint(arr, f, depth):
+def tc_far_paint(arr, f, depth, normals):
     """(job 6) Light on the cove, laid on the ground plan: the volcano's own cloud shades its lee flank and the sea
     beyond it, two trade cumulus throw their shadows on the open sea, the low hills on the left lie in a cloud's
     shade (they frame), while the fort's islet and the water round it stand in the sun: the hero takes the light."""
     from world.scenes import skypaint
+    # the forms lit from the sun at the side (the normal pass): the hills' sunward slopes, the basalt columns' left faces
+    arr = skypaint.sun_shade(arr, normals, kl=0.16, ks=0.3)
+    # the hero's value (the review): the islet's basalt near-black under the strip's haze, so the pale fort on it is the
+    # strongest contrast in the frame; only the grey rock below the fort's walls (not its palms, ferns or the surf)
+    X, Y, Z = depth[..., 0], depth[..., 1], depth[..., 2]
+    c = arr[..., :3]
+    sat = (c.max(-1) - c.min(-1)) / np.maximum(c.max(-1), 1e-4)
+    m = ((np.abs(X - TC_HEAD) < 290) & (Y > 270) & (Y < 400) & (Z > TC_SEA_Z - 14) & (Z < TC_HEAD_Z - 1.0) & (sat < 0.16) & (depth[..., 3] > 0.5))
+    arr = arr.copy()
+    arr[..., :3] = np.where(m[..., None], c * 0.58, c)
     # the land: the volcano's lee and the low hills on the left in shade, the fort's islet in the sun
     arr = skypaint.ground_light(arr, f, shadows=[(1300, 600, 300, 240), (-140, 520, 300, 220)], lights=[(TC_HEAD, 340, 560, 160)], top=150,
                                 bottom=1400, shade=0x2E4A50, sun=0xFFF2D8, ks=0.32, kl=0.18, seed=9, depth=depth)
@@ -534,12 +549,18 @@ def tc_far_paint(arr, f, depth):
 
 
 tc_far_paint.wants_depth = True
+tc_far_paint.wants_normals = True
 
 
-def tc_mid_paint(arr, f):
-    """(job 6) The near bank's left part, under the near palm, in a cloud's shade (the near plane darker, framing)."""
+def tc_mid_paint(arr, f, normals):
+    """(job 6) The near bank's forms lit from the sun at the side; its left part, under the near palm, in a cloud's
+    shade (the near plane darker, framing)."""
     from world.scenes import skypaint
+    arr = skypaint.sun_shade(arr, normals, kl=0.1, ks=0.24)
     return skypaint.ground_light(arr, f, shadows=[(40, 0, 640, 0)], columns=True, ks=0.2, seed=10)
+
+
+tc_mid_paint.wants_normals = True
 
 
 def _tc_fort(pt, st, rnd, cx):
@@ -552,8 +573,10 @@ def _tc_fort(pt, st, rnd, cx):
     # (job 6, the kit's roll-out) the islet as a dark basalt mass in three values: one cliff from the surf to a level top,
     # a ledge part way up, its faces taking the sun from the left; buttresses of their own heights at both ends, where
     # the palms stand. The pale fort on the dark rock is the scene's strongest contrast (the review's "menace").
-    basalt, basalt_dk = 0x4A4541, 0x3E3A37
-    kk = (1.22, 1.0, 0.7)
+    # (the review: the rock near-black, so the pale fort on it is the scene's strongest contrast; the face a dense
+    # rhythm of narrow columns, ledges with hexagonal tops, broken stumps in the surf, an overhang, a foam line)
+    basalt, basalt_dk = 0x1E1C1B, 0x171615              # (the haze, the faces' lift and the sun's side light raise it a step in the strip)
+    kk = (1.3, 1.0, 0.78)
 
     def zig(x0, x1, yf, yb, n, dj, seed):
         """A plan (counter-clockwise from above) whose front edge steps in and out (columnar buttresses: their faces
@@ -565,26 +588,29 @@ def _tc_fort(pt, st, rnd, cx):
     # the talus at its foot in the surf, then the cliff to its level top, a ledge part way up
     rk = kit.faceted_mesa(pt, basalt_dk, zig(cx - 214, cx + 214, 292, 386, 9, 8, 201), TC_SEA_Z - 12, TC_SEA_Z + 10, inset=12, seed=21, jag=2.0, k=kk)
     rk += kit.faceted_mesa(pt, basalt, zig(cx - 190, cx + 196, 302, 392, 13, 11, 202), TC_SEA_Z - 12, fz, inset=10, tiers=[(TC_SEA_Z + 30, 2), (fz - 40, 6)],
-                           seed=20, jag=3.0, k=kk)
+                           seed=20, jag=3.0, k=kk, highlight=False)
     rk += kit.faceted_mesa(pt, basalt_dk, zig(cx - 252, cx - 150, 312, 366, 5, 9, 203), TC_SEA_Z - 12, TC_SEA_Z + 60, inset=8, tiers=[(TC_SEA_Z + 20, 2)],
-                           seed=22, jag=2.5, k=kk)                                                                   # the left buttress
+                           seed=22, jag=2.5, k=kk, highlight=False)                                                  # the left buttress
     rk += kit.faceted_mesa(pt, basalt, zig(cx + 150, cx + 272, 314, 372, 5, 9, 204), TC_SEA_Z - 12, TC_SEA_Z + 52, inset=8, tiers=[(TC_SEA_Z + 18, 2)],
-                           seed=23, jag=2.5, k=kk)                                                                   # the right one, lower
+                           seed=23, jag=2.5, k=kk, highlight=False)                                                  # the right one, lower
     G = kit.Ground(*{id(g): g for g in rk}.values())
+    kit.basalt_columns(pt, 0x211F1E, cx - 186, cx + 192, 300, TC_SEA_Z, fz - 2, seed=210, r=6.2, stumps=9, ledges=((0.12, 0.3), (0.62, 0.84)))
+    for (ox, ow) in ((-150, 46), (-30, 60), (104, 52)):                # an overhang: the top's lip standing out over the columns
+        kit.faceted_box(pt, basalt_dk, (cx + ox, 294, fz - 4), (ow / 2, 6, 3.4), taper=0.9, k=kk, highlight=False)
     # a broken skyline: rocks of their own sizes standing proud of the top at both ends, clear of the walls
     for k, (dx, w_, h_) in enumerate(((-176, 18, 16), (-158, 12, 24), (-142, 14, 10), (154, 16, 20), (172, 20, 13), (192, 12, 8))):
-        kit.faceted_box(pt, basalt if k % 2 else basalt_dk, (cx + dx, 340, fz - 4 + h_ / 2), (w_ * 0.6, 10, h_ / 2 + 4), yaw=(k * 23) % 40 - 20, taper=0.7, k=kk)
+        kit.faceted_box(pt, basalt if k % 2 else basalt_dk, (cx + dx, 340, fz - 4 + h_ / 2), (w_ * 0.6, 10, h_ / 2 + 4), yaw=(k * 23) % 40 - 20, taper=0.7, k=kk, highlight=False)
     for i, (dx, s_) in enumerate(((-120, 1.0), (40, 0.7), (150, 0.9))):
         rock(gr2, (cx + dx, 304, TC_SEA_Z + 3), (14 * s_, 9, 9 * s_), seed=24 + i, jag=0.25)   # blocks fallen from it
 
     # the surf breaking at its foot, a sea cave at the waterline, joints down the cliff's face
-    gfo = pt.g(TC["foam"], outline=0.0, highlight=False)
+    gfo = pt.g(0xF6FAF6, outline=0.0, highlight=False)
     x = cx - 262.0
     while x < cx + 262:
         L = rnd.uniform(10, 22)
         yy = 296 + rnd.uniform(-3, 3)
-        gfo.capsule((x, yy, TC_SEA_Z + 0.9), (x + L, yy, TC_SEA_Z + 0.9), 1.5, 1.1)
-        x += L + rnd.uniform(6, 30)
+        gfo.capsule((x, yy - 8, TC_SEA_Z + 0.9), (x + L, yy - 8, TC_SEA_Z + 0.9), 1.9, 1.3)
+        x += L + rnd.uniform(2, 12)
     gd0 = pt.g(mixc(TC["dark"], 0x101014, 0.5), outline=0.0, highlight=False)
     kx = cx - 62
     gd0.slab([(kx - 19, TC_SEA_Z - 1), (kx + 19, TC_SEA_Z - 1), (kx + 18, TC_SEA_Z + 13)]
@@ -612,7 +638,9 @@ def _tc_fort(pt, st, rnd, cx):
         box(gle, (lx_, 300, lz_), (14, 8, 2.4), p=5, cuts=1)
     kit.Ground(gle)
     for k, (lx_, lz_) in enumerate(ledges):
-        kit.round_bush(gjl_, lx_ + rnd.uniform(-4, 4), 300, rnd.uniform(6, 9), seed=150 + k, z=lz_ + 1, flat=0.7)
+        r_ = rnd.uniform(6, 9)
+        if k in (0, 2):                                    # (two ledges keep a plant: ferns hanging from a crack)
+            kit.round_bush(gjl_, lx_ + rnd.uniform(-4, 4), 300, r_ * (0.7 if k else 1.0), seed=150 + k, z=lz_ + 1, flat=0.55)
     # jungle on the cliff's ledges, its shoulders and behind the walls (none on the fort or the stair)
     gjl, gjt = pt.g(TC["jungle"], outline=0.3), pt.g(TC["jungle_dk"], outline=0.4)
     for i, (x, y) in enumerate(kit.scatter(cx - 270, cx + 280, 304, 392, 46, seed=600, clusters=9, gap=8)):
@@ -629,8 +657,8 @@ def _tc_fort(pt, st, rnd, cx):
     pts = [(cx - 14, fz - 4), (cx + 14, fz - 4), (cx + 14, fz + 14)] + [(cx + 14 * math.cos(math.pi * k / 8), fz + 14 + 12 * math.sin(math.pi * k / 8))
                                                                       for k in range(1, 8)] + [(cx - 14, fz + 14)]
     gd.slab(pts, 317.6, 1.0)
-    for k in range(8):
-        box(gd, (cx - 96 + k * 28, 317.4, fz + 30), (5.4, 0.6, 6.4), p=4, cuts=1)
+    for (ex, ew, eh) in ((-92, 4.6, 5.0), (-61, 5.2, 4.6), (-12, 4.4, 5.2), (34, 5.0, 4.8), (86, 4.6, 5.0)):   # (the review: eight round ports read as eyes)
+        box(gd, (cx + ex, 317.4, fz + 30), (ew, 0.6, eh), p=12, cuts=1)
     for x in (cx - 134, cx + 134):
         kit.faceted_box(pt, TC["fort_dk"], (x, 322, fz + 26), (24, 26, 34), yaw=45, taper=0.92, outline=0.5)   # (job 6: crisp masonry, lit and shaded faces)
         cyl(gf, (x, 300, fz + 58), (x, 300, fz + 76), 7.6, bevel=0.6, segs=14)
@@ -675,7 +703,8 @@ def _tc_fort(pt, st, rnd, cx):
     gpf, gpf2, gpt = pt.g(TC["frond"], outline=0.3), pt.g(TC["frond_dk"], outline=0.3), pt.g(TC["trunk"], outline=0.3)
     for i, x in enumerate((cx - 198, cx - 168, cx + 184, cx + 210, cx + 242)):
         z = G.at(x, 352, fz - 10)
-        kit.palm(gpf, gpf2, gpt, x, 352, rnd.uniform(56, 70), lean=rnd.uniform(-0.3, 0.3), seed=300 + i, z=z - 2, r=0.6)
+        kit.palm(gpf, gpf2, gpt, x, 352, rnd.uniform(56, 70), lean=rnd.uniform(-0.3, 0.3), seed=300 + i, z=z - 2, r=0.6,
+                 gt2=pt.g(TC["ring"], outline=0.0), gdead=pt.g(TC["dead"], outline=0.2), gnut=pt.g(TC["nut"], outline=0.2))
 
 
 def tc_mid(st, P):
@@ -693,33 +722,57 @@ def tc_mid(st, P):
     for i in range(30):
         x = rnd.uniform(-250, 1450)
         gsd.blob((x, rnd.uniform(40, 70), 43), (rnd.uniform(6, 14), 4, 1.4), p=2.0)
-    # ferns and tropical bushes
+    # (job 6, the review: round bushes in rows read as beads) the beach plants: sea grape and morning glory creeping in
+    # low mats along the sand, of their own lengths with gaps, and a few clumps of fern and sea grape of their own sizes
     gfe, gfe2 = pt.g(TC["jungle"], outline=0.4), pt.g(TC["jungle_lt"], outline=0.4)
+    kit.creeper(pt.g(TC["grape"], outline=0.3), pt.g(TC["glory"], outline=0.3), -250, 1450, 84, lambda x_, y_: None if 820 < x_ < 1060 else G.z(x_, y_),
+                seed=1001, dens=0.42, h=(1.6, 3.6), dy=6.0)
     for i, (x, y) in enumerate(kit.scatter(-250, 1450, 66, 96, 30, seed=1000, clusters=8, gap=14)):   # (job 6: in clumps, on the sand)
         z = G.z(x, y)
-        if 820 < x < 1060 or z is None:
+        r_ = rnd.uniform(9, 15)
+        if 820 < x < 1060 or z is None or i % 3:
             continue
-        kit.round_bush(gfe if i % 2 else gfe2, x, y, rnd.uniform(9, 15), seed=1000 + i, z=z - 3, flat=0.7)
+        kit.round_bush(gfe if i % 2 else gfe2, x, y, r_ * rnd.uniform(0.6, 1.2), seed=1000 + i, z=z - 3, flat=0.62)
     # palms (two crowns sway as props; their trunks are here)
     gpf, gpf2, gpt = pt.g(TC["frond"], outline=0.5), pt.g(TC["frond_dk"], outline=0.5), pt.g(TC["trunk"], outline=0.5)
     # (job 5: clusters of different heights and leans, and one huge near palm over the lane on the left, in place of seven
     # spread along the bank)
     for i, (x, h, lean) in enumerate(((-226, 172, 0.34), (-196, 118, -0.18), (1112, 158, -0.3), (1138, 104, 0.2))):
-        kit.palm(gpf, gpf2, gpt, x, 84, h, lean=lean, seed=400 + i, z=G.at(x, 84, 44.0) - 2)
+        kit.palm(gpf, gpf2, gpt, x, 84, h, lean=lean, seed=400 + i, z=G.at(x, 84, 44.0) - 2, gt2=pt.g(TC["ring"], outline=0.0),
+                 gdead=pt.g(TC["dead"], outline=0.4), gnut=pt.g(TC["nut"], outline=0.4))
     # the near palm (job 6: its lean eased from an arch to a coconut palm's curve; its long fronds of overlapping lobes from
     # a heart, so none starts in the air)
-    top = kit.palm(gpf, gpf2, gpt, 20, 46, 236, lean=0.3, seed=431, z=G.at(20, 46, 40.0) - 3, fronds=0, r=1.5)
+    top = kit.palm(gpf, gpf2, gpt, 20, 46, 236, lean=0.3, seed=431, z=G.at(20, 46, 40.0) - 3, fronds=0, r=1.5, gt2=pt.g(TC["ring"], outline=0.0),
+                   gnut=pt.g(TC["nut"], outline=0.5))
     rnp = random.Random(432)
     for k in range(12):       # its fronds long and narrow (the kit's are broad for a palm at the bank's back)
         a = 2 * math.pi * k / 12 + rnp.uniform(-0.15, 0.15)
         L = rnp.uniform(112, 150)
-        kit.frond(gpf if k % 2 else gpf2, top, a, L, L * 0.09, segs=7)
+        kit.frond(gpf if k % 2 else gpf2, top, a, L, L * 0.17, segs=7, leaflets=16)
     kit.palm_heart(gpf2, top, 9.0)
+    gring, gdead, gnut = pt.g(TC["ring"], outline=0.0), pt.g(TC["dead"], outline=0.4), pt.g(TC["nut"], outline=0.4)
     for (x, y, h, lean, seed) in TC_PALMS:
         z0 = G.at(x, y, 40.0) - 2
-        pts = [(x + lean * h * 0.62 * t * (2.0 - t), y, z0 + (40 + h - z0) * t) for t in (0, 0.2, 0.4, 0.6, 0.8, 1.0)]
-        for (ax, ay, az), (bx, by, bz) in zip(pts, pts[1:]):
-            gpt.capsule((ax, ay, az), (bx, by, bz), 2.6 - (az - 40) / h * 0.7, 2.6 - (bz - 40) / h * 0.7)
+        ts = [i / 8 for i in range(9)]
+        pts = [(x + lean * h * 0.62 * t * (2.0 - t), y, z0 + (40 + h - z0) * t) for t in ts]
+        rad = lambda t: 2.0 * (1.0 + 0.9 * max(0.0, 1.0 - t / 0.12) ** 2) * (1.0 - 0.28 * t)  # noqa: E731  (the kit palm's: a swollen foot)
+        for k, ((ax, ay, az), (bx, by, bz)) in enumerate(zip(pts, pts[1:])):
+            gpt.capsule((ax, ay, az), (bx, by, bz), rad(ts[k]), rad(ts[k + 1]))
+        t = 0.06
+        while t < 0.96:                                   # the leaf scars' rings
+            k = min(7, int(t * 8))
+            f_ = t * 8 - k
+            gring.blob((pts[k][0] + (pts[k + 1][0] - pts[k][0]) * f_, y - 0.2, pts[k][2] + (pts[k + 1][2] - pts[k][2]) * f_), (rad(t) * 1.06, rad(t) * 1.06, 0.3),
+                       p=2.0, cuts=1)
+            t += 0.055 - 0.02 * t
+        top_ = pts[-1]
+        rnp_ = random.Random(seed + 70)
+        for k in range(3):                                # dead fronds against the trunk, a cluster of nuts (the crown sways: a prop)
+            kit.frond(gdead, (top_[0], top_[1] + 0.6, top_[2] - 2.0), math.pi * (1.2 + 0.6 * k) + rnp_.uniform(-0.3, 0.3), h * 0.34, h * 0.04, droop=2.6,
+                      leaflets=8)
+        for k in range(4):
+            a_ = k * 1.6
+            gnut.sphere((top_[0] + math.cos(a_) * 2.4, top_[1] - 1.2, top_[2] - 3.0 - (k % 2) * 1.6), 1.7, cuts=2)
         kit.note_anchor("palm crown", pts[-1])
     # (job 6) the right end framed by a rock outcrop at the bank's front, jungle on its shoulders, a palm leaning out of it
     gro_, gro2_ = pt.g(TC["rock"], outline=0.5), pt.g(TC["rock_dk"], outline=0.5)
@@ -729,7 +782,8 @@ def tc_mid(st, P):
     Go_ = kit.Ground(gro_, gro2_)
     for k, (x_, y_) in enumerate(((1404, 52), (1436, 56), (1460, 62))):
         kit.round_bush(gfe if k % 2 else gfe2, x_, y_, rnd.uniform(10, 14), seed=1900 + k, z=Go_.at(x_, y_, 80.0) - 4, flat=0.75)
-    kit.palm(gpf, gpf2, gpt, 1418, 58, 184, lean=-0.36, seed=195, z=Go_.at(1418, 58, 90.0) - 4)
+    kit.palm(gpf, gpf2, gpt, 1418, 58, 184, lean=-0.36, seed=195, z=Go_.at(1418, 58, 90.0) - 4, gt2=pt.g(TC["ring"], outline=0.0),
+             gdead=pt.g(TC["dead"], outline=0.4), gnut=pt.g(TC["nut"], outline=0.4))
     # the beached rowboat, barrels and crates, the open treasure chest
     gwd, gwl = pt.g(TC["wood"], outline=0.5), pt.g(TC["wood_lt"], outline=0.5)
     gwd.blob((270, 60, 50), (36, 13, 9.6), p=2.8, taper=(0.7, 1.0), rot=(0, -6, 8))
@@ -800,7 +854,7 @@ def _crown(lean, seed):
         for k in range(8):
             a = 2 * math.pi * k / 8 + rnd.uniform(-0.2, 0.2)
             L = rnd.uniform(62, 76)
-            kit.frond(gf if k % 2 else gf2, top, a, L, L * 0.13)
+            kit.frond(gf if k % 2 else gf2, top, a, L, L * 0.16, leaflets=11)
         kit.palm_heart(gf2, top, 5.4)
         for k in range(3):
             a = k * 2.1
@@ -1749,8 +1803,11 @@ SCENES = {
                            # job 6, the value ladder: the far strip lighter and cooler toward the horizon (the islands, the
                            # far sea), clear at its front (the fort's islet); the near strip at full value; the sky and the
                            # light on the sea and the land painted
-                           look={"back": (0.25, 0.3, 0.4), "far": (0.12, 0.34, 0.04), "mid": (0.02, 0.0, 0.0)},
-                           paint={"back": skies.cove, "far": tc_far_paint, "mid": tc_mid_paint}),
+                           look={"back": (0.25, 0.3, 0.4), "far": (0.12, 0.34, 0.0), "mid": (0.02, 0.0, 0.0)},
+                           paint={"back": skies.cove, "far": tc_far_paint, "mid": tc_mid_paint},
+                           # (the basalt's columns and the pinnate palms cost bytes: the far strip a step lower in
+                           # quality keeps the scene in its 110 KB)
+                           quality={"far": 80}),
     "windmill_polder": Scene("gunpowder", "windmill_polder", WP_PAL, wp_far, wp_mid, back=wp_back, sky=WP_SKY, props=wp_props,
                              hints={"celestial": "keep", "weather": "ground", "skyGrade": 0.5}, ground="earth",
                              # job 6, the value ladder: the far strip lighter and cooler toward its horizon and clearer at its

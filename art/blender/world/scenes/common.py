@@ -168,6 +168,19 @@ class Stage:
         scene-linear float EXR), the outline hulls hidden. Returns float32 (h, w, 4): x, y (depth), z in lu and the
         coverage, rows top down. A paint pass uses it to lay light and shade on the ground plan, so whatever stands on
         a patch of cloud shadow is in it from its foot to its top. Everything it changes is put back."""
+        return self.render_pass(path, "Position")
+
+    def render_normals(self, path):
+        """(job 6) Like `render_depth`, the surface's shading normal (world space, smooth where the part is smooth):
+        a paint pass lights the forms from the scene's sun at the side (the toon shader lights from the camera)."""
+        out = self.render_pass(path, "Normal")
+        n = out[..., :3]
+        ln = np.sqrt((n * n).sum(-1, keepdims=True))
+        out[..., :3] = np.where(ln > 1e-6, n / np.maximum(ln, 1e-6), 0.0)
+        return out
+
+    def render_pass(self, path, output):
+        """A data pass: every part's surface as the Geometry node's `output` (Position or Normal), see render_depth."""
         import bpy
         off = 4096.0                                    # (positions kept positive)
         sc = bpy.context.scene
@@ -179,7 +192,7 @@ class Stage:
         add = nodes.new("ShaderNodeVectorMath")
         add.operation = "ADD"
         add.inputs[1].default_value = (off, off, off)
-        links.new(geo.outputs["Position"], add.inputs[0])
+        links.new(geo.outputs[output], add.inputs[0])
         em = nodes.new("ShaderNodeEmission")
         em.inputs["Strength"].default_value = 1.0
         links.new(add.outputs[0], em.inputs["Color"])
@@ -653,7 +666,7 @@ class Scene:
     Every scene writes layer format 2 (round 3 retired format 1, the first five ages' old classics)."""
 
     def __init__(self, age, sid, pal, far, mid, back=None, sky=None, props=None, hints=None,
-                 ground="earth", back_fade=26.0, look=None, paint=None):
+                 ground="earth", back_fade=26.0, look=None, paint=None, quality=None):
         self.age = age
         self.sid = sid
         self.pal = pal
@@ -669,6 +682,8 @@ class Scene:
         # (job 6) per layer, a 2D pass over the finished render: fn(arr, frame) -> RGBA (skypaint: clouds under the back
         # strip, soft cloud shadows over the far fields)
         self.paint = paint or {}
+        # (job 6) a strip's starting WebP quality where a scene's detail needs the total budget's room elsewhere
+        self.quality = quality or {}
 
     @property
     def key(self):
@@ -777,15 +792,17 @@ def render_scene(sc, out, install=True, log=print):
         arr = finish_layer(arr, P, layer, look=sc.look.get(layer))
         if layer in sc.paint:
             fnp = sc.paint[layer]
+            kw = {}
             if getattr(fnp, "wants_depth", False):      # (job 6) light and shade laid on the ground plan
-                arr = fnp(arr, st.f, st.render_depth(os.path.join(work, f"{layer}_pos.exr")))
-            else:
-                arr = fnp(arr, st.f)
+                kw["depth"] = st.render_depth(os.path.join(work, f"{layer}_pos.exr"))
+            if getattr(fnp, "wants_normals", False):    # (job 6) the forms lit from the sun at the side
+                kw["normals"] = st.render_normals(os.path.join(work, f"{layer}_nrm.exr"))
+            arr = fnp(arr, st.f, **kw)
         if layer == "back":
             arr = fade_bottom(arr, layer, sc.back_fade)
         arrays[layer] = arr
         dst = os.path.join(work, f"{layer}.webp")
-        sizes[layer], q = save_webp_budget(arr, dst, BUDGET[layer], q=88)
+        sizes[layer], q = save_webp_budget(arr, dst, BUDGET[layer], q=sc.quality.get(layer, 88))
         log(f"[{tag}.{layer}] {sizes[layer] / 1024:.1f} KB (q{q}), {len(st.ambient)} ambient, {len(st.lights)} lights")
         meta[layer] = layer_meta(layer, f"{layer}.webp", compact_ambient(st.ambient))
         if getattr(st, "marks", None):                   # (job 6) the HUD fit guard's tagged pieces
