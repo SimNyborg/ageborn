@@ -391,3 +391,58 @@ dark near plane, a cloudscape with big Dutch skies on the desktop's empty upper 
 2. Star Fort Coast's ship lanes (#1).
 3. The polder's sprite order for Lite (#1).
 4. The S2s and nits.
+
+---
+
+## Stone
+
+S1: 2. S2: 3. Nits: 2. Lite: none structural (hunters, crows, deer and vultures drop).
+
+A believable age: volcano, glacier, savanna, hide camps, herds. Both S1s are one pattern: a waterfall that springs
+from the top of an isolated rock with nothing above to feed it.
+
+### Smoke Mountain (classic)
+
+| # | What | Where | Sev | Fix | Crop |
+|---|---|---|---|---|---|
+| 1 | **Water from nowhere.** The waterfall springs from the face of an isolated stack of boulders, just under its top, with no stream above it. A white column in the middle of every phone view. | mid, x 640-690, y -60 to -205 (sprite `falls` at 660, -196) | S1 | A cliff that is part of the slope behind, with the stream visible coming down to the lip from the snowfields; the fall drops into a plunge pool that drains as a stream across the bank. | `stone_classic_1` |
+| 2 | Flat moss pads stick out of the rock's faces horizontally, like shelf fungi or floating discs. | mid, x 530-690, y -120 to -215 | S2 | Moss as a thin skin over the rock's top surfaces, running down into the cracks; ferns on the ledges. | `stone_classic_1` |
+| 3 | The birches are lollipops: round puffs on thin white sticks. | mid, x -160 to -100 and 100-260 | nit | Birches with drooping fine branches and small, loose clumps. | `stone_classic_2` |
+
+**Impressive.** The volcano is the right hero and it dominates the middle; give it a glow at the crater in the
+dusk skies and the plume leaning with one wind across the sky. The waterfall (#1) becomes part of the mountain
+side. The near spruce stand frames the left (it does); aurochs and hunters cross (they do).
+
+**Compared with live:** the same waterfall rock and pads in live.
+
+### Glacier Valley
+
+| # | What | Where | Sev | Fix | Crop |
+|---|---|---|---|---|---|
+| 1 | **Ice from nowhere.** The frozen waterfall hangs from the flat top of an isolated rock tower; nothing feeds it. | far, x 790-870, y -150 to -300 | S1 | The icefall hangs from the lip of a hanging valley or from the glacier's own side, or from a snowfield in a notch; the tower becomes a cliff that runs back into the mountain. | `stone_glacier_valley_1` |
+| 2 | The valley walls on either side of the glacier are two leaning slabs, like opened book covers, each with one rib along it. | far, x 250-330 and 480-570, y -100 to -400 | nit | Rock walls with buttresses and gullies, snow in the couloirs. | `stone_glacier_valley_2` |
+
+**Impressive.** A glacier tongue between twin peaks is a hero that only this age has. Keep it, let the icefall
+(#1) come off it, and put the mammoths' path in front of the snout (they cross the far plane already). The ice cave
+and the camp frame the lane.
+
+**Compared with live:** the same in live.
+
+### Sabre Savanna
+
+| # | What | Where | Sev | Fix | Crop |
+|---|---|---|---|---|---|
+| 1 | The natural arch stands on a flat stepped platform like a pedestal, and its ring is a horseshoe of one thickness. | far, x 300-600, y -140 to -285 | S2 | The eroded remnant of a sandstone fin: thick legs widening into the ground, a thinner span, rubble at its feet on the plain, strata through both legs at the same heights. | `stone_sabre_savanna_1` |
+| 2 | The "chimney rock" beside it is a banded drum, like a barrel. | far, x 580-630, y -170 to -245 | S2 | A hoodoo: a pillar narrowing upward under a harder cap rock, irregular. | `stone_sabre_savanna_1` |
+
+**Impressive.** The savanna has life (the herd, the sabre-tooth on its kopje, the dust devil, vultures) and a fine
+near acacia. The arch needs to read as rock (#1) to carry the far plane; a low sun behind the dust haze would give
+the warm, big sky the desktop view lacks.
+
+**Compared with live:** the same arch in live.
+
+### Stone: the order to fix
+
+1. The two waterfalls' sources (Smoke Mountain #1, Glacier Valley #1).
+2. The arch and the hoodoo; the moss pads.
+3. The nits.
