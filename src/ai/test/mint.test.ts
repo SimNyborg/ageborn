@@ -11,6 +11,7 @@ import { BP, MILLI, seedSfc32 } from '@/core';
 import { createSim } from '@/sim';
 import { botFortCard, botProfile, createBot, fortKindsFor, runHeadless } from '@/ai';
 import { cardBook } from '../book';
+import { FoeGoldEstimator } from '../estimate';
 import { fortDefence, fortGoal, planFort, type FortPlanInput } from '../forts';
 import { Ledger } from '../ledger';
 import { MINT_SCORE, mintPaybackTicks, mintRaidGate, standingFoeMint } from '../mint';
@@ -83,7 +84,7 @@ describe('who builds a Mint (tiers and Generals)', () => {
 
   it('Baroness Ledger brings the Mint from tier III on the Mint content, and her wall on the live content', () => {
     expect(botFortCard(mintContent, 'stone', { generalId: 'ledger', tier: 7 })).toBe(MINT);
-    expect(botFortCard(mintContent, 'cosmic', { generalId: 'ledger', tier: 3 })).toBe('comet_mine');
+    expect(botFortCard(mintContent, 'cosmic', { generalId: 'ledger', tier: 3 })).toBe('ore_crane');
     expect(botFortCard(mintContent, 'stone', { generalId: 'ledger', tier: 2 })).toBe(WALL);
     expect(botFortCard(mintContent, 'stone', { generalId: 'ledger', tier: 7, allowed: (id) => id !== MINT })).toBe(WALL);
     expect(botFortCard(mintContent, 'stone', { generalId: 'echo', tier: 7 })).toBe(WALL);
@@ -172,6 +173,45 @@ describe('attacking an enemy Mint', () => {
     const v = buildView(obs, obs.tick + 6, book, new Ledger(book));
     expect(v.foeForts.find((f) => f.kind === 'mint')?.mintLeft).toBe(7);
     expect(v.foeForts.find((f) => f.kind === 'wall')?.mintLeft).toBeUndefined();
+  });
+});
+
+describe("the estimate of the enemy's gold", () => {
+  const foe = (left: number, inTicks: number, id = 7) => ({ ...unit(0, MINT, 1840, { id }), fort: 'mint' as const, mintLeft: left, mintInTicks: inTicks });
+
+  it('keeps the price spent, adds 25 for every payout it sees, and the last payout on a close, with no bounty', () => {
+    // the same looks with and without the Mint: the difference is the Mint's gold alone (passive income cancels)
+    const steps: [number, ReturnType<typeof foe>[]][] = [
+      [20, [foe(10, 150)]],
+      [21, [foe(9, 199)]],
+      [22, [foe(7, 199)]],
+      [30, [foe(1, 5)]],
+      [35, []],
+    ];
+    const est = new FoeGoldEstimator(book);
+    const ctl = new FoeGoldEstimator(book);
+    const diff: number[] = [];
+    for (const [tick, units] of steps) {
+      est.observe(observation({ tick, units }));
+      ctl.observe(observation({ tick, units: [] }));
+      diff.push(est.income - ctl.income);
+    }
+    expect(est.spent - ctl.spent).toBe(150 * MILLI);
+    expect(diff).toEqual([0, 25, 75, 225, 250].map((g) => g * MILLI));
+  });
+
+  it("the bot's own Mint closing next to enemies pays the foe nothing; destroyed, it pays half its price", () => {
+    const own = (left: number, inTicks: number, id: number) => ({ ...unit(1, MINT, 160, { id }), fort: 'mint' as const, mintLeft: left, mintInTicks: inTicks });
+    const closing = new FoeGoldEstimator(book);
+    closing.observe(observation({ tick: 20, units: [own(1, 2, 3), unit(0, INF, 170)] }));
+    const c0 = closing.income;
+    closing.observe(observation({ tick: 22, units: [unit(0, INF, 170)] }));
+    expect(closing.income - c0).toBeLessThan(MILLI);
+    const broken = new FoeGoldEstimator(book);
+    broken.observe(observation({ tick: 20, units: [own(5, 100, 4), unit(0, INF, 170)] }));
+    const b0 = broken.income;
+    broken.observe(observation({ tick: 21, units: [unit(0, INF, 170)] }));
+    expect(broken.income - b0).toBeGreaterThanOrEqual(75 * MILLI);
   });
 });
 

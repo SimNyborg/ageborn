@@ -20,12 +20,12 @@ export const LIVE_MINT = false;
 export const MINT_ROWS: Readonly<Record<AgeId, FortSpec>> = {
   stone: mint('stone', 'gold_sluice'),
   bronze: mint('bronze', 'coin_press'),
-  medieval: mint('medieval', 'hammer_mint'),
+  medieval: mint('medieval', 'penny_forge'),
   gunpowder: mint('gunpowder', 'assay_house'),
   industrial: mint('industrial', 'stamp_mill'),
   modern: mint('modern', 'bank_vault'),
   future: mint('future', 'gold_printer'),
-  cosmic: mint('cosmic', 'comet_mine'),
+  cosmic: mint('cosmic', 'ore_crane'),
 };
 
 /** Every Mint's card id, in age order. */

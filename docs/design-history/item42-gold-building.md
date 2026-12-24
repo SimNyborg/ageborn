@@ -497,9 +497,9 @@ Written by cloud builder MINT-42 at the start of the prototype build (branch `mi
 | Overdrive | never doubled (flat 25) | |
 | Siege | no placing; **no payout from the Siege start tick** (a payout due on that tick is not paid); the fort Siege switch (crumbles −2%/s, ×2 damage taken) | |
 | Decay | none before Siege (its purse is its clock) | `decayFromTick` stays at `NEVER` until Siege |
-| Destroyed | the killer gets the fort gold bounty, **75** (50% of cost; Bounty Hunters, Forage and the underdog +50% apply as for every fort); **no XP** (`bountyXpBp` 0); the owner no loss XP | |
+| Destroyed | the killer gets the fort gold bounty, **75** (50% of cost; Bounty Hunters and the underdog +50% apply as for every fort; Forage never can, since a Mint stands in its owner's half); **no XP** (`bountyXpBp` 0); the owner no loss XP | |
 | Evolve | keeps paying with its own age's HP; the next age's Fort card waits for the cap | |
-| Research | none reads it, except Engineers' scaffold time (the fort rule) | research never boosts Mint gold |
+| Research | none reads its gold or its payouts; Engineers' scaffold time (the fort rule) and, with item 12's overlay, Breaker's +25% against bases and forts apply as to every fort | research never boosts Mint gold; 5.5's static check "no research reads a Mint" is scoped to gold |
 | Powers | never hit it | fort rule |
 | State | `FortState.mintNextTick`, `mintLeft` (present only on Mints, hashed only when present) | goldens unaffected |
 | Gold flat across ages | 25 in every age; a static test checks every row | |
@@ -514,6 +514,7 @@ A choice the design left open: **the first payout comes 10 s after completion** 
 - **Tiers:** the Mint joins the kind list from tier III; tiers 0-II never build it. **Generals:** Baroness Ledger prefers it (`fortPrefer: ['mint']`; she never builds towers already); others keep their kinds; Echo plays the player's own plan, Mints included.
 - **Attack:** a standing enemy Mint counts in the push gate's D at 1 × its cost; from tier V a scouted, standing enemy Mint lowers the push threshold by 10% (VII+ only while the bot's army is at least 1.0 × D); Rook (`fortAnswer`) by 15%. Units break it on their own (it blocks like any fort), and the existing structure row in counter scoring brings Heavies, siege and artillery.
 - **Mistake:** a tier-scaled "builds a Mint with a wave coming" (from the mistake list).
+- **Gold estimate** (feedback round 1): the bots' estimate of the player's gold adds 25 for every payout it sees on a foe Mint (its `mintLeft` falls by one) and keeps the 150 as spent; a Mint gone on its last payout's tick adds that payout and no bounty; nothing more on a close.
 - Bots use only the public observation: the Mint, its purse and its payouts are visible to both sides.
 
 ### A5. The UI on a phone (phase 3)
@@ -535,12 +536,12 @@ One building per age, drawn in code through the ArtProvider (`fort.<id>`, a `Min
 |---|---|---|
 | Stone | Gold Sluice (`gold_sluice`) | a log sluice on trestles with water, a hide awning and a panner |
 | Bronze | Coin Press (`coin_press`) | a stone workshop with a screw press and a bronze roof |
-| Medieval | Hammer Mint (`hammer_mint`) | a timber-framed hall; a moneyer strikes coins on an anvil |
+| Medieval | Penny Forge (`penny_forge`) | a timber-framed hall; a moneyer strikes coins on an anvil |
 | Gunpowder | Assay House (`assay_house`) | a brick house with a scale sign and an iron-banded chest |
 | Industrial | Stamp Mill (`stamp_mill`) | a corrugated mill with a headframe wheel and stamps that drop on the beat |
 | Modern | Bank Vault (`bank_vault`) | a concrete vault with a round steel door that swings on payouts |
 | Future | Gold Printer (`gold_printer`) | a white printer pod that lays a coin on a tray |
-| Cosmic | Comet Mine (`comet_mine`) | a rock chunk on a crane rig, a drill beam and glittering ore |
+| Cosmic | Ore Crane (`ore_crane`) | a rock chunk on a crane rig, a drill beam and glittering ore |
 
 Names follow the copy guide: the period's own job or object, short enough for the tray (two lines of about six letters), no stock stems. The kind is called **Mint** in every string ("fort: a wall, a tower, a camp, a trap or a Mint").
 
@@ -558,4 +559,12 @@ The fort gates with `--mint` (placebo, mirror, forced, value, spam, turtle and c
 
 ### A9. Merge hygiene with UPGRADES-12
 
-Shared files get separate blocks: the Mint's content types sit in their own interface (`MintDef`) and a single `mint?` field; the AI's Mint rules live in a new `src/ai/mint.ts`, called from two lines in `forts.ts`; the English strings for the Mint sit in one block of keys under `card.<id>.*`, `fort.kind.mint` and `hud.mint.*`; the fort kit gets one `mint()` builder at its end. No save-schema change.
+Shared files get separate blocks: the Mint's content types sit in their own interface (`MintDef`) and a single `mint?` field; the AI's Mint rules live in a new `src/ai/mint.ts`, called from two lines in `forts.ts`; the English strings for the Mint sit in one block of keys under `card.<id>.*`, `fort.kind.mint` and `hud.mint.*`; the fort kit gets one `mint()` builder at its end. No save-schema change (v19, assigned to mint-42, stays unused).
+
+Renamed in feedback round 1: Hammer Mint became **Penny Forge** ("Hammer Mint" cannot fit the tightest tray name box, `src/ui/hud/test/mintNames.test.ts`), and Comet Mine became **Ore Crane** ("mine" reads as a trap next to the Gunpowder Fougasse).
+
+With lead-proto and the dev preview (feedback round 1):
+
+- The HUD additions are their own components: the purse pips, the coin chip and the Fort button's Mint face, each with one mount line in `Tray.tsx`, `Hud.tsx` or `FortButton.tsx`. lead-proto's edits to `src/sim/systems/forts.ts`, `src/sim/hashState.ts` and the contracts meet the Mint only in added lines (`mintPay`, one hash line, optional fields).
+- The preview flag lives in its own module beside `sigSwitch.ts` (`src/app/mintSwitch.ts`): `?dev=1&mint=1` composes with `sig=<n>` (the Mint over the drop) and with item 12's `paths`.
+- The overlays compose in one order for the game and the tools: the signature drop first, then item 12's overlay, then the Mint (`mintContentFor` takes the base the others built). With both branches landed, `--mint --upgrades 1` runs 5.5's "turret_rank_turtle plus Mints" row; until then `--mint` lays the Mint over the drop alone.
