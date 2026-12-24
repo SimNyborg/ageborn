@@ -1,0 +1,395 @@
+{
+  "tool": "sigrows",
+  "title": "Signature rows: the new-player raid report and the Heavy share (DESIGN A18.17.12, A18.17.14 G8), signatures drop 2",
+  "createdAt": "2026-12-24T23:32:40.606Z",
+  "durationMs": 480255,
+  "params": {
+    "mode": "full",
+    "shortSeeds": 20,
+    "tiers": [
+      2,
+      3,
+      4
+    ],
+    "levelSeeds": 10,
+    "regions": [
+      "stone",
+      "bronze"
+    ],
+    "mirrorMatches": 400,
+    "wpRegions": [
+      "bronze",
+      "medieval"
+    ],
+    "wpLevels": 3,
+    "wpSeeds": 200,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "contentHash": "36bf1238",
+    "signatures": 2
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 7080",
+      "verdict": "pass"
+    },
+    {
+      "id": "raid.short.t2",
+      "metric": "Raids > 30% of the loser's base damage: Short War vs tier 2 (the Generals' War Plans)",
+      "target": "reported, not gated",
+      "value": "1.1% [0.4, 2.8] of 360 matches; mean raid share 1.0%",
+      "verdict": "info",
+      "note": "A18.17.12: reported; the hold-back order is the lever"
+    },
+    {
+      "id": "raid.short.t3",
+      "metric": "Raids > 30% of the loser's base damage: Short War vs tier 3 (the Generals' War Plans)",
+      "target": "reported, not gated",
+      "value": "1.4% [0.6, 3.2] of 359 matches; mean raid share 0.7%",
+      "verdict": "info",
+      "note": "A18.17.12: reported; the hold-back order is the lever"
+    },
+    {
+      "id": "raid.short.t4",
+      "metric": "Raids > 30% of the loser's base damage: Short War vs tier 4 (the Generals' War Plans)",
+      "target": "reported, not gated",
+      "value": "0.6% [0.2, 2.0] of 359 matches; mean raid share 0.3%",
+      "verdict": "info",
+      "note": "A18.17.12: reported; the hold-back order is the lever"
+    },
+    {
+      "id": "raid.warpath.stone",
+      "metric": "Raids > 30% of the loser's base damage: War Path stone levels (Normal)",
+      "target": "reported, not gated",
+      "value": "2.0% [0.8, 5.0] of 200 matches; mean raid share 2.9%",
+      "verdict": "info",
+      "note": "A18.17.12: reported; the hold-back order is the lever"
+    },
+    {
+      "id": "raid.warpath.bronze",
+      "metric": "Raids > 30% of the loser's base damage: War Path bronze levels (Normal)",
+      "target": "reported, not gated",
+      "value": "3.5% [1.7, 7.0] of 200 matches; mean raid share 2.4%",
+      "verdict": "info",
+      "note": "A18.17.12: reported; the hold-back order is the lever"
+    },
+    {
+      "id": "warpath.wp.bronze.l01",
+      "metric": "War Path wp.bronze.l01 (w1.bronze, pip at tier 0): the new player's win rate, drop against live",
+      "target": "reported, not gated",
+      "value": "drop 96.4% [94.1, 97.8]; live 96.4% [94.1, 97.8]; drop − live 0.0 pts [0.0, 0.0]",
+      "verdict": "info",
+      "note": "reported (review 9b, PLAN 10.2)"
+    },
+    {
+      "id": "warpath.wp.bronze.l02",
+      "metric": "War Path wp.bronze.l02 (w2.stone, kettle at tier 1): the new player's win rate, drop against live",
+      "target": "reported, not gated",
+      "value": "drop 52.1% [47.2, 57.0]; live 52.1% [47.2, 57.0]; drop − live 0.0 pts [0.0, 0.0]",
+      "verdict": "info",
+      "note": "reported (review 9b, PLAN 10.2)"
+    },
+    {
+      "id": "warpath.wp.bronze.l03",
+      "metric": "War Path wp.bronze.l03 (w2.stone, moss at tier 1): the new player's win rate, drop against live",
+      "target": "reported, not gated",
+      "value": "drop 39.9% [35.2, 44.7]; live 39.9% [35.2, 44.7]; drop − live 0.0 pts [0.0, 0.0]",
+      "verdict": "info",
+      "note": "reported (review 9b, PLAN 10.2)"
+    },
+    {
+      "id": "warpath.wp.medieval.l01",
+      "metric": "War Path wp.medieval.l01 (w1.medieval, kettle at tier 1): the new player's win rate, drop against live",
+      "target": "reported, not gated",
+      "value": "drop 42.5% [37.7, 47.4]; live 42.5% [37.7, 47.4]; drop − live 0.0 pts [0.0, 0.0]",
+      "verdict": "info",
+      "note": "reported (review 9b, PLAN 10.2)"
+    },
+    {
+      "id": "warpath.wp.medieval.l02",
+      "metric": "War Path wp.medieval.l02 (w2.bronze, ledger at tier 2): the new player's win rate, drop against live",
+      "target": "reported, not gated",
+      "value": "drop 77.8% [73.4, 81.6]; live 77.8% [73.4, 81.6]; drop − live 0.0 pts [0.0, 0.0]",
+      "verdict": "info",
+      "note": "reported (review 9b, PLAN 10.2)"
+    },
+    {
+      "id": "warpath.wp.medieval.l03",
+      "metric": "War Path wp.medieval.l03 (w2.bronze, moss at tier 2): the new player's win rate, drop against live",
+      "target": "reported, not gated",
+      "value": "drop 42.3% [37.5, 47.1]; live 42.3% [37.5, 47.1]; drop − live 0.0 pts [0.0, 0.0]",
+      "verdict": "info",
+      "note": "reported (review 9b, PLAN 10.2)"
+    },
+    {
+      "id": "item13.heavyShare.short",
+      "metric": "Heavy share of winning armies, tier VII mirror (short)",
+      "target": "reported, not gated",
+      "value": "30.4% over 399 matches",
+      "verdict": "info",
+      "note": "G8: reported (28.5-31.2% before the drop)"
+    },
+    {
+      "id": "item13.heavyShare.standard",
+      "metric": "Heavy share of winning armies, tier VII mirror (standard)",
+      "target": "reported, not gated",
+      "value": "29.9% over 400 matches",
+      "verdict": "info",
+      "note": "G8: reported (28.5-31.2% before the drop)"
+    }
+  ],
+  "notes": [
+    "War Path levels play without their modifiers and boss bases; the stand-in plays at the level's bot level."
+  ],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "raids": [
+      {
+        "tag": "raid.short.t2",
+        "label": "Short War vs tier 2 (the Generals' War Plans)",
+        "matches": 360,
+        "judged": 360,
+        "over": {
+          "value": 1.1111111111111112,
+          "lo": 0.4329143343163391,
+          "hi": 2.821651228133693,
+          "n": 360
+        },
+        "meanRaidShare": 0.9969838542949326
+      },
+      {
+        "tag": "raid.short.t3",
+        "label": "Short War vs tier 3 (the Generals' War Plans)",
+        "matches": 360,
+        "judged": 359,
+        "over": {
+          "value": 1.392757660167131,
+          "lo": 0.5963310244862821,
+          "hi": 3.218409128329104,
+          "n": 359
+        },
+        "meanRaidShare": 0.7259573805687085
+      },
+      {
+        "tag": "raid.short.t4",
+        "label": "Short War vs tier 4 (the Generals' War Plans)",
+        "matches": 360,
+        "judged": 359,
+        "over": {
+          "value": 0.5571030640668524,
+          "lo": 0.15291093879739054,
+          "hi": 2.008214431544909,
+          "n": 359
+        },
+        "meanRaidShare": 0.34449188641333756
+      },
+      {
+        "tag": "raid.warpath.stone",
+        "label": "War Path stone levels (Normal)",
+        "matches": 200,
+        "judged": 200,
+        "over": {
+          "value": 2,
+          "lo": 0.7804426416349468,
+          "hi": 5.0287086905826435,
+          "n": 200
+        },
+        "meanRaidShare": 2.869065136110472
+      },
+      {
+        "tag": "raid.warpath.bronze",
+        "label": "War Path bronze levels (Normal)",
+        "matches": 200,
+        "judged": 200,
+        "over": {
+          "value": 3.5,
+          "lo": 1.7055542008567193,
+          "hi": 7.047061152229073,
+          "n": 200
+        },
+        "meanRaidShare": 2.3716935679223057
+      }
+    ],
+    "warPath": [
+      {
+        "id": "wp.bronze.l01",
+        "region": "bronze",
+        "format": "w1.bronze",
+        "general": "pip",
+        "tier": 0,
+        "matches": 400,
+        "drop": {
+          "value": 96.375,
+          "lo": 94.058285515689,
+          "hi": 97.809449184805,
+          "n": 400
+        },
+        "live": {
+          "value": 96.375,
+          "lo": 94.058285515689,
+          "hi": 97.809449184805,
+          "n": 400
+        },
+        "diff": {
+          "value": 0,
+          "lo": 0,
+          "hi": 0,
+          "n": 200
+        }
+      },
+      {
+        "id": "wp.bronze.l02",
+        "region": "bronze",
+        "format": "w2.stone",
+        "general": "kettle",
+        "tier": 1,
+        "matches": 400,
+        "drop": {
+          "value": 52.125,
+          "lo": 47.23260098476922,
+          "hi": 56.976971764310036,
+          "n": 400
+        },
+        "live": {
+          "value": 52.125,
+          "lo": 47.23260098476922,
+          "hi": 56.976971764310036,
+          "n": 400
+        },
+        "diff": {
+          "value": 0,
+          "lo": 0,
+          "hi": 0,
+          "n": 200
+        }
+      },
+      {
+        "id": "wp.bronze.l03",
+        "region": "bronze",
+        "format": "w2.stone",
+        "general": "moss",
+        "tier": 1,
+        "matches": 400,
+        "drop": {
+          "value": 39.875,
+          "lo": 35.194822365952135,
+          "hi": 44.747801594317366,
+          "n": 400
+        },
+        "live": {
+          "value": 39.875,
+          "lo": 35.194822365952135,
+          "hi": 44.747801594317366,
+          "n": 400
+        },
+        "diff": {
+          "value": 0,
+          "lo": 0,
+          "hi": 0,
+          "n": 200
+        }
+      },
+      {
+        "id": "wp.medieval.l01",
+        "region": "medieval",
+        "format": "w1.medieval",
+        "general": "kettle",
+        "tier": 1,
+        "matches": 400,
+        "drop": {
+          "value": 42.5,
+          "lo": 37.74943812405543,
+          "hi": 47.39324629095902,
+          "n": 400
+        },
+        "live": {
+          "value": 42.5,
+          "lo": 37.74943812405543,
+          "hi": 47.39324629095902,
+          "n": 400
+        },
+        "diff": {
+          "value": 0,
+          "lo": 0,
+          "hi": 0,
+          "n": 200
+        }
+      },
+      {
+        "id": "wp.medieval.l02",
+        "region": "medieval",
+        "format": "w2.bronze",
+        "general": "ledger",
+        "tier": 2,
+        "matches": 400,
+        "drop": {
+          "value": 77.75,
+          "lo": 73.42089511162986,
+          "hi": 81.55117255281668,
+          "n": 400
+        },
+        "live": {
+          "value": 77.75,
+          "lo": 73.42089511162986,
+          "hi": 81.55117255281668,
+          "n": 400
+        },
+        "diff": {
+          "value": 0,
+          "lo": 0,
+          "hi": 0,
+          "n": 200
+        }
+      },
+      {
+        "id": "wp.medieval.l03",
+        "region": "medieval",
+        "format": "w2.bronze",
+        "general": "moss",
+        "tier": 2,
+        "matches": 400,
+        "drop": {
+          "value": 42.25,
+          "lo": 37.50554237475196,
+          "hi": 47.14189818742964,
+          "n": 400
+        },
+        "live": {
+          "value": 42.25,
+          "lo": 37.50554237475196,
+          "hi": 47.14189818742964,
+          "n": 400
+        },
+        "diff": {
+          "value": 0,
+          "lo": 0,
+          "hi": 0,
+          "n": 200
+        }
+      }
+    ],
+    "heavy": [
+      {
+        "format": "short",
+        "matches": 399,
+        "winnersHeavySharePct": 30.351490599599646
+      },
+      {
+        "format": "standard",
+        "matches": 400,
+        "winnersHeavySharePct": 29.94657606120976
+      }
+    ],
+    "notes": [
+      "War Path levels play without their modifiers and boss bases; the stand-in plays at the level's bot level."
+    ],
+    "matches": 7080
+  }
+}
