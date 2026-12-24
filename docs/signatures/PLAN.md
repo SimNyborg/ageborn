@@ -499,6 +499,15 @@ F1-TUNE 2 (`f1-tune2`, from b1349a3):
    - "Slows end the charge" stays in the card texts and the keyword rule.
    - DESIGN A18.17.7's "Weak vs" column now follows the data.
 
+4. **The Hoplite: HP 186 → 190** (damage 19, the stagger and its texts unchanged). On the merged tree its probe read
+   +3.05 at damage 19 and −4.9 at 20; at HP 190 it reads +1.8 [−1.1, 4.7]. The matrix is `sig1-8c84e76a`.
+5. **The held balls: no lever** (pending the coordinator's call on decision 4's target).
+   - On the merged tree the Hoplite carries a third to a half of the flag ball's Short gain (ablation, 200 an entry).
+     Every other single revert raises the ball, and no Hoplite setting reaches +5.
+   - Target for `flag_ball` and `shield_ball`: under their B12 ceiling in every format, with the drop gain reported to
+     the owner. They read 39.5% / 13.0% and 43.3% / 37.5%, against live 19.8% / 8.8% and 31.3% / 39.0%.
+   - The bot's answer to a held ball on drop content is an AI job after the switch-on.
+
 ### 10.5 The release-size run (F1c)
 
 **When.** f1-tune2 final, merged with SIG-GATES' `f1-gates` (the G1 judging rule in the tools, the shield ball read
