@@ -4283,3 +4283,66 @@ in `d2/`):
   caption, timed on the telegraph.
 - Its live inertness rests on its tests ("live and drop-1 content have none of the six"). I took no screens of
   `d2-ui`; drop 2's own gate review should.
+
+### Owner item 56: WORLD-D job 6's first three proofs (`world-d` 71d7585; Iron Valley, Treasure Cove, Windmill Polder)
+
+The owner finds the backdrops AI-like and illogical and wants them beautiful, logical and impressive. SCENE-AUDIT's
+inventory is `docs/art-round/scene-logic-audit.md` (`orch-check` 2bea8ca). I judged WORLD-D's proof boards
+(`S/world-d/boards/j6p/pairs/`, before = job 5 on 459fd75, after = job 6) and its Lite shots, with my own DPR-2
+crops. No captures were needed.
+
+**Verdict: not ready to roll out to the other scenes.** Most logic fixes landed. The replacements still read as
+primitives, though, and none of the three scenes is impressive yet. Re-proof these three scenes after the kit fixes
+below.
+
+| Scene | Audit item | Status |
+|---|---|---|
+| Iron Valley | #1 S1, the brick works' blade roof | The logic is fixed (the roof sits square on the hall). The craft is not: the roof is a flat pale-grey lid, with no slate value, courses, eave shadow or ridge lantern |
+| Iron Valley | #2 S2, the terraces as huts | Fixed: the rows are continuous, with stacks on the party walls |
+| Iron Valley | #3 S2, the viaduct's ends | Fixed: both abutments land on the slopes, and the chapel stands clear |
+| Treasure Cove | #1 S1, the pancake islet | **Not fixed**: the pancakes became one flat-topped pale-grey plinth with a vertical front. The bastions are still soft round towers, and the walls sit on it as a second box |
+| Treasure Cove | #2 S1, the rope bridge | Fixed (removed). The Jolly Roger and a beached wreck are in |
+| Treasure Cove | #3 S2, the bushes on the sea | Fixed (none at phone M or on desktop) |
+| Windmill Polder | #1 Lite, the dropped sprites | Fixed: in Lite the gallery mill has its sails and the bridge has a deck |
+| Windmill Polder | #2 S2, the knotwilg | **Not fixed**: the left one is now a cloud-pruned tree of a dozen shaded balls (a niwaki, the strongest pad tell of the three scenes, and the biggest shape on the left). The others are still the hand |
+| Windmill Polder | #3 S2, the drawbridge | **Half fixed**: High has a beam, a chain and a raised leaf. But the leaf is a pale lattice (a ladder), the beam stays level while the leaf is up, the two posts left and right are the galg seen from the road (the goalpost), and the bridge crosses nothing |
+| Windmill Polder | #4 nit, the poplars | Better: 5 trees with gaps and two heights |
+
+**New findings.**
+- **S2, desktop:** the new far-right mill stands exactly in front of the distant tower. Its sails hang at 60% of its
+  height, with the tower's red top and spire above them, so it reads as a mill with a steeple for a cap
+  (`wp_tower.png`).
+- **Nit:** the polder's barge has a grey steel hull and a cabin with two portholes and a stove pipe. That reads as a
+  face, and as a steam launch in the Gunpowder age (`wp_barge.png`).
+- **Nit:** the polder's brown squares on red bases read as sign boards.
+- **Nit, outside the audit:** Powder Bay's ground, which both Gunpowder scenes show (WORLD-D's `grounds.py`), is a
+  quay of 24 identical pill-shaped stones, with a bollard every third stone and a gap of about 220 px
+  (`bands_3.png`).
+
+**Still generator-made** (the kit-level asks, sent to WORLD-D with the fixes):
+1. Ball crowns on every tree: the polder's new tree and its horizon bands, the valley's hill trees, and the cove's
+   palm fronds (chains of discs). Each species needs its own silhouette: a knotwilg as a brush of rods on a knobbly
+   head, a poplar as a column, an elm with gaps and limbs, and a palm with pinnate fronds on a tapering trunk.
+2. Roofs and rock in one flat value read as lids and plinths. They need three values plus slate courses, a ridge, a
+   gable end and a ridge lantern. The islet needs to be a dark rock with joints, an overhang, a cave and surf, with
+   the walls following its edge and arrowhead bastions.
+3. The drawbridge in profile: one post, because the galg's two posts overlap in depth, with a seesaw beam and chains
+   to a plank deck. It should cross a side channel, with the dike road meeting it, and the beam should tilt when the
+   leaf rises.
+4. No tangents between the far and near planes.
+5. Period objects: the barge as a trekschuit or a praam, and the stolps with pyramid roofs.
+
+**Impressive: no.** On desktop, the upper 55% of all three scenes is still a flat gradient with a sun disc and four
+flat cloud cut-outs. The heroes are the same size, and there is no value ladder or side framing. It is still a
+thin strip under a big sky. Each scene needs:
+- a designed sky: smog and a low sun for Iron Valley, a tall Dutch cumulus sky for the polder, tropical cumulus and
+  a squall for the cove;
+- the hero 1.5 to 2 times taller and nearer;
+- a dark near piece per side that belongs to the place;
+- a value ladder from a dark near plane to a light sky.
+
+**Evidence:** `S/review/j10/j6look/`:
+- Iron Valley: `iv_*`
+- Treasure Cove: `tc_*`
+- Windmill Polder: `wp_*`
+- Ground strips: `bands_3.png`, `ground/`
