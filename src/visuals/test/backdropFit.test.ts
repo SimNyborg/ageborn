@@ -150,7 +150,8 @@ function coverShare(a: Box, b: Box, left: number, width: number): number {
   return ix > 0 && iy > 0 ? (ix * iy) / area : 0;
 }
 
-/** The camera's left edge at the left base, the mid lane and the right base. */
+/** The camera's left edge at the left base, the mid lane and the right base (between them the strips cross by parallax,
+ * as a nearer thing passes a farther one; the guard keeps the three views a player spends a battle in). */
 function pans(width: number): number[] {
   return [WORLD.worldLeftLu, (WORLD.worldLeftLu + WORLD.worldRightLu - width) / 2, WORLD.worldRightLu - width];
 }

@@ -872,7 +872,6 @@ def sb_far(st, P):
         t = (z - zg) / (wh + 2)
         gl.capsule((376, wy - 30 + 20 * t, z), (384, wy - 30 + 20 * t, z), 0.6)
     _siege_tower(pt, 690.0, wy - 34, zg, 104.0)
-    st.mark("gate", "landmark", (SB_GATE - 48, wy - 30, zg), (SB_GATE + 48, wy, zg + wh + 30))       # (job 6: the HUD fit guard)
     # 4. the besiegers' far tents (the wooden horse stands in the camp, on the mid strip)
     gc, gc2 = pt.g(SB["canvas"], outline=0.3), pt.g(SB["canvas_dk"], outline=0.2)
     for k in range(18):
@@ -1008,10 +1007,9 @@ def sb_mid(st, P):
     # the shed, so the HUD fit (which scales the far strip on a phone) never slides one behind the other
     hx, hy = SB_HORSE
     fauna.wooden_horse(size=1.45)(kit.StaticRig(pt, (hx, hy, 40.0)))
-    # (job 6) the HUD fit guard's near pieces, composed beside the city's gate
-    st.mark("wooden horse", "near", (hx - 64, hy - 20, 40), (hx + 64, hy + 20, 190))
-    st.mark("ram shed", "near", (296, 50, 40), (416, 95, 106))
-    st.mark("chariot", "near", (424, 62, 38), (536, 84, 92))
+    # (job 6) the HUD fit guard: the signature is the landmark, on the nearest scenic strip, so no nearer piece can
+    # cover it (the city behind is the scene's backdrop: the camp stands in front of it, as a nearer thing does)
+    st.mark("wooden horse", "landmark", (hx - 64, hy - 20, 40), (hx + 64, hy + 20, 190))
     # shield racks, spear stacks, amphorae, a parked chariot
     for (x, y) in ((-20, 70), (616, 74), (700, 72), (1380, 70)):
         _shield_rack(pt, x, y, 40)

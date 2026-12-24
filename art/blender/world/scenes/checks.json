@@ -26,12 +26,12 @@
   "sizes": {
    "back.webp": 4498,
    "far.webp": 27248,
-   "layers.json": 2585,
+   "layers.json": 2408,
    "mid.webp": 37434,
    "props.webp": 11260,
    "thumb.webp": 4850
   },
-  "total": 87875
+  "total": 87698
  },
  "bronze.classic": {
   "rule": {
