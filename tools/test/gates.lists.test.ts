@@ -20,7 +20,11 @@ describe('the gate run lists', () => {
     }
     expect(gateList(['g1', 'bronze', '1'])).toContain('legion');
     expect(gateList(['g5', '1'])).toEqual([...signatureProxies(1)]);
-    expect(gateList(['b12'])).toEqual([...EXPLOIT_PROXIES]);
+    // G7's B12 rows and drop 1's extra held ball (the held line ball), on the drop and in its live baseline alike
+    expect(gateList(['b12'])).toEqual([...EXPLOIT_PROXIES, 'line_ball']);
+    expect(gateList(['b12', '1'])).toEqual([...EXPLOIT_PROXIES, 'line_ball']);
+    expect(gateList(['b12', '2'])).toEqual([...EXPLOIT_PROXIES]);
+    expect(EXPLOIT_PROXIES).not.toContain('line_ball');
   });
 
   it('gives the probes with their ages, the live reads, the formations per age and a mirror anchor', () => {

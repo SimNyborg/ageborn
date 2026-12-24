@@ -5,6 +5,19 @@ Worktree `S/wt-sig-gates`, branch `sig-gates` (from `main-ipy06f` c05a3fd). Brie
 
 ## Status (kept current; newest first)
 
+- 2026-12-24 ~09:15 UTC: **the held line ball at release size** (on `main-ipy06f` 459fd75, round 8c; tier VII, 400
+  matches a row, the line ball's control `formation_ball` alongside). GATES-2's `line_ball` was in neither drop 1's G5
+  list nor the live B12 list. Before drop 2 no card has the `line` role, so on both contents it fields the baseline,
+  held at 800 with the Ranged slot weighted up:
+
+  | Format | Drop 1 | Live | Drop − live | Decision 4 (≤ 45%, within +5 of live) |
+  |---|---|---|---|---|
+  | Short | 50.5% [45.6, 55.4] | 17.8% [14.3, 21.8] | +32.7 (about ±6) | FAIL: over 45% and +32.7 |
+  | Standard | 14.8% [11.6, 18.6] | 8.8% [6.4, 11.9] | +6.0 (about ±4.5) | FAIL by 1 point: +6.0 |
+
+  Its control `formation_ball`: 17.0% / 2.5% on drop 1, 11.3% / 1.6% live; Bell 8% / 2% (live 6% / 1%). From now on
+  drop 1's G7 plays it with the B12 rows, drop and live (`DROP_G7_PROXIES`, 6ddad3c), and the gate table reads every
+  held ball by decision 4 (`HELD_BALLS`). Release run 1 (its commit set before) does not carry it.
 - 2026-12-23 ~00:15 UTC: **the full table on `main-ipy06f` e00c89b** (the lead's T, SIG-AI's job 3), below, with
   the lead's three asks: G1's probes (G1P), the Greatsword Knight at release size (-8.2 [-11.0, -5.4]: the Destrier's
   charge is about 8 points too strong) and the camps in G7. New tools: the probes and `balance --variant`

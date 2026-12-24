@@ -22,7 +22,7 @@ import { contentVariant } from '../signatures/variants';
 import { sigOffContent, stripSignatures } from '../lib/jobs';
 import { cardBook } from '../../src/ai/book';
 import { changedCards } from '../signatures/cards';
-import { G1_PROBES, gateOf, liveReading, readReports, runGates } from '../signatures/report';
+import { G1_PROBES, gateOf, heldBallReading, liveReading, readReports, runGates } from '../signatures/report';
 import { earlyLevels, generalPlan, heavyShare, newPlayerPlan, plannedGenerals, raidShare, rowsDefaults, rowsJobs, runRows, warPathLevels } from '../signatures/rows';
 
 const drop1 = contentFor({ signatures: 1 });
@@ -254,6 +254,36 @@ describe('the gate table\'s live baselines (G7)', () => {
     expect(read?.value).toBe('drop 65.0% [55.3, 73.6]; live 64.0% [54.2, 72.7]; drop − live +1.0 points');
     expect(read?.note).toContain('against the ceiling alone (wins ≤ 45%): drop FAIL');
   });
+});
+
+describe('G7\'s held balls (PLAN 10.1, decision 4)', () => {
+  const row = (id: string, value: string, verdict = 'fail') => ({ id, metric: id, target: 't', value, verdict: verdict as 'fail' });
+
+  it('pass under the ceiling and within +5 of the live row; a ball the drop strengthens fails even under the ceiling', () => {
+    const lb = (v: string) => row('exploit.line_ball.short.winRate', v);
+    expect(heldBallReading(lb('50.5% [45.6, 55.4]'), lb('17.8% [14.4, 21.8]'))).toMatchObject({ verdict: 'fail', note: 'a held ball: over 45%, 32.7 points over its live row' });
+    const fb = (v: string) => row('exploit.flag_ball.short.winRate', v);
+    expect(heldBallReading(fb('41.0%'), fb('39.0%'))).toMatchObject({ verdict: 'pass', value: 'drop 41.0%; live 39.0%; drop − live +2.0 points' });
+    expect(heldBallReading(fb('44.0%'), fb('38.0%'))?.verdict).toBe('fail');
+    expect(heldBallReading(fb('46.0%'), fb('45.0%'))?.verdict).toBe('fail');
+    expect(heldBallReading(fb('41.0%'), undefined)?.verdict).toBe('pending');
+    expect(heldBallReading(row('exploit.xp_bank.short.winRate', '41.0%'), fb('39.0%'))).toBeNull();
+  });
+
+  it('read the drop\'s extra held ball in G7, its own later-drop rows reported', () => {
+    expect(gateOf('exploits', 'exploit.line_ball.short.winRate', new Set(), 1, null)).toEqual({ gate: 'G7', info: false });
+    expect(gateOf('exploits', 'exploit.line_ball.short.bell', new Set(), 1, null)).toEqual({ gate: 'G7', info: true });
+    // drop 2 judges it as its own G5 proxy
+    expect(gateOf('exploits', 'exploit.line_ball.short.bell', new Set(), 2, null)?.gate).toBe('G5');
+    const dir = mkdtempSync(path.join(tmp, 'held-'));
+    mkdirSync(`${dir}-live`, { recursive: true });
+    const report = (params: Record<string, unknown>, checks: unknown[]) => JSON.stringify({ tool: 'exploits', title: 'x', createdAt: '2026-12-24T10:00:00.000Z', durationMs: 1, params, checks, notes: [], data: {} });
+    writeFileSync(path.join(dir, 'exploits.json'), report({ signatures: 1, contentHash: drop1.hash }, [row('exploit.line_ball.short.winRate', '50.5% [45.6, 55.4]'), row('exploit.line_ball.short.bell', '30%')]));
+    writeFileSync(path.join(`${dir}-live`, 'exploits.json'), report({ contentHash: live.hash }, [row('exploit.line_ball.short.winRate', '17.8% [14.4, 21.8]')]));
+    const g7 = runGates({ drop: 1, content: drop1, live, reportsDir: dir, scenarios: false }).data.rows.filter((x) => x.gate === 'G7');
+    expect(g7.find((x) => x.row === 'exploit.line_ball.short.winRate')).toMatchObject({ verdict: 'fail', value: expect.stringContaining('drop − live +32.7 points') });
+    expect(g7.find((x) => x.row === 'exploit.line_ball.short.bell')?.verdict).toBe('info');
+  }, 60_000);
 });
 
 describe('G1\'s probes and the camps in the gate table', () => {

@@ -46,7 +46,7 @@ check, so batches from several machines can be copied into one folder before `np
 | `live.g5.<format>` | G5 | the Legion screen's reference: the same proxy on the live content | as G5 | as G5 |
 | `g6.<age>` (release: `g6.<age>.<formation>`) | G6 | each formation's member cards with it on and off on paired seeds, forced rows in threes, the breaker scenarios | 100 pairs a card, on and off; breakers 5 seeds | 1,000 pairs |
 | `g7.mirror.<format>` | G7 | the Balanced mirror and the A2.14 scenarios | 200 a format, Short and Standard | 1,000 a format, Short, Standard and Full |
-| `g7.exploits.<format>.a`, `.b` | G7 | the live B12 proxies (`.a`, the tree's `EXPLOIT_PROXIES`); the A18 and power rows (`.b`) | 100 a proxy and format | 400 |
+| `g7.exploits.<format>.a`, `.b` | G7 | the live B12 proxies (`.a`, the tree's `EXPLOIT_PROXIES`, and the drop's extra held balls `DROP_G7_PROXIES`: drop 1's `line_ball` with its control); the A18 and power rows (`.b`) | 100 a proxy and format | 400 |
 | `g7.lane` | G7, G8 | the per-age lane rows (mono Heavy) | 40 a row and age | 80 |
 | `g7.forts.camp` | G7 | each drop age's camp against its wall in the one-age window (a levy copies 35% of the age's Infantry Common) | 400 a window and row | 1,000 |
 | `live.g7.*` | G7 | the same batches on the live content: a row that fails there too predates the drop | as above | as above |
@@ -54,6 +54,12 @@ check, so batches from several machines can be copied into one folder before `np
 | `duels` | LEG, G8 | the Legion's item 45 duels and each age's triangle (equal gold, no AI) | fixed | fixed |
 | `ablation.<proxy>.<format>` | G5 (a diagnosis) | a proxy's drop gain undone one change at a time (smoke only) | 100 an entry | - |
 | `bench` | G9 | the worst-case Full War, live and drop and with the Legion, timed per unit-tick | 3 rounds of 3 runs | the same, on a quiet machine |
+
+**The held balls in G7** (PLAN 10.1, decision 4): `flag_ball`, `shield_ball`, `longrange_ball` and, for drop 1, the
+held line ball (`line_ball`, drop 2's G5 proxy; before drop 2 it fields the baseline held at 800 with the Ranged slot
+weighted up) pass under their ceiling (45%) and within +5 points of their live row; the gate table reads them so
+(`HELD_BALLS`). Release run 1's commit predates `line_ball` in the B12 list; it was measured on its own at release
+size on 459fd75 (`docs/signatures/reports/gates.md`, 2026-12-24).
 
 **Reading G1 against the live row.** The paired drop − live difference has about √2 the spread of one row: the two
 games part within seconds, so the shared seed barely correlates them. Its 95% CI is about ±6-7 at 400 matches and
