@@ -7,6 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import { content } from '@/content';
 import { bannerSvg, FRAME_COLORS, frameStyle, frameSvg, titleTier } from '../ProfileArt';
+import { badgeSvg } from '../rankArt';
 
 /** HSV value of a hex colour. */
 function value(hex: string): number {
@@ -73,23 +74,25 @@ function toneCheck(name: string, svg: string): void {
 
 /** The Codex frames (A5.8); the service frames of queue item 9 are placeholders until their art ships (P3). */
 const codexFrames = content.cosmetics.frames.filter((f) => f.codexLevel !== undefined);
+/** Every frame, the nine service frames of queue item 9 included (their placeholder art too). */
+const allFrames = content.cosmetics.frames;
 
 describe('profile frames (PLAN 2a "Profile frames")', () => {
-  it('draws every Codex frame of the content as its own material ring', () => {
+  it('draws every frame of the content (Codex and service) as its own material ring', () => {
     const seen = new Set<string>();
-    for (const f of codexFrames) {
+    for (const f of allFrames) {
       const svg = frameSvg(f.id);
       expect(svg, f.id).not.toBeNull();
       expect(svg).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 120 120">/);
       seen.add(svg!);
       expect(FRAME_COLORS[f.id], f.id).toBeDefined();
     }
-    expect(seen.size).toBe(codexFrames.length);
+    expect(seen.size).toBe(allFrames.length);
     expect(frameSvg('none')).toBeNull();
   });
 
   it('tone test: the ring has its cel bands, every outline is its fill’s dark, never black', () => {
-    for (const f of codexFrames) {
+    for (const f of allFrames) {
       const svg = frameSvg(f.id)!;
       toneCheck(f.id, svg);
       // the ring itself (the biggest part) carries the shadow band and the highlight
@@ -106,6 +109,21 @@ describe('profile frames (PLAN 2a "Profile frames")', () => {
     expect(frameStyle('chrome')['--frame-art-live']).toMatch(/^url\("data:image\/svg\+xml/);
     expect(frameStyle('bark')['--frame-art-live']).toBeUndefined();
     expect(frameStyle('bark')['--frame-art']).toMatch(/^url\("data:image\/svg\+xml/);
+  });
+});
+
+describe('rank badges (queue item 9, placeholder art)', () => {
+  it('tone test: every army badge at every grade, and the top rank, keeps outlines dark and never black', () => {
+    const kinds = [...new Set(content.ranks.list.map((r) => r.army))];
+    for (const k of kinds) for (let g = 1; g <= 5; g += 1) toneCheck(`${k} ${g}`, badgeSvg(k, g));
+    toneCheck('top', badgeSvg('top', 5));
+  });
+
+  it('draws a different picture for every grade of an army, so the marks count', () => {
+    for (const k of new Set(content.ranks.list.map((r) => r.army))) {
+      const pics = new Set([1, 2, 3, 4, 5].map((g) => badgeSvg(k, g)));
+      expect(pics.size, k).toBe(5);
+    }
   });
 });
 

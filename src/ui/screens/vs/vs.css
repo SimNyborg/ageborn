@@ -624,3 +624,9 @@
     width: 88px;
   }
 }
+
+/* Queue item 9 (behind the ranks switch): the rank badge sits on the frame's seat, inside the portrait's box, so the
+   name and the Player chip below keep their place. */
+.vs__bust .rank-av__badge {
+  transform: translate(-50%, 6%);
+}

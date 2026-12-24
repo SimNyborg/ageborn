@@ -246,3 +246,53 @@ draw (60% within one of the usual rank, 25% below, 15% above) and frame draw; a 
 mini-boss role label, a word and not a name, noted for the copy pass) and `tools/test/economy.test.ts`. Updated:
 `narratorMigration.test.ts` (the chain now runs on to v17), `content/test/meta.test.ts` (8 Codex + 9 service frames),
 `profileArt.test.ts` (the Codex frame tests read the Codex frames).
+
+## P2: the screens for the ranks (behind the switch)
+
+Nothing below shows in the live game: every surface checks `content.ranks.enabled`, which is false. The dev screens
+page shows them with `&ranks=1` (for example `/?dev=1&ranks=1#screens/profile/mid/1280x720`), which swaps the content
+for `ranksPreview(content)`.
+
+| Surface | What it shows |
+|---|---|
+| Profile | The 104 px avatar wears its rank badge; the rank's name under the title; a **Rank** card: badge, name, army, "7 of 40", the line, the bar with "10 wins to Lochagos" (or "Top rank"), the nine service frames (earned or locked with "Rank 11: Man-at-Arms"), **See all ranks** (the forty by army, yours marked, the wins each needs) and an info panel on what counts |
+| Result | A promotion is its own step before the progress bar: the badge stamps in (anticipation, squash and settle; a fade under Reduce motion), "Promoted", the name and line, its Dust (which joins the wallet moment); the first rank of an army says "Called up: Medieval army"; a frame rank shows the frame with **Wear it** or "Wearing it". The portrait wears the badge |
+| VS (ranked) | Both cards wear their badge and frame; the found player's come from its rank and frame, never an unreleased frame |
+| Home | The found card's avatar wears badge and frame; the 32 px profile avatar its frame only |
+| Customize › Frame | A **Service frames** row above the **Codex frames**: released frames only, locked ones name their rank, a frame a promotion granted wears NEW for that visit and leaves the NEW list |
+
+**Art.** `src/ui/components/avatar/rankArt.ts` holds stand-ins only: the nine frames as the Codex frames' ring in the
+army's material colour with a plain crest and seat, and the badges as the army's shape with 1-5 countable marks (the
+top rank an anchor with five stars). `RANK_ART_PLACEHOLDER` is true, every badge carries `data-placeholder="rank-art"`,
+and a test fails if the switch goes on or a service frame is released while it is true. RANKS-ART replaces this file in
+P3; the ids are design 6.8's.
+
+**Copy.** Every new string checked against `docs/copy-guide.md`: sentence case, buttons are verbs ("See all ranks",
+"Wear it"), no em dash, no exclamation mark (a promotion is not on the copy lint's list of peaks, so "Promoted" has
+none), "Daily Challenge" and "War Path" as the glossary spells them. The rank names and lines are the design's drafts
+(design 6.9's pass is RANKS-ART's or the lead's call); a test checks that no quick-chat line mentions a rank or rating.
+The known clash "Lieutenant" (a rank, and War Path's mini-boss role label) stays allow-listed for that pass.
+
+**Screenshots** (Playwright, 844x390 and 1280x720, `mid` and `maxed` saves): Profile, the All ranks list, Result with
+a promotion (with and without a frame), VS against a found player, Home's found card and Customize › Frame. Fixed after
+looking: the army headings in the list were taller rows (now their own line), the Hellas studs and Great War chevrons
+were too small to count, the badge on VS overlapped the name and the Player chip (it now sits on the frame's seat), the
+VS badge did not shrink with the phone layout's 96 px portraits (it is now 28% of the avatar's rendered width), and
+the frame strip showed reached frames as locked before the load fill had run.
+
+**Tests added:** `src/ui/screens/test/ranks.test.tsx` (13: the switch off shows nothing anywhere; the UI rank model
+equals meta's for every count; found players never show an unreleased frame; the placeholder gate; Profile's card, the
+list, the top rank; Result's step, Wear it and the portrait; VS; Customize's row, NEW and the lock; no rank word in
+quick chat), and in `profileArt.test.ts` the tone test now covers the nine service frames and every badge.
+
+**Checks before the P2 push:** `npm run typecheck` and `npm run lint` clean, the whole vitest suite green (443 files,
+9,801 tests, 2 skipped; the sim goldens and SIM_VERSION untouched), `npm run build` clean.
+
+## What remains
+
+- **P3 (RANKS-ART, branch `ranks-art`):** the final nine frames and the badges in place of `avatar/rankArt.ts`, then
+  `RANK_ART_PLACEHOLDER = false`; design 6.9's copy pass on the rank names and lines.
+- **Turning the ranks on** is one data change once the art is final: `content.ranks.enabled = true` and `released`
+  removed from the nine service frames (the placeholder test then allows it). Players who reach a rank before that get
+  its frame on their next load; their count has run since save v17.
+- **The rating** waits for queue item 58 (Addendum A.2); `tools/rating.ts` is the measure.

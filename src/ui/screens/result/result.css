@@ -930,3 +930,55 @@
   visibility: hidden;
   animation: none;
 }
+
+/* ---- Queue item 9: a promotion (behind the ranks switch) ---- */
+.result-rank__name {
+  color: var(--ui-gold-hi);
+  font: 400 18px / 1.05 var(--ui-font-display);
+  paint-order: stroke fill;
+  -webkit-text-stroke: 3px var(--ui-ink);
+}
+.result-rank__line {
+  color: var(--ui-text-2);
+  font: italic 500 12px / 1.25 var(--ui-font-text);
+}
+.result-rank__call {
+  color: var(--ui-text);
+  font-weight: 900;
+  font-size: 13px;
+}
+.result-rank__frame {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  animation: ui-enter 320ms var(--ui-ease-out) 420ms both;
+}
+.result-rank__frame-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.1;
+}
+.result-rank__frame-text small {
+  color: var(--ui-text-2);
+  font-size: 11px;
+  font-weight: 700;
+}
+.result-rank__frame-text b {
+  font-size: 13px;
+  font-weight: 900;
+}
+.result-rank__worn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ui-good, #7bd88f);
+  font-size: 12px;
+  font-weight: 900;
+}
+@media (prefers-reduced-motion: reduce) {
+  .result-rank__frame {
+    animation: none;
+  }
+}

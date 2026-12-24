@@ -757,3 +757,14 @@ spacing. `tools/rating.ts` stays as it is: it is the measure that fix is judged 
 - A service frame granted by promotion or by the fill joins `cosmetics.fresh` (its NEW pip), keyed by its plain id like
   the banners and titles in `cosmetics.owned`; `fresh.ts` ignores keys that are not collection items, so nothing else
   sees them.
+- The screens may not import meta (B2), so `ui/screens/model/ranks.ts` derives the rank from the content the same way;
+  `ui/screens/test/ranks.test.tsx` checks the two agree for every count.
+- Where the badge and frame show, with the switch on: Profile (the 104 px avatar with its badge, the rank's name under
+  the title, the Rank card), VS on a ranked match (both cards: badge and frame), the Result's portrait (badge), the
+  found card on Home (badge and frame) and Home's 32 px avatar (frame only, 6.1). On the Rank card and in Customize a
+  released service frame of a reached rank reads as earned, since the load fill grants it.
+- The Result stages a promotion as its own step before the progress bar (it is rarer than any bar), with the Dust, a
+  "Called up" line on the first rank of an army and, for a frame rank, the frame with **Wear it** (or "Wearing it").
+- The badge is sized as 28% of the avatar's rendered width (16 px at least), so it follows an avatar a screen's CSS
+  resizes. All rank art is a tagged placeholder (`avatar/rankArt.ts`, `data-placeholder="rank-art"`) until P3, and a
+  test fails if the switch goes on or a service frame is released before the art is final.
