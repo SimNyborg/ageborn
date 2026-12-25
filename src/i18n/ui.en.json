@@ -793,6 +793,7 @@
         "beats": "{a} beats {b}",
         "armor": "Armor shrugs off blows.",
         "pierce": "Spears and rockets pierce armor.",
+        "fuse": "Its charges stick to armor and blow.",
         "swarm": "Cheap and many.",
         "melee": "Melee cannot reach the sky.",
         "shootDown": "Shots bring fliers down.",

@@ -20,7 +20,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Button } from '../../components/Button';
 import { CardTile } from '../../components/CardTile';
 import { CLASS_NAME_KEY, ClassIcon } from '../../components/ClassIcon';
-import { cardKeywords, kwName } from '../../components/keyword';
+import { cardKeywords, kwName, parseKeywordKey } from '../../components/keyword';
 import { KeywordBadge } from '../../components/KeywordChip';
 import { Segmented } from '../../components/Controls';
 import { AGE_COLOR, AgeGlyph, CheckIcon, FilterIcon, RarityGem, StarIcon } from '../../components/icons';
@@ -330,8 +330,8 @@ export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined }
                     />
                     {keywords?.family ? (
                       <span class="dex-tile__kw" data-tag="" data-testid={`dex-tilekw-${e.id}`}>
-                        <KeywordBadge family={keywords.family} size={16} />
-                        {t(kwName(keywords.family))}
+                        <KeywordBadge family={keywords.family} variant={keywords.variant} size={16} />
+                        {t(kwName(keywords.family, keywords.variant))}
                       </span>
                     ) : null}
                     {e.owned ? null : (
@@ -398,22 +398,25 @@ export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined }
                   >
                     <span>{t('ui.dex.anyKeyword')}</span>
                   </button>
-                  {families.map((k) => (
-                    <button
-                      key={k}
-                      type="button"
-                      class={`dex-fchip${kw === k ? ' is-on' : ''}`}
-                      aria-pressed={kw === k}
-                      onClick={() => {
-                        sound?.('ui_toggle');
-                        setKw(kw === k ? 'all' : k);
-                      }}
-                      data-testid={`dex-kw-${k}`}
-                    >
-                      <KeywordBadge family={k} size={20} />
-                      <span>{t(kwName(k))}</span>
-                    </button>
-                  ))}
+                  {families.map((k) => {
+                    const chip = parseKeywordKey(k);
+                    return (
+                      <button
+                        key={k}
+                        type="button"
+                        class={`dex-fchip${kw === k ? ' is-on' : ''}`}
+                        aria-pressed={kw === k}
+                        onClick={() => {
+                          sound?.('ui_toggle');
+                          setKw(kw === k ? 'all' : k);
+                        }}
+                        data-testid={`dex-kw-${k}`}
+                      >
+                        <KeywordBadge family={chip.family} variant={chip.variant} size={20} />
+                        <span>{t(kwName(chip.family, chip.variant))}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </>
             ) : null}
