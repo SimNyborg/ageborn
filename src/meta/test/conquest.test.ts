@@ -90,7 +90,7 @@ describe('Conquest (A6.10)', () => {
     expect(M.ageCapsuleDue(r.save, fast, C, c)).toBe(false);
   });
 
-  it('milestones: 9 stars a Jade Capsule, 18 a Jade Capsule, 27 an Aeon Capsule and the title Conqueror', () => {
+  it('milestones: 9 stars a Silver Capsule, 18 a Silver Capsule (Jade until item 55 P1), 27 an Aeon Capsule and the title Conqueror', () => {
     let s = arena3();
     const c = new TestClock();
     for (const b of R.board) {
@@ -99,7 +99,7 @@ describe('Conquest (A6.10)', () => {
     }
     expect(s.conquest.milestonesClaimed).toEqual([9, 18, 27]);
     const kinds = s.capsules.pending.filter((p) => p.kind === 'conquest').map((p) => p.tier);
-    expect(kinds).toEqual(['jade', 'jade', 'aeon']);
+    expect(kinds).toEqual(['silver', 'silver', 'aeon']);
     expect(s.cosmetics.owned).toContain('conqueror');
     expect(s.cosmetics.owned).toContain('wardens_bane');
     const more = play(s, 'conquest', 'win', c, { conquestGeneral: 'warden', stats: { ownBaseHpBpAtEnd: 9000, durationMs: 200_000 } });

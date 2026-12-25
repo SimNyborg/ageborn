@@ -5150,6 +5150,49 @@ PLAN-3 section 6.2, K3a; DESIGN A18.17.18. Choices where the design left one (th
   the switch were turned off and on again, Conquest stars won while it was off would not be carried. Turning it on
   is meant to be final.
 
+- **P1, five capsule tiers (owner yes, 2026-12-25; audit 2 T-D1).** The ladder is Clay, Bronze, Silver, Gold and Aeon.
+  Jade and Platinum are retired: their tables stay in `capsules.tiers` (so a capsule rolled before keeps its
+  definition), outside `tierOrder`, the bag and the Supply odds, and `capsules.retired` names, for each, the live tier
+  a held capsule opens as (`holds`: Jade as Silver, Platinum as Gold) and the one a fixed reward or bag slot pays
+  (`grants`: Jade as Silver, Platinum as Aeon). The schema checks that the held tier's guarantees and stacks are met by
+  the old contents (no player loses a card) and that the granted tier is at least the held one and makes the old
+  tier's guarantees.
+- **P1, why Jade's rewards pay Silver, not Gold.** The first build paid Gold for every fixed Jade reward (eight road
+  nodes, Gates 3-6, the 9 and 18 Conqueror chests) so that no reward shrank. The economy sim showed the cost: about
+  14 more sure Legendaries over the road, and a Legendary's median time to max fell from 102 to 70 days (target
+  112 ± 20%), an Epic's from 59 to 53. Silver now makes Jade's promise (2 Rare and 2 Epic), so those rewards keep
+  what they promised with fewer copies and less Amber. Platinum's only fixed reward, Gate 8, pays Aeon.
+- **P1, the numbers.** Bag 60/80/52/7/1 (was 60/80/40/13/4/2/1); Silver 5 stacks, 12/6/2/1 copies, Rare, Rare, Epic,
+  Epic guaranteed, 25 Dust, 570 Amber; Gold's skin chance 45% (was 30%, it carries Platinum's sure skins); Supply odds
+  Bronze 78%, Silver 15%, Gold 6.5%, Aeon 0.5%. Per 200 bag capsules: copies -0.4% Common, -3.5% Rare, +2.1% Epic,
+  -0.5% Legendary; Dust -3.8%; skins -1.2%; guaranteed Legendaries 10 (was 11), which pity and the 1% stack roll
+  make up. 15.9 copies and 330.0 Amber per bag capsule (was 16.1 and 330.3). The economy sim's results are in the
+  report.
+- **P1, no save step.** The bag's save codes are frozen as `capsules.bagCodes` (the seven-tier order), so a bag in
+  progress reads the same; a Jade slot draws as Silver and a Platinum slot as Aeon (`bagSlotTier`), and the RNG use is
+  unchanged. `retireTiers` (`src/meta/capsules/retire.ts`) runs once on the first tick (flag `capsule.tiers5`, set on
+  new saves): it relabels held Jade and Platinum capsules and, under the Conquest fold, held Conquest Capsules as War
+  Path Capsules, and opens the ladder card (`notice.capsuleLadder`) only when it changed something for this save.
+  `openCapsule` applies the same relabel (`heldCapsule`), so a capsule that arrives later from an old backup still
+  opens on today's ladder. Pity counters are untouched.
+- **P1, fixed rewards in other packages' tables.** The Trophy Road, the Conquest milestones (P5's `generals.ts`) and
+  the arena gates name Jade or Platinum. Arenas' Gates 3-6 and 8 are edited in place (`arenas.ts`); the rest is
+  mapped once where the meta tables are put together (`withLiveRewardTiers` in `retiredTiers.ts`), so no other
+  package's file changes and the shipped tables name only live tiers (a test checks every road capsule).
+- **P1, the show.** `TIER_ORDER` has five tiers, so a climb from Clay to Gold is 3 strikes and Aeon has one summit
+  strike. The effects keep their seven-step staging rank (`STAGING_RANK` in `src/capsule/tiers.ts`), so Gold and Aeon
+  look and sound exactly as before; the drum icon has four rings and one summit gem. `src/capsule` and `icons.tsx`
+  belong to the capsule show and the UI kit; this package changed only the tier lists they read, no effect.
+- **P1, fewer kinds.** The kinds a player sees go from nine to seven: Conquest Capsules are War Path Capsules under the
+  fold, and the Supply Capsule shows only while an old allowance or one held capsule is left (design-7). Codex, Age
+  and Age Unlock stay: each is named by where it comes from, which is what T-D1 asked for, and folding them would
+  hide that.
+- **P1, the odds sheet stays honest.** It lists the five tiers and their bag counts, Supply odds and extras; a bag
+  from before says it finishes with its old mix and what a Jade or Platinum slot opens as (`campaign.odds.bagLegacy`);
+  the summit rule names only Aeon (`campaign.odds.summitRule`). The ladder card (`campaign.notice.tiers.*`) says what
+  changed in one line. The four `ui.*` strings these replace are listed for P4 in
+  `docs/requests/p4-campaign-retired-keys.md`.
+
 ## Item 12 prototype: Miracle skips the owner's loss XP (UPGRADES-12; behind `upgradePaths`; 2026-12-24)
 
 - **Miracle is the one place research touches XP** (the item 12 doc's rule 3.0.6 keeps research away from XP). A troop

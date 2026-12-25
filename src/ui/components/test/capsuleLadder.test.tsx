@@ -36,10 +36,11 @@ function pending(kind: PendingCapsule['kind'], tier: CapsuleTier, startTier: Cap
 }
 
 describe('the ladder the UI draws mirrors the content', () => {
-  it('has the content tier order and the summit above the 5th ring', () => {
+  it('has the content tier order and the summit above the 4th ring', () => {
     expect([...TIER_LADDER]).toEqual(caps.tierOrder);
     expect(caps.tierOrder.indexOf(caps.summitAbove)).toBe(DRUM_RINGS - 1);
-    expect(Object.keys(TIER_COLOR).sort()).toEqual([...caps.tierOrder].sort());
+    // Every tier has a colour, the retired Jade and Platinum included (item 55 P1).
+    expect(Object.keys(TIER_COLOR).sort()).toEqual(Object.keys(caps.tiers).sort());
   });
 
   it('keeps every new tier colour off the rarity colours (tier colours are fills, never rarity)', () => {
@@ -50,15 +51,14 @@ describe('the ladder the UI draws mirrors the content', () => {
     expect(TIER_COLOR.aeon).toBe('#5D3DFF');
   });
 
-  it('crests come from the Legendary guarantees: Gold 1, Platinum 2, Aeon 3, none below', () => {
-    expect(caps.tierOrder.map((t) => tierCrests(caps, t))).toEqual([0, 0, 0, 0, 1, 2, 3]);
+  it('crests come from the Legendary guarantees: Gold 1, Aeon 3, none below', () => {
+    expect(caps.tierOrder.map((t) => tierCrests(caps, t))).toEqual([0, 0, 0, 1, 3]);
   });
 
   it('lists the Legendary tiers of the bag from the top with their exact counts', () => {
     expect(legendaryBagTiers(caps)).toEqual([
       { tier: 'aeon', n: 1 },
-      { tier: 'platinum', n: 2 },
-      { tier: 'gold', n: 4 },
+      { tier: 'gold', n: 7 },
     ]);
   });
 });
@@ -66,7 +66,7 @@ describe('the ladder the UI draws mirrors the content', () => {
 describe('an unopened capsule shows only what is already true (A10, A15.1 red line 7)', () => {
   it('a climbing capsule shows its start tier and kind name, never its rolled tier or crests', () => {
     const win = pending('win', 'aeon', 'clay');
-    const supply = pending('daily', 'platinum', 'bronze');
+    const supply = pending('daily', 'gold', 'bronze');
     const meter = pending('meter', 'gold', 'clay');
     for (const c of [win, supply, meter]) {
       expect(climbsOnOpen(caps, c.kind)).toBe(true);
@@ -87,8 +87,8 @@ describe('an unopened capsule shows only what is already true (A10, A15.1 red li
   });
 
   it('orders by the visible tier, then oldest first; a hidden Aeon never jumps the queue', () => {
-    const list = [pending('win', 'aeon', 'clay', 1), pending('road', 'jade', 'jade', 3), pending('win', 'bronze', 'clay', 0), pending('daily', 'bronze', 'bronze', 2)];
-    expect(byVisibleTier(caps, list).map((c) => c.id)).toEqual(['road-jade-3', 'daily-bronze-2', 'win-bronze-0', 'win-aeon-1']);
+    const list = [pending('win', 'aeon', 'clay', 1), pending('road', 'silver', 'silver', 3), pending('win', 'bronze', 'clay', 0), pending('daily', 'bronze', 'bronze', 2)];
+    expect(byVisibleTier(caps, list).map((c) => c.id)).toEqual(['road-silver-3', 'daily-bronze-2', 'win-bronze-0', 'win-aeon-1']);
   });
 });
 
@@ -99,15 +99,13 @@ describe('CapsuleIcon (ui-plan 3.5)', () => {
     crests: el.querySelectorAll('.ui-capicon__crestmark').length,
   });
 
-  it('from 32 px lights rings 1-5 up to Gold, then 1-2 summit gems; crests only when asked', () => {
+  it('from 32 px lights rings 1-4 up to Gold, then a summit gem; crests only when asked', () => {
     const expected = [
       [1, 0],
       [2, 0],
       [3, 0],
       [4, 0],
-      [5, 0],
-      [5, 1],
-      [5, 2],
+      [4, 1],
     ];
     caps.tierOrder.forEach((tier, i) => {
       const el = show(<CapsuleIcon tier={tier} size={48} />);
@@ -118,10 +116,10 @@ describe('CapsuleIcon (ui-plan 3.5)', () => {
   });
 
   it('below 32 px is a flat silhouette with a "★n" badge for crests', () => {
-    const el = show(<CapsuleIcon tier="platinum" size={18} crests={2} />);
+    const el = show(<CapsuleIcon tier="aeon" size={18} crests={3} />);
     expect(parts(el)).toEqual({ rings: 0, summit: 0, crests: 0 });
-    expect(text(el.querySelector('.ui-capicon__crest')!)).toBe('★2');
-    expect(show(<CapsuleIcon tier="jade" size={18} />).querySelector('.ui-capicon__crest')).toBeNull();
+    expect(text(el.querySelector('.ui-capicon__crest')!)).toBe('★3');
+    expect(show(<CapsuleIcon tier="silver" size={18} />).querySelector('.ui-capicon__crest')).toBeNull();
   });
 });
 
@@ -130,9 +128,11 @@ describe('the odds sheet for the longer ladder', () => {
     const m = oddsModel(content.capsules, content.rarities, midGameSave(content), true, content.cosmetics.collections);
     expect(m.bagSize).toBe(200);
     expect(m.bag.map((r) => r.tier)).toEqual(caps.tierOrder);
-    expect(m.legendaryBag.map((x) => `${x.n} ${x.tier}`)).toEqual(['1 aeon', '2 platinum', '4 gold']);
-    expect(m.tiers.map((r) => r.crests)).toEqual([0, 0, 0, 0, 1, 2, 3]);
-    expect(m.dailyBp.map((d) => d.tier)).toEqual(['bronze', 'silver', 'jade', 'gold', 'platinum', 'aeon']);
+    expect(m.legendaryBag.map((x) => `${x.n} ${x.tier}`)).toEqual(['1 aeon', '7 gold']);
+    expect(m.tiers.map((r) => r.crests)).toEqual([0, 0, 0, 1, 3]);
+    // Item 55 P1: every tier a capsule can open as is listed, and only those (Jade and Platinum are retired).
+    expect(m.tiers.map((r) => r.tier)).toEqual(['clay', 'bronze', 'silver', 'gold', 'aeon']);
+    expect(m.dailyBp.map((d) => d.tier)).toEqual(['bronze', 'silver', 'gold', 'aeon']);
     expect(m.legacyBag).toBe(false);
     expect(m.notice).toBe(false);
   });
@@ -169,39 +169,53 @@ describe('the odds sheet for the longer ladder', () => {
     expect(text(el.querySelector('[data-testid="odds-bag-legacy"]')!)).toContain('finishes with its old mix');
   });
 
+  it('says so while a 200 bag from before the five tiers still holds a Jade or Platinum slot (item 55 P1)', () => {
+    const s = midGameSave(content);
+    const old = { ...s, capsules: { ...s.capsules, bag: [0, 2, 3, 5], bagSize: 200 } };
+    const m = oddsModel(content.capsules, content.rarities, old, true);
+    expect(m.legacyBag).toBe(true);
+    expect(m.bag.map((r) => [r.tier, r.leftInBag])).toEqual([['clay', 1], ['bronze', 0], ['silver', 2], ['gold', 0], ['aeon', 1]]);
+    const el = show(<OddsSheet model={m} />);
+    expect(text(el.querySelector('[data-testid="odds-bag-legacy"]')!)).toBe(
+      "Your current bag was filled before today's five tiers, so it finishes with its old mix. A Jade left in it opens as Silver, a Platinum as Aeon.",
+    );
+  });
+
   it('shows the list bag line, the reveal note, crests, sure skins and the ladder rules; tier names are plain text', () => {
     const el = show(<OddsSheet model={oddsModel(content.capsules, content.rarities, midGameSave(content), true, content.cosmetics.collections)} />);
-    expect(text(el.querySelector('[data-testid="odds-aeon-line"]')!)).toBe('Exactly 1 Aeon, 2 Platinum, and 4 Gold in every 200 Sundial Capsules.');
+    expect(text(el.querySelector('[data-testid="odds-aeon-line"]')!)).toBe('Exactly 1 Aeon and 7 Gold in every 200 Sundial Capsules.');
     expect(text(el.querySelector('[data-testid="odds-reveal-note"]')!)).toBe('Sundial and Supply Capsules show their tier when you open them.');
-    expect(text(el.querySelector('[data-testid="odds-bag-platinum"]')!)).toContain('★2');
-    expect(text(el.querySelector('[data-testid="odds-bag-jade"]')!)).not.toContain('★');
-    const plat = text(el.querySelector('[data-testid="odds-extras-platinum"]')!);
-    expect(plat).toContain('at least 2 Legendary');
-    expect(plat).toContain('Second Legendary: 1 copy.');
-    expect(plat).toContain('A skin, Rare or better: Rare 78%, Epic 18%, and Legendary 4%.');
+    expect(text(el.querySelector('[data-testid="odds-bag-gold"]')!)).toContain('★1');
+    expect(text(el.querySelector('[data-testid="odds-bag-silver"]')!)).not.toContain('★');
+    // Item 55 P1: no row for a retired tier
+    expect(el.querySelector('[data-testid="odds-bag-jade"]')).toBeNull();
+    expect(el.querySelector('[data-testid="odds-bag-platinum"]')).toBeNull();
+    expect(text(el.querySelector('[data-testid="odds-extras-silver"]')!)).toContain('at least 2 Rare and 2 Epic');
     const aeon = text(el.querySelector('[data-testid="odds-extras-aeon"]')!);
     expect(aeon).toContain('Second and third Legendary: 1 copy each.');
     // The exact split the roll uses (A6.4 step 7, A15.3): the Wardrobe weights from Epic up, 1800 : 400.
     expect(aeon).toContain('A skin, Epic or better: Epic 81.82% and Legendary 18.18%.');
-    expect(text(el.querySelector('[data-testid="odds-extras-gold"]')!)).toContain('30% chance of a skin: Rare 78%, Epic 18%, and Legendary 4%.');
-    expect(text(el.querySelector('[data-testid="odds-extras-jade"]')!)).not.toContain('Legendary');
+    expect(text(el.querySelector('[data-testid="odds-extras-gold"]')!)).toContain('45% chance of a skin: Rare 78%, Epic 18%, and Legendary 4%.');
+    expect(text(el.querySelector('[data-testid="odds-extras-silver"]')!)).not.toContain('Legendary');
     const rules = text(el.querySelector('[data-testid="odds-ladder-rules"]')!);
     expect(rules).toContain('Each Legendary crest');
-    expect(rules).toContain('summit strikes');
+    expect(rules).toContain('summit strike');
     expect(rules).toContain('furthest from maxing');
     expect(rules).toContain('waiting in an unopened capsule or already in this capsule');
-    expect(text(el.querySelector('[data-testid="odds-supply-aeon"]')!)).toContain('0.15%');
+    expect(text(el.querySelector('[data-testid="odds-supply-aeon"]')!)).toContain('0.5%');
     // Tier colours are fills only (ui-plan 3.2): no text is painted in a tier colour.
     const painted = el.querySelectorAll('[style]').filter((x) => /(^|;)\s*color:/i.test(x.getAttribute('style') ?? ''));
     expect(painted).toEqual([]);
   });
 
   it('the notice card names the change, adds the legacy line only when a skill Aeon was granted, and closes', () => {
-    const tiers = caps.tierOrder.map((tier) => ({ tier, crests: tierCrests(caps, tier) })).filter((x) => x.crests > 0);
+    const tiers = caps.tierOrder.map((tier) => ({ tier, crests: tierCrests(caps, tier) }));
     let closed = 0;
     let el = show(<LadderNotice tiers={tiers} onClose={() => (closed += 1)} />);
-    expect(text(el.querySelector('#cap-notice-title')!)).toBe('Two new capsule tiers');
-    expect(text(el)).toContain('your unopened Aeon Capsules became Gold, with 100 Dust more.');
+    // Item 55 P1: the card now says what the five-tier ladder changed for this save, in one line.
+    expect(text(el.querySelector('#cap-notice-title')!)).toBe('Five capsule tiers');
+    expect(text(el)).toContain('Jade and Platinum are retired. Unopened ones open as Silver and Gold with every card.');
+    expect(el.querySelectorAll('svg').length).toBeGreaterThanOrEqual(5);
     expect(el.querySelector('[data-testid="capsule-ladder-legacy"]')).toBeNull();
     act(() => (el.querySelector('[data-testid="capsule-ladder-notice-close"]') as FakeElement).click());
     expect(closed).toBe(1);

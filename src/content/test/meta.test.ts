@@ -44,18 +44,22 @@ describe('Time Capsules (A6.4)', () => {
     // re-tune (owner feedback 2026-10-07) cut this table's Amber ×0.8 (was 105 / 210 / 530 / 1,400 / 2,640 / 2,800 / 3,600).
     expect(row('clay')).toEqual([2, 4, 1, 1, 1, 85]);
     expect(row('bronze')).toEqual([3, 5, 2, 2, 1, 170]);
-    expect(row('silver')).toEqual([4, 10, 5, 2, 1, 425]);
+    // Item 55 P1: Silver takes the retired Jade's place in the bag (was 4, 10, 5, 2, 1, 425)
+    expect(row('silver')).toEqual([5, 12, 6, 2, 1, 570]);
     expect(row('jade')).toEqual([5, 24, 10, 5, 2, 1120]);
     // The 2026-09-29 ladder: Gold is the old Aeon (+100 Dust), then Platinum and the new Aeon
     expect(row('gold')).toEqual([6, 26, 10, 5, 2, 2110]);
     expect(row('platinum')).toEqual([7, 26, 12, 5, 2, 2240]);
     expect(row('aeon')).toEqual([8, 40, 14, 6, 2, 2880]);
-    expect(capsules.tierOrder).toEqual(['clay', 'bronze', 'silver', 'jade', 'gold', 'platinum', 'aeon']);
+    // Item 55 P1: five tiers; Jade and Platinum are retired, their tables kept for the capsules saves hold
+    expect(capsules.tierOrder).toEqual(['clay', 'bronze', 'silver', 'gold', 'aeon']);
+    expect(capsules.retired).toEqual({ jade: { holds: 'silver', grants: 'silver' }, platinum: { holds: 'gold', grants: 'aeon' } });
+    expect(capsules.bagCodes).toEqual(['clay', 'bronze', 'silver', 'jade', 'gold', 'platinum', 'aeon']);
     expect(capsules.tiers.bronze.guaranteed).toEqual(['rare']);
-    expect(capsules.tiers.silver.guaranteed).toEqual(['rare', 'rare', 'epic']);
+    expect(capsules.tiers.silver).toMatchObject({ guaranteed: ['rare', 'rare', 'epic', 'epic'], bonusDust: 25 });
     expect(capsules.tiers.jade).toMatchObject({ guaranteed: ['rare', 'rare', 'epic', 'epic'], rareToLegendaryBp: 0, bonusDust: 100 });
     expect(capsules.tiers.gold).toMatchObject({
-      guaranteed: ['legendary', 'epic', 'epic'], legendaryUnownedFirst: true, skinChanceBp: 3000, skinMinRarity: 'rare', bonusDust: 100,
+      guaranteed: ['legendary', 'epic', 'epic'], legendaryUnownedFirst: true, skinChanceBp: 4500, skinMinRarity: 'rare', bonusDust: 100,
       extraLegendaryCopies: 2, exclusiveItems: false,
     });
     expect(capsules.tiers.platinum).toMatchObject({
@@ -113,15 +117,16 @@ describe('Time Capsules (A6.4)', () => {
       expect(tenths, t).toBe(Math.round(capsules.tiers[t].expectedCopiesCenti / 10));
     }
     expect(capsules.tiers.clay.expectedCopiesCenti).toBe(630);
+    expect(capsules.tiers.silver.expectedCopiesCenti).toBe(2610);
     expect(capsules.tiers.jade.expectedCopiesCenti).toBe(4980);
     expect(capsules.tiers.gold.expectedCopiesCenti).toBe(7560);
     expect(capsules.tiers.platinum.expectedCopiesCenti).toBe(7790);
     expect(capsules.tiers.aeon.expectedCopiesCenti).toBe(8640);
   });
 
-  it('averages 16.1 copies and 330.3 Amber per bag capsule (A6.4, A6.9; 411.3 Amber before 2026-10-07)', () => {
+  it('averages 15.9 copies and 330.0 Amber per bag capsule (A6.4, A6.9; item 55 P1: 16.1 and 330.3 on seven tiers)', () => {
     const bag = capsules.bag;
-    expect(bag).toEqual({ clay: 60, bronze: 80, silver: 40, jade: 13, gold: 4, platinum: 2, aeon: 1 });
+    expect(bag).toEqual({ clay: 60, bronze: 80, silver: 52, jade: 0, gold: 7, platinum: 0, aeon: 1 });
     const size = capsules.tierOrder.reduce((n, t) => n + bag[t], 0);
     expect(size).toBe(200);
     let copies = 0;
@@ -130,8 +135,8 @@ describe('Time Capsules (A6.4)', () => {
       copies += bag[t] * expectedCopies(t);
       amber += bag[t] * capsules.tiers[t].amber;
     }
-    expect(Math.round(copies / size / 1000)).toBe(161);
-    expect(amber / size).toBe(330.3);
+    expect(Math.round(copies / size / 1000)).toBe(159);
+    expect(amber / size).toBe(329.95);
   });
 
   it('has the all-ages table from Arena 3 (A6.4, content re-tune 2026-10-04)', () => {
@@ -143,29 +148,32 @@ describe('Time Capsules (A6.4)', () => {
       // Amber ×0.65 since the 2026-10-07 re-tune (was 181 / 363 / 916 / 2,419 / 4,562 / 4,838 / 6,221)
       ['clay', 3, 6, 2, 2, 2, 120],
       ['bronze', 4, 7, 5, 5, 2, 235],
-      ['silver', 5, 13, 12, 5, 2, 595],
-      ['jade', 6, 32, 23, 12, 4, 1570],
+      // Item 55 P1 (was 5, 13, 12, 5, 2, 595)
+      ['silver', 6, 17, 15, 5, 2, 800],
       ['gold', 7, 34, 23, 12, 4, 2965],
-      ['platinum', 8, 34, 28, 12, 4, 3145],
       ['aeon', 9, 53, 32, 14, 4, 4045],
     ]);
+    // The retired tiers keep their rows for the capsules saves still hold.
+    expect(w.tiers.jade).toMatchObject({ stacks: 6, amber: 1570 });
+    expect(w.tiers.platinum).toMatchObject({ stacks: 8, amber: 3145 });
     for (const t of capsules.tierOrder) {
       // One more stack than the base tier on every rung; its Expected copies column in tenths.
       expect(w.tiers[t].stacks, t).toBe(capsules.tiers[t].stacks + 1);
       expect(Math.round(expectedCopies(t, true) / 1000), t).toBe(Math.round(w.tiers[t].expectedCopiesCenti / 10));
     }
-    // 38.5 copies and 462.0 Amber per bag capsule before pity (16.1 and 330.3 on the base table; 710.7 and
-    // 411.3 Amber before the 2026-10-07 re-tune).
+    // 38.8 copies and 462.0 Amber per bag capsule before pity (15.9 and 330.0 on the base table; 38.5 and
+    // 462.0 on seven tiers before item 55 P1; 710.7 and 411.3 Amber before the 2026-10-07 re-tune).
     const size = capsules.tierOrder.reduce((n, t) => n + capsules.bag[t], 0);
     const copies = capsules.tierOrder.reduce((n, t) => n + capsules.bag[t] * expectedCopies(t, true), 0);
     const amber = capsules.tierOrder.reduce((n, t) => n + capsules.bag[t] * w.tiers[t].amber, 0);
-    expect(Math.round(copies / size / 1000)).toBe(385);
-    expect(amber / size).toBeCloseTo(462.025, 3);
+    expect(Math.round(copies / size / 1000)).toBe(388);
+    expect(amber / size).toBeCloseTo(462.0, 3);
   });
 
   it('has the odds, pity, charges and script', () => {
     expect(capsules.stackRollBp).toEqual({ common: 7200, rare: 2200, epic: 500, legendary: 100 });
-    expect(capsules.dailyOddsBp).toEqual({ clay: 0, bronze: 7800, silver: 1500, jade: 500, gold: 150, platinum: 35, aeon: 15 });
+    // Item 55 P1: Jade's 5% and Platinum's 0.35% go to Gold and Aeon, the tiers their rewards became
+    expect(capsules.dailyOddsBp).toEqual({ clay: 0, bronze: 7800, silver: 1500, jade: 0, gold: 650, platinum: 0, aeon: 50 });
     expect(Object.values(capsules.dailyOddsBp).reduce((a, b) => a + b, 0)).toBe(10000);
     expect(capsules.pity).toEqual({
       epicEvery: 10, legendaryFreeUntil: 25, legendaryStepBp: 500, legendaryGuaranteeAt: 40, newCardEvery: 5,
@@ -251,9 +259,11 @@ describe('Arenas and ladder (A6.3, A6.8)', () => {
     expect(a3?.gateRewards).toContainEqual(CONQUEST_FOLD_LIVE ? { kind: 'biggerCapsules' } : { kind: 'conquestUnlock' });
     for (const a of arenas.list.slice(2)) expect(a.dropAges, a.id).toEqual(AGE_ORDER);
     expect(arenas.list[7]?.gateRewards).toContainEqual({ kind: 'skin', skin: 'crystal_spire' });
-    // The 2026-09-29 ladder: Gate 7 gives Gold (the old Aeon), Gate 8 Platinum
+    // The 2026-09-29 ladder: Gate 7 gives Gold (the old Aeon), Gate 8 Platinum; item 55 P1 retired Platinum
+    // (an Aeon now) and Jade (Gates 3-6 give Gold)
     expect(arenas.list[6]?.gateRewards).toContainEqual({ kind: 'capsule', tier: 'gold' });
-    expect(arenas.list[7]?.gateRewards).toContainEqual({ kind: 'capsule', tier: 'platinum' });
+    expect(arenas.list[7]?.gateRewards).toContainEqual({ kind: 'capsule', tier: 'aeon' });
+    for (const a of arenas.list.slice(2, 6)) expect(a.gateRewards, a.id).toContainEqual({ kind: 'capsule', tier: 'silver' });
     expect(arenas.list[7]?.wardenChanceBp).toBe(2000);
   });
 
@@ -311,7 +321,9 @@ describe('Trophy Road (A6.3)', () => {
     expect(at(600)).toEqual([{ kind: 'amber', amount: 220 }, { kind: 'dust', amount: 100 }, { kind: 'power', card: 'hunt_cry' }]);
     expect(at(650)).toEqual([{ kind: 'capsule', tier: 'silver' }, { kind: 'amber', amount: 230 }, { kind: 'power', card: 'hunters_spear' }]);
     expect(at(1000)).toEqual([{ kind: 'wardrobe' }]);
-    expect(at(1500)).toEqual([{ kind: 'capsule', tier: 'jade' }]);
+    // Item 55 P1: the road's Jade nodes give Gold (the raw table still names Jade; `retiredTiers.ts` maps it)
+    expect(at(1500)).toEqual([{ kind: 'capsule', tier: 'silver' }]);
+    for (const n of trophyRoad.nodes) for (const r of n.rewards) if (r.kind === 'capsule') expect(capsules.tierOrder, `${n.trophies}`).toContain(r.tier);
     expect(at(1600)).toEqual([{ kind: 'dust', amount: 400 }, { kind: 'power', card: 'sniper_team' }]);
     expect(at(3400)).toEqual([{ kind: 'gate', arena: 8 }]);
     expect(at(4000)).toEqual([{ kind: 'capsule', tier: 'aeon' }]);
@@ -374,8 +386,9 @@ describe('Generals and Conquest (A7.4, A6.10)', () => {
     expect(generals.conquest.stars[1]?.condition).toEqual({ kind: 'winBaseAbove', bp: 5000 });
     expect(generals.conquest.stars[2]?.condition).toEqual({ kind: 'winBefore', ms: 345000 });
     expect(generals.conquest.milestones).toEqual([
-      { stars: 9, capsule: 'jade', title: null },
-      { stars: 18, capsule: 'jade', title: null },
+      // Item 55 P1: Jade chests are Gold now
+      { stars: 9, capsule: 'silver', title: null },
+      { stars: 18, capsule: 'silver', title: null },
       { stars: 27, capsule: 'aeon', title: 'conqueror' },
     ]);
   });
