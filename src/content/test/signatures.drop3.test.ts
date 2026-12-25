@@ -2,15 +2,12 @@
  * Signature drop 3, part one (DESIGN A18.17.18, docs/signatures/PLAN-3.md 6.4, milestone C3a): Modern on top of drops 1
  * and 2. The Future and Cosmic stay live and unsigned until C3b. The rows follow the roster, every key the drop names
  * exists, card texts that spell numbers match the data, the reworded shared rules hold for every card that uses them,
- * and nothing outside the drop moves: not the live content, not drop 1's or drop 2's, not a match played on them.
+ * and nothing outside the drop moves: not the live content, not drop 1's or drop 2's.
  */
 import { describe, expect, it } from 'vitest';
 import type { AbilityDef, UnitDef } from '@/contracts/content';
 import { flattenStrings } from '@/i18n';
 import strings from '@/i18n/content.en.json';
-import { simCtx } from '@/sim/debug';
-import { hashState } from '@/sim/hashState';
-import { matchConfig, runMatch, scriptedPlayer, sideConfig, STRATEGIES } from '@/sim/test/helpers';
 import { compileContent } from '../compile';
 import { applySignatures, contentFor, counterFileFor, kwVariantNameKey, kwVariantRuleKey, signatureStringKeys } from '../drops';
 import { baseMetaTables, content } from '../index';
@@ -267,6 +264,28 @@ describe('the drop-3 strings (A18.17.9, A18.17.18)', () => {
     expect(d('commando')).toContain(a0('commando')?.vsBaseDamage === 2 * (a0('commando')?.damage ?? 0) ? 'deals double' : '(base hit changed)');
     expect(d('tankette')).toContain(ability('tankette', 'firstHitBonus').multBp === 20000 ? 'first shell deals double' : '(bonus changed)');
   });
+
+  it('spells out the counts and multipliers in the other drop-3 lines', () => {
+    const WORD: Record<number, string> = { 2: 'two', 3: 'three' };
+    const MULT: Record<number, string> = { 20000: 'double', 30000: 'triple' };
+    const mod = (id: string, vs: string): number | undefined => a0(id)?.mods?.find((m) => m.vs === vs)?.bp;
+    const hulls = (id: string): string => (mod(id, 'armored') === mod(id, 'mech') ? MULT[mod(id, 'armored') ?? 0] ?? '(mod changed)' : '(mods differ)');
+    expect(d('sticky_bomber')).toContain(`${hulls('sticky_bomber')} damage to armored and mech targets`);
+    expect(d('sticky_bomber')).toContain(c.economy.areaSecondaryBp === 5000 ? 'half to troops beside it' : '(area share changed)');
+    const squad = WORD[unit('smg_squad').squad?.count ?? 0] ?? '(squad changed)';
+    expect(s('card.smg_squad.strong')).toContain(`${squad} bodies`);
+    expect(s('card.smg_squad.weak')).toContain(`all ${squad}`);
+    expect(s('card.combat_medic.strong')).toContain(`${WORD[ability('combat_medic', 'heal').targets ?? 0] ?? '(targets changed)'} soldiers`);
+    expect(s('card.bulldog_sergeant.strong')).toContain(ability('bulldog_sergeant', 'frenzy').belowHpBp === 5000 ? 'past half' : '(threshold changed)');
+    expect(hulls('sticky_bomber')).toBe(hulls('bazooka_trooper'));
+    expect(s('card.tankette.weak')).toContain(`${hulls('bazooka_trooper')} damage`);
+    expect(s('card.tankette.weak')).toContain(`${MULT[ability('tankette', 'firstHitBonus').multBp] ?? '(bonus changed)'} shell`);
+    expect(s('card.trench_raider.strong')).toContain(`${WORD[a0('trench_raider')?.cleave?.count ?? 0] ?? '(count changed)'} deep`);
+    const riders = ability('sky_fortress', 'riders');
+    const n = WORD[riders.count] ?? '(riders changed)';
+    expect(d('sky_fortress')).toContain(`${n} gunners`);
+    expect(d('sky_fortress')).toContain(riders.onDeathSpawn === 'rifleman' ? `bail out as ${n} Riflemen` : '(bail-out changed)');
+  });
 });
 
 describe('the reworded shared rules hold for every card that uses them (A18.17.18)', () => {
@@ -316,31 +335,17 @@ describe('the reworded shared rules hold for every card that uses them (A18.17.1
 });
 
 describe('drop 3 moves neither the live content nor drops 1 and 2 (A18.17.13, PLAN-3)', () => {
-  /** Hashes at origin/main-ipy06f f40ed382 (G3a and F2 round 2 merged), before drop 3 (scripted full-format matches, balanced against rush). */
-  const PINS: Record<number, { hash: string; matches: [number, number, number][] }> = {
-    0: { hash: '7261ed9b', matches: [[11, 12000, 1588339755], [12, 8193, 613357037]] },
-    1: { hash: 'd20a3fe7', matches: [[11, 12000, 3210052169], [12, 10191, 478376379]] },
-    2: { hash: '05253a87', matches: [[11, 12000, 416596347], [12, 10211, 3384959889]] },
-  };
+  /**
+   * Content hashes at origin/main-ipy06f f40ed382 (G3a and F2 round 2 merged), before drop 3. Equal content hashes mean
+   * equal play, since drop 3 changes no sim code. When F2 changes a drop-1 or drop-2 number, or drop 1 switches on, the
+   * orchestrator re-pins these at that merge (F2 cannot edit this file); a change here from anything else is a bug.
+   */
+  const PINS: Record<number, string> = { 0: '7261ed9b', 1: 'd20a3fe7', 2: '05253a87' };
 
   it('keeps the live, drop-1 and drop-2 content hashes', () => {
-    expect(content.hash).toBe(PINS[0]?.hash);
-    for (const n of [1, 2]) expect(contentFor({ signatures: n }).hash, `drop ${n}`).toBe(PINS[n]?.hash);
+    expect(content.hash).toBe(PINS[0]);
+    for (const n of [1, 2]) expect(contentFor({ signatures: n }).hash, `drop ${n}`).toBe(PINS[n]);
   });
-
-  it('plays a live and a drop-2 match hash-identical to before drop 3', () => {
-    for (const n of [0, 2]) {
-      const k = contentFor({ signatures: n });
-      for (const [seed, ticks, hash] of PINS[n]?.matches ?? []) {
-        const r = runMatch(
-          matchConfig({ seed, format: 'full', content: k, sides: [sideConfig(k), sideConfig(k, { label: 'AI Test', isBot: true })] }),
-          [scriptedPlayer(k, 0, seed, STRATEGIES.balanced!), scriptedPlayer(k, 1, seed + 1, STRATEGIES.rush!)],
-          { maxTicks: 12000 },
-        );
-        expect([r.ticks, hashState(simCtx(r.sim).s)], `drop ${n} seed ${seed}`).toEqual([ticks, hash]);
-      }
-    }
-  }, 120000);
 
   it('compiles drop 3 as drops 1 and 2 plus Modern, validated, on drop 2\'s matrix until X3', () => {
     expect(validateContent(c)).toEqual([]);

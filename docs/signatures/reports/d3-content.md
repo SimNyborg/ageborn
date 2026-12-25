@@ -64,3 +64,19 @@ rule.
 2. The Tankette's Momentum `idleResetMs` is 2,000, not 0 (the schema refuses 0). Fine?
 3. `kw.flying.carpet.name` reads "Flying", with no rule key. Is a chip key for Flying's variant what the UI wants?
 4. Who runs the pose split for drop 3 (the request above), and should C3a merge with it in one step?
+
+## Round 1 (REVIEW-D3S FIX)
+
+- **Numbers no test read:** a new test, "spells out the counts and multipliers in the other drop-3 lines", ties each to
+  the data: the Sticky Bomber's "triple" (armored and mech mods 30,000) and "half to troops beside it"
+  (`economy.areaSecondaryBp` 5,000); the SMG Squad's "three bodies" and "all three" (squad count); the Combat Medic's
+  "two soldiers" (heal targets); the Bulldog Sergeant's "past half" (frenzy `belowHpBp`); the Tankette's Weak "triple
+  damage" (the Bazooka's and Sticky's mods, which must agree) and "double shell" (`multBp`); the Trench Raider's "two
+  deep" (cleave count); the Sky Fortress's "two gunners" and "bail out as two Riflemen" (riders count and spawn).
+- **Pins:** the four match pins are gone (no sim code changes here, so equal content hashes mean equal play). The test
+  header now says the orchestrator re-pins the drop-1 and drop-2 hashes at the merge when F2 changes a number or drop 1
+  switches on.
+- **Pose request:** `docs/requests/sig3-content-pose-drops.md` now holds the reviewer's checked recipe, says the
+  orchestrator runs it with C3a's merge, and carries the note for MOTION-LIB.
+- The drop-1 test hunk stays for the orchestrator to accept with the merge (noted; next time it goes as a request).
+- Questions 1-3 are D3-LEAD's; question 4 is answered (the orchestrator runs the recipe).

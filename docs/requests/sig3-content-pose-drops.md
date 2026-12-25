@@ -20,9 +20,22 @@ the pose table from the drops, so Modern's 20 units now belong to drop 3, and th
   - `modern/tankette@tin_tankette.sig.x.json` and `.hd.json` (`charge`)
 
 `art/blender/split_pose_sheets.py` files them without a render, but it imports `bpy` through `ageborn_art.pipeline`, so
-it needs the Blender venv; this container has none, and the files are not CONTENT-3's.
+it needs the Blender venv (`.venv-blender`, bpy 5.0.1, which this container lacks); the files are not CONTENT-3's.
+
+## Recipe (checked by REVIEW-D3S on a combined tree, round 1)
+
+1. `UPDATE_POSE_DROPS=1 npx vitest run tests/integrity/poseDrops.test.ts` (20 rows)
+2. `.venv-blender/bin/python art/blender/split_pose_sheets.py modern/ghillie_sniper modern/sandbag_carrier modern/tankette modern/tankette@tin_tankette`
+   (16 `.sig.x` files become `.sig3.x`, the 1x and hd sheets with their images; 24 files written or removed)
+3. `node art/blender/gen_unit_manifest.mjs`
+4. `UPDATE_SHEET_PIXELS=1 npx vitest run src/visuals/test/unitSheetPixels.test.ts`
+
+After that, poseDrops, poseClips, unitSheetPixels and the integrity and visuals suites pass.
 
 ## Asked
 
-Regenerate the table, run the split tool and the generators it names, and merge that beside C3a (or tell the lead
-which commit to merge it with). Nothing in the content needs to change for it.
+The orchestrator runs the recipe and commits it together with C3a's merge (round 1 feedback). Nothing in the content
+needs to change for it.
+
+**For MOTION-LIB:** the Tankette and the Sandbag Carrier are its starter and Common. From C3a on, its next render of
+them must file their drop-only poses (`charge`, `shield_lock`) as `.sig3.x`, not `.sig.x`.
