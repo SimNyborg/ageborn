@@ -349,3 +349,234 @@ drop 1's switch-on (R4); M19 (golden 19) is the lead's, also after R4.
   | `line_ball`, Short | 50.5% [45.6, 55.4] | 17.8% [14.3, 21.8] | **a drop-1 matter over the 45% ceiling.** It goes to the owner with the held balls (`docs/signatures/reports/f1-sim.md`, "The held balls: facts for the owner's decision"); its ablation is in that report |
   | `cover_ball`, Short from Medieval | 67.5% [62.8, 71.9] | 71.5% [66.9, 75.7] on the live rules | **a live exploit drop 1 does not cause** (G5's +2 reading passes). SIG-AI's shield-ball answer does not reach the Medieval start: a live AI job, not a drop blocker |
   | `raider_rush`, Short from Medieval | AI-2: 35.0% (n = 40) | | drop 2's content moves it (52.5% on drop 2, the same with AI-2's rules off): **T2's** |
+
+## 8. Fix round F2 (2026-12-25): what drop 2's release-size run 1 says, and the fixes
+
+GATES' first release-size table for drop 2 (`main-ipy06f` 8e45d24, drop 2 against drop 1; the summary is
+`docs/signatures/reports/gates.md`, "Drop 2's release-size table, run 1", and the whole table is
+`reports/d2rel1/reports/sig2-release/gates.md`) passes G9, SIG and LEG and fails the rest:
+- **G1:** 6 of 16 rows pass.
+- **G1P:** 1 of 3 probes passes, and three changed baseline cards have no probe.
+- **G5:** 12 rows fail. **G6:** 13 rows fail. **G7:** 7 rows fail. **G8:** 2 rows fail.
+- **G2-G4:** read drop 1's matrix, so they are not drop 2's yet. Three kinds went unjudged: Spotting, Overrun's
+  answers and Focus against a summoner.
+
+F2 is T2's first round. It is planned like F1 (PLAN.md section 10): the lead takes the sim, the AI and the numbers;
+F2-CONTENT takes the content text and the renames; F2-GATES fixes its tools and runs the re-check. Drop 2's switch-on
+(R2) still waits for drop 1's (R4).
+
+### 8.1 The lead's decisions
+
+1. **X2 now, on drop 1's F1e numbers.** This replaces section 4 for the matrix only.
+   - `generated/counters.sig2.json` is generated from `main-ipy06f` 4b84628 or later (drop 1's F1e tree). The lead
+     regenerates it with every tuning commit: since F1e, every lever is read on its own regenerated matrix (a stale
+     matrix misread the Hunting Wolves by 34 points).
+   - If drop 1's release run 3 moves a drop-1 number, the matrix is regenerated once more and the rows that move are
+     re-read.
+   - Golden 19 (M19) still waits for R4.
+2. **Run 1 is re-read before any lever is judged.** Drop 2 inherits F1e's two-pass de-phase and its seeded coins,
+   which moved drop 1's rows by several points. Round 1 re-reads every G1, G1P and G6 row on the F1e tree with X2's
+   matrix. The levers in item 4 are first candidates, not results.
+3. **G1's probes, by hand (`G1_PROBES[2]`).** The tool's three picks stay. Where a group has no unchanged card, the
+   same-group card is played as today's card (`today: true`, the pattern drop 1 used for the Hoplite, probed by the
+   Shield Bearer):
+
+   | Changed baseline card | Probe |
+   |---|---|
+   | Fusilier | Blunderbuss |
+   | Riveter | Coal Miners |
+   | Carbineer | Bomb Bowler |
+   | Corsair | Highlander (today) |
+   | Cuirassier | Dragoon (today) |
+   | Steam Golem | Steam Tractor (today) |
+
+4. **Card levers** (first candidates; each is read on its own regenerated matrix, the paired row at 1,000 matches here,
+   then at release size on a cloud round):
+
+   | Card | Run 1 (drop 2 − drop 1) | First lever | Next lever |
+   |---|---|---|---|
+   | Steam Driller | +19.7 | Focus +30% → +20% a hit, cap ×2.5 → ×2.0 | damage −10% |
+   | Voltigeurs | +10.5; Backstep against fast melee 50.5% (64.0% with Backstep off) | Backstep every 5 s → 8 s | hop 60 → 45 lu |
+   | Dragoon | +9.5; the Gunpowder Heavy rows (item 7) | Hardened 9 → 6 | HP −5% |
+   | Lindworm | +8.8 | Burn 15% → 9% a second | 3 s → 2 s |
+   | Steam Tractor | −9.2; Harpoon Gunner against it 86.0% (band 65-85) | damage 65 → 75 | HP 1,200 → 1,300 |
+   | Highlander | −8.0 (Frenzy replaced its 25% resist to shots) | Frenzy damage +30% → +45% | HP 360 → 390 |
+   | Iron Mantlet | +5.2; `shield_ball` (item 7) | Cover 2,500 → 2,000 bp | its reach 60 → 50 lu |
+   | Bronze Cannon | +3.9 [1.0, 6.8] (live −14.9) | none before round 1's re-read | interval 5.0 → 5.3 s |
+   | Riveter | Coal Miners probe +8.5 (too weak: Shatter replaced its ×1.5 first hit) | damage 42 → 46 | a ×1.25 first hit |
+   | Carbineer | Bomb Bowler probe −9.2 (too strong), while the Fusilier's probe passes | none before a re-read beside `revert.carbineer` | damage −8% |
+
+   Every changed number reaches F2-CONTENT for the card text (the strings test reads them from the data).
+5. **The raiders are tuned, not held back.**
+   - The Powder Monkey reads −29.4 and the Dispatch Rider −24.0.
+   - The hold-back order (A18.17.12, owner-approved) takes the raid off the early ages' raiders first. Holding back
+     raiders 4 and 5 while 1-3 keep their raids would break that order: that is the owner's call.
+   - The pull goes both ways: as deck cards both raiders are far too weak, yet `raider_rush` wins 44.3% in
+     `short.medieval` (ceiling 25%). Raising HP alone would feed the rush.
+   - Levers: HP (drop 1's raiders took it) for the fight, and `vsBaseDamage` (today ×2) against the rush.
+   - Target: both G1 rows within bounds and `raider_rush` ≤ 25% in `short.medieval`. Drop 1's own rush row is measured
+     beside it, so the share drop 2 adds is known.
+   - If no pair of numbers holds both, the owner gets the facts and two options: hold back raiders 4 and 5 out of order,
+     or keep the raids and accept the rows.
+6. **The Square, numbers first** (section 7's ruling).
+   - What goes wrong: run 1's Square adds −0.2 and −0.1 in G6, and loses its G2 scenarios with or without the Square
+     (8.7% against 9.7%). Its +50% only counts while the charger is still running in. After the charge lands, the
+     halved fire rate costs the line more than that bonus ever gained.
+   - First numbers: `fireRateBp` 5,000 → 10,000, `vsChargeBp` 5,000 → 10,000 and `triggerLu` 160 → 200.
+   - Target: G6 +2 to +8 for the Fusilier and the Carbineer, the G2 Square scenarios ≥ 60%, and `line_ball` under its
+     ceiling (item 8). A stronger Square also makes the line ball stronger.
+   - If no numbers reach that, the lead adds a K2 rule: a charge's multiplier does not apply to a Square member (today
+     the Square braces against the charge's knockback, not its blow). It acts only where `links.square` exists, which
+     is drop 2. DESIGN's Square row follows.
+7. **The held balls and Heavy rows: ablation first, as drop 1's decision 4.**
+   - **`shield_ball`, Standard** (+12.7 over drop 1): an ablation at 200 matches an entry, with these entries:
+     - links off;
+     - the Iron Mantlet's Cover off;
+     - each changed Gunpowder and Industrial card reverted, one at a time;
+     - the bots' drop-2 rules off.
+
+     The cause's owner then fixes it: the Iron Mantlet's numbers, or the bots' shield-ball answer, which is the lead's
+     AI work in this round.
+   - **The Gunpowder Heavy rows:** mono Anti-heavy against mono Heavy reads 50.0% (live 86.3%), and mono Heavy against
+     tier VII 51.3% (ceiling 35%). Each Gunpowder heavy (Dragoon, Cuirassier, Grand Marshal) is reverted in turn in the
+     lane rows at 400 matches. The Dragoon's Hardened lever is expected to cover both.
+   - **Cuirassier against Corsair:** 34.9%; G8 asks ≥ 65%, and the Cuirassier is one of the Corsair's named counters.
+     The duel is run on drop 1 content, with `revert.corsair` (its pull 20 → 40 lu) and with `revert.cuirassier`. The
+     lever follows the cause: the Corsair's pull goes to 30 lu, or the hook stops pulling a charging troop.
+   - **Gunpowder camp Bell** (−6.0, band ±5): re-read after the Heavy fix.
+   - **Live debt, reported with drop 1's, no job:**
+     - Drop 1's three counter duels at 85.8-86.7%.
+     - `siege_turtle` at 0% in every format: every turtle loses every game to tier VII on live content too.
+8. **`line_ball` is judged as a held-ball ceiling.**
+   - A18.17.17 put the line ball "in the turtle band and ≤ `formation_ball`". Reading the band's floor (35%) as a pass
+     mark is wrong for an exploit proxy: a proxy cannot fail by being weak.
+   - The reading from now on is the held balls' (PLAN.md 10.1, decision 4): ≤ 45% and within +5 points of
+     `formation_ball` in the same format. The +5 is the same noise allowance the held balls have; both rows play 400
+     matches.
+   - On run 1 this fails only `short.medieval` (14.8% against 6.5% + 5). DESIGN A18.17.17 is corrected to say so.
+9. **Spotting never fires, by geometry.**
+   - A mark comes from a troop within 200 lu (the Flare Spotter) or 20 lu (Sunder) of the enemy it marks. The guns
+     stand within about 100 lu of that troop. So a marked enemy is almost never beyond the guns' 440 lu, and the 100 lu
+     of extra reach never matters (0 Spotting shots in both scenarios).
+   - First the lead counts Spotting shots in real games: G1 rows with the Flare Spotter beside the Trench Mortar, the
+     Coehorn Crew and the Bronze Cannon.
+   - If there is under one per match, the flare reaches the enemy's back rows: the Flare Spotter's range goes
+     200 → 400 lu and its damage 17 → 12, with its mark unchanged. It then becomes a changed card with a G1 row and a
+     new text (F2-CONTENT).
+   - F2-GATES' Spotting scenario gets a set-up where the guns stand behind the marker, so the row can fire at all.
+10. **The formations (G6).**
+    - **Firing Line:** the Fusilier's +1.9 [−0.3, 4.1] is inside the noise of +2. Re-read in round 1; if still under,
+      `links.firingLine.damageBp` 2,000 → 2,500.
+    - **Wedge:** the bots field one charger card per age, so the swap-out rows cannot show a Wedge. G6 takes forced rows
+      (chargers in threes), as drop 1 did. Under +2 at release size, drop 1's Wedge decision applies: the owner decides.
+    - **Phalanx:** a forced row of Steam Drillers alone has nothing to link behind. The forced row fields Iron Mantlets
+      in front.
+    - **Shield Wall:** the Iron Mantlet's −1.7 is re-read after its Cover lever.
+    - **Breakers:** a breaker cannot cut a formation worth 0, so the breaker rows are re-read once their formations
+      have value.
+11. **The unjudged G2 rows get rules** (F2-GATES).
+    - **Overrun's answers:** no tramples is the right outcome against braced and large troops. The row passes when
+      Overrun takes ≤ 2 points from the answer (on against off; run 1: 33.8 against 33.8, and 20.8 against 15.7). The
+      Matriarch's plain strength is G2's matrix row. She has no Stone answer on live content either: live debt, reported.
+    - **Focus against a summoner:** a summon that dies to one hit resets Focus, which is the counter working. The row
+      passes when Focus adds ≤ 2 points against the summons (run 1: 29.5 against 29.5). What is left of the Tinker's
+      score is the Driller's own strength (item 4).
+12. **G2 family scenarios that fail with the family on and off alike** (the Firing Line against lobs: 0.0% and 29.2%)
+    are not the family's fault: the named counter loses either way. They are renamed on X2's final matrix
+    (F2-CONTENT), and F2-GATES checks that the scenario's sides cost the same.
+13. **G3 and G4 are read on X2's final matrix** with drop 1's rule (PLAN.md 10.1, decision 9): what live content
+    shares goes on the owner's list; what drop 2 causes is renamed or retuned.
+14. **The stale live texts** (section 7: Drummer Boy, Bagpiper, Mesmerist, Clockwork Tinker) are fixed now as live
+    string fixes, by F2-CONTENT.
+
+### 8.2 Order, machines and exit
+
+```
+F2a (parallel, now)  F2-GATES: the tool fixes (8.3)      F2-CONTENT: the stale live texts
+                     F2-LEAD: X2 on the F1e tree; the diagnostics (items 5-9); first candidates at 1,000 matches
+F2b                  cloud round 1, release size, on the lead's candidate commit (every G1, G1P and G6 row; G5
+                     short, full and short.medieval; G7 lane and Standard exploits; the duels; the kinds)
+F2c                  the lead's round 2 on round 1's reading, then cloud round 2 (the rows that moved); round 3 only if needed
+F2d                  F2-CONTENT: renames, Weak lines and every changed number's text on the final X2 matrix; G2-G4 re-read
+F2e                  F2-GATES: drop 2's release-size run 2, the re-check (five shards); then the owner's list
+R2                   after drop 1's R4: M19, REVIEW, the owner's video, the switch-on (section 3)
+```
+
+**Machines.**
+- **This machine:**
+  - F2-LEAD's sim and AI code, and the candidate rows at 1,000 matches (through `S/bin/heavy.sh`, as in F1e).
+  - F2-CONTENT's strings and tests (light).
+  - F2-GATES' tool work and the small checks of it.
+- **Three cloud machines for the lead's confirmation rounds.** Each round is a commit of the lead's plus a go file
+  F2-GATES writes from the lead's batch list, in run 1's shard format. About an hour a round; two or three rounds. Two
+  machines also work, with longer rounds.
+- **Five cloud shards for F2e**, as run 1.
+
+**Exit for F2** (then R2 as section 3):
+- **G1:** every row within ±3 of 0 or of its drop-1 row at release size, with its 95% CI within ±6. The six probes
+  within ±3 of their drop-1 rows.
+- **G2:** passing on X2's final matrix after the renames, with items 11 and 12's rules.
+- **G5:** per items 5, 8 and 7 (`siege_turtle`).
+- **G6:** per items 6 and 10.
+- **G7 and G8:** per item 7.
+- **G9:** within +15%.
+- Every red row is fixed or goes to the owner with the lead's reading.
+
+### 8.3 Briefs
+
+Every brief assumes only the repo. Read first: `CLAUDE.md`; this section and section 2; GATES' run-1 table (above);
+DESIGN A18.17.16 and A18.17.17 (with offsets); PLAN.md section 10 for the drop-1 patterns.
+- **Branches:** each track works on `f2-<track>` from `main-ipy06f` at or after this plan's commit. It commits at
+  least every 45 minutes.
+- **Reports:** each track keeps `docs/signatures/reports/f2-<track>.md` (`git add -f`).
+- **What must not change:** live play, drop-1 play and goldens 01-18. Golden 19 is not recorded in F2.
+- **Before each commit:** both `tsc` projects, `eslint` on your paths, vitest on what you touched, plus
+  `src/sim/test/golden.test.ts` and `src/content/test/signatures.test.ts`.
+
+#### F2-LEAD (the lead): sim, AI and the numbers
+
+1. X2 on the F1e tree (`npx tsx tools/counters.ts --signatures 2`), committed with the first candidates; regenerated
+   with every tuning commit after.
+2. The diagnostics, each at its smallest size that decides:
+   - the raider pair with drop 1's rush row (item 5);
+   - the Square's numbers on G6's forced rows and the G2 Square scenarios (item 6);
+   - the `shield_ball` ablation and the Heavy reverts (item 7);
+   - the Cuirassier and Corsair duel (item 7);
+   - the Spotting count (item 9).
+3. The card levers (item 4) as candidates at 1,000 matches. Each cloud round then commits the best values and sends
+   the batch list to F2-GATES for the go file.
+4. The rules, only if numbers fail:
+   - the Square's charge rule (item 6), in `src/sim/`, inert without `links.square`;
+   - the bots' shield-ball answer, or the raiders' play (item 7), in `src/ai/`, reading the book's drop-2 facts so live
+     and drop-1 play stay identical.
+5. DESIGN A18.17.17 and section 8 kept current; `docs/decisions.md` entries; the owner's list in plain words.
+
+#### F2-CONTENT: the content text and the renames
+
+1. **Now:** the stale live texts (item 14) as live string fixes, with a test that reads each number from the data, as
+   `signatures.drop1.test.ts` does.
+2. **With each of the lead's tuning commits:** every changed number in `card.<id>.sig.desc`, `strong` and `weak`,
+   following `docs/copy-guide.md`. This includes the Flare Spotter's new text if item 9 changes it.
+3. **On X2's final matrix:**
+   - the G2 renames (items 11 and 12), each with its reason in the Weak line;
+   - the G3 and G4 readings (item 13): live-shared rows for the owner's list, drop-caused rows renamed or sent to the
+     lead for numbers.
+4. Report the six drop-2 G2 family scenarios as they read after the renames.
+
+#### F2-GATES: the tools, then the re-check
+
+Before cloud round 1:
+1. `G1_PROBES[2]` as item 3.
+2. The judging rules: `line_ball` (item 8), Overrun's answers and Focus against a summoner (item 11). Each with a test.
+3. G6:
+   - forced rows for the Wedge (chargers in threes) and the Phalanx (Steam Drillers behind Iron Mantlets);
+   - a note on each swap-out row when the formation never formed in it.
+4. The Spotting scenario with the guns behind the marker (item 9); a Spotting-shot count per match in `balance`'s card
+   results.
+5. G7 and G8:
+   - the lane rows at 400 matches;
+   - the duels with their drop-1 value beside them;
+   - cost-matched sides in the G2 family scenarios (item 12).
+6. Each round's go file from the lead's batch list.
+
+Then drop 2's release-size run 2 (F2e, five shards) on the merged F2 tree, and the table in `reports/gates.md`.
