@@ -1,0 +1,130 @@
+{
+  "tool": "formations",
+  "title": "Formations, links on and off (DESIGN A18.17.14 G6), signatures drop 2",
+  "createdAt": "2026-12-25T12:46:10.255Z",
+  "durationMs": 193061,
+  "params": {
+    "mode": "full",
+    "pairsPerCard": 1000,
+    "matchesPerCard": 4000,
+    "formations": [
+      "shieldWall"
+    ],
+    "ages": [
+      "industrial"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "breakerSeeds": 5,
+    "forcedGroup": 3,
+    "contentHash": "05253a87",
+    "signatures": 2
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 4000",
+      "verdict": "pass"
+    },
+    {
+      "id": "formation.shieldWall.iron_mantlet",
+      "metric": "shieldWall: its value to iron_mantlet (industrial, card row)",
+      "target": "+2 to +8 points",
+      "value": "-1.1 pts [-3.5, 1.2]",
+      "verdict": "fail"
+    },
+    {
+      "id": "info.formation.shieldWall.mean",
+      "metric": "shieldWall: mean value over its 1 cards",
+      "target": "reported, not gated",
+      "value": "-1.1 points",
+      "verdict": "info"
+    },
+    {
+      "id": "info.formation.shieldWall.industrial.neutral",
+      "metric": "shieldWall (industrial): its value against carbineer (neutral)",
+      "target": "reported, not gated",
+      "value": "6.0 points (on 69.6%, off 63.6%)",
+      "verdict": "info"
+    },
+    {
+      "id": "formation.shieldWall.industrial.breaker.trench_mortar",
+      "metric": "shieldWall (industrial): trench_mortar (arcs) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 6.0",
+      "value": "value 0.0, cut 6.0",
+      "verdict": "pass"
+    },
+    {
+      "id": "formation.shieldWall.industrial.breaker.riveter",
+      "metric": "shieldWall (industrial): riveter (Shatter) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 6.0",
+      "value": "value 0.0, cut 6.0",
+      "verdict": "pass"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "members": [
+      {
+        "kind": "shieldWall",
+        "card": "iron_mantlet",
+        "age": "industrial",
+        "row": "card",
+        "standIn": null,
+        "matches": 4000,
+        "value": {
+          "value": -1.125,
+          "lo": -3.482712385462741,
+          "hi": 1.232712385462741,
+          "n": 1000
+        },
+        "exercised": true,
+        "forced": null,
+        "formedPerMatch": {
+          "bots": 7.771
+        }
+      }
+    ],
+    "breakers": [
+      {
+        "kind": "shieldWall",
+        "age": "industrial",
+        "opponent": "carbineer",
+        "what": "neutral",
+        "onBp": 6962,
+        "offBp": 6357,
+        "value": 6.05,
+        "cut": null
+      },
+      {
+        "kind": "shieldWall",
+        "age": "industrial",
+        "opponent": "trench_mortar",
+        "what": "arcs",
+        "onBp": 4088.8,
+        "offBp": 4088.8,
+        "value": 0,
+        "cut": 6.05
+      },
+      {
+        "kind": "shieldWall",
+        "age": "industrial",
+        "opponent": "riveter",
+        "what": "Shatter",
+        "onBp": 4022.6,
+        "offBp": 4022.6,
+        "value": 0,
+        "cut": 6.05
+      }
+    ],
+    "matches": 4000
+  }
+}

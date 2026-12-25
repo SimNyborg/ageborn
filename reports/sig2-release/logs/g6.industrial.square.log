@@ -1,0 +1,11 @@
+formations: 1/4000 (0%) 1 s, eta 5959 s   formations: 200/4000 (5%) 13 s, eta 251 s   formations: 400/4000 (10%) 22 s, eta 198 s   formations: 600/4000 (15%) 31 s, eta 174 s   formations: 800/4000 (20%) 39 s, eta 157 s   formations: 1000/4000 (25%) 48 s, eta 144 s   formations: 1200/4000 (30%) 56 s, eta 132 s   formations: 1400/4000 (35%) 65 s, eta 120 s   formations: 1600/4000 (40%) 74 s, eta 111 s   formations: 1800/4000 (45%) 83 s, eta 101 s   formations: 2000/4000 (50%) 91 s, eta 91 s   formations: 2200/4000 (55%) 101 s, eta 83 s   formations: 2400/4000 (60%) 110 s, eta 74 s   formations: 2600/4000 (65%) 119 s, eta 64 s   formations: 2800/4000 (70%) 129 s, eta 55 s   formations: 3000/4000 (75%) 138 s, eta 46 s   formations: 3200/4000 (80%) 147 s, eta 37 s   formations: 3400/4000 (85%) 156 s, eta 28 s   formations: 3600/4000 (90%) 165 s, eta 18 s   formations: 3800/4000 (95%) 175 s, eta 9 s   formations: 4000/4000 (100%) 184 s, eta 0 s   
+  PASS Matches that crashed: 0 of 4000 (target 0)
+  FAIL square: its value to carbineer (industrial, swap-out row vs bomb_bowler): 1.1 pts [0.1, 2.2] (target +2 to +8 points)
+  info square: mean value over its 1 cards: 1.1 points (target reported, not gated)
+  info square (industrial): its value against riveter (neutral): 0.0 points (on 34.8%, off 34.8%) (target reported, not gated)
+  FAIL square (industrial): trench_mortar (artillery) breaks it: value 16.3, cut -16.3 (target its value ≤ 0, or ≥ 5 points below the neutral 0.0)
+  PASS square (industrial): bomb_bowler (a lob) breaks it: value 0.0, cut 0.0 (target its value ≤ 0, or ≥ 5 points below the neutral 0.0)
+  FAIL square (industrial): spark_scientist (splash) breaks it: value 39.2, cut -39.2 (target its value ≤ 0, or ≥ 5 points below the neutral 0.0)
+  FAIL square (industrial): harpoon_gunner (a shooter) breaks it: value 12.2, cut -12.2 (target its value ≤ 0, or ≥ 5 points below the neutral 0.0)
+formations: 2 pass, 4 fail, 0 skipped, 2 info
+report: reports/sig2-release/g6.industrial.square/formations.md

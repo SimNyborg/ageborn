@@ -1,0 +1,11 @@
+formations: 1/4000 (0%) 1 s, eta 5639 s   formations: 200/4000 (5%) 13 s, eta 254 s   formations: 400/4000 (10%) 23 s, eta 206 s   formations: 600/4000 (15%) 32 s, eta 183 s   formations: 800/4000 (20%) 42 s, eta 169 s   formations: 1000/4000 (25%) 52 s, eta 155 s   formations: 1200/4000 (30%) 61 s, eta 142 s   formations: 1400/4000 (35%) 70 s, eta 130 s   formations: 1600/4000 (40%) 79 s, eta 119 s   formations: 1800/4000 (45%) 89 s, eta 108 s   formations: 2000/4000 (50%) 98 s, eta 98 s   formations: 2200/4000 (55%) 107 s, eta 88 s   formations: 2400/4000 (60%) 116 s, eta 77 s   formations: 2600/4000 (65%) 124 s, eta 67 s   formations: 2800/4000 (70%) 133 s, eta 57 s   formations: 3000/4000 (75%) 143 s, eta 48 s   formations: 3200/4000 (80%) 152 s, eta 38 s   formations: 3400/4000 (85%) 161 s, eta 28 s   formations: 3600/4000 (90%) 169 s, eta 19 s   formations: 3800/4000 (95%) 178 s, eta 9 s   formations: 4000/4000 (100%) 187 s, eta 0 s   
+  PASS Matches that crashed: 0 of 4000 (target 0)
+  FAIL firingLine: its value to carbineer (industrial, swap-out row vs bomb_bowler): -0.1 pts [-2.3, 2.1] (target +2 to +8 points)
+  info firingLine: mean value over its 1 cards: -0.1 points (target reported, not gated)
+  info firingLine (industrial): its value against harpoon_gunner (neutral): 3.2 points (on 87.2%, off 84.0%) (target reported, not gated)
+  PASS firingLine (industrial): trench_mortar (artillery) breaks it: value 0.0, cut 3.2 (target its value ≤ 0, or ≥ 5 points below the neutral 3.2)
+  PASS firingLine (industrial): bomb_bowler (a lob) breaks it: value 0.0, cut 3.2 (target its value ≤ 0, or ≥ 5 points below the neutral 3.2)
+  FAIL firingLine (industrial): steam_golem (a charger in the open) breaks it: value 3.5, cut -0.3 (target its value ≤ 0, or ≥ 5 points below the neutral 3.2)
+  FAIL firingLine (industrial): alpine_climber (a leaper) breaks it: value 6.6, cut -3.4 (target its value ≤ 0, or ≥ 5 points below the neutral 3.2)
+formations: 3 pass, 3 fail, 0 skipped, 2 info
+report: reports/sig2-release/g6.industrial.firingLine/formations.md

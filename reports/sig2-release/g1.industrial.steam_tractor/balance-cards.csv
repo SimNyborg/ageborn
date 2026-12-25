@@ -1,0 +1,2 @@
+card,age,kind,rarity,in_baseline,replaces,matches,win_rate_pct,delta_pts,ci_lo,ci_hi,verdict
+steam_tractor,industrial,unit,common,false,steam_golem,2000,50.92,0.92,-1.17,3.02,pass
