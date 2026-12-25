@@ -784,3 +784,85 @@ Their levers must also be read on a regenerated matrix where they touch card num
 - The G7 mirrors and their live rows.
 - G5 and G7's held balls and exploits.
 - WP.
+
+### 10.8 Release run 3: the lead's reading (2026-12-25)
+
+Release run 3 measured 4b84628 (F1e merged). The table is `reports/rel3/reports/sig1-release/gates.md`, on f2-gates
+79afd5a. Every G1 live row is identical to run 2's, so the live game has not moved.
+
+**What F1e fixed.**
+- The Hunting Wolves read −9.4 against their live row's −11.0, and the Brigand −2.4.
+- The Full War first-mover reads 49.8%.
+- Kettle's Bronze level 2 reads +2.5 (run 2: −11.9).
+
+**The Full War length: no lever.**
+- The 2,000-match mirror reads a median of 14:13. The band is 15:00 ± 45 s, so it starts at 14:15; live is 14:23.
+- The ablation (400 paired matches each, against 13:14 without a variant):
+  - links off: −0:19;
+  - Cover off: +0:05;
+  - Tuskback reverted: −0:27;
+  - Destrier Knight reverted: +0:05;
+  - Bonker reverted: +1:28;
+  - Hoplite reverted: −0:22.
+- Lengths are bimodal (49.5% between 12:00 and 17:00), so shifts under about 30 s are noise. The 400-match row reads a minute below the 2,000-match mirror on the same tree.
+- Only today's Bonker moves the length beyond the spread, and that would undo the Bonker's signature (its stagger) to
+  win 2 s on a band edge. The drop ends Full Wars about 10 s sooner than live: reported, not tuned.
+
+**G1: five cards drift past ±3, and the lead leaves them.**
+- The five, none of which F1e touched:
+  - Kennel Master: +6.0 [3.9, 8.1] (run 2: +1.7).
+  - Boulder Hurler: +4.0.
+  - Torch Runner: −3.9.
+  - Crossbowman: −3.6.
+  - Thracian Raider: −3.3.
+- Between runs 2 and 3 they moved by 1.5-5.4 points, through the fair coin and the regenerated matrix alone. Every
+  lever needs its own matrix, and each regeneration moves the bots' counter picks for other cards by a similar amount
+  (F1e's lesson, and F2's flip-flopping rows on drop 2). So chasing four rows that miss ±3 by 0.3-1.0 would move
+  others.
+- They go to the owner as "within 4 points of even". Kennel Master (+6.0) is the one clear case: a candidate for the
+  first balance window after the switch-on, its summon timer as the lever.
+
+**G1P.**
+- The Squire Pair, Yeoman Archer and Greatsword Knight pass.
+- The Pelt Rager's +7.7 (for the Bonker) and today's Shield Bearer at +4.4 (for the Hoplite) say the starter shovers
+  are a little stronger than today's. That is item 1 of the owner list in 10.7: evening them out unbalances the cards
+  that share their slot.
+
+**G6's Wedge breakers stop cutting in Stone and Bronze.**
+- The cuts (run 2 in brackets):
+  - Spear Hunter's brace: −1.4 (+9.2).
+  - Phalangite's brace: −0.9 (+9.3).
+  - Bolas Thrower's slow: 4.0 (14.9).
+- The Wedge's own value is unchanged (5.3-5.7).
+- The likely reason is F1e's fair coin. Before it, the lower id always won the first clash, and the breakers took
+  their value from that.
+- On the fair coin, a braced front still cancels the charge's multiplier and knockback (`damage.ts`). But the Wedge's
+  second hit on the troop behind ignores Brace by rule (`impacts.ts`), so the Wedge keeps its value against a braced
+  line.
+- Lever, for the first window after the switch-on, with golden 18 re-recorded once: the Wedge's second hit does not
+  pass a braced front, as A18.17.5's counter column (braced troops) means.
+- Until then the Wedge ships as it is. The formations are already on the owner list ("they matter when a player forms
+  them on purpose").
+
+**Unchanged from run 2, and reported:**
+- `line_ball` Short reads 26.3% against 17.8% live (+8.5): a held ball, on the owner's list with the others.
+- `siege_turtle` reads 0% in every format, as on live content.
+- `cover_ball` reads under its live row in every format.
+- The three A2.14 duels read 85.8-87.0%.
+- Short War casts per stay: median 1.0.
+- G2 160/162, G3 48/61, G4 30 pairs.
+- G8 and G9 pass (+5.9% per unit-tick).
+
+**For the owner** (plain words, through the orchestrator):
+1. Full Wars end about 10 seconds sooner than today. Nothing else about their length changes.
+2. A few cards came out up to 4 points stronger or weaker than today, and one (the Kennel Master) 6 points stronger.
+   They get a look in the first balance pass after the switch-on.
+3. The starter shovers (Bonker, Hoplite) stay a little stronger than today's.
+4. Two War Path levels got harder for a new player: Ledger's Medieval level 2 by about 12 points, and Moss's Bronze
+   level 3 by about 8. Kettle's level is fixed.
+   - The lead's reading: both levels' bots now field formations and answers they did not have, so a player who has not
+     yet learned the new chips loses more there.
+   - The lever, if the owner wants it: ease those two levels' bot tier by one step.
+5. Braced spears no longer break a charging wedge as well as they did. A fix is ready for the first pass after the
+   switch-on.
+6. Held balls of shooters behind a line of footmen win a little more often in Short War than today.
