@@ -40,3 +40,6 @@ export { dioramaMount, type DioramaDeps } from './showcase/diorama';
 export { TEAM_COLORS, teamColor } from './teamColors';
 export { DEFAULT_VIEW_SETTINGS } from './types';
 export type { Anchor, ViewAction, ViewEvent, ViewEventListener, ViewSettings } from './types';
+export { LAST_STAND_WARN_BP, SIEGE_CALL_MS, SIEGE_CRACK_MS, ropeStartMs, siegeCrack, stakesOf } from './stakes';
+export type { StakesBand, StakesSiege, StakesSnapshot } from './stakes';
+export type { StakesHudSnapshot } from './stakesView';

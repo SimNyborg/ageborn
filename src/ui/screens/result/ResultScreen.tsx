@@ -22,6 +22,7 @@ import { ActionBar, type ActionBarProps } from '../../components/Layout';
 import { CardTile } from '../../components/CardTile';
 import { AiBadge } from '../../components/Chips';
 import { formatClock, formatInt, formatSigned, withoutAiPrefix } from '../../components/format';
+import { StakesCause, stakesCauseKind } from './StakesCause';
 import {
   AmberIcon,
   CapsuleIcon,
@@ -659,11 +660,14 @@ function SummaryChip(p: { r: RewardStep }) {
  * collapsed "Also earned" row nobody saw it). The Anti-heavy tip names a card and an age and offers
  * that age's Army tab, where the card can be added; the wave tip has no variables and no button.
  */
-function ResultTip(p: { tipKey: string; tipCard?: string; tipAge?: string }) {
+function ResultTip(p: { tipKey: string; tipCard?: string; tipAge?: string; tipAtMs?: number }) {
   const { t, content, router } = useUi();
   const cardKey = p.tipCard ? content.units[p.tipCard]?.nameKey : undefined;
   const age = p.tipAge as AgeId | undefined;
-  const tipVars = { card: cardKey ? t(cardKey) : '', age: age ? t(ageNameKey(age)) : '' };
+  const tipVars = { card: cardKey ? t(cardKey) : '', age: age ? t(ageNameKey(age)) : '', time: p.tipAtMs !== undefined ? formatClock(p.tipAtMs) : '' };
+  // queue item 58 change 2: the defeat's real cause takes the tip's place, with its own look
+  const cause = stakesCauseKind(p.tipKey);
+  if (cause) return <StakesCause kind={cause} text={t(p.tipKey, tipVars)} />;
   return (
     <div class="result-tip" data-testid="result-tip" onClick={(e) => e.stopPropagation()}>
       <span class="result-tip__icon" aria-hidden="true">
@@ -1084,7 +1088,7 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
           onClick={skipOne}
           ref={rewardsRef}
         >
-          {info.tipKey ? <ResultTip tipKey={info.tipKey} tipCard={info.tipCard} tipAge={info.tipAge} /> : null}
+          {info.tipKey ? <ResultTip tipKey={info.tipKey} tipCard={info.tipCard} tipAge={info.tipAge} tipAtMs={info.tipAtMs} /> : null}
           <h2 class="result__h" id="result-rewards-title">
             {t('ui.result.rewards')}
           </h2>

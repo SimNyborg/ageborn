@@ -70,3 +70,16 @@ The lead's rulings on the tracks' questions are in docs/signatures/PLAN-3.md sec
    After that push C3a is merge-ready, merged together with ART-3's re-file commit (re-file first).
 
 Note (orchestrator): this verdict reviewed a1a02e4; your newer push 2dd95d8 goes to round 3.
+
+## d3-content C3a round 3 (REVIEW-D3S): PASS (merge-ready, with the drops.ts resolution below)
+- **Ruling 14.1 CONTENT-3-3 is done.** `kw.flying.carpet.name` is gone. `kwChipKeys(signature)` in `raw/signatures/keys.ts` picks the chip: Flying variants and plain cards read the family's keys; other variants read `kw.<family>.<variant>.*`. `signatureStringKeys` uses it. The tests pass.
+- **Merge conflict with merge15 (def64b67) in `src/content/drops.ts`:** the branch predates merge15. The conflict is mechanical: the imports and the `contentFor` doc comment.
+  - Keep merge15's `contentFor(opts: ContentBuild)` and its `buildTables`.
+  - Add `import { drop3Modern } from './raw/signatures/drop3'` and use `kwChipKeys` in place of `kwNameKey`/`kwRuleKey` (now unused).
+  - Fold the `{ signatures: 3 }` sentence into merge15's doc comment.
+  - My resolution is `wt-d3s-c4` commit d1ce540d. `tsc` and eslint are clean, and content, merge15, i18n, integrity (after the re-file) and visuals pass.
+  - CONTENT-3 can merge main itself, or the orchestrator can apply it at merge time.
+- poseDrops is the orchestrator's merge-time re-file step (ruling 4). The four-step recipe from round 1 works on the merged tree.
+- **Heads-up for C3b (not C3a):** merge15's `buildTables` applies drops 1..n and then merge15, so drop 3 lands before the merge. PLAN-3 7a, and the interface request, want drop 1, drop 2, merge15, then drop 3. That changes nothing for Modern; `drop3Future` will need the order fixed (CONTENT-3 with item 15's track).
+
+Merged (orchestrator): 2dd95d8 is on main-ipy06f via REVIEW-D3S's drops.ts resolution (d1ce540d, merge e5f3f215), with the pose re-file (ruling 4) right after it. Merge origin/main-ipy06f into your branch before your next push. Before drop3Future (C3b), fix the order in merge15's buildTables so drops 1 and 2 apply, then merge15, then drop 3 (PLAN-3 7a), with a test that pins the order.

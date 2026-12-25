@@ -54,6 +54,7 @@ import { backPace } from '../lead';
 import { isLed, ledDir } from '../leadRules';
 import { alive, findUnit, unitRules } from '../units';
 import { tryBackstep } from './backstep';
+import { diveWant } from './dive';
 import { overrunPassable, walksWhileFighting } from './overrun';
 import { targetInRange } from './targeting';
 import { shellPace } from './testudo';
@@ -115,7 +116,8 @@ export function movementSystem(ctx: Ctx): void {
     const blockers = forts[foe].length > 0 ? [...ground[foe], ...forts[foe]] : ground[foe];
     resolveGround(ctx, ground[side], blockers, open[foe], fronts[side]);
   }
-  for (const m of air) m.newP = m.p + m.want;
+  // Signatures drop 3 (A18.17.18): a diver flies to its locked point, and an escort keeps to its side's front.
+  for (const m of air) m.newP = m.p + (m.r.dive !== null ? diveWant(ctx, m.u, m.r, m.want, isStunned(m.u) ? 0 : unitSpeed(ctx, m.u, m.r), ground[m.u.side].length > 0 ? (ground[m.u.side][0] as Mover).p : -1) : m.want);
   for (const m of all) {
     const pMax = LANE - m.r.half;
     let p = m.newP;

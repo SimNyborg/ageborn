@@ -101,3 +101,12 @@ rule.
   (hash `1ca14df7`, Modern signed). The live, drop-1 and drop-2 hash pins still hold.
 - Checks: typecheck and lint clean; full suite 10,598 passed, 2 failed (the known `poseDrops.test.ts` pair, ruling 4),
   3 skipped; `npm run build` passes.
+
+## Round 3 verdict: PASS, merged
+
+- C3a is on main-ipy06f (REVIEW-D3S's drops.ts resolution d1ce540d, merge e5f3f215, ART-3's pose re-file after it).
+  This branch merged main-ipy06f f2ba3e4e back; `src/content/drops.ts` now equals main's. On the merged tree:
+  typecheck and lint clean, the full suite 10,712 passed with no failures (3 skipped), `npm run build` passes.
+- **Carried to C3b:** `buildTables` applies drops 1..n and then merge15, so drop 3 lands before the merge. Before
+  `drop3Future`, fix the order to drops 1 and 2, merge15, then drop 3 (PLAN-3 7a), with a test that pins it, together
+  with item 15's track. Not done now: Modern is untouched by merge15, and C3b waits for I15 and item 15.
