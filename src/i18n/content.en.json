@@ -316,7 +316,7 @@
     "lindworm": {
       "name": "Lindworm",
       "desc": "Legendary dragon. Its green fire breath burns the target and up to 4 more enemies behind it. Anti-heavy troops are its answer.",
-      "sig": { "desc": "Legendary dragon. Its marsh-fire breath hits the target and up to four more behind it and sets them burning: 15% of the hit each second for 3 s. Burning troops heal half as much." },
+      "sig": { "desc": "Legendary dragon. Its marsh-fire breath hits the target and up to four more behind it and sets them burning: 4% of the hit each second for 3 s. Burning troops heal half as much." },
       "strong": "Clumps: its breath hits the target and four behind it.",
       "weak": "The Warhammer Sergeant (triple damage), the Kennel Master's hounds and the Ursa Paladin's roar."
     },
@@ -362,7 +362,7 @@
     "dragoon": {
       "name": "Dragoon",
       "desc": "Armored heavy on horseback: halts and fires a carbine at range 90, splashing a small area.",
-      "sig": { "desc": "Breastplate and helmet: every hit it takes is 9 weaker. It halts to fire its carbine at range 90." },
+      "sig": { "desc": "Breastplate and helmet: every hit it takes is 3 weaker. It halts to fire its carbine at range 90." },
       "strong": "Small hitters: Voltigeurs, Corsairs and musket fire.",
       "weak": "Big hits: the Grenadier's grenades, the Wall Gunner's triple damage and the Coehorn Crew's shells."
     },
@@ -465,7 +465,7 @@
     "steam_driller": {
       "name": "Steam Driller",
       "desc": "Melee anti-heavy: a steam drill with long reach deals triple damage to armored and mech targets and goes for them first, but half to light units. Brace: immune to knockback and charge bonuses.",
-      "sig": { "desc": "Anti-heavy drill: it bites deeper the longer it works one target, 30% more per hit, up to ×2.5. A new target, a stun or a stagger resets it." },
+      "sig": { "desc": "Anti-heavy drill: it bites deeper the longer it works one target, 20% more per hit, up to ×2. A new target, a stun or a stagger resets it." },
       "strong": "The Steam Golem, the Steam Tractor, the Armored Car and the Armored Train.",
       "weak": "Chaff that wastes the ramp, the Riveter, the Coal Miners and the Clockwork Tinker's soldiers, and the Spark Scientist's stun."
     },
@@ -662,7 +662,6 @@
     "corsair": {
       "name": "Corsair",
       "desc": "Infantry with a boarding hook: the first hit of each fight pulls the target closer. Blunt: deals less damage to armored targets.",
-      "sig": { "desc": "Its boarding hook drags the first enemy of each fight 40 into your line. Blunt: deals less damage to armored targets." },
       "strong": "Dragging a shooter or a link out of a line and into your troops.",
       "weak": "Big armored riders that barely move: the Cuirassier and the Dragoon. The Blunderbuss blasts it up close."
     },
@@ -739,8 +738,8 @@
     "flare_spotter": {
       "name": "Flare Spotter",
       "desc": "Support. Flares mark armored targets first: marked enemies take 20% more damage from everything. Stays behind the front line.",
-      "sig": { "desc": "Support. Its flares mark armored targets first: marked enemies take 20% more damage, and mortars and cannon reach them from 100 further away. Stays behind the front line." },
-      "strong": "Letting the Trench Mortar shell a marked target beyond its range.",
+      "sig": { "desc": "Support. Its flares mark armored targets first: marked enemies take 20% more damage, and mortars and cannon fire at them first, even from 100 further away. Stays behind the front line." },
+      "strong": "Turning the Trench Mortar onto a marked target first, even beyond its range.",
       "weak": "The Alpine Climber (leaps at it) and an enemy Trench Mortar (its shells reach the back)."
     },
     "sapper": {
@@ -1298,7 +1297,7 @@
     "tunnel": { "name": "Tunnel", "rule": "Trained on Charge, it travels underground and surfaces at the enemy gate after a warning. Below, only powers reach it." },
     "overrun": { "name": "Overrun", "rule": "Small and medium troops cannot stop it: it walks through and tramples them. Braced and bigger troops can." },
     "rampage": { "name": "Rampage", "rule": "Each kill makes it hit harder and bite one more enemy, up to a limit." },
-    "spotting": { "name": "Spotting", "rule": "Its marks let mortars and cannon shell the target from further away." }
+    "spotting": { "name": "Spotting", "rule": "Mortars and cannon fire at what it marks first, even from a little beyond their range." }
   },
   "formation": {
     "shieldWall": { "name": "Shield Wall", "rule": "Two or more shield troops side by side: their cover reaches further back and stops more." },
@@ -1307,7 +1306,7 @@
     "pack": { "name": "Pack", "rule": "Three or more beasts together run and bite faster." },
     "testudo": { "name": "Tortoise", "rule": "Legionaries under arrows lock shields into a shell: much less damage from shots, at half pace and without attacking. Melee breaks it." },
     "firingLine": { "name": "Firing Line", "rule": "Two or more of one line card side by side: the front kneels and takes less from shots, and both hit 20% harder." },
-    "square": { "name": "Square", "rule": "Line troops facing a charge or a leap close ranks: braced and 50% harder against the attacker, but they fire and move at half speed." }
+    "square": { "name": "Square", "rule": "Line troops facing a charge or a leap close ranks: braced and 100% harder against the attacker, but they move at half speed." }
   },
   "rank": {
     "army": {
