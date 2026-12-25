@@ -1,8 +1,87 @@
 # FIX55-COPY: one editor over every string (P4 COPY, item 55 audit 2, section 5.4)
 
+## Push 2 (2026-12-25): answers to review round 1
+
+READY FOR REVIEW: cbfd387a59eab35c83ff6b42714605a71f848389 review round 1: FIX 1 (age quote names), FIX 2 (web check of every new name, three renames) and the nits
+
+### FIX 1: the fourteen age quotes are named by their moment (01a47d5e)
+
+| Quote id | Text | Round 1 name | Now |
+|---|---|---|---|
+| mammoth_mood | My mammoths say hi. | Stone hello | A friendly wave |
+| back_in_my_age | Back in my age, we walked everywhere. | Stone grumble | When they rush you |
+| fire_invention | Fire: still a great invention. | Stone boast | Proud of old tricks |
+| clubs_style | Clubs never go out of style. | Stone fashion | Showing off your army |
+| wheel | Careful, I just invented the wheel. | Stone warning | A mock threat |
+| shiny | Shiny! Very bronze. | Bronze compliment | Admiring their gear |
+| moat | Nice castle! Mine has a moat. | Medieval boast | When they build a wall |
+| knightly | A fine joust. My horse agrees. | Medieval praise | A fair duel |
+| powder_dry | Keep your powder dry! | Gunpowder advice | Before they attack |
+| full_steam | Full steam ahead! | Industrial push | Picking up speed |
+| over_and_out | Roger that. Over and out. | Modern sign-off | Signing off |
+| upgrade_complete | Upgrade complete. Feeling futuristic. | Future brag | After an upgrade |
+| beep_boop | Beep boop. That means good game. | Robot good game | Robot talk |
+| to_the_stars | To the stars, and back by dinner! | Cosmic send-off | Heading home |
+
+Checked as a set of 40: no two names alike, no age word in any name, no word repeated as a pattern except the situation openers "After" (3), "When" (2) and "Before" (2), which name different moments. "Full steam" did not become "Starting a push", because "The big push" and "Pushing on" already exist. Capture: `docs/reports/fix55-copy/quotes-age-1280.jpg`.
+
+### FIX 2: one web search for every new name
+
+One query per name, mostly `"<name>" game` or `"<name>" <item kind> game`. The level names that carry a General's name (Pip, Ledger, Boomsworth, Rook, Mama Moss, Tempest, the Twins) were checked in three grouped queries, since a General's name makes them our own; none came up. Search engine results only: a miss means nothing well known, not a trademark search.
+
+| Name | What came up | Verdict |
+|---|---|---|
+| Sunburn (power) | A Plants vs. Zombies Heroes trick card (a lane game) | **Renamed: Sunny Spell** (nothing found) |
+| Planet Ring (banner) | A 2000 Sega Dreamcast game | **Renamed: Lap Marker** (nothing found) |
+| Green Dragon (flag) | "Green Dragon Banner", a World of Warcraft banner item | **Renamed: Spadetail**, after the flag art's gold tail barb (nothing found) |
+| Heat Ray (round 1 idea) | A Magic: The Gathering card | Not used; Sky Ruler instead |
+| Pea Shooter (round 1 idea) | Plants vs. Zombies | Not used; Shard Launcher kept |
+| Vacuum | A card in Vampire Crawlers | Kept: plain word, different game type |
+| House Call | An unreleased small Steam game of that title | Kept: common phrase |
+| Power Cut, Sky Ruler, Bottle Rockets, Moon Glass, Pause Button | Nothing close (a City of Heroes card game hero "Bottle Rocket"; a small HTML5 game "Sky Rulers") | Kept |
+| Air Mail | A Pokémon move name | Kept: common phrase |
+| Light Fence, Welcome Mat, Heavy Going, Lamp Post | Nothing in games (a D&D homebrew "Welcome Mat of Death") | Kept |
+| Rock Candy | A WarioWare microgame | Kept: common word, a microgame |
+| Bug Nanny, Nipper, Moon Rock | Nothing in games | Kept |
+| Geode | GEODE, a small survival tower-defence game on Steam | Kept: plain word; it is also the card's DESIGN label |
+| Night Light | A small Steam game of that title | Kept: common phrase |
+| Mammoth Pass, Glass Docks, Ring Road | Nothing (a Sqmegapolis quest "Ring Road") | Kept |
+| Closing Time | A WarioWare: Smooth Moves microgame (found by the reviewer) | Kept: common phrase |
+| Last Orders | Several small games of that title (a pub game on Steam, itch.io jam games) | Kept: common phrase, pairs with Closing Time |
+| Mammoth Tusk, Dock Light | A LOTRO yard decoration "Giant Mammoth Tusk"; nothing for Dock Light | Kept |
+| Lap Marker, Sunny Spell, Spadetail | Nothing in games | New names |
+| Fishbowl Long Shot, Unseen Queue Jumper, Cut-Glass Tower, Star Pelt Elk | Nothing in games | Kept |
+| Arcade Knight | Small itch.io and Construct games of that title | Kept: common phrase |
+| All-Night Tower, Ribbon Rocket, Hover Rock, Sunflower Rocket | Nothing in games | Kept |
+| Campfire, Sun over Hills, Thundercloud, Kiln Bird | Nothing as game cosmetics | Kept |
+| Clear Night, Dusk Towers, Hourglass Spiral, Planet Rise | Nothing in games | Kept |
+| Star Nursery | "Stellar Nursery", a small idle game from 2026 | Kept: the astronomy term, a different word |
+| Polar Night | Several small games of that title | Kept: the natural phenomenon |
+| Cloudburst | A Fortnite weapon wrap | Kept: common word, a different item kind |
+| Glove Clap, Nightcap Nap, Party Blower, Shades On | Nothing as emotes | Kept |
+| Heartbeat | A Fortnite weapon wrap | Kept: common word, a different item kind |
+| Tank Sale, Ahead of Schedule | Nothing as levels | Kept |
+| Clay Capsule | Nothing | Kept |
+| Flintfoot (player byname) | Nothing (Dragonlance has a mule called Fleetfoot) | Kept |
+
+### Nits
+
+- `ui.info.rookie` now says "After that, your Ranked and Ladder opponents adapt to your recent results." (206fdfce). I checked that it is true: both run through the same ladder matchmaking (`src/meta/matchmaking.ts`). The key joins the `SHOWN_FOR_RANKED` lint.
+- The stale 844 capture is replaced by `docs/reports/fix55-copy/vs-general-844.jpg` ("Elder Mudtoes" against Captain Kettle).
+- `oops_mine` "Oops. That one was mine.": left as it is. Chat is an allowed peak, the line predates this work, and it is the player's own apology, where "Oops" is the natural word.
+- The power descriptions keep their plain images under the joke names ("Vacuum": "A small black hole..."). That is meant: the name is the joke and the description is the rule, so a player can still read what it does.
+
+### One thing I noticed
+
+The warm-up capture shows the player "Elder Mudtoes" against the AI "Mossa Flintfist". The player bynames and the AI names come from different lists, so "Chief Flintfoot" against "Mossa Flintfist" can happen. It reads as a coincidence, not a bug; I left both lists alone and mention it for the reviewer.
+
+### Measured
+
+- After merging main-ipy06f again: typecheck and lint clean; the whole vitest suite has 530 files passed, 1 skipped; 10,786 tests passed, 3 skipped.
+
 ## Push 1 (2026-12-25)
 
-READY FOR REVIEW: 999fd3911e1b04de4b8b5017c7abb86581719bea P4 COPY items ui-14, ui-3, ui-5, ui-9, ui-15, ui-4, ui-8, ui-10, design-5 and the string halves of design-4 and design-7, merged with main-ipy06f at f2ba3e4e
+Was ready for review: 999fd3911e1b04de4b8b5017c7abb86581719bea P4 COPY items ui-14, ui-3, ui-5, ui-9, ui-15, ui-4, ui-8, ui-10, design-5 and the string halves of design-4 and design-7, merged with main-ipy06f at f2ba3e4e
 
 ### What was built, per item
 
