@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import type { CapsuleTier, Rarity } from '@/contracts/ids';
 import { cloneSfc32, seedSfc32, sfc32Next } from '@/core/rng';
 import { AGE_ORDER, FORMAT_MODES, FORMAT_ORDER, commanderName, content, playerName, roadAmber } from '../index';
+import { CONQUEST_FOLD_LIVE } from '../conquestFold';
 import { contentAllReleased as full } from '../../../tests/fixtures/allReleased';
 import contentStrings from '@/i18n/content.en.json';
 
@@ -246,7 +247,8 @@ describe('Arenas and ladder (A6.3, A6.8)', () => {
     expect(a2).toMatchObject({ dropAges: AGE_ORDER.slice(0, 6) });
     expect(a2?.gateRewards).toContainEqual({ kind: 'ageUnlock', ages: ['industrial', 'modern'] });
     expect(a3?.gateRewards).toContainEqual({ kind: 'ageUnlock', ages: ['future', 'cosmic'] });
-    expect(a3?.gateRewards).toContainEqual({ kind: 'conquestUnlock' });
+    // Item 55 design-8: with Conquest folded into the War Path, Gate 3 names its bigger capsules instead.
+    expect(a3?.gateRewards).toContainEqual(CONQUEST_FOLD_LIVE ? { kind: 'biggerCapsules' } : { kind: 'conquestUnlock' });
     for (const a of arenas.list.slice(2)) expect(a.dropAges, a.id).toEqual(AGE_ORDER);
     expect(arenas.list[7]?.gateRewards).toContainEqual({ kind: 'skin', skin: 'crystal_spire' });
     // The 2026-09-29 ladder: Gate 7 gives Gold (the old Aeon), Gate 8 Platinum

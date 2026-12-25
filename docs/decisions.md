@@ -5133,6 +5133,57 @@ PLAN-3 section 6.2, K3a; DESIGN A18.17.18. Choices where the design left one (th
   beyond the brief's file list: the swap has no other home. Mild sets on purpose: a strong contrast made the Twins'
   Cosmic levels 18-24 points easier. The foe portrait is the HUD's (`docs/requests/fix55-opponents-twins-portrait.md`).
 
+- **design-7, the scripted third capsule's own kind.** `PendingCapsule.kind` gains `script` (contracts, both schema
+  picklists, `capsules.kinds.script`: climbs from Bronze, counts for pity, named "Starter Capsule" like every other
+  scripted capsule in the tray and the show). `openCapsule` grants it right after capsule 2 instead of a `daily`; the
+  roll is the same (the script branch of `grantCapsuleAt`, the same random stream), and it no longer takes and gives
+  back an allowance. `daily` stays for the legacy allowance. A save that already holds the old `daily` third
+  capsule keeps it: the tray and the show already call any scripted capsule "Starter Capsule" (`scriptIndex`), so no
+  save step is needed for it. The name key `capsuleKind.script.name` lives in `campaign.en.json`; the content strings
+  test accepts content keys from that file until the copy track folds them in.
+- **design-7, the Odds sheet's Supply section.** `OddsModel.supplyShown` is true while allowance is left (Home's
+  test, `supplyView`) or an unopened Supply Capsule waits in the tray; the brief named only the first, but a player
+  who holds a Supply Capsule must still see its odds (A15.3). Without either, the sheet drops the Supply odds and its
+  reveal note reads "Sundial Capsules show their tier when you open them." (`campaign.odds.revealNote`).
+- **design-5's code, the level tag.** `puzzle` leaves `SHOWN_ROLES`; `constraintTagKey(level)` tags a level whose
+  ★★ goal constrains how it is played ("No Economy research", `campaign.level.tag.noEconomy`; today only the
+  `noEconomy` goal, which every puzzle level has). The tag shows only once the goals are shown, so it never discloses
+  a hidden goal (every puzzle level is past `goalsFromLevel` anyway). The names that promise more than the level
+  holds ("Phalanx Puzzle", "Gear Puzzle") are P4's copy; the authored levels come after this package.
+- **design-8, Conquest folds into the War Path (owner decision D5, moved to now).** One switch,
+  `CONQUEST_FOLD_LIVE` in `src/content/conquestFold.ts`, on by default as the orchestrator asked. On: the board never
+  opens and a Conquest result pays nothing (`conquestUnlocked`/`applyConquest` take a `folded` argument, so the
+  board's own tests still run it with the switch off); Mode select, the Modes panel and Home's nav lose the Conquest
+  entry; the Conquest route lands on the War Path; Arena 3's gate names "Bigger capsules: more cards and Amber" (the
+  all-ages tables that start there) instead of "Conquest opens".
+- **design-8, the nine Conqueror levels and carried stars.** Each Conquest General has one War Path node: the region
+  boss they are, or, for Baroness Ledger (no boss), her first Lieutenant node (Bronze L5). Her stars on the Conquest
+  board are carried to that node as `warPath.carried` (1-3), kept apart from `warPath.stars` on purpose: carried stars
+  are no clear, so the node stays locked or current and its first-clear rewards (a boss's capsule, Epic and Amber,
+  the Cosmic boss's Aeon among them) still wait. Otherwise a Conquest veteran would lose rewards they never had, and
+  the path would skip levels they never played. The node and the Conqueror track show the larger of own and carried
+  stars; region totals and star forts count own stars only, because they pay for War Path play.
+- **design-8, the Conqueror track.** The milestones (9, 18, 27: Jade, Jade, Aeon and the title Conqueror) pay from
+  the stars on the nine levels, own or carried, as War Path Capsules of the milestone's tier, checked when a new own
+  star lands on a Conqueror level. `conquest.milestonesClaimed` stays the record, so a chest Conquest already paid
+  never pays twice and nothing earned is lost (A15.1). The title rule counts the track too. The sheet of a Conqueror
+  level shows the track ("11/27 stars · next chest at 18") and, while the node is unbeaten, the carried note; Profile's
+  "Conquest stars" becomes "Conqueror stars" and the result's progress bar follows the track.
+- **design-8, the save step (prepared, not registered).** `src/save/conquestFold/step.ts`, version in one constant
+  (`CONQUEST_FOLD_SAVE_VERSION = 19`, the same planned number as merge15's: the orchestrator renumbers at the merge).
+  It writes `warPath.carried` from `conquest.stars` through a frozen General-to-level table (a test holds it equal to
+  the content, with and without merge15) and leaves Conquest as it is; idempotent. Until it is registered,
+  `carriedStars` reads the same numbers from `conquest.stars`, so the switch works on today's v18 saves and the step
+  changes nothing a player sees (a test checks both give the same track).
+- **design-8, round 3 FIX 1: chests already reached.** `settleConquerorMilestones` pays every Conqueror milestone
+  the track has reached and nobody has paid, on the first timer tick (boot ticks every loaded save, so a veteran's
+  chest is in the tray before any screen shows the track) and on every War Path result (its steps then show on the
+  result). The level sheet's "next chest" is the first chest not paid, so it never skips one the player has not had.
+  The tester profiles count the chests their stars reached as claimed, as a player at that point would have them.
+- **design-8, the fold is one-way (round 3 nit 5).** Once the prepared step has run, `warPath.carried` is frozen: if
+  the switch were turned off and on again, Conquest stars won while it was off would not be carried. Turning it on
+  is meant to be final.
+
 ## Item 12 prototype: Miracle skips the owner's loss XP (UPGRADES-12; behind `upgradePaths`; 2026-12-24)
 
 - **Miracle is the one place research touches XP** (the item 12 doc's rule 3.0.6 keeps research away from XP). A troop

@@ -5,6 +5,7 @@
  * import meta, DESIGN B2), held equal by `test/warPathModel.test.ts`.
  */
 import type { AgeId, MatchStats, SaveDoc, WarPathDifficulty } from '@/contracts';
+import { CONQUEST_FOLD_LIVE, carriedStars } from '@/content/conquestFold';
 import type { Content, StarGoal, WarPathLevel, WarPathUnlock } from '@/content/types';
 import { cardChapter, levelChapter, sideParentId } from '@/content/warPathChapters';
 import type { TabId } from '../../router';
@@ -40,6 +41,8 @@ export interface MapNode {
   ahead: number;
   /** X0 side node: `i` is the main level it hangs off; an open side node draws as `current`. */
   side?: boolean;
+  /** Item 55 design-8: Conquest stars carried onto this Conqueror level (0 elsewhere); not a clear. */
+  carried?: number;
 }
 
 export interface MapRegion {
@@ -73,6 +76,7 @@ export function mapNodes(save: SaveDoc, content: Content): MapNode[] {
   const p = progressOf(save);
   const cur = currentLevelId(save, content);
   const curIndex = cur ? content.warPath.order.indexOf(cur) : content.warPath.order.length;
+  const carried = CONQUEST_FOLD_LIVE ? carriedStars(save, content) : {};
   return content.warPath.order.map((id, i) => {
     const stars = p.stars[id] ?? 0;
     const level = content.warPath.levels[id]!;
@@ -84,6 +88,7 @@ export function mapNodes(save: SaveDoc, content: Content): MapNode[] {
       crown: p.crowns[id] ?? 0,
       i,
       ahead: Math.max(0, i - curIndex),
+      ...(carried[id] ? { carried: carried[id] } : {}),
     };
   });
 }

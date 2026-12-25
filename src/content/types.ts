@@ -256,6 +256,8 @@ export type GateReward =
   | { kind: 'capsule'; tier: CapsuleTier }
   | { kind: 'ageUnlock'; ages: AgeId[] }
   | { kind: 'conquestUnlock' }
+  /** Item 55 design-8: Arena 3's capsules roll the all-ages table (more cards and Amber), shown in Conquest's place. */
+  | { kind: 'biggerCapsules' }
   | { kind: 'skin'; skin: SkinId }
   | { kind: 'wardenJoins' };
 

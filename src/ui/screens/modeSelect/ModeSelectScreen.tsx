@@ -26,6 +26,7 @@ import type {
   Difficulty,
   GeneralId,
 } from "@/content/types";
+import { CONQUEST_FOLD_LIVE } from "@/content/conquestFold";
 import type { AgeId, FormatId } from "@/contracts";
 import type { ComponentChildren } from "preact";
 import { useState } from "preact/hooks";
@@ -605,37 +606,40 @@ export function ModeSelectScreen(p: { route: RouteOf<"modeSelect"> }) {
           <p class="mode-card__help">{t("ui.mode.skirmish.help")}</p>
         </ModeCard>
 
-        <ModeCard
-          id="conquest"
-          art={nextConquest ? <ConquestArt general={nextConquest.general.id} age="medieval" /> : null}
-          title={t("ui.mode.conquest.title")}
-          selected={sel === "conquest"}
-          onSelect={select}
-          locked={
-            u.conquest ? null : t("ui.lock.arena", { n: u.conquestArena })
-          }
-          action={
-            <Button
-              kind={kindOf("conquest")}
-              size="lg"
-              wide
-              autofocus={sel === "conquest"}
-              testid="conquest-open"
-              onClick={() => router.go({ id: "conquest" })}
-            >
-              {t("ui.mode.conquest.open")}
-            </Button>
-          }
-        >
-          <p class="mode-card__meta">
-            <StarIcon size={20} />
-            {t("ui.conquest.starsOf", {
-              n: conquest.totalStars,
-              max: conquest.maxStars,
-            })}
-          </p>
-          <p class="mode-card__help">{t("ui.mode.conquest.rules")}</p>
-        </ModeCard>
+        {/* Item 55 design-8: Conquest folds into the War Path (A18.7.10); its card leaves with the switch on. */}
+        {CONQUEST_FOLD_LIVE ? null : (
+          <ModeCard
+            id="conquest"
+            art={nextConquest ? <ConquestArt general={nextConquest.general.id} age="medieval" /> : null}
+            title={t("ui.mode.conquest.title")}
+            selected={sel === "conquest"}
+            onSelect={select}
+            locked={
+              u.conquest ? null : t("ui.lock.arena", { n: u.conquestArena })
+            }
+            action={
+              <Button
+                kind={kindOf("conquest")}
+                size="lg"
+                wide
+                autofocus={sel === "conquest"}
+                testid="conquest-open"
+                onClick={() => router.go({ id: "conquest" })}
+              >
+                {t("ui.mode.conquest.open")}
+              </Button>
+            }
+          >
+            <p class="mode-card__meta">
+              <StarIcon size={20} />
+              {t("ui.conquest.starsOf", {
+                n: conquest.totalStars,
+                max: conquest.maxStars,
+              })}
+            </p>
+            <p class="mode-card__help">{t("ui.mode.conquest.rules")}</p>
+          </ModeCard>
+        )}
       </div>
       {skirmish ? (
         <SkirmishSetup

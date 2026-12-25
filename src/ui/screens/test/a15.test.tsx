@@ -17,11 +17,25 @@ import { PARENT_LINES } from '../settings/SettingsScreen';
 import { text } from './dom';
 import { flush, mount, type Mounted } from './harness';
 
+// Item 55 design-8 folds Conquest into the War Path (`CONQUEST_FOLD_LIVE`, on). The board's own tests switch it off
+// for their case only; the getter reads the flag on every use.
+const fold = vi.hoisted(() => ({ live: true }));
+vi.mock('@/content/conquestFold', async (orig) => {
+  const mod = await orig<typeof import('@/content/conquestFold')>();
+  return {
+    ...mod,
+    get CONQUEST_FOLD_LIVE() {
+      return fold.live;
+    },
+  };
+});
+
 let m: Mounted | null = null;
 afterEach(() => {
   m?.unmount();
   m = null;
   vi.useRealTimers();
+  fold.live = true;
 });
 const calls = (name: string) => m!.log.calls.filter((c) => c.name === name);
 
@@ -209,6 +223,7 @@ describe('Peak rank and the Conquest ladder (A15.9)', () => {
   });
 
   it('draws the Generals by tier, hardest on top, with the player above the highest beaten', () => {
+    fold.live = false;
     m = mount({ state: 'maxed', routes: [{ id: 'home' }, { id: 'conquest' }] });
     const ids = m.qa('[data-testid^="cq-gen-"]').map((e) => e.getAttribute('data-testid'));
     const tiers = content.generals.conquest.board.map((b) => b.tier);
