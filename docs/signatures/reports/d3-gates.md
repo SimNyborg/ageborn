@@ -3,10 +3,41 @@
 **Status:** the "now" half of PLAN-3 6.10 is built and pushed on `d3-gates`: G3a (merged), the drop-3 fixture, the
 kinds and their off variants, the event counts, "AI off", G2's scenarios, G5's proxies, the SK rows with the SK3
 lever drivers, G4, G1's reported rows, G6's breakers, WP, the smoke event table, the shard table and a CLI. What waits
-is listed below with what it waits for. Branch `d3-gates`, merged up to `main-ipy06f` b4be0cc (SIM-B3 in, SIM-A3 not yet).
+is listed below with what it waits for. Branch `d3-gates`, merged up to `main-ipy06f` f2ba3e4 (SIM-A3, SIM-B3 and C3a in).
 
 Brief: PLAN-3 section 6.10, only the parts that run now behind the switch (PLAN-3 section 4). Everything plays a
 drop-3-shaped fixture (`tools/test/drop3Fixture.ts`); none of it changes `src/`.
+
+## FIX round 4 (REVIEW-D3S, checked at 807145b): answered
+
+Merged `main-ipy06f` f2ba3e4: SIM-A3 (6e54b9c), SIM-B3 (8c06af0) and C3a (e5f3f21) are all in.
+
+1. **Round 3 item 1** was fixed in 475297c (below), which this round had not seen. On the full base it holds: the
+   ten-card battle counts fuse 19, bomb 6, strafe 9, switch 32, marks 14, primed 48, splash staggers 22, EMP pulses
+   16, charge swings 0 and glances 0 (the reviewer's numbers); both tracks fire every kind, and the Tankette lane
+   lands 7 charge swings. Before SIM-A3 it held with K3a at 0/0/0 (475297c's measure).
+2. **The power rows (nit 1)** are built, so no note says "waits for K3a" any more. `runLane3` has a `castAt` option:
+   one side gets a power in its slot and casts it, as a real `power` command, at each enemy planter as its charge
+   sticks (`fuse`) or each diver as it locks (`dive`), on the next tick, with gold, reload and lockout topped up so the
+   row reads the rule. `catchPowers` lists the age's harmful powers whose effect can hit the source, as the sim's
+   catch screens it (ground for a planter, air for a diver), starters first. Each is tried on every seed; the best
+   judges the row (≥ 90% duds or spoiled, and more than without) and the note lists every power with its casts.
+   On the fixture (5 seeds):
+   - `fuse_dud`, a power on the Sticky Bomber: 100% duds against 16.7% unstunned (pass). Strafing Run, Creeping
+     Barrage, Concussion Shells, Tank Rush and the Carpet Bomber each 100%; the Sniper Team 50% (its strike locks the
+     unit it picks, not always the planter).
+   - `dive_aa`, a power on the Dive Bomber: 100% spoiled against 0% without (pass): Creeping Barrage and the Sniper
+     Team 100%; AA Screen 0%, a true read (a `home` power cannot reach a ball held in the enemy half).
+3. **The chip-key check (nit 2)** calls CONTENT-3's `kwChipKeys` and checks both the name and the rule key of every
+   variant chip (a variant that reads its family's chip, Flying, is the family's check). Tested on hand-made rows
+   (a missing `.rule` is named) and on every drop.
+
+**A finding for the lead (question 5):** the fixture's strafe diver (the Star Fighter: `searchLu` 200, no escort)
+never locks in any held set-up, so every strafe row (`dive_ball`, `dive_aa`, `dive_bait`, and now its power row)
+fails by lesson 19. The cause is the set-up, not the rule: the Hold flag is clamped to own-side p 800, so two held
+fronts stand at least 400 lu apart, and a diver with no escort waits at its own flag. On Charge it does lock (once in
+30 s, then the fight resolves). The bomb diver reaches because its escort lets it fly ahead of its front. Real
+content's strafe diver comes with C3b.
 
 ## FIX round 3 (REVIEW-D3S, checked at 1cdce2c): answered
 
@@ -47,7 +78,7 @@ drop-3-shaped fixture (`tools/test/drop3Fixture.ts`); none of it changes `src/`.
   Forward Base gets `g1.modern.forward_base`, and no camp gets a row while its levy is unchanged.
 - **The variant chip key (CONTENT-3 3):** my integrity check already exempts Flying's variants (they read
   `kw.flying.name`). When CONTENT-3's helper `kwChipKeys(signature)` lands in `src/content/raw/signatures/keys.ts`,
-  the check should call it instead of deriving the key itself; I will switch on the next push after it merges.
+  the check should call it instead of deriving the key itself. Done in FIX round 4: the check calls it.
 - **The copy check on both drops' previews (REVIEW-D3S 3):** waits for C3a (in the table below).
 
 ## FIX round 2 (REVIEW-D3S, checked at 1ad1f6f): answered
@@ -219,14 +250,12 @@ These are tool checks, not numbers to tune (PLAN-3: smoke rows before X3 find br
 | Waits | For |
 |---|---|
 | Smoke rows on real drop-3 content (scenarios, G5 at smoke size with `overrun_rush` first, G4 smoke on the first C3a matrix, the event table) | C3a merging into `main-ipy06f` (CONTENT-3) |
-| The Fuse, Dive, EMP switch, pulse and splash-stagger rows firing | K3a and K3b (SIM-A3, SIM-B3); until then they fail by lesson 19, as they should |
 | `--merge15` in every tool | item 15's `merge15` overlay (none exists yet); the merged Future is read as the Future plus Cosmic meanwhile |
 | The hooks (jobs.ts "AI off", variants, proxies registry, `runLane`'s event hook, sim-cli, the skill board, `run.sh`/`lists.ts`) | F2 closing (`docs/requests/sig3-gates-hooks.md`) |
 | Agreeing the AI-off fact names | AI-3's report (`drop3OffBook` clears any `sig3*` field and the named facts; the twin test does not rest on names) |
 | X3, T3 and the release runs (go files, the README's shard table on the measured commit) | the lead's batch lists after C3a/C3b and the orchestrator's go |
 | The copy check on drops 1 and 2's previews with the reworded rules | C3a (PLAN-3 14.1 REVIEW-D3S 3) |
-| The chip-key check calling `kwChipKeys` | CONTENT-3's helper in `raw/signatures/keys.ts` |
-| Power rows (`fuse_dud`'s power on the planter, `pulse_window`'s power inside and outside, `dive_aa`'s air-hitting power) | K3a and the lane kit's powers |
+| `pulse_window`'s power inside and outside the pulse | a `castAt` trigger on a mark (`castAt` aims at a planter or a diver today); not asked for in round 4 |
 
 ## Questions for the lead
 
@@ -242,6 +271,10 @@ These are tool checks, not numbers to tune (PLAN-3: smoke rows before X3 find br
    hardly show on it. The rows report a base margin beside it. Should G6 judge the margin where the win share
    saturates (for example above 90%), or should the pressure seat be stronger (a tier bot that also trains the
    shooters)?
+5. **The strafe diver's set-ups (FIX round 4 finding):** with the Hold flag clamped to own-side p 800, a diver with no
+   escort and a 200 lu search never reaches a held ball, so its rows cannot fire. Should the strafe rows put the
+   diver's side on Charge (the dive then happens on the walk-up, once or twice a run), or should the set-up move the
+   ball forward past the held flag, or is a strafe diver without an escort itself the thing to fix (C3b's data)?
 
 ## Requests written
 

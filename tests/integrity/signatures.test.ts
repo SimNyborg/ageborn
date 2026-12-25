@@ -93,10 +93,11 @@ describe('the family rule on hand-made rows (A18.17.1 as amended by drop 3)', ()
   });
 });
 
-describe('the variant chip strings (A18.17.18: the chip reads kw.<family>.<variant>.name)', () => {
+describe('the variant chip strings (A18.17.18: kwChipKeys, kw.<family>.<variant>.name and .rule)', () => {
   it('names every variant row whose chip string is missing, and passes plain rows', () => {
-    const table = { 'kw.heal.mend.name': 'Mend' };
+    const table = { 'kw.heal.mend.name': 'Mend', 'kw.heal.mend.rule': 'x', 'kw.heal.repair.rule': 'x' };
     expect(missingVariantKeys([row('a', 'heal', 'mend'), row('b', 'heal', 'repair'), row('c', 'cleave')], table)).toEqual(['b: kw.heal.repair.name']);
+    expect(missingVariantKeys([row('a', 'heal', 'mend')], { 'kw.heal.mend.name': 'Mend' })).toEqual(['a: kw.heal.mend.rule']);
     // Flying keeps its own chip: the carpet variant needs no string of its own
     expect(missingVariantKeys([row('sky_fortress', 'flying', 'carpet')], {})).toEqual([]);
   });

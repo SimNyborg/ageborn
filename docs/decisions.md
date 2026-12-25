@@ -4840,6 +4840,13 @@ PLAN-3 section 6.1 items 1-3; DESIGN B15.5 lists the contracts. Choices where th
   drop-3 kind touches (its charge swings land in both drop-3 states); the ten-card battle asserts shots, deaths and
   EMP pulses, and the all-or-none clause holds per track (K3a: fuse, dive bomb and strafe; K3b: switch, pulse, primed,
   splash stagger), so main stays green whichever of SIM-A3 and SIM-B3 merges first (REVIEW-D3S round 3).
+- **The power rows use a real cast.** `runLane3`'s `castAt` puts a power in one side's slot and sends a `power`
+  command at each enemy planter as its charge sticks, or each diver as it locks, with gold, reload and lockout topped
+  up, so the row reads K3a's catch, not the economy. Every harmful power of the age that can hit the source is tried
+  and the best judges the row (≥ 90%, and more than without); each is reported, so a power out of reach shows as a
+  true read rather than a failed row (REVIEW-D3S round 4).
+- **The chip-key check calls `kwChipKeys`** and checks the rule key as well as the name; the Flying exception comes
+  from the helper, not from a list of our own.
 
 ## Signatures drop 3 (CONTENT-3): the Modern overlay, C3a (2026-12-25)
 

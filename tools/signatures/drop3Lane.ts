@@ -12,12 +12,18 @@
  * One scripted helper drop 3 needs: `stunPlanters` stuns a planter `afterTicks` after each charge it sticks, for
  * `ticks` (the `fuse_dud` scenario's stun on the planter inside its 2 s), through the sim's own `applyStatus` (as a
  * stun from a power or an EMP would land: windups cancelled, the event emitted).
+ *
+ * The other, `castAt`, gives one side a power in its slot (for every age of its plan) and casts it, as a command,
+ * aimed at the source of each charge stuck (`fuse`) or dive locked (`dive`) by the other side, on the next tick (the
+ * `fuse_dud` and `dive_aa` power rows: K3a judges the catch at the cast). Gold and the reload are topped up before
+ * each cast and the lockout cleared, so the row reads the rule, not the economy; rejections are counted by reason.
  */
-import type { CardId, CompiledContent, Side, Tag } from '../../src/contracts';
-import { BP, MILLI } from '../../src/core';
+import type { CardId, CompiledContent, Side, Tag, TimedCommand } from '../../src/contracts';
+import { BP, MILLI, PPM } from '../../src/core';
 import { createSim } from '../../src/sim';
 import { applyStatus } from '../../src/sim/damage';
-import { devSpawn, simCtx } from '../../src/sim/debug';
+import { devSetGold, devSetPower, devSpawn, simCtx } from '../../src/sim/debug';
+import { pOf } from '../../src/sim/geometry';
 import { baselinePlan, sideConfig } from '../lib/plans';
 import { Drop3Tally, type Drop3Counts } from './drop3Events';
 
@@ -45,6 +51,8 @@ export interface Lane3 {
   decoys?: readonly CardId[];
   /** Stun each planter this long after each charge it sticks (`fuse_dud`). */
   stunPlanters?: { afterTicks: number; ticks: number };
+  /** One side casts `power` at each enemy planter (`fuse`) or diver (`dive`) as its charge sticks or its dive locks. */
+  castAt?: { side: Side; power: CardId; on: 'fuse' | 'dive' };
   /** Stop when either side's counted units are all dead (default), or play the whole time. */
   until?: 'wiped' | 'time';
 }
@@ -72,17 +80,27 @@ export interface Lane3Run {
   deaths: Record<CardId, number>;
   /** Hits that landed with a mark's raise (`modBp` above 10,000) per side hit. */
   raisedHits: [number, number];
+  /** `castAt`: casts accepted, and rejections by reason. */
+  casts: number;
+  castRejected: Record<string, number>;
 }
 
 /** Plays one drop-3 lane (see the module doc). */
 export function runLane3(content: CompiledContent, s: Lane3): Lane3Run {
   const level = s.level ?? 1;
   const plan = baselinePlan(content);
+  const cast = s.castAt;
+  const slot = cast ? content.powers[cast.power]?.slot : undefined;
+  if (cast && slot === undefined) throw new Error(`castAt: ${cast.power} is not a power`);
+  const planOf = (side: Side): typeof plan =>
+    cast && slot && cast.side === side
+      ? Object.fromEntries(Object.entries(plan).map(([age, l]) => [age, { ...l, powers: { ...l.powers, [slot]: cast.power } }]))
+      : plan;
   const sim = createSim({
     seed: s.seed,
     format: 'full',
     content,
-    sides: [sideConfig(content, plan, { level, label: 'Scenario A', isBot: false }), sideConfig(content, plan, { level, label: 'Scenario B', isBot: false })],
+    sides: [sideConfig(content, planOf(0), { level, label: 'Scenario A', isBot: false }), sideConfig(content, planOf(1), { level, label: 'Scenario B', isBot: false })],
     training: { noClock: true },
   });
   const ctx = simCtx(sim);
@@ -130,7 +148,12 @@ export function runLane3(content: CompiledContent, s: Lane3): Lane3Run {
     shells: {},
     deaths: {},
     raisedHits: [0, 0],
+    casts: 0,
+    castRejected: {},
   };
+  /** `castAt`: the enemy sources to aim at on the next tick. */
+  let aims: number[] = [];
+  let seq = 0;
   const cardOf = new Map<number, CardId>(ctx.s.units.map((u) => [u.id, u.card]));
   const sideOf = new Map<number, Side>(ctx.s.units.map((u) => [u.id, u.side]));
   const blasters = new Set(Object.values(content.units).filter((u) => u.abilities.some((a) => a.kind === 'onDeathExplode')).map((u) => u.id));
@@ -147,7 +170,16 @@ export function runLane3(content: CompiledContent, s: Lane3): Lane3Run {
       }
       stuns.delete(sim.state.tick);
     }
-    const events = sim.step([]);
+    const commands: TimedCommand[] = [];
+    const target = aims.map((id) => ctx.s.units.find((x) => x.id === id)).find((u) => u !== undefined && u.hp > 0);
+    aims = [];
+    if (cast && slot && target) {
+      devSetGold(sim, cast.side, 100_000);
+      devSetPower(sim, cast.side, PPM, slot);
+      ctx.s.sides[cast.side].powerLockoutUntil = 0;
+      commands.push({ t: 'power', side: cast.side, slot, p: Math.trunc(pOf(target.x, cast.side) / MILLI), tick: sim.state.tick + 1, seq: seq++ });
+    }
+    const events = sim.step(commands);
     tally.push(events);
     for (const e of events) {
       switch (e.e) {
@@ -162,7 +194,17 @@ export function runLane3(content: CompiledContent, s: Lane3): Lane3Run {
             }
           }
           break;
+        case 'powerTelegraph':
+          if (cast && e.side === cast.side) run.casts += 1;
+          break;
+        case 'commandRejected':
+          if (cast && e.side === cast.side && e.t === 'power') run.castRejected[e.reason] = (run.castRejected[e.reason] ?? 0) + 1;
+          break;
+        case 'dive':
+          if (e.phase === 'telegraph' && cast?.on === 'dive' && sideOf.get(e.id) !== cast.side) aims.push(e.id);
+          break;
         case 'fuse':
+          if (e.phase === 'stuck' && cast?.on === 'fuse' && sideOf.get(e.by) !== cast.side) aims.push(e.by);
           if (e.phase === 'stuck' && s.stunPlanters) {
             const at = e.tick + s.stunPlanters.afterTicks;
             stuns.set(at, [...(stuns.get(at) ?? []), e.by]);
