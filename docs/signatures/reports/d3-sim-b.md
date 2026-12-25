@@ -5,6 +5,10 @@ Branch `d3-sim-b` from `main-ipy06f` at 6159b8b (M0 merged: `src/contracts/conte
 
 ## Status (newest first)
 
+- 2026-12-25 ~17:35 UTC: **Review round 3 PASS**; e0656c2 is merged on `main-ipy06f` (c371bf58). Merged
+  `main-ipy06f` (b4be0cc0) into this branch as asked (only conflict: `docs/decisions.md`, main's new sections kept).
+  The ruling-7 comment nit was already done in 81c90e42 and is in this push. Against main the branch now differs only
+  in those comments (`rules.ts`, `units.ts`) and this report. K3a is not on main yet.
 - 2026-12-25 ~16:00 UTC: **Merged `main-ipy06f` (06266742)** and acted on the lead's rulings (PLAN-3 14.1, SIM-A3
   items 6 and 7, which name SIM-B3 too). Item 7: the stale M0 comments in `rules.ts` (the stub block, the volley row,
   the compile section) and `units.ts` (the slot block) now say K3b's rules read the hardlight, heal-tag, pulse,
@@ -39,7 +43,9 @@ Branch `d3-sim-b` from `main-ipy06f` at 6159b8b (M0 merged: `src/contracts/conte
 | 7f3bf659 | Review round 1: items 1 and 2 and the nits |
 | e0656c2f | Report: round 2 answered |
 | 81c90e42 | Merge of `main-ipy06f` 06266742; the lead's rulings 14.1 (items 6 and 7) |
-| (this push) | Report: full suite and build on the merged tree |
+| bf2a9ad6 | Report: full suite and build on the merged tree |
+| fd8be91c | Merge `main-ipy06f` (b4be0cc0), after review round 3 PASS |
+| (this push) | Report: round 3 PASS, full suite and build on the new merge |
 
 ## How to use each kind (for CONTENT-3, VIEW-3, AI-3, GATES-3)
 
@@ -158,8 +164,8 @@ New files: `src/sim/sig3bRules.ts`, `src/sim/primed.ts`, `src/sim/systems/hardli
 
 - `npx tsc -p tsconfig.json --noEmit`, `npx tsc -p tsconfig.node.json --noEmit`, `npx eslint src/sim`: clean.
 - `npx vitest run src/sim src/ai src/content src/render`: 158 files, 2,857 tests green (goldens 01-18 included).
-- Whole suite `npx vitest run` on the merged tree (81c90e42): 502 files, 10,434 tests green (1 file and 3 tests
-  skipped, none in K3b files). `npm run build`: green.
+- Whole suite `npx vitest run` on the merged tree (fd8be91c): 509 files, 10,556 tests green (1 file and 3 tests
+  skipped, none in K3b files). `npm run build`: green. Typecheck and `eslint src/sim`: clean.
 - Saves: no save change (`SAVE_VERSION` stays 17; no field of `SaveDoc` touched). `SIM_VERSION` stays 10.0.0.
 
 ## What waits, and for what
