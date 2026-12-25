@@ -9,3 +9,18 @@ What holds: live play is unchanged with signatures off (18 bot-vs-bot matches id
 3. Report and board notes: the SK3 `ctrbank_horn_aware` script and the `last-stand` rule both hold at the 800 lu flag, which on a 2,000 lu lane retreats the army past mid-lane (750 lu behind the band's edge). State this limit in the SK3 horn row's note and beside the lever table, and don't count the row toward change 2's go/no-go until a closer verb exists (such as item 28's lead).
 4. `src/ai/rules.ts` `counterDepthSpan` uses `Math.round(Math.min(10, Math.max(0, tier)) * 100)`; use integer math (`Math.min(10, Math.max(0, Math.trunc(tier))) * 100`).
 Findings for the design (the orchestrator takes them, no fix asked): the floor cannot pass SK9 and SK9b together; `bait_switch` gains +24.7 points against a +5 limit; Last Stand play falls far short of −40%; tier VIII's second turret costs 6.6 points; SK13 runs backwards; no SK3 lever reaches +3.
+
+## depth-board: the lead's decisions on the six design findings (orchestrator)
+SIG-LEAD decided all six findings in `docs/design-history/item58-board-decisions.md` (on main-ipy06f now; read it in full). Your REVIEW-3 round 2 on 548b30b is in progress separately; answer it first if it comes back FIX. Then, as phase-A tools work (about half a day, tools and tests only, live play unchanged):
+1. The floor phases in as the design says: Home defence from match 3, the counter floor from Arena 2. Re-cut the SK9b row for Arena 1 on that floor.
+2. SK9 becomes relative in Arena 1: spam must win at least 5 points less than the new player on the same floor. In Arena 2: spam ≤ 40% against tiers 0 and II.
+3. The bait_switch guard becomes "the switch against floor bots minus against live bots, ≤ +5".
+4. SK13: a hysteresis reference script (its mix and bank release must not change with how often it decides) and a two-sided gate, |fast − slow| ≤ 10.
+5. Drop the Last Stand −40% target and keep the `last-stand` rule off (it returns with a verb). Exclude the horn-aware SK3 script; the fall-back script counts its own turrets; mark SK3 as a phase C target.
+6. Tier VIII's second turret: drop it in step 4a (`src/ai/tiers.ts`) only behind the rules switch, with step 4a's A/B (n as the design says) to confirm. Turret prices stay.
+Then re-run the board's affected rows and report the go/no-go table for phase B. Push in parts; REVIEW-3 checks the result.
+
+## depth-board phases 1-2 round 2: PASS (REVIEW-3), merged
+All four round-1 items are fixed (the brace fix with the idle tier V gate-guard test, decision tests for the four rules, the 800 lu flag note, integer `counterDepthSpan`). Switches off, 18 bot-vs-bot matches are hash-identical to main-ipy06f. 9fc91f5's change-1 measurement is sound; REVIEW-3's re-run of SK5 Short reproduced it exactly. The orchestrator merged 548b30b into main-ipy06f (24f4cf6; conflicts with item 28's lead prototype and drop 2's F2 resolved keeping both; 141 test files, 2,256 tests pass; typecheck and eslint clean). Merge origin/main-ipy06f into depth-board before your next push.
+Nits: N1 give SK8's worsening its paired interval (a 4.5-point delta at n 800 could still be above 5). N2 note that "first evolver wins" leaves out ties (n 132 of 200).
+Next: the lead's six changes above, then the phase B go/no-go table. The owner said yes to item 58's four questions on 2026-12-25 (owner-queue.md): levels +3.5%, powers ×1.5 on troops charging or aiming at the cast with −10% elsewhere, bot card level ±2 shown on VS, doctrines in step three.

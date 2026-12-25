@@ -12,7 +12,7 @@
  *                                                       held balls (`DROP_G7_PROXIES`: drop 1's `line_ball`)
  *   npx tsx tools/gates/lists.ts formations [drop]      the formations the drop switches on (G6)
  *   npx tsx tools/gates/lists.ts formed <age> [drop]    the formations with member cards in one age (G6 per age)
- *   npx tsx tools/gates/lists.ts probes [drop]          G1's probes as card:age[:today] (A18.17.14's G1 note)
+ *   npx tsx tools/gates/lists.ts probes [drop]          G1's probes as card:age[:today|:self] (A18.17.14's G1 note)
  *   npx tsx tools/gates/lists.ts liveread <live|liveRules> [drop]  the G5 proxies read against the live content
  *   npx tsx tools/gates/lists.ts anchor [drop]          a baseline card of the first age (a mirror-only balance run)
  *
@@ -69,7 +69,7 @@ export function gateList(args: readonly string[]): string[] {
       const content = contentFor({ signatures: drop(a) });
       const changed = changedCards(referenceContent(drop(a)), content, drop(a) <= 1 ? signatureAges(content) : undefined);
       const picks = drop(a) >= 2 ? baselineProbes(content, baselinePlan(content), changed, [...new Set(changed.map((c) => c.age))]) : [];
-      return g1Probes(drop(a), picks).map((p) => `${p.probe}:${content.units[p.probe as CardId]?.age ?? '?'}${p.today === true ? ':today' : ''}`);
+      return g1Probes(drop(a), picks).map((p) => `${p.probe}:${content.units[p.probe as CardId]?.age ?? '?'}${p.self === true ? ':self' : p.today === true ? ':today' : ''}`);
     }
     case 'liveread':
       if (a !== 'live' && a !== 'liveRules') throw new Error('liveread needs live or liveRules');

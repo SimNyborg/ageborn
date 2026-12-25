@@ -4576,3 +4576,73 @@ Follow-ups to the two entries above, on the orchestrator's go and REVIEW's job 1
   gas drift, if the shipyard wants one, belongs to the scene's own props (art/blender/world), where it can be lit and
   tinted with the nebula. `skyFlocks.test.ts` now also fails mist over an age whose scenes are all in space, and checks
   the ages with air keep theirs.
+
+## Queue item 55, FACES: REVIEW round 2 of the deep complexions (Track FACES; WP4 visuals art; 2026-12-25)
+
+- **The Friar takes ebony and the Squire Pair umber** (REVIEW 09389a0's preferred fix). The Squire Pair's ebony face
+  under the brim read at 1x as a dark band with only the eye white and the mouth light, the white-eyes-and-mouth
+  caricature read; the Friar's open, bald, round head shows ebony's warm planes fully, and Medieval keeps one card
+  per tone.
+- **A warm eye white on deep faces, by opt-in** (REVIEW's optional note): `heads.EYE_WARM` #D6CBBC, 14% darker and
+  warmer than the kit's white, on umber, mahogany and ebony for a card with `eye_warm=True`: the Friar, the Squire
+  Pair and the SMG Squad for now; the other fifteen deep cards only if REVIEW and the orchestrator want it.
+- **Pose sheets.** Faces merged main's 8bb7331 (drop-only poses in `<slug>.sig<N>.x`); re-rendered cards are filed
+  with `split_pose_sheets.py`, their JSON byte-identical to SIG-ART's split.
+
+## Signatures drop 2 (SIG-LEAD, F2 plan): run 1's reading and the fix round (2026-12-25)
+
+Drop 2's first release-size table (8e45d24, against drop 1) passes G9, SIG and LEG and fails the rest; the plan is
+`docs/signatures/PLAN-2.md` section 8. The decisions that change earlier text:
+- **X2 runs now, on drop 1's F1e numbers**, not after drop 1's switch-on (PLAN-2 section 4). Tuning cannot wait for
+  R4, and since F1e every lever is read on its own regenerated matrix, so the lead regenerates `counters.sig2.json`
+  with each tuning commit. If release run 3 moves a drop-1 number, the matrix is regenerated once more. Golden 19 still
+  waits for R4.
+- **`line_ball` is a held-ball ceiling** (DESIGN A18.17.17 corrected): ≤ 45% and within +5 points of
+  `formation_ball` in the same format. Reading the turtle band's floor as a pass mark made an exploit proxy fail for
+  being weak. The +5 is the held balls' noise allowance (PLAN.md 10.1, decision 4). On run 1 only `short.medieval`
+  stays over.
+- **The raiders are tuned, not held back.** The owner's hold-back order takes the early ages' raiders first, so holding
+  back the Powder Monkey and the Dispatch Rider alone is the owner's call. The levers are HP for the fight and
+  `vsBaseDamage` against the rush (`raider_rush` 44.3% in `short.medieval`); if no pair holds both rows, the facts go to
+  the owner.
+- **Probes where a group has no unchanged card** play the same-group card as today's card (`today: true`): the
+  Highlander for the Corsair, the Dragoon for the Cuirassier, the Steam Tractor for the Steam Golem.
+- **Overrun's answers and Focus against a summoner are judged on what the kind takes or adds** (≤ 2 points, on against
+  off). No tramples against braced and large troops, and Focus reset by one-hit summons, are the counters working;
+  what is left is the card's own strength, read in G1 and G2's matrix.
+- **Spotting never fires** because marks come from troops within 200 lu of the enemy, and the guns stand near them.
+  The Spotting shots are counted in real games first; with under one per match, the Flare Spotter's flare reaches 400 lu.
+- **The Square: numbers first** (fire rate no longer halved, +100% against a charge, trigger 200 lu). A rule only if no
+  numbers reach +2: a charge's multiplier does not apply to a Square member.
+
+## Signatures drop 2 (SIG-LEAD, F2 round 1): what the lead changed and why (2026-12-25)
+
+PLAN-2 8.4 holds the readings. The decisions:
+- **Run 1's drop-2 rows are not used for levers.** They were read on drop 1's matrix. On X2 the bots pick
+  counters that know drop 2's cards, and rows move by up to 20 points. Levers are read on X2 against fresh drop-1 rows
+  of the F1e tree.
+- **A mark draws a spotter's fire** (`spotClass`, drop-2 economy only). With the extra reach alone, Spotting fired
+  0.05 shots a match. With the rule it still adds about 0 in the lane, because the fights are compact. The rule stays,
+  as what a player expects a flare to do. Spotting's weak effect goes to the owner.
+- **The bots guard their gate against an unblocked raider** (`raidGuardWanted`, drop-2 content only through
+  `CardBook.sig2Active`). The raiders' G1 rows need more HP, and at that HP a raider-only rush won 78% because the
+  bots answered raids with turrets alone. The guard brings it to about 25%. Holding the raiders back stays the owner's
+  call: the approved order takes the early ages' raiders first.
+- **The Corsair keeps today's hook.** The drop's longer pull turned a named counter (the Cuirassier) into a loser of
+  that duel.
+- **The Square's numbers, not a rule.** The charge rule planned in 8.1 item 6 already exists (`damage.ts` takes a charge
+  hit on a Square member at ×1).
+- **A drop's tuning leaves the age's Infantry damage alone.** A levy takes those numbers (A16.14.3), so the Riveter
+  keeps 42.
+- **The Carbineer's probe is the Carbineer itself, played as today's card.** Its unchanged same-group cards are all
+  its named counters.
+
+## Signatures drop 2 (F2-CONTENT): four live card texts say their data's numbers again (2026-12-25)
+
+- **Live string fixes, no rule or number changes.** Four live card texts had kept numbers from before their tuning
+  (PLAN-2 section 7, 8.1 item 14): the Drummer Boy's drumroll is 25% faster attacks (it said 15%), the Bagpiper's Dread
+  reaches 140 and slows by 35% (130 and 20%), the Mesmerist's watch dazes every 12 s (15 s), and the Clockwork Tinker
+  winds up a soldier every 7 s (8 s). The content and its hash do not change; the game shows the true numbers.
+- `src/content/test/liveTexts.test.ts` reads each number from the live content, so a later tuning of these four that
+  leaves the text behind fails the test. A scan of every live text that states an aura, a timer or a summon found no
+  other stale number.

@@ -82,6 +82,45 @@ describe('Spotting (A18.17.17)', () => {
     }
   });
 
+  // F2 (PLAN-2 8.1 item 9): with the reach alone, guns took the front enemy in range and almost never fired a spotted
+  // shot in play (0.05 a match), so a mark now draws a spotter's fire ahead of unmarked enemies of its class.
+  describe('a mark draws the fire (F2)', () => {
+    /** A mortar at p 300, an unmarked dummy `near` lu ahead and a marked one `far` lu ahead. */
+    function pair(content: CompiledContent, near: number, far: number) {
+      const sim = arena({ content });
+      const src = devSpawn(sim, 0, 'pebbler', { p: 300 }).id;
+      const n = devSpawn(sim, 1, 'training_dummy', { p: pAhead(sim, src, 'training_dummy', near) }).id;
+      const f = devSpawn(sim, 1, 'training_dummy', { p: pAhead(sim, src, 'training_dummy', far) }).id;
+      applyStatus(simCtx(sim), rt(sim, f), { kind: 'mark', magnitudeBp: 2000, ticks: 1000, amount: 0, frozen: false }, 0);
+      return { sim, src, n, f };
+    }
+
+    it('a marked enemy in range is shot before a nearer unmarked one', () => {
+      const { sim, src, n, f } = pair(SPOT, 100, 160);
+      const ev = stepN(sim, 60);
+      expect(shotsAt(ev, src, f).length).toBeGreaterThanOrEqual(2);
+      expect(shotsAt(ev, src, n)).toHaveLength(0);
+    });
+
+    it('a marked enemy beyond range is shot (spotted) before an unmarked one in range', () => {
+      const { sim, src, n, f } = pair(SPOT, 100, 250);
+      const ev = stepN(sim, 60);
+      const shots = shotsAt(ev, src, f);
+      expect(shots.length).toBeGreaterThanOrEqual(2);
+      expect(shots.every((p) => p.spotted === true)).toBe(true);
+      expect(shotsAt(ev, src, n)).toHaveLength(0);
+    });
+
+    it('without the economy field, or for a troop that cannot spot, the nearer enemy is shot', () => {
+      for (const c of [NO_SPOT, PLAIN_SHOOTER]) {
+        const { sim, src, n, f } = pair(c, 100, 160);
+        const ev = stepN(sim, 60);
+        expect(shotsAt(ev, src, n).length).toBeGreaterThanOrEqual(2);
+        expect(shotsAt(ev, src, f)).toHaveLength(0);
+      }
+    });
+  });
+
   it('the spotted target stops the troop like one in range', () => {
     const WALK = sig2aFixture({ units: { pebbler: (u) => ({ ...mortar()(u), speed: 60 }), training_dummy: post() }, spotting: SPOTTING_ECON });
     const { sim, src, t } = setup(WALK, 250, 1000);
