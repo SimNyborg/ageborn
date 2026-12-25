@@ -306,6 +306,8 @@
       "none": "None",
       "frameNone": "No frame",
       "frameLocked": "Codex Level {n}",
+      "frameRowService": "Service frames",
+      "frameRowCodex": "Codex frames",
       "bannerLocked": "Reach Arena {n}",
       "titleLocked": "Not earned yet",
       "back": "Back to Profile"

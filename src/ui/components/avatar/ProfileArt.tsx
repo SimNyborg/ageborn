@@ -18,6 +18,7 @@ import { useMemo } from 'preact/hooks';
 import { ramp } from './color';
 import { ell, mapPath, star } from './path';
 import { shapesMarkup } from './render';
+import { PLACEHOLDER_FRAMES, SERVICE_FRAME_COLORS, serviceFrameShapes } from './rankArt';
 import type { Shape } from './types';
 
 // ---------------------------------------------------------------------------------------------
@@ -176,6 +177,12 @@ const FRAMES: Record<string, FrameArt> = {
   },
 };
 
+// Queue item 9: the nine service frames, placeholders until the art track draws them (`rankArt.ts`)
+for (const id of PLACEHOLDER_FRAMES) {
+  const shapes = serviceFrameShapes(id);
+  if (shapes) FRAMES[id] = { shapes };
+}
+
 /** The frame as a standalone SVG (`live`: with its glint or shimmer), or null for none and unknown ids. */
 export function frameSvg(id: string, live = false): string | null {
   const f = FRAMES[id];
@@ -216,6 +223,7 @@ export const FRAME_COLORS: Record<string, string> = {
   steel: '#c7d0da',
   chrome: '#e9ecf0',
   aeon: '#e8b23a',
+  ...SERVICE_FRAME_COLORS,
 };
 
 /**

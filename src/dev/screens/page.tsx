@@ -9,7 +9,7 @@
  *
  * Dev pages are internal tools and are exempt from the i18n rule.
  */
-import { content } from '@/content';
+import { content as liveContent, ranksPreview } from '@/content';
 import { i18n } from '@/i18n';
 import { createRouter, type Route, type Router, type TabId } from '@/ui/router';
 import {
@@ -41,6 +41,13 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { installCollectCapture } from '../collectStep';
 
 export const title = 'Meta UI screens (WP9)';
+
+/**
+ * Queue item 9: `&ranks=1` previews every screen with the service ranks switched on and their frames released
+ * (`ranksPreview`), the way they ship once their art passes. The live game never builds this content.
+ */
+const RANKS_PREVIEW = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('ranks') === '1';
+const content = RANKS_PREVIEW ? ranksPreview(liveContent) : liveContent;
 
 // Queue item 48: `?step=1` steps the collect moments (the Result's Amber and Dust) frame by frame for captures
 installCollectCapture();
@@ -181,6 +188,16 @@ const result = (r: ResultFixture): Variant => ({
   label: `Result: ${r}`,
   route: () => [{ id: 'home' }, { id: 'result', info: fixtureResult(content, r) }],
 });
+/** Queue item 9: a ranked win that promotes (with `&ranks=1` the rest of the screens match). */
+const promoted = (rankId: string, label: string): Variant => ({
+  id: `result-rank-${rankId}`,
+  label: `Result: promoted to ${label}`,
+  route: () => {
+    const info = fixtureResult(content, 'player');
+    const r = content.ranks.list.find((x) => x.id === rankId)!;
+    return [{ id: 'home' }, { id: 'result', info: { ...info, rewards: [...info.rewards, { kind: 'rank', rank: r.id, frame: r.frame ?? null, dust: r.dust }] } }];
+  },
+});
 /**
  * The Result's victory moment (owner request 2026-10-07, MR-129) with a chosen move, holding its last
  * frame for screenshots (the frame sequences pause the Web Animations and step them).
@@ -314,6 +331,8 @@ const VARIANTS: Variant[] = [
   pause('tutorial'),
   result('win'),
   result('player'),
+  promoted('lochagos', 'Lochagos'),
+  promoted('man_at_arms', 'Man-at-Arms (called up, a frame)'),
   result('loss'),
   {
     id: 'result-heavyGap',
@@ -385,7 +404,7 @@ const VARIANTS: Variant[] = [
   { id: 'profile', label: 'Profile', route: () => [{ id: 'home' }, { id: 'profile' }] },
   { id: 'settings', label: 'Settings', route: () => [{ id: 'home' }, { id: 'settings' }] },
   { id: 'conquest', label: 'Conquest', route: () => [{ id: 'home' }, { id: 'conquest' }] },
-  ...(['troops', 'bases', 'backdrops', 'flags', 'decorations', 'emotes', 'quotes', 'look'] as const).map(
+  ...(['general', 'troops', 'bases', 'backdrops', 'flags', 'decorations', 'emotes', 'quotes', 'look'] as const).map(
     (tab): Variant => ({ id: `customize-${tab}`, label: `Customize: ${tab}`, route: () => [{ id: 'home' }, { id: 'customize', tab }] }),
   ),
 ];

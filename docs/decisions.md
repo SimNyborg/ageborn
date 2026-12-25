@@ -4438,3 +4438,16 @@ fit).
   content process's anonymous resident memory (about what WebKit itself counts as a process's footprint), reads the
   page's content process after every step, and a lost war's error and every [memory] note give its last and largest
   size. CI's next runs show whether a lost page dies near one size (a memory limit) or at any size.
+
+## Service ranks behind their switch (queue item 9, RANKS-CODE; WP0, WP1, WP7, WP8, WP9; 2026-12-24)
+
+Design `docs/design-history/item9-item1-ranks-and-rating.md`, Addendum A (the lead's split: the ranks now, the rating
+after queue item 58). Everything below is off for players (`content.ranks.enabled = false`).
+- **Save v17** adds only `stats.countingWins` (from `stats.wins`), counted on the War Chest's counting win.
+- **The switch is `ranks.enabled`**, not the design's `ladder.rating.levelFair`, which belongs to the rating.
+- **The UI derives the rank itself** (`ui/screens/model/ranks.ts`), as layering forbids a meta import; a test keeps
+  it equal to `meta/ranks.ts`.
+- **The badge sizes with its avatar** (28% of the rendered width), so VS's phone CSS shrinking 150 px portraits to
+  96 px shrinks the badge too.
+- **Placeholder art is gated**: `RANK_ART_PLACEHOLDER` with the switch off and the nine service frames unreleased, or
+  `ranks.test.tsx` fails.

@@ -5,6 +5,7 @@
  */
 import { useEffect, useState } from 'preact/hooks';
 import { Avatar } from '../../components/Avatar';
+import { type BadgeRank, RankedAvatar } from '../../components/RankBadge';
 import type { AvatarSpec } from '@/contracts';
 
 function leaves(side: 1 | -1): string {
@@ -70,7 +71,7 @@ export function ResultCrest(p: { kind: 'win' | 'loss' | 'draw' }) {
  * While the victory moment plays (MR-129) your General is on its stage, so this spot waits (its space
  * kept, nothing shown) and pops in when the moment ends.
  */
-export function ResultHero(p: { spec: AvatarSpec; kind: 'win' | 'loss' | 'draw'; reduce: boolean; waiting?: boolean }) {
+export function ResultHero(p: { spec: AvatarSpec; kind: 'win' | 'loss' | 'draw'; reduce: boolean; waiting?: boolean; rank?: { rank: BadgeRank; top: number; label: string } | null }) {
   const mood = p.kind === 'win' ? 'cheer' : p.kind === 'loss' ? 'determined' : 'wry';
   const [on, setOn] = useState(p.reduce);
   useEffect(() => {
@@ -81,13 +82,26 @@ export function ResultHero(p: { spec: AvatarSpec; kind: 'win' | 'loss' | 'draw';
   if (p.waiting) {
     return (
       <span class="result__hero is-waiting" aria-hidden="true">
-        <Avatar spec={p.spec} size={132} crop="bust" detail="low" />
+        {p.rank ? (
+          <RankedAvatar size={132} rank={p.rank.rank} top={p.rank.top} label={p.rank.label}>
+            <Avatar spec={p.spec} size={132} crop="bust" detail="low" />
+          </RankedAvatar>
+        ) : (
+          <Avatar spec={p.spec} size={132} crop="bust" detail="low" />
+        )}
       </span>
     );
   }
   return (
     <span class="result__hero" data-testid="result-hero">
-      <Avatar spec={p.spec} size={132} crop="bust" mood={on ? mood : 'neutral'} pop={on ? 1 : 0} />
+      {p.rank ? (
+        // Queue item 9 (behind the ranks switch): the portrait wears the rank badge after the match.
+        <RankedAvatar size={132} rank={p.rank.rank} top={p.rank.top} label={p.rank.label} testid="result-hero-rank">
+          <Avatar spec={p.spec} size={132} crop="bust" mood={on ? mood : 'neutral'} pop={on ? 1 : 0} />
+        </RankedAvatar>
+      ) : (
+        <Avatar spec={p.spec} size={132} crop="bust" mood={on ? mood : 'neutral'} pop={on ? 1 : 0} />
+      )}
     </span>
   );
 }

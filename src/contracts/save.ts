@@ -71,6 +71,11 @@ export interface ProfileStats {
   fastestWinMs: number | null;
   /** Matches that reached the game's last age (A17.13: Cosmic, the end of Full War; the Future Age before A17). */
   futureReached: number;
+  /**
+   * Lifetime counting wins (A15.5, `isCountingWin`): the service rank's count (queue item 9, save v17). Only a counting
+   * win adds 1; nothing subtracts, so the rank derived from it is never lost.
+   */
+  countingWins: number;
 }
 
 /** Quests (DESIGN A6.7). Daily reset at 04:00 local (B8). */

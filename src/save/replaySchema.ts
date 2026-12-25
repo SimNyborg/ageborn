@@ -91,6 +91,10 @@ export const SideConfigSchema = v.object({
       arena: int,
       banner: v.string(),
       bars: v.picklist([1, 2, 3]),
+      // Queue item 9: the found player's service rank and frame (only while the ranks switch is on); older
+      // replays show the player without them
+      rank: v.optional(v.pipe(v.string(), v.maxLength(40))),
+      frame: v.optional(v.nullable(v.pipe(v.string(), v.maxLength(40)))),
     }),
   ),
 });
