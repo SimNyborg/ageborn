@@ -9,7 +9,7 @@ a bomb in his bowling hand with a tiny yellow-white spark on its fuse.
 and a lanky jog with the bomb tossed in his hand."
 
 Animation (ANIM_SPEC G1, appendix B for throwers: overhand, side-arm):
-  idle      tosses the bomb from hand to hand, the fuse sparks, blink
+  idle      moves.idle_v3 (item 57 C4): tosses the bomb up on the second breath and catches it with a dip
   walk      walk v3 bounce jog at ground speed (card 65 x 1.25 = 81.25 lu/s), the bomb cupped at his
             chest, the far fist pumping, the satchel bouncing
   attack    OVERARM BOWL: a skip step, the arm straight back and low, the far arm pointing at the
@@ -18,8 +18,8 @@ Animation (ANIM_SPEC G1, appendix B for throwers: overhand, side-arm):
             follow-through down past the knee, a new bomb from the satchel
   attack_b  UNDERARM LOB: drops into a deep crouch with the bomb swung back low, then lobs it
             underarm up and out like a bowls player
-  hit       light: the head snaps back, the cap lifts, eyes squeezed
-  die       D1 fling and spin: the cap pops off, the bomb rolls away, X eyes and tongue
+  hit       moves.hit_v2 light (C3): the cap lifts
+  die       D1 v2 "trip" (C10): stumbles on and dives flat; the bomb bounces and rolls on ahead (C7)
 
 Detail standard (art round W3, Track INDUSTRIAL): the sportsman's knits and the iron bombs. The pullover knitted
 (team-dark ribs down it) with its cog whole (conforming); the flat cap's crown in panels over a team-dark band; the
@@ -34,6 +34,7 @@ import math
 from ageborn_art import face as F
 from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_industrial as I
 from ageborn_art.anim import merge
@@ -201,13 +202,15 @@ STANCE = merge(arms(*CUP, -60.0, 20.0, lean=-2.0), {"torso": {"r": -2.0}})
 
 
 def _idle(f):
-    toss = [0.0, 0.5, 1.0, 0.6, 0.2, 0.0][f]
+    # item 57 C4 (moves.idle_v3): two breaths with the bomb cupped at his chest, the satchel swinging behind; on the
+    # second he tosses it up (key 3), watches it turn over at the top (key 4) and catches it with a dip (key 5)
+    toss = [0.0, 0.0, 0.0, 0.5, 1.0, 0.1][f]
 
     def extra(ctx):
-        return merge(arms(-70.0, 30.0 + 50 * toss, -60.0, 20.0 + 4 * ctx["lag"], lean=-2.0),
+        return merge(arms(-70.0, 30.0 + 50 * toss, -60.0, 20.0 + 4 * ctx["c"], lean=-2.0),
                      {"bomb": {"z": 7.0 * toss, "r": 120 * toss}, "pupils": {"z": 0.8 * toss}, "head": {"r": 4 * toss},
-                      "satchel": {"r": 3 * ctx["lag"]}})
-    return M.idle_v2(f, {"torso": {"r": -2.0}}, frames=6, extra=extra, face_blink=F.expr("blink"), blink=5)
+                      "satchel": {"r": 3 * ctx["lag"]}, "hips": {"z": -0.8 if f == 5 else 0.0}})
+    return M.idle_v3(f, {"torso": {"r": -2.0}}, extra=extra, face_blink=F.expr("blink"), blink=1)
 
 
 SPEED = 81.25
@@ -314,55 +317,53 @@ def _attack_b():
 
 
 def _hit(k):
+    # item 57 C3 light: knocked back and down, the bomb hugged in, the cap lifts
     def recoil(a):
-        return {"head": {"r": 16 * a}, "torso": {"r": 12 * a},
-                "thigh_r": {"r": 22 * max(a, 0)}, "shin_r": {"r": -26 * max(a, 0)},
-                "arm_r": {"r": 14 * a}, "arm_l": {"r": 40 * a}, "fore_l": {"r": 20 * a},
-                "hat": {"z": 3.0 * max(a, 0), "r": 10 * a}, "brow": {"z": 1.6 * max(a, 0)}}
-    return M.hit_light(k, STANCE, recoil, face_hurt=F.expr("squeeze", "grit"),
-                       face_back=F.expr("grit") if k == 2 else None)
+        return {"hat": {"z": 3.0 * max(a, 0), "r": 10 * a}}
+    return K2.hit_v2(k, STANCE, extra=recoil)
 
 
-ROLL = [None, (4, 4, 40), (9, 6, 140), (14, 2, 260), (19, -14, 380), (23, -18, 470), (26, -18, 540),
-        (27, -18, 560), (27, -18, 560), (27, -18, 560)]
+# die D1 v2 "trip" (C10): hit mid-stride he stumbles on, catches a toe and dives flat onto his front; the bomb pops
+# out of his hands on the stumble, bounces once and rolls on ahead of him (C7, a ball: it rolls rather than lying
+# still), and the cap flies off on the dive
+DIE_NAME = "d1.trip"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_DIST = round(M.vary(SLUG, "d1.dist", 0.85, 1.0), 3)
+DIE_CZ, DIE_LIE = 28.0, 18.0
+BOMB_R = 4.2
+BOMB_FALL = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=2, start=(8.0, 4.0), v0=(90.0, 60.0), floor_z=-(BOMB_C[2] - BOMB_R),
+                        r0=0.0, spin_dps=0.0, g=1600.0, bounce=0.3, lie_at=0.0, lie_every=360.0)
+HAT_FALL = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=3, start=(14.0, -8.0), v0=(140.0, 60.0), floor_z=-49.0,
+                       r0=-40.0, spin_dps=-420.0, g=2000.0, lie_at=0.0, lie_every=180.0)
 
 
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    pose = merge(STANCE, M.die_d1(k, center_z=28.0, lie_z=11.0, height=HEIGHT_LU), {
-        "torso": {"r": 10 * flail}, "head": {"r": 14 * flail - 6},
-        "arm_r": {"r": 60 * flail + 20}, "fore_r": {"r": 30 * flail},
-        "arm_l": {"r": 110 * flail + 30}, "fore_l": {"r": 40 * flail},
-        "thigh_r": {"r": 40 * flail + 20}, "shin_r": {"r": -30 * flail},
-        "thigh_l": {"r": -20 * flail + 10}, "shin_l": {"r": -20 * flail},
-    })
-    hp = KI.HAT_POP[k]
-    if hp is not None:
-        x, z, r = hp
-        pose["hat"] = {"hide": True}
-        pose["hat_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    rp = ROLL[k]
-    if rp is not None:
-        x, z, r = rp
-        pose["bomb"] = {"hide": True}
-        pose["roll"] = {"show": True, "x": x, "z": z, "r": -r}
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "yell"))
-    elif k < 4:
-        pose = merge(pose, F.expr("yell"), {"brow": {"z": 2.0}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        out = {}
+        if BOMB_FALL[kk] is not None:
+            x, z, _ = BOMB_FALL[kk]
+            out.update({"bomb": {"hide": True},
+                        "roll": {"show": True, "x": x, "z": z, "r": -math.degrees((x - 8.0) / BOMB_R)}})
+        if HAT_FALL[kk] is not None:
+            x, z, r = HAT_FALL[kk]
+            out.update({"hat": {"hide": True}, "hat_loose": {"show": True, "x": x, "z": z, "r": r}})
+        return out
+    return K2.die_d1v2(k, "trip", STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE, dist=DIE_DIST)
+
+
+def _die_clip():
+    land = M.d1v2_land_x("trip", DIE_CZ, HEIGHT_LU, DIE_DIST)
+    ov = {5: [M.ground_dust(land, size_lu=9.0, seed=105, puffs=5, spread=1.8)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

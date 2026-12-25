@@ -11,7 +11,8 @@ push it along on squeaking wheels."
 
 Animation (ANIM_SPEC G1 jog behind the mantlet; appendix B for shield infantry: bash then stab,
 guard-and-cut from behind the shield, over-the-rim drive):
-  idle      peeks over the plate, ducks back, blink
+  idle      moves.idle_v3 (item 57 C4): peeks over the plate on the first breath, ducks back on the second
+  ready     (C6) shouldered into the plate, the drill drawn back in the slot
   walk      walk v3 bounce jog at ground speed (card 67 x 1.25 = 83.75 lu/s), pushing the mantlet,
             whose wheels turn at the ground speed
   attack    SLOT JAB: draws the rifle back level behind the plate (the held extreme), then jabs the
@@ -19,8 +20,8 @@ guard-and-cut from behind the shield, over-the-rim drive):
   attack_b  SHIELD SHOVE: leans into the plate and rams the whole mantlet forward a step (a dust burst
             at the wheels), the rifle tucked
   attack_c  OVER-THE-RIM DRIVE: lifts the rifle high over the plate and drives the bayonet down
-  hit       light: he ducks behind the plate, the helmet clanks
-  die       D1 fling: the helmet pops off, the rifle flies; the mantlet tips over
+  hit       moves.hit_v2 light (C3): knocked back behind the plate, the cap lifts
+  die       D1 v2 "crumple" (C10): folds forward over the plate as it tips over flat ahead; the drill and cap drop (C7)
   shield_lock  (items 51/52, extras sheet) crouched in a brace behind the mantlet, his shoulder to the plate and
             his eyes at the sight slot, the bayonet held level through it: the pose of Cover and of the Shield Wall
             (a held loop: he leans in and the plate nudges forward on its wheels; the feet never move). Signatures
@@ -41,6 +42,7 @@ from ageborn_art import face as F
 from ageborn_art import gait as GT
 from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_industrial as I
 from ageborn_art.anim import merge
@@ -257,12 +259,15 @@ STANCE = merge(grip(*REST, lean=-2.0), {"torso": {"r": -2.0}})
 
 
 def _idle(f):
-    peek = [0.0, 0.5, 1.0, 1.0, 0.4, 0.0][f]
+    # item 57 C4 (moves.idle_v3): two breaths crouched behind the plate; on the first he rises to peek over the rim
+    # (keys 1-2, held while he looks), on the second he ducks back down and settles (keys 4-5)
+    peek = [0.0, 0.6, 1.0, 0.5, -0.2, 0.0][f]
 
     def extra(ctx):
-        return merge(grip(-82.0, -30.0 + 2 * ctx["c"], 8.0 + 2 * ctx["lag"], lean=-2.0),
-                     {"head": {"r": -4 * peek, "z": 2.0 * peek}, "torso": {"r": -2.0 - 4 * peek}, "pupils": {"x": 0.8 * peek}})
-    return M.idle_v2(f, {"torso": {"r": -2.0}}, frames=6, extra=extra, face_blink=F.expr("blink"), blink=5)
+        return merge(grip(-82.0, -30.0 + 2 * ctx["c"], 8.0 + 2 * ctx["c"], lean=-2.0),
+                     {"head": {"r": -4 * peek, "z": 2.0 * peek}, "torso": {"r": -2.0 - 4 * peek},
+                      "pupils": {"x": 0.8 * max(0.0, peek)}})
+    return M.idle_v3(f, {"torso": {"r": -2.0}}, extra=extra, face_blink=F.expr("blink"), blink=4)
 
 
 SPEED = 83.75
@@ -335,8 +340,9 @@ def _attack_clip():
         5: [dict(jab, **{"from": 3, "t0": 0.2, "t1": 1.0, "width_lu": 7.0})],
         6: [dict(jab, **{"from": 4, "t0": 0.4, "t1": 1.0, "width_lu": 6.0}), _spin(TIP)] + _sparks(61),
     }
-    return M.clip("attack", [_attack_pose(f) for f in range(11)], M.SMALL_MELEE_MS,
-                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov, extra={"holdStep": 3})
+    # item 57 C5: the thrust beat (moves.attack_ms("thrust")) inside the same total and impact
+    return M.clip("attack", [_attack_pose(f) for f in range(11)], M.attack_ms("thrust"),
+                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov, extra=M.attack_timing("thrust", holdStep=3))
 
 
 # -- attack B: overhead drive. Unique frames 0, 1, 9, 10 are A's.
@@ -417,8 +423,9 @@ def _attack_c():
         6: [dict(arc, **{"from": 5, "t0": 0.2, "t1": 1.0, "lines": 2}), _spin(TIP)] + _sparks(63, a0=10.0),
     }
     reuse = {0: ("attack", 0), 1: ("attack", 1), 9: ("attack", 9), 10: ("attack", 10)}
-    return M.clip("attack_c", [_c_pose(i) for i in range(11)], M.SMALL_MELEE_MS,
-                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov, reuse=reuse)
+    # item 57 C5: the club beat (moves.attack_ms("club")) inside the same total and impact
+    return M.clip("attack_c", [_c_pose(i) for i in range(11)], M.attack_ms("club"),
+                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov, reuse=reuse, extra=M.attack_timing("club", holdStep=3))
 
 
 # -- attack C: rising bore. Unique frames 0, 9, 10 are A's; 1 tuck, 2 crouch, 3 HOLD (bit low, angled
@@ -495,58 +502,63 @@ def _shield_lock():
 
 
 def _hit(k):
+    # item 57 C3 light: knocked back behind the plate, the cap lifts
     def recoil(a):
-        return {"head": {"r": 16 * a}, "torso": {"r": 12 * a},
-                "thigh_r": {"r": 22 * max(a, 0)}, "shin_r": {"r": -26 * max(a, 0)},
-                "arm_r": {"r": 12 * a}, "arm_l": {"r": 14 * a},
-                "hat": {"z": 2.5 * max(a, 0), "r": 8 * a}, "brow": {"z": 1.6 * max(a, 0)}}
-    return M.hit_light(k, STANCE, recoil, face_hurt=F.expr("squeeze", "grit"),
-                       face_back=F.expr("grit") if k == 2 else None)
+        return {"hat": {"z": 2.5 * max(a, 0), "r": 8 * a}}
+    return K2.hit_v2(k, STANCE, extra=recoil)
 
 
-RIFLE_PATH = [None, (6, 20, 60), (10, 36, 170), (14, 40, 300), (18, 30, 420), (21, 14, 520),
-              (23, 0, 590), (24, -6, 612), (24, -6, 612), (24, -6, 612)]
+# die D1 v2 "crumple" (C10): his knees go and he folds forward over the plate, which tips over in front of him on its
+# wheels and lands flat with a clang; the drill slips out of the slot and the cap rolls off ahead (C7)
+DIE_NAME = "d1.crumple"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ, DIE_LIE = 28.0, 16.0
+MANTLET_TIP = [0, 3, 10, 26, 50, 82, 76, 84]      # the plate going over ahead of him, a rebound on the clang
+RIFLE_FALL = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=2, start=(10.0, 4.0), v0=(60.0, 40.0), floor_z=-18.0,
+                         r0=-60.0, spin_dps=-80.0, g=1600.0, lie_at=-90.0, lie_every=180.0)
+HAT_FALL = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=4, start=(14.0, -18.0), v0=(70.0, 20.0), floor_z=-42.0,
+                       r0=-30.0, spin_dps=-260.0, g=1600.0, lie_at=0.0, lie_every=180.0)
 
 
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    pose = merge(CARRY, M.die_d1(k, center_z=28.0, lie_z=12.0, height=HEIGHT_LU), {
-        "torso": {"r": 10 * flail}, "head": {"r": 14 * flail - 6},
-        "arm_r": {"r": 60 * flail + 20}, "fore_r": {"r": 30 * flail},
-        "arm_l": {"r": 110 * flail + 30}, "fore_l": {"r": 40 * flail},
-        "thigh_r": {"r": 40 * flail + 20}, "shin_r": {"r": -30 * flail},
-        "thigh_l": {"r": -20 * flail + 10}, "shin_l": {"r": -20 * flail},
-        "mantlet": {"r": -[0, 4, 10, 22, 40, 60, 78, 86, 88, 88][k], "x": [0, 1, 2, 3, 4, 5, 6, 6, 6, 6][k]},
-    })
-    hp = KI.HAT_POP[k]
-    if hp is not None:
-        x, z, r = hp
-        pose["hat"] = {"hide": True}
-        pose["hat_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    wp = RIFLE_PATH[k]
-    if wp is not None:
-        x, z, r = wp
-        pose["rifle"] = {"hide": True}
-        pose["rifle_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "yell"))
-    elif k < 4:
-        pose = merge(pose, F.expr("yell"), {"brow": {"z": 2.0}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        out = {"mantlet": {"r": -MANTLET_TIP[kk], "x": 0.8 * kk, "z": 5.0 * MANTLET_TIP[kk] / 90.0}}
+        if RIFLE_FALL[kk] is not None:
+            x, z, r = RIFLE_FALL[kk]
+            out.update({"rifle": {"hide": True}, "rifle_loose": {"show": True, "x": x, "z": z, "r": r}})
+        if HAT_FALL[kk] is not None:
+            x, z, r = HAT_FALL[kk]
+            out.update({"hat": {"hide": True}, "hat_loose": {"show": True, "x": x, "z": z, "r": r}})
+        return out
+    return K2.die_d1v2(k, "crumple", CARRY, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE)
+
+
+def _die_clip():
+    land = M.d1v2_land_x("crumple", DIE_CZ, HEIGHT_LU)
+    ov = {5: [M.ground_dust(land + 8.0, size_lu=10.0, seed=104, puffs=5, spread=1.8)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+
+
+# ready (C6): shouldered into the plate, the drill drawn back level in the slot, rocking on his toes
+def _ready(f):
+    def extra(ctx):
+        return grip(-82.0, -30.0 + 2 * ctx["lift"], 8.0 - 3 * ctx["rock"], lean=-6.0)
+    guard = merge({"torso": {"r": -8}, "head": {"r": 4}, "thigh_r": {"r": 14}, "shin_r": {"r": -14},
+                   "thigh_l": {"r": -10}, "shin_l": {"r": -8}, "hips": {"z": -1.8}},
+                  F.expr("grit"), {"brow": {"z": -0.8}})
+    return M.ready_v1(f, guard, bob=1.4, rock=1.6, extra=extra)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
         _shield_lock(),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

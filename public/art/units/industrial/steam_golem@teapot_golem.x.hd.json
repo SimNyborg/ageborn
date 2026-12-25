@@ -841,7 +841,7 @@
    "visualId": "unit.steam_golem@teapot_golem",
    "name": "Steam Golem",
    "heightLu": 110,
-   "widthLu": 54.5,
+   "widthLu": 52.8,
    "pxPerLu": 2.46,
    "feetPx": [
     274,
@@ -1033,9 +1033,7 @@
     "mode": "tint-underlay",
     "frameSuffix": "_team",
     "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
-   },
-   "poseSheet": "",
-   "drop": null
+   }
   }
  }
 }

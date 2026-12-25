@@ -9,7 +9,8 @@ back pocket. He hefts an oversized iron adjustable wrench (leather grip, copper 
 bolt heads) up on his shoulder.
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
-  idle    taps the wrench on his shoulder on the beat, weight shift, blink
+  idle    moves.idle_v3 (item 57 C4): on the second breath he lifts the wrench and thumps it down on his shoulder
+  ready   (C6) squared up low, the wrench cocked back at hip height
   walk    walk v3 bounce jog at ground speed (ANIM_SPEC G1, 90 lu/s): the wrench up on his
           shoulder bobbing a frame late, the far fist pumping, planted feet, hammer and rag late
   attack  RISING GOLF SWING: he hitches the wrench off his shoulder, coils low with the wrench cocked back at hip height (the held extreme), then rips it
@@ -20,9 +21,8 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
   attack_c  WRENCH JAB WITH A TWIST: crouched and twisted away with the wrench drawn back level at
           his chest, jaw forward (the held extreme), then a straight lunging jab and a ratchet
           twist of the wrist (a turning ring at the jaw)
-  hit     light: the head snaps back, the cap lifts, eyes squeezed, then an overshoot forward
-  die     D1 fling and spin: the cap pops off and the wrench flies out of his hand; he lands on
-          his back with X eyes and his tongue out
+  hit     moves.hit_v2 light (C3): the cap lifts
+  die     D1 v2 "stagger" (C10): two steps back, a twist and down; the wrench flies one arc (C7), the cap stays on
 
 Detail standard (art round W3, Track INDUSTRIAL): worn work clothes. The cap's crown in six panels (team-dark
 seams from the button) over a team-dark band; the bib's cog whole (conforming) with brass rivets at its corners
@@ -39,6 +39,7 @@ from ageborn_art import face as F
 from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
 from ageborn_art import look
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_industrial as I
 from ageborn_art.anim import merge, squash
@@ -263,8 +264,9 @@ STANCE = merge(grip(*REST, -76.0, -42.0, lean=-3.0), {"torso": {"r": -3.0}})
 
 
 def _idle(f):
-    # the wrench lifts off the shoulder and taps back down on the beat (3), a small second tap (5)
-    lift = [0.0, 0.6, 1.0, -0.5, 0.2, -0.25][f]
+    # item 57 C4 (moves.idle_v3): two breaths, the wrench resting on his shoulder; on the second he lifts it off and
+    # brings it down on the shoulder with a thump (key 4 up, key 5 the tap that squashes him a touch)
+    lift = [0.0, 0.0, 0.15, 0.3, 1.0, -0.5][f]
 
     def extra(ctx):
         a, fo, w = REST
@@ -273,7 +275,7 @@ def _idle(f):
                      {"body": squash(-0.03 * max(0.0, -lift)), "hips": {"z": 1.0 * min(0.0, lift)},
                       "brow": {"z": 0.4 * max(0.0, lift)}})
     base = {k: v for k, v in STANCE.items() if k not in ("arm_r", "fore_r", "hand_r", "arm_l", "fore_l", "hand_l")}
-    return M.idle_v2(f, base, frames=6, extra=extra, face_blink=F.expr("blink"), blink=4)
+    return M.idle_v3(f, base, extra=extra, face_blink=F.expr("blink"), blink=2)
 
 
 # -- walk v3: G1 bounce jog at ground speed (card 72 x 1.25 = 90 lu/s), 8 x 75 ms ----------------
@@ -354,8 +356,9 @@ def _attack_clip():
             {"kind": "dust", "ground": (-12.0, 0.0), "size_lu": 5.0, "puffs": 3, "seed": 32, "spread": 0.7,
              "dir": -1.0}],
     }
-    return M.clip("attack", [_attack_pose(f) for f in range(11)], M.SMALL_MELEE_MS,
-                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov)
+    # item 57 C5: the club beat (moves.attack_ms("club")) inside the same total and impact
+    return M.clip("attack", [_attack_pose(f) for f in range(11)], M.attack_ms("club"),
+                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov, extra=M.attack_timing("club", holdStep=3))
 
 
 # -- attack B: overhead wrench slam (ANIM_SPEC appendix B) ---------------------------------------
@@ -419,8 +422,9 @@ def _attack_b():
              "dir": -1.0}],
     }
     reuse = {0: ("attack", 0), 1: ("attack", 1), 9: ("attack", 9), 10: ("attack", 10)}
-    return M.clip("attack_b", [_b_pose(i) for i in range(11)], M.SMALL_MELEE_MS,
-                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov, reuse=reuse)
+    # item 57 C5: the club beat (moves.attack_ms("club")) inside the same total and impact
+    return M.clip("attack_b", [_b_pose(i) for i in range(11)], M.attack_ms("club"),
+                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov, reuse=reuse, extra=M.attack_timing("club", holdStep=3))
 
 
 # -- attack C: wrench jab with a twist ----------------------------------------------------------
@@ -488,58 +492,58 @@ def _attack_c():
 
 
 def _hit(k):
+    # item 57 C3 light: knocked back and down, the cap lifts
     def recoil(a):
-        return {"head": {"r": 16 * a}, "torso": {"r": 12 * a},
-                "thigh_r": {"r": 22 * max(a, 0)}, "shin_r": {"r": -26 * max(a, 0)},
-                "arm_r": {"r": 14 * a}, "hand_r": {"r": 12 * a},
-                "arm_l": {"r": 40 * a}, "fore_l": {"r": 20 * a},
-                "hat": {"z": 3.0 * max(a, 0), "r": 10 * a}, "brow": {"z": 1.6 * max(a, 0)}}
-    return M.hit_light(k, STANCE, recoil, face_hurt=F.expr("squeeze", "grit"),
-                       face_back=F.expr("grit") if k == 2 else None)
+        return {"hand_r": {"r": 12 * a}, "hat": {"z": 3.0 * max(a, 0), "r": 10 * a}}
+    return K2.hit_v2(k, STANCE, extra=recoil)
 
 
-# the wrench leaves his hand on step 1 and tumbles up and away (x, z, spin from its rest pivot)
-WRENCH_PATH = [None, (8, 22, 60), (12, 40, 170), (16, 44, 300), (20, 34, 420), (23, 16, 520),
-               (25, 2, 590), (26, -4, 612), (26, -4, 612), (26, -4, 612)]
+# die D1 v2 "stagger" (C10): rocked back two steps with the wrench arm flung up, a twist and down; the wrench flies
+# out of his fist on the first step and the flat cap on the teeter, each one arc, a hop, then flat on the ground (C7)
+DIE_NAME = "d1.stagger"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ, DIE_LIE = 28.0, 14.0
+WRENCH_FALL = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=1, start=(6.0, 12.0), v0=(-60.0, 120.0), floor_z=-12.0,
+                          r0=30.0, spin_dps=150.0, g=1600.0, lie_at=90.0, lie_every=180.0)
 
 
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    pose = merge(STANCE, M.die_d1(k, center_z=28.0, lie_z=11.0, height=HEIGHT_LU), {
-        "torso": {"r": 10 * flail}, "head": {"r": 14 * flail - 6},
-        "arm_r": {"r": 60 * flail + 20}, "fore_r": {"r": 30 * flail},
-        "arm_l": {"r": 110 * flail + 30}, "fore_l": {"r": 40 * flail},
-        "thigh_r": {"r": 40 * flail + 20}, "shin_r": {"r": -30 * flail},
-        "thigh_l": {"r": -20 * flail + 10}, "shin_l": {"r": -20 * flail},
-    })
-    hp = KI.HAT_POP[k]
-    if hp is not None:
-        x, z, r = hp
-        pose["hat"] = {"hide": True}
-        pose["hat_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    wp = WRENCH_PATH[k]
-    if wp is not None:
-        x, z, r = wp
-        pose["wrench"] = {"hide": True}
-        pose["wrench_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "yell"))
-    elif k < 4:
-        pose = merge(pose, F.expr("yell"), {"brow": {"z": 2.0}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        out = {}
+        if WRENCH_FALL[kk] is not None:
+            x, z, r = WRENCH_FALL[kk]
+            out.update({"wrench": {"hide": True}, "wrench_loose": {"show": True, "x": x, "z": z, "r": r}})
+        return out    # (the team cap stays on: thrown off, it took the team fill under 18% on the lying frames)
+    return K2.die_d1v2(k, "stagger", STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE)
+
+
+def _die_clip():
+    land = M.d1v2_land_x("stagger", DIE_CZ, HEIGHT_LU)
+    ov = {5: [M.ground_dust(land, size_lu=9.0, seed=101, puffs=5, spread=1.6)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+
+
+# ready (C6): squared up low, the wrench off the shoulder and cocked back at hip height like a golf club
+def _ready(f):
+    def extra(ctx):
+        return grip(-95.0 + 3 * ctx["rock"], -60.0 + 3 * ctx["lift"], 175.0 - 5 * ctx["lift"], -70.0, -40.0)
+    guard = merge({k: v for k, v in STANCE.items() if k not in ("arm_r", "fore_r", "hand_r", "arm_l", "fore_l",
+                                                                 "hand_l")},
+                  {"torso": {"r": -9}, "head": {"r": 6}, "thigh_r": {"r": 16}, "shin_r": {"r": -14},
+                   "thigh_l": {"r": -12}, "shin_l": {"r": -8}, "hips": {"z": -2.0}},
+                  F.expr("grit"), {"brow": {"z": -0.8}})
+    return M.ready_v1(f, guard, bob=1.6, rock=1.4, extra=extra)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

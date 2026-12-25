@@ -427,20 +427,22 @@ def _stand(bob=0.0, dx=0.0):
 
 
 def _idle(f):
-    # 6 poses in 900 ms: the boiler breathes (a slow rise), the chimney puffs twice, the fire
-    # flickers, the gauge needle trembles and the pennant arm sways
-    c = math.cos(2 * math.pi * f / 6)
-    lag = math.cos(2 * math.pi * (f - 1) / 6)
-    return merge(_stand(1.0 * c), REST_ARMS, {
+    # item 57 C4 (idle.large, moves.IDLE_V3_KEYS): the boiler draws two slow uneven breaths of steam, the hull rocking
+    # from the back leg onto the front; the chimney puffs on each exhale (keys 0 and 5), the fire flares on the held
+    # top (key 2), and on the second breath the gauge needle jumps and the ram arm twitches (key 4)
+    c0, sh, acc = M.IDLE_V3_KEYS[f]
+    c = -c0                                    # +1 at the top of the breath
+    lag = -M.IDLE_V3_KEYS[(f - 1) % 6][0]
+    return merge(_stand(1.0 * c, 1.2 * sh), REST_ARMS, {
         "hull": {"r": 1.0 * c, "z": 0.5 * lag},
         "head": {"r": -1.5 * lag, "z": 0.4 * max(0.0, -c)},
         "arm_r": {"r": 3.0 * lag}, "arm_l": {"r": 2.5 * lag},
         "ram": {"z": 1.0 * max(0.0, c)},
-        "puff": {"show": f in (1, 2, 4), "s": [1, 0.75, 1.1, 1, 0.8, 1][f], "z": [0, 0, 4, 0, 0, 0][f]},
-        "puff2": {"show": f in (2, 3, 5), "s": [1, 1, 0.9, 1.2, 1, 1.1][f], "z": [0, 0, 0, 5, 0, 3][f]},
-        "fire": {"s": [1.0, 0.92, 1.06, 0.96, 1.04, 0.9][f]},
-        "gauge_needle": {"r": [-10, -4, -12, -6, -9, -3][f]},
-    })
+        "puff": {"show": f in (0, 1, 5), "s": [1.1, 1.3, 1, 1, 1, 0.8][f], "z": [0, 4, 0, 0, 0, 0][f]},
+        "puff2": {"show": f in (1, 3, 5), "s": [1, 1.0, 1, 0.8, 1, 1.2][f], "z": [0, 2, 0, 0, 0, 4][f]},
+        "fire": {"s": [0.94, 1.0, 1.12, 0.98, 1.06, 0.9][f]},
+        "gauge_needle": {"r": [-8, -6, -12, -7, -34, -14][f]},
+    }, {"fore_r": {"r": -8.0 * max(0.0, acc)}})
 
 
 # -- walk (ANIM_SPEC G7): ground speed 55 x 1.25 = 68.75 lu/s, 10 frames in 900 ms ----------------
@@ -699,49 +701,58 @@ def _attack_c():
 
 
 def _hit(k):
-    # mech: a hard jolt (no squash), a rivet pops out of the plate and back, a spark on the struck
-    # plate, the chimney coughs, the eye slits flicker
-    a = M.HIT_AMT[k]
-    return merge(_stand(-1.5 * max(a, 0), -3.5 * a), REST_ARMS, {
-        "hull": {"r": 8 * a, "rz": -4 * a}, "head": {"r": 6 * a, "z": 1.5 * max(a, 0)},
-        "arm_r": {"r": 14 * a}, "arm_l": {"r": 10 * a},
-        "bolt": {"show": k in (0, 1, 2), "x": [3.0, 7.0, 4.0, 0, 0][k], "y": [-2.0, -5.0, -3.0, 0, 0][k],
-                 "r": [40, 120, 200, 0, 0][k]},
-        "hitspark": {"show": k in (0, 1), "s": [1.2, 0.8, 1, 1, 1][k]},
-        "puff": {"show": k in (1, 2), "s": [1, 1.2, 1.4, 1, 1][k]},
-        "eyes": {"s": [0.55, 0.7, 1.0, 1.0, 1.0][k]},
-        "gauge_needle": {"r": [-40, -70, -20, -10, -8][k]},
-    })
+    # item 57 C3 heavy (moves.hit_beast_v2 timing): the blow lands a step late and the iron body rocks back slowly; a
+    # rivet pops out of the plate and back, a spark on the struck plate, the chimney coughs, the eye slits flicker.
+    # No squash on iron: hit_beast_v2's squash goes on an unused joint.
+    def recoil(a, shake):
+        return merge(_stand(-1.5 * max(a, 0), -3.5 * a), REST_ARMS, {
+            "hull": {"r": 8 * a, "rz": -4 * a + 2 * shake}, "head": {"r": 6 * a, "z": 1.5 * max(a, 0)},
+            "arm_r": {"r": 14 * a}, "arm_l": {"r": 10 * a},
+            "bolt": {"show": k in (0, 1, 2, 3), "x": [2.0, 5.0, 7.0, 4.0, 0, 0][k], "y": [-1.0, -3.0, -5.0, -3.0, 0, 0][k],
+                     "r": [30, 90, 160, 220, 0, 0][k]},
+            "hitspark": {"show": k in (0, 1), "s": [1.2, 0.8, 1, 1, 1, 1][k]},
+            "puff": {"show": k in (1, 2), "s": [1, 1.2, 1.4, 1, 1, 1][k]},
+            "eyes": {"s": [0.55, 0.7, 0.85, 1.0, 1.0, 1.0][k]},
+            "gauge_needle": {"r": [-40, -70, -50, -20, -10, -8][k]},
+        })
+    pose = M.hit_beast_v2(k, "heavy", {}, recoil)
+    pose.pop("body", None)
+    return pose
 
 
-# D6 mech fall-apart (8 unique poses in the 12 heavy death steps, moves.DIE_SEQ_HEAVY):
-# 0 sputter (steam from the joints), 1 the dome cap pops up, 2 the knees sag, 3 the ram arm drops
-# off, 4 the boiler slumps to the ground, 5 the cap lands, 6-7 settled, smoke rising, fire out
-DIE_HIPS = [0, -1, -6, -10, -18, -19, -19, -19]
-DIE_HULL_R = [4, -3, 6, 10, 14, 12, 12, 12]
-DIE_HEAD = [(0, 0, 0), (3, 16, 40), (8, 28, 110), (14, 26, 190), (20, 8, 260), (26, -30, 330),
-            (30, -50, 358), (30, -50, 358)]
+# die: the mech falls apart on the heavy.l table (item 57 C2/C7). 0 sputter, steam from every joint (held); 1 the
+# knees go and the dome cap blows off; 2 down on its knees (held) as the cap flies one arc; 3 the ram arm drops off;
+# 4 CONTACT: the boiler slumps onto the ground with a clang (a jolt, dust); 5 a small rebound; 6-7 settled, the fire
+# dying and the smoke rising. The cap lands behind it, rocks and lies on its side.
+DIE_NAME = "heavy.l"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_HIPS = [0, -3, -9, -13, -19, -17.5, -19, -19]
+DIE_HULL_R = [4, -2, 5, 9, 14, 11, 12, 12]
 DIE_ARM = [None, None, None, (8, -10, 20), (16, -30, 50), (20, -40, 70), (21, -42, 74), (21, -42, 74)]
+CAP_FLOOR = -65.0
+CAP_FALL = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=1, start=(-3.0, 16.0), v0=(-60.0, 120.0), floor_z=CAP_FLOOR,
+                       r0=40.0, spin_dps=260.0, g=1500.0, bounce=0.25, lie_at=0.0, lie_every=180.0)
 
 
 def _die(k):
-    sag = [0, 0.1, 0.45, 0.7, 1.0, 1.0, 1.0, 1.0][k]
+    sag = [0, 0.3, 0.65, 0.85, 1.0, 1.0, 1.0, 1.0][k]
     hz = DIE_HIPS[k]
     pose = merge(legs((STANCE_X["r"] + 6 * sag, 0.0), (STANCE_X["l"] - 5 * sag, 0.0),
                       ([2, -1, -3, -4, -5, -5, -5, -5][k], CROUCH + hz)),
                  arms(-104 + 40 * sag, -86 + 50 * sag, -86 + 30 * sag, -60 + 40 * sag), {
         "hull": {"r": DIE_HULL_R[k], "rz": [3, -3, 2, 0, 0, 0, 0, 0][k]},
         "sparks": {"show": k == 0},
-        "steam": {"show": k in (0, 1, 2), "s": [1.1, 1.3, 1.0, 1, 1, 1, 1, 1][k]},
+        "steam": {"show": k in (0, 1, 2), "s": [1.1, 0.95, 0.9, 1, 1, 1, 1, 1][k]},
         "ksteam_r": {"show": k in (0, 2, 4), "s": 1.1}, "ksteam_l": {"show": k in (1, 3), "s": 1.1},
-        "puff": {"show": True, "s": [1.2, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0][k],
+        "puff": {"show": True, "s": [1.2, 1.15, 1.4, 1.6, 1.7, 1.8, 1.9, 2.0][k],
                  "z": [0, 2, 4, 6, 8, 10, 12, 14][k]},
         "puff2": {"show": k >= 3, "s": [1, 1, 1, 1.2, 1.4, 1.6, 1.8, 2.0][k]},
         "fire": {"s": [1.2, 0.8, 0.6, 0.5, 0.4, 0.3, 0.2, 0.2][k]},
         "gauge_needle": {"r": [-95, 20, -60, 10, 0, 0, 0, 0][k]},
     })
-    hx, hzz, hr = DIE_HEAD[k]
-    pose["head"] = {"x": -hx, "z": hzz, "r": hr}
+    if CAP_FALL[k] is not None:
+        x, z, r = CAP_FALL[k]
+        pose["head"] = {"x": x, "z": z - hz, "r": r}          # in the hull's space: take off the slump
     if DIE_ARM[k] is not None:
         ax, az, ar = DIE_ARM[k]
         pose["arm_r"] = merge({"arm_r": pose.get("arm_r", {})}, {"arm_r": {"x": ax, "z": az, "r": ar}})["arm_r"]
@@ -752,16 +763,22 @@ def _die(k):
     return pose
 
 
+def _die_clip():
+    ov = {4: [M.ground_dust(4.0, size_lu=18.0, seed=108, puffs=6, spread=2.2)]}
+    path = [dict(r=DIE_HULL_R[k], rx=0.0) for k in range(8)]
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=4.0, path=path,
+                      overlays=ov)
+
+
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [150] * 6, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "large", SLUG),
         _walk_clip(),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in range(8)], M.DIE_MS_HEAVY, sequence=M.DIE_SEQ_HEAVY,
-               extra=M.die_meta(HEIGHT_LU, heavy=True)),
+        M.hit_clip([_hit(k) for k in range(len(M.HIT_V2["heavy"]["amt"]))], "heavy", SLUG),
+        _die_clip(),
         _charge_clip(),
     ]
-    return M.check_variants(M.check_contract(cl, heavy=True))
+    return M.check_variants(M.check_contract_v2(cl, heavy=True))

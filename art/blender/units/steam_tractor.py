@@ -11,15 +11,17 @@ curved plough blade on an arm at the front with hazard stripes.
 chimney puffing; and to clank along on its big wheels."
 
 Animation (ANIM_SPEC G6 wheeled):
-  idle      the boiler breathes, the flywheel ticks over, the stack puffs, the driver taps the gauge
+  idle      on moves.IDLE_V3_KEYS (item 57 C4): two uneven boiler breaths, the stack puffing on each exhale; the
+            driver raps the gauge on the second
   walk      the rear wheel turns 2 spoke spacings per 728 ms cycle at the ground speed (50 x 1.25 =
             62.5 lu/s), the front wheel and the flywheel turn with it, the hull clanks (a jolt per half
             cycle), the stack puffs, dust from the rear wheel
   attack    PLOUGH SCOOP: it rocks back on the rear wheel with the blade dipped low (the held extreme),
             then lurches forward and the blade scoops up and across (a crescent smear), a big puff
   attack_b  BLADE SLAM: the front rears up with the blade raised high, then slams down (ground dust)
-  hit       vehicle: a suspension bounce, the driver ducks
-  die       wreck: the boiler bursts a steam cloud, the front wheel rolls off, it slumps nose-down
+  hit       heavy timing (C3): a late, slow suspension bounce, the driver ducks
+  die       vehicle table (C12): the boiler bursts and heaves it up, the front wheel blows off and rolls away (C7),
+            the nose slams down on the bare axle in a steam cloud
 
 Detail standard (art round W3, Track INDUSTRIAL): riveted steel, brass and soot. The team boiler in plates (team-dark
 seams with rivet rows between the brass bands) with its cog whole (conforming) and soot round the smokebox and under
@@ -280,11 +282,16 @@ def _roll(d):
 
 
 def _idle(f):
-    c = math.cos(2 * math.pi * f / 6)
+    # item 57 C4 (on moves.IDLE_V3_KEYS, idle.large timing): the boiler draws two uneven breaths (the hull swells and
+    # rises, held at the top on key 2), the stack puffs on each exhale, the flywheel ticks over a notch a pose; on the
+    # second breath the driver leans in and raps the gauge (key 4) and sits back (key 5)
+    c0, sh, acc = M.IDLE_V3_KEYS[f]
+    c = -c0
+    tap = [0.0, 0.0, 0.0, 0.3, 1.0, 0.2][f]
     return merge(_roll(0), {
-        "hull": dict(squash(0.015 * c), z=0.5 * c), "fly": {"r": 30 * f},
-        "puff": {"show": f in (0, 1, 3, 4), "s": [0.8, 1.1, 1, 0.8, 1.1, 1][f], "z": [0, 3, 0, 0, 3, 0][f]},
-        "driver": {"r": 4 * c},
+        "hull": dict(squash(0.015 * c), z=0.5 * c, r=0.4 * sh), "fly": {"r": [0, 25, 40, 70, 95, 130][f]},
+        "puff": {"show": f in (0, 1, 5), "s": [1.0, 1.2, 1, 1, 1, 0.8][f], "z": [0, 3, 0, 0, 0, 0][f]},
+        "driver": {"r": 2 * c - 8 * tap, "z": -0.6 * tap},
     })
 
 
@@ -357,31 +364,42 @@ def _attack_b():
 
 
 def _hit(k):
-    a = M.HIT_AMT[k]
-    duck = [0.8, 1.0, 0.6, 0.1, 0.0][k]
+    # item 57 C3 heavy timing (vehicle): the blow lands a step late, the springs give and bounce back slowly, the
+    # driver ducks behind the boiler
+    a = M.HIT_V2["heavy"]["amt"][k]
+    duck = [0.6, 1.0, 0.8, 0.3, 0.0][k]
     return merge(_roll(-3 * a), {
-        "body": dict(squash([-0.06, 0.04, 0.02, -0.02, 0.0][k]), x=-3.0 * max(a, 0) + 1.0 * min(a, 0)),
-        "hull": {"r": 2.5 * a, "z": [-1.5, 1.5, 0.5, -0.3, 0.0][k]},
+        "body": dict(squash([-0.03, -0.06, 0.03, -0.02, 0.0][k]), x=-3.0 * max(a, 0) + 1.0 * min(a, 0)),
+        "hull": {"r": 2.5 * a, "z": [-0.5, -1.5, 1.2, -0.3, 0.0][k]},
         "driver": {"z": -3.0 * duck, "r": 10 * a}, "blade": {"r": 6 * a},
     })
 
 
-D_BODY = [dict(x=-1, z=0, r=1, q=-0.04), dict(x=0, z=4, r=-2, q=0.04), dict(x=2, z=6, r=-5, q=0.02),
-          dict(x=3, z=3, r=-8, q=-0.06), dict(x=3, z=1, r=-9, q=-0.08), dict(x=3, z=1, r=-9, q=-0.07),
-          dict(x=3, z=1, r=-9, q=-0.07), dict(x=3, z=1, r=-9, q=-0.08, s=0.97)]
-D_WHEEL = [(0, 0, 0), (4, 5, -40), (10, 8, -100), (18, 4, -170), (24, -1, -240), (26, -1, -250),
-           (26, -1, -250), (26, -1, -250)]
+# die (item 57 C12, the vehicle table): 8 unique poses in 12 steps. 0 the boiler bursts with a jolt; 1 the blast heaves
+# the tractor up off its springs, nose first, and blows the near front wheel off its axle; 2 it hangs (held) in the
+# steam; 3 it drops back; 4 CONTACT: with the wheel gone the nose slams down on the axle with a hard squash; 5 it rocks
+# back; 6-7 the wreck settles nose-down in its steam cloud. The wheel bounces once and rolls away ahead (C7).
+DIE_NAME = "vehicle"
+D_R = [3, 8, 10, 4, -5, -1, -3.5, -3.5]       # the hull's pitch (+ nose up); the turns stay under the table's 30 degrees
+D_WHEEL = [None, (3, 5, -30), (8, 8, -80), (14, 4, -140), (20, 0, -200), (25, 1, -245), (29, 0, -280), (30, 0, -288)]
 
 
 def _die(k):
-    b = D_BODY[k]
-    wx, wz, wr = D_WHEEL[k]
-    pose = merge(_roll(0), M.body_about((FRONT_X, 0, 0), x=b["x"], z=b["z"], r=b["r"], q=b["q"], s=b.get("s", 1.0)), {
-        "front_n": {"x": wx, "z": wz, "r": wr},
+    b = M.VEHICLE_V2[k]
+    sc = max(0.7, min(2.0, HEIGHT_LU / 68.0))
+    pose = merge(_roll(-[0, 2, 4, 5, 6, 6, 6, 6][k]),
+                 M.body_about((REAR_X, 0, 0), x=b["x"] * sc, z=b["z"] * HEIGHT_LU * 0.6, r=D_R[k], q=b["q"]), {
         "burst": {"show": k >= 1, "s": [1, 0.6, 0.8, 0.9, 0.95, 1.0, 1.0, 1.0][k], "z": [0, 0, 4, 8, 12, 16, 20, 24][k]},
-        "blade": {"r": [0, -4, -8, -10, -10, -10, -10, -10][k]},
-        "driver": {"z": [0, 3, 6, 4, 0, -2, -3, -3][k], "r": [0, 10, 20, 30, 40, 40, 40, 40][k]},
+        "blade": {"r": [0, -4, -8, -6, 24, 12, 19, 19][k]},          # the dozer blade knocks up as the nose lands
+        "driver": {"z": [0, 3, 6, 4, 0, -2, -3, -3][k], "r": [0, 10, 20, 30, 40, 36, 40, 40][k]},
     })
+    if k >= 1:
+        pose["front_f"] = {"hide": True}                      # the far wheel is blown off behind the boiler
+    if D_WHEEL[k] is not None:
+        wx, wz, wr = D_WHEEL[k]
+        # the wheel rolls on the ground, not in the pitched hull's space: take the pitch about the rear contact off
+        tz = b["z"] * HEIGHT_LU * 0.6
+        pose["front_n"] = {"x": wx, "z": wz - tz - (FRONT_X + wx - REAR_X) * math.sin(math.radians(D_R[k])), "r": wr}
     if k == 0:
         pose = merge(pose, F.expr("squeeze", "o"))
     elif k < 3:
@@ -391,14 +409,20 @@ def _die(k):
     return pose
 
 
+def _die_clip():
+    path = [dict(r=D_R[f], rx=0.0) for f in range(8)]
+    ov = {4: [M.ground_dust(FRONT_X, size_lu=14.0, seed=111, puffs=6, spread=2.0)]}
+    return M.die_clip([_die(f) for f in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=0.0, path=path,
+                      overlays=ov, stars_lu=HEIGHT_LU * 0.3)
+
+
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(M.IDLE_FRAMES_HEAVY)], [M.IDLE_MS_HEAVY] * M.IDLE_FRAMES_HEAVY, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "large", SLUG),
         M.clip("walk", [_walk(f) for f in range(8)], [WALK_MS] * 8, loop=True, overlays=WALK_DUST),
         _attack_clip(),
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in range(8)], M.DIE_MS_HEAVY, sequence=M.DIE_SEQ_HEAVY,
-               extra=M.die_meta(HEIGHT_LU, heavy=True)),
+        M.hit_clip([_hit(k) for k in range(5)], "heavy", SLUG),
+        _die_clip(),
     ]
-    return M.check_variants(M.check_contract(cl, heavy=True))
+    return M.check_variants(M.check_contract_v2(cl, heavy=True))

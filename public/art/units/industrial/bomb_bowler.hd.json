@@ -2,18 +2,18 @@
  "frames": {
   "bomb_bowler_idle_00": {
    "frame": {
-    "x": 1146,
-    "y": 187,
-    "w": 101,
-    "h": 180
+    "x": 1004,
+    "y": 2,
+    "w": 100,
+    "h": 179
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 220,
-    "y": 244,
-    "w": 101,
-    "h": 180
+    "x": 221,
+    "y": 245,
+    "w": 100,
+    "h": 179
    },
    "sourceSize": {
     "w": 514,
@@ -26,9 +26,9 @@
   },
   "bomb_bowler_idle_00_team": {
    "frame": {
-    "x": 2318,
-    "y": 268,
-    "w": 88,
+    "x": 2031,
+    "y": 267,
+    "w": 89,
     "h": 127
    },
    "rotated": false,
@@ -36,7 +36,7 @@
    "spriteSourceSize": {
     "x": 225,
     "y": 244,
-    "w": 88,
+    "w": 89,
     "h": 127
    },
    "sourceSize": {
@@ -50,18 +50,18 @@
   },
   "bomb_bowler_idle_01": {
    "frame": {
-    "x": 1042,
-    "y": 376,
-    "w": 99,
-    "h": 181
+    "x": 352,
+    "y": 2,
+    "w": 98,
+    "h": 185
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 222,
-    "y": 242,
-    "w": 99,
-    "h": 181
+    "x": 221,
+    "y": 237,
+    "w": 98,
+    "h": 185
    },
    "sourceSize": {
     "w": 514,
@@ -74,18 +74,18 @@
   },
   "bomb_bowler_idle_01_team": {
    "frame": {
-    "x": 2361,
+    "x": 1725,
     "y": 2,
-    "w": 88,
-    "h": 128
+    "w": 87,
+    "h": 130
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 226,
-    "y": 242,
-    "w": 88,
-    "h": 128
+    "x": 225,
+    "y": 237,
+    "w": 87,
+    "h": 130
    },
    "sourceSize": {
     "w": 514,
@@ -98,18 +98,18 @@
   },
   "bomb_bowler_idle_02": {
    "frame": {
-    "x": 803,
+    "x": 125,
     "y": 2,
-    "w": 98,
-    "h": 186
+    "w": 96,
+    "h": 191
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 223,
-    "y": 235,
-    "w": 98,
-    "h": 186
+    "x": 222,
+    "y": 230,
+    "w": 96,
+    "h": 191
    },
    "sourceSize": {
     "w": 514,
@@ -122,18 +122,18 @@
   },
   "bomb_bowler_idle_02_team": {
    "frame": {
-    "x": 1835,
-    "y": 424,
+    "x": 1457,
+    "y": 142,
     "w": 85,
-    "h": 131
+    "h": 134
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 227,
-    "y": 235,
+    "x": 226,
+    "y": 230,
     "w": 85,
-    "h": 131
+    "h": 134
    },
    "sourceSize": {
     "w": 514,
@@ -146,18 +146,18 @@
   },
   "bomb_bowler_idle_03": {
    "frame": {
-    "x": 702,
-    "y": 2,
-    "w": 97,
-    "h": 190
+    "x": 436,
+    "y": 191,
+    "w": 99,
+    "h": 184
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 223,
-    "y": 231,
-    "w": 97,
-    "h": 190
+    "y": 238,
+    "w": 99,
+    "h": 184
    },
    "sourceSize": {
     "w": 514,
@@ -170,18 +170,18 @@
   },
   "bomb_bowler_idle_03_team": {
    "frame": {
-    "x": 1835,
-    "y": 286,
-    "w": 85,
-    "h": 134
+    "x": 1678,
+    "y": 408,
+    "w": 87,
+    "h": 130
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 227,
-    "y": 231,
-    "w": 85,
-    "h": 134
+    "y": 238,
+    "w": 87,
+    "h": 130
    },
    "sourceSize": {
     "w": 514,
@@ -194,18 +194,18 @@
   },
   "bomb_bowler_idle_04": {
    "frame": {
-    "x": 732,
+    "x": 232,
     "y": 196,
-    "w": 98,
-    "h": 188
+    "w": 97,
+    "h": 190
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 222,
-    "y": 233,
-    "w": 98,
-    "h": 188
+    "x": 224,
+    "y": 231,
+    "w": 97,
+    "h": 190
    },
    "sourceSize": {
     "w": 514,
@@ -218,18 +218,18 @@
   },
   "bomb_bowler_idle_04_team": {
    "frame": {
-    "x": 1885,
-    "y": 142,
-    "w": 86,
-    "h": 133
+    "x": 1541,
+    "y": 2,
+    "w": 83,
+    "h": 134
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 226,
-    "y": 233,
-    "w": 86,
-    "h": 133
+    "x": 229,
+    "y": 231,
+    "w": 83,
+    "h": 134
    },
    "sourceSize": {
     "w": 514,
@@ -242,18 +242,18 @@
   },
   "bomb_bowler_idle_05": {
    "frame": {
-    "x": 1020,
-    "y": 2,
-    "w": 100,
-    "h": 183
+    "x": 852,
+    "y": 187,
+    "w": 101,
+    "h": 181
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 220,
-    "y": 240,
-    "w": 100,
-    "h": 183
+    "x": 222,
+    "y": 244,
+    "w": 101,
+    "h": 181
    },
    "sourceSize": {
     "w": 514,
@@ -266,18 +266,18 @@
   },
   "bomb_bowler_idle_05_team": {
    "frame": {
-    "x": 2273,
+    "x": 2031,
     "y": 135,
-    "w": 87,
-    "h": 129
+    "w": 89,
+    "h": 128
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 225,
-    "y": 240,
-    "w": 87,
-    "h": 129
+    "x": 227,
+    "y": 244,
+    "w": 89,
+    "h": 128
    },
    "sourceSize": {
     "w": 514,
@@ -290,8 +290,8 @@
   },
   "bomb_bowler_walk_00": {
    "frame": {
-    "x": 1362,
-    "y": 180,
+    "x": 1108,
+    "y": 2,
     "w": 116,
     "h": 172
    },
@@ -314,8 +314,8 @@
   },
   "bomb_bowler_walk_00_team": {
    "frame": {
-    "x": 1924,
-    "y": 279,
+    "x": 1574,
+    "y": 417,
     "w": 100,
     "h": 130
    },
@@ -338,8 +338,8 @@
   },
   "bomb_bowler_walk_01": {
    "frame": {
-    "x": 1450,
-    "y": 356,
+    "x": 1194,
+    "y": 178,
     "w": 112,
     "h": 168
    },
@@ -362,8 +362,8 @@
   },
   "bomb_bowler_walk_01_team": {
    "frame": {
-    "x": 2259,
-    "y": 2,
+    "x": 1873,
+    "y": 403,
     "w": 98,
     "h": 129
    },
@@ -386,7 +386,7 @@
   },
   "bomb_bowler_walk_02": {
    "frame": {
-    "x": 1124,
+    "x": 777,
     "y": 2,
     "w": 111,
     "h": 181
@@ -410,8 +410,8 @@
   },
   "bomb_bowler_walk_02_team": {
    "frame": {
-    "x": 2115,
-    "y": 405,
+    "x": 1826,
+    "y": 270,
     "w": 99,
     "h": 129
    },
@@ -434,7 +434,7 @@
   },
   "bomb_bowler_walk_03": {
    "frame": {
-    "x": 905,
+    "x": 557,
     "y": 2,
     "w": 111,
     "h": 183
@@ -458,8 +458,8 @@
   },
   "bomb_bowler_walk_03_team": {
    "frame": {
-    "x": 2120,
-    "y": 270,
+    "x": 1833,
+    "y": 135,
     "w": 99,
     "h": 129
    },
@@ -482,8 +482,8 @@
   },
   "bomb_bowler_walk_04": {
    "frame": {
-    "x": 129,
-    "y": 413,
+    "x": 1080,
+    "y": 365,
     "w": 122,
     "h": 168
    },
@@ -506,8 +506,8 @@
   },
   "bomb_bowler_walk_04_team": {
    "frame": {
-    "x": 1975,
-    "y": 137,
+    "x": 1546,
+    "y": 140,
     "w": 100,
     "h": 130
    },
@@ -530,8 +530,8 @@
   },
   "bomb_bowler_walk_05": {
    "frame": {
-    "x": 1566,
-    "y": 337,
+    "x": 132,
+    "y": 392,
     "w": 118,
     "h": 155
    },
@@ -554,8 +554,8 @@
   },
   "bomb_bowler_walk_05_team": {
    "frame": {
-    "x": 2218,
-    "y": 403,
+    "x": 1929,
+    "y": 268,
     "w": 98,
     "h": 129
    },
@@ -578,8 +578,8 @@
   },
   "bomb_bowler_walk_06": {
    "frame": {
-    "x": 1463,
-    "y": 2,
+    "x": 436,
+    "y": 379,
     "w": 111,
     "h": 171
    },
@@ -602,8 +602,8 @@
   },
   "bomb_bowler_walk_06_team": {
    "frame": {
-    "x": 2170,
-    "y": 135,
+    "x": 1931,
+    "y": 2,
     "w": 99,
     "h": 129
    },
@@ -626,8 +626,8 @@
   },
   "bomb_bowler_walk_07": {
    "frame": {
-    "x": 1239,
-    "y": 2,
+    "x": 852,
+    "y": 372,
     "w": 111,
     "h": 178
    },
@@ -650,8 +650,8 @@
   },
   "bomb_bowler_walk_07_team": {
    "frame": {
-    "x": 2155,
-    "y": 2,
+    "x": 1769,
+    "y": 404,
     "w": 100,
     "h": 129
    },
@@ -674,8 +674,8 @@
   },
   "bomb_bowler_attack_00": {
    "frame": {
-    "x": 834,
-    "y": 192,
+    "x": 454,
+    "y": 2,
     "w": 99,
     "h": 184
    },
@@ -698,8 +698,8 @@
   },
   "bomb_bowler_attack_00_team": {
    "frame": {
-    "x": 2079,
-    "y": 136,
+    "x": 1735,
+    "y": 270,
     "w": 87,
     "h": 130
    },
@@ -722,8 +722,8 @@
   },
   "bomb_bowler_attack_01": {
    "frame": {
-    "x": 937,
-    "y": 189,
+    "x": 672,
+    "y": 2,
     "w": 101,
     "h": 183
    },
@@ -746,8 +746,8 @@
   },
   "bomb_bowler_attack_01_team": {
    "frame": {
-    "x": 2021,
-    "y": 413,
+    "x": 1641,
+    "y": 274,
     "w": 90,
     "h": 130
    },
@@ -770,7 +770,7 @@
   },
   "bomb_bowler_attack_02": {
    "frame": {
-    "x": 579,
+    "x": 2,
     "y": 2,
     "w": 119,
     "h": 191
@@ -794,7 +794,7 @@
   },
   "bomb_bowler_attack_02_team": {
    "frame": {
-    "x": 1876,
+    "x": 1455,
     "y": 2,
     "w": 82,
     "h": 136
@@ -818,7 +818,7 @@
   },
   "bomb_bowler_attack_03": {
    "frame": {
-    "x": 612,
+    "x": 2,
     "y": 197,
     "w": 116,
     "h": 191
@@ -842,8 +842,8 @@
   },
   "bomb_bowler_attack_03_team": {
    "frame": {
-    "x": 1713,
-    "y": 158,
+    "x": 551,
+    "y": 378,
     "w": 82,
     "h": 141
    },
@@ -866,8 +866,8 @@
   },
   "bomb_bowler_attack_04": {
    "frame": {
-    "x": 706,
-    "y": 392,
+    "x": 225,
+    "y": 2,
     "w": 123,
     "h": 190
    },
@@ -890,8 +890,8 @@
   },
   "bomb_bowler_attack_04_team": {
    "frame": {
-    "x": 1790,
-    "y": 2,
+    "x": 760,
+    "y": 376,
     "w": 82,
     "h": 138
    },
@@ -914,8 +914,8 @@
   },
   "bomb_bowler_attack_05": {
    "frame": {
-    "x": 1145,
-    "y": 376,
+    "x": 892,
+    "y": 2,
     "w": 108,
     "h": 180
    },
@@ -938,8 +938,8 @@
   },
   "bomb_bowler_attack_05_team": {
    "frame": {
-    "x": 1924,
-    "y": 413,
+    "x": 1628,
+    "y": 2,
     "w": 93,
     "h": 130
    },
@@ -962,8 +962,8 @@
   },
   "bomb_bowler_attack_06": {
    "frame": {
-    "x": 1482,
-    "y": 177,
+    "x": 2,
+    "y": 392,
     "w": 126,
     "h": 156
    },
@@ -986,8 +986,8 @@
   },
   "bomb_bowler_attack_06_team": {
    "frame": {
-    "x": 2410,
-    "y": 264,
+    "x": 2243,
+    "y": 2,
     "w": 114,
     "h": 120
    },
@@ -1010,8 +1010,8 @@
   },
   "bomb_bowler_attack_07": {
    "frame": {
-    "x": 1688,
-    "y": 320,
+    "x": 1310,
+    "y": 170,
     "w": 143,
     "h": 140
    },
@@ -1034,8 +1034,8 @@
   },
   "bomb_bowler_attack_07_team": {
    "frame": {
-    "x": 1688,
-    "y": 464,
+    "x": 2182,
+    "y": 388,
     "w": 124,
     "h": 115
    },
@@ -1058,8 +1058,8 @@
   },
   "bomb_bowler_attack_08": {
    "frame": {
-    "x": 1257,
-    "y": 365,
+    "x": 642,
+    "y": 376,
     "w": 114,
     "h": 173
    },
@@ -1082,8 +1082,8 @@
   },
   "bomb_bowler_attack_08_team": {
    "frame": {
-    "x": 2453,
-    "y": 2,
+    "x": 2075,
+    "y": 398,
     "w": 103,
     "h": 125
    },
@@ -1106,8 +1106,8 @@
   },
   "bomb_bowler_attack_09": {
    "frame": {
-    "x": 936,
-    "y": 380,
+    "x": 642,
+    "y": 189,
     "w": 102,
     "h": 183
    },
@@ -1130,8 +1130,8 @@
   },
   "bomb_bowler_attack_09_team": {
    "frame": {
-    "x": 2223,
-    "y": 268,
+    "x": 1936,
+    "y": 135,
     "w": 91,
     "h": 129
    },
@@ -1154,7 +1154,7 @@
   },
   "bomb_bowler_attack_10": {
    "frame": {
-    "x": 1042,
+    "x": 748,
     "y": 189,
     "w": 100,
     "h": 183
@@ -1178,8 +1178,8 @@
   },
   "bomb_bowler_attack_10_team": {
    "frame": {
-    "x": 2028,
-    "y": 271,
+    "x": 1650,
+    "y": 136,
     "w": 88,
     "h": 130
    },
@@ -1202,18 +1202,18 @@
   },
   "bomb_bowler_hit_00": {
    "frame": {
-    "x": 1354,
-    "y": 2,
-    "w": 105,
-    "h": 174
+    "x": 967,
+    "y": 369,
+    "w": 109,
+    "h": 178
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 194,
-    "y": 248,
-    "w": 105,
-    "h": 174
+    "x": 183,
+    "y": 249,
+    "w": 109,
+    "h": 178
    },
    "sourceSize": {
     "w": 514,
@@ -1226,17 +1226,17 @@
   },
   "bomb_bowler_hit_00_team": {
    "frame": {
-    "x": 2053,
-    "y": 2,
-    "w": 98,
+    "x": 1461,
+    "y": 417,
+    "w": 109,
     "h": 130
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 190,
-    "y": 242,
-    "w": 98,
+    "x": 175,
+    "y": 247,
+    "w": 109,
     "h": 130
    },
    "sourceSize": {
@@ -1250,18 +1250,18 @@
   },
   "bomb_bowler_hit_01": {
    "frame": {
-    "x": 414,
-    "y": 213,
-    "w": 93,
-    "h": 202
+    "x": 122,
+    "y": 197,
+    "w": 106,
+    "h": 191
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 194,
-    "y": 218,
-    "w": 93,
-    "h": 202
+    "x": 182,
+    "y": 237,
+    "w": 106,
+    "h": 191
    },
    "sourceSize": {
     "w": 514,
@@ -1274,18 +1274,18 @@
   },
   "bomb_bowler_hit_01_team": {
    "frame": {
-    "x": 1691,
+    "x": 1343,
     "y": 2,
-    "w": 95,
-    "h": 152
+    "w": 108,
+    "h": 139
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 187,
-    "y": 213,
-    "w": 95,
-    "h": 152
+    "x": 173,
+    "y": 236,
+    "w": 108,
+    "h": 139
    },
    "sourceSize": {
     "w": 514,
@@ -1298,18 +1298,18 @@
   },
   "bomb_bowler_hit_02": {
    "frame": {
-    "x": 511,
-    "y": 198,
-    "w": 97,
-    "h": 192
+    "x": 333,
+    "y": 196,
+    "w": 99,
+    "h": 187
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 208,
-    "y": 230,
-    "w": 97,
-    "h": 192
+    "x": 209,
+    "y": 237,
+    "w": 99,
+    "h": 187
    },
    "sourceSize": {
     "w": 514,
@@ -1322,18 +1322,18 @@
   },
   "bomb_bowler_hit_02_team": {
    "frame": {
-    "x": 1799,
-    "y": 144,
-    "w": 82,
-    "h": 138
+    "x": 1373,
+    "y": 314,
+    "w": 84,
+    "h": 135
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 209,
-    "y": 228,
-    "w": 82,
-    "h": 138
+    "y": 235,
+    "w": 84,
+    "h": 135
    },
    "sourceSize": {
     "w": 514,
@@ -1346,18 +1346,18 @@
   },
   "bomb_bowler_hit_03": {
    "frame": {
-    "x": 1251,
-    "y": 184,
-    "w": 107,
-    "h": 177
+    "x": 957,
+    "y": 186,
+    "w": 106,
+    "h": 179
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 221,
-    "y": 245,
-    "w": 107,
-    "h": 177
+    "y": 243,
+    "w": 106,
+    "h": 179
    },
    "sourceSize": {
     "w": 514,
@@ -1370,18 +1370,18 @@
   },
   "bomb_bowler_hit_03_team": {
    "frame": {
-    "x": 2364,
-    "y": 134,
+    "x": 1975,
+    "y": 401,
     "w": 96,
-    "h": 126
+    "h": 128
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 226,
-    "y": 243,
+    "y": 241,
     "w": 96,
-    "h": 126
+    "h": 128
    },
    "sourceSize": {
     "w": 514,
@@ -1394,18 +1394,18 @@
   },
   "bomb_bowler_hit_04": {
    "frame": {
-    "x": 833,
-    "y": 388,
+    "x": 539,
+    "y": 190,
     "w": 99,
-    "h": 185
+    "h": 184
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 221,
-    "y": 237,
+    "y": 238,
     "w": 99,
-    "h": 185
+    "h": 184
    },
    "sourceSize": {
     "w": 514,
@@ -1418,18 +1418,18 @@
   },
   "bomb_bowler_hit_04_team": {
    "frame": {
-    "x": 1962,
-    "y": 2,
+    "x": 1742,
+    "y": 136,
     "w": 87,
-    "h": 131
+    "h": 130
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 225,
-    "y": 237,
+    "y": 238,
     "w": 87,
-    "h": 131
+    "h": 130
    },
    "sourceSize": {
     "w": 514,
@@ -1442,18 +1442,18 @@
   },
   "bomb_bowler_die_00": {
    "frame": {
-    "x": 1578,
+    "x": 1228,
     "y": 2,
-    "w": 109,
-    "h": 156
+    "w": 111,
+    "h": 164
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 203,
-    "y": 249,
-    "w": 109,
-    "h": 156
+    "x": 194,
+    "y": 257,
+    "w": 111,
+    "h": 164
    },
    "sourceSize": {
     "w": 514,
@@ -1466,18 +1466,18 @@
   },
   "bomb_bowler_die_00_team": {
    "frame": {
-    "x": 2464,
-    "y": 131,
-    "w": 93,
-    "h": 118
+    "x": 2221,
+    "y": 133,
+    "w": 107,
+    "h": 121
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 205,
-    "y": 247,
-    "w": 93,
-    "h": 118
+    "x": 188,
+    "y": 253,
+    "w": 107,
+    "h": 121
    },
    "sourceSize": {
     "w": 514,
@@ -1490,18 +1490,18 @@
   },
   "bomb_bowler_die_01": {
    "frame": {
-    "x": 511,
-    "y": 394,
-    "w": 191,
-    "h": 181
+    "x": 1067,
+    "y": 185,
+    "w": 123,
+    "h": 176
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 145,
-    "y": 205,
-    "w": 191,
-    "h": 181
+    "x": 223,
+    "y": 245,
+    "w": 123,
+    "h": 176
    },
    "sourceSize": {
     "w": 514,
@@ -1514,18 +1514,18 @@
   },
   "bomb_bowler_die_01_team": {
    "frame": {
-    "x": 1612,
-    "y": 162,
-    "w": 97,
-    "h": 154
+    "x": 1816,
+    "y": 2,
+    "w": 111,
+    "h": 129
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 199,
-    "y": 201,
-    "w": 97,
-    "h": 154
+    "x": 231,
+    "y": 240,
+    "w": 111,
+    "h": 129
    },
    "sourceSize": {
     "w": 514,
@@ -1538,18 +1538,18 @@
   },
   "bomb_bowler_die_02": {
    "frame": {
-    "x": 2,
-    "y": 270,
-    "w": 123,
-    "h": 240
+    "x": 1206,
+    "y": 350,
+    "w": 163,
+    "h": 153
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 180,
-    "y": 166,
-    "w": 123,
-    "h": 240
+    "x": 208,
+    "y": 255,
+    "w": 163,
+    "h": 153
    },
    "sourceSize": {
     "w": 514,
@@ -1562,18 +1562,18 @@
   },
   "bomb_bowler_die_02_team": {
    "frame": {
-    "x": 1375,
-    "y": 356,
-    "w": 71,
-    "h": 170
+    "x": 2124,
+    "y": 262,
+    "w": 126,
+    "h": 122
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 208,
-    "y": 179,
-    "w": 71,
-    "h": 170
+    "x": 243,
+    "y": 247,
+    "w": 126,
+    "h": 122
    },
    "sourceSize": {
     "w": 514,
@@ -1586,18 +1586,18 @@
   },
   "bomb_bowler_die_03": {
    "frame": {
-    "x": 434,
-    "y": 2,
-    "w": 141,
-    "h": 192
+    "x": 1461,
+    "y": 280,
+    "w": 176,
+    "h": 133
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 174,
-    "y": 201,
-    "w": 141,
-    "h": 192
+    "x": 206,
+    "y": 265,
+    "w": 176,
+    "h": 133
    },
    "sourceSize": {
     "w": 514,
@@ -1610,18 +1610,18 @@
   },
   "bomb_bowler_die_03_team": {
    "frame": {
-    "x": 424,
-    "y": 419,
-    "w": 77,
-    "h": 156
+    "x": 2254,
+    "y": 258,
+    "w": 76,
+    "h": 112
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 189,
-    "y": 193,
-    "w": 77,
-    "h": 156
+    "x": 257,
+    "y": 258,
+    "w": 76,
+    "h": 112
    },
    "sourceSize": {
     "w": 514,
@@ -1634,18 +1634,18 @@
   },
   "bomb_bowler_die_04": {
    "frame": {
-    "x": 259,
-    "y": 2,
-    "w": 171,
-    "h": 207
+    "x": 254,
+    "y": 390,
+    "w": 178,
+    "h": 153
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 156,
-    "y": 224,
-    "w": 171,
-    "h": 207
+    "x": 211,
+    "y": 272,
+    "w": 178,
+    "h": 153
    },
    "sourceSize": {
     "w": 514,
@@ -1658,18 +1658,18 @@
   },
   "bomb_bowler_die_04_team": {
    "frame": {
-    "x": 344,
-    "y": 213,
-    "w": 66,
-    "h": 203
+    "x": 2124,
+    "y": 133,
+    "w": 93,
+    "h": 125
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 189,
-    "y": 216,
-    "w": 66,
-    "h": 203
+    "x": 265,
+    "y": 264,
+    "w": 93,
+    "h": 125
    },
    "sourceSize": {
     "w": 514,
@@ -1682,18 +1682,18 @@
   },
   "bomb_bowler_die_05": {
    "frame": {
-    "x": 129,
-    "y": 270,
-    "w": 211,
-    "h": 139
+    "x": 2034,
+    "y": 2,
+    "w": 205,
+    "h": 127
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 127,
-    "y": 302,
-    "w": 211,
-    "h": 139
+    "x": 202,
+    "y": 299,
+    "w": 205,
+    "h": 127
    },
    "sourceSize": {
     "w": 514,
@@ -1706,18 +1706,18 @@
   },
   "bomb_bowler_die_05_team": {
    "frame": {
-    "x": 2410,
-    "y": 388,
-    "w": 96,
-    "h": 109
+    "x": 2310,
+    "y": 374,
+    "w": 111,
+    "h": 107
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 160,
-    "y": 296,
-    "w": 96,
-    "h": 109
+    "x": 266,
+    "y": 291,
+    "w": 111,
+    "h": 107
    },
    "sourceSize": {
     "w": 514,
@@ -1730,18 +1730,18 @@
   },
   "bomb_bowler_die_06": {
    "frame": {
-    "x": 2,
-    "y": 135,
-    "w": 241,
-    "h": 131
+    "x": 2361,
+    "y": 2,
+    "w": 167,
+    "h": 119
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 103,
-    "y": 312,
-    "w": 241,
-    "h": 131
+    "x": 225,
+    "y": 311,
+    "w": 167,
+    "h": 119
    },
    "sourceSize": {
     "w": 514,
@@ -1754,18 +1754,18 @@
   },
   "bomb_bowler_die_06_team": {
    "frame": {
-    "x": 255,
-    "y": 500,
-    "w": 156,
-    "h": 76
+    "x": 2425,
+    "y": 335,
+    "w": 119,
+    "h": 85
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 94,
-    "y": 339,
-    "w": 156,
-    "h": 76
+    "x": 277,
+    "y": 321,
+    "w": 119,
+    "h": 85
    },
    "sourceSize": {
     "w": 514,
@@ -1778,18 +1778,18 @@
   },
   "bomb_bowler_die_07": {
    "frame": {
-    "x": 2,
-    "y": 2,
-    "w": 253,
-    "h": 129
+    "x": 2361,
+    "y": 125,
+    "w": 185,
+    "h": 108
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 93,
-    "y": 313,
-    "w": 253,
-    "h": 129
+    "x": 221,
+    "y": 322,
+    "w": 185,
+    "h": 108
    },
    "sourceSize": {
     "w": 514,
@@ -1802,18 +1802,18 @@
   },
   "bomb_bowler_die_07_team": {
    "frame": {
-    "x": 255,
-    "y": 420,
-    "w": 165,
-    "h": 76
+    "x": 2334,
+    "y": 237,
+    "w": 136,
+    "h": 94
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 84,
-    "y": 341,
-    "w": 165,
-    "h": 76
+    "x": 278,
+    "y": 331,
+    "w": 136,
+    "h": 94
    },
    "sourceSize": {
     "w": 514,
@@ -1830,17 +1830,23 @@
    "bomb_bowler_idle_00",
    "bomb_bowler_idle_01",
    "bomb_bowler_idle_02",
+   "bomb_bowler_idle_01",
+   "bomb_bowler_idle_00",
    "bomb_bowler_idle_03",
    "bomb_bowler_idle_04",
-   "bomb_bowler_idle_05"
+   "bomb_bowler_idle_05",
+   "bomb_bowler_idle_03"
   ],
   "idle_team": [
    "bomb_bowler_idle_00_team",
    "bomb_bowler_idle_01_team",
    "bomb_bowler_idle_02_team",
+   "bomb_bowler_idle_01_team",
+   "bomb_bowler_idle_00_team",
    "bomb_bowler_idle_03_team",
    "bomb_bowler_idle_04_team",
-   "bomb_bowler_idle_05_team"
+   "bomb_bowler_idle_05_team",
+   "bomb_bowler_idle_03_team"
   ],
   "walk": [
    "bomb_bowler_walk_00",
@@ -1910,7 +1916,7 @@
    "bomb_bowler_die_04",
    "bomb_bowler_die_05",
    "bomb_bowler_die_06",
-   "bomb_bowler_die_06",
+   "bomb_bowler_die_07",
    "bomb_bowler_die_07",
    "bomb_bowler_die_07"
   ],
@@ -1922,7 +1928,7 @@
    "bomb_bowler_die_04_team",
    "bomb_bowler_die_05_team",
    "bomb_bowler_die_06_team",
-   "bomb_bowler_die_06_team",
+   "bomb_bowler_die_07_team",
    "bomb_bowler_die_07_team",
    "bomb_bowler_die_07_team"
   ]
@@ -1934,14 +1940,14 @@
   "format": "RGBA8888",
   "size": {
    "w": 2560,
-   "h": 584
+   "h": 552
   },
   "scale": "3",
   "ageborn": {
    "visualId": "unit.bomb_bowler",
    "name": "Bomb Bowler",
    "heightLu": 66,
-   "widthLu": 34.6,
+   "widthLu": 35.0,
    "pxPerLu": 2.46,
    "feetPx": [
     260,
@@ -1972,44 +1978,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      153,
-      154,
-      153,
-      153,
-      154,
-      153
+      340,
+      238,
+      419,
+      295,
+      329,
+      238,
+      385,
+      215,
+      306
      ],
-     "durationMs": 920,
+     "durationMs": 2765,
+     "timing": "idle.small",
+     "tempo": 1.133,
      "anchorsLu": {
       "muzzle": [
        [
-        8.0,
-        30.6
+        8.1,
+        30.5
        ],
        [
-        4.3,
-        33.4
+        7.7,
+        32.8
        ],
        [
-        0.1,
-        36.0
+        7.7,
+        34.7
        ],
        [
-        3.8,
+        4.9,
+        34.2
+       ],
+       [
+        1.0,
         36.9
        ],
        [
-        6.8,
-        34.8
-       ],
-       [
-        7.9,
-        31.9
+        8.2,
+        30.4
        ]
       ]
      }
@@ -2210,34 +2224,36 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      34,
+      54,
+      49,
+      49,
+      59
      ],
-     "durationMs": 310,
+     "durationMs": 245,
+     "timing": "hit.light",
+     "tempo": 0.977,
      "anchorsLu": {
       "muzzle": [
        [
-        1.6,
-        31.3
+        -0.5,
+        26.6
        ],
        [
-        -1.6,
-        39.4
+        -1.8,
+        29.2
        ],
        [
-        4.0,
-        35.3
+        4.8,
+        31.6
        ],
        [
-        9.2,
-        29.9
+        9.1,
+        31.1
        ],
        [
-        7.9,
-        32.4
+        8.0,
+        32.2
        ]
       ]
      }
@@ -2253,78 +2269,83 @@
       4,
       5,
       6,
-      6,
+      7,
       7,
       7
      ],
      "durationsMs": [
-      45,
-      60,
+      55,
+      70,
+      80,
       70,
       60,
       50,
-      60,
-      70,
-      90,
-      90,
-      100
+      45,
+      85,
+      100,
+      115
      ],
-     "durationMs": 695,
+     "durationMs": 730,
+     "timing": "die.d1.trip",
+     "tempo": 1.003,
+     "contactStep": 5,
+     "maxTurnDeg": 24.0,
+     "groundAtMs": 335,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 465,
+       "atMs": 335,
        "offsetLu": [
-        0,
-        23.8
+        15.8,
+        9.2
        ],
-       "scale": 0.432
+       "scale": 0.438
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 545,
+       "atMs": 470,
        "offsetLu": [
-        0,
-        36.3
+        15.8,
+        19.8
        ],
        "loops": 2,
-       "scale": 0.658
+       "scale": 0.661
       }
      ],
-     "hideUnitAtMs": 695,
+     "hideUnitAtMs": 730,
      "anchorsLu": {
       "muzzle": [
        [
-        -1.4,
-        37.1
+        0.5,
+        31.7
        ],
        [
-        -24.9,
-        33.8
+        11.4,
+        35.5
        ],
        [
-        -1.9,
-        23.3
+        17.7,
+        35.1
        ],
        [
-        -4.6,
-        48.8
+        24.1,
+        34.6
        ],
        [
-        -25.5,
-        17.9
+        27.8,
+        20.9
        ],
        [
-        -34.6,
-        14.8
+        35.2,
+        9.7
        ],
        [
-        -30.7,
-        16.7
+        32.9,
+        15.5
        ],
        [
-        -29.2,
-        17.8
+        36.8,
+        11.2
        ]
       ]
      }

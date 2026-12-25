@@ -14,6 +14,9 @@ then "reel-in yank": he heaves the gun back as if hauling the rope, and a fresh 
 as he settles. The projectile spawns at the per-frame `muzzle` anchor.
 
 Animation standard (ANIM_SPEC 2026-10-02):
+  idle      moves.idle_v3 (item 57 C4): two breaths, the gun on his shoulder; a lazy turn of the reel on the second
+  hit       moves.hit_v2 light (C3): the gun bucks up off his shoulder
+  die       D3 v2 "wobble" (C9): the heavy gun drags him round, he sits down hard and slumps over the drooping barrel
   walk      walk v3 bounce jog at ground speed (G1, 81 lu/s), the gun riding on his shoulder a frame
             late, the apron flap kicking, planted feet
   attack    A as above; the hold is split into the aim and a wobble frame (holdLoop) for the sim's
@@ -38,6 +41,7 @@ from ageborn_art import face as F
 from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
 from ageborn_art import look
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_industrial as I
 from ageborn_art.anim import merge
@@ -294,14 +298,15 @@ STANCE = merge(aim(9.0), {"hips": {"z": -0.5}})
 
 
 def _idle(f):
-    # the gun rests on the shoulder; he gives the reel a lazy half turn (2-4), weight shift, blink
-    turn = [0.0, 0.0, 60.0, 150.0, 210.0, 0.0][f]
+    # item 57 C4 (moves.idle_v3): two breaths with the gun on his shoulder, the barrel riding the breath a beat late;
+    # on the second he gives the reel a lazy turn (keys 3-5), eyes down on the line
+    turn = [0.0, 0.0, 0.0, 90.0, 200.0, 300.0][f]
 
     def extra(ctx):
         return {"tube": {"r": 1.5 * ctx["lag"]}}
-    base = merge(aim(9.0, crank=turn if 0 < f < 5 else None), {"hips": {"z": -0.5}})
-    pose = M.idle_v2(f, base, frames=6, extra=extra, face_blink=F.expr("blink"), blink=5)
-    if f in (2, 3, 4):
+    base = merge(aim(9.0, crank=turn if f >= 3 else None), {"hips": {"z": -0.5}})
+    pose = M.idle_v3(f, base, extra=extra, face_blink=F.expr("blink"), blink=1)
+    if f in (3, 4, 5):
         pose = merge(pose, {"head": {"r": -4.0}, "pupils": {"z": -0.6}})
     return KI.ground_feet(RIG, pose, LEGS)
 
@@ -455,28 +460,31 @@ def _attack_b():
 
 
 def _hit(k):
+    # item 57 C3 light: knocked back and down, the gun bucks up off his shoulder
     def recoil(a):
-        return {"head": {"r": 16 * a}, "torso": {"r": 10 * a}, "tube": {"r": 10 * a},
-                "thigh_r": {"r": 20 * max(a, 0)}, "shin_r": {"r": -24 * max(a, 0)},
-                "brow": {"z": 1.6 * max(a, 0)}}
-    return M.hit_light(k, STANCE, recoil, face_hurt=F.expr("squeeze", "grit"),
-                       face_back=F.expr("grit") if k == 2 else None)
+        return merge(aim(9.0 + 10 * a), {"hips": {"z": -0.5}})
+    return K2.hit_v2(k, {}, extra=recoil, arms=False)
+
+
+# die D3 v2 "wobble" (C9): the heavy gun drags him round, he wobbles away and back under its weight and sits down hard;
+# the barrel droops until the muzzle digs into the ground in front of him and he slumps over it
+DIE_NAME = "d3.wobble"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ = 28.0
+GUN_DROOP = 63.0
 
 
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    pose = merge(aim([20, 40, 60, 40, -40, -80, -85, -90, -90, -90][k]), M.die_d1(k, center_z=28.0, lie_z=11.0, height=HEIGHT_LU), {
-        "torso": {"r": 10 * flail}, "head": {"r": 14 * flail - 6},
-        "thigh_r": {"r": 40 * flail + 20}, "shin_r": {"r": -30 * flail},
-        "thigh_l": {"r": -20 * flail + 10}, "shin_l": {"r": -20 * flail},
-    })
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "yell"))
-    elif k < 4:
-        pose = merge(pose, F.expr("yell"), {"brow": {"z": 2.0}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        s = ctx["sit"]
+        return aim(9.0 + 18 * (kk == 0) + 10 * (1 - s) * (kk in (1, 2)) - GUN_DROOP * s)
+    return K2.die_d3v2(k, "wobble", {"hips": {"z": -0.5}}, HEIGHT_LU, center_z=DIE_CZ, extra=extra, arms=False)
+
+
+def _die_clip():
+    x = M.D3_V2["wobble"]["poses"][4]["x"] * max(0.7, min(1.4, HEIGHT_LU / 68.0))
+    ov = {4: [M.ground_dust(x, size_lu=9.0, seed=107, puffs=5, spread=1.4)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=x, overlays=ov)
 
 
 def clips():
@@ -489,12 +497,11 @@ def clips():
     for v in aimed_b:
         AIMED.check_timing(attack_b, v)
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         attack,
         attack_b,
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ] + aimed_a + aimed_b
-    return M.check_variants(M.check_contract(cl, attack_ms=824, attack_impact_at=0.3532))
+    return M.check_variants(M.check_contract_v2(cl, attack_ms=824, attack_impact_at=0.3532))

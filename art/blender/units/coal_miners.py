@@ -12,7 +12,8 @@ a long pale-wood haft and a curved iron double pick with a bright tip.
 and to trudge-jog along with the pick on his shoulder and his headlamp bobbing."
 
 Animation (ANIM_SPEC G1, appendix B for a pick: overhead chop, low hack, butt jab):
-  idle      leans on the pick, wipes his brow with the far hand, the lamp swings, blink
+  idle      moves.idle_v3 (item 57 C4): leans on the pick, wipes his brow on the second breath, the lamp swings
+  ready     (C6) feet wide, the pick reared back over his shoulder
   walk      walk v3 bounce jog at ground speed (card 82 x 1.25 = 102.5 lu/s): the pick sloped on
             the shoulder bobbing a frame late, the far fist pumping, the lamp tin swinging
   attack    OVERHEAD PICK CHOP: both hands high, the pick reared back over his head (the held
@@ -20,8 +21,8 @@ Animation (ANIM_SPEC G1, appendix B for a pick: overhead chop, low hack, butt ja
             dust), and pries it back out onto the shoulder
   attack_b  KNEELING HACK: drops to one knee and hacks the pick low and flat into the target's feet
   attack_c  HAFT JAB: chokes up on the haft and rams the butt end forward with a twist
-  hit       light: the head snaps back, the cap lifts, eyes squeezed
-  die       D1 fling and spin: the cap pops off, the pick flies, X eyes and tongue
+  hit       moves.hit_v2 light (C3): the cap lifts
+  die       D1 v2 "kneel" (C10): onto his knees, the pick clatters down ahead (C7), folds forward; the cap tips off
 
 Detail standard (art round W3, Track INDUSTRIAL): a pitman's worn work clothes. The soft cap's crown in panels
 (team-dark seams from the button) over a leather lamp band; the waistcoat's cog whole (conforming), a team-dark welt
@@ -34,6 +35,7 @@ from the hem under the belt.
 from ageborn_art import face as F
 from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_industrial as I
 from ageborn_art.anim import merge
@@ -272,14 +274,16 @@ STANCE = merge(grip(-66.0, 0.0, 100.0, -70.0, -20.0, lean=-2.0), {"torso": {"r":
 
 
 def _idle(f):
-    wipe = [0.0, 0.4, 1.0, 1.0, 0.4, 0.0][f]
+    # item 57 C4 (moves.idle_v3): two tired breaths leaning on the pick, the lamp tin swinging a beat behind; on the
+    # second he drags the far forearm across his brow (key 4) and lets it drop (key 5)
+    wipe = [0.0, 0.0, 0.0, 0.4, 1.0, 0.2][f]
 
     def extra(ctx):
-        return merge(grip(-66.0, 0.0 + 2 * ctx["c"], 100.0 + 2 * ctx["lag"],
+        return merge(grip(-66.0, 0.0 + 2 * ctx["c"], 100.0 + 2 * ctx["c"],
                           -70.0 + 150 * wipe, -20.0 + 180 * wipe, lean=-2.0),
                      {"head": {"r": -4 * wipe}, "lamptin": {"r": 4 * ctx["lag"]}})
-    pose = M.idle_v2(f, {"torso": {"r": -2.0}}, frames=6, extra=extra, face_blink=F.expr("blink"), blink=4)
-    if f in (2, 3):
+    pose = M.idle_v3(f, {"torso": {"r": -2.0}}, extra=extra, face_blink=F.expr("blink"), blink=1)
+    if f == 4:
         pose = merge(pose, F.expr("squeeze"))
     return pose
 
@@ -358,8 +362,9 @@ def _attack_clip():
         5: [dict(ARC, **{"from": 3, "t0": 0.35, "t1": 1.0})],
         6: [dict(ARC, **{"from": 5, "t0": 0.2, "t1": 1.0, "lines": 2})] + _impact_fx(41),
     }
-    return M.clip("attack", [_attack_pose(f) for f in range(11)], M.SMALL_MELEE_MS,
-                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov)
+    # item 57 C5: the club beat (moves.attack_ms("club")) inside the same total and impact
+    return M.clip("attack", [_attack_pose(f) for f in range(11)], M.attack_ms("club"),
+                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov, extra=M.attack_timing("club", holdStep=3))
 
 
 # -- attack B: kneeling hack: drops to one knee, the pick cocked back low behind his hip (the held
@@ -405,8 +410,9 @@ def _attack_b():
         6: [dict(hack, **{"from": 5, "t0": 0.2, "t1": 1.0, "lines": 2})] + _impact_fx(43),
     }
     reuse = {0: ("attack", 0), 1: ("attack", 1), 9: ("attack", 9), 10: ("attack", 10)}
-    return M.clip("attack_b", [_b_pose(i) for i in range(11)], M.SMALL_MELEE_MS,
-                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov, reuse=reuse)
+    # item 57 C5: the club beat (moves.attack_ms("club")) inside the same total and impact
+    return M.clip("attack_b", [_b_pose(i) for i in range(11)], M.attack_ms("club"),
+                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov, reuse=reuse, extra=M.attack_timing("club", holdStep=3))
 
 
 # -- attack C: haft jab: chokes up, the pick held level at his chest with the butt forward, then rams
@@ -465,57 +471,61 @@ def _attack_c():
 
 
 def _hit(k):
+    # item 57 C3 light: knocked back and down, the cap lifts
     def recoil(a):
-        return {"head": {"r": 16 * a}, "torso": {"r": 12 * a},
-                "thigh_r": {"r": 22 * max(a, 0)}, "shin_r": {"r": -26 * max(a, 0)},
-                "arm_r": {"r": 14 * a}, "hand_r": {"r": 12 * a},
-                "arm_l": {"r": 40 * a}, "fore_l": {"r": 20 * a},
-                "hat": {"z": 3.0 * max(a, 0), "r": 10 * a}, "brow": {"z": 1.6 * max(a, 0)}}
-    return M.hit_light(k, CARRY, recoil, face_hurt=F.expr("squeeze", "grit"),
-                       face_back=F.expr("grit") if k == 2 else None)
+        return {"hand_r": {"r": 12 * a}, "hat": {"z": 3.0 * max(a, 0), "r": 10 * a}}
+    return K2.hit_v2(k, CARRY, extra=recoil)
 
 
-PICK_PATH = [None, (6, 20, 60), (10, 36, 170), (14, 40, 300), (18, 30, 420), (21, 14, 520),
-             (23, 0, 590), (24, -6, 612), (24, -6, 612), (24, -6, 612)]
+# die D1 v2 "kneel" (C10): the blow drops him onto his knees; the pick slides out of his hands and clatters down in
+# front of him (C7); he sways back, then folds forward over his knees, and the lamp cap tips off ahead of him
+DIE_NAME = "d1.kneel"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ, DIE_LIE = 28.0, 14.0
+PICK_FALL = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=1, start=(6.0, 6.0), v0=(70.0, 40.0), floor_z=-5.0,
+                        r0=-20.0, spin_dps=-160.0, g=1600.0, lie_at=-90.0, lie_every=180.0)
+HAT_FALL = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=5, start=(12.0, -16.0), v0=(80.0, 30.0), floor_z=-50.0,
+                       r0=-40.0, spin_dps=-200.0, g=1600.0, lie_at=0.0, lie_every=180.0)
 
 
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    pose = merge(CARRY, M.die_d1(k, center_z=28.0, lie_z=11.0, height=HEIGHT_LU), {
-        "torso": {"r": 10 * flail}, "head": {"r": 14 * flail - 6},
-        "arm_r": {"r": 60 * flail + 20}, "fore_r": {"r": 30 * flail},
-        "arm_l": {"r": 110 * flail + 30}, "fore_l": {"r": 40 * flail},
-        "thigh_r": {"r": 40 * flail + 20}, "shin_r": {"r": -30 * flail},
-        "thigh_l": {"r": -20 * flail + 10}, "shin_l": {"r": -20 * flail},
-    })
-    hp = KI.HAT_POP[k]
-    if hp is not None:
-        x, z, r = hp
-        pose["hat"] = {"hide": True}
-        pose["hat_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    wp = PICK_PATH[k]
-    if wp is not None:
-        x, z, r = wp
-        pose["pick"] = {"hide": True}
-        pose["pick_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "yell"))
-    elif k < 4:
-        pose = merge(pose, F.expr("yell"), {"brow": {"z": 2.0}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        out = {}
+        if PICK_FALL[kk] is not None:
+            x, z, r = PICK_FALL[kk]
+            out.update({"pick": {"hide": True}, "pick_loose": {"show": True, "x": x, "z": z, "r": r}})
+        if HAT_FALL[kk] is not None:
+            x, z, r = HAT_FALL[kk]
+            out.update({"hat": {"hide": True}, "hat_loose": {"show": True, "x": x, "z": z, "r": r}})
+        return out
+    return K2.die_d1v2(k, "kneel", CARRY, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE, kneel_lu=6.0)
+
+
+def _die_clip():
+    land = M.d1v2_land_x("kneel", DIE_CZ, HEIGHT_LU)
+    ov = {6: [M.ground_dust(land, size_lu=9.0, seed=103, puffs=5, spread=1.6)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+
+
+# ready (C6): feet wide, both hands on the haft, the pick reared back over his shoulder
+def _ready(f):
+    def extra(ctx):
+        return grip(-110.0 + 3 * ctx["rock"], 60.0 + 3 * ctx["lift"], 150.0 - 5 * ctx["lift"], -100.0, 30.0)
+    guard = merge({"torso": {"r": -7}, "head": {"r": 5}, "thigh_r": {"r": 16}, "shin_r": {"r": -14},
+                   "thigh_l": {"r": -12}, "shin_l": {"r": -8}, "hips": {"z": -2.0}},
+                  F.expr("grit"), {"brow": {"z": -0.8}})
+    return M.ready_v1(f, guard, bob=1.6, rock=1.3, extra=extra)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

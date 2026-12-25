@@ -11,15 +11,17 @@ with one bold cream rim mark so the roll reads. A big spanner hangs at his hip.
 exhaust puffs and the scarf flapping."
 
 Animation (ANIM_SPEC G6 wheeled, appendix B for a raider: ram, club swing, skid):
-  idle      revs the engine (a puff), the scarf settles, he wipes his goggles, blink
+  idle      on moves.IDLE_V3_KEYS (item 57 C4): two breaths in the saddle, the engine ticking over; he blips the
+            throttle on the second (a puff, the bike squats)
   walk      the wheels turn 2 full turns per cycle at the ground speed (110 x 1.25 = 137.5
             lu/s; one rim mark at 90 degrees a frame, 952 ms cycle), the bike bounces, exhaust puffs, the scarf streams
   attack    WHEELIE BUMP: the front wheel rears up (the held extreme), then slams down onto the target
             with a dust burst and impact lines
   attack_b  SPANNER SWING: leans out of the saddle and swings the big spanner overhead and down
   attack_c  SKID KICK: the bike slews sideways in a spray of dust and he kicks out with his boot
-  hit       light: he wobbles in the saddle, the bike bounces
-  die       D1 fling: he is thrown over the handlebars, the helmet pops off; the bike tips over
+  hit       light (C3 timing): he wobbles in the saddle, the bike bounces
+  die       vehicle table (C12): an unheld wheelie, the front slams down and pitches him over the bars; the bike
+            goes over onto its side and he slides face down ahead of it, the cap rolling off (C7)
 
 Detail standard (art round W3, Track INDUSTRIAL): the machine and the courier's kit. The tank's cog whole
 (conforming) with a team-dark pinstripe and a brass filler cap; cooling fins across the engine block; the exhaust's
@@ -303,12 +305,16 @@ STANCE = ride()
 
 
 def _idle(f):
-    rev = [0.0, 0.6, 1.0, 0.4, 0.0, 0.0][f]
-    pose = merge(ride(lean=-20.0 + 2 * rev), _roll(0), {
-        "bike": {"z": 0.3 * ((-1) ** f)}, "exhaust": {"show": f in (1, 2), "s": 0.7 + 0.4 * rev},
-        "scarf": {"r": -6 * rev},
+    # item 57 C4 (on moves.IDLE_V3_KEYS, idle.small timing): two breaths in the saddle, the engine ticking over under
+    # him (the bike shivers on alternate poses); on the second breath he blips the throttle (key 4: the wrist rolls,
+    # an exhaust puff, the bike squats on its springs), then lets it idle down (key 5)
+    c, sh, acc = M.IDLE_V3_KEYS[f]
+    rev = [0.0, 0.0, 0.0, 0.3, 1.0, 0.2][f]
+    pose = merge(ride(lean=-20.0 - 2.0 * c + 3 * rev, rw=-90.0 - 14 * rev, z=0.5 * c), _roll(0), {
+        "bike": {"z": 0.3 * ((-1) ** f) - 0.6 * rev}, "exhaust": {"show": f in (4, 5), "s": 0.7 + 0.4 * rev},
+        "scarf": {"r": -6 * rev + 2 * sh}, "head": {"r": 6.0 + 1.5 * c},
     })
-    if f == 4:
+    if f == 1:
         pose = merge(pose, F.expr("blink"))
     return pose
 
@@ -415,7 +421,8 @@ def _attack_c():
 
 
 def _hit(k):
-    a = M.HIT_AMT[k]
+    # item 57 C3 light timing: he wobbles in the saddle, the bike bounces on its springs and settles
+    a = M.HIT_V2["light"]["amt"][k]
     pose = merge(ride(lean=-24 + 14 * a), _roll(-2 * a), {
         "bike": {"z": [-1.0, 1.0, 0.4, -0.2, 0][k], "r": 2 * a}, "head": {"r": 16 * a},
         "hat": {"z": 2.0 * max(a, 0)}, "scarf": {"r": 10 * a},
@@ -425,38 +432,71 @@ def _hit(k):
     return pose
 
 
+# die (item 57 C12, the vehicle table): 8 unique poses in 12 steps. 0 struck, the bike jolts; 1 the front wheel rears
+# up (a wheelie he cannot hold); 2 it hangs (held); 3 it comes down; 4 CONTACT: the front wheel slams down and he is
+# pitched over the bars; 5 the bike goes over onto its side; 6 he lands face down ahead of it and slides; 7 both lie,
+# the rear wheel still turning. The cap rolls off on the landing (C7).
+DIE_NAME = "vehicle"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+WHEELIE = [3, 18, 24, 10, -3, 0, 0, 0]              # the bike about its rear contact (+ nose up)
+TIP = [0, 0, 0, 0, 10, 38, 64, 84]                 # the bike going over onto its side (rx, away from the camera)
+RIDER = [   # the rider's own offset from the saddle (x, z, r: + leans back) once he leaves it
+    None, None, None, (1.0, 1.0, -14.0), (3.0, 8.0, -46.0), (7.0, 8.0, -72.0), (10.0, 7.0, -88.0),
+    (11.0, 8.5, -90.0)]
+HAT_FALL = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=4, start=(30.0, -6.0), v0=(90.0, 50.0), floor_z=-49.0,
+                       r0=-50.0, spin_dps=-320.0, g=1700.0, lie_at=0.0, lie_every=180.0, seq=M.VEHICLE_SEQ)
+
+
 def _die(k):
-    fl = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    # he is thrown forward over the bars and lands on his back; the bike tips onto its side
-    pose = merge(ride(), M.die_d1(k, center_z=34.0, lie_z=11.0, height=HEIGHT_LU), {
-        "torso": {"r": 10 * fl}, "arm_r": {"r": 60 * fl + 20}, "arm_l": {"r": 110 * fl + 30},
-        "thigh_r": {"r": 40 * fl + 20}, "shin_r": {"r": -30 * fl}, "thigh_l": {"r": -20 * fl + 10},
-        "bike": {"rx": -[0, 6, 14, 30, 50, 70, 80, 84, 84, 84][k], "z": [0, 1, 2, 1, 0, -1, -2, -2, -2, -2][k]},
+    tilt = about_rear(WHEELIE[k])
+    rp = RIDER[k]
+    fly = [0.0, 0.0, 0.0, 0.2, 0.8, 1.0, 0.4, 0.0][k]
+    pose = merge(ride(lean=-24.0 + 10 * fly), _roll(-[0, 30, 60, 90, 120, 160, 200, 230][k]), tilt, {
+        "bike": {"rx": -TIP[k], "z": tilt["bike"]["z"] + 6.5 * math.sin(math.radians(TIP[k]))},
+        "exhaust": {"show": k in (0, 1, 2), "s": 1.2},
+        "scarf": {"r": 30 * fly},
     })
-    pose["body"] = dict(pose.get("body", {}), x=pose.get("body", {}).get("x", 0.0) + [0, 4, 10, 16, 20, 22, 24, 24, 24, 24][k])
-    hp = KI.HAT_POP[k]
-    if hp is not None:
-        x, z, r = hp
+    if rp is not None:
+        x, z, r = rp
+        pose["body"] = {"x": BODY_X + x, "z": SEAT_Z + z, "r": r}
+        lie = max(0.0, (k - 4) / 2.0) if k >= 5 else 0.0
+        lie = min(lie, 1.0)
+        pose = merge(pose, {
+            "arm_r": {"r": 110 * fly + 140 * lie}, "fore_r": {"r": 20 * fly},
+            "arm_l": {"r": 130 * fly + 150 * lie}, "fore_l": {"r": 30 * fly},
+            "thigh_r": {"r": -50 * fly - 66 * lie}, "shin_r": {"r": 60 * fly + 70 * lie},
+            "thigh_l": {"r": -30 * fly - 60 * lie}, "shin_l": {"r": 40 * fly + 76 * lie},
+            "torso": {"r": 4 * fly + 24 * lie}, "head": {"r": -20 * lie},
+        })
+    if HAT_FALL[k] is not None:
+        x, z, r = HAT_FALL[k]
         pose["hat"] = {"hide": True}
-        pose["hat_loose"] = {"show": True, "x": x + 24, "z": z, "r": r}
+        pose["hat_loose"] = {"show": True, "x": x, "z": z, "r": r}
     if k == 0:
         pose = merge(pose, F.expr("squeeze", "yell"))
     elif k < 4:
-        pose = merge(pose, F.expr("yell"), {"brow": {"z": 2.0}})
+        pose = merge(pose, F.expr("o"), {"brow": {"z": 2.0}})
     else:
         pose = merge(pose, F.expr("x", "tongue"))
     return pose
 
 
+def _die_clip():
+    path = [dict(r=WHEELIE[f], rx=TIP[f]) for f in range(8)]
+    ov = {4: [M.ground_dust(FRONT, size_lu=8.0, seed=109, puffs=4, spread=1.4)],
+          6: [M.ground_dust(30.0, size_lu=9.0, seed=110, puffs=5, spread=1.6)]}
+    return M.die_clip([_die(f) for f in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=30.0, path=path,
+                      overlays=ov, stars_lu=HEIGHT_LU * 0.2)
+
+
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.clip("walk", [_walk(f) for f in range(8)], [WALK_MS] * 8, loop=True, overlays=WALK_DUST),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

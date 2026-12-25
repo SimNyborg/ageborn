@@ -9,7 +9,7 @@ into tall boots with brass spurs, a dark moustache and a cartridge bandolier acr
 carries a short lever-action carbine (brass receiver, wooden stock, big lever loop) at port arms.
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
-  idle    tips his hat with the far hand (the brim dips), weight shift, blink
+  idle    moves.idle_v3 (item 57 C4): tips his hat with the far hand on the second breath
   walk    walk v3 bounce jog at ground speed (ANIM_SPEC G1, 81 lu/s): forward lean, the carbine
           at port arms bobbing a frame late, the coat tails and kerchief swinging, planted feet
   attack  SNAP SHOT AND LEVER FLOURISH: snaps the carbine to his shoulder, squints down the sights
@@ -21,8 +21,8 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
   attack_b  KNEELING AIMED SHOT: drops to one knee, the carbine to the shoulder, aims (the held
           extreme, holdLoop), fires, rides the kick, works the lever without the flip (a casing
           flies) and rises
-  hit     light: the head snaps back, the hat lifts, eyes squeezed
-  die     D1 fling and spin: the hat pops off and lands behind him, X eyes and tongue
+  hit     moves.hit_v2 light (C3): the carbine jolts, the hat lifts
+  die     D3 v2 "slump" (C9): sits down hard on the carbine's butt, keels onto his back, the gun along his legs
   kneel_fire  (signatures drop 2, the front rank of a Firing Line; the extras sheet) A STANCE: from port arms he
           drops to one knee, the carbine coming up to his shoulder, and the knee lands with a squash and a puff of
           dust (200 ms, played once); then he holds attack B's kneeling aim, the barrel rising and settling with his
@@ -51,6 +51,7 @@ from ageborn_art import face as F
 from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
 from ageborn_art import look
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_bronze as RB
 from ageborn_art import rigs_industrial as I
@@ -230,12 +231,13 @@ STANCE = merge(hold(*PORT), {"torso": {"r": -2.0}})
 
 
 def _idle(f):
-    # tips his hat: the far hand leaves the fore-end (1), touches the brim and dips it (2-3), back (4-5)
-    tip = [0.0, 0.5, 1.0, 1.0, 0.4, 0.0][f]
+    # item 57 C4 (moves.idle_v3): two breaths with the carbine at port arms; on the second the far hand leaves the
+    # fore-end (key 3), touches the brim and dips it (key 4) and comes back (key 5)
+    tip = [0.0, 0.0, 0.0, 0.5, 1.0, 0.3][f]
 
     def extra(ctx):
-        return {}
-    pose = M.idle_v2(f, STANCE, frames=6, extra=extra, face_blink=F.expr("blink"), blink=3)
+        return hold(PORT[0], PORT[1] + 0.6 * ctx["c"], PORT[2] + 2 * ctx["lag"])
+    pose = M.idle_v3(f, STANCE, extra=extra, face_blink=F.expr("blink"), blink=1)
     if tip > 0:
         a, fo = I.ik2(I.SH, (9.0, 55.0))
         la, lf = pose["arm_l"]["r"] - 90.0, pose["fore_l"]["r"] + pose["arm_l"]["r"] - 90.0
@@ -243,8 +245,8 @@ def _idle(f):
         pose.update(I.arm("l", na, nf))
         pose["hat"] = {"r": -9 * tip, "z": -0.8 * tip, "x": 0.8 * tip}
         pose["head"] = dict(pose.get("head", {}), r=pose.get("head", {}).get("r", 0.0) - 4 * tip)
-        if f in (2, 3):
-            pose = merge(pose, F.expr("blink" if f == 3 else "grit"))
+        if f == 4:
+            pose = merge(pose, F.expr("grit"))
     return pose
 
 
@@ -496,40 +498,37 @@ def _square_clip():
 
 
 def _hit(k):
+    # item 57 C3 light: knocked back and down, the carbine jolts up, the slouch hat lifts
     def recoil(a):
-        return merge(hold(PORT[0], PORT[1], PORT[2] + 16 * a) if a > 0 else {},
-                     {"head": {"r": 16 * a}, "torso": {"r": 12 * a},
-                      "thigh_r": {"r": 22 * max(a, 0)}, "shin_r": {"r": -26 * max(a, 0)},
-                      "hat": {"z": 3.5 * max(a, 0), "r": 12 * a}, "brow": {"z": 1.6 * max(a, 0)}})
-    base = {"torso": {"r": -2.0}} if M.HIT_AMT[k] > 0 else STANCE
-    return M.hit_light(k, base, recoil, face_hurt=F.expr("squeeze", "grit"),
-                       face_back=F.expr("grit") if k == 2 else None)
+        return merge(hold(PORT[0], PORT[1], PORT[2] + 16 * a), {"hat": {"z": 3.5 * max(a, 0), "r": 12 * a}})
+    return K2.hit_v2(k, {"torso": {"r": -2.0}}, extra=recoil, arms=False)
 
 
-HAT_PATH = KI.hat_pop(land=55.0, back=60.0)
+# die D3 v2 "slump" (C9): shot through, he sits down hard and the carbine's butt hits the ground beside him; he
+# leans on it a beat, it slides away under his hand and he keels onto his back with the gun lying across him; the
+# slouch hat drops off behind (C7)
+DIE_NAME = "d3.slump"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ = 30.0
 
 
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    pose = merge(hold(PORT[0], PORT[1], PORT[2] + 30 * flail), M.die_d1(k, center_z=28.0, lie_z=11.0,
-                                                                         height=HEIGHT_LU), {
-        "torso": {"r": 10 * flail}, "head": {"r": 14 * flail - 6},
-        "arm_l": {"r": 60 * flail}, "fore_l": {"r": 30 * flail},
-        "thigh_r": {"r": 40 * flail + 20}, "shin_r": {"r": -30 * flail},
-        "thigh_l": {"r": -20 * flail + 10}, "shin_l": {"r": -20 * flail},
-    })
-    hp = HAT_PATH[k]
-    if hp is not None:
-        x, z, r = hp
-        pose["hat"] = {"hide": True}
-        pose["hat_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "yell"))
-    elif k < 4:
-        pose = merge(pose, F.expr("yell"), {"brow": {"z": 2.0}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        s, lie, pr = ctx["sit"], ctx["pose"].get("lie", 0.0), ctx["pose"]["r"]
+        deg = (PORT[2] + 30 * s) * (1 - lie) + (-pr - 26.0) * lie    # butt down beside him, then low across his hips
+        out = merge(hold(PORT[0] + 4 * s, PORT[1] - 2 * s - 9 * lie, deg),   # (the coat stays in view: team fill)
+                    {"hips": {"z": 4.0 * s * (1 - 0.5 * lie)},       # his long legs: he sits a little higher
+                     "thigh_r": {"r": -44 * lie}, "thigh_l": {"r": -52 * lie},
+                     "shin_r": {"r": 10 * lie}, "shin_l": {"r": 4 * lie}})
+        return out    # (the coal hat stays on: thrown off, it took the team fill under 18% on the lying frames)
+    return K2.die_d3v2(k, "slump", {"torso": {"r": -2.0}}, HEIGHT_LU, center_z=DIE_CZ, seat_z=27.0, extra=extra,
+                       arms=False)
+
+
+def _die_clip():
+    x = M.D3_V2["slump"]["poses"][4]["x"] * max(0.7, min(1.4, HEIGHT_LU / 68.0))
+    ov = {4: [M.ground_dust(x, size_lu=9.0, seed=102, puffs=5, spread=1.4)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=x, overlays=ov)
 
 
 def clips():
@@ -548,12 +547,11 @@ def clips():
         AIMED.check_timing(kneel_shot, v)
     _reuse_aimed_b(aimed_k, aimed_b)
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         attack,
         attack_b,
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ] + aimed_a + aimed_b + [_kneel_stance(), kneel_shot] + aimed_k + [_square_clip()]
-    return M.check_variants(M.check_contract(cl, attack_ms=765, attack_impact_at=0.3804))
+    return M.check_variants(M.check_contract_v2(cl, attack_ms=765, attack_impact_at=0.3804))
