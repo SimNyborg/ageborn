@@ -8,7 +8,7 @@ import './shared.css';
 import { formatNameKey } from '@/content/keys';
 import type { FormatId, OpponentSpec, PlanIssue } from '@/contracts';
 import type { ComponentChildren } from 'preact';
-import { useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import { Button } from '../../components/Button';
 import { ScrollIcon } from '../../components/icons';
 import { Modal } from '../../components/Modal';
@@ -16,6 +16,7 @@ import type { MatchRequest } from '../../router';
 import { useUi } from '../context';
 import { blockers, planIssueText, requestFormat } from '../model/match';
 import { activePlan } from '../model/plan';
+import { boardCounts } from '../board/model';
 
 export interface MatchStarter {
   /** Starts `req`; false (and the dialog opens) when the War Plan cannot play it. */
@@ -29,14 +30,23 @@ export interface MatchStarter {
   show(req: MatchRequest, opponent: OpponentSpec): void;
   /** The "War Plan not ready" dialog, or null. Render it once in the screen. */
   dialog: ComponentChildren;
+  /** A leaderboard run is being dealt by the server: Play shows its loading state and further taps are ignored. */
+  pending: boolean;
 }
 
 export function useMatchStarter(): MatchStarter {
-  const { save, content, t, router, services } = useUi();
+  const { save, content, t, router, services, toasts } = useUi();
   const [blocked, setBlocked] = useState<{ format: FormatId; issues: PlanIssue[] } | null>(null);
+  const [starting, setStarting] = useState(false);
+  const [pending, setPending] = useState(false);
+  // a ref, not the state: two taps in one frame both see the state from before the first
+  const inFlight = useRef(false);
+
+  // With the leaderboard on, a Daily leads Today's army (queue item 41): the player's War Plan is not checked
+  const boardDaily = (req: MatchRequest) => req.mode === 'daily' && !!services.board;
 
   function prepare(req: MatchRequest): OpponentSpec | null {
-    const format = requestFormat(req, content);
+    const format = boardDaily(req) ? null : requestFormat(req, content);
     if (format) {
       const issues = blockers(services.validatePlan(activePlan(save.value, content).plan, format));
       if (issues.length > 0) {
@@ -52,12 +62,44 @@ export function useMatchStarter(): MatchStarter {
   }
 
   function start(req: MatchRequest, o?: { resetToHome?: boolean }): boolean {
+    const board = services.board;
+    // one start at a time while the server deals a run: the slot allows only two starts (design 4.1)
+    if (inFlight.current) return true;
+    if (board && req.mode === 'daily' && !req.board && boardCounts.value) {
+      const difficulty = req.difficulty ?? 'veteran';
+      if (board.chance(difficulty).kind === 'counts') {
+        // A leaderboard run: the server deals it before VS (design 4.1); if it cannot, the run is practice
+        inFlight.current = true;
+        setPending(true);
+        const slow = setTimeout(() => setStarting(true), 400);
+        void board.startRun(difficulty).then((r) => {
+          clearTimeout(slow);
+          inFlight.current = false;
+          setPending(false);
+          setStarting(false);
+          if (!r.ok && r.reason !== 'practice' && r.reason !== 'noStartsLeft') toasts.show(t('ui.board.startFailed'), { ms: 4000 });
+          const next: MatchRequest = r.ok ? { ...req, board: r.ticket } : req;
+          const opponent = prepare(next);
+          if (!opponent) return;
+          if (o?.resetToHome) router.reset({ id: 'home' });
+          show(next, opponent);
+        });
+        return true;
+      }
+    }
     const opponent = prepare(req);
     if (!opponent) return false;
     if (o?.resetToHome) router.reset({ id: 'home' });
     show(req, opponent);
     return true;
   }
+
+  const startingNote = starting ? (
+    <div class="board-starting" role="status" data-testid="board-starting">
+      <span class="board-starting__spin" aria-hidden="true" />
+      {t('ui.board.starting')}
+    </div>
+  ) : null;
 
   const dialog = blocked ? (
     <Modal
@@ -91,5 +133,5 @@ export function useMatchStarter(): MatchStarter {
     </Modal>
   ) : null;
 
-  return { start, prepare, show, dialog };
+  return { start, prepare, show, dialog: blocked ? dialog : startingNote, pending };
 }

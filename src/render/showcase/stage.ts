@@ -54,6 +54,7 @@ import { barWidthLu } from '../healthbars';
 import { easeToward } from '../depth';
 import { signatureTuning } from '../feelConfig';
 import { SignatureOverlay, type SignatureHost, type SigUnit } from '../signatureFeel';
+import { keepEventsClean } from '../pixiEvents';
 import { teamColor } from '../teamColors';
 import type { Anchor, ViewAction } from '../types';
 import { PARTNER, SIG_ALLY, SIG_FOE } from './signature';
@@ -2057,6 +2058,8 @@ export async function createPixiApp(host: HTMLElement, size: { width: number; he
     return null;
   }
   app.ticker?.stop();
+  // its event system sees every pointer move on the page too: no detached screen may stay behind in it (pixiEvents.ts)
+  keepEventsClean(app.renderer);
   const canvas = app.canvas;
   canvas.setAttribute('data-testid', 'showcase-canvas');
   canvas.setAttribute('aria-hidden', 'true');

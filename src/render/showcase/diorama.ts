@@ -56,6 +56,7 @@ import type {
   VisualId,
 } from '@/contracts';
 import { WORLD_LEFT_LU, WORLD_RIGHT_LU } from '../layout';
+import { keepEventsClean } from '../pixiEvents';
 
 // ---------------------------------------------------------------------------------------------
 // Seams (tests pass fakes)
@@ -958,6 +959,8 @@ export async function createDioramaApp(size: { width: number; height: number }):
     return null;
   }
   app.ticker?.stop();
+  // its event system sees every pointer move on the page too: no detached screen may stay behind in it (pixiEvents.ts)
+  keepEventsClean(app.renderer);
   const canvas = app.canvas;
   canvas.setAttribute('data-testid', 'diorama-canvas');
   canvas.setAttribute('aria-hidden', 'true');

@@ -37,7 +37,7 @@
  */
 import type { AudioService, Bus, MusicCueId, MusicLayer, SoundId } from '@/contracts';
 import { SoundBank, type RenderStats } from './bank';
-import { assetUrl, sfxFiles as defaultSfxFiles, SfxFileBank, sourceOrder, type Clip, type SfxFiles, type SheetState } from './files';
+import { assetUrl, decodedBytes, sfxFiles as defaultSfxFiles, SfxFileBank, sourceOrder, type Clip, type SfxFiles, type SheetState } from './files';
 import { holdParam, Mixer } from './mixer';
 import { continuesBattle, fileMusic, music as seqMusic, type MusicDef } from './music';
 import { MUSIC_LAYERS, MusicEngine } from './musicEngine';
@@ -177,6 +177,22 @@ const SHEETS_FOR_CUE: Readonly<Record<MusicCueId, readonly string[]>> = {
  */
 const BOOT_SHEETS: readonly string[] = ['ui', 'currency', 'battle', 'stone', 'bronze', 'match'];
 
+/**
+ * The decoded audio the service holds now (`decodedStats`, the dev memory hook; MEM follow-up): effect sheets, music
+ * and other files, and the ZzFX fallback renders, each as buffers and decoded bytes (32-bit float PCM). A music loop
+ * the engine still plays after the service let go of it is not counted.
+ */
+export interface DecodedAudioStats {
+  bytes: number;
+  buffers: number;
+  sheets: { count: number; bytes: number };
+  /** Music and the other decoded files (sound ids that point to a file). */
+  files: { count: number; bytes: number };
+  fallback: { count: number; bytes: number };
+  /** Decoded MB per effect sheet and file (rounded to 0.1). */
+  bySource: Record<string, number>;
+}
+
 export interface ServiceStats {
   started: number;
   dropped: { gap: number; idCap: number; totalCap: number; burst: number; locked: number; unknown: number; loading: number };
@@ -215,6 +231,8 @@ export class WebAudioService implements AudioService {
   private readonly buffers = new Map<SoundId, AudioBuffer[]>();
   /** Decoded files (music and effect sheets) by manifest source. */
   private readonly fileLoads = new Map<string, Promise<AudioBuffer>>();
+  /** A load's buffer once decoded, by its promise (weak: it goes when `fileLoads` lets go of the load; `decodedStats`). */
+  private readonly settled = new WeakMap<Promise<AudioBuffer>, AudioBuffer>();
   /** Fetched, not yet decoded files (upcoming music, `prefetchFile`), by manifest source: compressed bytes. */
   private readonly fetchedFiles = new Map<string, Promise<ArrayBuffer>>();
   private lastIdleCheck = 0;
@@ -260,6 +278,32 @@ export class WebAudioService implements AudioService {
           this.now,
         )
       : null;
+  }
+
+  /**
+   * The decoded audio held now, read only (the dev memory hook, `__agebornDev.memory().audio`): effect sheets, music
+   * and other files, the ZzFX fallback renders. Each buffer counts once.
+   */
+  decodedStats(): DecodedAudioStats {
+    const seen = new Set<AudioBuffer>();
+    const out: DecodedAudioStats = { bytes: 0, buffers: 0, sheets: { count: 0, bytes: 0 }, files: { count: 0, bytes: 0 }, fallback: { count: 0, bytes: 0 }, bySource: {} };
+    const add = (b: AudioBuffer, to: { count: number; bytes: number }, source?: string): void => {
+      if (seen.has(b)) return;
+      seen.add(b);
+      const n = decodedBytes(b);
+      to.count += 1;
+      to.bytes += n;
+      out.buffers += 1;
+      out.bytes += n;
+      if (source !== undefined) out.bySource[source] = Math.round(((out.bySource[source] ?? 0) + n / 1e6) * 10) / 10;
+    };
+    for (const { sheet, buffer } of this.files?.decodedSheets() ?? []) add(buffer, out.sheets, sheet);
+    for (const [src, p] of this.fileLoads) {
+      const b = this.settled.get(p);
+      if (b) add(b, out.files, src);
+    }
+    for (const list of this.buffers.values()) for (const b of list) add(b, out.fallback);
+    return out;
   }
 
   /** Per sheet: idle, loading, ready or failed (dev soundboard). */
@@ -714,8 +758,13 @@ export class WebAudioService implements AudioService {
         const next = bytes.then((data) => ctx.decodeAudioData(data));
         return k + 1 < order.length ? next.catch(() => attempt(k + 1)) : next;
       };
-      p = attempt(0);
+      const load = attempt(0);
+      p = load;
       this.fileLoads.set(src, p);
+      load.then(
+        (b) => this.settled.set(load, b),
+        () => undefined,
+      );
       // A failed load may succeed later (a flaky network): do not cache the failure.
       p.catch(() => {
         if (this.fileLoads.get(src) === p) this.fileLoads.delete(src);
