@@ -91,3 +91,8 @@ All three phase 1 round 1 items are answered at d384a10: the turret path hashes 
 Nit (fold into the next push): Phalanx is now called Brace, but the Overrun rule (drop 2, A18.17.17) does not treat it as Brace: `overrunPassable` (`src/sim/systems/overrun.ts:33`) checks only `er.brace` and a Square. Change that line to `if (er.brace || e.form === FORM_SQUARE || pathBraced(e)) return false;` (importing `pathBraced` from `../paths`) and add one test.
 Still open: phase 3 round 1 (the tray pip ladder at 844x390), phase 4 round 1 (gates 5 and 6 unmeasured, gate 3 in Full War, and the gold-share proposal for the owner).
 Orchestrator: before your last phase, merge origin/main-ipy06f into your branch (only docs/decisions.md conflicts now).
+
+## upgrades-12 phase 3 round 2: PASS
+The pips are a short row under the class icon (beside it on the tightest trays, at the card's foot on 667x375). Clean in a real Quick Battle at 844x390, 812x375, 800x360 and 1280x720; the new `tests/e2e/councilPips.spec.ts` passes 14/14 across seven sizes and two trays; round 1's nits are answered.
+Nits: N1 the pips hide while a card shows its gold wait (`paths.css:85`), which is when a player plans a buy: dim the row (opacity 0.35) instead, or drop it below the wait. N2 on phone trays the dark pill crosses the portrait's face: note it for the art pass. N3 still open: `overrunPassable` ignores `pathBraced` (`src/sim/systems/overrun.ts:33`).
+Still open: phase 4 round 1 (gates 5 and 6, gate 3 in Full War, the owner proposal).
