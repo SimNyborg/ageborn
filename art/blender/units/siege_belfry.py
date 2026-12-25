@@ -232,6 +232,16 @@ def build(rig):
     R._wheel(rig, "wheel_fn", AXLES[1], -13.0)
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Medieval vocabulary): a long favour on
+    the tower's side above the hides, the bear paw on the front corner of the parapet and the mantling from it over
+    the top of the drawbridge."""
+    rig.mark_spot("token", "hull", (-10.0, -22.0, 80.0), 12.0, 4, "favour_long")
+    rig.mark_spot("crest", "hull", (20.0, -3.0, 122.0), 21.5, 7, "crest")
+    rig.mark_spot("motion", "hull", (16.0, 1.0, 121.0), 22.0, 10, "mantling", turn=-50)
 
 
 def _damage_spots(rig):

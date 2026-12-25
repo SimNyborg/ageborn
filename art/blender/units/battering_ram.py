@@ -281,6 +281,16 @@ def build(rig):
     _wheel(rig, "wheel_fn", AXLES[1], -15.0)
     if getattr(rig, "skin", None) is None and rig.name == SLUG:   # the Mangonel and the Belfry reuse this kit
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Medieval vocabulary): a long favour
+    tied round the roof's rear rib under the pennant pole, the bear paw on the steel ram's head (the machine's helm)
+    and the mantling from behind it, leaning far back along the beam, clear of the ram's face."""
+    rig.mark_spot("token", "hull", (-30.0, -20.0, 70.0), 12.0, 4, "favour_long")
+    rig.mark_spot("crest", "ram", (46.0, -3.0, 50.0), 22.0, 7, "crest")
+    rig.mark_spot("motion", "ram", (39.0, 1.0, 50.0), 22.0, 10, "mantling", turn=-80)
 
 
 def _damage_spots(rig):

@@ -476,6 +476,17 @@ def build(rig):
     H.apply_build(rig, BUILD)
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Bronze vocabulary): (rider and mount)
+    an olive garland over the horse's quarter (the wheel and the driver hide the cart's side), the palm standing
+    behind the driver's back (his helmet carries the team crest, the horse a team plume), the ribbons tied to the
+    horse's collar."""
+    rig.mark_spot_at("token", "horse", 8.0, 43.0, 12.0, 4, "wreath_long")
+    rig.mark_spot("crest", "torso", (-12.0, 0.0, 38.0), 26.5, 7, "palm", layer="behind", turn=40)
+    rig.mark_spot("motion", "neck", (40.0, -9.0, 56.0), 18.0, 10, "ribbons")
 
 
 def _damage_spots(rig):
