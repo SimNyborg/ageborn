@@ -47,7 +47,9 @@ const ROWS: readonly Row[] = [
   {
     drop: 2,
     k: { name: 'w1.industrial rook VII vs moss VIII', format: 'w1.industrial', seed: 302, generals: ['rook', 'moss'], tiers: [7, 8], level: 7, plans: 'general' },
-    at: { ticks: 6380, winner: 0, commands: 146, commandHash: 950023701, finalHash: 465141308 },
+    // re-recorded at F2 round 3 (f2-lead; drop 2 content 8fd22de2: the raiders held back, the Steam Golem at today's
+    // charge pace, the Iron Mantlet's HP 380, the Armoured Car's Hardened 11, X2 regenerated); was 6380 ticks, 146 commands
+    at: { ticks: 6681, winner: 0, commands: 156, commandHash: 279672222, finalHash: 4256060192 },
   },
   {
     drop: 2,
@@ -57,7 +59,8 @@ const ROWS: readonly Row[] = [
   {
     drop: 2,
     k: { name: 'standard echo IX vs warden VII', format: 'standard', seed: 303, generals: ['echo', 'warden'], tiers: [9, 7], level: 7, plans: 'general' },
-    at: { ticks: 13780, winner: 0, commands: 328, commandHash: 2161042124, finalHash: 1022530083 },
+    // re-recorded at F2 round 3 (as above, and the Grand Marshal's War Cry every 7 s); was 13780 ticks, 328 commands
+    at: { ticks: 14023, winner: 0, commands: 338, commandHash: 266479396, finalHash: 3382950989 },
   },
 ];
 
