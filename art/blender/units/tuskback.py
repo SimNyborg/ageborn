@@ -17,7 +17,6 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`, heavy timing):
   attack  HOOF-SCRAPE, THEN GORE TOSS: scrapes the ground twice with a front hoof (dirt
           flicks behind), holds low and snorts, bursts forward (streak), scoops the tusks
           under and tosses them up (ivory arc smear, impact lines, dust), lands heavily
-  (MOTION_V2, owner item 57: off until the Woolly Tuskback's sheet budget is settled; see below)
   hit     moves.hit_beast_v2 heavy (item 57 C3, about 500 ms): the blow lands a step late, the head shakes
           with the ears back, the hinds hop, a slow settle
   die     moves.die_heavy "belly" (C2, heavy.m, about 1.1 s): the blow lands a step late, the front knees
@@ -25,12 +24,10 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`, heavy timing):
           from the art), the head and tusks come down last; X eyes and the tongue out; the pennant stays
           strapped on and whips. IK folds the legs (the forearms in front of the chest, the hinds behind the
           rump), so no part sinks into the ground
-  hit/die without MOTION_V2 (the shipped sheets): the beast head shake and the D4 legs-up flop
   charge  (items 51/52, extras sheet) THE CHARGE: a bounding gallop with the head down and the tusks levelled,
           ears pinned, tail up, dirt kicked back (Momentum's run-up)
 """
 import math
-import os
 
 from ageborn_art import colors as CC
 from ageborn_art import face as F
@@ -621,48 +618,6 @@ def _attack_c():
                   sequence=C_SEQ, overlays=ov, reuse=reuse)
 
 
-# Owner item 57 (the motion library's worked example, C2/C3): the heavy hit and the heavy belly death below are
-# the new motion. They stay off in the shipped sheets until the Woolly Tuskback skin can follow: a skin re-renders
-# from this script and must keep its unit's clips (gen_unit_manifest), but its sheet is measured against the
-# unit's sheet by the look gate (+2%), and the shipped woolly sheet is already 1.057 x Tuskback's, so no woolly
-# render can pass today (docs/reports/cloud-motion-lib.md). AGEBORN_TUSKBACK_V2=1 renders the new clips.
-MOTION_V2 = os.environ.get("AGEBORN_TUSKBACK_V2") == "1"
-
-
-def _hit_v1(k):
-    def recoil(a, shake):
-        return {"body": dict(squash(-0.06 * max(a, 0)), x=-4.0 * max(a, 0) + 1.0 * min(a, 0)),
-                "trunk": {"r": 5 * a},
-                "neck": {"r": 10 * a}, "head": {"r": 6 * a + 8 * shake, "rx": 14 * shake},
-                "jaw": {"r": -8 * max(a, 0)},
-                "ears": {"r": -26 * max(a, 0)},
-                "leg_br": {"r": -12 * max(a, 0)}, "leg_bl": {"r": -10 * max(a, 0)},
-                "leg_br2": {"r": 18 * max(a, 0)}, "leg_bl2": {"r": 16 * max(a, 0)},
-                "leg_fr": {"r": -8 * a}, "leg_fl": {"r": -6 * a}}
-    return M.hit_beast(k, {}, recoil, face_hurt=F.expr("squeeze"))
-
-
-def _die_pose_v1(k):
-    kick = [0.0, 0.3, 0.7, 1.0, 0.6, 1.0, 0.4, 0.2, 0.1, 0.0][k]
-    pose = merge(M.die_d4(k, center_z=46.0, back_z=36.0, height=HEIGHT_LU, heavy=True), {
-        "neck": {"r": [10, 16, 12, 6, 2, 0, 0, 0, 0, 0][k]},
-        "head": {"r": [8, -6, -10, -14, -12, -10, -8, -8, -8, -8][k]},
-        "jaw": {"r": -14},
-        "leg_fr": {"r": 30 * kick - 10}, "leg_fr2": {"r": -30 * kick},
-        "leg_fl": {"r": -20 * kick + 10}, "leg_fl2": {"r": -20 * kick},
-        "leg_br": {"r": -26 * kick}, "leg_br2": {"r": 26 * kick},
-        "leg_bl": {"r": 20 * kick}, "leg_bl2": {"r": 20 * kick},
-        "tail": {"r": 20 * kick},
-        "ears": {"r": -20},
-        "pole": {"hide": k >= 3, "r": 25 * min(1.0, k)},
-    })
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", mouth=None))
-    elif k >= 3:
-        pose = merge(pose, F.expr("x"), F.expr("tongue", mouth=None))
-    return pose
-
-
 def _hit(k):
     def recoil(a, shake):
         return {"body": {"x": -2.6 * max(a, 0) + 0.8 * min(a, 0)},
@@ -731,9 +686,11 @@ def _die_pose(k):
 def _die_clip():
     ov = {4: [M.ground_dust(-6.0, size_lu=16.0, seed=41, puffs=6, spread=2.2),
               M.ground_dust(22.0, size_lu=11.0, seed=42, puffs=4, spread=1.4)]}
-    # 7 unique poses (HEAVY_SEQ7: the head drops onto the ground on the last; the sheet's pixel budget)
-    return M.die_clip([_die_pose(k) for k in range(7)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=4.0,
-                      path=M.heavy_path(DIE_END), overlays=ov, stars_lu=HEIGHT_LU * 0.32, seq=M.HEAVY_SEQ7)
+    # 6 unique poses (HEAVY_SEQ6: the contact is held, no rebound; the Woolly Tuskback's sheet budget)
+    path = M.heavy_path(DIE_END)
+    return M.die_clip([_die_pose(k) for k in M.HEAVY_KEEP6], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=4.0,
+                      path=[path[k] for k in M.HEAVY_KEEP6], overlays=ov, stars_lu=HEIGHT_LU * 0.32,
+                      seq=M.HEAVY_SEQ6)
 
 
 def _idle_breath():
@@ -807,11 +764,5 @@ def clips():
         _attack_c(),
         _charge_clip(),
     ]
-    if MOTION_V2:
-        cl[-1:-1] = [M.hit_clip([_hit(k) for k in range(5)], "heavy", SLUG), _die_clip()]
-        return M.check_variants(M.check_contract_v2(cl, heavy=True))
-    keep = M.HEAVY_DIE_KEEP
-    cl[-1:-1] = [M.clip("hit", [_hit_v1(k) for k in range(5)], M.HIT_MS),
-                 M.clip("die", [_die_pose_v1(keep[i]) for i in range(len(keep))], M.DIE_MS_HEAVY,
-                        sequence=M.DIE_SEQ_HEAVY, extra=M.die_meta(HEIGHT_LU, heavy=True))]
-    return M.check_variants(M.check_contract(cl, heavy=True))
+    cl[-1:-1] = [M.hit_clip([_hit(k) for k in range(5)], "heavy", SLUG), _die_clip()]
+    return M.check_variants(M.check_contract_v2(cl, heavy=True))

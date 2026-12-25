@@ -2270,6 +2270,7 @@
      "tempo": 1.033,
      "contactStep": 5,
      "maxTurnDeg": 28.0,
+     "groundAtMs": 331,
      "fx": [
       {
        "id": "fx.dust_poof",

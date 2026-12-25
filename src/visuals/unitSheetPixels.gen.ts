@@ -203,8 +203,8 @@ export const UNIT_SHEET_PIXELS: Readonly<Record<string, readonly [number, number
   'stone/spear_hunter': [3035136, 778240, 778240, 208896],
   'stone/torch_runner': [2050048, 503808, 546816, 136704],
   'stone/training_dummy': [1425408, 200704, 378880, 53760],
-  'stone/tuskback': [5308416, 1376256, 1359872, 353280],
-  'stone/tuskback@woolly_tuskback': [5548032, 1520640, 1425408, 374784],
+  'stone/tuskback': [5332992, 1376256, 1361920, 353280],
+  'stone/tuskback@woolly_tuskback': [5619712, 1520640, 1437696, 374784],
   'stone/woolly_rhino': [6062080, 1806336, 1546240, 457728],
 };
 

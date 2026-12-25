@@ -681,9 +681,7 @@
     "mode": "tint-underlay",
     "frameSuffix": "_team",
     "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
-   },
-   "poseSheet": "",
-   "drop": null
+   }
   }
  }
 }

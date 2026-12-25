@@ -417,7 +417,7 @@ def walk_clip(name, rig, poses_fn, g, gait_name, extra=None):
 #                     lengths; the impact step and the totals stay where the sim needs them
 #   C7  prop_fall     a helmet, hat or weapon leaving the body falls in one ballistic arc from where
 #                     it really is and lands; never hangs over the head
-#   C11 die_d8v2      a flyer's death that ends in a crash; `fallFrom` / `contact` steps in the meta
+#   C11 die_d8v2      a flyer's tumble; its steps match the runtime's fall (`fallFrom` / `contact`, flyer_fall_ms)
 #                     tell the runtime when to drop the craft from its altitude
 #   C12 die_vehicle   vehicle timing scaled by mass
 #   C10 vary()        per-troop variation (tempo, arc height, distance) from the slug, so two troops
@@ -453,6 +453,42 @@ def timed(kind, name, tempo=1.0):
     lo, hi = t.get("tempo", [1.0, 1.0])
     assert lo - 1e-9 <= tempo <= hi + 1e-9, (kind, name, tempo, lo, hi)
     return [int(math.floor(ms * tempo + 0.5)) for ms in t["ms"]]
+
+
+# The runtime's fall of a dead flyer (motion-runtime C11, `flyerFall` in src/visuals/adapters/atlasCombat.ts): a beat
+# in the air of 60 + 0.45 x the height (ms), then a drop of 430 + 2.4 x the height (ms) from the reference altitude of
+# 118 lu, the height clamped to 20-220 lu. A fall table's clip matches it: its steps before `fallFrom` fill the beat,
+# those up to `contact` the drop (check_timing.mjs mirrors this).
+FALL_BEAT = (60.0, 0.45)
+FALL_DROP = (430.0, 2.4)
+
+
+def flyer_fall_ms(height_lu):
+    """(fallFromMs, groundAtMs) of the runtime's fall for a flyer this tall, rounded to whole ms."""
+    size = _clamp(float(height_lu), 20.0, 220.0)
+    beat = FALL_BEAT[0] + FALL_BEAT[1] * size
+    drop = max(160.0, FALL_DROP[0] + FALL_DROP[1] * size)
+    return int(math.floor(beat + 0.5)), int(math.floor(beat + drop + 0.5))
+
+
+def _fit(ms, total):
+    """Steps scaled to sum to `total`: each rounded, the last takes the remainder."""
+    k = total / float(sum(ms))
+    out = [int(math.floor(v * k + 0.5)) for v in ms[:-1]]
+    return out + [total - sum(out)]
+
+
+def die_steps(name, tempo=1.0, height_lu=None):
+    """A death table's step durations: `timed`, except on a fall table (`fallFrom`), where the steps before the
+    fall fill the runtime's beat and those up to the contact its drop (`flyer_fall_ms`); the rest keep `tempo`."""
+    ms = timed("die", name, tempo)
+    t = table("die", name)
+    if "fallFrom" not in t:
+        return ms
+    assert height_lu is not None, f"{name}: a fall table needs the flyer's height"
+    f, c = t["fallFrom"], t["contact"]
+    beat, ground = flyer_fall_ms(height_lu)
+    return _fit(t["ms"][:f], beat) + _fit(t["ms"][f:c], ground - beat) + ms[c:]
 
 
 def timing_meta(kind, name, tempo=1.0, **more):
@@ -624,6 +660,8 @@ def d3v2_ctx(k, variant="wobble"):
 # trunk rests on the ground (the pivot at `lie_z`), z = a share of the height above that.
 HEAVY_SEQ = [0, 0, 1, 2, 2, 3, 4, 5, 6, 6, 7, 7]
 HEAVY_SEQ7 = [0, 0, 1, 2, 2, 3, 4, 5, 6, 6, 6, 6]   # 7 unique poses (pose 6 is the last): a big body's sheet budget
+HEAVY_SEQ6 = [0, 0, 1, 2, 2, 3, 4, 4, 5, 5, 5, 5]   # 6 unique poses (HEAVY_KEEP6 of the 8): the contact held, no rebound
+HEAVY_KEEP6 = (0, 1, 2, 3, 4, 6)
 HEAVY_V2 = [
     dict(x=-2.0, z=0.0, r=3.0, q=-0.06, bf=0.0, bh=0.0, roll=0.0, head=0.0, ground=0.0),   # 0 struck (held)
     dict(x=-1.0, z=-0.05, r=-7.0, q=-0.03, bf=0.55, bh=0.1, roll=0.0, head=0.0, ground=0.0),  # 1 front knees go
@@ -674,15 +712,16 @@ def ground_dust(x_lu=0.0, size_lu=10.0, seed=1, puffs=5, spread=1.4):
 
 # -- C11 / C12: flyers and vehicles -----------------------------------------------------------------
 D8_SEQ = [0, 1, 2, 3, 4, 4, 5, 6, 7, 7, 7, 7]
-D8_V2 = [   # r = nose angle (+ up), q squash; the runtime drops the craft between fallFrom and contact
-    dict(x=-2.0, z=0.0, r=8.0, q=-0.08),     # 0 the blast jolts the nose up
-    dict(x=-3.0, z=0.0, r=-6.0, q=0.03),     # 1 a sputter
+D8_V2 = [   # r = nose angle (+ up), q squash. The clip carries only the tumble: the runtime holds the craft for a beat,
+    # drops it with gravity, then squashes and rocks it on the impact (motion-runtime C11), so no crash squash here
+    dict(x=-2.0, z=0.0, r=8.0, q=-0.06),     # 0 the blast jolts the nose up
+    dict(x=-3.0, z=0.0, r=-6.0, q=0.03),     # 1 a sputter (the runtime's beat in the air ends with it)
     dict(x=-2.0, z=0.0, r=-24.0, q=0.02),    # 2 the nose goes over: the fall begins
-    dict(x=0.0, z=0.0, r=-44.0, q=0.04),     # 3 diving
-    dict(x=2.0, z=0.0, r=-60.0, q=0.06),     # 4 diving fast (held two steps)
-    dict(x=4.0, z=0.0, r=-30.0, q=-0.24),    # 5 CRASH: the nose digs in, the hull slams down
-    dict(x=5.0, z=3.0, r=-14.0, q=0.06),     # 6 bounce
-    dict(x=5.0, z=0.0, r=-8.0, q=-0.06),     # 7 the wreck lies (smoke)
+    dict(x=0.0, z=0.0, r=-44.0, q=0.03),     # 3 diving
+    dict(x=2.0, z=0.0, r=-60.0, q=0.03),     # 4 diving fast (held two steps)
+    dict(x=4.0, z=0.0, r=-30.0, q=0.0),      # 5 on the ground: the hull levels as it hits (the runtime squashes it)
+    dict(x=5.0, z=0.0, r=-16.0, q=0.0),      # 6 tips back
+    dict(x=5.0, z=0.0, r=-10.0, q=0.0),      # 7 the wreck lies (smoke)
 ]
 VEHICLE_SEQ = [0, 1, 2, 2, 3, 4, 5, 6, 6, 7, 7, 7]
 VEHICLE_V2 = [   # z = a share of the height
@@ -725,7 +764,7 @@ def die_meta_v2(height_lu, name, tempo, land_x_lu=0.0, path=None, stars_lu=None,
     """The death hand-off for a v2 death: the dust poof on the contact step (where the body meets the ground,
     `land_x_lu` along it), the KO stars two steps later over the lying body, the body hidden at the end.
     Also writes the table, the tempo, the contact step and the largest turn between two steps."""
-    ms = timed("die", name, tempo)
+    ms = die_steps(name, tempo, height_lu)
     t = table("die", name)
     c = t["contact"]
     at = sum(ms[:c])
@@ -733,11 +772,11 @@ def die_meta_v2(height_lu, name, tempo, land_x_lu=0.0, path=None, stars_lu=None,
     turn = max_turn(path if path is not None else DIE_PATHS[name], seq)
     assert turn <= t["maxTurnDeg"], (name, turn, t["maxTurnDeg"])
     h = height_lu
-    m = timing_meta("die", name, tempo, contactStep=c, maxTurnDeg=turn)
+    # groundAtMs: when the body meets the ground, which the runtime's landing beat reads (atlasCombat.deathGroundMs)
+    m = timing_meta("die", name, tempo, contactStep=c, maxTurnDeg=turn, groundAtMs=at)
     if "fallFrom" in t:
         m["fallFromStep"] = t["fallFrom"]
         m["fallFromMs"] = sum(ms[:t["fallFrom"]])
-        m["groundAtMs"] = at
     m.update({
         "fx": [
             {"id": "fx.dust_poof", "atMs": at, "offsetLu": [round(land_x_lu, 1), round(h * 0.14, 1)]},
@@ -756,14 +795,14 @@ def die_clip(poses, name, slug, height_lu, land_x_lu=0.0, path=None, overlays=No
     tempo = tempo_for(slug, "die", name)
     seq = list(seq or DIE_SEQS[name])
     assert len(seq) == len(table("die", name)["ms"]) and len(poses) == max(seq) + 1, (name, len(poses), seq)
-    return clip("die", poses, timed("die", name, tempo), sequence=seq, overlays=overlays,
+    return clip("die", poses, die_steps(name, tempo, height_lu), sequence=seq, overlays=overlays,
                 extra=die_meta_v2(height_lu, name, tempo, land_x_lu=land_x_lu, path=path, stars_lu=stars_lu,
                                   seq=seq))
 
 
-def step_times(name, tempo, seq=None):
+def step_times(name, tempo, seq=None, height_lu=None):
     """Start time (ms) of each unique pose's first step, for props timed against the death (prop_fall)."""
-    ms = timed("die", name, tempo)
+    ms = die_steps(name, tempo, height_lu)
     seq = seq or DIE_SEQS[name]
     out = {}
     t = 0

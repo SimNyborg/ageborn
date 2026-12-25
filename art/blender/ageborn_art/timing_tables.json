@@ -22,8 +22,8 @@
       "why": "C2, a mammoth or a colossus: the fall about 2.5 x a wolf's"},
     "vehicle": {"ms": [50, 70, 90, 80, 60, 50, 90, 110, 120, 130, 140, 150], "tempo": [0.85, 1.4], "contact": 5, "maxTurnDeg": 30,
       "why": "C12: a blast jolt, the hull hops and hangs, drops back hard (contact), rocks, burns; scaled by mass"},
-    "fall.d8": {"ms": [60, 80, 110, 120, 100, 80, 50, 90, 110, 130, 150, 170], "tempo": [0.9, 1.5], "contact": 6, "fallFrom": 2, "maxTurnDeg": 30,
-      "why": "C11: a jolt, a sputter, the nose over as the craft starts to fall (slow start), faster steps as it drops, a crash on the ground on the contact step, a bounce, a wreck that lies and smokes; the runtime moves the craft from its altitude to the ground between the fallFrom step and the contact step"}
+    "fall.d8": {"ms": [60, 80, 110, 120, 100, 80, 50, 90, 110, 130, 150, 170], "tempo": [1.0, 1.0], "contact": 6, "fallFrom": 2, "maxTurnDeg": 30,
+      "why": "C11: a jolt and a sputter while the runtime holds the craft for a beat, the nose over as it starts to fall, faster steps as it drops, on the ground on the contact step (the runtime squashes and rocks the wreck), a wreck that lies and smokes. The steps before fallFrom fill the runtime's beat and those up to contact its drop (moves.flyer_fall_ms, scaled by the flyer's height); the rest stay as written"}
   },
   "idle": {
     "small": {"ms": [300, 210, 370, 260, 290, 210, 340, 190, 270], "tempo": [0.9, 1.15], "sequence": [0, 1, 2, 1, 0, 3, 4, 5, 3],

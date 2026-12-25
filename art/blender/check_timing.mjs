@@ -16,7 +16,10 @@
  * (`timing: "<kind>.<name>"`, `tempo`) must follow it exactly: every step is round(ms * tempo) with the tempo inside the
  * table's range (attacks: tempo 1, the impact step and the hold step of the table); an idle plays the table's sequence
  * and loops; a death names its contact step, puts the dust poof on it, hides the unit at its end, keeps its largest
- * turn between two steps under the table's limit (no strobe) and, for a flyer, says when the fall starts and lands.
+ * turn between two steps under the table's limit (no strobe), says when the body meets the ground (`groundAtMs`, the
+ * contact step's start, which the runtime's landing beat reads) and, on a fall table (a flyer), fits the steps before
+ * the fall to the runtime's beat in the air and those up to the contact to its drop (moves.flyer_fall_ms, by the sheet's
+ * heightLu), writing `fallFromMs`.
  * Only such a clip may change its idle, hit or die length against the ref; an attack's durationMs and impactAt never
  * change.
  *
@@ -46,20 +49,39 @@ function parse(text) {
 const TABLES = JSON.parse(readFileSync(path.join(ROOT, 'art/blender/ageborn_art/timing_tables.json'), 'utf8'));
 const UNITS = path.join(ROOT, 'public/art/units');
 const ROUND = (ms, tempo) => Math.floor(ms * tempo + 0.5);
+/**
+ * The runtime's fall of a dead flyer (motion-runtime C11, `flyerFall` in src/visuals/adapters/atlasCombat.ts), as
+ * moves.flyer_fall_ms has it: a beat of 60 + 0.45 x the height, a drop of 430 + 2.4 x the height (ms), the height
+ * clamped to 20-220 lu. Returns [fallFromMs, groundAtMs].
+ */
+function flyerFallMs(heightLu) {
+  const size = Math.max(20, Math.min(220, heightLu));
+  const beat = 60 + 0.45 * size;
+  const drop = Math.max(160, 430 + 2.4 * size);
+  return [ROUND(beat, 1), ROUND(beat + drop, 1)];
+}
+/** Steps scaled to sum to `total` (each rounded, the last takes the remainder), as moves._fit. */
+function fit(ms, total) {
+  const k = total / ms.reduce((a, b) => a + b, 0);
+  const out = ms.slice(0, -1).map((v) => ROUND(v, k));
+  return [...out, total - out.reduce((a, b) => a + b, 0)];
+}
 /** Every sheet's clips by file (`<age>/<file>`), and the core sheets' clips by slug (the gen file's key). */
 const sheetClips = new Map();
+const sheetHeight = new Map();
 const coreBySlug = new Map();
 for (const age of readdirSync(UNITS, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name)) {
   for (const file of readdirSync(path.join(UNITS, age)).filter((f) => f.endsWith('.json'))) {
     const clips = JSON.parse(readFileSync(path.join(UNITS, age, file), 'utf8')).meta?.ageborn?.clips ?? {};
     sheetClips.set(`${age}/${file}`, clips);
+    sheetHeight.set(`${age}/${file}`, JSON.parse(readFileSync(path.join(UNITS, age, file), 'utf8')).meta?.ageborn?.heightLu);
     if (!/\.(hd|x|sig\d*)\./.test(file) && !file.endsWith('.hd.json')) coreBySlug.set(file.replace(/\.json$/, ''), clips);
   }
 }
 /** The clip kind a table kind may time: idle, hit, die, or any attack clip. */
 const KIND_OF = (clip) => (/^attack/.test(clip) ? 'attack' : clip);
 /** Checks one clip against the table it names; returns the error strings. */
-function checkTable(where, name, c) {
+function checkTable(where, name, c, heightLu) {
   const errs = [];
   const tag = String(c.timing);
   const dot = tag.indexOf('.');
@@ -70,7 +92,12 @@ function checkTable(where, name, c) {
   const [lo, hi] = t.tempo ?? [1, 1];
   const tempo = c.tempo;
   if (!(Number.isFinite(tempo) && tempo >= lo - 1e-9 && tempo <= hi + 1e-9)) errs.push(`${where} ${name}: tempo ${tempo} outside ${lo}-${hi}`);
-  const want = t.ms.map((ms) => ROUND(ms, tempo));
+  let want = t.ms.map((ms) => ROUND(ms, tempo));
+  if (kind === 'die' && t.fallFrom !== undefined) {
+    if (!Number.isFinite(heightLu)) return [`${where} ${name}: a fall table needs the sheet's heightLu`];
+    const [beat, ground] = flyerFallMs(heightLu);
+    want = [...fit(t.ms.slice(0, t.fallFrom), beat), ...fit(t.ms.slice(t.fallFrom, t.contact), ground - beat), ...want.slice(t.contact)];
+  }
   if (JSON.stringify(c.durationsMs) !== JSON.stringify(want)) errs.push(`${where} ${name}: durationsMs ${JSON.stringify(c.durationsMs)} != ${tag} at ${tempo} ${JSON.stringify(want)}`);
   const total = want.reduce((a, b) => a + b, 0);
   if (c.durationMs !== total) errs.push(`${where} ${name}: durationMs ${c.durationMs} != ${total}`);
@@ -89,7 +116,8 @@ function checkTable(where, name, c) {
     const poof = (c.fx ?? []).find((f) => f.id === 'fx.dust_poof');
     if (!poof || poof.atMs !== start(t.contact)) errs.push(`${where} ${name}: the dust poof must start on the contact step (${start(t.contact)} ms), not ${poof?.atMs}`);
     if (c.hideUnitAtMs !== undefined && c.hideUnitAtMs !== total) errs.push(`${where} ${name}: hideUnitAtMs ${c.hideUnitAtMs} != ${total}`);
-    if (t.fallFrom !== undefined && (c.fallFromStep !== t.fallFrom || c.fallFromMs !== start(t.fallFrom) || c.groundAtMs !== start(t.contact))) errs.push(`${where} ${name}: fallFromStep/fallFromMs/groundAtMs must be ${t.fallFrom}/${start(t.fallFrom)}/${start(t.contact)}`);
+    if (c.groundAtMs !== start(t.contact)) errs.push(`${where} ${name}: groundAtMs ${c.groundAtMs} != the contact step's start ${start(t.contact)}`);
+    if (t.fallFrom !== undefined && (c.fallFromStep !== t.fallFrom || c.fallFromMs !== start(t.fallFrom))) errs.push(`${where} ${name}: fallFromStep/fallFromMs must be ${t.fallFrom}/${start(t.fallFrom)}`);
   }
   return errs;
 }
@@ -138,7 +166,7 @@ for (const [where, clips] of sheetClips) {
   for (const [name, c] of Object.entries(clips)) {
     if (c.timing === undefined) continue;
     tabled++;
-    errors.push(...checkTable(where, name, c));
+    errors.push(...checkTable(where, name, c, sheetHeight.get(where)));
   }
 }
 // Sheet meta: the impact step must start exactly at impactAt (the moment the runtime warps onto the sim hit)

@@ -16,3 +16,12 @@ the clip has no `groundAtMs` (every flyer today), keep your own fall timing. The
 itself, because the altitude is the runtime's (`AIR_ALTITUDE_LU`, rows 118-132 lu).
 
 No flyer is re-rendered in batch 0, so nothing changes until a later batch renders one.
+
+## Resolved (2026-12-25, REVIEW's batch 0 answer)
+
+Not needed: the runtime already drops dead flyers (motion-runtime C11, `flyerFall` in
+`src/visuals/adapters/atlasCombat.ts`: a beat of 60 + 0.45 x the height, then a drop of 430 + 2.4 x the height ms from
+the 118 lu reference altitude). The art side follows it instead: the `fall.d8` clip carries only the tumble (no crash
+squash; the runtime squashes and rocks the wreck), its steps before `fallFromStep` fill the runtime's beat and those up
+to `contactStep` its drop (`moves.flyer_fall_ms`), and `fallFromMs` / `groundAtMs` say the same numbers.
+`check_timing.mjs` holds every flyer sheet on the table to it.

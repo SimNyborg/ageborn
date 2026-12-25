@@ -25,7 +25,8 @@ With it, for every cel-shaded part (decals and glows are left alone):
 Checks written into `<slug>.stats.json` (`look`) and enforced (`LookCheckError`, so render_all does not
 install): the A11 colour rule on the RGBA frames and on the shipped PNG8 sheets (<= 10%), team fill
 (>= 18% before the outline), planted-foot drift (<= 1 lu), and, against the sheet in the reference tree
-(AGEBORN_LOOK_REF, default the working tree's git HEAD): silhouette area per frame and HD sheet pixels.
+(AGEBORN_LOOK_REF, default the working tree's git HEAD): silhouette area per frame and HD sheet pixels; a skin
+against its own shipped sheet, or its unit's while it has none.
 """
 import math
 import os
@@ -637,8 +638,10 @@ def checks(mod, out_dir, file_slug, stats, clip_meta, log=print, ref_slug=None):
         res["plantedDriftLu"] = walk["plantedDriftLu"]
         if walk["plantedDriftLu"] > 1.0:
             hard.append(f"planted drift {walk['plantedDriftLu']} lu > 1")
-    # against the reference sheet: silhouette area per frame and HD sheet pixels
-    ref_name = ref_slug or file_slug
+    # against the reference sheet: silhouette area per frame and HD sheet pixels. A skin is measured against its own
+    # shipped sheet (its look was approved on its own, REVIEW 2026-12-25 on item 57); a new skin, which has none yet,
+    # against its unit's sheet
+    ref_name = file_slug if (ref_slug is None or _ref_sheet(f"{file_slug}.hd.json") is not None) else ref_slug
     new_px = ref_px = aimed_px = pose_px = 0
     ratios = []
     for suffix in (".hd", ".x.hd"):

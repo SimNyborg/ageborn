@@ -282,7 +282,7 @@ changed, so a sheet changes only when its unit is re-rendered on v2). The number
 | C4 | `idle_v3(f, stance, ...)`, `idle_clip(poses, size, slug)`, `size_of` | 6 key poses in 9 uneven steps: two breaths per loop (a shorter inhale, a held top, a slower exhale), the weight on the back foot for one breath and the front foot for the next, the unit's secondary action on `ctx["acc"]` (1 raised, -1 released); `idle.small` about 2.5 s, `idle.medium` 3.3 s, `idle.large` 4.6 s |
 | C5 | `attack_ms(family, length)`, `attack_timing` | `club`, `thrust`, `throw`, `sling`, `bow` at the small (680 ms, impact at 290) and `club`, `thrust`, `throw` at the heavy length (1230 ms, impact at 570): the same steps, total, impact step and hold step, so `durationMs` and `impactAt` never move; only the beat inside does |
 | C7 | `prop_fall(name, tempo, detach, start, v0, floor_z, ...)`, `on_body` | a helmet, hat or weapon that leaves the body flies in one ballistic arc from where it is, lands, hops once and turns onto its side; it never hangs over the head. A strapped helmet simply stays on |
-| C11 | `die_d8v2`, the `fall.d8` table | a flyer's death that ends in a crash; the meta's `fallFromMs` and `groundAtMs` tell the runtime when to drop the craft from its altitude (`docs/requests/motion-runtime-d8-fall.md`) |
+| C11 | `die_d8v2`, the `fall.d8` table, `flyer_fall_ms` | a flyer's tumble only: the runtime holds the craft for a beat, drops it from its altitude and squashes and rocks the wreck (motion-runtime C11); the clip's steps before `fallFrom` fill that beat and those up to `contact` the drop, scaled by the flyer's height, and `fallFromMs` / `groundAtMs` say the same numbers |
 | C12 | `die_vehicle`, the `vehicle` table | a vehicle hops, hangs and drops back hard on a heavy timing scaled by mass |
 | C10 | `vary(slug, key, lo, hi)`, `tempo_for` | per troop and deterministic: each table's tempo, the D1 arc's height and length; with the variants and end poses, two troops of an age do not die alike side by side |
 | | `die_clip(poses, name, slug, height, ...)`, `die_meta_v2` | the death clip on its table's sequence (8 unique poses, the shipped budget), the dust poof on the contact step, the KO stars two steps later, `contactStep` and `maxTurnDeg` in the meta |
@@ -290,13 +290,12 @@ changed, so a sheet changes only when its unit is re-rendered on v2). The number
 
 A clip on a table writes `timing` (`"die.d1.back"`) and `tempo` in its meta. `check_timing.mjs` then holds it to the
 table: every step is `round(ms x tempo)` with the tempo in the table's range (1 for attacks), an idle plays the table's
-sequence, an attack's impact and hold steps are the table's, a death's dust poof starts on its contact step and its
-`maxTurnDeg` stays under the table's limit. Only such a clip may change its idle, hit or die length against the ref
+sequence, an attack's impact and hold steps are the table's, a death's dust poof starts on its contact step, its
+`groundAtMs` (read by the runtime's landing beat) is the contact step's start and its `maxTurnDeg` stays under the
+table's limit. Only such a clip may change its idle, hit or die length against the ref
 (the sim never reads them; the runtime lies a body for `DEATH_LIE_MS` after its clip ends); an attack never may.
 Worked examples: `units/bonker.py` (D1 back, light hit, idle), `units/tuskback.py` (heavy death on the belly, heavy
-hit), `units/pebbler.py` (the sling beat). Tuskback's new hit and death render only with `AGEBORN_TUSKBACK_V2=1`:
-its Woolly Tuskback skin must keep the unit's clips, and the look gate measures a skin against its unit's sheet, which
-the shipped woolly sheet already exceeds by 5.7%, so no woolly render passes until that budget is settled.
+hit), `units/pebbler.py` (the sling beat). 
 
 A heavy body is longer in the leg than it is deep in the barrel, so folded legs cannot fit under it: place the hooves
 with `gait.solve` (the forearms fold in front of the chest, the hinds behind the rump) and keep every part above about
@@ -472,7 +471,7 @@ not install): the colour rule <= 10% on the RGBA frames and on the shipped PNG8 
 1x); team fill >= 18% on every frame before the outline; planted-foot drift <= 1 lu; and against the reference
 sheet (`AGEBORN_LOOK_REF`: a tree or git ref, default `HEAD`): silhouette area per frame (reported) and HD
 sheet pixels, core plus extras as the sheet governor counts them (more than +2% fails; a skin is measured
-against its unit's sheet).
+against its own shipped sheet, a new skin against its unit's).
 `look_check.py <sheet>.hd.json --ref main` prints the audit's game-scale metrics (`look2d.game_metrics`:
 flat share, micro, edge density, highlight share, reconstructed from the audit's baselines) next to the
 reference's, plus the encoded colour rule.
