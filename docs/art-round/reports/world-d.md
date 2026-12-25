@@ -1886,6 +1886,18 @@ SAME against the freeze's `grounds.py`.
     cap. It sits a walkway's length clear of the greenhouse, so the ribbed tube shows between them.
   - `kit.boomerang_roof` takes the two new arguments (`thick`, `lit`) opt-in. Its defaults keep every other call as it
     was.
+- **REVIEW** passed Spire City and Gardens on x38 and confirmed the three nits. Its optional note on the set, taken in
+  x39: the saucer tower appeared in three scenes with nearly the same deck, stalk and light, three near-copies that
+  risk reading as one prop pasted round the age. They are now a family. `kit.saucer_tower` takes `deck` (the saucer's
+  width), `at` (its height up the stalk), `ring2` (a restaurant's glazed ring lower on the stalk) and `cage` (an open
+  lift cage up the stalk's side, its car part way up), all opt-in:
+  - Skyway keeps the first one (the defaults);
+  - Spire City's has a wider deck, the saucer lower on its stalk and the lift cage with its magenta car;
+  - Gardens' has a narrower saucer and the restaurant ring half way up. Its top height is kept, so the strip's fit
+    does not change.
+- **Lite battles** (m33, m34): the four scenes play with the new pieces in place, and nothing is missing.
+- **REVIEW passed the family** (x39, e4194d8), so the identity pass is done: Skyway and Basalt Moon in their first
+  round, Spire City and Gardens in their second, all nits taken.
 
 ### Scores (job 6; REVIEW's scale: SS MAT SHD OUT READ MOT; before = job 5's after)
 
@@ -1913,22 +1925,31 @@ What holds them under 3.7:
 ### Evidence (job 6)
 
 All under `S/world-d/`:
-- **Proof sets** (real framing at phone L/M/R and desktop, before, Lite battle; boards for 1x, HUD, value, pairs and
-  Lite):
-  - `proof3_future.classic/`;
-  - `proof3_future.skyway_metropolis/`;
-  - `proof3_cosmic.classic/`.
 - **Round 3 crops:** `boards/r3_sc_*` (Spire City), `boards/r3e_sk_*` (Skyway), `boards/r3d_tg_*` (Gardens) and
-  `boards/r3d_bm_*` (Basalt Moon).
-- **Real framing per render:** `real_m18` to `real_m31`; Lite battles in `lite_m19` to `lite_m31`.
+  `boards/r3d_bm_*` (Basalt Moon). The earlier `proof3_*` sets were pruned when the disk filled; the crops and the real
+  framing below hold what they showed.
+- **Real framing per render:** `real_m18` to `real_m34`; Lite battles in `lite_m19` to `lite_m34`.
+- **Item 15 identity pass:** `boards/id/`:
+  - before/after pairs at 1:1 and 2x: `sm_pair_*`, `bm_pair_*`, `m33_sc_pair_*`, `m33_tg_pair_*`, `m33_sm_hall_*`,
+    `m33_bm_pair_*`;
+  - the saucer family: `m34_family_three.png`, `m34_sc_family_*`, `m34_tg_family_*`;
+  - whole frames: `*_pair_desk1x.png` and `m33_*_phones.png`;
+  - Lite battles: `m33_lite.png` and `m34_lite.png`.
 - **Lane grounds:**
-  - capture-page shots: `real_g5` (after) and `real_g0` (before);
+  - capture-page shots: `real_g7` (round 2), `real_g5` (round 1) and `real_g0` (before);
   - real battles: `gbattle_g5`;
-  - boards: `boards/gr/`;
+  - boards: `boards/gr/` and `boards/gr2/` (round 2 and 3 spot crops at 1:1, the stake nit, desktop and phone boards);
   - textures at 1:1: `boards/g57/`;
   - the byte proof: `diffs/j6_lanes.proof.txt`.
 
 ### Commits (job 6, from round 2)
 
-965a487, 39bdd02, ac5d054, cabfcff, 2c1b8b3, 0882b29, d3fdda2, be25783, 17278d3, 31e6ae0, bcc7f89 and the lane
-grounds' last pass after them.
+965a487, 39bdd02, ac5d054, cabfcff, 2c1b8b3, 0882b29, d3fdda2, be25783, 17278d3, 31e6ae0, bcc7f89; then the lane
+grounds and item 15: 8c4780d, 7ced0a9, fd6f72e, a041234, 62c897c, c92d78c, f23ddb6, a812272, e4194d8 and this
+report's last update.
+
+Batches for the orchestrator:
+- world-r4 126662a (the four space scenes);
+- world-r5 91f5374 (the World's Fair kit);
+- world-r6 e61fc3b (the lane grounds);
+- world-r7 (the identity pass, on world-r6).

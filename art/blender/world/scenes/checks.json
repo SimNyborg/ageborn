@@ -55,17 +55,17 @@
    "back.webp": 0.0,
    "far.webp": 0.0,
    "mid.webp": 0.0,
-   "thumb.webp": 0.0
+   "thumb.webp": 0.0001
   },
   "sizes": {
    "back.webp": 9910,
    "far.webp": 19772,
-   "layers.json": 2392,
-   "mid.webp": 21832,
+   "layers.json": 2404,
+   "mid.webp": 22424,
    "props.webp": 6784,
-   "thumb.webp": 4260
+   "thumb.webp": 4258
   },
-  "total": 64950
+  "total": 65552
  },
  "cosmic.nebula_shipyard": {
   "rule": {
@@ -110,13 +110,13 @@
   },
   "sizes": {
    "back.webp": 13406,
-   "far.webp": 38694,
-   "layers.json": 2480,
+   "far.webp": 34212,
+   "layers.json": 2563,
    "mid.webp": 28930,
    "props.webp": 732,
-   "thumb.webp": 5436
+   "thumb.webp": 5518
   },
-  "total": 89678
+  "total": 85361
  },
  "future.skyway_metropolis": {
   "rule": {
@@ -127,13 +127,13 @@
   },
   "sizes": {
    "back.webp": 11394,
-   "far.webp": 36086,
-   "layers.json": 1919,
-   "mid.webp": 23996,
+   "far.webp": 36426,
+   "layers.json": 2015,
+   "mid.webp": 26938,
    "props.webp": 1662,
-   "thumb.webp": 5606
+   "thumb.webp": 5710
   },
-  "total": 80663
+  "total": 84145
  },
  "future.terraformed_gardens": {
   "rule": {
@@ -144,13 +144,13 @@
   },
   "sizes": {
    "back.webp": 5344,
-   "far.webp": 30286,
-   "layers.json": 1855,
-   "mid.webp": 47452,
+   "far.webp": 31514,
+   "layers.json": 1950,
+   "mid.webp": 48246,
    "props.webp": 3558,
-   "thumb.webp": 4340
+   "thumb.webp": 4498
   },
-  "total": 92835
+  "total": 95110
  },
  "gunpowder.classic": {
   "rule": {

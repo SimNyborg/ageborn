@@ -803,6 +803,31 @@ def mid(st, P):
     pt.g(K["glass"], finish="gloss", outline=0.5).lathe([(36 * math.cos(math.pi / 2 * k / 10), 30 * math.sin(math.pi / 2 * k / 10)) for k in range(11)],
                                                        (900, 80, 50), (900, 80, 80), segs=32)
     st.light((900, 46, 60), 5)
+    # (item 15, the identity pass: the Moon outpost) the crew's quarters beside the greenhouse, joined by a pressurised
+    # walkway on low trestles (REVIEW's nit: two smooth hemispheres side by side, the walkway hidden, read as a matched
+    # pair of bubbles) a module of another build: a short white drum with a band and a row of warm portholes under a low
+    # hull cap, its hatch facing the pad, set a walkway's length clear of the greenhouse so the tube shows between them
+    hx_, hy_ = 990.0, 84.0
+    cyl(gh, (hx_, hy_, 40), (hx_, hy_, 58), 20, bevel=1.0, segs=28)
+    pt.g(K["band"], outline=0.3).lathe([(20.1, 0), (20.3, 0), (20.3, 1.6), (20.1, 1.6)], (hx_, hy_, 49.6), (hx_, hy_, 51.2), segs=28)
+    pt.g(K["hull"], outline=0.45).lathe([(19.4 * math.cos(math.pi / 2 * k / 8), 8.5 * math.sin(math.pi / 2 * k / 8)) for k in range(9)],
+                                        (hx_, hy_, 58), (hx_, hy_, 66.5), segs=28)                   # the low cap
+    box(pt.g(K["hull_dk"], outline=0.4), (hx_, hy_, 58.4), (3.0, 3.0, 0.8), p=8, cuts=1)            # a vent on the cap
+    gwn = pt.g(BM_WINDOW, glow=True)
+    for a in (-116.0, -90.0, -64.0):                     # the portholes, warm
+        r_ = math.radians(a)
+        gwn.sphere((hx_ + math.cos(r_) * 19.9, hy_ + math.sin(r_) * 19.9, 54.2), 1.9, cuts=2)
+    ah = math.radians(-140.0)
+    box(pt.g(K["hull_dk"], outline=0.4), (hx_ + math.cos(ah) * 20.2, hy_ + math.sin(ah) * 20.2, 45.2), (3.4, 0.8, 4.4), p=8, cuts=1,
+        rot=(0, 0, -140.0 + 90.0))                                                                   # its hatch, toward the pad
+    gwk2 = pt.g(K["hull_dk"], outline=0.4)
+    gwk2.capsule((936, 84, 47), (972, 84, 47), 3.6, 3.6)                                             # the walkway
+    for wx_ in (950, 962):
+        gwk2.capsule((wx_, 84, 40), (wx_, 84, 43.6), 0.9)
+    gbw = pt.g(K["band"], outline=0.0, highlight=False)
+    for wx_ in (944, 956, 967):                          # its ribs
+        cyl(gbw, (wx_ - 0.6, 84, 47), (wx_ + 0.6, 84, 47), 3.85, bevel=0.1, segs=16)
+    st.light((hx_, 63, 54), 4)
     # 7. the right-hand modules: a hangar (half drum), a short habitat, a lattice mast with a beacon
     # (round 3, REVIEW: a flat white pill) the hangar vault under its regolith too: a mound over it, its door in a framed
     # portal facing the pad, the vault's white end showing
