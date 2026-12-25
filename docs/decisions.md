@@ -4386,3 +4386,55 @@ phone draws about 23-27 MB of them.
   - G3: 48 of 61. G4: 30 pairs.
 - **A test follows the seeded coin.** The summons duel test no longer asks that a Beast Caller's pup still stand at the
   end: that follows the coins.
+
+## MEM: CI's WebKit long-war crashes are not a regression; memory.spec logs WebKit's own processes (WP12 tests; 2026-12-24)
+
+The orchestrator's job: from fbd8bcc on, CI's WebKit lost its page ("Target crashed") in one of memory.spec's long DPR-2
+wars in 4 of 12 runs (each passed on retry), and never on 047fd58 or c42faf0, so it looked like a regression since
+047fd58 (drop 1's F1d tree, SIG-ART's drop-only pose sheets, the portrait cache, item 56's backdrops, the HUD's font
+fit).
+- **Nothing the game holds grew.** 047fd58..fbd8bcc changes no presentation code (ai, content, drop-only sim, gate
+  tools), and every war plays to the same ticks. CI's own WebKit lines are flat over all 15 runs with the 200 MB plan
+  (c42faf0 to 6d6b8b5): peaks 355-391 MB (G7), 347-402 (round 3), 396-435 (review 2), with the same kinds, uploaded
+  bytes (880-1,350 MB a war), GL objects and war lengths. After 047fd58, d2-art made 33 unit sheets smaller (HD -106 MB
+  and 1x -27 MB over the pixel table) and none larger, so the governor fits more HD copies into the same 200 MB (G7 at
+  its peak 12 HD + 1 1x against 9 HD + 4 1x); every backdrop scene still decodes to 7.8-8.3 MB (the polder's props atlas
+  +0.1 MB); the portrait cache holds 2-5 MB in a war (8 MB bound; before it, an unbounded map held as much).
+- **Measured here** (Chromium with Safari's agent, so the provider plans as on WebKit; production builds at DPR 2, 1280
+  x 720; peak / mean over the war, MB, by `__agebornDev.memory()`):
+
+  | war | 047fd58 | fbd8bcc | e3b7a78 |
+  |---|---|---|---|
+  | G7 mirror | 335 / 275 | 342 / 270 | 343 / 280 |
+  | round 3 (every card owned) | 364 / 300 | 340 / 283 | 347 / 289 |
+  | review 2 (Customize first) | 385 / 326 | 382 / 327 | 367 / 314 |
+
+  Planned unit sheets at most 199-220 MB in every run; texture bytes uploaded per war 1,118-1,442 MB, the head lowest.
+- **The crash rate has not changed.** CI's e2e logs from 2026-12-08 to 24 (112 runs, all on runner image 20261129.29.1)
+  lost 26 of 356 long WebKit wars, 7.3%: 22 of 307 (7.2%) with WebKit's unit sheets planned within 320 MB, 4 of 49
+  (8.2%) within 200 MB, although CI-FIX's cut took 70-90 MB off every war's decoded peak. 17 of 97 runs lost a war
+  before the cut (4 of them the same war twice, a failed run), 4 of 15 after it: 4 of 12 is within that (about 15% at
+  that rate), and the two clean runs before it were six wars (about 60% to lose none). Wars are lost at any tick
+  (1,400-14,400) and decoded total (228-478 MB). By war: round 3 15 of 123, review 2 8 of 118, G7 3 of 115.
+- **So no budget change.** A lower WebKit budget would cost iPhones HD copies and add copy changes, and the 320 to 200
+  MB cut showed no effect on CI's rate: the decoded images are a small part of the WPE web process (W0: 2.2 GB at a
+  battle's start, 4.4 GB at its end).
+- **What the hook does not count** (Chromium, the same wars). The renderer grows with the bytes uploaded (G7 +280-320 MB
+  over about 1.1 GB) and V8 and Blink's heaps hold garbage until a major collection (round 3: about 190 MB each before
+  one). Review 2 clicks through the menus, which unlocks audio; G7 and round 3 send no click to their war pages and hold
+  7-15 MB of ArrayBuffers in all. After a forced collection at review 2's end (a heap snapshot of e3b7a78) the page
+  still holds 115 MB of decoded audio (eleven AudioBuffers of 2-29 MB in the audio service's decoded sheets,
+  `services.audio.files.decoded`) and 6,534 detached DOM nodes, mostly Customize's SVG art: Pixi's event pool
+  (`renderer.events.rootBoundary.eventPool`) keeps its freed FederatedPointerEvents with their `nativeEvent`, so the
+  last DOM pointer events, from Home and Customize, keep their event paths, those screens' DOM and through Preact's
+  listeners their vnode trees, until the next pointer events reuse them (in the test, the whole war: it is
+  fast-forwarded without input). Its renderer stays at 1.15-1.18 GB against 0.55-0.59 for G7 and round 3; 047fd58's run
+  shows the same (133 MB of ArrayBuffers, 8,838 nodes, 19 documents after the collection). Neither is a cause of CI's
+  losses (G7 and round 3 hold no audio, and no pointer event reaches their pages); on an iPhone the decoded audio counts
+  against the tab as the images do, and the hook does not see it (a follow-up for the audio package).
+- **memory.spec logs WebKit's processes now.** Its probe looked for "WebKit" in the process name, and Playwright's
+  WebKit on Linux is the WPE build (`WPEWebProcess`, `WPENetworkProce(ss)`), so CI's WebKit [war] lines never carried
+  browser memory. The probe now lists this worker's own browser processes (the browser is the worker's child) with the
+  content process's anonymous resident memory (about what WebKit itself counts as a process's footprint), reads the
+  page's content process after every step, and a lost war's error and every [memory] note give its last and largest
+  size. CI's next runs show whether a lost page dies near one size (a memory limit) or at any size.
