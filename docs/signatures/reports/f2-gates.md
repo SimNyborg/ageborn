@@ -6,6 +6,9 @@ Worktree `S/wt-sig-gates`, branch `f2-gates` (from `f2-lead` 7d3aff8: `main-ipy0
 
 ## Status (newest first)
 
+- 2026-12-25 ~10:00 UTC: cloud round 1 is in (`gates-f2r1-1` to `-5`, measured 3eabfd9): merged into `reports/f2r1`,
+  the table built; summary in `docs/signatures/reports/gates.md` ("Drop 2, F2 cloud round 1"), the reading sent to
+  the lead. The same day drop 1's release run 3 table (79afd5a, with the Full War length ablation).
 - 2026-12-25 ~07:40 UTC: cloud round 1. Merged f2-lead 72c7088 (round 1's numbers, sig2-1ae4952b) as 8fb298a, then
   db310fb (SIG-CONTENT's texts on top: strings and tests only, the same content hashes) as 26cd4d4, at the lead's
   request; the AI-off test now also pins the content's own `sig2Active` true (the raid guard reads it) and passes. Both
