@@ -579,7 +579,8 @@ export const ROOKIE_DISCLOSURE_KEY = 'app.disclosure.rookie';
 /** Picks the opponent for a match (see the module note). */
 export function pickOpponentAt(s: SaveDoc, mode: MatchResultInput['mode'], t: Content, lt: LocalTime, o: OpponentOptions = {}): OpponentSpec {
   const spec = pickOpponentRaw(s, mode, t, lt, o);
-  // Item 55 design-2: a found player carries no disclosure (each one names a labelled AI's rule).
+  // Item 55 design-2: a found player carries no disclosure (each one names a labelled AI's rule). The Rookie line
+  // below never applies to it anyway: Ranked opens only after the onboarding matches that carry it (A8).
   if (mode === 'ladder' && o.online) return spec.disclosures.length > 0 ? { ...spec, disclosures: [] } : spec;
   // A15.3: while the bot gets A6.8's extra mistakes, the VS screen says so. A difficulty the player
   // picked (Skirmish, Quick Battle) never gets them (owner feedback 2026-09-28).
