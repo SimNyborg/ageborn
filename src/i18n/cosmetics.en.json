@@ -115,35 +115,35 @@
         "text": "Future historians will argue about this."
       },
       "mammoth_mood": {
-        "name": "Stone hello",
+        "name": "A friendly wave",
         "text": "My mammoths say hi."
       },
       "back_in_my_age": {
-        "name": "Stone grumble",
+        "name": "When they rush you",
         "text": "Back in my age, we walked everywhere."
       },
       "fire_invention": {
-        "name": "Stone boast",
+        "name": "Proud of old tricks",
         "text": "Fire: still a great invention."
       },
       "clubs_style": {
-        "name": "Stone fashion",
+        "name": "Showing off your army",
         "text": "Clubs never go out of style."
       },
       "wheel": {
-        "name": "Stone warning",
+        "name": "A mock threat",
         "text": "Careful, I just invented the wheel."
       },
       "shiny": {
-        "name": "Bronze compliment",
+        "name": "Admiring their gear",
         "text": "Shiny! Very bronze."
       },
       "moat": {
-        "name": "Medieval boast",
+        "name": "When they build a wall",
         "text": "Nice castle! Mine has a moat."
       },
       "knightly": {
-        "name": "Medieval praise",
+        "name": "A fair duel",
         "text": "A fine joust. My horse agrees."
       },
       "fashionably_late": {
@@ -151,11 +151,11 @@
         "text": "Reinforcements are fashionably late."
       },
       "powder_dry": {
-        "name": "Gunpowder advice",
+        "name": "Before they attack",
         "text": "Keep your powder dry!"
       },
       "full_steam": {
-        "name": "Industrial push",
+        "name": "Picking up speed",
         "text": "Full steam ahead!"
       },
       "tea_break": {
@@ -163,19 +163,19 @@
         "text": "Tea break after this wave?"
       },
       "over_and_out": {
-        "name": "Modern sign-off",
+        "name": "Signing off",
         "text": "Roger that. Over and out."
       },
       "upgrade_complete": {
-        "name": "Future brag",
+        "name": "After an upgrade",
         "text": "Upgrade complete. Feeling futuristic."
       },
       "beep_boop": {
-        "name": "Robot good game",
+        "name": "Robot talk",
         "text": "Beep boop. That means good game."
       },
       "to_the_stars": {
-        "name": "Cosmic send-off",
+        "name": "Heading home",
         "text": "To the stars, and back by dinner!"
       },
       "time_flies": {
