@@ -24,7 +24,7 @@ import { onlineFrame, onlineRank, rankLabel, rankProgress, ranksOn } from '../mo
 import { BannerArt } from '../../components/avatar/ProfileArt';
 import { AiBadge, Pill } from '../../components/Chips';
 import { BackdropLook, LookFlags } from '../../components/cosmeticArt';
-import { formatDec, formatInt, tierNumeral } from '../../components/format';
+import { formatDec, formatInt, tierLabel } from '../../components/format';
 import { CrownIcon, SignalIcon, TrophyIcon } from '../../components/icons';
 import type { RouteOf } from '../../router';
 import { useUi } from '../context';
@@ -311,7 +311,7 @@ export function VsScreen(p: { route: RouteOf<'vs'> }) {
             <AiBadge general />
             <span class="vs__name">{name}</span>
             <span class="vs__row">
-              {general?.scripted ? null : <Pill tone="neutral">{t('ui.vs.tier', { tier: tierNumeral(o.tier) })}</Pill>}
+              {general?.scripted ? null : <Pill tone="neutral">{tierLabel(o.tier, t)}</Pill>}
               {tutorial ? null : (
                 <span class="vs__level" data-testid="vs-ai-level">
                   {t('ui.vs.aiLevel', { n: o.level })}
