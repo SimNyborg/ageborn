@@ -413,6 +413,8 @@ export interface Ctx {
   forms: Map<number, number>;
   /** The Legion's shells at the last testudo pass (A18.17.6; `systems/testudo.ts`), for `formed` / `unformed`; never hashed. */
   shells?: Map<number, { side: Side; key: string }>;
+  /** Primed (signatures drop 3, A18.17.18; `primed.ts`): the primed cards whose cycle the last step-7 pass found ready; never hashed. */
+  primedOn?: Set<number> | undefined;
   /** Lead a troop (queue item 28 prototype): the compiled tuning, or null when the match does not allow leading. */
   lead: LeadRules | null;
 }

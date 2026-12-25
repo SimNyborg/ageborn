@@ -4783,3 +4783,27 @@ PLAN-3 section 6.1 items 1-3; DESIGN B15.5 lists the contracts. Choices where th
   with the hidden summons and the levy) and a live flag; the merge owns `age` and every rescaled number, drop 3 owns
   signatures, formations, its kind fields and the two-row tag audit, and writes its number changes as deltas over the
   merged rows, guarded by a perturbation test; every per-age visual is keyed by item 15's `ArtAge` through a shim.
+
+## Signatures drop 3 (SIM-B3, K3b): the EMP switch and the small kinds (2026-12-25)
+
+PLAN-3 section 6.3, DESIGN A18.17.18. Choices where the design left one (each easy to change; the report lists them
+as questions for the lead):
+- **The switch's events.** `hardlight { on: false, by, untilTick }` each time a pulse moves a trooper's end later (a
+  first switch or an extension); a pulse that would not move it (a second Saboteur in the same tick, a shorter switch
+  inside a longer one) is no switch and emits nothing. `hardlight { on: true }` in the formation pass (step 6) of the
+  first tick ≥ the end, never for a dead trooper.
+- **Off is "not a member"** in the formation pass, exactly as a stunned troop: no shield, no link, no role, no grace
+  (one helper, `shieldDown`, replaces `isStunned` in the pass's three checks).
+- **Order inside a pulse** is per enemy in the pulse's own enemy order: strip, switch, stun.
+- **Primed is timers only** (a stunned card whose cycle is ready stays primed); a card's cycle is the first of its
+  `dive`, `emp` and `timeStop`; a diver also waits for its side's lockout (`diveLockTick` read as the tick the lockout
+  ends, to confirm with SIM-A3). The event is emitted at the end of step 7, after every cycle has fired, so a cycle
+  that comes back and fires on the same tick (a foe still close) emits nothing. The observation reads the list the
+  last pass wrote (`ctx.primedOn`, presentation state, never hashed), so it says exactly what the last event said; a
+  card that dies leaves the list without an event.
+- **The volley row runs along the shooter's side's forward direction** (not shooter-to-aim), is kept on the lane, and
+  a shot at the base lands on the base (no offset).
+- **The splash stagger copies the shot's own knockback** (0 for the Assault Gun) through the built `shovePush`, so a
+  future splash shover with knockback would push its primary no further than the shooter's reach.
+- **A pulse with statuses stuns nobody** whatever its freeze values (the schema requires both 0: CONTENT-3).
+- **Heal tags match any one tag** of the list.
