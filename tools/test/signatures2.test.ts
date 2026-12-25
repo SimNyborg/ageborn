@@ -80,10 +80,11 @@ describe("drop 2's roles and kind-off variants", () => {
 });
 
 describe("drop 2's proxies (A18.17.17 G5)", () => {
-  it('adds three proxies to drop 2 and keeps drop 1 as it was', () => {
+  it('adds four proxies to drop 2 and keeps drop 1 as it was', () => {
     expect(SIGNATURE_PROXIES[1]).toHaveLength(9);
     expect(signatureProxies(1)).toEqual(SIGNATURE_PROXIES[1]);
-    expect(signatureProxies(2)).toEqual([...(SIGNATURE_PROXIES[1] ?? []), 'tunnel_rush', 'line_ball', 'focus_wall']);
+    // item 8 section 5 (2026-12-25): the tunnel stack joins the drop-2 proxies
+    expect(signatureProxies(2)).toEqual([...(SIGNATURE_PROXIES[1] ?? []), 'tunnel_rush', 'line_ball', 'focus_wall', 'tunnel_stack']);
   });
 
   it('builds each plan from the content fields and falls back to the baseline without them', () => {
