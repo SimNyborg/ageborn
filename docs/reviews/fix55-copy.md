@@ -86,3 +86,44 @@ Reviewer: REV55-COPY. Each section reviews one READY FOR REVIEW commit; the newe
 - The power descriptions keep their old images under the new names ("Vacuum": "A small black hole...",
   "Sunburn": "A solar flare...", "Welcome Mat": "...a void blast"). These read as the joke name over a plain rule,
   which works. Just confirm that it is meant.
+
+## fix55-copy round 2: PASS (merge-ready cbfd387a59eab35c83ff6b42714605a71f848389)
+
+### How I checked
+
+- Commit `cbfd387a59eab35c83ff6b42714605a71f848389` (branch head `1ac63e69` adds only the report). Base
+  `origin/main-ipy06f` at `b02b03f6`, which the commit already contains, so the trial merge is a no-op with no
+  conflict.
+- Since round 1: `01a47d5e` (FIX 1), `206fdfce` (the rookie nit and its lint row), `82a32853` (three renames from
+  the web check), `e3836ebf` (report captures) and the merge of the base. Read every changed string.
+- `npm run typecheck` and `npm run lint` clean. Whole vitest suite: 530 files passed, 1 skipped; 10,786 tests
+  passed, 3 skipped.
+- Simulation: still no file under `src/sim` changed, `SIM_VERSION` `10.0.0`, the goldens unchanged. The same 36
+  seeded matches (seeds 11, 22 and 33; four General pairs; live and drops 1 and 2) give the same final hash as
+  the base, 36 of 36.
+- Playwright on the dev gallery at 844x390: all 40 quotes scrolled through, and the flags tab with the renamed
+  flag. The builder's retaken VS and quote captures cover 1280x720.
+
+### What holds
+
+- FIX 1 is done. The fourteen age quotes are now named by the moment they are for ("A friendly wave", "When they
+  rush you", "When they build a wall", "Before they attack", "Signing off", "Heading home"). As a set of 40, no
+  two names are alike, no name starts with an age word, and each sits on one line under its bubble at 844 px
+  (`docs/reviews/fix55-copy/r2-quotes-moments-844.jpg`). Read beside its line, each name says when to use it.
+- FIX 2 is done. The report has a table with one search for every new name. The three that were taken in games
+  are renamed: Sunburn is now Sunny Spell (it was a Plants vs. Zombies Heroes card), Planet Ring is now Lap
+  Marker (a Dreamcast game, and the new name fits the Ring Road arena it belongs to), and Green Dragon is now
+  Spadetail (a WoW banner). Spadetail names the barb on the flag's tail
+  (`r2-flags-spadetail-844.jpg`). The "kept" verdicts are reasoned: common phrases, and hits that are small
+  games or a different kind of item.
+- The rookie line now says "your Ranked and Ladder opponents", and the key is in the `SHOWN_FOR_RANKED` lint.
+- The answers to the other nits are sound.
+- Everything that held in round 1 still holds.
+
+### Nits (not blocking)
+
+- The report's "one thing I noticed" says "Chief Flintfoot" may meet "Mossa Flintfist". "Mossa Flintfist" is
+  only in the screen fixtures (`src/ui/screens/fixtures/matches.ts`). No Commander list in `src/content/names.ts`
+  has "Flintfist", so the real game cannot pair them. No change is needed.
+- For the orchestrator: the DESIGN tables (A5.7 names, A6.1 player names, A7.3 epithets, the honesty line) still
+  use the old names. The builder has routed them in the report.
