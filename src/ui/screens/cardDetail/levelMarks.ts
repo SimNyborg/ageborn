@@ -11,7 +11,7 @@ import type { AgeId } from '@/contracts';
 export const levelMarksUi = signal(false);
 
 /** The ages whose troops wear marks (as the visuals' kit list, `MARKS_AGES`; a test holds the two together). */
-export const MARKED_AGES: readonly AgeId[] = ['stone', 'bronze', 'medieval', 'gunpowder'];
+export const MARKED_AGES: readonly AgeId[] = ['stone', 'bronze', 'medieval', 'gunpowder', 'industrial'];
 
 /** The level whose first tap names a mark, by the level before it: L3 -> L4, L9 -> L10. */
 const NAMED: Readonly<Record<number, 'lv4' | 'lv10'>> = { 3: 'lv4', 9: 'lv10' };

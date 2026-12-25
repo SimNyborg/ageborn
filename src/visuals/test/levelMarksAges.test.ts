@@ -67,6 +67,30 @@ const AGES: AgeRow[] = [
     crestMin: 14,
     motionMin: 18,
   },
+  {
+    age: 'industrial',
+    pieces: ['cog', 'goggles', 'lanyard', 'medal', 'scarf'],
+    tiers: { 4: ['medal'], 7: ['goggles', 'cog'], 10: ['scarf', 'lanyard'] },
+    // goggles or spectacles already: the cog; a machine: the cog as its finial; a streaming scarf already: the lanyard
+    second: [
+      ['harpoon_gunner', 7, 'cog'],
+      ['sapper', 7, 'cog'],
+      ['dispatch_rider', 7, 'cog'],
+      ['steam_driller', 7, 'cog'],
+      ['spark_scientist', 7, 'cog'],
+      ['clockwork_tinker', 7, 'cog'],
+      ['land_dreadnought', 7, 'cog'],
+      ['armoured_car', 7, 'cog'],
+      ['armoured_train', 7, 'cog'],
+      ['steam_golem', 7, 'cog'],
+      ['steam_tractor', 7, 'cog'],
+      ['carbineer', 10, 'lanyard'],
+      ['sapper', 10, 'lanyard'],
+      ['dispatch_rider', 10, 'lanyard'],
+    ],
+    crestMin: 14,
+    motionMin: 18,
+  },
 ];
 
 // read at test time (never bundled into the game)

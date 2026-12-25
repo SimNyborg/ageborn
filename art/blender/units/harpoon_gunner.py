@@ -232,6 +232,7 @@ def build(rig):
     H.pin_head(rig, (1.25, 53.43), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _jacket_detail(rig):
@@ -247,6 +248,16 @@ def _jacket_detail(rig):
     IW.panel(rig, "hips", hface, [(-6.4, 18.2), (-1.0, 18.0), (-1.2, 15.8), (-6.2, 16.0)], team=True)
     IW.rivets(rig, "hips", hface, [(-3.7, 16.6)], r=0.85, fill=I.BRASS_LT)
     IW.folds(rig, "hips", hface, [[(-10.8, 14.0), (-4.0, 13.6), (4.0, 13.6), (10.6, 14.0)]], w=1.5, team=True)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Industrial vocabulary): the medal at
+    the near shoulder, where the rope coil and the harpoon gun leave the jacket open; he already wears big brass
+    goggles, so his crest is the age's cog on the watch cap; the ace's scarf knotted at the near side of the collar,
+    so its ends stream back over his shoulder."""
+    rig.mark_spot_at("token", "arm_r", -6.0, 39.0, 9.0, 4, "medal", team=True)
+    rig.mark_spot("crest", "head", (0.0, -2.0, 70.0), 14.0, 7, "cog")
+    rig.mark_spot_at("motion", "arm_r", -3.0, 38.0, 18.0, 10, "scarf", team=True, turn=-50, surface=False)
 
 
 def _damage_spots(rig):

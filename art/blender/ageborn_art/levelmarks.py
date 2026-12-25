@@ -20,9 +20,9 @@ LAYERS = ("front", "behind")
 # the spot's size), named for what they are: Stone's clay, ivory and hide, Bronze's olive, palm and wool.
 KIT_PIECES = {
     4: ("stripes", "stripes_long", "dots", "wreath", "wreath_long", "sprig", "favour", "favour_long",
-        "gorget", "belt_plate"),
-    7: ("crescent", "pins", "cap", "palm", "palm_bronze", "crest", "hackle", "anchor"),
-    10: ("tassel", "ribbons", "mantling", "sash", "aiguillette"),
+        "gorget", "belt_plate", "medal"),
+    7: ("crescent", "pins", "cap", "palm", "palm_bronze", "crest", "hackle", "anchor", "goggles", "cog"),
+    10: ("tassel", "ribbons", "mantling", "sash", "aiguillette", "scarf", "lanyard"),
 }
 # the grammar's floors (design 2.5): a token 5-8 lu (a beast's or a Legendary's up to 14), a crest at least 10 lu
 # (a cap on an antler tine is one of several: at least 5), a moving piece at least 12 lu

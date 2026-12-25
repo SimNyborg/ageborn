@@ -19,6 +19,11 @@
       "lv4": "a gilt gorget at the throat",
       "lv7": "a white hackle on the hat",
       "lv10": "an officer's sash with gold tassels"
+    },
+    "industrial": {
+      "lv4": "a long-service medal",
+      "lv7": "brass-rimmed goggles on the cap",
+      "lv10": "an ace's silk scarf"
     }
   }
 }

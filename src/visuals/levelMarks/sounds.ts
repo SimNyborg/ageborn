@@ -31,6 +31,7 @@ export const MARK_ASSETS: readonly MarkAsset[] = [
   { id: 'marks.bronze', kind: 'visual', use: 'the Bronze kit (olive wreath, victor\'s palm, victor\'s ribbons) and its spots', placeholder: false },
   { id: 'marks.medieval', kind: 'visual', use: 'the Medieval kit (a favour, a tournament crest, heraldic mantling) and its spots', placeholder: false },
   { id: 'marks.gunpowder', kind: 'visual', use: 'the Gunpowder kit (a gilt gorget, a white hackle, an officer\'s sash) and its spots', placeholder: false },
+  { id: 'marks.industrial', kind: 'visual', use: 'the Industrial kit (a long-service medal, brass-rimmed goggles, an ace\'s silk scarf) and its spots', placeholder: false },
 ];
 
 /** The sound id to play for a mark asset: its stand-in while it is a placeholder. */

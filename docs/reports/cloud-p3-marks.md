@@ -397,6 +397,76 @@ sheet, `picket_rider` on the Cuirassier's) unmarked while the Commons whose shee
 All 20 troops at L1, L4, L7 and L10, both teams, idle, for each of the three colour presets, at 1x (`-1x-`) and at
 DPR 2 (`-dpr2-`) density; `-a` is the ten infantry and support troops, `-b` the rest.
 
+## Industrial round
+
+Merged origin/main-ipy06f at f40ed382 first (drop 3's G3a gate and drop 2's F2 round 2; none of it touches the marks).
+Drop 2's Industrial cards are built on their current silhouettes, as the GO asks. No tricks, no sim, content or gate
+change; everything stays behind `LEVEL_MARKS_LIVE = false` (`?dev=1&marks=1` shows it).
+
+### The kit (`art/blender/marks/kit_industrial.py`, `public/art/marks/industrial.kit*`)
+
+The age honours its fighters the way the works and the flying corps honour their own, as design 2.5's table names
+them:
+
+- L4, a long-service medal: a bronze disc with a raised rim and the age's cream cog in relief, on a short ribbon
+  striped green, cream, green, under a brass pin bar. On a machine the same medal is a plate, larger.
+- L7, brass-rimmed goggles on the cap: two big round smoky lenses in thick brass rims with a white glint, a leather
+  strap behind, pushed up to sit on the cap. Second form, the age's cog: the cream cog in a brass rim on a short brass
+  stem. It is design 2.5's machine finial, and the crest of every troop that already wears goggles or spectacles
+  (the Harpoon Gunner, the Sapper, the Dispatch Rider, the Steam Driller, the Spark Scientist, the Clockwork Tinker),
+  so a mark never repeats what the troop already wears. Eleven of the twenty wear the cog, nine the goggles.
+- L10, an ace's silk scarf: a long bottle-green silk scarf with cream spots, knotted at the collar, hanging back over
+  the shoulder, a cream band and a cream fringe at its end, in three spring segments. Second form, a foreman's brass
+  whistle on a plaited dark lanyard, for the three troops that already stream a scarf or neckerchief (the Carbineer,
+  the Sapper, the Dispatch Rider).
+
+Review of my own first pass at game scale, fixed before this push:
+
+- The table's ace's scarf is white, and my first scarf was ivory. On the contact sheet it vanished into the cream
+  shirts and rolled sleeves that much of the age wears, and read as a bandage. It is now bottle green with cream
+  spots, darker than every team tone in all three presets. If the reviewer wants the white scarf of the table, the cost is
+  that it is not seen on the Riveter, the Bomb Bowler or the Steam Driller.
+- The scarf first stuck straight out behind the shoulder like a stick. It is now wider and hangs down and back.
+- The first medal was a dot at DPR 2. Its disc is larger and its ribbon shorter, and the token size went from 8 lu
+  to 9 lu.
+- The cog floated well above the Armoured Train's turret and the Steam Tractor's canopy: both rigs are modelled small
+  and scaled up, and I had given post-scale coordinates. Both now stand on their roofs.
+
+### Placement and one departure from the table
+
+The neck is hidden behind the chin in every Industrial body's idle and walk, as it was in Gunpowder. So the scarf is
+knotted at the near side of the collar, where the collar shows over the near shoulder, and the medal is pinned at the
+near breast by the shoulder, just below it. The machines carry the medal as a plate on the hull or boiler, the cog
+on the turret, casemate, canopy or head, and the scarf on their visible crewman (the Land Dreadnought's rear gunner,
+the Armoured Car's commander, the Armoured Train's roof gunner, the Steam Tractor's driver) or, for the Steam Golem,
+round its neck behind the head. Each unit's `_mark_spots` has a docstring with its reasons.
+
+| Mark | Seen in >= 70% of idle + walk frames |
+|---|---|
+| Tokens | 18 at 100%, the Bomb Bowler and the Harpoon Gunner 86% |
+| Crests | 20 of 20 at 100% |
+| Scarves and lanyards | 20 of 20 at 100% |
+
+The bundle `public/art/marks/industrial.json` is 103 KB; the kit page is 256 x 184 px HD.
+
+### Runtime and copy
+
+`MARKS_AGES` and `MARKED_AGES` include `industrial`; `marks.en.json` names the three marks ("a long-service medal",
+"brass-rimmed goggles on the cap", "an ace's silk scarf"); `sounds.ts` lists `marks.industrial` as a finished
+visual asset; `levelmarks.KIT_PIECES` knows the five new pieces. No runtime code changed. All five marked ages now
+have their kit, so `levelMarks.test.ts`'s "an age without its kit names nothing" case moved to Modern.
+
+### Tests
+
+`levelMarksAges.test.ts` gains the Industrial row: the five pieces, the tiers' forms, the fourteen second forms,
+crest at least 14 lu, moving piece at least 18 lu, the visibility floor for every crest, token and moving piece, and
+the age's levy (`volunteer`, on the Riveter's sheet) unmarked while the Riveter is marked.
+
+### Contact sheets (`docs/reports/img/p3-marks/industrial-sheet-*.webp`)
+
+All 20 troops at L1, L4, L7 and L10, both teams, idle, for each of the three colour presets, at 1x (`-1x-`) and at
+DPR 2 (`-dpr2-`) density; `-a` is ten infantry, `-b` the support troops and the machines.
+
 ## Not done
 
 - The real level-up sound (AUDIO's next batch; a tagged stand-in plays meanwhile).
@@ -415,11 +485,10 @@ DPR 2 (`-dpr2-`) density; `-a` is the ten infantry and support troops, `-b` the 
 
 - Phases done: phase 1 (the pipeline, the Stone kit on all 20 troops, the runtime, the over-head lift, the moment's
   look beats, the Before paying line, Home's island, the contact sheet, the measurements, rounds 1 to 3: PASS), and
-  the Bronze, Medieval and Gunpowder rounds of the marks GO (each age's kit, its marks on all 20 of its troops, the
-  tests, the contact sheets).
+  the Bronze, Medieval, Gunpowder and Industrial rounds of the marks GO (each age's kit, its marks on all 20 of its
+  troops, the tests, the contact sheets).
 - Last pushed commit: see below.
 - Behind the switch: everything visible (`LEVEL_MARKS_LIVE = false`; `?dev=1&marks=1` turns it on).
-- What remains: the Industrial marks (one round), the real level-up sound (AUDIO), phase
-  2's tricks, and the owner's look.
+- What remains: the real level-up sound (AUDIO), phase 2's tricks, and the owner's look.
 
-Last pushed commit: 88131c56 (the Gunpowder round), plus this line.
+Last pushed commit: see the push of the Industrial round (the commit that adds this line).
