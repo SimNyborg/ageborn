@@ -123,64 +123,141 @@ def ground_scene(st, arena):
 
 
 def decor_tar_pits(st, G, rnd, xa, xb):
-    x = xa + 80
+    """(job 6, REVIEW: dark ovals with pale raised rims in a row read as manhole covers at phone 1x, and cartoon dog bones
+    lay between them) tar seeps as a tar pit has them: flat glossy black pools sunk into the soil, of their own sizes and
+    shapes (lobed where two run together), an oily stain soaking the soil round each, no rim; a few slow bubbles; the
+    bones of what the tar caught: a great tusk rising out of the largest pool, long bones half sunk. Its own
+    random stream for the pools and bones."""
+    q = random.Random(5100)
+    zf = -4.75                                           # just over the front soil's top
     pools = []
+    x = xa + q.uniform(60, 200)
     while x < xb - 60:
-        sy = rnd.uniform(70, 190)
-        rx = rnd.uniform(40, 80) * (0.8 + (sy - 60) / 200)
+        sy = q.uniform(80, 210)
+        rx = q.uniform(26, 84) * (0.8 + (sy - 60) / 240)
         pools.append((x, sy, rx))
-        x += rx * 2 + rnd.uniform(80, 240)
-    rim, tar, sheen = Geo(), Geo(), Geo()
-    for px, sy, rx in pools:
+        x += rx * 2 + q.uniform(150, 460)
+    stain, tar, sheen, edge = Geo(), Geo(), Geo(), Geo()
+    for i, (px, sy, rx) in enumerate(pools):
         y = dpt(sy)
-        rz = rx * 0.9
-        rock(rim, (px, y, -8), (rx * 1.18, rz * 1.18, 9), seed=int(px), jag=0.12, p=2.4, cuts=3)
-        tar.blob((px, y, -0.6), (rx, rz, 1.2), p=2.2, cuts=3)
-        sheen.blob((px - rx * 0.3, y + rz * 0.35, 1.0), (rx * 0.42, rz * 0.16, 0.3), p=2.0, cuts=2)
-        sheen.blob((px + rx * 0.3, y + rz * 0.2, 1.0), (rx * 0.08, rz * 0.08, 0.3), p=2.0, cuts=2)
-        for b in range(rnd.randint(1, 3)):
-            br = rnd.uniform(2, 5)
-            tar.sphere((px + rnd.uniform(-0.5, 0.5) * rx, y + rnd.uniform(-0.4, 0.3) * rz, 0.6), br, cuts=2)
-    st.part(rim, lt(G["face"], 0.06), outline=0.5)
-    st.part(tar, 0x2A2224, outline=0.6, finish="gloss")
-    st.part(sheen, 0xE8DCC8, outline=0.0, highlight=False)
-    # shaded bones
+        for k in range(q.randint(1, 3)):                 # a pool, or two or three run together
+            ox = q.uniform(-0.7, 0.7) * rx if k else 0.0
+            oy = q.uniform(-6, 6) if k else 0.0
+            s_ = rx * (1.0 if k == 0 else q.uniform(0.4, 0.7))
+            rock(stain, (px + ox, y + oy, zf), (s_ * 1.3, s_ * 0.8 * 1.3, 0.2), seed=i * 10 + k, jag=0.26, p=2.0, cuts=3)
+            rock(edge, (px + ox, y + oy, zf + 0.08), (s_ * 1.06, s_ * 0.8 * 1.08, 0.2), seed=i * 10 + k + 5, jag=0.2, p=2.0, cuts=3)
+            rock(tar, (px + ox, y + oy, zf + 0.15), (s_, s_ * 0.8, 0.2), seed=i * 10 + k + 5, jag=0.2, p=2.0, cuts=3)
+        sheen.blob((px - rx * 0.3, y + rx * 0.3, zf + 0.3), (rx * 0.2, rx * 0.05, 0.1), p=2.0, cuts=2)
+        for b in range(q.randint(0, 2)):                 # a slow bubble
+            br = q.uniform(2.2, 4.0)
+            tar.blob((px + q.uniform(-0.4, 0.4) * rx, y + q.uniform(-4, 4), zf + 0.3), (br, br * 0.8, br * 0.55), p=2.0, cuts=2)
+    # (the in-game captures: at phone 1x the seeps all lay under the frame's foot and the arena read as plain mud) smaller
+    # seeps of their own sizes close under the lane's edge, where the phone sees the soil, one or two run together
+    rs = random.Random(5102)
+    x = xa + rs.uniform(30, 160)
+    while x < xb - 30:
+        sy = rs.uniform(42, 64)
+        rx = rs.uniform(12, 30)
+        y = dpt(sy)
+        for k in range(rs.randint(1, 2)):
+            ox = rs.uniform(-0.8, 0.8) * rx if k else 0.0
+            s_ = rx * (1.0 if k == 0 else rs.uniform(0.45, 0.7))
+            rock(stain, (x + ox, y, zf), (s_ * 1.35, s_ * 0.8 * 1.35, 0.2), seed=900 + int(x) % 97 + k, jag=0.28, p=2.0, cuts=3)
+            rock(edge, (x + ox, y, zf + 0.08), (s_ * 1.07, s_ * 0.8 * 1.09, 0.2), seed=950 + int(x) % 97 + k, jag=0.22, p=2.0, cuts=3)
+            rock(tar, (x + ox, y, zf + 0.15), (s_, s_ * 0.8, 0.2), seed=950 + int(x) % 97 + k, jag=0.22, p=2.0, cuts=3)
+        sheen.blob((x - rx * 0.25, y + rx * 0.25, zf + 0.3), (rx * 0.18, rx * 0.05, 0.1), p=2.0, cuts=2)
+        x += rx * 2 + rs.uniform(170, 420)
+    # (REVIEW round 1: the tar mid-grey against the mud, grey puddles or slate) the tar the ground's darkest value, a
+    # near-black warm brown, with a thin bright oily edge where it meets the mud and a tight glossy highlight
+    st.part(stain, dk(G["face"], 0.22), outline=0.0, highlight=False)
+    st.part(edge, 0xA8967E, outline=0.0, highlight=False)
+    st.part(tar, 0x0E0A08, outline=0.25, finish="gloss", highlight=False)
+    st.part(sheen, 0xE6DED0, outline=0.0, highlight=False)
     gb = Geo()
-    for i in range(8):
-        bx = xa + 120 + i * (xb - xa) / 8 + rnd.uniform(0, 80)
-        by = dpt(rnd.uniform(60, 220))
-        a = rnd.uniform(-0.5, 0.5)
-        dx, dy = math.cos(a) * 18, math.sin(a) * 18
-        gb.capsule((bx - dx, by - dy, -2), (bx + dx, by + dy, -2), 3.2)
-        for e in (-1, 1):
-            gb.sphere((bx + e * dx, by + e * dy + 3.6, -1.6), 4.4, cuts=2)
-            gb.sphere((bx + e * dx, by + e * dy - 3.6, -1.6), 4.4, cuts=2)
-    st.part(gb, 0xE8DCC4, outline=0.6)
+    big = max(pools, key=lambda p_: p_[2])
+    bx, by, br_ = big[0], dpt(big[1]), big[2]
+    # (REVIEW round 1: the rib cage read as a fishbone icon; round 2: the small skull dome with its socket and thin
+    # tusk read as a tadpole at 1x) no skull: one great tusk tells it, a heavy ivory curve rising steeply out of the
+    # largest seep's tar and curling over, its foot still coated black where it leaves the tar, a glossy tar collar
+    # round it; the long bones half sunk in the soil
+    gtar_, gcol = Geo(), Geo()
+    tx, ty, tz = bx + br_ * 0.06, by - 3.0, zf + 0.1    # (l8 at 1:1: clear of the sheen's streak, which ran into its foot)
+    rk = lambda k_: 3.3 - 2.6 * k_ / 9                   # noqa: E731  the taper, heavy at the foot, a point at the tip
+    prev = (tx, ty, tz)
+    for k in range(1, 10):                               # rising at 72 degrees, turning over by 122 degrees
+        th = math.radians(72 - 122 * (k - 0.5) / 9)
+        nxt = (prev[0] + math.cos(th) * 5.0, prev[1] - 0.25, prev[2] + math.sin(th) * 5.0)
+        (gtar_ if k <= 2 else gb).capsule(prev, nxt, rk(k - 1), rk(k))
+        prev = nxt
+    gcol.blob((tx + 0.6, ty, zf + 0.25), (6.4, 4.8, 1.1), p=2.0, cuts=2)  # the tar collar where the tusk leaves it
+    st.part(gcol, 0x0E0A08, outline=0.25, finish="gloss", highlight=False)
+    st.part(gtar_, 0x30261E, outline=0.4, finish="gloss")
+    for k in range(4):                                   # long bones, half sunk
+        lx = xa + q.uniform(0.1, 0.9) * (xb - xa)
+        ly = dpt(q.uniform(70, 220))
+        a = q.uniform(-0.6, 0.6)
+        L = q.uniform(14, 24)
+        gb.capsule((lx, ly, zf + 0.6), (lx + math.cos(a) * L, ly + math.sin(a) * L * 0.5, zf + 0.9), 2.2, 1.8)
+    st.part(gb, 0xD8CCB2, outline=0.45)
     soil_rocks(st, G, rnd, xa, xb, 50)
 
 
-def soil_rocks(st, G, rnd, xa, xb, n, color=None):
+def soil_rocks(st, G, rnd, xa, xb, n, color=None, stakes=None):
     g = Geo()
     for i in range(n):
         x = rnd.uniform(xa, xb)
         sy = rnd.uniform(44, 240)
         s = rnd.uniform(2, 6) * (1 + (sy - 30) / 180)
+        # (REVIEW's nit on iron_front: a stone just behind a stake showed on its top, a mushroom) `stakes` (base x, top x,
+        # height, at screen y 130): a stone that would show on a stake is moved clear of it, the stream unchanged
+        for (bx_, tx_, h_) in (stakes or ()):
+            if 100 < sy < 134:
+                u = max(0.0, min(1.0, (130 - sy - 5) / h_))
+                sx_ = bx_ + (tx_ - bx_) * u
+                if abs(x - sx_) < s * 1.4 + 2:
+                    x = sx_ + math.copysign(s * 1.4 + 4, x - sx_)
         rock(g, (x, dpt(sy), s * 0.3 - 6), (s * 1.3, s * 1.1, s * 0.9), seed=i + 300, jag=0.2, p=2.4, cuts=2)
     st.part(g, color if color is not None else mixc(G["top"], G["face"], 0.4), outline=0.5)
 
 
 def decor_frostfang(st, G, rnd, xa, xb):
-    g = Geo()
-    for i in range(16):
-        x = xa + i * 120 + rnd.uniform(-30, 30)
-        rock(g, (x, dpt(rnd.uniform(60, 200)), -6), (rnd.uniform(40, 80), 40, 10), seed=i, jag=0.08, p=2.2, cuts=3)
-    st.part(g, 0xF2F6FA, outline=0.3)
-    g = Geo()
-    for i in range(12):
-        x = xa + i * 150 + rnd.uniform(-30, 30)
-        y = dpt(rnd.uniform(60, 200))
-        g.capsule((x, y, 0.5), (x + 20, y - 30, 0.5), 1.2).capsule((x + 20, y - 30, 0.5), (x + 8, y - 60, 0.5), 1.0)
-    st.part(g, 0x9AAAB8, outline=0.0, highlight=False)
+    """(job 6, REVIEW: a row of rounded white lozenges and chevron cracks) the frozen bank: snowdrifts of their own sizes
+    in loose groups, each wind-shaped with a long soft tail to the lee, on the blue-grey ice; long cracks wandering across
+    the ice with short branches; rocks. Its own random stream for the drifts and cracks."""
+    q = random.Random(5200)
+    zf = -4.75
+    gs, gs2 = Geo(), Geo()
+    x = xa + q.uniform(30, 160)
+    while x < xb:
+        for k in range(q.randint(1, 3)):
+            dx = q.uniform(-70, 70) if k else 0.0
+            sy = q.uniform(60, 215)
+            w = q.uniform(22, 86) * (0.8 + (sy - 60) / 300)
+            rock(gs, (x + dx, dpt(sy), zf + 0.3), (w, w * 0.16 + 3, 0.6), seed=int(x + dx), jag=0.24, p=2.0, cuts=3)
+            rock(gs2, (x + dx + w * 0.8, dpt(sy + 1.5), zf + 0.2), (w * 0.9, w * 0.1 + 2, 0.4), seed=int(x + dx) + 7, jag=0.3, p=2.0, cuts=3)
+        x += q.uniform(190, 480)
+    st.part(gs, 0xF2F6FA, outline=0.25)
+    st.part(gs2, 0xDDE6EE, outline=0.0, highlight=False)
+    g, gp = Geo(), Geo()
+    for i in range(6):                                   # the cracks: long, wandering, with short branches
+        x = xa + (i + q.uniform(0.1, 0.9)) * (xb - xa) / 6
+        sy = q.uniform(70, 200)
+        n = q.randint(7, 12)
+        prev = (x, dpt(sy), zf + 0.35)
+        for k in range(n):
+            x += q.uniform(9, 18)
+            sy += q.uniform(-7, 7)
+            nxt = (x, dpt(sy), zf + 0.35)
+            gp.capsule(prev, nxt, 1.5 * (1.0 - 0.5 * k / n), 1.5 * (1.0 - 0.5 * (k + 1) / n))
+            g.capsule((prev[0], prev[1], prev[2] + 0.25), (nxt[0], nxt[1], nxt[2] + 0.25), 0.32 * (1.0 - 0.5 * k / n), 0.32 * (1.0 - 0.5 * (k + 1) / n))
+            if q.random() < 0.18:                        # a short branch
+                bx_ = (x + q.uniform(6, 14), dpt(sy + q.uniform(-10, 10)), zf + 0.35)
+                gp.capsule(nxt, bx_, 0.9, 0.4)
+                g.capsule((nxt[0], nxt[1], nxt[2] + 0.25), (bx_[0], bx_[1], bx_[2] + 0.25), 0.22, 0.1)
+            prev = nxt
+    # (REVIEW round 1: thin dark branching lines read as twigs lying on the ice) pale fracture lines, a thin dark core
+    st.part(gp, 0xEEF3F8, outline=0.0, highlight=False)
+    st.part(g, 0x6E7E92, outline=0.0, highlight=False)
     soil_rocks(st, G, rnd, xa, xb, 30, 0x8C98A6)
 
 
@@ -256,39 +333,185 @@ def decor_powder_bay(st, G, rnd, xa, xb):
 
 
 def decor_iron_front(st, G, rnd, xa, xb):
-    g, g2 = Geo(), Geo()
-    for i in range(8):
-        x = xa + 120 + i * 210 + rnd.uniform(-40, 40)
-        y = dpt(rnd.uniform(60, 160))
-        rock(g, (x, y, -8), (62, 50, 10), seed=i, jag=0.1, p=2.4, cuts=3)
-        g2.blob((x, y, -1), (44, 34, 1.5), p=2.2, cuts=3)
-    st.part(g, dk(G["face"], 0.1), outline=0.5)
-    st.part(g2, dk(G["face"], 0.4), outline=0.4, highlight=False)
-    g = Geo()
-    for i in range(30):
-        x = xa + i * 60
-        g.capsule((x, dpt(130), 0), (x, dpt(130), 18), 1.4)
-    for i in range(29):
-        x = xa + i * 60
-        for k in range(6):
-            a, b = k / 6, (k + 1) / 6
-            g.capsule((x + 60 * a, dpt(130), 12 + 3 * math.sin(a * 12)), (x + 60 * b, dpt(130), 12 + 3 * math.sin(b * 12)), 0.6)
+    """(job 6, REVIEW: shell craters as raised oval rims at even steps, and a fence with a post every 60 lu) the front's
+    churned ground: shell holes of their own sizes at uneven spacing, each a dark wet floor sunk into the mud with a
+    broken ring of thrown-up clods (no continuous rim); a duckboard track across the mud; the wire on stakes at uneven
+    spacing, some leaning, one snapped, the wire sagging between them and broken in places. Its own random stream."""
+    q = random.Random(5300)
+    zf = -4.75
+    # (REVIEW round 1: flat dark lenses with one pale streak read as slots or drains; round 2: a ring of 16 grey rounded
+    # clods hid the hole and read as a heap of stones) a shell hole that shows as a hole: the far inner wall facing us,
+    # lit; the floor dark below it; the near inner wall in shade under the near rim; the water low in the floor. The
+    # thrown earth a broken raised rim in the mud's own colour, wide low banks with gaps, a lit band only on the far
+    # rim; a few loose clods outside it. Opened up deeper than the lane's foreshortening so the inside has room to show.
+    # The hole's shape and the rim come from their own stream; the shared one keeps its count, so the duckboard and the
+    # wire below stay where round 2 put them.
+    qh = random.Random(5302)
+    gin, gwall, gfl, gsh, gw_, grim_f, grim_n, gc = Geo(), Geo(), Geo(), Geo(), Geo(), Geo(), Geo(), Geo()
+    x = xa + q.uniform(60, 220)
+    while x < xb - 40:
+        sy = q.uniform(70, 200)
+        r = q.uniform(18, 62) * (0.8 + (sy - 60) / 260)
+        for _ in range(32):
+            q.uniform(0, 1)
+        for _ in range(3 * q.randint(5, 9)):
+            q.uniform(0, 1)
+        y = dpt(sy)
+        A, B = r * 0.9, r * 0.86                         # the hole's half width and half depth on the ground
+        s0 = int(x)
+        # (l8 at 1:1: the inside one dark puddle, the far wall a shade off the mud) the hole dark all over, the far
+        # wall a lit band across its top, the floor darkest, the water a lighter grey taking the sky
+        rock(gin, (x, y, zf + 0.02), (A, B, 0.2), seed=s0, jag=0.14, p=2.0, cuts=3)                        # the hole
+        rock(gwall, (x, y + B * 0.42, zf + 0.04), (A * 0.88, B * 0.5, 0.2), seed=s0 + 3, jag=0.12, p=2.0, cuts=3)  # the far wall
+        rock(gfl, (x + A * 0.04, y - B * 0.26, zf + 0.06), (A * 0.7, B * 0.42, 0.2), seed=s0 + 1, jag=0.16, p=2.0, cuts=3)
+        gsh.blob((x, y - B * 0.72, zf + 0.1), (A * 0.8, B * 0.2, 0.12), p=2.0, cuts=2)   # the near wall's shade
+        rock(gw_, (x + A * 0.08, y - B * 0.3, zf + 0.14), (A * 0.4, B * 0.16, 0.1), seed=s0 + 2, jag=0.12, p=2.0, cuts=2)
+        # the rim: ten banks round the hole, two of them missing (never side by side), the far ones lit
+        gaps = {qh.randrange(10)}
+        while len(gaps) < 2:
+            gk = qh.randrange(10)
+            if all(min((gk - g_) % 10, (g_ - gk) % 10) > 1 for g_ in gaps):
+                gaps.add(gk)
+        for kq in range(10):
+            if kq in gaps:
+                continue
+            aq = 2 * math.pi * (kq + qh.uniform(-0.15, 0.15)) / 10
+            ca, sa = math.cos(aq), math.sin(aq)
+            far = sa > 0.3
+            h = r * (0.045 if far else 0.075) * qh.uniform(0.8, 1.2)
+            # (l8 at 1:1: short outlined lozenges read as a ring of flat stones) long low banks overlapping into a rim
+            sx_ = r * (0.16 + 0.34 * abs(sa)) * qh.uniform(0.9, 1.15)
+            syy = B * (0.14 + 0.32 * abs(ca)) * qh.uniform(0.9, 1.15)
+            d = qh.uniform(1.06, 1.14)
+            rock(grim_f if far else grim_n, (x + ca * A * d, y + sa * B * d, zf + h * 0.5), (sx_, syy, h),
+                 seed=s0 * 3 + kq, jag=0.24, p=2.0, cuts=2)
+        for k in range(qh.randint(2, 4)):                # a few loose clods thrown clear of the rim
+            a = qh.uniform(0, 2 * math.pi)
+            d = qh.uniform(1.4, 1.9)
+            s_ = qh.uniform(1.6, 2.8) * (r / 40) + 0.6
+            rock(gc, (x + math.cos(a) * A * d, y + math.sin(a) * B * d, zf + s_ * 0.2), (s_ * 1.2, s_, s_ * 0.4), seed=s0 + 7 + k,
+                 jag=0.3, p=2.0, cuts=2)
+        x += r * 2 + q.uniform(120, 420)
+    st.part(gin, dk(G["face"], 0.28), outline=0.0, highlight=False)
+    st.part(gwall, dk(G["face"], 0.12), outline=0.0, highlight=False)
+    st.part(gfl, dk(G["face"], 0.44), outline=0.0, highlight=False)
+    st.part(gsh, dk(G["face"], 0.58), outline=0.0, highlight=False)
+    st.part(gw_, 0x646C6A, outline=0.0, highlight=False, finish="gloss")
+    st.part(grim_f, lt(G["face"], 0.12), outline=0.0, highlight=False)
+    st.part(grim_n, lt(G["face"], 0.05), outline=0.0, highlight=False)
+    st.part(gc, G["face"], outline=0.25, highlight=False)
+    gd = Geo()                                           # a duckboard track crossing the mud
+    dx0 = xa + q.uniform(0.35, 0.55) * (xb - xa)
+    # (the texture at 1:1: nine small boards in a diagonal read as a dotted line) a duckboard: two stringers along the
+    # track and slats across them at close spacing, one missing, one knocked askew
+    rd = random.Random(5301)
+    ex, esy = 62.0, -34.0                                # the track on screen, from its near end to its far one
+    L = math.hypot(ex, esy)
+    ux, uy = ex / L, esy / L
+    px_, py_ = -uy, ux
+    W = lambda x_, sy_: (x_, dpt(sy_))                   # noqa: E731
+    for s in (-4.2, 4.2):
+        a_, b_ = W(dx0 + px_ * s, 122 + py_ * s), W(dx0 + ex + px_ * s, 122 + esy + py_ * s)
+        gd.capsule((a_[0], a_[1], zf + 0.5), (b_[0], b_[1], zf + 0.5), 0.75)
+    n_ = 19
+    for k in range(n_):
+        if k == 11:
+            continue
+        t = (k + 0.5) / n_
+        cx_, csy = dx0 + ex * t, 122 + esy * t
+        sk = 1.2 if k == 6 else rd.uniform(-0.15, 0.15)
+        a_ = W(cx_ - px_ * 5.4 - ux * sk, csy - py_ * 5.4 - uy * sk)
+        b_ = W(cx_ + px_ * 5.4 + ux * sk, csy + py_ * 5.4 + uy * sk)
+        gd.capsule((a_[0], a_[1], zf + 1.1), (b_[0], b_[1], zf + 1.1), 0.95)
+    st.part(gd, 0x6A5844, outline=0.35)
+    g = Geo()                                            # the wire: stakes at their own spacing, sagging strands, gaps
+    x = xa + q.uniform(10, 50)
+    prev = None
+    stakes = []
+    while x < xb:
+        lean = q.uniform(-0.25, 0.25) if q.random() < 0.7 else q.uniform(-0.6, 0.6)
+        h_ = 18 if q.random() > 0.08 else 8               # one snapped short now and then
+        top = (x + lean * h_, dpt(130), h_)
+        g.capsule((x, dpt(130), 0), top, 1.3, 1.1)
+        stakes.append((x, top[0], h_))
+        if prev is not None and q.random() > 0.15:        # a span of wire, sagging, or broken
+            for zz in (0.55, 0.85):
+                a_, b_ = (prev[0], prev[1], prev[2] * zz), (top[0], top[1], top[2] * zz)
+                for j in range(5):
+                    t0, t1 = j / 5, (j + 1) / 5
+                    sag0, sag1 = 3.2 * math.sin(math.pi * t0), 3.2 * math.sin(math.pi * t1)
+                    g.capsule((a_[0] + (b_[0] - a_[0]) * t0, a_[1], a_[2] + (b_[2] - a_[2]) * t0 - sag0),
+                              (a_[0] + (b_[0] - a_[0]) * t1, a_[1], a_[2] + (b_[2] - a_[2]) * t1 - sag1), 0.5)
+        prev = top
+        x += q.uniform(36, 92)
     st.part(g, 0x3A3632, outline=0.3, finish="metal")
-    soil_rocks(st, G, rnd, xa, xb, 40)
+    soil_rocks(st, G, rnd, xa, xb, 40, stakes=stakes)
+
+
+def _flat_box(g, cx, cy, z0, z1, hx, hy):
+    """A box with flat faces and crisp corners (a precast panel: no rounded shading)."""
+    from mathutils import Matrix
+    vs = [(cx - hx, cy - hy), (cx + hx, cy - hy), (cx + hx, cy + hy), (cx - hx, cy + hy)]
+    verts = [(x_, y_, z0) for x_, y_ in vs] + [(x_, y_, z1) for x_, y_ in vs]
+    faces = [[3, 2, 1, 0], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]]
+    g._add(verts, faces, Matrix.Identity(4), smooth=False)
 
 
 def decor_neon_harbor(st, G, rnd, xa, xb):
-    g, g2 = Geo(), Geo()
-    for i in range(22):
-        (g if i % 2 else g2).blob((xa + i * 80 + 38, (dpt(34) + dpt(104)) / 2, -3), (37, (dpt(34) - dpt(104)) / 2, 2), p=6, cuts=2)
-    st.part(g, G["face"], outline=0.4)
-    st.part(g2, dk(G["face"], 0.08), outline=0.4)
-    g = Geo()
-    box(g, ((xa + xb) / 2, dpt(34), -0.5), ((xb - xa) / 2, 1.2, 0.6), p=4, cuts=2)
-    st.part(g, None, glow="#7FE8C4")
-    g = Geo()
-    box(g, ((xa + xb) / 2, dpt(104), -0.5), ((xb - xa) / 2, 1.2, 0.6), p=4, cuts=2)
-    st.part(g, None, glow="#E89CC8")
+    """(job 6, REVIEW's rule 6 against the quay: a row of identical rounded pillows between a mint and a pink glow line)
+    the harbour's concrete quay wall: precast panels of their own widths with crisp corners in two close tones and dark
+    joints, a steel kerb along the top, rust running down under the bollards, black tyre fenders hanging at uneven
+    spacing, a steel ladder down to the water; the water dark below. No glowing lines. Its own random stream."""
+    q = random.Random(5400)
+    g = Geo()                                            # the joints behind the panels
+    box(g, ((xa + xb) / 2, (dpt(36) + dpt(104)) / 2, -4.6), ((xb - xa) / 2, (dpt(36) - dpt(104)) / 2, 1.6), p=8)
+    st.part(g, 0x2A2C32, outline=0.0)
+    ga, gb = Geo(), Geo()
+    x = xa - q.uniform(0, 60)
+    k = 0
+    while x < xb:
+        w = q.uniform(64, 150)
+        # (the in-game captures: rounded blobs shaded a light arch at each panel's foot, a row of scallops) flat panels
+        _flat_box(ga if k % 3 else gb, x + w / 2, (dpt(38) + dpt(102)) / 2, -4.4, -2.4, w / 2 - 0.9, (dpt(38) - dpt(102)) / 2 - 0.6)
+        x += w + 1.8
+        k += 1
+    st.part(ga, G["face"], outline=0.35)
+    st.part(gb, dk(G["face"], 0.06), outline=0.35)
+    g = Geo()                                            # the steel kerb along the top
+    box(g, ((xa + xb) / 2, dpt(35.4), -2.2), ((xb - xa) / 2, 1.6, 1.0), p=8, cuts=1)
+    st.part(g, 0x5A5E66, outline=0.3, finish="metal")
+    gr, gf, gl, go = Geo(), Geo(), Geo(), Geo()
+    x = xa + q.uniform(60, 180)
+    while x < xb - 40:
+        # (the texture at 1:1: rust as fat orange capsules in mid-panel, and tyres sunk half into the wall as black domes)
+        if q.random() < 0.7:                             # rust running down from a drain outlet in the kerb: a thin stain,
+            rx_ = x + q.uniform(-4, 4)                   # narrow at its source, widening and fading as it runs down
+            L_ = q.uniform(18, 46)
+            box(go, (rx_, dpt(36.6), -1.4), (1.6, 1.0, 0.5), p=8, cuts=1)
+            drift = q.uniform(-1.0, 1.0)
+            for j in range(4):                           # a flat stain on the panels' faces, in four widening runs
+                s0, s1 = 37.5 + L_ * j / 4, 37.5 + L_ * (j + 1) / 4
+                gr.blob((rx_ + drift * (j + 0.5) / 4, (dpt(s0) + dpt(s1)) / 2, -2.32), (0.8 + 0.5 * j, (dpt(s0) - dpt(s1)) / 2 + 0.6, 0.08), p=2.0,
+                        cuts=2)
+        if q.random() < 0.75:                            # a tyre fender on its chain: a whole tyre, upright against the wall
+            fx = x + q.uniform(20, 60)
+            gl.capsule((fx, dpt(37), -1.8), (fx, dpt(60), 18.0), 0.45)
+            # (REVIEW's nit: black balls with no hole) a wider hole, a thinner wall
+            gf.lathe([(6.4, -2.4), (9.2, -2.4), (10.2, 0.0), (9.2, 2.4), (6.4, 2.4), (5.9, 0.0)], (fx, dpt(60) + 0.5, 7.8), (fx, dpt(60) - 0.5, 7.8),
+                     segs=22)
+        x += q.uniform(130, 380)
+    st.part(gr, 0x56443A, outline=0.0, highlight=False)
+    st.part(go, 0x2A2C32, outline=0.0, highlight=False)
+    st.part(gf, 0x1E1E22, outline=0.25)
+    st.part(gl, 0x45484E, outline=0.2, finish="metal")
+    g = Geo()                                            # a ladder down to the water
+    lx = xa + q.uniform(0.3, 0.6) * (xb - xa)
+    for sx in (-5, 5):
+        g.capsule((lx + sx, dpt(36), -1.6), (lx + sx, dpt(104), -1.6), 0.7)
+    for k in range(8):
+        sy = 42 + k * 8
+        g.capsule((lx - 5, dpt(sy), -1.4), (lx + 5, dpt(sy), -1.4), 0.5)
+    st.part(g, 0x5A5E66, outline=0.25, finish="metal")
     g = Geo()
     box(g, ((xa + xb) / 2, (dpt(110) + dpt(260)) / 2, -5.4), ((xb - xa) / 2, (dpt(110) - dpt(260)) / 2, 2), p=8)
     st.part(g, 0x30343E, outline=0.0, finish="gloss")
