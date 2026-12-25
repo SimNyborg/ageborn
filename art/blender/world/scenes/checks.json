@@ -20,18 +20,18 @@
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0003,
-   "mid.webp": 0.0044,
-   "thumb.webp": 0.0013
+   "mid.webp": 0.0068,
+   "thumb.webp": 0.0012
   },
   "sizes": {
    "back.webp": 13660,
    "far.webp": 38404,
    "layers.json": 2413,
-   "mid.webp": 33978,
+   "mid.webp": 37508,
    "props.webp": 11264,
-   "thumb.webp": 5144
+   "thumb.webp": 5460
   },
-  "total": 104863
+  "total": 108709
  },
  "bronze.classic": {
   "rule": {
@@ -309,18 +309,18 @@
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0,
-   "mid.webp": 0.0047,
+   "mid.webp": 0.0031,
    "thumb.webp": 0.0
   },
   "sizes": {
    "back.webp": 9616,
-   "far.webp": 30134,
+   "far.webp": 30030,
    "layers.json": 2668,
-   "mid.webp": 44444,
+   "mid.webp": 48580,
    "props.webp": 3322,
-   "thumb.webp": 4646
+   "thumb.webp": 4614
   },
-  "total": 94830
+  "total": 98830
  },
  "modern.desert_airbase": {
   "rule": {
@@ -360,18 +360,18 @@
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0,
-   "mid.webp": 0.0014,
-   "thumb.webp": 0.0014
+   "mid.webp": 0.0015,
+   "thumb.webp": 0.0011
   },
   "sizes": {
    "back.webp": 13530,
-   "far.webp": 30192,
+   "far.webp": 30080,
    "layers.json": 3069,
-   "mid.webp": 47032,
+   "mid.webp": 46572,
    "props.webp": 10690,
-   "thumb.webp": 6304
+   "thumb.webp": 6154
   },
-  "total": 110817
+  "total": 110095
  },
  "stone.glacier_valley": {
   "rule": {
@@ -384,28 +384,28 @@
    "back.webp": 12710,
    "far.webp": 38844,
    "layers.json": 2773,
-   "mid.webp": 35620,
+   "mid.webp": 35090,
    "props.webp": 9240,
    "thumb.webp": 7390
   },
-  "total": 106577
+  "total": 106047
  },
  "stone.sabre_savanna": {
   "rule": {
    "back.webp": 0.0,
-   "far.webp": 0.0028,
-   "mid.webp": 0.017,
-   "thumb.webp": 0.0055
+   "far.webp": 0.0029,
+   "mid.webp": 0.0168,
+   "thumb.webp": 0.0056
   },
   "signatureAlpha": 0.373,
   "sizes": {
    "back.webp": 13302,
-   "far.webp": 21610,
+   "far.webp": 21596,
    "layers.json": 3069,
-   "mid.webp": 46560,
+   "mid.webp": 46934,
    "props.webp": 14100,
-   "thumb.webp": 4838
+   "thumb.webp": 4860
   },
-  "total": 103479
+  "total": 103861
  }
 }

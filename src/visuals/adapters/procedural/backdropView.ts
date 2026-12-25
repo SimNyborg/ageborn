@@ -51,7 +51,7 @@ import { extraAmbient, finishLayer } from '../../backdrops/lighting';
 import { BACK_FRAME, drawnScene, parseScene, propStands, SCENE_ART, sceneDir, sceneIdOf, type SceneData, type SceneFrame, type SceneLayer, type SceneLight } from '../../backdrops/scenes';
 import { forgetSceneImages, inSceneDir, sceneImage, sceneJson } from '../../backdrops/sceneFiles';
 import { holdsStill, lightAlpha, limitSprites, spriteInstances, spritePeriodMs, spritePhaseMs, type SceneSprite } from '../../backdrops/sceneSprites';
-import { CLOUD_TINT, paintSceneSky, paintSky, SKY_FRAME, type LayerFrame } from '../../backdrops/sky';
+import { CLOUD_SET, CLOUD_TINT, cloudPart, paintSceneSky, paintSky, SKY_FRAME, type LayerFrame } from '../../backdrops/sky';
 import { backdropId, BACKDROP_THEMES, isNightSky, moteGradeTint, mulTint, propGradeTint, sceneGradeKey, spaceWeather, themeForScene, themeGround, themeLayer, themeProps, themeSky, type BackdropTheme, type PropGradeRect } from '../../backdrops/themes';
 import { BACKDROP_PALETTES, desaturate, mix } from '../../palette';
 import { WORLD } from '../../style';
@@ -1607,12 +1607,16 @@ export class ProceduralBackdropView implements BackdropView {
 
   /** Cloud drift speeds (lu/s): nearer (bigger, lower) clouds move faster, a parallax cue. */
   private cloudSpeed: number[] = [];
+  /** The part each drifting cloud shows (art-9: its side's age family's set, `CLOUD_SET`). */
+  private cloudParts: string[] = [];
 
   private spawnClouds(): void {
     const n = this.o.quality === 'lite' ? 6 : 10;
     for (let i = 0; i < n; i++) {
       const depth = i / (n - 1); // 0 far .. 1 near
-      const s = fxSprite(this.o.baker, i % 3 === 0 ? 'bd.cloud.c' : i % 2 ? 'bd.cloud.a' : 'bd.cloud.b');
+      const id = cloudPart('heap', i);
+      const s = fxSprite(this.o.baker, id);
+      this.cloudParts.push(id);
       s.position.set(SKY_FRAME.x0 + this.rng.next() * SKY_FRAME.width, -470 - depth * 200 - this.rng.next() * 50);
       s.scale.set(0.6 + depth * 1.1 + this.rng.next() * 0.3);
       s.alpha = 0.35 + depth * 0.5;
@@ -1675,6 +1679,15 @@ export class ProceduralBackdropView implements BackdropView {
       const sky = data?.sky ?? null;
       // a space scene keeps its own sky under a theme (review 1), so no theme clouds drift over it
       const own = !theme || data?.hints.weather === 'space';
+      // its shape from its side's age family (art-9), set like its tint when the halves change
+      const id = cloudPart(CLOUD_SET[leftSide ? this.left : this.right] ?? 'heap', i);
+      if (this.cloudParts[i] !== id) {
+        const fresh = fxSprite(this.o.baker, id);
+        c.texture = fresh.texture;
+        c.anchor.copyFrom(fresh.anchor);
+        fresh.destroy();
+        this.cloudParts[i] = id;
+      }
       c.tint = theme && !own ? theme.cloudTint : (sky?.cloudTint ?? CLOUD_TINT[leftSide ? this.left : this.right] ?? CLOUD_TINT[i % 2 ? this.left : this.right]);
       c.alpha = (this.cloudAlpha[i] ?? 0.6) * (own ? (sky?.clouds ?? 1) : 1);
     });

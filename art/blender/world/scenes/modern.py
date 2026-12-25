@@ -233,7 +233,8 @@ def _cs_deco(pt, st, x, y, z, s=1.0):
 def _cs_tree(gl, gd, gb, x, y, z, h, seed, kind="plane"):
     """(REVIEW round 1, item 3: the kit's ball-lobe crowns read as two copies of one bush of balls) City Skyline's own
     street trees. "plane": a London plane, its trunk forking low into three limbs that carry a broad, broken crown of
-    flattened leaf masses at several heights, sky showing between them and the limbs visible in the gaps. "street": a
+    flattened leaf masses at several heights, sky showing between them and the limbs visible in the gaps, pruned to a
+    street crown (narrower than it is tall, so it never reads as an acacia beside the rain tree). "street": a
     younger, narrower street tree, its crown an upright oval of fewer masses. The masses lit on the sun's side (upper
     left) take the light group, the rest the dark."""
     from world.common import rock
@@ -242,7 +243,9 @@ def _cs_tree(gl, gd, gb, x, y, z, h, seed, kind="plane"):
     if kind == "plane":
         fork = z + h * rnd.uniform(0.3, 0.36)
         gb.capsule((x, y, z - 1.0), (x + h * 0.01, y, fork), h * 0.05, h * 0.042)
-        n, spread, lo, hi, size = 9, 0.38, 0.46, 0.94, 0.2
+        # (item 55 audit 2, art-9: the broad flat crown read as an acacia next to the rain tree) pruned to a street
+        # crown: narrower and taller, its masses a little smaller
+        n, spread, lo, hi, size = 9, 0.27, 0.44, 0.97, 0.18
     else:
         fork = z + h * 0.3
         gb.capsule((x, y, z - 1.0), (x, y, fork), h * 0.04, h * 0.032)
