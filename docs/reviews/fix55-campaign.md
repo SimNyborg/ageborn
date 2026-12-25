@@ -325,3 +325,30 @@ listed with its odds) and that pity carries over.
 4. Not in the report's table: in `economy`, the War-Plan-only player's "blocked days 0-6" (days ending with a
    copy-ready upgrade the Amber cannot pay) goes from 0% to 14%. It is an info line, not gated, and days 11-120 move
    only 85% → 86%, but it belongs in the P1 decisions note.
+
+## fix55-campaign round 6: PASS (merge-ready da7560e2f6b810453f2237b8c952edd125f5b9c4)
+
+Push 7: the non-blocking nits of rounds 4 and 5. `origin/main-ipy06f` is now `028d4abd` (push 5), an ancestor of
+`da7560e2`, so the merge is a fast-forward.
+
+### How I checked
+
+- The diff from `6b16f0ef`: comments in `capsules.ts` and `types.ts`, one string (`campaign.odds.bagLegacy`), the
+  two tests that quote it or name the outline, `docs/decisions.md`, and the report with its captures. No rule,
+  number or sim file changed, so the round 5 hashes, `drops` and `economy` results stand; I did not rerun them.
+- `npm run typecheck` 0, `npm run lint` 0. Whole vitest suite: 547 files, 10,915 tests passed, 3 skipped.
+- The real app with the round 5 legacy save (Jade and Platinum in the tray, Jade and Platinum slots in the bag):
+  the odds sheet's note now reads "Your current bag was filled before the five tiers. Its Jade slots open as Silver
+  and its Platinum slots as Aeon; the counts above include them." and fits at 844x390 and 1280x720
+  (`r6-odds-bag-note-1280.jpg`). The relabel and the save version are as in round 5.
+
+### What holds
+
+- Round 5 nits 1-3 are done as asked. The new comments are true: `grants` may pay less than the old tier (Jade's
+  Silver), and the Supply odds explain why Jade's share went up to Gold and why that costs no balance (the Supply no
+  longer accrues).
+- Round 5 nit 4 and round 4 nit 1 are written into `docs/decisions.md` (the 0% → 14% info line; the switch-on note
+  should name a backlog chest paid at boot). Round 4 nit 2's test name says "outlined".
+- AI-tells pass and copy guide on the new string: plain, specific, no dated "today's".
+
+No FIX items and no new nits.
