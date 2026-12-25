@@ -580,3 +580,49 @@ Before cloud round 1:
 6. Each round's go file from the lead's batch list.
 
 Then drop 2's release-size run 2 (F2e, five shards) on the merged F2 tree, and the table in `reports/gates.md`.
+
+### 8.4 F2-LEAD's readings (2026-12-25, local rows at 400 matches)
+
+These amend 8.1 where they differ.
+- **Run 1's G1 rows were mostly the stale matrix.** Run 1 read drop 2 on drop 1's matrix, so the bots' counter picks
+  did not know drop 2's cards. On X2 the same cards move by up to 20 points (the Powder Monkey −39.2 → −24.3 at
+  today's HP; the Voltigeurs +4.2 → +11.4 at a slower Backstep). The levers are read on X2 only, against fresh drop-1
+  rows on the F1e tree.
+
+  | Card | Drop 1 now | Run 1 |
+  |---|---|---|
+  | Powder Monkey | −6.9 | −9.8 |
+  | Dispatch Rider | +0.4 | +3.6 |
+  | Voltigeurs | +0.4 | −6.2 |
+  | Dragoon | −3.9 | −3.9 |
+  | Steam Driller | −3.9 | −3.9 |
+  | Iron Mantlet | +4.6 | +3.7 |
+  | Bronze Cannon | −17.4 | −14.9 |
+
+  The probes' drop-1 rows: Blunderbuss −2.5, Coal Miners −4.0, Bomb Bowler −2.5.
+- **The Corsair keeps today's hook** (item 7). Cuirassier against Corsair reads 69.2% on drop 1 and 36.1% on drop 2.
+  With the Corsair reverted it reads 70.6%; with the Cuirassier reverted, 34.9%. A pull of 25 lu still reads 63.3%.
+  So the pull stays 20 lu and the Corsair's rules do not change: it needs no probe, and it shows today's text under
+  its Hook chip.
+- **The Square already braces against the blow.** `damage.ts` takes a charge hit on a Square member at ×1, so item 6's
+  rule exists. The Square's G2 scenarios moved only from 9% to 17% with the strongest numbers tried, because they
+  played 2 Cuirassiers (300 gold) against 3 Fusiliers (225 gold) in melee. They also read none of the content's own
+  Square numbers (the `line.<card>` variant wrote the starting values over them; F2-GATES fixed both). Cloud round 1
+  takes fire rate 10,000, vs charge 10,000 and trigger 200 lu. If G6 stays under +2, drop 1's Wedge decision applies:
+  the owner decides.
+- **Spotting: a mark now draws a spotter's fire** (6c6e8cf). Spotting still adds +0.0 in the lane. The fights are
+  compact, so a marked enemy is almost never beyond a gun's own range: 0.10 spotted shots a match with the rule, 0.19
+  with a 400 lu flare aimed at the back rows. The Flare Spotter keeps its numbers. The G2 row is judged on the
+  marker's value (≥ +2), and Spotting's own share is reported. Both +0.0 rows (Industrial's share, and Medieval's
+  Sunder) go to the owner, with a design pass on the family after F2.
+- **The raiders and the rush** (item 5).
+  - HP lands the raiders' G1 rows: the Powder Monkey at HP 340 reads −6.0 against drop 1's −6.9.
+  - The rush is what binds. `raider_rush` in `short.medieval` reads 36.0% at today's HP (drop 1: 16.0%), 78.0% at the
+    candidate HPs, and still 46.0% with the base damage cut to ×1.3.
+  - The cause is the bots: they answered a raid with turrets only. The tunnel's gate guard now also fires for an
+    unblocked raider (e5b19be, drop-2 content only). With it, the candidate tree reads 29.0% [23.2, 35.6].
+- **The `shield_ball` ablation** (Standard, 100 an entry): drop 2 on the F1e tree reads 25.0%, against 49.0% on the
+  live rules. Run 1's +12.7 over drop 1 is gone on X2, so no lever. Cloud round 1 re-reads it.
+- **The Carbineer's probe is the Carbineer itself, played as today's card.** Both unchanged Industrial ranged cards
+  (the Bomb Bowler and the Trench Mortar) are its named counters, lobs that punish its lines and Squares. The Bomb
+  Bowler row (+10.3 against drop 1's −2.5) stays as info.
