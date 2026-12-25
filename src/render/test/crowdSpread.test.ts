@@ -80,4 +80,55 @@ describe('item 57 R1: the spread in the battle view', () => {
     const d2 = view.stagingDebug().find((x) => x.id === 1)!;
     expect(d2.drawX - d2.simX).toBeCloseTo(o1, 6);
   });
+
+  it('five free units at one x are fanned out over at least 0.6 of a drawn body, end to end, and held there', () => {
+    const ids = [1, 2, 3, 4, 5];
+    const sim = new FakeSim({ events: ids.map((id) => spawn(id, 300_000)) });
+    const view = new BattleView({ sim, art: new FakeArtProvider(), audio: new FakeAudio(), labelFactory: labels, settings: { graphics: 'high' } });
+    view.resize(1280, 720);
+    for (let i = 0; i < 4; i++) view.onEvents(sim.step([]));
+    for (let i = 0; i < 40; i++) view.render(0, 1000 / 60);
+    const rows = view.stagingDebug().filter((x) => ids.includes(x.id));
+    expect(new Set(rows.map((r) => r.simX)).size).toBe(1);
+    const body = rows[0]!.body;
+    const drawnWidth = Math.max(rows[0]!.sizeLu, body ? Math.min(body.front + body.back, rows[0]!.sizeLu * 1.5) : 0);
+    const xs = rows.map((r) => r.drawX).sort((a, b) => a - b);
+    expect(xs[4]! - xs[0]!).toBeGreaterThanOrEqual(0.6 * drawnWidth);
+    // no two drawn on top of each other
+    for (let i = 1; i < 5; i++) expect(xs[i]! - xs[i - 1]!).toBeGreaterThan(0.08 * drawnWidth);
+    // the spread follows the staging's own order (the two never cancel): drawn order = staged order
+    const staged = [...rows].sort((a, b) => a.simX + a.stageX - (b.simX + b.stageX) || a.id - b.id).map((r) => r.id);
+    const drawn = [...rows].sort((a, b) => a.drawX - b.drawX).map((r) => r.id);
+    expect(drawn).toEqual(staged);
+    const before = rows.map((r) => r.drawX - r.simX);
+    for (let i = 0; i < 30; i++) view.render(0, 1000 / 60);
+    const after = view.stagingDebug().filter((x) => ids.includes(x.id)).map((r) => r.drawX - r.simX);
+    after.forEach((o, i) => expect(o).toBeCloseTo(before[i]!, 6));
+  });
+});
+
+describe('item 57 R1 round 2: slots in the staged order', () => {
+  it('a cluster is fanned out across the drawn body (not the torso), in the staged order, whatever the ids', () => {
+    // the torso is 28 lu, the drawn body 36: the outer slots sit at about ±0.35 of 36
+    const mk = (id: number, staged: number): CrowdUnit => u(id, 700, { widthLu: 28, spreadLu: 36, stagedX: staged });
+    const t = crowdTargets([mk(9, 708), mk(2, 692), mk(5, 700)]);
+    expect(t.get(2)!).toBeLessThan(t.get(5)!);
+    expect(t.get(5)!).toBeLessThan(t.get(9)!);
+    expect(t.get(9)! - t.get(2)!).toBeGreaterThan(0.6 * 36);
+    for (const v of t.values()) expect(Math.abs(v)).toBeLessThanOrEqual(CROWD_SPREAD_SHARE * 36 + 1e-9);
+  });
+
+  it('a unit in a duel keeps its place but holds its slot, so a free neighbour steps away from it', () => {
+    const t = crowdTargets([u(1, 500, { free: false, stagedX: 495 }), u(2, 500, { stagedX: 503 })]);
+    expect(t.has(1)).toBe(false);
+    expect(t.get(2)!).toBeGreaterThan(0);
+  });
+
+  it('a long cluster keeps its order: the per-id nudge never swaps neighbours', () => {
+    for (const m of [2, 3, 5, 8, 12, 20]) {
+      const list = Array.from({ length: m }, (_, k) => u(100 + k * 7, 700, { stagedX: 700 + k }));
+      const t = crowdTargets(list);
+      for (let k = 1; k < m; k++) expect(t.get(100 + k * 7)!).toBeGreaterThan(t.get(100 + (k - 1) * 7)!);
+    }
+  });
 });

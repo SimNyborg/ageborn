@@ -51,7 +51,7 @@ import { bodySizeOf, LEAP_DEFAULTS, leapLift, SIZE_CODE, type BodySize, type Hit
 import { CONTACT_DEFAULTS, springOffset, stage, type OffsetState, type Reach, type StageBody, type StageUnit } from './contact';
 import { DAMAGE_TUNING_DEFAULTS, DamageFeel, type DamageStepInfo, type DamageTuning, type DamageView } from './damageFeel';
 import { depthZ, easeToward } from './depth';
-import { crowdTargets, stepSpread, type CrowdUnit } from './crowdSpread';
+import { CROWD_FRAME_CAP, crowdTargets, stepSpread, type CrowdUnit } from './crowdSpread';
 import { EventMapper, crumbleStage, decodeTurretSource, type UnitInfo } from './eventMapper';
 import { newGait, stepGait, tickVelocity, walkDurationForSpeed, type GaitState } from './gait';
 import { FeelDirector } from './feel/director';
@@ -2277,10 +2277,10 @@ export class BattleView {
    * The staging of every unit this frame (dev pages and the contact check, queue item 38): the interpolated
    * sim x, the drawn x, the depth row, contact state and the reach the staging used. Cheap; reads only.
    */
-  stagingDebug(): { id: number; side: Side; card: CardId; simX: number; drawX: number; y: number; engaged: boolean; dying: boolean; comp: number; reach: Reach | null; body: StageBody | null; facing: 1 | -1 }[] {
+  stagingDebug(): { id: number; side: Side; card: CardId; simX: number; drawX: number; y: number; engaged: boolean; dying: boolean; comp: number; reach: Reach | null; body: StageBody | null; facing: 1 | -1; stageX: number; spread: number; sizeLu: number }[] {
     const out: ReturnType<BattleView['stagingDebug']> = [];
     for (const e of this.units.values()) {
-      out.push({ id: e.id, side: e.side, card: e.card, simX: e.x, drawX: e.drawX, y: e.y, engaged: e.engaged, dying: e.dying, comp: e.compSent, reach: e.reach, body: e.body ?? null, facing: facingOf(e.side) });
+      out.push({ id: e.id, side: e.side, card: e.card, simX: e.x, drawX: e.drawX, y: e.y, engaged: e.engaged, dying: e.dying, comp: e.compSent, reach: e.reach, body: e.body ?? null, facing: facingOf(e.side), stageX: e.stage.x, spread: e.spread, sizeLu: e.sizeLu });
     }
     return out;
   }
@@ -3461,15 +3461,20 @@ export class BattleView {
     return r.row;
   }
 
-  /** Item 57 R1: same-side units at one x are drawn a little apart, by id (presentation only, `crowdSpread.ts`). */
+  /** Item 57 R1: same-side units at one x are fanned out in the order the staging draws them (presentation only, `crowdSpread.ts`). */
   private spreadCrowd(gameDt: number): void {
     const list = this.crowdList;
     list.length = 0;
     for (const e of this.units.values()) {
       if (e.dying || e.fort) continue;
       const b = e.body;
+      // who is crowded goes by the torso; how far apart they are drawn goes by the drawn body (REVIEW step 2 round 2),
+      // its idle frame capped near its size so a held-out pike or lance does not fling the crowd wide
       const width = b && b.torsoFront !== undefined && b.torsoBack !== undefined ? b.torsoFront + b.torsoBack : e.sizeLu;
-      list.push({ id: e.id, side: e.side, x: e.x, air: e.air, widthLu: Math.max(e.sizeLu * 0.6, width), free: e.stageMode === 'free', crowded: e.crowded });
+      const frame = b ? b.front + b.back : e.sizeLu;
+      const widthLu = Math.max(e.sizeLu * 0.6, width);
+      const spreadLu = Math.max(widthLu, e.sizeLu, Math.min(frame, e.sizeLu * CROWD_FRAME_CAP));
+      list.push({ id: e.id, side: e.side, x: e.x, stagedX: e.x + e.stage.x, air: e.air, widthLu, spreadLu, free: e.stageMode === 'free', crowded: e.crowded });
     }
     const targets = crowdTargets(list);
     for (const e of this.units.values()) {

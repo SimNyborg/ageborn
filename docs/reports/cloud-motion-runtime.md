@@ -252,6 +252,38 @@ the Bonker behind it turns about 100 ms later). Test: "REVIEW fix: a turn never 
 holding the explosion effect until the wreck lands is a change to the event mapper's death-explosion rule, and I
 would rather do it as its own step with its own check than squeeze it in.
 
+## Round 2 fix (REVIEW's step 2 round 2 FIX)
+
+Merged `origin/main-ipy06f` into `motion-runtime` first (no conflicts).
+
+**Why the spread barely showed.** Two causes, not one. (1) As REVIEW found, the spread was sized from the torso
+(about 28 lu for a Bonker) instead of the drawn body. (2) Measured live with the capture page's new `dx` read-out:
+the contact solver already has a same-side spread (`contact.ts` `spreadSides`) that steps the unit ahead forward and
+the one behind back, and my per-id direction disagreed with it about half the time. One Bonker had +8.9 lu from the
+crowd spread and -8 lu from the staging, so it was drawn on its sim x. Sizing alone moved three Bonkers held at one
+x from 34 to 38 px apart.
+
+**The fix** (`crowdSpread.ts`, `battleView.spreadCrowd`). The spread is sized from the drawn body (the idle frame,
+capped at 1.5x the unit's size so a held-out pike does not fling the crowd wide; a Bonker's comes to 36 lu), while
+the torso still decides who is crowded. Neighbours chain into a cluster, and each member takes a slot, evenly
+from -0.35 to +0.35 of its drawn body, in the order the staging already draws them (sim x plus staging offset, then
+id). The two spreads now add up and never cancel. A small per-id nudge (at most 0.05 body, and never enough to
+swap neighbours) keeps a long cluster from looking spaced by a ruler. A unit in a duel keeps its place but holds its
+slot, so a free neighbour steps away from it. The ease in, the hold while walking and the hysteresis are unchanged.
+
+**Evidence.** Five Bonkers queued at a Hold flag (three end up at one sim x), 3.7 s in, before (round 1) above and
+after below: `r1-queue-spread-r2-phone.jpg` (844 x 390: the three at one x span 47 px before and 70 px after; the
+queue 130 px and 168 px) and `r1-queue-spread-r2-desktop.jpg` (1280 x 720: 71 px and 106 px; 197 px and 255 px).
+Before, the back heads stood in a column; after, they fan out.
+
+**Tests** (`crowdSpread.test.ts`, the four new ones fail on the round 1 code): five free units at one x in the
+battle view end at least 0.6 of a drawn body apart end to end, none on top of another, in the staged order, and
+held still; a cluster is sized by the drawn body, not the torso, in the staged order whatever the ids; a unit in a
+duel holds its slot; the nudge never swaps neighbours in clusters of 2 to 20.
+
+**Dev page.** The capture page's `units()` now also reports `dx`, the drawn x on screen, and `staging()` returns the
+view's staging read-out (which gained `stageX`, `spread` and `sizeLu`), so presentation offsets can be measured.
+
 ## Not done yet
 
 - R2 (step-and-stop) and R5 (eased row slide with a step), see step 5.
@@ -281,6 +313,7 @@ with a slightly different period each (R3). Evidence images total about 1.7 MB.
 
 ## Summary
 
+Round 2: the drawn spread is sized from the drawn body and follows the staging's own order, so the two spreads add up (three Bonkers at one x: 47 to 70 px apart at phone scale).
 Round 1: the three FIX sections are answered (Gyrocopter tip by list, drawn crowd spread, half-width turn).
 Steps done: C11 (dead flyers fall and crash), R1 (per-unit loop phase, including a walk after idle or an attack),
 R6 (the cheer by body type, on each unit's own beat), C6's ready-loop hook (plus the guard room, which no shipped
