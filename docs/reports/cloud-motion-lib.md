@@ -5,7 +5,39 @@ Batch 1 is under way, one age per push: Stone went out in push 1, Bronze in push
 push 4, Industrial in push 5; push 6 answers REVIEW's round 1 and push 4 FIX items (see "FIX: batch 1 round 1 and
 push 4") and carries the Modern age (see "Batch 1: Modern"); push 7 carries the Future age (see "Batch 1: Future"); push 8, the last of batch 1, carries the Cosmic
 age (see "Batch 1: Cosmic") and the final full checks. Batch 1 is complete: the starters and every age's Commons are
-on the motion library. From here the branch waits for REVIEW; the feedback file is polled every 15 minutes.
+on the motion library. Push 9 merges main-ipy06f after P2's handover and answers the push 5 nits (see "Push 9"). From here the branch waits for REVIEW; the feedback file is polled every 15 minutes.
+
+## Push 9: main-ipy06f merged (P2 handover), push 5 nits
+
+REVIEW's push 5 section (PASS, two nits) and the orchestrator's note on P2 UNITS are answered here. P2 has handed
+over (FIX55-UNITS round 2, merged on main-ipy06f as d21ab335), so `motion-lib` now merges main-ipy06f e7ef80bb.
+
+**Merge.** Five unit scripts conflicted and are resolved by hand:
+- Highlander, Thracian Raider, Torch Runner: my v2 clips plus P2's `still_pose` (and the Torch Runner's P3 marks).
+- Nova Thrower: P2's open helmet, orb pouch and `faced_clips` around my v2 clips (`check_contract_v2`).
+- Void Skimmer: P2's fin crest and `CROUCH` on my v2 idle; the hit rides the crouch too, and the death lets it go
+  as he sits down (`crouch(1 - sit)`), so neither pops up out of the idle.
+- Card stills and the preview pack: P2's (they own `public/art/portraits`; their re-renders carry the warm eye white,
+  measured against mine). The previews are re-packed (portraits.6aada7c51b.webp, the same as main-ipy06f's).
+- The P3 level-mark spots of my nine changed Stone Commons are re-measured on the new clips (`anchors_only.py
+  --marks`, 9 of 9 pass); the other eleven Stone entries are untouched.
+
+**Re-rendered on the merged scripts:** Barrier Trooper (1.000), Needle Gunner (1.000), Nova Thrower (0.977), Void
+Skimmer (1.019), which is the four of P2's eight Fleet troops that are Commons in my batch.
+
+**Nits:**
+1. Harpoon Gunner: the bounce after the sit is now a half recovery (q -0.10 instead of +0.06), so the top goes
+   44.7, 50.0, 52.2 lu over the last three poses instead of 44.7, 58.9, 52.2. Look gate 1.002.
+2. Steam Tractor: after the slam the hull holds nose-down on the axle (pitch -3.5, then -6; the springs stay
+   squashed at q -0.10, then -0.13) and the dozer blade rests knocked up. Look gate 0.996.
+
+**Not done, for the orchestrator:** P2's other four (Antimatter Rifler, Star Mortar, Plasma Lancer, Jetpack Trooper)
+are not Commons and not in batch 1, so their battle sheets still show the old heads. I can render them with P2's
+heads (no motion change) if you want them on this branch.
+
+**Checks:** typecheck and lint clean; vitest 540 files, 10,911 pass, 3 skipped; `npm run build` exit 0;
+`check_timing.mjs FETCH_HEAD`: timing unchanged against main-ipy06f (168 units), 860 clips follow the v2 tables.
+Evidence: `merge_p2_death_board.jpg` (the six re-rendered deaths). Evidence total 8.2 MB.
 
 ## Batch 1: Cosmic (push 8 of 8, batch 1 complete)
 
