@@ -13,7 +13,7 @@ Owner queue item 35 (the founder reward). Branch `founder35`, from `origin/main-
 
 ## Phase 2: the build (2026-12-25, branch `founder35b`)
 
-READY FOR REVIEW: 3c23f958d4e2cbf0e4bbd532df9fe4c6b248407a
+Was ready for review at 3c23f958d4e2cbf0e4bbd532df9fe4c6b248407a; see round 1 below for the current state.
 
 Built on the GO's working assumptions. Everything sits behind `content.founder.phase`, which stays `'off'` with
 `closesAt: null`; with the switch off the live game is byte-identical (meta test "the switch off changes nothing").
@@ -48,7 +48,7 @@ Built on the GO's working assumptions. Everything sits behind `content.founder.p
 - **Restore sets wins to the reached hand's threshold**, so a reset Founder with two hands needs 4 more wins for the
   third (no hand is ever paid twice; tested).
 - **The founder looks stay outside the cosmetics rows** (first session's choice, kept): found players (bots) can
-  never wear them (3,000-seed test) and the release filter never touches them.
+  never wear them (1,200-seed test since round 1) and the release filter never touches them.
 - **The Founder title is marked seen** when Customize lists it, so no stray fresh pip.
 
 ### Measures
@@ -71,7 +71,7 @@ recognition page in Asteria's founder pack; ours is an in-game wall of hand sten
 
 ### Screenshots
 
-`docs/reports/cloud-founder35/`: `welcome-844x390.jpg`, `welcome-1280x720.jpg`, `result-hand1.jpg`,
+`docs/reports/cloud-founder35/`: `welcome-844x390.jpg`, `welcome-1280x720.jpg`,
 `profile-wall-states.jpg`, `skin-pick-844x390.jpg`, `customize-special-1280x720.jpg`, `contact-sheet.jpg`.
 
 ### Not done
@@ -87,3 +87,65 @@ recognition page in Asteria's founder pack; ours is an in-game wall of hand sten
 1. Keep the name "Founders' Wall" despite Asteria's "Founder Wall" page, or rename (for example "The Hand Wall")?
 2. The welcome waits for Customize to unlock. A brand-new Founder sees it after a few matches, not on first
   launch. Fine, or should it come sooner?
+
+## Phase 2, round 1: the REVIEW-3 fixes (2026-12-25, branch `founder35b`)
+
+READY FOR REVIEW: 3054dd4b757096d64d8be0c1a17bbc05d3c1deeb
+
+`origin/main-ipy06f` (e698c8bf) is merged in. The three conflicts were imports only: `src/app/boot.ts` keeps both
+(`freshSave` and `pathsFromUrl`), `src/dev/screens/page.tsx` keeps main's lazy `drops` import with the founder
+preview, and `ResultScreen.tsx` keeps both import sets.
+
+### FIX 1: the close date
+
+- `closesAt` is now the end of the named day in UTC-12, the last zone to finish a day: `FOUNDER_PREVIEW_CLOSES_AT`
+  is 2027-03-01 23:59:59 at UTC-12, which is 2027-03-02T11:59:59Z (`1_803_988_799_000`).
+- `founderCloseDate` formats in `Etc/GMT+12` (the IANA sign is reversed), so it still reads "March 1, 2027".
+- `founder.welcome.body`, `founder.info.body` and `founder.about` say "on or before {date}"; the design's 4.2
+  sentence and its copy table match.
+- New tests. Meta: 23:59 on the named day in UTC-12 (11:59 UTC the next day) is a Founder, 12:00 UTC the next day
+  is not, and the old UTC+14 end is well inside. Model: 11:59:59 UTC on 2 March reads "March 1", 12:00 reads "March 2".
+
+### FIX 2: the Result step on a notched phone
+
+- The step's Amber sits on the title line (as the Promoted step's Dust; `.result-reward__amber` had no style, so the
+  icon also sat above the number).
+- A new `step` wall size: 168 px, and 100 px on short landscape screens. The gift and its one action sit beside
+  it: the looks on one line, then **Wear it** or **Pick your Rare skin** under them.
+- "Cornerstone Frame" keeps to one line, and the Amber no longer crowds the wall.
+- The step scrolls its row fully into the panel when it lands, and again once the gift has popped in.
+- Measured with Chromium's safe-area override (47 px a side, 21 px at the foot), 7 s after the result opens:
+  - **844x390**: the row ends 21 px above the panel's edge on every hand (hands 1-2: 123 px tall, hand 3: 82 px;
+    before: 159-161 px and cut off).
+  - **844x340**: it ends 1 px inside the panel on every hand.
+  - **1280x720**: fits as before.
+
+### Nits
+
+- **SAVE_VERSION**: the registration notes in `src/save/migrations/founder.ts` gained step 4: raise `SAVE_VERSION`
+  in `src/meta/rules.ts` to the same number, and why.
+- **The slow test**: it is now 1,200 seeds (150 an arena, with and without the ranks) with a 30 s timeout of its own.
+- **Byte equality**: a new test, "a season with the switch off is byte-identical to the base with no founder code",
+  pins FNV-1a fingerprints of 40 matches with ticks, their rewards, and a new save. The fingerprints were frozen by
+  running the same code on `main-ipy06f` e698c8bf (no founder code); this branch gives the same three.
+- **Copy**: the founder step says "Wearing it", like the Promoted step.
+- **Hand 3 after the pick**: the step shows the chosen skin (card art and name) with "Wearing it" where the button
+  was (UI test added).
+
+### Checks before push
+
+`npm run typecheck` and `npm run lint` clean; founder tests 46 passed (content 6, meta 20, UI 15, app 6, with the new
+ones); full vitest suite 11,166 passed, 3 skipped (559 files, 1 skipped); `npm run build` green. Screenshots reviewed at 844x390 and 844x340 with the
+insets, and at 1280x720.
+
+New screenshots in `docs/reports/cloud-founder35/` (the old `result-hand1.jpg` is replaced):
+
+- `result-notched-844x390.jpg` and `result-notched-844x340.jpg`: hands 1-3;
+- `result-hand2-1280x720.jpg`;
+- `result-hand3-picked-844x390.jpg`.
+
+### Still not done
+
+- No Playwright e2e for the founder flow.
+- No profile banners in battle.
+- Registration and switch-on are the orchestrator's.
