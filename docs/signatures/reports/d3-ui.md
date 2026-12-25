@@ -1,11 +1,46 @@
 # Signatures drop 3: UI-3's report (chips, glyphs, captions, card detail, showcase)
 
-**Status:** phases 1-4 pushed, and both FIX sections of feedback round 2 answered (the Repair glyph; the captions'
-four items and four nits, two of them as requests for `src/app`). Branch `d3-ui` from `main-ipy06f` at 6159b8b (M0),
-with `main-ipy06f` merged in five times (9f9bc0c; ab0539ad with the lead's rulings round 1; b4be0cc0; f2ba3e4e with C3a;
-b02b03f6).
+**Status:** phases 1-4 pushed, and every FIX section answered up to fix round 2 (a banner that comes up over a caption
+now cuts it; the bubble's edge slots keep inside a notch's safe area; the three nits). Branch `d3-ui` from
+`main-ipy06f` at 6159b8b (M0), with `main-ipy06f` merged in six times (9f9bc0c; ab0539ad with the lead's rulings round
+1; b4be0cc0; f2ba3e4e with C3a; b02b03f6; 63e2e18e).
 Brief: PLAN-3 6.8, the "now, behind the switch" part (section 4). No save change: the save is untouched, so no
 migration and no save-version bump.
+
+## Fix round 2 (REVIEW-D3V): FIX answered
+
+Both items touch the two requests as well as my files; the requests now carry the new diffs, and both still apply on
+`d3-ui` alone or together, in either order (checked after the merge of `main-ipy06f` 63e2e18e).
+
+1. **A moment that starts while a caption is up now cuts it.** In `hints.ts` a HUD moment counts like another
+   teaching text for a caption on screen: it ends it, and one shown under 2 s goes back in the queue uncounted. A
+   warning keeps its subject and its `until` when it goes back, so it shows again only if the banner leaves before its
+   blast or landing, and is dropped otherwise (the first version lost both, so a re-queued warning would have died
+   after 1.5 s). One read for 2 s or more counts and does not come back. `sigCaptions3.test.ts` covers the cut, the
+   re-show with its subject, a cut that outlasts the landing, and a read caption cut late; the request's comments now
+   say "gives way". In a running battle (`?dev=1&sig=1&quick=short`, 844 x 390, on a scratch tree with both requests),
+   a `.hud-moment` element put into the battle layer while drop 1's Momentum caption showed removed the bubble within
+   two ticks, kept it away while it stayed, and the same line came back after it went
+   (`d3-ui/moment-cut-844.webp`). The banner there is a stand-in with Overdrive's text; I did not redo the Rook run
+   with the real Overdrive over the Fuse warning (the urgent path is the unit test's).
+2. **The bubble's edge slots keep inside the safe area.** `placeFree` takes the left and right insets: the left slot
+   starts at 8 px plus the left inset, the right slot ends 8 px plus the right inset from the edge; the middle slots do
+   not move. `readSideInsets` reads `env(safe-area-inset-left/right)` from a hidden probe's computed padding, once per
+   caption. With Chromium's safe-area override at 47 px it read `{ l: 47, r: 47 }` from the real CSS, and the Dive
+   bubble took the left slot at x = 55 (plane right of the middle) and the right slot ending at x = 789 (plane left of
+   it): `d3-ui/bubble-notch-left-844.webp`, `bubble-notch-right-844.webp` (the housings drawn black, the subject
+   dashed). A new test in `bubbleAvoid.test.ts` runs every case with 47 px insets, one-sided insets and the middle.
+
+Nits:
+- **N1.** The glint line says "ability", the design's word: "A glinting enemy has its ability ready. Bait it with a
+  cheap troop, then send your wave."
+- **N2.** The shell stagger line now says what stops it: "Stagger: every third shell staggers its target and spoils its
+  swing or aim. Fliers are out of reach." True for the Assault Gun (its shell `hitsAir: false`), and the every-card test
+  now asserts that every shell staggerer is ground-only. Two lines at 844 x 390 (the line-fit test passes).
+- **N3.** A Fuse card's "Strong vs" class note says "Its charges stick to armor and blow." instead of "Spears and rockets
+  pierce armor." (`ui.class.legend.fuse`; the card detail swaps it only for a card whose signature family is `fuse`, so
+  live content and every other anti-heavy card keep today's line). `d3-ui/fuse-class-note-1280.webp`, `-844.webp`; two
+  tests in `counterCards.test.tsx` (drop 3's Sticky Bomber, the live Sticky Bomber, drop 3's Bazooka Trooper).
 
 ## Phases 3 and 4 round 1 (REVIEW-D3V): answered
 
@@ -289,7 +324,10 @@ gives the same three. UI-3 touches no file under `sim`, `ai`, `meta` or `content
 
 - `docs/requests/d3-ui-bubble-avoid.md` to the orchestrator: the bubble keeps clear of a drop-3 warning's subject
   (`src/app`, plus two read-only getters in VIEW's `battleView.ts`).
-- `docs/requests/d3-ui-caption-moment.md` to the orchestrator: a HUD moment banner holds a new caption back.
+- `docs/requests/d3-ui-caption-moment.md` to the orchestrator: a HUD moment banner holds a new caption back, and
+  cuts one on screen (fix round 2).
+- Both diffs were regenerated in fix round 2 (the bubble's safe-area insets; the moment's comments) and apply on
+  `d3-ui` after the merge of `main-ipy06f` 63e2e18e, alone or together in either order.
 - `docs/requests/sig3-ui-variant-keys.md` to CONTENT-3: `signatureStringKeys` should list the variant keys (a proposed
   diff for `keys.ts` and `drops.ts`), and the `kw.fuse`, `kw.dive` and four variant strings are CONTENT-3's.
 
@@ -334,6 +372,8 @@ gives the same three. UI-3 touches no file under `sim`, `ai`, `meta` or `content
 - the merge of `main-ipy06f` f2ba3e4e (C3a) and the phases 3-4 nits: the Reduce Fuse still keeps the tank, "Card by
   card" hides an empty column, `chipVariant` calls `kwChipKeys`.
 - the merge of `main-ipy06f` b02b03f6 (clean; both requests still apply).
+- the merge of `main-ipy06f` 63e2e18e (clean) and fix round 2: a moment cuts a caption on screen, the safe-area
+  insets in the bubble request, the "ability" and shell lines, the Fuse class note.
 
 Note for the orchestrator's 18:56 check-in: every item it lists is on `d3-ui` (the Repair glyph and the captions in
 `1bc9237e`, both requests in `0e0fa34b`); the review it quotes was made on 1b699f3, before those were pushed.
@@ -349,5 +389,7 @@ drop-3 cards that fire a drop-1 or drop-2 caption get a true line of their own. 
 keeps clear of the subject; a HUD moment holds a caption back) are requests with exact diffs and tests for the
 orchestrator. Live play, drop 1, drop 2 and every golden are unchanged (hash-proven), and the save is untouched.
 The phases 3-4 nits are done too (the Reduce Fuse still keeps its tank; no empty "Strong vs"), and the chips now take
-their variant from `kwChipKeys`. Remaining: the review of this push; the live check of the bubble once the request is
+their variant from `kwChipKeys`. Fix round 2 is answered: a banner that comes up over a caption cuts it (checked in a
+running battle), the bubble's edge slots keep clear of a notch (checked with a 47 px safe area), and the three nits are
+done. Remaining: the review of this push; the live check of the bubble once the request is
 applied; the War Path teaching nodes (C3a is in, so they can start); the Future's checks on C3b.

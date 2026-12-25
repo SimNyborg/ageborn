@@ -160,10 +160,10 @@
       "diveStrafe": "Dive: a strafe hits the dotted strip 2\u00a0s later. Shoot the plane down first, or spread out.",
       "coverHardlight": "Cover: straight shots glance off hardlight. Lobs pass; the EMP Saboteur switches it off.",
       "sunderPulse": "Sunder: troops in the ring take 20% more damage for 4\u00a0s. Hit them now, or bait the pulse.",
-      "primed": "A glinting enemy has its strike ready. Bait it with a cheap troop, then send your wave.",
+      "primed": "A glinting enemy has its ability ready. Bait it with a cheap troop, then send your wave.",
       "momentumRush": "Momentum: a clear run speeds it up and doubles its first hit. A slow or a stop ends the rush.",
       "overrunSmall": "Overrun: it rides over small troops and tramples them. Bigger or braced troops and forts stop it.",
-      "shoveShell": "Stagger: every third shell staggers the troop it lands on and spoils its swing or aim."
+      "shoveShell": "Stagger: every third shell staggers its target and spoils its swing or aim. Fliers are out of reach."
     },
     "lead": {
       "first": "Tap one of your troops to lead it.",

@@ -324,7 +324,8 @@ export interface CaptionGate {
   calm: boolean;
   /**
    * One of the HUD's big moment banners is up (Overdrive, an evolve, a phase, blocked at their gate; REVIEW-D3V): no
-   * caption starts, an urgent one included (it waits as long as its moment lasts), but a caption already up stays.
+   * caption starts, an urgent one included (it waits as long as its moment lasts), and one on screen gives way as it
+   * does to another text (back in the queue if it was hardly read; an urgent one waits there only until its `until`).
    */
   moment?: boolean;
 }
@@ -433,7 +434,8 @@ export class SignatureCaptions {
   private readonly counts: Record<string, number>;
   private readonly quiet: boolean;
   private readonly pending: Waiting[] = [];
-  private current: { caption: SignatureCaption; since: number; until: number } | null = null;
+  /** The caption on screen; `warnUntil` is its warning's `until` (kept if it goes back in the queue). */
+  private current: { caption: SignatureCaption; since: number; until: number; warnUntil?: number } | null = null;
   /** The tick the last caption left the screen: the next one rests SIG_CAPTION.quietTicks after it. */
   private lastEnd = -SIG_CAPTION.quietTicks;
   /** The player tapped the caption away (its tick is the next update's). */
@@ -518,23 +520,27 @@ export class SignatureCaptions {
     let ended: string | null = null;
     const cur = this.current;
     // an urgent caption (a Sapper's telegraph) replaces a calmer one on screen
-    // (a HUD moment banner holds every new caption back, urgent ones too, but ends none)
-    const urgent = this.quiet || gate.otherOnScreen || gate.moment === true ? -1 : this.pending.findIndex((p) => URGENT.has(p.family));
-    if (cur && (tick >= cur.until || gate.otherOnScreen || (urgent >= 0 && !URGENT.has(cur.caption.family)))) {
+    // (a HUD moment banner holds every new caption back, urgent ones too, and cuts one on screen as another text does)
+    const busy = gate.otherOnScreen || gate.moment === true;
+    const urgent = this.quiet || busy ? -1 : this.pending.findIndex((p) => URGENT.has(p.family));
+    if (cur && (tick >= cur.until || busy || (urgent >= 0 && !URGENT.has(cur.caption.family)))) {
       ended = cur.caption.id;
       this.current = null;
       // gave way within 2 s of showing: it was hardly read, so it goes back in the queue and does not count (nor does
       // it start the rest before the next caption; the text that cut it in keeps the screen busy by itself)
-      if (tick < cur.until && tick - cur.since < SIG_CAPTION.requeueTicks) {
+      // (a warning keeps its subject and its `until`: it waits only while the moment it warns of lasts)
+      const back = cur.warnUntil === undefined || tick < cur.warnUntil;
+      if (tick < cur.until && tick - cur.since < SIG_CAPTION.requeueTicks && back) {
         this.counts[cur.caption.id] = Math.max(0, (this.counts[cur.caption.id] ?? 1) - 1);
-        this.pending.unshift({ family: cur.caption.family, textKey: cur.caption.textKey, tick, carried: false });
+        const { family, textKey, subject } = cur.caption;
+        this.pending.unshift({ family, textKey, tick, carried: false, ...(cur.warnUntil !== undefined ? { until: cur.warnUntil } : {}), ...(subject ? { subject } : {}) });
       } else this.lastEnd = tick;
     }
     if (urgent >= 0 && !this.current) {
       // the urgent caption skips the calm and the rest (`urgent` counted the queue before a cut caption went back in)
       return { show: this.start(this.pending.findIndex((p) => URGENT.has(p.family)), tick), ended };
     }
-    if (this.quiet || this.current || gate.otherOnScreen || gate.moment === true || !gate.calm || tick - this.lastEnd < SIG_CAPTION.quietTicks) return { show: null, ended };
+    if (this.quiet || this.current || busy || !gate.calm || tick - this.lastEnd < SIG_CAPTION.quietTicks) return { show: null, ended };
     const k = this.pending.findIndex((p) => !p.carried || this.onField(p.family, i));
     if (k < 0) return { show: null, ended };
     return { show: this.start(k, tick), ended };
@@ -546,7 +552,7 @@ export class SignatureCaptions {
     const id = sigCaptionId(next.family);
     this.counts[id] = (this.counts[id] ?? 0) + 1;
     const caption: SignatureCaption = { id, family: next.family, textKey: next.textKey, ...(next.subject ? { subject: next.subject } : {}) };
-    this.current = { caption, since: tick, until: tick + SIG_CAPTION.showTicks };
+    this.current = { caption, since: tick, until: tick + SIG_CAPTION.showTicks, ...(next.until !== undefined ? { warnUntil: next.until } : {}) };
     return caption;
   }
 

@@ -76,7 +76,7 @@ describe('drop-3 captions: the strings', () => {
     expect(i18n.t(SIG_DROP3_KEYS.momentum)).not.toMatch(/charge/i);
     // one phrasing for one act: both Dive lines say "Shoot the plane down"
     for (const k of ['hint.sig.dive', SIG_DIVE_STRAFE_KEY]) expect(i18n.t(k), k).toContain('Shoot the plane down first');
-    expect(i18n.t('hint.sig.primed')).toBe('A glinting enemy has its strike ready. Bait it with a cheap troop, then send your wave.');
+    expect(i18n.t('hint.sig.primed')).toBe('A glinting enemy has its ability ready. Bait it with a cheap troop, then send your wave.');
     expect(SIG_DIVE_STRAFE_KEY).toBe('hint.sig.diveStrafe');
     // the strafe line never promises that walking clears it (A18.17.18: a strafe cannot be walked off)
     expect(i18n.t(SIG_DIVE_STRAFE_KEY)).not.toMatch(/moving|bomb|shadow/);
@@ -363,6 +363,9 @@ describe("drop 3's lines for the shared captions (REVIEW-D3V phase 2 item 4)", (
     for (const id of t.rush) expect(line((u) => ({ e: 'charged', id: u, on: true }), id), id).toBe(SIG_DROP3_KEYS.momentum);
     for (const id of t.small) expect(line((u) => ({ e: 'trampled', id: mine.id, by: u }), id), id).toBe(SIG_DROP3_KEYS.overrun);
     for (const id of t.shell) expect(line((u) => ({ e: 'attackStarted', id: u, targetId: mine.id, windupTicks: 10, attackIndex: 0, shove: true }), id), id).toBe(SIG_DROP3_KEYS.shove);
+    // the shell line says fliers are out of reach (REVIEW-D3V round 2 N2): every shell staggerer is ground-only
+    expect(t.shell.length).toBeGreaterThan(0);
+    for (const id of t.shell) expect(c.units[id]!.attacks.some((a) => a.shove && a.hitsAir), id).toBe(false);
     // the old Momentum line names braced spears: no drop-3 charger may read it
     for (const id of t.plain.momentum!) expect(c.units[id]!.age === 'modern' || c.units[id]!.age === 'future', id).toBe(false);
   });
@@ -385,7 +388,7 @@ describe('drop-3 captions: what they are about, and the HUD moments', () => {
     expect(show({ e: 'charged', id: mine.id, on: true })?.subject).toBeUndefined();
   });
 
-  it('let a HUD moment hold back a new caption, an urgent one until its moment is over, and never end one already up', () => {
+  it('let a HUD moment hold back a new caption, an urgent one until its moment is over, and cut one already up', () => {
     const h = harness();
     const diver = h.addUnit(1, 'dive_bomber', 4000_000);
     const tank = h.addUnit(1, 'tankette', 5000_000);
@@ -398,9 +401,32 @@ describe('drop-3 captions: what they are about, and the HUD moments', () => {
     // the banner leaves before the landing: the warning shows then
     h.advance(5);
     expect(c.update(h.input(), FREE).show?.family).toBe('dive');
-    // a caption already up stays while a moment shows
+    // a moment that comes up while the warning shows cuts it (REVIEW-D3V round 2, item 1): hardly read, it goes back
+    // in the queue with its subject and its landing, uncounted, and shows again once the banner leaves
     h.advance(1);
-    expect(c.update(h.input(), MOMENT)).toEqual({ show: null, ended: null });
+    expect(c.update(h.input(), MOMENT)).toEqual({ show: null, ended: 'sig.dive' });
+    expect(c.shown()['sig.dive'] ?? 0).toBe(0);
+    h.advance(2);
+    expect(c.update(h.input(), MOMENT).show).toBeNull();
+    h.advance(1);
+    const again = c.update(h.input(), FREE).show;
+    expect(again?.family).toBe('dive');
+    expect(again?.subject).toEqual({ ids: [diver.id], points: [{ x: 3000_000, halfLu: 50 }] });
+    expect(c.shown()['sig.dive']).toBe(1);
+    // cut again by a banner that lasts past the landing: dropped, not carried, and counted for neither
+    h.advance(1);
+    expect(c.update(h.input(), MOMENT).ended).toBe('sig.dive');
+    h.advance(20);
+    expect(c.update(h.input(), FREE).show).toBeNull();
+    expect(c.waiting()).toEqual([]);
+    expect(c.shown()['sig.dive'] ?? 0).toBe(0);
+    // a calm caption cut after it was read counts and does not come back
+    const read = new SignatureCaptions();
+    expect(read.update(h.input([{ e: 'charged', id: tank.id, on: true }]), FREE).show?.family).toBe('momentum');
+    h.advance(SIG_CAPTION.requeueTicks);
+    expect(read.update(h.input(), MOMENT).ended).toBe('sig.momentum');
+    expect(read.shown()).toEqual({ 'sig.momentum': 1 });
+    expect(read.waiting()).toEqual([]);
     // a warning whose landing passes under a banner is dropped
     const late = new SignatureCaptions();
     late.update(h.input([dive()]), MOMENT);

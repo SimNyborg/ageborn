@@ -489,7 +489,9 @@ export function CardDetailScreen(p: { route: RouteOf<'cardDetail'> }) {
   const myCls = tile.cls;
   // the class rows, less the classes the signature's named lines contradict (F1; every live card keeps its rows)
   const classes = def.kind === 'unit' ? detailCounterClasses(content, def, t) : { strong: tile.strong ?? [], weak: tile.weak ?? [] };
-  const strongNote = myCls && classes.strong.length ? classes.strong.map((c) => counterNoteKey(myCls, c)).find(Boolean) : null;
+  const classStrongNote = myCls && classes.strong.length ? classes.strong.map((c) => counterNoteKey(myCls, c)).find(Boolean) : null;
+  // a Fuse card beats armor with charges, not spears or rockets (REVIEW-D3V round 2 N3; signature content only)
+  const strongNote = sig?.family === 'fuse' && classStrongNote === 'ui.class.legend.pierce' ? 'ui.class.legend.fuse' : classStrongNote;
   const weakNote = myCls && classes.weak.length ? classes.weak.map((c) => counterNoteKey(c, myCls)).find(Boolean) : null;
   // "Card by card": each column only with a card in it, so no heading stands over an empty row (REVIEW-D3V N2)
   const counterCols = (def.kind === 'unit' ? ([['strong', def.strongVs], ['weak', def.weakVs]] as const) : [])

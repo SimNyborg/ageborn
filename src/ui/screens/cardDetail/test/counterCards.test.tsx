@@ -3,6 +3,7 @@
  * stands over an empty row. Most live air and support troops have an empty `strongVs` (the Dive Bomber among them).
  */
 import { content } from '@/content';
+import { contentFor } from '@/content/drops';
 import { afterEach, describe, expect, it } from 'vitest';
 import { mount, type Mounted } from '../../test/harness';
 
@@ -40,5 +41,23 @@ describe('the card detail\'s "Card by card" block', () => {
       m.unmount();
       m = null;
     }
+  });
+});
+
+describe("the card detail's class note for a Fuse card (REVIEW-D3V round 2 N3)", () => {
+  const notes = (): string[] => m!.qa('.cd-crow__note').map((el) => el.textContent ?? '');
+
+  it('says charges, not spears and rockets, for the Sticky Bomber on drop 3', () => {
+    m = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'cardDetail', card: 'sticky_bomber' }], content: contentFor({ signatures: 3 }) });
+    expect(notes()).toContain('Its charges stick to armor and blow.');
+    expect(notes().join(' ')).not.toMatch(/Spears and rockets/);
+  });
+
+  it('keeps the live line, and every other drop-3 anti-heavy card keeps it too', () => {
+    m = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'cardDetail', card: 'sticky_bomber' }] });
+    expect(notes()).toContain('Spears and rockets pierce armor.');
+    m.unmount();
+    m = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'cardDetail', card: 'bazooka_trooper' }], content: contentFor({ signatures: 3 }) });
+    expect(notes().join(' ')).not.toMatch(/charges stick/);
   });
 });
