@@ -7,7 +7,7 @@
  *   and the level trim (A.6 states the gap). Never faceted, never bronze, silver or gold.
  * - **A turret's path**: three pips on the mount plate under the turret (filled for the ranks owned, an ink ring
  *   for the rest) and, at rank III, the branch's part beside the turret's foot: a dark iron cap (Heavy Shot) or a
- *   smoking tar pot (Tar Shot). A new rank stamps in: the turret dips, a puff, the new pip pops 1.35 to 1 with an
+ *   smoking tar pot (Tar Shot). A new rank stamps in: the turret dips, a puff, the new pip pops 1.6 to 1 with an
  *   overshoot; Reduce motion cross-fades instead.
  *
  * Every visual here is a prototype placeholder (`COUNCIL_MARK_VISUALS`, tagged `proto-item12`): a release check
@@ -175,14 +175,16 @@ export class CouncilMarks implements CouncilMarksView {
   }
 
   private puff(): void {
-    const n = this.motion.lite ? 3 : 6;
+    // a ring of dust kicked out from the plate as the turret lands (phase 3 review N3: bigger and wider, so it reads
+    // on a phone as more than the pip filling)
+    const n = this.motion.lite ? 4 : 8;
     for (let i = 0; i < n; i++) {
       const g = new Graphics();
-      g.circle(0, 0, 2.4 + (i % 3)).fill({ color: 0xd9cfbd, alpha: 0.85 });
+      g.circle(0, 0, 3 + (i % 3) * 1.2).fill({ color: 0xd9cfbd, alpha: 0.9 });
       const a = (i / n) * Math.PI * 2;
-      g.position.set(Math.cos(a) * 6, PIP.plateY + Math.sin(a) * 2);
+      g.position.set(Math.cos(a) * 8, PIP.plateY + Math.sin(a) * 2.5);
       this.smoke.addChild(g);
-      this.puffs.push({ g, vx: Math.cos(a) * 28, vy: -14 - (i % 2) * 10, age: 0, life: 420 });
+      this.puffs.push({ g, vx: Math.cos(a) * 44, vy: -18 - (i % 2) * 12, age: 0, life: 520 });
     }
   }
 
@@ -212,21 +214,27 @@ export class CouncilMarks implements CouncilMarksView {
     this.updateTar(dtMs);
   }
 
-  /** The rank-up: the turret dips 80 ms, then the new pip pops from 1.35 with an overshoot over 220 ms. */
+  /**
+   * The rank-up: the turret dips 100 ms (squashed 14%), springs back past its height and settles over 200 ms, while the
+   * new pip pops from 1.6 with an overshoot over 260 ms (phase 3 review N3: the earlier 8% dip and 1.35 pop read on a
+   * phone as the pip filling, not a stamp).
+   */
   private updateStamp(dtMs: number): void {
     if (this.stampT < 0) return;
     this.stampT += dtMs;
     const parent = this.root.parent;
     const reduce = this.motion.reduce;
-    const DIP = 80;
-    const POP = 220;
+    const DIP = 100;
+    const BACK = 200;
+    const POP = 260;
+    const SQUASH = 0.14;
     if (!reduce && parent && this.kind === 'turret') {
-      // squash the turret's foot-anchored root a little, keeping its facing (scale.x sign)
-      const u = this.stampT < DIP ? this.stampT / DIP : Math.max(0, 1 - (this.stampT - DIP) / 120);
-      parent.scale.y = 1 - 0.08 * Math.sin((Math.min(1, u) * Math.PI) / 2);
+      // squash the turret's foot-anchored root, keeping its facing (scale.x sign), then spring back past 1 and settle
+      if (this.stampT < DIP) parent.scale.y = 1 - SQUASH * Math.sin(((this.stampT / DIP) * Math.PI) / 2);
+      else parent.scale.y = 1 - SQUASH * (1 - easeOutBack(Math.min(1, (this.stampT - DIP) / BACK), 2.4));
     }
     const t = Math.max(0, this.stampT - DIP) / POP;
-    const s = reduce ? 1 : 1.35 - 0.35 * easeOutBack(t, 2.2);
+    const s = reduce ? 1 : 1.6 - 0.6 * easeOutBack(t, 2.2);
     this.pips.alpha = reduce ? Math.min(1, 0.3 + t) : 1;
     // scale about the new pip's centre
     const cx = this.kind === 'turret' ? (this.stampRank - 2) * PIP.step : 0;

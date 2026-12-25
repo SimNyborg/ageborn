@@ -67,6 +67,31 @@ switch, off in the live game.
   from state.
 - N2: noted, no action.
 
+### phase 3 round 1 (FIX), answered in the commit after `d384a107`
+
+1. *Tray pips clipped two-line names:* the pips are now a short row under the class icon, filling left to right as
+   in the popover (`src/ui/hud/paths.css`). On the tightest phone trays, where the icon drops under the price, the row
+   sits beside the icon on its left with 6 px pips; on the 667 x 375 tray (no names) at the card's foot; and the pips
+   step aside while a card shows its wait. Measured in the seven-troop tray at 844 x 390: the row ends 4 px above the
+   first line of "Hunting Wolves" and "Sabertooth" (2 px at 800 x 360). New `tests/e2e/councilPips.spec.ts`: 14
+   checks (667 x 375, 800 x 360, 812 x 375, 844 x 340, 844 x 390, 852 x 393 and 1280 x 720, in the four-troop tray
+   and the tightest tray). It injects `CardPips`' markup into each card of a production tray (the overlay is dev only)
+   and fails when the row touches a word of the name, the price or the class icon, or leaves the card. All 14 pass
+   on the new CSS and all 14 fail on the old one. New `src/ui/hud/test/cardPips.test.tsx` pins the markup the spec
+   injects. The spec checks the name's words, as hud.spec does for the class icon, not the whole name box. The box's
+   top 12 px is the scrim's fade: the class icon already sits on it in those trays, and no pip fits between the price
+   and that fade on a 48 px card. A.6 "As built" says so.
+2. *Phase 1 items 1-3:* answered in `d384a107`, which came after the judged head `37ceb820` (see the section above).
+- N1: the contact sheet now waits for P3's marks bundle (`levelMarksReady`, when the provider has it) before it
+  draws, so `t=400` freezes with P3's marks on. Not tried against `p3-marks` here (that branch is not merged into
+  this one).
+- N2: kept as cut. The base wall courses (Thick Walls, Keep Walls) and the turret bands are not drawn in the
+  prototype; listed under "Not done yet" so the owner check knows that the two base picks show only in the Council
+  sheet and the base's HP.
+- N3: the lane stamp is stronger. The turret squashes 14% (was 8%) over 100 ms and springs back past its height,
+  eight wider dust puffs kick out (was six), and the plate pip pops from 1.6 (was 1.35). The final look waits for the
+  art pass.
+
 ## Phase 1: what was built
 
 **The switch.** `src/content/upgradePaths.ts`: `LIVE_UPGRADE_PATHS = false` and `withUpgradePaths(content)`, a content
@@ -268,7 +293,8 @@ side 1's plate pips filled right to left (now left to right), "1.5 s." broke bef
 - Phase 4 open: the bots' upgrade share is 19-20% (target about 25%) and Standard buys 9 (target 10-16); the Full War
   runs 34 s longer with more Final Bells; gate 5 (pick balance) is unmeasured; the overlay costs about 43% headless
   speed (the AI's rank reads are the first place to profile).
-- Phase 3 limits: no wall courses on the base; no rank-up sound of its own; the contact sheet
+- Phase 3 limits: no wall courses on the base for Thick Walls and Keep Walls (the owner check sees those two picks
+  only in the Council sheet and the base's HP); no turret bands; no rank-up sound of its own; the contact sheet
   does not show P3's art marks (other branch).
 - Phase 4: no measurements.
 

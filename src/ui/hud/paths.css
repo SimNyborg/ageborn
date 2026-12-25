@@ -54,26 +54,57 @@
   }
 }
 
-/* A tray card's pips: a short ladder on the right edge under the class icon, filling from the bottom, clear of the
-   price (top left), the name (bottom) and the portrait's middle. */
+/* A tray card's pips: a short row filling left to right (as in the popover), tucked under the class icon and clear of
+   the price (top left) and every word of the name, a two-line name included (phase 3 FIX 1: a ladder down the right
+   edge reached into two-line names at 844 x 390). `councilPips.spec.ts` checks it at every tray size. */
 .hud-card-pips {
   position: absolute;
-  top: 27px;
-  right: 3px;
+  top: 29px;
+  right: 4px;
   z-index: 3;
-  padding: 3px 2px;
+  display: inline-flex;
+  padding: 3px;
   border-radius: 99px;
   background: rgba(8, 10, 14, 0.72);
   pointer-events: none;
+  transition: opacity var(--ui-dur-micro) var(--ui-ease-out);
 }
 
-.hud-card-pips .council-pips {
-  flex-direction: column-reverse;
-}
-
+/* Phones: the icon is 2-18 px down the right edge; the row sits under it, above a two-line name's first word. */
 .hud.is-compact .hud-card-pips {
   top: 20px;
   right: 2px;
+  padding: 2px;
+}
+
+/* The wait says what matters while it counts (it sits mid-card): the pips step aside, as the name does on tiny cards. */
+.hud-card:has(.hud-card-wait) .hud-card-pips {
+  opacity: 0;
+}
+
+/* Very narrow cards (the tightest phone trays): the icon drops under the price at the right edge, so the row sits
+   beside it, on its left, level with its middle (hud.css puts the 14 px icon 20 px down, 1 px from the edge). */
+@container hudcards (max-width: 380px) {
+  .hud .hud-card .hud-card-pips {
+    top: 25px;
+    right: 19px;
+  }
+
+  .hud .hud-card .hud-card-pips .council-pips {
+    --pip: 6px;
+    gap: 1.5px;
+  }
+}
+
+/* Tiny cards (the 667 x 375 tray, 29 x 39): the icon is a gem on the top border and the tray shows no names, so the
+   row sits at the foot, where a name would be. */
+@container hudcards (max-width: 350px) {
+  .hud .hud-card .hud-card-pips {
+    top: auto;
+    bottom: 3px;
+    right: 50%;
+    translate: 50% 0;
+  }
 }
 
 /* ---------------------------------------------------------------- the path in the popover */

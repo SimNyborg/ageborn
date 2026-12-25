@@ -60,6 +60,10 @@ export default function CouncilSheet() {
       const art = createArtProvider({ manifest: MANIFEST, quality: 'high', teamPreset: preset, dpr, worldPxPerLu: zoom });
       await art.preload([age]);
       await Promise.race([art.atlas.unitSheetsReady([age]).catch(() => undefined), new Promise<void>((r) => setTimeout(r, 10_000))]);
+      // P3's level marks load as a bundle of their own (`levelMarksReady` on the provider once P3 lands): wait for it,
+      // so a frozen sheet (`t=`) shows P3's marks beside the Council pips (phase 3 review N1).
+      const p3Marks = (art as { levelMarksReady?: (a: AgeId) => Promise<void> | null }).levelMarksReady?.(age) ?? null;
+      if (p3Marks) await Promise.race([p3Marks.catch(() => undefined), new Promise<void>((r) => setTimeout(r, 10_000))]);
       if (disposed) return;
       const world = new Container();
       world.scale.set(zoom);
