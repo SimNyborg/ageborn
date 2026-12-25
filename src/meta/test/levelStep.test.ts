@@ -79,7 +79,7 @@ describe('level step (item 58 change 3 step 6)', () => {
         expect(p.tier).toBeGreaterThanOrEqual(3);
         expect(p.tier).toBeLessThanOrEqual(7);
         expect(Math.abs(p.lift)).toBeLessThanOrEqual(LEVEL_STEP_LADDER.range);
-        expect(opponentRating(LEVEL_STEP_LADDER, p.tier, p.level, avg)).toBe(p.shown);
+        expect(opponentRating(LEVEL_STEP_LADDER, p.tier, p.level, avg, 5)).toBe(p.shown);
       }
     }
   });

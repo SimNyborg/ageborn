@@ -24,8 +24,12 @@ export interface LevelStepTable {
 }
 
 export const LEVEL_STEP_LADDER: Readonly<LevelStepTable> = {
-  anchors: [457, 598, 622, 1048, 1048, 1300, 1300, 1364, 1364, 1395, 1395],
-  levelPoints: [220, 220, 220, 220, 220, 220, 220, 220, 220, 220, 220],
+  // `rating --mode full --ai-rules depth-b,floor-home,floor-counter --patch tools/patches/item58-change5.json`
+  // (2026-12-25): the refit with tier V at 1,300; tiers VIII-X pool with VII's neighbours (phase C retunes them).
+  anchors: [509, 577, 651, 998, 1070, 1300, 1317, 1350, 1366, 1366, 1366],
+  // The same run's level edge: L3 177 [155, 199], L5 182 [161, 205], L8 147 [127, 167]; each arena level takes the
+  // nearest measured level's, rounded to 10 (index 0 is unused).
+  levelPoints: [180, 180, 180, 180, 180, 180, 180, 150, 150, 150, 150],
   range: 2,
   liftCost: 30,
   aim: 70,

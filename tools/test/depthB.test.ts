@@ -80,4 +80,19 @@ describe('item 58 phase B tools', () => {
     expect(readFileSync('src/content/raw/economy.ts', 'utf8')).toContain(`levelStepBp: DEPTH_B_LIVE ? ${patch.economy.levelStepBp} : 500`);
     expect(content.economy.levelStepBp).toBe(DEPTH_B_LIVE ? 350 : 500);
   });
+
+  it("gives the board's Arena 1 floor bots Arena 1's step 4a when they play depth-b, as depthBRules does", () => {
+    const cells = skillCells({ ...skillDefaults('smoke'), rows: ['SK9', 'SK9b'], floor: 'phase-in', botRules: ['depth-b'], workers: 1 });
+    const rulesOf = (tag: string): readonly string[] | undefined => {
+      const c = cells.find((x) => x.tag === tag);
+      return c && c.b.kind === 'bot' ? c.b.rules : undefined;
+    };
+    expect(rulesOf('sk9b.2')).toEqual(['depth-b', 'floor-home', 'depth-b-a1']);
+    expect(rulesOf('sk9.a1.0')).toEqual(['depth-b', 'floor-home', 'depth-b-a1']);
+    expect(rulesOf('sk9.a2.2')).toEqual(['depth-b', 'floor-home', 'floor-counter']);
+    // without depth-b nothing is added
+    const live = skillCells({ ...skillDefaults('smoke'), rows: ['SK9b'], floor: 'phase-in', botRules: [], workers: 1 });
+    const b = live.find((x) => x.tag === 'sk9b.2')?.b;
+    expect(b && b.kind === 'bot' ? b.rules : undefined).toEqual(['floor-home']);
+  });
 });
