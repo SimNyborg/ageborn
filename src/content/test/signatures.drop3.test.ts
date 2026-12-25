@@ -298,7 +298,8 @@ describe('the reworded shared rules hold for every card that uses them (A18.17.1
   const desc = (u: UnitDef): string => s(u.descKey);
 
   it('says "knocks back" in a Momentum card\'s own line exactly when it knocks back', () => {
-    expect(s('kw.momentum.rule')).toBe('After a clear run on Charge, it charges: it moves faster and its first hit deals double. A slow, a stop, a knockback or another stance ends the charge.');
+    // F2 round 3: the Steam Golem charges at today's pace, so the shared rule leaves the pace to each card's line
+    expect(s('kw.momentum.rule')).toBe('After a clear run on Charge, it charges: its first hit deals double. A slow, a stop, a knockback or another stance ends the charge.');
     const list = users('momentum');
     expect(list.length).toBeGreaterThan(3);
     for (const [, u] of list) {
