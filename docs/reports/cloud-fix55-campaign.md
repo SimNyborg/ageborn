@@ -3,6 +3,48 @@
 Branch `fix55-campaign`, from `origin/main-ipy06f`. Brief: `docs/design-history/item55-audit-2.md` section 5.6.
 Newest section first.
 
+## Push 5: round 3 FIX (design-8)
+
+READY FOR REVIEW: 028d4abdf8dbb8fea0d576a8f719adf5f2987453 the round 3 FIX (Conqueror chests already reached) and nits
+1, 3 and 5, plus the merge of origin/main-ipy06f. P1 (five capsule tiers) follows as its own push.
+
+### FIX 1 (S2): a chest already reached when the fold ships
+
+- `src/meta/conquest.ts`: new `settleConquerorMilestones(save, content, now, folded)` pays every Conqueror milestone the
+  track has reached and nobody has paid, as a War Path Capsule of the milestone's tier, plus its title.
+  `conquest.milestonesClaimed` stays the record, so a chest Conquest paid never pays twice. `applyConquerorMilestones`
+  keeps its level check and calls it.
+- It runs on the first timer tick (`src/meta/timers.ts`; boot ticks every loaded save, so a veteran's chest is in the
+  tray before any screen shows the track) and after every War Path result, whatever level was played
+  (`src/meta/warPath.ts`; a chest still due there shows with the result).
+- `src/content/conquestFold.ts`: the track's `next` is the first chest not paid, so the sheet never calls a later
+  chest "next" while one is reached and unpaid (in practice the tick has already paid it).
+- `src/app/tester.ts`: the tester profiles mark the chests their stars reach as claimed, as a player at that point
+  would have them; otherwise their first tick would hand out chests the tester tests do not expect.
+- Tests (`src/meta/test/conquestFold.test.ts`, "a chest the track had already reached when the fold shipped"): the
+  reviewer's case (Stone, Bronze and Medieval at 3 stars, no Conquest: track 12, nothing claimed) shows "next" 9 before
+  and 18 after; the first tick pays the 9 chest once and a second tick nothing; a War Path result on a level outside
+  the track pays it once; a chest Conquest paid is never paid again, and nothing pays with the switch off.
+- Captures (dev page, the reviewer's save; the page is reloaded so boot ticks it as a real load):
+  `r3fix-r3tray-phone.jpg` (the chest waits in the tray: "Jade Capsule, From the War Path"),
+  `r3fix-r3boss-phone.jpg` and `r3fix-r3boss-desktop.jpg` (Mama Moss: "12/27 stars · next chest at 18").
+
+### Nits
+
+1. Done: carried stars on a node not beaten yet are gold outlines on the empty star (`WarPathMap.tsx`, `warPath.css`);
+   the old duller colour never reached the star, whose fill is fixed (`r3fix-wpmap-phone.jpg`, the Stone boss).
+2. Not changed: the icons that would fit are taken (the crown marks the boss row, the flag the Lieutenant header,
+   the trophy the road). A Conqueror mark of its own needs new art, so I left it for the art pass.
+3. Done: `conquestFoldStep.up` builds a new object and leaves its input alone.
+4. Noted for the merge order (`ResultScreen.tsx`); nothing changed in it in this push.
+5. Written into `docs/decisions.md`: the fold is one-way; `warPath.carried` is frozen once the step has run.
+
+### Checks
+
+- `npm run typecheck` 0, `npm run lint` 0 on the merge.
+- Whole vitest suite on the merge: 546 files passed, 1 skipped; 10,950 tests passed, 3 skipped. `npm run build` 0.
+- `src/sim` untouched; `SIM_VERSION` unchanged.
+
 ## Push 4: round 2 FIX (design-7)
 
 READY FOR REVIEW: fcd9d6aa873653ae9173f9e90938ab8aba972619 the round 2 FIX (the scripted third capsule off-script) and nit 1, on top of push 3
