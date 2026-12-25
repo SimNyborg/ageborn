@@ -117,7 +117,8 @@ export function drop3Fixture(): CompiledContent {
   }));
   set('star_mortar', attack0((a) => ({ ...a, damage: 47, volley: 3, volleyStepLu: 40, splashRadius: 25 })));
   set('assault_gun', attack0((a) => ({ ...a, damage: 79, shove: { every: 3, knockback: 0 } })));
-  // Drop-1 and drop-2 families on drop-3 cards
+  // Drop-1 and drop-2 families on drop-3 cards; the Long Shot's Snag (item 51 7.7)
+  set('pulse_trooper', attack0((a) => ({ ...a, onHit: [...(a.onHit ?? []), { kind: 'slow', magnitudeBp: 2000, durationMs: 1000 }] })));
   for (const id of ['tankette', 'hover_tank']) {
     set(id, (u) => ({ ...u, abilities: [...u.abilities.filter((a) => a.kind !== 'firstHitBonus'), { kind: 'firstHitBonus', multBp: 20000, knockback: 0, idleResetMs: 0, runUpLu: 120, chargeSpeedBp: 5000 }] }));
   }

@@ -70,3 +70,20 @@ export function vanguardBreach(def: Pick<UnitDef, 'abilities'>): 'raider' | 'ove
   if (kinds.has('overrun')) return 'overrunner';
   return null;
 }
+
+/**
+ * The chip string of a variant (A18.17.18: the chip reads `kw.<family>.<variant>.name`), or null: a plain card, or
+ * Flying, which keeps its own chip (the Sky Fortress's `carpet` only feeds the count).
+ */
+export const variantNameKey = (r: Pick<SigRow, 'family' | 'variant'>): string | null =>
+  r.variant === undefined || REPEATABLE.has(r.family) ? null : `kw.${r.family}.${r.variant}.name`;
+
+/** The variant rows whose chip string is missing from `table` (a flat string table), as `<id>: <key>`, sorted. */
+export function missingVariantKeys(rows: readonly SigRow[], table: Readonly<Record<string, string>>): string[] {
+  return rows
+    .flatMap((r) => {
+      const key = variantNameKey(r);
+      return key === null || Object.hasOwn(table, key) ? [] : [`${r.id}: ${key}`];
+    })
+    .sort();
+}
