@@ -82,3 +82,46 @@ the report.
   cover crop (art box 60x81 at 844x390, so about 74% of the still's width shows), the Tragic Chorus's near eye comes
   within a few pixels of the frame's right edge (`r1-stills-album-1280.jpg`). Linting against the visible card
   window rather than the square still would catch this for future cards.
+
+## fix55-units round 2: PASS (merge-ready 86988cd920cf1380d7a33ef5bc052a6b752a7de9)
+
+**How I checked.** Commit `86988cd920cf1380d7a33ef5bc052a6b752a7de9` (the READY line; `4fb8fcae` after it only edits
+the report), trial-merged onto `origin/main-ipy06f` `b02b03f6`: a fast-forward, no conflict. Round 2 over round 1:
+`render_portraits.py` (card-window eye check), one-line `PORTRAIT_YAW_DEG` in `boulder_hurler.py` and `sapper.py`,
+the eight Fleet/Future stills re-rendered, 16 handover stills under `art/blender/handover/fix55-units/portraits/`
+(outside `public/`, so not shipped), the preview sheets and `portraitPreviews.gen.ts`, the report.
+
+- `npm run typecheck`, `npm run lint`: pass. Whole vitest suite: 530 files, 10783 passed, 3 skipped (goldens,
+  `tests/integrity`, `portraitPreviews.test.ts`). `npm run build`: passes. `pack_portrait_previews.py --check`:
+  matches.
+- Sim untouched: no file under `src/sim`, `src/ai`, `src/meta`, `src/core`, `src/content`, `src/i18n`,
+  `package.json` or the lockfile differs; `SIM_VERSION` `10.0.0`; the same 36 seeded matches (live, drops 1 and 2)
+  give hashes identical to `b02b03f6`.
+- Captures at 844x390 and 1280x720 on the commit and the base: `r2-sunball-detail-844.jpg` and
+  `r2-sunball-detail-1280.jpg` (card detail), `r2-album-844.jpg` and `r2-album-1280.jpg` (Boulder Hurler and the
+  eight troopers with their neighbours, base left, round 2 right), `r2-stills-base-r1-r2.jpg` (raw stills magnified
+  to read the heads: base, round 1, round 2; red lines mark the card tile's visible window).
+- No string is new or changed.
+
+**What holds.**
+
+- FIX 1 is done as proposed. The eight installed stills now show the lane's current heads in the new card pose:
+  on the Sunball Thrower's card detail the card and the animated unit beside it wear the same closed visor at both
+  sizes. The new-head stills wait in the handover folder, so nothing is lost.
+- FIX 2 is done. The HANDOVER in the report releases the eight scripts and two kits, lists every head change by
+  function, gives the scratch-sheet numbers MOTION-LIB must reproduce, names the budget limits not to undo, and says
+  how to install the 16 stills (same commit as the sheets, repack, delete the folder) or re-render them. It carries
+  nits 1 and 2 to the V8 fight review.
+- Nit 3 is done better than asked: the lint now projects both eyeballs (head kit and the Bronze face kit) against
+  the card tile's 3:4 window with a 4% margin, which caught the Sapper and the Boulder Hurler. Both now turn a little
+  further and read more frontal on the card; all 203 stills pass per the report. The lint code is correct as read
+  (the comprehension's `sy` does not touch the outer one; the face-kit wrapper keeps the original call).
+
+**FIX items.** None.
+
+**Nits (not blocking).**
+
+- `sapper.py` and the round-1 `still_pose` hooks (Pelt Rager, Highlander, Beast Caller, Thracian Raider, Torch Runner)
+  are outside the brief's named unit scripts. They are card-only lines at the end of each file, in the brief's spirit
+  (a per-card override), and merge trivially, but MOTION-LIB should know that these modules now carry still-only
+  constants. A line in the handover would do.
