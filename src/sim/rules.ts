@@ -14,6 +14,7 @@ import type {
   CardId,
   CompiledContent,
   DamageMod,
+  DiveShape,
   DmgType,
   EconomyRules,
   FormationRules,
@@ -261,6 +262,10 @@ export interface AttackRules {
   shove: { every: number; kb: number } | null;
   /** Focus (signatures drop 2, A18.17.17): the ramp on consecutive hits on one target; null = none. */
   focus: FocusRules | null;
+  /** Fuse (signatures drop 3, A18.17.18; M0 compile stub, read by SIM-A3): the charge a landed swing sticks; null = none. */
+  fuse: FuseRules | null;
+  /** The volley row (signatures drop 3, A18.17.18; M0 compile stub, read by SIM-B3): mlu between shells, 0 = none. */
+  volleyStep: number;
 }
 
 export interface UnitRules {
@@ -356,6 +361,65 @@ export interface UnitRules {
   rampage: RampageRules | null;
   /** Signatures drop 2 (A18.17.17): Backstep, Tunnel and Overrun (`sig2bRules.ts`); null when the card uses none. */
   sig2b: Sig2bRules | null;
+  /*
+   * Signatures drop 3 (A18.17.18) and the Samurai's First Cut: M0 compile stubs, read from content and used by no rule
+   * yet (SIM-A3: `dive`; SIM-B3: `hardlight`, `healTags`, `pulseStatuses`, `primed`; SIM-C3: `draw`). Every card
+   * without the fields compiles to null, 0, an empty list or false, so they are inert on it.
+   */
+  /** Dive (A18.17.18); null when the card has none. */
+  dive: DiveRules | null;
+  /** Hardlight Cover and the EMP switch (A18.17.18); null when the card has neither. */
+  hardlight: HardlightRules | null;
+  /** Heal tags (A18.17.18): the tag bits a healer's targets must carry one of; 0 = every ally (and every non-healer). */
+  healTags: number;
+  /** The pulse status (A18.17.18): the statuses a `timeStop` pulse applies instead of its stun; empty = none. */
+  pulseStatuses: readonly StatusRules[];
+  /** Primed (A18.17.18, `SignatureDef.primed`): the sim emits `primed` for this card's cycle and the observation flags it. */
+  primed: boolean;
+  /** The First Cut (`item15-samurai-age.md` 4.2); null when the card has none. */
+  draw: DrawRules | null;
+}
+
+/** Fuse (A18.17.18) in runtime units: the blast delay (ticks), the now and blast shares (bp), the radius (mlu). */
+export interface FuseRules {
+  delayTicks: number;
+  nowBp: number;
+  blastBp: number;
+  radius: number;
+  needsPlanter: boolean;
+}
+
+/** Dive (A18.17.18) in runtime units: distances in mlu, times in ticks, damage whole (scaled by level at the lock). */
+export interface DiveRules {
+  /** The ability's index in the card's abilities. */
+  slot: number;
+  every: number;
+  search: number;
+  minTargets: number;
+  telegraph: number;
+  shape: DiveShape;
+  half: number;
+  damage: number;
+  dmgType: DmgType;
+  maxTargets: number;
+  lockout: number;
+  /** The escort's lead over its side's front, mlu; −1 = no escort rule. */
+  escort: number;
+}
+
+/** Hardlight (A18.17.18): this card's Cover is hardlight (`cover`), and how long its EMP switches enemy hardlight off (ticks, 0 = none). */
+export interface HardlightRules {
+  cover: boolean;
+  offTicks: number;
+}
+
+/** The First Cut (`item15-samurai-age.md` 4.2) in ticks, mlu and bp. */
+export interface DrawRules {
+  readyTicks: number;
+  sheatheTicks: number;
+  multBp: number;
+  drawTicks: number;
+  clear: number;
 }
 
 /** A fort card in runtime units (DESIGN A16.14): distances in mlu, times in ticks, HP and damage whole. */
@@ -390,6 +454,8 @@ export interface FortRules {
   cover: { behind: number; bp: number } | null;
   /** Hardlight Barrier: regen bp of max HP per 20 ticks after `delayTicks` without damage. */
   regen: { bpPerStep: number; delayTicks: number } | null;
+  /** A Mint (queue item 42): gold per payout (milli), the payout interval, the purse, the kill XP rate. */
+  mint: { goldMilli: number; everyTicks: number; payouts: number; bountyXpBp: number } | null;
 }
 
 /** The fort rules of a match (DESIGN A16.14.2, spec 13) in runtime units; null for content without forts. */
@@ -654,6 +720,12 @@ export interface SimRules {
    * false (every content that predates signatures) the formation pass and the signature checks are skipped.
    */
   sigActive: boolean;
+  /**
+   * Signatures drop 3 (A18.17.18), M0: which drop-3 state the content needs. `dive`: some unit dives, so every side
+   * carries `diveLockTick`; `hardlightOff`: some EMP switches hardlight off, so hardlight Cover troops carry
+   * `coverOffUntil`. Both false on every content before drop 3.
+   */
+  sig3: { dive: boolean; hardlightOff: boolean };
 }
 
 /** The six starter emotes (B15 `BaseEmoteId`). */
@@ -792,6 +864,8 @@ function attackRules(
     aim: a.aim === true,
     shove: a.shove && a.shove.every > 0 ? { every: Math.trunc(a.shove.every), kb: mlu(a.shove.knockback) } : null,
     focus: focusRules(a),
+    fuse: fuseRules(a),
+    volleyStep: a.volley !== undefined && a.volley > 1 ? mlu(nonNeg(a.volleyStepLu)) : 0,
   };
 }
 
@@ -857,6 +931,12 @@ function unitRules(def: UnitDef, idx: number, content: CompiledContent, battle: 
     sig: sigUnitRules(def),
     rampage: rampageRules(def),
     sig2b: sig2bRules(def),
+    dive: diveRules(def),
+    hardlight: hardlightRules(def),
+    healTags: healTagsOf(def),
+    pulseStatuses: pulseStatusesOf(def),
+    primed: def.signature?.primed === true,
+    draw: drawRules(def),
   };
   def.abilities.forEach((ab: AbilityDef, slot) => {
     switch (ab.kind) {
@@ -972,6 +1052,80 @@ function unitRules(def: UnitDef, idx: number, content: CompiledContent, battle: 
   return r;
 }
 
+// ---------------------------------------------------------------------------------------------
+// Signatures drop 3 (A18.17.18) and the Samurai's First Cut: M0 compile stubs. Each reads its content field into
+// runtime units; no rule uses the result yet (SIM-A3, SIM-B3 and SIM-C3 do). Content without the field compiles to
+// null, 0, an empty list or false.
+
+/** A whole, non-negative number from a content value (0 for anything else). */
+const nonNeg = (v: number | undefined): number => (v !== undefined && Number.isFinite(v) && v > 0 ? Math.trunc(v) : 0);
+
+/** An attack's Fuse, or null when it has none. */
+function fuseRules(a: AttackDef): FuseRules | null {
+  const f = a.fuse;
+  if (!f) return null;
+  return { delayTicks: msToTicks(nonNeg(f.delayMs)), nowBp: nonNeg(f.nowBp), blastBp: nonNeg(f.blastBp), radius: mlu(nonNeg(f.radius)), needsPlanter: f.needsPlanter };
+}
+
+/** A unit's Dive, or null when it has none. */
+function diveRules(def: UnitDef): DiveRules | null {
+  const slot = def.abilities.findIndex((ab) => ab.kind === 'dive');
+  const ab = def.abilities[slot];
+  if (!ab || ab.kind !== 'dive') return null;
+  return {
+    slot,
+    every: msToTicks(nonNeg(ab.everyMs)),
+    search: mlu(nonNeg(ab.searchLu)),
+    minTargets: nonNeg(ab.minTargets),
+    telegraph: msToTicks(nonNeg(ab.telegraphMs)),
+    shape: ab.shape,
+    half: mlu(nonNeg(ab.halfLu)),
+    damage: nonNeg(ab.damage),
+    dmgType: ab.dmgType,
+    maxTargets: nonNeg(ab.maxTargets),
+    lockout: msToTicks(nonNeg(ab.sideLockoutMs)),
+    escort: ab.escortLu === undefined ? -1 : mlu(nonNeg(ab.escortLu)),
+  };
+}
+
+/** A unit's hardlight Cover and EMP switch, or null when it has neither. */
+function hardlightRules(def: UnitDef): HardlightRules | null {
+  let cover = false;
+  let offTicks = 0;
+  for (const ab of def.abilities) {
+    if (ab.kind === 'cover' && ab.hardlight === true) cover = true;
+    if (ab.kind === 'emp' && ab.hardlightOffMs !== undefined && ab.hardlightOffMs > 0) offTicks = msToTicks(nonNeg(ab.hardlightOffMs));
+  }
+  return cover || offTicks > 0 ? { cover, offTicks } : null;
+}
+
+/** A healer's tag bits (0 = every ally). */
+function healTagsOf(def: UnitDef): number {
+  for (const ab of def.abilities) if (ab.kind === 'heal' && ab.tags !== undefined) return tagMask(ab.tags);
+  return 0;
+}
+
+/** A `timeStop`'s pulse statuses (empty = the stun as before). */
+function pulseStatusesOf(def: UnitDef): readonly StatusRules[] {
+  for (const ab of def.abilities) if (ab.kind === 'timeStop' && ab.statuses !== undefined) return ab.statuses.map(statusRules);
+  return [];
+}
+
+/** A unit's First Cut, or null when it has none. */
+function drawRules(def: UnitDef): DrawRules | null {
+  for (const ab of def.abilities) {
+    if (ab.kind !== 'draw') continue;
+    return {
+      readyTicks: msToTicks(nonNeg(ab.readyMs)),
+      sheatheTicks: msToTicks(nonNeg(ab.sheatheMs)),
+      multBp: nonNeg(ab.multBp),
+      drawTicks: msToTicks(nonNeg(ab.drawMs)),
+      clear: mlu(nonNeg(ab.clearLu)),
+    };
+  }
+  return null;
+}
+
 /**
  * Ranks (A2.7 formation): sorts a unit into the melee front, the ranks behind it, or neither, and fixes a
  * ranked unit's place as a share of its first attack's range (the Long range share when that attack has a
@@ -1027,6 +1181,9 @@ function fortRules(def: FortDef, content: CompiledContent): FortRules {
       : null,
     cover: def.cover ? { behind: mlu(def.cover.behindLu), bp: def.cover.rangedTakenBp } : null,
     regen: def.regen ? { bpPerStep: def.regen.bpPerSec, delayTicks: msToTicks(def.regen.delayMs) } : null,
+    mint: def.mint
+      ? { goldMilli: def.mint.goldPerPayout * MILLI, everyTicks: msToTicks(def.mint.everyMs), payouts: def.mint.payouts, bountyXpBp: def.mint.bountyXpBp }
+      : null,
   };
 }
 
@@ -1406,6 +1563,7 @@ function compileRules(content: CompiledContent): SimRules {
     research: researchRules(content, unitList, infantry),
     forts,
     sigActive: econ.links !== null || unitList.some((u) => u.sig !== null || u.attacks.some((a) => a.shove !== null || a.shatter)),
+    sig3: { dive: unitList.some((u) => u.dive !== null), hardlightOff: unitList.some((u) => u.hardlight !== null && u.hardlight.offTicks > 0) },
   };
 }
 

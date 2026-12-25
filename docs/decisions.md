@@ -4752,3 +4752,109 @@ off.
 - **The call-up plays `FrameSwap`** on the Result: from the army before's service frame when the promotion put the
   frame on, from the worn frame when the player taps Wear it.
 - **Each frame set keeps its own tone limit:** the Codex test 0.385, ranks-art's service frame test 0.42.
+- **The rank moments' sounds are called before they exist** (`rank_up`, `rank_top` for rank 40's Large moment,
+  `frame_on`; `RANK_SOUNDS` in `ui/screens/model/ranks.ts`): the audio service drops unknown ids, and `ranks.test.tsx`
+  keeps the switch off until all three are in the manifest and the recorded sheet.
+
+
+## Signatures drop 3 (LEAD, M0): the contract pass for drop 3 and the Samurai Age (2026-12-25)
+
+PLAN-3 section 6.1 items 1-3; DESIGN B15.5 lists the contracts. Choices where the design left one:
+- **One contract pass for both** (WP0 bumps once): drop 3's fields, slots, events and observation fields, and the
+  Samurai's list (`item15-samurai-age.md` B15.5). The pending ids are types in `contracts/ids.ts` beside `AgeId`
+  (`GeneralId` itself lives in `src/content/types.ts`; the pending id sits in contracts because only contracts are
+  shared by every layer that will key a table by it).
+- **`WINDOW_XP_8` is not a contract:** contracts are type-only, and it is a content value. It lands with the Samurai's
+  content work in `src/content/raw/economy.ts`, which reads it only after the Samurai's switch.
+- **Event fields follow the events' convention:** the Samurai doc writes `drawCaught { unit, by }`; every unit event
+  names its unit `id`, so the contract is `drawCaught { id, by }`, `drawSheathe { id }`, `drawReady { id }`.
+- **`Observation.units[].ready` is `true` or absent**, like drop 3's `coverOff` and `primed`; `diving.p` is in the
+  observer's frame and unit like the unit's own `p` (milli-lu).
+- **`SignatureFamily` `draw` needs a glyph** (the table is complete by type): the lead drew one in
+  `core/keywordGlyphs.ts` (a sheathed sword, its guard thumbed out so a line of blade shows; distinct from Frenzy's
+  crossed blades) and moved the glyph test's family count to 47. The Samurai's UI track owns it from here and may
+  redraw it.
+- **Hash tags:** drop 3 −81 `coverOffUntil`, −82 `diveReadyTick`, −83 `diveAt`, −84 `diveLockTick`, −85 reserved for
+  SIM-A3's pending delayed impacts, −86 to −89 free by request; the Samurai −91 `draw`, −92 and −93 free.
+- **I15, the interface with item 15** (`docs/requests/sig3-item15-interface.md`, proposed, not yet agreed): overlays in
+  the order drops 1-2, `merge15`, `drop3Modern`, `drop3Future`; `drop3Future` refuses unmerged content (an error, never
+  a silent skip) and `contentFor({ signatures: 3 })` compiles Modern alone until item 15's overlay exists; the cache and
+  counter files keyed by `(drop, merge15)`; item 15 exports `merge15`, `applyMerge15`, `mergedFutureRows` (units only,
+  with the hidden summons and the levy) and a live flag; the merge owns `age` and every rescaled number, drop 3 owns
+  signatures, formations, its kind fields and the two-row tag audit, and writes its number changes as deltas over the
+  merged rows, guarded by a perturbation test; every per-age visual is keyed by item 15's `ArtAge` through a shim.
+
+## Signatures drop 3 (GATES-3): the integrity rules and the gate tools (2026-12-25)
+
+- **G3a, the variant rule read literally:** a family outside Flying repeats in an age only when each of its cards
+  carries a `variant` and the variants differ; a plain card beside a variant card fails. The count (at least 20 per
+  age) counts signatures, a family plus its variant. Flying keeps its exception with or without the field.
+- **G3a, the vanguard test reads the vanguard the sim sends** (`rulesFor(content).vanguard`) and refuses a raider or an
+  overrunner. The sim skips only raiders, so an overrunner at the head of an age's Common Infantry is caught as a
+  content error; widening the sim's skip is the lead's call if a roster ever needs it.
+
+## MEM follow-up: what CI's WebKit number is made of, and three screens the game kept alive (WP5 render, WP7 UI, WP6 audio, WP12 tests; 2026-12-25)
+
+CI's WebKit (Playwright's WPE build, software GL) reports 2.8-4.2 GB of resident memory for the page's content process
+in memory.spec's long wars, about ten times the 0.35-0.41 GB the game counts (`__agebornDev.memory()`). The diagnosis
+(MEM diagnoser, local Chromium runs R1-R6 and llvmpipe replays) and the fixes (memfix2):
+- **Where CI's number comes from.** About 75-80% is the WPE web process's own memory: a large per-page base plus a
+  warm-up that levels off and is not handed back (a page that shows only Home already holds about 2 GB; W0 found 2.2 to
+  4.4 GB on 2026-11-01, unchanged by every game change since). What is inside it could not be measured without a WebKit
+  build; candidates are glibc arenas across WebKit's many threads, Skia's per-thread caches on llvmpipe and the JSC
+  heap. About 10% is software GL: the antialiased drawing buffer at 1280 x 720 x DPR 2 (4x MSAA colour and
+  depth-stencil, the resolve texture and two display buffers: 155 MB), Mesa and LLVM start-up (22 MB), and texture
+  storage that llvmpipe and glibc keep after a free (0.02-0.14 GB over a war). The rest is real game memory: the
+  counted images (0.35 GB), the JS and DOM the game drives (0.10-0.23 GB in Chromium), and, once a tap unlocks audio,
+  decoded audio (0.10-0.16 GB). Not a leak: in both engines growth levels off and the late war is flat or falling.
+- **iPhone estimate** (not measured on a device): about 0.75-1.0 GB for a long war, 1.1-1.4 GB after Customize (an
+  estimate made before these fixes; what they save there is not measured), against a reported soft limit of about
+  1.5 GB for an iPhone's WebContent process. CI's 7% of lost WebKit wars happen at ordinary sizes and are not
+  memory-size kills.
+- **How GL storage was measured.** R1's texture allocate and free trace (Chromium with WebKit's plan forced, the same
+  932 MB uploaded as CI's WebKit) replayed through llvmpipe on the Mesa 25.2.8 and glibc 2.39 that CI installs: the
+  whole GL stack is about 0.35 GB at the start and 0.5 GB at the peak. Pixi's batch shader variants on llvmpipe cost
+  about 0.07 MB each (300 new variants: +20 MB), so they are not a cause either.
+- **Three screens the game kept alive** (heap snapshot at a war's start after Customize: shortest paths from 1,000
+  sampled detached nodes). (1) Pixi's event pool, 407 of the paths: every Pixi app listens to `pointermove` on the
+  whole document, copies the DOM event's `srcElement` onto its pooled events and keeps it after the dispatch, so the
+  last element under the pointer kept its screen. The entry of 2026-12-24 named `nativeEvent`; clearing that and the
+  target alone freed nothing (R3), `srcElement` is the field that holds it. `render/pixiEvents.ts`
+  (`keepEventsClean`) wraps each renderer's event boundary: a freed event drops its DOM event, element and display
+  objects, and the root pointer and wheel events drop theirs after each dispatch. The game canvas, the menus' shared
+  app (Home's island, the Customize diorama) and the card showcase call it. The game takes no input through Pixi's
+  events and Pixi sets each field again when it hands an event out, so nothing behaves differently. (2) `menuStages`'
+  dev handle `lastHome`, 348 paths: it kept the last Home island and through its host the Home screen; it is null once
+  that island is destroyed (`HomeStageDeps.onDestroy`). (3) Customize's slot glyphs, 210 paths: `SLOT_GLYPH` held JSX
+  built at module scope, and Preact writes the DOM it renders into the vnode, so the first General panel stayed alive;
+  the glyphs are functions now (the same SVG, checked against the old markup). A test scans every .tsx under src for
+  JSX at module scope until a lint rule does (docs/requests/wp0-module-scope-jsx.md). Playwright's own marked element
+  (42 paths) is a harness artifact: in memory.spec, `warPeak`'s first expect marks the battle screen, so reviewTwo's
+  taps stay.
+- **Measured** (Chromium, production builds of f98577d before and after, DPR 2, 1280 x 720, Customize's Bases and
+  Backdrops through every age with trusted mouse taps, then a Standard War to tick 3,200, a forced collection before
+  each sample; one run of each build, then two more of each, alternating). What repeats in every run: at the war's
+  start detached DOM nodes 7,716-7,773 to 124-126, documents 19 to 2, listeners 505-506 to 221-222 and the JS heap
+  53-54 to 50 MB (61 to 57-58 at the war's end); back on the Battle tab after Customize, detached nodes 5,702-5,768 to
+  289-299 and documents 19 to 3. The renderer's private (anonymous) memory is lower in every run as well, by about
+  15-20 MB (393-403 to 376-385 MB at the start, 497-503 to 479-487 at the peak). Resident memory moved within
+  run-to-run noise: the renderer at the start (957-985 MB before, 956-966 after), at the peak (1,130-1,148 and
+  1,121-1,134) and the renderer and GPU processes together at the peak (1,675-1,687 and 1,662-1,676) all overlap, and
+  the renderer's shared memory alone moves by about 20 MB between runs. So the effect on a Safari tab is not measured
+  yet: no WebKit build runs here, and CI's next memory.spec runs (below) and a device check are where it would show.
+  The counted images and the GL work are the same in both builds.
+- **Audio is counted, not changed.** The audio service reports what it holds decoded (`decodedStats`: effect sheets,
+  music and other files, the ZzFX fallback; each buffer once), and the dev memory hook carries it as `audio`, outside
+  `total`, which stays images only, so the 600 MB budget means what it did. Holding less (an age's sheets sooner, mono
+  decodes) can be heard, so it stays with WP6 and the owner (docs/requests/wp6-decoded-audio-memory.md, item 2).
+- **memory.spec shows the content process on every war.** Each [war] probe adds the decoded audio and a breakdown of
+  the content process from /proc/<pid>/smaps (malloc heap, 64 MB-aligned anonymous mappings such as glibc arenas,
+  anonymous mappings of 8 MB and up, other anonymous, shared, file-backed, threads), and each [memory] note gives the
+  content process at the start, at most (with that breakdown) and at the end, and the decoded audio. CI's next runs
+  show where WPE's unattributed 1-2 GB lives.
+- **Not changed, on purpose.** WebKit's unit-sheet budget and the governor's copy changes (R1 uploaded the same volume
+  with either plan; at most 0.14 GB of storage is kept), and antialias and resolution (a pixel change for about 0.1-0.15
+  GB, and only in software GL). Open: a CI-only experiment on a `claude/*` branch with `MALLOC_ARENA_MAX=2`,
+  `MALLOC_MMAP_THRESHOLD_` and `MALLOC_TRIM_THRESHOLD_` (and separately `WEBKIT_SKIA_ENABLE_CPU_RENDERING=1`) in the
+  webkit project's environment, comparing start and peak anonymous memory and the crash rate over about five runs; a
+  check on a real older iPhone (Home, Customize through every age, then a long war with sound on).

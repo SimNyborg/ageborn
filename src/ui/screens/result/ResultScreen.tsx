@@ -6,6 +6,8 @@
  * primary bottom-right, in the same spot as Home's Play, chosen by {@link resultActions}: Continue,
  * Try again, Next battle, Open capsule or Home; the next battle is always at most one tap away.
  */
+import { ordinal } from '../board/model';
+import type { BoardUi } from '../board/types';
 import './result.css';
 import { ResultCrest, ResultHero } from './ResultCrest';
 import { ageNameKey, arenaNameKey, questNameKey, titleNameKey } from '@/content/keys';
@@ -67,7 +69,7 @@ import { Avatar, generalLook, resolveLook } from '../../components/Avatar';
 import { FrameSwap, RankBadge } from '../../components/ranks/RankBadge';
 import { badgeForRank } from '../../components/ranks/rankBadgeArt';
 import { FRAME_COLORS } from '../../components/avatar/ProfileArt';
-import { opensArmy, rankById, rankLabel, rankProgress, ranksOn } from '../model/ranks';
+import { FRAME_ON_DELAY_MS, opensArmy, RANK_SOUNDS, rankById, rankLabel, rankProgress, ranksOn } from '../model/ranks';
 import { hudTeamColors } from '../../hud/model';
 import { MomentSlot } from './victory/MomentSlot';
 import { lastMove, momentFlags, momentPreview, moveById, pickMove, type VictoryMoveDef } from './victory/moves';
@@ -481,8 +483,19 @@ function RankStage(p: { step: Extract<RewardStep, { kind: 'rank' }>; animate: bo
   // The call-up (design 6.10): the old frame drops away and the new one slams on. It plays when the promotion put the
   // frame on (from the army before's service frame) and when the player taps Wear it (from what they wore).
   const [wornAt, setWornAt] = useState<string | null>(() => (r && worn && p.animate ? previousServiceFrame(content, r.index) : null));
+  const kit = useKit();
+  const top = r !== undefined && r.index === content.ranks.list.length;
+  // The stamp's sound plays with the stamp (design 6.10); its impact is timed inside the sound.
+  useEffect(() => {
+    if (r && p.animate) kit.sound?.(top ? RANK_SOUNDS.top : RANK_SOUNDS.up);
+  }, []);
+  // The frame's slam sounds when the new frame lands (at once under Reduce motion, where it fades in).
+  useEffect(() => {
+    if (wornAt === null) return undefined;
+    const id = setTimeout(() => kit.sound?.(RANK_SOUNDS.frameOn), kit.reduceMotion ? 0 : FRAME_ON_DELAY_MS);
+    return () => clearTimeout(id);
+  }, [wornAt]);
   if (!r) return null;
-  const top = r.index === content.ranks.list.length;
   return (
     <RewardRow
       testid={`reward-rank-${r.id}`}
@@ -1033,6 +1046,7 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
               {lastReason}
             </span>
           ) : null}
+          {info.board && services.board ? <BoardResultLine board={services.board} attempt={info.board.attempt} /> : null}
         </>
       }
       recap={
@@ -1106,6 +1120,42 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
     >
       {starter.dialog}
     </ResultLayout>
+  );
+}
+
+/**
+ * A leaderboard run's verdict inside step 1 (queue item 41, design 6.2): "Checking your run" until the server has
+ * replayed it, then the place (which opens the board at your row) or "Not listed". No staged step of its own.
+ */
+function BoardResultLine(p: { board: BoardUi; attempt: string }) {
+  const { t, locale, router } = useUi();
+  const run = p.board.runs.value.find((r) => r.attempt === p.attempt);
+  if (!run) return null;
+  const diff = t(`ui.mode.daily.${run.difficulty}`);
+  if (run.status === 'listed' && run.place)
+    return (
+      <button type="button" class="result__board is-listed" data-testid="result-board" onClick={() => router.go({ id: 'leaderboard', difficulty: run.difficulty })}>
+        <CrownIcon size={16} />
+        {t('ui.board.placed', { place: ordinal(run.place, t, locale), difficulty: diff })}
+      </button>
+    );
+  if (run.status === 'held' || run.status === 'unchecked')
+    return (
+      <span class="result__board" data-testid="result-board">
+        {t('ui.board.held')}
+      </span>
+    );
+  if (run.status === 'practice')
+    return (
+      <span class="result__board" data-testid="result-board">
+        {t('ui.board.practiceResult')}
+      </span>
+    );
+  return (
+    <span class="result__board is-checking" data-testid="result-board" role="status">
+      <span class="result__boardSpin" aria-hidden="true" />
+      {t('ui.board.checking')}
+    </span>
   );
 }
 

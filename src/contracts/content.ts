@@ -126,6 +126,20 @@ export interface AttackDef {
    * cap, A2.7) and Brace does not cancel it. Absent = no focus.
    */
   focus?: { stepBp: number; maxBp: number; resetMs: number };
+  /**
+   * Fuse (signatures drop 3, A18.17.18): a landed swing deals `nowBp` of its hit at once and sticks a charge to its
+   * primary (a troop or a fort; against the base the whole hit lands at once). The charge rides its carrier and blows
+   * `delayMs` later for the swing's hit × `blastBp` / 10,000 through the whole pipeline, as a point splash of `radius`
+   * lu under the area rule (never covered, skipping the leap filter). With `needsPlanter` it is a dud if, on the blast
+   * tick, the planter is dead, stunned or inside the zone of an enemy power whose telegraph is running and that can hit
+   * it (judged at the cast). Absent = no fuse.
+   */
+  fuse?: { delayMs: number; nowBp: number; blastBp: number; radius: number; needsPlanter: boolean };
+  /**
+   * The volley row (signatures drop 3, A18.17.18; with `volley`): the first shell lands on the aim point and each next
+   * one `volleyStepLu` further from the shooter, each its own splash, no RNG. The schema refuses `scatter` beside it.
+   */
+  volleyStepLu?: number;
 }
 
 /**
@@ -164,7 +178,11 @@ export type AbilityDef =
    */
   | { kind: 'aura'; radius: number; status: StatusApply; foe?: boolean }
   /** Heal pulses on a shared 10-tick grid; a unit takes only its largest heal per pulse (DESIGN A2.7 Heal). */
-  | { kind: 'heal'; hpPerSec: number; radius: number; targets: number; pulseMs: number }
+  /**
+   * Heal tags (signatures drop 3, A18.17.18): with `tags` the healer picks only damaged allies that carry one of them;
+   * absent = every ally.
+   */
+  | { kind: 'heal'; hpPerSec: number; radius: number; targets: number; pulseMs: number; tags?: Tag[] }
   | { kind: 'pounce'; searchRange: number; cooldownMs: number; leapMs: number; firstBiteBp: number }
   | { kind: 'riders'; count: number; attack: AttackDef; onDeathSpawn: CardId }
   | { kind: 'onDeathExplode'; damage: number; radius: number }
@@ -175,13 +193,22 @@ export type AbilityDef =
    */
   | { kind: 'periodicShieldAura'; everyMs: number; radius: number; maxTargets: number; shield: number; durationMs: number; statuses?: StatusApply[] }
   | { kind: 'callStrike'; everyMs: number; searchRange: number; delayMs: number; damage: number; radius: number; sideLockoutMs: number }
-  | { kind: 'emp'; everyMs: number; triggerRadius: number; radius: number; stunMs: number }
+  /**
+   * EMP. `hardlightOffMs` (signatures drop 3, A18.17.18): each pulse also switches every enemy hardlight Cover troop
+   * within `radius` (not underground) off until that much later (a later end replaces an earlier one, never shortens
+   * it). Order inside a pulse: strip shields, switch hardlight, stun mechs. Absent = no switch.
+   */
+  | { kind: 'emp'; everyMs: number; triggerRadius: number; radius: number; stunMs: number; hardlightOffMs?: number }
   /**
    * Every `everyMs` while an enemy is within `radius`, stuns every enemy there (air included) for
    * `freezeMs` (Legendaries `legendaryFreezeMs`). `frozen` (default true) is the stun's visual flag only:
    * true draws the Time Stop clock, false a roar or daze (dizzy stars, X0 M5).
+   *
+   * The pulse status (signatures drop 3, A18.17.18): with `statuses` the pulse applies them to every enemy in `radius`
+   * (air included, Legendaries at full) and stuns nobody; the schema then requires `freezeMs` and `legendaryFreezeMs`
+   * 0, and they compile to no stun.
    */
-  | { kind: 'timeStop'; everyMs: number; radius: number; freezeMs: number; legendaryFreezeMs: number; frozen?: boolean }
+  | { kind: 'timeStop'; everyMs: number; radius: number; freezeMs: number; legendaryFreezeMs: number; frozen?: boolean; statuses?: StatusApply[] }
   /**
    * Frenzy (X0 M2): while HP ≤ `belowHpBp` of max HP, the unit has a self damage and attack speed bonus
    * (inside the A18.2 caps). Healing above the line removes it. No state beyond HP.
@@ -212,8 +239,11 @@ export type AbilityDef =
    * hit, not an arc and not `coverPass`; never splash, blasts, call-ins, powers or Last Stand). Applied at
    * pipeline step 4 inside the −35% floor; the largest of Cover, the Shield Wall, the other resists and
    * guard auras applies, never their sum.
+   *
+   * `hardlight` (signatures drop 3, A18.17.18): an enemy EMP with `hardlightOffMs` switches this Cover off for that
+   * long (`UnitState.coverOffUntil`): it holds no shield up and has no `cover` role meanwhile.
    */
-  | { kind: 'cover'; behindLu: number; bp: number; stops: DmgType[] }
+  | { kind: 'cover'; behindLu: number; bp: number; stops: DmgType[]; hardlight?: true }
   /**
    * Hardened (A18.17.3): every hit the troop takes is `perHit` weaker (whole HP at level 1, scaled by level
    * like damage), never below 1 HP and never past the −35% floor (the Mail rule). Shatter ignores it.
@@ -275,7 +305,42 @@ export type AbilityDef =
    * more damage (inside the +35% cap) and `targetsPerStack` more targets for its cleave. The kill count is the
    * troop's `kills` (shared later with item 12's Veterans).
    */
-  | { kind: 'rampage'; perKillBp: number; maxStacks: number; targetsPerStack: number };
+  | { kind: 'rampage'; perKillBp: number; maxStacks: number; targetsPerStack: number }
+  /**
+   * Dive (signatures drop 3, A18.17.18): ready at spawn. On ticks where `tick % 5 === 0` a ready, unstunned diver looks
+   * for a point among standing enemy ground troops whose centre lies within `searchLu` of its own: the troop with the
+   * most standing troops within `halfLu` (centre to centre, itself included; ties: nearer the diver, then lower id).
+   * With at least `minTargets` and its side's lockout over, it locks the point's x (`UnitState.diveAt`), starts its
+   * cooldown (`everyMs`) and the side lockout (`sideLockoutMs`), flies to the point over `telegraphMs` and lands there:
+   * `damage` × its level as a `bomb` (a splash of radius `halfLu`) or a `strafe` (every troop from x − `halfLu` to
+   * x + `halfLu` at full), at most `maxTargets`, from above (it passes every shield). Spoiled if the diver is dead,
+   * stunned or under an air-hitting enemy power's running telegraph on the landing tick. `escortLu`: outside a dive it
+   * flies at most this far ahead of its side's front-most ground troop.
+   */
+  | {
+      kind: 'dive';
+      everyMs: number;
+      searchLu: number;
+      minTargets: number;
+      telegraphMs: number;
+      shape: DiveShape;
+      halfLu: number;
+      damage: number;
+      dmgType: DmgType;
+      maxTargets: number;
+      sideLockoutMs: number;
+      escortLu?: number;
+    }
+  /**
+   * The First Cut (the Samurai Age, `item15-samurai-age.md` 4.2): a ready troop's first swing of a fresh engagement on
+   * an enemy troop is a cut (windup `drawMs`, × `multBp` / 10,000 on the first-hit path, then it spoils the target's
+   * pending windup); a melee hit or a stun on a ready troop spends it; a spent troop sheathes over `sheatheMs` once
+   * `readyMs` has passed and no enemy ground troop is within `clearLu` (edge to edge). State: `UnitState.draw`.
+   */
+  | { kind: 'draw'; readyMs: number; sheatheMs: number; multBp: number; drawMs: number; clearLu: number };
+
+/** A dive's shape (A18.17.18): a splash on the point (`bomb`) or a line through it (`strafe`). */
+export type DiveShape = 'bomb' | 'strafe';
 
 /** A unit card (DESIGN A5.1-A5.6). Level scaling applies to HP, damage, heals and shields only (A5.1). */
 export interface UnitDef {
@@ -403,7 +468,9 @@ export type SignatureFamily =
   | 'deathBlast'
   | 'squad'
   | 'siege'
-  | 'flying';
+  | 'flying'
+  /** The First Cut (the Samurai Age, `item15-samurai-age.md` 4.2). */
+  | 'draw';
 
 /** A card's signature (A18.17.1): presentation and gates only. String keys follow `card.<id>.strong` and `card.<id>.weak`. */
 export interface SignatureDef {
@@ -414,10 +481,42 @@ export interface SignatureDef {
   weakKey: string;
   /** The named counters of the "Weak:" line, same-age card ids (gate G2 checks each against this card). */
   counters: CardId[];
+  /**
+   * The signature's variant (signatures drop 3, A18.17.18): two cards of one age may share a family only when each
+   * carries a different variant; the chip then reads `kw.<family>.<variant>.name` and the integrity test counts the
+   * family plus its variant as one signature. Drop 3: Heal `repair` and `mend`, Summon `decoys` and `brood`, Flying
+   * `carpet`. Absent = the plain family.
+   */
+  variant?: string;
+  /**
+   * Primed (signatures drop 3, A18.17.18): the card's signature cycle waits for enemies to come close, so the sim emits
+   * `primed` when it flips between ready and spent and the observation carries `units[].primed` (one helper over the
+   * existing timers), and the view shows the shared glint. Absent = not primed.
+   */
+  primed?: true;
 }
 
-/** The four fort kinds (DESIGN A16.14.1). */
-export type FortKind = 'wall' | 'tower' | 'camp' | 'trap';
+/**
+ * The fort kinds (DESIGN A16.14.1): the four live kinds, and the Mint (queue item 42, behind the `LIVE_MINT`
+ * switch: only the Mint content, `@/content/mint`, holds Mint cards).
+ */
+export type FortKind = 'wall' | 'tower' | 'camp' | 'trap' | 'mint';
+
+/** The four live fort kinds (every age's roster shape names these; the Mint is counted apart). */
+export type BaseFortKind = Exclude<FortKind, 'mint'>;
+
+/**
+ * A Mint's payout (queue item 42, `docs/design-history/item42-gold-building.md` addendum A3): from its completion,
+ * `goldPerPayout` whole gold every `everyMs`, `payouts` times, then it closes (no bounty). Flat across ages and
+ * phases (never doubled in Overdrive, nothing in Siege, no research). A destroyed Mint pays the fort gold bounty
+ * and `bountyXpBp` of its cost in XP (0).
+ */
+export interface MintDef {
+  goldPerPayout: number;
+  everyMs: number;
+  payouts: number;
+  bountyXpBp: number;
+}
 
 /**
  * How a fort is owned (A16.14.6): `starter` (the 8 walls, granted when the Fort slot unlocks), `unlock`
@@ -479,6 +578,8 @@ export interface FortDef {
   cover?: { behindLu: number; rangedTakenBp: number };
   /** Hardlight Barrier: `bpPerSec` of max HP per second after `delayMs` without damage, until its decay starts. */
   regen?: { bpPerSec: number; delayMs: number };
+  /** A Mint (queue item 42): its payout. Present exactly on `fortKind: 'mint'`. */
+  mint?: MintDef;
   visualId: VisualId;
   sfx: { place: SoundId; complete: SoundId; die: SoundId };
   nameKey: string;

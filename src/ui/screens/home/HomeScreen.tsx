@@ -350,7 +350,7 @@ export function HomeScreen(_p: { route: RouteOf<'home'> }) {
     const preview = rankedPreview.peek();
     if (preview) {
       const req: MatchRequest = { mode: 'ladder', format, online: true };
-      setRanked({ phase: preview.phase, req, opponent: services.prepareMatch(req), frozen: true, elapsedMs: preview.elapsedMs ?? 0 });
+      setRanked({ phase: preview.phase, req, opponent: preview.opponent ?? services.prepareMatch(req), frozen: true, elapsedMs: preview.elapsedMs ?? 0 });
       return;
     }
     if (again) startSearch();
@@ -568,6 +568,7 @@ export function HomeScreen(_p: { route: RouteOf<'home'> }) {
             primary={!overlay && !covered && !cancel}
             testid="play"
             autofocus
+            loading={starter.pending}
             disabled={unavailable}
             reason={unavailable ? t('ui.online.battleBlocked', { reason: t(unavailableKey) }) : undefined}
             icon={cancel ? null : <SwordsIcon size={36} hero />}

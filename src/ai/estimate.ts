@@ -15,7 +15,9 @@
  *   turret implies, units that appear on the lane; a sold turret refunds 50%;
  * - forts (A16.14): a fort or trap that appears was paid at its price; levies are free and pay nothing
  *   when they fall; a bot's own fort that falls with enemies at it pays the foe 50% of its price (a
- *   fort that crumbles alone pays nothing, and the owner never gets loss gold).
+ *   fort that crumbles alone pays nothing, and the owner never gets loss gold);
+ * - the Mint (queue item 42): every payout seen on a foe Mint (its public purse falls by one) earns its gold, and a
+ *   Mint that closes after its last payout pays that payout and no bounty; its price stays spent.
  *
  * The estimate over-counts gold sitting in the foe's (invisible) training queue; that is the honest
  * price of not seeing it. Daily modifiers are not observable and are not modelled.
@@ -39,6 +41,15 @@ const LAST_STAND_WINDOW_TICKS = 2 * TICKS_PER_SECOND;
 const FORT_CONTEST_MLU = 150 * MILLI;
 /** A destroyed fort pays 50% of its price (A16.14.2 `bountyGoldBp`, the content default). */
 const FORT_BOUNTY_BP = 5000;
+
+/** A unit or fort seen alive last step. `mintLeft`/`mintDue`: a Mint's purse and the tick of its next payout (queue item 42). */
+interface Alive {
+  card: CardId;
+  mine: boolean;
+  contested: boolean;
+  mintLeft?: number;
+  mintDue?: number;
+}
 
 /** Units a side will get for free soon: a card, or any card of a role group. */
 interface Expected {
@@ -76,7 +87,7 @@ export class FoeGoldEstimator {
   private readonly seen = new Set<number>();
   /** Own summoned units: they pay the foe no bounty. */
   private readonly mySummons = new Set<number>();
-  private alive = new Map<number, { card: CardId; mine: boolean; contested: boolean }>();
+  private alive = new Map<number, Alive>();
   /** Foe traps already paid for. */
   private readonly foeTraps = new Set<number>();
   private readonly summons: [SummonWatch, SummonWatch] = [new SummonWatch(), new SummonWatch()];
@@ -171,16 +182,29 @@ export class FoeGoldEstimator {
     }
 
     // Losses first, so riders that fall off a dead mount this step are expected before they appear.
-    const nowAlive = new Map<number, { card: CardId; mine: boolean; contested: boolean }>();
+    const nowAlive = new Map<number, Alive>();
     for (const u of obs.units) {
       if (u.hp <= 0) continue;
       const mine = u.side === me;
       // An own fort with an enemy ground unit at it is under attack; one crumbling alone pays nothing.
       const contested = mine && u.fort !== undefined && obs.units.some((e) => e.side !== me && e.hp > 0 && !e.air && e.fort === undefined && Math.abs(e.p - u.p) <= FORT_CONTEST_MLU);
-      nowAlive.set(u.id, { card: u.card, mine, contested });
+      const a: Alive = { card: u.card, mine, contested };
+      if (u.mintLeft !== undefined) {
+        a.mintLeft = u.mintLeft;
+        a.mintDue = obs.tick + (u.mintInTicks ?? 0);
+        // The foe's Mint paid out since the last look: its purse is public.
+        const prev = this.alive.get(u.id)?.mintLeft;
+        if (!mine && prev !== undefined && u.mintLeft < prev) this.earn((prev - u.mintLeft) * this.mintPayout(u.card));
+      }
+      nowAlive.set(u.id, a);
     }
     for (const [id, u] of this.alive) {
       if (nowAlive.has(id)) continue;
+      // A Mint gone on its last payout's tick closed: that payout went to its owner, and nobody got a bounty.
+      if (u.mintLeft === 1 && u.mintDue !== undefined && obs.tick >= u.mintDue) {
+        if (!u.mine) this.earn(this.mintPayout(u.card));
+        continue;
+      }
       const card = b.units[u.card];
       if (!card) continue;
       if (card.riders) {
@@ -226,6 +250,11 @@ export class FoeGoldEstimator {
     const foeAgeIndex = foeAge ? this.book.ageOrder.indexOf(foeAge) : obs.foe.ageIndex;
     if (card.ageIndex > foeAgeIndex && obs.foe.xpBp < BP) gold = Math.trunc((gold * (BP + e.underdogBp)) / BP);
     return gold;
+  }
+
+  /** One payout of a Mint card, milli-gold (0 for any other card). */
+  private mintPayout(card: CardId): number {
+    return (this.book.content.forts[card]?.mint?.goldPerPayout ?? 0) * MILLI;
   }
 
   private earn(milli: number): void {

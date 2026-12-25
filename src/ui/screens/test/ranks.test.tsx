@@ -7,7 +7,7 @@
  * - the screens' rank model agrees with meta's (the UI may not import meta, so it derives the rank itself);
  * - the screens draw the art track's final badges and frames (no placeholder is left), matching the rank table.
  */
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { content, ranksPreview } from '@/content';
 import type { SaveDoc } from '@/contracts';
 import * as meta from '@/meta';
@@ -17,13 +17,16 @@ import { fixtureOpponent, fixtureRequest, fixtureResult } from '../fixtures/matc
 import * as model from '../model/ranks';
 import quickchat from '@/i18n/quickchat.en.json';
 import contentStrings from '@/i18n/content.en.json';
+import { sounds as SOUNDS } from '@/audio/sounds';
+import { sfxFiles } from '@/audio';
 import { text } from './dom';
-import { mount, saveFor, type Mounted } from './harness';
+import { flush, mount, saveFor, type Mounted } from './harness';
 
 let m: Mounted | null = null;
 afterEach(() => {
   m?.unmount();
   m = null;
+  vi.useRealTimers();
 });
 
 const preview = ranksPreview(content);
@@ -80,6 +83,14 @@ describe('the final rank art (RANKS-ART) matches the rank table', () => {
       const b = badgeForRank(r.index);
       expect([b.army, b.grade, b.top === true], r.id).toEqual([r.army, r.grade, r.index === content.ranks.list.length]);
     }
+  });
+
+  it('keeps the switch off until the rank moments have their sounds (rank_up, rank_top, frame_on)', () => {
+    // A sound is made when the manifest has it and a shipped sheet carries it (the rendered sheets or the recorded ones,
+    // `sfxFiles` merges both; the rank moments are recorded, UI-SOUNDS). Until then the audio service drops the id, the
+    // moments play silent, and the live game must not show them (ai-tells rule 3, as for the art).
+    const missing = Object.values(model.RANK_SOUNDS).filter((id) => !SOUNDS[id] || !sfxFiles.entries[id]);
+    if (missing.length > 0) expect(content.ranks.enabled, `sounds still to make: ${missing.join(', ')}`).toBe(false);
   });
 
   it('leaves no placeholder tag on screen', () => {
@@ -162,6 +173,31 @@ describe('with the ranks switch on (preview)', () => {
     expect(m.q('[data-testid="reward-rank-worn"]')).not.toBeNull();
     // the call-up swap plays: the old frame drops away, the new one slams on
     expect(m.q('[data-testid="reward-rank-swap"] .rk-swap__frame--new')).not.toBeNull();
+  });
+
+  it('Result: the stamp plays rank_up, rank 40 plays rank_top, and Wear it plays frame_on when the frame lands', () => {
+    vi.useFakeTimers();
+    const heard: string[] = [];
+    const promote = (id: string) => {
+      const info = fixtureResult(preview, 'player');
+      const r = preview.ranks.list.find((x) => x.id === id)!;
+      return { ...info, rewards: [...info.rewards, { kind: 'rank' as const, rank: r.id, frame: r.frame ?? null, dust: r.dust }] };
+    };
+    m = mount({ state: 'mid', content: preview, sound: (id) => heard.push(id), routes: [{ id: 'home' }, { id: 'result', info: promote('man_at_arms') }] });
+    for (let i = 0; i < 40 && !heard.includes('rank_up'); i += 1) flush(() => vi.advanceTimersByTime(250));
+    expect(heard).toContain('rank_up');
+    m.click('[data-testid="result-skip"]');
+    m.click('[data-testid="reward-rank-wear"]');
+    expect(heard).not.toContain('frame_on');
+    flush(() => vi.advanceTimersByTime(model.FRAME_ON_DELAY_MS + 10));
+    expect(heard).toContain('frame_on');
+    m.unmount();
+    heard.length = 0;
+    const top = preview.ranks.list[preview.ranks.list.length - 1]!;
+    m = mount({ state: 'mid', content: preview, sound: (id) => heard.push(id), routes: [{ id: 'home' }, { id: 'result', info: promote(top.id) }] });
+    for (let i = 0; i < 40 && !heard.includes('rank_top'); i += 1) flush(() => vi.advanceTimersByTime(250));
+    expect(heard).toContain('rank_top');
+    expect(heard).not.toContain('rank_up');
   });
 
   it('Result: the portrait wears the rank badge, during the victory moment too', () => {

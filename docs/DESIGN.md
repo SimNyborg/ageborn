@@ -7186,6 +7186,7 @@ Global freezes set `freeze` for their duration, within the A12 cap.
   - Call `navigator.storage.persist()` on the first win.
   - Settings shows a gentle "Back up your progress" reminder when the last export is more than 5 days old.
   - Quota errors are caught and shown to the player.
+  - **Reset progress** clears both slots and the game's own keys but keeps every `ageborn.backup.*` key, and sets aside (never deletes) a slot written by a newer build, so a reset in an older build after a downgrade cannot destroy newer progress (2026-12-25, R3 follow-up).
 - **Capsule rolls** use a meta RNG stream stored in the save (`rng.capsule`, sfc32 state). The result is written before any animation.
 - **Local clocks** drive daily timers (reset 04:00), limited by the bank caps (Daily rewards 7, quest queue 21; A15.4). The Sundial (5 h, holds 34; A6.3) runs on epoch time.
 - **Settings defaults** (A15.6): `breakReminder` true, `quickReveal` false, `vibrate` false; `narrator` true and `volume.voice` 1 (queue item 39). The same defaults apply to every player; there is no separate minor-safe mode.
@@ -7809,6 +7810,17 @@ The drop-2 contracts (A18.17.17), landed before its build with no behaviour chan
 - `events.ts`: `attackStarted` gains `focus?`, `projectileFired` `spotted?`, `hit` `burn?`; new events `backstep { id, fromX, toX }`, `tunnel { id, phase }`, `trampled { id, by }`, `rampage { id, stacks }`.
 - `observation.ts`: `units[]` gains `burrowed?` (public, like the tell on the lane).
 - No change to commands, `ReplayDoc`, `SideConfig` or `SaveDoc`. The render event mapper maps the four new events to nothing until VIEW-2 gives them tells.
+
+### B15.5 Signatures amendment, drop 3, and the Samurai Age (M0, 2026-12-25)
+
+The drop-3 contracts (A18.17.18) and the Samurai Age's list (`item15-samurai-age.md` B15.5), landed in one contract pass before their builds with no behaviour change (no content uses them until drop 3's switch and the Samurai's):
+
+- `ids.ts`: `PendingAgeId` (`'shogun'`) and `PendingGeneralId` (`'angler'`), which fold into `AgeId` and the content's `GeneralId` in the Samurai's switch-on commit (`item15-samurai-age.md` 4.9).
+- `content.ts`: `AttackDef` gains `fuse?: { delayMs, nowBp, blastBp, radius, needsPlanter }` and `volleyStepLu?`; `AbilityDef` gains `dive { everyMs, searchLu, minTargets, telegraphMs, shape: DiveShape, halfLu, damage, dmgType, maxTargets, sideLockoutMs, escortLu? }` and the Samurai's `draw { readyMs, sheatheMs, multBp, drawMs, clearLu }`; `cover` gains `hardlight?`, `emp` `hardlightOffMs?`, `heal` `tags?`, `timeStop` `statuses?`; `SignatureFamily` gains `draw`; `SignatureDef` gains `variant?` and `primed?`. New type `DiveShape` (`bomb`, `strafe`).
+- `sim.ts`: `UnitState` gains `coverOffUntil?`, `diveReadyTick?`, `diveAt?: { x, tick }` and the Samurai's `draw?: DrawState` (`phase: DrawPhase`, `tick`); `SideState` gains `diveLockTick?`. New types `DrawPhase` (`ready`, `spent`, `sheathing`) and `DrawState`. Each is present only on content with its field, hashed only then, under tags the lead assigns: drop 3 −81 `coverOffUntil`, −82 `diveReadyTick`, −83 `diveAt`, −84 `diveLockTick`, −85 reserved for SIM-A3's pending delayed impacts, −86 to −89 free for SIM-A3 and SIM-B3 by request; the Samurai −91 `draw`, −92 and −93 free; `src/sim/test/hashTags.test.ts` fails on a repeated tag.
+- `events.ts`: new events `fuse { id, by, phase, x, blastTick }`, `dive { id, phase, shape, x, halfLu, impactTick }`, `hardlight { id, on, by?, untilTick? }`, `primed { id, on }`, and the Samurai's `drawCaught { id, by }`, `drawSheathe { id }`, `drawReady { id }`; `attackStarted` and `hit` gain `draw?`. `GlanceKind` is unchanged.
+- `observation.ts`: `units[]` gains `fuse?: { tick, by }`, `diving?: { p, halfLu, impactTick }`, `coverOff?`, `primed?` and the Samurai's `ready?` (public, like the tells on the lane).
+- No change to commands, `ReplayDoc`, `SideConfig` or `SaveDoc` (no save version). The render event mapper maps the seven new events to nothing until VIEW-3 and the Samurai's view track give them tells. `WINDOW_XP_8` is a content value, not a type: it lands with the Samurai's content work in `src/content/raw/economy.ts`. `Personality` `ambush` lands with the Samurai's AI work.
 
 ## B16. Performance budget
 
