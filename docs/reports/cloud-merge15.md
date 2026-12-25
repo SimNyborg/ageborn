@@ -112,3 +112,38 @@ smoke runs.
   (`warpath-844.webp`, `warpath-1280.webp`).
 
 **Last commit:** see `git log origin/merge15`.
+
+**Full checks before the final push:** `npm run typecheck` and `npm run lint` clean; full `vitest run`: 477 files,
+10,253 passed, 2 skipped (one integrity failure on the first run, a `*Key` property name, fixed and rerun green);
+`npm run build` green (the merge's data stays in the lazy `drops` chunk). The 36 matches again identical.
+
+## Summary
+
+**Done.** Phase 1 of item 15 behind the switch: the content overlay (`contentFor({ merge15: true })`, the Cosmic rows
+in the Future, seven ages, one power scale as data, four variants, seven slots, Generals, crews, the War Path's Moon
+chapter, names, cosmetics, capsules); meta reads chapters and gives the merged Age Unlock; sim and art tests on seven
+ages; the save step v19 with frozen fixtures (not registered); the tools' `--merge15`; the `?dev=1&merge=1` app
+preview and screens gallery; the English strings; the interface answer to drop 3.
+
+**Last commit:** the head of `origin/merge15` (this report's commit, after `beb2d25e`).
+
+**Behind the switch:** everything above. `MERGE15_LIVE = false`; live, drop-1 and drop-2 content hashes, goldens and
+`SIM_VERSION` are unchanged, and 36 matches are hash-identical to `origin/main-ipy06f`.
+
+**What remains (later phases or the switch-on):**
+- Tuning in `MERGE15_TUNING` after drop 2's release run (the Mothership is the first candidate, see push 3), and the
+  merged counter matrix (`counters.m15.sig<n>.json`) from a `counters --merge15` run.
+- UI: the chapter banner at L11 and the Moon landscape on the map, the Album's crew headings, the "Your Cosmic deck"
+  card (strings and keys are in place; the card needs the save's `legacyCosmic` field in the schema, so it lands
+  with the switch-on). These need art and screenshot passes.
+- At the switch-on: register v19 (after v18), drop `cosmic` from the save schema's loadouts and from `AgeId`
+  (`RetiredAgeId`, a contracts request), move the m15 strings to the plain keys, retire the Cosmic keys (5.11), keep an
+  optional `cosmic` loadout in the replay schema, and the power source line names the Moon (today
+  `warPath.regionShort.cosmic` reads "Cosmic").
+- Danish strings (v1.1, as the rest).
+
+**Questions for the owner:**
+1. The Shuttle Pad's levy needs a new name (the Long Shot's skin is also "Space Cadet"). I chose **Ride-Along**, a weak
+   gunner who hitched a lift on the shuttle. OK, or another name?
+2. The merged Future's flavour line is the design's draft: "The future we were promised: dome cities, jetpacks and a
+   base on the Moon." Keep it?
