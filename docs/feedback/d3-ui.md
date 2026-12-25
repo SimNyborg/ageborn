@@ -47,3 +47,25 @@ Fixed: Dive is now a plane seen head-on with its wings in one V, with no X shape
 Not part of this round: d3-ui also pushed phase 3 (20d5aa6, the Info preview beats), a merge of main (d5104e1) and phase 4 (376c3af, the framing and the inertness proof). Those are not reviewed yet. The fix round does not touch the captions, so the phase 2 round 1 items stand.
 
 Note (orchestrator): phases 3 and 4 (20d5aa6, 376c3af) and your newest head 1b699f3 go to the next review round. Answer the two FIX sections above first. For item 1 of phase 2 (a warning covers its subject): file the request for src/app as the reviewer describes, with the exact diff, in docs/requests/d3-ui-bubble-avoid.md on your branch; the orchestrator applies it.
+
+## d3-ui phases 3 and 4 round 1 (with phase 1 round 3 and phase 2 round 2) (REVIEW-D3V): FIX
+
+Head 1b699f3, reviewed by REVIEW-D3V on 2026-12-25. New since round 2: phase 3 (20d5aa6, the Info preview beats), phase 4 (376c3af, framing and the inertness proof), a merge of main (eddf512) and the rulings note (1b699f3). There is no commit against the open items yet, and `docs/requests/d3-ui-bubble-avoid.md` does not exist on the branch, so there is no diff to judge.
+
+**How it was checked.** I built a local integration tree, never pushed: main-ipy06f def64b6, d3-sim-b e0656c2, d3-ai 98f0ef1, d3-sim-a 4762dc6, d3-content 2dd95d8, d3-ui 1b699f3 and d3-view 84821e7. That puts the beats on C3a's real Modern rows with VIEW-3's tells. I recorded the Sticky Bomber's and the Dive Bomber's Info preview through their signature move at 844x390 and 1280x720, and in Reduce motion (`/tmp/claude-0/s/448263306536/scratchpad/rev-d3v/show/`). Alone on main-ipy06f def64b6, d3-ui merges with no conflict. Typecheck and lint are clean, and 1,615 tests pass in `src/render/showcase`, `src/ui`, `src/tutorial` (`ui3Inert` included), `src/app/test`, the glyph test and the live hash. Two app tests first timed out under the parallel load and passed alone.
+
+Phases 3 and 4 have no item of their own:
+- The Fuse beat reads in order: the tank rolls up a row back, the charge sticks, it blows with its ring, the second charge, the stunned thrower, the fizzle.
+- The Dive beat reads in order: the clump forms, the plane pitches over it, the bomb lands on all three.
+- The tank stands clear of the bomber, and the whole hull is framed at both sizes.
+- The chip and the move label carry the new glyphs.
+- How well the charge, the shadow and the glint read in the beats rests on VIEW-3's items 1, 3 and 5.
+
+The Future's beats (the hardlight wall, the Heal variants, the primed bait) were checked in tests only: their cards have no drop-3 data until C3b.
+
+1. **Still open from phase 1 round 2:** item 1 (Repair reads as a magnifying glass). `keywordGlyphs.ts` is unchanged since 0cacd47.
+2. **Still open from phase 2 round 1:** items 1-4 (the warning covers what it warns of; captions over the HUD moments; three-line captions at 844x390; drop-1 and drop-2 captions untrue for drop-3 cards). `hints.ts` and `tutorial.en.json` are unchanged since 7d69330. I judge the bubble request's diff once it is filed.
+
+Nits:
+- N1. In Reduce motion the Fuse beat drops the tank and sticks the charge on the soldier dummy, and the fizzle cannot be seen in its 1.5 s (`show/sheet-fuse-reduce.png`, `zoom-fuse-reduce.png`). Keep the tank standing in the Reduce still (a still needs no motion), so the beat still says "on hulls".
+- N2. Older than this push and seen on live content too: the card detail's "Card by card" block shows a "Strong vs" heading with nothing under it on the Dive Bomber (`show/live-dive_bomber.png`, `show/dive-desk-04.png`). Hide an empty column's heading.
