@@ -113,3 +113,17 @@
 - **Item 58, the four owner questions (design section 8): yes to all four recommendations.** Owner, 2026-12-25: "Må jeg bruge anbefalingerne for punkt 58 og Samurai-alderen? ... = ja". (1) Levels +3.5% per level instead of +5%. (2) Powers ×1.5 on troops charging or aiming at the cast, every damaging power −10% against all other troops (formations and leaps left out at first). (3) Computer opponents' card level may differ from the arena's by up to two levels, always shown on VS. (4) Doctrines join the plan's third step, after the owner has played the new age race. Changes 3 step 6 and 11 are unblocked.
 - **Samurai Age, the owner questions (design section 10): yes.** The General is **Lady Angler** ("Lady Kaede" is dropped, not kept as an alias). No cultural reader with a Japanese background is available, so the cultural review is written from sources (names, art, music, history), before the pilot sheet.
 - **Signatures drop 3 (PLAN-3 section 13): yes to both recommendations.** Owner, 2026-12-25: "Må jeg bruge begge anbefalinger for drop 3? = ja". (1) Start the inert half now (about 18-22 of 43-57 agent-days, behind the switch: contracts, the new kinds, the Modern cards, sounds, tools, clips after item 57's re-renders). (2) Accept about four weeks with nine look-alike Future card pairs between the merge's release and drop 3, rather than one bigger combined release. D3-LEAD (cloud) started M0 the same morning.
+
+## Owner decisions 2026-12-25 (evening): "gør det du synes er mest logisk"
+The owner left the ten open decisions to the orchestrator. Taken as recommended, except where noted:
+1. **Drop 2's late raiders** (Powder Monkey, Dispatch Rider): **held back** (option b: card rows +1.0 and -2.2, rush 15.0%). SIG-LEAD applies HELD_BACK and the matrix, then round 3.
+2. **The Mint (item 42)**: **keep the approved numbers** (option a). Forcing a Mint instead of a wall wins 10-28 points, but every choice players make themselves is in balance.
+3. **Drop 1's balance list**: fixed in the first round **after** drop 1 is switched on.
+4. **Burrowing (item 8)**: a **family where it fits**, not a class in every age, plus a Future drill later on its conditions. Built after drop 3's sim tracks, so the sim has one owner at a time.
+5. **Upgrade paths (item 12), "1 in 4"**: option (a) (bots research twice as often) is **dropped**; the overlay stays without it, and the owner's feel check decides at switch-on.
+6. **Music**: each age gets **its own music** (item 55 P4). Generated over two months inside the ElevenLabs cap, the Samurai's cue first, then the most-heard ages.
+7. **Capsules**: **fewer kinds and tiers** (item 55 P1), after the scripted capsule's rename ships.
+8. **Prices**: **each card gets its own price** inside its age, keeping each slot's mean (item 55 P8, in drop 3's tuning window), with the age temperaments.
+9. **Conquest** folds into the **War Path now** (D5, item 55 design-8).
+10. **The Herald and the Alchemist stay** (the two women among the Medieval troops): they are existing, balanced cards, and the game needs more troops like them, not fewer. Both are re-posed with the other stills (item 55 P2).
+Also taken: the new Dust icon (P3), the late-age name list as built (P4; the owner can still veto any name on sight), "Ladder" keeps its name, "Perfect!" and "Good!" stay.
