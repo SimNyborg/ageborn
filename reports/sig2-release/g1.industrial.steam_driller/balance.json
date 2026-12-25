@@ -1,0 +1,175 @@
+{
+  "tool": "balance",
+  "title": "Ageborn balance matrix (DESIGN A2.14), signatures drop 2",
+  "createdAt": "2026-12-25T08:58:00.576Z",
+  "durationMs": 202617,
+  "params": {
+    "mode": "full",
+    "deck": 5,
+    "pairsPerCard": 1000,
+    "matchesPerCard": 2000,
+    "mirrorMatchesPerFormat": 0,
+    "cards": [
+      "steam_driller"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "ciBound": 3,
+    "contentHash": "f3b63269",
+    "cardFormat": "w1.industrial",
+    "liveRows": true,
+    "signatures": 2
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 4000",
+      "verdict": "pass"
+    },
+    {
+      "id": "card.steam_driller",
+      "metric": "Win-rate delta, steam_driller (industrial rare unit)",
+      "target": "estimate within ±3 points and its 95% CI within ±6, of 0 or of its live row (paired seeds)",
+      "value": "-0.8 pts [-2.8, 1.3]; live -1.1 pts [-3.1, 0.9]; drop − live 0.4 pts [-2.5, 3.2]",
+      "verdict": "pass",
+      "note": "passes against 0"
+    },
+    {
+      "id": "info.damagePerGold",
+      "metric": "Damage per gold per card",
+      "target": "reported, not gated",
+      "value": "8 cards, see table",
+      "verdict": "info"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "mirrors": [],
+    "cards": [
+      {
+        "card": "steam_driller",
+        "age": "industrial",
+        "kind": "unit",
+        "rarity": "rare",
+        "inBaseline": false,
+        "replaces": "harpoon_gunner",
+        "matches": 2000,
+        "winRatePct": 49.25,
+        "delta": {
+          "value": -0.7500000000000007,
+          "lo": -2.7755120759141425,
+          "hi": 1.275512075914141,
+          "n": 1000
+        },
+        "verdict": "pass",
+        "live": {
+          "delta": {
+            "value": -1.1249999999999982,
+            "lo": -3.1011900007064828,
+            "hi": 0.8511900007064865,
+            "n": 1000
+          },
+          "diff": {
+            "value": 0.375,
+            "lo": -2.4653147661822845,
+            "hi": 3.2153147661822845,
+            "n": 1000
+          }
+        },
+        "spotted": {
+          "drop": 0,
+          "live": 0
+        }
+      }
+    ],
+    "baseKill": [],
+    "powerCoverage": [],
+    "powerBudgets": [],
+    "damagePerGold": [
+      {
+        "card": "gatling_gun",
+        "age": "industrial",
+        "damage": 2609624.31,
+        "gold": 289650,
+        "perGold": 9.009578146038322
+      },
+      {
+        "card": "steam_golem",
+        "age": "industrial",
+        "damage": 23027085.33,
+        "gold": 2917500,
+        "perGold": 7.892745614395886
+      },
+      {
+        "card": "harpoon_gunner",
+        "age": "industrial",
+        "damage": 9456177.3,
+        "gold": 1215300,
+        "perGold": 7.780940755369046
+      },
+      {
+        "card": "steam_driller",
+        "age": "industrial",
+        "damage": 8011933.11,
+        "gold": 1096000,
+        "perGold": 7.310157947080293
+      },
+      {
+        "card": "riveter",
+        "age": "industrial",
+        "damage": 23193873.28,
+        "gold": 3949700,
+        "perGold": 5.872312651593792
+      },
+      {
+        "card": "carbineer",
+        "age": "industrial",
+        "damage": 11121102.68,
+        "gold": 2640750,
+        "perGold": 4.211342489822967
+      },
+      {
+        "card": "mortar_pit",
+        "age": "industrial",
+        "damage": 244449.3,
+        "gold": 81025,
+        "perGold": 3.016961431656896
+      },
+      {
+        "card": "flare_spotter",
+        "age": "industrial",
+        "damage": 256698.94,
+        "gold": 121550,
+        "perGold": 2.1118793911970384
+      }
+    ],
+    "powerUse": [
+      {
+        "power": "gun_line",
+        "casts": 8086,
+        "unitsHitPerCast": 2.1267623052188966,
+        "killMean": 90.80014840465002,
+        "valuePerGold": 0.9443215434084066,
+        "zeroKillPct": 27.887707148157308
+      },
+      {
+        "power": "iron_horse",
+        "casts": 18746,
+        "unitsHitPerCast": 3.1702229809025924,
+        "killMean": 112.50613464205698,
+        "valuePerGold": 1.4625797503466786,
+        "zeroKillPct": 14.26437640029873
+      }
+    ],
+    "matches": 4000,
+    "avgMatchMs": 200.84143440424975
+  }
+}

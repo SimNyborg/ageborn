@@ -1,0 +1,2 @@
+card,age,kind,rarity,in_baseline,replaces,matches,win_rate_pct,delta_pts,ci_lo,ci_hi,verdict
+dragoon,gunpowder,unit,common,false,cuirassier,2000,45.25,-4.75,-6.84,-2.66,pass

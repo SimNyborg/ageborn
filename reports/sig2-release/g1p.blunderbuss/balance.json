@@ -1,0 +1,168 @@
+{
+  "tool": "balance",
+  "title": "Ageborn balance matrix (DESIGN A2.14), signatures drop 2",
+  "createdAt": "2026-12-25T09:04:46.599Z",
+  "durationMs": 201836,
+  "params": {
+    "mode": "full",
+    "deck": 5,
+    "pairsPerCard": 1000,
+    "matchesPerCard": 2000,
+    "mirrorMatchesPerFormat": 0,
+    "cards": [
+      "blunderbuss"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "ciBound": 3,
+    "contentHash": "f3b63269",
+    "cardFormat": "w1.gunpowder",
+    "liveRows": true,
+    "signatures": 2
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 4000",
+      "verdict": "pass"
+    },
+    {
+      "id": "card.blunderbuss",
+      "metric": "Win-rate delta, blunderbuss (gunpowder common unit)",
+      "target": "estimate within ±3 points and its 95% CI within ±6, of 0 or of its live row (paired seeds)",
+      "value": "-5.2 pts [-7.4, -3.1]; live -5.2 pts [-7.4, -3.0]; drop − live -0.0 pts [-2.7, 2.7]",
+      "verdict": "pass",
+      "note": "passes against its live row"
+    },
+    {
+      "id": "info.damagePerGold",
+      "metric": "Damage per gold per card",
+      "target": "reported, not gated",
+      "value": "7 cards, see table",
+      "verdict": "info"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "mirrors": [],
+    "cards": [
+      {
+        "card": "blunderbuss",
+        "age": "gunpowder",
+        "kind": "unit",
+        "rarity": "common",
+        "inBaseline": false,
+        "replaces": "fusilier",
+        "matches": 2000,
+        "winRatePct": 44.775,
+        "delta": {
+          "value": -5.225000000000001,
+          "lo": -7.3861126426188335,
+          "hi": -3.06388735738117,
+          "n": 1000
+        },
+        "verdict": "pass",
+        "live": {
+          "delta": {
+            "value": -5.199999999999999,
+            "lo": -7.427602110098174,
+            "hi": -2.9723978899018246,
+            "n": 1000
+          },
+          "diff": {
+            "value": -0.025,
+            "lo": -2.7461415531058555,
+            "hi": 2.6961415531058557,
+            "n": 1000
+          }
+        },
+        "spotted": {
+          "drop": 0,
+          "live": 0
+        }
+      }
+    ],
+    "baseKill": [],
+    "powerCoverage": [],
+    "powerBudgets": [],
+    "damagePerGold": [
+      {
+        "card": "swivel_gun",
+        "age": "gunpowder",
+        "damage": 4353091.81,
+        "gold": 323400,
+        "perGold": 13.460395207173777
+      },
+      {
+        "card": "cuirassier",
+        "age": "gunpowder",
+        "damage": 22610688,
+        "gold": 2314200,
+        "perGold": 9.770412237490277
+      },
+      {
+        "card": "fusilier",
+        "age": "gunpowder",
+        "damage": 6069616.87,
+        "gold": 680100,
+        "perGold": 8.924594721364505
+      },
+      {
+        "card": "corsair",
+        "age": "gunpowder",
+        "damage": 29827870.2,
+        "gold": 3658100,
+        "perGold": 8.153924222957272
+      },
+      {
+        "card": "grenadier",
+        "age": "gunpowder",
+        "damage": 11575613.68,
+        "gold": 1857300,
+        "perGold": 6.232495385775049
+      },
+      {
+        "card": "blunderbuss",
+        "age": "gunpowder",
+        "damage": 2046309.98,
+        "gold": 423750,
+        "perGold": 4.829050100294985
+      },
+      {
+        "card": "field_surgeon",
+        "age": "gunpowder",
+        "damage": 2530654.72,
+        "gold": 932800,
+        "perGold": 2.7129660377358493
+      }
+    ],
+    "powerUse": [
+      {
+        "power": "smoke_screen",
+        "casts": 3197,
+        "unitsHitPerCast": 0,
+        "killMean": 0,
+        "valuePerGold": 0,
+        "zeroKillPct": 100
+      },
+      {
+        "power": "volley_fire",
+        "casts": 6912,
+        "unitsHitPerCast": 2.5559895833333335,
+        "killMean": 96.81495949074075,
+        "valuePerGold": 1.0068755787037416,
+        "zeroKillPct": 24.869791666666668
+      }
+    ],
+    "matches": 4000,
+    "avgMatchMs": 200.05746758775012
+  }
+}

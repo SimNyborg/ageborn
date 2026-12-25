@@ -1,0 +1,2 @@
+card,age,kind,rarity,in_baseline,replaces,matches,win_rate_pct,delta_pts,ci_lo,ci_hi,verdict
+blunderbuss,gunpowder,unit,common,false,fusilier,2000,44.77,-5.23,-7.39,-3.06,pass

@@ -1,0 +1,167 @@
+{
+  "tool": "balance",
+  "title": "Ageborn balance matrix (DESIGN A2.14), signatures drop 2",
+  "createdAt": "2026-12-25T08:27:06.252Z",
+  "durationMs": 176215,
+  "params": {
+    "mode": "full",
+    "deck": 5,
+    "pairsPerCard": 1000,
+    "matchesPerCard": 2000,
+    "mirrorMatchesPerFormat": 0,
+    "cards": [
+      "highlander"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "ciBound": 3,
+    "contentHash": "f3b63269",
+    "cardFormat": "w1.gunpowder",
+    "liveRows": true,
+    "signatures": 2
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 4000",
+      "verdict": "pass"
+    },
+    {
+      "id": "card.highlander",
+      "metric": "Win-rate delta, highlander (gunpowder common unit)",
+      "target": "estimate within ±3 points and its 95% CI within ±6, of 0 or of its live row (paired seeds)",
+      "value": "6.5 pts [4.4, 8.6]; live 1.0 pts [-1.1, 3.2]; drop − live 5.5 pts [2.6, 8.4]",
+      "verdict": "fail"
+    },
+    {
+      "id": "info.damagePerGold",
+      "metric": "Damage per gold per card",
+      "target": "reported, not gated",
+      "value": "7 cards, see table",
+      "verdict": "info"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "mirrors": [],
+    "cards": [
+      {
+        "card": "highlander",
+        "age": "gunpowder",
+        "kind": "unit",
+        "rarity": "common",
+        "inBaseline": false,
+        "replaces": "corsair",
+        "matches": 2000,
+        "winRatePct": 56.525,
+        "delta": {
+          "value": 6.525000000000003,
+          "lo": 4.407952097998818,
+          "hi": 8.642047902001188,
+          "n": 1000
+        },
+        "verdict": "fail",
+        "live": {
+          "delta": {
+            "value": 1.0499999999999954,
+            "lo": -1.0609981849808405,
+            "hi": 3.1609981849808313,
+            "n": 1000
+          },
+          "diff": {
+            "value": 5.475,
+            "lo": 2.561066936269135,
+            "hi": 8.388933063730864,
+            "n": 1000
+          }
+        },
+        "spotted": {
+          "drop": 0,
+          "live": 0
+        }
+      }
+    ],
+    "baseKill": [],
+    "powerCoverage": [],
+    "powerBudgets": [],
+    "damagePerGold": [
+      {
+        "card": "swivel_gun",
+        "age": "gunpowder",
+        "damage": 4312101.07,
+        "gold": 317700,
+        "perGold": 13.572870853005982
+      },
+      {
+        "card": "cuirassier",
+        "age": "gunpowder",
+        "damage": 23704981.28,
+        "gold": 2439150,
+        "perGold": 9.718541819896275
+      },
+      {
+        "card": "corsair",
+        "age": "gunpowder",
+        "damage": 15826843.87,
+        "gold": 1990500,
+        "perGold": 7.951190087917608
+      },
+      {
+        "card": "fusilier",
+        "age": "gunpowder",
+        "damage": 10863716.88,
+        "gold": 1458225,
+        "perGold": 7.449959286118398
+      },
+      {
+        "card": "highlander",
+        "age": "gunpowder",
+        "damage": 9622134.29,
+        "gold": 1330950,
+        "perGold": 7.229523490739696
+      },
+      {
+        "card": "grenadier",
+        "age": "gunpowder",
+        "damage": 12742346.13,
+        "gold": 1938800,
+        "perGold": 6.572284985558078
+      },
+      {
+        "card": "field_surgeon",
+        "age": "gunpowder",
+        "damage": 2844999.64,
+        "gold": 914430,
+        "perGold": 3.1112273656813536
+      }
+    ],
+    "powerUse": [
+      {
+        "power": "smoke_screen",
+        "casts": 3580,
+        "unitsHitPerCast": 0,
+        "killMean": 0,
+        "valuePerGold": 0,
+        "zeroKillPct": 100
+      },
+      {
+        "power": "volley_fire",
+        "casts": 6859,
+        "unitsHitPerCast": 2.5066336200612334,
+        "killMean": 99.90887884531273,
+        "valuePerGold": 1.0390523399912854,
+        "zeroKillPct": 26.490742090683774
+      }
+    ],
+    "matches": 4000,
+    "avgMatchMs": 174.56225243925024
+  }
+}

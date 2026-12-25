@@ -1,0 +1,2 @@
+card,age,kind,rarity,in_baseline,replaces,matches,win_rate_pct,delta_pts,ci_lo,ci_hi,verdict
+highlander,gunpowder,unit,common,false,corsair,2000,56.52,6.53,4.41,8.64,fail

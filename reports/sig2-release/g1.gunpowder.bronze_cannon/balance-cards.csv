@@ -1,0 +1,2 @@
+card,age,kind,rarity,in_baseline,replaces,matches,win_rate_pct,delta_pts,ci_lo,ci_hi,verdict
+bronze_cannon,gunpowder,unit,epic,false,field_surgeon,2000,37.98,-12.03,-13.92,-10.13,fail
