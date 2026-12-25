@@ -1,0 +1,11 @@
+formations: 1/4000 (0%) 1 s, eta 5215 s   formations: 200/4000 (5%) 15 s, eta 278 s   formations: 400/4000 (10%) 23 s, eta 211 s   formations: 600/4000 (15%) 32 s, eta 181 s   formations: 800/4000 (20%) 41 s, eta 165 s   formations: 1000/4000 (25%) 51 s, eta 154 s   formations: 1200/4000 (30%) 61 s, eta 142 s   formations: 1400/4000 (35%) 70 s, eta 130 s   formations: 1600/4000 (40%) 80 s, eta 120 s   formations: 1800/4000 (45%) 90 s, eta 110 s   formations: 2000/4000 (50%) 101 s, eta 101 s   formations: 2200/4000 (55%) 111 s, eta 91 s   formations: 2400/4000 (60%) 121 s, eta 80 s   formations: 2600/4000 (65%) 131 s, eta 70 s   formations: 2800/4000 (70%) 141 s, eta 60 s   formations: 3000/4000 (75%) 150 s, eta 50 s   formations: 3200/4000 (80%) 159 s, eta 40 s   formations: 3400/4000 (85%) 169 s, eta 30 s   formations: 3600/4000 (90%) 178 s, eta 20 s   formations: 3800/4000 (95%) 188 s, eta 10 s   formations: 4000/4000 (100%) 197 s, eta 0 s   
+  PASS Matches that crashed: 0 of 4000 (target 0)
+  FAIL square: its value to carbineer (industrial, swap-out row vs bomb_bowler): 1.4 pts [0.4, 2.4] (target +2 to +8 points)
+  info square: mean value over its 1 cards: 1.4 points (target reported, not gated)
+  info square (industrial): its value against riveter (neutral): 0.0 points (on 34.8%, off 34.8%) (target reported, not gated)
+  FAIL square (industrial): trench_mortar (artillery) breaks it: value 4.4, cut -4.4 (target its value ≤ 0, or ≥ 5 points below the neutral 0.0)
+  FAIL square (industrial): bomb_bowler (a lob) breaks it: value 2.9, cut -2.9 (target its value ≤ 0, or ≥ 5 points below the neutral 0.0)
+  PASS square (industrial): spark_scientist (splash) breaks it: value -3.6, cut 3.6 (target its value ≤ 0, or ≥ 5 points below the neutral 0.0)
+  FAIL square (industrial): harpoon_gunner (a shooter) breaks it: value 3.6, cut -3.6 (target its value ≤ 0, or ≥ 5 points below the neutral 0.0)
+formations: 2 pass, 4 fail, 0 skipped, 2 info
+report: reports/sig2-release/g6.industrial.square/formations.md

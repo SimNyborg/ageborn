@@ -1,0 +1,172 @@
+{
+  "tool": "formations",
+  "title": "Formations, links on and off (DESIGN A18.17.14 G6), signatures drop 2",
+  "createdAt": "2026-12-25T08:49:02.802Z",
+  "durationMs": 396963,
+  "params": {
+    "mode": "full",
+    "pairsPerCard": 1000,
+    "matchesPerCard": 4000,
+    "formations": [
+      "phalanx"
+    ],
+    "ages": [
+      "industrial"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "breakerSeeds": 5,
+    "forcedGroup": 3,
+    "contentHash": "f3b63269",
+    "signatures": 2
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 4000",
+      "verdict": "pass"
+    },
+    {
+      "id": "run.crashes.forced",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 4000",
+      "verdict": "pass"
+    },
+    {
+      "id": "formation.phalanx.steam_driller",
+      "metric": "phalanx: its value to steam_driller (industrial, card row), forced row (the card in threes behind 2 × iron_mantlet)",
+      "target": "+2 to +8 points",
+      "value": "0.8 pts [-0.2, 1.8]",
+      "verdict": "fail"
+    },
+    {
+      "id": "info.formation.phalanx.steam_driller.bots",
+      "metric": "phalanx: its value to steam_driller (industrial, card row), the bots' row",
+      "target": "reported, not gated",
+      "value": "0.0 pts [0.0, 0.0]",
+      "verdict": "info",
+      "note": "not exercised: on and off identical in every seed; the phalanx never formed in this row (formation on)"
+    },
+    {
+      "id": "info.formation.phalanx.mean",
+      "metric": "phalanx: mean value over its 1 cards",
+      "target": "reported, not gated",
+      "value": "0.0 points",
+      "verdict": "info"
+    },
+    {
+      "id": "info.formation.phalanx.industrial.neutral",
+      "metric": "phalanx (industrial): its value against steam_golem (neutral)",
+      "target": "reported, not gated",
+      "value": "1.5 points (on 76.3%, off 74.7%)",
+      "verdict": "info"
+    },
+    {
+      "id": "formation.phalanx.industrial.breaker.alpine_climber",
+      "metric": "phalanx (industrial): alpine_climber (a leaper) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 1.5",
+      "value": "value 2.8, cut -1.3",
+      "verdict": "fail"
+    },
+    {
+      "id": "formation.phalanx.industrial.breaker.steam_tractor",
+      "metric": "phalanx (industrial): steam_tractor (a shove) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 1.5",
+      "value": "value 1.9, cut -0.3",
+      "verdict": "fail"
+    },
+    {
+      "id": "formation.phalanx.industrial.breaker.trench_mortar",
+      "metric": "phalanx (industrial): trench_mortar (arcs) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 1.5",
+      "value": "value 0.0, cut 1.5",
+      "verdict": "pass"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "members": [
+      {
+        "kind": "phalanx",
+        "card": "steam_driller",
+        "age": "industrial",
+        "row": "card",
+        "standIn": null,
+        "matches": 4000,
+        "value": {
+          "value": 0,
+          "lo": 0,
+          "hi": 0,
+          "n": 1000
+        },
+        "exercised": false,
+        "forced": {
+          "matches": 4000,
+          "value": {
+            "value": 0.8,
+            "lo": -0.20345968435461836,
+            "hi": 1.8034596843546185,
+            "n": 1000
+          },
+          "exercised": true
+        },
+        "formedPerMatch": {
+          "bots": 0,
+          "forced": 4.989
+        }
+      }
+    ],
+    "breakers": [
+      {
+        "kind": "phalanx",
+        "age": "industrial",
+        "opponent": "steam_golem",
+        "what": "neutral",
+        "onBp": 7626.4,
+        "offBp": 7472.8,
+        "value": 1.5359999999999945,
+        "cut": null
+      },
+      {
+        "kind": "phalanx",
+        "age": "industrial",
+        "opponent": "alpine_climber",
+        "what": "a leaper",
+        "onBp": 3238.4,
+        "offBp": 2955,
+        "value": 2.834000000000001,
+        "cut": -1.2980000000000065
+      },
+      {
+        "kind": "phalanx",
+        "age": "industrial",
+        "opponent": "steam_tractor",
+        "what": "a shove",
+        "onBp": 8352.2,
+        "offBp": 8164,
+        "value": 1.8820000000000072,
+        "cut": -0.34600000000001274
+      },
+      {
+        "kind": "phalanx",
+        "age": "industrial",
+        "opponent": "trench_mortar",
+        "what": "arcs",
+        "onBp": 0,
+        "offBp": 0,
+        "value": 0,
+        "cut": 1.5359999999999945
+      }
+    ],
+    "matches": 4000
+  }
+}

@@ -1,0 +1,9 @@
+forts: 1/4000 (0%) 2 s, eta 6382 s   forts: 200/4000 (5%) 17 s, eta 317 s   forts: 400/4000 (10%) 28 s, eta 254 s   forts: 600/4000 (15%) 40 s, eta 224 s   forts: 800/4000 (20%) 51 s, eta 204 s   forts: 1000/4000 (25%) 62 s, eta 186 s   forts: 1200/4000 (30%) 74 s, eta 172 s   forts: 1400/4000 (35%) 85 s, eta 158 s   forts: 1600/4000 (40%) 97 s, eta 145 s   forts: 1800/4000 (45%) 109 s, eta 133 s   forts: 2000/4000 (50%) 122 s, eta 122 s   forts: 2200/4000 (55%) 135 s, eta 110 s   forts: 2400/4000 (60%) 147 s, eta 98 s   forts: 2600/4000 (65%) 159 s, eta 86 s   forts: 2800/4000 (70%) 171 s, eta 73 s   forts: 3000/4000 (75%) 183 s, eta 61 s   forts: 3200/4000 (80%) 196 s, eta 49 s   forts: 3400/4000 (85%) 208 s, eta 37 s   forts: 3600/4000 (90%) 221 s, eta 25 s   forts: 3800/4000 (95%) 234 s, eta 12 s   forts: 4000/4000 (100%) 246 s, eta 0 s   
+  PASS Matches that crashed: 0 of 4000 (target 0)
+  FAIL camp vs the wall (w1.gunpowder): -4.7 pts [-8.7, -0.6] (target within ±3 points)
+  PASS camp vs the wall Bell Δ (w1.gunpowder): -3.3 pts [-7.7, 1.1] (target within ±5 points)
+  PASS camp vs the wall (w1.industrial): -1.6 pts [-5.1, 2.0] (target within ±3 points)
+  PASS camp vs the wall Bell Δ (w1.industrial): -4.7 pts [-8.3, -1.1] (target within ±5 points)
+  info Matches played: 4000 (target reported, not gated)
+forts: 4 pass, 1 fail, 0 skipped, 1 info
+report: reports/sig2-release-live/g7.forts.camp/forts.md

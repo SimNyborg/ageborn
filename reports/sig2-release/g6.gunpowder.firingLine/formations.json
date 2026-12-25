@@ -1,0 +1,164 @@
+{
+  "tool": "formations",
+  "title": "Formations, links on and off (DESIGN A18.17.14 G6), signatures drop 2",
+  "createdAt": "2026-12-25T08:37:30.267Z",
+  "durationMs": 212677,
+  "params": {
+    "mode": "full",
+    "pairsPerCard": 1000,
+    "matchesPerCard": 4000,
+    "formations": [
+      "firingLine"
+    ],
+    "ages": [
+      "gunpowder"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "breakerSeeds": 5,
+    "forcedGroup": 3,
+    "contentHash": "f3b63269",
+    "signatures": 2
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 4000",
+      "verdict": "pass"
+    },
+    {
+      "id": "formation.firingLine.fusilier",
+      "metric": "firingLine: its value to fusilier (gunpowder, swap-out row vs voltigeurs)",
+      "target": "+2 to +8 points",
+      "value": "-1.1 pts [-3.4, 1.2]",
+      "verdict": "fail"
+    },
+    {
+      "id": "info.formation.firingLine.mean",
+      "metric": "firingLine: mean value over its 1 cards",
+      "target": "reported, not gated",
+      "value": "-1.1 points",
+      "verdict": "info"
+    },
+    {
+      "id": "info.formation.firingLine.gunpowder.neutral",
+      "metric": "firingLine (gunpowder): its value against voltigeurs (neutral)",
+      "target": "reported, not gated",
+      "value": "4.8 points (on 70.2%, off 65.3%)",
+      "verdict": "info"
+    },
+    {
+      "id": "formation.firingLine.gunpowder.breaker.bronze_cannon",
+      "metric": "firingLine (gunpowder): bronze_cannon (artillery) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 4.8",
+      "value": "value 0.0, cut 4.8",
+      "verdict": "pass"
+    },
+    {
+      "id": "formation.firingLine.gunpowder.breaker.grenadier",
+      "metric": "firingLine (gunpowder): grenadier (a lob) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 4.8",
+      "value": "value 0.0, cut 4.8",
+      "verdict": "pass"
+    },
+    {
+      "id": "formation.firingLine.gunpowder.breaker.cuirassier",
+      "metric": "firingLine (gunpowder): cuirassier (a charger in the open) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 4.8",
+      "value": "value 0.0, cut 4.8",
+      "verdict": "pass"
+    },
+    {
+      "id": "formation.firingLine.gunpowder.breaker.hussar",
+      "metric": "firingLine (gunpowder): hussar (a leaper) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 4.8",
+      "value": "value 4.1, cut 0.7",
+      "verdict": "fail"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "members": [
+      {
+        "kind": "firingLine",
+        "card": "fusilier",
+        "age": "gunpowder",
+        "row": "swap",
+        "standIn": "voltigeurs",
+        "matches": 4000,
+        "value": {
+          "value": -1.0999999999999999,
+          "lo": -3.377390557307744,
+          "hi": 1.1773905573077446,
+          "n": 1000
+        },
+        "exercised": true,
+        "forced": null,
+        "formedPerMatch": {
+          "bots": 2.4095
+        }
+      }
+    ],
+    "breakers": [
+      {
+        "kind": "firingLine",
+        "age": "gunpowder",
+        "opponent": "voltigeurs",
+        "what": "neutral",
+        "onBp": 7015,
+        "offBp": 6534.8,
+        "value": 4.801999999999998,
+        "cut": null
+      },
+      {
+        "kind": "firingLine",
+        "age": "gunpowder",
+        "opponent": "bronze_cannon",
+        "what": "artillery",
+        "onBp": 0,
+        "offBp": 0,
+        "value": 0,
+        "cut": 4.801999999999998
+      },
+      {
+        "kind": "firingLine",
+        "age": "gunpowder",
+        "opponent": "grenadier",
+        "what": "a lob",
+        "onBp": 10000,
+        "offBp": 10000,
+        "value": 0,
+        "cut": 4.801999999999998
+      },
+      {
+        "kind": "firingLine",
+        "age": "gunpowder",
+        "opponent": "cuirassier",
+        "what": "a charger in the open",
+        "onBp": 2500,
+        "offBp": 2500,
+        "value": 0,
+        "cut": 4.801999999999998
+      },
+      {
+        "kind": "firingLine",
+        "age": "gunpowder",
+        "opponent": "hussar",
+        "what": "a leaper",
+        "onBp": 5387.2,
+        "offBp": 4979,
+        "value": 4.081999999999998,
+        "cut": 0.7199999999999998
+      }
+    ],
+    "matches": 4000
+  }
+}

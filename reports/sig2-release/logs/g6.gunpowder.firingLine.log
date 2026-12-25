@@ -1,0 +1,11 @@
+formations: 1/4000 (0%) 1 s, eta 5443 s   formations: 200/4000 (5%) 17 s, eta 315 s   formations: 400/4000 (10%) 26 s, eta 238 s   formations: 600/4000 (15%) 36 s, eta 204 s   formations: 800/4000 (20%) 46 s, eta 183 s   formations: 1000/4000 (25%) 56 s, eta 167 s   formations: 1200/4000 (30%) 65 s, eta 152 s   formations: 1400/4000 (35%) 76 s, eta 140 s   formations: 1600/4000 (40%) 87 s, eta 131 s   formations: 1800/4000 (45%) 98 s, eta 120 s   formations: 2000/4000 (50%) 108 s, eta 108 s   formations: 2200/4000 (55%) 118 s, eta 97 s   formations: 2400/4000 (60%) 128 s, eta 85 s   formations: 2600/4000 (65%) 138 s, eta 74 s   formations: 2800/4000 (70%) 148 s, eta 64 s   formations: 3000/4000 (75%) 159 s, eta 53 s   formations: 3200/4000 (80%) 169 s, eta 42 s   formations: 3400/4000 (85%) 179 s, eta 32 s   formations: 3600/4000 (90%) 189 s, eta 21 s   formations: 3800/4000 (95%) 200 s, eta 11 s   formations: 4000/4000 (100%) 212 s, eta 0 s   
+  PASS Matches that crashed: 0 of 4000 (target 0)
+  FAIL firingLine: its value to fusilier (gunpowder, swap-out row vs voltigeurs): -1.1 pts [-3.4, 1.2] (target +2 to +8 points)
+  info firingLine: mean value over its 1 cards: -1.1 points (target reported, not gated)
+  info firingLine (gunpowder): its value against voltigeurs (neutral): 4.8 points (on 70.2%, off 65.3%) (target reported, not gated)
+  PASS firingLine (gunpowder): bronze_cannon (artillery) breaks it: value 0.0, cut 4.8 (target its value ≤ 0, or ≥ 5 points below the neutral 4.8)
+  PASS firingLine (gunpowder): grenadier (a lob) breaks it: value 0.0, cut 4.8 (target its value ≤ 0, or ≥ 5 points below the neutral 4.8)
+  PASS firingLine (gunpowder): cuirassier (a charger in the open) breaks it: value 0.0, cut 4.8 (target its value ≤ 0, or ≥ 5 points below the neutral 4.8)
+  FAIL firingLine (gunpowder): hussar (a leaper) breaks it: value 4.1, cut 0.7 (target its value ≤ 0, or ≥ 5 points below the neutral 4.8)
+formations: 4 pass, 2 fail, 0 skipped, 2 info
+report: reports/sig2-release/g6.gunpowder.firingLine/formations.md

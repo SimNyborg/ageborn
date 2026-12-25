@@ -1,0 +1,11 @@
+formations: 1/4000 (0%) 1 s, eta 5979 s   formations: 200/4000 (5%) 18 s, eta 338 s   formations: 400/4000 (10%) 30 s, eta 267 s   formations: 600/4000 (15%) 40 s, eta 228 s   formations: 800/4000 (20%) 51 s, eta 204 s   formations: 1000/4000 (25%) 62 s, eta 187 s   formations: 1200/4000 (30%) 73 s, eta 169 s   formations: 1400/4000 (35%) 83 s, eta 154 s   formations: 1600/4000 (40%) 94 s, eta 141 s   formations: 1800/4000 (45%) 105 s, eta 129 s   formations: 2000/4000 (50%) 117 s, eta 117 s   formations: 2200/4000 (55%) 129 s, eta 106 s   formations: 2400/4000 (60%) 141 s, eta 94 s   formations: 2600/4000 (65%) 152 s, eta 82 s   formations: 2800/4000 (70%) 164 s, eta 70 s   formations: 3000/4000 (75%) 176 s, eta 59 s   formations: 3200/4000 (80%) 188 s, eta 47 s   formations: 3400/4000 (85%) 201 s, eta 35 s   formations: 3600/4000 (90%) 212 s, eta 24 s   formations: 3800/4000 (95%) 224 s, eta 12 s   formations: 4000/4000 (100%) 235 s, eta 0 s   
+  PASS Matches that crashed: 0 of 4000 (target 0)
+  FAIL square: its value to fusilier (gunpowder, swap-out row vs voltigeurs): 0.5 pts [-0.3, 1.3] (target +2 to +8 points)
+  info square: mean value over its 1 cards: 0.5 points (target reported, not gated)
+  info square (gunpowder): its value against corsair (neutral): 0.0 points (on 28.7%, off 28.7%) (target reported, not gated)
+  PASS square (gunpowder): bronze_cannon (artillery) breaks it: value 0.0, cut 0.0 (target its value ≤ 0, or ≥ 5 points below the neutral 0.0)
+  FAIL square (gunpowder): grenadier (a lob) breaks it: value 10.6, cut -10.6 (target its value ≤ 0, or ≥ 5 points below the neutral 0.0)
+  PASS square (gunpowder): dragoon (splash) breaks it: value -1.0, cut 1.0 (target its value ≤ 0, or ≥ 5 points below the neutral 0.0)
+  PASS square (gunpowder): voltigeurs (a shooter) breaks it: value 0.0, cut 0.0 (target its value ≤ 0, or ≥ 5 points below the neutral 0.0)
+formations: 4 pass, 2 fail, 0 skipped, 2 info
+report: reports/sig2-release/g6.gunpowder.square/formations.md

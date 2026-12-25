@@ -1,0 +1,138 @@
+{
+  "tool": "formations",
+  "title": "Formations, links on and off (DESIGN A18.17.14 G6), signatures drop 2",
+  "createdAt": "2026-12-25T08:55:41.366Z",
+  "durationMs": 341892,
+  "params": {
+    "mode": "full",
+    "pairsPerCard": 1000,
+    "matchesPerCard": 4000,
+    "formations": [
+      "wedge"
+    ],
+    "ages": [
+      "industrial"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "breakerSeeds": 5,
+    "forcedGroup": 3,
+    "contentHash": "f3b63269",
+    "signatures": 2
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 4000",
+      "verdict": "pass"
+    },
+    {
+      "id": "run.crashes.forced",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 4000",
+      "verdict": "pass"
+    },
+    {
+      "id": "formation.wedge.steam_golem",
+      "metric": "wedge: its value to steam_golem (industrial, swap-out row vs steam_tractor), forced row (the card in threes)",
+      "target": "+2 to +8 points",
+      "value": "0.3 pts [0.0, 0.5]",
+      "verdict": "fail"
+    },
+    {
+      "id": "info.formation.wedge.steam_golem.bots",
+      "metric": "wedge: its value to steam_golem (industrial, swap-out row vs steam_tractor), the bots' row",
+      "target": "reported, not gated",
+      "value": "0.4 pts [-0.1, 0.8]",
+      "verdict": "info",
+      "note": "reported: this formation is judged by its forced row (PLAN-2 8.1 item 10)"
+    },
+    {
+      "id": "info.formation.wedge.mean",
+      "metric": "wedge: mean value over its 1 cards",
+      "target": "reported, not gated",
+      "value": "0.4 points",
+      "verdict": "info"
+    },
+    {
+      "id": "info.formation.wedge.industrial.neutral",
+      "metric": "wedge (industrial): its value against riveter (neutral)",
+      "target": "reported, not gated",
+      "value": "11.1 points (on 65.7%, off 54.6%)",
+      "verdict": "info"
+    },
+    {
+      "id": "formation.wedge.industrial.breaker.harpoon_gunner",
+      "metric": "wedge (industrial): harpoon_gunner (braced) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 11.1",
+      "value": "value 5.9, cut 5.1",
+      "verdict": "pass"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "members": [
+      {
+        "kind": "wedge",
+        "card": "steam_golem",
+        "age": "industrial",
+        "row": "swap",
+        "standIn": "steam_tractor",
+        "matches": 4000,
+        "value": {
+          "value": 0.375,
+          "lo": -0.09719440526392231,
+          "hi": 0.8471944052639223,
+          "n": 1000
+        },
+        "exercised": true,
+        "forced": {
+          "matches": 4000,
+          "value": {
+            "value": 0.25,
+            "lo": 0.01033517078118748,
+            "hi": 0.4896648292188125,
+            "n": 1000
+          },
+          "exercised": true
+        },
+        "formedPerMatch": {
+          "bots": 0.259,
+          "forced": 0.3345
+        }
+      }
+    ],
+    "breakers": [
+      {
+        "kind": "wedge",
+        "age": "industrial",
+        "opponent": "riveter",
+        "what": "neutral",
+        "onBp": 6568.2,
+        "offBp": 5461.8,
+        "value": 11.063999999999997,
+        "cut": null
+      },
+      {
+        "kind": "wedge",
+        "age": "industrial",
+        "opponent": "harpoon_gunner",
+        "what": "braced",
+        "onBp": 1892,
+        "offBp": 1298,
+        "value": 5.94,
+        "cut": 5.123999999999996
+      }
+    ],
+    "matches": 4000
+  }
+}

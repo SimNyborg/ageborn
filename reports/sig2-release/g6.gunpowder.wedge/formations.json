@@ -1,0 +1,155 @@
+{
+  "tool": "formations",
+  "title": "Formations, links on and off (DESIGN A18.17.14 G6), signatures drop 2",
+  "createdAt": "2026-12-25T08:31:12.056Z",
+  "durationMs": 376732,
+  "params": {
+    "mode": "full",
+    "pairsPerCard": 1000,
+    "matchesPerCard": 4000,
+    "formations": [
+      "wedge"
+    ],
+    "ages": [
+      "gunpowder"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "breakerSeeds": 5,
+    "forcedGroup": 3,
+    "contentHash": "f3b63269",
+    "signatures": 2
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 4000",
+      "verdict": "pass"
+    },
+    {
+      "id": "run.crashes.forced",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 4000",
+      "verdict": "pass"
+    },
+    {
+      "id": "formation.wedge.cuirassier",
+      "metric": "wedge: its value to cuirassier (gunpowder, swap-out row vs dragoon), forced row (the card in threes)",
+      "target": "+2 to +8 points",
+      "value": "0.5 pts [0.0, 1.0]",
+      "verdict": "fail"
+    },
+    {
+      "id": "info.formation.wedge.cuirassier.bots",
+      "metric": "wedge: its value to cuirassier (gunpowder, swap-out row vs dragoon), the bots' row",
+      "target": "reported, not gated",
+      "value": "-0.6 pts [-1.1, -0.1]",
+      "verdict": "info",
+      "note": "reported: this formation is judged by its forced row (PLAN-2 8.1 item 10)"
+    },
+    {
+      "id": "info.formation.wedge.mean",
+      "metric": "wedge: mean value over its 1 cards",
+      "target": "reported, not gated",
+      "value": "-0.6 points",
+      "verdict": "info"
+    },
+    {
+      "id": "info.formation.wedge.gunpowder.neutral",
+      "metric": "wedge (gunpowder): its value against corsair (neutral)",
+      "target": "reported, not gated",
+      "value": "15.6 points (on 51.5%, off 35.9%)",
+      "verdict": "info"
+    },
+    {
+      "id": "formation.wedge.gunpowder.breaker.grenadier",
+      "metric": "wedge (gunpowder): grenadier (braced) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 15.6",
+      "value": "value 9.4, cut 6.2",
+      "verdict": "pass"
+    },
+    {
+      "id": "formation.wedge.gunpowder.breaker.bagpiper",
+      "metric": "wedge (gunpowder): bagpiper (a slow) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 15.6",
+      "value": "value 0.0, cut 15.6",
+      "verdict": "pass"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "members": [
+      {
+        "kind": "wedge",
+        "card": "cuirassier",
+        "age": "gunpowder",
+        "row": "swap",
+        "standIn": "dragoon",
+        "matches": 4000,
+        "value": {
+          "value": -0.6,
+          "lo": -1.0788882312233232,
+          "hi": -0.12111176877667679,
+          "n": 1000
+        },
+        "exercised": true,
+        "forced": {
+          "matches": 4000,
+          "value": {
+            "value": 0.525,
+            "lo": 0.00028924918394224175,
+            "hi": 1.049710750816058,
+            "n": 1000
+          },
+          "exercised": true
+        },
+        "formedPerMatch": {
+          "bots": 0.284,
+          "forced": 1.039
+        }
+      }
+    ],
+    "breakers": [
+      {
+        "kind": "wedge",
+        "age": "gunpowder",
+        "opponent": "corsair",
+        "what": "neutral",
+        "onBp": 5149.4,
+        "offBp": 3586.2,
+        "value": 15.631999999999998,
+        "cut": null
+      },
+      {
+        "kind": "wedge",
+        "age": "gunpowder",
+        "opponent": "grenadier",
+        "what": "braced",
+        "onBp": 2234,
+        "offBp": 1293,
+        "value": 9.41,
+        "cut": 6.221999999999998
+      },
+      {
+        "kind": "wedge",
+        "age": "gunpowder",
+        "opponent": "bagpiper",
+        "what": "a slow",
+        "onBp": 7809,
+        "offBp": 7809,
+        "value": 0,
+        "cut": 15.631999999999998
+      }
+    ],
+    "matches": 4000
+  }
+}

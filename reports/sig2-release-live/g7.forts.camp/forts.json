@@ -1,0 +1,195 @@
+{
+  "tool": "forts",
+  "title": "Fort gates (A16.14.9), signatures drop 1",
+  "createdAt": "2026-12-25T09:11:49.000Z",
+  "durationMs": 246083,
+  "params": {
+    "groups": [
+      "card"
+    ],
+    "kinds": [
+      "camp"
+    ],
+    "formats": [
+      "short",
+      "standard"
+    ],
+    "matches": 1000,
+    "matchesFull": 400,
+    "cardMatches": 1000,
+    "tier": 7,
+    "level": 7,
+    "seed": 5001,
+    "cardAges": [
+      "gunpowder",
+      "industrial"
+    ],
+    "workers": 4,
+    "signatures": 1,
+    "contentHash": "d20a3fe7"
+  },
+  "checks": [
+    {
+      "id": "forts.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 4000",
+      "verdict": "pass"
+    },
+    {
+      "id": "forts.card.camp.w1.gunpowder.score",
+      "metric": "camp vs the wall (w1.gunpowder)",
+      "target": "within ±3 points",
+      "value": "-4.7 pts [-8.7, -0.6]",
+      "verdict": "fail"
+    },
+    {
+      "id": "forts.card.camp.w1.gunpowder.bell",
+      "metric": "camp vs the wall Bell Δ (w1.gunpowder)",
+      "target": "within ±5 points",
+      "value": "-3.3 pts [-7.7, 1.1]",
+      "verdict": "pass"
+    },
+    {
+      "id": "forts.card.camp.w1.industrial.score",
+      "metric": "camp vs the wall (w1.industrial)",
+      "target": "within ±3 points",
+      "value": "-1.6 pts [-5.1, 2.0]",
+      "verdict": "pass"
+    },
+    {
+      "id": "forts.card.camp.w1.industrial.bell",
+      "metric": "camp vs the wall Bell Δ (w1.industrial)",
+      "target": "within ±5 points",
+      "value": "-4.7 pts [-8.3, -1.1]",
+      "verdict": "pass"
+    },
+    {
+      "id": "forts.matches",
+      "metric": "Matches played",
+      "target": "reported, not gated",
+      "value": "4000",
+      "verdict": "info"
+    }
+  ],
+  "notes": [
+    "Paired seeds: each row is compared with its base row on the same seeds and seat orders (A16.14.9).",
+    "The turret_turtle Bell row is the absolute gate as written (≤ 15%); the paired Δ is shown beside it."
+  ],
+  "data": {
+    "rows": [
+      {
+        "tag": "card.wall@w1.gunpowder",
+        "n": 1000,
+        "score": 50,
+        "win": 41,
+        "bell": 45,
+        "medianSec": 354.29999999999995,
+        "meanSec": 337.65770000000003,
+        "placed": 2.161,
+        "destroyed": 0.567,
+        "decayed": 1.517,
+        "levies": 0,
+        "bountyGiven": 35.4375,
+        "fortKillShare": 0
+      },
+      {
+        "tag": "card.camp@w1.gunpowder",
+        "n": 1000,
+        "score": 45.35,
+        "win": 38.6,
+        "bell": 41.7,
+        "medianSec": 350.575,
+        "meanSec": 331.74209999999994,
+        "placed": 2.137,
+        "destroyed": 0.967,
+        "decayed": 1.078,
+        "levies": 11.045,
+        "bountyGiven": 72.525,
+        "fortKillShare": 2.817035601994474
+      },
+      {
+        "tag": "card.wall@w1.industrial",
+        "n": 1000,
+        "score": 50,
+        "win": 30.5,
+        "bell": 80.8,
+        "medianSec": 360,
+        "meanSec": 353.5124000000002,
+        "placed": 2.132,
+        "destroyed": 0.422,
+        "decayed": 1.713,
+        "levies": 0,
+        "bountyGiven": 26.375,
+        "fortKillShare": 0
+      },
+      {
+        "tag": "card.camp@w1.industrial",
+        "n": 1000,
+        "score": 48.45,
+        "win": 33.8,
+        "bell": 76.1,
+        "medianSec": 360,
+        "meanSec": 350.4822500000001,
+        "placed": 2.157,
+        "destroyed": 0.833,
+        "decayed": 1.306,
+        "levies": 12.018,
+        "bountyGiven": 62.475,
+        "fortKillShare": 2.016198026578452
+      }
+    ],
+    "deltas": [
+      {
+        "tag": "card.camp@w1.gunpowder",
+        "base": "card.wall@w1.gunpowder",
+        "n": 1000,
+        "dBell": {
+          "value": -3.3000000000000003,
+          "lo": -7.684415389014086,
+          "hi": 1.0844153890140862,
+          "n": 1000
+        },
+        "dScore": {
+          "value": -4.65,
+          "lo": -8.685868831240416,
+          "hi": -0.6141311687595854,
+          "n": 1000
+        },
+        "dWin": {
+          "value": -2.4,
+          "lo": -6.711510525600637,
+          "hi": 1.911510525600638,
+          "n": 1000
+        },
+        "dMeanSec": -5.915600000000001,
+        "dMedianSec": -3.724999999999966
+      },
+      {
+        "tag": "card.camp@w1.industrial",
+        "base": "card.wall@w1.industrial",
+        "n": 1000,
+        "dBell": {
+          "value": -4.7,
+          "lo": -8.266499680012554,
+          "hi": -1.133500319987446,
+          "n": 1000
+        },
+        "dScore": {
+          "value": -1.55,
+          "lo": -5.114983176633335,
+          "hi": 2.0149831766333355,
+          "n": 1000
+        },
+        "dWin": {
+          "value": 3.3000000000000003,
+          "lo": -0.8035362488999422,
+          "hi": 7.403536248899943,
+          "n": 1000
+        },
+        "dMeanSec": -3.0301499999999963,
+        "dMedianSec": 0
+      }
+    ]
+  }
+}
