@@ -5051,3 +5051,8 @@ PLAN-3 section 6.2, K3a; DESIGN A18.17.18. Choices where the design left one (th
   test, `supplyView`) or an unopened Supply Capsule waits in the tray; the brief named only the first, but a player
   who holds a Supply Capsule must still see its odds (A15.3). Without either, the sheet drops the Supply odds and its
   reveal note reads "Sundial Capsules show their tier when you open them." (`campaign.odds.revealNote`).
+- **design-5's code, the level tag.** `puzzle` leaves `SHOWN_ROLES`; `constraintTagKey(level)` tags a level whose
+  ★★ goal constrains how it is played ("No Economy research", `campaign.level.tag.noEconomy`; today only the
+  `noEconomy` goal, which every puzzle level has). The tag shows only once the goals are shown, so it never discloses
+  a hidden goal (every puzzle level is past `goalsFromLevel` anyway). The names that promise more than the level
+  holds ("Phalanx Puzzle", "Gear Puzzle") are P4's copy; the authored levels come after this package.

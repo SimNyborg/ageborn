@@ -1,10 +1,17 @@
 {
   "capsuleKind": {
-    "script": { "name": "Starter Capsule" }
+    "script": {
+      "name": "Starter Capsule"
+    }
   },
   "campaign": {
     "odds": {
       "revealNote": "Sundial Capsules show their tier when you open them."
+    },
+    "level": {
+      "tag": {
+        "noEconomy": "No Economy research"
+      }
     }
   }
 }

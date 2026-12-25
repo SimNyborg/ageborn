@@ -12,6 +12,7 @@
  * difficulty changes and the ★★★ line lights up on Hard or harder.
  */
 import { ageNameKey, capsuleTierNameKey, modifierNameKey } from '@/content/keys';
+import type { WarPathLevel } from '@/content';
 import type { WarPathDifficulty } from '@/contracts';
 import { GeneralPortrait } from '../../components/Avatar';
 import { Button } from '../../components/Button';
@@ -25,8 +26,17 @@ import { useUi } from '../context';
 import { DIFFICULTY_NAME_KEYS } from '../model/progress';
 import { goalsShown, goalText, hardMarked, levelNameKey, levelTier, progressOf, regionNameKey, type MapNode, sideRewardCard } from '../model/warPath';
 
-/** Roles that mean something to a player (the others are the designer's pacing words, U9). */
-const SHOWN_ROLES: ReadonlySet<string> = new Set(['boss', 'lieutenant', 'puzzle', 'relief']);
+/**
+ * Roles that mean something to a player (the others are the designer's pacing words, U9). Not `puzzle`: those levels
+ * hold no puzzle, only a ★★ goal (item 55, design-5), so they are tagged with that goal instead (`constraintTagKey`).
+ */
+const SHOWN_ROLES: ReadonlySet<string> = new Set(['boss', 'lieutenant', 'relief']);
+
+/** The header tag of a level whose ★★ goal is a real constraint on how to play it, or null. */
+export function constraintTagKey(level: Pick<WarPathLevel, 'role' | 'goal2'>): string | null {
+  if (SHOWN_ROLES.has(level.role)) return null;
+  return level.goal2.kind === 'noEconomy' ? 'campaign.level.tag.noEconomy' : null;
+}
 
 export function LevelSheet(p: {
   node: MapNode;
@@ -65,6 +75,7 @@ export function LevelSheet(p: {
       : t('warPath.ui.locked', { n: content.warPath.levels[content.warPath.order[n.i - 1] ?? '']?.index ?? 1 })
     : null;
   const roleKey = `warPath.role.${level.role}`;
+  const constraintKey = shown ? constraintTagKey(level) : null;
 
   const primary = locked ? undefined : (
     <Button kind="primary" size="l" icon={<SwordsIcon size={24} />} testid="level-play" autofocus onClick={() => p.onPlay(diff)}>
@@ -120,7 +131,7 @@ export function LevelSheet(p: {
           <span class="lv-head__text">
             <span class="lv-head__role" data-clip-check="">
               {level.side ? t('warPath.ui.sideN') : t('warPath.ui.levelN', { n: level.index })}
-              {SHOWN_ROLES.has(level.role) ? ` · ${t(roleKey)}` : ''}
+              {SHOWN_ROLES.has(level.role) ? ` · ${t(roleKey)}` : constraintKey ? <span data-testid="level-constraint">{` · ${t(constraintKey)}`}</span> : ''}
               {hardMarked(level) ? (
                 <span class="lv-tag" data-tag="">
                   {t('warPath.ui.hard')}
