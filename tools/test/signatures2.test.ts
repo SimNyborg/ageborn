@@ -357,3 +357,43 @@ describe("the G2 Spotting row is judged on the marker's value (PLAN-2 8.1 item 9
     expect(gateOf('kinds', info?.id ?? '', new Set(), 2, null)?.gate).toBe('G2');
   });
 });
+
+describe("the raider hold-back measured beside the drop (F2 cloud round 2, the lead's 2026-12-25 batch list)", () => {
+  const real2 = contentFor({ signatures: 2 });
+  const ref = referenceContent(2);
+  const id = 'holdback.powder_monkey+dispatch_rider';
+
+  it('keeps both raiders on the reference rules under the Raider chip, as the content builds a held-back raider', () => {
+    expect(isVariantId(id)).toBe(true);
+    expect(isVariantId('holdback.powder_monkey')).toBe(true);
+    expect(isVariantId('holdback.')).toBe(false);
+    const v = contentVariant(real2, id);
+    for (const card of ['powder_monkey', 'dispatch_rider']) {
+      const now = real2.units[card] as UnitDef;
+      const held = v.units[card] as UnitDef;
+      expect(now.abilities.some((a) => a.kind === 'raider')).toBe(true);
+      expect(held).toEqual({ ...ref.units[card], signature: now.signature });
+      expect(held.abilities.some((a) => a.kind === 'raider')).toBe(false);
+      expect(held.hp).toBe(ref.units[card]?.hp);
+      expect(held.signature?.family).toBe('raider');
+    }
+    // nothing else moves: the other units and the drop's matrix
+    for (const [c, u] of Object.entries(real2.units)) if (c !== 'powder_monkey' && c !== 'dispatch_rider') expect(v.units[c]).toBe(u);
+    expect(v.counters).toBe(real2.counters);
+    expect(() => contentVariant(real2, 'holdback.fusilier')).toThrow(/not one of the drop's raiders/);
+    expect(() => contentVariant(real2, 'holdback.no_such_card')).toThrow(/not a unit/);
+  });
+
+  it('lets the raider rush spam the same cards in both options', () => {
+    const v = contentVariant(real2, id);
+    const rush = STRATEGIES.raider_rush;
+    for (const c of [real2, v]) {
+      const plan = rush.plan?.(c);
+      expect(plan?.['gunpowder']?.units).toContain('powder_monkey');
+      expect(plan?.['industrial']?.units).toContain('dispatch_rider');
+      expect(inMonoGroup(c.units['powder_monkey'] as UnitDef, 'raider')).toBe(true);
+    }
+    // a card that is no raider in either option stays out
+    expect(inMonoGroup(v.units['fusilier'] as UnitDef, 'raider')).toBe(false);
+  });
+});
