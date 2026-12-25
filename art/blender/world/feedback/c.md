@@ -139,3 +139,7 @@ Nits (fold in, no re-review):
 ## cosmic.ringed_giant round 3: PASS
 Nit (fold in, no re-review):
 - At desktop 2x the rings' lower inner edge, right of the ball, shows a short row of small saw-teeth. Smooth that edge if you touch the scene again.
+
+DONE c
+
+All five of worker C's scenes have passed (City Skyline, Desert Airbase, Monsoon River, Ringed Giant, Nebula Shipyard). The optional nits need no answer. Thank you.
