@@ -7,7 +7,7 @@ box on the belt, cream breeches, black buttoned gaiters. He carries an oversized
 bayonet at port arms (diagonal, so the tall silhouette reads 'musket' at 56 px).
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`, `kit_medieval.py`):
-  idle    at port arms, breathing; taps the butt and checks the pan (head dips), blink
+  idle    moves.idle_v3 (item 57 C4): at port arms; checks the pan on the second breath, taps the butt
   walk    walk v3 bounce jog at ground speed (ANIM_SPEC G1): the musket sloped back on his near
           shoulder (slope arms, not the port-arms guard), the far arm pumping, planted feet, the
           coat tails and the queue flying late
@@ -36,9 +36,9 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`, `kit_medieval.p
           foot forward and drops into a deep lunge, the far leg driven back, the musket swung down to the hip with the
           bayonet angled up at a rider's chest (180 ms brace-in, played once, the plant with a squash, a yell and
           dust), then holds it, breathing, eyes up at the rider (`loopFrom` 2)
-  hit     light: head snaps back, the shako lifts, eyes squeezed
-  die     D2 topple: rocks back, stiffens and falls flat on his face like a plank, the shako
-          pops off and rolls, X eyes and tongue
+  hit     moves.hit_v2 light (C3): the musket jolts, the shako lifts
+  die     D1 v2 "timber" (C10): rigid as on parade, he falls flat on his face, the musket flat along him;
+          the shako rolls on ahead (C7)
 """
 import math
 
@@ -51,6 +51,7 @@ from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import kit_gunpowder as G
 from ageborn_art import kit_medieval as K
 from ageborn_art import look
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_gunpowder as B
 from ageborn_art.anim import merge
@@ -322,17 +323,17 @@ PORT = (6.0, 25.0, 48.0)   # grip x, z, musket angle: port arms, bayonet up
 
 
 def _idle(f):
-    # breathing at port arms; he bounces the musket once (3) and dips his head to check the
-    # pan (2-3); blink on 5
-    chk = [0.0, 0.3, 1.0, 0.8, 0.2, 0.0][f]
-    bounce = [0.0, 0.0, 0.0, 1.0, 0.3, 0.0][f]
+    # item 57 C4 (moves.idle_v3): drilled stillness at port arms, the musket riding the breath. On the second breath
+    # he dips his head to check the pan (key 4) and taps the butt on the ground as he straightens (key 5)
+    chk = [0.0, 0.0, 0.0, 0.3, 1.0, 0.2][f]
+    bounce = [0.0, 0.0, 0.0, 0.0, 0.0, 1.0][f]
 
     def extra(ctx):
-        return merge(hold(PORT[0] + 0.4 * ctx["lag"], PORT[1] + 0.6 * ctx["lag"] + 1.2 * bounce,
-                          PORT[2] + 1.5 * ctx["lag"] - 4 * chk),
+        return merge(hold(PORT[0] + 0.4 * ctx["c"], PORT[1] + 0.6 * ctx["c"] + 1.2 * bounce,
+                          PORT[2] + 1.5 * ctx["c"] - 4 * chk),
                      {"head": {"r": -5 * chk}, "pupils": {"z": -0.6 * chk},
-                      "key": {"rx": 30.0 * f}})     # the Toy Soldier's key turns (half a turn a loop)
-    return M.idle_v2(f, {"torso": {"r": -1}}, frames=6, extra=extra, face_blink=F.expr("blink"), blink=5)
+                      "key": {"rx": 30.0 * f}})     # the Toy Soldier's key turns
+    return M.idle_v3(f, {"torso": {"r": -1}}, extra=extra, face_blink=F.expr("blink"), blink=2)
 
 
 # -- walk v3: G1 bounce jog at ground speed (card 65 x 1.25 = 81.25 lu/s), 8 x 82 ms -------------
@@ -654,42 +655,39 @@ STANCE = hold(*PORT)
 
 
 def _hit(k):
+    # item 57 C3 light: knocked back and down, the musket jolts in his hands, the shako lifts
     def recoil(a):
-        return merge(hold(PORT[0], PORT[1], PORT[2] + 12 * a), {
-            "head": {"r": 16 * a}, "torso": {"r": 12 * a},
-            "thigh_r": {"r": 22 * max(a, 0)}, "shin_r": {"r": -26 * max(a, 0)},
-            "hat": {"z": 3.0 * max(a, 0), "r": 10 * a},
-            "brow": {"z": 1.6 * max(a, 0)}})
-    return M.hit_light(k, {}, recoil, face_hurt=F.expr("squeeze", "grit"),
-                       face_back=F.expr("grit") if k == 2 else None)
+        return merge(hold(PORT[0], PORT[1], PORT[2] + 12 * a), {"hat": {"z": 3.0 * max(a, 0), "r": 10 * a}})
+    return K2.hit_v2(k, {}, extra=recoil, arms=False)
 
 
-# D2: the shako pops off on the slam (step 5) and rolls forward (x, z, spin from its rest pivot)
-HAT_PATH = {5: (44.0, -48.0, -95.0), 6: (49.0, -38.0, -170.0), 7: (54.0, -50.0, -265.0),
-            8: (57.0, -51.0, -330.0), 9: (58.0, -51.0, -355.0)}
+# die D1 v2 "timber" (C10): struck, he goes rigid as on parade, teeters forward and falls flat on his face like a
+# felled post, the musket laid out flat along him; the shako pops off as he goes over and rolls on ahead (C7)
+DIE_NAME = "d1.timber"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ, DIE_LIE = 28.0, 20.0
+HAT_FALL = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=3, start=(33.0, -11.0), v0=(40.0, 60.0), floor_z=-44.0,
+                       r0=-40.0, spin_dps=-300.0, g=1700.0, lie_at=90.0, lie_every=180.0)
 
 
 def _die(k):
-    stiff = [0.3, 0.6, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0][k]
-    flop = [0, 0, 0, 0, 0, 0.6, 1.0, 0.8, 0.8, 0.8][k]
-    gun = [60, 64, 50, 58, 72, 86, 88, 86, 86, 86][k]   # the musket ends up flat along him
-    pose = merge(hold(PORT[0], PORT[1], gun), K.die_d2(k, toe_x=7.0, lie_lift=7.0), {
-        "head": {"r": [14, 8, 0, 0, -2, -8, 4, 0, 0, 0][k]},
-        "torso": {"r": 4 * (1 - stiff)},
-        "thigh_r": {"r": 6 * (1 - stiff)}, "thigh_l": {"r": -4 * (1 - stiff)},
-        "shin_r": {"r": -20 * flop}, "shin_l": {"r": -10 * flop},
-    })
-    if k in HAT_PATH:
-        x, z, r = HAT_PATH[k]
-        pose["hat"] = {"hide": True}
-        pose["hat_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    if k <= 1:
-        pose = merge(pose, F.expr("squeeze", "o"), {"brow": {"z": 1.8}})
-    elif k <= 4:
-        pose = merge(pose, F.expr("o"), {"brow": {"z": 2.4}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    r = M.D1_V2["timber"]["poses"][k]["r"]
+    p = min(1.0, max(0.0, -r / 90.0))
+
+    def extra(kk, ctx):
+        out = hold(PORT[0] + 3.0 * p, PORT[1] - 16.0 * p, 72.0 * (1 - p) + (-1.0 - r) * p)   # flat under him once down
+        if HAT_FALL[kk] is not None:
+            x, z, rr = HAT_FALL[kk]
+            out.update({"hat": {"hide": True}, "hat_loose": {"show": True, "x": x, "z": z, "r": rr}})
+        return out
+    return K2.die_d1v2(k, "timber", {"torso": {"r": -1}}, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE,
+                       skip=("arm_r", "fore_r", "arm_l", "fore_l"))
+
+
+def _die_clip():
+    land = M.d1v2_land_x("timber", DIE_CZ, HEIGHT_LU)
+    ov = {5: [M.ground_dust(land, size_lu=10.0, seed=92, puffs=5, spread=1.8)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 
 # square (signatures drop 2, the Square a line forms when cavalry charges): A BRACED LUNGE, the bayonet angled up at a
@@ -732,13 +730,12 @@ def clips():
     kneel_shot = _kneel_shot()
     aimed_k = AIMED.variants(RIG, kneel_shot, _shot_turned, AIM_W_K, aims=("up45", "up70"))
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         attack,
         attack_b,
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 9)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ] + aimed_a + aimed_b + [_kneel_stance(), kneel_shot, _square_clip()] + aimed_k
     for v in aimed_a:
         AIMED.check_timing(attack, v)
@@ -746,4 +743,4 @@ def clips():
         AIMED.check_timing(attack_b, v)
     for v in aimed_k:
         AIMED.check_timing(kneel_shot, v)
-    return M.check_variants(M.check_contract(cl, attack_ms=790, attack_impact_at=0.4734))
+    return M.check_variants(M.check_contract_v2(cl, attack_ms=790, attack_impact_at=0.4734))

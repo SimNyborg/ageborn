@@ -9,7 +9,8 @@ a short, stout carbine in his near fist.
 horse sidesteps, and to trot."
 
 Animation (ANIM_SPEC G5 trot, appendix B for guns on horseback: aimed shot, low snap shot):
-  idle      the horse shakes its head and paws, the rider rests the carbine upright on his thigh
+  idle      item 57 C4 (idle.large): slow breaths and a weight rock; the horse shakes its head, then the rider
+            leans forward and pats its neck, the carbine upright on his thigh
   walk      walk v3 trot at ground speed (card 55 x 1.25 = 68.75 lu/s): diagonal pairs with planted
             hooves, the rider posting a frame late with the carbine upright, the mane trailing
   attack    AIMED SADDLE SHOT: the horse checks and sidesteps while he raises the carbine level and
@@ -20,8 +21,9 @@ Animation (ANIM_SPEC G5 trot, appendix B for guns on horseback: aimed shot, low 
             the ground
   wheel_back (items 51/52, extras sheet, unused until they ship) a short hop back after the shot: the horse
             gathers, rears a little and hops back with its forelegs tucked, lands and settles
-  hit       the horse shakes its head, the rider rocks back and squeezes his eyes
-  die       D5 unhorsed: the horse rears, the rider is thrown off the back and lands flat
+  hit       C3 heavy beast: the horse shakes its head, the rider rocks back and squeezes his eyes
+  die       heavy.m foundered (C2): the horse drops onto its knees, then settles on its belly, chin down; the
+            dragoon slumps forward over its neck and stays there
 """
 import math
 
@@ -335,27 +337,28 @@ H_BLINK = {"hlid": {"show": True}, "hpupil": {"hide": True}}
 
 
 def _idle(f):
-    n = M.IDLE_FRAMES_HEAVY
-    c = math.cos(2 * math.pi * f / n)
-    lag = math.cos(2 * math.pi * (f - 1) / n)
-    paw = [0.0, 0.0, 0.6, 1.0, 0.3, 0.0][f]      # the horse paws the ground with the near fore
-    snort = [0.0, 0.0, 0.0, 0.5, 1.0, 0.3][f]
+    # item 57 C4 (the idle_v3 keys on the idle.large table): the horse breathes slowly and rocks its weight; on the
+    # first breath it shakes its head, the mane flying (key 2); on the second the dragoon leans forward and pats its
+    # neck (key 4) and sits back (key 5), the carbine upright on his thigh
+    c, sh, _ = M.IDLE_V3_KEYS[f]
+    shake = [0.0, 0.0, 1.0, 0.0, 0.0, 0.0][f]
+    pat = [0.0, 0.0, 0.0, 0.3, 1.0, 0.2][f]
     pose = merge(STANCE, {
-        "horse": {"z": 1.0 * c},
-        "body": squash(0.02 * c),
-        "neck": {"r": -3.0 * lag - 6 * snort}, "hhead": {"r": 2.5 * lag + 6 * snort},
-        "rider": {"z": 0.8 * lag},
-        "ktorso": {"r": 1.2 * lag}, "khead": {"r": -1.0 * lag},
-        "karm_r": {"r": 2.0 * lag},
-        "tail": {"r": [0, 8, 14, 4, -8, -4][f]},
-        "leg_fr": {"r": 1.0 * c + 16 * paw}, "leg_fr2": {"r": -46 * paw},
-        "leg_br": {"r": -1.0 * c},
+        "horse": {"z": -1.0 * c, "x": 0.6 * sh, "r": 0.8 * sh},
+        "body": squash(-0.02 * c),
+        "neck": {"r": 3.0 * c + 4 * shake}, "hhead": {"r": -2.5 * c - 4 * shake, "rx": 18 * shake},
+        "rider": {"z": -0.8 * c},
+        "ktorso": {"r": -1.2 * c - 10 * pat}, "khead": {"r": 1.0 * c + 4 * pat},
+        "karm_l": {"r": -30 * pat}, "kfore_l": {"r": -20 * pat},
+        "karm_r": {"r": -2.0 * c},
+        "tail": {"r": [0, 6, -6, -4, 4, 0][f]},
+        "leg_fr": {"r": -1.0 * c - 1.0 * sh}, "leg_br": {"r": 1.0 * c - 1.0 * sh},
     })
-    if f == 5:
-        pose = merge(pose, F.expr("blink"))
     if f == 2:
         pose = merge(pose, H_BLINK)
-    return sabre_at(pose, IDLE_SABRE + 1.5 * lag)
+    if f == 4:
+        pose = merge(pose, F.expr("blink"))
+    return sabre_at(pose, IDLE_SABRE - 1.5 * c)
 
 
 # -- walk v3: G5 trot at ground speed (card 55 x 1.25 = 68.75 lu/s), 8 x 97.5 ms ---------------------
@@ -517,40 +520,50 @@ def _hit(k):
                 "ktorso": {"r": 12 * a}, "khead": {"r": 8 * a},
                 "karm_r": {"r": 16 * max(a, 0)}, "tail": {"r": 10 * a},
                 "leg_br": {"r": -8 * max(a, 0)}, "leg_bl": {"r": -6 * max(a, 0)}}
-    pose = M.hit_beast(k, STANCE, recoil, face_hurt=merge(F.expr("squeeze", "grit"), H_BLINK))
-    return sabre_at(pose, IDLE_SABRE + 14 * M.HIT_AMT[k])
+    # item 57 C3 heavy beast: the blow lands a step late, the horse shakes its head, the rider rocks back
+    pose = M.hit_beast_v2(k, "heavy", STANCE, recoil, face_hurt=merge(F.expr("squeeze", "grit"), H_BLINK))
+    return sabre_at(pose, IDLE_SABRE + 14 * M.HIT_V2["heavy"]["amt"][k])
 
 
-# die D5 unhorsed: 8 unique poses in the 12 heavy steps (moves.DIE_SEQ_HEAVY)
-#        struck rear  thrown  air  buckle flop settle shrink
-D_HR = [4, 26, 22, 4, -6, -2, 0, 0]
-D_Z = [0, 0, 0, 0, -12, -22, -21, -21]
-D_X = [-3, -4, -4, -2, 0, 0, 0, 0]
-D_Q = [-0.08, 0.06, 0.03, 0.0, -0.1, -0.06, -0.03, -0.05]
-D_S = [1, 1, 1, 1, 1, 1, 1, 0.94]
-D_LF = [(6, -10), (44, -90), (40, -80), (6, -6), (-40, 110), (-62, 128), (-64, 130), (-64, 130)]
-D_LB = [(-4, 0), (-6, 0), (-4, 0), (0, 0), (20, -30), (58, -118), (60, -122), (60, -122)]
-D_NECK = [10, 18, 14, 0, -18, -30, -32, -32]
-D_HH = [-6, -8, -6, 0, 8, 14, 16, 16]
-D_RX = [0, -4, -22, -40, -48, -50, -50, -50]
-D_RZ = [0, 3, 22, 10, -26, -20, -20, -20]
-D_RR = [4, 25, 110, 250, 450, 450, 450, 450]
+# die (item 57 C2, heavy.m) foundered: the horse takes the blow, its forelegs buckle and it drops onto its knees, nose
+# down (held); the hinds give and it settles onto its belly with its chin on the ground (the contact step, dust). The
+# dragoon is not thrown: he slumps forward over the horse's neck and stays there, the carbine hanging from his hand
+#        struck buckle KNEEL kneel hinds FLAT bounce lie
+DIE_NAME = "heavy.m"
+D_HR = [3, -6, -14, -13, -6, -2, -3, -2]
+D_Z = [0, 0, 0, 0, -11, -15.5, -13.5, -15]
+D_X = [-2, 0, 2, 2, 3, 3, 3, 3]
+D_Q = [-0.08, 0.02, -0.06, 0.0, 0.02, -0.12, 0.04, -0.02]
+D_LF = [(4, -6), (16, -50), (30, -105), (30, -105), (34, -115), (38, -128), (36, -124), (38, -128)]
+D_LB = [(-4, 0), (-2, 0), (2, -6), (2, -6), (-26, 70), (-50, 120), (-48, 116), (-50, 120)]
+D_NECK = [12, -6, -18, -16, -24, -42, -36, -44]
+D_HH = [-6, 6, 10, 8, 12, 16, 12, 16]
+D_TAIL = [0, 10, -6, -4, -10, -20, -16, -20]
+D_RX = [0, 0, 1, 1, 2, 3, 3, 3]
+D_RZ = [0, 0, 0, 0, -1, -2, -1.5, -2]
+D_RR = [5, -4, -16, -18, -18, -24, -20, -26]
+D_KAL = [20, 10, -10, -16, -30, -50, -44, -52]
+D_KAR = [10, 0, -20, -24, -36, -60, -52, -62]
+D_KT = [8, -4, -10, -10, -14, -24, -20, -26]
+D_KH = [6, -4, -6, -6, -10, -16, -12, -18]
+D_SABRE = [IDLE_SABRE + 8, IDLE_SABRE - 12, 30, 20, -20, -70, -62, -76]
+DUST_X = (18.0, 50.0)
+SEED = 96
 
 
 def _die(k):
-    pose = merge(STANCE, M.body_about(HOOF_B, x=D_X[k], z=D_Z[k], r=D_HR[k], q=D_Q[k], s=D_S[k]), {
+    pose = merge(STANCE, M.body_about(HOOF_B, x=D_X[k], z=D_Z[k], r=D_HR[k], q=D_Q[k]), {
         "leg_fr": {"r": D_LF[k][0]}, "leg_fr2": {"r": D_LF[k][1]},
         "leg_fl": {"r": D_LF[k][0] - 6}, "leg_fl2": {"r": D_LF[k][1] - 8},
         "leg_br": {"r": D_LB[k][0]}, "leg_br2": {"r": D_LB[k][1]},
         "leg_bl": {"r": D_LB[k][0] - 4}, "leg_bl2": {"r": D_LB[k][1] + 6},
         "neck": {"r": D_NECK[k]}, "hhead": {"r": D_HH[k]},
-        "tail": {"r": [0, 20, 16, 6, -10, -20, -20, -20][k]},
+        "tail": {"r": D_TAIL[k]},
         "rider": {"x": D_RX[k], "z": D_RZ[k], "r": D_RR[k] - D_HR[k]},
-        "karm_l": {"r": [20, 60, 120, 80, 40, 40, 40, 40][k]},
-        "karm_r": {"r": [10, 40, 90, 60, 30, 30, 30, 30][k]},
-        "ktorso": {"r": [6, 10, 0, 0, 0, 0, 0, 0][k]},
+        "karm_l": {"r": D_KAL[k]}, "karm_r": {"r": D_KAR[k]},
+        "ktorso": {"r": D_KT[k]}, "khead": {"r": D_KH[k]},
     })
-    pose = sabre_at(pose, [IDLE_SABRE + 8, IDLE_SABRE + 20, 120, 200, 260, 262, 262, 262][k])
+    pose = sabre_at(pose, D_SABRE[k])
     if k == 0:
         pose = merge(pose, F.expr("squeeze", "o"), H_BLINK)
     elif k < 4:
@@ -560,20 +573,25 @@ def _die(k):
     return pose
 
 
+def _die_clip():
+    ov = {4: [M.ground_dust(DUST_X[0], size_lu=16.0, seed=SEED, puffs=6, spread=2.2),
+              M.ground_dust(DUST_X[1], size_lu=10.0, seed=SEED + 1, puffs=4, spread=1.4)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=DUST_X[0],
+                      path=[dict(r=r, rx=0.0) for r in D_HR], overlays=ov, stars_lu=HEIGHT_LU * 0.25)
+
+
 def clips():
     attack, attack_b = _attack_clip(), _attack_b()
     # aimed down about 35 degrees at close foes (both attacks; the extras sheet)
     aimed_a = AIMED.variants(RIG, attack, _attack_pose, AIM_W, aims=("down",))
     aimed_b = AIMED.variants(RIG, attack_b, _b_pose, AIM_W_B, aims=("down",))
     cl = [
-        M.clip("idle", [_idle(f) for f in range(M.IDLE_FRAMES_HEAVY)],
-               [M.IDLE_MS_HEAVY] * M.IDLE_FRAMES_HEAVY, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "large", SLUG),
         M.walk_clip("walk", RIG, _walk, _gait(), "rider"),
         attack,
         attack_b,
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in range(8)], M.DIE_MS_HEAVY, sequence=M.DIE_SEQ_HEAVY,
-               extra=M.die_meta(HEIGHT_LU, heavy=True)),
+        M.hit_clip([_hit(k) for k in range(5)], "heavy", SLUG),
+        _die_clip(),
     ] + aimed_a + aimed_b + [
         M.clip("wheel_back", [_wheel_back(k) for k in range(6)], [80, 70, 90, 90, 80, 90]),
     ]
@@ -581,4 +599,4 @@ def clips():
         AIMED.check_timing(attack, v)
     for v in aimed_b:
         AIMED.check_timing(attack_b, v)
-    return M.check_variants(M.check_contract(cl, heavy=True))
+    return M.check_variants(M.check_contract_v2(cl, heavy=True))

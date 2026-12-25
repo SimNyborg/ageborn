@@ -9,7 +9,7 @@ a team coat, cream breeches and tall black boots, a steel helmet with a brass co
 horsehair crest that streams back, and a big moustache. He carries an oversized curved sabre.
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`, `kit_medieval.py`):
-  idle    the horse snorts and paws, the tail swishes, the rider rests the sabre on his shoulder
+  idle    item 57 C4 (idle.large): slow breaths and a weight rock; the tail swishes, then the horse paws and snorts
   walk    walk v3 trot at ground speed (ANIM_SPEC G5): diagonal pairs with planted hooves, knees
           and hocks folding, the rider posting a frame late with the sabre on his shoulder, the
           crest, coat tails, forelock and tail trailing
@@ -24,9 +24,9 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`, `kit_medieval.p
           leaps forward with the forelegs thrown out and the rider leans out and cuts the sabre
           over and down through the target (a crescent smear), impact lines and dust as the
           forelegs land, the blade follows through low and the rider straightens up
-  hit     the horse shakes its head, eye shut, the rider rocks back and squeezes his eyes
-  die     D5 unhorsed: the horse rears, the rider is thrown off the back spinning and lands flat
-          behind it, the horse buckles at the knees and flops down; the rider's X eyes
+  hit     C3 heavy beast: the horse shakes its head, eye shut, the rider rocks back and squeezes his eyes
+  die     heavy.m unhorsed (C2, C10): the horse rears, the rider is thrown off the back in one arc (no spin)
+          and lands flat behind it, the horse buckles at the knees and flops down; the rider's X eyes
   charge  (items 51/52, extras sheet) a gallop loop with the sabre levelled over the horse's head, the
           rider low in the saddle: the cavalry charge of a signature or formation; nothing plays it yet
 
@@ -352,27 +352,28 @@ H_BLINK = {"hlid": {"show": True}, "hpupil": {"hide": True}}
 
 
 def _idle(f):
-    n = M.IDLE_FRAMES_HEAVY
-    c = math.cos(2 * math.pi * f / n)
-    lag = math.cos(2 * math.pi * (f - 1) / n)
-    paw = [0.0, 0.0, 0.6, 1.0, 0.3, 0.0][f]      # the horse paws the ground with the near fore
-    snort = [0.0, 0.0, 0.0, 0.5, 1.0, 0.3][f]
+    # item 57 C4 (the idle_v3 keys on the idle.large table): the horse breathes slowly and rocks its weight; on the
+    # first breath its tail swishes (keys 1-2), on the second it paws the ground with the near fore (key 4) and snorts
+    # as the hoof comes down (key 5); the rider sits a beat behind the breath, the sabre on his shoulder
+    c, sh, _ = M.IDLE_V3_KEYS[f]
+    paw = [0.0, 0.0, 0.0, 0.3, 1.0, 0.1][f]
+    snort = [0.0, 0.0, 0.0, 0.0, 0.3, 1.0][f]
     pose = merge(STANCE, {
-        "horse": {"z": 1.0 * c},
-        "body": squash(0.02 * c),
-        "neck": {"r": -3.0 * lag - 6 * snort}, "hhead": {"r": 2.5 * lag + 6 * snort},
-        "rider": {"z": 0.8 * lag},
-        "ktorso": {"r": 1.2 * lag}, "khead": {"r": -1.0 * lag},
-        "karm_r": {"r": 2.0 * lag},
-        "tail": {"r": [0, 8, 14, 4, -8, -4][f]},
-        "leg_fr": {"r": 1.0 * c + 16 * paw}, "leg_fr2": {"r": -46 * paw},
-        "leg_br": {"r": -1.0 * c},
+        "horse": {"z": -1.0 * c, "x": 0.6 * sh, "r": 0.8 * sh},
+        "body": squash(-0.02 * c),
+        "neck": {"r": 3.0 * c - 6 * snort}, "hhead": {"r": -2.5 * c + 6 * snort},
+        "rider": {"z": -0.8 * c},
+        "ktorso": {"r": -1.2 * c}, "khead": {"r": 1.0 * c},
+        "karm_r": {"r": -2.0 * c},
+        "tail": {"r": [0, 12, 16, -4, 4, 0][f]},
+        "leg_fr": {"r": -1.0 * c - 1.0 * sh + 16 * paw}, "leg_fr2": {"r": -46 * paw},
+        "leg_br": {"r": 1.0 * c - 1.0 * sh},
     })
-    if f == 5:
-        pose = merge(pose, F.expr("blink"))
     if f == 2:
+        pose = merge(pose, F.expr("blink"))
+    if f == 5:
         pose = merge(pose, H_BLINK)
-    return sabre_at(pose, IDLE_SABRE + 1.5 * lag)
+    return sabre_at(pose, IDLE_SABRE - 1.5 * c)
 
 
 # -- walk v3: G5 trot at ground speed (card 60 x 1.25 = 75 lu/s), 8 x 92.5 ms (as the Destrier) --
@@ -608,40 +609,50 @@ def _hit(k):
                 "ktorso": {"r": 12 * a}, "khead": {"r": 8 * a},
                 "karm_r": {"r": 16 * max(a, 0)}, "tail": {"r": 10 * a},
                 "leg_br": {"r": -8 * max(a, 0)}, "leg_bl": {"r": -6 * max(a, 0)}}
-    pose = M.hit_beast(k, STANCE, recoil, face_hurt=merge(F.expr("squeeze", "grit"), H_BLINK))
-    return sabre_at(pose, IDLE_SABRE + 14 * M.HIT_AMT[k])
+    # item 57 C3 heavy beast: the blow lands a step late, the horse shakes its head, the rider rocks back
+    pose = M.hit_beast_v2(k, "heavy", STANCE, recoil, face_hurt=merge(F.expr("squeeze", "grit"), H_BLINK))
+    return sabre_at(pose, IDLE_SABRE + 14 * M.HIT_V2["heavy"]["amt"][k])
 
 
-# die D5 unhorsed: 8 unique poses in the 12 heavy steps (moves.DIE_SEQ_HEAVY)
-#        struck rear  thrown  air  buckle flop settle shrink
-D_HR = [4, 26, 22, 4, -6, -2, 0, 0]
-D_Z = [0, 0, 0, 0, -12, -22, -21, -21]
-D_X = [-3, -4, -4, -2, 0, 0, 0, 0]
-D_Q = [-0.08, 0.06, 0.03, 0.0, -0.1, -0.06, -0.03, -0.05]
-D_S = [1, 1, 1, 1, 1, 1, 1, 0.94]
-D_LF = [(6, -10), (44, -90), (40, -80), (6, -6), (-40, 110), (-62, 128), (-64, 130), (-64, 130)]
-D_LB = [(-4, 0), (-6, 0), (-4, 0), (0, 0), (20, -30), (58, -118), (60, -122), (60, -122)]
-D_NECK = [10, 18, 14, 0, -18, -30, -32, -32]
-D_HH = [-6, -8, -6, 0, 8, 14, 16, 16]
-D_RX = [0, -4, -22, -40, -48, -50, -50, -50]
-D_RZ = [0, 3, 22, 10, -26, -20, -20, -20]
-D_RR = [4, 25, 110, 250, 450, 450, 450, 450]
+# die (item 57 C2, heavy.m) unhorsed: the horse rears at the blow and the cuirassier is thrown back off the saddle in
+# one arc, without a spin (C10), turning over onto his back as he falls; the horse's forelegs buckle and it flops down
+# onto its chest as he lands flat behind it (the contact step), the sabre still in his fist
+#        struck rear  thrown buckle FLOP bounce settle lie
+DIE_NAME = "heavy.m"
+D_HR = [4, 26, 22, -4, -2, -3, 0, 0]
+D_Z = [0, 0, 0, -9, -15.5, -13, -15, -14.5]
+D_X = [-3, -4, -4, 0, 0, 0, 0, 0]
+D_Q = [-0.08, 0.06, 0.03, -0.04, -0.12, 0.04, -0.03, -0.02]
+D_LF = [(6, -10), (44, -90), (40, -80), (-30, 90), (-62, 128), (-60, 124), (-64, 130), (-64, 130)]
+D_LB = [(-4, 0), (-6, 0), (-4, 0), (-20, 50), (-50, 120), (-48, 116), (-50, 120), (-50, 120)]
+D_NECK = [10, 18, 14, -14, -36, -42, -50, -50]
+D_HH = [-6, -8, -6, 6, 14, 12, 16, 16]
+D_TAIL = [0, 20, 16, -4, -20, -16, -20, -20]
+D_RX = [0, -4, -14, -22, -34, -35, -35, -35]
+D_RZ = [0, 3, 14, 6, -6, -2, -4, -4]
+D_RR = [4, 25, 55, 80, 96, 88, 92, 90]
+D_KAL = [20, 60, 120, 90, 40, 50, 40, 40]
+D_KAR = [10, 40, 90, 70, 30, 36, 30, 30]
+D_KT = [6, 10, 0, 0, 0, 0, 0, 0]
+D_KH = [0, 0, 0, 0, 0, 0, 0, 0]
+D_SABRE = [IDLE_SABRE + 8, IDLE_SABRE + 20, 165, 185, 214, 220, 226, 228]
+DUST_X = (10.0, -50.0)
+SEED = 95
 
 
 def _die(k):
-    pose = merge(STANCE, M.body_about(HOOF_B, x=D_X[k], z=D_Z[k], r=D_HR[k], q=D_Q[k], s=D_S[k]), {
+    pose = merge(STANCE, M.body_about(HOOF_B, x=D_X[k], z=D_Z[k], r=D_HR[k], q=D_Q[k]), {
         "leg_fr": {"r": D_LF[k][0]}, "leg_fr2": {"r": D_LF[k][1]},
         "leg_fl": {"r": D_LF[k][0] - 6}, "leg_fl2": {"r": D_LF[k][1] - 8},
         "leg_br": {"r": D_LB[k][0]}, "leg_br2": {"r": D_LB[k][1]},
         "leg_bl": {"r": D_LB[k][0] - 4}, "leg_bl2": {"r": D_LB[k][1] + 6},
         "neck": {"r": D_NECK[k]}, "hhead": {"r": D_HH[k]},
-        "tail": {"r": [0, 20, 16, 6, -10, -20, -20, -20][k]},
+        "tail": {"r": D_TAIL[k]},
         "rider": {"x": D_RX[k], "z": D_RZ[k], "r": D_RR[k] - D_HR[k]},
-        "karm_l": {"r": [20, 60, 120, 80, 40, 40, 40, 40][k]},
-        "karm_r": {"r": [10, 40, 90, 60, 30, 30, 30, 30][k]},
-        "ktorso": {"r": [6, 10, 0, 0, 0, 0, 0, 0][k]},
+        "karm_l": {"r": D_KAL[k]}, "karm_r": {"r": D_KAR[k]},
+        "ktorso": {"r": D_KT[k]}, "khead": {"r": D_KH[k]},
     })
-    pose = sabre_at(pose, [IDLE_SABRE + 8, IDLE_SABRE + 20, 120, 200, 260, 262, 262, 262][k])
+    pose = sabre_at(pose, D_SABRE[k])
     if k == 0:
         pose = merge(pose, F.expr("squeeze", "o"), H_BLINK)
     elif k < 4:
@@ -651,17 +662,22 @@ def _die(k):
     return pose
 
 
+def _die_clip():
+    ov = {4: [M.ground_dust(DUST_X[0], size_lu=16.0, seed=SEED, puffs=6, spread=2.2),
+              M.ground_dust(DUST_X[1], size_lu=10.0, seed=SEED + 1, puffs=4, spread=1.4)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=DUST_X[0],
+                      path=[dict(r=r, rx=0.0) for r in D_HR], overlays=ov, stars_lu=HEIGHT_LU * 0.25)
+
+
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(M.IDLE_FRAMES_HEAVY)],
-               [M.IDLE_MS_HEAVY] * M.IDLE_FRAMES_HEAVY, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "large", SLUG),
         M.walk_clip("walk", RIG, _walk, _gait(), "rider"),
         _attack_clip(),
         _attack_v("b"),
         _attack_v("c"),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in range(8)], M.DIE_MS_HEAVY, sequence=M.DIE_SEQ_HEAVY,
-               extra=M.die_meta(HEIGHT_LU, heavy=True)),
+        M.hit_clip([_hit(k) for k in range(5)], "heavy", SLUG),
+        _die_clip(),
         M.walk_clip("charge", RIG, _charge, _charge_gait(), "rider"),
     ]
-    return M.check_variants(M.check_contract(cl, heavy=True))
+    return M.check_variants(M.check_contract_v2(cl, heavy=True))

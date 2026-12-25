@@ -11,7 +11,9 @@ the targe forward."
 
 Animation (ANIM_SPEC G1 march, appendix B for a sword-and-shield man: over-the-rim chop, bash and
 stab, spin cut):
-  idle      breathing behind the targe, taps the targe with the flat of the blade, blink
+  idle      moves.idle_v3 (item 57 C4): two breaths behind the targe; on the second he raps the flat of the
+            blade on the targe rim
+  ready     (C6) crouched behind the raised targe, the broadsword cocked over his shoulder
   walk      walk v3 bounce jog at ground speed (card 67 x 1.25 = 83.75 lu/s) with a march: targe
             forward on the far arm, the broadsword resting back on his near shoulder, the kilt
             swishing a frame late, the bonnet feathers bobbing
@@ -21,8 +23,8 @@ stab, spin cut):
             head (the held extreme), then chops straight down over the rim (a crescent)
   attack_c  BASH AND STAB: drives the targe forward into the target (a punch, low stance, the
             held extreme is the sword drawn back at the hip), then thrusts the blade past the rim
-  hit       light: head snaps back, the bonnet lifts, eyes squeezed
-  die       D1 fling and spin: the bonnet pops off and lands apart, X eyes and tongue
+  hit       moves.hit_v2 light (C3): the bonnet lifts
+  die       D1 v2 "kneel" (C10): onto his knees, sways back, folds forward onto his front; the bonnet tips off
 """
 import math
 
@@ -33,6 +35,7 @@ from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import kit_gunpowder as G
 from ageborn_art import kit_medieval as K
 from ageborn_art import look
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_gunpowder as B
 from ageborn_art.anim import merge
@@ -298,14 +301,16 @@ STANCE = merge(blade_arm(-52, 10, 70), targe_arm(-12, 22), {"torso": {"r": -3}})
 
 
 def _idle(f):
-    tap = [0.0, 0.3, 1.0, 0.4, 0.0, 0.0][f]
+    # item 57 C4 (moves.idle_v3): two deep breaths behind the targe, the bonnet feathers trailing the breath; on the
+    # second he lifts the broadsword and raps the flat of the blade twice on the targe rim (keys 4-5)
+    tap = [0.0, 0.0, 0.0, 0.3, 1.0, 0.6][f]
 
     def extra(ctx):
-        return {"arm_r": {"r": 3 * ctx["lag"] - 14 * tap}, "fore_r": {"r": -10 * tap},
-                "hand_r": {"r": -4 * ctx["lag"] + 20 * tap},
-                "arm_l": {"r": 2 * ctx["lag"]}, "feather": {"r": 4 * ctx["lag"]},
+        return {"arm_r": {"r": 3 * ctx["c"] - 14 * tap}, "fore_r": {"r": -10 * tap},
+                "hand_r": {"r": -4 * ctx["c"] + 20 * tap},
+                "arm_l": {"r": 2 * ctx["c"] - 4 * tap}, "feather": {"r": 4 * ctx["c"] + 3 * ctx["lag"]},
                 "head": {"r": -3 * tap}}
-    return M.idle_v2(f, STANCE, frames=6, extra=extra, face_blink=F.expr("blink"), blink=5)
+    return M.idle_v3(f, STANCE, extra=extra, face_blink=F.expr("blink"), blink=2)
 
 
 # -- walk v3: G1 bounce jog with a march (card 67 x 1.25 = 83.75 lu/s), 8 x 82 ms -----------------
@@ -393,9 +398,10 @@ def _attack_clip():
         5: [dict(RING, **{"from": 4}), dict(SLASH, **{"from": 4, "t0": 0.5})],
         6: [dict(SLASH, **{"from": 5, "t1": 1.0, "lines": 2})] + _hit_fx(41),
     }
-    return M.clip("attack", [_a_pose(f) for f in range(10)], M.SMALL_MELEE_MS,
+    # item 57 C5: the club beat (moves.attack_ms("club")) inside the same total and impact
+    return M.clip("attack", [_a_pose(f) for f in range(10)], M.attack_ms("club"),
                   impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov, sequence=list(range(10)) + [0],
-                  extra={"holdStep": 3})
+                  extra=M.attack_timing("club", holdStep=3))
 
 
 # attack B: over-the-rim chop. Unique frames 0 and 9 are A's; 1-8 new: duck, cock, HOLD (crouched behind
@@ -430,9 +436,10 @@ def _attack_b():
         5: [dict(SLASH, **{"from": 3, "t0": 0.35})],
         6: [dict(SLASH, **{"from": 5, "t1": 1.0, "lines": 2})] + _hit_fx(42),
     }
-    return M.clip("attack_b", [_b_pose(f) for f in range(10)], M.SMALL_MELEE_MS,
+    # item 57 C5: the club beat (moves.attack_ms("club")) inside the same total and impact
+    return M.clip("attack_b", [_b_pose(f) for f in range(10)], M.attack_ms("club"),
                   impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov, sequence=list(range(10)) + [0],
-                  reuse={0: ("attack", 0), 9: ("attack", 9)}, extra={"holdStep": 3})
+                  reuse={0: ("attack", 0), 9: ("attack", 9)}, extra=M.attack_timing("club", holdStep=3))
 
 
 # attack C: bash and stab. 1 lean in, 2 draw back, 3 HOLD (low, the targe pushed out, the blade drawn
@@ -472,60 +479,70 @@ def _attack_c():
         5: [dict(THRUST, **{"from": 4})],
         6: [dict(THRUST, **{"from": 5, "width_lu": 5.0})] + _hit_fx(43, ground=24.0, a0=-60.0),
     }
-    return M.clip("attack_c", [_c_pose(f) for f in range(10)], M.SMALL_MELEE_MS,
+    # item 57 C5: the thrust beat (moves.attack_ms("thrust")) inside the same total and impact
+    return M.clip("attack_c", [_c_pose(f) for f in range(10)], M.attack_ms("thrust"),
                   impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov, sequence=list(range(10)) + [0],
-                  reuse={0: ("attack", 0), 9: ("attack", 9)}, extra={"holdStep": 3})
+                  reuse={0: ("attack", 0), 9: ("attack", 9)}, extra=M.attack_timing("thrust", holdStep=3))
 
 
 def _hit(k):
+    # item 57 C3 light: knocked back and down behind the targe, the bonnet lifts
     def recoil(a):
-        return {"head": {"r": 16 * a}, "torso": {"r": 12 * a},
-                "thigh_r": {"r": 22 * max(a, 0)}, "shin_r": {"r": -26 * max(a, 0)},
-                "arm_r": {"r": 20 * a}, "hand_r": {"r": 14 * a},
-                "arm_l": {"r": 20 * a}, "fore_l": {"r": 10 * a},
-                "hat": {"z": 3.0 * max(a, 0), "r": 8 * a},
-                "brow": {"z": 1.6 * max(a, 0)}}
-    return M.hit_light(k, STANCE, recoil, face_hurt=F.expr("squeeze", "grit"),
-                       face_back=F.expr("grit") if k == 2 else None)
+        return {"hand_r": {"r": 14 * a}, "hat": {"z": 3.0 * max(a, 0), "r": 8 * a}}
+    return K2.hit_v2(k, STANCE, extra=recoil)
 
 
-HAT_PATH = {1: (3.0, 7.0, 30.0), 2: (8.0, 14.0, 110.0), 3: (14.0, 17.0, 200.0), 4: (20.0, 12.0, 280.0),
-            5: (25.0, 0.0, 330.0), 6: (29.0, -24.0, 355.0), 7: (32.0, -50.0, 372.0), 8: (33.0, -53.0, 366.0),
-            9: (33.0, -53.0, 366.0)}
+# die D1 v2 "kneel" (C10): the blow drops him onto his knees, he sways back with the broadsword trailing and the
+# targe sagging, then folds forward until he lies on his front; the feather bonnet tips off over his brow and lands
+# ahead of him (C7)
+DIE_NAME = "d1.kneel"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ, DIE_LIE = 28.0, 16.0
+HAND_LAY = 90.0
+TARGE_LAY = 60.0
+HAT_FALL = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=4, start=(8.0, -8.0), v0=(90.0, 50.0), floor_z=-47.0, r0=-20.0,
+                       spin_dps=-300.0, g=1600.0, lie_at=0.0, lie_every=180.0)
 
 
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    pose = merge(STANCE, M.die_d1(k, center_z=28.0, lie_z=11.0, height=HEIGHT_LU), {
-        "torso": {"r": 10 * flail}, "head": {"r": 14 * flail - 6},
-        "arm_r": {"r": 70 * flail + 30}, "hand_r": {"r": 40 * flail},
-        "arm_l": {"r": 80 * flail + 20}, "fore_l": {"r": 30 * flail},
-        "thigh_r": {"r": 40 * flail + 20}, "shin_r": {"r": -30 * flail},
-        "thigh_l": {"r": -20 * flail + 10}, "shin_l": {"r": -20 * flail},
-        "kilt": {"r": 12 * flail},
-    })
-    if k in HAT_PATH:
-        x, z, r = HAT_PATH[k]
-        pose["hat"] = {"hide": True}
-        pose["hat_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "yell"))
-    elif k < 4:
-        pose = merge(pose, F.expr("yell"), {"brow": {"z": 2.0}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    p = min(1.0, max(0.0, -M.D1_V2["kneel"]["poses"][k]["r"] / 90.0))
+
+    def extra(kk, ctx):
+        out = {"kilt": {"r": 8 * ctx["flail"] - 12 * p}, "hand_r": {"r": HAND_LAY * p}, "fore_l": {"r": TARGE_LAY * p}}   # the blade comes to lie flat
+        if HAT_FALL[kk] is not None:
+            x, z, r = HAT_FALL[kk]
+            out.update({"hat": {"hide": True}, "hat_loose": {"show": True, "x": x, "z": z, "r": r}})
+        return out
+    return K2.die_d1v2(k, "kneel", STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE, kneel_lu=5.5)
+
+
+def _die_clip():
+    land = M.d1v2_land_x("kneel", DIE_CZ, HEIGHT_LU)
+    ov = {6: [M.ground_dust(land, size_lu=9.0, seed=98, puffs=5, spread=1.6)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+
+
+# ready (C6): crouched behind the raised targe, the broadsword cocked over his shoulder, ready to come over the rim
+def _ready(f):
+    def extra(ctx):
+        return blade_arm(-110 + 4 * ctx["rock"], 80 + 4 * ctx["lift"], 140 - 6 * ctx["lift"])
+    guard = merge({k: v for k, v in STANCE.items() if k not in ("arm_r", "fore_r", "hand_r")},
+                  targe_arm(-28, 30), {"torso": {"r": -8}, "head": {"r": 4}, "thigh_r": {"r": 18},
+                                       "shin_r": {"r": -16}, "thigh_l": {"r": -12}, "shin_l": {"r": -10},
+                                       "hips": {"z": -2.2}},
+                  F.expr("grit"), {"brow": {"z": -0.8}})
+    return M.ready_v1(f, guard, bob=1.6, rock=1.4, extra=extra)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 4, 5, 6, 9)], M.DIE_MS,
-               sequence=[0, 1, 2, 2, 3, 4, 5, 5, 6, 6], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

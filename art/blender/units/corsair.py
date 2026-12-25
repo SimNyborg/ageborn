@@ -9,7 +9,9 @@ He swings an oversized curved cutlass with a brass basket hilt in the near hand 
 iron grapnel with a rope coil in the far hand, so the Boarding Hook trait reads at a glance.
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`, `kit_medieval.py`):
-  idle    flips a brass coin off his hook hand and catches it, taps the cutlass, blink
+  idle    moves.idle_v3 (item 57 C4): flips a brass coin off his hook on the second breath, catches it, taps the
+          cutlass on his boot
+  ready   (C6) en garde, the cutlass point at the foe's eyes
   walk    walk v3 bounce jog at ground speed (ANIM_SPEC G1) with a swagger (hip sway, shoulder
           roll): the cutlass rests back on his near shoulder, the hook arm pumping, planted feet,
           the coat tails, sash and bandana knot late
@@ -23,9 +25,9 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`, `kit_medieval.p
           held extreme), then throws a deep fencing lunge (front knee bent, back leg straight)
           and cuts the blade over and down through the target (a crescent smear), tip low in
           front with impact lines and dust, a yell, and the blade follows through past the target
-  hit     light: head snaps back, the tricorne lifts off his head, eyes squeezed
-  die     D1 fling and spin: launched back spinning, the tricorne pops off and lands at his feet,
-          flat on his back with X eyes and tongue
+  hit     moves.hit_v2 light (C3): the tricorne lifts off his head
+  die     D1 v2 "stagger" (C10): two stumbling steps back, the cutlass arm windmilling, then flat on his back;
+          the tricorne flies off on the teeter (C7)
 """
 import math
 
@@ -37,6 +39,7 @@ from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import kit_gunpowder as G
 from ageborn_art import kit_medieval as K
 from ageborn_art import look
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_gunpowder as B
 from ageborn_art.anim import merge
@@ -312,22 +315,19 @@ STANCE = merge(blade_arm(-48, 8, 62), hook_arm(-62, -12, 76), {"torso": {"r": -3
 
 
 def _idle(f):
-    # 4 poses played 0-1-2-3-2-1 (atlas budget): breathing and a weight shift; he flips a coin
-    # off the hook hand (1-3, it spins at the top) and catches it; the cutlass taps on 3
-    coin_z = [0.0, 9.0, 17.0, 20.0][f]
-    tap = [0.0, 0.2, 0.5, 1.0][f]
-    look = [0.0, 0.6, 1.0, 1.0][f]
-    k = [0, 1, 2, 3][f]
+    # item 57 C4 (moves.idle_v3): two breaths with a weight shift. On the second he flips a brass coin off the hook
+    # (key 3 rising, spinning edge-on), watches it at the top (key 4) and catches it with a tap of the cutlass on the
+    # boot (key 5)
+    coin_z = [0.0, 0.0, 0.0, 9.0, 20.0, 3.0][f]
+    tap = [0.0, 0.0, 0.0, 0.0, 0.3, 1.0][f]
+    look = [0.0, 0.0, 0.0, 0.6, 1.0, 0.4][f]
 
     def extra(ctx):
         return {"arm_l": {"r": 8 * look}, "fore_l": {"r": 10 * look},
-                "coin": {"show": f > 0, "z": coin_z, "x": 1.0 * look, "sx": [1, 0.35, 1, 0.35][f]},
+                "coin": {"show": f >= 3, "z": coin_z, "x": 1.0 * look, "sx": [1, 1, 1, 0.35, 1, 0.35][f]},
                 "head": {"r": 6 * look}, "pupils": {"z": 0.8 * look},
-                "arm_r": {"r": 3 * ctx["lag"] + 6 * tap}, "hand_r": {"r": -4 * ctx["lag"] - 14 * tap}}
-    pose = M.idle_v2(k, STANCE, frames=6, extra=extra)
-    if f == 3:
-        pose = merge(pose, F.expr("blink"))
-    return pose
+                "arm_r": {"r": 3 * ctx["c"] + 6 * tap}, "hand_r": {"r": -4 * ctx["c"] - 14 * tap}}
+    return M.idle_v3(f, STANCE, extra=extra, face_blink=F.expr("blink"), blink=1)
 
 
 # -- walk v3: G1 bounce jog at ground speed (card 72 x 1.25 = 90 lu/s), 8 x 82 ms -----------------
@@ -407,8 +407,9 @@ def _attack_clip():
              "color": "#9CA3AD", "width_lu": 4.0, "white": 0.3, "from": 0}],
     }
     # frame 10 (settle) is close to frame 0: reuse it (atlas budget)
-    return M.clip("attack", [_attack_pose(f) for f in range(10)], M.SMALL_MELEE_MS,
-                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov, sequence=list(range(10)) + [0])
+    # item 57 C5: the club beat (moves.attack_ms("club")) inside the same total and impact
+    return M.clip("attack", [_attack_pose(f) for f in range(10)], M.attack_ms("club"),
+                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov, sequence=list(range(10)) + [0], extra=M.attack_timing("club", holdStep=3))
 
 
 # -- attack B: rising diagonal slash (ANIM_SPEC appendix B) -------------------------------------
@@ -469,9 +470,10 @@ def _attack_b():
             {"kind": "dust", "ground": (16.0, 0.0), "size_lu": 6.0, "puffs": 3, "seed": 23, "spread": 0.9}],
     }
     reuse = {0: ("attack", 0), 9: ("attack", 9)}
-    return M.clip("attack_b", [_b_pose(i) for i in range(10)], M.SMALL_MELEE_MS,
+    # item 57 C5: the club beat (moves.attack_ms("club")) inside the same total and impact
+    return M.clip("attack_b", [_b_pose(i) for i in range(10)], M.attack_ms("club"),
                   impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov, sequence=list(range(10)) + [0],
-                  reuse=reuse)
+                  reuse=reuse, extra=M.attack_timing("club", holdStep=3))
 
 
 # -- attack C: spin cut ------------------------------------------------------------------------------
@@ -528,61 +530,63 @@ def _attack_c():
             {"kind": "dust", "ground": (14.0, 0.0), "size_lu": 6.0, "puffs": 3, "seed": 24, "spread": 0.9}],
     }
     reuse = {0: ("attack", 0), 9: ("attack", 9)}
-    return M.clip("attack_c", [_c_pose(i) for i in range(10)], M.SMALL_MELEE_MS,
+    # item 57 C5: the club beat (moves.attack_ms("club")) inside the same total and impact
+    return M.clip("attack_c", [_c_pose(i) for i in range(10)], M.attack_ms("club"),
                   impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov, sequence=list(range(10)) + [0],
-                  reuse=reuse)
+                  reuse=reuse, extra=M.attack_timing("club", holdStep=3))
 
 
 def _hit(k):
+    # item 57 C3 light: knocked back and down, the tricorne lifts off his head
     def recoil(a):
-        return {"head": {"r": 16 * a}, "torso": {"r": 12 * a},
-                "thigh_r": {"r": 22 * max(a, 0)}, "shin_r": {"r": -26 * max(a, 0)},
-                "arm_r": {"r": 20 * a}, "hand_r": {"r": 14 * a},
-                "arm_l": {"r": 30 * a}, "fore_l": {"r": 20 * a},
-                "hat": {"z": 3.0 * max(a, 0), "r": 8 * a},
-                "brow": {"z": 1.6 * max(a, 0)}}
-    return M.hit_light(k, STANCE, recoil, face_hurt=F.expr("squeeze", "grit"),
-                       face_back=F.expr("grit") if k == 2 else None)
+        return {"hand_r": {"r": 14 * a}, "hat": {"z": 3.0 * max(a, 0), "r": 8 * a}}
+    return K2.hit_v2(k, STANCE, extra=recoil)
 
 
-# the tricorne pops off and tumbles forward to land at his feet (x, z, spin from its rest pivot)
-HAT_PATH = {1: (3.0, 7.0, 30.0), 2: (8.0, 14.0, 110.0), 3: (14.0, 17.0, 200.0), 4: (20.0, 12.0, 280.0),
-            5: (25.0, 0.0, 330.0), 6: (29.0, -24.0, 355.0), 7: (32.0, -50.0, 372.0), 8: (33.0, -53.0, 366.0),
-            9: (33.0, -53.0, 366.0)}
+# die D1 v2 "stagger" (C10): rocked back, two stumbling steps back with the cutlass arm windmilling, the heels
+# catch, he teeters and falls flat on his back; the tricorne flies off on the teeter and lands crown down (C7)
+DIE_NAME = "d1.stagger"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ, DIE_LIE = 28.0, 18.0
+HAT_FALL = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=2, start=(2.0, 6.0), v0=(-50.0, 90.0), floor_z=-54.0, r0=20.0,
+                       spin_dps=330.0, g=1600.0, lie_at=0.0, lie_every=360.0)
 
 
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    pose = merge(STANCE, M.die_d1(k, center_z=28.0, lie_z=11.0, height=HEIGHT_LU), {
-        "torso": {"r": 10 * flail}, "head": {"r": 14 * flail - 6},
-        "arm_r": {"r": 70 * flail + 30}, "hand_r": {"r": 40 * flail},
-        "arm_l": {"r": 110 * flail + 30}, "fore_l": {"r": 40 * flail},
-        "thigh_r": {"r": 40 * flail + 20}, "shin_r": {"r": -30 * flail},
-        "thigh_l": {"r": -20 * flail + 10}, "shin_l": {"r": -20 * flail},
-    })
-    if k in HAT_PATH:
-        x, z, r = HAT_PATH[k]
-        pose["hat"] = {"hide": True}
-        pose["hat_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "yell"))
-    elif k < 4:
-        pose = merge(pose, F.expr("yell"), {"brow": {"z": 2.0}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        if HAT_FALL[kk] is None:
+            return {}
+        x, z, r = HAT_FALL[kk]
+        return {"hat": {"hide": True}, "hat_loose": {"show": True, "x": x, "z": z, "r": r}}
+    return K2.die_d1v2(k, "stagger", STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE)
+
+
+def _die_clip():
+    land = M.d1v2_land_x("stagger", DIE_CZ, HEIGHT_LU)
+    ov = {5: [M.ground_dust(land, size_lu=9.0, seed=90, puffs=5, spread=1.6)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+
+
+# ready (C6): en garde, the cutlass point at the foe's eyes, the hook raised behind, light on his feet
+def _ready(f):
+    def extra(ctx):
+        return blade_arm(-70 + 3 * ctx["rock"], 20 + 3 * ctx["lift"], 70 - 5 * ctx["lift"])
+    guard = merge({k: v for k, v in STANCE.items() if k not in ("arm_r", "fore_r", "hand_r")},
+                  {"torso": {"r": -7}, "head": {"r": 6}, "thigh_r": {"r": 16}, "shin_r": {"r": -14},
+                   "thigh_l": {"r": -12}, "shin_l": {"r": -8}, "hips": {"z": -1.8}, "arm_l": {"r": 14}},
+                  F.expr("grit"), {"brow": {"z": -0.8}})
+    return M.ready_v1(f, guard, bob=1.8, rock=1.6, extra=extra)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(4)], [153, 154, 153, 153, 154, 153], loop=True,
-               sequence=[0, 1, 2, 3, 2, 1]),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 4, 5, 6, 9)], M.DIE_MS,
-               sequence=[0, 1, 2, 2, 3, 4, 5, 5, 6, 6], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

@@ -9,7 +9,8 @@ spark flicking off it.
 "A viewer expects him to swing the smoking scoop like a club and to scamper at a sprint."
 
 Animation (ANIM_SPEC G1 sprint, appendix B for a club: overhead bonk, side sweep, jab):
-  idle      bounces on his toes, peeks into the cask, the scoop smokes, blink
+  idle      moves.idle_v3 (item 57 C4): bobs on his toes, then peeks into the cask; the scoop smokes
+  ready     (C6) crouched over the cask, the scoop cocked back over his shoulder
   walk      walk v3 scampering sprint at ground speed (card 100 x 1.25 = 125 lu/s): low and forward,
             the cask hugged, the scoop trailing back, the cap tassel flying
   attack    OVERHEAD BONK: rears back with the scoop high behind his head (the held extreme), then
@@ -18,8 +19,8 @@ Animation (ANIM_SPEC G1 sprint, appendix B for a club: overhead bonk, side sweep
             it flat through the target like a bat
   attack_c  HANDLE JAB: pulls the scoop back along his side, handle first (the held extreme), and jabs
             the handle end into the target (a thrust streak)
-  hit       light: head snaps back, the cap flops, eyes squeezed
-  die       D1 fling and spin: the cask flies off and lands apart, X eyes and tongue
+  hit       moves.hit_v2 light (C3): the cap flops
+  die       D1 v2 "trip" (C10): trips over his own feet and dives onto his front; the cask flies on ahead (C7)
 """
 import math
 
@@ -30,6 +31,7 @@ from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import kit_gunpowder as G
 from ageborn_art import kit_medieval as K
 from ageborn_art import look
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_gunpowder as B
 from ageborn_art.anim import merge
@@ -231,15 +233,17 @@ STANCE = merge(scoop_arm(-50, 20, 75), cask_arm(-68, 4), {"torso": {"r": -5}})
 
 
 def _idle(f):
-    bounce = [0.0, 1.0, 0.4, 0.0, 1.0, 0.4][f]
-    peek = [0.0, 0.0, 0.5, 1.0, 0.6, 0.0][f]
+    # item 57 C4 (moves.idle_v3): fidgety. On the first breath he bobs up on his toes (key 1); on the second he
+    # peeks into the cask under his arm (key 4) and pops back up (key 5); the scoop's smoke wisp rises behind
+    bounce = [0.0, 1.0, 0.3, 0.0, 0.0, 0.6][f]
+    peek = [0.0, 0.0, 0.0, 0.4, 1.0, 0.0][f]
 
     def extra(ctx):
         return {"body": {"z": 1.2 * bounce}, "head": {"r": -10 * peek, "rz": 12 * peek},
-                "pupils": {"z": -0.8 * peek, "y": 0.8 * peek}, "cap": {"r": 5 * ctx["lag"]},
-                "wisp": {"z": 1.0 * ctx["lag"], "s": 1.0 + 0.1 * ctx["lag"]},
-                "arm_r": {"r": 3 * ctx["lag"]}}
-    return M.idle_v2(f, STANCE, frames=6, extra=extra, face_blink=F.expr("blink"), blink=5)
+                "pupils": {"z": -0.8 * peek, "y": 0.8 * peek}, "cap": {"r": 5 * ctx["sh"] + 4 * bounce},
+                "wisp": {"z": -1.0 * ctx["c"], "s": 1.0 - 0.1 * ctx["c"]},
+                "arm_r": {"r": 3 * ctx["c"]}}
+    return M.idle_v3(f, STANCE, extra=extra, face_blink=F.expr("blink"), blink=2)
 
 
 # -- walk v3: scampering sprint (card 100 x 1.25 = 125 lu/s), 8 x 64 ms ------------------------
@@ -352,74 +356,85 @@ def _attack_clip():
     ov = {4: [dict(SLASH, **{"from": 3, "band": 0.35, "lines": 4})],     # W2: hollow smears (the floors per frame)
           5: [dict(SLASH, **{"from": 3, "t0": 0.35, "band": 0.35, "lines": 4})],
           6: [dict(SLASH, **{"from": 5, "t1": 1.0, "lines": 2})] + _fx(51)}
-    return M.clip("attack", [_a_pose(f) for f in range(10)], M.SMALL_MELEE_MS, impact=M.SMALL_MELEE_IMPACT,
-                  smear=4, overlays=ov, sequence=list(range(10)) + [0], extra={"holdStep": 3})
+    # item 57 C5: the club beat (moves.attack_ms("club")) inside the same total and impact
+    return M.clip("attack", [_a_pose(f) for f in range(10)], M.attack_ms("club"), impact=M.SMALL_MELEE_IMPACT,
+                  smear=4, overlays=ov, sequence=list(range(10)) + [0], extra=M.attack_timing("club", holdStep=3))
 
 
 def _attack_b():
     ov = {4: [dict(SLASH, **{"from": 3, "band": 0.35, "lines": 4})],
           5: [dict(SLASH, **{"from": 3, "t0": 0.35, "band": 0.35, "lines": 4})],
           6: [dict(SLASH, **{"from": 5, "t1": 1.0, "lines": 2})] + _fx(52, a0=-40.0)}
-    return M.clip("attack_b", [_b_pose(f) for f in range(10)], M.SMALL_MELEE_MS, impact=M.SMALL_MELEE_IMPACT,
+    # item 57 C5: the club beat (moves.attack_ms("club")) inside the same total and impact
+    return M.clip("attack_b", [_b_pose(f) for f in range(10)], M.attack_ms("club"), impact=M.SMALL_MELEE_IMPACT,
                   smear=4, overlays=ov, sequence=list(range(10)) + [0], reuse={0: ("attack", 0), 9: ("attack", 9)},
-                  extra={"holdStep": 3})
+                  extra=M.attack_timing("club", holdStep=3))
 
 
 def _attack_c():
     ov = {4: [dict(JAB, **{"from": 3})], 5: [dict(JAB, **{"from": 4, "width_lu": 5.0})],
           6: [dict(JAB, **{"from": 5, "width_lu": 4.0})] + _fx(53, ground=22.0, point=HANDLE, a0=-60.0)}
-    return M.clip("attack_c", [_c_pose(f) for f in range(10)], M.SMALL_MELEE_MS, impact=M.SMALL_MELEE_IMPACT,
+    # item 57 C5: the thrust beat (moves.attack_ms("thrust")) inside the same total and impact
+    return M.clip("attack_c", [_c_pose(f) for f in range(10)], M.attack_ms("thrust"), impact=M.SMALL_MELEE_IMPACT,
                   smear=4, overlays=ov, sequence=list(range(10)) + [0], reuse={0: ("attack", 0), 9: ("attack", 9)},
-                  extra={"holdStep": 3})
+                  extra=M.attack_timing("thrust", holdStep=3))
 
 
 def _hit(k):
+    # item 57 C3 light: knocked back and down, the cap flops
     def recoil(a):
-        return {"head": {"r": 18 * a}, "torso": {"r": 12 * a},
-                "thigh_r": {"r": 22 * max(a, 0)}, "shin_r": {"r": -26 * max(a, 0)},
-                "arm_r": {"r": 20 * a}, "hand_r": {"r": 14 * a}, "cap": {"r": 14 * a},
-                "brow": {"z": 1.6 * max(a, 0)}}
-    return M.hit_light(k, STANCE, recoil, face_hurt=F.expr("squeeze", "grit"),
-                       face_back=F.expr("grit") if k == 2 else None)
+        return {"hand_r": {"r": 14 * a}, "cap": {"r": 14 * a}}
+    return K2.hit_v2(k, STANCE, extra=recoil)
 
 
-CASK_FLY = {1: (4.0, 6.0, 40.0), 2: (10.0, 12.0, 120.0), 3: (16.0, 14.0, 210.0), 4: (22.0, 8.0, 290.0),
-            5: (27.0, -6.0, 340.0), 6: (30.0, -22.0, 360.0), 7: (32.0, -38.0, 370.0), 8: (33.0, -39.0, 362.0),
-            9: (33.0, -39.0, 362.0)}
+# die D1 v2 "trip" (C10): caught mid-scamper, he stumbles on, trips over his own feet and dives flat onto his front;
+# the cask flies out from under his arm, bounces once and comes to rest on its side ahead of him (C7)
+DIE_NAME = "d1.trip"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_DIST = round(M.vary(SLUG, "d1.dist", 0.85, 1.0), 3)
+DIE_CZ, DIE_LIE = 26.0, 18.0
+CASK_FALL = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=2, start=(10.0, -4.0), v0=(150.0, 70.0), floor_z=-34.0,
+                        r0=20.0, spin_dps=520.0, g=2200.0, bounce=0.3, lie_at=0.0, lie_every=180.0)
 
 
 def _die(k):
-    fl = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    pose = merge(STANCE, M.die_d1(k, center_z=26.0, lie_z=11.0, height=HEIGHT_LU), {
-        "torso": {"r": 10 * fl}, "head": {"r": 14 * fl - 6},
-        "arm_r": {"r": 70 * fl + 20}, "hand_r": {"r": 30 * fl},
-        "arm_l": {"r": 110 * fl + 30}, "fore_l": {"r": 40 * fl},
-        "thigh_r": {"r": 40 * fl + 20}, "shin_r": {"r": -30 * fl},
-        "thigh_l": {"r": -20 * fl + 10}, "shin_l": {"r": -20 * fl},
-        "cap": {"r": 20 * fl},
-    })
-    if k in CASK_FLY:
-        x, z, r = CASK_FLY[k]
-        pose["cask"] = {"hide": True}
-        pose["cask_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "yell"))
-    elif k < 4:
-        pose = merge(pose, F.expr("yell"), {"brow": {"z": 2.0}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    p = min(1.0, max(0.0, -M.D1_V2["trip"]["poses"][k]["r"] / 90.0))
+
+    def extra(kk, ctx):
+        out = {"hand_r": {"r": -85 * p}}        # the scoop laid flat ahead of him as he dives
+        if CASK_FALL[kk] is not None:
+            x, z, r = CASK_FALL[kk]
+            out.update({"cask": {"hide": True}, "cask_loose": {"show": True, "x": x, "z": z, "r": r}})
+        return out
+    return K2.die_d1v2(k, "trip", STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE, dist=DIE_DIST)
+
+
+def _die_clip():
+    land = M.d1v2_land_x("trip", DIE_CZ, HEIGHT_LU, DIE_DIST)
+    ov = {5: [M.ground_dust(land, size_lu=8.0, seed=91, puffs=5, spread=1.6)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+
+
+# ready (C6): crouched over the cask, the scoop cocked back over his shoulder, bouncing on his toes
+def _ready(f):
+    def extra(ctx):
+        return scoop_arm(-10 + 4 * ctx["rock"], 40 + 4 * ctx["lift"], 130 - 6 * ctx["lift"])
+    guard = merge({k: v for k, v in STANCE.items() if k not in ("arm_r", "fore_r", "hand_r")},
+                  {"torso": {"r": -8}, "head": {"r": 6}, "thigh_r": {"r": 14}, "shin_r": {"r": -14},
+                   "thigh_l": {"r": -10}, "shin_l": {"r": -10}, "hips": {"z": -1.8}},
+                  F.expr("grit"), {"brow": {"z": -0.8}})
+    return M.ready_v1(f, guard, bob=2.4, rock=1.4, extra=extra)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 4, 5, 6, 9)], M.DIE_MS,
-               sequence=[0, 1, 2, 2, 3, 4, 5, 5, 6, 6], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

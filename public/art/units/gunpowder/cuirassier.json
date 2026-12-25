@@ -2,18 +2,18 @@
  "frames": {
   "cuirassier_idle_00": {
    "frame": {
-    "x": 145,
-    "y": 212,
-    "w": 124,
-    "h": 172
+    "x": 2193,
+    "y": 2,
+    "w": 127,
+    "h": 162
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 178,
-    "y": 92,
-    "w": 124,
-    "h": 172
+    "x": 176,
+    "y": 104,
+    "w": 127,
+    "h": 162
    },
    "sourceSize": {
     "w": 410,
@@ -26,15 +26,207 @@
   },
   "cuirassier_idle_00_team": {
    "frame": {
-    "x": 1314,
+    "x": 3202,
     "y": 2,
+    "w": 72,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 178,
+    "y": 111,
+    "w": 72,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 410,
+    "h": 299
+   },
+   "anchor": {
+    "x": 0.54634,
+    "y": 0.85284
+   }
+  },
+  "cuirassier_idle_01": {
+   "frame": {
+    "x": 1408,
+    "y": 2,
+    "w": 124,
+    "h": 167
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 178,
+    "y": 98,
+    "w": 124,
+    "h": 167
+   },
+   "sourceSize": {
+    "w": 410,
+    "h": 299
+   },
+   "anchor": {
+    "x": 0.54634,
+    "y": 0.85284
+   }
+  },
+  "cuirassier_idle_01_team": {
+   "frame": {
+    "x": 2933,
+    "y": 123,
+    "w": 70,
+    "h": 117
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 179,
+    "y": 106,
+    "w": 70,
+    "h": 117
+   },
+   "sourceSize": {
+    "w": 410,
+    "h": 299
+   },
+   "anchor": {
+    "x": 0.54634,
+    "y": 0.85284
+   }
+  },
+  "cuirassier_idle_02": {
+   "frame": {
+    "x": 493,
+    "y": 2,
+    "w": 123,
+    "h": 173
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 179,
+    "y": 91,
+    "w": 123,
+    "h": 173
+   },
+   "sourceSize": {
+    "w": 410,
+    "h": 299
+   },
+   "anchor": {
+    "x": 0.54634,
+    "y": 0.85284
+   }
+  },
+  "cuirassier_idle_02_team": {
+   "frame": {
+    "x": 928,
+    "y": 176,
+    "w": 69,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 179,
+    "y": 101,
+    "w": 69,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 410,
+    "h": 299
+   },
+   "anchor": {
+    "x": 0.54634,
+    "y": 0.85284
+   }
+  },
+  "cuirassier_idle_03": {
+   "frame": {
+    "x": 1018,
+    "y": 2,
+    "w": 126,
+    "h": 168
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 177,
+    "y": 97,
+    "w": 126,
+    "h": 168
+   },
+   "sourceSize": {
+    "w": 410,
+    "h": 299
+   },
+   "anchor": {
+    "x": 0.54634,
+    "y": 0.85284
+   }
+  },
+  "cuirassier_idle_03_team": {
+   "frame": {
+    "x": 2858,
+    "y": 123,
+    "w": 71,
+    "h": 117
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 179,
+    "y": 106,
+    "w": 71,
+    "h": 117
+   },
+   "sourceSize": {
+    "w": 410,
+    "h": 299
+   },
+   "anchor": {
+    "x": 0.54634,
+    "y": 0.85284
+   }
+  },
+  "cuirassier_idle_04": {
+   "frame": {
+    "x": 759,
+    "y": 2,
+    "w": 124,
+    "h": 171
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 179,
+    "y": 91,
+    "w": 124,
+    "h": 171
+   },
+   "sourceSize": {
+    "w": 410,
+    "h": 299
+   },
+   "anchor": {
+    "x": 0.54634,
+    "y": 0.85284
+   }
+  },
+  "cuirassier_idle_04_team": {
+   "frame": {
+    "x": 853,
+    "y": 177,
     "w": 71,
     "h": 120
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 178,
+    "x": 179,
     "y": 101,
     "w": 71,
     "h": 120
@@ -48,212 +240,20 @@
     "y": 0.85284
    }
   },
-  "cuirassier_idle_01": {
-   "frame": {
-    "x": 170,
-    "y": 388,
-    "w": 125,
-    "h": 171
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 178,
-    "y": 93,
-    "w": 125,
-    "h": 171
-   },
-   "sourceSize": {
-    "w": 410,
-    "h": 299
-   },
-   "anchor": {
-    "x": 0.54634,
-    "y": 0.85284
-   }
-  },
-  "cuirassier_idle_01_team": {
-   "frame": {
-    "x": 1131,
-    "y": 480,
-    "w": 71,
-    "h": 119
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 178,
-    "y": 103,
-    "w": 71,
-    "h": 119
-   },
-   "sourceSize": {
-    "w": 410,
-    "h": 299
-   },
-   "anchor": {
-    "x": 0.54634,
-    "y": 0.85284
-   }
-  },
-  "cuirassier_idle_02": {
-   "frame": {
-    "x": 561,
-    "y": 342,
-    "w": 126,
-    "h": 166
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 178,
-    "y": 99,
-    "w": 126,
-    "h": 166
-   },
-   "sourceSize": {
-    "w": 410,
-    "h": 299
-   },
-   "anchor": {
-    "x": 0.54634,
-    "y": 0.85284
-   }
-  },
-  "cuirassier_idle_02_team": {
-   "frame": {
-    "x": 1463,
-    "y": 2,
-    "w": 72,
-    "h": 117
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 178,
-    "y": 107,
-    "w": 72,
-    "h": 117
-   },
-   "sourceSize": {
-    "w": 410,
-    "h": 299
-   },
-   "anchor": {
-    "x": 0.54634,
-    "y": 0.85284
-   }
-  },
-  "cuirassier_idle_03": {
-   "frame": {
-    "x": 861,
-    "y": 2,
-    "w": 128,
-    "h": 162
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 177,
-    "y": 103,
-    "w": 128,
-    "h": 162
-   },
-   "sourceSize": {
-    "w": 410,
-    "h": 299
-   },
-   "anchor": {
-    "x": 0.54634,
-    "y": 0.85284
-   }
-  },
-  "cuirassier_idle_03_team": {
-   "frame": {
-    "x": 1432,
-    "y": 491,
-    "w": 71,
-    "h": 115
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 179,
-    "y": 110,
-    "w": 71,
-    "h": 115
-   },
-   "sourceSize": {
-    "w": 410,
-    "h": 299
-   },
-   "anchor": {
-    "x": 0.54634,
-    "y": 0.85284
-   }
-  },
-  "cuirassier_idle_04": {
-   "frame": {
-    "x": 691,
-    "y": 341,
-    "w": 129,
-    "h": 164
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 175,
-    "y": 102,
-    "w": 129,
-    "h": 164
-   },
-   "sourceSize": {
-    "w": 410,
-    "h": 299
-   },
-   "anchor": {
-    "x": 0.54634,
-    "y": 0.85284
-   }
-  },
-  "cuirassier_idle_04_team": {
-   "frame": {
-    "x": 1503,
-    "y": 366,
-    "w": 71,
-    "h": 115
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 179,
-    "y": 109,
-    "w": 71,
-    "h": 115
-   },
-   "sourceSize": {
-    "w": 410,
-    "h": 299
-   },
-   "anchor": {
-    "x": 0.54634,
-    "y": 0.85284
-   }
-  },
   "cuirassier_idle_05": {
    "frame": {
-    "x": 404,
-    "y": 174,
-    "w": 125,
-    "h": 168
+    "x": 1802,
+    "y": 2,
+    "w": 128,
+    "h": 165
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 177,
-    "y": 96,
-    "w": 125,
-    "h": 168
+    "y": 101,
+    "w": 128,
+    "h": 165
    },
    "sourceSize": {
     "w": 410,
@@ -266,18 +266,18 @@
   },
   "cuirassier_idle_05_team": {
    "frame": {
-    "x": 1370,
-    "y": 126,
-    "w": 70,
-    "h": 118
+    "x": 3084,
+    "y": 121,
+    "w": 72,
+    "h": 115
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 179,
-    "y": 104,
-    "w": 70,
-    "h": 118
+    "y": 109,
+    "w": 72,
+    "h": 115
    },
    "sourceSize": {
     "w": 410,
@@ -290,7 +290,7 @@
   },
   "cuirassier_walk_00": {
    "frame": {
-    "x": 453,
+    "x": 1536,
     "y": 2,
     "w": 130,
     "h": 166
@@ -314,8 +314,8 @@
   },
   "cuirassier_walk_00_team": {
    "frame": {
-    "x": 1206,
-    "y": 480,
+    "x": 1297,
+    "y": 174,
     "w": 69,
     "h": 119
    },
@@ -338,8 +338,8 @@
   },
   "cuirassier_walk_01": {
    "frame": {
-    "x": 824,
-    "y": 337,
+    "x": 2324,
+    "y": 2,
     "w": 137,
     "h": 160
    },
@@ -362,8 +362,8 @@
   },
   "cuirassier_walk_01_team": {
    "frame": {
-    "x": 1389,
-    "y": 2,
+    "x": 2714,
+    "y": 163,
     "w": 70,
     "h": 118
    },
@@ -386,8 +386,8 @@
   },
   "cuirassier_walk_02": {
    "frame": {
-    "x": 965,
-    "y": 332,
+    "x": 2504,
+    "y": 166,
     "w": 131,
     "h": 157
    },
@@ -410,7 +410,7 @@
   },
   "cuirassier_walk_02_team": {
    "frame": {
-    "x": 1539,
+    "x": 3043,
     "y": 2,
     "w": 74,
     "h": 115
@@ -434,8 +434,8 @@
   },
   "cuirassier_walk_03": {
    "frame": {
-    "x": 802,
-    "y": 170,
+    "x": 2064,
+    "y": 2,
     "w": 125,
     "h": 163
    },
@@ -458,8 +458,8 @@
   },
   "cuirassier_walk_03_team": {
    "frame": {
-    "x": 1352,
-    "y": 427,
+    "x": 1443,
+    "y": 173,
     "w": 72,
     "h": 118
    },
@@ -482,8 +482,8 @@
   },
   "cuirassier_walk_04": {
    "frame": {
-    "x": 429,
-    "y": 346,
+    "x": 1670,
+    "y": 2,
     "w": 128,
     "h": 166
    },
@@ -506,8 +506,8 @@
   },
   "cuirassier_walk_04_team": {
    "frame": {
-    "x": 1224,
-    "y": 305,
+    "x": 1370,
+    "y": 174,
     "w": 69,
     "h": 119
    },
@@ -530,8 +530,8 @@
   },
   "cuirassier_walk_05": {
    "frame": {
-    "x": 931,
-    "y": 168,
+    "x": 2465,
+    "y": 2,
     "w": 134,
     "h": 160
    },
@@ -554,8 +554,8 @@
   },
   "cuirassier_walk_05_team": {
    "frame": {
-    "x": 1413,
-    "y": 248,
+    "x": 2736,
+    "y": 2,
     "w": 70,
     "h": 118
    },
@@ -578,8 +578,8 @@
   },
   "cuirassier_walk_06": {
    "frame": {
-    "x": 1069,
-    "y": 164,
+    "x": 2603,
+    "y": 2,
     "w": 129,
     "h": 157
    },
@@ -602,8 +602,8 @@
   },
   "cuirassier_walk_06_team": {
    "frame": {
-    "x": 1514,
-    "y": 123,
+    "x": 3007,
+    "y": 122,
     "w": 73,
     "h": 116
    },
@@ -626,8 +626,8 @@
   },
   "cuirassier_walk_07": {
    "frame": {
-    "x": 691,
-    "y": 509,
+    "x": 2064,
+    "y": 169,
     "w": 127,
     "h": 161
    },
@@ -650,8 +650,8 @@
   },
   "cuirassier_walk_07_team": {
    "frame": {
-    "x": 1357,
-    "y": 549,
+    "x": 2639,
+    "y": 163,
     "w": 71,
     "h": 118
    },
@@ -674,8 +674,8 @@
   },
   "cuirassier_attack_00": {
    "frame": {
-    "x": 273,
-    "y": 177,
+    "x": 887,
+    "y": 2,
     "w": 127,
     "h": 170
    },
@@ -698,8 +698,8 @@
   },
   "cuirassier_attack_00_team": {
    "frame": {
-    "x": 1487,
-    "y": 246,
+    "x": 2962,
+    "y": 2,
     "w": 77,
     "h": 116
    },
@@ -722,7 +722,7 @@
   },
   "cuirassier_attack_01": {
    "frame": {
-    "x": 184,
+    "x": 620,
     "y": 2,
     "w": 135,
     "h": 171
@@ -746,7 +746,7 @@
   },
   "cuirassier_attack_01_team": {
    "frame": {
-    "x": 1617,
+    "x": 3278,
     "y": 2,
     "w": 83,
     "h": 113
@@ -770,8 +770,8 @@
   },
   "cuirassier_attack_02": {
    "frame": {
-    "x": 429,
-    "y": 516,
+    "x": 620,
+    "y": 177,
     "w": 153,
     "h": 153
    },
@@ -794,8 +794,8 @@
   },
   "cuirassier_attack_02_team": {
    "frame": {
-    "x": 1578,
-    "y": 361,
+    "x": 3365,
+    "y": 2,
     "w": 92,
     "h": 112
    },
@@ -818,8 +818,8 @@
   },
   "cuirassier_attack_03": {
    "frame": {
-    "x": 1202,
-    "y": 162,
+    "x": 325,
+    "y": 187,
     "w": 164,
     "h": 139
    },
@@ -842,8 +842,8 @@
   },
   "cuirassier_attack_03_team": {
    "frame": {
-    "x": 1652,
-    "y": 239,
+    "x": 3461,
+    "y": 2,
     "w": 97,
     "h": 111
    },
@@ -890,8 +890,8 @@
   },
   "cuirassier_attack_04_team": {
    "frame": {
-    "x": 586,
-    "y": 512,
+    "x": 184,
+    "y": 198,
     "w": 88,
     "h": 126
    },
@@ -914,8 +914,8 @@
   },
   "cuirassier_attack_05": {
    "frame": {
-    "x": 2,
-    "y": 408,
+    "x": 325,
+    "y": 2,
     "w": 164,
     "h": 181
    },
@@ -938,8 +938,8 @@
   },
   "cuirassier_attack_05_team": {
    "frame": {
-    "x": 299,
-    "y": 523,
+    "x": 777,
+    "y": 177,
     "w": 72,
     "h": 124
    },
@@ -962,8 +962,8 @@
   },
   "cuirassier_attack_06": {
    "frame": {
-    "x": 822,
-    "y": 509,
+    "x": 2195,
+    "y": 168,
     "w": 164,
     "h": 160
    },
@@ -986,8 +986,8 @@
   },
   "cuirassier_attack_06_team": {
    "frame": {
-    "x": 170,
-    "y": 563,
+    "x": 3735,
+    "y": 2,
     "w": 85,
     "h": 105
    },
@@ -1010,8 +1010,8 @@
   },
   "cuirassier_attack_07": {
    "frame": {
-    "x": 1100,
-    "y": 325,
+    "x": 493,
+    "y": 179,
     "w": 120,
     "h": 151
    },
@@ -1034,8 +1034,8 @@
   },
   "cuirassier_attack_07_team": {
    "frame": {
-    "x": 1591,
-    "y": 121,
+    "x": 3160,
+    "y": 120,
     "w": 74,
     "h": 114
    },
@@ -1058,8 +1058,8 @@
   },
   "cuirassier_attack_08": {
    "frame": {
-    "x": 990,
-    "y": 493,
+    "x": 1156,
+    "y": 174,
     "w": 137,
     "h": 155
    },
@@ -1082,7 +1082,7 @@
   },
   "cuirassier_attack_08_team": {
    "frame": {
-    "x": 1444,
+    "x": 2788,
     "y": 124,
     "w": 66,
     "h": 118
@@ -1106,7 +1106,7 @@
   },
   "cuirassier_attack_09": {
    "frame": {
-    "x": 323,
+    "x": 1148,
     "y": 2,
     "w": 126,
     "h": 168
@@ -1130,8 +1130,8 @@
   },
   "cuirassier_attack_09_team": {
    "frame": {
-    "x": 1428,
-    "y": 370,
+    "x": 2887,
+    "y": 2,
     "w": 71,
     "h": 117
    },
@@ -1154,18 +1154,18 @@
   },
   "cuirassier_hit_00": {
    "frame": {
-    "x": 665,
-    "y": 172,
-    "w": 133,
-    "h": 165
+    "x": 1018,
+    "y": 174,
+    "w": 134,
+    "h": 156
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 166,
-    "y": 99,
-    "w": 133,
-    "h": 165
+    "x": 173,
+    "y": 109,
+    "w": 134,
+    "h": 156
    },
    "sourceSize": {
     "w": 410,
@@ -1178,18 +1178,18 @@
   },
   "cuirassier_hit_00_team": {
    "frame": {
-    "x": 1669,
-    "y": 119,
-    "w": 85,
-    "h": 111
+    "x": 3703,
+    "y": 115,
+    "w": 79,
+    "h": 109
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 162,
-    "y": 114,
-    "w": 85,
-    "h": 111
+    "x": 172,
+    "y": 117,
+    "w": 79,
+    "h": 109
    },
    "sourceSize": {
     "w": 410,
@@ -1202,18 +1202,18 @@
   },
   "cuirassier_hit_01": {
    "frame": {
-    "x": 718,
-    "y": 2,
-    "w": 139,
-    "h": 164
+    "x": 1536,
+    "y": 172,
+    "w": 136,
+    "h": 158
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 161,
-    "y": 100,
-    "w": 139,
-    "h": 164
+    "x": 169,
+    "y": 106,
+    "w": 136,
+    "h": 158
    },
    "sourceSize": {
     "w": 410,
@@ -1226,18 +1226,18 @@
   },
   "cuirassier_hit_01_team": {
    "frame": {
-    "x": 1674,
-    "y": 354,
-    "w": 89,
-    "h": 108
+    "x": 3615,
+    "y": 115,
+    "w": 84,
+    "h": 109
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 157,
+    "x": 165,
     "y": 117,
-    "w": 89,
-    "h": 108
+    "w": 84,
+    "h": 109
    },
    "sourceSize": {
     "w": 410,
@@ -1250,18 +1250,18 @@
   },
   "cuirassier_hit_02": {
    "frame": {
-    "x": 587,
-    "y": 2,
-    "w": 127,
-    "h": 166
+    "x": 2363,
+    "y": 166,
+    "w": 137,
+    "h": 160
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 172,
-    "y": 98,
-    "w": 127,
-    "h": 166
+    "x": 167,
+    "y": 104,
+    "w": 137,
+    "h": 160
    },
    "sourceSize": {
     "w": 410,
@@ -1274,18 +1274,18 @@
   },
   "cuirassier_hit_02_team": {
    "frame": {
-    "x": 1568,
-    "y": 243,
-    "w": 80,
-    "h": 114
+    "x": 3562,
+    "y": 2,
+    "w": 85,
+    "h": 109
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 168,
-    "y": 110,
-    "w": 80,
-    "h": 114
+    "x": 163,
+    "y": 117,
+    "w": 85,
+    "h": 109
    },
    "sourceSize": {
     "w": 410,
@@ -1298,18 +1298,18 @@
   },
   "cuirassier_hit_03": {
    "frame": {
-    "x": 533,
-    "y": 172,
-    "w": 128,
-    "h": 166
+    "x": 1934,
+    "y": 2,
+    "w": 126,
+    "h": 165
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 176,
+    "x": 175,
     "y": 99,
-    "w": 128,
-    "h": 166
+    "w": 126,
+    "h": 165
    },
    "sourceSize": {
     "w": 410,
@@ -1322,18 +1322,18 @@
   },
   "cuirassier_hit_03_team": {
    "frame": {
-    "x": 1279,
-    "y": 428,
-    "w": 69,
-    "h": 119
+    "x": 3121,
+    "y": 2,
+    "w": 77,
+    "h": 114
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 180,
-    "y": 104,
-    "w": 69,
-    "h": 119
+    "x": 172,
+    "y": 110,
+    "w": 77,
+    "h": 114
    },
    "sourceSize": {
     "w": 410,
@@ -1346,8 +1346,8 @@
   },
   "cuirassier_hit_04": {
    "frame": {
-    "x": 299,
-    "y": 351,
+    "x": 1278,
+    "y": 2,
     "w": 126,
     "h": 168
    },
@@ -1370,18 +1370,18 @@
   },
   "cuirassier_hit_04_team": {
    "frame": {
-    "x": 1279,
-    "y": 551,
-    "w": 74,
-    "h": 118
+    "x": 2810,
+    "y": 2,
+    "w": 73,
+    "h": 117
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 175,
-    "y": 105,
-    "w": 74,
-    "h": 118
+    "x": 176,
+    "y": 106,
+    "w": 73,
+    "h": 117
    },
    "sourceSize": {
     "w": 410,
@@ -1394,17 +1394,17 @@
   },
   "cuirassier_die_00": {
    "frame": {
-    "x": 993,
-    "y": 2,
-    "w": 128,
+    "x": 1676,
+    "y": 172,
+    "w": 129,
     "h": 158
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 171,
+    "x": 170,
     "y": 104,
-    "w": 128,
+    "w": 129,
     "h": 158
    },
    "sourceSize": {
@@ -1418,17 +1418,17 @@
   },
   "cuirassier_die_00_team": {
    "frame": {
-    "x": 1704,
+    "x": 3651,
     "y": 2,
-    "w": 78,
+    "w": 80,
     "h": 109
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 168,
+    "x": 166,
     "y": 116,
-    "w": 78,
+    "w": 80,
     "h": 109
    },
    "sourceSize": {
@@ -1442,17 +1442,17 @@
   },
   "cuirassier_die_01": {
    "frame": {
-    "x": 2,
-    "y": 212,
-    "w": 139,
+    "x": 184,
+    "y": 2,
+    "w": 137,
     "h": 192
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 110,
+    "x": 112,
     "y": 71,
-    "w": 139,
+    "w": 137,
     "h": 192
    },
    "sourceSize": {
@@ -1466,17 +1466,17 @@
   },
   "cuirassier_die_01_team": {
    "frame": {
-    "x": 1297,
-    "y": 305,
-    "w": 112,
+    "x": 2,
+    "y": 212,
+    "w": 109,
     "h": 118
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 105,
+    "x": 108,
     "y": 103,
-    "w": 112,
+    "w": 109,
     "h": 118
    },
    "sourceSize": {
@@ -1490,18 +1490,18 @@
   },
   "cuirassier_die_02": {
    "frame": {
-    "x": 1125,
-    "y": 2,
-    "w": 185,
-    "h": 156
+    "x": 1809,
+    "y": 171,
+    "w": 199,
+    "h": 157
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 76,
-    "y": 107,
-    "w": 185,
-    "h": 156
+    "x": 62,
+    "y": 106,
+    "w": 199,
+    "h": 157
    },
    "sourceSize": {
     "w": 410,
@@ -1514,18 +1514,18 @@
   },
   "cuirassier_die_02_team": {
    "frame": {
-    "x": 1688,
-    "y": 466,
-    "w": 147,
-    "h": 75
+    "x": 3475,
+    "y": 117,
+    "w": 136,
+    "h": 110
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 76,
-    "y": 150,
-    "w": 147,
-    "h": 75
+    "x": 87,
+    "y": 111,
+    "w": 136,
+    "h": 110
    },
    "sourceSize": {
     "w": 410,
@@ -1538,18 +1538,18 @@
   },
   "cuirassier_die_03": {
    "frame": {
-    "x": 1507,
-    "y": 485,
-    "w": 177,
-    "h": 112
+    "x": 3238,
+    "y": 120,
+    "w": 233,
+    "h": 113
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 119,
-    "y": 150,
-    "w": 177,
-    "h": 112
+    "x": 78,
+    "y": 156,
+    "w": 233,
+    "h": 113
    },
    "sourceSize": {
     "w": 410,
@@ -1562,18 +1562,18 @@
   },
   "cuirassier_die_03_team": {
    "frame": {
-    "x": 2,
-    "y": 593,
-    "w": 83,
-    "h": 76
+    "x": 3786,
+    "y": 111,
+    "w": 142,
+    "h": 79
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 162,
-    "y": 146,
-    "w": 83,
-    "h": 76
+    "x": 112,
+    "y": 159,
+    "w": 142,
+    "h": 79
    },
    "sourceSize": {
     "w": 410,
@@ -1586,18 +1586,18 @@
   },
   "cuirassier_die_04": {
    "frame": {
-    "x": 1786,
-    "y": 2,
-    "w": 239,
-    "h": 89
+    "x": 2788,
+    "y": 246,
+    "w": 251,
+    "h": 84
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 78,
-    "y": 191,
-    "w": 239,
-    "h": 89
+    "x": 63,
+    "y": 183,
+    "w": 251,
+    "h": 84
    },
    "sourceSize": {
     "w": 410,
@@ -1610,18 +1610,18 @@
   },
   "cuirassier_die_04_team": {
    "frame": {
-    "x": 1507,
-    "y": 601,
-    "w": 186,
-    "h": 68
+    "x": 3832,
+    "y": 231,
+    "w": 167,
+    "h": 69
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 72,
-    "y": 196,
-    "w": 186,
-    "h": 68
+    "x": 89,
+    "y": 189,
+    "w": 167,
+    "h": 69
    },
    "sourceSize": {
     "w": 410,
@@ -1634,18 +1634,18 @@
   },
   "cuirassier_die_05": {
    "frame": {
-    "x": 1758,
-    "y": 115,
-    "w": 234,
-    "h": 90
+    "x": 3615,
+    "y": 228,
+    "w": 213,
+    "h": 102
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 77,
-    "y": 197,
-    "w": 234,
-    "h": 90
+    "x": 85,
+    "y": 160,
+    "w": 213,
+    "h": 102
    },
    "sourceSize": {
     "w": 410,
@@ -1658,18 +1658,18 @@
   },
   "cuirassier_die_05_team": {
    "frame": {
-    "x": 1697,
-    "y": 564,
-    "w": 182,
-    "h": 65
+    "x": 3932,
+    "y": 2,
+    "w": 148,
+    "h": 76
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 72,
-    "y": 204,
-    "w": 182,
-    "h": 65
+    "x": 102,
+    "y": 166,
+    "w": 148,
+    "h": 76
    },
    "sourceSize": {
     "w": 410,
@@ -1682,18 +1682,18 @@
   },
   "cuirassier_die_06": {
    "frame": {
-    "x": 1753,
-    "y": 234,
-    "w": 228,
-    "h": 93
+    "x": 3382,
+    "y": 237,
+    "w": 222,
+    "h": 90
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 79,
-    "y": 195,
-    "w": 228,
-    "h": 93
+    "x": 78,
+    "y": 172,
+    "w": 222,
+    "h": 90
    },
    "sourceSize": {
     "w": 410,
@@ -1706,18 +1706,18 @@
   },
   "cuirassier_die_06_team": {
    "frame": {
-    "x": 1839,
-    "y": 421,
-    "w": 177,
-    "h": 68
+    "x": 3932,
+    "y": 82,
+    "w": 158,
+    "h": 71
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 74,
-    "y": 200,
-    "w": 177,
-    "h": 68
+    "x": 93,
+    "y": 180,
+    "w": 158,
+    "h": 71
    },
    "sourceSize": {
     "w": 410,
@@ -1730,18 +1730,18 @@
   },
   "cuirassier_die_07": {
    "frame": {
-    "x": 1767,
-    "y": 331,
-    "w": 220,
-    "h": 86
+    "x": 3160,
+    "y": 238,
+    "w": 218,
+    "h": 92
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 83,
-    "y": 201,
-    "w": 220,
-    "h": 86
+    "x": 81,
+    "y": 169,
+    "w": 218,
+    "h": 92
    },
    "sourceSize": {
     "w": 410,
@@ -1754,18 +1754,18 @@
   },
   "cuirassier_die_07_team": {
    "frame": {
-    "x": 1839,
-    "y": 493,
-    "w": 170,
-    "h": 67
+    "x": 3932,
+    "y": 157,
+    "w": 157,
+    "h": 70
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 79,
-    "y": 206,
-    "w": 170,
-    "h": 67
+    "x": 94,
+    "y": 177,
+    "w": 157,
+    "h": 70
    },
    "sourceSize": {
     "w": 410,
@@ -1782,17 +1782,23 @@
    "cuirassier_idle_00",
    "cuirassier_idle_01",
    "cuirassier_idle_02",
+   "cuirassier_idle_01",
+   "cuirassier_idle_00",
    "cuirassier_idle_03",
    "cuirassier_idle_04",
-   "cuirassier_idle_05"
+   "cuirassier_idle_05",
+   "cuirassier_idle_03"
   ],
   "idle_team": [
    "cuirassier_idle_00_team",
    "cuirassier_idle_01_team",
    "cuirassier_idle_02_team",
+   "cuirassier_idle_01_team",
+   "cuirassier_idle_00_team",
    "cuirassier_idle_03_team",
    "cuirassier_idle_04_team",
-   "cuirassier_idle_05_team"
+   "cuirassier_idle_05_team",
+   "cuirassier_idle_03_team"
   ],
   "walk": [
    "cuirassier_walk_00",
@@ -1858,30 +1864,30 @@
   ],
   "die": [
    "cuirassier_die_00",
+   "cuirassier_die_00",
    "cuirassier_die_01",
-   "cuirassier_die_01",
+   "cuirassier_die_02",
    "cuirassier_die_02",
    "cuirassier_die_03",
    "cuirassier_die_04",
-   "cuirassier_die_04",
-   "cuirassier_die_05",
    "cuirassier_die_05",
    "cuirassier_die_06",
    "cuirassier_die_06",
+   "cuirassier_die_07",
    "cuirassier_die_07"
   ],
   "die_team": [
    "cuirassier_die_00_team",
+   "cuirassier_die_00_team",
    "cuirassier_die_01_team",
-   "cuirassier_die_01_team",
+   "cuirassier_die_02_team",
    "cuirassier_die_02_team",
    "cuirassier_die_03_team",
    "cuirassier_die_04_team",
-   "cuirassier_die_04_team",
-   "cuirassier_die_05_team",
    "cuirassier_die_05_team",
    "cuirassier_die_06_team",
    "cuirassier_die_06_team",
+   "cuirassier_die_07_team",
    "cuirassier_die_07_team"
   ]
  },
@@ -1891,15 +1897,15 @@
   "image": "cuirassier.png",
   "format": "RGBA8888",
   "size": {
-   "w": 2048,
-   "h": 672
+   "w": 4096,
+   "h": 332
   },
   "scale": "1.5",
   "ageborn": {
    "visualId": "unit.cuirassier",
    "name": "Cuirassier",
    "heightLu": 120,
-   "widthLu": 94.7,
+   "widthLu": 96.7,
    "pxPerLu": 1.23,
    "feetPx": [
     224.0,
@@ -1926,44 +1932,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      150,
-      150,
-      150,
-      150,
-      150,
-      150
+      551,
+      374,
+      679,
+      472,
+      531,
+      374,
+      620,
+      354,
+      492
      ],
-     "durationMs": 900,
+     "durationMs": 4447,
+     "timing": "idle.large",
+     "tempo": 0.984,
      "anchorsLu": {
       "sabreTip": [
        [
-        9.9,
-        128.3
+        13.0,
+        118.6
+       ],
+       [
+        10.9,
+        123.7
+       ],
+       [
+        9.0,
+        128.9
+       ],
+       [
+        11.1,
+        123.7
        ],
        [
         9.1,
-        127.3
+        129.3
        ],
        [
-        10.2,
-        122.8
-       ],
-       [
-        12.1,
-        119.4
-       ],
-       [
-        12.9,
-        120.4
-       ],
-       [
-        11.8,
-        124.8
+        12.2,
+        120.9
        ]
       ]
      }
@@ -2162,33 +2176,35 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      57,
+      104,
+      115,
+      115,
+      131
      ],
-     "durationMs": 310,
+     "durationMs": 522,
+     "timing": "hit.heavy",
+     "tempo": 1.044,
      "anchorsLu": {
       "sabreTip": [
        [
-        -7.9,
-        122.8
+        6.4,
+        114.5
        ],
        [
-        -14.9,
-        121.8
+        -4.6,
+        116.6
        ],
        [
-        0.1,
-        123.6
+        -10.2,
+        118.6
        ],
        [
-        15.2,
-        122.7
+        2.5,
+        122.4
        ],
        [
-        10.1,
+        9.4,
         123.9
        ]
       ]
@@ -2199,55 +2215,60 @@
      "loop": false,
      "sequence": [
       0,
+      0,
       1,
-      1,
+      2,
       2,
       3,
       4,
-      4,
-      5,
       5,
       6,
       6,
+      7,
       7
      ],
      "durationsMs": [
-      60,
-      70,
-      80,
-      80,
-      60,
-      70,
-      80,
+      54,
+      63,
+      81,
       90,
+      72,
+      72,
+      50,
+      77,
       90,
-      100,
-      100,
-      110
+      99,
+      108,
+      126
      ],
-     "durationMs": 990,
+     "durationMs": 982,
+     "timing": "die.heavy.m",
+     "tempo": 0.9,
+     "contactStep": 6,
+     "maxTurnDeg": 26,
+     "groundAtMs": 432,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 740,
+       "atMs": 432,
        "offsetLu": [
-        0,
-        43.2
+        10.0,
+        16.8
        ],
-       "scale": 1.184
+       "scale": 1.209
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 820,
+       "atMs": 599,
        "offsetLu": [
-        0,
-        66.0
+        10.0,
+        30.0
        ],
        "loops": 2,
-       "scale": 1.088
+       "scale": 1.099
       }
      ],
-     "hideUnitAtMs": 990,
+     "hideUnitAtMs": 982,
      "anchorsLu": {
       "sabreTip": [
        [
@@ -2259,28 +2280,28 @@
         145.5
        ],
        [
-        -115.8,
-        116.1
+        -126.7,
+        116.2
        ],
        [
-        -77.0,
-        29.9
+        -113.5,
+        68.2
        ],
        [
-        -100.9,
-        -13.7
+        -126.3,
+        20.3
        ],
        [
-        -100.7,
-        -21.2
+        -108.6,
+        30.2
        ],
        [
-        -99.9,
-        -21.5
+        -114.0,
+        17.2
        ],
        [
-        -96.4,
-        -21.4
+        -111.4,
+        17.4
        ]
       ]
      }

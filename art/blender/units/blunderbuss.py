@@ -9,7 +9,7 @@ blunderbuss with a wide flared brass bell mouth (the 32 px read: a trumpet-shape
 and to waddle."
 
 Animation (ANIM_SPEC G1 waddle, appendix B for guns: hip shot, shoulder shot):
-  idle      pats the bell mouth, sniffs, rocks on his heels, blink
+  idle      moves.idle_v3 (item 57 C4): sniffs, rocking back on his heels, then pats the brass bell
   walk      walk v3 waddle at ground speed (card 65 x 1.25 = 81.25 lu/s), side sway, the gun hugged
             across the belly, the cape collar bouncing a frame late
   attack    HIP BRACE BOOM: plants his feet wide and braces the gun at the hip (the held extreme),
@@ -17,8 +17,9 @@ Animation (ANIM_SPEC G1 waddle, appendix B for guns: hip shot, shoulder shot):
             rams a fresh charge down the bell
   attack_b  SHOULDER BLAST: shoulders the gun high and leans into it (the held extreme, a tall
             silhouette), BOOM, the kick rocks him back on his heels
-  hit       light: head snaps back, the hat lifts, eyes squeezed
-  die       D2 topple: falls flat on his face like a plank, the hat rolls, X eyes and tongue
+  hit       moves.hit_v2 light (C3): the gun jolts, the hat lifts
+  die       D3 v2 "slump" (C9): sits down hard with the gun across his lap, then keels over onto his back; the
+            hat rolls off behind (C7)
 """
 import math
 
@@ -31,6 +32,7 @@ from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import kit_gunpowder as G
 from ageborn_art import kit_medieval as K
 from ageborn_art import look
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_gunpowder as B
 from ageborn_art.anim import merge
@@ -279,16 +281,23 @@ PORT = (6.0, 25.0, 48.0)   # grip x, z, musket angle: port arms, bayonet up
 
 
 def _idle(f):
-    # breathing at port arms; he bounces the musket once (3) and dips his head to check the
-    # pan (2-3); blink on 5
-    chk = [0.0, 0.3, 1.0, 0.8, 0.2, 0.0][f]
-    bounce = [0.0, 0.0, 0.0, 1.0, 0.3, 0.0][f]
+    # item 57 C4 (moves.idle_v3): stout and pleased with his gun. On the first breath he lifts his nose and sniffs
+    # (key 2, the head up, rocking back on his heels); on the second he pats the brass bell with his near hand (key 4)
+    # and takes the grip again (key 5)
+    sniff = [0.0, 0.4, 1.0, 0.0, 0.0, 0.0][f]
+    pat = [0.0, 0.0, 0.0, 0.0, 1.0, 0.0][f]
 
     def extra(ctx):
-        return merge(hold(PORT[0] + 0.4 * ctx["lag"], PORT[1] + 0.6 * ctx["lag"] + 1.2 * bounce,
-                          PORT[2] + 1.5 * ctx["lag"] - 4 * chk),
-                     {"head": {"r": -5 * chk}, "pupils": {"z": -0.6 * chk}})
-    return M.idle_v2(f, {"torso": {"r": -1}}, frames=6, extra=extra, face_blink=F.expr("blink"), blink=5)
+        gx, gz, deg = PORT[0] + 0.4 * ctx["c"], PORT[1] + 0.6 * ctx["c"], PORT[2] + 1.5 * ctx["c"] - 10 * pat
+        near = None
+        if pat:
+            bx, bz = gun_point(gx, gz, deg, (MUZZLE[0] - 4.0, MUZZLE[2] + 2.0))
+            near = (bx, bz)
+        return merge(hold(gx, gz, deg, near=near),
+                     {"head": {"r": 8 * sniff - 4 * pat}, "pupils": {"z": 0.6 * sniff - 0.5 * pat},
+                      "torso": {"r": 3 * sniff}, "foot_r": {"r": -6 * sniff}, "foot_l": {"r": -6 * sniff}})
+    pose = M.idle_v3(f, {"torso": {"r": -1}}, extra=extra, face_blink=F.expr("blink"), blink=1)
+    return merge(pose, F.expr("smile")) if f == 4 else pose
 
 
 # -- walk v3: G1 bounce jog at ground speed (card 65 x 1.25 = 81.25 lu/s), 8 x 82 ms -------------
@@ -473,42 +482,40 @@ STANCE = hold(*PORT)
 
 
 def _hit(k):
+    # item 57 C3 light: knocked back and down, the gun jolts, the hat lifts
     def recoil(a):
-        return merge(hold(PORT[0], PORT[1], PORT[2] + 12 * a), {
-            "head": {"r": 16 * a}, "torso": {"r": 12 * a},
-            "thigh_r": {"r": 22 * max(a, 0)}, "shin_r": {"r": -26 * max(a, 0)},
-            "hat": {"z": 3.0 * max(a, 0), "r": 10 * a},
-            "brow": {"z": 1.6 * max(a, 0)}})
-    return M.hit_light(k, {}, recoil, face_hurt=F.expr("squeeze", "grit"),
-                       face_back=F.expr("grit") if k == 2 else None)
+        return merge(hold(PORT[0], PORT[1], PORT[2] + 12 * a), {"hat": {"z": 3.0 * max(a, 0), "r": 10 * a}})
+    return K2.hit_v2(k, {}, extra=recoil, arms=False)
 
 
-# D2: the shako pops off on the slam (step 5) and rolls forward (x, z, spin from its rest pivot)
-HAT_PATH = {5: (44.0, -48.0, -95.0), 6: (49.0, -38.0, -170.0), 7: (54.0, -50.0, -265.0),
-            8: (57.0, -51.0, -330.0), 9: (58.0, -51.0, -355.0)}
+# die D3 v2 "slump" (C9): his knees go and he sits down hard with the blunderbuss across his lap, sways, then keels
+# slowly over onto his back, the gun still hugged; the hat tips off on the sit and rolls behind him (C7)
+DIE_NAME = "d3.slump"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ = 27.0
+HAT_FALL = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=4, start=(-4.0, -16.0), v0=(-40.0, 5.0), floor_z=-48.0,
+                       r0=10.0, spin_dps=260.0, g=1600.0, lie_at=90.0, lie_every=180.0)
 
 
 def _die(k):
-    stiff = [0.3, 0.6, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0][k]
-    flop = [0, 0, 0, 0, 0, 0.6, 1.0, 0.8, 0.8, 0.8][k]
-    gun = [60, 64, 50, 58, 72, 86, 88, 86, 86, 86][k]   # the musket ends up flat along him
-    pose = merge(hold(PORT[0], PORT[1], gun), K.die_d2(k, toe_x=7.0, lie_lift=7.0), {
-        "head": {"r": [14, 8, 0, 0, -2, -8, 4, 0, 0, 0][k]},
-        "torso": {"r": 4 * (1 - stiff)},
-        "thigh_r": {"r": 6 * (1 - stiff)}, "thigh_l": {"r": -4 * (1 - stiff)},
-        "shin_r": {"r": -20 * flop}, "shin_l": {"r": -10 * flop},
-    })
-    if k in HAT_PATH:
-        x, z, r = HAT_PATH[k]
-        pose["hat"] = {"hide": True}
-        pose["hat_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    if k <= 1:
-        pose = merge(pose, F.expr("squeeze", "o"), {"brow": {"z": 1.8}})
-    elif k <= 4:
-        pose = merge(pose, F.expr("o"), {"brow": {"z": 2.4}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        s, lie, pr = ctx["sit"], ctx["pose"].get("lie", 0.0), ctx["pose"]["r"]
+        deg = (PORT[2] - 30 * s) * (1 - lie) + (30.0 - pr - 24 * s) * lie     # across his lap, then his chest
+        out = merge(hold(PORT[0] + 3 * s, PORT[1] - 4 * s, deg),
+                    {"thigh_r": {"r": -50 * lie}, "thigh_l": {"r": -46 * lie},    # the legs flop down as he keels
+                     "shin_r": {"r": 8 * lie}, "shin_l": {"r": 6 * lie}})
+        if HAT_FALL[kk] is not None:
+            x, z, rr = HAT_FALL[kk]
+            out.update({"hat": {"hide": True}, "hat_loose": {"show": True, "x": x, "z": z, "r": rr}})
+        return out
+    return K2.die_d3v2(k, "slump", {"torso": {"r": -1}}, HEIGHT_LU, center_z=DIE_CZ, seat_z=23.0, extra=extra,
+                       arms=False)
+
+
+def _die_clip():
+    x = M.D3_V2["slump"]["poses"][4]["x"] * max(0.7, min(1.4, HEIGHT_LU / 68.0))
+    ov = {4: [M.ground_dust(x, size_lu=9.0, seed=94, puffs=5, spread=1.4)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=x, overlays=ov)
 
 
 def clips():
@@ -517,16 +524,15 @@ def clips():
     aimed_a = AIMED.variants(RIG, attack, lambda u, t: _attack_pose(KEEP[u], turn=t), AIM_W, aims=("up45", "up70"))
     aimed_b = AIMED.variants(RIG, attack_b, _b_turned, AIM_W, aims=("up45", "up70"))
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         attack,
         attack_b,
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 9)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ] + aimed_a + aimed_b
     for v in aimed_a:
         AIMED.check_timing(attack, v)
     for v in aimed_b:
         AIMED.check_timing(attack_b, v)
-    return M.check_variants(M.check_contract(cl, attack_ms=790, attack_impact_at=0.4734))
+    return M.check_variants(M.check_contract_v2(cl, attack_ms=790, attack_impact_at=0.4734))
