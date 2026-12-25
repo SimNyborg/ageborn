@@ -4268,3 +4268,15 @@ bot rank score and a default rank bias all left it at 19.6-19.7% in 800 Standard
 turrets only while it defends. Changing numbers that do not move the target would only add noise, so the prototype's
 numbers stay as designed and the gap is reported as an AI question (rank in calm moments) for the owner's next call.
 
+
+## Item 12 prototype, phase 4 review: rank III one age later (UPGRADES-12, 2026-12-25)
+
+- **Rank III opens one age later in Standard and Full War** on the `upgradePaths` overlay (`councilThree.unlockAt`:
+  5-age windows at position 4, 7-age windows at position 5; turret rank III follows the same table). In 800 tier V
+  mirrors per format it brought the Standard median from 11:01 to 10:48 and the Full median from 15:05 to 14:56 (both
+  now within ±30 s of today), and the Final Bell from 9.2% to 8.6% and from 5.8% to 4.5%. The share, the buys, first
+  mover, `no_upgrades` and the turtle rows did not get worse. It was the next lever the addendum named for gate 3, and
+  every gate 3 number moved the right way, so it stays. Short War is unchanged: its rank III is already in its last age.
+- **Gate 5 is not tuned in phase 4.** Six new pairs fall under 25% for one side (Guildhall never; Last Stand Drill
+  about 4%), but the bots pick by hint and counter scoring, not by the size of an effect. That is an AI question for
+  the owner's next call, reported in the addendum's A.7.

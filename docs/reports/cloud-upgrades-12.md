@@ -13,7 +13,7 @@ switch, off in the live game.
 | 1. Sim and content behind the switch | done | `7c58c4bb` (report in the next commit) |
 | 2. AI | done | `ce8252e2`; the FIX round's AI work in the next commit |
 | 3. UI | done | `c78eb482` |
-| 4. Measurements and tuning | done (measured; no number changed, see below) | `8a445ab2` |
+| 4. Measurements and tuning | done (measured; rank III one age later kept after the review) | `8a445ab2`; review round in the commit after `0af2e97b` |
 
 ## Feedback answered
 
@@ -91,6 +91,65 @@ switch, off in the live game.
 - N3: the lane stamp is stronger. The turret squashes 14% (was 8%) over 100 ms and springs back past its height,
   eight wider dust puffs kick out (was six), and the plate pip pops from 1.6 (was 1.35). The final look waits for the
   art pass.
+
+### phase 4 round 1 (FIX), answered in the commit after `0af2e97b`
+
+Same runs as phase 4 (`balance --mode smoke --mirror 800 --tier 5 --seed 101 --upgrades 1`, 4 workers); the
+re-run of the baseline reproduced phase 4's mirror numbers exactly (the sim and the bots are unchanged).
+
+1. *Gate 5, measured:* the metrics now count the rank III turret forks (`rankBranches`), the mirror tallies every
+   Council pair (picks started and kept) and the fork (`pickPairs` in `tools/lib/upgrades.ts`), `balance` prints them
+   as a table and gates the least-taken side of a new pair bought 40+ times at 25% (`mirror.<format>.pickBalance`).
+   **Gate 5 fails.** Smaller side's share, Short / Standard / Full (pairs bought under 40 times left blank):
+
+   | New pair | Smaller side | Short | Standard | Full |
+   |---|---|---|---|---|
+   | Economy III: Guildhall / Levy | Guildhall | 0% (71) | 0% (151) | 0% (190) |
+   | Command III: Quartermasters / Last Stand Drill | Last Stand Drill | 1.1% (181) | 3.8% (394) | 5.3% (588) |
+   | Heavy III: Juggernaut / Breaker | Juggernaut | 17.9% (162) | 14.9% (308) | 16.9% (360) |
+   | Infantry III: Veterans / Phalanx | Phalanx | 19.4% (263) | 18.4% (461) | 22.6% (531) |
+   | Ranged II: Fire Arrows / Pierce | Pierce | - | 18.3% (71) | 20.5% (122) |
+   | Anti-armor III: Tank Killers / Harriers | Harriers | 12.5% (96) | 24.2% (260) | 30.7% (394) |
+   | Ranged III: Marksmen / Quick Nock | Marksmen | - | - | 37.1% (62) |
+   | Defences I: Watchtowers / Thick Walls | | 47.5% (40) | 35.2% (54) | 50.0% (94) |
+   | Command II: Standing Orders / Master Gunners | | 48.3% (460) | 49.5% (749) | 47.8% (1,044) |
+   | **Turret fork: Heavy Shot / Tar Shot** | Heavy Shot | 38.4% (229) | 40.8% (502) | 36.1% (620) |
+
+   Support III, Defences II-III and Ranged III in Short and Standard are bought too rarely to judge (under 40). The
+   bots choose by `aiHint` and counter scoring, so this is an AI question, like gate 2; no number was changed for it.
+   Several live pairs are as lopsided (Granary 100% against Forage, Market 99%), which is not new.
+2. *Gate 6, measured:* 40 tier V mirror Full Wars in one thread, run twice; each match then replayed and timed
+   alone (the sim's time, as the B3 bench reads it):
+
+   | Full War, 40 matches | Sim only: median | p95 | Whole match with both bots: median | p95 |
+   |---|---|---|---|---|
+   | paths on (two runs) | 140 / 138 ms | 243 / 228 ms | 828 / 828 ms | 1,284 / 1,134 ms |
+   | paths off (two runs) | 121 / 108 ms | 183 / 156 ms | 524 / 512 ms | 775 / 765 ms |
+
+   **Gate 6 passes** for the sim (far under 850 ms). With the bots thinking, a Full War on the paths takes a median of
+   828 ms and a p95 over 1.1 s (+60%; the matches also last 13:19 against 11:29 on average in this sample). The
+   bots' rank reads are where to profile before switch-on.
+3. *Rank III one age later (kept):* run on Standard and Full (800 each) as a content patch, then moved into the
+   overlay (`councilThree.unlockAt`; a 40-match check plays identically with and without the patch).
+
+   | Format | Run | Median | Final Bell | Upgrade share | Buys | Side 0 score |
+   |---|---|---|---|---|---|---|
+   | Standard | off (today) | 10:33 | 8.1% | - | - | 48.9% |
+   | Standard | on, phase 4 | 11:01 | 9.3% | 19.7% | 9 | 47.7% |
+   | Standard | on, rank III later | 10:48 | 8.6% | 19.6% | 9 | 49.6% |
+   | Full | off (today) | 14:31 | 2.3% | - | - | 53.1% |
+   | Full | on, phase 4 | 15:05 | 5.8% | 19.8% | 11 | 48.1% |
+   | Full | on, rank III later | 14:56 | 4.5% | 20.0% | 12 | 48.9% |
+
+   Gate 3: the medians now pass in both formats (+15 s and +25 s); the Final Bell is within noise in Standard
+   (+0.5 points) and still above today's in Full (+2.3 points, about 2.5 standard errors). Exploit rows on Standard
+   with the change: `no_upgrades` 28.0% [20.1, 37.5] (unchanged), the three turtles 0%. It moves every gate 3 number
+   the right way and costs nothing elsewhere, so it is kept; A.3 rule 3, A.7 and `docs/decisions.md` say so.
+- *Gate 2, for the owner (4.3):* no price lever moves the share, because the bots rank turrets only while they
+  defend and how much they research is set by their plan. Two proposals, neither measured yet: (a) an AI rule that
+  ranks a turret in calm moments (spare gold, no wave to answer); (b) a shorter research gap per tier for the bots
+  (`researchGapTicks`, A18.5.8). (a) touches only the turret side and is the closer fit to "1 coin in 4". Written in
+  A.7.
 
 ## Phase 1: what was built
 
@@ -290,8 +349,9 @@ side 1's plate pips filled right to left (now left to right), "1.5 s." broke bef
 
 ## Not done yet
 
-- Phase 4 open: the bots' upgrade share is 19-20% (target about 25%) and Standard buys 9 (target 10-16); the Full War
-  runs 34 s longer with more Final Bells; gate 5 (pick balance) is unmeasured; the overlay costs about 43% headless
+- Phase 4 open: the bots' upgrade share is 19-20% (target about 25%) and Standard buys 9 (target 10-16), for the
+  owner (gate 2 proposals above); gate 5 fails on six new pairs (an AI question); with rank III one age later the
+  Full War's Final Bell is still 4.5% against 2.3%; the overlay costs about 43% headless
   speed (the AI's rank reads are the first place to profile).
 - Phase 3 limits: no wall courses on the base for Thick Walls and Keep Walls (the owner check sees those two picks
   only in the Council sheet and the base's HP); no turret bands; no rank-up sound of its own; the contact sheet

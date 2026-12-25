@@ -12,7 +12,7 @@ import { PATCH_ENV, patchedGameContent } from '../lib/patch';
 import { baselinePlan } from '../lib/plans';
 import { runJobs } from '../lib/runner';
 import { SIGNATURES_ENV } from '../lib/signatures';
-import { UPGRADES_ENV, parseUpgrades, setUpgrades, upgradesOn, upgradesParams, upgradesReportDir, upgradesTitle } from '../lib/upgrades';
+import { UPGRADES_ENV, minorSharePct, parseUpgrades, pickPairs, setUpgrades, upgradesOn, upgradesParams, upgradesReportDir, upgradesTitle } from '../lib/upgrades';
 import { COMMAND_FLAGS, main } from '../sim-cli';
 import { STRATEGIES, rankGoalOf } from '../proxies';
 import { TURTLES } from '../exploits';
@@ -143,3 +143,27 @@ describe('phase 4 rows on the overlay (addendum A.7)', () => {
   }, 120_000);
 });
 
+describe('gate 5: the pick-pair tally (addendum A.7)', () => {
+  const paths = withUpgradePaths(content as never) as unknown as CompiledContent;
+
+  it('counts each side of every pair and the turret fork, and marks the pairs the overlay added', () => {
+    const sides = [
+      { research: ['troops.infantry.veterans', 'troops.infantry.weapons', 'troops.ranged.fire_arrows'], rankBranches: [2, 1] as [number, number] },
+      { research: ['troops.infantry.phalanx', 'troops.infantry.veterans', 'troops.infantry.weapons'] },
+    ];
+    const pairs = pickPairs(sides, paths, content);
+    const by = new Map(pairs.map((p) => [p.key, p]));
+    const inf3 = by.get('troops.infantry.3')!;
+    expect(inf3.ids).toEqual(['troops.infantry.veterans', 'troops.infantry.phalanx']);
+    expect(inf3.counts).toEqual([2, 1]);
+    expect(inf3.isNew).toBe(true);
+    expect(minorSharePct(inf3)).toBeCloseTo(100 / 3);
+    expect(by.get('troops.infantry.1')!.isNew).toBe(false);
+    expect(by.get('troops.ranged.2')!).toMatchObject({ counts: [1, 0], isNew: true });
+    expect(by.get('turret.fork')).toEqual({ key: 'turret.fork', ids: ['heavy_shot', 'tar_shot'], counts: [2, 1], isNew: true });
+    // every pair has two sides; live content has no fork
+    for (const p of pairs) expect(p.ids.every((id) => id !== '')).toBe(true);
+    expect(pickPairs(sides, content, content).some((p) => p.key === 'turret.fork' || p.isNew)).toBe(false);
+    expect(minorSharePct({ key: 'x', ids: ['a', 'b'], counts: [0, 0], isNew: true })).toBeNaN();
+  });
+});

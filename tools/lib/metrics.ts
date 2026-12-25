@@ -66,6 +66,8 @@ export interface SideStats {
   /** Turret ranks bought and their gold, whole (queue item 12 prototype; absent off the switch and in older summaries). */
   ranks?: number;
   rankGold?: number;
+  /** Rank III turret forks bought: [Heavy Shot, Tar Shot] (item 12 A.7 gate 5; absent when none). */
+  rankBranches?: [number, number];
   /** Gold earned in the match (start gold, passive income and bounties), whole. */
   goldEarned: number;
   /** Stance changes (A18.4.2; the stance toggler proxy). */
@@ -349,6 +351,11 @@ export class MatchTally {
         const s = this.sides[e.side];
         s.ranks = (s.ranks ?? 0) + 1;
         s.rankGold = (s.rankGold ?? 0) + e.cost / 1000;
+        if (e.rank === 3 && (e.branch === 0 || e.branch === 1)) {
+          const b: [number, number] = s.rankBranches ?? [0, 0];
+          b[e.branch] += 1;
+          s.rankBranches = b;
+        }
         break;
       }
       case 'goldEarned':

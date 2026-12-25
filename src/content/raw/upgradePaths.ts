@@ -104,11 +104,16 @@ const command: ResearchPickDef[] = [
   pick('command', null, 3, 1, 'last_stand_drill', 'defend', [{ kind: 'lastStandDrill', thresholdBp: 3500, damageBp: 2000 }]),
 ];
 
-/** The War Council III table (48 picks). Times, cancel, underdog and the window table stay as live. */
+/**
+ * The War Council III table (48 picks). Times, cancel and underdog stay as live. The window table opens rank III one
+ * age later than live in Standard and Full War (positions 4 and 5; turret rank III follows it): phase 4's lever for
+ * the Full War's length and Final Bells (addendum A.7, "Measured in phase 4"). Short War keeps it at its last age.
+ */
 export const councilThree: ResearchRules = {
   ...live,
   picks: [...economy, ...defences, ...troops, ...command],
   cost: { troops: [125, 250, 400], defences: [125, 250, 400], economy: [125, 250, 400], command: [125, 250, 400] },
+  unlockAt: { ...live.unlockAt, '5': [0, 1, 4], '7': [0, 2, 5] },
 };
 
 /** The turret path (addendum A.4): Reinforced, Drilled Crew, then Heavy Shot or Tar Shot. */

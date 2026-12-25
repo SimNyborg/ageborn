@@ -36,7 +36,7 @@ import { referenceContent, signatureDrop } from './lib/signatures';
 import { contentVariant } from './signatures/variants';
 import { baseTimeToKill, powerBudget, powerCoverage, type PowerBudget } from './lib/scenarios';
 import { meanDiff, median, pairedDelta, proportion, quantile, shareWithin, type Estimate } from './lib/stats';
-import { upgradesOn } from './lib/upgrades';
+import { minorSharePct, PICK_PAIR_MIN_BUYS, PICK_SIDE_MIN_PCT, pickPairs, upgradesOn, type PickPair } from './lib/upgrades';
 import {
   ciWithinCheck,
   crashCheck,
@@ -291,6 +291,8 @@ export interface MirrorStats {
    */
   upgradeSharePct?: number;
   purchases?: number;
+  /** Item 12 A.7 gate 5: how often each side of every Council pair and the turret fork was taken. Absent off the switch. */
+  pickPairs?: PickPair[];
   finalBellPct: number;
   /** Median seconds of evolve n (index 0 = first evolve), both sides pooled. */
   evolveMedianSec: number[];
@@ -369,7 +371,17 @@ export function mirrorStats(format: FormatId, ms: readonly MatchSummary[], conte
     evolveLeadSamples: leads.length,
     researchSharePct: goldEarned > 0 ? (researchGold * 100) / goldEarned : Number.NaN,
     researchItems: median(items),
-    ...(upgradesOn() ? { upgradeSharePct: goldEarned > 0 ? ((researchGold + rankGold) * 100) / goldEarned : Number.NaN, purchases: median(buys) } : {}),
+    ...(upgradesOn()
+      ? {
+          upgradeSharePct: goldEarned > 0 ? ((researchGold + rankGold) * 100) / goldEarned : Number.NaN,
+          purchases: median(buys),
+          pickPairs: pickPairs(
+            ms.flatMap((m) => m.sides),
+            content,
+            gameContent,
+          ),
+        }
+      : {}),
     finalBellPct: ms.length ? (ms.filter((m) => m.finalBell).length * 100) / ms.length : Number.NaN,
     evolveMedianSec: evolves.map((xs) => median(xs)),
     evolveSamples: evolves.map((xs) => xs.length),
@@ -466,6 +478,20 @@ export function mirrorChecks(s: MirrorStats): Check[] {
       const pu = TARGETS.upgradePurchases;
       checks.push(matches(rangeCheck(`mirror.${f}.purchases`, 'Standard War: upgrade purchases per side (median)', s.purchases, pu.lo, pu.hi, { target: `${pu.lo}-${pu.hi} (item 12 A.7)`, show: (v) => fmtNum(v, 1) })));
     } else checks.push(infoCheck(`info.${f}.purchases`, `${name} War: upgrade purchases per side (median)`, fmtNum(s.purchases, 1), 'reported'));
+    // gate 5: each side of every new pair and the turret fork taken at least a quarter of the times its rank is bought
+    const judged = (s.pickPairs ?? []).filter((p) => p.isNew && p.counts[0] + p.counts[1] >= PICK_PAIR_MIN_BUYS);
+    if (judged.length > 0) {
+      const worst = judged.reduce((a, b) => (minorSharePct(b) < minorSharePct(a) ? b : a));
+      const side = worst.counts[0] <= worst.counts[1] ? worst.ids[0] : worst.ids[1];
+      checks.push(
+        matches(
+          rangeCheck(`mirror.${f}.pickBalance`, `${name} War: the least-taken side of a new pair or the turret fork (${side}, ${worst.key})`, minorSharePct(worst), PICK_SIDE_MIN_PCT, 100, {
+            target: `≥ ${PICK_SIDE_MIN_PCT}% on every pair bought ${PICK_PAIR_MIN_BUYS}+ times (item 12 A.7 gate 5)`,
+            show: (v) => fmtPct(v),
+          }),
+        ),
+      );
+    }
   }
   const rs = TARGETS.researchShare;
   checks.push(matches(rangeCheck(`mirror.${f}.researchShare`, `${name} War: research share of gold`, s.researchSharePct, rs.lo, rs.hi, { target: `${rs.lo}-${rs.hi}% (A18.12)`, show: (v) => fmtPct(v) })));
@@ -861,6 +887,28 @@ export function balanceSections(r: Report<BalanceData>): string[] {
           fmtPct(m.turretSharePct),
         ]),
       ),
+    );
+  }
+  const pp = d.mirrors.filter((m) => m.pickPairs !== undefined && m.pickPairs.length > 0);
+  if (pp.length > 0) {
+    out.push(
+      '## Council pairs and the turret fork (item 12 A.7 gate 5)',
+      '',
+      markdownTable(
+        ['Format', 'Pair', 'New', 'Side 0', 'Side 1', 'Bought', 'Smaller side'],
+        pp.flatMap((m) =>
+          (m.pickPairs ?? []).map((p) => [
+            m.format,
+            p.key,
+            p.isNew ? 'yes' : '',
+            `${p.ids[0]} ${p.counts[0]}`,
+            `${p.ids[1]} ${p.counts[1]}`,
+            p.counts[0] + p.counts[1],
+            fmtPct(minorSharePct(p)),
+          ]),
+        ),
+      ),
+      '',
     );
   }
   const pm = d.mirrors.filter((m) => m.power);
