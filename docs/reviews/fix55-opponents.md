@@ -132,3 +132,75 @@ already answers an item below, round 3 says so.
    report.
 4. A found player as a recruit changes what DESIGN A6.8 and A7.1 describe (the per-card spread, no named General
    through the search). A `docs/decisions.md` line under P5 would keep the design record true.
+
+## fix55-opponents round 3: FIX
+
+Scope: push 3, `9dbfe6d0424337d7d26b82f64b86b8e2ef497b9f` (design-4: the Twins' alternating plan, Ada & Ivo's weight
+swap at every evolve, the gate rows, the requests for the foe portrait and the other Generals' plans; it carries
+push 2 unchanged).
+
+### How I checked
+
+- Trial merge onto `origin/main-ipy06f` at `e7ef80bb`: a fast-forward (the branch already merged it), no conflict.
+- `npm run typecheck`, `npm run lint`: clean. The whole vitest suite: 542 files passed, 1 skipped; 10,926 tests
+  passed, 3 skipped.
+- Simulation untouched: no file under `src/sim` or `tests/`, `SIM_VERSION` 10.0.0. The 36 seeded bot-vs-bot matches
+  (live, drops 1 and 2): 34 identical to the base; the 2 that differ are `rook` against `twins` (drop 1 seed 2, drop 2
+  seed 1), the Twins' weight swap in the AI, which is this push's intended change. The re-recorded identity pins
+  (`signatures.live.test.ts`, `signatures3.identity.test.ts`) all involve the Twins and each carries its reason.
+- Labelled AI modes: of the 1,456 specs, 116 differ from the base and every one is the Twins (Skirmish 48, War Path
+  45, Conquest 16, labelled Ladder 7); nothing else moved. All new Twins cards are released in live content (no empty
+  slot after the release gate).
+- The A6.8 check: push 3 does not touch `recruits.ts`, so round 2's measurements stand; the builder's corrected
+  table (the Warden seeds now skipped) agrees with mine.
+- The Twins' gate rows, my own run with the builder's script on **new seeds** (160 per level, seeds 100-259, old plan
+  on `e7ef80bb` against this push), player win % at Normal: Modern L7 **56.9 → 35.0** (−21.9), Gunpowder L8 45.0 →
+  39.4 (−5.6).
+- No capture this round: nothing on screen changes except the troops the Twins field. The gallery item of round 2
+  (FIX 2) is still open: push 3 does not touch the fixture.
+
+### What holds
+
+- Ada & Ivo's plan alternates by age as the brief asks, with small, readable swaps (builder turrets and healers in
+  Ada's ages, runners and a shock card in Ivo's), and Cosmic left for item 15's Moon plans.
+- The weight swap is content data (`GeneralDef.ageWeights`, optional in the schema), read in `readGeneral` and
+  applied by the controller when the bot's own age changes; every other General and every Commander keeps one set
+  (`twinsWeights.test.ts`). The edits beyond the brief's file list (`controller.ts`, `schema.ts`, `types.ts`) are named
+  and reasoned in the report and in `docs/decisions.md`.
+- Gate rows exist (the brief's "add gate rows for the Twins' War Path levels"), with the script in the report folder.
+- The foe portrait goes to the HUD owner as a request (`docs/requests/fix55-opponents-twins-portrait.md`): clear,
+  with the file, the looks to use, the age source and the easing. The brief asks for exactly that when the HUD file is
+  another track's.
+- The other six Generals' plans wait for item 58's change 10, with a request that holds the written plans and their
+  measured War Path effect (−9 to +12 points per General, up to 40 on one level). That is a sound reason for a
+  different choice: rewriting them now would move the War Path bands with no gates, and change 10 brings them.
+- Round 2's nit 4 is done (the P5 section in `docs/decisions.md`), and the strength table is corrected.
+
+### FIX items
+
+1. **S2. Modern L7 (a Ramp level, A18.7.2 band 60-75%) now plays like a Spike.** The builder's 80 seeds: 57.5 → 42.5;
+   my 160 new seeds: 56.9 → 35.0. Together that is about 4 standard errors, so it is real, not noise. Both the
+   Industrial and Modern halves of its window changed (Steam Hammer and Ada's weights in Industrial; Commando,
+   Bulldozer, Bulldog Sergeant and Ivo's weights in Modern), and Modern L1 (Modern alone) did not get harder, so
+   start with the Industrial half or the pair. Fix: soften the swap that drives it until Modern L7 is within about
+   7 points of live on at least 160 seeds, then rerun all nine Twins levels at 160 seeds and put that table in the
+   report. Gunpowder L8 (−5.6 on my seeds, −11 on the builder's) should be in the same rerun.
+2. **S2, carried from round 2 FIX 1. Arena 8 found players stay 14-15 points stronger than the labelled bots in
+   Standard and Full War.** The report's reason for deferring (no global recruit table fixes it without moving the
+   other arenas) shows that a global lever is the wrong tool, not that no data fix exists. `recruits.ts` already
+   carries per-arena data (`epicCap`). An Arena 8 entry scoped to the formats that are off (Short is level at −3.7)
+   leaves Arenas 2-7 where they are. Examples: a late-age starter weight, a per-arena level spread leaning to −1,
+   shown truly on VS as "Plan Lv 7.x". Measure it to within ±7 points in Arena 8 Short, Standard and Full. If the
+   orchestrator would rather ship the gap until item 58 phase B, that is a waiver for the orchestrator to write down,
+   not a reason to pass it here.
+3. **S2, carried from round 2 FIX 2.** The dev gallery's found-player VS reads "Plan Lv 1.0" beside "Arena 4"
+   (`fix55-opponents/r2-gallery-vs-player-plan-lv-1-844x390.jpg`): give the `player` fixture
+   (`src/ui/screens/fixtures/matches.ts:54-60`) the levels it plays, or file the one-line request.
+
+### Nits (never blocking)
+
+1. `UtilityController` tells a Commander from a General by looking for a `favorite:` opening
+   (`src/ai/controller.ts:102`). It works today, but a check on the profile's id (`commander:` prefix) says what it
+   means and does not break if a General ever gets a favourite opening.
+2. Round 2's nits 1-3 still apply (Arena 1's "46 lists" are one troop set; `recruits` outside `Content`;
+   `src/app/live/match.ts` outside the file list).
