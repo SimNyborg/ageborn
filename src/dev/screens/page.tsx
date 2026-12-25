@@ -31,6 +31,7 @@ import { shellTabs, TAB_ROOTS } from '@/ui/screens/warPath/shell';
 import type { SaveDoc, ShowcaseHandle, ShowcaseMount } from '@/contracts';
 import { setFortSlotPreview } from '@/ui/screens/model/plan';
 import { CosmeticArtContext, CosmeticPicturesContext } from '@/ui/components/cosmeticArt';
+import { providerDropPortrait } from '@/ui/components/kit';
 import { ShowcaseContext } from '@/ui/components/showcase';
 import { showcaseMount } from '@/render/showcase';
 import { createArtProvider } from '@/visuals';
@@ -470,6 +471,7 @@ export default function ScreensPage() {
       router,
       services,
       portrait: portraits ? art.portrait.bind(art) : null,
+      ...(portraits ? providerDropPortrait(art) : {}),
       ...(logSounds ? { sound: soundLog } : {}),
     };
   }, [variant, state, portraits, epoch]);

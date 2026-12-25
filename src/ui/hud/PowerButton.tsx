@@ -39,7 +39,7 @@ import { perUnitShare, powerCap, reachGlyph, reachLabel, reloadSeconds } from '.
 import type { HudCtx } from './context';
 import { BoltIcon, CoinIcon } from './icons';
 import { ReasonTip } from './Reason';
-import { LONG_PRESS_MS, POWER_CHIME_GAP_MS, POWER_DRAG_PX, powerIntent, powerSlotView, powerTarget, type PowerSlotView } from './model';
+import { LONG_PRESS_MS, POWER_CHIME_GAP_MS, POWER_DRAG_PX, heldByEvents, powerIntent, powerSlotView, powerTarget, type PowerSlotView } from './model';
 import { AIM_IDLE, NO_AIM, aimActive, ghostOf, resolveAim, stepPowerAim, type AimTarget, type PowerAimEffect, type PowerAimEvent, type PowerAimState } from './powerAim';
 import { usePortrait } from './usePortrait';
 
@@ -283,6 +283,8 @@ function PowerSlotButton(p: {
   const [tip, setTip] = useState(false);
   const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const held = useRef(false);
+  /** The press event's own timestamp: tap or hold is read from the events (`heldByEvents`), not the timer alone. */
+  const pressT0 = useRef(0);
   const edgeWas = useRef(false);
   // Latest values for handlers that outlive a render.
   const live = useRef({ c, castable, v, def, otherAiming: false });
@@ -618,6 +620,7 @@ function PowerSlotButton(p: {
           if (c.readOnly || (e.pointerType === 'mouse' && e.button !== 0)) return;
           (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
           held.current = false;
+          pressT0.current = e.timeStamp;
           clearPress();
           pressTimer.current = setTimeout(() => {
             pressTimer.current = null;
@@ -661,6 +664,20 @@ function PowerSlotButton(p: {
           clearPress();
           const s = stRef.current;
           if ((s.s !== 'pressed' && s.s !== 'dragging') || s.id !== e.pointerId) return;
+          // Tap or hold by the events' own times (REVIEW job 10): a quick release that a late frame held back until
+          // after the timer is still a tap (the tip closes again); a long press whose timer has not run yet shows it.
+          if (s.s === 'pressed') {
+            const long = heldByEvents(pressT0.current, e.timeStamp, held.current);
+            if (!long && held.current) {
+              held.current = false;
+              setTip(false);
+            } else if (long && !held.current && !s.wasAiming) {
+              held.current = true;
+              setTip(true);
+              live.current.c.audio?.play('ui_toggle');
+              hapticTier('tick');
+            }
+          }
           if (held.current && s.s === 'pressed') {
             // A long-press showed the tip: the release neither aims nor casts.
             held.current = false;

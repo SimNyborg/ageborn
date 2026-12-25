@@ -18,7 +18,7 @@ import { useMemo } from 'preact/hooks';
 import { CardArt } from './CardTile';
 import { useKit } from './kit';
 import { generalLook, lookKey, resolveLook, wearablesIn } from './avatar/look';
-import { avatarSvg, type AvatarCrop, type AvatarMood, type RenderOptions, type ResolvedLook } from './avatar/render';
+import { avatarLine, avatarSvg, type AvatarCrop, type AvatarMood, type RenderOptions, type ResolvedLook } from './avatar/render';
 import { STARTER_ART } from './avatar/starter';
 import type { PartLibrary } from './avatar/types';
 import { frameStyle } from './avatar/ProfileArt';
@@ -74,7 +74,7 @@ const CACHE_MAX = 400;
 
 /** The SVG markup of a look (memoised per look, crop, detail, mood and motion; ids get a unique prefix). */
 export function avatarMarkup(look: ResolvedLook, o: RenderOptions, lib: PartLibrary = library.value): string {
-  const key = `${lookKey(look)}|${o.crop}|${o.detail}|${o.mood ?? ''}|${o.motion ? 1 : 0}|${o.part ?? ''}|${Object.keys(lib).length}`;
+  const key = `${lookKey(look)}|${o.crop}|${o.detail}|${o.mood ?? ''}|${o.motion ? 1 : 0}|${o.part ?? ''}|${o.line ?? ''}|${Object.keys(lib).length}`;
   let svg = cache.get(key);
   if (svg === undefined) {
     svg = avatarSvg(look, lib, o);
@@ -94,7 +94,9 @@ function useLookSvg(look: ResolvedLook, size: number, o: { crop?: AvatarCrop; mo
   const crop = o.crop ?? (size < 72 ? 'head' : 'bust');
   const detail = o.detail ?? (size < 48 ? 'low' : 'full');
   const motion = !kit.reduceMotion && size >= 72;
-  const svg = avatarMarkup(look, { crop, detail, ...(o.mood ? { mood: o.mood } : {}), ...(o.part ? { part: o.part } : {}), motion }, lib);
+  // the troops' line at this size (T-R4): about 1 px on a chip, 2.5 px on the Profile's bust
+  const line = avatarLine(size, crop);
+  const svg = avatarMarkup(look, { crop, detail, ...(o.mood ? { mood: o.mood } : {}), ...(o.part ? { part: o.part } : {}), motion, line }, lib);
   // Each instance blinks on its own beat, so a row of Generals never blinks in unison.
   const delay = `${-((fnv1a32(lookKey(look)) + id * 997) % 4600) / 1000}s`;
   return { html: svg.replace(/§/g, `av${id}-`), delay };
