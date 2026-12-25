@@ -1,8 +1,52 @@
 # Cloud builder MOTION-LIB: report (owner item 57)
 
 Branch `motion-lib`, cut from `origin/main-ipy06f`. Batch 0 (the library) is done and judged PASS (rounds 1 and 2).
-Batch 1 is under way, one age per push: Stone went out in push 1, Bronze in push 2; this push carries the Medieval
-age (see "Batch 1: Medieval").
+Batch 1 is under way, one age per push: Stone went out in push 1, Bronze in push 2, Medieval in push 3; this push
+carries the Gunpowder age (see "Batch 1: Gunpowder").
+
+## Batch 1: Gunpowder (push 4 of 8)
+
+Every Gunpowder Common is on v2: idle, hit and death, the C5 beat where the attack's family fits, a `ready` loop for
+the melee troops. Walks are unchanged (no C8 case in Gunpowder). As noted in push 2, Fusilier, Voltigeurs and
+Blunderbuss shared one idle line for line, and Cuirassier and Dragoon shared idle and hit; each now has its own.
+The Highlander (ebony) is rendered once, with the warm eye white.
+
+| Troop | Idle (C4) | Hit (C3) | Death | Attack (C5) | Ready (C6) |
+|---|---|---|---|---|---|
+| Corsair | small: flips a coin off his hook and catches it | light: the tricorne lifts | `d1.stagger`: two stumbling steps back, the cutlass windmilling, flat on his back | A, B, C on `club` | en garde, cutlass at the foe's eyes |
+| Fusilier | small: port arms, checks the pan, taps the butt | light: the shako lifts | `d1.timber`: rigid as on parade, flat on his face, the musket under him; the shako rolls | unchanged (own volley timing) | ranged: none |
+| Voltigeurs | small: crouched, glances back along the line, blows on the pan | light: the plume flops | `d1.back`: thrown back onto his back, the shako flips off behind | unchanged | ranged: none |
+| Blunderbuss | small: sniffs, rocks on his heels, pats the bell | light | `d3.slump`: sits down hard, the gun across his lap, keels over; the hat rolls off | unchanged | ranged: none |
+| Powder Monkey | small: bobs on his toes, peeks into the cask | light: the cap flops | `d1.trip`: trips over his own feet, dives onto his front; the cask flies on | A, B on `club`, C on `thrust` | crouched over the cask, scoop cocked |
+| Grenadier | small: blows on the match cord, a wisp of smoke | light: the mitre cap lifts | `d1.crumple`: knees, then onto his front; the cap tips off ahead | unchanged (throw) | ranged: none |
+| Highlander (ebony) | small: raps the blade on the targe rim | light: the bonnet lifts | `d1.kneel`: onto his knees, sways back, folds forward | A, B on `club`, C on `thrust` | behind the raised targe, broadsword cocked |
+| Cuirassier | large: tail swish, then the horse paws and snorts | heavy beast | `heavy.m` unhorsed: the horse rears, he is thrown off the back in one low arc, the horse flops down | unchanged (charge) | mounted: none |
+| Dragoon | large: the horse shakes its head, he pats its neck | heavy beast | `heavy.m` foundered: the horse drops to its knees and settles on its belly, he slumps over its neck | unchanged | mounted: none |
+
+No two Gunpowder troops share a death (`gunpowder_death_board.jpg`). The two horsemen both use the `heavy.m` table
+but read differently: one rider is thrown clear, the other stays in the saddle as the horse goes down.
+
+Fixes the look gate asked for on the way (all overlays aside, these are sheet pixels):
+- Fusilier 1.030, then 1.025: the shako rolled far ahead, and the musket at port arms stuck out ahead as he tipped.
+  The shako now tumbles off near him, the musket is held upright as he stiffens and lies under him once he is down:
+  1.008 (Toy Soldier skin 1.015).
+- Blunderbuss 1.034: the gun pointed ahead while he lay; it now lies across his chest, and the hat tumbles off low
+  behind him: 1.009.
+- Cuirassier 1.044, 1.021, 1.021: the rider was thrown far behind and high with the sabre trailing. He is now thrown
+  in a lower, shorter arc and the sabre ends down by his side: 1.015 (Parade skin 1.015).
+
+Checks for this push: look check on all nine troops and their skins, failures none (hdSheetPxVsRef: Corsair 1.018
+and skin 1.018, Fusilier 1.008, Toy Soldier 1.015, Voltigeurs 0.995, Blunderbuss 1.009, Powder Monkey 1.006,
+Grenadier 0.895 and skin 0.900, Highlander 0.977, Cuirassier 1.015, Parade Cuirassier 1.015, Dragoon 0.944),
+`anchors_only.py --check-only` 9 of 9, `gen_unit_manifest.mjs`, `unitSheetPixels.gen.ts` regenerated,
+`check_timing.mjs` ("timing unchanged against HEAD (168 units) ... 442 clips follow the v2 timing tables"),
+`npx vitest run tests/integrity src/visuals` (4,143 pass, 3 fail: the stale Footman strip literals, see push 3),
+`npm run typecheck`, `pack_portrait_previews.py --check`. Signature sheets restored from HEAD (the Voltigeurs'
+`sig2` extras included); every attack keeps its `durationMs` and `impactAt`.
+
+Evidence: `gunpowder_death_board.jpg`, `gunpowder_battle_phone.jpg` (scenario `ml_b1_gunpowder_phone`, HEAD above,
+batch 1 below; the desktop run was looked at, not committed). No card stage this push: the dev card list has no
+Gunpowder card.
 
 ## Batch 1: Medieval (push 3 of 8)
 
