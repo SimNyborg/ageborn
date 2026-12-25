@@ -385,8 +385,8 @@
         "ranked": "Ranked"
       },
       "lastRow": "No clock · Siege rises every {every} min from {from} · Crumble from {crumble}",
-      "ropeTitle": "Push or crumble",
-      "ropeRow": "Siege from {from}: the side fighting in its own half crumbles"
+      "ropeTitle": "Push past the middle.",
+      "ropeRow": "From {from}, a base whose army fights in its own half crumbles."
     },
     "pause": {
       "title": "Paused",
