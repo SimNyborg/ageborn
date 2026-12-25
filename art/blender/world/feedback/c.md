@@ -135,3 +135,7 @@ Nits (fold in, no re-review):
 Nits (fold in, no re-review):
 - One or two of the hazed back towers behind the right-hand karst are still pale cylinders with flat tops (visible on desktop and at the right edge at phone M), so they read as glass tubes in the mist. Give them the far towers' tiered, uneven summits, or drop them into the cloud.
 - The rain tree's umbrella is made of smooth, rounded lens masses of one size. Break the top edge and vary the masses so it reads as foliage rather than a stack of cushions.
+
+## cosmic.ringed_giant round 3: PASS
+Nit (fold in, no re-review):
+- At desktop 2x the rings' lower inner edge, right of the ball, shows a short row of small saw-teeth. Smooth that edge if you touch the scene again.
