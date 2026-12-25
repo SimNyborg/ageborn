@@ -10,8 +10,8 @@
  *   npx tsx tools/sim-cli.ts rating    [--mode smoke|full] [--matches N] [--pairs N] [--levels 3,5,8] [--offsets 0,1,2]
  *                                      [--pair-tiers 0,...,10] [--level-points N] [--players N] [--battles N] [--workers N] [--no-gate]
  *   npx tsx tools/sim-cli.ts skill     [--mode smoke|full] [--rows SK1,SK3] [--matches N] [--detect N] [--robin N] [--formats short,standard]
- *                                      [--level 7] [--floor-level 1] [--ai-rules a,b] [--levers a,b] [--seed 58001] [--patch f.json] [--signatures n]
- *   npx tsx tools/sim-cli.ts punish    [--mode smoke|full] [--parts trace,floor,stand,ab] [--ai-rules floor] [--trace N] [--matches N] [--ab N]
+ *                                      [--level 7] [--floor-level 1] [--floor-level2 2] [--floor phase-in|whole|live] [--ai-rules a,b] [--levers a,b] [--seed 58001] [--patch f.json] [--signatures n]
+ *   npx tsx tools/sim-cli.ts punish    [--mode smoke|full] [--parts trace,floor,stand,ab,step4a] [--ai-rules floor] [--trace N] [--matches N] [--ab N]
  *   npx tsx tools/sim-cli.ts forts     [--mode smoke|full] [--rows placebo,mirror,...] [--kinds wall,camp] [--formats short,standard]
  *                                      [--matches N] [--matches-full N] [--card-matches N] [--tier 7] [--level 7] [--seed 5001] [--raw f.json] [--patch file.json]
  *   npx tsx tools/sim-cli.ts economy   [--days 365] [--seed 1] [--seeds 30] [--matches-per-day 7] [--formats mixed|short,full,...] [--plan-days 548] [--no-gate]
@@ -44,16 +44,17 @@ import { csvSections, runCsv } from './csv';
 import { dropsDefaults, dropsSections, runDrops } from './drops';
 import { economyDefaults, economySections, MIXED_FORMATS, runEconomy } from './economy';
 import { exploitDefaults, exploitSections, runExploits } from './exploits';
-import { FORT_KINDS, FORT_ROW_GROUPS, fortsDefaults, fortsSections, runForts, type FortRowGroup } from './forts';
+import { FORT_KINDS, FORT_ROW_GROUPS, fortKindsFor, fortsDefaults, fortsSections, runForts, type FortRowGroup } from './forts';
 import { lbsDefaults, lbsSections, runLbs } from './lbs';
 import { runStrength, strengthDefaults, strengthSections } from './strength';
 import { ratingDefaults, ratingSections, runRating } from './rating';
 import { punishDefaults, PUNISH_PARTS, punishSections, runPunish, type PunishPart } from './punish';
-import { runSkill, SKILL_ROWS, skillDefaults, skillSections, type SkillRow } from './skill';
+import { FLOOR_MODES, runSkill, SKILL_ROWS, skillDefaults, skillSections, type FloorMode, type SkillRow } from './skill';
 import { bool, int, list, parseArgs, str, type Args } from './lib/args';
 import { HeadlessMatch } from './lib/driver';
+import { isMintRun, mintReportDir, mintTitle, setMint } from './lib/mint';
 import { PATCH_ENV, patchedGameContent } from './lib/patch';
-import { dropParams, dropReportDir, dropTitle, isDropRun, parseDrop, referenceContent, referenceDrop, setSignatureDrop, signatureDrop } from './lib/signatures';
+import { dropParams, dropReportDir, dropTitle, isDropRun, merge15Run, parseDrop, referenceContent, referenceDrop, setMerge15, setSignatureDrop, signatureDrop } from './lib/signatures';
 import { BALANCED_GENERAL, matchTickCap, seatLabel, type SeatSpec } from './lib/jobs';
 import { MatchTally } from './lib/metrics';
 import { leadOn, leadPart, setLead } from './lib/lead';
@@ -66,6 +67,7 @@ import { exitCode, fmtClock, printChecks, REPORTS_DIR, writeReport, type Report 
 import { replaySections, runReplayVerify } from './replayVerify';
 import { ablationDefaults, ablationSections, runAblation } from './signatures/ablation';
 import { benchSections, runBench } from './signatures/bench';
+import { mintBenchSections, runMintBench } from './mint/bench';
 import { defaultDuels, duelsSections, runDuels } from './signatures/duels';
 import { baselineProbes, changedCards } from './signatures/cards';
 import { formationsDefaults, formationsSections, runFormations } from './signatures/formations';
@@ -102,19 +104,21 @@ Commands:
                   the trigger rows (SK4b, SK6b) never do
                   --mode smoke|full --rows SK1,SK2,... (a subset) --matches N (per guard row; 40 smoke, 200 full)
                   --detect N (per row that must detect 3-5 points; 40 smoke, 800 full) --robin N (per SK2 pair; 4, 40)
-                  --formats short,standard (SK3, SK5, SK8, SK10; full: both) --level 7 --floor-level 1 (SK9, SK9b)
+                  --formats short,standard (SK3, SK5, SK8, SK10; full: both) --level 7
+                  --floor-level 1 --floor-level2 2 (SK9, SK9b: Arenas 1 and 2) --floor phase-in|whole|live (the floor
+                  rows' bots: Home defence in Arena 1, the counter floor too from Arena 2, the default)
                   --ai-rules floor,last-stand,... (src/ai/rules.ts experiment switches, every bot seat) --levers age_window
                   (SK3's levers to run) --seed 58001
   punish          item 58 change 3 (opponents that punish): the Arena 1 Home-power trace, the floor's guards, Last Stand
                   play and the tier A/B, the AI experiment rules of src/ai/rules.ts beside the live AI
-                  --parts trace,floor,stand,ab --ai-rules floor (the rules-on arm; default floor) --floor-ablation (each
+                  --parts trace,floor,stand,ab,step4a --ai-rules floor (the rules-on arm; default floor) --floor-ablation (each
                   floor rule alone in the floor guards) --trace N (per trace
                   cell; 20 smoke, 100 full) --matches N (per guard cell; 40, 200) --ab N (per A/B cell; 40, 800)
                   --level 7 --floor-level 1 --format short --seed 58301
   forts           fort gates (A16.14.9) with paired seeds: placebo, fort-AI and forced mirrors, fort AI value,
                   fort_spam, turret/home turtles and flag_ball + towers, camp_hold_mirror, runner_camp and the
                   per-card rows (each fort vs its age's wall in every one-age window)
-                  --mode smoke|full --rows ${FORT_ROW_GROUPS.join(',')} --kinds ${FORT_KINDS.join(',')}
+                  --mode smoke|full --rows ${FORT_ROW_GROUPS.join(',')} --kinds ${FORT_KINDS.join(',')}[,mint with --mint]
                   --formats short,standard --matches N --matches-full N --card-matches N --tier 7 --level 7 --seed 5001 --raw f.json
                   --card-ages stone,bronze (the card rows' one-age windows; default every age)
   strength        AI tiers vs human-like scripted strategies, and adjacent tiers head to head
@@ -157,6 +161,8 @@ Commands:
                   --signatures n (required) --mode smoke|full --tiers 2,3,4 --regions stone,bronze --short-seeds N
                   --level-seeds N --mirror N --formats short,standard --level 7 --seed 1
                   --wp-regions bronze,medieval --wp-levels 3 --wp-seeds N (the War Path win-rate rows)
+  mintbench       B3 with Mints (queue item 42): the worst-case Full War with both sides keeping a Mint up, ≤ 850 ms
+                  --mint [--runs 5] [--rounds 3] [--seed 1]
   bench           G9's headless worst-case Full War, live against drop content, and with the Legion (a
                   measurement: run it through S/bin/quiet.sh); each battle in its own worker thread
                   --signatures n (required) --runs N (per round, 3) --rounds N (3, the order rotated) --seed 1
@@ -190,30 +196,33 @@ Common flags: --out <dir> (default reports/), --no-gate (exit 0 even when a targ
 both sides and the bots lead, queue item 28's prototype; the reports say so), --patch file.json (balance, exploits: a JSON content override deep-merged
 over the compiled content, for data-only experiments), --signatures n (balance, exploits, strength, forts, lbs,
 match: play signature drop n's content, DESIGN A18.17.13; workers inherit it through AGEBORN_SIGNATURES; the
-reports name the drop and content hash and go to reports/sig<n>/ unless --out). Unknown flags are refused.`;
+reports name the drop and content hash and go to reports/sig<n>/ unless --out), --mint (the same commands: play
+the Mint content, queue item 42, on top of the drop; workers inherit it through AGEBORN_MINT; forts then also
+measures the mint kind; the reports name the Mint and go to <dir>/mint/ unless --out). Unknown flags are refused.`;
 
 /** Flags every command takes. */
-const COMMON_FLAGS = ['out', 'gate', 'workers'];
+const COMMON_FLAGS = ['out', 'gate', 'workers', 'merge15'];
 
 /** The flags of each command; anything else is a typo and must not silently start a default run. */
 export const COMMAND_FLAGS: Record<string, readonly string[]> = {
-  balance: ['mode', 'matches', 'mirror', 'cards', 'card-format', 'formats', 'tier', 'level', 'seed', 'bound', 'scenarios', 'patch', 'deck', 'signatures', 'live-rows', 'variant', 'lead', 'today-self'],
-  exploits: ['mode', 'matches', 'proxies', 'formats', 'tier', 'level', 'seed', 'a18', 'power-rows', 'lane', 'lane-matches', 'patch', 'signatures', 'variant', 'lead'],
-  strength: ['mode', 'matches', 'pairs', 'tiers', 'proxies', 'formats', 'general', 'level', 'seed', 'patch', 'signatures', 'lead'],
-  skill: ['mode', 'rows', 'matches', 'detect', 'robin', 'formats', 'level', 'floor-level', 'ai-rules', 'levers', 'seed', 'patch', 'signatures'],
+  balance: ['mode', 'matches', 'mirror', 'cards', 'card-format', 'formats', 'tier', 'level', 'seed', 'bound', 'scenarios', 'patch', 'deck', 'signatures', 'live-rows', 'variant', 'lead', 'today-self', 'mint'],
+  exploits: ['mode', 'matches', 'proxies', 'formats', 'tier', 'level', 'seed', 'a18', 'power-rows', 'lane', 'lane-matches', 'patch', 'signatures', 'variant', 'lead', 'mint'],
+  strength: ['mode', 'matches', 'pairs', 'tiers', 'proxies', 'formats', 'general', 'level', 'seed', 'patch', 'signatures', 'lead', 'mint'],
+  skill: ['mode', 'rows', 'matches', 'detect', 'robin', 'formats', 'level', 'floor-level', 'floor-level2', 'floor', 'ai-rules', 'levers', 'seed', 'patch', 'signatures'],
   punish: ['mode', 'parts', 'ai-rules', 'floor-ablation', 'trace', 'matches', 'ab', 'level', 'floor-level', 'format', 'seed', 'patch', 'signatures'],
   rating: ['mode', 'matches', 'pairs', 'levels', 'offsets', 'formats', 'tier', 'general', 'pair-tiers', 'pair-level', 'level-points', 'players', 'battles', 'strength', 'seed'],
-  forts: ['mode', 'rows', 'kinds', 'formats', 'matches', 'matches-full', 'card-matches', 'card-ages', 'tier', 'level', 'seed', 'raw', 'patch', 'signatures'],
+  forts: ['mode', 'rows', 'kinds', 'formats', 'matches', 'matches-full', 'card-matches', 'card-ages', 'tier', 'level', 'seed', 'raw', 'patch', 'signatures', 'mint'],
   economy: ['days', 'seed', 'seeds', 'matches-per-day', 'formats', 'plan-days'],
   drops: ['mode', 'openings', 'streams', 'seed'],
   'replay-verify': [],
   csv: ['dir', 'raw', 'dry-run'],
-  lbs: ['mode', 'mirror', 'matches', 'proxies', 'format', 'tier', 'level', 'seed', 'patch', 'signatures', 'lead'],
-  match: ['format', 'seed', 'level', 'p0', 'p1', 'replay', 'signatures', 'lead'],
+  lbs: ['mode', 'mirror', 'matches', 'proxies', 'format', 'tier', 'level', 'seed', 'patch', 'signatures', 'lead', 'mint'],
+  match: ['format', 'seed', 'level', 'p0', 'p1', 'replay', 'signatures', 'lead', 'mint'],
   gates: ['signatures', 'scenarios', 'seeds', 'from', 'patch'],
   formations: ['signatures', 'mode', 'pairs', 'formations', 'ages', 'tier', 'level', 'seed', 'breakers', 'breaker-seeds', 'forced', 'patch'],
   sigrows: ['signatures', 'mode', 'tiers', 'regions', 'short-seeds', 'level-seeds', 'mirror', 'formats', 'wp-regions', 'wp-levels', 'wp-seeds', 'level', 'seed', 'patch'],
   bench: ['signatures', 'runs', 'rounds', 'seed', 'in-process'],
+  mintbench: ['runs', 'rounds', 'seed', 'mint'],
   duels: ['signatures', 'pairs', 'patch'],
   ablation: ['signatures', 'proxy', 'format', 'matches', 'tier', 'level', 'seed'],
   kinds: ['signatures', 'ages', 'seeds', 'patch'],
@@ -224,7 +233,8 @@ export const COMMAND_FLAGS: Record<string, readonly string[]> = {
 /** `--formats short,full`: validated format ids, or the default. */
 function formatList(v: string[], fallback: FormatId[]): FormatId[] {
   if (v.length === 0) return fallback;
-  for (const f of v) if (!Object.hasOwn(content.formats, f)) throw new Error(`unknown format "${f}" (${Object.keys(content.formats).join(', ')})`);
+  const formats = patchedGameContent().formats;
+  for (const f of v) if (!Object.hasOwn(formats, f)) throw new Error(`unknown format "${f}" (${Object.keys(formats).join(', ')})`);
   return v as FormatId[];
 }
 
@@ -233,6 +243,12 @@ function checkFlags(command: string, a: Args): void {
   if (!allowed) return;
   const unknown = Object.keys(a.flags).filter((f) => !allowed.includes(f) && !COMMON_FLAGS.includes(f));
   if (unknown.length > 0) throw new Error(`${command}: unknown flag ${unknown.map((f) => `--${f}`).join(', ')} (known: ${[...allowed, ...COMMON_FLAGS].map((f) => `--${f}`).join(' ')})`);
+}
+
+/** `--floor` (skill): the floor the floor rows' bots play. */
+function floorMode(m: string): FloorMode {
+  if (!(FLOOR_MODES as readonly string[]).includes(m)) throw new Error(`--floor must be one of ${FLOOR_MODES.join(', ')}, got "${m}"`);
+  return m as FloorMode;
 }
 
 function mode(a: Args): BalanceMode {
@@ -259,7 +275,7 @@ function variantFlag(a: Args): string | undefined {
 
 /** The reports folder: `--out`, else `reports/` (a signature drop run: `reports/sig<n>/`). */
 function outDir(a: Args): string {
-  return str(a, 'out', dropReportDir(REPORTS_DIR, signatureDrop()));
+  return str(a, 'out', mintReportDir(dropReportDir(REPORTS_DIR, signatureDrop())));
 }
 
 /**
@@ -269,7 +285,9 @@ function outDir(a: Args): string {
 function finish(report: Report, sections: string[], a: Args): number {
   const dropped: Report = isDropRun() ? { ...report, title: dropTitle(report.title), params: { ...report.params, ...dropParams(patchedGameContent()) } } : report;
   // `--lead` (queue item 28's prototype): the report says every match allowed leading
-  const named: Report = leadOn() && dropped.params['lead'] === undefined ? { ...dropped, title: `${dropped.title} (leading on)`, params: { ...dropped.params, lead: true } } : dropped;
+  const led: Report = leadOn() && dropped.params['lead'] === undefined ? { ...dropped, title: `${dropped.title} (leading on)`, params: { ...dropped.params, lead: true } } : dropped;
+  // `--mint` (queue item 42): the report names the Mint content and its hash.
+  const named: Report = isMintRun() ? { ...led, title: mintTitle(led.title), params: { ...led.params, mint: true, contentHash: patchedGameContent().hash } } : led;
   const files = writeReport(named, sections, outDir(a));
   printChecks(named);
   console.log(`report: ${files.md}`);
@@ -344,6 +362,11 @@ export async function main(argv: readonly string[]): Promise<number> {
   if (patch !== '') process.env[PATCH_ENV] = path.resolve(patch);
   // `--signatures <n>`: signature drop n's content (DESIGN A18.17.13); workers inherit it through the environment.
   if (a.flags['signatures'] !== undefined) setSignatureDrop(parseDrop(String(a.flags['signatures'])));
+  // `--merge15`: item 15's merge of the Future and Cosmic ages on top of the drop (`contentFor({ merge15: true })`);
+  // workers inherit it through the environment.
+  if (bool(a, 'merge15', false)) setMerge15(true);
+  // `--mint`: the Mint content (queue item 42, behind LIVE_MINT); workers inherit it through the environment.
+  if (bool(a, 'mint', false)) setMint(true);
   // `--lead` (queue item 28's prototype): every match allows leading; workers inherit it through the environment.
   if (bool(a, 'lead', false)) setLead(true);
   switch (command) {
@@ -481,6 +504,8 @@ export async function main(argv: readonly string[]): Promise<number> {
         formats: formatList(list(a, 'formats'), d.formats),
         level: int(a, 'level', d.level),
         floorLevel: int(a, 'floor-level', d.floorLevel),
+        floorLevel2: int(a, 'floor-level2', d.floorLevel2),
+        floor: floorMode(str(a, 'floor', d.floor)),
         botRules: list(a, 'ai-rules'),
         levers: list(a, 'levers').length > 0 ? list(a, 'levers') : null,
         seed: int(a, 'seed', d.seed),
@@ -517,12 +542,13 @@ export async function main(argv: readonly string[]): Promise<number> {
       const rows = list(a, 'rows');
       for (const r of rows) if (!(FORT_ROW_GROUPS as readonly string[]).includes(r)) throw new Error(`unknown fort row group "${r}" (${FORT_ROW_GROUPS.join(', ')})`);
       const kinds = list(a, 'kinds');
-      for (const k of kinds) if (!(FORT_KINDS as readonly string[]).includes(k)) throw new Error(`unknown fort kind "${k}" (${FORT_KINDS.join(', ')})`);
+      const allowed = fortKindsFor(isMintRun());
+      for (const k of kinds) if (!(allowed as readonly string[]).includes(k)) throw new Error(`unknown fort kind "${k}" (${allowed.join(', ')}${isMintRun() ? '' : '; mint needs --mint'})`);
       const raw = str(a, 'raw', '');
       const report = await runForts({
         ...d,
         groups: rows.length > 0 ? (rows as FortRowGroup[]) : d.groups,
-        kinds: kinds.length > 0 ? (kinds as typeof d.kinds) : d.kinds,
+        kinds: kinds.length > 0 ? (kinds as typeof d.kinds) : allowed,
         formats: formatList(list(a, 'formats'), [...d.formats]),
         matches: int(a, 'matches', d.matches),
         matchesFull: int(a, 'matches-full', d.matchesFull),
@@ -541,7 +567,8 @@ export async function main(argv: readonly string[]): Promise<number> {
       const d = economyDefaults();
       const fm = str(a, 'formats', '');
       const formats = fm === 'mixed' ? MIXED_FORMATS : fm === '' ? d.formats : (fm.split(',').map((x) => x.trim()).filter((x) => x !== '') as FormatId[]);
-      const report = await runEconomy({ ...d, days: int(a, 'days', d.days), seed: int(a, 'seed', d.seed), seeds: int(a, 'seeds', d.seeds), matchesPerDay: int(a, 'matches-per-day', d.matchesPerDay), formats, planDays: int(a, 'plan-days', d.planDays) });
+      // `--merge15` (item 15): the Age Capsule spread over seven ages (5.10) on the merged content
+      const report = await runEconomy({ ...d, days: int(a, 'days', d.days), seed: int(a, 'seed', d.seed), seeds: int(a, 'seeds', d.seeds), matchesPerDay: int(a, 'matches-per-day', d.matchesPerDay), formats, planDays: int(a, 'plan-days', d.planDays) }, ...(merge15Run() ? [patchedGameContent()] : []));
       return finish(report, economySections(report), a);
     }
     case 'drops': {
@@ -644,6 +671,12 @@ export async function main(argv: readonly string[]): Promise<number> {
       if (!isDropRun()) throw new Error('bench needs --signatures n (a signature drop above the live one)');
       const report = await runBench({ runs: int(a, 'runs', 3), rounds: int(a, 'rounds', 3), seed: int(a, 'seed', 1), isolate: !bool(a, 'in-process', false) }, referenceContent(signatureDrop()), patchedGameContent());
       return finish(report, benchSections(report), a);
+    }
+    case 'mintbench': {
+      // Queue item 42 (design 5.5 go/no-go 8): B3 with Mints; a measurement, so nothing else on the machine.
+      if (!isMintRun()) throw new Error('mintbench needs --mint');
+      const report = await runMintBench({ runs: int(a, 'runs', 5), rounds: int(a, 'rounds', 3), seed: int(a, 'seed', 1) });
+      return finish(report, mintBenchSections(report), a);
     }
     case 'ablation': {
       if (!isDropRun()) throw new Error('ablation needs --signatures n (a signature drop above the live one)');

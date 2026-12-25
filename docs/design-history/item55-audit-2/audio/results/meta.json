@@ -1,0 +1,1838 @@
+[
+ {
+  "file": "audio/eleven/eleven.acb063fd.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/eleven/eleven.bc8f6d93.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/eleven/music.menu.223d4296.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/eleven/music.menu.74215c2c.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/music/layer.intensity.bronze.29453e4c.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/music/layer.intensity.bronze.638ec0e0.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/music/layer.intensity.cosmic.5a065b8c.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/music/layer.intensity.cosmic.69ae857f.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/music/layer.intensity.future.5e562960.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/music/layer.intensity.future.7b1210b4.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/music/layer.intensity.gunpowder.3f2d6355.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/music/layer.intensity.gunpowder.a6bef17b.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/music/layer.intensity.industrial.4e94fe12.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/music/layer.intensity.industrial.a2c334de.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/music/layer.intensity.medieval.5ee6a439.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/music/layer.intensity.medieval.a10679ef.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/music/layer.intensity.modern.70a27f8b.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/music/layer.intensity.modern.988d0311.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/music/layer.intensity.stone.135b6a1f.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/music/layer.intensity.stone.17877ee1.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/music/layer.overdrive.c12b44d2.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/music/layer.overdrive.ca6735e8.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/music/layer.siege.695cb3b9.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/music/layer.siege.ab972ec2.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/music/music.bronze.7a06e807.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/music/music.bronze.b5fbcda9.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/music/music.capsule.6be1362f.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/music/music.capsule.bb040c67.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/music/music.cosmic.5fbf7c0c.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/music/music.cosmic.89df058d.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/music/music.future.646b8750.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/music/music.future.a096b02e.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/music/music.gunpowder.0f851b08.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/music/music.gunpowder.c97294a7.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/music/music.industrial.36477ea4.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/music/music.industrial.3efea8ac.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/music/music.medieval.128ef7a3.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/music/music.medieval.7ca8adac.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/music/music.menu.2fe17390.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/music/music.menu.60d5e193.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/music/music.modern.290af388.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/music/music.modern.b0f3db53.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/music/music.stone.12b23faa.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/music/music.stone.5bfd8237.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/music/stinger.defeat.323c355e.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/music/stinger.defeat.5ae50cdd.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/music/stinger.defeat.k2.365e10fb.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/music/stinger.defeat.k2.bd3fcc62.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/music/stinger.defeat.k4.1d3eb2fb.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/music/stinger.defeat.k4.271ecd2e.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/music/stinger.defeat.k5.0a0753c9.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/music/stinger.defeat.k5.dee6fa45.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/music/stinger.defeat.k6.728630fb.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/music/stinger.defeat.k6.7afaf999.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/music/stinger.defeat.k7.592c23f8.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/music/stinger.defeat.k7.b7fd75fa.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/music/stinger.defeat.k8.26799d60.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/music/stinger.defeat.k8.73d05c2a.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/music/stinger.defeat.k9.23aa99ee.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/music/stinger.defeat.k9.5972d6d7.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/music/stinger.victory.1cdbc845.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/music/stinger.victory.4bcffc65.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/music/stinger.victory.k2.24294e49.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/music/stinger.victory.k2.242c2f25.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/music/stinger.victory.k4.43e8d868.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/music/stinger.victory.k4.8c124ed8.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/music/stinger.victory.k5.40525bad.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/music/stinger.victory.k5.9c6692d0.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/music/stinger.victory.k6.3d2ab8c0.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/music/stinger.victory.k6.6ae4a3a4.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/music/stinger.victory.k7.06731f07.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/music/stinger.victory.k7.f28c4561.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/music/stinger.victory.k8.53e2c421.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/music/stinger.victory.k8.d6066cb1.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/music/stinger.victory.k9.243dab5c.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/music/stinger.victory.k9.b6e0f831.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/sfx/battle.9505595e.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/sfx/battle.e915bc99.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/sfx/bronze.07809bb2.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/sfx/bronze.c620a791.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/sfx/capsule.071bd619.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/sfx/capsule.f9ff7eba.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/sfx/cosmic.15c3e017.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/sfx/cosmic.4415733d.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/sfx/currency.4dc840ff.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/sfx/currency.7f73279d.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/sfx/future.5d802444.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/sfx/future.690cc856.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/sfx/gunpowder.b2f24923.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/sfx/gunpowder.d06c4e59.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/sfx/industrial.2881b0b2.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/sfx/industrial.b67221b7.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/sfx/match.344f3240.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/sfx/match.c625e9a3.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/sfx/medieval.2ad20c60.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/sfx/medieval.c5faa6d4.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/sfx/modern.3beebedb.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/sfx/modern.9f8442bc.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/sfx/stone.32e7e80b.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/sfx/stone.9bce7610.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/sfx/ui.40bf754e.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/sfx/ui.d47ded06.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/sfx-rec/signatures.24909ddf.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/sfx-rec/signatures.46b1960d.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/sfx-rec/signatures2.e87590dd.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/sfx-rec/signatures2.ffadc1db.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/avatar.ui.make.998889d8.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/avatar.ui.make.b4b8c71a.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/capsule.tapStarter.26b79d02.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/capsule.tapStarter.8a111db0.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/narrator.firstEvolve.67a1970d.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/narrator.firstEvolve.fdf70f96.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/narrator.firstLegendary.11fb9c6e.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/narrator.firstLegendary.e3554453.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/narrator.firstVictory.4166949e.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/narrator.firstVictory.73952ac4.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.buyMount.7513848e.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.buyMount.9c12fe04.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.crumbling.687be910.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.crumbling.ee39a4ba.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.evolveFirst.1390dfa1.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.evolveFirst.31acb921.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.heaviesStopInfantry.card.antimatter_rifler.name.62f65187.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.heaviesStopInfantry.card.antimatter_rifler.name.aa358294.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.heaviesStopInfantry.card.bazooka_trooper.name.35228077.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.heaviesStopInfantry.card.bazooka_trooper.name.ce0ceba5.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.heaviesStopInfantry.card.belly_bowman.name.167a2ca6.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.heaviesStopInfantry.card.belly_bowman.name.49f36a52.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.heaviesStopInfantry.card.boulder_hurler.name.34509081.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.heaviesStopInfantry.card.boulder_hurler.name.ead1620a.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.heaviesStopInfantry.card.graviton_halberdier.name.35fc36d9.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.heaviesStopInfantry.card.graviton_halberdier.name.deb81fbe.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.heaviesStopInfantry.card.grenadier.name.4dba24d0.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.heaviesStopInfantry.card.grenadier.name.7b0a0707.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.heaviesStopInfantry.card.harpoon_gunner.name.313a26bb.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.heaviesStopInfantry.card.harpoon_gunner.name.a6322e39.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.heaviesStopInfantry.card.phalangite.name.84806a5a.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.heaviesStopInfantry.card.phalangite.name.c641f2d7.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.heaviesStopInfantry.card.pikeman.name.932ba595.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.heaviesStopInfantry.card.pikeman.name.b39c6d5d.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.heaviesStopInfantry.card.plasma_lancer.name.13a703cf.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.heaviesStopInfantry.card.plasma_lancer.name.9738ddae.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.heaviesStopInfantry.card.rail_gunner.name.5e53737f.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.heaviesStopInfantry.card.rail_gunner.name.b9f309ee.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.heaviesStopInfantry.card.spear_hunter.name.30d5178c.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.heaviesStopInfantry.card.spear_hunter.name.b7300e3c.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.heaviesStopInfantry.card.steam_driller.name.5113e0eb.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.heaviesStopInfantry.card.steam_driller.name.94ec21aa.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.heaviesStopInfantry.card.sticky_bomber.name.0a35e2d4.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.heaviesStopInfantry.card.sticky_bomber.name.71564846.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.heaviesStopInfantry.card.wall_gunner.name.375ecd3b.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.heaviesStopInfantry.card.wall_gunner.name.622d551e.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.heaviesStopInfantry.card.warhammer_sergeant.name.7c384205.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.heaviesStopInfantry.card.warhammer_sergeant.name.f7d34581.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.hold.c749cdf6.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.hold.f83cb651.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.modernise.4351dbd4.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.modernise.e67a0f7a.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.powerReady.02b638f8.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.powerReady.53139464.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.trickle.60811f26.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.trickle.c3a4e466.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.turretShredsMelee.e2d6847c.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.hint.turretShredsMelee.e54d8051.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.m1.arrowStorm.6fe8c5c6.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.m1.arrowStorm.ea827e7b.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.m1.buildTurret.1da3d4e7.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.m1.buildTurret.de89c686.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.m1.charge.56596d9c.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.m1.charge.7fc7b8c7.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.m1.evolve.7b27ef0a.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.m1.evolve.ac0a0cdf.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.m1.future.c8b77e57.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.m1.future.ece01f60.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.m1.killsEarnGold.5d215752.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.m1.killsEarnGold.5da4a292.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.m1.pebbler.614b3f8a.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.m1.pebbler.87351fc6.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.m1.sendBonker.4c2c0d83.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.m1.sendBonker.fb4e1c2f.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.m1.spearHunter.1f3fa073.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.m1.spearHunter.46d1f0cb.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.m1.stance.cea9ad61.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.m1.stance.d916e94c.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.m2.lastStand.2204af84.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.m2.lastStand.8aa0910a.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.m2.scroll.70213dc8.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.m2.scroll.9ba9154e.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.m2.secondMount.3a677ca6.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.m2.secondMount.cc8b68b3.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.m2.treasury.2dffe861.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.m2.treasury.3d388023.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.upgrade.done.13216864.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.upgrade.done.20611190.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.upgrade.gain.43c93e49.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.upgrade.gain.b6b7ae1a.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.upgrade.title.34dabadb.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/tutorial.upgrade.title.8de6f55d.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/warPath.ui.unlock.army.6c4b6e37.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/warPath.ui.unlock.army.e7d9c3af.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/warPath.ui.unlock.campaign.acdfa14c.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/warPath.ui.unlock.campaign.fe1a7198.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/warPath.ui.unlock.capsules.e0307b35.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/warPath.ui.unlock.capsules.fa8916af.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/warPath.ui.unlock.customize.11862f9a.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/warPath.ui.unlock.customize.9e856207.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/warPath.ui.unlock.daily.41058c51.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/warPath.ui.unlock.daily.9bd7c499.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/warPath.ui.unlock.ladder.04ede05d.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/warPath.ui.unlock.ladder.3ee7546b.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/warPath.ui.unlock.ladderCampaign.853c2712.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/warPath.ui.unlock.ladderCampaign.c96b74df.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/warPath.ui.unlock.modes.21e6f907.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/warPath.ui.unlock.modes.68c90d71.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ },
+ {
+  "file": "audio/voice/warPath.ui.unlock.progress.48a64d92.ogg",
+  "tags": {
+   "stream.encoder": "Lavc libopus"
+  }
+ },
+ {
+  "file": "audio/voice/warPath.ui.unlock.progress.d20dff3a.m4a",
+  "tags": {
+   "major_brand": "M4A ",
+   "minor_version": "512",
+   "compatible_brands": "M4A isomiso2",
+   "stream.language": "und",
+   "stream.handler_name": "SoundHandler",
+   "stream.vendor_id": "[0][0][0][0]"
+  }
+ }
+]

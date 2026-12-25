@@ -128,10 +128,14 @@ function spec(tier: CapsuleTierDef, randomLegendaries: boolean): RollSpec {
   };
 }
 
-/** Age Unlock contents: the age's Support Rare and its 3 common units (A6.3, A3). */
+/**
+ * Age Unlock contents: the age's Support Rare and its 3 common units (A6.3, A3). Item 15 (merged build, 3.6): an age
+ * listed in `ageUnlock.rares` gives each of those Rares (the merged Future: both halves' Support Rares).
+ */
 function ageUnlockStacks(t: Content, age: AgeId, owned: ReadonlySet<CardId>): CapsuleStack[] {
   const { units } = ageCards(t, age);
-  const rare = units.find((id) => t.units[id]?.group === 'support' && t.units[id]?.rarity === 'rare');
+  const first = units.find((id) => t.units[id]?.group === 'support' && t.units[id]?.rarity === 'rare');
+  const rares = t.capsules.ageUnlock.rares?.[age] ?? (first ? [first] : []);
   // The age's starter Commons (X0: wave Commons are capsule cards, not part of the unlock).
   const commons = units.filter((id) => t.units[id]?.rarity === 'common' && t.units[id]?.starter === true);
   const au = t.capsules.ageUnlock;
@@ -143,7 +147,7 @@ function ageUnlockStacks(t: Content, age: AgeId, owned: ReadonlySet<CardId>): Ca
     foil: 'none',
     dust: 0,
   });
-  return [...commons.map((c) => stack(c, au.commonCopies)), ...(rare ? [stack(rare, au.rareCopies)] : [])];
+  return [...commons.map((c) => stack(c, au.commonCopies)), ...rares.map((r) => stack(r, au.rareCopies))];
 }
 
 /** Grants one capsule at time `now`, rolled immediately. */

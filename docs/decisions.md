@@ -4755,3 +4755,277 @@ off.
 - **The rank moments' sounds are called before they exist** (`rank_up`, `rank_top` for rank 40's Large moment,
   `frame_on`; `RANK_SOUNDS` in `ui/screens/model/ranks.ts`): the audio service drops unknown ids, and `ranks.test.tsx`
   keeps the switch off until all three are in the manifest and the recorded sheet.
+
+
+## Signatures drop 3 (LEAD, M0): the contract pass for drop 3 and the Samurai Age (2026-12-25)
+
+PLAN-3 section 6.1 items 1-3; DESIGN B15.5 lists the contracts. Choices where the design left one:
+- **One contract pass for both** (WP0 bumps once): drop 3's fields, slots, events and observation fields, and the
+  Samurai's list (`item15-samurai-age.md` B15.5). The pending ids are types in `contracts/ids.ts` beside `AgeId`
+  (`GeneralId` itself lives in `src/content/types.ts`; the pending id sits in contracts because only contracts are
+  shared by every layer that will key a table by it).
+- **`WINDOW_XP_8` is not a contract:** contracts are type-only, and it is a content value. It lands with the Samurai's
+  content work in `src/content/raw/economy.ts`, which reads it only after the Samurai's switch.
+- **Event fields follow the events' convention:** the Samurai doc writes `drawCaught { unit, by }`; every unit event
+  names its unit `id`, so the contract is `drawCaught { id, by }`, `drawSheathe { id }`, `drawReady { id }`.
+- **`Observation.units[].ready` is `true` or absent**, like drop 3's `coverOff` and `primed`; `diving.p` is in the
+  observer's frame and unit like the unit's own `p` (milli-lu).
+- **`SignatureFamily` `draw` needs a glyph** (the table is complete by type): the lead drew one in
+  `core/keywordGlyphs.ts` (a sheathed sword, its guard thumbed out so a line of blade shows; distinct from Frenzy's
+  crossed blades) and moved the glyph test's family count to 47. The Samurai's UI track owns it from here and may
+  redraw it.
+- **Hash tags:** drop 3 −81 `coverOffUntil`, −82 `diveReadyTick`, −83 `diveAt`, −84 `diveLockTick`, −85 reserved for
+  SIM-A3's pending delayed impacts, −86 to −89 free by request; the Samurai −91 `draw`, −92 and −93 free.
+- **I15, the interface with item 15** (`docs/requests/sig3-item15-interface.md`, proposed, not yet agreed): overlays in
+  the order drops 1-2, `merge15`, `drop3Modern`, `drop3Future`; `drop3Future` refuses unmerged content (an error, never
+  a silent skip) and `contentFor({ signatures: 3 })` compiles Modern alone until item 15's overlay exists; the cache and
+  counter files keyed by `(drop, merge15)`; item 15 exports `merge15`, `applyMerge15`, `mergedFutureRows` (units only,
+  with the hidden summons and the levy) and a live flag; the merge owns `age` and every rescaled number, drop 3 owns
+  signatures, formations, its kind fields and the two-row tag audit, and writes its number changes as deltas over the
+  merged rows, guarded by a perturbation test; every per-age visual is keyed by item 15's `ArtAge` through a shim.
+- **I15 round 1** (REVIEW-3): the levy `star_recruit` is in `mergedFutureRows` but never written by drop 3; the
+  existing fields drop 3 changes are one table (ratio over the merged base, or set), drop 3's from C3b on, which the
+  patch-only test reads to exempt set rows and check ratios; display names in drop-3 lines are checked by a names test
+  against ids listed beside each line, and item 15 reports renames as it reports id changes.
+
+## Signatures drop 3 (GATES-3): the integrity rules and the gate tools (2026-12-25)
+
+- **G3a, the variant rule read literally:** a family outside Flying repeats in an age only when each of its cards
+  carries a `variant` and the variants differ; a plain card beside a variant card fails. The count (at least 20 per
+  age) counts signatures, a family plus its variant. Flying keeps its exception with or without the field.
+- **G3a, the vanguard test reads the vanguard the sim sends** (`rulesFor(content).vanguard`) and refuses a raider or an
+  overrunner. The sim skips only raiders, so an overrunner at the head of an age's Common Infantry is caught as a
+  content error; widening the sim's skip is the lead's call if a roster ever needs it.
+
+## Signatures drop 3 (CONTENT-3): the Modern overlay, C3a (2026-12-25)
+
+- **The Tankette's Momentum keeps `idleResetMs` 2,000**, not the design's 0: the schema's `pos` refuses 0 and the field
+  is unused by a charger that only charges after a clear run; every drop-1 and drop-2 charger carries 2,000.
+- **No Modern plan swap.** Every General's Modern plan keeps the cards drop 3 reshapes (Kettle's Commando and Tankette,
+  Moss's Sandbag Carrier, Boomsworth's Dive Bomber, Rook's Sticky Bomber); each is still a collectable card, so the
+  drop's `meta` stays empty. A test holds it.
+- **The Conscript follows the Trench Raider's 49 → 48** (17 → 16): a camp's levy is built from the age's Infantry
+  Common at compile time (A16.14.3), so the shovel's change reaches it; `plainLevy` strips the cleave and every other
+  field of both Modern levies stays as drop 2 plays it. The Rifle Levy keeps its slow.
+- **A Flying variant has no chip key of its own** (D3-LEAD ruling 14.1, CONTENT-3 3, replacing round 0's
+  `kw.flying.carpet.name`): Flying keeps its chip and rule, its variant only feeds the count. One helper,
+  `kwChipKeys(signature)` in `raw/signatures/keys.ts`, picks the keys: `kw.<family>.<variant>.name`/`.rule` for a
+  variant outside Flying, the family's keys otherwise. `signatureStringKeys` and the screens both call it.
+- **The shared rules lose their numbers** (`kw.warCry.rule`, `kw.daze.rule`): each card states its own timer, and the
+  drop-1 test that read a range from `kw.warCry.rule` now reads each crier's own line (drops 1 and 2), the one hunk of
+  `signatures.drop1.test.ts` drop 3 changes.
+- **The schema's variant rule matches G3a's integrity rule**: a family outside Flying repeats only when the first card
+  and every later card each carry a variant and the variants differ.
+
+## MEM follow-up: what CI's WebKit number is made of, and three screens the game kept alive (WP5 render, WP7 UI, WP6 audio, WP12 tests; 2026-12-25)
+
+CI's WebKit (Playwright's WPE build, software GL) reports 2.8-4.2 GB of resident memory for the page's content process
+in memory.spec's long wars, about ten times the 0.35-0.41 GB the game counts (`__agebornDev.memory()`). The diagnosis
+(MEM diagnoser, local Chromium runs R1-R6 and llvmpipe replays) and the fixes (memfix2):
+- **Where CI's number comes from.** About 75-80% is the WPE web process's own memory: a large per-page base plus a
+  warm-up that levels off and is not handed back (a page that shows only Home already holds about 2 GB; W0 found 2.2 to
+  4.4 GB on 2026-11-01, unchanged by every game change since). What is inside it could not be measured without a WebKit
+  build; candidates are glibc arenas across WebKit's many threads, Skia's per-thread caches on llvmpipe and the JSC
+  heap. About 10% is software GL: the antialiased drawing buffer at 1280 x 720 x DPR 2 (4x MSAA colour and
+  depth-stencil, the resolve texture and two display buffers: 155 MB), Mesa and LLVM start-up (22 MB), and texture
+  storage that llvmpipe and glibc keep after a free (0.02-0.14 GB over a war). The rest is real game memory: the
+  counted images (0.35 GB), the JS and DOM the game drives (0.10-0.23 GB in Chromium), and, once a tap unlocks audio,
+  decoded audio (0.10-0.16 GB). Not a leak: in both engines growth levels off and the late war is flat or falling.
+- **iPhone estimate** (not measured on a device): about 0.75-1.0 GB for a long war, 1.1-1.4 GB after Customize (an
+  estimate made before these fixes; what they save there is not measured), against a reported soft limit of about
+  1.5 GB for an iPhone's WebContent process. CI's 7% of lost WebKit wars happen at ordinary sizes and are not
+  memory-size kills.
+- **How GL storage was measured.** R1's texture allocate and free trace (Chromium with WebKit's plan forced, the same
+  932 MB uploaded as CI's WebKit) replayed through llvmpipe on the Mesa 25.2.8 and glibc 2.39 that CI installs: the
+  whole GL stack is about 0.35 GB at the start and 0.5 GB at the peak. Pixi's batch shader variants on llvmpipe cost
+  about 0.07 MB each (300 new variants: +20 MB), so they are not a cause either.
+- **Three screens the game kept alive** (heap snapshot at a war's start after Customize: shortest paths from 1,000
+  sampled detached nodes). (1) Pixi's event pool, 407 of the paths: every Pixi app listens to `pointermove` on the
+  whole document, copies the DOM event's `srcElement` onto its pooled events and keeps it after the dispatch, so the
+  last element under the pointer kept its screen. The entry of 2026-12-24 named `nativeEvent`; clearing that and the
+  target alone freed nothing (R3), `srcElement` is the field that holds it. `render/pixiEvents.ts`
+  (`keepEventsClean`) wraps each renderer's event boundary: a freed event drops its DOM event, element and display
+  objects, and the root pointer and wheel events drop theirs after each dispatch. The game canvas, the menus' shared
+  app (Home's island, the Customize diorama) and the card showcase call it. The game takes no input through Pixi's
+  events and Pixi sets each field again when it hands an event out, so nothing behaves differently. (2) `menuStages`'
+  dev handle `lastHome`, 348 paths: it kept the last Home island and through its host the Home screen; it is null once
+  that island is destroyed (`HomeStageDeps.onDestroy`). (3) Customize's slot glyphs, 210 paths: `SLOT_GLYPH` held JSX
+  built at module scope, and Preact writes the DOM it renders into the vnode, so the first General panel stayed alive;
+  the glyphs are functions now (the same SVG, checked against the old markup). A test scans every .tsx under src for
+  JSX at module scope until a lint rule does (docs/requests/wp0-module-scope-jsx.md). Playwright's own marked element
+  (42 paths) is a harness artifact: in memory.spec, `warPeak`'s first expect marks the battle screen, so reviewTwo's
+  taps stay.
+- **Measured** (Chromium, production builds of f98577d before and after, DPR 2, 1280 x 720, Customize's Bases and
+  Backdrops through every age with trusted mouse taps, then a Standard War to tick 3,200, a forced collection before
+  each sample; one run of each build, then two more of each, alternating). What repeats in every run: at the war's
+  start detached DOM nodes 7,716-7,773 to 124-126, documents 19 to 2, listeners 505-506 to 221-222 and the JS heap
+  53-54 to 50 MB (61 to 57-58 at the war's end); back on the Battle tab after Customize, detached nodes 5,702-5,768 to
+  289-299 and documents 19 to 3. The renderer's private (anonymous) memory is lower in every run as well, by about
+  15-20 MB (393-403 to 376-385 MB at the start, 497-503 to 479-487 at the peak). Resident memory moved within
+  run-to-run noise: the renderer at the start (957-985 MB before, 956-966 after), at the peak (1,130-1,148 and
+  1,121-1,134) and the renderer and GPU processes together at the peak (1,675-1,687 and 1,662-1,676) all overlap, and
+  the renderer's shared memory alone moves by about 20 MB between runs. So the effect on a Safari tab is not measured
+  yet: no WebKit build runs here, and CI's next memory.spec runs (below) and a device check are where it would show.
+  The counted images and the GL work are the same in both builds.
+- **Audio is counted, not changed.** The audio service reports what it holds decoded (`decodedStats`: effect sheets,
+  music and other files, the ZzFX fallback; each buffer once), and the dev memory hook carries it as `audio`, outside
+  `total`, which stays images only, so the 600 MB budget means what it did. Holding less (an age's sheets sooner, mono
+  decodes) can be heard, so it stays with WP6 and the owner (docs/requests/wp6-decoded-audio-memory.md, item 2).
+- **memory.spec shows the content process on every war.** Each [war] probe adds the decoded audio and a breakdown of
+  the content process from /proc/<pid>/smaps (malloc heap, 64 MB-aligned anonymous mappings such as glibc arenas,
+  anonymous mappings of 8 MB and up, other anonymous, shared, file-backed, threads), and each [memory] note gives the
+  content process at the start, at most (with that breakdown) and at the end, and the decoded audio. CI's next runs
+  show where WPE's unattributed 1-2 GB lives.
+- **Not changed, on purpose.** WebKit's unit-sheet budget and the governor's copy changes (R1 uploaded the same volume
+  with either plan; at most 0.14 GB of storage is kept), and antialias and resolution (a pixel change for about 0.1-0.15
+  GB, and only in software GL). Open: a CI-only experiment on a `claude/*` branch with `MALLOC_ARENA_MAX=2`,
+  `MALLOC_MMAP_THRESHOLD_` and `MALLOC_TRIM_THRESHOLD_` (and separately `WEBKIT_SKIA_ENABLE_CPU_RENDERING=1`) in the
+  webkit project's environment, comparing start and peak anonymous memory and the crash rate over about five runs; a
+  check on a real older iPhone (Home, Customize through every age, then a long war with sound on).
+
+## Signatures drop 3 (LEAD): rulings round 1 (2026-12-25)
+
+PLAN-3 14.1 holds the full text. In short:
+- "Judged at the cast" means membership at the cast's start (or at the record's first tick for a cast already
+  running); a source that enters a running zone later does not count.
+- The dead-carrier and underground rules stand as written (no promoted primary); the escort's line with no ground troop
+  out is the own gate plus `escortLu`; a stunned diver hangs, and the landing is always on the locked x.
+- The M0 test's last case no longer checks the dive slots; SIM-B3 and SIM-C3 drop their slot checks when they build.
+- Levies stay derived (the Conscript 17 → 16); Momentum's unused `idleResetMs` is 2,000 in A18.17.18 too.
+- Flying variants use the plain Flying chip and rule; one helper picks the chip keys for content and UI.
+- ART-3 re-files the Modern pose sheets; it merges with C3a in one step.
+- Dive's G6 cut is gated only where the formation reads at least +2 without it, and a run with no lock is invalid.
+- No troop counts as standing in the tick after any displacement.
+- Shared keyword rewordings show in the drop-1 and drop-2 previews by design; live (drop 0) shows none.
+
+## Item 15: the Future and Cosmic merge, phase 1 behind its switch (MERGE15; WP3 content, WP2 sim compile, WP8 meta, WP10 save; 2026-12-25)
+
+- **The save step's number lives in one constant.** `MERGE15_SAVE_VERSION` (19 for now) in `src/save/merge15/step.ts`;
+  v18 (the leaderboard client) is live and the founder reward also plans a step, so the orchestrator assigns the real
+  number at registration. The frozen input is a v18 save (`pre-merge.v18.json`, with a joined board); the result
+  fixture's own `v` is ignored by its test, so renumbering is a one-line change.
+- **The Shuttle Pad's gunner is the Lens Ranger's clone, with its own id.** The variant's levy is cloned from the Fleet's
+  Ranged Common (`levyFrom.card`, a new optional field in `core/forts.ts`) instead of the age's Ranged Common (the
+  City's Long Shot): it fires the Lens Ranger's ion bolt and draws from its sheet (`LEVY_VISUALS`), so a melee
+  cadet never fires plasma from 260 lu. Its id is `ride_along` in the merged build ("Ride-Along": "Space Cadet" is the
+  Long Shot's skin too); live keeps `star_recruit`. Numbers stay the Slinger Camp's rule (35% HP and damage).
+- **The Bolt Buoy keeps the ion bolt.** A tower variant may borrow the look of another card's attack
+  (`towerMods.lookFrom`: projectile and shot sound only), so the merged tower fires `proj.ion` / `shot_ion` while its
+  numbers come from the age's Ranged Common, as every tower's do.
+- **No cut of the Moon plans** (orchestrator's decision on REVIEW-M15 round 1, item 5). Each General has a
+  Fleet-and-Moon Future loadout for the Moon chapter's levels (`MERGE15_MOON_PLANS`, nine plans that start as the
+  Generals' live Cosmic plans), fielded through a new optional `GeneralDef.chapterPlans` (chapter, then age), which the
+  schema checks with every War Plan rule and the War Path opponent reads by the level's chapter.
+- **Cosmic's art plan as data** (3.7): `Cosmetics.freeLooks` lists the free looks an age has beyond its own classic
+  (Basalt Moon and the Star Ark for the merged Future, drawn from the `cosmic` art family), and a War Path chapter may
+  name the free scene its levels show (`WarPathChapter.scene`: Basalt Moon on the Moon). Customize and the battle
+  scene read them at the switch-on.
+- **Moon wearables count the chapter.** A War Path boss or star source may name its chapter
+  (`{ kind: 'warPathBoss', age: 'future', chapter: 'cosmic' }`), so the Astro Helm and the Star Cloak read "Beat the
+  Moon boss on Normal" and "All 3 stars in the Moon chapter" in the merged build.
+- **The merged counter matrix exists for drop 2.** `generated/counters.m15.sig2.json` (12,880 pairs, 5 minutes), written
+  by the new `tools/counters.ts --merge15`; a merged build of a drop without one reads its drop's matrix and the
+  tools' reports say so (the AI reads the matrix, so those bots overrate the ex-Cosmic cards).
+- **The drop-3 field list is data.** `MERGE15_DROP3_FIELDS` with a guard test that no merge tuning writes one;
+  C3b's patch-only test imports it.
+
+
+## Signatures drop 3 (SIM-B3, K3b): the EMP switch and the small kinds (2026-12-25)
+
+PLAN-3 section 6.3, DESIGN A18.17.18. Choices where the design left one (each easy to change; the report lists them
+as questions for the lead):
+- **The switch's events.** `hardlight { on: false, by, untilTick }` each time a pulse moves a trooper's end later (a
+  first switch or an extension); a pulse that would not move it (a second Saboteur in the same tick, a shorter switch
+  inside a longer one) is no switch and emits nothing. `hardlight { on: true }` in the formation pass (step 6) of the
+  first tick ≥ the end, never for a dead trooper.
+- **Off is "not a member"** in the formation pass, exactly as a stunned troop: no shield, no link, no role, no grace
+  (one helper, `shieldDown`, replaces `isStunned` in the pass's three checks).
+- **Order inside a pulse** is per enemy in the pulse's own enemy order: strip, switch, stun.
+- **Primed is timers only** (a stunned card whose cycle is ready stays primed); a card's cycle is the first of its
+  `dive`, `emp` and `timeStop`; a diver also waits for its side's lockout (`diveLockTick` read as the tick the lockout
+  ends, to confirm with SIM-A3). The event is emitted at the end of step 7, after every cycle has fired, so a cycle
+  that comes back and fires on the same tick (a foe still close) emits nothing. The observation reads the list the
+  last pass wrote (`ctx.primedOn`, presentation state, never hashed), so it says exactly what the last event said; a
+  card that dies leaves the list without an event.
+- **The volley row runs along the shooter's side's forward direction** (not shooter-to-aim), is kept on the lane, and
+  a shot at the base lands on the base (no offset).
+- **The splash stagger copies the shot's own knockback** (0 for the Assault Gun) through the built `shovePush`, so a
+  future splash shover with knockback would push its primary no further than the shooter's reach.
+- **A pulse with statuses stuns nobody** whatever its freeze values (the schema requires both 0: CONTENT-3).
+- **Heal tags match any one tag** of the list.
+- **The splash stagger is for splash shots only** (review round 1): `projectiles.ts` shares one case among `splash`,
+  `line` and `gateZone` shots, and A18.17.18 names a splash shot, so `splashStagger` checks the impact's area itself
+  (no second hook).
+- **The inert test pins live digests only** (review round 1): drop-1 and drop-2 content changes often (F2 round 2
+  changed `drop2.ts` after 6159b8b), so those runs keep the structural checks (no K3b event, field, slot or
+  `ctx.primedOn`) and leave byte identity to the goldens and the reviewers' bot-vs-bot comparison. The live digests are
+  re-recorded on the merge base, without K3b, whenever a live number change lands.
+
+## Signatures drop 3 (AI-3): the bots' drop-3 rules behind the switch (2026-12-25)
+
+- **The switch.** Every drop-3 rule (`src/ai/sig3.ts`) checks `CardBook.sig3Active`, true only when a card carries a
+  drop-3 fact (`fuse`, `dive`, `cover.hardlight`, `emp.hardlightOffMs`, `heal.tags`, a `timeStop` mark, `primed`).
+  `deathBlast`, `timeStop` and `overrunSize` are annotations that never switch a card on, since live and drop-2 content
+  already burst, stop time and overrun. Live, drop-1 and drop-2 play is hash-identical to `main-ipy06f` 9c12174.
+- **Tier columns**: `sig3Answers` III+, `sig3Plans` V+, `sig3Timing` VII+. The diver estimate (×1.5 under its point)
+  applies at every tier, like drop 1's charging estimate.
+- **Taps.** The EMP window (V+) and the hold break (VII+) are one Charge tap from Hold that goes back to Hold at its
+  flag once over and the stance gap allows. A tap outranks every other action (it costs no gold and its window is a
+  second or two); if the plain stance read stops wanting Hold, the tap ends and the Charge stays.
+- **The split** (V+) is a gold split: half the gold as a wave, 3 s without trains, the rest within 10 s, once per
+  spending spree.
+- **Pulse marks** are inferred from the own Sky Hermit's glint going out (no mark field in the observation), counted
+  for the mark's time minus one decision interval.
+- **The sweeper read** (the Moon Whale) is limited to Legendary cones in ages with drop-3 facts, so the Lindworm keeps
+  drop 2's play.
+- **The planter and mark weights** act through a power's value only; the strike ranking is unchanged (a question for
+  the lead in `docs/signatures/reports/d3-ai.md`).
+- **AI off** must strip `units[].fuse`, `diving`, `coverOff` and `primed` from the observation and set
+  `sig3Active = false`; `sig = null` already clears the card facts.
+
+## Signatures drop 3 (AI-3): round 1 fixes (2026-12-25)
+
+- **Last Stand above a tap.** While a drop-3 Charge tap is offered or its return is due, Last Stand scores one above it
+  (REVIEW-D3S: Last Stand saves a base, a missed tap costs one window).
+- **A tap always returns.** A running tap goes back to Hold at its flag once over; the plain stance logic decides
+  again after its dwell (this replaced the rule that kept the Charge when the plain read no longer wanted Hold, so the
+  stance block in `brain.ts` keeps its old shape).
+- **The drop-3 bodies live in `src/ai/sig3.ts`** (`sig3Taps`, `commitTap`, `empBallSpot`, `livingFirstOrder`,
+  `sig3PowerWeight`); `brain.ts` has one call per hook.
+## Signatures drop 3 (SIM-A3): the delayed impact, Fuse and Dive (2026-12-25)
+
+PLAN-3 section 6.2, K3a; DESIGN A18.17.18. Choices where the design left one (the questions for the lead are in
+`docs/signatures/reports/d3-sim-a.md`):
+- **One record for both kinds** (`DelayedRt` in `sig3aRules.ts`): plain values only, a pid from the shared id counter,
+  kept in pid order in `SimStateRt.delayed` (absent until the first record), hashed under tag −85 only while one is
+  pending. The arrival is a step-10 event among the shots by pid (tie-break 1): `projectiles.ts` calls `stepDelayed`
+  with each arriving shot's pid, then once after the last, which also moves each charge with its carrier.
+- **The source check reads one tick, the arrival tick:** dead, stunned (a stagger is no stun), or under an enemy
+  harmful power whose telegraph runs on that tick (started on it or earlier, not yet landed) and whose effect can hit
+  the source (air for a diver). The zone is the cast's own: a strike's locked unit, a stampede's run (body overlap),
+  any other power's reach area within its zone (the whole area for a lane-reach power). The source's position is read
+  on the arrival tick (question 1 in the report).
+- **A charge sticks when the swing resolves on a primary that is alive and hittable before the now share lands**, so a
+  now share that kills still leaves its charge, which then blows at the last x with every target secondary.
+- **The blast is a derived attack** (`blastAttack`): the planting attack's damage type and type mods as a non-melee
+  point splash of the fuse's radius, `coverPass` set, no on-hit statuses, drag, pull, shove, focus or second fuse; cap
+  `areaMaxTargets` at the swing. An underground carrier is not hit and everything around it is secondary.
+- **A dive "fires nothing"** by dropping the diver's windups at the lock and holding every attack's next swing until
+  the landing tick; no `combat.ts` hook is needed. No `abilityUsed` event for a dive (its `dive` events tell it).
+- **Standing** is `moved === 0` after a movement step and not the spawn mode (`walk` with `moved` 0 only before a
+  troop's first movement step), alive, ground, no fort, not underground, not leaping, and not landed from a Pounce
+  leap or a Backstep hop in the last movement step (FIX round 1: `stepLeap` sets `moved` 0 on the landing tick).
+- **The escort line** is the side's front-most ground mover's p (forts, air, leaping and burrowed troops are no
+  movers) plus `escortLu`; with none out, the side's gate (p 0) plus `escortLu`. Past the line the escort flies back
+  at its speed; short of it, it flies as before but never past it. A stunned diver hangs where it is, in a dive too.
+- **The dive's impact** is a called strike (`sourceKind 'ability'`, `forts` true, no attack, so no shield stops it),
+  range = its search distance, damage `damage` × 100 × level with the damage buff fixed at the lock.
+
+- **Judged at the cast** (the lead's ruling PLAN-3 14.1.1, replacing the arrival-tick zone test): a delayed record
+  carries `caught`, set when an enemy cast that can hit its source starts (step 1) with the living source in its zone
+  while the record is pending, or when the record is made inside a cast already running with the source in its zone.
+  The trailing `stepDelayed` call marks the casts started that tick; an arriving record checks its own tick's casts
+  first. The arrival reads the mark, and death and stun as before. `caught` is hashed with the record.
+- **Displacement and standing** (ruling 14.1, REVIEW-D3S 2): a knockback, pull or drag (step 13) does not stop a troop
+  from standing at the next search if it stood still through the movement step after it; only displacements inside
+  the movement step (a Pounce or Blink landing, a Backstep hop) wait a further step. Asked the lead (question 8).

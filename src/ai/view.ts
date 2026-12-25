@@ -55,6 +55,15 @@ export interface SeenUnit {
    * surfaces. Reported by the sim only for tunnelers; absent (false) on every other unit.
    */
   burrowed?: boolean;
+  /**
+   * Drop 3 (A18.17.18), public like the tells on the lane and absent on every unit of earlier content: the earliest
+   * charge stuck on this unit (its blast tick and planter id), a diver's locked point (own-frame p, milli-lu; half width
+   * in milli-lu; landing tick), a hardlight wall the EMP switched off, a primed cycle that is ready (the glint).
+   */
+  fuse?: { tick: number; by: number };
+  diving?: { p: number; half: number; impactTick: number };
+  coverOff?: true;
+  primed?: true;
 }
 
 /**
@@ -73,6 +82,8 @@ export interface SeenFort {
   maxHp: number;
   /** Still a scaffold: it does not block, fire or spawn yet. */
   scaffold: boolean;
+  /** A Mint's payouts left (queue item 42; public, the purse pips), absent for other forts. */
+  mintLeft?: number;
 }
 
 /** A trap (always visible to both sides, A16.14.3), `p` in the bot's frame (milli-lu). */
@@ -214,12 +225,16 @@ function seen(book: CardBook, u: Observation['units'][number]): SeenUnit {
     formation: u.formation ?? null,
     testudo: u.testudo ?? null,
     ...(u.burrowed === true ? { burrowed: true } : {}),
+    ...(u.fuse ? { fuse: { tick: u.fuse.tick, by: u.fuse.by } } : {}),
+    ...(u.diving ? { diving: { p: u.diving.p, half: u.diving.halfLu * MILLI, impactTick: u.diving.impactTick } } : {}),
+    ...(u.coverOff === true ? { coverOff: true as const } : {}),
+    ...(u.primed === true ? { primed: true as const } : {}),
   };
 }
 
 function seenFort(book: CardBook, u: Observation['units'][number], kind: Exclude<FortKind, 'trap'>): SeenFort {
   const def = book.forts[u.card];
-  return { id: u.id, card: u.card, kind, def, value: def?.value ?? 0, p: u.p, hp: u.hp, maxHp: u.maxHp, scaffold: u.scaffold === true };
+  return { id: u.id, card: u.card, kind, def, value: def?.value ?? 0, p: u.p, hp: u.hp, maxHp: u.maxHp, scaffold: u.scaffold === true, ...(u.mintLeft !== undefined ? { mintLeft: u.mintLeft } : {}) };
 }
 
 /** A unit a player would call a "trained" soldier: not summoned, not a fort (A16.14.7 camp rule). */

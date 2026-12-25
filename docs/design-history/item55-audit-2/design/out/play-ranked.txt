@@ -1,0 +1,6 @@
+Live run, 2026-12-25, dev server at 844 x 390, Arena 3 profile (play-ranked.mjs, one match, autopilot for the player):
+m0: search+found took 10.3 s
+m0 VS foe: Player FancyPancake 433 Arena 3 Plan Lv 3      (the player's own card read "Plan Lv 1.0")
+m0 at 3:55 of a Short War both bases were at 100% / 99% (item 58 R3, seen live)
+m0 DOM messages: none caught by the watch in 4 minutes (the watch's selectors were too narrow; the persona was judged from code and DESIGN A7.1 instead)
+Screens were kept in the session scratchpad, not committed.

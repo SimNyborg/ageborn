@@ -83,6 +83,11 @@ export interface StageUnit {
    * approach (review A, S1), as the sim will stop it at `rangeLu` plus both half widths from the foe.
    */
   rangeLu?: number;
+  /**
+   * Item 57 C6: its view plays a `ready` loop between swings (the weapon lowered into a guard that meets the foe's
+   * weapon), so its idle frame's held-out weapon needs no room (`guardInLu`). Absent: the idle plays between swings.
+   */
+  guardDown?: boolean;
 }
 
 /** A unit's idle extents (lu from the feet): the frame (held weapons included) and the torso when known. */
@@ -158,6 +163,14 @@ export interface ContactTuning {
    * (its speed falls as 1 - u^(power-1)), so no pair walks into each other and steps back during its wind-up.
    */
   approachPower: number;
+  /**
+   * Item 57 C6, the guard room: between swings a melee unit stands in its idle frame, whose held-out weapon (the frame's
+   * front past its torso) reached through the foe's face at the impact frame's stand-off. The pair is drawn so that
+   * the idle weapon reaches at most this far (lu) into the foe's front surface, as far as the swing still lands
+   * (the window's shallow end); a unit with a `ready` loop (`guardDown`) needs none. Held through the swing too, so
+   * a pair does not step in and out on every blow. 0 (or less) turns it off.
+   */
+  guardInLu: number;
 }
 
 export const CONTACT_DEFAULTS: ContactTuning = {
@@ -181,7 +194,11 @@ export const CONTACT_DEFAULTS: ContactTuning = {
   bulkMax: 2.5,
   headShare: 0.5,
   approachPower: 3,
+  guardInLu: 6,
 };
+
+/** A frame front this far (lu) past the torso is a weapon held out in the guard (less is a fist, a shield rim). */
+const GUARD_HELD_LU = 8;
 
 /** A small unit's collision width (A2.7): the clamps of bigger bodies grow from it (`bulkOf`). */
 const SMALL_SIZE_LU = 24;
@@ -356,6 +373,17 @@ function travelOf(u: StageUnit, c: number, lead = 0): number {
   const lunge = Math.max(0, r.lungeLu);
   const own = r.torsoImpactLu !== undefined && r.torsoFrontLu !== undefined ? Math.max(0, r.torsoImpactLu - r.torsoFrontLu - c * lunge) : lunge * (1 - c);
   return own + lead * lunge;
+}
+
+/**
+ * C6: the separation at which `a`'s idle guard (its frame's front past its torso: a club, a sword held out) reaches
+ * `guardInLu` into `v`'s front surface; 0 when it holds nothing out, plays a ready loop, or the room is off.
+ */
+function guardGap(a: StageUnit, v: StageUnit, t: ContactTuning): number {
+  if (a.guardDown === true || !(t.guardInLu > 0) || !a.body) return 0;
+  const front = bodyOf(a, t).front;
+  if (front - surfaceOf(a, t) < GUARD_HELD_LU) return 0;
+  return front + surfaceOf(v, t) - t.guardInLu;
 }
 
 /** Two duelists whose swings land within a tick of each other: both lunge at once (DIAGNOSIS P3). */
@@ -590,7 +618,8 @@ export function stage(units: readonly StageUnit[], prevRows: ReadonlyMap<number,
     const mirror = mirrored(a, b);
     const wa = window(a, b, t.compMutual, t, mirror ? t.compMutual : undefined);
     const wb = window(b, a, t.compMutual, t, mirror ? t.compMutual : undefined);
-    const body = bodyGap(a, b, t.compMutual, t.compMutual, true, t);
+    // C6: the guards' room, as far as both swings still land
+    const body = Math.max(bodyGap(a, b, t.compMutual, t.compMutual, true, t), Math.min(Math.max(guardGap(a, b, t), guardGap(b, a, t)), wa.hi, wb.hi));
     // B0: tracked heads give the room the heads need; else `mirrorLead` x lunge beyond each torso
     const heads = mirror ? headRoom(a, b, t.compMutual, t.compMutual, t) : null;
     const lead = mirror ? (heads !== null ? Math.max(body, heads) : bodyGap(a, b, t.compMutual, t.compMutual, true, t, t.mirrorLead)) : body;
@@ -628,7 +657,7 @@ export function stage(units: readonly StageUnit[], prevRows: ReadonlyMap<number,
       // separation from the attacker's sim x (its own offset is what we solve for)
       const sep = (vx - a.x) * facing(a.side);
       const w = window(a, v, t.compSingle, t);
-      const body = bodyGap(a, v, t.compSingle, 0, false, t);
+      const body = Math.max(bodyGap(a, v, t.compSingle, 0, false, t), Math.min(guardGap(a, v, t), w.hi));
       let back = 0;
       if (sep < Math.max(w.lo, Math.min(body, w.hi)) || sep > w.hi) back = Math.max(w.ideal, Math.min(body, w.hi)) - sep;
       // a victim that stepped back from its own duel is followed that much further (a second spear on a busy mammoth)
@@ -743,7 +772,7 @@ export function stage(units: readonly StageUnit[], prevRows: ReadonlyMap<number,
       if (sep >= c + p * cap) continue;
       const wa = window(a, b, t.compMutual, t);
       const wb = window(b, a, t.compMutual, t);
-      const body = bodyGap(a, b, t.compMutual, t.compMutual, true, t);
+      const body = Math.max(bodyGap(a, b, t.compMutual, t.compMutual, true, t), Math.min(Math.max(guardGap(a, b, t), guardGap(b, a, t)), wa.hi, wb.hi));
       // inside the contact distance (the sim parks them this tick, often a few lu short of `c`) the duel's own
       // correction at the separation they have, so the duel starts on the stand-off the approach left (no step back)
       const at = Math.min(sep, c);
@@ -766,7 +795,7 @@ export function stage(units: readonly StageUnit[], prevRows: ReadonlyMap<number,
     // the separation at contact against where the foe is drawn (inside `c`: the one it has, as the engaged solve sees it)
     const sc = Math.min(sep, c) + contactOf(bi) * facing(a.side);
     const w = window(a, b, t.compSingle, t);
-    const body = bodyGap(a, b, t.compSingle, 0, false, t);
+    const body = Math.max(bodyGap(a, b, t.compSingle, 0, false, t), Math.min(guardGap(a, b, t), w.hi));
     let backC = 0;
     if (sc < Math.max(w.lo, Math.min(body, w.hi)) || sc > w.hi) backC = Math.max(w.ideal, Math.min(body, w.hi)) - sc;
     const capped = Math.min(backC, t.maxBackLu * bulkOf(a, t));

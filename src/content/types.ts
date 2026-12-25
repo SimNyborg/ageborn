@@ -9,7 +9,7 @@
  * Units: table units everywhere (gold, Amber, Dust, trophies, ms, lu), percentages and odds in bp
  * (10,000 = 100%). Types only; no runtime values.
  */
-import type { CompiledContent, FortKind } from '@/contracts/content';
+import type { BaseFortKind, CompiledContent } from '@/contracts/content';
 import type { Loadout } from '@/contracts/sim';
 import type {
   AgeId,
@@ -230,7 +230,15 @@ export interface CapsuleTables {
   /** Codex Capsule: Silver tier, fixed (A6.4). */
   codexCapsuleTier: CapsuleTier;
   /** Age Unlock Capsule: the age's AA Rare plus 4 copies of each of its 3 common units (A6.3). */
-  ageUnlock: { rareCopies: number; commonCopies: number };
+  ageUnlock: {
+    rareCopies: number;
+    commonCopies: number;
+    /**
+     * Item 15 (merged build, 3.6): an age whose Age Unlock gives several Support Rares (the merged Future: the Repair
+     * Drone and the Beacon Keeper). Absent for an age: the age's first Support Rare, as in live content.
+     */
+    rares?: Partial<Record<AgeId, CardId[]>>;
+  };
   /** Onboarding script, capsules 1-5 (A6.5). */
   script: ScriptedCapsuleDef[];
   /** Wardrobe Crate: 1 skin, no duplicate until all crate skins of that rarity are owned (A6.4). */
@@ -405,6 +413,12 @@ export interface GeneralDef {
    * Ladder matchmaking still applies the A6.8 rarity allowance. Null for Echo.
    */
   warPlan: Partial<Record<AgeId, Loadout>> | null;
+  /**
+   * Item 15's merged build (behind its switch): loadouts that replace War Plan ones on the War Path levels of a
+   * chapter, by chapter id then age (the Moon chapter's levels field each General's Fleet-and-Moon Future loadout,
+   * design 5.1 and 5.4). Absent on every live General.
+   */
+  chapterPlans?: Partial<Record<AgeId, Partial<Record<AgeId, Loadout>>>>;
   /** Fixed card level of this General's Legendaries (The Warden: L9, disclosed on VS; A7.4). */
   legendaryLevel: number | null;
   /** Counter weight multiplier in bp (Rook: ×1.5; A7.4). 10,000 = normal. */
@@ -828,10 +842,13 @@ export type CosmeticSource =
   | { kind: 'arena'; arena: number }
   | { kind: 'codexLevel'; level: number }
   | { kind: 'warPath' }
-  /** Avatar wearables (owner request 2026-10-07): the first clear of an age's War Path boss on Normal or harder. */
-  | { kind: 'warPathBoss'; age: AgeId }
+  /**
+   * Avatar wearables (owner request 2026-10-07): the first clear of an age's War Path boss on Normal or harder. Item
+   * 15's merged build: `chapter` names the chapter of the age's region whose boss (or stars) count (the Moon's).
+   */
+  | { kind: 'warPathBoss'; age: AgeId; chapter?: AgeId }
   /** Avatar wearables: every level of an age's War Path region at 3 stars (its star chest). */
-  | { kind: 'warPathStars'; age: AgeId }
+  | { kind: 'warPathStars'; age: AgeId; chapter?: AgeId }
   /** Avatar wearables: a title is owned (the collection milestones). */
   | { kind: 'title'; title: string }
   /** A top-tier exclusive (the Aeon Collection, A6.4 step 8): from that tier's capsules, craftable after the first one. */
@@ -977,6 +994,26 @@ export interface Cosmetics {
   collections: CosmeticCollections;
   /** The avatar creator's parts (owner request 2026-10-07). */
   avatar: AvatarTables;
+  /** Item 15's merged build (behind its switch): free looks of an age beyond its own classic ones. Absent live. */
+  freeLooks?: FreeLooks;
+}
+
+/**
+ * A free look (owned by everyone, not an item) that an age shows beside its own classic one, drawn from another art
+ * family's classic: item 15 gives the merged Future the Cosmic classic scene (Basalt Moon) and base (the Star Ark,
+ * with its crumble stages, collapse kit and evolve morph), design 3.7.
+ */
+export interface FreeLook {
+  /** The look's id: the scene key `scene.<id>`, the base target `base.<age>@<id>`. */
+  id: string;
+  /** The art family whose classic draws it (`public/art/.../<artAge>/classic`). */
+  artAge: AgeId;
+  nameKey: string;
+}
+
+export interface FreeLooks {
+  scenes: Partial<Record<AgeId, FreeLook[]>>;
+  bases: Partial<Record<AgeId, FreeLook[]>>;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1147,7 +1184,14 @@ export interface AgeRosterShape {
   units: Record<Rarity, number>;
   turrets: { common: number; rare: number; epic: number };
   powers: { home: number; field: number };
-  forts: Record<FortKind, number>;
+  /** Forts per live kind; `mint` only in the Mint content (one per age, queue item 42). */
+  forts: Record<BaseFortKind, number> & { mint?: number };
+  /**
+   * How many A17.13 age kits the age holds (default 1): item 15's merged Future holds two, the Future's and the
+   * Cosmic's, so every "one per age" rule of the kit (starters, the starter wall, the power template, the scenes) counts
+   * twice there. Absent on every live age.
+   */
+  kits?: number;
 }
 
 export type RosterShape = Record<AgeId, AgeRosterShape>;
@@ -1225,6 +1269,21 @@ export interface WarPathRegion {
   levels: string[];
   /** X0: the region's side nodes (`wp.<age>.s1`, `s2`), once its content wave has shipped. */
   sides?: string[];
+  /**
+   * Item 15 (the merge, behind its switch): a region of two chapters, the Future's City and then the Moon (the old
+   * Cosmic levels, which keep their `wp.cosmic.*` ids). Absent on a region of one chapter, as every live region is.
+   */
+  chapters?: WarPathChapter[];
+}
+
+/** One chapter of a War Path region (item 15 5.4): its id (the id prefix of its levels), levels and side nodes. */
+export interface WarPathChapter {
+  /** The id prefix of the chapter's levels (`wp.<id>.l01`): `future` for the City, `cosmic` for the Moon. */
+  id: AgeId;
+  levels: string[];
+  sides?: string[];
+  /** The free scene (`FreeLook.id`) the AI side shows on the chapter's levels (the Moon: Basalt Moon); absent: classic. */
+  scene?: string;
 }
 
 export interface WarPathTables {
@@ -1232,6 +1291,12 @@ export interface WarPathTables {
   levels: Record<string, WarPathLevel>;
   /** Every level id in map order. */
   order: string[];
+  /**
+   * Item 15 (the merge, behind its switch): the War Path cards a chapter other than their age's first grants, by card:
+   * the ex-Cosmic powers and forts that the Moon chapter's levels, side nodes and stars grant (`wp.cosmic.*`). A card
+   * not listed is granted by its age's own levels, as every live card is. Absent in live content.
+   */
+  cardChapter?: Record<CardId, AgeId>;
   /** A18.6.2: the tier offset of each difficulty; Legendary always plays at `legendaryTier`. */
   difficulty: { order: Difficulty[]; tierOffset: Record<Difficulty, number>; legendaryTier: number; default: Difficulty };
   /** ★★★ needs this difficulty or harder (A18.7.4). */
