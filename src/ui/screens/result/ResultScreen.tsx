@@ -67,7 +67,7 @@ import { Avatar, generalLook, resolveLook } from '../../components/Avatar';
 import { FrameSwap, RankBadge } from '../../components/ranks/RankBadge';
 import { badgeForRank } from '../../components/ranks/rankBadgeArt';
 import { FRAME_COLORS } from '../../components/avatar/ProfileArt';
-import { FRAME_ON_DELAY_MS, opensArmy, RANK_SOUNDS, rankById, rankLabel, rankProgress, ranksOn } from '../model/ranks';
+import { FRAME_ON_DELAY_MS, FRAME_SWAP_MS, FRAME_SWAP_REDUCED_MS, opensArmy, RANK_SOUNDS, rankById, rankLabel, rankProgress, ranksOn } from '../model/ranks';
 import { hudTeamColors } from '../../hud/model';
 import { MomentSlot } from './victory/MomentSlot';
 import { lastMove, momentFlags, momentPreview, moveById, pickMove, type VictoryMoveDef } from './victory/moves';
@@ -487,11 +487,18 @@ function RankStage(p: { step: Extract<RewardStep, { kind: 'rank' }>; animate: bo
   useEffect(() => {
     if (r && p.animate) kit.sound?.(top ? RANK_SOUNDS.top : RANK_SOUNDS.up);
   }, []);
-  // The frame's slam sounds when the new frame lands (at once under Reduce motion, where it fades in).
+  // The frame's slam sounds when the new frame lands (at once under Reduce motion, where it fades in); once the swap
+  // has played, the plain framed avatar takes its place again (the swap draws the avatar with a coloured rim under it).
+  const [settled, setSettled] = useState(false);
   useEffect(() => {
     if (wornAt === null) return undefined;
-    const id = setTimeout(() => kit.sound?.(RANK_SOUNDS.frameOn), kit.reduceMotion ? 0 : FRAME_ON_DELAY_MS);
-    return () => clearTimeout(id);
+    setSettled(false);
+    const sound = setTimeout(() => kit.sound?.(RANK_SOUNDS.frameOn), kit.reduceMotion ? 0 : FRAME_ON_DELAY_MS);
+    const settle = setTimeout(() => setSettled(true), kit.reduceMotion ? FRAME_SWAP_REDUCED_MS : FRAME_SWAP_MS);
+    return () => {
+      clearTimeout(sound);
+      clearTimeout(settle);
+    };
   }, [wornAt]);
   if (!r) return null;
   return (
@@ -512,7 +519,7 @@ function RankStage(p: { step: Extract<RewardStep, { kind: 'rank' }>; animate: bo
       {opensArmy(content, r) ? <span class="result-rank__call">{t('ui.rank.calledUp', { army: t(content.ranks.armyKeys[r.army]) })}</span> : <span class="result-rank__line">{t(r.lineKey)}</span>}
       {frame ? (
         <span class="result-rank__frame" data-testid="reward-rank-frame">
-          {wornAt !== null ? (
+          {wornAt !== null && !settled ? (
             <FrameSwap from={wornAt} to={frame.id} size={40} testid="reward-rank-swap">
               <Avatar spec={s.profile.avatar} size={40} crop="head" frameColor={FRAME_COLORS[frame.id] ?? FRAME_COLORS.none!} label={t(frame.nameKey)} />
             </FrameSwap>

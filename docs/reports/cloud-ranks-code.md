@@ -360,6 +360,57 @@ for rank 40, and `frame_on` when the frame lands after Wear it.
 10,090 tests, 2 skipped; sim goldens and SIM_VERSION untouched), `npm run build` clean. Save version: v17. Seen at
 844x390 and 1280x720: Home's found card and the promoted Result.
 
+## The switched-on pass through the real game (orchestrator's GO, 2026-12-25)
+
+The switch was flipped in the working tree only (`ranks.enabled = true`, the nine service frames released), never
+committed: `git checkout` restored both files before the tests and the commit. The game ran from `npm run dev`
+(`?dev=1&game=1`), not the screens gallery, at 844x390 and 1280x720.
+
+**A Ranked win that promotes.** A save past onboarding with 169 counting wins (rank 10, Strategos), wearing the Crest
+frame, pressed Battle: the search found a player, VS, and the match was played to its end by the dev autopilot (the
+real AI at tier V on your side) against the real Ranked opponent, with the dev fast-forward. Four real wins in four
+tries, each time:
+- the Result's **Promoted** step: Man-at-Arms, "Called up: Medieval army", +220 Dust, the Helm frame;
+- with a service frame worn (Crest) the Helm frame went on by itself and the step read "Wearing it" after the swap;
+  with a Codex frame worn (Bark) it stayed on until **Wear it**, which swapped the frame in;
+- the save afterwards: 170 counting wins, the Helm frame owned and marked NEW, worn; Home, Profile (Man-at-Arms, 11 of
+  40, "46 wins to Knight Bachelor", three frames earned), All ranks and Customize › Frame (the Helm tile marked New,
+  cleared after the visit) all agreed.
+
+**VS and Home's found card** with the online opponent the search found: both cards wear badge and frame; the found
+card's 44 px avatar now carries its badge in the corner (below).
+
+**The first load of an existing save** (the v16 and v17 fixtures written to localStorage, then a real boot):
+
+| Save | After the load |
+|---|---|
+| v16 fixture (16 wins, wears Bark) | migrated to v17, 16 counting wins (rank 4, Leader of Fifty); the Tusk frame (rank 2) owned and NEW; Bark kept |
+| v17 fixture (16 counting wins, wears Bark) | the same: Tusk owned and NEW, Bark kept |
+| v16 fixture wearing no frame | the same, and Tusk worn (a profile with no frame gets the highest one once) |
+
+No page errors in any run.
+
+**Fixed after looking:**
+- **REVIEW-3's nit: the found card's badge covered the mouth.** On an avatar where the 16 px badge is more than 30% of
+  the width (the found card's 44 px), `RankSeat` now puts it on the frame's bottom right corner
+  (`badgeInCorner`, class `rk-seat--corner`); 56 px and up keep it at the bottom centre. Its API is unchanged; a test in
+  `rankBadge.test.tsx` covers it.
+- **The frame preview after the swap** had a lighter rim than before it (the swap draws the avatar with its colour rim
+  under the frame). Once the swap has played (1.4 s, or the 450 ms fade under Reduce motion) the plain framed avatar
+  returns; the Result test checks it.
+
+Nothing else needed a fix. The switch-on is one data change, and the release block holds: with the switch flipped
+locally, `ranks.test.tsx` failed on the three missing sounds, as it should.
+
+**Checks before this push:** `npm run typecheck` and `npm run lint` clean with the switch back off, the whole vitest
+suite green (465 files, 10,091 tests, 2 skipped; sim goldens and SIM_VERSION untouched), `npm run build` clean. Save
+version: v17.
+
+Screenshots: `docs/reports/img/ranks-code-real-phone.jpg` (844x390: found card, VS, the Result's promotion, Profile,
+All ranks, Customize › Frame, Profile and Customize after loading the v17 and v16 fixtures),
+`docs/reports/img/ranks-code-real-desktop.jpg` (1280x720: found card, VS, the promotion before and after Wear it,
+Profile, Customize after loading the v16 fixture) and `docs/reports/img/ranks-code-found-corner.png` (the corner badge).
+
 ## What remains before the switch goes on (design 7.1)
 
 Design 7.1's P3 ends with "the frames are released and the switch goes on in one release". The ranks (item 9) need:

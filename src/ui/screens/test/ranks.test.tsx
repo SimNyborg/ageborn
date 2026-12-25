@@ -190,6 +190,10 @@ describe('with the ranks switch on (preview)', () => {
     expect(heard).not.toContain('frame_on');
     flush(() => vi.advanceTimersByTime(model.FRAME_ON_DELAY_MS + 10));
     expect(heard).toContain('frame_on');
+    // once the swap has played, the plain framed avatar is back
+    flush(() => vi.advanceTimersByTime(model.FRAME_SWAP_MS));
+    expect(m.q('[data-testid="reward-rank-swap"]')).toBeNull();
+    expect(m.q('[data-testid="reward-rank-frame"] .ui-avatar')).not.toBeNull();
     m.unmount();
     heard.length = 0;
     const top = preview.ranks.list[preview.ranks.list.length - 1]!;
