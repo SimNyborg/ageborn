@@ -2,7 +2,7 @@ import type { AudioService } from '@/contracts';
 import { describe, expect, it } from 'vitest';
 import { SFX_SAMPLE_RATE } from '../bank';
 import { BATTLE_SFX_TRIM_DB, MIX_TRIM } from '../mixer';
-import { AMBIENCE_CURVE, AMBIENCE_STOP_S, AMBIENCE_TAU_S, AMBIENCE_TRIM_DB, createWebAudioService, stackLimit, WebAudioService, type WebAudioServiceOptions } from '../service';
+import { AMBIENCE_CURVE, AMBIENCE_STOP_S, AMBIENCE_TAU_S, AMBIENCE_TRIM_DB, AMBIENT_EVENT_MAX_S, AMBIENT_EVENT_MIN_S, createWebAudioService, ERA_EVENTS, eraOfCue, nextAmbientEvent, stackLimit, WebAudioService, type WebAudioServiceOptions } from '../service';
 import { balancePan, BURST_MAX, BURST_SOFT, BURST_STEP_DB, BURST_WINDOW_MS, STACK_JITTER_S, STACK_SPREAD } from '../voices';
 import { music as seqMusic } from '../music';
 import { BOOT_GROUPS, SOUND_IDS, sounds, type SoundDef } from '../sounds';
@@ -269,6 +269,45 @@ describe('WebAudioService', () => {
     expect(svc.ambiencePlaying).toBe(true);
     svc.setBattleAmbience(Number.NaN);
     expect(svc.battleAmbience).toBe(0);
+    svc.dispose();
+  });
+
+  it('plays the battle era\'s own bed, cross-fades it when the era changes, and drops in far one-shots (P7)', async () => {
+    const { svc, ctx } = await unlocked();
+    // a Stone battle: the ancient bed (no files here: its ZzFX stand-in)
+    svc.music.setCue('music.stone');
+    svc.setBattleAmbience(0.6);
+    expect(svc.ambienceBed).toBe('ambience_ancient');
+    // the far one-shots: none on the first update, then one of the era's every 3 to 9 s, never the same twice running
+    const played: string[] = [];
+    for (let t = 0; t < 60; t += 0.25) {
+      ctx.advance(0.25);
+      svc.setBattleAmbience(0.6);
+      const last = svc.lastAmbientOneShot;
+      if (last && last !== played.at(-1)) played.push(last);
+    }
+    expect(played.length).toBeGreaterThanOrEqual(60 / AMBIENT_EVENT_MAX_S - 1);
+    expect(played.length).toBeLessThanOrEqual(60 / AMBIENT_EVENT_MIN_S + 1);
+    for (const id of played) expect(ERA_EVENTS.era_ancient).toContain(id);
+    // the battle evolves into the black-powder era: the new bed fades in and the old one fades out, then stops
+    const battle = svc.mixer!.battleInput() as unknown;
+    const beds = (): FakeBufferSource[] => ctx.of(FakeBufferSource).filter((s) => s.loop && ((s.outputs[0] as FakeGain | undefined)?.outputs[0] as unknown) === battle);
+    const before = beds();
+    svc.music.setCue('music.medieval');
+    svc.setBattleAmbience(0.6);
+    expect(svc.ambienceBed).toBe('ambience_powder');
+    expect(beds()).toHaveLength(before.length + 1);
+    const old = before.at(-1)!;
+    expect((old.outputs[0] as FakeGain).gain.events.at(-1)).toMatchObject({ kind: 'target', value: 0 });
+    ctx.advance(AMBIENCE_STOP_S + 0.1);
+    svc.setBattleAmbience(0.6);
+    svc.tick();
+    expect(old.stoppedAt).not.toBeNull();
+    expect(svc.ambiencePlaying).toBe(true);
+    // outside a battle cue the old bed plays and no one-shot comes
+    expect(eraOfCue('music.menu')).toBeNull();
+    expect(eraOfCue('music.cosmic')).toBe('era_future');
+    expect(nextAmbientEvent('era_machine', 'amb_machine_shell', () => 0)).not.toBe('amb_machine_shell');
     svc.dispose();
   });
 

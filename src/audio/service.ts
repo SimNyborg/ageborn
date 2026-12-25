@@ -50,6 +50,7 @@ import {
   SOUND_GROUPS,
   signatureDropOf,
   sounds as defaultSounds,
+  type EraGroup,
   type SoundDef,
   type SoundGroup,
 } from './sounds';
@@ -130,6 +131,48 @@ export const AMBIENCE_ID = 'ambience_battle';
 export const AMBIENCE_TRIM_DB = 1;
 /** The level curve: gain = level ** AMBIENCE_CURVE (linear: half the fight -6 dB, a third -10 dB). */
 export const AMBIENCE_CURVE = 1;
+/**
+ * The era whose ambience a battle cue plays (item 55 audit 2, P7: AA-6): its sheet holds the bed that loops in place of
+ * `ambience_battle` and the far one-shots dropped in now and then. Cues outside a battle have none.
+ */
+const ERA_OF_CUE: Readonly<Record<string, EraGroup>> = {
+  'music.stone': 'era_ancient',
+  'music.bronze': 'era_ancient',
+  'music.medieval': 'era_powder',
+  'music.shogun': 'era_powder',
+  'music.gunpowder': 'era_powder',
+  'music.industrial': 'era_machine',
+  'music.modern': 'era_machine',
+  'music.future': 'era_future',
+  'music.cosmic': 'era_future',
+};
+/** Each era's bed (a seamless loop window in its sheet) and its far one-shots. */
+export const ERA_BED: Readonly<Record<EraGroup, SoundId>> = { era_ancient: 'ambience_ancient', era_powder: 'ambience_powder', era_machine: 'ambience_machine', era_future: 'ambience_future' };
+export const ERA_EVENTS: Readonly<Record<EraGroup, readonly SoundId[]>> = {
+  era_ancient: ['amb_ancient_horn', 'amb_ancient_cry', 'amb_ancient_drums'],
+  era_powder: ['amb_powder_volley', 'amb_powder_cannon', 'amb_powder_fife'],
+  era_machine: ['amb_machine_shell', 'amb_machine_whistle', 'amb_machine_engine'],
+  era_future: ['amb_future_zap', 'amb_future_flyby', 'amb_future_pulse'],
+};
+/** The gap between two far one-shots (s): random between these, so the far battle never runs on a fixed circle. */
+export const AMBIENT_EVENT_MIN_S = 3;
+export const AMBIENT_EVENT_MAX_S = 9;
+/** How far each one-shot pans at most (-1..1). */
+export const AMBIENT_EVENT_PAN = 0.7;
+
+/** The era of a music cue, or null outside a battle cue. */
+export function eraOfCue(cue: MusicCueId | null): EraGroup | null {
+  return cue !== null && Object.hasOwn(ERA_OF_CUE, cue) ? ERA_OF_CUE[cue]! : null;
+}
+
+/**
+ * The next far one-shot: one of the era's three in random order, never the one just played (`random` in [0, 1)).
+ */
+export function nextAmbientEvent(era: EraGroup, last: SoundId | null, random: () => number): SoundId {
+  const pool = ERA_EVENTS[era].filter((id) => id !== last);
+  return pool[Math.min(pool.length - 1, Math.floor(random() * pool.length))]!;
+}
+
 /** Smoothing time constant of the ambience level (s): the 250 ms updates glide, a battle's end fades. */
 export const AMBIENCE_TAU_S = 0.6;
 /** The loop stops after this long at level 0 (s), by then about 40 dB down. */
@@ -141,6 +184,8 @@ interface VoiceHandle {
 }
 
 interface AmbienceVoice {
+  /** The bed it loops (`ambience_battle` or an era's). */
+  id: SoundId;
   src: AudioBufferSourceNode;
   gain: GainNode;
   /** Audio time the level went to 0, or null while it is above 0. */
@@ -157,17 +202,20 @@ export function stackLimit(def: SoundDef): number {
   return Math.min(STACK_MAX, def.maxVoices ?? DEFAULT_MAX_VOICES);
 }
 
-/** Sheets to load for a music cue: the age now playing and the next one (DESIGN B7 lazy loading). */
+/**
+ * Sheets to load for a music cue: the age now playing and the next one (DESIGN B7 lazy loading), and the era
+ * ambience of the age now playing (P7; the next era's loads with the next cue, and the old bed plays until it decodes).
+ */
 const SHEETS_FOR_CUE: Readonly<Record<MusicCueId, readonly string[]>> = {
   // The eight ages in match order (A17.8): each cue fetches its age and the next one.
-  'music.stone': ['stone', 'bronze', 'match'],
-  'music.bronze': ['bronze', 'medieval', 'match'],
-  'music.medieval': ['medieval', 'gunpowder', 'match'],
-  'music.gunpowder': ['gunpowder', 'industrial', 'match'],
-  'music.industrial': ['industrial', 'modern', 'match'],
-  'music.modern': ['modern', 'future', 'match'],
-  'music.future': ['future', 'cosmic', 'match'],
-  'music.cosmic': ['cosmic', 'match'],
+  'music.stone': ['stone', 'bronze', 'match', 'era_ancient'],
+  'music.bronze': ['bronze', 'medieval', 'match', 'era_ancient'],
+  'music.medieval': ['medieval', 'gunpowder', 'match', 'era_powder'],
+  'music.gunpowder': ['gunpowder', 'industrial', 'match', 'era_powder'],
+  'music.industrial': ['industrial', 'modern', 'match', 'era_machine'],
+  'music.modern': ['modern', 'future', 'match', 'era_machine'],
+  'music.future': ['future', 'cosmic', 'match', 'era_future'],
+  'music.cosmic': ['cosmic', 'match', 'era_future'],
   'music.capsule': ['capsule'],
 };
 /**
@@ -246,6 +294,11 @@ export class WebAudioService implements AudioService {
   /** The battle ambience: the level asked for (0..1) and the loop playing, if any. */
   private ambienceLevel = 0;
   private ambience: AmbienceVoice | null = null;
+  /** Beds an era change cross-faded out, stopped once silent (P7). */
+  private ambienceFading: AmbienceVoice[] = [];
+  /** Audio time the next far one-shot is due (0: not scheduled yet), and the one played last (P7). */
+  private nextAmbientEventAt = 0;
+  private lastAmbientEvent: SoundId | null = null;
   private readonly volumes: Record<Bus, number> = { master: 1, music: 1, sfx: 1, ui: 1, voice: 1 };
   private readonly warned = new Set<string>();
   /** Music requests made before the context exists. */
@@ -597,31 +650,76 @@ export class WebAudioService implements AudioService {
         a.silentSince = now;
         holdAndGlide(a.gain.gain, 0, now);
       }
+      this.nextAmbientEventAt = 0;
       return;
     }
+    const want = this.ambienceLoop();
+    if (this.ambience && want && want.id !== this.ambience.id && want.ready) {
+      // the battle moved into another era and its bed has decoded: cross-fade to it (the old one fades, then stops)
+      const old = this.ambience;
+      old.silentSince = now;
+      holdAndGlide(old.gain.gain, 0, now);
+      this.ambienceFading.push(old);
+      this.ambience = null;
+    }
     if (!this.ambience) {
-      const loop = this.ambienceLoop();
-      if (!loop) return;
+      if (!want) return;
       const src = ctx.createBufferSource();
-      src.buffer = loop.buffer;
+      src.buffer = want.buffer;
       src.loop = true;
-      src.loopStart = loop.start;
-      src.loopEnd = loop.end;
+      src.loopStart = want.start;
+      src.loopEnd = want.end;
       const gain = ctx.createGain();
       gain.gain.value = 0;
       src.connect(gain);
       gain.connect(mixer.battleInput());
-      src.start(now, loop.start);
-      this.ambience = { src, gain, silentSince: null };
+      src.start(now, want.start);
+      this.ambience = { id: want.id, src, gain, silentSince: null };
     }
     const a = this.ambience;
     a.silentSince = null;
     holdAndGlide(a.gain.gain, dbToGain(AMBIENCE_TRIM_DB) * v ** AMBIENCE_CURVE, now);
+    this.ambientEvent(now, v);
+  }
+
+  /**
+   * The far one-shots (P7): while the ambience plays, one of the era's events every `AMBIENT_EVENT_MIN_S` to
+   * `AMBIENT_EVENT_MAX_S`, in random order, panned at random, as loud as the ambience is. With files, only once the
+   * era's sheet has decoded (a ZzFX stand-in for a distant war horn would be worse than silence).
+   */
+  private ambientEvent(now: number, level: number): void {
+    const era = eraOfCue(this.cue);
+    if (!era) return;
+    const gap = (): number => AMBIENT_EVENT_MIN_S + this.random() * (AMBIENT_EVENT_MAX_S - AMBIENT_EVENT_MIN_S);
+    if (this.nextAmbientEventAt === 0) {
+      this.nextAmbientEventAt = now + gap();
+      return;
+    }
+    if (now < this.nextAmbientEventAt) return;
+    this.nextAmbientEventAt = now + gap();
+    const id = nextAmbientEvent(era, this.lastAmbientEvent, this.random);
+    const files = this.files;
+    if (files && !files.failed && files.has(id) && !files.clips(id)) {
+      files.request(id);
+      return;
+    }
+    this.lastAmbientEvent = id;
+    this.play(id, { volumeDb: 20 * Math.log10(Math.max(level, 0.05)), pan: (this.random() * 2 - 1) * AMBIENT_EVENT_PAN });
   }
 
   /** The level last asked for (dev pages and tests). */
   get battleAmbience(): number {
     return this.ambienceLevel;
+  }
+
+  /** The bed the ambience loops now: `ambience_battle` or the battle's era bed (dev pages and tests). */
+  get ambienceBed(): SoundId | null {
+    return this.ambience?.id ?? null;
+  }
+
+  /** The far one-shot played last (dev pages and tests). */
+  get lastAmbientOneShot(): SoundId | null {
+    return this.lastAmbientEvent;
   }
 
   /** True while the ambience loop is playing (or fading out). */
@@ -630,39 +728,51 @@ export class WebAudioService implements AudioService {
   }
 
   /**
-   * The loop to play: the battle sheet's seamless window once the sheet is decoded (asking for it
-   * otherwise), or, without files, the ZzFX fallback's first variant whole.
+   * The loop to play: the battle's era bed (P7) once its sheet is decoded (asking for it otherwise), else the battle
+   * sheet's `ambience_battle` window, or, without files, the ZzFX fallback's first variant whole. `ready` says the
+   * bed is the one wanted (its file decoded, or no files at all), so an era change may cross-fade to it.
    */
-  private ambienceLoop(): { buffer: AudioBuffer; start: number; end: number } | null {
-    const files = this.files;
-    if (files && !files.failed && files.has(AMBIENCE_ID)) {
-      const clip = files.clips(AMBIENCE_ID)?.[0];
-      if (!clip) {
-        files.request(AMBIENCE_ID);
-        return null;
-      }
-      const win = files.files.entries[AMBIENCE_ID]?.loop;
-      const start = clip.offset + (win ? win[0] : 0);
-      const end = Math.min(clip.offset + clip.duration, win ? start + win[1] : clip.offset + clip.duration);
-      return end - start > 0.5 ? { buffer: clip.buffer, start, end } : null;
+  private ambienceLoop(): { id: SoundId; buffer: AudioBuffer; start: number; end: number; ready: boolean } | null {
+    const era = eraOfCue(this.cue);
+    const bed = era ? ERA_BED[era] : null;
+    if (bed) {
+      const l = this.loopOf(bed);
+      if (l) return { ...l, ready: true };
     }
-    const buffer = this.buffersFor(AMBIENCE_ID)?.[0];
-    return buffer ? { buffer, start: 0, end: buffer.duration } : null;
+    const l = this.loopOf(AMBIENCE_ID);
+    return l ? { ...l, ready: bed === null } : null;
   }
 
-  /** Stops the ambience loop once it has been silent for `AMBIENCE_STOP_S` (from `tick`). */
-  private stopSilentAmbience(): void {
-    const a = this.ambience;
-    const ctx = this.ctx;
-    if (!a || a.silentSince === null || !ctx || ctx.currentTime - a.silentSince < AMBIENCE_STOP_S) return;
-    this.ambience = null;
-    try {
-      a.src.stop();
-    } catch {
-      // already stopped
+  /** A bed's seamless window: from its decoded sheet (requested if not yet), or its ZzFX fallback without files. */
+  private loopOf(id: SoundId): { id: SoundId; buffer: AudioBuffer; start: number; end: number } | null {
+    const files = this.files;
+    if (files && !files.failed && files.has(id)) {
+      const clip = files.clips(id)?.[0];
+      if (!clip) {
+        files.request(id);
+        return null;
+      }
+      const win = files.files.entries[id]?.loop;
+      const start = clip.offset + (win ? win[0] : 0);
+      const end = Math.min(clip.offset + clip.duration, win ? start + win[1] : clip.offset + clip.duration);
+      return end - start > 0.5 ? { id, buffer: clip.buffer, start, end } : null;
     }
-    a.src.disconnect();
-    a.gain.disconnect();
+    if (files && !files.failed) return null;
+    const buffer = this.buffersFor(id)?.[0];
+    return buffer ? { id, buffer, start: 0, end: buffer.duration } : null;
+  }
+
+  /** Stops the ambience loop (and any bed an era change faded out) once silent for `AMBIENCE_STOP_S` (from `tick`). */
+  private stopSilentAmbience(): void {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const done = (a: AmbienceVoice): boolean => a.silentSince !== null && ctx.currentTime - a.silentSince >= AMBIENCE_STOP_S;
+    for (const a of this.ambienceFading.filter(done)) stopVoice(a);
+    this.ambienceFading = this.ambienceFading.filter((a) => !done(a));
+    const a = this.ambience;
+    if (!a || !done(a)) return;
+    this.ambience = null;
+    stopVoice(a);
   }
 
   /**
@@ -885,14 +995,9 @@ export class WebAudioService implements AudioService {
   dispose(): void {
     if (this.timer !== null) clearInterval(this.timer);
     this.timer = null;
-    if (this.ambience) {
-      try {
-        this.ambience.src.stop();
-      } catch {
-        // already stopped
-      }
-      this.ambience = null;
-    }
+    for (const a of [this.ambience, ...this.ambienceFading]) if (a) stopVoice(a);
+    this.ambience = null;
+    this.ambienceFading = [];
     this.stopKeepAlive?.();
     this.engine?.dispose();
     this.mixer?.dispose();
@@ -910,6 +1015,17 @@ function defaultFetch(src: string): Promise<ArrayBuffer> {
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     return r.arrayBuffer();
   });
+}
+
+/** Stops and disconnects an ambience bed. */
+function stopVoice(a: AmbienceVoice): void {
+  try {
+    a.src.stop();
+  } catch {
+    // already stopped
+  }
+  a.src.disconnect();
+  a.gain.disconnect();
 }
 
 /** Glides a gain toward `target` from `now` with the ambience's time constant (no zipper, no click). */

@@ -566,3 +566,44 @@ from the recipes as before.
   - vitest on `src/audio` passes: 14 files, 218 tests. The boot pre-render budget test passed again once the two
     swings render lazily (31 lazy ids). The A13 count is 468.
   - `tests/integrity/ids.test.ts`, `eventMapper` and `feel` pass.
+
+### Step 3b: the era ambience (AA-6)
+
+- **Four era beds** replace the one 10.5 s battle ambience that played under every age:
+  - ancient: Stone, Bronze;
+  - black powder: Medieval, Gunpowder (and the Samurai Age's cue, when it exists);
+  - machine: Industrial, Modern;
+  - far future: the Future, and Cosmic until the merge.
+- **The beds** were generated as 30 s seamless loops and mastered by `eleven/master_eras.py` from `eleven/eras.json`.
+  - Each is levelled to the old bed's loop (-38.4 LUFS integrated).
+  - Their distant events are squeezed by a slow 3:1 compressor above the median level + 4 dB. The powder bed's
+    loudness range fell from 15.4 to 7.0 LU, the machine bed's from 10.7 to 6.1; the ancient and future beds are 2.3
+    and 2.0.
+  - Each gets 0.25 s margins from its own wrap, so the loop window is [0.25 s, 30 s].
+- **The one-shots:** three far events per era, two takes each, cut to 2.6 s, their loudest 200 ms 5 LU over the bed.
+  The officer's whistle and the far zaps are low-passed for distance.
+- **The sheets:** `public/audio/sfx-rec/era_*.ogg`, about 230 KB and 46 s each, installed with `install_rec.py`, which
+  now writes loop windows.
+  - Each era's sheet loads with its age's music (`SHEETS_FOR_CUE`), only the current era. That is about 8.9 MB
+    decoded while it plays; the old era's sheet is released like an age's.
+- **The service** (`service.ts`):
+  - `eraOfCue` maps the battle cue to its era. `setBattleAmbience` loops that era's bed once its sheet has decoded,
+    and plays `ambience_battle` until then.
+  - When the battle evolves into the next era, the new bed cross-fades in and the old one fades out and stops.
+  - While the ambience plays, a far one-shot comes every 3 to 9 s, random gap and order, never the same twice running,
+    panned at random, as loud as the ambience. With files it waits for its era's sheet, never a ZzFX stand-in.
+  - The battle view's 250 ms level updates drive all of it, so no call site changes.
+- **Tests:**
+  - `service.test.ts`: the era's bed, the cross-fade on an era change, the one-shot cadence and order.
+  - `files.test.ts`: the four sheets, the loop windows, two takes per one-shot. Each era sheet counts on its own
+    against the download budget, since one loads at a time.
+  - `sounds.test.ts`: the A13 ids, 484 of them.
+
+**A13 row** (for the lead; only the ids in backticks):
+
+```
+| Era ambience (P7, 2026-12-25, recorded: public/audio/sfx-rec) | Beds, 30 s seamless loops in place of `ambience_battle` while the battle's music is in their era: `ambience_ancient` (Stone, Bronze: a far crowd, hide drums and horns in the wind), `ambience_powder` (Medieval, Gunpowder: far volleys and cannon softened by distance, fifes), `ambience_machine` (Industrial, Modern: an artillery rumble, engines, whistles), `ambience_future` (Future: hums, a deep drone, far zaps). Far one-shots, one every 3 to 9 s in random order: `amb_ancient_horn`, `amb_ancient_cry`, `amb_ancient_drums`, `amb_powder_volley`, `amb_powder_cannon`, `amb_powder_fife`, `amb_machine_shell`, `amb_machine_whistle`, `amb_machine_engine`, `amb_future_zap`, `amb_future_flyby`, `amb_future_pulse` |
+```
+
+Checks: tsc passes (both configs); eslint passes on `src/audio`, the soundboard page and `designIds.ts`; vitest passes
+on `src/audio`, `tests/integrity/ids.test.ts`, `battleView`, `eventMapper` and `feel` (18 files, 356 tests).
