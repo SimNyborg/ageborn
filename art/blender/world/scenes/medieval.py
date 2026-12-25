@@ -1416,25 +1416,29 @@ def _mm_hawthorn(gt, gl, gl2, x, y, z, h, seed=0, side=1, open_=False, gtw=None)
     the lee. The underside is the darkest value (`gl2`, a mass under and in front of the lit one, `gl`), the edges are
     broken, the windward edge bristles with dead twigs, fine dark twigs show through the underside. `gl` and `gl2`
     want no outline and no gloss. `open_` (the near tree; item 56 review round 2 nit: one smooth heavy loaf): the
-    underside broken by gaps where the limbs show through, and the lit top edge roughened into twigs."""
+    underside broken by gaps where the limbs show through, and the lit top edge roughened into twigs.
+
+    (item 55 audit 2, art-3: the long low crown read as a caterpillar, its trunk hidden behind the troops) the crown
+    stands on a trunk that shows above the troop band, about twice as wide as it is tall, and its twigs point up and
+    to the lee, the way a shorn hawthorn's shoots grow back after the wind."""
     rnd = random.Random(seed)
     r2 = random.Random(seed + 9001)
     gaps = [(0.24, 0.1), (0.52, 0.09), (0.76, 0.08)] if open_ else []
     r0 = max(0.8, h * 0.05)
-    k1 = (x + side * h * 0.08, y, z + h * 0.22)
-    k2 = (x + side * h * 0.24, y, z + h * 0.36)
+    k1 = (x + side * h * 0.05, y, z + h * 0.3)
+    k2 = (x + side * h * 0.15, y, z + h * 0.5)
     gt.capsule((x, y, z - 1.0), k1, r0 * 1.2, r0)
     gt.capsule(k1, k2, r0, r0 * 0.75)
-    for k in range(4):                          # the limbs streaming to the lee under the crown
-        a = math.radians(10 + k * 9 + rnd.uniform(-4, 4))
-        L = h * (0.34 + 0.1 * k)
+    for k in range(4):                          # the limbs fanning up and to the lee into the crown
+        a = math.radians(18 + k * 12 + rnd.uniform(-4, 4))
+        L = h * (0.22 + 0.07 * k)
         gt.capsule(k2, (k2[0] + side * math.cos(a) * L, y + rnd.uniform(-1, 1) * h * 0.04, k2[2] + math.sin(a) * L * 0.7), r0 * 0.5, r0 * 0.16)
-    xw = x - side * h * 0.06                    # the windward edge
-    xl = x + side * h * 0.86                    # the lee end
+    xw = x - side * h * 0.05                    # the windward edge
+    xl = x + side * h * 0.68                    # the lee end
 
     def cap(xx):                                # the shear: the top line rising from windward to lee
         u = max(0.0, min(1.0, (xx - xw) / (xl - xw)))
-        return z + h * (0.46 + 0.3 * u ** 0.8)
+        return z + h * (0.72 + 0.2 * u ** 0.8)
 
     def shear(g, n0, under):
         g.bm.verts.ensure_lookup_table()
@@ -1442,14 +1446,16 @@ def _mm_hawthorn(gt, gl, gl2, x, y, z, h, seed=0, side=1, open_=False, gtw=None)
             c = cap(v.co.x) - (h * 0.05 if under else 0.0)
             if v.co.z > c:
                 v.co.z = c - (v.co.z - c) * 0.08
-            lo = z + h * (0.3 if under else 0.36)
-            fxv = (v.co.x - x) * side / h
+            lo = z + h * (0.45 if under else 0.49)
+            fxv = (v.co.x - x) * side / h / SX
             for (gx, gw) in gaps:                       # a gap in the underside: the crown's foot pulled up there
                 lo += h * 0.2 * max(0.0, 1.0 - ((fxv - gx) / gw) ** 2)
             if v.co.z < lo:
                 v.co.z = lo + (v.co.z - lo) * 0.25
 
-    # two big masses and the lobes breaking their outline (the top and the lee end), each its own size
+    # two big masses and the lobes breaking their outline (the top and the lee end), each its own size; laid out as
+    # item 56's review passed them, then drawn in (`SX`) and lifted (`LZ`) onto the taller trunk
+    SX, LZ = 0.78, 0.2
     masses = [(0.36, 0.0, 0.52, 0.4, 0.2, 0.15), (0.68, 1.5, 0.5, 0.24, 0.17, 0.13), (0.08, -1.0, 0.47, 0.14, 0.13, 0.1)]
     for k in range(7):
         fx_ = 0.04 + 0.84 * k / 6 + rnd.uniform(-0.04, 0.04)
@@ -1457,6 +1463,7 @@ def _mm_hawthorn(gt, gl, gl2, x, y, z, h, seed=0, side=1, open_=False, gtw=None)
         masses.append((fx_, rnd.uniform(-2, 2), 0.47 + 0.27 * u_ ** 0.8 + rnd.uniform(-0.04, 0.0), rnd.uniform(0.07, 0.12), 0.12, rnd.uniform(0.06, 0.09)))
     masses.append((0.9, 0.5, 0.56, 0.1, 0.12, 0.08))
     masses.append((0.8, -0.5, 0.42, 0.12, 0.12, 0.07))
+    masses = [(fx * SX, fy, fz + LZ, rx * 0.86, ry, rz * 1.05) for (fx, fy, fz, rx, ry, rz) in masses]
     for (fx, fy, fz, rx, ry, rz) in masses:     # the underside first, lower and a little in front
         n0 = len(gl2.bm.verts)
         gl2.blob((x + side * h * fx, y + fy - h * 0.03, z + h * (fz - 0.05)), (h * rx, h * ry, h * rz), p=2.0, cuts=3)
@@ -1467,22 +1474,25 @@ def _mm_hawthorn(gt, gl, gl2, x, y, z, h, seed=0, side=1, open_=False, gtw=None)
         gl.blob((x + side * h * (fx - 0.02), y + fy + h * 0.01, z + h * (fz + 0.03)), (h * rx * 0.96, h * ry * 0.92, h * rz * 0.9), p=2.0, cuts=3)
         _jitter(gl, n0, (x + side * h * fx, y, z + h * fz), 0.34, seed + 7 + int(fx * 100), 0.5 / max(1.0, h * 0.02))
         shear(gl, n0, False)
-    # the windward edge's dead twigs, and fine dark twigs showing under the crown
+    # the windward edge's twigs, swept up and to the lee, and fine dark twigs rising under the crown
     for k in range(9):
-        zz = z + h * rnd.uniform(0.38, 0.5)
-        b = (xw + side * h * rnd.uniform(0.04, 0.12), y - h * 0.06, zz)
-        gt.capsule(b, (b[0] - side * h * rnd.uniform(0.06, 0.14), b[1] + rnd.uniform(-1, 1), b[2] + h * rnd.uniform(-0.02, 0.07)), r0 * 0.14, r0 * 0.05)
+        zz = z + h * rnd.uniform(0.54, 0.68)
+        b = (xw + side * h * rnd.uniform(0.02, 0.1), y - h * 0.06, zz)
+        a = math.radians(rnd.uniform(40, 75))
+        L = h * rnd.uniform(0.06, 0.13)
+        gt.capsule(b, (b[0] + side * math.cos(a) * L, b[1] + rnd.uniform(-1, 1), b[2] + math.sin(a) * L), r0 * 0.14, r0 * 0.05)
     for k in range(7):
-        bx = x + side * h * rnd.uniform(0.1, 0.8)
-        b = (bx, y - h * 0.2, z + h * 0.32)
-        gt.capsule(b, (bx + side * h * rnd.uniform(0.04, 0.12), b[1], z + h * rnd.uniform(0.38, 0.44)), r0 * 0.16, r0 * 0.06)
+        bx = x + side * h * rnd.uniform(0.08, 0.62)
+        b = (bx, y - h * 0.2, z + h * 0.47)
+        gt.capsule(b, (bx + side * h * rnd.uniform(0.03, 0.09), b[1], z + h * rnd.uniform(0.54, 0.6)), r0 * 0.16, r0 * 0.06)
     if open_:
         for (gx, gw) in gaps:                           # limbs crossing the gaps up into the crown
-            b0 = (x + side * h * (gx - gw * 0.8), y - h * 0.1, z + h * 0.3)
-            gt.capsule(b0, (x + side * h * (gx + gw * 0.6), y - h * 0.1, z + h * 0.47), r0 * 0.34, r0 * 0.18)
-            gt.capsule((b0[0] + side * h * gw * 0.5, b0[1], b0[2] + h * 0.04), (x + side * h * (gx - gw * 0.2), y - h * 0.1, z + h * 0.48), r0 * 0.24,
+            gx, gw = gx * SX, gw * SX
+            b0 = (x + side * h * (gx - gw * 0.8), y - h * 0.1, z + h * 0.46)
+            gt.capsule(b0, (x + side * h * (gx + gw * 0.6), y - h * 0.1, z + h * 0.62), r0 * 0.34, r0 * 0.18)
+            gt.capsule((b0[0] + side * h * gw * 0.5, b0[1], b0[2] + h * 0.04), (x + side * h * (gx - gw * 0.2), y - h * 0.1, z + h * 0.63), r0 * 0.24,
                        r0 * 0.1)
-        xw_, xl_ = x - side * h * 0.02, x + side * h * 0.84
+        xw_, xl_ = x - side * h * 0.02, x + side * h * 0.66
         gtw = gtw or gt
         for c_ in range(13):                            # the lit top roughened into twigs in sprays, swept to the lee
             u0 = r2.uniform(0.02, 0.96)
@@ -1490,7 +1500,7 @@ def _mm_hawthorn(gt, gl, gl2, x, y, z, h, seed=0, side=1, open_=False, gtw=None)
                 bxx = xw_ + (xl_ - xw_) * min(1.0, u0 + r2.uniform(-0.03, 0.03))
                 c = cap(bxx) - h * 0.02
                 L = h * r2.uniform(0.05, 0.14)
-                a = math.radians(r2.uniform(20, 75))
+                a = math.radians(r2.uniform(35, 80))
                 tip = (bxx + side * math.cos(a) * L, y - h * 0.04 + r2.uniform(-1, 1), c + math.sin(a) * L + h * 0.01)
                 gtw.capsule((bxx, y - h * 0.04, c), tip, r0 * 0.12, r0 * 0.04, segs=5)
             ux = xw_ + (xl_ - xw_) * min(1.0, u0 + 0.02)
@@ -1500,10 +1510,10 @@ def _mm_hawthorn(gt, gl, gl2, x, y, z, h, seed=0, side=1, open_=False, gtw=None)
         # longest shoots, long whippy shoots stream out past the crown's end, a few small leaf tufts along them
         r3 = random.Random(seed + 9101)
         for k in range(9):
-            fz_ = r3.uniform(0.42, 0.74)
-            x0_ = x + side * h * (0.86 + 0.06 * (1.0 - abs(fz_ - 0.6) * 3.0))
+            fz_ = r3.uniform(0.6, 0.86)
+            x0_ = x + side * h * (0.68 + 0.05 * (1.0 - abs(fz_ - 0.76) * 3.0))
             L = h * r3.uniform(0.08, 0.17)
-            a = math.radians(r3.uniform(-14, 22))
+            a = math.radians(r3.uniform(15, 50))
             tip = (x0_ + side * math.cos(a) * L, y - h * 0.05, z + h * fz_ + math.sin(a) * L)
             mid = (x0_ + side * math.cos(a) * L * 0.5, y - h * 0.05, z + h * fz_ + math.sin(a) * L * 0.5 + h * 0.01)
             gtw.capsule((x0_, y - h * 0.05, z + h * fz_), mid, r0 * 0.12, r0 * 0.07, segs=5)
@@ -1777,10 +1787,11 @@ def mm_mid(st, P):
                                                                                                highlight=False)
     # (POLISH job 12's war-bar clearance: with every phone far strip fitted about 5.5% smaller, the abbey slid 20-22%
     # behind the hawthorn's lee crown at the left base) the tree and its mark 36 lu further to windward, its build as
-    # item 56's review passed it
-    _mm_hawthorn(gtr, gcl, gc2, -108, 44, G.at(-108, 44, 38.0) - 2.0, 170, seed=141, side=1, open_=True,
+    # item 56's review passed it. (item 55 audit 2, art-3) The taller, narrower tree stands 38 lu to the lee again, so
+    # its trunk shows past the left base at the phone camera while its lee end stays where the abbey cleared it
+    _mm_hawthorn(gtr, gcl, gc2, -70, 44, G.at(-70, 44, 38.0) - 2.0, 170, seed=141, side=1, open_=True,
                  gtw=pt.g(mixc(MM["bark"], MM["dark"], 0.3), outline=0.0, highlight=False))
-    st.mark("hawthorn", "near", (-132, 30, 40), (60, 60, 190))
+    st.mark("hawthorn", "near", (-82, 30, 40), (60, 60, 214))
     _sarsen(pt.g(MM["stone"], outline=0.5), 128, 40, G.at(128, 40, 38.0) - 1.0, 28, 16, 84, seed=141, lean=7, yaw=-8)
     pt.g(MM["lichen"], outline=0.0).blob((134, 31.4, 98), (7.0, 0.8, 4.2), p=2.0, rot=(0, 20, 0))
     # the shepherd's bothy (x 1080): rubble walls in courses with quoins, a thatched gable roof (the ridge along its length,
