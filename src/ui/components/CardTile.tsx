@@ -23,6 +23,7 @@ import { rarityNameKey } from '@/content/keys';
 import type { AgeId, CardId, Foil, FortKind, PowerSlot, Rarity, Side, SkinId } from '@/contracts';
 import type { CardClass, UnitClass } from '@/core/cardClass';
 import type { ComponentChildren } from 'preact';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { CardTip, CardTipBody, ClassIcon, CLASS_NAME_KEY, useCardTip } from './ClassIcon';
 import { FORT_KIND_KEY, FORT_PORTRAITS, FortArt, FortKindBadge } from './FortGlyphs';
 import { formatInt } from './format';
@@ -31,7 +32,7 @@ import { AGE_COLOR, ArrowUpIcon, CheckIcon, CoinIcon, LockIcon, RARITY_COLOR, Ra
 import { useKit, usePortrait } from './kit';
 import type { CardKeywords } from './keyword';
 import { CopiesBar } from './Meters';
-import { LIST_PORTRAITS_LAZY, usePortraitPx } from './portraitPx';
+import { LIST_PORTRAITS_LAZY, PORTRAIT_PREVIEW_PX, usePortraitPx } from './portraitPx';
 import { ReachGlyphIcon, ReloadGlyph } from './PowerGlyphs';
 import type { ReachGlyph } from './powerInfo';
 
@@ -88,6 +89,81 @@ function PopMark() {
 }
 
 const ART_PX: Record<CardTileSize, number> = { xs: 64, sm: 84, md: 112, lg: 160 };
+
+/** How long a card's sharper portrait cross-fades in over the picture it replaces (REVIEW's R3 nit 2). */
+export const SHARPEN_FADE_MS = 120;
+/** The longest the replaced picture stays under the new one when the new one never reports loading. */
+const SHARPEN_HOLD_MS = 600;
+/**
+ * At most this many tiles cross-fade at once; the rest cut. A fade costs a second image and a layer for its 120 ms, and
+ * on a phone-speed CPU (4x slower) a list whose every sharpening tile faded scrolled at about a third of its frame rate.
+ */
+export const SHARPEN_MAX_AT_ONCE = 4;
+let fadesNow = 0;
+
+/** Whether a box overlaps the window now (a tile sharpening off screen, in its list's margin, cuts: no one sees it). */
+function onScreenNow(el: HTMLElement | null): boolean {
+  const view = el?.ownerDocument?.defaultView;
+  if (!el || !view || typeof el.getBoundingClientRect !== 'function') return false;
+  const r = el.getBoundingClientRect();
+  return r.width > 0 && r.bottom > 0 && r.right > 0 && r.top < view.innerHeight && r.left < view.innerWidth;
+}
+
+/**
+ * A list tile's sharpening (its preview, or a smaller size, giving way to the size it asked for) as a short cross-fade
+ * instead of a cut: the picture it replaces stays under the new one until the new one has loaded and faded in
+ * ({@link SHARPEN_FADE_MS}). Only on the way up, only on screen and only {@link SHARPEN_MAX_AT_ONCE} tiles at a time:
+ * a tile going back to its preview (two screens away), showing another card, sharpening off screen or beyond the
+ * limit cuts at once. The picture under always goes on a timer, so a fade never keeps a full size alive after it was
+ * let go of (the UI's byte bounds, `kit.ts`). `onScreen` says whether the tile is on screen now. Returns the picture to
+ * show under, the new picture's phase, and its onLoad.
+ */
+export function useSharpen(
+  url: string | null,
+  card: CardId,
+  px: number,
+  onScreen: () => boolean,
+): { under: string | null; phase: 'wait' | 'fade' | null; onLoad: () => void } {
+  const [fade, setFade] = useState<{ under: string; phase: 'wait' | 'fade' } | null>(null);
+  const last = useRef<{ url: string | null; card: CardId }>({ url, card });
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const slot = useRef(false);
+  const stop = (): void => {
+    if (timer.current !== null) clearTimeout(timer.current);
+    timer.current = null;
+    if (slot.current) {
+      slot.current = false;
+      fadesNow -= 1;
+    }
+  };
+  const end = (ms: number): void => {
+    if (timer.current !== null) clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      stop();
+      setFade(null);
+    }, ms);
+  };
+  useLayoutEffect(() => {
+    const prev = last.current;
+    last.current = { url, card };
+    if (url === prev.url) return;
+    stop();
+    if (url && prev.url && prev.card === card && px > PORTRAIT_PREVIEW_PX && fadesNow < SHARPEN_MAX_AT_ONCE && onScreen()) {
+      slot.current = true;
+      fadesNow += 1;
+      setFade({ under: prev.url, phase: 'wait' });
+      end(SHARPEN_HOLD_MS);
+    } else setFade(null);
+  }, [url, card]);
+  useEffect(() => stop, []);
+  const onLoad = (): void => {
+    if (!fade || fade.phase !== 'wait') return;
+    setFade({ under: fade.under, phase: 'fade' });
+    end(SHARPEN_FADE_MS + 40);
+  };
+  return { under: fade?.under ?? null, phase: fade?.phase ?? null, onLoad };
+}
+
 const CLASS_PX: Record<CardTileSize, number> = { xs: 16, sm: 20, md: 24, lg: 30 };
 const GEM_PX: Record<CardTileSize, number> = { xs: 12, sm: 16, md: 16, lg: 22 };
 
@@ -122,16 +198,33 @@ export function CardArt(p: {
     ...(p.side ? { side: p.side } : {}),
     release: LIST_PORTRAITS_LAZY,
   });
+  const art = useRef<HTMLElement | null>(null);
+  const setBox = useCallback(
+    (el: HTMLElement | null) => {
+      art.current = el;
+      box(el);
+    },
+    [box],
+  );
+  const sharpen = useSharpen(url, p.card, px, () => onScreenNow(art.current));
   const age = AGE_COLOR[p.age];
   return (
     <span
-      ref={box}
+      ref={setBox}
       class={`ui-art${p.silhouette ? ' is-silhouette' : ''}${url ? ' has-portrait' : ''} ${p.class ?? ''}`}
       style={{ '--age-main': age.main, '--age-accent': age.accent, '--age-light': age.light }}
       data-art-age={p.age}
     >
+      {url && sharpen.under ? <img key="under" class="ui-art__img ui-art__under" src={sharpen.under} alt="" draggable={false} aria-hidden="true" /> : null}
       {url ? (
-        <img class="ui-art__img" src={url} alt="" draggable={false} />
+        <img
+          key="art"
+          class={`ui-art__img${sharpen.phase === 'wait' ? ' is-sharpen-wait' : sharpen.phase === 'fade' ? ' is-sharpen' : ''}`}
+          src={url}
+          alt=""
+          draggable={false}
+          onLoad={sharpen.onLoad}
+        />
       ) : fortArt ? (
         <span class="ui-art__fallback ui-art__fort">
           <FortArt kind={p.fortKind!} age={p.age} size={Math.round(p.size * 0.9)} silhouette={p.silhouette} />

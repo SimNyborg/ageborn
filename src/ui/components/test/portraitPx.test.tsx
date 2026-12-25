@@ -111,7 +111,7 @@ describe('watchPortraitBox: following the box', () => {
   function listView(): {
     ios: { cb: (e: { isIntersecting: boolean }[]) => void; o: { rootMargin?: string } }[];
     flush: () => void;
-    tile: (seen: number[]) => { far: { cb: (e: { isIntersecting: boolean }[]) => void }; show: { cb: (e: { isIntersecting: boolean }[]) => void }; view: object };
+    tile: (seen: number[], top?: number) => { far: { cb: (e: { isIntersecting: boolean }[]) => void }; show: { cb: (e: { isIntersecting: boolean }[]) => void }; view: object };
     clock: { now: number };
   } {
     const ios: { cb: (e: { isIntersecting: boolean }[]) => void; o: { rootMargin?: string } }[] = [];
@@ -132,9 +132,12 @@ describe('watchPortraitBox: following the box', () => {
       ios,
       clock,
       flush: () => frames.splice(0).forEach((cb) => cb()),
-      tile: (seen) => {
+      tile: (seen, top) => {
         const box = fakeBox(47, 65);
+        // where the tile sits on a 400 px screen (the about-to-show previews' order), when the test says
+        if (top !== undefined) (box.el as unknown as { getBoundingClientRect: () => object }).getBoundingClientRect = () => ({ top, bottom: top + 65, height: 65 });
         const view = (box.el as unknown as { ownerDocument: { defaultView: Record<string, unknown> } }).ownerDocument.defaultView;
+        view['innerHeight'] = 400;
         view['IntersectionObserver'] = IO;
         view['getComputedStyle'] = () => ({ overflowX: 'visible', overflowY: 'visible' });
         view['requestAnimationFrame'] = (cb: () => void) => frames.push(cb);
@@ -168,7 +171,7 @@ describe('watchPortraitBox: following the box', () => {
     expect(seen).toEqual([48, 144]);
   });
 
-  it('a long list starts at most two full sizes a frame, before any preview, and a tile scrolled past before its turn starts nothing', () => {
+  it("a long list's tiles about to show get their previews first, then at most two full sizes a frame; a tile scrolled past before its turn starts nothing", () => {
     const l = listView();
     const seen: number[][] = [[], [], [], [], []];
     const tiles = seen.map((s) => l.tile(s));
@@ -178,12 +181,33 @@ describe('watchPortraitBox: following the box', () => {
     tiles[3]!.show.cb([{ isIntersecting: false }]);
     const full = (): number[] => seen.map((s) => s.filter((px) => px === 144).length);
     l.flush();
-    expect(full()).toEqual([1, 1, 0, 0, 0]);
+    // the four still about to show get their previews (a quarter of the budget each), then one full size fits
+    expect(seen).toEqual([[48, 144], [48], [48], [], [48]]);
     l.flush();
-    expect(full()).toEqual([1, 1, 1, 0, 1]);
+    expect(full()).toEqual([1, 1, 1, 0, 0]);
     l.flush();
-    // then the previews: only the tile that never showed still wants one
-    expect(seen).toEqual([[144], [144], [144], [48], [144]]);
+    // the last full size, then the previews: only the tile that never showed still wants one
+    expect(seen).toEqual([[48, 144], [48, 144], [48, 144], [48], [48, 144]]);
+  });
+
+  it("a jump's target gets its previews first, the tiles on screen before the rest of the show zone (REVIEW's R3 nit 1)", () => {
+    const l = listView();
+    const seen: number[][] = Array.from({ length: 12 }, () => []);
+    // tiles 0-7 sit half a screen above the view, tiles 8-11 on it (a 400 px screen)
+    const tiles = seen.map((s, i) => l.tile(s, i < 8 ? -200 : 100));
+    for (const t of tiles) t.show.cb([{ isIntersecting: true }]);
+    l.flush();
+    // eight previews a frame: the four on screen, then four of the rest in list order; no full size fits yet
+    const got = (): number[] => seen.flatMap((s, i) => (s.length > 0 ? [i] : []));
+    expect(got()).toEqual([0, 1, 2, 3, 8, 9, 10, 11]);
+    expect(seen.every((s) => s.every((px) => px === 48))).toBe(true);
+    l.flush();
+    // the other four previews, then the full sizes in list order
+    expect(seen.filter((s) => s[0] === 48).length).toBe(12);
+    expect(seen.map((s) => s.includes(144))).toEqual([true, false, false, false, false, false, false, false, false, false, false, false]);
+    // (the queues are the module's: drain them for the next test)
+    for (let i = 0; i < 8; i++) l.flush();
+    expect(seen.every((s) => s.includes(144))).toBe(true);
   });
 
   it('a tile that leaves the near zone before its turn waits in list order, and the frame’s previews go to the tiles still near', () => {
@@ -228,22 +252,22 @@ describe('watchPortraitBox: following the box', () => {
     t.show.cb([{ isIntersecting: true }]);
     l.flush();
     l.flush();
-    // about to show at once: the full size goes first, and no preview is asked for
-    expect(seen).toEqual([144]);
+    // about to show at once: its preview, then its full size in the same frame
+    expect(seen).toEqual([48, 144]);
     // scrolled half a screen away: still within two screens, it keeps its full size
     t.show.cb([{ isIntersecting: false }]);
     l.flush();
-    expect(seen).toEqual([144]);
+    expect(seen).toEqual([48, 144]);
     // two screens away: back to the preview, at once
     t.far.cb([{ isIntersecting: false }]);
-    expect(seen).toEqual([144, 48]);
-    // back near, then about to show: its full size on its turn
+    expect(seen).toEqual([48, 144, 48]);
+    // back near, then about to show: its full size on its turn (it has its preview)
     t.far.cb([{ isIntersecting: true }]);
     l.flush();
-    expect(seen).toEqual([144, 48]);
+    expect(seen).toEqual([48, 144, 48]);
     t.show.cb([{ isIntersecting: true }]);
     l.flush();
-    expect(seen).toEqual([144, 48, 144]);
+    expect(seen).toEqual([48, 144, 48, 144]);
   });
 
   it('reports the fallback where there is no layout (the unit tests’ DOM)', () => {

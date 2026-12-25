@@ -90,7 +90,7 @@ export function finishLayer(canvas: HTMLCanvasElement, ctx: Ctx2D, kind: 'far' |
   ctx.restore();
 }
 
-/** Ambient life added to every age's backdrop: bird flocks (flapping) and drifting mist banks. */
+/** Ambient life added to every age's backdrop with air: bird flocks (flapping) and drifting mist banks. */
 export function extraAmbient(age: AgeId): AmbientSpec[] {
   const pal = BACKDROP_PALETTES[age];
   const out: AmbientSpec[] = [];
@@ -129,7 +129,11 @@ export function extraAmbient(age: AgeId): AmbientSpec[] {
       });
     }
   });
-  const mist = mix(pal.skyBottom, 0xffffff, age === 'future' || age === 'cosmic' ? 0.1 : 0.35);
+  // (owner item 56, REVIEW: drifting mist in a vacuum is a logic tell) no mist banks in the Cosmic age: Basalt Moon and
+  // Ringed Giant stand on airless moons, and Nebula Shipyard's nebula is its own back strip's glowing gas, not a grey
+  // bank drifting along the deck
+  if (age === 'cosmic') return out;
+  const mist = mix(pal.skyBottom, 0xffffff, age === 'future' ? 0.1 : 0.35);
   for (const [x, y, sc, sp, a] of [
     [80, -70, 3.2, 5, 0.12],
     [700, -40, 4.2, -4, 0.1],

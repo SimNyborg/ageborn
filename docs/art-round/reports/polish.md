@@ -1439,6 +1439,47 @@ them out.
 - The mist banks (alpha 0.10-0.12, near the horizon) still drift in the Cosmic age. They read as dust haze and REVIEW
   has not raised them.
 
+### REVIEW's two Collection nits (item 3)
+
+- **Nit 1, a jump's previews first** (b877506): a tile about to show without a preview queues it ahead of the full
+  sizes, the tiles on screen first. Measured inside the quiet lock (`S/polish/tools/j12_jump.sh`), A = e467d23,
+  B = b877506:
+
+| | A | B |
+|---|---|---|
+| jump to the end in the first 0.3 s, 1280 x 720 2x, bare frames (3 rounds) | 24, 25, 25 | 8, 7, 8 |
+| the same, 844 x 390 3x | 4, 13, 13 | 5, 5, 5 |
+| fling 3000 px/s in the first 0.3 s, 1280 x 720, fps / bare frames | 46.3 / 0, 45.2 / 1, 40.4 / 5 | 40.3 / 0, 40.7 / 3, 41.6 / 2 |
+| slow phone, CPU x4, 844 x 390 3x: first portrait, fps down / back, bare frames | 1.78 s, 9.7 / 13.7, 0 | 1.23 s, 10.8 / 15.7, 0 |
+| 300 px/s round trip, 1280 x 720, fps down / back, strings after GC | 40.3 / 40.0, 75.2 MB | 39.3 / 39.6, 75.2 MB |
+
+- **Nit 2, the 120 ms cross-fade: the first form did not ship; a cheaper one does (5f03c2f, below).** In the first
+  form every sharpening tile faded: the preview stayed under the sharper picture until it had loaded and faded in, cut
+  at once on the way back, and held no full size longer (memory equal). On the slow phone it cut the scroll to 6.6-6.9
+  fps down and 3.2 back. Without it, the same runs gave 9.7-11.8 / 11.3-16.6 (A), and the jump change alone 11-16 /
+  14.4-18.5. That was two rounds each (`j12_slow.sh`); the patch is kept as `S/polish/j12/sharpen-fade.patch`.
+
+- **The cheaper cross-fade** (5f03c2f, on the orchestrator's go): only tiles on screen fade (those sharpening in the
+  list's margin cut), and at most 4 at once. REVIEW's slow-phone gate, two rounds, B = b877506, C = the fade
+  (`S/polish/tools/j12_fade.sh`):
+
+| | B | C |
+|---|---|---|
+| slow phone, CPU x4, fps down / back (round 1, round 2), bare frames | 11.4 / 14.3, 12.2 / 15.7, 0 | 11.4 / 12.1, 13.8 / 14.1, 0 |
+| 300 px/s round trip, CPU x1, 844 x 390 3x: fps down / back, strings after GC | 55.1 / 55.2, 74.0 MB | 54.3 / 54.6, 74.0 MB |
+| the same, 1280 x 720 2x | 37.6 / 38.9, 75.2 MB | 36.7 / 40.1, 75.2 MB |
+
+  A jump in the dev Collection (`j12/fade_check.mjs`) shows up to 4 tiles with a picture under at once, over about 25
+  frames, at 1280 x 720 and 844 x 390.
+
+### The Cosmic age's mist banks
+
+REVIEW's round 1 (review dcbb158): drifting mist in a vacuum is a logic tell. The code mist banks (`extraAmbient`, alpha
+0.10-0.12 near the horizon) no longer drift in the Cosmic age (a2a7974). That covers Basalt Moon, Ringed Giant, and
+Nebula Shipyard too: its code mist was a grey bank, not glowing gas, and the scene's back strip holds its nebula.
+`skyFlocks.test.ts` guards it (4 cases). Board: `boards12/mist.png`, the three scenes at phone M and L, before
+(b877506) | after (a2a7974) | the difference x8, which shows the banks' lens shapes along the horizon.
+
 ## Checks
 
 - `npm run typecheck`: passes (the tree of 5a9d69d).
@@ -1556,7 +1597,13 @@ them out.
 
 - **Job 12** (through `heavy.sh`, on eded276 plus the job's commits): `tsc --noEmit` passes; eslint passes on the
   changed scripts; `src/render`, `src/ui/hud`, `src/visuals`, `src/dev`: 5,327 passed; `skyFlocks.test.ts` 2/2. e2e
-  `hud`, `camera`, `showcase` (Chromium, against e467d23's production build): 34 passed in 2.8 min.
+  `hud`, `camera`, `showcase` (Chromium, against e467d23's production build): 34 passed in 2.8 min. Item 3: `src/ui`
+  991 passed (with the fade's test, since set aside); `portraitPx.test.tsx` 18/18 on b877506; tsc and eslint pass;
+  e2e `boot`, `ux`, `onboarding`, `flows`, `customize`, `ui-budget` against b877506's production build: 308 passed.
+  The cheaper fade (5f03c2f, with a2a7974): `sharpen.test` 6/6, `skyFlocks.test` 4/4; `src/ui` plus `src/visuals` 5,007
+  passed with two timeouts at load 20-31 (the Card Album test, `skinSheetGen`), both passing alone (141/141); e2e on
+  its build: `boot`, `flows`, `onboarding` passed in a first run that was stopped at its time limit at load 20+ (its one
+  failure, customize's every-scene-on-VS test, timed out at 480 s), then `customize`, `ui-budget`, `ux`: 294 passed.
 
 ## Commits
 
@@ -1636,3 +1683,8 @@ them out.
   bottom (`layout.ts`, `camera.ts`, `battleView.ts`, HUD's `Hud.tsx` and `bridge.ts`, the capture page, `backdropView.ts`,
   the fit and framing tests); d4b003b the decision and the proof-framing request; 2d9e0ea the sky-flocks guard and its
   decision; the commit carrying this version of the report: section 16 and the checks.
+- (job 12, item 3) b877506 a jump's target gets its previews before any full size (`portraitPx.ts` and its test); the
+  commit carrying this version of the report: item 3's decision and numbers.
+- (job 12, round 1 follow-ups) a2a7974 no mist banks in the Cosmic age (`lighting.ts`, `skyFlocks.test.ts`); 5f03c2f
+  the cheaper sharpen cross-fade (`CardTile.tsx`, `theme.css`, `sharpen.test.tsx`); the commit carrying this version
+  of the report: the decisions and numbers.

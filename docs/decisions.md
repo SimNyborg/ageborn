@@ -4488,3 +4488,41 @@ Cosmic age in 89f6c92 (WORLD-D's R3 batch). REVIEW-2 judged worker C's branch 37
   still over every age with air. With the flocks restored the first case fails.
 - The faint mist banks (alpha 0.10-0.12, in the mid layer near the horizon) still drift in the Cosmic age. They read as
   dust haze and REVIEW has not raised them, so they stay.
+
+## A jump's previews first; the sharpen cross-fade waits (Track POLISH, job 12; WP5 UI components; 2026-12-25)
+
+REVIEW's two R3 Collection nits, after the lazy list shipped on the preview sheets.
+- **A tile about to show gets its preview before any full size starts** (nit 1, b877506). In the first 0.3 s a jump to
+  the end showed the view bare for 13-26 frames. The tiles about to show queued their full sizes, two a frame, before
+  any preview, and each full size decodes the card's stills. Now a tile about to show without a preview queues it ahead
+  of the full sizes. When more than a frame's worth waits, the tiles on screen go first (one layout read per tile).
+  Three rounds against e467d23, first 0.3 s:
+  - jump at 1280 x 720: 24-25 bare frames, now 7-8;
+  - jump at 844 x 390 on 3x: 13 (one round 4), now 5;
+  - flings, the 300 px/s round trip and its memory: unchanged;
+  - the slow phone (CPU x4): 10.8 / 15.7 fps down and back with no bare tile, against 9.7 / 13.7.
+- **The 120 ms cross-fade on sharpen does not ship** (nit 2). As built, the preview stayed under the sharper picture
+  until it had loaded and faded in, and it cut at once on the way back. It held no full size longer (the round trip's
+  memory was equal), but on the slow phone it cut the scroll to 6.6-6.9 fps down and 3.2 back, against 10-12 and 11-17
+  without it. That was two rounds each, with the jump change alone at 11-16 and 14-18.5. The likely cost: a second
+  image, a layer and three renders per sharpening tile, on a software compositor. The patch and its test are kept for a
+  real-device trial (POLISH scratch `j12/sharpen-fade.patch`). A cheaper form ships (5f03c2f, the entry below).
+
+## The sharpen cross-fade ships in a cheaper form; no mist over the Cosmic age (Track POLISH, job 12; WP4, WP5; 2026-12-25)
+
+Follow-ups to the two entries above, on the orchestrator's go and REVIEW's job 12 round 1 (review dcbb158).
+- **The cross-fade ships on screen and four at a time** (5f03c2f). A tile sharpening in its list's margin cuts, since
+  no one sees it, and at most `SHARPEN_MAX_AT_ONCE` (4) tiles fade at once; the rest cut. Otherwise it is the form
+  above: on the way up only, the picture under always goes on a timer, 120 ms. REVIEW's slow-phone gate (CPU x4, 844
+  x 390 on 3x, 300 px/s), two rounds against b877506:
+  - with the fade: 11.4 / 12.1 and 13.8 / 14.1 fps down and back;
+  - b877506: 11.4 / 14.3 and 12.2 / 15.7;
+  - no bare tile in either; the CPU x1 round trip's frame rate and memory are equal.
+  A jump shows up to 4 tiles fading at once over about 25 frames. The form where every tile faded stays out (6.6-6.9 /
+  3.2 fps).
+- **No mist banks in the Cosmic age** (a2a7974; REVIEW: drifting mist in a vacuum is a logic tell). Basalt Moon and
+  Ringed Giant stand on airless moons. Nebula Shipyard could keep a drift only as glowing nebula gas, and the code mist
+  is a grey, flat-bottomed bank, so it goes there too. The scene's own back strip already holds its nebula. A glowing
+  gas drift, if the shipyard wants one, belongs to the scene's own props (art/blender/world), where it can be lit and
+  tinted with the nebula. `skyFlocks.test.ts` now also fails mist over an age whose scenes are all in space, and checks
+  the ages with air keep theirs.
