@@ -3,6 +3,94 @@
 Brief: `docs/design-history/item55-audit-2.md` section 5.5 (design-2, then design-1, then design-4). Branch
 `fix55-opponents`, from `origin/main-ipy06f` at `baa4de7d`.
 
+## Push 4: review rounds 2 and 3
+
+READY FOR REVIEW: ec9bc4715dd95aa70da01d80a383cccdd667f5ed review rounds 2 and 3 (round 3 FIX 1 the Twins' Modern and Future, b86e2543; round 2 FIX 1 / round 3 FIX 2 Arena 8, b7d03778; round 2 FIX 2 / round 3 FIX 3 the fixture request, 84af7c1b), merged with `origin/main-ipy06f` at `028d4abd`; the report commit on top holds only this report
+
+### Round 3 FIX 1: Modern L7 (and the other Twins levels)
+
+The new Modern troops drove it, not Ada's Industrial: on 160 fresh seeds (100-259), Modern L7 read 56.9 live, 35.0
+on push 3, 45.6 on push 3's plan without the weight swap, 48.8 with only the Commando kept, and 55.0 with Modern's old
+troops and everything else of push 3 (Ada's Steam Hammer, the weight swap). So Modern keeps its old troops; Ivo pushes
+there by his weights. The full rerun then showed the two Future levels at -7.5 (the Repair Drone in place of the
+Walker Mech): the Future keeps its old troops too, with Ada's Cryo Pod. Ada's ages still differ by her builder turrets
+in all four (Log Roller, Trebuchet, Steam Hammer, Cryo Pod), the Herbalist in Stone and the archers in Medieval; Ivo's
+by the runners in Bronze and Gunpowder; and every age by the weights of the twin in charge.
+
+All nine Twins levels, 160 fresh seeds each (seeds 100-259, not the seeds the plan was tuned on), player win % at
+Normal, live (the plan and AI before item 55) against this push:
+
+| Level (window) | live | this push | change |
+|---|---|---|---|
+| Gunpowder L5 (Bronze-Gunpowder) | 38.1 | 40.0 | +1.9 |
+| Gunpowder L8 (Medieval-Gunpowder) | 45.0 | 39.4 | -5.6 |
+| Industrial L10, boss (Bronze-Industrial) | 36.2 | 30.0 | -6.2 |
+| Modern L1 (Modern) | 56.9 | 60.6 | +3.8 |
+| Modern L7 (Industrial-Modern) | 56.9 | 55.0 | -1.9 |
+| Future L2 (Modern-Future) | 46.9 | 49.4 | +2.5 |
+| Future L7 (Modern-Future) | 61.2 | 60.0 | -1.2 |
+| Cosmic L3 (Future-Cosmic) | 48.8 | 43.1 | -5.6 |
+| Cosmic L8 (Future-Cosmic) | 51.9 | 46.9 | -5.0 |
+| All nine | 49.1 | 47.2 | -1.9 |
+
+Every level within 6.2 points (a level's difference has a standard error of about 5.5 at 160 seeds). The script takes
+`LEVELS` and `FROM` now, for exactly this rerun. One AI-identity pin moved again (`w1.future twins VIII vs boomsworth
+VI`: Boomsworth wins, as before item 55), re-recorded with its reason.
+
+### Round 2 FIX 1 / round 3 FIX 2: Arena 8 in the long formats
+
+First, what drives it (Arena 8 Standard, 100 seeds, the same labelled side; found-player excess in points): the push 3
+tables +19.0; Epic weight 1 +19.0; Epic cap 1 +17.7; starter weight 1000 +17.7; no leans +16.5; no core groups +10.1;
+Rare and Epic weight 1 +3.8; Commons 9, the rest 1, -3.8. So the Rares and Epics a recruit draws do it. But a lower Rare
+weight in every age made Short 20 points weaker (Short is Stone to Medieval and was level), so the lever has to stop
+at the ages Short does not play.
+
+The fix, in data: `recruits.byArena` (by arena index) overrides the ownership weights from an age on
+(`fromAge`). Arena 8 fields Commons from Gunpowder on (`{ common: 12, rare: 1, epic: 1 }`); Short's ages and every
+other arena are untouched (tested: Arena 8 Short and Arena 7 picks identical with and without it; Arena 8 Standard's
+late Commons share up by more than 15 points). Commons 9 left Full War at +8.7, so 12. Arena 8, bot wins %, the
+Warden seeds left out:
+
+| Arena 8 format (seeds without the Warden) | labelled | found | difference |
+|---|---|---|---|
+| Short (161) | 60.9 | 60.2 | -0.6 |
+| Standard (161) | 47.2 | 41.0 | -6.2 |
+| Full War (161) | 42.2 | 48.4 | +6.2 |
+| Last Base Standing (121) | 38.8 | 38.0 | -0.8 |
+
+Short is measured on the final data (the override cannot reach it); the other three on the override passed through the
+script's `RECRUITS` switch, the same numbers as the committed data. Item 58 phase B, which refits the tier anchors on
+found players, can drop the override.
+
+### Round 2 FIX 2 / round 3 FIX 3: the gallery's "Plan Lv 1.0"
+
+`src/ui/screens/fixtures/matches.ts` is UI's, so a request with a tested diff:
+`docs/requests/fix55-opponents-vs-fixture-levels.md`. With it the gallery reads "Plan Lv 3.9" (3.875, checked with
+`opponentPlanLevel` on the fixture). Until it lands the gallery keeps "Plan Lv 1.0"; the real game was never affected.
+
+### Nits
+
+- Round 3 nit 1 (`favorite:` rather than the `commander:` prefix): `botProfile` replaces a Commander's id with its
+  personality General's (`generalId: source`, `src/ai/personalities.ts`), so the controller never sees the prefix; the
+  favourite opening is the one mark a Commander's profile carries. The comment at `controller.ts:100` says so. A
+  `commander` flag on `BotProfile` would say it outright, but that is a contract change for item 58 to weigh.
+- Round 2 nit 1: right. Every Arena 1 found player fields the same Stone troops (Bonker, Pebbler, Tuskback, Spear
+  Hunter and Drum Shaman, all an Arena 1 player owns); its whole Short plan, turrets and Medieval included, comes in 43
+  distinct card sets over 400 saves. Real variety starts in Arena 2: 400 distinct card sets in 400 saves (Arena 8
+  too).
+- Round 2 nit 2: agreed; `recruits` should ride on `Content` when item 58 touches it (then `--patch` and the content
+  hash see it).
+- Round 2 nit 3: `src/app/live/match.ts` is outside the brief's list: one import and one argument, to pass the
+  found player's brain to the persona.
+- Round 2 nit 4: done in push 3, and the Arena 8 override has its own line now.
+
+### Checks before this push
+
+- After the last merge: `npm run typecheck` and eslint on the repo (my scratch folder aside): clean. The whole vitest
+  suite: 548 files passed, 1 skipped; 10,966 tests passed, 3 skipped. `npm run build`: OK.
+- No Playwright capture: nothing on screen changes in the game (the fixture is a request; which troops the Twins and
+  Arena 8's found players field is not a screen).
+
 ## Push 3: design-4 (Ada & Ivo), the final strength check
 
 READY FOR REVIEW: 9dbfe6d0424337d7d26b82f64b86b8e2ef497b9f design-4 (the Twins' alternating plan with its gate rows, 92c87668; the weight swap at every evolve, 0abcf74d and 0754247c; the requests for the foe portrait and every other General's plans), merged with `origin/main-ipy06f` at `e7ef80bb`; the report commit on top holds only this report
