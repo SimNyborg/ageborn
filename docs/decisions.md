@@ -4077,6 +4077,30 @@ The orchestrator's job 10 and its addition (both blocking R2). Report: `docs/art
 - **800 x 360 now shows names too**: its 40 px box fits every name, so the all-or-none rule shows them; 667 x 375
   (21 px) shows none.
 
+## Queue item 55, FACES: three deep warm complexions in the head kit (Track FACES; WP4 visuals art; 2026-12-24)
+
+- **Why.** The troops' head kit stopped at `deep` #7E6151 under the 38% saturation cap, so no troop could have very
+  deep, warm skin: at 38% deep skin renders ashen.
+- **What.** `heads.py` gains umber #6B4736, mahogany #57362A and ebony #45291E (saturation 0.50-0.57, value
+  0.42-0.27, past the avatar creator's old deepest #4E2C1C), and on such a skin the kit's rosy marks follow the skin's
+  value (`rosy`) and the mouth is a deeper red (`mouth_col`). No card uses them yet; today's heads do not change.
+- **The rule they need.** Under today's A11 colour rule they cannot ship (clamped to 38%, and their dark pixels push
+  the rule over 10%). `docs/requests/wp4-colour-rule-dark-warm-skin.md` asks that dark warm browns (value under 0.5,
+  hue 5-40 degrees, saturation up to 0.75) be outside the rule; no team colour is.
+
+## Queue item 55, FACES: the colour rule's dark-warm exemption made (Track FACES; WP4 visuals art; 2026-12-24)
+
+- **The change.** As approved (docs/requests/wp4-colour-rule-dark-warm-skin.md): dark warm browns (HSV value under
+  0.50, hue 5-40 degrees, saturation at most 0.75) are outside the A11 colour rule. One test, `sheet.dark_warm`, used
+  by `sheet._rule_pct`, `look2d.rule_pct` (which now calls it instead of keeping a copy) and `look._clamp_sat`; DESIGN
+  A11's sentence says so.
+- **Proof.** Every shipped troop sheet (812, 22,698 frames): no frame's figure rose and none crossed 10%
+  (`art/blender/tools/colour_rule_audit.py`); a battle-scale board shows deep skin apart from the orange team.
+- **What a re-render now changes.** 31 shipped cards hold dark warm leathers, woods or hairs the 38% clamp used to
+  pull down; re-rendered, they would draw those browns warmer (visibly only on three Industrial cards and the
+  Longbowman). Listed for REVIEW in `docs/art-round/reports/faces.md` section 9, with the proposal of which troops take
+  the deep complexions.
+
 ## Signatures drop 1 (SIG-LEAD, F1d item 1): no side bias; the first-mover row is paired (2026-12-24)
 
 - **No sim change.** A symmetric setup played from both sides stays a mirror image, tick for tick, in five kits that
@@ -4143,6 +4167,32 @@ SIG-CONTENT's spec, approved by the coordinator. Report: `docs/signatures/report
   were 19-24 points harder on drop content than live. With the gate: Bronze L3 -8.5, Medieval L3 -2.6.
 - **Every other style applies at every tier.** Gating Kettle too cost Bronze L2 about 5 points, so his raiders and
   chargers stay.
+
+## Queue item 55, FACES: who wears the deep complexions (Track FACES; WP4 visuals art; 2026-12-24)
+
+- **The cast (approved by the orchestrator as proposed in `docs/art-round/reports/faces.md` section 9).** Three cards
+  in each human age from Stone to Modern move to umber, mahogany and ebony: Spear Hunter, Elk Chieftain, Bolas
+  Thrower; Hoplite, Cretan Archer, Standard Bearer; Squire Pair, Greatsword Knight, Friar; Highlander, Grand Marshal,
+  Hussar; Spark Scientist, Harpoon Gunner, Bomb Bowler; SMG Squad, Commando, the Behemoth Tank's commander (and the
+  Aurora Elk and Marble Hoplite skins with their units). Future and Cosmic keep their visors.
+- **Why these.** Every age then runs from porcelain to ebony with one card in each new tone, and its light and dark
+  shares hardly move. Each new tone lands on every head type, role and rarity and on three of the ages' leaders, so
+  deep skin is not tied to the rank and file, brutes, servants or outlaws; the Powder Monkey (a child powder
+  carrier), the Coal Miners, the Brigand and the Corsair were kept off the deepest tones for that reason. The
+  feature-by-complexion check passes in all six ages. None is a SIG-ART unit.
+- **Only the complexion changes; the kit follows it.** On a deep warm skin the open mouths (grit, yell, O, KO) take
+  the resting mouth's deeper dark, freckles keep the skin's own saturation, and a unit's own cheek or far-limb colour
+  is made from its skin (the Friar's and the Bolas Thrower's cheeks through `heads.rosy`, the Elk Chieftain's far arm
+  at 0.83 of it, the Spear Hunter's own mouth through `heads.lip_col`). Every other complexion renders as before.
+- **Ebony gets the light structure dark skin shows (the orchestrator's note on the first Medieval board).** At ebony's
+  value a face under a helmet went to one dark mass. `look.DEEP_SKIN` (ebony and its shaded copies only) adds a warm
+  key-side plane over the planes that face the light, a shadow band nearer the fill and a little cooler (warm key
+  against cool shade, never an ashy grey), less occlusion darkening and a cool bounce on the shadow side's grazing
+  edges; a closed mouth on ebony is a warm rose-brown line a little lighter than the skin (`heads.lip_col`, never a
+  pale or pink lip). Chosen between five settings on the Squire Pair and the Hoplite; mahogany and umber read well
+  without it and are unchanged.
+- **Hair stays as approved.** Dark-hair alternates of the four cards with light or red hair (Squire Pair, Highlander,
+  Harpoon Gunner, Bomb Bowler) merged into the deep skin and lost the beard's and the mop's shapes.
 
 ## Signatures drop 2, ART-2: the drop-2 pose clips (Track SIG-ART; 2026-12-23 and 24)
 

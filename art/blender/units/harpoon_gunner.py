@@ -74,7 +74,7 @@ LOOK_SHADE = IW.SHADE_SOLDIER
 LOOK_RIM = IW.RIM_SOLDIER
 # the head (Track FACES, item 55 T-R2): the Industrial round type (jowls, a bulb nose, smiling crescent eyes) with his
 # own short sailor's beard: content, a stocky build
-HEAD_TYPE = H.card("industrial", "round", hair=None, beard=None, tone="olive")
+HEAD_TYPE = H.card("industrial", "round", hair=None, beard=None, tone="mahogany")
 BUILD = "stocky"
 SKIN_PALETTE = H.tone_palette(HEAD_TYPE, I.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = IW.kinds({I.SKIN: "skin", I.HAIR_RED: "fur", KNIT: "cloth", KNIT_RIB: "cloth", I.COAL_LT: "cloth",

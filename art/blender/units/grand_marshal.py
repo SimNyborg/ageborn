@@ -83,7 +83,7 @@ COAT_KIND = "fur"
 # the head (Track FACES, item 55 T-R2): the Gunpowder elder (high cheekbones, a big hooked nose, crow's feet) with his
 # own grand moustache, proud heavy lids and his nose in the air: the marshal
 HEAD_TYPE = H.card("gunpowder", "elder", hair=None, moustache=None, beard=None, lid=0.42, lid_tilt=0.0,
-                   look=(0.2, 0.35), mouth="smirk", tone="deep")
+                   look=(0.2, 0.35), mouth="smirk", tone="mahogany")
 SKIN_PALETTE = H.tone_palette(HEAD_TYPE, B.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = {COAT: COAT_KIND, COAT_DK: COAT_KIND, DAPPLE: COAT_KIND, POINTS: COAT_KIND, MANE: "fur", HOOF: "bone",
                   STEEL: "iron", BLADE: "iron", NOSE: "hide", B.CREAM: "cloth", BRAID: "cloth", BREECH: "cloth",
