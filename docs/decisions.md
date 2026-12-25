@@ -4767,9 +4767,10 @@ in memory.spec's long wars, about ten times the 0.35-0.41 GB the game counts (`_
   storage that llvmpipe and glibc keep after a free (0.02-0.14 GB over a war). The rest is real game memory: the
   counted images (0.35 GB), the JS and DOM the game drives (0.10-0.23 GB in Chromium), and, once a tap unlocks audio,
   decoded audio (0.10-0.16 GB). Not a leak: in both engines growth levels off and the late war is flat or falling.
-- **iPhone estimate** (not measured on a device): about 0.75-1.0 GB for a long war, 1.1-1.4 GB after Customize before
-  these fixes, against a reported soft limit of about 1.5 GB for an iPhone's WebContent process. CI's 7% of lost
-  WebKit wars happen at ordinary sizes and are not memory-size kills.
+- **iPhone estimate** (not measured on a device): about 0.75-1.0 GB for a long war, 1.1-1.4 GB after Customize (an
+  estimate made before these fixes; what they save there is not measured), against a reported soft limit of about
+  1.5 GB for an iPhone's WebContent process. CI's 7% of lost WebKit wars happen at ordinary sizes and are not
+  memory-size kills.
 - **How GL storage was measured.** R1's texture allocate and free trace (Chromium with WebKit's plan forced, the same
   932 MB uploaded as CI's WebKit) replayed through llvmpipe on the Mesa 25.2.8 and glibc 2.39 that CI installs: the
   whole GL stack is about 0.35 GB at the start and 0.5 GB at the peak. Pixi's batch shader variants on llvmpipe cost
@@ -4786,14 +4787,22 @@ in memory.spec's long wars, about ten times the 0.35-0.41 GB the game counts (`_
   dev handle `lastHome`, 348 paths: it kept the last Home island and through its host the Home screen; it is null once
   that island is destroyed (`HomeStageDeps.onDestroy`). (3) Customize's slot glyphs, 210 paths: `SLOT_GLYPH` held JSX
   built at module scope, and Preact writes the DOM it renders into the vnode, so the first General panel stayed alive;
-  the glyphs are functions now (the same SVG, checked against the old markup). A test scans the UI for JSX at module
-  scope until a lint rule does (docs/requests/wp0-module-scope-jsx.md). Playwright's own marked element (42 paths) is
-  a harness artifact: in memory.spec, `warPeak`'s first expect marks the battle screen, so reviewTwo's taps stay.
+  the glyphs are functions now (the same SVG, checked against the old markup). A test scans every .tsx under src for
+  JSX at module scope until a lint rule does (docs/requests/wp0-module-scope-jsx.md). Playwright's own marked element
+  (42 paths) is a harness artifact: in memory.spec, `warPeak`'s first expect marks the battle screen, so reviewTwo's
+  taps stay.
 - **Measured** (Chromium, production builds of f98577d before and after, DPR 2, 1280 x 720, Customize's Bases and
   Backdrops through every age with trusted mouse taps, then a Standard War to tick 3,200, a forced collection before
-  each sample): at the war's start detached DOM nodes 7,773 to 124, documents 19 to 2, listeners 506 to 222, JS heap
-  54 to 50 MB, renderer 985 to 956 MB resident (anonymous 398 to 376); at the peak 1,148 to 1,121 (500 to 478). Back on
-  the Battle tab after Customize: detached nodes 5,768 to 294. The counted images and the GL work are the same in both.
+  each sample; one run of each build, then two more of each, alternating). What repeats in every run: at the war's
+  start detached DOM nodes 7,716-7,773 to 124-126, documents 19 to 2, listeners 505-506 to 221-222 and the JS heap
+  53-54 to 50 MB (61 to 57-58 at the war's end); back on the Battle tab after Customize, detached nodes 5,702-5,768 to
+  289-299 and documents 19 to 3. The renderer's private (anonymous) memory is lower in every run as well, by about
+  15-20 MB (393-403 to 376-385 MB at the start, 497-503 to 479-487 at the peak). Resident memory moved within
+  run-to-run noise: the renderer at the start (957-985 MB before, 956-966 after), at the peak (1,130-1,148 and
+  1,121-1,134) and the renderer and GPU processes together at the peak (1,675-1,687 and 1,662-1,676) all overlap, and
+  the renderer's shared memory alone moves by about 20 MB between runs. So the effect on a Safari tab is not measured
+  yet: no WebKit build runs here, and CI's next memory.spec runs (below) and a device check are where it would show.
+  The counted images and the GL work are the same in both builds.
 - **Audio is counted, not changed.** The audio service reports what it holds decoded (`decodedStats`: effect sheets,
   music and other files, the ZzFX fallback; each buffer once), and the dev memory hook carries it as `audio`, outside
   `total`, which stays images only, so the 600 MB budget means what it did. Holding less (an age's sheets sooner, mono
