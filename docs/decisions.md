@@ -5094,6 +5094,7 @@ PLAN-3 section 6.2, K3a; DESIGN A18.17.18. Choices where the design left one (th
   checks that the frames are released exactly when the switch is on, and the feat and Conquest Dust tests add the Dust
   of a promotion the same win brings. With the switch flipped locally the whole suite passes (the three rank sounds have
   shipped with UI-SOUNDS).
+
 ## Item 55, P6 CAMPAIGN AND CAPSULES (FIX55-CAMPAIGN; WP8 meta, WP10 save, WP11 UI; 2026-12-25)
 
 - **ui-7, tier 0 is "Rookie".** `tierLabel(tier, t, key?)` in `src/ui/components/format.ts` renders tier 0 (after
