@@ -1162,71 +1162,71 @@
   "general": {
     "grogg": {
       "name": "Old Grogg",
-      "personality": "Tutorial trainer",
+      "personality": "Teaches with a club",
       "signature": "Sends Training Dummies and never evolves.",
       "line": "Grogg ready. Grogg nap first.",
       "disclosure": "Training match: Grogg's base starts at 90%."
     },
     "pip": {
       "name": "Pip Quickstep",
-      "personality": "Balanced beginner",
+      "personality": "Still learning, like you",
       "signature": "Opens with Ranged, then Infantry, then leans on Heavies.",
-      "line": "Ready when you are!"
+      "line": "I've been practising on rocks."
     },
     "kettle": {
       "name": "Captain Kettle",
-      "personality": "Rusher",
+      "personality": "Charges before the tea cools",
       "signature": "Infantry spam and an all-in push before each evolve.",
       "line": "Tea's getting cold. Charge!"
     },
     "moss": {
       "name": "Mama Moss",
-      "personality": "Turtle",
+      "personality": "Never leaves her garden",
       "signature": "Early turrets, holds the line, pushes in Overdrive.",
       "line": "Nobody gets past my garden."
     },
     "ledger": {
       "name": "Baroness Ledger",
-      "personality": "Greedy evolver",
+      "personality": "Counts every coin",
       "signature": "Economy research first and evolves first. Weak before 1:00.",
       "line": "Money first. Manners later."
     },
     "boomsworth": {
       "name": "Sgt. Boomsworth",
-      "personality": "Artillery",
+      "personality": "Brings the big guns",
       "signature": "Trebuchet, Scorpion, Bronze Cannon, Boiler Mortar, Howitzer, Shard Launcher and Grenadier.",
       "line": "Stand still, please."
     },
     "twins": {
       "name": "Ada & Ivo",
-      "personality": "Balanced counters",
+      "personality": "Finish each other's counters",
       "signature": "The Twins: two portraits, one AI General.",
       "line": "Two heads, one plan."
     },
     "rook": {
       "name": "Rook",
-      "personality": "Counter-picker",
+      "personality": "Answers whatever you bring",
       "signature": "Weighs counters extra and switches within seconds.",
-      "line": "I see what you brought."
+      "line": "Show me your hand. Thank you."
     },
     "tempest": {
       "name": "Madame Tempest",
-      "personality": "Power timing",
+      "personality": "Saves her powers for the moment",
       "signature": "Saves Age Powers for evolves and clumps.",
-      "line": "Wait for it..."
+      "line": "Hold on. Almost. Now."
     },
     "warden": {
       "name": "The Warden",
-      "personality": "All-round boss",
+      "personality": "Has ended every age so far",
       "signature": "Final boss of Arena 8 and Conquest.",
-      "line": "Every age ends. Yours ends here.",
+      "line": "I've closed older ages than yours.",
       "disclosure": "Brings all eight Legendaries at level 9."
     },
     "echo": {
       "name": "Echo of You",
-      "personality": "Mirror",
+      "personality": "Plays your plan back at you",
       "signature": "Plays your own active War Plan.",
-      "line": "Let's see how you like it."
+      "line": "Oh, I like your plan. I'll take it."
     }
   },
   "quest": {
