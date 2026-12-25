@@ -134,7 +134,7 @@ New files: `src/sim/sig3bRules.ts`, `src/sim/primed.ts`, `src/sim/systems/hardli
 
 - `npx tsc -p tsconfig.json --noEmit`, `npx tsc -p tsconfig.node.json --noEmit`, `npx eslint src/sim`: clean.
 - `npx vitest run src/sim src/ai src/content src/render`: 158 files, 2,857 tests green (goldens 01-18 included).
-- Whole suite `npx vitest run`: 475 files, 10,222 tests green (2 skipped, as on the base). `npm run build`: green.
+- Whole suite `npx vitest run`: 475 files, 10,222 tests green (2 skipped; skips are not in K3b files). `npm run build`: green.
 - Saves: no save change (`SAVE_VERSION` stays 17; no field of `SaveDoc` touched). `SIM_VERSION` stays 10.0.0.
 
 ## What waits, and for what
