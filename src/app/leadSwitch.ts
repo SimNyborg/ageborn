@@ -55,6 +55,11 @@ export const LEAD_HINT_TICKS = 100;
 /** The first hint waits until 8 s into the match and 5 s after any other teaching text. */
 export const LEAD_HINT_FROM_TICK = 160;
 export const LEAD_HINT_QUIET_TICKS = 100;
+/**
+ * The bar and foe hints wait this long after `leadStarted` (700 ms), so the take (the plume's drop, the ring's
+ * ripple) plays before the caption bubble appears over the lane (review: it covered the led troop at 844 x 390).
+ */
+export const LEAD_HINT_AFTER_TAKE_TICKS = 14;
 
 export interface LeadHintGate {
   /** Another teaching text is on screen (a tutorial prompt, a signature caption, a HUD hint). */
@@ -65,7 +70,7 @@ export interface LeadHintGate {
 export class LeadHints {
   private readonly counts: Record<string, number> = {};
   private current: { id: LeadHintId; since: number } | null = null;
-  private readonly queue: LeadHintId[] = [];
+  private readonly queue: { id: LeadHintId; at: number }[] = [];
   private lastOther = -LEAD_HINT_QUIET_TICKS;
 
   constructor(
@@ -100,7 +105,7 @@ export class LeadHints {
   }
 
   private seen(id: LeadHintId): boolean {
-    return (this.counts[id] ?? 0) > 0 || this.current?.id === id || this.queue.includes(id);
+    return (this.counts[id] ?? 0) > 0 || this.current?.id === id || this.queue.some((q) => q.id === id);
   }
 
   /**
@@ -114,7 +119,7 @@ export class LeadHints {
     for (const ev of events) {
       if (ev.e !== 'leadStarted') continue;
       const id = ev.side === this.side ? LEAD_HINTS.bar : LEAD_HINTS.foe;
-      if (!this.seen(id)) this.queue.push(id);
+      if (!this.seen(id)) this.queue.push({ id, at: tick + LEAD_HINT_AFTER_TAKE_TICKS });
       // the first hint is moot once the player leads
       if (ev.side === this.side && !this.seen(LEAD_HINTS.first)) this.counts[LEAD_HINTS.first] = 1;
     }
@@ -124,8 +129,11 @@ export class LeadHints {
       changed = true;
     }
     if (this.current || gate.otherOnScreen || state.phase === 'ended') return { show: null, changed };
-    // the bar and the foe's mark are about the moment: they show at once; the first hint waits for calm
-    let next = this.queue.shift() ?? null;
+    // the bar and the foe's mark are about the moment: they show once the take has played; the first hint waits for calm
+    let next: LeadHintId | null = null;
+    const head = this.queue[0];
+    if (head && tick >= head.at) next = (this.queue.shift() as { id: LeadHintId }).id;
+    else if (head) return { show: null, changed };
     if (next === null && !this.seen(LEAD_HINTS.first) && tick >= LEAD_HINT_FROM_TICK && tick - this.lastOther >= LEAD_HINT_QUIET_TICKS && this.hasTroop(state)) next = LEAD_HINTS.first;
     if (next === null) return { show: null, changed };
     this.current = { id: next, since: tick };

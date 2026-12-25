@@ -8,7 +8,7 @@ import { LEAD_TUNING } from '@/content';
 import { matchConfig } from '@/sim/test/helpers';
 import { createSim } from '@/sim';
 import { devSpawn } from '@/sim/debug';
-import { LEAD_HINT_FROM_TICK, LEAD_HINT_TICKS, LEAD_HINTS, LeadHints, leadAllowed, leadFromUrl, withLead } from '../leadSwitch';
+import { LEAD_HINT_FROM_TICK, LEAD_HINT_AFTER_TAKE_TICKS, LEAD_HINT_TICKS, LEAD_HINTS, LeadHints, leadAllowed, leadFromUrl, withLead } from '../leadSwitch';
 import type { MatchSetup } from '../matchSetup';
 
 const setupOf = (config: MatchConfig): MatchSetup => ({ config }) as unknown as MatchSetup;
@@ -75,10 +75,14 @@ describe('the lead hints (6.15)', () => {
   it('shows the bar when you first lead, the plume hint when they first lead, each once per player', () => {
     const sim = world();
     const h = new LeadHints(0, {});
-    expect(h.update(at(sim.state, 20), [leadStarted(0, 20)], { otherOnScreen: false }).show).toBe(LEAD_HINTS.bar);
+    // the bar waits for the take to play (the plume's drop), then shows
+    expect(h.update(at(sim.state, 20), [leadStarted(0, 20)], { otherOnScreen: false }).show).toBeNull();
+    expect(h.update(at(sim.state, 20 + LEAD_HINT_AFTER_TAKE_TICKS - 1), [], { otherOnScreen: false }).show).toBeNull();
+    const bar = 20 + LEAD_HINT_AFTER_TAKE_TICKS;
+    expect(h.update(at(sim.state, bar), [], { otherOnScreen: false }).show).toBe(LEAD_HINTS.bar);
     // the foe's hint waits for the bar to end
-    expect(h.update(at(sim.state, 30), [leadStarted(1, 30)], { otherOnScreen: false }).show).toBeNull();
-    expect(h.update(at(sim.state, 20 + LEAD_HINT_TICKS), [], { otherOnScreen: false }).show).toBe(LEAD_HINTS.foe);
+    expect(h.update(at(sim.state, bar + 10), [leadStarted(1, bar + 10)], { otherOnScreen: false }).show).toBeNull();
+    expect(h.update(at(sim.state, bar + LEAD_HINT_TICKS), [], { otherOnScreen: false }).show).toBe(LEAD_HINTS.foe);
     // leading first made the "tap a troop" hint moot
     expect(h.shown()).toEqual({ [LEAD_HINTS.first]: 1, [LEAD_HINTS.bar]: 1, [LEAD_HINTS.foe]: 1 });
     const again = new LeadHints(0, h.shown());

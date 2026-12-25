@@ -2,7 +2,7 @@
 
 Branch `lead-proto`, from `main-ipy06f` at `ac61a6f7`. Design: `docs/design-history/item28-unit-control.md` (sections 6 and 7, the P0 go/no-go in 6.17). Owner answers of 2026-12-24: option A ("Lead"), every ground troop, only Strike adds damage, unlocked from the start (not in the first tutorial battle; one short hint in the next battle).
 
-Status: prototype done (phases 1-4), and the REVIEW-3 FIX items for phases 1 and 2 are answered (see "Review fixes" below). After the fixes the P0 go/no-go is still **no-go at today's tuning**: `lead.value` in Standard and one triangle duel fail, and the Standard mirror's first-mover share is borderline; item 6, the owner's hands, is still open. Work stops at the prototype, as the brief says.
+Status: prototype done (phases 1-4), and every REVIEW-3 FIX item (phases 1-3) is answered (see "Review fixes" below). After the fixes the P0 go/no-go is still **no-go at today's tuning**: `lead.value` in Standard and one triangle duel fail, and the Standard mirror's first-mover share is borderline; item 6, the owner's hands, is still open. Work stops at the prototype, as the brief says.
 
 ## Phase 1: sim (done)
 
@@ -88,6 +88,12 @@ Phase 2, round 1:
 3. **Scripted play tests** feeding synthetic observations to `LeadDriver.step` (a small world applies the commands): Save walks back until clear, stands and rejoins; Strike leads, strikes and rejoins after the swing, for a foe worth 150+ and for a charging foe; Push walks the Heavy to the contact, stands and strikes; Dodge walks out by the near edge and rejoins after the impact; tiers 0-II start none of these and only the first try; no command goes out sooner than `reactTicks` (or later than 1.5×) after the look that called for it.
 4. **`ObservedLead.backBp`**, filled from the match's tuning in `src/sim/observe.ts`, replaces the hard-coded 7,000 in the dodge estimate; the driver uses `TICK_MS` from `@/core`.
 5. **Save distance:** the code keeps 120 lu centre to centre (about 70 lu between bodies); the comment now says so. The dropped condition, "a healer within 200 lu or turret cover", is listed in the cuts below.
+
+Phase 3, rounds 1 and 2:
+
+1. **The power-aim band** skips the led troop (answered above, phase 1 item 4).
+2. **The retreat turn** is skipped while led (answered above, phase 1 item 4).
+3. **The first-lead bar hint covered the led troop.** The bar and foe hints now wait 700 ms after `leadStarted` (`LEAD_HINT_AFTER_TAKE_TICKS`, same once-per-player count), so the plume's drop and the ring's ripple play first; by then the camera has settled on the troop and the caption bubble sits above the plume. Captures at 844 x 390 in the real Battle flow: `phone-take-no-hint.jpg` (350 ms after the take, no bubble) and `phone-bar-hint-after-take.jpg` (1,050 ms, the bubble clear of the plume). Test in `src/app/test/leadSwitch.test.ts`.
 
 The real-match driver test now allows up to 15% of the bots' lead commands to lose a race (was 10%): the longer seeded reaction adds a little to the gap between look and press, and Save leads troops close to death (`leadNoUnit`).
 
