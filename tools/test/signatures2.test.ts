@@ -190,7 +190,8 @@ describe("drop 2's G2 scenarios", () => {
   it('writes a kinds report whose rows are G2 checks', () => {
     const r = runKinds({ ages: ['industrial'], seeds: 1 }, d2);
     expect(r.data.rows.map((x) => x.family)).toEqual(expect.arrayContaining(['focus', 'tunnel', 'firingLine', 'square', 'spotting']));
-    expect(r.checks.every((c) => c.id.startsWith('kind.'))).toBe(true);
+    // every row a G2 check, beside the info rows reported with it (Spotting's own share)
+    expect(r.checks.every((c) => c.id.startsWith('kind.') || (c.id.startsWith('info.kind.') && c.verdict === 'info'))).toBe(true);
     expect(runKinds({ ages: null, seeds: 1 }, d1).data.rows).toEqual([]);
   });
 });
@@ -304,5 +305,12 @@ describe("the G2 Spotting row is judged on the marker's value (PLAN-2 8.1 item 9
     expect(row?.shown).toMatch(/Spotting shots \(reported\)/);
     const gain = Number(/the marker ([+-]\d+\.\d) points/.exec(row?.shown ?? '')?.[1]);
     expect(row?.pass).toBe(gain >= 2);
+    // Spotting's own share is reported beside it, not gated
+    expect(row?.infos?.[0]?.key).toBe('share');
+    expect(row?.infos?.[0]?.value).toMatch(/^[+-]\d+\.\d points \(\d+ Spotting shots\)$/);
+    const r = runKinds({ ages: ['industrial'], seeds: 1 }, contentFor({ signatures: 2 }));
+    const info = r.checks.find((c) => c.id === 'info.kind.spotting.trench_mortar.flare_spotter.share');
+    expect(info?.verdict).toBe('info');
+    expect(gateOf('kinds', info?.id ?? '', new Set(), 2, null)?.gate).toBe('G2');
   });
 });

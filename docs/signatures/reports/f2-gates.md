@@ -6,6 +6,10 @@ Worktree `S/wt-sig-gates`, branch `f2-gates` (from `f2-lead` 7d3aff8: `main-ipy0
 
 ## Status (newest first)
 
+- 2026-12-25 ~05:40 UTC: the Spotting row per the lead's rulings: b297ef4 gates the marker's value (with the marker
+  minus without, ≥ +2 points; Industrial +2.4 pass, Medieval +0.0 fail at 20 seeds; Spotting shots reported), and the
+  next commit adds Spotting's own share as an info row (with Spotting minus `spotting.off`: +0.0 in both ages). The
+  Medieval Sunder row and Spotting's own share go on the owner's list (the lead); a design pass on the family follows F2.
 - 2026-12-25 ~05:10 UTC: merged f2-lead 6c6e8cf (X2 sig2-f7e00363; a mark draws a spotter's fire) as 52f7ee6 and
   ran the Spotting row at 20 seeds an age: **0 Spotting shots** in Industrial (63.2% with and without the extra reach,
   60.8% without the marker) and Medieval (59.1% throughout), the guns 70, 150 or 250 lu behind the marker alike: the
