@@ -1,6 +1,6 @@
 # Signatures drop 3: the lead's report (M0 and I15)
 
-**Status:** phases 1 (the contracts), 2 (the shared slots), 3 (the mapper's no-op cases) and 4 (the I15 proposal) done; I15 waits for item 15's lead to agree. Branch `d3-lead` from `main-ipy06f` at 3cbcaf8.
+**Status:** phases 1 to 4 done; M0 passed review (REVIEW-3) and is merged into `main-ipy06f`; the I15 proposal is revised after REVIEW-3's round 1 and waits for item 15's lead to agree. Branch `d3-lead` from `main-ipy06f` at 3cbcaf8.
 
 Brief: PLAN-3 section 6.1 items 1-4 (M0 and the I15 proposal). SIM-A3, SIM-B3, CONTENT-3, GATES-3, AI-3, VIEW-3 and
 UI-3 start from the merged M0.
@@ -77,7 +77,22 @@ fixes:
 - **ArtAge:** item 15's `artAgeOf`-style helper; VIEW-3 and UI-3 key per-age variants by it through a shim from their
   first commit; ART-3 renders ex-Cosmic cards from their `cosmic` sheets; the Future's V3, U3 and A3 work waits for C3b
   and the helper.
-- **Shared files and merge order**, and five questions for item 15's lead.
+- **Shared files and merge order**, and seven questions for item 15's lead.
+
+### I15 round 1 (REVIEW-3's three gaps), answered
+
+1. **The levy row:** named (`star_recruit`, today "Space Cadet", the Shuttle Pad `warp_barracks`'s levy) and marked
+   never written by drop 3; it stays in `mergedFutureRows` only so the perturbation test reads one table, and a content
+   test fails if `drop3Future` patches it.
+2. **Numbers drop 3 sets on purpose:** a table of 21 fields (section 4), each a *ratio* over the merged base (Walker
+   Mech damage, Barrier Trooper HP and damage, Hover Biker and Star Mortar `vsBaseDamage`, Deckhand, Star Mortar and
+   Strafer damage) or *set* (Walker Mech interval, Dish Crawler windup, Board Bandit speed, Star Mortar splash, the
+   removed resists, cleave, summon and `vsBaseDamage`, the Sky Hermit's freeze, the two tags). They are drop 3's from
+   C3b on; the patch-only test checks ratios against the perturbed base and exempts the set rows, reading the list from
+   one exported table in `drop3.ts`.
+3. **Display names:** the id list is now a table with today's names and an R/P mark per row; item 15 reports name
+   changes as it reports id changes, and CONTENT-3's names test checks, per line, that each named card's current name
+   appears in it word for word (the ids listed beside the line in `drop3.ts`).
 
 ## Decisions (also in `docs/decisions.md`, "Signatures drop 3 (LEAD, M0)")
 
@@ -105,6 +120,6 @@ fixes:
 
 ## Not done yet
 
-- I15's agreement: item 15's lead answers the five questions and signs the "Agreed by" line; C3b waits for it.
+- I15's agreement: item 15's lead answers the seven questions and signs the "Agreed by" line; C3b waits for it.
 - The "merge content" row of `signatures3.m0.test.ts`'s inertness test: one line once item 15's overlay lands.
 - M20 (PLAN-3) and everything after M0 belong to the other drop-3 tracks.

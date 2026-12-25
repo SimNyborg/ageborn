@@ -4783,3 +4783,7 @@ PLAN-3 section 6.1 items 1-3; DESIGN B15.5 lists the contracts. Choices where th
   with the hidden summons and the levy) and a live flag; the merge owns `age` and every rescaled number, drop 3 owns
   signatures, formations, its kind fields and the two-row tag audit, and writes its number changes as deltas over the
   merged rows, guarded by a perturbation test; every per-age visual is keyed by item 15's `ArtAge` through a shim.
+- **I15 round 1** (REVIEW-3): the levy `star_recruit` is in `mergedFutureRows` but never written by drop 3; the
+  existing fields drop 3 changes are one table (ratio over the merged base, or set), drop 3's from C3b on, which the
+  patch-only test reads to exempt set rows and check ratios; display names in drop-3 lines are checked by a names test
+  against ids listed beside each line, and item 15 reports renames as it reports id changes.
