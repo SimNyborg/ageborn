@@ -3,10 +3,24 @@
 Branch `depth-board`, from `origin/main-ipy06f` at `eded276a`. Design: `docs/design-history/item58-strategic-depth.md`
 (3.1 the skill board, section 4 the rows and targets, change 3 "Opponents that punish", change 1 the XP split).
 
-Status: phase 1 (the skill board) done, smoke and full board. Phase 2's rules and tool are built and
-pushed with first small numbers; the full-size measurements are queued. Phase 3 follows.
+Status: all three phases done and measured at full size. Phase 1: the skill board (smoke and full). Phase 2: change 3
+steps 1-3 (trace, floor, Last Stand, tier A/B) as AI rules that are off in the game. Phase 3: change 1 as a patch with its
+age-window AI term in three formats; by the design's merge rule it waits (SK8 worsens 8-9 points in Standard and Full).
 
-Live-neutral throughout: no change to the goldens, `SIM_VERSION` or saves. Phase 1 touched only `tools/`. Phase 2 adds
+Headline findings:
+
+1. Today's game (full board): decisions matter against a plain script (SK1 99%), but one line, counter-pick plus bank,
+   beats everything (SK2 91%); the AI ladder is flat from tier VII up (V → X is 31 rating points, one card level is 213);
+   spam beats tiers 0-II 62-73%; the age race does not follow the fights (SK5 41.5%).
+2. Change 3's trace: the unused Home power is a gold problem. Home defence fixes it (casts at 88-98% of eligible
+   moments). The counter floor stops spam vs tier 0 but makes the new player lose (47%) and is beaten by `bait_switch`
+   (+25 points). Last Stand play does too little (−0 to −13% losses).
+3. The tier A/B: counter depth carries the paired tiers; the even-tier switches are worth nothing, and tier VIII's
+   second base turret costs 6.6 points.
+4. Change 1 makes the better trader evolve first (95%) but lifts the two-rule script against tier VII by 8-9 points in
+   Standard and Full War, so by the merge rule it waits.
+
+Live-neutral throughout: no change to the goldens, `SIM_VERSION`, saves or `src/content`. Phase 1 touched only `tools/`. Phase 2 adds
 `src/ai/rules.ts` and small blocks in `src/ai/brain.ts` and `src/ai/controller.ts` that run only when a tool asks for a
 rule through `createBotWithRules`; `createBot` (the game's path) never sets one. A test plays the same match with the live
 bot, with `createBotWithRules` and no rules, and with only the trace rule: commands and final hash are identical.
@@ -221,8 +235,10 @@ Readings:
 - **`floor-turrets` never fires in these cells**: every proxy here builds one turret, and tiers 0-II may take on one.
   It needs a cell against a two-turret camper; I did not add one.
 - **SK9b fails with the floor on**: the new player falls from 64% to 47%. The design's own fallback is to phase the
-  floor in (Home defence from match 3, the counter floor from Arena 2). With Home defence alone the new player's row is
-  measured below.
+  floor in (Home defence from match 3, the counter floor from Arena 2). With Home defence alone
+  (`skill --rows SK9,SK9b --ai-rules floor-home`): the new player **65.8%** [61.9, 69.5] (0: 69.5, I: 67.0, II: 61.0),
+  in band; cheap spam 59.5% vs tier 0 and 52.5% vs tier II, so SK9 fails in Arena 1. The phase-in keeps new players
+  winning and leaves Arena 1 open to spam; the counter floor in Arena 2 would close it there.
 
 ### Step 2: playing around Last Stand
 
@@ -281,6 +297,92 @@ turret at VIII or make it cheaper; do not expect the switches to separate tiers.
 | A second Last Stand trigger | `last-stand-4`: the hold also starts at 4 own troops in the band | To test whether the late start explains the small effect. It does not (−2 to −13%). |
 | The floor's parts | Each can be switched alone (`floor-home`, `floor-counter`, `floor-turrets`); `--floor-ablation` runs them | The guard failed; the ablation finds the rule behind it. |
 
+## Phase 3: change 1 measured on the board (patch only)
+
+### What was run
+
+- The patch `tools/patches/item58-change1.json`: `economy.ownLossXpBp` 5,000 → 2,000 and `economy.bountyXpBp`
+  7,000 → 9,000. Nothing in `src/content` changed.
+- The age-window AI term as the rule `age-window` (`src/ai/rules.ts`, a block in `brain.ts`; off in the game): from
+  tier V, for 20 s after reaching an age before the enemy, the push gate asks 0.75 of its usual army and Hold is not
+  chosen; while the enemy is ahead in age, the bot holds inside its turret cover (the near flag) until its own
+  Ascension. Neither applies in Overdrive or Siege.
+- Three runs on the same seeds as the live board, Short, Standard and Full War:
+  - live, Full War (`skill --rows SK1,SK3,SK5,SK6,SK8 --levers age_window --formats full`; Short and Standard live
+    come from phase 1's full board, plus an SK5 rerun for the new guard columns);
+  - change 1 with its AI term (`--patch tools/patches/item58-change1.json --ai-rules age-window`, all three formats);
+  - change 1 without the AI term (SK5 and SK8, Short and Standard), to separate the two.
+
+### Results
+
+| Row | Format | Live | Change 1 + AI term | Change 1 alone | Target |
+| --- | --- | --- | --- | --- | --- |
+| SK5 decisive pair: winner evolved first | (Short) | 41.5% | **95.0%** [91.0, 97.3] | 95.0% | ≥ 70%: **pass** |
+| SK5 VII mirror: first-evolve gap, median; p90 | all | 0.85 s; 6.8 s | 0.85 s; **20.4 s** | 0.85 s; 20.4 s | median 5-15 s: fail; p90 ≤ 30: pass |
+| SK5 VII mirror: the first evolver wins | Short | 57.5% | 53.0% | 50.8% | 55-65% |
+| | Standard | 52.5% | **59.8%** | 53.0% | |
+| | Full | 50.0% | **58.3%** | not run | |
+| SK3 age-window lever (points) | Short | −3.4 | +1.7 | | ≥ +5 with change 1 on: fail |
+| | Standard | +1.9 | +2.1 | | fail |
+| | Full | +4.1 [0.5, 7.6] | +4.9 [1.4, 8.5] | | at the bar |
+| **SK8 two-rule script vs tier VII** | Short | 45.1% | 49.6% (**+4.5**) | 49.3% | ≤ 45%; merge if it worsens ≤ 5 |
+| | Standard | 44.4% | 52.5% (**+8.1**) | 52.1% | |
+| | Full | 22.1% | 31.5% (**+9.4**) | not run | |
+| SK8 two-rule script vs tier X | Short | 43.8% | 48.4% (+4.6) | 46.9% | ≤ 30% |
+| | Standard | 36.8% | 39.1% (+2.3) | 39.2% | |
+| | Full | 12.4% | 17.0% (+4.6) | not run | |
+| SK1 two-rule / bank / counter vs plain | | 99.0 / 80.5 / 86.0% | 95.0 / 79.8 / 89.0% | | ≥ 85 / 70 / 70%: pass |
+
+Guards (tier VII mirror, 200 matches; live Short and Standard from the SK5 rerun, see below):
+
+| Guard | Format | Live | Change 1 + AI term | Change 1 alone | Target |
+| --- | --- | --- | --- | --- | --- |
+| First evolve, median (both sides) | all | 72.8 s | **75.3 s** | 75.3 s | 60-75 s: just over |
+| Winner trailed ≥ 20 base points (comebacks) | Short | 15.0% | 16.0% | 20.5% | ≥ 10%: pass |
+| | Standard | 18.5% | 11.0% | 12.5% | pass, near the bar |
+| | Full | 19.5% | 11.0% | | pass, near the bar |
+| The army leader at 3:00 wins | Short / Standard / Full | 59.8 / 72.2 / 55.1% | 53.5 / 59.5 / 58.8% | 53.4 / 57.7% | ≤ 80%: pass |
+| Final Bell | Short / Standard / Full | 4.5 / 9.5 / 4.5% | 2.5 / 7.0 / 2.5% | 1.5 / 5.5% | reported |
+| Median length | Short / Standard / Full | 457 / 666 / 937 s | 453 / 669 / 929 s | 450 / 663 s | about unchanged |
+| SK8's Bell vs tier VII | Short / Standard / Full | 14 / 32 / 25% | 13 / 30 / 24% | 14 / 28% | reported |
+
+### Verdict
+
+**By the design's merge rule, change 1 waits.** SK8 (the two-rule script against tier VII) worsens by 4.5 points in
+Short War, which is within the rule, but by 8.1 in Standard and 9.4 in Full War. Under the design's section 5 it goes to
+the balance window of change 3's upper-tier retune (step 4b), or ships earlier only under the release rule.
+
+What change 1 does well: against a weaker trader with the same cards, the better trader now evolves first 95% of the time
+(today 41.5%), as the design's earlier runs found (100%, n = 10). Length, Bell and comebacks hold.
+
+What does not match the design's earlier numbers:
+
+- **The mirror's first-evolve gap stays at 0.85 s at the median** (the design's runs: 10.2 s). In about 40% of tier VII
+  mirrors today (34% with the patch) both bots press Evolve on the same 0.85 s step; only the tail grows (p90 6.8 →
+  20.4 s). I listed 40 live mirrors' evolve times: the first evolve clusters at 72.8-75.35 s for both sides, so the passive XP
+  sets the pace and trades only decide a few seconds. I cannot say why the depth58 runs saw 10 s; their code is not in
+  the repo. A guess: they measured a different bot version or counted the gap only where it was non-zero.
+- **The AI term does almost nothing to SK8** (49.6 vs 49.3% Short, 52.5 vs 52.1% Standard): the ceiling's rise comes
+  from the economy patch. The term helps the first evolver win the mirror (Standard 53.0 → 59.8%), within the
+  interval's width.
+- **The first evolve moves to 75.3 s**, just past the 75 s top. The design's lever for that case is `WINDOW_XP[0]`
+  620 → 580; not measured.
+- The age-window lever (SK3) reaches +4.9 points in Full War only; ≥ +5 fails in all three formats.
+
+### Commands run (phase 3)
+
+| Command (each with `nice -n 19 npx tsx tools/sim-cli.ts` and `--mode full --no-gate`) | Matches, time | Output in `docs/reports/skill-board/` |
+| --- | --- | --- |
+| `skill --rows SK1,SK3,SK5,SK6,SK8 --levers age_window --formats full` | 3,200, 7 min | `phase3-live-full-war.md` |
+| `skill --rows SK1,SK3,SK5,SK6,SK8 --levers age_window --formats short,standard,full --patch tools/patches/item58-change1.json --ai-rules age-window` | 8,400, 14 min | `phase3-change1-with-ai-term.md` |
+| `skill --rows SK5,SK8 --formats short,standard --patch tools/patches/item58-change1.json` | 4,200, 6.5 min | `phase3-change1-no-ai-term.md` |
+| `skill --rows SK5 --formats short,standard` (live, for the new guard columns) | 600, 1.5 min | not copied (same seeds as phase 1; only the guard columns are new) |
+
+All runs: 0 crashed matches.
+
+Before the final push: `npm run typecheck` and `npm run lint` clean; `npx vitest run` (the whole suite): 451 files,
+9,911 tests passed, 2 skipped; `npm run build`: ok.
+
 ### Live behaviour
 
 None. Every rule is off in the game: `createBot` never sets a rule, and the rule blocks read `cfg.kit`, which only
@@ -314,9 +416,10 @@ None. Every rule is off in the game: `createBot` never sets a rule, and the rule
 
 ## Not done yet
 
-- Change 3: SK9b with Home defence alone (the design's phase-in fallback) is queued after phase 3.
 - Change 3: a `floor-turrets` cell against a two-turret camper.
-- Phase 3 (change 1 as a patch in three formats with its age-window AI term).
+- Change 1: `WINDOW_XP[0]` 580 (the design's lever when the first evolve passes 75 s; it reached 75.3 s).
+- Change 1: the rank-II timing gap, A18.12's per-age rows and Long War: outside the board's rows.
+- Changes 3 steps 4a-6 and every other change: not part of this job.
 
 ## Questions for the owner or reviewer
 
@@ -325,8 +428,8 @@ None. Every rule is off in the game: `createBot` never sets a rule, and the rule
   measures what the design asked.
 - **The floor cannot pass SK9 and SK9b together in one arena.** With the counter floor, spam drops to 33-34% (tier 0
   passes) but the new player drops to 47%. Without it, the new player stays near 64% but spam wins 60-67%. The design's
-  fallback (Home defence from match 3, the counter floor from Arena 2) is a meta decision for SIG-LEAD; the Home-only
-  numbers will be in this report.
+  fallback (Home defence from match 3, the counter floor from Arena 2) keeps the new player at 65.8% and leaves Arena 1's
+  spam at 52-60%; choosing it is a meta decision for SIG-LEAD.
 - **`bait_switch` beats the counter floor by 21-25 points.** Is that the skill the item asks for (reading the bot's
   answer and switching), or a hole? The design says hole (≤ +5). A fix I would try next: the counter floor answers the
   switch only after the foe's new group has been on the lane for a few seconds, so the switch pays for its own army

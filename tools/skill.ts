@@ -766,7 +766,7 @@ export async function runSkill(o: SkillOptions, content: CompiledContent = gameC
     row({
       row: 'SK9b',
       kind,
-      metric: `The new player: matches 3-20 proxy (starter plan, L${o.floorLevel}) vs tiers 0-II, pooled${floorOn ? ', floor on' : ', live AI'}`,
+      metric: `The new player: matches 3-20 proxy (starter plan, L${o.floorLevel}) vs tiers 0-II, pooled${floorOn ? ', floor on' : o.botRules.length > 0 ? `, rules ${o.botRules.join('+')}` : ', live AI'}`,
       value: `${pct(all.rate)} (0: ${fmtNum(h('sk9b.0')?.rate.value ?? Number.NaN, 1)}%, I: ${fmtNum(h('sk9b.1')?.rate.value ?? Number.NaN, 1)}%, II: ${fmtNum(h('sk9b.2')?.rate.value ?? Number.NaN, 1)}%)`,
       target: `${T.sk9b[0]}-${T.sk9b[1]}% with change 3's floor on`,
       verdict: judge(M, kind, all.rate.value, { min: T.sk9b[0], max: T.sk9b[1] }, { percent: true }),
