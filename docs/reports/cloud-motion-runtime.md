@@ -236,3 +236,20 @@ own phases the slide is less visible. Left for a later step or for the reviewer 
    (`signatureFeel.ts` `shellLayout` and the staging's sticky rows). Should a follow-up fix that first and then
    redo R5's eased slide?
 4. R2: is the step-and-stop worth its own job now that R1 gives queued units different phases?
+
+## Final checks
+
+Before the last push: `npm run typecheck` and `npm run lint` clean; the whole vitest suite 440 files, 9778 passed
+(2 skipped, as before); `npm run build` passes. The AI-tells pass (no two units doing the same thing on the same
+beat): loops start on each unit's own phase (R1); the cheer has a per-unit delay and a motion by body (R6); the
+ready loop starts on its own phase (C6); a line falling back turns on staggered beats (R4); flyers of one kind bob
+with a slightly different period each (R3). Evidence images total about 1.7 MB.
+
+## Summary
+
+Steps done: C11 (dead flyers fall and crash), R1 (per-unit loop phase, including a walk after idle or an attack),
+R6 (the cheer by body type, on each unit's own beat), C6's ready-loop hook (plus the guard room, which no shipped
+sheet needs today), R3 (hover by size) and R4 (the turn as a hop, staggered). Not done: R2 (step-and-stop) and R5
+(eased row slide, reverted because of a testudo row bug that is already there), the `ready` clips (batch 1) and the
+pike clamps (question 2). The last pushed commit is named in the push log of branch `motion-runtime`.
+
