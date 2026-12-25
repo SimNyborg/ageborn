@@ -4836,6 +4836,10 @@ PLAN-3 section 6.1 items 1-3; DESIGN B15.5 lists the contracts. Choices where th
   moves nobody; the pinned live and drop-2 hashes were dropped (the goldens prove the sim; REVIEW-D3S round 1).
 - **`splash_stagger` "into an aim"** lets three staggerers walk into the held aimer's range (a short splash gun held
   600 lu away never reached a 360-range sniper; REVIEW-D3S round 2).
+- **The dev-spawned battle test reads per sim track.** The built rules come from a Tankette-against-Barrier lane no
+  drop-3 kind touches (its charge swings land in both drop-3 states); the ten-card battle asserts shots, deaths and
+  EMP pulses, and the all-or-none clause holds per track (K3a: fuse, dive bomb and strafe; K3b: switch, pulse, primed,
+  splash stagger), so main stays green whichever of SIM-A3 and SIM-B3 merges first (REVIEW-D3S round 3).
 
 ## MEM follow-up: what CI's WebKit number is made of, and three screens the game kept alive (WP5 render, WP7 UI, WP6 audio, WP12 tests; 2026-12-25)
 

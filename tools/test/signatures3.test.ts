@@ -198,7 +198,16 @@ describe('drop 3\'s event counts', () => {
     expect(c).toMatchObject({ empPulses: 1, empStuns: 1, pulses: 1, pulseMarks: 2, splashStaggers: 1 });
   });
 
-  it('reads a dev-spawned battle of drop 3\'s kind cards in their own ages; once K3a and K3b fire one kind, all must', () => {
+  it('plays the built rules on a lane no drop-3 kind touches: the Tankette lands its charge swings', () => {
+    const lane = (card: string) => [{ card, count: 4, p: 700 }];
+    const r = runLane3(fx, { groups: [lane('tankette'), lane('barrier_trooper')], hold: [null, null], seconds: 60, seed: 5, until: 'time' });
+    expect(r.chargeHits).toBeGreaterThan(0);
+    // no drop-3 kind fires here, with or without K3a and K3b, so the built rules read the same in both states
+    const c = r.counts;
+    expect([c.fuseStuck, c.diveLock.bomb, c.diveLock.strafe, c.hardlightOff, c.pulseMarks, c.primedOn, c.splashStaggers]).toEqual([0, 0, 0, 0, 0, 0, 0]);
+  }, 60_000);
+
+  it('reads a dev-spawned battle of drop 3\'s kind cards in their own ages; per sim track, once one kind fires, all of that track\'s must', () => {
     const cards = ['sticky_bomber', 'dive_bomber', 'star_fighter', 'barrier_trooper', 'emp_saboteur', 'gravity_sage', 'assault_gun', 'tankette', 'walker_mech', 'pulse_trooper'];
     const r = runLane3(fx, {
       groups: [cards.map((card, i) => ({ card, count: 4, p: 700 - i * 15 })), cards.map((card, i) => ({ card, count: 4, p: 700 - i * 15 }))],
@@ -209,17 +218,19 @@ describe('drop 3\'s event counts', () => {
     });
     for (const id of cards) expect(fx.units[id]?.age === 'modern' || fx.units[id]?.age === 'future' || fx.units[id]?.age === 'cosmic', id).toBe(true);
     const c = r.counts;
-    const kinds: Record<string, number> = {
-      fuse: c.fuseStuck, 'dive bomb': c.diveLock.bomb, 'dive strafe': c.diveLock.strafe, 'EMP switch': c.hardlightOff,
-      pulse: c.pulseMarks, primed: c.primedOn, 'splash stagger': c.splashStaggers,
-    };
-    // the battle plays the built rules (the Tankette's charge swings, Cover glances, hits)
-    expect(r.chargeHits + r.glanced).toBeGreaterThan(0);
+    // the battle is played: shots and deaths on both drop-3 states (an EMP switch may keep Cover off and cut charges short)
+    expect(Object.values(r.shells).reduce((a, n) => a + n, 0)).toBeGreaterThan(0);
+    expect(Object.values(r.deaths).reduce((a, n) => a + n, 0)).toBeGreaterThan(0);
     expect(c.empPulses).toBeGreaterThan(0);
-    // today the drop-3 rules are not on main (K3a, K3b): all 0; once one kind fires, every kind must
-    const fired = Object.entries(kinds).filter(([, n]) => n > 0).map(([k]) => k);
-    if (fired.length > 0) expect(Object.keys(kinds).filter((k) => !fired.includes(k))).toEqual([]);
-    else expect(Object.values(kinds).every((n) => n === 0)).toBe(true);
+    // K3a (SIM-A3) and K3b (SIM-B3) merge apart: each track's kinds are all 0 before it merges and all fire after
+    const tracks: Record<string, Record<string, number>> = {
+      K3a: { fuse: c.fuseStuck, 'dive bomb': c.diveLock.bomb, 'dive strafe': c.diveLock.strafe },
+      K3b: { 'EMP switch': c.hardlightOff, pulse: c.pulseMarks, primed: c.primedOn, 'splash stagger': c.splashStaggers },
+    };
+    for (const [track, kinds] of Object.entries(tracks)) {
+      const fired = Object.keys(kinds).filter((k) => (kinds[k] ?? 0) > 0);
+      if (fired.length > 0) expect(Object.keys(kinds).filter((k) => !fired.includes(k)), track).toEqual([]);
+    }
   }, 60_000);
 });
 

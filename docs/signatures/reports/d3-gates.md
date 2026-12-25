@@ -3,10 +3,27 @@
 **Status:** the "now" half of PLAN-3 6.10 is built and pushed on `d3-gates`: G3a (merged), the drop-3 fixture, the
 kinds and their off variants, the event counts, "AI off", G2's scenarios, G5's proxies, the SK rows with the SK3
 lever drivers, G4, G1's reported rows, G6's breakers, WP, the smoke event table, the shard table and a CLI. What waits
-is listed below with what it waits for. Branch `d3-gates`, merged up to `main-ipy06f` 9c12174.
+is listed below with what it waits for. Branch `d3-gates`, merged up to `main-ipy06f` b4be0cc (SIM-B3 in, SIM-A3 not yet).
 
 Brief: PLAN-3 section 6.10, only the parts that run now behind the switch (PLAN-3 section 4). Everything plays a
 drop-3-shaped fixture (`tools/test/drop3Fixture.ts`); none of it changes `src/`.
+
+## FIX round 3 (REVIEW-D3S, checked at 1cdce2c): answered
+
+1. **The dev-spawned battle failed once the sims were in.** With K3b, the EMP switch keeps the Barrier walls off and
+   cuts every Tankette charge short, so the old `chargeHits + glanced > 0` read 0. The test is now two:
+   - The built rules are read from a Tankette ×4 against Barrier Trooper ×4 lane that no drop-3 kind touches (the test
+     asserts all seven kind counts are 0 there). The Tankette lands 7 charge swings, the same with and without K3a and
+     K3b.
+   - The ten-card battle asserts shots, deaths and EMP pulses (built rules), and the "once one kind fires, all must"
+     clause now holds per sim track: K3a (fuse, dive bomb, dive strafe) and K3b (EMP switch, pulse marks, primed,
+     splash stagger). Measured on this tree, merged with `main-ipy06f` b4be0cc (SIM-B3 in, SIM-A3 not): K3a 0/0/0,
+     K3b switch 20, marks 24, primed 40, staggers 23; EMP pulses 13, glances 98, charge swings 0. So the test holds
+     with only K3b, and with both it is the reviewer's combined read (every kind fires). The merge order cannot turn
+     main red.
+2. **Ruling 14.1 REVIEW-1, G6** and 3. **Ruling 14.1 CONTENT-3-1** were acted on in 807145b (below, "The lead's
+   rulings round 1"): the +2 floor, the forced held-ball scenario trained in threes, invalid without a
+   `dive { telegraph }` lock, the lock-count column, and the Conscript camp's G1 row.
 
 ## The lead's rulings round 1 (PLAN-3 14.1): acted on
 
