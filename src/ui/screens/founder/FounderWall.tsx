@@ -64,8 +64,11 @@ function wallMarkup(hands: number, total: number, press: number | null, prefix: 
 export interface FounderWallProps {
   hands: number;
   total: number;
-  /** `card`: Profile and the Result (about 200 px wide); `welcome`: the welcome card; `mark`: one large hand; `mini`: a chip. */
-  size?: 'card' | 'welcome' | 'mark' | 'mini';
+  /**
+   * `card`: Profile (about 200 px wide); `step`: the Result's founder step (shrinks on short screens); `welcome`: the
+   * welcome card; `mark`: one large hand; `mini`: a chip.
+   */
+  size?: 'card' | 'step' | 'welcome' | 'mark' | 'mini';
   /** The hand (0-based) whose moment plays now. */
   press?: number | null;
   /** Change it to replay the press. */

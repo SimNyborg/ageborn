@@ -15,6 +15,11 @@
   width: 200px;
   height: auto;
 }
+.fw--step {
+  flex: none;
+  width: 168px;
+  height: auto;
+}
 .fw--welcome {
   width: min(300px, 100%);
   height: auto;
@@ -228,10 +233,12 @@
 
 /* ---- The Result step ---------------------------------------------------------------------------- */
 .fd-step {
-  display: grid;
-  /* left, under the row's title, like every other reward row */
-  justify-items: start;
-  gap: 8px;
+  /* the wall, with its gift and the one action beside it: one band, so the step fits a short Rewards panel */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 2px;
 }
 .fd-step__label {
   font-weight: 900;
@@ -242,9 +249,56 @@
 }
 .fd-step__gift {
   display: flex;
-  gap: 12px;
-  align-items: center;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
   animation: ui-pop var(--ui-dur-small) var(--ui-ease-back) 1400ms both;
+}
+.fd-step__looks,
+.fd-step__skin {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.fd-step__gift > .fd-step__looks {
+  /* the whole width beside the wall, so a long look name ellipsizes only when it must */
+  align-self: stretch;
+}
+.fd-step__skin {
+  flex: 1 1 auto;
+}
+.fd-step__skin > .ui-art {
+  flex: none;
+  width: 34px;
+}
+.fd-step__name {
+  flex: 0 1 auto;
+  font-size: 13px;
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fd-step__gift .result-rank__worn {
+  margin-left: 0;
+}
+/* short landscape screens (a phone on its side): a smaller wall so the gift and its action sit beside it */
+@container ui-root (max-height: 480px) {
+  .fw--step {
+    width: 100px;
+  }
+  .fd-step {
+    column-gap: 10px;
+  }
+}
+/* the step's Amber on its title line, the icon beside the number (as the Promoted step's Dust) */
+.result-reward__amber {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 .fd-step__banner {
   transform-origin: 50% 0;

@@ -6,7 +6,7 @@
  *   even for a save that carries a founder field;
  * - with it on: the welcome comes once on Home and closes for good, the Profile card shows the wall and the pick,
  *   the pick owns the skin, Settings › About has its line and the reset step says what is kept;
- * - the Result step shows the hand with its looks, and Wear it puts them on.
+ * - the Result step shows the hand with its looks, and Wear it puts them on; after the pick, hand 3 shows the skin.
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { content, founderPreview } from '@/content';
@@ -67,6 +67,10 @@ describe('the screens founder model agrees with meta', () => {
 
   it('reads the close date as the copy says it, in the zone the window ends in', () => {
     expect(model.founderCloseDate(preview, 'en')).toBe('March 1, 2027');
+    // UTC-12: the named day runs until 11:59:59 UTC the next day, and the next instant is the next day
+    const at = (closesAt: number) => model.founderCloseDate({ ...preview, founder: { ...preview.founder, closesAt } }, 'en');
+    expect(at(Date.UTC(2027, 2, 2, 11, 59, 59))).toBe('March 1, 2027');
+    expect(at(Date.UTC(2027, 2, 2, 12, 0, 0))).toBe('March 2, 2027');
   });
 });
 
@@ -154,6 +158,25 @@ describe('the switch on', () => {
     m.click('[data-testid="reward-founder-wear"]');
     expect(m.save.value.profile.banner).toBe(preview.founder.banner.id);
     expect(m.save.value.profile.title).toBe(preview.founder.title.id);
+    expect(m.q('[data-testid="reward-founder-worn"]')).not.toBeNull();
+    expect(text(m.q('[data-testid="reward-founder-worn"]')!)).toContain('Wearing it');
+  });
+
+  it('the hand-3 step shows the chosen skin where the pick button was', () => {
+    const before = founder(6);
+    const r = meta.addFounderWin(before, preview);
+    const step = r.steps[0]!;
+    expect(step.kind === 'founder' && step.skinPick).toBe(true);
+    const info = fixtureResult(preview, 'player');
+    m = mount({ save: r.save, content: preview, routes: [{ id: 'home' }, { id: 'result', info: { ...info, rewards: [...info.rewards, step] } }] });
+    m.click('[data-testid="result-skip"]');
+    expect(m.q('[data-testid="reward-founder-chosen"]')).toBeNull();
+    m.click('[data-testid="reward-founder-pick"]');
+    m.click('[data-testid="founder-pick-take"]');
+    const chosen = m.save.value.founder?.skin;
+    expect(typeof chosen === 'string' && chosen !== 'pending' && chosen !== 'dust').toBe(true);
+    expect(m.q('[data-testid="reward-founder-pick"]')).toBeNull();
+    expect(m.q('[data-testid="reward-founder-chosen"]')).not.toBeNull();
     expect(m.q('[data-testid="reward-founder-worn"]')).not.toBeNull();
   });
 });

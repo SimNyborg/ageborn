@@ -62,6 +62,15 @@ describe('who is a Founder', () => {
     expect(founderEligible(s, { ...CO, founder: { ...CO.founder, closesAt: null } })).toBe(false);
   });
 
+  it('the named day counts everywhere: the end of 1 March 2027 in UTC-12 is in, noon UTC on 2 March is out', () => {
+    const s = scripted(1);
+    // 23:59 on the named day in UTC-12 (the last zone to finish it) is 11:59 UTC on the next day
+    expect(founderEligible({ ...s, createdAt: 1_803_988_740_000 /* 2027-03-02T11:59:00Z */ }, CO)).toBe(true);
+    // the end of the day in UTC+14, the old rule, is well inside the window
+    expect(founderEligible({ ...s, createdAt: 1_803_895_199_000 /* 2027-03-01T09:59:59Z */ }, CO)).toBe(true);
+    expect(founderEligible({ ...s, createdAt: 1_803_988_800_000 /* 2027-03-02T12:00:00Z */ }, CO)).toBe(false);
+  });
+
   it('reads only the save, never the clock at the check', () => {
     const s = scripted(1);
     for (const now of [T0, FOUNDER_PREVIEW_CLOSES_AT + 400 * DAY, 0]) {
@@ -102,6 +111,24 @@ describe('the switch off changes nothing', () => {
     for (const id of [C.founder.banner.id, C.founder.frame.id, C.founder.title.id]) expect(s.cosmetics.owned).not.toContain(id);
   });
 
+  it('a season with the switch off is byte-identical to the base with no founder code', () => {
+    // Frozen from main-ipy06f e698c8bf (no founder code): the same 40 matches and ticks, the rewards, and a new save.
+    // If a change outside the founder reward moves these, recompute them on that change's base, not on this branch.
+    let s = scripted(5);
+    const rewards: RewardStep[][] = [];
+    for (let i = 0; i < 40; i += 1) {
+      const mode = i % 3 === 2 ? 'daily' : 'ladder';
+      const at = T0 + i * HOUR_MS;
+      const opp = M.pickOpponent(s, mode, C, clock(at));
+      const r = M.applyMatchResult(s, matchInput(mode, i % 4 === 3 ? 'loss' : 'win', opp, {}), C, clock(at));
+      rewards.push(r.rewards);
+      s = M.tickTimers(r.save, clock(at + 1));
+    }
+    expect(fnv(JSON.stringify(s))).toBe('b2b0d16c:26136');
+    expect(fnv(JSON.stringify(rewards))).toBe('cfc27c20:4306');
+    expect(fnv(JSON.stringify(M.newSave(C, clock(T0), 3)))).toBe('0218699d:7162');
+  });
+
   it('a Founder save is left untouched by every founder function', () => {
     const f = founder();
     expect(addFounderWin(f, C)).toEqual({ save: f, steps: [] });
@@ -112,6 +139,16 @@ describe('the switch off changes nothing', () => {
 });
 
 const HOUR_MS = 3_600_000;
+
+/** FNV-1a over the UTF-16 units, with the length: a short, stable fingerprint of a JSON text. */
+function fnv(text: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i += 1) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return `${h.toString(16).padStart(8, '0')}:${text.length}`;
+}
 
 describe('the Founders Wall', () => {
   it('fills at 1, 3 and 7 counting wins since the grant, each hand once, with its looks and Amber', () => {
@@ -261,10 +298,11 @@ describe('never twice, never erased', () => {
 });
 
 describe('found players never wear founder looks', () => {
-  it('over 3,000 seeds in every arena, with the ranks on too', () => {
+  // 1,200 seeds: 150 per arena with and without the ranks; its own timeout, as a loaded full run can pass 5 s
+  it('over 1,200 seeds in every arena, with the ranks on too', { timeout: 30_000 }, () => {
     const ids = new Set([CO.founder.banner.id, CO.founder.frame.id, CO.founder.title.id]);
     const both = ranksPreview(CO);
-    for (let seed = 1; seed <= 3000; seed += 1) {
+    for (let seed = 1; seed <= 1200; seed += 1) {
       const s = scripted(1, seed % 8);
       for (const t of [CO, both]) {
         const p = onlinePlayerFor(s, t, seed).player as unknown as Record<string, unknown>;

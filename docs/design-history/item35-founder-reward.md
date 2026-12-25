@@ -130,8 +130,8 @@ Content (`content.founder`, data; section 7.1):
 
 - `phase`: `'off'` (today: nothing granted, nothing shown, any founder data in a save kept untouched), `'open'` (the
   launch build: grants and shows), `'closed'` (the closing build: shows and keeps every Founder, grants nobody new).
-- `closesAt`: the close date as epoch ms (end of the last day, 23:59:59 in UTC+14, so every time zone gets the whole
-  day). One number in the build.
+- `closesAt`: the close date as epoch ms (end of the last day, 23:59:59 in UTC-12, the last zone to finish a day, so
+  every time zone gets the whole day; the copy says "on or before" that day). One number in the build.
 
 A save **becomes a Founder** at `tickTimers` (load, import, every timer tick) or at `newSave` when all of these hold:
 
@@ -306,7 +306,7 @@ content and drop the movement.
 | Key | Text |
 |---|---|
 | `founder.welcome.title` | You're a Founder |
-| `founder.welcome.body` | You started Ageborn before {date}. Thank you for being here this early. |
+| `founder.welcome.body` | You started Ageborn on or before {date}. Thank you for being here this early. |
 | `founder.welcome.wall` | Win three times and fill the Founders' Wall: a banner and the Founder title, a frame, and a Rare skin you pick, with Amber at each hand. |
 | `founder.welcome.play` | Play |
 | `founder.profile.title` | Founder |
@@ -314,13 +314,13 @@ content and drop the movement.
 | `founder.profile.next` | Next hand: {count, plural, one {# more win} other {# more wins}} that count |
 | `founder.profile.done` | All three hands are yours. |
 | `founder.profile.pick` | Pick your Rare skin |
-| `founder.info.body` | Players who started before {date} are Founders. Wins that count (Ranked, the Daily, War Path stars) fill the wall. The banner, the frame and the title are only for Founders. The skin is a Rare skin from the Wardrobe Crate. |
+| `founder.info.body` | Players who started on or before {date} are Founders. Wins that count (Ranked, the Daily, War Path stars) fill the wall. The banner, the frame and the title are only for Founders. The skin is a Rare skin from the Wardrobe Crate. |
 | `founder.result.hand` | Founders' Wall: hand {n} of 3 |
 | `founder.pick.title` | Pick one Rare skin |
 | `founder.pick.later` | Pick later |
 | `founder.pick.allOwned` | You own every Rare skin, so this hand pays {dust} Dust. |
 | `founder.reset.kept` | Your Founder mark stays on this device. |
-| `about.founder` | Players who started before {date} are Founders. |
+| `about.founder` | Players who started on or before {date} are Founders. |
 | `banner.cave_wall.name` | Cave Wall |
 | `frame.cornerstone.name` | Cornerstone Frame |
 | `title.founder.name` | Founder |

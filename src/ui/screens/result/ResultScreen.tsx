@@ -10,16 +10,16 @@ import { ordinal } from '../board/model';
 import type { BoardUi } from '../board/types';
 import './result.css';
 import { ResultCrest, ResultHero } from './ResultCrest';
-import { ageNameKey, arenaNameKey, frameNameKey, questNameKey, titleNameKey } from '@/content/keys';
+import { ageNameKey, arenaNameKey, frameNameKey, questNameKey, skinNameKey, titleNameKey } from '@/content/keys';
 import type { Content, QuestDef } from '@/content/types';
-import type { AgeId, CapsuleTier, MatchResultInput, MatchStats, RewardStep } from '@/contracts';
+import type { AgeId, CapsuleTier, MatchResultInput, MatchStats, RewardStep, SkinId } from '@/contracts';
 import { fnv1a32, TICK_MS } from '@/core';
 import { goalMet, goalText, levelNameKey } from '../model/warPath';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Button } from '../../components/Button';
 import { ActionBar, type ActionBarProps } from '../../components/Layout';
-import { CardTile } from '../../components/CardTile';
+import { CardArt, CardTile } from '../../components/CardTile';
 import { AiBadge } from '../../components/Chips';
 import { formatClock, formatInt, formatSigned, withoutAiPrefix } from '../../components/format';
 import { StakesCause, stakesCauseKind } from './StakesCause';
@@ -48,7 +48,7 @@ import { useCollect } from '../../components/collect';
 import { ClayMeter, ProgressBar } from '../../components/Meters';
 import type { ResultCard, RouteOf } from '../../router';
 import { useUi } from '../context';
-import { cardTile } from '../model/cards';
+import { cardDef, cardGlyph, cardTile } from '../model/cards';
 import { onlineOf, opponentName } from '../model/opponent';
 import { PlayerChip } from '../home/online';
 import { requestRankedSearch } from '../home/ranked';
@@ -607,6 +607,19 @@ function FounderStage(p: { step: Extract<RewardStep, { kind: 'founder' }>; anima
     services.setProfile({ ...(st.banner ? { banner: st.banner } : {}), ...(st.title ? { title: st.title } : {}), ...(st.frame ? { frame: st.frame } : {}) });
   };
   const pending = s.founder?.skin === 'pending';
+  const chosen = st.skinPick && s.founder && s.founder.skin !== 'pending' && s.founder.skin !== 'dust' && s.founder.skin !== null ? s.founder.skin : null;
+  // The step's one action must be seen: bring the whole row into the panel when it lands (on a notched phone the
+  // Rewards panel is short, and the step comes in below the rows before it), and again once its gift has popped in.
+  const stepRef = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const show = () => stepRef.current?.closest('li')?.scrollIntoView?.({ block: 'nearest', behavior: kit.reduceMotion ? 'auto' : 'smooth' });
+    const a = setTimeout(show, 60);
+    const b = setTimeout(show, kit.reduceMotion ? 200 : 1650);
+    return () => {
+      clearTimeout(a);
+      clearTimeout(b);
+    };
+  }, []);
   return (
     <RewardRow
       testid={`reward-founder-${st.hand}`}
@@ -615,31 +628,37 @@ function FounderStage(p: { step: Extract<RewardStep, { kind: 'founder' }>; anima
       value={
         st.amber > 0 ? (
           <span class="result-reward__amber" data-currency="amber">
-            <AmberIcon size={22} /> {formatSigned(st.amber, locale)}
+            <AmberIcon size={20} /> {formatSigned(st.amber, locale)}
           </span>
         ) : st.dust > 0 ? (
           <span class="result-reward__dust" data-currency="dust">
-            <DustIcon size={22} /> {formatSigned(st.dust, locale)}
+            <DustIcon size={20} /> {formatSigned(st.dust, locale)}
           </span>
         ) : undefined
       }
       tone="gold"
+      valueOnTitle
     >
-      <span class="fd-step">
-        <FounderWall hands={st.hand} total={total} press={p.animate ? st.hand - 1 : null} label={t('founder.profile.wallLabel', { n: st.hand, total })} testid="reward-founder-wall" />
+      <span class="fd-step" ref={stepRef}>
+        <FounderWall hands={st.hand} total={total} size="step" press={p.animate ? st.hand - 1 : null} label={t('founder.profile.wallLabel', { n: st.hand, total })} testid="reward-founder-wall" />
         <span class="fd-step__gift" data-testid="reward-founder-gift">
-          {st.banner ? <BannerArt id={st.banner} width={34} class="fd-step__banner" /> : null}
-          {st.title ? <TitleRibbon text={t(titleNameKey(st.title))} tier="ochre" /> : null}
-          {st.frame ? (
-            wornAt !== null ? (
-              <FrameSwap from={wornAt} to={st.frame} size={40} testid="reward-founder-swap">
-                <Avatar spec={s.profile.avatar} size={40} crop="head" frameColor={FRAME_COLORS[st.frame] ?? FRAME_COLORS.none!} label={t(frameNameKey(st.frame))} />
-              </FrameSwap>
-            ) : (
-              <Avatar spec={s.profile.avatar} size={40} crop="head" ring={st.frame} frameColor={FRAME_COLORS[st.frame] ?? FRAME_COLORS.none!} label={t(frameNameKey(st.frame))} />
-            )
+          {st.banner || st.frame || chosen ? (
+            <span class="fd-step__looks">
+              {st.banner ? <BannerArt id={st.banner} width={26} class="fd-step__banner" /> : null}
+              {st.title ? <TitleRibbon text={t(titleNameKey(st.title))} tier="ochre" /> : null}
+              {st.frame ? (
+                wornAt !== null ? (
+                  <FrameSwap from={wornAt} to={st.frame} size={34} testid="reward-founder-swap">
+                    <Avatar spec={s.profile.avatar} size={34} crop="head" frameColor={FRAME_COLORS[st.frame] ?? FRAME_COLORS.none!} label={t(frameNameKey(st.frame))} />
+                  </FrameSwap>
+                ) : (
+                  <Avatar spec={s.profile.avatar} size={34} crop="head" ring={st.frame} frameColor={FRAME_COLORS[st.frame] ?? FRAME_COLORS.none!} label={t(frameNameKey(st.frame))} />
+                )
+              ) : null}
+              {st.frame ? <b class="fd-step__name">{t(frameNameKey(st.frame))}</b> : null}
+              {chosen ? <FounderChosenSkin id={chosen} /> : null}
+            </span>
           ) : null}
-          {st.frame ? <b>{t(frameNameKey(st.frame))}</b> : null}
           {st.banner || st.frame ? (
             wearing ? (
               <span class="result-rank__worn" data-testid="reward-founder-worn">
@@ -664,10 +683,30 @@ function FounderStage(p: { step: Extract<RewardStep, { kind: 'founder' }>; anima
               {t('founder.profile.pick')}
             </Button>
           ) : null}
+          {chosen ? (
+            <span class="result-rank__worn" data-testid="reward-founder-worn">
+              <CheckIcon size={16} /> {t('founder.result.worn')}
+            </span>
+          ) : null}
         </span>
       </span>
       {pick ? <FounderSkinPick onClose={() => setPick(false)} /> : null}
     </RewardRow>
+  );
+}
+
+/** The hand-3 skin once picked: its card art in the skin and its name, where the pick button was. */
+function FounderChosenSkin(p: { id: SkinId }) {
+  const { t, content } = useUi();
+  const skin = content.skins[p.id];
+  if (!skin) return null;
+  const target = cardDef(content, skin.target);
+  const baseAge = skin.target.startsWith('base.') ? (skin.target.slice(5) as AgeId) : null;
+  return (
+    <span class="fd-step__skin" data-testid="reward-founder-chosen">
+      <CardArt card={skin.target} age={target?.age ?? baseAge ?? 'stone'} glyph={target ? cardGlyph(target) : 'heavy'} size={34} skin={p.id} />
+      <b class="fd-step__name">{t(skinNameKey(p.id))}</b>
+    </span>
   );
 }
 

@@ -11,7 +11,8 @@ import type { Content, FounderTables } from './types';
 
 export const founder: FounderTables = {
   phase: 'off',
-  // Owner decision 1 (design 9): the launch day plus 30 days, end of the day in UTC+14. Unset until the launch date is.
+  // Owner decision 1 (design 9): the launch day plus 30 days, end of that day in UTC-12 (the last zone to
+  // finish a day, so every zone gets the whole day). Unset until the launch date is.
   closesAt: null,
   banner: { id: 'cave_wall', nameKey: 'banner.cave_wall.name' },
   frame: { id: 'cornerstone', nameKey: 'frame.cornerstone.name' },
@@ -28,10 +29,10 @@ export const founder: FounderTables = {
 };
 
 /**
- * A preview close date for dev pages and tests (2027-03-01 23:59:59 in UTC+14, 09:59:59 UTC). Not the owner's date: the live
- * content keeps `closesAt` null until the owner sets one.
+ * A preview close date for dev pages and tests: the end of 1 March 2027 in UTC-12 (2027-03-01 23:59:59 at UTC-12,
+ * 2027-03-02 11:59:59 UTC). Not the owner's date: the live content keeps `closesAt` null until the owner sets one.
  */
-export const FOUNDER_PREVIEW_CLOSES_AT = 1_803_895_199_000;
+export const FOUNDER_PREVIEW_CLOSES_AT = 1_803_988_799_000;
 
 /**
  * A copy of the content with the founder switch on (`'open'`, or the phase given) and a preview close date: what

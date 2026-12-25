@@ -17,7 +17,7 @@
   "founder": {
     "welcome": {
       "title": "You're a Founder",
-      "body": "You started Ageborn before {date}. Thank you for being here this early.",
+      "body": "You started Ageborn on or before {date}. Thank you for being here this early.",
       "wall": "Wins that count fill the Founders' Wall. At 1, 3 and 7 wins you get the Cave Wall banner and the Founder title, the Cornerstone Frame, and a Rare skin you pick, with Amber at each hand.",
       "play": "Play",
       "close": "Close"
@@ -34,13 +34,13 @@
     },
     "info": {
       "title": "Founders",
-      "body": "Players who started before {date} are Founders. Wins that count (Ranked, the Daily, War Path stars) fill the wall. The banner, the frame and the title are only for Founders. The skin is a Rare skin from the Wardrobe Crate.",
+      "body": "Players who started on or before {date} are Founders. Wins that count (Ranked, the Daily, War Path stars) fill the wall. The banner, the frame and the title are only for Founders. The skin is a Rare skin from the Wardrobe Crate.",
       "keep": "Your Founder mark stays on this device after Reset progress. Clearing the browser's data removes it with your save, so back it up with Export."
     },
     "result": {
       "hand": "Founders' Wall: hand {n} of {total}",
       "wear": "Wear it",
-      "worn": "Worn"
+      "worn": "Wearing it"
     },
     "pick": {
       "title": "Pick one Rare skin",
@@ -55,7 +55,7 @@
     "reset": {
       "kept": "Your Founder mark stays on this device."
     },
-    "about": "Players who started before {date} are Founders.",
+    "about": "Players who started on or before {date} are Founders.",
     "customize": {
       "row": "Special",
       "arenaRow": "Arena banners"

@@ -54,13 +54,13 @@ export function founderSkinChoices(s: Pick<SaveDoc, 'skins'>, content: Content):
 }
 
 /**
- * The close date as the copy says it ("1 March 2027"): `closesAt` is the end of that day in UTC+14, so the day is
- * read in that zone. Empty while no date is set.
+ * The close date as the copy says it ("1 March 2027"): `closesAt` is the end of that day in UTC-12, so the day is
+ * read in that zone (`Etc/GMT+12`; the IANA sign is reversed). Empty while no date is set.
  */
 export function founderCloseDate(content: Content, locale: string): string {
   const at = content.founder.closesAt;
   if (at === null) return '';
-  return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Pacific/Kiritimati' }).format(new Date(at));
+  return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Etc/GMT+12' }).format(new Date(at));
 }
 
 /** "March 2027": the month and year the save became a Founder (`since`, the save's start), in the player's zone. */
