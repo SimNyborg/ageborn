@@ -17,7 +17,7 @@ import { BannerArt, FRAME_COLORS, TitleRibbon, titleTier } from '../../component
 import { Button, IconButton } from '../../components/Button';
 import { CardTile } from '../../components/CardTile';
 import { AiBadge, Pill } from '../../components/Chips';
-import { formatClock, formatInt, tierNumeral, withoutAiPrefix } from '../../components/format';
+import { formatClock, formatInt, tierLabel, tierWord, withoutAiPrefix } from '../../components/format';
 import { CardsIcon, CastleIcon, CheckIcon, CrownIcon, PencilIcon, ReplayIcon, RobotIcon, StarIcon, SwordsIcon, TrophyIcon } from '../../components/icons';
 import { KeyStats, More, type KeyStat } from '../../components/KeyStats';
 import { Empty, Panel, ScreenFrame } from '../../components/Layout';
@@ -225,7 +225,7 @@ export function ProfileScreen(_p: { route: RouteOf<'profile'> }) {
                 testid="stat-peak"
                 icon={<RobotIcon size={20} />}
                 label={t('ui.profile.highestTier')}
-                value={v.highestTierBeaten === null ? t('ui.profile.none') : tierNumeral(v.highestTierBeaten)}
+                value={v.highestTierBeaten === null ? t('ui.profile.none') : tierWord(v.highestTierBeaten, t)}
               />
               <Stat testid="stat-winrate" label={t('ui.profile.winRate')} value={t('ui.profile.percent', { n: winRate })} />
               <Stat icon={<StarIcon size={20} />} label={t('ui.profile.codex')} value={formatInt(v.codexLevel, locale)} />
@@ -257,14 +257,14 @@ export function ProfileScreen(_p: { route: RouteOf<'profile'> }) {
               {v.byTier.map((r) => (
                 <div key={r.tier} class="prof-tier">
                   <span class="prof-tier__name">
-                    <AiBadge size="sm" /> {r.tier <= 0 ? t('ui.vs.tierRookie') : t('ui.vs.tier', { tier: tierNumeral(r.tier) })}
+                    <AiBadge size="sm" /> {tierLabel(r.tier, t)}
                   </span>
                   <ProgressBar
                     value={r.wins}
                     max={Math.max(1, r.wins + r.losses)}
                     tone="green"
                     thin
-                    label={t('ui.vs.tier', { tier: tierNumeral(r.tier) })}
+                    label={tierLabel(r.tier, t)}
                   />
                   <span class="prof-tier__wl ui-num" style={{ opacity: 0.6 + (0.4 * (r.wins + r.losses)) / maxTier }}>
                     {t('ui.profile.wl', { w: r.wins, l: r.losses })}

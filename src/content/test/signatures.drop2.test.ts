@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import type { AbilityDef, UnitDef } from '@/contracts/content';
 import { flattenStrings } from '@/i18n';
 import strings from '@/i18n/content.en.json';
+import tutorial from '@/i18n/tutorial.en.json';
 import { compileContent } from '../compile';
 import { albumFor, ageFlavourKeyFor, applySignatures, contentFor, counterFileFor, dropFlavourKeys, signatureStringKeys } from '../drops';
 import { baseMetaTables, content, counterFile, formationsIn, formationsOfRole, metaTables, type SignatureOverlay } from '../index';
@@ -325,6 +326,21 @@ describe('the drop-2 strings (A18.17.9)', () => {
       expect(unit(id).signature?.strongKey, id).toBe(before(id).signature?.strongKey);
       expect(unit(id).signature?.weakKey, id).toBe(before(id).signature?.weakKey);
     }
+  });
+
+  it('tells where and when a tunneler is stopped: standing at the gate as it comes up (item 8 section 3.4, F2)', () => {
+    // A melee wall held 80 lu out lets the Sapper come up behind it (measured), so the line says "at your gate" and when
+    const weak = s(unit('sapper').signature?.weakKey ?? '');
+    expect(weak).toContain('standing at your gate as it comes up');
+    expect(weak).toContain('when the ground cracks');
+    expect(weak).not.toMatch(/kept at/);
+    // The first-seen caption is card-neutral (every tunneler shows it) and names the moment and the answer
+    const caption = flattenStrings(tutorial)['hint.sig.tunnel'] ?? '';
+    expect(caption.startsWith(`${s('kw.tunnel.name')}:`)).toBe(true);
+    expect(caption).toContain('at your gate');
+    expect(caption).toContain('Train a melee troop now');
+    const names = Object.values(c.units).map((u) => table[u.nameKey] ?? '').filter((n) => n.length > 0);
+    expect(names.filter((n) => caption.includes(n))).toEqual([]);
   });
 
   it('spells out the numbers the data holds', () => {
