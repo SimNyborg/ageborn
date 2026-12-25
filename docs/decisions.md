@@ -4921,3 +4921,18 @@ numbers stay as designed and the gap is reported as an AI question (rank in calm
 - **No gate 5 lever is kept:** none moved a failing pair (the bots choose by hint, not by price or effect), and each
   was measured as a patch file only.
 
+## Item 12 prototype, phase 4 third session: gate 5's pair rule (UPGRADES-12, 2026-12-25)
+
+- **The fix is in the research choice, not in numbers.** The bots chose a pair's side by hint, style and their own
+  army; both sides cost the same and no effect size is read, so no lever could move a pair. `pairDraw`
+  (`src/ai/paths.ts`) draws between a pair's two sides once the choice lands on one: 65% for the chosen side when
+  only it matches the moment, else 60%. Every side then gets at least 35% of the draws, and the bot still leans to the
+  answer. Gate 5 passes at tier V (every judged side 32% or more on the overlay).
+- **Overlay only, tiers V+ only.** Without `turretPaths` the draw is skipped, so live bots keep their RNG stream.
+  Drawing for tiers II-IV made tier IV lose A18.12's "a few soldiers, then evolve" row (19% / 15% against 8.5% / 10%);
+  those tiers take the side the moment asks for, as before. Gate 5 is a tier V gate.
+- **65%, not 70%:** at 70% Guildhall sat on the gate (25-26%); 65% leaves a margin.
+- **Guildhall through the research choice:** the other side's filter is the choice's own without the income rule,
+  so an income pick is reached only as a pair's other side; the Treasury still buys the income line as before.
+- **The constants live in the AI** (`PAIR_LEAN_BP`, `PAIR_MATCH_LEAN_BP`), like the other research scoring constants,
+  and not in content: the overlay's content hash is unchanged (`ede96c0d`).

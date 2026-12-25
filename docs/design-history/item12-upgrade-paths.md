@@ -800,6 +800,13 @@ Command: `turretRank { side, mount, branch? }`. Rejections in order: `badCommand
 - *Gate 3 in Full after rank III one age later:* median +26 s (passes), Final Bell 4.5% against 2.2% (fails, about 2.6 standard errors).
 - *Gate 6:* a Full War's sim takes about 200 ms (median; p95 about 260 ms) with or without an option; with both bots thinking, the median is 719-766 ms and the p95 888-953 ms.
 
+**Measured in phase 4's third session (2026-12-25, after the merge with `main-ipy06f` and mint-42):**
+
+- *Gate 5, the pair rule* (`pairDraw`, `src/ai/paths.ts`; overlay only, tiers V+ only): once the research choice lands on one side of a pair, the bot draws between the two sides, 65% for the chosen side when only it matches the moment, else 60%; Guildhall is reached as Levy's other side. Every judged side is then taken 32% or more at tier V (27% or more with (b)). Gate 5 passes.
+- *Costs:* Full War runs 15:10 against today's 14:30 (+40 s, about 14 s from the rule), Bell 4.9% against 2.2%; Standard +7 s, Bell 9.0% against 8.1%. Gates 1, 4 and 6 still pass. Drawing at tiers II-IV broke A18.12's "a few soldiers, then evolve" row, so those tiers keep the old choice.
+- *Gate 2's (b) against live rows:* research items per side 11 against A18.12's 5-8, stays in positions 2-4 of 2:07-2:24 (today 1:58-2:12, also over A18.3.1's 1:30-1:55), and "a few soldiers, then evolve" vs Normal 19.5% / 15.0% (limit 10%; today 11.0%).
+- *Mint plus paths:* `mint_steady_turtle`'s Bell change at n = 1,000 is −0.2 points [−1.2, +0.8] (gate ≤ +2).
+
 ### A.8 What is cut from the prototype (and why)
 
 - **Teaching:** the War Path node, the first-affordable hint and its save flag (`ui-hint.turretRank`): they need WP11 and a save flag, and the prototype must not change saves.

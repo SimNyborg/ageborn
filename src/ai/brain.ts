@@ -144,7 +144,7 @@ import {
 import type { HomeTraceEntry, RuleKit } from './rules';
 import type { TierParams } from './tiers';
 import { foeValueIn, type PowerSlotView, type View, type WeightsBp } from './view';
-import { calmRankScore, chooseTurretRank, foeWaveGathering, RANK3_HORIZON_TICKS, RANK_BEFORE_WAVE_BONUS, researchGapWith, turretRankScore } from './paths';
+import { calmRankScore, chooseTurretRank, foeWaveGathering, pairDraw, RANK3_HORIZON_TICKS, RANK_BEFORE_WAVE_BONUS, researchGapWith, turretRankScore } from './paths';
 
 /** A scored candidate action. */
 export interface Scored {
@@ -1393,17 +1393,19 @@ export class Brain {
     // Anti-heavy card whose Troops line can start, the other Troops lines wait (the gold goes to the answer).
     const aaLine =
       t.counterDepth > 0 && heavyDominant(v.foes) && classes.has('antiArmor') && startableFor(content, v).some((p) => p.group === 'antiArmor');
-    const picks = startableFor(content, v).filter(
-      (p) =>
+    // `income`: the Treasury buys income picks (A18.5.8); the research choice only reaches one as the other side of
+    // a pair, under the overlay's pair rule (queue item 12 prototype, `pairDraw`).
+    const allowed = (p: ResearchPickDef, income: boolean): boolean =>
         (p.group === null || classes.has(p.group)) &&
         (!aaLine || p.group === null || p.group === 'antiArmor') &&
-        !(p.track === 'economy' && pickIncomeMilliPerSec(p) > 0) &&
+        (income || !(p.track === 'economy' && pickIncomeMilliPerSec(p) > 0)) &&
         P.researchBiasBp[p.id] !== -BP &&
         (p.track !== 'defences' || defencesOk) &&
         (holds || !p.effects.some((fx) => fx.kind === 'firstHit' && fx.whileHolding === true)) &&
         // War Council III (queue item 12 prototype): a rank III item needs 2:00 before the Final Bell to pay.
-        (p.rank < 3 || clock.finalBell === null || clock.finalBell - v.now >= RANK3_HORIZON_TICKS),
-    );
+        (p.rank < 3 || clock.finalBell === null || clock.finalBell - v.now >= RANK3_HORIZON_TICKS);
+    const startable = startableFor(content, v);
+    const picks = startable.filter((p) => allowed(p, false));
     if (picks.length === 0) return null;
     // The General's research style (A18.5.8), by pick id, track and Troops class.
     const style = (p: ResearchPickDef): number =>
@@ -1473,7 +1475,9 @@ export class Brain {
         bestScore = score;
       }
     }
-    return best;
+    // Queue item 12 prototype, gate 5 (overlay only; live play returns `best` untouched): a pair's two sides, for the
+    // tiers that plan a Council (counter scoring, V+). Tiers II-IV keep taking the side the moment asks for.
+    return best && counter ? pairDraw(content, best, startable.filter((p) => allowed(p, true)), matches, rng) : best;
   }
 
   /** Shares (bp) of the bot's own army (lane and queue) by War Council class. */

@@ -12,8 +12,8 @@
  * - **The gate 2 options** (addendum A.7, phase 4; only when the overlay carries `turretPaths.bot`): (a) a rank in
  *   calm moments, (b) a shorter research gap. Neither is on in the default overlay.
  */
-import type { CompiledContent, ResearchView, TurretPathBotOptions, TurretPathRules } from '@/contracts';
-import { BP, MILLI, msToTicks, queueMaxOwned, TICKS_PER_SECOND, unitCostCutBp } from '@/core';
+import type { CompiledContent, ResearchPickDef, ResearchView, TurretPathBotOptions, TurretPathRules } from '@/contracts';
+import { BP, MILLI, msToTicks, queueMaxOwned, randInt, TICKS_PER_SECOND, unitCostCutBp, type Sfc32State } from '@/core';
 import type { BotAction } from './actions';
 import type { CardBook } from './book';
 import { fSpare, mulBp } from './scoring';
@@ -199,4 +199,35 @@ export function calmRankScore(content: CompiledContent, a: RankAction, gold: num
   const bp = botOptionsOf(content)?.calmRankBp;
   if (bp === undefined || !calm) return 0;
   return mulBp(bp, fSpare(gold, a.cost));
+}
+
+/** Gate 5's pair rule: the draw's lean toward the side the research choice scored higher, bp. */
+export const PAIR_LEAN_BP = 6000;
+/** The lean when only that side matches the moment (its `aiHint`), bp. */
+export const PAIR_MATCH_LEAN_BP = 6500;
+
+/**
+ * Gate 5's pair rule (addendum A.7; the overlay only; the brain asks it for counter-scoring tiers, V+). The two picks of a rank exclude each other, and the research
+ * choice scores them by hint, style and the bot's own army, never by price or effect size. That made six new pairs
+ * lopsided at tier V (a side under 25%, Guildhall never, because only the Treasury buys income picks), and no number
+ * could move them. So once the choice lands on one side of a pair whose other side can start (`pairable`, the
+ * choice's filters without the income rule), the bot draws between the two: `PAIR_MATCH_LEAN_BP` for the chosen side
+ * when only it matches the moment, else `PAIR_LEAN_BP`. Every side of every pair is then taken at least 35% of the
+ * times the draw runs, and the bot still leans to the answer the moment asks for. Tiers II-IV skip it: they take the
+ * side the moment asks for, and with the draw tier IV lost A18.12's "a few soldiers, then evolve" row (19% / 15% of
+ * 100 against 8.5% / 10%, limit 10%). Without the overlay (live play) it returns `best` and draws nothing, so the
+ * live bots keep their RNG stream.
+ */
+export function pairDraw(
+  content: CompiledContent,
+  best: ResearchPickDef,
+  pairable: readonly ResearchPickDef[],
+  matches: (p: ResearchPickDef) => boolean,
+  rng: Sfc32State,
+): ResearchPickDef {
+  if (turretPathsOf(content) === null) return best;
+  const other = pairable.find((q) => q.track === best.track && q.group === best.group && q.rank === best.rank && q.pick !== best.pick);
+  if (other === undefined) return best;
+  const lean = matches(best) && !matches(other) ? PAIR_MATCH_LEAN_BP : PAIR_LEAN_BP;
+  return randInt(rng, BP) < lean ? best : other;
 }

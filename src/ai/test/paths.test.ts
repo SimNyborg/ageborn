@@ -4,8 +4,8 @@
  * Guildhall queue, and whole matches on the overlay. On live content none of it appears.
  */
 import { describe, expect, it } from 'vitest';
-import type { CompiledContent, Observation } from '@/contracts';
-import { MILLI, seedSfc32 } from '@/core';
+import type { CompiledContent, Observation, ResearchPickDef } from '@/contracts';
+import { MILLI, seedSfc32, sfc32Next } from '@/core';
 import { withUpgradePaths } from '@/content/upgradePaths';
 import type { Content } from '@/content/types';
 import { createSim } from '@/sim';
@@ -15,7 +15,7 @@ import { Brain, type DecisionTrace } from '../brain';
 import { Ledger } from '../ledger';
 import { BotMemory } from '../memory';
 import { FoeGoldEstimator } from '../estimate';
-import { botOptionsOf, calmRankScore, chooseTurretRank, heavyShareBp, queueMaxWith, RANK3_HORIZON_TICKS, rankDefence, researchGapWith, trainCostWith, turretRankScore } from '../paths';
+import { botOptionsOf, calmRankScore, chooseTurretRank, heavyShareBp, pairDraw, PAIR_LEAN_BP, PAIR_MATCH_LEAN_BP, queueMaxWith, RANK3_HORIZON_TICKS, rankDefence, researchGapWith, trainCostWith, turretRankScore } from '../paths';
 import { BALANCED_WEIGHTS, personalityFor, weightsBp, type Weights } from '../personalities';
 import { tierParams, type TierParams } from '../tiers';
 import { buildView } from '../view';
@@ -302,3 +302,59 @@ describe('the gate 2 bot options (addendum A.7, phase 4)', () => {
   });
 });
 
+
+describe('the gate 5 pair rule (addendum A.7, phase 4)', () => {
+  const byId = (c: CompiledContent, id: string): ResearchPickDef => {
+    const p = c.research.picks.find((q) => q.id === id);
+    if (!p) throw new Error(`no pick ${id}`);
+    return p;
+  };
+  const juggernaut = byId(PATHS, 'troops.heavy.juggernaut');
+  const breaker = byId(PATHS, 'troops.heavy.breaker');
+  const levy = byId(PATHS, 'economy.levy');
+  const guildhall = byId(PATHS, 'economy.guildhall');
+  const draws = (best: ResearchPickDef, pairable: ResearchPickDef[], matches: (p: ResearchPickDef) => boolean, n = 4000): number => {
+    const rng = seedSfc32('pairs');
+    let kept = 0;
+    for (let i = 0; i < n; i += 1) if (pairDraw(PATHS, best, pairable, matches, rng) === best) kept += 1;
+    return kept / n;
+  };
+
+  it('live content: the choice stands and no draw is spent', () => {
+    const live = content.research.picks.find((q) => q.rank === 2 && q.pick === 0 && q.group !== null);
+    const other = content.research.picks.find((q) => q.rank === 2 && q.pick === 1 && q.group === live?.group);
+    if (!live || !other) throw new Error('no live rank II pair');
+    const rng = seedSfc32('pairs');
+    const before = [...rng];
+    expect(pairDraw(content, live, [live, other], () => false, rng)).toBe(live);
+    expect([...rng]).toEqual(before);
+  });
+
+  it('leans to the chosen side: 65% when only it matches the moment, 60% otherwise', () => {
+    expect(PAIR_MATCH_LEAN_BP).toBe(6500);
+    expect(PAIR_LEAN_BP).toBe(6000);
+    const onlyBreaker = (p: ResearchPickDef): boolean => p === breaker;
+    expect(draws(breaker, [juggernaut, breaker], onlyBreaker)).toBeCloseTo(0.65, 1);
+    expect(draws(breaker, [juggernaut, breaker], () => true)).toBeCloseTo(0.6, 1);
+    expect(draws(breaker, [juggernaut, breaker], () => false)).toBeCloseTo(0.6, 1);
+    // the chosen side matching less than the other still keeps the plain lean
+    expect(draws(breaker, [juggernaut, breaker], (p) => p === juggernaut)).toBeCloseTo(0.6, 1);
+  });
+
+  it('reaches Guildhall, an income pick, as the other side of Levy; nothing without a startable other side', () => {
+    expect(draws(levy, [levy, guildhall], () => false)).toBeLessThan(0.65);
+    const rng = seedSfc32('pairs');
+    const before = [...rng];
+    expect(pairDraw(PATHS, levy, [levy], () => true, rng)).toBe(levy);
+    expect([...rng]).toEqual(before);
+  });
+
+  it('the draw is seeded: the same stream gives the same picks', () => {
+    const a = seedSfc32('same');
+    const b = seedSfc32('same');
+    const seq = (r: typeof a): string[] => Array.from({ length: 20 }, () => pairDraw(PATHS, breaker, [juggernaut, breaker], () => false, r).id);
+    expect(seq(a)).toEqual(seq(b));
+    sfc32Next(b);
+    expect(seq(a)).not.toEqual(seq(b));
+  });
+});

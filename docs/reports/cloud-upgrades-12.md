@@ -1,12 +1,12 @@
 # Cloud builder UPGRADES-12: report
 
 **Kort på dansk (til ejeren):**
-Jeg har målt alle seks porte igen, efter at grenen er flettet med main. Forslag (b), kortere pause mellem bottenes
-forskning, giver det, du bad om: 25-26 % af guldet går til opgraderinger (ca. 1 mønt ud af 4), og 13 køb i Standard.
-Prisen er længere krige: Standard varer 41 sekunder længere end i dag, Full War 58 sekunder, og flere ender ved Final Bell.
-Forslag (a), tårnopgraderinger i rolige øjeblikke, flytter intet, fordi bottene kun har cirka ét tårn hver at opgradere.
-Seks valgpar er stadig skæve (Guildhall vælges aldrig), og intet talhåndtag retter det: bottene vælger efter AI-regler.
-Jeg anbefaler (b) og derefter et skridt, der gør krigene kortere igen, før stierne slås til. Du skal vælge (a), (b) eller ingen.
+Grenen er nu flettet med main, som også har Mint med. Live-spillet er uændret, og Mint plus stierne består tårnmålet.
+Nyt: en pardregel i bottenes forskningsvalg retter alle seks skæve valgpar. Hver side vælges nu mindst 32 % af gangene (27 % med (b)).
+Reglen gælder kun med stierne slået til og kun for tier V og op, så de lette bots og live-spillet er som før.
+Forslag (b) giver stadig 1 mønt ud af 4, men bryder nu tre af spillets egne mål, og krigene bliver længere.
+Full War er stadig for lang (40 sekunder over i dag, flere Final Bells) og skal have sit eget tempotrin, før stierne slås til.
+Du skal vælge (a), (b) eller ingen. Jeg anbefaler nu ingen: behold stierne uden forslag, og sig, hvad "1 ud af 4" betød.
 
 Queue item 12, in-battle upgrade paths (owner yes on 2026-12-24). The design is
 `docs/design-history/item12-upgrade-paths.md` Option C with its addendum of 2026-12-24 (sections A.1-A.9; A.9 lists the files and merge hygiene), which
@@ -23,6 +23,100 @@ switch, off in the live game. **Save version: none** (no save change in any phas
 | 3. UI | done | `c78eb482` |
 | 4. Measurements and tuning | done (measured; rank III one age later kept after the review) | `8a445ab2`; review round in the commit after `0af2e97b` |
 | 4, second session | done: gate 5 levers measured (none moves a pair), both gate 2 options built and measured, the full gate table | `a8356616` (options); report in the commit after it |
+| 4, third session | done: merged with main (Mint), `mint_steady_turtle` at n = 1,000, gate 5's pair rule built and measured (gate 5 passes) | merge `af0dc1ff`; the pair rule in the commit after it |
+
+## Phase 4, third session (2026-12-25): the Mint merge and gate 5's pair rule
+
+**The merge.** `origin/main-ipy06f` at `ab0539ad` (now with mint-42) is merged in `af0dc1ff`, with REVIEW-4's
+resolutions in the design's order (drop, then Mint, then paths): `tools/lib/patch.ts` builds
+`withUpgrades(mint ? mintContentFor({ signatures: drop }) : dropContent(drop), paths, bot)` with both flags in the
+cache key; `tools/proxies.ts` keeps both proxy lists; `tools/sim-cli.ts` writes to
+`upgradesReportDir(mintReportDir(dropReportDir(...)))` and names the Mint before the paths; `src/app/services.ts` runs
+`pathsLoaders(mintLoaders(...), drop)`; the storage is `pathsStorage(previewStorage(mintStorage(s, mint), drop), paths)`
+in `main.tsx`, `services.ts` and `abandon.ts`; `boot.ts` passes both switches; `main.tsx`'s dev hash check ORs both;
+`docs/decisions.md` keeps main's entries first, then ours. Typecheck clean; the `src/app` and `tools` tests pass (79
+files, 862 tests). `npm run lint` reports 48 errors, all in files under `docs/` that came with main
+(`docs/design-history/item55-audit-2/design/*.ts`, `docs/reviews/d1r2-ui/numbers.ts`); `main-ipy06f` itself shows
+the same 48, and none is in `src/` or `tools/`.
+
+**Live play is unchanged** after the merge and after the pair rule: the same four live headless matches as below give
+the same tick counts, commands, outcomes and final hashes on this branch and on `ab0539ad` (content `7261ed9b`;
+4238350387, 3134093, 2681785552, 2249185697).
+
+**Mint plus paths, `mint_steady_turtle` at n = 1,000** (`forts --mint --upgrades 1 --rows turtle --kinds mint
+--formats standard --matches 1000`, with the pair rule): the Mint's Final Bell change for `mint_steady_turtle` is
+−0.2 points [−1.2, +0.8] (gate ≤ +2; it sat exactly on +2 at n = 300), its wins against tier VII 14.3% (gate ≤ 45%).
+All 13 rows of the run pass (`turret_turtle`, `home_turtle`, `mint_turtle` with the Mint, `flag_ball` with towers).
+
+### Gate 5: the pair rule (an AI change, overlay only)
+
+The levers could not move a pair because the bots choose a side by hint, never by price or effect. So the rule is in
+the choice itself (`pairDraw`, `src/ai/paths.ts`, one guarded call at the end of `chooseResearch` in
+`src/ai/brain.ts`): once the research choice lands on one side of a pair and the other side can start, the bot draws
+between the two. The chosen side keeps 65% when only it matches the moment (its `aiHint`), else 60%. The other side's
+filter is the choice's own without the income rule, so Guildhall is reached as Levy's other side (only the Treasury
+bought income picks before). Two limits:
+
+- **Overlay only.** Without `turretPaths` the function returns the choice and draws nothing, so live bots keep their
+  RNG stream (the hashes above).
+- **Tiers V+ only (counter scoring).** A first build drew for every tier; tier IV then lost A18.12's "a few soldiers,
+  then evolve" row (19.0% / 15.0% of 100 in Short / Standard, against 8.5% / 10.0% without the rule; limit 10%).
+  Tiers II-IV take the side the moment asks for, as before, and the row is back at 8.5% / 10.0%. Gate 5 is a tier V
+  gate, and tier V's numbers are the same with either build.
+- **65%, not 70%.** At 70% Guildhall came out at 26% / 25% (n 54 and 65), on the gate's edge; 65% gives every side at
+  least 35% of the draws.
+
+Smaller side's share of each new pair at 800 tier V mirrors per format, Short / Standard / Full (a pair bought under 40
+times is not judged):
+
+| Pair | Smaller side | Before (overlay) | With the pair rule | (b) with the pair rule |
+|---|---|---|---|---|
+| Economy III: Guildhall / Levy | Guildhall | 0% / - / 0% | 34% / - / 40% | - / - / - |
+| Command III: Quartermasters / Last Stand Drill | Last Stand Drill | 1% / 4% / 4% | 42% / 35% / 33% | 38% / 38% / 39% |
+| Heavy III: Juggernaut / Breaker | Juggernaut | 18% / 11% / 15% | 34% / 38% / 37% | 39% / 42% / 42% |
+| Infantry III: Veterans / Phalanx | Phalanx | 19% / 22% / 24% | 39% / 40% / 43% | 38% / 37% / 42% |
+| Ranged II: Fire Arrows / Pierce | Pierce | - / 21% / 28% | - / 32% / 41% | 27% / 39% / 40% |
+| Ranged III: Marksmen / Quick Nock | either | - / - / 32% | - / - / 46% | - / 35% / 46% |
+| Anti-armor III: Tank Killers / Harriers | Harriers | 12% / 26% / 33% | 38% / 40% / 44% | 42% / 42% / 46% |
+| Support III: Miracle / Banners | Miracle | not judged | not judged | - / - / 35% |
+| Defences I, Defences II, Command II | - | 48-49% | 43-50% | 48-50% |
+| Turret fork: Heavy Shot / Tar Shot | Heavy Shot | 38% / 42% / 31% | 38% / 36% / 33% | 41% / 41% / 31% |
+
+**Gate 5 passes**, with the overlay alone and with (b): every judged side is taken 32% or more on the overlay and
+27% or more with (b), most of them 33-46%.
+
+### The gate table, third session (800 mirrors per format; exploit rows 100 per row and format)
+
+| Gate | Today (switch off) | Overlay + pair rule | (b) + pair rule |
+|---|---|---|---|
+| 1. `no_upgrades` ≤ 30% Short and Standard | - | pass (29.0%, 28.0%) | pass (29.0%, 28.0%) |
+| 2. Share 20-30% Standard, 15-25% Short; 10-16 buys Standard | - | fail (19.7%, 9 buys; Short 19.4% passes) | **pass** (25.8%, 13; Short 24.9%) |
+| 3. Bell not above today's; medians within ±30 s | Short 7:21, 3.6%; Standard 10:32, 8.1%; Full 14:30, 2.2% | Short pass (7:17, 2.5%); Standard pass (+7 s, Bell 9.0%, +0.9 noise); **Full fail** (+40 s, Bell 4.9%) | fail (Standard +41 s, Bell 11.0%; Full +54 s, Bell 6.5%) |
+| 4. The three turtles ≤ 45%, ≤ 50% at the Bell | - | pass (0%, no Bell) | not re-run with the rule (0% before it) |
+| 5. Each side of every pair or fork ≥ 25% | - | **pass** (32% or more) | **pass** (27% or more) |
+| 6. First mover 47-53% | 47.7% / 48.9% / 53.1% | pass (51.2% / 52.1% / 49.6%) | pass (49.6% / 49.3% / 50.4%) |
+| Live A18.12: research items per side, Standard 5-8 | 7 | pass (8) | **fail** (11) |
+| Live A18.3.1: stays in positions 2-4, Standard | fail (1:58, 2:09, 2:12) | fail, as today (1:56, 2:08, 2:12) | fail, worse (2:07, 2:20, 2:24) |
+| Live A18.12: "a few soldiers, then evolve" vs Normal ≤ 10% | 11.0% / 11.0% (fail by a hair) | pass (8.5% / 10.0%) | **fail** (19.5% / 15.0%; vs Hard 4.0% Short, limit 2%) |
+
+Gate 6's time was not benched again: the rule adds one comparison and at most one draw per research start, next to
+the second session's 200 ms (sim) and 719-766 ms (both bots). The last row is new for (b): its shorter gap applies
+to every tier, and the Normal bot then spends too much on research against an early evolve; the second session's
+table missed it.
+
+### What is left before switch-on
+
+- **Gate 2** is still the owner's call: (b) reaches the share but now fails three live rows (research count, the
+  stays, "a few soldiers, then evolve") and lengthens wars. Without (b) the share stays at about 1 coin in 5.
+- **Gate 3 in Full War** fails with or without the rule: +40 s and a Bell of 4.9% against 14:30 and 2.2%. The rule
+  added about 14 s to Full, probably because the bots now take the holding sides (Juggernaut, Phalanx, Last Stand
+  Drill) more often than the pushing ones (Breaker, Veterans); that cause is not measured. The next step is a pace change for Full War, designed and measured on its own; it is not in A.7's
+  lever list.
+
+**Recommendation (third session):** keep the overlay with the pair rule and without a gate 2 option, as REVIEW-4
+suggests, and ask the owner what "about 1 in 4" meant (all gold, or the gold a player chooses to spend). If the share
+must reach 1 in 4, (b) first needs a version that leaves the Normal and Hard bots' research pace alone; that is not
+built or measured.
 
 ## Phase 4, second session (2026-12-25)
 
@@ -169,8 +263,17 @@ p95 is over it on the overlay (as in the review round), with either option or wi
 | 4. The three turtles ≤ 45%, ≤ 50% at the Bell | pass (0%) | pass (0%) | pass (0%) |
 | 5. Each side of every pair or fork ≥ 25% | fail (six pairs) | fail (six pairs) | fail (seven with Miracle) |
 | 6. First mover 47-53%; Full War ≤ 850 ms | pass (48.5-49.6%; sim 197 ms) | pass (48.7-51.8%; 206 ms) | pass, near the edge (49.8-52.7%; 196 ms) |
+| Live A18.12: research items per side, Standard 5-8 (median) | pass (8; today 7) | pass (7) | **fail** (11; Short 7 and Full 13 against today's 5 and 9) |
+| Live A18.3.1: stays in positions 2-4, Standard (1:30-1:45, 1:35-1:50, 1:40-1:55) | fail, as today (1:56, 2:09, 2:13; today 1:58, 2:09, 2:12) | fail, as today (1:56, 2:09, 2:14) | fail, worse (2:07, 2:21, 2:23) |
+
+The last two rows are live design gates, not A.7's; REVIEW-4 asked for them (phase 4 round 2) and they come from the
+same runs. Today's live game already misses the stays in positions 2-4 by 13-19 s, so that row is not new with item
+12; the overlay and (a) leave it where it is, and (b) adds 9-12 s. The research count is new: (b)'s shorter gap buys
+4 more research items per side in Standard, above A18.12's 5-8.
 
 ### Recommendation
+
+(Superseded by the third session above, which adds three live rows that (b) fails.)
 
 (b) is the only option that gives the owner's "about 1 coin in 4" (25-26% in every format, 13 buys in Standard), and
 it costs nothing on gates 1, 4 and 6. It makes wars longer: more gold goes to research and less to troops, so pushes
@@ -338,6 +441,19 @@ re-run of the baseline reproduced phase 4's mirror numbers exactly (the sim and 
   ranks a turret in calm moments (spare gold, no wave to answer); (b) a shorter research gap per tier for the bots
   (`researchGapTicks`, A18.5.8). (a) touches only the turret side and is the closer fit to "1 coin in 4". Written in
   A.7.
+
+### phase 4 round 2 (PASS, owner decisions open), answered in the merge `af0dc1ff` and the commit after it
+
+- *Two live rows for the table:* added to both gate tables: research items per side (A18.12, Standard 5-8) and the
+  stays in positions 2-4 (A18.3.1). Today's game already misses the stays by 13-19 s, so that row is not new with
+  item 12; (b) adds 9-12 s and 4 research items. A third live row turned up in the same runs: (b) fails A18.12's "a
+  few soldiers, then evolve" against Normal (19.5% / 15.0%, limit 10%; today 11.0% / 11.0%).
+- *The merge:* done with REVIEW-4's resolutions, in the design's order (see "Phase 4, third session"). The switch-off
+  identity holds (four live matches, same hashes as `ab0539ad`), and the `src/app` and `tools` tests pass.
+- *`mint_steady_turtle` at n = 1,000 in Standard:* the Mint's Bell change is −0.2 points [−1.2, +0.8], under the +2 gate.
+- *Gate 5's AI change:* built (the pair rule), measured, and gate 5 passes. Guildhall is reached through the research
+  choice as Levy's other side.
+- *Full War's Final Bell:* still open (4.9% against 2.2%); it needs a pace step of its own.
 
 ## Phase 1: what was built
 
@@ -537,11 +653,11 @@ side 1's plate pips filled right to left (now left to right), "1.5 s." broke bef
 
 ## Not done yet
 
-- Phase 4 open, for the owner: gate 2 needs a choice between (a), (b) and neither (measured above; (b) reaches the
-  share and lengthens wars); gate 3 fails in Full War (Bell 4.5% against 2.2%) and more so under (b); gate 5 fails on
-  six new pairs and needs an AI change (hints or a pair rule; Guildhall through the research choice). With both bots
-  thinking, a Full War's p95 is over 850 ms (the sim alone is about 200 ms): profile the bots' rank reads before
-  switch-on.
+- Phase 4 open, for the owner: gate 2 needs a choice between (a), (b) and neither (third session: (b) reaches the
+  share but fails three live rows and lengthens wars; recommended: neither, and ask what "1 in 4" meant). Gate 3
+  fails in Full War (+40 s, Bell 4.9% against 2.2%) and needs a pace step of its own. Gate 5 passes with the pair rule.
+  With both bots thinking, a Full War's p95 is over 850 ms (the sim alone is about 200 ms): profile the bots' rank
+  reads before switch-on.
 - Phase 3 limits: no wall courses on the base for Thick Walls and Keep Walls (the owner check sees those two picks
   only in the Council sheet and the base's HP); no turret bands; no rank-up sound of its own; the contact sheet
   does not show P3's art marks (other branch); on phone trays the pips' dark pill crosses the portrait's face
