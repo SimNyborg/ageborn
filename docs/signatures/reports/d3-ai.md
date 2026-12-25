@@ -5,9 +5,12 @@ and C3b not out yet). Brief: `docs/signatures/PLAN-3.md` 6.5, DESIGN A18.17.18 "
 
 ## Status (newest first)
 
-- 2026-12-25 ~13:45 UTC, second push: the `overrun_rush` smoke read (Modern 20%, the Board Bandit fixture 100%; a
+- 2026-12-25 ~13:12 UTC, third push: the whole vitest suite (478 files, 10,233 tests, 2 skipped) and `npm run build`
+  pass on this branch. The inert half is done; the real-sim half waits for K3a, K3b and C3a in `main-ipy06f`. I poll
+  `docs/feedback/d3-ai.md` and `main-ipy06f` every 15 minutes.
+- 2026-12-25 ~13:03 UTC, second push (1b8ab15): the `overrun_rush` smoke read (Modern 20%, the Board Bandit fixture 100%; a
   request to the lead and CONTENT-3, `docs/requests/sig3-ai-board-bandit.md`).
-- 2026-12-25 ~13:05 UTC, first push (ce192f8): every rule of the tier table is built behind the switch and unit-tested on a fake
+- 2026-12-25 ~12:58 UTC, first push (ce192f8): every rule of the tier table is built behind the switch and unit-tested on a fake
   drop-3 content (`src/ai/test/sig3Helpers.ts`) with synthetic observations. Live, drop-1 and drop-2 play is
   hash-identical to `main-ipy06f` 9c12174 (`signatures3.identity.test.ts`, plus the unchanged
   `signatures.live.test.ts` and every earlier AI test). Not yet done: the real-sim runs (they wait for K3a, K3b and
@@ -128,7 +131,6 @@ acts only against observed formations, which `stripSignatures` already removes.
   Future's rules wait for C3b.
 - **`overrun_rush` on the real rows.** Read at smoke size on the fake content (above); to be read again on C3a's
   Modern and C3b's Future rows. GATES owns `tools/proxies.ts`, which has no overrun group yet.
-- The full vitest suite and `npm run build` run before the final push.
 
 ## Questions for the lead
 
