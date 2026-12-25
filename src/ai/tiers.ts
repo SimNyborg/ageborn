@@ -65,6 +65,10 @@ export interface TierParams {
   /** Rebuilds outdated turrets by modernising them (A7.3 "Hold / turret rebuild"). */
   turretRebuild: boolean;
   maxTurrets: number;
+  /** Turret paths (queue item 12 prototype): the highest turret rank the tier buys (0-II: I, III-IV: II, V+: III). */
+  turretRankMax: number;
+  /** VII and up time their ranks: before a gathering enemy wave crosses mid-lane, never while their own wave is out. */
+  turretRankTiming: boolean;
   /**
    * Owner feedback 2026-09-28 ("too easy"): the craft of the upper tiers, all fair play on the same
    * observation. Off below tier VI, so tiers 0-V play as A7.3 lists them.
@@ -303,6 +307,8 @@ export function tierParams(tier: number): TierParams {
     hold: t >= HOLD_FROM * 100,
     turretRebuild: t >= HOLD_FROM * 100,
     maxTurrets: lo.maxTurrets,
+    turretRankMax: t < 300 ? 1 : t < 500 ? 2 : 3,
+    turretRankTiming: t >= 700,
     econPlan: t >= CRAFT_FROM * 100,
     waveCommit: t >= CRAFT_FROM * 100,
     baseTurrets: t >= 800 ? 2 : t >= CRAFT_FROM * 100 ? 1 : 0,

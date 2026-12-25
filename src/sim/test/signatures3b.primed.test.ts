@@ -2,32 +2,17 @@
  * Primed (signatures drop 3, DESIGN A18.17.18; PLAN-3 6.3 item 6): one helper over the existing timers says when a
  * primed card's cycle is ready; the sim emits `primed { id, on }` at the end of step 7 when it flips, and the
  * observation's `units[].primed` says what the last event said. The five cards: the EMP Saboteur, the Clock Titan, the
- * Sky Hermit, the Dive Bomber and the Strafer (their dive search is SIM-A3's; here their timers are set by hand).
+ * Sky Hermit, the Dive Bomber and the Strafer (their dive search and lock are SIM-A3's `systems/dive.ts`).
  */
 import { describe, expect, it } from 'vitest';
-import type { AbilityDef, CompiledContent, Sim, SimEvent, UnitDef } from '@/contracts';
+import type { CompiledContent, Sim, SimEvent, UnitDef } from '@/contracts';
 import { devSpawn, simCtx, stepN } from '../debug';
 import { primedReady } from '../primed';
 import { anyPrimed } from '../sig3bRules';
 import { unitRules } from '../units';
-import { arena, sideConfig } from './helpers';
+import { arena, sideConfig, stun } from './helpers';
 import { rt } from './sigHelpers';
-import { all, EMP_SWITCH, evs, facing, HERMIT_PULSE, primedSig, sig3bFixture, still, withAbility } from './signatures3bHelpers';
-
-const dive = (shape: 'bomb' | 'strafe'): AbilityDef => ({
-  kind: 'dive',
-  everyMs: shape === 'bomb' ? 6000 : 8000,
-  searchLu: shape === 'bomb' ? 300 : 200,
-  minTargets: 2,
-  telegraphMs: 2000,
-  shape,
-  halfLu: shape === 'bomb' ? 50 : 60,
-  damage: shape === 'bomb' ? 170 : 70,
-  dmgType: shape === 'bomb' ? 'blast' : 'laser',
-  maxTargets: shape === 'bomb' ? 6 : 4,
-  sideLockoutMs: 2000,
-  ...(shape === 'bomb' ? { escortLu: 60 } : {}),
-});
+import { all, dive, EMP_SWITCH, evs, facing, HERMIT_PULSE, primedSig, sig3bFixture, still, withAbility } from './signatures3bHelpers';
 
 /**
  * The five primed cards on fixture bodies: the EMP Saboteur (its own), the Clock Titan (its own Time Stop), the Sky
@@ -102,35 +87,69 @@ describe('primed: the cycles that wait for enemies (A18.17.18)', () => {
     });
   }
 
-  it('the Dive Bomber and the Strafer: their cooldown and the side lockout (set by hand until the dive search lands)', () => {
+  it('the Dive Bomber and the Strafer: a real dive turns both off (cooldown, side lockout), each comes back on its own timer', () => {
     const sim = sim2(PRIMED);
-    const ctx = simCtx(sim);
     const bomber = devSpawn(sim, 0, 'gyrocopter', { p: 300 }).id;
     const strafer = devSpawn(sim, 0, 'balloon_admiral', { p: 320 }).id;
-    let ev = stepN(sim, 1);
+    const flips: [number, number, boolean][] = [];
+    const log = (ev: readonly SimEvent[]) => {
+      for (const e of evs(ev, 'primed')) flips.push([e.tick, e.id, e.on]);
+      for (const id of [bomber, strafer]) {
+        const last = flips.filter((f) => f[1] === id).pop();
+        expect(seen(sim, id, 0), `unit ${id} tick ${sim.state.tick}`).toBe(last !== undefined && last[2]);
+      }
+    };
+    log(stepN(sim, 1));
     const t0 = sim.state.tick;
-    expect(evs(ev, 'primed').map((e) => [e.id, e.on])).toEqual([
-      [bomber, true],
-      [strafer, true],
+    expect(flips).toEqual([
+      [t0, bomber, true],
+      [t0, strafer, true],
     ]);
-    // the bomber locks a point: its cooldown and its side's lockout start
-    rt(sim, bomber).diveReadyTick = t0 + 120;
-    ctx.s.sides[0].diveLockTick = t0 + 40;
-    ev = stepN(sim, 1);
-    expect(evs(ev, 'primed').map((e) => [e.id, e.on])).toEqual([
-      [bomber, false],
-      [strafer, false],
+    // three standing enemies within both divers' reach: the bomber (lower id) locks first, its side's lockout holds the strafer
+    const foes = [40, 60, 80].map((gap) => {
+      const id = devSpawn(sim, 1, 'bonker', { p: facing(sim, bomber, 'bonker', gap) }).id;
+      stun(sim, id, 400);
+      return id;
+    });
+    let lock = -1;
+    for (let i = 0; i < 300; i += 1) {
+      const ev = stepN(sim, 1);
+      const d = evs(ev, 'dive').filter((e) => e.phase === 'telegraph');
+      if (d.length > 0) {
+        expect(lock).toBe(-1);
+        expect(d.map((e) => e.id)).toEqual([bomber]);
+        lock = sim.state.tick;
+        // the crowd leaves, so nothing is left for the strafer when the lockout ends
+        for (const id of foes) rt(sim, id).hp = 0;
+      }
+      log(ev);
+    }
+    expect(lock).toBeGreaterThan(t0);
+    expect(lock % 5).toBe(0);
+    expect(rt(sim, bomber).diveReadyTick).toBe(lock + 120);
+    expect(simCtx(sim).s.sides[0].diveLockTick).toBe(lock + 40);
+    expect(flips.slice(2)).toEqual([
+      [lock, bomber, false],
+      [lock, strafer, false],
+      [lock + 40, strafer, true],
+      [lock + 120, bomber, true],
     ]);
-    expect(seen(sim, bomber, 0) || seen(sim, strafer, 0)).toBe(false);
-    // the lockout ends: the strafer is ready again, the bomber waits for its own cooldown
-    stepN(sim, t0 + 39 - sim.state.tick);
-    expect(evs(stepN(sim, 1), 'primed').map((e) => [e.id, e.on, e.tick])).toEqual([[strafer, true, t0 + 40]]);
-    stepN(sim, t0 + 119 - sim.state.tick);
-    expect(evs(stepN(sim, 1), 'primed').map((e) => [e.id, e.on, e.tick])).toEqual([[bomber, true, t0 + 120]]);
-    expect(seen(sim, bomber) && seen(sim, strafer)).toBe(true);
     // the other side's lockout is not this side's
-    ctx.s.sides[1].diveLockTick = sim.state.tick + 40;
+    simCtx(sim).s.sides[1].diveLockTick = sim.state.tick + 40;
     expect(evs(stepN(sim, 1), 'primed')).toEqual([]);
+  });
+
+  it('a diver whose cooldown is up but finds no crowd stays primed (the search waits, the timers say ready)', () => {
+    const sim = sim2(PRIMED);
+    const bomber = devSpawn(sim, 0, 'gyrocopter', { p: 300 }).id;
+    stepN(sim, 1);
+    // one standing enemy is under `minTargets` (2): no lock, no cooldown, no flip
+    const foe = devSpawn(sim, 1, 'bonker', { p: facing(sim, bomber, 'bonker', 40) }).id;
+    stun(sim, foe, 400);
+    const ev = stepN(sim, 100);
+    expect(evs(ev, 'dive')).toEqual([]);
+    expect(evs(ev, 'primed')).toEqual([]);
+    expect(seen(sim, bomber, 0)).toBe(true);
   });
 
   it('a cycle that comes back with a foe still close fires on that very tick: no flip, no glint', () => {
@@ -190,6 +209,7 @@ describe('primed: the event and the observation agree on every tick of a scripte
     let flips = 0;
     let checked = 0;
     let deaths = 0;
+    let dives = 0;
     for (let t = 0; t < 2400 && !sim.state.outcome; t += 1) {
       if (t % 40 === 0) {
         const k = t / 40;
@@ -198,11 +218,10 @@ describe('primed: the event and the observation agree on every tick of a scripte
           const card = cards[(k + side * 2) % cards.length] as string;
           devSpawn(sim, side, card, { p: 150 + ((k * 37) % 300) });
         }
-        // the divers' cooldowns tick by hand (no dive search yet)
-        for (const u of simCtx(sim).s.units) if (u.diveReadyTick !== undefined && (k + u.id) % 3 === 0) u.diveReadyTick = sim.state.tick + 30;
       }
       const ev = stepN(sim, 1);
       deaths += evs(ev, 'died').length;
+      dives += evs(ev, 'dive').filter((e) => e.phase === 'telegraph').length;
       for (const e of evs(ev, 'primed')) {
         expect(last.get(e.id) === true, `double event for ${e.id} at ${e.tick}`).toBe(!e.on);
         last.set(e.id, e.on);
@@ -218,5 +237,7 @@ describe('primed: the event and the observation agree on every tick of a scripte
     expect(flips).toBeGreaterThan(40);
     expect(checked).toBeGreaterThan(20000);
     expect(deaths).toBeGreaterThan(10);
+    // the divers lock real points (the dive search), so their flips come from real cooldowns and lockouts
+    expect(dives).toBeGreaterThan(0);
   });
 });

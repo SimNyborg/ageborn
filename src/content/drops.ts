@@ -19,7 +19,7 @@ import countersSig2Json from './generated/counters.sig2.json';
 import countersM15Sig2Json from './generated/counters.m15.sig2.json';
 import { baseMetaTables, content, counterFile } from './index';
 import { raw } from './raw';
-import { LIVE_SIGNATURE_DROP, applyOverlays, overlaysUpTo, type SignatureOverlay } from './raw/signatures';
+import { LIVE_SIGNATURE_DROP, applyOverlay, applyOverlays, overlaysUpTo, type SignatureOverlay } from './raw/signatures';
 import { drop1 } from './raw/signatures/drop1';
 import { drop2 } from './raw/signatures/drop2';
 import { applyMerge15, MERGE15_AGE_KEYS, MERGE15_INTO, MERGE15_LIVE } from './raw/merge15';
@@ -120,13 +120,21 @@ export function isMerged(opts: ContentBuild): boolean {
   return MERGE15_LIVE || opts.merge15 === true;
 }
 
+/** The last signature drop applied before item 15's merge; later drops apply on the merged tables (PLAN-3 7a). */
+export const DROPS_BEFORE_MERGE15 = 2;
+
 /**
- * The raw and meta tables of a build: signature drops 1..`signatures` on the tables without drops, then item 15's
- * merge when asked (and while it is not live yet). Patched copies; the inputs are never mutated.
+ * The raw and meta tables of a build, in the agreed order (PLAN-3 7a, `docs/requests/sig3-item15-interface-answer.md`
+ * 1): signature drops 1 and 2 on the tables without drops, then item 15's merge when asked (and while it is not live
+ * yet), then drop 3 and later on top, so drop 3's Future patches land on the merged rows. Patched copies; the inputs
+ * are never mutated. Throws on a drop that is not defined.
  */
 export function buildTables(opts: ContentBuild): { raw: RawContent; meta: MetaTables } {
-  const tables = applySignatures(raw, baseMetaTables, opts.signatures);
-  return opts.merge15 === true && !MERGE15_LIVE ? applyMerge15(tables.raw, tables.meta) : tables;
+  const overlays = dropOverlays(opts.signatures);
+  let tables = applySignatures(raw, baseMetaTables, Math.min(opts.signatures, DROPS_BEFORE_MERGE15));
+  if (opts.merge15 === true && !MERGE15_LIVE) tables = applyMerge15(tables.raw, tables.meta);
+  for (const o of overlays.slice(DROPS_BEFORE_MERGE15)) tables = applyOverlay(tables.raw, tables.meta, o);
+  return tables;
 }
 
 /**

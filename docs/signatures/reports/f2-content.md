@@ -5,6 +5,10 @@ Brief: `docs/signatures/PLAN-2.md` section 8.3, "F2-CONTENT" (with 8.1 items 4, 
 
 ## Status (newest first)
 
+- 2026-12-25: **round 3's texts** (`f2-lead` 87e4ea3b, drop 2's hash 8fd22de2, merged): section "Job 2, round 3".
+  Only the two drop-2 hash pins (`merge15.test.ts`, `signatures.drop3.test.ts`) fail, as expected: the orchestrator
+  re-pins them at the merge.
+
 - 2026-12-25: **the Sapper's lines** (item 8's fixes, `docs/design-history/item8-burrowing.md` section 3.4): section
   "The Sapper's answer and its moment". Job 3 still waits for the final matrix.
 
@@ -92,6 +96,26 @@ Every number below read from the data on 72c7088 (`drop2.ts`):
   Marshal's call-in period read from its own `callStrike`.
 - **Checks:** both `tsc` projects 0, `eslint` 0 (the drop-1 and drop-2 tests), vitest 36 files, 1,031 passed, 1 skipped.
 
+## Job 2, round 3 (`f2-lead` 87e4ea3b)
+
+| Key | Before | After | Data |
+|---|---|---|---|
+| `card.powder_monkey.sig.desc`, `card.dispatch_rider.sig.desc` | their raider texts | **deleted**: the owner held both raiders back (option b); each shows today's text under its Raider chip, and its Strong and Weak lines stay | `HELD_BACK` holds both |
+| `card.steam_golem.sig.desc` | After a clear run it charges: faster, and its piston punch ... | After a clear run it charges: its piston punch deals double and knocks back. ... | `chargeSpeedBp` 0 (today's pace) |
+| `kw.momentum.rule` (shared by drops 1-3) | ... it charges: it moves faster and its first hit deals double. ... | ... it charges: its first hit deals double. ... | drop 1's chargers +50%, the Cuirassier +25%, the Golem 0: the pace is left to each card's line |
+| `card.grand_marshal.sig.desc` | Every 8 s he orders the advance ... | Every 7 s he orders the advance ... | War Cry 7,000 ms (the call-in keeps 10 s) |
+| `card.armoured_car.sig.desc` | every hit it takes is 12 weaker | every hit it takes is 11 weaker | Hardened 11 |
+
+- The Iron Mantlet's HP 380 is in no text (its card detail shows the HP from the data).
+- `kw.warCry.rule` already names no number on this tree (drop 3's rewording), so the Marshal's 7 s needs only his line.
+- **Tests** (`signatures.drop2.test.ts`): the Golem pinned at pace 0 and the Cuirassier at 2,500; the two raiders keep
+  today's rows and text with their raider family, and leave the changed-text list; the Marshal's 7,000 ms and the
+  Armored Car's 11; and a new rule: across drops 1-3, a Momentum card's own line says "faster" exactly when it charges
+  faster, and the shared rule names no pace. In CONTENT-3's `signatures.drop3.test.ts` one minimal edit: its exact pin
+  of `kw.momentum.rule` takes the new wording.
+- **Checks:** both `tsc` projects 0, `eslint` 0 (the drop-2 and drop-3 tests), vitest 41 files: 1,137 passed, 1
+  skipped, 2 failed (the two drop-2 hash pins, 05253a87 → 8fd22de2, the orchestrator's).
+
 ## The Sapper's answer and its moment (item 8 section 3.4)
 
 Measured in item 8: a Riveter wall held 80 lu out lets the Sapper come up behind it, and "kept at your gate" reads as
@@ -124,4 +148,6 @@ Measured in item 8: a Riveter wall held 80 lu out lets the Sapper come up behind
 | (fast-forward) | `f2-lead` 5b68f969 (round 2, matrix `sig2-08564c53`; it already held 5aa304b) |
 | 34fee991 | Job 2: round 2's texts and pinned tests (merged by the lead as `f2-lead` 6efc1d5c) |
 | 6baa315b | The lead's War Cry decision in this report |
-| (next) | The Sapper's Weak line and the Tunnel caption (item 8 section 3.4) |
+| af7b44c9 | The Sapper's Weak line and the Tunnel caption (item 8 section 3.4) |
+| (fast-forward) | `f2-lead` 87e4ea3b (round 3; it already held af7b44c9) |
+| (next) | Job 2: round 3's texts and pinned tests |

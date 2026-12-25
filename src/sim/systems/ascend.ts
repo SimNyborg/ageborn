@@ -12,6 +12,7 @@ import { crumbleActive } from '../escalation';
 import { emit } from '../events';
 import { xOf } from '../geometry';
 import { ageOf, baseMaxHpFor, cardLevel, loadoutOf, thresholdOf, type Ctx } from '../state';
+import { pathBaseMax } from '../paths';
 import { spawnUnit } from '../units';
 
 export function ascendSystem(ctx: Ctx): void {
@@ -30,7 +31,8 @@ function ageUp(ctx: Ctx, side: Side): void {
   const age = ageOf(ctx, side);
   // Base HP: keep the percentage, then heal 5% of the new max (A2.2).
   const oldMax = s.baseMaxHp;
-  const newMax = baseMaxHpFor(ctx.rules, ctx.cfg, side, age);
+  // Thick and Keep Walls (queue item 12 prototype) keep their share through every evolve.
+  const newMax = pathBaseMax(s, baseMaxHpFor(ctx.rules, ctx.cfg, side, age));
   let hp = oldMax > 0 ? Math.trunc((s.baseHp * newMax) / oldMax) : newMax;
   // A2.10.1: from Crumble on, evolving keeps the percentage but does not heal (the guaranteed end holds).
   if (!crumbleActive(ctx)) hp += Math.trunc((newMax * ctx.econ.evolveHealBp) / BP);
