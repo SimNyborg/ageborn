@@ -4341,3 +4341,48 @@ phone draws about 23-27 MB of them.
   alone, which asks for every tile at the opening, 23,990,030 and 7,999,874. No tile was without its art on screen on
   the way back or anywhere in the list after it. The page's heap after a forced collection stayed about 44 MB in every
   run: the UI kit's own cache and the tiles still hold every URL until POLISH's UI side bounds them.
+
+## Signatures drop 1 (SIG-LEAD, F1e job 2): the de-phase runs in two passes on drop content (2026-12-24)
+
+- **Cause of the Full War first-mover row (46.5% in release run 2).** On paired Full War mirrors (300 seeds), side 0
+  scored 46.8% as shipped, 50.2% with the A9a de-phase off, and 49.3% with the ranks' jitter off too.
+- **Mechanism.** In the one-pass rule a fresh first swing adapts to its target's pending swing only if the target was
+  processed before it in the tick. For two fresh swings that meet, the result is symmetric. But when the target's
+  swing is not a fresh one, or the two units spawned on one tick, the unit processed second adapts and the first
+  cannot. Processing follows spawn order, and side 0 spawns first within a tick.
+- **Rule on drop content (`rules.sigActive`):**
+  - Pass 1: each fresh first swing takes its drawn wait.
+  - Pass 2 (`dephaseMoves`), once every unit has started: each one whose target's pending swing is on it keeps the
+    impacts apart, whenever that target started.
+  - When both swings are fresh, a coin of the pair (ids and tick) picks the one that keeps them apart.
+- **Scope.** The live path is unchanged and goldens 01-18 keep their hashes. Golden 18 had no case the two passes
+  change.
+- **Correction, same day: the cause was the coin, not the order.**
+  - The two passes alone left the paired Full War mirror at 46.0% (Standard 47.8%; 300 seeds each).
+  - A match's first clash comes at nearly the same tick between the same unit ids, so the de-phase coin (a hash of
+    the id and the tick) is nearly the same in every match. At tick 250, the first Bonkers' usual clash, side 0's unit
+    waited in every seed. Over ticks 200-319, ids 1 and 2 favour side 1 by 40 to 27.
+  - On drop content the coins now also hash the match seed (`dephaseSalt`). The first clash then goes either way
+    from seed to seed: a test checks 40 seeds.
+  - The two passes stay: they are order-free.
+  - Golden 18 is re-recorded (its fixture is drop content). 01-17 keep their hashes.
+
+## Signatures drop 1 (SIG-LEAD, F1e job 1): the Wolves and the Brigand on regenerated matrices (2026-12-24)
+
+- **The rule from here on: every card lever is read on its own regenerated matrix.** The bots' card book reads the
+  drop's counter matrix, and on a stale matrix F1d misread the Wolves by 34 points.
+- **Hunting Wolves:** HP 100, damage 12 → 11, bite 1,000 → 1,050 ms.
+  - Readings: +23.4 at today's numbers (release run 2); +4.2 at damage 11; -9.8 with the slower bite, against the
+    live row's -11.0.
+  - HP stays 100: at 97 the Woolly Rhino kills a wolf in one hit fewer, and the matrix row jumps.
+  - Damage 11 is also SIG-CONTENT's fix for Kettle's Bronze L2.
+- **Brigand:** HP 213 → 209, swing 1,000 → 1,050 ms.
+  - Readings on the final code: +5.3 at 209, +9.9 at 211; -1.3 with the slower swing.
+  - HP 209 keeps the Destrier at five hits; at 208 it takes four.
+  - A swing lever avoids the HP breakpoints the matrix reacts to.
+- **Matrix `sig1-b0c59377`** (with the two-pass, seeded de-phase):
+  - G2: 159 of 162. The new one is the Atlatl Thrower against the Pelt Rager, 56.6% in its front scenario at 40 seeds,
+    for SIG-CONTENT.
+  - G3: 48 of 61. G4: 30 pairs.
+- **A test follows the seeded coin.** The summons duel test no longer asks that a Beast Caller's pup still stand at the
+  end: that follows the coins.
