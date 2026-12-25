@@ -56,6 +56,17 @@ switch, off in the live game.
   migration; the number v17-v20 list does not include this builder and none is needed. The in-battle state (turret
   ranks, War Council III picks) is never saved. The one schema file touched is the replay validator, see below.
 
+### phase 1 round 1 (FIX), answered in the commit after `37ceb820`
+
+1. Hash tags: the turret path hashes under −121, the side's `miracleAge` under −122 and a projectile's `path` under
+   −123 (`src/sim/hashState.ts`), a block of their own beside MINT-42's −42; A.9 says so. Goldens and replay pass
+   (switch off hashes nothing new), and the switch-on tests pass.
+2. Banners: "War Drums and Rally reach 50% further."
+3. Phalanx: "Infantry gain Brace: immune to knockback and charge bonuses."
+- N1: the event mapper's comment now names `src/render/councilMarks.ts` (built in phase 3), which draws the marks
+  from state.
+- N2: noted, no action.
+
 ## Phase 1: what was built
 
 **The switch.** `src/content/upgradePaths.ts`: `LIVE_UPGRADE_PATHS = false` and `withUpgradePaths(content)`, a content

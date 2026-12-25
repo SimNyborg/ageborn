@@ -8,7 +8,7 @@
         },
         "phalanx": {
           "name": "Phalanx",
-          "desc": "Infantry brace: knockback and first-hit bonuses do not move them."
+          "desc": "Infantry gain Brace: immune to knockback and charge bonuses."
         }
       },
       "ranged": {
@@ -56,7 +56,7 @@
         },
         "banners": {
           "name": "Banners",
-          "desc": "War Drums, Rally and Bulwark reach 50% further."
+          "desc": "War Drums and Rally reach 50% further."
         }
       }
     },

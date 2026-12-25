@@ -33,7 +33,7 @@ export function hashState(s: SimStateRt): number {
     h.int(side.baseHp).int(side.baseMaxHp).str(side.lastStand).bool(side.retreated).int(side.callStrikeReadyTick);
     h.int(side.emoteReadyTick).int(side.lastStandFireTick).int(side.played.length).int(side.fortReadyTick);
     // Miracle (queue item 12 prototype): hashed once used.
-    if (side.miracleAge !== undefined) h.int(-72).int(side.miracleAge);
+    if (side.miracleAge !== undefined) h.int(-122).int(side.miracleAge);
     h.int(side.queue.length);
     for (const q of side.queue) h.str(q.card).int(q.progress).int(q.total).bool(q.waiting).int(q.paid);
     for (const t of side.turrets) {
@@ -44,7 +44,7 @@ export function hashState(s: SimStateRt): number {
       h.str(t.card).int(t.level).str(t.state).int(t.readyTick);
       h.int(t.attack.targetId).int(t.attack.nextAttackTick).int(t.attack.lastAttackTick);
       // Turret paths (queue item 12 prototype): hashed only on a ranked turret.
-      if (t.path) h.int(-71).int(t.path.rank).int(t.path.branch).int(t.path.rankPaid).int(t.path.refitUntil);
+      if (t.path) h.int(-121).int(t.path.rank).int(t.path.branch).int(t.path.rankPaid).int(t.path.refitUntil);
     }
   }
   h.int(s.units.length);
@@ -107,7 +107,7 @@ export function hashState(s: SimStateRt): number {
     if (p.extraTargets !== undefined) h.int(-35).int(p.extraTargets);
     // Turret paths and War Council III (queue item 12 prototype): what the shot carries.
     const sp = p.path;
-    if (sp !== undefined) h.int(-73).int(sp.typeTags).int(sp.typeBp).int(sp.snare ? sp.snare.ticks : 0).int(sp.burn ? sp.burn.magnitudeBp : 0).int(sp.pierceBp).int(sp.vs2Bp).int(sp.structBp);
+    if (sp !== undefined) h.int(-123).int(sp.typeTags).int(sp.typeBp).int(sp.snare ? sp.snare.ticks : 0).int(sp.burn ? sp.burn.magnitudeBp : 0).int(sp.pierceBp).int(sp.vs2Bp).int(sp.structBp);
   }
   h.int(s.casts.length);
   for (const c of s.casts) {

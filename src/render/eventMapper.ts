@@ -1349,7 +1349,7 @@ export class EventMapper {
       }
       case 'turretRanked':
       case 'revived':
-        // Queue item 12 prototype: drawn by the path marks (`src/render/paths.ts`) from state, no event cue yet.
+        // Queue item 12 prototype: drawn by the Council marks (`src/render/councilMarks.ts`, phase 3) from state, no event cue yet.
         return;
       default: {
         const never: never = ev;
