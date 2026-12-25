@@ -1,6 +1,6 @@
 # Signatures drop 3: the lead's report (M0 and I15)
 
-**Status:** phases 1 (the contracts) and 2 (the shared slots) done; phases 3-4 in progress. Branch `d3-lead` from `main-ipy06f` at 3cbcaf8.
+**Status:** phases 1 (the contracts), 2 (the shared slots) and 3 (the mapper's no-op cases) done; phase 4 (I15) in progress. Branch `d3-lead` from `main-ipy06f` at 3cbcaf8.
 
 Brief: PLAN-3 section 6.1 items 1-4 (M0 and the I15 proposal). SIM-A3, SIM-B3, CONTENT-3, GATES-3, AI-3, VIEW-3 and
 UI-3 start from the merged M0.
@@ -52,6 +52,14 @@ No change to commands, `ReplayDoc`, `SideConfig` or `SaveDoc`: **no save version
 - **Merge content:** item 15's `merge15` overlay does not exist yet (no code), so the "merge content" row of the
   inertness test cannot run; the test's header says so. It needs one line in the `contents` list when M15 lands.
 
+## Phase 3: the event mapper's no-op cases
+
+- `src/render/eventMapper.ts` handles `fuse`, `dive`, `hardlight`, `primed` and the Samurai's `drawCaught`,
+  `drawSheathe` and `drawReady` with `return` (landed in phase 1's commit, as the exhaustive check needs them).
+- `src/render/test/eventMapperDrop3NoOp.test.ts`: one of each event and phase maps to no action, and a stream of all
+  thirteen beside a built `attackStarted` maps exactly like the built event alone. VIEW-3 replaces the drop-3 cases and
+  this test's expectation for them; the file name avoids VIEW-3's `signatures3*` glob.
+
 ## Decisions (also in `docs/decisions.md`, "Signatures drop 3 (LEAD, M0)")
 
 - `WINDOW_XP_8` is a content value, not a type: it lands with the Samurai's content work in
@@ -76,4 +84,4 @@ No change to commands, `ReplayDoc`, `SideConfig` or `SaveDoc`: **no save version
 
 ## Not done yet
 
-Phases 3-4.
+Phase 4.
