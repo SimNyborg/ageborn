@@ -733,7 +733,8 @@ function Node(p: { n: MapNode; layout: MapLayout; show: MapShow; onTap: Props['o
               class={`wp-star${k <= stars ? ' is-on' : ''}${stamp !== null && k > stamp && k <= stars ? ' is-stamp' : ''}`}
               style={stamp !== null && k > stamp ? { animationDelay: `${(k - stamp - 1) * 200}ms` } : undefined}
             >
-              <StarIcon size={size > 60 ? 18 : 15} filled={k <= stars} />
+              {/* Carried stars (round 3 nit 1) are outlined in gold, not filled: carried, not cleared. */}
+              <StarIcon size={size > 60 ? 18 : 15} filled={k <= stars && (state === 'beaten' || stamp !== null)} />
             </i>
           ))}
         </span>

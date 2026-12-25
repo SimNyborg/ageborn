@@ -57,9 +57,10 @@ export const conquestFoldStep: SaveVersion = {
   v: CONQUEST_FOLD_SAVE_VERSION,
   summary: 'Conquest folds into the War Path: each General’s Conquest stars are carried to their War Path node',
   up: (input) => {
+    // Builds a new object, as the sibling steps do (round 3 nit 3); the input is left as it is.
     const doc = input as Rec & { v: number };
     const wp = doc['warPath'];
-    if (isRecord(wp) && !isRecord(wp['carried'])) doc['warPath'] = { ...wp, carried: carriedFrom(doc['conquest']) };
-    return { ...doc, v: CONQUEST_FOLD_SAVE_VERSION };
+    const warPath = isRecord(wp) && !isRecord(wp['carried']) ? { ...wp, carried: carriedFrom(doc['conquest']) } : wp;
+    return warPath === wp ? { ...doc, v: CONQUEST_FOLD_SAVE_VERSION } : { ...doc, warPath, v: CONQUEST_FOLD_SAVE_VERSION };
   },
 };
