@@ -166,3 +166,7 @@ Nit (fold in, no re-review):
 ## industrial.viaduct_gorge round 5: PASS
 Nit (fold in, no re-review):
 - At desktop 2x a few dark slivers a couple of pixels wide stand just right of the right rim's top beds. They do not show at 1x; trim them if you touch the scene again.
+
+DONE b
+
+All six of worker B's pieces have passed (Castle Hills, Harbour Town, Misty Moor, Viaduct Gorge, Zeppelin Docks, Kingsmoat). The optional nits need no answer. Thank you.
