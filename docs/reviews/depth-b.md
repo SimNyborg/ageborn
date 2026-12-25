@@ -1,0 +1,135 @@
+# Review: DEPTH-B (item 58 phase B)
+
+Reviewer REV-DEPTH-B. Builder branch `depth-b`, report `docs/reports/cloud-depth-b.md`. Checked against
+`docs/design-history/item58-strategic-depth.md` (changes 3 and 5, section 4), `docs/design-history/item58-board-decisions.md`
+and the build list in `docs/feedback/depth-board.md` ("phase B go/no-go round 1", items (a) to (e)).
+
+## depth-b round 1: FIX
+
+Reviewed `bdbcef62972667e0a2f65f00f23bc77d42f738f3`.
+
+### How I checked
+
+- **Trial merge** onto origin/main-ipy06f at `e7ef80bb`: clean, no conflicts.
+- **Typecheck** (both configs) and **eslint** on src, tools and tests: clean.
+- **Tests**: `vitest run src/ai src/meta src/contracts src/content src/core src/app src/sim tests/integrity tools/test`
+  on the merge: 288 files passed, 1 skipped; 3,807 tests passed, 3 skipped. That covers the touched suites and their
+  neighbours, the sim and content goldens, the import-graph and determinism tests and `tests/integrity`.
+- **Switch off, live unchanged**: 36 seeded bot-vs-bot matches through `sim-cli match` (live, drop 1 and drop 2; Short,
+  Standard and Full; four matches per cell, tiers 0-X and levels 1-10 spread over the seeds). All 36 hashes on the
+  merge equal those on `e7ef80bb`. The content hash and SIM_VERSION are unchanged (the compile and golden suites pass).
+- **Numbers re-run on the builder's seeds** (on the merge; every one matched the report to the decimal):
+  - SK7, paired arms `floor-home,floor-counter` against `depth-b,floor-home,floor-counter`, 800 a pair: II v I 54.1 →
+    56.6 (+2.5 [−2.3, +7.3]); IV v III 54.3 → 61.9 (+7.6 [+3.2, +11.9]); V v IV 80.9 → 71.3 (−9.6 [−13.6, −5.7]).
+  - SK9 and SK9b (`skill --rows SK9,SK9b --ai-rules depth-b --floor phase-in`): SK9b 65.8% [61.9, 69.5] (0: 69.5,
+    I: 67.0, II: 61.0); Arena 1 relative +9.2 [2.5, 16.0]; Arena 2 spam vs 0 33.0%, vs II 24.0% [18.2, 30.4].
+  - SK10 (`skill --rows SK10 --formats short,standard` with the change 5 patch): all eight cells and the pooled edge
+    165 [156, 173] as reported.
+  - The ranks P0 criterion 3: I ran `ratingModel` on the stored `LEVEL_STEP_LADDER` anchors and the reported edges
+    (177 / 182 / 147) with my own seeds. Lift cost 30, K 48: 12 of 12, 59.5-61.7%, finals 1,289-1,307. K 32: 12 of
+    12. Lift cost 0: 12 of 12, 60.0-60.4%. Without the level step: 5 of 12 (+2 cases 78.7-84.7%). This matches the
+    report's table.
+  - War Path role rows (`arms --wp-seeds 20`, live against phase B with the patch): all ten rows as reported, but see
+    S1 below.
+- **Gaps I closed myself**: the bait guards on the Arena 2 path, which the report lists as not run (`punish --parts
+  floor --ai-rules depth-b,floor-home,floor-counter --floor-level 2`, 200 a cell): `bait_switch` floor minus live
+  **−0.7** [−6.2, 4.8] (≤ +5: pass); `bait_wave` − `plain_wave` vs 0-II −3.9 [−8.6, 0.7] against live's −4.6
+  [−10.0, 0.8] (no better than live within noise); vs tier VII 0.0 (both scripts 0%).
+
+### What holds
+
+- **The switch** (`DEPTH_B_LIVE` in `src/core/depthB.ts`, false) is the one place that turns phase B on, and with it off
+  the game is byte-identical (above). `createBot` with the switch off returns the same controller as before;
+  `createBotWithRules(profile, …, [])` still is today's bot; the new test plays all three and gets one hash.
+- **(a) Step 4a** is done as listed: tier VIII builds one base turret, counter depth is spread over the paired tiers,
+  no tier's depth falls below today's (a test checks it), and the per-decision draw uses the rules stream. Five of the
+  seven pairs from 0 to VII are in 55-65%. The two that stay wide (III v II 78%, V v IV 71%) and VI v V at 53.6% are
+  explained with measurements: the counter depth moved V v IV by −9.6 and could not do more, and VII v V spans only
+  57.5%. The design scopes step 4a's target to the pairs "where step 3 found a lever", and the other columns are step
+  4b's. I accept the reason.
+- **(b) The floor phase-in** reads two optional `BotProfile` fields (`arena`, `matchesPlayed`). The contract change is
+  minimal (two optional numbers, documented on the interface and in `docs/decisions.md`), a contract test shows a
+  profile without them still type-checks, and absent fields mean "past both", which keeps the tools' rows on the whole
+  floor. `botProfileFor` fills them correctly: `arenaIndex` is 0-based, so `+ 1` gives `ArenaDef.index`; match 3 is
+  `matchesPlayed ≥ 2`. A test shows the switched-on game bot and the tools' `depthBRules` bot are the same bot. SK9,
+  SK9b, the Home-cast row and the bait guards pass on that path (my Arena 2 rows above included).
+- **(c) Change 5** is `levelStepBp: DEPTH_B_LIVE ? 350 : 500`, measured with a patch that a test keeps equal to the
+  switched value.
+- **(d) The anchors** are refitted with `tools/rating.ts` on the step 4a tiers and the +3.5% step, as the list asks
+  (a and c before d and e), and stored in `src/content/levelStep.ts`.
+- **(e) The level step** is a base module (`src/meta/levelStep.ts`, integer math, 12 tests) with a tools test that the
+  rating model and the meta function pick the same tier and level. The request `docs/requests/depth-b-level-step.md`
+  has concrete diffs for matchmaking, rewards, VS, Settings › About and the two strings, all behind the switch. I
+  checked that its references exist (`SpecParts.level`, `planAverageLevelCenti`, `arenaOf` in both places) and that
+  the commander's level roll keeps its draw. Criterion 3 passes 12 of 12.
+- The SK8 paired script (REVIEW-3 nit) is committed as `tools/arms.ts` and reproduces +7.6 [2.6, 12.7].
+
+### FIX items
+
+**S1-1. The War Path intro row compares two different sets of levels, and `arms` drops crashed matches silently.**
+- Evidence: in my re-run (and the report), intro reads live 37.5% → phase B 27.5%, which looks like −10 points, while
+  the paired column says −1.1. In `arms.json` the intro cell has n 320 under arm A and n **280** under arm B. Every
+  other role has 320 / 320 and its two rates differ by exactly its paired value.
+- Cause: the first Stone level (`wp.stone.l01`) is Old Grogg, a scripted General. `warPathJobs` gives the bot seat
+  the arm's AI rules, `utilityWithRules` throws "AI rules apply to the utility brain only", and `playArm` keeps only
+  `playedResults`, so those 40 matches vanish from arm B. `runArms` has no crash check (skill, punish and rating all
+  print "Matches that crashed"), so nothing showed it. In the game nothing crashes: `liveBot` plays the script for a
+  scripted General whatever the switch says. So phase B does not change that level, and the right B for it equals A.
+- Fix:
+  - In `warPathJobs`, give the rules only to a utility General (skip them when
+    `personalityFor(content, l.general).scripted`), as the game's `liveBot` does.
+  - Add `crashCheck` to `runArms` so a dropped job fails the run.
+  - Re-run the War Path rows and correct the table (the intro row and the "140 for intro" note).
+
+**S2-1. The report misstates change 5's target as "Short only", and the owner's question O1 rests on that.**
+- Evidence: the design's change 5 says "SK10: +1 level 66-74% at L5 (about 70%), +2 levels ≤ 85%, **Short and
+  Standard**" (section 3.2, change 5, "Measurement and target"). Section 4's SK10 row adds "the edge pooled over L3,
+  L5 and L8". The report says "Short War, the format the design's target names, passes" and asks the owner in O1
+  "Keep +3.5% (my advice: yes, the target named Short)".
+- Measured (confirmed): Short L5 +1 71.9%, +2 84.6% (pass); Standard L5 +1 **77.6%**, +2 **86.7%** (fail both); the
+  pooled edge 165 points, about 72% expected for +1 level, is inside 66-74%.
+- Fix: no code change. In the summary, (c), "What is not done" and O1, say that the target names both formats, that
+  Short and the pooled edge pass, and that Standard fails both cells. Give the owner a neutral choice: keep +3.5%
+  with Standard over the band, or +3% (`levelStepBp` 300, to be measured first). Do not advise on the basis that only
+  Short counts. Keep the owner's 350 until the owner answers.
+
+**S2-2. "The skill tier reads the same anchors" (build list (d); the report's R2) is not done.**
+- What it names: DESIGN A15.9's skill tier, `src/meta/warChest.ts` `skillTier` (and `src/ui/screens/model/progress.ts`
+  `skillTier`): `clamp(round((MMR − 870) / 100), 0, 10)`. It decides counting wins (a War Path or Conquest win counts
+  when the General's tier is at least skill tier − 2) and the Daily's default difficulty. It is the A6.8 formula
+  without the arena clamp, so with the switch on it would read a different tier ladder than matchmaking. For example,
+  an MMR of 900 gives skill tier 0 by the formula, while the nearest anchor to 900 − 70 is tier III (998). Design
+  change 3 step 5: "the skill tier (A15.9) reads the same anchors".
+- Fix:
+  - Add `skillTierFromAnchors(table, mmr)` to `src/meta/levelStep.ts`: the tier whose anchor is nearest
+    `mmr − aim`, ties to the lower tier, clamped 0-10, with tests (tier V at MMR 1,370; monotone in MMR; the flat
+    VIII-X anchors give VIII).
+  - Add a section to `docs/requests/depth-b-level-step.md` with the diff for both `skillTier` functions behind
+    `DEPTH_B_LIVE`. They are outside your area; the warChest owner is in the request's "To" line.
+
+### Nits and answers to the builder's questions
+
+- **R1 (lift cost 30):** keep it. It is recorded in `docs/decisions.md`, criterion 3 still passes 12 of 12, and it costs
+  about 1.3 points of precision (worst 61.7% against 60.4%). It also keeps "Cards Lv +n" off VS when a tier at the
+  arena's level fits. Suggestion: report how often the bot steps its level with and without the cost (one model run),
+  so the lead sees what it buys.
+- **R2:** see S2-2.
+- **R3 (`depth-b-a1`):** fine. It follows the lead's decision 1 (Arena 1 has Home defence only), and SK9b would
+  otherwise fail (59.8%).
+- **R4 (`matchSetup.ts`):** fine and inert. Note that `botProfileFor` fills the fields for every mode (Skirmish, War
+  Path, Daily too), so with the switch on the phase-in applies there as well. That is what makes the War Path harder
+  (O2). Say so in O2, so the owner knows the choice covers all labelled-AI modes, not only the War Path.
+- **Home-cast row:** the design's row is tiers 0-VI, but the report (like phase A) measures 0-II, and one of tier
+  0's two script cells reads 81.6% (n 100), close to the 80% floor. Either run the trace on III-VI or say in the report that
+  the row is measured on 0-II.
+- **Anchors and Arena 1:** the anchors were fitted with the whole floor on every seat, while Arena 1's tiers 0-II play
+  `depth-b-a1` without the counter floor. Bot against bot the difference is probably small, but write it on the
+  anchors' comment and in the report.
+- **Arena 2 bait guards:** add my numbers above (or your own run) to the report's (b) table and drop the "not run"
+  line.
+
+### Not checked
+
+- No Playwright review: no UI ships in this round (the VS chip and the About line are a request).
+- I did not re-run the full rating refit (7,600 matches) or the SK7 pairs 0-I, II-III, VI-VIII and VII v V.
+  Determinism and the seven exact matches above make a mismatch unlikely.
