@@ -1,0 +1,2 @@
+card,age,kind,rarity,in_baseline,replaces,matches,win_rate_pct,delta_pts,ci_lo,ci_hi,verdict
+bomb_bowler,industrial,unit,common,false,carbineer,2000,57.50,7.50,5.46,9.54,fail

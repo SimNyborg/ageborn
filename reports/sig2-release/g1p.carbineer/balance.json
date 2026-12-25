@@ -1,0 +1,159 @@
+{
+  "tool": "balance",
+  "title": "Ageborn balance matrix (DESIGN A2.14), signatures drop 2",
+  "createdAt": "2026-12-25T12:31:20.400Z",
+  "durationMs": 77370,
+  "params": {
+    "mode": "full",
+    "deck": 5,
+    "pairsPerCard": 1000,
+    "matchesPerCard": 2000,
+    "mirrorMatchesPerFormat": 0,
+    "cards": [
+      "carbineer"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "ciBound": 3,
+    "contentHash": "05253a87",
+    "todaySelf": true,
+    "cardFormat": "w1.industrial",
+    "signatures": 2
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 2000",
+      "verdict": "pass"
+    },
+    {
+      "id": "card.carbineer",
+      "metric": "Win-rate delta, carbineer (industrial common unit)",
+      "target": "95% CI within ±3 points",
+      "value": "-0.3 pts [-2.3, 1.7]",
+      "verdict": "pass"
+    },
+    {
+      "id": "info.damagePerGold",
+      "metric": "Damage per gold per card",
+      "target": "reported, not gated",
+      "value": "8 cards, see table",
+      "verdict": "info"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "mirrors": [],
+    "cards": [
+      {
+        "card": "carbineer",
+        "age": "industrial",
+        "kind": "unit",
+        "rarity": "common",
+        "inBaseline": false,
+        "replaces": "carbineer",
+        "matches": 2000,
+        "winRatePct": 49.725,
+        "delta": {
+          "value": -0.27499999999999747,
+          "lo": -2.287286039638876,
+          "hi": 1.737286039638881,
+          "n": 1000
+        },
+        "verdict": "pass",
+        "spotted": {
+          "drop": 0
+        }
+      }
+    ],
+    "baseKill": [],
+    "powerCoverage": [],
+    "powerBudgets": [],
+    "damagePerGold": [
+      {
+        "card": "gatling_gun",
+        "age": "industrial",
+        "damage": 2149494.81,
+        "gold": 261750,
+        "perGold": 8.212014555873926
+      },
+      {
+        "card": "harpoon_gunner",
+        "age": "industrial",
+        "damage": 19857464.5,
+        "gold": 2553200,
+        "perGold": 7.777481004229986
+      },
+      {
+        "card": "steam_golem",
+        "age": "industrial",
+        "damage": 19824364.26,
+        "gold": 3033150,
+        "perGold": 6.535899728005539
+      },
+      {
+        "card": "riveter",
+        "age": "industrial",
+        "damage": 21779113.42,
+        "gold": 3796000,
+        "perGold": 5.737384989462592
+      },
+      {
+        "card": "carbineer",
+        "age": "industrial",
+        "damage": 5565271.22,
+        "gold": 1403175,
+        "perGold": 3.966198955939209
+      },
+      {
+        "card": "carbineer_today",
+        "age": "industrial",
+        "damage": 4637049.64,
+        "gold": 1304925,
+        "perGold": 3.5534989673736037
+      },
+      {
+        "card": "mortar_pit",
+        "age": "industrial",
+        "damage": 304963.4,
+        "gold": 86975,
+        "perGold": 3.5063340040241453
+      },
+      {
+        "card": "flare_spotter",
+        "age": "industrial",
+        "damage": 228128.15,
+        "gold": 110110,
+        "perGold": 2.0718204522749977
+      }
+    ],
+    "powerUse": [
+      {
+        "power": "gun_line",
+        "casts": 8538,
+        "unitsHitPerCast": 2.052588428203326,
+        "killMean": 88.83989224642774,
+        "valuePerGold": 0.9239348793628956,
+        "zeroKillPct": 28.97634106348091
+      },
+      {
+        "power": "iron_horse",
+        "casts": 19373,
+        "unitsHitPerCast": 3.050585866928199,
+        "killMean": 111.85799824498012,
+        "valuePerGold": 1.4541539771846717,
+        "zeroKillPct": 14.67506323233366
+      }
+    ],
+    "matches": 2000,
+    "avgMatchMs": 152.42899083549995
+  }
+}

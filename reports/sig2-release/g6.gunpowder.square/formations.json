@@ -1,0 +1,164 @@
+{
+  "tool": "formations",
+  "title": "Formations, links on and off (DESIGN A18.17.14 G6), signatures drop 2",
+  "createdAt": "2026-12-25T12:47:39.967Z",
+  "durationMs": 122533,
+  "params": {
+    "mode": "full",
+    "pairsPerCard": 1000,
+    "matchesPerCard": 4000,
+    "formations": [
+      "square"
+    ],
+    "ages": [
+      "gunpowder"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "breakerSeeds": 5,
+    "forcedGroup": 3,
+    "contentHash": "05253a87",
+    "signatures": 2
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 4000",
+      "verdict": "pass"
+    },
+    {
+      "id": "formation.square.fusilier",
+      "metric": "square: its value to fusilier (gunpowder, swap-out row vs voltigeurs)",
+      "target": "+2 to +8 points",
+      "value": "0.6 pts [-0.2, 1.4]",
+      "verdict": "fail"
+    },
+    {
+      "id": "info.formation.square.mean",
+      "metric": "square: mean value over its 1 cards",
+      "target": "reported, not gated",
+      "value": "0.6 points",
+      "verdict": "info"
+    },
+    {
+      "id": "info.formation.square.gunpowder.neutral",
+      "metric": "square (gunpowder): its value against corsair (neutral)",
+      "target": "reported, not gated",
+      "value": "0.0 points (on 25.5%, off 25.5%)",
+      "verdict": "info"
+    },
+    {
+      "id": "formation.square.gunpowder.breaker.bronze_cannon",
+      "metric": "square (gunpowder): bronze_cannon (artillery) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 0.0",
+      "value": "value 0.0, cut 0.0",
+      "verdict": "pass"
+    },
+    {
+      "id": "formation.square.gunpowder.breaker.grenadier",
+      "metric": "square (gunpowder): grenadier (a lob) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 0.0",
+      "value": "value 12.7, cut -12.7",
+      "verdict": "fail"
+    },
+    {
+      "id": "formation.square.gunpowder.breaker.dragoon",
+      "metric": "square (gunpowder): dragoon (splash) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 0.0",
+      "value": "value -1.0, cut 1.0",
+      "verdict": "pass"
+    },
+    {
+      "id": "formation.square.gunpowder.breaker.voltigeurs",
+      "metric": "square (gunpowder): voltigeurs (a shooter) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 0.0",
+      "value": "value 0.0, cut 0.0",
+      "verdict": "pass"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "members": [
+      {
+        "kind": "square",
+        "card": "fusilier",
+        "age": "gunpowder",
+        "row": "swap",
+        "standIn": "voltigeurs",
+        "matches": 4000,
+        "value": {
+          "value": 0.575,
+          "lo": -0.2070319630403552,
+          "hi": 1.3570319630403551,
+          "n": 1000
+        },
+        "exercised": true,
+        "forced": null,
+        "formedPerMatch": {
+          "bots": 0.1695
+        }
+      }
+    ],
+    "breakers": [
+      {
+        "kind": "square",
+        "age": "gunpowder",
+        "opponent": "corsair",
+        "what": "neutral",
+        "onBp": 2550,
+        "offBp": 2550,
+        "value": 0,
+        "cut": null
+      },
+      {
+        "kind": "square",
+        "age": "gunpowder",
+        "opponent": "bronze_cannon",
+        "what": "artillery",
+        "onBp": 0,
+        "offBp": 0,
+        "value": 0,
+        "cut": 0
+      },
+      {
+        "kind": "square",
+        "age": "gunpowder",
+        "opponent": "grenadier",
+        "what": "a lob",
+        "onBp": 9788,
+        "offBp": 8516,
+        "value": 12.72,
+        "cut": -12.72
+      },
+      {
+        "kind": "square",
+        "age": "gunpowder",
+        "opponent": "dragoon",
+        "what": "splash",
+        "onBp": 446,
+        "offBp": 542,
+        "value": -0.96,
+        "cut": 0.96
+      },
+      {
+        "kind": "square",
+        "age": "gunpowder",
+        "opponent": "voltigeurs",
+        "what": "a shooter",
+        "onBp": 7500,
+        "offBp": 7500,
+        "value": 0,
+        "cut": 0
+      }
+    ],
+    "matches": 4000
+  }
+}
