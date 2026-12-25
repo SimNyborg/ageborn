@@ -59,6 +59,23 @@ export interface MatchSetup {
   script: MatchScript | null;
   /** The War Path level of a `warPath` match (A18.7); the result carries it to meta. */
   warPath?: WarPathMatch;
+  /**
+   * A Daily leaderboard run (queue item 41, design 4.1): the server's ticket. The match plays live (no pause, the tempo
+   * the player's own), and its end goes to the board. The opponent stays a labelled AI.
+   */
+  board?: BoardTicket;
+}
+
+/** What the board server dealt at a run's start (`POST /v1/run/start`), as the match needs it. */
+export interface BoardTicket {
+  attempt: string;
+  token: string;
+  nonce: number;
+  seed: number;
+  date: string;
+  difficulty: 'recruit' | 'veteran' | 'warlord';
+  /** The server's last moment for the end (epoch ms). */
+  deadline: number;
 }
 
 /** Names the setup puts on the sides (from the caller's i18n; the setup itself has no strings). */

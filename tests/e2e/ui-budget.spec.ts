@@ -422,6 +422,33 @@ test.describe("item 43: Home's match plate stays under the top bar on short phon
   }
 });
 
+/**
+ * Queue item 41's review (item 5): the Leaderboard's side panel keeps every line in view on short phones. The held
+ * state's "Not listed" line was cut at 844 x 390; every side-panel state must now fit inside the panel, unscrolled.
+ */
+test.describe("item 41: the Leaderboard's side panel fits on phones", () => {
+  const STATES = ['joined', 'new', 'notListed', 'under13', 'full', 'checking', 'held', 'offline', 'empty', 'season'] as const;
+  for (const vp of ['844x390', '844x340', '800x360'] as const) {
+    for (const state of STATES) {
+      test(`${state} ${vp}`, async ({ page }) => {
+        await open(page, `screens/leaderboard-${state}/mid/{vp}`, vp);
+        const cut = await page.evaluate(() => {
+          const side = document.querySelector('.lb-side')!;
+          side.scrollTop = 0;
+          const box = side.getBoundingClientRect();
+          return [...side.querySelectorAll<HTMLElement>('*')]
+            .filter((e) => {
+              const b = e.getBoundingClientRect();
+              return b.width > 0 && b.height > 0 && b.bottom > box.bottom - 1;
+            })
+            .map((e) => `${e.className || e.tagName}: ${e.textContent?.slice(0, 40) ?? ''}`);
+        });
+        expect(cut, 'side-panel lines below the panel').toEqual([]);
+      });
+    }
+  }
+});
+
 test.describe('reduce motion replaces, never deletes (5.6)', () => {
   test('a screen entrance is a 150 ms fade, with no scale change', async ({ page }) => {
     await page.setViewportSize({ width: 884, height: 470 });

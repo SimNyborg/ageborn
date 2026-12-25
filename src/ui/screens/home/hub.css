@@ -1351,3 +1351,47 @@
 .ui-root[data-graphics='lite'] :is(.hd-root, .hd-chunk, .home-scene__layer, .hd-shimmer) {
   animation: none;
 }
+
+/* Queue item 41: the Daily plate's leaderboard line and Today's army. */
+.hub-board {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--ui-s2);
+  min-width: 0;
+}
+.hub-board .ui-toggle {
+  min-height: 36px;
+  padding: 0;
+  gap: var(--ui-s2);
+  font-size: var(--ui-fs-caption);
+}
+.hub-board__note {
+  flex: 1 1 100%;
+  color: var(--ui-gold-hi);
+  font: 700 var(--ui-fs-caption) / var(--ui-lh-caption) var(--ui-font-text);
+}
+.hub-board__note.is-calm {
+  flex-basis: auto;
+  color: var(--ui-text-2);
+}
+.hub-board__link {
+  min-height: 32px;
+  padding: 0 var(--ui-s2);
+  border: 1px solid var(--ui-edge);
+  border-radius: var(--ui-r-pill);
+  background: var(--ui-surface-3);
+  color: var(--ui-text);
+  font: 800 var(--ui-fs-caption) / 1 var(--ui-font-text);
+  cursor: pointer;
+}
+.hub-board__link:active {
+  transform: scale(var(--ui-press-scale));
+}
+.hub-board__army {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-s2);
+  color: var(--ui-text-2);
+  font: 700 var(--ui-fs-caption) / var(--ui-lh-caption) var(--ui-font-text);
+}
