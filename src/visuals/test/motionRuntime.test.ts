@@ -6,8 +6,8 @@ import { Rectangle, Texture, type Container, type Sprite } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
 import type { UnitView, VisualDef } from '@/contracts/art';
 import { AtlasAdapter, type AtlasData } from '../adapters/atlas';
-import { crashRock, crashTip, CRASH_TIP_MS, fallShape, FALL_REF_LU, flyerFall, standsOnEnd } from '../adapters/atlasCombat';
-import { CHEER_DELAY_MAX_MS, cheerDelayMs, cheerKind, cheerMs, cheerPose, hoverMotion, loopPhase, RETREAT_TURN_MS, TURN_MS, turnHop, type CheerKind } from '../adapters/atlasMotion';
+import { crashRock, crashTip, CRASH_TIP_MS, endsNoseDown, fallShape, FALL_REF_LU, flyerFall, standsOnEnd } from '../adapters/atlasCombat';
+import { CHEER_DELAY_MAX_MS, cheerDelayMs, cheerKind, cheerMs, cheerPose, hoverMotion, loopPhase, RETREAT_TURN_MS, TURN_MIN_WIDTH, TURN_MS, turnHop, turnScale, type CheerKind } from '../adapters/atlasMotion';
 import { MANIFEST } from '../manifest';
 import { createArtProvider } from '../provider';
 
@@ -33,14 +33,14 @@ function sheet(o: { standingEnd?: boolean } = {}): AtlasData {
   } as AtlasData;
 }
 
-function view(s: AtlasData, o: { reduce?: boolean } = {}): Dying {
+function view(s: AtlasData, o: { reduce?: boolean; key?: string } = {}): Dying {
   const def = MANIFEST['unit.bonker'];
   if (!def) throw new Error('bonker');
   const art = createArtProvider({ warn: () => {} });
   const a = new AtlasAdapter({ entries: () => [def], decor: art.procedural.baker });
   const d: VisualDef = { ...def, heightLu: 46, events: { attack: { impactAt: 0.48 } } };
   a.register(def.source, s);
-  const v = a.createUnit({ key: 'unit.bonker', def: d, side: 0, teamPreset: 'default', seed: 9 }) as unknown as Dying;
+  const v = a.createUnit({ key: o.key ?? 'unit.bonker', def: d, side: 0, teamPreset: 'default', seed: 9 }) as unknown as Dying;
   v.setPose({ x: 0, y: -118, facing: 1, hpBp: 10000, shieldBp: 0, stunned: false, frozen: false, alpha: 1, levelTrim: 'none', roleGlyph: 'epic' });
   if (o.reduce) v.setMotion({ reduce: true, lite: false });
   v.play('idle', { loop: true });
@@ -168,6 +168,25 @@ describe('C11: dieWith({ fallLu }) on the atlas view', () => {
     // facing right, the tail falls back: a turn against the nose-down pitch of about 40 degrees
     expect(r0t - body(tipped).rotation).toBeGreaterThan(0.6);
     expect(Math.abs(body(flat).rotation - r0f)).toBeLessThan(0.05);
+  });
+
+  it('REVIEW fix: a craft whose clip ends nose-down tips by the list even when its box looks like its idle (the Gyrocopter)', () => {
+    expect(endsNoseDown('unit.gyrocopter')).toBe(true);
+    expect(endsNoseDown('unit.gyrocopter@shark_mouth')).toBe(true);
+    for (const k of ['unit.dive_bomber', 'unit.sky_fortress', 'unit.star_fighter', 'unit.attack_drone']) expect(endsNoseDown(k)).toBe(true);
+    for (const k of ['unit.jetpack_trooper', 'unit.repair_drone', 'unit.mothership', 'unit.balloon_admiral', 'unit.bonker']) expect(endsNoseDown(k)).toBe(false);
+    // the same flat-looking last frame: the Gyrocopter tips, the Mothership does not
+    const gyro = view(sheet(), { key: 'unit.gyrocopter@shark_mouth' });
+    const ship = view(sheet(), { key: 'unit.mothership' });
+    for (const v of [gyro, ship]) {
+      v.dieWith({ dir: 1, tier: 'light', heavy: false, lieMs: 3000, fadeMs: 600, fallLu: 118 });
+      v.update(fall.delayMs + fall.ms + 10);
+    }
+    const r0g = body(gyro).rotation;
+    const r0s = body(ship).rotation;
+    for (const v of [gyro, ship]) v.update(1200);
+    expect(r0g - body(gyro).rotation).toBeGreaterThan(0.6);
+    expect(Math.abs(body(ship).rotation - r0s)).toBeLessThan(0.05);
   });
 
   it('a death without fallLu is the old one: no fall share, the clip ground frame lands it', () => {
@@ -583,5 +602,36 @@ describe('R4: the turn for home is a hop', () => {
     }
     expect(flipped).toBe(true);
     expect(top).toBeGreaterThan(2.5);
+  });
+  it('REVIEW fix: a turn never narrows past half the body, flips once at the top of the hop, and shows no sliver at 30 fps', () => {
+    expect(turnScale(0)).toBe(1);
+    expect(turnScale(TURN_MS)).toBeCloseTo(1, 9);
+    expect(turnScale(TURN_MS / 2)).toBeCloseTo(TURN_MIN_WIDTH, 9);
+    for (let t = 0; t <= TURN_MS; t += 1) expect(turnScale(t)).toBeGreaterThanOrEqual(TURN_MIN_WIDTH - 1e-9);
+    const s = loopSheet('biped');
+    const v = loopView(s, 2) as Looping & { setGait(o: { speedLuPerS: number }): void };
+    v.setGait({ speedLuPerS: -60 });
+    v.play('walk', { loop: true });
+    v.update(10);
+    const full = Math.abs(body(v).scale.x);
+    let sign = Math.sign(body(v).scale.x);
+    let flips = 0;
+    let narrow = Infinity;
+    let liftAtFlip = 0;
+    const frame = 1000 / 30;
+    for (let t = 0; t < RETREAT_TURN_MS + TURN_MS + 300; t += frame) {
+      v.update(frame);
+      const sx = body(v).scale.x;
+      narrow = Math.min(narrow, Math.abs(sx) / full);
+      if (Math.sign(sx) !== sign) {
+        flips++;
+        sign = Math.sign(sx);
+        liftAtFlip = -body(v).y;
+      }
+    }
+    expect(flips).toBe(1);
+    expect(narrow).toBeGreaterThanOrEqual(TURN_MIN_WIDTH - 0.02);
+    // the flip frame is in the air (the hop is 4 lu at its top for a light body)
+    expect(liftAtFlip).toBeGreaterThan(2);
   });
 });

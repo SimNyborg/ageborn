@@ -157,10 +157,19 @@ export function turnHop(t: number, mass: MotionMass): number {
   return Math.sin((Math.PI * t) / TURN_MS) * (mass === 'light' ? 4 : mass === 'medium' ? 3 : 1.5);
 }
 
-/** The x scale factor `t` ms into a turn (1 -> 0.15 -> 1); the facing flips at the midpoint. */
+/**
+ * Item 57 R4 (REVIEW fix): the narrowest a turning body gets, as a share of its width. At 0.15 it showed a sliver for a
+ * frame or two at 30 fps and a line of them flipped like playing cards; at half its width it reads as a body.
+ */
+export const TURN_MIN_WIDTH = 0.5;
+
+/**
+ * The x scale factor `t` ms into a turn: 1 down to `TURN_MIN_WIDTH` and back, smoothly (no flat sliver). The facing
+ * flips in one frame at the midpoint, which is the top of the hop (`turnHop`), so the body jumps round.
+ */
 export function turnScale(t: number): number {
   const u = Math.max(0, Math.min(1, t / TURN_MS));
-  return Math.max(0.15, Math.abs(1 - 2 * u));
+  return 1 - (1 - TURN_MIN_WIDTH) * Math.sin(Math.PI * u);
 }
 
 // ---------------------------------------------------------------------------------------------

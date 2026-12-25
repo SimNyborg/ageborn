@@ -220,10 +220,44 @@ own phases the slide is less visible. Left for a later step or for the reviewer 
 (the hop's shape and mass order; a unit falling back turns round in the air). One case in `atlasMotion.test.ts`
 (the balloon's bob) now checks the new size rule over 3.2 s instead of the old 2.5 lu.
 
+## Round 1 fixes (REVIEW's FIX sections for steps 1, 2 and 5)
+
+**Step 1 fix 1, the Gyrocopter standing on end.** The tip now goes by what each craft's shipped die clip does, not
+by its box: `NOSE_DOWN_WRECKS` in `atlasCombat.ts` lists the flyers whose clip ends nose-down (Dive Bomber, Sky
+Fortress, Gyrocopter, Star Fighter, Attack Drone, checked by eye on their last die frames), skins included
+(`unit.gyrocopter@shark_mouth`). The box rule stays for sheets not on the list. The Jetpack Trooper, Repair Drone,
+Mothership and Balloon Admiral end slumped, rolled or on their side, so they do not tip. When the new D8 clips end
+on the ground, the list can be emptied. Contact sheet of all nine landings at 844 x 390, each flyer shot down by
+three flak guns, 0 to 2.8 s after death: `c11-landings-phone.jpg`. The Gyrocopter now lies on its side from about
+600 ms on. Test: "REVIEW fix: a craft whose clip ends nose-down tips by the list".
+
+**Step 2 fix 1, the drawn spread.** New `src/render/crowdSpread.ts`: a free unit (not placed by the contact staging)
+within half a body of a same-side unit in the same layer is drawn up to 0.35 of its body width to one side, by its
+id (golden-ratio steps, so neighbouring ids land apart). It eases in over about 300 ms, then holds constant while
+the crowd lasts, so a marching unit moves at its sim speed (no foot slide); it eases out over about 650 ms once the
+nearest neighbour is 0.8 of a body away (hysteresis against flicker). It is added to the drawn x only, after the
+staging, which reads the sim x, so contact, the minimap and power zones are unchanged. Live at 844 x 390
+(`r1-crowd-spread-phone.jpg`, before above, after below): five Bonkers spawned at one x behind a Hide Shield;
+the two that walk at the same sim x now stand apart. With the depth rows already in place the change is modest.
+Units in a duel or an approach keep their staging offsets, so three Bonkers attacking one Tuskback still pile on
+the front; spreading them would mean changing the contact solver, which I left alone. Tests: `crowdSpread.test.ts`
+(five at one x, ids, who is not spread, hysteresis, ease and hold, and the battle view itself).
+
+**Step 5 fix 1, the turn.** `turnScale` now narrows smoothly to half the body's width (`TURN_MIN_WIDTH` 0.5)
+instead of 0.15, and the facing still flips in one frame at the midpoint, the top of the hop. At 30 fps no frame
+shows a sliver: `r4-turn-half-width-phone.jpg` (the Tuskback turns over about 70 ms at half width, in the air, and
+the Bonker behind it turns about 100 ms later). Test: "REVIEW fix: a turn never narrows past half the body".
+
+**Step 4 notes.** (1) Pikes: noted, left to batch 1 and C5. (2) The Sky Fortress splash: not done in this round;
+holding the explosion effect until the wreck lands is a change to the event mapper's death-explosion rule, and I
+would rather do it as its own step with its own check than squeeze it in.
+
 ## Not done yet
 
 - R2 (step-and-stop) and R5 (eased row slide with a step), see step 5.
-- C6's `ready` clips (batch 1 renders them; the hook is ready), and the pike clamps (question 2).
+- C6's `ready` clips (batch 1 renders them; the hook is ready); the pikes (REVIEW: fix at the source in batch 1).
+- The Sky Fortress splash held until the wreck lands (REVIEW's step 4 note 2).
+- The pile of attackers on one foe (outside the drawn spread; contact solver).
 
 ## Questions for the reviewer
 
@@ -239,7 +273,7 @@ own phases the slide is less visible. Left for a later step or for the reviewer 
 
 ## Final checks
 
-Before the last push: `npm run typecheck` and `npm run lint` clean; the whole vitest suite 440 files, 9778 passed
+Before the last push: `npm run typecheck` and `npm run lint` clean; the whole vitest suite 441 files, 9786 passed (round 1; 440 files and 9778 before it)
 (2 skipped, as before); `npm run build` passes. The AI-tells pass (no two units doing the same thing on the same
 beat): loops start on each unit's own phase (R1); the cheer has a per-unit delay and a motion by body (R6); the
 ready loop starts on its own phase (C6); a line falling back turns on staggered beats (R4); flyers of one kind bob
@@ -247,6 +281,7 @@ with a slightly different period each (R3). Evidence images total about 1.7 MB.
 
 ## Summary
 
+Round 1: the three FIX sections are answered (Gyrocopter tip by list, drawn crowd spread, half-width turn).
 Steps done: C11 (dead flyers fall and crash), R1 (per-unit loop phase, including a walk after idle or an attack),
 R6 (the cheer by body type, on each unit's own beat), C6's ready-loop hook (plus the guard room, which no shipped
 sheet needs today), R3 (hover by size) and R4 (the turn as a hop, staggered). Not done: R2 (step-and-stop) and R5

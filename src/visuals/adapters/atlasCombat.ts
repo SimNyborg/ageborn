@@ -495,6 +495,21 @@ export function standsOnEnd(end: FrameBox | null, rest: FrameBox | null): boolea
 }
 
 /**
+ * Item 57 C11 (REVIEW fix 1): the flyers whose shipped D8 clip ends nose-down, standing on end (by eye on their sheets:
+ * the craft points at the ground). Their box does not always show it (the Gyrocopter's detached rotor keeps its last
+ * frame as wide as its idle), so the tip goes by this list, plus the box rule (`standsOnEnd`) for sheets not in it.
+ * The Jetpack Trooper, Repair Drone, Mothership and Balloon Admiral end rolled over or lying, so they do not tip. When
+ * MOTION-LIB's new D8 clips end on the ground, empty this list.
+ */
+export const NOSE_DOWN_WRECKS: ReadonlySet<string> = new Set(['dive_bomber', 'sky_fortress', 'gyrocopter', 'star_fighter', 'attack_drone']);
+
+/** Does this unit visual (`unit.gyrocopter`, a skin `unit.gyrocopter@shark_mouth`) end its death nose-down? */
+export function endsNoseDown(visualKey: string): boolean {
+  const slug = (visualKey.split('@')[0] ?? '').replace(/^unit\./, '');
+  return NOSE_DOWN_WRECKS.has(slug);
+}
+
+/**
  * A wreck standing on end tips over about its nose after the impact (a share of `CRASH_TIP_RAD`, 0..about 1.06): the
  * tail falls under gravity for `CRASH_TIP_MS`, overshoots a little and settles.
  */

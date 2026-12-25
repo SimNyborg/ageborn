@@ -136,6 +136,7 @@ import {
   STAGGER_HOLD_MS,
   staggerShape,
   standsOnEnd,
+  endsNoseDown,
   textureBox,
   type AirKind,
   type DeathStyle,
@@ -1376,6 +1377,7 @@ export class AtlasAdapter implements VisualAdapter {
       ...(this.o.quality ? { quality: this.o.quality } : {}),
       onDestroy: release,
       aim: unitAimFor(r.def.source),
+      noseDownWreck: endsNoseDown(r.key),
       ...(this.o.poseSheets ? { wantPose: (pose: string, s: AtlasData) => this.wantPose(src, s, pose) } : {}),
     });
     if (set === this.sd) this.sdViews.get(src)?.add(view);
@@ -1616,6 +1618,8 @@ interface AtlasUnitOptions {
   onDestroy?: () => void;
   /** Queue item 44: the sheet's drawn aim per attack clip and its lean policy (`unitAim.ts`); null aims level. */
   aim?: UnitAim | null;
+  /** Item 57 C11: the death clip ends with the craft nose-down on end (`endsNoseDown`): the wreck tips after the crash. */
+  noseDownWreck?: boolean;
   /**
    * A pose asked for that the sheet `sheet` (the view's copy) has not loaded: loads the pose sheet holding it, if one
    * does (`AtlasAdapter.wantPose`); resolves once that has merged or failed. Null: no pose sheet holds it.
@@ -1825,6 +1829,8 @@ class AtlasUnitView implements UnitView {
   private death: { dir: 1 | -1; style: DeathStyle; landAt: number; lieMs: number; fadeMs: number; onLand?: () => void; landed: boolean; sinkDust: boolean; sq: number; alpha: number; cached: boolean; layered: boolean; fall: FlyerFall | null; tip: boolean } | null = null;
   /** Item 57 C11: a crashed wreck's tip about its nose (radians, world; about the feet, after the other rotations). */
   private feetRot = 0;
+  /** C11: the death clip ends nose-down (by the list, `endsNoseDown`). */
+  private readonly noseDownWreck: boolean;
   /** The game time of the frame being drawn (ms), for the fade's picture-or-layers choice. */
   private frameDt = 0;
   // Queue item 44 (`atlasAim.ts`): the shooter leans toward its target and its shot leaves the weapon as drawn
@@ -1870,6 +1876,7 @@ class AtlasUnitView implements UnitView {
     this.onDestroy = o.onDestroy ?? null;
     this.wantPoseSheet = o.wantPose ?? null;
     this.aim = o.aim ?? null;
+    this.noseDownWreck = o.noseDownWreck === true;
     this.leanPolicy = leanPolicyOf(this.aim, this.gait);
     this.lite = o.quality === 'lite';
     ({ ampLu: this.hoverAmp, periodMs: this.hoverPeriod } = hoverMotion(def.heightLu, this.rng.next()));
@@ -2572,6 +2579,7 @@ class AtlasUnitView implements UnitView {
 
   /** C11: does the die clip end with the craft standing on its nose (`standsOnEnd`, against its idle frame)? */
   private endsOnEnd(die: Track): boolean {
+    if (this.noseDownWreck) return true;
     const idle = this.sheet.animations[this.def.clips['idle']?.ref ?? 'idle'] ?? this.sheet.animations['idle'];
     return standsOnEnd(textureBox(die.frames[die.frames.length - 1]), textureBox(idle?.[0]));
   }

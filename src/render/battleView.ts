@@ -51,6 +51,7 @@ import { bodySizeOf, LEAP_DEFAULTS, leapLift, SIZE_CODE, type BodySize, type Hit
 import { CONTACT_DEFAULTS, springOffset, stage, type OffsetState, type Reach, type StageBody, type StageUnit } from './contact';
 import { DAMAGE_TUNING_DEFAULTS, DamageFeel, type DamageStepInfo, type DamageTuning, type DamageView } from './damageFeel';
 import { depthZ, easeToward } from './depth';
+import { crowdTargets, stepSpread, type CrowdUnit } from './crowdSpread';
 import { EventMapper, crumbleStage, decodeTurretSource, type UnitInfo } from './eventMapper';
 import { newGait, stepGait, tickVelocity, walkDurationForSpeed, type GaitState } from './gait';
 import { FeelDirector } from './feel/director';
@@ -169,6 +170,9 @@ interface UnitEntry {
   engaged: boolean;
   /** Item 57 C6: the contact state last sent to the view (`setEngaged`). */
   engagedSent: boolean;
+  /** Item 57 R1: the drawn offset that keeps it off a same-side unit at its x (lu, eased; `crowdSpread.ts`). */
+  spread: number;
+  crowded: boolean;
   /**
    * How its staging offset eases (review A, S1): `engaged` into a stand-off, `approach` while it walks up to a foe (fast,
    * the target is already smooth), `release` once a stand-off ended (held while the unit stands, then at most its own
@@ -569,6 +573,7 @@ export class BattleView {
   private hudAnchors: { gold: Pt | null; xp: Pt | null } = { gold: null, xp: null };
   /** A1: the depth rows of the last staged frame (rows are sticky) and the sim units by id this frame. */
   private stageRows = new Map<number, number>();
+  private readonly crowdList: CrowdUnit[] = [];
   /** The staging's input, rebuilt in place every frame. */
   private readonly stageBuf: StageUnit[] = [];
   private readonly simById = new Map<number, Readonly<UnitState>>();
@@ -3133,6 +3138,8 @@ export class BattleView {
       drawX: x,
       engaged: false,
       engagedSent: false,
+      spread: 0,
+      crowded: false,
       stageMode: 'free',
       // A1: only a melee attack 0 (it stops the unit, A2.7) is staged against its target
       melee: !fort && !!def?.attacks[0] && def.attacks[0].projectile === undefined,
@@ -3351,7 +3358,27 @@ export class BattleView {
         (e.view as CombatView).setLungeComp?.(comp);
       }
     }
+    this.spreadCrowd(gameDt);
     return r.row;
+  }
+
+  /** Item 57 R1: same-side units at one x are drawn a little apart, by id (presentation only, `crowdSpread.ts`). */
+  private spreadCrowd(gameDt: number): void {
+    const list = this.crowdList;
+    list.length = 0;
+    for (const e of this.units.values()) {
+      if (e.dying || e.fort) continue;
+      const b = e.body;
+      const width = b && b.torsoFront !== undefined && b.torsoBack !== undefined ? b.torsoFront + b.torsoBack : e.sizeLu;
+      list.push({ id: e.id, side: e.side, x: e.x, air: e.air, widthLu: Math.max(e.sizeLu * 0.6, width), free: e.stageMode === 'free', crowded: e.crowded });
+    }
+    const targets = crowdTargets(list);
+    for (const e of this.units.values()) {
+      if (e.dying) continue;
+      const t = targets.get(e.id);
+      e.crowded = t !== undefined;
+      e.spread = stepSpread(e.spread, t ?? 0, gameDt);
+    }
   }
 
   /**
@@ -3379,7 +3406,7 @@ export class BattleView {
       } else if (sl.dy !== 0) e.y = sl.y0 + sl.dy * k;
     }
     // items 51/52: a closed legionary gathers toward its shell's middle (view only)
-    e.drawX = e.x + off + this.sigOverlay.gatherOf(e.id);
+    e.drawX = e.x + off + e.spread + this.sigOverlay.gatherOf(e.id);
   }
 
   /**
