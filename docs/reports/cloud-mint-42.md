@@ -97,9 +97,47 @@ All runs: `npx tsx tools/sim-cli.ts ... --mint`, tier VII at L7, paired seeds, s
 
 **Proposal for the owner** (in the questions below).
 
+## Phase 4 round 2: the go/no-go items not run the first time (phase 4 round 1 FIX)
+
+Run on the code after merging origin/main-ipy06f (3c76b16). Full reports: `docs/reports/cloud-mint-42/r2-*.md`.
+
+**Tool changes** (`tools/forts.ts`, `tools/lib/fortMatch.ts`, `tools/proxies.ts`, `tools/mint/bench.ts`; tests `tools/test/mint.rows.test.ts`):
+- The mirror rows now report the winner's evolve lead at the 3rd evolve (Short War has three ages, so there the 2nd, its last), Mint gold as a share of the gold earned (passive, bounties, payouts; the start gold apart), Fort cards placed per side (median) and the comeback share (of decisive matches with different base HP when Overdrive began, the share won by the side that was lower then). `mirror.mint` gates them against `mirror.none`.
+- `mint_rush` and `mint_turtle` are built as 5.5 describes, through a `MintDriver` hook: `mint_rush` is the Balanced script with Granary and Market first (income first; the content has no Guildhall), a Mint from 0:20 whenever the slot is ready and no enemy ground unit is within 600 lu of its gate, saving for it first (its troops, turrets and research wait), on the most rearward safe Home pad; `mint_turtle` is `turret_turtle` plus Granary and Market, re-placing a Mint on pad 160 whenever the rules allow. New `greed` rows: `mint_rush` vs tier VII, `rush` vs `mint_rush` and `mint_rush` vs `turret_turtle`, each paired with the same pairing without the Mint.
+- `sim-cli mintbench --mint`: B3 with Mints, G9's worst-case Full War (gold showers, both sides at the pop cap) with both sides keeping a Mint up, each battle recorded and timed in its own worker; run with nothing else on the machine.
+- Nit: the `forced` and `card` rows place on the **most forward** safe pad (the AI's `rule:fortForce:safe`, as for every fort kind), not the most rearward one 5.5 names for `forced.mint`. The card-row numbers above were measured that way.
+
+**Runs:**
+
+| # | Run | n per row | Result |
+|---|---|---|---|
+| 12 | forts mirror (`mirror.none`, `mirror.mint`), Short and Standard | 300 | 14 pass, 0 fail |
+| 13 | forts greed and turtle, Short and Standard | 100 | 22 pass, 1 fail (`rush` vs `mint_rush` Standard 45.0%) |
+| 14 | forts greed, as approved | 300 | 4 pass, 1 fail (the same row, 45.0%) |
+| 15 | forts greed, cost 175 (the "greed beats the rush" lever; no content knob exists for a later first payout) | 300 | 4 pass, 1 fail (now Short 45.7%; Standard 70.0%) |
+| 16 | `mintbench`, 3 rounds × 5 replays | - | 786 ms median (fastest 630); live without forts 826 ms |
+
+**The go/no-go table (5.5), with the approved numbers:**
+
+| # | Item | Result | |
+|---|---|---|---|
+| 1 | `forced.mint` and `mirror.mint`: Bell Δ ≤ +2 (upper ≤ +5), mean length ≤ +30 s | Bell Δ −0.7 to +0.7, upper ≤ +3.6; 6.5-19 s shorter (runs 8, 12) | pass |
+| 2 | Winner's evolve lead at the 3rd evolve ≤ 30 s and ≤ +5 s over the no-fort mirror | Short 2.5 s (none 3.8); Standard 5.1 s (none 3.4), +1.7 s | pass |
+| 3 | `mint_turtle`: Bell ≤ base + 2 (upper + 5), wins ≤ 45% | Bell Δ 0.0, wins 0% | pass, but the row cannot fail: the turtle loses every match with and without its Mint |
+| 4a | `mint_rush` ≤ 45% vs tier VII | 7.7% / 11.7% (without its Mint 5.7% / 7.0%) | pass |
+| 4b | `rush` beats `mint_rush` ≥ 50% | Short 55.7%, Standard 45.0% | **fail in Standard** |
+| 5 | `spam.mint` ≤ 55% | 49% / 50% | pass |
+| 6 | `card.mint` within ±6; `value.mint` ≥ 47% | card +10 to +28; value 55.0% / 55.7% | **card fails**; value passes |
+| 7 | Mint gold 2-8% of gold; 1-4 Mints per side per Standard War | 3.7% / 4.0%; median 1 (mean 1.55) | pass |
+| 8 | B3 ≤ 850 ms | 786 ms | pass |
+| - | Comeback share (reported) | 25.5% / 22.7% vs the no-fort mirror's 21.5% / 25.9% (n 149-177) | reported |
+| - | With item 12: `turret_rank_turtle` plus Mints | not run: item 12 is not on this branch | open |
+
+**Reading 4b.** `rush` against `mint_rush` without its Mint scores only 21-22%: the all-out melee rush loses to any script with income research. Adding the Mint lifts `rush` to 45-56%, so the Mint makes the collector much easier to punish, as intended; the row fails because the rush proxy is weak against the economy line, not because the Mint pays too much. The lever for this row (cost +25) does not fix it: it moves Short to 45.7% and Standard to 70.0%, so this pairing swings by 25 points on small timing changes. The numbers stay as approved.
+
 ## Feedback answered
 
-- **save versions round 0 (FIX):** mint-42 makes no save change and does not use v19. The War Plan's fort slot already stores any fort card id, and the Mint is only reachable behind `LIVE_MINT` through the dev preview, whose own preview save owns the Mints (`seedPreviewSave`). If the Mint ships, giving players the cards is the release's work; v19 stays reserved for it.
+- **save versions round 0 (FIX):** mint-42 makes no save change and does not use v19. The War Plan's fort slot already stores any fort card id, and the Mint is only reachable behind `LIVE_MINT` through the dev preview, whose own preview save owns the Mints (`seedPreviewSave`). If the Mint ships, giving players the cards is the release's work; v19 was reserved for it until the orchestrator released it (phase 4 round 1: no save version is needed).
 
 - **phase 0 round 1 (FIX):**
   1. The report was ignored by git (`.gitignore` has `reports/`, which matches `docs/reports/`); it is now force-added. No save change (above). Name checks are listed below.
@@ -123,6 +161,7 @@ All runs: `npx tsx tools/sim-cli.ts ... --mint`, tier VII at L7, paired seeds, s
   - N3: the close stays covered by the art sheet and the sim test.
 - **phase 1 round 2 (PASS), nit:** the template test now builds the expected sentence from each Mint's content (`goldPerPayout`, `everyMs`, `payouts` as a word) and the bounty (`fortBountyGold`: the fort bounty rate of its cost), so a balance change fails `src/ui/hud/test/mintNames.test.ts` until the words follow.
 - **phase 3 round 2 (FIX):** it judged 6226385; both items were already answered in 44da7bfd (the release gate `src/visuals/test/mintRelease.test.ts` with `MINT_SOUNDS`, and "Breaking it pays the enemy 75 gold"). The trait now reads the 75 from content: `fort.trait.mintBounty` is "Breaking it pays the enemy {g} gold", and the tip and Card detail pass `fortTraitParams` (`src/ui/components/fortInfo.ts`). origin/main-ipy06f is merged (39235c9): `Tray.tsx` (the gold rate moved out of the gold row; the Mint's `is-mint` class follows it), the strings test and sandbox imports (Mint content plus `&lead=1`), and `tools/sim-cli.ts` (`--lead` and `--mint` on every command that had either; the report title and params carry both). upgrades-12 is not on main-ipy06f yet, so the `withUpgrades(...)` resolution is for whoever merges the second of the two. After the merge: full vitest 465 files, 9,989 passed and 2 skipped; typecheck, lint and build clean; `sim-cli match --mint --lead` runs.
+- **phase 4 round 1 (FIX):** all four missing items are built and run (above, "Phase 4 round 2"): 1 the evolve-lead rows (n = 300, Short and Standard), 2 the Mint gold share and the comeback share, 3 `mint_rush` and `mint_turtle` as 5.5 describes with their rows, 4 B3 with Mints. The nit is answered beside the card rows. origin/main-ipy06f was merged before the runs (39235c9, then 3c76b16). No save change; v19 is released (lb-client's decision).
 - **Item 58** (`docs/design-history/item58-strategic-depth.md`, landed on main-ipy06f): it leaves the Mint's gold untouched and adds future gates for it (a Mint opener against a pressure opener 45-55%, "attack it when placed" worth at least +8 points, SK4 at least 70% with the Mint in the greedy plan) plus a payback line in its match report and `singleOut` able to target a Mint. Those tools and rules do not exist on this branch; nothing here blocks them (the Mint is an ordinary fort unit to target, and the forts report already has the payback numbers).
 
 ## Name checks (web search, 2026-12-24)
@@ -144,4 +183,5 @@ All runs: `npx tsx tools/sim-cli.ts ... --mint`, tier VII at L7, paired seeds, s
    - (a) Accept that an income fort beats a wall in that forced test, and gate the Mint on the rows where a player chooses (value 50-62%, the mirrors, spam, turtles), which pass. Risk: in a War Plan many players may stop picking walls.
    - (b) Make it weaker: 8 payouts and 175 gold (measured: card rows about +14, value 52-54%), and if that is not enough, a longer first payout. Risk: the bots then build it half as often, and it may feel like a poor deal.
    My recommendation is (a) plus watching the pick rate once it ships, because the forced test compares an investment with a pure defence and the choice rows show no exploit.
-2. The exploit and balance suites never field a Mint (their plans and proxies have none), so they cannot catch Mint exploits yet. The design's `mint_rush` and `mint_turtle` proxies are not built (the forts turtle row with forced Mints stands in for `mint_turtle`). Should they be built before release?
+2. **`rush` beats `mint_rush` only 45% in Standard War** (go/no-go 4b, target ≥ 50%; 55.7% in Short). Without its Mint the same script holds `rush` to 21%, so the Mint already makes greed easier to punish; the lever for this row (cost +25) only moves the failure to Short. My proposal: read 4b as "the Mint must not make greed harder to punish" (it makes it easier) and keep the numbers. Otherwise (b) above also applies here.
+3. The exploit and balance suites never field a Mint (their plans and proxies have none). `mint_rush` and `mint_turtle` now exist in the forts tool, but `mint_turtle` loses every match with or without its Mint, so its row cannot fail; a stronger turtle script would be needed to test a Mint turtle for real.

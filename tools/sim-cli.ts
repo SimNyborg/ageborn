@@ -62,6 +62,7 @@ import { exitCode, fmtClock, printChecks, REPORTS_DIR, writeReport, type Report 
 import { replaySections, runReplayVerify } from './replayVerify';
 import { ablationDefaults, ablationSections, runAblation } from './signatures/ablation';
 import { benchSections, runBench } from './signatures/bench';
+import { mintBenchSections, runMintBench } from './mint/bench';
 import { defaultDuels, duelsSections, runDuels } from './signatures/duels';
 import { baselineProbes, changedCards } from './signatures/cards';
 import { formationsDefaults, formationsSections, runFormations } from './signatures/formations';
@@ -137,6 +138,8 @@ Commands:
                   --signatures n (required) --mode smoke|full --tiers 2,3,4 --regions stone,bronze --short-seeds N
                   --level-seeds N --mirror N --formats short,standard --level 7 --seed 1
                   --wp-regions bronze,medieval --wp-levels 3 --wp-seeds N (the War Path win-rate rows)
+  mintbench       B3 with Mints (queue item 42): the worst-case Full War with both sides keeping a Mint up, ≤ 850 ms
+                  --mint [--runs 5] [--rounds 3] [--seed 1]
   bench           G9's headless worst-case Full War, live against drop content, and with the Legion (a
                   measurement: run it through S/bin/quiet.sh); each battle in its own worker thread
                   --signatures n (required) --runs N (per round, 3) --rounds N (3, the order rotated) --seed 1
@@ -194,6 +197,7 @@ export const COMMAND_FLAGS: Record<string, readonly string[]> = {
   formations: ['signatures', 'mode', 'pairs', 'formations', 'ages', 'tier', 'level', 'seed', 'breakers', 'breaker-seeds', 'forced', 'patch'],
   sigrows: ['signatures', 'mode', 'tiers', 'regions', 'short-seeds', 'level-seeds', 'mirror', 'formats', 'wp-regions', 'wp-levels', 'wp-seeds', 'level', 'seed', 'patch'],
   bench: ['signatures', 'runs', 'rounds', 'seed', 'in-process'],
+  mintbench: ['runs', 'rounds', 'seed', 'mint'],
   duels: ['signatures', 'pairs', 'patch'],
   ablation: ['signatures', 'proxy', 'format', 'matches', 'tier', 'level', 'seed'],
   kinds: ['signatures', 'ages', 'seeds', 'patch'],
@@ -583,6 +587,12 @@ export async function main(argv: readonly string[]): Promise<number> {
       if (!isDropRun()) throw new Error('bench needs --signatures n (a signature drop above the live one)');
       const report = await runBench({ runs: int(a, 'runs', 3), rounds: int(a, 'rounds', 3), seed: int(a, 'seed', 1), isolate: !bool(a, 'in-process', false) }, referenceContent(signatureDrop()), patchedGameContent());
       return finish(report, benchSections(report), a);
+    }
+    case 'mintbench': {
+      // Queue item 42 (design 5.5 go/no-go 8): B3 with Mints; a measurement, so nothing else on the machine.
+      if (!isMintRun()) throw new Error('mintbench needs --mint');
+      const report = await runMintBench({ runs: int(a, 'runs', 5), rounds: int(a, 'rounds', 3), seed: int(a, 'seed', 1) });
+      return finish(report, mintBenchSections(report), a);
     }
     case 'ablation': {
       if (!isDropRun()) throw new Error('ablation needs --signatures n (a signature drop above the live one)');

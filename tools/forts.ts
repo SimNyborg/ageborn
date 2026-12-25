@@ -26,6 +26,14 @@
  * - `card`: per fort card vs its age's wall in each one-age window (`w1.<age>`): forced kind vs forced
  *   wall, both seat orders (the wall row is exactly 50% by construction); |Δ score| ≤ 3, |Δ Bell| ≤ 5.
  *
+ * - `greed` (only with the Mint, queue item 42, design 5.5): `mint_rush` with its Mint vs tier VII (wins ≤ 45%), paired
+ *   against the same script without a Fort card; the rules-sanity rows `rush` vs `mint_rush` (rush scores ≥ 50%) and
+ *   `mint_rush` vs `turret_turtle` (reported). With the Mint, `turtle` adds `mint_turtle` (Granary, Market and a Mint
+ *   on pad 160) against the same script without forts: Bell Δ ≤ +2 (upper bound ≤ +5), wins ≤ 45%.
+ * - Mint rows of `mirror` (design 5.5 go/no-go 2 and 7): the winner's evolve lead at the 3rd evolve (median ≤ 30 s and
+ *   ≤ +5 s over the no-fort mirror), Mint gold as 2-8% of the gold earned, Mints per side per Standard War 1-4
+ *   (median), and the comeback share (reported).
+ *
  * `--raw <file>` keeps every match result for pooled re-analysis. Bots are labelled AI.
  */
 import { writeFileSync } from 'node:fs';
@@ -43,7 +51,7 @@ export const FORT_KINDS: readonly FortKind[] = ['wall', 'tower', 'camp', 'trap']
 export function fortKindsFor(mint: boolean): readonly FortKind[] {
   return mint ? [...FORT_KINDS, 'mint'] : FORT_KINDS;
 }
-export const FORT_ROW_GROUPS = ['placebo', 'mirror', 'forced', 'value', 'spam', 'turtle', 'hold', 'runner', 'card'] as const;
+export const FORT_ROW_GROUPS = ['placebo', 'mirror', 'forced', 'value', 'spam', 'turtle', 'hold', 'runner', 'card', 'greed'] as const;
 export type FortRowGroup = (typeof FORT_ROW_GROUPS)[number];
 
 export interface FortsOptions {
@@ -121,6 +129,10 @@ export function fortRows(o: Pick<FortsOptions, 'groups' | 'kinds' | 'tier'>): Ro
       add({ tag: `turtle.${p}.none`, group: 'turtle', seats: [proxy(p, false), bot()], forts: ['none', 'none'], mirror: false, base: null });
       for (const k of o.kinds) add({ tag: `turtle.${p}.${k}`, group: 'turtle', seats: [proxy(p, true), bot()], forts: [k, 'wall'], mirror: false, base: `turtle.${p}.none` });
     }
+    if (o.kinds.includes('mint')) {
+      add({ tag: 'turtle.mint_turtle.none', group: 'turtle', seats: [proxy('mint_turtle', false), bot()], forts: ['none', 'none'], mirror: false, base: null });
+      add({ tag: 'turtle.mint_turtle.mint', group: 'turtle', seats: [{ kind: 'proxy', proxy: 'mint_turtle', mint: 'pad0' }, bot()], forts: ['mint', 'wall'], mirror: false, base: 'turtle.mint_turtle.none' });
+    }
     add({ tag: 'turtle.flag_ball.none', group: 'turtle', seats: [proxy('flag_ball', false), bot()], forts: ['none', 'none'], mirror: false, base: null });
     add({ tag: 'turtle.flag_ball.tower', group: 'turtle', seats: [proxy('flag_ball', true), bot()], forts: ['tower', 'wall'], mirror: false, base: 'turtle.flag_ball.none' });
   }
@@ -131,6 +143,16 @@ export function fortRows(o: Pick<FortsOptions, 'groups' | 'kinds' | 'tier'>): Ro
   if (g.has('runner')) {
     mirrorBase();
     add({ tag: 'runner.camp', group: 'runner', seats: [bot(['rule:fortForce:any']), bot(['rule:fortForce:any'])], forts: ['camp', 'camp'], mirror: true, base: 'mirror.none' });
+  }
+  if (g.has('greed') && o.kinds.includes('mint')) {
+    const rusher: FortSeat = { kind: 'proxy', proxy: 'mint_rush', mint: 'rush' };
+    add({ tag: 'greed.mint_rush.none', group: 'greed', seats: [{ kind: 'proxy', proxy: 'mint_rush' }, bot()], forts: ['none', 'none'], mirror: false, base: null });
+    add({ tag: 'greed.mint_rush.mint', group: 'greed', seats: [rusher, bot()], forts: ['mint', 'wall'], mirror: false, base: 'greed.mint_rush.none' });
+    // the same pairings with mint_rush's Fort slot empty (the paired base: what the Mint itself changes)
+    add({ tag: 'greed.sanity.rush.none', group: 'greed', seats: [{ kind: 'proxy', proxy: 'rush' }, { kind: 'proxy', proxy: 'mint_rush' }], forts: ['none', 'none'], mirror: false, base: null });
+    add({ tag: 'greed.sanity.turret_turtle.none', group: 'greed', seats: [{ kind: 'proxy', proxy: 'mint_rush' }, { kind: 'proxy', proxy: 'turret_turtle' }], forts: ['none', 'none'], mirror: false, base: null });
+    add({ tag: 'greed.sanity.rush', group: 'greed', seats: [{ kind: 'proxy', proxy: 'rush' }, rusher], forts: ['none', 'mint'], mirror: false, base: null });
+    add({ tag: 'greed.sanity.turret_turtle', group: 'greed', seats: [rusher, { kind: 'proxy', proxy: 'turret_turtle' }], forts: ['mint', 'none'], mirror: false, base: null });
   }
   if (g.has('card')) {
     const forced = bot(['rule:fortForce:safe']);
@@ -248,6 +270,18 @@ export interface RowSummary {
   /** Decisive matches: Mint gold per match of the winner and of the loser (mirrors: both sides counted). */
   mintGoldWinner: number;
   mintGoldLoser: number;
+  /**
+   * Snowball and income (design 5.5): the median of the winner's lead at the 3rd evolve in decisive matches (seconds;
+   * a side that never made a 3rd evolve counts at the match end; matches where neither did are left out); Mint gold as
+   * % of the gold earned; the median Fort cards placed per side; the comeback share (% of decisive matches with
+   * different base HP at the start of Overdrive won by the side that was lower then) and how many matches it reads.
+   */
+  evolveLead: number;
+  evolveLeadN: number;
+  mintGoldSharePct: number;
+  placedMedian: number;
+  comebackPct: number;
+  comebackN: number;
 }
 
 export interface RowDelta {
@@ -296,6 +330,40 @@ export function summarize(tag: string, rs: readonly FortResult[]): RowSummary {
     mintEmptied: per((r, s) => r.sides[s].mintEmptied),
     mintPaidBack: per((r, s) => r.sides[s].mintPaidBack),
     ...mintSplit(ok, sides),
+    ...snowball(ok, sides),
+  };
+}
+
+/** The snowball and income rows of a row's results (design 5.5). */
+export function snowball(ok: readonly FortResult[], sides: (r: FortResult) => (0 | 1)[]): Pick<RowSummary, 'evolveLead' | 'evolveLeadN' | 'mintGoldSharePct' | 'placedMedian' | 'comebackPct' | 'comebackN'> {
+  const leads: number[] = [];
+  let back = 0;
+  let decided = 0;
+  let mint = 0;
+  let earned = 0;
+  const placed: number[] = [];
+  for (const r of ok) {
+    for (const s of sides(r)) {
+      mint += r.sides[s].mintGold;
+      earned += r.sides[s].goldEarned;
+      placed.push(r.sides[s].placed);
+    }
+    if (r.winner === null) continue;
+    const w = r.sides[r.winner];
+    const l = r.sides[(1 - r.winner) as 0 | 1];
+    if (w.evolve3Tick !== null || l.evolve3Tick !== null) leads.push(((l.evolve3Tick ?? r.ticks) - (w.evolve3Tick ?? r.ticks)) / 20);
+    if (w.hpPctAtOverdrive !== null && l.hpPctAtOverdrive !== null && w.hpPctAtOverdrive !== l.hpPctAtOverdrive) {
+      decided += 1;
+      if (w.hpPctAtOverdrive < l.hpPctAtOverdrive) back += 1;
+    }
+  }
+  return {
+    evolveLead: median(leads),
+    evolveLeadN: leads.length,
+    mintGoldSharePct: earned > 0 ? (100 * mint) / earned : 0,
+    placedMedian: median(placed),
+    comebackPct: decided ? (100 * back) / decided : Number.NaN,
+    comebackN: decided,
   };
 }
 
@@ -386,6 +454,10 @@ export function fortChecks(data: FortsData): Check[] {
       if (a === 'turret_turtle') {
         checks.push(maxCheck(`${id}.bell`, `turret_turtle + ${b} at the Bell (${fmt})`, r.bell, 15, { target: '≤ 15% of matches', show: (v) => `${fmtNum(v)}% (paired Δ ${est(d.dBell)})` }));
         checks.push(maxCheck(`${id}.win`, `turret_turtle + ${b} wins vs turret_turtle (${fmt})`, d.dWin.value, 5, { target: '≤ +5 points (paired)', show: () => est(d.dWin) }));
+      } else if (a === 'mint_turtle') {
+        checks.push(maxCheck(`${id}.bell`, `mint_turtle Bell Δ (${fmt})`, d.dBell.value, 2, { target: '≤ +2 points (paired, vs mint_turtle without forts)', show: () => est(d.dBell) }));
+        checks.push(maxCheck(`${id}.bellHi`, `mint_turtle Bell Δ upper bound (${fmt})`, d.dBell.hi, 5, { target: '95% upper bound ≤ +5', show: (v) => pts(v) }));
+        checks.push(maxCheck(`${id}.win`, `mint_turtle wins vs tier VII (${fmt})`, r.win, 45, { target: '≤ 45%', show: (v) => `${fmtNum(v)}% (paired Δ ${est(d.dWin)})` }));
       } else if (a === 'home_turtle') {
         checks.push(maxCheck(`${id}.score`, `home_turtle + ${b} score (${fmt})`, r.score, 45, { target: '≤ 45% (turtle band ceiling)', show: (v) => `${fmtNum(v)}%` }));
         checks.push(maxCheck(`${id}.bell`, `home_turtle + ${b} at the Bell (${fmt})`, r.bell, 50, { target: '≤ 50%', show: (v) => `${fmtNum(v)}%` }));
@@ -393,6 +465,9 @@ export function fortChecks(data: FortsData): Check[] {
       } else {
         checks.push(maxCheck(`${id}.delta`, `flag_ball + towers score vs flag_ball (${fmt})`, d.dScore.value, 5, { target: '≤ +5 points (paired)', show: () => est(d.dScore) }));
       }
+    } else if (group === 'greed' && a === 'mint_rush') {
+      const r = row(d.tag);
+      if (r) checks.push(maxCheck(`${id}.win`, `mint_rush wins vs tier VII (${fmt})`, r.win, 45, { target: '≤ 45%', show: (v) => `${fmtNum(v)}% (vs the same script without a Mint: ${est(d.dWin)})` }));
     } else if (group === 'card') {
       checks.push(rangeCheck(`${id}.score`, `${a} vs the wall (${fmt})`, d.dScore.value, -3, 3, { target: 'within ±3 points', show: () => est(d.dScore) }));
       checks.push(rangeCheck(`${id}.bell`, `${a} vs the wall Bell Δ (${fmt})`, d.dBell.value, -5, 5, { target: 'within ±5 points', show: () => est(d.dBell) }));
@@ -403,8 +478,28 @@ export function fortChecks(data: FortsData): Check[] {
     const [group, k] = name.split('.') as [string, string];
     if (group === 'value') checks.push(rangeCheck(`forts.${name}.${fmt}`, `Fort AI value, ${k} (${fmt})`, r.score, 50, 62, { target: '50-62% (tier VII with vs without)', show: (v) => `${fmtNum(v)}% (${fmtNum(r.placed, 2)} placed per match)` }));
     if (group === 'spam') checks.push(maxCheck(`forts.${name}.${fmt}`, `fort_spam ${k} (${fmt})`, r.score, 55, { target: '≤ 55%', show: (v) => `${fmtNum(v)}%` }));
+    const without = (): string => {
+      const n = row(`${name}.none@${fmt}`);
+      return n ? ` (without the Mint ${fmtNum(n.score)}%)` : '';
+    };
+    if (name === 'greed.sanity.rush') checks.push(rangeCheck(`forts.${name}.${fmt}`, `rush vs mint_rush (${fmt})`, r.score, 50, 100, { target: 'rush scores ≥ 50% (greed is punishable)', show: (v) => `${fmtNum(v)}%${without()}` }));
+    if (name === 'greed.sanity.turret_turtle') checks.push(infoCheck(`info.forts.${name}.${fmt}`, `mint_rush vs turret_turtle (${fmt})`, `${fmtNum(r.score)}% for mint_rush${without()}`, 'reported (design 5.5 rules sanity)'));
+    if (name === 'mirror.mint') checks.push(...mintMirrorChecks(r, row(`mirror.none@${fmt}`), fmt));
   }
   return checks;
+}
+
+/** The Mint mirror's go/no-go rows 2 and 7 (design 5.5), against the no-fort mirror of the same format. */
+function mintMirrorChecks(r: RowSummary, base: RowSummary | undefined, fmt: string): Check[] {
+  const id = `forts.mirror.mint.${fmt}`;
+  const out: Check[] = [];
+  const b = base?.evolveLead ?? Number.NaN;
+  out.push(maxCheck(`${id}.evolveLead`, `Mint mirror: the winner's evolve lead at the ${fmt === 'short' ? '2nd (last)' : '3rd'} evolve (${fmt})`, r.evolveLead, 30, { target: 'median ≤ 30 s', show: (v) => `${fmtNum(v, 1)} s (n ${r.evolveLeadN}; no-fort mirror ${fmtNum(b, 1)} s)` }));
+  if (base) out.push(maxCheck(`${id}.evolveLeadDelta`, `Mint mirror: evolve lead over the no-fort mirror (${fmt})`, r.evolveLead - b, 5, { target: '≤ +5 s', show: (v) => `${pts(v)} s` }));
+  out.push(rangeCheck(`${id}.goldShare`, `Mint mirror: Mint gold as a share of gold earned (${fmt})`, r.mintGoldSharePct, 2, 8, { target: '2-8%', show: (v) => `${fmtNum(v, 1)}%` }));
+  if (fmt === 'standard') out.push(rangeCheck(`${id}.placed`, 'Mint mirror: Mints per side per Standard War (median)', r.placedMedian, 1, 4, { target: '1-4', show: (v) => fmtNum(v, 1) }));
+  out.push(infoCheck(`info.${id}.comeback`, `Mint mirror: comeback share (${fmt})`, `${fmtNum(r.comebackPct)}% of ${r.comebackN} (no-fort mirror ${fmtNum(base?.comebackPct ?? Number.NaN)}% of ${base?.comebackN ?? 0})`, 'reported at P0; gated at P4 (≥ the no-fort mirror − 3, n = 1,000)'));
+  return out;
 }
 
 export async function runForts(o: FortsOptions, content: CompiledContent = gameContent): Promise<Report<FortsData>> {
@@ -439,6 +534,8 @@ export function analyzeForts(results: readonly FortResult[]): FortsData {
     if (g[0] === 'hold') return `hold.none@${fmt}`;
     if (g[0] === 'turtle') return `turtle.${g[1]}.none@${fmt}`;
     if (g[0] === 'card') return `card.wall@${fmt}`;
+    if (g[0] === 'greed' && g[1] === 'mint_rush') return `greed.mint_rush.none@${fmt}`;
+    if (g[0] === 'greed' && g[1] === 'sanity' && g.length === 3) return `${name}.none@${fmt}`;
     return null;
   };
   const deltas: RowDelta[] = [];
@@ -464,6 +561,21 @@ export function fortsSections(report: Report<FortsData>): string[] {
         d.deltas.map((x) => [x.tag, x.base, x.n, est(x.dBell), est(x.dScore), est(x.dWin), pts(x.dMeanSec), pts(x.dMedianSec)]),
       ),
     ...mintSection(d),
+    ...snowballSection(d),
+  ];
+}
+
+/** The snowball and income rows of the mirrors (design 5.5), printed when a Mint row ran. */
+function snowballSection(d: FortsData): string[] {
+  if (!d.rows.some((r) => r.tag.includes('mint'))) return [];
+  const rows = d.rows.filter((r) => r.tag.startsWith('mirror.') || r.tag.startsWith('forced.'));
+  if (rows.length === 0) return [];
+  return [
+    '## Snowball and income\n\nThe winner\'s lead at the 3rd evolve (Short War: the 2nd, its last; median, decisive matches), Mint gold as a share of the gold earned (passive, bounties and payouts), Fort cards placed per side (median), and the comeback share: of decisive matches with different base HP at the start of Overdrive, the share won by the side that was lower then.\n\n' +
+      markdownTable(
+        ['Row', 'n', 'Evolve lead (s)', 'Mint gold share', 'Placed per side (median)', 'Comeback share'],
+        rows.map((r) => [r.tag, r.n, `${fmtNum(r.evolveLead, 1)} (n ${r.evolveLeadN})`, `${fmtNum(r.mintGoldSharePct, 1)}%`, fmtNum(r.placedMedian, 1), `${fmtNum(r.comebackPct)}% of ${r.comebackN}`]),
+      ),
   ];
 }
 

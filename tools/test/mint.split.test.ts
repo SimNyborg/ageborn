@@ -8,7 +8,7 @@ import type { FortResult, FortSideStats } from '../lib/fortMatch';
 
 const side = (o: Partial<FortSideStats> = {}): FortSideStats => ({
   placed: 0, gold: 0, destroyed: 0, decayed: 0, levies: 0, bountyGiven: 0, kills: 0, fortKills: 0,
-  mintGold: 0, mintPayouts: 0, mintEmptied: 0, mintPaidBack: 0, mintAhead: 0, mintAheadPaid: 0, mintBehind: 0, mintBehindPaid: 0, ...o,
+  mintGold: 0, mintPayouts: 0, mintEmptied: 0, mintPaidBack: 0, mintAhead: 0, mintAheadPaid: 0, mintBehind: 0, mintBehindPaid: 0, evolve3Tick: null, goldEarned: 0, hpPctAtOverdrive: null, ...o,
 });
 const res = (seed: number, winner: 0 | 1 | null, a: Partial<FortSideStats>, b: Partial<FortSideStats>): FortResult =>
   ({ id: seed, tag: 'mirror.mint@short', seed, subject: null, winner, bell: false, ticks: 8000, ms: 0, sides: [side(a), side(b)] });

@@ -9,7 +9,7 @@
 import type { AgeId, BotController, CardId, CompiledContent, FormatId, FortKind, MatchConfig, Side, SimEvent } from '../../src/contracts';
 import { botProfile, createBot } from '../../src/ai';
 import { createSim } from '../../src/sim';
-import { createProxy, FortTurtleDriver, HoldDriver, STRATEGIES, type ProxyId } from '../proxies';
+import { createProxy, FortTurtleDriver, HoldDriver, MintDriver, STRATEGIES, type MintDriverOptions, type ProxyId } from '../proxies';
 import { HeadlessMatch } from './driver';
 import { baselinePlan, clonePlan, sideConfig, type Plan } from './plans';
 
@@ -18,7 +18,18 @@ export type FortChoice = FortKind | 'none';
 
 export type FortSeat =
   | { kind: 'bot'; tier: number; generalId: string; rules?: string[]; hold?: boolean }
-  | { kind: 'proxy'; proxy: ProxyId; turtle?: boolean };
+  | { kind: 'proxy'; proxy: ProxyId; turtle?: boolean; mint?: MintSeat };
+
+/**
+ * The Mint proxies' placement (queue item 42, design 5.5; `MintDriver`): `rush` places from 0:20 while no enemy ground
+ * unit is within 600 lu of the gate, saving for it, on the most rearward safe Home pad; `pad0` re-places on pad 0
+ * (p 160) whenever the rules allow.
+ */
+export type MintSeat = 'rush' | 'pad0';
+export const MINT_SEATS: Record<MintSeat, MintDriverOptions> = {
+  rush: { fromTick: 400, clearLu: 600, pad: 'rear', save: true },
+  pad0: { fromTick: 0, clearLu: null, pad: 0, save: false },
+};
 
 export interface FortJob {
   id: number;
@@ -56,6 +67,14 @@ export interface FortSideStats {
   mintAheadPaid: number;
   mintBehind: number;
   mintBehindPaid: number;
+  /**
+   * Snowball and income rows (queue item 42 phase 4, design 5.5): the tick of the side's 3rd evolve, or the window's
+   * last one when it has fewer (Short War: the 2nd), null if it never made it; the gold it earned in the match (milli: passive income, bounties and Mint payouts; the start gold apart),
+   * and its base HP % when Overdrive began (null if the match ended before).
+   */
+  evolve3Tick: number | null;
+  goldEarned: number;
+  hpPctAtOverdrive: number | null;
 }
 
 export interface FortResult {
@@ -86,16 +105,17 @@ export function planWithForts(content: CompiledContent, base: Plan, kind: FortCh
   return p;
 }
 
-const emptyStats = (): FortSideStats => ({ placed: 0, gold: 0, destroyed: 0, decayed: 0, levies: 0, bountyGiven: 0, kills: 0, fortKills: 0, mintGold: 0, mintPayouts: 0, mintEmptied: 0, mintPaidBack: 0, mintAhead: 0, mintAheadPaid: 0, mintBehind: 0, mintBehindPaid: 0 });
+const emptyStats = (): FortSideStats => ({ placed: 0, gold: 0, destroyed: 0, decayed: 0, levies: 0, bountyGiven: 0, kills: 0, fortKills: 0, mintGold: 0, mintPayouts: 0, mintEmptied: 0, mintPaidBack: 0, mintAhead: 0, mintAheadPaid: 0, mintBehind: 0, mintBehindPaid: 0, evolve3Tick: null, goldEarned: 0, hpPctAtOverdrive: null });
 
 function seatLabel(s: FortSeat): string {
-  return s.kind === 'bot' ? `AI ${s.generalId} T${s.tier}` : `Proxy ${s.proxy}`;
+  return s.kind === 'bot' ? `AI ${s.generalId} T${s.tier}` : `Proxy ${s.proxy}${s.mint ? ' + Mint' : ''}`;
 }
 
 function controllerFor(content: CompiledContent, job: FortJob, side: Side): BotController {
   const s = job.seats[side];
   if (s.kind === 'proxy') {
     const p = createProxy(s.proxy, content, side, job.seed, job.format);
+    if (s.mint) return new MintDriver(p, MINT_SEATS[s.mint]);
     return s.turtle ? new FortTurtleDriver(p) : p;
   }
   const prof = botProfile(content, { generalId: s.generalId, tier: s.tier });
@@ -142,9 +162,21 @@ export function playFortJob(job: FortJob, content: CompiledContent): FortResult 
     if (d <= -5) return false;
     return armyCost(side) > armyCost((1 - side) as Side);
   };
+  const evolves: [number, number] = [0, 0];
+  // The 3rd evolve (design 5.5), or the window's last one when it has fewer (Short War: 3 ages, 2 evolves).
+  const evolveMark = Math.max(1, Math.min(3, (content.formats[job.format]?.ages.length ?? 4) - 1));
+  const hpPct = (side: Side): number => Math.trunc((sim.state.sides[side].baseHp * 100) / sim.state.sides[side].baseMaxHp);
   match.run({
     onEvents: (ev: readonly SimEvent[]) => {
       for (const e of ev) {
+        if (e.e === 'goldEarned') st[e.side].goldEarned += e.amount;
+        else if (e.e === 'ageUp') {
+          evolves[e.side] += 1;
+          if (evolves[e.side] === evolveMark) st[e.side].evolve3Tick = sim.state.tick;
+        } else if (e.e === 'phaseChanged' && e.phase === 'overdrive') {
+          st[0].hpPctAtOverdrive = hpPct(0);
+          st[1].hpPctAtOverdrive = hpPct(1);
+        }
         if (e.e === 'fortPlaced') {
           forts.set(e.id, e.side);
           st[e.side].placed += 1;
