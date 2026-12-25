@@ -1,8 +1,51 @@
 # Cloud builder MOTION-LIB: report (owner item 57)
 
 Branch `motion-lib`, cut from `origin/main-ipy06f`. Batch 0 (the library) is done and judged PASS (rounds 1 and 2).
-Batch 1 is under way, one age per push: Stone went out in push 1, Bronze in push 2, Medieval in push 3; this push
-carries the Gunpowder age (see "Batch 1: Gunpowder").
+Batch 1 is under way, one age per push: Stone went out in push 1, Bronze in push 2, Medieval in push 3, Gunpowder in
+push 4; this push carries the Industrial age (see "Batch 1: Industrial").
+
+## Batch 1: Industrial (push 5 of 8)
+
+Every Industrial Common is on v2: idle, hit and death, the C5 beat where the attack's family fits, a `ready` loop for
+the melee troops. Walks are unchanged (no C8 case in Industrial). The Harpoon Gunner (mahogany) and the Bomb Bowler
+(umber) are rendered once, with the warm eye white.
+
+| Troop | Idle (C4) | Hit (C3) | Death | Attack (C5) | Ready (C6) |
+|---|---|---|---|---|---|
+| Bomb Bowler (umber) | small: tosses the bomb up and catches it with a dip | light: the cap lifts | `d1.trip`: stumbles on and dives flat; the bomb bounces and rolls on | unchanged (throw) | ranged: none |
+| Carbineer | small: tips his hat | light: the carbine jolts | `d3.slump`: sits down hard on the butt, keels onto his back, the carbine along his legs | unchanged | ranged: none |
+| Clockwork Soldier | small: the spring winds down and up, the head ratchets to attention | light: a tin jolt, the key jumps | `d1.timber`: locks rigid and topples forward like a board; the shako bounces off | A on `thrust`, B on `club` | yes |
+| Coal Miners | small: leans on the pick, wipes his brow | light | `d1.kneel`: onto his knees, the pick clatters down ahead, folds forward | A, B on `club` | yes |
+| Dispatch Rider | keys: the engine ticks over, he blips the throttle | light: wobbles in the saddle | `vehicle`: an unheld wheelie, the front slams down and pitches him over the bars | unchanged | vehicle: none |
+| Harpoon Gunner (mahogany) | small: a lazy turn of the reel | light: the gun bucks off his shoulder | `d3.wobble`: the heavy gun drags him round, he sits down hard over the drooping barrel | unchanged | ranged: none |
+| Iron Mantlet | small: peeks over the plate, ducks back | light: knocked back behind the plate | `d1.crumple`: folds forward over the plate as it tips flat | A on `thrust`, C on `club` | yes |
+| Riveter | small: thumps the wrench down on his shoulder | light | `d1.stagger`: two steps back, a twist and down; the wrench flies one arc | A, B on `club` | yes |
+| Steam Golem | large: two uneven breaths of steam, the hull rocking | heavy beast: the iron body rocks back slowly | `heavy.l`: falls apart; the dome cap blows off, the ram arm drops, the boiler slumps with a clang | unchanged (heavy, 12 steps) | heavy: none |
+| Steam Tractor | keys: two uneven boiler breaths, the driver raps the gauge | heavy: a late suspension bounce | `vehicle`: the boiler bursts, a front wheel blows off and rolls away, the nose slams down on the axle | unchanged | vehicle: none |
+
+No two Industrial troops share a death (`industrial_death_board.jpg`). The two vehicles share the table but not the
+story: the rider is pitched over the bars, the tractor loses a wheel and noses in.
+
+Fixes the look gate asked for on the way:
+- Carbineer: team fill 16.2%, then 17.6% on the lying frames (the floor is 18%). The carbine now lies along his
+  legs instead of across his coat, and the coal hat stays on (thrown off, its wide dark brim was a big non-team
+  shape beside him): 18% or more on every frame, sheet 0.989.
+- Riveter: team fill 15.9% on the lying frames: the team cap now stays on (the wrench still flies, C7): 0.959.
+- Steam Golem: team fill 17.6% on die step 1: the steam puffs at that step are smaller: 0.986.
+- Harpoon Gunner 1.021 twice: the gun now dips at the blow and droops further as he sits: 1.015.
+
+Checks for this push: look check on all ten troops and their skins, failures none (hdSheetPxVsRef: Bomb Bowler
+0.954, Carbineer 0.989, Clockwork Soldier 0.948, Coal Miners 0.972, Dispatch Rider 0.991, Harpoon Gunner 1.015,
+Iron Mantlet 0.889, Riveter 0.959 and skin 0.959, Steam Golem 0.986 and skin 0.988, Steam Tractor 1.016),
+`anchors_only.py --check-only` 10 of 10, `gen_unit_manifest.mjs`, `unitSheetPixels.gen.ts` regenerated,
+`check_timing.mjs` ("timing unchanged against HEAD (168 units) ... 544 clips follow the v2 timing tables"),
+`npx vitest run tests/integrity src/visuals` (4,143 pass, 3 fail: the stale Footman strip literals, see push 3),
+`npm run typecheck`, `pack_portrait_previews.py --check`. Signature sheets restored from HEAD; every attack keeps
+its `durationMs` and `impactAt`.
+
+Evidence: `industrial_death_board.jpg`, `industrial_battle_phone.jpg` (scenario `ml_b1_industrial_phone`, HEAD
+above, batch 1 below; the desktop run was looked at, not committed). No card stage: the dev card list has no
+Industrial card.
 
 ## Batch 1: Gunpowder (push 4 of 8)
 
