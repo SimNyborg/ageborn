@@ -6,6 +6,10 @@ Worktree `S/wt-sig-gates`, branch `f2-gates` (from `f2-lead` 7d3aff8: `main-ipy0
 
 ## Status (newest first)
 
+- 2026-12-25 ~14:30 UTC: cloud round 2 is in (`gates-f2r2-1` to `-5`, measured 3665de6): merged into `reports/f2r2`,
+  the table built, the hold-back read beside the drop with three local diagnoses (`reports/f2r2/diag`: the hold-back
+  with drop 1's matrix rows for the two cards, and today's two cards spammed in drop 1's game); summary in
+  `docs/signatures/reports/gates.md`, the reading sent to the lead. Next: item 8's Sapper measurement fixes.
 - 2026-12-25 ~12:30 UTC: cloud round 2 prepared. f2-lead 6efc1d5c (round 2's numbers, sig2-08564c53, SIG-CONTENT's
   texts) merged into f2-gates on main-ipy06f (f8d07459). New: the `holdback.<card>+<card>` variant and
   `tools/gates/holdback.sh` (the raider hold-back beside the drop: the Powder Monkey's and the Dispatch Rider's G1 rows,
