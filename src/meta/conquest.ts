@@ -12,7 +12,7 @@
  *   is beaten) pays nothing: the board is the rule, not only the screen.
  * - **Folded into the War Path** (`CONQUEST_FOLD_LIVE`, A18.7.10, item 55 design-8): the board never opens, so a
  *   Conquest result pays nothing; the stars move to the Conqueror levels (`@/content/conquestFold`) and the
- *   milestones pay from there (`applyConquerorMilestones`, called by the War Path).
+ *   milestones pay from there (`settleConquerorMilestones`: every War Path result and the first timer tick).
  */
 import type { AgeId, MatchStats, RewardStep, SaveDoc } from '@/contracts';
 import type { ConquestRules, Content, GeneralId } from '@/content';
@@ -122,7 +122,24 @@ export function applyConquerorMilestones(
   now: number,
   folded: boolean = CONQUEST_FOLD_LIVE,
 ): { save: SaveDoc; steps: RewardStep[] } {
-  if (!folded || !isConquerorLevel(t, levelId)) return { save: s, steps: [] };
+  if (!isConquerorLevel(t, levelId)) return { save: s, steps: [] };
+  return settleConquerorMilestones(s, t, now, folded);
+}
+
+/**
+ * Pays every Conqueror milestone the track has reached and nobody has paid yet, whatever was played last (round 3
+ * FIX 1). A save whose track already stood at or past a milestone on the day the fold went on never had that chest
+ * paid (Conquest counted only Conquest stars), so the first timer tick settles it (`timers.ts`) and so does every War
+ * Path result. `conquest.milestonesClaimed` stays the record, so a chest Conquest paid never pays twice. A no-op while
+ * the switch is off; returns the same save when nothing is due.
+ */
+export function settleConquerorMilestones(
+  s: SaveDoc,
+  t: Content,
+  now: number,
+  folded: boolean = CONQUEST_FOLD_LIVE,
+): { save: SaveDoc; steps: RewardStep[] } {
+  if (!folded) return { save: s, steps: [] };
   const track = conquerorTrack(s, t);
   let save = s;
   const steps: RewardStep[] = [];

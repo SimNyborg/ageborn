@@ -6,9 +6,9 @@
 import { describe, expect, it } from 'vitest';
 import type { SaveDoc, WarPathDifficulty } from '@/contracts';
 import { CONQUEST_FOLD_LIVE, carriedStars, conquerorLevels, conquerorTrack } from '@/content/conquestFold';
-import { applyConquerorMilestones, conquestBoard } from '../conquest';
+import { applyConquerorMilestones, conquestBoard, settleConquerorMilestones } from '../conquest';
 import { currentLevelId, levelOpen } from '../warPath';
-import { C, M, TestClock, fresh, matchInput, play, scripted } from './helpers';
+import { C, M, TestClock, clock, fresh, matchInput, play, scripted } from './helpers';
 
 const W = C.warPath;
 const BOSS = 'wp.stone.l10';
@@ -122,5 +122,52 @@ describe('the Conquest fold (A18.7.10)', () => {
     const r = applyConquerorMilestones(s, C, BOSS, 0);
     expect(r.save.conquest.milestonesClaimed).toEqual([9]);
     expect(r.steps).toHaveLength(1);
+  });
+
+  describe('a chest the track had already reached when the fold shipped (round 3 FIX 1)', () => {
+    /** Every Stone, Bronze and Medieval level at 3 stars, no Conquest: the track is at 12, the 9 chest unpaid. */
+    const reached = (): SaveDoc => withStars(scripted(), W.regions.slice(0, 3).flatMap((r) => r.levels), 3);
+
+    it('the sheet calls the unpaid chest next, never the one after it', () => {
+      const s = reached();
+      const track = conquerorTrack(s, C);
+      expect(track.stars).toBe(12);
+      expect(s.conquest.milestonesClaimed).toEqual([]);
+      expect(track.next?.stars).toBe(9);
+      // A chest Conquest already paid is not next
+      expect(conquerorTrack(withConquest(fresh(), { pip: 3, kettle: 2 }, [9]), C).next?.stars).toBe(18);
+    });
+
+    it('the first timer tick pays it once, as a War Path Capsule', () => {
+      const s = reached();
+      const before = s.capsules.pending.length;
+      const t1 = M.tickTimers(s, clock());
+      expect(t1.conquest.milestonesClaimed).toEqual([9]);
+      const added = t1.capsules.pending.slice(before).filter((p) => p.kind === 'warPath');
+      expect(added).toHaveLength(1);
+      expect(added[0]!.tier).toBe(C.generals.conquest.milestones[0]!.capsule);
+      expect(conquerorTrack(t1, C).next?.stars).toBe(18);
+      const t2 = M.tickTimers(t1, clock());
+      expect(t2.conquest.milestonesClaimed).toEqual([9]);
+      expect(t2.capsules.pending.filter((p) => p.kind === 'warPath')).toHaveLength(t1.capsules.pending.filter((p) => p.kind === 'warPath').length);
+    });
+
+    it('a War Path result on any level pays it once if no tick has yet', () => {
+      const s = reached();
+      const before = s.capsules.pending.filter((p) => p.kind === 'warPath').length;
+      const a = playLevel(s, W.regions[3]!.levels[0]!);
+      expect(a.save.conquest.milestonesClaimed).toEqual([9]);
+      expect(a.save.capsules.pending.filter((p) => p.kind === 'warPath')).toHaveLength(before + 1);
+      // The War Path's own pass shows it with the result when the chest is still due there
+      const r = settleConquerorMilestones(s, C, 0);
+      expect(r.steps).toEqual([{ kind: 'capsule', capsuleId: r.save.capsules.pending.at(-1)!.id }]);
+    });
+
+    it('never pays a chest Conquest paid, and nothing with the switch off', () => {
+      const s = { ...reached(), conquest: { stars: {}, milestonesClaimed: [9] } };
+      expect(settleConquerorMilestones(s, C, 0).steps).toEqual([]);
+      expect(settleConquerorMilestones(reached(), C, 0, false).steps).toEqual([]);
+      expect(M.tickTimers(s, clock()).conquest.milestonesClaimed).toEqual([9]);
+    });
   });
 });

@@ -87,7 +87,10 @@ export interface ConquerorTrack {
   stars: number;
   max: number;
   milestones: ConquerorMilestone[];
-  /** The first milestone not reached yet, or null once all are. */
+  /**
+   * The first milestone not paid yet, or null once all are. A chest reached and not paid yet is still "next" (the
+   * first tick or War Path result pays it), so the sheet never skips a chest the player has not had.
+   */
   next: ConquerorMilestone | null;
 }
 
@@ -97,5 +100,5 @@ export function conquerorTrack(s: FoldSave, t: FoldContent): ConquerorTrack {
   const stars = levels.reduce((n, x) => n + conquerorStars(s, t, x.level), 0);
   const claimed = new Set(s.conquest.milestonesClaimed);
   const milestones = t.generals.conquest.milestones.map((m) => ({ ...m, reached: stars >= m.stars, claimed: claimed.has(m.stars) }));
-  return { stars, max: levels.length * 3, milestones, next: milestones.find((m) => !m.reached) ?? null };
+  return { stars, max: levels.length * 3, milestones, next: milestones.find((m) => !m.claimed) ?? null };
 }
