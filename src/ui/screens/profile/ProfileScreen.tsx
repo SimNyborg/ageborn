@@ -179,7 +179,7 @@ export function ProfileScreen(_p: { route: RouteOf<'profile'> }) {
                 </span>
               </button>
               <div class="prof-id__text">
-                <div class="prof-id__name">
+                <div class="prof-id__name" style={{ '--len': Math.max(8, [...s.profile.name].length) }}>
                   <span data-testid="profile-name">{s.profile.name}</span>
                   <IconButton
                     icon={<PencilIcon size={20} />}
@@ -305,7 +305,8 @@ export function ProfileScreen(_p: { route: RouteOf<'profile'> }) {
                 <span class="prof-match__result">{t(RESULT_KEYS[r.result])}</span>
                 <span class="prof-match__main">
                   <span class="prof-match__opp">
-                    {r.isAI ? withoutAiPrefix(t(r.opponent)) : t(r.opponent)} {r.isAI ? <AiBadge size="sm" /> : null}
+                    <span class="prof-match__name">{r.isAI ? withoutAiPrefix(t(r.opponent)) : t(r.opponent)}</span>
+                    {r.isAI ? <AiBadge size="sm" /> : null}
                   </span>
                   <span class="prof-match__meta">
                     {t(formatNameKey(r.format))} · {formatClock(r.durationMs)}

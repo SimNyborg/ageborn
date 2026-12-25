@@ -43,18 +43,28 @@
 }
 .prof-id__text {
   display: flex;
+  flex: 1 1 0;
   flex-direction: column;
   gap: 4px;
   min-width: 0;
+  /* the name fits its width (item 59: "Warlord-0457" broke at its hyphen at 667 px) */
+  container: prof-id / inline-size;
 }
 .prof-id__name {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: clamp(22px, 4vh, 30px);
+  /* one line: the size fits the name's length (--len, set by the screen) into the width left of the pencil */
+  font-size: max(15px, min(clamp(22px, 4vh, 30px), calc((100cqi - 56px) / (var(--len, 12) * 0.6))));
   font-weight: 900;
+  white-space: nowrap;
   paint-order: stroke fill;
   -webkit-text-stroke: 5px var(--ui-ink);
+}
+.prof-id__name > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .prof-id__title {
   font-weight: 900;
@@ -198,10 +208,18 @@
   display: flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
   font-weight: 900;
   white-space: nowrap;
+}
+/* a long name takes the ellipsis; the AI chip after it always shows (item 59) */
+.prof-match__name {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.prof-match__opp > .ui-ai {
+  flex: none;
 }
 .prof-match__meta {
   font-size: 12px;
@@ -403,6 +421,10 @@
    cloth finish of the Atlas (fold bands, sheen, an outline in the flag's own dark). */
 .prof-card {
   position: relative;
+}
+/* the flag stands in the card's bottom-right corner: the pills row ends before it (item 59: it sat on the arena chip) */
+.prof-card .prof-id__pills {
+  margin-right: 60px;
 }
 .prof-flag {
   position: absolute;

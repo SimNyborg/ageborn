@@ -7,6 +7,8 @@
 }
 
 .ui-keystat {
+  /* a narrow tile (item 59: Profile's "58-35-" and card detail's hidden "+85" at 667 px) gives the figure its width */
+  container: keystat / inline-size;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   grid-template-rows: auto auto;
@@ -84,6 +86,24 @@
 
   .ui-keystat__value {
     font-size: 22px;
+  }
+}
+
+/* A narrow tile: the icon steps aside so the figure has the whole width, and a gain drops under the figure instead
+   of running into the next tile; a number is never cut. */
+@container keystat (max-width: 140px) {
+  .ui-keystat__icon {
+    display: none;
+  }
+
+  .ui-keystat__value,
+  .ui-keystat__label {
+    grid-column: 1 / -1;
+  }
+
+  .ui-keystat__value {
+    flex-wrap: wrap;
+    row-gap: 0;
   }
 }
 
