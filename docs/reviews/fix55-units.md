@@ -9,3 +9,76 @@ Each round reviews one `READY FOR REVIEW: <commit>` line of `docs/reports/cloud-
 Sim baseline on `origin/main-ipy06f` (`b4be0cc0`): 36 headless matches (`tools/sim-cli.ts match`, echo T5 vs echo T6,
 seeds 1-12 over short, standard and full, on live content and signature drops 1 and 2), hashes kept by the reviewer
 and compared each round.
+
+## fix55-units round 1: FIX
+
+**How I checked.** Commit `68c2932161ceb64280a76538a06a2e86ec56825b` (the READY line; `e980ae17` after it only edits
+the report), trial-merged onto `origin/main-ipy06f` `b02b03f6` in a scratch worktree: a fast-forward, no conflict
+(the builder had merged `b02b03f6`). 316 files: the stills pipeline, the eight Fleet/Future scripts and two kits,
+five other unit scripts (`still_pose` hooks), 286 portrait webps, the preview sheets and `portraitPreviews.gen.ts`,
+the report.
+
+- `npm run typecheck` and `npm run lint`: pass. Whole vitest suite on the merged tree: 530 files, 10783 passed,
+  3 skipped (goldens and `tests/integrity`, `portraitPreviews.test.ts` included). `npm run build`: passes.
+  `pack_portrait_previews.py --check`: "preview sheets match the installed art".
+- Sim untouched: no file under `src/sim`, `src/ai`, `src/meta`, `src/core`, `src/content`, `src/i18n`,
+  `package.json` or the lockfile changed; `SIM_VERSION` stays `10.0.0`. 36 seeded matches (`sim-cli match`, echo T5
+  vs echo T6, seeds 1-12 over short, standard and full, on live content and on drops 1 and 2) give identical hashes
+  on the commit, on `b02b03f6` and on the earlier base `b4be0cc0`.
+- Captures (dev screens, `?dev=1#screens/collection/maxed`, card detail by tapping the tile) on the commit and on
+  the base, at 844x390 and 1280x720, judged at game scale: `r1-stills-album-844.jpg`, `r1-stills-album-1280.jpg`
+  (the five named cards and their neighbours, base left, commit right), `r1-fleet-album-1280.jpg` (the eight
+  troopers), `r1-friar-detail-1280.jpg`, `r1-sunball-detail-844.jpg`, and `r1-portraits-before-after.jpg` (the raw
+  stills magnified only to read the heads; red lines mark the middle 60%).
+- No string is new or changed, so the copy guide has nothing to apply to; the AI-tells pass was run on the art.
+
+**What holds.**
+
+- art-2 is done as briefed and it works at game scale. `PORTRAIT_YAW_DEG` (25, per-module override), a head turn
+  and lift, `PORTRAIT_HEAD` and `still_pose` hooks, battle sheets untouched. The rig lint has both brief criteria
+  (55 degrees, `LINT_MID = 0.60`) plus an eye ray-cast for faces hidden behind a weapon, which is a sound addition.
+  In the album the Friar now shows his face instead of his crown, the Tragic Chorus and the Alchemist show eyes
+  and mouth instead of a bun and a hat, the Boulder Hurler and the Rifleman are no longer in hard profile. The Friar's
+  open eyes and the book lowered from his face read well on the card detail. One pose for all 143 person stills,
+  whole units left alone, the Herald and the Alchemist done per the owner's decision: all good choices.
+- art-7's heads follow the brief's list, each tied to the job, all in the legion and Future materials (no new
+  palette, no stock sci-fi decoration). The one deviation, the Rifler's barrel kept at 30 lu, has a sound reason
+  (the +2% decoded-memory gate, measured). In the stills the Sunball Thrower's open face, the Tank Popper's scope,
+  the Star Mortar's antenna, the Barrier Trooper's guard and the Jetpack Trooper's goggles tell them apart.
+- No sheet and no `unitSheets.gen.ts` committed, as MOTION-LIB owns them.
+
+**FIX items.**
+
+1. **S2: the eight Fleet/Future cards now show a head their lane unit does not have, side by side on one screen.**
+   The stills were rendered from the new scripts (`nova_thrower.py:78` `helmet_kind="open"`, and the seven others),
+   but the battle sheets stay the old ones until MOTION-LIB's Future batch, which the orchestrator has queued last
+   (`docs/feedback/motion-lib.md:94`). The card detail puts both on screen together: the Sunball Thrower card has an
+   open face, the unit animating beside it a closed violet visor (`r1-sunball-detail-844.jpg`). The same split shows
+   in Collection, the deck, the capsule reveal and the scouted enemy cards for as long as the sheets lag, which can be
+   days. Fix: in this branch, render the eight stills (and their skins, if any) from the current-head scripts with
+   the new card pose, so card and lane match after this merge, and keep the new-head stills as files listed in
+   the handover (item 2) for MOTION-LIB to install in the same commit as the eight new sheets. The alternative, only
+   if the orchestrator accepts the temporary split in the feedback file, is to leave the stills as they are; then say so
+   in the report.
+2. **S2: the handover to MOTION-LIB is not written** (`docs/reports/cloud-fix55-units.md:119`: "follows once the head
+   changes are merged"). The orchestrator's note makes the report the handover (`docs/feedback/motion-lib.md:94`,
+   "until P2 hands them over in its report"), and MOTION-LIB starts from main after the merge, so it must be in the
+   merged report, not after it. Fix: add a HANDOVER section now: the eight scripts and two kits are released; what
+   changed per unit (the head parts, `CW.faced_clips` on the Sunball Thrower's clips, the Board Bandit's idle-only
+   `CROUCH`); your scratch sheet measurements (the +2% table and team fill) as the numbers MOTION-LIB's render must
+   reproduce; the budget limits you hit (Rifler barrel 30 lu, Mortar antenna height, the violet fin blade, the
+   plume inside the stock crest's box) so they are not undone; and, with item 1, which stills to install with the sheets.
+
+**Nits (not blocking).**
+
+- The Lance Corporal's plume and the Needle Gunner's ear cup are the quietest features at card scale (and by your
+  own note at battle scale); the spear and the minigun carry those two. Worth a look in MOTION-LIB's fight review
+  (V8): if the four Pulse Troopers still read as one at 844x390, a taller plume would be the first change, budget
+  allowing.
+- `fleet-fight-before-after.jpg` is a scratch line-up from your own renders, not the game, and the units in it are
+  about twice their size on a real 844x390 lane. Fine for this round, as the sheets are not committed; the real
+  mixed-fight check (brief: "review a mixed Fleet fight at 844x390", owner item V8) then belongs to the sheet round.
+- The faces sit right of centre on the card (the body still faces the enemy, by design); with the card frame's
+  cover crop (art box 60x81 at 844x390, so about 74% of the still's width shows), the Tragic Chorus's near eye comes
+  within a few pixels of the frame's right edge (`r1-stills-album-1280.jpg`). Linting against the visible card
+  window rather than the square still would catch this for future cards.
