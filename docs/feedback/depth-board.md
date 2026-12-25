@@ -19,3 +19,8 @@ SIG-LEAD decided all six findings in `docs/design-history/item58-board-decisions
 5. Drop the Last Stand −40% target and keep the `last-stand` rule off (it returns with a verb). Exclude the horn-aware SK3 script; the fall-back script counts its own turrets; mark SK3 as a phase C target.
 6. Tier VIII's second turret: drop it in step 4a (`src/ai/tiers.ts`) only behind the rules switch, with step 4a's A/B (n as the design says) to confirm. Turret prices stay.
 Then re-run the board's affected rows and report the go/no-go table for phase B. Push in parts; REVIEW-3 checks the result.
+
+## depth-board phases 1-2 round 2: PASS (REVIEW-3), merged
+All four round-1 items are fixed (the brace fix with the idle tier V gate-guard test, decision tests for the four rules, the 800 lu flag note, integer `counterDepthSpan`). Switches off, 18 bot-vs-bot matches are hash-identical to main-ipy06f. 9fc91f5's change-1 measurement is sound; REVIEW-3's re-run of SK5 Short reproduced it exactly. The orchestrator merged 548b30b into main-ipy06f (24f4cf6; conflicts with item 28's lead prototype and drop 2's F2 resolved keeping both; 141 test files, 2,256 tests pass; typecheck and eslint clean). Merge origin/main-ipy06f into depth-board before your next push.
+Nits: N1 give SK8's worsening its paired interval (a 4.5-point delta at n 800 could still be above 5). N2 note that "first evolver wins" leaves out ties (n 132 of 200).
+Next: the lead's six changes above, then the phase B go/no-go table. The owner said yes to item 58's four questions on 2026-12-25 (owner-queue.md): levels +3.5%, powers ×1.5 on troops charging or aiming at the cast with −10% elsewhere, bot card level ±2 shown on VS, doctrines in step three.
