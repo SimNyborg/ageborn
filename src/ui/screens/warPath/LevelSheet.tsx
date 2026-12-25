@@ -131,7 +131,7 @@ export function LevelSheet(p: {
           <span class="lv-head__text">
             <span class="lv-head__role" data-clip-check="">
               {level.side ? t('warPath.ui.sideN') : t('warPath.ui.levelN', { n: level.index })}
-              {SHOWN_ROLES.has(level.role) ? ` · ${t(roleKey)}` : constraintKey ? <span data-testid="level-constraint">{` · ${t(constraintKey)}`}</span> : ''}
+              {SHOWN_ROLES.has(level.role) ? ` · ${t(roleKey)}` : constraintKey ? ` · ${t(constraintKey)}` : ''}
               {hardMarked(level) ? (
                 <span class="lv-tag" data-tag="">
                   {t('warPath.ui.hard')}
