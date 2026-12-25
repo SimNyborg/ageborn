@@ -7,7 +7,7 @@
  * Numbers only (content is data, CLAUDE.md); the rules live in `src/meta/matchmaking.ts` (`recruitPlan`).
  * Every weight is a whole number; a lean is a percent multiplier on a card's ownership weight.
  */
-import type { RoleGroup } from '@/contracts';
+import type { AgeId, RoleGroup } from '@/contracts';
 
 export interface RecruitTables {
   /**
@@ -33,6 +33,11 @@ export interface RecruitTables {
    * every card at its level, so its mean never drifts.
    */
   levelSpread: { minus: number; zero: number; plus: number };
+  /**
+   * Per-arena overrides (by arena index, 1-based), on top of the tables above. For the A6.8 check: a found player
+   * replaces the labelled bot the tier choice is fitted on, so it must not play clearly stronger than that bot.
+   */
+  byArena: Readonly<Partial<Record<number, { ownership?: Partial<RecruitTables['ownership']>; fromAge?: AgeId }>>>;
 }
 
 export const recruits: RecruitTables = {
@@ -58,4 +63,11 @@ export const recruits: RecruitTables = {
     tempest: { troops: { support: 220, epic: 120, heavy: 80 } },
   },
   levelSpread: { minus: 25, zero: 50, plus: 25 },
+  byArena: {
+    // Arena 8 (A6.8 check, review round 2): from Gunpowder on, the Rares and Epics a recruit drew made it 15-19
+    // points stronger than the labelled bots in Standard and Full War (Short, Stone to Medieval, was level). A player
+    // there fields Commons in those ages instead; measured to within 7 points in Short, Standard, Full and Last Base.
+    // Item 58 phase B refits the tier anchors on found players and can drop this.
+    8: { fromAge: 'gunpowder', ownership: { common: 12, rare: 1, epic: 1 } },
+  },
 };

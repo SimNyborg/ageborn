@@ -34,7 +34,7 @@
  */
 import type { AgeId, CardId, FormatId, Loadout, MatchResultInput, OpponentSpec, Rarity, SaveDoc, SideConfig, SkirmishOptions, WarPathMatch } from '@/contracts';
 import { commanderName, isReleased, levelChapter, type ArenaDef, type Content, type DailyDifficulty, type GeneralDef, type GeneralId } from '@/content';
-import { recruits } from '@/content/recruits';
+import { recruits, type RecruitTables } from '@/content/recruits';
 import { chanceBp, fnv1a32, pick, pickWeighted, seedSfc32, type Sfc32State } from '@/core';
 import { TURRET_SLOTS, UNIT_SLOTS } from './advisor';
 import { formatAges } from './formats';
@@ -299,14 +299,24 @@ function commander(s: SaveDoc, t: Content, rng: Sfc32State, tier: number, arena:
   });
 }
 
+/**
+ * The ownership weights for an age of an arena (item 55 design-1): the table's, with that arena's override on top
+ * in the ages from its `fromAge` on (every age without one).
+ */
+function ownershipAt(t: Content, arena: ArenaDef, age: AgeId): RecruitTables['ownership'] {
+  const o = recruits.byArena[arena.index];
+  const applies = o !== undefined && (o.fromAge === undefined || t.order.ages.indexOf(age) >= t.order.ages.indexOf(o.fromAge));
+  return applies ? { ...recruits.ownership, ...o.ownership } : recruits.ownership;
+}
+
 /** A card's ownership weight for a recruit (item 55 design-1; `content/recruits.ts`), with the brain's lean. */
-function recruitWeight(t: Content, id: CardId, lean: (typeof recruits.lean)[string] | undefined): number {
+function recruitWeight(t: Content, id: CardId, own: RecruitTables['ownership'], lean: (typeof recruits.lean)[string] | undefined): number {
   const u = t.units[id];
   const d = u ?? t.turrets[id];
   if (!d || d.rarity === 'legendary') return 0;
-  const own = d.starter === true ? recruits.ownership.starter : recruits.ownership[d.rarity];
+  const base = d.starter === true ? own.starter : own[d.rarity];
   const pct = u ? (lean?.troops[u.group] ?? 100) : (lean?.turrets?.[d.rarity] ?? 100);
-  return own * pct;
+  return base * pct;
 }
 
 /** Draws up to `n` distinct cards from `pool` by weight (no replacement); `keep` narrows each draw. */
@@ -339,7 +349,11 @@ export function recruitPlan(
 ): { plan: Plan; favorite: CardId | null } {
   const allowed = allowedCard(t, arena.botMaxRarity, arena.index - 1);
   const lean = recruits.lean[brain];
-  const weight = (id: CardId): number => recruitWeight(t, id, lean);
+  const ageOf = (id: CardId): AgeId | undefined => (t.units[id] ?? t.turrets[id])?.age;
+  const weight = (id: CardId): number => {
+    const age = ageOf(id);
+    return age ? recruitWeight(t, id, ownershipAt(t, arena, age), lean) : 0;
+  };
   const epicCap = recruits.epicCap[Math.min(recruits.epicCap.length - 1, Math.max(0, arena.index - 1))] ?? 0;
   const epics = (ids: readonly CardId[]): number => ids.filter((id) => t.units[id]?.rarity === 'epic').length;
   const underCap = (id: CardId, chosen: readonly CardId[]): boolean => t.units[id]?.rarity !== 'epic' || epics(chosen) < epicCap;

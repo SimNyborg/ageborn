@@ -186,6 +186,36 @@ describe('design-1: a found player is a recruit with a collection of its own', (
     expect(pick(s, false, 'short').generalId).toBe('kettle');
   });
 
+  it('Arena 8 fields Commons from Gunpowder on (the A6.8 check); Short and Arena 7 do not move', () => {
+    const saved = recruits.byArena;
+    const without = (f: () => OpponentSpec): OpponentSpec => {
+      Object.assign(recruits, { byArena: {} });
+      try {
+        return f();
+      } finally {
+        Object.assign(recruits, { byArena: saved });
+      }
+    };
+    const late = (o: OpponentSpec): CardId[] =>
+      (['gunpowder', 'industrial'] as AgeId[]).flatMap((age) => (o.side.loadouts[age]?.units ?? []).filter((id): id is CardId => id !== null));
+    const share = (os: OpponentSpec[], rarity: string): number => {
+      const ids = os.flatMap(late).filter((id) => C.units[id]?.rarity !== 'legendary');
+      return ids.filter((id) => C.units[id]?.rarity === rarity).length / ids.length;
+    };
+    const now: OpponentSpec[] = [];
+    const before: OpponentSpec[] = [];
+    for (let m = 0; m < 80; m += 1) {
+      const s8 = ladderSave(7, { matchesPlayed: m });
+      const s7 = ladderSave(6, { matchesPlayed: m });
+      expect(pick(s8, true, 'short')).toEqual(without(() => pick(s8, true, 'short')));
+      expect(pick(s7, true, 'standard')).toEqual(without(() => pick(s7, true, 'standard')));
+      now.push(pick(s8, true, 'standard'));
+      before.push(without(() => pick(s8, true, 'standard')));
+    }
+    expect(share(now, 'common')).toBeGreaterThan(share(before, 'common') + 0.15);
+    expect(share(now, 'rare') + share(now, 'epic')).toBeLessThan(share(before, 'rare') + share(before, 'epic') - 0.15);
+  });
+
   it('the labelled Ladder still fields the General and Commander plans', () => {
     let named = 0;
     for (let m = 0; m < 200; m += 1) {
