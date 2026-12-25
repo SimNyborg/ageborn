@@ -153,9 +153,9 @@ export function mint(age: AgeId, id: string): FortSpec {
     pop: MINT.pop,
     hpBp: MINT.hpBp,
     mint: { goldPerPayout: MINT.goldPerPayout, everyMs: MINT.everyMs, payouts: MINT.payouts, bountyXpBp: MINT.bountyXpBp },
-    // No Mint sounds of its own yet (addendum A7): the battle plays the fort template's sounds (`FORT_SOUNDS`: place,
-    // build, complete, hit by material, collapse; the close is the quiet decay sound) and a payout plays `coin_gain`
-    // (the coin rule). These ids name the same template sounds; dedicated Mint sounds replace them before release.
-    sfx: { place: 'fort_place', complete: 'fort_complete', die: 'fort_collapse' },
+    // Its own sounds (addendum A7, UI-SOUNDS): the payout, the close and the fall are the Mint's (`mint_payout`,
+    // `mint_close`, `mint_collapse`, played by the battle view); placing, the scaffold, completion and the hits are every
+    // fort's (`FORT_SOUNDS`, by material).
+    sfx: { place: 'fort_place', complete: 'fort_complete', die: 'mint_collapse' },
   };
 }

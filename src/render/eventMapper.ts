@@ -16,7 +16,7 @@ import { BASE_DEPTH_LU, LANE_LU, MILLI_LU, gateX } from './layout';
 import { abilityOf, isWarCry, shieldMatOf, shotCodeOf, SignatureState, SIG_MAT_CODE, SIG_SHOT_CODE, warCryVariant } from './signatureFeel';
 import { BACKDROP_WIPE_MS } from './seam';
 import type { Anchor, ViewAction } from './types';
-import { FORT_SOUNDS, fortBuildSound, fortHitSound, fortMaterial, WARP_CAMPS } from './fortFeel';
+import { FORT_SOUNDS, fortBuildSound, fortHitSound, fortMaterial, MINT_FORT_SOUNDS, WARP_CAMPS } from './fortFeel';
 
 /** What the mapper needs to know about a live unit. */
 export interface UnitInfo {
@@ -541,8 +541,9 @@ export class EventMapper {
 
   /**
    * A Mint pays (queue item 42, addendum A5): for the player, a gold number over it, a coin flying to the gold
-   * counter and the coin sound (the existing `death.coins` rule: the same sound means the same thing, gold in);
-   * the enemy's payout shows only on its building (its view pops a coin), never a number or a sound.
+   * counter and the Mint's own payout sound (a press's chunk and the coin's clink, A7), on the coin sound's gap and
+   * climbing pitch (gold in sounds alike); the enemy's payout shows only on its building (its view pops a coin), never
+   * a number or a sound.
    */
   private mintPaid(side: Side, amountMilli: number, xMilli: number | undefined, out: ViewAction[]): void {
     if (side !== this.mySide || xMilli === undefined) return;
@@ -551,22 +552,25 @@ export class EventMapper {
     const coins = r.particles?.[0];
     if (coins) out.push({ a: 'fxFly', effectId: coins.effectId, from: at, to: 'gold', count: 1, priority: coins.priority });
     out.push({ a: 'number', kind: 'gold', value: amountMilli / 1000, at: { k: 'world', x: xMilli / MILLI_LU, y: -108 }, important: true });
-    if (r.sound) out.push({ a: 'sound', id: r.sound, gap: { key: 'coin', gapMs: this.feel.tuning.coinSoundGapMs }, climb: 'coin' });
+    out.push({ a: 'sound', id: MINT_FORT_SOUNDS.payout, gap: { key: 'coin', gapMs: this.feel.tuning.coinSoundGapMs }, climb: 'coin' });
   }
 
   /** A fort falls (A16.14.8): debris of its material, dust, trauma +0.2; a decayed one crumbles quietly. */
   private fortFell(id: number, card: string, at: Anchor, out: ViewAction[]): void {
     if (this.emptied.delete(id)) {
-      // a Mint that paid its last coin: a soft settle, no debris and no shake (its view draws the shutter)
+      // a Mint that paid its last coin: a soft settle, no debris and no shake (its view draws the shutter), its shutter's
+      // latch and one last glint
       out.push({ a: 'fx', effectId: 'fx.dust_poof', at: { k: 'unit', id, part: 'feet' }, count: 1, priority: 1, spreadLu: 14 });
-      out.push({ a: 'sound', id: FORT_SOUNDS.decay });
+      out.push({ a: 'sound', id: MINT_FORT_SOUNDS.close });
       return;
     }
     const quiet = this.decayed.delete(id);
     const mat = fortMaterial(card);
     out.push({ a: 'fx', effectId: `fx.fort_debris_${mat}`, at, count: 1, priority: 3, opts: { radius: 30 } });
     out.push({ a: 'fx', effectId: 'fx.dust_poof', at: { k: 'unit', id, part: 'feet' }, count: quiet ? 1 : 2, priority: 2, spreadLu: 18 });
-    out.push({ a: 'sound', id: quiet ? FORT_SOUNDS.decay : FORT_SOUNDS.collapse });
+    // a broken Mint falls with its coins spilling (A7); every other fort with the forts' collapse
+    const mintFell = this.content.forts[card]?.fortKind === 'mint';
+    out.push({ a: 'sound', id: quiet ? FORT_SOUNDS.decay : mintFell ? MINT_FORT_SOUNDS.collapse : FORT_SOUNDS.collapse });
     if (!quiet) out.push({ a: 'trauma', amount: 0.2, gap: { key: 'fortFall', gapMs: 250 } });
     out.push({ a: 'intensity', amount: this.feel.tuning.intensity.death });
   }

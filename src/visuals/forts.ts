@@ -143,23 +143,24 @@ export const MINT_VISUALS: readonly { id: string; age: AgeId; placeholder: boole
 ];
 
 /**
- * The Mint's stand-in sounds (queue item 42): it has no sounds of its own yet, so the battle borrows the fort
- * template's (`src/render/fortFeel.ts` `FORT_SOUNDS` and `fortHitSound`) and the coin sound for a payout. Each entry
- * names the moment it covers; `placeholder: true` blocks a release while it stands, like `MINT_VISUALS`
- * (`src/visuals/test/mintRelease.test.ts`). Replace an id with a dedicated Mint sound and clear its tag.
+ * The Mint's sounds (queue item 42; UI-SOUNDS, 2026-12-25). Its payout, its close and its fall are its own
+ * (`mint_payout`, `mint_close`, `mint_collapse`: the recorded `mint` sheet, addendum A7); placing, the scaffold,
+ * completion and the hits by material are every fort's (`src/render/fortFeel.ts` `FORT_SOUNDS`, `fortHitSound`), the
+ * family's own sounds rather than stand-ins (a Mint is a fort, A16.14.8). Each entry names the moment it covers;
+ * `placeholder: true` would block a release while it stands, like `MINT_VISUALS` (`src/visuals/test/mintRelease.test.ts`).
  */
 export const MINT_SOUNDS: readonly { id: string; use: string; placeholder: boolean }[] = [
-  { id: 'fort_place', use: 'placed on a pad', placeholder: true },
-  { id: 'fort_build', use: 'scaffold (wood, stone, metal)', placeholder: true },
-  { id: 'fort_build_energy', use: 'scaffold (energy)', placeholder: true },
-  { id: 'fort_complete', use: 'scaffold done', placeholder: true },
-  { id: 'coin_gain', use: 'a payout', placeholder: true },
-  { id: 'fort_hit_wood', use: 'hit (wood)', placeholder: true },
-  { id: 'fort_hit_stone', use: 'hit (stone)', placeholder: true },
-  { id: 'fort_hit_metal', use: 'hit (metal)', placeholder: true },
-  { id: 'fort_hit_energy', use: 'hit (energy)', placeholder: true },
-  { id: 'fort_collapse', use: 'broken', placeholder: true },
-  { id: 'fort_decay', use: 'closes after its last payout', placeholder: true },
+  { id: 'fort_place', use: 'placed on a pad (every fort)', placeholder: false },
+  { id: 'fort_build', use: 'scaffold (wood, stone, metal; every fort)', placeholder: false },
+  { id: 'fort_build_energy', use: 'scaffold (energy; every fort)', placeholder: false },
+  { id: 'fort_complete', use: 'scaffold done (every fort)', placeholder: false },
+  { id: 'mint_payout', use: 'a payout', placeholder: false },
+  { id: 'fort_hit_wood', use: 'hit (wood; every fort)', placeholder: false },
+  { id: 'fort_hit_stone', use: 'hit (stone; every fort)', placeholder: false },
+  { id: 'fort_hit_metal', use: 'hit (metal; every fort)', placeholder: false },
+  { id: 'fort_hit_energy', use: 'hit (energy; every fort)', placeholder: false },
+  { id: 'mint_collapse', use: 'broken', placeholder: false },
+  { id: 'mint_close', use: 'closes after its last payout', placeholder: false },
 ];
 
 /** The manifest source of a code-drawn Mint (`mint:<age>`), or null. */

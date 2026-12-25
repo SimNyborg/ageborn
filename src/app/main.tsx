@@ -112,7 +112,12 @@ async function start(root: HTMLElement): Promise<void> {
   const arenas = (services.content as { arenas?: { list?: { id: string }[] } | null }).arenas;
   const arena = arenas?.list?.[booted.save?.arenaIndex ?? 0]?.id ?? 'tar_pits';
 
+  // Queue item 42: content that carries a Mint (only behind LIVE_MINT or the dev preview) warms the Mint's sound
+  // sheet, so the first payout plays the recording; the live game loads no Mint sheet.
+  const hasMint = Object.values(services.content.forts).some((f) => f.mint !== undefined);
+
   const createView = (sim: Sim, mySide: 0 | 1 = 0, o: { spectator?: boolean } = {}): SessionView => {
+    if (hasMint) (services.audio as { warmSheets?: (sheets: readonly string[]) => void }).warmSheets?.(['mint']);
     // a live match's catch-up runs silent (queue item 34)
     const sound = silenceable(services.audio);
     const view = new BattleView({
