@@ -25,7 +25,7 @@ import { BannerArt } from '../../components/avatar/ProfileArt';
 import { AiBadge, Pill } from '../../components/Chips';
 import { BackdropLook, LookFlags } from '../../components/cosmeticArt';
 import { formatDec, formatInt, tierNumeral } from '../../components/format';
-import { SignalIcon, TrophyIcon } from '../../components/icons';
+import { CrownIcon, SignalIcon, TrophyIcon } from '../../components/icons';
 import type { RouteOf } from '../../router';
 import { useUi } from '../context';
 import { hudTeamColors } from '../../hud/model';
@@ -323,6 +323,11 @@ export function VsScreen(p: { route: RouteOf<'vs'> }) {
           {request.mode === 'tutorial' ? null : (
             <Pill tone="blue">{t(online ? 'ui.vs.mode.ranked' : request.mode === 'skirmish' && request.quick ? 'ui.vs.mode.quick' : MODE_KEYS[request.mode])}</Pill>
           )}
+          {request.mode === 'daily' && request.board ? (
+            <Pill tone="green" icon={<CrownIcon size={14} />} testid="vs-board">
+              {t('ui.board.chip')}
+            </Pill>
+          ) : null}
           {request.mode === 'warPath' && content.warPath.levels[request.level] ? (
             <Pill tone="gold" testid="vs-level">
               {t('ui.vs.level', { n: content.warPath.levels[request.level]!.index, name: t(levelNameKey(request.level)) })}

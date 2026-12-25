@@ -9,6 +9,7 @@
 import type { AgeId, AvatarSlot, AvatarTint, CardId, FormatId, OpponentSpec, PlanIssue, ReplayDoc, SaveDoc, Settings, SkinId, WarPathDifficulty } from '@/contracts';
 import type { DailyDifficulty, MatchRequest } from '../router';
 import type { FlagAtlasInfo } from './flagAtlas/types';
+import type { BoardUi } from './board/types';
 
 export type WarPlan = SaveDoc['warPlans'][number];
 
@@ -44,6 +45,11 @@ export type CosmeticEquipPatch =
 export type { FlagAtlasInfo, FlagRegionInfo } from './flagAtlas/types';
 
 export interface UiServices {
+  /**
+   * The Daily leaderboard (queue item 41): present only while the leaderboard is switched on (the build names the
+   * board server and the platform allows it). Absent, the game shows nothing of the leaderboard.
+   */
+  board?: BoardUi;
   // ---- queries -------------------------------------------------------------------------------
   /**
    * The next ladder opponent for the Home preview (A9 #2) in `format` (the same General in every
@@ -168,8 +174,12 @@ export interface UiServices {
   downloadSave(): void;
   /** Validates and migrates (B8). On success the app replaces the save. */
   importCode(code: string): ActionResult;
-  /** Starts a fresh profile (after the UI's double confirmation). */
-  resetSave(): void;
+  /**
+   * Starts a fresh profile (after the UI's double confirmation). `leaveBoard` leaves the leaderboard first and
+   * wipes only once the server has answered: offline the save is kept (the board code would be lost with it) and
+   * the result says why. Without `leaveBoard` the wipe is immediate.
+   */
+  resetSave(o?: { leaveBoard?: boolean }): Promise<ActionResult>;
   /** A8 instrumentation: downloads the local event log. */
   exportEventLog(): void;
 }

@@ -1,0 +1,111 @@
+{
+ "hit_blunt": {
+  "full": -23.6,
+  "phone": -28.3,
+  "loss": 4.7
+ },
+ "hit_pierce": {
+  "full": -24.6,
+  "phone": -26.8,
+  "loss": 2.2
+ },
+ "hit_slash": {
+  "full": -24.3,
+  "phone": -26.4,
+  "loss": 2.2
+ },
+ "hit_heavy": {
+  "full": -21.4,
+  "phone": -25.1,
+  "loss": 3.7
+ },
+ "hit_bullet": {
+  "full": -25.3,
+  "phone": -26.8,
+  "loss": 1.5
+ },
+ "hit_laser": {
+  "full": -24.0,
+  "phone": -26.1,
+  "loss": 2.1
+ },
+ "kill_accent": {
+  "full": -25.8,
+  "phone": -30.4,
+  "loss": 4.7
+ },
+ "swing_whoosh": {
+  "full": -33.5,
+  "phone": -34.4,
+  "loss": 1.0
+ },
+ "base_hit": {
+  "full": -25.5,
+  "phone": -33.0,
+  "loss": 7.5
+ },
+ "die_bio": {
+  "full": -25.6,
+  "phone": -27.8,
+  "loss": 2.3
+ },
+ "spawn_pop": {
+  "full": -27.6,
+  "phone": -28.9,
+  "loss": 1.3
+ },
+ "squire_jab": {
+  "full": -28.5,
+  "phone": -29.1,
+  "loss": 0.6
+ },
+ "dagger_stab": {
+  "full": -28.6,
+  "phone": -33.7,
+  "loss": 5.2
+ },
+ "shield_bash": {
+  "full": -28.5,
+  "phone": -33.8,
+  "loss": 5.4
+ },
+ "shot_musket": {
+  "full": -24.6,
+  "phone": -30.2,
+  "loss": 5.6
+ },
+ "shot_cannon": {
+  "full": -22.5,
+  "phone": -29.8,
+  "loss": 7.3
+ },
+ "coin_gain": {
+  "full": -27.5,
+  "phone": -27.6,
+  "loss": 0.1
+ },
+ "music.stone": {
+  "full_i": -38.2,
+  "phone_i": -42.4,
+  "full_max200": -35.0,
+  "phone_max200": -36.8
+ },
+ "music.medieval": {
+  "full_i": -38.1,
+  "phone_i": -40.3,
+  "full_max200": -34.5,
+  "phone_max200": -36.0
+ },
+ "music.future": {
+  "full_i": -38.2,
+  "phone_i": -40.6,
+  "full_max200": -34.4,
+  "phone_max200": -35.5
+ },
+ "music.cosmic": {
+  "full_i": -38.2,
+  "phone_i": -41.1,
+  "full_max200": -34.8,
+  "phone_max200": -36.3
+ }
+}

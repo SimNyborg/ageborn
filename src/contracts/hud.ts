@@ -180,6 +180,8 @@ export interface HudModel {
   me: {
     gold: number;
     goldPerSec: number;
+    /** The part of `goldPerSec` a standing Mint pays (queue item 42; absent or 0 without one): the rate glows gold. */
+    mintGoldPerSec?: number;
     /**
      * Price of the next Economy income research (Granary, then Market), or null when none can start now.
      * Until the War Council sheet ships (A18.5.7), the gold counter's tap buys it.
