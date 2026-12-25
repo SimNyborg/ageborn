@@ -189,9 +189,10 @@ def build(rig):
 
 
 def _mark_spots(rig):
-    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5 and 3.1): Stripes on the team pelt, the crescent at the front of the topknot (the feather sits behind it), the tassel
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5 and 3.1): Stripes on the team skirt's back
+    half (on the pelt his throwing arm covered them in half the idle and walk frames), the crescent at the front of the topknot (the feather sits behind it), the tassel
     hanging from the quiver's mouth."""
-    rig.mark_spot_at("token", "torso", 1.5, 25.5, 7.0, 4, "stripes", team=True)
+    rig.mark_spot_at("token", "skirt", -6.0, 21.0, 7.5, 4, "stripes", team=True)
     rig.mark_spot("crest", "head", (3.0, 0.0, 68.0), 15.0, 7, "crescent", layer="behind", turn=-10)
     rig.mark_spot_at("motion", "quiver", -13.0, 51.0, 18.0, 10, "tassel", team=True, surface=False)
 

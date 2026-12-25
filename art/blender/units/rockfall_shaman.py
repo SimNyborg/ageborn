@@ -158,7 +158,7 @@ def build(rig):
 def _mark_spots(rig):
     """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5 and 3.1): Stripes on the team skirt, the crescent on the headdress front, the tassel at the belt (the headdress
     strings already swing)."""
-    rig.mark_spot_at("token", "skirt", -3.0, 22.0, 7.0, 4, "stripes", team=True)
+    rig.mark_spot_at("token", "skirt", -3.0, 22.0, 7.5, 4, "stripes", team=True)
     rig.mark_spot_at("crest", "head", 6.0, 69.0, 13.0, 7, "crescent", turn=-15, surface=False)
     rig.mark_spot_at("motion", "skirt", -7.0, 24.0, 18.0, 10, "tassel", team=True, surface=False)
 

@@ -12,6 +12,7 @@ import { LevelMarksStore, choosePiece, isMarksSource, marksAgeOf, parseKit, pars
 import { LEVEL_MARKS_LIVE, levelMarksEnabled, levelMarksOverride } from '../levelMarks/switch';
 import { frameAt, markTierOf, packFrames, type MarksBundle, type MarksKit } from '../levelMarks/types';
 import { MARK_FADE_MS, MARK_POP_MS, UnitLevelMarks } from '../levelMarks/unitMarks';
+import { LEVY_KEYS } from '../forts';
 import { MANIFEST } from '../manifest';
 import { MARKS_AGES } from '../levelMarks/store';
 import { MARKED_AGES, nextMarkKey } from '@/ui/screens/cardDetail/levelMarks';
@@ -400,10 +401,50 @@ describe('the shipped Stone marks', () => {
     for (const [slug, e] of Object.entries(bundle?.units ?? {})) {
       const crest = e.spots.filter((s) => s.tier === 7);
       const motion = e.spots.filter((s) => s.tier === 10);
-      // a spread crest (the elk's antler caps) counts all its parts
-      expect(crest.reduce((n, s) => n + s.size, 0), slug).toBeGreaterThanOrEqual(10);
+      // every crest is one piece of at least 10 lu (review round 1: a spread crest of small caps vanished at 1x)
+      expect(crest.length, slug).toBe(1);
+      expect(crest[0]?.size ?? 0, slug).toBeGreaterThanOrEqual(10);
       expect(Math.max(...motion.map((s) => s.size)), slug).toBeGreaterThanOrEqual(12);
     }
+  });
+});
+
+describe('the round-1 review (L4 at DPR 2, L7 at 1x)', () => {
+  const files = import.meta.glob<unknown>('/public/art/marks/stone.json', { eager: true, import: 'default' });
+  const bundle = parseMarksBundle(files['/public/art/marks/stone.json']);
+  // the beasts, riders and Legendaries wear their token on a flank or a blanket that never turns away
+  const humanoids = ['atlatl_thrower', 'beast_caller', 'bolas_thrower', 'bonker', 'boulder_hurler', 'drum_shaman', 'herbalist', 'hide_shield', 'pebbler', 'pelt_rager', 'rockfall_shaman', 'spear_hunter', 'torch_runner'];
+
+  it('shows every humanoid token in at least 70% of its idle and walk frames', () => {
+    for (const slug of humanoids) {
+      const e = bundle?.units[slug];
+      const token = e?.spots.find((s) => s.tier === 4);
+      expect(token, slug).toBeDefined();
+      let seen = 0;
+      let all = 0;
+      for (const clip of ['idle', 'walk']) {
+        const p = e?.clips[clip]?.[token?.id ?? ''];
+        for (let i = 0; i < (p?.n ?? 0); i++) {
+          all++;
+          if ((frameAt(p, i)?.[4] ?? 0) >= 70) seen++;
+        }
+      }
+      expect(all, slug).toBeGreaterThan(0);
+      expect(seen / all, slug).toBeGreaterThanOrEqual(0.7);
+    }
+  });
+
+  it('keeps the five reworked crests large enough to read at 1x', () => {
+    for (const [slug, min] of [['bonker', 15], ['drum_shaman', 15], ['hunting_wolves', 15], ['pelt_rager', 15], ['elk_chieftain', 15]] as const) {
+      const crest = bundle?.units[slug]?.spots.find((s) => s.tier === 7);
+      expect(crest?.piece, slug).toBe('crescent');
+      expect(crest?.size ?? 0, slug).toBeGreaterThanOrEqual(min);
+    }
+  });
+
+  it('gives no marks to a levy (it draws with its Common\'s sheet)', () => {
+    expect(LEVY_KEYS.has('unit.cave_youth')).toBe(true);
+    expect(LEVY_KEYS.has('unit.bonker')).toBe(false);
   });
 });
 

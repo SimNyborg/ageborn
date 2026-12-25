@@ -9,8 +9,8 @@ page per age, beside the age's marks bundle:
 
 Each piece is rendered like a unit frame (`pipeline`'s scene, camera and toon materials, the detail standard's lifts,
 `render.render_frame`, `pipeline.finish_frame`): the game camera's 16 degree tilt, the units' -10 degree yaw, outline
-v4 round a crest's or a tassel's silhouette (where it stands clear of the body it meets the troop's own line), none
-round a token (paint lies on the body). A frame's anchor is the spot's point in the piece; `bits` is the colour of the bits a piece sheds as it pops on. A tassel is three
+v4 round a crest's silhouette (where it stands clear of the body it meets the troop's own line), the thin line round
+a tassel and a token (a token's ink edge lets the paint read on light skin at DPR 2). A frame's anchor is the spot's point in the piece; `bits` is the colour of the bits a piece sheds as it pops on. A tassel is three
 segments (`.0`, `.1`, `.2`), each hanging from its own anchor, `len` lu to the next segment's.
 
 Usage (from the repository root, after art/blender/README.md "Install"; `--only` renders a trial page into `--out`):

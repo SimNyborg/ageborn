@@ -179,9 +179,11 @@ def build(rig):
 
 
 def _mark_spots(rig):
-    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5 and 3.1): Stripes on the team pelt, the crescent in the swept hair, a short tassel (a long one would read as a raider's
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5 and 3.1): Clay dots painted on the bare
+    near upper arm (on the pelt the torch arm covered them; dots, the second form, since the arm's swing turned stripes
+    into slanted claw-like strokes; the clay's dark rim reads on skin), the crescent in the swept hair, a short tassel (a long one would read as a raider's
     trail behind a runner)."""
-    rig.mark_spot_at("token", "torso", 1.0, 25.5, 7.0, 4, "stripes", team=True)
+    rig.mark_spot_at("token", "arm_r", -1.5, 31.0, 8.0, 4, "dots")
     rig.mark_spot("crest", "head", (-5.0, 0.0, 65.0), 15.0, 7, "crescent", layer="behind", turn=10)
     rig.mark_spot("motion", "head", (-11.0, 0.0, 66.5), 16.0, 10, "tassel", turn=-25)
 

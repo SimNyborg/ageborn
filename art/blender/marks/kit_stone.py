@@ -2,17 +2,19 @@
 Stone troop wears at L4, L7 and L10, built in the troops' own toon look and rendered by `render_kit.py` into the age's
 marks page. How the Stone Age honours its fighters:
 
-  L4  white clay war stripes, painted on (no outline: paint lies on the body, it is not stuck on); the second form,
-      for a troop that already wears painted bands (the Pelt Rager), a row of clay fingertip dots
-  L7  a mammoth-ivory crescent tied in the hair with a hide thong (a beast wears it strapped on its brow, the Elk's
-      antler tines take ivory caps); the second form, for a troop whose own gear already shows an ivory crescent
+  L4  white clay war stripes, painted on thick: each stroke a white clay core on a darker clay edge (the wet rim of a
+      finger's drag), with the kit's thin ink line round the whole token so it reads on light skin and team cloth
+      alike at DPR 2 (review round 1: unlined thin paint vanished); the second form, for a troop that already wears
+      painted bands (the Pelt Rager), a row of clay fingertip dots
+  L7  a mammoth-ivory crescent tied in the hair with a hide thong (a beast, the Elk included, wears it strapped on
+      its brow; the Drum Shaman, whose headdress is ivory already, wears it standing behind his back); the second form, for a troop whose own gear already shows an ivory crescent
       (the Hide Shield's shield emblem is a tusk), two ivory pins splayed in a V and bound at the root
   L10 hide tassels hanging from the crescent (or the troop's harness), each a thong, an amber bead (the age's small
       gold accent: amber is the Stone Age's gold) and a fringed tuft, in three segments that a spring swings at runtime
 
 Every piece is authored in lu around its anchor at (0, 0, Z0) in character space (x forward, z up, -y toward the
 camera), at size class `k` (1.0 is its smallest class). The anchor is the point that sits on the spot: the crescent's
-and the pins' binding, a cap's rim, a tassel segment's top, a token's middle.
+and the pins' binding, a tassel segment's top, a token's middle.
 
 Colours keep the A11 rule: ivory, clay white, hide and leather stay neutral and low in saturation; the amber bead is
 the one accent (a gold-like kind, a few pixels).
@@ -28,6 +30,7 @@ Z0 = 60.0   # every piece is built this high above the feet: the dirt bands of t
 IVORY = "#EFE4C6"       # mammoth ivory: warm cream, a shade warmer than the troops' bone (#F0E6CC)
 IVORY_DK = "#CDBB92"    # its growth rings (incised bands near the tips)
 CLAY = "#ECE6D8"        # white clay paint, a dry chalky off-white
+CLAY_DK = "#A89A80"     # its wet rim: a darker clay edge round every stroke and dot (reads on light skin)
 THONG = "#7A5C45"       # a hide thong, darker than the troops' leather so it reads against hair and pelt
 THONG_LT = "#8C6E55"
 HIDE = "#CBAC84"        # the tassels' fringed hide tuft (light: it must read against dark hair)
@@ -35,7 +38,7 @@ HIDE_LT = "#E0C7A0"     # its middle strips
 HIDE_DK = "#A58662"     # its outer strips
 AMBER = "#C98A2E"       # an amber bead (the accent)
 
-MATERIAL_KINDS = {IVORY: "bone", IVORY_DK: "bone", CLAY: "ceramic", THONG: "leather", THONG_LT: "leather",
+MATERIAL_KINDS = {IVORY: "bone", IVORY_DK: "bone", CLAY: "ceramic", CLAY_DK: "ceramic", THONG: "leather", THONG_LT: "leather",
                   HIDE: "hide", HIDE_LT: "hide", HIDE_DK: "hide", AMBER: "gold"}
 
 
@@ -165,24 +168,8 @@ def pins(rig, k):
     rig.part("root", g, THONG_LT, outline=0.6)
 
 
-def cap(rig, k):
-    """An ivory cap for an antler tine: a curved cone about 6 lu long at k = 1 with a thong ring at its rim (the
-    anchor). Pointing up; the spot's turn aims it along the tine."""
-    n = 9
-    pts = [(math.sin(i / (n - 1) * 0.5) * 1.6 * k, 0.0, Z0 + 0.4 * k + i / (n - 1) * 5.6 * k) for i in range(n)]
-    rad = [1.7 * k * (1 - (i / (n - 1)) ** 1.6) + 0.15 * k for i in range(n)]
-    rad[0] = 1.55 * k
-    rad[-1] = 0.0
-    g = tube(Geo(), pts, rad, segs=12)
-    rig.part("root", g, IVORY, finish="gloss")
-    g = Geo()
-    g.lathe([(1.6 * k, -0.5 * k), (2.05 * k, -0.2 * k), (2.05 * k, 0.35 * k), (1.6 * k, 0.6 * k)], _p(0.0, 0.5 * k),
-            _p(0.0, 1.5 * k), segs=12)
-    rig.part("root", g, THONG, outline=0.6)
-
-
 # -- L4: clay war stripes ---------------------------------------------------------------------------------------
-def _stroke(g, x0, z0, x1, z1, w, y=-0.3):
+def _stroke(g, x0, z0, x1, z1, w, y=-0.3, flat=0.22):
     """A painted clay stroke from (x0, z0) to (x1, z1), `w` wide, a flat lens of paint facing the camera, its two
     ends drawn out thin like the end of a finger's drag."""
     n = 9
@@ -194,7 +181,7 @@ def _stroke(g, x0, z0, x1, z1, w, y=-0.3):
     tube(g2, pts, rad, segs=10)
     # flatten toward the camera: paint, not a rope
     for v in g2.bm.verts:
-        v.co.y = y + (v.co.y - y) * 0.22
+        v.co.y = y + (v.co.y - y) * flat
     g.bm.from_mesh(_tmp_mesh(g2))
 
 
@@ -205,40 +192,53 @@ def _tmp_mesh(g):
     return me
 
 
+RIM = 0.5    # the darker clay edge's width round a stroke or a dot, at k = 1 (lu)
+
+
+def _painted(rig, k, strokes, dots_=()):
+    """Clay paint: every stroke (x0, z0, x1, z1, w) and dot (x, z, r) twice, a darker clay rim behind and the white
+    clay core in front of it (both flat toward the camera, no lines between them; the piece's outer ink line comes
+    from the kit's thin outline)."""
+    # nearly flat lenses, the core well in front of the rim at every size class (a thick rim lens hid the core)
+    for col, grow, y in ((CLAY_DK, 1.0, -0.1), (CLAY, 0.0, -0.1 - 0.6 * k)):
+        g = Geo()
+        for (x0, z0, x1, z1, w) in strokes:
+            _stroke(g, x0, z0, x1, z1, w + 2 * RIM * k * grow, y=y, flat=0.08)
+        for (x, z, r) in dots_:
+            rr = r + RIM * k * grow
+            g.blob((x, y, Z0 + z), (rr, 0.12 * k, rr * 0.95), p=2.0, cuts=4)
+        rig.part("root", g, col, outline=0, highlight=False)
+
+
 def stripes(rig, k):
-    """Three white clay war stripes, about 7 lu across at k = 1: level bands drawn across the body with three fingers,
-    each a little shorter than the one above (never slanted in parallel: three slanted strokes read as claw marks,
-    the damage language)."""
-    g = Geo()
-    w = 1.6 * k
-    for i, (dz, ln, dx) in enumerate(((2.3, 7.0, 0.0), (0.0, 6.4, 0.3), (-2.3, 5.6, 0.6))):
+    """Three white clay war stripes, about 8 lu across at k = 1: thick level bands drawn across the body with three
+    fingers, each a little shorter than the one above (never slanted in parallel: three slanted strokes read as claw
+    marks, the damage language)."""
+    w = 1.9 * k
+    strokes = []
+    for dz, ln, dx in ((2.9, 7.6, 0.0), (0.0, 7.0, 0.3), (-2.9, 6.2, 0.6)):
         z = dz * k
         h = ln * k / 2
-        _stroke(g, -h + dx * k, z + 0.25 * k, h + dx * k, z - 0.25 * k, w)
-    rig.part("root", g, CLAY, outline=0, highlight=False)
+        strokes.append((-h + dx * k, z + 0.25 * k, h + dx * k, z - 0.25 * k, w))
+    _painted(rig, k, strokes)
 
 
 def stripes_long(rig, k):
-    """Three long clay stripes for a beast's flank or a Legendary's hide, about 11 lu at k = 1, drawn in a gentle
+    """Three long clay stripes for a beast's flank or a Legendary's hide, about 12 lu at k = 1, drawn in a gentle
     sweep (a hand dragged along the coat)."""
-    g = Geo()
-    w = 2.2 * k
-    for i, dz in enumerate((-2.9, 0.0, 2.9)):
-        z = dz * k
-        _stroke(g, -5.2 * k, z - 0.5 * k, 5.4 * k, z + 0.6 * k - 0.25 * k * i, w)
-    rig.part("root", g, CLAY, outline=0, highlight=False)
+    w = 2.4 * k
+    strokes = [(-5.6 * k, dz * k - 0.5 * k, 5.8 * k, dz * k + 0.6 * k - 0.25 * k * i, w)
+               for i, dz in enumerate((-3.6, 0.0, 3.6))]
+    _painted(rig, k, strokes)
 
 
 def dots(rig, k):
-    """A row of five clay fingertip dots in a gentle arc, about 8 lu at k = 1 (the second form)."""
-    g = Geo()
+    """A row of five clay fingertip dots in a gentle arc, about 9 lu at k = 1 (the second form)."""
+    ds = []
     for i in range(5):
         t = (i - 2) / 2.0
-        x = t * 3.4 * k
-        z = -1.1 * k * t * t + 0.5 * k
-        r = (1.15 if i % 2 == 0 else 1.0) * k
-        g.blob((x, -0.3, Z0 + z), (r, 0.3, r * 0.95), p=2.0, cuts=4)
-    rig.part("root", g, CLAY, outline=0, highlight=False)
+        ds.append((t * 3.7 * k, -1.2 * k * t * t + 0.5 * k, (1.35 if i % 2 == 0 else 1.2) * k))
+    _painted(rig, k, (), ds)
 
 
 # -- L10: hide tassels, in three segments -------------------------------------------------------------------------
@@ -290,13 +290,12 @@ def tassel2(rig, k):
 # -- the kit -------------------------------------------------------------------------------------------------------
 # piece -> (tier, builder or segment builders, native long side at k = 1 (lu), size classes (k), outer outline)
 PIECES = {
-    "stripes": (4, stripes, 7.0, (1.0, 1.6, 2.4), False),
-    "stripes_long": (4, stripes_long, 11.0, (1.0, 1.6), False),
-    "dots": (4, dots, 8.0, (1.0, 1.6), False),
+    "stripes": (4, stripes, 8.0, (1.0, 1.6, 2.4), "thin"),
+    "stripes_long": (4, stripes_long, 12.0, (1.0, 1.6), "thin"),
+    "dots": (4, dots, 9.0, (1.0, 1.6), "thin"),
     "crescent": (7, crescent, 12.0, (1.0, 1.5, 2.2), True),
     "pins": (7, pins, 11.0, (1.0, 1.5), True),
-    "cap": (7, cap, 6.0, (1.0, 1.5), True),
     "tassel": (10, (tassel0, tassel1, tassel2), 16.0, (1.0, 1.5, 2.1), "thin"),
 }
 # piece -> the colour of the bits it sheds as it pops on at a level-up (its material: clay flakes, ivory chips, hide)
-BITS = {"stripes": CLAY, "stripes_long": CLAY, "dots": CLAY, "crescent": IVORY, "pins": IVORY, "cap": IVORY, "tassel": HIDE}
+BITS = {"stripes": CLAY, "stripes_long": CLAY, "dots": CLAY, "crescent": IVORY, "pins": IVORY, "tassel": HIDE}

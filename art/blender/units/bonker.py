@@ -291,13 +291,16 @@ def build(rig):
 
 
 def _mark_spots(rig):
-    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5 and 3.1): white clay stripes on the team pelt
-    over his chest (his near forearm already wears two ochre paint bands, so the stripes go on the pelt, as the
-    Sabertooth's do), the mammoth-ivory crescent tied in the messy hair behind the bone, and a hide tassel hanging from
-    the crescent's back horn that bounces with the club-bouncing idle."""
-    rig.mark_spot_at("token", "torso", -2.5, 25.5, 7.0, 4, "stripes", team=True)
-    rig.mark_spot("crest", "head", (-5.0, 0.0, 71.5), 15.0, 7, "crescent", layer="behind", turn=12)
-    rig.mark_spot("motion", "head", (-12.0, 0.0, 74.0), 20.0, 10, "tassel", turn=-25)
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5 and 3.1): a row of white clay dots, the
+    second form (his near forearm already wears two ochre paint bands, so stripes would repeat them; and the arm's
+    swing turned stripes into slanted claw-like strokes), on the team pelt pauldron of the club arm (on the chest they
+    sat by his fist and read as knuckles; the pauldron faces the camera in every idle and walk frame), the mammoth-ivory crescent
+    tied low at the back of his messy hair, over it, and swept back (review round 1: on top of the head it stacked on the bone
+    he already wears there into one taller ornament; behind the head it stands clear of the bone and changes the
+    silhouette on its own), and a hide tassel hanging from the crescent's binding that bounces with the idle."""
+    rig.mark_spot_at("token", "arm_r", -2.0, 39.0, 8.0, 4, "dots", team=True)
+    rig.mark_spot("crest", "head", (-11.0, -6.0, 61.0), 15.0, 7, "crescent", turn=55)
+    rig.mark_spot("motion", "head", (-12.0, -6.0, 59.5), 20.0, 10, "tassel", turn=-15)
 
 
 def _damage_spots(rig):

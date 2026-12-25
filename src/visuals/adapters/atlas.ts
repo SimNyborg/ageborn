@@ -55,6 +55,7 @@ import { isMarksSource, marksAgeOf } from '../levelMarks/store';
 import { levelMarksEnabled } from '../levelMarks/switch';
 import { markTierOf } from '../levelMarks/types';
 import { braceSquash, MARK_BRACE_MS, TRIM_SWEEP_MS, trimSweep, UnitLevelMarks } from '../levelMarks/unitMarks';
+import { LEVY_KEYS } from '../forts';
 import { AtlasBaseView } from './world/atlasBaseView';
 import { AtlasTurretView } from './world/atlasTurretView';
 import { isWorldSource, WorldAtlas, worldSourceAge, type LoadGate } from './worldAtlas';
@@ -1368,6 +1369,7 @@ export class AtlasAdapter implements VisualAdapter {
       onDestroy: release,
       aim: unitAimFor(r.def.source),
       ...(this.o.poseSheets ? { wantPose: (pose: string, s: AtlasData) => this.wantPose(src, s, pose) } : {}),
+      ...(LEVY_KEYS.has(r.key) ? { marks: false } : {}),
     });
     if (set === this.sd) this.sdViews.get(src)?.add(view);
     return view;
@@ -1612,6 +1614,8 @@ interface AtlasUnitOptions {
    * does (`AtlasAdapter.wantPose`); resolves once that has merged or failed. Null: no pose sheet holds it.
    */
   wantPose?: (pose: string, sheet: AtlasData) => Promise<void> | null;
+  /** P3: false for a view that never wears level marks (a levy, `LEVY_KEYS`). Default true. */
+  marks?: boolean;
 }
 
 /** Sheets this tall (lu) or taller put dust at the foot on each contact step (R8). */
@@ -1880,7 +1884,7 @@ class AtlasUnitView implements UnitView {
     // for its ages' bundles (the provider's `damageBundleReady`), so a menu view never fetches one
     this.dmg = new UnitDamage({ body: this.body, after: this.baseSprite, baker: decor, slug: damageSlug(def.source), heightLu: def.heightLu, anchors: def.anchors, team, seed: o.seed ?? 1, air: hovers(this.gait) });
     // P3: the level marks (behind the body, and right over the base frame under the damage marks), made on first use
-    this.lvl = levelMarksEnabled()
+    this.lvl = o.marks !== false && levelMarksEnabled()
       ? new UnitLevelMarks({
           body: this.body,
           after: this.baseSprite,

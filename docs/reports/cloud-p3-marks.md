@@ -27,8 +27,8 @@ Branch `p3-marks` (from `main-ipy06f`). Everything ships behind a switch that is
 
 | Tier | Piece | Size | Where |
 |---|---|---|---|
-| L4 token | white clay stripes (dots on the Pelt Rager and the Cave Bear) | 7-13 lu | the largest camera-facing surface the troop does not already decorate |
-| L7 crest | mammoth-ivory crescent (pins on the Hide Shield, three antler caps on the Elk Chieftain) | 11-26 lu | tied in the hair or strapped on the brow, behind the head where it changes the silhouette |
+| L4 token | thick white clay stripes on a darker clay rim, with a thin ink line (dots on the Bonker, the Pelt Rager, the Torch Runner and the Cave Bear) | 7.5-13 lu | a camera-facing surface the troop's own arm leaves free in every idle and walk frame |
+| L7 crest | mammoth-ivory crescent (pins on the Hide Shield) | 11-26 lu | tied in the hair or strapped on the brow where it changes the silhouette; behind the back on the Drum Shaman |
 | L10 piece | hide tassel with an amber bead, three segments on springs | 16-26 lu | hanging from the crest, a pouch, a quiver, a cloak or a beast's neck |
 
 Every spot has a docstring in its unit script saying why it sits there and what it avoids (paint the troop already
@@ -77,8 +77,8 @@ small amber bead.
 - **Only the newest tier pops.** A troop made at its level (a spawn, a menu) shows its marks without a pop; only a
   rise during the view's life plays the arrival.
 - **"White clay war paint"** names the L4 token, since two troops wear dots and 18 wear stripes.
-- **Levies wear their infantry's marks.** The War Camp's levies draw with their infantry's sheet, so a levy at L7
-  wears the Bonker's crest. See the questions below.
+- **Levies wear no marks** (round 1, N2): the atlas view skips them by manifest key (`LEVY_KEYS`); summons keep
+  their summoner's marks.
 - **No save change.** Nothing new is stored; save version v20 (assigned in the feedback file) is unused.
 - **No age sting yet.** The design's per-age sting is an audio line of its own (`src/audio` belongs to WP6, and the
   design budgets "eight age stings" separately). The moment plays without it; the look beats are done.
@@ -90,7 +90,7 @@ CPU-bound and only good for comparing on with off.
 
 | What | Marks off | Marks on | Note |
 |---|---|---|---|
-| Texture memory, 24 Stone troops on the field (1280 x 720, DPR 2, `__agebornDev.memory()`) | 267.57 MB | 267.95 MB | +0.38 MB: the HD kit page (in `other`) |
+| Texture memory, 24 Stone troops on the field (1280 x 720, DPR 2, `__agebornDev.memory()`) | 267.57 MB | 267.95 MB | +0.38 MB: the HD kit page (in `other`). Round 1 grew the page from 256 x 184 to 256 x 200 px (+0.02 MB); not re-measured |
 | Heap of the Stone marks bundle (parsed, packed) | | 0.37 MB | Node, `--expose-gc`, mean of 10 copies |
 | Marks in a war in total | | about 0.75 MB | under the design's 1-2 MB |
 | Frame time, 24 troops at L4/L7/L10 fighting, 12 s of rAF (DPR 2) | mean 50.5 ms, p95 66.7 | mean 49.9 ms, p95 66.7 | no regression (software GL caps it near 20 fps) |
@@ -104,30 +104,50 @@ textures per draw, so most frames add none to 2.
 
 In `docs/reports/img/p3-marks/`:
 
-- `sheet-1x-a.webp`, `sheet-1x-b.webp`: the contact sheet at an 844 x 390 phone's 1x density, all troops, L1/L4/L7/L10.
-- `sheet-dpr2.webp`: six troops at DPR 2 density.
-- `battle-844.webp`, `battle-1280.webp`: a battle with four Bonkers (L10, L7, L4, L1) against four Spear Hunters.
+- `r1-sheet-1x-a.webp`, `r1-sheet-1x-b.webp`: the contact sheet of all 20 troops after round 1, at an 844 x 390
+  phone's 1x density, L1/L4/L7/L10, both teams (each image shown at 1:1).
+- `r1-crests-before-1x.webp` and `r1-crests-after-1x.webp`: the five reworked crests at 1x, before and after (blown
+  up 2x, nearest neighbour, so each game pixel shows).
+- `r1-tokens-dpr2.webp`: the 13 humanoid troops at L1 and L4 at DPR 2 density, the new tokens.
+- `battle-844.webp`, `battle-1280.webp` (before round 1): a battle with four Bonkers (L10, L7, L4, L1) against four Spear Hunters.
 - `before-paying-844.webp`: the first tap names the L4 mark.
 - `moment-l4-strip.webp`: the L3 -> L4 moment on the card stage, 150 ms apart.
 - `moment-l7-1280.webp`: the L7 crest just after its moment, on the Bonker's Pumpkin Head skin.
 
 ## Review (art and AI tells)
 
-What works: the L7 crescent changes every troop's silhouette and reads at 1x as a light ivory shape on the head, on
-both teams; on the beasts it reads well; the moment is lively; nothing covers the HP bar, which lifts over the crest.
+What works: the L7 crescent changes the silhouette at 1x on both teams; the moment is lively; nothing covers the HP
+bar, which lifts over the crest.
 
-What is not good enough yet (honest list):
+### Round 1 (feedback `p3-marks phase 1 round 1`)
 
-- **L4 tokens barely read.** At DPR 2 they show as small white bands; at 1x they are mostly lost. The design asks
-  only "seen close up" for L4, but on the Bonker the stripes sit next to his fist and can read as knuckles. Moving
-  them was tried; the other team surfaces are covered by his arm in the idle (visibility 40%), so they stayed.
-- **The Elk Chieftain's antler caps** are visible but weak at 1x.
-- **The L10 tassel** is small at 1x; it is visible as a moving tuft at DPR 2 and on the card stage.
-- **The Bonker's crescent** sits just above the bone already in his hair, so the two ivory shapes read as one
-  ornament.
+1. **L7 on five troops.**
+   - Bonker: the crescent moved off the hair bone to the back of his head, over the hair and swept back 55 degrees, so
+     the bone and the crescent read as two shapes.
+   - Drum Shaman: the crescent left the ivory headdress and stands behind his back, tied to the cloak strap between
+     the shoulder blades (17 lu, turned 70 degrees), so it shows as an ivory horn behind each shoulder.
+   - Hunting Wolves: 12 -> 16 lu, standing between the ears, its horns clear of the head.
+   - Pelt Rager: 13 -> 17 lu, standing over the bear hood.
+   - Elk Chieftain: the three tine caps are gone (the kit drops the cap piece); one 20 lu crescent is strapped on the
+     brow, ivory on dark hide. This is the weakest of the five: the antlers above and an opposing troop's head can
+     crowd it at 1x. Before and after: `r1-crests-before-1x.webp`, `r1-crests-after-1x.webp`.
+2. **L4 at DPR 2.**
+   - The token pieces were rebuilt thicker (strokes 1.6 -> 1.9 lu): each stroke and dot is a white clay core on a
+     darker clay rim (#A89A80), with the kit's thin ink line round the whole token, so it reads on light skin and on
+     team cloth.
+   - Every humanoid token was moved by a search over its surfaces (per-frame visibility from the probe) and now shows
+     in 100% of its idle and walk frames (it was 0-62% on nine of them). A test holds the 70% floor.
+   - The Bonker's token left his fist for the team pauldron of the club arm, as dots (the second form: his forearm
+     already wears painted bands, and stripes swung with the arm into slanted, claw-like strokes). The Torch Runner
+     wears dots on the bare upper arm for the same reason.
+3. **Levies** wear no marks (N2).
+
+Still open:
+
+- At 1x the tokens are small (by design: L4 is a close-up mark); at DPR 2 each one can be pointed at
+  (`r1-tokens-dpr2.webp`).
+- The L10 tassel is small at 1x; it reads as a moving tuft at DPR 2 and on the card stage.
 - The moment's per-age sting sound is missing (above).
-
-These need the owner's and REVIEW's eyes at game scale before the switch goes on.
 
 ## Not done
 
@@ -138,7 +158,7 @@ These need the owner's and REVIEW's eyes at game scale before the switch goes on
 
 ## Questions
 
-1. Should the War Camp's levies wear their infantry's marks (now: yes, at the levy's own level), or none?
+1. (Answered in round 1: levies wear no marks.)
 2. Is the L4 token's size (7-13 lu) right, given it is lost at 1x? A larger token would read in battle but would
    compete with the crest.
 3. The age sting: who makes it, and should the moment wait for it before the switch goes on?
@@ -146,9 +166,10 @@ These need the owner's and REVIEW's eyes at game scale before the switch goes on
 ## Summary
 
 - Phases done: phase 1's pipeline, the Stone kit on all 20 troops, the runtime, the over-head lift, the moment's look
-  beats, the Before paying line, Home's island with real levels, the contact sheet, the measurements.
+  beats, the Before paying line, Home's island with real levels, the contact sheet, the measurements, and round 1's
+  FIX (five crests, all humanoid tokens, no marks on levies).
 - Last pushed commit: see below.
 - Behind the switch: everything visible (`LEVEL_MARKS_LIVE = false`; `?dev=1&marks=1` turns it on).
 - What remains: the art review's open items above, the age sting, and the owner's look.
 
-Last pushed commit: dde1ce63 (content); this line is updated in a follow-up commit.
+Last pushed commit: the round-1 commit on `p3-marks` (see `git log`; 40c318bc before it).
