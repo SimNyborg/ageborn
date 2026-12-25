@@ -756,7 +756,10 @@ const NamesSchema = v.strictObject({
       surnames: v.pipe(v.array(v.pipe(v.string(), v.regex(/^[A-Z][a-z]+$/))), v.minLength(8)),
     }),
   ),
-  player: v.strictObject({ prefixes: v.array(v.string()), digits: pos }),
+  player: v.strictObject({
+    titles: v.pipe(v.array(v.pipe(v.string(), v.regex(/^[A-Z][a-z]+$/))), v.minLength(1)),
+    bynames: v.pipe(v.array(v.pipe(v.string(), v.regex(/^[A-Z][a-z]+$/))), v.minLength(8)),
+  }),
   // The simulated online players of the Ladder (owner decision 2026-10-07)
   online: v.strictObject({
     adjectives: v.pipe(v.array(v.pipe(v.string(), v.regex(/^[A-Z][a-z]+$/))), v.minLength(20)),

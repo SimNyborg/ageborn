@@ -213,7 +213,7 @@
       "roadDone": "Trophy Road complete",
       "arenaN": "Arena {n}",
       "warChest": "War Chest {n}/{max}",
-      "warChestHint": "Ladder and Daily wins fill it. Its progress never expires.",
+      "warChestHint": "Ranked, Ladder and Daily wins fill it. Its progress never expires.",
       "supply": "Supply Capsule"
     },
     "quest": {
@@ -227,7 +227,7 @@
     },
     "odds": {
       "title": "Odds and pity",
-      "honest": "The result was decided when you earned this capsule. Tapping only reveals it.",
+      "honest": "Your taps swing the hammer. What is inside was decided when you earned it.",
       "bagTitle": "Sundial Capsule bag",
       "bagLine": "Exactly {list} in every {size} Sundial Capsules.",
       "perHundred": "{n} in {size}",
@@ -337,7 +337,7 @@
       "sundialFull": "Full",
       "supplyLegacy": "Supply allowance left: {n} · {m} more matches",
       "supplyLegacyOne": "Supply allowance left: {n} · 1 more match",
-      "clayNote": "Ladder battles that bring no capsule fill it. {n} pips make a Clay Capsule.",
+      "clayNote": "Trophy battles that bring no capsule fill it. {n} pips make a Clay Capsule.",
       "from": {
         "win": "From the Sundial",
         "daily": "From finishing matches",
@@ -385,8 +385,8 @@
         "ranked": "Ranked"
       },
       "lastRow": "No clock · Siege rises every {every} min from {from} · Crumble from {crumble}",
-      "ropeTitle": "Push or crumble",
-      "ropeRow": "Siege from {from}: the side fighting in its own half crumbles"
+      "ropeTitle": "Push past the middle.",
+      "ropeRow": "From {from}, a base whose army fights in its own half crumbles."
     },
     "pause": {
       "title": "Paused",
@@ -757,8 +757,8 @@
       "supplyRule": "Your leftover Supply allowance still turns into a Supply Capsule every {n} matches.",
       "daily": "Daily Challenge rewards",
       "dailyRule": "+1 each day. A Daily Challenge win uses one and pays an Age Capsule.",
-      "clayRule": "Ladder battles that bring no capsule fill it. {n} pips make a Clay Capsule.",
-      "rookie": "Your first opponents make extra mistakes while you learn. After that, ladder opponents adapt to your recent results. In Quick Battle and Skirmish you pick the difficulty."
+      "clayRule": "Trophy battles that bring no capsule fill it. {n} pips make a Clay Capsule.",
+      "rookie": "Your first opponents make extra mistakes while you learn. After that, your Ranked and Ladder opponents adapt to your recent results. In Quick Battle and Skirmish you pick the difficulty."
     },
     "parents": {
       "noMoney": "Nothing in Ageborn can be bought, and it shows no ads.",

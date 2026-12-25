@@ -95,7 +95,7 @@
     },
     "herbalist": {
       "name": "Herbalist",
-      "desc": "Support. Heals the two most hurt allies nearby for 30 HP per second in all. Stays behind the front line.",
+      "desc": "Support. Heals the two most hurt allies nearby for 30 HP per second in all, with leaves chewed into a paste. Stays behind the front line.",
       "strong": "Long fights, and keeping a Woolly Rhino standing.",
       "weak": "The Sabertooth (leaps at it), the Atlatl Thrower and the Rockfall Shaman."
     },
@@ -561,7 +561,7 @@
     },
     "combat_medic": {
       "name": "Combat Medic",
-      "desc": "Support. Heals the two most hurt allies nearby for 65 HP per second in all. Stays behind the front line.",
+      "desc": "Support. Heals the two most hurt allies nearby for 65 HP per second in all. Runs in under fire with a full kit bag. Stays behind the front line.",
       "strong": "Long fights at a held front: two soldiers kept on their feet.",
       "weak": "The Ghillie Sniper, which picks medics first, and the Mortar Team's bombs at the back."
     },
@@ -711,7 +711,7 @@
     },
     "friar": {
       "name": "Friar",
-      "desc": "Support. Heals the two most hurt allies nearby. Stays behind the front line.",
+      "desc": "Support. Heals the two most hurt allies nearby for 40 HP per second in all. Prays loudly and bandages quietly. Stays behind the front line.",
       "strong": "Long fights: it heals the two most hurt allies.",
       "weak": "The Yeoman Archer and Mangonel (they reach the back) and the Kennel Master's hounds."
     },
@@ -760,7 +760,7 @@
     },
     "field_surgeon": {
       "name": "Field Surgeon",
-      "desc": "Support. Heals the two most hurt allies nearby. Stays behind the front line.",
+      "desc": "Support. Heals the two most hurt allies nearby for 55 HP per second in all. Carries a bone saw and a pistol, and uses both. Stays behind the front line.",
       "strong": "Long fights, and keeping a Dragoon in the saddle.",
       "weak": "The Hussar (leaps at it) and the Coehorn Crew (its shells reach the back)."
     },
@@ -918,9 +918,9 @@
     "zeppelin_raid": { "name": "Zeppelin Raid", "desc": "A zeppelin drops a line of bombs in your half, hitting up to 3 enemies nearest your gate. Ground only." },
     "paratroopers": { "name": "Paratroopers", "desc": "Three Riflemen drop in just behind the enemy front line." },
     "carpet_bomber": { "name": "Carpet Bomber", "desc": "A bomber drops a line of bombs in your half, hitting up to 3 enemies nearest your gate. Ground only." },
-    "orbital_lance": { "name": "Orbital Lance", "desc": "A beam sweeps your half of the lane and hits up to 4 enemies nearest your gate once. Hits ground and air." },
-    "nanite_surge": { "name": "Nanite Surge", "desc": "Your 8 frontmost units regenerate 40% of their HP over 4 s and gain a shield." },
-    "starfall": { "name": "Glass Rain", "desc": "Glass shards rain on your half of the lane, hitting up to 3 enemies nearest your gate. Hits ground and air." },
+    "orbital_lance": { "name": "Sky Ruler", "desc": "A beam sweeps your half of the lane and hits up to 4 enemies nearest your gate once. Hits ground and air." },
+    "nanite_surge": { "name": "House Call", "desc": "Your 8 frontmost units regenerate 40% of their HP over 4 s and gain a shield." },
+    "starfall": { "name": "Moon Glass", "desc": "Glass shards rain on your half of the lane, hitting up to 3 enemies nearest your gate. Hits ground and air." },
     "warp_strike": { "name": "Drop Pods", "desc": "Four Deckhands drop in just behind the enemy front line." },
     "rockslide": { "name": "Rockslide", "desc": "A rockslide sweeps your half of the lane and hits up to 4 ground enemies nearest your gate once." },
     "sticky_tar": { "name": "Sticky Tar", "desc": "A tar pool in your half snares up to 6 ground enemies for 6 s: they move and attack slower." },
@@ -946,12 +946,12 @@
     "aa_screen": { "name": "AA Screen", "desc": "Flak bursts over a small zone in your half, hitting up to 3 air enemies. Air only." },
     "tank_rush": { "name": "Tank Rush", "desc": "Two tanks roll out from your front, ramming and knocking back up to 5 ground enemies." },
     "sniper_team": { "name": "Sniper Team", "desc": "A sniper shot locks onto one enemy anywhere on the lane. Epics take half." },
-    "point_defense": { "name": "Point Defense Grid", "desc": "Micro-missiles rain on a zone in your half, hitting up to 4 enemies nearest your gate. Hits ground and air." },
-    "stasis_field": { "name": "Freeze Frame", "desc": "A stasis dome in your half freezes up to 6 enemies for 3 s. Hits ground and air." },
-    "drone_swarm": { "name": "Drone Swarm", "desc": "Drones strike just ahead of your army, hitting up to 4 enemies nearest your gate. Hits ground and air." },
-    "emp_blackout": { "name": "EMP Blackout", "desc": "An EMP jams every enemy turret for 5 s. Your front must be close to their wall." },
-    "singularity": { "name": "Black Hole", "desc": "A small black hole in your half drags up to 6 ground enemies together and snares them for 4 s." },
-    "solar_flare": { "name": "Solar Flare", "desc": "A solar flare sweeps your half of the lane and hits up to 3 enemies nearest your gate once. Hits ground and air." },
+    "point_defense": { "name": "Bottle Rockets", "desc": "Micro-missiles rain on a zone in your half, hitting up to 4 enemies nearest your gate. Hits ground and air." },
+    "stasis_field": { "name": "Pause Button", "desc": "A stasis dome in your half freezes up to 6 enemies for 3 s. Hits ground and air." },
+    "drone_swarm": { "name": "Air Mail", "desc": "Drones strike just ahead of your army, hitting up to 4 enemies nearest your gate. Hits ground and air." },
+    "emp_blackout": { "name": "Power Cut", "desc": "An EMP jams every enemy turret for 5 s. Your front must be close to their wall." },
+    "singularity": { "name": "Vacuum", "desc": "A small black hole in your half drags up to 6 ground enemies together and snares them for 4 s." },
+    "solar_flare": { "name": "Sunny Spell", "desc": "A solar flare sweeps your half of the lane and hits up to 3 enemies nearest your gate once. Hits ground and air." },
     "comet_run": { "name": "Comet Run", "desc": "Three comets streak from your front, smashing and knocking back up to 5 ground enemies." },
     "ion_cannon": { "name": "Pinpoint", "desc": "An ion blast locks onto one enemy anywhere on the lane. Epics take half." },
     "palisade": { "name": "Palisade", "desc": "A wall of sharpened stakes lashed with rope. Placed on a Home pad, it stops enemy ground units in front of your turrets until they break it. Heavies break walls twice as fast; it crumbles after a minute." },
@@ -984,15 +984,15 @@
     "forward_base": { "name": "Forward Base", "desc": "A camp that sends a very weak Conscript every 10 s, one at a time. Levies always march and pay no bounty. The camp stops in Siege." },
     "minefield": { "name": "Minefield", "desc": "Mines on a Home pad, always visible. Enemy ground units that walk in set off blasts. Three charges; never hits air." },
     "conscript": { "name": "Conscript", "desc": "A very weak levy sent by a Forward Base. It always marches." },
-    "hardlight_barrier": { "name": "Hardlight Barrier", "desc": "A wall of solid light. It stops enemy ground units in front of your turrets and regenerates when left alone for 3 s, until it starts to crumble. Heavies break walls twice as fast." },
-    "sentry_pylon": { "name": "Sentry Pylon", "desc": "A field tower on a Home pad. Its beam hits ground and air in front of your base, never bases or walls. Heavies break it twice as fast." },
+    "hardlight_barrier": { "name": "Light Fence", "desc": "A wall of solid light. It stops enemy ground units in front of your turrets and regenerates when left alone for 3 s, until it starts to crumble. Heavies break walls twice as fast." },
+    "sentry_pylon": { "name": "Lamp Post", "desc": "A field tower on a Home pad. Its beam hits ground and air in front of your base, never bases or walls. Heavies break it twice as fast." },
     "clone_bay": { "name": "Clone Bay", "desc": "A camp that sends a very weak Clone Cadet every 10 s, one at a time. Levies always march and pay no bounty. The camp stops in Siege." },
-    "grav_mire": { "name": "Grav Mire", "desc": "A gravity trap on a Home pad, always visible. When an enemy ground unit reaches it, it hurts and heavily slows the group around it. One charge; never hits air." },
+    "grav_mire": { "name": "Heavy Going", "desc": "A gravity trap on a Home pad, always visible. When an enemy ground unit reaches it, it hurts and heavily slows the group around it. One charge; never hits air." },
     "clone_cadet": { "name": "Clone Cadet", "desc": "A very weak levy sent by a Clone Bay. It always marches." },
     "void_rampart": { "name": "Bulkhead", "desc": "A bulkhead of dark metal plates. It stops enemy ground units in front of your turrets until they break it. Heavies break walls twice as fast; it crumbles after a minute." },
     "ion_spire": { "name": "Bolt Buoy", "desc": "A floating field tower on a Home pad. Its bolts hit ground and air in front of your base, never bases or walls. Heavies break it twice as fast.", "m15": { "desc": "A floating field tower on a Home pad: its bolt jumps to a second enemy nearby. Hits ground and air, never bases or walls. Heavies break it twice as fast." } },
     "warp_barracks": { "name": "Shuttle Pad", "desc": "A camp that sends a very weak Space Cadet every 10 s, one at a time. Levies always march and pay no bounty. The camp stops in Siege.", "m15": { "desc": "A camp on a pad that sends a Ride-Along, a weak gunner who hitched a lift, every 12 s (one at a time). Levies always march and pay no bounty. The camp stops in Siege." } },
-    "void_mine": { "name": "Void Mine", "desc": "A mine on a Home pad, always visible. An enemy ground unit that reaches it sets off a void blast. Two charges; never hits air." },
+    "void_mine": { "name": "Welcome Mat", "desc": "A mine on a Home pad, always visible. An enemy ground unit that reaches it sets off a void blast. Two charges; never hits air." },
     "star_recruit": { "name": "Space Cadet", "desc": "A very weak levy sent by the Shuttle Pad. It always marches." },
     "ride_along": { "name": "Ride-Along", "desc": "A weak gunner who hitched a lift on the Shuttle Pad. It always marches." },
     "gold_sluice": { "name": "Gold Sluice", "desc": "A log sluice where a panner washes river gravel for nuggets. Mint: pays 25 gold every 10 s, ten times, then closes. Breaking it pays the enemy 75 gold." },
@@ -1003,21 +1003,21 @@
     "bank_vault": { "name": "Bank Vault", "desc": "A round steel door swings open on every payday. Mint: pays 25 gold every 10 s, ten times, then closes. Breaking it pays the enemy 75 gold." },
     "gold_printer": { "name": "Gold Printer", "desc": "A pod prints coins one layer at a time. Mint: pays 25 gold every 10 s, ten times, then closes. Breaking it pays the enemy 75 gold." },
     "ore_crane": { "name": "Ore Crane", "desc": "A crane rig drills glittering ore out of a captured comet. Mint: pays 25 gold every 10 s, ten times, then closes. Breaking it pays the enemy 75 gold." },
-    "crystal_guard": { "name": "Crystal Guard", "desc": "Guard infantry with a living crystal body: takes 25% less damage from attacks with range 100 or more (not powers). Blunt: deals less damage to armored targets." },
+    "crystal_guard": { "name": "Rock Candy", "desc": "Guard infantry with a living crystal body: takes 25% less damage from attacks with range 100 or more (not powers). Blunt: deals less damage to armored targets." },
     "void_skimmer": { "name": "Board Bandit", "desc": "Raider on a hover board: the fastest Cosmic troop, first to every fight, with a hard board-flip kick. Anything that blocks it wins." },
     "moonlings": { "name": "Moonlings", "desc": "Squad ×3: one card trains three little moon aliens who hop and spit glowing pellets. Each is weak alone; splash and sweeps hit them all. Hits ground and air." },
     "nova_thrower": { "name": "Sunball Thrower", "desc": "Lobs a small nova orb that bursts where it lands, hurting a small group. Good against clumps. Cannot hit air." },
-    "asteroid_golem": { "name": "Asteroid Golem", "desc": "Armored rock heavy with a boulder fist: its uppercut hits 2 enemies at once." },
-    "star_mortar": { "name": "Star Mortar", "desc": "Long range: lobs a tiny star high over the battle from far behind the front, splashing a small area where the target stood. Cannot hit units closer than 90, or air. Half damage to bases." },
+    "asteroid_golem": { "name": "Moon Rock", "desc": "Armored rock heavy with a boulder fist: its uppercut hits 2 enemies at once." },
+    "star_mortar": { "name": "Night Light", "desc": "Long range: lobs a tiny star high over the battle from far behind the front, splashing a small area where the target stood. Cannot hit units closer than 90, or air. Half damage to bases." },
     "antimatter_rifler": { "name": "Tank Popper", "desc": "Ranged anti-heavy: an antimatter cannon deals triple damage to armored and mech targets and goes for them first, but less to light units. Cannot hit air. Brace: immune to knockback and charge bonuses." },
-    "bio_weaver": { "name": "Tendril Nurse", "desc": "Support. Heals the two most hurt allies nearby with living tendrils and flicks a tendril at enemies. Stays behind the front line." },
+    "bio_weaver": { "name": "Tendril Nurse", "desc": "Support. Heals the two most hurt allies nearby by knitting their wounds shut with living tendrils, and flicks a spare one at enemies. Stays behind the front line." },
     "void_whisperer": { "name": "Hush Monk", "desc": "Support. Dread: enemy ground units within a short radius move 20% slower. Whispers a void ripple at enemies. Stays behind the front line." },
     "star_fighter": { "name": "Strafer", "desc": "Air gunship: a small starfighter that strafes with twin lasers at ground and air. Only attacks that hit air can hit it." },
-    "swarm_matron": { "name": "Swarm Matron", "desc": "Summoner: hatches a Swarmling every 7 s at no gold cost (up to 3 at a time) and spits globs at ground and air. Swarmlings use no population, pay no bounty and always march." },
+    "swarm_matron": { "name": "Bug Nanny", "desc": "Summoner: hatches a Nipper every 7 s at no gold cost (up to 3 at a time) and spits globs at ground and air. Nippers use no population, pay no bounty and always march." },
     "gravity_sage": { "name": "Sky Hermit", "desc": "Caster: flings gravity orbs at ground and air. Collapse: every 14 s, enemies close around it are stunned for 1 s (Legendaries half as long). Stays behind the front line." },
     "star_leviathan": { "name": "Moon Whale", "desc": "Legendary void beast that swims just above the ground: its song hits the target and up to 4 enemies close behind it, while two Moonlings on its back spit at ground and air. When it falls the Moonlings hop off." },
-    "swarmling": { "name": "Swarmling", "desc": "A fast little void bug hatched by a Swarm Matron. It always marches." },
-    "shard_spitter": { "name": "Shard Spitter", "desc": "Turret: a crystal cluster cracks open and spits 3 shards, each piercing a second enemy close behind. Good against swarms. Hits ground and air." },
+    "swarmling": { "name": "Nipper", "desc": "A fast little void bug hatched by a Bug Nanny. It always marches." },
+    "shard_spitter": { "name": "Geode", "desc": "Turret: a crystal cluster cracks open and spits 3 shards, each piercing a second enemy close behind. Good against swarms. Hits ground and air." },
     "event_horizon": { "name": "Plughole", "desc": "Turret: a dark ring at your gate pulses inward, hurting up to 4 ground enemies near the gate each second and slowing them." },
     "meteor_drizzle": { "name": "Meteor Drizzle", "desc": "Whole lane, no aim: a small meteor falls on each of up to 8 enemies nearest your gate, wherever they are, ground and air. Light damage." },
     "pulsar_pulse": { "name": "Lighthouse Sweep", "desc": "A pulsar beam sweeps your half once: up to 6 enemies in the zone, ground and air, take a blast and are stunned for 2 s (Legendaries half as long)." },
@@ -1037,11 +1037,11 @@
     "desert_raider": { "name": "Desert Raider", "look": "A sand-coloured kit, goggles on the helmet and a scarf" },
     "tin_tankette": { "name": "Tin Tankette", "look": "A painted wind-up tin toy with a big key on the back" },
     "origami_fortress": { "name": "Origami Fortress", "look": "Folded paper wings and fuselage with crisp creases" },
-    "space_cadet": { "name": "Space Cadet", "look": "A 1950s ray gun and a fishbowl helmet" },
+    "space_cadet": { "name": "Fishbowl Long Shot", "look": "A 1950s ray gun and a fishbowl helmet" },
     "chrome_rail": { "name": "Chrome Rail", "look": "Mirror-polished chrome armor and rail cannon" },
     "grandfather_clock": { "name": "Grandfather Clock", "look": "A wooden clock case body with a swinging pendulum" },
     "starlight_legionnaire": { "name": "Night Shift Deckhand", "look": "Armor patterned with constellations" },
-    "shadow_stalker": { "name": "Shadow Stalker", "look": "A see-through shadow body with a glowing outline" },
+    "shadow_stalker": { "name": "Unseen Queue Jumper", "look": "A see-through shadow body with a glowing outline" },
     "classic_saucer": { "name": "Classic Saucer", "look": "A 1950s flying saucer with a whip antenna" },
     "pumpkin_head": { "name": "Pumpkin Head", "look": "Carved gourd helmet" },
     "woolly_tuskback": { "name": "Woolly Tuskback", "look": "Shaggy coat, frosty breath puffs" },
@@ -1052,12 +1052,12 @@
     "ghost_corsair": { "name": "Ghost Corsair", "look": "Translucent body with a pale glow" },
     "arctic_rifleman": { "name": "Arctic Rifleman", "look": "Winter whites" },
     "shark_mouth": { "name": "Shark Mouth", "look": "Painted nose art" },
-    "synthwave": { "name": "Synthwave", "look": "Neon grid visor" },
+    "synthwave": { "name": "Arcade Knight", "look": "Neon grid visor" },
     "kaiju_walker": { "name": "Kaiju Walker", "look": "Dinosaur-head plating" },
-    "crystal_spire": { "name": "Crystal Spire", "look": "Faceted glass, prism glints" },
+    "crystal_spire": { "name": "Cut-Glass Tower", "look": "Faceted glass, prism glints" },
     "snowball_pebbler": { "name": "Snowball Pebbler", "look": "Knit cap, snowballs instead of rocks" },
     "fossil_sabertooth": { "name": "Fossil Sabertooth", "look": "Fossil bone look, amber eyes" },
-    "aurora_elk": { "name": "Aurora Elk", "look": "Aurora antlers and a star-speckled pelt" },
+    "aurora_elk": { "name": "Star Pelt Elk", "look": "Aurora antlers and a star-speckled pelt" },
     "marble_hoplite": { "name": "Marble Hoplite", "look": "A living marble statue with a thin gold trim" },
     "sun_chariot": { "name": "Sun Chariot", "look": "Sunburst wheels and white horses" },
     "obsidian_colossus": { "name": "Obsidian Colossus", "look": "Black volcanic glass with glowing cracks" }
@@ -1142,7 +1142,7 @@
     "win": { "name": "Sundial Capsule" },
     "daily": { "name": "Supply Capsule" },
     "road": { "name": "Trophy Road Capsule" },
-    "meter": { "name": "Clay Meter Capsule" },
+    "meter": { "name": "Clay Capsule" },
     "age": { "name": "Age Capsule" },
     "codex": { "name": "Codex Capsule" },
     "conquest": { "name": "Conquest Capsule" },
@@ -1151,82 +1151,82 @@
   },
   "arena": {
     "tar_pits": { "name": "Tar Pits" },
-    "frostfang": { "name": "Frostfang Pass" },
+    "frostfang": { "name": "Mammoth Pass" },
     "kingsmoat": { "name": "Kingsmoat" },
     "powder_bay": { "name": "Powder Bay" },
     "iron_front": { "name": "Iron Front" },
-    "neon_harbor": { "name": "Neon Harbor" },
-    "orbital_ring": { "name": "Orbital Ring" },
-    "chrono_rift": { "name": "Chrono Rift" }
+    "neon_harbor": { "name": "Glass Docks" },
+    "orbital_ring": { "name": "Ring Road" },
+    "chrono_rift": { "name": "Closing Time" }
   },
   "general": {
     "grogg": {
       "name": "Old Grogg",
-      "personality": "Tutorial trainer",
+      "personality": "Teaches with a club",
       "signature": "Sends Training Dummies and never evolves.",
       "line": "Grogg ready. Grogg nap first.",
       "disclosure": "Training match: Grogg's base starts at 90%."
     },
     "pip": {
       "name": "Pip Quickstep",
-      "personality": "Balanced beginner",
+      "personality": "Still learning, like you",
       "signature": "Opens with Ranged, then Infantry, then leans on Heavies.",
-      "line": "Ready when you are!"
+      "line": "I've been practising on rocks."
     },
     "kettle": {
       "name": "Captain Kettle",
-      "personality": "Rusher",
+      "personality": "Charges before the tea cools",
       "signature": "Infantry spam and an all-in push before each evolve.",
       "line": "Tea's getting cold. Charge!"
     },
     "moss": {
       "name": "Mama Moss",
-      "personality": "Turtle",
+      "personality": "Never leaves her garden",
       "signature": "Early turrets, holds the line, pushes in Overdrive.",
       "line": "Nobody gets past my garden."
     },
     "ledger": {
       "name": "Baroness Ledger",
-      "personality": "Greedy evolver",
+      "personality": "Counts every coin",
       "signature": "Economy research first and evolves first. Weak before 1:00.",
       "line": "Money first. Manners later."
     },
     "boomsworth": {
       "name": "Sgt. Boomsworth",
-      "personality": "Artillery",
+      "personality": "Brings the big guns",
       "signature": "Trebuchet, Scorpion, Bronze Cannon, Boiler Mortar, Howitzer, Shard Launcher and Grenadier.",
       "line": "Stand still, please."
     },
     "twins": {
       "name": "Ada & Ivo",
-      "personality": "Balanced counters",
+      "personality": "Finish each other's counters",
       "signature": "The Twins: two portraits, one AI General.",
       "line": "Two heads, one plan."
     },
     "rook": {
       "name": "Rook",
-      "personality": "Counter-picker",
+      "personality": "Answers whatever you bring",
       "signature": "Weighs counters extra and switches within seconds.",
-      "line": "I see what you brought."
+      "line": "Show me your hand. Thank you."
     },
     "tempest": {
       "name": "Madame Tempest",
-      "personality": "Power timing",
+      "personality": "Saves her powers for the moment",
       "signature": "Saves Age Powers for evolves and clumps.",
-      "line": "Wait for it..."
+      "line": "Hold on. Almost. Now."
     },
     "warden": {
       "name": "The Warden",
-      "personality": "All-round boss",
+      "personality": "Has ended every age so far",
       "signature": "Final boss of Arena 8 and Conquest.",
-      "line": "Every age ends. Yours ends here.",
+      "line": "I've closed older ages than yours.",
       "disclosure": "Brings all eight Legendaries at level 9."
     },
     "echo": {
       "name": "Echo of You",
-      "personality": "Mirror",
+      "personality": "Plays your plan back at you",
       "signature": "Plays your own active War Plan.",
-      "line": "Let's see how you like it."
+      "line": "Oh, I like your plan. I'll take it."
     }
   },
   "quest": {
@@ -1235,17 +1235,17 @@
     "train_30": { "name": "Train {n} units" },
     "evolve_6": { "name": "Evolve {n} times" },
     "fast_final_age": { "name": "Reach the final age by 3:00 (Short), 6:45 (Medium) or 11:30 (Long)" },
-    "turret_kills_20": { "name": "Kill {n} units with turrets" },
+    "turret_kills_20": { "name": "Defeat {n} units with turrets" },
     "win_no_treasury": { "name": "Win without Economy research" },
-    "power_hits_5": { "name": "Hit 5+ enemies with one Age Power (a bombard, sweep, charge, front barrage, snare, pull or stun)" },
+    "power_hits_5": { "name": "Hit 5 enemies with one Age Power" },
     "base_damage_15000": { "name": "Deal {n} damage to enemy bases" },
-    "aa_heavy_kills_5": { "name": "Kill {n} Heavies with Anti-heavy units" },
+    "aa_heavy_kills_5": { "name": "Defeat {n} Heavies with Anti-heavy units" },
     "win_with_legendary": { "name": "Win with a Legendary in your War Plan" },
     "fast_base_kill": { "name": "Destroy a base before 7:30" },
     "win_after_last_stand": { "name": "Win after using Last Stand" },
     "upgrade_2": { "name": "Upgrade {n} cards" },
     "daily_challenge_win": { "name": "Win a Daily Challenge" },
-    "war_chest": { "name": "War Chest: win {n} counting battles" }
+    "war_chest": { "name": "War Chest: win {n} battles that count" }
   },
   "modifier": {
     "gold_rush": { "name": "Gold Rush", "desc": "Passive gold ×1.5 for both sides." },
@@ -1257,13 +1257,13 @@
   },
   "banner": {
     "tar_pit": { "name": "Tar Pit" },
-    "frostfang": { "name": "Frostfang" },
+    "frostfang": { "name": "Mammoth Tusk" },
     "moat": { "name": "Moat" },
     "harbor": { "name": "Harbor" },
     "barbed": { "name": "Barbed" },
-    "neon": { "name": "Neon" },
-    "starfield": { "name": "Starfield" },
-    "rift": { "name": "Rift" }
+    "neon": { "name": "Dock Light" },
+    "starfield": { "name": "Lap Marker" },
+    "rift": { "name": "Last Orders" }
   },
   "frame": {
     "bark": { "name": "Bark Frame" },
@@ -1309,12 +1309,12 @@
     "world_ambassador": { "name": "World Ambassador", "unlock": "Own all 195 national flags in the Flag Atlas" }
   },
   "feat": {
-    "caveman_diplomacy": { "name": "Caveman Diplomacy", "riddle": "Old bones, new tricks.", "hint": "A Stone Age unit kills a Future Age unit." },
-    "arrows_into_tomorrow": { "name": "Arrows into Tomorrow", "riddle": "The sky of the past rains on the future.", "hint": "One Arrow Storm kills 3 or more Modern or Future units." },
+    "caveman_diplomacy": { "name": "Caveman Diplomacy", "riddle": "Old bones, new tricks.", "hint": "A Stone Age unit defeats a Future Age unit." },
+    "arrows_into_tomorrow": { "name": "Arrows into Tomorrow", "riddle": "The sky of the past rains on the future.", "hint": "One Arrow Storm defeats 3 or more Modern or Future units." },
     "stubborn": { "name": "Stubborn", "riddle": "Some never leave the castle.", "hint": "Win a Medium or Long War (or Last Base Standing) without evolving past Medieval." },
     "no_walls": { "name": "No Walls", "riddle": "Who needs towers?", "hint": "Win a Long War (or Last Base Standing) without building a turret." },
     "photo_finish": { "name": "Photo Finish", "riddle": "By a hair.", "hint": "Win at the Final Bell by 2% base HP or less." },
-    "horn_of_legends": { "name": "Horn of Legends", "riddle": "One last blast.", "hint": "One Last Stand volley kills 8 or more units." },
+    "horn_of_legends": { "name": "Horn of Legends", "riddle": "One last blast.", "hint": "One Last Stand volley defeats 8 or more units." },
     "lightspeed": { "name": "Lightspeed", "riddle": "Clubs to lasers, fast.", "hint": "Reach the Future Age before 9:00 in a Long War or Last Base Standing." },
     "underdog": { "name": "Underdog", "riddle": "Two ages behind, still standing.", "hint": "Win after your opponent was two ages ahead of you." },
     "humble_beginnings": { "name": "Humble Beginnings", "riddle": "Commons can conquer.", "hint": "Win a Long War (or Last Base Standing) with only Common cards and starter powers in your plan." },
