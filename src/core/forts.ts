@@ -49,7 +49,14 @@ export interface FortSpec {
   /** X0 camp variants (compile only): the levy is built from this group's Common at these HP and damage bp. */
   levyFrom?: { group: 'ranged' | 'heavy'; hpBp: number; damageBp: number };
   /** A camp's levy: its card id (the hidden unit this module builds from the age's Infantry Common). */
-  camp?: { levy: CardId; everyMs: number; firstMs: number; maxAlive: number };
+  camp?: {
+    levy: CardId;
+    everyMs: number;
+    firstMs: number;
+    maxAlive: number;
+    /** The levy's name and description key stem (`<stem>.name`, `<stem>.desc`); default `card.<levy>`. */
+    levyStem?: string;
+  };
   trap?: {
     charges: number;
     triggerLu: number;
@@ -124,8 +131,8 @@ function towerVariant(a: AttackDef, m: NonNullable<FortSpec['towerMods']>): Atta
 }
 
 /** X0 camp variants: a levy built from another group's Common (HP and damage at their own bp). */
-function levyFromUnit(id: CardId, src: UnitDef, inf: UnitDef, hpBp: number, damageBp: number, f: FortEconomyRules): UnitDef {
-  const base = levyUnit(id, src, { ...f, levyHpBp: hpBp, levyDamageBp: damageBp });
+function levyFromUnit(id: CardId, src: UnitDef, inf: UnitDef, hpBp: number, damageBp: number, f: FortEconomyRules, key?: string): UnitDef {
+  const base = levyUnit(id, src, { ...f, levyHpBp: hpBp, levyDamageBp: damageBp }, key);
   // A levy is an Infantry-group summon whatever it was cloned from (the camp rule reads the group), and
   // its AI value follows the Infantry Common's cost.
   return { ...base, group: 'infantry', role: 'infantry', pop: inf.pop, trainMs: inf.trainMs, aiValue: scale(inf.cost, f.levyAiValueBp) };
@@ -149,7 +156,7 @@ function towerAttack(r: AttackDef, bp: number): AttackDef {
 }
 
 /** A levy from the age's Infantry Common (A16.14.3): HP and damage × 40% (truncated, min 1), no abilities, cost 0. */
-function levyUnit(id: CardId, inf: UnitDef, f: FortEconomyRules): UnitDef {
+function levyUnit(id: CardId, inf: UnitDef, f: FortEconomyRules, key: string = `card.${id}`): UnitDef {
   // A levy is never a starter or a squad, whatever the card it was cloned from (X0).
   const { starter: _starter, squad: _squad, ...base } = inf;
   return {
@@ -164,8 +171,8 @@ function levyUnit(id: CardId, inf: UnitDef, f: FortEconomyRules): UnitDef {
     }),
     abilities: [],
     visualId: `unit.${id}`,
-    nameKey: `card.${id}.name`,
-    descKey: `card.${id}.desc`,
+    nameKey: `${key}.name`,
+    descKey: `${key}.desc`,
     strongVs: [],
     weakVs: [],
     hidden: true,
@@ -266,7 +273,7 @@ export function compileForts(specs: readonly FortSpec[], units: readonly UnitDef
     }
     if (s.camp && !levies.some((l) => l.id === s.camp?.levy)) {
       const from = s.levyFrom ? commonOf(units, s.age, s.levyFrom.group) : undefined;
-      levies.push(from && s.levyFrom ? levyFromUnit(s.camp.levy, from, inf, s.levyFrom.hpBp, s.levyFrom.damageBp, f) : levyUnit(s.camp.levy, inf, f));
+      levies.push(from && s.levyFrom ? levyFromUnit(s.camp.levy, from, inf, s.levyFrom.hpBp, s.levyFrom.damageBp, f, s.camp.levyStem) : levyUnit(s.camp.levy, inf, f, s.camp.levyStem));
     }
   }
   return { forts, twins, levies };

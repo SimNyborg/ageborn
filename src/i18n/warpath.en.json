@@ -130,6 +130,10 @@
       "future": "Future",
       "cosmic": "Cosmic"
     },
+    "chapter": {
+      "future": "The City",
+      "cosmic": "The Moon"
+    },
     "role": {
       "intro": "Intro",
       "practice": "Practice",

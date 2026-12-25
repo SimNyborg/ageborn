@@ -88,8 +88,29 @@ export const MERGE15_FORT_VARIANTS: Readonly<Record<CardId, Partial<FortSpec>>> 
   warp_barracks: { levyFrom: { group: 'ranged', hpBp: 3500, damageBp: 3500 } },
 };
 
-/** The Shuttle Pad's camp timing with its gunner levy (the Slinger Camp's). */
-const SHUTTLE_PAD_CAMP = { everyMs: 12000, maxAlive: 1 } as const;
+/**
+ * The Shuttle Pad's camp timing with its gunner levy (the Slinger Camp's), and the levy's own name: "Space Cadet" is
+ * the Long Shot's skin too, so the merged levy is the Ride-Along (5.11).
+ */
+const SHUTTLE_PAD_CAMP = { everyMs: 12000, maxAlive: 1, levyStem: 'card.star_recruit.m15' } as const;
+
+/**
+ * The cards whose description changes with the merge (the four variants, 3.5): the merged build reads
+ * `card.<id>.m15.desc`. At the switch-on these texts replace the live ones under the plain keys.
+ */
+/** The merged Future's flavour and mechanic lines (5.11), until the switch-on moves them to the plain keys. */
+export const MERGE15_AGE_KEYS = { flavour: 'age.future.m15.flavour', mechanic: 'age.future.m15.mechanic' } as const;
+
+/** The War Path chapter names and the Album's crew headings (3.2, 5.4). */
+export const MERGE15_CHAPTER_KEYS: Readonly<Partial<Record<AgeId, string>>> = { future: 'warPath.chapter.future', cosmic: 'warPath.chapter.cosmic' };
+export const MERGE15_CREW_KEYS: Readonly<Record<keyof typeof MERGE15_CREWS, string>> = { city: 'ui.dex.crew.city', fleet: 'ui.dex.crew.fleet', moon: 'ui.dex.crew.moon' };
+
+export const MERGE15_DESC_KEYS: Readonly<Record<CardId, string>> = {
+  ion_turret: 'card.ion_turret.m15.desc',
+  starfall_battery: 'card.starfall_battery.m15.desc',
+  ion_spire: 'card.ion_spire.m15.desc',
+  warp_barracks: 'card.warp_barracks.m15.desc',
+};
 
 /** The merged age's roster shape (3.3): troops 16 / 12 / 8 / 4, turrets 6 / 4 / 2, powers 8 / 8, forts 3 / 3 / 3 / 3. */
 export const MERGE15_ROSTER_SHAPE: AgeRosterShape = {
@@ -175,7 +196,8 @@ function foldedTurrets(r: RawContent): TurretDef[] {
   return cosmicTable(r).turrets.map((t) => {
     const x = rescaleTurret(t);
     const v = MERGE15_TURRET_VARIANTS[t.id];
-    return v ? { ...x, attack: v(x.attack) } : x;
+    const descKey = MERGE15_DESC_KEYS[t.id];
+    return v ? { ...x, attack: v(x.attack), ...(descKey ? { descKey } : {}) } : x;
   });
 }
 
@@ -184,7 +206,8 @@ function foldedForts(r: RawContent): FortSpec[] {
     const x = rescaleFort(f);
     const v = MERGE15_FORT_VARIANTS[f.id];
     if (!v) return x;
-    const out: FortSpec = { ...x, ...cloneData(v) };
+    const descKey = MERGE15_DESC_KEYS[f.id];
+    const out: FortSpec = { ...x, ...cloneData(v), ...(descKey ? { descKey } : {}) };
     if (f.id === 'warp_barracks' && out.camp) out.camp = { ...out.camp, ...SHUTTLE_PAD_CAMP };
     return out;
   });

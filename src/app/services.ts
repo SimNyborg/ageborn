@@ -22,7 +22,7 @@ import type { GpuHooks } from '@/visuals/gpuUpload';
 import { createPlatform } from '@/platform';
 import { EventLog, type KeyValueStore } from './eventLog';
 import { createFallbackBot } from './fallbackBot';
-import { previewStorage } from './sigSwitch';
+import { isPreview, previewStorage, type Preview } from './sigSwitch';
 
 export interface ServiceChoice {
   content: 'real' | 'fake';
@@ -227,6 +227,8 @@ export interface BuildServicesOptions {
    * the real content, meta and save; a fake content (`?sim=fake`) stays fake.
    */
   signatures?: number;
+  /** Item 15's merge preview (`?dev=1&merge=1`, `sigSwitch.ts`): the Future and Cosmic merged, with a save of its own. */
+  merge15?: boolean;
 }
 
 /**
@@ -246,7 +248,8 @@ export async function buildServices(o: BuildServicesOptions = {}): Promise<Servi
   // The preview is dev only (PLAN section 6): a production build never loads `sigPreview.ts`, so `contentFor` and
   // the drops' data (their overlay and counter matrix) stay out of the bundle.
   const drop = import.meta.env.DEV && want.content === 'real' ? (o.signatures ?? 0) : 0;
-  const loaders = import.meta.env.DEV && drop > 0 ? (await import('./sigPreview')).previewLoaders(drop, warn, LOADERS) : LOADERS;
+  const preview: Preview = { drop, merge15: import.meta.env.DEV && want.content === 'real' && o.merge15 === true };
+  const loaders = import.meta.env.DEV && isPreview(preview) ? (await import('./sigPreview')).previewLoaders(preview, warn, LOADERS) : LOADERS;
   const [content, sim, createBot, createArt, audio, saveStore, meta] = await Promise.all([
     load('content', loaders.content, want.content, built, warn),
     load('sim', loaders.sim, want.sim, built, warn),
@@ -274,6 +277,6 @@ export async function buildServices(o: BuildServicesOptions = {}): Promise<Servi
     clock,
     platform: createPlatform(o.platformName ?? 'none'),
     i18n: o.i18n ?? appI18n,
-    eventLog: new EventLog({ clock, store: o.storage ? previewStorage(o.storage, drop) : null }),
+    eventLog: new EventLog({ clock, store: o.storage ? previewStorage(o.storage, preview) : null }),
   };
 }

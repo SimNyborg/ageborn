@@ -89,4 +89,26 @@ smoke runs.
   ×0.74 may be too much for a Legendary; it is a candidate for `MERGE15_TUNING`. Others within noise.
   `sim-cli match --merge15` on short, full and w1.future: the Future's own rows give today's hashes, as they should.
 
+## Push 4 (the `?dev=1&merge=1` preview, strings)
+
+- **Preview:** `?dev=1&merge=1` (alone or with `sig=<drop>`) boots the whole app on the merged content with a save of
+  its own (`ageborn.m15/`, or `ageborn.sig<n>-m15/`), seeded once from the player's; the live game's save is never
+  touched (tested). Since today's save schema still requires a Cosmic loadout, the preview's store writes an empty
+  one where a preset lacks it (`merge15SaveShim`, preview only); the real migration is v19 at the switch-on. Without
+  the shim the preview showed "Your progress couldn't be saved"; with it, it saves. Production builds ignore the flag.
+- The screens gallery takes `&merge=1` too, with a new "Army tab: Future" variant
+  (`?dev=1&merge=1#screens/army-future/maxed/844x390`).
+- **Strings** (English, copy guide; Danish comes with v1.1): the merged Future's flavour ("The future we were
+  promised: dome cities, jetpacks and a base on the Moon.") and mechanic line (both halves); the War Path chapter
+  names "The City" and "The Moon"; the Album's crew headings (City, Fleet, Moon); the "Your Cosmic deck" card (title,
+  body, Use, Keep mine); new descriptions for the four variants (Ray Gun marks, Shard Launcher volley, Bolt Buoy
+  chain, Shuttle Pad gunner). The Shuttle Pad's levy is renamed **Ride-Along** (a weak gunner who hitched a lift),
+  because "Space Cadet" is also the Long Shot's skin. The merged build reads these through `card.<id>.m15.*` and
+  `age.future.m15.*` keys (the schema allows them only in a build without the Cosmic); at the switch-on they replace
+  the live texts under the plain keys. A camp spec may now name its levy's key stem (`camp.levyStem`, core, additive).
+- New test: no two shown cards of one age share a name or a description, live and merged (passes on both).
+- Screenshots of the merged preview (`docs/reports/img/merge15/`): the Army's Future tab with the ex-Cosmic cards in
+  their Cosmic art (`army-future-844.webp`, `army-future-1280.webp`) and the one Future region of 20 levels
+  (`warpath-844.webp`, `warpath-1280.webp`).
+
 **Last commit:** see `git log origin/merge15`.

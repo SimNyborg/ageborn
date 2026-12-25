@@ -6,12 +6,17 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { UnitDef } from '@/contracts/content';
-import { contentFor } from '../drops';
+import { i18n } from '@/i18n';
+import { ageFlavourKeyFor, ageMechanicKeyFor, contentFor } from '../drops';
 import { baseMetaTables, content, metaTables } from '../index';
 import { raw } from '../raw';
 import {
   applyMerge15,
+  MERGE15_AGE_KEYS,
   MERGE15_AGES,
+  MERGE15_CHAPTER_KEYS,
+  MERGE15_CREW_KEYS,
+  MERGE15_DESC_KEYS,
   MERGE15_CREWS,
   MERGE15_GENERAL_PLANS,
   MERGE15_LIVE,
@@ -319,5 +324,48 @@ describe('mergedFutureRows (the interface with drop 3)', () => {
     const fut = applyMerge15(t.raw, t.meta).raw.ages.find((a) => a.age === 'future')?.units ?? [];
     expect(Object.fromEntries(fut.map((u) => [u.id, cloneData(u)]))).toEqual(cloneData(mergedFutureRows));
     expect(Object.isFrozen(mergedFutureRows)).toBe(true);
+  });
+});
+
+describe('merge15 strings (5.11)', () => {
+  const merged = contentFor({ signatures: 0, merge15: true });
+  const shown = (c: typeof content) => [...Object.values(c.units).filter((u) => !u.hidden), ...Object.values(c.turrets), ...Object.values(c.forts), ...Object.values(c.powers)];
+
+  it('every string key of the merged build exists, the merge’s own keys included', () => {
+    const keys = [
+      ...[...Object.values(merged.units), ...Object.values(merged.turrets), ...Object.values(merged.forts), ...Object.values(merged.powers)].flatMap((d) => [d.nameKey, d.descKey]),
+      ...Object.values(MERGE15_DESC_KEYS),
+      ...Object.values(MERGE15_AGE_KEYS),
+      ...Object.values(MERGE15_CHAPTER_KEYS),
+      ...Object.values(MERGE15_CREW_KEYS),
+      'ui.army.cosmicDeck.title', 'ui.army.cosmicDeck.body', 'ui.army.cosmicDeck.use', 'ui.army.cosmicDeck.keep',
+    ];
+    for (const k of keys) expect(i18n.has(k), k).toBe(true);
+  });
+
+  it('the variants point at their new text; the levy is renamed; live keeps every key', () => {
+    expect(merged.turrets.ion_turret?.descKey).toBe('card.ion_turret.m15.desc');
+    expect(merged.forts.warp_barracks?.descKey).toBe('card.warp_barracks.m15.desc');
+    expect(merged.units.star_recruit?.nameKey).toBe('card.star_recruit.m15.name');
+    expect(i18n.t('card.star_recruit.m15.name')).toBe('Ride-Along');
+    expect(content.units.star_recruit?.nameKey).toBe('card.star_recruit.name');
+    expect(content.turrets.ion_turret?.descKey).toBe('card.ion_turret.desc');
+    expect(ageFlavourKeyFor('future', 0, true)).toBe('age.future.m15.flavour');
+    expect(ageFlavourKeyFor('future', 0)).toBe('age.future.flavour');
+    expect(ageMechanicKeyFor('future', true)).toBe('age.future.m15.mechanic');
+    expect(ageMechanicKeyFor('future')).toBe('age.future.mechanic');
+  });
+
+  it('no two shown cards of one age share a name or a description (live and merged)', () => {
+    for (const c of [content, merged]) {
+      const seen = new Map<string, string>();
+      for (const d of shown(c)) {
+        for (const text of [`name:${i18n.t(d.nameKey)}`, `desc:${i18n.t(d.descKey)}`]) {
+          const k = `${d.age}|${text}`;
+          expect(seen.get(k), `${d.id} and ${seen.get(k)} share ${text}`).toBeUndefined();
+          seen.set(k, d.id);
+        }
+      }
+    }
   });
 });

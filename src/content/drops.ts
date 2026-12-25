@@ -21,7 +21,7 @@ import { raw } from './raw';
 import { LIVE_SIGNATURE_DROP, applyOverlays, overlaysUpTo, type SignatureOverlay } from './raw/signatures';
 import { drop1 } from './raw/signatures/drop1';
 import { drop2 } from './raw/signatures/drop2';
-import { applyMerge15, MERGE15_LIVE } from './raw/merge15';
+import { applyMerge15, MERGE15_AGE_KEYS, MERGE15_INTO, MERGE15_LIVE } from './raw/merge15';
 import { formationNameKey, formationRuleKey, formationsIn, kwNameKey, kwRuleKey } from './raw/signatures/keys';
 import type { RawContent } from './raw/types';
 import { skinList } from './skins';
@@ -135,10 +135,17 @@ export function contentFor(opts: ContentBuild): Content {
  * The flavour line key of an age in a signature drop: the drop's lore line where it has one (the Bronze line with
  * the first legions, A18.17.6), else `ageFlavourKey`.
  */
-export function ageFlavourKeyFor(id: AgeId, signatures: number): string {
+export function ageFlavourKeyFor(id: AgeId, signatures: number, merge15 = false): string {
   let key = ageFlavourKey(id);
   for (const o of dropOverlays(signatures)) key = o.ageFlavourKeys?.[id] ?? key;
+  // Item 15: the merged Future's line (3.1), until the switch-on moves it to the plain key
+  if (merge15 && id === MERGE15_INTO) key = MERGE15_AGE_KEYS.flavour;
   return key;
+}
+
+/** The mechanic line key of an age (item 15: the merged Future names both halves, 5.11). */
+export function ageMechanicKeyFor(id: AgeId, merge15 = false): string {
+  return merge15 && id === MERGE15_INTO ? MERGE15_AGE_KEYS.mechanic : `age.${id}.mechanic`;
 }
 
 /**

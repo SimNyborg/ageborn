@@ -9,6 +9,7 @@
  * - `?dev=1&game=1`: boots the game without the autopilot, with `window.__agebornDev`.
  * - `?dev=1&sig=1`: boots the game on signatures drop 1, with a save of its own (`sigSwitch.ts`); with a dev page
  *   hash (`?dev=1&sig=1#sandbox`) the dev page opens instead.
+ * - `?dev=1&merge=1` (with or without `sig=<drop>`): the same for item 15's Future and Cosmic merge.
  * - `?quick=short|standard|full`: the Quick Battle dev route (C3 Checkpoint A).
  * - `?svc=fake`, `?sim=fake`, `?art=placeholder` ...: service overrides (services.ts, B5).
  */
@@ -24,7 +25,7 @@ import { silenceable } from './live/silence';
 import { createNarration } from './narration';
 import { createPixiHost, releaseGpuOnPageHide } from './pixiHost';
 import { documentVisibility, type SessionView } from './session';
-import { previewStorage, signatureDropFromUrl } from './sigSwitch';
+import { isPreview, previewFromUrl, previewStorage, type PreviewLike } from './sigSwitch';
 import { AppRoot } from './ui/AppRoot';
 import type { AppUi } from './ui/context';
 
@@ -43,7 +44,7 @@ function safeStorage(): KeyValueStore | null {
   }
 }
 
-function previewKv(s: KeyValueStore | null, drop: number): KeyValueStore | null {
+function previewKv(s: KeyValueStore | null, drop: PreviewLike): KeyValueStore | null {
   return s ? previewStorage(s, drop) : null;
 }
 
@@ -179,7 +180,7 @@ async function start(root: HTMLElement): Promise<void> {
     scheduler: pixi.scheduler,
     pixi: pixi.app,
     // a signatures preview (`?dev=1&sig=1`) keeps its capsule show records apart (`sigSwitch.ts`)
-    storage: previewKv(safeStorage(), signatureDropFromUrl(search)),
+    storage: previewKv(safeStorage(), previewFromUrl(search)),
     portrait: (card, foil, size, plate, skin) => {
       // The provider takes the optional `plate` flag (docs/requests/wp4-portrait-plate-contract.md) and, for the HUD's
       // training card, `skinStill`: a skin's rendered still where it has one, else the card's own portrait (queue item 46).
@@ -305,7 +306,7 @@ if (!root) throw new Error('#app element missing');
 const devGame =
   bootFlags(window.location.search).autopilot ||
   new URLSearchParams(window.location.search).get('game') === '1' ||
-  (signatureDropFromUrl(window.location.search) > 0 && window.location.hash.replace(/^#/, '') === '');
+  (isPreview(previewFromUrl(window.location.search)) && window.location.hash.replace(/^#/, '') === '');
 if (isDevMode() && !devGame) {
   void stylesReady().then(() => {
     render(<DevRouter />, root);

@@ -17,7 +17,7 @@ import { bootRoute } from './onboarding';
 import type { PixiHost } from './pixiHost';
 import { buildServices, choiceFromUrl, type Services } from './services';
 import { settleAbandoned } from './abandon';
-import { signatureDropFromUrl } from './sigSwitch';
+import { merge15FromUrl, signatureDropFromUrl } from './sigSwitch';
 import { levelMarksUi } from '@/ui/screens/cardDetail/levelMarks';
 import { levelMarksEnabled } from '@/visuals/levelMarks/switch';
 
@@ -105,7 +105,7 @@ export async function boot(o: BootOptions): Promise<Booted> {
   const steps: BootStep[] = [];
   const services =
     o.services ??
-    (await buildServices({ choice: choiceFromUrl(o.search), storage: o.storage ?? null, signatures: signatureDropFromUrl(o.search), ...(o.warn ? { warn: o.warn } : {}) }));
+    (await buildServices({ choice: choiceFromUrl(o.search), storage: o.storage ?? null, signatures: signatureDropFromUrl(o.search), merge15: merge15FromUrl(o.search), ...(o.warn ? { warn: o.warn } : {}) }));
 
   // 1. Load the save; a first launch gets a new one when meta is available (Phase 2).
   let save = await services.saveStore.load();

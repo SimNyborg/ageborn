@@ -1130,7 +1130,7 @@ function checkForts(issues: Issues, c: Content): void {
     const p = `forts.${x.id}`;
     issues.check(x.age in c.ages, p, `unknown age "${x.age}"`);
     issues.check(x.visualId === `fort.${x.id}`, p, 'visualId must be fort.<slug> (A16.14.8)');
-    issues.check(x.nameKey === `card.${x.id}.name` && x.descKey === `card.${x.id}.desc`, p, 'string keys must be card.<slug>.name/desc');
+    issues.check(x.nameKey === `card.${x.id}.name` && cardKey(c, x.id, x.descKey, 'desc'), p, 'string keys must be card.<slug>.name/desc');
     // X0 fort variants: granted by a side node or a star milestone, with a Road set tile (4,100-5,000).
     const variant = x.warPathSide !== undefined || x.warPathStars !== undefined;
     issues.check(
@@ -1239,8 +1239,8 @@ function checkCards(issues: Issues, c: Content): void {
       if (u.starter) issues.check(!u.hidden && (u.rarity === 'common' || (u.rarity === 'rare' && u.group === 'antiArmor')), p, 'starters are Commons and the Anti-heavy Rare (X0)');
     }
     // A18.17.9: a signature drop points a changed card's text at `card.<slug>.sig.desc`
-    const desc = u.descKey === `card.${u.id}.desc` || (u.signature !== undefined && u.descKey === `card.${u.id}.sig.desc`);
-    issues.check(u.nameKey === `card.${u.id}.name` && desc, p, 'string keys must be card.<slug>.name/desc (a signature card may use card.<slug>.sig.desc)');
+    const desc = cardKey(c, u.id, u.descKey, 'desc') || (u.signature !== undefined && u.descKey === `card.${u.id}.sig.desc`);
+    issues.check(cardKey(c, u.id, u.nameKey, 'name') && desc, p, 'string keys must be card.<slug>.name/desc (a signature card may use card.<slug>.sig.desc)');
     issues.check(new Set(u.tags).size === u.tags.length, p, 'duplicate tag');
     issues.check((u.rarity === 'legendary') === u.tags.includes('legendary'), p, 'the legendary tag marks exactly the Legendary cards');
     u.attacks.forEach((a, i) => checkAttack(issues, `${p}.attacks.${i}`, a, c));
@@ -1267,7 +1267,7 @@ function checkCards(issues: Issues, c: Content): void {
     issues.check(t.age in c.ages, p, `unknown age "${t.age}"`);
     issues.check(t.attack.range <= c.economy.turretRangeCap, p, 'turret range is capped (A2.8)');
     issues.check(t.visualId === `turret.${t.id}`, p, 'visualId must be turret.<slug> (A14.1)');
-    issues.check(t.nameKey === `card.${t.id}.name` && t.descKey === `card.${t.id}.desc`, p, 'string keys must be card.<slug>.name/desc');
+    issues.check(t.nameKey === `card.${t.id}.name` && cardKey(c, t.id, t.descKey, 'desc'), p, 'string keys must be card.<slug>.name/desc');
     checkAttack(issues, `${p}.attack`, t.attack, c);
   }
   for (const pw of Object.values(c.powers)) {
@@ -1445,6 +1445,15 @@ export function escalationEndMs(steps: readonly { atMs: number; crumbleBpPerSec:
     ms = until;
   }
   return null;
+}
+
+/**
+ * A card's string key: `card.<slug>.name` or `.desc`; in item 15's merged build (no Cosmic age) a card the merge changes
+ * may point at `card.<slug>.m15.<part>` (`MERGE15_DESC_KEYS`, the Shuttle Pad's levy), the text that replaces the live
+ * one at the switch-on.
+ */
+function cardKey(c: Content, id: string, key: string, part: 'name' | 'desc'): boolean {
+  return key === `card.${id}.${part}` || (!('cosmic' in c.ages) && key === `card.${id}.m15.${part}`);
 }
 
 /**
