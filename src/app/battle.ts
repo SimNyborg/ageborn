@@ -13,6 +13,7 @@ import { SIG_CAPTION, SignatureCaptions, type WaitingCaption } from '@/tutorial/
 import { createFallbackBot } from './fallbackBot';
 import type { MatchSetup } from './matchSetup';
 import type { Services } from './services';
+import { DefeatCauseTracker } from './defeatCause';
 import { HeavyGapDetector } from './heavyGap';
 import { isLiveMatch, LiveMatch, withoutEmotes } from './live/match';
 import { TrickleDetector } from './trickle';
@@ -45,6 +46,8 @@ export interface BattleHandle {
   readonly trickle: TrickleDetector;
   /** A9.2: the enemy fielded Heavies while the player's age had no Anti-heavy card (a loss tip names it). */
   readonly heavyGap: HeavyGapDetector;
+  /** Queue item 58 change 2: the facts behind a defeat's real cause (the Siege rope, their Last Stand). */
+  readonly cause: DefeatCauseTracker;
   /** An online match's live layer (queue item 34: tempo proposals, the opponent's talk), or null offline. */
   readonly live: LiveMatch | null;
   /**
@@ -174,6 +177,7 @@ export function createBattle(services: Services, setup: MatchSetup, o: BattleOpt
   const liveMatch = live ? new LiveMatch({ session, config: setup.config, muted: o.save?.settings.mutedEmotes === true }) : null;
   const trickle = new TrickleDetector(content, 0);
   const heavyGap = new HeavyGapDetector(setup.config, 0);
+  const cause = new DefeatCauseTracker(0);
   session.onTick((events, s) => {
     director.update({ state: s.state, config: s.config, events, side: 0 });
     // A18.17.9: first-seen signature captions (drop-1 content only: live content emits none of their events)
@@ -190,6 +194,7 @@ export function createBattle(services: Services, setup: MatchSetup, o: BattleOpt
     if (cap.show) log.record('hintShown', cap.show.id, { tick: s.state.tick, match: setup.matchNumber });
     if (cap.show || (cap.ended !== null && prompt.peek()?.id === `hint.${cap.ended}`)) showCaption(s.state.tick);
     heavyGap.update(s.state);
+    cause.update(events);
     if (trickle.update(events, s.state)) {
       log.record('trickle', `match${setup.matchNumber}`, { tick: s.state.tick });
       // A16.6: onboarding matches show "Save gold, then send them together." (adaptive hints only).
@@ -212,6 +217,7 @@ export function createBattle(services: Services, setup: MatchSetup, o: BattleOpt
     countdown: signal(-1),
     trickle,
     heavyGap,
+    cause,
     live: liveMatch,
     captions,
     dismissCaption() {

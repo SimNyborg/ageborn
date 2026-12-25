@@ -29,6 +29,8 @@ import { homeStep } from './onboarding';
 import type { Services } from './services';
 import { StoppingCues } from './stopping';
 import { lossTip } from './trickle';
+import { defeatCause } from './defeatCause';
+import { stakesHere } from './stakesSwitch';
 import { createUiServices } from './uiServices';
 
 export interface MetaUi {
@@ -363,8 +365,9 @@ export function createMetaUi(o: MetaUiOptions): MetaUi {
           rewards: r.result.rewards,
           replayIndex: kept ? 0 : null,
           request,
-          // A9.2 / A16.6: the missing Anti-heavy card, else the wave tip after a loss where the trickle detector fired.
-          ...resultTip(r.result.battle ? lossTip({ won: input.outcome.winner === input.mySide, draw: input.outcome.winner === null, trickled: r.result.battle.trickle.fired, heavyGap: r.result.battle.heavyGap.gap }) : null),
+          // A9.2 / A16.6: the missing Anti-heavy card, else the wave tip after a loss where the trickle detector fired;
+          // with the stakes on, the defeat's real cause first (queue item 58 change 2).
+          ...resultTip(r.result.battle ? lossTip({ won: input.outcome.winner === input.mySide, draw: input.outcome.winner === null, trickled: r.result.battle.trickle.fired, heavyGap: r.result.battle.heavyGap.gap, ...(stakesHere() ? { cause: defeatCause(r.result.battle.cause.facts()) } : {}) }) : null),
           card,
           daily:
             input.mode === 'daily'
@@ -451,8 +454,8 @@ export function createMetaUi(o: MetaUiOptions): MetaUi {
   };
 }
 
-/** The Result route's tip fields: the i18n key and, for the Anti-heavy tip, the card and age ids to name. */
-function resultTip(tip: { key: string; card?: string; age?: string } | null): { tipKey: string | null; tipCard?: string; tipAge?: string } {
+/** The Result route's tip fields: the i18n key, the Anti-heavy tip's card and age ids, the Last Stand cause's time. */
+function resultTip(tip: { key: string; card?: string; age?: string; atMs?: number } | null): { tipKey: string | null; tipCard?: string; tipAge?: string; tipAtMs?: number } {
   if (!tip) return { tipKey: null };
-  return { tipKey: tip.key, ...(tip.card ? { tipCard: tip.card } : {}), ...(tip.age ? { tipAge: tip.age } : {}) };
+  return { tipKey: tip.key, ...(tip.card ? { tipCard: tip.card } : {}), ...(tip.age ? { tipAge: tip.age } : {}), ...(tip.atMs !== undefined ? { tipAtMs: tip.atMs } : {}) };
 }

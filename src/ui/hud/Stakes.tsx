@@ -18,6 +18,7 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { HudCtx } from './context';
+import { HornIcon } from './icons';
 import { STAKES_BLAST_MS, STAKES_CALL_MS, stakesHudView, type SiegeVerdict } from './stakes';
 import './stakes.css';
 
@@ -56,15 +57,6 @@ function Crack() {
       <path d="M38 0 L31 6 L35 9 L26 13 L29 16 L22 20" class="hud-stakes-crack-lip" />
       <path d="M38 0 L31 6 L35 9 L26 13 L29 16 L22 20" class="hud-stakes-crack-ink" />
       <path d="M31 6 L24 5 M26 13 L19 11" class="hud-stakes-crack-ink is-thin" />
-    </svg>
-  );
-}
-
-function Horn() {
-  return (
-    <svg class="hud-stakes-horn" viewBox="0 0 24 20" aria-hidden="true">
-      <path d="M2 15 C 7 14, 12 11, 17 4" class="hud-stakes-horn-body" />
-      <ellipse cx="18.5" cy="3.6" rx="3.6" ry="2.6" class="hud-stakes-horn-mouth" />
     </svg>
   );
 }
@@ -203,7 +195,7 @@ export function StakesLayer(p: { c: HudCtx }) {
       ) : null}
       {blast ? (
         <div ref={blastEl} key={blast.seq} class="hud-stakes-blast" data-testid="hud-stakes-blast">
-          <Horn />
+          <HornIcon size={22} class="hud-stakes-horn" />
           <span>{t('stakes.lastStand')}</span>
         </div>
       ) : null}

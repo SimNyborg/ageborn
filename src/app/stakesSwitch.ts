@@ -23,3 +23,9 @@ export function stakesOn(search: string): boolean {
   }
   return STAKES_RELEASED;
 }
+
+/** `stakesOn` for this page's URL (false where there is no page, as in tests and headless tools). */
+export function stakesHere(): boolean {
+  const loc = (globalThis as { location?: { search?: string } }).location;
+  return stakesOn(loc?.search ?? '');
+}

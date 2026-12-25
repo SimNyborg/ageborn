@@ -16,13 +16,16 @@ bridge method returns null), and the Overdrive banner keeps today's line.
 
 ## Summary for the owner (Danish)
 
-Fase 1 er færdig. Når du slår funktionen til, viser kampen de regler, der afgør den. Fjendens Last Stand vises som et
+Fase 1 og 2 er færdige. Når du slår funktionen til, viser kampen de regler, der afgør den. Fjendens Last Stand vises som et
 skraveret felt foran deres port med en pæl og et horn ved kanten, der viser, hvor langt sprængningen når. Feltet står
 også på minikortet, så du kan se det, selv når kameraet er et andet sted. Når fjendens base nærmer sig grænsen, er
 feltet stiplet, og når Last Stand er klar, er det fyldt. Fra Overdrive viser revner foran hver port, hvor tabte tropper
 koster mure. 30 sekunder før Siege kommer et banner, og en lille mærkat viser, hvem rebet ville tage lige nu. De sidste
 10 sekunder revner kanten af din livsbjælke, hvis det er dig. Når en Last Stand springer, står der "Last Stand" over
-sprængningen. Du skal ikke gøre noget nu.
+sprængningen. Efter et nederlag skriver resultatskærmen den egentlige årsag, når det var Siege-rebet ("Siege began with
+the fight in your half") eller fjendens Last Stand ("Their Last Stand broke your army at 3:17"). Reglen for rebet rammer
+kun omkring halvdelen af de nederlag, hvor rebet gav det sidste slag; det har jeg beskrevet som et spørgsmål til
+reviewer. Du skal ikke gøre noget nu.
 
 ## What was built, per phase
 
@@ -81,6 +84,42 @@ Screenshots (phone 844x390 unless named):
 Checked as well and not committed: the warning band, the falling gate, your own band, the crack, and the blue/yellow
 colour-vision preset (the bands read by shape: hatch, post, dashes).
 
+### Phase 2: the defeat's real cause on the Result
+
+The classifier (`src/app/defeatCause.ts`, pure, for change 6 to reuse): `DefeatCauseTracker` collects one side's
+facts from the sim's events during the match (base damage taken, the rope's part of it, troops killed by the enemy's
+Last Stand and the time of its first kill), and `defeatCause(facts)` names the cause, first rule wins:
+
+1. The rope dealt at least 40% of the loser's base damage: "Siege began with the fight in your half."
+2. Their Last Stand killed 8 or more of the loser's troops: "Their Last Stand broke your army at 3:17." (match time
+   of its first kill, the same clock as the Result's headline).
+
+Base damage is counted as a share of the base's maximum at the time of each hit (what the HP bar showed), in parts
+per million so thousands of small hits keep their rounding. Raw HP would overweight late hits, because evolving
+raises the maximum (and heals 5%).
+
+The battle handle tracks the facts in every match (`BattleHandle.cause`, a few additions per tick); only the Result
+reads the switch. With the stakes on, `lossTip` takes the design's order: the cause, then the wave tip, then the
+Anti-heavy tip. Off, nothing changes. Both Result screens show a cause in its own row (`StakesCause.tsx`): the rule's
+sign (rope or horn) in an ink coin, ember tones of the defeat screen, no button and no "Tip:", because it is a fact.
+
+Tests (`src/app/test/defeatCause.test.ts`): the rules on made-up events (overkill counted once, the other side
+ignored, thresholds, first rule wins), the tip order with the stakes on and off (the play log's match 6, a Siege loss
+that got the wave tip, now gets the Siege reason), and eight real AI matches where the tracker's numbers are checked
+against the sim's (every destroyed base lost at least 100%, the rope's and the Last Stand's counts match the events).
+
+Screenshot: `docs/reports/img/depth-stakes/p2-result-rope-844.png`.
+
+**Measured, and a finding for the reviewer.** Over 120 AI matches (60 Short, 60 Standard, tiers 1-9, 112 losses), the
+rope dealt the last blow in 58 losses, but the 40% rule names the rope in only 26 of them (45%); in the other 32 the
+loser had taken most of its damage before Siege, so the Result falls back to today's tips. It named the rope in 6
+losses where something else dealt the last blow (the rope had still taken at least 40%). Their Last Stand reached 8
+kills in 2 losses. SK14 asks for the rope in at least 90% of rope losses, so as written the rule will likely miss SK14,
+depending on how the "measured cause" is defined (the design does not define it). An alternative I measured: the rope
+took at least 40% of the HP the loser had left when the rope started. It names 39 of the 58 (67%), with 12 outside
+them. I built the design's rule, with both thresholds as named constants, and recommend settling the SK14 oracle
+before tuning (see questions).
+
 ## Decisions where the design left a choice
 
 - **The Siege call lasts 2.6 s, not 1.2 s.** Nine words cannot be read in 1.2 s; 2.6 s is the phase banner's length.
@@ -94,20 +133,31 @@ colour-vision preset (the bands read by shape: hatch, post, dashes).
 - **"Get past the middle" and the Charge glow are not built**: the design gates them on the `siege_aware` board row,
   which is not part of this change.
 - **`fx.siege_front`** is a fourth effect id beside the three the design names, so the fronts are art too.
+- **Base damage as a share of the HP bar**, not raw HP, for the rope's 40% (see phase 2).
+- **The Last Stand time is match time** (counting up), like the Result's headline ("toppled your base in 6:34"),
+  not the HUD clock (which counts down).
+- **The design's order applies only with the switch on**: the wave tip then comes before the Anti-heavy tip, as the
+  design lists them ("only then the trickle tip ... otherwise today's tips").
 - **The flag works in production builds** with `?dev=1`, like the autopilot flag, so the owner can test on a phone.
 
 ## Shared files touched
 
-One mount or call line each where possible: `src/render/battleView.ts` (an option, the overlay's field, its creation,
+One mount or call line each where possible. Phase 2 adds: `src/app/battle.ts` (the tracker), `src/app/trickle.ts`
+(`lossTip`'s optional `cause`), `src/app/metaUi.ts` and `src/app/ui/ResultScreen.tsx` (the cause when the switch is
+on, the time in the line), `src/ui/router.ts` (`tipAtMs`) and `src/ui/screens/result/ResultScreen.tsx` (the cause row
+in place of the tip). Phase 1: `src/render/battleView.ts` (an option, the overlay's field, its creation,
 update, destroy and the `stakes()` accessor), `src/render/index.ts` (exports), `src/visuals/effects/recipes.ts` (one
 spread), `src/ui/hud/bridge.ts` (an optional `stakes?()`), `src/ui/hud/Hud.tsx` (the mount and the banner line),
 `src/app/main.tsx` and `src/dev/sandbox/viewBattle.tsx` (the switch).
 
 ## Not done yet
 
-- Phase 2: the defeat's real cause on the Result and its classifier.
 - Phase 3: the copy pass, the first-time captions and a last visual pass.
 
 ## Questions for the owner or reviewer
 
-- None yet.
+- **The rope reason's rule and SK14's oracle (reviewer).** What counts as "the rope was the measured cause" for SK14?
+  If it is "the rope dealt the last blow", the design's 40%-of-all-damage rule names 45% of those losses. The
+  alternative "40% of the HP left when the rope started" names 67%. A cleaner oracle would be "the loser would still
+  stand at the Bell without the rope", which needs a sim counterfactual. The thresholds are constants in
+  `src/app/defeatCause.ts`.

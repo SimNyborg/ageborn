@@ -201,21 +201,7 @@
 }
 
 .hud-stakes-horn {
-  width: 22px;
-  height: 18px;
-}
-
-.hud-stakes-horn-body {
-  fill: none;
-  stroke: #8e6a3a;
-  stroke-width: 4.2;
-  stroke-linecap: round;
-}
-
-.hud-stakes-horn-mouth {
-  fill: #c99a55;
-  stroke: var(--hud-ink);
-  stroke-width: 1.2;
+  flex: none;
 }
 
 @keyframes hud-stakes-blast {

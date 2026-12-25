@@ -11,6 +11,10 @@
       "both": "Too close: both crumble",
       "label": "Siege rope: {state}"
     },
-    "lastStand": "Last Stand"
+    "lastStand": "Last Stand",
+    "result": {
+      "rope": "Siege began with the fight in your half.",
+      "lastStand": "Their Last Stand broke your army at {time}."
+    }
   }
 }
