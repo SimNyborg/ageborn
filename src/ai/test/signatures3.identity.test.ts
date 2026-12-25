@@ -7,7 +7,10 @@
  * rule existed: live matches in the drop-3 ages (Modern, the Future), drop-2 matches (Gunpowder, Industrial, Modern,
  * a Standard War) and a drop-1 Short War. The live regression set itself is `signatures.live.test.ts`.
  *
- * Re-record only for an intended change to these contents (never for a drop-3 rule).
+ * Re-record only for an intended change to these contents, never for a drop-3 rule. Who re-records: the track whose
+ * change moves a row (a drop-2 number change, F2's or GATES' rows, moves the drop-2 rows; a live change moves the live
+ * rows), in the same commit, with the reason in a comment on the row, as `signatures.live.test.ts` does; the lead
+ * approves it in that track's review.
  */
 import { describe, expect, it } from 'vitest';
 import { contentFor } from '@/content/drops';

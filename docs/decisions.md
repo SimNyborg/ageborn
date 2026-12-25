@@ -4880,3 +4880,13 @@ in memory.spec's long wars, about ten times the 0.35-0.41 GB the game counts (`_
   the lead in `docs/signatures/reports/d3-ai.md`).
 - **AI off** must strip `units[].fuse`, `diving`, `coverOff` and `primed` from the observation and set
   `sig3Active = false`; `sig = null` already clears the card facts.
+
+## Signatures drop 3 (AI-3): round 1 fixes (2026-12-25)
+
+- **Last Stand above a tap.** While a drop-3 Charge tap is offered or its return is due, Last Stand scores one above it
+  (REVIEW-D3S: Last Stand saves a base, a missed tap costs one window).
+- **A tap always returns.** A running tap goes back to Hold at its flag once over; the plain stance logic decides
+  again after its dwell (this replaced the rule that kept the Charge when the plain read no longer wanted Hold, so the
+  stance block in `brain.ts` keeps its old shape).
+- **The drop-3 bodies live in `src/ai/sig3.ts`** (`sig3Taps`, `commitTap`, `empBallSpot`, `livingFirstOrder`,
+  `sig3PowerWeight`); `brain.ts` has one call per hook.

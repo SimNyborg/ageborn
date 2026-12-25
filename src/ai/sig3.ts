@@ -17,9 +17,11 @@
  */
 import type { CardId, Tag } from '@/contracts';
 import { BP, MILLI, TICKS_PER_SECOND } from '@/core';
-import type { CardBook, UnitCard } from './book';
+import type { BotAction } from './actions';
+import { AI_STANCE_GAP_TICKS, type CardBook, type UnitCard } from './book';
 import type { CounterSample } from './counters';
 import { isShooter } from './signatures';
+import type { TierParams } from './tiers';
 import type { SeenUnit, View } from './view';
 
 /** The rules are on for this content: a card carries a drop-3 fact (A18.17.13; false on live, drop-1 and drop-2 content). */
@@ -424,4 +426,128 @@ export class Sig3Track {
   get splitPhase(): Split['phase'] | null {
     return this.split?.phase ?? null;
   }
+}
+
+// ---------------------------------------------------------------------------------------------
+// The brain's drop-3 steps (one call each in `brain.ts`)
+
+/** The drop-3 reads of a decision that moved a score or a command (`DecisionTrace.sig3`). */
+export interface Sig3Read {
+  split?: 'first' | 'wait' | 'second';
+  tap?: 'emp' | 'dive' | 'back';
+  cycleBait?: true;
+  livingFirst?: true;
+  empBall?: true;
+  noFormUp?: true;
+}
+
+/**
+ * A Charge tap and its return to Hold score this much: the window is gone in a second or two and it costs no gold, so
+ * it outranks every other action but Last Stand (urgent trains and casts wait one decision interval). Last Stand keeps
+ * the top: it saves a base, a missed tap costs at most one window.
+ */
+export const TAP_SCORE = 1_000_000_000;
+/** Last Stand's score while a tap is offered or its return is due (above the tap). */
+export const TAP_LAST_STAND_SCORE = TAP_SCORE + 1;
+
+/** A tap this decision offers (it starts only if chosen: {@link commitTap}). */
+export interface TapOffer {
+  kind: 'emp' | 'dive';
+  action: BotAction;
+  until: number;
+}
+
+/**
+ * The drop-3 Charge taps from Hold (A18.17.18), offered at {@link TAP_SCORE}:
+ * - V+ (`sig3Plans`): an enemy hardlight wall reads switched off and own shooters reach it: Charge, back to Hold once
+ *   the wall is on again or after {@link EMP_WINDOW_TICKS} (at most 4 s, at least the stance gap);
+ * - VII+ (`sig3Timing`): a locked bomb point covers at least three own held, unengaged troops with time for the slowest
+ *   to walk out ({@link holdBreakImpact}): Charge, back to Hold once the bomb has landed (at least the stance gap).
+ * A tap goes back to Hold at the flag it left. Returns `busy` while a tap is offered or runs (the plain stance and flag
+ * logic stay out of it then), and the offer, if any. `blocked`: Siege or all-in (no taps; a running tap ends).
+ */
+export function sig3Taps(
+  v: Pick<View, 'foes' | 'mine' | 'stance' | 'stanceReady' | 'now'>,
+  tr: Sig3Track,
+  t: Pick<TierParams, 'sig3Plans' | 'sig3Timing'>,
+  blocked: boolean,
+  add: (a: BotAction, score: number) => void,
+  read: Sig3Read,
+): { busy: boolean; offer: TapOffer | null } {
+  const tap = tr.tap;
+  if (tap) {
+    if (v.stance === 'hold') {
+      // Not on the lane yet: the command may still be in flight; dropped once it plainly never landed.
+      if (v.now - tap.since < TAP_LAND_TICKS) return { busy: true, offer: null };
+      tr.tap = null;
+    } else if (v.stance === 'charge' && !blocked) {
+      const over = v.now >= tap.until || (tap.kind === 'emp' && !wallOffInReach(v));
+      if (v.stanceReady && over) {
+        add({ kind: 'stance', stance: 'hold', holdP: tap.holdP }, TAP_SCORE);
+        read.tap = 'back';
+      }
+      return { busy: true, offer: null };
+    } else {
+      tr.tap = null;
+      return { busy: false, offer: null };
+    }
+  }
+  if (blocked || v.stance !== 'hold' || !v.stanceReady) return { busy: false, offer: null };
+  const lands = v.now + 1;
+  let offer: TapOffer | null = null;
+  const impact = t.sig3Timing ? holdBreakImpact(v, lands) : null;
+  if (impact !== null) {
+    offer = { kind: 'dive', action: { kind: 'stance', stance: 'charge' }, until: Math.max(impact + 1, lands + AI_STANCE_GAP_TICKS) };
+  } else if (t.sig3Plans && wallOffInReach(v)) {
+    offer = { kind: 'emp', action: { kind: 'stance', stance: 'charge' }, until: lands + EMP_WINDOW_TICKS };
+  }
+  if (!offer) return { busy: false, offer: null };
+  add(offer.action, TAP_SCORE);
+  read.tap = offer.kind;
+  return { busy: true, offer };
+}
+
+/** After the choice: a chosen tap starts; a chosen stance change while a tap runs (the return) ends it. */
+export function commitTap(tr: Sig3Track, offer: TapOffer | null, action: BotAction, v: Pick<View, 'now' | 'holdP' | 'stance'>): void {
+  if (offer && action === offer.action) tr.tap = { kind: offer.kind, since: v.now, until: offer.until, holdP: Math.trunc(v.holdP / MILLI) };
+  else if (tr.tap && action.kind === 'stance' && v.stance === 'charge') tr.tap = null;
+}
+
+/**
+ * The Hold flag `spot` (whole lu) under the hardlight ball's limit (VII+, {@link hardlightFlagLimit} at the flag's
+ * gathering reach `near`): unchanged without an own hardlight wall at it near an enemy EMP switch, backed off to the
+ * limit (snapped), or null where the limit lies behind the nearest legal flag (the bot does not hold a ball there).
+ */
+export function empBallSpot(v: Pick<View, 'foes' | 'mine'>, spot: number, econ: Pick<CardBook['econ'], 'flagMin' | 'flagSnap'>, near: number, read: Sig3Read): number | null {
+  const lim = hardlightFlagLimit(v, spot * MILLI, near);
+  if (lim === null || lim >= spot * MILLI) return spot;
+  read.empBall = true;
+  if (lim < econ.flagMin) return null;
+  return Math.trunc(Math.trunc(lim / econ.flagSnap) * econ.flagSnap / MILLI);
+}
+
+/** Living troops ahead of mechs (V+): lifts the best living front train just above the best mech train, in place. */
+export function livingFirstOrder(scored: { action: BotAction; score: number }[], book: CardBook, read: Sig3Read): void {
+  let mechBest = -1;
+  let living: { action: BotAction; score: number } | null = null;
+  for (const x of scored) {
+    if (x.action.kind !== 'train') continue;
+    const c = book.units[x.action.card];
+    if (mech(c)) mechBest = Math.max(mechBest, x.score);
+    else if (livingFront(c) && (!living || x.score > living.score)) living = x;
+  }
+  if (living && mechBest >= living.score) {
+    living.score = mechBest + 1;
+    read.livingFirst = true;
+  }
+}
+
+/**
+ * A target's drop-3 weight in a power's value (V+, `PowerContext.sig3Bp`): a planter with a pending charge on an own
+ * unit (a dud if it stops) ×1.5, an enemy the own Sky Hermit's pulse marked ×1.5, every other ×1.
+ */
+export function sig3PowerWeight(v: Pick<View, 'mine' | 'obs'>, tr: Sig3Track): (u: SeenUnit) => number {
+  const planters = planterIds(v);
+  const now = v.obs.tick;
+  return (u) => (planters.has(u.id) ? PLANTER_POWER_BP : tr.marked(u.id, now) ? MARKED_POWER_BP : BP);
 }

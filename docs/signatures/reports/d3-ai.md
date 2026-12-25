@@ -5,6 +5,8 @@ and C3b not out yet). Brief: `docs/signatures/PLAN-3.md` 6.5, DESIGN A18.17.18 "
 
 ## Status (newest first)
 
+- 2026-12-25 ~14:50 UTC, round 1 FIX answered (REVIEW-D3S, `docs/feedback/d3-ai.md`); `main-ipy06f` e5f0529 merged
+  (MINT-42's AI hunks, clean). See "Round 1 FIX" below.
 - 2026-12-25 ~13:12 UTC, third push: the whole vitest suite (478 files, 10,233 tests, 2 skipped) and `npm run build`
   pass on this branch. The inert half is done; the real-sim half waits for K3a, K3b and C3a in `main-ipy06f`. I poll
   `docs/feedback/d3-ai.md` and `main-ipy06f` every 15 minutes.
@@ -15,6 +17,37 @@ and C3b not out yet). Brief: `docs/signatures/PLAN-3.md` 6.5, DESIGN A18.17.18 "
   hash-identical to `main-ipy06f` 9c12174 (`signatures3.identity.test.ts`, plus the unchanged
   `signatures.live.test.ts` and every earlier AI test). Not yet done: the real-sim runs (they wait for K3a, K3b and
   C3a) and the `overrun_rush` smoke read (next push, see "Not done yet").
+
+## Round 1 FIX (REVIEW-D3S at b6259a5)
+
+1. **The tests pin the design's numbers.** The expectations are now literals from A18.17.18: ×1.25 for both counter
+   cells (each checked below the cap, so the factor shows), ×1.5 for the dive estimate, the planter and the pulse mark,
+   4 s for the EMP window, 3 s (60 ticks) between the split's halves, 3 troops for the hold break, 300 lu (+ 20) for
+   the EMP ball. The planter and the mark weight are tested through the brain's own `powerCtx` (tier V on, IV and drop
+   2 off; the mark after two decisions that see the own Hermit's glint go out), and they move the power's value. A new
+   tap test sends the bot back to Hold at the 80th tick after the EMP tap lands although the wall stays off. Your four
+   surviving mutations now fail, and so do `MARKED_POWER_BP`, `DIVE_THREAT_BP`, `HOLD_BREAK_MIN` 3 → 2 and
+   `EMP_BALL_LU` 300 → 200 (each run against `signatures3.rules.test.ts`, 31 tests).
+2. **The drop-3 logic lives in `sig3.ts`.** Moved out of `brain.ts`: the tap state machine (`sig3Taps`, `commitTap`),
+   the hardlight ball's flag (`empBallSpot`), the living-first reorder (`livingFirstOrder`) and the power weight
+   (`sig3PowerWeight`); `DecisionTrace.sig3` is `Sig3Read` from `sig3.ts`. The stance block is back in its old shape
+   (`falling` and `wantHold` inside the `if`, no `defendingFlag`); `brain.ts` keeps one call per hook and goes from
+   +225 to +97 lines against `main-ipy06f`. One behaviour change came with it: a running tap now always goes back to
+   Hold when it is over (before, it stayed on Charge when the plain stance read no longer wanted Hold). A tap restores
+   the Hold it interrupted; the plain stance logic decides again after its dwell.
+
+Nits:
+- **Last Stand stays on top**: while a tap is offered or due, Last Stand scores `TAP_LAST_STAND_SCORE`, one above the
+  tap (question 1 withdrawn).
+- **Who re-records the identity rows**: the header of `signatures3.identity.test.ts` now names it (the track whose
+  change moves a row, in the same commit, with the reason on the row; the lead approves in that track's review).
+- **Checks this round**: both `tsc` configs clean; `npx eslint src/ai tools` clean; src/ai, the goldens, the content
+  signature test and tools/test pass (68 files, 880 tests). `npm run lint` on the whole tree reports 48 errors, all in
+  `.ts` files under `docs/design-history/item55-audit-2/design/` and `docs/reviews/d1r2-ui/` that came with
+  `main-ipy06f` (da20787, "item 55 audit 2"), none in this branch's paths; for whoever owns the lint config or those
+  files.
+- **GATES-3's "nothing is cleared" test** fails once this branch is merged (it then clears `sig3Active`). That is
+  GATES-3's to update; whoever merges second should expect it.
 
 ## What was built
 
@@ -72,11 +105,10 @@ data (`PlanSwap`), nothing in the AI. No raid guard.
 
 1. **The dive estimate at every tier.** A18.17.18 puts "Estimates" outside the tier table, like drop 1's charging ×2,
    so it applies at every tier on drop-3 content.
-2. **Taps outrank every other action** (`TAP_SCORE`). A tap costs no gold and its window is a second or two; urgent
-   trains scored up to about 52,000 in the test scenes and would have delayed it past the bomb. Trains, casts and Last
-   Stand wait one decision interval. A tap that the lane does not show within 2 s (the command never landed) is
-   dropped. While a tap runs, the plain stance and flag logic stay out of it; if the plain read stops wanting Hold, the
-   tap ends and the Charge becomes the bot's own.
+2. **Taps outrank every other action but Last Stand** (`TAP_SCORE`). A tap costs no gold and its window is a second or
+   two; urgent trains scored up to about 52,000 in the test scenes and would have delayed it past the bomb. Trains and
+   casts wait one decision interval. A tap that the lane does not show within 2 s (the command never landed) is
+   dropped. While a tap runs, the plain stance and flag logic stay out of it, and it goes back to Hold when over.
 3. **The split is a gold split.** The brief says "split a banked wave (at least 3 s apart)": the first half is half
    the gold at the start, then a 3 s pause, then the rest as a wave within 10 s.
 4. **Pulse marks are inferred.** The observation has no mark field, so the bot reads its own Hermit's glint going out
@@ -134,8 +166,7 @@ acts only against observed formations, which `stripSignatures` already removes.
 
 ## Questions for the lead
 
-1. **Tap priority.** I let a tap outrank every action, Last Stand and casts included, for one decision interval.
-   Should Last Stand keep its place above it?
+1. ~~Tap priority~~: answered in round 1 (Last Stand stays on top).
 2. **Strike targeting.** Should a planter with a pending charge also rise in the strike target ranking (A2.9.9's best
    k), not only in the power's value? It is the counter the drop asks for ("stop the thrower within 2 s").
 3. **The split's halves.** Half the gold, 3 s apart, is my reading. Do you want the halves sized by army value instead?

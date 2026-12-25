@@ -13,14 +13,8 @@ import { counterScore, sampleOfUnits } from '../counters';
 import { BotMemory } from '../memory';
 import { powerOption, type PowerContext } from '../scoring';
 import {
-  DIVE_AA_BP,
-  EMP_BALL_LU,
-  EMP_BALL_MARGIN,
-  EMP_VS_HARDLIGHT_BP,
   FUSE_ALONE_PENALTY,
   HEAL_TAGS_PENALTY,
-  SPLIT_GAP_TICKS,
-  SPLIT_SECOND_TICKS,
   Sig3Track,
   baitableCycle,
   cycleReady,
@@ -179,20 +173,21 @@ describe('Fuse (III+: the Sticky Bomber trains with or after a front; V+: the pl
     expect(fuseTrainBonus(c, v, drop2Book)).toBe(0);
   });
 
-  it('weighs a planter with a pending charge ×1.5 in a power value (V+)', () => {
+  it('weighs a planter with a pending charge ×1.5 in the brain power value (V+ only)', () => {
     const planter = sig3Unit(FOE, 'sticky_bomber', 300, { id: 77 });
     const other = sig3Unit(FOE, 'rifleman', 320, { id: 78 });
     const hull = sig3Unit(ME, 'tankette', 290, { fuse: { tick: 2430, by: 77 } });
-    const v = viewOf(modern([planter, other, hull], { foe: {} }), book);
+    const v = viewOf(modern([planter, other, hull]), book);
+    const ctxOf = (tier: number, b = book) => (sigBrain({ tier, book: b }).brain as unknown as { powerCtx(rng: null, v: unknown): PowerContext }).powerCtx(null, v);
+    const at5 = ctxOf(5).sig3Bp;
+    expect(at5?.(v.foes.find((u) => u.id === 77) as never)).toBe(15000);
+    expect(at5?.(v.foes.find((u) => u.id === 78) as never)).toBe(10000);
+    expect(ctxOf(4).sig3Bp).toBeUndefined();
+    expect(ctxOf(5, drop2Book).sig3Bp).toBeUndefined();
+    // And it moves the power's value.
     const slot = v.powerSlots.find((x) => x.info.harmful);
     if (!slot) throw new Error('no harmful power');
-    const e = book.econ;
-    const ctx: PowerContext = { reach: e.powerReach, turretCover: e.turretCover, legendaryPowerDamageBp: e.legendaryPowerDamageBp, strikeEpicBp: e.strikeEpicBp, strikeK: 1, rng: null };
-    const planters = planterIds(v);
-    const plain = powerOption(v, slot.slot, slot.info, ctx).value;
-    const weighed = powerOption(v, slot.slot, slot.info, { ...ctx, sig3Bp: (u) => (planters.has(u.id) ? 15000 : BP) }).value;
-    expect(plain).toBeGreaterThan(0);
-    expect(weighed).toBeGreaterThan(plain);
+    expect(powerOption(v, slot.slot, slot.info, ctxOf(5)).value).toBeGreaterThan(powerOption(v, slot.slot, slot.info, ctxOf(4)).value);
   });
 
   it('reads the planters of pending charges on own units', () => {
@@ -227,7 +222,9 @@ describe('Dive', () => {
     expect(sample[0]?.diver).toBe(true);
     const plain = counterScore(book, 'gyrocopter', sample);
     const answered = counterScore(book, 'gyrocopter', sample, false, true);
-    expect(answered).toBe(Math.min(BP, Math.trunc((plain * DIVE_AA_BP) / BP)));
+    // A18.17.18: ×1.25 (the cell below the cap, so the factor shows).
+    expect(Math.trunc((plain * 12500) / BP)).toBeLessThan(BP);
+    expect(answered).toBe(Math.trunc((plain * 12500) / BP));
     expect(counterScore(book, 'tankette', sample, false, true)).toBe(counterScore(book, 'tankette', sample));
   });
 
@@ -299,7 +296,8 @@ describe('hardlight Cover and the EMP switch', () => {
     const sample = sampleOfUnits(v.foes);
     expect(sample[0]?.hardlight).toBe(true);
     const plain = counterScore(book, 'emp_saboteur', sample);
-    expect(counterScore(book, 'emp_saboteur', sample, false, true)).toBe(Math.min(BP, Math.trunc((plain * EMP_VS_HARDLIGHT_BP) / BP)));
+    expect(Math.trunc((plain * 12500) / BP)).toBeLessThan(BP);
+    expect(counterScore(book, 'emp_saboteur', sample, false, true)).toBe(Math.trunc((plain * 12500) / BP));
     expect(counterScore(book, 'rail_gunner', sample, false, true)).toBe(counterScore(book, 'rail_gunner', sample));
   });
 
@@ -318,6 +316,24 @@ describe('hardlight Cover and the EMP switch', () => {
     expect(wallOffInReach(viewOf(on, book))).toBe(false);
   });
 
+  it('goes back to Hold within 4 s of an EMP tap, even while the wall stays off', () => {
+    const { brain } = sigBrain({ tier: 5, book });
+    const mem = new BotMemory(book);
+    const units = [wallOff(450), sig3Unit(ME, 'pulse_trooper', 300), sig3Unit(ME, 'photon_knight', 320)];
+    const step = (stance: 'hold' | 'charge', tick: number) => {
+      const o = future(units, { stance, holdP: 320, tick });
+      mem.observe(o);
+      return brain.decide(viewOf(o, book), mem, seedSfc32('emp'));
+    };
+    // Chosen at view tick 2406; the command lands at 2407; A18.17.18: at most 4 s (80 ticks).
+    const first = step('hold', 2400);
+    expect(first.action).toEqual({ kind: 'stance', stance: 'charge' });
+    expect(stanceTo(step('charge', 2470), 'hold')).toBe(false);
+    const back = step('charge', 2481);
+    expect(back.sig3?.tap).toBe('back');
+    expect(back.action).toEqual({ kind: 'stance', stance: 'hold', holdP: 320 });
+  });
+
   it('sends living troops ahead of mechs into a scouted EMP (V+)', () => {
     const emp = sig3Unit(FOE, 'emp_saboteur', 800);
     expect(livingFirstWanted(viewOf(future([emp]), book), book)).toBe(true);
@@ -330,7 +346,8 @@ describe('hardlight Cover and the EMP switch', () => {
 
   it('keeps a held ball behind own hardlight out of an EMP Saboteur reach (VII+)', () => {
     const v = viewOf(future([sig3Unit(ME, 'barrier_trooper', 500), sig3Unit(FOE, 'emp_saboteur', 700)]), book);
-    expect(hardlightFlagLimit(v, 500 * MILLI, 120 * MILLI)).toBe(700 * MILLI - EMP_BALL_LU - EMP_BALL_MARGIN);
+    // A18.17.18: no ball within 300 lu of the Saboteur (plus the 20 lu margin).
+    expect(hardlightFlagLimit(v, 500 * MILLI, 120 * MILLI)).toBe((700 - 300 - 20) * MILLI);
     const far = viewOf(future([sig3Unit(ME, 'barrier_trooper', 300), sig3Unit(FOE, 'emp_saboteur', 900)]), book);
     expect(hardlightFlagLimit(far, 300 * MILLI, 120 * MILLI)).toBeNull();
     const noWall = viewOf(future([sig3Unit(ME, 'photon_knight', 500), sig3Unit(FOE, 'emp_saboteur', 700)]), book);
@@ -404,8 +421,9 @@ describe('the primed cycles', () => {
     s.noteSpend(100 * MILLI);
     expect(s.splitGate(112, 150 * MILLI, true, true)).toEqual({ train: false, force: false });
     expect(s.splitPhase).toBe('wait');
-    expect(s.splitGate(112 + SPLIT_GAP_TICKS - 1, 150 * MILLI, true, true).train).toBe(false);
-    expect(s.splitGate(112 + SPLIT_GAP_TICKS, 150 * MILLI, true, true)).toEqual({ train: true, force: true });
+    // A18.17.18: the halves at least 3 s (60 ticks) apart.
+    expect(s.splitGate(112 + 59, 150 * MILLI, true, true).train).toBe(false);
+    expect(s.splitGate(112 + 60, 150 * MILLI, true, true)).toEqual({ train: true, force: true });
     expect(s.splitPhase).toBe('second');
     s.endSplit();
     expect(s.splitPhase).toBeNull();
@@ -413,7 +431,23 @@ describe('the primed cycles', () => {
     expect(s.splitGate(500, 100 * MILLI, true, true)).toEqual({ train: true, force: false });
     s.splitGate(600, 0, false, false);
     expect(s.splitGate(700, 400 * MILLI, true, true).force).toBe(true);
-    expect(SPLIT_SECOND_TICKS).toBeGreaterThan(SPLIT_GAP_TICKS);
+  });
+
+  it('weighs the enemies its own Sky Hermit pulsed ×1.5 in the brain power value (V+)', () => {
+    const { brain } = sigBrain({ tier: 5, book });
+    const mem = new BotMemory(book);
+    const hermit = (lit: boolean) => sig3Unit(ME, 'gravity_sage', 400, { id: 5, primed: lit });
+    const foe = sig3Unit(FOE, 'photon_knight', 480, { id: 9 });
+    const far = sig3Unit(FOE, 'photon_knight', 700, { id: 10 });
+    for (const [lit, tick] of [[true, 1000], [false, 1006]] as const) {
+      const o = future([hermit(lit), foe, far], { tick });
+      mem.observe(o);
+      brain.decide(viewOf(o, book), mem, seedSfc32('mark'));
+    }
+    const v = viewOf(future([hermit(false), foe, far], { tick: 1012 }), book);
+    const w = (brain as unknown as { powerCtx(rng: null, v: unknown): PowerContext }).powerCtx(null, v).sig3Bp;
+    expect(w?.(v.foes.find((u) => u.id === 9) as never)).toBe(15000);
+    expect(w?.(v.foes.find((u) => u.id === 10) as never)).toBe(10000);
   });
 
   it('marks the enemies its own Sky Hermit pulsed', () => {

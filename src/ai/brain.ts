@@ -64,7 +64,7 @@ import {
   shieldRunCap,
   shieldWallValue,
 } from './balls';
-import { AI_STANCE_GAP_TICKS, observedClock, stopsShot, type CardBook, type MatchClock, type ShieldFacts, type UnitCard } from './book';
+import { observedClock, stopsShot, type CardBook, type MatchClock, type ShieldFacts, type UnitCard } from './book';
 import {
   COUNTER_RADIUS,
   counterScore,
@@ -129,25 +129,22 @@ import {
 } from './signatures2';
 import {
   baitableCycle,
+  commitTap,
   diverOverhead,
   diveThreatExtra,
-  EMP_WINDOW_TICKS,
+  empBallSpot,
   fuseTrainBonus,
-  hardlightFlagLimit,
   healTagsBonus,
-  holdBreakImpact,
+  livingFirstOrder,
   livingFirstWanted,
-  livingFront,
-  MARKED_POWER_BP,
-  mech,
   overrunThreat,
-  planterIds,
-  PLANTER_POWER_BP,
   Sig3Track,
   sig3On,
+  sig3PowerWeight,
+  sig3Taps,
   splitWanted,
-  TAP_LAND_TICKS,
-  wallOffInReach,
+  TAP_LAST_STAND_SCORE,
+  type Sig3Read,
 } from './sig3';
 import {
   BANKING_RANGE,
@@ -229,7 +226,7 @@ export interface DecisionTrace {
    * Drop 3 (`sig3.ts`): the drop-3 reads of this decision that moved a score or a command (a split wave's phase, a
    * Charge tap from Hold for the EMP window or a locked bomb, a primed cycle baited); absent when none did.
    */
-  sig3?: { split?: 'first' | 'wait' | 'second'; tap?: 'emp' | 'dive' | 'back'; cycleBait?: true; livingFirst?: true; empBall?: true; noFormUp?: true };
+  sig3?: Sig3Read;
 }
 
 export interface BrainConfig {
@@ -406,12 +403,6 @@ const BAIT_RELEASE_TICKS = 12 * TICKS_PER_SECOND;
 const BAIT_COOLDOWN_TICKS = 30 * TICKS_PER_SECOND;
 /** A bait train outranks every other candidate but Last Stand. */
 const BAIT_TRAIN_SCORE = 16000;
-/**
- * A drop-3 Charge tap and its return to Hold (`sig3Taps`): its window is gone in a second or two and it costs no gold,
- * so it outranks every other action, urgent trains included (they wait one decision interval). Last Stand loses one
- * decision at most, and the bot leaves Last Stand to its automatic trigger when the base is low anyway.
- */
-const TAP_SCORE = 1_000_000_000;
 /** X: any zone value when the own base is below 25%. */
 const LOW_BASE_BP = 2500;
 /** Tempest casts into the burst right after the foe evolves. */
@@ -681,9 +672,7 @@ export class Brain {
   private sig2Read: NonNullable<DecisionTrace['sig2']> | null = null;
   /** Drop 3 (`sig3.ts`): the pulse marks, the Charge tap and the split wave, and this decision's reads (for the trace). */
   private readonly sig3 = new Sig3Track();
-  private sig3Read: NonNullable<DecisionTrace['sig3']> = {};
-  /** The drop-3 tap this decision offered (it starts only if chosen). */
-  private tapPending: { kind: 'emp' | 'dive'; action: BotAction; until: number } | null = null;
+  private sig3Read: Sig3Read = {};
   private readonly opening: OpeningPlan;
   private openingIndex = 0;
   /** Item 58 `trace` rule: the threatened-gate decisions (empty without the rule). */
@@ -721,7 +710,6 @@ export class Brain {
     // Drop 3 (`sig3.ts`): every drop-3 rule sleeps unless the content carries drop-3 facts (live, drops 1 and 2: never).
     const s3 = sig3On(book);
     this.sig3Read = {};
-    this.tapPending = null;
     if (s3 && t.sig3Plans) this.sig3.observe(v, t.decisionTicks);
 
     // Situation (A7.2). The pressure reads threats (A18.17.11, `estimate.ts`): a charging troop counts double. An
@@ -1137,17 +1125,14 @@ export class Brain {
     if (!lsHold && this.lsHoldSince === null && this.cfg.kit?.rules.lastStand === true && !t.hold && !P.holdAnyTier && v.stance === 'hold' && v.stanceReady) add({ kind: 'stance', stance: 'charge' }, SCORE.stance);
     const stanceTier = (t.hold || P.holdAnyTier) && !this.opening.noStance && !lsHold;
     const weak = v.myArmy > 0 && v.myArmy * BP < mulBp(HOLD_RATIO_BP, W.hold) * v.foeArmy && (v.turretsBuilt >= HOLD_MIN_TURRETS || (mono >= HOLD_MONO_BP && v.foeArmy >= HOLD_MONO_ARMY));
-    // Not from Overdrive on: the late game pushes (the gate drops to 1.0 × D, A7.2), and falling back
-    // then only dragged mirrors to the Final Bell (tier VIII mirror, Standard: 75% → 86%).
-    const falling =
-      t.fallback && !hot && !allIn && v.myArmy > 0 && v.foeArmy >= FALLBACK_MIN_FOE && v.myArmy * BP < FALLBACK_RATIO_BP * v.foeArmy && v.foeFront !== null && v.foeFront < e.turretCover + FALLBACK_REACH;
-    const wantHold = !siege && !allIn && !agePress && (weak || ballCharging || ageBehind || (gateFailed && W.hold >= HOLD_ON_GATE_BP));
-    const defendingFlag = weak || facingBall || ballCharging || ageBehind;
-    // Drop 3 (`sig3.ts`, A18.17.18): the Charge taps from Hold (V+ into a switched-off wall, VII+ out of a locked bomb
-    // point) and the hardlight ball's flag limit (VII+). They come before the stance dwell, keep the stance gap
-    // (`stanceReady`), and never run on content without drop-3 facts.
-    const tapBusy = s3 && stanceTier && this.sig3Taps(v, wantHold || falling, siege || allIn, add);
-    if (stanceTier && v.stanceReady && (siege || v.now - this.stanceTick >= STANCE_DWELL) && !tapBusy) {
+    // Drop 3 (`sig3.ts` `sig3Taps`): the Charge taps from Hold, before the stance dwell, only while `stanceReady`.
+    const taps = s3 && stanceTier ? sig3Taps(v, this.sig3, t, siege || allIn, add, this.sig3Read) : null;
+    if (stanceTier && v.stanceReady && (siege || v.now - this.stanceTick >= STANCE_DWELL) && taps?.busy !== true) {
+      // Not from Overdrive on: the late game pushes (the gate drops to 1.0 × D, A7.2), and falling back
+      // then only dragged mirrors to the Final Bell (tier VIII mirror, Standard: 75% → 86%).
+      const falling =
+        t.fallback && !hot && !allIn && v.myArmy > 0 && v.foeArmy >= FALLBACK_MIN_FOE && v.myArmy * BP < FALLBACK_RATIO_BP * v.foeArmy && v.foeFront !== null && v.foeFront < e.turretCover + FALLBACK_REACH;
+      const wantHold = !siege && !allIn && !agePress && (weak || ballCharging || ageBehind || (gateFailed && W.hold >= HOLD_ON_GATE_BP));
       const want = baiting ? 'charge' : falling ? 'fallback' : wantHold ? 'hold' : 'charge';
       // A18.17.11 "Building" (V+) and "Tiers" (VII+): a passed push gate first lets the troops gathered at the flag
       // form up and waits for an own War Cry about to be ready, at most FORM_UP_TICKS; chargers go at once onto a
@@ -1158,16 +1143,10 @@ export class Brain {
         formUp = v.now - this.formUpSince < FORM_UP_TICKS;
       } else this.formUpSince = null;
       if (want !== v.stance && !formUp) {
-        let spot = want === 'hold' && t.movesFlag ? this.flagSpot(v, defendingFlag, ropeSoon(obs, v.now)) : null;
-        // Drop 3 (VII+): a Hold whose ball would stand behind own hardlight in an EMP's reach backs its flag off, or
-        // is not taken at all (the bot keeps charging).
-        let skip = false;
-        if (want === 'hold' && s3 && t.sig3Timing) {
-          const lim = this.empBallSpot(v, spot ?? Math.trunc(v.holdP / MILLI));
-          if (lim === null) skip = true;
-          else if (lim !== (spot ?? Math.trunc(v.holdP / MILLI))) spot = lim;
-        }
-        if (!skip) add(spot !== null && spot * MILLI !== v.holdP && !this.flagReverses(v, spot) ? { kind: 'stance', stance: want, holdP: spot } : { kind: 'stance', stance: want }, SCORE.stance);
+        const spot = want === 'hold' && t.movesFlag ? this.flagSpot(v, weak || facingBall || ballCharging || ageBehind, ropeSoon(obs, v.now)) : null;
+        // Drop 3 (VII+, `empBallSpot`): no Hold whose ball stands behind own hardlight in an EMP's reach (null: none).
+        const lim = spot !== null && s3 && t.sig3Timing ? empBallSpot(v, spot, e, FLAG_NEAR, this.sig3Read) : spot;
+        if (spot === null || lim !== null) add(lim !== null && lim * MILLI !== v.holdP && !this.flagReverses(v, lim) ? { kind: 'stance', stance: want, holdP: lim } : { kind: 'stance', stance: want }, SCORE.stance);
       } else if (want !== 'charge' && v.now - this.stanceTick >= OVERCOMMIT_AFTER_TICKS && !facingBall && !lrHeld && !shieldHeld && !lineHeld) {
         // Not into a held ball it reads (F1-AI): since a mistaken stance keeps the stance dwell, an over-commit into a
         // held ball is a charge of 8 s or more into it, which made the shield and flag balls win 10 points more in
@@ -1176,13 +1155,13 @@ export class Brain {
       }
     }
     // Hold flag moves while Holding (no stance cooldown, at most once per 1 s).
-    if (stanceTier && t.movesFlag && v.stance === 'hold' && v.flagReady && !siege && !tapBusy) {
-      let spot: number | null = this.flagSpot(v, defendingFlag, ropeSoon(obs, v.now));
-      // Drop 3 (VII+): no held ball behind own hardlight within reach of an enemy EMP switch; back off, or Charge.
-      if (s3 && t.sig3Timing) spot = this.empBallSpot(v, spot);
-      if (spot === null) {
+    if (stanceTier && t.movesFlag && v.stance === 'hold' && v.flagReady && !siege && taps?.busy !== true) {
+      const spot = this.flagSpot(v, weak || facingBall || ballCharging || ageBehind, ropeSoon(obs, v.now));
+      // Drop 3 (VII+, `empBallSpot`): the flag backs off from an EMP; where it cannot, the bot charges instead.
+      const lim = s3 && t.sig3Timing ? empBallSpot(v, spot, e, FLAG_NEAR, this.sig3Read) : spot;
+      if (lim === null) {
         if (v.stanceReady) add({ kind: 'stance', stance: 'charge' }, SCORE.stance);
-      } else if (Math.abs(spot * MILLI - v.holdP) >= FLAG_MIN_MOVE && !this.flagReverses(v, spot)) add({ kind: 'flag', holdP: spot }, SCORE.flag);
+      } else if (Math.abs(lim * MILLI - v.holdP) >= FLAG_MIN_MOVE && !this.flagReverses(v, lim)) add({ kind: 'flag', holdP: lim }, SCORE.flag);
     }
 
     // Forts (A16.14.7, forts.ts): inside the gold ledger, safe pads only, never in front of Heavies.
@@ -1198,7 +1177,7 @@ export class Brain {
     const lsMargin = 2 * mem.worstBaseLoss(t.snapshotDelayTicks + 2) + LAST_STAND_MARGIN_BP + (hot ? gateFallRiskBp(v, book) : 0);
     if (v.lastStandArmed && !this.opening.autoLastStand && v.baseHpBp - lsMargin > e.lastStandAutoBp) {
       const near = v.foes.filter((u) => u.p <= e.lastStandRadius).length;
-      if (near >= LAST_STAND_FOES) add({ kind: 'lastStand' }, SCORE.lastStand);
+      if (near >= LAST_STAND_FOES) add({ kind: 'lastStand' }, taps?.busy === true ? TAP_LAST_STAND_SCORE : SCORE.lastStand);
     }
 
     // While baiting the bank stays banked: only the bait, stance, casts, Evolve and Last Stand (A2.9.9).
@@ -1302,10 +1281,8 @@ export class Brain {
       }
     }
     if (action.kind === 'stance') this.stanceTick = v.now;
-    // Drop 3: a chosen tap starts; a chosen return to Hold ends it; a train in a split's first half counts.
-    const tp = this.offeredTap();
-    if (tp && action === tp.action) this.sig3.tap = { kind: tp.kind, since: v.now, until: tp.until, holdP: Math.trunc(v.holdP / MILLI) };
-    else if (this.sig3.tap && action.kind === 'stance' && v.stance === 'charge') this.sig3.tap = null;
+    // Drop 3: a chosen tap starts and a chosen return ends it (`commitTap`); a train in a split's first half counts.
+    if (s3) commitTap(this.sig3, taps?.offer ?? null, action, v);
     if (action.kind === 'train') this.sig3.noteSpend(action.cost);
     const flagTo = action.kind === 'flag' || action.kind === 'stance' ? action.holdP : undefined;
     if (flagTo !== undefined && flagTo * MILLI !== v.holdP) this.flagMove = { tick: v.now, dir: Math.sign(flagTo * MILLI - v.holdP) };
@@ -1722,20 +1699,7 @@ export class Brain {
         sig2(c) +
         (s3Answers ? fuseTrainBonus(c, v, book) + healTagsBonus(c, v, book) : 0),
       order: (scored) => {
-        if (livingFirst) {
-          let mechBest = -1;
-          let living: Scored | null = null;
-          for (const x of scored) {
-            if (x.action.kind !== 'train') continue;
-            const c = book.units[x.action.card];
-            if (mech(c)) mechBest = Math.max(mechBest, x.score);
-            else if (livingFront(c) && (!living || x.score > living.score)) living = x;
-          }
-          if (living && mechBest >= living.score) {
-            living.score = mechBest + 1;
-            this.sig3Read.livingFirst = true;
-          }
-        }
+        if (livingFirst) livingFirstOrder(scored, book, this.sig3Read);
         if (!coverFirst) return;
         let shooter = -1;
         let cover: Scored | null = null;
@@ -2054,14 +2018,8 @@ export class Brain {
   private powerCtx(rng: Sfc32State | null, v: View): PowerContext {
     const { book, tier: t } = this.cfg;
     const e = book.econ;
-    // Drop 3 (V+, A18.17.18): a planter with a pending charge (a dud if it stops) and an enemy its own Sky Hermit's pulse
-    // marked count ×1.5 in a power's value. Never on content without drop-3 facts.
-    let sig3Bp: PowerContext['sig3Bp'];
-    if (sig3On(book) && t.sig3Plans) {
-      const planters = planterIds(v);
-      const now = v.obs.tick;
-      sig3Bp = (u) => (planters.has(u.id) ? PLANTER_POWER_BP : this.sig3.marked(u.id, now) ? MARKED_POWER_BP : BP);
-    }
+    // Drop 3 (V+, `sig3PowerWeight`): a planter with a pending charge and an enemy the own pulse marked ×1.5.
+    const sig3Bp = sig3On(book) && t.sig3Plans ? sig3PowerWeight(v, this.sig3) : null;
     return {
       ...(sig3Bp ? { sig3Bp } : {}),
       reach: e.powerReach,
@@ -2073,85 +2031,6 @@ export class Brain {
       // A18.17.11 (V+): a closing or closed legionary counts ×1.2 in a power's value.
       shellBp: t.sigLegion ? SHELL_POWER_BP : BP,
     };
-  }
-
-  /**
-   * The drop-3 Charge taps from Hold (A18.17.18, `sig3.ts`), offered above the plain stance score so they win over it:
-   * - V+ (`sig3Plans`): an enemy hardlight wall reads switched off and own shooters reach it: Charge, for at most
-   *   {@link EMP_WINDOW_TICKS};
-   * - VII+ (`sig3Timing`): a locked bomb point covers at least three own held, unengaged troops with time for the slowest
-   *   to walk out: Charge until the bomb lands.
-   * A tap in progress goes back to Hold (at its flag) once the stance gap allows and the tap is over, unless the bot's
-   * plain stance read no longer wants Hold (then it keeps the Charge as its own).
-   * Returns true while a tap is offered or runs, so the plain stance and flag logic stay out of it. `blocked`: Siege or
-   * all-in (no taps).
-   */
-  private sig3Taps(v: View, holdWanted: boolean, blocked: boolean, add: (a: BotAction, score: number) => void): boolean {
-    const t = this.cfg.tier;
-    const tr = this.sig3;
-    const tap = tr.tap;
-    if (tap) {
-      if (v.stance === 'hold') {
-        // Not on the lane yet: the command may still be in flight; dropped once it plainly never landed.
-        if (v.now - tap.since >= TAP_LAND_TICKS) tr.tap = null;
-        else return true;
-      } else if (v.stance === 'charge') {
-        if (!holdWanted || blocked) {
-          tr.tap = null;
-          return false;
-        }
-        const over = v.now >= tap.until || (tap.kind === 'emp' && !wallOffInReach(v));
-        if (v.stanceReady && over) {
-          const back: BotAction = { kind: 'stance', stance: 'hold', holdP: tap.holdP };
-          add(back, TAP_SCORE);
-          this.sig3Read.tap = 'back';
-          return true;
-        }
-        return true;
-      } else {
-        tr.tap = null;
-        return false;
-      }
-    }
-    if (blocked || v.stance !== 'hold' || !v.stanceReady) return false;
-    const lands = v.now + 1;
-    if (t.sig3Timing) {
-      const impact = holdBreakImpact(v, lands);
-      if (impact !== null) {
-        const a: BotAction = { kind: 'stance', stance: 'charge' };
-        add(a, TAP_SCORE);
-        this.sig3Read.tap = 'dive';
-        this.tapPending = { kind: 'dive', action: a, until: Math.max(impact + 1, lands + AI_STANCE_GAP_TICKS) };
-        return true;
-      }
-    }
-    if (t.sig3Plans && wallOffInReach(v)) {
-      const a: BotAction = { kind: 'stance', stance: 'charge' };
-      add(a, TAP_SCORE);
-      this.sig3Read.tap = 'emp';
-      this.tapPending = { kind: 'emp', action: a, until: lands + EMP_WINDOW_TICKS };
-      return true;
-    }
-    return false;
-  }
-
-  /** The tap this decision offered (read after the choice; a method so the type is not narrowed to its reset). */
-  private offeredTap(): { kind: 'emp' | 'dive'; action: BotAction; until: number } | null {
-    return this.tapPending;
-  }
-
-  /**
-   * The Hold flag `spot` (whole lu) under the hardlight ball's limit (VII+, `hardlightFlagLimit`): unchanged without an
-   * own hardlight wall at it near an enemy EMP switch, backed off to the limit, or null where the limit lies behind the
-   * nearest legal flag (then the bot does not hold a ball there).
-   */
-  private empBallSpot(v: View, spot: number): number | null {
-    const e = this.cfg.book.econ;
-    const lim = hardlightFlagLimit(v, spot * MILLI, FLAG_NEAR);
-    if (lim === null || lim >= spot * MILLI) return spot;
-    this.sig3Read.empBall = true;
-    if (lim < e.flagMin) return null;
-    return Math.trunc(Math.trunc(lim / e.flagSnap) * e.flagSnap / MILLI);
   }
 
   /** The tier's ROI bar plus the personality shift (A2.9.9), bp. */
