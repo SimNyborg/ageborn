@@ -272,6 +272,13 @@ mkdir -p reports/sig2-holdback && git add -f reports/sig2-holdback
 
 Results go to `gates-f2r2-<N>`.
 
+The tiny check on the measured commit (here, 2 workers) ran all 54 batches and the three hold-back batches: every one
+exits 0. `main-ipy06f`'s own changes since round 1 do not move drop 1 or drop 2 play. These are item 58's tools, the
+drop-3 M0 sim code and the UI. The checks:
+- The 47 drop batches came out field for field identical with the same tiny run on round 1's tree (3eabfd9) merged
+  with 6efc1d5c, which has no `main-ipy06f`.
+- The seven reference batches came out identical with round 1's own tiny run.
+
 **The merge** (on a checkout of the measured commit):
 
 ```sh

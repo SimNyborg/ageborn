@@ -6,6 +6,14 @@ Worktree `S/wt-sig-gates`, branch `f2-gates` (from `f2-lead` 7d3aff8: `main-ipy0
 
 ## Status (newest first)
 
+- 2026-12-25 ~12:30 UTC: cloud round 2 prepared. f2-lead 6efc1d5c (round 2's numbers, sig2-08564c53, SIG-CONTENT's
+  texts) merged into f2-gates on main-ipy06f (f8d07459). New: the `holdback.<card>+<card>` variant and
+  `tools/gates/holdback.sh` (the raider hold-back beside the drop: the Powder Monkey's and the Dispatch Rider's G1 rows,
+  the raider rush in `short.medieval`), the rush fielding a held-back raider by its Raider chip (`isRaiderCard`). Go
+  file `tools/gates/f2-round-2.json` (measured 3665de6): 54 batches in five shards of about 41-47 minutes, shard 2 adds
+  the hold-back. The tiny check: all 57 exit 0. Main's changes do not move drop 1 or drop 2 play: identical field for
+  field against the same tiny run without main. Tests: both tsc projects clean; tools, golden and signature tests 520
+  pass with long timeouts.
 - 2026-12-25 ~10:00 UTC: cloud round 1 is in (`gates-f2r1-1` to `-5`, measured 3eabfd9): merged into `reports/f2r1`,
   the table built; summary in `docs/signatures/reports/gates.md` ("Drop 2, F2 cloud round 1"), the reading sent to
   the lead. The same day drop 1's release run 3 table (79afd5a, with the Full War length ablation).
