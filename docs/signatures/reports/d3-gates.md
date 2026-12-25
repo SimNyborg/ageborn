@@ -3,7 +3,7 @@
 **Status:** the "now" half of PLAN-3 6.10 is built and pushed on `d3-gates`: G3a (merged), the drop-3 fixture, the
 kinds and their off variants, the event counts, "AI off", G2's scenarios, G5's proxies, the SK rows with the SK3
 lever drivers, G4, G1's reported rows, G6's breakers, WP, the smoke event table, the shard table and a CLI. What waits
-is listed below with what it waits for. Branch `d3-gates`, merged up to `main-ipy06f` f2ba3e4 (SIM-A3, SIM-B3 and C3a in).
+is listed below with what it waits for. Branch `d3-gates`, merged up to `main-ipy06f` 6e08463 (SIM-A3, SIM-B3 and C3a in).
 
 Brief: PLAN-3 section 6.10, only the parts that run now behind the switch (PLAN-3 section 4). Everything plays a
 drop-3-shaped fixture (`tools/test/drop3Fixture.ts`); none of it changes `src/`.
