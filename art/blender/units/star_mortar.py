@@ -2,10 +2,11 @@
 ~70 lu.
 
 Look (A11, Cosmic palette): a legion artillerist in the void undersuit and violet armour, the legion dome helmet
-(team brow band and crest, a dark visor with light violet eyes that act), a team chest plate with the pale star,
-team shoulder pads and team greaves. On his shoulder a squat gravity mortar: a star-white bell-mouthed tube with
-a team band and two mint field rings, a violet breech. On his back a rack of three tiny stars in a star-white
-frame. The shot is a tiny white star wrapped in a mint glow.
+(team brow band and crest, a dark visor with light violet eyes that act) with a whip antenna to his spotter, a team
+chest plate with the pale star, team shoulder pads and team greaves, a spare team tube slung across his back on a
+strap, its bell behind his helmet (item 55 audit 2, art-7: the four legion troopers wore one dome). On his shoulder
+a squat gravity mortar: a star-white bell-mouthed tube with a team band and two mint field rings, a violet breech.
+On his back a rack of three tiny stars in a star-white frame. The shot is a tiny white star wrapped in a mint glow.
 
 "A viewer expects a mortarman of the stars: the tube tilts up, the field rings charge around a captured star,
 thoomp, and the star sails high; he reaches back for the next one."
@@ -87,6 +88,22 @@ def _tube(rig, j):
 RIG = None
 
 
+def _slung_tube(rig):
+    """(art-7) A spare tube slung across the back behind the rack, team with a star-white bell standing up behind the
+    helmet, on a team strap across the chest. It stays inside the back rack's depth (the sheet's +2% budget) and
+    adds team (the idle's team floor, 18%)."""
+    a, b = (-15.4, 3.0, 24.0), (-10.4, 3.0, 56.0)
+    g = Geo().capsule(a, b, 2.8, 2.8, segs=14, rings=2)
+    rig.part("torso", g, team=True)
+    g = Geo().lathe([(2.6, 0), (4.4, 0.4), (4.6, 3.4), (2.8, 3.8)], (-10.8, 3.0, 53.6), (-9.8, 3.0, 59.4), segs=18)
+    rig.part("torso", g, F.STAR, finish="gloss", outline_hex=F.STAR_TRIM)
+    g = Geo()
+    pts = [(7.0, -9.6, 39.0), (4.0, -10.6, 33.0), (0.0, -10.8, 27.0), (-5.0, -10.0, 21.0)]
+    for p0, p1 in zip(pts, pts[1:]):
+        g.capsule(p0, p1, 1.2, segs=8, rings=2)
+    rig.part("torso", g, team=True, outline=0.5)      # a team strap: it crosses the team chest plate
+
+
 def build(rig):
     rig.visor_rest = "droop"   # Track FACES: this card's resting visor glyph (kit_future)
     global RIG
@@ -122,6 +139,8 @@ def build(rig):
     rig.track("muzzle", "tube", MUZZLE)
     KI.loose(rig, "tube_loose", G0, lambda j: _tube(rig, j))
     FW.cosmic_helmet(rig, "dome")
+    W.antenna(rig)
+    _slung_tube(rig)
     FW.cosmic_body(rig)
     rf = FC.Face(rig, "torso", [Geo().blob((-13.5, 0, 31.0), (2.6, 8.6, 10.0), p=3.4)])
     FW.panel_lines(rig, "torso", rf, [[FW.sc(rf, -13.6, z, -8.4), FW.sc(rf, -15.6, z, -7.4)] for z in (28.0, 34.0)],

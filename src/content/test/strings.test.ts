@@ -182,7 +182,7 @@ describe('strings that spell out table numbers', () => {
   it('quests (A6.7)', () => {
     const fast = quest('fast_final_age').beforeMsByFormat ?? {};
     for (const f of ['short', 'standard', 'full'] as const) expect(s('quest.fast_final_age.name')).toContain(mmss(fast[f] ?? 0));
-    expect(s('quest.power_hits_5.name')).toContain(`${quest('power_hits_5').minHits}+`);
+    expect(s('quest.power_hits_5.name')).toContain(`${quest('power_hits_5').minHits} enemies`);
     expect(s('quest.fast_base_kill.name')).toContain(mmss(quest('fast_base_kill').beforeMs ?? 0));
   });
 

@@ -18,6 +18,7 @@ import { fnv1a32 } from '../../src/core';
 import { mintContentFor } from '../../src/content/mint';
 import { isMintRun } from './mint';
 import { dropContent, merge15Run, signatureDrop } from './signatures';
+import { upgradesBot, upgradesOn, withUpgrades } from './upgrades';
 
 export const PATCH_ENV = 'AGEBORN_PATCH';
 
@@ -49,12 +50,15 @@ let cached: { key: string; content: CompiledContent } | null = null;
 export function patchedGameContent(): CompiledContent {
   const drop = signatureDrop();
   const merged = merge15Run();
-  // `--mint` (queue item 42): the Mint content on top of the drop (not with item 15's merge).
+  // `--mint` (queue item 42): the Mint content on top of the drop (not with item 15's merge); then `--upgrades 1`
+  // (queue item 12 prototype) plays War Council III and the turret paths on top of that (not with the merge either).
   const mint = isMintRun() && !merged;
-  const base = mint ? mintContentFor({ signatures: drop }) : dropContent(drop, merged);
+  const paths = upgradesOn() && !merged;
+  const bot = upgradesBot();
+  const base = withUpgrades(mint ? mintContentFor({ signatures: drop }) : dropContent(drop, merged), paths, bot);
   const file = process.env[PATCH_ENV];
   if (!file) return base;
-  const key = `${drop}|${merged ? 'm15' : ''}|${mint ? 'mint' : ''}|${file}`;
+  const key = `${drop}|${merged ? 'm15' : ''}|${mint ? 'mint' : ''}|${paths ? 1 : 0}|${bot ?? ''}|${file}`;
   if (cached?.key === key) return cached.content;
   const patch = JSON.parse(readFileSync(file, 'utf8')) as Json;
   const content = applyPatch(base, patch, path.basename(file, path.extname(file)));

@@ -1,0 +1,353 @@
+/*
+ * The turret path in the mount popover and the Council pips on the tray cards (queue item 12 prototype, behind
+ * `upgradePaths`; item 12 addendum A.6). A Council pip is a flat round boss in the team colour with a lighter rim
+ * and one top-left highlight, or an empty ink ring: never faceted, never bronze, silver or gold (those are the
+ * level trims' and the rarities').
+ */
+
+/* ---------------------------------------------------------------- Council pips */
+
+.council-pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  --pip: 10px;
+}
+
+.council-pips.is-sm {
+  gap: 2px;
+  --pip: 8px;
+}
+
+.council-pip {
+  width: var(--pip);
+  height: var(--pip);
+  box-sizing: border-box;
+  border: 2px solid var(--hud-ink);
+  border-radius: 50%;
+  background: rgba(8, 10, 14, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
+.council-pip.is-on {
+  background:
+    radial-gradient(
+      circle at 34% 30%,
+      rgba(255, 255, 255, 0.85) 0 14%,
+      transparent 22%
+    ),
+    radial-gradient(
+      circle at 50% 50%,
+      var(--team, var(--hud-me)) 0 52%,
+      color-mix(in srgb, var(--team, var(--hud-me)) 62%, #fff) 60% 72%,
+      color-mix(in srgb, var(--team, var(--hud-me)) 70%, #000) 80%
+    );
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+  animation: council-pip-stamp 220ms var(--ui-ease-back) backwards;
+}
+
+/* A new rank stamps in: 1.35 to 1 with an overshoot (A.6 Motion). */
+@keyframes council-pip-stamp {
+  from {
+    scale: 1.35;
+    opacity: 0.4;
+  }
+}
+
+/* A tray card's pips: a short row filling left to right (as in the popover), tucked under the class icon and clear of
+   the price (top left) and every word of the name, a two-line name included (phase 3 FIX 1: a ladder down the right
+   edge reached into two-line names at 844 x 390). `councilPips.spec.ts` checks it at every tray size. */
+.hud-card-pips {
+  position: absolute;
+  top: 29px;
+  right: 4px;
+  z-index: 3;
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 99px;
+  background: rgba(8, 10, 14, 0.72);
+  pointer-events: none;
+  transition: opacity var(--ui-dur-micro) var(--ui-ease-out);
+}
+
+/* Phones: the icon is 2-18 px down the right edge; the row sits under it, above a two-line name's first word. */
+.hud.is-compact .hud-card-pips {
+  top: 20px;
+  right: 2px;
+  padding: 2px;
+}
+
+/* While a card counts its gold wait the player is planning the buy, so the pips stay readable but dim, and slip under
+   the wait pill (both are layer 3 otherwise) wherever a small card brings them together (phase 3 round 2, N1). */
+.hud-card:has(.hud-card-wait) .hud-card-pips {
+  z-index: 2;
+  opacity: 0.35;
+}
+
+/* Very narrow cards (the tightest phone trays): the icon drops under the price at the right edge, so the row sits
+   beside it, on its left, level with its middle (hud.css puts the 14 px icon 20 px down, 1 px from the edge). */
+@container hudcards (max-width: 380px) {
+  .hud .hud-card .hud-card-pips {
+    top: 25px;
+    right: 19px;
+  }
+
+  .hud .hud-card .hud-card-pips .council-pips {
+    --pip: 6px;
+    gap: 1.5px;
+  }
+}
+
+/* Tiny cards (the 667 x 375 tray, 29 x 39): the icon is a gem on the top border and the tray shows no names, so the
+   row sits at the foot, where a name would be. */
+@container hudcards (max-width: 350px) {
+  .hud .hud-card .hud-card-pips {
+    top: auto;
+    bottom: 3px;
+    right: 50%;
+    translate: 50% 0;
+  }
+}
+
+/* ---------------------------------------------------------------- the path in the popover */
+
+.turret-path {
+  margin: 2px 0 4px;
+}
+
+.turret-path-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 20px;
+}
+
+.turret-path-now {
+  color: var(--hud-dim);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.turret-path-sub {
+  margin: 6px 0 0;
+  color: var(--hud-dim);
+  font-size: 12px;
+}
+
+.turret-path-row,
+.turret-path-branch {
+  position: relative;
+  width: 100%;
+  margin-top: 6px;
+  box-sizing: border-box;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #3b4a63, #29344a);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 0 0 1px rgba(8, 10, 14, 0.9),
+    0 2px 0 rgba(8, 10, 14, 0.6);
+  color: var(--hud-text);
+  text-align: left;
+  transition:
+    transform var(--ui-dur-release) var(--ui-ease-back),
+    box-shadow var(--ui-dur-micro) ease-out;
+}
+
+.turret-path-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 6px 10px 6px 6px;
+}
+
+.turret-path-row:active,
+.turret-path-branch:active {
+  transform: scale(var(--ui-press-scale));
+  transition-duration: var(--ui-dur-press);
+}
+
+/* Selected for its confirming tap: a bright rim in the team colour. */
+.turret-path-row.is-armed,
+.turret-path-branch.is-armed {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 0 0 2px var(--hud-me),
+    0 0 14px 2px color-mix(in srgb, var(--hud-me) 55%, transparent);
+}
+
+.turret-path-row.is-dim,
+.turret-path-branch.is-dim {
+  opacity: 0.62;
+}
+
+.turret-path-roman {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--hud-ink);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 40%,
+    color-mix(in srgb, var(--hud-me) 70%, #fff),
+    var(--hud-me) 70%
+  );
+  color: #fff;
+  font-size: 13px;
+  font-weight: 900;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+}
+
+.turret-path-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.turret-path-name {
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+.turret-path-desc {
+  color: var(--hud-dim);
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.turret-path-cost {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  color: var(--hud-gold);
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.turret-path-cost.is-poor {
+  color: var(--hud-bad);
+}
+
+/* Rank III: two buttons side by side, each with its part's badge. */
+.turret-path-fork {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.turret-path-branch {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 92px;
+  padding: 8px 8px 6px;
+}
+
+.turret-path-branch .turret-path-cost {
+  margin-top: auto;
+}
+
+/* The branch badges echo the part the turret gets: a dark iron cap, a smoking pot. */
+.turret-path-badge {
+  width: 22px;
+  height: 18px;
+  margin-bottom: 2px;
+  border: 2px solid var(--hud-ink);
+  box-sizing: border-box;
+}
+
+.turret-path-badge.is-heavy_shot {
+  border-radius: 10px 10px 4px 4px;
+  background: linear-gradient(180deg, #6d7280, #3a3e48 60%, #262930);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28);
+}
+
+.turret-path-badge.is-tar_shot {
+  border-radius: 4px 4px 9px 9px;
+  background: linear-gradient(180deg, #8a5a2b 0 30%, #2a1c12 30%);
+  box-shadow: 0 -5px 0 -2px rgba(160, 160, 160, 0.55);
+}
+
+/* A refused press says why on the row, with the HUD's 2-frame shake. */
+.turret-path-why {
+  margin-top: 6px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--hud-deny) 30%, rgba(8, 10, 14, 0.85));
+  color: #ffe3de;
+  font-size: 12px;
+  font-weight: 800;
+  animation: turret-path-shake 140ms steps(2) 1;
+}
+
+@keyframes turret-path-shake {
+  0% {
+    translate: -3px 0;
+  }
+  50% {
+    translate: 3px 0;
+  }
+}
+
+.hud[data-reduce-motion="true"] .council-pip.is-on {
+  animation: council-pip-fade 150ms ease-out backwards;
+}
+
+.hud[data-reduce-motion="true"] .turret-path-why {
+  animation: none;
+}
+
+@keyframes council-pip-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .council-pip.is-on {
+    animation: council-pip-fade 150ms ease-out backwards;
+  }
+
+  .turret-path-why {
+    animation: none;
+  }
+}
+
+/* Phones (the compact HUD): the path takes less height, and a tall popover scrolls inside the HUD. */
+.hud.is-compact .hud-pop:has(.turret-path) {
+  max-height: calc(100% - 12px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.hud.is-compact .turret-path-row {
+  min-height: 48px;
+  padding: 4px 8px 4px 4px;
+}
+
+.hud.is-compact .turret-path-roman {
+  width: 28px;
+  height: 28px;
+}
+
+.hud.is-compact .turret-path-branch {
+  min-height: 0;
+  padding: 6px 7px 5px;
+}
+
+.hud.is-compact .turret-path-badge {
+  width: 18px;
+  height: 14px;
+}
+
+.hud.is-compact .turret-path-name {
+  font-size: 13px;
+}
+

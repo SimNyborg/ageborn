@@ -53,7 +53,7 @@ import {
   type SoundDef,
   type SoundGroup,
 } from './sounds';
-import { currentSoundSet, musicFor, sfxFilesFor, type SoundSet } from './soundSet';
+import { currentSoundSet, hasLivePicks, musicFor, sfxFilesFor, type SoundSet } from './soundSet';
 import { createAudioContext, isRunning, keepAlive, unlockContext } from './unlock';
 import {
   balancePan,
@@ -951,8 +951,9 @@ export function createWebAudioService(o: CreateAudioOptions = {}): { service: We
   const set = o.soundSet ?? currentSoundSet();
   const service = new WebAudioService({
     ...o,
-    ...(o.sfxFiles === undefined && set !== 'shipped' ? { sfxFiles: sfxFilesFor(set) } : {}),
-    ...(o.music === undefined && set !== 'shipped' ? { music: musicFor(set) } : {}),
+    // the dev switch's whole test batch, or the owner's picks from it (`LIVE_PICKS`) for every player
+    ...(o.sfxFiles === undefined && (set !== 'shipped' || hasLivePicks()) ? { sfxFiles: sfxFilesFor(set) } : {}),
+    ...(o.music === undefined && (set !== 'shipped' || hasLivePicks()) ? { music: musicFor(set) } : {}),
   });
   // With the recorded sheets the boot render is wasted work (perf audit 2026-10-01: 0.6 s of main
   // thread on a mid-range phone, the longest boot task). A sound played before its sheet decodes

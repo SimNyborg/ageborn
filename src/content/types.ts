@@ -493,8 +493,11 @@ export interface NameTables {
    * like the cards ("Hester Powdermonkey", "Gus Moonduster"). Whole names, never syllables.
    */
   commanders: Record<AgeId, { given: string[]; surnames: string[] }>;
-  /** Auto profile names: prefix, a dash and `digits` digits ("Chief-4821"; A6.1). */
-  player: { prefixes: string[]; digits: number };
+  /**
+   * Auto profile names: a title and a Stone Age byname, no digits ("Chief Flintfoot"; A6.1, item 55 audit 2 ui-8).
+   * No byname is a General's or an AI Commander's name, and the pair fits the 16-letter name field.
+   */
+  player: { titles: string[]; bynames: string[] };
   /** The simulated online players of the Ladder (owner decision 2026-10-07; meta `onlinePlayer.ts`). */
   online: OnlineNameTables;
 }

@@ -164,7 +164,9 @@ function build(base: CompiledContent, id: string): CompiledContent {
       const now = base.units[card];
       if (!was || !now) throw new Error(`variant ${id}: "${card}" is not a unit of both contents`);
       if (now.signature?.family !== 'raider') throw new Error(`variant ${id}: "${card}" is not one of the drop's raiders`);
-      units[card] = { ...was, signature: now.signature };
+      // the Raider chip and the card's weak list (`weakVs`, compiled from the matrix, which stays the drop's) are the
+      // drop's, as the content's HELD_BACK builds them
+      units[card] = { ...was, signature: now.signature, weakVs: now.weakVs };
     }
     return { ...base, units };
   }
