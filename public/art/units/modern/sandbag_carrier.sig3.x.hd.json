@@ -210,7 +210,7 @@
  "meta": {
   "app": "ageborn art/blender pipeline",
   "version": "2",
-  "image": "sandbag_carrier.sig.x.hd.png",
+  "image": "sandbag_carrier.sig3.x.hd.png",
   "format": "RGBA8888",
   "size": {
    "w": 512,
@@ -285,8 +285,8 @@
     "frameSuffix": "_team",
     "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
    },
-   "poseSheet": "sig",
-   "drop": null
+   "poseSheet": "sig3",
+   "drop": 3
   }
  }
 }
