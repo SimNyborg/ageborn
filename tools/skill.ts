@@ -34,6 +34,16 @@ import { crashCheck, fmtNum, markdownTable, REPORTS_DIR, startReport, type Check
 export type SkillMode = 'smoke' | 'full';
 
 /** The seventeen rows, in the design's order. */
+export const FLOOR_MODES = ['phase-in', 'whole', 'live'] as const;
+export type FloorMode = (typeof FLOOR_MODES)[number];
+
+/** The floor rules of an arena under a floor mode (the lead's decision 1: Home defence from match 3, the counter floor from Arena 2). */
+export function floorRules(mode: FloorMode, arena: 1 | 2): string[] {
+  if (mode === 'live') return [];
+  if (mode === 'whole') return ['floor'];
+  return arena === 2 ? ['floor-home', 'floor-counter'] : ['floor-home'];
+}
+
 export const SKILL_ROWS = ['SK1', 'SK2', 'SK3', 'SK4', 'SK4b', 'SK5', 'SK6', 'SK6b', 'SK7', 'SK8', 'SK9', 'SK9b', 'SK10', 'SK11', 'SK12', 'SK13', 'SK14'] as const;
 export type SkillRow = (typeof SKILL_ROWS)[number];
 
@@ -52,6 +62,13 @@ export interface SkillOptions {
   level: number;
   /** The level the floor rows play at (SK9, SK9b: Arena 1's bot level). */
   floorLevel: number;
+  /** Arena 2's bot level (SK9's Arena 2 row). */
+  floorLevel2: number;
+  /**
+   * The floor the floor rows' bots play (the lead's decision 1): `phase-in` (Home defence in Arena 1, Home defence and
+   * the counter floor from Arena 2, the default), `whole` (the whole floor, turrets included, in both) or `live`.
+   */
+  floor: FloorMode;
   /** AI rule switches every bot seat plays with (`src/ai` experiments, item 58 change 3; none: the live AI). */
   botRules: string[];
   /** SK3's levers to run (null: every built one). */
@@ -71,6 +88,8 @@ export function skillDefaults(mode: SkillMode): Omit<SkillOptions, 'workers' | '
     formats: mode === 'full' ? ['short', 'standard'] : ['short'],
     level: 7,
     floorLevel: 1,
+    floorLevel2: 2,
+    floor: 'phase-in',
     botRules: [],
     seed: 58_001,
   };
@@ -93,11 +112,11 @@ export const ROBIN: readonly ProxyId[] = [
 /** SK3's levers: the proxy that adds the habit to the reference, its change, and whether the design gates it. */
 export const LEVERS: readonly { id: string; proxy: ProxyId | null; change: string; built: boolean; note: string }[] = [
   { id: 'age_window', proxy: 'ctrbank_age_window', change: '1', built: false, note: "change 1's age-window lever (≥ +5 with change 1 on)" },
-  { id: 'horn_aware', proxy: 'ctrbank_horn_aware', change: '2', built: false, note:
-      "change 2's go/no-go for the horn band (≥ +5), not counted yet: the proxy holds at the 800 lu flag, the farthest the sim allows, which on the 2,000 lu lane pulls the army past mid-lane, 750 lu behind the band's edge; the row counts once a closer verb exists (such as item 28's lead)" },
+  { id: 'horn_aware', proxy: null, change: '2', built: false, note:
+      "excluded until a verb exists (the lead's decisions 3 and 6): `ctrbank_horn_aware` holds at the 800 lu flag, the farthest the sim allows, which on the 2,000 lu lane pulls the army past mid-lane, 750 lu behind the band's edge; it returns with item 28's lead or change 2's band-edge rule" },
   { id: 'siege_aware', proxy: 'ctrbank_siege_aware', change: '2', built: false, note: 'reported; the Siege advice and the Charge glow ship only at ≥ +5' },
   { id: 'cheapest_answer', proxy: 'ctrbank_cheap_answer', change: '4', built: false, note: "change 4's lever (≥ +5)" },
-  { id: 'fall_back', proxy: 'ctrbank_fall_back', change: '7', built: false, note: "change 7's gate on item 12 (≥ 50% against the reference with item 12's tree on)" },
+  { id: 'fall_back', proxy: 'ctrbank_fall_back', change: '7', built: false, note: "change 7's gate on item 12 (≥ 50% against the reference with item 12's tree on); the script counts its own turrets before it falls back" },
   { id: 'power_read', proxy: null, change: '8', built: false, note: 'needs change 8 (caught committed) and drop 1 states' },
   { id: 'muster_punish', proxy: null, change: '9', built: false, note: 'needs change 9 (the Legendary musters)' },
   { id: 'single_value', proxy: null, change: '11', built: false, note: 'needs change 11 (Single out)' },
@@ -117,11 +136,13 @@ export const SKILL_TARGETS = {
   sk6b: { share: 15, timeLeftSec: 90 },
   sk7: { pair: [55, 65] as const, sevenFive: 65, tenSeven: 60, fiveTen: 300, arena: 150 },
   sk8: { seven: 45, ten: 30 },
-  sk9: { zero: 40, two: 25 },
+  /** The lead's decision 1: Arena 1 relative (spam ≥ 5 points under the new player), Arena 2 absolute (≤ 40% vs 0 and II). */
+  sk9: { relative: 5, arena2: 40 },
   sk9b: [60, 70] as const,
   sk10: { one: [66, 74] as const, two: 85 },
   sk11: 1.8,
   sk12: { card: 3, ball: 45 },
+  /** Two-sided since the lead's decision 5: |fast − slow| ≤ 10 points. */
   sk13: 10,
   sk14: { mirror: 75 },
 } as const;
@@ -211,12 +232,15 @@ export function skillCells(o: SkillOptions): CellSpec[] {
       add({ tag: `sk8.10.${f}`, a: proxy('steady_ctrbank'), b: bot(10), matches: d, format: f, level: L });
     }
   }
-  if (want.has('SK9')) {
-    add({ tag: 'sk9.0', a: proxy('cheap_spam'), b: bot(0), matches: g, format: 'short', level: o.floorLevel });
-    add({ tag: 'sk9.2', a: proxy('cheap_spam'), b: bot(2), matches: g, format: 'short', level: o.floorLevel });
+  // The floor rows' bots add the arena's floor rules to `botRules`.
+  const floorBot = (t: number, arena: 1 | 2): SeatSpec => botSeat(t, [...new Set([...o.botRules, ...floorRules(o.floor, arena)])]);
+  if (want.has('SK9') || want.has('SK9b')) {
+    // Arena 1: the new player and cheap spam against the same tiers (SK9's Arena 1 row is relative to SK9b).
+    for (const t of [0, 1, 2]) add({ tag: `sk9b.${t}`, a: proxy('new_player'), b: floorBot(t, 1), matches: g, format: 'short', level: o.floorLevel });
   }
-  if (want.has('SK9b')) {
-    for (const t of [0, 1, 2]) add({ tag: `sk9b.${t}`, a: proxy('new_player'), b: bot(t), matches: g, format: 'short', level: o.floorLevel });
+  if (want.has('SK9')) {
+    for (const t of [0, 2]) add({ tag: `sk9.a1.${t}`, a: proxy('cheap_spam'), b: floorBot(t, 1), matches: g, format: 'short', level: o.floorLevel });
+    for (const t of [0, 2]) add({ tag: `sk9.a2.${t}`, a: proxy('cheap_spam'), b: floorBot(t, 2), matches: g, format: 'short', level: o.floorLevel2 });
   }
   if (want.has('SK10')) {
     // The tier V mirror with one side +k levels (the rating tool's level edge); full mode pools L3, L5 and L8.
@@ -228,7 +252,7 @@ export function skillCells(o: SkillOptions): CellSpec[] {
   if (want.has('SK12')) {
     for (const p of ['longrange_ball', 'shield_ball'] as const) add({ tag: `sk12.${p}`, a: proxy(p), b: bot(7), matches: g, format: 'short', level: L });
   }
-  if (want.has('SK13')) add({ tag: 'sk13', a: proxy('ctrbank_slow'), b: proxy('steady_ctrbank'), matches: d, format: 'short', level: L });
+  if (want.has('SK13')) add({ tag: 'sk13', a: proxy('ctrbank_hyst_slow'), b: proxy('ctrbank_hyst'), matches: d, format: 'short', level: L });
   return [...cells.values()];
 }
 
@@ -292,6 +316,14 @@ export function h2h(rs: readonly JobResult[]): H2H {
 
 /** First evolve (the `ascendStart` tick) of a side, or +∞ when it never evolved. */
 const firstEvolve = (m: MatchSummary, side: Side): number => m.sides[side].evolveTicks[0] ?? Number.POSITIVE_INFINITY;
+
+/** The difference of two rates in percent (a − b, points) with a 95% normal interval; the samples count as independent. */
+export function proportionGap(a: Estimate, b: Estimate): Estimate {
+  const value = a.value - b.value;
+  if (a.n <= 0 || b.n <= 0) return { value: Number.NaN, lo: Number.NaN, hi: Number.NaN, n: 0 };
+  const se = Math.sqrt((a.value * (100 - a.value)) / a.n + (b.value * (100 - b.value)) / b.n);
+  return { value, lo: value - 1.96 * se, hi: value + 1.96 * se, n: a.n + b.n };
+}
 
 /** SK5's decisive-pair row: of the decided matches, the share where the winner pressed Evolve first (ties count against). */
 export function winnerEvolvedFirst(rs: readonly JobResult[]): Estimate {
@@ -518,6 +550,8 @@ export async function runSkill(o: SkillOptions, content: CompiledContent = gameC
     formats: o.formats,
     level: o.level,
     floorLevel: o.floorLevel,
+    floorLevel2: o.floorLevel2,
+    floor: o.floor,
     botRules: o.botRules,
     seed: o.seed,
     workers: o.workers,
@@ -610,7 +644,7 @@ export async function runSkill(o: SkillOptions, content: CompiledContent = gameC
         row({
           row: 'SK3',
           kind: 'report',
-          metric: `Lever ${lv.id} (change ${lv.change}, ${f}): the reference with the habit vs without, paired seeds`,
+          metric: `Lever ${lv.id} (change ${lv.change}, ${f}): the reference with the habit vs without, paired seeds (a phase C target)`,
           value: `${fmtNum(pts.value, 1)} points [${fmtNum(pts.lo, 1)}, ${fmtNum(pts.hi, 1)}] (n ${x.matches}; Bell ${fmtNum(x.bellPct, 0)}%)`,
           target: `+${T.sk3.min} to +${T.sk3.max} points, interval excludes 0, none above +${T.sk3.ceiling}`,
           note: `${lv.note}; ${would} (judged when the change is built)`,
@@ -752,25 +786,44 @@ export async function runSkill(o: SkillOptions, content: CompiledContent = gameC
     }
   }
 
-  // SK9, SK9b
-  const floorOn = o.botRules.includes('floor');
+  // SK9, SK9b (the lead's decision 1: the floor phases in; SK9 is relative in Arena 1, absolute in Arena 2)
+  const fr1 = floorRules(o.floor, 1);
+  const fr2 = floorRules(o.floor, 2);
+  const floorName = (r: string[]): string => (r.length === 0 ? 'live AI' : r.join('+'));
+  const sk9b = h2h(['sk9b.0', 'sk9b.1', 'sk9b.2'].flatMap((t) => byTag.get(t) ?? []));
   if (want.has('SK9')) {
-    const z = h('sk9.0');
-    const t = h('sk9.2');
-    row({ row: 'SK9', kind: 'gate', metric: `Floor: cheapest spam vs tier 0 (L${o.floorLevel})`, value: z ? pct(z.rate) : '-', target: `≤ ${T.sk9.zero}%`, verdict: judge(M, 'gate', z?.rate.value ?? Number.NaN, { max: T.sk9.zero }, { percent: true }) });
-    row({ row: 'SK9', kind: 'gate', metric: `Floor: cheapest spam vs tier II (L${o.floorLevel})`, value: t ? pct(t.rate) : '-', target: `≤ ${T.sk9.two}%`, verdict: judge(M, 'gate', t?.rate.value ?? Number.NaN, { max: T.sk9.two }, { percent: true }) });
+    const spam = h2h(['sk9.a1.0', 'sk9.a1.2'].flatMap((t) => byTag.get(t) ?? []));
+    const np = h2h(['sk9b.0', 'sk9b.2'].flatMap((t) => byTag.get(t) ?? []));
+    const gap = proportionGap(np.rate, spam.rate);
+    row({
+      row: 'SK9',
+      kind: 'gate',
+      metric: `Floor, Arena 1 (L${o.floorLevel}, ${floorName(fr1)}): the new player minus cheap spam against tiers 0 and II, points`,
+      value: `${fmtNum(gap.value, 1)} points [${fmtNum(gap.lo, 1)}, ${fmtNum(gap.hi, 1)}] (new player ${pct(np.rate)}; spam ${pct(spam.rate)}: 0 ${fmtNum(h('sk9.a1.0')?.rate.value ?? Number.NaN, 1)}%, II ${fmtNum(h('sk9.a1.2')?.rate.value ?? Number.NaN, 1)}%)`,
+      target: `≥ +${T.sk9.relative} points`,
+      verdict: judge(M, 'gate', gap.value, { min: T.sk9.relative }),
+    });
+    for (const t of [0, 2]) {
+      const x = h(`sk9.a2.${t}`);
+      row({
+        row: 'SK9',
+        kind: 'gate',
+        metric: `Floor, Arena 2 (L${o.floorLevel2}, ${floorName(fr2)}): cheap spam vs tier ${t === 0 ? '0' : 'II'}`,
+        value: x ? pct(x.rate) : '-',
+        target: `≤ ${T.sk9.arena2}%`,
+        verdict: judge(M, 'gate', x?.rate.value ?? Number.NaN, { max: T.sk9.arena2 }, { percent: true }),
+      });
+    }
   }
   if (want.has('SK9b')) {
-    const rs = ['sk9b.0', 'sk9b.1', 'sk9b.2'].flatMap((t) => byTag.get(t) ?? []);
-    const all = h2h(rs);
-    const kind: RowKind = floorOn ? 'gate' : 'report';
+    const kind: RowKind = fr1.length > 0 ? 'gate' : 'report';
     row({
       row: 'SK9b',
       kind,
-      metric: `The new player: matches 3-20 proxy (starter plan, L${o.floorLevel}) vs tiers 0-II, pooled${floorOn ? ', floor on' : o.botRules.length > 0 ? `, rules ${o.botRules.join('+')}` : ', live AI'}`,
-      value: `${pct(all.rate)} (0: ${fmtNum(h('sk9b.0')?.rate.value ?? Number.NaN, 1)}%, I: ${fmtNum(h('sk9b.1')?.rate.value ?? Number.NaN, 1)}%, II: ${fmtNum(h('sk9b.2')?.rate.value ?? Number.NaN, 1)}%)`,
-      target: `${T.sk9b[0]}-${T.sk9b[1]}% with change 3's floor on`,
-      verdict: judge(M, kind, all.rate.value, { min: T.sk9b[0], max: T.sk9b[1] }, { percent: true }),
+      metric: `The new player, Arena 1: matches 3-20 proxy (starter plan, L${o.floorLevel}) vs tiers 0-II, pooled, ${floorName(fr1)}`,
+      value: `${pct(sk9b.rate)} (0: ${fmtNum(h('sk9b.0')?.rate.value ?? Number.NaN, 1)}%, I: ${fmtNum(h('sk9b.1')?.rate.value ?? Number.NaN, 1)}%, II: ${fmtNum(h('sk9b.2')?.rate.value ?? Number.NaN, 1)}%)`,
+      target: `${T.sk9b[0]}-${T.sk9b[1]}% with Arena 1's floor (Home defence)`,
+      verdict: judge(M, kind, sk9b.rate.value, { min: T.sk9b[0], max: T.sk9b[1] }, { percent: true }),
     });
   }
 
@@ -792,7 +845,15 @@ export async function runSkill(o: SkillOptions, content: CompiledContent = gameC
   if (want.has('SK13')) {
     const x = h('sk13');
     const pts = x ? 50 - x.rate.value : Number.NaN;
-    row({ row: 'SK13', kind: 'gate', metric: 'Attention: the two-rule script deciding every 3 s vs every 0.5 s (points lost)', value: x ? `${fmtNum(pts, 1)} points (slow twin ${pct(x.rate)})` : '-', target: `≤ ${T.sk13} points`, verdict: judge(M, 'gate', Number.isFinite(pts) ? 50 + pts : Number.NaN, { max: 50 + T.sk13 }, { percent: true }) });
+    row({
+      row: 'SK13',
+      kind: 'gate',
+      metric: 'Attention: the frequency-neutral two-rule script deciding every 3 s vs every 0.5 s (points the slow twin loses)',
+      value: x ? `${fmtNum(pts, 1)} points (slow twin ${pct(x.rate)})` : '-',
+      target: `|fast − slow| ≤ ${T.sk13} points`,
+      verdict: judge(M, 'gate', x?.rate.value ?? Number.NaN, { min: 50 - T.sk13, max: 50 + T.sk13 }, { percent: true }),
+      note: 'ctrbank_hyst(_slow): the pick changes only with the largest enemy group, the bank spends exactly 400',
+    });
   }
 
   // SK14

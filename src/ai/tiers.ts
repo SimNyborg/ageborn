@@ -293,6 +293,17 @@ export function tierParams(tier: number): TierParams {
   };
 }
 
+/**
+ * Item 58 change 3 step 4a (phase B), the lead's decision 4 (docs/design-history/item58-board-decisions.md): tier VIII
+ * builds one base turret, not two (its second measured −6.6 points against itself without it). Off in the game: only the
+ * `step-4a` experiment rule (`rules.ts`) applies it, until step 4a ships. Tiers IX and X keep their second turret.
+ */
+export function step4aTier(base: TierParams): TierParams {
+  const t: TierParams = { ...base };
+  if (t.tier >= 8 && t.tier < 9) t.baseTurrets = Math.min(t.baseTurrets, 1);
+  return t;
+}
+
 /** Roman numeral label for a tier (0 stays "0"), for dev pages and logs. */
 export function tierLabel(tier: number): string {
   const t = Math.trunc(clamp(tier, 0, 10));
