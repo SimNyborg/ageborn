@@ -4820,3 +4820,19 @@ numbers stay as designed and the gap is reported as an AI question (rank in calm
 - **Gate 5 is not tuned in phase 4.** Six new pairs fall under 25% for one side (Guildhall never; Last Stand Drill
   1-5%), but the bots pick by hint and counter scoring, not by the size of an effect. That is an AI question for
   the owner's next call, reported in the addendum's A.7.
+
+## Item 12 prototype, phase 4 second session: the gate 2 options are AI numbers in the overlay (UPGRADES-12, 2026-12-25)
+
+- **Where the options live:** in an optional `turretPaths.bot` block of the overlay (`TurretPathBotOptions`), read only
+  by the AI. A content field keeps the AI pure and deterministic (no module flag), reaches every worker thread through
+  the same overlay, and gives each option its own content hash, so a replay recorded with one never plays with
+  another. The default overlay carries neither option and keeps its hash (`ede96c0d`); live content has no
+  `turretPaths`, so live play cannot see them.
+- **(a) does not wait for the saving goal:** the first build scored a calm rank on the gold left after the bot's goal
+  and never ranked, because the bots nearly always save for something. It now asks only for spare gold over the
+  rank's price (f_spare), like Modernise.
+- **(b) is 55% of the tier's gap:** the value nearest the owner's "about 1 coin in 4" in a 300-mirror sweep
+  (70% / 60% / 55% / 40%: 23.3% / 24.7% / 25.9% / 27.8%).
+- **No gate 5 lever is kept:** none moved a failing pair (the bots choose by hint, not by price or effect), and each
+  was measured as a patch file only.
+

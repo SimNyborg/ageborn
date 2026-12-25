@@ -1,9 +1,17 @@
 # Cloud builder UPGRADES-12: report
 
+**Kort på dansk (til ejeren):**
+Jeg har målt alle seks porte igen, efter at grenen er flettet med main. Forslag (b), kortere pause mellem bottenes
+forskning, giver det, du bad om: 25-26 % af guldet går til opgraderinger (ca. 1 mønt ud af 4), og 13 køb i Standard.
+Prisen er længere krige: Standard varer 41 sekunder længere end i dag, Full War 58 sekunder, og flere ender ved Final Bell.
+Forslag (a), tårnopgraderinger i rolige øjeblikke, flytter intet, fordi bottene kun har cirka ét tårn hver at opgradere.
+Seks valgpar er stadig skæve (Guildhall vælges aldrig), og intet talhåndtag retter det: bottene vælger efter AI-regler.
+Jeg anbefaler (b) og derefter et skridt, der gør krigene kortere igen, før stierne slås til. Du skal vælge (a), (b) eller ingen.
+
 Queue item 12, in-battle upgrade paths (owner yes on 2026-12-24). The design is
 `docs/design-history/item12-upgrade-paths.md` Option C with its addendum of 2026-12-24 (sections A.1-A.9; A.9 lists the files and merge hygiene), which
 holds every rule and number. Branch `upgrades-12`, from `main-ipy06f`. Everything sits behind the `upgradePaths`
-switch, off in the live game.
+switch, off in the live game. **Save version: none** (no save change in any phase).
 
 ## Status
 
@@ -14,6 +22,164 @@ switch, off in the live game.
 | 2. AI | done | `ce8252e2`; the FIX round's AI work in the next commit |
 | 3. UI | done | `c78eb482` |
 | 4. Measurements and tuning | done (measured; rank III one age later kept after the review) | `8a445ab2`; review round in the commit after `0af2e97b` |
+| 4, second session | done: gate 5 levers measured (none moves a pair), both gate 2 options built and measured, the full gate table | `a8356616` (options); report in the commit after it |
+
+## Phase 4, second session (2026-12-25)
+
+The branch is merged with `origin/main-ipy06f` (`9e3bd69a`; conflicts in `hashState.ts`, `rules.ts`, `units.ts`,
+`proxies.ts`, `sim-cli.ts` and `docs/decisions.md`, every one resolved by keeping both sides). After the merge the
+overlay plays exactly as before: the default overlay's hash is still `ede96c0d` (live content `7261ed9b`), and the
+re-measured baseline equals the "rank III one age later" run of the review round (Standard 10:48, Bell 8.6%, share
+19.6%, 9 buys).
+
+**Runs.** Mirrors: `balance --mode smoke --mirror 800 --tier 5 --seed 101 --matches 0 --no-scenarios --formats
+short,standard,full --workers 4 --upgrades 1`, with `--upgrades 0` for today, `--upgrades-bot calm|gap` for the two
+options and `--patch <lever>.json` for the levers (patch files only; no source number changed). Exploits:
+`exploits --mode smoke --matches 100 --formats short,standard --tier 7 --no-power-rows --no-lane --upgrades 1`, the
+turtles with `--no-a18`, `no_upgrades` with the A18 rows. Each run takes about 5 minutes on this machine.
+
+### Live play is unchanged with the switch off
+
+Four live headless matches (Balanced bots; seeds 1-4, Short, Standard, Full, Standard; tiers V-V, VII-IV, X-VIII,
+III-IX) on this branch and on `origin/main-ipy06f` (`f40ed382`, in a worktree): identical tick counts,
+commands, outcomes and final state hashes (4238350387, 3134093, 2681785552, 2249185697). Live content hash `7261ed9b`
+on both.
+
+### Gate 5: the design's levers, in order
+
+Smaller side's share of each new pair (picks started and kept; the times it was bought in brackets; a pair bought
+under 40 times is not judged), Short / Standard / Full. "Levers" is the range over the four lever runs:
+
+| Pair | Smaller side | Baseline | Levers 1, 2, 3 and 5 |
+|---|---|---|---|
+| Economy III: Guildhall / Levy | Guildhall | 0% (71) / - (34) / 0% (51) | 0% / - / 0% |
+| Command III: Quartermasters / Last Stand Drill | Last Stand Drill | 1% (181) / 4% (257) / 4% (395) | 1-3% / 4-5% / 3-6% |
+| Heavy III: Juggernaut / Breaker | Juggernaut | 18% (162) / 11% (252) / 15% (309) | 18-19% / 11-17% / 15-20% |
+| Infantry III: Veterans / Phalanx | Phalanx | 19% (263) / 22% (356) / 24% (428) | 17-20% / 18-22% / 21-23% |
+| Ranged II: Fire Arrows / Pierce | Pierce | - (29) / 21% (86) / 28% (207) | - / 13-21% / 23-29% |
+| Anti-armor III: Tank Killers / Harriers | Harriers | 12% (96) / 26% (191) / 33% (310) | 12-23% / 24-34% / 31-34% |
+| Ranged III: Marksmen / Quick Nock | Quick Nock | - / - / 32% (59) | - / - / 32-45% |
+| Defences I: Watchtowers / Thick Walls | Thick Walls | 48% / 48% / 48% | 40-48% |
+| Command II: Standing Orders / Master Gunners | Master Gunners | 48% / 49% / 48% | 47-49% |
+| Turret fork: Heavy Shot / Tar Shot | Heavy Shot | 38% (229) / 42% (431) / 31% (540) | 30-44% |
+
+The levers, each run alone on the baseline and measured at 800 mirrors per format, then dropped:
+
+1. *Rank I 125 → 100* (every line): no pair moves (Juggernaut 11-20%, Last Stand Drill 3-6%). Share 18.6-18.9%.
+2. *Turret ranks −25 gold* (75 / 150 / 225): moves only the fork (38-44%, already passing). Standard Bell 11.4%.
+3. *Rank III ±25%*, as +25% on each losing side that has a number (Guildhall 2.5 → 3.125 gold/s, Last Stand Drill
+   35% → 43.75% and +20% → +25%, Harriers +15% → +18.75%; Pierce's 50% → 62.5% with them): every pair's count is
+   within 0-5 picks of the baseline. Juggernaut (immunity) and Phalanx (Brace) have no number to raise.
+4. *Rank III one age later:* already in the overlay since the review round (it is the baseline).
+5. *Heavy Shot ×1.5 → ×1.35:* the fork's counts move by 1-2 (39% / 42% / 31%).
+
+**Why no number moves a pair.** The bots choose between the two sides of a pair in `chooseResearch`
+(`src/ai/brain.ts`) by the pick's `aiHint`, the General's style, the class's share of their own army, a deepening
+bonus and a random tie-break. Both sides of a pair cost the same, and no pick's effect size is read, so prices and
+effects cannot change the choice. Per pair:
+
+- *Guildhall never:* it has income, so only the Treasury logic buys it, and tier V's Treasury stops at two income
+  picks (`treasuryMax` 2: Granary and Market). Levy has an upkeep, not an income, so the research choice takes it.
+- *Last Stand Drill 1-6%:* `defend` matches only under base pressure; Quartermasters' `power` matches whenever the
+  bot has a power, which at tier V is almost always.
+- *Juggernaut and Phalanx (`vsHeavy`)* lose to Breaker and Veterans (`push`): `push` matches whenever the bot's army
+  is the bigger one, `vsHeavy` only when Heavies are a large share of the enemy army.
+- *Pierce and Harriers (`busy`)* lose to Fire Arrows (`vsSwarm`) and Tank Killers (`vsHeavy`) in Short and Standard,
+  where the lane is rarely busy (12+ units).
+
+**For the owner (gate 5, an AI change, not built):** each failing pair needs either a different hint for its weaker
+side (data, but a rule and not a number) or a pair rule in the research choice, for example "when both sides of a pair
+match, alternate"; and Guildhall needs the research choice to consider an income pick once the Treasury is full.
+These six pairs are reported with the numbers above.
+
+### Gate 2: the two options, built behind the switch
+
+Both are numbers in a new optional block `turretPaths.bot` (`TurretPathBotOptions`, `src/contracts/content.ts`) that
+only the AI reads; the sim never does. `withUpgradePaths(content, 'calm' | 'gap')` adds one (the table
+`UPGRADE_BOT_OPTIONS` in `src/content/raw/upgradePaths.ts`), each with its own content hash; the default overlay
+carries neither and keeps its hash. Tools: `sim-cli --upgrades 1 --upgrades-bot calm|gap` (env
+`AGEBORN_UPGRADES_BOT`, inherited by the workers; named in the report title and params). The live content has no
+`turretPaths`, so neither option can reach live play.
+
+- **(a) `calm`, rank in calm moments** (`calmRankScore`, `src/ai/paths.ts`): with no enemy on the bot's half, a turret
+  rank scores `calmRankBp` (9,000) × f_spare, whatever the turret weight says. A first build also held back the gold of
+  the bot's saving goal; it never ranked (the bots nearly always save for something), so the rank only asks for
+  spare gold over its price. Swept at 300 Standard mirrors: 6,000 / 9,000 / 15,000 give 19.5% / 19.6% / 19.2%.
+  **It cannot move the share**: a tier V bot has about one turret (a probe of 6 Standard mirrors: 9-11 turrets on 12
+  sides at the end, and 18-25 of their 27-33 possible ranks already bought). Turret ranks are about 3 points of the
+  share and could add at most about 1 more.
+- **(b) `gap`, a shorter research gap** (`researchGapWith`, `src/ai/paths.ts`, read in `researchDue`): the tier's
+  gap between research starts (A18.5.8: 50 s at tier V) times `researchGapBp`. Swept at 300 Standard mirrors: 7,000
+  / 6,000 / 5,500 / 4,000 give 23.3% / 24.7% / 25.9% / 27.8%. Built at **5,500** (tier V: 27.5 s).
+
+Measured at 800 mirrors per format (tier V Balanced mirror; "today" is the switch off):
+
+| Format | Run | Median | Final Bell | Upgrade share | Research share | Buys | First mover |
+|---|---|---|---|---|---|---|---|
+| Short | today | 7:21 | 3.6% | - | 16.8% | (5 items) | 47.7% |
+| Short | overlay | 7:20 | 3.9% | 19.2% | 16.3% | 6 | 48.5% |
+| Short | (a) calm | 7:21 | 4.6% | 18.9% | 15.7% | 6 | 48.7% |
+| Short | (b) gap | 7:30 | 4.5% | 24.9% | 21.9% | 8 | 52.6% |
+| Standard | today | 10:32 | 8.1% | - | 17.1% | (7 items) | 48.9% |
+| Standard | overlay | 10:48 | 8.6% | 19.6% | 16.8% | 9 | 49.6% |
+| Standard | (a) calm | 10:56 | 11.4% | 19.4% | 16.1% | 9 | 51.8% |
+| Standard | (b) gap | 11:13 | 10.6% | 25.8% | 22.9% | 13 | 49.8% |
+| Full | today | 14:30 | 2.2% | - | 17.6% | (9 items) | 53.1% |
+| Full | overlay | 14:56 | 4.5% | 20.0% | 17.3% | 12 | 48.9% |
+| Full | (a) calm | 15:04 | 4.1% | 19.7% | 16.6% | 12 | 49.0% |
+| Full | (b) gap | 15:28 | 7.2% | 25.7% | 23.0% | 16 | 52.7% |
+
+Exploit rows against tier VII (100 per row and format): `no_upgrades` wins 29.0% [21.0, 38.5] Short and 28.0%
+[20.1, 37.5] Standard with every option (it is a scripted duel; the bot options do not touch it), `few_then_evolve`
+8.5% / 10.0% vs Normal and 2.0% / 1.0% vs Hard; `turret_rank_turtle`, `keep_turtle` and `tech_turtle` win 0.0%
+[0.0, 3.7] in both formats with the overlay, with (a) and with (b), and none reaches the Final Bell.
+
+Pairs under (a) and (b): the same six pairs fail (Guildhall, Last Stand Drill 1-9%, Juggernaut 11-17%, Phalanx
+15-23%, Pierce 2-25%, Harriers 11-24%); under (b) Support III is bought often enough to judge, and Miracle fails too
+(16% Standard, 22% Full). The fork passes under both (31-44%).
+
+### Gate 3 in Full War after "rank III one age later"
+
+At the same sizes (800 mirrors): Full median 14:56 against today's 14:30 (+26 s, inside ±30 s), Final Bell 4.5%
+against 2.2% (+2.3 points, about 2.6 standard errors: a fail). Standard 10:48 against 10:32 (+16 s), Bell 8.6% against
+8.1% (+0.5, noise). Short 7:20 against 7:21, Bell 3.9% against 3.6%.
+
+### Gate 6: a headless Full War
+
+40 tier V Full War mirrors (level 7, seeds 1-40) in one thread on an idle machine, each then replayed alone for the
+sim's own time (the B3 bench's reading; every replay ends on the match's hash):
+
+| Run | Sim only: median | p95 | Whole match with both bots: median | p95 | Match length (median) |
+|---|---|---|---|---|---|
+| today (switch off) | 175 ms | 248 ms | 550 ms | 779 ms | 13:56 |
+| overlay | 197 ms | 260 ms | 719 ms | 936 ms | 15:18 |
+| (a) calm | 206 ms | 260 ms | 740 ms | 888 ms | 15:08 |
+| (b) gap | 196 ms | 254 ms | 766 ms | 953 ms | 15:11 |
+
+The sim stays far under 850 ms everywhere. With both bots thinking, the median is under 850 ms in every run and the
+p95 is over it on the overlay (as in the review round), with either option or without.
+
+### The gate table (A.7), smoke size
+
+| Gate | Overlay (no option) | (a) calm | (b) gap |
+|---|---|---|---|
+| 1. `no_upgrades` ≤ 30% Short and Standard | pass (29.0%, 28.0%) | pass (same) | pass (same) |
+| 2. Share 20-30% Standard, 15-25% Short; 10-16 buys Standard | fail (19.6%, 9 buys; Short 19.2% passes) | fail (19.4%, 9) | **pass** (25.8%, 13; Short 24.9%) |
+| 3. Bell not above today's; medians within ±30 s | Short pass; Standard pass (+16 s, Bell +0.5 noise); Full fail (Bell +2.3) | fail (Standard Bell +3.3, Full +34 s) | fail (Standard +41 s, Bell +2.5; Full +58 s, Bell +5.0) |
+| 4. The three turtles ≤ 45%, ≤ 50% at the Bell | pass (0%) | pass (0%) | pass (0%) |
+| 5. Each side of every pair or fork ≥ 25% | fail (six pairs) | fail (six pairs) | fail (seven with Miracle) |
+| 6. First mover 47-53%; Full War ≤ 850 ms | pass (48.5-49.6%; sim 197 ms) | pass (48.7-51.8%; 206 ms) | pass, near the edge (49.8-52.7%; 196 ms) |
+
+### Recommendation
+
+(b) is the only option that gives the owner's "about 1 coin in 4" (25-26% in every format, 13 buys in Standard), and
+it costs nothing on gates 1, 4 and 6. It makes wars longer: more gold goes to research and less to troops, so pushes
+come later (Standard +41 s and Full +58 s against today, more Final Bells). (a) moves nothing, because the bots have
+almost no turrets to rank, and it adds Final Bells in Standard; it is not worth keeping.
+
+So: choose (b) if the share matters most, and follow it with a pace step before switch-on. That step is not in the
+design's lever list and is not designed yet; it would be designed and measured on its own. Or keep the overlay without an option and accept about 1 coin in 5, with a shorter Full War. Gate 5 fails
+either way and needs the AI change above. Phase 4 cannot pass all six gates with numbers alone.
 
 ## Feedback answered
 
@@ -371,10 +537,11 @@ side 1's plate pips filled right to left (now left to right), "1.5 s." broke bef
 
 ## Not done yet
 
-- Phase 4 open: the bots' upgrade share is 19-20% (target about 25%) and Standard buys 9 (target 10-16), for the
-  owner (gate 2 proposals above); gate 5 fails on six new pairs (an AI question); with rank III one age later the
-  Full War's Final Bell is still 4.5% against 2.3%; the overlay costs about 43% headless
-  speed (the AI's rank reads are the first place to profile).
+- Phase 4 open, for the owner: gate 2 needs a choice between (a), (b) and neither (measured above; (b) reaches the
+  share and lengthens wars); gate 3 fails in Full War (Bell 4.5% against 2.2%) and more so under (b); gate 5 fails on
+  six new pairs and needs an AI change (hints or a pair rule; Guildhall through the research choice). With both bots
+  thinking, a Full War's p95 is over 850 ms (the sim alone is about 200 ms): profile the bots' rank reads before
+  switch-on.
 - Phase 3 limits: no wall courses on the base for Thick Walls and Keep Walls (the owner check sees those two picks
   only in the Council sheet and the base's HP); no turret bands; no rank-up sound of its own; the contact sheet
   does not show P3's art marks (other branch); on phone trays the pips' dark pill crosses the portrait's face
