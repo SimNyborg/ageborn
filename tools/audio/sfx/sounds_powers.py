@@ -19,7 +19,7 @@ import numpy as np
 from kit import (
     CLAVES, KIT_ORCH, KIT_POWER, SIDE_STICK, SNARE, TOM_L, TOM_LF, TOM_LM, WOOD_HI, WOOD_LO, GM, at, bell, bp,
     chime, click, crack, crackle, debris, dsp, env_exp, fade, fm_bell, formant, gm_notes, hz, knock, lp, mixdown,
-    mn, n_of, nburst, noise, osc, perc, pluck, room, rumble, sample, sat, thump, whoosh,
+    mn, n_of, nburst, noise, osc, perc, pluck, room, rumble, sample, sat, take, thump, whoosh,
 )
 from sounds import bronze_clang, chord_hit, explosion, hit_pierce, pv, sfx, shot_cannon, shot_mg, shot_musket, shot_rifle
 
@@ -172,7 +172,7 @@ def _thunder_crack(rng, p: float = 1.0) -> np.ndarray:
     """A close lightning strike: a white-hot snap, a sizzle and a short ground boom."""
     snap = mixdown(nburst(rng, 0.03, 1500, 11000, 0.006, 0.0002) * 1.6, at(0, crack(rng, 0.08, 900, 6000, 0.018), 1.0))
     sizzle = crackle(rng, 0.25, 1400, 0.08) * 0.7
-    boom = mixdown(thump(120 * p, 40, 0.45, 0.03, 0.12, 2.4, hp_hz=50), at(0, sample(GM["gunshot"], 60, 124, 0.3, 0.8, pitch=0.8 * p, length=0.5), 0.6))
+    boom = mixdown(thump(120 * p, 40, 0.45, 0.03, 0.12, 2.4, hp_hz=50), at(0, take("blast_mid", int(rng.integers(0, 3)), pitch=0.8 * p, length=0.6), 0.7))
     return mixdown(snap, at(0, sizzle), at(0.005, boom, 0.8))
 
 
@@ -578,7 +578,9 @@ def pw_ion(v, rng):
     zap = mixdown(_zap(rng, 180, 0.25), at(0, osc(dsp.drop(4000, 300, 0.25, 0.05), "saw") * env_exp(0.25, 0.08, 0.0005) * 0.4))
     beam_d = 0.45
     beam = lp(osc(70 * (1 + 0.02 * osc(12, "sine", beam_d)), "saw") + 0.6 * osc(140, "square", beam_d), 2200) * dsp.env_adsr(beam_d, 0.005, 0.1, 0.8, 0.2) * 0.5
-    blast = explosion(rng, 0.8, 1.1)
+    # item 55 audit 2 P7 (audio-10): its own recorded ion strike (a crystalline crack, a space sub-boom, static), not
+    # the gunpowder-age explosion
+    blast = take("ion_impact", v, length=1.3)
     sizzle = bp(noise(0.9, rng), 3000, 10000) * env_exp(0.9, 0.3, 0.01) * 0.4
     shine = fm_bell(hz("A5"), 0.9, 1.41, 2.5, 0.3, 0.05) * 0.25
     return _cut(mixdown(zap, at(0, beam), at(0.02, blast, 0.9), at(0.1, sizzle), at(0.02, shine)), 1.45, 0.4)

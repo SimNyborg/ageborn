@@ -18,7 +18,7 @@ from kit import (
     CLAP, CLAVES, E_SNARE, GM, KIT_ORCH, KIT_POWER, KIT_STD, SIDE_STICK, SNARE, TAMB, TOM_H, TOM_HM, TOM_L,
     TOM_LF, TOM_LM, WOOD_HI, WOOD_LO, at, bell, blip, bp, chime, click, cloth, crack, crackle, debris, dsp,
     env_exp, fade, fm_bell, formant, gm_drum, gm_note, gm_notes, grunt, hp, hz, knock, lp, mixdown, mn, n_of,
-    nburst, noise, osc, perc, pluck, room, rumble, sample, sat, thump, tone, whoosh,
+    nburst, noise, osc, perc, pluck, room, rumble, sample, sat, take, thump, tone, whoosh,
 )
 
 REGISTRY: dict[str, dict] = {}
@@ -90,11 +90,14 @@ def ui_tab(v, rng):
     return mixdown(sw, at(0.05, blip(700 * p, 0.05, 0.012)), at(0.05, blip(1400 * p, 0.03, 0.008), 0.3))
 
 
-@sfx("ui_confirm", -25, 2, hp_hz=200)
+@sfx("ui_confirm", -25, 3, hp_hz=200, max_s=0.34)
 def ui_confirm(v, rng):
-    # C6 then G6, a bright "yes" (musical: fixed pitch): celesta over a soft chime, a woodblock tap.
-    cel = gm_notes(GM["celesta"], [(0, 0.2, mn("C6"), 96), (0.07, 0.35, mn("G6"), 100)], tail=0.6)
-    return mixdown(cel, at(0, chime(hz("C6"), 0.3, 0.09), 0.5), at(0.07, chime(hz("G6"), 0.4, 0.12), 0.5), at(0, sample(GM["woodblock"], 84, 90, 0.1, 0.2, length=0.06), 0.25))
+    # Item 55 audit 2 P7 (audio-3): the UI's material family, a carved wooden token set down on the map table and a
+    # soft brass latch catching right after it ("done, it is yours"), under 350 ms. Three takes of each, so the most
+    # frequent "yes" never repeats one shape (AA-12).
+    tap = take("token_tap", v, length=0.12)
+    latch = hp(take("brass_latch", v, length=0.22), 500, 2)
+    return fade(mixdown(tap, at(0.055, latch, 0.8)), 0.001, 0.05)
 
 
 @sfx("meter_pip", -31, 3, hp_hz=400)
@@ -171,6 +174,20 @@ def swing_whoosh(v, rng):
     return whoosh(rng, 0.17, 450 * p, 1900 * p, 1.8, 0.55) + whoosh(rng, 0.17, 250 * p, 700 * p, 1.2, 0.5) * 0.4
 
 
+@sfx("swing_servo", -32, 3, noisy=True, max_s=0.22)
+def swing_servo(v, rng):
+    # A machine's blow winding up (the Walker Mech, the Chrono Titan; item 55 audit 2 P7, audio-5): a short servo
+    # whine and a pneumatic hiss, at the whoosh's level so the hit stays the loudest beat.
+    return fade(take("servo_swing", v, pitch=pv(v), length=0.22), 0.003, 0.06)
+
+
+@sfx("swing_energy", -32, 3, noisy=True, max_s=0.2)
+def swing_energy(v, rng):
+    # An energy blade's swing (the Photon Knight, the Warp Stalker, the Star Legionnaire): a hum with a quick
+    # Doppler rise and fall, at the whoosh's level.
+    return fade(take("energy_swing", v + (1 if v else 0), pitch=pv(v), length=0.2), 0.003, 0.06)
+
+
 @sfx("shot_sling", -28, 3, noisy=True)
 def shot_sling(v, rng):
     p = pv(v)
@@ -214,9 +231,10 @@ def shot_musket(v, rng):
     flint = click(rng, 0.004, 2500, 8000) * 0.3
     crack = nburst(rng, 0.05, 900, 7000, 0.012, 0.0005) * 1.3
     boom = thump(140 * p, 65, 0.3, 0.02, 0.09, 2.2, hp_hz=90)
-    smoke = nburst(rng, 0.6, 350, 2200, 0.2, 0.01, "pink") * 0.55
-    gs = sample(GM["gunshot"], 60, 120, 0.3, 0.8, pitch=0.85 * p, length=0.6)
-    return room(mixdown(flint, at(0.012, crack), at(0.012, boom, 0.6), at(0.015, smoke), at(0.012, gs, 0.8)), rng, 0.45, 0.22)
+    smoke = nburst(rng, 0.6, 350, 2200, 0.2, 0.01, "pink") * 0.25
+    # item 55 audit 2 P7: a recorded flintlock report (flint, pan flash, woody boom) in place of the GM gunshot
+    report = take("flintlock", v, pitch=p ** 0.5)
+    return room(mixdown(report, at(0.0, flint), at(0.004, crack, 0.5), at(0.004, boom, 0.4), at(0.01, smoke)), rng, 0.45, 0.22)
 
 
 @sfx("shot_lob", -26, 3)
@@ -234,7 +252,7 @@ def shot_cannon(v, rng):
     p = pv(v)
     boom = thump(95 * p, 40, 0.7, 0.05, 0.2, 2.5, hp_hz=55)
     snap = crack(rng, 0.08, 500, 3500, 0.025)
-    blast = sample(GM["gunshot"], 55, 127, 0.3, 1.0, pitch=0.55 * p, length=1.0)
+    blast = take("blast_mid", v, pitch=0.8 * p, length=1.0)  # item 55 audit 2 P7: no GM gunshot
     rum = rumble(rng, 1.2, 380, 0.45) * 0.7
     timp = gm_note(GM["timpani"], mn("G1"), 0.4, 127, 1.0)
     return room(mixdown(snap, at(0, boom, 0.8), at(0, blast, 0.9), at(0.01, rum), at(0, timp, 0.5)), rng, 0.6, 0.2)
@@ -245,7 +263,7 @@ def shot_grapeshot(v, rng):
     p = pv(v)
     boom = thump(115 * p, 50, 0.45, 0.04, 0.13, 2.2, hp_hz=70)
     snap = crack(rng, 0.06, 600, 4500, 0.02)
-    blast = sample(GM["gunshot"], 60, 124, 0.3, 0.8, pitch=0.7 * p, length=0.7)
+    blast = take("blast_small", v, pitch=0.85 * p, length=0.7)  # item 55 audit 2 P7: no GM gunshot
     pellets = debris(rng, 0.45, 160, 1200, 4500, 0.15, 0.008) * 0.6
     rum = rumble(rng, 0.7, 400, 0.25) * 0.5
     return room(mixdown(snap, at(0, boom, 0.8), at(0, blast, 0.8), at(0.03, pellets), at(0.01, rum)), rng, 0.45, 0.2)
@@ -255,21 +273,22 @@ def shot_grapeshot(v, rng):
 def shot_rifle(v, rng):
     p = pv(v)
     snap = nburst(rng, 0.04, 800, 7000, 0.01, 0.0003) * 1.2
-    gs = sample(GM["gunshot"], 64, 120, 0.3, 0.6, pitch=1.15 * p, length=0.45)
+    # item 55 audit 2 P7: a recorded supersonic crack and the bolt clack after it, in place of the GM gunshot
+    gs = take("rifle_crack", v, pitch=p, length=0.4)
     body = thump(200 * p, 95, 0.12, 0.012, 0.03, 2.0, hp_hz=110) * 0.5
-    tail = nburst(rng, 0.35, 400, 3000, 0.1, 0.005, "pink") * 0.4
-    return room(mixdown(snap, at(0, gs, 0.9), at(0, body), at(0.004, tail), at(0.06, snap * 0.15)), rng, 0.5, 0.22)
+    tail = nburst(rng, 0.35, 400, 3000, 0.1, 0.005, "pink") * 0.3
+    bolt = hp(take("bolt_clack", v, length=0.3), 600, 2)
+    return room(mixdown(snap, at(0, gs, 1.0), at(0, body), at(0.004, tail), at(0.32, bolt, 0.22)), rng, 0.5, 0.22)
 
 
 @sfx("shot_mg", -27, 3, noisy=True)
 def shot_mg(v, rng):
     p = pv(v)
-    snap = nburst(rng, 0.03, 900, 6500, 0.007, 0.0003)
-    gs = sample(GM["gunshot"], 67, 110, 0.2, 0.4, pitch=1.4 * p, length=0.16)
-    body = thump(180 * p, 100, 0.08, 0.01, 0.022, 2.0, hp_hz=120) * 0.45
-    tail = nburst(rng, 0.14, 400, 2600, 0.04, 0.003, "pink") * 0.3
-    mech = click(rng, 0.004, 2000, 6000, 0.001) * 0.25
-    return mixdown(snap, at(0, gs, 0.9), at(0, body), at(0.003, tail), at(0.035, mech))
+    # item 55 audit 2 P7: a recorded burst of a heavy machine gun's rounds (its own rhythm and mechanism), in place
+    # of one GM gunshot retriggered
+    burst = take("mg_burst", v, pitch=p, length=0.42)
+    snap = nburst(rng, 0.03, 900, 6500, 0.007, 0.0003) * 0.4
+    return fade(mixdown(burst, snap), 0.001, 0.06)
 
 
 @sfx("shot_flak", -24, 3)
@@ -498,7 +517,7 @@ def hit_pierce(v, rng):
     return mixdown(wood, at(0, knock(820 * p, 0.07, 0.018, rng), 0.45), at(0, hiss, 0.4), at(0, thud, 0.22), at(0.005, hit_body(p, 160, 78, 0.09, 65), 0.3), at(0.004, floor, 0.5))
 
 
-@sfx("hit_bullet", -23, 3, noisy=True, ceiling=HIT_CEILING)
+@sfx("hit_bullet", -23, 3, noisy=True, max_s=0.18, ceiling=HIT_CEILING)
 def hit_bullet(v, rng):
     # A ball or a bullet striking: a sharp smack and a stick, a puff of dirt, and the dull thump of it
     # landing in the body.
@@ -508,19 +527,25 @@ def hit_bullet(v, rng):
     dirt = debris(rng, 0.12, 200, 900, 4000, 0.05, 0.006) * 0.4
     body = thump(170 * p, 95, 0.06, 0.01, 0.02, hp_hz=120) * 0.45
     floor = lp(perc(TOM_L, 110, KIT_ORCH, pitch=1.3 * p, length=0.1), 2000, 2)
-    out = mixdown(smack, at(0, stick, 0.3), at(0, knock(1100 * p, 0.06, 0.016), 0.45), at(0, body), at(0.005, dirt), at(0.004, hit_body(p, 165, 80, 0.08, 70), 0.25), at(0.003, floor, 0.35))
+    # item 55 audit 2 P7: a recorded snap and smack into cloth and webbing on top (the shared body stays under it)
+    rec = hp(take("bullet_hit", v, pitch=p * (1.0 + 0.04 * (v - 1)), length=0.22), 300, 2)
+    out = mixdown(at(0, rec, 0.9), at(0, smack, 0.6), at(0, stick, 0.2), at(0, knock(1100 * p, 0.06, 0.016), 0.3), at(0, body, 0.7), at(0.005, dirt), at(0.004, hit_body(p, 165, 80, 0.08, 70), 0.2), at(0.003, floor, 0.25))
     if v == 2:
         ric = osc(dsp.glide(1500, 950, 0.16, 0.8), "sine") * env_exp(0.16, 0.05, 0.005) * 0.09
         out = mixdown(out, at(0.02, ric))
     return out
 
 
-@sfx("hit_laser", -22.5, 3, noisy=True, ceiling=HIT_CEILING)
+@sfx("hit_laser", -22.5, 3, noisy=True, max_s=0.2, ceiling=HIT_CEILING)
 def hit_laser(v, rng):
     p = pv(v)
     sizzle = bp(noise(0.12, rng), 1500, 6000) * (0.5 + 0.5 * np.abs(osc(90, "square", 0.12))) * env_exp(0.12, 0.04, 0.001)
     zap = osc(dsp.drop(950 * p, 380 * p, 0.08, 0.02), "sine") * env_exp(0.08, 0.03, 0.001) * 0.8
-    return mixdown(zap, at(0, sizzle, 0.6), at(0.003, hit_body(p, 150, 75, 0.08, 65), 0.25))
+    # item 55 audit 2 P7 (AA-4, AA-12): the sizzle 5 dB up, a recorded laser strike that differs in shape per variant,
+    # and a scorch tick after it, so the laser reads as a burn and not as a club's thump
+    strike = take("laser_hit", v, pitch=p, length=0.22)
+    tick = take("scorch_tick", v, length=0.12)
+    return mixdown(at(0, strike, 0.8), zap, at(0, sizzle, 1.07), at(0.003, hit_body(p, 150, 75, 0.08, 65), 0.2), at(0.06, tick, 0.35))
 
 
 @sfx("hit_heavy", -19.5, 3, ceiling=-6.0)
@@ -549,20 +574,24 @@ def explosion(rng, size: float, p: float = 1.0):
     # debris and a rumble tail do the rest.
     d = 0.35 + 0.9 * size
     boom = thump(110 * p, 36 + 10 * (1 - size), d, 0.04 + 0.05 * size, 0.08 + 0.2 * size, 2.4, hp_hz=55)
-    blast = sample(GM["gunshot"], 60, 127, 0.3, 1.0, pitch=(0.62 - 0.2 * size) * p, length=d + 0.3)
-    burst = nburst(rng, d, 350, 3500 - 1000 * size, 0.05 + 0.1 * size, 0.001, "pink") * (1.1 + 0.4 * size)
-    crackl = debris(rng, d, 80 + 120 * size, 700, 5000, 0.1 + 0.25 * size, 0.01) * 0.5
-    rum = rumble(rng, d + 0.4 * size, 300 - 100 * size, 0.15 + 0.4 * size, 0.01) * (0.4 + 0.6 * size)
+    # item 55 audit 2 P7 (AA-2): one of three recorded blast bodies by size (a sharp pop and debris; a mid boom and
+    # dirt; a deep ground shake with a long tail) in place of the GM gunshot, which every explosion, mech death,
+    # big power and capsule burst used to share
+    family = "blast_small" if size <= 0.2 else ("blast_mid" if size <= 0.65 else "blast_large")
+    blast = take(family, int(rng.integers(0, 3)), pitch=p, length=d + 0.6)
+    burst = nburst(rng, d, 350, 3500 - 1000 * size, 0.05 + 0.1 * size, 0.001, "pink") * (0.6 + 0.3 * size)
+    crackl = debris(rng, d, 80 + 120 * size, 700, 5000, 0.1 + 0.25 * size, 0.01) * 0.4
+    rum = rumble(rng, d + 0.4 * size, 300 - 100 * size, 0.15 + 0.4 * size, 0.01) * (0.25 + 0.4 * size)
     snap = crack(rng, 0.07, 600, 3000, 0.02 + 0.02 * size)
-    return room(mixdown(burst, at(0, boom, 0.8), at(0, blast, 0.9), at(0, snap, 0.7), at(0.01, crackl), at(0.0, rum)), rng, 0.4 + 0.6 * size, 0.18)
+    return room(mixdown(at(0, blast, 1.0), at(0, burst), at(0, boom, 0.45), at(0, snap, 0.6), at(0.01, crackl), at(0.0, rum)), rng, 0.4 + 0.6 * size, 0.18)
 
 
-@sfx("explosion_s", -21, 3, noisy=True, phone_gap=-6.0)
+@sfx("explosion_s", -21, 3, noisy=True, max_s=0.68, phone_gap=-6.0)
 def explosion_s(v, rng):
     return explosion(rng, 0.0, pv(v))
 
 
-@sfx("explosion_m", -19, 3, noisy=True, phone_gap=-6.0)
+@sfx("explosion_m", -19, 3, noisy=True, max_s=1.2, phone_gap=-6.0)
 def explosion_m(v, rng):
     return explosion(rng, 0.45, pv(v))
 
@@ -942,8 +971,9 @@ def pw_lance(v, rng):
     beam_d = 1.1
     buzz = lp(osc(60 * (1 + 0.02 * osc(9, "sine", beam_d)), "saw") + osc(90, "saw", beam_d) * 0.5, 1800)
     beam = (buzz * 0.6 + bp(noise(beam_d, rng), 800, 4000) * 0.3) * dsp.env_adsr(beam_d, 0.02, 0.2, 0.8, 0.3)
-    boom = explosion(rng, 0.8, 1.0)
-    return mixdown(charge, at(charge_d, beam), at(charge_d, boom, 0.9), at(charge_d, click(rng, 0.008, 800, 5000), 0.5))
+    # item 55 audit 2 P7 (audio-10): its own recorded impact, not the gunpowder-age explosion
+    boom = take("lance_impact", v, length=1.5)
+    return mixdown(charge, at(charge_d, beam), at(charge_d, boom, 1.0), at(charge_d, click(rng, 0.008, 800, 5000), 0.5))
 
 
 @sfx("pw_nanite", -21, 2, max_s=1.8)
@@ -1454,11 +1484,13 @@ def shot_carbine(v, rng):
     # A short carbine shot, then the lever cocks: clack-clack.
     p = pv(v)
     snap = nburst(rng, 0.04, 800, 6500, 0.01, 0.0003) * 1.1
-    gs = sample(GM["gunshot"], 62, 120, 0.3, 0.6, pitch=1.05 * p, length=0.4)
+    # item 55 audit 2 P7: a recorded crack (a little higher than the rifle's) and the lever's clack-clack from the
+    # recorded bolt, in place of the GM gunshot
+    gs = take("rifle_crack", v + 1, pitch=1.06 * p, length=0.35)
     body = thump(190 * p, 90, 0.12, 0.012, 0.035, 2.0, hp_hz=110) * 0.5
-    tail = nburst(rng, 0.3, 400, 2600, 0.09, 0.005, "pink") * 0.35
-    lever = mixdown(perc(SIDE_STICK, 96, pitch=1.4 * p, length=0.05), at(0, knock(2300 * p, 0.04, 0.008, rng), 0.5), at(0.07, perc(SIDE_STICK, 104, pitch=1.2 * p, length=0.05), 1.0), at(0.07, knock(1900 * p, 0.05, 0.01, rng), 0.5))
-    return room(mixdown(snap, at(0, gs, 0.9), at(0, body), at(0.004, tail), at(0.2, lever, 0.35)), rng, 0.45, 0.2)
+    tail = nburst(rng, 0.3, 400, 2600, 0.09, 0.005, "pink") * 0.3
+    lever = hp(take("bolt_clack", v + 1, pitch=1.12, length=0.26), 700, 2)
+    return room(mixdown(snap, at(0, gs, 1.0), at(0, body), at(0.004, tail), at(0.2, lever, 0.3)), rng, 0.45, 0.2)
 
 
 @sfx("shot_harpoon", -25, 3)
@@ -1497,17 +1529,11 @@ def fuse_hiss(v, rng):
 
 @sfx("shot_gatling", -26, 3, noisy=True)
 def shot_gatling(v, rng):
-    # A crank-fed burst: four fast shots over the rattle of the turning barrels.
+    # A crank-fed burst (item 55 audit 2 P7): a recorded Gatling's rounds over its own crank whir, in place of one GM
+    # gunshot retriggered four times.
     p = pv(v)
-    gs = sample(GM["gunshot"], 67, 112, 0.2, 0.4, pitch=1.45 * p, length=0.1)
-    parts = []
-    for k in range(4):
-        s = mixdown(nburst(rng, 0.025, 900, 6000, 0.006, 0.0003), at(0, gs, 0.8), at(0, thump(180 * p, 100, 0.06, 0.01, 0.018, 2.0, hp_hz=120), 0.4))
-        parts.append(at(k * 0.065 + rng.uniform(-0.003, 0.003), s, 1.0 - 0.08 * k))
-    rattle = debris(rng, 0.3, 420, 1800, 5000, 1.0, 0.004) * 0.25
-    crank = mixdown(perc(CLAVES, 84, pitch=0.6 * p, length=0.04), at(0.13, perc(CLAVES, 80, pitch=0.62 * p, length=0.04)))
-    tail = nburst(rng, 0.2, 400, 2400, 0.06, 0.004, "pink") * 0.3
-    return mixdown(*parts, at(0, rattle), at(0.01, crank, 0.3), at(0.2, tail))
+    burst = take("gatling_burst", v, pitch=p, length=0.5)
+    return fade(mixdown(burst, at(0, nburst(rng, 0.025, 900, 6000, 0.006, 0.0003), 0.3)), 0.001, 0.06)
 
 
 @sfx("tesla_zap", -23, 3, noisy=True)
@@ -1688,7 +1714,9 @@ def star_shard(rng, p: float = 1.0) -> np.ndarray:
     fall = 0.32
     w = (osc(dsp.glide(3200 * p, 900 * p, fall, 1.2), "sine") + 0.3 * osc(dsp.glide(4800 * p, 1350 * p, fall, 1.2), "sine")) * np.linspace(0.1, 1, n_of(fall)) ** 1.5 * 0.25
     trail = dsp.sweep_bp(noise(fall, rng, "pink"), dsp.glide(5000, 1200, fall), 2.0) * np.linspace(0, 1, n_of(fall)) * 0.3
-    hit = mixdown(explosion(rng, 0.25, 1.05 * p), at(0, fm_bell(hz("E6") * p, 0.6, 3.5, 2.0, 0.2, 0.04), 0.12))
+    # item 55 audit 2 P7 (audio-10): a recorded glassy crystal impact over a soft sub thud, not a gunpowder blast
+    crystal = take("starfall_impact", int(rng.integers(0, 4)), pitch=p, length=0.6)
+    hit = mixdown(crystal, at(0, thump(110 * p, 50, 0.25, 0.03, 0.08, 2.0, hp_hz=50), 0.5), at(0, fm_bell(hz("E6") * p, 0.6, 3.5, 2.0, 0.2, 0.04), 0.12))
     return mixdown(w, at(0, trail), at(fall, hit))
 
 

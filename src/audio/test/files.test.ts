@@ -3,9 +3,9 @@ import { MUSIC_FILES, SFX_FILES, SFX_SHEETS } from '../assets.gen';
 import { altSource, assetUrl, detectSync, sfxFiles, SfxFileBank, sourceOrder, type SfxFiles } from '../files';
 import { AGE_CUES, fileMusic, MUSIC_CUES, music as seqMusic, type MusicDef } from '../music';
 import { FALLBACK_AFTER_S, HANDOFF_MAX_S, MusicEngine, type FilePlayer } from '../musicEngine';
-import { PREPARE_DUCK_MS, SFX_SHEET_IDLE_MS, WebAudioService, type WebAudioServiceOptions } from '../service';
+import { ERA_BED, ERA_EVENTS, PREPARE_DUCK_MS, SFX_SHEET_IDLE_MS, WebAudioService, type WebAudioServiceOptions } from '../service';
 import { RECORDED_SFX_FILES, RECORDED_SFX_SHEETS } from '../recorded.gen';
-import { MINT_SOUND_IDS, REWARD_SOUND_IDS, SIGNATURE2_SOUND_IDS, SIGNATURE_SOUND_IDS, signatureDropOf, SOUND_GROUPS, SOUND_IDS, sounds } from '../sounds';
+import { ERA_SOUND_IDS, MINT_SOUND_IDS, REWARD_SOUND_IDS, SIGNATURE2_SOUND_IDS, SIGNATURE_SOUND_IDS, signatureDropOf, SOUND_GROUPS, SOUND_IDS, sounds, type EraGroup } from '../sounds';
 import { FakeBuffer, FakeBufferSource, FakeContext, FakeOscillator } from './fakeContext';
 
 const tick = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
@@ -138,6 +138,30 @@ describe('generated audio assets', () => {
     expect(sheet.bytes).toBeLessThan(260 * 1024);
   });
 
+  it('records the four era beds as seamless loops with their far one-shots, one sheet per era (P7)', () => {
+    const eras = Object.keys(ERA_BED) as EraGroup[];
+    expect(ERA_SOUND_IDS).toHaveLength(16);
+    for (const era of eras) {
+      const bed = sfxFiles.entries[ERA_BED[era]]!;
+      expect(bed.sheet).toBe(era);
+      // the bed's loop window: 30 s inside its clip, margins on both sides from its own wrap
+      const [start, len] = bed.loop!;
+      expect(len).toBeGreaterThanOrEqual(25);
+      expect(start).toBeGreaterThan(0);
+      expect(start + len).toBeLessThanOrEqual(bed.variants[0]![1] + 1e-6);
+      for (const id of ERA_EVENTS[era]) {
+        const e = sfxFiles.entries[id]!;
+        expect(e.sheet, id).toBe(era);
+        // two takes each, short enough to stay far one-shots
+        expect(e.variants.length, id).toBeGreaterThanOrEqual(2);
+        for (const [, d] of e.variants) expect(d, id).toBeLessThanOrEqual(2.61);
+        expect(sounds[id]!.group, id).toBe(era);
+      }
+    }
+    // the eras are recorded groups: nothing in the in-house sheets
+    for (const id of ERA_SOUND_IDS) expect(SFX_FILES[id], id).toBeUndefined();
+  });
+
   it('records the menus\' reward moments and the Mint in their own sheets, timed to their screens (UI-SOUNDS)', () => {
     // rank 40 plays once per player, so one take; the frequent payout three
     const want: Record<string, { sheet: string; variants: number; longest: number }> = {
@@ -184,7 +208,9 @@ describe('generated audio assets', () => {
     // (`prefetch`), so what matters per match is one battle loop and its stem; the total grew with the
     // three A17 arrangements (eight ages).
     const musicBytes = Object.values(MUSIC_FILES).reduce((a, f) => a + f.bytes, 0);
-    const sfxBytes = Object.values(sfxFiles.sheets).reduce((a, f) => a + f.bytes, 0);
+    // the era ambience sheets (P7) load one at a time, with their era's music: counted on their own below
+    const eraSheets = Object.entries(sfxFiles.sheets).filter(([g]) => g.startsWith('era_'));
+    const sfxBytes = Object.entries(sfxFiles.sheets).filter(([g]) => !g.startsWith('era_')).reduce((a, [, f]) => a + f.bytes, 0);
     expect(musicBytes).toBeLessThan(7 * 1024 * 1024);
     for (const c of AGE_CUES) {
       const age = c.slice('music.'.length);
@@ -200,6 +226,10 @@ describe('generated audio assets', () => {
     // and drop 2 (AUDIO-2) its own, about 215 KB; each loads only on its drop's first cue: 4.25 MiB. The reward moments
     // (47 KB) and the Mint's (32 KB, UI-SOUNDS) load only when warmed or first played.
     expect(sfxBytes).toBeLessThan(4.25 * 1024 * 1024);
+    // The four era ambience sheets (item 55 audit 2, P7: a 30 s bed and six far one-shots each, about 230 KB): only
+    // the battle's era loads, so each counts on its own.
+    expect(eraSheets.map(([g]) => g).sort()).toEqual(['era_ancient', 'era_future', 'era_machine', 'era_powder']);
+    for (const [g, f] of eraSheets) expect(f.bytes, g).toBeLessThan(256 * 1024);
     // The battle sheet loads at every unlock: keep it small (B16, A7's +150 KB budget).
     expect(SFX_SHEETS.battle!.bytes).toBeLessThan(330 * 1024);
   });
