@@ -90,24 +90,27 @@ const offContents = new WeakMap<CompiledContent, CompiledContent>();
 
 /**
  * The content an AI with its signature rules off reads: a copy of `content` (the AI caches its card book per content
- * object) whose book has no signature facts, no formation table and `sigActive` false, so every drop-1 rule of the
- * AI sleeps as on the live content (SIG-AI's "off"). The sim plays `content` itself.
+ * object) whose book has no signature facts, no formation table, no Spotting and `sigActive` and `sig2Active` false, so
+ * every drop-1 and drop-2 rule of the AI sleeps as on the live content (SIG-AI's "off"; PLAN-2 section 7 and 8: drop 2's
+ * Spotting read and the raid guard, which reads `sig2Active`). The sim plays `content` itself.
  */
 export function sigOffContent(content: CompiledContent): CompiledContent {
   const hit = offContents.get(content);
   if (hit) return hit;
   const c = Object.freeze({ ...content });
-  const book = cardBook(c) as unknown as { sigActive: boolean; links: unknown; units: Record<string, { sig: unknown }> };
+  const book = cardBook(c) as unknown as { sigActive: boolean; sig2Active: boolean; links: unknown; spotting: unknown; units: Record<string, { sig: unknown }> };
   book.sigActive = false;
+  book.sig2Active = false;
   book.links = null;
+  book.spotting = null;
   for (const u of Object.values(book.units)) u.sig = null;
   offContents.set(content, c);
   return c;
 }
 
-/** An observation without its signature fields (a unit's charge, formation and shell). */
+/** An observation without its signature fields (a unit's charge, formation, shell and, drop 2, burrow). */
 export function stripSignatures(o: Observation): Observation {
-  return { ...o, units: o.units.map(({ charging: _c, formation: _f, testudo: _t, ...u }) => u) };
+  return { ...o, units: o.units.map(({ charging: _c, formation: _f, testudo: _t, burrowed: _b, ...u }) => u) };
 }
 
 /**

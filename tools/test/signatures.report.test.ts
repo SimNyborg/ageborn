@@ -184,8 +184,19 @@ describe('G5\'s ablation', () => {
     expect(sigOffContent(drop1)).toBe(off);
     expect(cardBook(off).sigActive).toBe(false);
     expect(cardBook(drop1).sigActive).toBe(true);
-    const units = [{ id: 1, charging: true, formation: 'shieldWall', testudo: 'closed', hp: 5 }] as unknown as Observation['units'];
+    const units = [{ id: 1, charging: true, formation: 'shieldWall', testudo: 'closed', burrowed: true, hp: 5 }] as unknown as Observation['units'];
     expect(stripSignatures({ units } as Observation).units).toEqual([{ id: 1, hp: 5 }]);
+  });
+
+  it('turns drop 2\'s rules off too: sig2Active false and no Spotting in the book (PLAN-2 sections 7 and 8)', () => {
+    const drop2 = contentFor({ signatures: 2 });
+    const book = cardBook(sigOffContent(drop2)) as unknown as { sigActive: boolean; sig2Active: boolean; spotting: unknown; links: unknown };
+    expect(book.sigActive).toBe(false);
+    expect(book.sig2Active).toBe(false);
+    expect(book.spotting).toBeNull();
+    expect(book.links).toBeNull();
+    // the content's own book keeps drop 2's Spotting
+    expect(cardBook(drop2).spotting).not.toBeNull();
   });
 });
 
