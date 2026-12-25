@@ -1120,6 +1120,8 @@ def rg_back(st, P):
     pt.flush(st)
     # (round 1: the giant sinks lower; the moonlet's farthest ridge, hazed, crosses its foot so it sets behind land)
     ridge(st, mixc(RG["dust_dk"], P["skyBottom"], 0.5), -300, 1500, 40, 60, 1300, 41, lumps=9, jag=0.1, peaks=False)
+    # (round 4 nit: a dark band of sky between this ridge and the far hills right of the ball) a second hazed swell
+    ridge(st, mixc(RG["dust_dk"], P["skyBottom"], 0.5), 780, 1500, 40, 74, 1320, 43, lumps=5, jag=0.08, peaks=False)
 
 
 def rg_back_paint(arr, f, depth, normals):
@@ -1173,8 +1175,9 @@ def rg_back_paint(arr, f, depth, normals):
     ballc = ballc * (1 - (1 - shade) * 0.35) + dark * (1 - shade) * 0.35
     # the rings: ringlets by radius, the planet's shadow on those behind it
     rr = d / R
-    rl = 1.0 + 0.035 * np.sin(rr * 61.0) + 0.02 * np.sin(rr * 157.0)
-    rl = rl * np.where((rr > 1.3) & (rr < 1.36), 0.8, 1.0) * np.where((rr > 1.86) & (rr < 1.875), 0.6, 1.0)
+    # (round 4 nit: the thin ringlets broke into dashes at 2x) broad ringlets and wider dark lines, no fine ripple
+    rl = 1.0 + 0.035 * np.sin(rr * 61.0)
+    rl = rl * np.where((rr > 1.3) & (rr < 1.36), 0.8, 1.0) * np.where((rr > 1.85) & (rr < 1.885), 0.6, 1.0)
     pv = np.stack([X, Y, Z], -1)
     b_ = pv @ s
     c_ = (pv ** 2).sum(-1) - R * R
@@ -1182,7 +1185,13 @@ def rg_back_paint(arr, f, depth, normals):
     in_shadow = (disc > 0) & ((-b_ + np.sqrt(np.maximum(disc, 0))) > 0) & (b_ < 0)
     ringk = rl * np.where(in_shadow, 0.35, 1.0)
     base = out[..., :3]
-    out[..., :3] = np.where(ball[..., None], ballc, np.where(ring[..., None], base * ringk[..., None], base))
+    painted = np.where(ball[..., None], ballc, np.where(ring[..., None], base * ringk[..., None], base))
+    # (round 4 nit: stair-stepped limb and ring edges) the paint fades in over a pixel at the masks' edges
+    m = (ball | ring).astype(np.float32)
+    mp = np.pad(m, 1, mode="edge")
+    mb = sum(mp[1 + dy:mp.shape[0] - 1 + dy, 1 + dx:mp.shape[1] - 1 + dx] for dy in (-1, 0, 1) for dx in (-1, 0, 1)) / 9.0
+    mb = np.minimum(m, mb * 1.6)[..., None]
+    out[..., :3] = base + (painted - base) * np.where(m[..., None] > 0, np.maximum(mb, 0.35), 0.0)
     return out
 
 
@@ -1216,6 +1225,9 @@ def rg_far(st, P):
     rnd = random.Random(81)
     hz = lambda c, t: mixc(c, P["skyBottom"], t)  # noqa: E731
     # 1. the moonlet: a hazed ridge on the horizon, then one ground of violet dust with its craters, the floors darker
+    # (round 4 nit: a dark band of sky showed between the back ridge and these hills on desktop) a paler, smoother
+    # swell behind them closes the horizon into one line
+    ridge(st, hz(RG["dust_dk"], 0.44), -300, 1500, -20, 172, 670, 19, lumps=5, jag=0.06, peaks=False)
     ridge(st, hz(RG["dust_dk"], 0.34), -300, 1500, -20, 150, 640, 17, lumps=9, jag=0.1, peaks=False)
     g, gd, gl = pt.g(RG["dust"], outline=0.0), pt.g(RG["dust_dk"], outline=0.0), pt.g(RG["dust_lt"], outline=0.0)
 
@@ -1245,7 +1257,8 @@ def rg_far(st, P):
         gmd.capsule((lx_, 295, gz_ - 1), (lx_, 295, wz0 + (wz1 - wz0) * (lx_ - 374) / 56), 1.0)
     _rg_dome(pt, st, G, 450.0, 290.0, 26.0)
     # 3. the Fleet's port: the saucer-topped control tower, a lander on its landing ring, the finned rocket on its gantry
-    tip, ring_ = kit.saucer_tower(pt, 640.0, 300.0, G.at(640, 300, 64.0), 150.0, pal=kit.WF_MOON, seed=3, st=st)
+    # (round 4 nit: its disc merged with the ring's lower-right end; it stands past the ring's end now)
+    tip, ring_ = kit.saucer_tower(pt, 726.0, 300.0, G.at(726, 300, 64.0), 150.0, pal=kit.WF_MOON, seed=3, st=st)
     st.light(ring_, 5)
     lx, ly = 790.0, 300.0
     lz = G.at(lx, ly, 64.0)

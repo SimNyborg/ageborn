@@ -416,3 +416,15 @@ rings' lower inner edge at desktop 2x; the request to raise `HUD_CLEAR_LU` stays
 - Boards next to R2's version and today's: `docs/art-round/reports/item56-c-rg/board_844x390.webp`,
   `board_1280x720.webp`.
 Sizes 65.4 KB; the two vitest files 51 passed; proofs redone.
+
+## cosmic.ringed_giant round 5 (REVIEW-2 nits, orchestrator)
+
+- The saucer-topped control tower in the far strip moved from x 640 to 726, past the ring's lower-right end: at phone
+  M and R and in the opening view its white disc stands on the dark sky and the hills, apart from the ring.
+- The giant's and the rings' edges: the paint now fades in over a pixel at the masks' edges, and the ringlets are
+  broad bands with a wider dark line and no fine ripple, so they read as continuous lines at desktop 2x. A few short
+  dark dashes remain where bits of the rings' near arc show between the back ridge's lumps at the ball's foot.
+- The dark band of sky between the back ridge and the far hills on desktop is closed by a paler, smoother swell
+  behind the far strip's hazed ridge, plus a low hazed swell in the back strip right of the ball; the horizon reads
+  as one line.
+Sizes 65.9 KB; the two vitest files 51 passed; proofs redone.
