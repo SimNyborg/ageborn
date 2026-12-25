@@ -88,17 +88,27 @@ export const STAR_FIGHTER: UnitDef = {
   nameKey: 'card.star_fighter.name', descKey: 'card.star_fighter.desc', strongVs: [], weakVs: [],
 };
 
+/** The rows' price in Stone with `inStone` (a Stone troop's), so a scripted player can afford them there. */
+const STONE_COST = 40;
+
 export interface Sig3aOpts {
   /** Per card id, a function from the row to the test row (the drop-3 rows included). */
   units?: Readonly<Record<string, (u: UnitDef) => UnitDef>>;
   /** Leave the Fuse and Dive rows out (the fixture as it is, for hash-identity checks). */
   without?: boolean;
+  /** Put the three rows in the Stone age instead (same numbers, a Stone price), for scripted wars. */
+  inStone?: boolean;
 }
 
 /** The frozen fixture with the drop-3 Fuse and Dive rows in their ages, compiled by the sim's shim. */
 export function sig3aFixture(o: Sig3aOpts = {}): CompiledContent {
   const patch = o.units ?? {};
-  const extra: Partial<Record<AgeId, UnitDef[]>> = o.without ? {} : { modern: [STICKY_BOMBER, DIVE_BOMBER], future: [STAR_FIGHTER] };
+  const rows = [STICKY_BOMBER, DIVE_BOMBER, STAR_FIGHTER];
+  const extra: Partial<Record<AgeId, UnitDef[]>> = o.without
+    ? {}
+    : o.inStone
+      ? { stone: rows.map((u) => ({ ...u, age: 'stone' as const, cost: STONE_COST })) }
+      : { modern: [STICKY_BOMBER, DIVE_BOMBER], future: [STAR_FIGHTER] };
   const ages = fixtureRaw.ages.map((a) => ({
     ...a,
     units: [...a.units, ...(extra[a.age] ?? [])].map((u) => {
@@ -109,8 +119,17 @@ export function sig3aFixture(o: Sig3aOpts = {}): CompiledContent {
   return compileForSim({ ...fixtureRaw, ages });
 }
 
-/** A Modern and Future plan that fields the drop-3 rows (slots 6 and 7 of the War Plan). */
-export function sig3aLoadouts(c: CompiledContent): Partial<Record<AgeId, Loadout>> {
+/**
+ * A plan that fields the drop-3 rows in slots 6 and 7 of the War Plan: Modern (the Sticky and Dive Bombers) and
+ * Future (the Star Fighter); or, with `inStone` content, all three in Stone slots 2 to 4 (the scripted players weigh the
+ * first five slots only).
+ */
+export function sig3aLoadouts(c: CompiledContent, at: 'modern' | 'stone' = 'modern'): Partial<Record<AgeId, Loadout>> {
+  if (at === 'stone') {
+    const stone = baselineLoadout(c, 'stone');
+    // the scripted players weigh the first five slots only
+    return { stone: { ...stone, units: [stone.units[0] ?? null, 'sticky_bomber', 'dive_bomber', 'star_fighter', stone.units[4] ?? null, null, null] } };
+  }
   const modern = baselineLoadout(c, 'modern');
   const future = baselineLoadout(c, 'future');
   return {
