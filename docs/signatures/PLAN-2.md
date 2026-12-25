@@ -729,3 +729,24 @@ Commons, so `tunnel_stack` is built for drop 2's release run 2.
 - the Grand Marshal and the Armoured Car (both just over);
 - the Steam Golem's run-up;
 - the camp lever from GATES' bisection.
+
+**The Industrial camp row, found** (GATES' bisection at the gate's 1,000 seeds, f2-gates 632cbaa):
+- The Steam Golem's Momentum is most of the gap: reverting it moves the row from −13.0 to −7.6. The Riveter's Shatter
+  adds the rest: reverting both reads −3.4, a pass.
+- The Carbineer, the links and the de-phase play no part.
+- The lead's earlier 400-match reads were set against a 1,000-match reference; on the same 400 seeds drop 1 itself
+  reads −13.3.
+
+Read on the camp row and the Steam Golem probe:
+
+| Golem's charge pace | Camp row | Probe (drop row; drop 1 +1.7) |
+|---|---|---|
+| +25% (as in round 2) | −13.0 | −3.1 |
+| +10% | −11.4 | −2.1 |
+| a 160 lu run-up | −9.5 | — |
+| +0% | −6.5 | +1.9 |
+
+So round 3 takes the Steam Golem at +0% charge pace: a run-up-gated ×2 charge hit with knockback, no faster run. That
+lands its probe. It leaves the camp row 1.5 points over ±5, and the rest of that gap is the Riveter's Shatter, which
+no number may touch (the levy). That remainder goes to the owner. SIG-CONTENT words the Momentum keyword so it does
+not promise every charger a faster run.
