@@ -3,7 +3,43 @@
 Branch `motion-lib`, cut from `origin/main-ipy06f`. Batch 0 (the library) is done and judged PASS (rounds 1 and 2).
 Batch 1 is under way, one age per push: Stone went out in push 1, Bronze in push 2, Medieval in push 3, Gunpowder in
 push 4, Industrial in push 5; push 6 answers REVIEW's round 1 and push 4 FIX items (see "FIX: batch 1 round 1 and
-push 4") and carries the Modern age (see "Batch 1: Modern").
+push 4") and carries the Modern age (see "Batch 1: Modern"); push 7 carries the Future age (see "Batch 1: Future").
+
+## Batch 1: Future (push 7 of 9)
+
+Every Future Common is on v2: idle, hit and death, the C5 beat where the attack's family fits, a `ready` loop for
+the melee troops. Walks are unchanged (no C8 case in Future). The library changes this age needed go out with it:
+`biped_v2.hit_v2` takes a `face_hurt`, `die_d1v2` and `die_d3v2` take the kit's own death `face` (glyph eyes for
+robots and visors), `kit_future.death_face(k, contact)` draws the X eyes, and `futcos_w4.melee_clip` takes a C5
+`family`. The Holo Decoy (a summon, not a Common) is re-rendered too because it plays the Photon Knight's clips:
+left alone, the hologram would move with the knight's old motion beside the new knight. 1.006.
+
+| Troop | Idle (C4) | Hit (C3) | Death | Ready (C6) |
+|---|---|---|---|---|
+| Rail Gunner | small: the pack vents on the second exhale | light: the cannon kicks up, eyes > < | `d3.wobble`: the cannon drags him round, he sits and slumps over the breech | ranged: none |
+| Pulse Trooper | small: taps his visor | light: the antenna whips | `d1.stagger`: two steps back, the power cell pops out and spins away | ranged: none |
+| Photon Knight | small: the blade swells with each breath, he turns it over | armoured, medium: a dip behind the buckler | `d1.back`: onto his back, the blade powers down to the hilt | yes |
+| Android Pair | small: the baton taps the far palm | light | `d1.timber`: switched off rigid, over forward like a felled post; the baton clatters | yes |
+| Barrier Trooper | small: the pane's rim pulses | armoured, medium | `d3.slump`: sits down hard behind the shield as it sags, the pane flickering out | yes |
+| Needle Gunner | small: flicks the drum, the barrels turn | light | `d1.crumple`: to his knees, the gun thuds down in front, onto his front | ranged: none |
+| Hover Bike | keys: the bike breathes on its pads, he revs | light: bounces on its pads | `vehicle`: the pads cut out, it noses in, he is pitched over the screen; the lance flies on | vehicle: none |
+| Walker Mech | large: two slow piston strokes | mech, heavy: a late hard jolt, a panel pops | `heavy.l`: sputters, the antenna and the ram arm drop off, it folds down | heavy: none |
+| Crab Mech | large: the claws click, a stalk twitches | mech, medium: the stalks whip | `heavy.m`: onto its nose as the front legs give, the back legs splay, the hull slams flat, the stalks flop | heavy: none |
+
+No two Future troops share a death (`future_death_board.jpg`). All nine passed the look gate on the first render.
+
+Checks for this push: look check on all ten sheets and their skins, failures none (Rail Gunner 1.019 and skin
+1.014, Pulse Trooper 1.012 and skin 1.014, Photon Knight 1.006 and skin 0.987, Android Pair 0.968, Barrier Trooper
+1.004, Needle Gunner 0.917, Hover Bike 1.009, Walker Mech 0.982 and Kaiju 0.998, Crab Mech 1.002, Holo Decoy 1.006),
+`anchors_only.py --check-only` 10 of 10, `gen_unit_manifest.mjs`, `unitSheetPixels.gen.ts` regenerated,
+`check_timing.mjs` ("timing unchanged against HEAD (168 units) ... 774 clips follow the v2 timing tables"),
+`npx vitest run tests/integrity src/visuals` (4,146 pass, 0 fail), `npm run typecheck`,
+`pack_portrait_previews.py --check`. Signature sheets restored from HEAD (Barrier Trooper's shield sig included);
+every attack keeps its `durationMs` and `impactAt`.
+
+Evidence: `future_death_board.jpg`, `future_battle_phone.jpg` (scenario `ml_b1_future_phone`, HEAD above, batch 1
+below; the desktop run was looked at, not committed), `future_card_stage_photon_knight.jpg` (the card stage at
+844 x 390; the desktop stage was looked at too).
 
 ## FIX: batch 1 round 1 and push 4 (push 6)
 
