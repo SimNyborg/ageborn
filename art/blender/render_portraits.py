@@ -87,6 +87,7 @@ LEG_WORDS = ("thigh", "shin", "leg", "foot", "knee", "boot", "hip")
 # -- recording what the build makes (patched in before any unit module is imported) ----------------------------------
 KIT = []      # (joint, centre, radii) of each head-kit head of the rig being built
 FACE_AT = {}  # head-kit joint -> its face centre (between the eyes, at eye height), character space at rest
+EYES_AT = {}  # head-kit joint -> (cx, cz, eye_dy, eye_r): the eyeballs' extents, for the card window
 HULLS = {}    # hull mesh name -> (source mesh, thickness in lu)
 
 
@@ -111,9 +112,21 @@ def _patch():
             KIT.append((kw.get("joint", "head"), tuple(f.c), tuple(f.r)))
             ey = sum(f.eye_dy) / len(f.eye_dy) if f.eye_dy else 0.0
             FACE_AT.setdefault(kw.get("joint", "head"), (f.cx, ey, f.cz))
+            EYES_AT.setdefault(kw.get("joint", "head"), (f.cx, f.cz, tuple(f.eye_dy), tuple(f.eye_r)))
         return face
 
     H.head = rec_head
+    from ageborn_art import rigs_bronze as RB
+    face_kit = RB.face_kit
+
+    def rec_face_kit(rig, cx=12.0, cz=50.0, *a, **kw):
+        # the Bronze face kit (B.face_kit, its own head ball): its eye line is the lint's face too
+        dy = kw.get("eye_dy", (-4.6, 4.4))
+        FACE_AT.setdefault(kw.get("head", "head"), (cx, sum(dy) / len(dy), cz))
+        EYES_AT.setdefault(kw.get("head", "head"), (cx, cz, tuple(dy), tuple(kw.get("eye_r", (3.4, 3.2, 4.2)))))
+        return face_kit(rig, cx, cz, *a, **kw)
+
+    RB.face_kit = rec_face_kit
     hull = R.hull_mesh
 
     def rec_hull(src, thickness, name):
@@ -372,6 +385,10 @@ HEAD_LIFT_DEG = 3.0       # and lifted this much over level: a head bowed in the
 # show and are not linted.
 LINT_DEG = 55.0
 LINT_MID = 0.60
+# The card tile shows the still through a 3:4 frame (cardTile.css, object-fit cover at 50% 32%): the middle 75% of its
+# width. Both eyes, to their outer edges, must fall inside that window by CARD_EYE_MARGIN.
+CARD_WINDOW = 0.75
+CARD_EYE_MARGIN = 0.04
 
 
 def _build_posed(mod, yaw):
@@ -384,6 +401,7 @@ def _build_posed(mod, yaw):
     scene.reset()
     KIT.clear()
     FACE_AT.clear()
+    EYES_AT.clear()
     HULLS.clear()
     rig = Rig(mod.SLUG, yaw=yaw)
     mod.build(rig)
@@ -432,7 +450,8 @@ def pose_card(slug, battle=False):
 
 def lint_card(rig, slug, frame):
     """The rig lint on a posed still: {ok, angle (degrees from the camera), face [x, y] (shares of the frame from its
-    left and top edges)}; {ok: True, skip: "whole"} for a whole unit."""
+    left and top edges), eyes [x, x] (the same shares, checked against the card window), hidden (the part in front
+    of the face, if any)}; {ok: True, skip: "whole"} for a whole unit."""
     from mathutils import Vector
 
     from ageborn_art import config as C
@@ -445,16 +464,25 @@ def lint_card(rig, slug, frame):
     e = math.radians(C.CAMERA_ELEVATION_DEG)
     cam = Vector((0.0, -math.cos(e), math.sin(e)))
     angle = math.degrees(math.acos(max(-1.0, min(1.0, fwd.dot(cam)))))
+    eyes = None
     if joint in FACE_AT:
         sx, sy = _screen([tuple(M @ (Vector(FACE_AT[joint]) - rig.rest[joint]))])[0]
+        ex, ez, edy, (erx, ery, _erz) = EYES_AT[joint]
+        pts = [(ex + dx, y + sy, ez) for y in edy for dx, sy in ((0, -ery), (0, ery), (erx, 0), (-erx, 0))]
+        xs = [(p[0] - left) / F for p in _screen([tuple(M @ (Vector(q) - rig.rest[joint])) for q in pts])]
+        eyes = [min(xs), max(xs)]
     else:
         sk = pick_head(rig, slug)[1]
         sx, sy = (sk[0] + sk[2]) / 2, (sk[1] + sk[3]) / 2
     fx, fy = (sx - left) / F, (top - sy) / F
     lo, hi = (1 - LINT_MID) / 2, (1 + LINT_MID) / 2
     hidden = _face_hidden(rig, joint, cam)
-    ok = angle <= LINT_DEG and lo <= fx <= hi and lo <= fy <= hi and hidden is None
+    wlo, whi = (1 - CARD_WINDOW) / 2 + CARD_EYE_MARGIN, (1 + CARD_WINDOW) / 2 - CARD_EYE_MARGIN
+    in_window = eyes is None or all(wlo <= x <= whi for x in eyes)
+    ok = angle <= LINT_DEG and lo <= fx <= hi and lo <= fy <= hi and hidden is None and in_window
     row = {"ok": ok, "angle": round(angle, 1), "face": [round(fx, 3), round(fy, 3)]}
+    if eyes is not None:
+        row["eyes"] = [round(min(eyes), 3), round(max(eyes), 3)]
     if hidden:
         row["hidden"] = hidden
     return row
