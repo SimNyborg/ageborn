@@ -9,6 +9,7 @@ import { content } from '@/content';
 import { CLIP_LIBRARY, UNIT_CLIP_NAMES } from '../clips';
 import { buildManifest, MANIFEST, OVERRIDES, PROCEDURAL_MANIFEST } from '../manifest';
 import { puppetById } from '../library';
+import { mintSource } from '../forts';
 import { PAUSED_WAVE_IDS, PAUSED_WAVE_VISUALS } from '../../../tests/fixtures/pausedWave';
 
 /**
@@ -95,7 +96,8 @@ describe('A14.1 coverage', () => {
   it('every procedural entry points at an existing source', () => {
     for (const [id, def] of Object.entries(MANIFEST)) {
       if (def.kind !== 'procedural') continue;
-      const known = puppetById(def.source) !== undefined || id.startsWith('fx.') || id.startsWith('backdrop.') || id.startsWith('ground.');
+      // a Mint (queue item 42) is drawn in code by its own view, from its age (`mint:<age>`)
+      const known = puppetById(def.source) !== undefined || mintSource(def.source) !== null || id.startsWith('fx.') || id.startsWith('backdrop.') || id.startsWith('ground.');
       expect(known, id).toBe(true);
     }
   });

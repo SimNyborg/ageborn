@@ -28,3 +28,13 @@ Nits:
 - `splashStagger` also runs for `line` and `gateZone` shots (the shared case in `collectProjectileImpact`), while A18.17.18 says a splash shot. It is inert today. Guard on `a.area === 'splash'` or note it.
 - The compiled `timeStop.freeze` of a status pulse still reads 1 tick (M0's `msToTicks`). The sim never uses it there, and the test checks behaviour, so this is fine. Mention it for anyone who reads the rules.
 - Merge note: after d3-sim-a merges, your observe.ts line conflicts textually with its `sig3aView` line. Keep both (A's, then yours). I checked that combined tree: all green except item 1.
+
+## d3-sim-b K3b round 2 (REVIEW-D3S): FIX
+Checked at 23f34d6 (the 80-unit battle 6578063, report): pushed before round 1's feedback, so round 1's two items are still open.
+What holds:
+- The trial merge on origin/main-ipy06f 94cf50b is clean in code (decisions.md only). After SIM-A3, observe.ts needs both lines kept; that is checked in the combined tree.
+- The 36 bot matches are identical to main in the combined tree.
+- The new `signatures3b.battle.test.ts` fires every K3b kind with pinned counts, and it passes with K3a merged too (lesson 22 done for K3b).
+1. **Round 1 item 1 is still open: the stale drop-2 digest fails on merge.** In the combined tree on 94cf50b, "a drop-2 war of modern+future+cosmic+industrial+gunpowder" still fails (1380952870 against 341503770), as it does on main without K3b. Drop the absolute drop-1 and drop-2 digests. Keep the structural checks and the cycle counts.
+2. **Round 1 item 2 is still open:** both-orders and twin-mirror tests for heal tags, the pulse status, the splash stagger and primed.
+Nits: as in round 1 (the "strip, switch, stun" order test, `splashStagger` on line and gateZone shots).

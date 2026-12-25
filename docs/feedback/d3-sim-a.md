@@ -28,3 +28,25 @@ Nits:
 - A swing that kills its primary still sticks a charge (`stickFuse` runs before the swing resolves), so `fuse { stuck }` names a carrier that dies in the same step 13. I read that as A18.17.18's "living primary" and the dead-carrier rule. Say so in the report so VIEW-3 does not draw a sprite on a corpse.
 - `devClearLane` (debug.ts, not your path) leaves `ctx.s.delayed` pending. Send a one-line request to the lead.
 - Merge note: SIM-B3's `...sig3bView(ctx, u)` line conflicts textually with your observe.ts line. Keeping both works (checked in a combined tree).
+
+## d3-sim-a K3a round 2 (REVIEW-D3S): FIX
+Checked at f3cf119 (tests 4e52b4f, report): pushed before round 1's feedback, so it answers items 1 and 3 but not 2.
+What holds:
+- The trial merge on origin/main-ipy06f 94cf50b is clean (decisions.md only). In the combined tree, the 36 bot matches are identical to main. Goldens and `hashTags` pass.
+- The 45 Fuse and Dive tests and the war and inert tests (6) pass. The report now has a how-to-use note per kind, the shared-file hunks and the event counts. Every kind fires: in 80-troop battles, fuse 28/12/16 and 29/15/14, bomb 4/0/4 and 14/11/3, strafe 8/8/0 and 21/16/5.
+- Mutations: 19 of 26 one-line mutations of your modules fail the tests.
+  - Fuse: now share, blast share, dud off, stun no dud, telegraph off, leap filter, blast cap, credit, the empty-hash guard.
+  - Dive: strafe share, grid, `minTargets`, both tie-breaks, lockout, escort line, escort back speed, fires-in-dive, the `diving` frame.
+1. **Round 1 item 2 is still open.** The tag −85 is written in `sig3aRules.ts`, where `hashTags.test.ts` does not look. Move the `h.int(-85)` into the hook in hashState.ts, or ask the lead to widen the test.
+2. **Seven mutations survive.** Add a test for each:
+   - **Tie-break 1, pid order:** delaying every delayed arrival to after the tick's shots passes all tests. Add a blast and a shot landing in one step 10, with the lower pid resolving first; for example, the blast kills a carrier that the later shot then misses.
+   - **A retreating troop counts as standing:** without `u.moved === 0`, a Fall back wave (mode `retreat`) is counted. Your "marching wave" test walks forward only; add one on Fall back.
+   - **A ground-only power spoils a dive:** `powerHits` returning true for every sweep, field or strike survives. Add a ground-only telegraph over the diver that does not spoil it, beside the air-hitting one that does.
+   - **The dive's level and damage buff fixed at the lock:** both mutations survive. Add a level-7 diver, and a buff that ends during the telegraph.
+   - **The flight rounds up:** rounding down survives, because the last tick catches up. Assert the per-tick positions, or the distance left after the first tick.
+   - Nit: the Fuse blast's `coverPass` is reached only by a closed testudo's roof, which no test has. A Legion shell beside a carrier would cover it.
+Nits:
+- My round-1 nits stand: the leap or hop landing tick counts as standing (`stepLeap` sets `moved = 0`), and `devClearLane` keeps `ctx.s.delayed`.
+- Your questions 1-7 are the lead's. Question 6, `signatures3.m0.test.ts`'s dive assertions, needs an answer before any scripted player fields the Matriarch.
+
+Orchestrator: your questions 1-7 (question 6 urgent) go to D3-LEAD now; the rulings come back here.
