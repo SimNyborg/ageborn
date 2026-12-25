@@ -499,12 +499,14 @@ def _star_pelt(rig):
 
 def _mark_spots(rig):
     """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5 and 3.1): Stripes on the team blanket, the
-    ivory crescent strapped on the elk's brow between the antler roots (beasts wear the crest on the brow; review
-    round 1: ivory caps on the tines vanished into the pale antlers, while the brow is dark hide), a tassel hanging
-    from the palm."""
+    ivory crescent hung from the front of the breast collar, below the jaw, horns up, standing clear of the chest
+    against the dark coat (behind the chief's back it hid behind his body and his pennant pole), a tassel hanging
+    from the palm. Design
+    2.5's rule: the elk's pale palmate antlers already are the crescent's form, so the crest keeps clear of them
+    (review round 1: caps on the tines vanished into them; round 2: a crescent on the brow sat under them)."""
     k = MODEL_SCALE
     rig.mark_spot_at("token", "trunk", 8.0 * k, 62.0 * k, 9.0, 4, "stripes", team=True)
-    rig.mark_spot("crest", "head", (39.0, -8.0, 85.5), 20.0, 7, "crescent", turn=-20)
+    rig.mark_spot("crest", "trunk", (30.0, -9.0, 51.0), 22.0, 7, "crescent", turn=0, surface=False)
     rig.mark_spot("motion", "head", (50.0, -13.6, 94.0), 24.0, 10, "tassel")
 
 

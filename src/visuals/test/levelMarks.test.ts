@@ -13,6 +13,8 @@ import { LEVEL_MARKS_LIVE, levelMarksEnabled, levelMarksOverride } from '../leve
 import { frameAt, markTierOf, packFrames, type MarksBundle, type MarksKit } from '../levelMarks/types';
 import { MARK_FADE_MS, MARK_POP_MS, UnitLevelMarks } from '../levelMarks/unitMarks';
 import { LEVY_KEYS } from '../forts';
+import { AtlasAdapter } from '../adapters/atlas';
+import { createArtProvider } from '../provider';
 import { MANIFEST } from '../manifest';
 import { MARKS_AGES } from '../levelMarks/store';
 import { MARKED_AGES, nextMarkKey } from '@/ui/screens/cardDetail/levelMarks';
@@ -442,9 +444,74 @@ describe('the round-1 review (L4 at DPR 2, L7 at 1x)', () => {
     }
   });
 
+  // the share of a spot's idle and walk frames it shows in (visibility >= 70)
+  const seenShare = (slug: string, tier: number): number => {
+    const e = bundle?.units[slug];
+    const spot = e?.spots.find((s) => s.tier === tier);
+    let seen = 0;
+    let all = 0;
+    for (const clip of ['idle', 'walk']) {
+      const p = e?.clips[clip]?.[spot?.id ?? ''];
+      for (let i = 0; i < (p?.n ?? 0); i++) {
+        all++;
+        if ((frameAt(p, i)?.[4] ?? 0) >= 70) seen++;
+      }
+    }
+    return all > 0 ? seen / all : 0;
+  };
+
+  it('shows the reworked crests (the Elk Chieftain\'s included, round 2) in at least 70% of idle and walk frames', () => {
+    for (const slug of ['bonker', 'drum_shaman', 'hunting_wolves', 'pelt_rager', 'elk_chieftain']) {
+      expect(seenShare(slug, 7), slug).toBeGreaterThanOrEqual(0.7);
+    }
+  });
+
+  it('keeps the Elk Chieftain\'s crest off the antlers and the Bonker\'s tassel off the club (round 2)', () => {
+    const elk = bundle?.units.elk_chieftain?.spots.find((s) => s.tier === 7);
+    expect(elk?.size ?? 0).toBeGreaterThanOrEqual(20);
+    // on the breast collar, below the jaw: lower than the tassel hanging from the antler palm (y is up, lu)
+    const crest = frameAt(bundle?.units.elk_chieftain?.clips.idle?.crest, 0);
+    const palm = frameAt(bundle?.units.elk_chieftain?.clips.idle?.motion, 0);
+    expect(crest && palm && palm[1] - crest[1]).toBeGreaterThan(30);
+    const tassel = bundle?.units.bonker?.spots.find((s) => s.tier === 10);
+    expect(tassel?.size ?? 0).toBeGreaterThanOrEqual(24);
+    expect(seenShare('bonker', 10)).toBeGreaterThanOrEqual(0.7);
+  });
+
   it('gives no marks to a levy (it draws with its Common\'s sheet)', () => {
     expect(LEVY_KEYS.has('unit.cave_youth')).toBe(true);
     expect(LEVY_KEYS.has('unit.bonker')).toBe(false);
+  });
+
+  it('builds a levy\'s view with marks: false, so it wears none even with the marks on', () => {
+    const g = globalThis as { location?: unknown };
+    const saved = g.location;
+    g.location = { search: '?dev=1&marks=1' };
+    try {
+      const def = MANIFEST['unit.bonker'];
+      if (!def) throw new Error('unit.bonker');
+      const art = createArtProvider({ warn: () => {} });
+      const a = new AtlasAdapter({ entries: () => [def], decor: art.procedural.baker });
+      const frames = (n: number): Texture[] => Array.from({ length: n }, () => new Texture());
+      a.register(def.source, {
+        luPerUnit: 1,
+        heightLu: def.heightLu,
+        animations: { idle: frames(2), walk: frames(2), attack: frames(2), hit: frames(1), die: frames(1) },
+        clips: {
+          idle: { durationsMs: [100, 100], loop: true },
+          walk: { durationsMs: [100, 100], loop: true, naturalSpeedLuPerS: 60 },
+          attack: { durationsMs: [100, 100], impactAt: 0.5 },
+          hit: { durationsMs: [100] },
+          die: { durationsMs: [100], hideUnitAtMs: 100 },
+        },
+      });
+      const marksOf = (key: string): unknown =>
+        (a.createUnit({ key, def, side: 0, teamPreset: 'default', seed: 3 }) as unknown as { lvl: unknown }).lvl;
+      expect(marksOf('unit.bonker')).toBeInstanceOf(UnitLevelMarks);
+      expect(marksOf('unit.cave_youth')).toBeNull();
+    } finally {
+      g.location = saved;
+    }
   });
 });
 

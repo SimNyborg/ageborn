@@ -297,10 +297,12 @@ def _mark_spots(rig):
     sat by his fist and read as knuckles; the pauldron faces the camera in every idle and walk frame), the mammoth-ivory crescent
     tied low at the back of his messy hair, over it, and swept back (review round 1: on top of the head it stacked on the bone
     he already wears there into one taller ornament; behind the head it stands clear of the bone and changes the
-    silhouette on its own), and a hide tassel hanging from the crescent's binding that bounces with the idle."""
+    silhouette on its own), and a hide tassel hanging from the back of his belt, under the club (review round 2: hung
+    from the crescent it swung in front of the club's pale head and its motion was lost at 1x; at the hip it swings
+    against his cape and the sky behind him)."""
     rig.mark_spot_at("token", "arm_r", -2.0, 39.0, 8.0, 4, "dots", team=True)
     rig.mark_spot("crest", "head", (-11.0, -6.0, 61.0), 15.0, 7, "crescent", turn=55)
-    rig.mark_spot("motion", "head", (-12.0, -6.0, 59.5), 20.0, 10, "tassel", turn=-15)
+    rig.mark_spot("motion", "torso", (-12.0, -7.0, 27.0), 24.0, 10, "tassel")
 
 
 def _damage_spots(rig):
