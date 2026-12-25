@@ -491,4 +491,4 @@ DPR 2 (`-dpr2-`) density; `-a` is ten infantry, `-b` the support troops and the 
 - Behind the switch: everything visible (`LEVEL_MARKS_LIVE = false`; `?dev=1&marks=1` turns it on).
 - What remains: the real level-up sound (AUDIO), phase 2's tricks, and the owner's look.
 
-Last pushed commit: see the push of the Industrial round (the commit that adds this line).
+Last pushed commit: 15981858 (the Industrial round), plus this line.
