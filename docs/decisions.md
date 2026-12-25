@@ -4783,6 +4783,10 @@ PLAN-3 section 6.1 items 1-3; DESIGN B15.5 lists the contracts. Choices where th
   with the hidden summons and the levy) and a live flag; the merge owns `age` and every rescaled number, drop 3 owns
   signatures, formations, its kind fields and the two-row tag audit, and writes its number changes as deltas over the
   merged rows, guarded by a perturbation test; every per-age visual is keyed by item 15's `ArtAge` through a shim.
+- **I15 round 1** (REVIEW-3): the levy `star_recruit` is in `mergedFutureRows` but never written by drop 3; the
+  existing fields drop 3 changes are one table (ratio over the merged base, or set), drop 3's from C3b on, which the
+  patch-only test reads to exempt set rows and check ratios; display names in drop-3 lines are checked by a names test
+  against ids listed beside each line, and item 15 reports renames as it reports id changes.
 
 ## Signatures drop 3 (GATES-3): the integrity rules and the gate tools (2026-12-25)
 
@@ -4859,6 +4863,21 @@ in memory.spec's long wars, about ten times the 0.35-0.41 GB the game counts (`_
   webkit project's environment, comparing start and peak anonymous memory and the crash rate over about five runs; a
   check on a real older iPhone (Home, Customize through every age, then a long war with sound on).
 
+## Signatures drop 3 (LEAD): rulings round 1 (2026-12-25)
+
+PLAN-3 14.1 holds the full text. In short:
+- "Judged at the cast" means membership at the cast's start (or at the record's first tick for a cast already
+  running); a source that enters a running zone later does not count.
+- The dead-carrier and underground rules stand as written (no promoted primary); the escort's line with no ground troop
+  out is the own gate plus `escortLu`; a stunned diver hangs, and the landing is always on the locked x.
+- The M0 test's last case no longer checks the dive slots; SIM-B3 and SIM-C3 drop their slot checks when they build.
+- Levies stay derived (the Conscript 17 → 16); Momentum's unused `idleResetMs` is 2,000 in A18.17.18 too.
+- Flying variants use the plain Flying chip and rule; one helper picks the chip keys for content and UI.
+- ART-3 re-files the Modern pose sheets; it merges with C3a in one step.
+- Dive's G6 cut is gated only where the formation reads at least +2 without it, and a run with no lock is invalid.
+- No troop counts as standing in the tick after any displacement.
+- Shared keyword rewordings show in the drop-1 and drop-2 previews by design; live (drop 0) shows none.
+
 ## Item 15: the Future and Cosmic merge, phase 1 behind its switch (MERGE15; WP3 content, WP2 sim compile, WP8 meta, WP10 save; 2026-12-25)
 
 - **The save step's number lives in one constant.** `MERGE15_SAVE_VERSION` (19 for now) in `src/save/merge15/step.ts`;
@@ -4889,3 +4908,67 @@ in memory.spec's long wars, about ten times the 0.35-0.41 GB the game counts (`_
   tools' reports say so (the AI reads the matrix, so those bots overrate the ex-Cosmic cards).
 - **The drop-3 field list is data.** `MERGE15_DROP3_FIELDS` with a guard test that no merge tuning writes one;
   C3b's patch-only test imports it.
+
+
+## Signatures drop 3 (SIM-B3, K3b): the EMP switch and the small kinds (2026-12-25)
+
+PLAN-3 section 6.3, DESIGN A18.17.18. Choices where the design left one (each easy to change; the report lists them
+as questions for the lead):
+- **The switch's events.** `hardlight { on: false, by, untilTick }` each time a pulse moves a trooper's end later (a
+  first switch or an extension); a pulse that would not move it (a second Saboteur in the same tick, a shorter switch
+  inside a longer one) is no switch and emits nothing. `hardlight { on: true }` in the formation pass (step 6) of the
+  first tick ≥ the end, never for a dead trooper.
+- **Off is "not a member"** in the formation pass, exactly as a stunned troop: no shield, no link, no role, no grace
+  (one helper, `shieldDown`, replaces `isStunned` in the pass's three checks).
+- **Order inside a pulse** is per enemy in the pulse's own enemy order: strip, switch, stun.
+- **Primed is timers only** (a stunned card whose cycle is ready stays primed); a card's cycle is the first of its
+  `dive`, `emp` and `timeStop`; a diver also waits for its side's lockout (`diveLockTick` read as the tick the lockout
+  ends, to confirm with SIM-A3). The event is emitted at the end of step 7, after every cycle has fired, so a cycle
+  that comes back and fires on the same tick (a foe still close) emits nothing. The observation reads the list the
+  last pass wrote (`ctx.primedOn`, presentation state, never hashed), so it says exactly what the last event said; a
+  card that dies leaves the list without an event.
+- **The volley row runs along the shooter's side's forward direction** (not shooter-to-aim), is kept on the lane, and
+  a shot at the base lands on the base (no offset).
+- **The splash stagger copies the shot's own knockback** (0 for the Assault Gun) through the built `shovePush`, so a
+  future splash shover with knockback would push its primary no further than the shooter's reach.
+- **A pulse with statuses stuns nobody** whatever its freeze values (the schema requires both 0: CONTENT-3).
+- **Heal tags match any one tag** of the list.
+- **The splash stagger is for splash shots only** (review round 1): `projectiles.ts` shares one case among `splash`,
+  `line` and `gateZone` shots, and A18.17.18 names a splash shot, so `splashStagger` checks the impact's area itself
+  (no second hook).
+- **The inert test pins live digests only** (review round 1): drop-1 and drop-2 content changes often (F2 round 2
+  changed `drop2.ts` after 6159b8b), so those runs keep the structural checks (no K3b event, field, slot or
+  `ctx.primedOn`) and leave byte identity to the goldens and the reviewers' bot-vs-bot comparison. The live digests are
+  re-recorded on the merge base, without K3b, whenever a live number change lands.
+
+## Signatures drop 3 (AI-3): the bots' drop-3 rules behind the switch (2026-12-25)
+
+- **The switch.** Every drop-3 rule (`src/ai/sig3.ts`) checks `CardBook.sig3Active`, true only when a card carries a
+  drop-3 fact (`fuse`, `dive`, `cover.hardlight`, `emp.hardlightOffMs`, `heal.tags`, a `timeStop` mark, `primed`).
+  `deathBlast`, `timeStop` and `overrunSize` are annotations that never switch a card on, since live and drop-2 content
+  already burst, stop time and overrun. Live, drop-1 and drop-2 play is hash-identical to `main-ipy06f` 9c12174.
+- **Tier columns**: `sig3Answers` III+, `sig3Plans` V+, `sig3Timing` VII+. The diver estimate (×1.5 under its point)
+  applies at every tier, like drop 1's charging estimate.
+- **Taps.** The EMP window (V+) and the hold break (VII+) are one Charge tap from Hold that goes back to Hold at its
+  flag once over and the stance gap allows. A tap outranks every other action (it costs no gold and its window is a
+  second or two); if the plain stance read stops wanting Hold, the tap ends and the Charge stays.
+- **The split** (V+) is a gold split: half the gold as a wave, 3 s without trains, the rest within 10 s, once per
+  spending spree.
+- **Pulse marks** are inferred from the own Sky Hermit's glint going out (no mark field in the observation), counted
+  for the mark's time minus one decision interval.
+- **The sweeper read** (the Moon Whale) is limited to Legendary cones in ages with drop-3 facts, so the Lindworm keeps
+  drop 2's play.
+- **The planter and mark weights** act through a power's value only; the strike ranking is unchanged (a question for
+  the lead in `docs/signatures/reports/d3-ai.md`).
+- **AI off** must strip `units[].fuse`, `diving`, `coverOff` and `primed` from the observation and set
+  `sig3Active = false`; `sig = null` already clears the card facts.
+
+## Signatures drop 3 (AI-3): round 1 fixes (2026-12-25)
+
+- **Last Stand above a tap.** While a drop-3 Charge tap is offered or its return is due, Last Stand scores one above it
+  (REVIEW-D3S: Last Stand saves a base, a missed tap costs one window).
+- **A tap always returns.** A running tap goes back to Hold at its flag once over; the plain stance logic decides
+  again after its dwell (this replaced the rule that kept the Charge when the plain read no longer wanted Hold, so the
+  stance block in `brain.ts` keeps its old shape).
+- **The drop-3 bodies live in `src/ai/sig3.ts`** (`sig3Taps`, `commitTap`, `empBallSpot`, `livingFirstOrder`,
+  `sig3PowerWeight`); `brain.ts` has one call per hook.

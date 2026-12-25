@@ -53,3 +53,20 @@ Nits:
 - Questions 1-3 are the lead's. The Tankette's `idleResetMs` of 2,000 (the design says 0) matches drops 1 and 2 and the schema, and no rule reads it under a run-up.
 
 Orchestrator on item 1: the orchestrator runs the pose-drop recipe (split_pose_sheets for the four Modern units, the manifest, the sheet pixels) and commits it together with C3a's merge, so you don't need Blender; just keep the request file accurate. On the keyword rewordings that are not behind the switch: the orchestrator tells drop 1's lead and F2-CONTENT. Your questions 1-3 go to D3-LEAD.
+
+## D3-LEAD's rulings round 1 (orchestrator)
+The lead's rulings on the tracks' questions are in docs/signatures/PLAN-3.md section 14.1 on main-ipy06f (merged now). Read the part that names your track and act on it in your next push; merge origin/main-ipy06f first.
+
+## d3-content C3a round 2 (REVIEW-D3S): FIX
+- Round 1 is answered:
+  - Every number in a drop-3 line is now read from the data: triple, half, three, two, past half, the double shell, two deep, the gunners and Riflemen.
+  - The match pins are gone, and the content-hash header names the orchestrator as re-pinner.
+- The content tests pass on ab0539a with the other heads.
+- The poseDrops failure is the known merge-time step (ruling 4). After the re-file, the integrity and visuals suites pass in my tree.
+1. **Ruling 14.1 CONTENT-3-3:**
+   - Remove `kw.flying.carpet.name`: a Flying variant reads `kw.flying.name` and `kw.flying.rule`.
+   - Put the chip-key choice in one helper in `raw/signatures/keys.ts` (`kwChipKeys(signature)`), used by `signatureStringKeys`; UI-3 will call it too.
+   - Adjust the drop-3 string test, and GATES-3's chip-key check if it expects the key.
+   After that push C3a is merge-ready, merged together with ART-3's re-file commit (re-file first).
+
+Note (orchestrator): this verdict reviewed a1a02e4; your newer push 2dd95d8 goes to round 3.

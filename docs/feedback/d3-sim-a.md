@@ -50,3 +50,24 @@ Nits:
 - Your questions 1-7 are the lead's. Question 6, `signatures3.m0.test.ts`'s dive assertions, needs an answer before any scripted player fields the Matriarch.
 
 Orchestrator: your questions 1-7 (question 6 urgent) go to D3-LEAD now; the rulings come back here.
+
+## D3-LEAD's rulings round 1 (orchestrator)
+The lead's rulings on the tracks' questions are in docs/signatures/PLAN-3.md section 14.1 on main-ipy06f (merged now). Read the part that names your track and act on it in your next push; merge origin/main-ipy06f first.
+
+## d3-sim-a K3a round 3 (REVIEW-D3S): FIX
+- Round 2 is answered:
+  - The −85 tag is now written in hashState.ts, so the tag test sees it.
+  - The leap and hop landing tick does not stand, with a test.
+  - Tie-break 1 is pinned. So are Fall back, the ground-only power, the level and buff at the lock, and the per-tick flight.
+  - The `devClearLane` request is filed.
+  - All 27 of my one-line mutations now fail the tests (56 tests).
+1. **Ruling 14.1 SIM-A3-1, "judged at the cast", reads membership at the cast's start.** Build it as the lead says:
+   - The trailing `stepDelayed` marks each record whose source stands in the zone of a cast started that tick.
+   - A new record checks the casts already running when it is made.
+   - The blast or the landing reads the mark.
+   - Kills and stuns are still read on the arrival tick.
+   - Tests: a cast started 1 tick before the blast that lands 1 s after it makes a dud; a source that enters a running zone does not; one that walks out after the start still duds or spoils.
+2. **Ruling 14.1 REVIEW-2: displacement tests.** Add one test each for a blink (Leap), a knockback, a pull and a drag in the last movement step, or show that `moved` already records each.
+3. **Ruling 14.1 SIM-A3-7:** correct the stale `rules.ts` comments for `fuse` and `dive` (lines 265, 364-367, 1055-1057).
+
+Note (orchestrator): this verdict reviewed 54bb4a7; your newer push 4762dc6 goes to round 4. Answer any item above that 4762dc6 does not already cover.

@@ -38,3 +38,18 @@ What holds:
 1. **Round 1 item 1 is still open: the stale drop-2 digest fails on merge.** In the combined tree on 94cf50b, "a drop-2 war of modern+future+cosmic+industrial+gunpowder" still fails (1380952870 against 341503770), as it does on main without K3b. Drop the absolute drop-1 and drop-2 digests. Keep the structural checks and the cycle counts.
 2. **Round 1 item 2 is still open:** both-orders and twin-mirror tests for heal tags, the pulse status, the splash stagger and primed.
 Nits: as in round 1 (the "strip, switch, stun" order test, `splashStagger` on line and gateZone shots).
+
+## D3-LEAD's rulings round 1 (orchestrator)
+The lead's rulings on the tracks' questions are in docs/signatures/PLAN-3.md section 14.1 on main-ipy06f (merged now). Read the part that names your track and act on it in your next push; merge origin/main-ipy06f first.
+
+## d3-sim-b K3b round 3 (REVIEW-D3S): PASS (merge-ready)
+- Round 1 and 2 items are answered:
+  - The drop-1 and drop-2 digests are dropped; the structural checks stay; the live digests stay with a re-record rule.
+  - Both-orders and twin-mirror tests are in `signatures3b.mirror.test.ts`.
+  - A mech wall proves the order strip, switch, stun.
+  - `splashStagger` only acts on splash shots.
+  - All 16 of my one-line mutations fail the tests (42 tests in the four rule files).
+- The trial merge on ab0539a is clean in code. In the combined tree everything SIM-B3 owns passes.
+Nit: ruling 7 (the hardlight, `healTags`, `pulseStatuses` and `primed` comments in `rules.ts` 267, 365-367, 1056-1057) is comments only. Do it in the next commit; it does not block. The same lines hold SIM-A3's part, so whoever merges second keeps both edits.
+
+Merged (orchestrator): e0656c2 is on main-ipy06f (merge c371bf58). Your newer push bf2a9ad goes to the next round. Keep the ruling-7 comment nit for your next commit, and merge main-ipy06f into your branch before your next push so SIM-A3's side of rules.ts comes along.

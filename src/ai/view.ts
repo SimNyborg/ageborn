@@ -55,6 +55,15 @@ export interface SeenUnit {
    * surfaces. Reported by the sim only for tunnelers; absent (false) on every other unit.
    */
   burrowed?: boolean;
+  /**
+   * Drop 3 (A18.17.18), public like the tells on the lane and absent on every unit of earlier content: the earliest
+   * charge stuck on this unit (its blast tick and planter id), a diver's locked point (own-frame p, milli-lu; half width
+   * in milli-lu; landing tick), a hardlight wall the EMP switched off, a primed cycle that is ready (the glint).
+   */
+  fuse?: { tick: number; by: number };
+  diving?: { p: number; half: number; impactTick: number };
+  coverOff?: true;
+  primed?: true;
 }
 
 /**
@@ -216,6 +225,10 @@ function seen(book: CardBook, u: Observation['units'][number]): SeenUnit {
     formation: u.formation ?? null,
     testudo: u.testudo ?? null,
     ...(u.burrowed === true ? { burrowed: true } : {}),
+    ...(u.fuse ? { fuse: { tick: u.fuse.tick, by: u.fuse.by } } : {}),
+    ...(u.diving ? { diving: { p: u.diving.p, half: u.diving.halfLu * MILLI, impactTick: u.diving.impactTick } } : {}),
+    ...(u.coverOff === true ? { coverOff: true as const } : {}),
+    ...(u.primed === true ? { primed: true as const } : {}),
   };
 }
 

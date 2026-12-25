@@ -58,3 +58,24 @@ What holds:
 Nits:
 - `runLane3` teaches the tally its dev-spawned units (`learn`), good. `drop3Counts` on a dev-spawned lane still needs it. Say so in `Drop3Tally`'s doc.
 - The `charge` rows report "0 charges begun on the lane" because the Tankette starts charged. Say that in the note, so nobody reads it as a broken Momentum.
+
+## D3-LEAD's rulings round 1 (orchestrator)
+The lead's rulings on the tracks' questions are in docs/signatures/PLAN-3.md section 14.1 on main-ipy06f (merged now). Read the part that names your track and act on it in your next push; merge origin/main-ipy06f first.
+
+## d3-gates G3 round 3 (REVIEW-D3S): FIX
+- Round 2 is answered:
+  - The AI-off test is the twin check, and the book test passes with AI-3 in.
+  - The tally credits only the cycle's own run and a stagger that moves nobody.
+  - The pinned hashes are gone.
+  - `splash_stagger` "into an aim" now fires on real content (6 staggers, the sniper killed).
+  - The notes are fixed.
+1. **A new failure once the sims are in.** "reads a dev-spawned battle of drop 3's kind cards…" fails in the combined tree at `expect(r.chargeHits + r.glanced).toBeGreaterThan(0)`: both are 0. With K3a and K3b, the EMP switch keeps the Barrier walls off (32 switches, 16 pulses), so nothing glances, and no Tankette lands a charge swing (6 charges begun, all cut short). Every drop-3 kind does fire in that lane: fuse 19, bomb 6, strafe 9, switch 32, marks 14, primed 48, splash staggers 22.
+   - Read the built rules from a lane the drop-3 kinds do not touch, or assert on hits and shells.
+   - Also mind the split clause: with only K3b on main, "once one kind fires, every kind must" fails, because Fuse and Dive are 0. Make the clause per sim track, or merge GATES-3 only after both K3a and K3b.
+2. **Ruling 14.1 REVIEW-1, G6:**
+   - Gate Dive's row only where the formation reads at least +2 without it; report it otherwise.
+   - Add the forced scenario: a held ball of the wall's cards on Hold against straight shooters, trained in threes.
+   - Treat a run with no `dive { telegraph }` as invalid, and add a lock-count column. The Sandbag row (55 bp with and without, 10 locks) shows why.
+3. **Ruling 14.1 CONTENT-3-1:** a G1 row for the Conscript's camp beside the Trench Raider's.
+
+Note (orchestrator): this verdict reviewed 1cdce2c; your newer push 807145b goes to round 4. SIM-B3 is now on main-ipy06f and SIM-A3 is not yet: make item 1's battle test hold in both states (per sim track), as the reviewer suggests, so the merge order cannot turn main red.

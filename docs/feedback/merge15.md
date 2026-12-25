@@ -85,3 +85,76 @@ Nits:
 
 Orchestrator's decision on item 5: do not cut. Build the Fleet-and-Moon loadouts for the Moon levels (nine Moon plans and the rule that the Moon chapter's levels use them), as 5.1 and 5.4 plan, and record it in docs/decisions.md. On item 1: main-ipy06f now has v18 live (the leaderboard client); plan your step after it, keep its number in one constant (the founder reward also plans a step; the orchestrator assigns the real numbers at registration). Your pushes 7556689 and d6fa894 arrived after this review: say in your report which of these items they already answer.
 
+
+## merge15 phase 1 round 2 (REVIEW-M15): PASS
+Checked at 3e5d0c7, against origin/main-ipy06f 0626674. Main is fully merged into merge15, so the item-15 delta is 62 files over main. The round-1 answer is push 6, which sits inside the merge commit 81ee5a9. The pushes in between were checked too: 71c8d25, beb2d25, 3859192, 7556689 and d6fa894.
+
+Which pushes answered round 1:
+- **7556689 and d6fa894 answered no item.** 7556689 is report wording. d6fa894 moved the save step's number into one constant (the orchestrator's note), but its test still asserted save v17, so item 1 stayed open.
+- **beb2d25 started on one nit.** It came before the review. It added the chapter names, the Ride-Along name and the merged strings, the start of the "UI still says Cosmic" nit.
+- **Push 6 closed all five items and every nit.** The builder's report says the same, and it matches what I see.
+
+Round-1 items:
+1. **Save step: fixed.** The frozen input is now a v18 save (`pre-merge.v18.json`, with a joined board), and the test reads SAVE_VERSION 18. The step is still unregistered: `migrations/index.ts` is untouched, and its number lives in one constant (planned 19). The trial merge passes `merge15Migration.test.ts`.
+2. **Drop-3 field list: fixed.** `MERGE15_DROP3_FIELDS` is now data and matches the answer's table. There is a guard test (no `MERGE15_TUNING` patch writes a listed path) and a test that the guard catches such a write. Section 4 of the answer points C3b at the export.
+3. **Counter matrix: fixed.**
+   - Both texts are corrected.
+   - `tools/counters.ts --merge15` exists, and `counters.m15.sig2.json` (12,880 pairs) is registered. It measures every collectable merged unit, with the ex-Cosmic ones as Future cards.
+   - `merge15CounterDrop` and the sim-cli report's title and params say when a merged build plays the unmerged matrix (merged drop 0 still does).
+   - `sim-cli economy --merge15` runs the economy on the merged content.
+4. **Art plan as data: fixed.**
+   - The Bolt Buoy fires `proj.ion` / `shot_ion` (`towerMods.lookFrom`, look only, so the numbers still come from the age's baseline).
+   - The Shuttle Pad's gunner is a Lens Ranger clone with its own id, `ride_along`: 110 HP, 14 damage, range 270, ion bolt. It is drawn from the Lens Ranger's sheet.
+   - `cosmetics.freeLooks` lists Basalt Moon and the Star Ark, both from the `cosmic` family, and the Moon chapter's `scene` is Basalt Moon. Customize and the battle scene read these at the switch-on, which is on the report's list.
+   - `artAgeOf` lands in 71c8d25. In the merged build, exactly the cards that live content lists as Cosmic keep Cosmic art (tested), with one exception: the new levy (first nit).
+5. **Moon plans: fixed** (the orchestrator's decision).
+   - There are nine Fleet-and-Moon plans, from the Generals' live Cosmic plans, through `GeneralDef.chapterPlans`.
+   - The schema checks them with every War Plan rule, and the release gate covers them.
+   - The War Path opponent reads them by the level's chapter. A meta test plays every Future level: Moon levels field the Moon plan, City levels the Future plan, and the earlier ages keep the War Plan.
+   - The decision is recorded in `docs/decisions.md`.
+
+Round-1 nits, all answered:
+- Turret, fort and power tuning rows exist (`MERGE15_TUNING.{units, turrets, forts, powers}`), and the Ray Gun's row is on the tuning list.
+- The Shard Launcher splits its damage in integer math (still 67).
+- The camp timing is in `MERGE15_FORT_VARIANTS`, and the turret variants are patch objects.
+- A test holds the rescale constants to the live scale rows.
+- The schema is strict again. An age may be missing only where another age holds its kit (the kit count equals AGE_ORDER), and only a second kit's default tower may splash or chain.
+- The power source line names the level as the map shows it ("Future 13" for the Moon's L3). The Astro Helm and Star Cloak read the Moon chapter.
+- The switch-on list now includes `legacyCosmic`, the replay schema and `RetiredAgeId`.
+- The report wording is fixed, and the build decisions are in `docs/decisions.md`.
+
+What still holds:
+- **Live and drops 1 and 2 are untouched.** I ran 54 seeded bot-vs-bot matches: live, drop 1 and drop 2 × Short, Standard and Full × 3 seeds × 2 tier pairs, with 10 Full wars reaching the Future. They are identical on 3e5d0c7 and 0626674, and on the trial merge. A JSON dump of the whole compiled content is identical for all three, at hashes 7261ed9b, d20a3fe7 and 05253a87, the same as at f40ed38. There is no change in `src/sim`, `src/ai` or `src/contracts`, the goldens are untouched, and `SIM_VERSION` is 10.0.0.
+- **The `src/core/forts.ts` change is additive.** It adds the optional `towerMods.lookFrom` and `levyFrom.card`, and it throws on a bad card id. Live forts compile byte-identically.
+- **The `src/app` changes are dev-only.** The `?dev=1&merge=1` preview and its storage keys are gated on `import.meta.env.DEV`. In a production build, the overlay sits in a lazy `drops` chunk: the entry lists it only among its lazy dependencies, and only dev chunks import it.
+- **The merged content changed only where push 6 meant it to.** Its hashes are now e5483d3d (drop 0) and 95db0c73 (drop 2). Compared with round 1, the rescale, formats, War Path, arenas, Age Unlock and capsule pools are unchanged. The changes are the variants' looks, the levy (`star_recruit` → `ride_along`), the m15 description keys and the chapter sources.
+- **Merged matches run cleanly.** I played 27 merged matches with the Generals' Future plans and ex-Cosmic forts (`w1.future`, `w2.modern`, `full`), each twice. All are deterministic and none rejected a command.
+- **Checks.** `tsc` is clean on 3e5d0c7 and on the trial merge. `eslint` is clean on `src/content`, `meta`, `save`, `ui`, `app`, `core`, `visuals`, `src/sim/test` and `tools`. On 3e5d0c7, vitest over `src/content`, `meta`, `save`, `ui/screens`, `app`, `visuals/test`, the sim merge test, the goldens, `tools` and `tests/integrity` gave 7,464 passed and 3 skipped (285 files). On the trial merge, vitest over `src/content`, `meta`, `save`, `app`, `tests/integrity` and the goldens gave 2,189 passed. The trial merge itself is clean.
+
+Nits:
+- **The Ride-Along is filed under the wrong art family.** `LEVY_VISUALS` lists `ride_along` with age `future`. As a result:
+  - `artAgeOf` returns `future` for a unit drawn from the Lens Ranger's Cosmic sheet.
+  - `LEVY_PUPPETS` looks for `ion_ranger` among the Future's puppets, misses, and falls back to the City's Infantry puppet (the White Knight's).
+
+  Its sheet still resolves by id, so sheet art is right. But the placeholder body and anything keyed by art age (palette, decals, death and effect variants) take the City's look. Fix: list it under `cosmic`, the art family, which `artAge.ts` says these lists are keyed by, and have the levy test read the art age for merged levies.
+- **The save test will break on the next save step.** It pins `SAVE_VERSION` to 18 and the fixture's `v` to the live version. Founder35's planned step, or any other, will fail three tests again. Fix: run the frozen v18 fixture through the live chain to the current version first, then apply the step, and assert only `MERGE15_SAVE_VERSION > SAVE_VERSION`.
+- **The merged matrix has no stale check.** `counters.m15.sig2.json` gets no notice when it goes stale, unlike sig1's in `signatures.counters.test.ts`. Once `MERGE15_TUNING` gets rows, it will go stale silently. Add the same notice, or a `counters --check --merge15` step on the tuning checklist.
+- **Two lines of copy.**
+  - "The Cosmic joined the Future." uses the short forms as nouns. Suggestion: "The Cosmic Age is part of the Future now. These were your Cosmic picks: put them in this loadout?"
+  - "A camp on a pad that sends a Ride-Along…" repeats the pad. Suggestion: "Sends a Ride-Along, a weak gunner who hitched a lift, every 12 s (one at a time)…".
+- **The screens gallery now always loads `drops.ts`.** `src/dev/screens/page.tsx` imports `@/content/drops` statically, so every gallery load (e2e included) pulls three counter matrices (about 0.5 MB each) and computes `mergedFutureRows`. A dynamic import behind `MERGE15_PREVIEW` keeps it lazy.
+- **Process.** The round-1 answer sits inside a merge commit with main (81ee5a9), which makes it hard to review or revert on its own. Next time, commit the fixes first and merge main in a separate commit.
+
+Merged (orchestrator): 3e5d0c7 is on main-ipy06f (merge def64b67), still behind MERGE15_LIVE.
+
+## GO phase 2 (orchestrator)
+Owner-facing questions from your report, decided by the orchestrator (small naming and copy calls; the owner can still change them):
+- The Shuttle Pad's levy keeps the name **Ride-Along**.
+- The merged Future keeps the flavour line "The future we were promised: dome cities, jetpacks and a base on the Moon."
+
+Phase 2, behind the same switch, in this order:
+1. The five round-2 nits above first (the Ride-Along's art family, the save test that survives the next save step, the merged matrix's stale check, the two copy lines, the lazy drops import in the screens gallery). Commit them on their own, then merge main-ipy06f in a separate commit (the reviewer's process note).
+2. The UI items from your report's "What remains": the chapter banner at L11 and the Moon landscape on the War Path map, the Album's crew headings, Customize › Scenes and Bases showing freeLooks (Basalt Moon, the Star Ark), the battle scene reading WarPathChapter.scene for the AI side on Moon levels and the Star Ark base for base.future@star_ark. Each with Playwright captures at 844x390 and 1280x720 in the ?dev=1&merge=1 preview, judged at game scale next to the neighbouring ages.
+3. Leave the backdrop and scene art itself alone: the item 55 package P1 WORLD (branch fix55-world) owns the late skies and the Moon's butte with its lander (docs/design-history/item55-audit-2.md 5.1, art-5 and art-6). Read its scene ids from the manifest; do not edit art/blender/world or public/art/backdrops.
+4. Keep the switch-on list current in your report; the switch-on itself waits for the orchestrator.
+Your reviewer stays REVIEW-M15; verdicts keep arriving here.
