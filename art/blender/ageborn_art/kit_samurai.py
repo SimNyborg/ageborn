@@ -174,7 +174,7 @@ def kabuto(rig, joint, c=(1.5, 0.0, 55.4), r=(12.6, 12.3, 10.6), crest="horns", 
     rx, ry, rz = r
     g = Geo().blob((cx, cy, cz), (rx, ry, rz), p=2.15)
     g.clip((0, 0, cz - 0.2), (0, 0, -1))
-    rig.part(joint, g, LACQUER, finish="gloss")
+    rig.part(joint, g, LACQUER)
     g = _ridges(Geo(), (cx, cy, cz), (rx, ry, rz), n=5, r=0.32, a0=-150, a1=-30)
     rig.part(joint, g, LACQUER_HI, finish="gloss", outline=0)
     g = Geo().lathe([(2.4, 0), (2.8, 0.5), (2.6, 1.3), (1.6, 1.8)], (cx - 0.8, cy, cz + rz * 0.95), segs=16)
@@ -254,10 +254,10 @@ def jingasa(rig, joint, c=(1.6, 0.0, 55.6), R=17.2, h=5.4, crest=None, yaw_mark=
     g = Geo().lathe(outer, (cx, cy, cz), segs=36, rot=(0, -5, 0))
     under = Geo().lathe([(0.0, 0.6), (R * 0.40, 0.3), (R * 0.72, -0.35), (R * 0.98, -0.72)], (cx, cy, cz), segs=36,
                         rot=(0, -5, 0))
-    rig.part(joint, g, LACQUER, finish="gloss")
+    rig.part(joint, g, LACQUER)
     rig.part(joint, under, LACQUER_HI, outline=0)
     # the team band round the hat's slope (bright team: the hat's share of the team zone)
-    band = Geo().lathe([(R * 0.80 + 0.25, h * 0.32), (R * 0.70 + 0.25, h * 0.45), (R * 0.56 + 0.25, h * 0.62)],
+    band = Geo().lathe([(R * 0.92 + 0.25, h * 0.15), (R * 0.72 + 0.25, h * 0.42), (R * 0.46 + 0.25, h * 0.72)],
                        (cx, cy, cz), segs=36, rot=(0, -5, 0))
     rig.part(joint, band, team=True, outline=0)
     # rivet lines: radial rows of small iron heads on the camera half
@@ -335,7 +335,7 @@ def laced_cuirass(rig, joint, center=TORSO_C, radii=TORSO_R, top=36.4, bottom=19
     return bface
 
 
-def plate_cuirass(rig, joint, center=TORSO_C, radii=TORSO_R, top=36.2, cords=((-3.0, 1.4), (5.0, 1.4))):
+def plate_cuirass(rig, joint, center=TORSO_C, radii=TORSO_R, top=36.2, cords=((-3.0, 2.0), (5.0, 2.0))):
     """The ashigaru's plain black plate cuirass: lacquer with riveted lame lines and a lit rim, and sparse paired
     team cords down its front (`cords`: (x, gap) of each pair, screen lu)."""
     body = Geo().blob(center, radii, p=2.4, taper=(1.08, 0.96))
@@ -356,7 +356,7 @@ def plate_cuirass(rig, joint, center=TORSO_C, radii=TORSO_R, top=36.2, cords=((-
     g = Geo()
     for x, gap in cords:
         for dx in (-gap / 2, gap / 2):
-            MW.ribbon(g, bface, [(x + dx, top - 1.6), (x + dx + 0.3, 27.0), (x + dx + 0.5, 21.6)], 0.75, 0.5)
+            MW.ribbon(g, bface, [(x + dx, top - 1.6), (x + dx + 0.3, 27.0), (x + dx + 0.5, 21.6)], 1.15, 0.5)
     look.team_part(rig, joint, g, outline=0)
     return bface
 
@@ -378,7 +378,7 @@ def kusazuri(rig, joint, top=20.4, bottom=10.0, r_top=11.6, r_bot=14.4, lames=3,
             rig.part(joint, g, LACQUER, finish="gloss")
         e = Geo().lathe([(r0 + 0.1, -0.3), (r0 + 0.45, 0.2), (r0 + 0.1, 0.6)], (center_x, 0.0, z0), segs=32,
                         squash=(1.0, 0.93))
-        rig.part(joint, e, LACQUER_HI if laced else IRON, finish="gloss", outline=0)
+        rig.part(joint, e, LACQUER_HI, finish="gloss", outline=0)
     g = Geo()
     for i in range(splits):
         a = math.radians(-170 + 160 * i / max(1, splits - 1))

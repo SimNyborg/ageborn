@@ -406,6 +406,8 @@ def _die(k):
         "banner": {"r": [4, 8, 2, -6, -16, 34, 22, 26, 25, 25][k]},
         "saya": {"r": [0, 0, 0, -10, -30, -62, -70, -66, -68, -68][k]},
     }, SHEATHED)
+    if k >= 5:   # the snapped top half slides off past his head
+        pose["banner"] = dict(pose["banner"], z=[0, 0, 0, 0, 0, 6.0, 8.0, 8.0, 8.0, 8.0][k])
     if k <= 1:
         pose = merge(pose, F.expr("squeeze", "o"), {"brow": {"z": 1.8}})
     elif k <= 4:
