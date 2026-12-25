@@ -11,8 +11,11 @@
  * - one spelling of the armor family, the game's "Armored" tag's (REVIEW job 8: "Overtime Armour" beside "armored");
  * - every age named "<Name> Age", its short forms the same name without "Age" (REVIEW job 8: "Muskets");
  * - at most one card name with a "Star" and one with a "Void" stem per age;
- * - no two cards of different ages share a description (T-C2). Today's pairs sit in an allowlist that may only
- *   shrink: a pair that is fixed must leave it, and a new pair fails. The signature drops will empty it.
+ * - no two cards of different ages share a description (T-C2; the last pair, Friar and Field Surgeon, was fixed in
+ *   item 55 audit 2, so any shared description fails);
+ * - no two cards of different ages are near-copies: a word overlap (Jaccard over the sets of words) of 0.9 or more
+ *   (audit 2, ui-9). Today's pairs sit in an allowlist that may only shrink: a pair that is fixed must leave it, and
+ *   a new pair fails.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -73,8 +76,35 @@ const PEAKS = [
   'warPath.ui.regionDone',
 ];
 
-/** Today's pairs of cards of different ages with one description (ids sorted, `a=b`); fix one and delete its row. */
-const SHARED_DESCRIPTIONS_ALLOWED = ['field_surgeon=friar'];
+/** Pairs of cards of different ages with one description (ids sorted, `a=b`): none, and none may come back. */
+const SHARED_DESCRIPTIONS_ALLOWED: readonly string[] = [];
+
+/** How alike two descriptions may be across ages: the word overlap at which a pair counts as a near-copy. */
+const NEAR_COPY = 0.9;
+/** Today's near-copy pairs across ages (ids sorted, `a=b`); rewrite one card and delete its row. */
+const NEAR_COPIES_ALLOWED: readonly string[] = [
+  'cave_youth=peasant_levy',
+  'clone_bay=warp_barracks',
+  'forward_base=militia_muster',
+  'forward_base=recruiting_depot',
+  'hidden_stakes=spike_pit',
+  'levy_camp=muster_tents',
+  'longbow_tower=sniper_nest',
+  'militia_muster=recruiting_depot',
+];
+
+/** The set of words in a text: lower case, digits and "%" kept, so a number is part of what makes it its own. */
+function words(s: string): Set<string> {
+  return new Set(s.toLowerCase().match(/[a-z0-9%]+(?:'[a-z]+)?/g) ?? []);
+}
+
+/** Jaccard overlap of two word sets: shared words over all words. */
+function overlap(a: Set<string>, b: Set<string>): number {
+  let shared = 0;
+  for (const w of a) if (b.has(w)) shared++;
+  const all = a.size + b.size - shared;
+  return all === 0 ? 1 : shared / all;
+}
 
 describe('copy lint (item 55 Q1)', () => {
   it('has no em dash', () => {
@@ -156,5 +186,19 @@ describe('card names and descriptions (item 55, T-C1 and T-C2)', () => {
     }
     expect(pairs.filter((p) => !SHARED_DESCRIPTIONS_ALLOWED.includes(p)), 'new cross-age pairs').toEqual([]);
     expect(SHARED_DESCRIPTIONS_ALLOWED.filter((p) => !pairs.includes(p)), 'fixed pairs to delete from the allowlist').toEqual([]);
+  });
+
+  it('has no near-copy descriptions across ages, beyond the shrinking allowlist', () => {
+    const sets = cards.map((c) => ({ id: c.id, age: c.age, w: words(text(c.descKey)) }));
+    const pairs: string[] = [];
+    for (let i = 0; i < sets.length; i++) {
+      for (let j = i + 1; j < sets.length; j++) {
+        const a = sets[i]!;
+        const b = sets[j]!;
+        if (a.age !== b.age && overlap(a.w, b.w) >= NEAR_COPY) pairs.push([a.id, b.id].sort().join('='));
+      }
+    }
+    expect(pairs.filter((p) => !NEAR_COPIES_ALLOWED.includes(p)), 'new cross-age near-copies').toEqual([]);
+    expect(NEAR_COPIES_ALLOWED.filter((p) => !pairs.includes(p)), 'fixed near-copies to delete from the allowlist').toEqual([]);
   });
 });

@@ -95,7 +95,7 @@
     },
     "herbalist": {
       "name": "Herbalist",
-      "desc": "Support. Heals the two most hurt allies nearby for 30 HP per second in all. Stays behind the front line.",
+      "desc": "Support. Heals the two most hurt allies nearby for 30 HP per second in all, with leaves chewed into a paste. Stays behind the front line.",
       "strong": "Long fights, and keeping a Woolly Rhino standing.",
       "weak": "The Sabertooth (leaps at it), the Atlatl Thrower and the Rockfall Shaman."
     },
@@ -561,7 +561,7 @@
     },
     "combat_medic": {
       "name": "Combat Medic",
-      "desc": "Support. Heals the two most hurt allies nearby for 65 HP per second in all. Stays behind the front line.",
+      "desc": "Support. Heals the two most hurt allies nearby for 65 HP per second in all. Runs in under fire with a full kit bag. Stays behind the front line.",
       "strong": "Long fights at a held front: two soldiers kept on their feet.",
       "weak": "The Ghillie Sniper, which picks medics first, and the Mortar Team's bombs at the back."
     },
@@ -711,7 +711,7 @@
     },
     "friar": {
       "name": "Friar",
-      "desc": "Support. Heals the two most hurt allies nearby. Stays behind the front line.",
+      "desc": "Support. Heals the two most hurt allies nearby for 40 HP per second in all. Prays loudly and bandages quietly. Stays behind the front line.",
       "strong": "Long fights: it heals the two most hurt allies.",
       "weak": "The Yeoman Archer and Mangonel (they reach the back) and the Kennel Master's hounds."
     },
@@ -760,7 +760,7 @@
     },
     "field_surgeon": {
       "name": "Field Surgeon",
-      "desc": "Support. Heals the two most hurt allies nearby. Stays behind the front line.",
+      "desc": "Support. Heals the two most hurt allies nearby for 55 HP per second in all. Carries a bone saw and a pistol, and uses both. Stays behind the front line.",
       "strong": "Long fights, and keeping a Dragoon in the saddle.",
       "weak": "The Hussar (leaps at it) and the Coehorn Crew (its shells reach the back)."
     },
@@ -1010,7 +1010,7 @@
     "asteroid_golem": { "name": "Asteroid Golem", "desc": "Armored rock heavy with a boulder fist: its uppercut hits 2 enemies at once." },
     "star_mortar": { "name": "Star Mortar", "desc": "Long range: lobs a tiny star high over the battle from far behind the front, splashing a small area where the target stood. Cannot hit units closer than 90, or air. Half damage to bases." },
     "antimatter_rifler": { "name": "Tank Popper", "desc": "Ranged anti-heavy: an antimatter cannon deals triple damage to armored and mech targets and goes for them first, but less to light units. Cannot hit air. Brace: immune to knockback and charge bonuses." },
-    "bio_weaver": { "name": "Tendril Nurse", "desc": "Support. Heals the two most hurt allies nearby with living tendrils and flicks a tendril at enemies. Stays behind the front line." },
+    "bio_weaver": { "name": "Tendril Nurse", "desc": "Support. Heals the two most hurt allies nearby by knitting their wounds shut with living tendrils, and flicks a spare one at enemies. Stays behind the front line." },
     "void_whisperer": { "name": "Hush Monk", "desc": "Support. Dread: enemy ground units within a short radius move 20% slower. Whispers a void ripple at enemies. Stays behind the front line." },
     "star_fighter": { "name": "Strafer", "desc": "Air gunship: a small starfighter that strafes with twin lasers at ground and air. Only attacks that hit air can hit it." },
     "swarm_matron": { "name": "Swarm Matron", "desc": "Summoner: hatches a Swarmling every 7 s at no gold cost (up to 3 at a time) and spits globs at ground and air. Swarmlings use no population, pay no bounty and always march." },
