@@ -1,0 +1,28 @@
+# Track F2-GATES report: the tools for drop 2's fix round F2, then the re-check
+
+Worktree `S/wt-sig-gates`, branch `f2-gates` (from `f2-lead` 7d3aff8: `main-ipy06f` e05d1e4 and the F2 plan). Brief:
+`docs/signatures/PLAN-2.md` section 8 (8.1 the decisions, 8.3 "F2-GATES"). Lock tag `GATES`. Drop 1's release run 3
+(its go file on `main-ipy06f` 13c2280) is not touched.
+
+## Status (newest first)
+
+- 2026-12-25 ~04:40 UTC: items 1-5 built (one commit, below), tests running; the lead's tool bug (the `line.<card>`
+  variant replaced the content's Firing Line and Square) fixed in the same commit.
+
+## What was built
+
+| Item | What | Where |
+|---|---|---|
+| 1 (8.1 item 3) | `G1_PROBES[2]`: Fusilier → Blunderbuss, Riveter → Coal Miners, Carbineer → Bomb Bowler, Cuirassier → Dragoon (today), Steam Golem → Steam Tractor (today); the Corsair keeps today's rules, so no probe (the lead, 2026-12-25) | `tools/signatures/report.ts` |
+| 2a (item 8) | `line_ball` judged as a held ball: wins ≤ 45% (no floor) and at most `formation_ball`'s win rate in the same format + 5 points; its Bell row stays | `tools/exploits.ts` (`lineBallMax`, `HELD_AND_CONTROL`, `heldControlCheck`) |
+| 2b (item 11) | Overrun's answer rows pass when Overrun takes ≤ 2 points from the answer (its score off minus on); no trample is the answer working. G2's named-counter pairs against the Matriarch keep the matrix's plain verdict and note what Overrun takes | `tools/signatures/scenarios.ts`, `kinds.ts`, `static.ts` |
+| 2c (item 11) | Focus against a summoner passes when Focus adds ≤ 2 points against the summons; the chaff row keeps its ≥ 60% | `tools/signatures/kinds.ts` |
+| 3 (item 10) | G6: the Wedge always gets forced rows from drop 2 on (Cuirassiers, Steam Golems in threes; they judge, the bots' rows are reported); the Phalanx's forced row trains 2 Iron Mantlets before each group of Steam Drillers (`TrainGroup.lead`), its plan fielding them; a note on every row whose subject never formed its formation (the tally counts `formed` per side and kind) | `tools/signatures/formations.ts`, `tools/proxies.ts`, `tools/lib/metrics.ts` |
+| 4a (item 9) | Spotting shots a match (`projectileFired.spotted`, the side that plays the card's plan) in `balance`'s card results on content with Spotting, its live row's beside it | `tools/lib/metrics.ts`, `tools/balance.ts` |
+| 4b (item 9) | the Spotting row's guns stand 150 lu behind the marker (`SPOT_GUNS_BEHIND_LU`; 70 before) | `tools/signatures/kinds.ts` |
+| 5a (item 7) | the lane rows at 400 matches a row and age at release from drop 2 on | `tools/gates/run.sh` (`N_LANE`) |
+| 5b (item 7) | every duel beside its reference content's (drop 1 for drop 2, the live content for drop 1), noted on the check and in the table | `tools/signatures/duels.ts`, `tools/sim-cli.ts` |
+| 5c (item 12) | the Firing Line and Square scenarios play equal gold (`lineCounts`: at least three line troops, the other side nearest the same gold); each note names both sides' gold | `tools/signatures/scenarios.ts` |
+| bug (the lead) | `line.<card>` keeps the content's own `links.firingLine` and `links.square` (drop 2, or a `--patch` of it) and adds the starting values only where the content has none (drop 1): a patched Square now reaches the G2 Square scenario | `tools/signatures/variants.ts` |
+
+Each item has a test in `tools/test` (metrics, balance, signatures2, signatures.formations, signatures.duels).

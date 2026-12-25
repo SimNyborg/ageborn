@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import type { CardId, Loadout, UnitDef } from '../../src/contracts';
 import { content as liveContent, LIVE_SIGNATURE_DROP } from '../../src/content';
 import { contentFor } from '../../src/content/drops';
-import { DROP_FORMATS, exploitDefaults, proxyChecks, withControls } from '../exploits';
+import { DROP_FORMATS, exploitDefaults, heldControlCheck, proxyChecks, withControls } from '../exploits';
 import { baselinePlan } from '../lib/plans';
 import { dropOfContent, referenceContent, referenceDrop } from '../lib/signatures';
 import { proportion } from '../lib/stats';
@@ -107,13 +107,22 @@ describe("drop 2's proxies (A18.17.17 G5)", () => {
     expect(exploitDefaults('smoke', 2).proxies).toEqual(expect.arrayContaining(['tunnel_rush', 'line_ball', 'focus_wall']));
   });
 
-  it('gates the line ball by the turtle band and rides formation_ball along as its control', () => {
+  it('gates the line ball as a held ball: ≤ 45%, no floor, and within + 5 points of formation_ball (PLAN-2 8.1 item 8)', () => {
     expect(withControls(['line_ball'])).toEqual(['line_ball', 'formation_ball']);
     const p = { proxy: 'line_ball' as const, title: 'Line ball', format: 'short.medieval' as const, matches: 100, winRate: proportion(40, 100), bellPct: 10, futureMedianSec: Number.NaN, futureReached: 0, futureReachedPct: 0, botFutureMedianSec: Number.NaN, medianLengthSec: 0, rejectedPerMatch: 0, stancePerMatch: 0 };
     const checks = proxyChecks(p as Parameters<typeof proxyChecks>[0]);
     expect(checks.find((c) => c.id === 'exploit.line_ball.short.medieval.winRate')?.verdict).toBe('pass');
     const high = proxyChecks({ ...p, winRate: proportion(60, 100) } as Parameters<typeof proxyChecks>[0]);
     expect(high.find((c) => c.id === 'exploit.line_ball.short.medieval.winRate')?.verdict).toBe('fail');
+    // a weak line ball passes: no floor
+    const weak = proxyChecks({ ...p, winRate: proportion(2, 100) } as Parameters<typeof proxyChecks>[0]);
+    expect(weak.find((c) => c.id === 'exploit.line_ball.short.medieval.winRate')?.verdict).toBe('pass');
+    const ctl = { ...p, proxy: 'formation_ball' as const, title: 'Formation ball', winRate: proportion(65, 1000) };
+    const at = (w: number) => heldControlCheck({ ...p, matches: 1000, winRate: proportion(w, 1000) } as Parameters<typeof proxyChecks>[0], { ...ctl, matches: 1000 } as Parameters<typeof proxyChecks>[0], 5, 'short.medieval');
+    // run 1's short.medieval: 14.8% against 6.5% + 5 fails; 11.5% passes
+    expect(at(148).verdict).toBe('fail');
+    expect(at(115).verdict).toBe('pass');
+    expect(at(148).id).toBe('exploit.line_ball.short.medieval.vsControl');
     const tunnel = proxyChecks({ ...p, proxy: 'tunnel_rush', winRate: proportion(30, 100) } as Parameters<typeof proxyChecks>[0]);
     expect(tunnel.find((c) => c.id === 'exploit.tunnel_rush.short.medieval.winRate')?.verdict).toBe('fail');
   });
@@ -214,9 +223,73 @@ describe("G1's baseline probes", () => {
     expect(by['cuirassier']).toBe('dragoon');
     expect(by['steam_golem']).toBeNull(); // the Steam Tractor changed too: no unchanged Heavy in Industrial
     for (const p of probes) if (p.probe) expect(changed.some((c) => c.card === p.probe)).toBe(false);
-    // G1P reads the tool's picks when a drop has no hand list (drop 1 keeps the lead's)
-    expect(g1Probes(2, probes).map((p) => p.probe)).toContain('blunderbuss');
-    expect(g1Probes(2, probes).some((p) => p.baseline === 'steam_golem')).toBe(false);
+    // G1P reads the lead's hand list for drops 1 and 2 (PLAN-2 8.1 item 3); a drop without one gets the tool's picks
+    expect(g1Probes(2, probes)).toBe(G1_PROBES[2]);
     expect(g1Probes(1, probes)).toBe(G1_PROBES[1]);
+    expect(g1Probes(3, probes).map((p) => p.probe)).toContain('blunderbuss');
+    expect(g1Probes(3, probes).some((p) => p.baseline === 'steam_golem')).toBe(false);
+  });
+});
+
+describe('the line variant keeps the content\'s own Firing Line and Square (PLAN-2 8.1 item 6)', () => {
+  it('passes a patched Square to the G2 Square scenario and keeps the starting values for drop 1', async () => {
+    const { mergePatch } = await import('../lib/patch');
+    const real2 = contentFor({ signatures: 2 });
+    const own = real2.economy.formation?.links?.square;
+    expect(own).toBeDefined();
+    const patched = mergePatch(real2, { economy: { formation: { links: { square: { fireRateBp: 9000, vsChargeBp: 10000 } } } } });
+    const sq = contentVariant(patched, 'line.fusilier').economy.formation?.links?.square;
+    expect(sq?.fireRateBp).toBe(9000);
+    expect(sq?.vsChargeBp).toBe(10000);
+    expect(sq?.triggerLu).toBe(own?.triggerLu);
+    expect(contentVariant(patched, 'line.fusilier').economy.formation?.links?.firingLine).toEqual(patched.economy.formation?.links?.firingLine);
+    // drop 1 has neither: the A18.17.5 starting values switch them on
+    const { LINE_LINKS } = await import('../signatures/variants');
+    expect(contentVariant(d1, 'line.footman').economy.formation?.links?.square).toEqual(LINE_LINKS.square);
+  });
+});
+
+describe('the unjudged G2 rows get rules (PLAN-2 8.1 item 11)', () => {
+  const real2 = contentFor({ signatures: 2 });
+
+  it("judges Overrun's answers by what Overrun takes from them, tramples or none", () => {
+    for (const answer of ['spear_hunter', 'tuskback']) {
+      const sc = runScenario(real2, 'overrun', 'mammoth_matriarch', answer, 1);
+      expect(sc.pass, answer).not.toBeNull();
+      expect(sc.target).toMatch(/Overrun takes ≤ 2 points/);
+      expect(sc.offValue).toBeDefined();
+      // the rule itself: at most 2 points taken
+      expect(sc.pass).toBe((sc.offValue ?? 0) - sc.value <= 200);
+    }
+  });
+
+  it('judges Focus against a summoner by what Focus adds against the summons, and keeps the chaff row', () => {
+    const r = runKinds({ ages: ['industrial'], seeds: 1 }, real2);
+    const summoner = r.data.rows.find((x) => x.family === 'focus' && x.what === 'a summoner');
+    expect(summoner?.pass).not.toBeNull();
+    expect(summoner?.target).toMatch(/Focus adds ≤ 2 points against the summons/);
+    const chaff = r.data.rows.find((x) => x.family === 'focus' && x.what === 'chaff');
+    expect(chaff?.target).toMatch(/counter scores ≥ 60/);
+  });
+
+  it('lists five hand-picked probes for drop 2, two of them today\'s cards (PLAN-2 8.1 item 3)', () => {
+    expect(g1Probes(2, [])).toEqual([
+      { baseline: 'fusilier', probe: 'blunderbuss' },
+      { baseline: 'riveter', probe: 'coal_miners' },
+      { baseline: 'carbineer', probe: 'bomb_bowler' },
+      { baseline: 'cuirassier', probe: 'dragoon', today: true },
+      { baseline: 'steam_golem', probe: 'steam_tractor', today: true },
+    ]);
+    expect(G1_PROBES[1]).toHaveLength(5);
+  });
+});
+
+describe('the G2 line scenarios play equal gold (PLAN-2 8.1 item 12)', () => {
+  it('match the sides within a few percent, with at least three line troops', async () => {
+    const { lineCounts } = await import('../signatures/scenarios');
+    const c = lineCounts(75, 100);
+    expect(c.line).toBeGreaterThanOrEqual(3);
+    expect(Math.abs(c.gold[0] - c.gold[1]) / Math.max(...c.gold)).toBeLessThanOrEqual(0.05);
+    expect(lineCounts(100, 100)).toEqual({ line: 3, other: 3, gold: [300, 300] });
   });
 });

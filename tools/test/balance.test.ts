@@ -146,3 +146,14 @@ describe('runBalance', () => {
     expect(r.tool).toBe('balance');
   }, 60_000);
 });
+
+describe("balance: Spotting shots a match (PLAN-2 8.1 item 9)", () => {
+  it('averages the subject side\'s spotted shots over its matches', async () => {
+    const { spottedPerMatch } = await import('../balance');
+    const r = (subject: 0 | 1 | null, s0: number | undefined, s1: number | undefined) =>
+      ({ subject, summary: { sides: [{ spottedShots: s0 }, { spottedShots: s1 }] } }) as never;
+    expect(spottedPerMatch([])).toBe(0);
+    expect(spottedPerMatch([r(0, 3, 9), r(1, 9, 1), r(0, undefined, 5)])).toBeCloseTo(4 / 3);
+    expect(spottedPerMatch([r(null, 4, 4)])).toBe(0);
+  });
+});
