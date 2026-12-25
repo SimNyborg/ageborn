@@ -4501,3 +4501,15 @@ after queue item 58). Everything below is off for players (`content.ranks.enable
   96 px shrinks the badge too.
 - **Placeholder art is gated**: `RANK_ART_PLACEHOLDER` with the switch off and the nine service frames unreleased, or
   `ranks.test.tsx` fails.
+
+## Queue item 55, FACES: REVIEW round 2 of the deep complexions (Track FACES; WP4 visuals art; 2026-12-25)
+
+- **The Friar takes ebony and the Squire Pair umber** (REVIEW 09389a0's preferred fix). The Squire Pair's ebony face
+  under the brim read at 1x as a dark band with only the eye white and the mouth light, the white-eyes-and-mouth
+  caricature read; the Friar's open, bald, round head shows ebony's warm planes fully, and Medieval keeps one card
+  per tone.
+- **A warm eye white on deep faces, by opt-in** (REVIEW's optional note): `heads.EYE_WARM` #D6CBBC, 14% darker and
+  warmer than the kit's white, on umber, mahogany and ebony for a card with `eye_warm=True`: the Friar, the Squire
+  Pair and the SMG Squad for now; the other fifteen deep cards only if REVIEW and the orchestrator want it.
+- **Pose sheets.** Faces merged main's 8bb7331 (drop-only poses in `<slug>.sig<N>.x`); re-rendered cards are filed
+  with `split_pose_sheets.py`, their JSON byte-identical to SIG-ART's split.
