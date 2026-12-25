@@ -110,7 +110,7 @@ DEFAULT = dict(cranium="std", jaw="soft", ridge=0.0, cheekbones=False, nose="bal
                lid=0.0, lid_tilt=0.0, low_lid=0.0, smile_lid=0.0, lash=False,
                brow="angry", brow_w=1.0, brow_dz=0.0, mouth="grim", mouth_k=1.0, moustache=None, beard=None,
                hair=None, hair_back="tuft", ears=None, marks=(), tone=None, hair_col=None, beard_col=None,
-               brow_col=None, chin_k=1.0, jaw_k=1.0, age="adult", hair_tie=None)
+               brow_col=None, chin_k=1.0, jaw_k=1.0, age="adult", hair_tie=None, eye_warm=False)
 
 # -- the head types, five per age family (the plan table in docs/art-round/reports/faces.md assigns them) ----
 # Each age shares the five sculpts (bruiser, lean, round, youth, elder); what makes them belong to an age is the
@@ -251,6 +251,16 @@ def ebony(skin):
     import colorsys
     _, s_, v_ = colorsys.rgb_to_hsv(*hex_to_rgb(skin))
     return bool(skin) and deep_warm(skin) and s_ >= 0.54 and v_ < 0.33
+
+
+EYE_WARM = "#D6CBBC"   # a warm off-white about 15% darker than EYE (REVIEW 09389a0: on a deep face the near-white
+                       # sclera was the strongest contrast at 1x)
+
+
+def eye_col(skin, s):
+    """The eye whites: EYE, or on umber, mahogany and ebony (heads.deep_warm) EYE_WARM when the card opts in
+    (`eye_warm=True`; REVIEW's optional softening, taken by the cards rendered since)."""
+    return EYE_WARM if s.get("eye_warm") and skin and deep_warm(skin) else EYE
 
 
 def lip_col(skin):
@@ -843,7 +853,7 @@ def head(rig, s, *, skin, hair, c=(2.0, 0.0, 48.5), r=(11.6, 11.0, 11.4), cx=12.
     if lids is not None:
         trees.append(lids)
     face = F.Face(rig, joint, trees)
-    rig.part(joint, eyes, EYE, highlight=False)
+    rig.part(joint, eyes, eye_col(skin, s), highlight=False)
     if not lite:
         rig.joint("pupils", joint, (px, 0, pz))
     if s["lid"] < 0.95:                       # shut eyes keep the joint (the clips move it) but show no pupil
