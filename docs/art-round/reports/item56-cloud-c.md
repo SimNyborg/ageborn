@@ -360,3 +360,11 @@ Sizes 65.3 KB; lint clean; the two vitest files 51 passed; proofs redone.
 Nits: the bare frames follow a stronger taper toward the stern; the floor's mint lights are in groups at the dock's
 ends and middle, the berth and the tower.
 Sizes 82.0 KB; lint clean; the two vitest files 51 passed; proofs redone.
+
+## modern.desert_airbase round 2 (PASS, nits)
+
+- The rockfall fan under the great mesa's gully is dropped: the scree under it is now one clean cone.
+- Not done: the deeper joints in the mesa faces' fluting and the thin shelf at the great mesa's notch. I could not
+  isolate the shelf in the far form's height field in the time I gave it, and the joint pass needs a change to the
+  shared face painting; both stay open nits for a later pass.
+Sizes 102.9 KB; the two vitest files 51 passed.

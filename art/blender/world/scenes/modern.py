@@ -821,8 +821,7 @@ class _DaForm:
             if t >= 1.0:
                 return None
             z = self.base + (ht - self.base) * (1.0 - t) ** 1.35
-            for (gx, w, dep) in self.gullies:
-                z += dep * 0.35 * max(0.0, 1.0 - abs(x - gx) / (w * 1.5)) * math.sin(math.pi * min(1.0, t * 1.4)) ** 0.7
+            # (round 2 nit: the rockfall fan under the great mesa's gully read as a smeared patch; dropped)
             return min(z, ht), 2
         t = (d - self.batter) / self.talus
         if t >= 1.0:
