@@ -218,8 +218,15 @@ All of it in the `?dev=1&merge=1` preview, judged at 844x390 and 1280x720 next t
   `sideLook`) and the screens treat them as owned by everyone, and the schema forbids a key shared with an item.
 - Decisions in `docs/decisions.md` ("Item 15: phase 2").
 
-Checks: typecheck and `npx eslint src tools tests` clean; full vitest and build as listed under Summary; the 36
-matches rerun against `origin/main-ipy06f`.
+The parity rule for base skins (A5.8: a skin keeps its base's anchors and height) caught the first Star Ark alias, the
+Cosmic base being 1/15 taller; the aliases now draw the Cosmic art at the Future base's size and anchors.
+
+Then `main-ipy06f` baa4de7d (drop 3's C3a content, SIM-A3/B3, item 58) was merged in its own commit; the only
+conflict was two appended sections in `docs/decisions.md`, both kept.
+
+Checks on the merged tree: typecheck and `npx eslint src tools tests` clean; full vitest 521 files, 10,723 passed,
+3 skipped; build green; the 36 matches (drops 0 to 2, six and three formats, three seeds) hash-identical to
+`origin/main-ipy06f` baa4de7d.
 
 ## Summary
 
