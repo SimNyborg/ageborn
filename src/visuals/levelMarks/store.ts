@@ -12,8 +12,8 @@ import { Assets, type Texture } from 'pixi.js';
 import type { AgeId } from '@/contracts/ids';
 import { packFrames, type KitPiece, type MarkFrame, type MarkSpot, type MarksBundle, type MarksKit, type MarksUnitData, type PackedFrames } from './types';
 
-/** The ages that ship a marks kit and bundle (phase 1: Stone; later phases add an age at a time). */
-export const MARKS_AGES: readonly AgeId[] = ['stone'];
+/** The ages that ship a marks kit and bundle (phase 1: Stone; then an age at a time: Bronze). */
+export const MARKS_AGES: readonly AgeId[] = ['stone', 'bronze'];
 
 /** `art/marks/<age>.json`, relative to the app base. */
 export function marksBundleSource(age: AgeId): string {

@@ -330,6 +330,16 @@ def build(rig):
     rig.part("c_body", Geo().blob((-41.0, -4.0, 47.8), (4.4, 1.2, 2.2), p=2.2), team=True, outline=0.4)
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Bronze vocabulary): (machine) an olive
+    garland on the hull's team side, the palm tucked into the horse's carved forelock (green on the pale wood), the
+    ribbons tied to its bridle."""
+    rig.mark_spot_at("token", "hull", -10.0, 66.0, 13.0, 4, "wreath_long", team=True)
+    rig.mark_spot("crest", "head", (34.0, 0.0, 96.0), 18.0, 7, "palm", turn=20)
+    rig.mark_spot("motion", "head", (38.0, -10.0, 82.0), 18.0, 10, "ribbons")
 
 
 def _damage_spots(rig):

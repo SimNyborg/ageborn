@@ -185,6 +185,75 @@ Still open:
   (`r1-tokens-dpr2.webp`).
 - The real `mark_arrive` sound (AUDIO).
 
+## Bronze round (feedback GO: the marks only, one age per round)
+
+Merged origin/main-ipy06f first (ad4994b2). No tricks, no sim, content or gate change; everything stays behind
+`LEVEL_MARKS_LIVE = false` (`?dev=1&marks=1` shows it).
+
+### The kit (`art/blender/marks/kit_bronze.py`, `public/art/marks/bronze.kit*`)
+
+Hellas honours its fighters the way the Games honour a victor, so the three marks are the victor's honours:
+
+- L4, an olive wreath (the kotinos): two olive branches bent into a ring, open at the top, stems crossed at the
+  bottom, each leaf a silver-green face on a darker edge with Stone's thin ink line. Second forms: a long garland swag
+  for a flank or a hull (`wreath_long`), and a single sprig with two olives for the Aulos Piper, who already wears a
+  laurel wreath (`sprig`).
+- L7, a victor's palm frond: paired leaflets along a straw midrib, bound at the root with a gold band. It is green,
+  never a team colour, so it never reads as a second horsehair crest. Second form: the same frond cast in bronze as the
+  Scorpion's finial (design 3.4), polished and dark bronze alternating so the leaflets read.
+- L10, the victor's ribbons (taeniae): a gold clasp and two sea-purple wool ribbons that fork into swallowtails, each
+  with a gold thread, in Stone's three spring segments.
+
+Review of my own first pass at game scale, fixed before this push: the palm at #6E8654 went grey on the field (now a
+fresh green, #4E7F3A / #7FA552); white wool ribbons vanished as a pale tassel on bronze and skin (now dyed purple,
+which sits apart from every team preset); the cast palm was one flat bronze (now two tones).
+
+### The spots (`_mark_spots` in all 20 Bronze unit scripts)
+
+Each spot has a docstring with its reason and what it avoids. The rules I held to: a palm never grows from a helmet
+that already carries a team crest or plume (Hoplite, Phalangite, Shield Bearer, Belly Bowman, Bronze Colossus: it
+stands behind the back or off the shoulder); a head-mounted palm only where the head has no crest (Javelineer,
+Discus Thrower, Cretan Archer, Aulos Piper, Tragic Chorus, Standard Bearer); a beast or a machine wears it where its
+rider or its own crest is not (the Elephant's tower roof, the Wooden Horse's forelock, the Amazon's horse brow, the
+Minotaur's poll between the horns, the Hydra's saddle, off its green scales). Tokens were placed with a grid search of
+each body's visibility in idle and walk, because the first pass hid seven of them: the Hoplite's chiton is behind the
+aspis in every clip (the wreath now hangs on the aspis's rim; his Marble skin already puts a laurel round the helmet,
+so not there), the Phalangite's behind the sarissa and the pelte (round the back of the helmet bowl), the Minotaur's
+behind his grip (hung on the labrys's back blade), the Chariot's side panel behind the wheel (a garland over the
+horse's quarter), and the Javelineer, Rhodian Slingers, Discus Thrower, Cretan Archer and Thracian Raider moved to
+the chest, the hat crown, the shoulder, the back of the shoulder and the fox cap. The Bronze Colossus's palm was
+hidden behind its pauldron and sword when drawn behind the body, and faded when probed through the arm, so it now
+sits in front of the body depth off the back pauldron.
+
+| Mark | Seen in >= 70% of idle + walk frames |
+|---|---|
+| Tokens | 19 of 20 at 100%, the Standard Bearer at 79% |
+| Crests | 20 of 20 at 100% |
+| Ribbons | 17 at 100%, Belly Bowman 86%, Bronze Colossus 75%, Javelineer 71% |
+
+The bundle `public/art/marks/bronze.json` is 101 KB (Stone's 93 KB); the kit page is 256 x 176 px HD (47 KB).
+
+### Runtime and copy
+
+`MARKS_AGES` and `MARKED_AGES` include `bronze` (the existing test keeps them equal); `marks.en.json` names the three
+marks for the Before paying line ("an olive wreath", "a victor's palm", "victor's ribbons with a gold clasp");
+`sounds.ts` lists `marks.bronze` as a finished visual asset. No runtime code changed: the view is piece-name agnostic.
+
+### Tests (`src/visuals/test/levelMarksBronze.test.ts`)
+
+The bundle and both kit pages; all 20 Bronze troops with tiers 4/7/10 and kit pieces in idle, walk and attack; the
+age's vocabulary and its two second forms; crest one piece >= 14 lu, ribbons >= 16 lu, token >= 7.5 lu; the
+visibility floor (>= 70% of idle and walk frames) for every crest, and for every token and every ribbon; the two
+Bronze levies (`citizen_levy`, `slinger_levy`) are levies, have no bundle entry, and build a view without marks even
+with the marks on, while the Hoplite and the Javelineer whose sheets they share build one with. `levelMarks.test.ts`
+now expects the Before paying line to name the Bronze L4 mark (Medieval stays unmarked).
+
+### Contact sheets (`docs/reports/img/p3-marks/bronze-sheet-*.webp`)
+
+All 20 troops at L1, L4, L7 and L10, both teams, idle, for each of the three colour presets (`default`,
+`blueYellow`, `highContrast`), at an 844 x 390 phone's 1x density (`-1x-`) and at DPR 2 density (`-dpr2-`); `-a` is
+the ten infantry and ranged troops, `-b` the rest.
+
 ## Not done
 
 - The real level-up sound (AUDIO's next batch; a tagged stand-in plays meanwhile).
@@ -201,12 +270,12 @@ Still open:
 
 ## Summary
 
-- Phases done: phase 1's pipeline, the Stone kit on all 20 troops, the runtime, the over-head lift, the moment's look
-  beats, the Before paying line, Home's island with real levels, the contact sheet, the measurements, and round 1's
-  FIX (five crests, all humanoid tokens, no marks on levies), and round 2's (the Elk's crest, the Bonker's tassel, the
-  levy view test, the moment's placeholder sound and its release gate).
+- Phases done: phase 1 (the pipeline, the Stone kit on all 20 troops, the runtime, the over-head lift, the moment's
+  look beats, the Before paying line, Home's island, the contact sheet, the measurements, rounds 1 to 3: PASS), and
+  the Bronze round of the marks GO (the Bronze kit, its marks on all 20 Bronze troops, the tests, the contact sheets).
 - Last pushed commit: see below.
 - Behind the switch: everything visible (`LEVEL_MARKS_LIVE = false`; `?dev=1&marks=1` turns it on).
-- What remains: the real level-up sound (AUDIO), phase 2's tricks, and the owner's look.
+- What remains: Medieval, Gunpowder and Industrial marks (one round each), the real level-up sound (AUDIO), phase
+  2's tricks, and the owner's look.
 
-Last pushed commit: 095da067 (round 2), plus this line.
+Last pushed commit: the Bronze round (see `git log origin/p3-marks`).

@@ -17,11 +17,11 @@ import os
 TIERS = (4, 7, 10)
 LAYERS = ("front", "behind")
 # the kit's pieces by tier (art/blender/marks/kit_<age>.py renders them; the runtime picks the size class closest to
-# the spot's size). Shared names across ages; each age's kit draws them in its own vocabulary.
+# the spot's size), named for what they are: Stone's clay, ivory and hide, Bronze's olive, palm and wool.
 KIT_PIECES = {
-    4: ("stripes", "stripes_long", "dots"),
-    7: ("crescent", "pins", "cap"),
-    10: ("tassel",),
+    4: ("stripes", "stripes_long", "dots", "wreath", "wreath_long", "sprig"),
+    7: ("crescent", "pins", "cap", "palm", "palm_bronze"),
+    10: ("tassel", "ribbons"),
 }
 # the grammar's floors (design 2.5): a token 5-8 lu (a beast's or a Legendary's up to 14), a crest at least 10 lu
 # (a cap on an antler tine is one of several: at least 5), a moving piece at least 12 lu

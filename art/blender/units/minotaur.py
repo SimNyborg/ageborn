@@ -215,6 +215,18 @@ def build(rig):
     _labrys(rig, "axe_loose", (0.0, -18.0, -14.0))
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Bronze vocabulary): an olive wreath
+    hung over the back blade of his labrys (his grip and the cape cover the chest in every clip, and the blade is
+    the one light, steady surface he carries), the palm standing between his horns from the poll (a beast wears the
+    crest on the brow; green on his dark hide, clear of the pale horns), the ribbons tied round the near horn, as on
+    a festival bull."""
+    rig.mark_spot_at("token", "axe", -15.0, 66.0, 9.0, 4, "wreath")
+    rig.mark_spot("crest", "head", (0.0, 0.0, 63.0), 24.0, 7, "palm", layer="behind", turn=10)
+    rig.mark_spot("motion", "head", (5.0, -13.0, 62.0), 18.0, 10, "ribbons")
 
 
 def _damage_spots(rig):

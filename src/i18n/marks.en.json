@@ -4,6 +4,11 @@
       "lv4": "white clay war paint",
       "lv7": "an ivory crescent",
       "lv10": "a hide tassel with an amber bead"
+    },
+    "bronze": {
+      "lv4": "an olive wreath",
+      "lv7": "a victor's palm",
+      "lv10": "victor's ribbons with a gold clasp"
     }
   }
 }

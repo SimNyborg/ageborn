@@ -470,6 +470,17 @@ def build(rig):
     B.sparks(rig, "root", (78.0, -30.0, 30.0), size=2.8, name="sparks", rays=8, seed=3)
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Bronze vocabulary): (Legendary, the
+    biggest feature) an olive wreath on the bronze breastplate, the palm tucked into the back of his shoulder strap
+    and leaning out behind him (behind the body it vanished under the pauldron and the team crest), the ribbons tied
+    to the sword's hilt."""
+    rig.mark_spot_at("token", "torso", 4.0, 120.0, 18.0, 4, "wreath", team=True)
+    rig.mark_spot("crest", "torso", (16.0, -60.0, 155.0), 28.0, 7, "palm", turn=40, surface=False)
+    rig.mark_spot("motion", "sword", (2.0, -8.0, 90.0), 28.0, 10, "ribbons")
 
 
 def _damage_spots(rig):
