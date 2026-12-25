@@ -3,7 +3,7 @@
  * player's arena as a floating island in the A11 cartoon look, with the lane across it, your base on
  * the left (team colour; with the lane's flag pole carrying your base flag and national flag, `StillPole`)
  * and the AI's base on the right, each with its banner, and the arena's own
- * landmark behind them (a smoking volcano, an ice peak, a moated keep, a harbour with a tall ship, a
+ * landmark behind them (a smoking volcano, an ice peak, a moated keep, a lagoon with a tall ship on the top, a
  * factory, a neon skyline, a ringed planet, a time rift).
  *
  * The bases are the real base pictures from the art provider (`SkinnedBase`, the ArtProvider portrait
@@ -223,26 +223,8 @@ function Landmark(p: { arena: ArenaId }): ComponentChildren {
     case 'kingsmoat':
       return <Keep />;
     case 'powder_bay':
-      return (
-        <g>
-          <Cel d="M146 204 Q300 186 454 204 V216 H146Z" fill="#2f6a8a" band={210} sw={1.8} />
-          <path class="hd-shimmer" d="M170 206 h24 M214 209 h18 M300 205 h26 M360 208 h20 M410 206 h16" stroke="#e8f7ff" stroke-width="2" stroke-linecap="round" />
-          <g class="hd-ship">
-            <Cel d="M244 196 H358 L342 216 H260Z" fill="#6b4a2c" band={206} hi="M250 197.4 H352 V200 H250Z" sw={2} />
-            <path d="M256 204 H346" stroke={shade('#6b4a2c')} stroke-width="1.6" />
-            {[270, 290, 310, 330].map((x) => (
-              <circle key={x} cx={x} cy="209" r="2" fill="#2a1d14" />
-            ))}
-            <path d="M282 196 V94 M322 196 V110" stroke={ink('#3b2a1e')} stroke-width="5.4" />
-            <path d="M282 196 V94 M322 196 V110" stroke="#5a3a24" stroke-width="3" />
-            <Cel d="M284 100 Q316 116 284 138Z" fill="#f2ead2" band="M296 100H330V140H296Z" sw={1.6} />
-            <Cel d="M284 142 Q322 156 284 188Z" fill="#f2ead2" band="M300 142H340V190H300Z" sw={1.6} />
-            <Cel d="M324 116 Q350 128 324 146Z" fill="#f2ead2" band="M334 116H360V150H334Z" sw={1.6} />
-            <Cel d="M324 150 Q354 162 324 188Z" fill="#f2ead2" band="M336 150H364V190H336Z" sw={1.6} />
-            <SvgPennant x={283} y={94} w={16} h={8} notch={4} fill="#b8453a" stroke={ink('#b8453a')} strokeWidth={1.2} phase={0.5} />
-          </g>
-        </g>
-      );
+      // the harbour sits in a lagoon on the island's top (`Lagoon`), so its hull shows
+      return null;
     case 'iron_front': {
       const brick = '#7a5444';
       return (
@@ -326,6 +308,59 @@ function Landmark(p: { arena: ArenaId }): ComponentChildren {
 }
 
 /** The prop kit's theme for an island palette (trees, rocks and crystals on the rim). */
+/**
+ * Powder Bay's harbour (item 55 art-4): a lagoon cut into the island's back rim, the channel open to the sky
+ * where the water spills over, the tall ship moored in it with its hull at the waterline, and powder kegs on
+ * the beach. Drawn on the island's top, behind the lane, so the hull is never hidden behind the rim.
+ */
+function Lagoon(p: { pal: IslandPalette }) {
+  const water = '#2f6a8a';
+  const deep = shade(water);
+  const sand = p.pal.lit;
+  const hull = '#6b4a2c';
+  const pool = 'M214 182 Q216 170 246 167 L318 165 Q330 160 334 150 L358 150 Q356 164 372 168 Q392 172 390 184 Q386 196 300 197 Q216 196 214 182Z';
+  const shore = 'M204 183 Q206 164 244 160 L314 158 Q324 152 326 146 L366 146 Q366 160 380 163 Q402 168 400 185 Q396 203 300 204 Q206 203 204 183Z';
+  const keg = (x: number, y: number, s: number) => (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <ellipse cx="0" cy="1" rx="8" ry="2.4" fill="#000" opacity=".22" />
+      <Cel d="M-6 0 Q-7.4 -7 -6 -14 H6 Q7.4 -7 6 0Z" fill="#7a5432" band="M1.6 -16H9V2H1.6Z" hi="M-5 -13 H-3 V-1 H-5Z" sw={1.4} />
+      <path d="M-6.6 -4 H6.6 M-6.6 -10 H6.6" stroke="#3a2a1e" stroke-width="1.3" />
+      <ellipse cx="0" cy="-14" rx="6" ry="1.6" fill={light('#7a5432')} stroke={ink('#7a5432')} stroke-width="1" />
+    </g>
+  );
+  return (
+    <g>
+      <path d={shore} fill={sand} stroke={ink(p.pal.top)} stroke-width="1.8" stroke-linejoin="round" />
+      <path d="M210 190 Q300 206 394 190" stroke={light(sand)} stroke-width="2.4" fill="none" opacity=".7" stroke-linecap="round" />
+      <path d={pool} fill={water} stroke={ink(water)} stroke-width="1.8" stroke-linejoin="round" />
+      {/* the far water lies deeper; a pale spill where the channel meets the sky */}
+      <path d="M220 178 Q228 170 250 169 L320 167 Q332 162 336 152 L356 152 Q356 166 372 170 Q386 174 386 180 Q300 172 220 178Z" fill={deep} opacity=".55" />
+      <path d="M336 151 H357" stroke="#e8f7ff" stroke-width="2.4" stroke-linecap="round" opacity=".85" />
+      <g class="hd-ship">
+        <Cel d="M254 172 H346 L334 190 H266Z" fill={hull} band={181} hi="M259 173.2 H341 V175.6 H259Z" sw={1.8} />
+        <path d="M262 178 H338" stroke={shade(hull)} stroke-width="1.4" />
+        {[276, 292, 308, 324].map((x) => (
+          <circle key={x} cx={x} cy="182.5" r="1.7" fill="#2a1d14" />
+        ))}
+        <path d="M284 172 V82 M318 172 V96" stroke={ink('#3b2a1e')} stroke-width="5" />
+        <path d="M284 172 V82 M318 172 V96" stroke="#5a3a24" stroke-width="2.8" />
+        <path d="M262 172 L246 162 M346 172 L284 86" stroke="#3b2a1e" stroke-width="1" opacity=".7" />
+        <Cel d="M286 88 Q314 102 286 122Z" fill="#f2ead2" band="M297 88H328V124H297Z" sw={1.5} />
+        <Cel d="M286 126 Q320 138 286 166Z" fill="#f2ead2" band="M300 126H336V168H300Z" sw={1.5} />
+        <Cel d="M320 102 Q344 112 320 128Z" fill="#f2ead2" band="M330 102H352V132H330Z" sw={1.5} />
+        <Cel d="M320 132 Q348 142 320 166Z" fill="#f2ead2" band="M332 132H356V168H332Z" sw={1.5} />
+        <SvgPennant x={285} y={82} w={15} h={7.5} notch={4} fill="#b8453a" stroke={ink('#b8453a')} strokeWidth={1.2} phase={0.5} />
+      </g>
+      {/* the waterline over the hull: the near water laps it */}
+      <path d="M250 188 Q300 192 350 188 L352 193 Q300 197 248 193Z" fill={water} />
+      <path class="hd-shimmer" d="M226 187 h16 M256 191 h20 M318 191 h18 M362 186 h14 M344 158 h8" stroke="#e8f7ff" stroke-width="1.8" stroke-linecap="round" />
+      {keg(214, 194, 0.8)}
+      {keg(227, 196.5, 0.7)}
+      {keg(388, 195, 0.75)}
+    </g>
+  );
+}
+
 function kitTheme(pal: IslandPalette): RegionTheme {
   return {
     skyTop: '#000',
@@ -996,6 +1031,7 @@ export function Diorama(p: {
             </g>
             <path d={top} fill="none" stroke={ink(pal.top)} stroke-width="2.8" />
             <path d={tufts} stroke={pal.lit} stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".8" />
+            {p.arena === 'powder_bay' ? <Lagoon pal={pal} /> : null}
             {/* the lane: worn dirt with a lit centre, ruts and edge stones */}
             <ellipse cx="300" cy="214" rx="226" ry="17" fill={pal.lane} stroke={ink(pal.lane)} stroke-width="1.8" />
             <ellipse cx="300" cy="217.5" rx="222" ry="12.5" fill={shade(pal.lane)} opacity=".45" />
