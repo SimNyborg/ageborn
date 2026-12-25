@@ -1,0 +1,156 @@
+{
+  "tool": "forts",
+  "title": "Fort gates (A16.14.9), signatures drop 2",
+  "createdAt": "2026-12-25T14:32:40.982Z",
+  "durationMs": 57580,
+  "params": {
+    "groups": [
+      "card"
+    ],
+    "kinds": [
+      "camp"
+    ],
+    "formats": [
+      "short",
+      "standard"
+    ],
+    "matches": 100,
+    "matchesFull": 100,
+    "cardMatches": 400,
+    "tier": 7,
+    "level": 7,
+    "seed": 5001,
+    "cardAges": [
+      "industrial"
+    ],
+    "workers": 3,
+    "variant": "links.off",
+    "signatures": 2,
+    "contentHash": "05253a87"
+  },
+  "checks": [
+    {
+      "id": "forts.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 800",
+      "verdict": "pass"
+    },
+    {
+      "id": "forts.card.camp.w1.industrial.score",
+      "metric": "camp vs the wall (w1.industrial)",
+      "target": "within ±3 points",
+      "value": "0.5 pts [-5.0, 6.0]",
+      "verdict": "pass"
+    },
+    {
+      "id": "forts.card.camp.w1.industrial.bell",
+      "metric": "camp vs the wall Bell Δ (w1.industrial)",
+      "target": "within ±5 points",
+      "value": "-7.5 pts [-13.3, -1.7]",
+      "verdict": "fail"
+    },
+    {
+      "id": "forts.matches",
+      "metric": "Matches played",
+      "target": "reported, not gated",
+      "value": "800",
+      "verdict": "info"
+    }
+  ],
+  "notes": [
+    "Paired seeds: each row is compared with its base row on the same seeds and seat orders (A16.14.9).",
+    "The turret_turtle Bell row is the absolute gate as written (≤ 15%); the paired Δ is shown beside it."
+  ],
+  "data": {
+    "rows": [
+      {
+        "tag": "card.wall@w1.industrial",
+        "n": 400,
+        "score": 50,
+        "win": 32.75,
+        "bell": 80.5,
+        "medianSec": 360,
+        "meanSec": 350.81050000000005,
+        "placed": 2.1975,
+        "destroyed": 0.575,
+        "decayed": 1.595,
+        "levies": 0,
+        "bountyGiven": 35.9375,
+        "fortKillShare": 0,
+        "mintGold": 0,
+        "mintEmptied": 0,
+        "mintPaidBack": 0,
+        "mintAhead": 0,
+        "mintAheadPaidPct": null,
+        "mintBehind": 0,
+        "mintBehindPaidPct": null,
+        "mintGoldWinner": 0,
+        "mintGoldLoser": 0,
+        "evolveLead": null,
+        "evolveLeadN": 0,
+        "mintGoldSharePct": 0,
+        "placedMedian": 2,
+        "comebackPct": 3.7037037037037037,
+        "comebackN": 54
+      },
+      {
+        "tag": "card.camp@w1.industrial",
+        "n": 400,
+        "score": 50.5,
+        "win": 39,
+        "bell": 73,
+        "medianSec": 360,
+        "meanSec": 346.819375,
+        "placed": 2.1175,
+        "destroyed": 0.825,
+        "decayed": 1.25,
+        "levies": 11.94,
+        "bountyGiven": 61.875,
+        "fortKillShare": 2.189069645400705,
+        "mintGold": 0,
+        "mintEmptied": 0,
+        "mintPaidBack": 0,
+        "mintAhead": 0,
+        "mintAheadPaidPct": null,
+        "mintBehind": 0,
+        "mintBehindPaidPct": null,
+        "mintGoldWinner": 0,
+        "mintGoldLoser": 0,
+        "evolveLead": null,
+        "evolveLeadN": 0,
+        "mintGoldSharePct": 0,
+        "placedMedian": 2,
+        "comebackPct": 9.090909090909092,
+        "comebackN": 132
+      }
+    ],
+    "deltas": [
+      {
+        "tag": "card.camp@w1.industrial",
+        "base": "card.wall@w1.industrial",
+        "n": 400,
+        "dBell": {
+          "value": -7.5,
+          "lo": -13.299727060123605,
+          "hi": -1.7002729398763963,
+          "n": 400
+        },
+        "dScore": {
+          "value": 0.5,
+          "lo": -5.006804840384161,
+          "hi": 6.006804840384161,
+          "n": 400
+        },
+        "dWin": {
+          "value": 6.25,
+          "lo": -0.1361102946118482,
+          "hi": 12.636110294611848,
+          "n": 400
+        },
+        "dMeanSec": -3.9911250000000003,
+        "dMedianSec": 0
+      }
+    ]
+  }
+}

@@ -820,7 +820,7 @@
       "desc": "Siege runner that heads straight for the enemy base and hits it hard. Fights units only when blocked. Its charge goes off when it dies, hurting nearby ground enemies.",
       "sig": { "desc": "Trained on Charge, it digs under the battle and surfaces at the enemy gate after a 1.5 s warning, then hits the base hard. Underground only powers reach it, at half strength. Its charge goes off when it dies." },
       "strong": "Walls, forts and turtles: it passes under them to the gate.",
-      "weak": "Melee troops kept at your gate, such as the Riveter or the Coal Miners, and gate turrets."
+      "weak": "A melee troop standing at your gate as it comes up, such as the Riveter or the Coal Miners. Train one when the ground cracks."
     },
     "land_dreadnought": {
       "name": "Land Dreadnought",
