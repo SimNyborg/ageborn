@@ -37,7 +37,7 @@
  */
 import type { AudioService, Bus, MusicCueId, MusicLayer, SoundId } from '@/contracts';
 import { SoundBank, type RenderStats } from './bank';
-import { assetUrl, sfxFiles as defaultSfxFiles, SfxFileBank, sourceOrder, type Clip, type SfxFiles, type SheetState } from './files';
+import { assetUrl, decodedBytes, sfxFiles as defaultSfxFiles, SfxFileBank, sourceOrder, type Clip, type SfxFiles, type SheetState } from './files';
 import { holdParam, Mixer } from './mixer';
 import { continuesBattle, fileMusic, music as seqMusic, type MusicDef } from './music';
 import { MUSIC_LAYERS, MusicEngine } from './musicEngine';
@@ -53,7 +53,7 @@ import {
   type SoundDef,
   type SoundGroup,
 } from './sounds';
-import { currentSoundSet, musicFor, sfxFilesFor, type SoundSet } from './soundSet';
+import { currentSoundSet, hasLivePicks, musicFor, sfxFilesFor, type SoundSet } from './soundSet';
 import { createAudioContext, isRunning, keepAlive, unlockContext } from './unlock';
 import {
   balancePan,
@@ -112,11 +112,14 @@ const SFX_IDLE_CHECK_MS = 5000;
 
 /**
  * Effect sheets never let go of once loaded: the UI and its Amber and Dust (queue item 48), the shared battle sounds,
- * the match's, and the signature cues (`recorded.gen.ts`, drops 1 and 2; a drop's mechanics play in every age). A
- * signature sheet is no boot sheet (`BOOT_SHEETS`): it loads when a battle on a drop's content warms it
- * (`warmSignatures`) or on its first cue, and only a drop's content plays its cues.
+ * the match's, the signature cues (`recorded.gen.ts`, drops 1 and 2; a drop's mechanics play in every age) and the
+ * menus' reward moments (a promotion can come with any Result). None of the recorded sheets boots (`BOOT_SHEETS`):
+ * each loads when a screen or a battle warms it (`warmSheets`, `warmSignatures`) or on its first cue.
  */
-const KEPT_SHEETS: readonly string[] = ['ui', 'currency', 'battle', 'match', 'signatures', 'signatures2'];
+const KEPT_SHEETS: readonly string[] = ['ui', 'currency', 'battle', 'match', 'signatures', 'signatures2', 'rewards'];
+
+/** Effect groups the battle trim (N12) leaves alone: the capsule show's and the menus' reward moments keep their level. */
+const UNTRIMMED_GROUPS: readonly string[] = ['capsule', 'rewards'];
 
 /** The battle ambience loop's sound id (a loop window in the battle sheet, `SfxFileEntry.loop`). */
 export const AMBIENCE_ID = 'ambience_battle';
@@ -177,6 +180,22 @@ const SHEETS_FOR_CUE: Readonly<Record<MusicCueId, readonly string[]>> = {
  */
 const BOOT_SHEETS: readonly string[] = ['ui', 'currency', 'battle', 'stone', 'bronze', 'match'];
 
+/**
+ * The decoded audio the service holds now (`decodedStats`, the dev memory hook; MEM follow-up): effect sheets, music
+ * and other files, and the ZzFX fallback renders, each as buffers and decoded bytes (32-bit float PCM). A music loop
+ * the engine still plays after the service let go of it is not counted.
+ */
+export interface DecodedAudioStats {
+  bytes: number;
+  buffers: number;
+  sheets: { count: number; bytes: number };
+  /** Music and the other decoded files (sound ids that point to a file). */
+  files: { count: number; bytes: number };
+  fallback: { count: number; bytes: number };
+  /** Decoded MB per effect sheet and file (rounded to 0.1). */
+  bySource: Record<string, number>;
+}
+
 export interface ServiceStats {
   started: number;
   dropped: { gap: number; idCap: number; totalCap: number; burst: number; locked: number; unknown: number; loading: number };
@@ -215,6 +234,8 @@ export class WebAudioService implements AudioService {
   private readonly buffers = new Map<SoundId, AudioBuffer[]>();
   /** Decoded files (music and effect sheets) by manifest source. */
   private readonly fileLoads = new Map<string, Promise<AudioBuffer>>();
+  /** A load's buffer once decoded, by its promise (weak: it goes when `fileLoads` lets go of the load; `decodedStats`). */
+  private readonly settled = new WeakMap<Promise<AudioBuffer>, AudioBuffer>();
   /** Fetched, not yet decoded files (upcoming music, `prefetchFile`), by manifest source: compressed bytes. */
   private readonly fetchedFiles = new Map<string, Promise<ArrayBuffer>>();
   private lastIdleCheck = 0;
@@ -237,8 +258,8 @@ export class WebAudioService implements AudioService {
   private lazyStarted = false;
   /** renderLazily() was asked for while files were expected; it runs if they fail. */
   private lazyWanted: ((task: () => void) => void) | null | undefined = undefined;
-  /** The highest signature drop whose sheets a battle asked to warm (`warmSignatures`); 0: none. */
-  private warmDrop = 0;
+  /** The sheets callers asked to warm (`warmSheets`, `warmSignatures`), in the order asked; kept once loaded. */
+  private readonly warmed: string[] = [];
 
   constructor(private readonly o: WebAudioServiceOptions = {}) {
     this.soundDefs = o.sounds ?? defaultSounds;
@@ -262,6 +283,32 @@ export class WebAudioService implements AudioService {
       : null;
   }
 
+  /**
+   * The decoded audio held now, read only (the dev memory hook, `__agebornDev.memory().audio`): effect sheets, music
+   * and other files, the ZzFX fallback renders. Each buffer counts once.
+   */
+  decodedStats(): DecodedAudioStats {
+    const seen = new Set<AudioBuffer>();
+    const out: DecodedAudioStats = { bytes: 0, buffers: 0, sheets: { count: 0, bytes: 0 }, files: { count: 0, bytes: 0 }, fallback: { count: 0, bytes: 0 }, bySource: {} };
+    const add = (b: AudioBuffer, to: { count: number; bytes: number }, source?: string): void => {
+      if (seen.has(b)) return;
+      seen.add(b);
+      const n = decodedBytes(b);
+      to.count += 1;
+      to.bytes += n;
+      out.buffers += 1;
+      out.bytes += n;
+      if (source !== undefined) out.bySource[source] = Math.round(((out.bySource[source] ?? 0) + n / 1e6) * 10) / 10;
+    };
+    for (const { sheet, buffer } of this.files?.decodedSheets() ?? []) add(buffer, out.sheets, sheet);
+    for (const [src, p] of this.fileLoads) {
+      const b = this.settled.get(p);
+      if (b) add(b, out.files, src);
+    }
+    for (const list of this.buffers.values()) for (const b of list) add(b, out.fallback);
+    return out;
+  }
+
   /** Per sheet: idle, loading, ready or failed (dev soundboard). */
   sheetStates(): Record<string, SheetState> {
     const out: Record<string, SheetState> = {};
@@ -278,25 +325,34 @@ export class WebAudioService implements AudioService {
   }
 
   /**
-   * Preloads the signature sheets a drop's content plays (drops 1 to `drop`: `signatures`, `signatures2`, ...), so a
-   * battle's first signature cue already plays its recording, not the ZzFX fallback while the sheet loads. A battle
-   * calls it when its content carries signatures: a drop's preview (`?dev=1&sig=<drop>`) or, once a drop is switched
-   * on, the live game. Without a drop nothing calls it, so the live game loads no signature sheet (R2). Asked before
-   * unlock, the sheets load right after the boot sheets; asked again, it loads only a higher drop's. Loaded sheets are
-   * kept (`KEPT_SHEETS`). Duck-typed: not part of the `AudioService` contract.
+   * Preloads effect sheets a screen or a battle is about to need, so its first cue already plays the recording, not the
+   * ZzFX fallback while the sheet loads: the menus' reward moments (`rewards`, when ranks or the level marks are live),
+   * the Mint's (`mint`, a battle with the Mint), a signature drop's (`warmSignatures`). A sheet nothing asks for loads
+   * on its first cue as before, so the live game loads none of these until their features are on. Asked before unlock,
+   * the sheets load right after the boot sheets; asked again, a sheet already warmed is not loaded twice. A warmed
+   * sheet is kept for the session. Unknown names are ignored. Duck-typed: not part of the `AudioService` contract.
    */
-  warmSignatures(drop: number): void {
-    if (!Number.isFinite(drop) || drop < 1) return;
-    const before = this.warmDrop;
-    this.warmDrop = Math.max(before, Math.floor(drop));
-    if (this.warmDrop > before) this.loadSheets(this.signatureSheets());
+  warmSheets(sheets: readonly string[]): void {
+    const files = this.files;
+    if (!files) return;
+    const known = files.sheets();
+    const fresh = sheets.filter((s) => known.includes(s) && !this.warmed.includes(s));
+    if (fresh.length === 0) return;
+    this.warmed.push(...fresh);
+    this.loadSheets(fresh);
   }
 
-  /** The signature sheets of drops 1 to the warmed drop, in drop order (`warmSignatures`). */
-  private signatureSheets(): string[] {
-    if (!this.files || this.warmDrop < 1) return [];
-    const warm = this.files.sheets().filter((s) => signatureDropOf(s) >= 1 && signatureDropOf(s) <= this.warmDrop);
-    return warm.sort((a, b) => signatureDropOf(a) - signatureDropOf(b));
+  /**
+   * Preloads the signature sheets a drop's content plays (drops 1 to `drop`: `signatures`, `signatures2`, ...), so a
+   * battle's first signature cue already plays its recording. A battle calls it when its content carries signatures:
+   * a drop's preview (`?dev=1&sig=<drop>`) or, once a drop is switched on, the live game. Without a drop nothing calls
+   * it, so the live game loads no signature sheet (R2). Drop 0 or a bad number warms nothing (`warmSheets`).
+   */
+  warmSignatures(drop: number): void {
+    if (!this.files || !Number.isFinite(drop) || drop < 1) return;
+    const upTo = Math.floor(drop);
+    const sheets = this.files.sheets().filter((s) => signatureDropOf(s) >= 1 && signatureDropOf(s) <= upTo);
+    this.warmSheets(sheets.sort((a, b) => signatureDropOf(a) - signatureDropOf(b)));
   }
 
   /** Loads effect sheets in order, one after the other (after unlock). */
@@ -401,8 +457,8 @@ export class WebAudioService implements AudioService {
       for (const l of MUSIC_LAYERS) this.engine.setLayer(l, this.pendingLayers[l]);
       this.engine.transpose(this.pendingTranspose);
     }
-    // a drop's signature sheets come after the boot sheets when a battle asked for them before unlock
-    this.loadSheets([...BOOT_SHEETS, ...this.extraSheets(), ...this.signatureSheets()]);
+    // the sheets a screen or a battle asked to warm before unlock come after the boot sheets
+    this.loadSheets([...BOOT_SHEETS, ...this.extraSheets(), ...this.warmed]);
     const cue = this.engine.cue;
     if (cue) this.loadSheets(SHEETS_FOR_CUE[cue] ?? []);
     const doc = typeof document !== 'undefined' ? document : null;
@@ -430,7 +486,7 @@ export class WebAudioService implements AudioService {
     const files = this.files;
     if (!files || files.failed) return [];
     const cue = this.engine ? this.engine.cue : null;
-    const keep = new Set<string>([...KEPT_SHEETS, ...this.extraSheets(), ...(cue !== null && SHEETS_FOR_CUE[cue] ? SHEETS_FOR_CUE[cue] : ['stone', 'bronze'])]);
+    const keep = new Set<string>([...KEPT_SHEETS, ...this.extraSheets(), ...this.warmed, ...(cue !== null && SHEETS_FOR_CUE[cue] ? SHEETS_FOR_CUE[cue] : ['stone', 'bronze'])]);
     const gone = files.releaseIdle(keep, SFX_SHEET_IDLE_MS, now);
     for (const sheet of gone) {
       const src = files.files.sheets[sheet]?.src;
@@ -504,8 +560,8 @@ export class WebAudioService implements AudioService {
       gain.connect(p);
       last = p;
     }
-    // the battle's effects pass the battle trim (N12); the capsule show and the UI keep their own levels
-    last.connect(def.bus === 'sfx' && def.group !== 'capsule' ? mixer.battleInput() : mixer.input(def.bus));
+    // the battle's effects pass the battle trim (N12); the capsule show, the reward moments and the UI keep their own levels
+    last.connect(def.bus === 'sfx' && !UNTRIMMED_GROUPS.includes(def.group) ? mixer.battleInput() : mixer.input(def.bus));
     const handle: VoiceHandle = { src, gain };
     src.onended = () => {
       this.voices.ended(handle);
@@ -714,8 +770,13 @@ export class WebAudioService implements AudioService {
         const next = bytes.then((data) => ctx.decodeAudioData(data));
         return k + 1 < order.length ? next.catch(() => attempt(k + 1)) : next;
       };
-      p = attempt(0);
+      const load = attempt(0);
+      p = load;
       this.fileLoads.set(src, p);
+      load.then(
+        (b) => this.settled.set(load, b),
+        () => undefined,
+      );
       // A failed load may succeed later (a flaky network): do not cache the failure.
       p.catch(() => {
         if (this.fileLoads.get(src) === p) this.fileLoads.delete(src);
@@ -890,8 +951,9 @@ export function createWebAudioService(o: CreateAudioOptions = {}): { service: We
   const set = o.soundSet ?? currentSoundSet();
   const service = new WebAudioService({
     ...o,
-    ...(o.sfxFiles === undefined && set !== 'shipped' ? { sfxFiles: sfxFilesFor(set) } : {}),
-    ...(o.music === undefined && set !== 'shipped' ? { music: musicFor(set) } : {}),
+    // the dev switch's whole test batch, or the owner's picks from it (`LIVE_PICKS`) for every player
+    ...(o.sfxFiles === undefined && (set !== 'shipped' || hasLivePicks()) ? { sfxFiles: sfxFilesFor(set) } : {}),
+    ...(o.music === undefined && (set !== 'shipped' || hasLivePicks()) ? { music: musicFor(set) } : {}),
   });
   // With the recorded sheets the boot render is wasted work (perf audit 2026-10-01: 0.6 s of main
   // thread on a mid-range phone, the longest boot task). A sound played before its sheet decodes

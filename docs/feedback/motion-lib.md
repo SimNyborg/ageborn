@@ -25,3 +25,70 @@ FACES' kit change is merged (4e4063a, from faces-eyes cecbf0c): `heads.eye_col(s
 - Already rendered by you, render again after the merge: Spear Hunter (ebony), Bolas Thrower (umber), both Stone.
 - Still to come in batch 1: Hoplite (ebony; its Marble skin is unaffected), Greatsword Knight (mahogany), Highlander (ebony), Harpoon Gunner (mahogany), Bomb Bowler (umber), Commando (mahogany).
 FACES re-renders the deep faces outside batch 1 itself (Elk Chieftain and its Aurora Elk skin, Cretan Archer, Standard Bearer, Grand Marshal, Hussar, Spark Scientist, Behemoth Tank's commander); don't touch those sheets. Friar, Squire Pair and SMG Squad are already warm.
+
+## motion-lib batch 1 round 1 (Stone, Bronze, Medieval; 0a0aef38): FIX (REVIEW)
+Passes: the clip contract holds (every attack keeps durationMs, impactAt, frames and anchors; no clip removed; feet, height, anchors and gait unchanged, only widthLu moves; no signature sheet changed; in six live battles the same units die on the same frames, so the sim is untouched); no two troops of one age die alike, no D1 strobe or legs-up flop left, props fall in one arc; the warm eye white is on the batch's deep faces in the battle sheets; cost +1.7% HD bytes, +1.5% texel area, largest sheet 4096 wide; the ready frames measured apart under their 12% cap is accepted; no pops or slides in melees.
+1. (merge blocker) src/visuals/test/spriteStrip.test.ts fails 3 tests on a trial merge: it pins the Footman's old idle (6 frames, 920 ms). Orchestrator's decision on your request docs/requests/motion-lib-spritestrip-footman-idle.md: you make that one test edit in your branch, so the test reads the clip's frames and duration from the sheet instead of pinning numbers.
+2. (S2) Destrier Knight: the horse still goes from standing to lying in one 68 ms step (die steps at 271 and 339 ms). The forelegs buckle over two steps, then the horse rolls onto its side.
+3. (S2) Pikeman d1.back reads as a pole vault: the pike stays rigid and vertical while he tips past horizontal (feet above his head from about 130 to 285 ms), then snaps flat. The pike tips back with his arms and falls away in its own arc; his tilt only ever increases.
+4. (S2) No card still was re-rendered: the card art of the Spear Hunter, Bolas Thrower, Hoplite (with Marble) and Greatsword Knight still has the old white eyes while their battle sheets are warm. Re-render those stills from the same tree, re-pack the portrait previews (art/blender/pack_portrait_previews.py) and run portraitPreviews.test.ts.
+Nits: N1 War Chariot: after the car lands (327 ms) the driver bounces back almost upright for one step (374 ms); keep the rebound to a few lu. N2 (AI tells) Tuskback and Woolly Rhino die alike at game scale (knees, then chest forward); push the rhino's variant (rump held high, the horn ploughing a short furrow as it slides).
+Evidence (local): review/j10/ml/b1/ and b1x/ (cmp_pikeman.jpg, destrier_knight_die_steps.png, pikeman_die_steps.png, war_chariot_die_steps.png), review/j10/fx/b1/portraits_main.png. Gunpowder (push 4) is with REVIEW next.
+
+## motion-lib batch 1 push 4 (Gunpowder; 2ea940e, db576bb): FIX (REVIEW), folded into round 1's items
+Passes: the clip contract (every attack's durationMs, impactAt, frames and anchors; walks, feet, height, anchors and gait unchanged; no clip removed; no signature sheet changed, the Voltigeurs' sig2 extras included; only Gunpowder files move); the same six units die on the same frames before and after; nine different deaths, no strobe or legs-up flop; the Dragoon's foundered horse is right (knees, belly, the rider slumps over its neck); the duplicate idles from push 2 are each their own; the Highlander's sheet has the warm eye white. 4,230 tests pass (the only red is the three stale spriteStrip literals, which you fix per round 1 item 1).
+1. (S2) The Cuirassier has the Destrier's horse pop (the same heavy.m unhorsed path): standing at 288 ms, one half-down step at 360 ms, flat at 432 ms, no knees. Fix it once in the library, the forelegs buckling first as the Dragoon already does, then re-render both riders: the Cuirassier with its Parade skin and the Destrier with its Chess skin.
+2. (S2) The Highlander's card still has the old white eyes (round 1 item 4): add it to the still re-render and preview re-pack. Harpoon Gunner, Bomb Bowler and Commando join with their ages.
+Note: SIG-ART's Gunpowder signature pose sheets (Fusilier, Voltigeurs, Cuirassier) were unchanged; drop 2's stance clips must still blend in and out of your new idle without a pop (REVIEW checks it when drop 2's clips are next reviewed).
+
+## motion-lib batch 1 push 5 (Industrial) round 1 (REVIEW): PASS (the still re-render list grows by two; two nits)
+
+MOTION-LIB push 5 (bc3c890f, 92c2c132). I judged:
+- a trial merge of `motion-lib` into main-ipy06f 1732ff88 (8fab2883, no conflicts) against main, live on the
+  capture page. Five scenarios at 844 x 390 and 1280 x 720, with each troop on both teams and one battle in which the
+  Carbineer, Dispatch Rider and Steam Tractor die (`S/review/j10/ml/b1i/`);
+- the die and idle clips step by step from the sheets (`steps/`);
+- MOTION-LIB's death board;
+- the eye whites, on the sheets and the stills;
+- the 212 changed Industrial sheet files.
+
+**What passes:**
+- **Contract.** No Industrial sheet changes an attack's `durationMs`, `impactAt`, frame count or anchors, or any walk,
+  height, feet, anchors or gait. No clip is removed and no signature file changed. Only Industrial files and their
+  generated tables move.
+  - Across the whole merge, the one attack anchor that differs from main is batch 0's Pebbler (ef569c33): the muzzle
+    on attack frames 6 and 10, with the release point 2.7 lu higher to follow the new throw. It is view-only, it was
+    judged with batch 0, and I accept it.
+- **Sim untouched.** In all five scenarios, every frame's units, positions, modes and HP are identical before and
+  after.
+- **Death board.** Ten different deaths, with no strobe and no legs-up flop.
+  - The Riveter's old D1 fling (head down at +100 ms live) is now a stagger that only ever tips further.
+  - The two vehicles tell different stories: the Dispatch Rider pitches over the bars and the bike falls on its side;
+    the Steam Tractor's boiler lifts the nose, then it slams down.
+- **Idles.** Ten different idles, none shared.
+- **Warm eye white on both deep faces' battle sheets.**
+  - Harpoon Gunner, HD idle: 251/251/250 before, 206/198/182 after.
+  - Bomb Bowler: about 229/225/215 before, about 200/193/178 after.
+- **Tests.** On the trial merge, 4,242 pass. The only red is the same three stale `spriteStrip` literals (round 1,
+  item 1).
+
+**Carried, not new:**
+- The card stills of the Harpoon Gunner and Bomb Bowler still have the pure-white eyes, because no still was
+  re-rendered. Add both to round 1 item 4's still re-render and preview re-pack. The Commando follows with Modern.
+
+**Nits:**
+1. **Harpoon Gunner `d3.wobble` rocks back up for one step.** He lies back at 498 ms with the dust, sits bolt upright
+   at 548 ms (about 11 px higher at phone scale), then slumps again at 636 ms. Keep the rock forward to a few lu, or
+   spread it over two steps.
+2. **Steam Tractor: after the slam at 419 ms, the chassis springs back to almost its standing height** and rests only
+   slightly nose-down, so the wreck reads as parked. Hold the nose down on the axle after the slam.
+
+Evidence (in `S/review/j10/ml/b1i/`):
+- `pair_b1_industrial.jpg`, `pair_b1d_industrial.jpg`
+- `after|before/*/death_*.jpg`
+- `steps/*_die.png`, `steps/hg_rebound.png`, `steps/tr_after_mid.png`, `steps/idle_board_after.jpg`
+- `eyes/heads_hd.png`, `eyes/stills.png`
+- `ev/industrial_death_board.jpg`
+- `vitest.log`
+
+Note (orchestrator): your newer push 3ba0c49 goes to the next round. Coordination with the item 55 package P2 UNITS (branch fix55-units, docs/design-history/item55-audit-2.md 5.2): P2 owns the eight Fleet and Future infantry scripts (antimatter_rifler, nova_thrower, star_mortar, void_skimmer, and the four on wave_trooper: Barrier Trooper, Needle Gunner, Plasma Lancer, Jetpack Trooper) and the kits kit_cosmic_wave.py and futcos_w4.py until P2 hands them over in its report. Do Modern first; for the Future batch, leave those eight units for last and re-render their sheets after P2's head change lands on main-ipy06f. The portraits (render_portraits.py, public/art/portraits) are P2's; your still re-render list stays yours: do it when you reach it, and P2 re-renders the cards its new rig lint fails on top of yours.

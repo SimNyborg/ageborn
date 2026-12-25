@@ -17,6 +17,7 @@
  *   tick with green chips; a tap on the stage skips it). It re-arms only after 600 ms (UA-08).
  *   Army's "Upgrade" opens this screen already in the confirm state (`route.upgrade`).
  */
+import { cardWarPathPlace } from '@/content/warPathChapters';
 import './cardDetail.css';
 import { ageNameKey, foilNameKey, rarityNameKey, tagNameKey } from '@/content/keys';
 import type { CardId, Foil } from '@/contracts';
@@ -67,6 +68,7 @@ import { arenaOf } from '../model/progress';
 import { reasonKey } from '../model/reasons';
 import { SkinOptions } from '../shared/SkinPicker';
 import { CardStage } from './CardStage';
+import { nextMarkKey } from './levelMarks';
 
 const STAT_KEYS: Record<StatRow['id'], string> = {
   hp: 'ui.stat.hp',
@@ -296,7 +298,7 @@ export function CardDetailScreen(p: { route: RouteOf<'cardDetail'> }) {
       </p>
     ) : (
       <p class="cd-owned" data-testid="power-source-bar">
-        <RoadIcon size={22} /> {def.source === 'road' && def.road !== undefined ? t('ui.card.powerFromRoad', { n: formatInt(def.road, locale) }) : powerSourceText(def, t)}
+        <RoadIcon size={22} /> {def.source === 'road' && def.road !== undefined ? t('ui.card.powerFromRoad', { n: formatInt(def.road, locale) }) : powerSourceText(def, t, cardWarPathPlace(content, def))}
       </p>
     );
   } else if (def.kind === 'fort') {
@@ -347,6 +349,8 @@ export function CardDetailScreen(p: { route: RouteOf<'cardDetail'> }) {
   } else if (up) {
     upgrade.ref.current = upRef.current;
     craftCopy.ref.current = craftRef.current;
+    // P3 (design 4.4): the first tap names the mark the next level brings (L3 -> L4, L9 -> L10)
+    const mark = nextMarkKey({ kind: def.kind, age: tile.age, level });
     primary = (
       <span ref={upRef} class="cd-action">
         <Button
@@ -370,7 +374,9 @@ export function CardDetailScreen(p: { route: RouteOf<'cardDetail'> }) {
               ? upReason
               : upgrade.armed && price * 2 > amber
                 ? t('ui.card.leaves', { n: formatInt(amber - price, locale) })
-                : t('ui.card.levelStep', { a: level, b: level + 1 })}
+                : upgrade.armed && mark
+                  ? t('ui.card.newMark', { n: mark.level, mark: t(mark.key) })
+                  : t('ui.card.levelStep', { a: level, b: level + 1 })}
           </small>
         </Button>
       </span>

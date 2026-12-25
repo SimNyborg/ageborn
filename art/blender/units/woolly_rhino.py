@@ -307,6 +307,7 @@ def build(rig):
     _shag(rig)
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _shag(rig):
@@ -330,6 +331,14 @@ def _shag(rig):
         W1.fur_lock(g if i % 2 else g2, (x, -11.6, z), 9.0, 12 - 5 * i, r=2.7)
     rig.part("ruff", g, SHAG, finish="hair", outline=0.6)
     rig.part("ruff", g2, SHAG_LT, finish="hair", outline=0.6)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5 and 3.1): Stripes on the team blanket, the crescent on the shoulder hump (the horns own the brow), a tassel from the
+    crescent."""
+    rig.mark_spot_at("token", "trunk", -19.0, 49.5, 11.0, 4, "stripes", team=True)
+    rig.mark_spot_at("crest", "mane", 15.0, 83.5, 18.0, 7, "crescent", surface=False)
+    rig.mark_spot_at("motion", "mane", 8.0, 82.0, 22.0, 10, "tassel", surface=False)
 
 
 def _damage_spots(rig):

@@ -21,6 +21,9 @@
  * The online states (P8-P14) live in `online.tsx` and show only in the dev mock until they work.
  * A mode change cross-fades the plate's body (MR-120).
  */
+import type { DailyDifficulty } from '../../router';
+import { boardCounts, chanceLine, generalName } from '../board/model';
+import type { BoardUi } from '../board/types';
 import { formatNameKey, modifierNameKey } from '@/content/keys';
 import type { Difficulty } from '@/content/types';
 import type { FormatId } from '@/contracts';
@@ -29,8 +32,8 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { GeneralPortrait } from '../../components/Avatar';
 import { Button, IconButton } from '../../components/Button';
 import { AiBadge } from '../../components/Chips';
-import { Segmented } from '../../components/Controls';
-import { formatInt, tierNumeral, withoutAiPrefix } from '../../components/format';
+import { Segmented, Toggle } from '../../components/Controls';
+import { formatInt, tierLabel, withoutAiPrefix } from '../../components/format';
 import { CalendarIcon, ChevronIcon, InfoIcon, LastBaseIcon, LockIcon, TrophyIcon } from '../../components/icons';
 import { rovingNextIndex } from '../../components/keys';
 import { Modal } from '../../components/Modal';
@@ -156,7 +159,7 @@ function TierPill(p: { tier: number; testid?: string }) {
   const { t } = useUi();
   return (
     <span class="hub-plate__tier" data-testid={p.testid}>
-      {t('ui.vs.tier', { tier: tierNumeral(p.tier) })}
+      {tierLabel(p.tier, t)}
     </span>
   );
 }
@@ -484,14 +487,73 @@ function DailyPlate(p: { aside?: boolean | undefined; deck?: ComponentChildren }
         />
       }
       line={
-        <span class="hub-plate__desc" data-testid="home-format-desc">
-          {done
-            ? t('ui.hub.dailyDone', { n: formatInt(ch.winAmber, locale) })
-            : t('ui.hub.dailyLine', { modifier: modifier ? t(modifierNameKey(modifier)) : '', format: t(formatNameKey(ch.format)) })}
-        </span>
+        services.board ? (
+          <BoardDailyLine board={services.board} difficulty={d} />
+        ) : (
+          <span class="hub-plate__desc" data-testid="home-format-desc">
+            {done
+              ? t('ui.hub.dailyDone', { n: formatInt(ch.winAmber, locale) })
+              : t('ui.hub.dailyLine', { modifier: modifier ? t(modifierNameKey(modifier)) : '', format: t(formatNameKey(ch.format)) })}
+          </span>
+        )
       }
-      foot={p.deck}
+      foot={services.board ? <BoardArmy board={services.board} /> : p.deck}
     />
+  );
+}
+
+/**
+ * Queue item 41, with the leaderboard on: whether this Daily counts (the switch, on by default) or why it is
+ * practice, in one line under the difficulty.
+ */
+function BoardDailyLine(p: { board: BoardUi; difficulty: DailyDifficulty }) {
+  const { t, locale, router } = useUi();
+  const st = p.board.state.value;
+  void p.board.runs.value;
+  const c = p.board.chance(p.difficulty);
+  const counts = boardCounts.value;
+  if (c.kind === 'counts')
+    return (
+      <div class="hub-board" data-testid="home-board-line">
+        <Toggle label={t('ui.board.runCounts')} checked={counts} onChange={(v) => (boardCounts.value = v)} testid="home-board-counts" />
+        <span class="hub-board__note">{chanceLine(c, counts, t, { locale })?.text}</span>
+      </div>
+    );
+  if (c.kind === 'practice' && (c.why === 'notJoined' || c.why === 'under13'))
+    return (
+      <div class="hub-board" data-testid="home-board-line">
+        <span class="hub-board__note is-calm">{t('ui.board.practiceNotJoined')}</span>
+        {c.why === 'notJoined' ? (
+          <button type="button" class="hub-board__link" data-testid="home-board-join" onClick={() => router.jump({ id: 'leaderboard', difficulty: p.difficulty }, 'progress')}>
+            {t('ui.board.join')}
+          </button>
+        ) : null}
+      </div>
+    );
+  const line = chanceLine(c, counts, t, { locale, ...(st.full ? { resetsAt: st.full.resetsAt } : {}) });
+  return (
+    <div class="hub-board" data-testid="home-board-line">
+      <span class="hub-board__note is-calm">{line?.text}</span>
+      {c.kind === 'done' ? (
+        <button type="button" class="hub-board__link" data-testid="home-board-open" onClick={() => router.jump({ id: 'leaderboard', difficulty: p.difficulty }, 'progress')}>
+          {t('ui.board.see')}
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+/** Today's army, which every Daily leads while the leaderboard is on (design 4.2). */
+function BoardArmy(p: { board: BoardUi }) {
+  const { t, content } = useUi();
+  const army = p.board.today().army;
+  if (!army) return null;
+  const name = generalName(content, army, t);
+  return (
+    <span class="hub-board__army" data-testid="home-board-army">
+      <GeneralPortrait generalId={army} size={28} label={name} />
+      {t('ui.board.army', { general: name })}
+    </span>
   );
 }
 

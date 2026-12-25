@@ -625,8 +625,31 @@
   }
 }
 
-/* Queue item 9 (behind the ranks switch): the rank badge sits on the frame's seat, inside the portrait's box, so the
-   name and the Player chip below keep their place. */
-.vs__bust .rank-av__badge {
-  transform: translate(-50%, 6%);
+/* Queue item 9 (behind the ranks switch): the rank seat follows the portrait when the queries above shrink it, and
+   its badge stays at 28% of the portrait's width (16 px at least), as design 6.3 sets it. */
+.vs__seat .rk-seat__badge,
+.vs__seat .rk-seat__badge .rk-badge__svg {
+  width: var(--rk-badge) !important;
+  height: var(--rk-badge) !important;
+}
+@container ui-root (max-height: 480px) {
+  .vs__seat {
+    width: 96px !important;
+    height: 96px !important;
+    --rk-badge: 27px !important;
+  }
+}
+@container ui-root (max-height: 339px) {
+  .vs__seat {
+    width: 68px !important;
+    height: 68px !important;
+    --rk-badge: 19px !important;
+  }
+}
+@container ui-root (max-height: 299px) {
+  .vs__seat {
+    width: 56px !important;
+    height: 56px !important;
+    --rk-badge: 16px !important;
+  }
 }

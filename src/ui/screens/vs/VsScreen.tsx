@@ -18,13 +18,14 @@ import { modifierDescKey, modifierNameKey } from '@/content/keys';
 import type { AgeId } from '@/contracts';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Avatar, GeneralPortrait } from '../../components/Avatar';
-import { RankedAvatar } from '../../components/RankBadge';
+import { RankSeat } from '../../components/ranks/RankBadge';
+import { badgeForRank } from '../../components/ranks/rankBadgeArt';
 import { onlineFrame, onlineRank, rankLabel, rankProgress, ranksOn } from '../model/ranks';
 import { BannerArt } from '../../components/avatar/ProfileArt';
 import { AiBadge, Pill } from '../../components/Chips';
 import { BackdropLook, LookFlags } from '../../components/cosmeticArt';
 import { formatDec, formatInt, tierNumeral } from '../../components/format';
-import { SignalIcon, TrophyIcon } from '../../components/icons';
+import { CrownIcon, SignalIcon, TrophyIcon } from '../../components/icons';
 import type { RouteOf } from '../../router';
 import { useUi } from '../context';
 import { hudTeamColors } from '../../hud/model';
@@ -120,7 +121,6 @@ export function VsScreen(p: { route: RouteOf<'vs'> }) {
   const myRank = ranked ? rankProgress(s, content).rank : null;
   const foeRank = ranked ? onlineRank(content, online) : null;
   const foeFrame = ranked ? onlineFrame(content, online) : 'none';
-  const rankTop = content.ranks.list.length;
   const started = useRef(false);
   const begin = () => {
     if (started.current) return;
@@ -227,9 +227,9 @@ export function VsScreen(p: { route: RouteOf<'vs'> }) {
           <span class="vs__bust">
             <BannerArt id={s.profile.banner} width={186} class="vs__banner" />
             {myRank ? (
-              <RankedAvatar size={150} rank={myRank} top={rankTop} label={rankLabel(t, content, myRank)} testid="vs-rank-me">
+              <RankSeat size={150} badge={badgeForRank(myRank.index)} label={rankLabel(t, content, myRank)} class="vs__seat" testid="vs-rank-me">
                 <Avatar spec={s.profile.avatar} size={150} crop="bust" mood={clash ? 'determined' : 'neutral'} ring={s.profile.frame} frameColor="var(--ui-team-me)" />
-              </RankedAvatar>
+              </RankSeat>
             ) : (
               <Avatar spec={s.profile.avatar} size={150} crop="bust" mood={clash ? 'determined' : 'neutral'} frameColor="var(--ui-team-me)" />
             )}
@@ -269,9 +269,9 @@ export function VsScreen(p: { route: RouteOf<'vs'> }) {
             <span class="vs__bust">
               <BannerArt id={online.banner} width={186} class="vs__banner" />
               {ranked ? (
-                <RankedAvatar size={150} rank={foeRank} top={rankTop} label={foeRank ? rankLabel(t, content, foeRank) : ''} testid="vs-rank-foe">
+                <RankSeat size={150} badge={foeRank ? badgeForRank(foeRank.index) : null} {...(foeRank ? { label: rankLabel(t, content, foeRank) } : {})} class="vs__seat" testid="vs-rank-foe">
                   <Avatar spec={online.avatar} size={150} crop="bust" mood={clash ? 'determined' : 'neutral'} ring={foeFrame} frameColor="var(--ui-team-foe)" label={name} />
-                </RankedAvatar>
+                </RankSeat>
               ) : (
                 <Avatar spec={online.avatar} size={150} crop="bust" mood={clash ? 'determined' : 'neutral'} frameColor="var(--ui-team-foe)" label={name} />
               )}
@@ -323,6 +323,11 @@ export function VsScreen(p: { route: RouteOf<'vs'> }) {
           {request.mode === 'tutorial' ? null : (
             <Pill tone="blue">{t(online ? 'ui.vs.mode.ranked' : request.mode === 'skirmish' && request.quick ? 'ui.vs.mode.quick' : MODE_KEYS[request.mode])}</Pill>
           )}
+          {request.mode === 'daily' && request.board ? (
+            <Pill tone="green" icon={<CrownIcon size={14} />} testid="vs-board">
+              {t('ui.board.chip')}
+            </Pill>
+          ) : null}
           {request.mode === 'warPath' && content.warPath.levels[request.level] ? (
             <Pill tone="gold" testid="vs-level">
               {t('ui.vs.level', { n: content.warPath.levels[request.level]!.index, name: t(levelNameKey(request.level)) })}
@@ -357,7 +362,8 @@ export function VsScreen(p: { route: RouteOf<'vs'> }) {
             </span>
           ))}
         </div>
-        {o.disclosures.length > 0 ? (
+        {/* Item 55 design-2: disclosures name a labelled AI's rule, so a found player shows none. */}
+        {!online && o.disclosures.length > 0 ? (
           <ul class="vs__disclosures" data-testid="vs-disclosures">
             {o.disclosures.map((d) => (
               <li key={d}>{t(d)}</li>

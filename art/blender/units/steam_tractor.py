@@ -380,7 +380,11 @@ def _hit(k):
 # steam; 3 it drops back; 4 CONTACT: with the wheel gone the nose slams down on the axle with a hard squash; 5 it rocks
 # back; 6-7 the wreck settles nose-down in its steam cloud. The wheel bounces once and rolls away ahead (C7).
 DIE_NAME = "vehicle"
-D_R = [3, 8, 10, 4, -5, -1, -3.5, -3.5]       # the hull's pitch (+ nose up); the turns stay under the table's 30 degrees
+D_R = [3, 8, 10, 4, -5, -3.5, -6, -6]        # the hull's pitch (+ nose up); the turns stay under the table's 30 degrees
+# (push 5 review, nit 2) the springs' squash after the slam: the table's rebound (q +0.04, then -0.05) sprang the
+# chassis back to nearly its standing height and the wreck read as parked; without its wheel the nose stays down on
+# the axle: a small rebound, then it sinks back and holds
+D_Q = [None, None, None, None, None, -0.10, -0.13, -0.13]
 D_WHEEL = [None, (3, 5, -30), (8, 8, -80), (14, 4, -140), (20, 0, -200), (25, 1, -245), (29, 0, -280), (30, 0, -288)]
 
 
@@ -388,9 +392,9 @@ def _die(k):
     b = M.VEHICLE_V2[k]
     sc = max(0.7, min(2.0, HEIGHT_LU / 68.0))
     pose = merge(_roll(-[0, 2, 4, 5, 6, 6, 6, 6][k]),
-                 M.body_about((REAR_X, 0, 0), x=b["x"] * sc, z=b["z"] * HEIGHT_LU * 0.6, r=D_R[k], q=b["q"]), {
+                 M.body_about((REAR_X, 0, 0), x=b["x"] * sc, z=b["z"] * HEIGHT_LU * 0.6, r=D_R[k], q=b["q"] if D_Q[k] is None else D_Q[k]), {
         "burst": {"show": k >= 1, "s": [1, 0.6, 0.8, 0.9, 0.95, 1.0, 1.0, 1.0][k], "z": [0, 0, 4, 8, 12, 16, 20, 24][k]},
-        "blade": {"r": [0, -4, -8, -6, 24, 12, 19, 19][k]},          # the dozer blade knocks up as the nose lands
+        "blade": {"r": [0, -4, -8, -6, 24, 16, 34, 34][k]},          # the dozer blade knocks up as the nose lands
         "driver": {"z": [0, 3, 6, 4, 0, -2, -3, -3][k], "r": [0, 10, 20, 30, 40, 36, 40, 40][k]},
     })
     if k >= 1:

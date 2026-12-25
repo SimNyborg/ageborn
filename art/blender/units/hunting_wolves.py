@@ -254,6 +254,16 @@ def build(rig, cfg=None, height=None):
     LEGS, _ = build_wolf(rig, CFG, globals())
     if cfg is None and getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5 and 3.1): Stripes on the team vest, the
+    crescent strapped on the brow and standing up between the ears (review round 1: at 12 lu it read as a grey lump at
+    1x; at 16 lu its horns rise clear of the head into the sky), a tassel from the collar."""
+    rig.mark_spot_at("token", "chest", -6.0, 35.0, 7.5, 4, "stripes", team=True)
+    rig.mark_spot_at("crest", "head", 26.0, 49.0, 16.0, 7, "crescent", turn=-8, surface=False)
+    rig.mark_spot_at("motion", "neck", 14.0, 38.0, 18.0, 10, "tassel", surface=False)
 
 
 def _damage_spots(rig):

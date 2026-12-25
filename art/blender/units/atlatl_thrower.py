@@ -185,6 +185,16 @@ def build(rig):
     H.pin_head(rig, (0.36, 49.43))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5 and 3.1): Stripes on the team skirt's back
+    half (on the pelt his throwing arm covered them in half the idle and walk frames), the crescent at the front of the topknot (the feather sits behind it), the tassel
+    hanging from the quiver's mouth."""
+    rig.mark_spot_at("token", "skirt", -6.0, 21.0, 7.5, 4, "stripes", team=True)
+    rig.mark_spot("crest", "head", (3.0, 0.0, 68.0), 15.0, 7, "crescent", layer="behind", turn=-10)
+    rig.mark_spot_at("motion", "quiver", -13.0, 51.0, 18.0, 10, "tassel", team=True, surface=False)
 
 
 def _damage_spots(rig):

@@ -203,9 +203,12 @@ export class UnitDamage {
   private readonly wearyOpts = { moving: false, reduce: false };
   private stripSway = 0;
   private seed: number;
+  /** What the marks go right after (the base frame; the level marks' layer once a view has one, P3). */
+  private after: Container | null;
 
   constructor(private readonly o: UnitDamageOptions) {
     this.bundles = o.bundles ?? damageBundles;
+    this.after = o.after;
     this.team = o.team;
     this.seed = o.seed >>> 0;
     this.entry = this.usable(this.bundles.entry(o.slug));
@@ -226,6 +229,19 @@ export class UnitDamage {
   /** The bundle entry in use (tests, the gallery). */
   get data(): DamageUnitData | null {
     return this.entry;
+  }
+
+  /**
+   * P3: the marks go right after `c` from now on (the view's level marks layer, made after the base frame), so a wound
+   * covers a level token; the marks and strip already drawn move up after it.
+   */
+  setAfter(c: Container): void {
+    if (!this.after || c === this.after || c.parent !== this.o.body) return;
+    this.after = c;
+    const nodes = [...this.marks.map((m) => m.root), ...(this.strip ? [this.strip.root] : [])];
+    for (const n of nodes) this.o.body.removeChild(n);
+    let at = this.o.body.getChildIndex(c) + 1;
+    for (const n of nodes) this.o.body.addChildAt(n, Math.min(at++, this.o.body.children.length));
   }
 
   /** The per-unit seed (unit id ^ match seed): only before the first step, so marks never jump. */
@@ -353,7 +369,7 @@ export class UnitDamage {
     if (!node) {
       node = new PartNode(this.o.baker);
       this.marks.push(node);
-      const after = this.o.after;
+      const after = this.after;
       const at = after ? this.o.body.getChildIndex(after) + 1 + i : this.o.body.children.length;
       this.o.body.addChildAt(node.root, Math.min(at, this.o.body.children.length));
     }
@@ -408,7 +424,7 @@ export class UnitDamage {
     if (!this.strip) {
       this.strip = new PartNode(this.o.baker);
       this.strip.tint = mixRgb(this.team, STRIP_DUST, STRIP_DULL);
-      const after = this.o.after;
+      const after = this.after;
       const at = after ? this.o.body.getChildIndex(after) + 1 : this.o.body.children.length;
       this.o.body.addChildAt(this.strip.root, Math.min(at, this.o.body.children.length));
     }

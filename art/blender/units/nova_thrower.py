@@ -1,10 +1,11 @@
 """Nova Thrower: Cosmic Age common ranged, Thrower (CONTENT_PLAN 5.8). A lobbed nova orb, splash r30, ~68 lu.
 
-Look (A11, Cosmic palette): a light legion trooper in the void undersuit and violet armour, the legion dome
-helmet (team brow band and crest, a dark visor with light violet eyes that act), a team chest plate with the
-pale star, team shoulder pads and team greaves. A star-white bandolier across the chest carries three small
-nova orbs in cups, a violet canister on the back holds more. In the near hand he cups a nova orb: a violet
-glow ball with a white-hot core and a ring of tiny sparks.
+Look (A11, Cosmic palette): a light legion trooper in the void undersuit and violet armour, the legion dome helmet
+with its visor slid up onto the brow and his face open under it (a grenadier judges a lob by eye; item 55 audit 2,
+art-7: the four legion troopers wore one closed dome), a team chest plate with the pale star, team shoulder pads and
+team greaves, a star-white orb pouch at the near hip. A star-white bandolier across the chest carries three small
+nova orbs in cups, a violet canister on the back holds more. In the near hand he cups a nova orb: a violet glow ball
+with a white-hot core and a ring of tiny sparks.
 
 "A viewer expects a grenadier of the stars: he cups a glowing orb, the glow builds, and he lobs it in a high
 underhand arc; or he winds up and bowls it overhand."
@@ -74,10 +75,10 @@ RIG = None
 
 
 def build(rig):
-    rig.visor_rest = "arc"   # Track FACES: this card's resting visor glyph (kit_future)
     global RIG
     RIG = rig
-    CW.trooper(rig, helmet_kind="dome", team_shin=True, pack=False)
+    CW.trooper(rig, helmet_kind="open", team_shin=True, pack=False)
+    CW.orb_pouch(rig)
     # the bandolier across the chest with three cupped orbs, a canister on the back
     g = Geo()
     for i in range(7):
@@ -272,4 +273,5 @@ def clips():
         M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
         _die_clip(),
     ]
-    return M.check_variants(M.check_contract_v2(cl, attack_ms=900, attack_impact_at=0.6))
+    # the open face plays the visor glyphs as the face kit's expressions
+    return M.check_variants(M.check_contract_v2(CW.faced_clips(cl), attack_ms=900, attack_impact_at=0.6))

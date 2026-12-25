@@ -12,10 +12,11 @@
  * - Smooth on phones: sections render lazily (`content-visibility`), chips scroll smoothly, and the
  *   jump honours Reduce motion.
  */
+import { cardWarPathPlace } from '@/content/warPathChapters';
 import { ageNameKey, rarityNameKey } from '@/content/keys';
 import type { AgeId, Rarity } from '@/contracts';
 import { UNIT_CLASSES, type CardClass } from '@/core/cardClass';
-import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Button } from '../../components/Button';
 import { CardTile } from '../../components/CardTile';
 import { CLASS_NAME_KEY, ClassIcon } from '../../components/ClassIcon';
@@ -31,17 +32,26 @@ import { capsuleArenaFor } from '../model/armyAge';
 import { cardTile } from '../model/cards';
 import { activeDexFilters, DEX_FILTER, dexOf, type DexFilter, type DexOwn } from '../model/dex';
 import { powerSourceText } from '../model/powerText';
+import { browserEnv, sectionTop, startJump } from './albumJump';
 import { filterByKeyword, keywordChips, type KeywordPick } from './keywordFilter';
 
 const RARITIES: readonly Rarity[] = ['common', 'rare', 'epic', 'legendary'];
 const CLASSES: readonly CardClass[] = [...UNIT_CLASSES, 'turret', 'power'];
+
+/** Each age section keeps its laid-out height as the fallback size for when it is lazy again: an engine that does
+ *  not remember the size measured during the pass then falls back to the real one, not 420 px (fix-album FIX 1). */
+function keepSizes(box: HTMLElement): void {
+  for (const sec of Array.from(box.querySelectorAll<HTMLElement>('[data-dex-age]'))) {
+    sec.style.setProperty('contain-intrinsic-size', `auto ${sec.offsetHeight}px`);
+  }
+}
 
 /** Where a missing card comes from, in full (the album has room for it). */
 function useSourceLine() {
   const { save, content, t } = useUi();
   return (id: string): string => {
     const p = content.powers[id];
-    if (p) return powerSourceText(p, t);
+    if (p) return powerSourceText(p, t, cardWarPathPlace(content, p));
     const age = content.units[id]?.age ?? content.turrets[id]?.age;
     const arena = age ? capsuleArenaFor(save.value, content, age) : null;
     return arena === null ? t('ui.dex.src.capsule') : t('ui.dex.src.capsuleArena', { n: arena });
@@ -120,26 +130,72 @@ export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined }
     strip.scrollTo({ left: Math.max(0, x - (strip.clientWidth - on.offsetWidth) / 2), behavior: reducedMotion(strip) ? 'auto' : 'smooth' });
   }, [inView]);
 
+  // A jump measures first: the sections render lazily (`content-visibility`), and one never drawn counts as its
+  // 420 px placeholder, so a jump right after opening landed sections early (taller sections above the target grew
+  // as they rendered in). `is-measuring` lays every section out for real, and the jump (albumJump) waits a frame
+  // for it, reads the target from the laid-out section, scrolls the album's own scroller, and holds the pass until
+  // the scroll settles, so no layout change can cut a smooth scroll short (WebKit stopped 900 px early). When the
+  // pass goes, each section keeps its measured height as its fallback size, so the sections go lazy at their real
+  // sizes even in an engine that does not remember them (`contain-intrinsic-size: auto`), and the jump follows the
+  // target for a few frames and corrects the landing whenever it is off. Once measured, the sizes stay known, so
+  // only the first jump measures, and again after a filter, a new card or a new width changes the sections
+  // (review N2, fix-album FIX 1).
+  const measuredFor = useRef<string | null>(null);
+  const cancelJump = useRef<(() => void) | null>(null);
+  const shownKey = `${JSON.stringify(f)}|${kw}|${dex.owned}`;
+  useEffect(
+    () => () => {
+      cancelJump.current?.();
+      cancelJump.current = null;
+    },
+    [],
+  );
+
   function jump(age: AgeId, instant = false) {
-    const sec = root.current?.querySelector?.(`[data-dex-age="${age}"]`) as HTMLElement | null;
-    if (!sec || typeof sec.scrollIntoView !== 'function') return;
-    sec.scrollIntoView({ block: 'start', behavior: instant || reducedMotion(sec) ? 'auto' : 'smooth' });
+    const box = root.current;
+    const sec = box?.querySelector?.(`[data-dex-age="${age}"]`) as HTMLElement | null;
+    const scroller = box?.closest?.('.ui-screen__body') as HTMLElement | null;
+    if (!box || !sec) return;
     setInView(age);
+    cancelJump.current?.();
+    cancelJump.current = null;
+    const smooth = !instant && !reducedMotion(sec);
+    if (!scroller || typeof scroller.scrollTo !== 'function' || typeof requestAnimationFrame !== 'function') {
+      if (typeof sec.scrollIntoView === 'function') sec.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'auto' });
+      return;
+    }
+    const key = `${shownKey}|${box.clientWidth}`;
+    const measure = measuredFor.current !== key;
+    if (measure) {
+      measuredFor.current = key;
+      box.classList.add('is-measuring');
+    }
+    const stop = startJump({
+      scroller,
+      target: () => sectionTop(scroller, sec),
+      smooth,
+      wait: measure,
+      hasScrollEnd: 'onscrollend' in scroller,
+      env: browserEnv,
+      release: () => {
+        if (measure) keepSizes(box);
+        box.classList.remove('is-measuring');
+      },
+      // dragging the chip strip sideways is not a hand on the album's scroll
+      ignoreHand: (e) => e.target instanceof Element && e.target.closest('.dex-bar') !== null,
+      onEnd: () => {
+        if (cancelJump.current === stop) cancelJump.current = null;
+      },
+    });
+    cancelJump.current = stop;
   }
 
-  // Opened for an age (from Army): start at that age's section. The ages above it render lazily
-  // (`content-visibility`), so the jump repeats for a few frames while their real heights arrive.
+  // Opened for an age (from Army): start at that age's section, instantly (the jump measures the lazy sections
+  // above it and corrects once their real heights are in).
   useLayoutEffect(() => {
     const age = p.age;
-    if (!age || age === content.order.ages[0] || typeof requestAnimationFrame !== 'function') return;
-    let n = 0;
-    let raf = 0;
-    const go = () => {
-      jump(age, true);
-      if (++n < 4) raf = requestAnimationFrame(go);
-    };
-    go();
-    return () => cancelAnimationFrame(raf);
+    if (!age || age === content.order.ages[0]) return;
+    jump(age, true);
   }, []);
 
   const shownAges = dex.ages.filter((a) => a.entries.length > 0);

@@ -4,7 +4,7 @@
  */
 import type { StanceMode } from './commands';
 import type { FortKind, PowerFamily, PowerReach, PowerSlot, ResearchTrack } from './content';
-import type { CardId, Foil } from './ids';
+import type { AgeId, CardId, Foil } from './ids';
 import type { SideState, SimState, TurretState } from './sim';
 
 /** Card tray states (DESIGN A2.7: "ARMY FULL", "LEGENDARY IN FIELD"). */
@@ -23,6 +23,21 @@ export interface HudCard {
    * fields Heavies shows a "Beats Heavy" chip. Absent in older models.
    */
   beatsHeavy?: boolean;
+  /** War Council III (queue item 12 prototype): ranks owned in the card's class line, 0-3; absent on live content. */
+  councilRank?: number;
+}
+
+/**
+ * A turret's path on my mount (queue item 12 prototype, behind `upgradePaths`): absent on live content. Prices are
+ * whole gold after the underdog discount, as the sim takes them.
+ */
+export interface HudTurretPath {
+  rank: number;
+  /** Rank III's branch: 0 Heavy Shot, 1 Tar Shot, -1 none. */
+  branch: number;
+  refitting: boolean;
+  /** The next rank, or null at rank III. `open`: the window has opened it at the side's age. */
+  next: { rank: number; price: number; open: boolean; opensAt: AgeId | null } | null;
 }
 
 /**
@@ -180,11 +195,15 @@ export interface HudModel {
   me: {
     gold: number;
     goldPerSec: number;
+    /** The part of `goldPerSec` a standing Mint pays (queue item 42; absent or 0 without one): the rate glows gold. */
+    mintGoldPerSec?: number;
     /**
      * Price of the next Economy income research (Granary, then Market), or null when none can start now.
      * Until the War Council sheet ships (A18.5.7), the gold counter's tap buys it.
      */
     nextTreasuryCost: number | null;
+    /** The training queue's length with the side's research (Guildhall, queue item 12 prototype); absent: the content's. */
+    queueMax?: number;
     /** The Economy income research the gold-counter tap starts (A18.5.4), or null/absent when none can start. */
     nextIncome?: { track: ResearchTrack; rank: 1 | 2 | 3; pick: 0 | 1 } | null;
     baseHpBp: number;
@@ -242,7 +261,7 @@ export interface HudModel {
     /** They field Heavies (A9.2 counter hint: 2+ Heavies on the lane or 40%+ of their value there). */
     heavyThreat?: boolean;
   };
-  mounts: { index: number; owned: boolean; card: CardId | null; outdated: boolean; state: TurretState['state'] | 'empty' }[];
+  mounts: { index: number; owned: boolean; card: CardId | null; outdated: boolean; state: TurretState['state'] | 'empty'; path?: HudTurretPath }[];
   /** My Fort slot (A16.14.7); absent in older models and while the slot is off (F2 turns it on). */
   fort?: HudFort | null;
   /** Forts and traps of both sides on the lane (A16.14.7); absent in older models. */

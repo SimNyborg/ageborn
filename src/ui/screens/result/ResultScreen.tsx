@@ -6,6 +6,8 @@
  * primary bottom-right, in the same spot as Home's Play, chosen by {@link resultActions}: Continue,
  * Try again, Next battle, Open capsule or Home; the next battle is always at most one tap away.
  */
+import { ordinal } from '../board/model';
+import type { BoardUi } from '../board/types';
 import './result.css';
 import { ResultCrest, ResultHero } from './ResultCrest';
 import { ageNameKey, arenaNameKey, questNameKey, titleNameKey } from '@/content/keys';
@@ -20,6 +22,7 @@ import { ActionBar, type ActionBarProps } from '../../components/Layout';
 import { CardTile } from '../../components/CardTile';
 import { AiBadge } from '../../components/Chips';
 import { formatClock, formatInt, formatSigned, withoutAiPrefix } from '../../components/format';
+import { StakesCause, stakesCauseKind } from './StakesCause';
 import {
   AmberIcon,
   CapsuleIcon,
@@ -64,9 +67,10 @@ import {
 } from '../model/result';
 import { useMatchStarter } from '../shared/MatchStarter';
 import { Avatar, generalLook, resolveLook } from '../../components/Avatar';
-import { RankBadge } from '../../components/RankBadge';
+import { FrameSwap, RankBadge } from '../../components/ranks/RankBadge';
+import { badgeForRank } from '../../components/ranks/rankBadgeArt';
 import { FRAME_COLORS } from '../../components/avatar/ProfileArt';
-import { opensArmy, rankById, rankLabel, rankProgress, ranksOn } from '../model/ranks';
+import { FRAME_ON_DELAY_MS, opensArmy, RANK_SOUNDS, rankById, rankLabel, rankProgress, ranksOn } from '../model/ranks';
 import { hudTeamColors } from '../../hud/model';
 import { MomentSlot } from './victory/MomentSlot';
 import { lastMove, momentFlags, momentPreview, moveById, pickMove, type VictoryMoveDef } from './victory/moves';
@@ -474,14 +478,29 @@ function FeatStage(p: { featId: string }) {
 function RankStage(p: { step: Extract<RewardStep, { kind: 'rank' }>; animate: boolean }) {
   const { t, content, locale, save, services } = useUi();
   const r = rankById(content, p.step.rank);
-  if (!r) return null;
   const s = save.value;
   const frame = p.step.frame ? content.cosmetics.frames.find((f) => f.id === p.step.frame) : undefined;
   const worn = frame !== undefined && s.profile.frame === frame.id;
+  // The call-up (design 6.10): the old frame drops away and the new one slams on. It plays when the promotion put the
+  // frame on (from the army before's service frame) and when the player taps Wear it (from what they wore).
+  const [wornAt, setWornAt] = useState<string | null>(() => (r && worn && p.animate ? previousServiceFrame(content, r.index) : null));
+  const kit = useKit();
+  const top = r !== undefined && r.index === content.ranks.list.length;
+  // The stamp's sound plays with the stamp (design 6.10); its impact is timed inside the sound.
+  useEffect(() => {
+    if (r && p.animate) kit.sound?.(top ? RANK_SOUNDS.top : RANK_SOUNDS.up);
+  }, []);
+  // The frame's slam sounds when the new frame lands (at once under Reduce motion, where it fades in).
+  useEffect(() => {
+    if (wornAt === null) return undefined;
+    const id = setTimeout(() => kit.sound?.(RANK_SOUNDS.frameOn), kit.reduceMotion ? 0 : FRAME_ON_DELAY_MS);
+    return () => clearTimeout(id);
+  }, [wornAt]);
+  if (!r) return null;
   return (
     <RewardRow
       testid={`reward-rank-${r.id}`}
-      icon={<RankBadge rank={r} top={content.ranks.list.length} size={46} label={rankLabel(t, content, r)} stamp={p.animate} />}
+      icon={<RankBadge {...badgeForRank(r.index)} size={46} label={rankLabel(t, content, r)} {...(p.animate ? { stamp: top ? 'grand' : 'rank' } : {})} />}
       label={t('ui.rank.promoted')}
       value={
         p.step.dust > 0 ? (
@@ -496,7 +515,13 @@ function RankStage(p: { step: Extract<RewardStep, { kind: 'rank' }>; animate: bo
       {opensArmy(content, r) ? <span class="result-rank__call">{t('ui.rank.calledUp', { army: t(content.ranks.armyKeys[r.army]) })}</span> : <span class="result-rank__line">{t(r.lineKey)}</span>}
       {frame ? (
         <span class="result-rank__frame" data-testid="reward-rank-frame">
-          <Avatar spec={s.profile.avatar} size={40} crop="head" ring={frame.id} frameColor={FRAME_COLORS[frame.id] ?? FRAME_COLORS.none!} label={t(frame.nameKey)} />
+          {wornAt !== null ? (
+            <FrameSwap from={wornAt} to={frame.id} size={40} testid="reward-rank-swap">
+              <Avatar spec={s.profile.avatar} size={40} crop="head" frameColor={FRAME_COLORS[frame.id] ?? FRAME_COLORS.none!} label={t(frame.nameKey)} />
+            </FrameSwap>
+          ) : (
+            <Avatar spec={s.profile.avatar} size={40} crop="head" ring={frame.id} frameColor={FRAME_COLORS[frame.id] ?? FRAME_COLORS.none!} label={t(frame.nameKey)} />
+          )}
           <span class="result-rank__frame-text">
             <small>{t('ui.rank.newFrame')}</small>
             <b>{t(frame.nameKey)}</b>
@@ -512,6 +537,7 @@ function RankStage(p: { step: Extract<RewardStep, { kind: 'rank' }>; animate: bo
               testid="reward-rank-wear"
               onClick={(e: Event) => {
                 e.stopPropagation();
+                setWornAt(s.profile.frame);
                 services.setProfile({ frame: frame.id });
               }}
             >
@@ -522,6 +548,13 @@ function RankStage(p: { step: Extract<RewardStep, { kind: 'rank' }>; animate: bo
       ) : null}
     </RewardRow>
   );
+}
+
+/** The service frame of the last rank before `index` that has one ('none' for the first army). */
+function previousServiceFrame(content: Content, index: number): string {
+  let id = 'none';
+  for (const r of content.ranks.list) if (r.index < index && r.frame) id = r.frame;
+  return id;
 }
 
 function Stage(p: { stage: ResultStage; animate: boolean }) {
@@ -627,11 +660,14 @@ function SummaryChip(p: { r: RewardStep }) {
  * collapsed "Also earned" row nobody saw it). The Anti-heavy tip names a card and an age and offers
  * that age's Army tab, where the card can be added; the wave tip has no variables and no button.
  */
-function ResultTip(p: { tipKey: string; tipCard?: string; tipAge?: string }) {
+function ResultTip(p: { tipKey: string; tipCard?: string; tipAge?: string; tipAtMs?: number }) {
   const { t, content, router } = useUi();
   const cardKey = p.tipCard ? content.units[p.tipCard]?.nameKey : undefined;
   const age = p.tipAge as AgeId | undefined;
-  const tipVars = { card: cardKey ? t(cardKey) : '', age: age ? t(ageNameKey(age)) : '' };
+  const tipVars = { card: cardKey ? t(cardKey) : '', age: age ? t(ageNameKey(age)) : '', time: p.tipAtMs !== undefined ? formatClock(p.tipAtMs) : '' };
+  // queue item 58 change 2: the defeat's real cause takes the tip's place, with its own look
+  const cause = stakesCauseKind(p.tipKey);
+  if (cause) return <StakesCause kind={cause} text={t(p.tipKey, tipVars)} />;
   return (
     <div class="result-tip" data-testid="result-tip" onClick={(e) => e.stopPropagation()}>
       <span class="result-tip__icon" aria-hidden="true">
@@ -966,7 +1002,7 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
 
   // Queue item 9 (behind the ranks switch): the portrait's rank badge, after this match's count.
   const heroRankDef = ranksOn(content) ? rankProgress(save.value, content).rank : null;
-  const heroRank = heroRankDef ? { rank: heroRankDef, top: content.ranks.list.length, label: rankLabel(t, content, heroRankDef) } : null;
+  const heroRank = heroRankDef ? { index: heroRankDef.index, label: rankLabel(t, content, heroRankDef) } : null;
 
   // Leaving for the next step: draw nothing for the frame before the effect runs.
   if (after) return <section class="ui-screen result" data-screen="result" aria-hidden="true" />;
@@ -1014,6 +1050,7 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
               {lastReason}
             </span>
           ) : null}
+          {info.board && services.board ? <BoardResultLine board={services.board} attempt={info.board.attempt} /> : null}
         </>
       }
       recap={
@@ -1051,7 +1088,7 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
           onClick={skipOne}
           ref={rewardsRef}
         >
-          {info.tipKey ? <ResultTip tipKey={info.tipKey} tipCard={info.tipCard} tipAge={info.tipAge} /> : null}
+          {info.tipKey ? <ResultTip tipKey={info.tipKey} tipCard={info.tipCard} tipAge={info.tipAge} tipAtMs={info.tipAtMs} /> : null}
           <h2 class="result__h" id="result-rewards-title">
             {t('ui.result.rewards')}
           </h2>
@@ -1087,6 +1124,42 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
     >
       {starter.dialog}
     </ResultLayout>
+  );
+}
+
+/**
+ * A leaderboard run's verdict inside step 1 (queue item 41, design 6.2): "Checking your run" until the server has
+ * replayed it, then the place (which opens the board at your row) or "Not listed". No staged step of its own.
+ */
+function BoardResultLine(p: { board: BoardUi; attempt: string }) {
+  const { t, locale, router } = useUi();
+  const run = p.board.runs.value.find((r) => r.attempt === p.attempt);
+  if (!run) return null;
+  const diff = t(`ui.mode.daily.${run.difficulty}`);
+  if (run.status === 'listed' && run.place)
+    return (
+      <button type="button" class="result__board is-listed" data-testid="result-board" onClick={() => router.go({ id: 'leaderboard', difficulty: run.difficulty })}>
+        <CrownIcon size={16} />
+        {t('ui.board.placed', { place: ordinal(run.place, t, locale), difficulty: diff })}
+      </button>
+    );
+  if (run.status === 'held' || run.status === 'unchecked')
+    return (
+      <span class="result__board" data-testid="result-board">
+        {t('ui.board.held')}
+      </span>
+    );
+  if (run.status === 'practice')
+    return (
+      <span class="result__board" data-testid="result-board">
+        {t('ui.board.practiceResult')}
+      </span>
+    );
+  return (
+    <span class="result__board is-checking" data-testid="result-board" role="status">
+      <span class="result__boardSpin" aria-hidden="true" />
+      {t('ui.board.checking')}
+    </span>
   );
 }
 

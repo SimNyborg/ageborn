@@ -11,10 +11,11 @@
  * there), on Escape, and when the match ends. It never blocks the canvas.
  */
 import type { CardId } from '@/contracts';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { HudCtx } from './context';
 import { CoinIcon } from './icons';
 import { buildIntent, mountMenu, moderniseIntent, sellIntent, type TurretOption } from './model';
+import { TurretPath } from './TurretPath';
 import { usePortrait } from './usePortrait';
 
 export interface MountPopoverState {
@@ -67,6 +68,22 @@ export function MountPopover(p: { c: HudCtx; at: MountPopoverState; onClose: () 
     };
   }, [p.onClose]);
 
+  // A taller popover (the turret path, queue item 12 prototype) stays inside the HUD: nudged up or down by what
+  // would overflow, never past the top.
+  useLayoutEffect(() => {
+    const el = box.current;
+    const host = el?.offsetParent;
+    if (!el || !(host instanceof HTMLElement)) return;
+    el.style.marginTop = '0px';
+    const r = el.getBoundingClientRect();
+    const h = host.getBoundingClientRect();
+    const pad = 6;
+    let dy = 0;
+    if (r.bottom > h.bottom - pad) dy = h.bottom - pad - r.bottom;
+    if (r.top + dy < h.top + pad) dy = h.top + pad - r.top;
+    el.style.marginTop = `${dy}px`;
+  });
+
   const menu = mountMenu(m, c.config, c.side, at.mount);
   const done = (): void => p.onClose();
   // The mount sits on the player's base at the screen edge; open the popover toward the lane.
@@ -109,6 +126,7 @@ export function MountPopover(p: { c: HudCtx; at: MountPopoverState; onClose: () 
     body = (
       <>
         <div class="hud-pop-title">{turretName(c, menu.card)}</div>
+        <TurretPath c={c} mount={at.mount} onDone={done} />
         {menu.outdated && menu.modernise.length > 0 ? <div class="hud-pop-sub">{t('hud.mount.modernise')}</div> : null}
         {menu.modernise.map((o) => (
           <Option

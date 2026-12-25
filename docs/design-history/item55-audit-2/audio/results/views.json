@@ -1,0 +1,284 @@
+{
+ "hit_family": {
+  "hit_blunt": {
+   "hit_blunt": 1.0,
+   "hit_slash": 0.958,
+   "hit_pierce": 0.967,
+   "hit_bullet": 0.949,
+   "hit_laser": 0.932,
+   "hit_heavy": 0.963,
+   "hit_effective": 0.866
+  },
+  "hit_slash": {
+   "hit_blunt": 0.958,
+   "hit_slash": 1.0,
+   "hit_pierce": 0.88,
+   "hit_bullet": 0.903,
+   "hit_laser": 0.868,
+   "hit_heavy": 0.975,
+   "hit_effective": 0.813
+  },
+  "hit_pierce": {
+   "hit_blunt": 0.967,
+   "hit_slash": 0.88,
+   "hit_pierce": 1.0,
+   "hit_bullet": 0.983,
+   "hit_laser": 0.982,
+   "hit_heavy": 0.935,
+   "hit_effective": 0.838
+  },
+  "hit_bullet": {
+   "hit_blunt": 0.949,
+   "hit_slash": 0.903,
+   "hit_pierce": 0.983,
+   "hit_bullet": 1.0,
+   "hit_laser": 0.99,
+   "hit_heavy": 0.964,
+   "hit_effective": 0.803
+  },
+  "hit_laser": {
+   "hit_blunt": 0.932,
+   "hit_slash": 0.868,
+   "hit_pierce": 0.982,
+   "hit_bullet": 0.99,
+   "hit_laser": 1.0,
+   "hit_heavy": 0.932,
+   "hit_effective": 0.851
+  },
+  "hit_heavy": {
+   "hit_blunt": 0.963,
+   "hit_slash": 0.975,
+   "hit_pierce": 0.935,
+   "hit_bullet": 0.964,
+   "hit_laser": 0.932,
+   "hit_heavy": 1.0,
+   "hit_effective": 0.802
+  },
+  "hit_effective": {
+   "hit_blunt": 0.866,
+   "hit_slash": 0.813,
+   "hit_pierce": 0.838,
+   "hit_bullet": 0.803,
+   "hit_laser": 0.851,
+   "hit_heavy": 0.802,
+   "hit_effective": 1.0
+  }
+ },
+ "hit_centroids": {
+  "hit_blunt": 336,
+  "hit_slash": 951,
+  "hit_pierce": 348,
+  "hit_bullet": 597,
+  "hit_laser": 523,
+  "hit_heavy": 817,
+  "hit_effective": 901
+ },
+ "age_profiles": {
+  "stone": {
+   "attack_ids": 17,
+   "centroid_median": 768,
+   "bands_mean": {
+    "sub<120": 0.15,
+    "low120-500": 0.302,
+    "mid500-2k": 0.424,
+    "pres2-6k": 0.111,
+    "air>6k": 0.013
+   },
+   "dur_median": 0.4
+  },
+  "bronze": {
+   "attack_ids": 18,
+   "centroid_median": 849,
+   "bands_mean": {
+    "sub<120": 0.217,
+    "low120-500": 0.208,
+    "mid500-2k": 0.485,
+    "pres2-6k": 0.08,
+    "air>6k": 0.011
+   },
+   "dur_median": 0.446
+  },
+  "medieval": {
+   "attack_ids": 20,
+   "centroid_median": 1353,
+   "bands_mean": {
+    "sub<120": 0.115,
+    "low120-500": 0.211,
+    "mid500-2k": 0.446,
+    "pres2-6k": 0.192,
+    "air>6k": 0.036
+   },
+   "dur_median": 0.436
+  },
+  "gunpowder": {
+   "attack_ids": 19,
+   "centroid_median": 489,
+   "bands_mean": {
+    "sub<120": 0.174,
+    "low120-500": 0.335,
+    "mid500-2k": 0.415,
+    "pres2-6k": 0.066,
+    "air>6k": 0.009
+   },
+   "dur_median": 0.7
+  },
+  "industrial": {
+   "attack_ids": 22,
+   "centroid_median": 805,
+   "bands_mean": {
+    "sub<120": 0.126,
+    "low120-500": 0.358,
+    "mid500-2k": 0.351,
+    "pres2-6k": 0.123,
+    "air>6k": 0.041
+   },
+   "dur_median": 0.455
+  },
+  "modern": {
+   "attack_ids": 20,
+   "centroid_median": 583,
+   "bands_mean": {
+    "sub<120": 0.336,
+    "low120-500": 0.336,
+    "mid500-2k": 0.267,
+    "pres2-6k": 0.056,
+    "air>6k": 0.005
+   },
+   "dur_median": 0.496
+  },
+  "future": {
+   "attack_ids": 28,
+   "centroid_median": 644,
+   "bands_mean": {
+    "sub<120": 0.164,
+    "low120-500": 0.287,
+    "mid500-2k": 0.475,
+    "pres2-6k": 0.064,
+    "air>6k": 0.01
+   },
+   "dur_median": 0.335
+  },
+  "cosmic": {
+   "attack_ids": 22,
+   "centroid_median": 772,
+   "bands_mean": {
+    "sub<120": 0.133,
+    "low120-500": 0.275,
+    "mid500-2k": 0.426,
+    "pres2-6k": 0.128,
+    "air>6k": 0.037
+   },
+   "dur_median": 0.389
+  }
+ },
+ "age_similarity": {
+  "stone": {
+   "stone": 1.0,
+   "bronze": 0.99,
+   "medieval": 0.986,
+   "gunpowder": 0.996,
+   "industrial": 0.992,
+   "modern": 0.966,
+   "future": 0.996,
+   "cosmic": 0.996
+  },
+  "bronze": {
+   "stone": 0.99,
+   "bronze": 1.0,
+   "medieval": 0.976,
+   "gunpowder": 0.99,
+   "industrial": 0.971,
+   "modern": 0.968,
+   "future": 0.994,
+   "cosmic": 0.985
+  },
+  "medieval": {
+   "stone": 0.986,
+   "bronze": 0.976,
+   "medieval": 1.0,
+   "gunpowder": 0.969,
+   "industrial": 0.983,
+   "modern": 0.925,
+   "future": 0.974,
+   "cosmic": 0.994
+  },
+  "gunpowder": {
+   "stone": 0.996,
+   "bronze": 0.99,
+   "medieval": 0.969,
+   "gunpowder": 1.0,
+   "industrial": 0.986,
+   "modern": 0.978,
+   "future": 0.998,
+   "cosmic": 0.987
+  },
+  "industrial": {
+   "stone": 0.992,
+   "bronze": 0.971,
+   "medieval": 0.983,
+   "gunpowder": 0.986,
+   "industrial": 1.0,
+   "modern": 0.957,
+   "future": 0.982,
+   "cosmic": 0.995
+  },
+  "modern": {
+   "stone": 0.966,
+   "bronze": 0.968,
+   "medieval": 0.925,
+   "gunpowder": 0.978,
+   "industrial": 0.957,
+   "modern": 1.0,
+   "future": 0.968,
+   "cosmic": 0.951
+  },
+  "future": {
+   "stone": 0.996,
+   "bronze": 0.994,
+   "medieval": 0.974,
+   "gunpowder": 0.998,
+   "industrial": 0.982,
+   "modern": 0.968,
+   "future": 1.0,
+   "cosmic": 0.989
+  },
+  "cosmic": {
+   "stone": 0.996,
+   "bronze": 0.985,
+   "medieval": 0.994,
+   "gunpowder": 0.987,
+   "industrial": 0.995,
+   "modern": 0.951,
+   "future": 0.989,
+   "cosmic": 1.0
+  }
+ },
+ "below_500hz_share": {
+  "hit_blunt": 0.86,
+  "base_hit": 0.931,
+  "swing_whoosh": 0.122,
+  "hit_pierce": 0.785,
+  "squire_jab": 0.006,
+  "hit_slash": 0.762,
+  "mat_armour": 0.0,
+  "spawn_pop": 0.072,
+  "dagger_stab": 0.85,
+  "hit_heavy": 0.749,
+  "kill_accent": 0.901,
+  "shield_bash": 0.764,
+  "die_bio": 0.514,
+  "flail_smash": 0.745,
+  "mat_wood": 0.805,
+  "kopis_hack": 0.329,
+  "torch_jab": 0.467,
+  "shot_sling": 0.059,
+  "heal_tick": 0.0,
+  "coin_gain": 0.0,
+  "shot_bow": 0.134,
+  "xp_tick": 0.0,
+  "hit_laser": 0.65,
+  "shot_musket": 0.741,
+  "shot_rifle": 0.527,
+  "shot_ion": 0.152
+ }
+}

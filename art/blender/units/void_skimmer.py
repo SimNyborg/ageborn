@@ -2,9 +2,10 @@
 ~68 lu.
 
 Look (A11, Cosmic palette): a lean legion scout in the void undersuit with violet armour, the legion dome helmet
-(team brow band, no crest, a dark visor with light violet eyes that act), a team chest plate with the pale star,
-team shoulder pads and a long team scarf that streams behind. He rides standing on a hover board: a flat violet
-deck with a team stripe and star-white nose and tail caps, two mint pads glowing under it. In the near hand a
+(team brow band, a dark visor with light violet eyes that act) with a swept tail fin off its back (team root, violet blade) and a lower
+crouch on the board (item 55 audit 2, art-7: the four legion troopers wore one dome), a team chest plate with the
+pale star, team shoulder pads and a long team scarf that streams behind. He rides standing on a hover board: a flat
+violet deck with a team stripe and star-white nose and tail caps, two mint pads glowing under it. In the near hand a
 short curved void knife (a violet glow blade with a white core).
 
 "A viewer expects a hoverboard raider: he carves in low and fast, flips the board under his feet for a kick,
@@ -121,6 +122,7 @@ def build(rig):
     rig.joint("odo", "root", (0, 0, 0))
     rig.track("_foot", "odo", (0, 0, 0))
     FW.cosmic_helmet(rig, "dome")
+    CW.fin_crest(rig)
     FW.cosmic_body(rig, bulk=0.96, pad_r=(7.6 * 0.96, 6.6, 6.2))
     _detail(rig)
     if getattr(rig, "skin", None) is None:
@@ -171,6 +173,16 @@ def cones(k=1.0, k2=None):
 
 
 STANCE = merge(STAND, arms((7.0, 24.0), 40.0), {"torso": {"r": -6.0}})
+# (art-7) the idle rides lower: the hips 5 lu down, both knees deeper and the feet still flat on the deck at the same
+# heel x (the near leg thigh 52 / shin -100 / foot 48, the far leg 14 / -92 / 78: each foot's drop under the hips 5 lu
+# shorter; thigh 8 lu, shin 7.5 lu), the chest further over the nose
+CROUCH = {"hips": {"z": -5.0}, "thigh_r": {"r": 34}, "shin_r": {"r": -70}, "foot_r": {"r": 36},
+          "thigh_l": {"r": 26}, "shin_l": {"r": -74}, "foot_l": {"r": 48}, "torso": {"r": -7.0}}
+
+
+def crouch(w):
+    """CROUCH at weight w (merge is additive): the hit rides it, the death lets it go as he sits down."""
+    return {j: {c: v * w for c, v in ch.items()} for j, ch in CROUCH.items()}
 
 
 def _idle(f):
@@ -179,7 +191,7 @@ def _idle(f):
     c = -M.IDLE_V3_KEYS[f][0]
     lag = -M.IDLE_V3_KEYS[(f - 1) % 6][0]
     wob = [0, 0, 0, 1.0, -0.8, 0.3][f]
-    pose = merge(STANCE, cones(1.0 + 0.15 * c, 1.0 - 0.15 * c), {
+    pose = merge(STANCE, CROUCH, cones(1.0 + 0.15 * c, 1.0 - 0.15 * c), {
         "board": {"z": 0.8 * c, "r": 2.5 * wob}, "hips": {"z": BOARD_Z - 0.5 + 0.8 * lag - 0.6},
         "torso": {"r": -6.0 + 1.2 * lag - 2.0 * wob}, "head": {"r": [0, 0, 0, 3, 1, 0][f]},
         "arm_l": {"r": 4 * lag + 14 * abs(wob)}})
@@ -286,7 +298,7 @@ def _hit(k):
     # item 57 C3 light (moves.HIT_V2 timing): the board bounces down on its pads, he is knocked back and ducks,
     # no stretch
     a = M.HIT_V2["light"]["amt"][k]
-    pose = merge(STANCE, cones(1.0 + 0.15 * max(a, 0)), {
+    pose = merge(STANCE, CROUCH, cones(1.0 + 0.15 * max(a, 0)), {
         "hips": {"x": -3.0 * max(a, 0), "z": BOARD_Z - 0.5 - 3.0 * max(a, 0)}, "board": {"z": -1.5 * max(a, 0)},
         "torso": {"r": 12 * a}, "head": {"r": 14 * a}, "sparks": {"show": k == 0},
         "body": squash(M.HIT_V2["light"]["q"][k])})
@@ -312,7 +324,7 @@ def _die(k):
     flail = [0.3, 1.0, 1.0, 0.8, 0.2, 0.4, 0.1, 0.0][k]
     sit = [0, 0, 0, 0.3, 1.0, 1.0, 1.0, 1.0][k]
     lie = [0, 0, 0, 0, 0, 0, 0.5, 1.0][k]
-    pose = merge(STANCE, {
+    pose = merge(STANCE, crouch(1.0 - sit), {
         "board": {"r": B_R[k], "z": B_Z[k], "x": B_X[k]}, "cone0": {"s": 0.6 if k == 0 else 0.01},
         "cone1": {"s": 0.6 if k == 0 else 0.01}, "sparks": {"show": k in (0, 2, 4)},
         "hips": {"x": B_X[k] + H_X[k], "z": BOARD_Z - 0.5 + H_Z[k], "r": H_R[k]},

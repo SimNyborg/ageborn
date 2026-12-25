@@ -175,6 +175,16 @@ def build(rig):
     H.pin_head(rig, (1.23, 52.0))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5 and 3.1): Stripes on the back of the team
+    pelt (its front sat under the horn-blowing arm), the crescent strapped on the wolf skull's brow, a tassel down the back of the
+    hood."""
+    rig.mark_spot_at("token", "torso", -7.5, 27.0, 7.5, 4, "stripes", team=True)
+    rig.mark_spot_at("crest", "head", 4.0, 64.5, 13.0, 7, "crescent", turn=-15, surface=False)
+    rig.mark_spot("motion", "head", (-11.0, 0.0, 60.0), 20.0, 10, "tassel", turn=-10)
 
 
 def _damage_spots(rig):
@@ -357,3 +367,12 @@ def clips():
         M.clip("die", [_die(k) for k in range(10)], M.DIE_MS, extra=M.die_meta(HEIGHT_LU)),
     ]
     return M.check_variants(M.check_contract(cl))
+
+
+# -- the card still (item 55 audit 2, art-2): render_portraits turns him to the camera, and the rig lint found the face
+# behind his weapon there: the staff comes down from across his face
+STILL_ARMS = {"arm_r": {"r": -25}, "fore_r": {"r": -10}}
+
+
+def still_pose(pose, head):
+    return merge(pose, STILL_ARMS)

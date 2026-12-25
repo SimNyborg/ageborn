@@ -9,6 +9,8 @@
  * - `?dev=1&game=1`: boots the game without the autopilot, with `window.__agebornDev`.
  * - `?dev=1&sig=1`: boots the game on signatures drop 1, with a save of its own (`sigSwitch.ts`); with a dev page
  *   hash (`?dev=1&sig=1#sandbox`) the dev page opens instead.
+ * - `?dev=1&merge=1` (with or without `sig=<drop>`): the same for item 15's Future and Cosmic merge.
+ * - `?dev=1&stakes=1`: shows the stakes (queue item 58 change 2, `stakesSwitch.ts`) while its switch is off.
  * - `?quick=short|standard|full`: the Quick Battle dev route (C3 Checkpoint A).
  * - `?svc=fake`, `?sim=fake`, `?art=placeholder` ...: service overrides (services.ts, B5).
  */
@@ -24,7 +26,10 @@ import { silenceable } from './live/silence';
 import { createNarration } from './narration';
 import { createPixiHost, releaseGpuOnPageHide } from './pixiHost';
 import { documentVisibility, type SessionView } from './session';
-import { previewStorage, signatureDropFromUrl } from './sigSwitch';
+import { mintFromUrl, mintStorage } from './mintSwitch';
+import { pagePaths, pathsFromUrl, pathsStorage } from './pathsSwitch';
+import { isPreview, previewFromUrl, previewStorage, type PreviewLike } from './sigSwitch';
+import { stakesOn } from './stakesSwitch';
 import { AppRoot } from './ui/AppRoot';
 import type { AppUi } from './ui/context';
 
@@ -43,8 +48,10 @@ function safeStorage(): KeyValueStore | null {
   }
 }
 
-function previewKv(s: KeyValueStore | null, drop: number): KeyValueStore | null {
-  return s ? previewStorage(s, drop) : null;
+function previewKv(s: KeyValueStore | null, drop: PreviewLike): KeyValueStore | null {
+  // a Mint preview (`?dev=1&mint=1`, `mintSwitch.ts`) keeps its own records too, outside a signatures preview's,
+  // and the upgrade paths preview (`?dev=1&paths=1`) keeps its records apart on top (`pathsSwitch.ts`)
+  return s ? pathsStorage(previewStorage(mintStorage(s, mintFromUrl(window.location.search)), drop), pagePaths()) : null;
 }
 
 function idle(task: () => void): void {
@@ -110,7 +117,12 @@ async function start(root: HTMLElement): Promise<void> {
   const arenas = (services.content as { arenas?: { list?: { id: string }[] } | null }).arenas;
   const arena = arenas?.list?.[booted.save?.arenaIndex ?? 0]?.id ?? 'tar_pits';
 
+  // Queue item 42: content that carries a Mint (only behind LIVE_MINT or the dev preview) warms the Mint's sound
+  // sheet, so the first payout plays the recording; the live game loads no Mint sheet.
+  const hasMint = Object.values(services.content.forts).some((f) => f.mint !== undefined);
+
   const createView = (sim: Sim, mySide: 0 | 1 = 0, o: { spectator?: boolean } = {}): SessionView => {
+    if (hasMint) (services.audio as { warmSheets?: (sheets: readonly string[]) => void }).warmSheets?.(['mint']);
     // a live match's catch-up runs silent (queue item 34)
     const sound = silenceable(services.audio);
     const view = new BattleView({
@@ -126,6 +138,7 @@ async function start(root: HTMLElement): Promise<void> {
       arena,
       mountLabel: (cost) => services.i18n.t('app.newSlot', { cost }),
       autoStart: autoVerdict.start,
+      stakes: stakesOn(window.location.search),
       onPresetChange: (preset, afterMs) => {
         autoVerdict.note(preset, afterMs);
         pixi.setResolution(view.resolution(dpr));
@@ -179,7 +192,7 @@ async function start(root: HTMLElement): Promise<void> {
     scheduler: pixi.scheduler,
     pixi: pixi.app,
     // a signatures preview (`?dev=1&sig=1`) keeps its capsule show records apart (`sigSwitch.ts`)
-    storage: previewKv(safeStorage(), signatureDropFromUrl(search)),
+    storage: previewKv(safeStorage(), previewFromUrl(search)),
     portrait: (card, foil, size, plate, skin) => {
       // The provider takes the optional `plate` flag (docs/requests/wp4-portrait-plate-contract.md) and, for the HUD's
       // training card, `skinStill`: a skin's rendered still where it has one, else the card's own portrait (queue item 46).
@@ -241,13 +254,16 @@ async function start(root: HTMLElement): Promise<void> {
        * governor's plan (`plan`: unit sheets planned HD and 1x, planned bytes, the budget; `sheetBudget.ts`),
        * the decoded bytes by kind (`kinds`: unit sheets HD and 1x, baked parts, world sheets, backdrops) and the
        * provider's portrait cache (`portraits`: its data URLs' bytes within its bound; `visuals/portraitCache.ts`).
+       * `audio`: the decoded audio the audio service holds once a tap has unlocked it (effect sheets, music, the ZzFX
+       * fallback; `audio/service.ts` `decodedStats`), outside `total`, which counts images only (MEM follow-up).
        */
       memory(o: { detail?: number } = {}): unknown {
         const sheets = (art as { atlas?: { sheetStats?: () => unknown } }).atlas?.sheetStats?.() ?? null;
         const fallbacks = (art as { fallbacks?: { units: number; last: string } }).fallbacks ?? null;
         const plan = (art as { sheetPlan?: () => unknown }).sheetPlan?.() ?? null;
         const portraits = (art as { portraitStats?: () => unknown }).portraitStats?.() ?? null;
-        return { ...textureMemory(pixi.app.renderer, { ...o, kinds: true }), sheets, fallbacks, plan, portraits };
+        const audio = (services.audio as { decodedStats?: () => unknown }).decodedStats?.() ?? null;
+        return { ...textureMemory(pixi.app.renderer, { ...o, kinds: true }), sheets, fallbacks, plan, portraits, audio };
       },
       /** Client (page) point of your turret mount `i` on the battle on screen, for e2e taps. */
       mountPoint(i: number): { x: number; y: number } | null {
@@ -260,6 +276,8 @@ async function start(root: HTMLElement): Promise<void> {
         return { x: box.left + p.x, y: box.top + p.y };
       },
     };
+    // The upgrade paths preview's own hooks (`?dev=1&paths=1`, queue item 12 prototype; dev builds only).
+    if (import.meta.env.DEV && pagePaths()) void import('./pathsPreview').then(async (m) => Object.assign((window as Window & { __agebornDev?: object }).__agebornDev ?? {}, { paths: await m.pathsDevHooks(() => { const r = controller.route.peek(); return r.id === 'battle' ? r.battle.session.sim : null; }) }));
   }
   await stylesReady();
   render(<AppRoot ui={ui} />, uiHost);
@@ -305,7 +323,7 @@ if (!root) throw new Error('#app element missing');
 const devGame =
   bootFlags(window.location.search).autopilot ||
   new URLSearchParams(window.location.search).get('game') === '1' ||
-  (signatureDropFromUrl(window.location.search) > 0 && window.location.hash.replace(/^#/, '') === '');
+  ((isPreview(previewFromUrl(window.location.search)) || mintFromUrl(window.location.search) || pathsFromUrl(window.location.search)) && window.location.hash.replace(/^#/, '') === '');
 if (isDevMode() && !devGame) {
   void stylesReady().then(() => {
     render(<DevRouter />, root);

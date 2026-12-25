@@ -32,9 +32,11 @@ import type {
 import { BP, LANE_MLU, MILLI, TICK_MS, assert, seedSfc32 } from '@/core';
 import { matchMods, type MatchMods } from './modifiers';
 import { emptySideFx, unlockPositions, type SideFx, type UnitFx } from './researchRules';
+import type { ShotPath } from './pathRules';
 import { rulesFor, type AreaKind, type AttackRules, type EconRules, type EscalationRt, type FormatRules, type SimRules, type StatusRules } from './rules';
 import { compileLead, type LeadRt, type LeadRules } from './leadRules';
 import { createSpatial, type SpatialIndex } from './spatial';
+import type { DelayedRt } from './sig3aRules';
 
 /** No target (ids start at 1). */
 export const NO_TARGET = 0;
@@ -210,6 +212,8 @@ export interface ProjectileRt extends ProjectileState {
   vsBp: number;
   /** Troops class index of the source unit (−1 for turrets and powers): Plating, Skirmish (A18.5.2). */
   srcCls: number;
+  /** Turret paths and War Council III (queue item 12 prototype, `paths.ts`); absent unless in use, hashed then. */
+  path?: ShotPath;
   /** A field tower's shot (A16.14.3): ×0.5 in Siege like a turret, never hits a fort. */
   tower: boolean;
   /** Shove (A18.17.3): the knockback a shove shot gives its primary, mlu (0 = a stagger only). */
@@ -277,6 +281,11 @@ export interface SimStateRt extends SimState {
   projectiles: ProjectileRt[];
   casts: CastRt[];
   traps: TrapState[];
+  /**
+   * Signatures drop 3 (A18.17.18, SIM-A3): the pending delayed impacts (Fuse's charges, Dive's landings) in pid order.
+   * Absent until the first one is made (only on content with a fuse or a dive), hashed only while one is pending.
+   */
+  delayed?: DelayedRt[];
 }
 
 /** One impact collected during a tick and applied in step 13 (A2.7 Impact resolution). */
@@ -346,6 +355,10 @@ export interface Impact {
    * first-hit or charge bonus the larger that applies to the target is used, never both (`damage.ts`).
    */
   strikeBp?: number;
+  /** Turret paths and War Council III (queue item 12 prototype, `paths.ts`); absent unless in use. */
+  path?: ShotPath;
+  /** Signatures drop 3 (A18.17.18, SIM-A3): a delayed impact's arrival (a Fuse blast, a dive landing); `delayedImpact.ts` resolves it. */
+  delayed?: DelayedRt;
 }
 
 /** A queued displacement, applied after all damage in step 13 (A2.7 Knockback and pulls). */
@@ -413,6 +426,8 @@ export interface Ctx {
   forms: Map<number, number>;
   /** The Legion's shells at the last testudo pass (A18.17.6; `systems/testudo.ts`), for `formed` / `unformed`; never hashed. */
   shells?: Map<number, { side: Side; key: string }>;
+  /** Primed (signatures drop 3, A18.17.18; `primed.ts`): the primed cards whose cycle the last step-7 pass found ready; never hashed. */
+  primedOn?: Set<number> | undefined;
   /** Lead a troop (queue item 28 prototype): the compiled tuning, or null when the match does not allow leading. */
   lead: LeadRules | null;
 }
@@ -473,6 +488,8 @@ export function createCtx(cfg: MatchConfig): Ctx {
       markMount: -1,
       // A16.14.2: the Fort slot is first ready at 0:20
       fortReadyTick: econ.fort ? econ.fort.firstReadyTicks : 0,
+      // Signatures drop 3 (A18.17.18, M0 slot): the side's dive lockout, only in content with a dive (hashed then).
+      diveLockTick: rules.sig3.dive ? 0 : undefined,
     };
     return s;
   }) as [SideRt, SideRt];

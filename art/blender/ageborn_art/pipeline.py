@@ -25,6 +25,7 @@ from . import config as C
 from . import look, render, retime, scene, sheet
 from . import aimdata, damage  # W0: aim data (C2) and damage spots and body trackers (C1)
 from . import pose_sheets  # ART-2: drop-only pose sheets
+from . import levelmarks  # P3: level marks
 from .rig import Rig
 
 
@@ -297,6 +298,7 @@ def run_unit(mod, out_dir, frame_root, log=print, previews=True, v3=False):
         clip_meta[c.name] = m
     aimdata.annotate_clips(mod, clips, clip_meta, rig, tracks)   # W0: aimDeg, release, omni; aimed variants' timing
     damage.write_entry(mod, rig, clips, out_dir, file_slug)   # merged into the age bundle on install
+    levelmarks.write_entry(mod, rig, clips, out_dir, file_slug)   # P3: the level marks' spots, merged likewise
     extra = {
         "visualId": getattr(mod, "VISUAL_ID", f"unit.{mod.SLUG}"),
         "name": mod.NAME,

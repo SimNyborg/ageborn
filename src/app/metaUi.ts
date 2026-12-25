@@ -29,7 +29,14 @@ import { homeStep } from './onboarding';
 import type { Services } from './services';
 import { StoppingCues } from './stopping';
 import { lossTip } from './trickle';
+import { defeatCause } from './defeatCause';
+import { stakesHere } from './stakesSwitch';
 import { createUiServices } from './uiServices';
+import { BoardClient, type FetchLike } from './board/client';
+import { BoardService } from './board/service';
+import { boardMatchSetup, practiceDailySetup } from './board/setup';
+import type { KeyValueStore } from './eventLog';
+import type { Content } from '@/content';
 
 export interface MetaUi {
   router: Router;
@@ -73,6 +80,15 @@ export interface MetaUiOptions {
    * decks' unit sheets loading, G7) keeps VS up until it settles, at most `WARM_WAIT_MS`.
    */
   warm?: (setup: MatchSetup) => Promise<void> | void;
+  /**
+   * The Daily leaderboard's server (queue item 41), when the leaderboard is switched on (`board/config.ts`); null or
+   * absent, the game shows nothing of it and the Daily is as it always was.
+   */
+  boardUrl?: string | null;
+  /** The board's HTTP (tests pass a fake; default the browser's fetch). */
+  boardFetch?: FetchLike;
+  /** Where the board keeps its views' offline copy (default none). */
+  boardStorage?: KeyValueStore | null;
 }
 
 /** The longest VS stays up for the decks' unit sheets (G7); the battle's clock waits for the rest. */
@@ -180,6 +196,22 @@ export function createMetaUi(o: MetaUiOptions): MetaUi {
   const cues = o.cues ?? new StoppingCues(cardsOwned(), { now: () => services.clock.now(), log: services.eventLog });
   // The meta screens only mount once a save exists (meta makes one at boot).
   const save = computed(() => controller.save.value as SaveDoc);
+  const challengeOf = () =>
+    (services.content as { dailyModifiers?: { challenge?: { difficulties?: Record<DailyDifficulty, number>; resetHour?: number } } }).dailyModifiers?.challenge;
+  const dateKeyNow = (): string => dailyDateKey(services.clock.now(), challengeOf()?.resetHour ?? 4);
+  // The Daily leaderboard (queue item 41): built only while switched on. It sends nothing until the player joins.
+  const board = o.boardUrl
+    ? new BoardService({
+        client: new BoardClient({ base: o.boardUrl, fetch: o.boardFetch ?? ((url, init) => globalThis.fetch(url, init)) }),
+        content: services.content as Content,
+        version: `${services.content.hash}.${services.sim.simVersion}`,
+        save: controller.save,
+        commit: (next) => controller.setSave(next),
+        dateKey: dateKeyNow,
+        now: () => services.clock.now(),
+        storage: o.boardStorage ?? null,
+      })
+    : null;
 
   const current = (): BattleHandle | null => {
     const r = controller.route.peek();
@@ -208,7 +240,20 @@ export function createMetaUi(o: MetaUiOptions): MetaUi {
     });
   };
   /** The setup a request builds (the battle's own, and VS's warm-up). */
-  const setupFor = (req: MatchRequest, opponent: OpponentSpec) => {
+  const setupFor = (req: MatchRequest, opponent: OpponentSpec): MatchSetup => {
+    if (req.mode === 'daily' && board) {
+      // With the leaderboard on, every Daily leads Today's army (design 4.2); a leaderboard run is the server's match
+      const label = displayName(opponent.displayName, services.i18n);
+      const s = controller.save.peek();
+      try {
+        if (req.board) return boardMatchSetup(services.content, s, req.board, opponent, label);
+      } catch {
+        // the server dealt a run this build cannot play (another version): it plays as practice
+      }
+      const diff = dailyDifficultyOf(req, opponent.tier, challengeOf()?.difficulties);
+      const practice = practiceDailySetup(services.content, s, dateKeyNow(), diff, opponent, label);
+      if (practice) return practice;
+    }
     const built = matchSetupFor(controller.save.peek(), opponent, req.mode, services.content, {
       opponentLabel: displayName(opponent.displayName, services.i18n),
       standardLevels: opponent.standardLevels === true || (req.mode === 'skirmish' && req.options.standardLevels),
@@ -262,6 +307,7 @@ export function createMetaUi(o: MetaUiOptions): MetaUi {
     commit: (next, co) => controller.setSave(next, co),
     router,
     ...(o.download ? { download: o.download } : {}),
+    board,
     flow: {
       begin,
       warm,
@@ -352,7 +398,13 @@ export function createMetaUi(o: MetaUiOptions): MetaUi {
         },
       );
       const now = services.clock.now();
-      const challenge = (services.content as { dailyModifiers?: { challenge?: { difficulties?: Record<DailyDifficulty, number>; resetHour?: number } } }).dailyModifiers?.challenge;
+      const challenge = challengeOf();
+      // A Daily leaderboard run's end goes to the board (the outbox keeps it until it is sent); any other Daily
+      // only notes its points on the device, for the "You (not listed)" row
+      const boardTicket = r.result.battle?.setup.board ?? null;
+      if (board && boardTicket) board.endRun(boardTicket, r.result.replay);
+      else if (board && input.mode === 'daily')
+        board.noteLocal(dailyDateKey(now, challenge?.resetHour ?? 4), dailyDifficultyOf(request, input.opponent.tier, challenge?.difficulties), input.outcome);
       const modifier = input.mode === 'daily' ? meta.dailyModifier(services.content, services.clock) : null;
       const modName = modifier ? services.i18n.t(`modifier.${modifier}.name`) : '';
       router.reset({ id: 'home' });
@@ -363,8 +415,9 @@ export function createMetaUi(o: MetaUiOptions): MetaUi {
           rewards: r.result.rewards,
           replayIndex: kept ? 0 : null,
           request,
-          // A9.2 / A16.6: the missing Anti-heavy card, else the wave tip after a loss where the trickle detector fired.
-          ...resultTip(r.result.battle ? lossTip({ won: input.outcome.winner === input.mySide, draw: input.outcome.winner === null, trickled: r.result.battle.trickle.fired, heavyGap: r.result.battle.heavyGap.gap }) : null),
+          // A9.2 / A16.6: the missing Anti-heavy card, else the wave tip after a loss where the trickle detector fired;
+          // with the stakes on, the defeat's real cause first (queue item 58 change 2).
+          ...resultTip(r.result.battle ? lossTip({ won: input.outcome.winner === input.mySide, draw: input.outcome.winner === null, trickled: r.result.battle.trickle.fired, heavyGap: r.result.battle.heavyGap.gap, ...(stakesHere() ? { cause: defeatCause(r.result.battle.cause.facts()) } : {}) }) : null),
           card,
           daily:
             input.mode === 'daily'
@@ -374,6 +427,7 @@ export function createMetaUi(o: MetaUiOptions): MetaUi {
                   difficulty: dailyDifficultyOf(request, input.opponent.tier, challenge?.difficulties),
                 }
               : null,
+          board: boardTicket ? { attempt: boardTicket.attempt } : null,
         },
       });
     } else if (r.id === 'title') {
@@ -410,13 +464,21 @@ export function createMetaUi(o: MetaUiOptions): MetaUi {
   });
 
   // Pause: the session's pause (button, Escape, hidden tab) opens WP9's Pause overlay.
+  const asksSeen = new WeakMap<BattleHandle, number>();
   const stopPause = effect(() => {
     const r = controller.route.value;
     if (r.id !== 'battle' || !owns(r, controller.step.peek())) return;
     const status = r.battle.session.status.value;
+    // a leaderboard run never pauses (item 41 design 4.1): its pause button asks for the same menu over the running
+    // battle (Retreat, Settings, back to the battle)
+    const boardRun = !!r.battle.setup.board && !r.battle.live;
+    const asks = boardRun ? r.battle.session.pauseAsks.value : 0;
     const t = top();
     if (status === 'paused' && t.id === 'battle') router.go({ id: 'pause', info: pauseInfo(r.battle) });
-    else if (status !== 'paused' && (t.id === 'pause' || (t.id === 'settings' && onStack('pause')))) {
+    else if (boardRun && status === 'running' && asks > (asksSeen.get(r.battle) ?? 0)) {
+      asksSeen.set(r.battle, asks);
+      if (t.id === 'battle') router.go({ id: 'pause', info: { ...pauseInfo(r.battle), running: true } });
+    } else if (status !== 'paused' && !(boardRun && status === 'running') && (t.id === 'pause' || (t.id === 'settings' && onStack('pause')))) {
       while (router.current.peek().id !== 'battle' && router.back()) {
         /* pop the overlays */
       }
@@ -441,6 +503,7 @@ export function createMetaUi(o: MetaUiOptions): MetaUi {
       titleSettings.value = true;
     },
     dispose() {
+      board?.dispose();
       stopTitleSettings();
       stopRoute();
       stopStack();
@@ -451,8 +514,8 @@ export function createMetaUi(o: MetaUiOptions): MetaUi {
   };
 }
 
-/** The Result route's tip fields: the i18n key and, for the Anti-heavy tip, the card and age ids to name. */
-function resultTip(tip: { key: string; card?: string; age?: string } | null): { tipKey: string | null; tipCard?: string; tipAge?: string } {
+/** The Result route's tip fields: the i18n key, the Anti-heavy tip's card and age ids, the Last Stand cause's time. */
+function resultTip(tip: { key: string; card?: string; age?: string; atMs?: number } | null): { tipKey: string | null; tipCard?: string; tipAge?: string; tipAtMs?: number } {
   if (!tip) return { tipKey: null };
-  return { tipKey: tip.key, ...(tip.card ? { tipCard: tip.card } : {}), ...(tip.age ? { tipAge: tip.age } : {}) };
+  return { tipKey: tip.key, ...(tip.card ? { tipCard: tip.card } : {}), ...(tip.age ? { tipAge: tip.age } : {}), ...(tip.atMs !== undefined ? { tipAtMs: tip.atMs } : {}) };
 }

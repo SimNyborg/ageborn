@@ -472,13 +472,23 @@ DIE_NAME = "d3.wobble"
 DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
 DIE_CZ = 28.0
 GUN_DROOP = 63.0
+BOUNCE_Q = -0.10
 
 
 def _die(k):
     def extra(kk, ctx):
         s = ctx["sit"]
         return aim(9.0 + 18 * (kk == 0) + 10 * (1 - s) * (kk in (1, 2)) - GUN_DROOP * s)
-    return K2.die_d3v2(k, "wobble", {"hips": {"z": -0.5}}, HEIGHT_LU, center_z=DIE_CZ, extra=extra, arms=False)
+    pose = K2.die_d3v2(k, "wobble", {"hips": {"z": -0.5}}, HEIGHT_LU, center_z=DIE_CZ, extra=extra, arms=False)
+    if k == 6:
+        # (push 5 review, nit 1) the table's bounce (q +0.06) sat him bolt upright for one step under the heavy gun:
+        # he only half recovers from the sit's squash instead, so the slump rises a few lu over two steps
+        b = M.D3_V2["wobble"]["poses"][6]
+        sc = max(0.7, min(1.4, HEIGHT_LU / 68.0))
+        q = BOUNCE_Q
+        pose["body"] = M.body_about((0, 0, DIE_CZ), x=b["x"] * sc, z=-DIE_CZ * (1.0 - M.squash(q)["sz"]), r=-1.0,
+                                    q=q)["body"]
+    return pose
 
 
 def _die_clip():

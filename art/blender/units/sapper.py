@@ -509,3 +509,8 @@ def clips():
         _surface_clip(),
     ]
     return M.check_variants(M.check_contract(cl))
+
+
+# -- the card still (item 55 audit 2, art-2): turned 10 degrees further than the other cards, since at 25 its far eye
+# sat at the edge of the card tile's 3:4 window (the rig lint's card window)
+PORTRAIT_YAW_DEG = 35.0

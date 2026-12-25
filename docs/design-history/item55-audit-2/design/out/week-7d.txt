@@ -1,0 +1,102 @@
+# 7 days × 7 Ranked matches, seed 1. End: 630 trophies, arena 3, Amber 6, Dust 1500
+
+## Reward ledger (source: kind = count or amount)
+  capsule contents: Amber                      28985
+  capsule contents: Dust                       1200
+  capsule contents: capsule daily/bronze       1
+  loss: Amber                                  330
+  loss: capsule win/bronze                     7
+  loss: capsule win/clay                       10
+  loss: capsule win/jade                       1
+  loss: capsule win/platinum                   1
+  loss: capsule win/silver                     3
+  loss: trophies -                             180
+  opened: Wardrobe Crate                       5
+  opened: age/silver                           1
+  opened: ageUnlock/silver                     4
+  opened: codex/silver                         4
+  opened: daily/bronze                         1
+  opened: road/jade                            1
+  opened: road/silver                          3
+  opened: win/aeon                             1
+  opened: win/bronze                           20
+  opened: win/clay                             14
+  opened: win/gold                             1
+  opened: win/jade                             3
+  opened: win/platinum                         1
+  opened: win/silver                           9
+  quest: Amber                                 1550
+  quest: Dust                                  100
+  road node: Amber                             560
+  road node: Dust                              200
+  road node: capsule ageUnlock/silver          4
+  road node: capsule road/jade                 1
+  road node: capsule road/silver               3
+  road nodes                                   13
+  upgrades                                     314
+  win: Amber                                   621
+  win: Wardrobe Crate                          1
+  win: capsule age/silver                      1
+  win: capsule win/aeon                        1
+  win: capsule win/bronze                      13
+  win: capsule win/clay                        4
+  win: capsule win/gold                        1
+  win: capsule win/jade                        2
+  win: capsule win/silver                      6
+  win: trophies +                              810
+
+Distinct capsule kinds opened: win, daily, ageUnlock, road, codex, Wardrobe Crate, age
+
+## Ranked opponents: the found player and what plays
+  d1m1 GentleTurnip       62 trophies → plays kettle               tier 1 L1 disclosed:app.disclosure.rookie
+  d1m2 xXRavenXx          28 trophies → plays Commander(ledger)    tier 1 L1 disclosed:app.disclosure.rookie
+  d1m3 LuckyTurtle10      84 trophies → plays Commander(ledger)    tier 2 L1 
+  d1m4 HumblePanda        21 trophies → plays kettle               tier 2 L1 
+  d1m5 SaltyKiwi          87 trophies → plays kettle               tier 2 L1 
+  d1m6 NobleNoodle       100 trophies → plays Commander(ledger)    tier 2 L1 
+  d1m7 Maple_70          183 trophies → plays Commander(moss)      tier 2 L1 
+  d2m1 TheSpeedyLemur    199 trophies → plays kettle               tier 2 L2 
+  d2m2 PixelHeron        187 trophies → plays Commander(tempest)   tier 2 L1 
+  d2m3 ece.55            227 trophies → plays Commander(tempest)   tier 2 L2 
+  d2m4 DewiDragon        172 trophies → plays moss                 tier 2 L2 
+  d2m5 Llama24           247 trophies → plays Commander(twins)     tier 2 L2 
+  d2m6 hana.13           235 trophies → plays kettle               tier 2 L2 
+  d2m7 Mio03             290 trophies → plays Commander(twins)     tier 2 L2 
+  d3m1 Pilot_05          300 trophies → plays Commander(kettle)    tier 2 L3 
+  d3m2 SunnySprout10     252 trophies → plays Commander(twins)     tier 1 L2 
+  d3m3 MistyDumpling     270 trophies → plays Commander(moss)      tier 0 L2 
+  d3m4 clever_river      262 trophies → plays Commander(kettle)    tier 0 L3 
+  d3m5 LadyYak           310 trophies → plays Commander(kettle)    tier 1 L2 
+  d3m6 ioana.29          327 trophies → plays pip                  tier 1 L2 
+  d3m7 Goblin24          335 trophies → plays Commander(pip)       tier 1 L2 
+  d4m1 LadyRocket        258 trophies → plays Commander(rook)      tier 0 L2 
+  d4m2 FrostyKettu27     296 trophies → plays Commander(ledger)    tier 0 L2 
+  d4m3 TheSunnyBard      333 trophies → plays Commander(twins)     tier 1 L2 
+  d4m4 Dimitra_12        270 trophies → plays kettle               tier 1 L2 
+  d4m5 SilverSquirrel    322 trophies → plays pip                  tier 1 L2 
+  d4m6 LazyEmber73       349 trophies → plays Commander(ledger)    tier 1 L2 
+  d4m7 LanternMaple      447 trophies → plays Commander(tempest)   tier 2 L2 
+  d5m1 Baker55           428 trophies → plays Commander(moss)      tier 2 L3 
+  d5m2 Akari             413 trophies → plays Commander(boomsworth) tier 2 L3 
+  d5m3 SaltyGato23       435 trophies → plays pip                  tier 2 L3 
+  d5m4 CheekyBlaze       405 trophies → plays Commander(kettle)    tier 2 L4 
+  d5m5 LunarTurnip       538 trophies → plays Commander(twins)     tier 2 L3 
+  d5m6 WildBaker         511 trophies → plays Commander(pip)       tier 2 L3 
+  d5m7 Ulv_17            529 trophies → plays Commander(moss)      tier 2 L3 
+  d6m1 DizzyYak          566 trophies → plays moss                 tier 2 L3 
+  d6m2 CrispyBard29      636 trophies → plays pip                  tier 2 L3 
+  d6m3 LukasPenguin      569 trophies → plays kettle               tier 2 L3 
+  d6m4 Jamie_55          598 trophies → plays Commander(moss)      tier 2 L4 
+  d6m5 Mihai17           595 trophies → plays Commander(boomsworth) tier 2 L4 
+  d6m6 GiddyMochi        624 trophies → plays Commander(tempest)   tier 2 L2 
+  d6m7 Peach_13          644 trophies → plays pip                  tier 2 L3 
+  d7m1 azure_pancake     610 trophies → plays Commander(pip)       tier 2 L2 
+  d7m2 diego.202         655 trophies → plays Commander(kettle)    tier 2 L3 
+  d7m3 xXTurnipXx        687 trophies → plays Commander(kettle)    tier 2 L4 
+  d7m4 ShinyKiwi         657 trophies → plays pip                  tier 2 L3 
+  d7m5 Noor_999          699 trophies → plays Commander(tempest)   tier 2 L4 
+  d7m6 TinyRiver         656 trophies → plays kettle               tier 2 L3 
+  d7m7 MysticGoblin      672 trophies → plays Commander(ledger)    tier 1 L3 
+
+49 matches, 49 different tags, 15 different troop lists behind them
+Brains behind them (General or the personality a Commander borrows): kettle 14, pip 9, moss 7, ledger 6, tempest 5, twins 5, boomsworth 2, rook 1

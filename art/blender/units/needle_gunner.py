@@ -1,7 +1,8 @@
 """Needle Gunner: Future Age common ranged, Skirmisher (CONTENT_PLAN 5.7). Twin-barrel needle gun, ~70 lu.
 
 Look (A11, Future palette): a light trooper in glossy white armour over a charcoal suit, the hard-hat
-helmet in team colour with a dark half visor (mint eyes that act), a team chest plate with the hex, team
+helmet in team colour with a dark half visor (mint eyes that act) over a team ear cup and a mic
+boom (item 55 audit 2, art-7: the Future troopers wore one helmet), a team chest plate with the hex, team
 shoulder pads and a backpack with a team band. The gun is a stubby charcoal receiver with a white shroud
 and a TWIN rotary barrel cluster (two white barrels on a mint-ringed hub that spins), a team drum magazine
 underneath and a magenta muzzle ring. Needles are thin mint darts.
@@ -124,6 +125,7 @@ def build(rig):
     rig.part("flash", g, glow=F.WHITE, outline=0)
     KI.loose(rig, "gun_loose", G0, lambda j: _gun(rig, j))
     FW.wave_trooper(rig, helmet_kind="hardhat")
+    FW.ear_defenders(rig)
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
 
