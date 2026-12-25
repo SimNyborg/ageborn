@@ -152,6 +152,24 @@ export interface TierParams {
    */
   sig2Answers: boolean;
   sig2Plans: boolean;
+  /**
+   * Signatures drop 3 (DESIGN A18.17.18 "The AI", docs/signatures/PLAN-3.md 6.5; `sig3.ts`). They act only on drop-3
+   * facts (`CardBook.sig3Active`, the cards' drop-3 fields and the sim's drop-3 reports), so live, drop-1 and drop-2
+   * play are unchanged.
+   *
+   * - `sig3Answers` (III+): the Sticky Bomber trains with or after a front; anti-air ×1.25 against a scouted diver and
+   *   the EMP Saboteur ×1.25 against an observed hardlight wall in counter scoring; a tagged healer only for an army
+   *   it can treat; an unblocked overrunner is a base threat for the turrets.
+   * - `sig3Plans` (V+): a planter ×1.5 in a power's value; no Hold to form up under an enemy diver without own
+   *   anti-air; Charge for at most 4 s into a switched-off wall; living troops ahead of mechs into a scouted EMP; a
+   *   banked wave split in two against a primed diver or Clock Titan or a Moon Whale; a power on enemies its own Sky
+   *   Hermit's pulse marked.
+   * - `sig3Timing` (VII+): break the hold under a locked bomb; no held ball behind its own hardlight near a scouted EMP
+   *   Saboteur; bait a primed Time Stop, EMP or pulse with the cheapest card before the wave.
+   */
+  sig3Answers: boolean;
+  sig3Plans: boolean;
+  sig3Timing: boolean;
 }
 
 interface Row {
@@ -207,6 +225,10 @@ const SIG_WAR_CRY_FROM = 7;
 /** Drop-2 signature columns (PLAN-2 6.6): answers from III, plans from V (drop 1's Cover-first and formation tiers). */
 const SIG2_ANSWERS_FROM = 3;
 const SIG2_PLANS_FROM = 5;
+/** Drop-3 signature columns (PLAN-3 6.5, A18.17.18's tier table): answers from III, plans from V, timing from VII. */
+const SIG3_ANSWERS_FROM = 3;
+const SIG3_PLANS_FROM = 5;
+const SIG3_TIMING_FROM = 7;
 const FORT_BASIC: readonly FortKind[] = ['wall', 'trap'];
 const FORT_ALL: readonly FortKind[] = ['wall', 'tower', 'camp', 'trap'];
 /** "No bot reacts faster than 300 ms" (A7.3). */
@@ -290,6 +312,9 @@ export function tierParams(tier: number): TierParams {
     sigWarCry: t >= SIG_WAR_CRY_FROM * 100,
     sig2Answers: t >= SIG2_ANSWERS_FROM * 100,
     sig2Plans: t >= SIG2_PLANS_FROM * 100,
+    sig3Answers: t >= SIG3_ANSWERS_FROM * 100,
+    sig3Plans: t >= SIG3_PLANS_FROM * 100,
+    sig3Timing: t >= SIG3_TIMING_FROM * 100,
   };
 }
 
