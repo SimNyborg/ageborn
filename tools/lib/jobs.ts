@@ -10,7 +10,7 @@ import { LANE_MLU } from '../../src/core';
 import { createSim } from '../../src/sim';
 import { createProxy, type ProxyId, type TrainGroup } from '../proxies';
 import { HeadlessMatch } from './driver';
-import { MatchTally, type MatchSummary } from './metrics';
+import { MatchTally, summarizeHomeTrace, type HomeTraceSummary, type MatchSummary } from './metrics';
 import { loadBots, type BotFactory } from './modules';
 import { patchedGameContent } from './patch';
 import { leadOn, leadPart } from './lead';
@@ -23,7 +23,7 @@ import { contentVariant } from '../signatures/variants';
  * card `n` at a time).
  */
 export type SeatSpec =
-  | { kind: 'bot'; generalId: string; tier: number; sigOff?: boolean; seedSide?: Side; noLead?: boolean }
+  | { kind: 'bot'; generalId: string; tier: number; sigOff?: boolean; seedSide?: Side; noLead?: boolean; rules?: readonly string[] }
   | { kind: 'proxy'; proxy: ProxyId; group?: TrainGroup; noLead?: boolean };
 
 export interface MatchJob {
@@ -57,6 +57,8 @@ export interface MatchJob {
    * (false). Absent: as `--lead` says.
    */
   lead?: boolean;
+  /** Sample the skill board's timeline once a second (`MatchSummary.timeline`; item 58). */
+  timeline?: boolean;
 }
 
 export interface JobResult {
@@ -75,11 +77,14 @@ export const BALANCED_GENERAL = 'echo';
 /** Seat labels: bots are always labeled AI, even in headless tools (A7.1). */
 export function seatLabel(s: SeatSpec): string {
   if (s.kind !== 'bot') return `Proxy ${s.proxy}${s.group ? ` (${s.group.card} ×${s.group.n})` : ''}`;
-  return `AI ${s.generalId} T${s.tier}${s.sigOff ? ' (signature rules off)' : ''}${s.seedSide !== undefined ? ` (side ${s.seedSide}'s streams)` : ''}`;
+  return `AI ${s.generalId} T${s.tier}${s.sigOff ? ' (signature rules off)' : ''}${s.seedSide !== undefined ? ` (side ${s.seedSide}'s streams)` : ''}${s.rules && s.rules.length > 0 ? ` (rules ${s.rules.join(', ')})` : ''}`;
 }
 
 /** A bot seat's stream side, when it draws another side's random streams (the paired mirrors). */
-const streams = (s: { seedSide?: Side }): { seedSide?: Side } => (s.seedSide === undefined ? {} : { seedSide: s.seedSide });
+const streams = (s: { seedSide?: Side; rules?: readonly string[] }): { seedSide?: Side; rules?: readonly string[] } => ({
+  ...(s.seedSide === undefined ? {} : { seedSide: s.seedSide }),
+  ...(s.rules === undefined || s.rules.length === 0 ? {} : { rules: s.rules }),
+});
 
 function controller(bots: BotFactory, content: CompiledContent, job: MatchJob, side: Side): BotController {
   const inner = seatController(bots, content, job, side);
@@ -159,9 +164,10 @@ export function playJob(job: MatchJob, bots: BotFactory, content: CompiledConten
     ...leadPart(job.lead ?? leadOn()),
   };
   const sim = createSim(cfg);
+  const ctrls = [controller(bots, content, job, 0), controller(bots, content, job, 1)] as const;
   const match = new HeadlessMatch(sim, [
-    { side: 0, controller: controller(bots, content, job, 0) },
-    { side: 1, controller: controller(bots, content, job, 1) },
+    { side: 0, controller: ctrls[0] },
+    { side: 1, controller: ctrls[1] },
   ]);
   const tally = new MatchTally(content);
   const cover = content.economy.turretRangeCap * 1000;
@@ -169,10 +175,19 @@ export function playJob(job: MatchJob, bots: BotFactory, content: CompiledConten
     maxTicks: job.maxTicks ?? matchTickCap(content, job.format),
     onEvents: (ev) => {
       tally.push(ev);
-      if (sim.state.tick % 20 === 0) tally.sampleContact(sim.state.units, LANE_MLU, cover);
+      if (sim.state.tick % 20 === 0) {
+        tally.sampleContact(sim.state.units, LANE_MLU, cover);
+        if (job.timeline === true) {
+          const [a, b] = sim.state.sides;
+          tally.sampleTimeline(Math.trunc((a.baseHp * 10000) / a.baseMaxHp), Math.trunc((b.baseHp * 10000) / b.baseMaxHp));
+        }
+      }
     },
   });
   const summary = tally.summary({ seed: job.seed, format: job.format, outcome, ticks: sim.state.tick, hash: sim.hash() });
+  // Item 58 change 3: a bot with the `trace` rule hands back its threatened-gate decisions.
+  const traces = [summarizeHomeTrace(ctrls[0]), summarizeHomeTrace(ctrls[1])] as [HomeTraceSummary | null, HomeTraceSummary | null];
+  if (traces[0] || traces[1]) summary.homeTrace = traces;
   return { id: job.id, tag: job.tag, subject: job.subject, summary, ms: performance.now() - started };
 }
 
