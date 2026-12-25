@@ -16,7 +16,7 @@
       "s2": "Thorny Ridge"
       },
       "bronze": {
-        "l01": "Bronze Dawn",
+        "l01": "Pip's New Shield",
         "l02": "Shields of Hellas",
         "l03": "Olive Grove Clash",
         "l04": "The Harbour Road",
@@ -56,7 +56,7 @@
         "s2": "The Picket Line"
       },
       "industrial": {
-        "l01": "Smokestack Dawn",
+        "l01": "Boomsworth Clocks In",
         "l02": "Rail Yard",
         "l03": "Steam and Steel",
         "l04": "Foundry Front",
@@ -74,7 +74,7 @@
         "l02": "Trench Lines",
         "l03": "Rooftop War",
         "l04": "Mama Moss's Sandbags",
-        "l05": "Tempest Rising",
+        "l05": "Tempest Holds Fire",
         "l06": "Holiday Truce",
         "l07": "Tank Sale",
         "l08": "Counter Battery",
@@ -84,15 +84,15 @@
         "s2": "The Rifle Depot"
       },
       "future": {
-        "l01": "Neon Frontier",
+        "l01": "Rook Reads the Manual",
         "l02": "The Twins' Test Drive",
         "l03": "Mag-Rail Run",
         "l04": "Dome City",
         "l05": "Rook's Lattice",
         "l06": "Zero-G Games",
-        "l07": "Plasma Storm",
+        "l07": "Ahead of Schedule",
         "l08": "Rook Changes the Channel",
-        "l09": "The Overclock",
+        "l09": "Boomsworth Works Overtime",
         "l10": "Madame Tempest's Tower"
       },
       "cosmic": {
