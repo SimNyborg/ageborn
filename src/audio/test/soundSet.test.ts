@@ -3,7 +3,7 @@ import { ELEVEN_MENU_TAKES, ELEVEN_MUSIC_FILES, ELEVEN_MUSIC_GAIN_DB, ELEVEN_SFX
 import { altSource, sfxFiles } from '../files';
 import { fileMusic, MUSIC_CUES } from '../music';
 import { createWebAudioService } from '../service';
-import { currentSoundSet, musicFor, sfxFilesFor, soundSetFromSearch } from '../soundSet';
+import { currentSoundSet, hasLivePicks, LIVE_PICKS, musicFor, sfxFilesFor, soundSetFromSearch, type LivePicks } from '../soundSet';
 import { SOUND_IDS } from '../sounds';
 
 describe('the ElevenLabs test batch behind the dev switch (queue items 53 and 54)', () => {
@@ -56,8 +56,10 @@ describe('the ElevenLabs test batch behind the dev switch (queue items 53 and 54
   });
 
   it('replaces only the ids and cues it covers', () => {
-    expect(sfxFilesFor('shipped')).toBe(sfxFiles);
-    expect(musicFor('shipped')).toBe(fileMusic);
+    // the shipped set: the shipped files with only the owner's picks pointed at the batch (P7 step 2)
+    const shippedSet = sfxFilesFor('shipped');
+    for (const [id, e] of Object.entries(sfxFiles.entries)) expect(shippedSet.entries[id], id).toBe(LIVE_PICKS.sfx.includes(id) ? ELEVEN_SFX_FILES[id] : e);
+    for (const cue of MUSIC_CUES) if (!LIVE_PICKS.music.includes(cue)) expect(musicFor('shipped')[cue], cue).toBe(fileMusic[cue]);
     const s = sfxFilesFor('eleven');
     for (const [id, e] of Object.entries(sfxFiles.entries)) {
       if (Object.hasOwn(ELEVEN_SFX_FILES, id)) expect(s.entries[id]).toBe(ELEVEN_SFX_FILES[id]);
@@ -88,9 +90,43 @@ describe('the ElevenLabs test batch behind the dev switch (queue items 53 and 54
     const eleven = createWebAudioService({ soundSet: 'eleven', prerender: false, lazy: false, gestureTarget: null }).service;
     for (const id of Object.keys(ELEVEN_SFX_FILES)) {
       expect(eleven.files!.sheetOf(id), id).toBe(ELEVEN_SFX_FILES[id]!.sheet);
-      expect(shipped.files!.sheetOf(id), id).toBe(sfxFiles.entries[id]?.sheet);
+      // every player: the batch's take only where the owner picked it
+      expect(shipped.files!.sheetOf(id), id).toBe(LIVE_PICKS.sfx.includes(id) ? ELEVEN_SFX_FILES[id]!.sheet : sfxFiles.entries[id]?.sheet);
     }
-    expect(shipped.files!.sheets()).toEqual(Object.keys(sfxFiles.sheets));
+    expect(shipped.files!.sheets()).toEqual(Object.keys(sfxFilesFor('shipped').sheets));
+  });
+});
+
+describe("the owner's picks from the test batch, for every player (item 55 audit 2, P7 step 2)", () => {
+  it('plays exactly the shipped files while the owner has not answered', () => {
+    expect(hasLivePicks()).toBe(LIVE_PICKS.sfx.length + LIVE_PICKS.music.length > 0);
+    const none: LivePicks = { sfx: [], music: [] };
+    expect(sfxFilesFor('shipped', sfxFiles, none)).toBe(sfxFiles);
+    expect(musicFor('shipped', fileMusic, none)).toBe(fileMusic);
+  });
+
+  it('points only the picked ids and cues at the batch, and only ids and cues the batch has', () => {
+    for (const id of LIVE_PICKS.sfx) expect(Object.keys(ELEVEN_SFX_FILES), id).toContain(id);
+    for (const cue of LIVE_PICKS.music) expect(Object.keys(ELEVEN_MUSIC_FILES), cue).toContain(cue);
+    const picks: LivePicks = { sfx: ['hit_pierce', 'spawn_pop'], music: ['music.menu'] };
+    const files = sfxFilesFor('shipped', sfxFiles, picks);
+    expect(files.entries.hit_pierce).toEqual(ELEVEN_SFX_FILES.hit_pierce);
+    expect(files.entries.spawn_pop).toEqual(ELEVEN_SFX_FILES.spawn_pop);
+    // the ids the owner did not pick keep their shipped files
+    expect(files.entries.hit_blunt).toEqual(sfxFiles.entries.hit_blunt);
+    expect(files.entries.coin_gain).toEqual(sfxFiles.entries.coin_gain);
+    expect(Object.keys(files.sheets)).toEqual(expect.arrayContaining([...Object.keys(sfxFiles.sheets), ...Object.keys(ELEVEN_SFX_SHEETS)]));
+    const music = musicFor('shipped', fileMusic, picks);
+    const menu = music['music.menu'];
+    expect(menu?.kind === 'file' ? menu.src : null).toBe(ELEVEN_MUSIC_FILES['music.menu']!.src);
+    for (const cue of MUSIC_CUES) if (cue !== 'music.menu') expect(music[cue], cue).toEqual(fileMusic[cue]);
+    // the dev switch still plays the whole batch, picks or none
+    expect(sfxFilesFor('eleven', sfxFiles, picks).entries.coin_gain).toEqual(ELEVEN_SFX_FILES.coin_gain);
+  });
+
+  it('builds the service on the picks only when there are some', () => {
+    const shipped = createWebAudioService({ soundSet: 'shipped', prerender: false, lazy: false }).service;
+    expect(shipped.files!.sheets()).toEqual(Object.keys(sfxFilesFor('shipped').sheets));
   });
 });
 
