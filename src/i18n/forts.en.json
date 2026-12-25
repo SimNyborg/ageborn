@@ -7,7 +7,8 @@
       "wall": "Wall",
       "tower": "Tower",
       "camp": "Camp",
-      "trap": "Trap"
+      "trap": "Trap",
+      "mint": "Mint"
     },
     "pad": {
       "home": "Home pad",
@@ -24,7 +25,10 @@
       "cover": "Cover −20% ranged",
       "regen": "Regenerates",
       "silenced": "Suppress silences it",
-      "powerImmune": "Never hit by powers"
+      "powerImmune": "Never hit by powers",
+      "mintClose": "Closes after its last coin",
+      "mintBounty": "Breaking it pays the enemy {g} gold",
+      "mintSiege": "Stops paying in Siege"
     },
     "stat": {
       "hp": "HP",
@@ -33,7 +37,10 @@
       "levyEvery": "A levy every {s} s",
       "levyMax": "Up to {n} levies",
       "range": "Range",
-      "reach": "Reach"
+      "reach": "Reach",
+      "mintPays": "{g} gold every {s} s",
+      "mintPayouts": "{n} payouts",
+      "mintGhost": "Pays {g} over {time}"
     },
     "source": {
       "warPath": "War Path {region} {level}",

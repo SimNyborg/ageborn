@@ -5,6 +5,12 @@ Branch `d3-sim-b` from `main-ipy06f` at 6159b8b (M0 merged: `src/contracts/conte
 
 ## Status (newest first)
 
+- 2026-12-25 ~16:00 UTC: **Merged `main-ipy06f` (06266742)** and acted on the lead's rulings (PLAN-3 14.1, SIM-A3
+  items 6 and 7, which name SIM-B3 too). Item 7: the stale M0 comments in `rules.ts` (the stub block, the volley row,
+  the compile section) and `units.ts` (the slot block) now say K3b's rules read the hardlight, heal-tag, pulse,
+  primed and volley-row stubs. Item 6: I keep `signatures3.m0.test.ts` as it is: its `coverOffUntil` check still
+  holds with K3b (the slot appears only where an EMP switches hardlight off) and guards the inert rule. Only conflict:
+  `docs/decisions.md` (both kept, main's lines first). `src/sim`, `src/ai`, `src/content`: 119 files, 1,931 tests green.
 - 2026-12-25 ~15:30 UTC: **Review round 2** checked 23f34d6, pushed before round 1's answer; both items and the nits
   were fixed in 7f3bf659. Re-checked on a trial merge with `main-ipy06f` at 06266742: `src/sim`, `src/ai` and
   `src/content` green (119 files, 1,931 tests), the only conflict `docs/decisions.md`. K3a is not on `main-ipy06f` yet.
@@ -31,7 +37,8 @@ Branch `d3-sim-b` from `main-ipy06f` at 6159b8b (M0 merged: `src/contracts/conte
 | 65780637 | The 80-unit battle with pinned event counts (56 tests) |
 | 172c7039, 23f34d6d | Report: full suite and build results |
 | 7f3bf659 | Review round 1: items 1 and 2 and the nits |
-| (this push) | Report: round 2 answered |
+| e0656c2f | Report: round 2 answered |
+| (this push) | Merge of `main-ipy06f` 06266742; the lead's rulings 14.1 (items 6 and 7) |
 
 ## How to use each kind (for CONTENT-3, VIEW-3, AI-3, GATES-3)
 

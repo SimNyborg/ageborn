@@ -1,0 +1,120 @@
+## 1. Personality weights (A7.4) and the nearest other General
+pip          50  40  30  40  30  20  20   nearest: rook (49)
+kettle       90  15  10  20  20  30   0   nearest: pip (60)
+moss         25  90  40  40  50  30  80   nearest: boomsworth (47)
+ledger       40  40  95  95  40  40  40   nearest: rook (64)
+boomsworth   50  70  50  50  50  40  50   nearest: twins (30)
+twins        60  50  50  60  60  50  40   nearest: rook (14)
+rook         60  50  50  60  50  50  30   nearest: twins (14)
+tempest      60  40  50  70  95  50  40   nearest: twins (38)
+warden       70  60  60  70  80  90  40   nearest: twins (49)
+(each weight becomes a multiplier 0.5 + w/100, A7.2; a distance of 10 moves no multiplier by more than 0.1)
+
+## 2. War Plans: troops shared with each other General, summed over 8 ages (of 56)
+                pip kettle   moss ledger boomsw  twins   rook tempes warden
+pip            -        33     37     33     32     33     31     32     24
+kettle           33   -        36     31     31     36     24     30     35
+moss             37     36   -        33     37     40     29     40     32
+ledger           33     31     33   -        34     35     35     36     38
+boomsworth       32     31     37     34   -        35     30     37     38
+twins            33     36     40     35     35   -        37     33     36
+rook             31     24     29     35     30     37   -        27     28
+tempest          32     30     40     36     37     33     27   -        32
+warden           24     35     32     38     38     36     28     32   -   
+  stone      in 7+ of 9 plans: pebbler, bonker, tuskback
+  bronze     in 7+ of 9 plans: javelineer, hoplite, war_chariot
+  medieval   in 7+ of 9 plans: longbowman, footman, destrier_knight
+  gunpowder  in 7+ of 9 plans: fusilier, corsair, cuirassier
+  industrial in 7+ of 9 plans: carbineer, riveter, steam_golem
+  modern     in 7+ of 9 plans: rifleman, trench_raider, tankette
+  future     in 7+ of 9 plans: pulse_trooper, photon_knight, walker_mech
+  cosmic     in 7+ of 9 plans: ion_ranger, star_legionnaire, hover_tank
+
+## 3. War Path: Generals per level (80 main levels)
+kettle 14, ledger 11, pip 10, moss 10, boomsworth 10, twins 9, rook 8, tempest 6, grogg 1, warden 1
+Roles in every region, in order: intro > practice > mix > feature > lieutenant > relief > ramp > puzzle > spike > boss
+First-clear rewards: 0 Amber ×2; 40 Amber + card ×8; 40 Amber ×46; 60 Amber ×16; 60 Amber + bronze + card ×1; 60 Amber + silver + card ×3; 60 Amber + jade + card ×3; 60 Amber + aeon + card ×1
+Levels with a "teaches" tip: 12 of 80
+Levels with a modifier: 14 of 80
+
+## 4. Level name | role | General | modifier | ★★ goal
+wp.stone.l01     Training Grounds         intro      grogg      -             baseAbove
+wp.stone.l02     Hold the Line            practice   pip        -             winBefore
+wp.stone.l03     Rocks and Ropes          mix        pip        -             noLastStand
+wp.stone.l04     Stones from the Sky      feature    kettle     -             baseAbove
+wp.stone.l05     Kettle's Charge          lieutenant kettle     -             winBefore
+wp.stone.l06     Warm Fires               relief     pip        gold_rush     powerHits
+wp.stone.l07     Moss on the Ridge        ramp       moss       -             baseAbove
+wp.stone.l08     Spear Wall               puzzle     kettle     -             noEconomy
+wp.stone.l09     The Tar Pit Gauntlet     spike      moss       -             noLastStand
+wp.stone.l10     Pip's Last Stand         boss       pip        -             baseAbove
+wp.bronze.l01    Bronze Dawn              intro      pip        -             baseAbove
+wp.bronze.l02    Shields of Hellas        practice   kettle     -             winBefore
+wp.bronze.l03    Olive Grove Clash        mix        moss       -             noLastStand
+wp.bronze.l04    The Harbour Road         feature    pip        -             baseAbove
+wp.bronze.l05    Ledger's Tribute         lieutenant ledger     -             winBefore
+wp.bronze.l06    Games at Olympia         relief     pip        power_hour    powerHits
+wp.bronze.l07    Temple Steps             ramp       moss       -             baseAbove
+wp.bronze.l08    Phalanx Puzzle           puzzle     ledger     -             noEconomy
+wp.bronze.l09    Storm over the Isles     spike      kettle     -             noLastStand
+wp.bronze.l10    Kettle's Rush            boss       kettle     -             baseAbove
+wp.medieval.l01  Castle Gate              intro      kettle     -             baseAbove
+wp.medieval.l02  Muddy Fields             practice   ledger     -             winBefore
+wp.medieval.l03  Monastery Hill           mix        moss       -             noLastStand
+wp.medieval.l04  The Long Siege           feature    kettle     -             baseAbove
+wp.medieval.l05  Boomsworth's Engines     lieutenant boomsworth -             winBefore
+wp.medieval.l06  Harvest Fair             relief     pip        heavy_metal   powerHits
+wp.medieval.l07  Knights at Dusk          ramp       ledger     gold_rush     baseAbove
+wp.medieval.l08  Pike and Shot            puzzle     boomsworth -             noEconomy
+wp.medieval.l09  Moat of Thorns           spike      kettle     -             noLastStand
+wp.medieval.l10  Mama Moss's Keep         boss       moss       -             baseAbove
+wp.gunpowder.l01 Powder Smoke             intro      moss       -             baseAbove
+wp.gunpowder.l02 Harbour Guns             practice   ledger     -             winBefore
+wp.gunpowder.l03 Musket Line              mix        kettle     -             noLastStand
+wp.gunpowder.l04 Star Fort                feature    moss       -             baseAbove
+wp.gunpowder.l05 The Twins' Gambit        lieutenant twins      -             winBefore
+wp.gunpowder.l06 Carnival Night           relief     pip        glass_armies  powerHits
+wp.gunpowder.l07 Cannon Ridge             ramp       ledger     fast_forward  baseAbove
+wp.gunpowder.l08 Grapeshot Valley         puzzle     twins      -             noEconomy
+wp.gunpowder.l09 The Iron Tide            spike      kettle     -             noLastStand
+wp.gunpowder.l10 Boomsworth's Arsenal     boss       boomsworth -             baseAbove
+wp.industrial.l01 Smokestack Dawn          intro      boomsworth -             baseAbove
+wp.industrial.l02 Rail Yard                practice   ledger     -             winBefore
+wp.industrial.l03 Steam and Steel          mix        moss       -             noLastStand
+wp.industrial.l04 Foundry Front            feature    kettle     -             baseAbove
+wp.industrial.l05 Rook's Opening           lieutenant rook       -             winBefore
+wp.industrial.l06 Fair of Wonders          relief     pip        gold_rush     powerHits
+wp.industrial.l07 Iron Bridge              ramp       boomsworth sudden_siege  baseAbove
+wp.industrial.l08 Gear Puzzle              puzzle     rook       -             noEconomy
+wp.industrial.l09 The Black Canal          spike      ledger     -             noLastStand
+wp.industrial.l10 Ada and Ivo's Works      boss       twins      -             baseAbove
+wp.modern.l01    Radio Silence            intro      twins      -             baseAbove
+wp.modern.l02    Trench Lines             practice   boomsworth -             winBefore
+wp.modern.l03    Rooftop War              mix        ledger     -             noLastStand
+wp.modern.l04    Armor Column             feature    moss       -             baseAbove
+wp.modern.l05    Tempest Rising           lieutenant tempest    -             winBefore
+wp.modern.l06    Holiday Truce            relief     kettle     power_hour    powerHits
+wp.modern.l07    Airfield                 ramp       twins      heavy_metal   baseAbove
+wp.modern.l08    Counter Battery          puzzle     tempest    -             noEconomy
+wp.modern.l09    Night Offensive          spike      boomsworth -             noLastStand
+wp.modern.l10    Rook's Endgame           boss       rook       -             baseAbove
+wp.future.l01    Neon Frontier            intro      rook       -             baseAbove
+wp.future.l02    Drone Swarm              practice   twins      -             winBefore
+wp.future.l03    Mag-Rail Run             mix        boomsworth -             noLastStand
+wp.future.l04    Dome City                feature    ledger     -             baseAbove
+wp.future.l05    Rook's Lattice           lieutenant rook       -             winBefore
+wp.future.l06    Zero-G Games             relief     kettle     glass_armies  powerHits
+wp.future.l07    Plasma Storm             ramp       twins      fast_forward  baseAbove
+wp.future.l08    Signal Jam               puzzle     rook       -             noEconomy
+wp.future.l09    The Overclock            spike      boomsworth -             noLastStand
+wp.future.l10    Madame Tempest's Tower   boss       tempest    -             baseAbove
+wp.cosmic.l01    The Launch Pad           intro      tempest    -             baseAbove
+wp.cosmic.l02    Moon Customs             practice   rook       -             winBefore
+wp.cosmic.l03    Tin Can Alley            mix        twins      -             noLastStand
+wp.cosmic.l04    Sea of Showers           feature    boomsworth -             baseAbove
+wp.cosmic.l05    Tempest's Countdown      lieutenant tempest    -             winBefore
+wp.cosmic.l06    Ticker-Tape Parade       relief     ledger     gold_rush     powerHits
+wp.cosmic.l07    Early Bird               ramp       rook       sudden_siege  baseAbove
+wp.cosmic.l08    Square Peg               puzzle     twins      -             noEconomy
+wp.cosmic.l09    The Plughole             spike      tempest    -             noLastStand
+wp.cosmic.l10    The Warden's Throne      boss       warden     -             baseAbove

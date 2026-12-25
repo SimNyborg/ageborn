@@ -24,6 +24,7 @@ import type {
   TimedCommand,
 } from '@/contracts';
 import { LEAD_TUNING, content as realContent } from '@/content';
+import { mintContentFor } from '@/content/mint';
 import { FakeSim, fakeMatchConfig } from '@/contracts/fakes/sim';
 import { RingBuffer, mulberry32, type CosmeticRng } from '@/core';
 import { ageOrder, canEvolve } from '@/render';
@@ -56,7 +57,7 @@ export function showcaseLoadout(c: CompiledContent, age: AgeId): Loadout {
   ];
   const turrets = Object.values(c.turrets).filter((t) => t.age === age);
   const starter = (slot: 'home' | 'field') => Object.values(c.powers).find((p) => p.age === age && p.slot === slot && p.source === 'starter')?.id ?? null;
-  // The Fort slot (A16.14.7): the age's wall, or `&fort=tower|camp|trap` for another kind.
+  // The Fort slot (A16.14.7): the age's wall, or `&fort=tower|camp|trap|mint` for another kind.
   const kind = typeof location === 'undefined' ? 'wall' : (new URLSearchParams(location.search).get('fort') ?? 'wall');
   const fort = Object.values(c.forts ?? {}).find((f) => f.age === age && f.fortKind === kind)?.id ?? null;
   return { units: chosen, turrets: [turrets[0]?.id ?? null, turrets[1]?.id ?? null], powers: { home: starter('home'), field: starter('field') }, fort };
@@ -71,12 +72,15 @@ function sideConfig(c: CompiledContent, label: string, isBot: boolean, level: nu
 }
 
 export function realMatchConfig(format: FormatId, seed: number): MatchConfig {
+  // `&fort=mint` (queue item 42): the Mint content, so both sides carry their age's Mint in the Fort slot
+  const mint = typeof location !== 'undefined' && new URLSearchParams(location.search).get('fort') === 'mint';
+  const c = mint ? mintContentFor() : realContent;
   return {
     seed,
     format,
-    content: realContent,
+    content: c,
     // The opponent is always an AI and labeled so (A7.1).
-    sides: [sideConfig(realContent, 'Sandbox', false, 3), sideConfig(realContent, 'AI Sandbox General', true, 3)],
+    sides: [sideConfig(c, 'Sandbox', false, 3), sideConfig(c, 'AI Sandbox General', true, 3)],
     // Lead a troop (queue item 28 prototype): `&lead=1` lets both sides lead here too
     ...(typeof location !== 'undefined' && new URLSearchParams(location.search).get('lead') === '1' ? { lead: { ...LEAD_TUNING } } : {}),
   };

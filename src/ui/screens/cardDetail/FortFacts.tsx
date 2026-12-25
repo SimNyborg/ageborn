@@ -12,7 +12,7 @@ import { fortEconomyOf, towerRangeOnPad } from '@/core/fortPads';
 import { Pill } from '../../components/Chips';
 import { CLASS_NAME_KEY, ClassIcon } from '../../components/ClassIcon';
 import { FORT_KIND_KEY, FortKindBadge } from '../../components/FortGlyphs';
-import { ageHasSuppress, fortTraits } from '../../components/fortInfo';
+import { ageHasSuppress, fortTraitParams, fortTraits } from '../../components/fortInfo';
 import { formatInt, formatSeconds } from '../../components/format';
 import { BladeIcon, BurstIcon, ClockIcon, CoinIcon, HeartIcon, ProfileIcon, RangeIcon, TowerIcon } from '../../components/icons';
 import { KeyStats, More, type KeyStat } from '../../components/KeyStats';
@@ -27,6 +27,7 @@ const ROLE_KEY: Readonly<Record<FortKind, string>> = {
   tower: 'ui.fort.role.tower',
   camp: 'ui.fort.role.camp',
   trap: 'ui.fort.role.trap',
+  mint: 'ui.fort.role.mint',
 };
 
 const ANSWER_KEY: Readonly<Record<FortKind, string>> = {
@@ -34,6 +35,7 @@ const ANSWER_KEY: Readonly<Record<FortKind, string>> = {
   tower: 'ui.fort.answer.tower',
   camp: 'ui.fort.answer.camp',
   trap: 'ui.fort.answer.trap',
+  mint: 'ui.fort.answer.mint',
 };
 
 /** The diagram shows your half: 1,000 lu across 400 px (0.4 px per lu). */
@@ -110,6 +112,7 @@ const FORT_KEY_FACTS: Record<FortKind, readonly string[]> = {
   tower: ['damage', 'range', 'hp', 'cost'],
   camp: ['levyEvery', 'levyMax', 'cost'],
   trap: ['charges', 'trapDamage', 'splash', 'cost'],
+  mint: ['payout', 'purse', 'cost'],
 };
 
 function Stat(p: { label: string; value: preact.ComponentChildren; testid?: string }) {
@@ -179,6 +182,11 @@ export function FortFacts(p: {
     facts.push({ id: 'trapDamage', icon: <BladeIcon size={30} />, label: t('ui.stat.damage'), value: formatInt(def.trap.damage, locale) });
     if (def.trap.radius > 0) facts.push({ id: 'splash', icon: <BurstIcon size={30} />, label: t('ui.stat.splash'), value: t('ui.unit.lu', { n: formatInt(def.trap.radius, locale) }) });
   }
+  if (def.mint) {
+    // A Mint (queue item 42): what it pays and for how long; the payback is the line under the numbers.
+    facts.push({ id: 'payout', icon: <CoinIcon size={30} />, label: t('ui.fort.mintPayout', { s: formatSeconds(def.mint.everyMs, locale) }), value: formatInt(def.mint.goldPerPayout, locale), testid: 'stat-fort-payout' });
+    facts.push({ id: 'purse', icon: <ClockIcon size={30} />, label: t('ui.fort.mintPurse'), value: formatInt(def.mint.goldPerPayout * def.mint.payouts, locale), testid: 'stat-fort-purse' });
+  }
   const order = FORT_KEY_FACTS[def.fortKind];
   const keyItems = order.map((id) => facts.find((f) => f.id === id)).filter((f): f is KeyStat => !!f).slice(0, 3);
   const rest = facts.filter((f) => !keyItems.includes(f));
@@ -220,7 +228,7 @@ export function FortFacts(p: {
         <div class="cd-tags" data-testid="fort-traits">
           {fortTraits(def, true, ageHasSuppress(content, def.age)).map((k) => (
             <Pill key={k} tone={k === 'fort.trait.heavyX2' || k === 'fort.trait.decay' || k === 'fort.trait.siege' ? 'red' : 'neutral'}>
-              {t(k)}
+              {t(k, fortTraitParams(content, def))}
             </Pill>
           ))}
         </div>

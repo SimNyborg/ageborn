@@ -635,3 +635,79 @@ describe('R4: the turn for home is a hop', () => {
     expect(liftAtFlip).toBeGreaterThan(2);
   });
 });
+
+describe('item 57 R2: step-and-stop below the slowest walk cycle', () => {
+  // a walk of 8 frames x 100 ms at a natural 60 lu/s: the slowest cycle (3x) follows 20 lu/s, a frame then lasts 300 ms
+  function walker(): AtlasData {
+    const s = sheet();
+    const walk = Array.from({ length: 8 }, (_, i) => at(i - 4, 40, 30));
+    return {
+      ...s,
+      animations: { ...s.animations, walk },
+      clips: { ...s.clips, walk: { durationsMs: Array(8).fill(100), loop: true, naturalSpeedLuPerS: 60 } },
+    } as AtlasData;
+  }
+  const pose = (x: number) => ({ x, y: -118, facing: 1 as const, hpBp: 10000, shieldBp: 0, stunned: false, frozen: false, alpha: 1, levelTrim: 'none' as const, roleGlyph: 'epic' as const });
+  type Walker = Dying & { setGait(o: { speedLuPerS: number }): void };
+  const clockOf = (v: UnitView): number => (v as unknown as { base: { t: number } }).base.t;
+
+  function run(speed: number, ms = 6000) {
+    const v = view(walker()) as Walker;
+    let x = 0;
+    v.setPose(pose(x));
+    v.setGait({ speedLuPerS: speed });
+    v.play('walk', { loop: true });
+    const out: { x: number; drawn: number; clock: number }[] = [];
+    for (let t = 0; t < ms; t += 16) {
+      x += (speed * 16) / 1000;
+      v.setPose(pose(x));
+      v.update(16);
+      out.push({ x, drawn: v.root.x + body(v).x, clock: clockOf(v) });
+    }
+    return out;
+  }
+
+  it('at half the slowest pace it stands between steps, keeps the sim pace on average and is never more than half a stride behind', () => {
+    const r = run(10);
+    // stands: the walk clock waits for at least a few frames at a time
+    let standFrames = 0;
+    let longest = 0;
+    for (let i = 1; i < r.length; i++) {
+      if (r[i]!.clock === r[i - 1]!.clock) standFrames++;
+      else standFrames = 0;
+      longest = Math.max(longest, standFrames);
+    }
+    expect(longest * 16).toBeGreaterThan(200);
+    // the body never runs ahead of its sim x and lags at most half a stride (20 lu/s x 2400 ms / 2 = 24 lu)
+    for (const p of r.slice(10)) {
+      expect(p.x - p.drawn).toBeGreaterThan(-0.01);
+      expect(p.x - p.drawn).toBeLessThan(24.5);
+    }
+    // on average it keeps the sim pace (6 s at 10 lu/s = 60 lu)
+    const last = r[r.length - 1]!;
+    expect(last.drawn).toBeGreaterThan(60 - 25);
+  });
+
+  it('the body moves only with the feet: each step of the body is the slowest cycle pace times a frame (no skating)', () => {
+    const r = run(10);
+    const jumps: number[] = [];
+    for (let i = 1; i < r.length; i++) {
+      const d = r[i]!.drawn - r[i - 1]!.drawn;
+      if (Math.abs(d) > 1e-6) jumps.push(d);
+    }
+    expect(jumps.length).toBeGreaterThan(5);
+    // forward only, and never more than one frame of the feet (20 lu/s x 300 ms = 6 lu)
+    for (const d of jumps) {
+      expect(d).toBeGreaterThan(0);
+      expect(d).toBeLessThanOrEqual(6 + 1e-6);
+    }
+    // and most are a whole frame of the feet: a slowed walk would move the body 3 lu a frame while its feet move 6
+    const whole = jumps.filter((d) => d > 6 - 1e-6).length;
+    expect(whole / jumps.length).toBeGreaterThan(0.6);
+  });
+
+  it('at or above the slowest pace it never stands (the plain walk and its frame lock)', () => {
+    const r = run(30);
+    for (let i = 20; i < r.length; i++) expect(r[i]!.clock).not.toBe(r[i - 1]!.clock);
+  });
+});

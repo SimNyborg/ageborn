@@ -155,6 +155,10 @@ const A13: Record<string, string[]> = {
     'sapper_burst', 'overrun_trample', 'rampage_roar', 'spot_flare', 'line_present', 'square_form', 'warcry_forward',
     'charge_rise_industrial', 'armour_ping', 'glance_ricochet', 'aim_cock', 'raid_dash_motor', 'shield_shatter_metal',
   ],
+  // The menus' reward moments and the Mint's own (UI-SOUNDS, 2026-12-25; the A13 rows "Reward moments" and "The Mint"
+  // go in with the orchestrator's merge)
+  rewards: ['rank_up', 'rank_top', 'frame_on', 'mark_arrive'],
+  mint: ['mint_payout', 'mint_close', 'mint_collapse'],
 };
 const A13_IDS = Object.values(A13).flat();
 
@@ -175,7 +179,8 @@ describe('sound manifest (A13)', () => {
     // + the 17 of the Result's victory moments (2026-10-08) + the 11 of the combat sound pass (2026-10-18)
     // + the 6 of visible battle damage (queue item 40, 2026-11-01) + the 8 of Amber and Dust's collect moment (queue item 48)
     // + the 20 of signatures drop 1 (F1-AUDIO, 2026-12-23) + the 20 of signatures drop 2 (AUDIO-2, 2026-12-24)
-    expect(A13_IDS).toHaveLength(459);
+    // + the 4 reward moments and the Mint's 3 (UI-SOUNDS, 2026-12-25)
+    expect(A13_IDS).toHaveLength(466);
     expect([...SOUND_IDS].sort()).toEqual([...A13_IDS].sort());
   });
 
@@ -187,8 +192,10 @@ describe('sound manifest (A13)', () => {
       expect(d.variants.length, id).toBeGreaterThanOrEqual(3);
       expect(d.variants.length, id).toBeLessThanOrEqual(5);
       expect(SOUND_GROUPS, id).toContain(d.group);
-      // UI sounds and Amber and Dust's collect moment (queue item 48) play on the UI bus
-      expect(d.bus, id).toBe(d.group === 'ui' || d.group === 'currency' ? 'ui' : 'sfx');
+      // UI sounds, Amber and Dust's collect moment (queue item 48) and the menus' reward moments play on the UI bus, but
+      // the level mark's arrival, which the card's showcase plays on the effects bus with its neighbours (UI-SOUNDS)
+      const ui = d.group === 'ui' || d.group === 'currency' || (d.group === 'rewards' && id !== 'mark_arrive');
+      expect(d.bus, id).toBe(ui ? 'ui' : 'sfx');
     }
     for (const id of A13.ui!) expect(sounds[id]!.bus).toBe('ui');
   });
@@ -231,7 +238,9 @@ describe('sound manifest (A13)', () => {
     // The telegraph spans the 1.0 s power telegraph (A2.9); the evolve riser the 2.5 s ascension.
     expect(seconds('power_telegraph')).toBeGreaterThan(0.9);
     expect(seconds('power_telegraph')).toBeLessThan(1.2);
-    for (const id of SOUND_IDS) expect(seconds(id), id).toBeLessThanOrEqual(3.5);
+    // Rank 40's Large moment runs about 4 s (its stars and the close, design 6.10; UI-SOUNDS); every other sound 3.5 s
+    expect(seconds('rank_top')).toBeGreaterThanOrEqual(3.5);
+    for (const id of SOUND_IDS) expect(seconds(id), id).toBeLessThanOrEqual(id === 'rank_top' ? 4.5 : 3.5);
   });
 
   it('makes every variant of a sound differ from the others', () => {

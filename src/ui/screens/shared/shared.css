@@ -365,3 +365,31 @@
   flex-wrap: wrap;
   gap: var(--ui-s2);
 }
+
+/* Queue item 41: a leaderboard run being dealt by the server, when it takes a moment. */
+.board-starting {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-s2);
+  padding: var(--ui-s2) var(--ui-s4);
+  border: 1px solid var(--ui-edge);
+  border-radius: var(--ui-r-pill);
+  background: var(--ui-surface-3);
+  box-shadow: var(--ui-e4);
+  color: var(--ui-text);
+  font: 800 var(--ui-fs-label) / var(--ui-lh-label) var(--ui-font-text);
+  transform: translate(-50%, -50%);
+  animation: ui-pop var(--ui-dur-medium) var(--ui-ease-back) both;
+}
+.board-starting__spin {
+  width: 18px;
+  height: 18px;
+  border: 3px solid var(--ui-gold);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: ui-spin 0.8s linear infinite;
+}

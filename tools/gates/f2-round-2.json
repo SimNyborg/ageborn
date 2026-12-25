@@ -1,0 +1,17 @@
+{
+  "run": "Signatures drop 2, fix round F2, cloud round 2 at release size, measured against drop 1, with the raider hold-back beside it (PLAN-2 8.5; tools/gates/README.md 'Drop 2, F2 cloud round 2: five machines')",
+  "commit": "3665de651c88ec0c2df55534a245b248a2f998ca",
+  "note": "Read this file with `git show FETCH_HEAD:tools/gates/f2-round-2.json`: the measured commit is this file's parent, so the file is not in its checkout. The measured commit is f2-lead 6efc1d5c (round 2's numbers, matrix sig2-08564c53, SIG-CONTENT's texts) merged with f2-gates on main-ipy06f. Follow drop 2 run 1's shard commands in the README exactly ('Drop 2 release run 1: five machines'), with the env below exported (GATES_DROP=2 is part of it) for the list, the tiny check and the run, and your shard's expression as RX. The expressions leave out g7.exploits.short.* with their references, sigrows and the bench. Shard 2 then plays the raider hold-back before its git add (shard2_appends). Reports go to reports/sig2-release and reports/sig2-release-live, and shard 2's hold-back to reports/sig2-holdback.",
+  "env": { "GATES_DROP": "2", "GATES_EXCEPT": "legion,testudo,mono_legion,legion_screen,legion_push" },
+  "workers": 4,
+  "shards": {
+    "1": "^(duels$|kinds$|(live\\.)?g7\\.exploits\\.standard\\.)",
+    "2": "^(g1\\.(stone|bronze|medieval|gunpowder)\\.|g5\\.(liverules\\.)?short(\\.medieval)?$)",
+    "3": "^(g1\\.industrial\\.|g6\\.industrial\\.)",
+    "4": "^(g1p\\.|g6\\.gunpowder\\.|(live\\.)?g7\\.forts\\.)",
+    "5": "^(g5\\.(liverules\\.)?(standard|full)$|(live\\.)?g7\\.(mirror\\.|lane$))"
+  },
+  "shard2_appends": "after the release batches and before git add: `tools/gates/holdback.sh tiny` then `tools/gates/holdback.sh release` (GATES_WORKERS=4), then `mkdir -p reports/sig2-holdback && git add -f reports/sig2-holdback`",
+  "minutes": { "1": "about 42", "2": "about 47 with the hold-back", "3": "about 43", "4": "about 41", "5": "about 45" },
+  "results": "push reports/sig2-release and reports/sig2-release-live (git add -f; mkdir -p both first), and on shard 2 reports/sig2-holdback, to your own branch gates-f2r2-<N>"
+}

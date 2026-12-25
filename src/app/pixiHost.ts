@@ -6,6 +6,7 @@
  * frame first steps the sim and updates the view, then Pixi renders once.
  */
 import { Application, UPDATE_PRIORITY, type Container, type TextureSource } from 'pixi.js';
+import { keepEventsClean } from '@/render/pixiEvents';
 import type { GpuHooks } from '@/visuals/gpuUpload';
 import type { FrameScheduler } from './session';
 
@@ -148,6 +149,8 @@ export async function createPixiHost(el: HTMLElement, o: { webgpu?: boolean } = 
     resolution: Math.min(window.devicePixelRatio || 1, 2),
     autoDensity: true,
   });
+  // Pixi's pooled events kept the last element under the pointer, and with it screens the UI had left (MEM follow-up)
+  keepEventsClean(app.renderer);
   app.canvas.setAttribute('data-testid', 'game-canvas');
   app.canvas.style.display = 'block';
   el.appendChild(app.canvas);
