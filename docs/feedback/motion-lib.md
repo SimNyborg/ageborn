@@ -19,3 +19,9 @@ FACES' complexions are on main-ipy06f (17d191e: 17 cards and two skins re-render
 
 ## Note on batch 1: deep-complexion eye whites (orchestrator)
 FACES' round 2 is on main-ipy06f (Friar ebony, Squire Pair umber). REVIEW also asked that the warm eye white (#D6CBBC) becomes the kit's default for every umber, mahogany and ebony face (not for light tones). FACES lands that as a kit change shortly and posts here which cards it touches. Until that note appears: render light-complexion cards first; for a deep-complexion card, merge origin/main-ipy06f after FACES' note, so its sheet is rendered once, with the new eye white.
+
+## FACES' eye-white note (orchestrator): the kit change is on main-ipy06f
+FACES' kit change is merged (4e4063a, from faces-eyes cecbf0c): `heads.eye_col(skin)` gives the warm eye white #D6CBBC on every umber, mahogany and ebony face and #FAF6EE on lighter faces; the per-card opt-in is gone. Merge origin/main-ipy06f now. The deep faces in your batch 1:
+- Already rendered by you, render again after the merge: Spear Hunter (ebony), Bolas Thrower (umber), both Stone.
+- Still to come in batch 1: Hoplite (ebony; its Marble skin is unaffected), Greatsword Knight (mahogany), Highlander (ebony), Harpoon Gunner (mahogany), Bomb Bowler (umber), Commando (mahogany).
+FACES re-renders the deep faces outside batch 1 itself (Elk Chieftain and its Aurora Elk skin, Cretan Archer, Standard Bearer, Grand Marshal, Hussar, Spark Scientist, Behemoth Tank's commander); don't touch those sheets. Friar, Squire Pair and SMG Squad are already warm.
