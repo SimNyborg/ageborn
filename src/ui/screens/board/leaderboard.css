@@ -308,6 +308,21 @@
   bottom: 0;
   margin-top: var(--ui-s1);
 }
+/* The rows scrolling under the pinned row never show in the gap above it or the strip below it (item 59): it stands
+   on a mat of the list's own ground. */
+.lb-row.lb-row--pinned {
+  box-shadow:
+    0 calc(-1 * var(--ui-s1) - 2px) 0 2px var(--ui-bg),
+    0 12px 0 2px var(--ui-bg),
+    var(--ui-e2);
+}
+.lb-row.lb-row--mine.lb-row--pinned {
+  box-shadow:
+    0 0 0 1px var(--ui-gold),
+    0 calc(-1 * var(--ui-s1) - 2px) 0 2px var(--ui-bg),
+    0 12px 0 2px var(--ui-bg),
+    var(--ui-e3);
+}
 .lb-row--ghostme {
   z-index: 2;
   border-style: dashed;
