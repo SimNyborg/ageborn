@@ -8,7 +8,9 @@ of his head. The tunic is short so the legs show in the walk. Skin and wood stay
 saturation (A11 rule).
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
-  idle    bounces the club on the beat (it lifts and drops with a dip), weight shift, blink
+  idle    moves.idle_v3 (item 57 C4): two breaths of about 1.2 s in a loop of about 2.5 s, the weight on the
+          back foot for one and the front foot for the next, a slower exhale and a held top; on the second
+          breath he lifts the club and taps it down with a dip (the secondary action), a blink on the tap
   walk    walk v3 bounce jog at ground speed (ANIM_SPEC G1): the club on his shoulder, the far
           arm pumping, planted feet, a trailing toe on the contact frames
   attack_b  horizontal baseball sweep at chest height
@@ -17,9 +19,12 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
           back with the club cocked high behind his head (the held extreme reads as a black
           silhouette), hops in with the club whipping over the top (two smear frames), smashes it
           into the ground (dust, impact lines, yell), the club BOUNCES back up and settles
-  hit     light: head snaps back, front foot up, eyes squeezed, then an overshoot forward
-  die     D1 fling and spin: the club flies up out of his hand, he spins 1.25 turns, lands
-          on his back with X eyes and his tongue out
+  hit     moves.hit_v2 light (C3, 250 ms): knocked back and down, the head snaps back, the hips sink and the
+          knees give, the club dips instead of rising (it stretched him up 18 lu before), eyes squeezed
+  die     moves.die_d1v2 "back" (C1, about 750 ms): struck and held leaning back, thrown up and back on an arc
+          of about 0.4 x his height turning a quarter turn (at most 28 degrees a step), a hard landing on his
+          back with a squash and a dust poof, one bounce, X eyes and his tongue out; the club leaves his hand
+          on the launch and falls in one arc (C7) to land on the ground in front of him
 """
 import math
 
@@ -548,18 +553,21 @@ STANCE = merge(club_arm(-15, 25, 48), off_arm(-70, -30), {"torso": {"r": -3}, "c
 
 
 def _idle(f):
-    # the club bounces on the beat: up on 1-2, dropped on 3 (dip), a second small beat on 6
-    lift = [0.0, 0.7, 1.0, -0.6, 0.2, -0.3][f]
-
+    # moves.idle_v3 key f of 6: the club rides the breath a little, rises on key 4 (the second breath's top) and
+    # is tapped down on key 5 with a dip of the hips; the off hand drifts with the breath
     def extra(ctx):
+        acc = ctx["acc"]
+        lift = -0.25 * ctx["c"] + (1.0 if acc > 0 else (-0.7 if acc < 0 else 0.0))
         return merge(club_arm(-15 + 6 * lift, 25 + 10 * lift, 48 + 10 * lift), {
             "club": {"rx": -14},
             "body": squash(-0.03 * max(0.0, -lift)),
             "hips": {"z": 1.2 * min(0.0, lift)},
-            "arm_l": {"r": -4 * ctx["lag"]}, "fore_l": {"r": 5 * max(0.0, -lift)},
+            "arm_l": {"r": -4 * ctx["c"] + 3 * ctx["sh"]}, "fore_l": {"r": 5 * max(0.0, -lift)},
+            "brow": {"z": -0.5 if acc > 0 else 0.0},
+            "hair": {"r": 3 * ctx["c"]},
         })
     base = merge({k: v for k, v in STANCE.items() if k not in ("arm_r", "fore_r", "club")})
-    return M.idle_v2(f, base, frames=6, extra=extra, face_blink=F.expr("blink"), blink=4)
+    return M.idle_v3(f, base, extra=extra, face_blink=F.expr("blink"), blink=5)
 
 
 # -- walk v3: G1 bounce jog at ground speed (card 70 x 1.25 = 87.5 lu/s), 8 x 70 ms -----------------
@@ -766,33 +774,46 @@ def _attack_c():
 
 
 def _hit(k):
+    # C3 light: rocked back and down; the club arm drops (the club tips back but its head goes down, so the
+    # silhouette's top never rises), the far arm flies out low behind, the knees give with the sinking hips
     def recoil(a):
-        return {"head": {"r": 16 * a}, "torso": {"r": 12 * a},
-                "thigh_r": {"r": 22 * max(a, 0)}, "shin_r": {"r": -26 * max(a, 0)},
-                "arm_r": {"r": 12 * a}, "club": {"r": 14 * a},
-                "arm_l": {"r": 40 * a}, "fore_l": {"r": 20 * a},
-                "brow": {"z": 1.6 * max(a, 0)}, "hair": {"r": 10 * a}}
-    return M.hit_light(k, STANCE, recoil, face_hurt=F.expr("squeeze", "grit"),
-                       face_back=F.expr("grit") if k == 2 else None)
+        return {"head": {"r": 18 * a}, "torso": {"r": 13 * a},
+                "thigh_r": {"r": 8 * max(a, 0)}, "shin_r": {"r": -14 * max(a, 0)},
+                "thigh_l": {"r": -5 * max(a, 0)}, "shin_l": {"r": -9 * max(a, 0)},
+                "arm_r": {"r": -14 * a}, "fore_r": {"r": -10 * a}, "club": {"r": 10 * a},
+                "arm_l": {"r": 18 * a}, "fore_l": {"r": 16 * a},
+                "brow": {"z": 1.4 * max(a, 0)}, "hair": {"r": 10 * a}}
+    return M.hit_v2(k, "light", STANCE, recoil, face_hurt=F.expr("squeeze", "grit"),
+                    face_back=F.expr("grit") if k == 2 else None)
 
 
-# die D1: fling and spin; the club leaves the hand on step 1 and tumbles up and away
-LOOSE = [None, (10, 0, 70, 50), (8, 0, 92, 170), (10, 0, 98, 300), (14, 0, 84, 420),
-         (18, 0, 56, 530), (21, 0, 28, 610), (23, 0, 9, 630), (24, 0, 11, 632), (24, 0, 9, 630)]
+# die D1 v2 "back" (C1): the arc's height and length are this troop's own (C10)
+DIE_NAME = "d1.back"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_LIFT = round(M.vary(SLUG, "d1.lift", 0.34, 0.44), 3)
+DIE_DIST = round(M.vary(SLUG, "d1.dist", 0.9, 1.1), 3)
+# the loose club (its joint at the club's middle): it leaves the hand on the launch pose (1), flung up and forward
+# while he flies back, turns over in the air and lands lying on the ground in front of him (C7)
+LOOSE = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=1, start=(9.0, 64.0), v0=(70.0, 100.0), floor_z=9.5, r0=50.0,
+                    spin_dps=750.0, g=2200.0)
 
 
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    pose = merge(STANCE, M.die_d1(k, center_z=28.0, lie_z=11.0, height=HEIGHT_LU), {
+    ctx = M.d1v2_ctx(k, "back")
+    flail = ctx["flail"]
+    pose = merge(STANCE, M.die_d1v2(k, center_z=28.0, lie_z=11.0, height=HEIGHT_LU, variant="back",
+                                    lift=DIE_LIFT, dist=DIE_DIST), {
         "torso": {"r": 10 * flail}, "head": {"r": 14 * flail - 6},
         "arm_r": {"r": 70 * flail + 30}, "fore_r": {"r": 30 * flail},
         "arm_l": {"r": 110 * flail + 30}, "fore_l": {"r": 40 * flail},
         "thigh_r": {"r": 40 * flail + 20}, "shin_r": {"r": -30 * flail},
         "thigh_l": {"r": -20 * flail + 10}, "shin_l": {"r": -20 * flail},
+        "hair": {"r": 14 * flail},
     })
     if LOOSE[k] is not None:
-        x, y, z, r = LOOSE[k]
+        x, z, r = LOOSE[k]
         pose["club"] = dict(pose.get("club", {}), hide=True)
+        pose["strap"] = {"hide": True}
         pose["club_loose"] = {"show": True, "x": x, "z": z, "r": r}
     if k == 0:
         pose = merge(pose, F.expr("squeeze", "yell"))
@@ -803,17 +824,22 @@ def _die(k):
     return pose
 
 
+def _die_clip():
+    land = M.D1_V2["back"]["poses"][4]["x"] * DIE_DIST
+    ov = {4: [M.ground_dust(land - 4.0, size_lu=9.0, seed=31, puffs=5, spread=1.6)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+
+
 def clips():
     cl = [
-        # 6 unique idle poses in the same 920 ms (atlas budget)
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        # moves.idle_v3: 6 unique key poses (the shipped budget) in the idle.small table's 9 uneven steps
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        # 8 unique KO poses in the 10 death steps (the last ones hold; atlas budget)
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        # 8 unique poses in the d1.back table's 10 steps (the struck pose plays two)
+        _die_clip(),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

@@ -11,7 +11,7 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
   walk    walk v3 bounce jog (ANIM_SPEC G1): the loaded sling low at the hip, the far arm pumping
   attack_b  low whirl at the hip, underhand flick (A and B loop the whirl while the sim wind-up
           lasts: holdLoop)
-  attack  SLING WINDMILL: dips, whirls the sling over his head (a held ring-smear frame of a
+  attack  (item 57 C5: on the sling timing family, moves.attack_ms("sling"); A and B) SLING WINDMILL: dips, whirls the sling over his head (a held ring-smear frame of a
           full turn, then half a turn more coming down behind him), steps in and releases
           side-arm at hip height (the rock leaves the cup on the impact frame; the
           projectile spawns at the per-frame `muzzle`), the empty cup flaps up, then he
@@ -455,9 +455,11 @@ def _attack_clip():
         5: [dict(ring, t0=0.0, t1=0.85, samples=10, lines=3)],
         6: [{"kind": "dust", "ground": (13.0, 0.0), "size_lu": 5.5, "puffs": 3, "seed": 4, "spread": 0.8}],
     }
-    return M.clip("attack", [_attack_pose(f) for f in range(11)], M.SMALL_MELEE_MS,
+    # item 57 C5: the sling's own beat (moves.attack_ms("sling")): the whirl speeds up over shortening steps, a
+    # snap release, the empty cord flapping long; durationMs 680 and the impact at 290 ms as before
+    return M.clip("attack", [_attack_pose(f) for f in range(11)], M.attack_ms("sling"),
                   impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov,
-                  extra={"holdStep": 3, "holdLoop": [3, 4]})
+                  extra=M.attack_timing("sling", holdStep=3, holdLoop=[3, 4]))
 
 
 # -- attack B: low whirl at the hip, underhand flick (ANIM_SPEC appendix B) ------------------------
@@ -519,9 +521,9 @@ def _attack_b():
         6: [{"kind": "dust", "ground": (10.0, 0.0), "size_lu": 5.0, "puffs": 3, "seed": 14, "spread": 0.8}],
     }
     reuse = {0: ("attack", 0), 1: ("attack", 1), 8: ("attack", 8), 9: ("attack", 9), 10: ("attack", 10)}
-    return M.clip("attack_b", [_b_pose(i) for i in range(11)], M.SMALL_MELEE_MS,
+    return M.clip("attack_b", [_b_pose(i) for i in range(11)], M.attack_ms("sling"),
                   impact=M.SMALL_MELEE_IMPACT, overlays=ov, reuse=reuse,
-                  extra={"holdStep": 3, "holdLoop": [3, 4]})
+                  extra=M.attack_timing("sling", holdStep=3, holdLoop=[3, 4]))
 
 
 def _hit(k):

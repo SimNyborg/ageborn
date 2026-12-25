@@ -2,18 +2,18 @@
  "frames": {
   "bonker@pumpkin_head_idle_00": {
    "frame": {
-    "x": 2104,
-    "y": 2,
-    "w": 186,
-    "h": 192
+    "x": 1425,
+    "y": 395,
+    "w": 190,
+    "h": 190
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 185,
-    "y": 150,
-    "w": 186,
-    "h": 192
+    "x": 184,
+    "y": 153,
+    "w": 190,
+    "h": 190
    },
    "sourceSize": {
     "w": 478,
@@ -26,9 +26,9 @@
   },
   "bonker@pumpkin_head_idle_00_team": {
    "frame": {
-    "x": 2539,
-    "y": 522,
-    "w": 112,
+    "x": 2807,
+    "y": 2,
+    "w": 113,
     "h": 103
    },
    "rotated": false,
@@ -36,7 +36,7 @@
    "spriteSourceSize": {
     "x": 175,
     "y": 221,
-    "w": 112,
+    "w": 113,
     "h": 103
    },
    "sourceSize": {
@@ -50,18 +50,18 @@
   },
   "bonker@pumpkin_head_idle_01": {
    "frame": {
-    "x": 1108,
-    "y": 2,
-    "w": 181,
-    "h": 204
+    "x": 568,
+    "y": 422,
+    "w": 182,
+    "h": 199
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 185,
-    "y": 138,
-    "w": 181,
-    "h": 204
+    "y": 142,
+    "w": 182,
+    "h": 199
    },
    "sourceSize": {
     "w": 478,
@@ -74,18 +74,18 @@
   },
   "bonker@pumpkin_head_idle_01_team": {
    "frame": {
-    "x": 2666,
-    "y": 354,
-    "w": 109,
-    "h": 105
+    "x": 2567,
+    "y": 256,
+    "w": 111,
+    "h": 106
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 177,
-    "y": 217,
-    "w": 109,
-    "h": 105
+    "x": 175,
+    "y": 215,
+    "w": 111,
+    "h": 106
    },
    "sourceSize": {
     "w": 478,
@@ -98,18 +98,18 @@
   },
   "bonker@pumpkin_head_idle_02": {
    "frame": {
-    "x": 1054,
-    "y": 461,
-    "w": 176,
-    "h": 212
+    "x": 387,
+    "y": 458,
+    "w": 177,
+    "h": 207
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 186,
-    "y": 128,
-    "w": 176,
-    "h": 212
+    "y": 132,
+    "w": 177,
+    "h": 207
    },
    "sourceSize": {
     "w": 478,
@@ -122,18 +122,18 @@
   },
   "bonker@pumpkin_head_idle_02_team": {
    "frame": {
-    "x": 2960,
-    "y": 125,
-    "w": 108,
-    "h": 108
+    "x": 2408,
+    "y": 411,
+    "w": 109,
+    "h": 109
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 177,
-    "y": 212,
-    "w": 108,
-    "h": 108
+    "x": 176,
+    "y": 210,
+    "w": 109,
+    "h": 109
    },
    "sourceSize": {
     "w": 478,
@@ -146,18 +146,18 @@
   },
   "bonker@pumpkin_head_idle_03": {
    "frame": {
-    "x": 1477,
+    "x": 1005,
     "y": 2,
-    "w": 188,
-    "h": 199
+    "w": 187,
+    "h": 196
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 186,
-    "y": 142,
-    "w": 188,
-    "h": 199
+    "x": 185,
+    "y": 145,
+    "w": 187,
+    "h": 196
    },
    "sourceSize": {
     "w": 478,
@@ -170,18 +170,18 @@
   },
   "bonker@pumpkin_head_idle_03_team": {
    "frame": {
-    "x": 2429,
-    "y": 303,
-    "w": 113,
-    "h": 108
+    "x": 2530,
+    "y": 636,
+    "w": 114,
+    "h": 107
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 177,
-    "y": 213,
-    "w": 113,
-    "h": 108
+    "x": 176,
+    "y": 215,
+    "w": 114,
+    "h": 107
    },
    "sourceSize": {
     "w": 478,
@@ -194,18 +194,18 @@
   },
   "bonker@pumpkin_head_idle_04": {
    "frame": {
-    "x": 1234,
-    "y": 435,
-    "w": 184,
-    "h": 202
+    "x": 387,
+    "y": 239,
+    "w": 176,
+    "h": 215
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 183,
-    "y": 138,
-    "w": 184,
-    "h": 202
+    "x": 186,
+    "y": 124,
+    "w": 176,
+    "h": 215
    },
    "sourceSize": {
     "w": 478,
@@ -218,18 +218,18 @@
   },
   "bonker@pumpkin_head_idle_04_team": {
    "frame": {
-    "x": 2569,
-    "y": 190,
-    "w": 112,
-    "h": 109
+    "x": 2438,
+    "y": 143,
+    "w": 109,
+    "h": 111
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 175,
-    "y": 212,
-    "w": 112,
-    "h": 109
+    "x": 178,
+    "y": 209,
+    "w": 109,
+    "h": 111
    },
    "sourceSize": {
     "w": 478,
@@ -242,18 +242,18 @@
   },
   "bonker@pumpkin_head_idle_05": {
    "frame": {
-    "x": 1910,
-    "y": 2,
-    "w": 190,
-    "h": 193
+    "x": 1619,
+    "y": 389,
+    "w": 196,
+    "h": 188
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 183,
-    "y": 149,
-    "w": 190,
-    "h": 193
+    "x": 186,
+    "y": 156,
+    "w": 196,
+    "h": 188
    },
    "sourceSize": {
     "w": 478,
@@ -266,18 +266,18 @@
   },
   "bonker@pumpkin_head_idle_05_team": {
    "frame": {
-    "x": 2658,
-    "y": 463,
-    "w": 115,
-    "h": 103
+    "x": 2924,
+    "y": 108,
+    "w": 114,
+    "h": 102
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 174,
-    "y": 220,
-    "w": 115,
-    "h": 103
+    "x": 177,
+    "y": 223,
+    "w": 114,
+    "h": 102
    },
    "sourceSize": {
     "w": 478,
@@ -290,8 +290,8 @@
   },
   "bonker@pumpkin_head_walk_00": {
    "frame": {
-    "x": 1942,
-    "y": 401,
+    "x": 1268,
+    "y": 400,
     "w": 153,
     "h": 193
    },
@@ -314,8 +314,8 @@
   },
   "bonker@pumpkin_head_walk_00_team": {
    "frame": {
-    "x": 2429,
-    "y": 523,
+    "x": 2705,
+    "y": 474,
     "w": 102,
     "h": 98
    },
@@ -338,8 +338,8 @@
   },
   "bonker@pumpkin_head_walk_01": {
    "frame": {
-    "x": 243,
-    "y": 583,
+    "x": 1928,
+    "y": 190,
     "w": 159,
     "h": 179
    },
@@ -362,8 +362,8 @@
   },
   "bonker@pumpkin_head_walk_01_team": {
    "frame": {
-    "x": 2558,
-    "y": 672,
+    "x": 2864,
+    "y": 612,
     "w": 95,
     "h": 90
    },
@@ -386,8 +386,8 @@
   },
   "bonker@pumpkin_head_walk_02": {
    "frame": {
-    "x": 2099,
-    "y": 396,
+    "x": 1372,
+    "y": 199,
     "w": 161,
     "h": 192
    },
@@ -410,8 +410,8 @@
   },
   "bonker@pumpkin_head_walk_02_team": {
    "frame": {
-    "x": 2777,
-    "y": 464,
+    "x": 2789,
+    "y": 219,
     "w": 96,
     "h": 103
    },
@@ -434,8 +434,8 @@
   },
   "bonker@pumpkin_head_walk_03": {
    "frame": {
-    "x": 1422,
-    "y": 415,
+    "x": 754,
+    "y": 422,
     "w": 155,
     "h": 199
    },
@@ -458,8 +458,8 @@
   },
   "bonker@pumpkin_head_walk_03_team": {
    "frame": {
-    "x": 2960,
-    "y": 348,
+    "x": 2704,
+    "y": 2,
     "w": 99,
     "h": 106
    },
@@ -482,7 +482,7 @@
   },
   "bonker@pumpkin_head_walk_04": {
    "frame": {
-    "x": 2294,
+    "x": 1617,
     "y": 2,
     "w": 153,
     "h": 189
@@ -506,8 +506,8 @@
   },
   "bonker@pumpkin_head_walk_04_team": {
    "frame": {
-    "x": 2655,
-    "y": 570,
+    "x": 2758,
+    "y": 576,
     "w": 102,
     "h": 98
    },
@@ -530,8 +530,8 @@
   },
   "bonker@pumpkin_head_walk_05": {
    "frame": {
-    "x": 2264,
-    "y": 581,
+    "x": 1819,
+    "y": 570,
     "w": 161,
     "h": 173
    },
@@ -554,8 +554,8 @@
   },
   "bonker@pumpkin_head_walk_05_team": {
    "frame": {
-    "x": 2657,
-    "y": 672,
+    "x": 2963,
+    "y": 612,
     "w": 97,
     "h": 86
    },
@@ -578,8 +578,8 @@
   },
   "bonker@pumpkin_head_walk_06": {
    "frame": {
-    "x": 2264,
-    "y": 391,
+    "x": 1763,
+    "y": 195,
     "w": 161,
     "h": 186
    },
@@ -602,8 +602,8 @@
   },
   "bonker@pumpkin_head_walk_06_team": {
    "frame": {
-    "x": 2761,
-    "y": 571,
+    "x": 2811,
+    "y": 474,
     "w": 98,
     "h": 97
    },
@@ -626,8 +626,8 @@
   },
   "bonker@pumpkin_head_walk_07": {
    "frame": {
-    "x": 1581,
-    "y": 407,
+    "x": 913,
+    "y": 408,
     "w": 157,
     "h": 197
    },
@@ -650,8 +650,8 @@
   },
   "bonker@pumpkin_head_walk_07_team": {
    "frame": {
-    "x": 2779,
-    "y": 356,
+    "x": 2682,
+    "y": 253,
     "w": 103,
     "h": 104
    },
@@ -674,8 +674,8 @@
   },
   "bonker@pumpkin_head_attack_00": {
    "frame": {
-    "x": 1102,
-    "y": 220,
+    "x": 440,
+    "y": 2,
     "w": 176,
     "h": 211
    },
@@ -698,8 +698,8 @@
   },
   "bonker@pumpkin_head_attack_00_team": {
    "frame": {
-    "x": 2960,
-    "y": 237,
+    "x": 2648,
+    "y": 634,
     "w": 106,
     "h": 107
    },
@@ -722,8 +722,8 @@
   },
   "bonker@pumpkin_head_attack_01": {
    "frame": {
-    "x": 1900,
-    "y": 203,
+    "x": 1185,
+    "y": 202,
     "w": 183,
     "h": 194
    },
@@ -746,8 +746,8 @@
   },
   "bonker@pumpkin_head_attack_01_team": {
    "frame": {
-    "x": 2877,
-    "y": 565,
+    "x": 2913,
+    "y": 416,
     "w": 111,
     "h": 96
    },
@@ -770,8 +770,8 @@
   },
   "bonker@pumpkin_head_attack_02": {
    "frame": {
-    "x": 470,
-    "y": 272,
+    "x": 229,
+    "y": 298,
     "w": 154,
     "h": 258
    },
@@ -794,8 +794,8 @@
   },
   "bonker@pumpkin_head_attack_02_team": {
    "frame": {
-    "x": 2,
-    "y": 617,
+    "x": 1524,
+    "y": 589,
     "w": 102,
     "h": 145
    },
@@ -818,7 +818,7 @@
   },
   "bonker@pumpkin_head_attack_03": {
    "frame": {
-    "x": 731,
+    "x": 247,
     "y": 2,
     "w": 189,
     "h": 233
@@ -842,8 +842,8 @@
   },
   "bonker@pumpkin_head_attack_03_team": {
    "frame": {
-    "x": 1680,
-    "y": 608,
+    "x": 1268,
+    "y": 597,
     "w": 122,
     "h": 147
    },
@@ -866,7 +866,7 @@
   },
   "bonker@pumpkin_head_attack_04": {
    "frame": {
-    "x": 140,
+    "x": 2,
     "y": 2,
     "w": 241,
     "h": 292
@@ -890,8 +890,8 @@
   },
   "bonker@pumpkin_head_attack_04_team": {
    "frame": {
-    "x": 1581,
-    "y": 608,
+    "x": 1425,
+    "y": 589,
     "w": 95,
     "h": 154
    },
@@ -914,7 +914,7 @@
   },
   "bonker@pumpkin_head_attack_05": {
    "frame": {
-    "x": 243,
+    "x": 2,
     "y": 298,
     "w": 223,
     "h": 281
@@ -938,8 +938,8 @@
   },
   "bonker@pumpkin_head_attack_05_team": {
    "frame": {
-    "x": 2710,
-    "y": 125,
+    "x": 1630,
+    "y": 581,
     "w": 123,
     "h": 113
    },
@@ -962,7 +962,7 @@
   },
   "bonker@pumpkin_head_attack_06": {
    "frame": {
-    "x": 2451,
+    "x": 1774,
     "y": 2,
     "w": 255,
     "h": 184
@@ -986,8 +986,8 @@
   },
   "bonker@pumpkin_head_attack_06_team": {
    "frame": {
-    "x": 2863,
-    "y": 665,
+    "x": 2913,
+    "y": 516,
     "w": 140,
     "h": 92
    },
@@ -1010,8 +1010,8 @@
   },
   "bonker@pumpkin_head_attack_07": {
    "frame": {
-    "x": 1282,
-    "y": 210,
+    "x": 567,
+    "y": 217,
     "w": 207,
     "h": 201
    },
@@ -1034,8 +1034,8 @@
   },
   "bonker@pumpkin_head_attack_07_team": {
    "frame": {
-    "x": 2837,
-    "y": 125,
+    "x": 264,
+    "y": 560,
     "w": 118,
     "h": 112
    },
@@ -1058,8 +1058,8 @@
   },
   "bonker@pumpkin_head_attack_08": {
    "frame": {
-    "x": 2203,
-    "y": 198,
+    "x": 1537,
+    "y": 196,
     "w": 222,
     "h": 189
    },
@@ -1082,8 +1082,8 @@
   },
   "bonker@pumpkin_head_attack_08_team": {
    "frame": {
-    "x": 2886,
-    "y": 458,
+    "x": 2783,
+    "y": 112,
     "w": 130,
     "h": 103
    },
@@ -1106,8 +1106,8 @@
   },
   "bonker@pumpkin_head_attack_09": {
    "frame": {
-    "x": 1493,
-    "y": 205,
+    "x": 778,
+    "y": 206,
     "w": 203,
     "h": 198
    },
@@ -1130,8 +1130,8 @@
   },
   "bonker@pumpkin_head_attack_09_team": {
    "frame": {
-    "x": 2451,
-    "y": 190,
+    "x": 2551,
+    "y": 143,
     "w": 114,
     "h": 109
    },
@@ -1154,8 +1154,8 @@
   },
   "bonker@pumpkin_head_attack_10": {
    "frame": {
-    "x": 1700,
-    "y": 203,
+    "x": 985,
+    "y": 204,
     "w": 196,
     "h": 196
    },
@@ -1178,8 +1178,8 @@
   },
   "bonker@pumpkin_head_attack_10_team": {
    "frame": {
-    "x": 2685,
-    "y": 242,
+    "x": 2521,
+    "y": 411,
     "w": 121,
     "h": 108
    },
@@ -1202,18 +1202,18 @@
   },
   "bonker@pumpkin_head_hit_00": {
    "frame": {
-    "x": 924,
-    "y": 2,
-    "w": 180,
-    "h": 214
+    "x": 1984,
+    "y": 570,
+    "w": 225,
+    "h": 170
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 156,
-    "y": 126,
-    "w": 180,
-    "h": 214
+    "x": 136,
+    "y": 175,
+    "w": 225,
+    "h": 170
    },
    "sourceSize": {
     "w": 478,
@@ -1226,18 +1226,18 @@
   },
   "bonker@pumpkin_head_hit_00_team": {
    "frame": {
-    "x": 2429,
-    "y": 415,
-    "w": 106,
-    "h": 104
+    "x": 2213,
+    "y": 655,
+    "w": 112,
+    "h": 91
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 164,
-    "y": 218,
-    "w": 106,
-    "h": 104
+    "x": 157,
+    "y": 236,
+    "w": 112,
+    "h": 91
    },
    "sourceSize": {
     "w": 478,
@@ -1250,18 +1250,18 @@
   },
   "bonker@pumpkin_head_hit_01": {
    "frame": {
-    "x": 574,
-    "y": 2,
-    "w": 153,
-    "h": 258
+    "x": 1819,
+    "y": 385,
+    "w": 216,
+    "h": 181
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 150,
-    "y": 81,
-    "w": 153,
-    "h": 258
+    "x": 135,
+    "y": 165,
+    "w": 216,
+    "h": 181
    },
    "sourceSize": {
     "w": 478,
@@ -1274,18 +1274,18 @@
   },
   "bonker@pumpkin_head_hit_01_team": {
    "frame": {
-    "x": 1422,
-    "y": 618,
-    "w": 95,
-    "h": 125
+    "x": 2917,
+    "y": 214,
+    "w": 111,
+    "h": 98
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 166,
-    "y": 194,
-    "w": 95,
-    "h": 125
+    "x": 154,
+    "y": 229,
+    "w": 111,
+    "h": 98
    },
    "sourceSize": {
     "w": 478,
@@ -1298,18 +1298,18 @@
   },
   "bonker@pumpkin_head_hit_02": {
    "frame": {
-    "x": 745,
-    "y": 239,
-    "w": 171,
-    "h": 225
+    "x": 1196,
+    "y": 2,
+    "w": 190,
+    "h": 193
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 174,
-    "y": 115,
-    "w": 171,
-    "h": 225
+    "x": 172,
+    "y": 149,
+    "w": 190,
+    "h": 193
    },
    "sourceSize": {
     "w": 478,
@@ -1322,18 +1322,18 @@
   },
   "bonker@pumpkin_head_hit_02_team": {
    "frame": {
-    "x": 1234,
-    "y": 641,
-    "w": 104,
-    "h": 114
+    "x": 2924,
+    "y": 2,
+    "w": 117,
+    "h": 102
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 169,
-    "y": 207,
-    "w": 104,
-    "h": 114
+    "x": 163,
+    "y": 221,
+    "w": 117,
+    "h": 102
    },
    "sourceSize": {
     "w": 478,
@@ -1346,18 +1346,18 @@
   },
   "bonker@pumpkin_head_hit_03": {
    "frame": {
-    "x": 1742,
-    "y": 403,
-    "w": 196,
-    "h": 196
+    "x": 808,
+    "y": 2,
+    "w": 193,
+    "h": 198
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 184,
-    "y": 145,
-    "w": 196,
-    "h": 196
+    "x": 180,
+    "y": 143,
+    "w": 193,
+    "h": 198
    },
    "sourceSize": {
     "w": 478,
@@ -1370,18 +1370,18 @@
   },
   "bonker@pumpkin_head_hit_03_team": {
    "frame": {
-    "x": 2546,
-    "y": 303,
-    "w": 116,
-    "h": 106
+    "x": 2408,
+    "y": 636,
+    "w": 118,
+    "h": 108
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 176,
-    "y": 216,
-    "w": 116,
-    "h": 106
+    "x": 172,
+    "y": 214,
+    "w": 118,
+    "h": 108
    },
    "sourceSize": {
     "w": 478,
@@ -1394,17 +1394,17 @@
   },
   "bonker@pumpkin_head_hit_04": {
    "frame": {
-    "x": 1293,
+    "x": 620,
     "y": 2,
-    "w": 180,
+    "w": 184,
     "h": 200
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 188,
+    "x": 185,
     "y": 141,
-    "w": 180,
+    "w": 184,
     "h": 200
    },
    "sourceSize": {
@@ -1418,18 +1418,18 @@
   },
   "bonker@pumpkin_head_hit_04_team": {
    "frame": {
-    "x": 2546,
-    "y": 413,
-    "w": 108,
-    "h": 105
+    "x": 2669,
+    "y": 143,
+    "w": 110,
+    "h": 106
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 179,
+    "x": 177,
     "y": 216,
-    "w": 108,
-    "h": 105
+    "w": 110,
+    "h": 106
    },
    "sourceSize": {
     "w": 478,
@@ -1442,18 +1442,18 @@
   },
   "bonker@pumpkin_head_die_00": {
    "frame": {
-    "x": 470,
-    "y": 534,
-    "w": 136,
-    "h": 214
+    "x": 1074,
+    "y": 404,
+    "w": 190,
+    "h": 195
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 146,
-    "y": 109,
-    "w": 136,
-    "h": 214
+    "x": 91,
+    "y": 126,
+    "w": 190,
+    "h": 195
    },
    "sourceSize": {
     "w": 478,
@@ -1466,18 +1466,18 @@
   },
   "bonker@pumpkin_head_die_00_team": {
    "frame": {
-    "x": 2837,
-    "y": 241,
-    "w": 119,
-    "h": 111
+    "x": 2594,
+    "y": 523,
+    "w": 107,
+    "h": 107
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 156,
+    "x": 166,
     "y": 196,
-    "w": 119,
-    "h": 111
+    "w": 107,
+    "h": 107
    },
    "sourceSize": {
     "w": 478,
@@ -1490,18 +1490,18 @@
   },
   "bonker@pumpkin_head_die_01": {
    "frame": {
-    "x": 1669,
+    "x": 1390,
     "y": 2,
-    "w": 237,
-    "h": 197
+    "w": 223,
+    "h": 190
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 82,
-    "y": 88,
-    "w": 237,
-    "h": 197
+    "x": 93,
+    "y": 102,
+    "w": 223,
+    "h": 190
    },
    "sourceSize": {
     "w": 478,
@@ -1514,18 +1514,18 @@
   },
   "bonker@pumpkin_head_die_01_team": {
    "frame": {
-    "x": 2090,
-    "y": 598,
-    "w": 166,
-    "h": 130
+    "x": 2646,
+    "y": 366,
+    "w": 165,
+    "h": 104
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 140,
-    "y": 166,
-    "w": 166,
-    "h": 130
+    "x": 139,
+    "y": 172,
+    "w": 165,
+    "h": 104
    },
    "sourceSize": {
     "w": 478,
@@ -1538,18 +1538,18 @@
   },
   "bonker@pumpkin_head_die_02": {
    "frame": {
-    "x": 2,
-    "y": 2,
-    "w": 134,
-    "h": 308
+    "x": 568,
+    "y": 625,
+    "w": 260,
+    "h": 119
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 146,
-    "y": 27,
-    "w": 134,
-    "h": 308
+    "x": 75,
+    "y": 123,
+    "w": 260,
+    "h": 119
    },
    "sourceSize": {
     "w": 478,
@@ -1562,18 +1562,18 @@
   },
   "bonker@pumpkin_head_die_02_team": {
    "frame": {
-    "x": 628,
-    "y": 264,
-    "w": 113,
-    "h": 244
+    "x": 2363,
+    "y": 296,
+    "w": 200,
+    "h": 111
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 159,
-    "y": 43,
-    "w": 113,
-    "h": 244
+    "x": 122,
+    "y": 134,
+    "w": 200,
+    "h": 111
    },
    "sourceSize": {
     "w": 478,
@@ -1586,18 +1586,18 @@
   },
   "bonker@pumpkin_head_die_03": {
    "frame": {
-    "x": 385,
-    "y": 2,
-    "w": 185,
-    "h": 266
+    "x": 2,
+    "y": 583,
+    "w": 258,
+    "h": 162
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 139,
-    "y": 40,
-    "w": 185,
-    "h": 266
+    "x": 63,
+    "y": 132,
+    "w": 258,
+    "h": 162
    },
    "sourceSize": {
     "w": 478,
@@ -1610,18 +1610,18 @@
   },
   "bonker@pumpkin_head_die_03_team": {
    "frame": {
-    "x": 2087,
-    "y": 199,
-    "w": 112,
-    "h": 193
+    "x": 1074,
+    "y": 603,
+    "w": 187,
+    "h": 141
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 137,
-    "y": 93,
-    "w": 112,
-    "h": 193
+    "x": 108,
+    "y": 154,
+    "w": 187,
+    "h": 141
    },
    "sourceSize": {
     "w": 478,
@@ -1634,18 +1634,18 @@
   },
   "bonker@pumpkin_head_die_04": {
    "frame": {
-    "x": 2,
-    "y": 314,
-    "w": 237,
-    "h": 299
+    "x": 2039,
+    "y": 373,
+    "w": 320,
+    "h": 145
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 98,
-    "y": 56,
-    "w": 237,
-    "h": 299
+    "x": 27,
+    "y": 191,
+    "w": 320,
+    "h": 145
    },
    "sourceSize": {
     "w": 478,
@@ -1658,18 +1658,18 @@
   },
   "bonker@pumpkin_head_die_04_team": {
    "frame": {
-    "x": 628,
-    "y": 512,
-    "w": 178,
-    "h": 239
+    "x": 2213,
+    "y": 522,
+    "w": 191,
+    "h": 129
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 143,
-    "y": 129,
-    "w": 178,
-    "h": 239
+    "x": 90,
+    "y": 204,
+    "w": 191,
+    "h": 129
    },
    "sourceSize": {
     "w": 478,
@@ -1682,18 +1682,18 @@
   },
   "bonker@pumpkin_head_die_05": {
    "frame": {
-    "x": 810,
-    "y": 468,
-    "w": 240,
-    "h": 222
+    "x": 2033,
+    "y": 2,
+    "w": 319,
+    "h": 146
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 64,
-    "y": 113,
-    "w": 240,
-    "h": 222
+    "x": 55,
+    "y": 224,
+    "w": 319,
+    "h": 146
    },
    "sourceSize": {
     "w": 478,
@@ -1706,18 +1706,18 @@
   },
   "bonker@pumpkin_head_die_05_team": {
    "frame": {
-    "x": 920,
-    "y": 239,
-    "w": 178,
-    "h": 218
+    "x": 832,
+    "y": 625,
+    "w": 177,
+    "h": 115
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 118,
-    "y": 130,
-    "w": 178,
-    "h": 218
+    "x": 99,
+    "y": 234,
+    "w": 177,
+    "h": 115
    },
    "sourceSize": {
     "w": 478,
@@ -1730,18 +1730,18 @@
   },
   "bonker@pumpkin_head_die_06": {
    "frame": {
-    "x": 2710,
-    "y": 2,
-    "w": 269,
-    "h": 119
+    "x": 2091,
+    "y": 152,
+    "w": 343,
+    "h": 140
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 84,
-    "y": 217,
-    "w": 269,
-    "h": 119
+    "x": 38,
+    "y": 230,
+    "w": 343,
+    "h": 140
    },
    "sourceSize": {
     "w": 478,
@@ -1754,18 +1754,18 @@
   },
   "bonker@pumpkin_head_die_06_team": {
    "frame": {
-    "x": 108,
-    "y": 617,
-    "w": 128,
-    "h": 123
+    "x": 2408,
+    "y": 524,
+    "w": 182,
+    "h": 108
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 133,
-    "y": 224,
-    "w": 128,
-    "h": 123
+    "x": 96,
+    "y": 245,
+    "w": 182,
+    "h": 108
    },
    "sourceSize": {
     "w": 478,
@@ -1778,18 +1778,18 @@
   },
   "bonker@pumpkin_head_die_07": {
    "frame": {
-    "x": 1806,
-    "y": 603,
-    "w": 280,
-    "h": 133
+    "x": 2356,
+    "y": 2,
+    "w": 344,
+    "h": 137
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 86,
-    "y": 228,
-    "w": 280,
-    "h": 133
+    "x": 42,
+    "y": 230,
+    "w": 344,
+    "h": 137
    },
    "sourceSize": {
     "w": 478,
@@ -1802,18 +1802,18 @@
   },
   "bonker@pumpkin_head_die_07_team": {
    "frame": {
-    "x": 2429,
-    "y": 629,
-    "w": 125,
-    "h": 99
+    "x": 2889,
+    "y": 316,
+    "w": 176,
+    "h": 96
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 138,
-    "y": 244,
-    "w": 125,
-    "h": 99
+    "x": 103,
+    "y": 246,
+    "w": 176,
+    "h": 96
    },
    "sourceSize": {
     "w": 478,
@@ -1830,17 +1830,23 @@
    "bonker@pumpkin_head_idle_00",
    "bonker@pumpkin_head_idle_01",
    "bonker@pumpkin_head_idle_02",
+   "bonker@pumpkin_head_idle_01",
+   "bonker@pumpkin_head_idle_00",
    "bonker@pumpkin_head_idle_03",
    "bonker@pumpkin_head_idle_04",
-   "bonker@pumpkin_head_idle_05"
+   "bonker@pumpkin_head_idle_05",
+   "bonker@pumpkin_head_idle_03"
   ],
   "idle_team": [
    "bonker@pumpkin_head_idle_00_team",
    "bonker@pumpkin_head_idle_01_team",
    "bonker@pumpkin_head_idle_02_team",
+   "bonker@pumpkin_head_idle_01_team",
+   "bonker@pumpkin_head_idle_00_team",
    "bonker@pumpkin_head_idle_03_team",
    "bonker@pumpkin_head_idle_04_team",
-   "bonker@pumpkin_head_idle_05_team"
+   "bonker@pumpkin_head_idle_05_team",
+   "bonker@pumpkin_head_idle_03_team"
   ],
   "walk": [
    "bonker@pumpkin_head_walk_00",
@@ -1904,6 +1910,7 @@
   ],
   "die": [
    "bonker@pumpkin_head_die_00",
+   "bonker@pumpkin_head_die_00",
    "bonker@pumpkin_head_die_01",
    "bonker@pumpkin_head_die_02",
    "bonker@pumpkin_head_die_03",
@@ -1911,10 +1918,10 @@
    "bonker@pumpkin_head_die_05",
    "bonker@pumpkin_head_die_06",
    "bonker@pumpkin_head_die_06",
-   "bonker@pumpkin_head_die_07",
    "bonker@pumpkin_head_die_07"
   ],
   "die_team": [
+   "bonker@pumpkin_head_die_00_team",
    "bonker@pumpkin_head_die_00_team",
    "bonker@pumpkin_head_die_01_team",
    "bonker@pumpkin_head_die_02_team",
@@ -1923,7 +1930,6 @@
    "bonker@pumpkin_head_die_05_team",
    "bonker@pumpkin_head_die_06_team",
    "bonker@pumpkin_head_die_06_team",
-   "bonker@pumpkin_head_die_07_team",
    "bonker@pumpkin_head_die_07_team"
   ]
  },
@@ -1934,14 +1940,14 @@
   "format": "RGBA8888",
   "size": {
    "w": 3072,
-   "h": 764
+   "h": 748
   },
   "scale": "3",
   "ageborn": {
    "visualId": "unit.bonker@pumpkin_head",
    "name": "Bonker",
    "heightLu": 68,
-   "widthLu": 73.2,
+   "widthLu": 74.4,
    "pxPerLu": 2.46,
    "feetPx": [
     226,
@@ -1970,44 +1976,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      153,
-      154,
-      153,
-      153,
-      154,
-      153
+      309,
+      216,
+      381,
+      268,
+      299,
+      216,
+      350,
+      196,
+      278
      ],
-     "durationMs": 920,
+     "durationMs": 2513,
+     "timing": "idle.small",
+     "tempo": 1.03,
      "anchorsLu": {
       "clubHead": [
        [
-        38.9,
-        56.1
-       ],
-       [
-        35.6,
-        60.6
-       ],
-       [
-        34.2,
-        64.1
-       ],
-       [
-        42.0,
-        53.4
-       ],
-       [
-        38.0,
-        60.2
-       ],
-       [
         40.5,
-        54.5
+        53.7
+       ],
+       [
+        37.9,
+        58.9
+       ],
+       [
+        36.3,
+        62.6
+       ],
+       [
+        40.1,
+        56.4
+       ],
+       [
+        34.3,
+        65.6
+       ],
+       [
+        44.7,
+        47.5
        ]
       ]
      }
@@ -2192,34 +2206,36 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      33,
+      52,
+      47,
+      47,
+      57
      ],
-     "durationMs": 310,
+     "durationMs": 236,
+     "timing": "hit.light",
+     "tempo": 0.948,
      "anchorsLu": {
       "clubHead": [
        [
-        19.0,
-        63.9
+        34.1,
+        46.7
        ],
        [
-        8.1,
-        78.9
+        30.9,
+        50.3
        ],
        [
-        26.0,
-        68.3
+        36.0,
+        55.7
        ],
        [
-        44.1,
-        50.7
+        40.2,
+        56.7
        ],
        [
-        38.0,
-        58.6
+        38.7,
+        57.6
        ]
       ]
      }
@@ -2229,6 +2245,7 @@
      "loop": false,
      "sequence": [
       0,
+      0,
       1,
       2,
       3,
@@ -2236,77 +2253,80 @@
       5,
       6,
       6,
-      7,
       7
      ],
      "durationsMs": [
-      45,
-      60,
-      70,
-      60,
-      50,
-      60,
-      70,
-      90,
-      90,
-      100
+      57,
+      67,
+      62,
+      83,
+      62,
+      46,
+      77,
+      88,
+      93,
+      114
      ],
-     "durationMs": 695,
+     "durationMs": 749,
+     "timing": "die.d1.back",
+     "tempo": 1.033,
+     "contactStep": 5,
+     "maxTurnDeg": 28.0,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 465,
+       "atMs": 331,
        "offsetLu": [
-        0,
-        24.5
+        -23.5,
+        9.5
        ],
-       "scale": 0.915
+       "scale": 0.93
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 545,
+       "atMs": 494,
        "offsetLu": [
-        0,
-        37.4
+        -23.5,
+        20.4
        ],
        "loops": 2,
-       "scale": 0.957
+       "scale": 0.964
       }
      ],
-     "hideUnitAtMs": 695,
+     "hideUnitAtMs": 749,
      "anchorsLu": {
       "clubHead": [
        [
-        -15.3,
-        70.8
+        -37.4,
+        61.2
        ],
        [
-        -36.6,
-        7.1
+        -50.8,
+        27.6
        ],
        [
-        35.1,
-        29.2
+        -54.0,
+        22.7
        ],
        [
-        -19.6,
-        86.6
+        -65.8,
+        5.8
        ],
        [
-        -53.6,
-        28.2
+        -90.8,
+        11.4
        ],
        [
-        -69.5,
-        2.3
+        -74.8,
+        2.0
        ],
        [
-        -63.9,
-        26.9
+        -84.2,
+        25.8
        ],
        [
-        -60.4,
-        34.5
+        -78.2,
+        33.7
        ]
       ]
      }

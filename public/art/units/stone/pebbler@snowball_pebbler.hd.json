@@ -2,7 +2,7 @@
  "frames": {
   "pebbler@snowball_pebbler_idle_00": {
    "frame": {
-    "x": 1105,
+    "x": 1104,
     "y": 2,
     "w": 108,
     "h": 193
@@ -26,7 +26,7 @@
   },
   "pebbler@snowball_pebbler_idle_00_team": {
    "frame": {
-    "x": 2024,
+    "x": 2016,
     "y": 2,
     "w": 105,
     "h": 149
@@ -50,7 +50,7 @@
   },
   "pebbler@snowball_pebbler_idle_01": {
    "frame": {
-    "x": 1017,
+    "x": 1016,
     "y": 201,
     "w": 108,
     "h": 194
@@ -74,7 +74,7 @@
   },
   "pebbler@snowball_pebbler_idle_01_team": {
    "frame": {
-    "x": 2133,
+    "x": 2125,
     "y": 2,
     "w": 105,
     "h": 146
@@ -122,8 +122,8 @@
   },
   "pebbler@snowball_pebbler_idle_02_team": {
    "frame": {
-    "x": 1755,
-    "y": 318,
+    "x": 1758,
+    "y": 321,
     "w": 104,
     "h": 151
    },
@@ -170,8 +170,8 @@
   },
   "pebbler@snowball_pebbler_idle_03_team": {
    "frame": {
-    "x": 1587,
-    "y": 2,
+    "x": 1624,
+    "y": 164,
     "w": 103,
     "h": 157
    },
@@ -218,8 +218,8 @@
   },
   "pebbler@snowball_pebbler_idle_04_team": {
    "frame": {
-    "x": 911,
-    "y": 401,
+    "x": 1586,
+    "y": 2,
     "w": 102,
     "h": 158
    },
@@ -266,8 +266,8 @@
   },
   "pebbler@snowball_pebbler_idle_05_team": {
    "frame": {
-    "x": 1625,
-    "y": 163,
+    "x": 1692,
+    "y": 2,
     "w": 103,
     "h": 156
    },
@@ -314,7 +314,7 @@
   },
   "pebbler@snowball_pebbler_idle_06_team": {
    "frame": {
-    "x": 1807,
+    "x": 1799,
     "y": 2,
     "w": 103,
     "h": 152
@@ -362,7 +362,7 @@
   },
   "pebbler@snowball_pebbler_idle_07_team": {
    "frame": {
-    "x": 1948,
+    "x": 1950,
     "y": 156,
     "w": 104,
     "h": 150
@@ -386,7 +386,7 @@
   },
   "pebbler@snowball_pebbler_walk_00": {
    "frame": {
-    "x": 1129,
+    "x": 1128,
     "y": 394,
     "w": 107,
     "h": 190
@@ -410,7 +410,7 @@
   },
   "pebbler@snowball_pebbler_walk_00_team": {
    "frame": {
-    "x": 2376,
+    "x": 2378,
     "y": 147,
     "w": 101,
     "h": 138
@@ -458,7 +458,7 @@
   },
   "pebbler@snowball_pebbler_walk_01_team": {
    "frame": {
-    "x": 2194,
+    "x": 2197,
     "y": 449,
     "w": 95,
     "h": 133
@@ -482,7 +482,7 @@
   },
   "pebbler@snowball_pebbler_walk_02": {
    "frame": {
-    "x": 1001,
+    "x": 1000,
     "y": 2,
     "w": 100,
     "h": 195
@@ -506,7 +506,7 @@
   },
   "pebbler@snowball_pebbler_walk_02_team": {
    "frame": {
-    "x": 2056,
+    "x": 2058,
     "y": 155,
     "w": 94,
     "h": 147
@@ -554,7 +554,7 @@
   },
   "pebbler@snowball_pebbler_walk_03_team": {
    "frame": {
-    "x": 2242,
+    "x": 2234,
     "y": 2,
     "w": 98,
     "h": 145
@@ -578,7 +578,7 @@
   },
   "pebbler@snowball_pebbler_walk_04": {
    "frame": {
-    "x": 1387,
+    "x": 1386,
     "y": 387,
     "w": 111,
     "h": 186
@@ -602,7 +602,7 @@
   },
   "pebbler@snowball_pebbler_walk_04_team": {
    "frame": {
-    "x": 2405,
+    "x": 2408,
     "y": 289,
     "w": 101,
     "h": 134
@@ -626,7 +626,7 @@
   },
   "pebbler@snowball_pebbler_walk_05": {
    "frame": {
-    "x": 1406,
+    "x": 1405,
     "y": 194,
     "w": 107,
     "h": 176
@@ -650,7 +650,7 @@
   },
   "pebbler@snowball_pebbler_walk_05_team": {
    "frame": {
-    "x": 2513,
+    "x": 2505,
     "y": 2,
     "w": 96,
     "h": 131
@@ -674,7 +674,7 @@
   },
   "pebbler@snowball_pebbler_walk_06": {
    "frame": {
-    "x": 1328,
+    "x": 1327,
     "y": 2,
     "w": 101,
     "h": 188
@@ -698,7 +698,7 @@
   },
   "pebbler@snowball_pebbler_walk_06_team": {
    "frame": {
-    "x": 2298,
+    "x": 2301,
     "y": 442,
     "w": 95,
     "h": 140
@@ -746,7 +746,7 @@
   },
   "pebbler@snowball_pebbler_walk_07_team": {
    "frame": {
-    "x": 2194,
+    "x": 2197,
     "y": 301,
     "w": 100,
     "h": 144
@@ -770,7 +770,7 @@
   },
   "pebbler@snowball_pebbler_attack_00": {
    "frame": {
-    "x": 903,
+    "x": 902,
     "y": 202,
     "w": 110,
     "h": 195
@@ -794,7 +794,7 @@
   },
   "pebbler@snowball_pebbler_attack_00_team": {
    "frame": {
-    "x": 1837,
+    "x": 1839,
     "y": 158,
     "w": 107,
     "h": 150
@@ -842,17 +842,17 @@
   },
   "pebbler@snowball_pebbler_attack_01_team": {
    "frame": {
-    "x": 2397,
+    "x": 2400,
     "y": 442,
-    "w": 119,
+    "w": 120,
     "h": 138
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 129,
+    "x": 128,
     "y": 178,
-    "w": 119,
+    "w": 120,
     "h": 138
    },
    "sourceSize": {
@@ -890,7 +890,7 @@
   },
   "pebbler@snowball_pebbler_attack_02_team": {
    "frame": {
-    "x": 1517,
+    "x": 1516,
     "y": 172,
     "w": 104,
     "h": 164
@@ -986,8 +986,8 @@
   },
   "pebbler@snowball_pebbler_attack_04_team": {
    "frame": {
-    "x": 1694,
-    "y": 2,
+    "x": 1645,
+    "y": 325,
     "w": 109,
     "h": 155
    },
@@ -1010,7 +1010,7 @@
   },
   "pebbler@snowball_pebbler_attack_05": {
    "frame": {
-    "x": 1017,
+    "x": 1016,
     "y": 399,
     "w": 105,
     "h": 187
@@ -1034,7 +1034,7 @@
   },
   "pebbler@snowball_pebbler_attack_05_team": {
    "frame": {
-    "x": 2298,
+    "x": 2301,
     "y": 297,
     "w": 103,
     "h": 141
@@ -1058,7 +1058,7 @@
   },
   "pebbler@snowball_pebbler_attack_06": {
    "frame": {
-    "x": 1433,
+    "x": 1432,
     "y": 2,
     "w": 150,
     "h": 166
@@ -1082,17 +1082,17 @@
   },
   "pebbler@snowball_pebbler_attack_06_team": {
    "frame": {
-    "x": 1988,
+    "x": 1991,
     "y": 461,
-    "w": 113,
+    "w": 114,
     "h": 118
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 181,
+    "x": 180,
     "y": 195,
-    "w": 113,
+    "w": 114,
     "h": 118
    },
    "sourceSize": {
@@ -1130,7 +1130,7 @@
   },
   "pebbler@snowball_pebbler_attack_07_team": {
    "frame": {
-    "x": 2094,
+    "x": 2097,
     "y": 306,
     "w": 96,
     "h": 146
@@ -1154,7 +1154,7 @@
   },
   "pebbler@snowball_pebbler_attack_08": {
    "frame": {
-    "x": 1217,
+    "x": 1216,
     "y": 2,
     "w": 107,
     "h": 189
@@ -1178,17 +1178,17 @@
   },
   "pebbler@snowball_pebbler_attack_08_team": {
    "frame": {
-    "x": 1646,
-    "y": 323,
-    "w": 105,
+    "x": 1731,
+    "y": 162,
+    "w": 104,
     "h": 155
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 161,
+    "x": 162,
     "y": 168,
-    "w": 105,
+    "w": 104,
     "h": 155
    },
    "sourceSize": {
@@ -1204,15 +1204,15 @@
    "frame": {
     "x": 795,
     "y": 202,
-    "w": 104,
+    "w": 103,
     "h": 196
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 164,
+    "x": 165,
     "y": 135,
-    "w": 104,
+    "w": 103,
     "h": 196
    },
    "sourceSize": {
@@ -1226,8 +1226,8 @@
   },
   "pebbler@snowball_pebbler_attack_09_team": {
    "frame": {
-    "x": 1732,
-    "y": 161,
+    "x": 911,
+    "y": 401,
     "w": 101,
     "h": 153
    },
@@ -1252,15 +1252,15 @@
    "frame": {
     "x": 782,
     "y": 2,
-    "w": 108,
+    "w": 107,
     "h": 196
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 156,
+    "x": 157,
     "y": 134,
-    "w": 108,
+    "w": 107,
     "h": 196
    },
    "sourceSize": {
@@ -1274,7 +1274,7 @@
   },
   "pebbler@snowball_pebbler_attack_10_team": {
    "frame": {
-    "x": 1863,
+    "x": 1866,
     "y": 312,
     "w": 105,
     "h": 150
@@ -1322,7 +1322,7 @@
   },
   "pebbler@snowball_pebbler_hit_00_team": {
    "frame": {
-    "x": 2154,
+    "x": 2156,
     "y": 152,
     "w": 114,
     "h": 145
@@ -1346,7 +1346,7 @@
   },
   "pebbler@snowball_pebbler_hit_01": {
    "frame": {
-    "x": 1240,
+    "x": 1239,
     "y": 394,
     "w": 143,
     "h": 189
@@ -1394,7 +1394,7 @@
   },
   "pebbler@snowball_pebbler_hit_02": {
    "frame": {
-    "x": 1129,
+    "x": 1128,
     "y": 199,
     "w": 126,
     "h": 191
@@ -1442,7 +1442,7 @@
   },
   "pebbler@snowball_pebbler_hit_03": {
    "frame": {
-    "x": 894,
+    "x": 893,
     "y": 2,
     "w": 103,
     "h": 196
@@ -1466,7 +1466,7 @@
   },
   "pebbler@snowball_pebbler_hit_03_team": {
    "frame": {
-    "x": 2272,
+    "x": 2274,
     "y": 151,
     "w": 100,
     "h": 142
@@ -1514,7 +1514,7 @@
   },
   "pebbler@snowball_pebbler_hit_04_team": {
    "frame": {
-    "x": 1914,
+    "x": 1906,
     "y": 2,
     "w": 106,
     "h": 150
@@ -1538,7 +1538,7 @@
   },
   "pebbler@snowball_pebbler_die_00": {
    "frame": {
-    "x": 1502,
+    "x": 1501,
     "y": 374,
     "w": 140,
     "h": 166
@@ -1562,7 +1562,7 @@
   },
   "pebbler@snowball_pebbler_die_00_team": {
    "frame": {
-    "x": 2481,
+    "x": 2483,
     "y": 147,
     "w": 124,
     "h": 132
@@ -1586,8 +1586,8 @@
   },
   "pebbler@snowball_pebbler_die_01": {
    "frame": {
-    "x": 2778,
-    "y": 115,
+    "x": 2755,
+    "y": 134,
     "w": 219,
     "h": 105
    },
@@ -1610,8 +1610,8 @@
   },
   "pebbler@snowball_pebbler_die_01_team": {
    "frame": {
-    "x": 2880,
-    "y": 331,
+    "x": 1645,
+    "y": 484,
     "w": 169,
     "h": 98
    },
@@ -1682,7 +1682,7 @@
   },
   "pebbler@snowball_pebbler_die_03": {
    "frame": {
-    "x": 1259,
+    "x": 1258,
     "y": 195,
     "w": 143,
     "h": 188
@@ -1706,7 +1706,7 @@
   },
   "pebbler@snowball_pebbler_die_03_team": {
    "frame": {
-    "x": 1972,
+    "x": 1975,
     "y": 310,
     "w": 118,
     "h": 147
@@ -1730,7 +1730,7 @@
   },
   "pebbler@snowball_pebbler_die_04": {
    "frame": {
-    "x": 2344,
+    "x": 2336,
     "y": 2,
     "w": 165,
     "h": 141
@@ -1754,7 +1754,7 @@
   },
   "pebbler@snowball_pebbler_die_04_team": {
    "frame": {
-    "x": 1863,
+    "x": 1866,
     "y": 466,
     "w": 121,
     "h": 118
@@ -1778,7 +1778,7 @@
   },
   "pebbler@snowball_pebbler_die_05": {
    "frame": {
-    "x": 2757,
+    "x": 2790,
     "y": 2,
     "w": 212,
     "h": 109
@@ -1802,8 +1802,8 @@
   },
   "pebbler@snowball_pebbler_die_05_team": {
    "frame": {
-    "x": 2715,
-    "y": 469,
+    "x": 2719,
+    "y": 464,
     "w": 170,
     "h": 94
    },
@@ -1826,8 +1826,8 @@
   },
   "pebbler@snowball_pebbler_die_06": {
    "frame": {
-    "x": 2510,
-    "y": 283,
+    "x": 2605,
+    "y": 2,
     "w": 181,
     "h": 128
    },
@@ -1850,8 +1850,8 @@
   },
   "pebbler@snowball_pebbler_die_06_team": {
    "frame": {
-    "x": 2613,
-    "y": 2,
+    "x": 2611,
+    "y": 134,
     "w": 140,
     "h": 114
    },
@@ -1874,8 +1874,8 @@
   },
   "pebbler@snowball_pebbler_die_07": {
    "frame": {
-    "x": 2520,
-    "y": 415,
+    "x": 2524,
+    "y": 403,
     "w": 191,
     "h": 106
    },
@@ -1898,8 +1898,8 @@
   },
   "pebbler@snowball_pebbler_die_07_team": {
    "frame": {
-    "x": 1646,
-    "y": 482,
+    "x": 2867,
+    "y": 243,
     "w": 148,
     "h": 104
    },
@@ -1922,8 +1922,8 @@
   },
   "pebbler@snowball_pebbler_die_08": {
    "frame": {
-    "x": 2695,
-    "y": 257,
+    "x": 2682,
+    "y": 252,
     "w": 181,
     "h": 106
    },
@@ -1946,8 +1946,8 @@
   },
   "pebbler@snowball_pebbler_die_08_team": {
    "frame": {
-    "x": 2880,
-    "y": 224,
+    "x": 2867,
+    "y": 351,
     "w": 136,
     "h": 103
    },
@@ -1970,8 +1970,8 @@
   },
   "pebbler@snowball_pebbler_die_09": {
    "frame": {
-    "x": 2609,
-    "y": 137,
+    "x": 2513,
+    "y": 283,
     "w": 165,
     "h": 116
    },
@@ -1994,8 +1994,8 @@
   },
   "pebbler@snowball_pebbler_die_09_team": {
    "frame": {
-    "x": 2715,
-    "y": 367,
+    "x": 2719,
+    "y": 362,
     "w": 123,
     "h": 98
    },
@@ -2322,23 +2322,25 @@
       10
      ],
      "durationsMs": [
-      30,
-      45,
-      50,
-      110,
+      25,
       35,
-      20,
-      120,
       60,
-      50,
+      90,
+      45,
+      35,
+      55,
+      95,
+      90,
       70,
-      90
+      80
      ],
      "durationMs": 680,
      "impactFrame": 6,
      "impactStep": 6,
      "impactAt": 0.4265,
      "smearFrame": 4,
+     "timing": "attack.sling.small",
+     "tempo": 1.0,
      "holdStep": 3,
      "holdLoop": [
       3,
@@ -2347,12 +2349,12 @@
      "anchorsLu": {
       "muzzle": [
        [
-        13.2,
+        13.4,
         13.2
        ],
        [
-        2.3,
-        8.7
+        2.4,
+        8.6
        ],
        [
         -12.2,
@@ -2371,8 +2373,8 @@
         6.2
        ],
        [
-        41.8,
-        13.5
+        41.9,
+        16.2
        ],
        [
         28.0,
@@ -2387,14 +2389,14 @@
         12.8
        ],
        [
-        10.9,
-        14.2
+        15.4,
+        14.0
        ]
       ]
      },
      "muzzle": [
-      41.8,
-      13.5
+      41.9,
+      16.2
      ],
      "aimDeg": 20.0,
      "release": {
