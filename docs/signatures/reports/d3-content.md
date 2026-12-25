@@ -126,7 +126,8 @@ rule.
 
 ## Questions for the lead (round 2)
 
-5. May C3b start? I15 needs D3-LEAD's acceptance of item 15's four changes (the levy row read-only, the fields drop 3
-   sets on purpose and their patch-only exemption, the display names, the counter matrices). Once confirmed, I start
+5. May C3b start? I15 needs D3-LEAD's acceptance of item 15's four changes (the levy out of `mergedFutureRows`, 43
+   rows; drop 3 owns the numbers A18.17.18 sets on purpose, exempt from the patch-only test; the merge renames no card;
+   no `merge15` value object, only `applyMerge15` and `MERGE15_LIVE`). Once confirmed, I start
    `drop3Future` on `mergedFutureRows`, make `isMerged` imply the merge for `signatures >= 3`, and add the "drop 3's
    Future patches need merged rows" refusal.
