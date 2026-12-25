@@ -389,6 +389,20 @@
   height: 14px;
   font-size: 12px;
   line-height: 14px;
+  container: hud-name / inline-size;
+}
+/* A narrow name row (item 59: "Captain Ke..." at 667 px): the AI chip keeps its word and drops its robot, so the name
+   has the room; the name matters more than the chip's picture. */
+@container hud-name (max-width: 150px) {
+  .hud-name {
+    gap: 4px;
+  }
+  .hud-ai-chip {
+    padding: 0 4px;
+  }
+  .hud-ai-chip > svg {
+    display: none;
+  }
 }
 
 .hud-name-text {
