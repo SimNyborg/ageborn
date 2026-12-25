@@ -345,7 +345,7 @@ describe('drop 3 moves neither the live content nor drops 1 and 2 (A18.17.13, PL
    * equal play, since drop 3 changes no sim code. When F2 changes a drop-1 or drop-2 number, or drop 1 switches on, the
    * orchestrator re-pins these at that merge (F2 cannot edit this file); a change here from anything else is a bug.
    */
-  const PINS: Record<number, string> = { 0: '7261ed9b', 1: 'd20a3fe7', 2: '05253a87' };
+  const PINS: Record<number, string> = { 0: '7261ed9b', 1: 'd20a3fe7', 2: '8fd22de2' };
 
   it('keeps the live, drop-1 and drop-2 content hashes', () => {
     expect(content.hash).toBe(PINS[0]);

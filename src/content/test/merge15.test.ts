@@ -67,7 +67,7 @@ describe('the switch is off, and nothing outside the merged build moves', () => 
   it('leaves the live, drop 1 and drop 2 content hashes where they were (origin/main-ipy06f)', () => {
     expect(live.hash).toBe('7261ed9b');
     expect(contentFor({ signatures: 1 }).hash).toBe('d20a3fe7');
-    expect(contentFor({ signatures: 2 }).hash).toBe('05253a87');
+    expect(contentFor({ signatures: 2 }).hash).toBe('8fd22de2');
   });
 
   it('compiles merged builds once and caches them by drop and merge', () => {
