@@ -951,7 +951,7 @@
     "drone_swarm": { "name": "Air Mail", "desc": "Drones strike just ahead of your army, hitting up to 4 enemies nearest your gate. Hits ground and air." },
     "emp_blackout": { "name": "Power Cut", "desc": "An EMP jams every enemy turret for 5 s. Your front must be close to their wall." },
     "singularity": { "name": "Vacuum", "desc": "A small black hole in your half drags up to 6 ground enemies together and snares them for 4 s." },
-    "solar_flare": { "name": "Sunburn", "desc": "A solar flare sweeps your half of the lane and hits up to 3 enemies nearest your gate once. Hits ground and air." },
+    "solar_flare": { "name": "Sunny Spell", "desc": "A solar flare sweeps your half of the lane and hits up to 3 enemies nearest your gate once. Hits ground and air." },
     "comet_run": { "name": "Comet Run", "desc": "Three comets streak from your front, smashing and knocking back up to 5 ground enemies." },
     "ion_cannon": { "name": "Pinpoint", "desc": "An ion blast locks onto one enemy anywhere on the lane. Epics take half." },
     "palisade": { "name": "Palisade", "desc": "A wall of sharpened stakes lashed with rope. Placed on a Home pad, it stops enemy ground units in front of your turrets until they break it. Heavies break walls twice as fast; it crumbles after a minute." },
@@ -1262,7 +1262,7 @@
     "harbor": { "name": "Harbor" },
     "barbed": { "name": "Barbed" },
     "neon": { "name": "Dock Light" },
-    "starfield": { "name": "Planet Ring" },
+    "starfield": { "name": "Lap Marker" },
     "rift": { "name": "Last Orders" }
   },
   "frame": {

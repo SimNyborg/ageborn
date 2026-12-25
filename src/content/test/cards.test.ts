@@ -359,7 +359,7 @@ const POWERS: PowerRow[] = [
   ['emp_blackout', 'Power Cut', 'future', 'field', 'suppress', 'warPath', 125, 60000, 1500, 0],
   ['starfall', 'Moon Glass', 'cosmic', 'home', 'bombard', 'starter', 125, 40000, 1000, 3],
   ['singularity', 'Vacuum', 'cosmic', 'home', 'pull', 'warPath', 100, 30000, 1000, 6],
-  ['solar_flare', 'Sunburn', 'cosmic', 'home', 'sweep', 'warPath', 125, 40000, 1000, 3],
+  ['solar_flare', 'Sunny Spell', 'cosmic', 'home', 'sweep', 'warPath', 125, 40000, 1000, 3],
   ['comet_run', 'Comet Run', 'cosmic', 'field', 'charge', 'starter', 100, 40000, 1000, 5],
   ['warp_strike', 'Drop Pods', 'cosmic', 'field', 'drop', 'road', 150, 60000, 1000, 0],
   ['ion_cannon', 'Pinpoint', 'cosmic', 'field', 'strike', 'warPath', 50, 15000, 1500, 1],
