@@ -43,6 +43,9 @@ export const FIXTURE_PLAYER: OnlinePlayer = {
   arena: 4,
   banner: 'harbor',
   bars: 3,
+  // Queue item 9: shown only while the ranks switch is on (dev `&ranks=1`); the frame only once released.
+  rank: 'lochagos',
+  frame: 'crest',
 };
 
 export function fixtureOpponent(content: Content, which: OpponentFixture): OpponentSpec {

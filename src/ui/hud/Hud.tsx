@@ -55,6 +55,10 @@ import {
   hudPulse,
   hudTeamColors,
   keyIntent,
+  leadIntent,
+  leadKeyIntent,
+  leadMoveIntent,
+  leading,
   lowHp,
   nextSpeed,
   pulseSlot,
@@ -77,6 +81,8 @@ import './hud.css';
 export const WIDE_HUD_PX = 900;
 /** Screens shorter than this are phones (A17.7): the 44 px top band and the 94 px tray. */
 export const PHONE_HUD_PX = 500;
+/** The ink ring (1.5 px box-shadow, hud.css) the minimap strip and its base medallions draw outside their boxes. */
+const BAR_RING_PX = 1.5;
 /** How long the gold counter bumps after coins fly in. */
 const GOLD_BUMP_MS = 320;
 
@@ -365,6 +371,11 @@ export function Hud(props: HudProps) {
     return view.on((ev: HudViewEvent) => {
       const { m: cur, props: p, side: me } = live.current;
       switch (ev.t) {
+        case 'unitTap':
+          // Lead a troop (queue item 28 prototype, 6.10): a tap on one of your troops leads it (on the led one, rejoins)
+          if (p.readOnly || cur.phase === 'ended' || !cur.me.lead) return;
+          act(leadIntent(cur, me, ev.id));
+          return;
         case 'mountTap':
           if (p.readOnly || cur.phase === 'ended') return;
           if (ev.kind === 'buy') act(buyMountIntent(cur, p.config, me));
@@ -377,7 +388,7 @@ export function Hud(props: HudProps) {
           if (!target) return;
           flash(target);
           const slot = /^card(\d)$/.exec(target);
-          const why = simDenyReason(ev.reason, cur, slot ? Number(slot[1]) : undefined, powerSlotOf(target) ?? undefined, target === 'fort');
+          const why = simDenyReason(ev.reason, cur, slot ? Number(slot[1]) : undefined, powerSlotOf(target) ?? undefined, target === 'fort', target === 'lead');
           if (why) say(target, why);
           haptic('deny');
           return;
@@ -432,7 +443,17 @@ export function Hud(props: HudProps) {
         p.audio?.play(yn === 'y' ? 'ui_confirm' : 'ui_toggle');
         return;
       }
-      const i = keyIntent(e.key, cur, p.config, me, e.shiftKey, rearmRef.current);
+      // Lead a troop (queue item 28 prototype): C, A, ↑ and ↓; ← and → walk while leading (held, see keyup)
+      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      if (cur.me.lead && (k === 'ArrowLeft' || k === 'ArrowRight')) {
+        if (!leading(cur)) return;
+        e.preventDefault();
+        arrows.current.add(k);
+        act(leadMoveIntent(cur, me, k === 'ArrowRight' ? 1 : -1));
+        return;
+      }
+      const li = leadKeyIntent(k, cur, me, cur.me.lead?.frontId ?? null);
+      const i = li.k !== 'none' ? li : keyIntent(e.key, cur, p.config, me, e.shiftKey, rearmRef.current);
       if (i.k === 'none') return;
       // Escape belongs to the screen underneath unless the Council is open.
       if (i.k === 'close' && !councilRef.current.open) return;
@@ -443,9 +464,36 @@ export function Hud(props: HudProps) {
       }
       act(i);
     };
+    // a released arrow walks the other way if it is still held, else stops; leaving the window stops (6.10)
+    const held = (): -1 | 0 | 1 => (arrows.current.has('ArrowRight') ? 1 : arrows.current.has('ArrowLeft') ? -1 : 0);
+    const onKeyUp = (e: KeyboardEvent): void => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      if (!arrows.current.delete(e.key)) return;
+      const { m: cur, side: me } = live.current;
+      act(leadMoveIntent(cur, me, held()));
+    };
+    const onBlur = (): void => {
+      if (arrows.current.size === 0) return;
+      arrows.current.clear();
+      const { m: cur, side: me } = live.current;
+      act(leadMoveIntent(cur, me, 0));
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', onBlur);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onBlur);
+    };
   }, [keyboard, act]);
+  // the arrows held for the lead (their keyups end the walk)
+  const arrows = useRef(new Set<string>());
+  // a lead that ends forgets them (the next lead starts standing)
+  const isLeadingNow = leading(m);
+  useEffect(() => {
+    if (!isLeadingNow) arrows.current.clear();
+  }, [isLeadingNow]);
 
   // Size class, the screen points coins and XP sparkles fly to, and the HUD's insets: the camera keeps
   // the ground line and the units' HP pips inside the band between the top band (with the minimap)
@@ -463,7 +511,11 @@ export function Hud(props: HudProps) {
         const mm = el.querySelector<HTMLElement>('.hud-mm-strip');
         const topBottom = Math.max(topEl.current ? topEl.current.getBoundingClientRect().bottom : o.top, mm ? mm.getBoundingClientRect().bottom : o.top) - o.top;
         const trayTop = trayEl.current ? trayEl.current.getBoundingClientRect().top - o.top : o.height;
-        if (topBottom > 0 && trayTop > topBottom) view.setHudInsets({ top: Math.round(topBottom), bottom: Math.round(o.height - trayTop) });
+        // The war bar's drawn bottom: the strip's and its base medallions' boxes plus their ink rings (the medallions
+        // stand 4-6 px below the strip). The backdrop's skylines keep their clearance from it (owner item 56).
+        let bar = topBottom;
+        if (mm) for (const b of [mm, ...el.querySelectorAll<HTMLElement>('.hud-mm-base')]) bar = Math.max(bar, b.getBoundingClientRect().bottom - o.top + BAR_RING_PX);
+        if (topBottom > 0 && trayTop > topBottom) view.setHudInsets({ top: Math.round(topBottom), bottom: Math.round(o.height - trayTop), bar: Math.ceil(bar) });
       }
     };
     measure();

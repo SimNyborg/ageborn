@@ -30,6 +30,11 @@ export interface DuelRow {
   lo: number;
   hi: number;
   counts: [number, number];
+  /**
+   * The same duel on the drop's reference content (drop n − 1; the live content for drop 1), shown beside it (PLAN-2
+   * 8.1 item 7: Cuirassier vs Corsair read 34.9% on drop 2; a row that fails on its reference too predates the drop).
+   */
+  ref?: { name: string; scoreBp: number; counts: [number, number] };
 }
 
 export interface DuelSpec {
@@ -84,16 +89,19 @@ export interface DuelsData {
   rows: DuelRow[];
 }
 
-export function runDuels(content: CompiledContent, specs: readonly DuelSpec[]): Report<DuelsData> {
+export function runDuels(content: CompiledContent, specs: readonly DuelSpec[], reference?: { name: string; content: CompiledContent }): Report<DuelsData> {
   const rep = startReport<DuelsData>('duels', 'Equal-gold duels on the drop\'s sim (the matrix harness)', { pairs: specs.length, contentHash: content.hash });
   const rows: DuelRow[] = [];
   const checks: Check[] = [];
   for (const s of specs) {
     const { scoreBp, counts } = duelScore(content, s.a, s.b);
-    rows.push({ ...s, scoreBp, counts });
+    // the reference content may lack a card (a drop's new card): no reference row then
+    const ref = reference && reference.content.units[s.a] && reference.content.units[s.b] ? { name: reference.name, ...duelScore(reference.content, s.a, s.b) } : null;
+    rows.push({ ...s, scoreBp, counts, ...(ref ? { ref } : {}) });
     const show = (v: number): string => `${(v / 100).toFixed(1)}% (${counts[0]} v ${counts[1]})`;
     const target = s.hi >= 10000 ? `≥ ${(s.lo / 100).toFixed(0)}%` : `${(s.lo / 100).toFixed(0)}-${(s.hi / 100).toFixed(0)}%`;
-    checks.push(rangeCheck(s.id, s.label, scoreBp, s.lo, s.hi, { target, show }));
+    const refNote = ref ? `${ref.name}: ${(ref.scoreBp / 100).toFixed(1)}% (${ref.counts[0]} v ${ref.counts[1]})${ref.scoreBp < s.lo || ref.scoreBp > s.hi ? ', outside the band there too' : ''}` : undefined;
+    checks.push(rangeCheck(s.id, s.label, scoreBp, s.lo, s.hi, { target, show, ...(refNote ? { note: refNote } : {}) }));
   }
   if (rows.length === 0) checks.push(infoCheck('info.duels.none', 'Duels', 'no pair to play'));
   return rep.finish(checks, { rows });
@@ -104,8 +112,15 @@ export function duelsSections(r: Report<DuelsData>): string[] {
     '## Duels',
     '',
     markdownTable(
-      ['Row', 'A', 'B', 'Counts', 'A scores'],
-      r.data.rows.map((x) => [x.label, x.a, x.b, `${x.counts[0]} v ${x.counts[1]}`, `${(x.scoreBp / 100).toFixed(1)}%`]),
+      ['Row', 'A', 'B', 'Counts', 'A scores', ...(r.data.rows.some((x) => x.ref) ? ['Reference'] : [])],
+      r.data.rows.map((x) => [
+        x.label,
+        x.a,
+        x.b,
+        `${x.counts[0]} v ${x.counts[1]}`,
+        `${(x.scoreBp / 100).toFixed(1)}%`,
+        ...(r.data.rows.some((y) => y.ref) ? [x.ref ? `${x.ref.name}: ${(x.ref.scoreBp / 100).toFixed(1)}% (${x.ref.counts[0]} v ${x.ref.counts[1]})` : '-'] : []),
+      ]),
     ),
   ];
 }

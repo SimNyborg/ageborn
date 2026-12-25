@@ -42,11 +42,9 @@ import type {
   BotController,
   CardId,
   Command,
-  EmoteId,
   Foil,
   HudModel,
   MatchResultInput,
-  Observation,
   OpponentSpec,
   PlatformAdapter,
   ReplayDoc,
@@ -55,7 +53,7 @@ import type {
   SimEvent,
   TimedCommand,
 } from '@/contracts';
-import { RingBuffer } from '@/core';
+import { MatchLoop } from '@/core';
 import { FixedStepClock, HudModelBuilder, MAX_FRAME_MS, TICK_MS, type HudExtras } from '@/render';
 import { createStatsTracker, type StatsTracker } from '@/sim';
 import type { Content } from '@/content';
@@ -153,6 +151,11 @@ export interface BattleSessionOptions {
    * is caught up. `isLiveMatch` (`live/match.ts`) decides it from the match config.
    */
   live?: boolean;
+  /**
+   * With `live`: the player sets the tempo alone (a Daily leaderboard run, queue item 41 design 4.1: there is no
+   * opponent to ask). The match still never pauses and still catches up missed time.
+   */
+  freeTempo?: boolean;
   /**
    * The wall clock for a live match's away time (a suspended app may stop the frame clock). Default: the
    * visibility source's clock (`Date.now` in the browser), else the frame clock.
@@ -255,21 +258,6 @@ export function documentVisibility(doc: Document = document): VisibilitySource {
   };
 }
 
-interface BotSlot {
-  side: Side;
-  controller: BotController;
-  ring: RingBuffer<Observation>;
-}
-
-/** A bot that answers emotes (WP3's `AiBotController.hearEmote`, A7.2 emote rule). */
-interface EmoteListener {
-  hearEmote(emote: EmoteId, tick: number): void;
-}
-
-function hearsEmotes(c: BotController): c is BotController & EmoteListener {
-  return typeof (c as Partial<EmoteListener>).hearEmote === 'function';
-}
-
 export class BattleSessionImpl implements BattleSession {
   readonly sim: Sim;
   readonly mySide: Side;
@@ -285,13 +273,12 @@ export class BattleSessionImpl implements BattleSession {
   private readonly simVersion: string;
   private readonly foils: Partial<Record<CardId, Foil>>;
   private readonly ownsView: boolean;
-  private readonly bots: BotSlot[];
+  /** The per-tick loop (bots, stamping, the sim step, the command log), shared with the leaderboard's verifier. */
+  private readonly loop: MatchLoop;
   private readonly clock = new FixedStepClock();
   private readonly stats: StatsTracker;
   /** Hidden feats (A15.10): fed each tick's events like the stats; never in the tutorial. */
   private readonly feats: FeatTracker | null;
-  private readonly recorded: TimedCommand[] = [];
-  private readonly seq: [number, number] = [0, 0];
   private human: Command[] = [];
   private speed: BattleSpeed;
   private frame: number | null = null;
@@ -309,10 +296,19 @@ export class BattleSessionImpl implements BattleSession {
    * start (status 'paused' while not started; `pause`, `resume`).
    */
   private started = false;
+  /** The bots in their seats (the opponent, and the dev autopilot when it plays). */
+  get bots(): readonly SessionBot[] {
+    return this.loop.bots;
+  }
+
   /** Commands a bot returned for the other side; dropped (a bot may only command its own side). */
-  droppedBotCommands = 0;
+  get droppedBotCommands(): number {
+    return this.loop.droppedBotCommands;
+  }
   /** A live match (queue item 34): no pause, tempo only by agreement, missed time caught up. */
   readonly live: boolean;
+  /** A live match whose tempo the player sets alone (a leaderboard run). */
+  readonly freeTempo: boolean;
   private readonly wallClock: (() => number) | null;
   private readonly pauseAsksSig = signal(0);
   private readonly catchUpSig = signal<CatchUpState | null>(null);
@@ -349,15 +345,12 @@ export class BattleSessionImpl implements BattleSession {
     this.foils = o.foils ?? {};
     this.ownsView = o.ownsView ?? true;
     this.live = o.live === true;
+    this.freeTempo = o.freeTempo === true;
     this.wallClock = o.wallClock ?? null;
     // a live match starts at the normal speed: any other needs both players (queue item 34)
-    this.speed = this.live ? 1 : (o.speed ?? 1);
+    this.speed = this.live && !this.freeTempo ? 1 : (o.speed ?? 1);
     this.hudBuilder = o.hud ?? new HudModelBuilder(this.sim, this.mySide);
-    this.bots = (o.bots ?? []).map((b) => ({
-      side: b.side,
-      controller: b.controller,
-      ring: new RingBuffer<Observation>(Math.max(1, Math.trunc(b.controller.snapshotDelayTicks)) + 1),
-    }));
+    this.loop = new MatchLoop(this.sim, o.bots ?? []);
     this.stats = createStatsTracker({ format: this.sim.config.format, content: this.sim.config.content }, this.mySide);
     const typed = this.sim.config.content as Partial<Content>;
     this.feats =
@@ -460,7 +453,7 @@ export class BattleSessionImpl implements BattleSession {
 
   /** The player's speed button and the default speed. A live match ignores it: its tempo needs both players. */
   setSpeed(s: BattleSpeed): void {
-    if (this.live) return;
+    if (this.live && !this.freeTempo) return;
     this.setAgreedSpeed(s);
   }
 
@@ -531,7 +524,7 @@ export class BattleSessionImpl implements BattleSession {
 
   /** Commands recorded so far (the replay's command list). */
   get commands(): readonly TimedCommand[] {
-    return this.recorded;
+    return this.loop.commands;
   }
 
   /** Called after every sim step with that tick's events (tutorial director, event log). */
@@ -823,52 +816,20 @@ export class BattleSessionImpl implements BattleSession {
     this.frame = sch.request(loop);
   }
 
-  private stamp(cmds: readonly Command[], tick: number): TimedCommand[] {
-    return cmds.map((c) => {
-      this.seq[c.side] += 1;
-      return { ...c, tick, seq: this.seq[c.side] };
-    });
-  }
-
-  /** One 50 ms tick: bots read their delayed observation, then the sim steps. */
+  /**
+   * One 50 ms tick: the shared loop (`core/matchLoop`) stamps the player's commands, lets the bots read their delayed
+   * observation, steps the sim and relays emotes; then the session's own trackers and the view get the events.
+   */
   private tick(): void {
-    const tick = this.sim.state.tick + 1;
-    const cmds: TimedCommand[] = this.stamp(this.human, tick);
+    const human = this.human;
     this.human = [];
-    for (const b of this.bots) {
-      b.ring.push(this.sim.observe(b.side));
-      const obs = b.ring.at(b.controller.snapshotDelayTicks);
-      if (!obs) continue;
-      const own = b.controller.onTick(obs).filter((c) => {
-        if (c.side === b.side) return true;
-        this.droppedBotCommands += 1;
-        return false;
-      });
-      cmds.push(...this.stamp(own, tick));
-    }
-    // The sim applies a tick's commands by (side, seq) (B3 step 1); record them in that order too,
-    // so the replay equals the sim's own log.
-    cmds.sort((a, b) => a.side - b.side || a.seq - b.seq);
-    const events = this.sim.step(cmds);
-    this.recorded.push(...cmds);
-    this.relayEmotes(events);
+    const { events } = this.loop.step(human);
     this.stats.push(events);
     this.feats?.push(events);
     this.hudBuilder.afterStep?.();
     this.view?.onEvents(events);
     for (const l of this.tickListeners) l(events, this.sim);
     if (this.sim.state.outcome) this.finish();
-  }
-
-  /**
-   * A7.2 emotes: "If the player emotes first, the bot may reply". Emotes are on screen for both
-   * sides, so every bot hears the other side's emotes as they happen (like WP3's `BotMatch`).
-   */
-  private relayEmotes(events: readonly SimEvent[]): void {
-    for (const e of events) {
-      if (e.e !== 'emote') continue;
-      for (const b of this.bots) if (b.side !== e.side && hearsEmotes(b.controller)) b.controller.hearEmote(e.emote, e.tick);
-    }
   }
 
   private refreshHud(force: boolean): void {
@@ -895,7 +856,7 @@ export class BattleSessionImpl implements BattleSession {
       sides: [cfg.sides[0], cfg.sides[1]],
       modifiers: [...(cfg.modifiers ?? [])],
       training: cfg.training ?? null,
-      commands: this.recorded.map((c) => ({ ...c })),
+      commands: this.loop.commands.map((c) => ({ ...c })),
       result: { ...outcome, baseHpBp: [outcome.baseHpBp[0], outcome.baseHpBp[1]] },
       finalHash: this.sim.hash(),
       hashes: [...this.sim.state.hashes],

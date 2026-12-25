@@ -118,11 +118,13 @@ class Sky:
             col = col + (lit - col) * _smooth(lit_t - s, lit_t + s, ell)[..., None]
             self._over(y0, y1, x0, x1, col.astype(np.float32), a.astype(np.float32))
 
-    def wisp(self, x, y, w, h, tones, seed=0, n=4, torn=0.0, thin_at=None):
+    def wisp(self, x, y, w, h, tones, seed=0, n=4, torn=0.0, thin_at=None, fray=0.0, thin_min=0.35):
         """A far streak of cloud along the horizon as a few overlapping thin lenses of their own lengths and heights:
         the ends fray and thin out (a single rounded band reads as a white pill). Lit along its top, cooler below.
         `tones` = (lit, body, shade). `torn` (0..1) breaks it with holes and ragged gaps (smoke and stratus tear);
-        `thin_at` (x, y, r): thinner round a point (the sun glowing through a thin part)."""
+        `thin_at` (x, y, r): thinner round a point (the sun glowing through a thin part), to `thin_min` of itself there.
+        `fray` (0..1, job 6, the review's second round: every bank ended in the same cigar tip): its ends tear into thin
+        ragged strands along the wind, of their own lengths."""
         rnd = random.Random(seed)
         lit, body, shade = (rgb(c) for c in tones[:3])
         tph = [rnd.uniform(0, 6.28) for _ in range(6)]
@@ -151,7 +153,12 @@ class Sky:
                 a = a * ((1.0 - torn) + torn * _smooth(-0.35, 0.25, nz))
             if thin_at is not None:
                 tx_, ty_, tr_ = thin_at
-                a = a * (0.35 + 0.65 * _smooth(0.0, 1.0, np.sqrt((X - tx_) ** 2 + ((Y - ty_) * 1.6) ** 2) / tr_))
+                a = a * (thin_min + (1.0 - thin_min) * _smooth(0.0, 1.0, np.sqrt((X - tx_) ** 2 + ((Y - ty_) * 1.6) ** 2) / tr_))
+            if fray > 0:
+                end = _smooth(0.35, 0.9, np.abs(du))
+                strands = _smooth(-0.15, 0.55, np.sin(Y * 0.95 + tph[3] + np.sin(X * 0.021 + tph[4]) * 2.2))
+                reach = _smooth(0.55, 1.0, np.abs(du) - 0.25 * np.sin(Y * 0.37 + tph[5]))
+                a = a * (1.0 - fray * end * (1.0 - strands)) * (1.0 - fray * reach * 0.6)
             col = body[None, None, :] + (lit - body)[None, None, :] * _smooth(-0.1, -0.6, dv)[..., None]
             col = col + (shade - col) * _smooth(0.2, 0.8, dv)[..., None]
             self._over(y0, y1, x0, x1, col.astype(np.float32), (a * (0.92 if k == 0 else 0.85)).astype(np.float32))

@@ -388,7 +388,11 @@ export function buildView(obs: Observation, now: number, book: CardBook, ledger:
     lvlSum += levelMultBp(book, u.level);
     lvlN += 1;
   }
-  const own = obs.units.filter((u) => u.side === obs.side && u.hp > 0).map((u) => ({ id: u.id, p: u.p, air: u.air, summoned: u.summoned, structure: u.fort !== undefined }));
+  // Lead a troop (queue item 28): the led troop is never the front, as in the sim's `powerFront`.
+  const ledId = obs.me.lead?.led?.id ?? 0;
+  const own = obs.units
+    .filter((u) => u.side === obs.side && u.hp > 0)
+    .map((u) => ({ id: u.id, p: u.p, air: u.air, summoned: u.summoned, structure: u.fort !== undefined, ...(u.id === ledId ? { led: true } : {}) }));
   const myTraps: SeenTrap[] = [];
   const foeTraps: SeenTrap[] = [];
   for (const t of obs.traps ?? []) {

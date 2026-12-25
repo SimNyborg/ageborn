@@ -43,7 +43,7 @@ function face(d: string, halfW: number, earY = 55): PartArt {
         S(ear + mirrorPath(ear), 'skin', { sh: 3, ln: 3 }),
         L(`M${ex + 1.6} ${earY - 4}Q${ex - 1.8} ${earY} ${ex + 1.6} ${earY + 4}` + mirrorPath(`M${ex + 1.6} ${earY - 4}Q${ex - 1.8} ${earY} ${ex + 1.6} ${earY + 4}`), 'skin', 1.8, { lc: 'inner', lo: true }),
       ],
-      face: [S(d, 'skin', { sh: 7, hl: 2.2 }), S(both(ell(44.5, 64.5, 4.6, 2.7)), '#ec7d68', { ln: 0, op: 0.3, lo: true })],
+      face: [S(d, 'skin', { sh: 7, hl: 2.2 }), S(both(ell(43.8, 65.4, 4.6, 2.7)), '#d88a7a', { ln: 0, op: 0.34, lo: true })],
     },
   };
 }
@@ -57,174 +57,168 @@ const FACES: PartLibrary = {
 };
 
 // ---------------------------------------------------------------------------------------------
-// Eyes (left eye at 48, 54; mirrored to 72)
+// Eyes (left eye at 48.4, 53.4; mirrored to 71.6), the troops' head kit (queue item 55, T-R4)
 // ---------------------------------------------------------------------------------------------
+//
+// The kit's eye (`art/blender/ageborn_art/heads.py`): a big white with a big near-black pupil, outlined in its own
+// grey, and skin-coloured lids over it for a sleepy, sly, narrowed or angry eye; a shut eye is a happy closed arc.
+// The eye tint only warms the pupil (`pupil`), as the troops show no iris.
 
-const PUPIL = '#1d1512';
-const sclera = (d: string): Shape => S(both(d), 'white', { ln: 1.7, lc: 'ink', sh: 1.6 });
-const iris = (r: number, cx = 48.6, cy = 54.4): Shape => S(both(ell(cx, cy, r)), 'eyes', { ln: 0, sh: r * 0.45 });
-const pupil = (r: number, cx = 48.8, cy = 54.6): Shape => S(both(ell(cx, cy, r)), PUPIL, { ln: 0 });
-const glint = (r: number, cx = 47.4, cy = 52.8): Shape => S(both(ell(cx, cy, r)), 'white', { ln: 0 });
-const dot = (rx: number, ry: number, cx = 48, cy = 54): Shape => S(both(ell(cx, cy, rx, ry)), 'eyesDark', { ln: 0, hl: 0.9, m: 'gloss' });
-const lash = (d: string, w = 2.4): Shape => L(both(d), 'skin', w, { lc: 'line' });
+const EX = 48.4;
+const EY = 53.4;
+
+/** The eye white (`eye`), outlined in its own grey with a soft lower band. */
+const white = (d: string): Shape => S(both(d), 'eye', { ln: 1.6, sh: 1.6 });
+/** The pupil, with a sheen on its upper left. */
+const pupil = (r: number, cx = EX + 0.9, cy = EY + 0.8, ry = r * 1.1): Shape => S(both(ell(cx, cy, r, ry)), 'pupil', { ln: 0, hl: r * 0.32 });
+/** The catch light. */
+const glint = (r: number, cx = EX - 0.4, cy = EY - 1.4): Shape => S(both(ell(cx, cy, r)), 'white', { ln: 0, op: 0.92 });
+
+/**
+ * A lid over an elliptical eye white: skin from the white's top down to the lid line, `lid` 0..1 of the eye's height,
+ * the line dropping `tilt` units toward the nose (angry, +) or toward the ear (sad, -). A polygon along the white's
+ * own top arc, so the lid's outline follows the eye.
+ */
+function lidPath(cx: number, cy: number, rx: number, ry: number, lid: number, tilt: number): string {
+  const yl = cy - ry + 2 * ry * lid;
+  const line = (x: number): number => yl + (tilt * (x - cx)) / rx;
+  const top = (x: number): number => cy - ry * Math.sqrt(Math.max(0, 1 - ((x - cx) / rx) ** 2));
+  const n = 40;
+  const xs: number[] = [];
+  for (let i = 0; i <= n; i += 1) xs.push(cx - rx + (2 * rx * i) / n);
+  const inside = xs.filter((x) => top(x) < line(x));
+  if (inside.length < 2) return '';
+  const r1 = (v: number): number => Math.round(v * 100) / 100;
+  const pts = inside.map((x) => `${r1(x)} ${r1(top(x))}`);
+  const a = inside[0]!;
+  const b = inside[inside.length - 1]!;
+  return `M${r1(a)} ${r1(line(a))}L${pts.join('L')}L${r1(b)} ${r1(line(b))}Z`;
+}
+
+/** A lid in skin with its edge in the skin's own dark and a shadow under the edge. */
+const lid = (cx: number, cy: number, rx: number, ry: number, k: number, tilt = 0): Shape => S(both(lidPath(cx, cy, rx, ry, k, tilt)), 'skin', { ln: 1.6, lc: 'ink', sh: 1.2 });
+/** A shut eye: the happy closed arc (the kit's lid 1), in the skin's own dark. */
+const shut = (d: string, w = 2.6): Shape => L(both(d), 'ink', w);
+/** A lower lid or bag: a light crease. */
+const crease = (d: string): Shape => L(both(d), 'skin', 1.4, { lc: 'inner', lo: true });
 
 const EYES: PartLibrary = {
-  eyes_bright: { layers: { eyes: [sclera(ell(48, 54, 5.2, 6.2)), iris(3.7), pupil(1.9), glint(1.35), lash('M42.6 50.4Q48 46.6 53.4 50.4', 2)] } },
-  eyes_wide: { layers: { eyes: [sclera(ell(48, 54, 6.2, 7.2)), iris(3.1, 48.4, 54.8), pupil(1.6, 48.5, 55), glint(1.2, 47.2, 53.2), lash('M41.6 49.6Q48 45 54.4 49.6', 1.8)] } },
-  eyes_happy: { layers: { eyes: [lash('M42.8 55.6Q48 49 53.2 55.6', 2.8)] } },
-  eyes_sleepy: {
-    layers: {
-      eyes: [
-        S(both('M42.8 53.6H53.2A5.2 5.2 0 0 1 42.8 53.6Z'), 'white', { ln: 1.6, lc: 'ink' }),
-        S(both('M45.2 53.6H52A3.4 3.4 0 0 1 45.2 53.6Z'), 'eyes', { ln: 0 }),
-        lash('M42.2 53.6H53.8', 2.6),
-      ],
-    },
-  },
-  eyes_sharp: {
-    layers: {
-      eyes: [
-        S(both('M42 55.2Q47 48.6 54.4 52.4Q50 58.6 42 55.2Z'), 'white', { ln: 1.7, lc: 'ink' }),
-        iris(2.9, 48.8, 54.2),
-        pupil(1.5, 49, 54.3),
-        glint(1, 47.9, 53),
-        lash('M41.4 55.4Q46.6 47.6 55 52', 2.4),
-      ],
-    },
-  },
-  eyes_round: { layers: { eyes: [dot(3.5, 4.3), glint(1.35, 46.9, 52.4)] } },
+  eyes_bright: { layers: { eyes: [white(ell(EX, EY, 7, 7.8)), pupil(3.6), glint(1.25)] } },
+  eyes_wide: { layers: { eyes: [white(ell(EX, EY - 0.4, 7.4, 8.8)), pupil(2.9, EX + 0.5, EY + 0.2), glint(1.1, EX - 0.4, EY - 1.6)] } },
+  eyes_happy: { layers: { eyes: [shut('M41.4 55.4Q48.4 47.2 55.4 55.4', 2.8)] } },
+  eyes_sleepy: { layers: { eyes: [white(ell(EX, EY, 7, 7.2)), pupil(3.3, EX + 0.8, EY + 2), lid(EX, EY, 7, 7.2, 0.5)] } },
+  eyes_sharp: { layers: { eyes: [white(ell(EX, EY, 7, 7.4)), pupil(3.2, EX + 1.2, EY + 1.2), glint(1, EX + 0.2, EY + 0.2), lid(EX, EY, 7, 7.4, 0.42, 1.8)] } },
+  eyes_round: { layers: { eyes: [white(ell(EX, EY, 5.6, 6.2)), pupil(3.7, EX + 0.5, EY + 0.6, 4.1), glint(1.15, EX - 0.8, EY - 1.2)] } },
   eyes_almond: {
     layers: {
-      eyes: [
-        S(both('M42 54.4Q48 48.4 54 54.4Q48 59.4 42 54.4Z'), 'white', { ln: 1.7, lc: 'ink' }),
-        iris(3, 48.2, 54.3),
-        pupil(1.5, 48.3, 54.4),
-        glint(1.1, 47.2, 53.1),
-        lash('M41.4 54.4Q48 47.8 54.8 53.6', 2.2),
-      ],
+      eyes: [white('M40.8 54Q48.4 45 56 53.4Q48.4 61 40.8 54Z'), pupil(3.3, EX + 0.9, EY + 0.6), glint(1.05, EX - 0.2, EY - 0.8), lid(EX + 0.2, EY + 0.2, 7.6, 6.6, 0.16, 0.6)],
     },
   },
   eyes_wink: {
     layers: {
       eyes: [
-        S(ell(48, 54, 3.5, 4.3), 'eyesDark', { ln: 0, hl: 0.9, m: 'gloss' }),
-        S(ell(46.9, 52.4, 1.35), 'white', { ln: 0 }),
-        L('M66.8 55.4Q72 50 77.2 55.4', 'skin', 2.8, { lc: 'line' }),
+        S(ell(EX, EY, 7, 7.8), 'eye', { ln: 1.6, sh: 1.6 }),
+        S(ell(EX + 0.9, EY + 0.8, 3.6, 3.96), 'pupil', { ln: 0, hl: 1.15 }),
+        S(ell(EX - 0.4, EY - 1.4, 1.25), 'white', { ln: 0, op: 0.92 }),
+        L('M64.6 55.4Q71.6 47.2 78.6 55.4', 'ink', 2.8),
       ],
     },
   },
-  eyes_tired: {
-    layers: {
-      eyes: [dot(3.2, 3.6, 48, 54.6), glint(1.1, 47, 53.4), lash('M43.4 51.6H52.6', 2.2), L(both('M44 59.4Q48 61.2 52 59.4'), 'skin', 1.5, { lc: 'inner', lo: true })],
-    },
-  },
+  eyes_tired: { layers: { eyes: [white(ell(EX, EY, 7, 7.4)), pupil(3.2, EX + 0.8, EY + 1.4), lid(EX, EY, 7, 7.4, 0.36, -1.2), crease('M42.6 62.6Q48.4 64.8 54.2 62.6')] } },
   eyes_starry: {
     layers: {
-      eyes: [
-        sclera(ell(48, 54, 5.8, 6.6)),
-        iris(4.4, 48.4, 54.6),
-        pupil(2, 48.5, 54.8),
-        glint(1.6, 46.8, 52.6),
-        S(both(ell(50.4, 57.2, 0.9)), 'white', { ln: 0 }),
-        lash('M41.8 50Q48 45.6 54.2 50', 2),
-      ],
+      eyes: [white(ell(EX, EY - 0.2, 7.4, 8.4)), pupil(4.2, EX + 0.6, EY + 0.6), glint(1.6, EX - 0.8, EY - 1.8), S(both(ell(EX + 2.4, EY + 2.6, 0.9)), 'white', { ln: 0, op: 0.9 })],
     },
   },
 };
 
 // ---------------------------------------------------------------------------------------------
-// Brows (hair tone, drawn as thick shapes)
+// Brows: the kit's dark shapes (the hair a step darker), a rounded bar with its own outline
 // ---------------------------------------------------------------------------------------------
 
-const brow = (d: string, w = 3.8): Shape => L(both(d), 'hair', w, { lc: 'inner' });
+/** A brow: the outline drawn as a wider stroke under the brow's own (round caps make the ends). */
+const brow = (d: string, w = 4.2): Shape[] => [L(both(d), 'brow', w + 1.8, { lc: 'line' }), L(both(d), 'brow', w)];
 
 const BROWS: PartLibrary = {
-  brows_determined: { layers: { brows: [brow('M42.2 45.2L53.2 48')] } },
-  brows_raised: { layers: { brows: [brow('M42.4 45.4Q47.6 41.4 53 44')] } },
-  brows_arched: { layers: { brows: [brow('M42 47.4Q45.4 42 53.2 44.6')] } },
-  brows_bushy: { layers: { brows: [S(both('M40.6 47.6Q43.6 41 53.6 42.6Q55 44.2 54.2 46.8Q46.4 44.8 40.6 47.6Z'), 'hair', { ln: 2, lc: 'line', sh: 1.4 })] } },
-  brows_thin: { layers: { brows: [brow('M42.8 45.4Q47.8 43.4 52.8 45.2', 2.2)] } },
+  brows_determined: { layers: { brows: brow('M40.8 42.2L54.4 46.2', 4.4) } },
+  brows_raised: { layers: { brows: brow('M41.4 43.2Q47.6 38 54.2 40.8') } },
+  brows_arched: { layers: { brows: brow('M40.8 44.8Q45.6 38.6 54.4 41.6', 4) } },
+  brows_bushy: { layers: { brows: brow('M40.6 44.4Q47 38.8 54.8 42', 6) } },
+  brows_thin: { layers: { brows: brow('M41.6 43Q47.8 40.2 54 42', 2.4) } },
   brows_scarred: {
     layers: {
-      brows: [brow('M42.2 45.2L53.2 48'), L('M69.4 43L72.4 50.6', 'skin', 1.8), L('M69.4 43L72.4 50.6', 'skin', 0.9, { lc: 'inner', lo: true })],
+      brows: [...brow('M40.8 42.2L54.4 46.2', 4.4), L('M69.4 41L72.6 49.6', 'skin', 2), L('M69.4 41L72.6 49.6', 'skin', 0.9, { lc: 'inner', lo: true })],
     },
   },
-  brows_uni: { layers: { brows: [L('M42 46.6Q50 43.2 60 45.6Q70 43.2 78 46.6', 'hair', 4, { lc: 'inner' })] } },
-  brows_worried: { layers: { brows: [brow('M42.4 47.4L53 44.4')] } },
+  brows_uni: { layers: { brows: [L('M40.6 43.6Q50 39.4 60 42.4Q70 39.4 79.4 43.6', 'brow', 6.2, { lc: 'line' }), L('M40.6 43.6Q50 39.4 60 42.4Q70 39.4 79.4 43.6', 'brow', 4.4)] } },
+  brows_worried: { layers: { brows: brow('M41.2 45.2L54.2 40.8') } },
 };
 
 // ---------------------------------------------------------------------------------------------
-// Noses (skin tone)
+// Noses: the kit's (a ball, a button, a long one, a hook, a broad one, a small one), skin with the rim and band
 // ---------------------------------------------------------------------------------------------
+
+const nose = (d: string, o: Partial<Shape> = {}): Shape => S(d, 'skin', { ln: 1.7, lc: 'ink', sh: 2.2, hl: 1.2, ...o });
+const nostrils = (y: number, dx: number): Shape => S(both(ell(60 - dx, y, 1.1, 0.8)), 'skinDark', { ln: 0, op: 0.75, lo: true });
 
 const NOSES: PartLibrary = {
-  nose_button: { layers: { nose: [S(ell(60, 62.6, 3.4, 2.8), 'skin', { ln: 1.6, lc: 'inner', sh: 1.4, hl: 0.9 })] } },
-  nose_round: {
-    layers: {
-      nose: [S(ell(60, 62.4, 4.8, 3.8), 'skin', { ln: 1.7, lc: 'inner', sh: 1.8, hl: 1 }), S(both(ell(57.6, 64.4, 0.9, 0.7)), 'skinDark', { ln: 0, op: 0.8, lo: true })],
-    },
-  },
-  nose_long: { layers: { nose: [L('M58.6 53Q57.4 60 56.2 64Q59.6 66.6 63.6 64.4', 'skin', 2, { lc: 'inner' })] } },
-  nose_hook: { layers: { nose: [S('M58.6 53.4Q66.6 59.6 63 64.8Q59.6 66.4 56.8 64.2Q60.8 63 59.6 57.6Z', 'skin', { ln: 1.7, lc: 'inner', sh: 1.6 })] } },
-  nose_wide: { layers: { nose: [S('M53.8 63.6Q55.6 59.4 60 60.2Q64.4 59.4 66.2 63.6Q60 67.4 53.8 63.6Z', 'skin', { ln: 1.7, lc: 'inner', sh: 1.6, hl: 0.9 })] } },
-  nose_small: { layers: { nose: [L('M58.2 62.4Q60 64.4 61.8 62.4', 'skin', 1.9, { lc: 'inner' })] } },
+  nose_button: { layers: { nose: [nose(ell(60, 62.6, 5, 4.2), { sh: 1.9 })] } },
+  nose_round: { layers: { nose: [nose(ell(60, 62.8, 6.8, 5.5), { sh: 2.4, hl: 1.4 }), nostrils(65.2, 2.9)] } },
+  nose_long: { layers: { nose: [nose('M60 52.6Q65 60 65.2 63.6Q65.2 67.8 60 67.8Q54.8 67.8 54.8 63.6Q55 60 60 52.6Z', { sh: 2.2 })] } },
+  nose_hook: { layers: { nose: [nose('M58.4 53Q68.8 58 66.2 64.8Q64.2 68.4 59.4 67.4Q55.4 66.6 56 63.4Q57.8 61.8 59.4 59Q60.4 56.2 58.4 53Z')] } },
+  nose_wide: { layers: { nose: [nose(ell(60, 63.6, 8.2, 5), { sh: 2.2 }), nostrils(65.6, 3.8)] } },
+  nose_small: { layers: { nose: [nose(ell(60, 63, 3.8, 3.2), { sh: 1.5, hl: 0.9 })] } },
 };
 
 // ---------------------------------------------------------------------------------------------
-// Mouths
+// Mouths: the kit's dark mouth (`mouth`), its teeth (`tooth`) and a rose tongue, edged in the skin's own dark
 // ---------------------------------------------------------------------------------------------
 
-const lip = (d: string, w = 2.5): Shape => L(d, 'skin', w, { lc: 'line' });
+const mouth = (d: string, o: Partial<Shape> = {}): Shape => S(d, 'mouth', { ln: 1.6, lc: 'ink', ...o });
+const TONGUE = '#d88a7a';
 
 const MOUTHS: PartLibrary = {
-  mouth_smile: { layers: { mouth: [lip('M52.6 69.6Q60 75.8 67.4 69.6')] } },
+  mouth_smile: { layers: { mouth: [mouth('M52.6 69.2Q60 72.6 67.4 69.2Q65.6 75.8 60 76Q54.4 75.8 52.6 69.2Z'), S('M55.8 73.4Q60 72 64.2 73.4Q62.4 75.4 60 75.4Q57.6 75.4 55.8 73.4Z', TONGUE, { ln: 0, op: 0.9, lo: true })] } },
   mouth_grin: {
     layers: {
       mouth: [
-        S('M51 68.6Q60 80 69 68.6Q60 71.4 51 68.6Z', 'mouth', { ln: 2, lc: 'ink' }),
-        S('M53 69.8Q60 72.2 67 69.8L66.2 71.6Q60 73.6 53.8 71.6Z', 'white', { ln: 0 }),
-        S('M56 75.4Q60 73.8 64 75.4Q60 77.4 56 75.4Z', '#d8696a', { ln: 0, lo: true }),
+        mouth('M51 68.6Q60 71.4 69 68.6Q67 79.4 60 79.6Q53 79.4 51 68.6Z'),
+        S('M53 69.6Q60 72 67 69.6L66.4 72Q60 74 53.6 72Z', 'tooth', { ln: 0 }),
+        S('M55.8 76.4Q60 74.6 64.2 76.4Q62.2 78.6 60 78.6Q57.8 78.6 55.8 76.4Z', TONGUE, { ln: 0, lo: true }),
       ],
     },
   },
-  mouth_flat: { layers: { mouth: [lip('M54 71.4H66')] } },
+  mouth_flat: { layers: { mouth: [mouth(rr(53.4, 69.8, 13.2, 3.2, 1.6))] } },
   mouth_shout: {
     layers: {
-      mouth: [
-        S(ell(60, 72.4, 5.4, 6), 'mouth', { ln: 2, lc: 'ink' }),
-        S('M55.6 69.2Q60 67.8 64.4 69.2L64 70.6Q60 69.6 56 70.6Z', 'white', { ln: 0 }),
-        S(ell(60, 75.8, 3.2, 2), '#d8696a', { ln: 0 }),
-      ],
+      mouth: [mouth(ell(60, 72.4, 5.6, 6.2)), S('M55.4 68.8Q60 67.4 64.6 68.8L64.2 70.6Q60 69.4 55.8 70.6Z', 'tooth', { ln: 0 }), S(ell(60, 76, 3.4, 2.1), TONGUE, { ln: 0 })],
     },
   },
-  mouth_smirk: { layers: { mouth: [lip('M53.6 71.6Q61 73 66.6 68.4')] } },
-  mouth_whistle: { layers: { mouth: [S(ell(61, 71.4, 2.4, 2.8), 'mouth', { ln: 1.8, lc: 'ink' })] } },
+  mouth_smirk: { layers: { mouth: [mouth('M53.4 71.6Q61 73.6 67 68.4Q66.6 73.8 61.4 75.2Q56.6 75.8 53.4 71.6Z')] } },
+  mouth_whistle: { layers: { mouth: [mouth(ell(61, 71.6, 2.7, 3.1))] } },
   mouth_toothy: {
     layers: {
       mouth: [
-        S('M50.4 68.8Q60 78.6 69.6 68.8Q60 72 50.4 68.8Z', 'white', { ln: 2, lc: 'ink' }),
-        L('M55.6 70.6V74.2M60 71.2V75.4M64.4 70.6V74.2', 'ink', 1, { op: 0.55, lo: true }),
+        mouth('M50.4 68.6Q60 79 69.6 68.6Q60 72 50.4 68.6Z', { c: 'tooth' }),
+        L('M55.6 70.6V74.2M60 71.2V75.6M64.4 70.6V74.2', 'ink', 0.9, { op: 0.5, lo: true }),
       ],
     },
   },
   mouth_gap: {
     layers: {
-      mouth: [
-        S('M51.6 68.8Q60 78.6 68.4 68.8Q60 71.6 51.6 68.8Z', 'mouth', { ln: 2, lc: 'ink' }),
-        S('M53.4 70H58.8V73Q55.6 72.8 53.6 71.2ZM61.2 70H66.6L66.4 71.2Q64.4 72.8 61.2 73Z', 'white', { ln: 0 }),
-      ],
+      mouth: [mouth('M51.6 68.8Q60 78.8 68.4 68.8Q60 71.6 51.6 68.8Z'), S('M53.4 70H58.8V73Q55.6 72.8 53.6 71.2ZM61.2 70H66.6L66.4 71.2Q64.4 72.8 61.2 73Z', 'tooth', { ln: 0 })],
     },
   },
   mouth_laugh: {
     layers: {
       mouth: [
-        S('M49.6 67.6Q60 85 70.4 67.6Q60 70.6 49.6 67.6Z', 'mouth', { ln: 2, lc: 'ink' }),
-        S('M51.6 68.6Q60 71.2 68.4 68.6L67.4 70.8Q60 73 52.6 70.8Z', 'white', { ln: 0 }),
-        S('M54.4 77.4Q60 73.8 65.6 77.4Q60 81.6 54.4 77.4Z', '#d8696a', { ln: 0 }),
+        mouth('M49.6 67.6Q60 85.4 70.4 67.6Q60 70.6 49.6 67.6Z'),
+        S('M51.6 68.6Q60 71.2 68.4 68.6L67.4 70.8Q60 73 52.6 70.8Z', 'tooth', { ln: 0 }),
+        S('M54.4 77.4Q60 73.8 65.6 77.4Q60 81.8 54.4 77.4Z', TONGUE, { ln: 0 }),
       ],
     },
   },
-  mouth_frown: { layers: { mouth: [lip('M53 73.6Q60 68.4 67 73.6')] } },
+  mouth_frown: { layers: { mouth: [mouth('M52.6 74.6Q60 67.4 67.4 74.6Q60 71.6 52.6 74.6Z')] } },
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -376,6 +370,30 @@ const HAIR: PartLibrary = {
 
 const METAL = '#9aa0a6';
 const GOLD = '#e8b23a';
+/** The Carbineer's grey felt and the Trench Raider's olive, as their renders show them lit. */
+const FELT = '#8c8883';
+const OLIVE = '#6f7453';
+
+/** An almond leaf centred at (cx, cy), `len` long, `w` wide, turned by `deg`. */
+function leafAt(cx: number, cy: number, len: number, w: number, deg: number): string {
+  const a = (deg * Math.PI) / 180;
+  const ux = Math.cos(a);
+  const uy = Math.sin(a);
+  const r = (v: number): number => Math.round(v * 100) / 100;
+  const p = (u: number, t: number): string => `${r(cx + ux * u - uy * t)} ${r(cy + uy * u + ux * t)}`;
+  return `M${p(-len / 2, 0)}Q${p(0, -w)} ${p(len / 2, 0)}Q${p(0, w)} ${p(-len / 2, 0)}Z`;
+}
+
+/** The Javelineer's laurel sprig: three pairs of leaves along a twig over the brow, rising toward the temple. */
+function sprig(): string {
+  let d = '';
+  for (let i = 0; i < 3; i += 1) {
+    const x = 45.6 - i * 4.4;
+    const y = 36 + i * 2.2;
+    d += leafAt(x - 0.8, y - 2.8, 7.6, 2.6, -150 + i * 4) + leafAt(x + 0.8, y + 2.4, 7.6, 2.6, -210 + i * 4);
+  }
+  return d;
+}
 
 const HATS: PartLibrary = {
   hat_none: { layers: {} },
@@ -391,21 +409,30 @@ const HATS: PartLibrary = {
       ],
     },
   },
+  // The Javelineer's headband (T-R4: a hat means its troop): the red band with its verdigris laurel sprig over the
+  // brow and the ties trailing behind (art/blender/units/javelineer.py).
   hat_headband: {
     layers: {
       hat: [
-        S('M88.6 41.6L100 37.4L98.4 45.6ZM88.6 44L98.6 50.6L92.4 52.6Z', '#a83c32', { ln: 2.4, sh: 1.2 }),
+        S('M88.6 41.6L101 36.6L99.6 45.6ZM88.6 44L99.8 50.2L93 53Z', '#a83c32', { ln: 2.4, sh: 1.2, fx: 'av-sway' }),
         S('M29 39.6C40 33.6 80 33.6 91 39.6V47.2C80 41.2 40 41.2 29 47.2Z', '#c0473a', { sh: 2.4, hl: 1.1, ln: 3, cast: 2 }),
+        S(sprig(), '#4f8f7f', { ln: 1.6, sh: 1, hl: 0.8 }),
+        L('M35.2 42.6Q40.6 37.4 47.6 35.4', '#3e7266', 1.2, { lo: true }),
       ],
     },
   },
+  // The Carbineer's slouch hat (T-R4): grey felt, a very wide soft brim that dips at the front, a pinched crown, a
+  // leather band and the brim's stitched binding (art/blender/units/carbineer.py, `slouch_hat`).
   hat_ranger_hat: {
     capsHair: true,
     layers: {
       hat: [
-        S(ell(60, 38.6, 35, 6.6), '#26503f', { sh: 2.6, ln: 3 }),
-        S('M36 37C36 17.6 46 11.4 60 11.4C74 11.4 84 17.6 84 37Z', '#2e5e4e', { sh: 4, hl: 2, cast: 3 }),
-        S('M36 29.4C46 31.6 74 31.6 84 29.4V36.6C74 38.6 46 38.6 36 36.6Z', '#c9a227', { m: 'gold', sh: 1.6, hl: 1, ln: 2.4 }),
+        // the brim first: the crown hides its far half and sits on its near half
+        S('M14.6 38.4Q17 32.4 30 31.4Q60 28 90 31.4Q103 32.4 105.4 38.4Q101.6 42.6 88.6 41.8Q74 40.8 60 46.6Q46 40.8 31.4 41.8Q18.4 42.6 14.6 38.4Z', FELT, { sh: 2.6, hl: 1.2, cast: 2.6 }),
+        L('M20 39.2L24 40M29 40.6L33 40.8M87 40.8L91 40.6M96 40L100 39.2', '#56524e', 1.1, { lo: true }),
+        S('M36.4 36.6C35.6 20 44.6 11.4 60 11.4C75.4 11.4 84.4 20 83.6 36.6Q60 40.6 36.4 36.6Z', FELT, { sh: 4.2, hl: 2 }),
+        L('M51.6 15.8Q60 20.4 68.4 15.8', FELT, 1.8, { lc: 'inner' }),
+        S('M36.2 29.6C46 32.2 74 32.2 83.8 29.6V36.4Q60 40.4 36.2 36.4Z', '#7a5236', { sh: 1.6, hl: 1, ln: 2.4 }),
       ],
     },
   },
@@ -419,14 +446,20 @@ const HATS: PartLibrary = {
       ],
     },
   },
+  // The Trench Raider's Brodie (T-R4): the wide "soup bowl" brim, the band, khaki netting, the rim's rivets and worn
+  // paint, and the chin strap (art/blender/units/trench_raider.py).
   hat_olive_helmet: {
     capsHair: true,
     layers: {
       hat: [
-        L('M33 46Q34 62 42 70M87 46Q86 62 78 70', '#4e5238', 2.4, { lo: true }),
-        S('M26 46C26 22 42 12.6 60 12.6C78 12.6 94 22 94 46Z', '#62664a', { sh: 6, hl: 2.4, cast: 2.4 }),
-        S(rr(20, 41.6, 80, 7.6, 3.8), '#575b40', { sh: 2.2, hl: 1, ln: 3 }),
-        L('M40 24Q44 20 50 19', '#ffffff', 2, { op: 0.25, lo: true }),
+        L('M34 44Q34.6 61 42 70M86 44Q85.4 61 78 70', '#4e5238', 2.2, { lo: true }),
+        // the brim first: the dome hides its far half and sits on its near half
+        S(ell(60, 39.6, 46, 5.6), OLIVE, { sh: 2.4, hl: 1.2, cast: 2 }),
+        S([24, 36, 48, 60, 72, 84, 96].map((x) => ell(x, 43.6 - ((x - 60) / 46) ** 2 * 2.2, 0.9)).join(''), '#9aa07e', { ln: 0, lo: true }),
+        S('M33.4 38.6C33.4 22.6 45 14.6 60 14.6C75 14.6 86.6 22.6 86.6 38.6Q60 42.4 33.4 38.6Z', OLIVE, { sh: 4.4, hl: 2.2 }),
+        L('M40.4 30.6Q52 22.4 66.4 18.2M50 31.8Q64 24.2 81.6 27.6', '#b8a67a', 1, { op: 0.55, lo: true }),
+        S(ell(50.6, 22.6, 2.4, 1.4) + ell(72, 29.4, 1.8, 1.1), '#8a8e70', { ln: 0, lo: true }),
+        S('M33.4 32.6C44 35.2 76 35.2 86.6 32.6V38.6Q60 42.4 33.4 38.6Z', '#4e5238', { sh: 1.4, hl: 0.8, ln: 2.2 }),
       ],
     },
   },
@@ -444,10 +477,16 @@ const chinShade = (c: Tone = 'clothDark'): Shape => S('M45 90Q60 101 75 90Q60 95
 const fold = (d: string, c: Tone = 'cloth'): Shape => L(d, c, 1.6, { lc: 'inner', lo: true });
 
 const TOPS: PartLibrary = {
+  // The Javelineer's tunic (T-R4): its verdigris brooches pin it at the shoulders.
   top_tunic: {
     layers: {
       body: [body(), sides(), fold('M38 104Q40 112 38 122M82 104Q80 112 82 122')],
-      collar: [S('M50 88.6L60 102L70 88.6Z', 'skin', { ln: 0, sh: 3 }), L('M49 88.6L60 103L71 88.6', 'clothLight', 3)],
+      collar: [
+        S('M50 88.6L60 102L70 88.6Z', 'skin', { ln: 0, sh: 3 }),
+        L('M49 88.6L60 103L71 88.6', 'clothLight', 3),
+        S(both(ell(37.4, 97.6, 3.6)), '#4f8f7f', { m: 'gloss', ln: 1.6, sh: 1.2, hl: 1 }),
+        S(both(ell(37.4, 97.6, 1.4)), '#78ae9f', { ln: 0, lo: true }),
+      ],
     },
   },
   top_hoodie: {
@@ -460,6 +499,8 @@ const TOPS: PartLibrary = {
       ],
     },
   },
+  // The Carbineer's kit (T-R4): the cream neckerchief knotted at the throat and the leather bandolier with its brass
+  // cartridge tips over the vest.
   top_vest: {
     layers: {
       body: [
@@ -467,9 +508,14 @@ const TOPS: PartLibrary = {
         S('M14 124C14 104 24 96 41 92L50 89.6L56 124Z', 'cloth', { sh: 0, hl: 1.6, ln: 3, m: 'matte' }),
         S('M106 124C106 104 96 96 79 92L70 89.6L64 124Z', 'cloth', { hl: 1.6, ln: 3, m: 'matte' }),
         L('M28 104L34 104M86 104L92 104', 'clothLight', 1.6, { lo: true }),
-        S(both(ell(53.4, 108, 1.2)) + both(ell(53.8, 116, 1.2)), '#c9a227', { ln: 0.8, m: 'gold', lo: true }),
+        S('M27.4 98.4L35.4 93.6L91.6 124H79.4Z', '#7a6050', { sh: 1.4, hl: 1, ln: 2.4 }),
+        S([0.18, 0.38, 0.58, 0.78].map((t) => ell(33.2 + t * 50, 97.4 + t * 24.6, 1.5, 2)).join(''), '#b8a776', { m: 'gold', ln: 1, hl: 0.7, lo: true }),
       ],
-      collar: [L('M51 89L60 96.4L69 89', '#d8ccb4', 2.4)],
+      collar: [
+        L('M51 89L60 96.4L69 89', '#d8ccb4', 2.4),
+        S('M52.4 92.6Q60 89.6 67.6 92.6Q66 98.6 60 99.4Q54 98.6 52.4 92.6Z', '#d8cdb6', { sh: 1.4, hl: 0.8, ln: 2 }),
+        S('M56.6 98.6L53 107.4L57.8 106.4L60 99.6ZM63.4 98.6L67 107.4L62.2 106.4L60 99.6Z', '#d8cdb6', { sh: 1, ln: 1.8, fx: 'av-sway' }),
+      ],
     },
   },
   top_tee: {
@@ -478,9 +524,19 @@ const TOPS: PartLibrary = {
       collar: [chinShade(), L('M47.4 89.4Q60 97.4 72.6 89.4', 'clothDark', 3.6)],
     },
   },
+  // The Trench Raider's kit (T-R4): the khaki webbing brace and the breast pocket over the padded jacket.
   top_padded: {
     layers: {
-      body: [body(), sides(), L('M18 106Q60 112 102 106M14 117Q60 123 106 117', 'clothDark', 1.8, { lo: true }), L('M60 96V124', 'clothDark', 2)],
+      body: [
+        body(),
+        sides(),
+        L('M18 106Q60 112 102 106M14 117Q60 123 106 117', 'clothDark', 1.8, { lo: true }),
+        L('M60 96V124', 'clothDark', 2),
+        S(rr(30.6, 100.4, 15, 10.4, 2), 'cloth', { sh: 1.4, hl: 0.8, ln: 2 }),
+        S('M30.6 100.4H45.6V104.6Q38.1 107.4 30.6 104.6Z', 'clothDark', { ln: 1.6, sh: 0.8 }),
+        S('M71.4 91.6L78.6 90.4L82.6 124H75.4Z', '#b8a67a', { sh: 1.2, hl: 0.8, ln: 2 }),
+        S(rr(73.4, 104.4, 8.4, 5.6, 1.2), '#8a7c56', { m: 'gold', ln: 1.4, hl: 0.6, lo: true }),
+      ],
       collar: [S('M44 84.6Q60 90 76 84.6L78 94Q60 100 42 94Z', 'clothDark', { sh: 2, hl: 1, ln: 3 }), S(both(ell(56, 103, 1.3)) + both(ell(56, 113, 1.3)), '#c9c2b4', { ln: 0.8, lc: 'ink', lo: true })],
     },
   },

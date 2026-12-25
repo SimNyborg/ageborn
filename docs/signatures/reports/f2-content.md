@@ -1,0 +1,97 @@
+# F2-CONTENT report: drop 2's content text and renames (fix round F2)
+
+Brief: `docs/signatures/PLAN-2.md` section 8.3, "F2-CONTENT" (with 8.1 items 4, 9 and 11-14, and section 7). Branch
+`f2-content` from `f2-lead` 7d3aff8 (`main-ipy06f` e05d1e4 plus the plan) in `S/wt-sig-content`; not pushed.
+
+## Status (newest first)
+
+- 2026-12-25: **job 2, round 2's numbers** (`f2-lead` 5b68f969, matrix `sig2-08564c53`, merged): section "Job 2,
+  round 2". One shared string needed a decision (the War Cry's range), taken as below and flagged to the lead.
+
+- 2026-12-25: **job 2, round 1's numbers** (the lead's `f2-lead` 72c7088, matrix `sig2-1ae4952b`, merged): the texts
+  and the pinned tests follow the data. Section "Job 2".
+
+- 2026-12-25: **job 1, the stale live texts, is done.** Job 2 (each tuning commit's numbers) waits for the lead's
+  hashes; job 3 (the G2 renames) for X2's final matrix.
+
+## Job 1: the stale live texts (live string fixes)
+
+Every number read from the live data (`src/content/raw/gunpowder.ts`, `industrial.ts`), not from the plan's list:
+
+| Card | Data | Key | Before | After |
+|---|---|---|---|---|
+| Drummer Boy | aura `attackSpeedBuff` 2,500 bp, radius 160 | `card.drummer_boy.desc` | ... attack 15% faster ... | ... attack 25% faster ... |
+| Bagpiper | aura `slow` 3,500 bp on foes, radius 140 | `card.bagpiper.desc` | ... within 130 move 20% slower ... | ... within 140 move 35% slower ... |
+| Mesmerist | `timeStop` every 12,000 ms, 1,000 ms (500 for Legendaries) | `card.mesmerist.desc` | Caster: every 15 s ... | Caster: every 12 s ... |
+| Clockwork Tinker | `summon` every 7,000 ms, at most 3 | `card.clockwork_tinker.desc` | ... every 8 s (up to 3 at a time) ... | ... every 7 s (up to 3 at a time) ... |
+
+- The rest of each text was already true (the Mesmerist's 1 s and "Legendaries half as long", the Tinker's three).
+  Distances keep the live texts' form ("within 140", as "within 380" and "within 400" elsewhere).
+- No drop overrides these texts (drop 2 gives the four only a `signature`), so live, drop 1 and drop 2 all show them.
+- **A scan of every live text** that states an aura, a timer or a summon against its data
+  (`S/sig-content/f1wp/livenums.mts`): these four were the only stale numbers.
+- **The test:** `src/content/test/liveTexts.test.ts` reads each number from the live content (the aura's percent and
+  reach, the watch's period and daze, the summon's period and count).
+- `docs/decisions.md`: the entry says these are live string fixes (no rule, number or content hash changes).
+- **Checks** (`S/bin/heavy.sh SIGC`): both `tsc` projects 0, `eslint` 0, vitest 11 files (the new test, the strings,
+  signatures, drop 1, drop 2 and cards tests, golden, copy lint, strings, copy review, hard-coded strings): 634 passed,
+  1 skipped.
+
+## Job 2: the texts of round 1's numbers (`f2-lead` 72c7088)
+
+Every number below read from the data on 72c7088 (`drop2.ts`):
+
+| Key | Before | After | Data |
+|---|---|---|---|
+| `card.corsair.sig.desc` | ... drags the first enemy of each fight 40 into your line ... | **deleted**: the Corsair keeps today's hook (20 lu) and text; its Strong and Weak lines stay | patch: signature only |
+| `card.dragoon.sig.desc` | every hit it takes is 9 weaker | every hit it takes is 3 weaker | Hardened 3 (HP 740 is in no text) |
+| `card.lindworm.sig.desc` | 15% of the hit each second for 3 s | 4% of the hit each second for 3 s | Burn 400 bp, 3,000 ms |
+| `card.steam_driller.sig.desc` | 30% more per hit, up to ×2.5 | 20% more per hit, up to ×2 | Focus 2,000 bp a step, cap 20,000 (damage 32 is in no text) |
+| `formation.square.rule` | braced and 50% harder against the attacker, but they fire and move at half speed | braced and 100% harder against the attacker, but they move at half speed | `vsChargeBp` 10,000, `fireRateBp` 10,000 (no fire penalty), `speedBp` 5,000; the trigger (200) is in no text |
+| `kw.spotting.rule` | Its marks let mortars and cannon shell the target from further away. | Mortars and cannon fire at what it marks first, even from a little beyond their range. | 6c6e8cf: a mark draws a spotter's fire; `extraLu` 100 |
+| `card.flare_spotter.sig.desc` | ... and mortars and cannon reach them from 100 further away. | ... and mortars and cannon fire at them first, even from 100 further away. | as above; the mark's 20% unchanged |
+| `card.flare_spotter.strong` | Letting the Trench Mortar shell a marked target beyond its range. | Turning the Trench Mortar onto a marked target first, even beyond its range. | |
+
+- No text change needed: the Powder Monkey (HP 340), the Voltigeurs (HP 50; Backstep unchanged, its text already
+  says 60 and 5 s), the Dispatch Rider (HP 385), the Steam Tractor (damage 78: its text names no number), the Iron
+  Mantlet (Cover 2,050 bp: its text names no percentage), and the unchanged cards.
+- Each changed number stays a one-word edit: the strings test builds every number from the data (`pct`, `secs`, the
+  Square's `pct(vsChargeBp)`), so the next round's numbers fail the test until the word changes.
+- **The pinned tests** (`signatures.drop2.test.ts`): the patch-scope test allows `hp` (F2's G1 tuning; each `hp` must
+  differ from today's); the Square's, Burn's, Focus's, the Dragoon's Hardened, the Iron Mantlet's Cover and the Steam
+  Tractor's damage (65 → 78) pins follow the data; the Corsair keeps today's abilities and text and leaves the
+  changed-text list; the numbers test checks that the Square's rule names no slower fire and that Spotting's rule and
+  the Flare Spotter's text say the guns fire at a mark first.
+- The two roster tests the lead asked about ("keeps every drop-1 card", "keeps a levy plain") pass on 72c7088.
+- **Checks** (`S/bin/heavy.sh SIGC`): both `tsc` projects 0, `eslint` 0, vitest 36 files (`src/content`, the copy and
+  string integrity tests, golden, the card detail, keyword chip, tray and caption tests, GATES' drop-2 and static
+  tests): 1,031 passed, 1 skipped.
+
+## Job 2, round 2 (`f2-lead` 5b68f969)
+
+| Key | Before | After | Data |
+|---|---|---|---|
+| `card.grand_marshal.sig.desc` | Every 10 s he orders the advance ... and he calls a cannonball onto the nearest enemy within 400 just as often. | Every 8 s he orders the advance ... and every 10 s he calls a cannonball onto the nearest enemy within 400. | War Cry 8,000 ms; the call-in keeps today's 10,000 ms, so "just as often" became false |
+| `kw.warCry.rule` (shared by drops 1 and 2) | Every 9-12 s it calls out ... | Every 8-12 s it calls out ... | drop 1's criers 9, 10 and 12 s; drop 2 adds the Marshal at 8 s |
+
+- **The War Cry's range is a shared string.** "9-12 s" is wrong for drop 2's Marshal; "8-12 s" is true for every
+  crier of both drops (drop 1's three lie inside it), so it names no number that is wrong for one drop. The drop-1 test
+  now builds the range from the criers of both drops that show the rule. Flagged to the lead: the other choice is a
+  per-drop keyword text, which needs a key mechanism the overlay does not have.
+- **Momentum's +25% pace** (drop 2's Cuirassier and Steam Golem): no text names the pace (the cards say "faster",
+  `kw.momentum.rule` "it moves faster"), so nothing changes; a new test pins that the shared rule names no percentage.
+- No text change: the Voltigeurs' damage 18, the Highlander's HP 330, the Iron Mantlet's Cover 1,500 bp (no text names
+  them).
+- **Pins:** the two chargers' `chargeSpeedBp` 2,500, the Marshal's War Cry 8,000 ms, the Iron Mantlet's 1,500 bp; the
+  Marshal's call-in period read from its own `callStrike`.
+- **Checks:** both `tsc` projects 0, `eslint` 0 (the drop-1 and drop-2 tests), vitest 36 files, 1,031 passed, 1 skipped.
+
+## Commits
+
+| Commit | What |
+|---|---|
+| a41cd51 | Job 1: the four live texts, the test, the decisions entry, this report |
+| db28c7a | Merge `f2-lead` 72c7088 (round 1's numbers, matrix `sig2-1ae4952b`) |
+| 5aa304b | Job 2: round 1's texts and pinned tests |
+| (merge) | `f2-lead` 5b68f969 (round 2, matrix `sig2-08564c53`) |
+| (next) | Job 2: round 2's texts and pinned tests |

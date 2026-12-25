@@ -90,7 +90,7 @@ export function finishLayer(canvas: HTMLCanvasElement, ctx: Ctx2D, kind: 'far' |
   ctx.restore();
 }
 
-/** Ambient life added to every age's backdrop: bird flocks (flapping) and drifting mist banks. */
+/** Ambient life added to every age's backdrop with air: bird flocks (flapping) and drifting mist banks. */
 export function extraAmbient(age: AgeId): AmbientSpec[] {
   const pal = BACKDROP_PALETTES[age];
   const out: AmbientSpec[] = [];
@@ -103,7 +103,9 @@ export function extraAmbient(age: AgeId): AmbientSpec[] {
   // (art round, world wave A part 2 review nit 3: the band flies 100 lu lower than it did, 312-418 lu up, so a desktop
   // shows the flocks under the HUD's top panel; a phone's view ends about 317 lu up, so the band follows the view's top
   // down there, `skyBandScale` in backdropView.ts)
-  const flocks: [number, number, number][] = [
+  // (owner item 56, REVIEW: a V of star-mantas reads as birds over an airless moon) no flocks in the Cosmic age: its
+  // skies move with shuttles, asteroids and stations, which the scenes draw themselves
+  const flocks: [number, number, number][] = age === 'cosmic' ? [] : [
     [120, -330, 16],
     [860, -400, -12],
   ];
@@ -127,7 +129,11 @@ export function extraAmbient(age: AgeId): AmbientSpec[] {
       });
     }
   });
-  const mist = mix(pal.skyBottom, 0xffffff, age === 'future' || age === 'cosmic' ? 0.1 : 0.35);
+  // (owner item 56, REVIEW: drifting mist in a vacuum is a logic tell) no mist banks in the Cosmic age: Basalt Moon and
+  // Ringed Giant stand on airless moons, and Nebula Shipyard's nebula is its own back strip's glowing gas, not a grey
+  // bank drifting along the deck
+  if (age === 'cosmic') return out;
+  const mist = mix(pal.skyBottom, 0xffffff, age === 'future' ? 0.1 : 0.35);
   for (const [x, y, sc, sp, a] of [
     [80, -70, 3.2, 5, 0.12],
     [700, -40, 4.2, -4, 0.1],

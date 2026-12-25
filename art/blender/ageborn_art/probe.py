@@ -228,10 +228,12 @@ class Probe:
         self._parts_by_name = {p["obj"].name: p for p in rig.parts}
         self._spot_rest = {}
         self._patch = {}
-        if rig.damage_spots:
+        # level marks (P3) are measured like damage spots, under their own key ("@<name>" in the rest tables)
+        spots = list(rig.damage_spots.items()) + [("@" + n, s) for n, s in rig.mark_spots.items()]
+        if spots:
             rig.apply({})
             bpy.context.view_layer.update()
-            for name, s in rig.damage_spots.items():
+            for name, s in spots:
                 if s["kind"] != "mark":
                     # a strip hangs and a puff floats in the picture plane: their rotation and scale follow a
                     # patch that faces the camera at rest (a surface normal at a hem's edge, or an emitter's
@@ -373,7 +375,8 @@ class Probe:
         d = self.data.get(clip.name)
         if d is None:
             n = clip.frames
-            d = {"spots": {k: [None] * n for k in self.rig.damage_spots}, "torso": [None] * n, "head": [None] * n,
+            d = {"spots": {k: [None] * n for k in self.rig.damage_spots}, "marks": {k: [None] * n for k in self.rig.mark_spots},
+                 "torso": [None] * n, "head": [None] * n,
                  "axis": [None] * n if clip.name in self.aims else None}
             if self.boxes:
                 d["box"] = [None] * n    # the rig's parts and interior-line hulls (the outline goes round it)
@@ -389,6 +392,10 @@ class Probe:
             depsgraph = bpy.context.evaluated_depsgraph_get()
             for name, s in rig.damage_spots.items():
                 d["spots"][name][i] = self._spot(name, s, depsgraph)
+        if rig.mark_spots:
+            depsgraph = bpy.context.evaluated_depsgraph_get()
+            for name, s in rig.mark_spots.items():
+                d["marks"][name][i] = self._spot("@" + name, s, depsgraph)
         if self.body is not None:
             t = self._body_box(self.body["torso"])
             d["torso"][i] = [_r1(t[0]), _r1(t[1]), _r1(t[2]), _r1(t[3])] if t else None
@@ -425,8 +432,9 @@ class Probe:
         """Frame i of `clip` reuses frame k of clip `src` (ANIM_SPEC P3): the same pixels, the same data."""
         d = self._clip(clip)
         s = self.data.get(src)
-        for name in d["spots"]:
-            d["spots"][name][i] = list(s["spots"][name][k]) if s and s["spots"][name][k] else None
+        for key in ("spots", "marks"):
+            for name in d[key]:
+                d[key][name][i] = list(s[key][name][k]) if s and s[key][name][k] else None
         for key in ("torso", "head"):
             d[key][i] = list(s[key][k]) if s and s[key][k] else None
         if d["axis"] is not None:

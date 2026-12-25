@@ -6,7 +6,8 @@
  *
  * Never evicted, and outside the bound: a portrait still drawing (a second ask joins it rather than drawing it twice)
  * and the menus' sprite strips with their layouts (`keep`), which Home keeps between visits. An evicted portrait is
- * drawn again when it is asked for again; a URL already handed out stays valid wherever it is shown.
+ * drawn again when it is asked for again; a URL already handed out stays valid wherever it is shown. A portrait that
+ * came back empty (it failed) is not kept, so the next ask tries again.
  *
  * A data URL is ASCII, which V8 and JavaScriptCore store one byte a character, so its length is its size.
  */
@@ -34,6 +35,8 @@ export interface PortraitCacheStats {
   /** Portraits evicted for the bound, and let go of by the UI (`drop`), since the cache was made. */
   evicted: number;
   dropped: number;
+  /** Portraits that came back without a URL, since the cache was made: not kept, so the next ask draws again. */
+  failed: number;
   /** Requests still drawing. */
   pending: number;
   /** Sprite strips and their layouts, outside the bound. */
@@ -58,6 +61,7 @@ export class PortraitCache {
   private peak = 0;
   private evictions = 0;
   private drops = 0;
+  private failures = 0;
 
   constructor(private limit: number) {}
 
@@ -124,7 +128,7 @@ export class PortraitCache {
         kept.bytes += e.bytes;
       } else entries++;
     }
-    return { entries, bytes: this.held, bound: this.limit, peakBytes: this.peak, evicted: this.evictions, dropped: this.drops, pending, kept };
+    return { entries, bytes: this.held, bound: this.limit, peakBytes: this.peak, evicted: this.evictions, dropped: this.drops, failed: this.failures, pending, kept };
   }
 
   private settle(key: string, e: Entry, bytes: number): void {
@@ -133,6 +137,13 @@ export class PortraitCache {
     e.settled = true;
     e.bytes = bytes;
     if (e.keep) return;
+    // a portrait that failed (no URL: a still that did not load, a draw that threw) is not kept, so the next ask
+    // draws it again (REVIEW's nit on e48d388); its askers have their answer already
+    if (bytes === 0) {
+      this.entries.delete(key);
+      this.failures++;
+      return;
+    }
     if (e.dropped) {
       this.entries.delete(key);
       this.drops++;

@@ -8,8 +8,9 @@
  * de-phased first swing) re-recorded all 17; 14 and 15 moved to seeds that still cover their cases.
  * SIM_VERSION 10.0.0 (A9b, the whiff retarget) re-recorded all 17; 12, 13 and 14 moved to seeds that still
  * cover their fort cases. 18-signatures-1 (signatures drop 1, DESIGN A18.17.13) plays every drop-1 kind and
- * formation on its own fixture (`tests/fixtures/signatures1.ts`), recorded under 10.0.0 behind the release switch;
- * the switch-on (11.0.0) re-records all 18 for the version string.
+ * formation on its own fixture (`tests/fixtures/signatures1.ts`), recorded under 10.0.0 behind the release switch
+ * and re-recorded on 2026-12-24 (F1e: the drop's de-phase coins take the match seed; 01-17 unchanged); the switch-on
+ * (11.0.0) re-records all 18 for the version string.
  *
  * Re-record after an intended rule change (and bump SIM_VERSION in replay.ts):
  *   UPDATE_GOLDEN=1 npx vitest run src/sim/test/golden.test.ts

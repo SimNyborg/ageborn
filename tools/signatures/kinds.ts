@@ -29,7 +29,7 @@ import type { AgeId, CardId, CompiledContent, UnitDef } from '../../src/contract
 import { unitsOfAge } from '../lib/plans';
 import { fmtNum, infoCheck, markdownTable, startReport, type Check, type Report } from '../report';
 import { canSpot, isBackstep, isBraced, isBurn, isChaff, isFocus, isHealer, isLarge, isLeaper, isLine, isMarker, isMelee, isMomentum, isOverrun, isRaider, isSupport, isTunneler, signatureAges, summonOf } from './roles';
-import { FAST_SPEED, isLobOrArtillery, runLane, runScenario, SCENARIO_SEEDS, type LaneRun, type LaneSetup, type ScenarioKind, type ScenarioResult } from './scenarios';
+import { FAST_SPEED, isLobOrArtillery, KIND_TAKE_MAX_BP, kindTake, runLane, runScenario, SCENARIO_SEEDS, type LaneRun, type LaneSetup, type ScenarioKind, type ScenarioResult } from './scenarios';
 import { contentVariant } from './variants';
 
 /** A family row: one drop-2 card (the threat) against one answer, or a kind check. */
@@ -48,6 +48,8 @@ export interface KindRow {
   shown: string;
   target: string;
   note: string;
+  /** Rows reported beside it, not gated (`info.kind.<family>.<threat>.<answer>.<key>`): Spotting's own share. */
+  infos?: { key: string; metric: string; value: string; note?: string }[];
 }
 
 const nonLegendary = (us: readonly UnitDef[]): UnitDef[] => us.filter((u) => u.rarity !== 'legendary' && u.released !== false);
@@ -94,8 +96,26 @@ export function answersFor(content: CompiledContent, u: UnitDef): { kind: Scenar
 function counterRow(content: CompiledContent, u: UnitDef, a: { kind: ScenarioKind; family: string; what: string; answer: UnitDef }, seeds: number): KindRow {
   // the Square's scenario reads the other way round: the charger is the threat and the line its counter
   const sc = a.kind === 'square' ? runScenario(content, 'square', a.answer.id, u.id, seeds) : runScenario(content, a.kind, u.id, a.answer.id, seeds);
-  // a drop-2 scenario whose kind never fired judges nothing yet (the square scenario says so itself: pass null)
-  const on = sc.fired !== false;
+  // Focus against a summoner (PLAN-2 8.1 item 11): a summon that dies to one hit resets Focus, which is the counter
+  // working, so the row passes when Focus adds at most 2 points against the summons (the counter's score off minus on)
+  if (a.kind === 'focus' && a.what === 'a summoner') {
+    const take = kindTake(sc);
+    return {
+      family: a.family,
+      age: u.age,
+      threat: u.id,
+      answer: a.answer.id,
+      what: a.what,
+      scenario: sc,
+      pass: take === null ? null : take <= KIND_TAKE_MAX_BP,
+      shown: take === null ? sc.shown : `${sc.shown} with Focus, ${((sc.offValue ?? 0) / 100).toFixed(1)}% without (Focus adds ${(take / 100).toFixed(1)} points)`,
+      target: `Focus adds ≤ ${KIND_TAKE_MAX_BP / 100} points against the summons (on against off)`,
+      note: sc.note,
+    };
+  }
+  // a drop-2 scenario whose kind never fired judges nothing yet (the square scenario says so itself: pass null);
+  // Overrun's answers judge what Overrun takes from them, and no trample is their right outcome
+  const on = sc.fired !== false || a.kind === 'overrun';
   return {
     family: a.family,
     age: u.age,
@@ -115,6 +135,16 @@ const pctOf = (bp: number): string => `${(bp / 100).toFixed(1)}%`;
 const playAll = (content: CompiledContent, seeds: number, setup: (seed: number) => LaneSetup): LaneRun[] => Array.from({ length: seeds }, (_, k) => runLane(content, setup(1 + k)));
 
 /** Spotting with and without its marker (see the module doc). Null when the age lacks a marker, a shooter or a front. */
+/**
+ * G2's Spotting row (PLAN-2 8.1 item 9, the lead's ruling of 2026-12-25): a mark draws a spotter's fire, so the row is
+ * judged on the marker's value: the score with the marker minus without it, at least this many points. Spotting shots
+ * beyond the guns' own range are reported, not gated: in a compact fight a marked enemy is almost never past a gun's
+ * range (0.10 spotted shots a match in real games), and pinning the guns further back made none fire either. The
+ * set-up is f76657f's: the marker starts at the flag, the guns 150 lu behind it; the side's Hold walks them up to it
+ * (the marker started at 420 before, where it added 0.0 points in both ages at 20 seeds).
+ */
+export const SPOT_MARKER_MIN_POINTS = 2;
+
 export function spottingRow(content: CompiledContent, age: AgeId, seeds: number = SCENARIO_SEEDS): KindRow | null {
   const us = unitsOfAge(content, age);
   const marker = firstOf(us, (u) => isMarker(u) && isSupport(u)) ?? firstOf(us, isMarker);
@@ -123,7 +153,7 @@ export function spottingRow(content: CompiledContent, age: AgeId, seeds: number 
   if (!marker || !shooter || !front || !content.economy.spotting) return null;
   const setup = (seed: number): LaneSetup => ({
     groups: [
-      [{ card: shooter.id, count: 2, p: 350 }, { card: marker.id, count: 1, p: 420 }, { card: front.id, count: 2, p: 480 }],
+      [{ card: shooter.id, count: 2, p: 300 }, { card: marker.id, count: 1, p: 450 }, { card: front.id, count: 2, p: 480 }],
       [{ card: shooter.id, count: 2, p: 350 }, { card: front.id, count: 2, p: 480 }],
     ],
     hold: [450, null],
@@ -135,8 +165,8 @@ export function spottingRow(content: CompiledContent, age: AgeId, seeds: number 
   const noMarker = playAll(contentVariant(content, `marks.off.${marker.id}`), seeds, setup);
   const shots = (rs: readonly LaneRun[]): number => rs.reduce((a, r) => a + r.spotted, 0);
   const score = (rs: readonly LaneRun[]): number => mean(rs.map((r) => r.scoreBp));
-  const gain = (score(on) - score(noReach)) / 100;
-  const pass = shots(on) > 0 ? shots(noMarker) === 0 && shots(noReach) === 0 : null;
+  const markerGain = (score(on) - score(noMarker)) / 100;
+  const sign = (x: number): string => `${x >= 0 ? '+' : ''}${fmtNum(x, 1)}`;
   return {
     family: 'spotting',
     age,
@@ -144,10 +174,20 @@ export function spottingRow(content: CompiledContent, age: AgeId, seeds: number 
     answer: marker.id,
     what: 'with and without its marker',
     scenario: null,
-    pass,
-    shown: `${shots(on)} Spotting shots; gain ${gain >= 0 ? '+' : ''}${fmtNum(gain, 1)} points`,
-    target: 'Spotting shots with the marker, none without it',
-    note: `2 × ${shooter.id} and 1 × ${marker.id} holding at 450 behind 2 × ${front.id}, against the same shooters and front on Charge; scores ${pctOf(score(on))} with Spotting, ${pctOf(score(noReach))} without the extra reach (${shots(noReach)} shots), ${pctOf(score(noMarker))} without the marker (${shots(noMarker)} shots)${pass === null ? '; not judged: no Spotting shot fired (the sim rule is not merged yet, or the set-up never triggers it)' : ''}`,
+    pass: Number.isFinite(markerGain) ? markerGain >= SPOT_MARKER_MIN_POINTS : null,
+    shown: `the marker ${sign(markerGain)} points; ${shots(on)} Spotting shots (reported)`,
+    target: `the marker adds ≥ ${SPOT_MARKER_MIN_POINTS} points (the score with it minus without it)`,
+    note: `2 × ${shooter.id} (from p 300) and 1 × ${marker.id} (from p 450) holding at 450 behind 2 × ${front.id}, against the same shooters and front on Charge; scores ${pctOf(score(on))} with Spotting, ${pctOf(score(noMarker))} without the marker (${shots(noMarker)} shots), ${pctOf(score(noReach))} without Spotting (${shots(noReach)} shots; the extra reach ${sign((score(on) - score(noReach)) / 100)} points)`,
+    // the lead, 2026-12-25: Spotting's own share (its extra reach and the marked-first rule), reported beside the
+    // marker's value, which also counts the mark's own effect
+    infos: [
+      {
+        key: 'share',
+        metric: `spotting: ${shooter.id}, Spotting's own share (with Spotting minus spotting.off, ${marker.id} marking)`,
+        value: `${sign((score(on) - score(noReach)) / 100)} points (${shots(on)} Spotting shots)`,
+        note: `${pctOf(score(on))} with Spotting, ${pctOf(score(noReach))} without (no extra reach, no marked-first rule)`,
+      },
+    ],
   };
 }
 
@@ -223,11 +263,12 @@ export function runKinds(o: KindsOptions, content: CompiledContent): Report<Kind
     const sp = spottingRow(content, age, o.seeds);
     if (sp) rows.push(sp);
   }
-  const checks: Check[] = rows.map((r) => {
+  const checks: Check[] = rows.flatMap((r) => {
     const id = `kind.${r.family}.${r.threat}.${r.answer}`;
     const metric = `${r.family}: ${r.threat} ${r.scenario ? `vs ${r.answer} (${r.what})` : `${r.what} (${r.answer})`}`;
-    if (r.pass === null) return { ...infoCheck(id, metric, r.shown, r.note), target: r.target, verdict: 'skipped' as const };
-    return { id, metric, target: r.target, value: r.shown, verdict: r.pass ? ('pass' as const) : ('fail' as const), note: r.note };
+    const infos = (r.infos ?? []).map((x) => infoCheck(`info.${id}.${x.key}`, x.metric, x.value, x.note));
+    if (r.pass === null) return [{ ...infoCheck(id, metric, r.shown, r.note), target: r.target, verdict: 'skipped' as const }, ...infos];
+    return [{ id, metric, target: r.target, value: r.shown, verdict: r.pass ? ('pass' as const) : ('fail' as const), note: r.note }, ...infos];
   });
   return rep.finish(checks, { rows }, rows.length === 0 ? ['No drop-2 kind card in the content (the drop-2 overlay, C2, is not loaded).'] : []);
 }

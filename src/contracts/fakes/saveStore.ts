@@ -98,7 +98,7 @@ export function fakeSaveDoc(overrides: Partial<SaveDoc> = {}): SaveDoc {
     loadouts[age] = { ...clone(age === 'stone' ? fakeLoadouts.stone : fakeLoadouts.medieval), fort: null };
   }
   const doc: SaveDoc = {
-    v: 16,
+    v: 18,
     createdAt: FAKE_EPOCH_MS,
     profile: { name: 'Player', avatar: { seed: 1, parts: {} }, banner: 'default', frame: 'default', title: '' },
     currencies: { amber: 0, dust: 0 },
@@ -160,6 +160,7 @@ export function fakeSaveDoc(overrides: Partial<SaveDoc> = {}): SaveDoc {
       trainedByCard: {},
       fastestWinMs: null,
       futureReached: 0,
+      countingWins: 0,
     },
     settings: {
       volume: { master: 1, music: 1, sfx: 1, ui: 1, voice: 1 },

@@ -51,7 +51,7 @@ NO_RETIME = True
 # the head (Track FACES, item 55 T-R2): the Bronze lean type with a pointed chin, a long nose and a goatee, squinting
 # along the arrow: the Cretan bowman, a lean build
 HEAD_TYPE = H.card("bronze", "lean", hair=None, beard="goatee", jaw="pointed", nose="long", nose_k=1.05, lid=0.42,
-                   low_lid=0.2, look=(0.5, 0.1), mouth="grim", tone="brown")
+                   low_lid=0.2, look=(0.5, 0.1), mouth="grim", tone="mahogany")
 BUILD = "lean"
 SKIN, HAIR = H.head_colors(HEAD_TYPE, BZ.SKIN, BZ.HAIR)
 LEATHER = BZ.LEATHER

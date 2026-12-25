@@ -34,7 +34,12 @@ MOUTH = "#4A2424"
 TOOTH = "#F4EEDC"
 ROSE = "#D88A7A"      # mixed into the skin for rosy cheeks and a drinker's nose (stays under 38% saturation)
 
-# complexions: every one at or under 38% HSV saturation (the A11 skin rule), spread in value so they read apart
+# complexions, light to deep, spread in value so they read apart. Porcelain to deep are at or under 38% HSV saturation
+# (the A11 skin rule as look.py applies it). Deep skin at 38% renders ashen grey-brown, so the three deep warm
+# complexions under them keep the saturation deep skin has (0.50-0.57) at values of 0.42-0.27 (the creator's old
+# deepest was #4E2C1C): no team colour, lit or shaded, is that dark, and the colour rule's dark-warm exemption
+# (DESIGN A11; sheet.dark_warm) leaves such colours out of the rule and out of look.py's 38% clamp. Three cards in
+# each age from Stone to Modern wear them (docs/art-round/reports/faces.md, sections 9 and 10).
 TONES = {
     "porcelain": "#F0CFB4",
     "fair": "#EBC4A0",
@@ -44,7 +49,11 @@ TONES = {
     "olive": "#C2A07F",
     "brown": "#A47F67",
     "deep": "#7E6151",
+    "umber": "#6B4736",
+    "mahogany": "#57362A",
+    "ebony": "#45291E",
 }
+DEEP_WARM = (0.38, 0.45)   # a skin over this HSV saturation and under this value is one of the deep warm complexions
 
 # hair: every one at or under 40% saturation, so hair never counts toward the colour rule
 HAIRS = {
@@ -213,6 +222,56 @@ def _sat(h):
     r, g, b = hex_to_rgb(h)
     mx, mn = max(r, g, b), min(r, g, b)
     return 0.0 if mx <= 0 else (mx - mn) / mx
+
+
+def deep_warm(skin):
+    """Whether `skin` is one of the deep warm complexions (over the 38% skin cap and darker than 0.45: no complexion a
+    card uses today, so none of today's heads changes)."""
+    return _sat(skin) > DEEP_WARM[0] and max(hex_to_rgb(skin)) < DEEP_WARM[1]
+
+
+def rosy(skin, t):
+    """A rosy mix of `skin` for a cheek or a drinker's nose, inside the skin rule. On a deep warm skin it mixes toward a
+    rose of the skin's own value at the skin's own saturation (the light ROSE would lift deep skin into a pale patch).
+    Public so a unit's own cheek colour can follow its complexion."""
+    if not deep_warm(skin):
+        return _under(mix(skin, ROSE, t))
+    rose = scale(ROSE, min(1.0, 1.15 * max(hex_to_rgb(skin)) / max(hex_to_rgb(ROSE))))
+    return _under(mix(skin, rose, t), cap=_sat(skin))
+
+
+def mouth_col(skin):
+    """The mouth's dark red; on a deep warm skin a deeper one, so the mouth still reads darker than the skin."""
+    return scale(MOUTH, 0.62) if skin and deep_warm(skin) else MOUTH
+
+
+def ebony(skin):
+    """Whether `skin` is the deepest complexion or one of its shaded copies (a scaled copy keeps ebony's 0.56
+    saturation; mahogany's keep 0.52): the ones look.py gives the deep skin light structure (look.deep_skin)."""
+    import colorsys
+    _, s_, v_ = colorsys.rgb_to_hsv(*hex_to_rgb(skin))
+    return bool(skin) and deep_warm(skin) and s_ >= 0.54 and v_ < 0.33
+
+
+EYE_WARM = "#D6CBBC"   # a warm off-white about 15% darker than EYE (REVIEW 09389a0, then the kit default by tone: on a
+                       # deep face the near-white sclera was the strongest contrast at 1x; on a light face it looks dingy)
+
+
+def eye_col(skin, s=None):
+    """The eye whites: EYE_WARM on umber, mahogany and ebony (heads.deep_warm, and their shaded copies), so every deep
+    face has the same white; the kit's EYE on every lighter complexion."""
+    return EYE_WARM if skin and deep_warm(skin) else EYE
+
+
+def lip_col(skin):
+    """A closed resting mouth's line: the mouth's dark red, but on the deepest complexion a warm rose-brown a little
+    lighter than the skin (a darker line vanished into it, REVIEW of the Squire Pair, 2026-12-24); kept in the
+    skin's own family (its saturation, a little redder), never a pale or pink lip."""
+    if not (skin and ebony(skin)):
+        return mouth_col(skin)
+    import colorsys
+    h_, s_, v_ = colorsys.rgb_to_hsv(*hex_to_rgb(skin))
+    return rgb_to_hex(colorsys.hsv_to_rgb(max(0.0, h_ - 6.0 / 360.0), s_ * 0.92, v_ + 0.10))
 
 
 def _under(h, cap=0.38):
@@ -560,7 +619,7 @@ def _brow(rig, s, f, joint, col, lite=False):
     rig.part(bj, g, col, finish="hair", outline=0.7)
 
 
-def _mouth(rig, s, f, face, joint, lite=False):
+def _mouth(rig, s, f, face, joint, lite=False, skin=None):
     """The default (resting) mouth decal on the `mouth` joint; the face kit's expressions hide it. `lite`: a part of
     the head joint itself."""
     k = f.k
@@ -586,7 +645,7 @@ def _mouth(rig, s, f, face, joint, lite=False):
     elif m == "grin":
         face.decal(g, c, [(-w * 0.55, w * 0.18), (w * 0.55, w * 0.24), (w * 0.4, -w * 0.18), (-w * 0.4, -w * 0.12)],
                    0.4)
-        rig.part(mj, g, MOUTH, outline=0, highlight=False)
+        rig.part(mj, g, mouth_col(skin), outline=0, highlight=False)
         g = Geo()
         face.decal(g, c - face.view * 0.25, [(-w * 0.46, w * 0.12), (w * 0.46, w * 0.17), (w * 0.4, w * 0.0),
                                              (-w * 0.4, -w * 0.02)], 0.4)
@@ -596,7 +655,8 @@ def _mouth(rig, s, f, face, joint, lite=False):
         face.decal(g, c, F.ellipse(0.0, -w * 0.06, w * 0.24, w * 0.2, 12), 0.4)
     elif m == "pursed":
         face.decal(g, c, F.ellipse(0.0, 0.0, w * 0.15, w * 0.14, 10), 0.4)
-    rig.part(mj, g, MOUTH, outline=0, highlight=False)
+    # an open mouth keeps its dark inside; a closed line takes the lip colour (the same dark except on ebony)
+    rig.part(mj, g, mouth_col(skin) if m in ("open", "pursed") else lip_col(skin), outline=0, highlight=False)
 
 
 def _lids(s, f, cxw, eye):
@@ -649,7 +709,7 @@ def _marks(rig, s, f, face, skin, joint, cxw, rxw, ez_eye):
         g = Geo()
         c = face.hit(f.cx - 1.0 * k, f.cz - 5.2 * k)
         face.decal(g, c, F.ellipse(0, 0, 2.6 * k, 1.9 * k, 14), 0.3)
-        rig.part(joint, g, _under(mix(skin, ROSE, 0.55)), highlight=False, outline=0)
+        rig.part(joint, g, rosy(skin, 0.55), highlight=False, outline=0)
     if "freckles" in marks:
         # on the cheek under the eye's lower edge (a big eye reaches 5-6 lu below its centre: freckles on the white
         # read as dirt on the eye)
@@ -657,7 +717,9 @@ def _marks(rig, s, f, face, skin, joint, cxw, rxw, ez_eye):
         for u, v in ((-2.2, 0.8), (-0.4, 1.6), (1.2, 0.6), (-1.2, 2.7)):
             c = face.hit(f.cx + u * k, f.cz - ez_eye - v * k)
             face.decal(g, c, F.ellipse(0, 0, 0.55 * k, 0.55 * k, 8), 0.3)
-        rig.part(joint, g, _under(scale(skin, 0.72)), highlight=False, outline=0)
+        # a deep warm skin keeps its own saturation (capped at 0.38 its freckles would be grey specks)
+        rig.part(joint, g, _under(scale(skin, 0.72), cap=_sat(skin) if deep_warm(skin) else 0.38), highlight=False,
+                 outline=0)
     if "crow" in marks:
         g = Geo()
         x0 = cxw - rxw - 0.4 * k
@@ -791,7 +853,7 @@ def head(rig, s, *, skin, hair, c=(2.0, 0.0, 48.5), r=(11.6, 11.0, 11.4), cx=12.
     if lids is not None:
         trees.append(lids)
     face = F.Face(rig, joint, trees)
-    rig.part(joint, eyes, EYE, highlight=False)
+    rig.part(joint, eyes, eye_col(skin, s), highlight=False)
     if not lite:
         rig.joint("pupils", joint, (px, 0, pz))
     if s["lid"] < 0.95:                       # shut eyes keep the joint (the clips move it) but show no pupil
@@ -811,17 +873,19 @@ def head(rig, s, *, skin, hair, c=(2.0, 0.0, 48.5), r=(11.6, 11.0, 11.4), cx=12.
     if "brow" not in own:
         _brow(rig, s, f, joint, brow_col, lite)
     if "mouth" not in own:
-        _mouth(rig, s, f, face, joint, lite)
+        _mouth(rig, s, f, face, joint, lite, skin)
     ex_vis = cxw + erx * 0.72
     if not lite:
         face.eye_marks([(ex_vis, cz)], erz * 0.95, part_skin)
     if "mouth" not in own and not lite:
-        face.mouths((f.mx + 0.6 * k, f.mz - 0.4 * k), f.mouth_w * 1.05)
+        # the open mouths (grit, yell, O, KO) in the resting mouth's dark: deeper on a deep warm skin, where the face
+        # kit's #4A2424 would match the skin's own value (the same hex on every other complexion)
+        face.mouths((f.mx + 0.6 * k, f.mz - 0.4 * k), f.mouth_w * 1.05, dark=mouth_col(skin))
     _marks(rig, s, f, face, skin, joint, cxw, erx, erz)
     # the skin, the nose, the hair
     rig.part(joint, sk, part_skin)
     if s["nose"] == "bulb" or s["nose_col"]:
-        ncol = s["nose_col"] or _under(mix(skin, ROSE, 0.32))
+        ncol = s["nose_col"] or rosy(skin, 0.32)
         rig.part(joint, ns, tone(ncol), outline=0.8)
     else:
         rig.part(joint, ns, part_skin, outline=0.6)

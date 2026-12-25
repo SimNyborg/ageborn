@@ -418,21 +418,22 @@ const lens = (cx: number, cy: number, r: number, tint: Tone, op = 0.35): Shape[]
 const ACCESSORIES: PartLibrary = {
   // Common
   acc_bone_necklace: { layers: { over: [L('M42 92Q60 104 78 92', '#5a3e26', 1.6), S([46, 53, 60, 67, 74].map((x, i) => `M${x - 1.6} ${96 + (i === 2 ? 3 : i % 2 ? 2 : 0)}L${x} ${103 + (i === 2 ? 3 : i % 2 ? 2 : 0)}L${x + 1.6} ${96 + (i === 2 ? 3 : i % 2 ? 2 : 0)}Z`).join(''), '#efe6d0', { ln: 1.4, lc: '#8a7a5a' })] } },
-  acc_eyepatch: { layers: { faceAcc: [L('M34 44L86 40', '#2a2430', 1.8), S(ell(72, 53.6, 7, 6.4), '#2a2430', { ln: 1.6, hl: 1 })] } },
-  acc_monocle: { layers: { faceAcc: [...lens(72, 54, 6.8, '#dff4ff'), L(ell(72, 54, 6.8), GOLD, 2.2), L('M78.6 56Q83 70 78 82', GOLD, 1.2)] } },
-  acc_round_glasses: { layers: { faceAcc: [...lens(48, 54, 6.8, '#dff4ff'), ...lens(72, 54, 6.8, '#dff4ff'), L(`${ell(48, 54, 6.8)}${ell(72, 54, 6.8)}M55 53Q60 50.6 65 53M41.2 53L32 50M78.8 53L88 50`, '#3a2a22', 1.8)] } },
+  // Eye pieces sit over the head kit's big eyes (T-R4: whites 7 x 7.8 units at 48.4 and 71.6, 53.4).
+  acc_eyepatch: { layers: { faceAcc: [L('M33 42.4L87 38.4', '#2a2430', 1.8), S(ell(71.6, 53.4, 8.8, 9.6), '#2a2430', { ln: 1.6, hl: 1 })] } },
+  acc_monocle: { layers: { faceAcc: [...lens(71.6, 53.4, 8.8, '#dff4ff'), L(ell(71.6, 53.4, 8.8), GOLD, 2.2), L('M80.2 56.4Q84.6 70 79 82', GOLD, 1.2)] } },
+  acc_round_glasses: { layers: { faceAcc: [...lens(48.4, 53.4, 8.8, '#dff4ff'), ...lens(71.6, 53.4, 8.8, '#dff4ff'), L(`${ell(48.4, 53.4, 8.8)}${ell(71.6, 53.4, 8.8)}M57.2 52Q60 49.6 62.8 52M39.6 52L31 49M80.4 52L89 49`, '#3a2a22', 1.8)] } },
   acc_red_scarf: { layers: { over: [S('M38 91C44 84 76 84 82 91C78 99 42 99 38 91Z', '#b83a3a', { sh: 2.4, hl: 1.2, ln: 3 }), S('M44 94L52 96L48 114L40 112Z', '#a33232', { ln: 2.4, sh: 1.4, fx: 'av-sway' })] } },
   acc_medal: { layers: { over: [S('M66 96L70 96L72 106L68 108L64 106Z', '#b83a3a', { ln: 1.4 }), S(ell(68, 110, 4.4), '#c8893a', { m: 'gold', ln: 1.8, sh: 1.2, hl: 1 })] } },
-  acc_goggles: { layers: { faceAcc: [L('M30 50L90 50', '#5a3a22', 3), S(both(ell(48, 51, 8.6, 7.4)), '#c9a227', { m: 'gold', ln: 2.2, sh: 1.2 }), S(both(ell(48, 51, 6.2, 5.2)), '#9ad8c8', { m: 'gloss', ln: 1.2, hl: 1.2, op: 0.9 })] } },
+  acc_goggles: { layers: { faceAcc: [L('M29 51L91 51', '#5a3a22', 3), S(both(ell(48.4, 52.6, 10.2, 9.4)), '#c9a227', { m: 'gold', ln: 2.2, sh: 1.2 }), S(both(ell(48.4, 52.6, 7.8, 7)), '#9ad8c8', { m: 'gloss', ln: 1.2, hl: 1.2, op: 0.9 })] } },
   // Rare
-  acc_aviator_shades: { layers: { faceAcc: [S(both('M39.6 49.6H55.6Q56.6 58 50 60Q42 61 39.6 54Z'), '#2a2430', { m: 'gloss', ln: 1.6, lc: '#8a6a2a', hl: 1.4 }), L('M55.6 50.4H64.4M39.6 50L32 48M80.4 50L88 48', '#8a6a2a', 1.6)] } },
+  acc_aviator_shades: { layers: { faceAcc: [S(both('M38.6 45.6H57.4Q58.6 59 50.6 61.8Q40.4 63 38.4 53Z'), '#2a2430', { m: 'gloss', ln: 1.6, lc: '#8a6a2a', hl: 1.4 }), L('M57.4 47H62.6M38.6 47L31 45M81.4 47L89 45', '#8a6a2a', 1.6)] } },
   acc_war_horn: { layers: { over: [L('M40 90Q60 106 82 92', '#5a3e26', 1.6), S('M62 100Q74 98 82 106L78 112Q72 104 62 106Z', '#efe6d0', { ln: 1.8, sh: 1.4, hl: 0.8 }), S(rr(61, 99, 3, 8, 1), GOLD, { m: 'gold', ln: 1 })] } },
   acc_compass_pendant: { layers: { over: [L('M44 90Q60 104 76 90', GOLD, 1.4), S(ell(60, 106, 5.6), GOLD, { m: 'gold', ln: 1.8, sh: 1.4 }), S(ell(60, 106, 3.8), '#f4f1ea', { ln: 0 }), S('M60 102.6L61.4 106L60 109.4L58.6 106Z', '#b83a3a', { ln: 0 })] } },
-  acc_cyber_eye: { layers: { faceAcc: [S('M64 46H82L84 60H66Z', '#4a4e58', { m: 'metal', ln: 2, sh: 1.6, hl: 1 }), S(ell(73, 53, 3.6), '#ff5e5e', { m: 'gloss', ln: 1.2, fx: 'av-pulse' }), L('M84 52L90 50', '#4a4e58', 1.6)] } },
+  acc_cyber_eye: { layers: { faceAcc: [S('M62.2 43.4H82.6L84.6 63H64.2Z', '#4a4e58', { m: 'metal', ln: 2, sh: 1.6, hl: 1 }), S(ell(73.4, 53.2, 4.4), '#ff5e5e', { m: 'gloss', ln: 1.2, fx: 'av-pulse' }), L('M84.6 52L90 50', '#4a4e58', 1.6)] } },
   acc_gold_chain: { layers: { over: [L('M40 90Q60 112 80 90', GOLD, 3.2), L('M40 90Q60 112 80 90', '#fff3d6', 1, { op: 0.7, lo: true }), S(ell(60, 104, 3.2), '#b83a3a', { m: 'gloss', ln: 1.4, hl: 0.8 })] } },
   // Epic
   acc_dragon_tooth: { layers: { over: [L('M42 90Q60 104 78 90', '#3a2a22', 1.6), S('M56 98L64 98L60 114Z', '#efe6d0', { ln: 1.6, sh: 1.6, hl: 0.8 }), S(both(ell(54, 98, 1.6)), '#3f8a6a', { m: 'gloss', ln: 1, fx: 'av-twinkle' })] } },
-  acc_holo_monocle: { layers: { faceAcc: [S(ell(72, 54, 8), '#5ff2ff', { op: 0.3, ln: 1.6, lc: '#2fb8d0', fx: 'av-pulse' }), L('M66 54H78M72 48V60', '#bffaff', 1, { op: 0.8 }), L('M80 52L90 46', '#5ff2ff', 1.6)] } },
+  acc_holo_monocle: { layers: { faceAcc: [S(ell(71.6, 53.4, 9.6), '#5ff2ff', { op: 0.3, ln: 1.6, lc: '#2fb8d0', fx: 'av-pulse' }), L('M64.6 53.4H78.6M71.6 46.4V60.4', '#bffaff', 1, { op: 0.8 }), L('M81.2 51L90 46', '#5ff2ff', 1.6)] } },
   // Legendary
   acc_scout_spyglass: { aura: true, layers: { over: [S('M86 122L96 84L104 86L96 124Z', '#c9a227', { m: 'gold', sh: 2, hl: 1.4, ln: 2.6 }), S(rr(94, 78, 12, 10, 2), '#8a6a2a', { m: 'gold', ln: 2.2, sh: 1 }), S(ell(100, 80, 3.4, 1.6), '#bfe8ff', { m: 'gloss', ln: 1, fx: 'av-twinkle' })] } },
   acc_comet_orbit: { aura: true, layers: { fx: [L(ell(60, 30, 44, 10), '#bfe8ff', 1.4, { op: 0.45 }), S(ell(18, 32, 3.4) + ell(98, 26, 2.6) + ell(70, 39.6, 2), '#ffe9a0', { ln: 1.2, lc: '#c9a227', fx: 'av-twinkle' })] } },

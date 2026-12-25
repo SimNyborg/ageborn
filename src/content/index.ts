@@ -20,6 +20,7 @@ import countersJson from './generated/counters.json';
 import { generals } from './generals';
 import { names } from './names';
 import { quests } from './quests';
+import { ranks } from './ranks';
 import { rarities } from './rarities';
 import { rosterShape } from './rosterShape';
 import { raw } from './raw';
@@ -35,10 +36,13 @@ export { FORMAT_MODES, FORMAT_ORDER } from './formats';
 export { formatKind, ladderWinFor, rewardFormat } from './ladder';
 export { commanderName, playerName } from './names';
 export { roadAmber } from './trophyRoad';
+export { ranksPreview } from './ranks';
 export { isCosmeticReleased, isReleased, unreleasedIds } from './release';
 export { FLAG_REGIONS } from './raw/nationalFlags';
 export { ageCapsuleStacksFor, capsuleTierFor, usesAllAgesTable } from './capsuleTiers';
+export { BOARD_CONTACT, CALL_SIGN_BLOCKED_NUMBERS, CALL_SIGN_FIRST, CALL_SIGN_FIRST_BY_AGE, CALL_SIGN_NUMBERS, CALL_SIGN_SECOND } from './callSigns';
 export * from './keys';
+export { LEAD_TUNING } from './lead';
 
 // The signature drops the live game does not play yet (`contentFor`, their overlays and counter matrices) are a
 // separate entry, `@/content/drops`, which this module neither imports nor re-exports: the content chunk the game
@@ -67,6 +71,7 @@ export const baseMetaTables: MetaTables = {
   dailyModifiers,
   cosmetics,
   feats,
+  ranks,
   warPath,
   rosterShape,
   cardArena,

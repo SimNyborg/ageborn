@@ -116,6 +116,8 @@ export interface FrontCandidate {
   burrowed?: boolean;
   /** A structure (forts, A16.14; not built yet). */
   structure?: boolean;
+  /** Led by its player (queue item 28 prototype): never the front. */
+  led?: boolean;
 }
 
 /**
@@ -125,7 +127,7 @@ export interface FrontCandidate {
 export function frontP(own: readonly FrontCandidate[], rank: number): number | null {
   const ps: FrontCandidate[] = [];
   for (const u of own) {
-    if (u.air || u.summoned || u.leaping || u.burrowed || u.structure) continue;
+    if (u.air || u.summoned || u.leaping || u.burrowed || u.structure || u.led) continue;
     ps.push(u);
   }
   if (ps.length === 0) return null;

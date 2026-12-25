@@ -16,7 +16,7 @@ describe('keyword glyphs (A18.17.9)', () => {
   const entries = Object.entries(KEYWORD_GLYPHS);
 
   it('has a glyph for every family, each with a light shape and an outline', () => {
-    expect(entries.length).toBe(46);
+    expect(entries.length).toBe(47);
     for (const [id, parts] of entries) {
       expect(parts.length, id).toBeGreaterThan(0);
       // the glyph reads on a dark chip and on a light one: a light fill or a light line, and an ink edge

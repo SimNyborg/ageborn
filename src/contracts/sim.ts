@@ -55,6 +55,12 @@ export interface OnlinePlayer {
   banner: string;
   /** Connection bars on the nameplates, 1-3. */
   bars: 1 | 2 | 3;
+  /**
+   * The service rank id (`content.ranks`, queue item 9) and the profile frame the player wears (null: none). Set only
+   * while the ranks switch is on; absent in older replays. Presentation only, outside every hash.
+   */
+  rank?: string;
+  frame?: string | null;
 }
 
 /**
@@ -110,6 +116,26 @@ export interface TrainingEvent {
   setPowerPpm?: { slot: PowerSlot; ppm: number };
 }
 
+/**
+ * The tuning of "Lead a troop" (queue item 28 prototype, `item28-unit-control.md` 6.1). The values live in
+ * `src/content/lead.ts` (`LEAD_TUNING`) and travel in the match config, so the content hash is untouched while
+ * the feature is a prototype. Times in ms (the sim rounds to ticks), multipliers in bp.
+ */
+export interface LeadTuning {
+  /** The ring when full: the longest single lead (15,000). */
+  ringMs: number;
+  /** Refill per tick while not leading, bp of the drain rate (5,000: half speed). */
+  refillBp: number;
+  /** A lead may start (not a switch) only with at least this much on the ring (3,000). */
+  startMinMs: number;
+  /** Strike's multiplier on the first-hit path (15,000 = ×1.5). */
+  strikeBp: number;
+  /** Strike's reload from the strike swing's start, per side (6,000). */
+  strikeReloadMs: number;
+  /** Walking back pace, bp of the troop's pace (7,000). */
+  backBp: number;
+}
+
 /** Everything needed to start a deterministic match (DESIGN B3, B11 BattleSession). */
 export interface MatchConfig {
   seed: number;
@@ -120,6 +146,11 @@ export interface MatchConfig {
   modifiers?: string[];
   /** A War Path objective (DESIGN A18.7.3); default: destroy the base. */
   victory?: VictoryRule;
+  /**
+   * "Lead a troop" (queue item 28 prototype): both sides may lead with this tuning. Absent = off: a `lead` command is
+   * rejected with `leadLocked` (`leadMove`, `leadStrike` and `leadEnd` with `notLeading`) and the match plays exactly as before (old configs, replays and goldens).
+   */
+  lead?: LeadTuning;
   /** Tutorial and onboarding overrides (DESIGN A8, A2.11: Last Stand automatic in the first 4 matches). */
   training?: {
     enemyBaseStartBp?: number;
@@ -224,6 +255,35 @@ export interface UnitState {
    * Present only on units whose card counts kills.
    */
   kills?: number;
+  /**
+   * The EMP switch (signatures drop 3, A18.17.18): a hardlight Cover troop's shield is off until this tick (it is on
+   * again on the first tick ≥ it). Present only on hardlight Cover troops in content whose EMP has `hardlightOffMs`.
+   */
+  coverOffUntil?: number;
+  /** Dive (signatures drop 3, A18.17.18): the diver's cooldown ends on this tick (ready at spawn). Present on divers only. */
+  diveReadyTick?: number;
+  /**
+   * Dive (A18.17.18): the locked point of the dive in progress (world x in milli-lu) and its landing tick; absent while
+   * no dive is locked. Divers only.
+   */
+  diveAt?: { x: number; tick: number };
+  /**
+   * The First Cut (the Samurai Age, `item15-samurai-age.md` 4.2): the troop's cut state. Present only on units whose
+   * card has the `draw` kind, from their spawn.
+   */
+  draw?: DrawState;
+}
+
+/**
+ * The First Cut's phases (`item15-samurai-age.md` 4.2): `ready` (sheathed: the next fresh first swing on a troop is a
+ * cut), `spent` (drawn), `sheathing` (the sheathe in progress: no attack starts, then ready).
+ */
+export type DrawPhase = 'ready' | 'spent' | 'sheathing';
+
+/** One Draw troop's state (`item15-samurai-age.md` 4.2). `tick` is the tick the current phase began. */
+export interface DrawState {
+  phase: DrawPhase;
+  tick: number;
 }
 
 /**
@@ -352,6 +412,16 @@ export interface SideState {
   callStrikeReadyTick: number;
   /** The shared Fort slot is recharged from this tick (A16.14.2: first at 0:20, then 25 s after each placement). */
   fortReadyTick: number;
+  /**
+   * Lead a troop (queue item 28 prototype): the side's lead, present only once a lead command was applied in a match
+   * that allows leading (`MatchConfig.lead`). `id` 0 = not leading. Read-only for views (the plume, the camera).
+   */
+  readonly lead?: { readonly id: number; readonly dir: -1 | 0 | 1; readonly armed: boolean };
+  /**
+   * Dive (signatures drop 3, A18.17.18): the side's dive lockout; none of its divers locks a point before this tick.
+   * Present only in content with a `dive`, its own clock (never `callStrikeReadyTick`).
+   */
+  diveLockTick?: number;
 }
 
 /** The whole match state. Entities iterate in id order (DESIGN B3 Entities). */
@@ -384,6 +454,8 @@ export interface ReplayDoc {
   training: MatchConfig['training'] | null;
   /** The War Path objective, when the match had one (A18.7.3). */
   victory?: VictoryRule;
+  /** The lead tuning, when the match allowed leading (queue item 28 prototype). */
+  lead?: LeadTuning;
   commands: TimedCommand[];
   result: MatchOutcome;
   finalHash: number;

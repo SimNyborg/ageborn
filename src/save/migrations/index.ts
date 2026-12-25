@@ -30,11 +30,13 @@ import { v13 } from './v13';
 import { v14 } from './v14';
 import { v15 } from './v15';
 import { v16 } from './v16';
+import { v17 } from './v17';
+import { v18 } from './v18';
 
 export type { SaveVersion } from './types';
 
 /** Every save version, oldest first. The last one is the version this build writes. */
-export const SAVE_VERSIONS: readonly SaveVersion[] = [v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16];
+export const SAVE_VERSIONS: readonly SaveVersion[] = [v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18];
 
 /** The version this build writes and the schema validates. */
 export const SAVE_VERSION: number = SAVE_VERSIONS[SAVE_VERSIONS.length - 1]?.v ?? 1;

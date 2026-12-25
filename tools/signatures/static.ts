@@ -118,8 +118,15 @@ export function g2Rows(content: CompiledContent, o: { scenarios: boolean; seeds?
           } else {
             const sc = runScenario(content, kind, u.id, counter, o.seeds);
             row.scenario = sc;
-            row.verdict = sc.pass === null || sc.fired === false ? 'skipped' : sc.pass ? 'pass' : 'fail';
-            row.note = `scenario ${kind}: ${sc.shown} (${sc.target}); ${sc.note}${sc.fired === false ? '; not judged: the kind never fired (its sim rule is not merged yet, or the set-up never triggers it)' : ''}`;
+            if (kind === 'overrun') {
+              // PLAN-2 8.1 item 11: the Overrun scenario reads what Overrun takes from the answer; the plain matchup stays
+              // the matrix's (the Matriarch has no Stone answer on live content either: reported)
+              row.verdict = m === null ? 'skipped' : 'fail';
+              row.note = `below 60 in the matrix: the plain matchup (PLAN-2 8.1 item 11); scenario overrun: ${sc.shown} (${sc.target}: ${sc.pass ? 'not Overrun\'s doing' : 'Overrun\'s doing'}); ${sc.note}`;
+            } else {
+              row.verdict = sc.pass === null || sc.fired === false ? 'skipped' : sc.pass ? 'pass' : 'fail';
+              row.note = `scenario ${kind}: ${sc.shown} (${sc.target}); ${sc.note}${sc.fired === false ? '; not judged: the kind never fired (its sim rule is not merged yet, or the set-up never triggers it)' : ''}`;
+            }
           }
         }
         rows.push(row);

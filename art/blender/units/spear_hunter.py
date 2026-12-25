@@ -45,7 +45,7 @@ NO_RETIME = True
 # almond squint looking far ahead) with his own swept-back mane: the tall spear hunter
 HEAD_TYPE = H.card("stone", "lean", nose="long", hair=None, beard=None, lid=0.24, low_lid=0.16, look=(0.6, 0.0),
                    tone=None)
-SKIN = "#A8876F"
+SKIN = H.tone("ebony")    # (Track FACES, the deep complexions, 2026-12-24; was #A8876F)
 HAIR = "#3A302A"
 FUR = "#6F6255"
 WOOD = "#9C8468"
@@ -165,8 +165,8 @@ def build(rig):
     c = face.hit(11.4, 45.0)
     g = Geo()
     face.decal(g, c, [(-2.0, 0.5), (1.8, 0.7), (1.9, -0.3), (-1.9, -0.5)], 0.4)
-    rig.part("mouth", g, MOUTH, outline=0, highlight=False)
-    face.mouths((11.2, 44.8), 5.4)
+    rig.part("mouth", g, H.lip_col(SKIN), outline=0, highlight=False)   # his tight mouth: the kit's lip line
+    face.mouths((11.2, 44.8), 5.4, dark=H.mouth_col(SKIN))
 
     # team armband on the near arm, fur pad on the far shoulder
     g = Geo().capsule((0.6, -11.6, 35.0), (1.1, -11.6, 31.6), 4.0, 3.8)
@@ -250,11 +250,19 @@ def build(rig):
     rig.damage_spot_at("quiver", "torso", -12.0, 38.0, 5.0, "hide", fill="#7A5E48")
     rig.damage_spot_at("wrap", "shin_r", -2.0, 7.0, 5.0, "cloth", team=True)
     rig.damage_spot_at("hem", "cloth", -6.0, 12.0, 9.0, "cloth", kind="strip", team=True)
+    _mark_spots(rig)                           # level marks (P3 2.5)
 
 
 ARM_R = ARM_L = None
 TIPSPEC = None  # set in build() (the v1 ribbon smear is replaced by smear2 overlays)
 
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5 and 3.1): Stripes on the team loincloth (his cheeks already wear ochre stripes, so none go near the face), the
+    crescent tied in the mane in front of the feathers, a tassel hanging from its back horn."""
+    rig.mark_spot_at("token", "cloth", -3.5, 19.5, 7.5, 4, "stripes", team=True)
+    rig.mark_spot("crest", "head", (3.0, 0.0, 67.0), 15.0, 7, "crescent", layer="behind", turn=-8)
+    rig.mark_spot("motion", "head", (-4.0, 0.0, 69.5), 20.0, 10, "tassel", turn=-25)
 
 # -- poses ---------------------------------------------------------------------------------
 def spear_arm(a, b, c, torso=0.0):

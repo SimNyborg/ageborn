@@ -9,6 +9,29 @@ import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 /** The smallest label size (ui-plan 1.3). */
 export const FIT_FLOOR_PX = 11;
 
+/**
+ * How far a round button's rim label (Council, Evolve: a pill across the button's lower rim) may reach past the button
+ * on each side. The cluster's two round buttons stand 4 px apart on phones, so two such pills still keep 2 px between
+ * them.
+ */
+export const RIM_LABEL_OVERHANG_PX = 1;
+
+/** The pill's outline (`box-shadow: 0 0 0 1.5px`), both sides. */
+const RIM_LABEL_OUTLINE_PX = 3;
+
+/**
+ * The text room for a round button's rim label: the button's width and the overhang, less the pill's own padding and
+ * outline. The Council and Evolve labels show or hide as a pair (hud.css), so the cluster never shows one bare button
+ * beside a labelled one (job 11).
+ */
+export function rimLabelAvail(btn: HTMLElement | null, pill: HTMLElement | null): number {
+  if (!btn || !pill) return 0;
+  const view = pill.ownerDocument?.defaultView;
+  const cs = view && typeof view.getComputedStyle === 'function' ? view.getComputedStyle(pill) : null;
+  const pad = cs ? (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0) : 0;
+  return btn.clientWidth + 2 * RIM_LABEL_OVERHANG_PX - pad - RIM_LABEL_OUTLINE_PX;
+}
+
 /** The label's natural width: its content's, even when a cap on its box (a name's ellipsis) clips it. */
 function naturalWidth(el: HTMLElement): number {
   return Math.max(el.offsetWidth, el.scrollWidth);
