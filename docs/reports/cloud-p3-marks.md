@@ -422,4 +422,4 @@ DPR 2 (`-dpr2-`) density; `-a` is the ten infantry and support troops, `-b` the 
 - What remains: the Industrial marks (one round), the real level-up sound (AUDIO), phase
   2's tricks, and the owner's look.
 
-Last pushed commit: see the push of the Gunpowder round (the commit that adds this line).
+Last pushed commit: 88131c56 (the Gunpowder round), plus this line.
