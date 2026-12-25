@@ -454,3 +454,51 @@ Only the sound ids are in backticks, so `tests/integrity/ids.test.ts` reads exac
   - `src/visuals/test`;
   - the render tests `eventMapper`, `signatures`, `signatures2`, `realSim` and `showcase`;
   - `tests/integrity/ids.test.ts`.
+
+## P7 (item 55 audit 2, 2026-12-25): music and sounds of our own
+
+The brief: `docs/design-history/item55-audit-2.md` section 5.7 (rules in 5.0) and the audio audit
+`docs/design-history/item55-audit-2-audio.md`. Branch `p7-audio`, from `main-ipy06f` `f2ba3e4e`.
+
+### Money
+
+| When (UTC) | What | Estimate | Spent |
+|---|---|---:|---:|
+| 12-25 19:22 | Run A, 20 effect nodes: flintlock, heavy wall gun, blunderbuss, rifle crack, bolt clack, pistol, MG, SMG, Gatling and armoured-car bursts, three blast bodies, the lance, ion and starfall impacts, laser hit, scorch tick, bullet hit, servo swing. 62 of 80 takes; the queue limit refused 18, which were not retried | 475 | 111 |
+| 12-25 19:42 | Run B1, 8 nodes: the four 30 s era beds (loop on), energy swing, wooden token tap, soft token, brass latch. 32 of 32 takes | 3,487 for B1 and B2 | 816 |
+| 12-25 19:47 | Run B2, 12 nodes: the ambience one-shots, three per era. 48 of 48 takes | (above) | 244 |
+| | **P7 so far** | 3,962 | **1,171** |
+
+December so far: 7,563 of the 60,000 cap. The takes are in scratch (`S/audio/takes_p7/`, 142 takes, with
+`index.json`); the plan, node map and run statuses in `S/audio/p7/`.
+
+### Step 1: the tools and the takes (`9316cd33`)
+
+- `tools/audio/audit/analyse.py` and `gm_sources.py`: the maintained copies of the audit's scripts, with the spectrum
+  method fixed. The frames now cover the whole clip, with centred padding. The audit's frames started at the first
+  sample, where the Hann window is zero, so they weighted the attack to almost nothing and dropped the tail.
+  - On R3 the hits now measure blunt 484, slash 2,113, pierce 824, bullet 1,237 and laser 703 Hz. The audit had 336
+    to 951.
+  - `--whole` (one periodogram per clip) gives 489, 2,134, 843, 1,256 and 707, exactly the review's whole-clip numbers.
+- The four paid menu takes are in the repo, mastered whole (`master_music.py --whole`: -21 LUFS, -1.5 dBTP, the
+  ending kept): `ELEVEN_MENU_TAKES`, `public/audio/eleven/music.menu.take1..4`, about 480 KB each as Opus.
+
+### Step 2: the owner's picks switched on
+
+The owner's answers (E1, relayed by the orchestrator): menu take 1; all ten new battle sounds are "much better";
+voice B for the announcer, with "Defeat" re-rendered sad rather than seductive.
+
+- `LIVE_PICKS` in `src/audio/soundSet.ts` is the one line that decides what of the test batch every player hears.
+  `tools/audio/eleven/switch_on.py` writes it and refuses ids the batch does not have. The dev switch still plays
+  the whole batch.
+- Live now:
+  - all ten effects (`base_hit`, `coin_gain`, `die_bio`, `hit_blunt`, `hit_heavy`, `hit_pierce`, `hit_slash`,
+    `spawn_pop`, `swing_whoosh`, `ui_click`);
+  - `music.menu` from take 1. It is looped (`master_music.py` on the take's best bar window, 21.57 s + 43.14 s, -21
+    LUFS loop, true peak -7.9 dBTP, the seam at -219 dB) and installed in place of take 3.
+- What changes at boot: the batch's sheet (69 KB, 13.9 s, about 2.7 MB decoded) loads with the boot sheets, as it
+  did behind the dev switch.
+- The other three takes are mastered as loops in scratch (`S/audio/masters/menu_loops/`), so another pick is one
+  `install.py` run away.
+- The announcer has no place in the game yet: no countdown, result or reveal code plays a voice. It comes as its own
+  step with the re-rendered "Defeat" (below).

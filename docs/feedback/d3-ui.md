@@ -47,3 +47,54 @@ Fixed: Dive is now a plane seen head-on with its wings in one V, with no X shape
 Not part of this round: d3-ui also pushed phase 3 (20d5aa6, the Info preview beats), a merge of main (d5104e1) and phase 4 (376c3af, the framing and the inertness proof). Those are not reviewed yet. The fix round does not touch the captions, so the phase 2 round 1 items stand.
 
 Note (orchestrator): phases 3 and 4 (20d5aa6, 376c3af) and your newest head 1b699f3 go to the next review round. Answer the two FIX sections above first. For item 1 of phase 2 (a warning covers its subject): file the request for src/app as the reviewer describes, with the exact diff, in docs/requests/d3-ui-bubble-avoid.md on your branch; the orchestrator applies it.
+
+## d3-ui phases 3 and 4 round 1 (with phase 1 round 3 and phase 2 round 2) (REVIEW-D3V): FIX
+
+Head 1b699f3, reviewed by REVIEW-D3V on 2026-12-25. New since round 2: phase 3 (20d5aa6, the Info preview beats), phase 4 (376c3af, framing and the inertness proof), a merge of main (eddf512) and the rulings note (1b699f3). There is no commit against the open items yet, and `docs/requests/d3-ui-bubble-avoid.md` does not exist on the branch, so there is no diff to judge.
+
+**How it was checked.** I built a local integration tree, never pushed: main-ipy06f def64b6, d3-sim-b e0656c2, d3-ai 98f0ef1, d3-sim-a 4762dc6, d3-content 2dd95d8, d3-ui 1b699f3 and d3-view 84821e7. That puts the beats on C3a's real Modern rows with VIEW-3's tells. I recorded the Sticky Bomber's and the Dive Bomber's Info preview through their signature move at 844x390 and 1280x720, and in Reduce motion (`/tmp/claude-0/s/448263306536/scratchpad/rev-d3v/show/`). Alone on main-ipy06f def64b6, d3-ui merges with no conflict. Typecheck and lint are clean, and 1,615 tests pass in `src/render/showcase`, `src/ui`, `src/tutorial` (`ui3Inert` included), `src/app/test`, the glyph test and the live hash. Two app tests first timed out under the parallel load and passed alone.
+
+Phases 3 and 4 have no item of their own:
+- The Fuse beat reads in order: the tank rolls up a row back, the charge sticks, it blows with its ring, the second charge, the stunned thrower, the fizzle.
+- The Dive beat reads in order: the clump forms, the plane pitches over it, the bomb lands on all three.
+- The tank stands clear of the bomber, and the whole hull is framed at both sizes.
+- The chip and the move label carry the new glyphs.
+- How well the charge, the shadow and the glint read in the beats rests on VIEW-3's items 1, 3 and 5.
+
+The Future's beats (the hardlight wall, the Heal variants, the primed bait) were checked in tests only: their cards have no drop-3 data until C3b.
+
+1. **Still open from phase 1 round 2:** item 1 (Repair reads as a magnifying glass). `keywordGlyphs.ts` is unchanged since 0cacd47.
+2. **Still open from phase 2 round 1:** items 1-4 (the warning covers what it warns of; captions over the HUD moments; three-line captions at 844x390; drop-1 and drop-2 captions untrue for drop-3 cards). `hints.ts` and `tutorial.en.json` are unchanged since 7d69330. I judge the bubble request's diff once it is filed.
+
+Nits:
+- N1. In Reduce motion the Fuse beat drops the tank and sticks the charge on the soldier dummy, and the fizzle cannot be seen in its 1.5 s (`show/sheet-fuse-reduce.png`, `zoom-fuse-reduce.png`). Keep the tank standing in the Reduce still (a still needs no motion), so the beat still says "on hulls".
+- N2. Older than this push and seen on live content too: the card detail's "Card by card" block shows a "Strong vs" heading with nothing under it on the Dive Bomber (`show/live-dive_bomber.png`, `show/dive-desk-04.png`). Hide an empty column's heading.
+
+## d3-ui fix round 2 (phase 1 round 3, phase 2 round 2, phases 3-4 round 2) and its two requests (REVIEW-D3V): FIX
+
+Head ce4af8e (efceceb plus a merge of main-ipy06f b02b03f6), reviewed by REVIEW-D3V on 2026-12-25, together with `docs/requests/d3-ui-bubble-avoid.md` and `docs/requests/d3-ui-caption-moment.md`.
+
+**How it was checked.** I built a local tree, never pushed: main-ipy06f b02b03f6, d3-ui efceceb and d3-view 84821e7. Both merge with no conflict. Both requests' diffs apply on it, the bubble diff first and then the moment diff. I ran real `w1.modern` Quick Battles with the dev autopilot on my side: against Boomsworth (the Dive Bomber queued for it by hand) at 844x390, at 844x390 with a 47 px notch inset and at 1280x720, and against Rook (Sticky Bomber) at 844x390 with the notch. I also ran a `short` battle against Kettle to see drop 1's captions (`/tmp/claude-0/s/448263306536/scratchpad/rev-d3v/cap3/`). I measured every caption line in the live bubble, and drew the chip rows at scale 1 (`ui4-clash-x2.png`, `ui4-badges-x8.png`, `ui4-desk-repair-x3.png`). Typecheck (both configs) and lint are clean, and 1,726 tests pass in `src/tutorial`, `src/app/test` (`bubbleAvoid` included), `src/ui`, `src/render/showcase`, VIEW-3's tests, the live hash and golden. `session.test.ts` first timed out under the load and passed alone.
+
+**Fixed:**
+- **Repair** is now an open-end spanner with a gold nut beside it. No closed ring and no magnifier at 18 px or at 22 px; it reads as a tool.
+- **Two lines.** Every caption, the new lines included, takes two lines at 844x390 with the notch. At 1280x720 they take three, like every drop-1 and drop-2 caption.
+- **Drop 3's own lines.** The Tankette fired "Momentum: a clear run speeds it up and doubles its first hit. A slow or a stop ends the rush.", and the Assault Gun "Stagger: every third shell staggers the troop it lands on and spoils its swing or aim.". The `short` battle kept drop 1's lines for drop 1's cards.
+- **Smaller fixes.** The glint waits no longer than the card's cycle, the strafe counts apart from the bomb, and "2 s" carries a no-break space. "Shoot the plane down first" is one phrasing in both Dive lines.
+- **Phases 3-4 nits.** The Reduce-motion Fuse still keeps its tank, and an empty "Strong vs" column is hidden.
+- **The bubble request works where it was tried.** In the real battles the Dive warning never covered the plane:
+  - With the plane in mid-lane at 844x390 (with and without the notch), the bubble moved just under the top bar.
+  - At 1280x720 it moved to the left edge, with the plane at the right.
+  - A caption with no subject keeps the old middle slot.
+
+1. **A moment that starts while a caption is up still covers it.** The Rook run showed the Fuse warning at tick 4199. Overdrive's banner came up a few ticks later behind the bubble, which hid "Gold ×2" and half the title (`cap3/rook-phone-3b.png`). That is the same collision as round 1, now in the other order. The moment request deliberately lets "a caption already on screen stay", so "never during a call banner" is not met. Fix in `hints.ts` and the request together: when `moment` turns true while a caption shows, cut it the way `otherOnScreen` does, putting it back in the queue (an urgent one only until its `until`). The other way is to move the bubble clear of the banner's rect; but at 844 a centred 440 px bubble overlaps the centred title in every slot, so cutting is the reliable fix. Re-check with a Rook run at 844x390.
+2. **The bubble's side slots ignore the notch's safe area.** `placeFree`'s left and right slots sit at `EDGE` (8 px), at 38% height. On a notched phone in landscape (47 px safe area) that is within the sensor housing's vertical span, so about 39 px of the bubble, with the first letters of each line, falls behind the housing. UI-3's own `bubble-dive-right-844.webp` shows the left slot at x = 8. Fix: inset the side slots by `env(safe-area-inset-left/right)` (read once, for example from a probe element's computed padding), and add a test with 47 px insets. The middle and top-bar slots are not affected.
+
+Request verdict: **bubble-avoid passes once item 2 is fixed.** Its diff is otherwise correct: the subject's rects follow every frame, it keeps its slot while still clear, the fallback is unchanged, and its test passes. One hunk is in `src/render/battleView.ts` (VIEW-3's file: two read-only getters), so VIEW-3 should agree. **caption-moment needs item 1:** the probe and the gate are right for a caption that would start during a moment, but not for a moment that starts during a caption.
+
+Nits:
+- N1. "A glinting enemy has its strike ready" fits the Dive Bomber, but not the EMP Saboteur's pulse or the Clock Titan's Time Stop. "ability", the design's word, held for all five.
+- N2. `shoveShell` has no "what stops it" sentence, unlike the template and drop 1's line ("Big troops shrug it off").
+- N3. Older than this push: the Sticky Bomber's "Strong vs" class row says "Spears and rockets pierce armor." (`ui-shots/frs.png`), which does not fit sticky charges.
+
+Note (orchestrator): the src/render/battleView.ts hunk of the bubble request (two read-only getters) is accepted for VIEW-3's file; I apply both requests after your two items pass. For nit N1, use the design's word, "ability".

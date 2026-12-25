@@ -223,7 +223,7 @@ export class ScriptedController implements AiBotController {
       case 'train': {
         const slot = v.tray.find((s) => s.card.id === sa.card);
         if (!slot || v.ageUncertain) return null;
-        if (v.gold < slot.card.cost || v.queue.length >= e.queueMax) return null;
+        if (v.gold < slot.card.cost || v.queue.length >= v.queueMax) return null;
         if (slot.card.legendary && v.legendaryInField) return null;
         return { kind: 'train', slot: slot.slot, card: slot.card.id, cost: slot.card.cost };
       }

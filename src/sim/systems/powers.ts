@@ -55,6 +55,7 @@ import { levelBp, scaleCenti, type PowerRules, type StatusRules } from '../rules
 import { cardLevel, loadoutOf, other, slotPower, type CastRt, type Ctx, type Impact, type UnitRt } from '../state';
 import { isLed } from '../leadRules';
 import { alive, findUnit, spawnUnit, unitRules } from '../units';
+import { powerControlTicks, powerDamageFor } from '../paths';
 import { markPlayed } from './training';
 
 /** Loadout multiplier in bp: the average level multiplier of the current loadout's unit cards (A2.9.6). */
@@ -391,13 +392,14 @@ function effectTicks(pr: PowerRules): number {
 /** Field pulses are 10 ticks (0.5 s) apart (A2.9.7). */
 export const FIELD_PULSE_TICKS = 10;
 
-function powerImpact(c: CastRt, pr: PowerRules, dmgWhole: number): Impact {
+function powerImpact(ctx: Ctx, c: CastRt, pr: PowerRules, dmgWhole: number): Impact {
   const imp = makeImpact(c.side, -1, pr.id);
   imp.sourceKind = 'power';
   imp.castId = c.castId;
   imp.cast = c;
   imp.dmgType = pr.dmgType;
-  imp.dmg = scaleCenti(dmgWhole, c.levelBp);
+  // Master Gunners (queue item 12 prototype).
+  imp.dmg = powerDamageFor(ctx, c.side, scaleCenti(dmgWhole, c.levelBp));
   imp.power = true;
   imp.srcX = c.x;
   return imp;
@@ -407,8 +409,11 @@ function powerImpact(c: CastRt, pr: PowerRules, dmgWhole: number): Impact {
  * A power's status on an enemy (A2.9.6): Legendaries keep `economy.power.legendaryControlBp` of a stun,
  * snare, slow or mark's duration.
  */
-export function applyPowerStatus(ctx: Ctx, u: UnitRt, st: StatusRules): void {
-  const control = st.kind === 'stun' || st.kind === 'snare' || st.kind === 'slow' || st.kind === 'mark';
+export function applyPowerStatus(ctx: Ctx, u: UnitRt, base: StatusRules): void {
+  const control = base.kind === 'stun' || base.kind === 'snare' || base.kind === 'slow' || base.kind === 'mark';
+  // Standing Orders (queue item 12 prototype): the caster's control lasts longer.
+  const longer = control ? powerControlTicks(ctx, u, base.ticks) : base.ticks;
+  const st = longer !== base.ticks ? { ...base, ticks: longer } : base;
   if (control && unitRules(ctx, u).legendary) {
     const ticks = Math.trunc((st.ticks * ctx.econ.power.legendaryControlBp) / BP);
     if (ticks <= 0) return;
@@ -459,7 +464,7 @@ function runCast(ctx: Ctx, c: CastRt, pr: PowerRules): void {
         const x = xOf(p, c.side);
         emit(ctx, { e: 'powerImpact', side: c.side, power: c.power, castId: c.castId, x, index: idx });
         // The blast picks its eligible targets at resolution (step 13, `impacts.ts`).
-        const imp = powerImpact(c, pr, fx.damage);
+        const imp = powerImpact(ctx, c, pr, fx.damage);
         imp.area = 'blast';
         imp.radius = fx.radius;
         imp.x = x;
@@ -485,7 +490,7 @@ function runCast(ctx: Ctx, c: CastRt, pr: PowerRules): void {
       touched.sort((a, b) => capCompare(a.cand, b.cand));
       for (const { u } of touched) {
         markHit(c, u.id);
-        const imp = powerImpact(c, pr, fx.damage);
+        const imp = powerImpact(ctx, c, pr, fx.damage);
         imp.targetId = u.id;
         imp.x = u.x;
         imp.hitsAir = fx.hitsAir;
@@ -525,7 +530,7 @@ function runCast(ctx: Ctx, c: CastRt, pr: PowerRules): void {
             c.hitCounts.push(1);
           }
           hits.push(e.id);
-          const imp = powerImpact(c, pr, fx.damage);
+          const imp = powerImpact(ctx, c, pr, fx.damage);
           imp.targetId = e.id;
           imp.x = e.x;
           imp.kb = fx.knockback;
@@ -553,7 +558,7 @@ function runCast(ctx: Ctx, c: CastRt, pr: PowerRules): void {
         markHit(c, u.id);
         if (fx.damage > 0) {
           // 1. damage, then 2. statuses (after the damage, in step 13).
-          const imp = powerImpact(c, pr, fx.damage);
+          const imp = powerImpact(ctx, c, pr, fx.damage);
           imp.targetId = u.id;
           imp.x = u.x;
           imp.hitsAir = fx.hitsAir;
@@ -583,7 +588,7 @@ function runCast(ctx: Ctx, c: CastRt, pr: PowerRules): void {
         emit(ctx, { e: 'powerImpact', side: c.side, power: c.power, castId: c.castId, x, index: idx });
         if (!t || !hittableBy(t, c.side, fx.hitsAir, true)) continue;
         markHit(c, t.id);
-        const imp = powerImpact(c, pr, fx.damage);
+        const imp = powerImpact(ctx, c, pr, fx.damage);
         imp.targetId = t.id;
         imp.x = t.x;
         imp.hitsAir = fx.hitsAir;
@@ -630,7 +635,8 @@ function runCast(ctx: Ctx, c: CastRt, pr: PowerRules): void {
       for (let i = 0; i < n; i += 1) {
         const u = own[i] as UnitRt;
         c.hitIds.push(u.id);
-        for (const st of fx.statuses) applyStatus(ctx, u, st, -1, buffAmount(u, st.kind, st.magnitudeBp, st.amount, c.levelBp));
+        // Master Gunners (queue item 12 prototype) raises a power's shields and heals as its damage.
+        for (const st of fx.statuses) applyStatus(ctx, u, st, -1, powerDamageFor(ctx, c.side, buffAmount(u, st.kind, st.magnitudeBp, st.amount, c.levelBp)));
       }
       return;
     }

@@ -165,6 +165,11 @@ export interface Meta {
       daily?: { difficulty: 'recruit' | 'veteran' | 'warlord' };
       /** The War Path level and difficulty (A18.7). */
       warPath?: WarPathMatch;
+      /**
+       * A Ladder request from Home's Battle, shown as a found online player (owner decision 2026-10-07): the pick
+       * is a recruit with a collection of its own and never The Warden or any disclosure (item 55 P5).
+       */
+      online?: boolean;
     },
   ): OpponentSpec;
   /** Charges, Supply allowance, quests and the Daily bank at 04:00; never resets the War Chest (A15.5). */

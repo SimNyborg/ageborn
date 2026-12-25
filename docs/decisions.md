@@ -4796,6 +4796,57 @@ PLAN-3 section 6.1 items 1-3; DESIGN B15.5 lists the contracts. Choices where th
 - **G3a, the vanguard test reads the vanguard the sim sends** (`rulesFor(content).vanguard`) and refuses a raider or an
   overrunner. The sim skips only raiders, so an overrunner at the head of an age's Common Infantry is caught as a
   content error; widening the sim's skip is the lead's call if a roster ever needs it.
+- **The variant chip string is checked in the integrity test** (REVIEW-3's G3a nit): every card with a `variant`
+  needs `kw.<family>.<variant>.name`, except Flying's variants (the Sky Fortress's `carpet` keeps the Flying chip).
+- **Drop 3's tools live beside F2's, not in them:** `tools/signatures/drop3*.ts` while F2-GATES owns the shared tools;
+  `docs/requests/sig3-gates-hooks.md` lists the five places that should call them after F2. Every hook is a no-op on
+  content without drop 3's fields.
+- **Lesson 19 is strict in every drop-3 row:** a scenario, breaker or SK lever row whose kind fired 0 times fails,
+  report-only rows included. A charge row counts its charge swings (a prefilled run-up emits no `charged` event).
+- **Scenario set-ups found by the dry run:** threats come only from drop 3's ages; `heal_tags` plays the healer
+  beside one troop kind at a time (with both, the Hold line bunches them and the foe hits only the nearest);
+  `overrun` plays both sides on Charge with the overrunners meeting the screen first; `volley_row` holds the target
+  350 lu from the mortars, inside their range and outside their minimum.
+- **Mono proxies through a driver:** `MonoDriver` rewrites a train outside the group to the cheapest affordable group
+  card, waits while saving for one, and lets the train through when the tray has none (A16.5). The shared
+  `inMonoGroup` gets the groups after F2 (the request).
+- **The SK3 levers are drivers over the reference script** (`steady_ctrbank`), each one habit; `dive_hold` compares a
+  ball held at 800 that breaks its hold under a shadow with one that stays. The human pace decides every 24-50 ticks
+  (1.2-2.5 s) and drags a cast 10-20 ticks (0.5-1.0 s), on its own seed stream.
+- **G4 over the merged Future:** until item 15's overlay exists the merged age is the Future and Cosmic together; a
+  pair across them is a same-age pair. A Modern pair of two cards drop 3 leaves unchanged is reported, not failed.
+- **G6's breaker rows** (rewritten after the lead's ruling, PLAN-3 14.1 REVIEW-D3S 1) play G6's forced row as whole
+  matches: the wall's Cover card trained in threes as a held ball (`flagBall`; on plain Hold every match was a draw)
+  against the straight Ranged Common trained in threes on Charge, both seats the Balanced player, both seat orders,
+  links on minus `links.off.shieldWall`; the breaker row trains one breaker before each three shooters. A Dive row is
+  gated only where the formation reads ≥ +2 without it (reported below), is invalid without a lock, and shows its
+  lock count. Pass: the value with the breaker ≤ 0, or ≥ 5 points below. A base margin is reported beside the win
+  share, which nearly saturates for the held ball.
+- **A camp whose levy changed gets its own G1 row** (`g1.<group>.<camp>`, the lead's ruling on the Conscript): levies
+  are derived at compile time, so the camp is found by comparing its levy with the reference's.
+- **The shard table** puts the fixed families first (G7's drop rows, the duels and `sigrows` on 1; Modern's G1 on 2;
+  the Future's G1 split by load on 3 and 4; G5's drop rows, G6, G2 and the kinds on 5) and then the movable batches
+  (live rows, G5's live rules, SK rows), heaviest first, on the lightest of shards 2-5; the bench last on 5. The
+  per-format costs are rough and get tuned on the first cloud round.
+- **"The `primed` event from AI stats":** the bots read only the observation, never the event stream, and no AI stat
+  counts `primed` today, so stripping `units[].primed` is the whole switch. The AI-off test (REVIEW-D3S round 1) plays a
+  bot with AI off against a twin on the same content with every drop-3 kind removed, in Modern, and compares commands.
+- **The event tally credits a cycle's statuses only inside its own event run** (after its `abilityUsed`, until the
+  first event other than `hardlight`, `statusApplied` or `testudo`), and a splash stagger only when the knockback
+  moves nobody; the pinned live and drop-2 hashes were dropped (the goldens prove the sim; REVIEW-D3S round 1).
+- **`splash_stagger` "into an aim"** lets three staggerers walk into the held aimer's range (a short splash gun held
+  600 lu away never reached a 360-range sniper; REVIEW-D3S round 2).
+- **The dev-spawned battle test reads per sim track.** The built rules come from a Tankette-against-Barrier lane no
+  drop-3 kind touches (its charge swings land in both drop-3 states); the ten-card battle asserts shots, deaths and
+  EMP pulses, and the all-or-none clause holds per track (K3a: fuse, dive bomb and strafe; K3b: switch, pulse, primed,
+  splash stagger), so main stays green whichever of SIM-A3 and SIM-B3 merges first (REVIEW-D3S round 3).
+- **The power rows use a real cast.** `runLane3`'s `castAt` puts a power in one side's slot and sends a `power`
+  command at each enemy planter as its charge sticks, or each diver as it locks, with gold, reload and lockout topped
+  up, so the row reads K3a's catch, not the economy. Every harmful power of the age that can hit the source is tried
+  and the best judges the row (≥ 90%, and more than without); each is reported, so a power out of reach shows as a
+  true read rather than a failed row (REVIEW-D3S round 4).
+- **The chip-key check calls `kwChipKeys`** and checks the rule key as well as the name; the Flying exception comes
+  from the helper, not from a list of our own.
 
 ## Signatures drop 3 (CONTENT-3): the Modern overlay, C3a (2026-12-25)
 
@@ -4811,6 +4862,10 @@ PLAN-3 section 6.1 items 1-3; DESIGN B15.5 lists the contracts. Choices where th
   `kw.flying.carpet.name`): Flying keeps its chip and rule, its variant only feeds the count. One helper,
   `kwChipKeys(signature)` in `raw/signatures/keys.ts`, picks the keys: `kw.<family>.<variant>.name`/`.rule` for a
   variant outside Flying, the family's keys otherwise. `signatureStringKeys` and the screens both call it.
+- **The order of overlays is drops 1 and 2, the merge, then drop 3** (PLAN-3 7a; item 15's answer 1): `buildTables`
+  applies drops 1 to `min(drop, 2)` (`DROPS_BEFORE_MERGE15`), `applyMerge15` when asked, then every later overlay one by
+  one through `applyOverlay` (the single-overlay step of `raw/signatures`, now exported). Modern's rows are not touched
+  by the merge, so no hash moves; `signatures.drop3.order.test.ts` wraps `applyMerge15` and pins what reaches it.
 - **The shared rules lose their numbers** (`kw.warCry.rule`, `kw.daze.rule`): each card states its own timer, and the
   drop-1 test that read a range from `kw.warCry.rule` now reads each crier's own line (drops 1 and 2), the one hunk of
   `signatures.drop1.test.ts` drop 3 changes.
@@ -4943,7 +4998,7 @@ as questions for the lead):
 - **Order inside a pulse** is per enemy in the pulse's own enemy order: strip, switch, stun.
 - **Primed is timers only** (a stunned card whose cycle is ready stays primed); a card's cycle is the first of its
   `dive`, `emp` and `timeStop`; a diver also waits for its side's lockout (`diveLockTick` read as the tick the lockout
-  ends, to confirm with SIM-A3). The event is emitted at the end of step 7, after every cycle has fired, so a cycle
+  ends, confirmed on K3a's merge: `dive.ts` sets it to the lock tick plus the lockout). The event is emitted at the end of step 7, after every cycle has fired, so a cycle
   that comes back and fires on the same tick (a foe still close) emits nothing. The observation reads the list the
   last pass wrote (`ctx.primedOn`, presentation state, never hashed), so it says exactly what the last event said; a
   card that dies leaves the list without an event.
@@ -5029,6 +5084,84 @@ PLAN-3 section 6.2, K3a; DESIGN A18.17.18. Choices where the design left one (th
 - **Displacement and standing** (ruling 14.1, REVIEW-D3S 2): a knockback, pull or drag (step 13) does not stop a troop
   from standing at the next search if it stood still through the movement step after it; only displacements inside
   the movement step (a Pounce or Blink landing, a Backstep hop) wait a further step. Asked the lead (question 8).
+
+## Item 55, P6 CAMPAIGN AND CAPSULES (FIX55-CAMPAIGN; WP8 meta, WP10 save, WP11 UI; 2026-12-25)
+
+- **ui-7, tier 0 is "Rookie".** `tierLabel(tier, t, key?)` in `src/ui/components/format.ts` renders tier 0 (after
+  `tierNumeral`'s rounding, and anything below) as `ui.vs.tierRookie` and every other tier through `key`
+  (default `ui.vs.tier`, "Tier {tier}"; the title screen passes `app.vsTier`). `tierWord` gives "Rookie" or the bare
+  numeral for strings that frame the tier themselves (`warPath.ui.tierLine`, "AI strength {tier}", and Profile's
+  highest-tier figure). `tierNumeral` stays for code that wants the raw numeral. "Rookie" also names the Rookie AI
+  disclosure (`app.disclosure.rookie`, "Rookie AI: makes extra mistakes while you learn"): both describe the
+  same easiest opponents, so the one word for both is deliberate. VS (`VsScreen.tsx:302`) is P5's call site.
+## Item 12 prototype: Miracle skips the owner's loss XP (UPGRADES-12; behind `upgradePaths`; 2026-12-24)
+
+- **Miracle is the one place research touches XP** (the item 12 doc's rule 3.0.6 keeps research away from XP). A troop
+  that Miracle stands up again has not died: `deaths.ts` returns before the death's payouts, so the killer gets no
+  bounty and no XP, and the owner gets no loss XP (`ownLossXpBp`) either. The owner loses nothing to make up for, and
+  paying loss XP for a troop still on the lane would let a Support line farm XP. Once per age per side keeps it small.
+- **Master Gunners covers a power's shields and heals** as well as its damage (the FIX round's N4): Aegis, Field
+  Hospital and Nanite Surge scale their buff pools by the same +12%.
+
+## Item 12 prototype, phase 4: no number tuned (UPGRADES-12, 2026-12-25)
+
+The measured upgrade share is 19-20% against a target of about 25%. Cheaper turret ranks, a dearer rank III, a higher
+bot rank score and a default rank bias all left it at 19.6-19.7% in 800 Standard mirrors, because the tier V bot ranks
+turrets only while it defends. Changing numbers that do not move the target would only add noise, so the prototype's
+numbers stay as designed and the gap is reported as an AI question (rank in calm moments) for the owner's next call.
+
+## Item 12 prototype, phase 4 review: rank III one age later (UPGRADES-12, 2026-12-25)
+
+- **Rank III opens one age later in Standard and Full War** on the `upgradePaths` overlay (`councilThree.unlockAt`:
+  5-age windows at position 4, 7-age windows at position 5; turret rank III follows the same table). In 800 tier V
+  mirrors per format it brought the Standard median from 11:01 to 10:48 and the Full median from 15:05 to 14:56 (both
+  now within ±30 s of today), and the Final Bell from 9.2% to 8.6% and from 5.8% to 4.5%. The share, the buys, first
+  mover, `no_upgrades` and the turtle rows did not get worse. It was the next lever the addendum named for gate 3, and
+  every gate 3 number moved the right way, so it stays. Short War is unchanged: its rank III is already in its last age.
+- **Gate 5 is not tuned in phase 4.** Six new pairs fall under 25% for one side (Guildhall never; Last Stand Drill
+  1-5%), but the bots pick by hint and counter scoring, not by the size of an effect. That is an AI question for
+  the owner's next call, reported in the addendum's A.7.
+
+## Item 12 prototype, phase 4 second session: the gate 2 options are AI numbers in the overlay (UPGRADES-12, 2026-12-25)
+
+- **Where the options live:** in an optional `turretPaths.bot` block of the overlay (`TurretPathBotOptions`), read only
+  by the AI. A content field keeps the AI pure and deterministic (no module flag), reaches every worker thread through
+  the same overlay, and gives each option its own content hash, so a replay recorded with one never plays with
+  another. The default overlay carries neither option and keeps its hash (`ede96c0d`); live content has no
+  `turretPaths`, so live play cannot see them.
+- **(a) does not wait for the saving goal:** the first build scored a calm rank on the gold left after the bot's goal
+  and never ranked, because the bots nearly always save for something. It now asks only for spare gold over the
+  rank's price (f_spare), like Modernise.
+- **(b) is 55% of the tier's gap:** the value nearest the owner's "about 1 coin in 4" in a 300-mirror sweep
+  (70% / 60% / 55% / 40%: 23.3% / 24.7% / 25.9% / 27.8%).
+- **No gate 5 lever is kept:** none moved a failing pair (the bots choose by hint, not by price or effect), and each
+  was measured as a patch file only.
+
+## Item 12 prototype, phase 4 third session: gate 5's pair rule (UPGRADES-12, 2026-12-25)
+
+- **The fix is in the research choice, not in numbers.** The bots chose a pair's side by hint, style and their own
+  army; both sides cost the same and no effect size is read, so no lever could move a pair. `pairDraw`
+  (`src/ai/paths.ts`) draws between a pair's two sides once the choice lands on one: 65% for the chosen side when
+  only it matches the moment, else 60%. Every side then gets at least 35% of the draws, and the bot still leans to the
+  answer. Gate 5 passes at tier V (every judged side 32% or more on the overlay).
+- **Overlay only, tiers V+ only.** Without `turretPaths` the draw is skipped, so live bots keep their RNG stream.
+  Drawing for tiers II-IV made tier IV lose A18.12's "a few soldiers, then evolve" row (19% / 15% against 8.5% / 10%);
+  those tiers take the side the moment asks for, as before. Gate 5 is a tier V gate.
+- **65%, not 70%:** at 70% Guildhall sat on the gate (25-26%); 65% leaves a margin.
+- **Guildhall through the research choice:** the other side's filter is the choice's own without the income rule,
+  so an income pick is reached only as a pair's other side; the Treasury still buys the income line as before.
+- **The constants live in the AI** (`PAIR_LEAN_BP`, `PAIR_MATCH_LEAN_BP`), like the other research scoring constants,
+  and not in content: the overlay's content hash is unchanged (`ede96c0d`).
+
+## Item 12 prototype, phase 4 fourth session: the overlay ships with no gate 2 option (UPGRADES-12, 2026-12-25)
+
+- **Owner decision (via the orchestrator):** the option that makes the bots research about twice as often (the
+  report's (b), `researchGapBp`) is dropped because it slows every battle against the AI, and the overlay is kept
+  without it; the calm ranking option ((a), `calmRankBp`) is not used either. `withUpgradePaths(content)` without a
+  `bot` argument is the overlay; `turretPaths.bot` and `--upgrades-bot` remain measurement knobs for the tools. The
+  upgrade share stays at about 1 coin in 5, and the owner's feel check at switch-on decides whether that is enough.
+- **The paths preview stays off with item 15's merge** (`?merge=1`, `--merge15`), as the Mint does: the overlay's
+  age tables describe today's ten ages. The tools refuse `--upgrades 1 --merge15` rather than run without the paths.
 
 
 ## Signatures drop 3 (AI-3): the real-sim phase on Modern (2026-12-25)

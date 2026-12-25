@@ -11,7 +11,7 @@ import { Avatar, GeneralPortrait } from '../../components/Avatar';
 import { Button, IconButton } from '../../components/Button';
 import { AiBadge, Badge, CurrencyChip } from '../../components/Chips';
 import { useCollect } from '../../components/collect';
-import { formatInt, tierNumeral } from '../../components/format';
+import { formatInt, tierLabel } from '../../components/format';
 import {
   AmberIcon,
   BrushIcon,
@@ -440,7 +440,7 @@ export function OpponentPreview(p: { opponent: OpponentSpec | null }) {
         <span class="home-opp__name">{name}</span>
         <span class="home-opp__meta">
           <AiBadge size="sm" />
-          <span>{t('ui.vs.tier', { tier: tierNumeral(o.tier) })}</span>
+          <span>{tierLabel(o.tier, t)}</span>
           {o.warmUp ? <span class="home-opp__warm">{t('ui.vs.warmUp')}</span> : null}
         </span>
       </span>

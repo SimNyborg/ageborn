@@ -1402,6 +1402,9 @@ export class EventMapper {
       case 'leadMoved':
       case 'strikeArmed':
       case 'struck':
+      case 'turretRanked':
+      case 'revived':
+        // Queue item 12 prototype: drawn by the Council marks (`src/render/councilMarks.ts`, phase 3) from state, no event cue yet.
         return;
       default: {
         const never: never = ev;
