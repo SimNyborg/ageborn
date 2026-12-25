@@ -39,6 +39,7 @@ import { ageCapsuleChoices, ageCapsuleDue, applyMatchResultAt, questGrantsAgeCap
 import { tables } from './tables';
 import { localNow, type LocalClock } from './time';
 import { tickTimersAt } from './timers';
+import { closeFounderWelcome, pickFounderSkin, restoreFounder, type FounderMemory } from './founder';
 import { claimRoad } from './trophies';
 import { upgradeCard } from './upgrades';
 import { validatePlan, type WarPlan } from './advisor';
@@ -119,6 +120,16 @@ export interface MetaRules extends Meta {
    * plays (General, tier, level, plan, seed) is unchanged (`onlinePlayer.ts`).
    */
   onlineOpponent(s: SaveDoc, o: OpponentSpec, c: CompiledContent): OpponentSpec;
+  /**
+   * Queue item 35: a fresh save (after Reset progress or an unreadable save) made the same Founder again from the
+   * device keepsake, with its hands and looks and no second Amber (`founder.ts` `restoreFounder`). The same save
+   * with the switch off or no keepsake.
+   */
+  restoreFounder(s: SaveDoc, c: CompiledContent, memory: FounderMemory | null, clock: Clock): SaveDoc;
+  /** Queue item 35: the hand-3 Rare skin pick (null takes the Dust when every pool skin is owned). */
+  pickFounderSkin(s: SaveDoc, skin: SkinId | null, c: CompiledContent): Result<SaveDoc>;
+  /** Queue item 35: the welcome card was closed; it never comes back. */
+  closeFounderWelcome(s: SaveDoc): SaveDoc;
 }
 
 /** Meta rules bound to a content set (the game's by default). */
@@ -171,6 +182,9 @@ export function createMeta(bound: CompiledContent = gameContent): MetaRules {
     sideLook: (s, c) => sideLook(s, tables(c)),
     botLook: (c, seed) => botLook(tables(c), seed),
     onlineOpponent: (s, o, c) => asOnlineOpponent(s, tables(c), o),
+    restoreFounder: (s, c, m, clock) => restoreFounder(s, tables(c), m, clock.now()),
+    pickFounderSkin: (s, skin, c) => pickFounderSkin(s, tables(c), skin),
+    closeFounderWelcome: (s) => closeFounderWelcome(s),
     markSeen: (s, card) => {
       const e = s.collection[card];
       return e && e.isNew ? { ...s, collection: { ...s.collection, [card]: { ...e, isNew: false } } } : s;
@@ -261,6 +275,7 @@ export {
 } from './ranks';
 export {
   addFounderWin,
+  closeFounderWelcome,
   FOUNDER_NOTICE_FLAG,
   founderEligible,
   founderOn,

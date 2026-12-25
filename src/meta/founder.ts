@@ -79,6 +79,13 @@ export function grantFounder(s: SaveDoc, t: Content, now: number): SaveDoc {
   return { ...s, founder, flags: { ...s.flags, [FOUNDER_NOTICE_FLAG]: true } };
 }
 
+/** The welcome card was closed: its flag goes, so it never comes back (the same save when it was not up). */
+export function closeFounderWelcome(s: SaveDoc): SaveDoc {
+  if (!s.flags[FOUNDER_NOTICE_FLAG]) return s;
+  const { [FOUNDER_NOTICE_FLAG]: _closed, ...flags } = s.flags;
+  return { ...s, flags };
+}
+
 /**
  * Raises a Founder's counts to what the save proves (after the schema repaired a broken field): owning the frame means
  * two hands, the banner or title one; three hands means the skin choice is at least pending; the Amber of every filled
