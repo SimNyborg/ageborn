@@ -1,5 +1,9 @@
 # d3-sim-a: SIM-A3 report (K3a: the delayed impact, Fuse, Dive)
 
+**DONE d3-sim-a.** REVIEW-D3S round 4 passed 4762dc65 as merge-ready (32 of 32 mutations caught), and the orchestrator
+merged it into `main-ipy06f` (6e54b9c4). My brief has no later PLAN-3 phase. Question 8 (a knock on the tick before a
+search) stays open for the lead; the current rule is pinned by tests and needs no change unless the lead rules otherwise.
+
 **Status:** K3a built and tested, merge-ready on my side. Every golden unchanged, `SIM_VERSION` unchanged; live play
 (drop 0), drop 1, drop 2 and the frozen fixture play hash-identical to `origin/main-ipy06f` (f40ed382), proven in
 `signatures3a.war.test.ts`. At 89fc06b9 (after merging `origin/main-ipy06f` ab0539ad): typecheck clean, `eslint src`
