@@ -223,7 +223,7 @@ def _mark_spots(rig):
     plate on the team side panel; the cog as a finial on the turret roof; the scarf on the commander peeking from
     the hatch, streaming back."""
     rig.mark_spot_at("token", "hull", -18.0, 27.0, 12.0, 4, "medal", team=True)
-    rig.mark_spot("crest", "turret", (2.0, -2.0, 52.0), 16.0, 7, "cog")
+    rig.mark_spot("crest", "turret", (2.0, -2.0, 52.0), 17.5, 7, "cog")
     rig.mark_spot_at("motion", "cmdr", -14.0, 55.0, 18.0, 10, "scarf", turn=-50, surface=False)
 
 

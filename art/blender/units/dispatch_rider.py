@@ -263,10 +263,10 @@ def _mark_spots(rig):
     """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Industrial vocabulary): the long-
     service medal pinned at the near breast by the shoulder, where his arms and his tool never cover it; he already
     wears goggles, so his crest is the age's cog on the leather helmet; he already streams a cream scarf, so his L10
-    is the foreman's whistle on its lanyard."""
+    ace's scarf is tied round the back of his helmet and streams back above his own."""
     rig.mark_spot_at("token", "arm_r", 0.0, 33.0, 9.0, 4, "medal", team=True)
     rig.mark_spot("crest", "hat", (1.0, -2.0, 63.0), 14.0, 7, "cog")
-    rig.mark_spot_at("motion", "arm_r", -3.0, 38.0, 18.0, 10, "lanyard", team=True, turn=-5, surface=False)
+    rig.mark_spot("motion", "hat", (-9.0, 1.0, 57.0), 18.0, 10, "scarf", turn=-60)
 
 
 def _damage_spots(rig):

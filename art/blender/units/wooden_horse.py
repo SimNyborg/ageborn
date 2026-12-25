@@ -337,8 +337,8 @@ def _mark_spots(rig):
     """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Bronze vocabulary): (machine) an olive
     garland on the hull's team side, the palm tucked into the horse's carved forelock (green on the pale wood), the
     ribbons tied to its bridle."""
-    rig.mark_spot_at("token", "hull", -10.0, 66.0, 13.0, 4, "wreath_long", team=True)
-    rig.mark_spot("crest", "head", (34.0, 0.0, 96.0), 18.0, 7, "palm", turn=20)
+    rig.mark_spot_at("token", "hull", -10.0, 66.0, 12.0, 4, "wreath_long", team=True)
+    rig.mark_spot("crest", "head", (34.0, 0.0, 96.0), 20.0, 7, "palm", turn=20)
     rig.mark_spot("motion", "head", (38.0, -10.0, 82.0), 18.0, 10, "ribbons")
 
 

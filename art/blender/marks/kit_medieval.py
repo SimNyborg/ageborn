@@ -25,12 +25,12 @@ and the mantling's tassel, a few pixels).
 import math
 
 from ageborn_art.geometry import Geo
-from kit_bronze import _band, _leaf, _p
+from kit_bronze import _band, _p
 from kit_stone import Z0, tube
 
 SILK = "#EFE6D2"        # the favour's cream silk
 SILK_DK = "#CDBF9F"     # its shaded tail
-BORDER = "#3F6B52"      # the favour's embroidered border, a deep green (darker than every team tone)
+BORDER = "#203B2C"      # the favour's embroidered border and rim, a deep green (darker than every team tone)
 CARVE = "#8A6A4E"       # the crest's carved and painted bear fur, a warm brown
 CARVE_DK = "#634B39"    # its shaded far side
 PAD = "#EFE3C6"         # the paw's pads, the parchment of the realm's emblem
@@ -49,47 +49,75 @@ def _flatten(g, y, f=0.35):
 
 
 # -- L4: the favour ----------------------------------------------------------------------------------------------
-def _favour(rig, k, span, tail):
-    """A kerchief knotted round a sleeve (or a beam): the band across, seen face on and bowed a little, a knot at its
-    middle and two tails hanging from it, each with a green border near its end."""
+# The kerchief is cream silk, so on light steel, white cloth or pale skin it would vanish: every part of it (the band,
+# the knot and both tails) sits on a dark green rim at least 1 lu wide (the embroidered border, widened), so its
+# outer edge always stands at least 40 luminance levels off the surface it is tied to (the Lv 4 rule).
+RIM = 1.0       # the rim's width round every cream part (lu at k = 1)
+RIM_Y = 1.2     # every rim lies behind every cream part (y away from the camera), so no rim crosses the silk
+
+
+def _rimmed_band(rig, k, x0, z0, x1, z1, w, y, col, twist=0.0):
+    """A cream band from (x0, z0) to (x1, z1), w lu wide, on a dark rim RIM lu wider all round, a little behind it."""
+    dx, dz = x1 - x0, z1 - z0
+    ln = math.hypot(dx, dz) or 1.0
+    ux, uz = dx / ln * RIM * k, dz / ln * RIM * k
     g = Geo()
-    n = 9
-    pts = [_p((-span / 2 + span * i / (n - 1)) * k, -0.5 * k * math.sin(math.pi * i / (n - 1)), 0.1) for i in range(n)]
-    tube(g, pts, [1.3 * k] * n, segs=10)
-    _flatten(g, 0.1)
-    rig.part("root", g, SILK, outline=0, highlight=False)
-    g = Geo()                                       # the band's green edge along its lower side
-    tube(g, [(x, y - 0.25, z - 1.0 * k) for (x, y, z) in pts], [0.42 * k] * n, segs=8)
-    _flatten(g, -0.15)
+    _band(g, x0 - ux, z0 - uz, x1 + ux, z1 + uz, w + 2 * RIM * k, y=RIM_Y, twist=twist)
     rig.part("root", g, BORDER, outline=0, highlight=False)
-    # the tails: from the knot, hanging and splayed, the near one lighter
-    for s, col, ln in ((-1, SILK_DK, tail * 0.85), (1, SILK, tail)):
-        g = Geo()
-        x0, z0 = 0.3 * s * k, -0.8 * k
-        x1, z1 = (0.3 + 1.5 * s) * k, -0.8 * k - ln * k
-        _band(g, x0, z0, x1, z1, 1.9 * k, y=-0.5 - 0.2 * (s > 0), twist=0.6)
-        rig.part("root", g, col, outline=0)
-        g = Geo()
-        t = 0.8
-        cx, cz = x0 + (x1 - x0) * t, z0 + (z1 - z0) * t
-        _band(g, cx - 0.98 * k, cz + 0.05 * s * k, cx + 0.98 * k, cz - 0.05 * s * k, 0.6 * k, y=-0.75 - 0.2 * (s > 0))
-        rig.part("root", g, BORDER, outline=0)
-    g = Geo()                                       # the knot, and a gold bead sewn on it
-    g.blob(_p(0.0, -0.4 * k, -0.9), (1.55 * k, 0.7 * k, 1.4 * k), p=2.2)
-    rig.part("root", g, SILK, outline=0.5)
-    g = Geo().sphere(_p(0.2 * k, -0.35 * k, -1.6), 0.5 * k, cuts=2)
+    g = Geo()
+    _band(g, x0, z0, x1, z1, w, y=y, twist=twist)
+    rig.part("root", g, col, outline=0)
+
+
+def _knot(rig, k, x, z, y=-0.4):
+    """The knot on its rim, and the gold bead sewn on it."""
+    g = Geo()
+    g.blob(_p(x, z, RIM_Y), ((1.55 + RIM) * k, 0.3 * k, (1.4 + RIM) * k), p=2.2)
+    rig.part("root", g, BORDER, outline=0, highlight=False)
+    g = Geo()
+    g.blob(_p(x, z, y), (1.55 * k, 0.7 * k, 1.4 * k), p=2.2)
+    rig.part("root", g, SILK, outline=0)
+    g = Geo().sphere(_p(x + 0.2 * k, z - 0.7 * k, y + 0.05), 0.5 * k, cuts=2)
     rig.part("root", g, GOLD, finish="metal", outline=0)
 
 
 def favour(rig, k):
-    """A favour tied round the arm, about 8 lu across its band and tails at k = 1: a thick band, a big knot and broad
-    tails, so it reads at 1x on steel as well as on cloth."""
-    _favour(rig, k, 5.4, 3.2)
+    """A favour tied round the arm, about 8 lu across its band and tails at k = 1: the band across the sleeve, a big
+    knot at its middle and two broad tails hanging from it, splayed, every part on its dark rim."""
+    span, tail = 5.2, 3.0
+    _rimmed_band(rig, k, -span / 2 * k, 0.0, span / 2 * k, 0.0, 2.1 * k, 0.1, SILK)
+    for s, col, ln in ((-1, SILK_DK, tail * 0.85), (1, SILK, tail)):
+        x0, z0 = 0.3 * s * k, -0.8 * k
+        x1, z1 = (0.3 + 1.5 * s) * k, -0.8 * k - ln * k
+        _rimmed_band(rig, k, x0, z0, x1, z1, 2.0 * k, -0.5 - 0.25 * (s > 0), col, twist=0.6)
+    _knot(rig, k, 0.0, -0.9 * k, y=-1.1)
 
 
 def favour_long(rig, k):
-    """The second form, for a beast's harness or a machine's beam: the same kerchief, its tails long, 12 lu."""
-    _favour(rig, k, 7.0, 7.4)
+    """The second form, for a beast's harness or a machine's beam, about 12.5 lu tall at k = 1: the kerchief looped
+    round the beam (a narrow upright loop, the beam passing through it), knotted under it, its two long tails
+    streaming back together (toward -x) and parting as they go, every part on its dark rim. Never a band across with
+    tails under it, which reads as a "T", and never tails splayed evenly both ways, which reads as an awareness
+    ribbon."""
+    # the loop: an upright oval ring, 4.2 lu wide and 6.0 lu tall, on its rim, the beam showing through its middle
+    n = 28
+    for col, r, y in ((BORDER, 0.6 + 0.8, RIM_Y), (SILK, 0.6, 0.0)):
+        g = Geo()
+        pts = [_p(2.1 * k * math.sin(2 * math.pi * i / n), 0.6 * k + 3.0 * k * math.cos(2 * math.pi * i / n), y)
+               for i in range(n + 1)]
+        tube(g, pts, [r * k] * (n + 1), segs=8)
+        _flatten(g, y)
+        rig.part("root", g, col, outline=0, highlight=col != BORDER)
+    # both tails stream back from the knot, the far one steeper and darker, each bent once so it flutters
+    for col, ln, ang, bend, y in ((SILK_DK, 5.4, 14.0, 14.0, -0.6), (SILK, 6.2, 60.0, 12.0, -0.85)):
+        x0, z0 = -0.3 * k, -2.7 * k
+        a1 = math.radians(ang)
+        xm, zm = x0 - math.sin(a1) * ln * 0.55 * k, z0 - math.cos(a1) * ln * 0.55 * k
+        a2 = math.radians(ang + bend)
+        x1, z1 = xm - math.sin(a2) * ln * 0.45 * k, zm - math.cos(a2) * ln * 0.45 * k
+        _rimmed_band(rig, k, x0, z0, xm, zm, 1.5 * k, y, col, twist=0.4)
+        _rimmed_band(rig, k, xm, zm, x1, z1, 1.35 * k, y - 0.05, col, twist=0.4)
+    _knot(rig, k, 0.0, -2.5 * k, y=-1.2)
 
 
 # -- L7: the tournament crest ---------------------------------------------------------------------------------------
@@ -151,15 +179,40 @@ def crest(rig, k):
 
 
 # -- L10: the mantling, in three segments ----------------------------------------------------------------------------
-# As Stone's tassel: each segment hangs from its own top; lengths in lu at k = 1: 3.0 + 6.0 + the point's 7.0 = 16.
-# Unlike a tassel it is broad (4 lu at the top, 6 at its widest) with cream scallops down both edges, so it reads as
-# cloth at 1x, never as a cord.
-TASSEL_LEN = (3.0, 6.0, 7.0)
+# As Stone's tassel: each segment hangs from its own top; lengths in lu at k = 1: 6.0 + 8.0 + the point's 8.0 = 22.
+# One long, narrow strip of cloth (6.4 lu at the root, tapering to a point), never a short wide lobe: the front edge
+# shows the cream lining as one continuous turned-back strip, the trailing edge is cut into three dags, a shaded fold
+# runs down the middle and a small gold tassel hangs from the point. The shape is one outline sampled per segment; a
+# lower segment reaches up over the one above it, and `render_kit` draws that overlap without the ink line
+# (`SEAMLESS`), so at runtime the three sprites read as one cloth with no band at the joints.
+TASSEL_LEN = (6.0, 8.0, 8.0)
+SEAMLESS = {"mantling": 1.2}     # piece -> how far (lu at k = 1) a lower segment reaches over the one above it
+_OVER = 0.7                      # how far a segment runs past its own bottom (under the next one's top)
+_STEP = 0.25                     # the outline's sampling step down the cloth (lu)
+
+
+def _front(s):
+    """The front (lining) edge's x at s lu down the cloth: 3.2 at the root, tapering, sweeping back into the point."""
+    s = max(0.0, s)
+    if s <= 19.0:
+        return 3.2 - 1.9 * (s / 19.0) ** 1.3
+    t = min(1.0, (s - 19.0) / 3.0)
+    return 1.3 - 2.9 * t ** 1.2
+
+
+def _back_base(s):
+    """The trailing edge's line before the dags are cut: -3.2 at the root, tapering."""
+    return -3.2 + 1.6 * (max(0.0, s) / 22.0) ** 1.1
+
+
+def _lining(s):
+    """The lining strip's inner edge: about 1 lu inside the front edge, narrowing into the point."""
+    return _front(s) - 1.05 * max(0.45, min(1.0, (22.0 - s) / 4.0))
 
 
 def _cloth(g, x0, w0, x1, w1, z0, z1, y=0.0, n=6):
     """A flat cloth panel facing the camera: centred on x0 and w0 wide at z0, on x1 and w1 wide at z1 (z1 < z0),
-    its sides gently bowed."""
+    its sides gently bowed (Gunpowder's sash is built from it)."""
     verts, faces = [], []
     for i in range(n):
         t = i / (n - 1)
@@ -187,72 +240,91 @@ def _thick(g, d=0.5):
     return g
 
 
-def _scallops(g, x0, w0, x1, w1, z0, z1, n, side, r, y):
-    """A row of n small round scallops along one edge (side -1 the back, +1 the front) of a panel built by `_cloth`
-    with the same arguments: the lining turned out along the cloth's cut edge."""
+def _back(s):
+    """The trailing edge's x: the base line, cut into three dags (rounded tongues) from 8 lu down."""
+    base = _back_base(s)
+    if 8.0 <= s <= 20.0:
+        # three dags, 4 lu each, pointing back and down: going down the cloth the edge swings out to a rounded tip,
+        # then cuts straight back in to the next notch
+        u = (s - 8.0) / 4.0
+        f = u - math.floor(u)
+        if f < 0.72:
+            out = math.sin(0.5 * math.pi * f / 0.72) ** 1.4
+        else:
+            out = math.cos(0.5 * math.pi * (f - 0.72) / 0.28) ** 0.6
+        base = base + 1.7 - 2.3 * out             # a notch cuts 1.7 lu in, a dag's tip stands 0.6 lu out
+    if s > 21.0:
+        base = max(base, _front(s) - 0.1)
+    return base
+
+
+def _strip(g, s_top, s0, s1, k, xa, xb, y):
+    """A flat strip facing the camera between the edges xa(s) and xb(s), from s0 to s1 lu down the cloth, in the
+    space of the segment that hangs from s_top: z = -(s - s_top)."""
+    n = max(2, int(round((s1 - s0) / _STEP)) + 1)
+    m = g.bm
+    prev = None
     for i in range(n):
-        t = (i + 0.5) / n
-        cx, w, z = x0 + (x1 - x0) * t, w0 + (w1 - w0) * t, z0 + (z1 - z0) * t
-        bow = 0.12 * w * math.sin(math.pi * t)
-        g.blob(_p(cx + side * (w / 2 + bow), z, y), (r, 0.35 * r, r * 1.15), p=2.0)
+        s = s0 + (s1 - s0) * i / (n - 1)
+        a, b_ = xa(s), xb(s)
+        if b_ < a + 0.05:
+            b_ = a + 0.05
+        z = Z0 + (s_top - s) * k
+        row = (m.verts.new((a * k, y, z)), m.verts.new((b_ * k, y, z)))
+        if prev:
+            m.faces.new([prev[0], prev[1], row[1], row[0]])
+        prev = row
+    return g
+
+
+def _mantling_seg(rig, k, si):
+    """Segment si of the mantling: the cloth from its top (less the overlap cap) to its bottom (plus the run-under)."""
+    tops = [0.0, TASSEL_LEN[0], TASSEL_LEN[0] + TASSEL_LEN[1]]
+    s_top = tops[si]
+    s_end = s_top + TASSEL_LEN[si]
+    s0 = s_top - (SEAMLESS["mantling"] if si else 0.2)
+    s1 = min(22.0, s_end + (_OVER if si < 2 else 0.0))
+    g = Geo()
+    _thick(_strip(g, s_top, s0, s1, k, _back, _lining, 0.0), 0.5 * k)
+    rig.part("root", g, MANTLE, outline=0)
+    g = Geo()                                     # the cream lining, turned back along the front edge
+    _thick(_strip(g, s_top, s0, s1, k, _lining, _front, -0.15 * k), 0.5 * k)
+    rig.part("root", g, LINING, outline=0)
+    g = Geo()                                     # the shaded fold down the middle of the cloth
+    if s0 < 19.0:
+        def mid(s):
+            return (_lining(s) + _back_base(s)) / 2
+        _strip(g, s_top, s0, min(s1, 19.0), k, lambda s: mid(s) - 0.35, lambda s: mid(s) + 0.35, -0.6 * k)
+        rig.part("root", g, MANTLE_DK, outline=0, highlight=False)
+    if si == 2:                                   # the small gold tassel at the point
+        x = _front(22.0) * k
+        g = Geo()
+        g.blob(_p(x - 0.2 * k, -(22.0 - s_top + 0.6) * k, -0.9), (0.6 * k, 0.45 * k, 0.9 * k), p=2.0)
+        rig.part("root", g, GOLD, finish="metal", outline=0)
 
 
 def mantling0(rig, k):
-    """The top: the cloth gathered at the back of the helm, a roll of oxblood folds 4 lu wide, 3 lu."""
-    L = TASSEL_LEN[0] * k
-    g = Geo()
-    _thick(_cloth(g, 0.0, 3.4 * k, -0.2 * k, 4.4 * k, 0.2 * k, -L - 0.6 * k))
-    rig.part("root", g, MANTLE, outline=0)
-    g = Geo()
-    g.blob(_p(0.0, -0.2 * k, -0.9), (2.1 * k, 0.7 * k, 1.0 * k), p=2.3)
-    rig.part("root", g, MANTLE_DK, outline=0.4)
+    """The top: the cloth gathered at the back of the helm, 6.4 lu wide, 6 lu."""
+    _mantling_seg(rig, k, 0)
 
 
 def mantling1(rig, k):
-    """The middle: the cloth widening as it falls, a shaded fold down it, its cream lining turned out in scallops
-    along both cut edges, 6 lu."""
-    L = TASSEL_LEN[1] * k
-    pan = (-0.2 * k, 4.4 * k, -0.4 * k, 6.2 * k, 0.4 * k, -L - 0.6 * k)
-    g = Geo()
-    _scallops(g, *pan, 4, -1, 0.95 * k, 0.35)
-    _scallops(g, *pan, 3, 1, 0.8 * k, 0.35)
-    rig.part("root", g, LINING, outline=0)
-    g = Geo()
-    _thick(_cloth(g, *pan))
-    rig.part("root", g, MANTLE, outline=0)
-    g = Geo()
-    _leaf(g, 0.5 * k, -L * 0.5, -86.0, L * 0.85, 0.75 * k, y=-0.8, depth=0.12 * k)
-    rig.part("root", g, MANTLE_DK, outline=0, highlight=False)
+    """The middle: the cloth tapering as it falls, the lining strip down its front, its first two dags, 8 lu."""
+    _mantling_seg(rig, k, 1)
 
 
 def mantling2(rig, k):
-    """The end: the cloth narrowing to a point that curls back, cream scallops down both cut edges, a small gold
-    tassel at the tip, 7 lu."""
-    L = TASSEL_LEN[2] * k
-    pan = (-0.4 * k, 6.2 * k, -1.6 * k, 1.4 * k, 0.4 * k, -L * 0.86)
-    g = Geo()
-    _scallops(g, *pan, 4, -1, 0.9 * k, 0.35)
-    _scallops(g, *pan, 3, 1, 0.75 * k, 0.35)
-    rig.part("root", g, LINING, outline=0)
-    g = Geo()
-    _thick(_cloth(g, *pan))
-    g.blob(_p(-2.2 * k, -L * 0.9, -0.25), (1.0 * k, 0.4 * k, 0.9 * k), p=2.0)     # the tip, curling back
-    rig.part("root", g, MANTLE, outline=0)
-    g = Geo()
-    _leaf(g, -0.6 * k, -L * 0.36, -96.0, L * 0.55, 0.7 * k, y=-0.8, depth=0.12 * k)
-    rig.part("root", g, MANTLE_DK, outline=0, highlight=False)
-    g = Geo()
-    g.blob(_p(-2.6 * k, -L - 0.4 * k, -1.0), (0.6 * k, 0.45 * k, 0.85 * k), p=2.0)
-    rig.part("root", g, GOLD, finish="metal", outline=0.4)
+    """The end: the cloth narrowing to a point with its last dag and a small gold tassel, 8 lu."""
+    _mantling_seg(rig, k, 2)
 
 
 # -- the kit -------------------------------------------------------------------------------------------------------
 # piece -> (tier, builder or segment builders, native long side at k = 1 (lu), size classes (k), outer outline)
 PIECES = {
     "favour": (4, favour, 8.0, (1.0, 1.6), "thin"),
-    "favour_long": (4, favour_long, 12.0, (1.0, 1.5), "thin"),
+    "favour_long": (4, favour_long, 12.5, (1.0, 1.5), "thin"),
     "crest": (7, crest, 14.0, (1.0, 1.4, 2.0), "thin"),
-    "mantling": (10, (mantling0, mantling1, mantling2), 16.0, (1.0, 1.5, 2.1), "thin"),
+    "mantling": (10, (mantling0, mantling1, mantling2), 22.0, (1.0, 1.4, 2.0), "thin"),
 }
 # piece -> the colour of the bits it sheds as it pops on (silk, white paint chips, oxblood cloth)
 BITS = {"favour": SILK, "favour_long": SILK, "crest": CARVE, "mantling": MANTLE}

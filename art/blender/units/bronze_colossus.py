@@ -478,8 +478,8 @@ def _mark_spots(rig):
     biggest feature) an olive wreath on the bronze breastplate, the palm tucked into the back of his shoulder strap
     and leaning out behind him (behind the body it vanished under the pauldron and the team crest), the ribbons tied
     to the sword's hilt."""
-    rig.mark_spot_at("token", "torso", 4.0, 120.0, 18.0, 4, "wreath", team=True)
-    rig.mark_spot("crest", "torso", (16.0, -60.0, 155.0), 28.0, 7, "palm", turn=40, surface=False)
+    rig.mark_spot_at("token", "torso", 4.0, 120.0, 12.0, 4, "wreath", team=True)
+    rig.mark_spot("crest", "torso", (16.0, -60.0, 155.0), 30.5, 7, "palm", turn=40, surface=False)
     rig.mark_spot("motion", "sword", (2.0, -8.0, 90.0), 28.0, 10, "ribbons")
 
 

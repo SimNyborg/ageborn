@@ -222,11 +222,11 @@ def _mark_spots(rig):
     """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Bronze vocabulary): an olive wreath
     hung over the back blade of his labrys (his grip and the cape cover the chest in every clip, and the blade is
     the one light, steady surface he carries), the palm standing between his horns from the poll (a beast wears the
-    crest on the brow; green on his dark hide, clear of the pale horns), the ribbons tied round the near horn, as on
-    a festival bull."""
-    rig.mark_spot_at("token", "axe", -15.0, 66.0, 9.0, 4, "wreath")
-    rig.mark_spot("crest", "head", (0.0, 0.0, 63.0), 24.0, 7, "palm", layer="behind", turn=10)
-    rig.mark_spot("motion", "head", (5.0, -13.0, 62.0), 18.0, 10, "ribbons")
+    crest on the brow; green on his dark hide, clear of the pale horns), the ribbons tied behind the near ear, as on
+    a festival bull, hanging down the back of the neck clear of the face in every clip."""
+    rig.mark_spot_at("token", "axe", -15.0, 66.0, 7.5, 4, "wreath")
+    rig.mark_spot("crest", "head", (0.0, 0.0, 63.0), 25.5, 7, "palm", layer="behind", turn=10)
+    rig.mark_spot("motion", "head", (-12.0, -4.0, 63.0), 18.0, 10, "ribbons", turn=-35)
 
 
 def _damage_spots(rig):

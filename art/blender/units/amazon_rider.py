@@ -316,7 +316,7 @@ def _mark_spots(rig):
     an olive garland on the horse's team blanket, the palm on the horse's brow behind its forelock (the rider's
     helmet carries the team crest), the ribbons tied to the horse's collar."""
     rig.mark_spot_at("token", "horse", -10.0, 46.0, 12.0, 4, "wreath_long", team=True)
-    rig.mark_spot("crest", "hhead", (34.0, 0.0, 78.0), 16.0, 7, "palm", layer="behind", turn=20)
+    rig.mark_spot("crest", "hhead", (34.0, 0.0, 78.0), 20.0, 7, "palm", layer="behind", turn=20)
     rig.mark_spot("motion", "neck", (24.0, -9.0, 56.0), 18.0, 10, "ribbons")
 
 

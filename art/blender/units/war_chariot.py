@@ -485,7 +485,7 @@ def _mark_spots(rig):
     behind the driver's back (his helmet carries the team crest, the horse a team plume), the ribbons tied to the
     horse's collar."""
     rig.mark_spot_at("token", "horse", 8.0, 43.0, 12.0, 4, "wreath_long")
-    rig.mark_spot("crest", "torso", (-12.0, 0.0, 38.0), 18.0, 7, "palm", layer="behind", turn=40)
+    rig.mark_spot("crest", "torso", (-12.0, 0.0, 38.0), 26.5, 7, "palm", layer="behind", turn=40)
     rig.mark_spot("motion", "neck", (40.0, -9.0, 56.0), 18.0, 10, "ribbons")
 
 

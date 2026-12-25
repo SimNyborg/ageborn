@@ -259,7 +259,7 @@ def _mark_spots(rig):
     the sleeve of his bow arm, the bear paw on the crown of his hat and the mantling from its back brim."""
     rig.mark_spot_at("token", "arm_r", -3.0, 36.0, 8.5, 4, "favour", team=True)
     rig.mark_spot("crest", "hat", (5.0, -2.0, 67.0), 16.0, 7, "crest")
-    rig.mark_spot_at("motion", "hat", -9.0, 58.0, 18.0, 10, "mantling", team=True, turn=-25, surface=False)
+    rig.mark_spot_at("motion", "hat", -9.0, 58.0, 22.0, 10, "mantling", team=True, turn=-50, surface=False)
 
 
 def _damage_spots(rig):

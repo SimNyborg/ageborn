@@ -29,6 +29,8 @@ interface AgeRow {
   /** The smallest crest and moving piece (lu) that read at 1x. */
   crestMin: number;
   motionMin: number;
+  /** The shortest a moving piece's chain may be at its smallest size class (lu, the sum of its segments' lengths). */
+  chainMin: number;
 }
 
 const AGES: AgeRow[] = [
@@ -40,6 +42,7 @@ const AGES: AgeRow[] = [
     second: [['aulos_piper', 4, 'sprig'], ['scorpion', 7, 'palm_bronze']],
     crestMin: 14,
     motionMin: 16,
+    chainMin: 16,
   },
   {
     age: 'medieval',
@@ -48,6 +51,8 @@ const AGES: AgeRow[] = [
     second: [],
     crestMin: 16,
     motionMin: 18,
+    // the mantling is one long, narrow cloth (review FIX: a short wide lobe read as a pine cone)
+    chainMin: 20,
   },
   {
     age: 'gunpowder',
@@ -66,12 +71,14 @@ const AGES: AgeRow[] = [
     ],
     crestMin: 14,
     motionMin: 18,
+    chainMin: 16,
   },
   {
     age: 'industrial',
-    pieces: ['cog', 'goggles', 'lanyard', 'medal', 'scarf'],
-    tiers: { 4: ['medal'], 7: ['goggles', 'cog'], 10: ['scarf', 'lanyard'] },
-    // goggles or spectacles already: the cog; a machine: the cog as its finial; a streaming scarf already: the lanyard
+    pieces: ['cog', 'goggles', 'medal', 'scarf'],
+    tiers: { 4: ['medal'], 7: ['goggles', 'cog'], 10: ['scarf'] },
+    // goggles or spectacles already: the cog; a machine: the cog as its finial (a troop with its own neckerchief wears
+    // the ace's scarf round its hat instead of at the collar: same piece, another spot)
     second: [
       ['harpoon_gunner', 7, 'cog'],
       ['sapper', 7, 'cog'],
@@ -84,18 +91,19 @@ const AGES: AgeRow[] = [
       ['armoured_train', 7, 'cog'],
       ['steam_golem', 7, 'cog'],
       ['steam_tractor', 7, 'cog'],
-      ['carbineer', 10, 'lanyard'],
-      ['sapper', 10, 'lanyard'],
-      ['dispatch_rider', 10, 'lanyard'],
     ],
     crestMin: 14,
     motionMin: 18,
+    chainMin: 16,
   },
 ];
 
 // read at test time (never bundled into the game)
 const files = import.meta.glob<unknown>('/public/art/marks/*.json', { eager: true, import: 'default' });
-type KitJson = { frames: Record<string, unknown>; meta: { ageborn: { pieces: Record<string, { piece: string }> } } };
+type KitJson = {
+  frames: Record<string, unknown>;
+  meta: { ageborn: { pieces: Record<string, { piece: string; tier: number; lu: number; seg?: number; len?: number }> } };
+};
 const slugOf = (id: string): string => damageSlug(MANIFEST[`unit.${id}`]?.source ?? '');
 
 /** The share of a spot's idle and walk frames it shows in (visibility >= 70: the runtime draws it at least 78% opaque). */
@@ -164,6 +172,32 @@ for (const row of AGES) {
         expect(Math.max(...e.spots.filter((s) => s.tier === 10).map((s) => s.size)), slug).toBeGreaterThanOrEqual(row.motionMin);
         // a token big enough for its shape to read at DPR 2
         expect(e.spots.find((s) => s.tier === 4)?.size ?? 0, slug).toBeGreaterThanOrEqual(7.5);
+      }
+    });
+
+    it('keeps every token inside the Lv 4 rule: 7.5 to 14 lu, and well under its crest', () => {
+      // the rule (review, phase 2 round 1): 7.5-10 lu on a troop, 12-14 on a beast or machine, its drawn area at most
+      // half its crest's (measured on the DPR 2 sheets; here the sizes' bound: under 0.72 of the crest's long side)
+      for (const [slug, e] of Object.entries(bundle?.units ?? {})) {
+        const tok = e.spots.find((s) => s.tier === 4)?.size ?? 0;
+        const crest = e.spots.find((s) => s.tier === 7)?.size ?? 1;
+        expect(tok, slug).toBeLessThanOrEqual(14);
+        expect(tok / crest, slug).toBeLessThan(0.72);
+      }
+    });
+
+    it(`hangs every moving piece on a chain of at least ${row.chainMin} lu`, () => {
+      const pieces = Object.values(kitJson?.meta.ageborn.pieces ?? {}).filter((p) => p.tier === 10);
+      const byPiece = new Map<string, Map<number, number>>();
+      for (const p of pieces) {
+        const m = byPiece.get(p.piece) ?? new Map<number, number>();
+        m.set(p.lu, (m.get(p.lu) ?? 0) + (p.len ?? 0));
+        byPiece.set(p.piece, m);
+      }
+      expect(byPiece.size).toBeGreaterThan(0);
+      for (const [piece, m] of byPiece) {
+        const smallest = Math.min(...m.keys());
+        expect(m.get(smallest) ?? 0, piece).toBeGreaterThanOrEqual(row.chainMin);
       }
     });
 

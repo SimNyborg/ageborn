@@ -416,9 +416,9 @@ def _circus_parts(rig):
 
 def _mark_spots(rig):
     """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Industrial vocabulary): the medal as a
-    plate on the side band above the cog roundel; the cog as a finial on the gun turret; the scarf on the roof
+    plate on the plain iron above the team band (on the team colour it sank in the high-contrast preset); the cog as a finial on the gun turret; the scarf on the roof
     gunner in the cupola, streaming back."""
-    rig.mark_spot_at("token", "hull", -20.0, 60.0, 14.0, 4, "medal", team=True)
+    rig.mark_spot_at("token", "hull", -30.0, 75.0, 13.0, 4, "medal")
     rig.mark_spot("crest", "turret", (-4.0, -2.0, 81.0), 20.0, 7, "cog")
     rig.mark_spot_at("motion", "g0", -53.0, 108.0, 22.0, 10, "scarf", turn=-50, surface=False)
 

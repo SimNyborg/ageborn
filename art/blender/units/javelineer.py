@@ -228,8 +228,8 @@ def _mark_spots(rig):
     the team tunic high on his chest, above the javelin hand (his headband's laurel is a sprig, the wreath a ring),
     the palm tucked into the headband at the back of his head above the ties, the ribbons on the javelin case (the
     headband's ties already trail from his head)."""
-    rig.mark_spot_at("token", "torso", 6.0, 32.0, 8.0, 4, "wreath", team=True)
-    rig.mark_spot("crest", "head", (-10.0, -3.0, 60.0), 14.0, 7, "palm", turn=35)
+    rig.mark_spot_at("token", "torso", 6.0, 32.0, 7.5, 4, "wreath", team=True)
+    rig.mark_spot("crest", "head", (-10.0, -3.0, 60.0), 19.5, 7, "palm", turn=35)
     rig.mark_spot("motion", "case", (-14.0, -6.0, 40.0), 16.0, 10, "ribbons")
 
 

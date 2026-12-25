@@ -448,10 +448,11 @@ SPOT_TABARD, SPOT_BANNER, SPOT_HELM = (2.0, 112.0), (-22.0, 180.0), (-2.5, 155.0
 def _mark_spots(rig):
     """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Medieval vocabulary): a favour tied
     round the paladin's pauldron at the shoulder, the bear paw on the war bear's chanfron (the paladin's great helm
-    already carries a gold crown crest and a team plume) and the mantling from it down the bear's poll."""
+    already carries a gold crown crest and a team plume) and the mantling rooted behind it,
+    streaming back along the bear's neck, clear of its face."""
     rig.mark_spot_at("token", "torso", -6.0, 135.0, 12.0, 4, "favour")
     rig.mark_spot("crest", "bhead", (62.0, -4.0, 108.0), 22.0, 7, "crest")
-    rig.mark_spot("motion", "bhead", (58.0, 1.0, 107.0), 22.0, 10, "mantling", turn=-20)
+    rig.mark_spot("motion", "bhead", (53.0, 1.0, 106.0), 26.0, 10, "mantling", turn=-55)
 
 
 def _damage_spots(rig):

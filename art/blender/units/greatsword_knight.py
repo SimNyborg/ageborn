@@ -208,9 +208,9 @@ def _mark_spots(rig):
     """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Medieval vocabulary): a favour round
     his upper arm, the bear paw on the crown of his helm in front of the team plume and the mantling from the helm's
     back."""
-    rig.mark_spot_at("token", "arm_r", -3.0, 36.0, 8.5, 4, "favour")
+    rig.mark_spot_at("token", "arm_r", -3.0, 36.0, 8.0, 4, "favour")
     rig.mark_spot("crest", "helm", (5.0, -2.0, 70.0), 16.0, 7, "crest")
-    rig.mark_spot_at("motion", "helm", -8.0, 64.0, 18.0, 10, "mantling", turn=-25, surface=False)
+    rig.mark_spot_at("motion", "helm", -8.0, 64.0, 22.0, 10, "mantling", turn=-50, surface=False)
 
 
 def _damage_spots(rig):

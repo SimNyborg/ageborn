@@ -199,7 +199,7 @@ def _mark_spots(rig):
     the sleeve of his whip arm, the bear paw on his flat cap and the mantling from the cap's back over the ear flap."""
     rig.mark_spot_at("token", "arm_r", -3.0, 36.0, 8.5, 4, "favour", team=True)
     rig.mark_spot("crest", "cap", (1.0, -2.0, 64.0), 16.0, 7, "crest")
-    rig.mark_spot_at("motion", "cap", -10.0, 58.0, 18.0, 10, "mantling", team=True, turn=-25, surface=False)
+    rig.mark_spot_at("motion", "cap", -10.0, 58.0, 22.0, 10, "mantling", team=True, turn=-50, surface=False)
 
 
 def _damage_spots(rig):

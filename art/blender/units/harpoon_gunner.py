@@ -255,7 +255,7 @@ def _mark_spots(rig):
     the near shoulder, where the rope coil and the harpoon gun leave the jacket open; he already wears big brass
     goggles, so his crest is the age's cog on the watch cap; the ace's scarf knotted at the near side of the collar,
     so its ends stream back over his shoulder."""
-    rig.mark_spot_at("token", "arm_r", -6.0, 39.0, 9.0, 4, "medal", team=True)
+    rig.mark_spot_at("token", "arm_r", -6.0, 39.0, 8.0, 4, "medal", team=True)
     rig.mark_spot("crest", "head", (0.0, -2.0, 70.0), 14.0, 7, "cog")
     rig.mark_spot_at("motion", "arm_r", -3.0, 38.0, 18.0, 10, "scarf", team=True, turn=-50, surface=False)
 

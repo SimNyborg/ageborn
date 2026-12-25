@@ -212,8 +212,8 @@ def _mark_spots(rig):
     tied round the front post's foot on the near side, the bear paw on top of the front post above the crossbar and
     the mantling from it."""
     rig.mark_spot_at("token", "hull", 6.0, 45.0, 12.0, 4, "favour_long")
-    rig.mark_spot("crest", "hull", (24.0, -3.0, 78.0), 16.0, 7, "crest")
-    rig.mark_spot("motion", "hull", (20.0, 1.0, 77.0), 18.0, 10, "mantling", turn=-20)
+    rig.mark_spot("crest", "hull", (24.0, -3.0, 78.0), 21.5, 7, "crest")
+    rig.mark_spot("motion", "hull", (20.0, 1.0, 77.0), 22.0, 10, "mantling", turn=-50)
 
 
 def _damage_spots(rig):

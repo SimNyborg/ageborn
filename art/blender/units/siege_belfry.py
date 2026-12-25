@@ -240,8 +240,8 @@ def _mark_spots(rig):
     the tower's side above the hides, the bear paw on the front corner of the parapet and the mantling from it over
     the top of the drawbridge."""
     rig.mark_spot("token", "hull", (-10.0, -22.0, 80.0), 12.0, 4, "favour_long")
-    rig.mark_spot("crest", "hull", (20.0, -3.0, 122.0), 18.0, 7, "crest")
-    rig.mark_spot("motion", "hull", (16.0, 1.0, 121.0), 18.0, 10, "mantling", turn=-20)
+    rig.mark_spot("crest", "hull", (20.0, -3.0, 122.0), 21.5, 7, "crest")
+    rig.mark_spot("motion", "hull", (16.0, 1.0, 121.0), 22.0, 10, "mantling", turn=-50)
 
 
 def _damage_spots(rig):

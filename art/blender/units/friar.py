@@ -257,7 +257,7 @@ def _mark_spots(rig):
     and the mantling from the back of his ring of hair."""
     rig.mark_spot_at("token", "arm_r", -3.0, 36.0, 8.5, 4, "favour", team=True)
     rig.mark_spot("crest", "head", (1.0, -2.0, 61.0), 16.0, 7, "crest")
-    rig.mark_spot_at("motion", "head", -11.0, 54.0, 18.0, 10, "mantling", turn=-25, surface=False)
+    rig.mark_spot_at("motion", "head", -11.0, 54.0, 22.0, 10, "mantling", turn=-50, surface=False)
 
 
 def _damage_spots(rig):

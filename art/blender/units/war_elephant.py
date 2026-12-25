@@ -304,7 +304,7 @@ def _mark_spots(rig):
     """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Bronze vocabulary): (beast) an olive
     garland on the team blanket over the flank, the palm standing as a finial on the tower's roof (the mahout sits
     on the brow), the ribbons tied to the tower's front corner."""
-    rig.mark_spot_at("token", "trunk", -6.0, 56.0, 13.0, 4, "wreath_long")
+    rig.mark_spot_at("token", "trunk", -6.0, 56.0, 12.0, 4, "wreath_long")
     rig.mark_spot("crest", "tower", (-6.0, 0.0, 88.0), 20.0, 7, "palm", turn=10)
     rig.mark_spot("motion", "tower", (10.0, -10.0, 86.0), 18.0, 10, "ribbons")
 

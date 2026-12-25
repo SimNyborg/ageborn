@@ -234,8 +234,8 @@ def _mark_spots(rig):
     already puts a laurel round the helmet; victors hung wreaths on shields they dedicated), the victor's palm
     standing behind his back (his helmet carries the big team crest, so the palm rises past the shoulder, never from
     the helmet), the ribbons tied to its root."""
-    rig.mark_spot_at("token", "hand_r", -5.0, 26.0, 8.0, 4, "wreath", team=True)
-    rig.mark_spot("crest", "torso", (-12.0, 0.0, 40.0), 18.0, 7, "palm", layer="behind", turn=40)
+    rig.mark_spot_at("token", "hand_r", -5.0, 26.0, 7.5, 4, "wreath", team=True)
+    rig.mark_spot("crest", "torso", (-12.0, 0.0, 40.0), 21.0, 7, "palm", layer="behind", turn=40)
     rig.mark_spot("motion", "torso", (-11.0, -5.0, 38.0), 16.0, 10, "ribbons")
 
 

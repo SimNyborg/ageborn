@@ -367,10 +367,10 @@ def _mark_spots(rig):
     """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Medieval vocabulary): a favour on the
     knight's upper arm (a knight rode into the lists with his lady's favour), the bear paw on the destrier's
     chanfron (his own helm carries the big team plume, so his mount wears the crest, as jousting horses did) and the
-    mantling from it down the horse's poll."""
-    rig.mark_spot_at("token", "karm_r", -3.0, 84.0, 9.0, 4, "favour")
+    mantling rooted behind the paw and streaming back along the crest of the horse's neck, clear of its head."""
+    rig.mark_spot_at("token", "karm_r", -3.0, 84.0, 8.5, 4, "favour")
     rig.mark_spot("crest", "hhead", (44.0, -3.0, 74.0), 16.0, 7, "crest")
-    rig.mark_spot("motion", "hhead", (40.0, 1.0, 73.0), 18.0, 10, "mantling", turn=-20)
+    rig.mark_spot("motion", "hhead", (37.0, 1.0, 73.0), 24.0, 10, "mantling", turn=-55)
 
 
 def _damage_spots(rig):

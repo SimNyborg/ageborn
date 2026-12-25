@@ -190,7 +190,7 @@ def _mark_spots(rig):
     the sleeve of his sword arm, the bear paw on the crown of his too-big pot helmet and the mantling from its back."""
     rig.mark_spot_at("token", "arm_r", -3.0, 36.0, 8.5, 4, "favour", team=True)
     rig.mark_spot("crest", "helm", (1.0, -2.0, 71.0), 16.0, 7, "crest")
-    rig.mark_spot_at("motion", "helm", -10.0, 64.0, 18.0, 10, "mantling", turn=-25, surface=False)
+    rig.mark_spot_at("motion", "helm", -10.0, 64.0, 22.0, 10, "mantling", turn=-50, surface=False)
 
 
 def _damage_spots(rig):

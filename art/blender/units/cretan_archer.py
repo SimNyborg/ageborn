@@ -246,10 +246,10 @@ def build(rig):
 
 def _mark_spots(rig):
     """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Bronze vocabulary): an olive wreath on
-    the back of his shoulder (the bow and the arrow hand cross his chest in the idle and the walk), the palm in his
+    the near upper arm, on its light skin (the bow and the arrow hand cross his chest in the idle and the walk), the palm in his
     hair at the back of the head, the ribbons from its root."""
-    rig.mark_spot_at("token", "torso", -9.0, 36.0, 8.0, 4, "wreath")
-    rig.mark_spot("crest", "head", (-10.0, -3.0, 63.0), 14.0, 7, "palm", turn=35)
+    rig.mark_spot_at("token", "arm_r", 0.0, 36.0, 7.5, 4, "wreath")
+    rig.mark_spot("crest", "head", (-10.0, -3.0, 63.0), 16.0, 7, "palm", turn=35)
     rig.mark_spot("motion", "head", (-10.0, -5.0, 60.0), 16.0, 10, "ribbons")
 
 

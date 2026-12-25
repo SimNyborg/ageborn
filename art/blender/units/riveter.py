@@ -173,7 +173,7 @@ def _mark_spots(rig):
     service medal pinned at the near breast by the shoulder, where his arms and his tool never cover it; the goggles
     pushed up on the flat cap, over the brim; the ace's scarf knotted at the near side of the collar, so its ends
     stream back over his shoulder and clear of the wrench on the far shoulder."""
-    rig.mark_spot_at("token", "arm_r", -3.0, 33.0, 9.0, 4, "medal")
+    rig.mark_spot_at("token", "arm_r", -3.0, 33.0, 7.5, 4, "medal")
     rig.mark_spot("crest", "hat", (2.0, -2.0, 64.0), 14.0, 7, "goggles")
     rig.mark_spot_at("motion", "arm_r", -3.0, 38.0, 18.0, 10, "scarf", turn=-50, surface=False)
 

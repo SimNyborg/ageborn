@@ -312,7 +312,7 @@ def _mark_spots(rig):
     brim behind his ear."""
     rig.mark_spot_at("token", "arm_r", -3.0, 36.0, 8.5, 4, "favour")
     rig.mark_spot("crest", "helm", (8.0, -2.0, 69.0), 16.0, 7, "crest")
-    rig.mark_spot_at("motion", "helm", -10.0, 62.0, 18.0, 10, "mantling", turn=-25, surface=False)
+    rig.mark_spot_at("motion", "helm", -10.0, 62.0, 22.0, 10, "mantling", turn=-50, surface=False)
 
 
 def _damage_spots(rig, shield_xz):

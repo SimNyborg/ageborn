@@ -187,7 +187,7 @@ def _mark_spots(rig):
     pinned at the near shoulder, a little low, where the bowling arm leaves it in sight in most frames; the goggles
     on the flat cap; the ace's scarf knotted at the near side of the collar, so its ends stream back over his
     shoulder."""
-    rig.mark_spot_at("token", "arm_r", -6.0, 30.0, 9.0, 4, "medal")
+    rig.mark_spot_at("token", "arm_r", -6.0, 30.0, 8.5, 4, "medal")
     rig.mark_spot("crest", "hat", (3.0, -2.0, 64.0), 14.0, 7, "goggles")
     rig.mark_spot_at("motion", "arm_r", -3.0, 38.0, 18.0, 10, "scarf", team=True, turn=-50, surface=False)
 

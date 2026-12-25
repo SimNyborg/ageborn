@@ -467,6 +467,71 @@ the age's levy (`volunteer`, on the Riveter's sheet) unmarked while the Riveter 
 All 20 troops at L1, L4, L7 and L10, both teams, idle, for each of the three colour presets, at 1x (`-1x-`) and at
 DPR 2 (`-dpr2-`) density; `-a` is ten infantry, `-b` the support troops and the machines.
 
+## FIX round (review 4: Medieval FIX, Bronze and Industrial S2s, the Lv 4 rule)
+
+Merged origin/main-ipy06f f2ba3e4e first (clean). Every item below is behind the same switch.
+
+### Medieval 1: the mantling is one long cloth, not a banded oval
+- `kit_medieval.py` rebuilds the mantling as one narrow cloth, 22 lu long at its class (segments 6, 8 and 8 lu) and
+  about 6.5 lu wide at the root. The front edge is plain and tapers into the point; the trailing edge has three dags
+  between 8 and 20 lu; the cream lining is one turned-back strip along the trailing edge; a gold tassel hangs at the
+  point. The 20 troops' spots go from 18 lu at turn -25 to 22 lu at turn -50, so it hangs back from the helm, not
+  down the cheek.
+- The bands were the spring joints: each lower segment's top edge drew its outline across the cloth. `render_kit.py`
+  now renders a seamless segment twice (with and without its outline) and takes the bare render for the rows just
+  under its anchor, fading in over 0.8 lu (`SEAMLESS`, `SEAM_BELOW_LU`, `SEAM_FADE_LU`). The outline stays everywhere
+  else, so the cloth keeps its ink line at the sides and the point.
+
+### Medieval 2: beasts and machines
+The mantling now roots behind the paw and leans back along the neck or beam: Destrier Knight (horse's neck, 24 lu,
+turn -55), Ursa Paladin (26 lu, -55), Lindworm (26 lu, -60, back on the neck, clear of the eye), Battering Ram (on the
+beam behind the ram's head, turn -80), Mangonel and Belfry (22 lu, -50). Their docstrings say so.
+
+### Medieval 3 and 4: the favour on steel, and favour_long
+- Every favour part sits on a dark rim at least 1 lu wider all round (`BORDER` darkened to #203B2C, `RIM = 1.0`,
+  drawn behind all the cream at `RIM_Y`), so the knot and tails keep their outline on light steel.
+- favour_long is a narrow upright loop round the beam, knotted under it, with both tails streaming back and parting.
+  A first try with tails splayed evenly both ways read as an awareness ribbon (a borrowed symbol, an AI-tells risk),
+  and a band wound twice read as a block; the streaming tails read as a knotted kerchief in the battle at 844x390.
+
+### Bronze S2: the Minotaur's ribbons
+The ribbons are tied behind the near ear (`head`, (-12, -4, 63), 18 lu, turn -35) and hang down the back of the neck,
+clear of the face in idle, walk and attack (seen 0.81 of idle and walk frames).
+
+### Industrial S2: the lanyard is gone; these three wear the scarf on the hat
+I tried the reviewer's fix: a plaited tan cord round the neck with a brass whistle. On the Carbineer the cord is still
+drawn over the carbine arm, because a mark cannot go between a troop's arm and its torso (a "front" mark draws over
+the whole frame, a "behind" mark under the whole body, where the cord is hidden). So the lanyard is dropped. The
+Carbineer, the Sapper and the Dispatch Rider, who already wear their own neckerchief, tie the L10 scarf round the back
+of their hat instead, streaming back above their own scarf and clear of the weapon (all seen 1.00). The kit, the
+tier table and the test now have no lanyard.
+
+### The Lv 4 rule, measured on every age
+- A new token ink line: a token's outline is darker than the units' line (`TOKEN_INK_FACTOR` 0.22, `TOKEN_INK_MAX_V`
+  0.11), because the shared line, a mid grey on cream, failed the 40-level edge rule on mid-tone cloth.
+- A measuring tool (outside the repo) shoots all 20 troops at L1, L4 and L7 at DPR 2 density, both teams, all three
+  presets, finds each token as the L4-minus-L1 difference and each crest as L7-minus-L4, and checks the token's area
+  against its crest's (at most 0.5) and its outer edge against the surface around it (at least 40 levels).
+- Result after the fixes: 600 tokens on 100 troops, 594 pass. Token sizes on 34 troops went down toward 7.5 lu
+  (troops) or 12 lu (beasts and machines), or their crest went up (by at most 25%) so the token stays under half the
+  crest; the Cretan Archer's wreath moved to his upper arm and the Armoured Train's medal off the team band (both
+  sank in the high-contrast preset). Six readings fail and are not real: the Lindworm on team b (0.76; its crest is
+  half hidden behind the other team's Lindworm on the sheet; team a measures 0.48) and the Cave Pup (a summon with no
+  marks, whose idle drifts between shots).
+- `levelMarksAges.test.ts` now keeps every token at 7.5-14 lu and under 0.72 of its crest's size, and every moving
+  piece's chain at least 16 lu long (20 lu for the mantling).
+
+### Optional S3s done
+- Goggles: pushed up off the crown, so the rims stand above the cap's outline.
+- Hackle: two loose barbs of unequal length split off each feather's tip, and the feather lengths vary, so the top
+  edge is frayed, not a scallop shell.
+
+### Checks
+levelMarks, levelMarksAges and levelMarksRelease: 81 of 81 (with the eight new tests). Full vitest: 10,756 passed,
+3 skipped. Typecheck, eslint and `npm run build` are clean. Contact sheets regenerated for all five ages (the token
+ink line changed every kit). Battle at 844x390 DPR 2 with Medieval troops at L1/L4/L7/L10: the mantling hangs back
+from the helm as cloth, the favours keep their rim, and favour_long reads on the Ram and the Lindworm.
+
 ## Not done
 
 - The real level-up sound (AUDIO's next batch; a tagged stand-in plays meanwhile).
@@ -477,8 +542,7 @@ DPR 2 (`-dpr2-`) density; `-a` is ten infantry, `-b` the support troops and the 
 ## Questions
 
 1. (Answered in round 1: levies wear no marks.)
-2. Is the L4 token's size (7-13 lu) right, given it is lost at 1x? A larger token would read in battle but would
-   compete with the crest.
+2. (Answered in review 4: no bigger; contrast instead. Applied in the FIX round.)
 3. (Answered in round 2: AUDIO makes the sound; the switch waits for it.)
 
 ## Summary
@@ -486,9 +550,12 @@ DPR 2 (`-dpr2-`) density; `-a` is ten infantry, `-b` the support troops and the 
 - Phases done: phase 1 (the pipeline, the Stone kit on all 20 troops, the runtime, the over-head lift, the moment's
   look beats, the Before paying line, Home's island, the contact sheet, the measurements, rounds 1 to 3: PASS), and
   the Bronze, Medieval, Gunpowder and Industrial rounds of the marks GO (each age's kit, its marks on all 20 of its
-  troops, the tests, the contact sheets).
+  troops, the tests, the contact sheets), and the FIX round for review 4 (the Medieval mantling, its placement on
+  beasts and machines, the favour's rim and favour_long, the Minotaur's ribbons, the scarf in place of the lanyard,
+  the Lv 4 rule measured and met on all five ages, goggles and hackle).
 - Last pushed commit: see below.
 - Behind the switch: everything visible (`LEVEL_MARKS_LIVE = false`; `?dev=1&marks=1` turns it on).
-- What remains: the real level-up sound (AUDIO), phase 2's tricks, and the owner's look.
+- What remains: the real level-up sound (AUDIO), phase 2's tricks, the owner's look, and the next ages (Modern
+  onward), one per round.
 
 Last pushed commit: 15981858 (the Industrial round), plus this line.

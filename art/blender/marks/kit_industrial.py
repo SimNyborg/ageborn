@@ -9,16 +9,16 @@ age's marks page. The age honours its fighters the way the works and the flying 
       spectacles and for a machine (design 2.5's finial), the age's cream cog in a brass rim standing on a short stem
   L10 an ace's silk scarf: a long bottle-green silk scarf with cream spots, knotted at the collar and streaming back,
       a cream band near its end and a cream fringe (green, so it never sinks into the age's cream shirts and team
-      colours), in three segments that a spring swings at runtime; the second form, for a troop
-      that already wears a streaming scarf (the Carbineer, the Sapper, the Dispatch Rider), a foreman's whistle on a
-      plaited dark lanyard
+      colours), in three segments that a spring swings at runtime; a troop that already wears its own neckerchief
+      (the Carbineer, the Sapper, the Dispatch Rider) ties it round the back of its hat instead, streaming back
+      above its own and clear of its weapon
 
 Every piece is authored in lu around its anchor at (0, 0, Z0) in character space (x forward, z up, -y toward the
 camera), at size class `k` (1.0 is its smallest class), exactly as the earlier ages' kits, whose helpers it shares.
 
-Colours keep the A11 rule: the green silk is darker than any team tone, the cream cog and the leather are neutral, the ribbon's green and the
-lanyard darker than any team tone; brass and bronze are the accent (the medal, the lens rims, the cog's rim, the
-whistle), each a small part of the piece.
+Colours keep the A11 rule: the green silk is darker than any team tone, the cream cog and the leather are neutral, the ribbon's green
+darker than any team tone; brass and bronze are the accent (the medal, the lens rims, the cog's rim), each a small
+part of the piece.
 """
 import math
 
@@ -40,11 +40,10 @@ SILK = "#2E5B47"        # the ace's bottle-green silk
 SILK_DK = "#1F4234"     # its shaded fold
 STRIPE = "#EFE6D2"      # the cream spots and the cream band near its end
 FRINGE = "#E4D9BF"      # the cream fringe
-CORD = "#2E3646"        # the lanyard's plaited dark cord
 
 MATERIAL_KINDS = {BRONZE: "bronze", BRONZE_DK: "bronze", COG: "ceramic", RIBBON_G: "cloth", RIBBON_C: "cloth",
                   BRASS: "gold", BRASS_DK: "gold", GLASS: "glass", GLINT: "glass", LEATHER: "leather",
-                  SILK: "cloth", SILK_DK: "cloth", STRIPE: "cloth", FRINGE: "cloth", CORD: "cloth"}
+                  SILK: "cloth", SILK_DK: "cloth", STRIPE: "cloth", FRINGE: "cloth"}
 
 
 def _cog(g, cx, cz, r, y, teeth=8, hub=0.34):
@@ -83,16 +82,17 @@ def medal(rig, k):
 
 # -- L7: brass-rimmed goggles on the cap -----------------------------------------------------------------------------
 def goggles(rig, k):
-    """Brass-rimmed goggles pushed up onto the cap, about 12 lu across at k = 1: two big round smoky lenses side by
+    """Brass-rimmed goggles pushed up onto the cap, about 12 lu across at k = 1 and standing up off the crown, so the
+    rims break the cap's outline by 3 px or more at 1x: two big round smoky lenses side by
     side, each in a thick brass rim with a white glint, a short brass bridge between them, and the leather strap
     curving away behind them."""
     g = Geo()                                       # the strap, an arc behind the lenses
-    pts = [_p(6.2 * k * math.cos(math.radians(a)), 1.4 * k + 2.4 * k * math.sin(math.radians(a)), 0.6 * k)
+    pts = [_p(6.2 * k * math.cos(math.radians(a)), 2.4 * k + 2.4 * k * math.sin(math.radians(a)), 0.6 * k)
            for a in range(190, 351, 20)]
     tube(g, pts, [0.75 * k] * len(pts), segs=8)
     rig.part("root", g, LEATHER, outline=0)
     for s in (-1, 1):
-        cx, cz = s * 2.9 * k, 2.6 * k
+        cx, cz = s * 2.9 * k, 4.2 * k                # pushed well up, so the rims break the cap's outline
         g = Geo()
         g.blob(_p(cx, cz, 0.0), (2.6 * k, 0.9 * k, 2.6 * k), p=2.0)
         rig.part("root", g, BRASS, finish="metal", outline=0)
@@ -103,7 +103,7 @@ def goggles(rig, k):
         g.blob(_p(cx - 0.6 * k, cz + 0.65 * k, -1.05 * k), (0.55 * k, 0.2 * k, 0.4 * k), p=2.0, rot=(0.0, 30.0, 0.0))
         rig.part("root", g, GLINT, outline=0, highlight=False)
     g = Geo()                                       # the bridge
-    g.blob(_p(0.0, 2.8 * k, -0.2 * k), (0.8 * k, 0.5 * k, 0.45 * k), p=3.0)
+    g.blob(_p(0.0, 4.4 * k, -0.2 * k), (0.8 * k, 0.5 * k, 0.45 * k), p=3.0)
     rig.part("root", g, BRASS_DK, finish="metal", outline=0)
 
 
@@ -177,45 +177,6 @@ def scarf2(rig, k):
     rig.part("root", g, FRINGE, outline=0)
 
 
-def lanyard0(rig, k):
-    """The second form's top: the plaited cord's loop round the neck seen as a knot, 3 lu."""
-    L = TASSEL_LEN[0] * k
-    g = Geo()
-    for s in (-1, 1):
-        g.capsule(_p(s * 0.5 * k, 0.0, -0.2 * k), _p(s * 0.25 * k, -L - 0.4 * k, -0.2 * k), 0.5 * k, segs=8, rings=2)
-    g.blob(_p(0.0, 0.0, -0.5 * k), (1.0 * k, 0.5 * k, 0.8 * k), p=2.3)
-    rig.part("root", g, CORD, outline=0.4)
-
-
-def lanyard1(rig, k):
-    """The middle: the cord hanging, its plait marked by cream beads, 6 lu."""
-    L = TASSEL_LEN[1] * k
-    g = Geo()
-    tube(g, [_p(0.25 * k * math.sin(t * 3.0), 0.3 * k - (L + 0.7 * k) * t, -0.2 * k) for t in (0.0, 0.33, 0.66, 1.0)],
-         [0.5 * k] * 4, segs=8)
-    rig.part("root", g, CORD, outline=0)
-    g = Geo()
-    for t in (0.25, 0.5, 0.75):
-        g.sphere(_p(0.25 * k * math.sin(t * 3.0), 0.3 * k - (L + 0.7 * k) * t, -0.6 * k), 0.32 * k, cuts=2)
-    rig.part("root", g, RIBBON_C, outline=0, highlight=False)
-
-
-def lanyard2(rig, k):
-    """The end: a brass foreman's whistle on the cord's end, 7 lu."""
-    L = TASSEL_LEN[2] * k
-    g = Geo()
-    g.capsule(_p(0.0, 0.3 * k, -0.2 * k), _p(0.0, -L * 0.3, -0.2 * k), 0.5 * k, segs=8, rings=2)
-    g.blob(_p(0.0, -L * 0.33, -0.3 * k), (0.8 * k, 0.5 * k, 0.6 * k), p=2.2)
-    rig.part("root", g, CORD, outline=0)
-    g = Geo()                                       # the whistle: a barrel and a round chamber, hanging mouth up
-    g.capsule(_p(0.0, -L * 0.38, -0.4 * k), _p(0.0, -L * 0.75, -0.4 * k), 0.8 * k, segs=10, rings=2)
-    g.blob(_p(0.3 * k, -L * 0.82, -0.4 * k), (1.55 * k, 0.9 * k, 1.45 * k), p=2.0)
-    rig.part("root", g, BRASS, finish="metal", outline=0)
-    g = Geo()
-    g.blob(_p(0.6 * k, -L * 0.8, -1.25 * k), (0.55 * k, 0.25 * k, 0.5 * k), p=2.0)
-    rig.part("root", g, BRASS_DK, finish="metal", outline=0)
-
-
 # -- the kit -------------------------------------------------------------------------------------------------------
 # piece -> (tier, builder or segment builders, native long side at k = 1 (lu), size classes (k), outer outline)
 PIECES = {
@@ -223,7 +184,6 @@ PIECES = {
     "goggles": (7, goggles, 13.0, (1.0, 1.4, 2.0), "thin"),
     "cog": (7, cog, 11.0, (1.0, 1.4, 2.0), "thin"),
     "scarf": (10, (scarf0, scarf1, scarf2), 16.0, (1.0, 1.5, 2.1), "thin"),
-    "lanyard": (10, (lanyard0, lanyard1, lanyard2), 16.0, (1.0, 1.5, 2.1), "thin"),
 }
 # piece -> the colour of the bits it sheds as it pops on
-BITS = {"medal": BRONZE, "goggles": BRASS, "cog": COG, "scarf": SILK, "lanyard": CORD}
+BITS = {"medal": BRONZE, "goggles": BRASS, "cog": COG, "scarf": SILK}

@@ -469,7 +469,7 @@ def _mark_spots(rig):
     at the admiral's collar behind his telescope arm, the white hackle pinned to the gondola's back corner beside
     him (the envelope hides the top of his bicorne) and the crimson sash knotted to the gondola, hanging over its
     side."""
-    rig.mark_spot_at("token", "torso", -9.0, 45.0, 10.0, 4, "gorget", team=True)
+    rig.mark_spot_at("token", "torso", -9.0, 45.0, 9.0, 4, "gorget", team=True)
     rig.mark_spot("crest", "gondola", (-15.0, -2.0, 38.0), 16.0, 7, "hackle")
     rig.mark_spot_at("motion", "gondola", 10.0, 30.0, 20.0, 10, "sash", turn=-20, surface=False)
 

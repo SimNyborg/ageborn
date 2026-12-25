@@ -120,8 +120,8 @@ def hackle(rig, k):
     bunch has volume and its feathers part. Short, splayed and white, so it never reads as the tall team plumes of the
     age."""
     lean = 22.0
-    back = [(-40, 8.0, 2.3), (-20, 9.8, 2.4), (0, 10.6, 2.4), (20, 9.6, 2.3), (40, 7.6, 2.1)]
-    front = [(-30, 9.0, 2.2), (-10, 10.4, 2.3), (10, 10.2, 2.3), (30, 8.4, 2.1)]
+    back = [(-40, 8.4, 2.3), (-20, 9.2, 2.4), (0, 10.9, 2.4), (20, 9.0, 2.3), (40, 7.9, 2.1)]   # unequal: ragged
+    front = [(-30, 9.4, 2.2), (-10, 10.0, 2.3), (10, 10.7, 2.3), (30, 8.0, 2.1)]
     for col, fan, y in ((HACKLE_DK, back, 0.5), (HACKLE, front, -0.4)):
         g = Geo()
         for (a, ln, w) in fan:
@@ -134,6 +134,14 @@ def hackle(rig, k):
             tx, tz = ca * ln * 0.86 * k, 1.0 * k + sa * ln * 0.86 * k
             _leaf(g, tx + math.cos(math.radians(cur)) * 0.9 * k, tz + math.sin(math.radians(cur)) * 0.9 * k, cur,
                   2.6 * k, w * 0.9 * k, y=y * k, depth=0.4 * k)
+            # ragged vane tips: two loose barbs of unequal length split off each feather's end, so the bunch's top
+            # edge is frayed feather, never the even scalloped rim of a shell
+            for da, bl, bw in ((-34.0, 1.9, 0.42), (26.0, 1.3, 0.36)):
+                ba = ang + da
+                bx = ca * ln * (0.8 + 0.04 * (a % 20 == 0)) * k
+                bz = 1.0 * k + sa * ln * (0.8 + 0.04 * (a % 20 == 0)) * k
+                _leaf(g, bx + math.cos(math.radians(ba)) * bl * 0.5 * k, bz + math.sin(math.radians(ba)) * bl * 0.5 * k,
+                      ba, bl * k, w * bw * k, y=y * k, depth=0.3 * k)
         rig.part("root", g, col, outline=0)
     _cockade(rig, k)
 

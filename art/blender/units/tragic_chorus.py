@@ -164,7 +164,7 @@ def _mark_spots(rig):
     """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Bronze vocabulary): an olive wreath on
     the team robe, the palm behind his tall wig, the ribbons from its root."""
     rig.mark_spot_at("token", "torso", -3.0, 27.0, 7.5, 4, "wreath", team=True)
-    rig.mark_spot("crest", "head", (-11.0, 0.0, 66.0), 15.0, 7, "palm", layer="behind", turn=35)
+    rig.mark_spot("crest", "head", (-11.0, 0.0, 66.0), 20.0, 7, "palm", layer="behind", turn=35)
     rig.mark_spot("motion", "head", (-11.0, -5.0, 60.0), 16.0, 10, "ribbons")
 
 

@@ -188,8 +188,8 @@ def _mark_spots(rig):
     round the back of his helmet bowl, behind the temple (the sarissa and the pelte cover his chiton in every clip),
     the palm standing behind his back (the helmet carries the team crest), the ribbons from its root (the sarissa's
     pennon already flies at the front)."""
-    rig.mark_spot_at("token", "helm", -3.0, 63.0, 8.0, 4, "wreath")
-    rig.mark_spot("crest", "torso", (-12.0, 0.0, 40.0), 18.0, 7, "palm", layer="behind", turn=40)
+    rig.mark_spot_at("token", "helm", -3.0, 63.0, 7.5, 4, "wreath")
+    rig.mark_spot("crest", "torso", (-12.0, 0.0, 40.0), 21.5, 7, "palm", layer="behind", turn=40)
     rig.mark_spot("motion", "torso", (-11.0, -5.0, 38.0), 16.0, 10, "ribbons")
 
 

@@ -174,7 +174,7 @@ def _mark_spots(rig):
     the team chiton below the shield's edge, the palm behind his back (the helmet carries the team plume), the
     ribbons from its root."""
     rig.mark_spot_at("token", "torso", -6.0, 26.0, 7.5, 4, "wreath")
-    rig.mark_spot("crest", "torso", (-13.0, 0.0, 40.0), 18.0, 7, "palm", layer="behind", turn=40)
+    rig.mark_spot("crest", "torso", (-13.0, 0.0, 40.0), 19.5, 7, "palm", layer="behind", turn=40)
     rig.mark_spot("motion", "torso", (-12.0, -5.0, 38.0), 16.0, 10, "ribbons")
 
 
