@@ -35,6 +35,7 @@ import { emptySideFx, unlockPositions, type SideFx, type UnitFx } from './resear
 import { rulesFor, type AreaKind, type AttackRules, type EconRules, type EscalationRt, type FormatRules, type SimRules, type StatusRules } from './rules';
 import { compileLead, type LeadRt, type LeadRules } from './leadRules';
 import { createSpatial, type SpatialIndex } from './spatial';
+import type { DelayedRt } from './sig3aRules';
 
 /** No target (ids start at 1). */
 export const NO_TARGET = 0;
@@ -277,6 +278,11 @@ export interface SimStateRt extends SimState {
   projectiles: ProjectileRt[];
   casts: CastRt[];
   traps: TrapState[];
+  /**
+   * Signatures drop 3 (A18.17.18, SIM-A3): the pending delayed impacts (Fuse's charges, Dive's landings) in pid order.
+   * Absent until the first one is made (only on content with a fuse or a dive), hashed only while one is pending.
+   */
+  delayed?: DelayedRt[];
 }
 
 /** One impact collected during a tick and applied in step 13 (A2.7 Impact resolution). */
@@ -346,6 +352,8 @@ export interface Impact {
    * first-hit or charge bonus the larger that applies to the target is used, never both (`damage.ts`).
    */
   strikeBp?: number;
+  /** Signatures drop 3 (A18.17.18, SIM-A3): a delayed impact's arrival (a Fuse blast, a dive landing); `delayedImpact.ts` resolves it. */
+  delayed?: DelayedRt;
 }
 
 /** A queued displacement, applied after all damage in step 13 (A2.7 Knockback and pulls). */

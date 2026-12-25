@@ -16,6 +16,7 @@ import { ranksOpen, researchProgressBp } from './research';
 import { baseHpBp, loadoutOf, other, slotFort, slotPower, xpBp, type Ctx, type SideRt } from './state';
 import { isCharging } from './signatures';
 import { FORM_KINDS } from './sigRules';
+import { sig3aView } from './systems/delayedImpact';
 import { fortCounts, fortPadReason, fortPadSafe, padContext, safeInputs } from './systems/forts';
 import { powerCost, powerRateBp } from './systems/powers';
 import { shellView } from './systems/testudo';
@@ -210,6 +211,8 @@ export function observe(ctx: Ctx, side: Side): Observation {
       ...(u.testudo !== undefined ? shellView(u) : {}),
       // Tunnel (A18.17.17): digging in, underground or surfacing, public like its trail on the lane.
       ...(u.tunnel !== undefined && u.tunnel.phase !== 'up' ? { burrowed: true } : {}),
+      // Signatures drop 3 (A18.17.18): a carried Fuse charge and a diver's locked point.
+      ...(s.delayed !== undefined || u.diveAt !== undefined ? sig3aView(ctx, u, side) : {}),
     })),
     // Traps are always visible to both sides (A16.14.3).
     traps: s.traps.map(
