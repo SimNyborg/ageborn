@@ -73,4 +73,20 @@ smoke runs.
 **Proof:** the 36 matches rerun on this push: identical to `origin/main-ipy06f` again. Typecheck and lint clean;
 `vitest run src/save src/meta src/content`: 84 files, 1,573 passed, 1 skipped; `src/ui/screens` and `tools` green.
 
+## Push 3 (sim on seven ages, art family, smoke)
+
+- `src/sim/test/merge15.test.ts`: seven ages with the Future last; the Vanguard of every age (the Future's Android
+  Pair) as today; every Future row compiles to the same sim numbers; a Full War and a Future window with an ex-Cosmic
+  deck run to an end, deterministically.
+- `src/visuals/artAge.ts`: `artAgeOf(card)` and `artAgesFor(ages, cards)`, read from the visual tables (puppets, fort
+  and levy lists are keyed by art family). Live: every card's art age is its content age (tested); merged: exactly the
+  ex-Cosmic cards keep Cosmic art, and every merged Future card has a manifest entry. The game's per-match art loading
+  holds unit and fort sheets by visual id and turrets by source, so a merged battle needs no change in the provider.
+- Smoke (not a gate; tuning waits for drop 2's release run): `sim-cli balance --merge15 --mode smoke`, six ex-Cosmic
+  cards in `w1.future`, 20 matches each: 0 crashes in 120. Two signals worth a look in tuning: the **Mothership
+  −35 points [−50, −20]** (in today's Cosmic window +7.5 [−18, +33]) and the **Star Mortar −25 [−47, −3]** (today
+  −7.5; drop 3 reworks it anyway). The Future Legendaries it now meets are scaled for the Future, so the Mothership's
+  ×0.74 may be too much for a Legendary; it is a candidate for `MERGE15_TUNING`. Others within noise.
+  `sim-cli match --merge15` on short, full and w1.future: the Future's own rows give today's hashes, as they should.
+
 **Last commit:** see `git log origin/merge15`.
