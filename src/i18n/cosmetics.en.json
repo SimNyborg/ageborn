@@ -249,10 +249,10 @@
     },
     "baseFlag": {
       "ember": {
-        "name": "Ember"
+        "name": "Campfire"
       },
       "dawn": {
-        "name": "Dawn"
+        "name": "Sun over Hills"
       },
       "oak": {
         "name": "Oak Leaf"
@@ -282,16 +282,16 @@
         "name": "Cogwheel"
       },
       "lightning": {
-        "name": "Lightning"
+        "name": "Thundercloud"
       },
       "comet": {
         "name": "Comet"
       },
       "wyvern": {
-        "name": "Wyvern"
+        "name": "Green Dragon"
       },
       "phoenix": {
-        "name": "Phoenix"
+        "name": "Kiln Bird"
       }
     },
     "decoration": {
@@ -382,7 +382,7 @@
         "name": "Blossom Spring"
       },
       "starry_night": {
-        "name": "Starry Night"
+        "name": "Clear Night"
       },
       "lantern_festival": {
         "name": "Lantern Festival"
@@ -783,16 +783,16 @@
         "name": "City Blocks"
       },
       "bg_skyline": {
-        "name": "Neon Skyline"
+        "name": "Dusk Towers"
       },
       "bg_nebula": {
-        "name": "Nebula"
+        "name": "Star Nursery"
       },
       "bg_sunset_dunes": {
         "name": "Sunset Dunes"
       },
       "bg_aurora": {
-        "name": "Aurora"
+        "name": "Polar Night"
       },
       "bg_volcano": {
         "name": "Volcano"
@@ -801,16 +801,16 @@
         "name": "Battle Flags"
       },
       "bg_storm": {
-        "name": "Storm"
+        "name": "Cloudburst"
       },
       "bg_starfield": {
-        "name": "Starfield"
+        "name": "Planet Rise"
       },
       "bg_golden_sky": {
         "name": "Golden Sky"
       },
       "bg_time_vortex": {
-        "name": "Time Vortex"
+        "name": "Hourglass Spiral"
       }
     }
   }

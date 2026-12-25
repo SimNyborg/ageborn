@@ -189,7 +189,7 @@ describe('Customize: collections (A18.9.4)', () => {
     expect(m.q('[data-testid="item-baseSkin.crystal_spire"]')!.getAttribute('class')).toContain('is-on');
     expect(m.q('[data-testid="base-default"]')!.getAttribute('aria-pressed')).toBe('false');
     expect(m.q('[data-testid="base-mock-keep"]')!.getAttribute('data-skin')).toBe('baseSkin.crystal_spire');
-    expect(text(m.q('[data-testid="stage-info-base"]')!)).toContain('Crystal Spire');
+    expect(text(m.q('[data-testid="stage-info-base"]')!)).toContain('Cut-Glass Tower');
     // a cosmetic skin of the same age takes its place (meta clears the troop skin)
     m.click('[data-testid="item-baseSkin.midnight_neon"] button');
     expect(calls('equipCosmetic')).toContainEqual({ slot: 'baseSkin', age: 'future', key: 'baseSkin.midnight_neon' });
