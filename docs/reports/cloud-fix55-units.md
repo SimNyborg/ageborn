@@ -88,6 +88,11 @@ the same commit as the eight new sheets, run `pack_portrait_previews.py` (and `-
 folder. If you change a head, re-render the eight with `render_portraits.py <slugs>` instead (the rig lint runs with
 it; all eight pass today).
 
+Card-only lines in other unit modules (outside the eight; MOTION-LIB should know they exist): `still_pose` at the end
+of `friar.py`, `pelt_rager.py`, `highlander.py`, `beast_caller.py`, `thracian_raider.py` and `torch_runner.py`
+(with `PORTRAIT_HEAD` in `friar.py`), and `PORTRAIT_YAW_DEG` in `sapper.py` and `boulder_hurler.py`. Only
+`render_portraits.py` reads them; battle sheets never do. Keep them when editing those files.
+
 For the fight review (owner item V8): at 844x390 the Plasma Lancer's plume and the Needle Gunner's ear cup are the
 quietest of the eight; if the four Pulse Troopers still read as one there, a taller plume is the first change, budget
 allowing.
