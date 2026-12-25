@@ -4797,6 +4797,26 @@ PLAN-3 section 6.1 items 1-3; DESIGN B15.5 lists the contracts. Choices where th
   overrunner. The sim skips only raiders, so an overrunner at the head of an age's Common Infantry is caught as a
   content error; widening the sim's skip is the lead's call if a roster ever needs it.
 
+## Signatures drop 3 (CONTENT-3): the Modern overlay, C3a (2026-12-25)
+
+- **The Tankette's Momentum keeps `idleResetMs` 2,000**, not the design's 0: the schema's `pos` refuses 0 and the field
+  is unused by a charger that only charges after a clear run; every drop-1 and drop-2 charger carries 2,000.
+- **No Modern plan swap.** Every General's Modern plan keeps the cards drop 3 reshapes (Kettle's Commando and Tankette,
+  Moss's Sandbag Carrier, Boomsworth's Dive Bomber, Rook's Sticky Bomber); each is still a collectable card, so the
+  drop's `meta` stays empty. A test holds it.
+- **The Conscript follows the Trench Raider's 49 → 48** (17 → 16): a camp's levy is built from the age's Infantry
+  Common at compile time (A16.14.3), so the shovel's change reaches it; `plainLevy` strips the cleave and every other
+  field of both Modern levies stays as drop 2 plays it. The Rifle Levy keeps its slow.
+- **A Flying variant has no chip key of its own** (D3-LEAD ruling 14.1, CONTENT-3 3, replacing round 0's
+  `kw.flying.carpet.name`): Flying keeps its chip and rule, its variant only feeds the count. One helper,
+  `kwChipKeys(signature)` in `raw/signatures/keys.ts`, picks the keys: `kw.<family>.<variant>.name`/`.rule` for a
+  variant outside Flying, the family's keys otherwise. `signatureStringKeys` and the screens both call it.
+- **The shared rules lose their numbers** (`kw.warCry.rule`, `kw.daze.rule`): each card states its own timer, and the
+  drop-1 test that read a range from `kw.warCry.rule` now reads each crier's own line (drops 1 and 2), the one hunk of
+  `signatures.drop1.test.ts` drop 3 changes.
+- **The schema's variant rule matches G3a's integrity rule**: a family outside Flying repeats only when the first card
+  and every later card each carry a variant and the variants differ.
+
 ## MEM follow-up: what CI's WebKit number is made of, and three screens the game kept alive (WP5 render, WP7 UI, WP6 audio, WP12 tests; 2026-12-25)
 
 CI's WebKit (Playwright's WPE build, software GL) reports 2.8-4.2 GB of resident memory for the page's content process
