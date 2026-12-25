@@ -52,7 +52,7 @@ const EMPTY_LOADOUT: Loadout = { units: [null, null, null, null, null, null, nul
  * Item 15's merge preview writes saves the live schema still reads: the merged content has no Cosmic, so a new
  * preset has no Cosmic loadout, and the schema (eight ages until the switch-on) would refuse the save. Every preset
  * missing one is written with an empty Cosmic loadout, which the merged meta never reads. The preview's own save only
- * (`ageborn.m15/`); the real migration is save step v19 (`src/save/merge15/v19.ts`), registered at the switch-on.
+ * (`ageborn.m15/`); the real migration is the save step in `src/save/merge15/step.ts`, registered at the switch-on.
  */
 export function merge15SaveShim(store: SaveStore): SaveStore {
   const fill = (doc: SaveDoc): SaveDoc => {

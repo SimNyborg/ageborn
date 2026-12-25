@@ -1,5 +1,5 @@
 /**
- * The planned save v19 (queue item 15, design 5.9): the Future and Cosmic merge. Not registered: the live chain ends
+ * The planned save step (queue item 15, design 5.9): the Future and Cosmic merge. Not registered: the live chain ends
  * at v17 and v18 is the leaderboard client's. Tested on a frozen fixture, a v17 save with a tuned Cosmic loadout in
  * every preset, Cosmic equips, Cosmic War Path stars and an unopened Cosmic Age Capsule.
  */
@@ -7,9 +7,9 @@ import { describe, expect, it } from 'vitest';
 import { contentFor } from '@/content/drops';
 import { SAVE_VERSION } from '../migrations';
 import { validateSaveDoc } from '../schema';
-import { MERGE15_SAVE_VERSION, MERGED_FUTURE_TROOP_ORDER, v19 } from '../merge15/v19';
+import { MERGE15_SAVE_VERSION, MERGED_FUTURE_TROOP_ORDER, merge15Step } from '../merge15/step';
 import pre from '../merge15/fixtures/pre-merge.v17.json';
-import post from '../merge15/fixtures/post-merge.v19.json';
+import post from '../merge15/fixtures/post-merge.json';
 
 type Rec = Record<string, unknown>;
 type Doc = Rec & {
@@ -23,13 +23,13 @@ type Doc = Rec & {
 
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 const before = (): Doc => clone(pre) as unknown as Doc;
-const up = (d: unknown): Doc => v19.up!(clone(d)) as Doc;
+const up = (d: unknown): Doc => merge15Step.up!(clone(d)) as Doc;
 
-describe('save v19 (planned): the Future and Cosmic merge', () => {
-  it('is not in the live chain: v17 is live, v18 is reserved, the step is v19', () => {
+describe('the planned save step: the Future and Cosmic merge', () => {
+  it('is not in the live chain: v17 is live, v18 is reserved, the step comes after', () => {
     expect(SAVE_VERSION).toBe(17);
-    expect(MERGE15_SAVE_VERSION).toBe(19);
-    expect(v19.v).toBe(19);
+    expect(MERGE15_SAVE_VERSION).toBeGreaterThan(SAVE_VERSION + 1);
+    expect(merge15Step.v).toBe(MERGE15_SAVE_VERSION);
     expect(before().v).toBe(17);
     expect(validateSaveDoc(before()).ok).toBe(true);
   });
@@ -41,7 +41,7 @@ describe('save v19 (planned): the Future and Cosmic merge', () => {
 
   it('fills each empty Future slot from the Cosmic loadout, troops by level then table order, and drops the Cosmic', () => {
     const after = up(before());
-    expect(after.v).toBe(19);
+    expect(after.v).toBe(MERGE15_SAVE_VERSION);
     const [a, b] = after.warPlans;
     expect(Object.keys(a!.loadouts)).not.toContain('cosmic');
     // Hover Tank L5, Lens Ranger L3, Mothership L2; Deckhand and Can Opener tie at L1 and the Deckhand comes first.
@@ -131,7 +131,8 @@ describe('save v19 (planned): the Future and Cosmic merge', () => {
     expect(r.ok ? 'ok' : r.issues).toBe('ok');
   });
 
-  it('the frozen v19 fixture is the step’s result', () => {
-    expect(up(before())).toEqual(post);
+  it('the frozen post-merge fixture is the step’s result', () => {
+    // The fixture's own `v` is the planned number at the time it was frozen; the step's number lives in one constant.
+    expect(up(before())).toEqual({ ...post, v: MERGE15_SAVE_VERSION });
   });
 });

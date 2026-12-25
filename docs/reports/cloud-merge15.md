@@ -148,3 +148,11 @@ preview and screens gallery; the English strings; the interface answer to drop 3
    gunner who hitched a lift on the shuttle. OK, or another name?
 2. The merged Future's flavour line is the design's draft: "The future we were promised: dome cities, jetpacks and a
    base on the Moon." Keep it?
+
+## Push 5 (answer to the orchestrator's note)
+
+The orchestrator's note: item 35 also planned an unregistered "v19", and the real numbers are assigned at the
+switch-on. The step's number now lives in one constant, `MERGE15_SAVE_VERSION` (19 for now) in
+`src/save/merge15/step.ts` (renamed from `v19.ts`; the export is `merge15Step`). The tests read the constant, and the
+frozen result fixture is `post-merge.json` (its own `v` is ignored by the test, which compares with
+`MERGE15_SAVE_VERSION`), so renumbering is a one-line change. The pushes above that say "v19" mean this step.
