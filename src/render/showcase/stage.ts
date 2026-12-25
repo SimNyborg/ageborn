@@ -393,8 +393,16 @@ export class ShowcaseStage implements ShowcaseHandle {
     if (patch.level !== undefined && TRIM_RANK[levelTrim(patch.level)] > TRIM_RANK[levelTrim(prev.level)]) {
       // (a view without level marks, and every view while they are off, plays none: the cheer keeps its time)
       let moment = false;
-      for (const a of this.actors.values()) if (this.isHero(a) && (a.view as (UnitView & { levelMoment?: () => boolean }) | null)?.levelMoment?.() === true) moment = true;
+      let cue: { id: string; delayMs: number } | null = null;
+      for (const a of this.actors.values()) {
+        const v = a.view as (UnitView & { levelMoment?: () => boolean; levelMomentSound?: () => { id: string; delayMs: number } | null }) | null;
+        if (!this.isHero(a) || v?.levelMoment?.() !== true) continue;
+        moment = true;
+        cue ??= v.levelMomentSound?.() ?? null;
+      }
       if (moment) this.momentAt = this.clockMs;
+      // the mark's own sound on its pop (once for a whole troop; the upgrade was a tap, so it sounds in an auto loop too)
+      if (cue) this.sound(cue.id, cue.delayMs, 0, undefined, undefined, true);
     }
     if (patch.silhouette !== undefined || patch.level !== undefined) for (const a of this.actors.values()) this.dressHero(a);
   }
@@ -1753,9 +1761,9 @@ export class ShowcaseStage implements ShowcaseHandle {
 
   // ---- sound ----------------------------------------------------------------------------------
 
-  private sound(id: string, delayMs: number, gapMs: number, pitchBp?: number, volumeDb?: number): void {
+  private sound(id: string, delayMs: number, gapMs: number, pitchBp?: number, volumeDb?: number, tapped = false): void {
     if (!this.req.sound) return;
-    if (!this.manual && this.loudLoops <= 0) return;
+    if (!tapped && !this.manual && this.loudLoops <= 0) return;
     const at = this.clockMs + Math.max(0, delayMs);
     const gap = Math.max(gapMs, 40);
     const last = this.lastSound.get(id);

@@ -57,6 +57,7 @@ import { levelMarksEnabled } from '../levelMarks/switch';
 import { markTierOf } from '../levelMarks/types';
 import { braceSquash, MARK_BRACE_MS, TRIM_SWEEP_MS, trimSweep, UnitLevelMarks } from '../levelMarks/unitMarks';
 import { LEVY_KEYS } from '../forts';
+import { MARK_ARRIVE_SOUND, markSoundId } from '../levelMarks/sounds';
 import { AtlasBaseView } from './world/atlasBaseView';
 import { AtlasTurretView } from './world/atlasTurretView';
 import { isWorldSource, WorldAtlas, worldSourceAge, type LoadGate } from './worldAtlas';
@@ -2079,6 +2080,16 @@ class AtlasUnitView implements UnitView {
     this.momentT = 0;
     this.lvl.arm(this.reduceMotion ? 0 : MARK_BRACE_MS);
     return true;
+  }
+
+  /**
+   * P3 (duck-typed): the sound of the moment `levelMoment` just started and when it plays (ms from now): on the pop,
+   * after the brace (at once under Reduce motion). A borrowed stand-in while the real sound is a placeholder
+   * (`levelMarks/sounds.ts`). Null at rest.
+   */
+  levelMomentSound(): { id: string; delayMs: number } | null {
+    if (this.momentT < 0 || !this.lvl) return null;
+    return { id: markSoundId(MARK_ARRIVE_SOUND), delayMs: this.reduceMotion ? 0 : MARK_BRACE_MS };
   }
 
   /** P3: the few bits a mark's material sheds as it pops on (clay flakes, ivory chips, hide), from its spot. */

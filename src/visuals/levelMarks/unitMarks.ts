@@ -135,7 +135,9 @@ export class UnitLevelMarks {
     this.first = false;
     this.tier = t;
     this.top = null;
-    if (t > 0 && this.o.age && !this.store.loaded(this.o.age)) void this.store.request(this.o.age);
+    // a troop below L4 asks too: it can rise onto a mark while shown (the card stage's first L3 -> L4 moment needs the
+    // marks in before the rise; round 2 found a fresh page's first rise played no moment)
+    if (this.o.age && !this.store.loaded(this.o.age)) void this.store.request(this.o.age);
     this.rebuild(rise ? was : null);
   }
 
