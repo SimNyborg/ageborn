@@ -1,0 +1,10 @@
+formations: 1/4000 (0%) 1 s, eta 4611 s   formations: 200/4000 (5%) 10 s, eta 196 s   formations: 400/4000 (10%) 17 s, eta 151 s   formations: 600/4000 (15%) 23 s, eta 131 s   formations: 800/4000 (20%) 30 s, eta 119 s   formations: 1000/4000 (25%) 36 s, eta 108 s   formations: 1200/4000 (30%) 43 s, eta 100 s   formations: 1400/4000 (35%) 49 s, eta 91 s   formations: 1600/4000 (40%) 56 s, eta 84 s   formations: 1800/4000 (45%) 62 s, eta 76 s   formations: 2000/4000 (50%) 68 s, eta 68 s   formations: 2200/4000 (55%) 75 s, eta 61 s   formations: 2400/4000 (60%) 82 s, eta 55 s   formations: 2600/4000 (65%) 88 s, eta 48 s   formations: 2800/4000 (70%) 94 s, eta 40 s   formations: 3000/4000 (75%) 101 s, eta 34 s   formations: 3200/4000 (80%) 107 s, eta 27 s   formations: 3400/4000 (85%) 114 s, eta 20 s   formations: 3600/4000 (90%) 120 s, eta 13 s   formations: 3800/4000 (95%) 126 s, eta 7 s   formations: 4000/4000 (100%) 133 s, eta 0 s   
+  PASS Matches that crashed: 0 of 4000 (target 0)
+  FAIL shieldWall: its value to hide_shield (stone, card row): 0.8 pts [-1.6, 3.2] (target +2 to +8 points)
+  info shieldWall: mean value over its 1 cards: 0.8 points (target reported, not gated)
+  info shieldWall (stone): its value against pebbler (neutral): 5.4 points (on 73.6%, off 68.2%) (target reported, not gated)
+  PASS shieldWall (stone): atlatl_thrower (arcs) breaks it: value 0.0, cut 5.4 (target its value ≤ 0, or ≥ 5 points below the neutral 5.4)
+  PASS shieldWall (stone): boulder_hurler (Shatter) breaks it: value 0.0, cut 5.4 (target its value ≤ 0, or ≥ 5 points below the neutral 5.4)
+  PASS shieldWall (stone): rockfall_shaman (call-in) breaks it: value 0.1, cut 5.3 (target its value ≤ 0, or ≥ 5 points below the neutral 5.4)
+formations: 4 pass, 1 fail, 0 skipped, 2 info
+report: reports/sig1-release/g6.stone.shieldWall/formations.md

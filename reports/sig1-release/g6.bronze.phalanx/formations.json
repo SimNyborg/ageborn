@@ -1,0 +1,144 @@
+{
+  "tool": "formations",
+  "title": "Formations, links on and off (DESIGN A18.17.14 G6), signatures drop 1",
+  "createdAt": "2026-12-25T08:23:13.978Z",
+  "durationMs": 134034,
+  "params": {
+    "mode": "full",
+    "pairsPerCard": 1000,
+    "matchesPerCard": 4000,
+    "formations": [
+      "phalanx"
+    ],
+    "ages": [
+      "bronze"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "breakerSeeds": 5,
+    "forcedGroup": 3,
+    "contentHash": "d20a3fe7",
+    "signatures": 1
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 4000",
+      "verdict": "pass"
+    },
+    {
+      "id": "formation.phalanx.phalangite",
+      "metric": "phalanx: its value to phalangite (bronze, swap-out row vs belly_bowman)",
+      "target": "+2 to +8 points",
+      "value": "-0.4 pts [-2.3, 1.5]",
+      "verdict": "fail"
+    },
+    {
+      "id": "info.formation.phalanx.mean",
+      "metric": "phalanx: mean value over its 1 cards",
+      "target": "reported, not gated",
+      "value": "-0.4 points",
+      "verdict": "info"
+    },
+    {
+      "id": "info.formation.phalanx.bronze.neutral",
+      "metric": "phalanx (bronze): its value against war_chariot (neutral)",
+      "target": "reported, not gated",
+      "value": "2.7 points (on 70.7%, off 68.0%)",
+      "verdict": "info"
+    },
+    {
+      "id": "formation.phalanx.bronze.breaker.amazon_rider",
+      "metric": "phalanx (bronze): amazon_rider (a leaper) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 2.7",
+      "value": "value 4.3, cut -1.6",
+      "verdict": "fail"
+    },
+    {
+      "id": "formation.phalanx.bronze.breaker.hoplite",
+      "metric": "phalanx (bronze): hoplite (a shove) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 2.7",
+      "value": "value 2.6, cut 0.1",
+      "verdict": "fail"
+    },
+    {
+      "id": "formation.phalanx.bronze.breaker.cretan_archer",
+      "metric": "phalanx (bronze): cretan_archer (arcs) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 2.7",
+      "value": "value 0.0, cut 2.7",
+      "verdict": "pass"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "members": [
+      {
+        "kind": "phalanx",
+        "card": "phalangite",
+        "age": "bronze",
+        "row": "swap",
+        "standIn": "belly_bowman",
+        "matches": 4000,
+        "value": {
+          "value": -0.4,
+          "lo": -2.341077740241905,
+          "hi": 1.5410777402419051,
+          "n": 1000
+        },
+        "exercised": true,
+        "forced": null
+      }
+    ],
+    "breakers": [
+      {
+        "kind": "phalanx",
+        "age": "bronze",
+        "opponent": "war_chariot",
+        "what": "neutral",
+        "onBp": 7068,
+        "offBp": 6798.6,
+        "value": 2.6939999999999964,
+        "cut": null
+      },
+      {
+        "kind": "phalanx",
+        "age": "bronze",
+        "opponent": "amazon_rider",
+        "what": "a leaper",
+        "onBp": 3219.4,
+        "offBp": 2793,
+        "value": 4.264000000000001,
+        "cut": -1.5700000000000047
+      },
+      {
+        "kind": "phalanx",
+        "age": "bronze",
+        "opponent": "hoplite",
+        "what": "a shove",
+        "onBp": 2575.6,
+        "offBp": 2311.8,
+        "value": 2.6379999999999972,
+        "cut": 0.05599999999999916
+      },
+      {
+        "kind": "phalanx",
+        "age": "bronze",
+        "opponent": "cretan_archer",
+        "what": "arcs",
+        "onBp": 0,
+        "offBp": 0,
+        "value": 0,
+        "cut": 2.6939999999999964
+      }
+    ],
+    "matches": 4000
+  }
+}

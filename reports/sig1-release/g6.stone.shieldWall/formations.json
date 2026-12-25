@@ -1,0 +1,144 @@
+{
+  "tool": "formations",
+  "title": "Formations, links on and off (DESIGN A18.17.14 G6), signatures drop 1",
+  "createdAt": "2026-12-25T08:03:26.350Z",
+  "durationMs": 133132,
+  "params": {
+    "mode": "full",
+    "pairsPerCard": 1000,
+    "matchesPerCard": 4000,
+    "formations": [
+      "shieldWall"
+    ],
+    "ages": [
+      "stone"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "breakerSeeds": 5,
+    "forcedGroup": 3,
+    "contentHash": "d20a3fe7",
+    "signatures": 1
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 4000",
+      "verdict": "pass"
+    },
+    {
+      "id": "formation.shieldWall.hide_shield",
+      "metric": "shieldWall: its value to hide_shield (stone, card row)",
+      "target": "+2 to +8 points",
+      "value": "0.8 pts [-1.6, 3.2]",
+      "verdict": "fail"
+    },
+    {
+      "id": "info.formation.shieldWall.mean",
+      "metric": "shieldWall: mean value over its 1 cards",
+      "target": "reported, not gated",
+      "value": "0.8 points",
+      "verdict": "info"
+    },
+    {
+      "id": "info.formation.shieldWall.stone.neutral",
+      "metric": "shieldWall (stone): its value against pebbler (neutral)",
+      "target": "reported, not gated",
+      "value": "5.4 points (on 73.6%, off 68.2%)",
+      "verdict": "info"
+    },
+    {
+      "id": "formation.shieldWall.stone.breaker.atlatl_thrower",
+      "metric": "shieldWall (stone): atlatl_thrower (arcs) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 5.4",
+      "value": "value 0.0, cut 5.4",
+      "verdict": "pass"
+    },
+    {
+      "id": "formation.shieldWall.stone.breaker.boulder_hurler",
+      "metric": "shieldWall (stone): boulder_hurler (Shatter) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 5.4",
+      "value": "value 0.0, cut 5.4",
+      "verdict": "pass"
+    },
+    {
+      "id": "formation.shieldWall.stone.breaker.rockfall_shaman",
+      "metric": "shieldWall (stone): rockfall_shaman (call-in) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 5.4",
+      "value": "value 0.1, cut 5.3",
+      "verdict": "pass"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "members": [
+      {
+        "kind": "shieldWall",
+        "card": "hide_shield",
+        "age": "stone",
+        "row": "card",
+        "standIn": null,
+        "matches": 4000,
+        "value": {
+          "value": 0.8,
+          "lo": -1.598139967166312,
+          "hi": 3.1981399671663118,
+          "n": 1000
+        },
+        "exercised": true,
+        "forced": null
+      }
+    ],
+    "breakers": [
+      {
+        "kind": "shieldWall",
+        "age": "stone",
+        "opponent": "pebbler",
+        "what": "neutral",
+        "onBp": 7363.8,
+        "offBp": 6822.8,
+        "value": 5.41,
+        "cut": null
+      },
+      {
+        "kind": "shieldWall",
+        "age": "stone",
+        "opponent": "atlatl_thrower",
+        "what": "arcs",
+        "onBp": 4109.4,
+        "offBp": 4109.4,
+        "value": 0,
+        "cut": 5.41
+      },
+      {
+        "kind": "shieldWall",
+        "age": "stone",
+        "opponent": "boulder_hurler",
+        "what": "Shatter",
+        "onBp": 7928.6,
+        "offBp": 7928.6,
+        "value": 0,
+        "cut": 5.41
+      },
+      {
+        "kind": "shieldWall",
+        "age": "stone",
+        "opponent": "rockfall_shaman",
+        "what": "call-in",
+        "onBp": 7156,
+        "offBp": 7143,
+        "value": 0.13,
+        "cut": 5.28
+      }
+    ],
+    "matches": 4000
+  }
+}

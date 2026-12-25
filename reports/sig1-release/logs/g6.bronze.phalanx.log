@@ -1,0 +1,10 @@
+formations: 1/4000 (0%) 1 s, eta 4807 s   formations: 200/4000 (5%) 10 s, eta 197 s   formations: 400/4000 (10%) 17 s, eta 153 s   formations: 600/4000 (15%) 24 s, eta 135 s   formations: 800/4000 (20%) 30 s, eta 120 s   formations: 1000/4000 (25%) 36 s, eta 108 s   formations: 1200/4000 (30%) 43 s, eta 99 s   formations: 1400/4000 (35%) 49 s, eta 91 s   formations: 1600/4000 (40%) 56 s, eta 83 s   formations: 1800/4000 (45%) 62 s, eta 76 s   formations: 2000/4000 (50%) 69 s, eta 69 s   formations: 2200/4000 (55%) 75 s, eta 61 s   formations: 2400/4000 (60%) 81 s, eta 54 s   formations: 2600/4000 (65%) 88 s, eta 47 s   formations: 2800/4000 (70%) 94 s, eta 40 s   formations: 3000/4000 (75%) 100 s, eta 33 s   formations: 3200/4000 (80%) 107 s, eta 27 s   formations: 3400/4000 (85%) 114 s, eta 20 s   formations: 3600/4000 (90%) 121 s, eta 13 s   formations: 3800/4000 (95%) 127 s, eta 7 s   formations: 4000/4000 (100%) 134 s, eta 0 s   
+  PASS Matches that crashed: 0 of 4000 (target 0)
+  FAIL phalanx: its value to phalangite (bronze, swap-out row vs belly_bowman): -0.4 pts [-2.3, 1.5] (target +2 to +8 points)
+  info phalanx: mean value over its 1 cards: -0.4 points (target reported, not gated)
+  info phalanx (bronze): its value against war_chariot (neutral): 2.7 points (on 70.7%, off 68.0%) (target reported, not gated)
+  FAIL phalanx (bronze): amazon_rider (a leaper) breaks it: value 4.3, cut -1.6 (target its value ≤ 0, or ≥ 5 points below the neutral 2.7)
+  FAIL phalanx (bronze): hoplite (a shove) breaks it: value 2.6, cut 0.1 (target its value ≤ 0, or ≥ 5 points below the neutral 2.7)
+  PASS phalanx (bronze): cretan_archer (arcs) breaks it: value 0.0, cut 2.7 (target its value ≤ 0, or ≥ 5 points below the neutral 2.7)
+formations: 2 pass, 3 fail, 0 skipped, 2 info
+report: reports/sig1-release/g6.bronze.phalanx/formations.md

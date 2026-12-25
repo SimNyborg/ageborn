@@ -1,0 +1,809 @@
+{
+  "tool": "balance",
+  "title": "Ageborn balance matrix (DESIGN A2.14), signatures drop 1",
+  "createdAt": "2026-12-25T08:29:20.047Z",
+  "durationMs": 44924,
+  "params": {
+    "mode": "full",
+    "deck": 5,
+    "pairsPerCard": 1000,
+    "matchesPerCard": 2000,
+    "mirrorMatchesPerFormat": 400,
+    "cards": [
+      "bonker"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "ciBound": 3,
+    "contentHash": "d20a3fe7",
+    "variant": "links.off",
+    "signatures": 1
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 400",
+      "verdict": "pass"
+    },
+    {
+      "id": "mirror.full.median",
+      "metric": "Full War median length",
+      "target": "15:00 ± 45 s (A18.12)",
+      "value": "12:55",
+      "verdict": "fail"
+    },
+    {
+      "id": "mirror.full.window",
+      "metric": "Full War matches between 12:00 and 17:00",
+      "target": "≥ 80%",
+      "value": "45.0%",
+      "verdict": "fail"
+    },
+    {
+      "id": "mirror.full.finalBell",
+      "metric": "Full War Final Bell rate",
+      "target": "≤ 5% (A18.12)",
+      "value": "4.0%",
+      "verdict": "pass"
+    },
+    {
+      "id": "mirror.full.firstClash",
+      "metric": "Full War first clash (median)",
+      "target": "0:11-0:16 (A17.14)",
+      "value": "0:13",
+      "verdict": "pass"
+    },
+    {
+      "id": "info.full.contactMiddle",
+      "metric": "Full War contact between the turret covers",
+      "target": "reported, not gated",
+      "value": "67.7%",
+      "verdict": "info",
+      "note": "share of seconds with a contact point (A17.14, reported)"
+    },
+    {
+      "id": "mirror.full.stay1",
+      "metric": "Full War stay in position 1 (median)",
+      "target": "1:00-1:15 (A18.3.1)",
+      "value": "1:11",
+      "verdict": "pass"
+    },
+    {
+      "id": "mirror.full.stay2",
+      "metric": "Full War stay in position 2 (median)",
+      "target": "1:30-1:45 (A18.3.1)",
+      "value": "1:52",
+      "verdict": "fail"
+    },
+    {
+      "id": "mirror.full.stay2.min",
+      "metric": "Full War stay in position 2 is not under 75 s",
+      "target": "≥ 1:15 (A18.3.1)",
+      "value": "1:52",
+      "verdict": "pass"
+    },
+    {
+      "id": "mirror.full.stay3",
+      "metric": "Full War stay in position 3 (median)",
+      "target": "1:35-1:50 (A18.3.1)",
+      "value": "2:14",
+      "verdict": "fail"
+    },
+    {
+      "id": "mirror.full.stay3.min",
+      "metric": "Full War stay in position 3 is not under 75 s",
+      "target": "≥ 1:15 (A18.3.1)",
+      "value": "2:14",
+      "verdict": "pass"
+    },
+    {
+      "id": "mirror.full.stay4",
+      "metric": "Full War stay in position 4 (median)",
+      "target": "1:40-1:55 (A18.3.1)",
+      "value": "2:19",
+      "verdict": "fail"
+    },
+    {
+      "id": "mirror.full.stay4.min",
+      "metric": "Full War stay in position 4 is not under 75 s",
+      "target": "≥ 1:15 (A18.3.1)",
+      "value": "2:19",
+      "verdict": "pass"
+    },
+    {
+      "id": "mirror.full.stay5",
+      "metric": "Full War stay in position 5 (median)",
+      "target": "1:45-2:00 (A18.3.1)",
+      "value": "2:18",
+      "verdict": "fail"
+    },
+    {
+      "id": "mirror.full.stay5.min",
+      "metric": "Full War stay in position 5 is not under 75 s",
+      "target": "≥ 1:15 (A18.3.1)",
+      "value": "2:18",
+      "verdict": "pass"
+    },
+    {
+      "id": "mirror.full.stay6",
+      "metric": "Full War stay in position 6 (median)",
+      "target": "1:50-2:05 (A18.3.1)",
+      "value": "2:20",
+      "verdict": "fail"
+    },
+    {
+      "id": "mirror.full.stay6.min",
+      "metric": "Full War stay in position 6 is not under 75 s",
+      "target": "≥ 1:15 (A18.3.1)",
+      "value": "2:20",
+      "verdict": "pass"
+    },
+    {
+      "id": "mirror.full.evolveLead",
+      "metric": "Full War: the winner's lead at the 3rd evolve (median)",
+      "target": "≤ 30 s (A18.12)",
+      "value": "22.0 s",
+      "verdict": "pass"
+    },
+    {
+      "id": "mirror.full.researchShare",
+      "metric": "Full War: research share of gold",
+      "target": "15-25% (A18.12)",
+      "value": "17.5%",
+      "verdict": "pass"
+    },
+    {
+      "id": "info.full.researchItems",
+      "metric": "Full War: research items per side (median)",
+      "target": "reported, not gated",
+      "value": "8.0",
+      "verdict": "info",
+      "note": "reported"
+    },
+    {
+      "id": "mirror.full.firstMover",
+      "metric": "Full War first-mover advantage (side 0 score)",
+      "target": "47-53%",
+      "value": "52.0% [47.1, 56.9]",
+      "verdict": "pass"
+    },
+    {
+      "id": "info.full.turretShare",
+      "metric": "Full War turret share of kills",
+      "target": "reported, not gated",
+      "value": "6.4%",
+      "verdict": "info",
+      "note": "reported only (A16.5)"
+    },
+    {
+      "id": "mirror.full.power.goldShare",
+      "metric": "Full War: power share of gold",
+      "target": "8-16% (A2.9.12)",
+      "value": "14.3%",
+      "verdict": "pass"
+    },
+    {
+      "id": "mirror.full.power.killShare",
+      "metric": "Full War: power share of enemy value killed",
+      "target": "5-12% (A2.9.12)",
+      "value": "17.1%",
+      "verdict": "fail"
+    },
+    {
+      "id": "mirror.full.power.armyShare",
+      "metric": "Full War: enemy army value touched by one cast (army ≥ 750, p50)",
+      "target": "≤ 40% (A2.9.12)",
+      "value": "34.3%",
+      "verdict": "pass"
+    },
+    {
+      "id": "mirror.full.power.largestCast",
+      "metric": "Full War: largest single cast, card value killed (p99)",
+      "target": "≤ 350 (A2.9.12)",
+      "value": "325 (max 450)",
+      "verdict": "pass"
+    },
+    {
+      "id": "mirror.full.power.castsPerStay",
+      "metric": "Full War: casts per side per age stay (median)",
+      "target": "1.5-3.5 (A2.9.12)",
+      "value": "1.0 (mean 2.07)",
+      "verdict": "fail"
+    },
+    {
+      "id": "mirror.full.power.staysWithCast",
+      "metric": "Full War: age stays with a cast",
+      "target": "≥ 70% (A2.9.12)",
+      "value": "75.4%",
+      "verdict": "pass"
+    },
+    {
+      "id": "mirror.full.power.fieldStays",
+      "metric": "Full War: age stays with a Field cast",
+      "target": "≥ 50% (A2.9.12)",
+      "value": "67.5%",
+      "verdict": "pass"
+    },
+    {
+      "id": "mirror.full.power.valuePerGold",
+      "metric": "Full War: value per gold of damaging casts (median)",
+      "target": "1.2-2 (A2.9.12)",
+      "value": "0.97",
+      "verdict": "fail"
+    },
+    {
+      "id": "info.full.power.castsPerMatch",
+      "metric": "Full War: casts per side per match (median)",
+      "target": "reported, not gated",
+      "value": "11.0",
+      "verdict": "info",
+      "note": "reported (A2.9.12: Short 5-11, Standard 9-18, Full 13-26)"
+    },
+    {
+      "id": "info.damagePerGold",
+      "metric": "Damage per gold per card",
+      "target": "reported, not gated",
+      "value": "47 cards, see table",
+      "verdict": "info"
+    }
+  ],
+  "notes": [
+    "Baseline cards (the control, measured by the Balanced mirror): bonker."
+  ],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "mirrors": [
+      {
+        "format": "full",
+        "matches": 400,
+        "medianSec": 775.175,
+        "p10Sec": 305.92,
+        "p90Sec": 1009.225,
+        "withinWindowPct": 45,
+        "stayMedianSec": [
+          71.1,
+          112.2,
+          134.2,
+          138.6,
+          137.5,
+          139.7
+        ],
+        "staySamples": [
+          800,
+          792,
+          712,
+          566,
+          474,
+          418
+        ],
+        "evolveLeadSec": 22,
+        "evolveLeadSamples": 389,
+        "researchSharePct": 17.535636315192633,
+        "researchItems": 8,
+        "finalBellPct": 4,
+        "evolveMedianSec": [
+          71.1,
+          183.3,
+          318.6,
+          461.6,
+          599.1,
+          753.1
+        ],
+        "evolveSamples": [
+          800,
+          792,
+          712,
+          566,
+          474,
+          418
+        ],
+        "firstMover": {
+          "value": 52,
+          "lo": 47.10829149039235,
+          "hi": 56.85365933227047,
+          "n": 400
+        },
+        "turretSharePct": 6.419663066429689,
+        "kills": 65829,
+        "draws": 0,
+        "firstClashSec": 12.9,
+        "firstClashSamples": 400,
+        "contactMiddlePct": 67.65951315196222,
+        "power": {
+          "sides": 800,
+          "casts": 9359,
+          "goldSharePct": 14.347326287843675,
+          "killSharePct": 17.078042196960045,
+          "armyShareP50": 34.285714285714285,
+          "armyShareSamples": 678,
+          "largestCastP99": 325,
+          "largestCastMax": 450,
+          "castsPerStayMedian": 1,
+          "castsPerStayMean": 2.0721877767936228,
+          "stays": 4516,
+          "staysWithCastPct": 75.4428697962799,
+          "staysWithFieldCastPct": 67.53764393268379,
+          "castsPerMatchMedian": 11,
+          "valuePerGoldMedian": 0.975,
+          "valuePerGoldSamples": 8365
+        }
+      }
+    ],
+    "cards": [
+      {
+        "card": "bonker",
+        "age": "stone",
+        "kind": "unit",
+        "rarity": "common",
+        "inBaseline": true,
+        "replaces": null,
+        "matches": 0,
+        "winRatePct": null,
+        "delta": {
+          "value": null,
+          "lo": null,
+          "hi": null,
+          "n": 0
+        },
+        "verdict": "info"
+      }
+    ],
+    "baseKill": [],
+    "powerCoverage": [],
+    "powerBudgets": [],
+    "damagePerGold": [
+      {
+        "card": "spear_hunter",
+        "age": "stone",
+        "damage": 362032.37,
+        "gold": 53300,
+        "perGold": 6.792352157598499
+      },
+      {
+        "card": "tuskback",
+        "age": "stone",
+        "damage": 219126.89,
+        "gold": 67950,
+        "perGold": 3.224825459896983
+      },
+      {
+        "card": "pebbler",
+        "age": "stone",
+        "damage": 346291.15,
+        "gold": 112050,
+        "perGold": 3.090505577867024
+      },
+      {
+        "card": "bonker",
+        "age": "stone",
+        "damage": 426684.51,
+        "gold": 160100,
+        "perGold": 2.66511249219238
+      },
+      {
+        "card": "angry_beehive",
+        "age": "stone",
+        "damage": 221,
+        "gold": 175,
+        "perGold": 1.262857142857143
+      },
+      {
+        "card": "rock_tosser",
+        "age": "stone",
+        "damage": 1638,
+        "gold": 1350,
+        "perGold": 1.2133333333333334
+      },
+      {
+        "card": "drum_shaman",
+        "age": "stone",
+        "damage": 104,
+        "gold": 330,
+        "perGold": 0.3151515151515151
+      },
+      {
+        "card": "phalangite",
+        "age": "bronze",
+        "damage": 664297.2,
+        "gold": 101900,
+        "perGold": 6.5191089303238465
+      },
+      {
+        "card": "war_chariot",
+        "age": "bronze",
+        "damage": 846262.22,
+        "gold": 134100,
+        "perGold": 6.3106802386278895
+      },
+      {
+        "card": "archer_tower",
+        "age": "bronze",
+        "damage": 125429.72,
+        "gold": 21888,
+        "perGold": 5.730524488304094
+      },
+      {
+        "card": "sun_mirror",
+        "age": "bronze",
+        "damage": 18857.4,
+        "gold": 3350,
+        "perGold": 5.629074626865672
+      },
+      {
+        "card": "hoplite",
+        "age": "bronze",
+        "damage": 1166451.91,
+        "gold": 208800,
+        "perGold": 5.586455507662835
+      },
+      {
+        "card": "javelineer",
+        "age": "bronze",
+        "damage": 247685.17,
+        "gold": 84300,
+        "perGold": 2.9381396204033217
+      },
+      {
+        "card": "standard_bearer",
+        "age": "bronze",
+        "damage": 14290.36,
+        "gold": 9790,
+        "perGold": 1.4596894790602657
+      },
+      {
+        "card": "pitch_cauldron",
+        "age": "medieval",
+        "damage": 156779.22,
+        "gold": 18304,
+        "perGold": 8.565298295454545
+      },
+      {
+        "card": "crossbow_nest",
+        "age": "medieval",
+        "damage": 206763.25,
+        "gold": 25656,
+        "perGold": 8.059060258808856
+      },
+      {
+        "card": "pikeman",
+        "age": "medieval",
+        "damage": 841709.83,
+        "gold": 131000,
+        "perGold": 6.4252658778625955
+      },
+      {
+        "card": "footman",
+        "age": "medieval",
+        "damage": 1718879.94,
+        "gold": 284800,
+        "perGold": 6.035393047752809
+      },
+      {
+        "card": "destrier_knight",
+        "age": "medieval",
+        "damage": 749156.25,
+        "gold": 150600,
+        "perGold": 4.974477091633466
+      },
+      {
+        "card": "longbowman",
+        "age": "medieval",
+        "damage": 112272.55,
+        "gold": 42450,
+        "perGold": 2.644818610129564
+      },
+      {
+        "card": "friar",
+        "age": "medieval",
+        "damage": 33539.23,
+        "gold": 16280,
+        "perGold": 2.0601492628992633
+      },
+      {
+        "card": "swivel_gun",
+        "age": "gunpowder",
+        "damage": 787428.99,
+        "gold": 40521,
+        "perGold": 19.432614940401272
+      },
+      {
+        "card": "corsair",
+        "age": "gunpowder",
+        "damage": 2403783.72,
+        "gold": 240400,
+        "perGold": 9.999100332778703
+      },
+      {
+        "card": "cuirassier",
+        "age": "gunpowder",
+        "damage": 1289621.06,
+        "gold": 169350,
+        "perGold": 7.615122881606141
+      },
+      {
+        "card": "fusilier",
+        "age": "gunpowder",
+        "damage": 515871.49,
+        "gold": 74775,
+        "perGold": 6.898983483784687
+      },
+      {
+        "card": "grenadier",
+        "age": "gunpowder",
+        "damage": 923717.02,
+        "gold": 143100,
+        "perGold": 6.455045562543676
+      },
+      {
+        "card": "field_surgeon",
+        "age": "gunpowder",
+        "damage": 221290.32,
+        "gold": 67760,
+        "perGold": 3.2657957497048407
+      },
+      {
+        "card": "gatling_gun",
+        "age": "industrial",
+        "damage": 215032.8,
+        "gold": 19650,
+        "perGold": 10.943145038167938
+      },
+      {
+        "card": "mortar_pit",
+        "age": "industrial",
+        "damage": 232383.44,
+        "gold": 23975,
+        "perGold": 9.692739937434828
+      },
+      {
+        "card": "harpoon_gunner",
+        "age": "industrial",
+        "damage": 918282.34,
+        "gold": 120700,
+        "perGold": 7.607972990886495
+      },
+      {
+        "card": "steam_golem",
+        "age": "industrial",
+        "damage": 746957.2,
+        "gold": 142800,
+        "perGold": 5.2307927170868345
+      },
+      {
+        "card": "riveter",
+        "age": "industrial",
+        "damage": 974643.5,
+        "gold": 195400,
+        "perGold": 4.987940122824974
+      },
+      {
+        "card": "carbineer",
+        "age": "industrial",
+        "damage": 361531.22,
+        "gold": 85125,
+        "perGold": 4.247062790014684
+      },
+      {
+        "card": "flare_spotter",
+        "age": "industrial",
+        "damage": 18660.8,
+        "gold": 9680,
+        "perGold": 1.9277685950413221
+      },
+      {
+        "card": "rifleman",
+        "age": "modern",
+        "damage": 1165172.75,
+        "gold": 73350,
+        "perGold": 15.885109066121336
+      },
+      {
+        "card": "mg_nest",
+        "age": "modern",
+        "damage": 251120.86,
+        "gold": 20382,
+        "perGold": 12.320717299578059
+      },
+      {
+        "card": "flak_gun",
+        "age": "modern",
+        "damage": 238220.6,
+        "gold": 19338,
+        "perGold": 12.318781673389182
+      },
+      {
+        "card": "bazooka_trooper",
+        "age": "modern",
+        "damage": 916176.99,
+        "gold": 105700,
+        "perGold": 8.66771040681173
+      },
+      {
+        "card": "radio_operator",
+        "age": "modern",
+        "damage": 153345.1,
+        "gold": 21010,
+        "perGold": 7.29867206092337
+      },
+      {
+        "card": "trench_raider",
+        "age": "modern",
+        "damage": 913706.79,
+        "gold": 145450,
+        "perGold": 6.281930491577862
+      },
+      {
+        "card": "tankette",
+        "age": "modern",
+        "damage": 817632.83,
+        "gold": 131550,
+        "perGold": 6.215376890916001
+      },
+      {
+        "card": "pulse_laser",
+        "age": "future",
+        "damage": 589573.13,
+        "gold": 41736,
+        "perGold": 14.126249041594786
+      },
+      {
+        "card": "rail_gunner",
+        "age": "future",
+        "damage": 4362098.97,
+        "gold": 323800,
+        "perGold": 13.471584218653488
+      },
+      {
+        "card": "pulse_trooper",
+        "age": "future",
+        "damage": 1897990.92,
+        "gold": 178875,
+        "perGold": 10.610710943396226
+      },
+      {
+        "card": "walker_mech",
+        "age": "future",
+        "damage": 3036261.9,
+        "gold": 338400,
+        "perGold": 8.972405141843971
+      },
+      {
+        "card": "photon_knight",
+        "age": "future",
+        "damage": 3198336.99,
+        "gold": 365400,
+        "perGold": 8.752974794745485
+      },
+      {
+        "card": "repair_drone",
+        "age": "future",
+        "damage": 0,
+        "gold": 49720,
+        "perGold": 0
+      }
+    ],
+    "powerUse": [
+      {
+        "power": "arrow_storm",
+        "casts": 413,
+        "unitsHitPerCast": 1.8861985472154963,
+        "killMean": 57.276029055690074,
+        "valuePerGold": 0.5956707021791775,
+        "zeroKillPct": 48.426150121065376
+      },
+      {
+        "power": "chariot_rush",
+        "casts": 967,
+        "unitsHitPerCast": 2.9482936918304032,
+        "killMean": 97.56463288521199,
+        "valuePerGold": 1.2683402275077547,
+        "zeroKillPct": 14.68459152016546
+      },
+      {
+        "power": "drone_swarm",
+        "casts": 1806,
+        "unitsHitPerCast": 2.4346622369878186,
+        "killMean": 53.618493909191585,
+        "valuePerGold": 0.6970404208194896,
+        "zeroKillPct": 50.775193798449614
+      },
+      {
+        "power": "gun_line",
+        "casts": 391,
+        "unitsHitPerCast": 2.2455242966751916,
+        "killMean": 84.923273657289,
+        "valuePerGold": 0.8832020460358057,
+        "zeroKillPct": 37.851662404092075
+      },
+      {
+        "power": "iron_horse",
+        "casts": 969,
+        "unitsHitPerCast": 3.7296181630546954,
+        "killMean": 114.54592363261094,
+        "valuePerGold": 1.4890970072239418,
+        "zeroKillPct": 15.273477812177502
+      },
+      {
+        "power": "knights_charge",
+        "casts": 918,
+        "unitsHitPerCast": 3.054466230936819,
+        "killMean": 80.40305010893246,
+        "valuePerGold": 1.0452396514161213,
+        "zeroKillPct": 26.25272331154684
+      },
+      {
+        "power": "orbital_lance",
+        "casts": 938,
+        "unitsHitPerCast": 2.6886993603411513,
+        "killMean": 127.27611940298507,
+        "valuePerGold": 1.3236716417910357,
+        "zeroKillPct": 24.20042643923241
+      },
+      {
+        "power": "paratroopers",
+        "casts": 772,
+        "unitsHitPerCast": 0,
+        "killMean": 0,
+        "valuePerGold": 0,
+        "zeroKillPct": 100
+      },
+      {
+        "power": "rockslide",
+        "casts": 70,
+        "unitsHitPerCast": 1.542857142857143,
+        "killMean": 61.785714285714285,
+        "valuePerGold": 0.6425714285714288,
+        "zeroKillPct": 30
+      },
+      {
+        "power": "smoke_screen",
+        "casts": 222,
+        "unitsHitPerCast": 0,
+        "killMean": 0,
+        "valuePerGold": 0,
+        "zeroKillPct": 100
+      },
+      {
+        "power": "stampede",
+        "casts": 324,
+        "unitsHitPerCast": 2.743827160493827,
+        "killMean": 102.14506172839506,
+        "valuePerGold": 1.3278858024691365,
+        "zeroKillPct": 8.024691358024691
+      },
+      {
+        "power": "strafing_run",
+        "casts": 675,
+        "unitsHitPerCast": 2.5155555555555558,
+        "killMean": 74.16296296296296,
+        "valuePerGold": 0.9641185185185176,
+        "zeroKillPct": 41.77777777777778
+      },
+      {
+        "power": "tidal_wave",
+        "casts": 361,
+        "unitsHitPerCast": 2.371191135734072,
+        "killMean": 78.21329639889197,
+        "valuePerGold": 0.8134182825484774,
+        "zeroKillPct": 31.57894736842105
+      },
+      {
+        "power": "volley_fire",
+        "casts": 533,
+        "unitsHitPerCast": 2.652908067542214,
+        "killMean": 104.8030018761726,
+        "valuePerGold": 1.0899512195121925,
+        "zeroKillPct": 23.639774859287055
+      }
+    ],
+    "matches": 400,
+    "avgMatchMs": 440.5127413724993
+  }
+}

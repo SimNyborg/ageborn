@@ -1,0 +1,127 @@
+{
+  "tool": "formations",
+  "title": "Formations, links on and off (DESIGN A18.17.14 G6), signatures drop 1",
+  "createdAt": "2026-12-25T08:25:29.262Z",
+  "durationMs": 142676,
+  "params": {
+    "mode": "full",
+    "pairsPerCard": 1000,
+    "matchesPerCard": 4000,
+    "formations": [
+      "wedge"
+    ],
+    "ages": [
+      "bronze"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "breakerSeeds": 5,
+    "forcedGroup": 3,
+    "contentHash": "d20a3fe7",
+    "signatures": 1
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 4000",
+      "verdict": "pass"
+    },
+    {
+      "id": "formation.wedge.war_chariot",
+      "metric": "wedge: its value to war_chariot (bronze, swap-out row vs war_elephant)",
+      "target": "+2 to +8 points",
+      "value": "0.2 pts [-0.4, 0.8]",
+      "verdict": "fail"
+    },
+    {
+      "id": "info.formation.wedge.mean",
+      "metric": "wedge: mean value over its 1 cards",
+      "target": "reported, not gated",
+      "value": "0.2 points",
+      "verdict": "info"
+    },
+    {
+      "id": "info.formation.wedge.bronze.neutral",
+      "metric": "wedge (bronze): its value against hoplite (neutral)",
+      "target": "reported, not gated",
+      "value": "4.8 points (on 65.3%, off 60.6%)",
+      "verdict": "info"
+    },
+    {
+      "id": "formation.wedge.bronze.breaker.phalangite",
+      "metric": "wedge (bronze): phalangite (braced) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 4.8",
+      "value": "value 5.6, cut -0.9",
+      "verdict": "fail"
+    },
+    {
+      "id": "formation.wedge.bronze.breaker.tragic_chorus",
+      "metric": "wedge (bronze): tragic_chorus (a slow) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 4.8",
+      "value": "value 0.0, cut 4.8",
+      "verdict": "pass"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "members": [
+      {
+        "kind": "wedge",
+        "card": "war_chariot",
+        "age": "bronze",
+        "row": "swap",
+        "standIn": "war_elephant",
+        "matches": 4000,
+        "value": {
+          "value": 0.2,
+          "lo": -0.36735386513937635,
+          "hi": 0.7673538651393763,
+          "n": 1000
+        },
+        "exercised": true,
+        "forced": null
+      }
+    ],
+    "breakers": [
+      {
+        "kind": "wedge",
+        "age": "bronze",
+        "opponent": "hoplite",
+        "what": "neutral",
+        "onBp": 6533.4,
+        "offBp": 6056.6,
+        "value": 4.767999999999993,
+        "cut": null
+      },
+      {
+        "kind": "wedge",
+        "age": "bronze",
+        "opponent": "phalangite",
+        "what": "braced",
+        "onBp": 1602.6,
+        "offBp": 1037.8,
+        "value": 5.648,
+        "cut": -0.880000000000007
+      },
+      {
+        "kind": "wedge",
+        "age": "bronze",
+        "opponent": "tragic_chorus",
+        "what": "a slow",
+        "onBp": 9452,
+        "offBp": 9452,
+        "value": 0,
+        "cut": 4.767999999999993
+      }
+    ],
+    "matches": 4000
+  }
+}

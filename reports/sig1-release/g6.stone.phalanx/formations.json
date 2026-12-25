@@ -1,0 +1,144 @@
+{
+  "tool": "formations",
+  "title": "Formations, links on and off (DESIGN A18.17.14 G6), signatures drop 1",
+  "createdAt": "2026-12-25T08:05:40.641Z",
+  "durationMs": 130258,
+  "params": {
+    "mode": "full",
+    "pairsPerCard": 1000,
+    "matchesPerCard": 4000,
+    "formations": [
+      "phalanx"
+    ],
+    "ages": [
+      "stone"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "breakerSeeds": 5,
+    "forcedGroup": 3,
+    "contentHash": "d20a3fe7",
+    "signatures": 1
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 4000",
+      "verdict": "pass"
+    },
+    {
+      "id": "formation.phalanx.spear_hunter",
+      "metric": "phalanx: its value to spear_hunter (stone, swap-out row vs boulder_hurler)",
+      "target": "+2 to +8 points",
+      "value": "0.7 pts [-1.1, 2.5]",
+      "verdict": "fail"
+    },
+    {
+      "id": "info.formation.phalanx.mean",
+      "metric": "phalanx: mean value over its 1 cards",
+      "target": "reported, not gated",
+      "value": "0.7 points",
+      "verdict": "info"
+    },
+    {
+      "id": "info.formation.phalanx.stone.neutral",
+      "metric": "phalanx (stone): its value against tuskback (neutral)",
+      "target": "reported, not gated",
+      "value": "3.3 points (on 70.0%, off 66.7%)",
+      "verdict": "info"
+    },
+    {
+      "id": "formation.phalanx.stone.breaker.sabertooth",
+      "metric": "phalanx (stone): sabertooth (a leaper) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 3.3",
+      "value": "value 5.1, cut -1.8",
+      "verdict": "fail"
+    },
+    {
+      "id": "formation.phalanx.stone.breaker.bonker",
+      "metric": "phalanx (stone): bonker (a shove) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 3.3",
+      "value": "value 2.0, cut 1.3",
+      "verdict": "fail"
+    },
+    {
+      "id": "formation.phalanx.stone.breaker.atlatl_thrower",
+      "metric": "phalanx (stone): atlatl_thrower (arcs) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 3.3",
+      "value": "value 0.0, cut 3.3",
+      "verdict": "pass"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "members": [
+      {
+        "kind": "phalanx",
+        "card": "spear_hunter",
+        "age": "stone",
+        "row": "swap",
+        "standIn": "boulder_hurler",
+        "matches": 4000,
+        "value": {
+          "value": 0.7000000000000001,
+          "lo": -1.1298461737882088,
+          "hi": 2.5298461737882088,
+          "n": 1000
+        },
+        "exercised": true,
+        "forced": null
+      }
+    ],
+    "breakers": [
+      {
+        "kind": "phalanx",
+        "age": "stone",
+        "opponent": "tuskback",
+        "what": "neutral",
+        "onBp": 7002.2,
+        "offBp": 6671,
+        "value": 3.311999999999998,
+        "cut": null
+      },
+      {
+        "kind": "phalanx",
+        "age": "stone",
+        "opponent": "sabertooth",
+        "what": "a leaper",
+        "onBp": 3449.2,
+        "offBp": 2936.6,
+        "value": 5.1259999999999994,
+        "cut": -1.8140000000000014
+      },
+      {
+        "kind": "phalanx",
+        "age": "stone",
+        "opponent": "bonker",
+        "what": "a shove",
+        "onBp": 2673.2,
+        "offBp": 2475.2,
+        "value": 1.98,
+        "cut": 1.331999999999998
+      },
+      {
+        "kind": "phalanx",
+        "age": "stone",
+        "opponent": "atlatl_thrower",
+        "what": "arcs",
+        "onBp": 0,
+        "offBp": 0,
+        "value": 0,
+        "cut": 3.311999999999998
+      }
+    ],
+    "matches": 4000
+  }
+}

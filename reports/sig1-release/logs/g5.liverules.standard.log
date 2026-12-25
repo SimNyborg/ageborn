@@ -1,0 +1,7 @@
+exploits: 1/800 (0%) 2 s, eta 1407 s   exploits: 40/800 (5%) 9 s, eta 171 s   exploits: 80/800 (10%) 14 s, eta 129 s   exploits: 120/800 (15%) 20 s, eta 114 s   exploits: 160/800 (20%) 25 s, eta 98 s   exploits: 200/800 (25%) 29 s, eta 88 s   exploits: 240/800 (30%) 34 s, eta 79 s   exploits: 280/800 (35%) 39 s, eta 72 s   exploits: 320/800 (40%) 44 s, eta 66 s   exploits: 360/800 (45%) 48 s, eta 59 s   exploits: 400/800 (50%) 53 s, eta 53 s   exploits: 440/800 (55%) 56 s, eta 46 s   exploits: 480/800 (60%) 59 s, eta 40 s   exploits: 520/800 (65%) 62 s, eta 33 s   exploits: 560/800 (70%) 65 s, eta 28 s   exploits: 600/800 (75%) 68 s, eta 23 s   exploits: 640/800 (80%) 71 s, eta 18 s   exploits: 680/800 (85%) 75 s, eta 13 s   exploits: 720/800 (90%) 78 s, eta 9 s   exploits: 760/800 (95%) 80 s, eta 4 s   exploits: 800/800 (100%) 84 s, eta 0 s   
+  PASS Matches that crashed: 0 of 800 (target 0)
+  FAIL Cover ball (Cover, mass shooters, Hold at the flag) vs tier VII (standard): 47.8% [42.9, 52.6] (target wins ≤ 45%)
+  info Cover ball (Cover, mass shooters, Hold at the flag): reaches the final age (median): 8:17 (100% of matches) (target reported, not gated)
+  PASS Cover ball (Cover, mass shooters, Hold at the flag): matches at the Final Bell vs the Balanced script (standard): 2% (target ≤ 0% + 2 points (A18.17.14 G5))
+exploits: 2 pass, 1 fail, 0 skipped, 1 info
+report: reports/sig1-release/g5.liverules.standard/exploits.md

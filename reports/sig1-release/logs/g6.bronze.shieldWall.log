@@ -1,0 +1,8 @@
+formations: 1/4000 (0%) 1 s, eta 4639 s   formations: 200/4000 (5%) 11 s, eta 200 s   formations: 400/4000 (10%) 18 s, eta 158 s   formations: 600/4000 (15%) 24 s, eta 137 s   formations: 800/4000 (20%) 31 s, eta 124 s   formations: 1000/4000 (25%) 37 s, eta 112 s   formations: 1200/4000 (30%) 44 s, eta 102 s   formations: 1400/4000 (35%) 50 s, eta 93 s   formations: 1600/4000 (40%) 57 s, eta 85 s   formations: 1800/4000 (45%) 64 s, eta 78 s   formations: 2000/4000 (50%) 71 s, eta 71 s   formations: 2200/4000 (55%) 78 s, eta 64 s   formations: 2400/4000 (60%) 85 s, eta 57 s   formations: 2600/4000 (65%) 91 s, eta 49 s   formations: 2800/4000 (70%) 97 s, eta 42 s   formations: 3000/4000 (75%) 103 s, eta 34 s   formations: 3200/4000 (80%) 110 s, eta 27 s   formations: 3400/4000 (85%) 116 s, eta 20 s   formations: 3600/4000 (90%) 122 s, eta 14 s   formations: 3800/4000 (95%) 128 s, eta 7 s   formations: 4000/4000 (100%) 135 s, eta 0 s   
+  PASS Matches that crashed: 0 of 4000 (target 0)
+  FAIL shieldWall: its value to shield_bearer (bronze, card row): -1.4 pts [-3.9, 1.2] (target +2 to +8 points)
+  info shieldWall: mean value over its 1 cards: -1.4 points (target reported, not gated)
+  info shieldWall (bronze): its value against javelineer (neutral): 4.1 points (on 74.2%, off 70.1%) (target reported, not gated)
+  PASS shieldWall (bronze): cretan_archer (arcs) breaks it: value 0.0, cut 4.1 (target its value ≤ 0, or ≥ 5 points below the neutral 4.1)
+formations: 2 pass, 1 fail, 0 skipped, 2 info
+report: reports/sig1-release/g6.bronze.shieldWall/formations.md

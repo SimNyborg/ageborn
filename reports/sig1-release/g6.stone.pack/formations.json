@@ -1,0 +1,215 @@
+{
+  "tool": "formations",
+  "title": "Formations, links on and off (DESIGN A18.17.14 G6), signatures drop 1",
+  "createdAt": "2026-12-25T08:10:09.244Z",
+  "durationMs": 647625,
+  "params": {
+    "mode": "full",
+    "pairsPerCard": 1000,
+    "matchesPerCard": 4000,
+    "formations": [
+      "pack"
+    ],
+    "ages": [
+      "stone"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "breakerSeeds": 5,
+    "forcedGroup": 3,
+    "contentHash": "d20a3fe7",
+    "signatures": 1
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 12000",
+      "verdict": "pass"
+    },
+    {
+      "id": "run.crashes.forced",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 8000",
+      "verdict": "pass"
+    },
+    {
+      "id": "formation.pack.sabertooth",
+      "metric": "pack: its value to sabertooth (stone, card row), forced row (the card in threes)",
+      "target": "+2 to +8 points",
+      "value": "0.0 pts [0.0, 0.0]",
+      "verdict": "fail",
+      "note": "not exercised in threes either: on and off identical in every seed"
+    },
+    {
+      "id": "info.formation.pack.sabertooth.bots",
+      "metric": "pack: its value to sabertooth (stone, card row), the bots' row",
+      "target": "reported, not gated",
+      "value": "0.0 pts [0.0, 0.0]",
+      "verdict": "info",
+      "note": "not exercised: on and off identical in every seed"
+    },
+    {
+      "id": "formation.pack.hunting_wolves",
+      "metric": "pack: its value to hunting_wolves (stone, card row)",
+      "target": "+2 to +8 points",
+      "value": "4.5 pts [2.0, 7.0]",
+      "verdict": "pass"
+    },
+    {
+      "id": "formation.pack.beast_caller",
+      "metric": "pack: its value to beast_caller (stone, card row), forced row (the card in threes)",
+      "target": "+2 to +8 points",
+      "value": "0.3 pts [-0.2, 0.7]",
+      "verdict": "fail"
+    },
+    {
+      "id": "info.formation.pack.beast_caller.bots",
+      "metric": "pack: its value to beast_caller (stone, card row), the bots' row",
+      "target": "reported, not gated",
+      "value": "0.0 pts [0.0, 0.0]",
+      "verdict": "info",
+      "note": "not exercised: on and off identical in every seed"
+    },
+    {
+      "id": "info.formation.pack.mean",
+      "metric": "pack: mean value over its 3 cards",
+      "target": "reported, not gated",
+      "value": "1.5 points",
+      "verdict": "info"
+    },
+    {
+      "id": "info.formation.pack.stone.neutral",
+      "metric": "pack (stone): its value against bonker (neutral)",
+      "target": "reported, not gated",
+      "value": "11.2 points (on 68.6%, off 57.4%)",
+      "verdict": "info"
+    },
+    {
+      "id": "formation.pack.stone.breaker.pebbler",
+      "metric": "pack (stone): pebbler (ricochet or splash) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 11.2",
+      "value": "value 0.0, cut 11.2",
+      "verdict": "pass"
+    },
+    {
+      "id": "formation.pack.stone.breaker.cave_bear",
+      "metric": "pack (stone): cave_bear (a daze) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 11.2",
+      "value": "value 1.2, cut 10.0",
+      "verdict": "pass"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "members": [
+      {
+        "kind": "pack",
+        "card": "sabertooth",
+        "age": "stone",
+        "row": "card",
+        "standIn": null,
+        "matches": 4000,
+        "value": {
+          "value": 0,
+          "lo": 0,
+          "hi": 0,
+          "n": 1000
+        },
+        "exercised": false,
+        "forced": {
+          "matches": 4000,
+          "value": {
+            "value": 0,
+            "lo": 0,
+            "hi": 0,
+            "n": 1000
+          },
+          "exercised": false
+        }
+      },
+      {
+        "kind": "pack",
+        "card": "hunting_wolves",
+        "age": "stone",
+        "row": "card",
+        "standIn": null,
+        "matches": 4000,
+        "value": {
+          "value": 4.5,
+          "lo": 1.976545298464782,
+          "hi": 7.0234547015352184,
+          "n": 1000
+        },
+        "exercised": true,
+        "forced": null
+      },
+      {
+        "kind": "pack",
+        "card": "beast_caller",
+        "age": "stone",
+        "row": "card",
+        "standIn": null,
+        "matches": 4000,
+        "value": {
+          "value": 0,
+          "lo": 0,
+          "hi": 0,
+          "n": 1000
+        },
+        "exercised": false,
+        "forced": {
+          "matches": 4000,
+          "value": {
+            "value": 0.25,
+            "lo": -0.15986793477049632,
+            "hi": 0.6598679347704963,
+            "n": 1000
+          },
+          "exercised": true
+        }
+      }
+    ],
+    "breakers": [
+      {
+        "kind": "pack",
+        "age": "stone",
+        "opponent": "bonker",
+        "what": "neutral",
+        "onBp": 6862,
+        "offBp": 5739.6,
+        "value": 11.223999999999997,
+        "cut": null
+      },
+      {
+        "kind": "pack",
+        "age": "stone",
+        "opponent": "pebbler",
+        "what": "ricochet or splash",
+        "onBp": 8987,
+        "offBp": 8987,
+        "value": 0,
+        "cut": 11.223999999999997
+      },
+      {
+        "kind": "pack",
+        "age": "stone",
+        "opponent": "cave_bear",
+        "what": "a daze",
+        "onBp": 1636.6,
+        "offBp": 1513,
+        "value": 1.235999999999999,
+        "cut": 9.987999999999998
+      }
+    ],
+    "matches": 12000
+  }
+}
