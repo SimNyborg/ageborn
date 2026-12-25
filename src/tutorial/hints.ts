@@ -18,7 +18,7 @@
  */
 import type { CardId, RoleGroup, SimEvent } from '@/contracts';
 import { heavyThreat } from '@/core/cardClass';
-import { ADAPTIVE, ADAPTIVE_HINTS, sec, type AdaptiveHintDef, type AdaptiveHintId, type PromptTarget } from './scripts';
+import { ADAPTIVE, ADAPTIVE_HINTS, TICKS_PER_SEC, sec, type AdaptiveHintDef, type AdaptiveHintId, type PromptTarget } from './scripts';
 import { LANE_MILLI, PPM_FULL, evolveReady, goldOf, loadoutUnits, other, pOf, trayCard, type TickInput } from './view';
 
 interface Death {
@@ -241,16 +241,46 @@ function antiHeavySlot(i: TickInput): number | null {
  * surfacing at your gate, Focus, Burn, Overrun, the Firing Line and the Square). The Square is a formation, not a
  * family: its caption has the same shape and rules.
  */
-export const SIG_CAPTION_FAMILIES = ['momentum', 'cover', 'raider', 'aimedShot', 'testudo', 'hardened', 'shove', 'tunnel', 'focus', 'burn', 'overrun', 'firingLine', 'square'] as const;
+export const SIG_CAPTION_FAMILIES = [
+  'momentum',
+  'cover',
+  'raider',
+  'aimedShot',
+  'testudo',
+  'hardened',
+  'shove',
+  'tunnel',
+  'focus',
+  'burn',
+  'overrun',
+  'firingLine',
+  'square',
+  // drop 3 (A18.17.18, PLAN-3 6.8)
+  'fuse',
+  'dive',
+  'coverHardlight',
+  'sunderPulse',
+  'primed',
+] as const;
 export type SigCaptionFamily = (typeof SIG_CAPTION_FAMILIES)[number];
 
 /**
  * Captions that cannot wait for a calm screen (drop 2): a Sapper surfacing at your gate is shown on its telegraph, so
  * the player can still answer it. It skips the calm and the rest between captions, replaces a caption on screen, and
  * waits only as long as the telegraph lasts; one not shown by then is dropped (the next surfacing shows it), and none
- * carries to the next match.
+ * carries to the next match. Drop 3's warnings take the same path (A18.17.18, PLAN-3 6.8), each waiting no longer than
+ * the player can still answer: a charge stuck on one of the player's troops until its blast tick, an enemy dive until
+ * its landing tick, a Sunder pulse while its mark lasts.
  */
-const URGENT: ReadonlySet<SigCaptionFamily> = new Set<SigCaptionFamily>(['tunnel']);
+const URGENT: ReadonlySet<SigCaptionFamily> = new Set<SigCaptionFamily>(['tunnel', 'fuse', 'dive', 'sunderPulse']);
+
+/**
+ * The most a troop may cost to count as a bait for the primed caption (drop 3): the price of an age's cheapest
+ * trained card (50 for its Infantry, 75 for its Ranged); summons and decoys cost nothing, so they always count.
+ */
+export const PRIMED_BAIT_GOLD = 75;
+/** The most troops of the player's a spent cycle may reach and still count as spent on a bait. */
+export const PRIMED_BAIT_MAX = 2;
 
 /**
  * The A8 limits of a first-seen caption: one at a time, 5 s on screen; one met while the screen is busy waits up to
@@ -305,6 +335,12 @@ export function sigCaptionKey(family: SigCaptionFamily): string {
 /** The raider caption's second trigger (F1): the first enemy Plunder against the player. */
 export const SIG_PLUNDER_KEY = 'hint.sig.raiderPlunder';
 
+/**
+ * The Dive caption's text for a strafe (drop 3): the Strafer marks a dotted strip and a strafe cannot be walked off, so
+ * its line differs from the bomb's; one Dive caption per profile, whichever shape came first.
+ */
+export const SIG_DIVE_STRAFE_KEY = 'hint.sig.diveStrafe';
+
 /** The content's cards by what can fire a caption, found once per match. */
 interface CaptionTraits {
   aim: ReadonlySet<string>;
@@ -312,6 +348,12 @@ interface CaptionTraits {
   family: ReadonlyMap<string, SigCaptionFamily>;
   /** Cards with the line role (A18.17.5: the Firing Line and the Square). */
   line: ReadonlySet<string>;
+  /** Drop 3: cards with hardlight Cover. */
+  hardlight: ReadonlySet<string>;
+  /** Drop 3: cards whose Time Stop pulse marks instead of stunning, with the ticks the mark lasts. */
+  pulse: ReadonlyMap<string, number>;
+  /** Drop 3: primed cards, with the reach of their cycle in milli-lu (the EMP's or the pulse's radius; a dive's from its event). */
+  primed: ReadonlyMap<string, number>;
 }
 
 interface Waiting {
@@ -320,6 +362,8 @@ interface Waiting {
   /** The tick it started waiting (a carried one waits without limit). */
   tick: number;
   carried: boolean;
+  /** Drop 3's urgent warnings: the tick the moment it warns about is over (a blast, a landing, a mark's end). */
+  until?: number;
 }
 
 /**
@@ -337,7 +381,9 @@ interface Waiting {
  *
  * Drop 2 adds a Sapper surfacing at the player's gate (urgent: shown on its telegraph, see `URGENT`), Focus from its
  * second hit in a row, a troop catching fire (Burn), a troop trampled (Overrun), and the Firing Line and the Square
- * forming.
+ * forming. Drop 3 adds an enemy charge stuck on the player's troop (Fuse), an enemy dive's shadow or strip (Dive), a
+ * Sunder pulse (all three urgent), a hardlight wall stopping shots or switched off, and an enemy's primed cycle spent on
+ * a bait.
  *
  * Fired by the sim's events only, so only signature content can fire one (live content emits none of these events,
  * has no Hardened, stagger, aimed, focus or burning attack and no tunneler, A18.17.13). Pure and deterministic over
@@ -412,16 +458,18 @@ export class SignatureCaptions {
     for (const e of i.events) {
       const met = this.met(e, i);
       if (met === null || this.seen(met.family) || this.current?.caption.family === met.family) continue;
-      // met again while it waits: its wait starts over (it still says what it met first)
+      // met again while it waits: its wait starts over (it still says what it met first; a warning waits for the later moment)
       const same = this.pending.find((p) => p.family === met.family);
-      if (same) same.tick = same.carried ? same.tick : tick;
-      else this.pending.push({ ...met, tick, carried: false });
+      if (same) {
+        same.tick = same.carried ? same.tick : tick;
+        if (same.until !== undefined && met.until !== undefined) same.until = Math.max(same.until, met.until);
+      } else this.pending.push({ ...met, tick, carried: false });
     }
     if (!this.quiet) {
       for (let k = this.pending.length - 1; k >= 0; k -= 1) {
         const p = this.pending[k]!;
         const wait = URGENT.has(p.family) ? SIG_CAPTION.urgentWaitTicks : SIG_CAPTION.waitTicks;
-        if (!p.carried && tick - p.tick > wait) this.pending.splice(k, 1);
+        if (p.until !== undefined ? tick >= p.until : !p.carried && tick - p.tick > wait) this.pending.splice(k, 1);
       }
     }
     let ended: string | null = null;
@@ -462,12 +510,45 @@ export class SignatureCaptions {
     return (this.counts[sigCaptionId(f)] ?? 0) > 0;
   }
 
-  /** The caption an event can fire (its family and text), or null. */
-  private met(e: SimEvent, i: TickInput): { family: SigCaptionFamily; textKey: string } | null {
+  /** The caption an event can fire (its family, text and, for a drop-3 warning, the tick it is over), or null. */
+  private met(e: SimEvent, i: TickInput): { family: SigCaptionFamily; textKey: string; until?: number } | null {
     const f = this.familyOf(e, i);
     if (f === null) return null;
+    const until = this.untilOf(f, e, i);
     // the raider's second trigger: gold leaving the player says why
-    return { family: f, textKey: e.e === 'plundered' ? SIG_PLUNDER_KEY : sigCaptionKey(f) };
+    const textKey = e.e === 'plundered' ? SIG_PLUNDER_KEY : e.e === 'dive' && e.shape === 'strafe' ? SIG_DIVE_STRAFE_KEY : sigCaptionKey(f);
+    return { family: f, textKey, ...(until !== undefined ? { until } : {}) };
+  }
+
+  /** Drop 3's warnings: the tick the moment is over (the blast, the landing, the mark's end). */
+  private untilOf(f: SigCaptionFamily, e: SimEvent, i: TickInput): number | undefined {
+    if (f === 'fuse' && e.e === 'fuse') return e.blastTick;
+    if (f === 'dive' && e.e === 'dive') return e.impactTick;
+    if (f === 'sunderPulse' && e.e === 'abilityUsed') {
+      const u = i.state.units.find((x) => x.id === e.id);
+      return i.state.tick + (u ? (this.traitsOf(i).pulse.get(u.card) ?? 0) : 0);
+    }
+    return undefined;
+  }
+
+  /**
+   * Drop 3's primed caption: an enemy primed card spent its cycle (`primed` off) on a bait, at most two of the player's
+   * troops, each costing at most 75 gold (summons and decoys always count), inside its reach: the locked dive's strip
+   * or circle (this tick's `dive` telegraph, else the diver's locked point), or the EMP's or the pulse's radius.
+   */
+  private spentOnBait(e: Extract<SimEvent, { e: 'primed' }>, i: TickInput): boolean {
+    if (e.on) return false;
+    const u = i.state.units.find((x) => x.id === e.id);
+    if (!u || u.side === i.side) return false;
+    const reach = this.traitsOf(i).primed.get(u.card);
+    if (reach === undefined) return false;
+    const dive = i.events.find((d): d is Extract<SimEvent, { e: 'dive' }> => d.e === 'dive' && d.id === e.id && d.phase === 'telegraph');
+    const at = dive ? dive.x : (u.diveAt?.x ?? u.x);
+    const half = dive ? dive.halfLu * 1000 : reach;
+    if (half <= 0) return false;
+    const units = i.config.content.units;
+    const near = i.state.units.filter((x) => x.side === i.side && x.hp > 0 && !x.fort && Math.abs(x.x - at) <= half);
+    return near.length > 0 && near.length <= PRIMED_BAIT_MAX && near.every((x) => x.summoned || (units[x.card]?.cost ?? 0) <= PRIMED_BAIT_GOLD);
   }
 
   /** The family whose caption an event can fire, or null. */
@@ -476,11 +557,38 @@ export class SignatureCaptions {
       case 'charged':
         return e.on ? 'momentum' : null;
       case 'glanced':
-        return e.kind === 'testudo' ? 'testudo' : e.kind === 'cover' || e.kind === 'shieldWall' ? 'cover' : null;
+        if (e.kind === 'testudo') return 'testudo';
+        if (e.kind !== 'cover' && e.kind !== 'shieldWall') return null;
+        // drop 3: a hardlight wall has its own caption (the EMP Saboteur's switch)
+        return this.isHardlight(e.by, i) ? 'coverHardlight' : 'cover';
       case 'formed':
         // drop 2: the Firing Line and the Square have their own captions
         if (e.kind === 'firingLine' || e.kind === 'square') return e.kind;
-        return e.kind === 'shieldWall' ? 'cover' : e.kind === 'testudo' ? 'testudo' : null;
+        if (e.kind === 'shieldWall') return e.ids[0] !== undefined && this.isHardlight(e.ids[0], i) ? 'coverHardlight' : 'cover';
+        return e.kind === 'testudo' ? 'testudo' : null;
+      case 'hardlight':
+        // drop 3: a hardlight wall switched off by an EMP, on either side
+        return e.on ? null : 'coverHardlight';
+      case 'fuse': {
+        // drop 3: an enemy charge stuck on one of the player's troops, warned on its fuse (a player's own needs no warning)
+        if (e.phase !== 'stuck') return null;
+        const u = i.state.units.find((x) => x.id === e.id);
+        return u && u.side === i.side ? 'fuse' : null;
+      }
+      case 'dive': {
+        // drop 3: an enemy diver locking its point, warned while its shadow or strip is down
+        if (e.phase !== 'telegraph') return null;
+        const u = i.state.units.find((x) => x.id === e.id);
+        return u && u.side !== i.side ? 'dive' : null;
+      }
+      case 'abilityUsed': {
+        // drop 3: a Sunder pulse (a Time Stop that marks), either side's: strike now, or bait the next one
+        if (e.ability !== 'timeStop') return null;
+        const u = i.state.units.find((x) => x.id === e.id);
+        return u && this.traitsOf(i).pulse.has(u.card) ? 'sunderPulse' : null;
+      }
+      case 'primed':
+        return this.spentOnBait(e, i) ? 'primed' : null;
       case 'tunnel': {
         // drop 2: an enemy Sapper surfacing at the player's gate, on its telegraph (a player's own needs no warning)
         if (e.phase !== 'surfacing') return null;
@@ -521,10 +629,23 @@ export class SignatureCaptions {
     }
   }
 
-  /** A unit of the family stands on the field (either side; the Square's: a line troop): a carried caption shows only then. */
+  /** The troop `id` holds a hardlight Cover. */
+  private isHardlight(id: number, i: TickInput): boolean {
+    const t = this.traitsOf(i);
+    if (t.hardlight.size === 0) return false;
+    const u = i.state.units.find((x) => x.id === id);
+    return u !== undefined && t.hardlight.has(u.card);
+  }
+
+  /**
+   * A unit of the family stands on the field (either side; the Square's: a line troop; drop 3's hardlight wall and
+   * primed caption: a hardlight or primed card): a carried caption shows only then.
+   */
   private onField(f: SigCaptionFamily, i: TickInput): boolean {
     const t = this.traitsOf(i);
-    return i.state.units.some((u) => (f === 'square' ? t.line.has(u.card) : t.family.get(u.card) === f));
+    return i.state.units.some((u) =>
+      f === 'square' ? t.line.has(u.card) : f === 'coverHardlight' ? t.hardlight.has(u.card) : f === 'primed' ? t.primed.has(u.card) : t.family.get(u.card) === f,
+    );
   }
 
   private traitsOf(i: TickInput): CaptionTraits {
@@ -533,14 +654,27 @@ export class SignatureCaptions {
       const hardened = new Set<string>();
       const family = new Map<string, SigCaptionFamily>();
       const line = new Set<string>();
+      const hardlight = new Set<string>();
+      const pulse = new Map<string, number>();
+      const primed = new Map<string, number>();
       for (const u of Object.values(i.config.content.units)) {
         if (u.attacks[0]?.aim === true) aim.add(u.id);
         if (u.abilities.some((a) => a.kind === 'hardened')) hardened.add(u.id);
         if (u.formation === 'line') line.add(u.id);
+        let reach = 0;
+        for (const a of u.abilities) {
+          if (a.kind === 'cover' && a.hardlight === true) hardlight.add(u.id);
+          if (a.kind === 'timeStop' && a.statuses && a.statuses.length > 0) {
+            const ms = Math.max(...a.statuses.map((s) => s.durationMs));
+            pulse.set(u.id, Math.ceil((ms * TICKS_PER_SEC) / 1000));
+          }
+          if (a.kind === 'emp' || a.kind === 'timeStop') reach = Math.max(reach, a.radius * 1000);
+        }
+        if (u.signature?.primed === true) primed.set(u.id, reach);
         const f = u.signature?.family;
         if (f && (SIG_CAPTION_FAMILIES as readonly string[]).includes(f)) family.set(u.id, f as SigCaptionFamily);
       }
-      this.traits = { aim, hardened, family, line };
+      this.traits = { aim, hardened, family, line, hardlight, pulse, primed };
     }
     return this.traits;
   }

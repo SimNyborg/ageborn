@@ -39,8 +39,14 @@ describe('first-seen signature captions', () => {
       overrun: 'Overrun',
       firingLine: 'Firing Line',
       square: 'Square',
+      // drop 3 (the primed glint has no chip, so its line has no keyword: its own test, sigCaptions3.test.ts)
+      fuse: 'Fuse',
+      dive: 'Dive',
+      coverHardlight: 'Cover',
+      sunderPulse: 'Sunder',
     };
     for (const f of SIG_CAPTION_FAMILIES) {
+      if (f === 'primed') continue;
       const text = i18n.t(sigCaptionKey(f));
       expect(text, f).toMatch(new RegExp(`^${keyword[f]}: [a-z].*\\. [A-Z][^.]*\\.$`));
     }

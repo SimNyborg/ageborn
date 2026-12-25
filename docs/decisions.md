@@ -4795,3 +4795,8 @@ PLAN-3 section 6.1 items 1-3; DESIGN B15.5 lists the contracts. Choices where th
   the variants list apart from the plain Heal and Summon.
 - The Fuse and Dive glyphs are drawn from their troops (the Sticky Bomber's charge on a hull plate; a diving plane over
   its shadow), replacing a generic bomb stick and a down arrow.
+- Drop 3's urgent captions (Fuse, Dive, the Sunder pulse) wait until the moment they warn of is over (the blast, the
+  landing, the mark's end) instead of the Sapper's fixed 1.5 s; Fuse warns only of a charge on the player's troop, Dive
+  only of an enemy diver, the pulse of either side's. The strafe has its own Dive line (`hint.sig.diveStrafe`): a strafe
+  has no bomb and cannot be walked off. The glint's "bait" is one or two of the player's troops at 75 gold or less (or
+  summoned) inside the spent cycle's reach.

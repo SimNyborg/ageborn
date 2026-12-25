@@ -154,7 +154,13 @@
       "burn": "Burn: the flames keep hurting for a few seconds and halve healing. Bring down the burner fast.",
       "overrun": "Overrun: it tramples through small and medium troops. Braced and bigger troops stop it.",
       "firingLine": "Firing Line: line troops side by side shoot harder over a kneeling front. Shells break it up.",
-      "square": "Square: line troops close ranks and brace against a charge or a leap. Shoot or shell it instead."
+      "square": "Square: line troops close ranks and brace against a charge or a leap. Shoot or shell it instead.",
+      "fuse": "Fuse: the charge blows 2 s after it sticks. Stop the Sticky Bomber before then and it fizzles.",
+      "dive": "Dive: the shadow marks standing troops, and the bomb falls 2 s later. Down the plane first, or keep the group moving.",
+      "diveStrafe": "Dive: the dotted strip marks standing troops, and the strafe hits it 2 s later. Shoot the fighter down first, or spread out.",
+      "coverHardlight": "Cover: bolts and bullets glance off this hardlight wall. Lobs pass; the EMP Saboteur switches it off.",
+      "sunderPulse": "Sunder: troops in the ring take 20% more damage for 4 s. Strike now, or bait the next pulse.",
+      "primed": "A glint means its ability is ready. Spend it on a cheap troop, then send your wave."
     },
     "lead": {
       "first": "Tap one of your troops to lead it.",
