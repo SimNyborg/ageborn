@@ -145,14 +145,23 @@ const BOOMSWORTH: Plan = {
   cosmic: lo(['star_legionnaire', 'star_mortar', 'hover_tank', 'graviton_halberdier', 'starwarden', 'nova_thrower', 'ion_ranger'], ['starfall_battery', 'ion_turret'], 'starfall'),
 };
 
+/**
+ * Ada & Ivo take turns (item 55 design-4): Ada is in charge in Stone, Medieval, Industrial and Future and builds and
+ * holds, Ivo in Bronze, Gunpowder, Modern and Cosmic and pushes. Ada's ages bring her builder turrets (Log Roller,
+ * Trebuchet, Steam Hammer, Cryo Pod), a healer in Stone and Future, and in Medieval a second line of archers in place
+ * of the Destrier Knight; Ivo's bring runners (Thracian Raider, Powder Monkey, Commando) and in Modern the Bulldog
+ * Sergeant and the Bulldozer. The swaps are small on purpose: the War Path levels the Twins hold were tuned on the old
+ * plan, and the stronger cards (Hussar, Trench Mortar, Clockwork Tinker, Arc Lobber) made them up to 30 points harder
+ * (`docs/reports/cloud-fix55-opponents.md`, push 3). Cosmic stays as it was: item 15's Moon plans copy it.
+ */
 const TWINS: Plan = {
-  stone: lo(['bonker', 'pebbler', 'tuskback', 'spear_hunter', 'sabertooth', 'boulder_hurler', 'bolas_thrower'], ['rock_tosser', 'grumpy_toad'], 'stampede'),
-  bronze: lo(['hoplite', 'javelineer', 'war_chariot', 'phalangite', 'tragic_chorus', 'belly_bowman', 'rhodian_slingers'], ['archer_tower', 'gorgon_bust'], 'tidal_wave'),
-  medieval: lo(['footman', 'longbowman', 'destrier_knight', 'pikeman', 'friar', 'warhammer_sergeant', 'crossbowman'], ['crossbow_nest', 'honk_ballista'], 'arrow_storm'),
-  gunpowder: lo(['corsair', 'fusilier', 'cuirassier', 'grenadier', 'bagpiper', 'wall_gunner', 'voltigeurs'], ['swivel_gun', 'chainshot_cannon'], 'smoke_screen'),
-  industrial: lo(['riveter', 'carbineer', 'steam_golem', 'harpoon_gunner', 'sapper', 'steam_driller', 'bomb_bowler'], ['gatling_gun', 'tesla_tower'], 'iron_horse'),
-  modern: lo(['trench_raider', 'rifleman', 'tankette', 'bazooka_trooper', 'gyrocopter', 'sticky_bomber', 'smg_squad'], ['flak_gun', 'searchlight_sniper'], 'paratroopers'),
-  future: lo(['photon_knight', 'pulse_trooper', 'walker_mech', 'rail_gunner', 'emp_saboteur', 'plasma_lancer', 'needle_gunner'], ['arc_coil', 'gravity_well'], 'orbital_lance'),
+  stone: lo(['bonker', 'pebbler', 'tuskback', 'spear_hunter', 'herbalist', 'boulder_hurler', 'bolas_thrower'], ['log_roller', 'grumpy_toad'], 'stampede'),
+  bronze: lo(['hoplite', 'javelineer', 'war_chariot', 'phalangite', 'tragic_chorus', 'belly_bowman', 'thracian_raider'], ['archer_tower', 'gorgon_bust'], 'tidal_wave'),
+  medieval: lo(['footman', 'longbowman', 'crossbowman', 'yeoman_archer', 'friar', 'pikeman', 'warhammer_sergeant'], ['trebuchet', 'honk_ballista'], 'arrow_storm'),
+  gunpowder: lo(['corsair', 'powder_monkey', 'cuirassier', 'grenadier', 'bagpiper', 'wall_gunner', 'fusilier'], ['swivel_gun', 'chainshot_cannon'], 'smoke_screen'),
+  industrial: lo(['riveter', 'carbineer', 'steam_golem', 'harpoon_gunner', 'sapper', 'steam_driller', 'bomb_bowler'], ['steam_hammer', 'tesla_tower'], 'iron_horse'),
+  modern: lo(['trench_raider', 'commando', 'tankette', 'bazooka_trooper', 'bulldozer', 'bulldog_sergeant', 'rifleman'], ['flak_gun', 'searchlight_sniper'], 'paratroopers'),
+  future: lo(['photon_knight', 'pulse_trooper', 'needle_gunner', 'emp_saboteur', 'repair_drone', 'rail_gunner', 'plasma_lancer'], ['cryo_pod', 'gravity_well'], 'orbital_lance'),
   cosmic: lo(['star_legionnaire', 'ion_ranger', 'hover_tank', 'graviton_halberdier', 'void_whisperer', 'antimatter_rifler', 'moonlings'], ['starburst_gun', 'tachyon_lance'], 'starfall'),
 };
 

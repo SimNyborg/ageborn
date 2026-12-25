@@ -4,6 +4,7 @@
  * active War Plan at its own card levels, played by the Balanced brain at the opponent's tier) on the same seed.
  * The 60% target comes from the tier choice (A6.8), so it holds when the recruits win as often as the bots.
  * Run: npx tsx docs/reports/fix55-opponents/strength.ts <arenaIndex> <from> <to> <format>
+ * Each line is "seed labelled found" (W: the bot won); a "skip" row is a Warden match, left out of both rates.
  */
 import { content } from '@/content';
 import { createMeta } from '@/meta';
@@ -43,7 +44,9 @@ for (let m = from; m < to; m += 1) {
   };
   for (const online of [false, true]) {
     const o = online ? found : process.env.TWIN ? twin() : M.pickOpponent(s, 'ladder', content, clock, { format });
-    if (o.generalId === 'warden') { row.push('skip'); continue; }
+    // The Warden is the labelled Ladder's boss (A6.8, 1 in 5 Arena 8 matches): no found player replaces him, so the
+    // row counts only the found side; leave these rows out of both rates.
+    if (o.generalId === 'warden') { row.push('skip'); if (process.env.DETAIL) row.push('-'); continue; }
     const setup = matchSetupFor(s, o, 'ladder', content, {});
     const sim = createSim(setup.config);
     const foe = createBot(setup.brain.profile, 1, botSeed(setup.config.seed, 1), content);

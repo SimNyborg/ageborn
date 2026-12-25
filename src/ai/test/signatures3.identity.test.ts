@@ -32,12 +32,16 @@ const ROWS: readonly Row[] = [
   {
     drop: 0,
     k: { name: 'w1.future twins VIII vs boomsworth VI', format: 'w1.future', seed: 306, generals: ['twins', 'boomsworth'], tiers: [8, 6], level: 7, plans: 'general' },
-    at: { ticks: 5797, winner: 1, commands: 124, commandHash: 4187320986, finalHash: 1140641142 },
+    // Item 55 design-4 (FIX55-OPPONENTS, 2026-12-25): Ada's new Future plan; same winner, at the window's end.
+    // Was { ticks: 5797, winner: 1, commands: 124, commandHash: 4187320986, finalHash: 1140641142 }
+    at: { ticks: 7200, winner: 1, commands: 171, commandHash: 120280283, finalHash: 3516225505 },
   },
   {
     drop: 1,
     k: { name: 'short boomsworth VI vs twins VII', format: 'short', seed: 304, generals: ['boomsworth', 'twins'], tiers: [6, 7], level: 7, plans: 'general' },
-    at: { ticks: 8932, winner: 0, commands: 217, commandHash: 262468635, finalHash: 1151405784 },
+    // Item 55 design-4 (FIX55-OPPONENTS, 2026-12-25): Ada & Ivo's new plan; the higher tier (the Twins, VII) now wins.
+    // Was { ticks: 8932, winner: 0, commands: 217, commandHash: 262468635, finalHash: 1151405784 }
+    at: { ticks: 9520, winner: 1, commands: 233, commandHash: 1809660801, finalHash: 2283932200 },
   },
   {
     drop: 2,
