@@ -202,8 +202,10 @@ describe('the drop-3 strings (A18.17.9, A18.17.18)', () => {
     const k2 = new Set(signatureStringKeys(d2, 2));
     const added = keys.filter((k) => !k2.has(k));
     for (const k of ['kw.fuse.name', 'kw.fuse.rule', 'kw.dive.name', 'kw.dive.rule']) expect(added, k).toContain(k);
-    // The Sky Fortress's variant is Flying's: no variant chip of its own
-    expect(keys).not.toContain(kwVariantNameKey('flying', 'carpet'));
+    // The Sky Fortress's variant is Flying's: its chip key exists and still reads Flying, with no rule of its own
+    expect(keys).toContain(kwVariantNameKey('flying', 'carpet'));
+    expect(s(kwVariantNameKey('flying', 'carpet'))).toBe(s('kw.flying.name'));
+    expect(keys).not.toContain(kwVariantRuleKey('flying', 'carpet'));
     expect(kwVariantRuleKey('heal', 'repair')).toBe('kw.heal.repair.rule');
   });
 
@@ -314,11 +316,11 @@ describe('the reworded shared rules hold for every card that uses them (A18.17.1
 });
 
 describe('drop 3 moves neither the live content nor drops 1 and 2 (A18.17.13, PLAN-3)', () => {
-  /** Hashes at origin/main-ipy06f 6159b8bb, before drop 3 (scripted full-format matches, balanced against rush). */
+  /** Hashes at origin/main-ipy06f f40ed382 (G3a and F2 round 2 merged), before drop 3 (scripted full-format matches, balanced against rush). */
   const PINS: Record<number, { hash: string; matches: [number, number, number][] }> = {
     0: { hash: '7261ed9b', matches: [[11, 12000, 1588339755], [12, 8193, 613357037]] },
     1: { hash: 'd20a3fe7', matches: [[11, 12000, 3210052169], [12, 10191, 478376379]] },
-    2: { hash: 'f3b63269', matches: [[11, 12000, 416596347], [12, 10211, 3384959889]] },
+    2: { hash: '05253a87', matches: [[11, 12000, 416596347], [12, 10211, 3384959889]] },
   };
 
   it('keeps the live, drop-1 and drop-2 content hashes', () => {

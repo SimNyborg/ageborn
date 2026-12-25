@@ -412,7 +412,7 @@
     "grand_marshal": {
       "name": "Grand Marshal",
       "desc": "Legendary commander. His sabre sweep hits 2 enemies, nearby allies deal 15% more damage, and every 10 s he calls a cannonball onto the nearest enemy within 400.",
-      "sig": { "desc": "Every 10 s he orders the advance: nearby allies move 20% faster and hit 15% harder for 4 s. His sabre sweeps two, and he calls a cannonball onto the nearest enemy within 400 just as often." },
+      "sig": { "desc": "Every 8 s he orders the advance: nearby allies move 20% faster and hit 15% harder for 4 s. His sabre sweeps two, and every 10 s he calls a cannonball onto the nearest enemy within 400." },
       "strong": "Making a cavalry wave land at once.",
       "weak": "The Wall Gunner and the Grenadier (triple damage to him), and the Voltigeurs, which hop away from his sabre."
     },
@@ -1403,7 +1403,7 @@
     "hook": { "name": "Hook", "rule": "The first hit of each fight drags the target toward it." },
     "lob": { "name": "Lob", "rule": "Throws over its own troops in an arc, splashing where it lands." },
     "volley": { "name": "Volley", "rule": "Fires several shots at once that land around the target or in a row behind it." },
-    "flying": { "name": "Flying", "rule": "Flies over the lane: only attacks that hit air reach it." },
+    "flying": { "name": "Flying", "rule": "Flies over the lane: only attacks that hit air reach it.", "carpet": { "name": "Flying" } },
     "firingLine": { "name": "Firing Line", "rule": "Two or more of one line card side by side: the front kneels and both hit harder. Against a charge they form a Square." },
     "burn": { "name": "Burn", "rule": "Its hits set the target burning for a few seconds. A burning troop heals half as much." },
     "focus": { "name": "Focus", "rule": "Each hit in a row on one target hits harder. A new target, a stun or a stagger resets it." },

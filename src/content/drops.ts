@@ -149,8 +149,12 @@ export function signatureStringKeys(c: Pick<Content, 'economy' | 'units'>, drop:
     const s = u.signature;
     if (!s) continue;
     keys.add(u.nameKey).add(u.descKey).add(s.strongKey).add(s.weakKey).add(kwNameKey(s.family)).add(kwRuleKey(s.family));
-    // Drop 3 (A18.17.18): a variant's own chip and rule; Flying's variants keep the Flying chip (the field feeds the count)
-    if (s.variant !== undefined && s.family !== 'flying') keys.add(kwVariantNameKey(s.family, s.variant)).add(kwVariantRuleKey(s.family, s.variant));
+    // Drop 3 (A18.17.18): a variant's own chip and rule. Flying's variants keep the Flying chip and rule: their chip key
+    // exists (the chip reads it for every variant) and says "Flying"; the field otherwise only feeds the count
+    if (s.variant !== undefined) {
+      keys.add(kwVariantNameKey(s.family, s.variant));
+      if (s.family !== 'flying') keys.add(kwVariantRuleKey(s.family, s.variant));
+    }
   }
   for (const k of formationsIn(c)) keys.add(formationNameKey(k)).add(formationRuleKey(k));
   for (const k of dropFlavourKeys(drop)) keys.add(k);
