@@ -37,7 +37,7 @@
  * `ctx.forms` as it is when no membership changed.
  */
 import type { Side } from '@/contracts';
-import { isLeaping, isStunned } from '../damage';
+import { isLeaping } from '../damage';
 import { emit } from '../events';
 import { centreDist, edgeDist } from '../geometry';
 import { chargeLive } from '../signatures';
@@ -62,6 +62,7 @@ import {
 } from '../sigRules';
 import type { Ctx, UnitRt } from '../state';
 import { isLed } from '../leadRules';
+import { hardlightOn, shieldDown } from './hardlight';
 import { alive, unitRules } from '../units';
 
 interface Entry {
@@ -116,17 +117,19 @@ export function formationSystem(ctx: Ctx): void {
     u.coverBp = 0;
     u.coverStops = 0;
     // A grace ends when it runs out, and at once for a troop that died, is stunned or leaps (F1).
-    if (u.graceUntil !== undefined && (u.graceUntil < ctx.tick || !alive(u) || u.air || isLeaping(u) || isStunned(u))) {
+    // A hardlight trooper the EMP switched off leaves as a stunned one does (`shieldDown`, signatures drop 3, A18.17.18).
+    if (u.graceUntil !== undefined && (u.graceUntil < ctx.tick || !alive(u) || u.air || isLeaping(u) || shieldDown(ctx, u))) {
       u.graceUntil = undefined;
       u.graceForm = undefined;
     }
     if (!alive(u) || u.fort) continue;
+    if (u.coverOffUntil !== undefined) hardlightOn(ctx, u);
     const leaping = isLeaping(u);
     if (square && (leaping || chargeLive(ctx, u))) threats[u.side].push(u);
     if (u.air || leaping) continue;
     // Cover (A18.17.3): a troop that is not stunned holds its shield up for its side.
     const cover = unitRules(ctx, u).sig?.cover;
-    if (cover && !isStunned(u)) {
+    if (cover && !shieldDown(ctx, u)) {
       u.coverBehind = cover.behind;
       u.coverBp = cover.bp;
       u.coverStops = cover.stops;
@@ -168,7 +171,7 @@ export function formationSystem(ctx: Ctx): void {
         const role = sig ? sig.role : ROLE_NONE;
         e.u = u;
         e.role = role;
-        e.member = !isStunned(u);
+        e.member = !shieldDown(ctx, u);
         e.charging = role === ROLE_CHARGER && chargeLive(ctx, u);
         e.shooting = role === ROLE_LINE && u.lastEngagedTick >= ctx.tick - 1;
         roles[role] = (roles[role] ?? 0) + 1;

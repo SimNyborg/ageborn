@@ -12,6 +12,7 @@
  * - Smooth on phones: sections render lazily (`content-visibility`), chips scroll smoothly, and the
  *   jump honours Reduce motion.
  */
+import { cardWarPathPlace } from '@/content/warPathChapters';
 import { ageNameKey, rarityNameKey } from '@/content/keys';
 import type { AgeId, Rarity } from '@/contracts';
 import { UNIT_CLASSES, type CardClass } from '@/core/cardClass';
@@ -41,7 +42,7 @@ function useSourceLine() {
   const { save, content, t } = useUi();
   return (id: string): string => {
     const p = content.powers[id];
-    if (p) return powerSourceText(p, t);
+    if (p) return powerSourceText(p, t, cardWarPathPlace(content, p));
     const age = content.units[id]?.age ?? content.turrets[id]?.age;
     const arena = age ? capsuleArenaFor(save.value, content, age) : null;
     return arena === null ? t('ui.dex.src.capsule') : t('ui.dex.src.capsuleArena', { n: arena });
