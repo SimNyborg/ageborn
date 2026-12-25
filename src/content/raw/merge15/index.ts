@@ -1,0 +1,284 @@
+/**
+ * Queue item 15, phase 1: the Future and Cosmic ages merged into one Future Age, behind its release switch
+ * (`docs/design-history/item15-merge-future-cosmic.md` 3 and 5, 6.3). Owner decision 2026-12-24 ("Fremtiden og Kosmos
+ * skal lægges sammen").
+ *
+ * This is item 15's own overlay kind, not a `SignatureOverlay`: it moves rows between ages and changes the age list,
+ * which a unit patch cannot. `applyMerge15` takes the raw and meta tables (live, or with signature drops 1 and 2
+ * applied) and returns the merged tables:
+ *
+ * - every Cosmic row (20 troops and the Swarmling, 6 turrets, 8 powers, 6 forts) joins the Future with its id, name,
+ *   art and rarity, after the Future's own rows (so every "first card of the age" rule keeps today's answer), with
+ *   every number P scales moved to the Future's scale (`rescale.ts`, 3.4), then the merge's own tuning
+ *   ({@link MERGE15_TUNING}, empty until the tuning run after drop 2's release run);
+ * - the two turret pairs and two fort pairs that the rescale makes identical get small variants of rules that already
+ *   exist (3.5): the Ray Gun marks, the Shard Launcher fires a volley, the Bolt Buoy chains, the Shuttle Pad sends a
+ *   gunner;
+ * - the age list stops at the Future: no Cosmic scale row, the Future's fallback threshold is `null` (the last age),
+ *   and every window is generated again over seven ages, so the windows that reached the Cosmic Age disappear and
+ *   every window from Stone is unchanged (5.3);
+ * - the meta tables follow (5.2-5.8): the roster shape, the Generals' Future War Plans, one Future region of the War
+ *   Path in two chapters, the arenas' drop ages and Arena 3's one Future Age Unlock, the Future's scenes and base
+ *   skins and the AI Commanders' names.
+ *
+ * The live game never imports this module: `src/content/drops.ts` (`contentFor({ merge15: true })`) does, for the
+ * tools, tests and dev pages. {@link MERGE15_LIVE} is false until the switch-on commit, which folds these rows into
+ * `raw/future.ts` with the save migration (`src/save/merge15`), the `AgeId` change and the new live content hash.
+ *
+ * Pure: `applyMerge15` returns patched copies; its inputs are never mutated and the rows it does not touch are shared.
+ */
+import type { PowerDef, TurretDef, UnitDef } from '@/contracts/content';
+import type { AgeId, CardId } from '@/contracts/ids';
+import type { Loadout } from '@/contracts/sim';
+import type { FortSpec } from '@/core/forts';
+import { formatsFor } from '../economy';
+import { buildLevels, REGIONS } from '../warPath';
+import type { RawAgeScale, RawAgeTables, RawContent } from '../types';
+import { cloneData } from '../../util';
+import type { AgeRosterShape, GeneralId, MetaTables, WarPathTables } from '../../types';
+import { patchUnit, type UnitPatch } from '../signatures';
+import { raw as liveRaw } from '../index';
+import { rescaleFort, rescalePower, rescaleTurret, rescaleUnit } from './rescale';
+
+export { MERGE15_P_FROM, MERGE15_P_TO, rescale, rescaleAttack, rescaleFort, rescalePower, rescaleTurret, rescaleUnit } from './rescale';
+
+/**
+ * The release switch: false until the switch-on commit (item 15 6.3), then true. While it is false the live game plays
+ * eight ages and `contentFor({ merge15: true })` is item 15's measuring build; once true the live content is merged
+ * and the overlay is a no-op (the drops then read the live Future rows).
+ */
+export const MERGE15_LIVE = false;
+
+/** The age that leaves, and the age it joins. */
+export const MERGE15_FROM: AgeId = 'cosmic';
+export const MERGE15_INTO: AgeId = 'future';
+
+/** The age list of the merged content, Stone to Future (7 ages). */
+export const MERGE15_AGES: readonly AgeId[] = ['stone', 'bronze', 'medieval', 'gunpowder', 'industrial', 'modern', 'future'];
+
+/**
+ * The merge's own tuning, by card, applied after the rescale (A2.14 per-card rows in `w1.future`, 5.10). Empty until
+ * the tuning run, which waits for drop 2's release-size run (6.3). Numbers only: a patch never sets `signature`,
+ * `formation` or a drop-3 kind field (those are drop 3's, `docs/requests/sig3-item15-interface-answer.md`).
+ */
+export const MERGE15_TUNING: Readonly<Record<CardId, UnitPatch>> = {};
+
+/**
+ * The turret variants (3.5): the rescale makes two turret pairs the same turret, so the second of each gets a rule
+ * that is already built. Applied after the rescale, as patches of the attack.
+ */
+export const MERGE15_TURRET_VARIANTS: Readonly<Record<CardId, (a: TurretDef['attack']) => TurretDef['attack']>> = {
+  // The Ray Gun paints: each hit marks the target for 2 s, +15% damage taken from every source (the Searchlight
+  // Sniper's rule at a smaller size). The Laser Pointer (pulse_laser) sprays: 20 every 0.3 s at range 360.
+  ion_turret: (a) => ({ ...a, onHit: [{ kind: 'mark', magnitudeBp: 1500, durationMs: 2000 }] }),
+  // The Shard Launcher fires a volley of four shards (the Rocket Battery's shape): four splashes of r40 around the
+  // aim point, a quarter of its rescaled 269 each; the Goo Mortar (plasma_mortar) keeps its one big blob of 270, r60.
+  starfall_battery: (a) => ({ ...a, damage: Math.round(a.damage / 4), splashRadius: 40, volley: 4, scatter: 50 }),
+};
+
+/**
+ * The fort variants (3.5): a default tower and a default camp take their numbers from the age's baselines, so after
+ * the merge the Sentry Pylon and the Bolt Buoy are one tower and the Clone Bay and the Shuttle Pad one camp.
+ */
+export const MERGE15_FORT_VARIANTS: Readonly<Record<CardId, Partial<FortSpec>>> = {
+  // The Bolt Buoy chains: its bolt jumps to a second foe within 80 lu, at 75% damage (the Tesla Pylon's rule)
+  ion_spire: { towerMods: { damageBp: 7500, chain: { count: 2, hop: 80 } } },
+  // The Shuttle Pad sends a gunner: its levy is cloned from the age's Ranged Common at 35% (the Slinger Camp's rule),
+  // one every 12 s, one at a time
+  warp_barracks: { levyFrom: { group: 'ranged', hpBp: 3500, damageBp: 3500 } },
+};
+
+/** The Shuttle Pad's camp timing with its gunner levy (the Slinger Camp's). */
+const SHUTTLE_PAD_CAMP = { everyMs: 12000, maxAlive: 1 } as const;
+
+/** The merged age's roster shape (3.3): troops 16 / 12 / 8 / 4, turrets 6 / 4 / 2, powers 8 / 8, forts 3 / 3 / 3 / 3. */
+export const MERGE15_ROSTER_SHAPE: AgeRosterShape = {
+  units: { common: 16, rare: 12, epic: 8, legendary: 4 },
+  turrets: { common: 6, rare: 4, epic: 2 },
+  powers: { home: 8, field: 8 },
+  forts: { wall: 3, tower: 3, camp: 3, trap: 3 },
+  kits: 2,
+};
+
+/**
+ * The three crews of the merged age (3.2): art direction and copy, not a rule (no tag the sim reads). The Album's
+ * Future section shows them as three headings; the War Path's Future region runs from the City to the Moon.
+ */
+export const MERGE15_CREWS: Readonly<Record<'city' | 'fleet' | 'moon', readonly CardId[]>> = {
+  city: [
+    'photon_knight', 'android_pair', 'barrier_trooper', 'hover_bike', 'pulse_trooper', 'needle_gunner', 'arc_lobber', 'walker_mech',
+    'crab_mech', 'rail_gunner', 'plasma_lancer', 'repair_drone', 'overclock_engineer', 'holo_projector', 'emp_saboteur', 'jetpack_trooper',
+    'particle_cannon', 'overload_android', 'drone_carrier', 'chrono_titan',
+  ],
+  fleet: [
+    'star_legionnaire', 'void_skimmer', 'ion_ranger', 'nova_thrower', 'star_mortar', 'hover_tank', 'graviton_halberdier', 'antimatter_rifler',
+    'starwarden', 'warp_stalker', 'star_fighter', 'mothership',
+  ],
+  moon: ['moonlings', 'crystal_guard', 'asteroid_golem', 'bio_weaver', 'void_whisperer', 'gravity_sage', 'swarm_matron', 'star_leviathan'],
+};
+
+/**
+ * The Support Rares one Future Age Unlock gives (3.6): today each age's Unlock gives its first Support Rare, and the
+ * merged Arena 3 gate gives one Future Age Unlock with both halves' cards, the Repair Drone and the Beacon Keeper.
+ */
+export const MERGE15_UNLOCK_RARES: Readonly<Partial<Record<AgeId, readonly CardId[]>>> = { future: ['repair_drone', 'starwarden'] };
+
+/** Seven troops, two turrets and both power slots (A18.9, A2.9.9). */
+function plan(units: readonly CardId[], turrets: readonly [CardId, CardId], home: CardId, field: CardId): Loadout {
+  if (units.length !== 7) throw new Error(`merge15: a War Plan needs 7 troops (${units.join(', ')})`);
+  return { units: [...units], turrets: [...turrets], powers: { home, field } };
+}
+
+/**
+ * Each General's one Future War Plan from the merged 40 troops, by its style (5.1). The Fleet-and-Moon variants for
+ * the Moon levels are the cut list's item 2 (6.8): one Future plan serves both chapters.
+ */
+export const MERGE15_GENERAL_PLANS: Readonly<Partial<Record<GeneralId, Loadout>>> = {
+  // Balanced, leans on Heavies, never an Anti-heavy card (A8 match 2's rule, kept in every age)
+  pip: plan(['pulse_trooper', 'photon_knight', 'walker_mech', 'hover_tank', 'repair_drone', 'star_legionnaire', 'ion_ranger'], ['pulse_laser', 'arc_coil'], 'orbital_lance', 'drone_swarm'),
+  // The raiders and chargers
+  kettle: plan(['android_pair', 'hover_bike', 'void_skimmer', 'walker_mech', 'rail_gunner', 'jetpack_trooper', 'pulse_trooper'], ['pulse_laser', 'ion_turret'], 'orbital_lance', 'comet_run'),
+  // The Barrier Trooper and the shooters behind it
+  moss: plan(['barrier_trooper', 'photon_knight', 'pulse_trooper', 'ion_ranger', 'walker_mech', 'rail_gunner', 'needle_gunner'], ['cryo_pod', 'gravity_well'], 'orbital_lance', 'drone_swarm'),
+  // The four Heavies
+  ledger: plan(['photon_knight', 'pulse_trooper', 'walker_mech', 'crab_mech', 'hover_tank', 'asteroid_golem', 'rail_gunner'], ['pulse_laser', 'plasma_mortar'], 'orbital_lance', 'nanite_surge'),
+  // The Arc Lobber, the Star Mortar and the Dish Crawler
+  boomsworth: plan(['photon_knight', 'arc_lobber', 'star_mortar', 'particle_cannon', 'walker_mech', 'rail_gunner', 'pulse_trooper'], ['plasma_mortar', 'starfall_battery'], 'orbital_lance', 'drone_swarm'),
+  // The counter-pickers' answers: the EMP and the anti-tank pair
+  twins: plan(['photon_knight', 'pulse_trooper', 'walker_mech', 'rail_gunner', 'emp_saboteur', 'antimatter_rifler', 'void_whisperer'], ['arc_coil', 'tachyon_lance'], 'orbital_lance', 'drone_swarm'),
+  // The four Anti-heavies
+  rook: plan(['photon_knight', 'pulse_trooper', 'crab_mech', 'rail_gunner', 'plasma_lancer', 'graviton_halberdier', 'antimatter_rifler'], ['tractor_beam', 'gravity_well'], 'orbital_lance', 'drone_swarm'),
+  // The supports and her power timing
+  tempest: plan(['photon_knight', 'pulse_trooper', 'walker_mech', 'rail_gunner', 'repair_drone', 'starwarden', 'gravity_sage'], ['pulse_laser', 'gravity_well'], 'nano_mesh', 'target_painter'),
+  // The Clock Titan, the Mothership and two Epics (the only General with Legendaries, A6.8)
+  warden: plan(['photon_knight', 'pulse_trooper', 'rail_gunner', 'chrono_titan', 'mothership', 'emp_saboteur', 'warp_stalker'], ['pulse_laser', 'tachyon_lance'], 'orbital_lance', 'warp_strike'),
+};
+
+/** The ex-Cosmic rows, from a raw table that still has the Cosmic Age (throws on one that does not). */
+function cosmicTable(r: RawContent): RawAgeTables {
+  const t = r.ages.find((a) => a.age === MERGE15_FROM);
+  if (!t) throw new Error('merge15: these raw tables have no Cosmic table (merged already?)');
+  return t;
+}
+
+function tuned(u: UnitDef): UnitDef {
+  const p = MERGE15_TUNING[u.id];
+  return p ? patchUnit(u, p) : u;
+}
+
+/** The ex-Cosmic units of `r` on the Future's scale, with the merge's tuning, in table order. */
+function foldedUnits(r: RawContent): UnitDef[] {
+  return cosmicTable(r).units.map((u) => tuned(rescaleUnit(u)));
+}
+
+function foldedTurrets(r: RawContent): TurretDef[] {
+  return cosmicTable(r).turrets.map((t) => {
+    const x = rescaleTurret(t);
+    const v = MERGE15_TURRET_VARIANTS[t.id];
+    return v ? { ...x, attack: v(x.attack) } : x;
+  });
+}
+
+function foldedForts(r: RawContent): FortSpec[] {
+  return (cosmicTable(r).forts ?? []).map((f) => {
+    const x = rescaleFort(f);
+    const v = MERGE15_FORT_VARIANTS[f.id];
+    if (!v) return x;
+    const out: FortSpec = { ...x, ...cloneData(v) };
+    if (f.id === 'warp_barracks' && out.camp) out.camp = { ...out.camp, ...SHUTTLE_PAD_CAMP };
+    return out;
+  });
+}
+
+/** The merged scale rows: Stone to Future, the Future the last age (no fallback threshold, 5.1). */
+function mergedScale(scale: RawContent['ageScale']): Partial<Record<AgeId, RawAgeScale>> {
+  const out: Partial<Record<AgeId, RawAgeScale>> = {};
+  for (const id of MERGE15_AGES) {
+    const s = scale[id];
+    if (!s) throw new Error(`merge15: no scale row for ${id}`);
+    out[id] = id === MERGE15_INTO ? { ...s, xpToNext: null } : { ...s };
+  }
+  return out;
+}
+
+/** The raw tables merged (see the module doc). */
+export function mergeRaw(r: RawContent): RawContent {
+  const units = foldedUnits(r);
+  const turrets = foldedTurrets(r);
+  const forts = foldedForts(r);
+  const ages: RawAgeTables[] = r.ages
+    .filter((t) => t.age !== MERGE15_FROM)
+    .map((t) => (t.age === MERGE15_INTO ? { ...t, units: [...t.units, ...units], turrets: [...t.turrets, ...turrets], forts: [...(t.forts ?? []), ...forts] } : t));
+  const powers: PowerDef[] = r.powers.map((p) => (p.age === MERGE15_FROM ? rescalePower(p) : p));
+  return { ...r, ages, powers, ageScale: mergedScale(r.ageScale), formats: formatsFor(MERGE15_AGES) };
+}
+
+/** The ex-Cosmic cards a War Path grant names by level, side node or stars, which the Moon chapter grants (5.4). */
+function moonGrants(r: RawContent): Record<CardId, AgeId> {
+  const out: Record<CardId, AgeId> = {};
+  const t = cosmicTable(r);
+  for (const f of t.forts ?? []) if (f.source === 'warPath') out[f.id] = MERGE15_FROM;
+  for (const p of r.powers) if (p.age === MERGE15_FROM && p.source === 'warPath') out[p.id] = MERGE15_FROM;
+  return out;
+}
+
+/** The War Path with one Future region of two chapters: the City (L1-L10), then the Moon (L11-L20) (5.4). */
+export function mergedWarPath(base: WarPathTables, grants: Record<CardId, AgeId>): WarPathTables {
+  const rows = REGIONS.map((x) => (x.age === MERGE15_FROM ? { ...x, chapterOf: MERGE15_INTO } : x));
+  return { ...cloneData(base), ...buildLevels(rows), cardChapter: grants };
+}
+
+/** The meta tables merged (5.2-5.8). `r` is the raw table before the merge (for the Moon chapter's grants). */
+export function mergeMeta(m: MetaTables, r: RawContent): MetaTables {
+  const rosterShape = { ...m.rosterShape, [MERGE15_INTO]: cloneData(MERGE15_ROSTER_SHAPE) } as MetaTables['rosterShape'];
+  delete (rosterShape as Partial<MetaTables['rosterShape']>)[MERGE15_FROM];
+
+  const generals = cloneData(m.generals);
+  for (const g of Object.values(generals.list)) {
+    const wp = g.warPlan;
+    if (!wp) continue;
+    delete wp[MERGE15_FROM];
+    const p = MERGE15_GENERAL_PLANS[g.id];
+    if (p && wp[MERGE15_INTO]) wp[MERGE15_INTO] = cloneData(p);
+  }
+
+  const arenas = cloneData(m.arenas);
+  for (const a of arenas.list) {
+    a.dropAges = a.dropAges.filter((x) => x !== MERGE15_FROM);
+    for (const g of a.gateRewards) if (g.kind === 'ageUnlock') g.ages = g.ages.filter((x) => x !== MERGE15_FROM);
+  }
+
+  const cosmetics = cloneData(m.cosmetics);
+  for (const item of cosmetics.collections.items) if ('age' in item && item.age === MERGE15_FROM) item.age = MERGE15_INTO;
+
+  const names = cloneData(m.names);
+  const city = names.commanders[MERGE15_INTO];
+  const fleet = names.commanders[MERGE15_FROM];
+  if (city && fleet) {
+    names.commanders[MERGE15_INTO] = { given: [...city.given, ...fleet.given], surnames: [...city.surnames, ...fleet.surnames] };
+    delete names.commanders[MERGE15_FROM];
+  }
+
+  return { ...m, rosterShape, generals, arenas, cosmetics, names, warPath: mergedWarPath(m.warPath, moonGrants(r)) };
+}
+
+/**
+ * The raw and meta tables with item 15's merge applied, as patched copies (inputs never mutated; untouched rows
+ * shared). Pass tables that still have the Cosmic Age: the live tables, or the live tables with signature drops 1
+ * and 2 applied (`src/content/drops.ts` applies drops 1-2, then this, then drop 3).
+ */
+export function applyMerge15(r: RawContent, m: MetaTables): { raw: RawContent; meta: MetaTables } {
+  return { raw: mergeRaw(r), meta: mergeMeta(m, r) };
+}
+
+/**
+ * Every unit row of the merged Future after the fold, the rescale and the merge's tuning, by id: the 40 troops and
+ * the hidden summons (`holo_decoy`, `attack_drone`, `swarmling`). Built from the live raw tables at module load (no
+ * signature drop touches a Future or Cosmic row before drop 3). Units only: a camp's levy is compiled from its fort
+ * and is not here. Drop 3's Future patches are written as deltas over these rows (the interface answer, section 2).
+ */
+export const mergedFutureRows: Readonly<Record<CardId, UnitDef>> = Object.freeze(
+  Object.fromEntries(
+    (mergeRaw(liveRaw).ages.find((t) => t.age === MERGE15_INTO)?.units ?? []).map((u) => [u.id, Object.freeze(u)] as const),
+  ),
+);

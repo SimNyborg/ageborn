@@ -14,7 +14,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { CompiledContent } from '../../src/contracts';
 import { fnv1a32 } from '../../src/core';
-import { dropContent, signatureDrop } from './signatures';
+import { dropContent, merge15Run, signatureDrop } from './signatures';
 
 export const PATCH_ENV = 'AGEBORN_PATCH';
 
@@ -45,10 +45,11 @@ let cached: { key: string; content: CompiledContent } | null = null;
  */
 export function patchedGameContent(): CompiledContent {
   const drop = signatureDrop();
-  const base = dropContent(drop);
+  const merged = merge15Run();
+  const base = dropContent(drop, merged);
   const file = process.env[PATCH_ENV];
   if (!file) return base;
-  const key = `${drop}|${file}`;
+  const key = `${drop}|${merged ? 'm15' : ''}|${file}`;
   if (cached?.key === key) return cached.content;
   const patch = JSON.parse(readFileSync(file, 'utf8')) as Json;
   const content = applyPatch(base, patch, path.basename(file, path.extname(file)));

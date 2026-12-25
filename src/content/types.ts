@@ -1148,6 +1148,12 @@ export interface AgeRosterShape {
   turrets: { common: number; rare: number; epic: number };
   powers: { home: number; field: number };
   forts: Record<FortKind, number>;
+  /**
+   * How many A17.13 age kits the age holds (default 1): item 15's merged Future holds two, the Future's and the
+   * Cosmic's, so every "one per age" rule of the kit (starters, the starter wall, the power template, the scenes) counts
+   * twice there. Absent on every live age.
+   */
+  kits?: number;
 }
 
 export type RosterShape = Record<AgeId, AgeRosterShape>;
@@ -1225,6 +1231,19 @@ export interface WarPathRegion {
   levels: string[];
   /** X0: the region's side nodes (`wp.<age>.s1`, `s2`), once its content wave has shipped. */
   sides?: string[];
+  /**
+   * Item 15 (the merge, behind its switch): a region of two chapters, the Future's City and then the Moon (the old
+   * Cosmic levels, which keep their `wp.cosmic.*` ids). Absent on a region of one chapter, as every live region is.
+   */
+  chapters?: WarPathChapter[];
+}
+
+/** One chapter of a War Path region (item 15 5.4): its id (the id prefix of its levels), levels and side nodes. */
+export interface WarPathChapter {
+  /** The id prefix of the chapter's levels (`wp.<id>.l01`): `future` for the City, `cosmic` for the Moon. */
+  id: AgeId;
+  levels: string[];
+  sides?: string[];
 }
 
 export interface WarPathTables {
@@ -1232,6 +1251,12 @@ export interface WarPathTables {
   levels: Record<string, WarPathLevel>;
   /** Every level id in map order. */
   order: string[];
+  /**
+   * Item 15 (the merge, behind its switch): the War Path cards a chapter other than their age's first grants, by card:
+   * the ex-Cosmic powers and forts that the Moon chapter's levels, side nodes and stars grant (`wp.cosmic.*`). A card
+   * not listed is granted by its age's own levels, as every live card is. Absent in live content.
+   */
+  cardChapter?: Record<CardId, AgeId>;
   /** A18.6.2: the tier offset of each difficulty; Legendary always plays at `legendaryTier`. */
   difficulty: { order: Difficulty[]; tierOffset: Record<Difficulty, number>; legendaryTier: number; default: Difficulty };
   /** ★★★ needs this difficulty or harder (A18.7.4). */

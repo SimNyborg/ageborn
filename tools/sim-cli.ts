@@ -53,7 +53,7 @@ import { runSkill, SKILL_ROWS, skillDefaults, skillSections, type SkillRow } fro
 import { bool, int, list, parseArgs, str, type Args } from './lib/args';
 import { HeadlessMatch } from './lib/driver';
 import { PATCH_ENV, patchedGameContent } from './lib/patch';
-import { dropParams, dropReportDir, dropTitle, isDropRun, parseDrop, referenceContent, referenceDrop, setSignatureDrop, signatureDrop } from './lib/signatures';
+import { dropParams, dropReportDir, dropTitle, isDropRun, parseDrop, referenceContent, referenceDrop, setMerge15, setSignatureDrop, signatureDrop } from './lib/signatures';
 import { BALANCED_GENERAL, matchTickCap, seatLabel, type SeatSpec } from './lib/jobs';
 import { MatchTally } from './lib/metrics';
 import { leadOn, leadPart, setLead } from './lib/lead';
@@ -193,7 +193,7 @@ match: play signature drop n's content, DESIGN A18.17.13; workers inherit it thr
 reports name the drop and content hash and go to reports/sig<n>/ unless --out). Unknown flags are refused.`;
 
 /** Flags every command takes. */
-const COMMON_FLAGS = ['out', 'gate', 'workers'];
+const COMMON_FLAGS = ['out', 'gate', 'workers', 'merge15'];
 
 /** The flags of each command; anything else is a typo and must not silently start a default run. */
 export const COMMAND_FLAGS: Record<string, readonly string[]> = {
@@ -224,7 +224,8 @@ export const COMMAND_FLAGS: Record<string, readonly string[]> = {
 /** `--formats short,full`: validated format ids, or the default. */
 function formatList(v: string[], fallback: FormatId[]): FormatId[] {
   if (v.length === 0) return fallback;
-  for (const f of v) if (!Object.hasOwn(content.formats, f)) throw new Error(`unknown format "${f}" (${Object.keys(content.formats).join(', ')})`);
+  const formats = patchedGameContent().formats;
+  for (const f of v) if (!Object.hasOwn(formats, f)) throw new Error(`unknown format "${f}" (${Object.keys(formats).join(', ')})`);
   return v as FormatId[];
 }
 
@@ -344,6 +345,9 @@ export async function main(argv: readonly string[]): Promise<number> {
   if (patch !== '') process.env[PATCH_ENV] = path.resolve(patch);
   // `--signatures <n>`: signature drop n's content (DESIGN A18.17.13); workers inherit it through the environment.
   if (a.flags['signatures'] !== undefined) setSignatureDrop(parseDrop(String(a.flags['signatures'])));
+  // `--merge15`: item 15's merge of the Future and Cosmic ages on top of the drop (`contentFor({ merge15: true })`);
+  // workers inherit it through the environment.
+  if (bool(a, 'merge15', false)) setMerge15(true);
   // `--lead` (queue item 28's prototype): every match allows leading; workers inherit it through the environment.
   if (bool(a, 'lead', false)) setLead(true);
   switch (command) {

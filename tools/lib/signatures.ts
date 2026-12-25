@@ -20,9 +20,27 @@ import path from 'node:path';
 import type { CompiledContent } from '../../src/contracts';
 import { LIVE_SIGNATURE_DROP, content as liveContent } from '../../src/content';
 import { SIGNATURE_DROP_IDS, contentFor } from '../../src/content/drops';
+import { MERGE15_LIVE } from '../../src/content/raw/merge15';
 
 /** The env the tools share for the signature drop (also read by `tools/counters.ts`). */
 export const SIGNATURES_ENV = 'AGEBORN_SIGNATURES';
+
+/**
+ * The env the tools share for item 15's merge of the Future and Cosmic ages (`--merge15`, `contentFor({ merge15: true
+ * })`): `1` plays the merged content on top of the drop. Unset, the tools play the drop as the live game has it.
+ */
+export const MERGE15_ENV = 'AGEBORN_MERGE15';
+
+/** Whether the tools play item 15's merged content (the env's `--merge15`; nothing to add once the merge is live). */
+export function merge15Run(env: NodeJS.ProcessEnv = process.env): boolean {
+  return !MERGE15_LIVE && env[MERGE15_ENV] === '1';
+}
+
+/** Sets `--merge15` for this process and the worker threads it starts. */
+export function setMerge15(on: boolean): void {
+  if (on && !MERGE15_LIVE) process.env[MERGE15_ENV] = '1';
+  else delete process.env[MERGE15_ENV];
+}
 
 /** A drop number from text: an integer `contentFor` accepts (0 to the latest defined drop). Throws otherwise. */
 export function parseDrop(text: string): number {
@@ -39,9 +57,9 @@ export function signatureDrop(env: NodeJS.ProcessEnv = process.env): number {
   return text === undefined || text === '' ? LIVE_SIGNATURE_DROP : parseDrop(text);
 }
 
-/** Whether the tools play a drop other than the live one (a drop run: reports name it). */
+/** Whether the tools play a drop other than the live one, or the merged content (a drop run: reports name it). */
 export function isDropRun(env: NodeJS.ProcessEnv = process.env): boolean {
-  return signatureDrop(env) !== LIVE_SIGNATURE_DROP;
+  return signatureDrop(env) !== LIVE_SIGNATURE_DROP || merge15Run(env);
 }
 
 /** Sets the drop for this process and the worker threads it starts (the live drop clears the env). */
@@ -51,8 +69,12 @@ export function setSignatureDrop(drop: number): void {
   else process.env[SIGNATURES_ENV] = String(n);
 }
 
-/** The compiled content of a drop: the live `content` itself for the live drop. */
-export function dropContent(drop: number): CompiledContent {
+/**
+ * The compiled content of a drop: the live `content` itself for the live drop. `merged` (default: the `--merge15` env)
+ * adds item 15's merge on top.
+ */
+export function dropContent(drop: number, merged: boolean = merge15Run()): CompiledContent {
+  if (merged) return contentFor({ signatures: drop, merge15: true });
   return drop === LIVE_SIGNATURE_DROP ? liveContent : contentFor({ signatures: drop });
 }
 
@@ -66,7 +88,9 @@ export function referenceDrop(drop: number): number {
  * plays drop 0). The live drop and below have no reference but the live content.
  */
 export function referenceContent(drop: number): CompiledContent {
-  return drop <= LIVE_SIGNATURE_DROP ? liveContent : dropContent(referenceDrop(drop));
+  // A merged run is read against the same drop unmerged: what the merge itself changes (item 15 5.10).
+  if (merge15Run()) return dropContent(drop, false);
+  return drop <= LIVE_SIGNATURE_DROP ? liveContent : dropContent(referenceDrop(drop), false);
 }
 
 /**
@@ -75,21 +99,24 @@ export function referenceContent(drop: number): CompiledContent {
  */
 export function dropOfContent(c: CompiledContent): number | null {
   const hash = c.hash.split('~')[0];
-  for (const d of SIGNATURE_DROP_IDS) if (dropContent(d).hash === hash) return d;
+  for (const d of SIGNATURE_DROP_IDS) if (dropContent(d, false).hash === hash || (!MERGE15_LIVE && dropContent(d, true).hash === hash)) return d;
   return null;
 }
 
 /** The reports folder of a drop run: `<base>/sig<n>` (the live drop keeps `<base>`). */
-export function dropReportDir(base: string, drop: number): string {
+export function dropReportDir(base: string, drop: number, merged: boolean = merge15Run()): string {
+  if (merged) return path.join(base, drop === LIVE_SIGNATURE_DROP ? 'm15' : `sig${drop}-m15`);
   return drop === LIVE_SIGNATURE_DROP ? base : path.join(base, `sig${drop}`);
 }
 
 /** What a drop run's report adds to its params: its drop and content hash (nothing on a live run). */
-export function dropParams(content: CompiledContent, drop: number = signatureDrop()): Record<string, unknown> {
+export function dropParams(content: CompiledContent, drop: number = signatureDrop(), merged: boolean = merge15Run()): Record<string, unknown> {
+  if (merged) return { signatures: drop, merge15: true, contentHash: content.hash };
   return drop === LIVE_SIGNATURE_DROP ? {} : { signatures: drop, contentHash: content.hash };
 }
 
 /** A report title with its drop (unchanged on a live run). */
-export function dropTitle(title: string, drop: number = signatureDrop()): string {
-  return drop === LIVE_SIGNATURE_DROP ? title : `${title}, signatures drop ${drop}`;
+export function dropTitle(title: string, drop: number = signatureDrop(), merged: boolean = merge15Run()): string {
+  const merge = merged ? ', Future and Cosmic merged (item 15)' : '';
+  return drop === LIVE_SIGNATURE_DROP && !merged ? title : `${title}${drop === LIVE_SIGNATURE_DROP ? '' : `, signatures drop ${drop}`}${merge}`;
 }

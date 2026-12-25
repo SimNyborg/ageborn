@@ -78,7 +78,11 @@ const perTier = <T extends v.GenericSchema>(s: T) => byKeys(['clay', 'bronze', '
 const perSize = <T extends v.GenericSchema>(s: T) => byKeys(['small', 'medium', 'large', 'huge'], s);
 const perGroup = <T extends v.GenericSchema>(s: T) =>
   byKeys(['infantry', 'ranged', 'heavy', 'antiArmor', 'support', 'epic', 'legendary', 'fort'], s);
-const perAge = <T extends v.GenericSchema>(s: T) => byKeys(AGE_ORDER, s);
+/**
+ * A record by age. Its keys are checked against the content's own age list (`order.ages`, {@link checkAgeKeys}), not
+ * against every `AgeId`: item 15's merged build (`raw/merge15`) has seven ages, the live game eight.
+ */
+const perAge = <T extends v.GenericSchema>(s: T) => v.record(AGE, s);
 
 // ---------------------------------------------------------------------------------------------
 // Battle tables (B15 content.ts)
@@ -636,7 +640,7 @@ const GeneralsSchema = v.strictObject({
       }),
       scripted: v.boolean(),
       mirror: v.boolean(),
-      warPlan: v.nullable(v.partial(perAge(LoadoutSchema))),
+      warPlan: v.nullable(perAge(LoadoutSchema)),
       legendaryLevel: v.nullable(pos),
       counterWeightBp: bp,
       baseStartBp: bp,
@@ -964,7 +968,17 @@ const StarGoalSchema = v.variant('kind', [
   v.strictObject({ kind: v.literal('powerHits'), n: pos }),
 ]);
 const WarPathSchema = v.strictObject({
-  regions: v.array(v.strictObject({ age: AGE, baseTier: nonNeg, levels: v.array(v.string()), sides: v.optional(v.array(v.string())) })),
+  regions: v.array(
+    v.strictObject({
+      age: AGE,
+      baseTier: nonNeg,
+      levels: v.array(v.string()),
+      sides: v.optional(v.array(v.string())),
+      // Item 15's merged build: a region of two chapters (the City and the Moon)
+      chapters: v.optional(v.array(v.strictObject({ id: AGE, levels: v.array(v.string()), sides: v.optional(v.array(v.string())) }))),
+    }),
+  ),
+  cardChapter: v.optional(v.record(id, AGE)),
   levels: v.record(
     v.pipe(v.string(), v.regex(/^wp\.[a-z]+\.(l\d\d|s\d)$/)),
     v.strictObject({
@@ -1028,6 +1042,7 @@ export const ContentSchema = v.strictObject({
       turrets: v.strictObject({ common: pos, rare: pos, epic: pos }),
       powers: v.strictObject({ home: pos, field: pos }),
       forts: v.strictObject({ wall: pos, tower: pos, camp: pos, trap: pos }),
+      kits: v.optional(pos),
     }),
   ),
   cardArena: v.record(id, pos),
@@ -1159,7 +1174,8 @@ function checkForts(issues: Issues, c: Content): void {
     if (x.fortKind === 'tower') {
       const a = x.attack;
       // X0 tower variants may lob a small splash (≤ 30) or chain to 2 (the plan's lob and chain towers).
-      const area = variant ? (a?.splashRadius ?? 0) <= 30 && (a?.chain?.count ?? 0) <= 2 : !a?.splashRadius && !a?.chain;
+      // Item 15's merged Future: the second kit's tower is a variant too (the Bolt Buoy's chain, merge 3.5).
+      const area = variant || (c.rosterShape[x.age]?.kits ?? 1) > 1 ? (a?.splashRadius ?? 0) <= 30 && (a?.chain?.count ?? 0) <= 2 : !a?.splashRadius && !a?.chain;
       issues.check(a !== undefined && a.hitsGround && (a.windupPct ?? 0) === 0 && area && !a.pierce && !a.cleave, p, 'a tower has one single-target attack with 0% windup (variants: a small splash or a chain) (A16.14.3, X0)');
       if (a) {
         for (let i = 0; i < f.homePads; i += 1) {
@@ -1174,12 +1190,13 @@ function checkForts(issues: Issues, c: Content): void {
       issues.check(levy !== undefined && levy.levy === true && levy.age === x.age && levy.group === 'infantry', p, 'a camp sends a levy of its age (A16.14.3)');
     } else issues.check(x.camp === undefined, p, 'only camps spawn');
   }
-  for (const age of AGE_ORDER) {
+  for (const age of c.order.ages) {
     const kinds = list.filter((x) => x.age === age).map((x) => x.fortKind);
     const want = c.rosterShape[age].forts;
     const n = (k: FortKind): number => kinds.filter((x) => x === k).length;
     if (list.length > 0) issues.check(n('wall') === want.wall && n('tower') === want.tower && n('camp') === want.camp && n('trap') === want.trap, `forts.${age}`, 'forts per kind follow the roster shape (A16.14.4, X0)');
-    if (list.length > 0) issues.check(list.filter((x) => x.age === age && x.fortKind === 'wall' && x.source === 'starter').length === 1, `forts.${age}`, 'one starter wall per age (A16.14.6)');
+    const kits = c.rosterShape[age].kits ?? 1;
+    if (list.length > 0) issues.check(list.filter((x) => x.age === age && x.fortKind === 'wall' && x.source === 'starter').length === kits, `forts.${age}`, 'one starter wall per age kit (A16.14.6)');
     // A16.14.1 cover invariant: a large fort on the last Home pad stops a small attacker inside the long-range Common turret's reach.
     const long = longCommonRange(c, age);
     if (long > 0) issues.check(lastHome + halfLarge + halfSmall <= long, `forts.${age}`, `the blocked front (${lastHome + halfLarge + halfSmall}) stands inside the long-range Common turret (${long}) (A16.14.1)`);
@@ -1290,9 +1307,9 @@ function checkCollection(issues: Issues, c: Content): void {
   const turrets = [...c.order.turrets, ...unreleased.filter((x) => c.turrets[x] !== undefined)].map((x) => c.turrets[x]);
   const powerCount = c.order.powers.length + unreleased.filter((x) => c.powers[x] !== undefined).length;
   const shape = c.rosterShape;
-  const total = (f: (a: AgeId) => number): number => AGE_ORDER.reduce((n, a) => n + f(a), 0);
+  const total = (f: (a: AgeId) => number): number => c.order.ages.reduce((n, a) => n + f(a), 0);
   const want: Record<Rarity, number> = { common: 0, rare: 0, epic: 0, legendary: 0 };
-  for (const age of AGE_ORDER) {
+  for (const age of c.order.ages) {
     const s = shape[age];
     for (const r of ['common', 'rare', 'epic', 'legendary'] as const) want[r] += s.units[r] + (r === 'legendary' ? 0 : s.turrets[r]);
   }
@@ -1306,7 +1323,7 @@ function checkCollection(issues: Issues, c: Content): void {
   for (const r of ['common', 'rare', 'epic', 'legendary'] as const) {
     issues.check(count(r) === want[r], 'collection', `${want[r]} ${r} cards (rosterShape), found ${count(r)}`);
   }
-  for (const age of AGE_ORDER) {
+  for (const age of c.order.ages) {
     const s = shape[age];
     const p = `ages.${age}`;
     const us = units.filter((u) => u.age === age);
@@ -1317,13 +1334,14 @@ function checkCollection(issues: Issues, c: Content): void {
     issues.check(of('epic').every((u) => u.group === 'epic') && of('legendary').every((u) => u.group === 'legendary'), p, 'Epic and Legendary units use their own groups');
     const starters = us.filter((u) => u.starter === true);
     const st = (g: RoleGroup, r: Rarity): number => starters.filter((u) => u.group === g && u.rarity === r).length;
-    issues.check(starters.length === 4 && st('infantry', 'common') === 1 && st('ranged', 'common') === 1 && st('heavy', 'common') === 1 && st('antiArmor', 'rare') === 1, p, 'four starters: an Infantry, Ranged and Heavy Common and the Anti-heavy Rare (A3, X0)');
+    const k = s.kits ?? 1;
+    issues.check(starters.length === 4 * k && st('infantry', 'common') === k && st('ranged', 'common') === k && st('heavy', 'common') === k && st('antiArmor', 'rare') === k, p, 'four starters per kit: an Infantry, Ranged and Heavy Common and the Anti-heavy Rare (A3, X0)');
     issues.check(us.some((u) => u.group === 'support' && u.rarity === 'rare'), p, 'a Support Rare (A3)');
     const ts = turrets.filter((t) => t?.age === age);
     const tr = (r: 'common' | 'rare' | 'epic'): number => ts.filter((t) => t?.rarity === r).length;
     issues.check(tr('common') === s.turrets.common && tr('rare') === s.turrets.rare && tr('epic') === s.turrets.epic, p, `${s.turrets.common} / ${s.turrets.rare} / ${s.turrets.epic} turrets by rarity (rosterShape)`);
-    issues.check(ts.filter((t) => t?.starter === true).length === 2, p, 'two starter Common turrets (A3, X0)');
-    checkAgePowers(issues, p, Object.values(c.powers).filter((x) => x.age === age), s.powers);
+    issues.check(ts.filter((t) => t?.starter === true).length === 2 * k, p, 'two starter Common turrets per kit (A3, X0)');
+    checkAgePowers(issues, p, Object.values(c.powers).filter((x) => x.age === age), s.powers, k);
   }
   // X0: a content-wave card drops from the arena that unlocks its rarity (`cardArena`).
   for (const [card, arena] of Object.entries(c.cardArena)) {
@@ -1429,18 +1447,43 @@ export function escalationEndMs(steps: readonly { atMs: number; crumbleBpPerSec:
   return null;
 }
 
+/**
+ * The content's age list is `AGE_ORDER` itself, or `AGE_ORDER` with retired ages left out (item 15's merged build ends
+ * at the Future), and every record by age holds exactly those ages.
+ */
+function checkAgeKeys(issues: Issues, c: Content): void {
+  const list = c.order.ages;
+  const pos = list.map((a) => AGE_ORDER.indexOf(a));
+  issues.check(list.length > 0 && pos.every((x, i) => x >= 0 && (i === 0 || x > (pos[i - 1] as number))), 'order.ages', 'the ages are AGE_ORDER in order, retired ages left out');
+  issues.check(list[0] === AGE_ORDER[0], 'order.ages', 'the first age is the Stone Age');
+  const want = [...list].sort().join(',');
+  const records: [string, object][] = [
+    ['ages', c.ages],
+    ['int.baseHp', c.int.baseHp],
+    ['int.xpToNext', c.int.xpToNext],
+    ['rosterShape', c.rosterShape],
+    ['names.commanders', c.names.commanders],
+  ];
+  for (const [path, rec] of records) issues.check(Object.keys(rec).sort().join(',') === want, path, `holds exactly the ages ${list.join(', ')}`);
+  for (const g of Object.values(c.generals.list)) {
+    if (g.warPlan) for (const age of Object.keys(g.warPlan)) issues.check(list.includes(age as AgeId), `generals.${g.id}.warPlan.${age}`, 'a War Plan names only ages of the content');
+  }
+}
+
 function checkAgesAndFormats(issues: Issues, c: Content): void {
-  AGE_ORDER.forEach((age, i) => {
+  checkAgeKeys(issues, c);
+  const ageList = c.order.ages;
+  ageList.forEach((age, i) => {
     const a = c.ages[age];
     issues.check(a.index === i, `ages.${age}`, 'index follows age order');
     // Base max HP is the same multiple of P in every age (A2.2): 8,000 × P since the MVP balance pass,
     // 10,000 × P in the frozen fixture.
-    const ref = c.ages[AGE_ORDER[0] as AgeId];
+    const ref = c.ages[ageList[0] as AgeId];
     issues.check(a.baseHp * ref.pBp === ref.baseHp * a.pBp && a.baseHp <= a.pBp, `ages.${age}`, 'base max HP = k × P in every age, k ≤ 10,000 (A2.2)');
-    issues.check((a.xpToNext === null) === (i === AGE_ORDER.length - 1), `ages.${age}`, 'only the last age has no threshold');
+    issues.check((a.xpToNext === null) === (i === ageList.length - 1), `ages.${age}`, 'only the last age has no threshold');
   });
   for (const [key, f] of Object.entries(c.formats)) {
-    const idx = f.ages.map((a) => AGE_ORDER.indexOf(a));
+    const idx = f.ages.map((a) => ageList.indexOf(a));
     issues.check(f.id === key, `formats.${key}`, 'a format is stored under its id');
     // A17.15 rule 4 / A18.3.4: ages in increasing order; every format but the tutorial is a window of
     // consecutive ages (it may start in a later age).
@@ -1554,29 +1597,33 @@ function checkPower(issues: Issues, p: string, pw: PowerDef): void {
  * sweep and one control (two after the wave); Field: an assault, a precision or siege tool, a support
  * and (after the wave) one whole-lane power (H7).
  */
-function checkAgePowers(issues: Issues, p: string, ps: readonly PowerDef[], shape: AgeRosterShape['powers']): void {
+/** `kits`: the age kits the age holds (item 15's merged Future: 2); every count of the template is per kit. */
+function checkAgePowers(issues: Issues, p: string, ps: readonly PowerDef[], shape: AgeRosterShape['powers'], kits = 1): void {
   const home = ps.filter((x) => x.slot === 'home');
   const field = ps.filter((x) => x.slot === 'field');
-  const wave = shape.home === 4 && shape.field === 4;
+  const k = kits;
+  const wave = shape.home === 4 * k && shape.field === 4 * k;
   issues.check(home.length === shape.home && field.length === shape.field, p, `${shape.home} Home and ${shape.field} Field Age Powers (rosterShape, A5.7)`);
-  issues.check(home.filter((x) => x.source === 'starter').length === 1, p, 'one Home starter (A2.9.8)');
-  issues.check(field.filter((x) => x.source === 'starter').length === 1, p, 'one Field starter (A2.9.8)');
-  issues.check(ps.filter((x) => x.source === 'road').length === 1, p, 'one Trophy Road power (A2.9.8)');
+  issues.check(home.filter((x) => x.source === 'starter').length === k, p, 'one Home starter per kit (A2.9.8)');
+  issues.check(field.filter((x) => x.source === 'starter').length === k, p, 'one Field starter per kit (A2.9.8)');
+  issues.check(ps.filter((x) => x.source === 'road').length === k, p, 'one Trophy Road power per kit (A2.9.8)');
   const wp = ps.filter((x) => x.source === 'warPath');
-  issues.check(wp.length === ps.length - 3, p, 'every other power comes from the War Path (A2.9.8)');
+  issues.check(wp.length === ps.length - 3 * k, p, 'every other power comes from the War Path (A2.9.8)');
   const levels = wp.map((x) => (x.warPathSide !== undefined ? `s${x.warPathSide}` : String(x.warPathLevel))).sort();
-  issues.check(levels.join() === (wave ? '3,5,7,9,s1' : '5,7,9'), p, wave ? 'War Path powers at levels 3, 5, 7 and 9 and side node s1 (A2.9.8, X0)' : 'War Path powers at levels 5, 7 and 9 (A2.9.8)');
+  const kitLevels = wave ? ['3', '5', '7', '9', 's1'] : ['5', '7', '9'];
+  const want = kitLevels.flatMap((x) => Array.from({ length: k }, () => x)).sort();
+  issues.check(levels.join() === want.join(), p, wave ? 'War Path powers at levels 3, 5, 7 and 9 and side node s1, per kit (A2.9.8, X0)' : 'War Path powers at levels 5, 7 and 9, per kit (A2.9.8)');
   const has = (list: readonly PowerDef[], fams: readonly PowerFamily[]): number => list.filter((x) => fams.includes(x.family)).length;
   // Home: a bombard and a sweep (one of each family), and a control (Flak in an air age); two after the wave.
-  issues.check(has(home, ['bombard']) >= 1 && has(home, ['sweep']) >= 1, p, 'Home: a bombard and a sweep (A5.7)');
-  issues.check(has(home, ['snare', 'pull', 'stun', 'flak']) === (wave ? 2 : 1), p, wave ? 'Home: two controls (X0)' : 'Home: one control (Flak in an air age) (A5.7)');
-  const starterHome = home.find((x) => x.source === 'starter');
-  issues.check(starterHome !== undefined && isAreaDamage(starterHome), p, 'the Home starter is an area damage power (A5.7)');
+  issues.check(has(home, ['bombard']) >= k && has(home, ['sweep']) >= k, p, 'Home: a bombard and a sweep per kit (A5.7)');
+  issues.check(has(home, ['snare', 'pull', 'stun', 'flak']) === (wave ? 2 : 1) * k, p, wave ? 'Home: two controls per kit (X0)' : 'Home: one control (Flak in an air age) per kit (A5.7)');
+  const starterHomes = home.filter((x) => x.source === 'starter');
+  issues.check(starterHomes.length > 0 && starterHomes.every(isAreaDamage), p, 'the Home starter is an area damage power (A5.7)');
   // Field: an assault, a precision or siege tool, a support, and (after the wave) a whole-lane power.
-  issues.check(has(field, ['charge', 'frontBarrage']) === 1, p, 'Field: one assault (charge or front barrage) (A5.7)');
-  issues.check(has(field, ['strike', 'suppress']) === 1, p, 'Field: one precision or siege tool (strike or Suppress) (A5.7)');
-  issues.check(has(field, ['rally', 'ward', 'mend', 'cloud', 'drop']) === 1, p, 'Field: one support (buff, cloud or drop) (A5.7)');
-  issues.check(has(field, ['volley', 'signal']) === (wave ? 1 : 0), p, wave ? 'Field: one whole-lane power (H7)' : 'no whole-lane power before the age\'s wave');
+  issues.check(has(field, ['charge', 'frontBarrage']) === k, p, 'Field: one assault (charge or front barrage) per kit (A5.7)');
+  issues.check(has(field, ['strike', 'suppress']) === k, p, 'Field: one precision or siege tool (strike or Suppress) per kit (A5.7)');
+  issues.check(has(field, ['rally', 'ward', 'mend', 'cloud', 'drop']) === k, p, 'Field: one support (buff, cloud or drop) per kit (A5.7)');
+  issues.check(has(field, ['volley', 'signal']) === (wave ? 1 : 0) * k, p, wave ? 'Field: one whole-lane power per kit (H7)' : 'no whole-lane power before the age\'s wave');
 }
 
 function checkGenerals(issues: Issues, c: Content): void {
@@ -1620,7 +1667,7 @@ function checkGenerals(issues: Issues, c: Content): void {
       }
     }
     if (!gen.scripted) {
-      for (const age of AGE_ORDER) issues.check(gen.warPlan[age] !== undefined, p, `War Plan has no ${age} loadout`);
+      for (const age of c.order.ages) issues.check(gen.warPlan[age] !== undefined, p, `War Plan has no ${age} loadout`);
     }
   }
   const board = g.conquest.board;
@@ -1722,7 +1769,7 @@ function checkMeta(issues: Issues, c: Content): void {
   // Anti-heavy Rares are in the starter kit since owner feedback 2026-09-29).
   const unlockAges = new Set(c.arenas.list.flatMap((a) => a.gateRewards.flatMap((r) => (r.kind === 'ageUnlock' ? r.ages : []))));
   const scripted = new Set(cap.script.flatMap((s) => s.cards));
-  for (const age of AGE_ORDER) {
+  for (const age of c.order.ages) {
     const support = c.order.units.map((x) => c.units[x]).find((u) => u?.age === age && u.group === 'support' && u.rarity === 'rare');
     if (!support) continue;
     issues.check(scripted.has(support.id) || unlockAges.has(age), `capsules.script`, `"${support.id}" (the ${age} Support Rare) never arrives (A3)`);
@@ -1872,7 +1919,8 @@ function checkCollections(issues: Issues, c: Content): void {
   // PLAN 2b: two scenes per age at most (the classic scene of each age is not an item; Track A's test
   // asks for exactly two once the 16 rows are in).
   for (const age of c.order.ages) {
-    issues.check(items.filter((x) => x.collection === 'scene' && x.age === age).length <= 2, `cosmetics.collections.scene.${age}`, 'at most two scenes per age');
+    const kits = c.rosterShape[age]?.kits ?? 1;
+    issues.check(items.filter((x) => x.collection === 'scene' && x.age === age).length <= 2 * kits, `cosmetics.collections.scene.${age}`, 'at most two scenes per age kit');
   }
   const sum = (r: Record<string, number>) => Object.values(r).reduce((a, b) => a + b, 0);
   issues.check(sum(col.drops.capsuleRarityBp) === 10000, 'cosmetics.collections.drops', 'capsule rarity odds sum to 100%');
