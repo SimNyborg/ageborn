@@ -1,6 +1,6 @@
 /*
  * The collect moment (queue item 48, `collect.ts`): the layer over a UI root, the flying pieces, their light
- * trails, Dust's shed sparkles, the landing rings and sparks, the "+N" and the wallet chip that drops in where
+ * trails, Dust's shed grains, the landing rings and chips, the "+N" and the wallet chip that drops in where
  * a screen has no counter of its own. Everything here is moved by Web Animations on transform and opacity
  * only; the layer never takes input.
  */
@@ -26,12 +26,13 @@
   --ring: #ffd36e;
   --flash: rgba(255, 214, 120, 0.75);
 }
+/* Dust's light is the grit's own cool moonstone, not a violet glow (queue item 55, ui-1). */
 .ui-collect--dust {
-  --glow: rgba(200, 168, 255, 0.55);
-  --trail-head: rgba(240, 232, 255, 0.95);
-  --trail-tail: rgba(150, 110, 255, 0);
-  --ring: #d8c4ff;
-  --flash: rgba(196, 160, 255, 0.7);
+  --glow: rgba(214, 228, 255, 0.42);
+  --trail-head: rgba(236, 242, 250, 0.9);
+  --trail-tail: rgba(160, 176, 200, 0);
+  --ring: #dfe7f2;
+  --flash: rgba(214, 226, 245, 0.65);
 }
 
 /* A piece: the currency's art in its own soft light. */
@@ -79,7 +80,7 @@
   margin: -2.5px 0 0 -84px;
 }
 
-/* Dust's shed sparkles and the sparks thrown on the last landing. */
+/* Dust's shed grains and the chips thrown on the last landing. */
 .ui-collect__glint,
 .ui-collect__spark {
   position: absolute;
@@ -178,4 +179,11 @@
     width: 22px;
     height: 22px;
   }
+}
+
+/* Dust's shed grains are finer than the landing chips. */
+.ui-collect--dust .ui-collect__glint {
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
 }
