@@ -39,8 +39,8 @@ const entries = [...EN.entries()];
 const BANNED = /\b(unleash\w*|elevate\w*|embark\w*|ultimate\w*|forge your|testament|realms?|tapestry|delve\w*|immers\w*|seamless\w*|vital role)\b/i;
 /** The rarity words are fine; as adjectives they are not ("an epic battle"). */
 const RARITY_ADJECTIVE = /\b(epic|legendary)\b/;
-/** Keys that may use a rarity word as an adjective: a chat line punning on the rarity. */
-const RARITY_PUN = new Set(['cosmetic.quote.legendary.text']);
+/** Keys that may use a rarity word as an adjective: a chat line punning on the rarity (none today). */
+const RARITY_PUN = new Set<string>([]);
 const RESIDUE = /\b(as an ai|certainly|i'?m sorry|i apologi[sz]e|lorem ipsum|todo|fixme|tbd)\b|\{\{|\}\}|\bundefined\b|\bNaN\b|\[object /i;
 const KEY_SHAPE = /^[a-z][\w-]*(\.[\w-]+){2,}$/;
 const SHAPES = /\bnot just\b[^.]*\b(it'?s|but)\b|\bwhether you'?re\b/i;

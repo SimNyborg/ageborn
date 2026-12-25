@@ -236,7 +236,7 @@ describe('Customize: collections (A18.9.4)', () => {
 
   it('quotes: fixed lines only, toggled in and out of the wheel', () => {
     m = cust('quotes');
-    expect(text(m.q('[data-testid="quote-wheel"]')!)).toContain('Good luck, have fun!');
+    expect(text(m.q('[data-testid="quote-wheel"]')!)).toContain('Good luck. May your walls stand.');
     m.click('[data-testid="item-quote.respect"] button');
     expect(calls('equipCosmetic')).toEqual([]);
     m.click('[data-testid="item-quote.charge"] button');
