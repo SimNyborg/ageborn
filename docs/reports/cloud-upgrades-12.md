@@ -13,7 +13,7 @@ switch, off in the live game.
 | 1. Sim and content behind the switch | done | `7c58c4bb` (report in the next commit) |
 | 2. AI | done | `ce8252e2`; the FIX round's AI work in the next commit |
 | 3. UI | done | `Item 12 prototype, phase 3` (this commit) |
-| 4. Measurements and tuning | not started | |
+| 4. Measurements and tuning | done (measured; no number changed, see below) | `Item 12 prototype, phase 4` (this commit) |
 
 ## Feedback answered
 
@@ -158,9 +158,69 @@ horizon; whole Standard and Short matches where bots rank turrets and research r
 same commands twice; live bots never send a rank) and `tools/test/upgrades.switch.test.ts` (5 tests, including
 worker threads playing the same overlay). Every existing AI and tools test passes unchanged.
 
-## Measurements
+## Measurements (phase 4)
 
-None yet (phase 4).
+Every run is `npx tsx tools/sim-cli.ts <cmd> --mode smoke --workers 4`, with `--upgrades 1` (on) against the same
+run with `--upgrades 0` (off). Balanced mirror = tier V, General Echo, seed 101, `--matches 0 --no-scenarios`, 800
+matches per format unless said. New in the tools for this phase: the metrics count turret ranks and their gold
+(`turretRanked`), the mirror reports the upgrade share and purchases under the switch and gates them (A.7 gate 2), the
+proxies rank their turrets on the overlay (`turretRanks`; Arsenal maps to rank I, Quick Loaders to rank II), and the
+rows `no_upgrades`, `turret_rank_turtle` and `keep_turtle` exist (the turtles in the turtle band).
+
+**Balanced mirror (800 per format):**
+
+| Format | Run | Median | Final Bell | Research share | Upgrade share | Buys per side | Side 0 score |
+|---|---|---|---|---|---|---|---|
+| Short | off | 7:21 | 3.6% | 16.8% | - | 5 | 47.7% |
+| Short | on | 7:20 | 3.9% | 16.3% | 19.2% | 6 | 48.5% |
+| Standard | off | 10:33 | 8.1% | 17.1% | - | 7 | 48.9% |
+| Standard | on | 11:01 | 9.3% | 16.7% | 19.7% | 9 | 47.7% |
+| Full | off | 14:31 | 2.3% | 17.6% | - | 9 | 53.1% |
+| Full | on | 15:05 | 5.8% | 16.9% | 19.8% | 11 | 48.1% |
+
+Headless speed (Short plus Full mix, 2,006 matches, 4 workers): 339 ms per match off, 485 ms on (+43%). The Full War
+alone was not timed; at this ratio it stays under the 850 ms of gate 6, but the cost is real (see "Open").
+
+**Exploit rows** (tier VII, 100 per row and format): `no_upgrades` vs the upgrading Balanced script wins 29.0%
+[21.0, 38.5] Short and 28.0% [20.1, 37.5] Standard (off, `no_research` won 51.0% Short and 27.0% Standard).
+`turret_rank_turtle`, `keep_turtle`, `tech_turtle`, `fallback_turtle` and `turret_turtle` all win 0.0% [0.0, 3.7]
+against tier VII in both formats, with the switch on and off alike (a live finding, not caused by the paths), and
+never reach the Final Bell. `few_then_evolve` passes on (8.5% / 9.0% vs Normal, 2.0% / 1.0% vs Hard).
+
+**Strength** (smoke, Short and Standard): on 31 pass, 2 fail (tier 8 vs 6 Short 52.5%, tier 10 vs 8 Short 52.5%);
+off 3 fails (tiers not strictly rising in Short, tier 10 vs 8 Short 40.0% and Standard 52.5%). 40 matches per pair,
+so the two runs are alike within their noise.
+
+**Go/no-go (A.7):**
+
+1. `no_upgrades` at most 30%: **pass** (29.0% / 28.0%, both near the line).
+2. Upgrade share 20-30% Standard, 15-25% Short; 10-16 buys Standard: Short **pass** (19.2%); Standard **fail by a
+   hair** (19.7%, 9 buys). The owner's "about 1 coin in 4" is closer to 1 in 5 today.
+3. Final Bell not above today's, medians within ±30 s: Short **pass**; Standard median +28 s and the Bell +1.2 points
+   (within noise at 800 matches); Full **fail** (median +34 s, Bell 2.3% → 5.8%).
+4. Turtles at most 45% and at most 50% at the Bell: **pass** (0%, as live).
+5. Each side of a pair or fork taken at least 25% by tier V: **not measured** (the tools have no per-pick report yet).
+6. First-mover 47-53%: **pass** everywhere on (it improves Full from 53.1% to 48.1%); Full War under 850 ms: see above.
+
+**Tuning tried (numbers only, each reverted, Standard 800 unless said):**
+
+| Change | Upgrade share | Buys | Median | Bell |
+|---|---|---|---|---|
+| none (prototype numbers) | 19.7% | 9 | 11:01 | 9.3% |
+| turret ranks 75 / 150 / 225 (lever 2) | 19.7% | 9 | 11:05 | 8.9% |
+| bot turret-rank score 7,000 → 10,000 | 19.7% | 9 | 11:04 | 11.0% |
+| default General turret-rank bias 0 → 3,000 | 19.6% | 9 | 11:04 | 11.5% |
+| rank III 250 → 315 (lever 3), Standard / Full | 19.2% / 19.3% | 9 / 11 | 11:01 / 15:05 | 10.5% / 5.1% |
+
+Why nothing moved: the bots rank a turret only when they defend (the turret weight is near zero while they lead), so
+a cheaper rank or a higher score does not make them buy more, and the research count (7 in Standard) is set by the
+bot's plan, not by price. A probe of 24 Standard mirrors showed it plainly: in most matches one side buys 3-6 ranks
+(the side behind, at the underdog price) and the other buys none. The prototype numbers are therefore kept as
+designed; no lever was committed.
+
+**What would reach the targets (for the owner or the next builder):** the share and the buys need the bot to rank in
+calm moments too (an AI rule, not a number, which the brief kept out of phase 4); the longer Full War is the paths'
+extra defence, and the next lever to try is "rank III one age later". Both are listed under "Open".
 
 ## Phase 3: what was built
 
@@ -194,6 +254,9 @@ side 1's plate pips filled right to left (now left to right), "1.5 s." broke bef
 
 ## Not done yet
 
+- Phase 4 open: the bots' upgrade share is 19-20% (target about 25%) and Standard buys 9 (target 10-16); the Full War
+  runs 34 s longer with more Final Bells; gate 5 (pick balance) is unmeasured; the overlay costs about 43% headless
+  speed (the AI's rank reads are the first place to profile).
 - Phase 3 limits: no wall courses on the base; no rank-up sound of its own; the contact sheet
   does not show P3's art marks (other branch).
 - Phase 4: no measurements.

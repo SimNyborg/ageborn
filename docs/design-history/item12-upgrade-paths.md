@@ -784,6 +784,8 @@ Command: `turretRank { side, mount, branch? }`. Rejections in order: `badCommand
 
 **Levers when a gate fails, in this order:** rank I 125 → 100 (or Economy back to 150); turret ranks ±25 gold; rank III ±25%; rank III one age later; Heavy Shot ×1.35.
 
+**Measured in phase 4 (2026-12-25, smoke, 800 mirrors per format; the full tables are in `docs/reports/cloud-upgrades-12.md`):** gates 1, 4 and 6 pass; gate 2 passes in Short (19.2%) and misses Standard by a hair (19.7%, 9 buys); gate 3 passes in Short, is within noise in Standard (+28 s, Bell +1.2 points) and fails in Full (+34 s, Bell 2.3% → 5.8%); gate 5 is not measured. Turret-rank prices, rank III +25% and two bot weights did not move the share, because the bots rank only while defending; no number was changed. Reaching about 25% needs a bot rule for ranking in calm moments; the Full War's length points at "rank III one age later" next.
+
 ### A.8 What is cut from the prototype (and why)
 
 - **Teaching:** the War Path node, the first-affordable hint and its save flag (`ui-hint.turretRank`): they need WP11 and a save flag, and the prototype must not change saves.

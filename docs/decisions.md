@@ -4260,3 +4260,11 @@ phone draws about 23-27 MB of them.
   paying loss XP for a troop still on the lane would let a Support line farm XP. Once per age per side keeps it small.
 - **Master Gunners covers a power's shields and heals** as well as its damage (the FIX round's N4): Aegis, Field
   Hospital and Nanite Surge scale their buff pools by the same +12%.
+
+## Item 12 prototype, phase 4: no number tuned (UPGRADES-12, 2026-12-25)
+
+The measured upgrade share is 19-20% against a target of about 25%. Cheaper turret ranks, a dearer rank III, a higher
+bot rank score and a default rank bias all left it at 19.6-19.7% in 800 Standard mirrors, because the tier V bot ranks
+turrets only while it defends. Changing numbers that do not move the target would only add noise, so the prototype's
+numbers stay as designed and the gap is reported as an AI question (rank in calm moments) for the owner's next call.
+

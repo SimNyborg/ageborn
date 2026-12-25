@@ -63,6 +63,9 @@ export interface SideStats {
   research: string[];
   researchGold: number;
   researchDone: number;
+  /** Turret ranks bought and their gold, whole (queue item 12 prototype; absent off the switch and in older summaries). */
+  ranks?: number;
+  rankGold?: number;
   /** Gold earned in the match (start gold, passive income and bounties), whole. */
   goldEarned: number;
   /** Stance changes (A18.4.2; the stance toggler proxy). */
@@ -342,6 +345,12 @@ export class MatchTally {
       case 'researchDone':
         this.sides[e.side].researchDone += 1;
         break;
+      case 'turretRanked': {
+        const s = this.sides[e.side];
+        s.ranks = (s.ranks ?? 0) + 1;
+        s.rankGold = (s.rankGold ?? 0) + e.cost / 1000;
+        break;
+      }
       case 'goldEarned':
         this.sides[e.side].goldEarned += e.amount / 1000;
         break;

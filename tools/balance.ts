@@ -36,6 +36,7 @@ import { referenceContent, signatureDrop } from './lib/signatures';
 import { contentVariant } from './signatures/variants';
 import { baseTimeToKill, powerBudget, powerCoverage, type PowerBudget } from './lib/scenarios';
 import { meanDiff, median, pairedDelta, proportion, quantile, shareWithin, type Estimate } from './lib/stats';
+import { upgradesOn } from './lib/upgrades';
 import {
   ciWithinCheck,
   crashCheck,
@@ -142,6 +143,10 @@ export const TARGETS = {
   /** A18.12: research takes 15-25% of the gold; 5-8 items per side in a Standard War (median). */
   researchShare: { lo: 15, hi: 25 },
   researchItems: { lo: 5, hi: 8 },
+  /** Queue item 12 prototype (addendum A.7 go/no-go 2): upgrade share 20-30% Standard, 15-25% Short; 10-16 buys. */
+  upgradeShare: { lo: 20, hi: 30 },
+  upgradeShareShort: { lo: 15, hi: 25 },
+  upgradePurchases: { lo: 10, hi: 16 },
   /** Side 0's score in the mirror, its seeds paired with the bots' streams swapped (F1d). */
   firstMover: { lo: 47, hi: 53 },
   baseKill: { lo: 40, hi: 60 },
@@ -280,6 +285,12 @@ export interface MirrorStats {
   researchSharePct: number;
   /** Median research items started per side (A18.12). */
   researchItems: number;
+  /**
+   * Queue item 12 prototype (`--upgrades 1`, addendum A.7): Council and turret-rank gold as a share of all gold
+   * earned, percent, and the median purchases (picks started plus turret ranks) per side. Absent off the switch.
+   */
+  upgradeSharePct?: number;
+  purchases?: number;
   finalBellPct: number;
   /** Median seconds of evolve n (index 0 = first evolve), both sides pooled. */
   evolveMedianSec: number[];
@@ -322,8 +333,10 @@ export function mirrorStats(format: FormatId, ms: readonly MatchSummary[], conte
   const stays: number[][] = [];
   const leads: number[] = [];
   let researchGold = 0;
+  let rankGold = 0;
   let goldEarned = 0;
   const items: number[] = [];
+  const buys: number[] = [];
   for (const m of ms) {
     for (const s of m.sides) {
       let from = 0;
@@ -332,8 +345,10 @@ export function mirrorStats(format: FormatId, ms: readonly MatchSummary[], conte
         from = t;
       });
       researchGold += s.researchGold ?? 0;
+      rankGold += s.rankGold ?? 0;
       goldEarned += s.goldEarned ?? 0;
       items.push(s.research?.length ?? 0);
+      buys.push((s.research?.length ?? 0) + (s.ranks ?? 0));
     }
     if (m.winner !== null) {
       const w = m.sides[m.winner].evolveTicks[2];
@@ -354,6 +369,7 @@ export function mirrorStats(format: FormatId, ms: readonly MatchSummary[], conte
     evolveLeadSamples: leads.length,
     researchSharePct: goldEarned > 0 ? (researchGold * 100) / goldEarned : Number.NaN,
     researchItems: median(items),
+    ...(upgradesOn() ? { upgradeSharePct: goldEarned > 0 ? ((researchGold + rankGold) * 100) / goldEarned : Number.NaN, purchases: median(buys) } : {}),
     finalBellPct: ms.length ? (ms.filter((m) => m.finalBell).length * 100) / ms.length : Number.NaN,
     evolveMedianSec: evolves.map((xs) => median(xs)),
     evolveSamples: evolves.map((xs) => xs.length),
@@ -441,6 +457,15 @@ export function mirrorChecks(s: MirrorStats): Check[] {
         s.evolveLeadSamples,
       ),
     );
+  }
+  if (s.upgradeSharePct !== undefined && s.purchases !== undefined) {
+    // queue item 12 prototype (addendum A.7, go/no-go 2): Council and turret ranks take about a quarter of the gold
+    const us = fam === 'short' ? TARGETS.upgradeShareShort : TARGETS.upgradeShare;
+    checks.push(matches(rangeCheck(`mirror.${f}.upgradeShare`, `${name} War: upgrade share of gold (Council and turret ranks)`, s.upgradeSharePct, us.lo, us.hi, { target: `${us.lo}-${us.hi}% (item 12 A.7)`, show: (v) => fmtPct(v) })));
+    if (fam === 'standard') {
+      const pu = TARGETS.upgradePurchases;
+      checks.push(matches(rangeCheck(`mirror.${f}.purchases`, 'Standard War: upgrade purchases per side (median)', s.purchases, pu.lo, pu.hi, { target: `${pu.lo}-${pu.hi} (item 12 A.7)`, show: (v) => fmtNum(v, 1) })));
+    } else checks.push(infoCheck(`info.${f}.purchases`, `${name} War: upgrade purchases per side (median)`, fmtNum(s.purchases, 1), 'reported'));
   }
   const rs = TARGETS.researchShare;
   checks.push(matches(rangeCheck(`mirror.${f}.researchShare`, `${name} War: research share of gold`, s.researchSharePct, rs.lo, rs.hi, { target: `${rs.lo}-${rs.hi}% (A18.12)`, show: (v) => fmtPct(v) })));
@@ -831,7 +856,7 @@ export function balanceSections(r: Report<BalanceData>): string[] {
           (m.stayMedianSec ?? []).map((s) => fmtClock(s)).join(' / '),
           Number.isFinite(m.evolveLeadSec) ? `${fmtNum(m.evolveLeadSec, 1)} s` : '-',
           fmtPct(m.researchSharePct),
-          fmtNum(m.researchItems, 1),
+          m.upgradeSharePct !== undefined ? `${fmtNum(m.researchItems, 1)} (upgrades ${fmtPct(m.upgradeSharePct)}, ${fmtNum(m.purchases ?? Number.NaN, 1)} buys)` : fmtNum(m.researchItems, 1),
           fmtEstimate(m.firstMover, 1, '%'),
           fmtPct(m.turretSharePct),
         ]),

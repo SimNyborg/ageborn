@@ -14,6 +14,9 @@ import { runJobs } from '../lib/runner';
 import { SIGNATURES_ENV } from '../lib/signatures';
 import { UPGRADES_ENV, parseUpgrades, setUpgrades, upgradesOn, upgradesParams, upgradesReportDir, upgradesTitle } from '../lib/upgrades';
 import { COMMAND_FLAGS, main } from '../sim-cli';
+import { STRATEGIES, rankGoalOf } from '../proxies';
+import { TURTLES } from '../exploits';
+import type { CompiledContent } from '../../src/contracts';
 
 const saved = { up: process.env[UPGRADES_ENV], sig: process.env[SIGNATURES_ENV], patch: process.env[PATCH_ENV] };
 afterEach(() => {
@@ -94,3 +97,49 @@ describe('the upgrades switch', () => {
     await expect(main(['match', '--upgrades', 'maybe'])).rejects.toThrow(/--upgrades wants 1 or 0/);
   });
 });
+
+describe('phase 4 rows on the overlay (addendum A.7)', () => {
+  const paths = withUpgradePaths(content) as CompiledContent;
+
+  it('maps the old Defences picks to turret ranks, only on the overlay', () => {
+    expect(rankGoalOf(STRATEGIES.tech_turtle, paths)).toBe(1);
+    expect(rankGoalOf(STRATEGIES.fallback_turtle, paths)).toBe(2);
+    expect(rankGoalOf(STRATEGIES.turret_turtle, paths)).toBe(1);
+    expect(rankGoalOf(STRATEGIES.balanced, paths)).toBe(1);
+    expect(rankGoalOf(STRATEGIES.no_upgrades, paths)).toBe(0);
+    expect(rankGoalOf(STRATEGIES.turret_rank_turtle, paths)).toBe(3);
+    for (const id of ['tech_turtle', 'fallback_turtle', 'turret_rank_turtle', 'balanced'] as const) expect(rankGoalOf(STRATEGIES[id], content)).toBe(0);
+  });
+
+  it('holds the new turtles to the turtle band', () => {
+    expect(TURTLES).toContain('turret_rank_turtle');
+    expect(TURTLES).toContain('keep_turtle');
+  });
+
+  it('the turret rank turtle ranks its turrets and the metrics count them', async () => {
+    delete process.env[SIGNATURES_ENV];
+    delete process.env[PATCH_ENV];
+    setUpgrades(true);
+    const plan = baselinePlan(content);
+    const job: MatchJob = {
+      id: 0,
+      tag: 'rank_turtle',
+      seed: 31,
+      format: 'short',
+      level: 7,
+      plans: [STRATEGIES.turret_rank_turtle.plan(paths), plan],
+      seats: [
+        { kind: 'proxy', proxy: 'turret_rank_turtle' },
+        { kind: 'bot', generalId: 'pip', tier: 7 },
+      ],
+      subject: 0,
+      maxTicks: 6000,
+    };
+    const r = await runJobs([job], { workers: 0 });
+    const s = r.results[0]!.summary.sides;
+    expect(s[0].ranks ?? 0).toBeGreaterThan(0);
+    expect(s[0].rankGold ?? 0).toBeGreaterThan(0);
+    expect(s[0].rejected['rankLocked'] ?? 0).toBe(0);
+  }, 120_000);
+});
+
