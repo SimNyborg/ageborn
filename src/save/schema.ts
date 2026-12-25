@@ -318,6 +318,8 @@ export const SaveDocSchema = v.pipe(
       difficulty: v.picklist(['easy', 'normal', 'hard', 'expert', 'legendary']),
       lossStreak: count,
       legacy: v.boolean(),
+      // Item 55, design-8: Conquest stars carried onto the War Path (written by the fold's save step)
+      carried: v.optional(v.record(v.string(), v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(3)))),
     }),
     stats: v.object({
       matches: count,

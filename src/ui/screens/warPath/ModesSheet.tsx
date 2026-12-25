@@ -15,6 +15,7 @@
  *
  * No timers, no countdowns, no player counts. Mode cards use neutral surfaces (U5).
  */
+import { CONQUEST_FOLD_LIVE } from '@/content/conquestFold';
 import type { ComponentChildren } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import { Button } from '../../components/Button';
@@ -109,7 +110,8 @@ export function ModesSheet(p: {
         </Button>
       ),
     },
-    ...(u.conquest
+    // Item 55 design-8: Conquest folds into the War Path (A18.7.10); its card leaves with the switch on.
+    ...(u.conquest && !CONQUEST_FOLD_LIVE
       ? [
           {
             id: 'conquest' as const,

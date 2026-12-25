@@ -662,7 +662,9 @@ function Node(p: { n: MapNode; layout: MapLayout; show: MapShow; onTap: Props['o
   const hard = n.kind === 'elite';
   const hidden = p.show.hideOpen === n.level.id;
   const state = hidden ? 'locked' : n.state;
-  const stars = p.show.stars?.[n.level.id] ?? n.stars;
+  // Item 55 design-8: a Conqueror level shows the Conquest stars carried onto it until the player's own pass them.
+  const carried = n.carried ?? 0;
+  const stars = Math.max(p.show.stars?.[n.level.id] ?? n.stars, carried);
   const stamp = p.show.stamp && p.show.stamp.id === n.level.id ? p.show.stamp.from : null;
   const size = boss ? L.boss : side ? Math.round(L.node * 0.82) : L.node;
   const mist = state === 'locked' && n.ahead > MIST_AHEAD && !boss;
@@ -723,8 +725,8 @@ function Node(p: { n: MapNode; layout: MapLayout; show: MapShow; onTap: Props['o
           <CrownIcon size={16} />
         </span>
       ) : null}
-      {state === 'beaten' || stamp !== null ? (
-        <span class="wp-node__stars" aria-hidden="true">
+      {state === 'beaten' || stamp !== null || carried > 0 ? (
+        <span class={`wp-node__stars${state !== 'beaten' && stamp === null ? ' is-carried' : ''}`} aria-hidden="true" data-carried={carried > 0 ? carried : undefined}>
           {[1, 2, 3].map((k) => (
             <i
               key={k}

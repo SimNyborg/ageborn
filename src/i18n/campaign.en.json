@@ -11,7 +11,28 @@
     "level": {
       "tag": {
         "noEconomy": "No Economy research"
+      },
+      "conqueror": {
+        "label": "Conqueror",
+        "track": "{n}/{max} stars · next chest at {next}",
+        "done": "All {max} stars · every chest claimed"
+      },
+      "carried": {
+        "label": "From Conquest",
+        "one": "1 star carried over. The first-clear reward still waits.",
+        "many": "{n} stars carried over. The first-clear reward still waits."
       }
+    },
+    "road": {
+      "gate": {
+        "biggerCapsules": "Bigger capsules: more cards and Amber"
+      }
+    },
+    "result": {
+      "conqueror": "Conqueror stars {n}/{max}"
+    },
+    "profile": {
+      "conquerorStars": "Conqueror stars"
     }
   }
 }

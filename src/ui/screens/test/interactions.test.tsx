@@ -17,11 +17,25 @@ import { act } from 'preact/test-utils';
 import { primeWarPathSeen } from '../warPath/WarPathScreen';
 import { nodeKind } from '../model/warPath';
 
+// Item 55 design-8 folds Conquest into the War Path (`CONQUEST_FOLD_LIVE`, on). The board's own tests switch it off
+// for their case only; the getter reads the flag on every use.
+const fold = vi.hoisted(() => ({ live: true }));
+vi.mock('@/content/conquestFold', async (orig) => {
+  const mod = await orig<typeof import('@/content/conquestFold')>();
+  return {
+    ...mod,
+    get CONQUEST_FOLD_LIVE() {
+      return fold.live;
+    },
+  };
+});
+
 let m: Mounted | null = null;
 afterEach(() => {
   m?.unmount();
   m = null;
   vi.useRealTimers();
+  fold.live = true;
 });
 
 const calls = (name: string) => m!.log.calls.filter((c) => c.name === name);
@@ -674,6 +688,7 @@ describe('Capsules and Progress tabs (ui-plan 2.2, 4.1b, 4.6)', () => {
 
 describe('Mode select', () => {
   it('offers the arena formats, the shortest first, and locks Conquest and Skirmish for a new player', () => {
+    fold.live = false;
     m = mount({ save: { ...newPlayerSave(content), matchesPlayed: 0 }, routes: [{ id: 'home' }, { id: 'modeSelect' }] });
     // Owner decision 2026-10-03: every length is open from Arena 1; the Ladder card starts on the
     // length Home's Battle plays (the Short War), never the Long War.
@@ -683,6 +698,13 @@ describe('Mode select', () => {
     expect(m.q('[data-testid="conquest-open"]')).toBeNull();
     expect(m.q('[data-testid="skirmish-open"]')).toBeNull();
     expect(text(m.q('[data-testid="mode-conquest"]')!)).toContain('Unlocks in Arena 3');
+  });
+
+  it('has no Conquest card while Conquest is folded into the War Path', () => {
+    m = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'modeSelect' }] });
+    expect(m.q('[data-testid="mode-conquest"]')).toBeNull();
+    expect(m.q('[data-testid="conquest-open"]')).toBeNull();
+    expect(m.q('[data-testid="skirmish-open"]')).not.toBeNull();
   });
 
   it('sets up a Skirmish with Echo, difficulty, format, speed and standard levels', () => {
@@ -1355,6 +1377,7 @@ describe('Trophy Road, Conquest, Profile, Settings', () => {
   });
 
   it('opens a General and starts a Full War conquest match', () => {
+    fold.live = false;
     m = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'conquest' }] });
     m.click('[data-testid="cq-gen-ledger"]');
     m.click('[data-testid="cq-fight"]');
@@ -1362,7 +1385,15 @@ describe('Trophy Road, Conquest, Profile, Settings', () => {
     expect(m.router.current.value.id).toBe('vs');
   });
 
+  it('the Conquest route lands on the War Path while Conquest is folded into it', () => {
+    m = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'conquest' }] });
+    expect(m.q('[data-screen="warPath"]')).not.toBeNull();
+    expect(m.q('[data-testid="cq-board"]')).toBeNull();
+    expect(m.router.current.value.id).toBe('warPath');
+  });
+
   it('locked Generals cannot be fought', () => {
+    fold.live = false;
     m = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'conquest' }] });
     m.click('[data-testid="cq-gen-rook"]');
     expect(m.q('[data-testid="cq-fight"]')).toBeNull();

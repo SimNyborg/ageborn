@@ -584,6 +584,7 @@ const GateRewardSchema = v.variant('kind', [
   v.strictObject({ kind: v.literal('capsule'), tier: TIER }),
   v.strictObject({ kind: v.literal('ageUnlock'), ages: v.array(AGE) }),
   v.strictObject({ kind: v.literal('conquestUnlock') }),
+  v.strictObject({ kind: v.literal('biggerCapsules') }),
   v.strictObject({ kind: v.literal('skin'), skin: id }),
   v.strictObject({ kind: v.literal('wardenJoins') }),
 ]);

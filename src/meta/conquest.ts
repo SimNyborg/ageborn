@@ -10,9 +10,13 @@
  * - Conquest matches use no charges, change no trophies and do not move MMR.
  * - A result against a General that is not open yet (before Arena 3, or before the previous General
  *   is beaten) pays nothing: the board is the rule, not only the screen.
+ * - **Folded into the War Path** (`CONQUEST_FOLD_LIVE`, A18.7.10, item 55 design-8): the board never opens, so a
+ *   Conquest result pays nothing; the stars move to the Conqueror levels (`@/content/conquestFold`) and the
+ *   milestones pay from there (`applyConquerorMilestones`, called by the War Path).
  */
 import type { AgeId, MatchStats, RewardStep, SaveDoc } from '@/contracts';
 import type { ConquestRules, Content, GeneralId } from '@/content';
+import { CONQUEST_FOLD_LIVE, conquerorTrack, isConquerorLevel } from '@/content/conquestFold';
 import { grantCapsuleAt } from './capsules/grant';
 import { arenaOf } from './tables';
 import { addCosmetics, conquestStarTotal, unlockTitles } from './titles';
@@ -28,13 +32,13 @@ export interface ConquestEntry {
 
 const NO_STARS: [boolean, boolean, boolean] = [false, false, false];
 
-export function conquestUnlocked(s: SaveDoc, t: Content): boolean {
-  return arenaOf(s, t).index >= t.generals.conquest.unlockArena;
+export function conquestUnlocked(s: SaveDoc, t: Content, folded: boolean = CONQUEST_FOLD_LIVE): boolean {
+  return !folded && arenaOf(s, t).index >= t.generals.conquest.unlockArena;
 }
 
 /** The board with each General's stars and whether it is open (A6.10). */
-export function conquestBoard(s: SaveDoc, t: Content): ConquestEntry[] {
-  const unlocked = conquestUnlocked(s, t);
+export function conquestBoard(s: SaveDoc, t: Content, folded: boolean = CONQUEST_FOLD_LIVE): ConquestEntry[] {
+  const unlocked = conquestUnlocked(s, t, folded);
   let prevBeaten = true;
   return t.generals.conquest.board.map((b) => {
     const stars = s.conquest.stars[b.general] ?? NO_STARS;
@@ -66,10 +70,11 @@ export function applyConquest(
   stats: MatchStats,
   now: number,
   age?: AgeId,
+  folded: boolean = CONQUEST_FOLD_LIVE,
 ): { save: SaveDoc; steps: RewardStep[] } {
   const rules = t.generals.conquest;
   // Stars only count on the board as it stands: from Arena 3, each General after the previous one.
-  if (!conquestBoard(s, t).some((e) => e.general === generalId && e.open)) return { save: s, steps: [] };
+  if (!conquestBoard(s, t, folded).some((e) => e.general === generalId && e.open)) return { save: s, steps: [] };
   const had = s.conquest.stars[generalId] ?? NO_STARS;
   const got = starsEarned(rules, win, stats);
   const stars: [boolean, boolean, boolean] = [had[0] || got[0], had[1] || got[1], had[2] || got[2]];
@@ -102,4 +107,32 @@ export function applyConquest(
     if (m.title) save = addCosmetics(save, [m.title]);
   }
   return { save: unlockTitles(save, t).save, steps };
+}
+
+/**
+ * The Conqueror track's milestones on the War Path (A18.7.10, item 55 design-8): once the stars on the nine
+ * Conqueror levels (own or carried from Conquest) reach a milestone Conquest has not paid, it pays its capsule (a War
+ * Path Capsule of the milestone's tier) and its title. `levelId` is the level just played: only a Conqueror level can
+ * move the track. A no-op while the switch is off.
+ */
+export function applyConquerorMilestones(
+  s: SaveDoc,
+  t: Content,
+  levelId: string,
+  now: number,
+  folded: boolean = CONQUEST_FOLD_LIVE,
+): { save: SaveDoc; steps: RewardStep[] } {
+  if (!folded || !isConquerorLevel(t, levelId)) return { save: s, steps: [] };
+  const track = conquerorTrack(s, t);
+  let save = s;
+  const steps: RewardStep[] = [];
+  for (const m of track.milestones) {
+    if (!m.reached || save.conquest.milestonesClaimed.includes(m.stars)) continue;
+    save = { ...save, conquest: { ...save.conquest, milestonesClaimed: [...save.conquest.milestonesClaimed, m.stars] } };
+    const g = grantCapsuleAt(save, 'warPath', t, now, { tier: m.capsule });
+    save = g.save;
+    steps.push({ kind: 'capsule', capsuleId: g.capsule.id });
+    if (m.title) save = addCosmetics(save, [m.title]);
+  }
+  return steps.length > 0 ? { save: unlockTitles(save, t).save, steps } : { save, steps };
 }

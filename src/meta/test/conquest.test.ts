@@ -2,10 +2,14 @@
  * Conquest (DESIGN A6.10, C5 #34): stars pay once, milestones pay once, the board opens in order,
  * no charges, no trophies, no MMR.
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { SaveDoc } from '@/contracts';
 import { starsEarned } from '../conquest';
 import { C, M, TestClock, fresh, lastPending, matchInput, play, scripted, stats } from './helpers';
+
+// The board as it plays with the switch off (item 55 design-8 folds Conquest into the War Path; conquestFold.test.ts
+// covers the fold).
+vi.mock('@/content/conquestFold', async (orig) => ({ ...(await orig<typeof import('@/content/conquestFold')>()), CONQUEST_FOLD_LIVE: false }));
 
 const R = C.generals.conquest;
 

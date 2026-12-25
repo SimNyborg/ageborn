@@ -756,6 +756,11 @@
 .wp-star.is-on {
   color: #ffd23a;
 }
+/* design-8: stars carried from Conquest on a node not beaten yet: the same star, a duller gold, so the node
+   still reads as open. */
+.wp-node__stars.is-carried .wp-star.is-on {
+  color: #c9a24a;
+}
 .wp-star.is-stamp {
   animation: wp-stamp 220ms var(--ui-ease-back) both;
 }

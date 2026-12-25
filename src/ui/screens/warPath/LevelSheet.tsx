@@ -13,6 +13,7 @@
  */
 import { ageNameKey, capsuleTierNameKey, modifierNameKey } from '@/content/keys';
 import type { WarPathLevel } from '@/content';
+import { CONQUEST_FOLD_LIVE, carriedStars, conquerorTrack, isConquerorLevel } from '@/content/conquestFold';
 import type { WarPathDifficulty } from '@/contracts';
 import { GeneralPortrait } from '../../components/Avatar';
 import { Button } from '../../components/Button';
@@ -76,6 +77,10 @@ export function LevelSheet(p: {
     : null;
   const roleKey = `warPath.role.${level.role}`;
   const constraintKey = shown ? constraintTagKey(level) : null;
+  // Item 55 design-8: the nine Conqueror levels carry Conquest's track (A18.7.10).
+  const conqueror = CONQUEST_FOLD_LIVE && isConquerorLevel(content, level.id);
+  const track = conquerorTrack(s, content);
+  const carriedHere = conqueror ? (carriedStars(s, content)[level.id] ?? 0) : 0;
 
   const primary = locked ? undefined : (
     <Button kind="primary" size="l" icon={<SwordsIcon size={24} />} testid="level-play" autofocus onClick={() => p.onPlay(diff)}>
@@ -174,6 +179,24 @@ export function LevelSheet(p: {
             <span class="lv-row__label">{t('warPath.ui.modifiers')}</span>
             <span class="lv-row__value">{level.modifiers.length ? level.modifiers.map((m) => t(modifierNameKey(m))).join(', ') : t('warPath.ui.noModifiers')}</span>
           </li>
+          {conqueror ? (
+            <li class="lv-row" data-testid="level-conqueror">
+              <CastleIcon size={20} />
+              <span class="lv-row__label">{t('campaign.level.conqueror.label')}</span>
+              <span class="lv-row__value">
+                {track.next
+                  ? t('campaign.level.conqueror.track', { n: formatInt(track.stars, locale), max: formatInt(track.max, locale), next: formatInt(track.next.stars, locale) })
+                  : t('campaign.level.conqueror.done', { max: formatInt(track.max, locale) })}
+              </span>
+            </li>
+          ) : null}
+          {carriedHere > 0 && n.stars === 0 ? (
+            <li class="lv-row" data-testid="level-carried">
+              <StarIcon size={20} />
+              <span class="lv-row__label">{t('campaign.level.carried.label')}</span>
+              <span class="lv-row__value">{t(carriedHere === 1 ? 'campaign.level.carried.one' : 'campaign.level.carried.many', { n: carriedHere })}</span>
+            </li>
+          ) : null}
           {level.boss ? (
             <li class="lv-row lv-row--boss" data-testid="level-boss">
               <CrownIcon size={20} />

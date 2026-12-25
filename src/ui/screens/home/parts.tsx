@@ -2,6 +2,7 @@
  * The pieces of the Home screen (A9 #2). Each piece reads only the UI environment and the pure view
  * models, so a later illustrated village Home can reuse them as building pop-ups.
  */
+import { CONQUEST_FOLD_LIVE } from '@/content/conquestFold';
 import { arenaNameKey, capsuleKindNameKey, questNameKey } from '@/content/keys';
 import type { QuestReward } from '@/content/types';
 import type { OpponentSpec } from '@/contracts';
@@ -623,15 +624,20 @@ export function HomeNav() {
       lockKey: '',
       badge: rp.claimable,
     },
-    {
-      id: 'conquest',
-      route: { id: 'conquest' },
-      labelKey: 'ui.nav.conquest',
-      icon: <CastleIcon size={34} />,
-      locked: !u.conquest,
-      lockKey: 'ui.lock.arena',
-      lockParams: { n: u.conquestArena },
-    },
+    // Item 55 design-8: Conquest folds into the War Path (A18.7.10); its entry leaves with the switch on.
+    ...(CONQUEST_FOLD_LIVE
+      ? []
+      : [
+          {
+            id: 'conquest',
+            route: { id: 'conquest' },
+            labelKey: 'ui.nav.conquest',
+            icon: <CastleIcon size={34} />,
+            locked: !u.conquest,
+            lockKey: 'ui.lock.arena',
+            lockParams: { n: u.conquestArena },
+          } satisfies NavItem,
+        ]),
   ];
   // One pointer at a time, in this order, on an open entry the player has not opened yet.
   const pointer = items.find((it) => it.pointer && !it.locked && pointerDue(s, it.pointer))?.pointer ?? null;
