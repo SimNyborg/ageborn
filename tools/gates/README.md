@@ -161,6 +161,64 @@ stopped it (`bench worker (live) played content 7261ed9b, not 8222bb3c`). Shard 
 its failure note. 52e95fe fixes the worker. Drop 2's bench is measured on 8783233 (sim code identical to 8e45d24),
 under `quiet.sh`, with 3 runs and 3 rounds, and kept at `reports/d2-bench/bench`. The merge copies it in.
 
+### Drop 2, F2 cloud round 1: three machines
+
+The first confirmation round of fix round F2 (PLAN-2 8.2 F2b). It measures SIG-LEAD's round-1 candidate merged with
+`f2-gates` (the AI-off book's `sig2Active`, the Carbineer's self probe). The candidate is `f2-lead` db310fb: 72c7088's
+round-1 numbers on their own matrix (sig2-1ae4952b), with the raid guard e5b19be and the Spotting rule 6c6e8cf, plus
+SIG-CONTENT's texts, which change only strings and tests (content hashes: live 7261ed9b, drop 1 d20a3fe7, drop 2
+f3b63269). The go file is `tools/gates/f2-round-1.json`, committed on top of the measured commit as in the release
+runs.
+
+The batch list is the lead's: the whole drop-2 release list at release size, Legion held back as before, without the
+bench (it passed on 8783233, and the code since is AI and targeting only). That is 59 batches:
+- G1's 16 rows with their drop-1 rows, and the six probes. The Carbineer's probe is `g1p.carbineer`, played with
+  `--today-self` and judged against 0. The Bomb Bowler's row is information.
+- G6 with the forced rows: the Wedge in threes, and Steam Drillers behind Iron Mantlets.
+- G5 in Short, Standard, Full and `short.medieval`, with their four live-rules batches.
+- G7's paired mirrors, the B12, A18 and power rows, the lane at 400 a row, and the camps.
+- The duels, `kinds` and `sigrows`.
+- **All nine reference batches** (`live.g7.*`). Unlike run 1, this round plays them. Drop 1's content moved after drop 1's
+  run 2 (d20a3fe7 here, 8222bb3c there; F1e's numbers and the de-phase), and the lane's reference now plays 400 a row.
+
+| Shard | `grep -E` on `run.sh list` | Batches | Minutes at 4 workers |
+|---|---|---|---|
+| 1 | `^(g7\.exploits\.\|live\.g7\.exploits\.\|sigrows$)` | G7's B12, A18 and power rows and their drop-1 references (8), `sigrows` | about 95 |
+| 2 | `^(g1\.\|g1p\.\|g6\.)` | G1 (16), the probes (6), G6 (8) | about 97 |
+| 3 | `^(duels$\|kinds$\|g5\.\|(live\.)?g7\.(mirror\.\|lane$\|forts\.))` | G5 (4) and its live rules (4), the mirrors, lane and camps with their references (10), the duels, `kinds` | about 100 |
+
+With five machines (`shards_5` in the go file), each runs about an hour:
+
+| Shard | `grep -E` on `run.sh list` | Batches | Minutes at 4 workers |
+|---|---|---|---|
+| 1 | `^(g7\.exploits\.\|g7\.lane$\|sigrows$\|duels$)` | G7's B12, A18 and power rows (4), the lane, `sigrows`, the duels | about 58 |
+| 2 | `^(live\.g7\.exploits\.\|live\.g7\.lane$\|kinds$)` | their drop-1 references (5), `kinds` | about 56 |
+| 3 | `^(g1\.\|g1p\.(blunderbuss\|dragoon\|coal_miners)$)` | G1 (16), three probes | about 58 |
+| 4 | `^(g1p\.(carbineer\|bomb_bowler\|steam_tractor)$\|g6\.\|g5\.liverules\.\|(live\.)?g7\.forts\.)` | three probes, G6 (8), G5's live rules (4), the camps and their reference | about 57 |
+| 5 | `^(g5\.(short\|standard\|full\|short\.medieval)$\|(live\.)?g7\.mirror\.)` | G5 (4), the mirrors and their references (6) | about 64 |
+
+The minutes come from drop 2 run 1's cloud report times, and drop 1 run 2's for the references. The lane is scaled to
+400 a row and the forced G6 rows by their row counts. Each layout covers the 59 batches exactly once, checked against
+`run.sh list` with the go file's environment. The shard commands are run 1's, with the shard's expression and no
+append (`run.sh` now names `g5.liverules.short.medieval` itself). Results go to `gates-f2r1-<N>`.
+
+**The merge** (on a checkout of the measured commit):
+
+```sh
+M=reports/f2r1
+N="1 2 3"                                  # or "1 2 3 4 5"
+rm -rf "$M" && mkdir -p "$M"
+for n in $N; do git fetch origin "gates-f2r1-$n" && git archive FETCH_HEAD reports | tar -x -C "$M"; done
+export GATES_DROP=2 GATES_SIZE=release GATES_EXCEPT=legion,testudo,mono_legion,legion_screen,legion_push
+folder() { case "$2" in live.*) echo "$1/reports/sig2-release-live/${2#live.}" ;; *) echo "$1/reports/sig2-release/$2" ;; esac; }
+# every batch but the bench has its report (prints nothing when complete)
+tools/gates/run.sh list | grep -v '^bench$' | while read -r b; do ls "$(folder "$M" "$b")"/*.json > /dev/null 2>&1 || echo "missing $b"; done
+npx tsx tools/sim-cli.ts gates --signatures 2 --from "$M/reports/sig2-release" --out "$M/reports/sig2-release" --no-gate
+```
+
+The table is `reports/f2r1/reports/sig2-release/gates.md`. G9 reads pending in it; drop 2's bench result is run 1's
+(+7.2% per unit-tick, 756/658 ms, 8783233).
+
 ## The release-size plan for drop 1
 
 DESIGN A18.17.14 gates every drop at smoke size on every run and at full size at the release; PLAN 10.2 lists what

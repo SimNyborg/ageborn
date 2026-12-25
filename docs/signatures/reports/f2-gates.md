@@ -6,6 +6,14 @@ Worktree `S/wt-sig-gates`, branch `f2-gates` (from `f2-lead` 7d3aff8: `main-ipy0
 
 ## Status (newest first)
 
+- 2026-12-25 ~07:40 UTC: cloud round 1. Merged f2-lead 72c7088 (round 1's numbers, sig2-1ae4952b) as 8fb298a, then
+  db310fb (SIG-CONTENT's texts on top: strings and tests only, the same content hashes) as 26cd4d4, at the lead's
+  request; the AI-off test now also pins the content's own `sig2Active` true (the raid guard reads it) and passes. Both
+  tsc projects clean; tools, golden and signature tests 429 pass. Round 1's go file, `tools/gates/f2-round-1.json`, from the lead's batch list: 59 batches (every drop-2 release
+  batch and the nine drop-1 references, which this round plays since drop 1's content moved, d20a3fe7; no Legion, no
+  bench), in three shards of about 95-100 minutes, or five of about an hour (`shards_5`). The README has the shard
+  table and the merge. To watch in the reading (the lead): `raider_rush` in `short.medieval` (25-27% locally, at the
+  25% ceiling) and the Highlander (today's card already 3 over drop 1 on drop 2's content).
 - 2026-12-25 ~05:55 UTC: the Carbineer's self probe per the lead's ruling (next commit): the Carbineer is read on itself,
   today's card in its own slot (the `today.carbineer` twin) against the drop's baseline, judged against 0; the Bomb
   Bowler's row stays as information. `balance --today-self`, `run.sh` batch `g1p.carbineer` (`carbineer:industrial:self`

@@ -195,7 +195,8 @@ describe('G5\'s ablation', () => {
     expect(book.sig2Active).toBe(false);
     expect(book.spotting).toBeNull();
     expect(book.links).toBeNull();
-    // the content's own book keeps drop 2's Spotting
+    // the content's own book keeps drop 2's rules on (the raid guard reads sig2Active, f2-lead e5b19be) and its Spotting
+    expect(cardBook(drop2).sig2Active).toBe(true);
     expect(cardBook(drop2).spotting).not.toBeNull();
   });
 });
