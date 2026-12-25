@@ -9,6 +9,8 @@
  *                                      [--formats short,standard,full] [--general echo] [--level 7] [--workers N] [--no-gate]
  *   npx tsx tools/sim-cli.ts rating    [--mode smoke|full] [--matches N] [--pairs N] [--levels 3,5,8] [--offsets 0,1,2]
  *                                      [--pair-tiers 0,...,10] [--level-points N] [--players N] [--battles N] [--workers N] [--no-gate]
+ *   npx tsx tools/sim-cli.ts skill     [--mode smoke|full] [--rows SK1,SK3] [--matches N] [--detect N] [--robin N] [--formats short,standard]
+ *                                      [--level 7] [--floor-level 1] [--ai-rules a,b] [--seed 58001] [--patch f.json] [--signatures n]
  *   npx tsx tools/sim-cli.ts forts     [--mode smoke|full] [--rows placebo,mirror,...] [--kinds wall,camp] [--formats short,standard]
  *                                      [--matches N] [--matches-full N] [--card-matches N] [--tier 7] [--level 7] [--seed 5001] [--raw f.json] [--patch file.json]
  *   npx tsx tools/sim-cli.ts economy   [--days 365] [--seed 1] [--seeds 30] [--matches-per-day 7] [--formats mixed|short,full,...] [--plan-days 548] [--no-gate]
@@ -44,6 +46,7 @@ import { FORT_KINDS, FORT_ROW_GROUPS, fortsDefaults, fortsSections, runForts, ty
 import { lbsDefaults, lbsSections, runLbs } from './lbs';
 import { runStrength, strengthDefaults, strengthSections } from './strength';
 import { ratingDefaults, ratingSections, runRating } from './rating';
+import { runSkill, SKILL_ROWS, skillDefaults, skillSections, type SkillRow } from './skill';
 import { bool, int, list, parseArgs, str, type Args } from './lib/args';
 import { HeadlessMatch } from './lib/driver';
 import { PATCH_ENV, patchedGameContent } from './lib/patch';
@@ -87,6 +90,13 @@ Commands:
                   --no-lane (skip the per-age lane gate: mono Heavy vs tier VII and mono Anti-heavy vs
                   mono Heavy in every one-age window), --lane-matches N (per row and age; 40 smoke, 80 full),
                   --variant <id> (with --signatures: every job plays a content variant, e.g. cover.off)
+  skill           item 58's skill board (design item58-strategic-depth 3.1, section 4): the seventeen SK rows with their
+                  targets on the steady opener's scripts (tools/proxies.ts SKILL_PROXIES); gated rows fail the run,
+                  the trigger rows (SK4b, SK6b) never do
+                  --mode smoke|full --rows SK1,SK2,... (a subset) --matches N (per guard row; 40 smoke, 200 full)
+                  --detect N (per row that must detect 3-5 points; 40 smoke, 800 full) --robin N (per SK2 pair; 4, 40)
+                  --formats short,standard (SK3, SK5, SK8, SK10; full: both) --level 7 --floor-level 1 (SK9, SK9b)
+                  --ai-rules floor,horn,... (AI experiment switches of item 58 change 3, every bot seat) --seed 58001
   forts           fort gates (A16.14.9) with paired seeds: placebo, fort-AI and forced mirrors, fort AI value,
                   fort_spam, turret/home turtles and flag_ball + towers, camp_hold_mirror, runner_camp and the
                   per-card rows (each fort vs its age's wall in every one-age window)
@@ -168,6 +178,7 @@ export const COMMAND_FLAGS: Record<string, readonly string[]> = {
   balance: ['mode', 'matches', 'mirror', 'cards', 'card-format', 'formats', 'tier', 'level', 'seed', 'bound', 'scenarios', 'patch', 'deck', 'signatures', 'live-rows', 'variant'],
   exploits: ['mode', 'matches', 'proxies', 'formats', 'tier', 'level', 'seed', 'a18', 'power-rows', 'lane', 'lane-matches', 'patch', 'signatures', 'variant'],
   strength: ['mode', 'matches', 'pairs', 'tiers', 'proxies', 'formats', 'general', 'level', 'seed', 'patch', 'signatures'],
+  skill: ['mode', 'rows', 'matches', 'detect', 'robin', 'formats', 'level', 'floor-level', 'ai-rules', 'seed', 'patch', 'signatures'],
   rating: ['mode', 'matches', 'pairs', 'levels', 'offsets', 'formats', 'tier', 'general', 'pair-tiers', 'pair-level', 'level-points', 'players', 'battles', 'strength', 'seed'],
   forts: ['mode', 'rows', 'kinds', 'formats', 'matches', 'matches-full', 'card-matches', 'card-ages', 'tier', 'level', 'seed', 'raw', 'patch', 'signatures'],
   economy: ['days', 'seed', 'seeds', 'matches-per-day', 'formats', 'plan-days'],
@@ -409,6 +420,26 @@ export async function main(argv: readonly string[]): Promise<number> {
         onProgress: progressPrinter('rating'),
       }, patchedGameContent());
       return finish(report, ratingSections(report), a);
+    }
+    case 'skill': {
+      const d = skillDefaults(mode(a));
+      const rows = list(a, 'rows');
+      for (const r of rows) if (!(SKILL_ROWS as readonly string[]).includes(r)) throw new Error(`unknown skill row "${r}" (${SKILL_ROWS.join(', ')})`);
+      const report = await runSkill({
+        ...d,
+        rows: rows.length > 0 ? (rows as SkillRow[]) : null,
+        guardMatches: int(a, 'matches', d.guardMatches),
+        detectMatches: int(a, 'detect', d.detectMatches),
+        robinMatches: int(a, 'robin', d.robinMatches),
+        formats: formatList(list(a, 'formats'), d.formats),
+        level: int(a, 'level', d.level),
+        floorLevel: int(a, 'floor-level', d.floorLevel),
+        botRules: list(a, 'ai-rules'),
+        seed: int(a, 'seed', d.seed),
+        workers,
+        onProgress: progressPrinter('skill'),
+      }, patchedGameContent());
+      return finish(report, skillSections(report), a);
     }
     case 'forts': {
       const d = fortsDefaults(mode(a));

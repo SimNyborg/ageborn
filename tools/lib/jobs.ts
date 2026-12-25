@@ -22,7 +22,7 @@ import { contentVariant } from '../signatures/variants';
  * card `n` at a time).
  */
 export type SeatSpec =
-  | { kind: 'bot'; generalId: string; tier: number; sigOff?: boolean; seedSide?: Side }
+  | { kind: 'bot'; generalId: string; tier: number; sigOff?: boolean; seedSide?: Side; rules?: readonly string[] }
   | { kind: 'proxy'; proxy: ProxyId; group?: TrainGroup };
 
 export interface MatchJob {
@@ -51,6 +51,8 @@ export interface MatchJob {
    * Absent: the run's content.
    */
   variant?: string;
+  /** Sample the skill board's timeline once a second (`MatchSummary.timeline`; item 58). */
+  timeline?: boolean;
 }
 
 export interface JobResult {
@@ -69,11 +71,14 @@ export const BALANCED_GENERAL = 'echo';
 /** Seat labels: bots are always labeled AI, even in headless tools (A7.1). */
 export function seatLabel(s: SeatSpec): string {
   if (s.kind !== 'bot') return `Proxy ${s.proxy}${s.group ? ` (${s.group.card} ×${s.group.n})` : ''}`;
-  return `AI ${s.generalId} T${s.tier}${s.sigOff ? ' (signature rules off)' : ''}${s.seedSide !== undefined ? ` (side ${s.seedSide}'s streams)` : ''}`;
+  return `AI ${s.generalId} T${s.tier}${s.sigOff ? ' (signature rules off)' : ''}${s.seedSide !== undefined ? ` (side ${s.seedSide}'s streams)` : ''}${s.rules && s.rules.length > 0 ? ` (rules ${s.rules.join(', ')})` : ''}`;
 }
 
 /** A bot seat's stream side, when it draws another side's random streams (the paired mirrors). */
-const streams = (s: { seedSide?: Side }): { seedSide?: Side } => (s.seedSide === undefined ? {} : { seedSide: s.seedSide });
+const streams = (s: { seedSide?: Side; rules?: readonly string[] }): { seedSide?: Side; rules?: readonly string[] } => ({
+  ...(s.seedSide === undefined ? {} : { seedSide: s.seedSide }),
+  ...(s.rules === undefined || s.rules.length === 0 ? {} : { rules: s.rules }),
+});
 
 function controller(bots: BotFactory, content: CompiledContent, job: MatchJob, side: Side): BotController {
   const s = job.seats[side];
@@ -145,7 +150,13 @@ export function playJob(job: MatchJob, bots: BotFactory, content: CompiledConten
     maxTicks: job.maxTicks ?? matchTickCap(content, job.format),
     onEvents: (ev) => {
       tally.push(ev);
-      if (sim.state.tick % 20 === 0) tally.sampleContact(sim.state.units, LANE_MLU, cover);
+      if (sim.state.tick % 20 === 0) {
+        tally.sampleContact(sim.state.units, LANE_MLU, cover);
+        if (job.timeline === true) {
+          const [a, b] = sim.state.sides;
+          tally.sampleTimeline(Math.trunc((a.baseHp * 10000) / a.baseMaxHp), Math.trunc((b.baseHp * 10000) / b.baseMaxHp));
+        }
+      }
     },
   });
   const summary = tally.summary({ seed: job.seed, format: job.format, outcome, ticks: sim.state.tick, hash: sim.hash() });

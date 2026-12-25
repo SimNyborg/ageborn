@@ -93,6 +93,11 @@ export interface MatchSummary {
    * turret covers (p 480 to L − 480).
    */
   contact: { samples: number; middle: number };
+  /**
+   * Once-a-second samples for the skill board (item 58; jobs with `timeline`): per second four numbers, side 0's and
+   * side 1's base HP (bp), then side 0's and side 1's army value (card value of trained units alive, whole gold).
+   */
+  timeline?: number[];
 }
 
 /** A ground unit as the contact sampler needs it (a subset of the sim's `UnitState`). */
@@ -158,6 +163,7 @@ export class MatchTally {
   private readonly refundBp: number;
   private firstClash: number | null = null;
   private readonly contact = { samples: 0, middle: 0 };
+  private timeline: number[] | null = null;
 
   constructor(private readonly content: CompiledContent) {
     this.refundBp = content.economy.sellRefundBp;
@@ -377,6 +383,11 @@ export class MatchTally {
     if (c >= coverMlu && c <= laneMlu - coverMlu) this.contact.middle += 1;
   }
 
+  /** One timeline sample (call once a second; the skill board): both bases (bp) and both armies' value (whole gold). */
+  sampleTimeline(base0Bp: number, base1Bp: number): void {
+    (this.timeline ??= []).push(base0Bp, base1Bp, this.armyValue[0], this.armyValue[1]);
+  }
+
   /** The summary; `outcome` null means the match hit the tick limit. */
   summary(o: { seed: number; format: FormatId; outcome: MatchOutcome | null; ticks: number; hash: number }): MatchSummary {
     for (const c of this.castInfo.values()) {
@@ -398,6 +409,7 @@ export class MatchTally {
       sides: this.sides,
       firstClashTick: this.firstClash,
       contact: { ...this.contact },
+      ...(this.timeline ? { timeline: this.timeline } : {}),
     };
   }
 }
