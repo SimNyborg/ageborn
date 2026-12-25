@@ -82,15 +82,22 @@ import {
   hitSquash,
   hoverBob,
   hovers,
-  HOVER_AMP_LU,
-  HOVER_PERIOD_MS,
   HOVER_TILT_RAD,
   HOVER_TILT_TAU_MS,
   impactStepOf,
   LEAN_TAU_MS,
   leanTarget,
   legacyGait,
+  loopPhase,
+  cheerDelayMs,
+  cheerKind,
+  cheerPose,
+  type CheerKind,
   loopStepAt,
+  stepStopLagLu,
+  stepStopSpeed,
+  STEP_STOP_EXIT_SHARE,
+  walkContactSteps,
   mergeExtras,
   pickAttackVariant,
   plantsFeet,
@@ -101,7 +108,9 @@ import {
   timelineImpactMs,
   timelineStepAt,
   TURN_MS,
+  turnHop,
   turnScale,
+  hoverMotion,
   UNIT_GAITS,
   walkDirection,
   type TimelineSeg,
@@ -112,10 +121,16 @@ import {
   clipImpactStep,
   compFromStep,
   computeReach,
+  CRASH_ROCK_RAD,
+  CRASH_TIP_RAD,
+  crashRock,
+  crashTip,
   deathFade,
   deathGroundMs,
   deathLanding,
   deathStyle,
+  fallShape,
+  flyerFall,
   HIT_INSERT_GAP_MS,
   HIT_INSERT_MS,
   jitterRecovery,
@@ -131,8 +146,12 @@ import {
   STAGGER,
   STAGGER_HOLD_MS,
   staggerShape,
+  standsOnEnd,
+  endsNoseDown,
+  textureBox,
   type AirKind,
   type DeathStyle,
+  type FlyerFall,
   type HitTier,
   type Reach,
 } from './atlasCombat';
@@ -1370,6 +1389,7 @@ export class AtlasAdapter implements VisualAdapter {
       ...(this.o.quality ? { quality: this.o.quality } : {}),
       onDestroy: release,
       aim: unitAimFor(r.def.source),
+      noseDownWreck: endsNoseDown(r.key),
       ...(this.o.poseSheets ? { wantPose: (pose: string, s: AtlasData) => this.wantPose(src, s, pose) } : {}),
       ...(LEVY_KEYS.has(r.key) ? { marks: false } : {}),
     });
@@ -1619,6 +1639,8 @@ interface AtlasUnitOptions {
   onDestroy?: () => void;
   /** Queue item 44: the sheet's drawn aim per attack clip and its lean policy (`unitAim.ts`); null aims level. */
   aim?: UnitAim | null;
+  /** Item 57 C11: the death clip ends with the craft nose-down on end (`endsNoseDown`): the wreck tips after the crash. */
+  noseDownWreck?: boolean;
   /**
    * A pose asked for that the sheet `sheet` (the view's copy) has not loaded: loads the pose sheet holding it, if one
    * does (`AtlasAdapter.wantPose`); resolves once that has merged or failed. Null: no pose sheet holds it.
@@ -1641,6 +1663,18 @@ const KNOCK_TILT_DEG: Readonly<Record<UnitMass, number>> = { light: 14, medium: 
 const POUNCE_PITCH_DEG = 10;
 /** A2/A8: the take-off stretch (share) and the landing squash depth by mass. */
 const AIR_STRETCH = 0.12;
+/** Item 57 C11: a crashing flyer pitches nose-down by up to this on top of its die clip, and lands this hard. */
+const CRASH_PITCH_RAD = (14 * Math.PI) / 180;
+const CRASH_SQUASH = 0.22;
+const CRASH_BOUNCE_LU = 2.5;
+/** R6: how fast a cheer fades when the unit is busy again (an attack, a walk, a hit), ms. */
+const CHEER_FADE_MS = 120;
+/** R4: the spread of the turn for home over a line falling back together, ms. */
+const TURN_SPREAD_MS = 180;
+/** C6: the melee guard loop a sheet may carry, played in place of the idle while the unit is in contact. */
+const READY_CLIP = 'ready';
+/** R6: how long a cheer waits for a unit that is still stopping before it lets the cheer go, ms. */
+const CHEER_WAIT_MS = 600;
 /** A4: a thrown body leans along the throw by up to this (radians) on its way to the ground. */
 const DEATH_THROW_TILT_RAD = (7 * Math.PI) / 180;
 const LAND_SQUASH_DEPTH: Readonly<Record<UnitMass, number>> = { light: 0.16, medium: 0.12, heavy: 0.08 };
@@ -1721,10 +1755,16 @@ class AtlasUnitView implements UnitView {
   private stunned = false;
   private frozenPose = false;
   private requested = 'idle';
+  /** Item 57 C6: the battle view says the unit is in melee contact (`setEngaged`). */
+  private engagedNow = false;
   /** Items 51/52: the pose loops asked for in place of the idle and the walk (`setPoses`). */
   private poseStand: string | null = null;
   private poseMove: string | null = null;
-  private hop = 0;
+  /** Item 57 R6: the running cheer (its own clock, so it ends on its own beat, not when the battle view moves on). */
+  private cheer: { kind: CheerKind; t: number; delay: number; amp: number; wait: number } | null = null;
+  /** R6: a rear's or a rev's turn about the hind feet (lu from the feet along the facing). */
+  private cheerRot = 0;
+  private cheerPivotX = 0;
   private clockMs = 0;
   /** Spawn arrival or pop time, -1 when done. */
   private spawnT = -1;
@@ -1756,12 +1796,19 @@ class AtlasUnitView implements UnitView {
   private lean = 0;
   private tilt = 0;
   private hoverPeriod: number;
+  /** R3: the hover bob's height by size (lu). */
+  private hoverAmp: number;
   private hoverPhase: number;
   private rootX = 0;
   private lockX = 0;
   private lockStep = -1;
   private lockShift = 0;
   private lockLag = 0;
+  /** Item 57 R2: below the slowest cycle the walk steps and stops (`ssOn`); `ssStepping` while a step plays. */
+  private ssOn = false;
+  private ssStepping = false;
+  /** The step the current step-and-stop step started on (it stops on the next contact frame after it). */
+  private ssFrom = -1;
   private lastRootX = 0;
   private lastWalkStep = -1;
   private footfalls = 0;
@@ -1809,7 +1856,11 @@ class AtlasUnitView implements UnitView {
    * A4: the weighted death (`dieWith`), or null on the old path (`play('die')`: the cartoon poof hides the body).
    * Times are the die track's (animation ms); `sq` and `alpha` persist through a hitstop like the other offsets.
    */
-  private death: { dir: 1 | -1; style: DeathStyle; landAt: number; lieMs: number; fadeMs: number; onLand?: () => void; landed: boolean; sinkDust: boolean; sq: number; alpha: number; cached: boolean; layered: boolean } | null = null;
+  private death: { dir: 1 | -1; style: DeathStyle; landAt: number; lieMs: number; fadeMs: number; onLand?: () => void; landed: boolean; sinkDust: boolean; sq: number; alpha: number; cached: boolean; layered: boolean; fall: FlyerFall | null; tip: boolean } | null = null;
+  /** Item 57 C11: a crashed wreck's tip about its nose (radians, world; about the feet, after the other rotations). */
+  private feetRot = 0;
+  /** C11: the death clip ends nose-down (by the list, `endsNoseDown`). */
+  private readonly noseDownWreck: boolean;
   /** The game time of the frame being drawn (ms), for the fade's picture-or-layers choice. */
   private frameDt = 0;
   // Queue item 44 (`atlasAim.ts`): the shooter leans toward its target and its shot leaves the weapon as drawn
@@ -1859,9 +1910,10 @@ class AtlasUnitView implements UnitView {
     this.onDestroy = o.onDestroy ?? null;
     this.wantPoseSheet = o.wantPose ?? null;
     this.aim = o.aim ?? null;
+    this.noseDownWreck = o.noseDownWreck === true;
     this.leanPolicy = leanPolicyOf(this.aim, this.gait);
     this.lite = o.quality === 'lite';
-    this.hoverPeriod = HOVER_PERIOD_MS[0] + this.rng.next() * (HOVER_PERIOD_MS[1] - HOVER_PERIOD_MS[0]);
+    ({ ampLu: this.hoverAmp, periodMs: this.hoverPeriod } = hoverMotion(def.heightLu, this.rng.next()));
     this.hoverPhase = this.rng.next();
     const size = def.heightLu > 150 ? 3.1 : def.heightLu > 90 ? 1.85 : 1;
     // Team ring (A11 redundant cue) behind the contact shadow: flatter and a little wider than the
@@ -1928,7 +1980,7 @@ class AtlasUnitView implements UnitView {
     this.unitId = o.id;
     this.rng = mulberry32(o.seed >>> 0 || 1);
     this.dmg.setSeed(o.seed);
-    this.hoverPeriod = HOVER_PERIOD_MS[0] + this.rng.next() * (HOVER_PERIOD_MS[1] - HOVER_PERIOD_MS[0]);
+    ({ ampLu: this.hoverAmp, periodMs: this.hoverPeriod } = hoverMotion(this.def.heightLu, this.rng.next()));
     this.hoverPhase = this.rng.next();
     if (this.base && this.base.name === 'idle') this.base.t = this.rng.next() * this.base.durationMs;
   }
@@ -1955,6 +2007,23 @@ class AtlasUnitView implements UnitView {
     // its phase
     const b = this.base;
     if (b && (b.name === 'idle' || b.name === 'walk') && !this.stunned && !this.dead) this.play(b.name, { loop: true });
+  }
+
+  /**
+   * Item 57 C6 (duck-typed, the battle view): the unit is in melee contact, or no longer. Between swings its idle gives
+   * way to the sheet's `ready` loop (weight forward, the weapon lowered into a guard) when it has one; without one the
+   * idle stays and the battle view's staging stands the pair a little further apart (the guard room, `contact.ts`).
+   */
+  setEngaged(on: boolean): void {
+    if (on === this.engagedNow) return;
+    this.engagedNow = on;
+    const b = this.base;
+    if (b && b.name === 'idle' && !this.stunned && !this.dead && this.hasReadyLoop()) this.play('idle', { loop: true });
+  }
+
+  /** C6 (duck-typed): does the sheet have the `ready` loop? */
+  hasReadyLoop(): boolean {
+    return (this.sheet.animations[READY_CLIP]?.length ?? 0) > 0;
   }
 
   /**
@@ -1985,7 +2054,9 @@ class AtlasUnitView implements UnitView {
   /** The pose standing in for the base clip `name` (idle or walk), when one is asked for and loaded. */
   private poseFor(name: string): string | undefined {
     const p = name === 'idle' ? this.poseStand : name === 'walk' ? this.poseMove : null;
-    return p !== null && this.hasPose(p) ? p : undefined;
+    if (p !== null && this.hasPose(p)) return p;
+    // C6: a stance asked for wins; else a unit in contact stands in its ready loop between swings
+    return name === 'idle' && this.engagedNow && this.hasReadyLoop() ? READY_CLIP : undefined;
   }
 
   /** Drop 2's Firing Line: does the unit kneel in the line (asked for `kneel_fire`, with the kneeling shot loaded)? */
@@ -2558,17 +2629,26 @@ class AtlasUnitView implements UnitView {
    * once; the contact shadow stays under the body and fades with it. The x travel is the battle view's
    * (`setOffsetX`). The KO stars of the sheet's hand-off still pop; its poof, which hid the body, does not. Reduce
    * motion: no throw, no bounce, half the squash. `play('die')` keeps the old cartoon path.
+   *
+   * Item 57 C11: `fallLu` (a flyer's height above the ground it lands on) makes the death a crash: the craft keeps its
+   * place for a beat, then falls with gravity while its die clip noses it over (`fallShare` says how far it has
+   * dropped; the battle view moves the body down by it), pitches further nose-down as it gains speed, and lands on
+   * the ground with a hard squash and a rocking settle; `onLand` fires on the impact.
    */
-  dieWith(o: { dir: 1 | -1; tier: HitTier; heavy: boolean; lieMs: number; fadeMs: number; onLand?: () => void }): void {
+  dieWith(o: { dir: 1 | -1; tier: HitTier; heavy: boolean; lieMs: number; fadeMs: number; onLand?: () => void; fallLu?: number }): void {
     if (this.destroyed || this.dead) return;
     this.dmg.die();
     this.play('die');
     const tr = this.action;
     if (!this.dead || !tr) return;
-    const style = deathStyle(o.tier, o.heavy, this.mass(), this.reduceMotion);
+    const falls = o.fallLu !== undefined && Number.isFinite(o.fallLu) && o.fallLu > 0;
+    const fall = falls ? flyerFall(o.fallLu ?? 0, this.def.heightLu, this.reduceMotion) : null;
+    let style = deathStyle(o.tier, o.heavy, this.mass(), this.reduceMotion);
+    // a crash is no throw (the fall is its arc) and lands hard: a deeper squash, a short bounce
+    if (fall) style = { ...style, fling: false, liftLu: 0, speed: 1, bounceLu: this.reduceMotion ? 0 : CRASH_BOUNCE_LU, squash: CRASH_SQUASH * (this.reduceMotion ? 0.5 : 1) };
     const authored = tr.steps.reduce((a, b) => a + b, 0);
     tr.durationMs = Math.max(1, authored / style.speed);
-    const landAt = deathGroundMs(tr.steps, this.sheet.clips[tr.anim]?.groundAtMs) / style.speed;
+    const landAt = fall ? fall.delayMs + fall.ms : deathGroundMs(tr.steps, this.sheet.clips[tr.anim]?.groundAtMs) / style.speed;
     this.deathFx = this.deathFx.filter((f) => f.id === 'fx.ko_stars').map((f) => ({ ...f, atMs: f.atMs / style.speed }));
     this.hideAtMs = -1;
     this.death = {
@@ -2584,8 +2664,32 @@ class AtlasUnitView implements UnitView {
       alpha: 1,
       cached: false,
       layered: false,
+      fall,
+      tip: fall !== null && this.endsOnEnd(tr),
     };
     this.setGroundMarks(false);
+    // the craft's own contact shadow shows once it is on the ground (the battle view draws the one on the ground below)
+    if (fall && this.shadow) this.shadow.visible = false;
+  }
+
+  /** C11: does the die clip end with the craft standing on its nose (`standsOnEnd`, against its idle frame)? */
+  private endsOnEnd(die: Track): boolean {
+    if (this.noseDownWreck) return true;
+    const idle = this.sheet.animations[this.def.clips['idle']?.ref ?? 'idle'] ?? this.sheet.animations['idle'];
+    return standsOnEnd(textureBox(die.frames[die.frames.length - 1]), textureBox(idle?.[0]));
+  }
+
+  /**
+   * Item 57 C11 (duck-typed, the battle view): how far a crashing flyer has fallen, as a share of its height above the
+   * ground (0 in the air, 1 on the ground; 0 for any other death). On the view's animation clock, so the impact the
+   * battle view draws and the view's own landing beat happen on the same frame.
+   */
+  fallShare(): number {
+    const d = this.death;
+    const tr = this.action;
+    if (!d?.fall || !tr) return 0;
+    if (d.landed) return 1;
+    return fallShape((tr.t - d.fall.delayMs) / Math.max(1, d.fall.ms));
   }
 
   /** A4: the weighted death at track time `t`: lift and lean of a throw, the landing beat, then lie, sink and fade. */
@@ -2601,7 +2705,11 @@ class AtlasUnitView implements UnitView {
     d.sq = 0;
     if (t < d.landAt) {
       const u = d.landAt > 0 ? t / d.landAt : 1;
-      if (d.style.fling) {
+      if (d.fall) {
+        // C11: the nose drops further as the craft gains speed (on top of the die clip's nose-over)
+        const f = Math.max(0, Math.min(1, (t - d.fall.delayMs) / Math.max(1, d.fall.ms)));
+        rot = this.facing * CRASH_PITCH_RAD * f * f * (this.reduceMotion ? 0.5 : 1);
+      } else if (d.style.fling) {
         y = -d.style.liftLu * 4 * u * (1 - u);
         rot = d.dir * DEATH_THROW_TILT_RAD * Math.sin(u * Math.PI);
       }
@@ -2610,6 +2718,13 @@ class AtlasUnitView implements UnitView {
       const land = deathLanding(since);
       d.sq = land.squash * d.style.squash;
       y = -d.style.bounceLu * land.bounce;
+      if (d.fall) {
+        // C11: the wreck keeps the pitch it hit with and rocks to rest; one that came down standing on its nose tips over
+        // onto it (the tail falls back toward the ground), about its nose
+        rot = this.facing * (CRASH_PITCH_RAD * (this.reduceMotion ? 0.5 : 1) + (this.reduceMotion ? 0 : CRASH_ROCK_RAD * crashRock(since, this.def.heightLu)));
+        this.feetRot = d.tip ? -this.facing * CRASH_TIP_RAD * (this.reduceMotion ? 1 : crashTip(since)) : 0;
+        if (this.shadow && !this.shadow.visible) this.shadow.visible = true;
+      }
       const fade = deathFade(since, d.lieMs, d.fadeMs);
       d.alpha = fade.alpha;
       // the fading body is one picture, not see-through layers (legs, harness and team colour showed through each
@@ -2800,11 +2915,14 @@ class AtlasUnitView implements UnitView {
     // a body attack takes over from the riders' attack_alt: their throw still shows as the accent
     const alt = this.action;
     if (!loops && alt && alt.name === ALT_ATTACK && alt.impactAtMs !== null && alt.t < alt.impactAtMs) this.accents.push(this.clockMs + alt.impactAtMs - alt.t);
-    if (clip === 'victory') this.hop = 0;
+    if (clip === 'victory' && !this.cheer && !this.dead) this.cheer = { kind: cheerKind(this.gait, this.mass()), t: 0, delay: cheerDelayMs(this.unitId), amp: 1, wait: 0 };
     if (clip === 'die') this.die();
     if (loops && opts?.loop !== false) {
       // keep the phase when a loop restarts at a new speed (no foot pop; a pose that has locked stays in its held part)
       if (this.base && this.base.anim === t.anim && this.base.durationMs > 0) t.t = (this.base.loopFrom > 0 ? loopTime(this.base) : this.base.t % this.base.durationMs) * (t.durationMs / this.base.durationMs);
+      // item 57 R1: a new loop starts at the unit's own phase, never at 0, so units that switch together (a line that
+      // stops, a queue that walks on) do not move in step; a pose that locks first still plays its lock from the start
+      else if (t.loopFrom === 0) t.t = this.loopStart(t.anim) * t.durationMs;
       this.base = t;
     } else {
       this.action = t;
@@ -2815,6 +2933,14 @@ class AtlasUnitView implements UnitView {
       const b = this.base;
       if (b && b.loopFrom > 0 && RELOCK_STANCES.has(b.anim)) b.t = isKneelShot(t.anim) ? Math.max(b.t, lockMs(b)) : 0;
     }
+  }
+
+  /**
+   * R1: where a loop this unit switches to starts (share of its cycle): per unit and clip in a battle (the battle view
+   * gives every unit its id); a view alone on a stage without one (the card detail, the menus) starts at the top.
+   */
+  private loopStart(anim: string): number {
+    return this.unitId > 0 ? loopPhase(this.unitId, anim) : 0;
   }
 
   private startSpawn(): void {
@@ -2859,7 +2985,8 @@ class AtlasUnitView implements UnitView {
     if (retreating) {
       this.retreatMs += dt;
       this.calmMs = 0;
-      if (!this.turned && this.retreatMs >= RETREAT_TURN_MS) this.setTurned(true);
+      // item 57 R4: each unit on its own beat (0-180 ms later by its id), so a line falling back does not flip as one
+      if (!this.turned && this.retreatMs >= RETREAT_TURN_MS + (this.unitId > 0 ? Math.floor(loopPhase(this.unitId, 'turn') * TURN_SPREAD_MS) : 0)) this.setTurned(true);
     } else {
       this.calmMs += dt;
       if (this.calmMs >= RETREAT_UNTURN_MS) this.retreatMs = 0;
@@ -2994,6 +3121,17 @@ class AtlasUnitView implements UnitView {
     }
   }
 
+  /**
+   * R6: where the hind feet are, lu from the feet along the ground (behind the unit: against its facing). From the idle
+   * frame's drawn box, a little inside its back edge; a quarter of the height without one.
+   */
+  private hindFeetLu(): number {
+    const idle = this.sheet.animations[this.def.clips['idle']?.ref ?? 'idle'] ?? this.sheet.animations['idle'];
+    const box = textureBox(idle?.[0]);
+    const back = box ? Math.max(0, -box.x0) * this.k * 0.8 : this.def.heightLu * 0.25;
+    return -this.facing * back;
+  }
+
   private mass(): UnitMass {
     return unitMass(this.glyphGroup, this.def.heightLu);
   }
@@ -3015,6 +3153,8 @@ class AtlasUnitView implements UnitView {
     }
     let sx = 1;
     let sy = 1;
+    let cheerSx = 1;
+    let cheerSy = 1;
     // item 40: weary motion at the last stage (presentation only: the idle's rate, dips, a judder, a pitch, a flicker)
     const weary = this.dmg.update(this.frozenPose ? 0 : animDt, this.isMoving());
     // P3: the tassel's springs (trailing while the troop walks)
@@ -3022,7 +3162,9 @@ class AtlasUnitView implements UnitView {
     if (animDt > 0 && !this.frozenPose) {
       // (a stance locked from the guard holds its lock's start while an action covers it: it locks once that ends)
       const held = this.action !== null && this.base !== null && this.base.t === 0 && this.base.loopFrom > 0 && RELOCK_STANCES.has(this.base.anim);
-      if (this.base && !held) this.base.t += animDt * (this.base.name === 'walk' ? this.walkDir : this.base.name === 'idle' ? weary.idleRate : 1);
+      // item 57 R2: a step-and-stop stands on its contact frame between steps (the walk's clock waits)
+      const standing = this.ssOn && !this.ssStepping && this.base?.name === 'walk';
+      if (this.base && !held && !standing) this.base.t += animDt * (this.base.name === 'walk' ? this.walkDir : this.base.name === 'idle' ? weary.idleRate : 1);
       if (this.action) {
         this.action.t += animDt;
         // attack_alt plays only while the unit stands (R3)
@@ -3124,10 +3266,10 @@ class AtlasUnitView implements UnitView {
         this.tilt = easeExp(this.tilt, !this.dead && this.isMoving() ? HOVER_TILT_RAD : 0, animDt, HOVER_TILT_TAU_MS);
         rot += this.tilt;
         if (!this.dead) {
-          const bob = hoverBob(this.clockMs, this.hoverPeriod, this.hoverPhase) * (this.reduceMotion ? 0.5 : 1);
+          const bob = hoverBob(this.clockMs, this.hoverPeriod, this.hoverPhase, this.hoverAmp) * (this.reduceMotion ? 0.5 : 1);
           oy -= bob;
           // the contact shadow stays on the ground and shrinks at the top of the bob
-          if (this.shadow) this.shadow.scale.x = this.shadowScaleX * (1 - 0.08 * (bob / (2 * HOVER_AMP_LU)) - 0.04);
+          if (this.shadow) this.shadow.scale.x = this.shadowScaleX * (1 - 0.08 * (bob / (2 * this.hoverAmp)) - 0.04);
         }
       }
       rot *= this.facing;
@@ -3137,9 +3279,33 @@ class AtlasUnitView implements UnitView {
         oy += st.y;
         rot += st.rot;
       }
-      if (this.requested === 'victory' && !this.action) {
-        this.hop += animDt;
-        oy -= Math.abs(Math.sin((this.hop / 700) * Math.PI)) * 8;
+      // item 57 R4: the turn for home is a little hop (its thin middle happens in the air)
+      if (this.turnT >= 0 && !this.dead) oy -= turnHop(this.turnT, mass);
+      // item 57 R6: the cheer (a per-unit delay, then a motion by kind and size); an action, a walk or death fades it out
+      this.cheerRot = 0;
+      if (this.cheer) {
+        const c = this.cheer;
+        // a unit still coming to a stop (a win stops the march) waits a little before it starts; one that keeps
+        // walking, attacks, is hit or dies lets the cheer go
+        const moving = this.isMoving();
+        if (moving && c.t < c.delay && c.wait < CHEER_WAIT_MS) c.wait += animDt;
+        else c.t += animDt;
+        if (this.action !== null || this.dead || (moving && c.t >= c.delay)) c.amp = Math.max(0, c.amp - animDt / CHEER_FADE_MS);
+        const p = cheerPose(c.kind, c.t - c.delay, this.def.heightLu, mass, this.reduceMotion);
+        if (p.done || c.amp <= 0) this.cheer = null;
+        else {
+          const a = c.amp;
+          oy += p.y * a;
+          ox += p.x * a * this.facing;
+          cheerSx = 1 + (p.sx - 1) * a;
+          cheerSy = 1 + (p.sy - 1) * a;
+          // + lifts the front: for a unit facing right that is a counter-clockwise (negative) screen rotation
+          const r = -this.facing * p.rot * a;
+          if (p.pivot === 'hind') {
+            this.cheerRot = r;
+            this.cheerPivotX = this.hindFeetLu();
+          } else rot += r;
+        }
       }
       if (this.dead && this.action && this.death) {
         this.deathHandoff(this.action.t);
@@ -3165,6 +3331,8 @@ class AtlasUnitView implements UnitView {
       sx = s.sx;
       sy = s.sy;
     }
+    sx *= cheerSx;
+    sy *= cheerSy;
     // A4: the landing beat of a weighted death flattens the body toward the ground
     if (this.death && this.death.sq !== 0) {
       sx *= 1 + 0.8 * this.death.sq;
@@ -3330,15 +3498,29 @@ class AtlasUnitView implements UnitView {
     const sin = Math.sin(r);
     // A1: the lunge compensation steps the whole figure back along its facing (feet and shadow with it)
     const comp = -this.facing * this.compLu;
-    this.body.rotation = r;
-    this.body.x = ox + this.lockShift + comp + (cx - (cx * cos - cy * sin));
-    this.body.y = this.offY + this.airY + (cy - (cx * sin + cy * cos));
+    // C11: a crashed wreck's tip turns the whole posed body once more, about its feet (its nose in the ground)
+    let px = cx - (cx * cos - cy * sin);
+    let py = cy - (cx * sin + cy * cos);
+    // R6: a rear or a rev turns it about the hind feet (`ax` along the ground from the feet)
+    const f = this.feetRot + this.cheerRot;
+    if (f !== 0) {
+      const ax = this.feetRot !== 0 ? 0 : this.cheerPivotX;
+      const fc = Math.cos(f);
+      const fs = Math.sin(f);
+      const qx = ax + (px - ax) * fc - py * fs;
+      py = (px - ax) * fs + py * fc;
+      px = qx;
+    }
+    this.body.rotation = r + f;
+    this.body.x = ox + this.lockShift + comp + px;
+    this.body.y = this.offY + this.airY + py;
     const turn = this.turnT >= 0 ? turnScale(this.turnT) : 1;
     this.body.scale.set(this.k * this.facing * sx * this.pop * turn, this.k * sy * this.pop);
     if (this.shadow) {
       this.shadow.x = this.lockShift + comp;
-      // the contact shadow stays on the ground under a lifted body, smaller and lighter
-      if (!hovers(this.gait)) {
+      // the contact shadow stays on the ground under a lifted body, smaller and lighter (a crashed flyer's under its
+      // wreck, fading with it)
+      if (!hovers(this.gait) || this.death?.fall) {
         const s = 1 - Math.min(0.45, Math.max(0, -this.airY) / 50);
         const fade = this.death?.alpha ?? 1;
         // only when the lift or the fade moved (every frame for every unit otherwise)
@@ -3554,19 +3736,50 @@ class AtlasUnitView implements UnitView {
       // that slows into its stand-off or out of one never skates (review A, S1; the battle view retimes the walk to the
       // drawn speed through `setGait`)
       const drawnRoot = this.rootX + this.offsetX;
+      // item 57 R2: slower than the slowest cycle can follow, the walk steps and stops instead of skating
+      const clamp = tr.anim === 'walk' ? stepStopSpeed(this.naturalSpeed('walk')) : 0;
+      const speed = Math.abs(this.gaitV ?? 0);
+      const ssWas = this.ssOn;
+      this.ssOn = clamp > 0 && speed > 1e-3 && speed < (this.ssOn ? clamp * STEP_STOP_EXIT_SHARE : clamp);
+      if (!ssWas && this.ssOn) {
+        // slowing into it mid-stride: the step under way finishes on the next contact frame, then the unit stands
+        this.ssStepping = true;
+        this.ssFrom = -1;
+      } else if (ssWas && !this.ssOn) {
+        // back to a plain walk: the body's lag melts away instead of jumping onto the sim x
+        this.lockLag += this.lockX - drawnRoot;
+        this.lockX = drawnRoot;
+        this.ssStepping = false;
+      }
+      const worldDir = this.poseFacing * (this.gaitV !== null && this.gaitV < 0 ? -1 : 1);
+      const ssLagMax = Math.max(FRAME_LOCK_MAX_LU, stepStopLagLu(clamp, 0, tr.durationMs) + 4);
       if (this.lockStep < 0) {
         // the walk starts from where the body is drawn; the carried offset melts away while walking
         this.lockLag = this.lockShift;
         this.lockX = drawnRoot;
         this.lockStep = i;
+        this.ssStepping = false;
       } else if (i !== this.lockStep) {
-        const { sinceMs } = loopStepAt(tr.steps, tr.durationMs, tr.t, this.walkDir);
-        this.lockX = drawnRoot + frameLockOffset(this.poseFacing * (this.gaitV ?? 0), sinceMs);
+        if (this.ssOn) {
+          // a step at the slowest cycle: the body moves with the feet, frame by frame, never past where it is drawn
+          const k = tr.durationMs / Math.max(1e-6, tr.steps.reduce((a, b) => a + b, 0));
+          const frameMs = (tr.steps[this.lockStep] ?? 0) * k;
+          const next = this.lockX + (worldDir * clamp * frameMs) / 1000;
+          this.lockX = (drawnRoot - next) * worldDir < 0 ? drawnRoot : next;
+          if (this.ssStepping && i !== this.ssFrom && walkContactSteps(tr.steps.length, this.sheet.clips['walk']?.contacts).includes(i)) this.ssStepping = false;
+        } else {
+          const { sinceMs } = loopStepAt(tr.steps, tr.durationMs, tr.t, this.walkDir);
+          this.lockX = drawnRoot + frameLockOffset(this.poseFacing * (this.gaitV ?? 0), sinceMs);
+        }
         this.lockStep = i;
+      }
+      if (this.ssOn && !this.ssStepping && (drawnRoot - this.lockX) * worldDir >= stepStopLagLu(clamp, speed, tr.durationMs)) {
+        this.ssStepping = true;
+        this.ssFrom = i;
       }
       this.lockLag = Math.abs(this.lockLag) < 0.05 ? 0 : easeExp(this.lockLag, 0, dtMs, FRAME_LOCK_CATCH_UP_TAU_MS);
       let off = this.lockX - drawnRoot;
-      if (Math.abs(off) > FRAME_LOCK_MAX_LU) {
+      if (Math.abs(off) > (this.ssOn ? ssLagMax : FRAME_LOCK_MAX_LU)) {
         this.lockX = drawnRoot;
         off = 0;
       }

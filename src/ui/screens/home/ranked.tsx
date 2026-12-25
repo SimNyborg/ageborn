@@ -74,7 +74,7 @@ export function takeRankedSearch(): boolean {
 }
 
 /** Set only by the dev screens page (`?dev=1#screens/home-search`): Home holds that phase, frozen. */
-export const rankedPreview = signal<{ phase: 'searching' | 'found'; elapsedMs?: number } | null>(null);
+export const rankedPreview = signal<{ phase: 'searching' | 'found'; elapsedMs?: number; opponent?: OpponentSpec } | null>(null);
 
 let radarIds = 0;
 

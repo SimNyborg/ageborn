@@ -151,7 +151,7 @@ import { pickWeighted, randInt, seedSfc32, type Sfc32State } from '../src/core/r
 import { starterLoadout } from '../src/tutorial/scripts';
 import { LeadHabit, type LeadHabitKind } from './leadHabits';
 import { agesOf, baselinePlan, clonePlan, turretsOfAge, unitsOfAge, type Plan } from './lib/plans';
-import { hasCover, isFocus, isHardened, isLine, isMomentum, isRaider, isSiegeEngine, isSiegeRange, isTestudo, isTunneler, summonOf, unitsWith } from './signatures/roles';
+import { hasCover, isFocus, isHardened, isLine, isMomentum, isRaiderCard, isSiegeEngine, isSiegeRange, isTestudo, isTunneler, summonOf, unitsWith } from './signatures/roles';
 
 export type ProxyId =
   | 'balanced'
@@ -470,7 +470,7 @@ const rolePlan =
     }
     return plan;
   };
-const raiderPlan = rolePlan(isRaider);
+const raiderPlan = rolePlan(isRaiderCard);
 const momentumPlan = rolePlan(isMomentum);
 const hardenedPlan = rolePlan(isHardened);
 const legionPlan = rolePlan(isTestudo);
@@ -1065,7 +1065,7 @@ export function inMonoGroup(u: UnitDef, g: MonoGroup): boolean {
   if (g === 'heavy') return u.group === 'heavy';
   if (g === 'antiArmor') return u.group === 'antiArmor';
   if (g === 'longRange') return isLongRange(u);
-  if (g === 'raider') return isRaider(u);
+  if (g === 'raider') return isRaiderCard(u);
   if (g === 'momentum') return isMomentum(u);
   if (g === 'hardened') return isHardened(u);
   if (g === 'testudo') return isTestudo(u);

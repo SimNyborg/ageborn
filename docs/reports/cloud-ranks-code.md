@@ -322,10 +322,59 @@ above).
 **Checks before the P3 push:** `npm run typecheck` and `npm run lint` clean, the whole vitest suite green (459 files,
 9,973 tests, 2 skipped; the sim goldens and SIM_VERSION untouched), `npm run build` clean. Save version: v17, unchanged.
 
-## What remains
+## P3 round 2: the rank sounds, the gallery nits, and what remains
 
-- **Turning the ranks on** is one data change: `content.ranks.enabled = true` and `released` removed from the nine
-  service frames. Players who reach a rank before that get its frame on their next load; their count has run since
-  save v17. That is the owner's and the lead's call.
-- **Design 6.9's copy pass** on the forty rank names and lines (still the design's drafts).
-- **The rating** waits for queue item 58 (Addendum A.2); `tools/rating.ts` is the measure.
+REVIEW-3 passed P3 (merged as b8385ca into main-ipy06f) and asked for the sounds' status, a release block for them, and
+the list of what remains.
+
+### The rank moments' sounds: none is made yet
+
+Design 6.10 names `rank_up` and `frame_on`; rank 40's Large moment gets its own `rank_top`. None is in the sound
+manifest (`src/audio/sounds.ts`) or a recorded sheet (`assets.gen.ts`). The screens call them now (`RANK_SOUNDS` in
+`ui/screens/model/ranks.ts`); the audio service drops an id it does not know (`stats.dropped.unknown`), so the moments
+play silent until the audio track adds them, with no change to the screens.
+
+| Id | Moment | When it is called | Length | The feel |
+|---|---|---|---|---|
+| `rank_up` | A promotion's stamp on the Result (Medium, at most 2 s) | When the rank step appears; the badge lifts and glows for 120 ms and stamps down 365 ms after the call | 0.8-1.2 s | A short snare roll (about 300 ms, rising) into one firm stamp, wood on parchment with a low thump, then a small bright ring as the glint shows. Proud, not a fanfare: it is rarer than a capsule but smaller than a victory. UI bus, `maxVoices: 1` |
+| `rank_top` | Rank 40, Lord High Admiral (Large, about 4 s) | When the step appears; the stamp lands 620 ms in, the five stars tick from 900 ms, one every ~420 ms, gold rays turn until about 4.5 s | 3.5-4.5 s | A longer roll into a heavier stamp, five rising ticks for the stars (or a caller-pitched tick), and a short brass close. The one rank moment allowed to be grand. UI bus, once per player |
+| `frame_on` | The call-up's frame swap (the first rank of an army with a frame, or Wear it) | 760 ms after the swap starts, when the new frame starts to slam on (at once under Reduce motion); the impact is 290 ms after the call | 0.4-0.6 s | A quick whoosh in and a solid clack, like a metal rim seating on a plate, in the army's material if variants are made (bone, bronze, steel...). UI bus, `maxVoices: 1` |
+
+The old frame's drop is silent; the rating's count ticks reuse the existing ticks (design 6.10), and the rating waits for
+item 58 anyway.
+
+**Release block:** `ranks.test.tsx` fails if `content.ranks.enabled` is true while any of the three ids is missing from
+the manifest or the recorded sheet, the same rule 3 as the art had. If the audio track ships a final ZzFX design
+without a recorded sheet, it relaxes that one line. A second test checks that the Result calls `rank_up`, `rank_top`
+for rank 40, and `frame_on` when the frame lands after Wear it.
+
+### The two nits
+
+- **N1:** the screens page's "Home ranked: opponent found" now uses the online fixture (Kenji_77, Lochagos, the Crest
+  frame) instead of whatever the preview services return (`rankedPreview` takes an optional opponent), so the found
+  card always shows badge and frame with `&ranks=1`.
+- **N2:** the "Result: promoted to" variants set the save's counting wins to the new rank's, so the portrait wears the
+  new badge beside the promotion.
+
+**Checks before this push:** `npm run typecheck` and `npm run lint` clean, the whole vitest suite green (465 files,
+10,090 tests, 2 skipped; sim goldens and SIM_VERSION untouched), `npm run build` clean. Save version: v17. Seen at
+844x390 and 1280x720: Home's found card and the promoted Result.
+
+## What remains before the switch goes on (design 7.1)
+
+Design 7.1's P3 ends with "the frames are released and the switch goes on in one release". The ranks (item 9) need:
+
+1. **The three sounds** above, made by the audio track and in the manifest and the recorded sheet (the release block
+   then passes).
+2. **Design 6.9's copy pass** on the forty rank names and lines, still the design's drafts (the lead's or the
+   owner's call; "Lieutenant" also names War Path's mini-boss role and stays allow-listed until then).
+3. **The release itself, as one data change:** `content.ranks.enabled = true` in `src/content/ranks.ts` and `released`
+   removed from the nine service frames in `src/content/cosmetics.ts`. Players' counts have run since save v17; on
+   their first load after the release each gets the frames of the ranks they reached, and a player with no frame
+   wears the highest. No migration is needed.
+4. **The owner's check** (7.1's last row): the owner plays Ranked for a few days and reads the ladder, for names and
+   pacing.
+
+The art (P3) is done and passed. Not part of the ranks' release: the rating, its glyph on screen and level-fair
+matchmaking wait for queue item 58 (Addendum A.2), with `tools/rating.ts` as the measure. I stop here: the switch-on and
+the owner's Ranked check are the orchestrator's and the owner's call.
