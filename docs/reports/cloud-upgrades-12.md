@@ -12,8 +12,8 @@ switch, off in the live game.
 | 0. Addendum against today's code | done | `Item 12 prototype, phase 0` |
 | 1. Sim and content behind the switch | done | `7c58c4bb` (report in the next commit) |
 | 2. AI | done | `ce8252e2`; the FIX round's AI work in the next commit |
-| 3. UI | done | `Item 12 prototype, phase 3` (this commit) |
-| 4. Measurements and tuning | done (measured; no number changed, see below) | `Item 12 prototype, phase 4` (this commit) |
+| 3. UI | done | `c78eb482` |
+| 4. Measurements and tuning | done (measured; no number changed, see below) | `8a445ab2` |
 
 ## Feedback answered
 
