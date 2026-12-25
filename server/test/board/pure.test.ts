@@ -62,6 +62,10 @@ test('points: wins by difficulty, speed and base left; losses by the enemy base 
 test('commands: a strict whitelist, side forced to 0, the opponent ignored, ticks in order', () => {
   assert.deepEqual(sanitizeCommand({ t: 'train', side: 1, slot: 2, extra: 1 }), { t: 'train', side: 0, slot: 2 });
   assert.equal(sanitizeCommand({ t: 'nope', side: 0 }), null);
+  // a Daily runs without MatchConfig.lead, so the board refuses every lead command (item 28)
+  for (const c of [{ t: 'lead', side: 0, id: 3 }, { t: 'leadMove', side: 0, dir: 1 }, { t: 'leadStrike', side: 0 }, { t: 'leadEnd', side: 0 }]) {
+    assert.equal(sanitizeCommand(c), null);
+  }
   assert.equal(sanitizeCommand(null), null);
   assert.equal(sanitizeCommand('train'), null);
   const ok = readCommands(

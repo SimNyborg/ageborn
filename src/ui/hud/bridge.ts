@@ -21,7 +21,9 @@ export type HudViewEvent =
   /** Your unit came out of the base door (the tray card that trained it can pop). */
   | { t: 'trained'; card: string }
   | { t: 'matchEnded'; outcome: MatchOutcome }
-  | { t: 'mountTap'; mount: number; kind: 'mount' | 'buy'; screen: Pt; shift: boolean };
+  | { t: 'mountTap'; mount: number; kind: 'mount' | 'buy'; screen: Pt; shift: boolean }
+  /** A tap on one of your troops (queue item 28 prototype: it leads it); only in matches that allow leading. */
+  | { t: 'unitTap'; id: number; screen: Pt };
 
 /** One unit dot (A17.5): size 0 = Infantry, Ranged, Anti-armor, Support; 1 = Heavy, Epic; 2 = Legendary. */
 export interface HudMinimapUnit {

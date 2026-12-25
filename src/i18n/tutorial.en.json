@@ -155,6 +155,11 @@
       "overrun": "Overrun: it tramples through small and medium troops. Braced and bigger troops stop it.",
       "firingLine": "Firing Line: line troops side by side shoot harder over a kneeling front. Shells break it up.",
       "square": "Square: line troops close ranks and brace against a charge or a leap. Shoot or shell it instead."
+    },
+    "lead": {
+      "first": "Tap one of your troops to lead it.",
+      "bar": "Hold the arrows to walk. Strike for a heavy blow that spoils their swing.",
+      "foe": "A plume marks the troop they lead."
     }
   }
 }

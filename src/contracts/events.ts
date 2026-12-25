@@ -6,7 +6,7 @@
  * Views must never need anything beyond events and read-only state to animate (DESIGN B5: the sim owns timing).
  */
 import type { AbilityDef, FormationKind, PowerSlot, StatusKind } from './content';
-import type { Command, StanceMode } from './commands';
+import type { Command, LeadDir, StanceMode } from './commands';
 import type { AgeId, CardId, DmgType, EmoteId, Side, VisualId } from './ids';
 import type { TestudoPhase, TunnelPhase } from './sim';
 
@@ -28,7 +28,7 @@ type EventBody =
    * attack variant); both are absent otherwise. Drop 2 (A18.17.17): `focus` is a Focus attack's step count on this
    * swing (1 on the first hit on a target), absent on attacks without focus.
    */
-  | { e: 'attackStarted'; id: number; targetId: number; windupTicks: number; attackIndex: number; charge?: true; shove?: true; focus?: number }
+  | { e: 'attackStarted'; id: number; targetId: number; windupTicks: number; attackIndex: number; charge?: true; shove?: true; focus?: number; strike?: true }
   /** `spotted` (signatures drop 2, A18.17.17): a Spotting shot at a marked enemy beyond the shooter's own range. */
   | { e: 'projectileFired'; pid: number; from: number; targetId: number; toX: number; travelTicks: number; visualId: VisualId; spotted?: true }
   | {
@@ -156,6 +156,15 @@ type EventBody =
   | { e: 'tunnel'; id: number; phase: TunnelPhase }
   | { e: 'trampled'; id: number; by: number }
   | { e: 'rampage'; id: number; stacks: number }
+  /**
+   * Lead a troop (queue item 28 prototype): a lead began (`prevId` the troop it switched from, 0 = none), ended, the
+   * walk direction changed, Strike was armed, and a strike swing landed on `targetId` (after its `hit`).
+   */
+  | { e: 'leadStarted'; side: Side; id: number; prevId: number }
+  | { e: 'leadEnded'; side: Side; id: number; reason: 'rejoin' | 'ring' | 'died' | 'switch' }
+  | { e: 'leadMoved'; side: Side; id: number; dir: LeadDir }
+  | { e: 'strikeArmed'; side: Side; id: number }
+  | { e: 'struck'; side: Side; id: number; targetId: number; x: number }
   /** `slot` is set for rejected `power` commands (A2.9.7 deny reasons). */
   | { e: 'commandRejected'; side: Side; t: Command['t']; reason: string; slot?: PowerSlot }
   | { e: 'matchEnded'; result: MatchOutcome };

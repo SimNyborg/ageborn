@@ -57,6 +57,8 @@ export interface SideStats {
   powers: Record<CardId, { casts: number; unitsHit: number }>;
   /** `commandRejected` events by reason. */
   rejected: Record<string, number>;
+  /** Queue item 28's prototype: leads started (switches included) and strikes landed; absent when the side never led. */
+  leads?: { starts: number; strikes: number };
   /** Economy level (Economy research picks done; the Treasury before A18.5.4). */
   treasury: number;
   /** War Council (A18.5): picks started, in order; gold spent net of cancel refunds (whole); picks done. */
@@ -186,6 +188,14 @@ export class MatchTally {
 
   private one(e: SimEvent): void {
     switch (e.e) {
+      case 'leadStarted':
+      case 'struck': {
+        const s = this.sides[e.side];
+        const l = (s.leads ??= { starts: 0, strikes: 0 });
+        if (e.e === 'leadStarted') l.starts += 1;
+        else l.strikes += 1;
+        break;
+      }
       case 'unitSpawned': {
         this.unitSide.set(e.id, e.side);
         this.unitCard.set(e.id, e.card);

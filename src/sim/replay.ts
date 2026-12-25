@@ -85,6 +85,7 @@ export function buildReplay(sim: Sim): ReplayDoc {
     modifiers: [...(cfg.modifiers ?? [])],
     training: cfg.training ?? null,
     ...(cfg.victory ? { victory: cfg.victory } : {}),
+    ...(cfg.lead ? { lead: { ...cfg.lead } } : {}),
     commands: sim.log.map((c) => ({ ...c })),
     result: { ...outcome, baseHpBp: [outcome.baseHpBp[0], outcome.baseHpBp[1]] },
     finalHash: sim.hash(),
@@ -97,6 +98,7 @@ export function replayConfig(r: ReplayDoc, content: CompiledContent): MatchConfi
   const cfg: MatchConfig = { seed: r.seed, format: r.format, content, sides: [r.sides[0], r.sides[1]], modifiers: [...r.modifiers] };
   if (r.training) cfg.training = r.training;
   if (r.victory) cfg.victory = r.victory;
+  if (r.lead) cfg.lead = r.lead;
   return cfg;
 }
 
