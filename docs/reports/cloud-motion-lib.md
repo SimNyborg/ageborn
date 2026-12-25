@@ -1,9 +1,56 @@
 # Cloud builder MOTION-LIB: report (owner item 57)
 
 Branch `motion-lib`, cut from `origin/main-ipy06f`. Batch 0 (the library) is done and judged PASS (rounds 1 and 2).
-Batch 1 is under way, one age per push: `origin/main-ipy06f` is merged in first (FACES' new complexions come with it),
-Stone went out in push 1; this push carries the Bronze age (see "Batch 1: Bronze") and re-renders the two deep-faced
-Stone troops with FACES' new eye white.
+Batch 1 is under way, one age per push: Stone went out in push 1, Bronze in push 2; this push carries the Medieval
+age (see "Batch 1: Medieval").
+
+## Batch 1: Medieval (push 3 of 8)
+
+Every Medieval Common is on v2: idle, hit and death, the C5 beat where the attack's family fits, a `ready` loop for
+the melee troops. Walks are unchanged (no C8 case in Medieval). The Friar (a Rare) is not in scope; the Squire Pair
+(umber since FACES' round 2) starts from main's sheet and keeps its complexion. The Greatsword Knight (mahogany) is
+rendered once, after the eye-white merge (4e4063a is in `motion-lib` since 5af0a479).
+
+| Troop | Idle (C4) | Hit (C3) | Death | Attack (C5) | Ready (C6) |
+|---|---|---|---|---|---|
+| Footman | small: peeks over the shield rim, then taps the sword on it | medium: dips behind the shield, the kettle hat clanks down | `d1.timber`: stiff as a plank onto his face, the hat pops off and rolls | A, B on `club` | behind the shield, sword cocked over the rim |
+| Pikeman | small: braced breathing, regrips the shaft | heavy (Brace: no knockback) | `d1.back`: thrown back in one arc, the pike swinging up, flat on his back | A, B on `thrust` | lower in the brace, pike at the foe's chest |
+| Longbowman | small: squints down the spare arrow | light | `d3.slump`: sinks onto his seat, bow across his lap, keels over | unchanged (own volley timing) | ranged: none |
+| Flailman | small: rolls his shoulders, sets the ball swinging | medium | `d1.stagger`: reels back windmilling, the flail flies and lands, down on his back | A, B, C on `club` | haft high, ball circling overhead |
+| Brigand | small: glances both ways, tosses the dagger and catches it | light: coins jump in the sack | `d1.crumple`: knees, then onto his face; the sack swings off | A, C on `thrust` (B, the shoulder barge, keeps its beat) | low and sly, dagger by the hip |
+| Crossbowman | small: crossbow on the hip, checks the bolt | light: the pavise jolts | `d3.wobble`: wobbles away and back, sits down hard; the cap rolls off | unchanged (own aim-hold timing) | ranged: none |
+| Greatsword Knight (mahogany, warm eye white) | small: leans on the sword, shifts onto the hilt | medium | `d1.kneel`: onto his knees, leaning on the planted sword, then over onto his face; the armet rolls | unchanged (heavy, 12 steps) | high guard over the near shoulder |
+| Destrier Knight | large: tail swish, then the horse tosses its head | heavy beast: the horse shakes its head, the knight rocks behind the shield | `heavy.m` unhorsed: the horse rears, the knight is thrown off the back in one arc, the horse buckles and flops down | unchanged (charge) | mounted: none |
+| Squire Pair (umber) | small: up on his toes, twirls the practice sword | light | `d1.trip` (first use): stumbles on, trips, dives flat; the helmet flies on ahead | A on `thrust`, B and C on `club` | sword out front, bouncing on his toes |
+
+No two Medieval troops share a death (`docs/art-round/motion-lib/medieval_death_board.jpg`): timber, back, slump,
+stagger, crumple, wobble, kneel, unhorsed and trip.
+
+Fixes the look gate asked for on the way:
+- Greatsword Knight: kneeling with the greatsword held out in front, the death frames 2 to 4 were 2.4% wider than
+  his old sheet (1.0238, the budget is +2%). Shrinking the dust did nothing (overlays are drawn by the live layer,
+  not packed into the sheet). He now leans on the planted sword as he kneels, which reads better too: 1.006.
+- Footman (team fill under 18% on some frames) and Destrier Knight (sheet over the +2% budget) needed pose changes
+  before they passed; both pass now (numbers below).
+
+Request for the visuals owner: `src/visuals/test/spriteStrip.test.ts` pins the Footman's old idle (6 frames,
+920 ms) and now fails 3 tests against the new sheet (9 steps, 2,487 ms). The strip code is right; the test literals
+are stale. `docs/requests/motion-lib-spritestrip-footman-idle.md` asks to read the numbers from the sheet. I did not
+touch the file (it is in `src/visuals`).
+
+Checks for this push: look check on all nine Medieval troops and their three skins, failures none
+(hdSheetPxVsRef: Footman 0.983, Tin Can 0.990, Pikeman 0.981, Longbowman 1.007, Greenwood Archer 1.000, Flailman
+0.977, Brigand 0.953, Crossbowman 0.982, Greatsword Knight 1.006, Destrier Knight 0.997, Chess Knight 0.997, Squire
+Pair 0.945), skin parity ok, `anchors_only.py --check-only` 9 of 9, `gen_unit_manifest.mjs`, `unitSheetPixels.gen.ts`
+regenerated, `check_timing.mjs` ("timing unchanged against HEAD (168 units) ... 332 clips follow the v2 timing
+tables"), `npx vitest run tests/integrity src/visuals` (76 files: 4,143 pass, 3 fail, all three the stale Footman
+strip literals above), `npm run typecheck`, `pack_portrait_previews.py --check` (no still changed). Signature sheets
+restored from HEAD; no signature clip changed; every attack keeps its `durationMs` and `impactAt`.
+
+Evidence: `medieval_death_board.jpg`, `medieval_battle_phone.jpg` (scenario `ml_b1_medieval_phone`, HEAD above the
+batch 1 tree, game scale; `ml_b1_medieval_desktop` was looked at, not committed), `medieval_card_stage.jpg` (card
+stage: Longbowman and Destrier Knight at 844x390, Destrier Knight at 1280x720; the dev card list has no Footman or
+Greatsword Knight entry).
 
 ## Batch 1: Bronze (push 2 of 8)
 
