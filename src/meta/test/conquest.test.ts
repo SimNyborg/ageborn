@@ -7,6 +7,9 @@ import type { SaveDoc } from '@/contracts';
 import { starsEarned } from '../conquest';
 import { C, M, TestClock, fresh, lastPending, matchInput, play, scripted, stats } from './helpers';
 
+/** The Dust a promotion paid in the same match (none while the ranks switch is off). */
+const rankDust = (rewards: readonly { kind: string; dust?: number }[]): number => rewards.reduce((n, x) => n + (x.kind === 'rank' ? (x.dust ?? 0) : 0), 0);
+
 const R = C.generals.conquest;
 
 /** Arena 3 with the Sundial empty, so only Conquest's own rewards show (sundial.test.ts has the Sundial claim). */
@@ -50,13 +53,14 @@ describe('Conquest (A6.10)', () => {
       { kind: 'capsule', capsuleId: lastPending(a.save).id },
     ]);
     expect(lastPending(a.save).kind).toBe('age');
-    expect(a.save.currencies).toEqual({ amber: s.currencies.amber + 200, dust: s.currencies.dust + 100 });
+    // a star win also counts toward the ranks; a promotion it brings pays its own Dust (queue item 9)
+    expect(a.save.currencies).toEqual({ amber: s.currencies.amber + 200, dust: s.currencies.dust + 100 + rankDust(a.rewards) });
     expect(a.save.trophies).toEqual(s.trophies);
     expect(a.save.mmr).toBe(s.mmr);
     expect(a.save.capsules.charges).toBe(s.capsules.charges);
     const again = play(a.save, 'conquest', 'win', c, { conquestGeneral: 'pip', stats: { ownBaseHpBpAtEnd: 8000, durationMs: 300_000 } });
     expect(again.rewards.some((x) => x.kind === 'star' || x.kind === 'amber' || x.kind === 'dust')).toBe(false);
-    expect(again.save.currencies).toEqual(a.save.currencies);
+    expect(again.save.currencies).toEqual({ ...a.save.currencies, dust: a.save.currencies.dust + rankDust(again.rewards) });
   });
 
   it('a General that is not open yet pays nothing: before Arena 3, or before the previous one is beaten', () => {

@@ -5029,3 +5029,17 @@ PLAN-3 section 6.2, K3a; DESIGN A18.17.18. Choices where the design left one (th
 - **Displacement and standing** (ruling 14.1, REVIEW-D3S 2): a knockback, pull or drag (step 13) does not stop a troop
   from standing at the next search if it stood still through the movement step after it; only displacements inside
   the movement step (a Pounce or Blink landing, a Backstep hop) wait a further step. Asked the lead (question 8).
+
+## Service ranks: the switched-on pass (queue item 9, RANKS-CODE; WP7, WP8, WP9, tests of WP1; 2026-12-25)
+
+- **The Promoted step's Dust sits on its title line** (`RewardRow` `valueOnTitle`), so the frame row gets the row's
+  whole width; "New frame", the frame's name and "Wearing it" never wrap (an ellipsis is the last guard, needed only
+  below the notched phones: at 740 px wide with 47 px insets).
+- **VS names the rank under each name** (6.1, 6.11), the rank card's gold in the display face; under 340 px of height
+  the found player's arena label drops first (6.11's fallback).
+- **Customize's preview wears the badge** in the frame's seat, as Profile does (REVIEW-3's nit; 6.1's 44 px rule).
+- **The switch-on is one data change.** Tests about the off state build their own switched-off copy (switch off, the
+  nine frames `released: false`) instead of reading the live data, the frames test in `content/test/meta.test.ts`
+  checks that the frames are released exactly when the switch is on, and the feat and Conquest Dust tests add the Dust
+  of a promotion the same win brings. With the switch flipped locally the whole suite passes (the three rank sounds have
+  shipped with UI-SOUNDS).

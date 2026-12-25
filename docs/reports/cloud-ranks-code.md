@@ -411,18 +411,65 @@ All ranks, Customize › Frame, Profile and Customize after loading the v17 and 
 `docs/reports/img/ranks-code-real-desktop.jpg` (1280x720: found card, VS, the promotion before and after Wear it,
 Profile, Customize after loading the v16 fixture) and `docs/reports/img/ranks-code-found-corner.png` (the corner badge).
 
+## The switched-on pass, round 2 (REVIEW-3's FIX, 2026-12-25)
+
+Checked again with the switch flipped in the working tree only (never committed), in the real game, on a notched phone
+(Chromium's safe-area override: 47 px left and right, 21 px bottom, as on the owner's iPhone) and at 1280x720.
+
+**1. The Promoted step on a notched phone.** The Dust amount now sits on the "Promoted" title line, so the frame row
+runs the card's full width under the text; "New frame", the frame's name and "Wearing it" keep to one line each
+(`white-space: nowrap`, with an ellipsis only as the last guard), and **Wear it** / "Wearing it" sit at the row's right
+end. Seen at 844x390 with the insets before and after Wear it for Helm (rank 11) and for the longest name, Admiralty
+Frame (rank 40, Lord High Admiral, whose line takes two lines), at 812x375 with 50 px insets (the smallest notched
+iPhone in landscape) and at 1280x720: everything on one line. Only at 740x330 with 47 px insets, narrower than any
+notched iPhone, does "Helm Frame" end in an ellipsis.
+
+**2. VS names the rank.** Each ranked VS card shows the rank's name under the player's name (6.1, 6.11), in the rank
+card's gold display face: "Strategos" and "Leader of Five" at 844x390 with the insets, "Admiral of the Fleet" and
+"Leader of a Hundred" at 1280x720. Under 340 px of height the found player's arena label drops (6.11's fallback; seen
+at 740x330). Addendum A.3 now says so.
+
+**3. The release is one data change.** The tests about the off state no longer read the live data:
+- `ui/screens/test/ranks.test.tsx`: "never shows a found player an unreleased frame" and "with the ranks switch off"
+  use their own switched-off copy (switch off, `released: false` on the nine frames); a new test, "the release is one
+  data change", applies the release to a copy (switch on, `released` removed) and checks every rank surface and rule on
+  it, and that no rank sound is missing.
+- `content/test/meta.test.ts`: the frames test checks that the nine service frames are released exactly when the
+  switch is on, which holds before and after the release.
+- Running the whole suite with the switch flipped found eight more such tests, which I fixed the same way: six in my
+  `meta/test/ranks.test.ts` (an explicit off copy, and a switch-on copy with the frames still unreleased), and two Dust
+  checks in `meta/test/feats.test.ts` and `meta/test/conquest.test.ts` (outside my files: a feat win or a Conquest star
+  win also counts toward the ranks, so they now add the Dust of a promotion the same win brings; none while the switch
+  is off).
+- With the switch flipped locally (`enabled: true`, `released` removed from the nine frames, nothing else), the whole
+  suite passes: 522 files, 10,715 tests, 3 skipped. With it off, the same.
+
+**Nits.** Customize › General: the preview now wears the player's badge in the frame's seat, as Profile does (seen at
+844x390 with the insets and at 1280x720; a test covers it, and none shows with the switch off). The copy nit ("frame"
+twice) is for 6.9's copy pass and is listed under "What remains".
+
+**Checks before this push:** with the switch back off, `npm run typecheck` and `npm run lint` clean, the whole vitest
+suite green (522 files, 10,715 tests, 3 skipped; sim goldens and SIM_VERSION untouched), `npm run build` clean. No sim,
+AI or content data change. Save version: v17 (main has since moved to v18; my rank fields are unchanged).
+
+Screenshots: `docs/reports/img/ranks-code-notch-phone.jpg` (notched phone: the Promoted step for Helm before and after
+Wear it, the same for Admiralty, VS at 844x390 and 740x330, the Promoted step at 812x375 with 50 px insets, Customize's
+preview) and `docs/reports/img/ranks-code-notch-desktop.jpg` (1280x720: the Promoted step for Admiralty, VS, Customize).
+
 ## What remains before the switch goes on (design 7.1)
 
 Design 7.1's P3 ends with "the frames are released and the switch goes on in one release". The ranks (item 9) need:
 
-1. **The three sounds** above, made by the audio track and in the manifest and the recorded sheet (the release block
-   then passes).
+1. ~~The three sounds~~: done. UI-SOUNDS shipped `rank_up`, `rank_top` and `frame_on` (merged into main as e5f0529b);
+   the release block passes with the switch on.
 2. **Design 6.9's copy pass** on the forty rank names and lines, still the design's drafts (the lead's or the
-   owner's call; "Lieutenant" also names War Path's mini-boss role and stays allow-listed until then).
+   owner's call; "Lieutenant" also names War Path's mini-boss role and stays allow-listed until then). REVIEW-3's copy
+   nit belongs here too: "New frame · Helm Frame" says "frame" twice.
 3. **The release itself, as one data change:** `content.ranks.enabled = true` in `src/content/ranks.ts` and `released`
-   removed from the nine service frames in `src/content/cosmetics.ts`. Players' counts have run since save v17; on
-   their first load after the release each gets the frames of the ranks they reached, and a player with no frame
-   wears the highest. No migration is needed.
+   removed from the nine service frames in `src/content/cosmetics.ts`. Nothing else: the whole suite passes with exactly
+   that change (checked in the switched-on round 2 above). Players' counts have run since save v17; on their first load
+   after the release each gets the frames of the ranks they reached, and a player with no frame wears the highest. No
+   migration is needed.
 4. **The owner's check** (7.1's last row): the owner plays Ranked for a few days and reads the ladder, for names and
    pacing.
 

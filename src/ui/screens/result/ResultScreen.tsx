@@ -217,17 +217,27 @@ function RewardRow(p: {
   testid: string;
   /** Amber or Dust: the row's icon is where the collect moment's pieces burst from (queue item 48). */
   currency?: 'amber' | 'dust';
+  /** The value sits on the title line, so the lines under it get the row's whole width (the Promoted step). */
+  valueOnTitle?: boolean;
 }) {
+  const value = p.value !== undefined ? <span class="result-reward__value">{p.value}</span> : null;
   return (
     <li class={`result-reward result-reward--${p.tone ?? 'gold'}`} data-testid={p.testid}>
       <span class="result-reward__icon" data-currency={p.currency}>
         {p.icon}
       </span>
       <span class="result-reward__main">
-        <span class="result-reward__label">{p.label}</span>
+        {p.valueOnTitle ? (
+          <span class="result-reward__head">
+            <span class="result-reward__label">{p.label}</span>
+            {value}
+          </span>
+        ) : (
+          <span class="result-reward__label">{p.label}</span>
+        )}
         {p.children}
       </span>
-      {p.value !== undefined ? <span class="result-reward__value">{p.value}</span> : null}
+      {p.valueOnTitle ? null : value}
     </li>
   );
 }
@@ -517,6 +527,7 @@ function RankStage(p: { step: Extract<RewardStep, { kind: 'rank' }>; animate: bo
         ) : undefined
       }
       tone="good"
+      valueOnTitle
     >
       <span class="result-rank__name">{t(r.nameKey)}</span>
       {opensArmy(content, r) ? <span class="result-rank__call">{t('ui.rank.calledUp', { army: t(content.ranks.armyKeys[r.army]) })}</span> : <span class="result-rank__line">{t(r.lineKey)}</span>}
