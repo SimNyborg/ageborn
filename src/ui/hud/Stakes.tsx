@@ -23,7 +23,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { HudCtx } from './context';
 import { HornIcon } from './icons';
-import { callSeconds, captionWanted, noteCaption, readCaptionCounts, STAKES_BLAST_MS, STAKES_CALL_MS, STAKES_CAPTION_COUNT_MS, STAKES_CAPTION_MS, STAKES_CHIP_SETTLE_MS, stakesHudView, type CaptionCounts, type SiegeVerdict, type StakesCaptionId } from './stakes';
+import { callSeconds, captionsWanted, noteCaption, readCaptionCounts, STAKES_BLAST_MS, STAKES_CALL_MS, STAKES_CAPTION_COUNT_MS, STAKES_CAPTION_HIDDEN_MS, STAKES_CAPTION_MS, STAKES_CHIP_SETTLE_MS, stakesHudView, type CaptionCounts, type SiegeVerdict, type StakesCaptionId } from './stakes';
 import './stakes.css';
 
 export interface Box {
@@ -234,7 +234,7 @@ export function StakesLayer(p: { c: HudCtx }) {
   const capCounted = useRef(false);
   const snapRef = useRef(snap);
   snapRef.current = snap;
-  const want = captionWanted(snap, counts.current);
+  const wanted = captionsWanted(snap, counts.current);
   const edgeP = snap?.foeReach?.edgeP ?? null;
   // the Siege caption explains the chip, so it waits for the call banner to have shown and ended and the chip to
   // be back (its entry takes 320 ms)
@@ -246,15 +246,16 @@ export function StakesLayer(p: { c: HudCtx }) {
   }, [call, callOn]);
   const chipShown = v.verdict !== null && chipTop !== null && !callOn;
   useEffect(() => {
-    if (cap || !want || c.readOnly) return;
+    if (cap || wanted.length === 0 || c.readOnly) return;
     const el = host.current;
     const hud = el?.closest<HTMLElement>('.hud');
     if (!el || !hud) return;
     const busy = hud.querySelector('.hud-moment') || hud.querySelector('[data-testid="hud-power-hint"]') || el.ownerDocument.querySelector('[data-testid="tutorial-bubble"]');
     if (busy) return;
-    // only while its marker post is clear of the screen's edge-badge columns, so the caption can point at it
-    if (want === 'lastStand' && !postInView(c, edgeP, edgesOf(hud))) return;
-    if (want === 'siege' && !(callDone && chipShown)) return;
+    // the first caption whose place is ready: the Last Stand one needs its marker post clear of the edge-badge
+    // columns, so it can point at it; the Siege one needs the call to have ended and the chip back
+    const want = wanted.find((id) => (id === 'lastStand' ? postInView(c, edgeP, edgesOf(hud)) : callDone && chipShown));
+    if (!want) return;
     capCounted.current = false;
     setCap({ id: want, seq: ++capSeq.current });
   });
@@ -276,6 +277,7 @@ export function StakesLayer(p: { c: HudCtx }) {
     let raf = 0;
     let last = Date.now();
     let shown = 0;
+    let hidden = 0;
     const step = (): void => {
       raf = requestAnimationFrame(step);
       const now = Date.now();
@@ -285,7 +287,13 @@ export function StakesLayer(p: { c: HudCtx }) {
       if (!el) return;
       const visible = cap.id === 'lastStand' ? placeLastStand(el, c, snapRef.current?.foeReach?.edgeP ?? null) : true;
       el.style.visibility = visible ? '' : 'hidden';
-      if (!visible) return;
+      if (!visible) {
+        // hidden a while (the camera went elsewhere): give the slot up, so another caption can show (round 3)
+        hidden += dt;
+        if (hidden >= STAKES_CAPTION_HIDDEN_MS) setCap((cur) => (cur?.seq === cap.seq ? null : cur));
+        return;
+      }
+      hidden = 0;
       shown += dt;
       if (shown >= STAKES_CAPTION_COUNT_MS) countCap(cap.id);
       if (shown >= STAKES_CAPTION_MS) setCap((cur) => (cur?.seq === cap.seq ? null : cur));

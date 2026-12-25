@@ -210,6 +210,19 @@ The open SK14 question stays with the lead, as the review says.
 Screenshots: `docs/reports/img/depth-stakes/r2-caption-notch-844.png` (badges at a 47 px inset, the caption clear of
 them) and `docs/reports/img/depth-stakes/r2-fronts-844.png` (the fronts over the troops at contact).
 
+### Review round 3 (REVIEW-3 FIX, one item)
+
+1. **A hidden Last Stand caption no longer holds the caption slot.** Once it has been hidden for 2.5 s in a row (its
+   post out of view: `STAKES_CAPTION_HIDDEN_MS`), it gives the slot up. If it was never counted as seen, it comes back
+   the next time the post is in view and the slot is free. The HUD also tries the captions in order and takes the
+   first whose place is ready (`captionsWanted`), so an armed horn out of view no longer blocks the Siege caption at
+   all. A component test runs the case: their horn armed through the Siege window, the Last Stand caption shown,
+   then hidden by the camera. The Siege caption takes the slot, the Last Stand one stays unseen, and it shows again
+   once the post is back in view. In the browser, with their horn armed at 22% and the camera away, the Siege caption
+   showed under the chip.
+
+Screenshot: `docs/reports/img/depth-stakes/r3-siege-while-armed-844.png`.
+
 ## Decisions where the design left a choice
 
 - **The Siege call lasts 2.6 s, not 1.2 s.** Nine words cannot be read in 1.2 s; 2.6 s is the phase banner's length.

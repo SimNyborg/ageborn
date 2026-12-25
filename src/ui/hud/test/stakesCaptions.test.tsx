@@ -15,7 +15,7 @@ import type { HudStakes, HudViewBridge } from '../bridge';
 import type { HudCtx } from '../context';
 import { sampleHudModel } from '../samples';
 import { CAPTION_BADGE_GAP, CAPTION_EDGE_CLEAR, captionEdges, StakesLayer } from '../Stakes';
-import { callSeconds, STAKES_CALL_MS, STAKES_CAPTION_COUNT_MS, STAKES_CAPTION_MS, STAKES_CAPTION_STORE, STAKES_CHIP_SETTLE_MS } from '../stakes';
+import { callSeconds, STAKES_CAPTION_HIDDEN_MS, STAKES_CALL_MS, STAKES_CAPTION_COUNT_MS, STAKES_CAPTION_MS, STAKES_CAPTION_STORE, STAKES_CHIP_SETTLE_MS } from '../stakes';
 
 const WIDTH = 844;
 
@@ -169,9 +169,9 @@ describe('the Last Stand caption', () => {
     mount(ctx(snap, () => x));
     expect(q('hud-stakes-caption')).not.toBeNull();
     await wait(1000);
-    // the camera follows away: hidden, not used up
+    // the camera follows away for a moment (under STAKES_CAPTION_HIDDEN_MS): hidden, paused, not used up
     x = WIDTH + 200;
-    await wait(4000);
+    await wait(2000);
     const cap = q('hud-stakes-caption');
     expect(cap).not.toBeNull();
     expect(cap?.style['visibility']).toBe('hidden');
@@ -199,6 +199,47 @@ describe('the Last Stand caption', () => {
     await wait(50);
     expect(q('hud-stakes-caption')).toBeNull();
     expect(counted()['lastStand']).toBeUndefined();
+  });
+});
+
+describe('one caption slot (review round 3)', () => {
+  const both: HudStakes = {
+    siege: { inMs: 25_000, meCrumbles: true, foeCrumbles: false, crack: false },
+    foeLastStand: 'armed',
+    foeReach: { from: 2000, to: 1550, edgeP: 1550 },
+    blast: null,
+  };
+
+  it('lets the Siege caption show while a hidden Last Stand caption is pending, and the Last Stand one come back', async () => {
+    let x = 400;
+    mount(ctx(both, () => x));
+    mount(ctx(both, () => x));
+    // the Siege call banner first: no caption meanwhile
+    expect(q('hud-stakes-call')).not.toBeNull();
+    await wait(STAKES_CALL_MS + STAKES_CHIP_SETTLE_MS + 100);
+    mount(ctx(both, () => x));
+    await wait(50);
+    expect(q('hud-stakes-caption')?.getAttribute('data-caption')).toBe('lastStand');
+    // the camera goes elsewhere before the caption has had 2 s on screen: hidden, then the slot is freed
+    await wait(800);
+    x = WIDTH + 300;
+    await wait(STAKES_CAPTION_HIDDEN_MS - 300);
+    expect(q('hud-stakes-caption')?.getAttribute('data-caption')).toBe('lastStand');
+    expect(q('hud-stakes-caption')?.style['visibility']).toBe('hidden');
+    await wait(500);
+    mount(ctx(both, () => x));
+    await wait(50);
+    // the Siege caption takes the slot; the Last Stand one was never counted as seen
+    expect(q('hud-stakes-caption')?.getAttribute('data-caption')).toBe('siege');
+    expect(counted()['lastStand']).toBeUndefined();
+    await wait(STAKES_CAPTION_MS + 100);
+    expect(counted()['siege']).toBe(1);
+    expect(q('hud-stakes-caption')).toBeNull();
+    // the post back in view: the Last Stand caption comes back
+    x = 400;
+    mount(ctx(both, () => x));
+    await wait(50);
+    expect(q('hud-stakes-caption')?.getAttribute('data-caption')).toBe('lastStand');
   });
 });
 

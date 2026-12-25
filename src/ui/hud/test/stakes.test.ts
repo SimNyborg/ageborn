@@ -1,7 +1,7 @@
 /** The HUD side of "Show the stakes" (queue item 58 change 2): the rules that decide what it writes. */
 import { describe, expect, it } from 'vitest';
 import type { HudStakes } from '../bridge';
-import { captionWanted, noteCaption, readCaptionCounts, siegeVerdict, STAKES_CAPTION_STORE, stakesBannerSub, stakesHudView } from '../stakes';
+import { captionsWanted, captionWanted, noteCaption, readCaptionCounts, siegeVerdict, STAKES_CAPTION_STORE, stakesBannerSub, stakesHudView } from '../stakes';
 
 const siege = (inMs: number, me: boolean, foe: boolean, crack = false): HudStakes => ({
   siege: { inMs, meCrumbles: me, foeCrumbles: foe, crack },
@@ -46,6 +46,9 @@ describe('stakes first-seen captions', () => {
     expect(captionWanted(siege(20_000, true, false), { siege: 1 })).toBeNull();
     // Siege running: the window has passed
     expect(captionWanted(siege(-1000, true, false), {})).toBeNull();
+    // both wanted: the HUD tries them in this order (a Last Stand caption out of view does not block the Siege one)
+    expect(captionsWanted({ ...armed, siege: { inMs: 20_000, meCrumbles: true, foeCrumbles: false, crack: false } }, {})).toEqual(['lastStand', 'siege']);
+    expect(captionsWanted(null, {})).toEqual([]);
   });
 
   it('keeps its counts in storage and survives bad or blocked storage', () => {

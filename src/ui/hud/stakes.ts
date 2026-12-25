@@ -57,14 +57,27 @@ export const STAKES_CAPTION_STORE = 'ageborn.stakes.captions';
 
 export type CaptionCounts = Partial<Record<StakesCaptionId, number>>;
 
-/** The caption the stakes ask for now, or null: their Last Stand armed first, then the Siege window's verdict. */
-export function captionWanted(s: HudStakes | null, counts: CaptionCounts): StakesCaptionId | null {
-  if (!s) return null;
+/**
+ * The captions the stakes ask for now, in order: their Last Stand armed first, then the Siege window's verdict. The
+ * HUD shows the first whose own place is ready (the Last Stand one needs its post in view), so a Last Stand caption
+ * that cannot show does not hold back the Siege one (review round 3).
+ */
+export function captionsWanted(s: HudStakes | null, counts: CaptionCounts): StakesCaptionId[] {
+  if (!s) return [];
   const fresh = (id: StakesCaptionId): boolean => (counts[id] ?? 0) < STAKES_CAPTION_MAX;
-  if (s.foeLastStand === 'armed' && s.foeReach && fresh('lastStand')) return 'lastStand';
-  if (s.siege && s.siege.inMs > 0 && fresh('siege')) return 'siege';
-  return null;
+  const out: StakesCaptionId[] = [];
+  if (s.foeLastStand === 'armed' && s.foeReach && fresh('lastStand')) out.push('lastStand');
+  if (s.siege && s.siege.inMs > 0 && fresh('siege')) out.push('siege');
+  return out;
 }
+
+/** The first caption the stakes ask for now, or null. */
+export function captionWanted(s: HudStakes | null, counts: CaptionCounts): StakesCaptionId | null {
+  return captionsWanted(s, counts)[0] ?? null;
+}
+
+/** A caption hidden this long (its post out of view) gives the slot up; one not yet seen may come back later. */
+export const STAKES_CAPTION_HIDDEN_MS = 2500;
 
 interface KeyStore {
   getItem(key: string): string | null;
