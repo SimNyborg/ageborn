@@ -40,7 +40,7 @@ describe('honest copy (A15.3)', () => {
 describe('A15.3 strings', () => {
   const load = (f: string): Record<string, unknown> => JSON.parse(readFileSync(path.join(SRC, 'i18n', f), 'utf8')) as Record<string, unknown>;
   const at = (o: unknown, key: string): unknown => key.split('.').reduce<unknown>((v, k) => (v && typeof v === 'object' ? (v as Record<string, unknown>)[k] : undefined), o);
-  const HONEST = 'The result was decided when you earned this capsule. Tapping only reveals it.';
+  const HONEST = 'Your taps swing the hammer. What is inside was decided when you earned it.';
 
   it('every odds panel uses the one honesty line', () => {
     expect(at(load('ui.en.json'), 'ui.odds.honest')).toBe(HONEST);

@@ -850,5 +850,18 @@ Every frame keeps its subject inside the middle of the width, because the battle
 card (52 x 72 CSS px at 844 x 390) with `object-fit: cover`, cutting its sides to the middle 79%, and keeps the face
 under the cost and class badges on the card's top corners. The render is made at twice the size with 4 samples and
 filtered down, with outlines drawn for this size (6 px outer, 3 px interior at 320 px). `--probe <json>` writes each
-card's head and frame without rendering. The sheets, clips and damage bundles are not touched. `gen_portraits.py`
+card's head and frame without rendering. The sheets, clips and damage bundles are not touched.
+
+**The pose (item 55 audit 2, art-2).** A person's or a rider's still is no longer the battle pose: the body turns
+`PORTRAIT_YAW_DEG` (25 degrees) further toward the camera than its battle yaw, the head turns 12 degrees more and lifts
+3 degrees over level, and a unit module may add `PORTRAIT_HEAD` (overrides of its `HEAD_TYPE` for the still: the
+Friar's shut happy eyes open), its own `PORTRAIT_YAW_DEG`, and `still_pose(pose, head)` (the prop moved near or away
+from the face). A whole unit (a machine, a crew at its gun, a beast) keeps its battle pose. Damage and level-mark
+spots are skipped in a still (empties placed by side-view rays cast for the battle yaw).
+
+**The rig lint.** `--lint <jsonl>` builds and poses each card without rendering and fails a still when its head's
+forward vector is more than 55 degrees from the vector to the camera, when its face centre falls outside the middle 60%
+of the frame, or when a part that is not the head's stands between the camera and the face (two of three rays, from
+both eyes and the point between them). Whole units are not linted. `--battle-pose` lints (or renders) the cards as the
+battle sheets pose them, the stills as they were made before. Each render's report row carries its lint. `gen_portraits.py`
 (the old 256 px palette PNG crops of the sheet frames) is superseded: the game loads only the WebP stills.
