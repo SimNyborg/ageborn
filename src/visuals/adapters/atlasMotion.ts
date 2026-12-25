@@ -74,6 +74,35 @@ export function gaitWalkDurationMs(authoredMs: number, naturalLuPerS: number | u
   return Math.min(authoredMs * GAIT_RATE_MAX, Math.max(authoredMs * GAIT_RATE_MIN, (authoredMs * naturalLuPerS) / s));
 }
 
+/**
+ * Item 57 R2: the slowest a walk cycle can follow the ground (lu/s): its natural speed over the longest cycle
+ * (`GAIT_RATE_MAX` x the authored one). Below it a slowed walk would skate, so the unit steps and stops instead.
+ */
+export function stepStopSpeed(naturalLuPerS: number | undefined): number {
+  return naturalLuPerS && naturalLuPerS > 0 ? naturalLuPerS / GAIT_RATE_MAX : 0;
+}
+
+/**
+ * Item 57 R2: a walker slower than `stepStopSpeed` takes one step at the slowest cycle (its feet keep pace with its
+ * body), then stands on the next contact frame (both feet down) while the sim walks on, until it has fallen this far
+ * behind (lu); then the next step. A step of half a cycle covers `clamp x cycle / 2`, so starting it this far behind
+ * brings the body onto its sim x just as the step ends: on average the unit keeps the sim's pace, never more than
+ * half a stride behind. At the clamp speed it is 0 (the walk never stops); at a crawl it is nearly half a stride.
+ */
+export function stepStopLagLu(clampLuPerS: number, speedLuPerS: number, cycleMs: number): number {
+  return Math.max(0, ((clampLuPerS - Math.abs(speedLuPerS)) * cycleMs) / 2000);
+}
+
+/** A step-and-stop gives way to the plain walk once the unit is this much faster than the clamp (hysteresis). */
+export const STEP_STOP_EXIT_SHARE = 1.05;
+
+/** The contact steps of a walk (both feet down, where a step-and-stop stands): the sheet's, else the cycle's two halves. */
+export function walkContactSteps(nSteps: number, contacts: readonly { step: number }[] | undefined): number[] {
+  const own = (contacts ?? []).map((c) => c.step).filter((k) => k >= 0 && k < nSteps);
+  if (own.length > 0) return [...new Set(own)].sort((a, b) => a - b);
+  return nSteps >= 2 ? [0, Math.floor(nSteps / 2)] : [0];
+}
+
 /** +1 plays the walk forward, -1 backward (a backpedal for the Hold walk-back and Fall back, R1). */
 export function walkDirection(speedLuPerS: number): 1 | -1 {
   return speedLuPerS < 0 ? -1 : 1;
