@@ -13,7 +13,7 @@ Owner queue item 35 (the founder reward). Branch `founder35`, from `origin/main-
 
 ## Phase 2: the build (2026-12-25, branch `founder35b`)
 
-READY FOR REVIEW: (commit id filled in below at push)
+READY FOR REVIEW: 3c23f958d4e2cbf0e4bbd532df9fe4c6b248407a
 
 Built on the GO's working assumptions. Everything sits behind `content.founder.phase`, which stays `'off'` with
 `closesAt: null`; with the switch off the live game is byte-identical (meta test "the switch off changes nothing").
