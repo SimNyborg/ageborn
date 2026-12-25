@@ -5,6 +5,9 @@ Branch `d3-sim-b` from `main-ipy06f` at 6159b8b (M0 merged: `src/contracts/conte
 
 ## Status (newest first)
 
+- 2026-12-25 ~13:10 UTC: **Event counts in a scripted 80-unit battle** (lesson 22): `signatures3b.battle.test.ts`
+  on a fixture that turns every K3b kind on (no dive yet; that waits for K3a). Every kind fires; the counts are
+  pinned in the test and listed under Tests. 56 tests now.
 - 2026-12-25 ~13:00 UTC: **K3b built behind the switch, first push.** All six rules with 55 tests
   (`src/sim/test/signatures3b.*.test.ts`), each inert on content without its field. Goldens 01-18 byte-identical,
   `SIM_VERSION` unchanged (10.0.0), the live hash test green, `src/sim`, `src/ai`, `src/content` and `src/render`
@@ -17,7 +20,8 @@ Branch `d3-sim-b` from `main-ipy06f` at 6159b8b (M0 merged: `src/contracts/conte
 
 | Commit | What |
 |---|---|
-| (this push) | The six rules, their hooks, 55 tests, this report, the decisions entry |
+| 702e6f0b | The six rules, their hooks, 55 tests, this report, the decisions entry |
+| (this push) | The 80-unit battle with pinned event counts (56 tests) |
 
 ## How to use each kind (for CONTENT-3, VIEW-3, AI-3, GATES-3)
 
@@ -97,7 +101,7 @@ New files: `src/sim/sig3bRules.ts`, `src/sim/primed.ts`, `src/sim/systems/hardli
 `src/sim/test/signatures3bHelpers.ts`, `src/sim/test/signatures3b.{hardlight,small,primed,inert}.test.ts`.
 `rules.ts`, `units.ts` and `hashState.ts` are untouched: M0's stubs, slots and tags are enough.
 
-## Tests (55)
+## Tests (56)
 
 - **Hardlight (11):** a shot in the switch tick passes (no glance, the full laser) while the built EMP leaves it
   glancing; the off event's fields, its place after the pulse, the slot, the coverers and the observation; on again on
@@ -120,6 +124,10 @@ New files: `src/sim/sig3bRules.ts`, `src/sim/primed.ts`, `src/sim/systems/hardli
 - **Inert (19):** twelve scripted wars (live, drop-1 and drop-2 content; Modern, Future, Cosmic and a five-age mix,
   which run the live EMP Saboteur, Clock Titan, healers and Gravity Sage) and six full scripted matches hash exactly as
   on 6159b8b; no `hardlight` or `primed` event and no `coverOff` or `primed` field in any of them.
+- **Battle (1):** 80 units over 4,800 ticks, both sides spawning a 12-card roster every 60 ticks (troopers, Saboteur,
+  mech and bio healers, Sky Hermit, Clock Titan, a volley-row Grenadier, a staggering cannon). Counts: hardlight off 3,
+  on 1, primed on 22, off 22, pulse marks 20, splash staggers 10, mech heals 612, bio heals 92, star shells 81,
+  glances 113. Each must be above 0, and the whole table is pinned so a later change shows up.
 
 ## Checks
 
@@ -133,7 +141,7 @@ New files: `src/sim/sig3bRules.ts`, `src/sim/primed.ts`, `src/sim/systems/hardli
   `abilities.ts`, `observe.ts`, `projectiles.ts`, `state.ts`; check `primedReady` against the real dive search (how
   SIM-A3 keeps `diveReadyTick` and `diveLockTick`) and replace the by-hand dive timers in `signatures3b.primed.test.ts`
   with real dives; add the dive cards to the every-tick agreement battle.
-- **Event counts in a scripted 80-unit battle** on the real drop-3 fixture once K3a is in (lesson 22).
+- **Dive in the 80-unit battle** once K3a is in: add the dive cards and their counts.
 - **Drop-3 content** (CONTENT-3's `drop3Modern`, then C3b): the rules read it with no change; the schema's two
   refusals (`scatter` beside `volleyStepLu`, non-zero freezes beside `statuses`) are CONTENT-3's.
 - **M20** (golden `signatures-3`, the lead, after drop 2's switch-on) plays these kinds.
