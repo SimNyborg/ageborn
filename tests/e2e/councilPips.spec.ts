@@ -120,6 +120,24 @@ test.describe('Council pips on the tray cards (item 12 A.6)', () => {
           for (const p of document.querySelectorAll('[data-probe]')) p.remove();
           return out;
         });
+        // A card counting its gold wait keeps its pips, dimmed and under the wait pill (phase 3 round 2, N1).
+        const waiting = await page.evaluate(async () => {
+          const el = document.querySelector<HTMLElement>('.hud-cards .hud-card:not(.is-empty):not(.is-locked)')!;
+          const wrap = document.createElement('span');
+          wrap.className = 'hud-card-pips';
+          wrap.dataset['probe'] = '1';
+          wrap.innerHTML = '<span class="council-pips is-md"><i class="council-pip is-on"></i></span>';
+          el.appendChild(wrap);
+          const had = el.querySelector('.hud-card-wait');
+          const wait = had ?? el.appendChild(Object.assign(document.createElement('span'), { className: 'hud-card-wait', textContent: '3' }));
+          await new Promise((r) => setTimeout(r, 500));
+          const cs = getComputedStyle(wrap);
+          const out = { opacity: Number(cs.opacity), under: Number(cs.zIndex) < Number(getComputedStyle(wait).zIndex) };
+          wrap.remove();
+          if (!had) wait.remove();
+          return out;
+        });
+        expect(waiting).toEqual({ opacity: 0.35, under: true });
         expect(cards.length).toBeGreaterThanOrEqual(4);
         for (const c of cards) expect(c).toEqual({ ...c, overName: false, overCost: false, overIcon: false, outside: false, tiny: false });
         expect(problems.errors).toEqual([]);

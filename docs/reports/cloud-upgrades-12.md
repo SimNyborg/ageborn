@@ -105,6 +105,15 @@ switch, off in the live game.
   eight wider dust puffs kick out (was six), and the plate pip pops from 1.6 (was 1.35). The final look waits for the
   art pass.
 
+### phase 3 round 2 (PASS), nits answered in the commit after `38cef305`
+
+- N1: a card counting its gold wait no longer hides its pips. They stay at opacity 0.35 and drop to layer 2, under
+  the wait pill, wherever a small card brings the two together (`paths.css`). `councilPips.spec.ts` now also checks
+  this on every size and tray (opacity 0.35, under the pill); 14/14 pass on the production build.
+- N2 (the dark pill crosses the portrait's face on phone trays): left for the art pass, listed under Not done yet.
+- N3 was already fixed in `b25db42e` before this review landed: `overrunPassable` returns false for a foe braced by
+  Phalanx (`src/sim/systems/overrun.ts:35`), with a test in `signatures2b.overrun.test.ts`.
+
 ### phase 4 round 1 (FIX), answered in the commit after `0af2e97b`
 
 Same runs as phase 4 (`balance --mode smoke --mirror 800 --tier 5 --seed 101 --upgrades 1`, 4 workers); the
@@ -368,8 +377,8 @@ side 1's plate pips filled right to left (now left to right), "1.5 s." broke bef
   speed (the AI's rank reads are the first place to profile).
 - Phase 3 limits: no wall courses on the base for Thick Walls and Keep Walls (the owner check sees those two picks
   only in the Council sheet and the base's HP); no turret bands; no rank-up sound of its own; the contact sheet
-  does not show P3's art marks (other branch).
-- Phase 4: no measurements.
+  does not show P3's art marks (other branch); on phone trays the pips' dark pill crosses the portrait's face
+  (an art-pass note, phase 3 round 2 N2).
 
 ## Questions
 

@@ -77,9 +77,11 @@
   padding: 2px;
 }
 
-/* The wait says what matters while it counts (it sits mid-card): the pips step aside, as the name does on tiny cards. */
+/* While a card counts its gold wait the player is planning the buy, so the pips stay readable but dim, and slip under
+   the wait pill (both are layer 3 otherwise) wherever a small card brings them together (phase 3 round 2, N1). */
 .hud-card:has(.hud-card-wait) .hud-card-pips {
-  opacity: 0;
+  z-index: 2;
+  opacity: 0.35;
 }
 
 /* Very narrow cards (the tightest phone trays): the icon drops under the price at the right edge, so the row sits
