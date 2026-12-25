@@ -337,3 +337,26 @@ Sizes 103.3 KB; lint clean; the two vitest files 51 passed; proofs redone.
 Nits: the vault's portal is a squared frame (jambs and lintel) with two flat doors facing the camera, panel lines and
 its seam, and its berm slopes down at both ends; a `kit.boomerang_roof` canopy stands over the apron's crew door.
 Sizes 65.3 KB; lint clean; the two vitest files 51 passed; proofs redone.
+
+## cosmic.nebula_shipyard round 1 (REVIEW FIX)
+
+1. (S2) The ark's support and tags: the goliath crane (the "work bench" on two A-frames) is gone from the mid strip,
+   and nothing tall stands in front of the ark's belly at L, M or R. The ark is tagged as the far landmark, the two
+   floodlight masts as near pieces; the fit guard passes. The keel blocks vary: each its own width and depth, every
+   fourth doubled, the caps in two timbers, the spacing 21 to 35 lu.
+2. (S2) The nebula is one drift deep in the upper sky, right of the dock's top girder (from x 860 to 1480, rising to
+   the left: about a third of the width), in colours a step over the sky's, with three long filaments past its ends,
+   one dark lane down its length and a small young star in its heart; the stars show through where it is thin. The
+   gantry's top beam stands against clear sky.
+3. (S2) The Fleet's identity: the ark has a pointed nose cone, swept tail fins at the stern (the near one plated with
+   a violet stripe, the dorsal one still bare framing) and one even band of portholes between two dark strakes. The
+   second berth is a smaller finned ship on its slip: the nose cone up and plated, four ring frames with stringers
+   behind it, a plated fin and a bare one at the stern. The yard's control is a `kit.saucer_tower` between the
+   berths, in place of the fuel spheres.
+4. (S2) Repeats and pills: the tan capsules are gone: the floor carries plate stacks on dunnage, a gas bottle rack and
+   a frame section on a flatbed trailer (where the torus stood); the tow line in the sky is a yard tug towing two
+   strapped plate bundles. The welding rigs are clustered by the work (two together in different poses, one apart,
+   lower).
+Nits: the bare frames follow a stronger taper toward the stern; the floor's mint lights are in groups at the dock's
+ends and middle, the berth and the tower.
+Sizes 82.0 KB; lint clean; the two vitest files 51 passed; proofs redone.
