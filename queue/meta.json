@@ -6,13 +6,6 @@
     "experiment": "indie-angle",
     "arm": "devlog"
   },
-  "dv41-eight-giants-for-christmas": {
-    "length_s": 27.0,
-    "format": "devlog",
-    "hook_type": "showcase",
-    "experiment": "batch2-variety-xmas",
-    "arm": "devlog"
-  },
   "dv42-hoplites-vs-golem": {
     "length_s": 19.6,
     "format": "devlog",

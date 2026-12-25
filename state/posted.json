@@ -1186,6 +1186,21 @@
    "hook_type": "twist",
    "experiment": "batch2-variety-xmas",
    "arm": "devlog"
+  },
+  {
+   "id": "17921439135513328",
+   "permalink": "https://www.instagram.com/reel/DhYr5vMs8AA/",
+   "timestamp": "2026-12-25T20:56:29+0000",
+   "name": "dv41-eight-giants-for-christmas",
+   "kind": "reel",
+   "pillar": "devlog",
+   "hook": "batch2 xmas",
+   "trial": false,
+   "length_s": 27.0,
+   "format": "devlog",
+   "hook_type": "showcase",
+   "experiment": "batch2-variety-xmas",
+   "arm": "devlog"
   }
  ]
 }
