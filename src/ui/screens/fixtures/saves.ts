@@ -287,7 +287,7 @@ export function midGameSave(content: Content): SaveDoc {
   const air = planFrom(content, collection, 'Air');
   return fakeSaveDoc({
     createdAt: FIXTURE_NOW - 23 * DAY,
-    profile: { name: 'Warlord-0457', avatar: { seed: 457, parts: { hat: 1 } }, banner: 'harbor', frame: 'bark', title: 'evolver' },
+    profile: { name: 'Elder Mudtoes', avatar: { seed: 457, parts: { hat: 1 } }, banner: 'harbor', frame: 'bark', title: 'evolver' },
     currencies: { amber: 3450, dust: 820 },
     trophies: { current: 1020, best: 1080, roadClaimed },
     arenaIndex: 3,
