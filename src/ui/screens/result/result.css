@@ -92,6 +92,12 @@
   position: relative;
   z-index: 3;
 }
+/* Item 59: the Result is not inside .ui-screen (which insets its action bar), so on a notched phone Watch replay and
+   the primary ran 31 px into the side bands; the body already keeps the safe width. */
+.result__bar .ui-actionbar {
+  padding-left: calc(var(--ui-margin) + var(--ui-safe-l));
+  padding-right: calc(var(--ui-margin) + var(--ui-safe-r));
+}
 .result > :not(.result__rays):not(.result__confetti) {
   position: relative;
   z-index: 1;
