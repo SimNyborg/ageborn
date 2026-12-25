@@ -1258,7 +1258,7 @@ def rg_far(st, P):
     _rg_dome(pt, st, G, 450.0, 290.0, 26.0)
     # 3. the Fleet's port: the saucer-topped control tower, a lander on its landing ring, the finned rocket on its gantry
     # (round 4 nit: its disc merged with the ring's lower-right end; it stands past the ring's end now)
-    tip, ring_ = kit.saucer_tower(pt, 726.0, 300.0, G.at(726, 300, 64.0), 150.0, pal=kit.WF_MOON, seed=3, st=st)
+    tip, ring_ = kit.saucer_tower(pt, 740.0, 300.0, G.at(740, 300, 64.0), 150.0, pal=kit.WF_MOON, seed=3, st=st)
     st.light(ring_, 5)
     lx, ly = 790.0, 300.0
     lz = G.at(lx, ly, 64.0)

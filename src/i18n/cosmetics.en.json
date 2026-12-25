@@ -465,6 +465,8 @@
         "capsuleTier": "From {tier} Capsules. Craftable after your first.",
         "warPathBoss": "Beat the {age} boss on Normal",
         "warPathStars": "All 3 stars in the {age} region",
+        "warPathBossChapter": "Beat the {chapter} boss on Normal",
+        "warPathStarsChapter": "All 3 stars in the {chapter} chapter",
         "title": "Collection milestone: {title}",
         "dust": "Bought with Dust",
         "flagRegion": "Collect every flag of {region}",

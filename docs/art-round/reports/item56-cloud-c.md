@@ -428,3 +428,8 @@ Sizes 65.4 KB; the two vitest files 51 passed; proofs redone.
   behind the far strip's hazed ridge, plus a low hazed swell in the back strip right of the ball; the horizon reads
   as one line.
 Sizes 65.9 KB; the two vitest files 51 passed; proofs redone.
+
+## cosmic.ringed_giant: the last nit (after DONE)
+
+The control tower moved 14 lu further right (x 740): at phone R its disc clears the ring's outer ringlet with sky
+between them. Sizes 65.8 KB; the two vitest files 51 passed; proofs redone. All five scenes are done (`DONE c`).

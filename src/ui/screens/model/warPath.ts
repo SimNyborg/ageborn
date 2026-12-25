@@ -6,6 +6,7 @@
  */
 import type { AgeId, MatchStats, SaveDoc, WarPathDifficulty } from '@/contracts';
 import type { Content, StarGoal, WarPathLevel, WarPathUnlock } from '@/content/types';
+import { cardChapter, levelChapter, sideParentId } from '@/content/warPathChapters';
 import type { TabId } from '../../router';
 
 export type NodeState = 'beaten' | 'current' | 'locked';
@@ -99,7 +100,7 @@ export function sideMapNodes(save: SaveDoc, content: Content): MapNode[] {
     for (const id of r.sides ?? []) {
       const level = content.warPath.levels[id];
       if (!level?.side) continue;
-      const parentId = `wp.${level.region}.l${String(level.side.after).padStart(2, '0')}`;
+      const parentId = sideParentId(content, level) ?? '';
       const stars = p.stars[id] ?? 0;
       const open = (p.stars[parentId] ?? 0) > 0;
       out.push({
@@ -124,9 +125,10 @@ export function sideMapNodes(save: SaveDoc, content: Content): MapNode[] {
 export function sideRewardCard(content: Content, level: WarPathLevel): string | null {
   if (!level.side) return null;
   const n = level.side.n;
-  const pw = Object.values(content.powers).find((x) => x.age === level.region && x.warPathSide === n && x.released !== false);
+  const chapter = levelChapter(level.id);
+  const pw = Object.values(content.powers).find((x) => cardChapter(content, x.id, x.age) === chapter && x.warPathSide === n && x.released !== false);
   if (pw) return pw.id;
-  const f = Object.values(content.forts).find((x) => x.age === level.region && x.warPathSide === n && x.released !== false);
+  const f = Object.values(content.forts).find((x) => cardChapter(content, x.id, x.age) === chapter && x.warPathSide === n && x.released !== false);
   return f?.id ?? null;
 }
 
