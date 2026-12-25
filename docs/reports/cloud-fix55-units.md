@@ -5,7 +5,7 @@ Builder: FIX55-UNITS (cloud), branch `fix55-units` from `origin/main-ipy06f` (`b
 
 ## Round 1
 
-READY FOR REVIEW: COMMIT_ID_PLACEHOLDER art-2 card pose and rig lint, art-7 Fleet heads, 141 re-posed card stills and previews, this report
+READY FOR REVIEW: 68c2932161ceb64280a76538a06a2e86ec56825b art-2 card pose and rig lint, art-7 Fleet heads, 143 re-posed card stills (the Herald and the Alchemist included) and previews, this report
 
 Commits (one item each):
 
