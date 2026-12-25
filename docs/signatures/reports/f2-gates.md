@@ -6,6 +6,39 @@ Worktree `S/wt-sig-gates`, branch `f2-gates` (from `f2-lead` 7d3aff8: `main-ipy0
 
 ## Status (newest first)
 
+- 2026-12-25 ~20:45 UTC: cloud round 3 prepared.
+  - The candidate: f2-lead dd86bede, round 3's numbers (the two late raiders held back, the Steam Golem at today's
+    pace, three numbers; drop 2 content 8fd22de2, sig2-902857be).
+  - Merged into f2-gates with main-ipy06f b02b03f6. The measured commit is a89f0b8.
+  - The hold-back tests now read the content as built, and the `holdback` variant takes the drop's `weakVs`.
+  - Go file `tools/gates/f2-round-3.json`: round 2's list, less the two raiders' G1 rows and the hold-back column. That
+    leaves 52 batches in five shards of about 39-47 minutes.
+  - The tiny check: all 52 exit 0, and main's changes move neither drop (A/B identical).
+  - Correction: round 2's Gunpowder lane row was measured, at 75.0%, and passes. The summary had called it unmeasured.
+- 2026-12-25 ~15:40 UTC: the lead's three follow-ups.
+  - `tunnel_stack` is a drop-2 G5 proxy, gated ≤ 25% (5346936). The Balanced script trains the age's tunneler three
+    at a time, banking for all three.
+  - The finisher: both tunnel proxies' Final Bell share ≤ the Balanced script's + 2.
+  - The raider scenario plays the raider's own age. Every raider G2 row reads as before.
+  - `forts --variant` and multi-card `revert.a+b` (d8766be).
+  - The Industrial camp row's bisection at the gate's 1,000 a row (`reports/f2r2/diag/camp`):
+
+    | Entry | Camp vs wall Bell Δ |
+    |---|---|
+    | drop 2 | −13.0 |
+    | drop 1 | −4.7 |
+    | Riveter reverted | −10.7 |
+    | Carbineer reverted | −14.1 |
+    | Steam Golem reverted | −7.6 |
+    | Riveter and Steam Golem reverted | −3.4 PASS |
+    | all three reverted | −3.8 PASS |
+    | links.off | −13.3 |
+    | no de-phase | −14.5 |
+
+    Most of the gap is the Steam Golem's change, and the Riveter's adds to it; the formations and the de-phase play
+    no part.
+  - At 400 the row cannot bisect: on the same first 400 seeds drop 1 itself reads −13.3 (drop 2 −11.3).
+  - Smoke: `tunnel_stack` 3.0% in `short.medieval` and 2.0% in Standard.
 - 2026-12-25 ~15:30 UTC: item 8's Sapper measurement fixes (docs/design-history/item8-burrowing.md 3.4 and 5), no
   tuning number moved:
   - the G2 tunnel scenario's guard stands at its gate (p 20, between the 40 lu surfacing point and the gate);

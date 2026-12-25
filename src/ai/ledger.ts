@@ -12,6 +12,7 @@
 import type { CardId, Observation, StanceMode } from '@/contracts';
 import { actionCost, type BotAction } from './actions';
 import type { CardBook } from './book';
+import { rankBusyTicks } from './paths';
 
 /** One issued command that the observation may not reflect yet. */
 export interface Pending {
@@ -59,6 +60,10 @@ export class Ledger {
       case 'build':
       case 'modernise':
         this.mountBusyUntil[action.mount] = busy;
+        break;
+      case 'turretRank':
+        // Queue item 12 prototype: the refit keeps the mount busy (no second rank on it meanwhile).
+        this.mountBusyUntil[action.mount] = execTick + rankBusyTicks(this.book.content);
         break;
       case 'stance':
         this.stanceReadyTick = execTick + this.book.econ.stanceGapTicks;

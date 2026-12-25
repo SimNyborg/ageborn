@@ -14,7 +14,7 @@ import numpy as np
 
 from kit import (
     GM, KIT_ORCH, SNARE, TOM_LF, WOOD_HI, WOOD_LO, at, bell, bp, click, crack, debris, dsp, fade, gm_note, grunt, knock,
-    lp, mixdown, mn, n_of, nburst, noise, osc, perc, room, rumble, sample, thump, whoosh,
+    lp, mixdown, mn, n_of, nburst, noise, osc, perc, room, rumble, sample, take, thump, whoosh,
 )
 from sounds import pv, sfx
 
@@ -37,7 +37,7 @@ def _gun(rng, p: float, body: float = 150.0, size: float = 1.0) -> np.ndarray:
     """A smokeless-powder report: a hard crack, a pitched body and a short tail (no flint, unlike Gunpowder)."""
     snap = nburst(rng, 0.04, 1200, 9000, 0.008, 0.0004) * 1.2
     boom = thump(body * p, body * 0.5, 0.22 * size, 0.015, 0.06 * size, 2.0, hp_hz=70)
-    gs = sample(GM["gunshot"], 62, 120, 0.25, 0.6, pitch=1.0 * p * (150.0 / body) ** 0.3, length=0.45)
+    gs = take("rifle_crack", int(rng.integers(0, 3)), pitch=1.0 * p * (150.0 / body) ** 0.3, length=0.45)  # item 55 audit 2 P7: no GM gunshot
     tail = nburst(rng, 0.3 * size, 500, 3000, 0.1, 0.005, "pink") * 0.35
     return mixdown(snap, at(0, boom, 0.6), at(0, gs, 0.8), at(0.01, tail))
 
@@ -171,11 +171,12 @@ def cornet_blast(v, rng):
 
 @sfx("car_mg", -25, 4, noisy=True)
 def car_mg(v, rng):
-    # Armoured Car: a short turret machine-gun burst (three rounds), heavier than the Gatling, a link rattle.
+    # Armoured Car: a short turret machine-gun burst, heavier than the Gatling, the hull's steel ring and a link rattle
+    # (item 55 audit 2 P7: a recorded burst, not one synthesized round retriggered).
     p = pv(v)
-    rounds = mixdown(*[at(0.06 * k, _gun(rng, p * (1.0 + 0.03 * k), 170, 0.5), 0.75) for k in range(3)])
-    links = debris(rng, 0.18, 120, 3000, 8000, 0.06, 0.003) * 0.2
-    return mixdown(rounds, at(0.04, links))
+    rounds = take("car_mg_burst", v, pitch=p * (1.0 - 0.02 * (v // 3)))
+    links = debris(rng, 0.18, 120, 3000, 8000, 0.06, 0.003) * 0.15
+    return _cut(mixdown(rounds, at(0.04, links)), 0.42, 0.08)
 
 
 @sfx("coil_zap", -25, 3, noisy=True)
@@ -197,7 +198,7 @@ def train_gun(v, rng):
     # Armoured Train: the turret gun's heavy boom, a shell whistle and a short toot of the steam whistle.
     p = pv(v)
     boom = mixdown(thump(80 * p, 36, 0.5, 0.04, 0.15, 2.5, hp_hz=45), at(0, crack(rng, 0.06, 600, 4000, 0.016), 0.8),
-                   at(0, sample(GM["gunshot"], 55, 126, 0.3, 0.9, pitch=0.55 * p, length=0.7), 0.8))
+                   at(0, take("blast_mid", v, pitch=0.85 * p, length=0.9), 0.9))  # item 55 audit 2 P7: no GM gunshot
     rum = rumble(rng, 0.8, 300, 0.35) * 0.55
     t = dsp.tvec(0.3)
     whistle = (osc(740.0 * p, "sine", 0.3) + 0.5 * osc(880.0 * p, "sine", 0.3) + 0.25 * osc(1110.0 * p, "sine", 0.3))

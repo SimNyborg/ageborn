@@ -180,6 +180,7 @@ def build(rig):
     H.pin_head(rig, (2.76, 52.21), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _jacket_detail(rig):
@@ -198,6 +199,16 @@ def _jacket_detail(rig):
     for s_, y in (("r", -I.LEG_Y), ("l", I.LEG_Y)):
         g = Geo().lathe([(3.85, 0), (4.05, 0.6), (4.05, 1.4), (3.8, 2.0)], (0.75, y, 8.6), (0.8, y, 10.6), segs=16)
         rig.part(f"shin_{s_}", g, I.LEATHER if s_ == "r" else "#564337", outline=0.4)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Industrial vocabulary): the long-
+    service medal pinned at the near breast by the shoulder, where his arms and his tool never cover it; he already
+    wears goggles on his helmet, so his crest is the age's cog beside the lamp; he already streams a cream scarf, so
+    his L10 is the ace's scarf tied round the back of his cap, streaming clear of his charges."""
+    rig.mark_spot_at("token", "arm_r", 0.0, 33.0, 9.0, 4, "medal", team=True)
+    rig.mark_spot("crest", "head", (0.0, -2.0, 67.0), 14.0, 7, "cog")
+    rig.mark_spot("motion", "head", (-10.0, 1.0, 61.0), 18.0, 10, "scarf", turn=-60)
 
 
 def _damage_spots(rig):
@@ -509,3 +520,8 @@ def clips():
         _surface_clip(),
     ]
     return M.check_variants(M.check_contract(cl))
+
+
+# -- the card still (item 55 audit 2, art-2): turned 10 degrees further than the other cards, since at 25 its far eye
+# sat at the edge of the card tile's 3:4 window (the rig lint's card window)
+PORTRAIT_YAW_DEG = 35.0

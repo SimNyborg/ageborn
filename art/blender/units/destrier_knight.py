@@ -355,11 +355,22 @@ def build(rig):
     rig.part("shield", g, GOLD, finish="metal", outline=0.8)
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 # the shield's back half (dx, dz from the face's centre, in the shield's own plane): inside its tapered rim
 PALE = [(0.0, 11.4), (-5.6, 11.4), (-6.9, 10.0), (-7.0, 8.0), (-6.3, 4.0), (-5.1, 0.0), (-3.8, -4.0), (-2.3, -8.0),
         (-1.0, -11.0), (0.0, -11.6)]
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Medieval vocabulary): a favour on the
+    knight's upper arm (a knight rode into the lists with his lady's favour), the bear paw on the destrier's
+    chanfron (his own helm carries the big team plume, so his mount wears the crest, as jousting horses did) and the
+    mantling rooted behind the paw and streaming back along the crest of the horse's neck, clear of its head."""
+    rig.mark_spot_at("token", "karm_r", -3.0, 84.0, 8.5, 4, "favour")
+    rig.mark_spot("crest", "hhead", (44.0, -3.0, 74.0), 16.0, 7, "crest")
+    rig.mark_spot("motion", "hhead", (37.0, 1.0, 73.0), 24.0, 10, "mantling", turn=-55)
 
 
 def _damage_spots(rig):

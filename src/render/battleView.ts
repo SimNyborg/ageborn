@@ -48,6 +48,7 @@ import { aimedPath, attackAt, firesVisual, leanFor, lineDeg, lineDegXY, pickAimV
 import { aimWantDeg } from './aim';
 import { CAMERA, Camera, type CameraHold } from './camera';
 import { bodySizeOf, LEAP_DEFAULTS, leapLift, SIZE_CODE, type BodySize, type HitTier } from './combatFeel';
+import { CouncilMarksSync } from './councilMarks';
 import { CONTACT_DEFAULTS, springOffset, stage, type OffsetState, type Reach, type StageBody, type StageUnit } from './contact';
 import { DAMAGE_TUNING_DEFAULTS, DamageFeel, type DamageStepInfo, type DamageTuning, type DamageView } from './damageFeel';
 import { depthZ } from './depth';
@@ -91,6 +92,7 @@ import {
 import { FORT_ROW_LU, FORT_Z, fortCrumble, fortPoseOf, FortUnitView, scaffoldMsFor, TrapViews } from './fortViews';
 import { FORT_SOUNDS } from './fortFeel';
 import { SignatureOverlay, type SignatureHost, type SigUnit } from './signatureFeel';
+import { StakesOverlay, type StakesHudSnapshot } from './stakesView';
 
 export interface BattleViewOptions {
   /** The running sim (or anything with read-only state and config, such as a replay). */
@@ -129,6 +131,8 @@ export interface BattleViewOptions {
    * may slow the whole match for a beat (a Legendary's fall). Without it, or in a live match, nothing is slowed.
    */
   timeScaleHost?: boolean;
+  /** Queue item 58 change 2, show the stakes (behind its switch, off by default): the lane bands and the Siege call. */
+  stakes?: boolean;
 }
 
 type LoopClip = 'walk' | 'idle';
@@ -498,6 +502,8 @@ export class BattleView {
   private readonly markers: MountMarkers;
   /** Traps on the lane (A16.14.3; not units). */
   private readonly trapViews: TrapViews;
+  /** War Council III marks (queue item 12 prototype, `councilMarks.ts`); inert on live content. */
+  private readonly councilMarks: CouncilMarksSync;
   /** Your Hold flag on the lane (A18.4.2) and the p a flag drag previews (null when not dragging). */
   private readonly holdFlag = new HoldFlagMarker();
   /** Lead a troop (queue item 28 prototype): the plume, the ring, the strike glow and burst; idle without a lead. */
@@ -622,6 +628,7 @@ export class BattleView {
   private powerDrag: { clientX: number; clientY: number; p: number | null; valid: boolean; raw: boolean } | null = null;
   /** Items 51/52: the persistent signature tells (trails, sight lines, pips, formation bands and glyphs, poses). */
   private readonly sigOverlay: SignatureOverlay;
+  private readonly stakesLayer: StakesOverlay | null;
   /** The interpolation alpha of the frame being drawn (the sight line's progress reads it). */
   private frameAlpha = 0;
 
@@ -668,6 +675,7 @@ export class BattleView {
     });
     this.markers = new MountMarkers(o.labelFactory ?? textLabelFactory, o.mountLabel);
     this.sigOverlay = new SignatureOverlay(this.signatureHost(), this.mapper.sig, signatureTuning(this.feel));
+    this.stakesLayer = o.stakes ? new StakesOverlay({ art: o.art, ground: this.layers.ground, over: this.layers.bars, mySide: this.mySide, reduce: () => this.settings.reduceMotion, lite: () => this.preset === 'lite', team: () => this.settings.teamPreset }) : null;
 
     const st = this.sim.state;
     // A match starts (review 2, Safari memory): the art the menus left decoded that this match does not
@@ -703,6 +711,7 @@ export class BattleView {
     this.layers.ground.addChild(this.zones.groundRoot);
     this.layers.structures.addChildAt(this.holdFlag.root, 0);
     this.trapViews = new TrapViews(o.art, this.layers.ground, this.config.content, () => this.settings.teamPreset, (p, side) => (side === 0 ? p : LANE_LU * MILLI_LU - p));
+    this.councilMarks = new CouncilMarksSync(o.art, this.config.content, () => this.settings.teamPreset);
 
     this.applySettings(this.settings);
     this.resize(1280, 720);
@@ -1343,6 +1352,11 @@ export class BattleView {
    * Where the fighting is, from your side: your and their front ground unit as progress 0..1 from
    * your gate (null when a side has no units). Feeds the HUD's front-line strip.
    */
+  /** Show the stakes (queue item 58 change 2): what the HUD writes about them; null with the switch off. */
+  stakes(): StakesHudSnapshot | null {
+    return this.stakesLayer?.snapshot() ?? null;
+  }
+
   frontLine(): { mine: number | null; theirs: number | null } {
     const f = frontLines(this.frontInputs());
     const toP = (x: number | null): number | null => (x === null ? null : Math.max(0, Math.min(1, xToP(x, this.mySide) / LANE_LU)));
@@ -1487,6 +1501,35 @@ export class BattleView {
   laneScreen(p: number): { x: number; y: number; scale: number } {
     const pt = this.camera.worldToScreen(pToX(p, this.mySide), 0);
     return { x: pt.x, y: pt.y, scale: this.camera.scale };
+  }
+
+  /**
+   * A troop's drawn box in view-local CSS px (its feet to its head, its body's width, a little margin), or null when
+   * it is not drawn: the tutorial bubble keeps clear of a caption's subject (REVIEW-D3V: the Dive warning covered the
+   * plane it named). Flyers included: their depth is their height in the air.
+   */
+  unitScreenRect(id: number): { x: number; y: number; w: number; h: number } | null {
+    const e = this.units.get(id);
+    if (!e || !e.view.root.visible) return null;
+    const feet = this.camera.worldToScreen(e.drawX, e.y);
+    const head = this.camera.worldToScreen(e.drawX, e.y + e.view.anchors.head.y);
+    const top = Math.min(feet.y, head.y);
+    const bottom = Math.max(feet.y, head.y);
+    // a craft is drawn about twice as wide as it is tall, far wider than its body size; a troop about half as wide
+    const half = Math.max(12, e.sizeLu * 0.5 * this.camera.scale, (bottom - top) * (e.air ? 1.2 : 0.4));
+    return { x: feet.x - half - 6, y: top - 8, w: 2 * half + 12, h: bottom - top + 16 };
+  }
+
+  /**
+   * A stretch of the road around world x `xLu` (± `halfLu`, at least 16 px each way) in view-local CSS px, from a
+   * little above the ground line to just below it: a dive's shadow or strip, a pulse's ring, a charge's blast point.
+   */
+  groundSpanScreen(xLu: number, halfLu: number): { x: number; y: number; w: number; h: number } {
+    const a = this.camera.worldToScreen(xLu - halfLu, 0);
+    const b = this.camera.worldToScreen(xLu + halfLu, 0);
+    const left = Math.min(a.x, b.x, (a.x + b.x) / 2 - 16);
+    const right = Math.max(a.x, b.x, (a.x + b.x) / 2 + 16);
+    return { x: left, y: a.y - 28, w: right - left, h: 40 };
   }
 
   /** The slot the HUD aims now (A2.9.10: the dock has a Home and a Field button). */
@@ -1973,6 +2016,7 @@ export class BattleView {
     this.drawBars(t.scale);
     this.drawShadows();
     this.sigOverlay.update(gameDt);
+    this.stakesLayer?.update(this.sim.state, this.config, realDt);
 
     const L = this.camera.layout;
     const s = this.director.shake.offset();
@@ -2354,6 +2398,7 @@ export class BattleView {
     this.projectilePool.clear();
     for (const fx of this.screenFx) fx.destroy();
     this.sigOverlay.destroy();
+    this.stakesLayer?.destroy();
     this.followers = [];
     this.particles.destroy();
     this.numbers.destroy();
@@ -2394,6 +2439,7 @@ export class BattleView {
     }
     for (const e of this.turrets?.values() ?? []) withMotion(e.view, this.viewMotion());
     for (const e of this.units?.values() ?? []) withMotion(e.fort ? e.fort.fort : e.view, this.viewMotion());
+    this.councilMarks?.setMotion(this.viewMotion());
   }
 
   private viewMotion(): ViewMotion {
@@ -3280,6 +3326,7 @@ export class BattleView {
       // R7: one seed per unit (idle phase, jitter, hover phase); the id offsets its attack variants (R4)
       (view as GaitView).setIdentity?.({ id, seed: (id ^ this.config.seed) >>> 0 });
       withMotion(view, this.viewMotion());
+      this.councilMarks.unit(view, side, card, this.sim.state.sides[side].research);
     }
     // it starts on the row the staging gives it among the units on the field (A1; refined every frame), kept as its
     // sticky row so the next frame's staging does not move it at once (review A, N5)
@@ -4282,6 +4329,7 @@ export class BattleView {
         // item 44: the barrel follows the turret's target as drawn, so it already points there when it fires
         if (e && t && !e.selling && !e.wrecked) this.trackTurretTarget(e, t.attack.targetId);
         e?.view.update(gameDt);
+        if (e && t) this.councilMarks.turret(e.view, side, t, gameDt);
       }
     }
     if (this.leavingTurrets.length > 0) {

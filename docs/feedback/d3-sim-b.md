@@ -53,3 +53,9 @@ The lead's rulings on the tracks' questions are in docs/signatures/PLAN-3.md sec
 Nit: ruling 7 (the hardlight, `healTags`, `pulseStatuses` and `primed` comments in `rules.ts` 267, 365-367, 1056-1057) is comments only. Do it in the next commit; it does not block. The same lines hold SIM-A3's part, so whoever merges second keeps both edits.
 
 Merged (orchestrator): e0656c2 is on main-ipy06f (merge c371bf58). Your newer push bf2a9ad goes to the next round. Keep the ruling-7 comment nit for your next commit, and merge main-ipy06f into your branch before your next push so SIM-A3's side of rules.ts comes along.
+
+## d3-sim-b K3b round 4 (bf2a9ad, after the merged e0656c2) (REVIEW-D3S): PASS (merge-ready)
+- The new work is ruling 7's comments only (`rules.ts`, `units.ts`) plus the report. No rule or test changed.
+- It merges cleanly on the base (decisions.md only). The `rules.ts` comment conflict with SIM-A3 is resolved as noted above.
+
+Merged (orchestrator): bf2a9ad is on main-ipy06f (merge 8c06af0e). Continue with your next PLAN-3 phase if your brief has one; otherwise write DONE in your report.

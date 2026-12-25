@@ -95,7 +95,7 @@
     },
     "herbalist": {
       "name": "Herbalist",
-      "desc": "Support. Heals the two most hurt allies nearby for 30 HP per second in all. Stays behind the front line.",
+      "desc": "Support. Heals the two most hurt allies nearby for 30 HP per second in all, with leaves chewed into a paste. Stays behind the front line.",
       "strong": "Long fights, and keeping a Woolly Rhino standing.",
       "weak": "The Sabertooth (leaps at it), the Atlatl Thrower and the Rockfall Shaman."
     },
@@ -342,7 +342,6 @@
     "powder_monkey": {
       "name": "Powder Monkey",
       "desc": "Raider: very fast, and his powder scoop deals double damage to the enemy base. When he falls, his little cask pops and hurts enemies close by.",
-      "sig": { "desc": "Runs past enemy shooters for the base, where his scoop deals double. When he falls, his little cask pops. Any melee troop stops him." },
       "strong": "All-shooter armies and turtles: he runs past them to the gate.",
       "weak": "Any melee troop in his way, such as the Corsair or the Highlander. Shoot him early: his cask pops where he falls."
     },
@@ -412,7 +411,7 @@
     "grand_marshal": {
       "name": "Grand Marshal",
       "desc": "Legendary commander. His sabre sweep hits 2 enemies, nearby allies deal 15% more damage, and every 10 s he calls a cannonball onto the nearest enemy within 400.",
-      "sig": { "desc": "Every 8 s he orders the advance: nearby allies move 20% faster and hit 15% harder for 4 s. His sabre sweeps two, and every 10 s he calls a cannonball onto the nearest enemy within 400." },
+      "sig": { "desc": "Every 7 s he orders the advance: nearby allies move 20% faster and hit 15% harder for 4 s. His sabre sweeps two, and every 10 s he calls a cannonball onto the nearest enemy within 400." },
       "strong": "Making a cavalry wave land at once.",
       "weak": "The Wall Gunner and the Grenadier (triple damage to him), and the Voltigeurs, which hop away from his sabre."
     },
@@ -439,7 +438,6 @@
     "dispatch_rider": {
       "name": "Dispatch Rider",
       "desc": "Raider on a motorbike: the fastest Common, and its hits deal double damage to the enemy base.",
-      "sig": { "desc": "Runs past enemy shooters for the base on its motorbike, where its hits deal double. Any melee troop stops it." },
       "strong": "All-shooter armies and turtles: it rides past them to the gate.",
       "weak": "Any melee troop in its way, such as the Riveter, the Coal Miners or the Tinker's soldiers."
     },
@@ -484,7 +482,7 @@
     "armoured_car": {
       "name": "Armored Car",
       "desc": "Armored mech vehicle: stops at range 150 and sprays its turret machine gun at ground and air.",
-      "sig": { "desc": "Riveted armor: every hit it takes is 12 weaker. It stops at range 150 and sprays its machine gun at ground and air." },
+      "sig": { "desc": "Riveted armor: every hit it takes is 11 weaker. It stops at range 150 and sprays its machine gun at ground and air." },
       "strong": "Coal Miners, Carbineers and other small fire.",
       "weak": "The Riveter (ignores armor), and the Harpoon Gunner and the Steam Driller (triple damage)."
     },
@@ -513,19 +511,92 @@
     "great_magnet": { "name": "Great Magnet", "desc": "A giant magnet hangs over your half for 4 s: it drags up to 6 ground enemies toward its centre, slows them and chips at them." },
     "rail_barricade": { "name": "Rail Barricade", "desc": "A heavy wall of rails and sleepers with far more HP than a plain wall. It stops enemy ground units in front of your turrets until they break it." },
     "tesla_pylon": { "name": "Tesla Pylon", "desc": "A field tower with a tesla coil: its bolt jumps to a second enemy nearby. Heavies break it twice as fast." },
-    "commando": { "name": "Commando", "desc": "Raider: very fast, rolls in and swings his rifle butt; his hits deal double damage to the enemy base. Anything that blocks him wins." },
-    "sandbag_carrier": { "name": "Sandbag Carrier", "desc": "Guard infantry behind a shoulder sandbag: takes 20% less damage from attacks with range 100 or more (not powers). Blunt: deals less damage to armored targets." },
-    "smg_squad": { "name": "SMG Squad", "desc": "Squad ×3: one card trains three troopers with submachine guns, short range but quick. Each is weak alone; splash and sweeps hit them all. Hits ground and air." },
-    "rifle_grenadier": { "name": "Rifle Grenadier", "desc": "Fires rifle grenades over your troops that splash a small area where they land. Ground only." },
-    "assault_gun": { "name": "Assault Gun", "desc": "Armored mech heavy without a turret: its big gun fires at short range and splashes a small area." },
-    "mortar_team": { "name": "Mortar Team", "desc": "Long range: a two-man crew lobs mortar bombs from far behind the front, splashing a small area where the target stood. Cannot hit units closer than 90, or air. Half damage to bases." },
-    "sticky_bomber": { "name": "Sticky Bomber", "desc": "Melee anti-heavy: slaps sticky charges on hulls for triple damage to armored and mech targets, which he goes for first, but less to light units. Brace: immune to knockback and charge bonuses." },
-    "combat_medic": { "name": "Combat Medic", "desc": "Support. Heals the two most hurt allies nearby for 65 HP per second in all. Stays behind the front line." },
-    "bulldog_sergeant": { "name": "Bulldog Sergeant", "desc": "Frenzy: below half health he rolls up his sleeves, dealing 30% more damage and punching 20% faster." },
-    "dive_bomber": { "name": "Dive Bomber", "desc": "Air bomber: never stops, dives over the lane and drops bombs on ground enemies right below it, and on the base at the enemy gate. Only attacks that hit air can hit it." },
-    "bulldozer": { "name": "Bulldozer", "desc": "Armored siege vehicle: drives for the enemy base and shoves it (and forts) with its blade for heavy damage. It only fights units that block it." },
-    "ghillie_sniper": { "name": "Ghillie Sniper", "desc": "Hidden in a leafy suit, fires one heavy shot every 4 s from very far away, picking enemy ranged and support units first. Hits ground and air." },
-    "sky_fortress": { "name": "Sky Fortress", "desc": "Legendary heavy bomber: never stops and drops sticks of bombs on ground enemies below it, while two gunners fire at air and ground nearby. When it falls it crashes in a blast and the gunners bail out as two Riflemen." },
+    "commando": {
+      "name": "Commando",
+      "desc": "Raider: very fast, rolls in and swings his rifle butt; his hits deal double damage to the enemy base. Anything that blocks him wins.",
+      "sig": { "desc": "Raider: sprints and rolls past enemy shooters for the base, where his rifle butt deals double. Anything that blocks him wins." },
+      "strong": "Armies of shooters: he rolls past the rifles and mortars to the gate.",
+      "weak": "Any melee troop in his way: the Trench Raider, the Bulldog Sergeant or the Sandbag Carrier."
+    },
+    "sandbag_carrier": {
+      "name": "Sandbag Carrier",
+      "desc": "Guard infantry behind a shoulder sandbag: takes 20% less damage from attacks with range 100 or more (not powers). Blunt: deals less damage to armored targets.",
+      "sig": { "desc": "Its shoulder sandbag covers it and the troops just behind it from straight shots: bullets thud into the sand. Grenades, shells and bombs pass." },
+      "strong": "Rifle and SMG fire, for itself and the shooters crouched behind it.",
+      "weak": "Anything that goes over or around the bag: the Rifle Grenadier's and the Mortar Team's arcs, and the Assault Gun's splash."
+    },
+    "smg_squad": {
+      "name": "SMG Squad",
+      "desc": "Squad ×3: one card trains three troopers with submachine guns, short range but quick. Each is weak alone; splash and sweeps hit them all. Hits ground and air.",
+      "strong": "The Ghillie Sniper's one big shot: three bodies, and only one bullet.",
+      "weak": "Splash that hits all three: the Rifle Grenadier, the Mortar Team and the Trench Raider's shovel."
+    },
+    "rifle_grenadier": {
+      "name": "Rifle Grenadier",
+      "desc": "Fires rifle grenades over your troops that splash a small area where they land. Ground only.",
+      "strong": "Sandbag walls and SMG Squads: the grenade drops over the bag and splashes the troopers bunched behind it.",
+      "weak": "The Rifleman (outranges it), the Gyrocopter it cannot hit, and the Assault Gun's thick hull."
+    },
+    "assault_gun": {
+      "name": "Assault Gun",
+      "desc": "Armored mech heavy without a turret: its big gun fires at short range and splashes a small area.",
+      "sig": { "desc": "Its turretless gun fires short and splashes. Every third shell is high explosive: it staggers the troop it lands on and spoils its swing or aim. Armored and mech." },
+      "strong": "Infantry fronts, and spoiling a Sticky Bomber's slap or a Tankette's rush with a well-timed HE shell.",
+      "weak": "The Bazooka Trooper from beyond its short gun, the Gyrocopter it cannot hit, and the Sticky Bomber's charges."
+    },
+    "mortar_team": {
+      "name": "Mortar Team",
+      "desc": "Long range: a two-man crew lobs mortar bombs from far behind the front, splashing a small area where the target stood. Cannot hit units closer than 90, or air. Half damage to bases.",
+      "strong": "Sandbag walls and anything that holds still behind them.",
+      "weak": "The Gyrocopter it cannot hit, the Sticky Bomber inside its minimum range, and the Sandbag Carrier walking in under its arc."
+    },
+    "sticky_bomber": {
+      "name": "Sticky Bomber",
+      "desc": "Melee anti-heavy: slaps sticky charges on hulls for triple damage to armored and mech targets, which he goes for first, but less to light units. Brace: immune to knockback and charge bonuses.",
+      "sig": { "desc": "Slaps sticky charges on hulls; each blows 2 s later: triple damage to armored and mech targets, half to troops beside it. Stop him first (kill him, stun him or cast a power on him) and they fizzle. Brace: immune to knockback and charge bonuses." },
+      "strong": "Hulls bunched together: the Tankette, the Assault Gun and the Behemoth Tank, and whatever stands beside them.",
+      "weak": "The Trench Raider and the Bulldog Sergeant in front of your hulls, and the Rifle Grenadier's splash. Stop him within 2 s and his charges fizzle."
+    },
+    "combat_medic": {
+      "name": "Combat Medic",
+      "desc": "Support. Heals the two most hurt allies nearby for 65 HP per second in all. Runs in under fire with a full kit bag. Stays behind the front line.",
+      "strong": "Long fights at a held front: two soldiers kept on their feet.",
+      "weak": "The Ghillie Sniper, which picks medics first, and the Mortar Team's bombs at the back."
+    },
+    "bulldog_sergeant": {
+      "name": "Bulldog Sergeant",
+      "desc": "Frenzy: below half health he rolls up his sleeves, dealing 30% more damage and punching 20% faster.",
+      "strong": "Long brawls at the front: once hurt past half, he punches harder and faster.",
+      "weak": "Big hits that finish him before the rage: the Assault Gun, the Tankette and the Rifle Grenadier's splash."
+    },
+    "dive_bomber": {
+      "name": "Dive Bomber",
+      "desc": "Air bomber: never stops, dives over the lane and drops bombs on ground enemies right below it, and on the base at the enemy gate. Only attacks that hit air can hit it.",
+      "sig": { "desc": "Circles over your front, dropping small bombs. Every 6 s its shadow marks the biggest group of standing enemies, and 2 s later it dives on them with one heavy bomb. Anti-air that downs it first saves them. Only attacks that hit air can hit it. Mech." },
+      "strong": "Held groups, queues at a blocked front and sandbag walls: anything that stands still.",
+      "weak": "The Bazooka Trooper and the Rifleman shooting it down over its shadow, and a wave that keeps moving."
+    },
+    "bulldozer": {
+      "name": "Bulldozer",
+      "desc": "Armored siege vehicle: drives for the enemy base and shoves it (and forts) with its blade for heavy damage. It only fights units that block it.",
+      "sig": { "desc": "Drives for the enemy base: small and medium troops cannot stop its blade, and each one it rolls past loses its swing. Large and braced troops block it. Armored and mech." },
+      "strong": "Screens of infantry: it drives straight through them to the base.",
+      "weak": "Braced or large troops that stop the blade: the Bazooka Trooper, the Sticky Bomber and the Tankette."
+    },
+    "ghillie_sniper": {
+      "name": "Ghillie Sniper",
+      "desc": "Hidden in a leafy suit, fires one heavy shot every 4 s from very far away, picking enemy ranged and support units first. Hits ground and air.",
+      "sig": { "desc": "From its leafy hide it aims about 2.8 s at shooters and supports first (a line shows the target), then fires one huge shot. A stagger or a stun spoils it. Hits ground and air." },
+      "strong": "Medics, radio men and mortar crews at the back, far beyond their reach.",
+      "weak": "The Sandbag Carrier's sandbag, an SMG Squad that wastes the shot, and the Gyrocopter over its hide."
+    },
+    "sky_fortress": {
+      "name": "Sky Fortress",
+      "desc": "Legendary heavy bomber: never stops and drops sticks of bombs on ground enemies below it, while two gunners fire at air and ground nearby. When it falls it crashes in a blast and the gunners bail out as two Riflemen.",
+      "sig": { "desc": "Legendary heavy bomber: never stops and drops sticks of bombs on ground enemies below it, while two gunners fire at air and ground nearby. When it falls it crashes in a blast and the gunners bail out as two Riflemen. Mech." },
+      "strong": "Ground armies with few anti-air guns: its bombs fall on all of them.",
+      "weak": "Anti-air from early on, before it reaches your army: the Gyrocopter, the SMG Squad and the Bazooka Trooper."
+    },
     "anti_tank_gun": { "name": "Anti-Tank Gun", "desc": "Turret: a long gun that fires heavy shells, armored enemies first. Ground only." },
     "rocket_battery": { "name": "Rocket Battery", "desc": "Turret: a truck rack ripples six rockets far down the lane, each splashing where it lands. Ground only." },
     "creeping_barrage": { "name": "Creeping Barrage", "desc": "Whole lane, no aim: a shell falls on each of up to 8 enemies nearest your gate, wherever they are, ground and air. Light damage." },
@@ -638,7 +709,7 @@
     },
     "friar": {
       "name": "Friar",
-      "desc": "Support. Heals the two most hurt allies nearby. Stays behind the front line.",
+      "desc": "Support. Heals the two most hurt allies nearby for 40 HP per second in all. Prays loudly and bandages quietly. Stays behind the front line.",
       "strong": "Long fights: it heals the two most hurt allies.",
       "weak": "The Yeoman Archer and Mangonel (they reach the back) and the Kennel Master's hounds."
     },
@@ -687,7 +758,7 @@
     },
     "field_surgeon": {
       "name": "Field Surgeon",
-      "desc": "Support. Heals the two most hurt allies nearby. Stays behind the front line.",
+      "desc": "Support. Heals the two most hurt allies nearby for 55 HP per second in all. Carries a bone saw and a pistol, and uses both. Stays behind the front line.",
       "strong": "Long fights, and keeping a Dragoon in the saddle.",
       "weak": "The Hussar (leaps at it) and the Coehorn Crew (its shells reach the back)."
     },
@@ -725,7 +796,7 @@
     "steam_golem": {
       "name": "Steam Golem",
       "desc": "Armored steam machine. Piston Punch: the first hit of each fight deals double damage and knocks the target back.",
-      "sig": { "desc": "After a clear run it charges: faster, and its piston punch deals double and knocks back. Slows and stops end the charge." },
+      "sig": { "desc": "After a clear run it charges: its piston punch deals double and knocks back. Slows and stops end the charge." },
       "strong": "Carbineer lines and other shooters caught in open lane.",
       "weak": "Coal Miners that eat the charge, and the Steam Driller and the Harpoon Gunner (braced, triple damage)."
     },
@@ -747,7 +818,7 @@
       "desc": "Siege runner that heads straight for the enemy base and hits it hard. Fights units only when blocked. Its charge goes off when it dies, hurting nearby ground enemies.",
       "sig": { "desc": "Trained on Charge, it digs under the battle and surfaces at the enemy gate after a 1.5 s warning, then hits the base hard. Underground only powers reach it, at half strength. Its charge goes off when it dies." },
       "strong": "Walls, forts and turtles: it passes under them to the gate.",
-      "weak": "Melee troops kept at your gate, such as the Riveter or the Coal Miners, and gate turrets."
+      "weak": "A melee troop standing at your gate as it comes up, such as the Riveter or the Coal Miners. Train one when the ground cracks."
     },
     "land_dreadnought": {
       "name": "Land Dreadnought",
@@ -759,13 +830,54 @@
     "mortar_pit": { "name": "Mortar Pit", "desc": "Lobs shells at close range for splash damage. Breaks up swarms near your gate." },
     "boiler_mortar": { "name": "Boiler Mortar", "desc": "Steam-driven heavy mortar with big splash damage at long range. Cannot hit targets close to your gate." },
     "tesla_tower": { "name": "Tesla Tower", "desc": "Lightning that jumps between 4 enemies and stuns each one briefly. Hits ground and air." },
-    "trench_raider": { "name": "Trench Raider", "desc": "Tough close-combat infantry. Blunt: deals less damage to armored targets." },
-    "rifleman": { "name": "Rifleman", "desc": "Long-range rifle fire. Suppressing Fire: hits slow the target. Hits ground and air." },
-    "tankette": { "name": "Tankette", "desc": "Light tank with a short-range cannon. Armored and mech." },
-    "bazooka_trooper": { "name": "Bazooka Trooper", "desc": "Anti-heavy rockets: triple damage to armored and mech targets, which it aims at first. Brace: immune to knockback and charge bonuses. Hits ground and air." },
-    "radio_operator": { "name": "Radio Operator", "desc": "Support. Every 8 s calls an artillery shell onto the nearest ground enemy. Stays behind the front line." },
-    "gyrocopter": { "name": "Gyrocopter", "desc": "Air gunship with a rapid machine gun. Only units and turrets that hit air can fight it." },
-    "behemoth_tank": { "name": "Behemoth Tank", "desc": "Legendary super-heavy tank. Its main gun deals splash damage at long range while a machine gun shoots down air units." },
+    "trench_raider": {
+      "name": "Trench Raider",
+      "desc": "Tough close-combat infantry. Blunt: deals less damage to armored targets.",
+      "sig": { "desc": "Its sharpened trench shovel sweeps two enemies at once: the one in front and the one just behind. Blunt: deals less damage to armored targets." },
+      "strong": "Infantry two deep in a trench line: each swing of the shovel catches the man behind as well.",
+      "weak": "Armor and shells: the Tankette and the Assault Gun shrug off a blunt shovel, and the Rifle Grenadier splashes it from range."
+    },
+    "rifleman": {
+      "name": "Rifleman",
+      "desc": "Long-range rifle fire. Suppressing Fire: hits slow the target. Hits ground and air.",
+      "sig": { "desc": "Suppressing fire: each rifle hit slows the target by 15% for 1 s, which also breaks a charge. Hits ground and air." },
+      "strong": "Stopping a Tankette's rush with one hit, and firing up at planes.",
+      "weak": "The Sandbag Carrier (bullets thud into the sand), the Trench Raider up close, and the Mortar Team from beyond its range."
+    },
+    "tankette": {
+      "name": "Tankette",
+      "desc": "Light tank with a short-range cannon. Armored and mech.",
+      "sig": { "desc": "After a clear run on Charge its tracks race it into range: faster, and its first shell deals double. A slow or a stop ends the rush. Armored and mech." },
+      "strong": "Rifle lines and mortar crews caught in the open by a racing hull.",
+      "weak": "The Bazooka Trooper and the Sticky Bomber (braced, triple damage), and an SMG Squad in front that soaks the double shell."
+    },
+    "bazooka_trooper": {
+      "name": "Bazooka Trooper",
+      "desc": "Anti-heavy rockets: triple damage to armored and mech targets, which it aims at first. Brace: immune to knockback and charge bonuses. Hits ground and air.",
+      "sig": { "desc": "Its rockets punch through armor and cover: triple damage to armored and mech targets, which it aims at first. Brace: immune to knockback and charge bonuses. Hits ground and air." },
+      "strong": "Tanks behind sandbags: its rockets ignore the bags and the Behemoth's thick plates.",
+      "weak": "Light infantry, which takes less from rockets: the Trench Raider, the Rifleman and the Rifle Grenadier's splash."
+    },
+    "radio_operator": {
+      "name": "Radio Operator",
+      "desc": "Support. Every 8 s calls an artillery shell onto the nearest ground enemy. Stays behind the front line.",
+      "strong": "Held fronts and dug-in crews: the shell falls on whoever stands still.",
+      "weak": "The Mortar Team's bombs at the back, and the Gyrocopter, which the shell cannot reach."
+    },
+    "gyrocopter": {
+      "name": "Gyrocopter",
+      "desc": "Air gunship with a rapid machine gun. Only units and turrets that hit air can fight it.",
+      "sig": { "desc": "Air gunship with a rapid machine gun. Only units and turrets that hit air can fight it. Mech." },
+      "strong": "Infantry and melee crews that cannot shoot up at it, such as the Sticky Bomber.",
+      "weak": "Anything that hits air: the Bazooka Trooper's rockets, the Rifleman's rifle and the Flak Gun."
+    },
+    "behemoth_tank": {
+      "name": "Behemoth Tank",
+      "desc": "Legendary super-heavy tank. Its main gun deals splash damage at long range while a machine gun shoots down air units.",
+      "sig": { "desc": "Super-heavy armor: every hit it takes is 17 weaker, so rifle and SMG fire does little. Big hits still hurt. Its main gun splashes at long range; its machine gun shoots down air. Armored and mech." },
+      "strong": "Rifle and SMG fire, which barely dents its plates.",
+      "weak": "Big hits that beat its armor: the Mortar Team's bombs, the Sticky Bomber's charges and the Bazooka Trooper's rockets, which go straight through it."
+    },
     "mg_nest": { "name": "MG Nest", "desc": "Sprays bullets at a single target. Hits ground and air." },
     "flak_gun": { "name": "Flak Gun", "desc": "Flak shells burst for splash damage, double against air. Aims at air first." },
     "howitzer": { "name": "Howitzer", "desc": "Long-range artillery with heavy splash damage. Cannot hit targets close to your gate." },
@@ -804,9 +916,9 @@
     "zeppelin_raid": { "name": "Zeppelin Raid", "desc": "A zeppelin drops a line of bombs in your half, hitting up to 3 enemies nearest your gate. Ground only." },
     "paratroopers": { "name": "Paratroopers", "desc": "Three Riflemen drop in just behind the enemy front line." },
     "carpet_bomber": { "name": "Carpet Bomber", "desc": "A bomber drops a line of bombs in your half, hitting up to 3 enemies nearest your gate. Ground only." },
-    "orbital_lance": { "name": "Orbital Lance", "desc": "A beam sweeps your half of the lane and hits up to 4 enemies nearest your gate once. Hits ground and air." },
-    "nanite_surge": { "name": "Nanite Surge", "desc": "Your 8 frontmost units regenerate 40% of their HP over 4 s and gain a shield." },
-    "starfall": { "name": "Glass Rain", "desc": "Glass shards rain on your half of the lane, hitting up to 3 enemies nearest your gate. Hits ground and air." },
+    "orbital_lance": { "name": "Sky Ruler", "desc": "A beam sweeps your half of the lane and hits up to 4 enemies nearest your gate once. Hits ground and air." },
+    "nanite_surge": { "name": "House Call", "desc": "Your 8 frontmost units regenerate 40% of their HP over 4 s and gain a shield." },
+    "starfall": { "name": "Moon Glass", "desc": "Glass shards rain on your half of the lane, hitting up to 3 enemies nearest your gate. Hits ground and air." },
     "warp_strike": { "name": "Drop Pods", "desc": "Four Deckhands drop in just behind the enemy front line." },
     "rockslide": { "name": "Rockslide", "desc": "A rockslide sweeps your half of the lane and hits up to 4 ground enemies nearest your gate once." },
     "sticky_tar": { "name": "Sticky Tar", "desc": "A tar pool in your half snares up to 6 ground enemies for 6 s: they move and attack slower." },
@@ -832,12 +944,12 @@
     "aa_screen": { "name": "AA Screen", "desc": "Flak bursts over a small zone in your half, hitting up to 3 air enemies. Air only." },
     "tank_rush": { "name": "Tank Rush", "desc": "Two tanks roll out from your front, ramming and knocking back up to 5 ground enemies." },
     "sniper_team": { "name": "Sniper Team", "desc": "A sniper shot locks onto one enemy anywhere on the lane. Epics take half." },
-    "point_defense": { "name": "Point Defense Grid", "desc": "Micro-missiles rain on a zone in your half, hitting up to 4 enemies nearest your gate. Hits ground and air." },
-    "stasis_field": { "name": "Freeze Frame", "desc": "A stasis dome in your half freezes up to 6 enemies for 3 s. Hits ground and air." },
-    "drone_swarm": { "name": "Drone Swarm", "desc": "Drones strike just ahead of your army, hitting up to 4 enemies nearest your gate. Hits ground and air." },
-    "emp_blackout": { "name": "EMP Blackout", "desc": "An EMP jams every enemy turret for 5 s. Your front must be close to their wall." },
-    "singularity": { "name": "Black Hole", "desc": "A small black hole in your half drags up to 6 ground enemies together and snares them for 4 s." },
-    "solar_flare": { "name": "Solar Flare", "desc": "A solar flare sweeps your half of the lane and hits up to 3 enemies nearest your gate once. Hits ground and air." },
+    "point_defense": { "name": "Bottle Rockets", "desc": "Micro-missiles rain on a zone in your half, hitting up to 4 enemies nearest your gate. Hits ground and air." },
+    "stasis_field": { "name": "Pause Button", "desc": "A stasis dome in your half freezes up to 6 enemies for 3 s. Hits ground and air." },
+    "drone_swarm": { "name": "Air Mail", "desc": "Drones strike just ahead of your army, hitting up to 4 enemies nearest your gate. Hits ground and air." },
+    "emp_blackout": { "name": "Power Cut", "desc": "An EMP jams every enemy turret for 5 s. Your front must be close to their wall." },
+    "singularity": { "name": "Vacuum", "desc": "A small black hole in your half drags up to 6 ground enemies together and snares them for 4 s." },
+    "solar_flare": { "name": "Sunny Spell", "desc": "A solar flare sweeps your half of the lane and hits up to 3 enemies nearest your gate once. Hits ground and air." },
     "comet_run": { "name": "Comet Run", "desc": "Three comets streak from your front, smashing and knocking back up to 5 ground enemies." },
     "ion_cannon": { "name": "Pinpoint", "desc": "An ion blast locks onto one enemy anywhere on the lane. Epics take half." },
     "palisade": { "name": "Palisade", "desc": "A wall of sharpened stakes lashed with rope. Placed on a Home pad, it stops enemy ground units in front of your turrets until they break it. Heavies break walls twice as fast; it crumbles after a minute." },
@@ -870,15 +982,15 @@
     "forward_base": { "name": "Forward Base", "desc": "A camp that sends a very weak Conscript every 10 s, one at a time. Levies always march and pay no bounty. The camp stops in Siege." },
     "minefield": { "name": "Minefield", "desc": "Mines on a Home pad, always visible. Enemy ground units that walk in set off blasts. Three charges; never hits air." },
     "conscript": { "name": "Conscript", "desc": "A very weak levy sent by a Forward Base. It always marches." },
-    "hardlight_barrier": { "name": "Hardlight Barrier", "desc": "A wall of solid light. It stops enemy ground units in front of your turrets and regenerates when left alone for 3 s, until it starts to crumble. Heavies break walls twice as fast." },
-    "sentry_pylon": { "name": "Sentry Pylon", "desc": "A field tower on a Home pad. Its beam hits ground and air in front of your base, never bases or walls. Heavies break it twice as fast." },
+    "hardlight_barrier": { "name": "Light Fence", "desc": "A wall of solid light. It stops enemy ground units in front of your turrets and regenerates when left alone for 3 s, until it starts to crumble. Heavies break walls twice as fast." },
+    "sentry_pylon": { "name": "Lamp Post", "desc": "A field tower on a Home pad. Its beam hits ground and air in front of your base, never bases or walls. Heavies break it twice as fast." },
     "clone_bay": { "name": "Clone Bay", "desc": "A camp that sends a very weak Clone Cadet every 10 s, one at a time. Levies always march and pay no bounty. The camp stops in Siege." },
-    "grav_mire": { "name": "Grav Mire", "desc": "A gravity trap on a Home pad, always visible. When an enemy ground unit reaches it, it hurts and heavily slows the group around it. One charge; never hits air." },
+    "grav_mire": { "name": "Heavy Going", "desc": "A gravity trap on a Home pad, always visible. When an enemy ground unit reaches it, it hurts and heavily slows the group around it. One charge; never hits air." },
     "clone_cadet": { "name": "Clone Cadet", "desc": "A very weak levy sent by a Clone Bay. It always marches." },
     "void_rampart": { "name": "Bulkhead", "desc": "A bulkhead of dark metal plates. It stops enemy ground units in front of your turrets until they break it. Heavies break walls twice as fast; it crumbles after a minute." },
     "ion_spire": { "name": "Bolt Buoy", "desc": "A floating field tower on a Home pad. Its bolts hit ground and air in front of your base, never bases or walls. Heavies break it twice as fast.", "m15": { "desc": "A floating field tower on a Home pad: its bolt jumps to a second enemy nearby. Hits ground and air, never bases or walls. Heavies break it twice as fast." } },
-    "warp_barracks": { "name": "Shuttle Pad", "desc": "A camp that sends a very weak Space Cadet every 10 s, one at a time. Levies always march and pay no bounty. The camp stops in Siege.", "m15": { "desc": "A camp on a pad that sends a Ride-Along, a weak gunner who hitched a lift, every 12 s (one at a time). Levies always march and pay no bounty. The camp stops in Siege." } },
-    "void_mine": { "name": "Void Mine", "desc": "A mine on a Home pad, always visible. An enemy ground unit that reaches it sets off a void blast. Two charges; never hits air." },
+    "warp_barracks": { "name": "Shuttle Pad", "desc": "A camp that sends a very weak Space Cadet every 10 s, one at a time. Levies always march and pay no bounty. The camp stops in Siege.", "m15": { "desc": "Sends a Ride-Along, a weak gunner who hitched a lift, every 12 s (one at a time). Levies always march and pay no bounty. The camp stops in Siege." } },
+    "void_mine": { "name": "Welcome Mat", "desc": "A mine on a Home pad, always visible. An enemy ground unit that reaches it sets off a void blast. Two charges; never hits air." },
     "star_recruit": { "name": "Space Cadet", "desc": "A very weak levy sent by the Shuttle Pad. It always marches." },
     "ride_along": { "name": "Ride-Along", "desc": "A weak gunner who hitched a lift on the Shuttle Pad. It always marches." },
     "gold_sluice": { "name": "Gold Sluice", "desc": "A log sluice where a panner washes river gravel for nuggets. Mint: pays 25 gold every 10 s, ten times, then closes. Breaking it pays the enemy 75 gold." },
@@ -889,21 +1001,21 @@
     "bank_vault": { "name": "Bank Vault", "desc": "A round steel door swings open on every payday. Mint: pays 25 gold every 10 s, ten times, then closes. Breaking it pays the enemy 75 gold." },
     "gold_printer": { "name": "Gold Printer", "desc": "A pod prints coins one layer at a time. Mint: pays 25 gold every 10 s, ten times, then closes. Breaking it pays the enemy 75 gold." },
     "ore_crane": { "name": "Ore Crane", "desc": "A crane rig drills glittering ore out of a captured comet. Mint: pays 25 gold every 10 s, ten times, then closes. Breaking it pays the enemy 75 gold." },
-    "crystal_guard": { "name": "Crystal Guard", "desc": "Guard infantry with a living crystal body: takes 25% less damage from attacks with range 100 or more (not powers). Blunt: deals less damage to armored targets." },
+    "crystal_guard": { "name": "Rock Candy", "desc": "Guard infantry with a living crystal body: takes 25% less damage from attacks with range 100 or more (not powers). Blunt: deals less damage to armored targets." },
     "void_skimmer": { "name": "Board Bandit", "desc": "Raider on a hover board: the fastest Cosmic troop, first to every fight, with a hard board-flip kick. Anything that blocks it wins." },
     "moonlings": { "name": "Moonlings", "desc": "Squad ×3: one card trains three little moon aliens who hop and spit glowing pellets. Each is weak alone; splash and sweeps hit them all. Hits ground and air." },
     "nova_thrower": { "name": "Sunball Thrower", "desc": "Lobs a small nova orb that bursts where it lands, hurting a small group. Good against clumps. Cannot hit air." },
-    "asteroid_golem": { "name": "Asteroid Golem", "desc": "Armored rock heavy with a boulder fist: its uppercut hits 2 enemies at once." },
-    "star_mortar": { "name": "Star Mortar", "desc": "Long range: lobs a tiny star high over the battle from far behind the front, splashing a small area where the target stood. Cannot hit units closer than 90, or air. Half damage to bases." },
+    "asteroid_golem": { "name": "Moon Rock", "desc": "Armored rock heavy with a boulder fist: its uppercut hits 2 enemies at once." },
+    "star_mortar": { "name": "Night Light", "desc": "Long range: lobs a tiny star high over the battle from far behind the front, splashing a small area where the target stood. Cannot hit units closer than 90, or air. Half damage to bases." },
     "antimatter_rifler": { "name": "Tank Popper", "desc": "Ranged anti-heavy: an antimatter cannon deals triple damage to armored and mech targets and goes for them first, but less to light units. Cannot hit air. Brace: immune to knockback and charge bonuses." },
-    "bio_weaver": { "name": "Tendril Nurse", "desc": "Support. Heals the two most hurt allies nearby with living tendrils and flicks a tendril at enemies. Stays behind the front line." },
+    "bio_weaver": { "name": "Tendril Nurse", "desc": "Support. Heals the two most hurt allies nearby by knitting their wounds shut with living tendrils, and flicks a spare one at enemies. Stays behind the front line." },
     "void_whisperer": { "name": "Hush Monk", "desc": "Support. Dread: enemy ground units within a short radius move 20% slower. Whispers a void ripple at enemies. Stays behind the front line." },
     "star_fighter": { "name": "Strafer", "desc": "Air gunship: a small starfighter that strafes with twin lasers at ground and air. Only attacks that hit air can hit it." },
-    "swarm_matron": { "name": "Swarm Matron", "desc": "Summoner: hatches a Swarmling every 7 s at no gold cost (up to 3 at a time) and spits globs at ground and air. Swarmlings use no population, pay no bounty and always march." },
+    "swarm_matron": { "name": "Bug Nanny", "desc": "Summoner: hatches a Nipper every 7 s at no gold cost (up to 3 at a time) and spits globs at ground and air. Nippers use no population, pay no bounty and always march." },
     "gravity_sage": { "name": "Sky Hermit", "desc": "Caster: flings gravity orbs at ground and air. Collapse: every 14 s, enemies close around it are stunned for 1 s (Legendaries half as long). Stays behind the front line." },
     "star_leviathan": { "name": "Moon Whale", "desc": "Legendary void beast that swims just above the ground: its song hits the target and up to 4 enemies close behind it, while two Moonlings on its back spit at ground and air. When it falls the Moonlings hop off." },
-    "swarmling": { "name": "Swarmling", "desc": "A fast little void bug hatched by a Swarm Matron. It always marches." },
-    "shard_spitter": { "name": "Shard Spitter", "desc": "Turret: a crystal cluster cracks open and spits 3 shards, each piercing a second enemy close behind. Good against swarms. Hits ground and air." },
+    "swarmling": { "name": "Nipper", "desc": "A fast little void bug hatched by a Bug Nanny. It always marches." },
+    "shard_spitter": { "name": "Geode", "desc": "Turret: a crystal cluster cracks open and spits 3 shards, each piercing a second enemy close behind. Good against swarms. Hits ground and air." },
     "event_horizon": { "name": "Plughole", "desc": "Turret: a dark ring at your gate pulses inward, hurting up to 4 ground enemies near the gate each second and slowing them." },
     "meteor_drizzle": { "name": "Meteor Drizzle", "desc": "Whole lane, no aim: a small meteor falls on each of up to 8 enemies nearest your gate, wherever they are, ground and air. Light damage." },
     "pulsar_pulse": { "name": "Lighthouse Sweep", "desc": "A pulsar beam sweeps your half once: up to 6 enemies in the zone, ground and air, take a blast and are stunned for 2 s (Legendaries half as long)." },
@@ -923,11 +1035,11 @@
     "desert_raider": { "name": "Desert Raider", "look": "A sand-coloured kit, goggles on the helmet and a scarf" },
     "tin_tankette": { "name": "Tin Tankette", "look": "A painted wind-up tin toy with a big key on the back" },
     "origami_fortress": { "name": "Origami Fortress", "look": "Folded paper wings and fuselage with crisp creases" },
-    "space_cadet": { "name": "Space Cadet", "look": "A 1950s ray gun and a fishbowl helmet" },
+    "space_cadet": { "name": "Fishbowl Long Shot", "look": "A 1950s ray gun and a fishbowl helmet" },
     "chrome_rail": { "name": "Chrome Rail", "look": "Mirror-polished chrome armor and rail cannon" },
     "grandfather_clock": { "name": "Grandfather Clock", "look": "A wooden clock case body with a swinging pendulum" },
     "starlight_legionnaire": { "name": "Night Shift Deckhand", "look": "Armor patterned with constellations" },
-    "shadow_stalker": { "name": "Shadow Stalker", "look": "A see-through shadow body with a glowing outline" },
+    "shadow_stalker": { "name": "Unseen Queue Jumper", "look": "A see-through shadow body with a glowing outline" },
     "classic_saucer": { "name": "Classic Saucer", "look": "A 1950s flying saucer with a whip antenna" },
     "pumpkin_head": { "name": "Pumpkin Head", "look": "Carved gourd helmet" },
     "woolly_tuskback": { "name": "Woolly Tuskback", "look": "Shaggy coat, frosty breath puffs" },
@@ -938,12 +1050,12 @@
     "ghost_corsair": { "name": "Ghost Corsair", "look": "Translucent body with a pale glow" },
     "arctic_rifleman": { "name": "Arctic Rifleman", "look": "Winter whites" },
     "shark_mouth": { "name": "Shark Mouth", "look": "Painted nose art" },
-    "synthwave": { "name": "Synthwave", "look": "Neon grid visor" },
+    "synthwave": { "name": "Arcade Knight", "look": "Neon grid visor" },
     "kaiju_walker": { "name": "Kaiju Walker", "look": "Dinosaur-head plating" },
-    "crystal_spire": { "name": "Crystal Spire", "look": "Faceted glass, prism glints" },
+    "crystal_spire": { "name": "Cut-Glass Tower", "look": "Faceted glass, prism glints" },
     "snowball_pebbler": { "name": "Snowball Pebbler", "look": "Knit cap, snowballs instead of rocks" },
     "fossil_sabertooth": { "name": "Fossil Sabertooth", "look": "Fossil bone look, amber eyes" },
-    "aurora_elk": { "name": "Aurora Elk", "look": "Aurora antlers and a star-speckled pelt" },
+    "aurora_elk": { "name": "Star Pelt Elk", "look": "Aurora antlers and a star-speckled pelt" },
     "marble_hoplite": { "name": "Marble Hoplite", "look": "A living marble statue with a thin gold trim" },
     "sun_chariot": { "name": "Sun Chariot", "look": "Sunburst wheels and white horses" },
     "obsidian_colossus": { "name": "Obsidian Colossus", "look": "Black volcanic glass with glowing cracks" }
@@ -1028,7 +1140,7 @@
     "win": { "name": "Sundial Capsule" },
     "daily": { "name": "Supply Capsule" },
     "road": { "name": "Trophy Road Capsule" },
-    "meter": { "name": "Clay Meter Capsule" },
+    "meter": { "name": "Clay Capsule" },
     "age": { "name": "Age Capsule" },
     "codex": { "name": "Codex Capsule" },
     "conquest": { "name": "Conquest Capsule" },
@@ -1037,82 +1149,82 @@
   },
   "arena": {
     "tar_pits": { "name": "Tar Pits" },
-    "frostfang": { "name": "Frostfang Pass" },
+    "frostfang": { "name": "Mammoth Pass" },
     "kingsmoat": { "name": "Kingsmoat" },
     "powder_bay": { "name": "Powder Bay" },
     "iron_front": { "name": "Iron Front" },
-    "neon_harbor": { "name": "Neon Harbor" },
-    "orbital_ring": { "name": "Orbital Ring" },
-    "chrono_rift": { "name": "Chrono Rift" }
+    "neon_harbor": { "name": "Glass Docks" },
+    "orbital_ring": { "name": "Ring Road" },
+    "chrono_rift": { "name": "Closing Time" }
   },
   "general": {
     "grogg": {
       "name": "Old Grogg",
-      "personality": "Tutorial trainer",
+      "personality": "Teaches with a club",
       "signature": "Sends Training Dummies and never evolves.",
       "line": "Grogg ready. Grogg nap first.",
       "disclosure": "Training match: Grogg's base starts at 90%."
     },
     "pip": {
       "name": "Pip Quickstep",
-      "personality": "Balanced beginner",
+      "personality": "Still learning, like you",
       "signature": "Opens with Ranged, then Infantry, then leans on Heavies.",
-      "line": "Ready when you are!"
+      "line": "I've been practising on rocks."
     },
     "kettle": {
       "name": "Captain Kettle",
-      "personality": "Rusher",
+      "personality": "Charges before the tea cools",
       "signature": "Infantry spam and an all-in push before each evolve.",
       "line": "Tea's getting cold. Charge!"
     },
     "moss": {
       "name": "Mama Moss",
-      "personality": "Turtle",
+      "personality": "Never leaves her garden",
       "signature": "Early turrets, holds the line, pushes in Overdrive.",
       "line": "Nobody gets past my garden."
     },
     "ledger": {
       "name": "Baroness Ledger",
-      "personality": "Greedy evolver",
+      "personality": "Counts every coin",
       "signature": "Economy research first and evolves first. Weak before 1:00.",
       "line": "Money first. Manners later."
     },
     "boomsworth": {
       "name": "Sgt. Boomsworth",
-      "personality": "Artillery",
+      "personality": "Brings the big guns",
       "signature": "Trebuchet, Scorpion, Bronze Cannon, Boiler Mortar, Howitzer, Shard Launcher and Grenadier.",
       "line": "Stand still, please."
     },
     "twins": {
       "name": "Ada & Ivo",
-      "personality": "Balanced counters",
+      "personality": "Finish each other's counters",
       "signature": "The Twins: two portraits, one AI General.",
       "line": "Two heads, one plan."
     },
     "rook": {
       "name": "Rook",
-      "personality": "Counter-picker",
+      "personality": "Answers whatever you bring",
       "signature": "Weighs counters extra and switches within seconds.",
-      "line": "I see what you brought."
+      "line": "Show me your hand. Thank you."
     },
     "tempest": {
       "name": "Madame Tempest",
-      "personality": "Power timing",
+      "personality": "Saves her powers for the moment",
       "signature": "Saves Age Powers for evolves and clumps.",
-      "line": "Wait for it..."
+      "line": "Hold on. Almost. Now."
     },
     "warden": {
       "name": "The Warden",
-      "personality": "All-round boss",
+      "personality": "Has ended every age so far",
       "signature": "Final boss of Arena 8 and Conquest.",
-      "line": "Every age ends. Yours ends here.",
+      "line": "I've closed older ages than yours.",
       "disclosure": "Brings all eight Legendaries at level 9."
     },
     "echo": {
       "name": "Echo of You",
-      "personality": "Mirror",
+      "personality": "Plays your plan back at you",
       "signature": "Plays your own active War Plan.",
-      "line": "Let's see how you like it."
+      "line": "Oh, I like your plan. I'll take it."
     }
   },
   "quest": {
@@ -1121,17 +1233,17 @@
     "train_30": { "name": "Train {n} units" },
     "evolve_6": { "name": "Evolve {n} times" },
     "fast_final_age": { "name": "Reach the final age by 3:00 (Short), 6:45 (Medium) or 11:30 (Long)" },
-    "turret_kills_20": { "name": "Kill {n} units with turrets" },
+    "turret_kills_20": { "name": "Defeat {n} units with turrets" },
     "win_no_treasury": { "name": "Win without Economy research" },
-    "power_hits_5": { "name": "Hit 5+ enemies with one Age Power (a bombard, sweep, charge, front barrage, snare, pull or stun)" },
+    "power_hits_5": { "name": "Hit 5 enemies with one Age Power" },
     "base_damage_15000": { "name": "Deal {n} damage to enemy bases" },
-    "aa_heavy_kills_5": { "name": "Kill {n} Heavies with Anti-heavy units" },
+    "aa_heavy_kills_5": { "name": "Defeat {n} Heavies with Anti-heavy units" },
     "win_with_legendary": { "name": "Win with a Legendary in your War Plan" },
     "fast_base_kill": { "name": "Destroy a base before 7:30" },
     "win_after_last_stand": { "name": "Win after using Last Stand" },
     "upgrade_2": { "name": "Upgrade {n} cards" },
     "daily_challenge_win": { "name": "Win a Daily Challenge" },
-    "war_chest": { "name": "War Chest: win {n} counting battles" }
+    "war_chest": { "name": "War Chest: win {n} battles that count" }
   },
   "modifier": {
     "gold_rush": { "name": "Gold Rush", "desc": "Passive gold ×1.5 for both sides." },
@@ -1143,13 +1255,13 @@
   },
   "banner": {
     "tar_pit": { "name": "Tar Pit" },
-    "frostfang": { "name": "Frostfang" },
+    "frostfang": { "name": "Mammoth Tusk" },
     "moat": { "name": "Moat" },
     "harbor": { "name": "Harbor" },
     "barbed": { "name": "Barbed" },
-    "neon": { "name": "Neon" },
-    "starfield": { "name": "Starfield" },
-    "rift": { "name": "Rift" }
+    "neon": { "name": "Dock Light" },
+    "starfield": { "name": "Lap Marker" },
+    "rift": { "name": "Last Orders" }
   },
   "frame": {
     "bark": { "name": "Bark Frame" },
@@ -1195,12 +1307,12 @@
     "world_ambassador": { "name": "World Ambassador", "unlock": "Own all 195 national flags in the Flag Atlas" }
   },
   "feat": {
-    "caveman_diplomacy": { "name": "Caveman Diplomacy", "riddle": "Old bones, new tricks.", "hint": "A Stone Age unit kills a Future Age unit." },
-    "arrows_into_tomorrow": { "name": "Arrows into Tomorrow", "riddle": "The sky of the past rains on the future.", "hint": "One Arrow Storm kills 3 or more Modern or Future units." },
+    "caveman_diplomacy": { "name": "Caveman Diplomacy", "riddle": "Old bones, new tricks.", "hint": "A Stone Age unit defeats a Future Age unit." },
+    "arrows_into_tomorrow": { "name": "Arrows into Tomorrow", "riddle": "The sky of the past rains on the future.", "hint": "One Arrow Storm defeats 3 or more Modern or Future units." },
     "stubborn": { "name": "Stubborn", "riddle": "Some never leave the castle.", "hint": "Win a Medium or Long War (or Last Base Standing) without evolving past Medieval." },
     "no_walls": { "name": "No Walls", "riddle": "Who needs towers?", "hint": "Win a Long War (or Last Base Standing) without building a turret." },
     "photo_finish": { "name": "Photo Finish", "riddle": "By a hair.", "hint": "Win at the Final Bell by 2% base HP or less." },
-    "horn_of_legends": { "name": "Horn of Legends", "riddle": "One last blast.", "hint": "One Last Stand volley kills 8 or more units." },
+    "horn_of_legends": { "name": "Horn of Legends", "riddle": "One last blast.", "hint": "One Last Stand volley defeats 8 or more units." },
     "lightspeed": { "name": "Lightspeed", "riddle": "Clubs to lasers, fast.", "hint": "Reach the Future Age before 9:00 in a Long War or Last Base Standing." },
     "underdog": { "name": "Underdog", "riddle": "Two ages behind, still standing.", "hint": "Win after your opponent was two ages ahead of you." },
     "humble_beginnings": { "name": "Humble Beginnings", "riddle": "Commons can conquer.", "hint": "Win a Long War (or Last Base Standing) with only Common cards and starter powers in your plan." },
@@ -1265,14 +1377,14 @@
     }
   },
   "kw": {
-    "momentum": { "name": "Momentum", "rule": "After a clear run on Charge, it charges: it moves faster, and its first hit deals double and knocks back. A slow, a stop, a knockback or another stance ends the charge." },
+    "momentum": { "name": "Momentum", "rule": "After a clear run on Charge, it charges: its first hit deals double. A slow, a stop, a knockback or another stance ends the charge." },
     "cover": { "name": "Cover", "rule": "Its shield covers it and the troops just behind it: they take less from straight shots. Arcs, splash, melee and powers pass." },
     "hardened": { "name": "Hardened", "rule": "Every hit it takes is a little weaker, so small hits barely hurt. Big hits still do." },
     "shatter": { "name": "Shatter", "rule": "Its hits smash shields and ignore cover and armor." },
     "shove": { "name": "Stagger", "rule": "Every third blow staggers the target and spoils its swing or aim." },
     "aimedShot": { "name": "Aimed Shot", "rule": "Aims, with a line to its target, then fires one heavy shot. A stagger or a stun spoils the aim." },
     "raider": { "name": "Raider", "rule": "Runs past enemy shooters and supports for the base. Only melee troops, forts and the base stop it." },
-    "warCry": { "name": "War Cry", "rule": "Every 8-12 s it calls out, and nearby allies get a short boost." },
+    "warCry": { "name": "War Cry", "rule": "Now and then it calls out, and nearby allies get a short boost. Its card says how often." },
     "siegeRange": { "name": "Siege Range", "rule": "Fires from very far back. Cannot hit troops up close or air, and deals little to bases." },
     "testudo": { "name": "Tortoise", "rule": "Under arrows the squad locks shields: much less damage from shots, at half pace and without attacking. Melee breaks it." },
     "leap": { "name": "Leap", "rule": "When blocked, it leaps past the front at an enemy shooter or support." },
@@ -1283,30 +1395,32 @@
     "longRange": { "name": "Long Range", "rule": "Lobs shots in a high arc from far behind the front. Cannot hit troops up close or air." },
     "reach": { "name": "Reach", "rule": "Strikes from the second rank, over the troop in front." },
     "snag": { "name": "Snag", "rule": "Its hits slow the target, and a slowed troop cannot charge." },
-    "sunder": { "name": "Sunder", "rule": "Its hits crack armor: the target takes more damage for a short time." },
+    "sunder": { "name": "Sunder", "rule": "Its hits or its pulse crack armor: the target takes more damage for a short time." },
     "frenzy": { "name": "Frenzy", "rule": "Below half health it deals more damage and attacks faster." },
     "aura": { "name": "Aura", "rule": "Boosts the allies around it for as long as they stay close." },
     "dread": { "name": "Dread", "rule": "Enemies near it move slower." },
     "heal": { "name": "Heal", "rule": "Heals the most hurt allies near it." },
     "summon": { "name": "Summon", "rule": "Calls helpers that cost no gold or population and always march." },
     "callIn": { "name": "Call-in", "rule": "Every few seconds a strike falls from above on a nearby enemy." },
-    "daze": { "name": "Daze", "rule": "Every few seconds it stuns the enemies around it for a moment." },
-    "riders": { "name": "Riders", "rule": "Fighters on its back attack too, and jump off when it falls." },
+    "daze": { "name": "Daze", "rule": "Now and then it stuns the enemies around it for a moment. Its card says how often." },
+    "riders": { "name": "Riders", "rule": "Fighters on its back attack too, and carry on when it falls." },
     "deathBlast": { "name": "Death Blast", "rule": "When it falls, it bursts and hurts the enemies around it." },
     "squad": { "name": "Squad", "rule": "One card trains several troops. Each is weak alone, and splash hits them all." },
     "siege": { "name": "Siege", "rule": "Heads for the enemy base and hits it hard. Fights troops only when blocked." },
     "hook": { "name": "Hook", "rule": "The first hit of each fight drags the target toward it." },
     "lob": { "name": "Lob", "rule": "Throws over its own troops in an arc, splashing where it lands." },
-    "volley": { "name": "Volley", "rule": "Fires several shots at once that land scattered around the target." },
+    "volley": { "name": "Volley", "rule": "Fires several shots at once that land around the target or in a row behind it." },
     "flying": { "name": "Flying", "rule": "Flies over the lane: only attacks that hit air reach it." },
     "firingLine": { "name": "Firing Line", "rule": "Two or more of one line card side by side: the front kneels and both hit harder. Against a charge they form a Square." },
     "burn": { "name": "Burn", "rule": "Its hits set the target burning for a few seconds. A burning troop heals half as much." },
     "focus": { "name": "Focus", "rule": "Each hit in a row on one target hits harder. A new target, a stun or a stagger resets it." },
     "backstep": { "name": "Backstep", "rule": "When melee closes in between shots, it hops back out of reach." },
     "tunnel": { "name": "Tunnel", "rule": "Trained on Charge, it travels underground and surfaces at the enemy gate after a warning. Below, only powers reach it." },
-    "overrun": { "name": "Overrun", "rule": "Small and medium troops cannot stop it: it walks through and tramples them. Braced and bigger troops can." },
+    "overrun": { "name": "Overrun", "rule": "Troops up to its size limit cannot stop it: it walks through and tramples them. Braced and bigger troops can." },
     "rampage": { "name": "Rampage", "rule": "Each kill makes it hit harder and bite one more enemy, up to a limit." },
-    "spotting": { "name": "Spotting", "rule": "Mortars and cannon fire at what it marks first, even from a little beyond their range." }
+    "spotting": { "name": "Spotting", "rule": "Mortars and cannon fire at what it marks first, even from a little beyond their range." },
+    "fuse": { "name": "Fuse", "rule": "Its hit sticks a charge that blows a moment later on the target and the troops beside it. Stop the troop that stuck it before then, with a kill, a stun or a power, and it fizzles." },
+    "dive": { "name": "Dive", "rule": "Every few seconds it marks the biggest group of standing troops (holding, queued or fighting) and strikes there a moment later. Troops on the move are never its mark. Shoot it down first." }
   },
   "formation": {
     "shieldWall": { "name": "Shield Wall", "rule": "Two or more shield troops side by side: their cover reaches further back and stops more." },

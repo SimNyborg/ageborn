@@ -45,8 +45,7 @@
       "overclock_engineer": "Engineer",
       "plasma_lancer": "Lance",
       "overload_android": "Overload",
-      "nova_thrower": "Sunball",
-      "asteroid_golem": "Golem"
+      "nova_thrower": "Sunball"
     },
     "clockLabel": "Match clock",
     "phase": {

@@ -8,6 +8,7 @@
 import { useEffect, useMemo, useRef } from 'preact/hooks';
 import { resultActions, type ResultActionId } from '@/ui/screens/model/result';
 import { LevelBadgeView, ResultLayout, resultBar } from '@/ui/screens/result/ResultScreen';
+import { StakesCause, stakesCauseKind } from '@/ui/screens/result/StakesCause';
 import { AiBadge } from '@/ui/components/Chips';
 import { formatClock, formatInt } from '@/ui/components/format';
 import { AmberIcon, CapsuleIcon, CheckIcon, CrateIcon, CrownIcon, DustIcon, FlagIcon, StarIcon, SwordsIcon, TrophyIcon } from '@/ui/components/icons';
@@ -22,16 +23,18 @@ import type { ResultState } from '../controller';
 import { RewardStager } from '../flow';
 import { displayName } from '../names';
 import { lossTip } from '../trickle';
+import { defeatCause } from '../defeatCause';
+import { stakesHere } from '../stakesSwitch';
 import { useApp } from './context';
 import { UI_SOUND_FALLBACK } from './MetaHost';
 import { ageNameKey, titleNameKey } from '@/content';
 
 type T = (k: string, p?: Record<string, string | number>) => string;
 
-/** A loss tip's text; the Anti-heavy tip names the card and the age (A9.2). */
-export function tipLine(t: T, tip: { key: string; card?: string; age?: string }, content: { units: Record<string, { nameKey: string } | undefined> }): string {
+/** A loss tip's text; the Anti-heavy tip names the card and the age (A9.2), the Last Stand cause its time. */
+export function tipLine(t: T, tip: { key: string; card?: string; age?: string; atMs?: number }, content: { units: Record<string, { nameKey: string } | undefined> }): string {
   const card = tip.card ? content.units[tip.card]?.nameKey : undefined;
-  return t(tip.key, { card: card ? t(card) : '', age: tip.age ? t(ageNameKey(tip.age as AgeId)) : '' });
+  return t(tip.key, { card: card ? t(card) : '', age: tip.age ? t(ageNameKey(tip.age as AgeId)) : '', time: tip.atMs !== undefined ? clock(tip.atMs) : '' });
 }
 
 /** The chip of one reward step: an icon kind and its text (names through i18n, never raw ids). */
@@ -181,7 +184,7 @@ export function ResultScreen(p: { result: ResultState }) {
   const next = onboarding && step !== 'match1';
   const name = displayName(input.opponent.displayName, ui.services.i18n);
   // A9.2 / A16.6: one loss tip: the missing Anti-heavy card, else the wave tip when the trickle detector fired.
-  const lt = lossTip({ won, draw, trickled: p.result.battle?.trickle.fired ?? false, heavyGap: p.result.battle?.heavyGap.gap ?? null });
+  const lt = lossTip({ won, draw, trickled: p.result.battle?.trickle.fired ?? false, heavyGap: p.result.battle?.heavyGap.gap ?? null, ...(stakesHere() ? { cause: p.result.battle ? defeatCause(p.result.battle.cause.facts()) : null } : {}) });
   const tipText = lt ? tipLine(ui.t, lt, setup.config.content) : null;
   const line = resultLine(ui.t, won, draw, input.outcome.reason, name, clock(input.stats.durationMs));
   // One main action (gold). During onboarding that is Next (a capsule waits) or Retry; nothing
@@ -282,7 +285,9 @@ export function ResultScreen(p: { result: ResultState }) {
                   </li>
                 ))}
               </ul>
-              {tipText ? (
+              {tipText && stakesCauseKind(lt?.key) ? (
+                <StakesCause kind={stakesCauseKind(lt?.key)!} text={tipText} />
+              ) : tipText ? (
                 <p class="result-sum__tip" data-testid="result-tip">
                   {tipText}
                 </p>

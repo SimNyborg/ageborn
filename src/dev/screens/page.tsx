@@ -10,7 +10,6 @@
  * Dev pages are internal tools and are exempt from the i18n rule.
  */
 import { content as liveContent, founderPreview, ranksPreview } from '@/content';
-import { contentFor } from '@/content/drops';
 import { i18n } from '@/i18n';
 import { createRouter, type Route, type Router, type TabId } from '@/ui/router';
 import {
@@ -56,7 +55,8 @@ const RANKS_PREVIEW = typeof window !== 'undefined' && new URLSearchParams(windo
  * (`contentFor({ signatures: 0, merge15: true })`). The live game never builds this content.
  */
 const MERGE15_PREVIEW = import.meta.env.DEV && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('merge') === '1';
-const base = MERGE15_PREVIEW ? contentFor({ signatures: 0, merge15: true }) : liveContent;
+// loaded only for the preview: `drops` pulls the drops' counter matrices and builds the merged rows
+const base = MERGE15_PREVIEW ? (await import('@/content/drops')).contentFor({ signatures: 0, merge15: true }) : liveContent;
 /**
  * Queue item 35: `&founder=1` previews every screen with the founder switch on (`founderPreview`: the open window and
  * a preview close date); the `founder-*` variants make the fixture save a Founder. The live game never builds this.
@@ -117,6 +117,12 @@ function firstLaunch(s: SaveDoc): SaveDoc {
     warPath: { ...s.warPath, stars: {}, crowns: {}, legacy: false },
     flags: {},
   };
+}
+
+/** Two stars on every main-path level up to this one (map order). */
+function starsThrough(level: string): Record<string, number> {
+  const order = content.warPath.order;
+  return Object.fromEntries(order.slice(0, order.indexOf(level) + 1).map((id) => [id, 2]));
 }
 
 /** The level just beaten is shown as not yet celebrated, so Home plays MR-41 (and MR-42 for a boss). */
@@ -368,6 +374,20 @@ const VARIANTS: Variant[] = [
     route: () => [{ id: 'home' }, { id: 'warPath' }],
     save: (s) => ({ ...s, warPath: { ...s.warPath, stars: Object.fromEntries(content.warPath.order.slice(0, 20).map((id) => [id, 2])) } }),
     prime: ceremony('wp.bronze.l10', 0),
+  },
+  // Queue item 15 (with &merge=1): the merged Future's two chapters on the map, and the City's boss opening the Moon
+  {
+    id: 'warPath-moon',
+    label: 'War Path: the Moon chapter (with &merge=1)',
+    route: () => [{ id: 'home' }, { id: 'warPath' }],
+    save: (s) => ({ ...s, warPath: { ...s.warPath, stars: starsThrough('wp.cosmic.l02') } }),
+  },
+  {
+    id: 'warPath-chapter',
+    label: 'War Path: the City boss opens the Moon (with &merge=1)',
+    route: () => [{ id: 'home' }, { id: 'warPath' }],
+    save: (s) => ({ ...s, warPath: { ...s.warPath, stars: starsThrough('wp.future.l10') } }),
+    prime: ceremony('wp.future.l10', 0),
   },
   { id: 'capsules', label: 'Capsules tab', route: () => [{ id: 'capsules' }] },
   // As the app shows it, under the tab bar (item 43: the stage is far shorter there on a short phone).

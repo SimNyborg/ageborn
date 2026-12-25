@@ -8,6 +8,7 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { PromptTarget, TutorialPrompt } from '@/tutorial';
+import type { CaptionSubject } from '@/tutorial/hints';
 import type { BattleView } from '@/render';
 
 /** HUD elements by prompt target (WP5's `data-testid`s). Mounts live on the canvas. */
@@ -147,6 +148,68 @@ export function placeBubble(t: Rect | null, bw: number, bh: number, W: number, H
   return clear ?? (options[0] as BubblePos);
 }
 
+/** The screen's left and right safe-area insets in px (`env(safe-area-inset-*)`). */
+export interface SideInsets {
+  l: number;
+  r: number;
+}
+
+const NO_INSETS: SideInsets = { l: 0, r: 0 };
+
+/** Reads the safe-area insets once, through a hidden probe padded by `env(safe-area-inset-left/right)`. */
+export function readSideInsets(root: HTMLElement): SideInsets {
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)';
+  root.appendChild(probe);
+  const cs = getComputedStyle(probe);
+  const px = (v: string): number => {
+    const n = parseFloat(v);
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  };
+  const out = { l: px(cs.paddingLeft), r: px(cs.paddingRight) };
+  probe.remove();
+  return out;
+}
+
+/** Overlap area of two rects (0 when apart). */
+function overlapArea(a: Rect, b: Rect): number {
+  return Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+}
+
+/**
+ * Places an untargeted bubble (a hint, a first-seen caption) that must keep clear of its `subject` rects (the troop and
+ * the road a drop-3 warning names; REVIEW-D3V): the middle of the screen at 38% height as before, else the left or the
+ * right edge at that height, else the same three just under the top bar. The first slot clear of the subject and of
+ * `avoid` (the minimap strip) wins, else the first clear of the subject, else the one covering least of it. `prefer`
+ * keeps the slot used last while it is still clear, so the bubble does not hop as the plane flies. The edge slots sit
+ * inside the screen's safe area (`inset`: a notched phone's sensor housing in landscape; REVIEW-D3V round 2).
+ */
+export function placeFree(
+  bw: number,
+  bh: number,
+  W: number,
+  H: number,
+  topLimit: number,
+  avoid: readonly Rect[],
+  subject: readonly Rect[],
+  prefer = -1,
+  inset: SideInsets = NO_INSETS,
+): BubblePos & { slot: number } {
+  const midTop = H * 0.38 - bh / 2;
+  const highTop = topLimit + EDGE;
+  const lefts = [(W - bw) / 2, EDGE + inset.l, W - EDGE - inset.r - bw];
+  const slots: { left: number; top: number }[] = [...lefts.map((left) => ({ left, top: midTop })), ...lefts.map((left) => ({ left, top: highTop }))];
+  const box = (k: number): Rect => ({ x: slots[k]!.left, y: slots[k]!.top, w: bw, h: bh });
+  const hits = (k: number, rects: readonly Rect[]): number => rects.reduce((sum, r) => sum + overlapArea(box(k), r), 0);
+  const pick = (k: number): BubblePos & { slot: number } => ({ placement: 'center', left: slots[k]!.left, top: slots[k]!.top, arrow: 0, slot: k });
+  if (subject.length === 0) return pick(0);
+  if (prefer >= 0 && prefer < slots.length && hits(prefer, subject) === 0) return pick(prefer);
+  const all = slots.map((_, k) => k);
+  const clear = all.find((k) => hits(k, subject) === 0 && hits(k, avoid) === 0) ?? all.find((k) => hits(k, subject) === 0);
+  if (clear !== undefined) return pick(clear);
+  return pick(all.reduce((best, k) => (hits(k, subject) < hits(best, subject) ? k : best), 0));
+}
+
 /** A cartoon glove pointing up; its fingertip is at (19, 3) of the 48 px box. */
 function Hand() {
   const shapes = (
@@ -182,11 +245,19 @@ export function TutorialBubble(p: {
   mountsOwned: number;
   t: (key: string, vars?: Record<string, string | number>) => string;
   onDismiss: () => void;
+  /** What an untargeted caption is about (a drop-3 warning's troops and road): the bubble keeps clear of it. */
+  subject?: CaptionSubject | null;
 }) {
   const [rect, setRect] = useState<Rect | null>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
   const bubble = useRef<HTMLDivElement>(null);
   const { prompt, root, view, mountsOwned } = p;
+  const subject = p.subject ?? null;
+  // the subject's screen rects, followed every frame while the caption shows, and the free slot used last
+  const [subjectRects, setSubjectRects] = useState<readonly Rect[]>([]);
+  const freeSlot = useRef<{ id: string; slot: number }>({ id: '', slot: -1 });
+  // the safe-area insets, read when a caption with a subject first places itself (and again for each new caption)
+  const insets = useRef<{ id: string; v: SideInsets }>({ id: '', v: NO_INSETS });
 
   // Measure the bubble so it can be placed beside its target and kept on screen.
   useLayoutEffect(() => {
@@ -230,11 +301,20 @@ export function TutorialBubble(p: {
         const a = view ? view.powerAimScreen('home') : null;
         setAim((old) => (old && a && Math.abs(old.x - a.x) < 2 && Math.abs(old.y - a.y) < 2 ? old : a));
       }
+      if (subject && view && !prompt.target) {
+        const rects: Rect[] = [];
+        for (const id of subject.ids) {
+          const r = view.unitScreenRect(id);
+          if (r) rects.push(r);
+        }
+        for (const pt of subject.points) rects.push(view.groundSpanScreen(pt.x / 1000, pt.halfLu));
+        setSubjectRects((old) => (old.length === rects.length && old.every((o, k) => Math.abs(o.x - rects[k]!.x) < 2 && Math.abs(o.y - rects[k]!.y) < 2) ? old : rects));
+      } else setSubjectRects((old) => (old.length === 0 ? old : []));
       raf = requestAnimationFrame(tick);
     };
     tick();
     return () => cancelAnimationFrame(raf);
-  }, [prompt, root, view, mountsOwned]);
+  }, [prompt, root, view, mountsOwned, subject]);
 
   if (!prompt) return null;
   const box = root?.getBoundingClientRect();
@@ -242,7 +322,14 @@ export function TutorialBubble(p: {
   const H = box?.height ?? 600;
   // Never cover the minimap strip (its base and front buttons) unless the target is the strip itself.
   const avoid = prompt.target === 'minimap' ? [] : stripRects(root);
-  const pos = placeBubble(rect, size.w, size.h, W, H, H * 0.12, avoid);
+  let pos: BubblePos;
+  if (!rect && subjectRects.length > 0) {
+    const prefer = freeSlot.current.id === prompt.id ? freeSlot.current.slot : -1;
+    if (insets.current.id !== prompt.id && root) insets.current = { id: prompt.id, v: readSideInsets(root) };
+    const free = placeFree(size.w, size.h, W, H, H * 0.12, avoid, subjectRects, prefer, insets.current.v);
+    freeSlot.current = { id: prompt.id, slot: free.slot };
+    pos = free;
+  } else pos = placeBubble(rect, size.w, size.h, W, H, H * 0.12, avoid);
   const isMount = (prompt.target === 'mount0' || prompt.target === 'mount1' || prompt.target === 'mountBuy') && rect !== null && rect.w === MOUNT_RING_PX && rect.h === MOUNT_RING_PX;
   // Beats ask for an action: a hand shows it. Hints only point.
   const tapHand = prompt.kind === 'beat' && rect !== null && prompt.hand !== 'powerDrag';

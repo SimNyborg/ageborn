@@ -41,6 +41,7 @@ import { COMMANDER_ID_PREFIX, FIRST_LADDER_GENERAL, GENERAL_SHARE_BP, META_FLAGS
 import { ageCards, arenaOf, inArenaPool, RARITY_INDEX } from './tables';
 import type { LocalTime } from './time';
 import { levelDef, levelTier, nextLevelId, warPathOf } from './warPath';
+import { botLook } from './cosmetics';
 
 export interface OpponentOptions {
   format?: FormatId;
@@ -48,6 +49,12 @@ export interface OpponentOptions {
   skirmish?: SkirmishOptions;
   daily?: { difficulty: DailyDifficulty };
   warPath?: WarPathMatch;
+  /**
+   * A Ladder request from Home's Battle, shown as the found online player (owner decision 2026-10-07). The
+   * Warden never comes through the search (item 55 design-2), and the spec carries no disclosure: a found
+   * player is presented as a player, and every disclosure belongs to a labelled AI.
+   */
+  online?: boolean;
 }
 
 type Plan = Partial<Record<AgeId, Loadout>>;
@@ -305,7 +312,9 @@ function ladderOpponent(s: SaveDoc, t: Content, o: OpponentOptions): OpponentSpe
   const kettle = generalDef(t, FIRST_LADDER_GENERAL);
   if (!s.flags[META_FLAGS.ladderPlayed] && kettle) return ladderGeneral(s, t, kettle, tier, arena, format, seed, extra);
   const warden = generalDef(t, 'warden');
-  if (!warmUp && warden?.tiers && chanceBp(rng, arena.wardenChanceBp)) return ladderGeneral(s, t, warden, warden.tiers[0], arena, format, seed);
+  // Item 55 design-2: the search never finds The Warden. The roll is still drawn, so an online pick re-draws
+  // from the same stream exactly as a labelled-AI pick that missed him.
+  if (!warmUp && warden?.tiers && chanceBp(rng, arena.wardenChanceBp) && !o.online) return ladderGeneral(s, t, warden, warden.tiers[0], arena, format, seed);
   return generalOrCommander(s, t, rng, tier, arena, format, seed, extra);
 }
 
@@ -439,6 +448,8 @@ export const ROOKIE_DISCLOSURE_KEY = 'app.disclosure.rookie';
 /** Picks the opponent for a match (see the module note). */
 export function pickOpponentAt(s: SaveDoc, mode: MatchResultInput['mode'], t: Content, lt: LocalTime, o: OpponentOptions = {}): OpponentSpec {
   const spec = pickOpponentRaw(s, mode, t, lt, o);
+  // Item 55 design-2: a found player carries no disclosure (each one names a labelled AI's rule).
+  if (mode === 'ladder' && o.online) return spec.disclosures.length > 0 ? { ...spec, disclosures: [] } : spec;
   // A15.3: while the bot gets A6.8's extra mistakes, the VS screen says so. A difficulty the player
   // picked (Skirmish, Quick Battle) never gets them (owner feedback 2026-09-28).
   if (newPlayerMistakesApply(s, mode, t) && !spec.disclosures.includes(ROOKIE_DISCLOSURE_KEY)) {
@@ -485,6 +496,13 @@ function warPathOpponent(s: SaveDoc, t: Content, m: WarPathMatch): OpponentSpec 
   const plan = chapterPlan && g.warPlan ? { ...g.warPlan, ...chapterPlan } : g.warPlan;
   const opp = side(g.nameKey, fullPlan(t, plan, formatAges(t, format)), levelsFor(t, bot, legendary));
   if (level.boss) opp.sideMods = { baseHpBp: level.boss.baseHpBp, extraTurret: level.boss.extraTurret };
+  // Item 15's merged build: a chapter's own free scene on the AI's half (the Moon's levels show Basalt Moon); the rest of
+  // the look is the General's usual bot look (the app keeps a look the spec carries)
+  const scene = t.warPath.regions.find((r) => r.age === level.region)?.chapters?.find((c) => c.id === levelChapter(level.id))?.scene;
+  if (scene !== undefined) {
+    const look = botLook(t, g.id);
+    opp.look = { ...look, scenes: { ...(look.scenes ?? {}), [level.region]: `scene.${scene}` } };
+  }
   return spec({
     generalId: g.id,
     displayName: g.nameKey,

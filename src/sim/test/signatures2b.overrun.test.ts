@@ -7,9 +7,11 @@
 import { describe, expect, it } from 'vitest';
 import type { AbilityDef, UnitDef } from '@/contracts';
 import { BP } from '@/core';
-import { devPlaceFort, devSpawn, simCtx, stepN } from '../debug';
+import { withUpgradePaths } from '@/content/upgradePaths';
+import { devGrantResearch, devPlaceFort, devSpawn, simCtx, stepN } from '../debug';
 import { hashState } from '../hashState';
 import { FORM_SQUARE } from '../sigRules';
+import { pathBraced } from '../paths';
 import { overrunPassable } from '../systems/overrun';
 import { unitRules } from '../units';
 import { arena, ofKind, pLu, stun } from './helpers';
@@ -72,6 +74,19 @@ describe('Overrun: who stops it (A18.17.17)', () => {
     expect(swings.length).toBeGreaterThan(0);
     // it moved on every tick of the fight
     expect(pLu(sim, m)).toBeGreaterThan(400 + 50);
+  });
+
+  it('a foe braced by Phalanx (item 12 upgrade paths) stops it like a Brace', () => {
+    const sim = arena({ content: withUpgradePaths(OVR as Parameters<typeof withUpgradePaths>[0]) as typeof OVR });
+    const m = devSpawn(sim, 0, 'mammoth_matriarch', { p: 400 }).id;
+    const ctx = simCtx(sim);
+    const mr = unitRules(ctx, rt(sim, m));
+    const before = rt(sim, devSpawn(sim, 1, 'bonker', { p: 100 }).id);
+    expect(overrunPassable(mr, before, unitRules(ctx, before))).toBe(true);
+    devGrantResearch(sim, 1, 'troops.infantry.phalanx');
+    const braced = rt(sim, devSpawn(sim, 1, 'bonker', { p: 120 }).id);
+    expect(pathBraced(braced)).toBe(true);
+    expect(overrunPassable(mr, braced, unitRules(ctx, braced))).toBe(false);
   });
 
   it('a braced foe (Brace, or a Square) stops it; so does a larger one with maxSize small', () => {

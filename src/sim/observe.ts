@@ -13,10 +13,12 @@ import { escalationStep, ropeTargets } from './escalation';
 import { pOf, xOf } from './geometry';
 import { sig3bView } from './primed';
 import { ringMs } from './lead';
+import { observedTurret } from './paths';
 import { ranksOpen, researchProgressBp } from './research';
 import { baseHpBp, loadoutOf, other, slotFort, slotPower, xpBp, type Ctx, type SideRt } from './state';
 import { isCharging } from './signatures';
 import { FORM_KINDS } from './sigRules';
+import { sig3aView } from './systems/delayedImpact';
 import { fortCounts, fortPadReason, fortPadSafe, padContext, safeInputs } from './systems/forts';
 import { powerCost, powerRateBp } from './systems/powers';
 import { shellView } from './systems/testudo';
@@ -89,8 +91,9 @@ function trayOf(units: readonly (string | null)[] | undefined, tray: readonly nu
   return out;
 }
 
-function turretsOf(s: SideRt): Observation['me']['turrets'] {
-  return s.turrets.map((t) => (t ? { card: t.card, age: t.age } : null));
+function turretsOf(ctx: Ctx, s: SideRt): Observation['me']['turrets'] {
+  // A ranked turret (queue item 12 prototype) also shows its rank and branch, as both sides see them.
+  return s.turrets.map((t) => (t ? (t.path ? observedTurret(ctx, t) : { card: t.card, age: t.age }) : null));
 }
 
 /** My Fort slot (A16.14.2): the card, price, recharge, what is alive and every pad as the rules see it now. */
@@ -160,7 +163,7 @@ export function observe(ctx: Ctx, side: Side): Observation {
       pop: me.pop,
       treasury: me.treasury,
       mountsOwned: me.mountsOwned,
-      turrets: turretsOf(me),
+      turrets: turretsOf(ctx, me),
       powers: { home: myPower(ctx, side, 'home'), field: myPower(ctx, side, 'field') },
       powerLockoutUntil: me.powerLockoutUntil,
       stance: me.stance,
@@ -178,7 +181,7 @@ export function observe(ctx: Ctx, side: Side): Observation {
       ageIndex: foe.ageIndex,
       xpBp: xpBp(ctx, foeSide),
       powers: { home: foePower(ctx, foeSide, 'home'), field: foePower(ctx, foeSide, 'field') },
-      turrets: turretsOf(foe),
+      turrets: turretsOf(ctx, foe),
       baseHpBp: baseHpBp(foe),
       stance: foe.stance,
       holdP: Math.trunc(foe.holdP / MILLI),
@@ -215,6 +218,8 @@ export function observe(ctx: Ctx, side: Side): Observation {
       ...(u.tunnel !== undefined && u.tunnel.phase !== 'up' ? { burrowed: true } : {}),
       // Signatures drop 3, track B (A18.17.18): a hardlight wall the EMP switched off, a primed cycle that is ready.
       ...sig3bView(ctx, u),
+      // Signatures drop 3 (A18.17.18): a carried Fuse charge and a diver's locked point.
+      ...(s.delayed !== undefined || u.diveAt !== undefined ? sig3aView(ctx, u, side) : {}),
     })),
     // Traps are always visible to both sides (A16.14.3).
     traps: s.traps.map(

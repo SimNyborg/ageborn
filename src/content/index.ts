@@ -46,6 +46,7 @@ export { BOARD_CONTACT, CALL_SIGN_BLOCKED_NUMBERS, CALL_SIGN_FIRST, CALL_SIGN_FI
 export * from './keys';
 export { cardChapter, cardWarPathPlace, chapterLevelId, chapterLevels, chapterSideId, levelChapter, levelNumber, sideParentId } from './warPathChapters';
 export { LEAD_TUNING } from './lead';
+export { freeLookKey, freeLookOf, freeLooksOf, type FreeLookRef } from './freeLooks';
 
 // The signature drops the live game does not play yet (`contentFor`, their overlays and counter matrices) are a
 // separate entry, `@/content/drops`, which this module neither imports nor re-exports: the content chunk the game
@@ -58,6 +59,7 @@ export {
   formationRuleKey,
   formationsIn,
   formationsOfRole,
+  kwChipKeys,
   kwNameKey,
   kwRuleKey,
 } from './raw/signatures/keys';

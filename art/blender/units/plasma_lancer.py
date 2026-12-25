@@ -1,8 +1,9 @@
 """Plasma Lancer: Future Age rare melee anti-heavy (CONTENT_PLAN 5.7). Plasma lance with reach, ~72 lu.
 
 Look (A11, Future palette): a tall trooper in heavy glossy white armour over a charcoal suit, the
-Pulse Trooper helmet with a team cap and crest over a dark visor (mint eyes that act), a team chest plate
-with the hex, big team shoulder pads, team shin guards and a backpack power cell with a cable to the
+Pulse Trooper helmet with a team cap over a dark visor (mint eyes that act) and a team brush plume with
+white bindings on a white comb in place of the stock crest (item 55 audit 2, art-7: the Future troopers
+wore one helmet), a team chest plate with the hex, big team shoulder pads, team shin guards and a backpack power cell with a cable to the
 lance. The lance is the brightest shape: a long white shaft with a team band, a charcoal grip, a
 magenta emitter collar and a long crackling mint spear blade.
 
@@ -63,7 +64,7 @@ def build(rig):
     global RIG
     RIG = rig
     W.trooper(rig, helmet_kind="dome", team_greave=True, team_thigh=True, team_sleeve=True, bulk=1.05, head=(1, 0, 40),
-              strip=False)
+              strip=False, crest=False)      # FW.plume_crest replaces the stock crest
     FW.strip(rig)
     rig.joint("lance", "hand_r", HR)
     hx, hy, hz = HR
@@ -86,6 +87,7 @@ def build(rig):
     rig.track("lanceTip", "lance", TIP)
     FW.wave_trooper(rig, helmet_kind="dome", bulk=1.05, team_greave=True, team_thigh=True, team_sleeve=True,
                     helmet_team=False)
+    FW.plume_crest(rig)
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
 

@@ -41,7 +41,7 @@ const RARITY = v.picklist(['common', 'rare', 'epic', 'legendary']);
 const SKIN_RARITY = v.picklist(['rare', 'epic', 'legendary']);
 const TIER = v.picklist(['clay', 'bronze', 'silver', 'jade', 'gold', 'platinum', 'aeon']);
 const FOIL = v.picklist(['none', 'bronze', 'silver', 'holo']);
-const CAPSULE_KIND = v.picklist(['win', 'daily', 'road', 'meter', 'age', 'codex', 'conquest', 'ageUnlock', 'warPath']);
+const CAPSULE_KIND = v.picklist(['win', 'daily', 'road', 'meter', 'age', 'codex', 'conquest', 'ageUnlock', 'warPath', 'script']);
 const CRATE_SOURCE = v.picklist(['codex', 'weekly', 'road', 'aeon', 'welcome']);
 
 // ---------------------------------------------------------------------------------------------
@@ -326,6 +326,8 @@ export const SaveDocSchema = v.pipe(
       difficulty: v.picklist(['easy', 'normal', 'hard', 'expert', 'legendary']),
       lossStreak: count,
       legacy: v.boolean(),
+      // Item 55, design-8: Conquest stars carried onto the War Path (written by the fold's save step)
+      carried: v.optional(v.record(v.string(), v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(3)))),
     }),
     stats: v.object({
       matches: count,

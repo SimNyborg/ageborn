@@ -122,7 +122,7 @@ export function resolveStep(
       if (options.length === 0) return 'skip';
       const pick = options.reduce((a, b) => (b.card.cost < a.card.cost ? b : a));
       if (pick.card.legendary && v.legendaryInField) return 'skip';
-      if (v.queue.length >= book.econ.queueMax) return 'wait';
+      if (v.queue.length >= v.queueMax) return 'wait';
       if (v.gold < pick.card.cost) return 'wait';
       return { kind: 'train', slot: pick.slot, card: pick.card.id, cost: pick.card.cost };
     }

@@ -173,14 +173,24 @@ export function BattleStage(p: {
       const bd = q.get('backdrop');
       const sceneItems = (src.sim.config.content.cosmetics as { collections?: { items?: readonly { collection: string; id: string; age?: AgeId }[] } }).collections?.items ?? [];
       const sceneOn = (id: string | null): Partial<Record<AgeId, string>> => {
+        // `<age>:<id>` names the age outright (queue item 15's free looks, no items: `&foeScene=future:basalt_moon`)
+        const [ageText, freeId] = id?.includes(':') ? id.split(':') : [];
+        if (ageText && freeId) return { [ageText as AgeId]: `scene.${freeId}` };
         const age = id ? sceneItems.find((x) => x.collection === 'scene' && x.id === id)?.age : undefined;
         return age ? { [age]: `scene.${id}` } : {};
       };
+      // `&baseSkin=<age>:<id>` / `&foeBaseSkin=<age>:<id>` dress a side's base in that age (`future:star_ark`)
+      const baseOn = (v: string | null): Partial<Record<AgeId, string>> => {
+        const [a, id] = v?.split(':') ?? [];
+        return a && id ? { [a as AgeId]: id } : {};
+      };
+      const baseSkins = [baseOn(q.get('baseSkin')), baseOn(q.get('foeBaseSkin'))] as const;
       const myScene = sceneOn(q.get('scene'));
       const foeScene = sceneOn(q.get('foeScene'));
-      const dressed = bd || Object.keys(myScene).length > 0 || Object.keys(foeScene).length > 0;
+      const dressed = bd || Object.keys(myScene).length > 0 || Object.keys(foeScene).length > 0 || baseSkins.some((b) => Object.keys(b).length > 0);
       const art: ArtProvider = dressed
         ? Object.assign(Object.create(baseArt) as ArtProvider, {
+            createBase: (b: Parameters<ArtProvider['createBase']>[0]) => baseArt.createBase({ ...b, skins: { ...(b.skins ?? {}), ...baseSkins[b.side] } }),
             createBackdrop: (b: Parameters<ArtProvider['createBackdrop']>[0]) =>
               baseArt.createBackdrop({
                 ...b,
@@ -195,6 +205,8 @@ export function BattleStage(p: {
         audio,
         settings: o.settings,
         ...(o.feel ? { feel: o.feel } : {}),
+        // queue item 58 change 2: `&stakes=1` draws the stakes on the lane
+        stakes: new URLSearchParams(window.location.search).get('stakes') === '1',
         onPresetChange: () => {
           app.renderer.resize(app.screen.width, app.screen.height, view.resolution(window.devicePixelRatio));
         },

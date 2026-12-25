@@ -235,6 +235,11 @@ export function VsScreen(p: { route: RouteOf<'vs'> }) {
             )}
           </span>
           <span class="vs__name">{s.profile.name}</span>
+          {myRank ? (
+            <span class="vs__rank" data-testid="vs-rank-name-me">
+              {t(myRank.nameKey)}
+            </span>
+          ) : null}
           {/* 2.6: trophies only once the Ladder is open; no plan level in the scripted first matches. */}
           {featureOpen(s, content, 'ladder') ? (
             <span class="vs__row">
@@ -278,10 +283,15 @@ export function VsScreen(p: { route: RouteOf<'vs'> }) {
             </span>
             <PlayerChip />
             <span class="vs__name">{name}</span>
+            {foeRank ? (
+              <span class="vs__rank" data-testid="vs-rank-name-foe">
+                {t(foeRank.nameKey)}
+              </span>
+            ) : null}
             <span class="vs__row">
               <TrophyIcon size={20} />
               {formatInt(online.trophies, locale)}
-              <span class="vs__arena">{t('ui.home.arenaN', { n: online.arena })}</span>
+              <span class={`vs__arena${foeRank ? ' vs__arena--ranked' : ''}`}>{t('ui.home.arenaN', { n: online.arena })}</span>
               <span class="vs__bars" title={t('ui.online.vs.connection', { n: online.bars })} data-testid="vs-bars-foe">
                 <SignalIcon size={18} bars={online.bars} />
               </span>
@@ -362,7 +372,8 @@ export function VsScreen(p: { route: RouteOf<'vs'> }) {
             </span>
           ))}
         </div>
-        {o.disclosures.length > 0 ? (
+        {/* Item 55 design-2: disclosures name a labelled AI's rule, so a found player shows none. */}
+        {!online && o.disclosures.length > 0 ? (
           <ul class="vs__disclosures" data-testid="vs-disclosures">
             {o.disclosures.map((d) => (
               <li key={d}>{t(d)}</li>

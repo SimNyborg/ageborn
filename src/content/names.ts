@@ -121,8 +121,17 @@ export const names: NameTables = {
       surnames: ['Moonduster', 'Craterfiller', 'Fuelpumper', 'Hatchsealer', 'Capsulepacker', 'Helmetbuffer', 'Antennabender', 'Gantrypainter', 'Finpolisher', 'Dishpointer'],
     },
   },
-  // A6.1: "Chief-4821"
-  player: { prefixes: ['Chief', 'Warlord', 'Captain', 'Marshal', 'Elder', 'Scout'], digits: 4 },
+  // A6.1 (item 55 audit 2, ui-8): a new player's first name belongs to the first age, like a camp's byname, and
+  // carries no digits (an offline game has no handle to keep unique). A trait, a mark or a place, never a job (the
+  // AI Commanders' surnames are jobs) and never a General's or a Commander's name; title and byname fit in 16 letters.
+  player: {
+    titles: ['Chief', 'Elder', 'Scout'],
+    bynames: [
+      'Flintfoot', 'Longstride', 'Mudtoes', 'Antlerhat', 'Bonecomb', 'Owlshout', 'Barefoot', 'Twohills', 'Elkcaller',
+      'Stonepot', 'Greyfur', 'Ochrehand', 'Reedboat', 'Snowtrack', 'Sparkstone', 'Fishtrap', 'Thornbush', 'Loudsnore',
+      'Wolfsong', 'Deepcave', 'Flatrock', 'Duckcall', 'Saltlick', 'Ashbrow',
+    ],
+  },
   online: ONLINE,
 };
 
@@ -147,11 +156,9 @@ export function commanderName(state: Sfc32State, t: NameTables = names, ages: re
   return `${t.aiPrefix}${given} ${surname}`;
 }
 
-/** An auto-generated profile name such as "Chief-4821" (A6.1), drawn from `state` (advances it by 2 draws). */
+/** An auto-generated profile name such as "Chief Flintfoot" (A6.1), drawn from `state` (advances it by 2 draws). */
 export function playerName(state: Sfc32State, t: NameTables = names): string {
-  const prefix = draw(state, t.player.prefixes);
-  let limit = 1;
-  for (let i = 0; i < t.player.digits; i += 1) limit *= 10;
-  const n = randInt(state, limit - limit / 10) + limit / 10;
-  return `${prefix}-${n}`;
+  const title = draw(state, t.player.titles);
+  const byname = draw(state, t.player.bynames);
+  return `${title} ${byname}`;
 }

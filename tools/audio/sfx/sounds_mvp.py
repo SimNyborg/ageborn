@@ -16,7 +16,7 @@ import numpy as np
 from kit import (
     CLAVES, GM, KIT_ORCH, KIT_POWER, SIDE_STICK, SNARE, TOM_H, TOM_HM, TOM_L, TOM_LF, TOM_LM, WOOD_HI, WOOD_LO, at, bell, blip, bp, chime,
     click, cloth, crack, debris, dsp, env_exp, fm_bell, gm_note, gm_notes, grunt, hp, hz, knock, lp, mixdown, mn, n_of, nburst, noise, osc,
-    perc, room, rumble, sample, thump, whoosh,
+    perc, room, rumble, sample, thump, whoosh, take,
 )
 from sounds import chord_hit, coin, explosion, pv, sfx
 
@@ -34,10 +34,12 @@ def ui_sheet(v, rng):
 
 @sfx("ui_pop", -29, 3, hp_hz=250)
 def ui_pop(v, rng):
-    # A caption or chip appears: a round bubble "pop" with a tiny upward chirp.
+    # A caption or chip appears: the UI's wooden token set down softly (item 55 audit 2 P7, audio-3: a rounder,
+    # softer tap of the same material as the confirm, in place of the GM woodblock), with a small upward chirp.
     p = pv(v)
     bloop = osc(dsp.glide(900 * p, 1900 * p, 0.05, 0.7), "sine") * env_exp(0.05, 0.016, 0.001)
-    return mixdown(bloop, at(0, sample(GM["woodblock"], 88, 84, 0.1, 0.2, pitch=p, length=0.05), 0.35), at(0.012, blip(2600 * p, 0.03, 0.007), 0.2))
+    tap = lp(take("token_tap", v + 1, pitch=1.25 * p, length=0.08), 3500)
+    return mixdown(tap, at(0, bloop, 0.45), at(0.012, blip(2600 * p, 0.03, 0.007), 0.15))
 
 
 @sfx("ui_whoosh", -30, 3, hp_hz=200, noisy=True)

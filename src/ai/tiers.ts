@@ -65,6 +65,10 @@ export interface TierParams {
   /** Rebuilds outdated turrets by modernising them (A7.3 "Hold / turret rebuild"). */
   turretRebuild: boolean;
   maxTurrets: number;
+  /** Turret paths (queue item 12 prototype): the highest turret rank the tier buys (0-II: I, III-IV: II, V+: III). */
+  turretRankMax: number;
+  /** VII and up time their ranks: before a gathering enemy wave crosses mid-lane, never while their own wave is out. */
+  turretRankTiming: boolean;
   /**
    * Owner feedback 2026-09-28 ("too easy"): the craft of the upper tiers, all fair play on the same
    * observation. Off below tier VI, so tiers 0-V play as A7.3 lists them.
@@ -303,6 +307,8 @@ export function tierParams(tier: number): TierParams {
     hold: t >= HOLD_FROM * 100,
     turretRebuild: t >= HOLD_FROM * 100,
     maxTurrets: lo.maxTurrets,
+    turretRankMax: t < 300 ? 1 : t < 500 ? 2 : 3,
+    turretRankTiming: t >= 700,
     econPlan: t >= CRAFT_FROM * 100,
     waveCommit: t >= CRAFT_FROM * 100,
     baseTurrets: t >= 800 ? 2 : t >= CRAFT_FROM * 100 ? 1 : 0,
@@ -331,6 +337,17 @@ export function tierParams(tier: number): TierParams {
     sig3Plans: t >= SIG3_PLANS_FROM * 100,
     sig3Timing: t >= SIG3_TIMING_FROM * 100,
   };
+}
+
+/**
+ * Item 58 change 3 step 4a (phase B), the lead's decision 4 (docs/design-history/item58-board-decisions.md): tier VIII
+ * builds one base turret, not two (its second measured −6.6 points against itself without it). Off in the game: only the
+ * `step-4a` experiment rule (`rules.ts`) applies it, until step 4a ships. Tiers IX and X keep their second turret.
+ */
+export function step4aTier(base: TierParams): TierParams {
+  const t: TierParams = { ...base };
+  if (t.tier >= 8 && t.tier < 9) t.baseTurrets = Math.min(t.baseTurrets, 1);
+  return t;
 }
 
 /** Roman numeral label for a tier (0 stays "0"), for dev pages and logs. */

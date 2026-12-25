@@ -5,7 +5,7 @@
  */
 import { content } from '@/content';
 import { i18n } from '@/i18n';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Route } from '../../router';
 import {
   FIXTURE_PLAYER,
@@ -111,10 +111,24 @@ export const CASES: Case[] = [
 ];
 
 
+// Item 55 design-8 folds Conquest into the War Path (`CONQUEST_FOLD_LIVE`, on). The Conquest board still renders here
+// with the switch off, for its own cases only; the getter reads the flag on every use.
+const fold = vi.hoisted(() => ({ live: true }));
+vi.mock('@/content/conquestFold', async (orig) => {
+  const mod = await orig<typeof import('@/content/conquestFold')>();
+  return {
+    ...mod,
+    get CONQUEST_FOLD_LIVE() {
+      return fold.live;
+    },
+  };
+});
+
 let m: Mounted | null = null;
 afterEach(() => {
   m?.unmount();
   m = null;
+  fold.live = true;
 });
 
 describe('every WP9 screen renders in every fixture state', () => {
@@ -126,6 +140,7 @@ describe('every WP9 screen renders in every fixture state', () => {
   for (const state of STATES) {
     for (const c of CASES) {
       it(`${c.name} (${state})`, () => {
+        if (c.screen === 'conquest') fold.live = false;
         m = mount({ state, routes: c.routes() });
         const root = m.q('[data-testid="ui-root"]');
         expect(root).not.toBeNull();

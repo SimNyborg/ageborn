@@ -2,6 +2,7 @@
  * The pieces of the Home screen (A9 #2). Each piece reads only the UI environment and the pure view
  * models, so a later illustrated village Home can reuse them as building pop-ups.
  */
+import { CONQUEST_FOLD_LIVE } from '@/content/conquestFold';
 import { arenaNameKey, capsuleKindNameKey, questNameKey } from '@/content/keys';
 import type { QuestReward } from '@/content/types';
 import type { OpponentSpec } from '@/contracts';
@@ -11,7 +12,7 @@ import { Avatar, GeneralPortrait } from '../../components/Avatar';
 import { Button, IconButton } from '../../components/Button';
 import { AiBadge, Badge, CurrencyChip } from '../../components/Chips';
 import { useCollect } from '../../components/collect';
-import { formatInt, tierNumeral } from '../../components/format';
+import { formatInt, tierLabel } from '../../components/format';
 import {
   AmberIcon,
   BrushIcon,
@@ -440,7 +441,7 @@ export function OpponentPreview(p: { opponent: OpponentSpec | null }) {
         <span class="home-opp__name">{name}</span>
         <span class="home-opp__meta">
           <AiBadge size="sm" />
-          <span>{t('ui.vs.tier', { tier: tierNumeral(o.tier) })}</span>
+          <span>{tierLabel(o.tier, t)}</span>
           {o.warmUp ? <span class="home-opp__warm">{t('ui.vs.warmUp')}</span> : null}
         </span>
       </span>
@@ -623,15 +624,20 @@ export function HomeNav() {
       lockKey: '',
       badge: rp.claimable,
     },
-    {
-      id: 'conquest',
-      route: { id: 'conquest' },
-      labelKey: 'ui.nav.conquest',
-      icon: <CastleIcon size={34} />,
-      locked: !u.conquest,
-      lockKey: 'ui.lock.arena',
-      lockParams: { n: u.conquestArena },
-    },
+    // Item 55 design-8: Conquest folds into the War Path (A18.7.10); its entry leaves with the switch on.
+    ...(CONQUEST_FOLD_LIVE
+      ? []
+      : [
+          {
+            id: 'conquest',
+            route: { id: 'conquest' },
+            labelKey: 'ui.nav.conquest',
+            icon: <CastleIcon size={34} />,
+            locked: !u.conquest,
+            lockKey: 'ui.lock.arena',
+            lockParams: { n: u.conquestArena },
+          } satisfies NavItem,
+        ]),
   ];
   // One pointer at a time, in this order, on an open entry the player has not opened yet.
   const pointer = items.find((it) => it.pointer && !it.locked && pointerDue(s, it.pointer))?.pointer ?? null;

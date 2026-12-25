@@ -13,8 +13,8 @@
  * - `cover.off.<card>`: `<card>` without its Cover (the ability removed, and its `cover` role, so it forms no Shield
  *   Wall either): the value of a card's cover, which G2 judges a breaker of Cover by (A18.17.14's readings).
  * - `cover.off`: every card without its Cover, as above (a diagnosis of what Cover adds to a proxy, G5).
- * - `revert.<card>`: `<card>` (and its summon) back to the reference content's rules: one drop change undone (G5's
- *   ablation).
+ * - `revert.<card>[+<card>...]`: each `<card>` (and its summon) back to the reference content's rules: drop changes
+ *   undone one card at a time (G5's ablation; several at once for a diagnosis, the 2026-12-25 camp bisection).
  * - `holdback.<card>[+<card>...]`: the drop's raider hold-back (A18.17.12, `HELD_BACK` in `drop1.ts` and `drop2.ts`):
  *   each named raider keeps the reference content's rules (no `raider` ability, today's HP and text) under the drop's
  *   Raider chip (its `signature`), as the content builds a held-back raider. The counter matrix stays the drop's (a
@@ -106,7 +106,7 @@ export function isVariantId(id: string): boolean {
   if (k && (OFF_KINDS as readonly string[]).includes(k[1] as string)) return k[1] !== 'spotting' || k[2] === undefined;
   const m = /^links\.off\.(\w+)$/.exec(id);
   if (m) return (LINK_FORMATIONS as readonly string[]).includes(m[1] as string);
-  if (/^holdback\.[a-z0-9_]+(?:\+[a-z0-9_]+)*$/.test(id)) return true;
+  if (/^(?:holdback|revert)\.[a-z0-9_]+(?:\+[a-z0-9_]+)*$/.test(id)) return true;
   return /^(?:line|cover\.off|revert|today)\.[a-z0-9_]+$/.test(id);
 }
 
@@ -142,15 +142,17 @@ function build(base: CompiledContent, id: string): CompiledContent {
     return mergePatch(base, { units });
   }
   if (id === 'live') return referenceOf(base);
-  const revert = /^revert\.([a-z0-9_]+)$/.exec(id);
+  const revert = /^revert\.([a-z0-9_+]+)$/.exec(id);
   if (revert) {
     const ref = referenceOf(base);
-    const card = revert[1] as CardId;
-    const was = ref.units[card];
-    if (!was || !base.units[card]) throw new Error(`variant ${id}: "${card}" is not a unit of both contents`);
-    const units = { ...base.units, [card]: was };
-    // a summoner's changed summon goes back with it
-    for (const a of was.abilities) if (a.kind === 'summon' && ref.units[a.card]) units[a.card] = ref.units[a.card] as (typeof units)[CardId];
+    const units = { ...base.units };
+    for (const card of (revert[1] as string).split('+') as CardId[]) {
+      const was = ref.units[card];
+      if (!was || !base.units[card]) throw new Error(`variant ${id}: "${card}" is not a unit of both contents`);
+      units[card] = was;
+      // a summoner's changed summon goes back with it
+      for (const a of was.abilities) if (a.kind === 'summon' && ref.units[a.card]) units[a.card] = ref.units[a.card] as (typeof units)[CardId];
+    }
     return { ...base, units };
   }
   const held = /^holdback\.([a-z0-9_+]+)$/.exec(id);
@@ -162,7 +164,9 @@ function build(base: CompiledContent, id: string): CompiledContent {
       const now = base.units[card];
       if (!was || !now) throw new Error(`variant ${id}: "${card}" is not a unit of both contents`);
       if (now.signature?.family !== 'raider') throw new Error(`variant ${id}: "${card}" is not one of the drop's raiders`);
-      units[card] = { ...was, signature: now.signature };
+      // the Raider chip and the card's weak list (`weakVs`, compiled from the matrix, which stays the drop's) are the
+      // drop's, as the content's HELD_BACK builds them
+      units[card] = { ...was, signature: now.signature, weakVs: now.weakVs };
     }
     return { ...base, units };
   }

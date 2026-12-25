@@ -66,7 +66,7 @@ const DMG = v.picklist(['blunt', 'slash', 'pierce', 'bullet', 'laser', 'blast'])
 const SIZE = v.picklist(['small', 'medium', 'large', 'huge']);
 const STATUS = v.picklist(['stun', 'slow', 'snare', 'mark', 'shield', 'regen', 'damageBuff', 'speedBuff', 'attackSpeedBuff', 'burn']);
 const PRIORITY = v.picklist(['front', 'armored', 'backline', 'air', 'densest']);
-const CAPSULE_KIND = v.picklist(['win', 'daily', 'road', 'meter', 'age', 'codex', 'conquest', 'ageUnlock', 'warPath']);
+const CAPSULE_KIND = v.picklist(['win', 'daily', 'road', 'meter', 'age', 'codex', 'conquest', 'ageUnlock', 'warPath', 'script']);
 const EMOTE = v.picklist(['laugh', 'salute', 'cry', 'angry', 'thumbsUp', 'gg']);
 const GENERAL = v.picklist(['grogg', 'pip', 'kettle', 'moss', 'ledger', 'boomsworth', 'twins', 'rook', 'tempest', 'warden', 'echo']);
 const DIFFICULTY = v.picklist(['easy', 'normal', 'hard', 'expert', 'legendary']);
@@ -137,6 +137,9 @@ export const AttackSchema = v.strictObject({
   coverPass: v.optional(v.boolean()),
   // Signatures drop 2 (A18.17.17): Focus
   focus: v.optional(v.strictObject({ stepBp: pos, maxBp: pos, resetMs: pos })),
+  // Signatures drop 3 (A18.17.18): Fuse and the volley row (their rules in checkSignatures)
+  fuse: v.optional(v.strictObject({ delayMs: pos, nowBp: bp, blastBp: pos, radius: pos, needsPlanter: v.boolean() })),
+  volleyStepLu: v.optional(pos),
 });
 
 /** Damage types a shield stops (the coverage rule, A18.17.4): at least one. */
@@ -149,7 +152,8 @@ export const AbilitySchema = v.variant('kind', [
     runUpLu: v.optional(pos), chargeSpeedBp: v.optional(bp),
   }),
   v.strictObject({ kind: v.literal('aura'), radius: pos, status: StatusApplyS, foe: v.optional(v.boolean()) }),
-  v.strictObject({ kind: v.literal('heal'), hpPerSec: pos, radius: pos, targets: pos, pulseMs: pos }),
+  // Heal tags (drop 3, A18.17.18): the healer picks only allies with one of these tags
+  v.strictObject({ kind: v.literal('heal'), hpPerSec: pos, radius: pos, targets: pos, pulseMs: pos, tags: v.optional(v.pipe(v.array(TAG), v.minLength(1))) }),
   v.strictObject({ kind: v.literal('pounce'), searchRange: pos, cooldownMs: pos, leapMs: pos, firstBiteBp: bp }),
   v.strictObject({ kind: v.literal('riders'), count: pos, attack: AttackSchema, onDeathSpawn: id }),
   v.strictObject({ kind: v.literal('onDeathExplode'), damage: pos, radius: pos }),
@@ -161,8 +165,13 @@ export const AbilitySchema = v.variant('kind', [
   v.strictObject({
     kind: v.literal('callStrike'), everyMs: pos, searchRange: pos, delayMs: pos, damage: pos, radius: pos, sideLockoutMs: nonNeg,
   }),
-  v.strictObject({ kind: v.literal('emp'), everyMs: pos, triggerRadius: pos, radius: pos, stunMs: pos }),
-  v.strictObject({ kind: v.literal('timeStop'), everyMs: pos, radius: pos, freezeMs: pos, legendaryFreezeMs: pos, frozen: v.optional(v.boolean()) }),
+  // The EMP switch (drop 3, A18.17.18): each pulse also switches enemy hardlight Cover off this long
+  v.strictObject({ kind: v.literal('emp'), everyMs: pos, triggerRadius: pos, radius: pos, stunMs: pos, hardlightOffMs: v.optional(pos) }),
+  v.strictObject({
+    // The pulse status (drop 3, A18.17.18): with statuses both freezes are 0 (checkSignatures); without, both stun
+    kind: v.literal('timeStop'), everyMs: pos, radius: pos, freezeMs: nonNeg, legendaryFreezeMs: nonNeg, frozen: v.optional(v.boolean()),
+    statuses: v.optional(v.pipe(v.array(StatusApplyS), v.minLength(1))),
+  }),
   // X0 M2 Frenzy and M3 Summoner
   v.strictObject({ kind: v.literal('frenzy'), belowHpBp: bp, damageBp: bp, attackSpeedBp: bp }),
   v.strictObject({ kind: v.literal('summon'), card: id, firstMs: pos, everyMs: pos, maxAlive: pos }),
@@ -173,7 +182,7 @@ export const AbilitySchema = v.variant('kind', [
   v.strictObject({ kind: v.literal('bomber'), dropWindow: pos }),
   v.strictObject({ kind: v.literal('followSupport'), behindFront: nonNeg, soloMaxP: pos }),
   // Signatures drop 1 (A18.17.3, A18.17.6): Cover, Hardened, Raider and the Legion's testudo
-  v.strictObject({ kind: v.literal('cover'), behindLu: nonNeg, bp, stops: STOPS }),
+  v.strictObject({ kind: v.literal('cover'), behindLu: nonNeg, bp, stops: STOPS, hardlight: v.optional(v.literal(true)) }),
   v.strictObject({ kind: v.literal('hardened'), perHit: pos }),
   v.strictObject({ kind: v.literal('raider'), plunderGold: v.optional(pos) }),
   v.strictObject({
@@ -185,6 +194,11 @@ export const AbilitySchema = v.variant('kind', [
   v.strictObject({ kind: v.literal('tunnel'), digMs: pos, surfaceLu: nonNeg, telegraphMs: pos, powerBp: bp }),
   v.strictObject({ kind: v.literal('overrun'), maxSize: v.picklist(['small', 'medium', 'large']), trampleBp: bp, everyMs: pos }),
   v.strictObject({ kind: v.literal('rampage'), perKillBp: bp, maxStacks: pos, targetsPerStack: pos }),
+  // Signatures drop 3 (A18.17.18): Dive (its rules in checkSignatures)
+  v.strictObject({
+    kind: v.literal('dive'), everyMs: pos, searchLu: pos, minTargets: pos, telegraphMs: pos, shape: v.picklist(['bomb', 'strafe']),
+    halfLu: pos, damage: pos, dmgType: DMG, maxTargets: pos, sideLockoutMs: nonNeg, escortLu: v.optional(pos),
+  }),
 ]);
 
 const FORMATION_ROLE = v.picklist(['cover', 'shove', 'reach', 'charger', 'beast', 'line']);
@@ -196,7 +210,12 @@ const SIGNATURE_FAMILY = v.picklist([
 ]);
 
 /** A card's signature (A18.17.1): presentation and gates only. */
-const SignatureSchema = v.strictObject({ family: SIGNATURE_FAMILY, strongKey: key, weakKey: key, counters: v.array(id) });
+const SignatureSchema = v.strictObject({
+  family: SIGNATURE_FAMILY, strongKey: key, weakKey: key, counters: v.array(id),
+  // Drop 3 (A18.17.18): a variant is a key segment (`kw.<family>.<variant>.name`); primed is true or absent
+  variant: v.optional(v.pipe(v.string(), v.regex(/^[a-z][a-zA-Z]*$/, 'a variant is one camelCase word'))),
+  primed: v.optional(v.literal(true)),
+});
 
 export const UnitSchema = v.strictObject({
   id,
@@ -452,7 +471,48 @@ const ResearchEffectSchema = v.variant('kind', [
   v.strictObject({ kind: v.literal('powerReload'), bp: pos }),
   v.strictObject({ kind: v.literal('powerCost'), bp: pos }),
   v.strictObject({ kind: v.literal('warHorns'), chargeSpeedBp: nonNeg, holdDamageBp: nonNeg, flagMaxP: pos, nearLu: pos }),
+  // War Council III (queue item 12 prototype; only the `upgradePaths` overlay uses these)
+  v.strictObject({ kind: v.literal('damageVs2'), tags: v.array(TAG), bp: pos }),
+  v.strictObject({ kind: v.literal('veteran'), perKillBp: pos, maxStacks: pos }),
+  v.strictObject({ kind: v.literal('brace') }),
+  v.strictObject({ kind: v.literal('kbImmune') }),
+  v.strictObject({ kind: v.literal('burn'), magnitudeBp: pos, durationMs: pos }),
+  v.strictObject({ kind: v.literal('pierce'), radius: pos, bp: pos }),
+  v.strictObject({ kind: v.literal('vsStructures'), bp: pos }),
+  v.strictObject({ kind: v.literal('revive'), radius: pos, hpBp: pos }),
+  v.strictObject({ kind: v.literal('auraRadius'), bp: pos }),
+  v.strictObject({ kind: v.literal('baseHp'), bp: pos }),
+  v.strictObject({ kind: v.literal('sallyPort'), spawnLu: nonNeg, holdMinLu: pos }),
+  v.strictObject({ kind: v.literal('spawnBuffBelow'), belowBp: bp, damageBp: pos }),
+  v.strictObject({ kind: v.literal('queue'), delta: int }),
+  v.strictObject({ kind: v.literal('unitCost'), rarity: v.picklist(['common', 'rare', 'epic', 'legendary']), bp: bp }),
+  v.strictObject({ kind: v.literal('upkeep'), milliGoldPerSec: int }),
+  v.strictObject({ kind: v.literal('powerControl'), bp: pos }),
+  v.strictObject({ kind: v.literal('powerDamage'), bp: pos }),
+  v.strictObject({ kind: v.literal('lastStandDrill'), thresholdBp: bp, damageBp: nonNeg }),
 ]);
+
+/** The turret path (queue item 12 prototype; `src/content/raw/upgradePaths.ts`). */
+const TurretBranchSchema = v.strictObject({
+  id: v.pipe(v.string(), v.regex(/^[a-z_]+$/)),
+  vsTags: v.optional(v.array(TAG)),
+  vsModBp: v.optional(pos),
+  snare: v.optional(v.strictObject({ bp: bp, durationMs: pos, legendaryBp: bp })),
+  nameKey: key,
+  descKey: key,
+  visualId: v.optional(visual),
+});
+export const TurretPathsSchema = v.strictObject({
+  cost: v.pipe(v.array(pos), v.length(3)),
+  refitMs: nonNeg,
+  damageBp: pos,
+  attackSpeedBp: pos,
+  branches: v.tuple([TurretBranchSchema, TurretBranchSchema]),
+  sellRefundBp: bp,
+  rankNameKeys: v.tuple([key, key]),
+  rankDescKeys: v.tuple([key, key]),
+  bot: v.optional(v.strictObject({ calmRankBp: v.optional(pos), researchGapBp: v.optional(v.pipe(pos, v.maxValue(10000))) })),
+});
 const ResearchPickSchema = v.strictObject({
   id: v.pipe(v.string(), v.regex(/^[a-z]+(\.[a-zA-Z]+)?\.[a-z_]+$/, 'research ids look like "economy.granary" or "troops.infantry.mail"')),
   track: RESEARCH_TRACK,
@@ -547,7 +607,7 @@ const CapsulesSchema = v.strictObject({
   supply: v.strictObject({ matchesPerCapsule: pos, allowanceMax: pos, accrues: v.boolean() }),
   resetHour: v.pipe(int, v.minValue(0), v.maxValue(23)),
   kinds: byKeys(
-    ['win', 'daily', 'road', 'meter', 'age', 'codex', 'conquest', 'ageUnlock', 'warPath'],
+    ['win', 'daily', 'road', 'meter', 'age', 'codex', 'conquest', 'ageUnlock', 'warPath', 'script'],
     v.strictObject({ kind: CAPSULE_KIND, climbFrom: v.nullable(TIER), countsForPity: v.boolean(), nameKey: key }),
   ),
   ageCapsule: v.strictObject({ stacks: pos, copiesTier: TIER, guaranteed: v.array(RARITY) }),
@@ -565,6 +625,7 @@ const GateRewardSchema = v.variant('kind', [
   v.strictObject({ kind: v.literal('capsule'), tier: TIER }),
   v.strictObject({ kind: v.literal('ageUnlock'), ages: v.array(AGE) }),
   v.strictObject({ kind: v.literal('conquestUnlock') }),
+  v.strictObject({ kind: v.literal('biggerCapsules') }),
   v.strictObject({ kind: v.literal('skin'), skin: id }),
   v.strictObject({ kind: v.literal('wardenJoins') }),
 ]);
@@ -696,7 +757,10 @@ const NamesSchema = v.strictObject({
       surnames: v.pipe(v.array(v.pipe(v.string(), v.regex(/^[A-Z][a-z]+$/))), v.minLength(8)),
     }),
   ),
-  player: v.strictObject({ prefixes: v.array(v.string()), digits: pos }),
+  player: v.strictObject({
+    titles: v.pipe(v.array(v.pipe(v.string(), v.regex(/^[A-Z][a-z]+$/))), v.minLength(1)),
+    bynames: v.pipe(v.array(v.pipe(v.string(), v.regex(/^[A-Z][a-z]+$/))), v.minLength(8)),
+  }),
   // The simulated online players of the Ladder (owner decision 2026-10-07)
   online: v.strictObject({
     adjectives: v.pipe(v.array(v.pipe(v.string(), v.regex(/^[A-Z][a-z]+$/))), v.minLength(20)),
@@ -1061,6 +1125,8 @@ export const ContentSchema = v.strictObject({
   forts: v.record(id, FortSchema),
   skins: v.record(id, SkinSchema),
   research: ResearchSchema,
+  // Queue item 12 prototype: only the `upgradePaths` overlay carries it (`src/content/upgradePaths.ts`).
+  turretPaths: v.optional(TurretPathsSchema),
   rarities: RaritiesSchema,
   capsules: CapsulesSchema,
   arenas: ArenasSchema,
@@ -1081,6 +1147,7 @@ export const ContentSchema = v.strictObject({
       powers: v.strictObject({ home: pos, field: pos }),
       forts: v.strictObject({ wall: pos, tower: pos, camp: pos, trap: pos, mint: v.optional(pos) }),
       kits: v.optional(pos),
+      albumGroups: v.optional(v.array(v.strictObject({ key: v.string(), cards: v.array(id) }))),
     }),
   ),
   cardArena: v.record(id, pos),
@@ -1455,9 +1522,28 @@ function checkResearch(issues: Issues, c: Content): void {
     const a = r.picks.find((q) => q !== p && q.track === p.track && q.group === p.group && q.rank === p.rank);
     if (a) issues.check(JSON.stringify(a.effects) !== JSON.stringify(p.effects), path, 'the two picks of a pair differ (A18.2 rule 3)');
   }
-  // A18.5.4: every rank-I price is 150 g in every track
-  for (const t of ['troops', 'defences', 'economy', 'command'] as const) issues.check(r.cost[t][0] === 150, `research.cost.${t}`, 'rank I costs 150 (A18.5.4)');
+  // A18.5.4: every rank-I price is 150 g in every track (125 g in War Council III, the item 12 overlay)
+  const rankOne = c.turretPaths !== undefined ? 125 : 150;
+  for (const t of ['troops', 'defences', 'economy', 'command'] as const) issues.check(r.cost[t][0] === rankOne, `research.cost.${t}`, `rank I costs ${rankOne} (A18.5.4)`);
+  checkTurretPaths(issues, c);
   issues.check(r.picks.length === 0 || r.unlockAt['1']?.[0] === 0, 'research.unlockAt', 'rank I opens from the start');
+}
+
+/**
+ * The turret path (queue item 12 prototype, addendum A.4): ranks cost more as they go, the first rank costs less than a
+ * Council rank I, and the two branches differ (Heavy Shot a type mod, Tar Shot a snare).
+ */
+function checkTurretPaths(issues: Issues, c: Content): void {
+  const p = c.turretPaths;
+  if (!p) return;
+  issues.check(p.cost.every((x, i) => i === 0 || x > (p.cost[i - 1] as number)), 'turretPaths.cost', 'each rank costs more than the one before');
+  issues.check((p.cost[0] ?? 0) < (c.research.cost.defences[0] ?? 0), 'turretPaths.cost', 'a turret rank I costs less than a Council rank I');
+  const [a, b] = p.branches;
+  issues.check(a.id !== b.id, 'turretPaths.branches', 'the two branches have their own ids');
+  for (const [i, x] of p.branches.entries()) {
+    const kinds = (x.vsTags && x.vsModBp ? 1 : 0) + (x.snare ? 1 : 0);
+    issues.check(kinds === 1, `turretPaths.branches.${i}`, 'a branch is a type mod (vsTags with vsModBp) or a snare, not both');
+  }
 }
 
 /**
@@ -1543,6 +1629,20 @@ function checkAgeKeys(issues: Issues, c: Content): void {
   const kits = list.reduce((n, a) => n + (c.rosterShape[a]?.kits ?? 1), 0);
   issues.check(kits === AGE_ORDER.length, 'order.ages', `the ages hold every age kit of AGE_ORDER (${kits} of ${AGE_ORDER.length})`);
   issues.check(list[0] === AGE_ORDER[0], 'order.ages', 'the first age is the Stone Age');
+  // Album groups (item 15's crews): every collectable card of the age in exactly one group, and no other card.
+  for (const age of list) {
+    const groups = c.rosterShape[age]?.albumGroups;
+    if (!groups) continue;
+    const listed = groups.flatMap((g) => g.cards);
+    const own = [
+      ...Object.values(c.units).filter((u) => u.age === age && !u.hidden && !u.levy && !u.fort),
+      ...Object.values(c.turrets).filter((x) => x.age === age),
+      ...Object.values(c.powers).filter((x) => x.age === age),
+      ...Object.values(c.forts).filter((x) => x.age === age),
+    ].map((x) => x.id);
+    issues.check(new Set(listed).size === listed.length, `rosterShape.${age}.albumGroups`, 'a card is in one album group only');
+    issues.check([...listed].sort().join(',') === [...own].sort().join(','), `rosterShape.${age}.albumGroups`, 'the album groups hold exactly the age\'s cards');
+  }
   const want = [...list].sort().join(',');
   const records: [string, object][] = [
     ['ages', c.ages],
@@ -2008,6 +2108,16 @@ function checkCollections(issues: Issues, c: Content): void {
   const items = col.items;
   unique(issues, 'cosmetics.collections.items', items.map((x) => `${x.collection}.${x.id}`));
   const keys = new Set(items.map((x) => `${x.collection}.${x.id}`));
+  // item 15's free looks equip under the item keys' shapes (`scene.<id>`, `baseSkin.<id>`), so they never share one
+  const free = c.cosmetics.freeLooks;
+  for (const [slot, table] of [['scene', free?.scenes], ['baseSkin', free?.bases]] as const) {
+    for (const [age, looks] of Object.entries(table ?? {})) {
+      for (const l of looks ?? []) {
+        issues.check(!keys.has(`${slot}.${l.id}`), `cosmetics.freeLooks.${age}.${l.id}`, 'a free look shares no key with an item');
+        issues.check(c.order.ages.includes(age as AgeId), `cosmetics.freeLooks.${age}.${l.id}`, 'a free look belongs to an age of the content');
+      }
+    }
+  }
   const roadTrophies = new Set(c.trophyRoad.nodes.map((n) => n.trophies));
   for (const x of items) {
     const p = `cosmetics.collections.${x.collection}.${x.id}`;
@@ -2171,6 +2281,9 @@ const FAMILY_MECHANIC: Partial<Record<SignatureFamily, { has: string; ok: (u: Un
   rampage: { has: 'a rampage', ok: (u) => hasAbility(u, 'rampage') },
   // The marker's side of Spotting: its marks are the ones `economy.spotting` reads (checked in checkSignatures)
   spotting: { has: 'an on-hit mark', ok: (u) => anyAttack(u, (a) => (a.onHit ?? []).some((s) => s.kind === 'mark')) },
+  // Signatures drop 3 (A18.17.18)
+  fuse: { has: 'a fuse attack', ok: (u) => anyAttack(u, (a) => a.fuse !== undefined) },
+  dive: { has: 'a dive', ok: (u) => hasAbility(u, 'dive') },
 };
 
 /** The drop-1 and drop-2 mechanics and the family each one is shown as (a card never hides one of them, A18.17.1). */
@@ -2191,7 +2304,13 @@ const SIGNATURE_MECHANICS: readonly { family: SignatureFamily; ok: (u: UnitDef) 
   { family: 'tunnel', ok: (u) => hasAbility(u, 'tunnel') },
   { family: 'overrun', ok: (u) => hasAbility(u, 'overrun') },
   { family: 'rampage', ok: (u) => hasAbility(u, 'rampage') },
+  // Drop 3 (A18.17.18)
+  { family: 'fuse', ok: (u) => anyAttack(u, (a) => a.fuse !== undefined) },
+  { family: 'dive', ok: (u) => hasAbility(u, 'dive') },
 ];
+
+/** The cycles a primed signature's glint reads (A18.17.18 "Primed": the next-use tick of its dive, EMP or Time Stop). */
+const PRIMED_KINDS: readonly AbilityDef['kind'][] = ['dive', 'emp', 'timeStop'];
 
 /** Each formation role and what a member needs (A18.17.5). */
 const ROLE_MECHANIC: Record<FormationRole, { has: string; ok: (u: UnitDef) => boolean }> = {
@@ -2212,7 +2331,8 @@ const ROLE_MECHANIC: Record<FormationRole, { has: string; ok: (u: UnitDef) => bo
  */
 function checkSignatures(issues: Issues, c: Content): void {
   const caps = c.economy.statCaps;
-  const families = new Map<string, string>();
+  const families = new Map<string, { id: string; variant: string | undefined }>();
+  const variants = new Map<string, Set<string | undefined>>();
   for (const u of Object.values(c.units)) {
     const p = `units.${u.id}`;
     u.attacks.forEach((a, i) => {
@@ -2226,6 +2346,16 @@ function checkSignatures(issues: Issues, c: Content): void {
       }
       for (const st of a.onHit ?? []) {
         if (st.kind === 'burn') issues.check(st.magnitudeBp > 0 && st.durationMs >= 1000, q, 'a burn deals a share of the hit each second for at least one second (A18.17.17)');
+      }
+      // Drop 3 (A18.17.18): Fuse and the volley row
+      if (a.fuse) {
+        const f = a.fuse;
+        issues.check(a.projectile === undefined, q, 'a fuse rides a swing: a melee attack sticks the charge (A18.17.18)');
+        issues.check(f.delayMs >= TICK_MS && f.nowBp <= BP, q, 'a charge blows at least a tick later, and the hit at once is at most the whole hit (A18.17.18)');
+      }
+      if (a.volleyStepLu !== undefined) {
+        issues.check((a.volley ?? 0) >= 2, q, 'a volley row needs a volley of two or more shells (A18.17.18)');
+        issues.check(a.scatter === undefined, q, 'a volley row lands in a row, never scattered: no scatter beside volleyStepLu (A18.17.18)');
       }
     });
     for (const ab of u.abilities) {
@@ -2258,6 +2388,25 @@ function checkSignatures(issues: Issues, c: Content): void {
         issues.check(anyAttack(u, (a) => a.cleave !== undefined), p, 'Rampage adds cleave targets: the troop needs a cleave (A18.17.17)');
         issues.check(ab.perKillBp * ab.maxStacks <= caps.damageBp, p, 'Rampage stays inside the damage cap (A18.17.17)');
       }
+      // Drop 3 (A18.17.18): the EMP switch, hardlight Cover, heal tags, the pulse status and Dive
+      if (ab.kind === 'cover' && ab.hardlight) issues.check(ab.stops.includes('laser'), p, 'hardlight Cover stops lasers (A18.17.3)');
+      if (ab.kind === 'emp' && ab.hardlightOffMs !== undefined) issues.check(ab.hardlightOffMs >= TICK_MS, p, 'the EMP switch keeps hardlight off at least a tick (A18.17.18)');
+      if (ab.kind === 'heal' && ab.tags) issues.check(new Set(ab.tags).size === ab.tags.length, p, 'heal tags name each tag once (A18.17.18)');
+      if (ab.kind === 'timeStop') {
+        const statuses = ab.statuses;
+        if (statuses) {
+          issues.check(ab.freezeMs === 0 && ab.legendaryFreezeMs === 0, p, 'a pulse with statuses stuns nobody: freezeMs and legendaryFreezeMs 0 (A18.17.18)');
+          issues.check(statuses.every((x) => x.magnitudeBp > 0 && x.durationMs >= TICK_MS), p, 'pulse statuses are timed and do something (A18.17.18)');
+        } else {
+          issues.check(ab.freezeMs > 0 && ab.legendaryFreezeMs > 0, p, 'a time stop without statuses stuns (freezeMs and legendaryFreezeMs above 0)');
+        }
+      }
+      if (ab.kind === 'dive') {
+        issues.check(u.tags.includes('air'), p, 'a diver flies: it dives from the air (A18.17.18)');
+        issues.check(ab.telegraphMs >= TICK_MS && ab.everyMs > ab.telegraphMs, p, 'a dive telegraphs at least a tick and lands before the next may lock (A18.17.18)');
+        issues.check(ab.minTargets <= ab.maxTargets, p, 'a dive can hit as many troops as it needs to start (A18.17.18)');
+        issues.check(ab.escortLu === undefined || hasAbility(u, 'bomber'), p, 'only a bomber escorts its front: escortLu needs the bomber ability (A18.17.18)');
+      }
       if (ab.kind === 'testudo') {
         issues.check(u.squad !== undefined, p, 'the testudo needs a squad: one alone cannot close (A18.17.6)');
         issues.check(ab.linkLu < ab.openLu, p, 'the testudo links closer than it opens (linkLu < openLu, A18.17.6)');
@@ -2289,11 +2438,20 @@ function checkSignatures(issues: Issues, c: Content): void {
       const cu = c.units[x];
       issues.check(cu !== undefined && cu.age === u.age && cu.hidden !== true && x !== u.id, `${p}.signature`, `counter "${x}" is not another collectable card of its age (A18.17.7)`);
     }
+    if (s.primed) issues.check(u.abilities.some((a) => PRIMED_KINDS.includes(a.kind)), `${p}.signature`, 'a primed signature has a cycle to read: a dive, an EMP or a time stop (A18.17.18)');
+    // A family repeats in an age only when every card of it carries its own variant (A18.17.1 as amended by drop 3);
+    // Flying keeps its old exception
     if (s.family !== 'flying') {
       const k = `${u.age}.${s.family}`;
       const first = families.get(k);
-      issues.check(first === undefined, `${p}.signature`, `shares the ${s.family} family with "${first}" in its age (A18.17.1)`);
-      if (first === undefined) families.set(k, u.id);
+      if (first === undefined) families.set(k, { id: u.id, variant: s.variant });
+      else {
+        const vs = variants.get(k) ?? new Set<string | undefined>([first.variant]);
+        variants.set(k, vs);
+        const ok = first.variant !== undefined && s.variant !== undefined && !vs.has(s.variant);
+        issues.check(ok, `${p}.signature`, `shares the ${s.family} family with "${first.id}" in its age (A18.17.1: only with a distinct variant on each)`);
+        vs.add(s.variant);
+      }
     }
   }
   const burn = c.economy.burn;

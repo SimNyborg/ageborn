@@ -6,6 +6,7 @@
  */
 import './profile.css';
 import { formatNameKey, titleNameKey, titleUnlockKey } from '@/content/keys';
+import { CONQUEST_FOLD_LIVE, conquerorTrack } from '@/content/conquestFold';
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import { avatar as avatarTables } from '@/content/raw/avatar';
@@ -17,7 +18,7 @@ import { BannerArt, FRAME_COLORS, TitleRibbon, titleTier } from '../../component
 import { Button, IconButton } from '../../components/Button';
 import { CardTile } from '../../components/CardTile';
 import { AiBadge, Pill } from '../../components/Chips';
-import { formatClock, formatInt, tierNumeral, withoutAiPrefix } from '../../components/format';
+import { formatClock, formatInt, tierLabel, tierWord, withoutAiPrefix } from '../../components/format';
 import { CardsIcon, CastleIcon, CheckIcon, CrownIcon, PencilIcon, ReplayIcon, RobotIcon, StarIcon, SwordsIcon, TrophyIcon } from '../../components/icons';
 import { KeyStats, More, type KeyStat } from '../../components/KeyStats';
 import { Empty, Panel, ScreenFrame } from '../../components/Layout';
@@ -139,6 +140,8 @@ export function ProfileScreen(_p: { route: RouteOf<'profile'> }) {
   const ring = wornFrame(s, content);
   const maxTier = Math.max(1, ...v.byTier.map((r) => r.wins + r.losses));
   const milestones = collectionMilestones(s, content);
+  // design-8: with Conquest folded into the War Path, the stat counts the nine Conqueror levels.
+  const conqueror = CONQUEST_FOLD_LIVE ? conquerorTrack(s, content) : null;
   // Queue item 9: the service rank, only while the ranks switch is on
   const rank = ranksOn(content) ? rankProgress(s, content).rank : null;
   const keyItems: KeyStat[] = [
@@ -230,7 +233,7 @@ export function ProfileScreen(_p: { route: RouteOf<'profile'> }) {
                 testid="stat-peak"
                 icon={<RobotIcon size={20} />}
                 label={t('ui.profile.highestTier')}
-                value={v.highestTierBeaten === null ? t('ui.profile.none') : tierNumeral(v.highestTierBeaten)}
+                value={v.highestTierBeaten === null ? t('ui.profile.none') : tierWord(v.highestTierBeaten, t)}
               />
               <Stat testid="stat-winrate" label={t('ui.profile.winRate')} value={t('ui.profile.percent', { n: winRate })} />
               <Stat icon={<StarIcon size={20} />} label={t('ui.profile.codex')} value={formatInt(v.codexLevel, locale)} />
@@ -240,11 +243,20 @@ export function ProfileScreen(_p: { route: RouteOf<'profile'> }) {
                 label={t('ui.profile.legendaries')}
                 value={t('ui.common.progress', { n: v.legendaries, max: v.legendariesTotal })}
               />
-              <Stat
-                icon={<CastleIcon size={20} />}
-                label={t('ui.profile.conquestStars')}
-                value={t('ui.common.progress', { n: v.conquestStars, max: v.conquestMax })}
-              />
+              {conqueror ? (
+                <Stat
+                  testid="stat-conqueror"
+                  icon={<CastleIcon size={20} />}
+                  label={t('campaign.profile.conquerorStars')}
+                  value={t('ui.common.progress', { n: conqueror.stars, max: conqueror.max })}
+                />
+              ) : (
+                <Stat
+                  icon={<CastleIcon size={20} />}
+                  label={t('ui.profile.conquestStars')}
+                  value={t('ui.common.progress', { n: v.conquestStars, max: v.conquestMax })}
+                />
+              )}
               <Stat label={t('ui.profile.fastestWin')} value={v.fastestWinMs === null ? '-' : formatClock(v.fastestWinMs)} />
               <Stat label={t('ui.profile.futureReached')} value={formatInt(v.futureReached, locale)} />
             </div>
@@ -262,14 +274,14 @@ export function ProfileScreen(_p: { route: RouteOf<'profile'> }) {
               {v.byTier.map((r) => (
                 <div key={r.tier} class="prof-tier">
                   <span class="prof-tier__name">
-                    <AiBadge size="sm" /> {r.tier <= 0 ? t('ui.vs.tierRookie') : t('ui.vs.tier', { tier: tierNumeral(r.tier) })}
+                    <AiBadge size="sm" /> {tierLabel(r.tier, t)}
                   </span>
                   <ProgressBar
                     value={r.wins}
                     max={Math.max(1, r.wins + r.losses)}
                     tone="green"
                     thin
-                    label={t('ui.vs.tier', { tier: tierNumeral(r.tier) })}
+                    label={tierLabel(r.tier, t)}
                   />
                   <span class="prof-tier__wl ui-num" style={{ opacity: 0.6 + (0.4 * (r.wins + r.losses)) / maxTier }}>
                     {t('ui.profile.wl', { w: r.wins, l: r.losses })}

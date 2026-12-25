@@ -182,6 +182,16 @@ def _jacket_detail(rig):
         rig.part(f"shin_{s_}", g, PUTTEE_DK if s_ == "r" else "#5F5A4A", outline=0, highlight=False)
 
 
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Industrial vocabulary): the long-
+    service medal pinned at the near breast by the shoulder, where his arms and his tool never cover it; the goggles
+    on the gunner's steel helmet; the ace's scarf knotted at the near side of the collar, so its ends stream back
+    over his shoulder; the mate behind him wears none."""
+    rig.mark_spot_at("token", "arm_r", 0.0, 33.0, 7.5, 4, "medal", team=True)
+    rig.mark_spot("crest", "hat", (2.0, -2.0, 65.0), 14.0, 7, "goggles")
+    rig.mark_spot_at("motion", "arm_r", -3.0, 38.0, 18.0, 10, "scarf", team=True, turn=-50, surface=False)
+
+
 def _damage_spots(rig):
     """Damage spots (queue item 40 section 3.3, soldier: a crew; never on the face or skin), measured in the posed
     frames: the gunner's jacket front (r 7.5; the mate stands against his back), his helmet, the mate's back (his arms
@@ -269,6 +279,7 @@ def build(rig):
     H.pin_head(rig, (2.88, 48.37))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 # -- poses ---------------------------------------------------------------------------------
