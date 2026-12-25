@@ -5,6 +5,12 @@ and C3b not out yet). Brief: `docs/signatures/PLAN-3.md` 6.5, DESIGN A18.17.18 "
 
 ## Status (newest first)
 
+- 2026-12-25 ~20:45 UTC, merged `main-ipy06f` bd123bd (SIM-B3's real-dive follow-ups, GATES-3's chip names and
+  `drop3Fixture`, CONTENT-3's buildTables order fix). Only `docs/decisions.md` conflicted (both sides kept). No AI
+  code changed; src/ai, the goldens, the content signature test and tools/test pass (76 files, 985 tests), the 7
+  identity rows and the real-sim tests still hold. GATES-3's `drop3Fixture` is a plumbing fixture with starting
+  values, so the Board Bandit's read stays on my fixture until C3b's real row. C3b is not merged yet. Full vitest: 541 files passed (1 skipped), 10,910
+  tests passed (3 skipped); `npm run build` OK.
 - 2026-12-25 ~18:50 UTC, **the real-sim phase on Modern**: merged `main-ipy06f` with K3a, K3b and C3a (db0a46e1 and
   the pose re-file). The rules run on the real sim and C3a's Modern content; see "On the real sim (C3a)" below. New:
   `signatures3.real.test.ts` (3 tests) and `sig3OffContent` / `stripSig3` in `sig3Helpers.ts`. The Future's rules
