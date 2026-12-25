@@ -5,9 +5,9 @@
 import { describe, expect, it } from 'vitest';
 import { contentFor } from '../../src/content/drops';
 import { emptyDrop3Counts } from '../signatures/drop3Events';
-import { drop3Breakers } from '../signatures/drop3Breakers';
+import { BREAKER3_FLOOR_BP, drop3Breakers } from '../signatures/drop3Breakers';
 import { airHittingCommons, drop3AgeGroups, drop3G4, G4_HARD_R, G4_WATCH, g4Fails3, smokeEventTable, wp3Pass } from '../signatures/drop3Rows';
-import { drop3Batches, drop3ShardTable, shardMarkdown } from '../signatures/drop3Shards';
+import { campsWithChangedLevy, drop3Batches, drop3ShardTable, shardMarkdown } from '../signatures/drop3Shards';
 import { drop3Fixture } from './drop3Fixture';
 
 const fx = drop3Fixture();
@@ -44,11 +44,20 @@ describe('G4 on drop 3', () => {
 });
 
 describe("G6's Dive and EMP breakers on the fixture", () => {
-  const rows = drop3Breakers(fx);
-  it('give both dive shapes and the EMP switch a row, and fail them while their kind fires 0 times', () => {
+  const rows = drop3Breakers(fx, 2);
+  it('give both dive shapes and the EMP switch a row; a dive that never locks is invalid, a kind that never fires fails', () => {
     expect(rows.map((r) => r.breaker).sort()).toEqual(['dive.bomb', 'dive.strafe', 'emp']);
     expect(rows.find((r) => r.breaker === 'emp')?.wall).toBe('barrier_trooper');
-    for (const r of rows) if (r.fired === 0) expect(r.pass).toBe(false);
+    for (const r of rows) {
+      expect(r.pass).toBe(r.status === 'pass');
+      if (r.breaker !== 'emp' && r.locks === 0) expect(r.status).toBe('invalid');
+      else if (r.fired === 0) expect(r.status).toBe('fail');
+      if (r.breaker === 'emp') expect(r.locks).toBe(0);
+    }
+  });
+  it('gates only a formation worth at least +2 points without the breaker (the lead\'s ruling, PLAN-3 14.1)', () => {
+    for (const r of rows) if (r.status === 'pass') expect(r.value).toBeGreaterThanOrEqual(BREAKER3_FLOOR_BP);
+    for (const r of rows) if (r.status === 'report') expect(r.value).toBeLessThan(BREAKER3_FLOOR_BP);
   });
 });
 
@@ -61,6 +70,18 @@ describe('the smoke event table', () => {
     expect(t.rows.find((r) => r.kind === 'charges: tankette')?.total).toBe(2);
     expect(t.silent).toContain('fuse: blasts');
     expect(t.silent).not.toContain('fuse: charges stuck');
+  });
+});
+
+describe("a changed levy's camp (the lead's ruling, PLAN-3 14.1: the Conscript's camp beside the Trench Raider)", () => {
+  it('gets a G1 row when its levy changes, and none while it does not', () => {
+    expect(campsWithChangedLevy(fx, ref, ['modern'])).toEqual([]);
+    const conscript = fx.units.conscript;
+    expect(conscript?.levy).toBe(true);
+    const dmg = { ...fx, units: { ...fx.units, conscript: { ...conscript!, attacks: conscript!.attacks.map((a, i) => (i === 0 ? { ...a, damage: a.damage - 1 } : a)) } } };
+    expect(campsWithChangedLevy(dmg, ref, ['modern'])).toEqual(['forward_base']);
+    expect(campsWithChangedLevy(dmg, ref, ['future'])).toEqual([]);
+    expect(drop3Batches(dmg, ref).map((x) => x.name)).toContain('g1.modern.forward_base');
   });
 });
 

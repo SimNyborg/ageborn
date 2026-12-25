@@ -4815,9 +4815,15 @@ PLAN-3 section 6.1 items 1-3; DESIGN B15.5 lists the contracts. Choices where th
   (1.2-2.5 s) and drags a cast 10-20 ticks (0.5-1.0 s), on its own seed stream.
 - **G4 over the merged Future:** until item 15's overlay exists the merged age is the Future and Cosmic together; a
   pair across them is a same-age pair. A Modern pair of two cards drop 3 leaves unchanged is reported, not failed.
-- **G6's breaker rows** play a held Cover wall (three walls, three straight shooters, side 1 at the flag) against
-  equal gold of straight shooters, value = links on minus `links.off.shieldWall` on the same seeds, then again with
-  one breaker added to the attackers. Pass: the value with the breaker is ≤ 0, or ≥ 5 points below.
+- **G6's breaker rows** (rewritten after the lead's ruling, PLAN-3 14.1 REVIEW-D3S 1) play G6's forced row as whole
+  matches: the wall's Cover card trained in threes as a held ball (`flagBall`; on plain Hold every match was a draw)
+  against the straight Ranged Common trained in threes on Charge, both seats the Balanced player, both seat orders,
+  links on minus `links.off.shieldWall`; the breaker row trains one breaker before each three shooters. A Dive row is
+  gated only where the formation reads ≥ +2 without it (reported below), is invalid without a lock, and shows its
+  lock count. Pass: the value with the breaker ≤ 0, or ≥ 5 points below. A base margin is reported beside the win
+  share, which nearly saturates for the held ball.
+- **A camp whose levy changed gets its own G1 row** (`g1.<group>.<camp>`, the lead's ruling on the Conscript): levies
+  are derived at compile time, so the camp is found by comparing its levy with the reference's.
 - **The shard table** puts the fixed families first (G7's drop rows, the duels and `sigrows` on 1; Modern's G1 on 2;
   the Future's G1 split by load on 3 and 4; G5's drop rows, G6, G2 and the kinds on 5) and then the movable batches
   (live rows, G5's live rules, SK rows), heaviest first, on the lightest of shards 2-5; the bench last on 5. The

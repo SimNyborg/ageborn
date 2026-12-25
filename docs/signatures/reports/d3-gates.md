@@ -8,6 +8,31 @@ is listed below with what it waits for. Branch `d3-gates`, merged up to `main-ip
 Brief: PLAN-3 section 6.10, only the parts that run now behind the switch (PLAN-3 section 4). Everything plays a
 drop-3-shaped fixture (`tools/test/drop3Fixture.ts`); none of it changes `src/`.
 
+## The lead's rulings round 1 (PLAN-3 14.1): acted on
+
+- **G6 on a near-zero formation (REVIEW-D3S 1):** the breaker rows now play the forced scenario the ruling names, as
+  whole matches: one seat trains the wall's Cover card in threes as a held ball, the other trains the age's straight
+  Ranged Common in threes on Charge, both over the Balanced reference player, each seed in both seat orders, links on
+  and off (`links.off.shieldWall`); the breaker row trains one breaker before each three shooters. A Dive row is gated
+  only where the formation reads at least +2 points without the dive, and reported below that; a Dive row with no
+  lock (`dive` telegraph) is `invalid` (the scenario is wrong); the lock count stands beside each Dive row. Two
+  findings from building it: on plain Hold every match ran to the bell as a draw (value exactly 0), so the wall seat
+  is a held ball (`flagBall`: it holds at the flag and pushes at the pop cap or in Siege); and that held ball wins
+  about 15 of 16 matches on the fixture, so the win share nearly saturates. The rows therefore also report a base
+  margin (0.5 plus half the wall seat's base HP lead at the end), which does not saturate; G6 judges the win share.
+  On the fixture (20 seeds, 80 matches a value): the Sandbag wall reads +1.25 points on the win share (+1.05 on the
+  margin), under the floor, so its Dive row would report; the Barrier Trooper reads 0.0 (margin +0.27); every Dive
+  row is invalid today (no diver locks without K3a) and the EMP row fails (0 switches without K3b). If the real
+  content keeps the Sandbag wall under +2 in this scenario, that is CONTENT-3's cover lever, as the ruling says.
+- **The Conscript's camp (CONTENT-3 1):** a camp whose levy changed against the reference (the levy is derived from
+  the Infantry Common at compile time) gets its own G1 row, `g1.<group>.<camp>`, beside the changed card's; the shard
+  table lists it (`campsWithChangedLevy`). Tested on a fixture copy with the Conscript's damage lowered by 1: the
+  Forward Base gets `g1.modern.forward_base`, and no camp gets a row while its levy is unchanged.
+- **The variant chip key (CONTENT-3 3):** my integrity check already exempts Flying's variants (they read
+  `kw.flying.name`). When CONTENT-3's helper `kwChipKeys(signature)` lands in `src/content/raw/signatures/keys.ts`,
+  the check should call it instead of deriving the key itself; I will switch on the next push after it merges.
+- **The copy check on both drops' previews (REVIEW-D3S 3):** waits for C3a (in the table below).
+
 ## FIX round 2 (REVIEW-D3S, checked at 1ad1f6f): answered
 
 Round 2 read the push before round 1's fixes (fcac8b7), so items 1-3 were already done there; what round 2 added:
@@ -119,8 +144,9 @@ row (3 s decisions) and a human-latency row (1.2-2.5 s decisions, 0.5-1.0 s drag
 - **G4** as a hard gate (0.92) over Modern and the merged Future (the Future and Cosmic as one group until the merge),
   fighters only, with item 51's watch list by card id; a Modern pair of two unchanged cards reports only.
 - **G1 reported:** the unchanged Commons that hit air in drop 3's ages.
-- **G6:** Dive (both shapes) and the EMP switch on a held Cover wall: the value with the breaker must be ≤ 0 or 5
-  points lower; a breaker that fires 0 times fails.
+- **G6:** Dive (both shapes) and the EMP switch on G6's forced row with the wall held as a ball (the lead's ruling,
+  above): the value with the breaker must be ≤ 0 or 5 points lower where the formation reads at least +2; a breaker
+  that fires 0 times fails, and a diver that never locks makes the row invalid.
 - **WP:** the Modern and Future regions at Normal tier, every level within 10 points of the reference.
 - **The smoke table's event rows** per kind and per match, with the silent kinds listed (lesson 14).
 
@@ -160,8 +186,8 @@ These are tool checks, not numbers to tune (PLAN-3: smoke rows before X3 find br
   and the Walker and Crab Mech (0.982), as item 51 predicted. All 17 watch-list pairs are found. This is the starting
   point before C3a's numbers and X3's matrix.
 - **G1 reported on the fixture:** the Rifleman, the SMG Squad and the Lens Ranger.
-- **G6 breakers:** the held wall's value is about 0 (0.6 points in Modern) with or without a breaker; the breakers
-  fire 0 times today, so the three rows fail.
+- **G6 breakers (forced row, 20 seeds):** the Sandbag wall +1.25 points, the Barrier Trooper 0.0; the Dive rows are
+  invalid and the EMP row fails until K3a and K3b (see the rulings section).
 - **G5 smoke (2 matches a proxy, `w2.modern`):** every proxy plays a full match; the air share is 33-55% for
   `mono_dive` and `mono_air`; the Tankette charged 17 times over the 20 matches. Too few matches to read a rate.
 - **Shard table on the fixture:** 104 batches, about 274,000 matches at release size (the fixture changes 15 Future
@@ -169,7 +195,7 @@ These are tool checks, not numbers to tune (PLAN-3: smoke rows before X3 find br
   units each; shard 1 (G7's fixed rows) 128k. The per-format costs are a first guess, to tune on the first cloud
   round.
 - **Tests:** `tools/test/signatures3*.test.ts` (6 files, 48 tests) and `tests/integrity` pass; typecheck and eslint
-  on my paths clean. Before the last push: the whole suite (501 files, 10,420 passed, 3 skipped, after merging main-ipy06f 0626674) and `npm run build` pass.
+  on my paths clean. Before the last push: the whole suite (501 files, 10,422 passed, 3 skipped, after merging main-ipy06f ab0539ad) and `npm run build` pass.
 
 ## What waits, and for what
 
@@ -179,8 +205,10 @@ These are tool checks, not numbers to tune (PLAN-3: smoke rows before X3 find br
 | The Fuse, Dive, EMP switch, pulse and splash-stagger rows firing | K3a and K3b (SIM-A3, SIM-B3); until then they fail by lesson 19, as they should |
 | `--merge15` in every tool | item 15's `merge15` overlay (none exists yet); the merged Future is read as the Future plus Cosmic meanwhile |
 | The hooks (jobs.ts "AI off", variants, proxies registry, `runLane`'s event hook, sim-cli, the skill board, `run.sh`/`lists.ts`) | F2 closing (`docs/requests/sig3-gates-hooks.md`) |
-| The `sig3*` book facts in "AI off" | AI-3 naming them (`drop3OffBook` clears any `sig3*` field it finds) |
+| Agreeing the AI-off fact names | AI-3's report (`drop3OffBook` clears any `sig3*` field and the named facts; the twin test does not rest on names) |
 | X3, T3 and the release runs (go files, the README's shard table on the measured commit) | the lead's batch lists after C3a/C3b and the orchestrator's go |
+| The copy check on drops 1 and 2's previews with the reworded rules | C3a (PLAN-3 14.1 REVIEW-D3S 3) |
+| The chip-key check calling `kwChipKeys` | CONTENT-3's helper in `raw/signatures/keys.ts` |
 | Power rows (`fuse_dud`'s power on the planter, `pulse_window`'s power inside and outside, `dive_aa`'s air-hitting power) | K3a and the lane kit's powers |
 
 ## Questions for the lead
@@ -192,11 +220,11 @@ These are tool checks, not numbers to tune (PLAN-3: smoke rows before X3 find br
 3. **`runLane`'s event hook:** after F2, may the two scenario runners share one loop (an `onEvents` hook on `runLane`),
    or should `runLane3` stay separate until drop 3 ships?
 
-4. **G6's rule on a near-zero formation:** the held sandbag wall is worth about 55 bp (0.55 points) with and without
-   `dive.bomb`, which fired 10 times on real content. "The value with the breaker ≤ 0, or ≥ 5 points lower" cannot be
-   met by cutting a wall worth less than 5 points except by driving it to 0. Should the rule read relative to the
-   wall's value (for example ≤ 0 or at most half), should a wall worth under 5 points report only, or should the
-   breaker rows use a set-up where the formation is worth more (a larger ball, a stronger link)?
+4. **G6's rule on a near-zero formation:** ruled (PLAN-3 14.1), acted on above. A new one from building it: the held
+   ball wins about 15 of 16 forced-row matches on the fixture, so its win share saturates and a formation's value can
+   hardly show on it. The rows report a base margin beside it. Should G6 judge the margin where the win share
+   saturates (for example above 90%), or should the pressure seat be stronger (a tier bot that also trains the
+   shooters)?
 
 ## Requests written
 

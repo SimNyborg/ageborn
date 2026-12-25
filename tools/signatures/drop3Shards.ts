@@ -9,7 +9,8 @@
  * `sk3.<row>.<format>` (the SK rows) and `g5.<proxy-format>` in G5's three formats. The cards come from the content
  * (`changedCards` against the reference), so the table is built on the fixture today and on C3a's content later.
  */
-import type { AgeId, CompiledContent } from '../../src/contracts';
+import type { AgeId, CardId, CompiledContent, UnitDef } from '../../src/contracts';
+import { stripPresentation } from '../../src/content/util';
 import { baselinePlan } from '../lib/plans';
 import { baselineProbes, changedCards } from './cards';
 import { DROP3_G5_FORMATS } from './drop3Proxies';
@@ -31,6 +32,23 @@ export interface Batch3 {
 }
 
 const b = (name: string, matches: number, format: string, group?: 'modern' | 'future'): Batch3 => ({ name, matches, load: matches * (FORMAT_COST[format] ?? 2), ...(group ? { group } : {}) });
+const rulesOf = (u: UnitDef | undefined): string => (u ? JSON.stringify(stripPresentation(u)) : '');
+
+/**
+ * The camps of drop 3's ages whose levy changed (the lead's ruling, PLAN-3 14.1 CONTENT-3 1): a levy is derived from
+ * its age's Infantry Common at compile time, so a changed Trench Raider changes the Conscript, and the Conscript's camp
+ * gets a G1 row beside the Trench Raider's. Camps are forts (`content.forts`), so `changedCards` never lists them.
+ */
+export function campsWithChangedLevy(content: CompiledContent, reference: CompiledContent, ages: readonly AgeId[]): CardId[] {
+  const out: CardId[] = [];
+  for (const f of Object.values(content.forts)) {
+    const spawn = f.camp?.spawn;
+    if (spawn === undefined || !ages.includes(f.age)) continue;
+    if (rulesOf(content.units[spawn]) !== rulesOf(reference.units[spawn])) out.push(f.id);
+  }
+  return out.sort();
+}
+
 const groupOf = (content: CompiledContent, card: string): 'modern' | 'future' => (content.units[card]?.age === 'modern' ? 'modern' : 'future');
 
 /** Drop 3's release-size batches on `content` (measured against `reference`). */
@@ -44,6 +62,8 @@ export function drop3Batches(content: CompiledContent, reference: CompiledConten
     const fmt = `w1.${g.name}`;
     const inPlan = new Set(g.ages.flatMap((a) => (plan[a]?.units ?? []).filter((c) => c !== null)));
     for (const c of changed.filter((x) => g.ages.includes(x.age) && !inPlan.has(x.card))) out.push(b(`g1.${g.name}.${c.card}`, 4000, fmt, g.name));
+    const listed = new Set(changed.map((c) => c.card));
+    for (const camp of campsWithChangedLevy(content, reference, g.ages).filter((c) => !listed.has(c))) out.push(b(`g1.${g.name}.${camp}`, 4000, fmt, g.name));
   }
   for (const p of baselineProbes(content, plan, changed, ages)) if (p.probe) out.push(b(`g1p.${p.probe}`, 4000, `w1.${groupOf(content, p.probe)}`, groupOf(content, p.probe)));
   for (const c of airHittingCommons(content, reference)) out.push(b(`g1r.${c}`, 2000, `w1.${groupOf(content, c)}`, groupOf(content, c)));
