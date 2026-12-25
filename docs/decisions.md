@@ -5094,3 +5094,71 @@ PLAN-3 section 6.2, K3a; DESIGN A18.17.18. Choices where the design left one (th
   highest-tier figure). `tierNumeral` stays for code that wants the raw numeral. "Rookie" also names the Rookie AI
   disclosure (`app.disclosure.rookie`, "Rookie AI: makes extra mistakes while you learn"): both describe the
   same easiest opponents, so the one word for both is deliberate. VS (`VsScreen.tsx:302`) is P5's call site.
+## Item 12 prototype: Miracle skips the owner's loss XP (UPGRADES-12; behind `upgradePaths`; 2026-12-24)
+
+- **Miracle is the one place research touches XP** (the item 12 doc's rule 3.0.6 keeps research away from XP). A troop
+  that Miracle stands up again has not died: `deaths.ts` returns before the death's payouts, so the killer gets no
+  bounty and no XP, and the owner gets no loss XP (`ownLossXpBp`) either. The owner loses nothing to make up for, and
+  paying loss XP for a troop still on the lane would let a Support line farm XP. Once per age per side keeps it small.
+- **Master Gunners covers a power's shields and heals** as well as its damage (the FIX round's N4): Aegis, Field
+  Hospital and Nanite Surge scale their buff pools by the same +12%.
+
+## Item 12 prototype, phase 4: no number tuned (UPGRADES-12, 2026-12-25)
+
+The measured upgrade share is 19-20% against a target of about 25%. Cheaper turret ranks, a dearer rank III, a higher
+bot rank score and a default rank bias all left it at 19.6-19.7% in 800 Standard mirrors, because the tier V bot ranks
+turrets only while it defends. Changing numbers that do not move the target would only add noise, so the prototype's
+numbers stay as designed and the gap is reported as an AI question (rank in calm moments) for the owner's next call.
+
+## Item 12 prototype, phase 4 review: rank III one age later (UPGRADES-12, 2026-12-25)
+
+- **Rank III opens one age later in Standard and Full War** on the `upgradePaths` overlay (`councilThree.unlockAt`:
+  5-age windows at position 4, 7-age windows at position 5; turret rank III follows the same table). In 800 tier V
+  mirrors per format it brought the Standard median from 11:01 to 10:48 and the Full median from 15:05 to 14:56 (both
+  now within ±30 s of today), and the Final Bell from 9.2% to 8.6% and from 5.8% to 4.5%. The share, the buys, first
+  mover, `no_upgrades` and the turtle rows did not get worse. It was the next lever the addendum named for gate 3, and
+  every gate 3 number moved the right way, so it stays. Short War is unchanged: its rank III is already in its last age.
+- **Gate 5 is not tuned in phase 4.** Six new pairs fall under 25% for one side (Guildhall never; Last Stand Drill
+  1-5%), but the bots pick by hint and counter scoring, not by the size of an effect. That is an AI question for
+  the owner's next call, reported in the addendum's A.7.
+
+## Item 12 prototype, phase 4 second session: the gate 2 options are AI numbers in the overlay (UPGRADES-12, 2026-12-25)
+
+- **Where the options live:** in an optional `turretPaths.bot` block of the overlay (`TurretPathBotOptions`), read only
+  by the AI. A content field keeps the AI pure and deterministic (no module flag), reaches every worker thread through
+  the same overlay, and gives each option its own content hash, so a replay recorded with one never plays with
+  another. The default overlay carries neither option and keeps its hash (`ede96c0d`); live content has no
+  `turretPaths`, so live play cannot see them.
+- **(a) does not wait for the saving goal:** the first build scored a calm rank on the gold left after the bot's goal
+  and never ranked, because the bots nearly always save for something. It now asks only for spare gold over the
+  rank's price (f_spare), like Modernise.
+- **(b) is 55% of the tier's gap:** the value nearest the owner's "about 1 coin in 4" in a 300-mirror sweep
+  (70% / 60% / 55% / 40%: 23.3% / 24.7% / 25.9% / 27.8%).
+- **No gate 5 lever is kept:** none moved a failing pair (the bots choose by hint, not by price or effect), and each
+  was measured as a patch file only.
+
+## Item 12 prototype, phase 4 third session: gate 5's pair rule (UPGRADES-12, 2026-12-25)
+
+- **The fix is in the research choice, not in numbers.** The bots chose a pair's side by hint, style and their own
+  army; both sides cost the same and no effect size is read, so no lever could move a pair. `pairDraw`
+  (`src/ai/paths.ts`) draws between a pair's two sides once the choice lands on one: 65% for the chosen side when
+  only it matches the moment, else 60%. Every side then gets at least 35% of the draws, and the bot still leans to the
+  answer. Gate 5 passes at tier V (every judged side 32% or more on the overlay).
+- **Overlay only, tiers V+ only.** Without `turretPaths` the draw is skipped, so live bots keep their RNG stream.
+  Drawing for tiers II-IV made tier IV lose A18.12's "a few soldiers, then evolve" row (19% / 15% against 8.5% / 10%);
+  those tiers take the side the moment asks for, as before. Gate 5 is a tier V gate.
+- **65%, not 70%:** at 70% Guildhall sat on the gate (25-26%); 65% leaves a margin.
+- **Guildhall through the research choice:** the other side's filter is the choice's own without the income rule,
+  so an income pick is reached only as a pair's other side; the Treasury still buys the income line as before.
+- **The constants live in the AI** (`PAIR_LEAN_BP`, `PAIR_MATCH_LEAN_BP`), like the other research scoring constants,
+  and not in content: the overlay's content hash is unchanged (`ede96c0d`).
+
+## Item 12 prototype, phase 4 fourth session: the overlay ships with no gate 2 option (UPGRADES-12, 2026-12-25)
+
+- **Owner decision (via the orchestrator):** the option that makes the bots research about twice as often (the
+  report's (b), `researchGapBp`) is dropped because it slows every battle against the AI, and the overlay is kept
+  without it; the calm ranking option ((a), `calmRankBp`) is not used either. `withUpgradePaths(content)` without a
+  `bot` argument is the overlay; `turretPaths.bot` and `--upgrades-bot` remain measurement knobs for the tools. The
+  upgrade share stays at about 1 coin in 5, and the owner's feel check at switch-on decides whether that is enough.
+- **The paths preview stays off with item 15's merge** (`?merge=1`, `--merge15`), as the Mint does: the overlay's
+  age tables describe today's ten ages. The tools refuse `--upgrades 1 --merge15` rather than run without the paths.

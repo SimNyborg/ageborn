@@ -237,6 +237,10 @@ export type ProxyId =
   | 'mint_rush'
   | 'mint_turtle'
   | 'mint_steady_turtle'
+  // Queue item 12 prototype (addendum A.7; rows meant for `--upgrades 1`)
+  | 'no_upgrades'
+  | 'turret_rank_turtle'
+  | 'keep_turtle'
   // Item 58's skill board (design item58-strategic-depth 3.1): the steady opener and its knob and lever variants
   | 'steady'
   | 'steady_wave'
@@ -352,6 +356,14 @@ export interface Strategy {
   researchFromMs?: number;
   /** Mounts to fill with turrets. */
   turrets: number;
+  /**
+   * Queue item 12 prototype (content with turret paths only, addendum A.7): the rank every built turret is taken to
+   * as gold allows (rank III takes `rankBranch`, default Heavy Shot). On top of it the old Defences picks map to
+   * ranks there, as they left the Council (A.4): `defences.arsenal` asks rank I, `defences.quick_loaders` rank II.
+   * Off the switch it does nothing.
+   */
+  turretRanks?: number;
+  rankBranch?: 0 | 1;
   modernise: boolean;
   /**
    * `hold` at `holdP` (default the 320 line), `fallback` (A18.4.2), `massThenCharge` holds until the pop
@@ -796,6 +808,33 @@ export const STRATEGIES: Record<ProxyId, Strategy> = {
     lastStandFoes: 4,
   },
   no_research: { ...BALANCED, id: 'no_research', title: 'Balanced without research', income: 0, research: [] },
+  // Queue item 12 prototype (addendum A.7): rows for `--upgrades 1`; off the switch they play as their names allow.
+  no_upgrades: { ...BALANCED, id: 'no_upgrades', title: 'Balanced without research or turret ranks', income: 0, research: [], turretRanks: 0 },
+  turret_rank_turtle: {
+    ...BALANCED,
+    id: 'turret_rank_turtle',
+    title: 'Turret rank turtle (Hold at 320, 4 turrets ranked to III, Watchtowers, Thick Walls, Keep Walls)',
+    weights: [2, 4, 1, 3, 1],
+    turrets: 4,
+    turretRanks: 3,
+    stance: 'hold',
+    holdP: 320,
+    reserve: 50,
+    research: ['defences.watchtowers', 'defences.thick_walls', 'defences.keep_walls', 'troops.ranged.long_draw', 'economy.market'],
+    researchFromMs: 0,
+  },
+  keep_turtle: {
+    ...BALANCED,
+    id: 'keep_turtle',
+    title: 'Keep turtle (Fall back, 3 turrets, Thick Walls, Keep Walls, Bastion, Last Stand Drill)',
+    weights: [2, 4, 1, 3, 1],
+    turrets: 3,
+    turretRanks: 1,
+    stance: 'fallback',
+    reserve: 50,
+    research: ['defences.thick_walls', 'defences.keep_walls', 'defences.bastion', 'command.last_stand_drill', 'troops.ranged.long_draw', 'economy.market'],
+    researchFromMs: 0,
+  },
   drill_rush: {
     ...BALANCED,
     id: 'drill_rush',
@@ -1162,6 +1201,20 @@ export const EXPLOIT_PROXIES: readonly ProxyId[] = [
 ];
 
 /** Every other proxy the tools know (run with `--proxies`). */
+/**
+ * Queue item 12 prototype (addendum A.7): the rank a script takes every turret to on content with turret paths, its
+ * own `turretRanks` or what its old Defences picks map to (Arsenal rank I, Quick Loaders rank II); 0 off the switch.
+ */
+export function rankGoalOf(st: Strategy, content: CompiledContent): number {
+  if (!content.turretPaths) return 0;
+  let goal = st.turretRanks ?? 0;
+  if (st.turretRanks === undefined) {
+    if (st.research.includes('defences.arsenal')) goal = Math.max(goal, 1);
+    if (st.research.includes('defences.quick_loaders')) goal = Math.max(goal, 2);
+  }
+  return goal;
+}
+
 export const EXTRA_PROXIES: readonly ProxyId[] = ['mono_ranged', 'mono_antiair', 'mono_antiheavy', 'few_then_evolve', 'rush', 'save_counter', 'no_research', 'no_power', 'plain_wave', 'bait_wave', 'gate_sniper', 'idle', 'rope_runner'];
 
 /**
@@ -1317,9 +1370,13 @@ export class ScriptedPlayer implements BotController {
     this.maxAgeIndex = (content.formats[format]?.ages.length ?? 1) - 1;
     this.reach = powerReachRules(content.economy);
     this.leadHabit = strategy.leadHabit ? new LeadHabit(strategy.leadHabit, content, side, strategy.leadEveryTicks ?? 6, PROXY_DELAY_TICKS) : null;
+    this.rankGoal = rankGoalOf(strategy, content);
     const siegeMs = content.formats[format]?.siegeMs ?? null;
     this.siegeTick = siegeMs === null ? null : Math.trunc(siegeMs / 50);
   }
+
+  /** Queue item 12 prototype: the turret rank this script takes its turrets to (0 off the switch). */
+  private readonly rankGoal: number;
 
   onTick(obs: Observation): Command[] {
     const macro = this.macroTick(obs);
@@ -1470,6 +1527,15 @@ export class ScriptedPlayer implements BotController {
         const price = cost - credit;
         if (gold >= price + keep) {
           out.push({ t: 'replaceTurret', side, mount: m as 0 | 1 | 2 | 3, slot });
+          gold -= price;
+          this.mountBusyUntil[m] = obs.tick + this.mountWaitTicks;
+        }
+      } else if (t !== null && this.rankGoal > 0) {
+        // queue item 12 prototype: the next rank while the window has it open and gold allows (after the reserve)
+        const rank = (t.rank ?? 0) + 1;
+        const price = this.content.turretPaths?.cost[rank - 1] ?? 0;
+        if (rank <= this.rankGoal && rank <= me.research.ranksOpen && price > 0 && gold >= price + st.reserve + keep) {
+          out.push({ t: 'turretRank', side, mount: m as 0 | 1 | 2 | 3, ...(rank === 3 ? { branch: st.rankBranch ?? 0 } : {}) });
           gold -= price;
           this.mountBusyUntil[m] = obs.tick + this.mountWaitTicks;
         }
