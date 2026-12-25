@@ -1144,9 +1144,9 @@
       "updatedNow": "Updated just now",
       "updatedMin": "Updated {n} min ago",
       "updatedHours": "Updated {n} h ago",
-      "offlineCopy": "Offline. {age}",
+      "offlineCopy": "No connection. {age}",
       "staleCopy": "Could not update. {age}",
-      "offlineNone": "You are offline. The board shows up once you are back online.",
+      "offlineNone": "No connection. The board shows up when you are back online.",
       "errorNone": "The board could not be reached just now.",
       "retry": "Retry",
       "ordinal": {
@@ -1180,10 +1180,10 @@
       "word.second": "Second word",
       "word.prev": "Previous word",
       "word.next": "Next word",
-      "numberLater": "The server adds a number",
+      "numberLater": "The number is added when you join",
       "roll": "Roll",
       "taken": "Taken. Roll again or pick other words.",
-      "joinOffline": "You are offline. Try again when you are back online.",
+      "joinOffline": "No connection. Try again when you are back online.",
       "joinsFull": "The leaderboard takes no new players today. Try again tomorrow.",
       "tooFast": "Too many tries. Wait a minute and try again.",
       "joinError": "That did not work. Try again in a moment.",
@@ -1193,7 +1193,7 @@
       "runRules": "No pause. It keeps running in another tab.",
       "warmUp": "Warm-up: this run is practice.",
       "practice": "Practice. Your leaderboard run at this difficulty is done.",
-      "offline": "Offline: this run is practice.",
+      "offline": "No connection: this run is practice.",
       "oneMore": "Your run did not finish. You can start once more today.",
       "checking": "Checking your run",
       "placed": "{place} today · {difficulty}",
@@ -1229,11 +1229,11 @@
       "leave.confirm": "Your call sign and every result are deleted from the leaderboard. This cannot be undone.",
       "leave.go": "Leave",
       "leave.done": "You left the leaderboard.",
-      "leave.offline": "You are offline. Leaving needs the leaderboard to answer.",
+      "leave.offline": "No connection. Leaving needs the leaderboard to answer.",
       "settingsTitle": "Leaderboard",
       "resetLeave": "This also takes you off the leaderboard and deletes what it holds.",
       "privacy": "Privacy",
-      "privacyText": "The leaderboard keeps as little as it can. When you join, it stores your call sign (made of preset words and a number), a random id that links your results, the day you joined and your Daily leaderboard runs: the date, the difficulty, the result and the points. Your moves in a run are used to check it and then deleted, except for the Top 100, which are kept until a month after the season ends. Your board code stays on your device; the server keeps only a scrambled copy that cannot be turned back into the code. Your age answer never leaves your device. Nothing else is collected: no name, e-mail, birth date, country, avatar or device details, no analytics and no cookies. The leaderboard runs on Cloudflare, which sees your IP address to deliver requests but does not store it for us. An account with no run for 13 months is deleted. Leave the leaderboard deletes everything at once.",
+      "privacyText": "The leaderboard keeps as little as it can. When you join, it stores your call sign (preset words and a number), a random id that ties your results together, the dates you joined and last played, and your leaderboard runs: the date, the difficulty, your moves, the result and the points.\nYour moves are used to check a run and then deleted, except for runs in a Top 100, which keep them until a month after the season ends. Results are kept for 62 days, and a season's Top 100 for 12 months. An account with no run for 13 months is deleted.\nYour board code stays on your device; the server keeps only a scrambled copy that cannot be turned back into the code. Your age answer never leaves your device. Nothing else is collected: no name, e-mail, birth date, country, avatar or device details, no analytics and no cookies.\nThe leaderboard runs on Cloudflare, which sees your IP address to deliver requests. The limits on joining use a scrambled copy of it kept in memory, and the address itself is never stored.\nLeave the leaderboard deletes everything at once.",
       "card": "Leaderboard",
       "cardJoin": "Join",
       "cardPlaced": "{place} today",
@@ -1242,7 +1242,8 @@
       "practiceNotJoined": "Practice. Join to put your runs on the leaderboard.",
       "see": "See the board",
       "notJoinedSettings": "You have not joined. Join from the leaderboard, or move your call sign here with a board code.",
-      "info": "Your first Daily Challenge run at each difficulty counts. Everyone plays the same war that day: the same General, the same army and the same rule. A win scores more on a harder difficulty, the faster it comes and the more of your base is left. A loss scores for the enemy base you knocked down. A season adds up your best 10 days of the month."
+      "info": "Your first Daily run at each difficulty counts. Everyone fights the same General with the same army that day. A win scores 100, 200 or 300 by difficulty, plus up to 100 for a fast win and up to 100 for the base you kept. A loss or a draw scores up to 50 for the enemy base you knocked down. The season adds up your best 10 days of the month. Every run is replayed on our server before it is listed.",
+      "exportNote": "This code also moves your leaderboard place. Keep it to yourself."
     }
   }
 }

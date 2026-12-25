@@ -165,11 +165,21 @@ describe('Settings › Leaderboard', () => {
     expect(m.q('[data-testid="board-code"]')).toBeNull();
   });
 
+  it('warns that a save code also moves the leaderboard place', () => {
+    m = mount({ routes: [{ id: 'settings' }], ...withBoard(fixtureBoard(content, 'joined')) });
+    m.click('[data-testid="export-code"]');
+    expect(text(m.q('[data-testid="export-board"]')!)).toContain('moves your leaderboard place');
+  });
+
   it('shows the privacy text, the About line and the For parents line', () => {
     m = mount({ routes: [{ id: 'settings' }], ...withBoard(fixtureBoard(content, 'joined')) });
     expect(m.q('[data-testid="about-board"]')).not.toBeNull();
     m.click('[data-testid="board-privacy"]');
     expect(text(m.container)).toContain('Your age answer never leaves your device.');
+    m.click('[data-testid="board-privacy-modal"] [aria-label="Close"]');
+    m.click('[data-testid="parents"]');
+    expect(text(m.q('[data-testid="parents-modal"]')!)).toContain('Daily leaderboard');
+    expect(text(m.q('[data-testid="parents-modal"]')!)).not.toContain('No data leaves this device');
     expect(rawKeyIn(m.container)).toBeNull();
   });
 });

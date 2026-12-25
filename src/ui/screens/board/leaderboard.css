@@ -647,7 +647,13 @@
   color: var(--ui-red-hi);
   font: 700 var(--ui-fs-caption) / var(--ui-lh-caption) var(--ui-font-text);
 }
+.set-board__privacy p {
+  margin: 0;
+}
 .set-board__privacy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-s2);
   margin: 0;
   color: var(--ui-text);
   font: 600 var(--ui-fs-body) / var(--ui-lh-body) var(--ui-font-text);

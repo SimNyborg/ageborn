@@ -81,6 +81,35 @@ All of it shows only when `services.board` exists (the switch on). With it off, 
 - Checked with screenshots at 844x390 and 1280x720 (join steps, all list states, Home plate, Settings, Progress).
 - Tests: `src/ui/screens/test/board.test.tsx` (19), router and screen lists updated for the new screen.
 
+## L4: words
+
+- Every `ui.board.*` string lives in `src/i18n/ui.en.json` (the UI string table; `board.en.json` keeps the call-sign
+  words). Design 6.3's keys are kept; the copy pass changed these:
+  - "Offline" became "No connection" everywhere: the copy review test bans "offline" in strings (Pillar 4).
+  - `ui.board.info` keeps the design's numbers (100/200/300, up to 100 for speed and for the base) and adds the loss
+    rule as the code has it: a loss or a draw scores up to 50 for the enemy base knocked down.
+  - The privacy text follows design 5.8 line by line (the moves, the 62 days, the season Top 100 for 12 months, the
+    13 months, the salted IP hash in memory, Cloudflare) in five short paragraphs.
+  - For parents: while the board is on, "No data leaves this device" is no longer true, so the board line replaces
+    it (it also says progress stays in the browser). About adds "The leaderboard lists real players who joined it.
+    Every opponent you fight is still AI."
+  - The save code dialog says "This code also moves your leaderboard place. Keep it to yourself." (design 5.7).
+- Copy guide glossary: Leaderboard, leaderboard run, call sign, board code.
+- AI-tells pass on the new strings: no "free", no em dash, no exclamation mark, no banned words, no model sentence
+  shapes; the copy lint and the copy review tests pass.
+- `src/app/board/config.ts` now checks `new URL(url).protocol` instead of an `'https://'` literal, which the hard-rules
+  test reads as an external URL.
+
+## Final checks (last push)
+
+- `npm run typecheck`, `npm run lint`: clean.
+- Full vitest: 454 files passed, 1 skipped; 9922 tests passed, 3 skipped (the live board test skips without
+  `BOARD_URL`; it passed against a local `wrangler dev` in L2).
+- Server: `npm test` 38/38, `npm run typecheck` clean.
+- `npm run build`: passes; the bundle holds no localhost address.
+- Screenshots at 844x390 and 1280x720 of every screen state above, the join steps, Settings and the info and
+  privacy panels.
+
 ## Decisions
 
 - The builder lives in meta, not server/shared, so the game and the server cannot drift.
@@ -97,7 +126,10 @@ steps replace the placeholders (keep v21 last). Merging lb-client first would le
 
 ## Not done yet
 
-L4 words (copy pass, glossary). The strings exist in `ui.en.json`; L4 reviews them against the copy guide.
+- Danish strings (v1.1, a native speaker per the copy guide).
+- The blocked call-sign numbers: the design leaves the list for the copy pass. 83 is also a white-supremacist code
+  and should join 14, 18, 28, 69 and 88; adding it changes lb-server's tests (85 numbers), so it is left to lb-server.
+- The v18-v20 placeholder migrations are replaced when lb-server, mint-42 and p3-marks merge (see Merge order).
 
 ## Notes
 

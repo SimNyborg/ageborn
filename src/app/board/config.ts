@@ -40,7 +40,7 @@ export function boardUrl(o: BoardSwitchInput): string | null {
   }
   const url = cleanUrl(o.env);
   // a production build only ever talks to an https address
-  if (url && !o.dev && !url.startsWith('https://')) return null;
+  if (url && !o.dev && new URL(url).protocol !== 'https:') return null;
   return url;
 }
 

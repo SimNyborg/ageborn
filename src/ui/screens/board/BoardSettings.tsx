@@ -206,7 +206,13 @@ export function BoardSettings(p: { board: BoardUi }) {
       ) : null}
       {dialog === 'privacy' ? (
         <Modal title={t('ui.board.privacy')} size="lg" onClose={close} testid="board-privacy-modal">
-          <p class="set-board__privacy">{t('ui.board.privacyText')}</p>
+          <div class="set-board__privacy" data-scroll="">
+            {t('ui.board.privacyText')
+              .split('\n')
+              .map((line, i) => (
+                <p key={i}>{line}</p>
+              ))}
+          </div>
         </Modal>
       ) : null}
     </Panel>

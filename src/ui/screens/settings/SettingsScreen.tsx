@@ -366,6 +366,12 @@ export function SettingsScreen(_p: { route: RouteOf<'settings'> }) {
           }
         >
           <p class="set-note">{t('ui.settings.exportHelp')}</p>
+          {/* the save carries the board's secret (design 5.7) */}
+          {services.board?.state.value.joined ? (
+            <p class="set-note" data-testid="export-board">
+              {t('ui.board.exportNote')}
+            </p>
+          ) : null}
           <textarea class="ui-textarea" readOnly value={code} data-testid="export-text" aria-label={t('ui.settings.exportCode')} />
         </Modal>
       ) : null}
