@@ -2,6 +2,8 @@
 
 ## Push 2 (2026-12-25): answers to review round 1
 
+Review round 2: PASS (merge-ready cbfd387a59eab35c83ff6b42714605a71f848389). Waiting for "DONE fix55-copy".
+
 READY FOR REVIEW: cbfd387a59eab35c83ff6b42714605a71f848389 review round 1: FIX 1 (age quote names), FIX 2 (web check of every new name, three renames) and the nits
 
 ### FIX 1: the fourteen age quotes are named by their moment (01a47d5e)
@@ -73,7 +75,7 @@ One query per name, mostly `"<name>" game` or `"<name>" <item kind> game`. The l
 
 ### One thing I noticed
 
-The warm-up capture shows the player "Elder Mudtoes" against the AI "Mossa Flintfist". The player bynames and the AI names come from different lists, so "Chief Flintfoot" against "Mossa Flintfist" can happen. It reads as a coincidence, not a bug; I left both lists alone and mention it for the reviewer.
+The warm-up capture shows the player "Elder Mudtoes" against the AI "Mossa Flintfist". The player bynames and the AI names come from different lists, so "Chief Flintfoot" against "Mossa Flintfist" can happen. It reads as a coincidence, not a bug; I left both lists alone and mention it for the reviewer. Correction after review round 2: "Mossa Flintfist" exists only in the screen fixtures (`src/ui/screens/fixtures/matches.ts`); no Commander list in `src/content/names.ts` has "Flintfist", so the real game cannot pair them.
 
 ### Measured
 
