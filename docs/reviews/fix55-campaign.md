@@ -119,7 +119,8 @@ Duel card). design-8 and P1 are still to come.
    Supply Capsules" without holding a Supply Capsule. `&& c.scriptIndex === null` fixes it.
 2. Widening the save picklist without a version step means an old cached page that loads a save holding a `script`
    capsule rejects it as `invalid` (not `tooNew`), loads nothing and sets the copies aside
-   (`store.localStorage.ts:203-233`), so the player sees a fresh game until they reload. The window is small (a new
+   (`store.localStorage.ts:203-233`); its first write then fills both slots with a fresh game, so a reload into the
+   new build loads that, and the progress survives only in the set-aside copies. The window is small (a new
    player in the Pages cache window after the deploy), but it is the case `tooNew` exists for. The orchestrator
    may prefer to let `script` ride on the save step it registers for this package.
 3. `HomeScreen.tsx:554` still says Friend Duel's "coming later" card lives in the panel. Not a P6 path; one line for
