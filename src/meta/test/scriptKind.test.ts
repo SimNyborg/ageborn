@@ -39,12 +39,19 @@ describe('the scripted third capsule (design-7)', () => {
     expect(opened.reveal.capsule.kind).toBe('script');
   });
 
-  it('a script capsule past the script (never granted so, but typed) rolls a plain Bronze', () => {
-    const c = clock();
-    let s = fresh(4, c);
-    s = { ...s, scriptStep: C.capsules.script.length };
-    const cap = lastPending(M.grantCapsule(s, 'script', C, c));
-    expect(cap.scriptIndex).toBeNull();
-    expect(cap.tier).toBe('bronze');
+  it('capsules 3-5 granted before capsule 2 is opened: the extra capsule is the old Supply Capsule, not a Starter', () => {
+    for (const seed of [1, 2, 3, 4, 5, 6]) {
+      const c = clock();
+      let s = fresh(seed, c);
+      for (let i = 0; i < 5; i += 1) s = M.grantCapsule(s, 'win', C, c);
+      expect(s.scriptStep).toBe(C.capsules.script.length);
+      const bank = s.capsules.dailyBank;
+      for (let i = 0; i < 2; i += 1) s = M.openCapsule(s, s.capsules.pending[0]!.id).save;
+      const extra = lastPending(s);
+      expect(extra.kind, `seed ${seed}`).toBe('daily');
+      expect(extra.scriptIndex).toBeNull();
+      expect(s.capsules.dailyBank).toBe(bank);
+      expect(s.capsules.pending.some((p) => p.kind === 'script')).toBe(false);
+    }
   });
 });

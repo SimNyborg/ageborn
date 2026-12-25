@@ -31,6 +31,7 @@ import { duplicateDustOf, firstOfTierFlag, grantOpened } from '../cosmetics';
 import { unlockTitles } from '../titles';
 import { betterFoil } from './foil';
 import { advancePity } from './pity';
+import { scriptFor } from './script';
 import { fillEmptySlot } from '../warplan';
 import { copiesStillNeeded } from '../economy';
 
@@ -144,7 +145,16 @@ export function openCapsuleWith(s: SaveDoc, id: string, t: Content): { save: Sav
   if (unlockSupply) {
     // The scripted third capsule, granted right after capsule 2 (A6.5). Its own kind since item 55 (design-7):
     // it was the first Supply Capsule (`daily`, A15.4), a system retired on 2026-09-30. It uses no allowance.
-    save = grantCapsuleAt(save, 'script', t, Math.max(cap.createdAt, lastKnownTime(save))).save;
+    // The script advances on grants, not opens: a player who earned capsules 3-5 before opening capsule 2 is
+    // past it here, and the capsule is the old first Supply Capsule (rolled on the Supply odds, the allowance left
+    // as it was), so its name and the odds the sheet lists stay true.
+    const at = Math.max(cap.createdAt, lastKnownTime(save));
+    if (scriptFor(save, t) !== null) save = grantCapsuleAt(save, 'script', t, at).save;
+    else {
+      const bank = save.capsules.dailyBank;
+      save = grantCapsuleAt(save, 'daily', t, at).save;
+      save = { ...save, capsules: { ...save.capsules, dailyBank: bank } };
+    }
   }
   const strikes = strikeCounts(t, cap.startTier, cap.tier);
   return {

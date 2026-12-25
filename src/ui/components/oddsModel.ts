@@ -252,7 +252,7 @@ export function oddsModel(
     catchUp: capsules.legendaryCatchUp,
     exclusive,
     notice: flags['notice.capsuleLadder'] === true,
-    supplyShown: save.capsules.dailyBank > 0 || (save.capsules.pending ?? []).some((c) => c.kind === 'daily'),
+    supplyShown: save.capsules.dailyBank > 0 || (save.capsules.pending ?? []).some((c) => c.kind === 'daily' && c.scriptIndex === null),
     dailyBp: capsules.tierOrder.filter((tier) => capsules.dailyOddsBp[tier] > 0).map((tier) => ({ tier, bp: capsules.dailyOddsBp[tier] })),
     stackBp: rarities.order.map((rarity) => ({ rarity, bp: capsules.stackRollBp[rarity] })),
     // The tier as the player's arena rolls it (the all-ages table from Arena 3, A6.4); no arena: the base table.

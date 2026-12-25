@@ -58,4 +58,11 @@ describe('the Odds sheet and the retired Supply Capsule (design-7)', () => {
     expect(withDaily.capsules.pending.some((p) => p.kind === 'daily')).toBe(true);
     expect(oddsModel(content.capsules, content.rarities, withDaily, true).supplyShown).toBe(true);
   });
+
+  it('ignores a legacy daily that is really scripted capsule 3 (granted before design-7)', () => {
+    const base = noSupply(midGameSave(content));
+    const daily = midGameSave(content).capsules.pending.find((p) => p.kind === 'daily')!;
+    const s = { ...base, capsules: { ...base.capsules, pending: [...base.capsules.pending, { ...daily, id: 'old-third', scriptIndex: 3 }] } };
+    expect(oddsModel(content.capsules, content.rarities, s, true).supplyShown).toBe(false);
+  });
 });
