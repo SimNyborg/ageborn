@@ -70,36 +70,36 @@
  "cosmic.nebula_shipyard": {
   "rule": {
    "back.webp": 0.0,
-   "far.webp": 0.0001,
-   "mid.webp": 0.0008,
+   "far.webp": 0.0002,
+   "mid.webp": 0.0006,
    "thumb.webp": 0.0001
   },
   "sizes": {
-   "back.webp": 7696,
-   "far.webp": 38568,
-   "layers.json": 2168,
-   "mid.webp": 30448,
-   "props.webp": 4744,
-   "thumb.webp": 5690
+   "back.webp": 5798,
+   "far.webp": 37890,
+   "layers.json": 2649,
+   "mid.webp": 24662,
+   "props.webp": 4890,
+   "thumb.webp": 5672
   },
-  "total": 89314
+  "total": 81561
  },
  "cosmic.ringed_giant": {
   "rule": {
    "back.webp": 0.0,
-   "far.webp": 0.0,
-   "mid.webp": 0.0009,
-   "thumb.webp": 0.0
+   "far.webp": 0.0001,
+   "mid.webp": 0.0,
+   "thumb.webp": 0.0001
   },
   "sizes": {
-   "back.webp": 12236,
-   "far.webp": 13442,
-   "layers.json": 2212,
-   "mid.webp": 27332,
-   "props.webp": 3572,
-   "thumb.webp": 5534
+   "back.webp": 6730,
+   "far.webp": 21468,
+   "layers.json": 2643,
+   "mid.webp": 26770,
+   "props.webp": 3576,
+   "thumb.webp": 4132
   },
-  "total": 64328
+  "total": 65319
  },
  "future.classic": {
   "rule": {
@@ -309,52 +309,52 @@
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0,
-   "mid.webp": 0.0,
+   "mid.webp": 0.0047,
    "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 3612,
-   "far.webp": 38138,
-   "layers.json": 2603,
-   "mid.webp": 47214,
-   "props.webp": 3314,
-   "thumb.webp": 5256
+   "back.webp": 9616,
+   "far.webp": 30134,
+   "layers.json": 2668,
+   "mid.webp": 44444,
+   "props.webp": 3322,
+   "thumb.webp": 4646
   },
-  "total": 100137
+  "total": 94830
  },
  "modern.desert_airbase": {
   "rule": {
    "back.webp": 0.0,
-   "far.webp": 0.0,
-   "mid.webp": 0.0002,
-   "thumb.webp": 0.0001
+   "far.webp": 0.0012,
+   "mid.webp": 0.0,
+   "thumb.webp": 0.001
   },
   "sizes": {
-   "back.webp": 6096,
-   "far.webp": 24252,
-   "layers.json": 2681,
-   "mid.webp": 48464,
+   "back.webp": 12182,
+   "far.webp": 34448,
+   "layers.json": 2659,
+   "mid.webp": 44522,
    "props.webp": 5402,
-   "thumb.webp": 5000
+   "thumb.webp": 6178
   },
-  "total": 91895
+  "total": 105391
  },
  "modern.monsoon_river": {
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0,
    "mid.webp": 0.0,
-   "thumb.webp": 0.0001
+   "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 8046,
-   "far.webp": 37688,
-   "layers.json": 2116,
-   "mid.webp": 49082,
+   "back.webp": 13678,
+   "far.webp": 32628,
+   "layers.json": 2170,
+   "mid.webp": 45702,
    "props.webp": 5760,
-   "thumb.webp": 6994
+   "thumb.webp": 5866
   },
-  "total": 109686
+  "total": 105804
  },
  "stone.classic": {
   "rule": {
