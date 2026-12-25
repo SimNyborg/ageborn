@@ -77,15 +77,19 @@ describe('the G5 plans read the roles from the content', () => {
   });
 
   it('follow the content, not card ids: a raid moved to another card moves the raider rush with it', () => {
+    // the raid and its Raider chip move together (a card keeping the chip without the raid is a held-back raider,
+    // which the rush still fields: the `holdback.<card>` variant)
     const moved = mergePatch(drop1, {
       units: {
-        torch_runner: { abilities: [] },
+        torch_runner: { abilities: [], signature: null },
         bolas_thrower: { abilities: [{ kind: 'raider' }] },
       },
     });
     expect(slotCard(moved, 'raider_rush', 'stone', 5)).toBe('bolas_thrower');
     expect(inMonoGroup(moved.units['bolas_thrower']!, 'raider')).toBe(true);
     expect(inMonoGroup(moved.units['torch_runner']!, 'raider')).toBe(false);
+    const heldBack = mergePatch(drop1, { units: { torch_runner: { abilities: [] } } });
+    expect(inMonoGroup(heldBack.units['torch_runner']!, 'raider')).toBe(true);
   });
 
   it('fall back to the baseline shape on the live content (no signature fields)', () => {

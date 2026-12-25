@@ -50,7 +50,7 @@ import { CAMERA, Camera, type CameraHold } from './camera';
 import { bodySizeOf, LEAP_DEFAULTS, leapLift, SIZE_CODE, type BodySize, type HitTier } from './combatFeel';
 import { CONTACT_DEFAULTS, springOffset, stage, type OffsetState, type Reach, type StageBody, type StageUnit } from './contact';
 import { DAMAGE_TUNING_DEFAULTS, DamageFeel, type DamageStepInfo, type DamageTuning, type DamageView } from './damageFeel';
-import { depthZ, easeToward } from './depth';
+import { depthZ } from './depth';
 import { CROWD_FRAME_CAP, crowdTargets, stepSpread, type CrowdUnit } from './crowdSpread';
 import { EventMapper, crumbleStage, decodeTurretSource, type UnitInfo } from './eventMapper';
 import { newGait, stepGait, tickVelocity, walkDurationForSpeed, type GaitState } from './gait';
@@ -175,6 +175,11 @@ interface UnitEntry {
   /** Item 57 R1: the drawn offset that keeps it off a same-side unit at its x (lu, eased; `crowdSpread.ts`). */
   spread: number;
   crowded: boolean;
+  /** Item 57 R5: its speed across the depth rows (lu/s), so a row change eases in and out instead of gliding at a constant pace. */
+  rowV: number;
+  /** Item 57 R5: the row change under way (lu, from and to), for the little step a standing unit takes across it. */
+  rowFrom: number;
+  rowTo: number;
   /**
    * How its staging offset eases (review A, S1): `engaged` into a stand-off, `approach` while it walks up to a foe (fast,
    * the target is already smooth), `release` once a stand-off ended (held while the unit stands, then at most its own
@@ -583,6 +588,7 @@ export class BattleView {
   private hudAnchors: { gold: Pt | null; xp: Pt | null } = { gold: null, xp: null };
   /** A1: the depth rows of the last staged frame (rows are sticky) and the sim units by id this frame. */
   private stageRows = new Map<number, number>();
+  private readonly rowScratch: OffsetState = { x: 0, v: 0 };
   private readonly crowdList: CrowdUnit[] = [];
   /** The staging's input, rebuilt in place every frame. */
   private readonly stageBuf: StageUnit[] = [];
@@ -3238,6 +3244,9 @@ export class BattleView {
       engaged: false,
       engagedSent: false,
       spread: 0,
+      rowV: 0,
+      rowFrom: 0,
+      rowTo: 0,
       crowded: false,
       stageMode: 'free',
       // A1: only a melee attack 0 (it stops the unit, A2.7) is staged against its target
@@ -3356,6 +3365,7 @@ export class BattleView {
         const pose = fortPoseOf(u, st.tick, e.fortStart ?? st.tick, st.phase === 'siege', scaffoldMs, {
           decayCarryBp: e.fortDecayCarry ?? 0,
           targetAlive: (id) => st.units.some((x) => x.id === id && x.hp > 0),
+          mintPayouts: this.config.content.forts[u.card]?.mint?.payouts,
         });
         e.fortDecayShown = pose.decayBp;
         e.fort.setFortState(pose);
@@ -3370,7 +3380,7 @@ export class BattleView {
       stepBar(e.bar, hpBp, e.shieldBp, gameDt, this.feel.tuning.ghostHoldMs, this.feel.tuning.ghostDrainMs);
     }
     const rows = this.stageUnits(gameDt);
-    const rowStep = (this.feel.tuning.rowEaseLuPerSec * gameDt) / 1000;
+    const rowSpeed = this.feel.tuning.rowEaseLuPerSec;
     for (const e of [...this.units.values()]) {
       if (!e.dying && !this.simById.has(e.id)) {
         // Removed without a death event (for example a replay seek): drop it quietly.
@@ -3389,7 +3399,19 @@ export class BattleView {
         }
       } else {
         const target = rows.get(e.id);
-        if (target !== undefined) e.y = easeToward(e.y, target, rowStep);
+        if (target !== undefined) {
+          // item 57 R5: a row change eases in and out (a spring at most as fast as the old constant slide)
+          if (Math.abs(target - e.rowTo) > 0.5) {
+            e.rowFrom = e.y;
+            e.rowTo = target;
+          }
+          const st = this.rowScratch;
+          st.x = e.y;
+          st.v = e.rowV;
+          springOffset(st, target, ROW_HALF_LIFE_MS, gameDt, rowSpeed);
+          e.y = st.x;
+          e.rowV = st.v;
+        }
         this.updateLoopClip(e, gameDt);
       }
       if (e.jitterLeftMs > 0) e.jitterLeftMs -= gameDt;
@@ -3632,7 +3654,7 @@ export class BattleView {
       p.x = e.drawX + jitter;
     }
     const w = e.weave;
-    p.y = e.y + (w ? w.dy : 0);
+    p.y = e.y + (w ? w.dy : 0) - rowStepLift(e);
     if (w || e.view.root.scale.y !== 1) e.view.root.scale.set(w ? 1 + 0.05 * w.duck : 1, w ? 1 - 0.09 * w.duck : 1);
     p.hpBp = e.bar.hpBp;
     p.shieldBp = e.shieldBp;
@@ -4450,6 +4472,26 @@ function crashRowOf(id: number): number {
 /** Spring half-lives of the drawn offset (ms of game time): easing into contact, and out of it (A1). */
 const STAGE_ENGAGE_HALF_LIFE_MS = 90;
 const STAGE_RELEASE_HALF_LIFE_MS = 75;
+/** Item 57 R5: a row change shorter than this (lu) is a drift, not a step. */
+const ROW_STEP_MIN_LU = 2;
+
+/**
+ * Item 57 R5: a standing ground unit crossing to another depth row takes a little step (a lift over the move, light
+ * bodies more than heavy ones) instead of gliding sideways. A walking unit already steps; a flyer has no feet; a unit
+ * in melee contact shuffles rows mid-swing, where a hop would fight the attack. The lift is drawn only (the depth sort
+ * and the row stay on the unit's own y).
+ */
+export function rowStepLift(e: { y: number; rowFrom: number; rowTo: number; sizeLu: number; air: boolean; dying: boolean; engaged?: boolean; gait: { walking: boolean } }): number {
+  const span = e.rowTo - e.rowFrom;
+  if (e.air || e.dying || e.engaged || e.gait.walking || Math.abs(span) < ROW_STEP_MIN_LU) return 0;
+  const u = (e.y - e.rowFrom) / span;
+  if (!(u > 0 && u < 1)) return 0;
+  const amp = e.sizeLu < 40 ? 1.6 : e.sizeLu < 80 ? 1 : 0.5;
+  return Math.sin(Math.PI * u) * amp;
+}
+
+/** Item 57 R5: the half-life of a row change's spring (ms); its speed is capped at the tuning's `rowEaseLuPerSec`. */
+export const ROW_HALF_LIFE_MS = 70;
 /** S1: the approach's target is already smooth (it follows the closing), so its spring only filters it (ms). */
 const STAGE_APPROACH_HALF_LIFE_MS = 12;
 /** The drawn offset never moves faster than this (lu/s): a target swap eases instead of snapping. */

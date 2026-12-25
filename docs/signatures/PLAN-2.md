@@ -626,3 +626,57 @@ These amend 8.1 where they differ.
 - **The Carbineer's probe is the Carbineer itself, played as today's card.** Both unchanged Industrial ranged cards
   (the Bomb Bowler and the Trench Mortar) are its named counters, lobs that punish its lines and Squares. The Bomb
   Bowler row (+10.3 against drop 1's −2.5) stays as info.
+
+### 8.5 Cloud round 1's reading and round 2 (2026-12-25)
+
+Cloud round 1 measured db310fb (f2-gates cd239d0, table `reports/f2r1/reports/sig2-release/gates.md`). Against run 1:
+G1 9 of 16 (was 6), G1P 3 of 5, G5 47 of 52 (40), G8 22 of 22 (20), G2 240 of 267 on drop 2's own matrix.
+
+**What round 1 settled:**
+- The Steam Driller, Dragoon, Lindworm and Steam Tractor rows; the Carbineer's self probe; Cuirassier against Corsair
+  (70.6%).
+- `raider_rush` in `short.medieval` at 23.3% [19.4, 27.6].
+
+**Round 2** (f2-lead 5b68f969, matrix sig2-08564c53; local rows at 1,000 matches on each round's own matrix):
+- **Drop 2's chargers charge at +25% pace.** The Gunpowder lane row (mono Anti-heavy against mono Heavy, 22.1%; drop 1
+  84.8%) is Grenadiers against Cuirassiers, script against script. Reverting the Cuirassier gives 83%. By charge pace:
+  +0% gives 83%, +25% gives 80%, and a run-up of 160 lu gives 22%. With +25%:
+  - the lane reads 75.5%;
+  - the Cuirassier probe reads −2.3;
+  - the Steam Golem probe moves from −6.4 to −2.6.
+- **Other numbers:**
+
+  | Card | Change | Local row | Drop 1 |
+  |---|---|---|---|
+  | Highlander | HP 330 | +1.0 | +1.0 |
+  | Grand Marshal | War Cry every 8 s | −3.6 | −1.0 |
+  | Voltigeurs | damage 18 | −1.8 | −1.3 |
+  | Iron Mantlet | Cover 1,500 | about +7 | +3.0 |
+
+  The Iron Mantlet reads about +7 at every Cover from 1,500 to 1,800, so its Cover is no longer the lever; the cloud
+  re-reads it. The Coal Miners probe reads −1.0 with the Riveter unchanged.
+- **The shield ball is not the drop's.** At 400 matches the Corsair's pull moves nothing (45.9% at 25 lu, 43.0% at 40,
+  43.0% at 20). The ablation at 200 an entry:
+  - drop 2 reads 47.5% and the live rules 49.0%;
+  - no single drop-2 change moves it beyond ±4.5.
+
+  Drop 1 lowered the ball in Standard (24.9%), and drop 2's late ages bring it back to the live game's level, under
+  the 45% ceiling at 400 (43.0%). It is reported, not tuned.
+- **The Bronze Cannon** reads −10 to −12 against drop 1's −15.5 whatever its interval: a weak card made less weak, on
+  the owner's list.
+- **Noise, reported:** the Full War casts-per-stay median reads 1.0, but its mean is 2.04 against live's 2.10 (a median
+  flip). No research reads 30.9% against a 30% ceiling, with live at 29.5%.
+
+**The raiders: the owner's call** (8.1 item 5).
+- On a fixed matrix their rows move smoothly with HP. Powder Monkey: 340 → −13.7, 370 → −9.7, 400 → −0.7. Dispatch
+  Rider: 410 → −4.8, 440 → +5.9.
+- Each regeneration moves the raiders' own counter rows, so the rows flip between about −15 and +4 at nearby HPs.
+- The HP that lands both rows (370 / 420) lifts `raider_rush` in `short.medieval` to 38.8%. Base damage at ×1.5 or
+  ×1.25 (today ×2) still reads 33.8% and 36.8%.
+- So no pair of numbers holds both. Round 2 keeps round 1's HPs (340 / 385), where the rush passes. Cloud round 2
+  measures the hold-back beside it (both raiders on today's rules: their G1 rows and the rush), so the owner chooses on
+  release-size numbers:
+  - **(a)** keep the raids and accept rows a few points off;
+  - **(b)** hold back raiders 4 and 5, out of the approved order (A18.17.12 takes the early ages first).
+
+  The lead recommends (b) for drop 2. The raid works in late, shooter-heavy ages as a rush the bots cannot answer.

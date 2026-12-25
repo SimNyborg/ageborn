@@ -17,7 +17,8 @@ import { breakerScenario, memberOf, runBreakers } from '../signatures/formations
 import { answersFor, burnRow, kindAges, runKinds, spottingRow } from '../signatures/kinds';
 import { G1_PROBES, g1Probes, gateOf } from '../signatures/report';
 import { canSpot, isBackstep, isBurn, isFocus, isLine, isMarker, isOverrun, isRampage, isTunneler } from '../signatures/roles';
-import { DROP2_SCENARIOS, drop2Kind, runScenario, scenarioKind } from '../signatures/scenarios';
+import { DROP2_SCENARIOS, drop2Kind, GATE_GUARD, RAID_KEPT_MAX, runScenario, scenarioKind, TUNNEL_STACK, tunnelOpen } from '../signatures/scenarios';
+import { g3Rows } from '../signatures/static';
 import { contentVariant, isVariantId, kindOff } from '../signatures/variants';
 import { drop2Fixture } from './drop2Fixture';
 
@@ -356,4 +357,89 @@ describe("the G2 Spotting row is judged on the marker's value (PLAN-2 8.1 item 9
     expect(info?.verdict).toBe('info');
     expect(gateOf('kinds', info?.id ?? '', new Set(), 2, null)?.gate).toBe('G2');
   });
+});
+
+describe("the raider hold-back measured beside the drop (F2 cloud round 2, the lead's 2026-12-25 batch list)", () => {
+  const real2 = contentFor({ signatures: 2 });
+  const ref = referenceContent(2);
+  const id = 'holdback.powder_monkey+dispatch_rider';
+
+  it('keeps both raiders on the reference rules under the Raider chip, as the content builds a held-back raider', () => {
+    expect(isVariantId(id)).toBe(true);
+    expect(isVariantId('holdback.powder_monkey')).toBe(true);
+    expect(isVariantId('holdback.')).toBe(false);
+    const v = contentVariant(real2, id);
+    for (const card of ['powder_monkey', 'dispatch_rider']) {
+      const now = real2.units[card] as UnitDef;
+      const held = v.units[card] as UnitDef;
+      expect(now.abilities.some((a) => a.kind === 'raider')).toBe(true);
+      expect(held).toEqual({ ...ref.units[card], signature: now.signature });
+      expect(held.abilities.some((a) => a.kind === 'raider')).toBe(false);
+      expect(held.hp).toBe(ref.units[card]?.hp);
+      expect(held.signature?.family).toBe('raider');
+    }
+    // nothing else moves: the other units and the drop's matrix
+    for (const [c, u] of Object.entries(real2.units)) if (c !== 'powder_monkey' && c !== 'dispatch_rider') expect(v.units[c]).toBe(u);
+    expect(v.counters).toBe(real2.counters);
+    expect(() => contentVariant(real2, 'holdback.fusilier')).toThrow(/not one of the drop's raiders/);
+    expect(() => contentVariant(real2, 'holdback.no_such_card')).toThrow(/not a unit/);
+  });
+
+  it('lets the raider rush spam the same cards in both options', () => {
+    const v = contentVariant(real2, id);
+    const rush = STRATEGIES.raider_rush;
+    for (const c of [real2, v]) {
+      const plan = rush.plan?.(c);
+      expect(plan?.['gunpowder']?.units).toContain('powder_monkey');
+      expect(plan?.['industrial']?.units).toContain('dispatch_rider');
+      expect(inMonoGroup(c.units['powder_monkey'] as UnitDef, 'raider')).toBe(true);
+    }
+    // a card that is no raider in either option stays out
+    expect(inMonoGroup(v.units['fusilier'] as UnitDef, 'raider')).toBe(false);
+  });
+});
+
+describe("item 8's Sapper measurement (docs/design-history/item8-burrowing.md 3.4 and 5, the lead's 2026-12-25 brief)", () => {
+  const real2 = contentFor({ signatures: 2 });
+  const sapper = real2.units['sapper'] as UnitDef;
+
+  it('holds the guard at its gate, between the surfacing point and the gate, in front of the tunneler\'s own base', () => {
+    const tunnel = sapper.abilities.find((a) => a.kind === 'tunnel');
+    expect(tunnel?.kind === 'tunnel' ? tunnel.surfaceLu : 0).toBeGreaterThan(GATE_GUARD);
+    expect(GATE_GUARD).toBeLessThanOrEqual(30);
+    const r = runScenario(real2, 'tunnel', 'sapper', 'riveter', 2);
+    expect(r.note).toContain(`1 × riveter standing at its gate (p ${GATE_GUARD}), w1.industrial`);
+    // the open run hits the Industrial base and does not kill it: "kept" reads a live base
+    const base = real2.ages['industrial']?.baseHp ?? 0;
+    expect(base).toBeGreaterThan(real2.ages['stone']?.baseHp ?? 0);
+    const perRun = tunnelOpen(real2, sapper, 2) / 100 / 2;
+    expect(perRun).toBeGreaterThan(0);
+    expect(perRun).toBeLessThan(base);
+    // a guard at the gate stops a single Sapper (the design's check 2)
+    expect(r.pass).toBe(true);
+    expect(r.value).toBeLessThanOrEqual(RAID_KEPT_MAX);
+  }, 60_000);
+
+  it('reports the stack beside the single tunneler: three at once against one, two and three guards', () => {
+    const r = runScenario(real2, 'tunnel', 'sapper', 'coal_miners', 2);
+    expect(r.stack?.map((x) => [x.tunnelers, x.guards])).toEqual(Array.from({ length: TUNNEL_STACK }, (_, i) => [TUNNEL_STACK, i + 1]));
+    for (const x of r.stack ?? []) expect(Number.isFinite(x.kept)).toBe(true);
+    expect(r.note).toMatch(/the stack \(reported\): 3 × sapper keep \d+% against 1, \d+% against 2, \d+% against 3 × coal_miners/);
+    // the gated number stays the single tunneler's
+    expect(r.shown).toBe(`raid kept ${r.value.toFixed(0)}%`);
+    expect(r.pass).toBe(r.value <= RAID_KEPT_MAX);
+  }, 60_000);
+
+  it("reads a tunneler's G3 answers from the tunnel scenario, not the matrix's 50.0 rows", () => {
+    expect(real2.counters['riveter']?.['sapper']).toBe(0.5);
+    const row = g3Rows(real2, ['industrial'], { seeds: 1 }).find((r) => r.card === 'sapper');
+    expect(row?.basis).toBe('tunnel');
+    expect(row?.answers.map((a) => a.card)).toEqual(expect.arrayContaining(['riveter', 'coal_miners']));
+    for (const a of row?.answers ?? []) expect(a.kept).toBeLessThanOrEqual(RAID_KEPT_MAX);
+    expect(row?.answers.some((a) => a.cost <= sapper.cost)).toBe(true);
+    expect(row?.verdict).toBe('pass');
+    // other cards keep the matrix's reading; without scenarios the tunneler's row is not judged
+    expect(g3Rows(real2, ['industrial'], { seeds: 1 }).find((r) => r.card === 'riveter')?.basis).toBeUndefined();
+    expect(g3Rows(real2, ['industrial'], { scenarios: false }).find((r) => r.card === 'sapper')?.verdict).toBe('skipped');
+  }, 120_000);
 });

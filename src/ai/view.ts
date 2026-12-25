@@ -73,6 +73,8 @@ export interface SeenFort {
   maxHp: number;
   /** Still a scaffold: it does not block, fire or spawn yet. */
   scaffold: boolean;
+  /** A Mint's payouts left (queue item 42; public, the purse pips), absent for other forts. */
+  mintLeft?: number;
 }
 
 /** A trap (always visible to both sides, A16.14.3), `p` in the bot's frame (milli-lu). */
@@ -219,7 +221,7 @@ function seen(book: CardBook, u: Observation['units'][number]): SeenUnit {
 
 function seenFort(book: CardBook, u: Observation['units'][number], kind: Exclude<FortKind, 'trap'>): SeenFort {
   const def = book.forts[u.card];
-  return { id: u.id, card: u.card, kind, def, value: def?.value ?? 0, p: u.p, hp: u.hp, maxHp: u.maxHp, scaffold: u.scaffold === true };
+  return { id: u.id, card: u.card, kind, def, value: def?.value ?? 0, p: u.p, hp: u.hp, maxHp: u.maxHp, scaffold: u.scaffold === true, ...(u.mintLeft !== undefined ? { mintLeft: u.mintLeft } : {}) };
 }
 
 /** A unit a player would call a "trained" soldier: not summoned, not a fort (A16.14.7 camp rule). */

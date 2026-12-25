@@ -15,7 +15,7 @@
  * A change here needs a new save version and migration (see `migrations/index.ts`).
  */
 import * as v from 'valibot';
-import type { SaveDoc } from '@/contracts';
+import type { Command, SaveDoc } from '@/contracts';
 import { DEFAULT_SETTINGS, defaultSettings } from './defaults';
 import { SAVE_VERSION } from './migrations';
 
@@ -187,6 +187,58 @@ const flag3 = v.tuple([v.boolean(), v.boolean(), v.boolean()]);
 // The document
 // ---------------------------------------------------------------------------------------------
 
+// Queue item 41 (save v18): the Daily leaderboard place. The secret is the board code's alphabet (31 characters).
+const BOARD_DIFFICULTY = v.picklist(['recruit', 'veteran', 'warlord']);
+const BOARD_DATE = v.pipe(v.string(), v.regex(/^\d{4}-\d{2}-\d{2}$/));
+const BoardSchema = v.object({
+  secret: v.pipe(v.string(), v.regex(/^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{25}$/)),
+  publicId: v.pipe(v.string(), v.minLength(1), v.maxLength(64)),
+  sign: v.object({ a: v.string(), b: v.string(), n: v.pipe(v.number(), v.integer(), v.minValue(10), v.maxValue(99)) }),
+  joinedAt: v.number(),
+  runs: v.fallback(
+    v.array(
+      v.object({
+        date: BOARD_DATE,
+        difficulty: BOARD_DIFFICULTY,
+        attempt: v.string(),
+        status: v.picklist(['started', 'sent', 'checking', 'listed', 'unchecked', 'held', 'practice']),
+        points: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0))),
+        place: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1))),
+      }),
+    ),
+    [],
+  ),
+  outbox: v.fallback(
+    v.pipe(
+      v.array(
+        v.object({
+          attempt: v.string(),
+          token: v.string(),
+          date: BOARD_DATE,
+          difficulty: BOARD_DIFFICULTY,
+          deadline: v.number(),
+          commands: v.array(v.tuple([v.pipe(v.number(), v.integer(), v.minValue(0)), v.custom<Command>((x) => typeof x === 'object' && x !== null && typeof (x as { t?: unknown }).t === 'string')])),
+          claim: v.object({
+            hash: v.number(),
+            outcome: v.object({
+              winner: v.nullable(v.picklist([0, 1])),
+              reason: v.picklist(['baseDestroyed', 'bothDestroyed', 'finalBell', 'retreat', 'objective']),
+              tick: v.number(),
+              baseHpBp: v.tuple([v.number(), v.number()]),
+            }),
+          }),
+        }),
+      ),
+      v.maxLength(3),
+    ),
+    [],
+  ),
+  seasons: v.fallback(
+    v.array(v.object({ key: v.pipe(v.string(), v.regex(/^\d{4}-\d{2}$/)), place: v.nullable(v.pipe(v.number(), v.integer(), v.minValue(1))), points: v.number() })),
+    [],
+  ),
+});
+
 export const SaveDocSchema = v.pipe(
   v.object({
     // The exact version is checked by `validateSaveDoc` (migrations run first).
@@ -284,6 +336,8 @@ export const SaveDocSchema = v.pipe(
     tutorial: v.object({ step: count, hintsShown: v.record(v.string(), count) }),
     lastExportAt: v.nullable(time),
     flags: v.record(v.string(), v.boolean()),
+    // Queue item 41 (save v18): absent until the player joins the Daily leaderboard
+    board: v.fallback(v.optional(BoardSchema), undefined),
   }),
   v.forward(
     v.check((d) => d.activePlan < d.warPlans.length, 'activePlan must point into warPlans'),

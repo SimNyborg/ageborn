@@ -25,8 +25,8 @@ export function addXp(ctx: Ctx, side: Side, amount: number, reason: 'passive' | 
   return add;
 }
 
-/** Adds gold (milli). Bounties emit `goldEarned` at once; passive gold is reported once per second. */
-export function addGold(ctx: Ctx, side: Side, amount: number, reason: 'bounty' | 'passive', x?: number): void {
+/** Adds gold (milli). Bounties and Mint payouts emit `goldEarned` at once; passive gold is reported once per second. */
+export function addGold(ctx: Ctx, side: Side, amount: number, reason: 'bounty' | 'passive' | 'mint', x?: number): void {
   if (amount <= 0) return;
   const s = ctx.s.sides[side];
   s.gold += amount;

@@ -387,8 +387,9 @@ describe('the drop-1 strings (A18.17.9)', () => {
     expect([hounds < packMin, 2 * hounds >= packMin]).toEqual([true, true]);
     expect(s('card.kennel_master.sig.desc')).not.toMatch(/hunt in packs/i);
     expect(s('card.kennel_master.sig.desc')).toContain('with a second Kennel Master they hunt as a Pack');
-    // The War Cry's period, from every crier of the drop
-    const cries = Object.values(c.units).filter((u) => u.signature?.family === 'warCry').map((u) => ability(u.id, 'periodicShieldAura').everyMs / 1000);
+    // The War Cry's period, from every crier of every drop that shows the rule (drop 2's Grand Marshal cries every
+    // 8 s from F2 round 2), so the shared range holds for each drop's criers
+    const cries = [c, contentFor({ signatures: 2 })].flatMap((x) => Object.values(x.units).filter((u) => u.signature?.family === 'warCry').map((u) => (u.abilities.find((a) => a.kind === 'periodicShieldAura') as Extract<AbilityDef, { kind: 'periodicShieldAura' }>).everyMs / 1000));
     expect(s('kw.warCry.rule')).toContain(`Every ${Math.min(...cries)}-${Math.max(...cries)} s`);
     expect(s('card.elk_chieftain.sig.desc')).toContain('rallies the troops around it');
     // Momentum's hit is the "first hit" everywhere; the copy guide spells "armored", so the noun is "armor"
