@@ -44,8 +44,8 @@ def hp_chain(hz: float) -> str:
 
 def load_layer(dirs: list[Path], layer: dict) -> np.ndarray:
     """One layer, from its onset: `from_ms`/`to_ms` (a window of the take), `rate` (or `semitones`, a varispeed: the
-    pitch and the length change together), `hp`/`lp` (Hz), `gain` (dB), `max_s` (cut with a 10 ms fade) and `at`
-    (ms of silence before it)."""
+    pitch and the length change together), `hp`/`lp` (Hz), `max_s` (cut with a 10 ms fade), `ramp_db` (a gain ramp
+    across it), `norm_db` (its sample peak), `gain` (dB) and `at` (ms of silence before it)."""
     x = A.mono(A.decode(find_take(dirs, layer["take"])))
     # a window of the take (ms, before the rate change): a part to level on its own, such as a quiet creak
     lo, hi = int(float(layer.get("from_ms", 0)) / 1000 * A.SR), layer.get("to_ms")
@@ -68,6 +68,14 @@ def load_layer(dirs: list[Path], layer: dict) -> np.ndarray:
         fo = min(int(0.01 * A.SR), n // 2)
         if fo > 0:
             x[-fo:] *= np.cos(np.linspace(0, np.pi / 2, fo)) ** 2
+    # a swell drawn onto a take that decays (`ramp_db`: the gain in dB at its start and end, linear in dB), then the
+    # layer's sample peak set to `norm_db` (dBFS) so a recipe states each layer's level against the others
+    if layer.get("ramp_db"):
+        a, b = (float(v) for v in layer["ramp_db"])
+        x = x * 10 ** (np.linspace(a, b, len(x)) / 20)
+    if layer.get("norm_db") is not None:
+        pk = float(np.max(np.abs(x))) or 1.0
+        x = x * (10 ** (float(layer["norm_db"]) / 20) / pk)
     pad = int(float(layer.get("at", 0.0)) / 1000 * A.SR)
     if pad > 0:
         x = np.concatenate([np.zeros(pad), x])
@@ -79,8 +87,10 @@ def onset(x: np.ndarray) -> int:
     return int(np.argmax(env > float(np.max(env)) - 40)) * int(0.001 * A.SR)
 
 
-def trim(x: np.ndarray, max_s: float, fade_s: float = 0.02) -> np.ndarray:
-    on = onset(x)
+def trim(x: np.ndarray, max_s: float, fade_s: float = 0.02, keep_start: bool = False) -> np.ndarray:
+    # `keep_start`: the variant starts at 0, its layers where their `at` puts them, so a cue timed to an animation
+    # (an impact so many ms after the call) keeps its timing; otherwise it starts 3 ms before its onset
+    on = 0 if keep_start else onset(x)
     start = max(0, on - int(0.003 * A.SR))
     x = x[start:]
     env = A.envelope_db(x, 0.005)
@@ -136,7 +146,7 @@ def master_variant(dirs: list[Path], spec: dict, var: dict | str) -> tuple[np.nd
     if spec.get("eq"):
         chain.append(spec["eq"])
     x = A.filt(x, ",".join(chain))
-    x = trim(x, float(spec.get("max_s", 1.0)), float(spec.get("fade_s", 0.02)))
+    x = trim(x, float(spec.get("max_s", 1.0)), float(spec.get("fade_s", 0.02)), bool(spec.get("keep_start", False)))
     x, dip = tame_presence(x)
     x, cut = fit_phone(x, float(spec.get("phone_gap", -4.0)))
     x = loudness_to(x, float(spec["target"]), float(spec.get("ceiling", -1.5)))

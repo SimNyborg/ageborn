@@ -24,6 +24,7 @@ import { silenceable } from './live/silence';
 import { createNarration } from './narration';
 import { createPixiHost, releaseGpuOnPageHide } from './pixiHost';
 import { documentVisibility, type SessionView } from './session';
+import { mintFromUrl, mintStorage } from './mintSwitch';
 import { previewStorage, signatureDropFromUrl } from './sigSwitch';
 import { AppRoot } from './ui/AppRoot';
 import type { AppUi } from './ui/context';
@@ -44,7 +45,8 @@ function safeStorage(): KeyValueStore | null {
 }
 
 function previewKv(s: KeyValueStore | null, drop: number): KeyValueStore | null {
-  return s ? previewStorage(s, drop) : null;
+  // a Mint preview (`?dev=1&mint=1`, `mintSwitch.ts`) keeps its own records too, outside a signatures preview's
+  return s ? previewStorage(mintStorage(s, mintFromUrl(window.location.search)), drop) : null;
 }
 
 function idle(task: () => void): void {
@@ -110,7 +112,12 @@ async function start(root: HTMLElement): Promise<void> {
   const arenas = (services.content as { arenas?: { list?: { id: string }[] } | null }).arenas;
   const arena = arenas?.list?.[booted.save?.arenaIndex ?? 0]?.id ?? 'tar_pits';
 
+  // Queue item 42: content that carries a Mint (only behind LIVE_MINT or the dev preview) warms the Mint's sound
+  // sheet, so the first payout plays the recording; the live game loads no Mint sheet.
+  const hasMint = Object.values(services.content.forts).some((f) => f.mint !== undefined);
+
   const createView = (sim: Sim, mySide: 0 | 1 = 0, o: { spectator?: boolean } = {}): SessionView => {
+    if (hasMint) (services.audio as { warmSheets?: (sheets: readonly string[]) => void }).warmSheets?.(['mint']);
     // a live match's catch-up runs silent (queue item 34)
     const sound = silenceable(services.audio);
     const view = new BattleView({
@@ -241,13 +248,16 @@ async function start(root: HTMLElement): Promise<void> {
        * governor's plan (`plan`: unit sheets planned HD and 1x, planned bytes, the budget; `sheetBudget.ts`),
        * the decoded bytes by kind (`kinds`: unit sheets HD and 1x, baked parts, world sheets, backdrops) and the
        * provider's portrait cache (`portraits`: its data URLs' bytes within its bound; `visuals/portraitCache.ts`).
+       * `audio`: the decoded audio the audio service holds once a tap has unlocked it (effect sheets, music, the ZzFX
+       * fallback; `audio/service.ts` `decodedStats`), outside `total`, which counts images only (MEM follow-up).
        */
       memory(o: { detail?: number } = {}): unknown {
         const sheets = (art as { atlas?: { sheetStats?: () => unknown } }).atlas?.sheetStats?.() ?? null;
         const fallbacks = (art as { fallbacks?: { units: number; last: string } }).fallbacks ?? null;
         const plan = (art as { sheetPlan?: () => unknown }).sheetPlan?.() ?? null;
         const portraits = (art as { portraitStats?: () => unknown }).portraitStats?.() ?? null;
-        return { ...textureMemory(pixi.app.renderer, { ...o, kinds: true }), sheets, fallbacks, plan, portraits };
+        const audio = (services.audio as { decodedStats?: () => unknown }).decodedStats?.() ?? null;
+        return { ...textureMemory(pixi.app.renderer, { ...o, kinds: true }), sheets, fallbacks, plan, portraits, audio };
       },
       /** Client (page) point of your turret mount `i` on the battle on screen, for e2e taps. */
       mountPoint(i: number): { x: number; y: number } | null {
@@ -305,7 +315,7 @@ if (!root) throw new Error('#app element missing');
 const devGame =
   bootFlags(window.location.search).autopilot ||
   new URLSearchParams(window.location.search).get('game') === '1' ||
-  (signatureDropFromUrl(window.location.search) > 0 && window.location.hash.replace(/^#/, '') === '');
+  ((signatureDropFromUrl(window.location.search) > 0 || mintFromUrl(window.location.search)) && window.location.hash.replace(/^#/, '') === '');
 if (isDevMode() && !devGame) {
   void stylesReady().then(() => {
     render(<DevRouter />, root);

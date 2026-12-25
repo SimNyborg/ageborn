@@ -48,6 +48,8 @@ interface Mem {
   kinds?: Record<string, number>;
   /** The memory governor's plan: unit sheets planned HD and 1x, copy changes and the copies it loaded. */
   plan?: { hd: number; sd: number; plannedBytes: number; moves?: number; loads?: { hd: number; sd: number } } | null;
+  /** The decoded audio the audio service holds (once a tap unlocked it), outside `total` (MEM follow-up). */
+  audio?: { bytes: number; buffers: number } | null;
 }
 
 interface Step {
@@ -199,6 +201,69 @@ function webProcess(): { rss: number; anon: number } | null {
   return top;
 }
 
+/**
+ * Where a content process's resident memory lives (MB, from /proc/<pid>/smaps; MEM follow-up, 2026-12-25): the main
+ * malloc heap (`[heap]`), anonymous mappings that start on a 64 MB boundary (glibc's per-thread malloc arenas, and
+ * any engine heap reserved that way; how many, and their resident total), other anonymous mappings of 8 MB and more
+ * (large mmap'ed blocks: software-GL texture storage, engine heap pages), the remaining anonymous memory, shared
+ * memory, file-backed memory, and the thread count. CI's WebKit web process held 1-2 GB more than the game's own
+ * memory, its drawing buffer and its GL storage explain, and this line is meant to show where.
+ */
+function smapsOf(pid: string): string {
+  const kb: Record<string, number> = { heap: 0, arena: 0, big: 0, anon: 0, shmem: 0, file: 0 };
+  let arenas = 0;
+  let bigs = 0;
+  let cur: { aligned: boolean; name: string; size: number; rss: number } | null = null;
+  const done = (): void => {
+    if (!cur || cur.rss === 0) return;
+    const n = cur.name;
+    if (n === '[heap]') kb['heap']! += cur.rss;
+    else if (/^\/memfd:|^\/dev\/shm|SYSV|^\[anon_shmem/.test(n)) kb['shmem']! += cur.rss;
+    else if (n === '' && cur.aligned) {
+      kb['arena']! += cur.rss;
+      arenas++;
+    } else if (n === '' && cur.size >= 8 * 1024) {
+      kb['big']! += cur.rss;
+      bigs++;
+    } else if (n === '' || n.startsWith('[')) kb['anon']! += cur.rss;
+    else kb['file']! += cur.rss;
+  };
+  for (const line of fs.readFileSync(`/proc/${pid}/smaps`, 'utf8').split('\n')) {
+    const head = /^([0-9a-f]+)-[0-9a-f]+ \S+ \S+ \S+ \d+\s*(.*)$/.exec(line);
+    if (head) {
+      done();
+      // 64 MB = 2^26: the low 26 bits of the start address are zero
+      cur = { aligned: parseInt((head[1] ?? '1').slice(-7), 16) % 0x4000000 === 0, name: (head[2] ?? '').trim(), size: 0, rss: 0 };
+      continue;
+    }
+    const f = /^(Size|Rss):\s+(\d+) kB/.exec(line);
+    if (f && cur) cur[f[1] === 'Size' ? 'size' : 'rss'] = Number(f[2]);
+  }
+  done();
+  const threads = /Threads:\s+(\d+)/.exec(fs.readFileSync(`/proc/${pid}/status`, 'utf8'))?.[1] ?? '?';
+  const m = (k: string): number => Math.round((kb[k] ?? 0) / 1024);
+  return `heap ${m('heap')}, 64MB-aligned anon ${arenas} (${m('arena')}), big anon ${bigs} (${m('big')}), other anon ${m('anon')}, shmem ${m('shmem')}, file ${m('file')}, threads ${threads}`;
+}
+
+/** The smaps breakdown of this worker's largest content process (WebKit's web process, a Chromium renderer), or ''. */
+function webBreakdown(): string {
+  try {
+    let top: { pid: string; rss: number } | null = null;
+    for (const p of ownProcesses()) {
+      if (!p.web) continue;
+      try {
+        const r = rssOf(p.pid).rss;
+        if (!top || r > top.rss) top = { pid: p.pid, rss: r };
+      } catch {
+        // (gone meanwhile)
+      }
+    }
+    return top ? smapsOf(top.pid) : '';
+  } catch {
+    return '';
+  }
+}
+
 /** This test's browser processes' resident memory (MB; WebKit's web process with its anonymous part) and the machine's free memory, from /proc. */
 function procMemory(): string {
   try {
@@ -235,7 +300,9 @@ async function warProbe(page: Page, label: string, s: Step): Promise<void> {
     })
     .catch(() => null);
   const gl = g ? `gl ${Object.entries(g.alive).map(([k, v]) => `${k} ${v}`).join(', ')}; uploads ${g.up.n} (${mb(g.up.bytes)} MB, pages ${g.up.pages}); objects ${g.objects}` : 'no probe';
-  console.log(`[war] ${test.info().project.name} ${label}: ${progress(s)}; ${gl}; ${procMemory()}`);
+  const audio = s.mem.audio ? `; audio ${mb(s.mem.audio.bytes)} MB (${s.mem.audio.buffers} buffers)` : '';
+  const smaps = webBreakdown();
+  console.log(`[war] ${test.info().project.name} ${label}: ${progress(s)}; ${gl}${audio}; ${procMemory()}${smaps ? `; content process smaps: ${smaps}` : ''}`);
 }
 
 /**
@@ -270,6 +337,12 @@ async function warPeak(page: Page, problems: { errors: string[] }, label: string
   // counts are a small part of that process)
   let web: { rss: number; anon: number; tick: number } | null = null;
   let webTop: { rss: number; anon: number; tick: number } | null = null;
+  // the first step's (the war's start) and, read again each time the top has grown by 64 MB, where the top's memory lives
+  let webFirst: { rss: number; anon: number; tick: number } | null = null;
+  let topSmaps = '';
+  let smapsAt = 0;
+  // the decoded audio at the image peak and at most
+  let audioTop = 0;
   const webLine = (): string =>
     web && webTop ? `content process ${Math.round(web.rss)} MB (anon ${Math.round(web.anon)}) at tick ${web.tick}, at most ${Math.round(webTop.rss)} MB (anon ${Math.round(webTop.anon)}) at tick ${webTop.tick}` : 'content process not seen';
   // (a browser that goes away closes its pages too)
@@ -284,8 +357,14 @@ async function warPeak(page: Page, problems: { errors: string[] }, label: string
       const w = webProcess();
       if (w) {
         web = { ...w, tick: s.battle.tick };
+        webFirst ??= web;
         if (!webTop || w.rss > webTop.rss) webTop = web;
+        if (webTop === web && w.rss >= smapsAt + 64) {
+          topSmaps = webBreakdown();
+          smapsAt = w.rss;
+        }
       }
+      audioTop = Math.max(audioTop, s.mem.audio?.bytes ?? 0);
       if (i % 10 === 0 || s.battle.phase === 'ended') await warProbe(page, label, s);
       for (const src of [...(s.mem.sheets?.sources ?? []), ...(s.mem.sheets?.sdSources ?? [])]) if (src.includes('@')) skinSheets.add(src);
       top = Math.max(top, ...s.battle.ages);
@@ -306,8 +385,12 @@ async function warPeak(page: Page, problems: { errors: string[] }, label: string
   const fallbacks = fb ? `; stand-ins: units ${fb.units}, turrets ${fb.turrets ?? 0} (${fb.turretsNow ?? 0} at the end), bases ${fb.bases ?? 0} (${fb.basesNow ?? 0} at the end), forts ${fb.forts ?? 0}` : '';
   const loads = last?.plan?.loads ? `; copy changes ${last.plan.moves ?? 0}, loads ${last.plan.loads.hd} HD + ${last.plan.loads.sd} 1x` : '';
   const skins = skinSheets.size > 0 ? `; skin sheets ${[...skinSheets].sort().join(', ')}` : '';
-  const proc = webTop ? `; content process at most ${Math.round(webTop.rss)} MB (anon ${Math.round(webTop.anon)}) at tick ${webTop.tick}` : '';
-  const note = `${label}: peak ${mb(peak?.total ?? 0)} MB (cpu ${mb(peak?.cpu ?? 0)}, gpu ${mb(peak?.gpu ?? 0)}), ${peak?.sheets?.loaded ?? 0} unit sheets${peak?.sheets?.sd ? ` + ${peak.sheets.sd} 1x` : ''}, last age index ${top}${kinds}${plan}${fallbacks}${loads}${proc}${skins}`;
+  // the content process on every war, not only a lost one: at the start, at most (and where that memory lived), at the end
+  const first = webFirst ? `${Math.round(webFirst.rss)} MB (anon ${Math.round(webFirst.anon)}) at tick ${webFirst.tick}, ` : '';
+  const end = web && web !== webTop ? `, ${Math.round(web.rss)} MB (anon ${Math.round(web.anon)}) at the end` : '';
+  const proc = webTop ? `; content process ${first}at most ${Math.round(webTop.rss)} MB (anon ${Math.round(webTop.anon)}) at tick ${webTop.tick}${topSmaps ? ` (smaps: ${topSmaps})` : ''}${end}` : '';
+  const audio = last?.audio ? `; decoded audio ${mb(peak?.audio?.bytes ?? 0)} MB at the image peak, at most ${mb(audioTop)} MB, ${mb(last.audio.bytes)} MB (${last.audio.buffers} buffers) at the end` : '';
+  const note = `${label}: peak ${mb(peak?.total ?? 0)} MB (cpu ${mb(peak?.cpu ?? 0)}, gpu ${mb(peak?.gpu ?? 0)}), ${peak?.sheets?.loaded ?? 0} unit sheets${peak?.sheets?.sd ? ` + ${peak.sheets.sd} 1x` : ''}, last age index ${top}${kinds}${plan}${fallbacks}${loads}${proc}${audio}${skins}`;
   test.info().annotations.push({ type: 'memory', description: note });
   console.log(`[memory] ${test.info().project.name}: ${note}`);
   // the match went through several evolves (Gunpowder or later), so the budget covers them

@@ -3365,6 +3365,7 @@ export class BattleView {
         const pose = fortPoseOf(u, st.tick, e.fortStart ?? st.tick, st.phase === 'siege', scaffoldMs, {
           decayCarryBp: e.fortDecayCarry ?? 0,
           targetAlive: (id) => st.units.some((x) => x.id === id && x.hp > 0),
+          mintPayouts: this.config.content.forts[u.card]?.mint?.payouts,
         });
         e.fortDecayShown = pose.decayBp;
         e.fort.setFortState(pose);

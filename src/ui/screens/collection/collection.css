@@ -451,6 +451,10 @@
   content-visibility: auto;
   contain-intrinsic-size: auto 420px;
 }
+/* A chip jump lays every section out for real while it picks its target (CardDex `measureSections`). */
+.dex.is-measuring .dex-age {
+  content-visibility: visible;
+}
 .dex-age__head {
   position: sticky;
   top: calc(var(--dex-head-top) - 1px);

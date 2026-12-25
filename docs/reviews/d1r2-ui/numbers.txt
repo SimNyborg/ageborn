@@ -1,0 +1,60 @@
+PASS  tuskback             charge ×                           text 2  data 2
+PASS  drum_shaman          aura attack speed %                text 20  data 20
+PASS  torch_runner         base damage ×                      text 2  data 2
+PASS  bolas_thrower        slow %                             text 35  data 35
+PASS  bolas_thrower        slow seconds                       text 2  data 2
+PASS  woolly_rhino         Hardened per hit                   text 5  data 5
+PASS  atlatl_thrower       minimum range                      text 90  data 90
+PASS  atlatl_thrower       base share                         text 0.5  data 0.4857142857142857
+PASS  herbalist            heal per second                    text 30  data 30
+PASS  pelt_rager           frenzy damage %                    text 30  data 30
+PASS  beast_caller         every N s                          text 8  data 8
+PASS  beast_caller         summons alive                      text 2  data 2
+PASS  cave_bear            every N s                          text 14  data 14
+PASS  cave_bear            stun seconds                       text 1  data 1
+PASS  rockfall_shaman      every N s                          text 9  data 9
+PASS  rockfall_shaman      search range                       text 380  data 380
+PASS  elk_chieftain        every N s                          text 12  data 12
+PASS  elk_chieftain        cry seconds                        text 4  data 4
+PASS  elk_chieftain        cleave count                       text 2  data 2
+PASS  war_chariot          charge ×                           text 2  data 2
+PASS  standard_bearer      aura damage %                      text 15  data 15
+PASS  scorpion             minimum range                      text 150  data 150
+PASS  scorpion             pierce count                       text 3  data 3
+PASS  scorpion             base share                         text 0.25  data 0.25
+PASS  thracian_raider      base damage ×                      text 2  data 1.8636363636363635
+PASS  war_elephant         Hardened per hit                   text 6  data 6
+PASS  cretan_archer        minimum range                      text 90  data 90
+PASS  cretan_archer        base share                         text 0.5  data 0.5
+PASS  belly_bowman         aim time (interval × windup)       text 1.4  data 1.4
+PASS  aulos_piper          every N s                          text 10  data 10
+PASS  aulos_piper          move % (aura or cry)               text 30  data 30
+PASS  aulos_piper          cry seconds                        text 4  data 4
+PASS  tragic_chorus        move % (aura or cry)               text 20  data 20
+PASS  minotaur             frenzy damage %                    text 30  data 30
+PASS  longbowman           slow %                             text 20  data 20
+PASS  longbowman           slow seconds                       text 1.5  data 1.5
+PASS  destrier_knight      charge ×                           text 2  data 2
+PASS  ursa_paladin         every N s                          text 15  data 15
+PASS  ursa_paladin         stun seconds                       text 1  data 1
+PASS  ursa_paladin         cleave count                       text 2  data 2
+PASS  brigand              plunder gold                       text 3  data 3
+PASS  brigand              base damage ×                      text 2  data 2
+PASS  crossbowman          aim time (interval × windup)       text 1.8  data 1.75
+PASS  crossbowman          vs armored bonus %                 text 25  data 25
+PASS  yeoman_archer        minimum range                      text 90  data 90
+PASS  yeoman_archer        base share                         text 0.5  data 0.4838709677419355
+PASS  warhammer_sergeant   sunder %                           text 20  data 20
+PASS  warhammer_sergeant   sunder seconds                     text 3  data 3
+PASS  herald               every N s                          text 9  data 9
+PASS  herald               cry seconds                        text 5  data 5
+PASS  kennel_master        every N s                          text 9  data 9
+PASS  kennel_master        summons alive                      text 2  data 2
+PASS  mangonel_cart        minimum range                      text 150  data 150
+PASS  mangonel_cart        base share                         text 0.25  data 0.24390243902439024
+PASS  alchemist            every N s                          text 9  data 9
+PASS  alchemist            search range                       text 360  data 360
+FAIL  kw.warCry.rule       range low (drop-1 criers)          text 8  data 9
+PASS  kw.warCry.rule       range high (drop-1 criers)         text 12  data 12
+
+58 checks, 1 fail

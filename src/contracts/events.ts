@@ -74,7 +74,7 @@ type EventBody =
   | { e: 'turretBuildStart' | 'turretBuilt' | 'turretSold' | 'turretReplaced'; side: Side; mount: number; card: CardId }
   | { e: 'turretFired'; side: Side; mount: number; targetId: number }
   | { e: 'baseDamaged'; side: Side; sourceId: number | null; damage: number; hp: number; maxHp: number }
-  | { e: 'goldEarned'; side: Side; amount: number; reason: 'bounty' | 'passive'; x?: number }
+  | { e: 'goldEarned'; side: Side; amount: number; reason: 'bounty' | 'passive' | 'mint'; x?: number }
   | { e: 'xpEarned'; side: Side; amount: number; reason: 'passive' | 'kill' | 'loss' | 'base' }
   | { e: 'queueChanged'; side: Side }
   /** Queue conversion on evolve (DESIGN A2.4). */
@@ -119,6 +119,8 @@ type EventBody =
   | { e: 'fortPlaced'; side: Side; id: number; card: CardId; pad: number; x: number; cost: number }
   | { e: 'fortBuilt'; id: number }
   | { e: 'fortDecayed'; id: number; creditedTo?: Side }
+  /** A Mint paid its last payout and closed (queue item 42): removed with no bounty; `died` follows. */
+  | { e: 'fortEmptied'; id: number }
   | { e: 'trapArmed'; id: number }
   | { e: 'trapTriggered'; id: number; charge: number; x: number }
   | { e: 'trapExpired'; id: number }

@@ -22,6 +22,7 @@ import type { GpuHooks } from '@/visuals/gpuUpload';
 import { createPlatform } from '@/platform';
 import { EventLog, type KeyValueStore } from './eventLog';
 import { createFallbackBot } from './fallbackBot';
+import { mintStorage } from './mintSwitch';
 import { previewStorage } from './sigSwitch';
 
 export interface ServiceChoice {
@@ -227,6 +228,8 @@ export interface BuildServicesOptions {
    * the real content, meta and save; a fake content (`?sim=fake`) stays fake.
    */
   signatures?: number;
+  /** The Mint preview (`?dev=1&mint=1`, `mintSwitch.ts`; queue item 42): the real content, meta and save with the Mint. */
+  mint?: boolean;
 }
 
 /**
@@ -246,7 +249,10 @@ export async function buildServices(o: BuildServicesOptions = {}): Promise<Servi
   // The preview is dev only (PLAN section 6): a production build never loads `sigPreview.ts`, so `contentFor` and
   // the drops' data (their overlay and counter matrix) stay out of the bundle.
   const drop = import.meta.env.DEV && want.content === 'real' ? (o.signatures ?? 0) : 0;
-  const loaders = import.meta.env.DEV && drop > 0 ? (await import('./sigPreview')).previewLoaders(drop, warn, LOADERS) : LOADERS;
+  const sigLoaders = import.meta.env.DEV && drop > 0 ? (await import('./sigPreview')).previewLoaders(drop, warn, LOADERS) : LOADERS;
+  // the Mint preview (queue item 42, `mintSwitch.ts`): dev only as well, over the drop's loaders
+  const mint = import.meta.env.DEV && want.content === 'real' && o.mint === true;
+  const loaders = mint ? (await import('./mintPreview')).mintLoaders(true, drop, warn, sigLoaders) : sigLoaders;
   const [content, sim, createBot, createArt, audio, saveStore, meta] = await Promise.all([
     load('content', loaders.content, want.content, built, warn),
     load('sim', loaders.sim, want.sim, built, warn),
@@ -274,6 +280,6 @@ export async function buildServices(o: BuildServicesOptions = {}): Promise<Servi
     clock,
     platform: createPlatform(o.platformName ?? 'none'),
     i18n: o.i18n ?? appI18n,
-    eventLog: new EventLog({ clock, store: o.storage ? previewStorage(o.storage, drop) : null }),
+    eventLog: new EventLog({ clock, store: o.storage ? previewStorage(mintStorage(o.storage, mint), drop) : null }),
   };
 }
