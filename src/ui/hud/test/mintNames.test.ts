@@ -25,3 +25,19 @@ describe("the Mint's names", () => {
     expect(hidden).toEqual([]);
   });
 });
+
+describe('the Mint card texts (copy guide keyword template)', () => {
+  const TEMPLATE = 'Mint: pays 25 gold every 10 s, ten times, then closes. Breaking it pays the enemy 75 gold.';
+  it('each is one line of its own flavour, then the Mint template word for word', () => {
+    const flavours = new Set<string>();
+    for (const id of MINT_IDS) {
+      const desc = i18n.t(`card.${id}.desc`);
+      expect(desc.endsWith(` ${TEMPLATE}`), id).toBe(true);
+      const flavour = desc.slice(0, -TEMPLATE.length - 1);
+      expect(flavour.split('. ').length, id).toBe(1);
+      expect(flavour.endsWith('.'), id).toBe(true);
+      flavours.add(flavour);
+    }
+    expect(flavours.size).toBe(MINT_IDS.length);
+  });
+});

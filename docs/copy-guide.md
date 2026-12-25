@@ -83,6 +83,7 @@ the card's own.
 | Long range | "Long range: <lobs> ... from far behind the front, splashing a small area where the target stood. Cannot hit units closer than 90, or air. Half damage to bases." |
 | Raider | "Raider on a <mount>: ... Anything that blocks it wins." |
 | A stun on Legendaries | "... (Legendaries half as long)" |
+| Mint | "Mint: pays 25 gold every 10 s, ten times, then closes. Breaking it pays the enemy 75 gold." (after the card's one-line flavour, word for word) |
 | A signature hint in battle | "<Keyword>: <what it does>. <its answer>." ("Tortoise: arrows glance off; melee breaks it.") |
 
 ## Glossary (one term per concept)

@@ -47,6 +47,15 @@ export interface FortSideStats {
   mintPayouts: number;
   mintEmptied: number;
   mintPaidBack: number;
+  /**
+   * Who built the Mint (queue item 42, phase 4): Mints placed while the side was ahead (its base 5+ points healthier than
+   * the foe's, or within 5 points with the larger army by cost), and of those how many paid back; the rest were placed
+   * level or behind.
+   */
+  mintAhead: number;
+  mintAheadPaid: number;
+  mintBehind: number;
+  mintBehindPaid: number;
 }
 
 export interface FortResult {
@@ -77,7 +86,7 @@ export function planWithForts(content: CompiledContent, base: Plan, kind: FortCh
   return p;
 }
 
-const emptyStats = (): FortSideStats => ({ placed: 0, gold: 0, destroyed: 0, decayed: 0, levies: 0, bountyGiven: 0, kills: 0, fortKills: 0, mintGold: 0, mintPayouts: 0, mintEmptied: 0, mintPaidBack: 0 });
+const emptyStats = (): FortSideStats => ({ placed: 0, gold: 0, destroyed: 0, decayed: 0, levies: 0, bountyGiven: 0, kills: 0, fortKills: 0, mintGold: 0, mintPayouts: 0, mintEmptied: 0, mintPaidBack: 0, mintAhead: 0, mintAheadPaid: 0, mintBehind: 0, mintBehindPaid: 0 });
 
 function seatLabel(s: FortSeat): string {
   return s.kind === 'bot' ? `AI ${s.generalId} T${s.tier}` : `Proxy ${s.proxy}`;
@@ -118,7 +127,21 @@ export function playFortJob(job: FortJob, content: CompiledContent): FortResult 
   const forts = new Map<number, Side>();
   const fortish = (card: CardId | null): boolean => !!card && (!!content.forts[card] || content.units[card]?.levy === true);
   // The Mint: one fort per side stands at a time, so a side's payouts belong to its last placed fort.
-  const mintOf: [{ cost: number; paid: number } | null, { cost: number; paid: number } | null] = [null, null];
+  type MintRun = { cost: number; paid: number; ahead: boolean };
+  const mintOf: [MintRun | null, MintRun | null] = [null, null];
+  const armyCost = (side: Side): number => {
+    let c = 0;
+    for (const u of sim.state.units) if (u.side === side && !u.fort && !u.summoned && u.hp > 0) c += content.units[u.card]?.cost ?? 0;
+    return c;
+  };
+  const aheadAt = (side: Side): boolean => {
+    const me = sim.state.sides[side];
+    const foe = sim.state.sides[(1 - side) as Side];
+    const d = Math.trunc((me.baseHp * 100) / me.baseMaxHp) - Math.trunc((foe.baseHp * 100) / foe.baseMaxHp);
+    if (d >= 5) return true;
+    if (d <= -5) return false;
+    return armyCost(side) > armyCost((1 - side) as Side);
+  };
   match.run({
     onEvents: (ev: readonly SimEvent[]) => {
       for (const e of ev) {
@@ -126,13 +149,18 @@ export function playFortJob(job: FortJob, content: CompiledContent): FortResult 
           forts.set(e.id, e.side);
           st[e.side].placed += 1;
           st[e.side].gold += e.cost;
-          mintOf[e.side] = content.forts[e.card]?.mint ? { cost: e.cost * 1000, paid: 0 } : null;
+          const ahead = content.forts[e.card]?.mint ? aheadAt(e.side) : false;
+          mintOf[e.side] = content.forts[e.card]?.mint ? { cost: e.cost * 1000, paid: 0, ahead } : null;
+          if (content.forts[e.card]?.mint) st[e.side][ahead ? 'mintAhead' : 'mintBehind'] += 1;
         } else if (e.e === 'goldEarned' && e.reason === 'mint') {
           const m = mintOf[e.side];
           st[e.side].mintGold += e.amount;
           st[e.side].mintPayouts += 1;
           if (m) {
-            if (m.paid < m.cost && m.paid + e.amount >= m.cost) st[e.side].mintPaidBack += 1;
+            if (m.paid < m.cost && m.paid + e.amount >= m.cost) {
+              st[e.side].mintPaidBack += 1;
+              st[e.side][m.ahead ? 'mintAheadPaid' : 'mintBehindPaid'] += 1;
+            }
             m.paid += e.amount;
           }
         } else if (e.e === 'fortEmptied') {

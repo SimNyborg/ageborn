@@ -64,6 +64,39 @@ First AI reading (40 matches a row, smoke): the fort-AI mirror with Mints places
 - The foe Mint in the battle shots stands at p 1250 rather than on a foe Home pad, because the sandbox camera does not pan; the foe pads use the same view, mirrored.
 - The gold rate's class is one line in `Tray.tsx`; there is no separate HUD component, since the pips and the coin pop live in the fort view.
 
+## Phase 4: measure and tune (done; one gate open, numbers unchanged)
+
+All runs: `npx tsx tools/sim-cli.ts ... --mint`, tier VII at L7, paired seeds, smoke mode. Content numbers tried with `--patch` (compiled-content override), so the committed content was never edited during the search. Full reports: `docs/reports/cloud-mint-42/forts-*.md`.
+
+**Tool change:** the forts report has a new "Who it helps" table (`tools/forts.ts`, `tools/lib/fortMatch.ts`): Mints placed while ahead (base 5+ points healthier, or level with the larger army by cost) or level/behind, the share of each that paid back, and the Mint gold of the winner and the loser in decisive matches. Test: `tools/test/mint.split.test.ts`.
+
+**Every run, in order:**
+
+| # | Run | n per row | Result |
+|---|---|---|---|
+| 1 | forts placebo, mirror, forced, value, spam, card; 150 g, 10 × 25 | 100 | 17 pass, 18 fail. Card rows +11.5 to +30.0 vs the wall; value 60 / 59%; mirror Bell upper bounds +5.4 / +6.8 |
+| 2 | same rows; 8 payouts (lever 1) | 100 | card rows +7.0 to +29.0 (mean +19.3); value 60 / 60% |
+| 3 | live forts card rows (tower, camp, trap vs wall; stone, medieval, cosmic), for calibration | 100 | −8.0 to +12.0: the live kinds sit within the smoke noise (about ±12) |
+| 4 | card rows; 1 gold per payout (a Mint that only blocks) | 100 | −6.5 to −18.0: without its gold the Mint is worse than a wall, so the edge is the gold, not decoy value |
+| 5 | mirror, forced, value, spam, card; 8 payouts and cost 175 (levers 1 and 2) | 100 | card rows +6.0 to +19.0 (mean +13.2); value 54 / 49% |
+| 6 | mirror, forced, value, card; 8 payouts, cost 175 | 300 | card +9.2 to +20.0 (mean +13.9); value 54.3 / 51.7%; Bell rows pass but forced Standard upper bound +5.0 |
+| 7 | same; 8 payouts, cost 150 | 300 | card +9.0 to +25.0 (mean +17.8); value 57.0 / 52.0%; all Bell rows pass |
+| 8 | same; 150 g, 10 × 25 (as approved) | 300 | card +10.3 to +28.2 (mean +21.0); value 55.0 / 55.7%; all Bell and length rows pass |
+| 9 | turtle, placebo, spam; as approved | 100 | all pass: turtles with Mints (4-6 placed, half destroyed) still win 0%, as without; fort_spam 49 / 50%; placebo 0.0 |
+| 10 | exploits, smoke, with and without `--mint` | 100 | identical (77 pass, 16 fail, the same rows; the turtle 0% rows, no-research, few-then-evolve and the power rows fail on the live content too) |
+| 11 | balance mirror, smoke, with and without `--mint` (`--cards bonker --no-scenarios`) | 200 | identical (29 pass, 10 fail); the full smoke balance (81,600 matches, about 2 h) was stopped because neither the baseline plan nor the proxies carry a Mint, so it cannot differ |
+
+**Gates as approved (run 8, n = 300):** forced and fort-AI mirror Bell Δ −0.7 to +0.7 (upper bounds ≤ +3.6), mean length −6.5 to −19.0 s (matches get shorter): pass. Value 55.0 / 55.7% (band 50-62): pass. fort_spam 49 / 50% (≤ 55): pass. Turtles: pass. Mints per side per Standard War in the fort-AI mirror 1.55 (target 1-4): pass. Static payback: 6 payouts, 60 s after completion (≤ 70 s): pass. **Card rows (each Mint vs its age's wall): +10 to +28, gate ±6 at smoke: fail in every age.**
+
+**Payback and who it helps (run 8):**
+- In the bots' hands nearly every Mint pays back: 97-98% in Short, 92-97% in Standard, whether placed ahead or level/behind, because the bots only build with no threat near. Few are destroyed (0.09-0.13 per side and match).
+- Forced Mints (built whenever the slot allows) pay back 75-84% when placed ahead and 62-63% when level or behind: the trailing side's Mints are the ones that get broken.
+- The winner collects more Mint gold than the loser: 301 vs 169 (mirror, Short), 475 vs 246 (Standard), 180 vs 85 (value, Short). Part of that is cause (the Mint helps win) and part snowball (the side in control keeps it standing). So the Mint helps the leading side more, as the design expected (4.4); the Bell and length rows show it does not lengthen or stall matches.
+
+**Decision: numbers unchanged (150 gold, 25 every 10 s, ten times, 0.5 H).** The design's levers for "too strong" (5.6) were tried in order: 8 payouts barely moved the card rows (−3, inside noise) and 8 payouts at 175 gold lowered them to +14 but pushed the value row to 51.7% Standard (floor 50, smoke floor 47) and halved how often the bots build one (0.58 per Short match). No setting tried passes the card rows without breaking value, and the design says a Mint still failing after its levers goes to the owner with a proposal. Changing the approved player-facing numbers without a green result would only move the problem, so the content keeps the approved numbers and the switch stays off.
+
+**Proposal for the owner** (in the questions below).
+
 ## Feedback answered
 
 - **save versions round 0 (FIX):** mint-42 makes no save change and does not use v19. The War Plan's fort slot already stores any fort card id, and the Mint is only reachable behind `LIVE_MINT` through the dev preview, whose own preview save owns the Mints (`seedPreviewSave`). If the Mint ships, giving players the cards is the release's work; v19 stays reserved for it.
@@ -76,6 +109,13 @@ First AI reading (40 matches a row, smoke): the fort-AI mirror with Mints places
   - N1: Forage dropped from A3. N2: Comet Mine is now **Ore Crane** (`ore_crane`). N3: "Gold Printer" fits; "Hammer Mint" did not, so the Medieval Mint is now **Penny Forge** (`penny_forge`). `src/ui/hud/test/mintNames.test.ts` fits all eight names in the tightest tray box with the tray's own fitter.
 
 - **phase 0 round 2 (PASS), nit N1:** A9 now gives the order that works with both branches: drop, then Mint, then item 12's paths, as `withUpgradePaths(mintContentFor({ signatures }))`.
+
+- **phase 1 round 1 (FIX):**
+  1. The copy guide's keyword templates have a Mint row: "Mint: pays 25 gold every 10 s, ten times, then closes. Breaking it pays the enemy 75 gold." Each of the eight card texts is now its own one-line flavour followed by that template word for word; `src/ui/hud/test/mintNames.test.ts` checks the shape and that no two flavours repeat.
+  - N1: there was no audio change, so the comment was wrong. The battle plays the fort template's sounds and `coin_gain` for a payout; the Mint's `sfx` now names those same template sounds (`fort_place`, `fort_complete`, `fort_collapse`), the comment says so, and dedicated Mint sounds stay on the A7 list. A Mint now hits in its own material (`MINT_MATERIAL`: wood to Medieval, stone for the Assay House, metal for the Stamp Mill, Bank Vault and Ore Crane, energy for the Gold Printer) instead of the wood default. Tested in `src/render/test/mint.test.ts`.
+  - N2: phase 4 measured it (above).
+- **phase 2 round 1:** PASS, nothing to do.
+- **Item 58** (`docs/design-history/item58-strategic-depth.md`, landed on main-ipy06f): it leaves the Mint's gold untouched and adds future gates for it (a Mint opener against a pressure opener 45-55%, "attack it when placed" worth at least +8 points, SK4 at least 70% with the Mint in the greedy plan) plus a payback line in its match report and `singleOut` able to target a Mint. Those tools and rules do not exist on this branch; nothing here blocks them (the Mint is an ordinary fort unit to target, and the forts report already has the payback numbers).
 
 ## Name checks (web search, 2026-12-24)
 
@@ -92,4 +132,8 @@ First AI reading (40 matches a row, smoke): the fort-AI mirror with Mints places
 
 ## Questions
 
-None yet.
+1. **The Mint beats the wall by 10-28 points when both are built every time the slot allows** (the per-card rows; target ±6 at this sample size). Everything else passes with the approved numbers. Two ways forward:
+   - (a) Accept that an income fort beats a wall in that forced test, and gate the Mint on the rows where a player chooses (value 50-62%, the mirrors, spam, turtles), which pass. Risk: in a War Plan many players may stop picking walls.
+   - (b) Make it weaker: 8 payouts and 175 gold (measured: card rows about +14, value 52-54%), and if that is not enough, a longer first payout. Risk: the bots then build it half as often, and it may feel like a poor deal.
+   My recommendation is (a) plus watching the pick rate once it ships, because the forced test compares an investment with a pure defence and the choice rows show no exploit.
+2. The exploit and balance suites never field a Mint (their plans and proxies have none), so they cannot catch Mint exploits yet. The design's `mint_rush` and `mint_turtle` proxies are not built (the forts turtle row with forced Mints stands in for `mint_turtle`). Should they be built before release?

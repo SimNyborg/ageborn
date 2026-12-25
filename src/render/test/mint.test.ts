@@ -118,3 +118,17 @@ describe("the HUD's gold rate with a Mint", () => {
     expect(mintGoldPerSec({ ...done, phase: 'siege' }, content, 0)).toBe(0);
   });
 });
+
+describe('the Mint sounds (no sounds of its own yet)', () => {
+  it('names template sounds that exist, and hits in its own material', async () => {
+    const { sounds } = await import('@/audio/sounds');
+    const { MINT_MATERIAL, fortHitSound } = await import('../fortFeel');
+    for (const f of Object.values(content.forts)) {
+      if (f.fortKind !== 'mint') continue;
+      for (const id of Object.values(f.sfx)) if (id) expect(sounds[id], `${f.id} ${id}`).toBeDefined();
+      expect(MINT_MATERIAL[f.id], f.id).toBeDefined();
+      expect(sounds[fortHitSound(f.id)], f.id).toBeDefined();
+    }
+    expect(fortHitSound('bank_vault')).toBe('fort_hit_metal');
+  });
+});

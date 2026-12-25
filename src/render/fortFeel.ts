@@ -59,8 +59,20 @@ export const FORT_MATERIAL: Readonly<Record<string, FortMaterial>> = {
   stardust_snare: 'energy',
 };
 
+/** The Mints' materials (queue item 42, behind its switch): what each age's building is drawn from. */
+export const MINT_MATERIAL: Readonly<Record<CardId, FortMaterial>> = {
+  gold_sluice: 'wood',
+  coin_press: 'wood',
+  penny_forge: 'wood',
+  assay_house: 'stone',
+  stamp_mill: 'metal',
+  bank_vault: 'metal',
+  gold_printer: 'energy',
+  ore_crane: 'metal',
+};
+
 export function fortMaterial(card: CardId): FortMaterial {
-  return FORT_MATERIAL[card] ?? 'wood';
+  return FORT_MATERIAL[card] ?? MINT_MATERIAL[card] ?? 'wood';
 }
 
 /** A13 fort sound ids. */

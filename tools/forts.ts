@@ -240,6 +240,14 @@ export interface RowSummary {
   mintGold: number;
   mintEmptied: number;
   mintPaidBack: number;
+  /** The Mint by who built it (phase 4): Mints per side and match placed ahead / level or behind, and the share of each that paid back (%). */
+  mintAhead: number;
+  mintAheadPaidPct: number;
+  mintBehind: number;
+  mintBehindPaidPct: number;
+  /** Decisive matches: Mint gold per match of the winner and of the loser (mirrors: both sides counted). */
+  mintGoldWinner: number;
+  mintGoldLoser: number;
 }
 
 export interface RowDelta {
@@ -287,6 +295,35 @@ export function summarize(tag: string, rs: readonly FortResult[]): RowSummary {
     mintGold: per((r, s) => r.sides[s].mintGold / 1000),
     mintEmptied: per((r, s) => r.sides[s].mintEmptied),
     mintPaidBack: per((r, s) => r.sides[s].mintPaidBack),
+    ...mintSplit(ok, sides),
+  };
+}
+
+/** The Mint by lead at placement and by result (queue item 42 phase 4: does it help the leading or the trailing side?). */
+function mintSplit(ok: readonly FortResult[], sides: (r: FortResult) => (0 | 1)[]): Pick<RowSummary, 'mintAhead' | 'mintAheadPaidPct' | 'mintBehind' | 'mintBehindPaidPct' | 'mintGoldWinner' | 'mintGoldLoser'> {
+  let a = 0, ap = 0, b = 0, bp = 0, n = 0;
+  const win: number[] = [];
+  const lose: number[] = [];
+  for (const r of ok) {
+    for (const s of sides(r)) {
+      const st = r.sides[s];
+      a += st.mintAhead ?? 0;
+      ap += st.mintAheadPaid ?? 0;
+      b += st.mintBehind ?? 0;
+      bp += st.mintBehindPaid ?? 0;
+      n += 1;
+    }
+    if (r.winner === null) continue;
+    win.push(r.sides[r.winner].mintGold / 1000);
+    lose.push(r.sides[(1 - r.winner) as 0 | 1].mintGold / 1000);
+  }
+  return {
+    mintAhead: n ? a / n : 0,
+    mintAheadPaidPct: a ? (100 * ap) / a : Number.NaN,
+    mintBehind: n ? b / n : 0,
+    mintBehindPaidPct: b ? (100 * bp) / b : Number.NaN,
+    mintGoldWinner: mean(win),
+    mintGoldLoser: mean(lose),
   };
 }
 
@@ -430,6 +467,8 @@ export function fortsSections(report: Report<FortsData>): string[] {
   ];
 }
 
+const pct = (x: number): string => (Number.isFinite(x) ? `${fmtNum(x, 0)}%` : '-');
+
 /** The Mint's own table (queue item 42): only rows that built one, so live runs print nothing new. */
 function mintSection(d: FortsData): string[] {
   const rows = d.rows.filter((r) => r.mintGold > 0 || r.tag.includes('mint'));
@@ -439,6 +478,11 @@ function mintSection(d: FortsData): string[] {
       markdownTable(
         ['Row', 'n', 'Placed', 'Gold paid out', 'Paid back', 'Closed empty', 'Destroyed', 'Bounty given'],
         rows.map((r) => [r.tag, r.n, fmtNum(r.placed, 2), fmtNum(r.mintGold, 0), fmtNum(r.mintPaidBack, 2), fmtNum(r.mintEmptied, 2), fmtNum(r.destroyed, 2), fmtNum(r.bountyGiven, 0)]),
+      ) +
+      '\n\nWho it helps: Mints per side and match placed while ahead (base 5+ points healthier, or level with the larger army by cost) or level/behind, the share of each that paid back, and the Mint gold of the winner and the loser in decisive matches.\n\n' +
+      markdownTable(
+        ['Row', 'Ahead', 'Paid back (ahead)', 'Level/behind', 'Paid back (behind)', 'Mint gold, winner', 'Mint gold, loser'],
+        rows.map((r) => [r.tag, fmtNum(r.mintAhead, 2), pct(r.mintAheadPaidPct), fmtNum(r.mintBehind, 2), pct(r.mintBehindPaidPct), fmtNum(r.mintGoldWinner, 0), fmtNum(r.mintGoldLoser, 0)]),
       ),
   ];
 }
