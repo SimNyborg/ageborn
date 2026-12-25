@@ -204,3 +204,84 @@ push 2 unchanged).
    means and does not break if a General ever gets a favourite opening.
 2. Round 2's nits 1-3 still apply (Arena 1's "46 lists" are one troop set; `recruits` outside `Content`;
    `src/app/live/match.ts` outside the file list).
+
+## fix55-opponents round 4: PASS (merge-ready 073ec7efb9aa7bb98262e94bcaffd50c72864ac7)
+
+Scope: push 4, `ec9bc4715dd95aa70da01d80a383cccdd667f5ed` (round 3 FIX 1 the Twins' Modern and Future, `b86e2543`;
+round 2 FIX 1 / round 3 FIX 2 Arena 8, `b7d03778`; round 2 FIX 2 / round 3 FIX 3 the fixture request, `84af7c1b`),
+plus the branch tip `073ec7ef`, which adds only the report.
+
+### How I checked
+
+- Trial merge of `ec9bc471` onto `origin/main-ipy06f` at `e698c8bf`: clean (auto-merged `types.ts`,
+  `matchmaking.ts`, `VsScreen.tsx`); no change to `package.json` or the lockfile.
+- `npm run typecheck` and eslint on the repo: clean.
+- The whole vitest suite: 555 files passed, 1 skipped; 11,103 tests passed, 3 skipped. No timeouts this time.
+- Simulation untouched: no change under `src/sim` or `tests/`; `SIM_VERSION` 10.0.0. The same 36 seeded bot-vs-bot
+  matches (6 pairs, 2 seeds, live and drops 1 and 2): 34 identical to the base; the 2 that differ are rook-twins
+  (d1 s2, d2 s1), the intended weight swap, as in round 3.
+- Labelled AI modes: the 1,456-spec dump (War Path, Conquest, Daily, Skirmish, labelled Ladder): 111 specs differ from
+  the base, every one a Twins spec (116 in round 3; Modern and Future now match live again).
+- The Twins' War Path levels, on seeds the builder did not use (260-419, 160 per level), the builder's
+  `warpath.ts` on the base (live plans and AI) and on the merge, player win % at Normal. Below, "both" pools my 160 with
+  the builder's 160 (100-259), so 320 paired seeds per level:
+
+  | Level (role band) | live | push 4 | change | builder's change | both |
+  |---|---|---|---|---|---|
+  | Gunpowder L5, Lieutenant (40-55) | 36.2 | 30.0 | -6.2 | +1.9 | -2.2 |
+  | Gunpowder L8, Counter (50-65) | 40.6 | 33.8 | -6.9 | -5.6 | -6.2 |
+  | Industrial L10, boss (25-40) | 36.2 | 31.9 | -4.4 | -6.2 | -5.3 |
+  | Modern L1, Intro (85-95) | 69.4 | 61.9 | -7.5 | +3.8 | -1.9 |
+  | **Modern L7, Ramp (60-75)** | 61.2 | 60.0 | **-1.2** | -1.9 | **-1.6** |
+  | Future L2, Practice (65-80) | 56.2 | 56.2 | 0.0 | +2.5 | +1.2 |
+  | Future L7, Ramp (60-75) | 54.4 | 51.9 | -2.5 | -1.2 | -1.9 |
+  | Cosmic L3, Mix (65-80) | 51.9 | 46.9 | -5.0 | -5.6 | -5.3 |
+  | Cosmic L8, Counter (50-65) | 45.0 | 53.1 | +8.1 | -5.0 | +1.6 |
+  | All nine | 50.1 | 47.3 | -2.8 | -1.9 | -2.4 |
+
+- The A6.8 strength check for Arena 8 (`strength.ts 7 200 400 <format>`, `REF_UP=1`, fresh seeds 200-399, the
+  Warden seeds left out of both sides), bot wins %:
+
+  | Arena 8 format | labelled | found | change | builder's change (161) | both (319) |
+  |---|---|---|---|---|---|
+  | Standard (158) | 50.0 | 47.5 | -2.5 | -6.2 | -4.4 |
+  | Full War (158) | 49.4 | 39.2 | -10.1 | +6.2 | -1.9 |
+
+  Short was not rerun: the override starts at Gunpowder, and the new test pins Arena 8 Short and Arena 7 picks as
+  identical with and without it (I read the test; it compares whole specs over 80 saves).
+- The fixture request's diff (`docs/requests/fix55-opponents-vs-fixture-levels.md`): `git apply --check` passes on the
+  merge. Applied for one capture only and then reverted: the gallery's `#screens/vs-player` reads "Plan Lv 3.9" beside
+  "1,064 Arena 4" (`fix55-opponents/r4-gallery-vs-player-with-request-844x390.jpg`). No other capture: nothing in the
+  game's screens changed in this push.
+- AI-tells and copy: no new player-facing string. The new comments and decisions lines are specific and say why.
+
+### What holds
+
+- **Round 3 FIX 1 (Modern L7): fixed.** The Twins' Modern and Future troops are back to live; Ada still shows by her
+  builder turrets in four ages, the Herbalist and the Medieval archers, Ivo by the runners, and every age by the
+  weights of the twin in charge. Modern L7 is within 2 points of live on two independent samples. On the pooled 320
+  seeds every Twins level is within 7 points of live, and the round 3 FIX asked for that.
+- **Round 2 FIX 1 / round 3 FIX 2 (Arena 8): fixed, in data.** `recruits.byArena[8]` (Commons from Gunpowder on) is
+  scoped to Arena 8's late ages, the rule is a small pure function (`ownershipAt`), and the test proves that Short and
+  Arena 7 do not move. Pooled over 319 seeds, Standard and Full are within 5 points, and in the easier direction for
+  the player. The builder named how to remove it (item 58 phase B).
+- **Round 2 FIX 2 / round 3 FIX 3 (the gallery): answered.** A request with a tested diff to the file's owner is what
+  the FIX asked for; the diff applies and produces "Plan Lv 3.9". The real game was never affected.
+- Round 3 nit (Commander detection): the builder's answer holds. `botProfile` rewrites a Commander's `generalId`, so
+  the `favorite:` opening is the mark the controller can see, and the comment says so.
+
+### Nits (never blocking)
+
+1. **The sample noise is as large as the tolerance.** Arena 8 Full War read +6.2 on the builder's seeds and -10.1 on
+   mine, and Modern L1 and Cosmic L8 swing by 11-13 points between samples. Pooled, they are fine. But one run of 160
+   seeds cannot tell a real 7-point shift from luck. Item 58 phase B and change 10 should gate on at least 300 paired
+   seeds or on the pooled figure.
+2. **Two Twins levels are a little harder on both samples.** Gunpowder L8 is -5.6 and -6.9, Cosmic L3 -5.6 and -5.0
+   (Cosmic changes only by Ivo's weights). Both levels already sat under their role bands on live, and both are inside
+   the tolerance. Item 58 change 10 should look at them first when it reruns the War Path.
+3. **An Arena 8 found player now fields mostly Commons from Gunpowder on.** VS shows the plan level, not rarities, so
+   it does not show on screen. A watchful top-arena player may still notice that their "opponent" never plays Epics late
+   in the game. This is the cost of a stopgap the builder already marked for removal in phase B. Keep it on that
+   list.
+4. `recruits.byArena` is checked by neither schema nor content hash. This is the same root cause as round 2 nit 2
+   (`recruits` lives outside `Content`).
