@@ -4843,10 +4843,14 @@ PLAN-3 section 6.1 items 1-3; DESIGN B15.5 lists the contracts. Choices where th
 - **The power rows use a real cast.** `runLane3`'s `castAt` puts a power in one side's slot and sends a `power`
   command at each enemy planter as its charge sticks, or each diver as it locks, with gold, reload and lockout topped
   up, so the row reads K3a's catch, not the economy. Every harmful power of the age that can hit the source is tried
-  and the best judges the row (≥ 90%, and more than without); each is reported, so a power out of reach shows as a
-  true read rather than a failed row (REVIEW-D3S round 4).
+  and the best judges the row (≥ 90%, and more than without); each is reported, so one weak power does not fail
+  the row (REVIEW-D3S round 4).
 - **The chip-key check calls `kwChipKeys`** and checks the rule key as well as the name; the Flying exception comes
   from the helper, not from a list of our own.
+- **A power row tries each power at once and late** (`LATE_CAST_TICKS`, 0.5 s before the blast or the impact): the
+  catch is judged at the cast's start, so a cast on the lock tick can find a diver still over its own half; the late
+  try is the player's timing (REVIEW-D3S round 5).
+- **The battle test asks every drop-3 kind to fire** now that K3a and K3b are both on main (REVIEW-D3S round 5).
 
 ## Signatures drop 3 (CONTENT-3): the Modern overlay, C3a (2026-12-25)
 

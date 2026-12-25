@@ -30,8 +30,10 @@
  *
  * The power rows (`fuse_dud` "power", `dive_aa` "power") use {@link runLane3}'s `castAt`: the age's harmful powers that
  * can hit the source (ground for a planter, air for a diver; A18.17.18 judges the catch at the cast, the lead's ruling
- * 14.1.1) are each tried on every seed, and the best one judges the row; a power out of reach (a `home` power over a
- * ball in the enemy half) is a true read and shows in the note.
+ * 14.1.1) are each tried on every seed, cast at once (as the charge sticks or the dive locks) and late (inside the
+ * last second, {@link LATE_CAST_TICKS} before the blast or the impact: the player's timing), and the best try judges
+ * the row; every try shows in the note. A cast at once can find a diver still over its own half, out of a `home`
+ * power's reach (the catch is judged at the cast's start, ruling 14.1.1); the late try meets it at the point.
  */
 import type { AgeId, CardId, CompiledContent, PowerDef, UnitDef } from '../../src/contracts';
 import { agesOf, unitsOfAge } from '../lib/plans';
@@ -128,21 +130,27 @@ export function catchPowers(content: CompiledContent, age: AgeId, air: boolean):
     .sort((a, b) => rank(a) - rank(b) || a.cost - b.cost || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
 
-/** A power row's tries: each power's share (bp, null with nothing resolved), casts and rejections, best first. */
+/** `castAt`'s late try: the cast this many ticks before the blast or the impact, inside the last second (A18.17.18). */
+export const LATE_CAST_TICKS = 10;
+
+/** A power row's tries: each power, cast at once and late, with its share (bp, null with nothing resolved), casts and rejections, best first. */
 interface PowerTry {
   power: CardId;
+  late: boolean;
   share: number | null;
   casts: number;
   rejected: number;
   fired: number;
 }
 
-function powerTries(powers: readonly PowerDef[], play: (power: CardId) => Lane3Run[], share: (runs: Lane3Run[]) => number | null, fired: (runs: Lane3Run[]) => number): PowerTry[] {
+function powerTries(powers: readonly PowerDef[], play: (power: CardId, late: number | undefined) => Lane3Run[], share: (runs: Lane3Run[]) => number | null, fired: (runs: Lane3Run[]) => number): PowerTry[] {
   return powers
-    .map((p) => {
-      const runs = play(p.id);
+    .flatMap((p) => [false, true].map((late) => ({ p, late })))
+    .map(({ p, late }) => {
+      const runs = play(p.id, late ? LATE_CAST_TICKS : undefined);
       return {
         power: p.id,
+        late,
         share: share(runs),
         casts: runs.reduce((n, r) => n + r.casts, 0),
         rejected: runs.reduce((n, r) => n + Object.values(r.castRejected).reduce((a, b) => a + b, 0), 0),
@@ -152,8 +160,10 @@ function powerTries(powers: readonly PowerDef[], play: (power: CardId) => Lane3R
     .sort((a, b) => (b.share ?? -1) - (a.share ?? -1));
 }
 
+const when = (t: PowerTry): string => (t.late ? 'late' : 'at once');
+
 const triesNote = (tries: readonly PowerTry[]): string =>
-  tries.map((t) => `${t.power} ${t.share === null ? 'n/a' : pct(t.share)} (${t.casts} casts${t.rejected > 0 ? `, ${t.rejected} rejected` : ''})`).join('; ');
+  tries.map((t) => `${t.power} ${when(t)} ${t.share === null ? 'n/a' : pct(t.share)} (${t.casts} casts${t.rejected > 0 ? `, ${t.rejected} rejected` : ''})`).join('; ');
 
 /** The number of `card` closest to `gold` (at least 1). */
 const countFor = (u: UnitDef, gold: number): number => Math.max(1, Math.round(gold / Math.max(1, u.cost)));
@@ -216,14 +226,14 @@ function fusePowerRow(content: CompiledContent, t: UnitDef, hull: UnitDef, plain
   if (powers.length === 0) return missing('fuse_dud', 'a power on the planter', t.id, 'harmful power that hits the planter');
   const tries = powerTries(
     powers,
-    (power) => seeded(content, (seed) => ({ groups: [[G(hull.id, 2, 450)], [G(t.id, 2, 300)]], hold: [480, null], seconds: 40, seed, castAt: { side: 0, power, on: 'fuse' } })),
+    (power, late) => seeded(content, (seed) => ({ groups: [[G(hull.id, 2, 450)], [G(t.id, 2, 300)]], hold: [480, null], seconds: 40, seed, castAt: { side: 0, power, on: 'fuse', ...(late !== undefined ? { late } : {}) } })),
     (runs) => dudShareBp(sum(runs)),
     (runs) => total(runs, (c) => c.fuseStuck),
   );
   const best = tries[0] as PowerTry;
   const share = best.share ?? 0;
   return judged({
-    scenario: 'fuse_dud', sub: 'a power on the planter', threat: t.id, answer: `${hull.id} ×2 casting ${best.power}`, ok: share >= POWER_CATCH_MIN_BP && share > plainShare,
+    scenario: 'fuse_dud', sub: 'a power on the planter', threat: t.id, answer: `${hull.id} ×2 casting ${best.power} ${when(best)}`, ok: share >= POWER_CATCH_MIN_BP && share > plainShare,
     value: share, offValue: plainShare, target: `≥ ${pct(POWER_CATCH_MIN_BP)} duds for the best power, more than unstunned`, fired: best.fired,
     note: triesNote(tries),
   });
@@ -286,12 +296,12 @@ function diveRows(content: CompiledContent, t: UnitDef): Scenario3Row[] {
     const spoiled = (runs: Lane3Run[]) =>
       spoiledShareBp({ diveStrike: { bomb: total(runs, (c) => c.diveStrike.bomb), strafe: total(runs, (c) => c.diveStrike.strafe) }, diveSpoiled: { bomb: total(runs, (c) => c.diveSpoiled.bomb), strafe: total(runs, (c) => c.diveSpoiled.strafe) } }, shape);
     const without = spoiled(ballOn) ?? 0;
-    const tries = powerTries(airPowers, (power) => seeded(content, (s) => ({ ...front(s, false), castAt: { side: 0, power, on: 'dive' } })), spoiled, (runs) => total(runs, (c) => c.diveLock[shape]));
+    const tries = powerTries(airPowers, (power, late) => seeded(content, (s) => ({ ...front(s, false), castAt: { side: 0, power, on: 'dive', ...(late !== undefined ? { late } : {}) } })), spoiled, (runs) => total(runs, (c) => c.diveLock[shape]));
     const best = tries[0] as PowerTry;
     const share = best.share ?? 0;
     rows.push(
       judged({
-        scenario: 'dive_aa', sub: `${shape}, a power on the diver`, threat: t.id, answer: `${shooter.id} ×6 held, casting ${best.power}`, ok: share >= POWER_CATCH_MIN_BP && share > without,
+        scenario: 'dive_aa', sub: `${shape}, a power on the diver`, threat: t.id, answer: `${shooter.id} ×6 held, casting ${best.power} ${when(best)}`, ok: share >= POWER_CATCH_MIN_BP && share > without,
         value: share, offValue: without, target: `≥ ${pct(POWER_CATCH_MIN_BP)} spoiled for the best power, more than without`, fired: best.fired, note: triesNote(tries),
       }),
     );

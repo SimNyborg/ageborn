@@ -15,7 +15,9 @@
  *
  * The other, `castAt`, gives one side a power in its slot (for every age of its plan) and casts it, as a command,
  * aimed at the source of each charge stuck (`fuse`) or dive locked (`dive`) by the other side, on the next tick (the
- * `fuse_dud` and `dive_aa` power rows: K3a judges the catch at the cast). Gold and the reload are topped up before
+ * `fuse_dud` and `dive_aa` power rows: K3a judges the catch at the cast). With `late`, the cast waits until `late`
+ * ticks before the charge's blast or the dive's impact instead (the player's timing: anti-air meets the diver at the
+ * point inside the telegraph, A18.17.18). Gold and the reload are topped up before
  * each cast and the lockout cleared, so the row reads the rule, not the economy; rejections are counted by reason.
  */
 import type { CardId, CompiledContent, Side, Tag, TimedCommand } from '../../src/contracts';
@@ -52,7 +54,7 @@ export interface Lane3 {
   /** Stun each planter this long after each charge it sticks (`fuse_dud`). */
   stunPlanters?: { afterTicks: number; ticks: number };
   /** One side casts `power` at each enemy planter (`fuse`) or diver (`dive`) as its charge sticks or its dive locks. */
-  castAt?: { side: Side; power: CardId; on: 'fuse' | 'dive' };
+  castAt?: { side: Side; power: CardId; on: 'fuse' | 'dive'; late?: number };
   /** Stop when either side's counted units are all dead (default), or play the whole time. */
   until?: 'wiped' | 'time';
 }
@@ -151,8 +153,12 @@ export function runLane3(content: CompiledContent, s: Lane3): Lane3Run {
     casts: 0,
     castRejected: {},
   };
-  /** `castAt`: the enemy sources to aim at on the next tick. */
-  let aims: number[] = [];
+  /** `castAt`: the enemy sources to aim at, by the tick of the cast. */
+  const aimAt = new Map<number, number[]>();
+  const aimFor = (id: number, due: number): void => {
+    const at = cast?.late === undefined ? sim.state.tick + 1 : Math.max(sim.state.tick + 1, due - cast.late);
+    aimAt.set(at, [...(aimAt.get(at) ?? []), id]);
+  };
   let seq = 0;
   const cardOf = new Map<number, CardId>(ctx.s.units.map((u) => [u.id, u.card]));
   const sideOf = new Map<number, Side>(ctx.s.units.map((u) => [u.id, u.side]));
@@ -171,8 +177,9 @@ export function runLane3(content: CompiledContent, s: Lane3): Lane3Run {
       stuns.delete(sim.state.tick);
     }
     const commands: TimedCommand[] = [];
+    const aims = aimAt.get(sim.state.tick + 1) ?? [];
+    aimAt.delete(sim.state.tick + 1);
     const target = aims.map((id) => ctx.s.units.find((x) => x.id === id)).find((u) => u !== undefined && u.hp > 0);
-    aims = [];
     if (cast && slot && target) {
       devSetGold(sim, cast.side, 100_000);
       devSetPower(sim, cast.side, PPM, slot);
@@ -201,10 +208,10 @@ export function runLane3(content: CompiledContent, s: Lane3): Lane3Run {
           if (cast && e.side === cast.side && e.t === 'power') run.castRejected[e.reason] = (run.castRejected[e.reason] ?? 0) + 1;
           break;
         case 'dive':
-          if (e.phase === 'telegraph' && cast?.on === 'dive' && sideOf.get(e.id) !== cast.side) aims.push(e.id);
+          if (e.phase === 'telegraph' && cast?.on === 'dive' && sideOf.get(e.id) !== cast.side) aimFor(e.id, e.impactTick);
           break;
         case 'fuse':
-          if (e.phase === 'stuck' && cast?.on === 'fuse' && sideOf.get(e.by) !== cast.side) aims.push(e.by);
+          if (e.phase === 'stuck' && cast?.on === 'fuse' && sideOf.get(e.by) !== cast.side) aimFor(e.by, e.blastTick);
           if (e.phase === 'stuck' && s.stunPlanters) {
             const at = e.tick + s.stunPlanters.afterTicks;
             stuns.set(at, [...(stuns.get(at) ?? []), e.by]);

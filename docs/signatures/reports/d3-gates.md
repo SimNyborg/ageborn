@@ -8,6 +8,17 @@ is listed below with what it waits for. Branch `d3-gates`, merged up to `main-ip
 Brief: PLAN-3 section 6.10, only the parts that run now behind the switch (PLAN-3 section 4). Everything plays a
 drop-3-shaped fixture (`tools/test/drop3Fixture.ts`); none of it changes `src/`.
 
+## Round 5 (REVIEW-D3S, checked at ba6ec51): PASS, merged; the two nits taken
+
+- **`aa_screen`'s 0% was timing, not reach:** the catch is judged at the cast's start (ruling 14.1.1), and a cast on
+  the lock tick finds the diver still over its own half. `castAt` now has `late`: the cast waits until
+  `LATE_CAST_TICKS` (10 ticks, 0.5 s) before the blast or the impact, the player's timing inside the telegraph.
+  Every power is tried at once and late, the best try judges the row, and the note names both. On `--signatures 3`:
+  AA Screen late 100% spoiled (at once 0%); the Sniper Team on the planter 75% late (50% at once); every other try
+  100%.
+- **The battle test now asks every kind to fire:** with K3a and K3b both on main, the per-track clause is replaced by
+  "every kind of both tracks fires" (fuse 19, bomb 6, strafe 9, switch 32, marks 14, primed 48, staggers 22).
+
 ## FIX round 4 (REVIEW-D3S, checked at 807145b): answered
 
 Merged `main-ipy06f` f2ba3e4: SIM-A3 (6e54b9c), SIM-B3 (8c06af0) and C3a (e5f3f21) are all in.
@@ -27,7 +38,8 @@ Merged `main-ipy06f` f2ba3e4: SIM-A3 (6e54b9c), SIM-B3 (8c06af0) and C3a (e5f3f2
      Barrage, Concussion Shells, Tank Rush and the Carpet Bomber each 100%; the Sniper Team 50% (its strike locks the
      unit it picks, not always the planter).
    - `dive_aa`, a power on the Dive Bomber: 100% spoiled against 0% without (pass): Creeping Barrage and the Sniper
-     Team 100%; AA Screen 0%, a true read (a `home` power cannot reach a ball held in the enemy half).
+     Team 100%. AA Screen read 0% here, and I called it out of reach; round 5 showed that was a timing artefact (see
+     FIX round 5).
 3. **The chip-key check (nit 2)** calls CONTENT-3's `kwChipKeys` and checks both the name and the rule key of every
    variant chip (a variant that reads its family's chip, Flying, is the family's check). Tested on hand-made rows
    (a missing `.rule` is named) and on every drop.
