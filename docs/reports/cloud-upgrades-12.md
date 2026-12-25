@@ -73,8 +73,12 @@ switch, off in the live game.
   returns false for `pathBraced(e)`. New test in `src/sim/test/signatures2b.overrun.test.ts` (a bonker passes before
   Phalanx and stops it after). Off the switch nothing changes (no unit has a path effect); all 56 sim test files pass,
   goldens included. A.9's table lists `overrun.ts`.
-- `origin/main-ipy06f` is merged into the branch in the same push (the conflict in `docs/decisions.md` kept both
-  sides).
+- `origin/main-ipy06f` is merged into the branch (`baa8599e`). It conflicted in ten files, all with the lead-a-troop
+  prototype (item 28) and `docs/decisions.md`: the hash tags (lead's −71/−73 beside ours, −121 to −123), the state
+  and observation fields, the event mapper's silent cases, the proxy ids, the sim-cli flags and report title, and
+  `damage.ts`, where Phalanx's brace now sits inside the strike's bonus rule (a strike still hits braced troops, as
+  item 28 wants). Every resolution keeps both sides. After the merge: typecheck, lint and build clean; the full suite
+  passes (462 files, 9,998 tests, 2 skipped), goldens and replays included.
 
 ### phase 3 round 1 (FIX), answered in the commit after `d384a107`
 
