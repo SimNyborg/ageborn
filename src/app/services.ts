@@ -23,7 +23,7 @@ import { createPlatform } from '@/platform';
 import { EventLog, type KeyValueStore } from './eventLog';
 import { createFallbackBot } from './fallbackBot';
 import { mintStorage } from './mintSwitch';
-import { previewStorage } from './sigSwitch';
+import { isPreview, previewStorage, type Preview } from './sigSwitch';
 
 export interface ServiceChoice {
   content: 'real' | 'fake';
@@ -228,6 +228,8 @@ export interface BuildServicesOptions {
    * the real content, meta and save; a fake content (`?sim=fake`) stays fake.
    */
   signatures?: number;
+  /** Item 15's merge preview (`?dev=1&merge=1`, `sigSwitch.ts`): the Future and Cosmic merged, with a save of its own. */
+  merge15?: boolean;
   /** The Mint preview (`?dev=1&mint=1`, `mintSwitch.ts`; queue item 42): the real content, meta and save with the Mint. */
   mint?: boolean;
 }
@@ -249,9 +251,10 @@ export async function buildServices(o: BuildServicesOptions = {}): Promise<Servi
   // The preview is dev only (PLAN section 6): a production build never loads `sigPreview.ts`, so `contentFor` and
   // the drops' data (their overlay and counter matrix) stay out of the bundle.
   const drop = import.meta.env.DEV && want.content === 'real' ? (o.signatures ?? 0) : 0;
-  const sigLoaders = import.meta.env.DEV && drop > 0 ? (await import('./sigPreview')).previewLoaders(drop, warn, LOADERS) : LOADERS;
-  // the Mint preview (queue item 42, `mintSwitch.ts`): dev only as well, over the drop's loaders
-  const mint = import.meta.env.DEV && want.content === 'real' && o.mint === true;
+  const preview: Preview = { drop, merge15: import.meta.env.DEV && want.content === 'real' && o.merge15 === true };
+  const sigLoaders = import.meta.env.DEV && isPreview(preview) ? (await import('./sigPreview')).previewLoaders(preview, warn, LOADERS) : LOADERS;
+  // the Mint preview (queue item 42, `mintSwitch.ts`): dev only as well, over the drop's loaders (not with item 15's merge)
+  const mint = import.meta.env.DEV && want.content === 'real' && o.mint === true && !preview.merge15;
   const loaders = mint ? (await import('./mintPreview')).mintLoaders(true, drop, warn, sigLoaders) : sigLoaders;
   const [content, sim, createBot, createArt, audio, saveStore, meta] = await Promise.all([
     load('content', loaders.content, want.content, built, warn),
@@ -280,6 +283,6 @@ export async function buildServices(o: BuildServicesOptions = {}): Promise<Servi
     clock,
     platform: createPlatform(o.platformName ?? 'none'),
     i18n: o.i18n ?? appI18n,
-    eventLog: new EventLog({ clock, store: o.storage ? previewStorage(mintStorage(o.storage, mint), drop) : null }),
+    eventLog: new EventLog({ clock, store: o.storage ? previewStorage(mintStorage(o.storage, mint), preview) : null }),
   };
 }

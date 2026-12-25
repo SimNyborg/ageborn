@@ -120,6 +120,8 @@ export function sourceText(t: (key: string, params?: Record<string, string | num
   const h = sourceHint(x);
   const s = x.source;
   if (s.kind === 'capsuleTier') return t(h.key, { tier: t(capsuleTierShortKey(s.tier)) });
+  // Item 15's merged build: a chapter's boss or stars ("Beat the Moon boss", "All 3 stars in the Moon chapter")
+  if ((s.kind === 'warPathBoss' || s.kind === 'warPathStars') && s.chapter !== undefined) return t(s.kind === 'warPathBoss' ? 'cosmetic.ui.source.warPathBossChapter' : 'cosmetic.ui.source.warPathStarsChapter', { chapter: t(`warPath.chapterShort.${s.chapter}`) });
   if (s.kind === 'warPathBoss' || s.kind === 'warPathStars') return t(h.key, { age: t(ageNameKey(s.age)) });
   if (s.kind === 'title') return t(h.key, { title: t(titleNameKey(s.title)) });
   if (s.kind === 'flagRegion') return t(h.key, { region: t(flagRegionNameKey(s.region)) });

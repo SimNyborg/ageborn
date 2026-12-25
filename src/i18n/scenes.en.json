@@ -1,5 +1,10 @@
 {
   "cosmetic": {
+    "sceneFree": {
+      "basalt_moon": {
+        "name": "Basalt Moon"
+      }
+    },
     "sceneClassic": {
       "stone": {
         "name": "Smoke Mountain"
