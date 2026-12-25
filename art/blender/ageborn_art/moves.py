@@ -818,6 +818,58 @@ def heavy_path(end="belly"):
     return [dict(r=b["r"] + e["r"] * b["roll"], rx=e["rx"] * b["roll"]) for b in HEAVY_V2]
 
 
+# -- C2 / C10: a rider thrown from a falling horse (heavy.m, "unhorsed") ----------------------------------------
+# The horse rears at the blow, comes down hard on its forehooves with the knees already giving, drops onto its knees
+# with the rump still up (held), then the hinds give and it rolls onto its chest and side (the contact step), so it
+# never goes from standing to lying in one step. The rider is placed in WORLD space (`rider_d`, `rider_r`): his arc
+# does not inherit the horse's pitch and roll, so he can be thrown back off the saddle while the horse pitches forward.
+#              struck rear  buckle KNEEL  FLOP  bounce settle lie
+UNHORSED = dict(
+    hr=[4.0, 24.0, -6.0, -14.0, -2.0, -3.0, 0.0, 0.0],           # pitch about the hind hooves (+ = nose up)
+    rx=[0.0, 0.0, 0.0, 3.0, 14.0, 18.0, 16.0, 18.0],           # the roll onto the side, the back toward the viewer
+    x=[-3.0, -4.0, 0.0, 2.0, 1.0, 1.0, 1.0, 1.0],
+    z=[0.0, 0.0, 0.0, 0.0, -13.5, -12.0, -14.0, -14.0],
+    q=[-0.08, 0.06, 0.02, -0.06, -0.12, 0.04, -0.03, -0.02],
+    lf=[(6, -10), (44, -90), (16, -50), (30, -105), (34, -124), (44, -136), (46, -138), (48, -140)],
+    lb=[(-4, 0), (-6, 0), (-2, 0), (2, -6), (-36, 90), (-48, 116), (-50, 120), (-50, 120)],
+    neck=[10, 18, -6, -18, -36, -42, -48, -50],
+    hh=[-6, -8, 6, 10, 14, 12, 16, 16],
+    tail=[0, 20, 10, -6, -20, -16, -20, -20],
+)
+
+
+def unhorsed(k, hoof_b, rider_d, rider_r, rider_joint=(-2.0, 0.0, 57.0)):
+    """The horse's channels for unhorsed pose k of 8 (play it with HEAVY_SEQ, contact on pose 4), plus the rider
+    joint placed so its pivot moves by `rider_d` = (dx, dz) lu from where it stands at rest and turns `rider_r`
+    degrees on screen, in world space (the body's pitch, roll and squash are taken back out). `rider_joint` is the
+    rider joint's rest position in the body's space."""
+    u = UNHORSED
+    body = body_about(hoof_b, x=u["x"][k], z=u["z"][k], r=u["hr"][k], rx=u["rx"][k], q=u["q"][k])
+    ch = body["body"]
+    rot = Euler((math.radians(ch.get("rx", 0.0)), -math.radians(ch["r"]), math.radians(ch.get("rz", 0.0))),
+                "XYZ").to_matrix()
+    sq = Matrix.Diagonal((ch["sx"], ch["sy"], ch["sz"]))
+    pj = Vector(rider_joint)
+    loc = Vector((ch["x"], ch["y"], ch["z"]))
+    off = (rot @ sq).inverted() @ (pj + Vector((rider_d[0], 0.0, rider_d[1])) - loc) - pj
+    e = (rot.inverted() @ Euler((0.0, -math.radians(rider_r), 0.0), "XYZ").to_matrix()).to_euler("XYZ")
+    lf, lb = u["lf"][k], u["lb"][k]
+    return merge(body, {
+        "leg_fr": {"r": lf[0]}, "leg_fr2": {"r": lf[1]},
+        "leg_fl": {"r": lf[0] - 6}, "leg_fl2": {"r": lf[1] - 8},
+        "leg_br": {"r": lb[0]}, "leg_br2": {"r": lb[1]},
+        "leg_bl": {"r": lb[0] - 4}, "leg_bl2": {"r": lb[1] + 6},
+        "neck": {"r": u["neck"][k]}, "hhead": {"r": u["hh"][k]}, "tail": {"r": u["tail"][k]},
+        "rider": {"x": off.x, "y": off.y, "z": off.z, "r": -math.degrees(e.y), "rx": math.degrees(e.x),
+                  "rz": math.degrees(e.z)},
+    })
+
+
+def unhorsed_path():
+    """The die_clip path of the unhorsed horse (its pitch and roll per pose)."""
+    return [dict(r=UNHORSED["hr"][k], rx=UNHORSED["rx"][k]) for k in range(8)]
+
+
 def ground_dust(x_lu=0.0, size_lu=10.0, seed=1, puffs=5, spread=1.4):
     """The ground impact in the art (C2): a dust burst along the ground under the landing body."""
     return {"kind": "dust", "ground": (x_lu, 0.0), "size_lu": size_lu, "puffs": puffs, "seed": seed, "spread": spread}

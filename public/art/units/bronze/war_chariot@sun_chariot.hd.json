@@ -26,8 +26,8 @@
   },
   "war_chariot@sun_chariot_idle_00_team": {
    "frame": {
-    "x": 1906,
-    "y": 1446,
+    "x": 2380,
+    "y": 1697,
     "w": 316,
     "h": 242
    },
@@ -50,8 +50,8 @@
   },
   "war_chariot@sun_chariot_idle_01": {
    "frame": {
-    "x": 365,
-    "y": 1309,
+    "x": 729,
+    "y": 1290,
     "w": 358,
     "h": 309
    },
@@ -74,8 +74,8 @@
   },
   "war_chariot@sun_chariot_idle_01_team": {
    "frame": {
-    "x": 2164,
-    "y": 1692,
+    "x": 2513,
+    "y": 818,
     "w": 313,
     "h": 242
    },
@@ -98,8 +98,8 @@
   },
   "war_chariot@sun_chariot_idle_02": {
    "frame": {
-    "x": 2,
-    "y": 1939,
+    "x": 766,
+    "y": 954,
     "w": 353,
     "h": 307
    },
@@ -122,8 +122,8 @@
   },
   "war_chariot@sun_chariot_idle_02_team": {
    "frame": {
-    "x": 2226,
-    "y": 1377,
+    "x": 2847,
+    "y": 252,
     "w": 312,
     "h": 242
    },
@@ -146,8 +146,8 @@
   },
   "war_chariot@sun_chariot_idle_03": {
    "frame": {
-    "x": 728,
-    "y": 1937,
+    "x": 403,
+    "y": 977,
     "w": 359,
     "h": 309
    },
@@ -170,8 +170,8 @@
   },
   "war_chariot@sun_chariot_idle_03_team": {
    "frame": {
-    "x": 2164,
-    "y": 1938,
+    "x": 2550,
+    "y": 520,
     "w": 313,
     "h": 242
    },
@@ -194,8 +194,8 @@
   },
   "war_chariot@sun_chariot_idle_04": {
    "frame": {
-    "x": 1451,
-    "y": 312,
+    "x": 1091,
+    "y": 1265,
     "w": 358,
     "h": 303
    },
@@ -218,8 +218,8 @@
   },
   "war_chariot@sun_chariot_idle_04_team": {
    "frame": {
-    "x": 1848,
-    "y": 1764,
+    "x": 2380,
+    "y": 1450,
     "w": 312,
     "h": 243
    },
@@ -266,8 +266,8 @@
   },
   "war_chariot@sun_chariot_idle_05_team": {
    "frame": {
-    "x": 2106,
-    "y": 1131,
+    "x": 2487,
+    "y": 1135,
     "w": 315,
     "h": 242
    },
@@ -290,8 +290,8 @@
   },
   "war_chariot@sun_chariot_walk_00": {
    "frame": {
-    "x": 1087,
-    "y": 317,
+    "x": 1115,
+    "y": 2,
     "w": 360,
     "h": 307
    },
@@ -314,8 +314,8 @@
   },
   "war_chariot@sun_chariot_walk_00_team": {
    "frame": {
-    "x": 2425,
-    "y": 1102,
+    "x": 2851,
+    "y": 2,
     "w": 316,
     "h": 240
    },
@@ -362,8 +362,8 @@
   },
   "war_chariot@sun_chariot_walk_01_team": {
    "frame": {
-    "x": 2181,
-    "y": 601,
+    "x": 2223,
+    "y": 563,
     "w": 323,
     "h": 251
    },
@@ -386,8 +386,8 @@
   },
   "war_chariot@sun_chariot_walk_02": {
    "frame": {
-    "x": 364,
-    "y": 1937,
+    "x": 365,
+    "y": 1309,
     "w": 360,
     "h": 309
    },
@@ -410,8 +410,8 @@
   },
   "war_chariot@sun_chariot_walk_02_team": {
    "frame": {
-    "x": 1585,
-    "y": 1500,
+    "x": 2059,
+    "y": 1507,
     "w": 317,
     "h": 260
    },
@@ -458,8 +458,8 @@
   },
   "war_chariot@sun_chariot_walk_03_team": {
    "frame": {
-    "x": 1559,
-    "y": 913,
+    "x": 1912,
+    "y": 604,
     "w": 307,
     "h": 265
    },
@@ -506,8 +506,8 @@
   },
   "war_chariot@sun_chariot_walk_04_team": {
    "frame": {
-    "x": 1470,
-    "y": 1231,
+    "x": 1873,
+    "y": 917,
     "w": 316,
     "h": 265
    },
@@ -554,8 +554,8 @@
   },
   "war_chariot@sun_chariot_walk_05_team": {
    "frame": {
-    "x": 1854,
-    "y": 601,
+    "x": 2208,
+    "y": 295,
     "w": 323,
     "h": 264
    },
@@ -602,8 +602,8 @@
   },
   "war_chariot@sun_chariot_walk_06_team": {
    "frame": {
-    "x": 1870,
-    "y": 869,
+    "x": 2193,
+    "y": 873,
     "w": 316,
     "h": 258
    },
@@ -626,8 +626,8 @@
   },
   "war_chariot@sun_chariot_walk_07": {
    "frame": {
-    "x": 1110,
-    "y": 628,
+    "x": 800,
+    "y": 1603,
     "w": 353,
     "h": 304
    },
@@ -650,8 +650,8 @@
   },
   "war_chariot@sun_chariot_walk_07_team": {
    "frame": {
-    "x": 2200,
-    "y": 295,
+    "x": 2535,
+    "y": 267,
     "w": 308,
     "h": 249
    },
@@ -674,8 +674,8 @@
   },
   "war_chariot@sun_chariot_attack_00": {
    "frame": {
-    "x": 1529,
-    "y": 2,
+    "x": 1123,
+    "y": 938,
     "w": 365,
     "h": 302
    },
@@ -698,8 +698,8 @@
   },
   "war_chariot@sun_chariot_attack_00_team": {
    "frame": {
-    "x": 2512,
-    "y": 252,
+    "x": 2830,
+    "y": 766,
     "w": 320,
     "h": 239
    },
@@ -722,7 +722,7 @@
   },
   "war_chariot@sun_chariot_attack_01": {
    "frame": {
-    "x": 1898,
+    "x": 1888,
     "y": 2,
     "w": 364,
     "h": 289
@@ -746,8 +746,8 @@
   },
   "war_chariot@sun_chariot_attack_01_team": {
    "frame": {
-    "x": 3225,
-    "y": 236,
+    "x": 3014,
+    "y": 1307,
     "w": 323,
     "h": 229
    },
@@ -794,7 +794,7 @@
   },
   "war_chariot@sun_chariot_attack_02_team": {
    "frame": {
-    "x": 2266,
+    "x": 2552,
     "y": 2,
     "w": 295,
     "h": 246
@@ -842,8 +842,8 @@
   },
   "war_chariot@sun_chariot_attack_03_team": {
    "frame": {
-    "x": 1552,
-    "y": 1833,
+    "x": 2256,
+    "y": 2,
     "w": 292,
     "h": 261
    },
@@ -890,8 +890,8 @@
   },
   "war_chariot@sun_chariot_attack_04_team": {
    "frame": {
-    "x": 1790,
-    "y": 1182,
+    "x": 2171,
+    "y": 1186,
     "w": 312,
     "h": 260
    },
@@ -938,8 +938,8 @@
   },
   "war_chariot@sun_chariot_attack_05_team": {
    "frame": {
-    "x": 1241,
-    "y": 1559,
+    "x": 1827,
+    "y": 1233,
     "w": 340,
     "h": 270
    },
@@ -962,8 +962,8 @@
   },
   "war_chariot@sun_chariot_attack_06": {
    "frame": {
-    "x": 800,
-    "y": 1599,
+    "x": 1157,
+    "y": 1572,
     "w": 437,
     "h": 300
    },
@@ -986,8 +986,8 @@
   },
   "war_chariot@sun_chariot_attack_06_team": {
    "frame": {
-    "x": 3191,
-    "y": 930,
+    "x": 3652,
+    "y": 468,
     "w": 387,
     "h": 213
    },
@@ -1034,8 +1034,8 @@
   },
   "war_chariot@sun_chariot_attack_07_team": {
    "frame": {
-    "x": 2836,
-    "y": 477,
+    "x": 3513,
+    "y": 2,
     "w": 357,
     "h": 218
    },
@@ -1058,8 +1058,8 @@
   },
   "war_chariot@sun_chariot_attack_08": {
    "frame": {
-    "x": 1115,
-    "y": 2,
+    "x": 1111,
+    "y": 628,
     "w": 410,
     "h": 306
    },
@@ -1082,8 +1082,8 @@
   },
   "war_chariot@sun_chariot_attack_08_team": {
    "frame": {
-    "x": 2508,
-    "y": 791,
+    "x": 3163,
+    "y": 246,
     "w": 324,
     "h": 234
    },
@@ -1106,8 +1106,8 @@
   },
   "war_chariot@sun_chariot_attack_09": {
    "frame": {
-    "x": 403,
-    "y": 977,
+    "x": 745,
+    "y": 642,
     "w": 362,
     "h": 308
    },
@@ -1130,8 +1130,8 @@
   },
   "war_chariot@sun_chariot_attack_09_team": {
    "frame": {
-    "x": 2565,
-    "y": 2,
+    "x": 2867,
+    "y": 498,
     "w": 314,
     "h": 239
    },
@@ -1154,8 +1154,8 @@
   },
   "war_chariot@sun_chariot_hit_00": {
    "frame": {
-    "x": 1813,
-    "y": 308,
+    "x": 1821,
+    "y": 311,
     "w": 383,
     "h": 289
    },
@@ -1178,8 +1178,8 @@
   },
   "war_chariot@sun_chariot_hit_00_team": {
    "frame": {
-    "x": 3201,
-    "y": 469,
+    "x": 3154,
+    "y": 741,
     "w": 336,
     "h": 227
    },
@@ -1202,8 +1202,8 @@
   },
   "war_chariot@sun_chariot_hit_01": {
    "frame": {
-    "x": 1178,
-    "y": 936,
+    "x": 1492,
+    "y": 938,
     "w": 377,
     "h": 291
    },
@@ -1226,8 +1226,8 @@
   },
   "war_chariot@sun_chariot_hit_01_team": {
    "frame": {
-    "x": 3225,
-    "y": 2,
+    "x": 2700,
+    "y": 1627,
     "w": 340,
     "h": 230
    },
@@ -1250,8 +1250,8 @@
   },
   "war_chariot@sun_chariot_hit_02": {
    "frame": {
-    "x": 1096,
-    "y": 1262,
+    "x": 1453,
+    "y": 1244,
     "w": 370,
     "h": 293
    },
@@ -1274,7 +1274,7 @@
   },
   "war_chariot@sun_chariot_hit_02_team": {
    "frame": {
-    "x": 2883,
+    "x": 3171,
     "y": 2,
     "w": 338,
     "h": 233
@@ -1298,8 +1298,8 @@
   },
   "war_chariot@sun_chariot_hit_03": {
    "frame": {
-    "x": 727,
-    "y": 1289,
+    "x": 1452,
+    "y": 313,
     "w": 365,
     "h": 306
    },
@@ -1322,8 +1322,8 @@
   },
   "war_chariot@sun_chariot_hit_03_team": {
    "frame": {
-    "x": 2508,
-    "y": 548,
+    "x": 2806,
+    "y": 1064,
     "w": 324,
     "h": 239
    },
@@ -1346,8 +1346,8 @@
   },
   "war_chariot@sun_chariot_hit_04": {
    "frame": {
-    "x": 745,
-    "y": 642,
+    "x": 1087,
+    "y": 317,
     "w": 361,
     "h": 307
    },
@@ -1370,8 +1370,8 @@
   },
   "war_chariot@sun_chariot_hit_04_team": {
    "frame": {
-    "x": 2190,
-    "y": 856,
+    "x": 2696,
+    "y": 1381,
     "w": 314,
     "h": 242
    },
@@ -1394,8 +1394,8 @@
   },
   "war_chariot@sun_chariot_die_00": {
    "frame": {
-    "x": 1467,
-    "y": 619,
+    "x": 1525,
+    "y": 623,
     "w": 383,
     "h": 290
    },
@@ -1418,8 +1418,8 @@
   },
   "war_chariot@sun_chariot_die_00_team": {
    "frame": {
-    "x": 2836,
-    "y": 930,
+    "x": 3491,
+    "y": 239,
     "w": 351,
     "h": 225
    },
@@ -1442,8 +1442,8 @@
   },
   "war_chariot@sun_chariot_die_01": {
    "frame": {
-    "x": 769,
-    "y": 953,
+    "x": 1479,
+    "y": 2,
     "w": 405,
     "h": 305
    },
@@ -1466,8 +1466,8 @@
   },
   "war_chariot@sun_chariot_die_01_team": {
    "frame": {
-    "x": 2836,
-    "y": 245,
+    "x": 3134,
+    "y": 1009,
     "w": 361,
     "h": 228
    },
@@ -1490,8 +1490,8 @@
   },
   "war_chariot@sun_chariot_die_02": {
    "frame": {
-    "x": 1091,
-    "y": 1903,
+    "x": 1598,
+    "y": 1541,
     "w": 457,
     "h": 277
    },
@@ -1514,8 +1514,8 @@
   },
   "war_chariot@sun_chariot_die_02_team": {
    "frame": {
-    "x": 2481,
-    "y": 1623,
+    "x": 3652,
+    "y": 685,
     "w": 424,
     "h": 204
    },
@@ -1538,8 +1538,8 @@
   },
   "war_chariot@sun_chariot_die_03": {
    "frame": {
-    "x": 2836,
-    "y": 700,
+    "x": 3185,
+    "y": 484,
     "w": 463,
     "h": 226
    },
@@ -1562,8 +1562,8 @@
   },
   "war_chariot@sun_chariot_die_03_team": {
    "frame": {
-    "x": 2909,
-    "y": 1739,
+    "x": 3341,
+    "y": 1275,
     "w": 435,
     "h": 170
    },
@@ -1586,8 +1586,8 @@
   },
   "war_chariot@sun_chariot_die_04": {
    "frame": {
-    "x": 3013,
-    "y": 1558,
+    "x": 3044,
+    "y": 1722,
     "w": 494,
     "h": 177
    },
@@ -1610,17 +1610,17 @@
   },
   "war_chariot@sun_chariot_die_04_team": {
    "frame": {
-    "x": 2939,
-    "y": 1913,
-    "w": 471,
+    "x": 1598,
+    "y": 1822,
+    "w": 473,
     "h": 122
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 180,
+    "x": 178,
     "y": 313,
-    "w": 471,
+    "w": 473,
     "h": 122
    },
    "sourceSize": {
@@ -1634,18 +1634,18 @@
   },
   "war_chariot@sun_chariot_die_05": {
    "frame": {
-    "x": 2745,
-    "y": 1159,
-    "w": 457,
-    "h": 213
+    "x": 3499,
+    "y": 893,
+    "w": 454,
+    "h": 195
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 201,
-    "y": 257,
-    "w": 457,
-    "h": 213
+    "x": 204,
+    "y": 275,
+    "w": 454,
+    "h": 195
    },
    "sourceSize": {
     "w": 804,
@@ -1658,18 +1658,18 @@
   },
   "war_chariot@sun_chariot_die_05_team": {
    "frame": {
-    "x": 2481,
-    "y": 1831,
-    "w": 422,
-    "h": 165
+    "x": 3509,
+    "y": 1449,
+    "w": 425,
+    "h": 151
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 207,
-    "y": 263,
-    "w": 422,
-    "h": 165
+    "x": 204,
+    "y": 281,
+    "w": 425,
+    "h": 151
    },
    "sourceSize": {
     "w": 804,
@@ -1682,8 +1682,8 @@
   },
   "war_chariot@sun_chariot_die_06": {
    "frame": {
-    "x": 2542,
-    "y": 1376,
+    "x": 3499,
+    "y": 1092,
     "w": 467,
     "h": 179
    },
@@ -1706,17 +1706,17 @@
   },
   "war_chariot@sun_chariot_die_06_team": {
    "frame": {
-    "x": 1552,
-    "y": 2098,
-    "w": 449,
+    "x": 3542,
+    "y": 1604,
+    "w": 450,
     "h": 141
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 196,
+    "x": 195,
     "y": 294,
-    "w": 449,
+    "w": 450,
     "h": 141
    },
    "sourceSize": {
@@ -1730,8 +1730,8 @@
   },
   "war_chariot@sun_chariot_die_07": {
    "frame": {
-    "x": 3013,
-    "y": 1376,
+    "x": 3044,
+    "y": 1540,
     "w": 461,
     "h": 178
    },
@@ -1754,8 +1754,8 @@
   },
   "war_chariot@sun_chariot_die_07_team": {
    "frame": {
-    "x": 2481,
-    "y": 2000,
+    "x": 3542,
+    "y": 1749,
     "w": 454,
     "h": 140
    },
@@ -1897,8 +1897,8 @@
   "image": "war_chariot@sun_chariot.hd.png",
   "format": "RGBA8888",
   "size": {
-   "w": 3584,
-   "h": 2248
+   "w": 4096,
+   "h": 1948
   },
   "scale": "3",
   "ageborn": {
@@ -2418,8 +2418,8 @@
         23.6
        ],
        [
-        53.0,
-        34.5
+        53.3,
+        30.4
        ],
        [
         55.8,
@@ -2452,12 +2452,12 @@
         12.8
        ],
        [
-        -106.8,
-        25.4
+        -105.8,
+        17.8
        ],
        [
-        -108.8,
-        16.0
+        -108.7,
+        15.6
        ],
        [
         -107.8,

@@ -535,18 +535,19 @@ def _hit(k):
 
 
 # die: moves.die_heavy "head" (C2, heavy.m): the biggest Stone body goes down front first. The blow lands a
-# step late, the forelegs buckle and it drops onto its knees and chest with the horn ploughing the dirt, the hind
-# end stays up a beat and then settles, and it lies there on its chest, head down (never on its back: that is the
-# D4 topple it shared with every other beast). The pennant pole snaps loose and falls behind.
+# step late, the forelegs buckle and it drops onto its knees and chest with the horn ploughing a short furrow as it
+# slides on, the hind end held high on half-folded hinds, and it lies there on its chest, head down (never on its
+# back: that is the D4 topple it shared with every other beast). The pennant pole snaps loose and falls behind.
 DIE_NAME = "heavy.m"
 DIE_END = "head"
 DIE_LIE_Z = 29.5                # the barrel's pivot height once the chest rests on the ground (body space)
 FOLD_KNEEL_F = (-11.0, 7.0)     # as the Tuskback's: (dx, z) of each hoof from its rest point as the leg folds
 FOLD_LIE_F = (3.0, 4.0)
 FOLD_LIE_H = (-3.0, 4.0)
-RUMP_PITCH = -8.0
-RUMP_LIFT = 8.0
-HIND_FOLD = 0.6
+RUMP_PITCH = -15.0              # REVIEW N2: the rump held high, so it does not die like the Tuskback (knees, chest)
+RUMP_LIFT = 15.0
+HIND_FOLD = 0.35
+SLIDE = [0.0, 0.0, 0.0, 1.5, 5.0, 8.0, 9.0, 9.0]   # the horn ploughs a short furrow: the body slides on after contact
 
 
 def _ease(t):
@@ -570,6 +571,7 @@ def _die_pose(k):
     # it and the barrel ends pitched nose-down onto its chest and horn (RUMP_PITCH degrees more than the table's)
     pose["body"]["r"] = pose["body"].get("r", 0.0) + RUMP_PITCH * gr
     pose["body"]["z"] = pose["body"].get("z", 0.0) + RUMP_LIFT * gr
+    pose["body"]["x"] = pose["body"].get("x", 0.0) + SLIDE[k]
     targets = {}
     for n in ("fr", "fl", "br", "bl"):
         leg = LEGS[n]
@@ -592,7 +594,8 @@ def _die_pose(k):
 
 def _die_clip():
     ov = {4: [M.ground_dust(30.0, size_lu=16.0, seed=61, puffs=6, spread=2.2),
-              M.ground_dust(-10.0, size_lu=10.0, seed=62, puffs=4, spread=1.4)]}
+              M.ground_dust(-10.0, size_lu=10.0, seed=62, puffs=4, spread=1.4)],
+          5: [M.ground_dust(44.0, size_lu=9.0, seed=63, puffs=4, spread=1.2)]}      # the furrow's spray ahead of the horn
     path = M.heavy_path(DIE_END)
     return M.die_clip([_die_pose(k) for k in M.HEAVY_KEEP6], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=6.0,
                       path=[path[k] for k in M.HEAVY_KEEP6], overlays=ov, stars_lu=HEIGHT_LU * 0.32,

@@ -805,15 +805,15 @@ def _hit(k):
 # death (item 57 C12, the vehicle table): 8 unique poses in 12 steps. 0 struck (the horse throws its head up, the car
 # jolts), 1 the forelegs buckle and the car's near wheel lifts, 2 the horse drops onto its knees and the car rolls
 # toward the camera (held), 3 tipping over, 4 CONTACT: the car lands on its side with a squash and the driver is
-# thrown against the rail, 5 a small bounce, 6 settle (the horse's head sinks), 7 the wreck lies still
+# thrown against the rail, 5 a small bounce (a few lu: the driver stays down, REVIEW N1), 6 settle (the horse's head sinks), 7 the wreck lies still
 DIE_NAME = "vehicle"
-ROLL = [0, 8, 26, 40, 52, 46, 51, 52]       # the car's roll onto its side (rx)
-TILT = [4, 8, 12, 9, 5, 7, 5, 5]
+ROLL = [0, 8, 26, 40, 52, 50, 51, 52]       # the car's roll onto its side (rx)
+TILT = [4, 8, 12, 9, 5, 6, 5, 5]
 
 
 def _die(f):
     pose = merge(STANCE, car(pick(f, [-3, -5, -6, -7, -8, -8, -8, -8]),
-                             pick(f, [1, 3, 5, 3, 1.5, 4, 2, 2]),
+                             pick(f, [1, 3, 5, 3, 1.5, 2.5, 2, 2]),
                              pick(f, TILT),
                              pick(f, [-10, -40, -80, -115, -145, -162, -172, -176])), {   # the wheels freewheel to a stop
         "cart": {"rx": ROLL[f], "y": pick(f, [0, 1, 3, 5, 6, 6, 6, 6])},
@@ -832,11 +832,11 @@ def _die(f):
         "leg_br2": {"r": pick(f, [10, 30, 50, 56, 60, 58, 62, 64])},
         "leg_bl": {"r": pick(f, [-2, 14, 30, 34, 38, 36, 40, 42])},
         "leg_bl2": {"r": pick(f, [6, 26, 46, 52, 56, 54, 58, 60])},
-        "torso": {"r": pick(f, [18, 26, 36, 44, 52, 46, 50, 52])},
+        "torso": {"r": pick(f, [18, 26, 36, 44, 52, 50, 51, 52])},
         "head": {"r": pick(f, [12, -4, -8, -9, -12, -8, -10, -10])},
-        "hips": {"x": pick(f, [0, -2, -5, -7, -9, -9, -9, -9]), "z": pick(f, [0, 2, 4, 1, -2, 0, -2, -2])},
-        "arm_r": {"r": pick(f, [60, 70, 90, 100, 112, 100, 110, 110])},
-        "arm_l": {"r": pick(f, [90, 100, 120, 126, 132, 126, 130, 130])},
+        "hips": {"x": pick(f, [0, -2, -5, -7, -9, -9, -9, -9]), "z": pick(f, [0, 2, 4, 1, -2, -1.5, -2, -2])},
+        "arm_r": {"r": pick(f, [60, 70, 90, 100, 112, 107, 110, 110])},
+        "arm_l": {"r": pick(f, [90, 100, 120, 126, 132, 128, 130, 130])},
         "dust": {"show": f in (2, 3, 4, 5), "s": pick(f, [1, 1, 1.0, 1.15, 1.3, 1.5, 1, 1]),
                  "z": pick(f, [0, 0, 0, 0, 0, 2, 0, 0])},
         "sparks": {"show": f == 4},

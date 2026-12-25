@@ -517,7 +517,11 @@ DIE_NAME = "d1.back"
 DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
 DIE_DIST = round(M.vary(SLUG, "d1.dist", 0.8, 0.95), 3)
 DIE_CZ, DIE_LIE = 28.0, 12.0
-DIE_W = [58, 46, 22, -30, -84, -80, -88, -88]       # the pike's angle in the torso (it lies flat once he is down)
+# REVIEW round 1 item 3: no pole vault. His tilt only ever increases and never passes the horizontal (the table's 98
+# and 93 overshoot is taken out), the legs kick less, and the pike tips forward away from him in its own arc as his
+# arms open (world angle 74, 60, 45, 30, 12, ... down to flat ahead) instead of standing upright while he goes over.
+DIE_R = [16.0, 40.0, 58.0, 74.0, 88.0, 90.0, 90.0, 90.0]
+DIE_W = [58, 20, -13, -44, -76, -82, -86, -86]       # the pike's angle in the torso: world angle DIE_R + DIE_W
 HAT = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=4, start=(-30.0, -28.0), v0=(-90.0, 80.0), floor_z=-46.0, r0=80.0,
                   spin_dps=380.0, g=1700.0, lie_at=0.0, lie_every=180.0)
 
@@ -534,13 +538,30 @@ def _die(k):
         return out
     pose = K2.die_d1v2(k, "back", BRACE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE, dist=DIE_DIST,
                        skip=("arm_r", "fore_r", "arm_l", "fore_l"))
+    f = M.D1_V2["back"]["flail"][k]
+    pose = merge(pose, {"thigh_r": {"r": -22 * f - 12}, "thigh_l": {"r": 10 * f - 6}})   # (18f + 8, -10f + 4 in all)
+    pose["body"] = merge({"body": BRACE.get("body", {})}, _die_body(k))["body"]
     return _pennon(pose, w)
+
+
+def _die_body(k):
+    """moves.die_d1v2's "back" body with this troop's tilt DIE_R in place of the table's angle."""
+    b = M.D1_V2["back"]["poses"][k]
+    air = b["z"] * HEIGHT_LU
+    land = -(DIE_CZ - DIE_LIE) * b.get("lie", 0.0)
+    qa = "x" if DIE_R[k] > 60 else "z"
+    if not b.get("lie") and b["q"] and qa == "z":
+        land -= DIE_CZ * (1.0 - squash(b["q"])["sz"])
+    sc = max(0.7, min(1.4, HEIGHT_LU / 68.0))
+    return M.body_about((0, 0, DIE_CZ), x=b["x"] * sc * DIE_DIST, z=air + land, r=DIE_R[k], q=b["q"],
+                        s=b.get("s", 1.0), q_axis=qa)
 
 
 def _die_clip():
     land = M.d1v2_land_x("back", DIE_CZ, HEIGHT_LU, DIE_DIST)
     ov = {4: [M.ground_dust(land, size_lu=9.0, seed=81, puffs=5, spread=1.6)]}
-    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov,
+                      path=[dict(r=r, rx=0.0) for r in DIE_R])
 
 
 # ready (C6): sunk lower into the brace, the pike levelled at the foe's chest, the point dipping and lifting

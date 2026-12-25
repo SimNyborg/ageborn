@@ -2,8 +2,8 @@
  "frames": {
   "cuirassier@parade_cuirassier_idle_00": {
    "frame": {
-    "x": 2193,
-    "y": 2,
+    "x": 1538,
+    "y": 172,
     "w": 127,
     "h": 162
    },
@@ -26,8 +26,8 @@
   },
   "cuirassier@parade_cuirassier_idle_00_team": {
    "frame": {
-    "x": 3202,
-    "y": 2,
+    "x": 3399,
+    "y": 120,
     "w": 72,
     "h": 114
    },
@@ -50,7 +50,7 @@
   },
   "cuirassier@parade_cuirassier_idle_01": {
    "frame": {
-    "x": 1408,
+    "x": 1410,
     "y": 2,
     "w": 124,
     "h": 167
@@ -74,7 +74,7 @@
   },
   "cuirassier@parade_cuirassier_idle_01_team": {
    "frame": {
-    "x": 2933,
+    "x": 3000,
     "y": 123,
     "w": 70,
     "h": 117
@@ -98,7 +98,7 @@
   },
   "cuirassier@parade_cuirassier_idle_02": {
    "frame": {
-    "x": 493,
+    "x": 495,
     "y": 2,
     "w": 123,
     "h": 173
@@ -122,8 +122,8 @@
   },
   "cuirassier@parade_cuirassier_idle_02_team": {
    "frame": {
-    "x": 928,
-    "y": 176,
+    "x": 77,
+    "y": 212,
     "w": 69,
     "h": 120
    },
@@ -146,7 +146,7 @@
   },
   "cuirassier@parade_cuirassier_idle_03": {
    "frame": {
-    "x": 1018,
+    "x": 1020,
     "y": 2,
     "w": 126,
     "h": 168
@@ -170,7 +170,7 @@
   },
   "cuirassier@parade_cuirassier_idle_03_team": {
    "frame": {
-    "x": 2858,
+    "x": 2925,
     "y": 123,
     "w": 71,
     "h": 117
@@ -194,7 +194,7 @@
   },
   "cuirassier@parade_cuirassier_idle_04": {
    "frame": {
-    "x": 759,
+    "x": 761,
     "y": 2,
     "w": 124,
     "h": 171
@@ -218,8 +218,8 @@
   },
   "cuirassier@parade_cuirassier_idle_04_team": {
    "frame": {
-    "x": 853,
-    "y": 177,
+    "x": 2,
+    "y": 212,
     "w": 71,
     "h": 120
    },
@@ -242,7 +242,7 @@
   },
   "cuirassier@parade_cuirassier_idle_05": {
    "frame": {
-    "x": 1802,
+    "x": 1804,
     "y": 2,
     "w": 128,
     "h": 165
@@ -266,7 +266,7 @@
   },
   "cuirassier@parade_cuirassier_idle_05_team": {
    "frame": {
-    "x": 3084,
+    "x": 3155,
     "y": 121,
     "w": 72,
     "h": 115
@@ -290,7 +290,7 @@
   },
   "cuirassier@parade_cuirassier_walk_00": {
    "frame": {
-    "x": 1536,
+    "x": 1538,
     "y": 2,
     "w": 130,
     "h": 166
@@ -314,8 +314,8 @@
   },
   "cuirassier@parade_cuirassier_walk_00_team": {
    "frame": {
-    "x": 1297,
-    "y": 174,
+    "x": 2552,
+    "y": 2,
     "w": 69,
     "h": 119
    },
@@ -338,8 +338,8 @@
   },
   "cuirassier@parade_cuirassier_walk_01": {
    "frame": {
-    "x": 2324,
-    "y": 2,
+    "x": 1188,
+    "y": 174,
     "w": 137,
     "h": 160
    },
@@ -362,8 +362,8 @@
   },
   "cuirassier@parade_cuirassier_walk_01_team": {
    "frame": {
-    "x": 2714,
-    "y": 163,
+    "x": 2781,
+    "y": 124,
     "w": 70,
     "h": 118
    },
@@ -386,8 +386,8 @@
   },
   "cuirassier@parade_cuirassier_walk_02": {
    "frame": {
-    "x": 2504,
-    "y": 166,
+    "x": 868,
+    "y": 177,
     "w": 131,
     "h": 157
    },
@@ -410,7 +410,7 @@
   },
   "cuirassier@parade_cuirassier_walk_02_team": {
    "frame": {
-    "x": 3043,
+    "x": 3152,
     "y": 2,
     "w": 74,
     "h": 115
@@ -434,8 +434,8 @@
   },
   "cuirassier@parade_cuirassier_walk_03": {
    "frame": {
-    "x": 2064,
-    "y": 2,
+    "x": 1804,
+    "y": 171,
     "w": 125,
     "h": 163
    },
@@ -458,8 +458,8 @@
   },
   "cuirassier@parade_cuirassier_walk_03_team": {
    "frame": {
-    "x": 1443,
-    "y": 173,
+    "x": 2698,
+    "y": 2,
     "w": 72,
     "h": 118
    },
@@ -482,7 +482,7 @@
   },
   "cuirassier@parade_cuirassier_walk_04": {
    "frame": {
-    "x": 1670,
+    "x": 1672,
     "y": 2,
     "w": 128,
     "h": 166
@@ -506,8 +506,8 @@
   },
   "cuirassier@parade_cuirassier_walk_04_team": {
    "frame": {
-    "x": 1370,
-    "y": 174,
+    "x": 2625,
+    "y": 2,
     "w": 69,
     "h": 119
    },
@@ -530,8 +530,8 @@
   },
   "cuirassier@parade_cuirassier_walk_05": {
    "frame": {
-    "x": 2465,
-    "y": 2,
+    "x": 1933,
+    "y": 171,
     "w": 134,
     "h": 160
    },
@@ -554,7 +554,7 @@
   },
   "cuirassier@parade_cuirassier_walk_05_team": {
    "frame": {
-    "x": 2736,
+    "x": 2849,
     "y": 2,
     "w": 70,
     "h": 118
@@ -578,7 +578,7 @@
   },
   "cuirassier@parade_cuirassier_walk_06": {
    "frame": {
-    "x": 2603,
+    "x": 2202,
     "y": 2,
     "w": 129,
     "h": 157
@@ -602,8 +602,8 @@
   },
   "cuirassier@parade_cuirassier_walk_06_team": {
    "frame": {
-    "x": 3007,
-    "y": 122,
+    "x": 3075,
+    "y": 2,
     "w": 73,
     "h": 116
    },
@@ -626,8 +626,8 @@
   },
   "cuirassier@parade_cuirassier_walk_07": {
    "frame": {
-    "x": 2064,
-    "y": 169,
+    "x": 1669,
+    "y": 172,
     "w": 127,
     "h": 161
    },
@@ -650,8 +650,8 @@
   },
   "cuirassier@parade_cuirassier_walk_07_team": {
    "frame": {
-    "x": 2639,
-    "y": 163,
+    "x": 2774,
+    "y": 2,
     "w": 71,
     "h": 118
    },
@@ -674,7 +674,7 @@
   },
   "cuirassier@parade_cuirassier_attack_00": {
    "frame": {
-    "x": 887,
+    "x": 889,
     "y": 2,
     "w": 127,
     "h": 170
@@ -698,8 +698,8 @@
   },
   "cuirassier@parade_cuirassier_attack_00_team": {
    "frame": {
-    "x": 2962,
-    "y": 2,
+    "x": 3074,
+    "y": 123,
     "w": 77,
     "h": 116
    },
@@ -722,7 +722,7 @@
   },
   "cuirassier@parade_cuirassier_attack_01": {
    "frame": {
-    "x": 620,
+    "x": 622,
     "y": 2,
     "w": 135,
     "h": 171
@@ -746,7 +746,7 @@
   },
   "cuirassier@parade_cuirassier_attack_01_team": {
    "frame": {
-    "x": 3278,
+    "x": 3422,
     "y": 2,
     "w": 83,
     "h": 113
@@ -770,8 +770,8 @@
   },
   "cuirassier@parade_cuirassier_attack_02": {
    "frame": {
-    "x": 620,
-    "y": 177,
+    "x": 2349,
+    "y": 161,
     "w": 153,
     "h": 153
    },
@@ -794,7 +794,7 @@
   },
   "cuirassier@parade_cuirassier_attack_02_team": {
    "frame": {
-    "x": 3365,
+    "x": 3509,
     "y": 2,
     "w": 92,
     "h": 112
@@ -818,7 +818,7 @@
   },
   "cuirassier@parade_cuirassier_attack_03": {
    "frame": {
-    "x": 325,
+    "x": 327,
     "y": 187,
     "w": 164,
     "h": 139
@@ -842,7 +842,7 @@
   },
   "cuirassier@parade_cuirassier_attack_03_team": {
    "frame": {
-    "x": 3461,
+    "x": 3605,
     "y": 2,
     "w": 97,
     "h": 111
@@ -891,7 +891,7 @@
   "cuirassier@parade_cuirassier_attack_04_team": {
    "frame": {
     "x": 184,
-    "y": 198,
+    "y": 195,
     "w": 88,
     "h": 126
    },
@@ -914,7 +914,7 @@
   },
   "cuirassier@parade_cuirassier_attack_05": {
    "frame": {
-    "x": 325,
+    "x": 327,
     "y": 2,
     "w": 164,
     "h": 181
@@ -938,8 +938,8 @@
   },
   "cuirassier@parade_cuirassier_attack_05_team": {
    "frame": {
-    "x": 777,
-    "y": 177,
+    "x": 2476,
+    "y": 2,
     "w": 72,
     "h": 124
    },
@@ -962,8 +962,8 @@
   },
   "cuirassier@parade_cuirassier_attack_06": {
    "frame": {
-    "x": 2195,
-    "y": 168,
+    "x": 1020,
+    "y": 174,
     "w": 164,
     "h": 160
    },
@@ -986,8 +986,8 @@
   },
   "cuirassier@parade_cuirassier_attack_06_team": {
    "frame": {
-    "x": 3735,
-    "y": 2,
+    "x": 3731,
+    "y": 228,
     "w": 85,
     "h": 105
    },
@@ -1010,7 +1010,7 @@
   },
   "cuirassier@parade_cuirassier_attack_07": {
    "frame": {
-    "x": 493,
+    "x": 495,
     "y": 179,
     "w": 120,
     "h": 151
@@ -1034,8 +1034,8 @@
   },
   "cuirassier@parade_cuirassier_attack_07_team": {
    "frame": {
-    "x": 3160,
-    "y": 120,
+    "x": 3344,
+    "y": 2,
     "w": 74,
     "h": 114
    },
@@ -1058,8 +1058,8 @@
   },
   "cuirassier@parade_cuirassier_attack_08": {
    "frame": {
-    "x": 1156,
-    "y": 174,
+    "x": 2335,
+    "y": 2,
     "w": 137,
     "h": 155
    },
@@ -1082,7 +1082,7 @@
   },
   "cuirassier@parade_cuirassier_attack_08_team": {
    "frame": {
-    "x": 2788,
+    "x": 2855,
     "y": 124,
     "w": 66,
     "h": 118
@@ -1106,7 +1106,7 @@
   },
   "cuirassier@parade_cuirassier_attack_09": {
    "frame": {
-    "x": 1148,
+    "x": 1150,
     "y": 2,
     "w": 126,
     "h": 168
@@ -1130,7 +1130,7 @@
   },
   "cuirassier@parade_cuirassier_attack_09_team": {
    "frame": {
-    "x": 2887,
+    "x": 3000,
     "y": 2,
     "w": 71,
     "h": 117
@@ -1154,8 +1154,8 @@
   },
   "cuirassier@parade_cuirassier_hit_00": {
    "frame": {
-    "x": 1018,
-    "y": 174,
+    "x": 2211,
+    "y": 163,
     "w": 134,
     "h": 156
    },
@@ -1178,7 +1178,7 @@
   },
   "cuirassier@parade_cuirassier_hit_00_team": {
    "frame": {
-    "x": 3703,
+    "x": 3731,
     "y": 115,
     "w": 79,
     "h": 109
@@ -1202,8 +1202,8 @@
   },
   "cuirassier@parade_cuirassier_hit_01": {
    "frame": {
-    "x": 1536,
-    "y": 172,
+    "x": 2071,
+    "y": 170,
     "w": 136,
     "h": 158
    },
@@ -1226,8 +1226,8 @@
   },
   "cuirassier@parade_cuirassier_hit_01_team": {
    "frame": {
-    "x": 3615,
-    "y": 115,
+    "x": 3706,
+    "y": 2,
     "w": 84,
     "h": 109
    },
@@ -1250,8 +1250,8 @@
   },
   "cuirassier@parade_cuirassier_hit_02": {
    "frame": {
-    "x": 2363,
-    "y": 166,
+    "x": 1329,
+    "y": 174,
     "w": 137,
     "h": 160
    },
@@ -1274,8 +1274,8 @@
   },
   "cuirassier@parade_cuirassier_hit_02_team": {
    "frame": {
-    "x": 3562,
-    "y": 2,
+    "x": 3642,
+    "y": 117,
     "w": 85,
     "h": 109
    },
@@ -1298,7 +1298,7 @@
   },
   "cuirassier@parade_cuirassier_hit_03": {
    "frame": {
-    "x": 1934,
+    "x": 1936,
     "y": 2,
     "w": 126,
     "h": 165
@@ -1322,8 +1322,8 @@
   },
   "cuirassier@parade_cuirassier_hit_03_team": {
    "frame": {
-    "x": 3121,
-    "y": 2,
+    "x": 3318,
+    "y": 120,
     "w": 77,
     "h": 114
    },
@@ -1346,7 +1346,7 @@
   },
   "cuirassier@parade_cuirassier_hit_04": {
    "frame": {
-    "x": 1278,
+    "x": 1280,
     "y": 2,
     "w": 126,
     "h": 168
@@ -1370,7 +1370,7 @@
   },
   "cuirassier@parade_cuirassier_hit_04_team": {
    "frame": {
-    "x": 2810,
+    "x": 2923,
     "y": 2,
     "w": 73,
     "h": 117
@@ -1394,18 +1394,18 @@
   },
   "cuirassier@parade_cuirassier_die_00": {
    "frame": {
-    "x": 1676,
-    "y": 172,
-    "w": 129,
-    "h": 158
+    "x": 2066,
+    "y": 2,
+    "w": 132,
+    "h": 164
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 170,
-    "y": 104,
-    "w": 129,
-    "h": 158
+    "x": 167,
+    "y": 98,
+    "w": 132,
+    "h": 164
    },
    "sourceSize": {
     "w": 410,
@@ -1418,18 +1418,18 @@
   },
   "cuirassier@parade_cuirassier_die_00_team": {
    "frame": {
-    "x": 3651,
-    "y": 2,
-    "w": 80,
-    "h": 109
+    "x": 3231,
+    "y": 120,
+    "w": 83,
+    "h": 114
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 166,
-    "y": 116,
-    "w": 80,
-    "h": 109
+    "x": 163,
+    "y": 111,
+    "w": 83,
+    "h": 114
    },
    "sourceSize": {
     "w": 410,
@@ -1444,16 +1444,16 @@
    "frame": {
     "x": 184,
     "y": 2,
-    "w": 137,
-    "h": 192
+    "w": 139,
+    "h": 189
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 112,
-    "y": 71,
-    "w": 137,
-    "h": 192
+    "x": 114,
+    "y": 74,
+    "w": 139,
+    "h": 189
    },
    "sourceSize": {
     "w": 410,
@@ -1466,18 +1466,18 @@
   },
   "cuirassier@parade_cuirassier_die_01_team": {
    "frame": {
-    "x": 2,
-    "y": 212,
-    "w": 109,
-    "h": 118
+    "x": 3230,
+    "y": 2,
+    "w": 110,
+    "h": 114
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 108,
-    "y": 103,
-    "w": 109,
-    "h": 118
+    "x": 109,
+    "y": 106,
+    "w": 110,
+    "h": 114
    },
    "sourceSize": {
     "w": 410,
@@ -1490,17 +1490,17 @@
   },
   "cuirassier@parade_cuirassier_die_02": {
    "frame": {
-    "x": 1809,
-    "y": 171,
-    "w": 199,
+    "x": 622,
+    "y": 177,
+    "w": 242,
     "h": 157
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 62,
-    "y": 106,
-    "w": 199,
+    "x": 67,
+    "y": 111,
+    "w": 242,
     "h": 157
    },
    "sourceSize": {
@@ -1515,17 +1515,17 @@
   "cuirassier@parade_cuirassier_die_02_team": {
    "frame": {
     "x": 3475,
-    "y": 117,
-    "w": 136,
-    "h": 110
+    "y": 119,
+    "w": 163,
+    "h": 112
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 87,
-    "y": 111,
-    "w": 136,
-    "h": 110
+    "x": 91,
+    "y": 114,
+    "w": 163,
+    "h": 112
    },
    "sourceSize": {
     "w": 410,
@@ -1538,18 +1538,18 @@
   },
   "cuirassier@parade_cuirassier_die_03": {
    "frame": {
-    "x": 3238,
-    "y": 120,
-    "w": 233,
-    "h": 113
+    "x": 2506,
+    "y": 130,
+    "w": 271,
+    "h": 123
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 78,
-    "y": 156,
-    "w": 233,
-    "h": 113
+    "x": 50,
+    "y": 142,
+    "w": 271,
+    "h": 123
    },
    "sourceSize": {
     "w": 410,
@@ -1562,18 +1562,18 @@
   },
   "cuirassier@parade_cuirassier_die_03_team": {
    "frame": {
-    "x": 3786,
-    "y": 111,
-    "w": 142,
-    "h": 79
+    "x": 3820,
+    "y": 207,
+    "w": 180,
+    "h": 93
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 112,
-    "y": 159,
-    "w": 142,
-    "h": 79
+    "x": 84,
+    "y": 144,
+    "w": 180,
+    "h": 93
    },
    "sourceSize": {
     "w": 410,
@@ -1586,18 +1586,18 @@
   },
   "cuirassier@parade_cuirassier_die_04": {
    "frame": {
-    "x": 2788,
-    "y": 246,
-    "w": 251,
-    "h": 84
+    "x": 3820,
+    "y": 107,
+    "w": 254,
+    "h": 96
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 63,
-    "y": 183,
-    "w": 251,
-    "h": 84
+    "x": 60,
+    "y": 175,
+    "w": 254,
+    "h": 96
    },
    "sourceSize": {
     "w": 410,
@@ -1610,18 +1610,18 @@
   },
   "cuirassier@parade_cuirassier_die_04_team": {
    "frame": {
-    "x": 3832,
-    "y": 231,
-    "w": 167,
-    "h": 69
+    "x": 2817,
+    "y": 246,
+    "w": 166,
+    "h": 73
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 89,
-    "y": 189,
-    "w": 167,
-    "h": 69
+    "x": 90,
+    "y": 181,
+    "w": 166,
+    "h": 73
    },
    "sourceSize": {
     "w": 410,
@@ -1634,18 +1634,18 @@
   },
   "cuirassier@parade_cuirassier_die_05": {
    "frame": {
-    "x": 3615,
-    "y": 228,
-    "w": 213,
-    "h": 102
+    "x": 3794,
+    "y": 2,
+    "w": 200,
+    "h": 101
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 85,
-    "y": 160,
-    "w": 213,
-    "h": 102
+    "x": 97,
+    "y": 163,
+    "w": 200,
+    "h": 101
    },
    "sourceSize": {
     "w": 410,
@@ -1658,18 +1658,18 @@
   },
   "cuirassier@parade_cuirassier_die_05_team": {
    "frame": {
-    "x": 3932,
-    "y": 2,
-    "w": 148,
-    "h": 76
+    "x": 2506,
+    "y": 257,
+    "w": 149,
+    "h": 77
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 102,
-    "y": 166,
-    "w": 148,
-    "h": 76
+    "x": 100,
+    "y": 169,
+    "w": 149,
+    "h": 77
    },
    "sourceSize": {
     "w": 410,
@@ -1682,18 +1682,18 @@
   },
   "cuirassier@parade_cuirassier_die_06": {
    "frame": {
-    "x": 3382,
-    "y": 237,
-    "w": 222,
-    "h": 90
+    "x": 3231,
+    "y": 238,
+    "w": 205,
+    "h": 95
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 78,
-    "y": 172,
-    "w": 222,
-    "h": 90
+    "x": 96,
+    "y": 170,
+    "w": 205,
+    "h": 95
    },
    "sourceSize": {
     "w": 410,
@@ -1706,18 +1706,18 @@
   },
   "cuirassier@parade_cuirassier_die_06_team": {
    "frame": {
-    "x": 3932,
-    "y": 82,
-    "w": 158,
-    "h": 71
+    "x": 2987,
+    "y": 244,
+    "w": 155,
+    "h": 72
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 93,
-    "y": 180,
-    "w": 158,
-    "h": 71
+    "x": 95,
+    "y": 177,
+    "w": 155,
+    "h": 72
    },
    "sourceSize": {
     "w": 410,
@@ -1730,18 +1730,18 @@
   },
   "cuirassier@parade_cuirassier_die_07": {
    "frame": {
-    "x": 3160,
-    "y": 238,
-    "w": 218,
-    "h": 92
+    "x": 3475,
+    "y": 235,
+    "w": 200,
+    "h": 97
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 81,
-    "y": 169,
-    "w": 218,
-    "h": 92
+    "x": 99,
+    "y": 168,
+    "w": 200,
+    "h": 97
    },
    "sourceSize": {
     "w": 410,
@@ -1754,18 +1754,18 @@
   },
   "cuirassier@parade_cuirassier_die_07_team": {
    "frame": {
-    "x": 3932,
-    "y": 157,
-    "w": 157,
-    "h": 70
+    "x": 2659,
+    "y": 257,
+    "w": 154,
+    "h": 74
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 94,
-    "y": 177,
-    "w": 157,
-    "h": 70
+    "x": 95,
+    "y": 175,
+    "w": 154,
+    "h": 74
    },
    "sourceSize": {
     "w": 410,
@@ -1898,7 +1898,7 @@
   "format": "RGBA8888",
   "size": {
    "w": 4096,
-   "h": 332
+   "h": 336
   },
   "scale": "1.5",
   "ageborn": {
@@ -2247,7 +2247,7 @@
      "timing": "die.heavy.m",
      "tempo": 0.9,
      "contactStep": 6,
-     "maxTurnDeg": 26,
+     "maxTurnDeg": 30.0,
      "groundAtMs": 432,
      "fx": [
       {
@@ -2274,36 +2274,36 @@
      "anchorsLu": {
       "sabreTip": [
        [
-        -5.0,
-        118.8
+        -6.5,
+        123.1
        ],
        [
-        -68.8,
-        145.5
+        -66.3,
+        142.7
        ],
        [
-        -126.7,
-        116.2
+        -123.1,
+        112.3
        ],
        [
-        -113.5,
-        68.2
+        -136.7,
+        81.5
        ],
        [
-        -126.3,
-        20.3
+        -128.3,
+        31.5
        ],
        [
-        -108.6,
-        30.2
+        -98.7,
+        14.6
        ],
        [
-        -114.0,
-        17.2
+        -99.7,
+        6.2
        ],
        [
-        -111.4,
-        17.4
+        -97.1,
+        6.4
        ]
       ]
      }

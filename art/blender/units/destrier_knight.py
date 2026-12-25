@@ -22,7 +22,8 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`, `kit_medieval.p
           the lance level at the target on the impact (it flexes, impact lines, dust at the
           hooves), the horse skids and the lance comes back up
   hit     C3 heavy beast: the horse shakes its head, eyes squeezed, the knight rocks behind the shield
-  die     heavy.m unhorsed (C2, C10): the horse rears, the knight is thrown off the back in one arc (no spin)
+  die     heavy.m unhorsed (C2, C10): the horse rears, the knight is thrown off the back in one arc (no spin);
+          the horse drops onto its knees, then rolls onto its side
           and lands flat behind it, the horse buckles at the knees and flops down, X eye and tongue
   charge  (items 51/52, extras sheet) THE CHARGE AT THE GALLOP: a transverse gallop with a gathered
           suspension at ground speed, the knight leaning in with the lance couched level
@@ -728,23 +729,16 @@ def _hit(k):
 
 
 # die (item 57 C2, heavy.m) unhorsed: 8 unique poses in the 12 heavy steps. The horse rears at the blow and the knight
-# is thrown back off the saddle in one arc, without a spin (C10), turning over onto his back as he falls; the horse's
-# forelegs buckle and it flops down onto its chest and side as the knight lands flat behind it (the contact step);
-# the lance leaves his hand as he is thrown and falls flat ahead (C7)
-#        struck rear  thrown buckle FLOP bounce settle lie
+# is thrown back off the saddle in one arc, without a spin (C10), turning over onto his back as he falls; the horse
+# comes down on its forehooves with the knees giving, drops onto its knees (held), then rolls onto its chest and side
+# as the knight lands flat behind it (the contact step; moves.unhorsed); the lance leaves his hand as he is thrown and
+# falls flat ahead (C7)
+#        struck rear  buckle KNEEL FLOP bounce settle lie
 DIE_NAME = "heavy.m"
-D_HR = [4, 24, 20, -4, -2, -3, 0, 0]                    # horse pitch about the hind hooves
-D_Z = [0, 0, 0, -9, -15.5, -13, -15, -14.5]
-D_X = [-3, -4, -4, 0, 0, 0, 0, 0]
-D_Q = [-0.08, 0.06, 0.03, -0.04, -0.12, 0.04, -0.03, -0.02]
-D_LF = [(6, -10), (44, -90), (40, -80), (-30, 90), (-62, 128), (-60, 124), (-64, 130), (-64, 130)]
-D_LB = [(-4, 0), (-6, 0), (-4, 0), (-20, 50), (-50, 120), (-48, 116), (-50, 120), (-50, 120)]
-D_NECK = [10, 18, 14, -14, -36, -42, -50, -50]
-D_HH = [-6, -8, -6, 6, 14, 12, 16, 16]
-D_TAIL = [0, 20, 16, -4, -20, -16, -20, -20]
-# the knight: thrown back off the saddle, turning over onto his back in the air (no spin), flat behind the horse
-D_RX = [0, -4, -20, -36, -42, -43, -43, -43]
-D_RZ = [0, 3, 22, 12, -6, -2, -4, -4]
+# the knight in world space (moves.unhorsed): thrown back off the saddle in one arc, turning over onto his back in the
+# air (no spin), flat behind the horse on the contact step
+D_RWX = [-7.0, -33.5, -48.0, -50.0, -42.0, -42.0, -43.0, -43.0]
+D_RWZ = [1.0, 3.0, 16.0, 8.0, -20.7, -14.0, -19.0, -18.5]
 D_RR = [4, 25, 55, 80, 96, 88, 92, 90]
 LANCE_FALL = M.prop_fall(DIE_NAME, M.tempo_for(SLUG, "die", DIE_NAME), detach=2, start=(10.0, 30.0), v0=(45.0, 40.0),
                          floor_z=6.0, r0=30.0, spin_dps=-80.0, g=1600.0, lie_at=0.0, lie_every=180.0,
@@ -752,14 +746,7 @@ LANCE_FALL = M.prop_fall(DIE_NAME, M.tempo_for(SLUG, "die", DIE_NAME), detach=2,
 
 
 def _die(k):
-    pose = merge(STANCE, M.body_about(HOOF_B, x=D_X[k], z=D_Z[k], r=D_HR[k], q=D_Q[k]), {
-        "leg_fr": {"r": D_LF[k][0]}, "leg_fr2": {"r": D_LF[k][1]},
-        "leg_fl": {"r": D_LF[k][0] - 6}, "leg_fl2": {"r": D_LF[k][1] - 8},
-        "leg_br": {"r": D_LB[k][0]}, "leg_br2": {"r": D_LB[k][1]},
-        "leg_bl": {"r": D_LB[k][0] - 4}, "leg_bl2": {"r": D_LB[k][1] + 6},
-        "neck": {"r": D_NECK[k]}, "hhead": {"r": D_HH[k]},
-        "tail": {"r": D_TAIL[k]},
-        "rider": {"x": D_RX[k], "z": D_RZ[k], "r": D_RR[k] - D_HR[k]},
+    pose = merge(STANCE, M.unhorsed(k, HOOF_B, (D_RWX[k], D_RWZ[k]), D_RR[k]), {
         "karm_l": {"r": [20, 60, 120, 90, 40, 50, 40, 40][k]},
         "karm_r": {"r": [10, 40, 90, 70, 30, 36, 30, 30][k]},
         "ktorso": {"r": [6, 10, 0, 0, 0, 0, 0, 0][k]},
@@ -782,7 +769,7 @@ def _die_clip():
     ov = {4: [M.ground_dust(10.0, size_lu=16.0, seed=87, puffs=6, spread=2.2),
               M.ground_dust(-43.0, size_lu=10.0, seed=88, puffs=4, spread=1.4)]}
     return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=0.0,
-                      path=[dict(r=r, rx=0.0) for r in D_HR], overlays=ov, stars_lu=HEIGHT_LU * 0.25)
+                      path=M.unhorsed_path(), overlays=ov, stars_lu=HEIGHT_LU * 0.25)
 
 
 def clips():
