@@ -15,6 +15,7 @@ import { ageFlavourKey } from './ages';
 import { compileContent } from './compile';
 import { parseCounterFile } from './counters/matrix';
 import countersSig1Json from './generated/counters.sig1.json';
+import countersSig2Json from './generated/counters.sig2.json';
 import { baseMetaTables, content, counterFile } from './index';
 import { raw } from './raw';
 import { LIVE_SIGNATURE_DROP, applyOverlays, overlaysUpTo, type SignatureOverlay } from './raw/signatures';
@@ -51,11 +52,10 @@ export function applySignatures(rawTables: RawContent, meta: MetaTables, drop: n
 /**
  * The counter matrices of drops above the live one, by drop: `generated/counters.sig<drop>.json`, written by
  * `npx tsx tools/counters.ts --signatures <drop>` (CONTENT C5). A drop without its own file uses the file of the
- * highest drop below it that has one, else the live one: drop 2 compiles with drop 1's matrix until its own (X2,
- * after drop 1's switch-on; docs/signatures/PLAN-2.md section 4), which is fine for building and smoke runs, not for
- * tuning.
+ * highest drop below it that has one, else the live one. Drop 2 has its own since X2 (F2, docs/signatures/PLAN-2.md
+ * 8.1 item 1: generated on drop 1's F1e numbers and regenerated with every tuning commit).
  */
-const SIGNATURE_COUNTERS: Readonly<Record<number, unknown>> = { 1: countersSig1Json };
+const SIGNATURE_COUNTERS: Readonly<Record<number, unknown>> = { 1: countersSig1Json, 2: countersSig2Json };
 
 /** The counter file a drop's content compiles with (see {@link SIGNATURE_COUNTERS}). */
 export function counterFileFor(drop: number): CounterFile {
