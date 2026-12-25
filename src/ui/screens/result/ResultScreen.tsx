@@ -64,9 +64,10 @@ import {
 } from '../model/result';
 import { useMatchStarter } from '../shared/MatchStarter';
 import { Avatar, generalLook, resolveLook } from '../../components/Avatar';
-import { RankBadge } from '../../components/RankBadge';
+import { FrameSwap, RankBadge } from '../../components/ranks/RankBadge';
+import { badgeForRank } from '../../components/ranks/rankBadgeArt';
 import { FRAME_COLORS } from '../../components/avatar/ProfileArt';
-import { opensArmy, rankById, rankLabel, rankProgress, ranksOn } from '../model/ranks';
+import { FRAME_ON_DELAY_MS, opensArmy, RANK_SOUNDS, rankById, rankLabel, rankProgress, ranksOn } from '../model/ranks';
 import { hudTeamColors } from '../../hud/model';
 import { MomentSlot } from './victory/MomentSlot';
 import { lastMove, momentFlags, momentPreview, moveById, pickMove, type VictoryMoveDef } from './victory/moves';
@@ -474,14 +475,29 @@ function FeatStage(p: { featId: string }) {
 function RankStage(p: { step: Extract<RewardStep, { kind: 'rank' }>; animate: boolean }) {
   const { t, content, locale, save, services } = useUi();
   const r = rankById(content, p.step.rank);
-  if (!r) return null;
   const s = save.value;
   const frame = p.step.frame ? content.cosmetics.frames.find((f) => f.id === p.step.frame) : undefined;
   const worn = frame !== undefined && s.profile.frame === frame.id;
+  // The call-up (design 6.10): the old frame drops away and the new one slams on. It plays when the promotion put the
+  // frame on (from the army before's service frame) and when the player taps Wear it (from what they wore).
+  const [wornAt, setWornAt] = useState<string | null>(() => (r && worn && p.animate ? previousServiceFrame(content, r.index) : null));
+  const kit = useKit();
+  const top = r !== undefined && r.index === content.ranks.list.length;
+  // The stamp's sound plays with the stamp (design 6.10); its impact is timed inside the sound.
+  useEffect(() => {
+    if (r && p.animate) kit.sound?.(top ? RANK_SOUNDS.top : RANK_SOUNDS.up);
+  }, []);
+  // The frame's slam sounds when the new frame lands (at once under Reduce motion, where it fades in).
+  useEffect(() => {
+    if (wornAt === null) return undefined;
+    const id = setTimeout(() => kit.sound?.(RANK_SOUNDS.frameOn), kit.reduceMotion ? 0 : FRAME_ON_DELAY_MS);
+    return () => clearTimeout(id);
+  }, [wornAt]);
+  if (!r) return null;
   return (
     <RewardRow
       testid={`reward-rank-${r.id}`}
-      icon={<RankBadge rank={r} top={content.ranks.list.length} size={46} label={rankLabel(t, content, r)} stamp={p.animate} />}
+      icon={<RankBadge {...badgeForRank(r.index)} size={46} label={rankLabel(t, content, r)} {...(p.animate ? { stamp: top ? 'grand' : 'rank' } : {})} />}
       label={t('ui.rank.promoted')}
       value={
         p.step.dust > 0 ? (
@@ -496,7 +512,13 @@ function RankStage(p: { step: Extract<RewardStep, { kind: 'rank' }>; animate: bo
       {opensArmy(content, r) ? <span class="result-rank__call">{t('ui.rank.calledUp', { army: t(content.ranks.armyKeys[r.army]) })}</span> : <span class="result-rank__line">{t(r.lineKey)}</span>}
       {frame ? (
         <span class="result-rank__frame" data-testid="reward-rank-frame">
-          <Avatar spec={s.profile.avatar} size={40} crop="head" ring={frame.id} frameColor={FRAME_COLORS[frame.id] ?? FRAME_COLORS.none!} label={t(frame.nameKey)} />
+          {wornAt !== null ? (
+            <FrameSwap from={wornAt} to={frame.id} size={40} testid="reward-rank-swap">
+              <Avatar spec={s.profile.avatar} size={40} crop="head" frameColor={FRAME_COLORS[frame.id] ?? FRAME_COLORS.none!} label={t(frame.nameKey)} />
+            </FrameSwap>
+          ) : (
+            <Avatar spec={s.profile.avatar} size={40} crop="head" ring={frame.id} frameColor={FRAME_COLORS[frame.id] ?? FRAME_COLORS.none!} label={t(frame.nameKey)} />
+          )}
           <span class="result-rank__frame-text">
             <small>{t('ui.rank.newFrame')}</small>
             <b>{t(frame.nameKey)}</b>
@@ -512,6 +534,7 @@ function RankStage(p: { step: Extract<RewardStep, { kind: 'rank' }>; animate: bo
               testid="reward-rank-wear"
               onClick={(e: Event) => {
                 e.stopPropagation();
+                setWornAt(s.profile.frame);
                 services.setProfile({ frame: frame.id });
               }}
             >
@@ -522,6 +545,13 @@ function RankStage(p: { step: Extract<RewardStep, { kind: 'rank' }>; animate: bo
       ) : null}
     </RewardRow>
   );
+}
+
+/** The service frame of the last rank before `index` that has one ('none' for the first army). */
+function previousServiceFrame(content: Content, index: number): string {
+  let id = 'none';
+  for (const r of content.ranks.list) if (r.index < index && r.frame) id = r.frame;
+  return id;
 }
 
 function Stage(p: { stage: ResultStage; animate: boolean }) {
@@ -966,7 +996,7 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
 
   // Queue item 9 (behind the ranks switch): the portrait's rank badge, after this match's count.
   const heroRankDef = ranksOn(content) ? rankProgress(save.value, content).rank : null;
-  const heroRank = heroRankDef ? { rank: heroRankDef, top: content.ranks.list.length, label: rankLabel(t, content, heroRankDef) } : null;
+  const heroRank = heroRankDef ? { index: heroRankDef.index, label: rankLabel(t, content, heroRankDef) } : null;
 
   // Leaving for the next step: draw nothing for the frame before the effect runs.
   if (after) return <section class="ui-screen result" data-screen="result" aria-hidden="true" />;
