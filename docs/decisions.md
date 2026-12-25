@@ -4588,3 +4588,67 @@ Follow-ups to the two entries above, on the orchestrator's go and REVIEW's job 1
   Pair and the SMG Squad for now; the other fifteen deep cards only if REVIEW and the orchestrator want it.
 - **Pose sheets.** Faces merged main's 8bb7331 (drop-only poses in `<slug>.sig<N>.x`); re-rendered cards are filed
   with `split_pose_sheets.py`, their JSON byte-identical to SIG-ART's split.
+
+## Signatures drop 3 (SIG-LEAD): the lead's design from three drafts (2026-12-25)
+
+DESIGN A18.17.18 and `docs/signatures/PLAN-3.md` (planned; nothing built). Three drafters wrote the kinds, the Modern
+roster and the merged Future roster in parallel; these are the lead's calls where they disagreed or left a question.
+- **Scope.** Modern (20) and the merged Future (40), after the owner's merge of Future and Cosmic (item 15). The
+  Samurai Age is separate; its Draw kind joins drop 3's contract pass only if its design is final by M0.
+- **Fuse: the planter rule is on.** A charge fizzles if its planter is dead or stunned on the blast tick (the kinds
+  draft), against the Modern draft's "the blast lands anyway". Item 58 asks for a window both sides can see and act
+  in; the Modern draft's spacing decision is kept too, through the splash (radius 40, the Modern draft's, over the
+  kinds draft's 30). The hit splits 30% now and 70% at the blast (item 51's split), not 0 and 100%, so a dud still
+  deals something. Levers: `nowBp` 3,000 → 5,000, then `needsPlanter` off.
+- **Dive: one ability, two shapes.** The point is a troop's centre (the kinds draft), not a window's midpoint;
+  the search reaches both ways (the kinds draft), not only ahead (the Modern draft), because the bomber sits at the
+  enemy gate once it has crossed the fight. The bomb's telegraph is 1.5 s (the Modern draft: a phone player needs
+  time to read the shadow and tap a stance), the strafe's 1.0 s. The bomb deals 170 (the Modern draft), cap 6 (the
+  kinds draft). `onlyDives` keeps the Dive Bomber's base damage through its normal drop. The strafe is a line of full
+  hits (the Future draft), not a 90 lu circle with a snare (the kinds draft): no snare, one control effect fewer. The
+  Strafer's gun drops 36 → 30 to pay for the dive (the kinds draft). Spoiled if the diver is dead or stunned on
+  landing; `minTargets` 2 and a 2 s side lockout.
+- **The EMP switch** keeps the kinds draft's names (`emp.hardlightOffMs`, the `hardlight` event, which also marks the
+  wall coming back on) over `coverOffMs` and `coverOff`; 3 s in both drafts, against A18.17.3's "for its stun".
+- **The Hover Tank's slow-proof run-up is adopted** (the Future draft's `hover`, renamed `runUpIgnoresSlows`). Every
+  Future starter deck now carries the Long Shot's slow, so the starter charger would empty its run-up in every
+  starter mirror; slows still slow it, so it is a stated exception like Brace, not an immunity. It also separates it
+  from the Tankette (review 9's look-alike finding).
+- **Both ranged chargers have knockback 0** (the Modern draft's reason extended to the Hover Tank, which the Future
+  draft kept at 30): a push takes the target out of the charger's own 90 lu range, and drop 1's pushes opened gaps.
+- **The Star Mortar's volley lands in a fixed row** (`volleyStepLu`, the Future draft) instead of the built `scatter`
+  (the kinds draft): A18.17.1 allows no randomness in a signature.
+- **Formations:** no `shove` role for the Assault Gun (the Modern draft: Modern has no reach troop, so the chip would
+  promise a Phalanx it cannot form); no `reach` role for the Lance Corporal (the Future draft: two spears, and the two
+  reach Anti-heavies keep separate jobs). The Walker Mech's membership is a G6 watch.
+- **The Board Bandit overruns small troops only from the start** (the Future draft), not medium with small as a lever
+  (the kinds draft): a Common gets the narrow version, and the Hover Biker at 50 gold is a cheap answer (G3).
+- **Kept from the Modern draft:** the Sky Fortress's chip becomes Riders (Flying twice plus Dive would give Modern 19
+  families against the integrity test's 20); the Rifleman keeps today's slow, text only (a starter change moves its
+  whole slot, PLAN 10.6); the Commando deals double to bases (84 → 96), as the Hover Biker now does (100 → 132).
+- **Starter payments as starting values:** the Assault Gun 84 → 79, the Trench Raider 49 → 48 (cleave reach 25), the
+  Deckhand 67 → 60. Drop 1 measured about 10% as the price of a stagger (the Bonker 18, F1d).
+- **Variants are a field, `SignatureDef.variant`**, not a wider exception list: the merged Future's Heal (`repair`,
+  `mend`) and Summon (`decoys`, `brood`) pass the integrity test only with distinct variants; Flying keeps its old
+  exception.
+- **The primed tell is adopted** (the Future draft) as `SignatureDef.primed` and `Observation.units[].primed`, derived
+  and never hashed. The kinds draft's "the EMP's readiness is no observation field" falls: once the view shows the
+  ready coil, it is public information, so bots may read it (A7.1). Nine cards; the four second-tier lights are first
+  on the cut list.
+- **Answers to the drafts' other questions:** the Android Pair stays `bio`, and the healers' lines say "mechs" (the
+  rules word the Anti-heavy text already teaches), never "machines" or "living"; marks raise power damage (pipeline
+  step 6), so the Sky Hermit's Crush line holds; the EMP Blackout power is unchanged (it jams turrets); the Drone
+  Carrier's two drones hover just above its deck until an optional `deck` anchor exists; air shots stay coverable
+  (no change); Spotting with the Searchlight Sniper is intended, and `longrange_ball` is read within +5 of live; a
+  planted charge and a diver join item 58's committed states only with their own passing lever rows, while the Dish
+  Crawler's aim and the Hover Tank's rush are already in them; Modern's vanguard becomes the Trench Raider (the built
+  rule, since the Commando is now a raider); the Crystal Guard and the Deckhand start at the merge's rescaled HP, with
+  no pre-tune before X3.
+- **G4 is a hard gate** on Modern and the merged Future's 780 pairs, with no live-property exemption in the Future
+  (item 15 1.2); only a Modern pair that drop 3 leaves unchanged may be reported.
+- **Order.** Contracts, sim kinds, the Modern half of the overlay, sounds, clips, tools and fake-observation AI start
+  now behind the switch; the Future half waits for the merge's `merge15` content rows; golden 20 for drop 2's
+  switch-on; X3, tuning and the switch-on for the merge's release. Effort about 29-36 agent-days (item 51 planned
+  18-24, item 15 added 1.5-2.5): four small kinds and the primed view beyond Fuse and Dive, G4 hard, sounds from M0.
+- **The owner gets two questions** (PLAN-3 section 11): start the inert half now (recommended), and accept one release
+  with look-alike Future cards between the merge and drop 3 (recommended: one release only).
