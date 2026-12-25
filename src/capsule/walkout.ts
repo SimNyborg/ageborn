@@ -390,9 +390,10 @@ export class Walkout {
     this.floorGlow = glowSprite(glowTexture(), this.color, 600, 0);
     this.floorGlow.position.set(640, FLOOR_Y);
     this.floorGlow.scale.y *= 0.28;
-    // The plinth stands where the hero rises (the Legendary walks off it across the lane)
-    this.plinth = new Plinth(this.color, this.mini ? 110 : 150);
-    this.plinth.root.position.set(this.mini ? 640 : 560, this.mini ? 470 : FLOOR_Y);
+    // The plinth stands under the spotlight, wide enough that the hero rises on its left half and its signature move
+    // (560 to 720) and victory pose end on its right half (review round 1: the pose ended half off its back rim)
+    this.plinth = new Plinth(this.color, this.mini ? 110 : 175);
+    this.plinth.root.position.set(640, this.mini ? 470 : FLOOR_Y);
     this.plinth.root.alpha = 0;
     this.lane = laneBackdrop(info.age);
     this.lane.alpha = 0;
