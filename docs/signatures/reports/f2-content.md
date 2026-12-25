@@ -5,6 +5,9 @@ Brief: `docs/signatures/PLAN-2.md` section 8.3, "F2-CONTENT" (with 8.1 items 4, 
 
 ## Status (newest first)
 
+- 2026-12-25: **the Sapper's lines** (item 8's fixes, `docs/design-history/item8-burrowing.md` section 3.4): section
+  "The Sapper's answer and its moment". Job 3 still waits for the final matrix.
+
 - 2026-12-25: round 2's texts are merged (`f2-lead` 6efc1d5c), with the lead's War Cry decision. **Next: job 3**, the
   G2 renames, once the lead says the matrix is final after cloud round 2.
 
@@ -89,6 +92,28 @@ Every number below read from the data on 72c7088 (`drop2.ts`):
   Marshal's call-in period read from its own `callStrike`.
 - **Checks:** both `tsc` projects 0, `eslint` 0 (the drop-1 and drop-2 tests), vitest 36 files, 1,031 passed, 1 skipped.
 
+## The Sapper's answer and its moment (item 8 section 3.4)
+
+Measured in item 8: a Riveter wall held 80 lu out lets the Sapper come up behind it, and "kept at your gate" reads as
+"near the gate". No rule or number changes.
+
+| Key | Before | After |
+|---|---|---|
+| `card.sapper.weak` | Melee troops kept at your gate, such as the Riveter or the Coal Miners, and gate turrets. | A melee troop standing at your gate as it comes up, such as the Riveter or the Coal Miners. Train one when the ground cracks. |
+| `hint.sig.tunnel` (`tutorial.en.json`; UI-2's file, edited as the copy owner) | Tunnel: a Sapper is coming up at your gate. Meet it there with melee or a gate turret. | Tunnel: an enemy is coming up at your gate. Train a melee troop now to block it. |
+
+- The copy pass on item 8's proposal: the Weak line drops its "Weak:" (the card shows the label), keeps the two named
+  counters, and follows the Powder Monkey's form (who stops it, then what to do); "as it comes up" avoids a second
+  "when". The gate turrets leave the line: item 8 makes the timed melee troop the answer to teach, and the line stays
+  one thing. The caption is item 8's text as proposed: it fits the copy guide's signature-hint form
+  ("<Keyword>: <what it does>. <its answer>.") and names no card, so every tunneler (the Samurai Wall Miners later)
+  can show it.
+- **The test** (`signatures.drop2.test.ts`): the Weak line says "standing at your gate as it comes up" and "when the
+  ground cracks", never "kept at"; the caption starts with the keyword's name, says "at your gate" and "Train a melee
+  troop now", and contains no card's name. No test pinned the old wording.
+- **Checks:** both `tsc` projects 0, `eslint` 0, vitest 36 files (`src/content`, `src/tutorial`, the copy and string
+  integrity tests, golden, the card detail): 1,028 passed, 1 skipped.
+
 ## Commits
 
 | Commit | What |
@@ -98,4 +123,5 @@ Every number below read from the data on 72c7088 (`drop2.ts`):
 | 5aa304b | Job 2: round 1's texts and pinned tests |
 | (fast-forward) | `f2-lead` 5b68f969 (round 2, matrix `sig2-08564c53`; it already held 5aa304b) |
 | 34fee991 | Job 2: round 2's texts and pinned tests (merged by the lead as `f2-lead` 6efc1d5c) |
-| (next) | The lead's War Cry decision in this report |
+| 6baa315b | The lead's War Cry decision in this report |
+| (next) | The Sapper's Weak line and the Tunnel caption (item 8 section 3.4) |
