@@ -2,18 +2,18 @@
  "frames": {
   "assault_gun_idle_00": {
    "frame": {
-    "x": 172,
-    "y": 150,
-    "w": 169,
-    "h": 144
+    "x": 1790,
+    "y": 155,
+    "w": 185,
+    "h": 140
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 122,
-    "y": 94,
-    "w": 169,
-    "h": 144
+    "x": 108,
+    "y": 98,
+    "w": 185,
+    "h": 140
    },
    "sourceSize": {
     "w": 402,
@@ -26,18 +26,18 @@
   },
   "assault_gun_idle_00_team": {
    "frame": {
-    "x": 2050,
-    "y": 2,
-    "w": 129,
-    "h": 113
+    "x": 2,
+    "y": 562,
+    "w": 132,
+    "h": 110
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 128,
-    "y": 98,
-    "w": 129,
-    "h": 113
+    "x": 127,
+    "y": 102,
+    "w": 132,
+    "h": 110
    },
    "sourceSize": {
     "w": 402,
@@ -50,18 +50,18 @@
   },
   "assault_gun_idle_01": {
    "frame": {
-    "x": 755,
-    "y": 439,
-    "w": 180,
-    "h": 141
+    "x": 2,
+    "y": 155,
+    "w": 170,
+    "h": 142
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 112,
-    "y": 97,
-    "w": 180,
-    "h": 141
+    "x": 122,
+    "y": 96,
+    "w": 170,
+    "h": 142
    },
    "sourceSize": {
     "w": 402,
@@ -74,17 +74,17 @@
   },
   "assault_gun_idle_01_team": {
    "frame": {
-    "x": 2543,
-    "y": 464,
-    "w": 131,
+    "x": 408,
+    "y": 562,
+    "w": 130,
     "h": 110
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 127,
-    "y": 102,
-    "w": 131,
+    "x": 128,
+    "y": 101,
+    "w": 130,
     "h": 110
    },
    "sourceSize": {
@@ -98,18 +98,18 @@
   },
   "assault_gun_idle_02": {
    "frame": {
-    "x": 942,
-    "y": 293,
-    "w": 171,
-    "h": 141
+    "x": 912,
+    "y": 2,
+    "w": 168,
+    "h": 144
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 121,
-    "y": 97,
-    "w": 171,
-    "h": 141
+    "x": 123,
+    "y": 94,
+    "w": 168,
+    "h": 144
    },
    "sourceSize": {
     "w": 402,
@@ -122,18 +122,18 @@
   },
   "assault_gun_idle_02_team": {
    "frame": {
-    "x": 2547,
-    "y": 347,
-    "w": 131,
-    "h": 110
+    "x": 1200,
+    "y": 442,
+    "w": 129,
+    "h": 112
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 127,
-    "y": 102,
-    "w": 131,
-    "h": 110
+    "x": 128,
+    "y": 99,
+    "w": 129,
+    "h": 112
    },
    "sourceSize": {
     "w": 402,
@@ -146,18 +146,18 @@
   },
   "assault_gun_idle_03": {
    "frame": {
-    "x": 218,
-    "y": 298,
-    "w": 169,
-    "h": 144
+    "x": 176,
+    "y": 155,
+    "w": 170,
+    "h": 142
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 122,
-    "y": 94,
-    "w": 169,
-    "h": 144
+    "y": 96,
+    "w": 170,
+    "h": 142
    },
    "sourceSize": {
     "w": 402,
@@ -170,8 +170,56 @@
   },
   "assault_gun_idle_03_team": {
    "frame": {
-    "x": 2006,
-    "y": 371,
+    "x": 2150,
+    "y": 442,
+    "w": 130,
+    "h": 111
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 128,
+    "y": 100,
+    "w": 130,
+    "h": 111
+   },
+   "sourceSize": {
+    "w": 402,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.49502,
+    "y": 0.88095
+   }
+  },
+  "assault_gun_idle_04": {
+   "frame": {
+    "x": 524,
+    "y": 2,
+    "w": 168,
+    "h": 145
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 123,
+    "y": 93,
+    "w": 168,
+    "h": 145
+   },
+   "sourceSize": {
+    "w": 402,
+    "h": 252
+   },
+   "anchor": {
+    "x": 0.49502,
+    "y": 0.88095
+   }
+  },
+  "assault_gun_idle_04_team": {
+   "frame": {
+    "x": 402,
+    "y": 442,
     "w": 129,
     "h": 113
    },
@@ -192,68 +240,20 @@
     "y": 0.88095
    }
   },
-  "assault_gun_idle_04": {
-   "frame": {
-    "x": 391,
-    "y": 297,
-    "w": 181,
-    "h": 142
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 111,
-    "y": 96,
-    "w": 181,
-    "h": 142
-   },
-   "sourceSize": {
-    "w": 402,
-    "h": 252
-   },
-   "anchor": {
-    "x": 0.49502,
-    "y": 0.88095
-   }
-  },
-  "assault_gun_idle_04_team": {
-   "frame": {
-    "x": 2273,
-    "y": 466,
-    "w": 131,
-    "h": 111
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 127,
-    "y": 101,
-    "w": 131,
-    "h": 111
-   },
-   "sourceSize": {
-    "w": 402,
-    "h": 252
-   },
-   "anchor": {
-    "x": 0.49502,
-    "y": 0.88095
-   }
-  },
   "assault_gun_idle_05": {
    "frame": {
-    "x": 407,
-    "y": 443,
-    "w": 171,
-    "h": 142
+    "x": 1419,
+    "y": 155,
+    "w": 182,
+    "h": 141
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 121,
-    "y": 96,
-    "w": 171,
-    "h": 142
+    "x": 110,
+    "y": 97,
+    "w": 182,
+    "h": 141
    },
    "sourceSize": {
     "w": 402,
@@ -266,9 +266,9 @@
   },
   "assault_gun_idle_05_team": {
    "frame": {
-    "x": 2408,
-    "y": 466,
-    "w": 131,
+    "x": 1879,
+    "y": 442,
+    "w": 132,
     "h": 111
    },
    "rotated": false,
@@ -276,7 +276,7 @@
    "spriteSourceSize": {
     "x": 127,
     "y": 101,
-    "w": 131,
+    "w": 132,
     "h": 111
    },
    "sourceSize": {
@@ -290,7 +290,7 @@
   },
   "assault_gun_walk_00": {
    "frame": {
-    "x": 2,
+    "x": 184,
     "y": 2,
     "w": 166,
     "h": 147
@@ -314,8 +314,8 @@
   },
   "assault_gun_walk_00_team": {
    "frame": {
-    "x": 2261,
-    "y": 118,
+    "x": 1333,
+    "y": 442,
     "w": 127,
     "h": 112
    },
@@ -338,8 +338,8 @@
   },
   "assault_gun_walk_01": {
    "frame": {
-    "x": 1073,
-    "y": 2,
+    "x": 1605,
+    "y": 155,
     "w": 181,
     "h": 141
    },
@@ -362,8 +362,8 @@
   },
   "assault_gun_walk_01_team": {
    "frame": {
-    "x": 1952,
-    "y": 254,
+    "x": 267,
+    "y": 442,
     "w": 131,
     "h": 113
    },
@@ -386,8 +386,8 @@
   },
   "assault_gun_walk_02": {
    "frame": {
-    "x": 1272,
-    "y": 144,
+    "x": 2,
+    "y": 301,
     "w": 195,
     "h": 137
    },
@@ -410,8 +410,8 @@
   },
   "assault_gun_walk_02_team": {
    "frame": {
-    "x": 2936,
-    "y": 2,
+    "x": 1080,
+    "y": 562,
     "w": 134,
     "h": 107
    },
@@ -434,8 +434,8 @@
   },
   "assault_gun_walk_03": {
    "frame": {
-    "x": 906,
-    "y": 148,
+    "x": 1231,
+    "y": 155,
     "w": 184,
     "h": 141
    },
@@ -458,8 +458,8 @@
   },
   "assault_gun_walk_03_team": {
    "frame": {
-    "x": 2621,
-    "y": 232,
+    "x": 138,
+    "y": 562,
     "w": 131,
     "h": 110
    },
@@ -482,8 +482,8 @@
   },
   "assault_gun_walk_04": {
    "frame": {
-    "x": 2,
-    "y": 153,
+    "x": 354,
+    "y": 2,
     "w": 166,
     "h": 147
    },
@@ -506,8 +506,8 @@
   },
   "assault_gun_walk_04_team": {
    "frame": {
-    "x": 1875,
-    "y": 396,
+    "x": 136,
+    "y": 442,
     "w": 127,
     "h": 114
    },
@@ -530,8 +530,8 @@
   },
   "assault_gun_walk_05": {
    "frame": {
-    "x": 547,
-    "y": 148,
+    "x": 2035,
+    "y": 2,
     "w": 181,
     "h": 142
    },
@@ -554,8 +554,8 @@
   },
   "assault_gun_walk_05_team": {
    "frame": {
-    "x": 1687,
-    "y": 276,
+    "x": 2,
+    "y": 442,
     "w": 130,
     "h": 116
    },
@@ -578,8 +578,8 @@
   },
   "assault_gun_walk_06": {
    "frame": {
-    "x": 1258,
-    "y": 2,
+    "x": 2333,
+    "y": 155,
     "w": 195,
     "h": 138
    },
@@ -602,8 +602,8 @@
   },
   "assault_gun_walk_06_team": {
    "frame": {
-    "x": 2352,
-    "y": 234,
+    "x": 1603,
+    "y": 442,
     "w": 134,
     "h": 111
    },
@@ -626,8 +626,8 @@
   },
   "assault_gun_walk_07": {
    "frame": {
-    "x": 218,
-    "y": 446,
+    "x": 1846,
+    "y": 2,
     "w": 185,
     "h": 142
    },
@@ -650,8 +650,8 @@
   },
   "assault_gun_walk_07_team": {
    "frame": {
-    "x": 2183,
-    "y": 2,
+    "x": 798,
+    "y": 442,
     "w": 130,
     "h": 112
    },
@@ -674,8 +674,8 @@
   },
   "assault_gun_attack_00": {
    "frame": {
-    "x": 732,
-    "y": 148,
+    "x": 350,
+    "y": 155,
     "w": 170,
     "h": 142
    },
@@ -698,8 +698,8 @@
   },
   "assault_gun_attack_00_team": {
    "frame": {
-    "x": 2139,
-    "y": 369,
+    "x": 932,
+    "y": 442,
     "w": 130,
     "h": 112
    },
@@ -722,8 +722,8 @@
   },
   "assault_gun_attack_01": {
    "frame": {
-    "x": 1471,
-    "y": 143,
+    "x": 383,
+    "y": 301,
     "w": 176,
     "h": 137
    },
@@ -746,8 +746,8 @@
   },
   "assault_gun_attack_01_team": {
    "frame": {
-    "x": 2273,
-    "y": 351,
+    "x": 1464,
+    "y": 442,
     "w": 135,
     "h": 111
    },
@@ -770,8 +770,8 @@
   },
   "assault_gun_attack_02": {
    "frame": {
-    "x": 1487,
-    "y": 426,
+    "x": 919,
+    "y": 301,
     "w": 181,
     "h": 134
    },
@@ -794,8 +794,8 @@
   },
   "assault_gun_attack_02_team": {
    "frame": {
-    "x": 2756,
-    "y": 230,
+    "x": 1483,
+    "y": 562,
     "w": 138,
     "h": 106
    },
@@ -818,8 +818,8 @@
   },
   "assault_gun_attack_03": {
    "frame": {
-    "x": 1325,
-    "y": 285,
+    "x": 201,
+    "y": 301,
     "w": 178,
     "h": 137
    },
@@ -842,8 +842,8 @@
   },
   "assault_gun_attack_03_team": {
    "frame": {
-    "x": 2678,
-    "y": 461,
+    "x": 803,
+    "y": 562,
     "w": 136,
     "h": 108
    },
@@ -866,7 +866,7 @@
   },
   "assault_gun_attack_04": {
    "frame": {
-    "x": 518,
+    "x": 1644,
     "y": 2,
     "w": 198,
     "h": 142
@@ -890,8 +890,8 @@
   },
   "assault_gun_attack_04_team": {
    "frame": {
-    "x": 2682,
-    "y": 346,
+    "x": 1354,
+    "y": 562,
     "w": 125,
     "h": 107
    },
@@ -914,8 +914,8 @@
   },
   "assault_gun_attack_05": {
    "frame": {
-    "x": 345,
-    "y": 150,
+    "x": 1084,
+    "y": 2,
     "w": 198,
     "h": 143
    },
@@ -938,8 +938,8 @@
   },
   "assault_gun_attack_05_team": {
    "frame": {
-    "x": 2087,
-    "y": 252,
+    "x": 667,
+    "y": 442,
     "w": 127,
     "h": 113
    },
@@ -962,8 +962,8 @@
   },
   "assault_gun_attack_06": {
    "frame": {
-    "x": 1820,
-    "y": 2,
+    "x": 1663,
+    "y": 301,
     "w": 226,
     "h": 129
    },
@@ -986,8 +986,8 @@
   },
   "assault_gun_attack_06_team": {
    "frame": {
-    "x": 2898,
-    "y": 224,
+    "x": 1768,
+    "y": 562,
     "w": 144,
     "h": 104
    },
@@ -1010,8 +1010,8 @@
   },
   "assault_gun_attack_07": {
    "frame": {
-    "x": 2,
-    "y": 304,
+    "x": 696,
+    "y": 2,
     "w": 212,
     "h": 144
    },
@@ -1034,8 +1034,8 @@
   },
   "assault_gun_attack_07_team": {
    "frame": {
-    "x": 2659,
-    "y": 116,
+    "x": 673,
+    "y": 562,
     "w": 126,
     "h": 110
    },
@@ -1058,8 +1058,8 @@
   },
   "assault_gun_attack_08": {
    "frame": {
-    "x": 1094,
-    "y": 147,
+    "x": 1979,
+    "y": 155,
     "w": 174,
     "h": 139
    },
@@ -1082,8 +1082,8 @@
   },
   "assault_gun_attack_08_team": {
    "frame": {
-    "x": 2392,
-    "y": 117,
+    "x": 1741,
+    "y": 442,
     "w": 134,
     "h": 111
    },
@@ -1106,8 +1106,8 @@
   },
   "assault_gun_attack_09": {
    "frame": {
-    "x": 582,
-    "y": 440,
+    "x": 698,
+    "y": 155,
     "w": 169,
     "h": 142
    },
@@ -1130,8 +1130,8 @@
   },
   "assault_gun_attack_09_team": {
    "frame": {
-    "x": 2218,
-    "y": 235,
+    "x": 1066,
+    "y": 442,
     "w": 130,
     "h": 112
    },
@@ -1154,8 +1154,8 @@
   },
   "assault_gun_attack_10": {
    "frame": {
-    "x": 576,
-    "y": 294,
+    "x": 2220,
+    "y": 2,
     "w": 171,
     "h": 142
    },
@@ -1178,8 +1178,8 @@
   },
   "assault_gun_attack_10_team": {
    "frame": {
-    "x": 2412,
-    "y": 349,
+    "x": 2015,
+    "y": 442,
     "w": 131,
     "h": 111
    },
@@ -1202,18 +1202,18 @@
   },
   "assault_gun_hit_00": {
    "frame": {
-    "x": 1651,
-    "y": 141,
-    "w": 180,
-    "h": 131
+    "x": 1104,
+    "y": 301,
+    "w": 181,
+    "h": 133
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 112,
-    "y": 107,
-    "w": 180,
-    "h": 131
+    "x": 115,
+    "y": 105,
+    "w": 181,
+    "h": 133
    },
    "sourceSize": {
     "w": 402,
@@ -1226,18 +1226,18 @@
   },
   "assault_gun_hit_00_team": {
    "frame": {
-    "x": 2006,
-    "y": 488,
-    "w": 139,
-    "h": 101
+    "x": 1916,
+    "y": 562,
+    "w": 140,
+    "h": 103
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 119,
-    "y": 111,
-    "w": 139,
-    "h": 101
+    "x": 121,
+    "y": 110,
+    "w": 140,
+    "h": 103
    },
    "sourceSize": {
     "w": 402,
@@ -1250,18 +1250,18 @@
   },
   "assault_gun_hit_01": {
    "frame": {
-    "x": 1507,
-    "y": 284,
+    "x": 739,
+    "y": 301,
     "w": 176,
-    "h": 134
+    "h": 135
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 112,
-    "y": 104,
+    "x": 114,
+    "y": 103,
     "w": 176,
-    "h": 134
+    "h": 135
    },
    "sourceSize": {
     "w": 402,
@@ -1274,18 +1274,18 @@
   },
   "assault_gun_hit_01_team": {
    "frame": {
-    "x": 2929,
-    "y": 114,
+    "x": 2060,
+    "y": 562,
     "w": 136,
-    "h": 101
+    "h": 103
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 119,
-    "y": 110,
+    "x": 120,
+    "y": 108,
     "w": 136,
-    "h": 101
+    "h": 103
    },
    "sourceSize": {
     "w": 402,
@@ -1298,18 +1298,18 @@
   },
   "assault_gun_hit_02": {
    "frame": {
-    "x": 349,
-    "y": 2,
-    "w": 165,
-    "h": 143
+    "x": 871,
+    "y": 155,
+    "w": 164,
+    "h": 142
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 121,
-    "y": 94,
-    "w": 165,
-    "h": 143
+    "x": 118,
+    "y": 95,
+    "w": 164,
+    "h": 142
    },
    "sourceSize": {
     "w": 402,
@@ -1322,18 +1322,18 @@
   },
   "assault_gun_hit_02_team": {
    "frame": {
-    "x": 2490,
-    "y": 232,
+    "x": 542,
+    "y": 562,
     "w": 127,
-    "h": 111
+    "h": 110
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 127,
-    "y": 99,
+    "x": 124,
+    "y": 100,
     "w": 127,
-    "h": 111
+    "h": 110
    },
    "sourceSize": {
     "w": 402,
@@ -1346,18 +1346,18 @@
   },
   "assault_gun_hit_03": {
    "frame": {
-    "x": 939,
-    "y": 439,
-    "w": 174,
-    "h": 141
+    "x": 2157,
+    "y": 155,
+    "w": 172,
+    "h": 139
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 120,
-    "y": 97,
-    "w": 174,
-    "h": 141
+    "x": 118,
+    "y": 99,
+    "w": 172,
+    "h": 139
    },
    "sourceSize": {
     "w": 402,
@@ -1370,18 +1370,18 @@
   },
   "assault_gun_hit_03_team": {
    "frame": {
-    "x": 1835,
-    "y": 135,
+    "x": 943,
+    "y": 562,
     "w": 133,
-    "h": 115
+    "h": 108
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 126,
-    "y": 98,
+    "x": 124,
+    "y": 103,
     "w": 133,
-    "h": 115
+    "h": 108
    },
    "sourceSize": {
     "w": 402,
@@ -1394,8 +1394,8 @@
   },
   "assault_gun_hit_04": {
    "frame": {
-    "x": 899,
-    "y": 2,
+    "x": 524,
+    "y": 155,
     "w": 170,
     "h": 142
    },
@@ -1418,18 +1418,18 @@
   },
   "assault_gun_hit_04_team": {
    "frame": {
-    "x": 1972,
-    "y": 135,
+    "x": 273,
+    "y": 562,
     "w": 131,
-    "h": 113
+    "h": 110
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 127,
-    "y": 98,
+    "y": 101,
     "w": 131,
-    "h": 113
+    "h": 110
    },
    "sourceSize": {
     "w": 402,
@@ -1442,18 +1442,18 @@
   },
   "assault_gun_die_00": {
    "frame": {
-    "x": 172,
-    "y": 2,
-    "w": 173,
-    "h": 144
+    "x": 1462,
+    "y": 301,
+    "w": 197,
+    "h": 130
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 106,
-    "y": 91,
-    "w": 173,
-    "h": 144
+    "x": 95,
+    "y": 106,
+    "w": 197,
+    "h": 130
    },
    "sourceSize": {
     "w": 402,
@@ -1466,18 +1466,18 @@
   },
   "assault_gun_die_00_team": {
    "frame": {
-    "x": 2530,
-    "y": 117,
-    "w": 125,
-    "h": 111
+    "x": 2200,
+    "y": 562,
+    "w": 139,
+    "h": 100
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 125,
-    "y": 97,
-    "w": 125,
-    "h": 111
+    "x": 119,
+    "y": 111,
+    "w": 139,
+    "h": 100
    },
    "sourceSize": {
     "w": 402,
@@ -1490,18 +1490,18 @@
   },
   "assault_gun_die_01": {
    "frame": {
-    "x": 1647,
-    "y": 2,
-    "w": 169,
-    "h": 135
+    "x": 563,
+    "y": 301,
+    "w": 172,
+    "h": 137
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 100,
-    "y": 94,
-    "w": 169,
-    "h": 135
+    "x": 102,
+    "y": 95,
+    "w": 172,
+    "h": 137
    },
    "sourceSize": {
     "w": 402,
@@ -1514,18 +1514,18 @@
   },
   "assault_gun_die_01_team": {
    "frame": {
-    "x": 2811,
-    "y": 340,
-    "w": 142,
-    "h": 105
+    "x": 1218,
+    "y": 562,
+    "w": 132,
+    "h": 107
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 105,
-    "y": 100,
-    "w": 142,
-    "h": 105
+    "x": 117,
+    "y": 101,
+    "w": 132,
+    "h": 107
    },
    "sourceSize": {
     "w": 402,
@@ -1538,18 +1538,18 @@
   },
   "assault_gun_die_02": {
    "frame": {
-    "x": 1672,
-    "y": 422,
-    "w": 199,
-    "h": 123
+    "x": 1289,
+    "y": 301,
+    "w": 169,
+    "h": 133
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 89,
-    "y": 115,
-    "w": 199,
-    "h": 123
+    "x": 100,
+    "y": 98,
+    "w": 169,
+    "h": 133
    },
    "sourceSize": {
     "w": 402,
@@ -1562,18 +1562,18 @@
   },
   "assault_gun_die_02_team": {
    "frame": {
-    "x": 2818,
-    "y": 449,
-    "w": 152,
-    "h": 100
+    "x": 1625,
+    "y": 562,
+    "w": 139,
+    "h": 105
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 105,
-    "y": 119,
-    "w": 152,
-    "h": 100
+    "x": 110,
+    "y": 104,
+    "w": 139,
+    "h": 105
    },
    "sourceSize": {
     "w": 402,
@@ -1586,18 +1586,18 @@
   },
   "assault_gun_die_03": {
    "frame": {
-    "x": 720,
+    "x": 1475,
     "y": 2,
-    "w": 175,
-    "h": 142
+    "w": 165,
+    "h": 143
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 102,
+    "x": 119,
     "y": 93,
-    "w": 175,
-    "h": 142
+    "w": 165,
+    "h": 143
    },
    "sourceSize": {
     "w": 402,
@@ -1610,18 +1610,18 @@
   },
   "assault_gun_die_03_team": {
    "frame": {
-    "x": 1821,
-    "y": 276,
-    "w": 127,
-    "h": 116
+    "x": 535,
+    "y": 442,
+    "w": 128,
+    "h": 113
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 121,
-    "y": 99,
-    "w": 127,
-    "h": 116
+    "x": 125,
+    "y": 95,
+    "w": 128,
+    "h": 113
    },
    "sourceSize": {
     "w": 402,
@@ -1634,18 +1634,18 @@
   },
   "assault_gun_die_04": {
    "frame": {
-    "x": 751,
-    "y": 294,
-    "w": 187,
-    "h": 141
+    "x": 1893,
+    "y": 301,
+    "w": 208,
+    "h": 128
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 96,
-    "y": 96,
-    "w": 187,
-    "h": 141
+    "x": 92,
+    "y": 108,
+    "w": 208,
+    "h": 128
    },
    "sourceSize": {
     "w": 402,
@@ -1658,18 +1658,18 @@
   },
   "assault_gun_die_04_team": {
    "frame": {
-    "x": 2789,
-    "y": 114,
-    "w": 136,
-    "h": 106
+    "x": 2284,
+    "y": 442,
+    "w": 147,
+    "h": 110
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 116,
-    "y": 112,
-    "w": 136,
-    "h": 106
+    "x": 118,
+    "y": 109,
+    "w": 147,
+    "h": 110
    },
    "sourceSize": {
     "w": 402,
@@ -1682,18 +1682,18 @@
   },
   "assault_gun_die_05": {
    "frame": {
-    "x": 1117,
-    "y": 431,
-    "w": 181,
-    "h": 137
+    "x": 2,
+    "y": 2,
+    "w": 178,
+    "h": 149
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 99,
-    "y": 100,
-    "w": 181,
-    "h": 137
+    "x": 107,
+    "y": 86,
+    "w": 178,
+    "h": 149
    },
    "sourceSize": {
     "w": 402,
@@ -1706,18 +1706,18 @@
   },
   "assault_gun_die_05_team": {
    "frame": {
-    "x": 2465,
-    "y": 2,
-    "w": 133,
-    "h": 111
+    "x": 2105,
+    "y": 301,
+    "w": 125,
+    "h": 126
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 117,
-    "y": 106,
-    "w": 133,
-    "h": 111
+    "x": 128,
+    "y": 86,
+    "w": 125,
+    "h": 126
    },
    "sourceSize": {
     "w": 402,
@@ -1730,18 +1730,18 @@
   },
   "assault_gun_die_06": {
    "frame": {
-    "x": 1302,
-    "y": 431,
-    "w": 181,
-    "h": 137
+    "x": 1039,
+    "y": 155,
+    "w": 188,
+    "h": 141
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 99,
-    "y": 100,
-    "w": 181,
-    "h": 137
+    "x": 102,
+    "y": 94,
+    "w": 188,
+    "h": 141
    },
    "sourceSize": {
     "w": 402,
@@ -1754,18 +1754,18 @@
   },
   "assault_gun_die_06_team": {
    "frame": {
-    "x": 2317,
-    "y": 2,
-    "w": 144,
-    "h": 111
+    "x": 2370,
+    "y": 301,
+    "w": 135,
+    "h": 120
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 106,
-    "y": 106,
-    "w": 144,
-    "h": 111
+    "x": 124,
+    "y": 95,
+    "w": 135,
+    "h": 120
    },
    "sourceSize": {
     "w": 402,
@@ -1778,18 +1778,18 @@
   },
   "assault_gun_die_07": {
    "frame": {
-    "x": 1457,
+    "x": 1286,
     "y": 2,
-    "w": 186,
-    "h": 137
+    "w": 185,
+    "h": 143
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 94,
-    "y": 100,
-    "w": 186,
-    "h": 137
+    "x": 103,
+    "y": 92,
+    "w": 185,
+    "h": 143
    },
    "sourceSize": {
     "w": 402,
@@ -1802,114 +1802,18 @@
   },
   "assault_gun_die_07_team": {
    "frame": {
-    "x": 2107,
-    "y": 119,
-    "w": 150,
-    "h": 112
+    "x": 2234,
+    "y": 301,
+    "w": 132,
+    "h": 121
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 100,
-    "y": 105,
-    "w": 150,
-    "h": 112
-   },
-   "sourceSize": {
-    "w": 402,
-    "h": 252
-   },
-   "anchor": {
-    "x": 0.49502,
-    "y": 0.88095
-   }
-  },
-  "assault_gun_die_08": {
-   "frame": {
-    "x": 2,
-    "y": 452,
-    "w": 196,
-    "h": 138
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 85,
-    "y": 99,
-    "w": 196,
-    "h": 138
-   },
-   "sourceSize": {
-    "w": 402,
-    "h": 252
-   },
-   "anchor": {
-    "x": 0.49502,
-    "y": 0.88095
-   }
-  },
-  "assault_gun_die_08_team": {
-   "frame": {
-    "x": 2602,
-    "y": 2,
-    "w": 160,
-    "h": 110
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 91,
-    "y": 107,
-    "w": 160,
-    "h": 110
-   },
-   "sourceSize": {
-    "w": 402,
-    "h": 252
-   },
-   "anchor": {
-    "x": 0.49502,
-    "y": 0.88095
-   }
-  },
-  "assault_gun_die_09": {
-   "frame": {
-    "x": 1117,
-    "y": 290,
-    "w": 204,
-    "h": 137
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 79,
-    "y": 100,
-    "w": 204,
-    "h": 137
-   },
-   "sourceSize": {
-    "w": 402,
-    "h": 252
-   },
-   "anchor": {
-    "x": 0.49502,
-    "y": 0.88095
-   }
-  },
-  "assault_gun_die_09_team": {
-   "frame": {
-    "x": 2766,
-    "y": 2,
-    "w": 166,
-    "h": 108
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 86,
-    "y": 110,
-    "w": 166,
-    "h": 108
+    "x": 125,
+    "y": 93,
+    "w": 132,
+    "h": 121
    },
    "sourceSize": {
     "w": 402,
@@ -1926,17 +1830,23 @@
    "assault_gun_idle_00",
    "assault_gun_idle_01",
    "assault_gun_idle_02",
+   "assault_gun_idle_01",
+   "assault_gun_idle_00",
    "assault_gun_idle_03",
    "assault_gun_idle_04",
-   "assault_gun_idle_05"
+   "assault_gun_idle_05",
+   "assault_gun_idle_03"
   ],
   "idle_team": [
    "assault_gun_idle_00_team",
    "assault_gun_idle_01_team",
    "assault_gun_idle_02_team",
+   "assault_gun_idle_01_team",
+   "assault_gun_idle_00_team",
    "assault_gun_idle_03_team",
    "assault_gun_idle_04_team",
-   "assault_gun_idle_05_team"
+   "assault_gun_idle_05_team",
+   "assault_gun_idle_03_team"
   ],
   "walk": [
    "assault_gun_walk_00",
@@ -2002,25 +1912,29 @@
    "assault_gun_die_00",
    "assault_gun_die_01",
    "assault_gun_die_02",
+   "assault_gun_die_02",
    "assault_gun_die_03",
    "assault_gun_die_04",
    "assault_gun_die_05",
    "assault_gun_die_06",
+   "assault_gun_die_06",
    "assault_gun_die_07",
-   "assault_gun_die_08",
-   "assault_gun_die_09"
+   "assault_gun_die_07",
+   "assault_gun_die_07"
   ],
   "die_team": [
    "assault_gun_die_00_team",
    "assault_gun_die_01_team",
    "assault_gun_die_02_team",
+   "assault_gun_die_02_team",
    "assault_gun_die_03_team",
    "assault_gun_die_04_team",
    "assault_gun_die_05_team",
    "assault_gun_die_06_team",
+   "assault_gun_die_06_team",
    "assault_gun_die_07_team",
-   "assault_gun_die_08_team",
-   "assault_gun_die_09_team"
+   "assault_gun_die_07_team",
+   "assault_gun_die_07_team"
   ]
  },
  "meta": {
@@ -2029,15 +1943,15 @@
   "image": "assault_gun.png",
   "format": "RGBA8888",
   "size": {
-   "w": 3072,
-   "h": 592
+   "w": 2560,
+   "h": 676
   },
   "scale": "1.5",
   "ageborn": {
    "visualId": "unit.assault_gun",
    "name": "Assault Gun",
    "heightLu": 82,
-   "widthLu": 130.1,
+   "widthLu": 143.9,
    "pxPerLu": 1.23,
    "feetPx": [
     199.0,
@@ -2064,44 +1978,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      153,
-      154,
-      153,
-      153,
-      154,
-      153
+      315,
+      221,
+      389,
+      273,
+      305,
+      221,
+      357,
+      200,
+      284
      ],
-     "durationMs": 920,
+     "durationMs": 2565,
+     "timing": "idle.small",
+     "tempo": 1.05,
      "anchorsLu": {
       "muzzle": [
        [
-        69.3,
-        42.5
-       ],
-       [
-        70.4,
-        41.7
-       ],
-       [
-        70.4,
-        41.7
-       ],
-       [
-        69.3,
-        42.5
-       ],
-       [
-        70.4,
+        70.9,
         40.6
        ],
        [
-        70.4,
-        40.6
+        70.0,
+        42.1
+       ],
+       [
+        69.1,
+        43.1
+       ],
+       [
+        70.1,
+        41.5
+       ],
+       [
+        69.2,
+        42.0
+       ],
+       [
+        70.6,
+        40.5
        ]
       ]
      }
@@ -2280,129 +2202,132 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      55,
+      100,
+      110,
+      110,
+      126
      ],
-     "durationMs": 310,
+     "durationMs": 501,
+     "timing": "hit.heavy",
+     "tempo": 1.004,
      "anchorsLu": {
       "muzzle": [
        [
-        70.1,
-        42.9
+        73.5,
+        39.4
        ],
        [
-        66.5,
-        46.3
+        68.3,
+        44.5
        ],
        [
-        65.3,
-        46.5
+        61.7,
+        50.7
        ],
        [
-        71.5,
-        39.0
+        68.6,
+        43.7
        ],
        [
-        69.8,
-        41.9
+        69.5,
+        42.2
        ]
       ]
      }
     },
     "die": {
-     "frames": 10,
+     "frames": 8,
      "loop": false,
      "sequence": [
       0,
       1,
       2,
+      2,
       3,
       4,
       5,
       6,
+      6,
       7,
-      8,
-      9
+      7,
+      7
      ],
      "durationsMs": [
-      45,
-      60,
-      70,
-      60,
-      50,
-      60,
-      70,
-      90,
-      90,
-      100
+      61,
+      85,
+      110,
+      98,
+      73,
+      61,
+      110,
+      134,
+      146,
+      158,
+      171,
+      183
      ],
-     "durationMs": 695,
+     "durationMs": 1390,
+     "timing": "die.vehicle",
+     "tempo": 1.219,
+     "contactStep": 5,
+     "maxTurnDeg": 11.0,
+     "groundAtMs": 427,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 465,
+       "atMs": 427,
        "offsetLu": [
-        0,
-        29.5
+        0.0,
+        11.5
        ],
-       "scale": 1.626
+       "scale": 1.799
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 545,
+       "atMs": 638,
        "offsetLu": [
-        0,
-        45.1
+        0.0,
+        24.6
        ],
        "loops": 2,
-       "scale": 1.275
+       "scale": 1.341
       }
      ],
-     "hideUnitAtMs": 695,
+     "hideUnitAtMs": 1390,
      "anchorsLu": {
       "muzzle": [
        [
-        59.4,
-        57.3
+        70.1,
+        43.2
        ],
        [
-        51.0,
-        75.7
+        55.3,
+        66.6
        ],
        [
-        66.6,
-        41.2
+        50.5,
+        74.5
        ],
        [
-        58.1,
-        44.8
+        63.4,
+        44.6
        ],
        [
-        62.4,
-        40.7
+        74.7,
+        12.2
        ],
        [
-        60.0,
-        42.6
+        63.9,
+        25.9
        ],
        [
-        60.0,
-        42.6
+        67.0,
+        16.8
        ],
        [
-        60.0,
-        42.6
-       ],
-       [
-        61.2,
-        41.7
-       ],
-       [
-        62.4,
-        40.7
+        65.8,
+        17.3
        ]
       ]
      }

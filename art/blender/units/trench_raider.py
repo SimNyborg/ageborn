@@ -15,8 +15,10 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
   attack  SCOOP, FLICK AND WHACK: he stabs the spade into the dirt (dust), flicks a spray of dirt
           at the enemy, cocks the spade high over his back shoulder (the held extreme), then
           lunges and whacks it down through the target at chest height (smear, CLANG lines, yell)
-  hit     light: the head snaps back, the helmet lifts, eyes squeezed, overshoot forward
-  die     D1 fling and spin: the helmet pops off and the spade flies; X eyes and tongue
+  hit     moves.hit_v2 light (item 57 C3): knocked back and down, the helmet lifts
+  die     D3 v2 "wobble" (C9): the spade drops from his hand (C7), he wobbles away and back, dazed, and sits
+          down hard; the helmet tips off behind him
+  ready   (C6) crouched on the balls of his feet, the spade held short, edge forward
 
 Animation standard (ANIM_SPEC 2026-10-02):
   walk      walk v3 bounce jog at ground speed (G1, 75 x 1.25 = 93.75 lu/s), hunched and low (a
@@ -41,6 +43,7 @@ from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
 from ageborn_art import kit_modern as KM
 from ageborn_art import look
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_modern as R
 from ageborn_art.anim import merge
@@ -266,9 +269,10 @@ STANCE = merge(grip(*CARRY, lean=-3.0), {"torso": {"r": -3.0}})
 
 
 def _idle(f):
-    # the spade bounces on the beat (2) and again softly (5); he peeks left (1-2) and right (4)
-    lift = [0.0, 0.7, -0.4, 0.2, 0.6, -0.3][f]
-    peek = [0.0, -14.0, -16.0, 0.0, 12.0, 6.0][f]
+    # item 57 C4 (moves.idle_v3): two breaths, crouched with the spade up in both hands; he peeks left on the
+    # held top of the first (keys 1-2), and on the second bounces the spade once (key 4) and peeks right (keys 4-5)
+    lift = [0.0, 0.0, 0.0, 0.2, 0.7, -0.4][f]
+    peek = [0.0, -12.0, -16.0, -4.0, 10.0, 12.0][f]
 
     def extra(ctx):
         a, fo, w = CARRY
@@ -276,7 +280,7 @@ def _idle(f):
                      {"head": {"rz": peek}, "hat": {"r": -0.6 * lift},
                       "brow": {"z": 0.5 * max(0.0, -lift)}, "pupils": {"x": 0.03 * peek}})
     base = {k: v for k, v in STANCE.items() if not k.startswith(("arm_", "fore_", "hand_"))}
-    pose = M.idle_v2(f, base, frames=6, extra=extra, face_blink=F.expr("blink"), blink=3)
+    pose = M.idle_v3(f, base, extra=extra, face_blink=F.expr("blink"), blink=3)
     return KM.ground_feet(RIG, pose, LEGS)
 
 
@@ -368,8 +372,9 @@ def _attack_clip():
             {"kind": "dust", "ground": (-12.0, 0.0), "size_lu": 5.0, "puffs": 3, "seed": 46, "spread": 0.7,
              "dir": -1.0}],
     }
-    return M.clip("attack", [_attack_pose(f) for f in range(11)], M.SMALL_MELEE_MS,
-                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov)
+    # item 57 C5: the club beat (moves.attack_ms("club")) inside the same total and impact
+    return M.clip("attack", [_attack_pose(f) for f in range(11)], M.attack_ms("club"),
+                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov, extra=M.attack_timing("club", holdStep=3))
 
 
 # -- attack B: flat-side backhand swat (ANIM_SPEC appendix B) -------------------------------------
@@ -436,8 +441,9 @@ def _attack_b():
              "dir": -1.0}],
     }
     reuse = {0: ("attack", 0), 9: ("attack", 9), 10: ("attack", 10)}
-    return M.clip("attack_b", [_b_pose(i) for i in range(11)], M.SMALL_MELEE_MS,
-                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov, reuse=reuse)
+    # item 57 C5: the club beat (moves.attack_ms("club")) inside the same total and impact
+    return M.clip("attack_b", [_b_pose(i) for i in range(11)], M.attack_ms("club"),
+                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov, reuse=reuse, extra=M.attack_timing("club", holdStep=3))
 
 
 # -- attack C: spade-edge stab ------------------------------------------------------------------------
@@ -519,58 +525,63 @@ def _attack_c():
 
 
 def _hit(k):
+    # item 57 C3 light: knocked back and down, the spade jerks up, the helmet lifts
     def recoil(a):
-        return merge(grip(CARRY[0] + 18 * a, CARRY[1] + 20 * a, CARRY[2] + 14 * a, lean=-3.0) if a > 0 else {},
-                     {"head": {"r": 16 * a}, "torso": {"r": 12 * a},
-                      "thigh_r": {"r": 22 * max(a, 0)}, "shin_r": {"r": -26 * max(a, 0)},
-                      "hat": {"z": 3.0 * max(a, 0), "r": 10 * a}, "brow": {"z": 1.6 * max(a, 0)}})
-    base = {"torso": {"r": -3.0}} if M.HIT_AMT[k] > 0 else STANCE
-    return M.hit_light(k, base, recoil, face_hurt=F.expr("squeeze", "grit"),
-                       face_back=F.expr("grit") if k == 2 else None)
+        return {"hat": {"z": 3.0 * max(a, 0), "r": 10 * a}}
+    return K2.hit_v2(k, STANCE, extra=recoil)
 
 
-SPADE_PATH = [None, (6, 20, 70), (10, 38, 190), (14, 42, 320), (18, 32, 440), (22, 14, 540),
-              (24, 0, 600), (25, -6, 624), (25, -6, 624), (25, -6, 624)]
-HAT_PATH = KI.hat_pop(land=57.0, back=58.0)
+# die D3 v2 "wobble" (C9): the spade slips from his hand on the first step and lands flat ahead (C7); he wobbles
+# away and back, dazed, and sits down hard, the Brodie helmet tipping off behind him. (A stagger, flinging the spade
+# back, took the sheet 3-5% over its budget.)
+DIE_NAME = "d3.wobble"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ = 28.0
+SPADE_FALL = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=1, start=(4.0, 14.0), v0=(20.0, 50.0), floor_z=-14.0,
+                         r0=-30.0, spin_dps=-260.0, g=1600.0, lie_at=90.0, lie_every=180.0)
+HAT_FALL = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=4, start=(-10.0, -10.0), v0=(-20.0, 20.0), floor_z=-44.5,
+                       r0=40.0, spin_dps=260.0, g=1600.0, lie_at=0.0, lie_every=180.0)
 
 
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    pose = merge(STANCE, M.die_d1(k, center_z=28.0, lie_z=11.0, height=HEIGHT_LU), {
-        "torso": {"r": 10 * flail}, "head": {"r": 14 * flail - 6},
-        "arm_r": {"r": 60 * flail + 20}, "fore_r": {"r": 30 * flail},
-        "arm_l": {"r": 110 * flail + 30}, "fore_l": {"r": 40 * flail},
-        "thigh_r": {"r": 40 * flail + 20}, "shin_r": {"r": -30 * flail},
-        "thigh_l": {"r": -20 * flail + 10}, "shin_l": {"r": -20 * flail},
-    })
-    hp = HAT_PATH[k]
-    if hp is not None:
-        x, z, r = hp
-        pose["hat"] = {"hide": True}
-        pose["hat_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    sp = SPADE_PATH[k]
-    if sp is not None:
-        x, z, r = sp
-        pose["spade"] = {"hide": True}
-        pose["spade_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "yell"))
-    elif k < 4:
-        pose = merge(pose, F.expr("yell"), {"brow": {"z": 2.0}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        out = {}
+        if SPADE_FALL[kk] is not None:
+            x, z, r = SPADE_FALL[kk]
+            out.update({"spade": {"hide": True}, "spade_loose": {"show": True, "x": x, "z": z, "r": r}})
+        if HAT_FALL[kk] is not None:
+            x, z, r = HAT_FALL[kk]
+            out.update({"hat": {"hide": True}, "hat_loose": {"show": True, "x": x, "z": z, "r": r}})
+        return out
+    return K2.die_d3v2(k, "wobble", STANCE, HEIGHT_LU, center_z=DIE_CZ, extra=extra)
+
+
+def _die_clip():
+    land = M.D3_V2["wobble"]["poses"][4]["x"] * max(0.7, min(1.4, HEIGHT_LU / 68.0))
+    ov = {4: [M.ground_dust(land, size_lu=9.0, seed=112, puffs=5, spread=1.4)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+
+
+# ready (C6): crouched low on the balls of his feet, the spade held short in both hands with the blade edge forward
+def _ready(f):
+    def extra(ctx):
+        return grip(-40.0 + 3 * ctx["rock"], 30.0 + 4 * ctx["lift"], 20.0 - 4 * ctx["lift"], lean=-8.0)
+    guard = merge({k: v for k, v in STANCE.items() if not k.startswith(("arm_", "fore_", "hand_"))},
+                  {"torso": {"r": -10}, "head": {"r": 8}, "thigh_r": {"r": 18}, "shin_r": {"r": -18},
+                   "thigh_l": {"r": -12}, "shin_l": {"r": -10}, "hips": {"z": -2.4}},
+                  F.expr("grit"), {"brow": {"z": -0.8}})
+    return M.ready_v1(f, guard, bob=1.6, rock=1.8, extra=extra)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

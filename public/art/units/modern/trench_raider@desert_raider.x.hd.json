@@ -314,17 +314,17 @@
   },
   "trench_raider@desert_raider_attack_b_07_team": {
    "frame": {
-    "x": 1472,
+    "x": 1582,
     "y": 208,
-    "w": 103,
+    "w": 102,
     "h": 152
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 242,
+    "x": 243,
     "y": 235,
-    "w": 103,
+    "w": 102,
     "h": 152
    },
    "sourceSize": {
@@ -362,17 +362,17 @@
   },
   "trench_raider@desert_raider_attack_b_08_team": {
    "frame": {
-    "x": 1579,
+    "x": 1472,
     "y": 208,
-    "w": 105,
+    "w": 106,
     "h": 148
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 227,
+    "x": 226,
     "y": 240,
-    "w": 105,
+    "w": 106,
     "h": 148
    },
    "sourceSize": {
@@ -877,23 +877,26 @@
       10
      ],
      "durationsMs": [
-      30,
-      45,
-      50,
-      110,
       35,
-      20,
-      120,
-      60,
-      50,
+      55,
       70,
-      90
+      105,
+      15,
+      10,
+      110,
+      70,
+      55,
+      60,
+      95
      ],
      "durationMs": 680,
      "impactFrame": 6,
      "impactStep": 6,
      "impactAt": 0.4265,
      "smearFrame": 4,
+     "timing": "attack.club.small",
+     "tempo": 1.0,
+     "holdStep": 3,
      "anchorsLu": {
       "spadeTip": [
        [
@@ -941,8 +944,7 @@
         60.3
        ]
       ]
-     },
-     "holdStep": 3
+     }
     },
     "attack_c": {
      "frames": 11,

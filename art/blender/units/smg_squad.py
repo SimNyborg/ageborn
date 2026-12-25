@@ -9,14 +9,15 @@ each on its own phase, so the three read as a loose file.
 "A viewer expects short hip bursts with casings flying, and a quick jog in a loose file."
 
 Animation (ANIM_SPEC G1 jog at card 65 x 1.25 = 81.25 lu/s, appendix B guns):
-  idle      the gun at the ready across his chest, he checks the magazine and glances round, blink
+  idle      moves.idle_v3 (item 57 C4): two breaths, the gun across his chest; checks the magazine, glances round
   walk      walk v3 bounce jog, the gun at port across his chest, the helmet and pouches lagging
   attack    HIP BURST: he leans in with the gun low at the hip (the held extreme), a burst flash,
             the muzzle climbs, three brass casings spray out
   attack_b  KNEELING BURST: he drops to one knee with the stock at his shoulder and squints along it
             (the held extreme), fires, rides the kick and stays low
-  hit       light: the head snaps back, the helmet lifts, eyes squeezed
-  die       D1 fling and spin: the helmet pops off and the gun flies; X eyes and tongue
+  hit       moves.hit_v2 light (C3): knocked back and down, the helmet lifts, eyes squeezed
+  die       D1 v2 "kneel" (C10): down on his knees, the gun slipping from his hands to the ground (C7), and he
+          folds forward over them; X eyes and tongue
 
 Art round W3 (the detail standard): both bursts aimed up about 45 and 70 degrees at flyers (item 44) and damage
 spots measured in posed frames (item 40).
@@ -27,6 +28,7 @@ from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
 from ageborn_art import kit_modern as KM
 from ageborn_art import kit_modern_wave as W
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_modern as R
 from ageborn_art.anim import merge
@@ -147,13 +149,15 @@ STANCE = merge(hold(*PORT), {"torso": {"r": -3.0}})
 
 
 def _idle(f):
-    look = [0.0, 0.0, 0.5, 1.0, 0.5, 0.0][f]
-    check = [0.0, 0.6, 1.0, 0.4, 0.0, 0.0][f]
+    # item 57 C4 (moves.idle_v3): two breaths with the gun across his chest; he tips it to check the magazine on the
+    # held top of the first (keys 1-2), and glances round on the second (keys 3-5)
+    look = [0.0, 0.0, 0.0, 0.5, 1.0, 0.3][f]
+    check = [0.0, 0.6, 1.0, 0.3, 0.0, 0.0][f]
 
     def extra(ctx):
         return merge(hold(PORT[0] + 1.0 * check, PORT[1] + 0.5 * ctx["lag"], PORT[2] - 22 * check + 2 * ctx["lag"]),
                      {"head": {"r": -8 * check, "rz": 26 * look}, "pupils": {"z": -0.8 * check, "y": 0.8 * look}})
-    pose = M.idle_v2(f, {"torso": {"r": -3.0}}, frames=6, extra=extra, face_blink=F.expr("blink"), blink=4)
+    pose = M.idle_v3(f, {"torso": {"r": -3.0}}, extra=extra, face_blink=F.expr("blink"), blink=5)
     return KM.ground_feet(RIG, pose, LEGS)
 
 
@@ -253,12 +257,35 @@ def _attack_b():
 
 
 def _hit(k):
-    base = {"torso": {"r": -3.0}} if M.HIT_AMT[k] > 0 else STANCE
-    return W.hit_pose(k, base, lambda a: hold(PORT[0], PORT[1], PORT[2] + 16 * a) if a > 0 else {})
+    # item 57 C3 light: knocked back and down, the gun's muzzle jerks up
+    def recoil(a):
+        return hold(PORT[0], PORT[1], PORT[2] + 16 * max(a, 0))
+    return K2.hit_v2(k, {"torso": {"r": -3.0}}, extra=recoil, arms=False)
+
+
+# die D1 v2 "kneel" (C10): his legs go and he drops onto his knees, sways there with the gun slipping out of his
+# hands (it clatters down in front of him, C7), then folds forward over his knees
+DIE_NAME = "d1.kneel"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ, DIE_LIE = 27.0, 15.0
+GUN_FALL = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=2, start=(8.0, -8.0), v0=(40.0, 20.0), floor_z=-18.5,
+                       r0=-20.0, spin_dps=-90.0, g=1600.0, bounce=0.15, lie_at=0.0, lie_every=180.0)
 
 
 def _die(k):
-    return W.die_d1_pose(k, STANCE, HEIGHT_LU, prop="gun", prop_path=W.PROP_PATH)
+    def extra(kk, ctx):
+        out = {}
+        if GUN_FALL[kk] is not None:
+            x, z, r = GUN_FALL[kk]
+            out.update({"gun": {"hide": True}, "gun_loose": {"show": True, "x": x, "z": z, "r": r}})
+        return out
+    return K2.die_d1v2(k, "kneel", STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE, kneel_lu=6.0)
+
+
+def _die_clip():
+    land = M.d1v2_land_x("kneel", DIE_CZ, HEIGHT_LU)
+    ov = {5: [M.ground_dust(land, size_lu=8.0, seed=116, puffs=4, spread=1.4)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 
 def clips():
@@ -267,16 +294,15 @@ def clips():
     aimed_a = AIMED.variants(RIG, attack, lambda u, t: _a_pose(u, turn=t), AIM_W, aims=("up45", "up70"))
     aimed_b = AIMED.variants(RIG, attack_b, lambda u, t: _b_pose(u, turn=t), AIM_W, aims=("up45", "up70"))
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         attack,
         attack_b,
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ] + aimed_a + aimed_b
     for v in aimed_a:
         AIMED.check_timing(attack, v)
     for v in aimed_b:
         AIMED.check_timing(attack_b, v)
-    return M.check_variants(M.check_contract(cl, attack_ms=520, attack_impact_at=0.4808))
+    return M.check_variants(M.check_contract_v2(cl, attack_ms=520, attack_impact_at=0.4808))

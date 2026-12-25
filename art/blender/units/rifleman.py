@@ -7,16 +7,16 @@ bedroll on top (a hump that sets his silhouette apart from the Trench Raider). H
 bolt-action rifle with a wooden stock, a leather sling and a short bayonet.
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
-  idle    rifle at port arms, he glances down at the bolt and back up (the helmet slides), blink
+  idle    moves.idle_v3 (item 57 C4): two breaths at port arms; glances down at the bolt on the second
   walk    march: a high knee and a stiff straight leg, the rifle bobbing a frame late
   attack  LEAN-OUT AIM AND BOLT CYCLE: he snaps the rifle to his shoulder and leans into it, cheek
           on the stock, one eye squeezed (the held extreme), fires (one flash, impact lines, a
           puff), the kick rocks him back, then the near hand works the bolt (up, back: a brass
           casing flips out, home, down) and he brings the rifle back to port arms. The bullet
           leaves the per-frame `muzzle` anchor on the fire frame.
-  hit     light: the head snaps back, the helmet lifts, eyes squeezed, overshoot forward
-  die     D2 topple: the rifle flies out of his hands, he teeters, stiffens and falls forward like a
-          plank, arms out; the helmet rolls off
+  hit     moves.hit_v2 light (C3): knocked back and down, the helmet lifts
+  die     D1 v2 "timber" (C10): the rifle flies out of his hands (C7), he stiffens, teeters and falls forward
+          like a plank, arms out; the helmet rolls off
 
 Animation standard (ANIM_SPEC 2026-10-02):
   walk      walk v3 bounce jog at ground speed (G1, 65 x 1.25 = 81.25 lu/s): the rifle at port arms
@@ -39,6 +39,7 @@ from ageborn_art import kit_industrial as KI
 from ageborn_art import kit_medieval as K
 from ageborn_art import kit_modern as KM
 from ageborn_art import look
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_modern as R
 from ageborn_art.anim import merge
@@ -277,14 +278,16 @@ STANCE = merge(hold(*PORT), {"torso": {"r": -2.0}})
 
 
 def _idle(f):
-    look = [0.0, 0.4, 1.0, 1.0, 0.4, 0.0][f]
+    # item 57 C4 (moves.idle_v3): two breaths at port arms; on the second he glances down at the bolt and works it
+    # a touch (keys 3-4, the helmet sliding forward) and looks back up (key 5)
+    look = [0.0, 0.0, 0.0, 0.6, 1.0, 0.2][f]
 
     def extra(ctx):
         return merge(hold(PORT[0], PORT[1] + 0.5 * ctx["lag"], PORT[2] + 2.0 * ctx["lag"] - 3.0 * look),
                      {"head": {"r": -9.0 * look}, "hat": {"x": 0.6 * look, "z": -0.6 * look, "r": -3 * look},
                       "pupils": {"z": -0.8 * look}, "bolt": {"rx": 30.0 * max(0.0, look - 0.5)}})
     base = {"torso": {"r": -2.0}}
-    pose = M.idle_v2(f, base, frames=6, extra=extra, face_blink=F.expr("blink"), blink=4)
+    pose = M.idle_v3(f, base, extra=extra, face_blink=F.expr("blink"), blink=1)
     return KM.ground_feet(RIG, pose, LEGS)
 
 
@@ -444,53 +447,42 @@ def _attack_b():
 
 
 def _hit(k):
+    # item 57 C3 light: knocked back and down, the rifle's muzzle jerks up, the helmet lifts
     def recoil(a):
-        return merge(hold(PORT[0], PORT[1], PORT[2] + 16 * a) if a > 0 else {},
-                     {"head": {"r": 16 * a}, "torso": {"r": 12 * a},
-                      "thigh_r": {"r": 22 * max(a, 0)}, "shin_r": {"r": -26 * max(a, 0)},
-                      "hat": {"z": 3.5 * max(a, 0), "r": 12 * a}, "brow": {"z": 1.6 * max(a, 0)}})
-    base = {"torso": {"r": -2.0}} if M.HIT_AMT[k] > 0 else STANCE
-    return M.hit_light(k, base, recoil, face_hurt=F.expr("squeeze", "grit"),
-                       face_back=F.expr("grit") if k == 2 else None)
+        return merge(hold(PORT[0], PORT[1], PORT[2] + 16 * max(a, 0)), {"hat": {"z": 3.5 * max(a, 0), "r": 12 * a}})
+    return K2.hit_v2(k, {"torso": {"r": -2.0}}, extra=recoil, arms=False)
 
 
-# D2: the rifle flies out of his hands backwards on the hit and lands flat behind him; the helmet
-# leaves on the slam (step 5) and rolls forward along the ground
-GUN_PATH = [(-2, 8, 40), (-6, 22, 140), (-12, 28, 250), (-18, 20, 350), (-22, 4, 440), (-22, -14, 510),
-            (-20, -25, 540), (-20, -25, 540), (-20, -25, 540), (-20, -25, 540)]
-HELM_ROLL = [None, None, None, None, None, (54, -44, -40), (63, -50, -130), (70, -55, -190),
-             (72, -55, -200), (72, -55, -200)]
-#          struck  teeter stiff  tip   tip   SLAM  bounce lie   lie   lie
-ARM_R_A = [60, 90, -95, -98, -60, 80, 85, 84, 84, 84]
-ARM_R_F = [110, 120, -92, -95, -40, 88, 90, 88, 88, 88]
-ARM_L_A = [80, 110, -92, -95, -50, 95, 100, 98, 98, 98]
-ARM_L_F = [130, 140, -90, -92, -30, 100, 104, 102, 102, 102]
+# die D1 v2 "timber" (C10): the rifle jumps out of his hands backwards on the hit, he locks rigid and topples forward
+# like a felled post, arms flung out; the rifle lands flat behind him and the helmet comes off on the slam and rolls
+# on ahead (C7)
+DIE_NAME = "d1.timber"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ, DIE_LIE = 28.0, 19.0
+GUN_FALL = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=1, start=(-4.0, 10.0), v0=(-30.0, 90.0), floor_z=-22.5,
+                       r0=60.0, spin_dps=260.0, g=1600.0, bounce=0.15, lie_at=0.0, lie_every=180.0)
+HAT_FALL = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=5, start=(52.0, -44.0), v0=(45.0, 30.0), floor_z=-48.5,
+                       r0=-40.0, spin_dps=-260.0, g=1700.0, lie_at=0.0, lie_every=180.0)
 
 
 def _die(k):
-    stiff = [0.2, 0.6, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0][k]
+    def extra(kk, ctx):
+        out = {}
+        if GUN_FALL[kk] is not None:
+            x, z, r = GUN_FALL[kk]
+            out.update({"gun": {"hide": True}, "gun_loose": {"show": True, "x": x, "z": z, "r": r}})
+        if HAT_FALL[kk] is not None:
+            x, z, r = HAT_FALL[kk]
+            out.update({"hat": {"hide": True}, "hat_loose": {"show": True, "x": x, "z": z, "r": r}})
+        return out
     base = {j: v for j, v in STANCE.items() if not j.startswith(("arm_", "fore_", "hand_", "gun"))}
-    pose = merge(base, K.die_d2(k, toe_x=7.0, heel_x=-4.0, lie_lift=6.0), {
-        "torso": {"r": 4 * stiff}, "head": {"r": [8, 10, 0, 0, 0, -8, -4, -6, -6, -6][k]},
-        "thigh_r": {"r": -2 * stiff}, "thigh_l": {"r": 2 * stiff},
-    }, R.arm("r", ARM_R_A[k], ARM_R_F[k]), R.arm("l", ARM_L_A[k], ARM_L_F[k]))
-    x, z, r = GUN_PATH[k]
-    pose["gun"] = {"hide": True}
-    pose["gun_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    hp = HELM_ROLL[k]
-    if hp is not None:
-        x, z, r = hp
-        pose["hat"] = {"hide": True}
-        pose["hat_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    elif k >= 1:
-        pose["hat"] = {"r": 6 * stiff, "z": 1.2 * stiff}
-    if k < 2:
-        pose = merge(pose, F.expr("squeeze", "o"))
-    elif k < 5:
-        pose = merge(pose, F.expr("o"), {"brow": {"z": 1.8}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    return K2.die_d1v2(k, "timber", base, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE)
+
+
+def _die_clip():
+    land = M.d1v2_land_x("timber", DIE_CZ, HEIGHT_LU)
+    ov = {5: [M.ground_dust(land, size_lu=9.0, seed=119, puffs=5, spread=1.7)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 
 def clips():
@@ -499,16 +491,15 @@ def clips():
     aimed_a = AIMED.variants(RIG, attack, lambda u, t: _attack_pose(u, turn=t), AIM_W, aims=("up45", "up70"))
     aimed_b = AIMED.variants(RIG, attack_b, lambda u, t: _b_pose(u, turn=t), AIM_W, aims=("up45", "up70"))
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         attack,
         attack_b,
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ] + aimed_a + aimed_b
     for v in aimed_a:
         AIMED.check_timing(attack, v)
     for v in aimed_b:
         AIMED.check_timing(attack_b, v)
-    return M.check_variants(M.check_contract(cl, attack_ms=748, attack_impact_at=0.389))
+    return M.check_variants(M.check_contract_v2(cl, attack_ms=748, attack_impact_at=0.389))

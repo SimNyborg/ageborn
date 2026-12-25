@@ -2,18 +2,18 @@
  "frames": {
   "tankette@tin_tankette_idle_00": {
    "frame": {
-    "x": 1301,
+    "x": 792,
     "y": 2,
-    "w": 147,
-    "h": 153
+    "w": 157,
+    "h": 149
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 113,
-    "y": 107,
-    "w": 147,
-    "h": 153
+    "x": 104,
+    "y": 111,
+    "w": 157,
+    "h": 149
    },
    "sourceSize": {
     "w": 359,
@@ -26,18 +26,18 @@
   },
   "tankette@tin_tankette_idle_00_team": {
    "frame": {
-    "x": 237,
-    "y": 773,
-    "w": 112,
-    "h": 124
+    "x": 2111,
+    "y": 254,
+    "w": 115,
+    "h": 121
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 125,
-    "y": 110,
-    "w": 112,
-    "h": 124
+    "x": 123,
+    "y": 115,
+    "w": 115,
+    "h": 121
    },
    "sourceSize": {
     "w": 359,
@@ -50,18 +50,18 @@
   },
   "tankette@tin_tankette_idle_01": {
    "frame": {
-    "x": 639,
-    "y": 319,
-    "w": 153,
-    "h": 150
+    "x": 640,
+    "y": 2,
+    "w": 148,
+    "h": 151
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 108,
-    "y": 110,
-    "w": 153,
-    "h": 150
+    "x": 112,
+    "y": 109,
+    "w": 148,
+    "h": 151
    },
    "sourceSize": {
     "w": 359,
@@ -74,18 +74,18 @@
   },
   "tankette@tin_tankette_idle_01_team": {
    "frame": {
-    "x": 1087,
-    "y": 901,
+    "x": 1954,
+    "y": 2,
     "w": 114,
-    "h": 120
+    "h": 122
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 124,
-    "y": 115,
+    "y": 113,
     "w": 114,
-    "h": 120
+    "h": 122
    },
    "sourceSize": {
     "w": 359,
@@ -98,18 +98,18 @@
   },
   "tankette@tin_tankette_idle_02": {
    "frame": {
-    "x": 953,
-    "y": 319,
-    "w": 149,
-    "h": 150
+    "x": 349,
+    "y": 479,
+    "w": 146,
+    "h": 154
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 112,
-    "y": 110,
-    "w": 149,
-    "h": 150
+    "x": 113,
+    "y": 106,
+    "w": 146,
+    "h": 154
    },
    "sourceSize": {
     "w": 359,
@@ -122,18 +122,18 @@
   },
   "tankette@tin_tankette_idle_02_team": {
    "frame": {
-    "x": 1205,
-    "y": 901,
-    "w": 114,
-    "h": 120
+    "x": 1915,
+    "y": 509,
+    "w": 112,
+    "h": 122
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 124,
-    "y": 115,
-    "w": 114,
-    "h": 120
+    "x": 125,
+    "y": 112,
+    "w": 112,
+    "h": 122
    },
    "sourceSize": {
     "w": 359,
@@ -146,18 +146,18 @@
   },
   "tankette@tin_tankette_idle_03": {
    "frame": {
-    "x": 2,
-    "y": 162,
-    "w": 147,
-    "h": 153
+    "x": 376,
+    "y": 318,
+    "w": 148,
+    "h": 152
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 113,
-    "y": 107,
-    "w": 147,
-    "h": 153
+    "x": 112,
+    "y": 108,
+    "w": 148,
+    "h": 152
    },
    "sourceSize": {
     "w": 359,
@@ -170,18 +170,18 @@
   },
   "tankette@tin_tankette_idle_03_team": {
    "frame": {
-    "x": 353,
-    "y": 773,
-    "w": 112,
-    "h": 124
+    "x": 1915,
+    "y": 383,
+    "w": 114,
+    "h": 122
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 125,
-    "y": 110,
-    "w": 112,
-    "h": 124
+    "x": 124,
+    "y": 113,
+    "w": 114,
+    "h": 122
    },
    "sourceSize": {
     "w": 359,
@@ -194,18 +194,18 @@
   },
   "tankette@tin_tankette_idle_04": {
    "frame": {
-    "x": 775,
-    "y": 162,
-    "w": 154,
-    "h": 151
+    "x": 198,
+    "y": 479,
+    "w": 147,
+    "h": 154
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 107,
-    "y": 109,
-    "w": 154,
-    "h": 151
+    "x": 112,
+    "y": 106,
+    "w": 147,
+    "h": 154
    },
    "sourceSize": {
     "w": 359,
@@ -218,18 +218,18 @@
   },
   "tankette@tin_tankette_idle_04_team": {
    "frame": {
-    "x": 596,
-    "y": 901,
-    "w": 114,
-    "h": 121
+    "x": 1726,
+    "y": 259,
+    "w": 112,
+    "h": 123
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 124,
-    "y": 114,
-    "w": 114,
-    "h": 121
+    "x": 125,
+    "y": 111,
+    "w": 112,
+    "h": 123
    },
    "sourceSize": {
     "w": 359,
@@ -242,18 +242,18 @@
   },
   "tankette@tin_tankette_idle_05": {
    "frame": {
-    "x": 1247,
-    "y": 162,
-    "w": 150,
-    "h": 151
+    "x": 757,
+    "y": 157,
+    "w": 154,
+    "h": 150
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 111,
-    "y": 109,
-    "w": 150,
-    "h": 151
+    "x": 107,
+    "y": 110,
+    "w": 154,
+    "h": 150
    },
    "sourceSize": {
     "w": 359,
@@ -266,18 +266,18 @@
   },
   "tankette@tin_tankette_idle_05_team": {
    "frame": {
-    "x": 714,
-    "y": 901,
-    "w": 114,
-    "h": 121
+    "x": 2189,
+    "y": 2,
+    "w": 115,
+    "h": 120
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 124,
-    "y": 114,
-    "w": 114,
-    "h": 121
+    "x": 123,
+    "y": 115,
+    "w": 115,
+    "h": 120
    },
    "sourceSize": {
     "w": 359,
@@ -290,8 +290,8 @@
   },
   "tankette@tin_tankette_walk_00": {
    "frame": {
-    "x": 151,
-    "y": 2,
+    "x": 2,
+    "y": 162,
     "w": 143,
     "h": 156
    },
@@ -314,8 +314,8 @@
   },
   "tankette@tin_tankette_walk_00_team": {
    "frame": {
-    "x": 469,
-    "y": 773,
+    "x": 1710,
+    "y": 131,
     "w": 111,
     "h": 124
    },
@@ -338,8 +338,8 @@
   },
   "tankette@tin_tankette_walk_01": {
    "frame": {
-    "x": 1091,
-    "y": 162,
+    "x": 601,
+    "y": 157,
     "w": 152,
     "h": 151
    },
@@ -362,8 +362,8 @@
   },
   "tankette@tin_tankette_walk_01_team": {
    "frame": {
-    "x": 2,
-    "y": 773,
+    "x": 1565,
+    "y": 420,
     "w": 114,
     "h": 124
    },
@@ -386,8 +386,8 @@
   },
   "tankette@tin_tankette_walk_02": {
    "frame": {
-    "x": 638,
-    "y": 474,
+    "x": 1071,
+    "y": 154,
     "w": 166,
     "h": 146
    },
@@ -410,8 +410,8 @@
   },
   "tankette@tin_tankette_walk_02_team": {
    "frame": {
-    "x": 400,
-    "y": 1027,
+    "x": 2299,
+    "y": 126,
     "w": 117,
     "h": 118
    },
@@ -434,8 +434,8 @@
   },
   "tankette@tin_tankette_walk_03": {
    "frame": {
-    "x": 616,
-    "y": 162,
+    "x": 499,
+    "y": 474,
     "w": 155,
     "h": 151
    },
@@ -458,8 +458,8 @@
   },
   "tankette@tin_tankette_walk_03_team": {
    "frame": {
-    "x": 1323,
-    "y": 901,
+    "x": 2154,
+    "y": 379,
     "w": 114,
     "h": 120
    },
@@ -506,8 +506,8 @@
   },
   "tankette@tin_tankette_walk_04_team": {
    "frame": {
-    "x": 584,
-    "y": 773,
+    "x": 1724,
+    "y": 2,
     "w": 111,
     "h": 124
    },
@@ -530,8 +530,8 @@
   },
   "tankette@tin_tankette_walk_05": {
    "frame": {
-    "x": 933,
-    "y": 162,
+    "x": 528,
+    "y": 316,
     "w": 154,
     "h": 151
    },
@@ -554,8 +554,8 @@
   },
   "tankette@tin_tankette_walk_05_team": {
    "frame": {
-    "x": 810,
-    "y": 626,
+    "x": 1491,
+    "y": 290,
     "w": 114,
     "h": 126
    },
@@ -578,8 +578,8 @@
   },
   "tankette@tin_tankette_walk_06": {
    "frame": {
-    "x": 310,
-    "y": 474,
+    "x": 965,
+    "y": 463,
     "w": 167,
     "h": 147
    },
@@ -602,8 +602,8 @@
   },
   "tankette@tin_tankette_walk_06_team": {
    "frame": {
-    "x": 475,
-    "y": 901,
+    "x": 2033,
+    "y": 381,
     "w": 117,
     "h": 121
    },
@@ -626,8 +626,8 @@
   },
   "tankette@tin_tankette_walk_07": {
    "frame": {
-    "x": 456,
-    "y": 162,
+    "x": 480,
+    "y": 2,
     "w": 156,
     "h": 151
    },
@@ -650,8 +650,8 @@
   },
   "tankette@tin_tankette_walk_07_team": {
    "frame": {
-    "x": 123,
-    "y": 901,
+    "x": 1993,
+    "y": 255,
     "w": 114,
     "h": 122
    },
@@ -674,8 +674,8 @@
   },
   "tankette@tin_tankette_attack_00": {
    "frame": {
-    "x": 154,
-    "y": 319,
+    "x": 686,
+    "y": 312,
     "w": 147,
     "h": 151
    },
@@ -698,8 +698,8 @@
   },
   "tankette@tin_tankette_attack_00_team": {
    "frame": {
-    "x": 821,
-    "y": 773,
+    "x": 1683,
+    "y": 398,
     "w": 114,
     "h": 123
    },
@@ -722,8 +722,8 @@
   },
   "tankette@tin_tankette_attack_01": {
    "frame": {
-    "x": 481,
-    "y": 474,
+    "x": 1012,
+    "y": 307,
     "w": 153,
     "h": 147
    },
@@ -746,8 +746,8 @@
   },
   "tankette@tin_tankette_attack_01_team": {
    "frame": {
-    "x": 2,
-    "y": 901,
+    "x": 1940,
+    "y": 129,
     "w": 117,
     "h": 122
    },
@@ -770,8 +770,8 @@
   },
   "tankette@tin_tankette_attack_02": {
    "frame": {
-    "x": 1317,
-    "y": 474,
+    "x": 1169,
+    "y": 304,
     "w": 157,
     "h": 144
    },
@@ -794,8 +794,8 @@
   },
   "tankette@tin_tankette_attack_02_team": {
    "frame": {
-    "x": 521,
-    "y": 1027,
+    "x": 2308,
+    "y": 2,
     "w": 120,
     "h": 117
    },
@@ -818,8 +818,8 @@
   },
   "tankette@tin_tankette_attack_03": {
    "frame": {
-    "x": 1158,
-    "y": 474,
+    "x": 1136,
+    "y": 458,
     "w": 155,
     "h": 145
    },
@@ -842,8 +842,8 @@
   },
   "tankette@tin_tankette_attack_03_team": {
    "frame": {
-    "x": 645,
-    "y": 1027,
+    "x": 2432,
+    "y": 2,
     "w": 118,
     "h": 117
    },
@@ -866,7 +866,7 @@
   },
   "tankette@tin_tankette_attack_04": {
    "frame": {
-    "x": 796,
+    "x": 300,
     "y": 2,
     "w": 176,
     "h": 154
@@ -890,8 +890,8 @@
   },
   "tankette@tin_tankette_attack_04_team": {
    "frame": {
-    "x": 2,
-    "y": 1027,
+    "x": 1801,
+    "y": 513,
     "w": 109,
     "h": 120
    },
@@ -914,8 +914,8 @@
   },
   "tankette@tin_tankette_attack_05": {
    "frame": {
-    "x": 976,
-    "y": 2,
+    "x": 198,
+    "y": 321,
     "w": 174,
     "h": 154
    },
@@ -938,8 +938,8 @@
   },
   "tankette@tin_tankette_attack_05_team": {
    "frame": {
-    "x": 928,
-    "y": 626,
+    "x": 1593,
+    "y": 140,
     "w": 113,
     "h": 126
    },
@@ -962,8 +962,8 @@
   },
   "tankette@tin_tankette_attack_06": {
    "frame": {
-    "x": 319,
-    "y": 626,
+    "x": 1389,
+    "y": 149,
     "w": 200,
     "h": 137
    },
@@ -986,8 +986,8 @@
   },
   "tankette@tin_tankette_attack_06_team": {
    "frame": {
-    "x": 767,
-    "y": 1027,
+    "x": 2420,
+    "y": 123,
     "w": 126,
     "h": 114
    },
@@ -1010,8 +1010,8 @@
   },
   "tankette@tin_tankette_attack_07": {
    "frame": {
-    "x": 298,
-    "y": 2,
+    "x": 2,
+    "y": 322,
     "w": 192,
     "h": 155
    },
@@ -1034,8 +1034,8 @@
   },
   "tankette@tin_tankette_attack_07_team": {
    "frame": {
-    "x": 1054,
-    "y": 773,
+    "x": 1801,
+    "y": 386,
     "w": 110,
     "h": 123
    },
@@ -1058,8 +1058,8 @@
   },
   "tankette@tin_tankette_attack_08": {
    "frame": {
-    "x": 2,
-    "y": 474,
+    "x": 915,
+    "y": 155,
     "w": 152,
     "h": 148
    },
@@ -1082,8 +1082,8 @@
   },
   "tankette@tin_tankette_attack_08_team": {
    "frame": {
-    "x": 966,
-    "y": 901,
+    "x": 2178,
+    "y": 128,
     "w": 117,
     "h": 120
    },
@@ -1106,8 +1106,8 @@
   },
   "tankette@tin_tankette_attack_09": {
    "frame": {
-    "x": 153,
-    "y": 162,
+    "x": 2,
+    "y": 481,
     "w": 147,
     "h": 153
    },
@@ -1130,8 +1130,8 @@
   },
   "tankette@tin_tankette_attack_09_team": {
    "frame": {
-    "x": 241,
-    "y": 901,
+    "x": 2061,
+    "y": 128,
     "w": 113,
     "h": 122
    },
@@ -1154,8 +1154,8 @@
   },
   "tankette@tin_tankette_attack_10": {
    "frame": {
-    "x": 304,
-    "y": 162,
+    "x": 449,
+    "y": 160,
     "w": 148,
     "h": 152
    },
@@ -1178,8 +1178,8 @@
   },
   "tankette@tin_tankette_attack_10_team": {
    "frame": {
-    "x": 358,
-    "y": 901,
+    "x": 2072,
+    "y": 2,
     "w": 113,
     "h": 122
    },
@@ -1202,8 +1202,8 @@
   },
   "tankette@tin_tankette_hit_00": {
    "frame": {
-    "x": 158,
-    "y": 626,
+    "x": 1330,
+    "y": 300,
     "w": 157,
     "h": 140
    },
@@ -1226,8 +1226,8 @@
   },
   "tankette@tin_tankette_hit_00_team": {
    "frame": {
-    "x": 1020,
-    "y": 1027,
+    "x": 2409,
+    "y": 358,
     "w": 122,
     "h": 111
    },
@@ -1250,8 +1250,8 @@
   },
   "tankette@tin_tankette_hit_01": {
    "frame": {
-    "x": 2,
-    "y": 626,
+    "x": 1275,
+    "y": 2,
     "w": 152,
     "h": 143
    },
@@ -1274,8 +1274,8 @@
   },
   "tankette@tin_tankette_hit_01_team": {
    "frame": {
-    "x": 897,
-    "y": 1027,
+    "x": 2177,
+    "y": 503,
     "w": 119,
     "h": 113
    },
@@ -1298,8 +1298,8 @@
   },
   "tankette@tin_tankette_hit_02": {
    "frame": {
-    "x": 1154,
-    "y": 2,
+    "x": 302,
+    "y": 160,
     "w": 143,
     "h": 154
    },
@@ -1322,8 +1322,8 @@
   },
   "tankette@tin_tankette_hit_02_team": {
    "frame": {
-    "x": 939,
-    "y": 773,
+    "x": 1825,
+    "y": 130,
     "w": 111,
     "h": 123
    },
@@ -1346,8 +1346,8 @@
   },
   "tankette@tin_tankette_hit_03": {
    "frame": {
-    "x": 1106,
-    "y": 319,
+    "x": 810,
+    "y": 467,
     "w": 151,
     "h": 149
    },
@@ -1370,8 +1370,8 @@
   },
   "tankette@tin_tankette_hit_03_team": {
    "frame": {
-    "x": 1045,
-    "y": 626,
+    "x": 1605,
+    "y": 2,
     "w": 115,
     "h": 125
    },
@@ -1394,8 +1394,8 @@
   },
   "tankette@tin_tankette_hit_04": {
    "frame": {
-    "x": 2,
-    "y": 319,
+    "x": 658,
+    "y": 471,
     "w": 148,
     "h": 151
    },
@@ -1418,8 +1418,8 @@
   },
   "tankette@tin_tankette_hit_04_team": {
    "frame": {
-    "x": 120,
-    "y": 773,
+    "x": 1609,
+    "y": 270,
     "w": 113,
     "h": 124
    },
@@ -1442,7 +1442,7 @@
   },
   "tankette@tin_tankette_die_00": {
    "frame": {
-    "x": 647,
+    "x": 151,
     "y": 2,
     "w": 145,
     "h": 155
@@ -1466,17 +1466,17 @@
   },
   "tankette@tin_tankette_die_00_team": {
    "frame": {
-    "x": 1168,
-    "y": 773,
-    "w": 110,
+    "x": 1839,
+    "y": 2,
+    "w": 111,
     "h": 123
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 120,
+    "x": 119,
     "y": 108,
-    "w": 110,
+    "w": 111,
     "h": 123
    },
    "sourceSize": {
@@ -1490,15 +1490,15 @@
   },
   "tankette@tin_tankette_die_01": {
    "frame": {
-    "x": 158,
-    "y": 474,
+    "x": 953,
+    "y": 2,
     "w": 148,
     "h": 148
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 96,
+    "x": 97,
     "y": 103,
     "w": 148,
     "h": 148
@@ -1514,18 +1514,18 @@
   },
   "tankette@tin_tankette_die_01_team": {
    "frame": {
-    "x": 832,
-    "y": 901,
-    "w": 130,
-    "h": 120
+    "x": 2230,
+    "y": 252,
+    "w": 129,
+    "h": 118
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 97,
-    "y": 108,
-    "w": 130,
-    "h": 120
+    "x": 99,
+    "y": 110,
+    "w": 129,
+    "h": 118
    },
    "sourceSize": {
     "w": 359,
@@ -1538,18 +1538,18 @@
   },
   "tankette@tin_tankette_die_02": {
    "frame": {
-    "x": 523,
-    "y": 626,
-    "w": 167,
-    "h": 134
+    "x": 1295,
+    "y": 452,
+    "w": 150,
+    "h": 143
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 87,
-    "y": 126,
-    "w": 167,
-    "h": 134
+    "x": 95,
+    "y": 107,
+    "w": 150,
+    "h": 143
    },
    "sourceSize": {
     "w": 359,
@@ -1562,18 +1562,18 @@
   },
   "tankette@tin_tankette_die_02_team": {
    "frame": {
-    "x": 1146,
-    "y": 1027,
-    "w": 135,
-    "h": 110
+    "x": 2420,
+    "y": 241,
+    "w": 138,
+    "h": 113
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 100,
-    "y": 131,
-    "w": 135,
-    "h": 110
+    "x": 90,
+    "y": 114,
+    "w": 138,
+    "h": 113
    },
    "sourceSize": {
     "w": 359,
@@ -1586,18 +1586,18 @@
   },
   "tankette@tin_tankette_die_03": {
    "frame": {
-    "x": 494,
-    "y": 2,
-    "w": 149,
-    "h": 155
+    "x": 1241,
+    "y": 152,
+    "w": 144,
+    "h": 144
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 98,
-    "y": 103,
-    "w": 149,
-    "h": 155
+    "x": 100,
+    "y": 112,
+    "w": 144,
+    "h": 144
    },
    "sourceSize": {
     "w": 359,
@@ -1610,18 +1610,18 @@
   },
   "tankette@tin_tankette_die_03_team": {
    "frame": {
-    "x": 694,
-    "y": 626,
-    "w": 112,
-    "h": 128
+    "x": 2272,
+    "y": 374,
+    "w": 133,
+    "h": 112
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 116,
-    "y": 109,
-    "w": 112,
-    "h": 128
+    "x": 95,
+    "y": 118,
+    "w": 133,
+    "h": 112
    },
    "sourceSize": {
     "w": 359,
@@ -1634,18 +1634,18 @@
   },
   "tankette@tin_tankette_die_04": {
    "frame": {
-    "x": 995,
-    "y": 474,
-    "w": 159,
-    "h": 145
+    "x": 1431,
+    "y": 2,
+    "w": 170,
+    "h": 134
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 92,
-    "y": 115,
-    "w": 159,
-    "h": 145
+    "x": 85,
+    "y": 124,
+    "w": 170,
+    "h": 134
    },
    "sourceSize": {
     "w": 359,
@@ -1658,18 +1658,18 @@
   },
   "tankette@tin_tankette_die_04_team": {
    "frame": {
-    "x": 277,
-    "y": 1027,
-    "w": 119,
-    "h": 119
+    "x": 2409,
+    "y": 473,
+    "w": 130,
+    "h": 106
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 113,
-    "y": 121,
-    "w": 119,
-    "h": 119
+    "x": 106,
+    "y": 134,
+    "w": 130,
+    "h": 106
    },
    "sourceSize": {
     "w": 359,
@@ -1682,18 +1682,18 @@
   },
   "tankette@tin_tankette_die_05": {
    "frame": {
-    "x": 796,
-    "y": 319,
-    "w": 153,
-    "h": 150
+    "x": 149,
+    "y": 162,
+    "w": 149,
+    "h": 155
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 95,
-    "y": 110,
-    "w": 153,
-    "h": 150
+    "x": 98,
+    "y": 101,
+    "w": 149,
+    "h": 155
    },
    "sourceSize": {
     "w": 359,
@@ -1706,18 +1706,18 @@
   },
   "tankette@tin_tankette_die_05_team": {
    "frame": {
-    "x": 699,
-    "y": 773,
-    "w": 118,
-    "h": 123
+    "x": 1449,
+    "y": 444,
+    "w": 112,
+    "h": 128
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 112,
-    "y": 116,
-    "w": 118,
-    "h": 123
+    "x": 116,
+    "y": 107,
+    "w": 112,
+    "h": 128
    },
    "sourceSize": {
     "w": 359,
@@ -1730,18 +1730,18 @@
   },
   "tankette@tin_tankette_die_06": {
    "frame": {
-    "x": 475,
-    "y": 319,
-    "w": 160,
-    "h": 150
+    "x": 1105,
+    "y": 2,
+    "w": 166,
+    "h": 146
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 88,
-    "y": 110,
-    "w": 160,
-    "h": 150
+    "x": 84,
+    "y": 111,
+    "w": 166,
+    "h": 146
    },
    "sourceSize": {
     "w": 359,
@@ -1754,18 +1754,18 @@
   },
   "tankette@tin_tankette_die_06_team": {
    "frame": {
-    "x": 1310,
-    "y": 626,
-    "w": 136,
-    "h": 124
+    "x": 2031,
+    "y": 509,
+    "w": 142,
+    "h": 121
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 94,
-    "y": 115,
-    "w": 136,
-    "h": 124
+    "x": 89,
+    "y": 116,
+    "w": 142,
+    "h": 121
    },
    "sourceSize": {
     "w": 359,
@@ -1778,18 +1778,18 @@
   },
   "tankette@tin_tankette_die_07": {
    "frame": {
-    "x": 305,
-    "y": 319,
-    "w": 166,
-    "h": 150
+    "x": 837,
+    "y": 311,
+    "w": 171,
+    "h": 148
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 82,
-    "y": 110,
-    "w": 166,
-    "h": 150
+    "x": 79,
+    "y": 109,
+    "w": 171,
+    "h": 148
    },
    "sourceSize": {
     "w": 359,
@@ -1802,114 +1802,18 @@
   },
   "tankette@tin_tankette_die_07_team": {
    "frame": {
-    "x": 1164,
-    "y": 626,
-    "w": 142,
-    "h": 124
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 88,
-    "y": 115,
-    "w": 142,
-    "h": 124
-   },
-   "sourceSize": {
-    "w": 359,
-    "h": 278
-   },
-   "anchor": {
-    "x": 0.52089,
-    "y": 0.88129
-   }
-  },
-  "tankette@tin_tankette_die_08": {
-   "frame": {
-    "x": 1261,
-    "y": 319,
-    "w": 177,
-    "h": 148
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 73,
-    "y": 112,
-    "w": 177,
-    "h": 148
-   },
-   "sourceSize": {
-    "w": 359,
-    "h": 278
-   },
-   "anchor": {
-    "x": 0.52089,
-    "y": 0.88129
-   }
-  },
-  "tankette@tin_tankette_die_08_team": {
-   "frame": {
-    "x": 1282,
-    "y": 773,
-    "w": 152,
+    "x": 1842,
+    "y": 257,
+    "w": 147,
     "h": 122
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 79,
-    "y": 118,
-    "w": 152,
-    "h": 122
-   },
-   "sourceSize": {
-    "w": 359,
-    "h": 278
-   },
-   "anchor": {
-    "x": 0.52089,
-    "y": 0.88129
-   }
-  },
-  "tankette@tin_tankette_die_09": {
-   "frame": {
-    "x": 808,
-    "y": 474,
-    "w": 183,
-    "h": 145
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 68,
+    "x": 84,
     "y": 115,
-    "w": 183,
-    "h": 145
-   },
-   "sourceSize": {
-    "w": 359,
-    "h": 278
-   },
-   "anchor": {
-    "x": 0.52089,
-    "y": 0.88129
-   }
-  },
-  "tankette@tin_tankette_die_09_team": {
-   "frame": {
-    "x": 115,
-    "y": 1027,
-    "w": 158,
-    "h": 119
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 74,
-    "y": 121,
-    "w": 158,
-    "h": 119
+    "w": 147,
+    "h": 122
    },
    "sourceSize": {
     "w": 359,
@@ -1926,17 +1830,23 @@
    "tankette@tin_tankette_idle_00",
    "tankette@tin_tankette_idle_01",
    "tankette@tin_tankette_idle_02",
+   "tankette@tin_tankette_idle_01",
+   "tankette@tin_tankette_idle_00",
    "tankette@tin_tankette_idle_03",
    "tankette@tin_tankette_idle_04",
-   "tankette@tin_tankette_idle_05"
+   "tankette@tin_tankette_idle_05",
+   "tankette@tin_tankette_idle_03"
   ],
   "idle_team": [
    "tankette@tin_tankette_idle_00_team",
    "tankette@tin_tankette_idle_01_team",
    "tankette@tin_tankette_idle_02_team",
+   "tankette@tin_tankette_idle_01_team",
+   "tankette@tin_tankette_idle_00_team",
    "tankette@tin_tankette_idle_03_team",
    "tankette@tin_tankette_idle_04_team",
-   "tankette@tin_tankette_idle_05_team"
+   "tankette@tin_tankette_idle_05_team",
+   "tankette@tin_tankette_idle_03_team"
   ],
   "walk": [
    "tankette@tin_tankette_walk_00",
@@ -2002,25 +1912,29 @@
    "tankette@tin_tankette_die_00",
    "tankette@tin_tankette_die_01",
    "tankette@tin_tankette_die_02",
+   "tankette@tin_tankette_die_02",
    "tankette@tin_tankette_die_03",
    "tankette@tin_tankette_die_04",
    "tankette@tin_tankette_die_05",
    "tankette@tin_tankette_die_06",
+   "tankette@tin_tankette_die_06",
    "tankette@tin_tankette_die_07",
-   "tankette@tin_tankette_die_08",
-   "tankette@tin_tankette_die_09"
+   "tankette@tin_tankette_die_07",
+   "tankette@tin_tankette_die_07"
   ],
   "die_team": [
    "tankette@tin_tankette_die_00_team",
    "tankette@tin_tankette_die_01_team",
    "tankette@tin_tankette_die_02_team",
+   "tankette@tin_tankette_die_02_team",
    "tankette@tin_tankette_die_03_team",
    "tankette@tin_tankette_die_04_team",
    "tankette@tin_tankette_die_05_team",
    "tankette@tin_tankette_die_06_team",
+   "tankette@tin_tankette_die_06_team",
    "tankette@tin_tankette_die_07_team",
-   "tankette@tin_tankette_die_08_team",
-   "tankette@tin_tankette_die_09_team"
+   "tankette@tin_tankette_die_07_team",
+   "tankette@tin_tankette_die_07_team"
   ]
  },
  "meta": {
@@ -2029,15 +1943,15 @@
   "image": "tankette@tin_tankette.png",
   "format": "RGBA8888",
   "size": {
-   "w": 1536,
-   "h": 1152
+   "w": 2560,
+   "h": 636
   },
   "scale": "1.5",
   "ageborn": {
    "visualId": "unit.tankette@tin_tankette",
    "name": "Tankette",
    "heightLu": 96,
-   "widthLu": 112.2,
+   "widthLu": 120.7,
    "pxPerLu": 1.23,
    "feetPx": [
     187.0,
@@ -2066,44 +1980,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      153,
-      154,
-      153,
-      153,
-      154,
-      153
+      332,
+      232,
+      410,
+      288,
+      321,
+      232,
+      376,
+      210,
+      299
      ],
-     "durationMs": 920,
+     "durationMs": 2700,
+     "timing": "idle.small",
+     "tempo": 1.107,
      "anchorsLu": {
       "muzzle": [
        [
-        53.6,
-        51.1
+        54.8,
+        49.0
        ],
        [
-        54.4,
+        54.1,
+        50.5
+       ],
+       [
+        53.4,
+        51.6
+       ],
+       [
+        54.2,
         50.1
        ],
        [
-        54.4,
-        50.1
+        53.5,
+        50.7
        ],
        [
-        53.6,
-        51.1
-       ],
-       [
-        54.5,
-        49.2
-       ],
-       [
-        54.5,
-        49.2
+        54.6,
+        49.0
        ]
       ]
      }
@@ -2289,6 +2211,8 @@
       70
      ],
      "durationMs": 310,
+     "timing": "hit.medium",
+     "tempo": 0.994,
      "anchorsLu": {
       "muzzle": [
        [
@@ -2315,55 +2239,64 @@
      }
     },
     "die": {
-     "frames": 10,
+     "frames": 8,
      "loop": false,
      "sequence": [
       0,
       1,
       2,
+      2,
       3,
       4,
       5,
       6,
+      6,
       7,
-      8,
-      9
+      7,
+      7
      ],
      "durationsMs": [
-      45,
-      60,
       70,
-      60,
-      50,
-      60,
+      98,
+      126,
+      112,
+      84,
       70,
-      90,
-      90,
-      100
+      126,
+      154,
+      168,
+      182,
+      196,
+      210
      ],
-     "durationMs": 695,
+     "durationMs": 1596,
+     "timing": "die.vehicle",
+     "tempo": 1.397,
+     "contactStep": 5,
+     "maxTurnDeg": 9.0,
+     "groundAtMs": 490,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 465,
+       "atMs": 490,
        "offsetLu": [
-        0,
-        34.6
+        0.0,
+        13.4
        ],
-       "scale": 1.402
+       "scale": 1.509
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 545,
+       "atMs": 726,
        "offsetLu": [
-        0,
-        52.8
+        0.0,
+        28.8
        ],
        "loops": 2,
-       "scale": 1.184
+       "scale": 1.228
       }
      ],
-     "hideUnitAtMs": 695,
+     "hideUnitAtMs": 1596,
      "anchorsLu": {
       "muzzle": [
        [
@@ -2371,40 +2304,32 @@
         63.7
        ],
        [
-        34.7,
-        78.8
+        35.7,
+        78.7
        ],
        [
-        49.1,
-        46.4
+        32.4,
+        80.2
+       ],
+       [
+        36.4,
+        67.8
+       ],
+       [
+        49.8,
+        46.0
        ],
        [
         43.0,
-        51.9
+        53.3
        ],
        [
-        46.1,
-        47.1
-       ],
-       [
-        44.3,
-        49.2
-       ],
-       [
-        44.3,
-        49.2
-       ],
-       [
-        44.3,
-        49.2
+        45.7,
+        49.9
        ],
        [
         45.2,
-        48.1
-       ],
-       [
-        46.1,
-        47.1
+        50.4
        ]
       ]
      }

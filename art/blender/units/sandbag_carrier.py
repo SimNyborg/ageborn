@@ -16,8 +16,9 @@ Animation (ANIM_SPEC G1 plodding jog at card 70 x 1.25 = 87.5 lu/s, appendix B s
             extreme), then rams it forward like a shield (a thrust)
   attack_c  SIDE SWING: he swings the bag down and back past his hip (the held extreme), then hooks it
             round flat into the enemy (a horizontal hit)
-  hit       armoured: he ducks behind the bag, the helmet clanks down
-  die       D1 fling and spin: the helmet pops off, the bag flops to the ground spilling sand
+  hit       armoured (item 57 C3, medium timing): he ducks behind the bag, the helmet clanks down
+  die       D1 v2 "crumple" (C10): folds forward under the sack; it thumps down ahead of him, puffing sand (C7)
+  ready     (C6) the sack hugged in front of his chest like a wall, rocking on his toes
   shield_lock  (items 51/52, extras sheet) the bag hugged up in front of him as a wall, braced behind it with his
             eyes over the top: the pose of Cover and of the Shield Wall
 
@@ -31,6 +32,7 @@ from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
 from ageborn_art import kit_modern as KM
 from ageborn_art import kit_modern_wave as W
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_modern as R
 from ageborn_art.anim import merge
@@ -162,14 +164,16 @@ STANCE = merge(bag(*SHOULDER), {"torso": {"r": -3.0}})
 
 
 def _idle(f):
-    shift = [0.0, 0.3, 1.0, 0.7, 0.2, 0.0][f]
-    wipe = [0.0, 0.0, 0.0, 0.6, 1.0, 0.3][f]
+    # item 57 C4 (moves.idle_v3): two heavy breaths under the bag; on the first he hitches it higher on his shoulder
+    # (key 2, held at the top), on the second he wipes his brow with the free hand (keys 3-5)
+    shift = [0.0, 0.4, 1.0, 0.6, 0.2, 0.0][f]
+    wipe = [0.0, 0.0, 0.0, 0.5, 1.0, 0.3][f]
 
     def extra(ctx):
         p = bag(SHOULDER[0], SHOULDER[1] + 1.2 * shift + 0.5 * ctx["lag"], SHOULDER[2] - 4 * shift, grips=ONE)
         a, fo = R.ik2(R.SH, (10.0 - 3.0 * (1 - wipe), 36.0 + 12.0 * wipe))
         return merge(p, R.arm("l", a, fo), {"head": {"r": -4 * wipe}, "hat": {"r": -2 * shift}})
-    pose = M.idle_v2(f, {"torso": {"r": -3.0}}, frames=6, extra=extra, face_blink=F.expr("blink"), blink=2)
+    pose = M.idle_v3(f, {"torso": {"r": -3.0}}, extra=extra, face_blink=F.expr("blink"), blink=1)
     return KM.ground_feet(RIG, pose, LEGS)
 
 
@@ -274,44 +278,85 @@ def _fx(seed, a0=-80.0, point=(BAG_R[0], 0, 0)):
 def _attack_clip():
     ov = {4: [dict(ARC, **{"from": 3})], 5: [dict(ARC, **{"from": 4})],
           6: [dict(ARC, **{"from": 5, "t1": 1.0, "lines": 2})] + _fx(71, a0=-120.0)}
-    return M.clip("attack", [_a_pose(f) for f in range(10)], M.SMALL_MELEE_MS, impact=M.SMALL_MELEE_IMPACT,
-                  smear=4, overlays=ov, sequence=list(range(10)) + [0], extra={"holdStep": 3})
+    # item 57 C5: the club beat (moves.attack_ms("club")) inside the same total and impact
+    return M.clip("attack", [_a_pose(f) for f in range(10)], M.attack_ms("club"), impact=M.SMALL_MELEE_IMPACT,
+                  smear=4, overlays=ov, sequence=list(range(10)) + [0], extra=M.attack_timing("club", holdStep=3))
 
 
 def _attack_b():
     ov = {4: [dict(SHOVE, **{"from": 3})], 5: [dict(SHOVE, **{"from": 4})],
           6: [dict(SHOVE, **{"from": 5, "width_lu": 8.0})] + _fx(72, a0=-60.0, point=(0.0, 0.0, BAG_R[2]))}
-    return M.clip("attack_b", [_b_pose(f) for f in range(10)], M.SMALL_MELEE_MS, impact=M.SMALL_MELEE_IMPACT,
+    # item 57 C5: the thrust beat (moves.attack_ms("thrust")) inside the same total and impact
+    return M.clip("attack_b", [_b_pose(f) for f in range(10)], M.attack_ms("thrust"), impact=M.SMALL_MELEE_IMPACT,
                   smear=4, overlays=ov, sequence=list(range(10)) + [0], reuse={0: ("attack", 0), 9: ("attack", 9)},
-                  extra={"holdStep": 3})
+                  extra=M.attack_timing("thrust", holdStep=3))
 
 
 def _attack_c():
     ov = {4: [dict(ARC, **{"from": 3})], 5: [dict(ARC, **{"from": 4})],
           6: [dict(ARC, **{"from": 5, "t1": 1.0, "lines": 2})] + _fx(73, a0=-50.0)}
-    return M.clip("attack_c", [_c_pose(f) for f in range(10)], M.SMALL_MELEE_MS, impact=M.SMALL_MELEE_IMPACT,
+    # item 57 C5: the club beat (moves.attack_ms("club")) inside the same total and impact
+    return M.clip("attack_c", [_c_pose(f) for f in range(10)], M.attack_ms("club"), impact=M.SMALL_MELEE_IMPACT,
                   smear=4, overlays=ov, sequence=list(range(10)) + [0], reuse={0: ("attack", 0), 9: ("attack", 9)},
-                  extra={"holdStep": 3})
+                  extra=M.attack_timing("club", holdStep=3))
 
 
 def _hit(k):
-    a = M.HIT_AMT[k]
+    # item 57 C3 (medium timing: the sack's weight takes the blow a beat late): armoured, he ducks behind the bag, the
+    # helmet clanks down, and comes back up slowly
+    a = M.HIT_V2["medium"]["amt"][k]
     duck = max(a, 0.0)
     pose = merge(bag(15.0 - 2 * duck, 32.0 - 3 * duck, 0.0, grips=BACK),
                  {"torso": {"r": -3.0 + 10 * a}, "head": {"r": 10 * a, "z": -2.5 * duck},
                   "hat": {"z": -2.0 * duck, "r": 6 * a}, "thigh_r": {"r": 14 * duck}, "shin_r": {"r": -18 * duck}},
-                 M.body_about((0, 0, 22), x=-2.5 * a, z=-1.5 * duck))
+                 M.body_about((0, 0, 22), x=-2.5 * a, z=-1.5 * duck, q=M.HIT_V2["medium"]["q"][k]))
     if k in (0, 1):
         pose = merge(pose, F.expr("squeeze", "grit"))
     return KM.ground_feet(RIG, pose, LEGS)
 
 
-BAG_FLOP = [None, (2, 48, 20), (6, 46, 50), (10, 36, 80), (12, 24, 95), (14, 10, 100), (15, 7.5, 100),
-            (15, 7.2, 100), (15, 7.2, 100), (15, 7.2, 100)]
+# die D1 v2 "crumple" (C10): his knees give under the sack and he folds forward onto his face; the bag slides off his
+# shoulder as he goes, thumps down flat ahead of him without a bounce and puffs out sand (C7). The helmet stays on.
+DIE_NAME = "d1.crumple"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ, DIE_LIE = 28.0, 20.0
+BAG_FALL = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=2, start=(2.0, 44.0), v0=(70.0, 20.0), floor_z=12.0,
+                       r0=30.0, spin_dps=90.0, g=1700.0, bounce=0.04, lie_at=90.0, lie_every=180.0)
 
 
 def _die(k):
-    return W.die_d1_pose(k, STANCE, HEIGHT_LU, prop="bag", prop_path=BAG_FLOP)
+    def extra(kk, ctx):
+        out = {}
+        if BAG_FALL[kk] is not None:
+            x, z, r = BAG_FALL[kk]
+            out.update({"bag": {"hide": True}, "bag_loose": {"show": True, "x": x, "z": z, "r": r}})
+        return out
+    return K2.die_d1v2(k, "crumple", STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE)
+
+
+def _bag_land_x():
+    for p in BAG_FALL:
+        if p is not None and p[1] <= 12.3:
+            return p[0]
+    return 20.0
+
+
+def _die_clip():
+    land = M.d1v2_land_x("crumple", DIE_CZ, HEIGHT_LU)
+    bx = _bag_land_x()
+    ov = {5: [M.ground_dust(land, size_lu=8.0, seed=114, puffs=4, spread=1.5),
+              M.ground_dust(bx, size_lu=10.0, seed=115, puffs=6, spread=2.0)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+
+
+# ready (C6): the sack hugged in front of his chest like a wall, crouched behind it and rocking on his toes
+def _ready(f):
+    def extra(ctx):
+        return bag(13.0 + 1.0 * ctx["rock"], 32.0 + 1.0 * ctx["lift"], 4.0 - 3 * ctx["rock"], grips=BACK)
+    guard = merge({"torso": {"r": -9}, "head": {"r": 6, "z": -0.6}, "thigh_r": {"r": 16}, "shin_r": {"r": -16},
+                   "thigh_l": {"r": -12}, "shin_l": {"r": -10}, "hips": {"z": -2.2}},
+                  F.expr("grit"), {"brow": {"z": -0.9}})
+    return KM.ground_feet(RIG, M.ready_v1(f, guard, bob=1.4, rock=1.4, extra=extra), LEGS)
 
 
 # -- shield_lock (items 51/52, extras sheet): the pose of Cover and of the Shield Wall -------------------------------
@@ -346,14 +391,14 @@ def _lock_pose(f):
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "medium", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
         M.clip("shield_lock", [_lock_pose(f) for f in range(4)], [220, 180, 220, 180], loop=True),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

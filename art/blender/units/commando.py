@@ -18,8 +18,9 @@ Animation (ANIM_SPEC G1 sprint at card 110 x 1.25 = 137.5 lu/s, appendix B for a
             extreme) and smashes it straight down (an overhead arc)
   attack_c  COMBAT ROLL: he tucks into a crouch (the held extreme), rolls forward (two smear frames, a
             ring smear) and pops up on one knee jabbing the butt straight in (a thrust)
-  hit       light: the head snaps back, the beret lifts, eyes squeezed
-  die       D1 fling and spin: the beret pops off and the carbine flies; X eyes and tongue
+  hit       moves.hit_v2 light (item 57 C3): knocked back and down, the beret lifts
+  die       D1 v2 "trip" (C10): stumbles on at a run and dives flat; the carbine skids ahead, the beret flips off (C7)
+  ready     (C6) low and coiled, the carbine reversed butt-forward, bouncing on his toes
 
 Art round W3 (the detail standard): damage spots measured in posed frames (item 40). A melee unit: no aimed clips.
 """
@@ -30,6 +31,7 @@ from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
 from ageborn_art import kit_modern as KM
 from ageborn_art import kit_modern_wave as W
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_modern as R
 from ageborn_art.anim import merge
@@ -171,14 +173,16 @@ STANCE = merge(hold(*HIP), {"torso": {"r": -6.0}})
 
 
 def _idle(f):
-    look = [0.0, 0.0, 0.6, 1.0, 0.6, 0.0][f]
+    # item 57 C4 (moves.idle_v3): two springy breaths on his toes; on the second he glances back over his shoulder
+    # (keys 3-4, a grin) and snaps his eyes forward again (key 5)
+    look = [0.0, 0.0, 0.0, 0.6, 1.0, 0.1][f]
     bounce = [0.0, 0.6, 0.2, 0.0, 0.6, 0.2][f]
 
     def extra(ctx):
         return merge(hold(HIP[0], HIP[1] + 0.6 * ctx["lag"], HIP[2] + 3.0 * ctx["lag"]),
                      {"head": {"rz": 34.0 * look, "r": -3 * look}, "hips": {"z": -1.0 + 0.8 * bounce},
                       "pupils": {"y": 1.0 * look}, "droop": {"r": 4 * ctx["lag"]}})
-    pose = M.idle_v2(f, {"torso": {"r": -6.0}}, frames=6, extra=extra, face_blink=F.expr("blink"), blink=1)
+    pose = M.idle_v3(f, {"torso": {"r": -6.0}}, extra=extra, face_blink=F.expr("blink"), blink=1)
     return KM.ground_feet(RIG, pose, LEGS)
 
 
@@ -290,44 +294,86 @@ def _fx(seed, point=BUTT, a0=-80.0, ground=18.0):
 def _attack_clip():
     ov = {4: [dict(BUTT_ARC, **{"from": 3})], 5: [dict(BUTT_ARC, **{"from": 4})],
           6: [dict(BUTT_ARC, **{"from": 5, "t1": 1.0, "lines": 2})] + _fx(61, a0=-20.0)}
-    return M.clip("attack", [_a_pose(f) for f in range(10)], M.SMALL_MELEE_MS, impact=M.SMALL_MELEE_IMPACT,
-                  smear=4, overlays=ov, sequence=list(range(10)) + [0], extra={"holdStep": 3})
+    # item 57 C5: the club beat (moves.attack_ms("club")) inside the same total and impact
+    return M.clip("attack", [_a_pose(f) for f in range(10)], M.attack_ms("club"), impact=M.SMALL_MELEE_IMPACT,
+                  smear=4, overlays=ov, sequence=list(range(10)) + [0], extra=M.attack_timing("club", holdStep=3))
 
 
 def _attack_b():
     ov = {4: [dict(BUTT_ARC, **{"from": 3})], 5: [dict(BUTT_ARC, **{"from": 4})],
           6: [dict(BUTT_ARC, **{"from": 5, "t1": 1.0, "lines": 2})] + _fx(62, a0=-100.0)}
-    return M.clip("attack_b", [_b_pose(f) for f in range(10)], M.SMALL_MELEE_MS, impact=M.SMALL_MELEE_IMPACT,
+    # item 57 C5: the club beat (moves.attack_ms("club")) inside the same total and impact
+    return M.clip("attack_b", [_b_pose(f) for f in range(10)], M.attack_ms("club"), impact=M.SMALL_MELEE_IMPACT,
                   smear=4, overlays=ov, sequence=list(range(10)) + [0], reuse={0: ("attack", 0), 9: ("attack", 9)},
-                  extra={"holdStep": 3})
+                  extra=M.attack_timing("club", holdStep=3))
 
 
 def _attack_c():
     ov = {4: [ROLL], 5: [dict(ROLL, **{"a0": 140.0, "a1": 420.0})],
           6: [dict(JAB, **{"from": 5})] + _fx(63, a0=-60.0, ground=22.0)}
-    return M.clip("attack_c", [_c_pose(f) for f in range(10)], M.SMALL_MELEE_MS, impact=M.SMALL_MELEE_IMPACT,
+    # item 57 C5: the thrust beat (moves.attack_ms("thrust")) inside the same total and impact
+    return M.clip("attack_c", [_c_pose(f) for f in range(10)], M.attack_ms("thrust"), impact=M.SMALL_MELEE_IMPACT,
                   smear=4, overlays=ov, sequence=list(range(10)) + [0], reuse={0: ("attack", 0), 9: ("attack", 9)},
-                  extra={"holdStep": 3})
+                  extra=M.attack_timing("thrust", holdStep=3))
 
 
 def _hit(k):
-    base = {"torso": {"r": -6.0}} if M.HIT_AMT[k] > 0 else STANCE
-    return W.hit_pose(k, base, lambda a: hold(HIP[0], HIP[1], HIP[2] + 18 * a) if a > 0 else {})
+    # item 57 C3 light: knocked back and down, the carbine jerks up, the beret lifts
+    def recoil(a):
+        return merge(hold(HIP[0], HIP[1], HIP[2] + 18 * max(a, 0)), {"hat": {"z": 2.5 * max(a, 0), "r": 10 * a}})
+    return K2.hit_v2(k, {"torso": {"r": -6.0}}, extra=recoil, arms=False)
+
+
+# die D1 v2 "trip" (C10): hit at a run, he stumbles on two steps, catches a toe and dives flat on his front; the
+# carbine skids away ahead of him and the beret flips off on the dive (C7)
+DIE_NAME = "d1.trip"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_DIST = round(M.vary(SLUG, "d1.dist", 0.9, 1.05), 3)
+DIE_CZ, DIE_LIE = 27.0, 16.0
+GUN_FALL = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=3, start=(30.0, -8.0), v0=(90.0, 30.0), floor_z=-20.0,
+                       r0=-10.0, spin_dps=-50.0, g=1700.0, bounce=0.15, lie_at=0.0, lie_every=180.0)
+HAT_FALL = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=3, start=(16.0, -10.0), v0=(130.0, 70.0), floor_z=-54.0,
+                       r0=-40.0, spin_dps=-400.0, g=1900.0, lie_at=0.0, lie_every=180.0)
 
 
 def _die(k):
-    return W.die_d1_pose(k, STANCE, HEIGHT_LU, prop="gun", prop_path=W.PROP_PATH)
+    def extra(kk, ctx):
+        out = {}
+        if GUN_FALL[kk] is not None:
+            x, z, r = GUN_FALL[kk]
+            out.update({"gun": {"hide": True}, "gun_loose": {"show": True, "x": x, "z": z, "r": r}})
+        if HAT_FALL[kk] is not None:
+            x, z, r = HAT_FALL[kk]
+            out.update({"hat": {"hide": True}, "hat_loose": {"show": True, "x": x, "z": z, "r": r}})
+        return out
+    return K2.die_d1v2(k, "trip", STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE, dist=DIE_DIST)
+
+
+def _die_clip():
+    land = M.d1v2_land_x("trip", DIE_CZ, HEIGHT_LU, DIE_DIST)
+    ov = {5: [M.ground_dust(land, size_lu=9.0, seed=113, puffs=5, spread=1.8)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+
+
+# ready (C6): low and coiled, the carbine reversed with the butt forward at chest height, bouncing on his toes
+def _ready(f):
+    def extra(ctx):
+        return hold(HIP[0] - 2.0 + 2 * ctx["rock"], HIP[1] + 6.0 + 2 * ctx["lift"], 160.0 - 6 * ctx["lift"])
+    guard = merge({"torso": {"r": -12}, "head": {"r": 8}, "thigh_r": {"r": 20}, "shin_r": {"r": -20},
+                   "thigh_l": {"r": -12}, "shin_l": {"r": -12}, "hips": {"z": -3.0}},
+                  F.expr("smile"), {"brow": {"z": -0.6}})
+    return KM.ground_feet(RIG, M.ready_v1(f, guard, bob=2.0, rock=1.8, extra=extra), LEGS)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

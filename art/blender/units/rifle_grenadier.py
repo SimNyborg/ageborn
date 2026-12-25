@@ -9,15 +9,16 @@ seated in it.
 (thoomp), and to march with the rifle on his shoulder."
 
 Animation (ANIM_SPEC G1 jog at card 65 x 1.25 = 81.25 lu/s, appendix B guns and throwers):
-  idle      the rifle grounded at his side, he taps the grenade in the cup and twirls his moustache, blink
+  idle      moves.idle_v3 (item 57 C4): two breaths, the rifle grounded; twirls his moustache, taps the grenade
   walk      walk v3 bounce jog, the rifle sloped on his shoulder, the grenade bag bouncing
   attack    GROUNDED LOB: he drops to one knee, plants the butt on the ground and tilts the rifle up at 50
             degrees (the held extreme), THOOMP: a smoke ring, the rifle kicks into the dirt, a fresh grenade
             goes into the cup
   attack_b  STANDING HIGH SHOT: he braces standing with the rifle tucked under his arm, pointed steeply up
             (the held extreme), fires, staggers back a step from the kick
-  hit       light: the head snaps back, the helmet lifts, eyes squeezed
-  die       D1 fling and spin: the helmet pops off and the rifle flies; X eyes and tongue
+  hit       moves.hit_v2 light (C3): knocked back and down, the helmet lifts, eyes squeezed
+  die       D3 v2 "slump" (C9): the legs go and he sits down hard, the rifle still in his hands tipping over
+          across him, and keels slowly back; spiral eyes and tongue
 
 Art round W3 (the detail standard): damage spots measured in posed frames (item 40); B's rifle drawn at the
 grenade's launch angle (item 44: it was drawn at about 62 degrees on the release frame and the grenade leaves at
@@ -31,6 +32,7 @@ from ageborn_art import kit_industrial as KI
 from ageborn_art import kit_modern as KM
 from ageborn_art import kit_modern_wave as W
 from ageborn_art import look
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_modern as R
 from ageborn_art.anim import merge
@@ -155,15 +157,17 @@ STANCE = merge(hold(*REST), {"torso": {"r": -2.0}})
 
 
 def _idle(f):
-    tap = [0.0, 0.0, 0.0, 1.0, 0.4, 0.0][f]
-    twirl = [0.0, 0.6, 1.0, 0.0, 0.0, 0.0][f]
+    # item 57 C4 (moves.idle_v3): two breaths with the rifle grounded at his side; he twirls his moustache on the
+    # held top of the first (keys 1-2) and taps the grenade in the cup on the second (keys 4-5)
+    tap = [0.0, 0.0, 0.0, 0.0, 1.0, 0.4][f]
+    twirl = [0.0, 0.6, 1.0, 0.2, 0.0, 0.0][f]
 
     def extra(ctx):
         p = hold(REST[0], REST[1] + 0.4 * ctx["lag"], REST[2] - 2 * tap)
         a, fo = R.ik2(R.SH, (9.0 + 1.0 * twirl, 30.0 + 6.0 * twirl))
         p = merge(p, R.arm("l", a, fo)) if twirl > 0 else p
         return merge(p, {"head": {"r": -4 * twirl + 3 * tap}})
-    pose = M.idle_v2(f, {"torso": {"r": -2.0}}, frames=6, extra=extra, face_blink=F.expr("blink"), blink=4)
+    pose = M.idle_v3(f, {"torso": {"r": -2.0}}, extra=extra, face_blink=F.expr("blink"), blink=3)
     return KM.ground_feet(RIG, pose, LEGS)
 
 
@@ -265,22 +269,43 @@ def _attack_b():
 
 
 def _hit(k):
-    base = {"torso": {"r": -2.0}} if M.HIT_AMT[k] > 0 else STANCE
-    return W.hit_pose(k, base, lambda a: hold(REST[0], REST[1], REST[2] + 10 * a) if a > 0 else {})
+    # item 57 C3 light: knocked back and down, the grounded rifle rocks back in his fist
+    def recoil(a):
+        return hold(REST[0], REST[1], REST[2] + 10 * max(a, 0))
+    return K2.hit_v2(k, {"torso": {"r": -2.0}}, extra=recoil, arms=False)
+
+
+# die D3 v2 "slump" (C9): he sags straight down and sits, still holding the grounded rifle, which tips forward as he
+# goes; then he keels over onto his back with the rifle lying across him
+DIE_NAME = "d3.slump"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ = 28.0
 
 
 def _die(k):
-    return W.die_d1_pose(k, STANCE, HEIGHT_LU, prop="gun", prop_path=W.RIFLE_PATH)
+    def extra(kk, ctx):
+        s, lie, pr = ctx["sit"], ctx["pose"].get("lie", 0.0), ctx["pose"]["r"]
+        deg = (REST[2] - 70 * s) * (1 - lie) + (-pr - 30.0) * lie     # tips forward as he sits, then lies across him
+        return merge(hold(REST[0] + 3 * s * (1 - lie), REST[1] + 0 * s * (1 - lie), deg),   # (across his lap: the tunic shows)
+                     {"thigh_r": {"r": -44 * lie}, "thigh_l": {"r": -52 * lie},
+                      "shin_r": {"r": 10 * lie}, "shin_l": {"r": 4 * lie}})
+    return K2.die_d3v2(k, "slump", {"torso": {"r": -2.0}}, HEIGHT_LU, center_z=DIE_CZ, seat_z=23.0, extra=extra,
+                       arms=False)
+
+
+def _die_clip():
+    x = M.D3_V2["slump"]["poses"][4]["x"] * max(0.7, min(1.4, HEIGHT_LU / 68.0))
+    ov = {4: [M.ground_dust(x, size_lu=8.0, seed=117, puffs=4, spread=1.3)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=x, overlays=ov)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ]
-    return M.check_variants(M.check_contract(cl, attack_ms=760, attack_impact_at=0.4342))
+    return M.check_variants(M.check_contract_v2(cl, attack_ms=760, attack_impact_at=0.4342))

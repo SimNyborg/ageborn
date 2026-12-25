@@ -11,7 +11,7 @@ leather tank cap and goggles; a team pennant on a whip antenna (the heavies' pen
 and a squat tracked roll."
 
 Animation (ANIM_SPEC G6 tracked, appendix B vehicles):
-  idle      the engine shivers the hull, exhaust puffs, the commander peeks out, looks round and blinks
+  idle      on moves.IDLE_V3_KEYS (item 57 C4): two engine surges; the commander peeks out on the second
   walk      roll: the track scrolls exactly 2 grouser spacings per 512 ms cycle at the ground speed (45 x
             1.25 = 56.25 lu/s), the hull heaves on its suspension, the commander bobs a beat late, the
             antenna whips, the exhaust puffs, dust from the rear of the track
@@ -20,9 +20,9 @@ Animation (ANIM_SPEC G6 tracked, appendix B vehicles):
             dust ring rolls out, it settles and the commander pops up
   attack_b  SLEW AND QUICK SHOT: the whole hull slews toward the camera on its tracks with the gun raised
             (the held extreme, holdLoop), a quick snap shot, the hull rocks side to side
-  hit       vehicle: a suspension bounce, the commander ducks with his eyes squeezed, the pennant whips
-  die       D7 wreck and bail: struck, it hops, lands tilted on a snapped track with the gun drooping and
-            black smoke; the commander leaps out of the hatch and runs
+  hit       vehicle (C3 heavy timing): a late, slow suspension bounce, the commander ducks
+  die       vehicle table (C12): too heavy to hop, it rears on its springs and slams down nose-first, a track
+            snaps and the gun droops to the ground; the commander ducks inside and the lid falls shut
 
 Art round W3 (the detail standard): damage spots and the fire and smoke places (item 40).
 """
@@ -304,15 +304,18 @@ REST_ARM = 150.0      # arm down at his side (hidden in the hatch)
 
 
 def _idle(f):
-    # 0-1 down in the hatch, 2-4 pops up and looks round (blink on 4), 5 settles
-    up = [0.0, 0.3, 1.0, 1.0, 0.8, 0.3][f]
+    # item 57 C4 (on moves.IDLE_V3_KEYS, idle.small timing): the engine idles in two uneven surges (the hull squats
+    # and lifts, the exhaust coughs on each); the commander is down in the hatch on the first, pops up on the second
+    # and looks round (keys 3-4, a blink on 4) and sinks back (key 5)
+    up = [0.0, 0.0, 0.1, 0.8, 1.0, 0.3][f]
     t = f / 6 * 2 * math.pi
+    c = -M.IDLE_V3_KEYS[f][0]
     pose = merge(_tracks(0, False), c_arm(REST_ARM - 20 * up), {
-        "hull": dict(squash(0.012 * math.cos(2 * t)), z=0.45 * math.cos(2 * t)),
-        "cmdr": {"z": -6.0 + 6.0 * up, "r": [0, 0, 4, -3, -4, 0][f]},
-        "c_head": {"rz": [0, 0, 8, -10, -6, 0][f], "r": [0, 0, 4, -3, 2, 0][f]},
+        "hull": dict(squash(0.014 * c), z=0.5 * c),
+        "cmdr": {"z": -6.0 + 6.0 * up, "r": [0, 0, 0, 4, -4, 0][f]},
+        "c_head": {"rz": [0, 0, 0, 8, -10, -4][f], "r": [0, 0, 0, 4, -3, 0][f]},
         "turret": {"r": 0.5 * math.sin(t)},
-        "exhaust": {"show": f in (1, 4), "s": [1, 0.8, 1, 1, 0.9, 1][f], "z": [0, 0, 0, 0, 2, 0][f]},
+        "exhaust": {"show": f in (0, 5), "s": [1.1, 1, 1, 1, 1, 0.9][f], "z": [2, 0, 0, 0, 0, 0][f]},
     })
     if f == 4:
         pose = merge(pose, F.expr("blink"))
@@ -457,7 +460,8 @@ def _attack_b():
 
 
 def _hit(k):
-    a = M.HIT_AMT[k]
+    # item 57 C3 (heavy timing): a suspension bounce, the commander ducks with his eyes squeezed
+    a = M.HIT_V2["heavy"]["amt"][k]
     pose = merge(_tracks(0, False), c_arm(REST_ARM), {
         "body": dict(squash([-0.08, -0.05, 0.03, -0.02, 0.0][k]), x=-4.0 * max(a, 0) + 1.2 * min(a, 0)),
         "hull": {"r": 4.0 * a},
@@ -470,54 +474,52 @@ def _hit(k):
     return pose
 
 
-#        struck  hop   land  tilt  smoke  poof...
-D_BX = [-3.0, -6.0, -7.0, -7.0, -7.0, -7.0, -7.0, -7.0, -7.0, -7.0]
-D_BZ = [2.0, 7.0, 0.0, 1.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-D_HR = [6.0, 9.0, -6.0, -8.0, -7.0, -7.0, -7.0, -7.0, -7.0, -7.0]
-D_Q = [0.06, 0.04, -0.12, 0.04, -0.04, 0.0, 0.0, 0.0, -0.02, -0.04]
-# the bail-out figure (root space, feet on the ground): leaps from the hatch, lands behind, runs
-B_PATH = [None, None, None, (-8, 58, 20), (-26, 66, 40), (-46, 36, 25), (-62, 0, 0), (-68, 0, 4),
-          (-74, 1.5, 0), (-80, 0, 4)]
-B_RUN = [0, 0, 0, 0.9, 1.0, 0.6, -0.6, 0.8, -0.8, 0.8]
-B_ARM = [0, 0, 0, 10, -10, 30, 120, 40, 130, 40]
+# die (item 57 C12, the vehicle table): 8 unique poses in 12 steps. Too heavy to hop: 0 the shell strikes the
+# glacis and the hull jolts back; 1 it rears on its rear springs, nose up; 2 holds there (held) as the gun recoils and
+# the hatch lid blows open; 3 it pitches forward; 4 CONTACT: the nose slams down with a hard squash, a track snaps
+# and the barrel droops to the ground; 5 rocks back; 6 settles nose-down as the smoke rises; 7 the lid falls shut over
+# the commander, who has ducked inside (no bail: the Tankette's crew runs, this one stays with its gun)
+D_BX = [-3.0, -4.0, -4.5, -3.0, -2.0, -2.5, -2.0, -2.0]
+D_BZ = [1.2, 4.0, 5.2, 1.5, 2.4, 2.2, 2.6, 2.6]
+D_HR = [3.0, 9.0, 11.0, 2.0, -9.0, -5.0, -7.0, -7.0]
+D_Q = [-0.08, 0.04, 0.03, 0.02, -0.16, 0.04, -0.04, -0.02]
 
 
 def _die(k):
     pose = merge(_tracks(0, False), {
         "body": dict(squash(D_Q[k]), x=D_BX[k], z=D_BZ[k]),
         "hull": {"r": D_HR[k]},
-        "turret": {"r": [4, 14, 22, 20, 20, 20, 20, 20, 20, 20][k], "x": [0, -1, -3, -3, -3, -3, -3, -3, -3, -3][k],
-                   "z": [1, 4, 2, 2, 2, 2, 2, 2, 2, 2][k]},
-        "barrel": {"r": [-4, -10, -22, -24, -24, -24, -24, -24, -24, -24][k]},
-        "lid": {"r": [-10, 20, 60, 70, 70, 70, 70, 70, 70, 70][k]},
-        "wreck": {"show": k >= 2, "s": [1, 1, 0.8, 1.0, 1.2, 1.35, 1.45, 1.5, 1.55, 1.6][k],
-                  "z": [0, 0, 0, 2, 5, 8, 11, 13, 15, 16][k]},
-        "snap": {"show": k >= 2},
-        "exhaust": {"show": k in (0, 1), "s": 1.3},
+        "turret": {"r": [2, 4, 6, 2, -2, 0, -1, -1][k], "x": [0, -1, -2, -1, 0, 0, 0, 0][k]},
+        "barrel": {"r": [-2, 4, 8, -6, -22, -18, -24, -24][k]},
+        "lid": {"r": [-10, 30, 70, 74, 60, 66, 40, -6][k]},
+        "wreck": {"show": k >= 2, "s": [1, 1, 0.8, 1.0, 1.2, 1.35, 1.5, 1.6][k], "z": [0, 0, 0, 2, 5, 8, 12, 16][k]},
+        "snap": {"show": k >= 4},
+        "exhaust": {"show": k in (0, 1, 2), "s": 1.4},
     })
-    bp = B_PATH[k]
-    if bp is None:
-        pose["cmdr"] = {"z": [0, 3, 7][k], "r": [0, -6, 6][k]}
-        pose = merge(pose, c_arm([150, 60, 20][k]))
-    else:
-        x, z, r = bp
-        pose["cmdr"] = {"hide": True}
-        pose = merge(pose, {"bail": {"show": True, "x": x, "z": z, "r": r, "rz": 180.0 if k >= 5 else 0.0}},
-                     KM.run_pose("bail", B_RUN[k], B_ARM[k]))
+    pose["cmdr"] = {"z": [0, 4, 6, 2, -4, -6, -7, -7][k], "r": [0, -6, 8, 4, 0, 0, 0, 0][k]}
+    pose = merge(pose, c_arm([150, 60, 30, 100, 150, 150, 150, 150][k]))
     if k == 0:
         pose = merge(pose, F.expr("squeeze", "o"))
     elif k < 3:
         pose = merge(pose, F.expr("yell"), {"brow": {"z": 1.6}})
+    else:
+        pose = merge(pose, F.expr("squeeze", "grit"))
     return pose
+
+
+def _die_clip():
+    ov = {4: [M.ground_dust(24.0, size_lu=16.0, seed=122, puffs=6, spread=2.2)]}
+    return M.die_clip([_die(k) for k in range(8)], "vehicle", SLUG, HEIGHT_LU, land_x_lu=0.0,
+                      path=[dict(r=r, rx=0.0) for r in D_HR], overlays=ov, stars_lu=HEIGHT_LU * 0.3)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         _walk_clip(),
         _attack_clip(),
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in range(10)], M.DIE_MS, extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "heavy", SLUG),
+        _die_clip(),
     ]
-    return M.check_variants(M.check_contract(cl, attack_ms=790, attack_impact_at=0.3684))
+    return M.check_variants(M.check_contract_v2(cl, attack_ms=790, attack_impact_at=0.3684))
