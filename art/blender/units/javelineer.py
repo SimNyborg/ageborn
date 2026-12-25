@@ -8,7 +8,7 @@ heads stick up over the shoulder), and the throwing arm is cocked by the ear wit
 ready, the far hand pointing at the enemy.
 
 Animation (cartoon kit v2; a viewer expects a javelin man to skip, lean back and whip it):
-  idle    weighs the javelin in his hand (a bounce on the beat), weight shift, blink
+  idle    moves.idle_v3 (item 57 C4): two uneven breaths; on the second he weighs the javelin, a pop on the beat
   walk    walk v3 bounce jog at ground speed (ANIM_SPEC G1): the javelin trailed low in the
           near hand, point forward, both arms pumping, planted feet
   attack_b  QUICK FLICK: the javelin swung up and held straight up over his head like a dart,
@@ -19,8 +19,9 @@ Animation (cartoon kit v2; a viewer expects a javelin man to skip, lean back and
           (smear), release (the projectile leaves at the per-frame `muzzle` on the impact
           frame), a follow-through with the back leg kicking up, then he reaches over his
           shoulder and draws the next javelin from the case
-  hit     light: head snaps back, front foot up, eyes squeezed, overshoot forward
-  die     D1 fling and spin: the javelin flies out of his hand, X eyes and tongue
+  hit     moves.hit_v2 light (C3)
+  die     D1 v2 "stagger" (C1): two steps back, a twist, down on his side; the javelin cartwheels away (C7)
+  (the attacks keep their own 12-step beat with the hold loop: C5's 11-step families do not apply)
 """
 import math
 
@@ -29,6 +30,7 @@ from ageborn_art import colors as CL
 from ageborn_art import face as F
 from ageborn_art import heads as H
 from ageborn_art import look
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_bronze as B
 from ageborn_art.anim import merge
@@ -253,15 +255,16 @@ NO_THROW = {k: v for k, v in STANCE.items() if k not in ("arm_r", "fore_r", "han
 
 
 def _idle(f):
-    # weighs the javelin: it dips and pops up on the beat (frames 2-3), the far hand gestures
-    lift = [0.0, 0.5, 1.0, -0.6, -0.2, 0.2][f]
+    # item 57 C4 (moves.idle_v3): two uneven breaths; on the second he weighs the javelin, a dip (key 3) and a pop up
+    # on the beat (key 4) that his eyes follow, then it settles (key 5); the far hand gestures with it
+    lift = [0.0, 0.0, 0.2, -0.5, 1.0, -0.2][f]
 
     def extra(ctx):
         return merge(throw(ST_A + 6 * lift, ST_F + 8 * lift, ST_W + 5 * lift), {
-            "arm_l": {"r": 3 * ctx["lag"]}, "fore_l": {"r": 6 * max(0.0, lift)},
+            "arm_l": {"r": 3 * ctx["c"]}, "fore_l": {"r": 6 * max(0.0, lift)},
             "head": {"r": 2 * lift}, "pupils": {"z": 0.4 * lift},
         })
-    return M.idle_v2(f, NO_THROW, frames=6, extra=extra, face_blink=F.expr("blink"), blink=4)
+    return M.idle_v3(f, NO_THROW, extra=extra, face_blink=F.expr("blink"), blink=1)
 
 
 # -- walk v3: G1 bounce jog at ground speed (card 65 x 1.25 = 81.25 lu/s), 8 x 77 ms --------------
@@ -466,40 +469,34 @@ def _attack_b():
 
 
 def _hit(k):
+    # item 57 C3 light: rocked back and down, the knees give, the javelin arm jolts; no stretch
     def recoil(a):
-        return {"head": {"r": 16 * a}, "torso": {"r": 12 * a},
-                "thigh_r": {"r": 22 * max(a, 0)}, "shin_r": {"r": -26 * max(a, 0)},
-                "arm_r": {"r": 14 * a}, "hand_r": {"r": 10 * a},
-                "arm_l": {"r": 36 * a}, "fore_l": {"r": 20 * a},
-                "brow": {"z": 1.4 * max(a, 0)}, "ties": {"r": 10 * a}}
-    return M.hit_light(k, STANCE, recoil, face_hurt=F.expr("squeeze", "grit"))
+        return {"arm_r": {"r": 10 * a}, "hand_r": {"r": 8 * a}, "ties": {"r": 10 * a}}
+    return K2.hit_v2(k, STANCE, extra=recoil)
 
 
-# the javelin leaves the hand on step 1 and cartwheels up and away
-LOOSE = [None, (6, 0, 60, 40), (10, 0, 84, 160), (14, 0, 92, 290), (18, 0, 80, 400),
-         (22, 0, 52, 500), (25, 0, 24, 560), (27, 0, 6, 540), (28, 0, 5, 540), (28, 0, 5, 540)]
+# die D1 v2 "stagger" (C1, C10): struck, he staggers two steps back, twists and goes down on his side; the javelin
+# leaves his hand on the first step and cartwheels one arc away (C7)
+DIE_NAME = "d1.stagger"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ, DIE_LIE = 28.0, 17.0
+LOOSE = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=1, start=(6.0, 60.0), v0=(80.0, 120.0), floor_z=5.0, r0=60.0,
+                    spin_dps=365.0, g=1800.0, lie_at=0.0, lie_every=180.0)
 
 
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    pose = merge(STANCE, M.die_d1(k, center_z=28.0, lie_z=11.0, height=HEIGHT_LU), {
-        "torso": {"r": 10 * flail}, "head": {"r": 14 * flail - 6},
-        "arm_r": {"r": 70 * flail + 30}, "fore_r": {"r": 30 * flail},
-        "arm_l": {"r": 110 * flail + 30}, "fore_l": {"r": 40 * flail},
-        "thigh_r": {"r": 40 * flail + 20}, "shin_r": {"r": -30 * flail},
-        "thigh_l": {"r": -20 * flail + 10}, "shin_l": {"r": -20 * flail},
-    })
-    if LOOSE[k] is not None:
-        x, y, z, r = LOOSE[k]
-        pose["jav"] = dict(pose.get("jav", {}), hide=True)
-        pose["jav_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "yell"))
-    elif k < 4:
-        pose = merge(pose, F.expr("o"), {"brow": {"z": 2.0}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        if LOOSE[kk] is None:
+            return {}
+        x, z, r = LOOSE[kk]
+        return {"jav": {"hide": True}, "jav_loose": {"show": True, "x": x, "z": z, "r": r}}
+    return K2.die_d1v2(k, "stagger", STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE)
+
+
+def _die_clip():
+    land = M.d1v2_land_x("stagger", DIE_CZ, HEIGHT_LU)
+    ov = {5: [M.ground_dust(land, size_lu=8.5, seed=72, puffs=4, spread=1.4)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 
 def clips():
@@ -508,16 +505,15 @@ def clips():
     aimed_a = AIMED.variants(RIG, attack, _attack_pose, AIM_W, aims=("up45", "up70"))
     aimed_b = AIMED.variants(RIG, attack_b, _b_pose, AIM_W_B, aims=("up45", "up70"))
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         attack,
         attack_b,
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ] + aimed_a + aimed_b
     for v in aimed_a:
         AIMED.check_timing(attack, v)
     for v in aimed_b:
         AIMED.check_timing(attack_b, v)
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

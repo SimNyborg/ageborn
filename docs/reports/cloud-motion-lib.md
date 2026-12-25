@@ -2,7 +2,64 @@
 
 Branch `motion-lib`, cut from `origin/main-ipy06f`. Batch 0 (the library) is done and judged PASS (rounds 1 and 2).
 Batch 1 is under way, one age per push: `origin/main-ipy06f` is merged in first (FACES' new complexions come with it),
-and this push carries the Stone age (see "Batch 1: Stone").
+Stone went out in push 1; this push carries the Bronze age (see "Batch 1: Bronze") and re-renders the two deep-faced
+Stone troops with FACES' new eye white.
+
+## Batch 1: Bronze (push 2 of 8)
+
+`origin/main-ipy06f` is merged first (FACES' eye-white kit change, 4e4063a). Every Bronze starter and Common is on v2:
+idle, hit and death, the C5 beat where the attack's family fits, a `ready` loop for the melee troops. Walks are
+unchanged (no C8 case in Bronze).
+
+| Troop | Idle (C4) | Hit (C3) | Death | Attack (C5) | Ready (C6) |
+|---|---|---|---|---|---|
+| Hoplite (ebony, warm eye white) | small: on the second breath he lifts the spear and thumps the butt down | medium: dips behind the aspis, the helmet clanks down | `d1.back`: snapped off his feet onto his back, the helmet flies one arc | A, B, C on `thrust` | behind the aspis, spear cocked overhand |
+| Javelineer | small: weighs the javelin | light | `d1.stagger`: two steps back, a twist, down; the javelin cartwheels away | unchanged (own 12-step throw timing) | ranged: none |
+| Phalangite (Rare, starter) | small: resets his grip on the sarissa | medium | `d1.timber`: goes over forward like a felled post, the sarissa coming down level | all six on `thrust` | braced wide, sarissa level |
+| Shield Bearer | small: peeks over the rim, then taps the kopis on it | medium | `d1.crumple`: knees, then onto his front; the thureos slips off and lands | A, B, C on `club` | crouched behind the thureos |
+| Thracian Raider | small: a bounce on the toes, a shoulder roll | light | `d1.kneel`: onto his knees, the rhomphaia slips away, sways back, folds forward | A on `club` (B and C are 11-step clips with their own beat, unchanged) | low and coiled |
+| Rhodian Slingers | small: the empty sling swings once | light | `d3.slump`: sinks onto his seat, keels over; the petasos rolls off | unchanged (own 12-step timing) | ranged: none |
+| Discus Thrower | small: weighs the discus, rolls it in his fingers | light | `d3.wobble`: wobbles, sits down hard; the discus rolls away on its edge | unchanged (own timing) | ranged: none |
+| War Elephant | large: ears fan on the first breath, the mahout pats its head on the second | heavy | `heavy.l` belly: knees, then the barrel settles, forefeet pushed out, trunk flopped ahead; the mahout clings on | unchanged (heavy, 12 steps) | head down, tusks levelled, ears spread, rocking and pawing |
+| War Chariot | large: the horse tosses its head, then paws the dirt | heavy: the car bounces on its axle, the driver ducks | `vehicle` (C12, first worked example): the horse stumbles onto its knees, the car tips onto its side | unchanged | vehicle: none |
+
+No two Bronze troops share a death (`docs/art-round/motion-lib/bronze_death_board.jpg`).
+
+Fixes the look gate asked for on the way:
+- Discus Thrower: the rolling discus at 70 lu/s made the death frames wider than the +2% budget (1.026); it rolls at
+  40 lu/s now (`DISC_VX`), 1.014.
+- War Elephant: rolled onto its side (my first choice), the belly and legs faced the camera and its team colours fell
+  to 17.4-17.8% on the lying frames (the floor is 18%). Tipping the tower toward the camera did not lift it, so it
+  dies on its belly instead: the caparison stays side-on and readable.
+
+Library changes in this push (additive, no existing clip changes):
+- `ageborn_art/biped_v2.py`: the v2 hit and death wrappers moved out of `kit_stone.py` so every kit shares them
+  (`kit_stone` re-exports them unchanged). `hit_v2(..., arms=True)` and `die_d3v2(..., arms=True)`: `arms=False`
+  leaves the arms to a unit that holds a long gun or a two-handed weapon in both hands.
+- A sixth D1 variant, `trip` (table `d1.trip`, contact step 5, at most 30 degrees a step): caught mid-stride, it
+  stumbles on, the toe catches and it dives flat onto its front with the arms thrown out ahead. Medieval and
+  Gunpowder have eight humans among their Commons and starters, so they needed one more death than Stone. It is
+  used in the Medieval and Gunpowder pushes, not here.
+
+Stone re-rendered with the warm eye white (FACES' note): Spear Hunter (ebony) and Bolas Thrower (umber); both
+1.000 of their own sheets, clips unchanged.
+
+Checks for this push: look check on all nine Bronze troops and both skins, failures none (hdSheetPxVsRef: Hoplite
+0.936, Marble Hoplite 0.936, Javelineer 1.018, Phalangite 0.982, Shield Bearer 0.985, Thracian Raider 0.951, Rhodian
+Slingers 0.939, Discus Thrower 1.014, War Elephant 0.980, War Chariot 1.005, Sun Chariot 1.014), skin parity ok,
+`anchors_only.py --check-only` 11 of 11 (Bronze plus the two Stone re-renders), `gen_unit_manifest.mjs`,
+`unitSheetPixels.gen.ts` regenerated, `check_timing.mjs` ("timing unchanged against HEAD (168 units) ... 218 clips
+follow the v2 timing tables"), `npx vitest run tests/integrity src/visuals` (76 files, 4,146 tests pass),
+`npm run typecheck`. Signature sheets restored from HEAD; no signature clip changed; every attack keeps its
+`durationMs` and `impactAt`.
+
+Evidence: `bronze_death_board.jpg`, `bronze_battle_phone.jpg` (scenario `ml_b1_bronze_phone`, HEAD above the batch 1
+tree, game scale; the desktop run `ml_b1_bronze_desktop` was looked at, not committed), `bronze_card_stage.jpg`
+(card stage 1280x720: Hoplite, War Elephant, War Chariot).
+
+Found while converting the next ages (fixed in their pushes): Fusilier, Voltigeurs and Blunderbuss had the same idle
+code line for line, and so did Cuirassier and Dragoon (idle and hit). Each now gets its own idle that matches its
+description; the two horsemen die differently (unhorsed versus a foundered horse).
 
 ## Batch 1: Stone (push 1 of 8)
 
@@ -152,9 +209,9 @@ probed per frame so nothing sinks more than about 4 lu into the ground (heavy be
 
 ## Not done
 
-- No worked example yet for C9, C11 and C12 (no Stone support or flyer in batch 0); their tables and meta were
-  exercised by a smoke run of the library, not rendered.
-- Batch 1: Bronze, Medieval, Gunpowder, Industrial, Modern, Future and Cosmic follow, one age per push. The Friar and
+- No worked example yet for C11 (flyer fall): no flyer among the Commons so far. C9 (Rhodian Slingers, Discus
+  Thrower, Bolas Thrower) and C12 (War Chariot) are rendered now.
+- Batch 1: Medieval, Gunpowder, Industrial, Modern, Future and Cosmic follow, one age per push. The Friar and
   the Squire Pair (Medieval) go last in that push, after FACES' round 2 lands on `main-ipy06f`, or are skipped and named.
 
 ## Round 2 nit (2026-12-25)

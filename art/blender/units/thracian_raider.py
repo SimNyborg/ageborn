@@ -9,7 +9,8 @@ cloak (zeira) that streams behind him, fawn-skin boots with cream cuffs. He swin
 a long wrapped handle and a long, forward-curved polished blade, held in both hands.
 
 Animation (cartoon kit v2):
-  idle    bounces on the balls of his feet, rolls the shoulders, the blade resting on one
+  idle    moves.idle_v3 (item 57 C4): a bounce on his toes, then a shoulder roll that lifts the blade
+  ready   (C6) low and coiled, the rhomphaia held out at chest height
   walk    walk v3 sprint at ground speed (ANIM_SPEC G1, card 90 x 1.25 = 112.5 lu/s, 568 ms, stance
           0.32, hips low): a deep forward lean, the cloak streaming, the blade trailing low behind
   attack_b  RISING DIAGONAL SLASH: drops into a deep crouch with the blade trailing low behind him
@@ -19,8 +20,10 @@ Animation (cartoon kit v2):
   attack  OVER-THE-SHOULDER HOOK: crouch, the blade swings up over the shoulder until it points
           back over his head (held extreme, the curved blade clear above him), then a big
           hooking down-cut in front (arc smear, yell) that ends low, blade past the target
-  hit     light: head snaps back, the cap tail flicks
-  die     D1 fling and spin, the fox cap flies off, the rhomphaia cartwheels away
+  hit     moves.hit_v2 light (C3)
+  die     D1 v2 "kneel" (C1): drops onto his knees, the rhomphaia slipping from his hands (C7), sways back, then
+          folds forward until his head meets the ground
+  attack  on the club beat (C5, the overhead hook)
 """
 import math
 
@@ -30,6 +33,7 @@ from ageborn_art import kit_bronze as K
 from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import heads as H
 from ageborn_art import look
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_bronze as B
 from ageborn_art.anim import merge
@@ -178,14 +182,15 @@ STANCE = merge(wield(-55, 10, 62, lean=-4), {"torso": {"r": -4}})
 
 
 def _idle(f):
-    # bounce on the toes; a shoulder roll on 2-3 lifts the blade
-    b = [0.0, 0.8, 0.2, 1.0, 0.0, -0.4][f]
+    # item 57 C4 (moves.idle_v3): restless; a bounce on his toes on the first breath (key 1), then a shoulder roll
+    # that lifts the blade (key 4) and drops it back (key 5)
+    b = [0.0, 0.7, 0.1, 0.3, 1.0, -0.4][f]
 
     def extra(ctx):
         return merge(wield(-55 + 6 * b, 10 + 10 * b, 62 + 8 * b, lean=-4), {
             "hips": {"z": 1.2 * b}, "head": {"r": -2 * b}, "pupils": {"x": 0.3 * b},
         })
-    return M.idle_v2(f, STANCE, frames=6, extra=extra, face_blink=F.expr("blink"), blink=4)
+    return M.idle_v3(f, STANCE, bob=1.8, extra=extra, face_blink=F.expr("blink"), blink=2)
 
 
 # -- walk v3: G1 sprint at ground speed (card 90 x 1.25 = 112.5 lu/s), 8 x 71 ms ---------------------
@@ -260,8 +265,9 @@ def _attack_clip():
              "a0": -100.0, "arc": 150.0},
             {"kind": "dust", "ground": (14.0, 0.0), "size_lu": 5.5, "puffs": 3, "seed": 8, "spread": 0.8}],
     }
-    return M.clip("attack", [_attack_pose(f) for f in range(11)], M.SMALL_MELEE_MS,
-                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov)
+    # item 57 C5: the overhead hook on the club beat: a long wind-up, a fast drop, a heavy follow-through
+    return M.clip("attack", [_attack_pose(f) for f in range(11)], M.attack_ms("club"),
+                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov, extra=M.attack_timing("club", holdStep=3))
 
 
 # -- attack B: rising diagonal slash from a deep crouch -------------------------------------------
@@ -370,55 +376,59 @@ def _attack_c():
 
 
 def _hit(k):
+    # item 57 C3 light: rocked back and down, the blade jolts up, the cap tail flicks; no stretch
     def recoil(a):
-        return merge(wield(-55 + 20 * a, 10 + 20 * a, 62 + 16 * a, lean=-4 + 12 * a), {
-            "head": {"r": 16 * a}, "torso": {"r": 12 * a},
-            "thigh_r": {"r": 22 * max(a, 0)}, "shin_r": {"r": -26 * max(a, 0)},
-            "brow": {"z": 1.4 * max(a, 0)}, "foxtail": {"r": 12 * a}})
-    return M.hit_light(k, STANCE, recoil, face_hurt=F.expr("squeeze", "grit"))
+        return merge(wield(-55 + 20 * a, 10 + 20 * a, 62 + 16 * a, lean=-4 + 12 * a), {"foxtail": {"r": 12 * a}})
+    base = {k2: v for k2, v in STANCE.items() if k2 not in ("arm_r", "fore_r", "hand_r", "arm_l", "fore_l", "hand_l")}
+    return K2.hit_v2(k, base, extra=recoil)
 
 
-LOOSE = [None, (6, 0, 64, 40), (10, 0, 88, 160), (14, 0, 96, 290), (18, 0, 84, 400),
-         (22, 0, 56, 500), (25, 0, 28, 560), (27, 0, 26, 540), (28, 0, 26, 540), (28, 0, 26, 540)]
-CAP_LOOSE = [None, None, (-4, 0, 70, 30), (-8, 0, 82, 90), (-14, 0, 74, 160), (-20, 0, 50, 220),
-             (-26, 0, 14, 250), (-28, 0, 4, 260), (-28, 0, 4, 260), (-28, 0, 4, 260)]
+# die D1 v2 "kneel" (C1, C10): his knees buckle and he drops onto them, the rhomphaia slipping from his hands and
+# falling flat beside him (C7); he sways back a beat, then folds forward until his head meets the ground
+DIE_NAME = "d1.kneel"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ = 28.0
+LOOSE = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=1, start=(14.0, 34.0), v0=(40.0, 50.0), floor_z=3.0, r0=40.0,
+                    spin_dps=200.0, g=1600.0, lie_at=90.0, lie_every=180.0)
 
 
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    pose = merge(STANCE, M.die_d1(k, center_z=28.0, lie_z=11.0, height=HEIGHT_LU), {
-        "torso": {"r": 10 * flail}, "head": {"r": 14 * flail - 6},
-        "arm_r": {"r": 70 * flail + 30}, "fore_r": {"r": 30 * flail},
-        "arm_l": {"r": 110 * flail + 30}, "fore_l": {"r": 40 * flail},
-        "thigh_r": {"r": 40 * flail + 20}, "shin_r": {"r": -30 * flail},
-        "thigh_l": {"r": -20 * flail + 10}, "shin_l": {"r": -20 * flail},
-    })
-    if LOOSE[k] is not None:
-        x, y, z, r = LOOSE[k]
-        pose["rhom"] = dict(pose.get("rhom", {}), hide=True)
-        pose["rhom_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    if CAP_LOOSE[k] is not None:
-        x, y, z, r = CAP_LOOSE[k]
-        pose["cap"] = dict(pose.get("cap", {}), hide=True)
-        pose["cap_loose"] = {"show": True, "x": x, "z": z - 56.0, "r": r}
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "yell"))
-    elif k < 4:
-        pose = merge(pose, F.expr("o"), {"brow": {"z": 2.0}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        if LOOSE[kk] is None:
+            return {}
+        x, z, r = LOOSE[kk]
+        return {"rhom": {"hide": True}, "rhom_loose": {"show": True, "x": x, "z": z, "r": r},
+                "foxtail": {"r": 14 * ctx["flail"]}}
+    return K2.die_d1v2(k, "kneel", STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=10.0, kneel_lu=6.0)
+
+
+def _die_clip():
+    land = M.d1v2_land_x("kneel", DIE_CZ, HEIGHT_LU) + 12.0
+    ov = {5: [M.ground_dust(land, size_lu=8.0, seed=75, puffs=4, spread=1.2)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+
+
+# ready (C6): low and coiled, the rhomphaia held out in front at chest height with both hands, bobbing
+def _ready(f):
+    def extra(ctx):
+        return wield(-40 + 4 * ctx["lift"], -10 + 6 * ctx["lift"], 30 + 6 * ctx["lift"], lean=-8)
+    guard = merge({k2: v for k2, v in STANCE.items() if k2 not in ("arm_r", "fore_r", "hand_r", "arm_l", "fore_l",
+                                                                    "hand_l", "rhom")},
+                  {"torso": {"r": -10}, "head": {"r": 7}, "thigh_r": {"r": 18}, "shin_r": {"r": -18},
+                   "thigh_l": {"r": -12}, "shin_l": {"r": -10}, "hips": {"z": -2.4}},
+                  F.expr("grit"), {"brow": {"z": -1.0}})
+    return M.ready_v1(f, guard, bob=2.0, rock=1.4, extra=extra)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

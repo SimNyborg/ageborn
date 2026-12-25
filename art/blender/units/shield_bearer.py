@@ -10,7 +10,8 @@ sandstone lambda covers him from shin to chin, so he reads as a moving wall; a f
 kopis rides in the far hand.
 
 Animation (cartoon kit v2):
-  idle    peeks over the rim (the head bobs up and down behind it), taps the kopis on the rim
+  idle    moves.idle_v3 (item 57 C4): peeks over the rim on the first breath, taps the kopis on it on the second
+  ready   (C6) crouched behind the thureos, the kopis cocked over the rim
   walk    walk v3 bounce jog at ground speed (ANIM_SPEC G1, card 65 x 1.25 = 81.25 lu/s): the kopis
           resting back on the far shoulder, the shield high on the near forearm swinging a frame
           late, planted feet
@@ -21,8 +22,10 @@ Animation (cartoon kit v2):
   attack  BRACE AND HACK: he plants behind the shield (shove, dust), rises with the kopis
           cocked high behind his head (the held extreme, blade clear above the rim), then
           hacks down over the rim (arc smear); impact on the chop, blade past the rim
-  hit     armoured: ducks behind the shield, the pilos clanks down
-  die     D2 topple backwards, the shield falls flat on top of him, the pilos pops off
+  hit     moves.hit_v2 medium (C3): ducks behind the shield, the pilos clanks down
+  die     D1 v2 "crumple" (C1): onto his knees, then forward onto his front; the thureos slips off his arm and
+          falls flat ahead of him (C7)
+  attack  on the club beat (C5, moves.attack_ms("club"): the overhead hack)
   shield_lock  (items 51/52, extras sheet) THE WALL PLANTED: a dip, the slam with a squash and dust, then a held
           crouch behind the thureos, eyes over the rim, the kopis cocked high (Cover and the Shield Wall)
 """
@@ -34,6 +37,7 @@ from ageborn_art import kit_bronze as K
 from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import heads as H
 from ageborn_art import look
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_bronze as B
 from ageborn_art.anim import merge
@@ -197,16 +201,17 @@ NO_SHIELD = {k: v for k, v in STANCE.items() if k not in ("arm_r", "fore_r", "ha
 
 
 def _idle(f):
-    # peeks: the head bobs up over the rim on 1-2, ducks on 4; the kopis taps the rim on 3
-    peek = [0.0, 0.7, 1.0, 0.2, -0.6, -0.2][f]
-    tap = [0.0, 0.3, 0.8, -0.6, 0.0, 0.0][f]
+    # item 57 C4 (moves.idle_v3): on the first breath he peeks up over the rim (keys 1-2); on the second he ducks
+    # (key 3), the kopis lifts (key 4) and taps the rim on the beat (key 5)
+    peek = [0.0, 0.7, 1.0, -0.6, -0.2, 0.0][f]
+    tap = [0.0, 0.0, 0.0, 0.3, 0.8, -0.6][f]
 
     def extra(ctx):
         return merge(blade(-40 + 10 * tap, 30 + 12 * tap, 64 + 10 * tap), {
             "head": {"z": 1.0 * peek, "r": -3 * peek}, "pupils": {"x": 0.4 * peek},
-            "arm_r": {"r": -2 * ctx["lag"]}, "helm": {"z": 0.3 * peek},
+            "arm_r": {"r": -2 * ctx["c"]}, "helm": {"z": 0.3 * peek},
         })
-    return M.idle_v2(f, NO_BLADE, frames=6, extra=extra, face_blink=F.expr("blink"), blink=4)
+    return M.idle_v3(f, NO_BLADE, extra=extra, face_blink=F.expr("blink"), blink=3)
 
 
 # -- walk v3: G1 bounce jog at ground speed (card 65 x 1.25 = 81.25 lu/s), 8 x 77 ms ----------
@@ -290,8 +295,9 @@ def _attack_clip():
              "a0": -80.0, "arc": 140.0},
             {"kind": "dust", "ground": (-6.0, 0.0), "size_lu": 4.5, "puffs": 3, "seed": 7, "spread": 0.8}],
     }
-    return M.clip("attack", [_attack_pose(f) for f in range(11)], M.SMALL_MELEE_MS,
-                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov)
+    # item 57 C5: the hack's own beat (moves.attack_ms("club")): a long wind-up, a fast drop, a heavy follow-through
+    return M.clip("attack", [_attack_pose(f) for f in range(11)], M.attack_ms("club"),
+                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov, extra=M.attack_timing("club", holdStep=3))
 
 
 # -- attack B: flat cleave from behind the shield (ANIM_SPEC 2.2 "guard-and-cut") -------------------
@@ -406,45 +412,52 @@ def _attack_c():
 
 
 def _hit(k):
+    # item 57 C3 medium (armoured): he ducks behind the shield, the hips sink, the pilos clanks down
     def recoil(a):
         return merge(shield(-60 + 16 * max(a, 0), -14 + 20 * max(a, 0), 92),
-                     {"arm_l": {"r": 12 * a}, "kopis": {"r": 10 * a},
+                     {"arm_l": {"r": 12 * a}, "kopis": {"r": 10 * a}, "head": {"r": 10 * a}, "torso": {"r": 6 * a},
                       "brow": {"z": 1.2 * max(a, 0)}})
-    return B.hit_armoured(k, NO_SHIELD, recoil, face_hurt=F.expr("squeeze", "grit"))
+    pose = M.hit_v2(k, "medium", NO_SHIELD, recoil, face_hurt=F.expr("squeeze", "grit"))
+    return merge(pose, {"helm": {"z": [-1.0, -2.4, -0.8, 0.3, 0.0][k], "r": [3, -4, 2, -1, 0][k]}})
 
 
-LOOSE = [None, None, None, (-8, 16, 60), (-4, 30, 190), (2, 20, 300), (8, -6, 380), (13, -38, 440),
-         (16, -41, 470), (17, -41, 480)]
-# the shield tips over and lands flat across his legs: (x, z, r) of the loose shield
-SH_LOOSE = [None, None, None, (6, 24, -20), (2, 14, -60), (-2, 6, -86), (-4, 3, -90), (-4, 3, -90),
-            (-4, 3, -90), (-4, 3, -90)]
+# die D1 v2 "crumple" (C1, C10): the knees go, he drops onto them behind the shield, then folds forward onto his
+# front; the thureos slips off his arm as he tips, falls one arc ahead of him (C7) and lands flat
+DIE_NAME = "d1.crumple"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_DIST = round(M.vary(SLUG, "d1.dist", 0.9, 1.1), 3)
+DIE_CZ, DIE_LIE = 28.0, 18.0
+SH_LOOSE = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=3, start=(14.0, 22.0), v0=(70.0, 40.0), floor_z=11.0, r0=-10.0,
+                       spin_dps=-300.0, g=1600.0, lie_at=-90.0, lie_every=180.0)
 
 
 def _die(k):
-    flail = [0.4, 0.3, 0.9, 1.0, 0.3, 0.6, 0.1, 0.0, 0.0, 0.0][k]
-    stiff = min(1.0, k / 3.0)
-    pose = merge(STANCE, B.die_d2(k, center_z=28.0, lie_z=10.0, height=HEIGHT_LU), {
-        "torso": {"r": -4 * stiff}, "head": {"r": 10 * flail - 4},
-        "arm_r": {"r": 60 * flail + 30 * stiff}, "fore_r": {"r": 20 * flail},
-        "arm_l": {"r": 90 * flail + 40 * stiff}, "fore_l": {"r": 30 * flail},
-        "thigh_r": {"r": 6 * flail}, "shin_r": {"r": -4 * flail},
-        "thigh_l": {"r": -6 * flail}, "shin_l": {"r": -4 * flail},
-    })
-    if LOOSE[k] is not None:
-        x, z, r = LOOSE[k]
-        pose["helm"] = dict(pose.get("helm", {}), hide=True)
-        pose["helm_loose"] = {"show": True, "x": x, "z": z, "r": -r}
-    if SH_LOOSE[k] is not None:
-        x, z, r = SH_LOOSE[k]
-        pose["shield"] = dict(pose.get("shield", {}), hide=True)
-        pose["sh_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "yell"))
-    elif k < 4:
-        pose = merge(pose, F.expr("o"), {"brow": {"z": 2.0}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        if SH_LOOSE[kk] is None:
+            return {}
+        x, z, r = SH_LOOSE[kk]
+        return {"shield": {"hide": True}, "sh_loose": {"show": True, "x": x, "z": z, "r": r},
+                "arm_l": {"r": 30.0 * M.D1_V2["crumple"]["poses"][kk].get("lie", 0.0)}}
+    return K2.die_d1v2(k, "crumple", STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE, dist=DIE_DIST)
+
+
+def _die_clip():
+    land = M.d1v2_land_x("crumple", DIE_CZ, HEIGHT_LU, DIE_DIST)
+    ov = {5: [M.ground_dust(land, size_lu=10.0, seed=74, puffs=5, spread=1.6)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+
+
+# ready (C6): crouched behind the thureos with his shoulder in it, the kopis cocked over the rim, bobbing
+def _ready(f):
+    def extra(ctx):
+        return merge(shield(-60 + 2 * ctx["rock"], -24, 94), blade(60 - 4 * ctx["lift"], 100 - 4 * ctx["lift"],
+                                                                  130 - 4 * ctx["lift"]))
+    guard = merge({k2: v for k2, v in STANCE.items() if k2 not in ("arm_r", "fore_r", "hand_r", "arm_l", "fore_l",
+                                                                    "hand_l")},
+                  {"torso": {"r": -10}, "head": {"r": 7}, "thigh_r": {"r": 14}, "shin_r": {"r": -14},
+                   "thigh_l": {"r": -10}, "shin_l": {"r": -8}, "hips": {"z": -2.0}, "pupils": {"x": 0.5}},
+                  F.expr("grit"), {"brow": {"z": -1.0}})
+    return M.ready_v1(f, guard, extra=extra)
 
 
 # -- items 51/52 pose: shield_lock (Cover's tell and the Shield Wall's; the extras sheet, pipeline.POSE_CLIPS) ------
@@ -492,14 +505,14 @@ def _shield_lock():
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "medium", SLUG),
+        _die_clip(),
         _shield_lock(),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

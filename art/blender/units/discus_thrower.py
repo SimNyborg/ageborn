@@ -9,7 +9,7 @@ Look: a broad-shouldered athlete with short curls, a team headband with long tie
 with a sandstone rim and a lambda in the middle, held flat-on to the camera so it reads at 1x.
 
 Animation (cartoon kit v2):
-  idle    rolls the discus in his fingers, a little shoulder shrug, blink
+  idle    moves.idle_v3 (item 57 C4): weighs the discus, then rolls it in his fingers with a shoulder turn
   walk    walk v3 bounce jog at ground speed (ANIM_SPEC G1, 81.25 lu/s): the discus tucked against
           the hip, the free arm pumping, planted feet
   attack_b  STANDING SIDE-ARM FLING: no spin; he stands tall, turns his shoulders away with the disc
@@ -20,8 +20,8 @@ Animation (cartoon kit v2):
           (the disc leaves on the impact frame); the back leg kicks up in the follow-through,
           then a new disc is handed up from his belt pouch
           A and B hold the coil with a small rock while the sim wind-up lasts (holdLoop)
-  hit     light: head snaps back, ties flick
-  die     D1 fling and spin, the discus rolls away on its edge
+  hit     moves.hit_v2 light (C3): ties flick
+  die     D3 v2 "wobble" (C9): wobbles away and back, sits down hard; the discus rolls away on its edge (C7)
 """
 import math
 
@@ -32,6 +32,7 @@ from ageborn_art import kit_bronze as K
 from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import heads as H
 from ageborn_art import look
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_bronze as B
 from ageborn_art.anim import merge
@@ -175,12 +176,14 @@ TUCK = merge(throw(-80, -40, -20), other(-60, -20))
 
 
 def _idle(f):
-    roll = [0.0, 0.5, 1.0, 0.5, 0.0, -0.4][f]
+    # item 57 C4 (moves.idle_v3): he weighs the discus on the first breath (key 2) and rolls it over in his fingers
+    # with a little shoulder turn on the second (keys 4-5)
+    roll = [0.0, 0.2, 0.5, 0.0, 1.0, -0.3][f]
 
     def extra(ctx):
         return merge(throw(-30 + 4 * roll, 30 + 6 * roll, 10 + 30 * roll), {
-            "arm_l": {"r": 3 * ctx["lag"]}, "torso": {"rz": 3 * roll}})
-    return M.idle_v2(f, STANCE, frames=6, extra=extra, face_blink=F.expr("blink"), blink=4)
+            "arm_l": {"r": 3 * ctx["c"]}, "torso": {"rz": 3 * roll}})
+    return M.idle_v3(f, STANCE, extra=extra, face_blink=F.expr("blink"), blink=3)
 
 
 # -- walk v3: G1 bounce jog at ground speed (card 65 x 1.25 = 81.25 lu/s), 8 x 77 ms ----------
@@ -338,39 +341,60 @@ def _attack_b():
 
 
 def _hit(k):
+    # item 57 C3 light: rocked back and down, the throwing arm jolts, the ties flick
     def recoil(a):
-        return {"head": {"r": 16 * a}, "torso": {"r": 12 * a},
-                "thigh_r": {"r": 22 * max(a, 0)}, "shin_r": {"r": -26 * max(a, 0)},
-                "arm_r": {"r": 18 * a}, "arm_l": {"r": 36 * a}, "fore_l": {"r": 20 * a},
-                "brow": {"z": 1.4 * max(a, 0)}, "ties": {"r": 10 * a}}
-    return M.hit_light(k, STANCE, recoil, face_hurt=F.expr("squeeze", "grit"))
+        return {"arm_r": {"r": 18 * a}, "arm_l": {"r": 36 * a}, "fore_l": {"r": 20 * a}, "ties": {"r": 10 * a}}
+    return K2.hit_v2(k, STANCE, extra=recoil)
 
 
-# the disc drops and rolls away on its edge (x, z, r)
-LOOSE = [None, (4, 10, 30), (8, 16, 90), (12, 12, 160), (16, 4, 240), (20, 0, 320), (24, 0, 400),
-         (27, 0, 460), (28, 0, 470), (28, 0, 470)]
+# die D3 v2 "wobble" (C9): dizzy, he wobbles away and back and sits down hard; the discus slips from his fingers on
+# the first wobble, lands on its edge and rolls away ahead of him (C7: the roll is a ground prop, its spin matches the
+# distance it covers)
+DIE_NAME = "d3.wobble"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ = 26.0
+# the path of the disc's centre (it sits 6 lu above the loose joint): it lands on its rim and rolls on
+DISC_VX = 40.0                                     # its speed ahead (lu/s): a short roll keeps the sheet in budget
+_DISC = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=1, start=(10.0, 26.0), v0=(DISC_VX, 30.0), floor_z=7.3,
+                    r0=0.0, spin_dps=0.0, g=1700.0, bounce=0.15, lie_at=0.0, lie_every=360.0)
+DISC_R, DISC_OFF = 7.3, 6.0                        # rim radius, centre height above the loose joint (lu)
+DISC_ROLL = 0.9                                    # after the hop it keeps 0.9 of its speed and slows to a stop
+
+
+def _disc_at(k):
+    """The loose joint's (x, z, r) for pose k: after landing it rolls on, slowing over 0.4 s; the disc turns about
+    its own centre by the distance it has covered (a roll of 2*pi*r per turn), so the joint is placed back from the
+    centre by the turned offset."""
+    if _DISC[k] is None:
+        return None
+    cx, cz, _ = _DISC[k]
+    times = M.step_times(DIE_NAME, DIE_TEMPO)
+    t0 = times[1][0]
+    t = (times[k][0] + times[k][1] * 0.5 - t0) / 1000.0 if k > 1 else 0.0
+    tl = (30.0 + math.sqrt(30.0 * 30.0 + 2 * 1700.0 * (26.0 - 7.3))) / 1700.0
+    if t > tl:
+        u = min(1.0, (t - tl) / 0.4)
+        cx = _DISC[1][0] + DISC_VX * tl + DISC_VX * DISC_ROLL * 0.4 * (u - 0.5 * u * u)
+    a = 20.0 + math.degrees((cx - _DISC[1][0]) / DISC_R)
+    ra = math.radians(a)
+    return cx - DISC_OFF * math.sin(ra), cz - DISC_OFF * math.cos(ra), a
 
 
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    pose = merge(STANCE, M.die_d1(k, center_z=28.0, lie_z=11.0, height=HEIGHT_LU), {
-        "torso": {"r": 10 * flail}, "head": {"r": 14 * flail - 6},
-        "arm_r": {"r": 70 * flail + 30}, "fore_r": {"r": 30 * flail},
-        "arm_l": {"r": 110 * flail + 30}, "fore_l": {"r": 40 * flail},
-        "thigh_r": {"r": 40 * flail + 20}, "shin_r": {"r": -30 * flail},
-        "thigh_l": {"r": -20 * flail + 10}, "shin_l": {"r": -20 * flail},
-    })
-    if LOOSE[k] is not None:
-        x, z, r = LOOSE[k]
-        pose["disc"] = dict(pose.get("disc", {}), hide=True)
-        pose["disc_loose"] = {"show": True, "x": x, "z": z, "r": -r}
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "yell"))
-    elif k < 4:
-        pose = merge(pose, F.expr("o"), {"brow": {"z": 2.0}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        d = _disc_at(kk)
+        if d is None:
+            return {"ties": {"r": 12 * math.sin(kk * 1.5)}}
+        x, z, r = d
+        return {"disc": {"hide": True}, "disc_loose": {"show": True, "x": x, "z": z, "r": -r},
+                "ties": {"r": 12 * math.sin(kk * 1.5)}}
+    return K2.die_d3v2(k, "wobble", STANCE, HEIGHT_LU, center_z=DIE_CZ, extra=extra)
+
+
+def _die_clip():
+    x = M.D3_V2["wobble"]["poses"][5]["x"] * max(0.7, min(1.4, HEIGHT_LU / 68.0))
+    ov = {5: [M.ground_dust(x, size_lu=9.0, seed=77, puffs=5, spread=1.4)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=x, overlays=ov)
 
 
 def clips():
@@ -385,12 +409,11 @@ def clips():
     for v in aimed_b:
         AIMED.check_timing(attack_b, v)
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         attack,
         attack_b,
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ] + aimed_a + aimed_b
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

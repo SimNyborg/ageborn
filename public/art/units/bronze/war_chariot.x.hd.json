@@ -649,7 +649,7 @@
    "visualId": "unit.war_chariot",
    "name": "War Chariot",
    "heightLu": 110,
-   "widthLu": 144.7,
+   "widthLu": 143.9,
    "pxPerLu": 2.46,
    "feetPx": [
     474,
@@ -921,9 +921,7 @@
     "mode": "tint-underlay",
     "frameSuffix": "_team",
     "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
-   },
-   "poseSheet": "",
-   "drop": null
+   }
   }
  }
 }

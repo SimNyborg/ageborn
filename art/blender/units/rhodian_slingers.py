@@ -11,7 +11,7 @@ sandals. The sling hangs from the near fist: two thin cords and a leather pouch 
 lead glans in it.
 
 Animation (cartoon kit v2):
-  idle    swings the empty-handed sling gently like a pendulum, weight shift, blink
+  idle    moves.idle_v3 (item 57 C4): the empty sling swings out and back once on the second breath
   walk    walk v3 bounce jog at ground speed (ANIM_SPEC G1, 81.25 lu/s): the sling coiled up in the
           near fist at the chest, the pouch dangling, the far arm pumping, the satchel bouncing
   attack_b  OVERHAND WHIP: no loop; the arm cocks high behind the head with the pouch hanging down
@@ -21,8 +21,8 @@ Animation (cartoon kit v2):
           hip (ring smear) and releases forward-up (the shot leaves the pouch on the impact
           frame); the cord flicks up empty, then he loads a new glans from the satchel
           A and B hold their cocked pose with a small jiggle while the sim wind-up lasts (holdLoop)
-  hit     light: the hat lifts off his head and drops back
-  die     D1 fling and spin, the petasos sails away
+  hit     moves.hit_v2 light (C3): the hat lifts off his head and drops back
+  die     D3 v2 "slump" (C9): sinks onto his seat, sways, keels over onto his back; the petasos rolls off (C7)
 """
 import math
 
@@ -33,6 +33,7 @@ from ageborn_art import kit_bronze as K
 from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import heads as H
 from ageborn_art import look
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_bronze as B
 from ageborn_art.anim import merge
@@ -157,12 +158,14 @@ STANCE = merge(swing(-78, -70, -96), other(-60, -30), {"torso": {"r": -2}})
 
 
 def _idle(f):
-    sw = [0.0, 0.7, 1.0, 0.4, -0.5, -0.6][f]
+    # item 57 C4 (moves.idle_v3): the empty sling hangs still through the first breath, then swings out and back
+    # once like a pendulum on the second (keys 3-5)
+    sw = [0.0, 0.2, 0.3, 1.0, -0.7, 0.2][f]
 
     def extra(ctx):
         return merge(swing(-78 + 4 * sw, -70 + 6 * sw, -96 + 22 * sw), {
-            "arm_l": {"r": 3 * ctx["lag"]}, "head": {"r": 1.5 * sw}})
-    return M.idle_v2(f, STANCE, frames=6, extra=extra, face_blink=F.expr("blink"), blink=4)
+            "arm_l": {"r": 3 * ctx["c"]}, "head": {"r": 1.5 * sw}})
+    return M.idle_v3(f, STANCE, extra=extra, face_blink=F.expr("blink"), blink=1)
 
 
 # -- walk v3: G1 bounce jog at ground speed (card 65 x 1.25 = 81.25 lu/s), 8 x 77 ms ----------
@@ -323,40 +326,36 @@ def _attack_b():
 
 
 def _hit(k):
+    # item 57 C3 light: rocked back and down, the sling cord whips, the hat lifts off his head and drops back
     def recoil(a):
-        return {"head": {"r": 16 * a}, "torso": {"r": 12 * a},
-                "thigh_r": {"r": 22 * max(a, 0)}, "shin_r": {"r": -26 * max(a, 0)},
-                "arm_r": {"r": 20 * a}, "sling": {"r": 25 * a},
-                "arm_l": {"r": 36 * a}, "fore_l": {"r": 20 * a},
-                "hat": {"z": 2.4 * max(a, 0), "r": -6 * a},
-                "brow": {"z": 1.4 * max(a, 0)}}
-    return M.hit_light(k, STANCE, recoil, face_hurt=F.expr("squeeze", "grit"))
+        return {"arm_r": {"r": 20 * a}, "sling": {"r": 25 * a}, "arm_l": {"r": 36 * a}, "fore_l": {"r": 20 * a},
+                "hat": {"z": 2.4 * max(a, 0), "r": -6 * a}}
+    return K2.hit_v2(k, STANCE, extra=recoil)
 
 
-HAT_LOOSE = [None, (-2, 6, 30), (-6, 18, 70), (-12, 26, 110), (-20, 22, 150), (-28, 10, 170),
-             (-34, -36, 180), (-36, -50, 180), (-36, -50, 180), (-36, -50, 180)]
+# die D3 v2 "slump" (C9): his knees go and he sinks onto his seat, sways back, then keels over onto his back; the
+# petasos tips off as he sinks and falls behind him (C7); the sling cord trails
+DIE_NAME = "d3.slump"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ = 26.0
+HAT_LOOSE = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=2, start=(-2.0, -9.0), v0=(-75.0, 70.0), floor_z=-48.0, r0=0.0,
+                        spin_dps=-200.0, g=1500.0, lie_at=0.0, lie_every=360.0)
 
 
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    pose = merge(STANCE, M.die_d1(k, center_z=28.0, lie_z=11.0, height=HEIGHT_LU), {
-        "torso": {"r": 10 * flail}, "head": {"r": 14 * flail - 6},
-        "arm_r": {"r": 70 * flail + 30}, "fore_r": {"r": 30 * flail}, "sling": {"r": 60 * flail},
-        "arm_l": {"r": 110 * flail + 30}, "fore_l": {"r": 40 * flail},
-        "thigh_r": {"r": 40 * flail + 20}, "shin_r": {"r": -30 * flail},
-        "thigh_l": {"r": -20 * flail + 10}, "shin_l": {"r": -20 * flail},
-    })
-    if HAT_LOOSE[k] is not None:
-        x, z, r = HAT_LOOSE[k]
-        pose["hat"] = dict(pose.get("hat", {}), hide=True)
-        pose["hat_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "yell"))
-    elif k < 4:
-        pose = merge(pose, F.expr("o"), {"brow": {"z": 2.0}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        pose = {"sling": {"r": 40 * ctx["sit"] + 14 * math.sin(kk * 1.6)}}
+        if HAT_LOOSE[kk] is not None:
+            x, z, r = HAT_LOOSE[kk]
+            pose.update({"hat": {"hide": True}, "hat_loose": {"show": True, "x": x, "z": z, "r": r}})
+        return pose
+    return K2.die_d3v2(k, "slump", STANCE, HEIGHT_LU, center_z=DIE_CZ, seat_z=13.0, extra=extra)
+
+
+def _die_clip():
+    x = M.D3_V2["slump"]["poses"][4]["x"] * max(0.7, min(1.4, HEIGHT_LU / 68.0))
+    ov = {4: [M.ground_dust(x, size_lu=8.0, seed=76, puffs=4, spread=1.3)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=x, overlays=ov)
 
 
 def clips():
@@ -371,12 +370,11 @@ def clips():
     for v in aimed_b:
         AIMED.check_timing(attack_b, v)
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         attack,
         attack_b,
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ] + aimed_a + aimed_b
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

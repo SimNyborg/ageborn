@@ -9,7 +9,8 @@ height, A11: polearm = reach), held low and level in both hands with a polished 
 a bronze joint sleeve, a team pennon and a bronze butt spike. He stands braced, feet wide.
 
 Animation (cartoon kit v2; a viewer expects a pike to be thrust straight and hard):
-  idle    resets his grip (the front hand slides and re-grips), weight shift, blink
+  idle    moves.idle_v3 (item 57 C4): two uneven breaths; on the second he resets his grip on the sarissa
+  ready   (C6) braced wide, the sarissa level at chest height, the point dipping at the foe
   walk    walk v3 bounce jog at ground speed (ANIM_SPEC G1): the sarissa carried at the port,
           sloped up and forward in both hands, bobbing a frame late; planted feet
   attack_b  OVERHEAD DRIVE: both hands raise the sarissa over his head (an overhand grip), then
@@ -19,9 +20,10 @@ Animation (cartoon kit v2; a viewer expects a pike to be thrust straight and har
   attack  FEINT AND DRIVE: a short feint jab, a pull back into a deep coil (the held extreme:
           sarissa drawn far back, weight on the back leg), then the full braced drive
           (two streak frames), impact with the arms locked out, the pennon whipping
-  hit     armoured: dips behind the pelte, the helmet clanks down over his eyes
-  die     D2 topple: he goes over backwards stiff as a plank, the sarissa drops and the
-          helmet pops off; X eyes and tongue
+  hit     moves.hit_v2 medium (C3): dips behind the pelte, the helmet clanks down over his eyes
+  die     D1 v2 "timber" (C1): stiffens and goes over forward like a felled post, the sarissa coming down level
+          ahead of him; X eyes and tongue
+  attack, attack_b, attack_c  on the thrust beat (C5, moves.attack_ms("thrust"))
   spear_set  (items 51/52, extras sheet) THE SARISSA LOWERED: lifts it to the port, lowers it in one stroke as he
           sets onto the near foot, then holds it level at chest height over the shield in front (the Phalanx)
 """
@@ -32,6 +34,7 @@ from ageborn_art import face as F
 from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import heads as H
 from ageborn_art import look
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_bronze as B
 from ageborn_art.anim import merge
@@ -227,14 +230,15 @@ NO_ARMS = {}
 
 
 def _idle(f):
-    # resets the grip: the front hand slides back on 2-3 and re-grips forward on 4
-    grip = [24.0, 22.0, 17.0, 16.0, 23.0, 24.0][f]
+    # item 57 C4 (moves.idle_v3): two uneven breaths; on the second he resets his grip, the front hand sliding back
+    # (key 3) and re-gripping forward with a little shove of the point (key 4)
+    grip = [24.0, 24.0, 23.0, 16.0, 24.0, 24.0][f]
 
     def extra(ctx):
-        w = STANCE[2] + 1.5 * ctx["lag"]
-        return _pennon(merge(sarissa(STANCE[0] + 2 * ctx["lag"], STANCE[1], w, grip=grip), BRACE,
+        w = STANCE[2] + 1.5 * ctx["c"] + (2.0 if f == 4 else 0.0)
+        return _pennon(merge(sarissa(STANCE[0] + 2 * ctx["c"], STANCE[1], w, grip=grip), BRACE,
                              {"torso": {"r": -3}}), w)
-    return M.idle_v2(f, NO_ARMS, frames=6, extra=extra, face_blink=F.expr("blink"), blink=4)
+    return M.idle_v3(f, NO_ARMS, extra=extra, face_blink=F.expr("blink"), blink=2)
 
 
 # -- walk v3: G1 bounce jog at ground speed (card 70 x 1.25 = 87.5 lu/s), 8 x 77 ms --------------
@@ -309,8 +313,8 @@ def _attack_clip():
             {"kind": "dust", "ground": (-12.0, 0.0), "size_lu": 5.5, "puffs": 3, "seed": 4, "spread": 0.9},
             {"kind": "dust", "ground": (20.0, 0.0), "size_lu": 4.5, "puffs": 3, "seed": 9, "spread": 0.7}],
     }
-    return M.clip("attack", [_attack_pose(f) for f in range(11)], M.SMALL_MELEE_MS,
-                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov)
+    return M.clip("attack", [_attack_pose(f) for f in range(11)], M.attack_ms("thrust"),
+                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov, extra=M.attack_timing("thrust", holdStep=3))
 
 
 def _variant(k, tab):
@@ -368,8 +372,10 @@ def _attack_b():
     }
     # the overshoot holds the impact pose (atlas budget: the sarissa makes every frame wide)
     reuse = {0: ("attack", 0), 1: ("attack", 1), 7: ("attack", 8), 8: ("attack", 9), 9: ("attack", 10)}
-    return M.clip("attack_b", [_b_pose(i if i < 7 else i + 1) for i in range(10)], M.SMALL_MELEE_MS,
-                  impact=M.SMALL_MELEE_IMPACT, sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 8, 9], overlays=ov, reuse=reuse)
+    # item 57 C5: the pike thrust's own beat (moves.attack_ms("thrust"))
+    return M.clip("attack_b", [_b_pose(i if i < 7 else i + 1) for i in range(10)], M.attack_ms("thrust"),
+                  impact=M.SMALL_MELEE_IMPACT, sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 8, 9], overlays=ov, reuse=reuse,
+                  extra=M.attack_timing("thrust", holdStep=3))
 
 
 # -- attack C: brace and shove from a deep crouch ------------------------------------------------
@@ -413,44 +419,56 @@ def _attack_c():
     }
     # the overshoot holds the impact pose (atlas budget: the sarissa makes every frame wide)
     reuse = {0: ("attack", 0), 1: ("attack", 1), 7: ("attack", 8), 8: ("attack", 9), 9: ("attack", 10)}
-    return M.clip("attack_c", [_c_pose(i if i < 7 else i + 1) for i in range(10)], M.SMALL_MELEE_MS,
-                  impact=M.SMALL_MELEE_IMPACT, sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 8, 9], overlays=ov, reuse=reuse)
+    # item 57 C5: the pike thrust's own beat (moves.attack_ms("thrust"))
+    return M.clip("attack_c", [_c_pose(i if i < 7 else i + 1) for i in range(10)], M.attack_ms("thrust"),
+                  impact=M.SMALL_MELEE_IMPACT, sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 8, 9], overlays=ov, reuse=reuse,
+                  extra=M.attack_timing("thrust", holdStep=3))
 
 
 def _hit(k):
+    # item 57 C3 medium (armoured): the sarissa jolts up, the hips sink, the helmet clanks down over his eyes
     def recoil(a):
         w = STANCE[2] + 14 * max(a, 0)
         return _pennon(merge(sarissa(STANCE[0] + 10 * a, STANCE[1] + 10 * a, w), BRACE,
-                             {"pelte": {"r": 8 * a}, "brow": {"z": 1.2 * max(a, 0)}}), w)
-    return B.hit_armoured(k, {}, recoil, face_hurt=F.expr("squeeze", "grit"))
+                             {"pelte": {"r": 8 * a}, "head": {"r": 10 * a}, "torso": {"r": 6 * a},
+                              "brow": {"z": 1.2 * max(a, 0)}}), w)
+    pose = M.hit_v2(k, "medium", {}, recoil, face_hurt=F.expr("squeeze", "grit"))
+    return merge(pose, {"helm": {"z": [-1.0, -2.4, -0.8, 0.3, 0.0][k], "r": [3, -4, 2, -1, 0][k]}})
 
 
-LOOSE = [None, None, None, (-8, 16, 60), (-4, 30, 190), (2, 20, 300), (8, -6, 380), (13, -38, 440),
-         (16, -41, 470), (17, -41, 480)]
+# die D1 v2 "timber" (C1, C10): the blow stiffens him, he teeters and goes over forward like a felled post, the
+# sarissa still in his hands; it comes down level ahead of him as he hits the ground face first and lies there
+DIE_NAME = "d1.timber"
+DIE_CZ, DIE_LIE = 29.0, 21.0
 
 
 def _die(k):
-    flail = [0.4, 0.3, 0.9, 1.0, 0.3, 0.6, 0.1, 0.0, 0.0, 0.0][k]
-    stiff = min(1.0, k / 3.0)
-    # the sarissa tips forward out of his hands and lies on the ground ahead (torso-space angle)
-    w = [20, 14, -10, -48, -86, -83, -86, -86, -86, -86][k]
-    pose = merge(sarissa(-60 - 30 * stiff, -20 - 66 * stiff, w, grip=8.0),
-                 B.die_d2(k, center_z=29.0, lie_z=10.0, height=HEIGHT_LU), {
-        "torso": {"r": -4 * stiff}, "head": {"r": 10 * flail - 4},
-        "thigh_r": {"r": 8 * flail}, "shin_r": {"r": -4 * flail},
-        "thigh_l": {"r": -8 * flail}, "shin_l": {"r": -4 * flail},
-    })
-    if LOOSE[k] is not None:
-        x, z, r = LOOSE[k]
-        pose["helm"] = dict(pose.get("helm", {}), hide=True)
-        pose["helm_loose"] = {"show": True, "x": x, "z": z, "r": -r}
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "yell"))
-    elif k < 4:
-        pose = merge(pose, F.expr("o"), {"brow": {"z": 2.0}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return _pennon(pose, w)
+    r = M.D1_V2["timber"]["poses"][k]["r"]
+    p = min(1.0, max(0.0, -r / 90.0))
+    w_world = 14.0 - 12.0 * p                          # the sarissa comes down level onto the ground ahead
+
+    def extra(kk, ctx):
+        w = w_world - r
+        return _pennon(merge(sarissa(STANCE[0] + 70 * p, STANCE[1] + 20 * p, w, grip=20.0)), w)
+    return K2.die_d1v2(k, "timber", {}, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE,
+                       skip=("arm_r", "fore_r", "arm_l", "fore_l"))
+
+
+def _die_clip():
+    land = M.d1v2_land_x("timber", DIE_CZ, HEIGHT_LU) + 20.0
+    ov = {5: [M.ground_dust(land, size_lu=9.0, seed=73, puffs=5, spread=1.6)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+
+
+# ready (C6): braced wide, the sarissa levelled at chest height, the point dipping and lifting at the foe
+def _ready(f):
+    def extra(ctx):
+        w = STANCE[2] - 6 - 3 * ctx["lift"]
+        return _pennon(merge(sarissa(STANCE[0] + 4 + 2 * ctx["rock"], STANCE[1] + 6, w),
+                             {"torso": {"r": -8}, "head": {"r": 5}, "pupils": {"x": 0.5}}), w)
+    guard = merge(BRACE, {"thigh_r": {"r": 6}, "shin_r": {"r": -8}, "hips": {"z": -1.0}},
+                  F.expr("grit"), {"brow": {"z": -0.9}})
+    return M.ready_v1(f, guard, extra=extra)
 
 
 # -- items 51/52 pose: spear_set (the Phalanx: the sarissa lowered over the shield in front; the extras sheet) ------
@@ -500,14 +518,14 @@ def _spear_set():
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "medium", SLUG),
+        _die_clip(),
         _spear_set(),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

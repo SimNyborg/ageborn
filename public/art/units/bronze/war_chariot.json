@@ -2,18 +2,18 @@
  "frames": {
   "war_chariot_idle_00": {
    "frame": {
-    "x": 1109,
-    "y": 156,
-    "w": 181,
-    "h": 149
+    "x": 186,
+    "y": 327,
+    "w": 180,
+    "h": 151
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 157,
     "y": 86,
-    "w": 181,
-    "h": 149
+    "w": 180,
+    "h": 151
    },
    "sourceSize": {
     "w": 402,
@@ -26,17 +26,17 @@
   },
   "war_chariot_idle_00_team": {
    "frame": {
-    "x": 2929,
+    "x": 2594,
     "y": 2,
-    "w": 158,
+    "w": 159,
     "h": 121
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 153,
+    "x": 152,
     "y": 92,
-    "w": 158,
+    "w": 159,
     "h": 121
    },
    "sourceSize": {
@@ -50,18 +50,18 @@
   },
   "war_chariot_idle_01": {
    "frame": {
-    "x": 1112,
-    "y": 2,
-    "w": 181,
-    "h": 149
+    "x": 2,
+    "y": 328,
+    "w": 180,
+    "h": 150
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 157,
     "y": 86,
-    "w": 181,
-    "h": 149
+    "w": 180,
+    "h": 150
    },
    "sourceSize": {
     "w": 402,
@@ -74,9 +74,9 @@
   },
   "war_chariot_idle_01_team": {
    "frame": {
-    "x": 2905,
-    "y": 253,
-    "w": 158,
+    "x": 2774,
+    "y": 252,
+    "w": 157,
     "h": 121
    },
    "rotated": false,
@@ -84,7 +84,7 @@
    "spriteSourceSize": {
     "x": 153,
     "y": 92,
-    "w": 158,
+    "w": 157,
     "h": 121
    },
    "sourceSize": {
@@ -98,9 +98,9 @@
   },
   "war_chariot_idle_02": {
    "frame": {
-    "x": 1297,
+    "x": 1171,
     "y": 2,
-    "w": 179,
+    "w": 177,
     "h": 149
    },
    "rotated": false,
@@ -108,7 +108,7 @@
    "spriteSourceSize": {
     "x": 158,
     "y": 86,
-    "w": 179,
+    "w": 177,
     "h": 149
    },
    "sourceSize": {
@@ -122,18 +122,18 @@
   },
   "war_chariot_idle_02_team": {
    "frame": {
-    "x": 2768,
-    "y": 2,
+    "x": 2885,
+    "y": 127,
     "w": 157,
-    "h": 122
+    "h": 121
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 154,
-    "y": 91,
+    "x": 153,
+    "y": 92,
     "w": 157,
-    "h": 122
+    "h": 121
    },
    "sourceSize": {
     "w": 402,
@@ -146,18 +146,18 @@
   },
   "war_chariot_idle_03": {
    "frame": {
-    "x": 2,
-    "y": 328,
-    "w": 179,
-    "h": 152
+    "x": 746,
+    "y": 312,
+    "w": 180,
+    "h": 150
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 158,
     "y": 86,
-    "w": 179,
-    "h": 152
+    "w": 180,
+    "h": 150
    },
    "sourceSize": {
     "w": 402,
@@ -170,8 +170,8 @@
   },
   "war_chariot_idle_03_team": {
    "frame": {
-    "x": 3042,
-    "y": 127,
+    "x": 2919,
+    "y": 2,
     "w": 157,
     "h": 121
    },
@@ -194,18 +194,18 @@
   },
   "war_chariot_idle_04": {
    "frame": {
-    "x": 741,
-    "y": 158,
+    "x": 1321,
+    "y": 155,
     "w": 179,
-    "h": 151
+    "h": 147
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 158,
+    "x": 159,
     "y": 86,
     "w": 179,
-    "h": 151
+    "h": 147
    },
    "sourceSize": {
     "w": 402,
@@ -218,18 +218,18 @@
   },
   "war_chariot_idle_04_team": {
    "frame": {
-    "x": 2744,
-    "y": 256,
-    "w": 157,
-    "h": 122
+    "x": 2935,
+    "y": 252,
+    "w": 156,
+    "h": 121
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 154,
-    "y": 91,
-    "w": 157,
-    "h": 122
+    "x": 155,
+    "y": 92,
+    "w": 156,
+    "h": 121
    },
    "sourceSize": {
     "w": 402,
@@ -242,18 +242,18 @@
   },
   "war_chariot_idle_05": {
    "frame": {
-    "x": 924,
-    "y": 157,
-    "w": 181,
-    "h": 150
+    "x": 562,
+    "y": 314,
+    "w": 180,
+    "h": 151
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 157,
+    "x": 158,
     "y": 86,
-    "w": 181,
-    "h": 150
+    "w": 180,
+    "h": 151
    },
    "sourceSize": {
     "w": 402,
@@ -266,9 +266,9 @@
   },
   "war_chariot_idle_05_team": {
    "frame": {
-    "x": 3091,
-    "y": 2,
-    "w": 157,
+    "x": 2723,
+    "y": 127,
+    "w": 158,
     "h": 121
    },
    "rotated": false,
@@ -276,7 +276,7 @@
    "spriteSourceSize": {
     "x": 153,
     "y": 92,
-    "w": 157,
+    "w": 158,
     "h": 121
    },
    "sourceSize": {
@@ -290,7 +290,7 @@
   },
   "war_chariot_walk_00": {
    "frame": {
-    "x": 1294,
+    "x": 1137,
     "y": 155,
     "w": 180,
     "h": 149
@@ -314,8 +314,8 @@
   },
   "war_chariot_walk_00_team": {
    "frame": {
-    "x": 2879,
-    "y": 128,
+    "x": 2611,
+    "y": 259,
     "w": 159,
     "h": 121
    },
@@ -339,7 +339,7 @@
   "war_chariot_walk_01": {
    "frame": {
     "x": 374,
-    "y": 162,
+    "y": 321,
     "w": 184,
     "h": 152
    },
@@ -362,7 +362,7 @@
   },
   "war_chariot_walk_01_team": {
    "frame": {
-    "x": 2442,
+    "x": 2426,
     "y": 2,
     "w": 164,
     "h": 125
@@ -386,7 +386,7 @@
   },
   "war_chariot_walk_02": {
    "frame": {
-    "x": 927,
+    "x": 799,
     "y": 2,
     "w": 181,
     "h": 150
@@ -410,8 +410,8 @@
   },
   "war_chariot_walk_02_team": {
    "frame": {
-    "x": 2231,
-    "y": 139,
+    "x": 2125,
+    "y": 283,
     "w": 160,
     "h": 131
    },
@@ -458,8 +458,8 @@
   },
   "war_chariot_walk_03_team": {
    "frame": {
-    "x": 2073,
-    "y": 139,
+    "x": 2100,
+    "y": 2,
     "w": 154,
     "h": 132
    },
@@ -506,8 +506,8 @@
   },
   "war_chariot_walk_04_team": {
    "frame": {
-    "x": 1935,
-    "y": 295,
+    "x": 2097,
+    "y": 146,
     "w": 159,
     "h": 133
    },
@@ -554,8 +554,8 @@
   },
   "war_chariot_walk_05_team": {
    "frame": {
-    "x": 2098,
-    "y": 275,
+    "x": 2258,
+    "y": 2,
     "w": 164,
     "h": 131
    },
@@ -578,8 +578,8 @@
   },
   "war_chariot_walk_06": {
    "frame": {
-    "x": 377,
-    "y": 2,
+    "x": 560,
+    "y": 158,
     "w": 181,
     "h": 152
    },
@@ -602,8 +602,8 @@
   },
   "war_chariot_walk_06_team": {
    "frame": {
-    "x": 2266,
-    "y": 274,
+    "x": 2289,
+    "y": 272,
     "w": 160,
     "h": 130
    },
@@ -626,7 +626,7 @@
   },
   "war_chariot_walk_07": {
    "frame": {
-    "x": 1480,
+    "x": 1352,
     "y": 2,
     "w": 177,
     "h": 147
@@ -650,8 +650,8 @@
   },
   "war_chariot_walk_07_team": {
    "frame": {
-    "x": 2610,
-    "y": 2,
+    "x": 2453,
+    "y": 271,
     "w": 154,
     "h": 124
    },
@@ -674,8 +674,8 @@
   },
   "war_chariot_attack_00": {
    "frame": {
-    "x": 1561,
-    "y": 306,
+    "x": 1533,
+    "y": 2,
     "w": 183,
     "h": 146
    },
@@ -698,8 +698,8 @@
   },
   "war_chariot_attack_00_team": {
    "frame": {
-    "x": 3252,
-    "y": 2,
+    "x": 3095,
+    "y": 251,
     "w": 160,
     "h": 119
    },
@@ -722,8 +722,8 @@
   },
   "war_chariot_attack_01": {
    "frame": {
-    "x": 1748,
-    "y": 301,
+    "x": 1913,
+    "y": 2,
     "w": 183,
     "h": 140
    },
@@ -746,8 +746,8 @@
   },
   "war_chariot_attack_01_team": {
    "frame": {
-    "x": 3402,
-    "y": 363,
+    "x": 3590,
+    "y": 2,
     "w": 162,
     "h": 113
    },
@@ -770,8 +770,8 @@
   },
   "war_chariot_attack_02": {
    "frame": {
-    "x": 744,
-    "y": 2,
+    "x": 745,
+    "y": 157,
     "w": 179,
     "h": 151
    },
@@ -794,8 +794,8 @@
   },
   "war_chariot_attack_02_team": {
    "frame": {
-    "x": 2592,
-    "y": 260,
+    "x": 2571,
+    "y": 131,
     "w": 148,
     "h": 124
    },
@@ -818,8 +818,8 @@
   },
   "war_chariot_attack_03": {
    "frame": {
-    "x": 186,
-    "y": 327,
+    "x": 374,
+    "y": 162,
     "w": 182,
     "h": 155
    },
@@ -842,8 +842,8 @@
   },
   "war_chariot_attack_03_team": {
    "frame": {
-    "x": 2291,
-    "y": 2,
+    "x": 2260,
+    "y": 137,
     "w": 147,
     "h": 131
    },
@@ -866,8 +866,8 @@
   },
   "war_chariot_attack_04": {
    "frame": {
-    "x": 372,
-    "y": 327,
+    "x": 377,
+    "y": 2,
     "w": 198,
     "h": 152
    },
@@ -890,7 +890,7 @@
   },
   "war_chariot_attack_04_team": {
    "frame": {
-    "x": 2395,
+    "x": 2411,
     "y": 137,
     "w": 156,
     "h": 130
@@ -938,8 +938,8 @@
   },
   "war_chariot_attack_05_team": {
    "frame": {
-    "x": 1884,
-    "y": 2,
+    "x": 1923,
+    "y": 146,
     "w": 170,
     "h": 134
    },
@@ -962,8 +962,8 @@
   },
   "war_chariot_attack_06": {
    "frame": {
-    "x": 1661,
-    "y": 2,
+    "x": 1504,
+    "y": 153,
     "w": 219,
     "h": 146
    },
@@ -986,8 +986,8 @@
   },
   "war_chariot_attack_06_team": {
    "frame": {
-    "x": 3603,
-    "y": 2,
+    "x": 3669,
+    "y": 237,
     "w": 193,
     "h": 107
    },
@@ -1010,8 +1010,8 @@
   },
   "war_chariot_attack_07": {
    "frame": {
-    "x": 574,
-    "y": 314,
+    "x": 579,
+    "y": 2,
     "w": 216,
     "h": 151
    },
@@ -1034,8 +1034,8 @@
   },
   "war_chariot_attack_07_team": {
    "frame": {
-    "x": 3568,
-    "y": 363,
+    "x": 3259,
+    "y": 366,
     "w": 180,
     "h": 110
    },
@@ -1058,8 +1058,8 @@
   },
   "war_chariot_attack_08": {
    "frame": {
-    "x": 980,
-    "y": 311,
+    "x": 928,
+    "y": 156,
     "w": 205,
     "h": 149
    },
@@ -1082,8 +1082,8 @@
   },
   "war_chariot_attack_08_team": {
    "frame": {
-    "x": 3373,
-    "y": 125,
+    "x": 3212,
+    "y": 126,
     "w": 166,
     "h": 117
    },
@@ -1106,7 +1106,7 @@
   },
   "war_chariot_attack_09": {
    "frame": {
-    "x": 1189,
+    "x": 930,
     "y": 309,
     "w": 181,
     "h": 149
@@ -1130,8 +1130,8 @@
   },
   "war_chariot_attack_09_team": {
    "frame": {
-    "x": 3067,
-    "y": 252,
+    "x": 3080,
+    "y": 2,
     "w": 159,
     "h": 120
    },
@@ -1154,18 +1154,18 @@
   },
   "war_chariot_hit_00": {
    "frame": {
-    "x": 1876,
-    "y": 152,
-    "w": 193,
-    "h": 139
+    "x": 1696,
+    "y": 303,
+    "w": 192,
+    "h": 141
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 145,
-    "y": 96,
-    "w": 193,
-    "h": 139
+    "x": 149,
+    "y": 95,
+    "w": 192,
+    "h": 141
    },
    "sourceSize": {
     "w": 402,
@@ -1178,18 +1178,18 @@
   },
   "war_chariot_hit_00_team": {
    "frame": {
-    "x": 3402,
-    "y": 246,
-    "w": 172,
-    "h": 113
+    "x": 3417,
+    "y": 2,
+    "w": 169,
+    "h": 114
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 141,
-    "y": 101,
-    "w": 172,
-    "h": 113
+    "x": 145,
+    "y": 100,
+    "w": 169,
+    "h": 114
    },
    "sourceSize": {
     "w": 402,
@@ -1202,18 +1202,18 @@
   },
   "war_chariot_hit_01": {
    "frame": {
-    "x": 562,
-    "y": 158,
-    "w": 175,
-    "h": 152
+    "x": 1720,
+    "y": 2,
+    "w": 189,
+    "h": 142
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 151,
-    "y": 83,
-    "w": 175,
-    "h": 152
+    "x": 144,
+    "y": 93,
+    "w": 189,
+    "h": 142
    },
    "sourceSize": {
     "w": 402,
@@ -1226,18 +1226,18 @@
   },
   "war_chariot_hit_01_team": {
    "frame": {
-    "x": 2430,
-    "y": 271,
-    "w": 158,
-    "h": 125
+    "x": 3259,
+    "y": 247,
+    "w": 170,
+    "h": 115
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 147,
-    "y": 89,
-    "w": 158,
-    "h": 125
+    "x": 140,
+    "y": 99,
+    "w": 170,
+    "h": 115
    },
    "sourceSize": {
     "w": 402,
@@ -1250,18 +1250,18 @@
   },
   "war_chariot_hit_02": {
    "frame": {
-    "x": 1478,
-    "y": 155,
-    "w": 187,
-    "h": 147
+    "x": 1507,
+    "y": 303,
+    "w": 185,
+    "h": 142
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 150,
-    "y": 89,
-    "w": 187,
-    "h": 147
+    "x": 143,
+    "y": 92,
+    "w": 185,
+    "h": 142
    },
    "sourceSize": {
     "w": 402,
@@ -1274,18 +1274,18 @@
   },
   "war_chariot_hit_02_team": {
    "frame": {
-    "x": 3203,
-    "y": 127,
-    "w": 166,
-    "h": 119
+    "x": 3243,
+    "y": 2,
+    "w": 170,
+    "h": 116
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 145,
-    "y": 93,
-    "w": 166,
-    "h": 119
+    "x": 138,
+    "y": 98,
+    "w": 170,
+    "h": 116
    },
    "sourceSize": {
     "w": 402,
@@ -1298,18 +1298,18 @@
   },
   "war_chariot_hit_03": {
    "frame": {
-    "x": 562,
+    "x": 984,
     "y": 2,
-    "w": 178,
-    "h": 152
+    "w": 183,
+    "h": 149
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 159,
-    "y": 84,
-    "w": 178,
-    "h": 152
+    "x": 151,
+    "y": 87,
+    "w": 183,
+    "h": 149
    },
    "sourceSize": {
     "w": 402,
@@ -1322,18 +1322,18 @@
   },
   "war_chariot_hit_03_team": {
    "frame": {
-    "x": 2555,
-    "y": 131,
-    "w": 157,
-    "h": 125
+    "x": 3046,
+    "y": 127,
+    "w": 162,
+    "h": 120
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 155,
-    "y": 88,
-    "w": 157,
-    "h": 125
+    "x": 147,
+    "y": 92,
+    "w": 162,
+    "h": 120
    },
    "sourceSize": {
     "w": 402,
@@ -1346,18 +1346,18 @@
   },
   "war_chariot_hit_04": {
    "frame": {
-    "x": 794,
-    "y": 313,
-    "w": 182,
-    "h": 150
+    "x": 1115,
+    "y": 309,
+    "w": 181,
+    "h": 149
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 156,
-    "y": 86,
-    "w": 182,
-    "h": 150
+    "y": 87,
+    "w": 181,
+    "h": 149
    },
    "sourceSize": {
     "w": 402,
@@ -1370,18 +1370,18 @@
   },
   "war_chariot_hit_04_team": {
    "frame": {
-    "x": 2716,
-    "y": 130,
-    "w": 159,
-    "h": 122
+    "x": 2757,
+    "y": 2,
+    "w": 158,
+    "h": 121
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 152,
-    "y": 91,
-    "w": 159,
-    "h": 122
+    "y": 92,
+    "w": 158,
+    "h": 121
    },
    "sourceSize": {
     "w": 402,
@@ -1394,18 +1394,18 @@
   },
   "war_chariot_die_00": {
    "frame": {
-    "x": 1374,
-    "y": 308,
-    "w": 183,
-    "h": 148
+    "x": 1727,
+    "y": 148,
+    "w": 192,
+    "h": 141
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 143,
-    "y": 86,
-    "w": 183,
-    "h": 148
+    "x": 139,
+    "y": 93,
+    "w": 192,
+    "h": 141
    },
    "sourceSize": {
     "w": 402,
@@ -1418,18 +1418,18 @@
   },
   "war_chariot_die_00_team": {
    "frame": {
-    "x": 3230,
-    "y": 250,
-    "w": 168,
-    "h": 118
+    "x": 3568,
+    "y": 120,
+    "w": 176,
+    "h": 113
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 139,
-    "y": 92,
-    "w": 168,
-    "h": 118
+    "x": 135,
+    "y": 99,
+    "w": 176,
+    "h": 113
    },
    "sourceSize": {
     "w": 402,
@@ -1442,10 +1442,10 @@
   },
   "war_chariot_die_01": {
    "frame": {
-    "x": 1669,
-    "y": 152,
+    "x": 1300,
+    "y": 308,
     "w": 203,
-    "h": 145
+    "h": 148
    },
    "rotated": false,
    "trimmed": true,
@@ -1453,7 +1453,7 @@
     "x": 128,
     "y": 89,
     "w": 203,
-    "h": 145
+    "h": 148
    },
    "sourceSize": {
     "w": 402,
@@ -1466,9 +1466,9 @@
   },
   "war_chariot_die_01_team": {
    "frame": {
-    "x": 3416,
-    "y": 2,
-    "w": 183,
+    "x": 3382,
+    "y": 122,
+    "w": 182,
     "h": 114
    },
    "rotated": false,
@@ -1476,7 +1476,7 @@
    "spriteSourceSize": {
     "x": 124,
     "y": 94,
-    "w": 183,
+    "w": 182,
     "h": 114
    },
    "sourceSize": {
@@ -1490,10 +1490,10 @@
   },
   "war_chariot_die_02": {
    "frame": {
-    "x": 2058,
-    "y": 2,
+    "x": 1892,
+    "y": 293,
     "w": 229,
-    "h": 133
+    "h": 136
    },
    "rotated": false,
    "trimmed": true,
@@ -1501,7 +1501,7 @@
     "x": 104,
     "y": 105,
     "w": 229,
-    "h": 133
+    "h": 136
    },
    "sourceSize": {
     "w": 402,
@@ -1514,8 +1514,8 @@
   },
   "war_chariot_die_02_team": {
    "frame": {
-    "x": 3578,
-    "y": 233,
+    "x": 2774,
+    "y": 377,
     "w": 212,
     "h": 101
    },
@@ -1538,18 +1538,18 @@
   },
   "war_chariot_die_03": {
    "frame": {
-    "x": 3067,
-    "y": 376,
+    "x": 3433,
+    "y": 240,
     "w": 232,
-    "h": 106
+    "h": 113
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 100,
-    "y": 145,
+    "y": 124,
     "w": 232,
-    "h": 106
+    "h": 113
    },
    "sourceSize": {
     "w": 402,
@@ -1562,18 +1562,18 @@
   },
   "war_chariot_die_03_team": {
    "frame": {
-    "x": 3752,
-    "y": 338,
-    "w": 222,
-    "h": 71
+    "x": 3866,
+    "y": 213,
+    "w": 218,
+    "h": 84
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 98,
-    "y": 150,
-    "w": 222,
-    "h": 71
+    "x": 100,
+    "y": 129,
+    "w": 218,
+    "h": 84
    },
    "sourceSize": {
     "w": 402,
@@ -1586,18 +1586,18 @@
   },
   "war_chariot_die_04": {
    "frame": {
-    "x": 3543,
-    "y": 120,
-    "w": 235,
-    "h": 109
+    "x": 3748,
+    "y": 119,
+    "w": 248,
+    "h": 90
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 97,
-    "y": 132,
-    "w": 235,
-    "h": 109
+    "x": 91,
+    "y": 153,
+    "w": 248,
+    "h": 90
    },
    "sourceSize": {
     "w": 402,
@@ -1610,18 +1610,18 @@
   },
   "war_chariot_die_04_team": {
    "frame": {
-    "x": 2430,
-    "y": 400,
-    "w": 217,
-    "h": 79
+    "x": 3676,
+    "y": 386,
+    "w": 236,
+    "h": 61
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 100,
-    "y": 137,
-    "w": 217,
-    "h": 79
+    "x": 90,
+    "y": 157,
+    "w": 236,
+    "h": 61
    },
    "sourceSize": {
     "w": 402,
@@ -1634,18 +1634,18 @@
   },
   "war_chariot_die_05": {
    "frame": {
-    "x": 2744,
-    "y": 382,
-    "w": 232,
-    "h": 98
+    "x": 3443,
+    "y": 357,
+    "w": 229,
+    "h": 107
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 100,
-    "y": 146,
-    "w": 232,
-    "h": 98
+    "y": 128,
+    "w": 229,
+    "h": 107
    },
    "sourceSize": {
     "w": 402,
@@ -1658,18 +1658,18 @@
   },
   "war_chariot_die_05_team": {
    "frame": {
-    "x": 2098,
-    "y": 410,
-    "w": 222,
-    "h": 72
+    "x": 3866,
+    "y": 301,
+    "w": 212,
+    "h": 81
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 98,
-    "y": 150,
-    "w": 222,
-    "h": 72
+    "x": 103,
+    "y": 133,
+    "w": 212,
+    "h": 81
    },
    "sourceSize": {
     "w": 402,
@@ -1682,18 +1682,18 @@
   },
   "war_chariot_die_06": {
    "frame": {
-    "x": 3782,
-    "y": 113,
-    "w": 231,
-    "h": 94
+    "x": 2990,
+    "y": 377,
+    "w": 234,
+    "h": 91
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 100,
-    "y": 150,
-    "w": 231,
-    "h": 94
+    "x": 98,
+    "y": 143,
+    "w": 234,
+    "h": 91
    },
    "sourceSize": {
     "w": 402,
@@ -1706,18 +1706,18 @@
   },
   "war_chariot_die_06_team": {
    "frame": {
-    "x": 3752,
-    "y": 413,
-    "w": 226,
-    "h": 69
+    "x": 2289,
+    "y": 406,
+    "w": 223,
+    "h": 71
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 96,
-    "y": 154,
-    "w": 226,
-    "h": 69
+    "x": 98,
+    "y": 147,
+    "w": 223,
+    "h": 71
    },
    "sourceSize": {
     "w": 402,
@@ -1730,18 +1730,18 @@
   },
   "war_chariot_die_07": {
    "frame": {
-    "x": 3800,
+    "x": 3756,
     "y": 2,
-    "w": 218,
-    "h": 88
+    "w": 231,
+    "h": 90
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 107,
-    "y": 155,
-    "w": 218,
-    "h": 88
+    "x": 100,
+    "y": 144,
+    "w": 231,
+    "h": 90
    },
    "sourceSize": {
     "w": 402,
@@ -1754,18 +1754,18 @@
   },
   "war_chariot_die_07_team": {
    "frame": {
-    "x": 3794,
-    "y": 211,
-    "w": 211,
-    "h": 65
+    "x": 2516,
+    "y": 399,
+    "w": 226,
+    "h": 70
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 105,
-    "y": 158,
-    "w": 211,
-    "h": 65
+    "x": 96,
+    "y": 148,
+    "w": 226,
+    "h": 70
    },
    "sourceSize": {
     "w": 402,
@@ -1782,17 +1782,23 @@
    "war_chariot_idle_00",
    "war_chariot_idle_01",
    "war_chariot_idle_02",
+   "war_chariot_idle_01",
+   "war_chariot_idle_00",
    "war_chariot_idle_03",
    "war_chariot_idle_04",
-   "war_chariot_idle_05"
+   "war_chariot_idle_05",
+   "war_chariot_idle_03"
   ],
   "idle_team": [
    "war_chariot_idle_00_team",
    "war_chariot_idle_01_team",
    "war_chariot_idle_02_team",
+   "war_chariot_idle_01_team",
+   "war_chariot_idle_00_team",
    "war_chariot_idle_03_team",
    "war_chariot_idle_04_team",
-   "war_chariot_idle_05_team"
+   "war_chariot_idle_05_team",
+   "war_chariot_idle_03_team"
   ],
   "walk": [
    "war_chariot_walk_00",
@@ -1860,13 +1866,13 @@
    "war_chariot_die_00",
    "war_chariot_die_01",
    "war_chariot_die_02",
-   "war_chariot_die_03",
+   "war_chariot_die_02",
    "war_chariot_die_03",
    "war_chariot_die_04",
    "war_chariot_die_05",
-   "war_chariot_die_05",
    "war_chariot_die_06",
    "war_chariot_die_06",
+   "war_chariot_die_07",
    "war_chariot_die_07",
    "war_chariot_die_07"
   ],
@@ -1874,13 +1880,13 @@
    "war_chariot_die_00_team",
    "war_chariot_die_01_team",
    "war_chariot_die_02_team",
-   "war_chariot_die_03_team",
+   "war_chariot_die_02_team",
    "war_chariot_die_03_team",
    "war_chariot_die_04_team",
    "war_chariot_die_05_team",
-   "war_chariot_die_05_team",
    "war_chariot_die_06_team",
    "war_chariot_die_06_team",
+   "war_chariot_die_07_team",
    "war_chariot_die_07_team",
    "war_chariot_die_07_team"
   ]
@@ -1892,14 +1898,14 @@
   "format": "RGBA8888",
   "size": {
    "w": 4096,
-   "h": 484
+   "h": 480
   },
   "scale": "1.5",
   "ageborn": {
    "visualId": "unit.war_chariot",
    "name": "War Chariot",
    "heightLu": 110,
-   "widthLu": 144.7,
+   "widthLu": 143.9,
    "pxPerLu": 1.23,
    "feetPx": [
     237.0,
@@ -1926,28 +1932,36 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      150,
-      150,
-      150,
-      150,
-      150,
-      150
+      625,
+      424,
+      770,
+      536,
+      603,
+      424,
+      703,
+      402,
+      558
      ],
-     "durationMs": 900,
+     "durationMs": 5045,
+     "timing": "idle.large",
+     "tempo": 1.116,
      "anchorsLu": {
       "poleTip": [
        [
         71.2,
-        21.5
+        21.7
        ],
        [
         71.2,
-        21.3
+        21.4
        ],
        [
         71.3,
@@ -1955,41 +1969,41 @@
        ],
        [
         71.3,
-        20.5
+        20.7
        ],
        [
-        71.3,
-        20.8
+        71.4,
+        19.8
        ],
        [
         71.2,
-        21.3
+        21.0
        ]
       ],
       "bladeTip": [
        [
-        1.2,
-        65.6
+        1.9,
+        62.9
        ],
        [
         1.8,
-        64.9
+        64.2
        ],
        [
-        2.6,
-        63.3
+        1.8,
+        65.4
        ],
        [
-        2.8,
-        62.4
+        2.2,
+        63.8
        ],
        [
-        2.1,
+        2.3,
+        65.0
+       ],
+       [
+        2.2,
         63.2
-       ],
-       [
-        1.4,
-        64.8
        ]
       ]
      }
@@ -2264,56 +2278,58 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      62,
+      113,
+      124,
+      124,
+      141
      ],
-     "durationMs": 310,
+     "durationMs": 564,
+     "timing": "hit.heavy",
+     "tempo": 1.126,
      "anchorsLu": {
       "poleTip": [
        [
-        72.2,
-        21.4
+        73.9,
+        20.2
        ],
        [
-        63.4,
-        24.5
+        69.1,
+        22.5
+       ],
+       [
+        66.1,
+        23.5
+       ],
+       [
+        69.0,
+        23.3
        ],
        [
         70.7,
-        22.7
-       ],
-       [
-        70.5,
-        20.3
-       ],
-       [
-        71.0,
-        21.2
+        21.3
        ]
       ],
       "bladeTip": [
        [
-        0.7,
-        56.8
+        1.5,
+        58.4
        ],
        [
-        -0.1,
-        63.0
+        0.2,
+        57.7
        ],
        [
-        1.2,
-        61.8
+        -0.5,
+        57.4
        ],
        [
-        4.4,
-        62.0
+        0.9,
+        62.7
        ],
        [
-        1.9,
-        63.9
+        1.8,
+        63.7
        ]
       ]
      }
@@ -2325,58 +2341,63 @@
       0,
       1,
       2,
-      3,
+      2,
       3,
       4,
-      5,
       5,
       6,
       6,
       7,
+      7,
       7
      ],
      "durationsMs": [
-      60,
-      70,
-      80,
-      70,
-      60,
-      60,
-      80,
-      90,
-      90,
-      100,
-      100,
-      110
+      47,
+      65,
+      84,
+      75,
+      56,
+      47,
+      84,
+      103,
+      112,
+      121,
+      131,
+      140
      ],
-     "durationMs": 970,
+     "durationMs": 1065,
+     "timing": "die.vehicle",
+     "tempo": 0.934,
+     "contactStep": 5,
+     "maxTurnDeg": 18,
+     "groundAtMs": 327,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 720,
+       "atMs": 327,
        "offsetLu": [
-        0,
-        39.6
+        -20.0,
+        15.4
        ],
-       "scale": 1.809
+       "scale": 1.799
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 800,
+       "atMs": 498,
        "offsetLu": [
-        0,
-        60.5
+        -20.0,
+        49.5
        ],
        "loops": 2,
-       "scale": 1.345
+       "scale": 1.341
       }
      ],
-     "hideUnitAtMs": 970,
+     "hideUnitAtMs": 1065,
      "anchorsLu": {
       "poleTip": [
        [
-        64.3,
-        29.3
+        68.0,
+        27.1
        ],
        [
         58.8,
@@ -2387,30 +2408,30 @@
         45.2
        ],
        [
-        55.0,
-        25.0
+        54.8,
+        36.5
        ],
        [
-        54.7,
-        30.7
+        59.7,
+        23.6
        ],
        [
-        55.3,
-        22.3
+        53.0,
+        34.5
+       ],
+       [
+        55.8,
+        26.6
        ],
        [
         55.2,
-        21.4
-       ],
-       [
-        51.5,
-        20.2
+        26.7
        ]
       ],
       "bladeTip": [
        [
-        -56.9,
-        84.7
+        -59.9,
+        79.5
        ],
        [
         -81.4,
@@ -2421,24 +2442,24 @@
         47.9
        ],
        [
-        -107.9,
-        11.9
+        -107.3,
+        27.2
        ],
        [
-        -109.6,
-        23.0
+        -114.6,
+        12.8
        ],
        [
-        -107.9,
-        11.9
+        -106.8,
+        25.4
+       ],
+       [
+        -108.8,
+        16.0
        ],
        [
         -107.8,
-        9.7
-       ],
-       [
-        -101.7,
-        9.1
+        15.0
        ]
       ]
      }

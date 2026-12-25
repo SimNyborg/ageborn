@@ -11,7 +11,7 @@ open-faced helmet with a team crest, linen cuirass) holds the reins in the far h
 bronze khopesh in the near hand.
 
 Animation (cartoon kit v2; a viewer expects a war chariot to charge and slash as it passes):
-  idle    the horse paws the ground and tosses its head, the driver shifts, blink
+  idle    item 57 C4 (idle.large): slow breaths and a weight shift; the horse tosses its head, then paws the dirt
   walk    walk v3 (ANIM_SPEC G4/G6): the horse trots at the ground speed with planted hooves
           (diagonal pairs, legs solved by IK), the car bounces a frame late, the 4-spoke wheels roll
           exactly 2 spoke spacings per cycle (no strobe), the driver posts and the pennant whips
@@ -24,8 +24,8 @@ Animation (cartoon kit v2; a viewer expects a war chariot to charge and slash as
           (hull tilt), the scythed hubs whirl (ring smears) and the driver slashes down and
           through (two smear frames); impact with sparks off the scythes, dust from the
           wheels, the horse's head thrown forward
-  hit     vehicle: the car bounces on its axle, the driver ducks, the pennant whips
-  die     D7 wreck: the horse stumbles onto its knees, the car tips onto its side and the
+  hit     C3 heavy: the blow lands a step late; the car bounces on its axle, the driver ducks
+  die     C12 vehicle table: the horse stumbles onto its knees, the car tips onto its side and the
           driver is thrown (X eyes)
   charge  (items 51/52, extras sheet) THE SCYTHE CHARGE AT THE GALLOP: the horse flat out with its head stretched,
           the car bouncing with dirt off the wheels, the driver leaning in with the khopesh raised (Momentum)
@@ -510,19 +510,21 @@ def car(dx=0.0, dz=0.0, tilt=0.0, spin=0.0):
 
 
 def _idle(f):
-    # 6 poses x 150 ms: the horse paws the ground (the near foreleg lifts, scrapes back on 3)
-    # and tosses its head; the driver breathes and blinks
-    c = math.cos(2 * math.pi * f / 6)
-    lag = math.cos(2 * math.pi * (f - 1) / 6)
-    paw = [0.0, 0.6, 1.0, 0.3, 0.0, 0.0][f]
-    pose = merge(STANCE, car(tilt=0.3 * c), {
-        "horse": {"z": 1.0 * c}, "neck": {"r": -3.0 * lag + 6 * paw}, "hhead": {"r": 2.5 * lag - 5 * paw},
-        "leg_fr": {"r": 30 * paw - 8 * (f == 3)}, "leg_fr2": {"r": -55 * paw},
-        "leg_br": {"r": -1.0 * c},
-        "hips": {"z": 0.8 * c}, "torso": {"r": 1.0 * c}, "head": {"r": -2.0 * lag},
-        "arm_r": {"r": 2 * lag}, "hand_r": {"r": -3 * lag},
+    # item 57 C4 (the idle_v3 keys on the idle.large table): the horse breathes slowly and shifts its weight from the
+    # hinds to the forehand; on the first breath it tosses its head (key 2), on the second it lifts the near foreleg
+    # (key 4) and paws the dirt (key 5, a scrape back); the car rocks on its axle a beat behind, the driver blinks
+    c, sh, _ = M.IDLE_V3_KEYS[f]
+    toss = [0.0, 0.3, 1.0, 0.0, 0.0, 0.0][f]
+    paw = [0.0, 0.0, 0.0, 0.2, 1.0, 0.35][f]
+    pose = merge(STANCE, car(tilt=0.4 * c - 0.3 * sh), {
+        "horse": {"z": -1.0 * c, "x": 0.6 * sh, "r": 0.8 * sh},
+        "neck": {"r": 2.0 * c + 8 * toss + 4 * paw}, "hhead": {"r": -2.0 * c - 10 * toss - 3 * paw},
+        "leg_fr": {"r": 30 * paw - (10 if f == 5 else 0)}, "leg_fr2": {"r": -55 * paw},
+        "leg_br": {"r": 1.0 * c - 1.0 * sh}, "leg_bl": {"r": 0.6 * c - 1.0 * sh},
+        "hips": {"z": -0.8 * c}, "torso": {"r": -1.0 * c}, "head": {"r": 1.5 * c},
+        "arm_r": {"r": -2 * c}, "hand_r": {"r": 3 * c},
     })
-    if f == 4:
+    if f == 1:
         pose = merge(pose, F.expr("blink"))
     return pose
 
@@ -784,76 +786,74 @@ def _attack_c():
 
 
 def _hit(k):
-    # vehicle: the car bounces on its axle, the driver ducks and squeezes his eyes, the horse
-    # throws its head, the pennant whips (follow-through)
-    a = M.HIT_AMT[k]
-    b = [0.0, 1.0, -0.6, 0.3, 0.0][k]
+    # item 57 C3 heavy (moves.HIT_V2): the blow lands a step late; the car bounces on its axle, the driver ducks
+    # and squeezes his eyes, the horse throws its head, the pennant whips (follow-through)
+    h = M.HIT_V2["heavy"]
+    a = h["amt"][k] * 1.3
+    b = h["shake"][k]
     pose = merge(STANCE, car(-2.0 * a, -1.5 * b, 2.0 * a), {
-        "unit": dict(squash([-0.08, 0.04, -0.03, 0.02, 0.0][k]), x=-3.0 * max(a, 0)),
+        "unit": dict(squash(h["q"][k]), x=-3.0 * max(a, 0)),
         "horse": {"r": 5 * a, "z": 1.5 * b}, "neck": {"r": 14 * a}, "hhead": {"r": -8 * a},
         "torso": {"r": -14 * max(a, 0) + 6 * min(a, 0)}, "head": {"r": -10 * max(a, 0)},
         "hips": {"z": -3.0 * max(a, 0)}, "arm_r": {"r": 14 * a},
     })
-    if k <= 1:
+    if k <= 2:
         pose = merge(pose, F.expr("squeeze", "grit"))
     return pose
 
 
-# death: 8 unique poses, 12 steps (about 1 s). 0 struck (the horse throws its head up, the car
-# jolts), 1 the forelegs buckle and the car's near wheel lifts, 2 the horse drops onto its
-# knees, the car rolls toward the camera, 3 the car lands on its side and the driver is thrown,
-# 4 a small bounce, 5-6 settle (the horse's head sinks), 7 hand-off (the dust poof covers it)
-DIE_SEQ = [0, 1, 2, 3, 3, 4, 5, 5, 6, 6, 7, 7]
-DIE_MS = [60, 70, 80, 70, 60, 60, 80, 90, 90, 100, 100, 110]
+# death (item 57 C12, the vehicle table): 8 unique poses in 12 steps. 0 struck (the horse throws its head up, the car
+# jolts), 1 the forelegs buckle and the car's near wheel lifts, 2 the horse drops onto its knees and the car rolls
+# toward the camera (held), 3 tipping over, 4 CONTACT: the car lands on its side with a squash and the driver is
+# thrown against the rail, 5 a small bounce, 6 settle (the horse's head sinks), 7 the wreck lies still
+DIE_NAME = "vehicle"
+ROLL = [0, 8, 26, 40, 52, 46, 51, 52]       # the car's roll onto its side (rx)
+TILT = [4, 8, 12, 9, 5, 7, 5, 5]
 
 
 def _die(f):
-    roll = pick(f, [0, 8, 26, 50, 44, 50, 52, 52])     # the car rolls away onto its side (rx)
-    pose = merge(STANCE, car(pick(f, [-3, -5, -6, -8, -8, -8, -8, -8]),
-                             pick(f, [1, 3, 5, -2, 1, -3, -3.5, -3.5]),
-                             pick(f, [4, 8, 12, 6, 7, 5, 5, 5]),
-                             pick(f, [-10, -25, -40, -45, -48, -50, -50, -50])), {
-        "cart": {"rx": roll, "y": pick(f, [0, 1, 3, 6, 6, 6, 6, 6])},
-        "unit": {"x": pick(f, [-3, -5, -6, -7, -7, -7, -7, -7]),
-                 "s": pick(f, [1, 1, 1, 1, 1, 1, 1, 0.94])},
-        "horse": {"r": pick(f, [6, -8, -18, -20, -18, -19, -19, -19]),
-                  "z": pick(f, [1, -4, -12, -15, -13, -15, -15.5, -15.5])},
-        "neck": {"r": pick(f, [22, 10, -6, -14, -10, -18, -24, -24])},
-        "hhead": {"r": pick(f, [-14, -6, 4, 8, 6, 10, 12, 12])},
+    pose = merge(STANCE, car(pick(f, [-3, -5, -6, -7, -8, -8, -8, -8]),
+                             pick(f, [1, 3, 5, 3, 1.5, 4, 2, 2]),
+                             pick(f, TILT),
+                             pick(f, [-10, -40, -80, -115, -145, -162, -172, -176])), {   # the wheels freewheel to a stop
+        "cart": {"rx": ROLL[f], "y": pick(f, [0, 1, 3, 5, 6, 6, 6, 6])},
+        "unit": dict(squash(pick(f, [-0.06, 0.0, 0.0, 0.0, -0.08, 0.03, -0.01, 0.0])),
+                     x=pick(f, [-3, -5, -6, -7, -7, -7, -7, -7])),
+        "horse": {"r": pick(f, [6, -8, -18, -19, -20, -18, -19, -19]),
+                  "z": pick(f, [1, -4, -12, -14, -15.5, -13.5, -15, -15.5])},
+        "neck": {"r": pick(f, [22, 10, -6, -10, -14, -10, -18, -24])},
+        "hhead": {"r": pick(f, [-14, -6, 4, 6, 8, 6, 10, 12])},
         # forelegs fold under the chest (kneeling), hind legs crouch
-        "leg_fr": {"r": pick(f, [20, 40, 70, 80, 78, 80, 80, 80])},
-        "leg_fr2": {"r": pick(f, [-30, -90, -140, -150, -148, -150, -150, -150])},
-        "leg_fl": {"r": pick(f, [10, 30, 64, 74, 72, 74, 74, 74])},
-        "leg_fl2": {"r": pick(f, [-20, -80, -134, -146, -144, -146, -146, -146])},
-        "leg_br": {"r": pick(f, [-6, 10, 26, 34, 32, 36, 38, 38])},
-        "leg_br2": {"r": pick(f, [10, 30, 50, 60, 58, 62, 64, 64])},
-        "leg_bl": {"r": pick(f, [-2, 14, 30, 38, 36, 40, 42, 42])},
-        "leg_bl2": {"r": pick(f, [6, 26, 46, 56, 54, 58, 60, 60])},
-        "torso": {"r": pick(f, [18, 26, 36, 50, 46, 50, 52, 52])}, "head": {"r": pick(f, [12, -4, -8, -10, -8, -10, -10, -10])},
-        "hips": {"x": pick(f, [0, -2, -5, -9, -9, -9, -9, -9]), "z": pick(f, [0, 2, 4, -2, 0, -2, -2, -2])},
-        "arm_r": {"r": pick(f, [60, 70, 90, 110, 100, 110, 110, 110])},
-        "arm_l": {"r": pick(f, [90, 100, 120, 130, 126, 130, 130, 130])},
-        "dust": {"show": f in (2, 3, 4, 5), "s": pick(f, [1, 1, 1.0, 1.3, 1.5, 1.6, 1, 1]),
-                 "z": pick(f, [0, 0, 0, 0, 2, 4, 0, 0])},
-        "sparks": {"show": f == 3},
+        "leg_fr": {"r": pick(f, [20, 40, 70, 76, 80, 78, 80, 80])},
+        "leg_fr2": {"r": pick(f, [-30, -90, -140, -146, -150, -148, -150, -150])},
+        "leg_fl": {"r": pick(f, [10, 30, 64, 70, 74, 72, 74, 74])},
+        "leg_fl2": {"r": pick(f, [-20, -80, -134, -142, -146, -144, -146, -146])},
+        "leg_br": {"r": pick(f, [-6, 10, 26, 30, 34, 32, 36, 38])},
+        "leg_br2": {"r": pick(f, [10, 30, 50, 56, 60, 58, 62, 64])},
+        "leg_bl": {"r": pick(f, [-2, 14, 30, 34, 38, 36, 40, 42])},
+        "leg_bl2": {"r": pick(f, [6, 26, 46, 52, 56, 54, 58, 60])},
+        "torso": {"r": pick(f, [18, 26, 36, 44, 52, 46, 50, 52])},
+        "head": {"r": pick(f, [12, -4, -8, -9, -12, -8, -10, -10])},
+        "hips": {"x": pick(f, [0, -2, -5, -7, -9, -9, -9, -9]), "z": pick(f, [0, 2, 4, 1, -2, 0, -2, -2])},
+        "arm_r": {"r": pick(f, [60, 70, 90, 100, 112, 100, 110, 110])},
+        "arm_l": {"r": pick(f, [90, 100, 120, 126, 132, 126, 130, 130])},
+        "dust": {"show": f in (2, 3, 4, 5), "s": pick(f, [1, 1, 1.0, 1.15, 1.3, 1.5, 1, 1]),
+                 "z": pick(f, [0, 0, 0, 0, 0, 2, 0, 0])},
+        "sparks": {"show": f == 4},
     })
     if f == 0:
         pose = merge(pose, F.expr("squeeze", "yell"))
-    elif f < 3:
+    elif f < 4:
         pose = merge(pose, F.expr("o"), {"brow": {"z": 2.0}})
     else:
         pose = merge(pose, F.expr("x", "tongue"))
     return pose
 
 
-def _die_extra():
-    total = sum(DIE_MS)
-    handoff = sum(DIE_MS[:len(DIE_MS) - 2])
-    h = HEIGHT_LU
-    return {"fx": [{"id": "fx.dust_poof", "atMs": handoff - 40, "offsetLu": [0, round(h * 0.36, 1)]},
-                   {"id": "fx.ko_stars", "atMs": handoff + 40, "offsetLu": [0, round(h * 0.55, 1)],
-                    "loops": 2, "scalePow": 0.5}],
-            "hideUnitAtMs": total}
+def _die_clip():
+    path = [dict(r=TILT[f], rx=ROLL[f]) for f in range(8)]
+    return M.die_clip([_die(f) for f in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=-20.0, path=path,
+                      stars_lu=HEIGHT_LU * 0.45)
 
 
 # -- items 51/52 pose: charge (Momentum's run-up, the Scythe Charge; the extras sheet, pipeline.POSE_CLIPS) --------
@@ -918,15 +918,13 @@ def _charge_clip():
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [150] * 6, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "large", SLUG),
         M.walk_clip("walk", RIG, _walk, _gait(), "rider"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        Clip("die", 8, _die, sequence=DIE_SEQ, durations=DIE_MS, extra=_die_extra()),
+        M.hit_clip([_hit(k) for k in range(5)], "heavy", SLUG),
+        _die_clip(),
         _charge_clip(),
     ]
-    M.check_contract([c for c in cl if c.name != "die"], heavy=True)
-    assert next(c for c in cl if c.name == "die").total_ms() == 970
-    return M.check_variants(cl)
+    return M.check_variants(M.check_contract_v2(cl, heavy=True))

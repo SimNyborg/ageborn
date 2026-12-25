@@ -16,6 +16,8 @@
       "why": "C10 variant: struck, the body goes rigid, teeters forward (held), then falls stiff onto its face, faster each step (gravity), contact, bounce, lie"},
     "d1.kneel": {"ms": [55, 75, 95, 85, 110, 90, 50, 80, 100, 120], "tempo": [0.9, 1.12], "contact": 6, "maxTurnDeg": 34,
       "why": "C10 variant: struck, the knees buckle, a held kneel, a sway back, then it folds forward over its knees until the head and hands meet the ground, and stays there"},
+    "d1.trip": {"ms": [55, 70, 80, 70, 60, 50, 45, 85, 100, 115], "tempo": [0.9, 1.12], "contact": 5, "maxTurnDeg": 30,
+      "why": "C10 variant (item 57 batch 1, the eighth biped of an age): caught mid-stride, a stumbling step on forward, the toe catches, a dive flat onto the front with the arms out ahead (contact, squash), a bounce, a short slide; the only D1 that travels toward the foe"},
     "d3.wobble": {"ms": [55, 60, 85, 90, 85, 75, 45, 80, 100, 120], "tempo": [0.9, 1.12], "contact": 6, "maxTurnDeg": 40,
       "why": "C9: a dizzy wobble of 30-40 degrees a step back and forth (no full turn), then the hard sit"},
     "d3.slump": {"ms": [55, 70, 90, 80, 45, 80, 70, 90, 110, 120], "tempo": [0.9, 1.12], "contact": 4, "maxTurnDeg": 34,

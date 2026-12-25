@@ -624,6 +624,19 @@ D1_V2 = {
         dict(x=4.0, z=-1.5, r=-47.0, q=0.04),                    # 6 the bounce
         dict(x=4.0, z=-1.85, r=-50.0, q=-0.03),                  # 7 still, folded over the knees
     ], flail=[0.4, 0.2, 0.1, 0.3, 0.5, 0.2, 0.3, 0.0], knees=[0.0, 0.5, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]),
+    # the eager troop's death: the blow catches it mid-stride, it stumbles on forward, the toe catches and it dives
+    # flat onto its front with the arms thrown out ahead, sliding on a little after the contact; the only D1 that
+    # travels toward the foe
+    "trip": dict(seq=[0, 1, 2, 3, 4, 5, 6, 7, 7, 7], poses=[
+        dict(x=-1.5, z=0.0, r=10.0, q=-0.12),                    # 0 struck: the head snaps back
+        dict(x=3.0, z=0.0, r=-10.0, q=0.02),                     # 1 a stumbling step on forward
+        dict(x=7.0, z=0.05, r=-32.0, q=0.0),                     # 2 the toe catches: pitching over
+        dict(x=12.0, z=0.13, r=-56.0, q=0.06, lie=0.3),          # 3 the dive (stretch)
+        dict(x=16.0, z=0.05, r=-78.0, q=0.02, lie=0.7),          # 4 coming down
+        dict(x=19.0, z=0.0, r=-93.0, q=-0.20, lie=1.0),          # 5 CONTACT: a belly flop (squash)
+        dict(x=21.5, z=0.05, r=-87.0, q=0.06, lie=1.0),          # 6 the bounce
+        dict(x=23.0, z=0.0, r=-90.0, q=-0.03, lie=1.0),          # 7 slid to a stop
+    ], flail=[0.4, 0.6, 0.9, 1.0, 0.8, 0.3, 0.5, 0.0], knees=[0.0] * 8),
 }
 
 
@@ -687,6 +700,15 @@ def biped_d1v2_limbs(k, variant="back", side=1.0):
                 "arm_l": {"r": -60 * f + 20}, "fore_l": {"r": 35 * f},
                 "thigh_r": {"r": -26 * kn}, "shin_r": {"r": -22 * kn}, "thigh_l": {"r": 18 * kn + 6 * f},
                 "shin_l": {"r": -34 * kn}}
+    if variant == "trip":
+        # the arms windmill as it stumbles, then are thrown out ahead for the dive; one leg steps on, the other
+        # trails, and the lower legs kick up off the ground on the bounce
+        arm = [12, 30, 60, 80, 88, 92, 86, 92][k]
+        return {"torso": {"r": [8, -4, -8, -6, -2, 0, 0, 0][k]}, "head": {"r": [12, -4, 10, 18, 22, 16, 20, 18][k]},
+                "arm_r": {"r": arm - 6 * f}, "fore_r": {"r": 20 * f},
+                "arm_l": {"r": arm + 10 * f}, "fore_l": {"r": 15 * f},
+                "thigh_r": {"r": [0, 26, 8, -8, -12, -6, -10, -8][k]}, "shin_r": {"r": [0, -10, -30, -20, -10, -4, -36, -12][k]},
+                "thigh_l": {"r": [0, -16, -32, -24, -16, -8, -14, -10][k]}, "shin_l": {"r": [0, -24, -40, -30, -16, -6, -48, -20][k]}}
     if variant == "timber":
         return {"torso": {"r": -3 * f}, "head": {"r": 6 * f - 3 if k else 12},
                 "arm_r": {"r": -70 * f + (14 if k == 0 else 0)}, "fore_r": {"r": -20 * f},
@@ -844,13 +866,13 @@ def die_vehicle(k, center_z, height):
 # -- the death clip and its hand-off ---------------------------------------------------------------
 DIE_SEQS = {"d1.back": D1_V2["back"]["seq"], "d1.crumple": D1_V2["crumple"]["seq"],
             "d1.stagger": D1_V2["stagger"]["seq"], "d1.timber": D1_V2["timber"]["seq"],
-            "d1.kneel": D1_V2["kneel"]["seq"],
+            "d1.kneel": D1_V2["kneel"]["seq"], "d1.trip": D1_V2["trip"]["seq"],
             "d3.wobble": D3_V2["wobble"]["seq"], "d3.slump": D3_V2["slump"]["seq"],
             "heavy.m": HEAVY_SEQ, "heavy.l": HEAVY_SEQ, "heavy.xl": HEAVY_SEQ,
             "vehicle": VEHICLE_SEQ, "fall.d8": D8_SEQ}
 DIE_PATHS = {"d1.back": D1_V2["back"]["poses"], "d1.crumple": D1_V2["crumple"]["poses"],
              "d1.stagger": D1_V2["stagger"]["poses"], "d1.timber": D1_V2["timber"]["poses"],
-             "d1.kneel": D1_V2["kneel"]["poses"],
+             "d1.kneel": D1_V2["kneel"]["poses"], "d1.trip": D1_V2["trip"]["poses"],
              "d3.wobble": D3_V2["wobble"]["poses"], "d3.slump": D3_V2["slump"]["poses"],
              "vehicle": VEHICLE_V2, "fall.d8": D8_V2}
 

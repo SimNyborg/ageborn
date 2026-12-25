@@ -10,7 +10,9 @@ a team tunic sits on its neck with a goad; he has no sim attack, so he never thr
 and holds on when it stamps).
 
 Animation (cartoon kit v2, heavy timing):
-  idle    ears fan, the trunk sways and curls at the tip, the mahout pats its head, a blink
+  idle    moves.idle_quad_v3 (item 57 C4): slow breaths and a weight rock, the trunk swinging behind; the ears fan,
+          then the mahout pats its head
+  ready   (C6) head down with the tusks levelled, the ears spread, rocking and pawing
   walk    walk v3 heavy four-beat walk at ground speed (ANIM_SPEC G4, card 60 x 1.25 = 75 lu/s, 12
           frames in 1020 ms): three feet always down, planted feet by IK, the trunk swinging a beat
           late, ears flapping, the mahout swaying
@@ -22,9 +24,9 @@ Animation (cartoon kit v2, heavy timing):
           the head and the ears spread (held extreme, trumpeting), then the trunk lashes down
           and forward (arc smear) as the forefoot slams the ground (impact: dust both ways,
           impact lines); a shock bounce and a settle. The mahout ducks on the stamp
-  hit     beast: head shake, ears back, the mahout grabs the tower
-  die     D4 heavy topple onto its side (no edge-on frame), the mahout leaps clear, the tower
-          tips away
+  hit     moves.hit_beast_v2 heavy (C3): head shake, ears back, the mahout grabs the tower
+  die     heavy.l "belly" (C2): onto its knees, then the barrel settles onto its belly, forefeet pushed out,
+          trunk flopped ahead, the mahout clinging on; the tower slews forward
 """
 import math
 
@@ -318,19 +320,18 @@ def _rider(lag, duck=0.0, arm=None):
 
 
 def _idle(f):
-    n = M.IDLE_FRAMES_HEAVY
-    c = math.cos(2 * math.pi * f / n)
-    lag = math.cos(2 * math.pi * (f - 1) / n)
-    pose = merge({
-        "trunk": {"z": -1.0 * c},
-        "body": squash(-0.02 * c),
-        "neck": {"r": 2.0 * lag}, "head": {"r": -2.0 * lag},
-        "trunk1": {"r": -4 * lag}, "trunk2": {"r": -6 * lag}, "trunk3": {"r": 10 + 14 * lag},
-        "ear": {"rz": [0, 20, 34, 14, -4, 0][f]},
-    }, _rider(-lag, arm=[0, 30, 60, 30, 0, 0][f]))
-    if f == 3:
-        pose = merge(pose, F.expr("blink", mouth=None))
-    return pose
+    # item 57 C4 (moves.idle_quad_v3, idle.large): two slow breaths with the weight rocking from the hinds onto the
+    # forehand; the trunk swings a beat behind the breath and curls at the tip; on the first breath the ears fan
+    # (keys 1-2), on the second the mahout leans forward and pats its head (keys 4-5)
+    c, sh, _ = M.IDLE_V3_KEYS[f]
+    pat = [0.0, 0.0, 0.0, 0.3, 1.0, 0.4][f]
+
+    def extra(ctx):
+        return merge({
+            "trunk1": {"r": 4 * c - 3 * sh}, "trunk2": {"r": 6 * c - 4 * sh}, "trunk3": {"r": 14 - 10 * c},
+            "ear": {"rz": [0, 22, 36, 6, 0, -4][f]},
+        }, _rider(c, duck=0.2 * pat, arm=60 * pat))
+    return M.idle_quad_v3(f, bob=1.2, shift=1.0, extra=extra, face_blink=F.expr("blink", mouth=None), blink=3)
 
 
 # -- walk v3: G4 four-beat walk at ground speed (card 60 x 1.25 = 75 lu/s), 12 x 85 ms ----------------
@@ -532,50 +533,97 @@ def _attack_c():
 
 
 def _hit(k):
+    # item 57 C3 heavy beast: the blow lands a step late; head shake, ears back, the mahout grabs the tower
     def recoil(a, shake):
-        return merge({"body": dict(squash(-0.05 * max(a, 0)), x=-3.0 * max(a, 0) + 0.8 * min(a, 0)),
+        return merge({"body": {"x": -3.0 * max(a, 0) + 0.8 * min(a, 0)},
                       "trunk": {"r": 3 * a},
                       "neck": {"r": 6 * a}, "head": {"r": 5 * a + 5 * shake, "rx": 8 * shake},
-                      "trunk1": {"r": 14 * a}, "trunk2": {"r": 10 * a},
+                      "trunk1": {"r": 14 * a}, "trunk2": {"r": 10 * a}, "trunk3": {"r": 10 * shake},
                       "ear": {"rz": -20 * max(a, 0)}}, _rider(-2.0 * a, 0.5 * max(a, 0)))
-    return M.hit_beast(k, {}, recoil, face_hurt=F.expr("squeeze", mouth=None))
+    return M.hit_beast_v2(k, "heavy", {}, recoil, face_hurt=F.expr("squeeze", mouth=None))
 
 
-def _die(k):
-    kick = [0.0, 0.2, 0.5, 0.9, 0.6, 1.0, 0.4, 0.2, 0.1, 0.0][k]
-    off = min(1.0, k / 2.0)
-    pose = merge(M.die_d4(k, center_z=56.0, back_z=28.0, height=HEIGHT_LU, heavy=True, roll=-0.62), {
-        "neck": {"r": [10, 14, 10, 6, 2, 0, 0, 0, 0, 0][k]},
-        "head": {"r": [6, -4, -8, -10, -10, -8, -8, -8, -8, -8][k]},
-        "trunk1": {"r": 40 * kick + 10}, "trunk2": {"r": 30 * kick}, "trunk3": {"r": 30 * kick},
+# die: moves.die_heavy "belly" (C2, heavy.l): the biggest Bronze body. The forelegs buckle and it sinks onto its
+# knees, the hinds give, and the barrel settles onto its belly with the forefeet pushed out ahead and the trunk
+# flopping onto the ground; the mahout clings on, ducking, and the tower slews forward on its back. (Rolled onto
+# its side, the belly and legs faced the camera and its team colours fell under the 18% floor.)
+DIE_NAME = "heavy.l"
+DIE_END = "belly"
+DIE_CENTER = (0, 0, 56.0)
+DIE_LIE_Z = 28.0                # the barrel's pivot height once its belly rests on the ground
+FOLD_KNEEL_F = (-12.0, 9.0)     # (dx, z) of each forefoot from its rest point while it kneels
+SPLAY_F = (10.0, 4.0)           # on its belly: the forefeet pushed out ahead, the hinds folded under
+SPLAY_H = (-4.0, 4.0)
+
+
+def _ease(t):
+    t = max(0.0, min(1.0, t))
+    return t * t * (3.0 - 2.0 * t)
+
+
+def _die_pose(k):
+    c = M.heavy_ctx(k, DIE_END)
+    bf, bh, head, gr = c["bf"], c["bh"], c["head"], c["ground"]
+    struck = 1.0 if k == 0 else 0.0
+    pose = merge(M.die_heavy(k, DIE_CENTER, lie_z=DIE_LIE_Z, height=HEIGHT_LU, end=DIE_END), {
+        "neck": {"r": 10 * struck - 10 * head - 4 * bf},
+        "head": {"r": 6 * struck - 8 * head},
+        "trunk1": {"r": 40 * struck + 42 * bf + 22 * head}, "trunk2": {"r": 10 * struck + 24 * head},
+        "trunk3": {"r": 24 * struck + 16 * head},
         "mouth": {"show": k <= 1},
-        "leg_fr": {"r": 24 * kick - 8}, "leg_fr2": {"r": -20 * kick},
-        "leg_fl": {"r": -16 * kick + 8}, "leg_fl2": {"r": -16 * kick},
-        "leg_br": {"r": -20 * kick}, "leg_br2": {"r": 16 * kick},
-        "leg_bl": {"r": 16 * kick}, "leg_bl2": {"r": 14 * kick},
-        "mahout": {"z": 26 * off, "x": 22 * off, "r": -40 * off, "hide": k >= 4},
-        "mahout_arm": {"r": 140 * off},
-        "tower": {"r": 30 * off, "x": -14 * off, "hide": k >= 4},
-    })
-    if k >= 4:
+        "ear": {"rz": -20 * struck + 26 * head},
+        "tail": {"r": 10 * struck - 16 * gr},
+        "tower": {"r": -12 * gr, "x": 3 * gr},   # slews forward on the settling back
+    }, _rider(-1.0, duck=0.6 + 0.4 * min(1.0, bf + gr), arm=40 + 60 * gr))
+    targets = {}
+    for n in ("fr", "fl", "br", "bl"):
+        leg = LEGS[n]
+        rx, rz = leg.end.x, leg.end.z
+        if n[0] == "f":
+            t = _ease(bf)
+            dx = FOLD_KNEEL_F[0] + (SPLAY_F[0] - FOLD_KNEEL_F[0]) * gr
+            fz = FOLD_KNEEL_F[1] + (SPLAY_F[1] - FOLD_KNEEL_F[1]) * gr
+        else:
+            t = _ease((bh - 0.2) / 0.8)
+            dx, fz = SPLAY_H
+        if n in ("fl", "bl"):
+            dx *= 0.7
+        targets[n] = (leg, rx + dx * t, rz + (fz - rz) * t, 0.0)
+    pose = G.solve(RIG, pose, targets)
+    if k == 0:
+        pose = merge(pose, F.expr("squeeze", mouth=None))
+    elif k >= 3:
         pose = merge(pose, F.expr("x", mouth=None))
     return pose
 
 
-DIE_KEEP = [0, 1, 2, 4, 5, 7, 8, 9]
+def _die_clip():
+    ov = {4: [M.ground_dust(8.0, size_lu=20.0, seed=78, puffs=6, spread=2.4),
+              M.ground_dust(52.0, size_lu=9.0, seed=79, puffs=4, spread=1.2)]}
+    path = M.heavy_path(DIE_END)
+    return M.die_clip([_die_pose(k) for k in M.HEAVY_KEEP6], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=8.0,
+                      path=[path[k] for k in M.HEAVY_KEEP6], overlays=ov, stars_lu=HEIGHT_LU * 0.3,
+                      seq=M.HEAVY_SEQ6)
+
+
+# ready (C6, moves.ready_quad_v1): the head down with the tusks levelled, the ears spread wide, the trunk curled up
+# out of the way, rocking onto the forehand and pawing; the mahout leans in with the goad raised
+def _ready(f):
+    def extra(ctx):
+        return merge({"ear": {"rz": 34.0}, "trunk1": {"r": 20.0 + 4 * ctx["lift"]}, "trunk2": {"r": 24.0},
+                      "trunk3": {"r": 30.0}}, _rider(ctx["down"], duck=0.4, arm=70.0))
+    return M.ready_quad_v1(f, extra=extra)
 
 
 def clips():
-    keep = DIE_KEEP
     cl = [
-        M.clip("idle", [_idle(f) for f in range(M.IDLE_FRAMES_HEAVY)],
-               [M.IDLE_MS_HEAVY] * M.IDLE_FRAMES_HEAVY, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "large", SLUG),
         M.walk_clip("walk", RIG, _walk, _gait(), "quad"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(keep[i]) for i in range(len(keep))], M.DIE_MS_HEAVY,
-               sequence=M.DIE_SEQ_HEAVY, extra=M.die_meta(HEIGHT_LU, heavy=True)),
+        M.hit_clip([_hit(k) for k in range(5)], "heavy", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "large", SLUG),
     ]
-    return M.check_variants(M.check_contract(cl, heavy=True))
+    return M.check_variants(M.check_contract_v2(cl, heavy=True))
