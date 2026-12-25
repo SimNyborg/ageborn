@@ -5120,8 +5120,11 @@ PLAN-3 section 6.2, K3a; DESIGN A18.17.18. Choices where the design left one (th
   measured, and moved the War Path by -9 to +12 points per General (up to 40 on one level), so the plans wait for
   item 58's change 10, which brings several plans per General and its own gates
   (`docs/requests/item58-change10-general-plans.md`). Cosmic plans stay as they are while item 15's Moon plans copy them.
-- **design-4, Ada & Ivo.** Small swaps per age (builder turrets and healers in Ada's ages, runners and a shock card in
-  Ivo's), because the bigger plans made their levels up to 30 points harder. Two AI-identity pins
+- **design-4, Ada & Ivo.** Small swaps per age (builder turrets and a healer in Ada's ages, runners in Ivo's), because
+  the bigger plans made their levels up to 30 points harder. Review round 3: Modern and the Future keep their old
+  troops (the Commando, Bulldozer and Bulldog Sergeant made Modern L7 22 points harder, a Repair Drone the Future
+  levels 7); there the twin in charge shows by turrets and weights. Every Twins level is within 6.5 points of live on
+  160 fresh seeds. Two AI-identity pins
   in `signatures.live.test.ts` and two in `signatures3.identity.test.ts` were re-recorded for the new plan by their
   own rule (a live content change).
 - **design-4, the weight swap.** Ada & Ivo's per-age weights are content data (`GeneralDef.ageWeights`, optional, in

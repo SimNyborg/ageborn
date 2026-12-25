@@ -2,8 +2,10 @@
  * Item 55 design-4, the War Path gate rows: every War Path level on the new General plans against the plans they
  * replace, the same seeds and the same reference player. The reference is a save's own War Plan at the level's bot
  * level, played by the Balanced brain at the level's Normal tier. OLD=<json> swaps in the old plans (a dump of every
- * General's `warPlan`, made on the commit before the change); NOSWAP=1 drops the Twins' per-age weights (the live AI); AGES=<json> sets per-age weights by General (the swap
- * proposed in docs/requests/fix55-opponents-personalities.md, for an AI that reads them).
+ * General's `warPlan`, made on the commit before the change, or a file with only the Generals to swap); NOSWAP=1 drops
+ * the Twins' per-age weights (the AI before item 55); AGES=<json> sets per-age weights by General, in place of the
+ * content's.
+ * LEVELS=<id,...> plays only those levels; FROM=<n> starts the seeds at n (fresh seeds for a rerun).
  * Run: npx tsx docs/reports/fix55-opponents/warpath.ts <seeds> [generalId,...]  (prints "level general seed result")
  */
 import { readFileSync } from 'node:fs';
@@ -38,12 +40,15 @@ const M = createMeta();
 const clock: Clock = { now: () => Date.UTC(2026, 11, 20, 12) } as Clock;
 const seeds = Number(process.argv[2] ?? 10);
 const only = process.argv[3]?.split(',');
+const levels = process.env.LEVELS?.split(',');
+const from = Number(process.env.FROM ?? 0);
 const wp = content.warPath;
 for (const id of wp.order) {
   const level = wp.levels[id]!;
   if (only && !only.includes(level.general)) continue;
+  if (levels && !levels.includes(id)) continue;
   const region = content.order.ages.indexOf(level.region);
-  for (let k = 0; k < seeds; k += 1) {
+  for (let k = from; k < from + seeds; k += 1) {
     const s0 = scripted(1 + k, Math.min(region, content.arenas.list.length - 1));
     const collection = Object.fromEntries(Object.entries(s0.collection).map(([c, e]) => [c, { ...e, level: level.botLevel }]));
     const s: SaveDoc = { ...s0, collection, matchesPlayed: 20 + k };

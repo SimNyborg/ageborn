@@ -34,9 +34,11 @@ const ROWS: readonly Row[] = [
     k: { name: 'w1.future twins VIII vs boomsworth VI', format: 'w1.future', seed: 306, generals: ['twins', 'boomsworth'], tiers: [8, 6], level: 7, plans: 'general' },
     // Item 55 design-4 (FIX55-OPPONENTS, 2026-12-25): Ada's new Future plan; same winner, at the window's end.
     // Was { ticks: 5797, winner: 1, commands: 124, commandHash: 4187320986, finalHash: 1140641142 }
-    // Ada & Ivo's weight swap (docs/requests/fix55-opponents-personalities.md): Ada's weights in the Future; the higher
+    // Ada & Ivo's weight swap (`src/ai/controller.ts`): Ada's weights in the Future; the higher
     // tier (the Twins, VIII) now wins. Was { ticks: 7200, winner: 1, commands: 171, commandHash: 120280283, finalHash: 3516225505 }
-    at: { ticks: 7200, winner: 0, commands: 177, commandHash: 3935317855, finalHash: 2720749484 },
+    // Review round 3: the Future keeps its old troops (Ada shows by the Cryo Pod and her weights); Boomsworth wins again,
+    // as before item 55. Was { ticks: 7200, winner: 0, commands: 177, commandHash: 3935317855, finalHash: 2720749484 }
+    at: { ticks: 6300, winner: 1, commands: 130, commandHash: 281339078, finalHash: 2059363234 },
   },
   {
     drop: 1,
