@@ -17,6 +17,7 @@
  */
 import type { AgeId } from '@/contracts/ids';
 import { mulberry32 } from '@/core/rng';
+import { AGE_GROUND } from '../ageGround';
 import { GROUND_FRAME, MID_FRAME, paintGround, paintMid } from '../backdrops/ground';
 import { finishLayer } from '../backdrops/lighting';
 import { BACK_FRAME, drawnScene, parseScene, sceneDir, type SceneData, type SceneHints, type SceneLayer } from '../backdrops/scenes';
@@ -186,10 +187,11 @@ function cropX(src: HTMLCanvasElement, f: LayerFrame): Layer {
   return { c: out.c, f: { ...f, x0, width: x1 - x0 } };
 }
 
-function groundLayer(): Layer | null {
+/** The age's own lane ground (item 55 audit 2, art-1: the age owns the ground), painted for its stand-in. */
+function groundLayer(age: AgeId): Layer | null {
   const ground = canvasFor(frame(GROUND_FRAME));
   if (!ground) return null;
-  paintGround(ground.x, 'stone_trail', frame(GROUND_FRAME));
+  paintGround(ground.x, AGE_GROUND[age], frame(GROUND_FRAME));
   return cropX(ground.c, frame(GROUND_FRAME));
 }
 
@@ -200,7 +202,7 @@ function paintedLayers(age: AgeId): Layers | null {
   const sky = canvasFor(frame(SKY_FRAME));
   const far = canvasFor(frame(FAR_FRAME));
   const mid = canvasFor(frame(MID_FRAME));
-  const ground = groundLayer();
+  const ground = groundLayer(age);
   if (!sky || !far || !mid || !ground) return null;
   paintSky(sky.x, age, frame(SKY_FRAME));
   paintFar(far.x, age, frame(FAR_FRAME));
