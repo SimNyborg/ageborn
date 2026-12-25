@@ -680,3 +680,52 @@ G1 9 of 16 (was 6), G1P 3 of 5, G5 47 of 52 (40), G8 22 of 22 (20), G2 240 of 26
   - **(b)** hold back raiders 4 and 5, out of the approved order (A18.17.12 takes the early ages first).
 
   The lead recommends (b) for drop 2. The raid works in late, shooter-heavy ages as a rush the bots cannot answer.
+
+### 8.6 Cloud round 2's reading (2026-12-25)
+
+Cloud round 2 measured 3665de6 (f2-lead 6efc1d5c on main-ipy06f; table `reports/f2r2/reports/sig2-release/gates.md`
+on f2-gates d9980c5).
+- **G1:** 11 of 16 (round 1: 9). The Voltigeurs, the Highlander and the Bronze Cannon now pass.
+- **Still out** (drop 2 − drop 1):
+
+  | Card | Gap |
+  |---|---|
+  | Powder Monkey | +5.7 |
+  | Dispatch Rider | +5.6 |
+  | Iron Mantlet | +4.3 |
+  | Grand Marshal | −3.8 |
+  | Armoured Car | +3.1 |
+
+- **G1P:** 4 of 5. Only the Steam Golem probe (today's Steam Tractor) fails, at −4.8.
+- **The Gunpowder lane:** 75.0% with the chargers at +25% pace.
+- **G8:** 22 of 22.
+- **The shield ball:** 43.3%, under the ceiling; it is the live game's level (8.5).
+
+**The raiders, both options measured** (8.5):
+- **(a) Keep the raids:** card rows +5.7 and +5.6; `raider_rush` 24.5% [20.5, 28.9].
+- **(b) Hold back raiders 4 and 5,** on the hold-back's own regenerated matrix (sig2-acbf0930), locally: card rows +1.0 and −2.2 (1,000 matches); the rush, still spamming today's two cards, 15.0% [11.8, 18.8] (400).
+- The cloud's hold-back column (72.5%, +7, +14) played (a)'s matrix. There the bots read the two cards as raiders that only melee stops, and the raid guard, which keys on the raid ability, never fired.
+- The lead recommends (b). The owner decides, because it holds back the two latest raiders before the early ones.
+
+**The Industrial camp's Final Bell row** reads −13.0 (drop 1 −4.7) and first failed in round 1. These all read −10.5 to
+−12.8:
+- Spotting off;
+- the hold-back;
+- the Square at its design numbers;
+- drop 1's matrix in place of X2.
+
+The row plays Industrial's baseline deck, which holds no raider and no gun that spots. GATES bisects it per baseline
+card, with links off and with the de-phase off.
+
+**Item 8's Sapper fixes are in:**
+- the Weak line and the tunnel caption (f2-content af7b44c9);
+- the tunnel scenario's guard at the gate and the age's own base, the stack reported, and G3 reading the scenario (f2-gates 4af66c7).
+
+Both named counters now pass (G2 243/267, G3 36/40). Three Sappers still get about half their raid past one guard of
+Commons, so `tunnel_stack` is built for drop 2's release run 2.
+
+**Round 3 waits for the owner's raider answer,** because holding the raiders back regenerates the matrix:
+- the Iron Mantlet's HP (its Cover no longer moves it);
+- the Grand Marshal and the Armoured Car (both just over);
+- the Steam Golem's run-up;
+- the camp lever from GATES' bisection.
