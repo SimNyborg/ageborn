@@ -173,6 +173,17 @@ export const KEYWORD_GLYPHS: Readonly<Record<SignatureFamily, readonly KeywordGl
     { d: 'M9.4 9.6c-.4-2.4.6-4.4 2.8-5.2 1.4-.6 2.6-.2 3.6.6', fill: 'none', stroke: 16 },
     { d: spark(182, 50, 36), fill: 'accent', stroke: 10 },
   ],
+  // The First Cut (the Samurai Age): a sheathed sword, its guard thumbed a finger's width out of the scabbard, so a
+  // line of bright blade shows at the mouth (ready, about to draw; never the crossed blades of Frenzy).
+  draw: [
+    { d: 'M2.6 10.2h10.6v3.6H2.6a1.8 1.8 0 0 1 0-3.6z', fill: 'glyph', stroke: 14, transform: 'rotate(-45 12 12)' },
+    { d: 'M11.4 10.2h1.8v3.6h-1.8z', fill: 'accent', stroke: 10, transform: 'rotate(-45 12 12)' },
+    { d: 'M13.2 10.9h2v2.2h-2z', fill: 'glyph', stroke: 10, transform: 'rotate(-45 12 12)' },
+    { d: 'M16 7.6a.9.9 0 0 1 .9.9v7a.9.9 0 0 1-1.8 0v-7a.9.9 0 0 1 .9-.9z', fill: 'accent', stroke: 12, transform: 'rotate(-45 12 12)' },
+    { d: 'M16.9 10.3h5a.9.9 0 0 1 .9.9v1.6a.9.9 0 0 1-.9.9h-5z', fill: 'glyph', stroke: 14, transform: 'rotate(-45 12 12)' },
+    { d: 'M18.4 10.6l1.2 2.8M19.6 10.6l-1.2 2.8M20.8 10.6l1.2 2.8M22 10.6l-1.2 2.8', fill: 'none', stroke: 7, transform: 'rotate(-45 12 12)' },
+    { d: spark(116, 84, 26), fill: 'accent', stroke: 9 },
+  ],
   // A winged arrow diving down.
   dive: [
     ...line('M14.6 2.4 9.4 16.2', 36, 16),

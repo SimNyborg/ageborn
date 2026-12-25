@@ -255,6 +255,35 @@ export interface UnitState {
    * Present only on units whose card counts kills.
    */
   kills?: number;
+  /**
+   * The EMP switch (signatures drop 3, A18.17.18): a hardlight Cover troop's shield is off until this tick (it is on
+   * again on the first tick ≥ it). Present only on hardlight Cover troops in content whose EMP has `hardlightOffMs`.
+   */
+  coverOffUntil?: number;
+  /** Dive (signatures drop 3, A18.17.18): the diver's cooldown ends on this tick (ready at spawn). Present on divers only. */
+  diveReadyTick?: number;
+  /**
+   * Dive (A18.17.18): the locked point of the dive in progress (world x in milli-lu) and its landing tick; absent while
+   * no dive is locked. Divers only.
+   */
+  diveAt?: { x: number; tick: number };
+  /**
+   * The First Cut (the Samurai Age, `item15-samurai-age.md` 4.2): the troop's cut state. Present only on units whose
+   * card has the `draw` kind, from their spawn.
+   */
+  draw?: DrawState;
+}
+
+/**
+ * The First Cut's phases (`item15-samurai-age.md` 4.2): `ready` (sheathed: the next fresh first swing on a troop is a
+ * cut), `spent` (drawn), `sheathing` (the sheathe in progress: no attack starts, then ready).
+ */
+export type DrawPhase = 'ready' | 'spent' | 'sheathing';
+
+/** One Draw troop's state (`item15-samurai-age.md` 4.2). `tick` is the tick the current phase began. */
+export interface DrawState {
+  phase: DrawPhase;
+  tick: number;
 }
 
 /**
@@ -388,6 +417,11 @@ export interface SideState {
    * that allows leading (`MatchConfig.lead`). `id` 0 = not leading. Read-only for views (the plume, the camera).
    */
   readonly lead?: { readonly id: number; readonly dir: -1 | 0 | 1; readonly armed: boolean };
+  /**
+   * Dive (signatures drop 3, A18.17.18): the side's dive lockout; none of its divers locks a point before this tick.
+   * Present only in content with a `dive`, its own clock (never `callStrikeReadyTick`).
+   */
+  diveLockTick?: number;
 }
 
 /** The whole match state. Entities iterate in id order (DESIGN B3 Entities). */

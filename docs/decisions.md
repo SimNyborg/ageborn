@@ -4755,3 +4755,31 @@ off.
 - **The rank moments' sounds are called before they exist** (`rank_up`, `rank_top` for rank 40's Large moment,
   `frame_on`; `RANK_SOUNDS` in `ui/screens/model/ranks.ts`): the audio service drops unknown ids, and `ranks.test.tsx`
   keeps the switch off until all three are in the manifest and the recorded sheet.
+
+
+## Signatures drop 3 (LEAD, M0): the contract pass for drop 3 and the Samurai Age (2026-12-25)
+
+PLAN-3 section 6.1 items 1-3; DESIGN B15.5 lists the contracts. Choices where the design left one:
+- **One contract pass for both** (WP0 bumps once): drop 3's fields, slots, events and observation fields, and the
+  Samurai's list (`item15-samurai-age.md` B15.5). The pending ids are types in `contracts/ids.ts` beside `AgeId`
+  (`GeneralId` itself lives in `src/content/types.ts`; the pending id sits in contracts because only contracts are
+  shared by every layer that will key a table by it).
+- **`WINDOW_XP_8` is not a contract:** contracts are type-only, and it is a content value. It lands with the Samurai's
+  content work in `src/content/raw/economy.ts`, which reads it only after the Samurai's switch.
+- **Event fields follow the events' convention:** the Samurai doc writes `drawCaught { unit, by }`; every unit event
+  names its unit `id`, so the contract is `drawCaught { id, by }`, `drawSheathe { id }`, `drawReady { id }`.
+- **`Observation.units[].ready` is `true` or absent**, like drop 3's `coverOff` and `primed`; `diving.p` is in the
+  observer's frame and unit like the unit's own `p` (milli-lu).
+- **`SignatureFamily` `draw` needs a glyph** (the table is complete by type): the lead drew one in
+  `core/keywordGlyphs.ts` (a sheathed sword, its guard thumbed out so a line of blade shows; distinct from Frenzy's
+  crossed blades) and moved the glyph test's family count to 47. The Samurai's UI track owns it from here and may
+  redraw it.
+- **Hash tags:** drop 3 −81 `coverOffUntil`, −82 `diveReadyTick`, −83 `diveAt`, −84 `diveLockTick`, −85 reserved for
+  SIM-A3's pending delayed impacts, −86 to −89 free by request; the Samurai −91 `draw`, −92 and −93 free.
+- **I15, the interface with item 15** (`docs/requests/sig3-item15-interface.md`, proposed, not yet agreed): overlays in
+  the order drops 1-2, `merge15`, `drop3Modern`, `drop3Future`; `drop3Future` refuses unmerged content (an error, never
+  a silent skip) and `contentFor({ signatures: 3 })` compiles Modern alone until item 15's overlay exists; the cache and
+  counter files keyed by `(drop, merge15)`; item 15 exports `merge15`, `applyMerge15`, `mergedFutureRows` (units only,
+  with the hidden summons and the levy) and a live flag; the merge owns `age` and every rescaled number, drop 3 owns
+  signatures, formations, its kind fields and the two-row tag audit, and writes its number changes as deltas over the
+  merged rows, guarded by a perturbation test; every per-age visual is keyed by item 15's `ArtAge` through a shim.
