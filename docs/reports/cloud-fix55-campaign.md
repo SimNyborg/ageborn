@@ -3,6 +3,35 @@
 Branch `fix55-campaign`, from `origin/main-ipy06f`. Brief: `docs/design-history/item55-audit-2.md` section 5.6.
 Newest section first.
 
+## Push 4: round 2 FIX (design-7)
+
+READY FOR REVIEW: fcd9d6aa873653ae9173f9e90938ab8aba972619 the round 2 FIX (the scripted third capsule off-script) and nit 1, on top of push 3
+(design-8, still awaiting review), plus the merge of origin/main-ipy06f
+
+### FIX 1 (S2): the capsule at "capsule 2 opened" off-script
+
+- `src/meta/capsules/open.ts`: the Starter Capsule (`script`) is granted only while `scriptFor(save)` still has a
+  step. Past the script (capsules 3-5 earned before capsule 2 was opened) the extra capsule is the old first Supply
+  Capsule again: kind `daily`, rolled on the Supply odds, the allowance put back as before. Its name and the odds the
+  sheet lists (a Supply Capsule is pending, so the Supply section shows) are true. No unscripted `script` capsule can
+  exist any more, so `FROM_KEY.script` ("Set to get you started") stays true.
+- Test: `src/meta/test/scriptKind.test.ts`, "capsules 3-5 granted before capsule 2 is opened" (seeds 1-6: the extra
+  capsule is a `daily` with `scriptIndex: null`, the bank unchanged, no `script` in the tray). The old third case
+  ("never granted so") is gone with the path.
+- `npx tsx tools/sim-cli.ts drops --mode smoke`: 17 pass, and the report is identical to `origin/main-ipy06f`'s
+  line for line (only the progress line and the report path differ).
+
+### Nits
+
+1. Done: `supplyShown` ignores a pending `daily` with a `scriptIndex` (the old scripted capsule 3), with a test.
+2. Noted for the orchestrator: widening the save picklist (`script`) without a version step means an old cached
+   page rejects a save holding a `script` capsule as invalid rather than too new. The window is small (a new player
+   between capsule 2 and 3, inside the Pages cache window). The clean way is the one the reviewer names: let the
+   orchestrator register the `script` kind together with this package's save step (design-8's
+   `CONQUEST_FOLD_SAVE_VERSION`), so an old build sees `tooNew`. That step needs no code for it: a version bump is
+   enough, because the new value only appears in saves written by the new build.
+3. `HomeScreen.tsx:554` (the Friend Duel comment) is not a P6 path; left for whoever touches Home next.
+
 ## Push 3: design-8, Conquest folds into the War Path (switch on)
 
 READY FOR REVIEW: f690a22e563e88b720d07ea1f48dc0728c528e50 design-8 (Conquest folds into the War Path behind `CONQUEST_FOLD_LIVE`, on; save step
