@@ -399,3 +399,9 @@ Sizes 79.6 KB; the two vitest files 51 passed; proofs redone.
 - The rain tree's umbrella mixes masses of four sizes, more jagged and of their own heights, and nine small torn tufts
   break its top edge.
 Sizes 103.3 KB; the two vitest files 51 passed; proofs redone.
+
+## Close
+
+All five scenes passed review (`DONE c`): City Skyline, Desert Airbase, Monsoon River, Ringed Giant, Nebula Shipyard.
+Open optional nits, not done: Desert Airbase's fluting joints and notch shelf; the saw-teeth on the Ringed Giant's
+rings' lower inner edge at desktop 2x; the request to raise `HUD_CLEAR_LU` stays with the runtime's owner.
