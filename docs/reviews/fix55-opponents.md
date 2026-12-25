@@ -59,3 +59,76 @@ None.
 3. Outside this package and older than it: the labelled Warden's VS reads "Plays by the same rules as you" right
    above "Brings all eight Legendaries at level 9." (see the 1280x720 capture). The two lines contradict each other.
    This is for P4 (copy), not a P5 fix.
+
+## fix55-opponents round 2: FIX
+
+Scope: push 2, `aa37adecae1206cc201b8d28754123e0d261e6f4` (design-1 found players, the persona leaning by brain,
+ui-7's VS call site). Push 3 (`9dbfe6d0`) arrived while this round ran; it is reviewed as round 3, and where push 3
+already answers an item below, round 3 says so.
+
+### How I checked
+
+- Trial merge of `aa37adec` onto `origin/main-ipy06f` at `63e2e18e`: clean, no conflict.
+- `npm run typecheck`, `npm run lint`: clean.
+- The whole vitest suite: 540 files passed, 1 failed, 1 skipped. The one failure,
+  `src/ai/test/paths.test.ts` "bots rank turrets and research rank III" (5.5 s, a timeout under load), passes alone
+  (22 of 22): not a failure.
+- Simulation untouched: no change under `src/sim`, `src/ai` or `tests/`; `SIM_VERSION` 10.0.0 on both. The same 36
+  seeded bot-vs-bot matches as round 1 (live, drops 1 and 2) give identical final hashes on the merge and on the base.
+- Labelled AI modes unchanged: the 1,456-spec dump (War Path, Conquest, Daily, Skirmish, labelled Ladder) is
+  byte-identical on the merge and on the base.
+- The builder's strength script (`docs/reports/fix55-opponents/strength.ts`, `REF_UP=1`) rerun on four cells, 200
+  seeds each, plus one cell the builder did not run: Arena 2 Short 108/106, Arena 4 Standard 124/112, Arena 8 Short
+  93/121, Arena 8 Standard 70/130 (bot wins, labelled/found): the builder's numbers exactly. Arena 8 Full War, 100
+  seeds: see FIX 1.
+- Found plans dumped for Arenas 1, 4 and 8: seven distinct troops (five in Arena 1), the favourite in its age, Epics
+  within the cap, per-card levels within ±1 of the recruit's level.
+- Captures in the real game (a save past onboarding in Arena 4, Home's Battle, the search, VS):
+  `fix55-opponents/r2-real-ranked-vs-844x390.jpg` and `r2-real-ranked-vs-1280x720.jpg`. The found player's card reads
+  "Plan Lv 4.3" with one decimal beside yours; nothing clips or moves at either size. The dev gallery:
+  `r2-gallery-vs-player-plan-lv-1-844x390.jpg` (FIX 2).
+- Copy: no new player-facing string; the tier pill now reads P6's `tierLabel`.
+
+### What holds
+
+- A found player is a recruit: a Commander's brain, tier, name and level roll from the same stream, then its own
+  drawn plan (`recruitPlan`), a favourite that always sits in its age, the brain's lean, the Epic cap, one card per
+  core group, and per-card levels −1/0/+1 around the recruit's level (`recruitLevels`). No found plan equals a General
+  plan in Arenas 2 to 8 (tested). The numbers live in content (`src/content/recruits.ts`).
+- VS shows the found player's true mean level with one decimal, computed like the player's own (troops and turrets
+  of the war's ages, `opponentPlanLevel` against `planAvgLevel`).
+- The persona's temperament and evolve watch lean by brain (`persona.ts`), and the lines stay the existing, never
+  mean ones.
+- The labelled Ladder, War Path, Conquest, Daily, Skirmish and training are untouched (dump above).
+
+### FIX items
+
+1. **S2. Arena 8 found players are clearly stronger than the labelled bots they replace in the long formats, so
+   Ranked there misses A6.8's 60% target.** Paired (leaving out the Warden seeds, which the script played as labelled
+   losses; push 3 corrects that table): Arena 8 Standard labelled 43.5% against found 62.1% bot wins (161 seeds,
+   +18.6 points); Arena 8 **Full War** 48.1% against 63.3% (79 seeds of 100, +15.2; the builder ran no Full or Last
+   Base Standing cell). Arena 8 Short is level (57.8 against 60.2). The brief asks for the check because the found
+   players replace the bots the tier choice is fitted on; a known 15-19 point drop in the end-game arena's longer
+   formats is not something to merge and wait for item 58 phase B on. Fix in data, where it can be undone when phase
+   B refits the anchors: an Arena 8 entry in `recruits.ts` (for example a per-arena starter weight, Epic cap or level
+   bias, so Arenas 2-7 do not move), measured to within the other cells' ±7 points in Arena 8 Short, Standard and
+   Full (and one Last Base Standing sample), with the table in the report.
+2. **S2. The dev gallery's found-player VS now reads "Plan Lv 1.0" next to "1,064 Arena 4"**
+   (`r2-gallery-vs-player-plan-lv-1-844x390.jpg`; dev `#screens/vs-player`). VS now reads the spec's per-card levels,
+   and the `player` fixture (`src/ui/screens/fixtures/matches.ts:54-60`) carries a level map at 1 under `level: 4`.
+   The gallery is the surface reviewers and the owner use to judge VS, so it must show what the game shows. Give the
+   fixture the levels it plays (its `level`, or a small spread so it reads like "Plan Lv 3.9"); the file is UI's, so a
+   one-line request or the orchestrator's go-ahead.
+
+### Nits (never blocking)
+
+1. "400 different troop lists" in Arena 1 is 46 orderings of one troop set: every Arena 1 found player fields
+   Bonker, Pebbler, Tuskback, Spear Hunter and Drum Shaman in Stone (the audit's own note says that is what an
+   Arena 1 player owns). Say so in the report rather than counting orderings as variety.
+2. `recruits` is imported straight from `@/content/recruits` instead of riding on the `Content` object, so `--patch`
+   runs and the content hash do not see it, and the strength script has to mutate it in place. Fine for now; worth
+   moving onto `Content` when item 58 touches it.
+3. `src/app/live/match.ts` is outside the brief's file list (one import and one argument). Harmless; name it in the
+   report.
+4. A found player as a recruit changes what DESIGN A6.8 and A7.1 describe (the per-card spread, no named General
+   through the search). A `docs/decisions.md` line under P5 would keep the design record true.
