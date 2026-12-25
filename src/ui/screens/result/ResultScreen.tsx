@@ -67,7 +67,7 @@ import { Avatar, generalLook, resolveLook } from '../../components/Avatar';
 import { FrameSwap, RankBadge } from '../../components/ranks/RankBadge';
 import { badgeForRank } from '../../components/ranks/rankBadgeArt';
 import { FRAME_COLORS } from '../../components/avatar/ProfileArt';
-import { opensArmy, rankById, rankLabel, rankProgress, ranksOn } from '../model/ranks';
+import { FRAME_ON_DELAY_MS, opensArmy, RANK_SOUNDS, rankById, rankLabel, rankProgress, ranksOn } from '../model/ranks';
 import { hudTeamColors } from '../../hud/model';
 import { MomentSlot } from './victory/MomentSlot';
 import { lastMove, momentFlags, momentPreview, moveById, pickMove, type VictoryMoveDef } from './victory/moves';
@@ -481,8 +481,19 @@ function RankStage(p: { step: Extract<RewardStep, { kind: 'rank' }>; animate: bo
   // The call-up (design 6.10): the old frame drops away and the new one slams on. It plays when the promotion put the
   // frame on (from the army before's service frame) and when the player taps Wear it (from what they wore).
   const [wornAt, setWornAt] = useState<string | null>(() => (r && worn && p.animate ? previousServiceFrame(content, r.index) : null));
+  const kit = useKit();
+  const top = r !== undefined && r.index === content.ranks.list.length;
+  // The stamp's sound plays with the stamp (design 6.10); its impact is timed inside the sound.
+  useEffect(() => {
+    if (r && p.animate) kit.sound?.(top ? RANK_SOUNDS.top : RANK_SOUNDS.up);
+  }, []);
+  // The frame's slam sounds when the new frame lands (at once under Reduce motion, where it fades in).
+  useEffect(() => {
+    if (wornAt === null) return undefined;
+    const id = setTimeout(() => kit.sound?.(RANK_SOUNDS.frameOn), kit.reduceMotion ? 0 : FRAME_ON_DELAY_MS);
+    return () => clearTimeout(id);
+  }, [wornAt]);
   if (!r) return null;
-  const top = r.index === content.ranks.list.length;
   return (
     <RewardRow
       testid={`reward-rank-${r.id}`}
