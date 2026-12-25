@@ -954,11 +954,34 @@
   margin-top: 4px;
   animation: ui-enter 320ms var(--ui-ease-out) 420ms both;
 }
+.result-reward__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.result-reward__head .result-reward__value {
+  font-size: 20px;
+  line-height: 1;
+}
 .result-rank__frame-text {
   display: flex;
   flex-direction: column;
   min-width: 0;
   line-height: 1.1;
+}
+/* "New frame", the frame's name and "Wearing it" each keep to one line (the longest name, Admiralty Frame, fits on
+   a notched phone); an ellipsis is only the last guard. */
+.result-rank__frame-text > *,
+.result-rank__worn {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.result-rank__frame > button,
+.result-rank__worn {
+  flex: none;
+  margin-left: auto;
 }
 .result-rank__frame-text small {
   color: var(--ui-text-2);
