@@ -367,21 +367,22 @@ export const KEYWORD_GLYPHS: Readonly<Record<SignatureFamily, readonly KeywordGl
  * cards of one age that share a family show different chips. Flying's `carpet` keeps the Flying chip (the field only
  * feeds the count there), so it has no glyph of its own.
  */
-/** The Repair glyph's tilt: its upright spanner and bolt turned so the handle runs to the lower left. */
-const REPAIR_TILT = 'translate(-.6 .2) rotate(45 12 12)';
+/** The Repair glyph's tilt: its upright spanner turned so the jaw opens to the upper right and the handle runs down-left. */
+const REPAIR_TILT = 'translate(-1.2 1.2) rotate(45 12 12)';
 
 export const KEYWORD_VARIANT_GLYPHS: Readonly<Record<string, readonly KeywordGlyphPart[]>> = {
-  // The Repair Drone's work: an open-end spanner gripping a gold hex bolt head (it treats only machines). No gear: the
-  // gear is the game's Settings symbol and the Industrial Age's glyph.
+  // The Repair Drone's work: a thick open-end spanner, its jaw wide open (never closed into a ring, which read as a
+  // magnifier), and the gold hex nut it turns beside it, not inside it (it treats only machines). No gear: the gear is
+  // the game's Settings symbol and the Industrial Age's glyph. No spark either: Fuse's spark sits in the same corner.
   'heal.repair': [
     {
-      d: 'M4.4 5.4H7v6.8c0 1.4 2.2 2.6 5 2.6s5-1.2 5-2.6V5.4h2.6v7c0 2.6-2 4.4-5 5.2v5a1.6 1.6 0 0 1-1.6 1.6h-2a1.6 1.6 0 0 1-1.6-1.6v-5c-3-.8-5-2.6-5-5.2z',
+      d: 'M6.2 4.6C6.2 3 7.4 1.8 9 1.8h1.2v4.8h3.6V1.8H15c1.6 0 2.8 1.2 2.8 2.8V7.4c0 1.9-1.4 3.4-3.6 3.8v9a2.2 2.2 0 0 1-4.4 0v-9C7.6 10.8 6.2 9.3 6.2 7.4z',
       fill: 'glyph',
       stroke: 14,
       transform: REPAIR_TILT,
     },
-    { d: 'M12 2.4l4.85 2.8v5.6L12 13.6l-4.85-2.8V5.2z', fill: 'accent', stroke: 14, transform: REPAIR_TILT },
-    { d: 'M9.2 6.2 12 4.6l2.8 1.6', fill: 'none', stroke: 9, strokeFill: 'glyph', transform: REPAIR_TILT },
+    { d: 'M21.9 20.3l-3.3 1.9-3.3-1.9v-3.8l3.3-1.9 3.3 1.9z', fill: 'accent', stroke: 13 },
+    { d: 'M16.8 16.6l1.8-1 1.8 1', fill: 'none', stroke: 9, strokeFill: 'glyph' },
   ],
   // The Tendril Nurse: the Heal heart with a gold vine growing inside it from the tip, a leaf on the way and one
   // at its end (it mends the living, never mechs). An open vine, no closed curl, so it never reads as a number.

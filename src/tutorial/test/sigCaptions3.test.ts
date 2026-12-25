@@ -10,8 +10,13 @@ import { contentFor, SIGNATURE_DROP_IDS } from '@/content/drops';
 import type { AbilityDef, CompiledContent, UnitDef } from '@/contracts';
 import { i18n } from '@/i18n';
 import { drop3UiContent } from '@/ui/components/test/drop3Fixture';
-import { PRIMED_BAIT_GOLD, SIG_CAPTION, SIG_DIVE_STRAFE_KEY, SignatureCaptions, sigCaptionKey, type CaptionGate } from '../hints';
+import tutorialStrings from '@/i18n/tutorial.en.json';
+import { PRIMED_BAIT_GOLD, SIG_CAPTION, SIG_DIVE_STRAFE_KEY, SIG_DROP3_KEYS, SignatureCaptions, sigCaptionKey, type CaptionGate } from '../hints';
+import { BUBBLE_TEXT_NEW_PX, bubbleLines } from './bubbleLines';
 import { Harness, config } from './helpers';
+
+/** One event of a tick's input. */
+type Ev = NonNullable<Parameters<Harness['input']>[0]>[number];
 
 const FREE: CaptionGate = { otherOnScreen: false, calm: true };
 const OTHER: CaptionGate = { otherOnScreen: true, calm: false };
@@ -31,6 +36,16 @@ function d3(): CompiledContent {
     a.map((x) => (x.kind === 'timeStop' ? { ...x, everyMs: 14000, radius: 120, freezeMs: 0, legendaryFreezeMs: 0, statuses: [{ kind: 'mark', magnitudeBp: 2000, durationMs: 4000 }] } : x)),
   );
   withAbility('emp_saboteur', (a) => a.map((x) => (x.kind === 'emp' ? { ...x, radius: 120, hardlightOffMs: 3000 } : x)));
+  // the three cards with drop 3's own lines for shared captions (A18.17.18): the Tankette's tracked rush, the Board
+  // Bandit's small overrun and the Assault Gun's stagger on its splash shell
+  withAbility('tankette', (a) => [...a.filter((x) => x.kind !== 'firstHitBonus'), { kind: 'firstHitBonus', multBp: 20000, knockback: 0, idleResetMs: 2000, runUpLu: 120, chargeSpeedBp: 5000 }]);
+  withAbility('void_skimmer', (a) => [...a, { kind: 'overrun', maxSize: 'small', trampleBp: 5000, everyMs: 2000 }]);
+  withAbility('dive_bomber', (a) => [
+    ...a.filter((x) => x.kind !== 'dive'),
+    { kind: 'dive', everyMs: 6000, searchLu: 300, minTargets: 2, telegraphMs: 2000, shape: 'bomb', halfLu: 50, damage: 170, dmgType: 'blast', maxTargets: 6, sideLockoutMs: 2000, escortLu: 60 },
+  ]);
+  const gun = units.assault_gun as UnitDef;
+  units.assault_gun = { ...gun, attacks: gun.attacks.map((a, k) => (k === 0 ? { ...a, shove: { every: 3, knockback: 0 } } : a)) };
   return { ...c, units };
 }
 
@@ -39,26 +54,67 @@ const harness = (): Harness => new Harness(config({ content: D3 }));
 
 describe('drop-3 captions: the strings', () => {
   it('lead with the chip word in the template, and the glint says what to do', () => {
-    const lead: Record<string, string> = { fuse: 'Fuse', dive: 'Dive', diveStrafe: 'Dive', coverHardlight: 'Cover', sunderPulse: 'Sunder' };
+    const lead: Record<string, string> = {
+      fuse: 'Fuse',
+      dive: 'Dive',
+      diveStrafe: 'Dive',
+      coverHardlight: 'Cover',
+      sunderPulse: 'Sunder',
+      momentumRush: 'Momentum',
+      overrunSmall: 'Overrun',
+      shoveShell: 'Stagger',
+    };
     for (const [k, word] of Object.entries(lead)) {
       const text = i18n.t(`hint.sig.${k}`);
-      expect(text, k).toMatch(new RegExp(`^${word}: [a-z].*\\. [A-Z][^.]*\\.$`));
-      // the copy guide: no em dash, no "lu", no exclamation, fits the bubble in two lines at 844 x 390
-      expect(text, k).not.toMatch(/—|\blu\b|!/);
-      expect(text.length, k).toBeLessThanOrEqual(125);
+      expect(text, k).toMatch(new RegExp(`^${word}: [a-z].*\\.( [A-Z][^.]*\\.)?$`));
+      // the copy guide: no em dash, no "lu", no exclamation; nothing the unanchored bubble does not show ("this wall",
+      // "its ability"), and a unit never wraps away from its number
+      expect(text, k).not.toMatch(/—|\blu\b|!|\bthis\b|ability/);
+      expect(text, k).not.toMatch(/\d s\b/);
     }
-    expect(i18n.t('hint.sig.primed')).toBe('A glint means its ability is ready. Spend it on a cheap troop, then send your wave.');
+    // the stance button is "Charge": no Momentum line says it
+    expect(i18n.t(SIG_DROP3_KEYS.momentum)).not.toMatch(/charge/i);
+    // one phrasing for one act: both Dive lines say "Shoot the plane down"
+    for (const k of ['hint.sig.dive', SIG_DIVE_STRAFE_KEY]) expect(i18n.t(k), k).toContain('Shoot the plane down first');
+    expect(i18n.t('hint.sig.primed')).toBe('A glinting enemy has its strike ready. Bait it with a cheap troop, then send your wave.');
     expect(SIG_DIVE_STRAFE_KEY).toBe('hint.sig.diveStrafe');
     // the strafe line never promises that walking clears it (A18.17.18: a strafe cannot be walked off)
     expect(i18n.t(SIG_DIVE_STRAFE_KEY)).not.toMatch(/moving|bomb|shadow/);
     expect(i18n.t('hint.sig.dive')).toMatch(/shadow/);
   });
 
+  // Drop 2's rule (REVIEW-D3V phase 2 item 3): every caption takes two lines in the bubble at 844 x 390, measured with
+  // the text face's widths (`bubbleLines.ts`), and at most three at 1280 x 720, where the font is larger.
+  it('take two lines in the bubble at 844 x 390 and at most three at 1280 x 720, drop 1 and drop 2 included', () => {
+    const sig = (tutorialStrings as { hint: { sig: Record<string, string> } }).hint.sig;
+    expect(Object.keys(sig).length).toBeGreaterThanOrEqual(23);
+    const drop3 = ['fuse', 'dive', 'diveStrafe', 'coverHardlight', 'sunderPulse', 'primed', 'momentumRush', 'overrunSmall', 'shoveShell'];
+    for (const k of Object.keys(sig)) {
+      const text = i18n.t(`hint.sig.${k}`);
+      const box = drop3.includes(k) ? BUBBLE_TEXT_NEW_PX : undefined;
+      expect(bubbleLines(text, 844, box), `${k} at 844 x 390: "${text}"`).toBeLessThanOrEqual(2);
+      expect(bubbleLines(text, 1280, box), `${k} at 1280 x 720`).toBeLessThanOrEqual(3);
+    }
+  });
+
+  it('measure as REVIEW-D3V did in the live bubble (the model behind the line test)', () => {
+    // the old lines it measured: three lines at 844 x 390 for four of them, four at 1280 x 720 for the strafe
+    const old = {
+      dive: 'Dive: the shadow marks standing troops, and the bomb falls 2 s later. Down the plane first, or keep the group moving.',
+      diveStrafe: 'Dive: the dotted strip marks standing troops, and the strafe hits it 2 s later. Shoot the fighter down first, or spread out.',
+      coverHardlight: 'Cover: bolts and bullets glance off this hardlight wall. Lobs pass; the EMP Saboteur switches it off.',
+      sunderPulse: 'Sunder: troops in the ring take 20% more damage for 4 s. Strike now, or bait the next pulse.',
+    };
+    for (const [k, text] of Object.entries(old)) expect(bubbleLines(text, 844), k).toBe(3);
+    expect(bubbleLines(old.diveStrafe, 1280)).toBe(4);
+    expect(bubbleLines(i18n.t('hint.sig.square'), 844)).toBe(2);
+  });
+
   // Every number in a drop-3 string is read from the data (PLAN-3 2.9): checked on CONTENT-3's overlay once it exists.
   const sig3 = SIGNATURE_DROP_IDS.includes(3) ? contentFor({ signatures: 3 }) : null;
   it.skipIf(sig3 === null)('quote the numbers the drop-3 data holds', () => {
     const c = sig3!;
-    const secs = (key: string): number[] => [...i18n.t(key).matchAll(/(\d+) s\b/g)].map((m) => Number(m[1]));
+    const secs = (key: string): number[] => [...i18n.t(key).matchAll(/(\d+)\u00a0s\b/g)].map((m) => Number(m[1]));
     for (const u of Object.values(c.units)) {
       for (const a of u.attacks) if (a.fuse) expect(secs('hint.sig.fuse'), u.id).toEqual([a.fuse.delayMs / 1000]);
       for (const ab of u.abilities) {
@@ -89,7 +145,7 @@ describe('drop-3 captions: Fuse, Dive and the pulse warn at once', () => {
     const r = c.update(h.input([{ e: 'fuse', id: mine.id, by: bomberA.id, phase: 'stuck', x: 2000, blastTick: h.state.tick + 40 }]), UNCALM);
     expect(r.ended).toBe('sig.momentum');
     expect(r.show?.textKey).toBe('hint.sig.fuse');
-    expect(c.waiting()).toEqual([{ family: 'momentum', textKey: 'hint.sig.momentum' }]);
+    expect(c.waiting()).toEqual([{ family: 'momentum', textKey: SIG_DROP3_KEYS.momentum }]);
   });
 
   it('let a Fuse warning wait only until its blast, and never carry it', () => {
@@ -124,8 +180,11 @@ describe('drop-3 captions: Fuse, Dive and the pulse warn at once', () => {
     expect(bomb.update(h.input([dive(enemyBomber.id, 'bomb')]), UNCALM).show?.textKey).toBe('hint.sig.dive');
     const strafe = new SignatureCaptions();
     expect(strafe.update(h.input([dive(enemyStrafer.id, 'strafe')]), UNCALM).show?.textKey).toBe(SIG_DIVE_STRAFE_KEY);
-    // one Dive caption per profile, whichever shape came first
-    expect(strafe.shown()).toEqual({ 'sig.dive': 1 });
+    // the strafe counts apart from the bomb (REVIEW-D3V N3): a player who met the bomb first still reads the strafe's line
+    expect(strafe.shown()).toEqual({ 'sig.diveStrafe': 1 });
+    const both = new SignatureCaptions({ shown: { 'sig.dive': 1 } });
+    expect(both.update(h.input([dive(enemyBomber.id, 'bomb')]), UNCALM).show).toBeNull();
+    expect(both.update(h.input([dive(enemyStrafer.id, 'strafe')]), UNCALM).show?.id).toBe('sig.diveStrafe');
     // a dive met while another text shows waits only until it lands
     const late = new SignatureCaptions();
     late.update(h.input([dive(enemyBomber.id, 'bomb')]), OTHER);
@@ -236,6 +295,142 @@ describe('drop-3 captions: the hardlight wall and the glint wait for a calm scre
     empty.addUnit(1, 'barrier_trooper', 5000);
     expect(next.update(empty.input(), FREE).show?.family).toBe('coverHardlight');
     expect(SIG_CAPTION.showTicks).toBe(100);
+  });
+});
+
+describe("drop 3's lines for the shared captions (REVIEW-D3V phase 2 item 4)", () => {
+  it('give the Tankette, the Board Bandit and the Assault Gun lines that are true for them', () => {
+    expect(D3.units.assault_gun!.attacks[0]!.splashRadius ?? 0).toBeGreaterThan(0);
+    const h = harness();
+    const tank = h.addUnit(1, 'tankette', 5000_000);
+    const bandit = h.addUnit(1, 'void_skimmer', 5000_000);
+    const gun = h.addUnit(1, 'assault_gun', 5000_000);
+    const mine = h.addUnit(0, 'rifleman', 4900_000);
+    const first = (ev: Ev): string | undefined => new SignatureCaptions().update(h.input([ev]), FREE).show?.textKey;
+    expect(first({ e: 'charged', id: tank.id, on: true })).toBe(SIG_DROP3_KEYS.momentum);
+    expect(first({ e: 'trampled', id: mine.id, by: bandit.id })).toBe(SIG_DROP3_KEYS.overrun);
+    expect(first({ e: 'attackStarted', id: gun.id, targetId: mine.id, windupTicks: 10, attackIndex: 0, shove: true })).toBe(SIG_DROP3_KEYS.shove);
+    // the count is the family's: one Momentum caption per profile, whichever line it showed
+    const c = new SignatureCaptions();
+    c.update(h.input([{ e: 'charged', id: tank.id, on: true }]), FREE);
+    expect(c.shown()).toEqual({ 'sig.momentum': 1 });
+  });
+
+  it("keep drop 1's and drop 2's lines for their own cards", () => {
+    const h = new Harness(config({ content: contentFor({ signatures: 2 }) }));
+    const cuirassier = h.addUnit(1, 'cuirassier', 5000_000);
+    const matriarch = h.addUnit(1, 'mammoth_matriarch', 5000_000);
+    const tractor = h.addUnit(1, 'steam_tractor', 5000_000);
+    const mine = h.addUnit(0, 'fusilier', 4900_000);
+    const first = (ev: Ev): string | undefined => new SignatureCaptions().update(h.input([ev]), FREE).show?.textKey;
+    expect(first({ e: 'charged', id: cuirassier.id, on: true })).toBe('hint.sig.momentum');
+    expect(first({ e: 'trampled', id: mine.id, by: matriarch.id })).toBe('hint.sig.overrun');
+    expect(first({ e: 'attackStarted', id: tractor.id, targetId: mine.id, windupTicks: 10, attackIndex: 0, shove: true })).toBe('hint.sig.shove');
+  });
+
+  // Every card that can fire each caption, in every content: a card with a tracked rush, a small overrun or a splash
+  // stagger reads drop 3's line, and none exists before drop 3, so drop 1's and drop 2's lines are only ever read for
+  // the cards they were written for.
+  const traits = (c: CompiledContent): { rush: string[]; small: string[]; shell: string[]; plain: Record<string, string[]> } => {
+    const r = { rush: [] as string[], small: [] as string[], shell: [] as string[], plain: { momentum: [] as string[], overrun: [] as string[], shove: [] as string[] } };
+    for (const u of Object.values(c.units)) {
+      for (const a of u.abilities) {
+        if (a.kind === 'firstHitBonus' && (a.chargeSpeedBp ?? 0) > 0) (a.knockback === 0 ? r.rush : r.plain.momentum!).push(u.id);
+        if (a.kind === 'overrun') (a.maxSize === 'small' ? r.small : r.plain.overrun!).push(u.id);
+      }
+      for (const a of u.attacks) if (a.shove) ((a.splashRadius ?? 0) > 0 ? r.shell : r.plain.shove!).push(u.id);
+    }
+    return r;
+  };
+  it('find no tracked rush, small overrun or splash stagger on live, drop-1 or drop-2 content', () => {
+    for (const c of [content, contentFor({ signatures: 1 }), contentFor({ signatures: 2 })]) {
+      const t = traits(c);
+      expect([...t.rush, ...t.small, ...t.shell]).toEqual([]);
+    }
+    expect(traits(contentFor({ signatures: 2 })).plain.overrun).toContain('mammoth_matriarch');
+    expect(traits(contentFor({ signatures: 1 })).plain.momentum).toContain('tuskback');
+  });
+  const sig3 = SIGNATURE_DROP_IDS.includes(3) ? contentFor({ signatures: 3 }) : null;
+  it.skipIf(sig3 === null)("read drop 3's line for every drop-3 card that fires one, and the old line only for medium overrunners and melee shovers", () => {
+    const c = sig3!;
+    const t = traits(c);
+    const h = new Harness(config({ content: c }));
+    const mine = h.addUnit(0, c.units.rifleman ? 'rifleman' : Object.keys(c.units)[0]!, 4900_000);
+    const line = (ev: (id: number) => Ev, card: string): string | undefined => {
+      const u = h.addUnit(1, card, 5000_000);
+      return new SignatureCaptions().update(h.input([ev(u.id)]), FREE).show?.textKey;
+    };
+    for (const id of t.rush) expect(line((u) => ({ e: 'charged', id: u, on: true }), id), id).toBe(SIG_DROP3_KEYS.momentum);
+    for (const id of t.small) expect(line((u) => ({ e: 'trampled', id: mine.id, by: u }), id), id).toBe(SIG_DROP3_KEYS.overrun);
+    for (const id of t.shell) expect(line((u) => ({ e: 'attackStarted', id: u, targetId: mine.id, windupTicks: 10, attackIndex: 0, shove: true }), id), id).toBe(SIG_DROP3_KEYS.shove);
+    // the old Momentum line names braced spears: no drop-3 charger may read it
+    for (const id of t.plain.momentum!) expect(c.units[id]!.age === 'modern' || c.units[id]!.age === 'future', id).toBe(false);
+  });
+});
+
+describe('drop-3 captions: what they are about, and the HUD moments', () => {
+  it("name their subject: the diver and its shadow or strip, the charge's carrier and planter, the pulse's ring, the glint, the wall", () => {
+    const h = harness();
+    const diver = h.addUnit(1, 'dive_bomber', 4000_000);
+    const mine = h.addUnit(0, 'tankette', 2000_000);
+    const bomber = h.addUnit(1, 'sticky_bomber', 2100_000);
+    const hermit = h.addUnit(1, 'gravity_sage', 6000_000);
+    const barrier = h.addUnit(1, 'barrier_trooper', 5000_000);
+    const show = (ev: Ev, o = {}) => new SignatureCaptions(o).update(h.input([ev]), FREE).show;
+    expect(show({ e: 'dive', id: diver.id, phase: 'telegraph', shape: 'bomb', x: 3000_000, halfLu: 50, impactTick: h.state.tick + 40 })?.subject).toEqual({ ids: [diver.id], points: [{ x: 3000_000, halfLu: 50 }] });
+    expect(show({ e: 'fuse', id: mine.id, by: bomber.id, phase: 'stuck', x: 2000_000, blastTick: h.state.tick + 40 })?.subject).toEqual({ ids: [mine.id, bomber.id], points: [{ x: 2000_000, halfLu: 0 }] });
+    expect(show({ e: 'abilityUsed', id: hermit.id, ability: 'timeStop', x: 6000_000 })?.subject).toEqual({ ids: [hermit.id], points: [{ x: 6000_000, halfLu: 120 }] });
+    expect(show({ e: 'glanced', id: barrier.id, by: barrier.id, sourceId: 1, kind: 'cover', x: 0 })?.subject).toEqual({ ids: [barrier.id], points: [] });
+    // calmer captions name none (the bubble keeps its place)
+    expect(show({ e: 'charged', id: mine.id, on: true })?.subject).toBeUndefined();
+  });
+
+  it('let a HUD moment hold back a new caption, an urgent one until its moment is over, and never end one already up', () => {
+    const h = harness();
+    const diver = h.addUnit(1, 'dive_bomber', 4000_000);
+    const tank = h.addUnit(1, 'tankette', 5000_000);
+    const MOMENT: CaptionGate = { otherOnScreen: false, calm: true, moment: true };
+    const dive = (): Ev => ({ e: 'dive', id: diver.id, phase: 'telegraph', shape: 'bomb', x: 3000_000, halfLu: 50, impactTick: h.state.tick + 40 });
+    const c = new SignatureCaptions();
+    expect(c.update(h.input([dive()]), MOMENT).show).toBeNull();
+    h.advance(20);
+    expect(c.update(h.input(), MOMENT).show).toBeNull();
+    // the banner leaves before the landing: the warning shows then
+    h.advance(5);
+    expect(c.update(h.input(), FREE).show?.family).toBe('dive');
+    // a caption already up stays while a moment shows
+    h.advance(1);
+    expect(c.update(h.input(), MOMENT)).toEqual({ show: null, ended: null });
+    // a warning whose landing passes under a banner is dropped
+    const late = new SignatureCaptions();
+    late.update(h.input([dive()]), MOMENT);
+    h.advance(40);
+    expect(late.update(h.input(), FREE).show).toBeNull();
+    // a calm caption waits out the banner too
+    const calm = new SignatureCaptions();
+    expect(calm.update(h.input([{ e: 'charged', id: tank.id, on: true }]), MOMENT).show).toBeNull();
+    h.advance(1);
+    expect(calm.update(h.input(), FREE).show?.family).toBe('momentum');
+  });
+
+  it("show the glint no later than its card's cycle comes round, and never carry it (REVIEW-D3V N1)", () => {
+    const h = harness();
+    const diver = h.addUnit(1, 'dive_bomber', 4000_000);
+    const at = 3000_000;
+    h.addUnit(0, 'trench_raider', at + 30_000);
+    const spent = () => h.input([{ e: 'primed', id: diver.id, on: false }, { e: 'dive', id: diver.id, phase: 'telegraph', shape: 'bomb', x: at, halfLu: 50, impactTick: h.state.tick + 40 }]);
+    const every = (D3.units.dive_bomber!.abilities.find((a) => a.kind === 'dive') as { everyMs: number }).everyMs;
+    const cycle = Math.ceil((every * 20) / 1000);
+    expect(cycle).toBeLessThan(SIG_CAPTION.waitTicks);
+    const c = new SignatureCaptions({ shown: { 'sig.dive': 1 } });
+    c.update(spent(), OTHER);
+    expect(c.waiting()).toEqual([]);
+    h.advance(cycle - 1);
+    expect(c.update(h.input(), FREE).show?.family).toBe('primed');
+    const late = new SignatureCaptions({ shown: { 'sig.dive': 1 } });
+    late.update(spent(), OTHER);
+    h.advance(cycle);
+    expect(late.update(h.input(), FREE).show).toBeNull();
   });
 });
 

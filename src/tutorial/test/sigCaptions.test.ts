@@ -42,6 +42,7 @@ describe('first-seen signature captions', () => {
       // drop 3 (the primed glint has no chip, so its line has no keyword: its own test, sigCaptions3.test.ts)
       fuse: 'Fuse',
       dive: 'Dive',
+      diveStrafe: 'Dive',
       coverHardlight: 'Cover',
       sunderPulse: 'Sunder',
     };

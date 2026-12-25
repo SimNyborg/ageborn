@@ -155,12 +155,15 @@
       "overrun": "Overrun: it tramples through small and medium troops. Braced and bigger troops stop it.",
       "firingLine": "Firing Line: line troops side by side shoot harder over a kneeling front. Shells break it up.",
       "square": "Square: line troops close ranks and brace against a charge or a leap. Shoot or shell it instead.",
-      "fuse": "Fuse: the charge blows 2 s after it sticks. Stop the Sticky Bomber before then and it fizzles.",
-      "dive": "Dive: the shadow marks standing troops, and the bomb falls 2 s later. Down the plane first, or keep the group moving.",
-      "diveStrafe": "Dive: the dotted strip marks standing troops, and the strafe hits it 2 s later. Shoot the fighter down first, or spread out.",
-      "coverHardlight": "Cover: bolts and bullets glance off this hardlight wall. Lobs pass; the EMP Saboteur switches it off.",
-      "sunderPulse": "Sunder: troops in the ring take 20% more damage for 4 s. Strike now, or bait the next pulse.",
-      "primed": "A glint means its ability is ready. Spend it on a cheap troop, then send your wave."
+      "fuse": "Fuse: the charge blows 2\u00a0s after it sticks. Stop the Sticky Bomber before then and it fizzles.",
+      "dive": "Dive: a bomb hits the shadow 2\u00a0s later. Shoot the plane down first, or keep your troops moving.",
+      "diveStrafe": "Dive: a strafe hits the dotted strip 2\u00a0s later. Shoot the plane down first, or spread out.",
+      "coverHardlight": "Cover: straight shots glance off hardlight. Lobs pass; the EMP Saboteur switches it off.",
+      "sunderPulse": "Sunder: troops in the ring take 20% more damage for 4\u00a0s. Hit them now, or bait the pulse.",
+      "primed": "A glinting enemy has its strike ready. Bait it with a cheap troop, then send your wave.",
+      "momentumRush": "Momentum: a clear run speeds it up and doubles its first hit. A slow or a stop ends the rush.",
+      "overrunSmall": "Overrun: it rides over small troops and tramples them. Bigger or braced troops and forts stop it.",
+      "shoveShell": "Stagger: every third shell staggers the troop it lands on and spoils its swing or aim."
     },
     "lead": {
       "first": "Tap one of your troops to lead it.",

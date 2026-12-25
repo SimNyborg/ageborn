@@ -258,6 +258,8 @@ export const SIG_CAPTION_FAMILIES = [
   // drop 3 (A18.17.18, PLAN-3 6.8)
   'fuse',
   'dive',
+  // the strafe's line counts apart from the bomb's (a player who met the bomb first still learns a strafe cannot be walked off)
+  'diveStrafe',
   'coverHardlight',
   'sunderPulse',
   'primed',
@@ -272,7 +274,7 @@ export type SigCaptionFamily = (typeof SIG_CAPTION_FAMILIES)[number];
  * the player can still answer: a charge stuck on one of the player's troops until its blast tick, an enemy dive until
  * its landing tick, a Sunder pulse while its mark lasts.
  */
-const URGENT: ReadonlySet<SigCaptionFamily> = new Set<SigCaptionFamily>(['tunnel', 'fuse', 'dive', 'sunderPulse']);
+const URGENT: ReadonlySet<SigCaptionFamily> = new Set<SigCaptionFamily>(['tunnel', 'fuse', 'dive', 'diveStrafe', 'sunderPulse']);
 
 /**
  * The most a troop may cost to count as a bait for the primed caption (drop 3): the price of an age's cheapest
@@ -289,11 +291,23 @@ export const PRIMED_BAIT_MAX = 2;
  */
 export const SIG_CAPTION = { showTicks: sec(5), waitTicks: sec(15), quietTicks: sec(10), requeueTicks: sec(2), urgentWaitTicks: sec(1.5) } as const;
 
-/** A caption on screen: its id (also its count's key in `SaveDoc.tutorial.hintsShown`) and its text. */
+/**
+ * What a drop-3 caption is about, so the bubble can keep clear of it on screen (REVIEW-D3V: the Dive warning covered
+ * the plane it told the player to shoot down): the troops it names (the diver, the charge's carrier and planter, the
+ * pulse's source, the glinting troop, the hardlight wall) and the lane points it marks (the locked shadow or strip, the
+ * pulse's ring), each a world x in milli-lu with its half width in lu. The battle turns them into screen rects.
+ */
+export interface CaptionSubject {
+  ids: readonly number[];
+  points: readonly { x: number; halfLu: number }[];
+}
+
+/** A caption on screen: its id (also its count's key in `SaveDoc.tutorial.hintsShown`), its text and what it is about. */
 export interface SignatureCaption {
   id: string;
   family: SigCaptionFamily;
   textKey: string;
+  subject?: CaptionSubject;
 }
 
 /** A caption still waiting when a match ends: it carries to the next match (F1). */
@@ -308,6 +322,11 @@ export interface CaptionGate {
   otherOnScreen: boolean;
   /** No tutorial prompt is due and none showed in the last 10 s: a caption may start. */
   calm: boolean;
+  /**
+   * One of the HUD's big moment banners is up (Overdrive, an evolve, a phase, blocked at their gate; REVIEW-D3V): no
+   * caption starts, an urgent one included (it waits as long as its moment lasts), but a caption already up stays.
+   */
+  moment?: boolean;
 }
 
 export interface SignatureCaptionsOptions {
@@ -337,9 +356,18 @@ export const SIG_PLUNDER_KEY = 'hint.sig.raiderPlunder';
 
 /**
  * The Dive caption's text for a strafe (drop 3): the Strafer marks a dotted strip and a strafe cannot be walked off, so
- * its line differs from the bomb's; one Dive caption per profile, whichever shape came first.
+ * its line differs from the bomb's, and it is its own caption (`sig.diveStrafe`), counted apart from the bomb's.
  */
 export const SIG_DIVE_STRAFE_KEY = 'hint.sig.diveStrafe';
+
+/**
+ * Drop 3's own lines for three shared captions (PLAN-3 2.9: a caption a drop-3 card fires must be true for it), chosen
+ * by the card's data, so drop 1's and drop 2's lines stay as they are: a run-up charger that pushes nobody
+ * (`chargeSpeedBp` with knockback 0, the Tankette's tracked rush: no spears in its age; a slow or a stop ends it), an overrunner that
+ * tramples small troops only (the Board Bandit), and a stagger on a splash shell (the Assault Gun: no blow, and it
+ * spoils an aim too).
+ */
+export const SIG_DROP3_KEYS = { momentum: 'hint.sig.momentumRush', overrun: 'hint.sig.overrunSmall', shove: 'hint.sig.shoveShell' } as const;
 
 /** The content's cards by what can fire a caption, found once per match. */
 interface CaptionTraits {
@@ -354,6 +382,14 @@ interface CaptionTraits {
   pulse: ReadonlyMap<string, number>;
   /** Drop 3: primed cards, with the reach of their cycle in milli-lu (the EMP's or the pulse's radius; a dive's from its event). */
   primed: ReadonlyMap<string, number>;
+  /** Drop 3: primed cards, with the ticks their cycle takes to come round (the glint waits no longer). */
+  cycle: ReadonlyMap<string, number>;
+  /** Drop 3: the pulse cards' ring radius in lu (the warning's subject). */
+  ring: ReadonlyMap<string, number>;
+  /** Drop 3's own lines (`SIG_DROP3_KEYS`): the cards whose Momentum, Overrun or stagger they describe. */
+  rush: ReadonlySet<string>;
+  smallOverrun: ReadonlySet<string>;
+  shellStagger: ReadonlySet<string>;
 }
 
 interface Waiting {
@@ -362,8 +398,12 @@ interface Waiting {
   /** The tick it started waiting (a carried one waits without limit). */
   tick: number;
   carried: boolean;
-  /** Drop 3's urgent warnings: the tick the moment it warns about is over (a blast, a landing, a mark's end). */
+  /**
+   * Drop 3's urgent warnings: the tick the moment it warns about is over (a blast, a landing, a mark's end); the glint:
+   * the tick its cycle can be lit again (it shows next to a bait or not at all).
+   */
   until?: number;
+  subject?: CaptionSubject;
 }
 
 /**
@@ -431,10 +471,10 @@ export class SignatureCaptions {
 
   /**
    * The captions still waiting, for the next match (F1: a caption met late, or in the training match, is not lost).
-   * An urgent one is about the moment it was met, so it stays behind.
+   * An urgent one, or a glint, is about the moment it was met, so it stays behind (the next bait brings the glint back).
    */
   waiting(): WaitingCaption[] {
-    return this.pending.filter((p) => !URGENT.has(p.family)).map((p) => ({ family: p.family, textKey: p.textKey }));
+    return this.pending.filter((p) => !URGENT.has(p.family) && p.until === undefined).map((p) => ({ family: p.family, textKey: p.textKey }));
   }
 
   /** The player dismissed the caption (a tap on the bubble). Returns its id, or null. */
@@ -462,7 +502,10 @@ export class SignatureCaptions {
       const same = this.pending.find((p) => p.family === met.family);
       if (same) {
         same.tick = same.carried ? same.tick : tick;
-        if (same.until !== undefined && met.until !== undefined) same.until = Math.max(same.until, met.until);
+        if (same.until !== undefined && met.until !== undefined && met.until >= same.until) {
+          same.until = met.until;
+          if (met.subject) same.subject = met.subject;
+        }
       } else this.pending.push({ ...met, tick, carried: false });
     }
     if (!this.quiet) {
@@ -475,7 +518,8 @@ export class SignatureCaptions {
     let ended: string | null = null;
     const cur = this.current;
     // an urgent caption (a Sapper's telegraph) replaces a calmer one on screen
-    const urgent = this.quiet || gate.otherOnScreen ? -1 : this.pending.findIndex((p) => URGENT.has(p.family));
+    // (a HUD moment banner holds every new caption back, urgent ones too, but ends none)
+    const urgent = this.quiet || gate.otherOnScreen || gate.moment === true ? -1 : this.pending.findIndex((p) => URGENT.has(p.family));
     if (cur && (tick >= cur.until || gate.otherOnScreen || (urgent >= 0 && !URGENT.has(cur.caption.family)))) {
       ended = cur.caption.id;
       this.current = null;
@@ -490,7 +534,7 @@ export class SignatureCaptions {
       // the urgent caption skips the calm and the rest (`urgent` counted the queue before a cut caption went back in)
       return { show: this.start(this.pending.findIndex((p) => URGENT.has(p.family)), tick), ended };
     }
-    if (this.quiet || this.current || gate.otherOnScreen || !gate.calm || tick - this.lastEnd < SIG_CAPTION.quietTicks) return { show: null, ended };
+    if (this.quiet || this.current || gate.otherOnScreen || gate.moment === true || !gate.calm || tick - this.lastEnd < SIG_CAPTION.quietTicks) return { show: null, ended };
     const k = this.pending.findIndex((p) => !p.carried || this.onField(p.family, i));
     if (k < 0) return { show: null, ended };
     return { show: this.start(k, tick), ended };
@@ -501,7 +545,7 @@ export class SignatureCaptions {
     const next = this.pending.splice(k, 1)[0]!;
     const id = sigCaptionId(next.family);
     this.counts[id] = (this.counts[id] ?? 0) + 1;
-    const caption: SignatureCaption = { id, family: next.family, textKey: next.textKey };
+    const caption: SignatureCaption = { id, family: next.family, textKey: next.textKey, ...(next.subject ? { subject: next.subject } : {}) };
     this.current = { caption, since: tick, until: tick + SIG_CAPTION.showTicks };
     return caption;
   }
@@ -510,20 +554,57 @@ export class SignatureCaptions {
     return (this.counts[sigCaptionId(f)] ?? 0) > 0;
   }
 
-  /** The caption an event can fire (its family, text and, for a drop-3 warning, the tick it is over), or null. */
-  private met(e: SimEvent, i: TickInput): { family: SigCaptionFamily; textKey: string; until?: number } | null {
+  /**
+   * The caption an event can fire (its family, text and, for a drop-3 warning or the glint, the tick it is over and
+   * what it is about), or null.
+   */
+  private met(e: SimEvent, i: TickInput): { family: SigCaptionFamily; textKey: string; until?: number; subject?: CaptionSubject } | null {
     const f = this.familyOf(e, i);
     if (f === null) return null;
     const until = this.untilOf(f, e, i);
-    // the raider's second trigger: gold leaving the player says why
-    const textKey = e.e === 'plundered' ? SIG_PLUNDER_KEY : e.e === 'dive' && e.shape === 'strafe' ? SIG_DIVE_STRAFE_KEY : sigCaptionKey(f);
-    return { family: f, textKey, ...(until !== undefined ? { until } : {}) };
+    const subject = this.subjectOf(f, e, i);
+    return { family: f, textKey: this.textOf(f, e, i), ...(until !== undefined ? { until } : {}), ...(subject ? { subject } : {}) };
   }
 
-  /** Drop 3's warnings: the tick the moment is over (the blast, the landing, the mark's end). */
+  /** A caption's line: the raider's second trigger (gold leaving the player says why), drop 3's own lines, else the family's. */
+  private textOf(f: SigCaptionFamily, e: SimEvent, i: TickInput): string {
+    if (e.e === 'plundered') return SIG_PLUNDER_KEY;
+    const t = this.traitsOf(i);
+    const card = (id: number): string | undefined => i.state.units.find((x) => x.id === id)?.card;
+    if (f === 'momentum' && e.e === 'charged' && t.rush.has(card(e.id) ?? '')) return SIG_DROP3_KEYS.momentum;
+    if (f === 'overrun' && e.e === 'trampled' && t.smallOverrun.has(card(e.by) ?? '')) return SIG_DROP3_KEYS.overrun;
+    if (f === 'shove' && e.e === 'attackStarted' && t.shellStagger.has(card(e.id) ?? '')) return SIG_DROP3_KEYS.shove;
+    return sigCaptionKey(f);
+  }
+
+  /** What a drop-3 caption is about (the bubble keeps clear of it), or undefined. */
+  private subjectOf(f: SigCaptionFamily, e: SimEvent, i: TickInput): CaptionSubject | undefined {
+    if (e.e === 'fuse') return { ids: [e.id, e.by], points: [{ x: e.x, halfLu: 0 }] };
+    if (e.e === 'dive') return { ids: [e.id], points: [{ x: e.x, halfLu: e.halfLu }] };
+    if (f === 'sunderPulse' && e.e === 'abilityUsed') {
+      const u = i.state.units.find((x) => x.id === e.id);
+      return { ids: [e.id], points: [{ x: e.x, halfLu: u ? (this.traitsOf(i).ring.get(u.card) ?? 0) : 0 }] };
+    }
+    if (f === 'primed' && e.e === 'primed') return { ids: [e.id], points: [] };
+    if (f === 'coverHardlight') {
+      if (e.e === 'hardlight') return { ids: [e.id], points: [] };
+      if (e.e === 'glanced') return { ids: [e.by], points: [] };
+      if (e.e === 'formed') return { ids: [...e.ids], points: [] };
+    }
+    return undefined;
+  }
+
+  /**
+   * Drop 3's warnings: the tick the moment is over (the blast, the landing, the mark's end). The glint: the tick its
+   * cycle can come round again (REVIEW-D3V N1: shown 15 s after its bait, it could sit beside a lit glint).
+   */
   private untilOf(f: SigCaptionFamily, e: SimEvent, i: TickInput): number | undefined {
     if (f === 'fuse' && e.e === 'fuse') return e.blastTick;
-    if (f === 'dive' && e.e === 'dive') return e.impactTick;
+    if ((f === 'dive' || f === 'diveStrafe') && e.e === 'dive') return e.impactTick;
+    if (f === 'primed' && e.e === 'primed') {
+      const u = i.state.units.find((x) => x.id === e.id);
+      return i.state.tick + Math.min(SIG_CAPTION.waitTicks, u ? (this.traitsOf(i).cycle.get(u.card) ?? SIG_CAPTION.waitTicks) : SIG_CAPTION.waitTicks);
+    }
     if (f === 'sunderPulse' && e.e === 'abilityUsed') {
       const u = i.state.units.find((x) => x.id === e.id);
       return i.state.tick + (u ? (this.traitsOf(i).pulse.get(u.card) ?? 0) : 0);
@@ -579,7 +660,7 @@ export class SignatureCaptions {
         // drop 3: an enemy diver locking its point, warned while its shadow or strip is down
         if (e.phase !== 'telegraph') return null;
         const u = i.state.units.find((x) => x.id === e.id);
-        return u && u.side !== i.side ? 'dive' : null;
+        return u && u.side !== i.side ? (e.shape === 'strafe' ? 'diveStrafe' : 'dive') : null;
       }
       case 'abilityUsed': {
         // drop 3: a Sunder pulse (a Time Stop that marks), either side's: strike now, or bait the next one
@@ -657,24 +738,39 @@ export class SignatureCaptions {
       const hardlight = new Set<string>();
       const pulse = new Map<string, number>();
       const primed = new Map<string, number>();
+      const cycle = new Map<string, number>();
+      const ring = new Map<string, number>();
+      const rush = new Set<string>();
+      const smallOverrun = new Set<string>();
+      const shellStagger = new Set<string>();
       for (const u of Object.values(i.config.content.units)) {
+        if (u.attacks.some((a) => a.shove !== undefined && (a.splashRadius ?? 0) > 0)) shellStagger.add(u.id);
         if (u.attacks[0]?.aim === true) aim.add(u.id);
         if (u.abilities.some((a) => a.kind === 'hardened')) hardened.add(u.id);
         if (u.formation === 'line') line.add(u.id);
         let reach = 0;
+        let every = 0;
         for (const a of u.abilities) {
+          // a run-up charger that pushes nobody: drop 3's tracked rush (its first hit is a shell; drops 1 and 2 knock back 30)
+          if (a.kind === 'firstHitBonus' && (a.chargeSpeedBp ?? 0) > 0 && a.knockback === 0) rush.add(u.id);
+          if (a.kind === 'overrun' && a.maxSize === 'small') smallOverrun.add(u.id);
+          if (a.kind === 'emp' || a.kind === 'timeStop' || a.kind === 'dive') every = Math.max(every, a.everyMs);
           if (a.kind === 'cover' && a.hardlight === true) hardlight.add(u.id);
           if (a.kind === 'timeStop' && a.statuses && a.statuses.length > 0) {
             const ms = Math.max(...a.statuses.map((s) => s.durationMs));
             pulse.set(u.id, Math.ceil((ms * TICKS_PER_SEC) / 1000));
+            ring.set(u.id, a.radius);
           }
           if (a.kind === 'emp' || a.kind === 'timeStop') reach = Math.max(reach, a.radius * 1000);
         }
-        if (u.signature?.primed === true) primed.set(u.id, reach);
+        if (u.signature?.primed === true) {
+          primed.set(u.id, reach);
+          if (every > 0) cycle.set(u.id, Math.ceil((every * TICKS_PER_SEC) / 1000));
+        }
         const f = u.signature?.family;
         if (f && (SIG_CAPTION_FAMILIES as readonly string[]).includes(f)) family.set(u.id, f as SigCaptionFamily);
       }
-      this.traits = { aim, hardened, family, line, hardlight, pulse, primed };
+      this.traits = { aim, hardened, family, line, hardlight, pulse, primed, cycle, ring, rush, smallOverrun, shellStagger };
     }
     return this.traits;
   }
