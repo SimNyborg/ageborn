@@ -381,13 +381,13 @@
     },
     "drummer_boy": {
       "name": "Drummer Boy",
-      "desc": "Support. His drumroll makes nearby allies attack 15% faster. Stays behind the front line.",
+      "desc": "Support. His drumroll makes nearby allies attack 25% faster. Stays behind the front line.",
       "strong": "Even fights: his drumroll speeds up every nearby attack, a Firing Line's too.",
       "weak": "The Hussar (leaps at him) and the Coehorn Crew (its shells reach the back)."
     },
     "bagpiper": {
       "name": "Bagpiper",
-      "desc": "Dread: the droning pipes make enemy ground troops within 130 move 20% slower. Stays behind the front line.",
+      "desc": "Dread: the droning pipes make enemy ground troops within 140 move 35% slower. Stays behind the front line.",
       "strong": "The Cuirassier (no charge while slowed) and the Powder Monkey, slowed for a blocker to catch.",
       "weak": "The Hussar's leap and the Coehorn Crew's shells: both reach the back."
     },
@@ -405,7 +405,7 @@
     },
     "mesmerist": {
       "name": "Mesmerist",
-      "desc": "Caster: every 15 s his swinging watch dazes every enemy near him for 1 s (Legendaries half as long). Stays behind the front line.",
+      "desc": "Caster: every 12 s his swinging watch dazes every enemy near him for 1 s (Legendaries half as long). Stays behind the front line.",
       "strong": "A landing Hussar and a Cuirassier wedge: his watch dazes them.",
       "weak": "The Coehorn Crew and the Bronze Cannon: they shell him from beyond his reach."
     },
@@ -477,7 +477,7 @@
     },
     "clockwork_tinker": {
       "name": "Clockwork Tinker",
-      "desc": "Summoner: winds up a Clockwork Soldier every 8 s (up to 3 at a time) and sets it marching. Stays behind the front line.",
+      "desc": "Summoner: winds up a Clockwork Soldier every 7 s (up to 3 at a time) and sets it marching. Stays behind the front line.",
       "strong": "Single big hitters and the Steam Driller's Focus: his soldiers soak the blows.",
       "weak": "The Bomb Bowler's splash, and the Alpine Climber, which leaps at him."
     },

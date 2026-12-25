@@ -4477,3 +4477,13 @@ Drop 2's first release-size table (8e45d24, against drop 1) passes G9, SIG and L
   The Spotting shots are counted in real games first; with under one per match, the Flare Spotter's flare reaches 400 lu.
 - **The Square: numbers first** (fire rate no longer halved, +100% against a charge, trigger 200 lu). A rule only if no
   numbers reach +2: a charge's multiplier does not apply to a Square member.
+
+## Signatures drop 2 (F2-CONTENT): four live card texts say their data's numbers again (2026-12-25)
+
+- **Live string fixes, no rule or number changes.** Four live card texts had kept numbers from before their tuning
+  (PLAN-2 section 7, 8.1 item 14): the Drummer Boy's drumroll is 25% faster attacks (it said 15%), the Bagpiper's Dread
+  reaches 140 and slows by 35% (130 and 20%), the Mesmerist's watch dazes every 12 s (15 s), and the Clockwork Tinker
+  winds up a soldier every 7 s (8 s). The content and its hash do not change; the game shows the true numbers.
+- `src/content/test/liveTexts.test.ts` reads each number from the live content, so a later tuning of these four that
+  leaves the text behind fails the test. A scan of every live text that states an aura, a timer or a summon found no
+  other stale number.
