@@ -411,6 +411,29 @@ describe('decoded audio memory (2026-10-18)', () => {
     expect(svc.sheetStates().gunpowder).toBe('ready');
   });
 
+  it('reports the decoded audio it holds, each buffer once, and stops counting a sheet it let go of (MEM follow-up)', async () => {
+    let now = 0;
+    const files: SfxFiles = { sheets: { ...FILES.sheets, gunpowder: { src: 'audio/sfx/gp.ogg', bytes: 1, seconds: 2 } }, entries: { ...FILES.entries, hit_slash: { sheet: 'gunpowder', variants: [[0.05, 0.1]] } } };
+    const { svc } = fileService({ sfxFiles: files, now: () => now });
+    expect(svc.decodedStats()).toMatchObject({ bytes: 0, buffers: 0 });
+    await svc.unlock();
+    svc.play('hit_slash');
+    for (let k = 0; k < 4; k++) await tick();
+    // each fake sheet decodes to 2 s of mono at 48 kHz: 96,000 float samples, 384,000 bytes
+    const sheet = 48000 * 2 * 4;
+    const held = svc.decodedStats();
+    expect(held.sheets).toEqual({ count: 3, bytes: 3 * sheet });
+    // a sheet's file load holds the same buffer as the sheet: counted once
+    expect(held.files).toEqual({ count: 0, bytes: 0 });
+    expect(held.bytes).toBe(3 * sheet + held.fallback.bytes);
+    expect(held.bySource).toMatchObject({ ui: 0.4, battle: 0.4, gunpowder: 0.4 });
+    now += 2 * SFX_SHEET_IDLE_MS;
+    svc.tick();
+    expect(svc.sheetStates().gunpowder).toBe('idle');
+    expect(svc.decodedStats().sheets).toEqual({ count: 2, bytes: 2 * sheet });
+    expect(svc.decodedStats().bySource).not.toHaveProperty('gunpowder');
+  });
+
   it('boots the live game without a signature sheet; a drop\'s sheet loads on its first cue and then stays (R2 review)', async () => {
     let now = 0;
     // the shipped manifest: the rendered sheets and the recorded signature sheets
