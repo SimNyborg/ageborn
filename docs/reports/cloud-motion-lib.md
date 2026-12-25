@@ -2,7 +2,83 @@
 
 Branch `motion-lib`, cut from `origin/main-ipy06f`. Batch 0 (the library) is done and judged PASS (rounds 1 and 2).
 Batch 1 is under way, one age per push: Stone went out in push 1, Bronze in push 2, Medieval in push 3, Gunpowder in
-push 4; this push carries the Industrial age (see "Batch 1: Industrial").
+push 4, Industrial in push 5; push 6 answers REVIEW's round 1 and push 4 FIX items (see "FIX: batch 1 round 1 and
+push 4") and carries the Modern age (see "Batch 1: Modern").
+
+## FIX: batch 1 round 1 and push 4 (push 6)
+
+Answers to `docs/feedback/motion-lib.md`, "batch 1 round 1" and "push 4", item by item:
+
+- **Round 1 item 1 (merge blocker), spriteStrip.test.ts.** Per the orchestrator's decision on
+  `docs/requests/motion-lib-spritestrip-footman-idle.md`, the one test edit is made in this branch: the three tests
+  read the Footman idle's step count and length from the sheet (`meta.ageborn.clips.idle`: `sequence.length` and
+  `durationMs`) instead of pinning 6 and 920 ms. `src/visuals/test/spriteStrip.test.ts` 29 of 29; the integrity and
+  visuals run is now fully green (4,146 pass, 1 skipped). The request file is answered by this change.
+- **Round 1 item 2 and push 4 item 1, the horse pop (Destrier Knight, Cuirassier).** Fixed once in the library:
+  `moves.unhorsed(k, hoof_b, rider_d, rider_r)` and `moves.unhorsed_path()` own the horse of the heavy.m unhorsed
+  death. Pose 2 (held two steps) brings the horse down from the rear onto its forehooves with the knees already
+  giving, pose 3 drops it onto its knees with the rump still up, and only then (pose 4, the contact) do the hinds
+  give and it rolls onto its chest and side, the caparison toward the viewer. So it never goes from standing to
+  lying in one step: the Destrier reads standing at 136 ms, buckling at 204-272, kneeling at 340, down at 408. The
+  rider is now placed in world space (his arc no longer inherits the horse's pitch, which pitches forward while he
+  is thrown back); his arc and landing match the reviewed one. Both riders and both skins re-rendered: Destrier
+  1.012 (Chess 1.012), Cuirassier 1.015 (Parade 1.015). The Dragoon's foundered horse is untouched.
+- **Round 1 item 3, Pikeman.** His tilt now only increases and never passes the horizontal (16, 40, 58, 74, 88,
+  90, 90, 90 degrees in place of the table's 98 and 93 overshoot; a Pikeman-only body, the shared `d1.back` table is
+  unchanged), the legs kick less (no feet over the head), and the pike tips forward away from him in its own arc
+  as his arms open (world angle about 74, 60, 45, 30, 12, then flat ahead) instead of standing upright while he goes
+  over. 0.987.
+- **Round 1 item 4 and push 4 item 2, card stills.** `render_portraits.py` re-ran from this tree for the Spear
+  Hunter, Bolas Thrower, Hoplite and Hoplite@Marble, Greatsword Knight, Highlander, and, with their ages, Harpoon
+  Gunner, Bomb Bowler and Commando: all now have the warm eye white. Portrait previews re-packed
+  (`art/previews/portraits.2c19cfa9da.webp`), `portraitPreviews.test.ts` 10 of 10, `--check` says match.
+- **N1 War Chariot.** The bounce after the car lands is now a few lu (roll 52 to 50, torso 52 to 50, hips 0.5 lu,
+  car 1 lu): the driver stays down. 1.000 (Sun 0.993).
+- **N2 Woolly Rhino.** Its own death now: the rump held high on half-folded hinds (pitch -15, lift 15 against the
+  Tuskback's sternal lie), and it slides on 9 lu after contact with the horn ploughing a short furrow (a second
+  dust spray ahead of the horn). 1.003.
+
+Evidence: `fix_round1_death_board.jpg` (Destrier, Pikeman, Cuirassier with the Dragoon beside it, War Chariot,
+Tuskback beside the Woolly Rhino).
+
+## Batch 1: Modern (push 6 of 9)
+
+Every Modern Common is on v2: idle, hit and death, the C5 beat where the attack's family fits, a `ready` loop for
+the melee troops. Walks are unchanged (no C8 case in Modern).
+
+| Troop | Idle (C4) | Hit (C3) | Death | Ready (C6) |
+|---|---|---|---|---|
+| Trench Raider | small: the spade bounces on his shoulder, he peeks left and right | light: knocked back, the helmet lifts | `d3.wobble`: the spade slips from his hand and lands ahead, he wobbles, dazed, and sits down hard; the helmet tips off behind | yes |
+| Commando (mahogany) | small: crouched and springy, a grin over the shoulder | light: the beret lifts | `d1.trip`: stumbles on at a run and dives flat; the carbine skids ahead | yes |
+| Sandbag Carrier | small: shifts the bag, wipes his brow | armoured, medium: ducks behind the bag | `d1.crumple`: folds forward under the sack; it thumps down ahead, puffing sand | yes |
+| SMG Squad | small: checks the magazine, glances round | light, eyes squeezed | `d1.kneel`: onto his knees, the gun slipping to the ground | ranged: none |
+| Rifle Grenadier | small: twirls his moustache, taps the grenade | light | `d3.slump`: sits down hard, the rifle across his lap, then onto his back | ranged: none |
+| Bazooka Trooper | small: squints through the sight | light: the tube bucks up | `d1.back`: blown onto his back; the tube turns over and thuds down | ranged: none |
+| Rifleman | small: glances down at the bolt | light | `d1.timber`: the rifle flies out of his hands, he stiffens and falls forward | ranged: none |
+| Tankette | keys: two engine surges, the commander pops up and looks round | vehicle, medium: the pennant whips | `vehicle`: hops, lands tilted on a snapped track, the crew bails | vehicle: none |
+| Assault Gun | keys: the commander peeks out | vehicle, heavy: a late, slow bounce | `vehicle`: rears on its springs and slams down nose first, the gun droops, the lid falls shut | vehicle: none |
+
+No two Modern troops share a death (`modern_death_board.jpg`). The Trench Raider and the Rifle Grenadier both end
+on the ground with a weapon, but by different paths (a dazed wobble onto his seat with the spade dropped ahead;
+a hard sit with the rifle in his hands, then onto his back).
+
+Fixes the look gate asked for on the way:
+- Trench Raider: 1.050 with a `d1.stagger` (the spade and the helmet thrown back widened the lying frames), then
+  1.030 with the props kept close (a stagger travels back two steps, which costs width on every lying frame), so
+  the raider moved to the wobble, which no other Modern troop uses: 0.992 (Desert 0.981).
+- Rifle Grenadier: team fill 17.5% on the sit (the rifle across his tunic): the rifle now tips forward over his
+  lap: 0.965.
+
+Checks for this push (with the FIX items): look check on every re-rendered troop and skin, failures none (Modern:
+Trench Raider 0.992, Commando 0.978, Sandbag Carrier 0.968, SMG Squad 0.973, Rifle Grenadier 0.965, Bazooka Trooper
+0.965, Rifleman 0.992 and Arctic 1.001, Tankette 0.973 and Tin 0.988, Assault Gun 0.942), `anchors_only.py
+--check-only` 14 of 14, `gen_unit_manifest.mjs`, `unitSheetPixels.gen.ts` regenerated, `check_timing.mjs` ("timing
+unchanged against HEAD (168 units) ... 644 clips follow the v2 timing tables"), `npx vitest run tests/integrity
+src/visuals` (4,146 pass, 0 fail), `npm run typecheck`, eslint on the test file, `pack_portrait_previews.py
+--check`. Signature sheets restored from HEAD; every attack keeps its `durationMs` and `impactAt`.
+
+Evidence: `modern_death_board.jpg`, `modern_battle_phone.jpg` (scenario `ml_b1_modern_phone`, HEAD above, batch 1
+below; the desktop run was looked at, not committed). No card stage: the dev card list has no Modern card.
 
 ## Batch 1: Industrial (push 5 of 8)
 
