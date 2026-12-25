@@ -406,12 +406,18 @@ function splashStaggerRows(content: CompiledContent, t: UnitDef): Scenario3Row[]
       rows.push(missing('splash_stagger', sub, t.id, sub));
       continue;
     }
-    const lane = (seed: number): Lane3 => ({ groups: [[G(t.id, 2, 700)], [G(u.id, 1, 500, charged)]], hold: [700, charged ? null : 700], seconds: 30, seed });
+    // Into an aim: the aimer holds at its flag and the staggerers walk into its range (a short splash gun held 600 lu
+    // away never reaches a 360-range sniper); three of them, so one reaches its own range under fire. Into a charge:
+    // the staggerers hold and the charger runs at them.
+    const lane = (seed: number): Lane3 =>
+      charged
+        ? { groups: [[G(t.id, 2, 700)], [G(u.id, 1, 500, true)]], hold: [700, null], seconds: 30, seed }
+        : { groups: [[G(t.id, 3, 500)], [G(u.id, 1, 700)]], hold: [null, 700], seconds: 30, seed };
     const on = seeded(content, lane);
     const offRuns = seeded(off(content, 'splashStagger', t.id), lane);
     const sp = total(on, (_c, r) => r.spoiled);
     const spOff = total(offRuns, (_c, r) => r.spoiled);
-    rows.push(judged({ scenario: 'splash_stagger', sub, threat: t.id, answer: u.id, ok: sp > spOff, value: sp, offValue: spOff, target: 'more windups spoiled with the stagger on (a count)', fired: total(on, (c) => c.splashStaggers), note: '' }));
+    rows.push(judged({ scenario: 'splash_stagger', sub, threat: t.id, answer: u.id, ok: sp > spOff, value: sp, offValue: spOff, target: 'more windups spoiled with the stagger on (a count)', fired: total(on, (c) => c.splashStaggers), note: `${u.id} left at ${pct(mean(on.map((r) => r.hpLeftBp[1])))} hp` }));
   }
   return rows;
 }
@@ -431,7 +437,7 @@ function chargeRows(content: CompiledContent, t: UnitDef): Scenario3Row[] {
     const n = countFor(a, 2 * t.cost);
     const runs = seeded(content, (seed) => ({ groups: [[G(a.id, n, 450)], [G(t.id, 2, 250, true)]], hold: [450, null], seconds: 40, seed }));
     const score = mean(runs.map((r) => r.scoreBp));
-    rows.push(judged({ scenario: 'charge', sub, threat: t.id, answer: `${a.id} ×${n}`, ok: score >= SCENARIO_PASS_BP, value: score, target: `≥ ${pct(SCENARIO_PASS_BP)}`, fired: total(runs, (_c, r) => r.chargeHits), note: `${total(runs, (_c, r) => r.chargeHits)} charge swings, ${total(runs, (c) => c.charges[t.id] ?? 0)} charges begun on the lane` }));
+    rows.push(judged({ scenario: 'charge', sub, threat: t.id, answer: `${a.id} ×${n}`, ok: score >= SCENARIO_PASS_BP, value: score, target: `≥ ${pct(SCENARIO_PASS_BP)}`, fired: total(runs, (_c, r) => r.chargeHits), note: `${total(runs, (_c, r) => r.chargeHits)} charge swings, ${total(runs, (c) => c.charges[t.id] ?? 0)} charges begun on the lane (the charger starts charged, so 0 begun is expected, not a broken Momentum)` }));
   }
   return rows;
 }

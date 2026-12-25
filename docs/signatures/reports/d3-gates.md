@@ -8,6 +8,25 @@ is listed below with what it waits for. Branch `d3-gates`, merged up to `main-ip
 Brief: PLAN-3 section 6.10, only the parts that run now behind the switch (PLAN-3 section 4). Everything plays a
 drop-3-shaped fixture (`tools/test/drop3Fixture.ts`); none of it changes `src/`.
 
+## FIX round 2 (REVIEW-D3S, checked at 1ad1f6f): answered
+
+Round 2 read the push before round 1's fixes (fcac8b7), so items 1-3 were already done there; what round 2 added:
+
+1. **AI off:** the test is the twin check you describe (the off book against content with every drop-3 kind removed,
+   in Modern). The book test no longer expects an empty list: each name `drop3OffBook` clears must be a `sig3*` name
+   or a named drop-3 fact and read off afterwards, so it holds with d3-ai's `sig3Active` in.
+2. **The tally** credits only the cycle's own event run and a stagger that moves nobody (fcac8b7).
+3. **The pinned hashes are gone and the end-to-end count plays in drop 3's ages** (fcac8b7). It uses the fixture,
+   not `--signatures 3`, since drop 3 is not on `main-ipy06f`; it asserts every kind fires once any one does.
+4. **`splash_stagger` "into an aim" was a scenario bug.** Both sides held 600 lu apart, so the Assault Gun (range 90)
+   never reached the Ghillie Sniper (range 360). Now the sniper holds at its flag and three guns walk into its range;
+   on the fixture they reach and kill it (the row notes the aimer's hp left), so the stagger can land once K3b is in.
+   "Into a charge" was right (the charger runs at the held guns).
+5. **G6 on a near-zero wall:** reported as a question for the lead below, not as a pass or fail of Dive.
+
+Nits: `Drop3Tally`'s doc says a dev-spawned lane must call `learn()` (also for `drop3Counts`); the `charge` rows' note
+says the charger starts charged, so "0 charges begun" is expected, not a broken Momentum.
+
 ## FIX round 1 (REVIEW-D3S, checked at 046a418): answered
 
 1. **The AI-off test now tests the book.** Bot A plays on `sigOffContent(fixture)` with `drop3OffBook`; bot B on
@@ -150,7 +169,7 @@ These are tool checks, not numbers to tune (PLAN-3: smoke rows before X3 find br
   units each; shard 1 (G7's fixed rows) 128k. The per-format costs are a first guess, to tune on the first cloud
   round.
 - **Tests:** `tools/test/signatures3*.test.ts` (6 files, 48 tests) and `tests/integrity` pass; typecheck and eslint
-  on my paths clean. Before the last push: the whole suite (488 files, 10,332 passed, 3 skipped, after merging main-ipy06f e5f0529) and `npm run build` pass.
+  on my paths clean. Before the last push: the whole suite (501 files, 10,420 passed, 3 skipped, after merging main-ipy06f 0626674) and `npm run build` pass.
 
 ## What waits, and for what
 
@@ -166,13 +185,18 @@ These are tool checks, not numbers to tune (PLAN-3: smoke rows before X3 find br
 
 ## Questions for the lead
 
-1. **The `primed` event in AI stats:** PLAN-3 6.10 says "and the `primed` event from AI stats". No AI stat reads the
-   event stream today, so I strip `units[].primed` from the observation only. If AI-3 adds a stat that counts the
-   event, it should read it through the same switch; please confirm this reading.
+1. **The `primed` event in AI stats:** settled by REVIEW-D3S round 1 (bots read no events, so stripping the
+   observation's flag is enough). Kept here only as a record.
 2. **The overrunner vanguard skip:** the sim skips only raiders when it picks a vanguard; the test catches an
    overrunner as a content error. Should the sim's skip widen to overrunners, or is the content rule enough?
 3. **`runLane`'s event hook:** after F2, may the two scenario runners share one loop (an `onEvents` hook on `runLane`),
    or should `runLane3` stay separate until drop 3 ships?
+
+4. **G6's rule on a near-zero formation:** the held sandbag wall is worth about 55 bp (0.55 points) with and without
+   `dive.bomb`, which fired 10 times on real content. "The value with the breaker ≤ 0, or ≥ 5 points lower" cannot be
+   met by cutting a wall worth less than 5 points except by driving it to 0. Should the rule read relative to the
+   wall's value (for example ≤ 0 or at most half), should a wall worth under 5 points report only, or should the
+   breaker rows use a set-up where the formation is worth more (a larger ball, a stronger link)?
 
 ## Requests written
 

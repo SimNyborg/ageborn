@@ -14,7 +14,7 @@ import { HeadlessMatch } from '../lib/driver';
 import { sigOffContent, stripSignatures } from '../lib/jobs';
 import { loadBots } from '../lib/modules';
 import { baselinePlan, sideConfig } from '../lib/plans';
-import { clearSig3Fields, drop3OffBook, stripDrop3 } from '../signatures/drop3AiOff';
+import { DROP3_BOOK_FACTS, clearSig3Fields, drop3OffBook, stripDrop3 } from '../signatures/drop3AiOff';
 import { Drop3Tally, drop3Counts, dudShareBp, eventRows, spoiledShareBp, sumDrop3Counts } from '../signatures/drop3Events';
 import { runLane3 } from '../signatures/drop3Lane';
 import { DROP3_KINDS, diveShape, drop3Variant, hasKind, isEmpSwitch, isFuse, isHardlight, isPrimed, isPulseStatus, isRangedCharger, isSplashStagger, isTaggedHealer, isVolleyRow, kindCards, kindOff3 } from '../signatures/drop3Kinds';
@@ -244,9 +244,15 @@ describe('"AI off" fully off for drop 3', () => {
     const unit: Record<string, unknown> = { cost: 5, fuse: { ms: 2000 }, dive: { shape: 'bomb' }, hardlight: true, empSwitch: 3000, healTags: ['mech'], deathBlast: { r: 40 }, overrunSize: 'small', primed: true };
     expect(clearSig3Fields(unit)).toEqual(['deathBlast', 'dive', 'empSwitch', 'fuse', 'hardlight', 'healTags', 'overrunSize', 'primed']);
     expect(unit).toEqual({ cost: 5, fuse: null, dive: null, hardlight: false, empSwitch: null, healTags: null, deathBlast: null, overrunSize: null, primed: false });
-    // the real book: AI-3's fields are not there yet, so nothing is cleared and drops 1 and 2's off stays as it was
+    // the real book: whatever AI-3's facts are (`sig3Active` once d3-ai is in), each cleared one is a drop-3 name and
+    // reads off afterwards; drops 1 and 2's off stays as it was
     const off = sigOffContent(fx);
-    expect(drop3OffBook(off)).toEqual([]);
+    const cleared = drop3OffBook(off);
+    const realBook = cardBook(off) as unknown as Record<string, unknown>;
+    for (const f of cleared.filter((x) => !x.startsWith('units.'))) {
+      expect(f.startsWith('sig3') || (DROP3_BOOK_FACTS as readonly string[]).includes(f), f).toBe(true);
+      expect(realBook[f] === false || realBook[f] === null, f).toBe(true);
+    }
     expect(cardBook(off).sigActive).toBe(false);
     expect(cardBook(fx).sigActive).toBe(true);
   });

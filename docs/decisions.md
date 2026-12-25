@@ -4819,8 +4819,13 @@ PLAN-3 section 6.1 items 1-3; DESIGN B15.5 lists the contracts. Choices where th
   (live rows, G5's live rules, SK rows), heaviest first, on the lightest of shards 2-5; the bench last on 5. The
   per-format costs are rough and get tuned on the first cloud round.
 - **"The `primed` event from AI stats":** the bots read only the observation, never the event stream, and no AI stat
-  counts `primed` today, so stripping `units[].primed` is the whole switch; the test plays a bot on dressed and plain
-  observations and compares its commands.
+  counts `primed` today, so stripping `units[].primed` is the whole switch. The AI-off test (REVIEW-D3S round 1) plays a
+  bot with AI off against a twin on the same content with every drop-3 kind removed, in Modern, and compares commands.
+- **The event tally credits a cycle's statuses only inside its own event run** (after its `abilityUsed`, until the
+  first event other than `hardlight`, `statusApplied` or `testudo`), and a splash stagger only when the knockback
+  moves nobody; the pinned live and drop-2 hashes were dropped (the goldens prove the sim; REVIEW-D3S round 1).
+- **`splash_stagger` "into an aim"** lets three staggerers walk into the held aimer's range (a short splash gun held
+  600 lu away never reached a 360-range sniper; REVIEW-D3S round 2).
 
 ## MEM follow-up: what CI's WebKit number is made of, and three screens the game kept alive (WP5 render, WP7 UI, WP6 audio, WP12 tests; 2026-12-25)
 
