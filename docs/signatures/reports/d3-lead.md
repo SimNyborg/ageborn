@@ -1,6 +1,6 @@
 # Signatures drop 3: the lead's report (M0 and I15)
 
-**Status:** phases 1 to 4 done; M0 passed review (REVIEW-3) and is merged into `main-ipy06f`; the I15 proposal is revised after REVIEW-3's round 1 and waits for item 15's lead to agree. Branch `d3-lead` from `main-ipy06f` at 3cbcaf8.
+**Status:** phases 1 to 4 done; rulings round 1 written (PLAN-3 14.1); M0 passed review (REVIEW-3) and is merged into `main-ipy06f`; the I15 proposal is revised after REVIEW-3's round 1 and waits for item 15's lead to agree. Branch `d3-lead` from `main-ipy06f` at 3cbcaf8.
 
 Brief: PLAN-3 section 6.1 items 1-4 (M0 and the I15 proposal). SIM-A3, SIM-B3, CONTENT-3, GATES-3, AI-3, VIEW-3 and
 UI-3 start from the merged M0.
@@ -93,6 +93,18 @@ fixes:
 3. **Display names:** the id list is now a table with today's names and an R/P mark per row; item 15 reports name
    changes as it reports id changes, and CONTENT-3's names test checks, per line, that each named card's current name
    appears in it word for word (the ids listed beside the line in `drop3.ts`).
+
+## Rulings, round 1
+
+The orchestrator relayed the open questions of SIM-A3 (7), CONTENT-3 (4) and REVIEW-D3S (3). All are answered in
+PLAN-3 14.1. The lead's own actions:
+- `src/sim/test/signatures3.m0.test.ts`: the last case no longer checks `diveAt` and `diveLockTick` (SIM-A3's
+  request `sig3-sim-a-m0-test.md`); the file's 9 tests and `hashTags.test.ts` pass.
+- DESIGN A18.17.18: the Tankette's and the Hover Tank's `idleResetMs` 0 → 2,000 (unused by Momentum; the schema refuses
+  0).
+- Actions for others: SIM-A3 (the cast mark, the comment fixes, a standing test per displacement kind), CONTENT-3
+  (drop `kw.flying.carpet.name`, one chip-key helper), ART-3 (the pose re-file, merged with C3a), GATES-3 (Dive's G6
+  scenario and lock counts).
 
 ## Decisions (also in `docs/decisions.md`, "Signatures drop 3 (LEAD, M0)")
 
