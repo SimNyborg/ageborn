@@ -209,6 +209,16 @@ def build(rig):
     H.apply_build(rig, BUILD)
     H.pin_head(rig, (2.3, 49.58))   # the head tracker stays where the shipped head put it
     _damage_spots(rig)
+    _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Medieval vocabulary): a favour round
+    the forearm of his crank hand (the crossbow hides his upper arm in the idle), the bear paw on his skullcap's
+    crown, in front of its steel ridge, and the mantling from the cap's back over the coif."""
+    rig.mark_spot_at("token", "fore_r", -3.0, 21.0, 8.5, 4, "favour")
+    rig.mark_spot("crest", "cap", (1.0, -2.0, 68.0), 16.0, 7, "crest")
+    rig.mark_spot_at("motion", "cap", -9.0, 62.0, 18.0, 10, "mantling", team=True, turn=-25, surface=False)
 
 
 def _damage_spots(rig):

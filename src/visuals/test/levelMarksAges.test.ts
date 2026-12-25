@@ -1,0 +1,183 @@
+/**
+ * The shipped level marks of the ages after Stone (P3, one age per round): every troop of a marked age has its three
+ * marks, every spot has its kit piece, every mark shows in at least 70% of its idle and walk frames (the visibility
+ * floor, crests included), the crests and the moving pieces are large enough to read at 1x, and the age's levies wear
+ * none, though they draw with a marked Common's sheet. Each age is a row of AGES; Stone has its own tests.
+ */
+import { Texture } from 'pixi.js';
+import { describe, expect, it } from 'vitest';
+import { content } from '@/content';
+import type { AgeId } from '@/contracts/ids';
+import { MARKED_AGES } from '@/ui/screens/cardDetail/levelMarks';
+import { AtlasAdapter } from '../adapters/atlas';
+import { damageSlug } from '../damage/families';
+import { LEVY_KEYS, LEVY_VISUALS } from '../forts';
+import { MARKS_AGES, parseMarksBundle } from '../levelMarks/store';
+import { frameAt, type MarksBundle } from '../levelMarks/types';
+import { UnitLevelMarks } from '../levelMarks/unitMarks';
+import { MANIFEST } from '../manifest';
+import { createArtProvider } from '../provider';
+
+interface AgeRow {
+  age: AgeId;
+  /** Every piece on the age's kit page. */
+  pieces: string[];
+  /** The pieces each tier may use (its main form and its second forms). */
+  tiers: Record<4 | 7 | 10, string[]>;
+  /** Cards that wear a second form (a card that already wears the tier's main form), slug -> [tier, piece]. */
+  second: Record<string, [4 | 7 | 10, string]>;
+  /** The smallest crest and moving piece (lu) that read at 1x. */
+  crestMin: number;
+  motionMin: number;
+}
+
+const AGES: AgeRow[] = [
+  {
+    age: 'bronze',
+    pieces: ['palm', 'palm_bronze', 'ribbons', 'sprig', 'wreath', 'wreath_long'],
+    tiers: { 4: ['wreath', 'wreath_long', 'sprig'], 7: ['palm', 'palm_bronze'], 10: ['ribbons'] },
+    // the Aulos Piper already wears a laurel wreath; the Scorpion's palm is cast in bronze
+    second: { aulos_piper: [4, 'sprig'], scorpion: [7, 'palm_bronze'] },
+    crestMin: 14,
+    motionMin: 16,
+  },
+  {
+    age: 'medieval',
+    pieces: ['crest', 'favour', 'favour_long', 'mantling'],
+    tiers: { 4: ['favour', 'favour_long'], 7: ['crest'], 10: ['mantling'] },
+    second: {},
+    crestMin: 16,
+    motionMin: 18,
+  },
+];
+
+// read at test time (never bundled into the game)
+const files = import.meta.glob<unknown>('/public/art/marks/*.json', { eager: true, import: 'default' });
+type KitJson = { frames: Record<string, unknown>; meta: { ageborn: { pieces: Record<string, { piece: string }> } } };
+const slugOf = (id: string): string => damageSlug(MANIFEST[`unit.${id}`]?.source ?? '');
+
+/** The share of a spot's idle and walk frames it shows in (visibility >= 70: the runtime draws it at least 78% opaque). */
+function seenShare(b: MarksBundle | null, slug: string, tier: number): number {
+  const e = b?.units[slug];
+  const spot = e?.spots.find((s) => s.tier === tier);
+  let seen = 0;
+  let all = 0;
+  for (const clip of ['idle', 'walk']) {
+    const p = e?.clips[clip]?.[spot?.id ?? ''];
+    for (let i = 0; i < (p?.n ?? 0); i++) {
+      all++;
+      if ((frameAt(p, i)?.[4] ?? 0) >= 70) seen++;
+    }
+  }
+  return all > 0 ? seen / all : 0;
+}
+
+for (const row of AGES) {
+  const { age } = row;
+  const bundle = parseMarksBundle(files[`/public/art/marks/${age}.json`]);
+  const kitJson = files[`/public/art/marks/${age}.kit.hd.json`] as KitJson | undefined;
+  const lowJson = files[`/public/art/marks/${age}.kit.json`] as { frames: Record<string, unknown> } | undefined;
+  const kitPieces = new Set(Object.values(kitJson?.meta.ageborn.pieces ?? {}).map((p) => p.piece));
+  // the 20 cards (summons, levies, forts and the dummy are hidden: they wear no marks)
+  const troops = Object.values(content.units).filter((u) => u.age === age && !('hidden' in u && u.hidden));
+
+  describe(`the shipped ${age} marks`, () => {
+    it('is one of the marked ages, in the store and on the card alike', () => {
+      expect(MARKS_AGES).toContain(age);
+      expect(MARKED_AGES).toContain(age);
+    });
+
+    it('has a bundle and both kit pages with the same pieces', () => {
+      expect(bundle).not.toBeNull();
+      expect(Object.keys(lowJson?.frames ?? {}).sort()).toEqual(Object.keys(kitJson?.frames ?? { x: 1 }).sort());
+      expect([...kitPieces].sort()).toEqual(row.pieces);
+    });
+
+    it('has all 20 troops, each with a token, a crest and a moving piece the kit has', () => {
+      expect(troops.length).toBe(20);
+      for (const u of troops) {
+        const slug = slugOf(u.id);
+        const e = bundle?.units[slug];
+        expect(e, slug).toBeDefined();
+        expect([...new Set(e?.spots.map((s) => s.tier))].sort((a, b) => a - b), slug).toEqual([4, 7, 10]);
+        for (const s of e?.spots ?? []) expect(kitPieces.has(s.piece), `${slug} ${s.piece}`).toBe(true);
+        // every spot is placed in the idle, walk and attack clips
+        for (const clip of ['idle', 'walk', 'attack']) for (const s of e?.spots ?? []) expect(e?.clips[clip]?.[s.id]?.n ?? 0, `${slug} ${clip} ${s.id}`).toBeGreaterThan(0);
+      }
+      expect(Object.keys(bundle?.units ?? {}).length).toBe(20);
+    });
+
+    it('wears the age\'s vocabulary, with its second forms where a card already wears the main one', () => {
+      for (const [slug, e] of Object.entries(bundle?.units ?? {})) {
+        for (const tier of [4, 7, 10] as const) expect(row.tiers[tier], `${slug} L${tier}`).toContain(e.spots.find((s) => s.tier === tier)?.piece);
+      }
+      for (const [slug, [tier, piece]] of Object.entries(row.second)) expect(bundle?.units[slug]?.spots.find((s) => s.tier === tier)?.piece, slug).toBe(piece);
+    });
+
+    it(`keeps each crest one piece of at least ${row.crestMin} lu and each moving piece at least ${row.motionMin} lu, so they read at 1x`, () => {
+      for (const [slug, e] of Object.entries(bundle?.units ?? {})) {
+        const crest = e.spots.filter((s) => s.tier === 7);
+        expect(crest.length, slug).toBe(1);
+        expect(crest[0]?.size ?? 0, slug).toBeGreaterThanOrEqual(row.crestMin);
+        expect(Math.max(...e.spots.filter((s) => s.tier === 10).map((s) => s.size)), slug).toBeGreaterThanOrEqual(row.motionMin);
+        // a token big enough for its shape to read at DPR 2
+        expect(e.spots.find((s) => s.tier === 4)?.size ?? 0, slug).toBeGreaterThanOrEqual(7.5);
+      }
+    });
+
+    it('shows every crest in at least 70% of its idle and walk frames (the visibility floor)', () => {
+      for (const u of troops) expect(seenShare(bundle, slugOf(u.id), 7), u.id).toBeGreaterThanOrEqual(0.7);
+    });
+
+    it('shows every token and every moving piece in at least 70% of its idle and walk frames', () => {
+      for (const u of troops) {
+        expect(seenShare(bundle, slugOf(u.id), 4), `${u.id} token`).toBeGreaterThanOrEqual(0.7);
+        expect(seenShare(bundle, slugOf(u.id), 10), `${u.id} moving piece`).toBeGreaterThanOrEqual(0.7);
+      }
+    });
+  });
+
+  const levies = LEVY_VISUALS.filter((l) => l.age === age);
+  describe(`the ${age} levies`, () => {
+    it('are levies, and the bundle has no entry of their own', () => {
+      expect(levies.length).toBeGreaterThan(0);
+      for (const { id } of levies) {
+        expect(LEVY_KEYS.has(`unit.${id}`), id).toBe(true);
+        expect(bundle?.units[id], id).toBeUndefined();
+      }
+    });
+
+    it('wear no marks with the marks on, though they draw with a marked Common\'s sheet', () => {
+      const g = globalThis as { location?: unknown };
+      const saved = g.location;
+      g.location = { search: '?dev=1&marks=1' };
+      try {
+        for (const { id: levy, infantry: common } of levies) {
+          const def = MANIFEST[`unit.${common}`];
+          if (!def) throw new Error(common);
+          const art = createArtProvider({ warn: () => {} });
+          const a = new AtlasAdapter({ entries: () => [def], decor: art.procedural.baker });
+          const frames = (n: number): Texture[] => Array.from({ length: n }, () => new Texture());
+          a.register(def.source, {
+            luPerUnit: 1,
+            heightLu: def.heightLu,
+            animations: { idle: frames(2), walk: frames(2), attack: frames(2), hit: frames(1), die: frames(1) },
+            clips: {
+              idle: { durationsMs: [100, 100], loop: true },
+              walk: { durationsMs: [100, 100], loop: true, naturalSpeedLuPerS: 60 },
+              attack: { durationsMs: [100, 100], impactAt: 0.5 },
+              hit: { durationsMs: [100] },
+              die: { durationsMs: [100], hideUnitAtMs: 100 },
+            },
+          });
+          const marksOf = (key: string): unknown =>
+            (a.createUnit({ key, def, side: 0, teamPreset: 'default', seed: 3 }) as unknown as { lvl: unknown }).lvl;
+          expect(marksOf(`unit.${common}`), common).toBeInstanceOf(UnitLevelMarks);
+          expect(marksOf(`unit.${levy}`), levy).toBeNull();
+        }
+      } finally {
+        g.location = saved;
+      }
+    });
+  });
+}

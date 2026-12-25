@@ -463,9 +463,19 @@ def build(rig):
         _leg_ik(name, x, y)
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 SPOTS = {"caparison": (-14.0, 50.0), "neck": (30.0, 80.0), "fin": (-121.0, 14.0), "hem": (10.0, 38.0)}   # screen lu
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Medieval vocabulary): a long favour on
+    the war caparison, the bear paw on the brow between the horns and the mantling from behind it down the top of
+    the neck."""
+    rig.mark_spot("token", "trunk", (0.0, -20.0, 55.0), 14.0, 4, "favour_long")
+    rig.mark_spot("crest", "nh", (70.0, -3.0, 100.0), 22.0, 7, "crest")
+    rig.mark_spot("motion", "nh", (58.0, 1.0, 98.0), 22.0, 10, "mantling", turn=-20)
 
 
 def _damage_spots(rig):

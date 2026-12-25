@@ -9,6 +9,11 @@
       "lv4": "an olive wreath",
       "lv7": "a victor's palm",
       "lv10": "victor's ribbons with a gold clasp"
+    },
+    "medieval": {
+      "lv4": "a favour tied to the arm",
+      "lv7": "a tournament crest on the helm",
+      "lv10": "heraldic mantling from the helm"
     }
   }
 }

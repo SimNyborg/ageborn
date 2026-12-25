@@ -239,20 +239,88 @@ The bundle `public/art/marks/bronze.json` is 101 KB (Stone's 93 KB); the kit pag
 marks for the Before paying line ("an olive wreath", "a victor's palm", "victor's ribbons with a gold clasp");
 `sounds.ts` lists `marks.bronze` as a finished visual asset. No runtime code changed: the view is piece-name agnostic.
 
-### Tests (`src/visuals/test/levelMarksBronze.test.ts`)
+### Tests (`src/visuals/test/levelMarksAges.test.ts`, the Bronze row)
 
 The bundle and both kit pages; all 20 Bronze troops with tiers 4/7/10 and kit pieces in idle, walk and attack; the
 age's vocabulary and its two second forms; crest one piece >= 14 lu, ribbons >= 16 lu, token >= 7.5 lu; the
 visibility floor (>= 70% of idle and walk frames) for every crest, and for every token and every ribbon; the two
 Bronze levies (`citizen_levy`, `slinger_levy`) are levies, have no bundle entry, and build a view without marks even
 with the marks on, while the Hoplite and the Javelineer whose sheets they share build one with. `levelMarks.test.ts`
-now expects the Before paying line to name the Bronze L4 mark (Medieval stays unmarked).
+now expects the Before paying line to name the Bronze L4 mark.
 
 ### Contact sheets (`docs/reports/img/p3-marks/bronze-sheet-*.webp`)
 
 All 20 troops at L1, L4, L7 and L10, both teams, idle, for each of the three colour presets (`default`,
 `blueYellow`, `highContrast`), at an 844 x 390 phone's 1x density (`-1x-`) and at DPR 2 density (`-dpr2-`); `-a` is
 the ten infantry and ranged troops, `-b` the rest.
+
+## Medieval round
+
+Merged origin/main-ipy06f first (6159b8bb). No tricks, no sim, content or gate change; everything stays behind
+`LEVEL_MARKS_LIVE = false` (`?dev=1&marks=1` shows it).
+
+### The kit (`art/blender/marks/kit_medieval.py`, `public/art/marks/medieval.kit*`)
+
+The realm honours its fighters the way the lists honour a champion, so the three marks are the tournament's honours:
+
+- L4, a favour tied to the arm: a lady's cream silk kerchief knotted round the sleeve, a thick band, a big knot with
+  a gold bead and two broad tails with a deep green border. Second form: the same kerchief with long tails
+  (`favour_long`), tied round a beam, a rib or a caparison on the beasts and machines.
+- L7, a tournament crest: the realm's bear paw (the parchment paw on every Medieval shield and banner) carved in the
+  round and raised on a twisted oxblood and cream torse, brown fur, cream pads turned to the viewer, gold claws. It
+  is never a team colour and never soft, so it does not read as a second plume next to the team plumes most Medieval
+  helms already carry.
+- L10, heraldic mantling: the dagged cloth that falls from the back of the helm, oxblood with its cream lining
+  turned out in scallops down both edges, narrowing to a curled point with a small gold tassel, in three spring
+  segments that lean back off the head and swing in the walk.
+
+Review of my own passes at game scale, fixed before this push: the first crest, a pair of carved wings, read as a
+plume or a quill at 1x on every helm that already has a plume (now the paw, which reads as an object of its own and
+belongs to this realm); the first mantling drawn behind the head was invisible, drawn in front it was a stick across
+the face, and a broad three-tongued cut read as a glove (now the long scalloped panel, which reads as cloth); the
+first favour was a thin band that vanished on mail at 1x (now thicker, with a bigger knot and broader tails).
+
+### The spots (`_mark_spots` in all 20 Medieval unit scripts)
+
+Each spot has a docstring with its reason. The rules I held to: the paw sits on the crown of the helm, hat or hood,
+in front of a team plume where there is one, so the two read as separate shapes; a knight whose helm already carries
+a big team plume wears it on his mount's chanfron, as jousting horses did (the Destrier Knight, and the Ursa Paladin,
+whose great helm also carries a gold crown, so the paw goes on the war bear's brow); a machine wears it on its "helm"
+(the steel ram's head, the mangonel's front post, the belfry's front parapet corner) and the Lindworm between its
+horns. The favour goes round the sleeve of the arm the camera sees (a grid search of each body's visibility in idle
+and walk moved the Footman's above the elbow, the Crossbowman's to the crank forearm because the crossbow hides his
+upper arm, and the Ursa Paladin's to his pauldron); on a machine it is a long favour tied to a beam. The mantling
+roots at the back of the head or helm and leans back.
+
+| Mark | Seen in >= 70% of idle + walk frames |
+|---|---|
+| Tokens | 20 of 20 at 100% |
+| Crests | 20 of 20 at 100% |
+| Mantling | 20 of 20 at 100% |
+
+The bundle `public/art/marks/medieval.json` is 98 KB; the kit page is 256 x 160 px HD.
+
+### Runtime and copy
+
+`MARKS_AGES` and `MARKED_AGES` include `medieval`; `marks.en.json` names the three marks for the Before paying line
+("a favour tied to the arm", "a tournament crest on the helm", "heraldic mantling from the helm"); `sounds.ts` lists
+`marks.medieval` as a finished visual asset; `levelmarks.KIT_PIECES` knows the four new pieces. No runtime code changed.
+
+### Tests (`src/visuals/test/levelMarksAges.test.ts`)
+
+The Bronze test became one table-driven file with a row per age (Bronze and Medieval now; Gunpowder and Industrial
+add a row each). Per age: the bundle and both kit pages; all 20 troops with tiers 4/7/10 and kit pieces in idle,
+walk and attack; the age's vocabulary per tier and its second forms; the crest one piece of at least the age's floor
+(Medieval 16 lu), the moving piece at least its floor (Medieval 18 lu) and the token at least 7.5 lu; the visibility
+floor (>= 70% of idle and walk frames) for every crest, every token and every moving piece; the age's levies (from
+`LEVY_VISUALS`, Medieval's `peasant_levy`) have no bundle entry and build a view without marks with the marks on,
+while the Common whose sheet they share (the Footman) builds one with. `levelMarks.test.ts`'s "an age without its kit
+names nothing" case moved to Gunpowder.
+
+### Contact sheets (`docs/reports/img/p3-marks/medieval-sheet-*.webp`)
+
+All 20 troops at L1, L4, L7 and L10, both teams, idle, for each of the three colour presets, at 1x (`-1x-`) and at
+DPR 2 (`-dpr2-`) density; `-a` is the ten infantry and ranged troops, `-b` the rest.
 
 ## Not done
 
@@ -272,10 +340,11 @@ the ten infantry and ranged troops, `-b` the rest.
 
 - Phases done: phase 1 (the pipeline, the Stone kit on all 20 troops, the runtime, the over-head lift, the moment's
   look beats, the Before paying line, Home's island, the contact sheet, the measurements, rounds 1 to 3: PASS), and
-  the Bronze round of the marks GO (the Bronze kit, its marks on all 20 Bronze troops, the tests, the contact sheets).
+  the Bronze and Medieval rounds of the marks GO (each age's kit, its marks on all 20 of its troops, the tests, the
+  contact sheets).
 - Last pushed commit: see below.
 - Behind the switch: everything visible (`LEVEL_MARKS_LIVE = false`; `?dev=1&marks=1` turns it on).
-- What remains: Medieval, Gunpowder and Industrial marks (one round each), the real level-up sound (AUDIO), phase
+- What remains: Gunpowder and Industrial marks (one round each), the real level-up sound (AUDIO), phase
   2's tricks, and the owner's look.
 
-Last pushed commit: ea46a0f6 (the Bronze round), plus this line.
+Last pushed commit: see the push of the Medieval round (the commit that adds this line).
