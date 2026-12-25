@@ -4772,3 +4772,10 @@ PLAN-3 section 6.1 items 1-3; DESIGN B15.5 lists the contracts. Choices where th
   redraw it.
 - **Hash tags:** drop 3 −81 `coverOffUntil`, −82 `diveReadyTick`, −83 `diveAt`, −84 `diveLockTick`, −85 reserved for
   SIM-A3's pending delayed impacts, −86 to −89 free by request; the Samurai −91 `draw`, −92 and −93 free.
+- **I15, the interface with item 15** (`docs/requests/sig3-item15-interface.md`, proposed, not yet agreed): overlays in
+  the order drops 1-2, `merge15`, `drop3Modern`, `drop3Future`; `drop3Future` refuses unmerged content (an error, never
+  a silent skip) and `contentFor({ signatures: 3 })` compiles Modern alone until item 15's overlay exists; the cache and
+  counter files keyed by `(drop, merge15)`; item 15 exports `merge15`, `applyMerge15`, `mergedFutureRows` (units only,
+  with the hidden summons and the levy) and a live flag; the merge owns `age` and every rescaled number, drop 3 owns
+  signatures, formations, its kind fields and the two-row tag audit, and writes its number changes as deltas over the
+  merged rows, guarded by a perturbation test; every per-age visual is keyed by item 15's `ArtAge` through a shim.

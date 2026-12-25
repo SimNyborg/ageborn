@@ -1,6 +1,6 @@
 # Signatures drop 3: the lead's report (M0 and I15)
 
-**Status:** phases 1 (the contracts), 2 (the shared slots) and 3 (the mapper's no-op cases) done; phase 4 (I15) in progress. Branch `d3-lead` from `main-ipy06f` at 3cbcaf8.
+**Status:** phases 1 (the contracts), 2 (the shared slots), 3 (the mapper's no-op cases) and 4 (the I15 proposal) done; I15 waits for item 15's lead to agree. Branch `d3-lead` from `main-ipy06f` at 3cbcaf8.
 
 Brief: PLAN-3 section 6.1 items 1-4 (M0 and the I15 proposal). SIM-A3, SIM-B3, CONTENT-3, GATES-3, AI-3, VIEW-3 and
 UI-3 start from the merged M0.
@@ -60,6 +60,25 @@ No change to commands, `ReplayDoc`, `SideConfig` or `SaveDoc`: **no save version
   thirteen beside a built `attackStarted` maps exactly like the built event alone. VIEW-3 replaces the drop-3 cases and
   this test's expectation for them; the file name avoids VIEW-3's `signatures3*` glob.
 
+## Phase 4: the I15 proposal
+
+`docs/requests/sig3-item15-interface.md`, written from PLAN-3 7a for item 15's lead to agree (status: proposed). It
+fixes:
+- **The order:** drops 1 and 2, then `merge15` (item 15's own overlay kind), then `drop3Modern` and `drop3Future`.
+  `drop3Future` refuses unmerged content with an error; until item 15's overlay exists, `contentFor({ signatures: 3 })`
+  compiles Modern alone. The `byDrop` cache and `counterFileFor` key on `(drop, merge15)`.
+- **What item 15 provides** from `src/content/raw/merge15/`: `merge15`, `applyMerge15` (patched copies, as
+  `applyOverlays`), `mergedFutureRows` (all 40 troops and the hidden unit rows) and a live flag; at the switch-on
+  `mergedFutureRows` re-exports the live rows, so `drop3.ts` does not move.
+- **Ids:** unchanged on both sides; the 43 unit ids drop 3's Future rows name are listed.
+- **Field ownership:** the merge owns `age` and every rescaled or tuned number; drop 3 owns `signature`, `formation`,
+  its strings, the kind fields and the two-row tag audit, and writes every number change as a delta over the merged
+  row (drop 2's `plus()` pattern), checked by a proposed perturbation test for CONTENT-3.
+- **ArtAge:** item 15's `artAgeOf`-style helper; VIEW-3 and UI-3 key per-age variants by it through a shim from their
+  first commit; ART-3 renders ex-Cosmic cards from their `cosmic` sheets; the Future's V3, U3 and A3 work waits for C3b
+  and the helper.
+- **Shared files and merge order**, and five questions for item 15's lead.
+
 ## Decisions (also in `docs/decisions.md`, "Signatures drop 3 (LEAD, M0)")
 
 - `WINDOW_XP_8` is a content value, not a type: it lands with the Samurai's content work in
@@ -81,7 +100,11 @@ No change to commands, `ReplayDoc`, `SideConfig` or `SaveDoc`: **no save version
 - Phase 2: `src/sim`, `src/ai` and `src/content/test/signatures.test.ts` green (86 files, 964 tests), goldens 01-18
   byte-identical (no golden file touched), the live content hash unchanged, eslint clean on `src/sim` and
   `src/contracts`.
+- Before the final push: `npm run typecheck` and `npm run lint` clean; the whole vitest suite green (468 files,
+  10,116 tests passed, 2 skipped); `npm run build` green (only the usual chunk-size warning).
 
 ## Not done yet
 
-Phase 4.
+- I15's agreement: item 15's lead answers the five questions and signs the "Agreed by" line; C3b waits for it.
+- The "merge content" row of `signatures3.m0.test.ts`'s inertness test: one line once item 15's overlay lands.
+- M20 (PLAN-3) and everything after M0 belong to the other drop-3 tracks.
