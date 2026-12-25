@@ -162,3 +162,7 @@ Nits (fold in, no re-review):
 
 Nit (fold in, no re-review):
 - At the far strip's scale the dry-stone wall on the slope is a thin pale line in two lengths, so at 1x it reads as two fallen poles across the meadow. Make it a step darker than the grass, a little thicker, with a broken top and a gap where it meets the gate, or drop it and keep the cattle.
+
+## industrial.viaduct_gorge round 5: PASS
+Nit (fold in, no re-review):
+- At desktop 2x a few dark slivers a couple of pixels wide stand just right of the right rim's top beds. They do not show at 1x; trim them if you touch the scene again.
