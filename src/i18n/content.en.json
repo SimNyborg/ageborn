@@ -1151,13 +1151,13 @@
   },
   "arena": {
     "tar_pits": { "name": "Tar Pits" },
-    "frostfang": { "name": "Frostfang Pass" },
+    "frostfang": { "name": "Mammoth Pass" },
     "kingsmoat": { "name": "Kingsmoat" },
     "powder_bay": { "name": "Powder Bay" },
     "iron_front": { "name": "Iron Front" },
-    "neon_harbor": { "name": "Neon Harbor" },
-    "orbital_ring": { "name": "Orbital Ring" },
-    "chrono_rift": { "name": "Chrono Rift" }
+    "neon_harbor": { "name": "Glass Docks" },
+    "orbital_ring": { "name": "Ring Road" },
+    "chrono_rift": { "name": "Closing Time" }
   },
   "general": {
     "grogg": {
@@ -1257,13 +1257,13 @@
   },
   "banner": {
     "tar_pit": { "name": "Tar Pit" },
-    "frostfang": { "name": "Frostfang" },
+    "frostfang": { "name": "Mammoth Tusk" },
     "moat": { "name": "Moat" },
     "harbor": { "name": "Harbor" },
     "barbed": { "name": "Barbed" },
-    "neon": { "name": "Neon" },
-    "starfield": { "name": "Starfield" },
-    "rift": { "name": "Rift" }
+    "neon": { "name": "Dock Light" },
+    "starfield": { "name": "Planet Ring" },
+    "rift": { "name": "Last Orders" }
   },
   "frame": {
     "bark": { "name": "Bark Frame" },
