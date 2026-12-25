@@ -10,14 +10,15 @@ glow ball with a white-hot core and a ring of tiny sparks.
 underhand arc; or he winds up and bowls it overhand."
 
 Animation (ANIM_SPEC G1 jog at card 65 x 1.25 = 81.25 lu/s, appendix B throwers; the sim fires every 1.25 s):
-  idle      tosses the orb up a hand's breadth and catches it, the visor glances, a blink
+  idle      moves.idle_v3 (item 57 C4): two breaths; tosses the orb up and catches it on the second
   walk      walk v3 jog with the orb tucked at the hip in the near hand, the free arm pumping
   attack    UNDERHAND LOB: a deep crouch with the orb cupped low behind the hip, the glow building (rings, the
             held extreme), a big swing forward and up, the orb leaves the hand high (a star flash)
   attack_b  OVERHAND BOWL: the orb cocked high behind the helmet, leaning back on the rear leg (the held
             extreme), a step and an overhand whip, the release in front of the face
-  hit       light: the head snaps back, the orb flares, eyes > <
-  die       D1 fling and spin, the orb pops in a puff, X eyes
+  hit       moves.hit_v2 light (C3): knocked back and down, the orb flares, eyes > <
+  die       D1 v2 "crumple" (C10): the orb pops in a puff, his knees buckle and he tips forward onto his front,
+            X eyes
 
 W4 (the detail standard): the Cosmic body's plates and seams, the dome's seam, the canister's bands and the
 bandolier's cups in plates, soldier damage spots.
@@ -27,6 +28,7 @@ import math
 from ageborn_art import kit_cosmic_wave as CW
 from ageborn_art import kit_future as KF
 from ageborn_art import kit_industrial as KI
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_cosmic as K
 from ageborn_art.anim import merge
@@ -138,10 +140,15 @@ STANCE = merge(arms(REST, (-3.0, 23.0)), {"torso": {"r": -2.0}})
 
 
 def _idle(f):
-    toss = [0.0, 0.0, 0.5, 1.0, 0.4, 0.0][f]
-    pose = M.idle_v2(f, STANCE, frames=6, blink=5, face_blink=KF.glyph("g_blink"))
-    pose = merge(pose, arms((REST[0] + 0.5 * toss, REST[1] + 1.0 * toss), (-3.0, 23.0)),
-                 {"orb": {"z": 6.0 * math.sin(math.pi * toss / 1.0) if toss else 0.0}, "head": {"r": [0, 2, 6, 8, 4, 0][f]}})
+    # item 57 C4 (moves.idle_v3): two breaths; on the second he tosses the orb up a hand's breadth and catches it
+    # (keys 3-5), the visor following it up
+    toss = [0.0, 0.0, 0.0, 0.5, 1.0, 0.4][f]
+
+    def extra(ctx):
+        return merge(arms((REST[0] + 0.5 * toss, REST[1] + 1.0 * toss + 0.5 * ctx["lag"]), (-3.0, 23.0)),
+                     {"orb": {"z": 6.0 * math.sin(math.pi * toss) if toss else 0.0},
+                      "head": {"r": [0, 0, 0, 4, 8, 4][f]}})
+    pose = M.idle_v3(f, {"torso": {"r": -2.0}}, extra=extra, blink=1, face_blink=KF.glyph("g_blink"))
     return KI.ground_feet(RIG, pose, LEGS)
 
 
@@ -230,26 +237,39 @@ def _attack_b():
 
 
 def _hit(k):
-    return CW.hit_pose(k, {"torso": {"r": -2.0}},
-                       lambda a: merge(arms((REST[0] - 2 * max(a, 0), REST[1] + 4 * max(a, 0)), (-6.0, 24.0 + 4 * max(a, 0))),
-                                       {"orb": {"s": 1.0 + 0.3 * max(a, 0)}}))
+    # item 57 C3 light: knocked back and down, the orb flares in his hand
+    def recoil(a):
+        return merge(arms((REST[0] - 2 * max(a, 0), REST[1] + 4 * max(a, 0)), (-6.0, 24.0 + 4 * max(a, 0))),
+                     {"orb": {"s": 0.3 * max(a, 0)}})
+    return K2.hit_v2(k, {"torso": {"r": -2.0}}, extra=recoil, arms=False, face_hurt=KF.glyph("g_hurt"))
+
+
+# die D1 v2 "crumple" (C10): the orb pops in his hand in a puff of light; his knees buckle, he drops onto them and
+# tips forward onto his front
+DIE_NAME = "d1.crumple"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ, DIE_LIE = 27.0, 16.0
 
 
 def _die(k):
-    pose = CW.die_d1(k, STANCE, HEIGHT_LU)
-    pose["orb"] = {"show": k == 0}
-    pose["pop"] = {"show": k in (1, 2)}
-    return pose
+    def extra(kk, ctx):
+        return {"orb": {"show": kk == 0}, "pop": {"show": kk in (1, 2)}}
+    return K2.die_d1v2(k, "crumple", STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE, face=KF.death_face)
+
+
+def _die_clip():
+    land = M.d1v2_land_x("crumple", DIE_CZ, HEIGHT_LU)
+    ov = {5: [M.ground_dust(land, size_lu=9.0, seed=216, puffs=5, spread=1.5)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ]
-    return M.check_variants(M.check_contract(cl, attack_ms=900, attack_impact_at=0.6))
+    return M.check_variants(M.check_contract_v2(cl, attack_ms=900, attack_impact_at=0.6))

@@ -10,14 +10,15 @@ throws two foes."
 
 Animation (ANIM_SPEC G3 heavy walk at card 50 x 1.25 = 62.5 lu/s, 10 frames in 1100 ms, appendix B mechs and
 golems; heavy melee timing):
-  idle      breathes on bent knees, the pebbles orbit, the cracks pulse, a blink
+  idle      moves.idle_v3 (item 57 C4): two slow breaths on bent knees, the pebbles orbit, a shoulder roll
   walk      G3 heavy walk: hard contacts with a jolt, deep downs, the arms swinging, dust at the feet
   attack    BOULDER UPPERCUT: drops low with the fist down by the knee (the held extreme), then rips it up and out
             (an arc smear, meteor dust)
   attack_b  DOUBLE HAMMER: both fists raised high over the head (the held extreme), then slammed down in front
   attack_c  BACKHAND SWEEP: the fist swung far back behind the hip (the held extreme), then a flat sweep across
-  hit       a hard jolt with no squash, pebbles shaken loose, eyes > <
-  die       D6 crumble: the knees buckle, it topples back and the rocks settle, the cracks go dark, X eyes
+  hit       moves.hit_v2 heavy (C3): barely rocked back, pebbles shaken loose, eyes > <
+  die       D3 v2 "slump" (C9): the knees buckle, it sits down with a thump and keels over backward; the pebbles
+            drop and scatter, the cracks go dark, X eyes
 
 W4 (the detail standard): dark fissures across the boulders (the fists, the near shoulder, the head, both legs), laid
 on each boulder's camera-side surface; mint cracks glowing through both fists and under the near shoulder plate, as
@@ -34,6 +35,7 @@ from ageborn_art import kit_cosmic_wave as CW
 from ageborn_art import kit_future as KF
 from ageborn_art import kit_industrial as KI
 from ageborn_art import kit_medieval as KM
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_cosmic as K
 from ageborn_art.anim import merge
@@ -309,11 +311,13 @@ STANCE = merge(guard(), {"torso": {"r": -8.0}})
 
 
 def _idle(f):
-    c = math.cos(2 * math.pi * f / 6)
-    lag = math.cos(2 * math.pi * (f - 1) / 6)
-    pose = merge(STANCE, {"hips": {"z": -1.6 + 0.8 * c}, "torso": {"r": -8.0 + 1.5 * c}, "head": {"r": -2 * lag},
-                          "orbit": {"rz": 60 * f}}, guard((8.0, 26.0 + 0.8 * lag), (10.0, 28.0 + 0.8 * lag)))
-    pose = merge(pose, KF.glyph("g_blink" if f == 3 else "eyes"))
+    # item 57 C4 (moves.idle_v3, idle.large): two slow, heavy breaths on bent knees, the fists a beat late; the
+    # pebbles keep orbiting; on the second breath it rolls its shoulders and the cracks flare (key 4)
+    def extra(ctx):
+        lag = ctx["lag"]
+        return merge({"hips": {"z": -1.6}, "orbit": {"rz": 60 * f}, "torso": {"r": -2.0 * ctx["acc"]}},
+                     guard((8.0, 26.0 + 0.8 * lag), (10.0, 28.0 + 0.8 * lag)))
+    pose = M.idle_v3(f, STANCE, bob=1.6, chest=0.02, extra=extra, blink=1, face_blink=KF.glyph("g_blink"))
     return KI.ground_feet(RIG, pose, LEGS)
 
 
@@ -408,27 +412,43 @@ def _heavy_clip(name, fn, smear, fx, reuse=None):
 
 
 def _hit(k):
-    pose = CW.hit_heavy(k, STANCE, center=(0, 0, 40))
-    pose["orbit"] = {"rz": [20, 50, 30, 10, 0][k], "z": [2, 4, 1, 0, 0][k]}
-    return pose
+    # item 57 C3 heavy: barely rocked back, pebbles shaken loose from the orbit
+    def recoil(a):
+        return {"orbit": {"rz": 30 * a, "z": 4 * max(a, 0)}}
+    return K2.hit_v2(k, STANCE, extra=recoil, mass="heavy", arms=False, face_hurt=KF.glyph("g_hurt"))
+
+
+# die D3 v2 "slump" (C9): the knees buckle and it sits down with a thump that shakes the ground, then keels over
+# backward; the orbiting pebbles drop and scatter, the cracks go dark
+DIE_NAME = "d3.slump"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ, DIE_SEAT = 40.0, 34.0
 
 
 def _die(k):
-    def extra(k, flail, stiff):
-        return {"orbit": {"z": -30 * stiff, "rz": 40 * k}, "arm_r": {"r": 20 * flail}, "arm_l": {"r": 30 * flail}}
-    return CW.die_d2(k, STANCE, extra=extra, toe_x=8.0, heel_x=-7.0, lie_lift=10.0)
+    def extra(kk, ctx):
+        fall = min(1.0, kk / 4.0)
+        return {"orbit": {"z": -22 * fall, "rz": 40 * kk, "s": 1.0 + 0.2 * fall},     # (smaller rocks, the arms flung
+                "arm_r": {"r": 60 * ctx["sit"]}, "arm_l": {"r": 70 * ctx["sit"]}}       # up and out: the team chest shows)
+    return K2.die_d3v2(k, "slump", STANCE, HEIGHT_LU, center_z=DIE_CZ, seat_z=DIE_SEAT, extra=extra, arms=False,
+                       face=KF.death_face)
+
+
+def _die_clip():
+    x = M.D3_V2["slump"]["poses"][4]["x"] * max(0.7, min(1.4, HEIGHT_LU / 68.0))
+    ov = {4: [M.ground_dust(x, size_lu=18.0, seed=220, puffs=6, spread=2.2)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=x, overlays=ov)
 
 
 def clips():
     rr = {0: ("attack", 0), 9: ("attack", 9)}
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [150] * 6, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "large", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _heavy_clip("attack", _a_pose, ARC, _fx(461, -110.0, 30.0)),
         _heavy_clip("attack_b", _b_pose, ARC, _fx(462, -150.0, 32.0), rr),
         _heavy_clip("attack_c", _c_pose, ARC, _fx(463, -20.0, 30.0), rr),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in M.HEAVY_DIE_KEEP], M.DIE_MS_HEAVY, sequence=M.DIE_SEQ_HEAVY,
-               extra=M.die_meta(HEIGHT_LU, heavy=True)),
+        M.hit_clip([_hit(k) for k in range(5)], "heavy", SLUG),
+        _die_clip(),
     ]
-    return M.check_variants(M.check_contract(cl, heavy=True))
+    return M.check_variants(M.check_contract_v2(cl, heavy=True))

@@ -8,13 +8,14 @@ violet glyph eyes, star-white mandibles and two feelers.
 "A viewer expects a skittering alien bug: a quick tick-tick scuttle, then it leaps and bites."
 
 Animation (a tripod scuttle at 95 x 1.25 = 118.75 lu/s, 8 frames in 480 ms, the legs by IK with planted feet):
-  idle      the feelers twitch, the mandibles click, a blink
+  idle      moves.idle_v3 keys (item 57 C4): two quick breaths swell the glow sac; the mandibles click on the second
   walk      fast tripod scuttle, the body bobbing, the abdomen wobbling a beat late
   attack    LEAP BITE: crouches and rears (the held extreme), springs forward and bites down
   attack_b  LUNGE NIP: crouches low with the head pulled in (the held extreme), then a straight lunge and nip
   attack_c  SIDE SNAP: twists the head back and aside (the held extreme), then snaps it across
-  hit       a hard jolt, eyes > <
-  die       flips onto its back, legs curled, X eyes
+  hit       C3 light: a hard jolt back with no squash, eyes > <
+  die       heavy.m (C2) at its quick end: rears, tips over sideways with the legs kicking, lands on its side
+            and rolls on over onto its back, legs curled up, X eyes
 
 W4 (the detail standard; the model is built at 1/0.52 and scaled, so its lines are drawn 1.8 wide): the team
 abdomen in segments (team-dark rings), the thorax's team-dark segment lines, a seam down the star-white back plate
@@ -184,12 +185,14 @@ def _pose(p, dx=0.0, spread=0.0):
 
 
 def _idle(f):
-    c = math.cos(2 * math.pi * f / 6)
-    lag = math.cos(2 * math.pi * (f - 1) / 6)
-    click = [0, 14, 0, 0, 10, 0][f]
+    # item 57 C4 (idle.small on moves.IDLE_V3_KEYS): two quick breaths that swell the glow sac, the head a beat late;
+    # on the second the mandibles click twice (keys 3 and 5)
+    c = -M.IDLE_V3_KEYS[f][0]
+    lag = -M.IDLE_V3_KEYS[(f - 1) % 6][0]
+    click = [0, 0, 0, 14, 0, 10][f]
     pose = {"hull": {"z": 1.0 * c, "r": 0.8 * lag}, "sac": {"s": 1.0 + 0.05 * lag},
             "mand0": {"r": click}, "mand1": {"r": -click}, "head": {"r": 2 * lag}}
-    pose = merge(pose, KF.glyph("g_blink" if f == 3 else "eyes"))
+    pose = merge(pose, KF.glyph("g_blink" if f == 1 else "eyes"))
     return _pose(pose)
 
 
@@ -266,36 +269,58 @@ def _fx(seed, a0):
 
 
 def _hit(k):
-    return _pose(merge({"hull": {"x": [-3.0, -4.0, -1.2, 0.8, 0.0][k], "r": [4.0, 6.0, 2.0, -1.0, 0.0][k]},
-                        "sparks": {"show": k == 0}, "sac": {"s": [1.06, 1.1, 1.0, 0.98, 1.0][k]}},
-                       KF.glyph("g_hurt" if k in (0, 1) else ("g_angry" if k == 2 else "eyes"))), spread=2.0 * M.HIT_AMT[k])
+    # item 57 C3 light (moves.HIT_V2 timing): a hard jolt back with no squash, the legs splaying
+    a = M.HIT_V2["light"]["amt"][k]
+    return _pose(merge({"hull": {"x": -4.0 * a, "r": 6.0 * a}, "sparks": {"show": k == 0}, "sac": {"s": 1.0 + 0.1 * a}},
+                       KF.glyph("g_hurt" if k in (0, 1) else ("g_angry" if k == 2 else "eyes"))), spread=2.0 * max(a, 0))
+
+
+# die (item 57 C2, the heavy.m table at its quick end): 8 unique poses in 12 steps. 0 struck, it rears back; 1 the
+# near legs give and it tips over sideways; 2-3 rolling; 4 down on its side (the contact, dust); 5-6 it rolls on over
+# onto its back; 7 on its back with the legs curled up over it. The roll stays under 30 degrees a step.
+DIE_NAME = "heavy.m"
+DIE_TEMPO = 0.8
+DIE_RX = [0.0, -10.0, -35.0, -65.0, -95.0, -125.0, -150.0, -170.0]
+DIE_Z = [1.0, 4.0, 6.3, -1.9, -10.1, -4.0, -1.2, -1.0]
+DIE_X = [-2.0, -3.0, -3.5, -4.0, -4.0, -4.0, -4.0, -4.0]
+DIE_Q = [-0.06, 0.04, 0.02, 0.0, -0.12, 0.04, -0.03, 0.0]
+DIE_R = [4.0, 6.0, 4.0, 2.0, 0.0, 0.0, 0.0, 0.0]
 
 
 def _die(k):
     t = min(1.0, k / 4.0)
-    pose = merge(M.body_about((0, 0, HULL_Z * S), x=-4 * t, z=[0, 3, 4, 1, -4, -6, -7, -7, -7, -7][k],
-                              rx=-170 * min(1.0, k / 4.0), q=[-0.06, 0.04, 0.02, 0.0, -0.12, 0.04, -0.04, 0, -0.03, -0.06][k]),
-                 {"sac": {"s": 1.0 - 0.1 * t}, "mand0": {"r": 20 * t}, "mand1": {"r": -20 * t}, "sparks": {"show": k in (0, 2)},
-                  "feel0": {"r": -30 * t}, "feel1": {"r": 30 * t}})
-    # the legs curl up toward the body as it flops over
-    curl = 1.0 * t
+    curl = min(1.0, max(0.0, (k - 2) / 5.0))
+    pose = merge(M.body_about((0, 0, HULL_Z * S), x=DIE_X[k], z=DIE_Z[k], r=DIE_R[k], rx=DIE_RX[k], q=DIE_Q[k]),
+                 {"sac": {"s": 1.0 - 0.1 * t}, "mand0": {"r": 20 * t}, "mand1": {"r": -20 * t},
+                  "sparks": {"show": k in (0, 2)}, "feel0": {"r": -30 * t}, "feel1": {"r": 30 * t}})
+    # the legs kick as it goes over, then curl up toward the body once it is on its back
+    kick = [0.0, 0.6, 1.0, 0.4, 0.0, 0.0, 0.0, 0.0][k]
     for n in LEG_X:
-        pose[f"thigh_{n}"] = {"r": (30 if n.startswith("f") else -30 if n.startswith("b") else 0) * curl}
-        pose[f"shin_{n}"] = {"r": (60 if n.endswith("r") else -60) * curl * 0.0 + 70 * curl}
-    g = ["g_hurt", "g_wide", "g_spiral", "g_spiral", "eyes_x", "eyes_x", "eyes_x", "eyes_x", "eyes_x", "eyes_x"][k]
+        pose[f"thigh_{n}"] = {"r": (30 if n.startswith("f") else -30 if n.startswith("b") else 0) * curl + 20 * kick}
+        pose[f"shin_{n}"] = {"r": 70 * curl - 25 * kick}
+    g = ["g_hurt", "g_wide", "g_spiral", "g_spiral", "eyes_x", "eyes_x", "eyes_x", "eyes_x"][k]
+    if k < 2:
+        # still on its feet: the legs stay planted while the hull rears and tips
+        pose = _pose({j: v for j, v in pose.items() if not j.startswith(("thigh_", "shin_"))})
     return merge(pose, KF.glyph(g))
+
+
+def _die_clip():
+    path = [dict(r=DIE_R[k], rx=DIE_RX[k]) for k in range(8)]
+    ov = {6: [M.ground_dust(0.0, size_lu=6.0, seed=217, puffs=4, spread=1.0)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=0.0, path=path,
+                      overlays=ov, stars_lu=HEIGHT_LU * 0.5, tempo=DIE_TEMPO)
 
 
 def clips():
     rr = {0: ("attack", 0), 9: ("attack", 9)}
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [150, 150, 150, 150, 150, 170], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "walker"),
         CW.melee_clip("attack", _a_pose, LUNGE, _fx(451, -100.0)),
         CW.melee_clip("attack_b", _b_pose, LUNGE, _fx(452, -40.0), rr),
         CW.melee_clip("attack_c", _c_pose, LUNGE, _fx(453, 0.0), rr),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

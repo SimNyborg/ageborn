@@ -11,7 +11,7 @@ and a violet emitter ring at the muzzle. Each pad is a void disc with a mint glo
 mint thrust cone. An antenna at the back of the turret flies a team pennant.
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
-  idle    bobs and tilts on its pads (the cones pulse); the pilot pops up for a look, a blink
+  idle    moves.idle_v3 keys (item 57 C4): two slow strokes on its pads; the pilot pops up for a look on the second
   walk    walk v3 hover (ANIM_SPEC G8): glides 6 degrees nose-down, the thrust cones pulse between 0.8x
           and 1.3x on a 2-frame beat (the rear pair harder), the turret, barrel and pilot lag a beat,
           the pennant whips; the hover bob itself is code motion (R8). The `odo` joint runs at the
@@ -23,8 +23,9 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
   attack_b  SIDE-SLIP STRAFE SHOT: the hull slips sideways toward the camera and banks, the turret
           swings in toward the camera with the near pads flaring (the held extreme, the coils charging
           and pulsing in a hold loop), a quick flash, and the kick rocks the hull back the other way
-  hit     vehicle: the hull bounces on its pads, the pilot ducks into the hatch, sparks
-  die     D7 wreck and bail: the pads cut out, the hull drops and tilts nose-up, the pilot ejects
+  hit     C3 heavy: the hull rocks back on its pads, the pilot ducks into the hatch, sparks
+  die     the vehicle table (C12): the pads sputter out and the hull slams down; the pilot pops out on his jet
+          pack, it sputters and he drops back to sit dazed on the deck behind the turret
           on a mint jet (X eyes), smoke
   charge  (items 51/52, Momentum's tell; the extras sheet) HOVER RUSH: the hull dips 11 degrees nose-down at the
           charge speed (+50%: 103.1 lu/s), every thrust cone long and swept back, the pilot ducked, the pennant
@@ -317,9 +318,11 @@ def _lit(n):
 
 
 def _idle(f):
+    # item 57 C4 (idle.large on moves.IDLE_V3_KEYS): the hull sinks and rises on its pads in two slow strokes, the
+    # turret a beat late; on the second the pilot pops up for a look round (keys 3-5)
     ph = 2 * math.pi * f / 6
-    c, lag = math.cos(ph), math.cos(ph - 1.0)
-    peek = [0.0, 0.5, 1.0, 1.0, 0.4, 0.0][f]
+    c, lag = -M.IDLE_V3_KEYS[f][0], -M.IDLE_V3_KEYS[(f - 1) % 6][0]
+    peek = [0.0, 0.0, 0.0, 0.6, 1.0, 0.4][f]
     pose = merge(_cones(1.0 + 0.18 * c), {
         "hull": dict(squash(0.012 * c), z=1.6 * c, r=0.6 * lag),
         "turret": {"r": 0.6 * lag},
@@ -327,10 +330,10 @@ def _idle(f):
         "pilot": {"z": 2.2 * peek, "rz": 14.0 * math.sin(ph)},
         "hatch": {"r": 10.0 * peek},
     })
-    if f == 4:
+    if f == 1:
         pose = merge(pose, KF.glyph("g_blink"))
-    if f in (2, 3):
-        pose = merge(pose, KF.glyph("g_happy" if f == 3 else "g_wide"))
+    if f in (3, 4):
+        pose = merge(pose, KF.glyph("g_happy" if f == 4 else "g_wide"))
     return pose
 
 
@@ -488,11 +491,12 @@ def _charge_clip():
 
 
 def _hit(k):
-    a = M.HIT_AMT[k]
+    # item 57 C3 heavy (moves.HIT_V2 timing): the hull rocks back on its pads, the pilot ducks into the hatch
+    a = M.HIT_V2["heavy"]["amt"][k]
     up = max(a, 0)
     pose = merge(_cones(1.0 - 0.45 * up), {
-        "body": {"x": -4.0 * a, "z": [-1.0, -3.0, -1.0, 1.0, 0.0][k]},
-        "hull": dict(squash([-0.04, -0.06, 0.03, -0.01, 0.0][k]), r=5.0 * a),
+        "body": {"x": -4.0 * a, "z": -3.0 * up},
+        "hull": dict(squash(M.HIT_V2["heavy"]["q"][k]), r=5.0 * a),
         "turret": {"r": 2 * a},
         "pilot": {"z": -5.0 * up},
         "hatch": {"r": -6.0 * up},
@@ -501,31 +505,45 @@ def _hit(k):
     return merge(pose, KF.glyph("g_hurt" if k <= 1 else ("g_angry" if k == 2 else "eyes")))
 
 
-# death: D7 wreck and bail, 8 unique poses in the 12 heavy steps (990 ms, fx times as shipped)
+# die (item 57 C12, the vehicle table): 8 unique poses in 12 steps. 0 struck, sparks; 1 the pads sputter and the
+# pilot pops the hatch on his little jet pack; 2 the hull drops (held), he rises; 3 the hull bounces off the ground,
+# his pack sputters out at the top of the climb; 4 CONTACT: the hull slams down to stay, he falls back; 5-7 he lands
+# sitting on the deck behind the turret, dazed, as the wreck smokes. Never a spin: the hull rocks at most 6 degrees.
+DIE_NAME = "vehicle"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+B_R = [5.0, 2.0, 0.0, 4.0, 6.0, 5.0, 6.0, 6.0]
+P_Z = [0.0, 10.0, 26.0, 36.0, 24.0, 2.0, 4.0, 3.0]
+P_X = [0.0, -1.0, -4.0, -8.0, -12.0, -14.0, -14.0, -14.0]
+P_R = [0.0, 8.0, 20.0, 30.0, 12.0, -6.0, 2.0, 0.0]
+
+
 def _die(k):
     drop = [0.0, 0.3, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0][k]
     body = {"x": [-3.0, -4.0, -5.0, -5.5, -6.0, -6.0, -6.0, -6.0][k],
             "z": [2.0, -2.0, -HOVER * SCALE + 1.0, -HOVER * SCALE + 3.0, -HOVER * SCALE + 1.5,
                   -HOVER * SCALE + 1.5, -HOVER * SCALE + 1.5, -HOVER * SCALE + 1.5][k],
-            "r": [5.0, 2.0, 0.0, 4.0, 6.0, 6.0, 6.0, 6.0][k]}
-    sq = [0.0, 0.02, -0.14, 0.05, -0.04, -0.02, -0.04, -0.07][k]
-    body.update(squash(sq))
-    if k >= 6:
-        body["s"] = [1, 1, 1, 1, 1, 1, 0.97, 0.92][k]
+            "r": B_R[k]}
+    body.update(squash([0.0, 0.02, -0.14, 0.05, -0.04, -0.02, -0.04, -0.03][k]))
     pose = merge(_cones([0.8, 0.35, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05][k], [1.0, 0.4, 0.8, 0.2]), {"body": body}, {
         "turret": {"z": [0, 2, 4, 6, 5, 5, 5, 5][k], "r": [4, 8, 14, 20, 16, 16, 16, 16][k], "x": -3.0 * drop},
         "barrel": {"r": [-4, -8, -16, -22, -24, -24, -24, -24][k]},
         "hatch": {"r": [10, 50, 80, 80, 80, 80, 80, 80][k]},
-        "pilot": {"z": [0, 8, 26, 46, 62, 0, 0, 0][k], "x": [0, -1, -4, -8, -12, 0, 0, 0][k],
-                  "r": [0, 8, 20, 34, 50, 0, 0, 0][k], "hide": k >= 5},
-        "jet": {"show": k in (1, 2, 3)},
-        "sparks": {"show": k in (0, 2), "s": 1.0 if k == 0 else 1.3},
+        "pilot": {"z": P_Z[k], "x": P_X[k], "r": P_R[k]},
+        "jet": {"show": k in (1, 2)},
+        "sparks": {"show": k in (0, 2, 3), "s": 1.0 if k == 0 else 1.3},
         "wreck": {"show": k >= 2, "s": [0.7, 0.7, 0.8, 1.0, 1.15, 1.25, 1.3, 1.35][k],
                   "z": [0, 0, 0, 3, 6, 9, 11, 12][k]},
         "smoke": {"show": k == 3, "s": 0.9},
     })
-    g = ["g_hurt", "g_wide", "g_wide", "eyes_x", "eyes_x", "eyes_x", "eyes_x", "eyes_x"][k]
+    g = ["g_hurt", "g_wide", "g_wide", "g_wide", "g_hurt", "g_spiral", "eyes_x", "eyes_x"][k]
     return merge(pose, KF.glyph(g))
+
+
+def _die_clip():
+    path = [dict(r=B_R[f]) for f in range(8)]
+    ov = {5: [M.ground_dust(0.0, size_lu=16.0, seed=219, puffs=6, spread=2.4)]}
+    return M.die_clip([_die(f) for f in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=0.0, path=path,
+                      overlays=ov, stars_lu=HEIGHT_LU * 0.5)
 
 
 def clips():
@@ -535,13 +553,12 @@ def clips():
     for v in aimed:
         AIMED.check_timing(attack, v)
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [M.IDLE_MS_HEAVY] * 6, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "large", SLUG),
         M.clip("walk", [_walk(f) for f in range(8)], M.WALK_MS, loop=True),
         attack,
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in range(8)], M.DIE_MS_HEAVY, sequence=M.DIE_SEQ_HEAVY,
-               extra=M.die_meta(HEIGHT_LU, heavy=True)),
+        M.hit_clip([_hit(k) for k in range(5)], "heavy", SLUG),
+        _die_clip(),
         _charge_clip(),
     ] + aimed
-    return M.check_variants(M.check_contract(cl, heavy=True, attack_ms=790, attack_impact_at=0.3684))
+    return M.check_variants(M.check_contract_v2(cl, heavy=True, attack_ms=790, attack_impact_at=0.3684))

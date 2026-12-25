@@ -10,7 +10,7 @@ crystal cluster. Lilac stays under 30% saturation, so the colour rule holds.
 down with a sparkle of shards."
 
 Animation (ANIM_SPEC G1 stomp jog at card 70 x 1.25 = 87.5 lu/s, appendix B shield infantry):
-  idle      behind the slab, the facets glint, the fist flexes, a blink
+  idle      moves.idle_v3 (item 57 C4): two slow breaths behind the slab; the facets glint, the fist flexes
   walk      walk v3 stomp jog with the slab carried forward on the forearm, the fist swinging low
   attack    CRYSTAL SMASH: the fist rises high over the head (the held extreme), then smashes down in front
             (an overhead hit, shards burst)
@@ -18,8 +18,10 @@ Animation (ANIM_SPEC G1 stomp jog at card 70 x 1.25 = 87.5 lu/s, appendix B shie
             then a flat backhand sweep across the front (a horizontal hit)
   attack_c  RISING UPPERCUT: crouched low behind the slab with the fist cocked by the knee (the held
             extreme), then an uppercut that lifts him onto his toes (a rising hit)
-  hit       armoured: a dip behind the slab, the head clanks, eyes > <
-  die       D2 plank topple onto the back, the crystals dim, X eyes
+  hit       armoured (C3 medium): a dip behind the slab, the head clanks, eyes > <
+  die       D1 v2 "timber" (C10): locks rigid and goes over forward like a felled statue, the slab swinging out
+            to his side, the facets going dark, X eyes
+  ready     (C6) the slab squared up, the crystal fist drawn back at the shoulder
   shield_lock (items 51/52, extras): braced low behind the slab, the shoulder into it, the fist held back low; the
             slab's glint pulses
 
@@ -34,6 +36,7 @@ from ageborn_art import kit_cosmic_wave as CW
 from ageborn_art import kit_future as KF
 from ageborn_art import kit_industrial as KI
 from ageborn_art import kit_medieval as KM
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_cosmic as K
 from ageborn_art.anim import merge
@@ -160,11 +163,13 @@ STANCE = merge(arms(*GUARD), {"torso": {"r": -3.0}})
 
 
 def _idle(f):
+    # item 57 C4 (moves.idle_v3): two slow breaths behind the slab, the fist a beat late; the facets glint on the held
+    # top of the first (key 2) and the fist flexes on the second (key 4)
     def extra(ctx):
         return arms((5.0, 22.0 + 0.6 * ctx["lag"]), -30.0 + 6 * ctx["lag"], (9.0, 27.0 + 0.6 * ctx["c"]))
-    pose = M.idle_v2(f, {"torso": {"r": -3.0}}, frames=6, extra=extra, blink=4, face_blink=KF.glyph("g_blink"))
-    pose["glint"] = {"show": f in (1, 2)}
-    pose["fist"] = {"s": 1.0 + (0.05 if f == 3 else 0.0)}
+    pose = M.idle_v3(f, {"torso": {"r": -3.0}}, extra=extra, blink=1, face_blink=KF.glyph("g_blink"))
+    pose["glint"] = {"show": f == 2}
+    pose["fist"] = {"s": 1.0 + (0.05 if f == 4 else 0.0)}
     return KI.ground_feet(RIG, pose, LEGS)
 
 
@@ -258,31 +263,58 @@ def _lock_pose(f):
 
 
 def _hit(k):
+    # item 57 C3 medium (armoured): a dip behind the slab, the head clanks down
     def recoil(a):
         up = max(a, 0)
-        return merge(arms((5.0, 22.0 + 2 * up), -30.0 + 20 * up, (9.0 - 2 * up, 27.0 + 6 * up)),
-                     {"torso": {"r": 10 * a}, "head": {"r": 8 * a}})
-    return KM.hit_armoured(k, {"torso": {"r": -3.0}}, recoil, face_hurt=KF.glyph("g_hurt"),
-                           face_back=KF.glyph("g_angry"), helm="head", clank=1.6)
+        return merge(arms((5.0, 22.0 + 2 * up), -30.0 + 20 * up, (9.0 - 2 * up, 27.0 + 6 * up)), {"head": {"z": -1.2 * up}})
+    return K2.hit_v2(k, {"torso": {"r": -3.0}}, extra=recoil, mass="medium", arms=False, face_hurt=KF.glyph("g_hurt"))
+
+
+# die D1 v2 "timber" (C10): the crystal body locks rigid like the stone it is, teeters and goes over forward like a
+# felled statue; the slab swings out to his side as he falls and the facets glint once and go dark
+DIE_NAME = "d1.timber"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ, DIE_LIE = 28.0, 17.0
 
 
 def _die(k):
-    def extra(k, flail, stiff):
-        return {"shield": {"r": 20 * flail}, "fist": {"r": 30 * flail}}
-    return CW.die_d2(k, STANCE, extra=extra)
+    def extra(kk, ctx):
+        s = [0.0, 0.1, 0.2, 0.4, 0.7, 1.0, 1.0, 1.0][kk]
+        out = arms((5.0 - 2 * s, 22.0 + 2 * s), -30.0 - 40 * s, (9.0 - 9 * s, 27.0 + 6 * s), 90.0 + 60 * s)
+        out["glint"] = {"show": kk == 1}
+        out["body"] = {"z": [0.2, 0.1, 1.6, 4.0, 3.2, 2.4, 1.6, 1.4][kk]}   # the toes on the ground as he tips
+        return out
+    return K2.die_d1v2(k, "timber", {"torso": {"r": -3.0}}, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE,
+                       skip=("arm_r", "fore_r", "hand_r", "arm_l", "fore_l", "hand_l"), face=KF.death_face)
+
+
+def _die_clip():
+    land = M.d1v2_land_x("timber", DIE_CZ, HEIGHT_LU)
+    ov = {5: [M.ground_dust(land, size_lu=11.0, seed=214, puffs=6, spread=1.8)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+
+
+# ready (C6): the slab up and squared to the foe, the crystal fist drawn back at the shoulder, rocking forward
+def _ready(f):
+    def extra(ctx):
+        return arms((1.0 + ctx["rock"], 30.0 + ctx["lift"]), -60.0 + 6 * ctx["lift"], (11.0 + 0.5 * ctx["rock"], 28.0))
+    stance = merge({"torso": {"r": -7}, "head": {"r": 5}, "thigh_r": {"r": 16}, "shin_r": {"r": -16},
+                    "thigh_l": {"r": -12}, "shin_l": {"r": -8}, "hips": {"z": -2.0}}, KF.glyph("g_angry"))
+    return M.ready_v1(f, stance, bob=1.2, rock=1.2, extra=extra)
 
 
 def clips():
     rr = {0: ("attack", 0), 9: ("attack", 9)}
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
-        FW.melee_clip("attack", _a_pose, SMASH, _fx(371, -120.0, 20.0)),          # (W4: two-tone arcs)
-        FW.melee_clip("attack_b", _b_pose, PUNCH, _fx(372, -20.0, 22.0), rr),
-        FW.melee_clip("attack_c", _c_pose, SMASH, _fx(373, 40.0, 18.0), rr),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        # item 57 C5: the smashes on the club beat, the punch on the thrust beat (same totals and impacts)
+        FW.melee_clip("attack", _a_pose, SMASH, _fx(371, -120.0, 20.0), family="club"),   # (W4: two-tone arcs)
+        FW.melee_clip("attack_b", _b_pose, PUNCH, _fx(372, -20.0, 22.0), rr, family="thrust"),
+        FW.melee_clip("attack_c", _c_pose, SMASH, _fx(373, 40.0, 18.0), rr, family="club"),
+        M.hit_clip([_hit(k) for k in range(5)], "medium", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
         M.clip("shield_lock", [_lock_pose(f) for f in range(4)], [220, 180, 220, 180], loop=True),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

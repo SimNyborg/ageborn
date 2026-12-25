@@ -11,7 +11,7 @@ short curved void knife (a violet glow blade with a white core).
 and slashes with his knife as he skids past."
 
 Animation (ANIM_SPEC G8 hover, the odometer at 110 x 1.25 = 137.5 lu/s; the hover bob is code motion):
-  idle      balancing on the hovering board, knees soft, the pads pulse, the scarf flutters, a blink
+  idle      moves.idle_v3 keys (item 57 C4): the board bobs in two breaths; he rides a wobble on the second
   walk      carving glide: crouched forward, the board nose down, the scarf streaming, the pads flaring
   attack    BOARD-FLIP KICK: crouches and chambers the near knee (the held extreme), hops, the board flips under
             him and the leg snaps out in a kick (a straight hit, the board spinning ring)
@@ -19,8 +19,9 @@ Animation (ANIM_SPEC G8 hover, the odometer at 110 x 1.25 = 137.5 lu/s; the hove
             slash across the front (a horizontal hit)
   attack_c  NOSE-UP CHOP: the board rears nose-up with the knife raised high (the held extreme), then slams down
             with an overhead knife chop
-  hit       the board bounces on its pads, he ducks, eyes > <
-  die       the pads cut out, the board noses in and he is flung off spinning, X eyes
+  hit       C3 light: the board bounces on its pads, he ducks, eyes > <
+  die       the vehicle table (C12): the pads cut out, he windmills back as the board skids on, it slams flat and
+            he sits down hard on it, then keels over backward across it, X eyes
 
 W4 (the detail standard): the Cosmic body's plates and seams, the dome's seam; the board's deck in plates (seams down
 its side, team-dark joints across the stripe, bolts on the caps), the scarf's folds; rider damage spots (the scout as a
@@ -173,12 +174,16 @@ STANCE = merge(STAND, arms((7.0, 24.0), 40.0), {"torso": {"r": -6.0}})
 
 
 def _idle(f):
-    c = math.cos(2 * math.pi * f / 6)
+    # item 57 C4 (idle.small on moves.IDLE_V3_KEYS): the board bobs on its pads in two breaths, his knees giving a
+    # beat late; on the second he rides a wobble, the free arm out for balance (keys 3-5)
+    c = -M.IDLE_V3_KEYS[f][0]
+    lag = -M.IDLE_V3_KEYS[(f - 1) % 6][0]
+    wob = [0, 0, 0, 1.0, -0.8, 0.3][f]
     pose = merge(STANCE, cones(1.0 + 0.15 * c, 1.0 - 0.15 * c), {
-        "board": {"z": 0.8 * c, "r": 1.5 * math.sin(2 * math.pi * f / 6)}, "hips": {"z": BOARD_Z - 0.5 + 0.8 * c - 0.6},
-        "torso": {"r": -6.0 + 1.2 * c}, "head": {"r": [0, 2, 3, 2, 0, -1][f]},
-        "arm_l": {"r": 4 * math.sin(2 * math.pi * f / 6)}})
-    if f == 4:
+        "board": {"z": 0.8 * c, "r": 2.5 * wob}, "hips": {"z": BOARD_Z - 0.5 + 0.8 * lag - 0.6},
+        "torso": {"r": -6.0 + 1.2 * lag - 2.0 * wob}, "head": {"r": [0, 0, 0, 3, 1, 0][f]},
+        "arm_l": {"r": 4 * lag + 14 * abs(wob)}})
+    if f == 1:
         pose = merge(pose, KF.glyph("g_blink"))
     return pose
 
@@ -278,45 +283,67 @@ def _a_clip():
 
 
 def _hit(k):
-    a = M.HIT_AMT[k]
+    # item 57 C3 light (moves.HIT_V2 timing): the board bounces down on its pads, he is knocked back and ducks,
+    # no stretch
+    a = M.HIT_V2["light"]["amt"][k]
     pose = merge(STANCE, cones(1.0 + 0.15 * max(a, 0)), {
         "hips": {"x": -3.0 * max(a, 0), "z": BOARD_Z - 0.5 - 3.0 * max(a, 0)}, "board": {"z": -1.5 * max(a, 0)},
-        "torso": {"r": 12 * a}, "head": {"r": 14 * a}, "sparks": {"show": k == 0}, "body": squash([-0.06, 0.03, 0.0, -0.02, 0.0][k])})
+        "torso": {"r": 12 * a}, "head": {"r": 14 * a}, "sparks": {"show": k == 0},
+        "body": squash(M.HIT_V2["light"]["q"][k])})
     return merge(pose, KF.glyph("g_hurt" if k <= 1 else ("g_angry" if k == 2 else "eyes")))
 
 
+# die (item 57 C12, the vehicle table): 8 unique poses in 12 steps. 0 struck, sparks; 1 the pads cut out and the
+# board drops, his knees buckle and the arms go up; 2 the board skids on nose-down, he windmills backward (held);
+# 3 his weight goes back and the nose lifts; 4 CONTACT: the board slams flat on the ground and he sits down hard on
+# it; 5 a bounce; 6 he keels over backward across the board; 7 flat on his back, the board smoking. He rides it down
+# instead of being thrown (the Hover Bike throws its rider): never a spin.
+DIE_NAME = "vehicle"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+B_R = [0.0, -4.0, -8.0, 6.0, 0.0, -2.0, 0.0, 0.0]        # the board's pitch (+ nose up)
+B_Z = [0.0, -2.0, -3.0, -2.5, -5.0, -4.2, -5.0, -5.0]     # the board's drop onto the ground
+B_X = [0.0, 0.0, 2.0, 4.0, 7.0, 9.0, 10.0, 10.0]          # it skids on
+H_R = [0.0, 4.0, 16.0, 40.0, 30.0, 32.0, 58.0, 80.0]      # the rider's lean (+ back)
+H_Z = [0.0, -2.0, -2.0, -1.0, -12.0, -10.5, -9.0, -8.0] # the rider's hips, from standing
+H_X = [0.0, -1.0, -2.0, -3.0, -2.0, -1.0, -3.0, -5.0]
+
+
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    nose = [0, -10, -22, -30, -26, -24, -24, -24, -24, -24][k]
-    drop = [0, -1, -3, -5, -6, -6, -6, -6, -6, -6][k]
-    fly = [0, 6, 14, 20, 24, 24, 24, 24, 24, 24][k]
-    up = [0, 10, 18, 16, 6, -2, -6, -8, -8, -8][k]
-    spin = [0, 60, 140, 220, 300, 340, 360, 360, 360, 360][k]
+    flail = [0.3, 1.0, 1.0, 0.8, 0.2, 0.4, 0.1, 0.0][k]
+    sit = [0, 0, 0, 0.3, 1.0, 1.0, 1.0, 1.0][k]
+    lie = [0, 0, 0, 0, 0, 0, 0.5, 1.0][k]
     pose = merge(STANCE, {
-        "board": {"r": nose, "z": drop}, "cone0": {"s": 0.01 if k >= 2 else 0.6}, "cone1": {"s": 0.01 if k >= 2 else 0.6},
-        "sparks": {"show": k in (0, 2, 4)},
-        "hips": {"x": fly, "z": BOARD_Z + up}, "torso": {"r": 30 * flail}, "head": {"r": 14 * flail},
-        "arm_r": {"r": 60 * flail + 20}, "arm_l": {"r": 100 * flail + 30},
-        "thigh_r": {"r": -50 * min(1, k / 3)}, "shin_r": {"r": 60 * min(1, k / 3)},
+        "board": {"r": B_R[k], "z": B_Z[k], "x": B_X[k]}, "cone0": {"s": 0.6 if k == 0 else 0.01},
+        "cone1": {"s": 0.6 if k == 0 else 0.01}, "sparks": {"show": k in (0, 2, 4)},
+        "hips": {"x": B_X[k] + H_X[k], "z": BOARD_Z - 0.5 + H_Z[k], "r": H_R[k]},
+        "torso": {"r": 16 * flail - 6 + 34 * lie}, "head": {"r": 14 * flail - 10 * sit + 10 * lie},
+        "scarf": {"r": 50 * lie},
+        "arm_r": {"r": 70 * flail + 40 * sit}, "arm_l": {"r": 110 * flail + 50 * sit},
+        "thigh_r": {"r": -20 * flail - 70 * sit + 30 * lie}, "shin_r": {"r": 30 * flail + 50 * sit},
+        "thigh_l": {"r": -10 * flail - 60 * sit}, "shin_l": {"r": 20 * flail + 40 * sit},
     })
-    pose["hips"]["r"] = -spin if k < 6 else -360
-    if k >= 5:
-        pose["hips"]["r"] = -270
-        pose["hips"]["z"] = -2.0
-    g = "g_hurt" if k == 0 else ("g_wide" if k < 4 else "eyes_x")
+    if k >= 4:
+        pose["body"] = squash([0, 0, 0, 0, -0.14, 0.05, -0.03, -0.02][k])
+    g = "g_hurt" if k == 0 else ("g_wide" if k < 4 else ("g_spiral" if k == 4 else "eyes_x"))
     return merge(pose, KF.glyph(g))
+
+
+def _die_clip():
+    path = [dict(r=H_R[f]) for f in range(8)]
+    ov = {5: [M.ground_dust(10.0, size_lu=10.0, seed=218, puffs=5, spread=1.8)]}
+    return M.die_clip([_die(f) for f in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=10.0, path=path,
+                      overlays=ov, stars_lu=HEIGHT_LU * 0.2)
 
 
 def clips():
     rr = {0: ("attack", 0), 9: ("attack", 9)}
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.clip("walk", [_walk(f) for f in range(8)], M.WALK_MS, loop=True),
         _a_clip(),
         FW.melee_clip("attack_b", _b_pose, SLASH, _fx("knife", TIP, 382, -20.0), rr),      # (W4: two-tone arcs)
         FW.melee_clip("attack_c", _c_pose, SLASH, _fx("knife", TIP, 383, -120.0), rr),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

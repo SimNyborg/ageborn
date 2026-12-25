@@ -2,18 +2,18 @@
  "frames": {
   "swarmling_idle_00": {
    "frame": {
-    "x": 238,
-    "y": 60,
-    "w": 55,
-    "h": 53
+    "x": 504,
+    "y": 57,
+    "w": 56,
+    "h": 50
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 91,
-    "y": 99,
-    "w": 55,
-    "h": 53
+    "y": 102,
+    "w": 56,
+    "h": 50
    },
    "sourceSize": {
     "w": 222,
@@ -26,8 +26,104 @@
   },
   "swarmling_idle_00_team": {
    "frame": {
-    "x": 765,
-    "y": 31,
+    "x": 854,
+    "y": 2,
+    "w": 40,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 92,
+    "y": 107,
+    "w": 40,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 222,
+    "h": 168
+   },
+   "anchor": {
+    "x": 0.52703,
+    "y": 0.85714
+   }
+  },
+  "swarmling_idle_01": {
+   "frame": {
+    "x": 503,
+    "y": 2,
+    "w": 56,
+    "h": 51
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 91,
+    "y": 101,
+    "w": 56,
+    "h": 51
+   },
+   "sourceSize": {
+    "w": 222,
+    "h": 168
+   },
+   "anchor": {
+    "x": 0.52703,
+    "y": 0.85714
+   }
+  },
+  "swarmling_idle_01_team": {
+   "frame": {
+    "x": 808,
+    "y": 115,
+    "w": 39,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 92,
+    "y": 106,
+    "w": 39,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 222,
+    "h": 168
+   },
+   "anchor": {
+    "x": 0.52703,
+    "y": 0.85714
+   }
+  },
+  "swarmling_idle_02": {
+   "frame": {
+    "x": 384,
+    "y": 118,
+    "w": 55,
+    "h": 53
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 91,
+    "y": 99,
+    "w": 55,
+    "h": 53
+   },
+   "sourceSize": {
+    "w": 222,
+    "h": 168
+   },
+   "anchor": {
+    "x": 0.52703,
+    "y": 0.85714
+   }
+  },
+  "swarmling_idle_02_team": {
+   "frame": {
+    "x": 674,
+    "y": 164,
     "w": 41,
     "h": 25
    },
@@ -48,10 +144,10 @@
     "y": 0.85714
    }
   },
-  "swarmling_idle_01": {
+  "swarmling_idle_03": {
    "frame": {
-    "x": 273,
-    "y": 117,
+    "x": 386,
+    "y": 2,
     "w": 54,
     "h": 53
    },
@@ -72,58 +168,10 @@
     "y": 0.85714
    }
   },
-  "swarmling_idle_01_team": {
+  "swarmling_idle_03_team": {
    "frame": {
-    "x": 678,
-    "y": 46,
-    "w": 41,
-    "h": 26
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 91,
-    "y": 105,
-    "w": 41,
-    "h": 26
-   },
-   "sourceSize": {
-    "w": 222,
-    "h": 168
-   },
-   "anchor": {
-    "x": 0.52703,
-    "y": 0.85714
-   }
-  },
-  "swarmling_idle_02": {
-   "frame": {
-    "x": 375,
-    "y": 58,
-    "w": 55,
-    "h": 52
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 91,
-    "y": 100,
-    "w": 55,
-    "h": 52
-   },
-   "sourceSize": {
-    "w": 222,
-    "h": 168
-   },
-   "anchor": {
-    "x": 0.52703,
-    "y": 0.85714
-   }
-  },
-  "swarmling_idle_02_team": {
-   "frame": {
-    "x": 770,
-    "y": 2,
+    "x": 718,
+    "y": 134,
     "w": 41,
     "h": 25
    },
@@ -144,68 +192,20 @@
     "y": 0.85714
    }
   },
-  "swarmling_idle_03": {
-   "frame": {
-    "x": 483,
-    "y": 2,
-    "w": 56,
-    "h": 50
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 91,
-    "y": 102,
-    "w": 56,
-    "h": 50
-   },
-   "sourceSize": {
-    "w": 222,
-    "h": 168
-   },
-   "anchor": {
-    "x": 0.52703,
-    "y": 0.85714
-   }
-  },
-  "swarmling_idle_03_team": {
-   "frame": {
-    "x": 839,
-    "y": 116,
-    "w": 40,
-    "h": 24
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 92,
-    "y": 107,
-    "w": 40,
-    "h": 24
-   },
-   "sourceSize": {
-    "w": 222,
-    "h": 168
-   },
-   "anchor": {
-    "x": 0.52703,
-    "y": 0.85714
-   }
-  },
   "swarmling_idle_04": {
    "frame": {
-    "x": 466,
-    "y": 113,
-    "w": 56,
-    "h": 50
+    "x": 444,
+    "y": 2,
+    "w": 55,
+    "h": 52
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 91,
-    "y": 102,
-    "w": 56,
-    "h": 50
+    "y": 100,
+    "w": 55,
+    "h": 52
    },
    "sourceSize": {
     "w": 222,
@@ -218,18 +218,18 @@
   },
   "swarmling_idle_04_team": {
    "frame": {
-    "x": 644,
-    "y": 191,
-    "w": 39,
-    "h": 23
+    "x": 719,
+    "y": 99,
+    "w": 41,
+    "h": 25
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 92,
-    "y": 107,
-    "w": 39,
-    "h": 23
+    "x": 91,
+    "y": 105,
+    "w": 41,
+    "h": 25
    },
    "sourceSize": {
     "w": 222,
@@ -242,8 +242,8 @@
   },
   "swarmling_idle_05": {
    "frame": {
-    "x": 424,
-    "y": 2,
+    "x": 445,
+    "y": 58,
     "w": 55,
     "h": 52
    },
@@ -266,18 +266,18 @@
   },
   "swarmling_idle_05_team": {
    "frame": {
-    "x": 751,
-    "y": 144,
+    "x": 674,
+    "y": 134,
     "w": 40,
-    "h": 24
+    "h": 26
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 92,
+    "x": 91,
     "y": 106,
     "w": 40,
-    "h": 24
+    "h": 26
    },
    "sourceSize": {
     "w": 222,
@@ -290,8 +290,8 @@
   },
   "swarmling_walk_00": {
    "frame": {
-    "x": 350,
-    "y": 2,
+    "x": 2,
+    "y": 115,
     "w": 70,
     "h": 52
    },
@@ -314,8 +314,8 @@
   },
   "swarmling_walk_00_team": {
    "frame": {
-    "x": 596,
-    "y": 153,
+    "x": 325,
+    "y": 180,
     "w": 52,
     "h": 34
    },
@@ -338,8 +338,8 @@
   },
   "swarmling_walk_01": {
    "frame": {
-    "x": 331,
-    "y": 115,
+    "x": 80,
+    "y": 2,
     "w": 67,
     "h": 52
    },
@@ -362,8 +362,8 @@
   },
   "swarmling_walk_01_team": {
    "frame": {
-    "x": 652,
-    "y": 153,
+    "x": 443,
+    "y": 175,
     "w": 50,
     "h": 34
    },
@@ -386,8 +386,8 @@
   },
   "swarmling_walk_02": {
    "frame": {
-    "x": 538,
-    "y": 163,
+    "x": 564,
+    "y": 56,
     "w": 54,
     "h": 47
    },
@@ -410,8 +410,8 @@
   },
   "swarmling_walk_02_team": {
    "frame": {
-    "x": 127,
-    "y": 179,
+    "x": 673,
+    "y": 2,
     "w": 40,
     "h": 35
    },
@@ -434,8 +434,8 @@
   },
   "swarmling_walk_03": {
    "frame": {
-    "x": 543,
-    "y": 2,
+    "x": 76,
+    "y": 115,
     "w": 73,
     "h": 49
    },
@@ -458,8 +458,8 @@
   },
   "swarmling_walk_03_team": {
    "frame": {
-    "x": 750,
-    "y": 91,
+    "x": 764,
+    "y": 90,
     "w": 40,
     "h": 25
    },
@@ -482,8 +482,8 @@
   },
   "swarmling_walk_04": {
    "frame": {
-    "x": 195,
-    "y": 119,
+    "x": 2,
+    "y": 2,
     "w": 74,
     "h": 53
    },
@@ -506,8 +506,8 @@
   },
   "swarmling_walk_04_team": {
    "frame": {
-    "x": 836,
-    "y": 88,
+    "x": 809,
+    "y": 2,
     "w": 41,
     "h": 24
    },
@@ -530,7 +530,7 @@
   },
   "swarmling_walk_05": {
    "frame": {
-    "x": 297,
+    "x": 2,
     "y": 59,
     "w": 74,
     "h": 52
@@ -554,8 +554,8 @@
   },
   "swarmling_walk_05_team": {
    "frame": {
-    "x": 706,
-    "y": 164,
+    "x": 817,
+    "y": 30,
     "w": 41,
     "h": 24
    },
@@ -578,8 +578,8 @@
   },
   "swarmling_walk_06": {
    "frame": {
-    "x": 553,
-    "y": 55,
+    "x": 565,
+    "y": 164,
     "w": 55,
     "h": 47
    },
@@ -602,8 +602,8 @@
   },
   "swarmling_walk_06_team": {
    "frame": {
-    "x": 836,
-    "y": 60,
+    "x": 146,
+    "y": 190,
     "w": 43,
     "h": 24
    },
@@ -626,8 +626,8 @@
   },
   "swarmling_walk_07": {
    "frame": {
-    "x": 466,
-    "y": 167,
+    "x": 80,
+    "y": 63,
     "w": 68,
     "h": 47
    },
@@ -650,8 +650,8 @@
   },
   "swarmling_walk_07_team": {
    "frame": {
-    "x": 251,
-    "y": 176,
+    "x": 275,
+    "y": 2,
     "w": 47,
     "h": 37
    },
@@ -674,8 +674,8 @@
   },
   "swarmling_attack_00": {
    "frame": {
-    "x": 179,
-    "y": 61,
+    "x": 325,
+    "y": 122,
     "w": 55,
     "h": 54
    },
@@ -698,8 +698,8 @@
   },
   "swarmling_attack_00_team": {
    "frame": {
-    "x": 815,
-    "y": 2,
+    "x": 719,
+    "y": 163,
     "w": 41,
     "h": 25
    },
@@ -722,8 +722,8 @@
   },
   "swarmling_attack_01": {
    "frame": {
-    "x": 404,
-    "y": 169,
+    "x": 622,
+    "y": 56,
     "w": 58,
     "h": 43
    },
@@ -746,8 +746,8 @@
   },
   "swarmling_attack_01_team": {
    "frame": {
-    "x": 795,
-    "y": 144,
+    "x": 851,
+    "y": 115,
     "w": 39,
     "h": 24
    },
@@ -770,8 +770,8 @@
   },
   "swarmling_attack_02": {
    "frame": {
-    "x": 177,
-    "y": 2,
+    "x": 443,
+    "y": 116,
     "w": 52,
     "h": 55
    },
@@ -794,8 +794,8 @@
   },
   "swarmling_attack_02_team": {
    "frame": {
-    "x": 724,
-    "y": 2,
+    "x": 684,
+    "y": 41,
     "w": 42,
     "h": 25
    },
@@ -818,8 +818,8 @@
   },
   "swarmling_attack_03": {
    "frame": {
-    "x": 2,
-    "y": 2,
+    "x": 153,
+    "y": 125,
     "w": 52,
     "h": 61
    },
@@ -842,8 +842,8 @@
   },
   "swarmling_attack_03_team": {
    "frame": {
-    "x": 704,
-    "y": 106,
+    "x": 684,
+    "y": 70,
     "w": 42,
     "h": 25
    },
@@ -866,8 +866,8 @@
   },
   "swarmling_attack_04": {
    "frame": {
-    "x": 2,
-    "y": 131,
+    "x": 153,
+    "y": 63,
     "w": 56,
     "h": 58
    },
@@ -890,8 +890,8 @@
   },
   "swarmling_attack_04_team": {
    "frame": {
-    "x": 747,
-    "y": 62,
+    "x": 717,
+    "y": 2,
     "w": 42,
     "h": 25
    },
@@ -914,8 +914,8 @@
   },
   "swarmling_attack_05": {
    "frame": {
-    "x": 402,
-    "y": 114,
+    "x": 209,
+    "y": 125,
     "w": 60,
     "h": 51
    },
@@ -938,8 +938,8 @@
   },
   "swarmling_attack_05_team": {
    "frame": {
-    "x": 855,
-    "y": 31,
+    "x": 817,
+    "y": 58,
     "w": 39,
     "h": 25
    },
@@ -962,7 +962,7 @@
   },
   "swarmling_attack_06": {
    "frame": {
-    "x": 331,
+    "x": 2,
     "y": 171,
     "w": 69,
     "h": 43
@@ -986,8 +986,8 @@
   },
   "swarmling_attack_06_team": {
    "frame": {
-    "x": 723,
-    "y": 32,
+    "x": 775,
+    "y": 30,
     "w": 38,
     "h": 26
    },
@@ -1010,8 +1010,8 @@
   },
   "swarmling_attack_07": {
    "frame": {
-    "x": 587,
-    "y": 106,
+    "x": 75,
+    "y": 171,
     "w": 67,
     "h": 43
    },
@@ -1034,8 +1034,8 @@
   },
   "swarmling_attack_07_team": {
    "frame": {
-    "x": 704,
-    "y": 76,
+    "x": 730,
+    "y": 60,
     "w": 39,
     "h": 26
    },
@@ -1058,8 +1058,8 @@
   },
   "swarmling_attack_08": {
    "frame": {
-    "x": 612,
-    "y": 55,
+    "x": 499,
+    "y": 169,
     "w": 62,
     "h": 43
    },
@@ -1082,8 +1082,8 @@
   },
   "swarmling_attack_08_team": {
    "frame": {
-    "x": 838,
-    "y": 144,
+    "x": 809,
+    "y": 143,
     "w": 39,
     "h": 24
    },
@@ -1106,8 +1106,8 @@
   },
   "swarmling_attack_09": {
    "frame": {
-    "x": 526,
-    "y": 110,
+    "x": 558,
+    "y": 111,
     "w": 57,
     "h": 49
    },
@@ -1130,8 +1130,8 @@
   },
   "swarmling_attack_09_team": {
    "frame": {
-    "x": 810,
-    "y": 31,
+    "x": 763,
+    "y": 128,
     "w": 41,
     "h": 25
    },
@@ -1154,18 +1154,18 @@
   },
   "swarmling_hit_00": {
    "frame": {
-    "x": 291,
+    "x": 327,
     "y": 2,
     "w": 55,
-    "h": 53
+    "h": 54
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 90,
-    "y": 99,
+    "y": 98,
     "w": 55,
-    "h": 53
+    "h": 54
    },
    "sourceSize": {
     "w": 222,
@@ -1178,17 +1178,17 @@
   },
   "swarmling_hit_00_team": {
    "frame": {
-    "x": 680,
-    "y": 2,
-    "w": 40,
+    "x": 270,
+    "y": 188,
+    "w": 41,
     "h": 26
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 89,
+    "x": 88,
     "y": 106,
-    "w": 40,
+    "w": 41,
     "h": 26
    },
    "sourceSize": {
@@ -1202,8 +1202,8 @@
   },
   "swarmling_hit_01": {
    "frame": {
-    "x": 120,
-    "y": 62,
+    "x": 213,
+    "y": 63,
     "w": 55,
     "h": 55
    },
@@ -1226,8 +1226,8 @@
   },
   "swarmling_hit_01_team": {
    "frame": {
-    "x": 658,
-    "y": 102,
+    "x": 673,
+    "y": 103,
     "w": 42,
     "h": 27
    },
@@ -1250,8 +1250,8 @@
   },
   "swarmling_hit_02": {
    "frame": {
-    "x": 233,
-    "y": 2,
+    "x": 327,
+    "y": 60,
     "w": 54,
     "h": 54
    },
@@ -1274,17 +1274,17 @@
   },
   "swarmling_hit_02_team": {
    "frame": {
-    "x": 793,
+    "x": 773,
     "y": 60,
-    "w": 39,
+    "w": 40,
     "h": 25
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 91,
+    "x": 90,
     "y": 106,
-    "w": 39,
+    "w": 40,
     "h": 25
    },
    "sourceSize": {
@@ -1298,15 +1298,15 @@
   },
   "swarmling_hit_03": {
    "frame": {
-    "x": 434,
-    "y": 58,
+    "x": 499,
+    "y": 114,
     "w": 55,
     "h": 51
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 92,
+    "x": 91,
     "y": 101,
     "w": 55,
     "h": 51
@@ -1322,8 +1322,8 @@
   },
   "swarmling_hit_03_team": {
    "frame": {
-    "x": 751,
-    "y": 172,
+    "x": 817,
+    "y": 87,
     "w": 40,
     "h": 24
    },
@@ -1346,8 +1346,8 @@
   },
   "swarmling_hit_04": {
    "frame": {
-    "x": 493,
-    "y": 56,
+    "x": 563,
+    "y": 2,
     "w": 56,
     "h": 50
    },
@@ -1370,8 +1370,8 @@
   },
   "swarmling_hit_04_team": {
    "frame": {
-    "x": 706,
-    "y": 135,
+    "x": 764,
+    "y": 157,
     "w": 41,
     "h": 25
    },
@@ -1394,18 +1394,18 @@
   },
   "swarmling_die_00": {
    "frame": {
-    "x": 63,
-    "y": 65,
-    "w": 53,
-    "h": 57
+    "x": 385,
+    "y": 60,
+    "w": 56,
+    "h": 52
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 95,
-    "y": 102,
-    "w": 53,
-    "h": 57
+    "x": 90,
+    "y": 100,
+    "w": 56,
+    "h": 52
    },
    "sourceSize": {
     "w": 222,
@@ -1418,18 +1418,18 @@
   },
   "swarmling_die_00_team": {
    "frame": {
-    "x": 596,
-    "y": 191,
-    "w": 44,
-    "h": 23
+    "x": 763,
+    "y": 2,
+    "w": 42,
+    "h": 24
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 90,
-    "y": 107,
-    "w": 44,
-    "h": 23
+    "x": 88,
+    "y": 106,
+    "w": 42,
+    "h": 24
    },
    "sourceSize": {
     "w": 222,
@@ -1442,17 +1442,17 @@
   },
   "swarmling_die_01": {
    "frame": {
-    "x": 58,
-    "y": 2,
-    "w": 50,
+    "x": 272,
+    "y": 59,
+    "w": 51,
     "h": 59
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 96,
-    "y": 97,
-    "w": 50,
+    "x": 91,
+    "y": 93,
+    "w": 51,
     "h": 59
    },
    "sourceSize": {
@@ -1466,18 +1466,18 @@
   },
   "swarmling_die_01_team": {
    "frame": {
-    "x": 794,
-    "y": 116,
+    "x": 764,
+    "y": 186,
     "w": 41,
-    "h": 24
+    "h": 25
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 92,
+    "x": 89,
     "y": 102,
     "w": 41,
-    "h": 24
+    "h": 25
    },
    "sourceSize": {
     "w": 222,
@@ -1490,18 +1490,18 @@
   },
   "swarmling_die_02": {
    "frame": {
-    "x": 195,
-    "y": 176,
-    "w": 52,
-    "h": 37
+    "x": 273,
+    "y": 122,
+    "w": 48,
+    "h": 62
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 94,
-    "y": 103,
-    "w": 52,
-    "h": 37
+    "x": 93,
+    "y": 90,
+    "w": 48,
+    "h": 62
    },
    "sourceSize": {
     "w": 222,
@@ -1514,18 +1514,18 @@
   },
   "swarmling_die_02_team": {
    "frame": {
-    "x": 794,
-    "y": 89,
-    "w": 38,
-    "h": 23
+    "x": 730,
+    "y": 31,
+    "w": 41,
+    "h": 25
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 91,
-    "y": 104,
-    "w": 38,
-    "h": 23
+    "x": 89,
+    "y": 99,
+    "w": 41,
+    "h": 25
    },
    "sourceSize": {
     "w": 222,
@@ -1538,18 +1538,18 @@
   },
   "swarmling_die_03": {
    "frame": {
-    "x": 620,
-    "y": 2,
-    "w": 56,
-    "h": 40
+    "x": 619,
+    "y": 107,
+    "w": 50,
+    "h": 50
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 90,
-    "y": 100,
-    "w": 56,
-    "h": 40
+    "x": 93,
+    "y": 105,
+    "w": 50,
+    "h": 50
    },
    "sourceSize": {
     "w": 222,
@@ -1562,18 +1562,18 @@
   },
   "swarmling_die_03_team": {
    "frame": {
-    "x": 841,
-    "y": 172,
-    "w": 39,
-    "h": 21
+    "x": 852,
+    "y": 169,
+    "w": 40,
+    "h": 23
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 90,
-    "y": 114,
-    "w": 39,
-    "h": 21
+    "x": 89,
+    "y": 110,
+    "w": 40,
+    "h": 23
    },
    "sourceSize": {
     "w": 222,
@@ -1586,18 +1586,18 @@
   },
   "swarmling_die_04": {
    "frame": {
-    "x": 127,
-    "y": 121,
-    "w": 64,
-    "h": 54
+    "x": 209,
+    "y": 180,
+    "w": 57,
+    "h": 32
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 88,
-    "y": 99,
-    "w": 64,
-    "h": 54
+    "x": 91,
+    "y": 121,
+    "w": 57,
+    "h": 32
    },
    "sourceSize": {
     "w": 222,
@@ -1610,18 +1610,18 @@
   },
   "swarmling_die_04_team": {
    "frame": {
-    "x": 2,
-    "y": 193,
-    "w": 45,
-    "h": 21
+    "x": 623,
+    "y": 2,
+    "w": 46,
+    "h": 31
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 86,
+    "x": 87,
     "y": 120,
-    "w": 45,
-    "h": 21
+    "w": 46,
+    "h": 31
    },
    "sourceSize": {
     "w": 222,
@@ -1634,18 +1634,18 @@
   },
   "swarmling_die_05": {
    "frame": {
-    "x": 2,
-    "y": 67,
-    "w": 57,
-    "h": 60
+    "x": 384,
+    "y": 175,
+    "w": 55,
+    "h": 39
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 90,
-    "y": 98,
-    "w": 57,
-    "h": 60
+    "y": 106,
+    "w": 55,
+    "h": 39
    },
    "sourceSize": {
     "w": 222,
@@ -1658,18 +1658,18 @@
   },
   "swarmling_die_05_team": {
    "frame": {
-    "x": 687,
-    "y": 192,
-    "w": 41,
-    "h": 22
+    "x": 624,
+    "y": 161,
+    "w": 46,
+    "h": 30
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 89,
-    "y": 123,
-    "w": 41,
-    "h": 22
+    "x": 91,
+    "y": 111,
+    "w": 46,
+    "h": 30
    },
    "sourceSize": {
     "w": 222,
@@ -1682,18 +1682,18 @@
   },
   "swarmling_die_06": {
    "frame": {
-    "x": 112,
+    "x": 214,
     "y": 2,
-    "w": 61,
-    "h": 56
+    "w": 57,
+    "h": 53
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 89,
-    "y": 101,
-    "w": 61,
-    "h": 56
+    "x": 90,
+    "y": 95,
+    "w": 57,
+    "h": 53
    },
    "sourceSize": {
     "w": 222,
@@ -1706,7 +1706,7 @@
   },
   "swarmling_die_06_team": {
    "frame": {
-    "x": 51,
+    "x": 674,
     "y": 193,
     "w": 43,
     "h": 21
@@ -1714,8 +1714,8 @@
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 87,
-    "y": 124,
+    "x": 88,
+    "y": 117,
     "w": 43,
     "h": 21
    },
@@ -1730,17 +1730,17 @@
   },
   "swarmling_die_07": {
    "frame": {
-    "x": 62,
-    "y": 131,
-    "w": 61,
+    "x": 151,
+    "y": 2,
+    "w": 59,
     "h": 57
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 89,
-    "y": 101,
-    "w": 61,
+    "x": 90,
+    "y": 93,
+    "w": 59,
     "h": 57
    },
    "sourceSize": {
@@ -1754,18 +1754,18 @@
   },
   "swarmling_die_07_team": {
    "frame": {
-    "x": 795,
-    "y": 172,
+    "x": 852,
+    "y": 143,
     "w": 42,
-    "h": 21
+    "h": 22
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 88,
-    "y": 124,
+    "y": 116,
     "w": 42,
-    "h": 21
+    "h": 22
    },
    "sourceSize": {
     "w": 222,
@@ -1782,17 +1782,23 @@
    "swarmling_idle_00",
    "swarmling_idle_01",
    "swarmling_idle_02",
+   "swarmling_idle_01",
+   "swarmling_idle_00",
    "swarmling_idle_03",
    "swarmling_idle_04",
-   "swarmling_idle_05"
+   "swarmling_idle_05",
+   "swarmling_idle_03"
   ],
   "idle_team": [
    "swarmling_idle_00_team",
    "swarmling_idle_01_team",
    "swarmling_idle_02_team",
+   "swarmling_idle_01_team",
+   "swarmling_idle_00_team",
    "swarmling_idle_03_team",
    "swarmling_idle_04_team",
-   "swarmling_idle_05_team"
+   "swarmling_idle_05_team",
+   "swarmling_idle_03_team"
   ],
   "walk": [
    "swarmling_walk_00",
@@ -1856,7 +1862,9 @@
   ],
   "die": [
    "swarmling_die_00",
+   "swarmling_die_00",
    "swarmling_die_01",
+   "swarmling_die_02",
    "swarmling_die_02",
    "swarmling_die_03",
    "swarmling_die_04",
@@ -1868,7 +1876,9 @@
   ],
   "die_team": [
    "swarmling_die_00_team",
+   "swarmling_die_00_team",
    "swarmling_die_01_team",
+   "swarmling_die_02_team",
    "swarmling_die_02_team",
    "swarmling_die_03_team",
    "swarmling_die_04_team",
@@ -1893,7 +1903,7 @@
    "visualId": "unit.swarmling",
    "name": "Swarmling",
    "heightLu": 38,
-   "widthLu": 38.2,
+   "widthLu": 38.6,
    "pxPerLu": 1.23,
    "feetPx": [
     117.0,
@@ -1920,44 +1930,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      150,
-      150,
-      150,
-      150,
-      150,
-      170
+      335,
+      235,
+      413,
+      290,
+      324,
+      235,
+      380,
+      212,
+      302
      ],
-     "durationMs": 920,
+     "durationMs": 2726,
+     "timing": "idle.small",
+     "tempo": 1.117,
      "anchorsLu": {
       "clubHead": [
        [
         16.8,
-        19.2
+        17.6
+       ],
+       [
+        16.8,
+        17.8
+       ],
+       [
+        16.8,
+        18.9
        ],
        [
         16.7,
-        19.2
+        18.9
        ],
        [
         16.8,
-        18.4
+        18.9
        ],
        [
-        16.8,
-        17.6
-       ],
-       [
-        16.8,
-        17.6
-       ],
-       [
-        16.8,
-        18.4
+        16.7,
+        18.7
        ]
       ]
      }
@@ -2170,34 +2188,36 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      37,
+      58,
+      52,
+      52,
+      63
      ],
-     "durationMs": 310,
+     "durationMs": 262,
+     "timing": "hit.light",
+     "tempo": 1.049,
      "anchorsLu": {
       "clubHead": [
        [
-        15.0,
-        19.7
+        14.6,
+        20.1
        ],
        [
         14.3,
         20.3
        ],
        [
-        16.1,
-        19.0
+        15.9,
+        19.1
        ],
        [
         17.2,
-        18.1
+        18.0
        ],
        [
-        16.8,
-        18.4
+        16.7,
+        18.5
        ]
       ]
      }
@@ -2207,7 +2227,9 @@
      "loop": false,
      "sequence": [
       0,
+      0,
       1,
+      2,
       2,
       3,
       4,
@@ -2218,73 +2240,80 @@
       7
      ],
      "durationsMs": [
-      45,
-      60,
-      70,
-      60,
-      50,
-      60,
-      70,
-      90,
-      90,
-      100
+      48,
+      56,
+      72,
+      80,
+      64,
+      64,
+      44,
+      68,
+      80,
+      88,
+      96,
+      112
      ],
-     "durationMs": 695,
+     "durationMs": 872,
+     "timing": "die.heavy.m",
+     "tempo": 0.8,
+     "contactStep": 6,
+     "maxTurnDeg": 30.0,
+     "groundAtMs": 384,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 465,
+       "atMs": 384,
        "offsetLu": [
-        0,
-        13.7
+        0.0,
+        5.3
        ],
-       "scale": 0.478
+       "scale": 0.483
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 545,
+       "atMs": 536,
        "offsetLu": [
-        0,
-        20.9
+        0.0,
+        19.0
        ],
        "loops": 2,
-       "scale": 0.691
+       "scale": 0.695
       }
      ],
-     "hideUnitAtMs": 695,
+     "hideUnitAtMs": 872,
      "anchorsLu": {
       "clubHead": [
        [
-        17.7,
+        15.5,
+        20.5
+       ],
+       [
+        13.0,
+        24.7
+       ],
+       [
+        13.3,
+        26.8
+       ],
+       [
+        13.7,
         18.1
        ],
        [
         15.8,
-        22.4
+        8.4
        ],
        [
-        15.6,
-        22.4
-       ],
-       [
-        15.1,
-        17.3
-       ],
-       [
-        15.7,
-        10.4
-       ],
-       [
-        13.2,
-        8.1
+        13.5,
+        12.6
        ],
        [
         14.4,
-        7.3
+        13.9
        ],
        [
-        14.2,
-        7.3
+        13.8,
+        13.0
        ]
       ]
      }
