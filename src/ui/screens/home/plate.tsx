@@ -95,7 +95,7 @@ export function PlateFrame(p: {
   class?: string;
 }) {
   return (
-    <div class={`hub-plate${p.aside ? ' is-away' : ''}${p.class ? ` ${p.class}` : ''}`} data-testid="home-opponent" data-state={p.state}>
+    <div class={`hub-plate${p.aside ? ' is-away' : ''}${p.class ? ` ${p.class}` : ''}`} data-testid="home-opponent" data-state={p.state} data-unlock-wall="">
       <div class="hub-plate__body" key={p.swapKey}>
         <div class="hub-plate__who">
           <span class="hub-plate__portrait">

@@ -1099,34 +1099,42 @@
   z-index: 24;
   pointer-events: none;
 }
-.wp-unlock__dim {
+/* The rings, the highlight and the line draw in the shell, over the tab bar (item 59: a tab's ring and line were
+   under it); the dim stays in the screen, under the Battle dock. */
+.wp-unlock--over {
+  z-index: 30;
+}
+.wp-unlock__dim,
+.wp-unlock__hl {
   position: absolute;
   border-radius: var(--ui-r-md);
-  box-shadow:
-    0 0 0 3px #ffe39a,
-    0 0 22px 6px rgba(255, 211, 102, 0.6),
-    0 0 0 200vmax rgba(6, 8, 12, 0.5);
+}
+.wp-unlock__dim {
+  box-shadow: 0 0 0 200vmax rgba(6, 8, 12, 0.5);
   animation: wp-dim 1200ms var(--ui-ease-standard) both;
 }
+/* the highlight is the moment itself, the one place a glow is a signal (ART-8) */
+.wp-unlock__hl {
+  box-shadow:
+    0 0 0 3px #ffe39a,
+    0 0 22px 6px rgba(255, 211, 102, 0.6);
+  animation: wp-hl 1200ms var(--ui-ease-standard) both;
+}
 @keyframes wp-dim {
-  0% {
-    box-shadow:
-      0 0 0 0 #ffe39a,
-      0 0 0 0 rgba(255, 211, 102, 0),
-      0 0 0 200vmax rgba(6, 8, 12, 0);
+  0%,
+  100% {
+    box-shadow: 0 0 0 200vmax rgba(6, 8, 12, 0);
   }
   18%,
   60% {
-    box-shadow:
-      0 0 0 3px #ffe39a,
-      0 0 22px 6px rgba(255, 211, 102, 0.6),
-      0 0 0 200vmax rgba(6, 8, 12, 0.5);
+    box-shadow: 0 0 0 200vmax rgba(6, 8, 12, 0.5);
   }
-  100% {
+}
+@keyframes wp-hl {
+  0% {
     box-shadow:
-      0 0 0 3px #ffe39a,
-      0 0 22px 6px rgba(255, 211, 102, 0.6),
-      0 0 0 200vmax rgba(6, 8, 12, 0);
+      0 0 0 0 #ffe39a,
+      0 0 0 0 rgba(255, 211, 102, 0);
   }
 }
 .wp-unlock__ring {

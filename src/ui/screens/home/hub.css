@@ -1271,6 +1271,14 @@
 .wp-unlock__line.is-beside {
   transform: translateY(-50%);
   animation-name: hub-line-in-side;
+  /* in a narrow gap before the plate (item 59) Open drops under the line instead of the line running under the plate */
+  flex-wrap: wrap;
+}
+.wp-unlock__line.is-beside .wp-unlock__text {
+  flex: 1 1 128px;
+}
+.wp-unlock__line.is-beside > .ui-btn {
+  margin-left: auto;
 }
 @keyframes hub-line-in-side {
   from {
