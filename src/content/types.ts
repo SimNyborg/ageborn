@@ -9,7 +9,7 @@
  * Units: table units everywhere (gold, Amber, Dust, trophies, ms, lu), percentages and odds in bp
  * (10,000 = 100%). Types only; no runtime values.
  */
-import type { CompiledContent, FortKind } from '@/contracts/content';
+import type { BaseFortKind, CompiledContent } from '@/contracts/content';
 import type { Loadout } from '@/contracts/sim';
 import type {
   AgeId,
@@ -413,6 +413,12 @@ export interface GeneralDef {
    * Ladder matchmaking still applies the A6.8 rarity allowance. Null for Echo.
    */
   warPlan: Partial<Record<AgeId, Loadout>> | null;
+  /**
+   * Item 15's merged build (behind its switch): loadouts that replace War Plan ones on the War Path levels of a
+   * chapter, by chapter id then age (the Moon chapter's levels field each General's Fleet-and-Moon Future loadout,
+   * design 5.1 and 5.4). Absent on every live General.
+   */
+  chapterPlans?: Partial<Record<AgeId, Partial<Record<AgeId, Loadout>>>>;
   /** Fixed card level of this General's Legendaries (The Warden: L9, disclosed on VS; A7.4). */
   legendaryLevel: number | null;
   /** Counter weight multiplier in bp (Rook: ×1.5; A7.4). 10,000 = normal. */
@@ -836,10 +842,13 @@ export type CosmeticSource =
   | { kind: 'arena'; arena: number }
   | { kind: 'codexLevel'; level: number }
   | { kind: 'warPath' }
-  /** Avatar wearables (owner request 2026-10-07): the first clear of an age's War Path boss on Normal or harder. */
-  | { kind: 'warPathBoss'; age: AgeId }
+  /**
+   * Avatar wearables (owner request 2026-10-07): the first clear of an age's War Path boss on Normal or harder. Item
+   * 15's merged build: `chapter` names the chapter of the age's region whose boss (or stars) count (the Moon's).
+   */
+  | { kind: 'warPathBoss'; age: AgeId; chapter?: AgeId }
   /** Avatar wearables: every level of an age's War Path region at 3 stars (its star chest). */
-  | { kind: 'warPathStars'; age: AgeId }
+  | { kind: 'warPathStars'; age: AgeId; chapter?: AgeId }
   /** Avatar wearables: a title is owned (the collection milestones). */
   | { kind: 'title'; title: string }
   /** A top-tier exclusive (the Aeon Collection, A6.4 step 8): from that tier's capsules, craftable after the first one. */
@@ -985,6 +994,26 @@ export interface Cosmetics {
   collections: CosmeticCollections;
   /** The avatar creator's parts (owner request 2026-10-07). */
   avatar: AvatarTables;
+  /** Item 15's merged build (behind its switch): free looks of an age beyond its own classic ones. Absent live. */
+  freeLooks?: FreeLooks;
+}
+
+/**
+ * A free look (owned by everyone, not an item) that an age shows beside its own classic one, drawn from another art
+ * family's classic: item 15 gives the merged Future the Cosmic classic scene (Basalt Moon) and base (the Star Ark,
+ * with its crumble stages, collapse kit and evolve morph), design 3.7.
+ */
+export interface FreeLook {
+  /** The look's id: the scene key `scene.<id>`, the base target `base.<age>@<id>`. */
+  id: string;
+  /** The art family whose classic draws it (`public/art/.../<artAge>/classic`). */
+  artAge: AgeId;
+  nameKey: string;
+}
+
+export interface FreeLooks {
+  scenes: Partial<Record<AgeId, FreeLook[]>>;
+  bases: Partial<Record<AgeId, FreeLook[]>>;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1155,7 +1184,8 @@ export interface AgeRosterShape {
   units: Record<Rarity, number>;
   turrets: { common: number; rare: number; epic: number };
   powers: { home: number; field: number };
-  forts: Record<FortKind, number>;
+  /** Forts per live kind; `mint` only in the Mint content (one per age, queue item 42). */
+  forts: Record<BaseFortKind, number> & { mint?: number };
   /**
    * How many A17.13 age kits the age holds (default 1): item 15's merged Future holds two, the Future's and the
    * Cosmic's, so every "one per age" rule of the kit (starters, the starter wall, the power template, the scenes) counts
@@ -1252,6 +1282,8 @@ export interface WarPathChapter {
   id: AgeId;
   levels: string[];
   sides?: string[];
+  /** The free scene (`FreeLook.id`) the AI side shows on the chapter's levels (the Moon: Basalt Moon); absent: classic. */
+  scene?: string;
 }
 
 export interface WarPathTables {

@@ -63,8 +63,10 @@ const GROUP_TITLES: Record<SoundGroup, string> = {
   cosmic: 'Cosmic (lazy)',
   capsule: 'Capsules (lazy)',
   currency: 'Amber and Dust (lazy; the sheet loads with the UI)',
-  signatures: 'Signatures drop 1 (lazy; its recorded sheet loads after unlock)',
-  signatures2: 'Signatures drop 2 (lazy; its recorded sheet loads on first use)',
+  signatures: 'Signatures drop 1 (lazy; its recorded sheet loads when warmed or on first use)',
+  signatures2: 'Signatures drop 2 (lazy; its recorded sheet loads when warmed or on first use)',
+  rewards: 'Reward moments: ranks, frames, level marks (recorded; loads when warmed or on first use)',
+  mint: 'The Mint (recorded; loads when warmed or on first use)',
 };
 
 const BUSES: Bus[] = ['master', 'music', 'sfx', 'ui', 'voice'];

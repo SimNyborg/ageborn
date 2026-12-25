@@ -57,3 +57,13 @@ export function sideParentId(t: WithWarPath, level: WarPathLevel): string | null
   const r = t.warPath.regions.find((x) => x.age === level.region);
   return r?.levels[level.side.after - 1] ?? null;
 }
+
+/**
+ * Where a War Path card's level sits on the map: its region and its index there, as the map shows it (the Moon's
+ * L7 of the merged build is Future 17). Null for a card with no War Path level or a level the content lacks.
+ */
+export function cardWarPathPlace(t: WithWarPath, card: { id: CardId; age: AgeId; warPathLevel?: number }): { region: AgeId; index: number } | null {
+  if (card.warPathLevel === undefined) return null;
+  const level = t.warPath.levels[chapterLevelId(cardChapter(t, card.id, card.age), card.warPathLevel)];
+  return level ? { region: level.region, index: level.index } : null;
+}

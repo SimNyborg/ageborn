@@ -365,11 +365,11 @@ function earned(x: CosmeticItemDef, s: SaveDoc, t: Content): boolean {
       return ownedNationalFlags(s, t) >= src.count;
     case 'warPathBoss': {
       // Item 15: a chapter's boss (in live content, the region's).
-      const bossId = chapterLevels(t, src.age).levels.find((id) => t.warPath.levels[id]?.role === 'boss');
+      const bossId = chapterLevels(t, src.chapter ?? src.age).levels.find((id) => t.warPath.levels[id]?.role === 'boss');
       return bossId !== undefined && (s.warPath?.crowns?.[bossId] ?? 0) >= NORMAL_CROWN;
     }
     case 'warPathStars': {
-      const levels = chapterLevels(t, src.age).levels;
+      const levels = chapterLevels(t, src.chapter ?? src.age).levels;
       return levels.length > 0 && levels.every((id) => (s.warPath?.stars?.[id] ?? 0) >= 3);
     }
     case 'title':

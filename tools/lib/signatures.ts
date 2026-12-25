@@ -19,7 +19,7 @@
 import path from 'node:path';
 import type { CompiledContent } from '../../src/contracts';
 import { LIVE_SIGNATURE_DROP, content as liveContent } from '../../src/content';
-import { SIGNATURE_DROP_IDS, contentFor } from '../../src/content/drops';
+import { SIGNATURE_DROP_IDS, contentFor, merge15CounterDrop } from '../../src/content/drops';
 import { MERGE15_LIVE } from '../../src/content/raw/merge15';
 
 /** The env the tools share for the signature drop (also read by `tools/counters.ts`). */
@@ -111,12 +111,21 @@ export function dropReportDir(base: string, drop: number, merged: boolean = merg
 
 /** What a drop run's report adds to its params: its drop and content hash (nothing on a live run). */
 export function dropParams(content: CompiledContent, drop: number = signatureDrop(), merged: boolean = merge15Run()): Record<string, unknown> {
-  if (merged) return { signatures: drop, merge15: true, contentHash: content.hash };
+  if (merged) return { signatures: drop, merge15: true, contentHash: content.hash, counters: merge15Counters(drop) };
   return drop === LIVE_SIGNATURE_DROP ? {} : { signatures: drop, contentHash: content.hash };
+}
+
+/**
+ * Which counter matrix a merged run's bots read (item 15): the merged one of a drop, or the unmerged one of its drop
+ * while no merged matrix exists, whose ex-Cosmic rows were measured at their Cosmic stats (`merge15CounterDrop`).
+ */
+export function merge15Counters(drop: number): string {
+  const d = merge15CounterDrop(drop);
+  return d !== null ? `merged (counters.m15.sig${d}.json)` : 'unmerged: no merged matrix yet, so the bots overrate the ex-Cosmic cards (run tools/counters.ts --merge15)';
 }
 
 /** A report title with its drop (unchanged on a live run). */
 export function dropTitle(title: string, drop: number = signatureDrop(), merged: boolean = merge15Run()): string {
-  const merge = merged ? ', Future and Cosmic merged (item 15)' : '';
+  const merge = merged ? `, Future and Cosmic merged (item 15${merge15CounterDrop(drop) === null ? '; unmerged counter matrix' : ''})` : '';
   return drop === LIVE_SIGNATURE_DROP && !merged ? title : `${title}${drop === LIVE_SIGNATURE_DROP ? '' : `, signatures drop ${drop}`}${merge}`;
 }

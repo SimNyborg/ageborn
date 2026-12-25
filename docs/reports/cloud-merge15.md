@@ -13,8 +13,8 @@ sections 2, 3, 5 and 6. Nothing here is live: `MERGE15_LIVE = false`, and only `
     table is gone, the age list stops at the Future (seven ages), and the Future becomes the last age (`xpToNext` null).
   - One power scale (3.4): every Cosmic number × 33,200 / 44,800, half up, as data (`rescale.ts`). Checked against the
     design's examples (Deckhand 519 HP and 67 damage, Hover Tank 1,859 and 133, Mothership 1,556, Glass Rain 282).
-  - Twins as variants (3.5): Ray Gun marks (15% for 2 s), Shard Launcher fires 4 × 67 with splash 40, Bolt Buoy chains
-    two hops at 75%, Shuttle Pad levies a gunner at 35% every 12 s.
+  - Twins as variants (3.5): Ray Gun marks (15% for 2 s), Shard Launcher fires 4 × 67 with splash 40, Bolt Buoy's bolt
+    jumps once to a second foe at 75% (chain count 2 includes the first target), Shuttle Pad levies a gunner at 35% every 12 s.
   - Seven slots (3.6): roster shape 16/12/8/4 troops, 6/4/2 turrets, 8/8 forts, 3/3/3/3 powers, two kits; Arena drops
     and the Age Unlock drop the Cosmic. Crews (City 20, Fleet 12, Moon 8) as data.
   - Generals: every Future plan rebuilt from the merged pool (3.3), Cosmic plans removed.
@@ -105,7 +105,7 @@ smoke runs.
   chain, Shuttle Pad gunner). The Shuttle Pad's levy is renamed **Ride-Along** (a weak gunner who hitched a lift),
   because "Space Cadet" is also the Long Shot's skin. The merged build reads these through `card.<id>.m15.*` and
   `age.future.m15.*` keys (the schema allows them only in a build without the Cosmic); at the switch-on they replace
-  the live texts under the plain keys. A camp spec may now name its levy's key stem (`camp.levyStem`, core, additive).
+  the live texts under the plain keys. (Push 6 replaced the key stem with a levy of its own id, `ride_along`.)
 - New test: no two shown cards of one age share a name or a description, live and merged (passes on both).
 - Screenshots of the merged preview (`docs/reports/img/merge15/`): the Army's Future tab with the ex-Cosmic cards in
   their Cosmic art (`army-future-844.webp`, `army-future-1280.webp`) and the one Future region of 20 levels
@@ -118,37 +118,6 @@ smoke runs.
 (`tests/integrity`, `src/core`, the merge tests) rerun green;
 `npm run build` green (the merge's data stays in the lazy `drops` chunk). The 36 matches again identical.
 
-## Summary
-
-**Done.** Phase 1 of item 15 behind the switch: the content overlay (`contentFor({ merge15: true })`, the Cosmic rows
-in the Future, seven ages, one power scale as data, four variants, seven slots, Generals, crews, the War Path's Moon
-chapter, names, cosmetics, capsules); meta reads chapters and gives the merged Age Unlock; sim and art tests on seven
-ages; the save step v19 with frozen fixtures (not registered); the tools' `--merge15`; the `?dev=1&merge=1` app
-preview and screens gallery; the English strings; the interface answer to drop 3.
-
-**Last commit:** the head of `origin/merge15` (this report's commit, after `beb2d25e`).
-
-**Behind the switch:** everything above. `MERGE15_LIVE = false`; live, drop-1 and drop-2 content hashes, goldens and
-`SIM_VERSION` are unchanged, and 36 matches are hash-identical to `origin/main-ipy06f`.
-
-**What remains (later phases or the switch-on):**
-- Tuning in `MERGE15_TUNING` after drop 2's release run (the Mothership is the first candidate, see push 3), and the
-  merged counter matrix (`counters.m15.sig<n>.json`) from a `counters --merge15` run.
-- UI: the chapter banner at L11 and the Moon landscape on the map, the Album's crew headings, the "Your Cosmic deck"
-  card (strings and keys are in place; the card needs the save's `legacyCosmic` field in the schema, so it lands
-  with the switch-on). These need art and screenshot passes.
-- At the switch-on: register v19 (after v18), drop `cosmic` from the save schema's loadouts and from `AgeId`
-  (`RetiredAgeId`, a contracts request), move the m15 strings to the plain keys, retire the Cosmic keys (5.11), keep an
-  optional `cosmic` loadout in the replay schema, and the power source line names the Moon (today
-  `warPath.regionShort.cosmic` reads "Cosmic").
-- Danish strings (v1.1, as the rest).
-
-**Questions for the owner:**
-1. The Shuttle Pad's levy needs a new name (the Long Shot's skin is also "Space Cadet"). I chose **Ride-Along**, a weak
-   gunner who hitched a lift on the shuttle. OK, or another name?
-2. The merged Future's flavour line is the design's draft: "The future we were promised: dome cities, jetpacks and a
-   base on the Moon." Keep it?
-
 ## Push 5 (answer to the orchestrator's note)
 
 The orchestrator's note: item 35 also planned an unregistered "v19", and the real numbers are assigned at the
@@ -156,3 +125,81 @@ switch-on. The step's number now lives in one constant, `MERGE15_SAVE_VERSION` (
 `src/save/merge15/step.ts` (renamed from `v19.ts`; the export is `merge15Step`). The tests read the constant, and the
 frozen result fixture is `post-merge.json` (its own `v` is ignored by the test, which compares with
 `MERGE15_SAVE_VERSION`), so renumbering is a one-line change. The pushes above that say "v19" mean this step.
+
+## Push 6 (REVIEW-M15 round 1: the FIX items, after merging main-ipy06f)
+
+Merged `origin/main-ipy06f` (6cef238f) into merge15 first. Ten files conflicted with the Mint preview (queue item 42);
+both previews now live side by side (the Mint does not combine with `merge=1`; its loaders sit over the drop's).
+
+Which items the pushes after the review (7556689, d6fa894) already answered: d6fa894 put the step's number in one
+constant (the orchestrator's note, part of item 1); 7556689 was report wording only. Push 4 (beb2d25e) had added the
+chapter names and the Ride-Along name, part of the "UI still says Cosmic" nit. Everything else is this push:
+
+1. **Save v18 is live.** The frozen input is now a v18 save (`pre-merge.v18.json`, with a joined board that the step
+   leaves alone); the test reads `SAVE_VERSION` 18 and requires the step after it; the step's doc and this report
+   no longer say "v17 live, v18 reserved". The step stays planned as 19, in one constant.
+2. **The drop-3 field list is data**: `MERGE15_DROP3_FIELDS` (paths such as `speed`, `attacks.0.windupPct`,
+   `abilities[resist]`, `abilities[timeStop].freezeMs`) with `unitPatchPaths` and `touchesPath`; a guard test that no
+   `MERGE15_TUNING` patch writes a listed path (and a test that the guard sees such a write); section 4 of the
+   interface answer points C3b at the export. `MERGE15_TUNING` now has rows for units, turrets, forts and powers (the
+   nit on 5.10's turret, fort and power rows).
+3. **Counter matrix.** Both texts corrected (the AI reads the matrix, not only the card hints). `tools/counters.ts
+   --merge15` writes `generated/counters.m15.sig<n>.json` (hash `m15-sig<n>-...`); I ran it for drop 2 (12,880 pairs,
+   5 minutes) and registered it in `MERGE15_COUNTERS`. A merged run without its matrix says so in the report's title
+   and params (`merge15CounterDrop`, `merge15Counters`). `sim-cli economy --merge15` runs the economy on the merged
+   content (the Age Capsule spread, 5.10).
+4. **Art plan as data.** (a) The Bolt Buoy fires the ion bolt (`towerMods.lookFrom: 'ion_ranger'`, look only).
+   (b) The Shuttle Pad's gunner is the Lens Ranger's clone (`levyFrom.card`) with its own id `ride_along`, drawn from
+   the Lens Ranger's sheet (`LEVY_VISUALS`). (c) `Cosmetics.freeLooks` gives the merged Future Basalt Moon and the
+   Star Ark as free looks drawn from the `cosmic` family, and the Moon chapter names Basalt Moon as its levels' scene
+   (`WarPathChapter.scene`). Customize and the battle scene read these at the switch-on (on the list below).
+5. **Moon plans built** (the orchestrator's decision: no cut): nine Fleet-and-Moon loadouts (`MERGE15_MOON_PLANS`,
+   from the Generals' live Cosmic plans) through `GeneralDef.chapterPlans`; a test plays every Future level and checks
+   that Moon levels field the Moon plan and City levels the Future plan. Recorded in `docs/decisions.md`.
+
+Nits: the Shard Launcher splits its damage in integer math (same 67); the Shuttle Pad's timing is in
+`MERGE15_FORT_VARIANTS` (no special case by id) and the turret variants are patch objects; a test holds
+`MERGE15_P_TO`/`MERGE15_P_FROM` to the live scale rows; the schema is strict again (an age may be missing only where
+another holds its kit, and only a second kit's default tower may splash or chain; both with failing-case tests); the
+power source line names the level as the map shows it ("War Path · Future 13" for the Moon's L3) and the Astro Helm
+and Star Cloak read "Beat the Moon boss on Normal" and "All 3 stars in the Moon chapter"; the Bolt Buoy wording is
+fixed above; the build decisions are in `docs/decisions.md`.
+
+Live is unchanged: the 36 matches are identical to origin (rerun after this push), the live, drop-1 and drop-2
+counter files are up to date, and no golden or `SIM_VERSION` changed.
+
+## Summary
+
+**Done.** Phase 1 of item 15 behind the switch: the content overlay (`contentFor({ merge15: true })`, the Cosmic rows
+in the Future, seven ages, one power scale as data, four variants with the Fleet's look, seven slots, Generals with
+their Moon plans, crews, the War Path's Moon chapter, names, cosmetics with the free looks, capsules); the merged
+counter matrix for drop 2; meta reads chapters and gives the merged Age Unlock; sim and art tests on seven ages; the
+save step (planned as 19) with frozen v18 fixtures, not registered; the tools' `--merge15` (sim-cli, counters,
+economy); the `?dev=1&merge=1` app preview and screens gallery; the English strings; the interface answer to drop 3
+with the drop-3 field list as data.
+
+**Last commit:** the head of `origin/merge15` (push 6).
+
+**Behind the switch:** everything above. `MERGE15_LIVE = false`; live, drop-1 and drop-2 content hashes, goldens and
+`SIM_VERSION` are unchanged, and 36 matches are hash-identical to `origin/main-ipy06f`.
+
+**What remains (later phases or the switch-on):**
+- Tuning in `MERGE15_TUNING` after drop 2's release run (the Mothership is the first candidate, see push 3; the Ray
+  Gun's `w1.future` row decides whether its mark makes it an upgrade of the Laser Pointer), with the merged matrix
+  rerun after each tuning pass.
+- UI: the chapter banner at L11 and the Moon landscape on the map; the Album's crew headings; the "Your Cosmic deck"
+  card (strings and keys are in place; it needs `legacyCosmic` in `WarPlanSchema`, so it lands with the switch-on);
+  Customize › Scenes and Bases showing `freeLooks` (Basalt Moon, the Star Ark); the battle scene reading
+  `WarPathChapter.scene` for the AI side on Moon levels and the Star Ark base for `base.future@star_ark`. Each needs
+  art and screenshot passes.
+- At the switch-on: register the save step after v18 (and whatever is registered by then), drop `cosmic` from the save
+  schema's loadouts and from `AgeId` (`RetiredAgeId`, a contracts request), add `legacyCosmic` to `WarPlanSchema`,
+  keep an optional `cosmic` loadout in the replay schema, move the m15 strings to the plain keys and retire the Cosmic
+  keys (5.11).
+- Danish strings (v1.1, as the rest).
+
+**Questions for the owner:**
+1. The Shuttle Pad's levy needs a new name (the Long Shot's skin is also "Space Cadet"). I chose **Ride-Along**, a weak
+   gunner who hitched a lift on the shuttle. OK, or another name?
+2. The merged Future's flavour line is the design's draft: "The future we were promised: dome cities, jetpacks and a
+   base on the Moon." Keep it?

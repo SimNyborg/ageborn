@@ -16,6 +16,7 @@ import { compileContent } from './compile';
 import { parseCounterFile } from './counters/matrix';
 import countersSig1Json from './generated/counters.sig1.json';
 import countersSig2Json from './generated/counters.sig2.json';
+import countersM15Sig2Json from './generated/counters.m15.sig2.json';
 import { baseMetaTables, content, counterFile } from './index';
 import { raw } from './raw';
 import { LIVE_SIGNATURE_DROP, applyOverlays, overlaysUpTo, type SignatureOverlay } from './raw/signatures';
@@ -59,19 +60,29 @@ export function applySignatures(rawTables: RawContent, meta: MetaTables, drop: n
 const SIGNATURE_COUNTERS: Readonly<Record<number, unknown>> = { 1: countersSig1Json, 2: countersSig2Json };
 
 /**
- * The counter matrices of item 15's merged builds, by drop: `generated/counters.m15.sig<drop>.json` once its tools
- * write one (`npx tsx tools/counters.ts --merge15`). Until then a merged build reads the matrix of its drop; the
- * ex-Cosmic cards then keep their eight-age rows, which only feed the card hints (B4), not a match.
+ * The counter matrices of item 15's merged builds, by drop: `generated/counters.m15.sig<drop>.json`, written by
+ * `npx tsx tools/counters.ts --merge15 --signatures <drop>`. A merged build without one compiles with the matrix of its
+ * drop, which is wrong for the merge: the AI reads the matrix (`src/ai/book.ts` builds its counter scores from
+ * `content.counters`, tiers V and up score counters with them, and the tier II-IV hints derive from it), and those
+ * rows were measured at the ex-Cosmic cards' Cosmic stats (P 4.48), so its bots overrate the ex-Cosmic cards.
+ * {@link merge15CounterDrop} says which matrix a merged build has; the tools' reports name it.
  */
-const MERGE15_COUNTERS: Readonly<Record<number, unknown>> = {};
+const MERGE15_COUNTERS: Readonly<Record<number, unknown>> = { 2: countersM15Sig2Json };
+
+/**
+ * The drop whose merged matrix a merged build of `drop` compiles with (the nearest at or below it), or null when
+ * there is none and the build uses its drop's unmerged matrix (see {@link MERGE15_COUNTERS}).
+ */
+export function merge15CounterDrop(drop: number): number | null {
+  for (let d = drop; d >= 0; d--) if (MERGE15_COUNTERS[d] !== undefined) return d;
+  return null;
+}
 
 /** The counter file a drop's content compiles with (see {@link SIGNATURE_COUNTERS}; merged builds {@link MERGE15_COUNTERS}). */
 export function counterFileFor(drop: number, merged = false): CounterFile {
   if (merged && !MERGE15_LIVE) {
-    for (let d = drop; d >= 0; d--) {
-      const json = MERGE15_COUNTERS[d];
-      if (json !== undefined) return parseCounterFile(json);
-    }
+    const d = merge15CounterDrop(drop);
+    if (d !== null) return parseCounterFile(MERGE15_COUNTERS[d]);
   }
   for (let d = drop; d > LIVE_SIGNATURE_DROP; d--) {
     const json = SIGNATURE_COUNTERS[d];

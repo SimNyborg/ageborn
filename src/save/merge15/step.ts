@@ -1,9 +1,9 @@
 /**
  * The save step of the Future and Cosmic merge, planned as version 19 (`MERGE15_SAVE_VERSION`, the one place the number
  * lives; the orchestrator assigns the real one at the switch-on, so renumbering is a one-line change) (queue item 15, design 5.9). **Not registered**: it joins
- * `migrations/index.ts` only in the switch-on commit, after v18 (reserved by the leaderboard client). v17 is live.
- * Until then it is tested on frozen fixtures (`test/merge15Migration.test.ts`, fixtures `pre-merge.v17.json` and `post-merge.json`). If v18 lands with another number, this
- * step takes the next free one; nothing in it depends on the number but `v`.
+ * `migrations/index.ts` only in the switch-on commit, after v18 (the leaderboard client, live) and whatever else is
+ * registered by then. Until then it is tested on frozen fixtures (`test/merge15Migration.test.ts`: `pre-merge.v18.json`
+ * and `post-merge.json`); nothing in it depends on the number but `v`.
  *
  * - **Owned cards and troop skins:** nothing to do. Ids are unchanged, so levels, copies, foils and NEW marks stay.
  * - **Loadouts, per preset:** the Future loadout stays as the player built it; each empty Future slot (troop, turret,

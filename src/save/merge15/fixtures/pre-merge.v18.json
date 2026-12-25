@@ -1,5 +1,5 @@
 {
-  "v": 17,
+  "v": 18,
   "createdAt": 1790000000000,
   "profile": {
     "name": "Chief-4821",
@@ -1210,5 +1210,26 @@
     "war_camp",
     "spike_pit",
     "sling_perch"
-  ]
+  ],
+  "board": {
+    "secret": "ABCDEFGHJKMNPQRSTUVWXYZ23",
+    "publicId": "fixture-board",
+    "sign": {
+      "a": "Brass",
+      "b": "Comet",
+      "n": 42
+    },
+    "joinedAt": 1767000000000,
+    "runs": [
+      {
+        "date": "2026-12-20",
+        "difficulty": "veteran",
+        "attempt": "fixture-attempt",
+        "status": "listed",
+        "points": 1200,
+        "place": 7
+      }
+    ],
+    "outbox": []
+  }
 }

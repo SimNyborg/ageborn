@@ -78,9 +78,12 @@ export function gateMeta(meta: MetaTables, released: (id: CardId) => boolean, r:
   for (const g of Object.values(meta.generals.list)) {
     g.signatureCards = g.signatureCards.filter(released);
     if (!g.warPlan) continue;
-    for (const age of Object.keys(g.warPlan) as AgeId[]) {
-      const l = g.warPlan[age];
-      if (l) g.warPlan[age] = gateLoadout(l, age, r, released);
+    for (const plan of [g.warPlan, ...Object.values(g.chapterPlans ?? {})]) {
+      if (!plan) continue;
+      for (const age of Object.keys(plan) as AgeId[]) {
+        const l = plan[age];
+        if (l) plan[age] = gateLoadout(l, age, r, released);
+      }
     }
   }
   for (const node of meta.trophyRoad.nodes) {

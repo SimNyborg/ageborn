@@ -22,6 +22,7 @@ import type { AgeId, CardId, CompiledContent, FortKind } from '@/contracts';
 import { BP, LANE_MLU, MILLI, padSafe, type PadContext } from '@/core';
 import type { BotAction } from './actions';
 import type { CardBook } from './book';
+import { mintDue, MINT_SCORE, rearSafeHomePad } from './mint';
 import { personalityFor, type Personality } from './personalities';
 import { tierParams, type TierParams } from './tiers';
 import type { SeenFort, SeenTrap, View } from './view';
@@ -75,7 +76,9 @@ export const CAMP_SCORE = 12000;
 export function fortKindsFor(t: TierParams, P: Personality): FortKind[] {
   if (t.fortKinds.length === 0) return [];
   const out: FortKind[] = [...t.fortKinds];
-  for (const k of P.fortPrefer) if (!out.includes(k)) out.push(k);
+  for (const k of P.fortPrefer) if (k !== 'mint' && !out.includes(k)) out.push(k);
+  // The Mint (queue item 42, mint.ts): from tier III, whoever prefers it (Ledger's preference picks her card).
+  if (t.mint) out.push('mint');
   return out.filter((k) => !P.fortNever.includes(k));
 }
 
@@ -106,7 +109,8 @@ export function fortDefence(foeForts: readonly SeenFort[], foeTraps: readonly Se
   const from = LANE_MLU - FORT_GATE_ZONE;
   for (const f of foeForts) {
     if (f.p < from) continue;
-    d += f.value * (f.kind === 'camp' ? FORT_D_WEAK : FORT_D_STRONG);
+    // A Mint (queue item 42) blocks like a camp: at 1 × its price.
+    d += f.value * (f.kind === 'camp' || f.kind === 'mint' ? FORT_D_WEAK : FORT_D_STRONG);
   }
   for (const t of foeTraps) if (t.p >= from) d += t.value * FORT_D_WEAK;
   return d;
@@ -133,6 +137,8 @@ export interface FortPlanInput {
    * forward legal pad.
    */
   force?: 'safe' | 'any' | null;
+  /** The observed Siege tick, or null (no Siege in this format): a Mint must pay back before it (queue item 42). */
+  siegeTick?: number | null;
 }
 
 /** The fort decision: the action with its score, plus the mistake alternative. */
@@ -141,6 +147,8 @@ export interface FortPlan {
   score: number;
   /** "Place a wall in front of Heavies" (A16.14.7 mistake list), when only the breaker rule held it back. */
   inFrontOfHeavies: Extract<BotAction, { kind: 'fort' }> | null;
+  /** "Build a Mint with a wave coming" (queue item 42), when only the quiet-lane rule held it back. */
+  mintIntoWave?: Extract<BotAction, { kind: 'fort' }>;
 }
 
 const NONE: FortPlan = { action: null, score: 0, inFrontOfHeavies: null };
@@ -241,7 +249,7 @@ function campDue(v: View, i: FortPlanInput): boolean {
  * `defend` (walls, towers, traps: a wave, not of breakers, about to cross mid-lane) outranks the counter
  * goal; `camp` (a camp is due) comes after the income research goal.
  */
-export function fortGoal(v: View, i: FortPlanInput): { amount: number; why: 'defend' | 'camp' } | null {
+export function fortGoal(v: View, i: FortPlanInput): { amount: number; why: 'defend' | 'camp' | 'mint' } | null {
   const slot = v.fort;
   const r = i.book.econ.fort;
   if (!slot || !r || i.force || v.phase === 'siege' || v.phase === 'ended' || v.ageUncertain) return null;
@@ -252,6 +260,8 @@ export function fortGoal(v: View, i: FortPlanInput): { amount: number; why: 'def
   const amount = slot.cost + i.tier.goldFloat * MILLI;
   if (kind === 'camp') return campDue(v, i) && forwardSafePad(v, i.book, 'any') !== null ? { amount, why: 'camp' } : null;
   const mid = i.book.econ.midLane;
+  // The Mint (queue item 42, mint.ts): a quiet-lane saving goal, after the Treasury goal like a camp's.
+  if (kind === 'mint') return mintDue(v, i, mid, FORT_GOAL_APPROACH).ok && rearSafeHomePad(v, () => rearPadFallback(v, i.book)) !== null ? { amount, why: 'mint' } : null;
   const w = waveAt(v, mid, mid + FORT_GOAL_APPROACH);
   if (!isWave(v, i.persona, w) || w.breakers * BP >= FORT_BREAKER_SHARE_BP * Math.max(1, w.threat)) return null;
   if (forwardSafePad(v, i.book, 'home') === null) return null;
@@ -295,6 +305,15 @@ export function planFort(v: View, i: FortPlanInput): FortPlan {
     if (!campDue(v, i)) return NONE;
     const pad = forwardSafePad(v, i.book, 'any');
     return pad === null ? NONE : { action: act(pad), score: CAMP_SCORE, inFrontOfHeavies: null };
+  }
+
+  if (kind === 'mint') {
+    // Queue item 42 (mint.ts): on a quiet lane, on the most rearward safe Home pad; with a wave coming only as a mistake.
+    const m = mintDue(v, i, i.book.econ.midLane, FORT_GOAL_APPROACH);
+    if (!m.ok && !m.onlyWave) return NONE;
+    const pad = rearSafeHomePad(v, () => rearPadFallback(v, i.book));
+    if (pad === null) return NONE;
+    return m.ok ? { action: act(pad), score: MINT_SCORE, inFrontOfHeavies: null } : { action: null, score: 0, inFrontOfHeavies: null, mintIntoWave: act(pad) };
   }
 
   // Wall, Tower, Trap: a real wave entering the bot's half that outnumbers what it has there. The wave is

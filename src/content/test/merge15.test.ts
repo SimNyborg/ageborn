@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import type { UnitDef } from '@/contracts/content';
 import { i18n } from '@/i18n';
-import { ageFlavourKeyFor, ageMechanicKeyFor, contentFor } from '../drops';
+import { ageFlavourKeyFor, ageMechanicKeyFor, contentFor, merge15CounterDrop } from '../drops';
 import { baseMetaTables, content, metaTables } from '../index';
 import { raw } from '../raw';
 import {
@@ -17,6 +17,10 @@ import {
   MERGE15_CHAPTER_KEYS,
   MERGE15_CREW_KEYS,
   MERGE15_DESC_KEYS,
+  MERGE15_DROP3_FIELDS,
+  MERGE15_FREE_LOOKS,
+  MERGE15_P_FROM,
+  MERGE15_P_TO,
   MERGE15_CREWS,
   MERGE15_GENERAL_PLANS,
   MERGE15_LIVE,
@@ -24,14 +28,19 @@ import {
   mergedFutureRows,
   mergeRaw,
   rescale,
+  touchesPath,
+  unitPatchPaths,
 } from '../raw/merge15';
 import { applySignatures } from '../drops';
 import { validateContent } from '../schema';
+import { parseCounterFile } from '../counters/matrix';
+import m15Sig2Json from '../generated/counters.m15.sig2.json';
 import { cloneData } from '../util';
 
 const m = contentFor({ signatures: 0, merge15: true });
 const m2 = contentFor({ signatures: 2, merge15: true });
 const live = content;
+const m15Sig2 = parseCounterFile(m15Sig2Json);
 
 function unit(id: string): UnitDef {
   const u = m.units[id];
@@ -86,6 +95,16 @@ describe('the merged content (5.2, 5.3)', () => {
   it('validates, with drops 0 and 2 under it', () => {
     expect(validateContent(m)).toEqual([]);
     expect(validateContent(m2)).toEqual([]);
+  });
+
+  it('the schema stays strict: an age goes missing only where another holds its kit; one default tower may chain', () => {
+    const noKit = cloneData(m) as typeof m;
+    delete noKit.rosterShape.future.kits;
+    expect(validateContent(noKit).map((x) => x.path)).toContain('order.ages');
+    const twoChains = cloneData(m) as typeof m;
+    const pylon = twoChains.forts.sentry_pylon!;
+    pylon.attack = { ...pylon.attack!, chain: { count: 2, hop: 80 } };
+    expect(validateContent(twoChains).map((x) => x.path)).toContain('forts.future');
   });
 
   it('stops the age list at the Future, which keeps its index, P and base HP and has no threshold', () => {
@@ -181,11 +200,74 @@ describe('one power scale (3.4)', () => {
   });
 
   it('has no merge tuning yet (it waits for drop 2\'s release run)', () => {
-    expect(MERGE15_TUNING).toEqual({});
+    expect(MERGE15_TUNING).toEqual({ units: {}, turrets: {}, forts: {}, powers: {} });
+  });
+
+  it('the rescale constants are the live Future and Cosmic scale rows', () => {
+    expect(MERGE15_P_TO).toBe(raw.ageScale.future?.pBp);
+    expect(MERGE15_P_FROM).toBe(raw.ageScale.cosmic?.pBp);
+  });
+});
+
+describe('the fields drop 3 sets (interface answer 4)', () => {
+  it('names only fields the merged rows hold (or a volley field drop 3 adds)', () => {
+    for (const [id, paths] of Object.entries(MERGE15_DROP3_FIELDS)) {
+      const u = m.units[id];
+      expect(u, id).toBeDefined();
+      for (const path of paths) {
+        const ab = /^abilities\[(\w+)\](?:\.(\w+))?$/.exec(path);
+        const at = /^attacks\.(\d+)\.(\w+)$/.exec(path);
+        if (ab) {
+          const a = u!.abilities.find((x) => x.kind === ab[1]) as Record<string, unknown> | undefined;
+          expect(a, `${id} ${path}`).toBeDefined();
+          if (ab[2]) expect(a?.[ab[2]], `${id} ${path}`).toBeDefined();
+        } else if (at) {
+          const a = u!.attacks[Number(at[1])] as Record<string, unknown> | undefined;
+          expect(a, `${id} ${path}`).toBeDefined();
+          if (!['volley', 'volleyStepLu'].includes(at[2]!)) expect(a?.[at[2]!], `${id} ${path}`).toBeDefined();
+        } else expect((u as unknown as Record<string, unknown>)[path], `${id} ${path}`).toBeDefined();
+      }
+    }
+  });
+
+  it('the merge\'s tuning never writes one of them', () => {
+    for (const [id, patch] of Object.entries(MERGE15_TUNING.units)) {
+      const before = m.units[id]!;
+      for (const w of unitPatchPaths(before, patch)) for (const owned of MERGE15_DROP3_FIELDS[id] ?? []) expect(touchesPath(w, owned), `${id} writes ${w}, drop 3's ${owned}`).toBe(false);
+    }
+  });
+
+  it('the guard sees a write of a listed field', () => {
+    const mortar = m.units.star_mortar!;
+    const writes = (p: Parameters<typeof unitPatchPaths>[1]) => unitPatchPaths(mortar, p).some((w) => MERGE15_DROP3_FIELDS.star_mortar!.some((o) => touchesPath(w, o)));
+    expect(writes({ attackPatches: { 0: { splashRadius: 30 } } })).toBe(true);
+    expect(writes({ attackPatches: { 0: { damage: 50 } } })).toBe(false);
+    expect(writes({ hp: 900 })).toBe(false);
+    const sage = m.units.gravity_sage!;
+    expect(unitPatchPaths(sage, { abilities: [] }).some((w) => touchesPath(w, 'abilities[timeStop].freezeMs'))).toBe(true);
+    expect(touchesPath('abilities[resist]', 'abilities[resist]')).toBe(true);
+    expect(touchesPath('speed', 'attacks.0.vsBaseDamage')).toBe(false);
   });
 });
 
 describe('twins become variants (3.5)', () => {
+  it('each ex-Cosmic fort keeps the Fleet\'s look (3.7): the ion bolt and the Lens Ranger\'s gunner', () => {
+    expect(m.forts.ion_spire?.attack?.projectile).toEqual(live.units.ion_ranger?.attacks[0]?.projectile);
+    expect(m.forts.ion_spire?.attack?.sfx).toBe('shot_ion');
+    expect(m.forts.sentry_pylon?.attack?.sfx).not.toBe('shot_ion');
+    const gunner = m.units.ride_along!;
+    const lens = m.units.ion_ranger!;
+    expect([gunner.levy, gunner.hidden, gunner.group, gunner.attacks[0]?.range, gunner.attacks[0]?.projectile]).toEqual([true, true, 'infantry', lens.attacks[0]?.range, lens.attacks[0]?.projectile]);
+    expect(gunner.hp).toBe(Math.trunc((lens.hp * 3500) / 10000));
+    expect(m.forts.warp_barracks?.camp).toMatchObject({ spawn: 'ride_along', everyMs: 12000, maxAlive: 1 });
+  });
+
+  it('the Shard Launcher splits its damage in integer math', () => {
+    const goo = m.turrets.plasma_mortar!.attack.damage;
+    expect(m.turrets.starfall_battery?.attack.damage).toBe(Math.trunc((rescale(live.turrets.starfall_battery!.attack.damage) * 2 + 4) / 8));
+    expect(goo).toBe(270);
+  });
+
   it('the Ray Gun paints, the Laser Pointer sprays', () => {
     const ray = m.turrets.ion_turret?.attack;
     expect(ray?.damage).toBe(20);
@@ -346,8 +428,10 @@ describe('merge15 strings (5.11)', () => {
   it('the variants point at their new text; the levy is renamed; live keeps every key', () => {
     expect(merged.turrets.ion_turret?.descKey).toBe('card.ion_turret.m15.desc');
     expect(merged.forts.warp_barracks?.descKey).toBe('card.warp_barracks.m15.desc');
-    expect(merged.units.star_recruit?.nameKey).toBe('card.star_recruit.m15.name');
-    expect(i18n.t('card.star_recruit.m15.name')).toBe('Ride-Along');
+    expect(merged.units.star_recruit).toBeUndefined();
+    expect(merged.units.ride_along?.nameKey).toBe('card.ride_along.name');
+    expect(merged.forts.warp_barracks?.camp?.spawn).toBe('ride_along');
+    expect(i18n.t('card.ride_along.name')).toBe('Ride-Along');
     expect(content.units.star_recruit?.nameKey).toBe('card.star_recruit.name');
     expect(content.turrets.ion_turret?.descKey).toBe('card.ion_turret.desc');
     expect(ageFlavourKeyFor('future', 0, true)).toBe('age.future.m15.flavour');
@@ -367,5 +451,42 @@ describe('merge15 strings (5.11)', () => {
         }
       }
     }
+  });
+});
+
+describe('Cosmic\'s art as data (3.7)', () => {
+  it('Basalt Moon and the Star Ark are the merged Future\'s second free scene and base, drawn from the cosmic family', () => {
+    expect(m.cosmetics.freeLooks).toEqual(MERGE15_FREE_LOOKS);
+    expect(m.cosmetics.freeLooks?.scenes.future?.map((x) => [x.id, x.artAge])).toEqual([['basalt_moon', 'cosmic']]);
+    expect(m.cosmetics.freeLooks?.bases.future?.map((x) => [x.id, x.artAge])).toEqual([['star_ark', 'cosmic']]);
+    expect(i18n.t('cosmetic.sceneFree.basalt_moon.name')).toBe('Basalt Moon');
+    expect(i18n.t('cosmetic.baseFree.star_ark.name')).toBe('Star Ark');
+    expect(live.cosmetics.freeLooks).toBeUndefined();
+  });
+
+  it('the Moon chapter\'s levels show Basalt Moon; the City keeps its classic scene', () => {
+    const region = m.warPath.regions.find((r) => r.age === 'future')!;
+    expect(region.chapters?.map((ch) => [ch.id, ch.scene])).toEqual([['future', undefined], ['cosmic', 'basalt_moon']]);
+    const free = new Set(m.cosmetics.freeLooks?.scenes.future?.map((x) => x.id));
+    for (const ch of region.chapters ?? []) if (ch.scene) expect(free.has(ch.scene), ch.id).toBe(true);
+  });
+});
+
+describe('the merged counter matrix (generated/counters.m15.sig2.json)', () => {
+  it('is registered for merged drop-2 builds; a merged drop-0 build says it has none', () => {
+    expect(merge15CounterDrop(2)).toBe(2);
+    expect(merge15CounterDrop(0)).toBeNull();
+    expect(m15Sig2.inputHash.startsWith('m15-sig2-')).toBe(true);
+    expect(m2.counters.hover_tank?.walker_mech).toBe((m15Sig2.matrixBp.hover_tank?.walker_mech ?? NaN) / 10000);
+    expect(m.counters.hover_tank?.walker_mech).toBe(live.counters.hover_tank?.walker_mech);
+  });
+
+  it('measures every collectable merged unit, the ex-Cosmic ones as Future cards', () => {
+    const units = Object.values(m2.units).filter((u) => !u.hidden).map((u) => u.id).sort();
+    expect([...m15Sig2.units].sort()).toEqual(units);
+    // the Hover Tank against the Walker Mech is a Future pair now: both rows exist and sum to 100%
+    const a = m15Sig2.matrixBp.hover_tank?.walker_mech;
+    const b = m15Sig2.matrixBp.walker_mech?.hover_tank;
+    expect(a !== undefined && b !== undefined && a + b).toBe(10000);
   });
 });

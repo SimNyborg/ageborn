@@ -454,6 +454,8 @@ export interface FortRules {
   cover: { behind: number; bp: number } | null;
   /** Hardlight Barrier: regen bp of max HP per 20 ticks after `delayTicks` without damage. */
   regen: { bpPerStep: number; delayTicks: number } | null;
+  /** A Mint (queue item 42): gold per payout (milli), the payout interval, the purse, the kill XP rate. */
+  mint: { goldMilli: number; everyTicks: number; payouts: number; bountyXpBp: number } | null;
 }
 
 /** The fort rules of a match (DESIGN A16.14.2, spec 13) in runtime units; null for content without forts. */
@@ -1179,6 +1181,9 @@ function fortRules(def: FortDef, content: CompiledContent): FortRules {
       : null,
     cover: def.cover ? { behind: mlu(def.cover.behindLu), bp: def.cover.rangedTakenBp } : null,
     regen: def.regen ? { bpPerStep: def.regen.bpPerSec, delayTicks: msToTicks(def.regen.delayMs) } : null,
+    mint: def.mint
+      ? { goldMilli: def.mint.goldPerPayout * MILLI, everyTicks: msToTicks(def.mint.everyMs), payouts: def.mint.payouts, bountyXpBp: def.mint.bountyXpBp }
+      : null,
   };
 }
 

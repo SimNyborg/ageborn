@@ -1,6 +1,6 @@
 /**
  * The planned save step (queue item 15, design 5.9): the Future and Cosmic merge. Not registered: the live chain ends
- * at v17 and v18 is the leaderboard client's. Tested on a frozen fixture, a v17 save with a tuned Cosmic loadout in
+ * at v18 (the leaderboard client); the step comes after it. Tested on a frozen fixture, a v18 save (a joined board) with a tuned Cosmic loadout in
  * every preset, Cosmic equips, Cosmic War Path stars and an unopened Cosmic Age Capsule.
  */
 import { describe, expect, it } from 'vitest';
@@ -8,7 +8,7 @@ import { contentFor } from '@/content/drops';
 import { SAVE_VERSION } from '../migrations';
 import { validateSaveDoc } from '../schema';
 import { MERGE15_SAVE_VERSION, MERGED_FUTURE_TROOP_ORDER, merge15Step } from '../merge15/step';
-import pre from '../merge15/fixtures/pre-merge.v17.json';
+import pre from '../merge15/fixtures/pre-merge.v18.json';
 import post from '../merge15/fixtures/post-merge.json';
 
 type Rec = Record<string, unknown>;
@@ -26,11 +26,12 @@ const before = (): Doc => clone(pre) as unknown as Doc;
 const up = (d: unknown): Doc => merge15Step.up!(clone(d)) as Doc;
 
 describe('the planned save step: the Future and Cosmic merge', () => {
-  it('is not in the live chain: v17 is live, v18 is reserved, the step comes after', () => {
-    expect(SAVE_VERSION).toBe(17);
-    expect(MERGE15_SAVE_VERSION).toBeGreaterThan(SAVE_VERSION + 1);
+  it('is not in the live chain: v18 is live, the step comes after it', () => {
+    expect(SAVE_VERSION).toBe(18);
+    expect(MERGE15_SAVE_VERSION).toBeGreaterThan(SAVE_VERSION);
     expect(merge15Step.v).toBe(MERGE15_SAVE_VERSION);
-    expect(before().v).toBe(17);
+    expect(before().v).toBe(SAVE_VERSION);
+    expect(before()['board']).toBeDefined();
     expect(validateSaveDoc(before()).ok).toBe(true);
   });
 
@@ -126,7 +127,7 @@ describe('the planned save step: the Future and Cosmic merge', () => {
   it('the result still passes today’s schema everywhere but the Cosmic loadout it removed', () => {
     const was = before();
     const after = up(was);
-    const back = { ...after, v: 17, warPlans: after.warPlans.map((p, i) => ({ name: p.name, loadouts: { ...p.loadouts, cosmic: was.warPlans[i]!.loadouts['cosmic'] } })) };
+    const back = { ...after, v: SAVE_VERSION, warPlans: after.warPlans.map((p, i) => ({ name: p.name, loadouts: { ...p.loadouts, cosmic: was.warPlans[i]!.loadouts['cosmic'] } })) };
     const r = validateSaveDoc(back);
     expect(r.ok ? 'ok' : r.issues).toBe('ok');
   });

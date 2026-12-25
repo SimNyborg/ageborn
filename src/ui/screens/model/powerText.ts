@@ -87,20 +87,21 @@ type T = (key: string, params?: Record<string, string | number>) => string;
  * Where a power comes from (A2.9.8): "Starter power", "Trophy Road 200", or "War Path · Bronze 7, or
  * Trophy Road 750" (a War Path power's Trophy Road fallback).
  */
-export function powerSourceText(def: PowerDef, t: T, chapter?: AgeId): string {
+export function powerSourceText(def: PowerDef, t: T, place?: { region: AgeId; index: number } | null): string {
   if (def.source === 'starter') return t('ui.power.source.starter');
   if (def.source === 'road' && def.road !== undefined) return t('ui.power.source.road', { n: def.road });
   if (def.source === 'warPath' && def.warPathLevel !== undefined) {
-    // Item 15: `chapter`, the War Path chapter that grants it (`cardChapter`; an ex-Cosmic power of the merged
-    // build names the Moon's levels). Without it, the power's age, as in live content.
-    const region = t(`warPath.regionShort.${chapter ?? def.age}`);
+    // Item 15: `place`, where the granting level sits on the map (`cardWarPathPlace`; an ex-Cosmic power of the merged
+    // build is the Future's L13 to L19). Without it, the power's age and level, as in live content.
+    const region = t(`warPath.regionShort.${place?.region ?? def.age}`);
+    const level = place?.index ?? def.warPathLevel;
     return def.road !== undefined
       ? t('ui.power.source.warPathOr', {
           region,
-          level: def.warPathLevel,
+          level,
           n: def.road,
         })
-      : t('ui.power.source.warPath', { region, level: def.warPathLevel });
+      : t('ui.power.source.warPath', { region, level });
   }
   return t('ui.power.source.starter');
 }

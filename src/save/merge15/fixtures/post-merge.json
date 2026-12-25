@@ -1209,5 +1209,26 @@
     "war_camp",
     "spike_pit",
     "sling_perch"
-  ]
+  ],
+  "board": {
+    "secret": "ABCDEFGHJKMNPQRSTUVWXYZ23",
+    "publicId": "fixture-board",
+    "sign": {
+      "a": "Brass",
+      "b": "Comet",
+      "n": 42
+    },
+    "joinedAt": 1767000000000,
+    "runs": [
+      {
+        "date": "2026-12-20",
+        "difficulty": "veteran",
+        "attempt": "fixture-attempt",
+        "status": "listed",
+        "points": 1200,
+        "place": 7
+      }
+    ],
+    "outbox": []
+  }
 }

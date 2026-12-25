@@ -6,15 +6,19 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { SaveDoc } from '@/contracts';
-import { cardChapter, chapterLevels, levelChapter, levelNumber, sideParentId, type Content } from '@/content';
+import { cardChapter, cardWarPathPlace, chapterLevels, levelChapter, levelNumber, sideParentId, type Content, type GeneralId } from '@/content';
 import { contentFor } from '@/content/drops';
 import { sideMapNodes, sideRewardCard } from '@/ui/screens/model/warPath';
+import { powerSourceText } from '@/ui/screens/model/powerText';
+import { sourceText } from '@/ui/screens/model/cosmetics';
+import { i18n } from '@/i18n';
 import { applyWarPath, levelOpen, warPathSideNodes } from '../warPath';
 import { botMayUsePower, warPathPowerOf } from '../powers';
 import { grantStarForts, regionStars, warPathFortOf, warPathSideFortOf } from '../forts';
 import { grantCapsuleAt } from '../capsules/grant';
 import { starterLoadout } from '../warplan';
-import { C, fresh, stats } from './helpers';
+import { C, M, TestClock, fresh, ownsAll, stats } from './helpers';
+import { MERGE15_GENERAL_PLANS, MERGE15_MOON_PLANS } from '@/content/raw/merge15';
 
 const MC: Content = contentFor({ signatures: 0, merge15: true });
 
@@ -140,5 +144,63 @@ describe('the merged Future: two chapters in one region', () => {
     expect(l.powers).toEqual({ home: 'orbital_lance', field: 'drone_swarm' });
     // Live is unchanged.
     expect(starterLoadout(C, 'future')).toEqual(starterLoadout(contentFor({ signatures: 0 }), 'future'));
+  });
+});
+
+describe('the Moon levels field the Generals\' Fleet-and-Moon loadouts (5.1, 5.4)', () => {
+  const opp = (t: Content, level: string) => M.pickOpponent(ownsAll(fresh(), 8), 'warPath', t, new TestClock(), { warPath: { level, difficulty: 'normal' } });
+
+  it('every Moon level fields its General\'s Moon plan for the Future; every City level the Future plan', () => {
+    for (const [id, l] of Object.entries(MC.warPath.levels)) {
+      if (l.region !== 'future' || l.general === 'grogg') continue;
+      const o = opp(MC, id);
+      const want = (levelChapter(id) === 'cosmic' ? MERGE15_MOON_PLANS : MERGE15_GENERAL_PLANS)[l.general as keyof typeof MERGE15_MOON_PLANS];
+      expect(want, `${id} ${l.general}`).toBeDefined();
+      expect(o.side.loadouts.future?.units, id).toEqual(want!.units);
+      expect(o.side.loadouts.future?.turrets, id).toEqual(want!.turrets);
+      expect(o.side.loadouts.future?.powers, id).toEqual(want!.powers);
+    }
+    // the Moon levels' earlier ages keep the War Plan
+    const moon = MC.warPath.order.find((id) => levelChapter(id) === 'cosmic')!;
+    const g = MC.generals.list[MC.warPath.levels[moon]!.general]!;
+    for (const [age, l] of Object.entries(opp(MC, moon).side.loadouts)) if (age !== 'future') expect(l?.units.filter((x) => x !== null), age).toEqual(g.warPlan?.[age as 'modern']?.units.filter((x) => x !== null));
+  });
+
+  it('nine Moon plans, each the General\'s live Cosmic plan, all Fleet and Moon cards', () => {
+    expect(Object.keys(MERGE15_MOON_PLANS).sort()).toEqual(Object.keys(MERGE15_GENERAL_PLANS).sort());
+    expect(Object.keys(MERGE15_MOON_PLANS)).toHaveLength(9);
+    for (const [g, l] of Object.entries(MERGE15_MOON_PLANS)) {
+      expect(l, g).toEqual({ ...C.generals.list[g as GeneralId]!.warPlan!.cosmic, fort: l!.fort });
+      for (const id of [...l!.units, ...l!.turrets, l!.powers.home, l!.powers.field]) if (id) expect([C.units[id]?.age ?? C.turrets[id]?.age ?? C.powers[id]?.age], `${g} ${id}`).toEqual(['cosmic']);
+      expect(MC.generals.list[g as GeneralId]?.chapterPlans?.cosmic?.future, g).toEqual(l);
+    }
+  });
+
+  it('live War Path opponents are unchanged: no General has chapter plans', () => {
+    for (const g of Object.values(C.generals.list)) expect(g.chapterPlans, g.id).toBeUndefined();
+  });
+});
+
+describe('the merged build names the Moon, never the Cosmic Age (5.11)', () => {
+  const t = (key: string, p?: Record<string, string | number>) => i18n.t(key, p);
+
+  it('an ex-Cosmic power\'s source line names the level as the map shows it (Future 13 for the Moon\'s L3)', () => {
+    const moonPowers = Object.values(MC.powers).filter((p) => p.source === 'warPath' && p.warPathLevel !== undefined && cardChapter(MC, p.id, p.age) === 'cosmic');
+    expect(moonPowers.length).toBeGreaterThan(0);
+    for (const p of moonPowers) {
+      expect(cardWarPathPlace(MC, p), p.id).toEqual({ region: 'future', index: 10 + p.warPathLevel! });
+      const line = powerSourceText(p, t, cardWarPathPlace(MC, p));
+      expect(line, p.id).toContain(`Future ${10 + p.warPathLevel!}`);
+      expect(line, p.id).not.toContain('Cosmic');
+    }
+    // live: the same line as before
+    for (const p of Object.values(C.powers).filter((x) => x.source === 'warPath')) expect(powerSourceText(p, t, cardWarPathPlace(C, p))).toBe(powerSourceText(p, t));
+  });
+
+  it('the Moon\'s boss and star wearables say so', () => {
+    const lines = Object.fromEntries(MC.cosmetics.collections.items.filter((x) => x.source.kind === 'warPathBoss' || x.source.kind === 'warPathStars').map((x) => [x.id, sourceText(t, x)]));
+    expect(Object.values(lines).some((l) => l === 'Beat the Moon boss on Normal')).toBe(true);
+    expect(Object.values(lines).some((l) => l === 'All 3 stars in the Moon chapter')).toBe(true);
+    for (const [id, l] of Object.entries(lines)) expect(l, id).not.toContain('Cosmic');
   });
 });

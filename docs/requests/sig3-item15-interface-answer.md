@@ -37,11 +37,14 @@ Built (`src/content/drops.ts`):
 - `drop3Future` on unmerged content throws ("drop 3's Future patches need merged rows"): agreed, CONTENT-3's.
 - After the switch-on `MERGE15_LIVE` is true, `isMerged` is always true and `applyMerge15` is never called (the live
   tables are merged then; it would throw on them, since they have no Cosmic table).
-- Counter matrices: a merged build reads `generated/counters.m15.sig<drop>.json` once item 15 writes one
-  (`MERGE15_COUNTERS` in `drops.ts`, empty today), else its drop's own matrix. The ex-Cosmic cards are live cards, so
-  every one of them has rows in today's matrices; until the merged matrix exists, only their card hints (strong/weak)
-  still read the eight-age rows. Drop-3 builds read the highest matrix below them until X3 writes
-  `counters.sig3.json`, as proposed.
+- Counter matrices (corrected after REVIEW-M15's round 1): a merged build reads `generated/counters.m15.sig<drop>.json`
+  (`MERGE15_COUNTERS` in `drops.ts`, written by `npx tsx tools/counters.ts --merge15 --signatures <drop>`), else its
+  drop's own matrix. The unmerged matrix is wrong for a merged build, and not only for the card hints: the AI reads
+  it (`src/ai/book.ts` builds its counter scores from `content.counters`, tiers V and up score counters with them, and
+  the tier II-IV hints derive from it), and the ex-Cosmic rows were measured at their Cosmic stats (P 4.48), so its
+  bots overrate the ex-Cosmic cards. `merge15CounterDrop(drop)` says which matrix a merged build has, and a merged
+  `sim-cli` report names it in its title and params. Drop-3 builds read the highest matrix below them until X3 writes
+  `counters.sig3.json`, as proposed; a merged drop-3 build reads `counters.m15.sig<n>.json` the same way.
 
 ## 2. What item 15's module provides
 
@@ -59,10 +62,12 @@ From `src/content/raw/merge15/index.ts` (item 15's content track owns the folder
 base of every delta. At the switch-on it becomes a re-export of the live Future rows, as proposed; `drop3.ts`'s import
 does not move.
 
-**The levy (gap 1).** The Shuttle Pad's levy (`star_recruit`) is not in `mergedFutureRows`: it is no raw row but a
-hidden unit that `core/forts.ts` compiles from the camp and the age's Ranged Common (the merge's variant, 3.5: a
-gunner at 35%). Drop 3 never touches forts or levies, so it needs no base for it. If a drop-3 test wants its numbers,
-it reads the compiled unit, `contentFor({ signatures: 2, merge15: true }).units.star_recruit`. Read-only for drop 3.
+**The levy (gap 1).** The Shuttle Pad's levy is not in `mergedFutureRows`: it is no raw row but a hidden unit that
+`core/forts.ts` compiles from the camp (the merge's variant, 3.5: a gunner cloned from the Lens Ranger at 35%). In the
+merged build it has its own id, `ride_along` (the Ride-Along; live keeps `star_recruit`, the Space Cadet), so its
+name and sheet never clash with the Long Shot's skin. Drop 3 never touches forts or levies, so it needs no base for
+it. If a drop-3 test wants its numbers, it reads the compiled unit,
+`contentFor({ signatures: 2, merge15: true }).units.ride_along`. Read-only for drop 3.
 
 Answers to section 8:
 
@@ -92,9 +97,12 @@ As proposed: the merge owns `age`, the age list and every rescaled or tuned numb
 the merged row.
 
 Some rows of A18.17.18 do not scale a merged number but **set** one for a reason of shape, not budget (a pace that tells
-two cards apart, a slower and heavier blow, an aim). Those are drop 3's from the moment C3b lands: the merge's tuning
-never writes them (a test in `merge15.test.ts` will fail if `MERGE15_TUNING` names one of them), and C3b's patch-only
-test exempts exactly this list.
+two cards apart, a slower and heavier blow, an aim). Those are drop 3's from the moment C3b lands. The list is data:
+`MERGE15_DROP3_FIELDS` in `src/content/raw/merge15` (paths such as `speed`, `attacks.0.windupPct`,
+`abilities[resist]`, `abilities[timeStop].freezeMs`), with `unitPatchPaths` and `touchesPath` to compare a patch with
+it. The merge's tuning never writes one of them (the guard test "the merge's tuning never writes one of them" in
+`merge15.test.ts`), and C3b's patch-only test imports `MERGE15_DROP3_FIELDS` to exempt exactly this list; nobody
+copies the table below by hand. The table is the same list for reading.
 
 **Set by drop 3 (absolutes; drop 3 owns the field from C3b on):**
 
@@ -124,9 +132,9 @@ other's field unseen.
 ## 5. Display names (gap 3)
 
 The merge renames no card in phase 1: every name below is today's live name and stays (5.11 of the design; the owner
-may still veto R2's renames). The one change is the Shuttle Pad's hidden levy, `star_recruit`, whose "Space Cadet"
-clashes with the Long Shot's skin of that name; it gets a new name in the merged build under a key of its own
-(reported in my report when the string lands). The Can Opener and Tank Popper may get one rename in the copy pass; if
+may still veto R2's renames). The one change is the Shuttle Pad's hidden levy: "Space Cadet" clashes with the Long
+Shot's skin of that name, so the merged build's levy is a new hidden id, `ride_along`, named "Ride-Along"
+(`card.ride_along.name`; the owner may still pick another name). The Can Opener and Tank Popper may get one rename in the copy pass; if
 so, it is reported here first.
 
 I suggest CONTENT-3 does not hard-code another card's display name in a Strong/Weak line (build it from the id, or keep
@@ -156,7 +164,7 @@ stale line. Until then, this is the name column:
 | `overload_android` | Overload Android | `gravity_sage` | Sky Hermit |
 | `drone_carrier` | Drone Carrier | `star_leviathan` | Moon Whale |
 | `holo_decoy` | Stand-In | `swarmling` | Swarmling |
-| `attack_drone` | Attack Drone | `star_recruit` (levy, not a drop-3 row) | Space Cadet, to be renamed |
+| `attack_drone` | Attack Drone | `ride_along` (levy, not a drop-3 row; live `star_recruit`) | Ride-Along |
 
 ## 6. Tools and reference content
 

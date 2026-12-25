@@ -4792,3 +4792,100 @@ PLAN-3 section 6.1 items 1-3; DESIGN B15.5 lists the contracts. Choices where th
 - **G3a, the vanguard test reads the vanguard the sim sends** (`rulesFor(content).vanguard`) and refuses a raider or an
   overrunner. The sim skips only raiders, so an overrunner at the head of an age's Common Infantry is caught as a
   content error; widening the sim's skip is the lead's call if a roster ever needs it.
+
+## MEM follow-up: what CI's WebKit number is made of, and three screens the game kept alive (WP5 render, WP7 UI, WP6 audio, WP12 tests; 2026-12-25)
+
+CI's WebKit (Playwright's WPE build, software GL) reports 2.8-4.2 GB of resident memory for the page's content process
+in memory.spec's long wars, about ten times the 0.35-0.41 GB the game counts (`__agebornDev.memory()`). The diagnosis
+(MEM diagnoser, local Chromium runs R1-R6 and llvmpipe replays) and the fixes (memfix2):
+- **Where CI's number comes from.** About 75-80% is the WPE web process's own memory: a large per-page base plus a
+  warm-up that levels off and is not handed back (a page that shows only Home already holds about 2 GB; W0 found 2.2 to
+  4.4 GB on 2026-11-01, unchanged by every game change since). What is inside it could not be measured without a WebKit
+  build; candidates are glibc arenas across WebKit's many threads, Skia's per-thread caches on llvmpipe and the JSC
+  heap. About 10% is software GL: the antialiased drawing buffer at 1280 x 720 x DPR 2 (4x MSAA colour and
+  depth-stencil, the resolve texture and two display buffers: 155 MB), Mesa and LLVM start-up (22 MB), and texture
+  storage that llvmpipe and glibc keep after a free (0.02-0.14 GB over a war). The rest is real game memory: the
+  counted images (0.35 GB), the JS and DOM the game drives (0.10-0.23 GB in Chromium), and, once a tap unlocks audio,
+  decoded audio (0.10-0.16 GB). Not a leak: in both engines growth levels off and the late war is flat or falling.
+- **iPhone estimate** (not measured on a device): about 0.75-1.0 GB for a long war, 1.1-1.4 GB after Customize (an
+  estimate made before these fixes; what they save there is not measured), against a reported soft limit of about
+  1.5 GB for an iPhone's WebContent process. CI's 7% of lost WebKit wars happen at ordinary sizes and are not
+  memory-size kills.
+- **How GL storage was measured.** R1's texture allocate and free trace (Chromium with WebKit's plan forced, the same
+  932 MB uploaded as CI's WebKit) replayed through llvmpipe on the Mesa 25.2.8 and glibc 2.39 that CI installs: the
+  whole GL stack is about 0.35 GB at the start and 0.5 GB at the peak. Pixi's batch shader variants on llvmpipe cost
+  about 0.07 MB each (300 new variants: +20 MB), so they are not a cause either.
+- **Three screens the game kept alive** (heap snapshot at a war's start after Customize: shortest paths from 1,000
+  sampled detached nodes). (1) Pixi's event pool, 407 of the paths: every Pixi app listens to `pointermove` on the
+  whole document, copies the DOM event's `srcElement` onto its pooled events and keeps it after the dispatch, so the
+  last element under the pointer kept its screen. The entry of 2026-12-24 named `nativeEvent`; clearing that and the
+  target alone freed nothing (R3), `srcElement` is the field that holds it. `render/pixiEvents.ts`
+  (`keepEventsClean`) wraps each renderer's event boundary: a freed event drops its DOM event, element and display
+  objects, and the root pointer and wheel events drop theirs after each dispatch. The game canvas, the menus' shared
+  app (Home's island, the Customize diorama) and the card showcase call it. The game takes no input through Pixi's
+  events and Pixi sets each field again when it hands an event out, so nothing behaves differently. (2) `menuStages`'
+  dev handle `lastHome`, 348 paths: it kept the last Home island and through its host the Home screen; it is null once
+  that island is destroyed (`HomeStageDeps.onDestroy`). (3) Customize's slot glyphs, 210 paths: `SLOT_GLYPH` held JSX
+  built at module scope, and Preact writes the DOM it renders into the vnode, so the first General panel stayed alive;
+  the glyphs are functions now (the same SVG, checked against the old markup). A test scans every .tsx under src for
+  JSX at module scope until a lint rule does (docs/requests/wp0-module-scope-jsx.md). Playwright's own marked element
+  (42 paths) is a harness artifact: in memory.spec, `warPeak`'s first expect marks the battle screen, so reviewTwo's
+  taps stay.
+- **Measured** (Chromium, production builds of f98577d before and after, DPR 2, 1280 x 720, Customize's Bases and
+  Backdrops through every age with trusted mouse taps, then a Standard War to tick 3,200, a forced collection before
+  each sample; one run of each build, then two more of each, alternating). What repeats in every run: at the war's
+  start detached DOM nodes 7,716-7,773 to 124-126, documents 19 to 2, listeners 505-506 to 221-222 and the JS heap
+  53-54 to 50 MB (61 to 57-58 at the war's end); back on the Battle tab after Customize, detached nodes 5,702-5,768 to
+  289-299 and documents 19 to 3. The renderer's private (anonymous) memory is lower in every run as well, by about
+  15-20 MB (393-403 to 376-385 MB at the start, 497-503 to 479-487 at the peak). Resident memory moved within
+  run-to-run noise: the renderer at the start (957-985 MB before, 956-966 after), at the peak (1,130-1,148 and
+  1,121-1,134) and the renderer and GPU processes together at the peak (1,675-1,687 and 1,662-1,676) all overlap, and
+  the renderer's shared memory alone moves by about 20 MB between runs. So the effect on a Safari tab is not measured
+  yet: no WebKit build runs here, and CI's next memory.spec runs (below) and a device check are where it would show.
+  The counted images and the GL work are the same in both builds.
+- **Audio is counted, not changed.** The audio service reports what it holds decoded (`decodedStats`: effect sheets,
+  music and other files, the ZzFX fallback; each buffer once), and the dev memory hook carries it as `audio`, outside
+  `total`, which stays images only, so the 600 MB budget means what it did. Holding less (an age's sheets sooner, mono
+  decodes) can be heard, so it stays with WP6 and the owner (docs/requests/wp6-decoded-audio-memory.md, item 2).
+- **memory.spec shows the content process on every war.** Each [war] probe adds the decoded audio and a breakdown of
+  the content process from /proc/<pid>/smaps (malloc heap, 64 MB-aligned anonymous mappings such as glibc arenas,
+  anonymous mappings of 8 MB and up, other anonymous, shared, file-backed, threads), and each [memory] note gives the
+  content process at the start, at most (with that breakdown) and at the end, and the decoded audio. CI's next runs
+  show where WPE's unattributed 1-2 GB lives.
+- **Not changed, on purpose.** WebKit's unit-sheet budget and the governor's copy changes (R1 uploaded the same volume
+  with either plan; at most 0.14 GB of storage is kept), and antialias and resolution (a pixel change for about 0.1-0.15
+  GB, and only in software GL). Open: a CI-only experiment on a `claude/*` branch with `MALLOC_ARENA_MAX=2`,
+  `MALLOC_MMAP_THRESHOLD_` and `MALLOC_TRIM_THRESHOLD_` (and separately `WEBKIT_SKIA_ENABLE_CPU_RENDERING=1`) in the
+  webkit project's environment, comparing start and peak anonymous memory and the crash rate over about five runs; a
+  check on a real older iPhone (Home, Customize through every age, then a long war with sound on).
+
+## Item 15: the Future and Cosmic merge, phase 1 behind its switch (MERGE15; WP3 content, WP2 sim compile, WP8 meta, WP10 save; 2026-12-25)
+
+- **The save step's number lives in one constant.** `MERGE15_SAVE_VERSION` (19 for now) in `src/save/merge15/step.ts`;
+  v18 (the leaderboard client) is live and the founder reward also plans a step, so the orchestrator assigns the real
+  number at registration. The frozen input is a v18 save (`pre-merge.v18.json`, with a joined board); the result
+  fixture's own `v` is ignored by its test, so renumbering is a one-line change.
+- **The Shuttle Pad's gunner is the Lens Ranger's clone, with its own id.** The variant's levy is cloned from the Fleet's
+  Ranged Common (`levyFrom.card`, a new optional field in `core/forts.ts`) instead of the age's Ranged Common (the
+  City's Long Shot): it fires the Lens Ranger's ion bolt and draws from its sheet (`LEVY_VISUALS`), so a melee
+  cadet never fires plasma from 260 lu. Its id is `ride_along` in the merged build ("Ride-Along": "Space Cadet" is the
+  Long Shot's skin too); live keeps `star_recruit`. Numbers stay the Slinger Camp's rule (35% HP and damage).
+- **The Bolt Buoy keeps the ion bolt.** A tower variant may borrow the look of another card's attack
+  (`towerMods.lookFrom`: projectile and shot sound only), so the merged tower fires `proj.ion` / `shot_ion` while its
+  numbers come from the age's Ranged Common, as every tower's do.
+- **No cut of the Moon plans** (orchestrator's decision on REVIEW-M15 round 1, item 5). Each General has a
+  Fleet-and-Moon Future loadout for the Moon chapter's levels (`MERGE15_MOON_PLANS`, nine plans that start as the
+  Generals' live Cosmic plans), fielded through a new optional `GeneralDef.chapterPlans` (chapter, then age), which the
+  schema checks with every War Plan rule and the War Path opponent reads by the level's chapter.
+- **Cosmic's art plan as data** (3.7): `Cosmetics.freeLooks` lists the free looks an age has beyond its own classic
+  (Basalt Moon and the Star Ark for the merged Future, drawn from the `cosmic` art family), and a War Path chapter may
+  name the free scene its levels show (`WarPathChapter.scene`: Basalt Moon on the Moon). Customize and the battle
+  scene read them at the switch-on.
+- **Moon wearables count the chapter.** A War Path boss or star source may name its chapter
+  (`{ kind: 'warPathBoss', age: 'future', chapter: 'cosmic' }`), so the Astro Helm and the Star Cloak read "Beat the
+  Moon boss on Normal" and "All 3 stars in the Moon chapter" in the merged build.
+- **The merged counter matrix exists for drop 2.** `generated/counters.m15.sig2.json` (12,880 pairs, 5 minutes), written
+  by the new `tools/counters.ts --merge15`; a merged build of a drop without one reads its drop's matrix and the
+  tools' reports say so (the AI reads the matrix, so those bots overrate the ex-Cosmic cards).
+- **The drop-3 field list is data.** `MERGE15_DROP3_FIELDS` with a guard test that no merge tuning writes one;
+  C3b's patch-only test imports it.
