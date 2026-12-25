@@ -32,6 +32,8 @@ import { shellShut } from './testudo';
 export function combatSystem(ctx: Ctx): void {
   // A16.14.2: the fort contact set is re-picked every tick before any attack starts.
   pickContacts(ctx);
+  // On drop content the de-phase runs in two passes (`settleDephase`), so no wait depends on the processing order
+  const dephased: Dephased[] | null = ctx.rules.sigActive && ctx.econ.dephaseTicks > 0 ? [] : null;
   const units = ctx.s.units;
   for (let i = 0; i < units.length; i += 1) {
     const u = units[i] as UnitRt;
@@ -54,13 +56,14 @@ export function combatSystem(ctx: Ctx): void {
       const inRange = targetInRange(ctx, u, r, ai);
       // The Legion's testudo (A18.17.6): a legionary starts no attack while its shell closes, stands closed or opens.
       if (st.impactTick === 0 && ctx.tick >= st.nextAttackTick && inRange && !shellShut(u)) {
-        startAttack(ctx, u, r, ai, a, st);
+        startAttack(ctx, u, r, ai, a, st, dephased);
       }
       if (ai === 0 && (inRange || st.impactTick !== 0)) engaged = true;
     }
     // A18.4.2 engagement freshness: attack 0 had a target in range (or a windup) this tick.
     if (engaged) u.lastEngagedTick = ctx.tick;
   }
+  if (dephased !== null && dephased.length > 0) settleDephase(ctx, dephased, ctx.econ.dephaseTicks);
 }
 
 /** Is a first-hit bonus armed for this unit (card ability or research, A2.7, A18.5.2)? */
@@ -105,11 +108,35 @@ function phaseHash(id: number, tick: number): number {
  * furthest apart: a duel lands its blows `max` ticks apart, whoever is first.
  */
 function firstSwingWait(ctx: Ctx, u: UnitRt, st: AttackRt, impact: number, max: number): number {
-  const d = (phaseHash(u.id, ctx.tick) & 1) === 1 ? max : 0;
+  const d = coinWait(u.id, ctx.tick, max);
   if (st.targetId <= 0) return d;
   const ts = findUnit(ctx, st.targetId)?.attacks[0];
   if (!ts || ts.targetId !== u.id || ts.impactTick === 0) return d;
-  const gap = (k: number): number => Math.abs(impact + k - ts.impactTick);
+  return keepApart(impact, d, ts.impactTick, max);
+}
+
+/** The drawn wait of a fresh first swing: 0 or `max`, by a hash of the unit id and the tick. */
+function coinWait(id: number, tick: number, max: number): number {
+  return (phaseHash(id, tick) & 1) === 1 ? max : 0;
+}
+
+/**
+ * The match seed's part in the drop's de-phase coins (signatures F1e, 2026-12-24). Without it, a coin is the same in
+ * every match for the same unit id and tick, and a match's first clash comes at nearly the same tick between the
+ * same ids (1 and 2): for the first Bonkers at tick 250, side 0's unit waited in every seed. Over ticks 200-319, ids 1
+ * and 2 favour side 1 by 40 to 27. With the seed in the hash the first clash's coin differs from match to match.
+ */
+export function dephaseSalt(seed: number): number {
+  return Math.imul((seed | 0) ^ 0x3c6ef372, 0x27d4eb2d) >>> 0;
+}
+
+/**
+ * The wait (0 to `max`) for a swing landing at `impact` plus the wait, drawn `d`, against a pending impact at
+ * `other`: `d` when it lands `max` or more apart, else the nearest wait that keeps them `max` apart, else the one
+ * that keeps them furthest apart.
+ */
+function keepApart(impact: number, d: number, other: number, max: number): number {
+  const gap = (k: number): number => Math.abs(impact + k - other);
   if (gap(d) >= max) return d;
   // The cost of a wait: its distance from the drawn one when it keeps the impacts apart, else how close it
   // leaves them (any wait that keeps them apart beats every one that does not); ties keep the shorter wait.
@@ -125,7 +152,80 @@ function firstSwingWait(ctx: Ctx, u: UnitRt, st: AttackRt, impact: number, max: 
   return best;
 }
 
-function startAttack(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackRules, st: AttackRt): void {
+/** A fresh first swing de-phased this tick on drop content: its drawn wait and its `attackStarted` event. */
+interface Dephased {
+  u: UnitRt;
+  st: AttackRt;
+  d: number;
+  ev: { windupTicks: number };
+}
+
+/** A fresh first swing as the de-phase's second pass reads it: unit id, drawn wait, impact tick, target id. */
+export interface FreshSwing {
+  id: number;
+  d: number;
+  impact: number;
+  target: number;
+}
+
+/**
+ * The de-phase's second pass on drop content (signatures F1e, 2026-12-24): the moves (unit id → extra ticks, which
+ * may be negative) of this tick's fresh first swings, from the first pass's impacts. `pending(id)` is a unit's
+ * attack-0 swing as it stands once every unit has started: its target and impact tick, or null.
+ * - A fresh swing whose target's pending swing is on it keeps the two impacts apart as A9a does
+ *   (`keepApart`), whether that target started before or after it in the processing order.
+ * - When both swings are fresh first swings of this tick, a coin of the pair (the two ids, the tick and the match's
+ *   `salt`, {@link dephaseSalt}) picks the one that keeps them apart, once per pair.
+ * The result does not depend on the order of `fresh` (the old one-pass rule let the unit processed second adapt).
+ */
+export function dephaseMoves(fresh: readonly FreshSwing[], pending: (id: number) => { target: number; impact: number } | null, tick: number, max: number, salt = 0): Map<number, number> {
+  const byId = new Map<number, FreshSwing>();
+  for (const x of fresh) byId.set(x.id, x);
+  const moves = new Map<number, number>();
+  for (const x of fresh) {
+    if (x.target <= 0) continue;
+    const t = pending(x.target);
+    if (!t || t.target !== x.id || t.impact === 0) continue;
+    const y = byId.get(x.target);
+    let ad = x;
+    let other = t.impact;
+    if (y) {
+      // both fresh this tick: once per pair (from the lower id); the pair's coin picks who keeps them apart
+      if (x.id > y.id) continue;
+      if ((phaseHash((x.id ^ Math.imul(y.id, 0x27d4eb2d)) ^ salt, tick) & 1) === 0) {
+        ad = y;
+        other = x.impact;
+      }
+    }
+    const k = keepApart(ad.impact - ad.d, ad.d, other, max);
+    if (k !== ad.d) moves.set(ad.id, k - ad.d);
+  }
+  return moves;
+}
+
+/**
+ * Applies {@link dephaseMoves} to this tick's fresh first swings on drop content: the first pass gave each one its
+ * drawn wait only. Measured on paired Full War mirrors (300 seeds): side 0 read 46.8% with the one-pass rule and
+ * 50.2% with no de-phase at all.
+ */
+function settleDephase(ctx: Ctx, list: readonly Dephased[], max: number): void {
+  const fresh: FreshSwing[] = list.filter((x) => x.st.impactTick !== 0).map((x) => ({ id: x.u.id, d: x.d, impact: x.st.impactTick, target: x.st.targetId }));
+  const pending = (id: number): { target: number; impact: number } | null => {
+    const st = findUnit(ctx, id)?.attacks[0];
+    return st && st.impactTick !== 0 ? { target: st.targetId, impact: st.impactTick } : null;
+  };
+  const moves = dephaseMoves(fresh, pending, ctx.tick, max, dephaseSalt(ctx.cfg.seed));
+  if (moves.size === 0) return;
+  for (const x of list) {
+    const delta = moves.get(x.u.id);
+    if (delta === undefined) continue;
+    x.st.impactTick += delta;
+    x.st.nextAttackTick += delta;
+    x.ev.windupTicks += delta;
+  }
+}
+
+function startAttack(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackRules, st: AttackRt, dephased: Dephased[] | null): void {
   const tick = ctx.tick;
   const speedBp = unitAttackSpeedBp(ctx, u);
   let interval = speedBp !== 0 ? Math.max(1, roundDiv(a.intervalTicks * BP, BP + speedBp)) : a.intervalTicks;
@@ -142,10 +242,13 @@ function startAttack(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackRul
   // 0 or `dephaseTicks` more (`firstSwingWait`), on the windup and the interval alike: the clip's held extreme
   // absorbs it (B5: the view scales the clip to `windupTicks`) and the swings after it keep the unit's rate.
   const wait = ctx.econ.dephaseTicks;
+  let drawn = -1;
   if (wait > 0 && ai === 0 && u.lastEngagedTick < tick - 1) {
-    const d = firstSwingWait(ctx, u, st, tick + windup, wait);
+    // Drop content: the drawn wait only; `settleDephase` keeps the impacts apart once every unit has started
+    const d = dephased !== null ? coinWait(u.id ^ dephaseSalt(ctx.cfg.seed), tick, wait) : firstSwingWait(ctx, u, st, tick + windup, wait);
     windup += d;
     interval += d;
+    if (dephased !== null) drawn = d;
   }
   // A18.4.2: the first hit of an engagement is the first attack after 4 s with no target in range.
   st.firstHit = ai === 0 && tick - u.lastEngagedTick >= ctx.econ.freshTicks && hasFirstHit(ctx, u, r);
@@ -177,6 +280,7 @@ function startAttack(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackRul
     ...(st.shoveSwing === true ? { shove: true as const } : {}),
     ...(focus > 0 ? { focus } : {}),
   });
+  if (dephased !== null && drawn >= 0 && windup > 0) dephased.push({ u, st, d: drawn, ev: ctx.ev[ctx.ev.length - 1] as { windupTicks: number } });
   if (windup === 0) resolveWindup(ctx, u, r, ai, a, st);
 }
 

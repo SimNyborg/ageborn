@@ -1,0 +1,357 @@
+{
+ "frames": {
+  "phalangite_spear_set_00": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 135,
+    "h": 115
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 98,
+    "y": 77,
+    "w": 135,
+    "h": 115
+   },
+   "sourceSize": {
+    "w": 386,
+    "h": 224
+   },
+   "anchor": {
+    "x": 0.33938,
+    "y": 0.83482
+   }
+  },
+  "phalangite_spear_set_00_team": {
+   "frame": {
+    "x": 467,
+    "y": 2,
+    "w": 120,
+    "h": 108
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 99,
+    "y": 73,
+    "w": 120,
+    "h": 108
+   },
+   "sourceSize": {
+    "w": 386,
+    "h": 224
+   },
+   "anchor": {
+    "x": 0.33938,
+    "y": 0.83482
+   }
+  },
+  "phalangite_spear_set_01": {
+   "frame": {
+    "x": 601,
+    "y": 121,
+    "w": 185,
+    "h": 103
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 99,
+    "y": 94,
+    "w": 185,
+    "h": 103
+   },
+   "sourceSize": {
+    "w": 386,
+    "h": 224
+   },
+   "anchor": {
+    "x": 0.33938,
+    "y": 0.83482
+   }
+  },
+  "phalangite_spear_set_01_team": {
+   "frame": {
+    "x": 141,
+    "y": 2,
+    "w": 148,
+    "h": 109
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 111,
+    "y": 90,
+    "w": 148,
+    "h": 109
+   },
+   "sourceSize": {
+    "w": 386,
+    "h": 224
+   },
+   "anchor": {
+    "x": 0.33938,
+    "y": 0.83482
+   }
+  },
+  "phalangite_spear_set_02": {
+   "frame": {
+    "x": 293,
+    "y": 2,
+    "w": 170,
+    "h": 108
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 100,
+    "y": 88,
+    "w": 170,
+    "h": 108
+   },
+   "sourceSize": {
+    "w": 386,
+    "h": 224
+   },
+   "anchor": {
+    "x": 0.33938,
+    "y": 0.83482
+   }
+  },
+  "phalangite_spear_set_02_team": {
+   "frame": {
+    "x": 462,
+    "y": 121,
+    "w": 135,
+    "h": 106
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 116,
+    "y": 84,
+    "w": 135,
+    "h": 106
+   },
+   "sourceSize": {
+    "w": 386,
+    "h": 224
+   },
+   "anchor": {
+    "x": 0.33938,
+    "y": 0.83482
+   }
+  },
+  "phalangite_spear_set_03": {
+   "frame": {
+    "x": 591,
+    "y": 2,
+    "w": 169,
+    "h": 107
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 101,
+    "y": 89,
+    "w": 169,
+    "h": 107
+   },
+   "sourceSize": {
+    "w": 386,
+    "h": 224
+   },
+   "anchor": {
+    "x": 0.33938,
+    "y": 0.83482
+   }
+  },
+  "phalangite_spear_set_03_team": {
+   "frame": {
+    "x": 318,
+    "y": 121,
+    "w": 140,
+    "h": 106
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 111,
+    "y": 85,
+    "w": 140,
+    "h": 106
+   },
+   "sourceSize": {
+    "w": 386,
+    "h": 224
+   },
+   "anchor": {
+    "x": 0.33938,
+    "y": 0.83482
+   }
+  },
+  "phalangite_spear_set_04": {
+   "frame": {
+    "x": 2,
+    "y": 121,
+    "w": 169,
+    "h": 107
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 101,
+    "y": 89,
+    "w": 169,
+    "h": 107
+   },
+   "sourceSize": {
+    "w": 386,
+    "h": 224
+   },
+   "anchor": {
+    "x": 0.33938,
+    "y": 0.83482
+   }
+  },
+  "phalangite_spear_set_04_team": {
+   "frame": {
+    "x": 175,
+    "y": 121,
+    "w": 139,
+    "h": 107
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 112,
+    "y": 85,
+    "w": 139,
+    "h": 107
+   },
+   "sourceSize": {
+    "w": 386,
+    "h": 224
+   },
+   "anchor": {
+    "x": 0.33938,
+    "y": 0.83482
+   }
+  }
+ },
+ "animations": {
+  "spear_set": [
+   "phalangite_spear_set_00",
+   "phalangite_spear_set_01",
+   "phalangite_spear_set_02",
+   "phalangite_spear_set_02",
+   "phalangite_spear_set_03",
+   "phalangite_spear_set_04",
+   "phalangite_spear_set_03"
+  ],
+  "spear_set_team": [
+   "phalangite_spear_set_00_team",
+   "phalangite_spear_set_01_team",
+   "phalangite_spear_set_02_team",
+   "phalangite_spear_set_02_team",
+   "phalangite_spear_set_03_team",
+   "phalangite_spear_set_04_team",
+   "phalangite_spear_set_03_team"
+  ]
+ },
+ "meta": {
+  "app": "ageborn art/blender pipeline",
+  "version": "2",
+  "image": "phalangite.sig1.x.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 896,
+   "h": 232
+  },
+  "scale": "1.5",
+  "ageborn": {
+   "visualId": "unit.phalangite",
+   "name": "Phalangite",
+   "heightLu": 72,
+   "widthLu": 131.3,
+   "pxPerLu": 1.23,
+   "feetPx": [
+    131.0,
+    187.0
+   ],
+   "anchorsLu": {
+    "head": [
+     2,
+     70
+    ],
+    "hitCenter": [
+     0,
+     33
+    ]
+   },
+   "facing": "right",
+   "note": "anchorsLu are screen-plane lu from the feet (x right, y up)",
+   "gait": "biped",
+   "extrasOf": "phalangite",
+   "clips": {
+    "spear_set": {
+     "frames": 5,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      2,
+      2,
+      3,
+      4,
+      3
+     ],
+     "durationsMs": [
+      80,
+      90,
+      90,
+      220,
+      180,
+      220,
+      180
+     ],
+     "durationMs": 1060,
+     "loopFrom": 3,
+     "anchorsLu": {
+      "sarissaTip": [
+       [
+        78.9,
+        76.2
+       ],
+       [
+        119.7,
+        -2.7
+       ],
+       [
+        108.6,
+        9.1
+       ],
+       [
+        108.9,
+        7.2
+       ],
+       [
+        109.2,
+        5.4
+       ]
+      ]
+     }
+    }
+   },
+   "team": {
+    "mode": "tint-underlay",
+    "frameSuffix": "_team",
+    "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
+   },
+   "poseSheet": "sig1",
+   "drop": 1
+  }
+ }
+}

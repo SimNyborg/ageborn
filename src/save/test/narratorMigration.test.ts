@@ -40,9 +40,13 @@ describe('save v16: the narrator voice', () => {
     expect(r.ok ? 'ok' : r.issues).toBe('ok');
     const doc = m.doc as SaveDoc;
     expect(doc.settings.volume.voice).toBe(1);
-    // the frozen fixture: the player turned the narrator down to 80% and has heard the first-victory line
+    // the frozen fixture: the player turned the narrator down to 80% and has heard the first-victory line (the chain
+    // now runs on to v17, which only adds `stats.countingWins`, so that is set aside here)
+    const { countingWins: _c, ...stats16 } = doc.stats;
     expect({
       ...doc,
+      v: 16,
+      stats: stats16,
       settings: { ...doc.settings, volume: { ...doc.settings.volume, voice: 0.8 } },
       flags: { ...doc.flags, 'narrator.firstVictory': true },
     }).toEqual(SAVE_FIXTURES[16]);

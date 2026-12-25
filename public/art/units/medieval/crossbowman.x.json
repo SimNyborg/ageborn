@@ -1710,14 +1710,6 @@
    "crossbowman_attack_10_team",
    "crossbowman_attack_11_team"
   ],
-  "aim": [
-   "crossbowman_attack_03",
-   "crossbowman_attack_04"
-  ],
-  "aim_team": [
-   "crossbowman_attack_03_team",
-   "crossbowman_attack_04_team"
-  ],
   "attack_up45": [
    "crossbowman_attack_00",
    "crossbowman_attack_up45_01",
@@ -1972,31 +1964,6 @@
       "atLu": [
        35.6,
        13.0
-      ]
-     }
-    },
-    "aim": {
-     "frames": 2,
-     "loop": true,
-     "sequence": [
-      0,
-      1
-     ],
-     "durationsMs": [
-      160,
-      160
-     ],
-     "durationMs": 320,
-     "anchorsLu": {
-      "muzzle": [
-       [
-        39.7,
-        23.4
-       ],
-       [
-        40.3,
-        24.0
-       ]
       ]
      }
     },
@@ -2429,7 +2396,9 @@
     "mode": "tint-underlay",
     "frameSuffix": "_team",
     "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
-   }
+   },
+   "poseSheet": "",
+   "drop": null
   }
  }
 }

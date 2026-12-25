@@ -10,7 +10,9 @@
  * - train on release: a click trains within a second (the card is stable for Playwright), a press held
  *   past 450 ms never trains and opens the card's tip instead (U10);
  * - a denied press says why next to the card (MR-03, MR-67);
- * - the stance buttons: one tap chooses a stance.
+ * - the stance buttons: one tap chooses a stance;
+ * - the left cluster: the Council and Evolve labels show or hide as a pair, the gold counter starts clear of a
+ *   notched iPhone's housing, and the army counter sits on the stance (POLISH job 11).
  */
 import { expect as baseExpect, test, type Page } from '@playwright/test';
 import { fastForward, requireFlow, watchPage } from './helpers';
@@ -43,15 +45,68 @@ const TRAY_NAME_FLOOR = 39;
 
 /** Each tray card's name box, whether its name is hidden, and the troops that hid the names, if any (`data-name-misses`). */
 async function trayNames(page: Page): Promise<{ box: number; hidden: boolean; misses: string }[]> {
-  return page.evaluate(() =>
-    [...document.querySelectorAll<HTMLElement>('.hud-cards .hud-card')].map((el) => {
+  return page.evaluate(() => {
+    // When a name is hidden, also say which face this browser measures with (R2's CI runs hid the names that fit with
+    // the text face; only CI reproduced it, so the failure message carries the evidence).
+    const diag = (name: HTMLElement | null): string => {
+      if (!name) return '';
+      const cs = getComputedStyle(name);
+      const font = `${cs.fontWeight} 11px ${cs.fontFamily}`;
+      const ctx = document.createElement('canvas').getContext('2d');
+      let canvasW = -1;
+      if (ctx) {
+        ctx.font = font;
+        canvasW = Math.round(ctx.measureText('Wooden').width * 10) / 10;
+      }
+      const probe = document.createElement('span');
+      probe.textContent = 'Wooden';
+      probe.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;font:${font}`;
+      document.body.appendChild(probe);
+      const domW = Math.round(probe.getBoundingClientRect().width * 10) / 10;
+      probe.remove();
+      const faces: string[] = [];
+      document.fonts.forEach((f) => faces.push(`${f.family}/${f.weight}/${f.status}`));
+      let check: string;
+      try {
+        check = String(document.fonts.check(font));
+      } catch (e) {
+        check = `throws ${String(e)}`;
+      }
+      return ` | diag: font=${font} status=${document.fonts.status} check=${check} canvas(Wooden)=${canvasW} dom(Wooden)=${domW} faces=[${faces.join('; ')}]`;
+    };
+    return [...document.querySelectorAll<HTMLElement>('.hud-cards .hud-card')].map((el) => {
       const name = el.querySelector<HTMLElement>('.hud-card-name');
-      return { box: el.clientWidth - 4, hidden: name?.classList.contains('is-hidden') ?? true, misses: `misses: ${name?.dataset['nameMisses'] || 'none'}` };
-    }),
-  );
+      const hidden = name?.classList.contains('is-hidden') ?? true;
+      return { box: el.clientWidth - 4, hidden, misses: `misses: ${name?.dataset['nameMisses'] || 'none'}${hidden ? diag(name ?? null) : ''}` };
+    });
+  });
 }
 
-async function battle(page: Page, full = false): Promise<void> {
+/**
+ * The left cluster and the army counter (POLISH job 11): whether the Council and Evolve labels show (one rule for the
+ * pair), where the gold counter's coin starts, and whether the army counter sits on the stance, inside the tray.
+ */
+async function cluster(page: Page): Promise<{ council: boolean | null; evolve: boolean | null; coinLeft: number | null; armyOnStance: boolean | null }> {
+  return page.evaluate(() => {
+    const shown = (sel: string): boolean | null => {
+      const el = document.querySelector<HTMLElement>(sel);
+      return el ? getComputedStyle(el).visibility === 'visible' : null;
+    };
+    const box = (sel: string): DOMRect | null => document.querySelector(sel)?.getBoundingClientRect() ?? null;
+    const coin = box('[data-testid="hud-gold"] .hud-gold-main > svg');
+    const army = box('[data-testid="hud-army"]');
+    const stance = box('[data-testid="hud-stance"]');
+    const tray = box('[data-testid="hud-tray"]');
+    return {
+      council: shown('.hud-cbtn-label'),
+      evolve: shown('.hud-evolve-label'),
+      coinLeft: coin ? coin.left : null,
+      armyOnStance: army && stance && tray ? army.left >= stance.left - 0.5 && army.right <= stance.right + 0.5 && army.top >= tray.top - 0.5 && army.bottom <= stance.top + 4 : null,
+    };
+  });
+}
+
+async function battle(page: Page, full = false, beforeBattleLoad?: () => void): Promise<void> {
   await page.goto('./?dev=1&game=1');
   await page.waitForFunction(() => (window as unknown as { __agebornDev?: unknown }).__agebornDev !== undefined, null, { timeout: 30_000 });
   await page.evaluate((full) => {
@@ -82,6 +137,7 @@ async function battle(page: Page, full = false): Promise<void> {
     localStorage.setItem('ageborn.hud.powerDragHint', '1');
     if (full) localStorage.setItem('ageborn.hud.fortHint', '1');
   }, full);
+  beforeBattleLoad?.();
   await page.goto('./?dev=1&game=1&quick=short');
   await expect(page.getByTestId('hud-tray')).toBeVisible({ timeout: 30_000 });
   expect(await fastForward(page, 1)).toBeGreaterThanOrEqual(0);
@@ -222,7 +278,47 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
         expect(n.box, n.misses).toBeGreaterThanOrEqual(TRAY_NAME_FLOOR);
         expect(n.hidden, n.misses).toBe(false);
       }
+      // POLISH job 11: the Council and Evolve labels follow one rule (both show, or both give way to their icons; at
+      // every size here both show), and the army counter is a badge on the stance, inside the tray.
+      expect(await cluster(page)).toMatchObject({ council: true, evolve: true, armyOnStance: true });
       expect(problems.errors).toEqual([]);
+    });
+  }
+
+  // R2's CI run (Chromium): the tray measured its names before the text face was in, the face landed before the cards
+  // listened for it, and the names stayed off for good. Here the faces wait until the first measure, and no
+  // 'loadingdone' reaches the page: the tray asks for its face itself and fits again once it is in.
+  // And again with document.fonts.check() saying "in" before the face is: the fit keys on the widths it measures.
+  for (const lies of [false, true]) {
+    test(`the tightest tray shows its names when the text face lands after the first measure, unannounced${lies ? ', and check() says it is in' : ''}`, async ({ page }) => {
+      test.setTimeout(120_000);
+      let release: () => void = () => undefined;
+      const measured = new Promise<void>((r) => (release = r));
+      let hold = false;
+      await page.exposeBinding('__trayMeasured', () => release());
+      if (lies) await page.addInitScript(() => (document.fonts.check = () => true));
+      await page.addInitScript(() => {
+        document.fonts.addEventListener('loadingdone', (e) => e.stopImmediatePropagation());
+        let sent = false;
+        new MutationObserver(() => {
+          if (sent || !document.querySelector('.hud-card-name[data-name-misses]')) return;
+          sent = true;
+          (window as unknown as { __trayMeasured(): void }).__trayMeasured();
+        }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-name-misses'] });
+      });
+      await page.route('**/fonts/*.woff2', async (r) => {
+        if (hold) await measured;
+        await r.continue().catch(() => undefined);
+      });
+      await page.setViewportSize({ width: 844, height: 390 });
+      await battle(page, true, () => {
+        hold = true;
+      });
+      await fastForward(page, 400);
+      await page.waitForTimeout(600);
+      const names = await trayNames(page);
+      expect(names).toHaveLength(7);
+      for (const n of names) expect(n.hidden, n.misses).toBe(false);
     });
   }
 
@@ -260,6 +356,12 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
         expect(n.box, n.misses).toBeGreaterThanOrEqual(TRAY_NAME_FLOOR);
         expect(n.hidden, n.misses).toBe(false);
       }
+      // POLISH job 11: the iPhone X-to-12 housing (about `inset - 14` px deep) reaches down into the tray's top corners,
+      // so the gold counter's coin starts past it; the Dynamic Island (59) ends above the tray. Both round labels show.
+      const cl = await cluster(page);
+      const housing = inset < 56 ? inset - 14 : 0;
+      expect(cl.coinLeft).toBeGreaterThanOrEqual(Math.max(14, housing + 1));
+      expect(cl).toMatchObject({ council: true, evolve: true, armyOnStance: true });
       expect(problems.errors).toEqual([]);
     });
   }
@@ -315,6 +417,9 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
             expect(n.hidden).toBe(true);
           }
         }
+        // POLISH job 11: one rule for the cluster's two round labels, at every size: both or neither.
+        const cl = await cluster(page);
+        if (cl.council !== null && cl.evolve !== null) expect(cl.council).toBe(cl.evolve);
         expect(problems.errors).toEqual([]);
       });
     }

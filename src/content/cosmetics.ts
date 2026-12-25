@@ -31,6 +31,17 @@ export const cosmetics: Cosmetics = {
     { id: 'steel', codexLevel: 55, nameKey: 'frame.steel.name' },
     { id: 'chrome', codexLevel: 65, nameKey: 'frame.chrome.name' },
     { id: 'aeon', codexLevel: 75, nameKey: 'frame.aeon.name' },
+    // Queue item 9 (design item9-item1 6.3): the nine service frames, one per army and one for the top rank. Unreleased
+    // until their art ships (P3, branch ranks-art); the ranks switch goes on in the same release.
+    { id: 'tusk', rank: 2, nameKey: 'frame.tusk.name', released: false },
+    { id: 'crest', rank: 6, nameKey: 'frame.crest.name', released: false },
+    { id: 'helm', rank: 11, nameKey: 'frame.helm.name', released: false },
+    { id: 'gorget', rank: 16, nameKey: 'frame.gorget.name', released: false },
+    { id: 'red_tab', rank: 21, nameKey: 'frame.red_tab.name', released: false },
+    { id: 'wings', rank: 26, nameKey: 'frame.wings.name', released: false },
+    { id: 'pennant', rank: 31, nameKey: 'frame.pennant.name', released: false },
+    { id: 'planet', rank: 36, nameKey: 'frame.planet.name', released: false },
+    { id: 'admiralty', rank: 40, nameKey: 'frame.admiralty.name', released: false },
   ],
   // A5.8 title table, in order
   titles: [

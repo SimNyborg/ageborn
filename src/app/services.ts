@@ -67,6 +67,11 @@ export interface ArtOptions {
   search?: string;
   /** The app's renderer (G7, Safari memory): loaded unit sheets go to the GPU and their CPU copies are released. */
   gpu?: GpuHooks;
+  /**
+   * The signature drop the content carries (ART-2): the unit sheets' drop-only pose sheets of this drop and earlier
+   * ones load with the units, the rest never in a battle. `buildServices` sets it from the content it built.
+   */
+  signatureDrop?: number;
 }
 
 export interface SimService {
@@ -137,6 +142,8 @@ export const LOADERS: Loaders = {
           // G7 (Safari memory): unit sheets load per match, held by the battle, never all at boot
           unitSheets: 'match',
           ...(o.gpu ? { gpu: o.gpu } : {}),
+          // ART-2: a live battle loads no drop-only pose sheet
+          signatureDrop: o.signatureDrop ?? 0,
         });
     },
     fake: async () => {
@@ -250,12 +257,17 @@ export async function buildServices(o: BuildServicesOptions = {}): Promise<Servi
     load('meta', loaders.meta, want.meta, built, warn),
   ]);
   const clock = o.clock ?? systemClock;
+  // ART-2: the art learns the content's signature drop (the live game's, or a preview's), so its units' drop-only pose
+  // sheets load only on content that plays them; fake content carries none, and a preview of a drop this build lacks
+  // runs on the live content
+  const live = built.content === 'real' ? await import('@/content') : null;
+  const signatureDrop = live === null ? 0 : content === live.content ? live.LIVE_SIGNATURE_DROP : drop;
   return {
     choice: built,
     content,
     sim,
     createBot,
-    createArt,
+    createArt: (a?: ArtOptions) => createArt({ ...a, signatureDrop: a?.signatureDrop ?? signatureDrop }),
     audio,
     saveStore,
     meta,

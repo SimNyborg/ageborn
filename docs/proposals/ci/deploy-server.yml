@@ -1,0 +1,102 @@
+# PROPOSAL (inactive): .github/workflows/deploy-server.yml (item 41, L5). See README.md.
+# Deploys the leaderboard Worker "ageborn-board" to the owner's Cloudflare account (Workers Free) on a push to main
+# that touches server/ or src/. Does nothing until CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID exist.
+name: Deploy the leaderboard
+
+on:
+  push:
+    branches: [main]
+    paths: ['server/**', 'src/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-server
+  cancel-in-progress: false # never stop a deploy half way
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Gate (the leaderboard secrets exist)
+        id: gate
+        env:
+          HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+          HAS_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+        run: |
+          if [ "$HAS_TOKEN" != "true" ] || [ "$HAS_ACCOUNT" != "true" ]; then
+            echo "The leaderboard secrets are not set: nothing to deploy."; exit 0
+          fi
+          echo "run=true" >> "$GITHUB_OUTPUT"
+      - if: steps.gate.outputs.run == 'true'
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - if: steps.gate.outputs.run == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - if: steps.gate.outputs.run == 'true'
+        run: npm ci && npm ci --prefix server
+      - if: steps.gate.outputs.run == 'true'
+        working-directory: server
+        run: npm run typecheck && npm test && npm run check:free
+      # the previous release (the last commit this workflow deployed: the push's "before") stays checkable for runs
+      # started just before the update; when it names the same game as this one, the Worker keeps one version
+      - if: steps.gate.outputs.run == 'true'
+        name: The previous release's engine
+        id: prev
+        working-directory: server
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            node scripts/prev-engine.mjs --ref "$BEFORE"
+            echo "alias=--alias ageborn-prev-engine:./test/results/prev/engine.mjs" >> "$GITHUB_OUTPUT"
+          else
+            echo "No previous commit: one version only."
+          fi
+      - if: steps.gate.outputs.run == 'true'
+        name: Deploy
+        id: deploy
+        working-directory: server
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          npx wrangler deploy -c board.wrangler.toml ${{ steps.prev.outputs.alias }} | tee deploy.log
+          url=$(grep -oE 'https://ageborn-board\.[a-z0-9-]+\.workers\.dev' deploy.log | head -1)
+          if [ -z "$url" ]; then echo "No workers.dev address in the deploy output"; exit 1; fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+      # the token key, made once, never printed: wrangler reads it from the pipe
+      - if: steps.gate.outputs.run == 'true'
+        name: The run-token key (first deploy only)
+        working-directory: server
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          if npx wrangler secret list -c board.wrangler.toml | grep -q '"ATTEMPT_KEY"'; then
+            echo "ATTEMPT_KEY exists."
+          else
+            openssl rand -hex 32 | npx wrangler secret put ATTEMPT_KEY -c board.wrangler.toml > /dev/null
+            echo "ATTEMPT_KEY created."
+          fi
+      - if: steps.gate.outputs.run == 'true'
+        name: Smoke check
+        working-directory: server
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          want=$(npx esbuild shared/engine.ts --bundle --format=esm --platform=node --tsconfig=tsconfig.json --log-level=warning --outfile=test/results/engine.mjs \
+            && node -e "import('./test/results/engine.mjs').then(m => console.log(m.version.id))")
+          for i in 1 2 3 4 5 6; do
+            got=$(curl -fsS "$URL/v1/status" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s).versions.map(v=>v.id).join(',')))") && break
+            sleep 10
+          done
+          echo "live: $got, want: $want"
+          case ",$got," in *",$want,"*) echo "Smoke check ok." ;; *) echo "The live Worker does not run this version"; exit 1 ;; esac

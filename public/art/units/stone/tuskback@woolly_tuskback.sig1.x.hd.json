@@ -1,0 +1,521 @@
+{
+ "frames": {
+  "tuskback@woolly_tuskback_charge_00": {
+   "frame": {
+    "x": 1523,
+    "y": 2,
+    "w": 295,
+    "h": 306
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 248,
+    "y": 139,
+    "w": 295,
+    "h": 306
+   },
+   "sourceSize": {
+    "w": 656,
+    "h": 478
+   },
+   "anchor": {
+    "x": 0.54268,
+    "y": 0.89958
+   }
+  },
+  "tuskback@woolly_tuskback_charge_00_team": {
+   "frame": {
+    "x": 3813,
+    "y": 2,
+    "w": 205,
+    "h": 238
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 239,
+    "y": 152,
+    "w": 205,
+    "h": 238
+   },
+   "sourceSize": {
+    "w": 656,
+    "h": 478
+   },
+   "anchor": {
+    "x": 0.54268,
+    "y": 0.89958
+   }
+  },
+  "tuskback@woolly_tuskback_charge_01": {
+   "frame": {
+    "x": 1226,
+    "y": 2,
+    "w": 293,
+    "h": 309
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 249,
+    "y": 144,
+    "w": 293,
+    "h": 309
+   },
+   "sourceSize": {
+    "w": 656,
+    "h": 478
+   },
+   "anchor": {
+    "x": 0.54268,
+    "y": 0.89958
+   }
+  },
+  "tuskback@woolly_tuskback_charge_01_team": {
+   "frame": {
+    "x": 3398,
+    "y": 2,
+    "w": 205,
+    "h": 239
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 240,
+    "y": 156,
+    "w": 205,
+    "h": 239
+   },
+   "sourceSize": {
+    "w": 656,
+    "h": 478
+   },
+   "anchor": {
+    "x": 0.54268,
+    "y": 0.89958
+   }
+  },
+  "tuskback@woolly_tuskback_charge_02": {
+   "frame": {
+    "x": 1822,
+    "y": 2,
+    "w": 296,
+    "h": 304
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 245,
+    "y": 148,
+    "w": 296,
+    "h": 304
+   },
+   "sourceSize": {
+    "w": 656,
+    "h": 478
+   },
+   "anchor": {
+    "x": 0.54268,
+    "y": 0.89958
+   }
+  },
+  "tuskback@woolly_tuskback_charge_02_team": {
+   "frame": {
+    "x": 3196,
+    "y": 2,
+    "w": 198,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 250,
+    "y": 160,
+    "w": 198,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 656,
+    "h": 478
+   },
+   "anchor": {
+    "x": 0.54268,
+    "y": 0.89958
+   }
+  },
+  "tuskback@woolly_tuskback_charge_03": {
+   "frame": {
+    "x": 2122,
+    "y": 2,
+    "w": 304,
+    "h": 299
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 235,
+    "y": 150,
+    "w": 304,
+    "h": 299
+   },
+   "sourceSize": {
+    "w": 656,
+    "h": 478
+   },
+   "anchor": {
+    "x": 0.54268,
+    "y": 0.89958
+   }
+  },
+  "tuskback@woolly_tuskback_charge_03_team": {
+   "frame": {
+    "x": 3002,
+    "y": 2,
+    "w": 190,
+    "h": 243
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 264,
+    "y": 163,
+    "w": 190,
+    "h": 243
+   },
+   "sourceSize": {
+    "w": 656,
+    "h": 478
+   },
+   "anchor": {
+    "x": 0.54268,
+    "y": 0.89958
+   }
+  },
+  "tuskback@woolly_tuskback_charge_04": {
+   "frame": {
+    "x": 914,
+    "y": 2,
+    "w": 308,
+    "h": 310
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 230,
+    "y": 148,
+    "w": 308,
+    "h": 310
+   },
+   "sourceSize": {
+    "w": 656,
+    "h": 478
+   },
+   "anchor": {
+    "x": 0.54268,
+    "y": 0.89958
+   }
+  },
+  "tuskback@woolly_tuskback_charge_04_team": {
+   "frame": {
+    "x": 2619,
+    "y": 2,
+    "w": 183,
+    "h": 246
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 273,
+    "y": 160,
+    "w": 183,
+    "h": 246
+   },
+   "sourceSize": {
+    "w": 656,
+    "h": 478
+   },
+   "anchor": {
+    "x": 0.54268,
+    "y": 0.89958
+   }
+  },
+  "tuskback@woolly_tuskback_charge_05": {
+   "frame": {
+    "x": 307,
+    "y": 2,
+    "w": 307,
+    "h": 318
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 231,
+    "y": 142,
+    "w": 307,
+    "h": 318
+   },
+   "sourceSize": {
+    "w": 656,
+    "h": 478
+   },
+   "anchor": {
+    "x": 0.54268,
+    "y": 0.89958
+   }
+  },
+  "tuskback@woolly_tuskback_charge_05_team": {
+   "frame": {
+    "x": 2430,
+    "y": 2,
+    "w": 185,
+    "h": 246
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 271,
+    "y": 154,
+    "w": 185,
+    "h": 246
+   },
+   "sourceSize": {
+    "w": 656,
+    "h": 478
+   },
+   "anchor": {
+    "x": 0.54268,
+    "y": 0.89958
+   }
+  },
+  "tuskback@woolly_tuskback_charge_06": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 301,
+    "h": 323
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 238,
+    "y": 136,
+    "w": 301,
+    "h": 323
+   },
+   "sourceSize": {
+    "w": 656,
+    "h": 478
+   },
+   "anchor": {
+    "x": 0.54268,
+    "y": 0.89958
+   }
+  },
+  "tuskback@woolly_tuskback_charge_06_team": {
+   "frame": {
+    "x": 2806,
+    "y": 2,
+    "w": 192,
+    "h": 245
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 260,
+    "y": 147,
+    "w": 192,
+    "h": 245
+   },
+   "sourceSize": {
+    "w": 656,
+    "h": 478
+   },
+   "anchor": {
+    "x": 0.54268,
+    "y": 0.89958
+   }
+  },
+  "tuskback@woolly_tuskback_charge_07": {
+   "frame": {
+    "x": 618,
+    "y": 2,
+    "w": 292,
+    "h": 313
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 250,
+    "y": 135,
+    "w": 292,
+    "h": 313
+   },
+   "sourceSize": {
+    "w": 656,
+    "h": 478
+   },
+   "anchor": {
+    "x": 0.54268,
+    "y": 0.89958
+   }
+  },
+  "tuskback@woolly_tuskback_charge_07_team": {
+   "frame": {
+    "x": 3607,
+    "y": 2,
+    "w": 202,
+    "h": 239
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 246,
+    "y": 146,
+    "w": 202,
+    "h": 239
+   },
+   "sourceSize": {
+    "w": 656,
+    "h": 478
+   },
+   "anchor": {
+    "x": 0.54268,
+    "y": 0.89958
+   }
+  }
+ },
+ "animations": {
+  "charge": [
+   "tuskback@woolly_tuskback_charge_00",
+   "tuskback@woolly_tuskback_charge_01",
+   "tuskback@woolly_tuskback_charge_02",
+   "tuskback@woolly_tuskback_charge_03",
+   "tuskback@woolly_tuskback_charge_04",
+   "tuskback@woolly_tuskback_charge_05",
+   "tuskback@woolly_tuskback_charge_06",
+   "tuskback@woolly_tuskback_charge_07"
+  ],
+  "charge_team": [
+   "tuskback@woolly_tuskback_charge_00_team",
+   "tuskback@woolly_tuskback_charge_01_team",
+   "tuskback@woolly_tuskback_charge_02_team",
+   "tuskback@woolly_tuskback_charge_03_team",
+   "tuskback@woolly_tuskback_charge_04_team",
+   "tuskback@woolly_tuskback_charge_05_team",
+   "tuskback@woolly_tuskback_charge_06_team",
+   "tuskback@woolly_tuskback_charge_07_team"
+  ]
+ },
+ "meta": {
+  "app": "ageborn art/blender pipeline",
+  "version": "2",
+  "image": "tuskback@woolly_tuskback.sig1.x.hd.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 4096,
+   "h": 328
+  },
+  "scale": "3",
+  "ageborn": {
+   "visualId": "unit.tuskback@woolly_tuskback",
+   "name": "Tuskback",
+   "heightLu": 104,
+   "widthLu": 119.1,
+   "pxPerLu": 2.46,
+   "feetPx": [
+    356,
+    430
+   ],
+   "anchorsLu": {
+    "head": [
+     0,
+     100
+    ],
+    "hitCenter": [
+     0,
+     42
+    ]
+   },
+   "facing": "right",
+   "note": "anchorsLu are screen-plane lu from the feet (x right, y up)",
+   "gait": "quad",
+   "skinOf": "unit.tuskback",
+   "skin": "woolly_tuskback",
+   "extrasOf": "tuskback@woolly_tuskback",
+   "clips": {
+    "charge": {
+     "frames": 8,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "durationsMs": [
+      65,
+      65,
+      65,
+      65,
+      65,
+      65,
+      65,
+      65
+     ],
+     "durationMs": 520,
+     "gait": "quad",
+     "gaitSpeedLuPerS": 103.0,
+     "cycleMs": 520,
+     "anchorsLu": {
+      "tuskTip": [
+       [
+        66.8,
+        43.2
+       ],
+       [
+        66.9,
+        40.4
+       ],
+       [
+        67.1,
+        33.2
+       ],
+       [
+        66.9,
+        25.7
+       ],
+       [
+        66.5,
+        22.4
+       ],
+       [
+        66.6,
+        25.1
+       ],
+       [
+        67.0,
+        32.3
+       ],
+       [
+        67.1,
+        39.8
+       ]
+      ]
+     }
+    }
+   },
+   "team": {
+    "mode": "tint-underlay",
+    "frameSuffix": "_team",
+    "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
+   },
+   "poseSheet": "sig1",
+   "drop": 1
+  }
+ }
+}

@@ -290,15 +290,30 @@ def truck(body="#7E8064", cab="#6E7258", tank="#8A8C74", size=1.0):
     return build
 
 
-def flying_car(body="#E2E4EA", trim="#3A3E48", light="#9CF0D4", size=1.0, tilt=0.0):
-    """A hover car facing right (Future): a teardrop body with a dark canopy band and a mint underglow."""
+def flying_car(body="#E2E4EA", trim="#3A3E48", light="#9CF0D4", size=1.0, tilt=0.0, glass="#5E6E80"):
+    """A flying car facing right (Future). (job 6, the review: a saucer with a mint underglow; its second look: still a
+    white disc with a dark dome) a car's side view: a long low wedge body (a sloping nose at the front, a squared tail with
+    a small fin), a glazed canopy set forward over the cabin in a blue-grey tint, a dark sill line, a ducted lift fan
+    under each end seen edge-on, a warm headlight at the nose and a red tail light; no glow under it. (`light` is kept for
+    the callers; unused.)"""
+    del light
+
     def build(rig):
         s = size
-        rig.part("all", Geo().blob((0, 0, 5 * s), (11 * s, 4.4 * s, 3.4 * s), p=2.4, taper=(1.0, 0.8), rot=(0, tilt, 0)), body, finish="gloss",
-                 outline=0.5)
-        rig.part("all", Geo().blob((2 * s, -0.6 * s, 7.6 * s), (5.6 * s, 3.6 * s, 1.8 * s), p=2.4), trim, finish="gloss", outline=0.3)
-        rig.part("all", Geo().blob((0, 0, 1.6 * s), (8 * s, 3.2 * s, 0.7 * s), p=2.0), glow=light, outline=0)
-        rig.part("all", Geo().sphere((10.6 * s, -1.6 * s, 4.6 * s), 0.9 * s), glow="#F6F2E2", outline=0)
+        side = [(-14.0, 2.6), (9.0, 2.6), (14.5, 3.8), (13.6, 5.2), (6.0, 6.6), (-9.0, 6.8), (-13.6, 6.4), (-14.4, 4.4)]
+        rig.part("all", Geo().slab([(px * s, pz * s) for px, pz in side], 0.0, 8.2 * s, rot=(0, tilt, 0)), body, finish="gloss", outline=0.5)
+        cab = [(-3.0, 6.4), (6.6, 6.4), (3.4, 9.0), (-2.0, 9.2)]          # the canopy, set forward
+        rig.part("all", Geo().slab([(px * s, pz * s) for px, pz in cab], -0.2 * s, 6.4 * s), glass, finish="gloss", outline=0.35)
+        rig.part("all", Geo().slab([(-12.6 * s, 6.6 * s), (-10.4 * s, 6.6 * s), (-11.6 * s, 9.2 * s), (-13.2 * s, 9.2 * s)], 0.0, 1.2 * s), body,
+                 outline=0.35)                                              # the tail fin
+        rig.part("all", Geo().slab([(-13.0 * s, 3.4 * s), (12.0 * s, 3.4 * s), (12.0 * s, 4.0 * s), (-13.0 * s, 4.0 * s)], -4.2 * s, 0.4 * s), trim,
+                 outline=0.0)                                               # the sill line
+        fans = Geo()
+        for fx in (-9.0, 8.4):
+            fans.blob((fx * s, 0.0, 1.9 * s), (3.4 * s, 3.4 * s, 0.8 * s), p=3.0)
+        rig.part("all", fans, "#2E3038", outline=0.3)
+        rig.part("all", Geo().blob((14.0 * s, -2.6 * s, 4.4 * s), (0.7 * s, 1.0 * s, 0.6 * s), p=2.2), glow="#FFF0D0", outline=0)
+        rig.part("all", Geo().blob((-14.2 * s, -2.6 * s, 5.0 * s), (0.5 * s, 0.9 * s, 0.6 * s), p=2.2), glow="#E8624A", outline=0)
     return build
 
 
@@ -532,10 +547,14 @@ def box_geo(c, r):
 
 
 # -- round 3: the Gunpowder classic -----------------------------------------------------------------
-def frigate(hull="#4A3B2E", hull_lt="#6A5642", band="#D8CCAE", port="#2E2A28", sail="#E6DCC4", sail_dk="#CFC4AA", flag="#2E5E4E", size=1.0):
+def frigate(hull="#4A3B2E", hull_lt="#6A5642", band="#D8CCAE", port="#2E2A28", sail="#E6DCC4", sail_dk="#CFC4AA", flag="#2E5E4E", size=1.0,
+            furled=False):
     """A three-masted ship under sail facing right (Gunpowder): a dark hull with a pale gun-deck band and its
     row of ports, a raised stern castle and a bowsprit, square sails billowing on the fore and main masts,
-    a lateen-rigged mizzen, a jib, and a long pennant at the main truck."""
+    a lateen-rigged mizzen, a jib, and a long pennant at the main truck.
+    (job 6, owner item 56: a ship under full sail that never moves, or rides at anchor, makes no sense) `furled`: the
+    ship at anchor, its sails furled on their yards (a pale bundle along each yard, the mizzen's along its slanted
+    yard, the jib stowed along the bowsprit), the pennant still flying."""
     def build(rig):
         s = size
         rig.part("all", Geo().blob((0, 0, 6 * s), (34 * s, 6.4 * s, 5.6 * s), p=3.0, taper=(0.72, 1.0)), hull, outline=0.6)
@@ -551,6 +570,20 @@ def frigate(hull="#4A3B2E", hull_lt="#6A5642", band="#D8CCAE", port="#2E2A28", s
         for x, h in ((16, 50), (-2, 60), (-21, 44)):
             mast.capsule((x * s, 0, 9 * s), (x * s, 0, (9 + h) * s), 0.9 * s, 0.6 * s)
         rig.part("all", mast, "#3A3028", outline=0.3)
+        if furled:
+            yards, bundles = Geo(), Geo()
+            for x, h, w in ((16, 50, 11), (-2, 60, 13)):
+                for (z0, ww) in ((0.56, 1.0), (0.84, 0.84), (0.98, 0.6)):
+                    zy, wx = (9 + h * z0) * s, w * ww * s
+                    yards.capsule((x * s - wx, -0.6 * s, zy), (x * s + wx, -0.6 * s, zy), 0.45 * s, 0.35 * s)
+                    bundles.capsule((x * s - wx * 0.86, -1.1 * s, zy - 1.0 * s), (x * s + wx * 0.86, -1.1 * s, zy - 1.0 * s), 1.15 * s, 0.7 * s)
+            yards.capsule((-28 * s, -0.6 * s, 17 * s), (-12 * s, -0.6 * s, 47 * s), 0.4 * s, 0.3 * s)          # the mizzen's slanted yard
+            bundles.capsule((-26.4 * s, -1.1 * s, 19 * s), (-13.6 * s, -1.1 * s, 43 * s), 1.0 * s, 0.6 * s)
+            bundles.capsule((34 * s, -1.0 * s, 11.6 * s), (45 * s, -1.0 * s, 15.4 * s), 0.9 * s, 0.6 * s)      # the jib, stowed
+            rig.part("all", yards, "#3A3028", outline=0.3)
+            rig.part("all", bundles, sail_dk, outline=0.4)
+            rig.part("all", Geo().slab([(-2 * s, 69 * s), (14 * s, 67.6 * s), (-2 * s, 66.4 * s)], 0, 0.6 * s), flag, outline=0.2)
+            return
         sails = Geo()
         shade = Geo()
         for x, h, w in ((16, 50, 11), (-2, 60, 13)):

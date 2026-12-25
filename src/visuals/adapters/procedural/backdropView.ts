@@ -47,9 +47,9 @@ import type { PartBaker } from '../../bake';
 import { arenaId, GROUND_FRAME, groundAmbient, MID_FRAME, paintGround, paintMid, type ArenaId } from '../../backdrops/ground';
 import { FAR_FRAME, paintFar, type AmbientSpec } from '../../backdrops/silhouettes';
 import { extraAmbient, finishLayer } from '../../backdrops/lighting';
-import { BACK_FRAME, drawnScene, parseScene, propStands, SCENE_ART, sceneDir, sceneIdOf, type SceneData, type SceneFrame, type SceneLight } from '../../backdrops/scenes';
+import { BACK_FRAME, drawnScene, parseScene, propStands, SCENE_ART, sceneDir, sceneIdOf, type SceneData, type SceneFrame, type SceneLayer, type SceneLight } from '../../backdrops/scenes';
 import { forgetSceneImages, inSceneDir, sceneImage, sceneJson } from '../../backdrops/sceneFiles';
-import { lightAlpha, limitSprites, spriteInstances, spritePeriodMs, spritePhaseMs, type SceneSprite } from '../../backdrops/sceneSprites';
+import { holdsStill, lightAlpha, limitSprites, spriteInstances, spritePeriodMs, spritePhaseMs, type SceneSprite } from '../../backdrops/sceneSprites';
 import { CLOUD_TINT, paintSceneSky, paintSky, SKY_FRAME, type LayerFrame } from '../../backdrops/sky';
 import { backdropId, BACKDROP_THEMES, isNightSky, moteGradeTint, mulTint, propGradeTint, sceneGradeKey, spaceWeather, themeForScene, themeGround, themeLayer, themeProps, themeSky, type BackdropTheme, type PropGradeRect } from '../../backdrops/themes';
 import { BACKDROP_PALETTES, desaturate, mix } from '../../palette';
@@ -77,6 +77,26 @@ export const ARRIVAL_FADE_MS = 300;
 export const LAYER_CONTENT_LU: Record<LayerKind, number> = { sky: 0, back: 400, far: 330, mid: 250 };
 
 /**
+ * The far and mid strips fit the band between the HUD's top band and the lane (owner item 56: a landmark can be big
+ * on a desktop and still stand clear of the HUD on a phone). A strip whose skyline (its scene file's `top`, else
+ * `LAYER_CONTENT_LU`) would reach under the HUD shrinks, and it shrinks toward the lane's back edge
+ * (`LANE_EDGE_LU` above the ground line), not toward the ground line: the near bank, its willows and walls stay where
+ * the lane meets them instead of sliding under the lane, and only the heights above them come down.
+ */
+export const LANE_EDGE_LU = 40;
+/** Clearance (lu) kept between the HUD band's bottom edge and the tallest point of a far or mid strip. */
+export const HUD_CLEAR_LU = 6;
+
+/**
+ * The scale (`fit`, before `placeLayer`'s clamp) that brings a strip whose skyline stands `top` lu above the ground
+ * line down to `band` lu above it, scaled toward the lane's back edge (1 or more: it already fits).
+ */
+export function bandFit(top: number, band: number): number {
+  if (top <= LANE_EDGE_LU) return 1;
+  return (band - LANE_EDGE_LU) / (top - LANE_EDGE_LU);
+}
+
+/**
  * The sky's drifters (the code flocks of `extraAmbient`, 312-418 lu up, and the classic skies' birds, sky cars and
  * asteroid) fly in a band that follows the view's top (world wave A part 2's flocks nit): a view that shows less sky
  * than the band needs (a phone ends about 317 lu up) brings the band down toward the ground line, as the layers
@@ -89,23 +109,26 @@ export function skyBandScale(viewAbove: number): number {
   return Math.max(0.3, Math.min(1, (viewAbove - SKY_BAND_MARGIN_LU) / SKY_BAND_TOP_LU));
 }
 
-/** Where a parallax layer sits for a view: world x = `offset` + local x × `stretch`, world y = local y × `scaleY`. */
+/** Where a parallax layer sits for a view: world x = `offset` + local x × `stretch`, world y = `oy` + local y × `scaleY`. */
 export interface LayerPlacement {
   offset: number;
   stretch: number;
   scaleY: number;
+  /** World y of the layer's local y = 0 (non-zero when it shrinks toward a line other than the ground line). */
+  oy: number;
   /** The factor actually used (lower than the layer's when its art is too narrow). */
   factor: number;
 }
 
-export const IDENTITY_PLACEMENT: LayerPlacement = { offset: 0, stretch: 1, scaleY: 1, factor: 1 };
+export const IDENTITY_PLACEMENT: LayerPlacement = { offset: 0, stretch: 1, scaleY: 1, oy: 0, factor: 1 };
 
 /**
  * Places a layer whose art spans [x0, x0 + width] (local lu) so that, for a camera showing
  * [left, left + view] of the world, it moves at `factor` of the camera movement and always covers the
- * view (A17.7). A layer narrower than the view is stretched.
+ * view (A17.7). A layer narrower than the view is stretched. `fit` below 1 shrinks it toward the world line
+ * `anchor` (lu, y down: 0 is the ground line, `-LANE_EDGE_LU` the lane's back edge).
  */
-export function placeLayer(frame: { x0: number; width: number }, factor: number, left: number, view: number, fit = 1): LayerPlacement {
+export function placeLayer(frame: { x0: number; width: number }, factor: number, left: number, view: number, fit = 1, anchor = 0): LayerPlacement {
   const worldW = WORLD.worldWidthLu;
   const k = Math.max(0.3, Math.min(1, fit));
   const stretch = k * Math.max(1, (view + 24) / (frame.width * k));
@@ -115,7 +138,7 @@ export function placeLayer(frame: { x0: number; width: number }, factor: number,
   const slack = w - view - f * travel;
   const camLeft = Math.max(WORLD.worldLeftLu, Math.min(WORLD.worldRightLu - view, left));
   const offset = WORLD.worldLeftLu - slack / 2 - frame.x0 * stretch + (1 - f) * (camLeft - WORLD.worldLeftLu);
-  return { offset, stretch, scaleY: k, factor: f };
+  return { offset, stretch, scaleY: k, oy: anchor * (1 - k), factor: f };
 }
 const STRIP_LU = 6;
 const WIPE_EDGE_LU = 70;
@@ -860,6 +883,7 @@ class StripLayer {
   layout(pieces: readonly Piece[], at: LayerPlacement = IDENTITY_PLACEMENT, skinLift = 0, now = 0): boolean {
     const f = FRAMES[this.kind];
     this.container.x = at.offset;
+    this.container.y = at.oy;
     this.container.scale.set(at.stretch, at.scaleY);
     let used = 0;
     this.fades.begin();
@@ -1138,6 +1162,8 @@ export class ProceduralBackdropView implements BackdropView {
   private viewWidth: number = WORLD.worldWidthLu;
   /** World height (lu) the camera shows above the ground line. */
   private viewAbove = 1000;
+  /** World height (lu) the HUD's top band covers, from the view's top edge down (0: no HUD). */
+  private viewHud = 0;
   /** The sky drifters' band for the view (`skyBandScale`). */
   private skyBand = 1;
   private placements: Partial<Record<LayerKind, LayerPlacement>> = {};
@@ -1280,21 +1306,44 @@ export class ProceduralBackdropView implements BackdropView {
    * The battle camera's visible world range (A17.7). The layers scroll at their parallax factors; the
    * view calls this every frame (cheap when nothing moved).
    */
-  setView(left: number, width: number, above = 1000): void {
-    if (this.viewLeft !== null && Math.abs(left - this.viewLeft) < 0.05 && Math.abs(width - this.viewWidth) < 0.05 && Math.abs(above - this.viewAbove) < 0.5) return;
+  setView(left: number, width: number, above = 1000, hud = 0): void {
+    if (this.viewLeft !== null && Math.abs(left - this.viewLeft) < 0.05 && Math.abs(width - this.viewWidth) < 0.05 && Math.abs(above - this.viewAbove) < 0.5
+      && Math.abs(hud - this.viewHud) < 0.5) return;
     this.viewLeft = left;
     this.viewWidth = Math.max(1, width);
     this.viewAbove = Math.max(1, above);
+    this.viewHud = Math.max(0, Math.min(this.viewAbove - 1, hud));
     this.skyBand = skyBandScale(this.viewAbove);
     this.dirty = true;
   }
 
   /** Where each layer sits for the current view (identity until the camera reports one). */
-  private placement(kind: LayerKind): LayerPlacement {
+  private placement(kind: LayerKind, pieces: readonly Piece[]): LayerPlacement {
     if (this.viewLeft === null) return IDENTITY_PLACEMENT;
+    const band = this.viewAbove - this.viewHud - HUD_CLEAR_LU;
+    if (kind === 'far' || kind === 'mid') {
+      // fitted to the band under the HUD, toward the lane's back edge (`bandFit`)
+      return placeLayer(FRAMES[kind], FACTOR[kind], this.viewLeft, this.viewWidth, bandFit(this.skylineTop(kind, pieces), band), -LANE_EDGE_LU);
+    }
     const content = LAYER_CONTENT_LU[kind];
     const fit = content > 0 ? (this.viewAbove * 0.92) / content : 1;
+    if (kind === 'back') {
+      // the distance behind the far strip never stands larger than it: when the far strip shrinks under the HUD, the
+      // back strip shrinks with it, toward the same line (its mountains stay behind the far hills)
+      const far = Math.min(1, bandFit(this.skylineTop('far', pieces), band));
+      if (far < Math.min(1, fit)) return placeLayer(FRAMES[kind], FACTOR[kind], this.viewLeft, this.viewWidth, far, -LANE_EDGE_LU);
+    }
     return placeLayer(FRAMES[kind], FACTOR[kind], this.viewLeft, this.viewWidth, fit);
+  }
+
+  /** The tallest skyline (lu above the ground) of a layer's pieces in view: each scene file's `top`, else the layer's default. */
+  private skylineTop(kind: LayerKind, pieces: readonly Piece[]): number {
+    let top = 0;
+    for (const p of pieces) {
+      const own = p.skin ? undefined : this.sceneData(p.age, p.scene ?? 'classic')?.layers[kind as SceneLayer]?.top;
+      top = Math.max(top, own ?? LAYER_CONTENT_LU[kind]);
+    }
+    return top > 0 ? top : LAYER_CONTENT_LU[kind];
   }
 
   /** Current seam position (lu) and ages, for tests and the gallery. */
@@ -1395,7 +1444,7 @@ export class ProceduralBackdropView implements BackdropView {
     const regions = ageRegions({ left: this.left, right: this.right, seam: this.seam, wipe: w ? { side: w.side, age: w.age, front: half * eased } : null, skins: this.skins, scenes: this.scenes });
     this.regions = regions;
     const pieces = composePieces(regions, this.seam);
-    for (const kind of LAYERS) this.placements[kind] = this.placement(kind);
+    for (const kind of LAYERS) this.placements[kind] = this.placement(kind, pieces);
     const lift = this.viewLeft === null ? 0 : themedSkyLift(this.viewAbove);
     let fading = false;
     for (const l of this.layers) fading = l.layout(pieces, this.placements[l.kind], l.kind === 'sky' ? lift : 0, this.clock) || fading;
@@ -1404,6 +1453,7 @@ export class ProceduralBackdropView implements BackdropView {
       const at = this.placements[kind] ?? IDENTITY_PLACEMENT;
       const c = this.ambientLayers[kind];
       c.x = at.offset;
+      c.y = at.oy;
       c.scale.set(at.stretch, at.scaleY);
       if (kind === 'sky') {
         this.clouds.x = at.offset;
@@ -1411,6 +1461,7 @@ export class ProceduralBackdropView implements BackdropView {
       } else {
         const lc = this.lightLayers[kind];
         lc.x = at.offset;
+        lc.y = at.oy;
         lc.scale.set(at.stretch, at.scaleY);
       }
     }
@@ -1730,7 +1781,7 @@ export class ProceduralBackdropView implements BackdropView {
     const regions = this.regions;
     for (const p of this.propNodes) {
       const at = this.placements[p.sprite.layer];
-      const inst = spriteInstances(p.sprite, this.clock, p.phase, this.reduceMotion);
+      const inst = spriteInstances(p.sprite, this.clock, p.phase, holdsStill(p.sprite, this.reduceMotion, lite));
       const moving = p.sprite.kind === 'path';
       p.nodes.forEach((n, k) => {
         const it = inst[k];

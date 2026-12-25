@@ -1,0 +1,61 @@
+# PROPOSAL (inactive): add under `jobs:` in .github/workflows/ci.yml (item 41, L5). See README.md.
+  server:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the previous release's engine is built from origin/main
+      - name: Gate (the leaderboard secrets exist and server/ or src/ changed)
+        id: gate
+        env:
+          HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+          HAS_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+          BEFORE: ${{ github.event.before || github.event.pull_request.base.sha }}
+        run: |
+          if [ "$HAS_TOKEN" != "true" ] || [ "$HAS_ACCOUNT" != "true" ]; then
+            echo "The leaderboard secrets are not set: nothing to do."; exit 0
+          fi
+          if [ -n "$BEFORE" ] && git cat-file -e "$BEFORE" 2>/dev/null && git diff --quiet "$BEFORE" HEAD -- server src; then
+            echo "Neither server/ nor src/ changed: nothing to do."; exit 0
+          fi
+          echo "run=true" >> "$GITHUB_OUTPUT"
+      - if: steps.gate.outputs.run == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # the server imports the game's src/ through @/, so the root packages are installed too
+      - if: steps.gate.outputs.run == 'true'
+        run: npm ci && npm ci --prefix server
+      - if: steps.gate.outputs.run == 'true'
+        working-directory: server
+        run: npm run typecheck
+      - if: steps.gate.outputs.run == 'true'
+        working-directory: server
+        run: npm test
+      - if: steps.gate.outputs.run == 'true'
+        working-directory: server
+        run: npm run check:free
+      - if: steps.gate.outputs.run == 'true'
+        working-directory: server
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: npm run e2e:board
+      # L0 criterion 1: the verifier reproduces 100% of recorded runs in Chromium, WebKit and Firefox
+      - if: steps.gate.outputs.run == 'true'
+        working-directory: server
+        run: npx playwright-core install --with-deps chromium webkit firefox
+      - if: steps.gate.outputs.run == 'true'
+        working-directory: server
+        run: npm run l0 -- parity --runs 50 --engines chromium,webkit,firefox
+      # L0 criterion 3: two bundled versions, at most 1 MB gzipped, start-up well inside the limit
+      - if: steps.gate.outputs.run == 'true'
+        working-directory: server
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: npm run l0:bundle
+      - if: always() && steps.gate.outputs.run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-results
+          path: server/test/results/*.json
+          retention-days: 14

@@ -104,7 +104,7 @@ batches() {
   done
   for p in $(pick probes | tr ',' ' '); do echo "g1p.${p%%:*}"; done
   if [ -n "$(pick g5)" ]; then for f in $FORMATS $G5_FORMATS; do echo "g5.$f"; done; fi
-  if [ -n "$(pick liveread liveRules)" ]; then for f in $FORMATS; do echo "g5.liverules.$f"; done; fi
+  if [ -n "$(pick liveread liveRules)" ]; then for f in $FORMATS $G5_FORMATS; do echo "g5.liverules.$f"; done; fi
   if [ -n "$(pick liveread live)" ]; then for f in $FORMATS; do echo "live.g5.$f"; done; fi
   for age in $(lists ages | tr ',' ' '); do
     if [ "$SIZE" = release ]; then

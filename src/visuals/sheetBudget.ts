@@ -48,7 +48,7 @@
  *
  * Pure and deterministic; presentation only: the sim never sees any of this.
  */
-import { UNIT_SHEET_PIXELS } from './unitSheetPixels.gen';
+import { SIG_SHEET_PIXELS, UNIT_SHEET_PIXELS } from './unitSheetPixels.gen';
 
 /** A held sheet's copy: HD, 1x, or none yet (an optional sheet that does not fit in HD). */
 export type SheetDensity = 'hd' | 'sd' | 'none';
@@ -189,12 +189,32 @@ export interface SheetWant {
  * Decoded bytes of a unit sheet's HD and 1x copies (core and extras), or null for an unknown source. A troop skin's
  * sheet (`<slug>@<skinId>.json`, queue item 46) counts its own images; one the table does not list yet (installed
  * before the table was regenerated) counts as its unit's sheet, which it matches frame for frame (contract C3).
+ * `drop` (ART-2): the content's signature drop; the sheet's drop-only pose sheets that drop or an earlier one owns
+ * load with it and count too (`SIG_SHEET_PIXELS`). A live battle (drop 0) counts none. `tables`: the pixel tables
+ * (tests).
  */
-export function unitSheetBytes(source: string): { hd: number; sd: number } | null {
+export function unitSheetBytes(
+  source: string,
+  drop = 0,
+  tables: { units: typeof UNIT_SHEET_PIXELS; poses: typeof SIG_SHEET_PIXELS } = { units: UNIT_SHEET_PIXELS, poses: SIG_SHEET_PIXELS },
+): { hd: number; sd: number } | null {
   const m = /art\/units\/([a-z]+)\/([a-z0-9_]+)(@[a-z0-9_]+)?\.json$/.exec(source);
-  const px = m ? (UNIT_SHEET_PIXELS[`${m[1]}/${m[2]}${m[3] ?? ''}`] ?? (m[3] ? UNIT_SHEET_PIXELS[`${m[1]}/${m[2]}`] : undefined)) : undefined;
+  const own = m ? `${m[1]}/${m[2]}${m[3] ?? ''}` : '';
+  const unit = m ? `${m[1]}/${m[2]}` : '';
+  const px = m ? (tables.units[own] ?? (m[3] ? tables.units[unit] : undefined)) : undefined;
   if (!px) return null;
-  return { hd: (px[0] + px[1]) * 4, sd: (px[2] + px[3]) * 4 };
+  let hd = px[0] + px[1];
+  let sd = px[2] + px[3];
+  if (drop > 0) {
+    const poses = tables.poses[own] ?? (m?.[3] ? tables.poses[unit] : undefined) ?? {};
+    for (const [sheet, [h, s]] of Object.entries(poses)) {
+      const d = /^sig(\d+)$/.exec(sheet);
+      if (!d || Number(d[1]) > drop) continue;
+      hd += h;
+      sd += s;
+    }
+  }
+  return { hd: hd * 4, sd: sd * 4 };
 }
 
 /** What an unknown sheet is planned at (a new unit before the table is regenerated): the median unit's. */

@@ -7,6 +7,8 @@
  *   npx tsx tools/sim-cli.ts exploits  [--mode smoke|full] [--matches N] [--proxies a,b] [--formats short,standard] [--tier 7] [--workers N] [--no-a18] [--no-power-rows] [--no-lane] [--lane-matches N] [--no-gate] [--patch file.json]
  *   npx tsx tools/sim-cli.ts strength  [--mode smoke|full] [--matches N] [--pairs N] [--tiers 2,4,6,8,10] [--proxies a,b]
  *                                      [--formats short,standard,full] [--general echo] [--level 7] [--workers N] [--no-gate]
+ *   npx tsx tools/sim-cli.ts rating    [--mode smoke|full] [--matches N] [--pairs N] [--levels 3,5,8] [--offsets 0,1,2]
+ *                                      [--pair-tiers 0,...,10] [--level-points N] [--players N] [--battles N] [--workers N] [--no-gate]
  *   npx tsx tools/sim-cli.ts forts     [--mode smoke|full] [--rows placebo,mirror,...] [--kinds wall,camp] [--formats short,standard]
  *                                      [--matches N] [--matches-full N] [--card-matches N] [--tier 7] [--level 7] [--seed 5001] [--raw f.json] [--patch file.json]
  *   npx tsx tools/sim-cli.ts economy   [--days 365] [--seed 1] [--seeds 30] [--matches-per-day 7] [--formats mixed|short,full,...] [--plan-days 548] [--no-gate]
@@ -41,6 +43,7 @@ import { exploitDefaults, exploitSections, runExploits } from './exploits';
 import { FORT_KINDS, FORT_ROW_GROUPS, fortsDefaults, fortsSections, runForts, type FortRowGroup } from './forts';
 import { lbsDefaults, lbsSections, runLbs } from './lbs';
 import { runStrength, strengthDefaults, strengthSections } from './strength';
+import { ratingDefaults, ratingSections, runRating } from './rating';
 import { bool, int, list, parseArgs, str, type Args } from './lib/args';
 import { HeadlessMatch } from './lib/driver';
 import { PATCH_ENV, patchedGameContent } from './lib/patch';
@@ -93,6 +96,11 @@ Commands:
   strength        AI tiers vs human-like scripted strategies, and adjacent tiers head to head
                   --mode smoke|full --matches N (per cell) --pairs N (per tier pair, 0 = none)
                   --tiers 2,4,6,8,10 --proxies a,b --formats short,standard,full --general echo --level 7 --seed 1
+  rating          items 1 and 9, P0: the card-level edge (tier V mirrors with one side +0/+1/+2 levels at each base
+                  level), adjacent tiers head to head, and the level-fair rating model (design item9-item1 7.1)
+                  --mode smoke|full --matches N (per edge cell) --pairs N (per tier pair, 0 = none) --levels 3,5,8
+                  --offsets 0,1,2 --formats short,standard --tier 5 --pair-tiers 0,1,...,10 --pair-level 7
+                  --level-points N (the model's rule; default the measured edge) --players N --battles N --strength N --seed 1
   economy         365-day economy sim against the A6.9 pacing table (median of --seeds runs)
                   --days 365 --seed 1 --seeds 30 --matches-per-day 7 --plan-days 548 (a War-Plan-only player is gated,
                   a casual 3-match player is reported; --plan-days 0 skips the War-Plan-only runs)
@@ -160,6 +168,7 @@ export const COMMAND_FLAGS: Record<string, readonly string[]> = {
   balance: ['mode', 'matches', 'mirror', 'cards', 'card-format', 'formats', 'tier', 'level', 'seed', 'bound', 'scenarios', 'patch', 'deck', 'signatures', 'live-rows', 'variant'],
   exploits: ['mode', 'matches', 'proxies', 'formats', 'tier', 'level', 'seed', 'a18', 'power-rows', 'lane', 'lane-matches', 'patch', 'signatures', 'variant'],
   strength: ['mode', 'matches', 'pairs', 'tiers', 'proxies', 'formats', 'general', 'level', 'seed', 'patch', 'signatures'],
+  rating: ['mode', 'matches', 'pairs', 'levels', 'offsets', 'formats', 'tier', 'general', 'pair-tiers', 'pair-level', 'level-points', 'players', 'battles', 'strength', 'seed'],
   forts: ['mode', 'rows', 'kinds', 'formats', 'matches', 'matches-full', 'card-matches', 'card-ages', 'tier', 'level', 'seed', 'raw', 'patch', 'signatures'],
   economy: ['days', 'seed', 'seeds', 'matches-per-day', 'formats', 'plan-days'],
   drops: ['mode', 'openings', 'streams', 'seed'],
@@ -371,6 +380,35 @@ export async function main(argv: readonly string[]): Promise<number> {
         onProgress: progressPrinter('strength'),
       }, patchedGameContent());
       return finish(report, strengthSections(report), a);
+    }
+    case 'rating': {
+      const d = ratingDefaults(mode(a));
+      const nums = (key: string, fallback: number[]): number[] => {
+        const v = list(a, key).map(Number);
+        for (const x of v) if (!Number.isInteger(x)) throw new Error(`--${key}: "${x}" is not a whole number`);
+        return v.length > 0 ? v : fallback;
+      };
+      const lp = int(a, 'level-points', -1);
+      const report = await runRating({
+        ...d,
+        matchesPerCell: int(a, 'matches', d.matchesPerCell),
+        matchesPerPair: int(a, 'pairs', d.matchesPerPair),
+        levels: nums('levels', d.levels),
+        offsets: nums('offsets', d.offsets),
+        formats: formatList(list(a, 'formats'), d.formats),
+        tier: int(a, 'tier', d.tier),
+        generalId: str(a, 'general', d.generalId),
+        pairTiers: nums('pair-tiers', d.pairTiers),
+        pairLevel: int(a, 'pair-level', d.pairLevel),
+        levelPoints: lp >= 0 ? lp : d.levelPoints,
+        modelPlayers: int(a, 'players', d.modelPlayers),
+        modelBattles: int(a, 'battles', d.modelBattles),
+        modelStrength: int(a, 'strength', d.modelStrength),
+        seed: int(a, 'seed', d.seed),
+        workers,
+        onProgress: progressPrinter('rating'),
+      }, patchedGameContent());
+      return finish(report, ratingSections(report), a);
     }
     case 'forts': {
       const d = fortsDefaults(mode(a));

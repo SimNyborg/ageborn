@@ -55,6 +55,12 @@ export interface OnlinePlayer {
   banner: string;
   /** Connection bars on the nameplates, 1-3. */
   bars: 1 | 2 | 3;
+  /**
+   * The service rank id (`content.ranks`, queue item 9) and the profile frame the player wears (null: none). Set only
+   * while the ranks switch is on; absent in older replays. Presentation only, outside every hash.
+   */
+  rank?: string;
+  frame?: string | null;
 }
 
 /**

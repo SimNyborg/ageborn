@@ -5,12 +5,35 @@ Worktree `S/wt-sig-gates`, branch `sig-gates` (from `main-ipy06f` c05a3fd). Brie
 
 ## Status (kept current; newest first)
 
-- 2026-12-24 ~15:15 UTC: **release run 2 is every drop batch** (the coordinator's call after the A/B below: a table
+- 2026-12-24 ~23:55 UTC: **drop 2's release-size table, run 1** (below): the five shards of 8e45d24 (`gates-d2-1` to
+  `-5`) merged with the README's commands, drop 1 run 2's eight reference batches copied in, and G9 measured here on
+  8783233 (the worker fix; same sim code). Both completeness checks printed nothing beyond the expected bench; every
+  drop report is on content `36bf1238`, every reference report on drop 1's `8222bb3c`. Headline: G1 6 of 16, G6 28 pass
+  and 13 fail (the Square adds nothing), G5 40 pass and 12 fail, G7 7 fails (the shield ball +12.7 in Standard), G9
+  passes (+7.2%). G2-G4 read drop 1's matrix (stale until X2). The table: `reports/d2rel1/reports/sig2-release/gates.md`.
+- 2026-12-24 ~22:50 UTC: **drop 2's release run 1 prepared** (main-ipy06f 8e45d24, drop 2 against drop 1, the Legion
+  held back as in drop 1): go file `tools/gates/release-run-d2-1.json`, README "Drop 2 release run 1: five machines".
+  The list holds 56 batches; eight reference batches are drop 1 run 2's own drop batches (same commands and seeds on
+  drop 1's content, nothing that plays a match changed since 8c9145f; the tiny check matched all eight field for field),
+  so five machines run 47 batches, shard 4 the cover ball's `short.medieval` live-rules row (the list misses it: the
+  tiny table read it PENDING) and shard 5 the bench (about 49-56 minutes each). Tiny check on 8e45d24: all 55 listed
+  batches exit 0; the append and the bench wait for POL's quiet window. Watch at release size: the `kinds` rows for
+  Spotting fired no shot and Overrun's answer rows no trample at 1 seed (not judged); G2-G4 read drop 1's matrix
+  (stale until X2).
+- 2026-12-24 ~19:05 UTC: **the release-size table, run 2** (below): the five shards of 8c9145f (`gates-rel2-1` to
+  `-5`: every drop batch and the line ball's live rows) merged with the README's run-2 commands, run 1's six live
+  baselines and its bench kept; both completeness checks printed nothing, every drop report is on content `8222bb3c`,
+  and the line ball's live rows came out at exactly 17.8% and 8.8% (the live game has not moved). Headline: G1 20 of
+  22 (Hunting Wolves +23.4 and the Brigand -9.3 fail), the held balls all pass but the line ball in Short (+5.7, slack
+  +5), G5 and G7 down to the turtles, one cover-ball Bell row and drop-only mirror rows; WP's Moss levels fixed, Kettle's
+  Bronze l02 now -11.9. The table: `reports/rel2/reports/sig1-release/gates.md`.
+- 2026-12-24 ~15:00 UTC: **release run 2 is every drop batch** (the coordinator's call after the A/B below: a table
   that mixes run 1's drop rows with this tree's is no switch-on gate). The 58 drop batches and the line ball's live
   rows on five machines (`gates-rel2-1` to `-5`, about 46-52 minutes each), measured commit 8c9145f; run 1's six live
   baselines and its bench stay. Go file `tools/gates/release-run-2.json`, shards and merge in the README ("Release
-  run 2: five machines"); the five expressions cover the 58 exactly once, and a dry run of the merge with stand-in
-  reports passed both completeness checks.
+  run 2: five machines", 519e77f); the five expressions cover the 58 exactly once, and a dry run of the merge with
+  stand-in reports passed both completeness checks. By 15:25 every one of the 58 batches and the two line-ball live
+  batches had exited 0 at tiny size on 8c9145f.
 - 2026-12-24 ~14:55 UTC: **release run 2 prepared** (after F1d, on orch-check 8c9145f, branch `f1-gates`). The 25
   batches the lead listed are all in `run.sh list` (65 with the Legion held back); the three shard expressions cover
   them exactly once (about 47, 52 and 50 minutes at 4 workers; README "Release run 2: three machines"; the go file's
@@ -215,6 +238,56 @@ the gate table in `S/sig-gates/dry/gates/gates.md`). Readings worth a look once 
   out, Pearson) finds exactly the 46 pairs at ≥ 0.95 that `item51-signatures.md` reports (and 69 at ≥ 0.92).
 - **War Hound:** hidden, no matrix row: its G2 rows are reported, not judged (CONTENT's question 2); the
   signatures-per-age check counts collectable cards only (Bronze 21 with the Legion, Medieval 20).
+
+## Drop 2's release-size table, run 1 (2026-12-24, 8e45d24, against drop 1)
+
+Drop 2 content `36bf1238` against drop 1 `8222bb3c`, five cloud machines (`gates-d2-1` to `-5`, 4 workers), drop 1
+release run 2's eight reference batches, G9 on 8783233. The matrix is drop 1's file (`sig1-f8f8393c`, stale against
+drop 2's inputs `sig2-06563528` until X2), so G2-G4 are not drop 2's yet. The whole table:
+`reports/d2rel1/reports/sig2-release/gates.md` (force-added).
+
+| Gate | Verdict | The rows that fail, and the numbers that matter |
+|---|---|---|
+| G1 (2,000, against drop 1) | FAIL, 6 of 16 | Powder Monkey -39.2 (drop 1 -9.8; -29.4), Dispatch Rider -20.4 (+3.6; -24.0), Steam Driller +15.7 (-3.9; +19.7), Voltigeurs +4.2 (-6.2; +10.5), Dragoon +5.5 (-3.9; +9.5), Lindworm +9.6 (+0.8; +8.8), Steam Tractor -8.9 (+0.3; -9.2), Highlander -4.4 (+3.5; -8.0), Iron Mantlet +8.9 (+3.7; +5.2), Bronze Cannon -10.9 (-14.9; +3.9). Pass: Grand Marshal, Wall Gunner (+0.4 against drop 1), Armoured Car, Hydra, Sapper, Mammoth Matriarch (+0.8 against drop 1) |
+| G1P (the tool's probes) | FAIL, 1 of 3 | Coal Miners for the Riveter +8.5 [5.5, 11.4], Bomb Bowler for the Carbineer -9.2 [-12.2, -6.1]; pass: Blunderbuss for the Fusilier -1.1. No probe: the Corsair, the Cuirassier, the Steam Golem (`G1_PROBES[2]` is the lead's) |
+| G2 (stale matrix) | FAIL, 241 of 265 | among the family scenarios: the Firing Line against lobs 0.0% and 29.2%, the Square against a charger 8.7% and a leaper 23.5%, Backstep against fast melee 50.5%. Not judged: both Spotting rows fired no shot, Overrun's two answer rows no trample, Focus against a summoner no step |
+| G3 (stale matrix) | FAIL, 36 of 40 | Powder Monkey, Riveter, Dispatch Rider (dearer answers only), Hussar (none ≥ 55) |
+| G4 (stale matrix) | FAIL, 6 pairs ≥ 0.92 | Coehorn Crew and Rocket Cart 0.982, Steam Golem and Steam Tractor 0.967, ... |
+| SIG | PASS | two ages, ≥ 20 families each |
+| G5 | FAIL, 40 pass, 12 fail | `siege_turtle` 0% in all four formats; `line_ball` under the turtle band (35-45%) in every format (23.5% Short, 1.5% Standard, 10.0% Full, 14.8% `short.medieval`); `raider_rush` 44.3% in `short.medieval`. Pass: `tunnel_rush` ≤ 6.8%, `focus_wall` 6.0-27.8%, `cover_ball` against drop 1's rules (-0.0 to -7.0) |
+| LEG | PASS, 9 of 9 | |
+| G6 | FAIL, 28 pass, 13 fail | the Square adds nothing (Fusilier -0.2, Carbineer -0.1); the Firing Line +1.9 for the Fusilier; the Wedge ~0 (Cuirassier, Steam Golem); the Steam Driller's forced Phalanx 0.0; the Iron Mantlet's Shield Wall -1.7. Breakers that do not cut: the leapers against the Firing Line and the Phalanx, the Steam Golem against the Firing Line, the Grenadier against the Wedge, the Steam Tractor's shove against the Phalanx |
+| G7 | FAIL, 218 pass, 7 fail | `shield_ball` Standard 46.5% against 33.8% on drop 1 (+12.7, slack +5); Mono Anti-heavy vs mono Heavy (Gunpowder) 50.0%; the Gunpowder camp's Bell -6.0; the A2.14 duels (drop 1's three and Harpoon Gunner vs Steam Tractor 86.0%) |
+| G8 | FAIL, 20 of 22 | mono Heavy vs tier VII in Gunpowder 51.3% (≤ 35%); Cuirassier vs Corsair 34.9% (≥ 65) |
+| G9 | PASS | +7.2% per unit-tick (drop 2 over drop 1); 756 ms, 658 ms with the Legion; raw +7.0% |
+| WP, RAID (reported) | | identical to drop 1: the kit's rows play Bronze and Medieval levels and Short War, which drop 2 leaves alone (drop 2's own regions are not in the kit yet) |
+
+## Release-size gate table, run 2 (2026-12-24, 8c9145f, after F1d)
+
+Drop content `8222bb3c`, matrix `sig1-f8f8393c` (fresh), five dedicated 4-core machines (`gates-rel2-1` to `-5`, one
+shard each, 4 workers): every drop batch again, at run 1's sizes, the mirrors paired at 2,000 a format; run 1's six
+live baselines and its bench kept (the live game has not moved: the line ball's live rows, played again, read
+exactly 17.8% and 8.8%). The whole table with every row: `reports/rel2/reports/sig1-release/gates.md` (force-added);
+the batch reports stay on the ten shard branches.
+
+| Gate | Run 2 | Run 1 | The rows that fail, and what moved |
+|---|---|---|---|
+| G1 (2,000, the lead's rule) | FAIL, 20 of 22 (the Legion pending) | 18 of 22 | Hunting Wolves +23.4 [21.4, 25.3] (live -11.0; drop − live +34.3; run 1 -16.9): today's numbers with the drop's rules overshoot; the Brigand -9.3 [-11.4, -7.2] (live -0.6; -8.8; run 1 +3.9): HP 205 overshoots. Now passing: the Kennel Master +1.7 [-0.3, 3.7], the Flailman +1.8 [-0.3, 3.9]. No kept card crossed the bound at full size: Scorpion +0.9, Ursa Paladin -0.6 against live, Boulder Hurler +2.3, Shield Bearer -2.9 and War Elephant -2.3 the closest |
+| G1P (probes) | FAIL, 2 of 5 | 2 of 5 | Pelt Rager for the Bonker +6.6 [3.7, 9.5]; Yeoman Archer for the Longbowman +4.1 [1.1, 7.1]; Squire Pair for the Footman -3.5 [-6.4, -0.7]. Pass: the Greatsword Knight, today's Shield Bearer |
+| G2 | FAIL, 160 of 162 | same | Spear Hunter vs Mammoth Matriarch 27.7%; Boulder Hurler vs Mammoth Matriarch 44.9% |
+| G3 | FAIL, 48 of 61 | 49 of 61 | run 1's thirteen less none, plus Hunting Wolves (answered only by dearer cards) |
+| G4 | FAIL, 29 of 393 pairs ≥ 0.92 | 30 | Footman and Flailman 0.995, Bonker and Pelt Rager 0.994, Tuskback and Woolly Rhino 0.992 ...; Sabertooth and Hunting Wolves 0.982 (0.963) |
+| SIG | PASS | PASS | 20 / 21 / 20 families |
+| G5 | FAIL, 20 of 24 | 20 of 24 | `siege_turtle` 0% in all three formats (band 35-45%); `cover_ball`'s Final Bell vs the Balanced script in Standard 3% against 0% on the live rules (slack +2). Now passing: `cover_ball` vs tier VII Short 22.1% against 37.5% on the live rules (-15.4; run 1 +2.8), Standard 41.3% (-6.5), Full 45.8% (-7.0); `raider_rush` ≤ 2.0%, `formation_ball` 18.3/3.3/7.3%, the monos ≤ 2.0% |
+| LEG | PASS, 9 of 9 | same | Hoplite vs Legion 56.0% |
+| G6 member rows | FAIL, 2 of 13 | 1 of 13 | new: Hunting Wolves' Pack +3.0 [0.3, 5.7]; the Pikeman's Phalanx +3.2 still passes. Under +2: Shield Wall (Hide Shield +0.8, Shield Bearer -2.8, Footman +1.8), Phalanx (Spear Hunter +0.2, Phalangite -0.1), Wedge (Tuskback +0.5, War Chariot +0.4, Destrier -0.1), Pack (Kennel Master +1.3; forced rows Sabertooth -0.1, Beast Caller +0.2) |
+| G6 breakers | FAIL, 16 of 22 | 15 of 22 | new: the Cave Bear's daze cuts the Stone Pack 6.3. Still failing: the leaper and the shove against the Phalanx (Stone: Sabertooth, Bonker; Bronze: Amazon Rider, Hoplite), the Pikeman's brace and the Longbowman's slow against the Medieval Wedge |
+| G7 | FAIL, 221 pass, 8 fail | 218 pass, 13 fail | Held balls (decision 4): only `line_ball` Short fails, 23.5% against 17.8% live (+5.7, slack +5; run 1 +32.7); passing now: `flag_ball` -9.3 / +1.0, `shield_ball` -7.5 / -5.2, `longrange_ball` -6.2 / -0.5, `line_ball` Standard +0.0 (Short / Standard, drop − live). Drop only (live passes): Full War median 13:13 (15:00 ± 45 s; live 14:23); Full War first-mover 46.5% [44.4, 48.7] (47-53, paired; live 51.5%; Standard now passes, 48.6%); casts per age stay 1.0 in Full and Short (1.5-3.5; live 2.0); the A2.14 duels Spear Hunter vs Woolly Rhino 86.7%, Phalangite vs War Elephant 86.3%, Pikeman vs Destrier 85.8% (65-85), as in run 1 |
+| G8 | PASS | PASS | mono Heavy ≤ 5% per age; Heavy share 30.4% (Short), 30.5% (Standard) |
+| G9 | PASS (run 1's bench, 8b1e041) | PASS | +3.7% per unit-tick; 728 / 789 ms |
+| G10 | pending | pending | SIG-VIEW's captures and the owner's video |
+| WP (reported) | | | Moss's levels fixed: Bronze l03 39.9% against 48.4% live (-8.5; run 1 -24.0), Medieval l03 42.3% against 46.0% (-3.8; run 1 -19.4). New: Bronze l02 (Kettle, tier I) 52.1% against 64.0% (-11.9; run 1 -1.0; cause not traced). Medieval l02 (Ledger) -11.1 (run 1 -11.9); l01s within 3 points |
+| RAID (reported) | | | raids > 30% of the loser's base damage: 1.1% (tier II), 1.4% (III), 0.6% (IV); War Path 2.0% (Stone), 3.5% (Bronze); run 1 7.5 / 3.3 / 2.2% and 5.0 / 3.5% |
 
 ## Release-size gate table, run 1 (2026-12-24, `main-ipy06f` 8b1e041)
 

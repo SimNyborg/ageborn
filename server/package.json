@@ -1,18 +1,26 @@
 {
-  "name": "ageborn-server-spike",
+  "name": "ageborn-server",
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "Local spike of Ageborn online 1v1: a Cloudflare Worker with one Durable Object per match (docs/online-spike.md).",
+  "description": "Ageborn servers: the Daily Challenge leaderboard (board/, item 41) and the online 1v1 spike (src/, docs/online-spike.md), on Cloudflare Workers Free.",
   "scripts": {
     "build:client": "node build-client.mjs",
     "dev": "wrangler dev --port 5063 --ip 127.0.0.1",
     "e2e": "node test/e2e.mjs",
     "bench": "esbuild test/bench.ts --bundle --platform=node --format=esm --tsconfig=tsconfig.json --outfile=test/results/bench.mjs --log-level=warning && node test/results/bench.mjs",
-    "adversarial": "esbuild test/adversarial.ts --bundle --platform=node --format=esm --tsconfig=tsconfig.json --outfile=test/results/adversarial.mjs --log-level=warning && node test/results/adversarial.mjs"
+    "adversarial": "esbuild test/adversarial.ts --bundle --platform=node --format=esm --tsconfig=tsconfig.json --outfile=test/results/adversarial.mjs --log-level=warning && node test/results/adversarial.mjs",
+    "l0": "esbuild test/l0/l0.ts --bundle --platform=node --format=esm --tsconfig=tsconfig.json --outfile=test/results/l0.mjs --log-level=warning --external:esbuild --external:playwright-core && node test/results/l0.mjs",
+    "test": "node test/board/run.mjs",
+    "e2e:board": "esbuild test/board/e2e.ts --bundle --platform=node --format=esm --tsconfig=tsconfig.json --outfile=test/results/board-e2e.mjs --log-level=warning && node test/results/board-e2e.mjs",
+    "check:free": "node scripts/check-free.mjs board.wrangler.toml && node scripts/check-free.mjs probe.wrangler.toml",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
+    "prev-engine": "node scripts/prev-engine.mjs",
+    "l0:bundle": "node scripts/prev-engine.mjs && node scripts/measure-bundle.mjs"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20260928.1",
+    "@types/node": "^22.20.4",
     "esbuild": "^0.28.2",
     "playwright-core": "^1.56.1",
     "typescript": "^7.0.2",

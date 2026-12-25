@@ -18,6 +18,8 @@ import { modifierDescKey, modifierNameKey } from '@/content/keys';
 import type { AgeId } from '@/contracts';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Avatar, GeneralPortrait } from '../../components/Avatar';
+import { RankedAvatar } from '../../components/RankBadge';
+import { onlineFrame, onlineRank, rankLabel, rankProgress, ranksOn } from '../model/ranks';
 import { BannerArt } from '../../components/avatar/ProfileArt';
 import { AiBadge, Pill } from '../../components/Chips';
 import { BackdropLook, LookFlags } from '../../components/cosmeticArt';
@@ -113,6 +115,12 @@ export function VsScreen(p: { route: RouteOf<'vs'> }) {
   // The ranked Ladder's found player (owner decision 2026-10-07), else null for a labelled AI.
   const online = onlineOf(o);
   const ms = online ? VS_ONLINE_MS : VS_MS;
+  // Queue item 9 (behind the ranks switch): both cards wear their rank badge and frame on a ranked VS.
+  const ranked = ranksOn(content) && online !== null;
+  const myRank = ranked ? rankProgress(s, content).rank : null;
+  const foeRank = ranked ? onlineRank(content, online) : null;
+  const foeFrame = ranked ? onlineFrame(content, online) : 'none';
+  const rankTop = content.ranks.list.length;
   const started = useRef(false);
   const begin = () => {
     if (started.current) return;
@@ -218,7 +226,13 @@ export function VsScreen(p: { route: RouteOf<'vs'> }) {
         <div class="vs__card vs__card--me" data-testid="vs-me">
           <span class="vs__bust">
             <BannerArt id={s.profile.banner} width={186} class="vs__banner" />
-            <Avatar spec={s.profile.avatar} size={150} crop="bust" mood={clash ? 'determined' : 'neutral'} frameColor="var(--ui-team-me)" />
+            {myRank ? (
+              <RankedAvatar size={150} rank={myRank} top={rankTop} label={rankLabel(t, content, myRank)} testid="vs-rank-me">
+                <Avatar spec={s.profile.avatar} size={150} crop="bust" mood={clash ? 'determined' : 'neutral'} ring={s.profile.frame} frameColor="var(--ui-team-me)" />
+              </RankedAvatar>
+            ) : (
+              <Avatar spec={s.profile.avatar} size={150} crop="bust" mood={clash ? 'determined' : 'neutral'} frameColor="var(--ui-team-me)" />
+            )}
           </span>
           <span class="vs__name">{s.profile.name}</span>
           {/* 2.6: trophies only once the Ladder is open; no plan level in the scripted first matches. */}
@@ -254,7 +268,13 @@ export function VsScreen(p: { route: RouteOf<'vs'> }) {
           <div class="vs__card vs__card--foe is-player" data-testid="vs-foe">
             <span class="vs__bust">
               <BannerArt id={online.banner} width={186} class="vs__banner" />
-              <Avatar spec={online.avatar} size={150} crop="bust" mood={clash ? 'determined' : 'neutral'} frameColor="var(--ui-team-foe)" label={name} />
+              {ranked ? (
+                <RankedAvatar size={150} rank={foeRank} top={rankTop} label={foeRank ? rankLabel(t, content, foeRank) : ''} testid="vs-rank-foe">
+                  <Avatar spec={online.avatar} size={150} crop="bust" mood={clash ? 'determined' : 'neutral'} ring={foeFrame} frameColor="var(--ui-team-foe)" label={name} />
+                </RankedAvatar>
+              ) : (
+                <Avatar spec={online.avatar} size={150} crop="bust" mood={clash ? 'determined' : 'neutral'} frameColor="var(--ui-team-foe)" label={name} />
+              )}
             </span>
             <PlayerChip />
             <span class="vs__name">{name}</span>

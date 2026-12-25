@@ -702,7 +702,28 @@ const NamesSchema = v.strictObject({
     blocked: v.pipe(v.array(v.pipe(v.string(), v.regex(/^[a-z]+$/))), v.minLength(10)),
     maxLength: pos,
     trophySpread: pos,
+    rankBands: v.array(v.tuple([pos, pos, pos])),
+    frameOddsBp: v.strictObject({ army: nonNeg, older: nonNeg, codex: nonNeg, none: nonNeg }),
   }),
+});
+
+// Queue item 9 (design item9-item1 6.1, 6.2): the service ranks and their switch
+const RanksSchema = v.strictObject({
+  enabled: v.boolean(),
+  list: v.array(
+    v.strictObject({
+      id,
+      index: pos,
+      army: AGE,
+      grade: v.picklist([1, 2, 3, 4, 5]),
+      wins: nonNeg,
+      dust: nonNeg,
+      frame: v.optional(id),
+      nameKey: key,
+      lineKey: key,
+    }),
+  ),
+  armyKeys: v.record(AGE, key),
 });
 
 const QuestRewardSchema = v.variant('kind', [
@@ -885,7 +906,7 @@ const CollectionsSchema = v.strictObject({
 
 const CosmeticsSchema = v.strictObject({
   banners: v.array(v.strictObject({ id, arena: pos, nameKey: key })),
-  frames: v.array(v.strictObject({ id, codexLevel: pos, nameKey: key })),
+  frames: v.array(v.strictObject({ id, codexLevel: v.optional(pos), rank: v.optional(pos), nameKey: key, released: v.optional(v.boolean()) })),
   titles: v.array(v.strictObject({ id, unlock: TitleUnlockSchema, nameKey: key })),
   emotes: v.array(v.strictObject({ id: EMOTE, botAllowed: v.boolean(), nameKey: key })),
   defaults: v.strictObject({ banner: id, frame: id, title: id }),
@@ -999,6 +1020,7 @@ export const ContentSchema = v.strictObject({
   dailyModifiers: DailyModifiersSchema,
   cosmetics: CosmeticsSchema,
   feats: FeatsSchema,
+  ranks: RanksSchema,
   warPath: WarPathSchema,
   rosterShape: perAge(
     v.strictObject({
@@ -1768,7 +1790,24 @@ function checkMeta(issues: Issues, c: Content): void {
   unique(issues, 'cosmetics.frames', cos.frames.map((f) => f.id));
   unique(issues, 'cosmetics.titles', cos.titles.map((t) => t.id));
   unique(issues, 'cosmetics.emotes', cos.emotes.map((e) => e.id));
-  issues.check(cos.banners.length === 8 && cos.frames.length === 8, 'cosmetics', '8 banners and 8 frames (A5.8)');
+  const codexFrames = cos.frames.filter((f) => f.codexLevel !== undefined);
+  const serviceFrames = cos.frames.filter((f) => f.rank !== undefined);
+  issues.check(cos.banners.length === 8 && codexFrames.length === 8, 'cosmetics', '8 banners and 8 Codex frames (A5.8)');
+  issues.check(serviceFrames.length === 9 && serviceFrames.length + codexFrames.length === cos.frames.length, 'cosmetics.frames', '9 service frames (item 9), each frame either Codex or service');
+  // Queue item 9: every service frame is the frame of its rank, and the ranks climb
+  const rl = c.ranks.list;
+  issues.check(rl.length === 40, 'ranks', '40 ranks (item 9, design 6.2)');
+  rl.forEach((r, i) => {
+    issues.check(r.index === i + 1, `ranks.${r.id}`, 'numbered 1..40');
+    issues.check(i === 0 ? r.wins === 0 : r.wins > rl[i - 1]!.wins, `ranks.${r.id}`, 'thresholds start at 0 and strictly rise');
+    if (r.frame) issues.check(serviceFrames.some((f) => f.id === r.frame && f.rank === r.index), `ranks.${r.id}`, `frame "${r.frame}" is a service frame of rank ${r.index}`);
+  });
+  for (const f of serviceFrames) issues.check(rl[(f.rank ?? 0) - 1]?.frame === f.id, `cosmetics.frames.${f.id}`, `rank ${f.rank} unlocks it`);
+  const bands = c.names.online.rankBands;
+  issues.check(bands.length === c.arenas.list.length, 'names.online.rankBands', 'one band per arena');
+  for (const [lo, usual, hi] of bands) issues.check(lo <= usual && usual <= hi && hi <= rl.length, 'names.online.rankBands', 'lowest ≤ usual ≤ highest ≤ 40');
+  const odds = c.names.online.frameOddsBp;
+  issues.check(odds.army + odds.older + odds.codex + odds.none === 10000, 'names.online.frameOddsBp', 'sums to 10,000');
   // The Flag Atlas's title (PLAN 2d, `raw/nationalFlags.ts`) comes on top of the 21.
   const baseTitles = cos.titles.filter((t) => t.unlock.kind !== 'flagsOwned');
   issues.check(baseTitles.length === 21 && cos.emotes.length === 6, 'cosmetics', '13 titles, 4 collection titles, 4 feat titles and 6 emotes (A5.8, A15.10)');

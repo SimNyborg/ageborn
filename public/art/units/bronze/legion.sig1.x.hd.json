@@ -1,0 +1,3633 @@
+{
+ "frames": {
+  "legion_hold_front_00": {
+   "frame": {
+    "x": 1535,
+    "y": 2,
+    "w": 116,
+    "h": 174
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 240,
+    "y": 244,
+    "w": 116,
+    "h": 174
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_hold_front_00_team": {
+   "frame": {
+    "x": 2853,
+    "y": 107,
+    "w": 77,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 269,
+    "y": 310,
+    "w": 77,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_hold_front_01": {
+   "frame": {
+    "x": 1952,
+    "y": 179,
+    "w": 117,
+    "h": 173
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 240,
+    "y": 246,
+    "w": 117,
+    "h": 173
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_hold_front_01_team": {
+   "frame": {
+    "x": 2195,
+    "y": 349,
+    "w": 79,
+    "h": 103
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 270,
+    "y": 309,
+    "w": 79,
+    "h": 103
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_hold_front_02": {
+   "frame": {
+    "x": 443,
+    "y": 2,
+    "w": 116,
+    "h": 177
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 240,
+    "y": 241,
+    "w": 116,
+    "h": 177
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_hold_front_02_team": {
+   "frame": {
+    "x": 2278,
+    "y": 349,
+    "w": 76,
+    "h": 103
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 271,
+    "y": 308,
+    "w": 76,
+    "h": 103
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_hold_side_00": {
+   "frame": {
+    "x": 1152,
+    "y": 2,
+    "w": 109,
+    "h": 175
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 242,
+    "y": 244,
+    "w": 109,
+    "h": 175
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_hold_side_00_team": {
+   "frame": {
+    "x": 2934,
+    "y": 106,
+    "w": 59,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 265,
+    "y": 310,
+    "w": 59,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_hold_side_01": {
+   "frame": {
+    "x": 769,
+    "y": 182,
+    "w": 110,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 242,
+    "y": 244,
+    "w": 110,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_hold_side_01_team": {
+   "frame": {
+    "x": 2841,
+    "y": 212,
+    "w": 62,
+    "h": 101
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 266,
+    "y": 310,
+    "w": 62,
+    "h": 101
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_hold_side_02": {
+   "frame": {
+    "x": 215,
+    "y": 2,
+    "w": 109,
+    "h": 179
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 242,
+    "y": 240,
+    "w": 109,
+    "h": 179
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_hold_side_02_team": {
+   "frame": {
+    "x": 2837,
+    "y": 2,
+    "w": 63,
+    "h": 101
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 264,
+    "y": 310,
+    "w": 63,
+    "h": 101
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_hold_roof_00": {
+   "frame": {
+    "x": 1413,
+    "y": 2,
+    "w": 118,
+    "h": 174
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 231,
+    "y": 242,
+    "w": 118,
+    "h": 174
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_hold_roof_00_team": {
+   "frame": {
+    "x": 652,
+    "y": 362,
+    "w": 103,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 241,
+    "y": 242,
+    "w": 103,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_hold_roof_01": {
+   "frame": {
+    "x": 1772,
+    "y": 2,
+    "w": 119,
+    "h": 173
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 232,
+    "y": 243,
+    "w": 119,
+    "h": 173
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_hold_roof_01_team": {
+   "frame": {
+    "x": 1533,
+    "y": 358,
+    "w": 102,
+    "h": 94
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 244,
+    "y": 242,
+    "w": 102,
+    "h": 94
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_hold_roof_02": {
+   "frame": {
+    "x": 1830,
+    "y": 179,
+    "w": 118,
+    "h": 173
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 232,
+    "y": 243,
+    "w": 118,
+    "h": 173
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_hold_roof_02_team": {
+   "frame": {
+    "x": 1639,
+    "y": 358,
+    "w": 100,
+    "h": 93
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 242,
+    "y": 242,
+    "w": 100,
+    "h": 93
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_lock_front_00": {
+   "frame": {
+    "x": 328,
+    "y": 2,
+    "w": 111,
+    "h": 178
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 229,
+    "y": 238,
+    "w": 111,
+    "h": 178
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_lock_front_00_team": {
+   "frame": {
+    "x": 2691,
+    "y": 165,
+    "w": 79,
+    "h": 151
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 249,
+    "y": 230,
+    "w": 79,
+    "h": 151
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_lock_front_01": {
+   "frame": {
+    "x": 1655,
+    "y": 2,
+    "w": 113,
+    "h": 174
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 240,
+    "y": 246,
+    "w": 113,
+    "h": 174
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_lock_front_01_team": {
+   "frame": {
+    "x": 2442,
+    "y": 338,
+    "w": 75,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 266,
+    "y": 311,
+    "w": 75,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_lock_front_02": {
+   "frame": {
+    "x": 2559,
+    "y": 168,
+    "w": 128,
+    "h": 161
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 234,
+    "y": 258,
+    "w": 128,
+    "h": 161
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_lock_front_02_team": {
+   "frame": {
+    "x": 1743,
+    "y": 358,
+    "w": 83,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 270,
+    "y": 317,
+    "w": 83,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_lock_side_01": {
+   "frame": {
+    "x": 799,
+    "y": 2,
+    "w": 109,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 239,
+    "y": 244,
+    "w": 109,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_lock_side_01_team": {
+   "frame": {
+    "x": 2774,
+    "y": 212,
+    "w": 63,
+    "h": 101
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 259,
+    "y": 311,
+    "w": 63,
+    "h": 101
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_lock_side_02": {
+   "frame": {
+    "x": 2505,
+    "y": 2,
+    "w": 117,
+    "h": 162
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 239,
+    "y": 257,
+    "w": 117,
+    "h": 162
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_lock_side_02_team": {
+   "frame": {
+    "x": 2997,
+    "y": 106,
+    "w": 70,
+    "h": 94
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 258,
+    "y": 317,
+    "w": 70,
+    "h": 94
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_lock_roof_01": {
+   "frame": {
+    "x": 2439,
+    "y": 170,
+    "w": 116,
+    "h": 164
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 231,
+    "y": 252,
+    "w": 116,
+    "h": 164
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_lock_roof_01_team": {
+   "frame": {
+    "x": 307,
+    "y": 367,
+    "w": 104,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 237,
+    "y": 251,
+    "w": 104,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_lock_roof_02": {
+   "frame": {
+    "x": 2626,
+    "y": 2,
+    "w": 127,
+    "h": 159
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 227,
+    "y": 257,
+    "w": 127,
+    "h": 159
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_lock_roof_02_team": {
+   "frame": {
+    "x": 190,
+    "y": 369,
+    "w": 113,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 236,
+    "y": 256,
+    "w": 113,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_break_front_00": {
+   "frame": {
+    "x": 1346,
+    "y": 181,
+    "w": 126,
+    "h": 174
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 240,
+    "y": 246,
+    "w": 126,
+    "h": 174
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_break_front_00_team": {
+   "frame": {
+    "x": 1265,
+    "y": 2,
+    "w": 75,
+    "h": 175
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 265,
+    "y": 238,
+    "w": 75,
+    "h": 175
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_break_front_01": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 94,
+    "h": 201
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 242,
+    "y": 215,
+    "w": 94,
+    "h": 201
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_break_front_01_team": {
+   "frame": {
+    "x": 2,
+    "y": 207,
+    "w": 71,
+    "h": 189
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 253,
+    "y": 208,
+    "w": 71,
+    "h": 189
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_break_side_00": {
+   "frame": {
+    "x": 912,
+    "y": 2,
+    "w": 119,
+    "h": 175
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 239,
+    "y": 245,
+    "w": 119,
+    "h": 175
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_break_side_00_team": {
+   "frame": {
+    "x": 1344,
+    "y": 2,
+    "w": 65,
+    "h": 175
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 257,
+    "y": 237,
+    "w": 65,
+    "h": 175
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_break_roof_00": {
+   "frame": {
+    "x": 2380,
+    "y": 2,
+    "w": 121,
+    "h": 164
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 231,
+    "y": 252,
+    "w": 121,
+    "h": 164
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_break_roof_00_team": {
+   "frame": {
+    "x": 415,
+    "y": 367,
+    "w": 104,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 237,
+    "y": 251,
+    "w": 104,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_walk_front_00": {
+   "frame": {
+    "x": 422,
+    "y": 184,
+    "w": 111,
+    "h": 178
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 244,
+    "y": 238,
+    "w": 111,
+    "h": 178
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_walk_front_00_team": {
+   "frame": {
+    "x": 2602,
+    "y": 333,
+    "w": 76,
+    "h": 101
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 269,
+    "y": 300,
+    "w": 76,
+    "h": 101
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_walk_front_01": {
+   "frame": {
+    "x": 1117,
+    "y": 181,
+    "w": 112,
+    "h": 175
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 244,
+    "y": 241,
+    "w": 112,
+    "h": 175
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_walk_front_01_team": {
+   "frame": {
+    "x": 2521,
+    "y": 338,
+    "w": 77,
+    "h": 101
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 271,
+    "y": 305,
+    "w": 77,
+    "h": 101
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_walk_front_02": {
+   "frame": {
+    "x": 100,
+    "y": 2,
+    "w": 111,
+    "h": 180
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 244,
+    "y": 236,
+    "w": 111,
+    "h": 180
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_walk_front_02_team": {
+   "frame": {
+    "x": 2682,
+    "y": 333,
+    "w": 76,
+    "h": 101
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 272,
+    "y": 300,
+    "w": 76,
+    "h": 101
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_walk_front_03": {
+   "frame": {
+    "x": 537,
+    "y": 183,
+    "w": 111,
+    "h": 177
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 244,
+    "y": 238,
+    "w": 111,
+    "h": 177
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_walk_front_03_team": {
+   "frame": {
+    "x": 2762,
+    "y": 320,
+    "w": 76,
+    "h": 101
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 269,
+    "y": 300,
+    "w": 76,
+    "h": 101
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_walk_front_04": {
+   "frame": {
+    "x": 1476,
+    "y": 180,
+    "w": 117,
+    "h": 174
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 240,
+    "y": 241,
+    "w": 117,
+    "h": 174
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_walk_front_04_team": {
+   "frame": {
+    "x": 2774,
+    "y": 107,
+    "w": 75,
+    "h": 101
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 271,
+    "y": 307,
+    "w": 75,
+    "h": 101
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_walk_front_05": {
+   "frame": {
+    "x": 1035,
+    "y": 2,
+    "w": 113,
+    "h": 175
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 244,
+    "y": 236,
+    "w": 113,
+    "h": 175
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_walk_front_05_team": {
+   "frame": {
+    "x": 2757,
+    "y": 2,
+    "w": 76,
+    "h": 101
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 271,
+    "y": 302,
+    "w": 76,
+    "h": 101
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_glance_front_00": {
+   "frame": {
+    "x": 2017,
+    "y": 2,
+    "w": 116,
+    "h": 173
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 240,
+    "y": 244,
+    "w": 116,
+    "h": 173
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_glance_front_00_team": {
+   "frame": {
+    "x": 2904,
+    "y": 2,
+    "w": 70,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 269,
+    "y": 310,
+    "w": 70,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_glance_front_01": {
+   "frame": {
+    "x": 1597,
+    "y": 180,
+    "w": 116,
+    "h": 174
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 240,
+    "y": 244,
+    "w": 116,
+    "h": 174
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_glance_front_01_team": {
+   "frame": {
+    "x": 2358,
+    "y": 347,
+    "w": 80,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 269,
+    "y": 308,
+    "w": 80,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_walk_side_00": {
+   "frame": {
+    "x": 190,
+    "y": 186,
+    "w": 112,
+    "h": 179
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 238,
+    "y": 237,
+    "w": 112,
+    "h": 179
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_walk_side_00_team": {
+   "frame": {
+    "x": 1830,
+    "y": 356,
+    "w": 65,
+    "h": 98
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 263,
+    "y": 304,
+    "w": 65,
+    "h": 98
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_walk_side_01": {
+   "frame": {
+    "x": 883,
+    "y": 182,
+    "w": 109,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 241,
+    "y": 240,
+    "w": 109,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_walk_side_01_team": {
+   "frame": {
+    "x": 2978,
+    "y": 2,
+    "w": 62,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 265,
+    "y": 306,
+    "w": 62,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_walk_side_02": {
+   "frame": {
+    "x": 77,
+    "y": 207,
+    "w": 109,
+    "h": 181
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 241,
+    "y": 235,
+    "w": 109,
+    "h": 181
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_walk_side_02_team": {
+   "frame": {
+    "x": 2906,
+    "y": 317,
+    "w": 60,
+    "h": 97
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 266,
+    "y": 301,
+    "w": 60,
+    "h": 97
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_walk_side_03": {
+   "frame": {
+    "x": 306,
+    "y": 185,
+    "w": 112,
+    "h": 178
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 238,
+    "y": 237,
+    "w": 112,
+    "h": 178
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_walk_side_03_team": {
+   "frame": {
+    "x": 1899,
+    "y": 356,
+    "w": 65,
+    "h": 98
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 263,
+    "y": 304,
+    "w": 65,
+    "h": 98
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_walk_side_04": {
+   "frame": {
+    "x": 684,
+    "y": 2,
+    "w": 111,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 240,
+    "y": 240,
+    "w": 111,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_walk_side_04_team": {
+   "frame": {
+    "x": 2907,
+    "y": 211,
+    "w": 58,
+    "h": 97
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 265,
+    "y": 306,
+    "w": 58,
+    "h": 97
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_walk_side_05": {
+   "frame": {
+    "x": 652,
+    "y": 182,
+    "w": 113,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 239,
+    "y": 235,
+    "w": 113,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_walk_side_05_team": {
+   "frame": {
+    "x": 1968,
+    "y": 356,
+    "w": 58,
+    "h": 98
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 265,
+    "y": 301,
+    "w": 58,
+    "h": 98
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_glance_side_00": {
+   "frame": {
+    "x": 1717,
+    "y": 180,
+    "w": 109,
+    "h": 174
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 242,
+    "y": 244,
+    "w": 109,
+    "h": 174
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_glance_side_00_team": {
+   "frame": {
+    "x": 2842,
+    "y": 317,
+    "w": 60,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 259,
+    "y": 310,
+    "w": 60,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_glance_side_01": {
+   "frame": {
+    "x": 1233,
+    "y": 181,
+    "w": 109,
+    "h": 175
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 242,
+    "y": 244,
+    "w": 109,
+    "h": 175
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_glance_side_01_team": {
+   "frame": {
+    "x": 2073,
+    "y": 355,
+    "w": 61,
+    "h": 99
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 265,
+    "y": 310,
+    "w": 61,
+    "h": 99
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_walk_roof_00": {
+   "frame": {
+    "x": 1895,
+    "y": 2,
+    "w": 118,
+    "h": 173
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 228,
+    "y": 243,
+    "w": 118,
+    "h": 173
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_walk_roof_00_team": {
+   "frame": {
+    "x": 1319,
+    "y": 360,
+    "w": 103,
+    "h": 93
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 238,
+    "y": 242,
+    "w": 103,
+    "h": 93
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_walk_roof_01": {
+   "frame": {
+    "x": 2137,
+    "y": 2,
+    "w": 117,
+    "h": 170
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 234,
+    "y": 246,
+    "w": 117,
+    "h": 170
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_walk_roof_01_team": {
+   "frame": {
+    "x": 759,
+    "y": 362,
+    "w": 103,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 243,
+    "y": 246,
+    "w": 103,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_walk_roof_02": {
+   "frame": {
+    "x": 996,
+    "y": 181,
+    "w": 117,
+    "h": 175
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 234,
+    "y": 241,
+    "w": 117,
+    "h": 175
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_walk_roof_02_team": {
+   "frame": {
+    "x": 866,
+    "y": 362,
+    "w": 103,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 243,
+    "y": 241,
+    "w": 103,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_walk_roof_03": {
+   "frame": {
+    "x": 2073,
+    "y": 179,
+    "w": 118,
+    "h": 172
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 228,
+    "y": 243,
+    "w": 118,
+    "h": 172
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_walk_roof_03_team": {
+   "frame": {
+    "x": 1426,
+    "y": 359,
+    "w": 103,
+    "h": 93
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 238,
+    "y": 242,
+    "w": 103,
+    "h": 93
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_walk_roof_04": {
+   "frame": {
+    "x": 2317,
+    "y": 175,
+    "w": 118,
+    "h": 168
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 231,
+    "y": 246,
+    "w": 118,
+    "h": 168
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_walk_roof_04_team": {
+   "frame": {
+    "x": 996,
+    "y": 360,
+    "w": 104,
+    "h": 93
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 240,
+    "y": 246,
+    "w": 104,
+    "h": 93
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_walk_roof_05": {
+   "frame": {
+    "x": 2195,
+    "y": 176,
+    "w": 118,
+    "h": 169
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 231,
+    "y": 242,
+    "w": 118,
+    "h": 169
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_walk_roof_05_team": {
+   "frame": {
+    "x": 1104,
+    "y": 360,
+    "w": 104,
+    "h": 93
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 240,
+    "y": 241,
+    "w": 104,
+    "h": 93
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_glance_roof_00": {
+   "frame": {
+    "x": 2258,
+    "y": 2,
+    "w": 118,
+    "h": 169
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 231,
+    "y": 247,
+    "w": 118,
+    "h": 169
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_glance_roof_00_team": {
+   "frame": {
+    "x": 523,
+    "y": 366,
+    "w": 101,
+    "h": 87
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 241,
+    "y": 247,
+    "w": 101,
+    "h": 87
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_glance_roof_01": {
+   "frame": {
+    "x": 563,
+    "y": 2,
+    "w": 117,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 231,
+    "y": 240,
+    "w": 117,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  },
+  "legion_glance_roof_01_team": {
+   "frame": {
+    "x": 1212,
+    "y": 360,
+    "w": 103,
+    "h": 94
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 241,
+    "y": 240,
+    "w": 103,
+    "h": 94
+   },
+   "sourceSize": {
+    "w": 548,
+    "h": 470
+   },
+   "anchor": {
+    "x": 0.5073,
+    "y": 0.85106
+   }
+  }
+ },
+ "animations": {
+  "hold_front": [
+   "legion_hold_front_00",
+   "legion_hold_front_01",
+   "legion_hold_front_00",
+   "legion_hold_front_01",
+   "legion_hold_front_02",
+   "legion_hold_front_00"
+  ],
+  "hold_front_team": [
+   "legion_hold_front_00_team",
+   "legion_hold_front_01_team",
+   "legion_hold_front_00_team",
+   "legion_hold_front_01_team",
+   "legion_hold_front_02_team",
+   "legion_hold_front_00_team"
+  ],
+  "hold_side": [
+   "legion_hold_side_00",
+   "legion_hold_side_01",
+   "legion_hold_side_00",
+   "legion_hold_side_01",
+   "legion_hold_side_02",
+   "legion_hold_side_00"
+  ],
+  "hold_side_team": [
+   "legion_hold_side_00_team",
+   "legion_hold_side_01_team",
+   "legion_hold_side_00_team",
+   "legion_hold_side_01_team",
+   "legion_hold_side_02_team",
+   "legion_hold_side_00_team"
+  ],
+  "hold_roof": [
+   "legion_hold_roof_00",
+   "legion_hold_roof_01",
+   "legion_hold_roof_00",
+   "legion_hold_roof_01",
+   "legion_hold_roof_02",
+   "legion_hold_roof_00"
+  ],
+  "hold_roof_team": [
+   "legion_hold_roof_00_team",
+   "legion_hold_roof_01_team",
+   "legion_hold_roof_00_team",
+   "legion_hold_roof_01_team",
+   "legion_hold_roof_02_team",
+   "legion_hold_roof_00_team"
+  ],
+  "lock_front": [
+   "legion_lock_front_00",
+   "legion_lock_front_01",
+   "legion_lock_front_02",
+   "legion_hold_front_00"
+  ],
+  "lock_front_team": [
+   "legion_lock_front_00_team",
+   "legion_lock_front_01_team",
+   "legion_lock_front_02_team",
+   "legion_hold_front_00_team"
+  ],
+  "lock_side": [
+   "legion_lock_front_00",
+   "legion_lock_side_01",
+   "legion_lock_side_02",
+   "legion_hold_side_00"
+  ],
+  "lock_side_team": [
+   "legion_lock_front_00_team",
+   "legion_lock_side_01_team",
+   "legion_lock_side_02_team",
+   "legion_hold_side_00_team"
+  ],
+  "lock_roof": [
+   "legion_lock_front_00",
+   "legion_lock_roof_01",
+   "legion_lock_roof_02",
+   "legion_hold_roof_00"
+  ],
+  "lock_roof_team": [
+   "legion_lock_front_00_team",
+   "legion_lock_roof_01_team",
+   "legion_lock_roof_02_team",
+   "legion_hold_roof_00_team"
+  ],
+  "break_front": [
+   "legion_break_front_00",
+   "legion_break_front_01",
+   "legion_idle_00"
+  ],
+  "break_front_team": [
+   "legion_break_front_00_team",
+   "legion_break_front_01_team",
+   "legion_idle_00_team"
+  ],
+  "break_side": [
+   "legion_break_side_00",
+   "legion_break_front_01",
+   "legion_idle_00"
+  ],
+  "break_side_team": [
+   "legion_break_side_00_team",
+   "legion_break_front_01_team",
+   "legion_idle_00_team"
+  ],
+  "break_roof": [
+   "legion_break_roof_00",
+   "legion_break_front_01",
+   "legion_idle_00"
+  ],
+  "break_roof_team": [
+   "legion_break_roof_00_team",
+   "legion_break_front_01_team",
+   "legion_idle_00_team"
+  ],
+  "walk_front": [
+   "legion_walk_front_00",
+   "legion_walk_front_01",
+   "legion_walk_front_02",
+   "legion_walk_front_03",
+   "legion_walk_front_04",
+   "legion_walk_front_05"
+  ],
+  "walk_front_team": [
+   "legion_walk_front_00_team",
+   "legion_walk_front_01_team",
+   "legion_walk_front_02_team",
+   "legion_walk_front_03_team",
+   "legion_walk_front_04_team",
+   "legion_walk_front_05_team"
+  ],
+  "glance_front": [
+   "legion_glance_front_00",
+   "legion_glance_front_01"
+  ],
+  "glance_front_team": [
+   "legion_glance_front_00_team",
+   "legion_glance_front_01_team"
+  ],
+  "walk_side": [
+   "legion_walk_side_00",
+   "legion_walk_side_01",
+   "legion_walk_side_02",
+   "legion_walk_side_03",
+   "legion_walk_side_04",
+   "legion_walk_side_05"
+  ],
+  "walk_side_team": [
+   "legion_walk_side_00_team",
+   "legion_walk_side_01_team",
+   "legion_walk_side_02_team",
+   "legion_walk_side_03_team",
+   "legion_walk_side_04_team",
+   "legion_walk_side_05_team"
+  ],
+  "glance_side": [
+   "legion_glance_side_00",
+   "legion_glance_side_01"
+  ],
+  "glance_side_team": [
+   "legion_glance_side_00_team",
+   "legion_glance_side_01_team"
+  ],
+  "walk_roof": [
+   "legion_walk_roof_00",
+   "legion_walk_roof_01",
+   "legion_walk_roof_02",
+   "legion_walk_roof_03",
+   "legion_walk_roof_04",
+   "legion_walk_roof_05"
+  ],
+  "walk_roof_team": [
+   "legion_walk_roof_00_team",
+   "legion_walk_roof_01_team",
+   "legion_walk_roof_02_team",
+   "legion_walk_roof_03_team",
+   "legion_walk_roof_04_team",
+   "legion_walk_roof_05_team"
+  ],
+  "glance_roof": [
+   "legion_glance_roof_00",
+   "legion_glance_roof_01"
+  ],
+  "glance_roof_team": [
+   "legion_glance_roof_00_team",
+   "legion_glance_roof_01_team"
+  ]
+ },
+ "meta": {
+  "app": "ageborn art/blender pipeline",
+  "version": "2",
+  "image": "legion.sig1.x.hd.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 3072,
+   "h": 456
+  },
+  "scale": "3",
+  "ageborn": {
+   "visualId": "unit.legion",
+   "name": "Legion",
+   "heightLu": 68,
+   "widthLu": 47.2,
+   "pxPerLu": 2.46,
+   "feetPx": [
+    278,
+    400
+   ],
+   "anchorsLu": {
+    "head": [
+     2,
+     66
+    ],
+    "hitCenter": [
+     0,
+     32
+    ]
+   },
+   "facing": "right",
+   "note": "anchorsLu are screen-plane lu from the feet (x right, y up)",
+   "gait": "biped",
+   "extrasOf": "legion",
+   "clips": {
+    "hold_front": {
+     "frames": 3,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      0,
+      1,
+      2,
+      0
+     ],
+     "durationsMs": [
+      220,
+      200,
+      220,
+      200,
+      180,
+      180
+     ],
+     "durationMs": 1200,
+     "anchorsLu": {
+      "gladiusTip": [
+       [
+        28.0,
+        21.2
+       ],
+       [
+        28.4,
+        20.8
+       ],
+       [
+        28.2,
+        21.0
+       ]
+      ],
+      "shieldFront": [
+       [
+        17.5,
+        15.1
+       ],
+       [
+        17.9,
+        14.5
+       ],
+       [
+        17.7,
+        14.8
+       ]
+      ],
+      "shieldSide": [
+       [
+        17.5,
+        15.1
+       ],
+       [
+        17.9,
+        14.5
+       ],
+       [
+        17.7,
+        14.8
+       ]
+      ],
+      "shieldRoof": [
+       [
+        17.5,
+        15.1
+       ],
+       [
+        17.9,
+        14.5
+       ],
+       [
+        17.7,
+        14.8
+       ]
+      ]
+     }
+    },
+    "hold_side": {
+     "frames": 3,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      0,
+      1,
+      2,
+      0
+     ],
+     "durationsMs": [
+      220,
+      200,
+      220,
+      200,
+      180,
+      180
+     ],
+     "durationMs": 1200,
+     "anchorsLu": {
+      "gladiusTip": [
+       [
+        25.9,
+        21.5
+       ],
+       [
+        26.3,
+        21.1
+       ],
+       [
+        26.1,
+        21.3
+       ]
+      ],
+      "shieldFront": [
+       [
+        7.0,
+        14.8
+       ],
+       [
+        7.5,
+        14.4
+       ],
+       [
+        7.3,
+        14.6
+       ]
+      ],
+      "shieldSide": [
+       [
+        7.0,
+        14.8
+       ],
+       [
+        7.5,
+        14.4
+       ],
+       [
+        7.3,
+        14.6
+       ]
+      ],
+      "shieldRoof": [
+       [
+        7.0,
+        14.8
+       ],
+       [
+        7.5,
+        14.4
+       ],
+       [
+        7.3,
+        14.6
+       ]
+      ]
+     }
+    },
+    "hold_roof": {
+     "frames": 3,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      0,
+      1,
+      2,
+      0
+     ],
+     "durationsMs": [
+      220,
+      200,
+      220,
+      200,
+      180,
+      180
+     ],
+     "durationMs": 1200,
+     "anchorsLu": {
+      "gladiusTip": [
+       [
+        24.1,
+        24.5
+       ],
+       [
+        24.5,
+        24.2
+       ],
+       [
+        24.3,
+        24.4
+       ]
+      ],
+      "shieldFront": [
+       [
+        4.2,
+        55.6
+       ],
+       [
+        5.0,
+        55.2
+       ],
+       [
+        4.6,
+        55.4
+       ]
+      ],
+      "shieldSide": [
+       [
+        4.2,
+        55.6
+       ],
+       [
+        5.0,
+        55.2
+       ],
+       [
+        4.6,
+        55.4
+       ]
+      ],
+      "shieldRoof": [
+       [
+        4.2,
+        55.6
+       ],
+       [
+        5.0,
+        55.2
+       ],
+       [
+        4.6,
+        55.4
+       ]
+      ]
+     }
+    },
+    "lock_front": {
+     "frames": 4,
+     "loop": false,
+     "sequence": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "durationsMs": [
+      120,
+      80,
+      100,
+      100
+     ],
+     "durationMs": 400,
+     "anchorsLu": {
+      "gladiusTip": [
+       [
+        19.5,
+        23.4
+       ],
+       [
+        26.9,
+        20.6
+       ],
+       [
+        30.4,
+        19.7
+       ],
+       [
+        28.0,
+        21.2
+       ]
+      ],
+      "shieldFront": [
+       [
+        8.1,
+        24.1
+       ],
+       [
+        14.4,
+        14.2
+       ],
+       [
+        18.9,
+        12.8
+       ],
+       [
+        17.5,
+        15.1
+       ]
+      ],
+      "shieldSide": [
+       [
+        8.1,
+        24.1
+       ],
+       [
+        14.4,
+        14.2
+       ],
+       [
+        18.9,
+        12.8
+       ],
+       [
+        17.5,
+        15.1
+       ]
+      ],
+      "shieldRoof": [
+       [
+        8.1,
+        24.1
+       ],
+       [
+        14.4,
+        14.2
+       ],
+       [
+        18.9,
+        12.8
+       ],
+       [
+        17.5,
+        15.1
+       ]
+      ]
+     }
+    },
+    "lock_side": {
+     "frames": 4,
+     "loop": false,
+     "sequence": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "durationsMs": [
+      120,
+      80,
+      100,
+      100
+     ],
+     "durationMs": 400,
+     "anchorsLu": {
+      "gladiusTip": [
+       [
+        19.5,
+        23.4
+       ],
+       [
+        24.7,
+        20.9
+       ],
+       [
+        28.1,
+        20.0
+       ],
+       [
+        25.9,
+        21.5
+       ]
+      ],
+      "shieldFront": [
+       [
+        8.1,
+        24.1
+       ],
+       [
+        4.9,
+        13.9
+       ],
+       [
+        7.6,
+        12.4
+       ],
+       [
+        7.0,
+        14.8
+       ]
+      ],
+      "shieldSide": [
+       [
+        8.1,
+        24.1
+       ],
+       [
+        4.9,
+        13.9
+       ],
+       [
+        7.6,
+        12.4
+       ],
+       [
+        7.0,
+        14.8
+       ]
+      ],
+      "shieldRoof": [
+       [
+        8.1,
+        24.1
+       ],
+       [
+        4.9,
+        13.9
+       ],
+       [
+        7.6,
+        12.4
+       ],
+       [
+        7.0,
+        14.8
+       ]
+      ]
+     }
+    },
+    "lock_roof": {
+     "frames": 4,
+     "loop": false,
+     "sequence": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "durationsMs": [
+      120,
+      80,
+      100,
+      100
+     ],
+     "durationMs": 400,
+     "anchorsLu": {
+      "gladiusTip": [
+       [
+        19.5,
+        23.4
+       ],
+       [
+        22.9,
+        23.9
+       ],
+       [
+        26.2,
+        23.1
+       ],
+       [
+        24.1,
+        24.5
+       ]
+      ],
+      "shieldFront": [
+       [
+        8.1,
+        24.1
+       ],
+       [
+        3.6,
+        49.6
+       ],
+       [
+        4.6,
+        49.6
+       ],
+       [
+        4.2,
+        55.6
+       ]
+      ],
+      "shieldSide": [
+       [
+        8.1,
+        24.1
+       ],
+       [
+        3.6,
+        49.6
+       ],
+       [
+        4.6,
+        49.6
+       ],
+       [
+        4.2,
+        55.6
+       ]
+      ],
+      "shieldRoof": [
+       [
+        8.1,
+        24.1
+       ],
+       [
+        3.6,
+        49.6
+       ],
+       [
+        4.6,
+        49.6
+       ],
+       [
+        4.2,
+        55.6
+       ]
+      ]
+     }
+    },
+    "break_front": {
+     "frames": 3,
+     "loop": false,
+     "sequence": [
+      0,
+      1,
+      2
+     ],
+     "durationsMs": [
+      100,
+      100,
+      100
+     ],
+     "durationMs": 300,
+     "anchorsLu": {
+      "gladiusTip": [
+       [
+        32.0,
+        40.7
+       ],
+       [
+        17.6,
+        65.8
+       ],
+       [
+        32.8,
+        36.3
+       ]
+      ],
+      "shieldFront": [
+       [
+        14.4,
+        14.2
+       ],
+       [
+        5.2,
+        19.9
+       ],
+       [
+        8.6,
+        23.2
+       ]
+      ],
+      "shieldSide": [
+       [
+        14.4,
+        14.2
+       ],
+       [
+        5.2,
+        19.9
+       ],
+       [
+        8.6,
+        23.2
+       ]
+      ],
+      "shieldRoof": [
+       [
+        14.4,
+        14.2
+       ],
+       [
+        5.2,
+        19.9
+       ],
+       [
+        8.6,
+        23.2
+       ]
+      ]
+     }
+    },
+    "break_side": {
+     "frames": 3,
+     "loop": false,
+     "sequence": [
+      0,
+      1,
+      2
+     ],
+     "durationsMs": [
+      100,
+      100,
+      100
+     ],
+     "durationMs": 300,
+     "anchorsLu": {
+      "gladiusTip": [
+       [
+        29.0,
+        42.7
+       ],
+       [
+        17.6,
+        65.8
+       ],
+       [
+        32.8,
+        36.3
+       ]
+      ],
+      "shieldFront": [
+       [
+        4.9,
+        13.9
+       ],
+       [
+        5.2,
+        19.9
+       ],
+       [
+        8.6,
+        23.2
+       ]
+      ],
+      "shieldSide": [
+       [
+        4.9,
+        13.9
+       ],
+       [
+        5.2,
+        19.9
+       ],
+       [
+        8.6,
+        23.2
+       ]
+      ],
+      "shieldRoof": [
+       [
+        4.9,
+        13.9
+       ],
+       [
+        5.2,
+        19.9
+       ],
+       [
+        8.6,
+        23.2
+       ]
+      ]
+     }
+    },
+    "break_roof": {
+     "frames": 3,
+     "loop": false,
+     "sequence": [
+      0,
+      1,
+      2
+     ],
+     "durationsMs": [
+      100,
+      100,
+      100
+     ],
+     "durationMs": 300,
+     "anchorsLu": {
+      "gladiusTip": [
+       [
+        26.3,
+        47.5
+       ],
+       [
+        17.6,
+        65.8
+       ],
+       [
+        32.8,
+        36.3
+       ]
+      ],
+      "shieldFront": [
+       [
+        3.6,
+        49.6
+       ],
+       [
+        5.2,
+        19.9
+       ],
+       [
+        8.6,
+        23.2
+       ]
+      ],
+      "shieldSide": [
+       [
+        3.6,
+        49.6
+       ],
+       [
+        5.2,
+        19.9
+       ],
+       [
+        8.6,
+        23.2
+       ]
+      ],
+      "shieldRoof": [
+       [
+        3.6,
+        49.6
+       ],
+       [
+        5.2,
+        19.9
+       ],
+       [
+        8.6,
+        23.2
+       ]
+      ]
+     }
+    },
+    "walk_front": {
+     "frames": 6,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "durationsMs": [
+      120,
+      120,
+      120,
+      120,
+      120,
+      120
+     ],
+     "durationMs": 720,
+     "gait": "biped",
+     "gaitSpeedLuPerS": 40.6,
+     "cycleMs": 720,
+     "anchorsLu": {
+      "gladiusTip": [
+       [
+        27.8,
+        24.1
+       ],
+       [
+        27.9,
+        22.4
+       ],
+       [
+        27.9,
+        24.5
+       ],
+       [
+        27.8,
+        24.1
+       ],
+       [
+        28.3,
+        22.0
+       ],
+       [
+        28.3,
+        24.0
+       ]
+      ],
+      "shieldFront": [
+       [
+        17.2,
+        17.9
+       ],
+       [
+        18.3,
+        16.3
+       ],
+       [
+        18.3,
+        18.3
+       ],
+       [
+        17.2,
+        17.9
+       ],
+       [
+        17.0,
+        16.1
+       ],
+       [
+        17.0,
+        18.1
+       ]
+      ],
+      "shieldSide": [
+       [
+        17.2,
+        17.9
+       ],
+       [
+        18.3,
+        16.3
+       ],
+       [
+        18.3,
+        18.3
+       ],
+       [
+        17.2,
+        17.9
+       ],
+       [
+        17.0,
+        16.1
+       ],
+       [
+        17.0,
+        18.1
+       ]
+      ],
+      "shieldRoof": [
+       [
+        17.2,
+        17.9
+       ],
+       [
+        18.3,
+        16.3
+       ],
+       [
+        18.3,
+        18.3
+       ],
+       [
+        17.2,
+        17.9
+       ],
+       [
+        17.0,
+        16.1
+       ],
+       [
+        17.0,
+        18.1
+       ]
+      ]
+     }
+    },
+    "glance_front": {
+     "frames": 2,
+     "loop": false,
+     "sequence": [
+      0,
+      1
+     ],
+     "durationsMs": [
+      60,
+      70
+     ],
+     "durationMs": 130,
+     "anchorsLu": {
+      "gladiusTip": [
+       [
+        28.0,
+        21.2
+       ],
+       [
+        28.0,
+        21.2
+       ]
+      ],
+      "shieldFront": [
+       [
+        15.5,
+        15.3
+       ],
+       [
+        18.3,
+        15.0
+       ]
+      ],
+      "shieldSide": [
+       [
+        15.5,
+        15.3
+       ],
+       [
+        18.3,
+        15.0
+       ]
+      ],
+      "shieldRoof": [
+       [
+        15.5,
+        15.3
+       ],
+       [
+        18.3,
+        15.0
+       ]
+      ]
+     }
+    },
+    "walk_side": {
+     "frames": 6,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "durationsMs": [
+      120,
+      120,
+      120,
+      120,
+      120,
+      120
+     ],
+     "durationMs": 720,
+     "gait": "biped",
+     "gaitSpeedLuPerS": 40.6,
+     "cycleMs": 720,
+     "anchorsLu": {
+      "gladiusTip": [
+       [
+        25.6,
+        24.4
+       ],
+       [
+        25.8,
+        22.7
+       ],
+       [
+        25.8,
+        24.8
+       ],
+       [
+        25.6,
+        24.4
+       ],
+       [
+        26.2,
+        22.3
+       ],
+       [
+        26.2,
+        24.3
+       ]
+      ],
+      "shieldFront": [
+       [
+        6.8,
+        17.3
+       ],
+       [
+        7.9,
+        16.0
+       ],
+       [
+        7.9,
+        18.1
+       ],
+       [
+        6.8,
+        17.3
+       ],
+       [
+        6.5,
+        15.9
+       ],
+       [
+        6.5,
+        18.0
+       ]
+      ],
+      "shieldSide": [
+       [
+        6.8,
+        17.3
+       ],
+       [
+        7.9,
+        16.0
+       ],
+       [
+        7.9,
+        18.1
+       ],
+       [
+        6.8,
+        17.3
+       ],
+       [
+        6.5,
+        15.9
+       ],
+       [
+        6.5,
+        18.0
+       ]
+      ],
+      "shieldRoof": [
+       [
+        6.8,
+        17.3
+       ],
+       [
+        7.9,
+        16.0
+       ],
+       [
+        7.9,
+        18.1
+       ],
+       [
+        6.8,
+        17.3
+       ],
+       [
+        6.5,
+        15.9
+       ],
+       [
+        6.5,
+        18.0
+       ]
+      ]
+     }
+    },
+    "glance_side": {
+     "frames": 2,
+     "loop": false,
+     "sequence": [
+      0,
+      1
+     ],
+     "durationsMs": [
+      60,
+      70
+     ],
+     "durationMs": 130,
+     "anchorsLu": {
+      "gladiusTip": [
+       [
+        25.9,
+        21.5
+       ],
+       [
+        25.9,
+        21.5
+       ]
+      ],
+      "shieldFront": [
+       [
+        5.1,
+        15.0
+       ],
+       [
+        7.8,
+        14.7
+       ]
+      ],
+      "shieldSide": [
+       [
+        5.1,
+        15.0
+       ],
+       [
+        7.8,
+        14.7
+       ]
+      ],
+      "shieldRoof": [
+       [
+        5.1,
+        15.0
+       ],
+       [
+        7.8,
+        14.7
+       ]
+      ]
+     }
+    },
+    "walk_roof": {
+     "frames": 6,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "durationsMs": [
+      120,
+      120,
+      120,
+      120,
+      120,
+      120
+     ],
+     "durationMs": 720,
+     "gait": "biped",
+     "gaitSpeedLuPerS": 40.6,
+     "cycleMs": 720,
+     "anchorsLu": {
+      "gladiusTip": [
+       [
+        23.9,
+        24.5
+       ],
+       [
+        24.0,
+        22.9
+       ],
+       [
+        24.0,
+        24.9
+       ],
+       [
+        23.9,
+        24.5
+       ],
+       [
+        24.4,
+        22.5
+       ],
+       [
+        24.4,
+        24.5
+       ]
+      ],
+      "shieldFront": [
+       [
+        2.9,
+        55.3
+       ],
+       [
+        5.4,
+        54.0
+       ],
+       [
+        5.4,
+        56.0
+       ],
+       [
+        2.9,
+        55.3
+       ],
+       [
+        4.3,
+        53.9
+       ],
+       [
+        4.3,
+        55.9
+       ]
+      ],
+      "shieldSide": [
+       [
+        2.9,
+        55.3
+       ],
+       [
+        5.4,
+        54.0
+       ],
+       [
+        5.4,
+        56.0
+       ],
+       [
+        2.9,
+        55.3
+       ],
+       [
+        4.3,
+        53.9
+       ],
+       [
+        4.3,
+        55.9
+       ]
+      ],
+      "shieldRoof": [
+       [
+        2.9,
+        55.3
+       ],
+       [
+        5.4,
+        54.0
+       ],
+       [
+        5.4,
+        56.0
+       ],
+       [
+        2.9,
+        55.3
+       ],
+       [
+        4.3,
+        53.9
+       ],
+       [
+        4.3,
+        55.9
+       ]
+      ]
+     }
+    },
+    "glance_roof": {
+     "frames": 2,
+     "loop": false,
+     "sequence": [
+      0,
+      1
+     ],
+     "durationsMs": [
+      60,
+      70
+     ],
+     "durationMs": 130,
+     "anchorsLu": {
+      "gladiusTip": [
+       [
+        24.1,
+        24.5
+       ],
+       [
+        24.1,
+        24.5
+       ]
+      ],
+      "shieldFront": [
+       [
+        4.3,
+        53.7
+       ],
+       [
+        4.2,
+        56.4
+       ]
+      ],
+      "shieldSide": [
+       [
+        4.3,
+        53.7
+       ],
+       [
+        4.2,
+        56.4
+       ]
+      ],
+      "shieldRoof": [
+       [
+        4.3,
+        53.7
+       ],
+       [
+        4.2,
+        56.4
+       ]
+      ]
+     }
+    }
+   },
+   "team": {
+    "mode": "tint-underlay",
+    "frameSuffix": "_team",
+    "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
+   },
+   "poseSheet": "sig1",
+   "drop": 1
+  }
+ }
+}

@@ -1,0 +1,409 @@
+{
+ "frames": {
+  "hide_shield_shield_lock_00": {
+   "frame": {
+    "x": 2,
+    "y": 98,
+    "w": 71,
+    "h": 85
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 85,
+    "y": 88,
+    "w": 71,
+    "h": 85
+   },
+   "sourceSize": {
+    "w": 226,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.49558,
+    "y": 0.86979
+   }
+  },
+  "hide_shield_shield_lock_00_team": {
+   "frame": {
+    "x": 311,
+    "y": 125,
+    "w": 59,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 89,
+    "y": 108,
+    "w": 59,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 226,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.49558,
+    "y": 0.86979
+   }
+  },
+  "hide_shield_shield_lock_01": {
+   "frame": {
+    "x": 157,
+    "y": 95,
+    "w": 83,
+    "h": 82
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 89,
+    "y": 94,
+    "w": 83,
+    "h": 82
+   },
+   "sourceSize": {
+    "w": 226,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.49558,
+    "y": 0.86979
+   }
+  },
+  "hide_shield_shield_lock_01_team": {
+   "frame": {
+    "x": 233,
+    "y": 2,
+    "w": 70,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 93,
+    "y": 117,
+    "w": 70,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 226,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.49558,
+    "y": 0.86979
+   }
+  },
+  "hide_shield_shield_lock_02": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 72,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 93,
+    "y": 84,
+    "w": 72,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 226,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.49558,
+    "y": 0.86979
+   }
+  },
+  "hide_shield_shield_lock_02_team": {
+   "frame": {
+    "x": 244,
+    "y": 125,
+    "w": 63,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 94,
+    "y": 109,
+    "w": 63,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 226,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.49558,
+    "y": 0.86979
+   }
+  },
+  "hide_shield_shield_lock_03": {
+   "frame": {
+    "x": 78,
+    "y": 2,
+    "w": 73,
+    "h": 90
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 92,
+    "y": 86,
+    "w": 73,
+    "h": 90
+   },
+   "sourceSize": {
+    "w": 226,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.49558,
+    "y": 0.86979
+   }
+  },
+  "hide_shield_shield_lock_03_team": {
+   "frame": {
+    "x": 244,
+    "y": 63,
+    "w": 65,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 93,
+    "y": 111,
+    "w": 65,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 226,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.49558,
+    "y": 0.86979
+   }
+  },
+  "hide_shield_shield_lock_04": {
+   "frame": {
+    "x": 155,
+    "y": 2,
+    "w": 74,
+    "h": 89
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 92,
+    "y": 87,
+    "w": 74,
+    "h": 89
+   },
+   "sourceSize": {
+    "w": 226,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.49558,
+    "y": 0.86979
+   }
+  },
+  "hide_shield_shield_lock_04_team": {
+   "frame": {
+    "x": 313,
+    "y": 63,
+    "w": 65,
+    "h": 57
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 93,
+    "y": 112,
+    "w": 65,
+    "h": 57
+   },
+   "sourceSize": {
+    "w": 226,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.49558,
+    "y": 0.86979
+   }
+  },
+  "hide_shield_shield_lock_05": {
+   "frame": {
+    "x": 78,
+    "y": 96,
+    "w": 75,
+    "h": 89
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 92,
+    "y": 87,
+    "w": 75,
+    "h": 89
+   },
+   "sourceSize": {
+    "w": 226,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.49558,
+    "y": 0.86979
+   }
+  },
+  "hide_shield_shield_lock_05_team": {
+   "frame": {
+    "x": 307,
+    "y": 2,
+    "w": 67,
+    "h": 57
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 93,
+    "y": 112,
+    "w": 67,
+    "h": 57
+   },
+   "sourceSize": {
+    "w": 226,
+    "h": 192
+   },
+   "anchor": {
+    "x": 0.49558,
+    "y": 0.86979
+   }
+  }
+ },
+ "animations": {
+  "shield_lock": [
+   "hide_shield_shield_lock_00",
+   "hide_shield_shield_lock_01",
+   "hide_shield_shield_lock_02",
+   "hide_shield_shield_lock_03",
+   "hide_shield_shield_lock_04",
+   "hide_shield_shield_lock_05",
+   "hide_shield_shield_lock_04"
+  ],
+  "shield_lock_team": [
+   "hide_shield_shield_lock_00_team",
+   "hide_shield_shield_lock_01_team",
+   "hide_shield_shield_lock_02_team",
+   "hide_shield_shield_lock_03_team",
+   "hide_shield_shield_lock_04_team",
+   "hide_shield_shield_lock_05_team",
+   "hide_shield_shield_lock_04_team"
+  ]
+ },
+ "meta": {
+  "app": "ageborn art/blender pipeline",
+  "version": "2",
+  "image": "hide_shield.sig1.x.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 384,
+   "h": 188
+  },
+  "scale": "1.5",
+  "ageborn": {
+   "visualId": "unit.hide_shield",
+   "name": "Hide Shield",
+   "heightLu": 66,
+   "widthLu": 51.6,
+   "pxPerLu": 1.23,
+   "feetPx": [
+    112.0,
+    167.0
+   ],
+   "anchorsLu": {
+    "head": [
+     2,
+     64
+    ],
+    "hitCenter": [
+     0,
+     30
+    ]
+   },
+   "facing": "right",
+   "note": "anchorsLu are screen-plane lu from the feet (x right, y up)",
+   "gait": "biped",
+   "extrasOf": "hide_shield",
+   "clips": {
+    "shield_lock": {
+     "frames": 6,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      4
+     ],
+     "durationsMs": [
+      80,
+      90,
+      90,
+      220,
+      180,
+      220,
+      180
+     ],
+     "durationMs": 1060,
+     "loopFrom": 3,
+     "anchorsLu": {
+      "axeHead": [
+       [
+        3.9,
+        56.5
+       ],
+       [
+        3.9,
+        52.5
+       ],
+       [
+        2.1,
+        60.6
+       ],
+       [
+        1.7,
+        58.4
+       ],
+       [
+        3.3,
+        58.2
+       ],
+       [
+        5.0,
+        57.9
+       ]
+      ]
+     }
+    }
+   },
+   "team": {
+    "mode": "tint-underlay",
+    "frameSuffix": "_team",
+    "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
+   },
+   "poseSheet": "sig1",
+   "drop": 1
+  }
+ }
+}

@@ -67,6 +67,19 @@ const ONLINE: OnlineNameTables = {
   ],
   maxLength: 14,
   trophySpread: 80,
+  // Queue item 9 (design item9-item1 6.6): a found player's rank (lowest, usual, highest) by arena, from the trophy
+  // curve plus War Path and Daily wins; `tools/economy.ts` checks the usual rank against the engaged player's.
+  rankBands: [
+    [1, 2, 5],
+    [2, 4, 8],
+    [4, 6, 12],
+    [5, 7, 16],
+    [6, 9, 20],
+    [7, 10, 24],
+    [8, 11, 30],
+    [9, 13, 40],
+  ],
+  frameOddsBp: { army: 6000, older: 2000, codex: 1200, none: 800 },
 };
 
 export const names: NameTables = {

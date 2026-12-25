@@ -1,0 +1,292 @@
+{
+ "frames": {
+  "graviton_halberdier_spear_set_00": {
+   "frame": {
+    "x": 774,
+    "y": 2,
+    "w": 255,
+    "h": 174
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 262,
+    "y": 272,
+    "w": 255,
+    "h": 174
+   },
+   "sourceSize": {
+    "w": 684,
+    "h": 504
+   },
+   "anchor": {
+    "x": 0.45322,
+    "y": 0.83333
+   }
+  },
+  "graviton_halberdier_spear_set_00_team": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 189,
+    "h": 183
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 259,
+    "y": 263,
+    "w": 189,
+    "h": 183
+   },
+   "sourceSize": {
+    "w": 684,
+    "h": 504
+   },
+   "anchor": {
+    "x": 0.45322,
+    "y": 0.83333
+   }
+  },
+  "graviton_halberdier_spear_set_01": {
+   "frame": {
+    "x": 1033,
+    "y": 2,
+    "w": 255,
+    "h": 174
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 262,
+    "y": 272,
+    "w": 255,
+    "h": 174
+   },
+   "sourceSize": {
+    "w": 684,
+    "h": 504
+   },
+   "anchor": {
+    "x": 0.45322,
+    "y": 0.83333
+   }
+  },
+  "graviton_halberdier_spear_set_01_team": {
+   "frame": {
+    "x": 195,
+    "y": 2,
+    "w": 189,
+    "h": 183
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 259,
+    "y": 263,
+    "w": 189,
+    "h": 183
+   },
+   "sourceSize": {
+    "w": 684,
+    "h": 504
+   },
+   "anchor": {
+    "x": 0.45322,
+    "y": 0.83333
+   }
+  },
+  "graviton_halberdier_spear_set_02": {
+   "frame": {
+    "x": 1551,
+    "y": 2,
+    "w": 254,
+    "h": 174
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 262,
+    "y": 272,
+    "w": 254,
+    "h": 174
+   },
+   "sourceSize": {
+    "w": 684,
+    "h": 504
+   },
+   "anchor": {
+    "x": 0.45322,
+    "y": 0.83333
+   }
+  },
+  "graviton_halberdier_spear_set_02_team": {
+   "frame": {
+    "x": 388,
+    "y": 2,
+    "w": 189,
+    "h": 183
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 258,
+    "y": 263,
+    "w": 189,
+    "h": 183
+   },
+   "sourceSize": {
+    "w": 684,
+    "h": 504
+   },
+   "anchor": {
+    "x": 0.45322,
+    "y": 0.83333
+   }
+  },
+  "graviton_halberdier_spear_set_03": {
+   "frame": {
+    "x": 1292,
+    "y": 2,
+    "w": 255,
+    "h": 174
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 262,
+    "y": 272,
+    "w": 255,
+    "h": 174
+   },
+   "sourceSize": {
+    "w": 684,
+    "h": 504
+   },
+   "anchor": {
+    "x": 0.45322,
+    "y": 0.83333
+   }
+  },
+  "graviton_halberdier_spear_set_03_team": {
+   "frame": {
+    "x": 581,
+    "y": 2,
+    "w": 189,
+    "h": 183
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 259,
+    "y": 263,
+    "w": 189,
+    "h": 183
+   },
+   "sourceSize": {
+    "w": 684,
+    "h": 504
+   },
+   "anchor": {
+    "x": 0.45322,
+    "y": 0.83333
+   }
+  }
+ },
+ "animations": {
+  "spear_set": [
+   "graviton_halberdier_spear_set_00",
+   "graviton_halberdier_spear_set_01",
+   "graviton_halberdier_spear_set_02",
+   "graviton_halberdier_spear_set_03"
+  ],
+  "spear_set_team": [
+   "graviton_halberdier_spear_set_00_team",
+   "graviton_halberdier_spear_set_01_team",
+   "graviton_halberdier_spear_set_02_team",
+   "graviton_halberdier_spear_set_03_team"
+  ]
+ },
+ "meta": {
+  "app": "ageborn art/blender pipeline",
+  "version": "2",
+  "image": "graviton_halberdier.sig.x.hd.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 2048,
+   "h": 188
+  },
+  "scale": "3",
+  "ageborn": {
+   "visualId": "unit.graviton_halberdier",
+   "name": "Graviton Halberdier",
+   "heightLu": 72,
+   "widthLu": 104.5,
+   "pxPerLu": 2.46,
+   "feetPx": [
+    310,
+    420
+   ],
+   "anchorsLu": {
+    "head": [
+     2,
+     70
+    ],
+    "hitCenter": [
+     0,
+     33
+    ]
+   },
+   "facing": "right",
+   "note": "anchorsLu are screen-plane lu from the feet (x right, y up)",
+   "gait": "biped",
+   "extrasOf": "graviton_halberdier",
+   "clips": {
+    "spear_set": {
+     "frames": 4,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "durationsMs": [
+      200,
+      180,
+      200,
+      180
+     ],
+     "durationMs": 760,
+     "anchorsLu": {
+      "bladeTip": [
+       [
+        78.1,
+        31.0
+       ],
+       [
+        77.7,
+        32.3
+       ],
+       [
+        77.3,
+        33.5
+       ],
+       [
+        77.7,
+        32.3
+       ]
+      ]
+     }
+    }
+   },
+   "team": {
+    "mode": "tint-underlay",
+    "frameSuffix": "_team",
+    "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
+   },
+   "poseSheet": "sig",
+   "drop": null
+  }
+ }
+}

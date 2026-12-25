@@ -42,6 +42,7 @@ import type { ClipDef } from '../types';
 import { puppetById } from '../library';
 import { renderPortrait } from '../portraits';
 import { portraitStillBase, renderStillPortrait } from './atlasPortrait';
+import { previewSheets, renderPreviewPortrait, renderPreviewWorldPortrait } from './portraitPreview';
 import { partSprite, PuffList, tintPartSprite } from './procedural/shared';
 import { aimedBulge, classicBulge } from '../effects/flight';
 import { leanPolicyOf, unitAimFor, type ClipAim, type LeanPolicy, type UnitAim } from '../unitAim';
@@ -246,6 +247,42 @@ const POSE_ANIMS: ReadonlySet<string> = new Set(['charge', 'shield_lock', 'spear
 function isPoseAnim(anim: string): boolean {
   return POSE_ANIMS.has(anim) || anim.startsWith('hold_') || anim.startsWith('walk_');
 }
+/**
+ * Drop 2's Firing Line (items 51/52, A18.17.5): the front member's kneel (`kneel_fire`: it kneels in once, then holds a
+ * kneeling aim) and the shot it fires from it (`kneel_shot`: the attack's timing, starting and ending in that aim and
+ * never rising; aimed up at flyers by its own aimed variants). While a unit kneels, its shots play the kneeling shot and
+ * a hit shows as the reaction alone (the standing hit clip would stand it up), so it kneels for its whole time in the
+ * line.
+ */
+const KNEEL_STANCE = 'kneel_fire';
+const KNEEL_SHOT = 'kneel_shot';
+/** The Firing Line's kneeling shot or one of its aimed variants (`kneel_shot_up45`, ...). */
+function isKneelShot(anim: string): boolean {
+  return anim === KNEEL_SHOT || aimedBaseOf(anim) === KNEEL_SHOT;
+}
+/**
+ * Drop 2's Square (A18.17.5): the line's brace against a charger. A unit standing in it takes its hits braced, as the
+ * kneel does (`braced()`: the hit clip would stand it up into the guard and the brace would lock in again after).
+ */
+const SQUARE_STANCE = 'square';
+/**
+ * Stances whose lock is the move into them from the guard (the kneel, the Square's brace): one asked for under an
+ * action, or covered by an action that starts from the guard (a standing shot, the Square's shots among them), locks
+ * once that action ends instead of cutting into its held part.
+ */
+const RELOCK_STANCES: ReadonlySet<string> = new Set([KNEEL_STANCE, SQUARE_STANCE]);
+/**
+ * Drop 2's one-shot poses that start their own motion (the tunneler's dig and breakout, the skirmisher's hop back):
+ * they cut straight in, as an attack does. A dissolve from the walk showed the last walk frame as a ghost over them
+ * (a tunneler surfacing from its hidden walk underground stood up for a frame before it burst out).
+ */
+const CUT_IN_POSES: ReadonlySet<string> = new Set(['burrow', 'surface', 'hop_back']);
+
+/** The length of a looping pose's lock (the steps before `loopFrom`) at the track's length, ms; 0 without one. */
+function lockMs(tr: Pick<Track, 'durationMs' | 'steps' | 'loopFrom'>): number {
+  const total = tr.steps.reduce((a, b) => a + b, 0);
+  return tr.loopFrom > 0 && total > 0 ? (tr.steps.slice(0, tr.loopFrom).reduce((a, b) => a + b, 0) / total) * tr.durationMs : 0;
+}
 
 /** Clips that loop; every other clip plays once (and never inherits the loop of the clip it falls back to). */
 const LOOP_CLIPS: ReadonlySet<string> = new Set(['idle', 'walk', 'victory', 'stun']);
@@ -447,6 +484,36 @@ export interface AtlasOptions {
    * where it applies (`wantsWorldHd`: an HD screen outside Lite, unless the device reports little memory); default off.
    */
   worldHd?: boolean;
+  /**
+   * The signature drop the game's content carries (0, the default: none; the app passes `LIVE_SIGNATURE_DROP`, or a
+   * preview's drop). A unit sheet's pose sheets owned by this drop or an earlier one load with its extras sheet; the
+   * rest only on a pose's first use (`poseSheets`).
+   */
+  signatureDrop?: number;
+  /**
+   * The drop-only pose sheets of a unit sheet (`<slug>.sig<N>.x.json`: the signature and formation poses only a drop
+   * plays, kept out of the extras sheet live battles load; `manifest.units.ts` `poseSheetsOf`). Default: none.
+   */
+  poseSheets?: (source: string) => readonly PoseSheet[];
+}
+
+/**
+ * A unit sheet's drop-only pose sheet (`<slug>.<sheet>.x.json` and `.x.hd.json`, next to its extras sheet): the poses
+ * of the signature drop that owns them (the pipeline's `pose_drops.gen.json`), which only a battle on that drop's
+ * content (or a later one) loads. Its frames may name the core or extras sheet's frames (merged first).
+ */
+export interface PoseSheet {
+  /** The file infix: `sig<N>` for the poses drop N owns, `sig` for poses no drop owns yet (loaded on first use only). */
+  readonly sheet: string;
+  /** The drop that owns the sheet's poses, or null for none yet. */
+  readonly drop: number | null;
+  /** The clips it holds (the poses and their aimed variants). */
+  readonly clips: readonly string[];
+}
+
+/** `.../<slug>.json` → `.../<slug>.<sheet>.x.json`, and `.hd.json` → `.<sheet>.x.hd.json` (a pose sheet's file). */
+export function poseSheetUrl(url: string, sheet: string): string {
+  return url.replace(/(\.hd)?\.json$/, (_m, hd: string | undefined) => `.${sheet}.x${hd ?? ''}.json`);
 }
 
 /**
@@ -489,10 +556,12 @@ interface SheetSet {
   readonly views: Map<string, number>;
   /** Unloads in flight: a new load of the same sheet waits for them (Pixi's loader would hand back the asset it is destroying). */
   readonly unloading: Map<string, Promise<void>>;
+  /** Pose sheets loaded or loading into a loaded sheet, by `<source>|<sheet>` (settles once merged or failed). */
+  readonly poses: Map<string, Promise<void>>;
 }
 
 function sheetSet(hd: boolean): SheetSet {
-  return { hd, sheets: new Map(), failed: new Set(), pending: new Map(), extrasPending: new Map(), urls: new Map(), sources: new Map(), views: new Map(), unloading: new Map() };
+  return { hd, sheets: new Map(), failed: new Set(), pending: new Map(), extrasPending: new Map(), urls: new Map(), sources: new Map(), views: new Map(), unloading: new Map(), poses: new Map() };
 }
 
 /** Device px per lu above which the HD unit sheets are worth their download (1x sheets are 1.23 px/lu). */
@@ -880,35 +949,104 @@ export class AtlasAdapter implements VisualAdapter {
   /**
    * Loads `<slug>.x.json` (or `.x.hd.json`) when the manifest lists variant clips the core sheet does
    * not have, and merges its animations into the loaded sheet. Views pick variants only from what has
-   * loaded, so a missing or failed extras sheet just keeps attack A.
+   * loaded, so a missing or failed extras sheet just keeps attack A. The sheet's pose sheets owned by the content's
+   * signature drop or an earlier one (`signatureDrop`, `poseSheets`) load with it and merge after it (their frames
+   * may name its frames); the others wait for a pose's first use (`wantPose`), so a live battle loads none.
    */
   private loadExtras(set: SheetSet, source: string, core: AtlasData, coreUrl: string): void {
     const def = this.o.entries().find((d) => d.kind === 'atlas' && d.source === source);
     if (!def) return;
-    // (aimed variants, contract C2, live in the extras sheet too: the manifest lists them)
-    const missing = Object.keys(def.clips).filter((c) => (EXTRA_CLIPS.includes(c) || aimedBaseOf(c) !== null) && !core.animations[def.clips[c]?.ref ?? c]);
-    if (missing.length === 0) return;
-    const xUrl = extrasSheetUrl(coreUrl);
-    const plainX = extrasSheetUrl(this.url(source));
-    const got = { url: xUrl };
-    // (an HD extras file that fails falls back to the plain one, which another set may hold too: `urlHolders`)
-    const p = (
-      xUrl === plainX
-        ? this.loadFile(set, xUrl)
-        : this.loadFile(set, xUrl).catch(() => {
-            got.url = plainX;
-            return this.loadFile(set, plainX);
-          })
-    )
-      .then((x) => {
-        set.urls.set(source, [...(set.urls.get(source) ?? []), got.url]);
-        this.adopt(set, source, x);
-        const added = mergeExtras(core, x);
-        if (added.length === 0) console.warn(`[visuals] extras sheet "${xUrl}" added no clips (scale mismatch or missing frames)`);
-      })
-      .catch((e: unknown) => console.warn(`[visuals] extras sheet for "${source}" failed to load; attack A is used`, e))
-      .finally(() => set.extrasPending.delete(source));
-    set.extrasPending.set(source, p);
+    const poses = this.o.poseSheets?.(source) ?? [];
+    const inPoseSheet = new Set(poses.flatMap((p) => p.clips));
+    // (aimed variants, contract C2, live in the extras sheet too: the manifest lists them; a pose sheet's clips, an
+    // aimed kneeling shot among them, are not the extras sheet's)
+    const missing = Object.keys(def.clips).filter((c) => !inPoseSheet.has(c) && (EXTRA_CLIPS.includes(c) || aimedBaseOf(c) !== null) && !core.animations[def.clips[c]?.ref ?? c]);
+    const drop = this.o.signatureDrop ?? 0;
+    const owned = poses.filter((p) => p.drop !== null && p.drop <= drop);
+    if (missing.length === 0 && owned.length === 0) return;
+    // every file starts loading now; the merges go in order (the extras sheet first)
+    const x = missing.length > 0 ? this.fetchSheet(set, extrasSheetUrl(coreUrl), extrasSheetUrl(this.url(source))) : null;
+    const loads = owned.map((p) => ({ p, file: this.fetchSheet(set, poseSheetUrl(coreUrl, p.sheet), poseSheetUrl(this.url(source), p.sheet)) }));
+    const xDone = (async () => {
+      if (!x) return;
+      try {
+        this.mergeLoaded(set, source, core, await x, 'extras sheet');
+      } catch (e: unknown) {
+        console.warn(`[visuals] extras sheet for "${source}" failed to load; attack A is used`, e);
+      }
+    })();
+    for (const { p, file } of loads) {
+      set.poses.set(
+        `${source}|${p.sheet}`,
+        xDone.then(async () => {
+          try {
+            this.mergeLoaded(set, source, core, await file, `pose sheet ${p.sheet}`);
+          } catch (e: unknown) {
+            console.warn(`[visuals] pose sheet ${p.sheet} of "${source}" failed to load; its poses fall back`, e);
+          }
+        }),
+      );
+    }
+    this.trackExtras(set, source, Promise.all([xDone, ...loads.map(({ p }) => set.poses.get(`${source}|${p.sheet}`))]).then(() => undefined));
+  }
+
+  /** Loads one sheet file for a set: the HD file where asked, falling back to the plain one (another set may hold it too). */
+  private fetchSheet(set: SheetSet, url: string, plain: string): Promise<{ data: AtlasData; url: string }> {
+    const first = this.loadFile(set, url).then((data) => ({ data, url }));
+    // (an HD extras or pose file that fails falls back to the plain one, which another set may hold too: `urlHolders`)
+    return url === plain ? first : first.catch(() => this.loadFile(set, plain).then((data) => ({ data, url: plain })));
+  }
+
+  /**
+   * Merges a loaded extras or pose sheet into its core sheet: the set holds its URL (unloaded with the sheet) and its
+   * texture source, and its frames join the names later sheets may reuse.
+   */
+  private mergeLoaded(set: SheetSet, source: string, core: AtlasData, got: { data: AtlasData; url: string }, what: string): void {
+    set.urls.set(source, [...(set.urls.get(source) ?? []), got.url]);
+    this.adopt(set, source, got.data);
+    const added = mergeExtras(core, got.data);
+    if (got.data.textures) (core as { textures?: Readonly<Record<string, Texture>> }).textures = { ...core.textures, ...got.data.textures };
+    if (added.length === 0) console.warn(`[visuals] ${what} "${got.url}" added no clips (scale mismatch or missing frames)`);
+  }
+
+  /** An extras or pose load of a sheet in flight: unloads, leases and the HD switch wait for every one. */
+  private trackExtras(set: SheetSet, source: string, p: Promise<void>): void {
+    const prev = set.extrasPending.get(source);
+    const all = prev ? Promise.all([prev, p]).then(() => undefined) : p;
+    set.extrasPending.set(source, all);
+    void all.finally(() => {
+      if (set.extrasPending.get(source) === all) set.extrasPending.delete(source);
+    });
+  }
+
+  /**
+   * A pose's first use (`AtlasUnitView.hasPose`, `setPoses`): loads the pose sheet that holds `pose` into the set
+   * whose copy `sheet` is, once its extras sheet has merged, unless it is loaded or on its way. Resolves once it has
+   * merged or failed; null when no pose sheet of the source holds the pose, or no set holds that copy.
+   */
+  private wantPose(source: string, sheet: AtlasData, pose: string): Promise<void> | null {
+    const p = (this.o.poseSheets?.(source) ?? []).find((s) => s.clips.includes(pose));
+    const set = [this.main, this.sd, this.hdOnly].find((s) => s.sheets.get(source) === sheet);
+    if (!p || !set) return null;
+    const key = `${source}|${p.sheet}`;
+    const had = set.poses.get(key);
+    if (had) return had;
+    const coreUrl = set.urls.get(source)?.[0] ?? this.url(source);
+    const file = this.fetchSheet(set, poseSheetUrl(coreUrl, p.sheet), poseSheetUrl(this.url(source), p.sheet));
+    const done = (async () => {
+      await set.extrasPending.get(source);
+      try {
+        const got = await file;
+        // the sheet may have gone while the file loaded
+        if (set.sheets.get(source) === sheet) this.mergeLoaded(set, source, sheet, got, `pose sheet ${p.sheet}`);
+        else void this.dropUrl(set, got.url);
+      } catch (e: unknown) {
+        console.warn(`[visuals] pose sheet ${p.sheet} of "${source}" failed to load; its poses fall back`, e);
+      }
+    })();
+    set.poses.set(key, done);
+    this.trackExtras(set, source, done);
+    return done;
   }
 
   /** Resolves once the source's extras sheet (if any) has loaded or failed (tests, screenshots). */
@@ -1093,6 +1231,7 @@ export class AtlasAdapter implements VisualAdapter {
     set.sheets.delete(source);
     set.urls.delete(source);
     set.failed.delete(source);
+    for (const k of [...set.poses.keys()]) if (k.startsWith(`${source}|`)) set.poses.delete(k);
     const done = Promise.all(urls.map((url) => this.dropUrl(set, url))).then(() => undefined);
     set.unloading.set(source, done);
     await done;
@@ -1224,6 +1363,7 @@ export class AtlasAdapter implements VisualAdapter {
       ...(this.o.quality ? { quality: this.o.quality } : {}),
       onDestroy: release,
       aim: unitAimFor(r.def.source),
+      ...(this.o.poseSheets ? { wantPose: (pose: string, s: AtlasData) => this.wantPose(src, s, pose) } : {}),
     });
     if (set === this.sd) this.sdViews.get(src)?.add(view);
     return view;
@@ -1285,11 +1425,19 @@ export class AtlasAdapter implements VisualAdapter {
     const puppet = puppetById(r.key);
     const color = teamColor(r.side, r.teamPreset);
     if (isWorldSource(r.def.source)) {
-      const url = await renderWorldPortrait({ url: this.url(r.def.source), age: worldSourceAge(r.def.source), size: r.size, foil: r.foil, teamColor: color, plate: r.plate });
+      const wo = { age: worldSourceAge(r.def.source), size: r.size, foil: r.foil, teamColor: color, plate: r.plate };
+      // a long list's preview of a turret card: from the preview sheets' cells of its frames (no sheet decode)
+      const preview = r.preview === true ? await renderPreviewWorldPortrait(previewSheets((p) => this.url(p)), r.def.source, wo) : null;
+      if (preview) return preview;
+      const url = await renderWorldPortrait({ url: this.url(r.def.source), ...wo });
       if (url) return url;
     }
     if (still) {
-      const url = await renderStillPortrait({ url: this.url(still), age: unitSheetAge(r.def.source) ?? (/art\/forts\/([a-z]+)\//.exec(r.def.source)?.[1] as AgeId | undefined) ?? puppet?.age ?? null, size: r.size, foil: r.foil, teamColor: color, plate: r.plate });
+      const o = { url: this.url(still), age: unitSheetAge(r.def.source) ?? (/art\/forts\/([a-z]+)\//.exec(r.def.source)?.[1] as AgeId | undefined) ?? puppet?.age ?? null, size: r.size, foil: r.foil, teamColor: color, plate: r.plate };
+      // a long list's preview: from the preview sheets' cell (two decodes for every card), else from the stills
+      const preview = r.preview === true ? await renderPreviewPortrait(previewSheets((p) => this.url(p)), still, o) : null;
+      if (preview) return preview;
+      const url = await renderStillPortrait(o);
       if (url) return url;
     }
     if (!puppet) return '';
@@ -1326,8 +1474,9 @@ interface Track {
 }
 
 function isAttackAnim(anim: string): boolean {
-  // (an aimed variant, contract C2, is its shot clip with the weapon turned: the same timing and the same rules)
-  return (ATTACK_VARIANTS as readonly string[]).includes(anim) || anim === ALT_ATTACK || aimedBaseOf(anim) !== null;
+  // (an aimed variant, contract C2, is its shot clip with the weapon turned: the same timing and the same rules; so is
+  // the Firing Line's kneeling shot)
+  return (ATTACK_VARIANTS as readonly string[]).includes(anim) || anim === ALT_ATTACK || anim === KNEEL_SHOT || aimedBaseOf(anim) !== null;
 }
 
 function track(sheet: AtlasData, def: VisualDef, name: string, o: { durationMs?: number; impactAtMs?: number; loop?: boolean } = {}, animOverride?: string): Track | null {
@@ -1462,6 +1611,11 @@ interface AtlasUnitOptions {
   onDestroy?: () => void;
   /** Queue item 44: the sheet's drawn aim per attack clip and its lean policy (`unitAim.ts`); null aims level. */
   aim?: UnitAim | null;
+  /**
+   * A pose asked for that the sheet `sheet` (the view's copy) has not loaded: loads the pose sheet holding it, if one
+   * does (`AtlasAdapter.wantPose`); resolves once that has merged or failed. Null: no pose sheet holds it.
+   */
+  wantPose?: (pose: string, sheet: AtlasData) => Promise<void> | null;
 }
 
 /** Sheets this tall (lu) or taller put dust at the foot on each contact step (R8). */
@@ -1574,6 +1728,10 @@ class AtlasUnitView implements UnitView {
   private destroyed = false;
   /** The adapter's view count on this sheet (G7); runs once on destroy. */
   private onDestroy: (() => void) | null;
+  /** Loads a drop-only pose sheet on a pose's first use (`AtlasUnitOptions.wantPose`). */
+  private readonly wantPoseSheet: ((pose: string, sheet: AtlasData) => Promise<void> | null) | null;
+  /** Poses this copy of the sheet was asked for that it had not loaded (each asks for its pose sheet once). */
+  private readonly askedPoses = new Set<string>();
   // ANIM_SPEC R1-R8 state
   private unitId = 0;
   private attackPlays = 0;
@@ -1683,6 +1841,7 @@ class AtlasUnitView implements UnitView {
     this.gait = o.gait ?? null;
     this.style = o.style ?? 'cartoon';
     this.onDestroy = o.onDestroy ?? null;
+    this.wantPoseSheet = o.wantPose ?? null;
     this.aim = o.aim ?? null;
     this.leanPolicy = leanPolicyOf(this.aim, this.gait);
     this.lite = o.quality === 'lite';
@@ -1762,21 +1921,56 @@ class AtlasUnitView implements UnitView {
     if (o.stand === this.poseStand && o.move === this.poseMove) return;
     this.poseStand = o.stand;
     this.poseMove = o.move;
+    // a drop-only pose this copy has not loaded starts its pose sheet's load (its first use)
+    for (const p of [o.stand, o.move]) if (p !== null) this.hasPose(p);
     // the base loop swaps at once (a held stance from the guard, a charge from the walk, and back); the same clip keeps
     // its phase
     const b = this.base;
     if (b && (b.name === 'idle' || b.name === 'walk') && !this.stunned && !this.dead) this.play(b.name, { loop: true });
   }
 
-  /** Items 51/52 (duck-typed): has the sheet (its extras included) loaded this pose clip? */
+  /**
+   * Items 51/52 (duck-typed): has the sheet (its extras and pose sheets included) loaded this pose clip? A pose not
+   * loaded that a drop-only pose sheet holds starts that sheet's load (its first use: a battle on the drop's content
+   * loads it with the extras sheet); once it has merged, a pose asked for in place of the base clip takes over.
+   */
   hasPose(name: string): boolean {
-    return (this.sheet.animations[name]?.length ?? 0) > 0;
+    if ((this.sheet.animations[name]?.length ?? 0) > 0) return true;
+    if (this.wantPoseSheet && !this.destroyed && !this.askedPoses.has(name)) {
+      this.askedPoses.add(name);
+      const sheet = this.sheet;
+      void this.wantPoseSheet(name, sheet)?.then(() => {
+        if (!this.destroyed && this.sheet === sheet) this.posesArrived();
+      });
+    }
+    return false;
+  }
+
+  /** A pose sheet merged: a pose asked for in place of the playing base clip takes over (as `setPoses` swaps). */
+  private posesArrived(): void {
+    const b = this.base;
+    if (!b || (b.name !== 'idle' && b.name !== 'walk') || this.stunned || this.dead) return;
+    const pose = this.poseFor(b.name);
+    if (pose !== undefined && b.anim !== pose) this.play(b.name, { loop: true });
   }
 
   /** The pose standing in for the base clip `name` (idle or walk), when one is asked for and loaded. */
   private poseFor(name: string): string | undefined {
     const p = name === 'idle' ? this.poseStand : name === 'walk' ? this.poseMove : null;
     return p !== null && this.hasPose(p) ? p : undefined;
+  }
+
+  /** Drop 2's Firing Line: does the unit kneel in the line (asked for `kneel_fire`, with the kneeling shot loaded)? */
+  private kneels(): boolean {
+    return this.poseStand === KNEEL_STANCE && this.hasPose(KNEEL_STANCE) && this.hasPose(KNEEL_SHOT);
+  }
+
+  /**
+   * Drop 2: does the unit hold a stance that takes its hits as the reaction alone? The Firing Line's kneel, and the
+   * Square's brace while the unit stands in it (its base is the brace; a member walking on takes the walk's hit insert).
+   */
+  private braced(): boolean {
+    return this.kneels() || (this.poseStand === SQUARE_STANCE && this.base?.anim === SQUARE_STANCE);
   }
 
   /**
@@ -2181,6 +2375,9 @@ class AtlasUnitView implements UnitView {
       squash: keep(m.squash * k, cur?.squash),
     };
     if (this.stunned) return;
+    // drop 2: the Firing Line's kneeling front member takes its hits on its knee and a Square's member in its brace, the
+    // reaction alone (the hit clip and its insert start from the standing guard)
+    if (this.braced()) return;
     const hitAnim = this.def.clips['hit']?.ref ?? 'hit';
     const hasHit = (this.sheet.animations[hitAnim]?.length ?? 0) >= 2;
     const a = this.action;
@@ -2497,7 +2694,14 @@ class AtlasUnitView implements UnitView {
       }
     }
     // R4: the attack variant comes from a fixed per-unit cycle over the variants that have loaded; C2: its aimed clip
-    const anim = clip === 'attack' ? this.aimedFor(this.variantFor(o?.variant), o?.aimAt, this.lastAttackAnim) : pose;
+    let anim = clip === 'attack' ? this.aimedFor(this.variantFor(o?.variant), o?.aimAt, this.lastAttackAnim) : pose;
+    // drop 2's Firing Line: a shot from the kneel is the kneeling shot, aimed like any shot (C2: its aimed clip drawn
+    // closest to the launch angle). A shot aimed up that it has no aimed clip for (a sheet without them) keeps its
+    // standing aimed clip, so it leaves along the drawn musket (item 44), and the kneel locks again after it.
+    if (clip === 'attack' && anim !== undefined && this.kneels()) {
+      const kneeling = this.aimedFor(KNEEL_SHOT, o?.aimAt, this.lastAttackAnim);
+      if (aimedBaseOf(anim) === null || aimedBaseOf(kneeling) !== null) anim = kneeling;
+    }
     // a one-shot never loops, whatever the clip it falls back to (review B1)
     const t = track(this.sheet, this.def, clip, loops ? { loop: true, ...opts } : { ...opts, loop: false }, anim);
     if (!t) return;
@@ -2527,6 +2731,10 @@ class AtlasUnitView implements UnitView {
       this.action = t;
       this.actionMuzzle = clip === 'attack' ? this.muzzleOf(t) : null;
       if (clip === 'attack') this.lastAttackMuzzle = this.actionMuzzle;
+      // a stance locked from the guard locks again after an action that starts from the guard; the kneeling shot
+      // starts and ends in the kneel, so under it the kneel counts as in
+      const b = this.base;
+      if (b && b.loopFrom > 0 && RELOCK_STANCES.has(b.anim)) b.t = isKneelShot(t.anim) ? Math.max(b.t, lockMs(b)) : 0;
     }
   }
 
@@ -2731,7 +2939,9 @@ class AtlasUnitView implements UnitView {
     // item 40: weary motion at the last stage (presentation only: the idle's rate, dips, a judder, a pitch, a flicker)
     const weary = this.dmg.update(this.frozenPose ? 0 : animDt, this.isMoving());
     if (animDt > 0 && !this.frozenPose) {
-      if (this.base) this.base.t += animDt * (this.base.name === 'walk' ? this.walkDir : this.base.name === 'idle' ? weary.idleRate : 1);
+      // (a stance locked from the guard holds its lock's start while an action covers it: it locks once that ends)
+      const held = this.action !== null && this.base !== null && this.base.t === 0 && this.base.loopFrom > 0 && RELOCK_STANCES.has(this.base.anim);
+      if (this.base && !held) this.base.t += animDt * (this.base.name === 'walk' ? this.walkDir : this.base.name === 'idle' ? weary.idleRate : 1);
       if (this.action) {
         this.action.t += animDt;
         // attack_alt plays only while the unit stands (R3)
@@ -2990,6 +3200,8 @@ class AtlasUnitView implements UnitView {
       t.team = sheet.animations[`${t.anim}_team`] ?? null;
     }
     this.sheet = sheet;
+    // a pose the new copy has not loaded asks for its pose sheet again
+    this.askedPoses.clear();
     const hk = sheet.heightLu && this.def.heightLu > 0 ? this.def.heightLu / sheet.heightLu : 1;
     this.k = sheet.luPerUnit * (Math.abs(hk - 1) > 0.02 ? hk : 1);
     this.hk = this.k / (sheet.luPerUnit || 1);
@@ -3193,9 +3405,10 @@ class AtlasUnitView implements UnitView {
     const prev = this.shownTrack;
     // (only a track change can start or cut a dissolve: the attack test runs then, not every frame)
     const changed = prev !== tr;
-    const cutIn = changed && (isAttackAnim(tr.anim) || tr.name === 'attack' || tr.name === 'ability');
-    // items 51/52: a pose taking over the guard or the walk (or giving it back) dissolves the same way
-    const poseSwap = prev !== null && prev.name === tr.name && (isPoseAnim(prev.anim) || isPoseAnim(tr.anim));
+    const cutIn = changed && (isAttackAnim(tr.anim) || tr.name === 'attack' || tr.name === 'ability' || CUT_IN_POSES.has(tr.anim));
+    // items 51/52: a pose taking over the guard or the walk (or giving it back) dissolves the same way, and so does a
+    // kneeling shot that ends after the line has broken (the kneel gives the guard back)
+    const poseSwap = prev !== null && ((prev.name === tr.name && (isPoseAnim(prev.anim) || isPoseAnim(tr.anim))) || (isKneelShot(prev.anim) && tr === this.base && tr.anim !== KNEEL_STANCE));
     if (prev && changed && prev.anim !== tr.anim && (prev.anim === 'walk' || tr.anim === 'walk' || poseSwap) && !cutIn && !this.dead && this.baseSprite.texture !== Texture.EMPTY) {
       setFrame(this.ghostBase, this.baseSprite.texture);
       setFrame(this.ghostTeam, this.teamSprite.texture);

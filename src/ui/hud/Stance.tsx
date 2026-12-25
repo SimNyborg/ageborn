@@ -82,6 +82,21 @@ export function StanceControl(p: { c: HudCtx }) {
   // Progressive HUD (ui-plan 4.7): until the stance is taught its space stays an empty gap.
   if (!m.me.stanceVisible) return <span class="hud-stance-slot" aria-hidden="true" />;
   const cur = m.me.stance;
+  const full = m.me.pop >= m.me.popCap;
+  return (
+    <div class="hud-stance-wrap">
+      {/* The army counter is a badge on the stance (DESIGN A9.2 item 3, A16.1): it arrives with the control that
+          commands the army, and the gold counter keeps its row clear of a notched iPhone's housing. */}
+      <span class={cls('hud-army-count', full && 'is-full', c.denied('army') && 'is-denied')} data-testid="hud-army" aria-label={c.t('hud.armyLabel')}>
+        {c.t('hud.army', { pop: m.me.pop, cap: m.me.popCap })}
+      </span>
+      <StanceGroup c={c} cur={cur} icon={icon} choose={choose} />
+    </div>
+  );
+}
+
+function StanceGroup(p: { c: HudCtx; cur: StanceMode; icon: { current: HTMLSpanElement | null }; choose: (s: StanceMode) => void }) {
+  const { c, cur, icon, choose } = p;
   return (
     <div
       class={cls('hud-stance-slot', 'hud-stance-seg', c.denied('stance') && 'is-denied')}

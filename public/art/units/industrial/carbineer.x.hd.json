@@ -1852,32 +1852,6 @@
    "carbineer_attack_09_team",
    "carbineer_attack_10_team"
   ],
-  "kneel_fire": [
-   "carbineer_attack_b_07",
-   "carbineer_attack_b_02",
-   "carbineer_attack_b_02",
-   "carbineer_attack_b_03",
-   "carbineer_attack_b_04",
-   "carbineer_attack_b_05",
-   "carbineer_attack_b_06",
-   "carbineer_attack_b_07",
-   "carbineer_attack_b_07",
-   "carbineer_attack_b_07",
-   "carbineer_attack_b_07"
-  ],
-  "kneel_fire_team": [
-   "carbineer_attack_b_07_team",
-   "carbineer_attack_b_02_team",
-   "carbineer_attack_b_02_team",
-   "carbineer_attack_b_03_team",
-   "carbineer_attack_b_04_team",
-   "carbineer_attack_b_05_team",
-   "carbineer_attack_b_06_team",
-   "carbineer_attack_b_07_team",
-   "carbineer_attack_b_07_team",
-   "carbineer_attack_b_07_team",
-   "carbineer_attack_b_07_team"
-  ],
   "attack_up45": [
    "carbineer_attack_00",
    "carbineer_attack_up45_01",
@@ -2120,77 +2094,6 @@
        13.1
       ]
      }
-    },
-    "kneel_fire": {
-     "frames": 6,
-     "loop": false,
-     "sequence": [
-      0,
-      1,
-      1,
-      2,
-      3,
-      4,
-      5,
-      0,
-      0,
-      0,
-      0
-     ],
-     "durationsMs": [
-      40,
-      60,
-      130,
-      61,
-      60,
-      70,
-      60,
-      50,
-      70,
-      80,
-      84
-     ],
-     "durationMs": 765,
-     "impactFrame": 4,
-     "impactStep": 5,
-     "impactAt": 0.4588,
-     "holdStep": 2,
-     "holdLoop": [
-      2,
-      3
-     ],
-     "anchorsLu": {
-      "muzzle": [
-       [
-        42.1,
-        15.1
-       ],
-       [
-        47.6,
-        11.4
-       ],
-       [
-        47.7,
-        12.9
-       ],
-       [
-        42.6,
-        13.1
-       ],
-       [
-        33.6,
-        31.4
-       ],
-       [
-        40.1,
-        18.4
-       ]
-      ]
-     },
-     "muzzle": [
-      33.6,
-      31.4
-     ]
     },
     "attack_up45": {
      "frames": 11,
@@ -2597,7 +2500,9 @@
     "mode": "tint-underlay",
     "frameSuffix": "_team",
     "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
-   }
+   },
+   "poseSheet": "",
+   "drop": null
   }
  }
 }

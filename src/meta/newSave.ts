@@ -115,6 +115,7 @@ export function newSaveAt(c: CompiledContent, lt: LocalTime, seed: number): Save
       trainedByCard: {},
       fastestWinMs: null,
       futureReached: 0,
+      countingWins: 0,
     },
     settings: defaultSettings(),
     tutorial: { step: 0, hintsShown: {} },

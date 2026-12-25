@@ -92,6 +92,14 @@ def install(slug, out):
             shutil.copyfile(src, d)
         elif os.path.exists(d):
             os.remove(d)
+    # ART-2: the drop-only pose sheets (`<slug>.sig<N>.x`, ageborn_art/pose_sheets.py), the same way
+    from ageborn_art import pose_sheets
+    rendered = pose_sheets.stale_files(out, slug)
+    for f in pose_sheets.stale_files(dst, slug):
+        if f not in rendered:
+            os.remove(os.path.join(dst, f))
+    for f in rendered:
+        shutil.copyfile(os.path.join(out, f), os.path.join(dst, f))
     print(f"  installed {age}/{slug}", flush=True)
     from ageborn_art import damage
     damage.install_entry(slug, out, age)   # the render's damage spots and body trackers into the age bundle
@@ -164,11 +172,15 @@ def main():
 def skin_parity(slug, out):
     """look2d.parity of the skin sheet `<out>/<unit>@<skin>.hd.json` (core and extras) against the unit's
     sheet in `out` (if it was rendered there) or the installed one."""
-    from ageborn_art import look2d
+    from ageborn_art import look2d, pose_sheets
     unit = slug.split("@")[0]
     age = next(a for a, us in AGE_OF.items() if unit in us)
     res = {"ok": True, "problems": []}
-    for suffix in (".hd", ".x.hd"):
+    # (ART-2: and the drop-only pose sheets, `.sig<N>.x.hd`, of the skin or of its unit)
+    installed = os.path.join(HERE, "..", "..", "public", "art", "units", age)
+    poses = sorted({f[f.index(".sig"):-len(".json")] for f in pose_sheets.stale_files(out, slug) + pose_sheets.stale_files(out, unit)
+                    + pose_sheets.stale_files(installed, unit) if f.endswith(".x.hd.json")})
+    for suffix in [".hd", ".x.hd", *poses]:
         mine = os.path.join(out, f"{slug}{suffix}.json")
         ref = os.path.join(out, f"{unit}{suffix}.json")
         if not os.path.exists(ref):

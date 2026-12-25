@@ -19,8 +19,12 @@ import { describe, expect, it } from 'vitest';
 import type { AgeId, CompiledContent, FormatId, Side, TraySlot } from '@/contracts';
 import { contentFor } from '@/content/drops';
 import { LANE_MLU } from '@/core';
-import { createSim } from '../createSim';
+import { SimImpl, createSim } from '../createSim';
 import { simCtx } from '../debug';
+import { xOf } from '../geometry';
+import { stepTick } from '../step';
+import { dephaseMoves, type FreshSwing } from '../systems/combat';
+import { spawnUnit } from '../units';
 import { Stamper, baselineLoadout, matchConfig, sideConfig } from './helpers';
 import { sigPlayer, type SigPlan } from './sigPlayer';
 
@@ -172,4 +176,97 @@ describe('side symmetry: a symmetric setup played from both sides stays a mirror
     expect(r.broke).not.toBeNull();
     expect(r.seen.has('attackStarted')).toBe(true);
   }, 120000);
+});
+
+/** The first swings of a mirror duel of `card` (one each) started after `offset` idle ticks: impact ticks by unit id. */
+function firstImpacts(content: CompiledContent, card: string, offset: number, seed = 1): number[] {
+  const empty = { units: [null, null, null, null, null, null], turrets: [null, null], powers: { home: null, field: null } };
+  const side = (label: string) => ({ label, isBot: true, loadouts: { stone: empty }, levels: {}, skins: {} });
+  const sim = new SimImpl({ seed, format: 'full', content, sides: [side('A'), side('B')], training: { noClock: true, manualLastStand: [false, false], stanceEnabled: [false, false] } });
+  const ctx = sim.ctx;
+  ctx.s.sides[0].lastStand = 'used';
+  ctx.s.sides[1].lastStand = 'used';
+  for (let i = 0; i < offset; i += 1) stepTick(ctx, []);
+  const start = LANE_MLU / 2 - 150_000;
+  spawnUnit(ctx, 0, card, xOf(start, 0), 1, true);
+  spawnUnit(ctx, 1, card, xOf(start, 1), 1, true);
+  const out: Record<number, number> = {};
+  for (let t = 0; t < 600 && Object.keys(out).length < 2; t += 1) {
+    for (const e of stepTick(ctx, [])) if (e.e === 'attackStarted' && out[e.id] === undefined) out[e.id] = e.tick + e.windupTicks;
+  }
+  return Object.values(out);
+}
+
+describe('the de-phase on drop content does not depend on the processing order (F1e)', () => {
+  const T = 1000;
+  const pending = (swings: Record<number, { target: number; impact: number }>) => (id: number) => swings[id] ?? null;
+
+  it('gives the same moves whatever the order of the fresh swings', () => {
+    // three mutual pairs (both fresh, one fresh and one already swinging, both fresh but 3 apart) and a one-way swing
+    const fresh: FreshSwing[] = [
+      { id: 4, d: 0, impact: T + 8, target: 9 },
+      { id: 9, d: 0, impact: T + 8, target: 4 },
+      { id: 5, d: 3, impact: T + 11, target: 12 },
+      { id: 7, d: 0, impact: T + 8, target: 15 },
+      { id: 15, d: 3, impact: T + 11, target: 7 },
+      { id: 21, d: 0, impact: T + 8, target: 4 },
+    ];
+    const swings = { 4: { target: 9, impact: T + 8 }, 9: { target: 4, impact: T + 8 }, 5: { target: 12, impact: T + 11 }, 12: { target: 5, impact: T + 10 }, 7: { target: 15, impact: T + 8 }, 15: { target: 7, impact: T + 11 }, 21: { target: 4, impact: T + 8 } };
+    for (let tick = T; tick < T + 40; tick += 1) {
+      const a = dephaseMoves(fresh, pending(swings), tick, 3);
+      const b = dephaseMoves([...fresh].reverse(), pending(swings), tick, 3);
+      expect([...b.entries()].sort()).toEqual([...a.entries()].sort());
+      // 7 and 15 land 3 apart already; 21's target swings at 9, not at it
+      expect(a.has(7) || a.has(15) || a.has(21)).toBe(false);
+      // the equal pair: exactly one of 4 and 9 moves
+      expect(Number(a.has(4)) + Number(a.has(9))).toBe(1);
+    }
+  });
+
+  it('keeps a fresh swing apart from a target that is already swinging, whichever id is lower', () => {
+    // the one-pass rule missed this when the target started its swing after the fresh one in the same tick
+    for (const [me, it] of [[3, 8], [8, 3]] as const) {
+      const moves = dephaseMoves([{ id: me, d: 0, impact: T + 8, target: it }], pending({ [it]: { target: me, impact: T + 9 } }), T, 3);
+      expect(moves.get(me), `${me} against ${it}`).toBe(3);
+    }
+  });
+
+  it("lets a coin of the pair, not the lower id, pick the one that waits", () => {
+    let lower = 0;
+    for (let tick = T; tick < T + 200; tick += 1) {
+      const moves = dephaseMoves([{ id: 4, d: 0, impact: tick + 8, target: 9 }, { id: 9, d: 0, impact: tick + 8, target: 4 }], pending({ 4: { target: 9, impact: tick + 8 }, 9: { target: 4, impact: tick + 8 } }), tick, 3);
+      if (moves.has(4)) lower += 1;
+    }
+    expect(lower).toBeGreaterThan(70);
+    expect(lower).toBeLessThan(130);
+  });
+
+  it('lets the match seed pick who strikes first: the same first clash goes either way across seeds', () => {
+    // the unsalted coin gave the first clash of every match to the same side (the same ids at nearly the same tick)
+    const drop = contentFor({ signatures: 1 });
+    const live = contentFor({ signatures: 0 });
+    const side0First = (c: CompiledContent): number => {
+      let n = 0;
+      for (let seed = 1; seed <= 40; seed += 1) {
+        const [a, b] = firstImpacts(c, 'bonker', 0, seed);
+        if ((a ?? 0) < (b ?? 0)) n += 1;
+      }
+      return n;
+    };
+    const d = side0First(drop);
+    expect(d).toBeGreaterThan(8);
+    expect(d).toBeLessThan(32);
+    // live content keeps today's coin: one side every time
+    expect([0, 40]).toContain(side0First(live));
+  });
+
+  it("still lands a mirror duel's first blows 3 ticks apart (the sim's two passes)", () => {
+    const drop = contentFor({ signatures: 1 });
+    for (const card of ['bonker', 'tuskback', 'hide_shield']) {
+      for (let offset = 0; offset < 12; offset += 1) {
+        const [a, b] = firstImpacts(drop, card, offset);
+        expect(Math.abs((a ?? 0) - (b ?? 0)), `${card} +${offset}`).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
 });

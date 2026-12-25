@@ -83,6 +83,12 @@ const mb = (n: number): number => Math.round(n / 1e6);
  * texture uploads (all, and of the bakers' 512 px canvas pages) and their bytes; `warPeak` logs them every 1,000 ticks
  * with the app's estimate, the battle view's display objects, the browsers' resident memory and the machine's free
  * memory (/proc), so a crash's log shows what grew before it.
+ *
+ * MEM (2026-12-24): CI's logs from 2026-12-08 to 24 (112 runs, 356 long WebKit wars) lost 26 wars, 7.3%: 22 of 307 with
+ * WebKit's unit sheets planned within 320 MB, 4 of 49 within 200 MB (CI-FIX), though the cut took 70-90 MB off every
+ * war's decoded peak, and at decoded totals from 228 to 478 MB. The test profile's war loses most (15 of 123). The
+ * browser lines now name this worker's own processes, WPE's included, and the page's content process is read after
+ * every step, so a lost war says how big that process last was.
  */
 const GL_PROBE = (): void => {
   const w = window as unknown as { __glProbe?: unknown };
@@ -124,21 +130,87 @@ const GL_PROBE = (): void => {
   }
 };
 
-/** The browsers' resident memory (MB; WebKit's web and GPU processes, Chromium's) and the machine's free memory, from /proc. */
+/**
+ * This test worker's browser processes, from /proc: every process below the worker (Playwright starts the browser as
+ * the worker's child; WebKit's UI process starts its web, network and GPU processes), so a line names only this test's
+ * browser, not the other worker's. Their names (`comm`, at most 15 characters): Chromium's `chrome` or
+ * `headless_shell` (the process type is in the command line), and on Linux Playwright's WebKit is the WPE build,
+ * `WPEWebProcess`, `WPENetworkProce(ss)` and so on (the GTK build's are `WebKitWebProces(s)`). MEM, 2026-12-24: the
+ * probe used to look for "WebKit" in the name, which matches none of WPE's, so CI's WebKit [war] lines carried no
+ * browser memory at all.
+ */
+function ownProcesses(): { pid: string; comm: string; web: boolean }[] {
+  const parent = new Map<string, string>();
+  for (const pid of fs.readdirSync('/proc').filter((d) => /^\d+$/.test(d))) {
+    try {
+      const st = fs.readFileSync(`/proc/${pid}/stat`, 'utf8');
+      parent.set(pid, st.slice(st.lastIndexOf(')') + 2).split(' ')[1] ?? '');
+    } catch {
+      // (gone meanwhile)
+    }
+  }
+  const me = String(process.pid);
+  const below = (pid: string): boolean => {
+    for (let p = parent.get(pid), n = 0; p !== undefined && p !== '0' && n < 32; p = parent.get(p), n++) if (p === me) return true;
+    return false;
+  };
+  const out: { pid: string; comm: string; web: boolean }[] = [];
+  for (const pid of parent.keys()) {
+    if (!below(pid)) continue;
+    try {
+      const comm = fs.readFileSync(`/proc/${pid}/comm`, 'utf8').trim();
+      if (!/WPE|WebKit|WebProces|chrome|headless_shell|MiniBrowser/i.test(comm)) continue;
+      // the page's content process: WebKit's web process, or a Chromium renderer
+      const web = /WebProces/.test(comm) || (/chrome|headless_shell/.test(comm) && fs.readFileSync(`/proc/${pid}/cmdline`, 'utf8').includes('--type=renderer'));
+      out.push({ pid, comm, web });
+    } catch {
+      // (gone meanwhile)
+    }
+  }
+  return out;
+}
+
+/**
+ * A process's resident memory and the anonymous part of it (MB, /proc/<pid>/status `VmRSS`, `RssAnon`). The anonymous
+ * part is close to what WebKit itself counts as a web process's footprint on Linux (its private dirty heap, stack and
+ * anonymous memory), the figure its memory pressure handler acts on.
+ */
+function rssOf(pid: string): { rss: number; anon: number } {
+  const st = fs.readFileSync(`/proc/${pid}/status`, 'utf8');
+  return { rss: Number(/VmRSS:\s+(\d+)/.exec(st)?.[1] ?? 0) / 1024, anon: Number(/RssAnon:\s+(\d+)/.exec(st)?.[1] ?? 0) / 1024 };
+}
+
+/** The largest content process of this worker's browser now (MB): WebKit's web process or a Chromium renderer; null without /proc. */
+function webProcess(): { rss: number; anon: number } | null {
+  let top: { rss: number; anon: number } | null = null;
+  try {
+    for (const p of ownProcesses()) {
+      if (!p.web) continue;
+      try {
+        const m = rssOf(p.pid);
+        if (!top || m.rss > top.rss) top = m;
+      } catch {
+        // (gone meanwhile)
+      }
+    }
+  } catch {
+    // no /proc
+  }
+  return top;
+}
+
+/** This test's browser processes' resident memory (MB; WebKit's web process with its anonymous part) and the machine's free memory, from /proc. */
 function procMemory(): string {
   try {
     const rows: string[] = [];
-    for (const pid of fs.readdirSync('/proc').filter((d) => /^\d+$/.test(d))) {
-      let comm = '';
+    for (const p of ownProcesses()) {
+      let m: { rss: number; anon: number };
       try {
-        comm = fs.readFileSync(`/proc/${pid}/comm`, 'utf8').trim();
+        m = rssOf(p.pid);
       } catch {
         continue;
       }
-      if (!/WebKit|chrome|headless_shell/i.test(comm)) continue;
-      const st = fs.readFileSync(`/proc/${pid}/status`, 'utf8');
-      const rss = Number(/VmRSS:\s+(\d+)/.exec(st)?.[1] ?? 0) / 1024;
-      if (rss > 150) rows.push(`${comm}:${pid}=${Math.round(rss)}`);
+      if (m.rss > 150) rows.push(`${p.comm}:${p.pid}=${Math.round(m.rss)}${p.web ? ` (anon ${Math.round(m.anon)})` : ''}`);
     }
     const avail = Number(/MemAvailable:\s+(\d+)/.exec(fs.readFileSync('/proc/meminfo', 'utf8'))?.[1] ?? 0) / 1024;
     return `free ${Math.round(avail)} MB; ${rows.join(' ')}`;
@@ -192,15 +264,28 @@ async function warPeak(page: Page, problems: { errors: string[] }, label: string
   // retry): a lost page says how far the war got and which way it went, for the next run's log
   let seen: Step | null = null;
   const lost: string[] = [];
+  // the page's content process (WebKit's web process, Chromium's renderer) after every step, and its largest, so a lost
+  // page's line says how big its process last was (MEM, 2026-12-24: CI's WebKit has lost about one long war in 14 since
+  // 2026-12-08, as often with the unit sheets planned within 200 MB as within 320 MB; the decoded images the hook
+  // counts are a small part of that process)
+  let web: { rss: number; anon: number; tick: number } | null = null;
+  let webTop: { rss: number; anon: number; tick: number } | null = null;
+  const webLine = (): string =>
+    web && webTop ? `content process ${Math.round(web.rss)} MB (anon ${Math.round(web.anon)}) at tick ${web.tick}, at most ${Math.round(webTop.rss)} MB (anon ${Math.round(webTop.anon)}) at tick ${webTop.tick}` : 'content process not seen';
   // (a browser that goes away closes its pages too)
-  page.on('crash', () => lost.push(`the page crashed after ${progress(seen)}`));
-  page.on('close', () => lost.push(`the page closed after ${progress(seen)}`));
+  page.on('crash', () => lost.push(`the page crashed after ${progress(seen)}; ${webLine()}`));
+  page.on('close', () => lost.push(`the page closed after ${progress(seen)}; ${webLine()}`));
   try {
     for (let i = 0; i < 400; i++) {
       const s = await step(page, 100);
       if (!s.battle) break;
       seen = s;
       last = s.mem;
+      const w = webProcess();
+      if (w) {
+        web = { ...w, tick: s.battle.tick };
+        if (!webTop || w.rss > webTop.rss) webTop = web;
+      }
       if (i % 10 === 0 || s.battle.phase === 'ended') await warProbe(page, label, s);
       for (const src of [...(s.mem.sheets?.sources ?? []), ...(s.mem.sheets?.sdSources ?? [])]) if (src.includes('@')) skinSheets.add(src);
       top = Math.max(top, ...s.battle.ages);
@@ -221,7 +306,8 @@ async function warPeak(page: Page, problems: { errors: string[] }, label: string
   const fallbacks = fb ? `; stand-ins: units ${fb.units}, turrets ${fb.turrets ?? 0} (${fb.turretsNow ?? 0} at the end), bases ${fb.bases ?? 0} (${fb.basesNow ?? 0} at the end), forts ${fb.forts ?? 0}` : '';
   const loads = last?.plan?.loads ? `; copy changes ${last.plan.moves ?? 0}, loads ${last.plan.loads.hd} HD + ${last.plan.loads.sd} 1x` : '';
   const skins = skinSheets.size > 0 ? `; skin sheets ${[...skinSheets].sort().join(', ')}` : '';
-  const note = `${label}: peak ${mb(peak?.total ?? 0)} MB (cpu ${mb(peak?.cpu ?? 0)}, gpu ${mb(peak?.gpu ?? 0)}), ${peak?.sheets?.loaded ?? 0} unit sheets${peak?.sheets?.sd ? ` + ${peak.sheets.sd} 1x` : ''}, last age index ${top}${kinds}${plan}${fallbacks}${loads}${skins}`;
+  const proc = webTop ? `; content process at most ${Math.round(webTop.rss)} MB (anon ${Math.round(webTop.anon)}) at tick ${webTop.tick}` : '';
+  const note = `${label}: peak ${mb(peak?.total ?? 0)} MB (cpu ${mb(peak?.cpu ?? 0)}, gpu ${mb(peak?.gpu ?? 0)}), ${peak?.sheets?.loaded ?? 0} unit sheets${peak?.sheets?.sd ? ` + ${peak.sheets.sd} 1x` : ''}, last age index ${top}${kinds}${plan}${fallbacks}${loads}${proc}${skins}`;
   test.info().annotations.push({ type: 'memory', description: note });
   console.log(`[memory] ${test.info().project.name}: ${note}`);
   // the match went through several evolves (Gunpowder or later), so the budget covers them

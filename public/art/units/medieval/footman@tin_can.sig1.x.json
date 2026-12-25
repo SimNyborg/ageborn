@@ -1,0 +1,294 @@
+{
+ "frames": {
+  "footman@tin_can_shield_lock_00": {
+   "frame": {
+    "x": 221,
+    "y": 2,
+    "w": 68,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 88,
+    "y": 58,
+    "w": 68,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 195
+   },
+   "anchor": {
+    "x": 0.42802,
+    "y": 0.86667
+   }
+  },
+  "footman@tin_can_shield_lock_00_team": {
+   "frame": {
+    "x": 2,
+    "y": 127,
+    "w": 58,
+    "h": 90
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 91,
+    "y": 80,
+    "w": 58,
+    "h": 90
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 195
+   },
+   "anchor": {
+    "x": 0.42802,
+    "y": 0.86667
+   }
+  },
+  "footman@tin_can_shield_lock_01": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 69,
+    "h": 121
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 88,
+    "y": 57,
+    "w": 69,
+    "h": 121
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 195
+   },
+   "anchor": {
+    "x": 0.42802,
+    "y": 0.86667
+   }
+  },
+  "footman@tin_can_shield_lock_01_team": {
+   "frame": {
+    "x": 128,
+    "y": 127,
+    "w": 59,
+    "h": 89
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 91,
+    "y": 81,
+    "w": 59,
+    "h": 89
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 195
+   },
+   "anchor": {
+    "x": 0.42802,
+    "y": 0.86667
+   }
+  },
+  "footman@tin_can_shield_lock_02": {
+   "frame": {
+    "x": 75,
+    "y": 2,
+    "w": 69,
+    "h": 121
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 88,
+    "y": 57,
+    "w": 69,
+    "h": 121
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 195
+   },
+   "anchor": {
+    "x": 0.42802,
+    "y": 0.86667
+   }
+  },
+  "footman@tin_can_shield_lock_02_team": {
+   "frame": {
+    "x": 64,
+    "y": 127,
+    "w": 60,
+    "h": 89
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 91,
+    "y": 82,
+    "w": 60,
+    "h": 89
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 195
+   },
+   "anchor": {
+    "x": 0.42802,
+    "y": 0.86667
+   }
+  },
+  "footman@tin_can_shield_lock_03": {
+   "frame": {
+    "x": 148,
+    "y": 2,
+    "w": 69,
+    "h": 121
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 88,
+    "y": 57,
+    "w": 69,
+    "h": 121
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 195
+   },
+   "anchor": {
+    "x": 0.42802,
+    "y": 0.86667
+   }
+  },
+  "footman@tin_can_shield_lock_03_team": {
+   "frame": {
+    "x": 191,
+    "y": 127,
+    "w": 59,
+    "h": 89
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 91,
+    "y": 81,
+    "w": 59,
+    "h": 89
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 195
+   },
+   "anchor": {
+    "x": 0.42802,
+    "y": 0.86667
+   }
+  }
+ },
+ "animations": {
+  "shield_lock": [
+   "footman@tin_can_shield_lock_00",
+   "footman@tin_can_shield_lock_01",
+   "footman@tin_can_shield_lock_02",
+   "footman@tin_can_shield_lock_03"
+  ],
+  "shield_lock_team": [
+   "footman@tin_can_shield_lock_00_team",
+   "footman@tin_can_shield_lock_01_team",
+   "footman@tin_can_shield_lock_02_team",
+   "footman@tin_can_shield_lock_03_team"
+  ]
+ },
+ "meta": {
+  "app": "ageborn art/blender pipeline",
+  "version": "2",
+  "image": "footman@tin_can.sig1.x.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 320,
+   "h": 220
+  },
+  "scale": "1.5",
+  "ageborn": {
+   "visualId": "unit.footman@tin_can",
+   "name": "Footman",
+   "heightLu": 68,
+   "widthLu": 51.6,
+   "pxPerLu": 1.23,
+   "feetPx": [
+    110.0,
+    169.0
+   ],
+   "anchorsLu": {
+    "head": [
+     2,
+     66
+    ],
+    "hitCenter": [
+     0,
+     32
+    ]
+   },
+   "facing": "right",
+   "note": "anchorsLu are screen-plane lu from the feet (x right, y up)",
+   "gait": "biped",
+   "skinOf": "unit.footman",
+   "skin": "tin_can",
+   "extrasOf": "footman@tin_can",
+   "clips": {
+    "shield_lock": {
+     "frames": 4,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "durationsMs": [
+      220,
+      180,
+      220,
+      180
+     ],
+     "durationMs": 800,
+     "anchorsLu": {
+      "swordTip": [
+       [
+        -9.5,
+        85.9
+       ],
+       [
+        -7.0,
+        86.6
+       ],
+       [
+        -4.4,
+        87.1
+       ],
+       [
+        -7.0,
+        86.6
+       ]
+      ]
+     }
+    }
+   },
+   "team": {
+    "mode": "tint-underlay",
+    "frameSuffix": "_team",
+    "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
+   },
+   "poseSheet": "sig1",
+   "drop": 1
+  }
+ }
+}

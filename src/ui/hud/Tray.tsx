@@ -2,9 +2,9 @@
  * The HUD bottom tray (DESIGN A9.2; docs/ui-plan.md 4.7, 6.5). Actions along the bottom, under the
  * thumbs, left to right:
  *
- * 1. **Left cluster** (100 px on phones): the gold counter with its income on one line and the army
- *    counter ("Army 44/60") under it; a tap opens the War Council on the Economy track (A18.5.4).
- *    Under them, side by side, the round War Council button (`Council.tsx`, A18.5.7) and the round
+ * 1. **Left cluster** (100 px on phones): the gold counter with its income under it; a tap opens the
+ *    War Council on the Economy track (A18.5.4). On a notched iPhone the gold starts clear of the
+ *    housing. Under it, side by side, the round War Council button (`Council.tsx`, A18.5.7) and the round
  *    **Evolve** button with its XP ring (moved from the top bar to the left thumb, UA-05). Evolve
  *    glows when ready and breathes only when it is the one pulse (U11); after your evolve it stays dark
  *    for 2 s even with full XP (UA-07).
@@ -21,7 +21,8 @@
  *      Hover (desktop) opens the same tip after 350 ms. Keys train on keydown (`Hud.tsx`).
  *    - A train pops the card (MR-65) with a short flash and floats "-50" from the gold; a denied press
  *      flashes red, shakes and says why above the card (MR-03, MR-67).
- * 3. **Stance** (`Stance.tsx`): one 56 px button with a flyout (A18.4 as changed by ui-plan 2.9 #5).
+ * 3. **Stance** (`Stance.tsx`): three direct buttons (owner request 2026-09-30), with the army counter
+ *    ("Army 44/60") as a badge over them (A9.2 item 3, A16.1).
  * 4. **The Fort button** (`FortButton.tsx`, A16.14.7): in the placement dock with the powers, because
  *    all three are dragged onto the lane; the stance stands between it and the unit cards, so the
  *    train-on-release row keeps one meaning. Only when the loadout has a Fort card.
@@ -62,6 +63,7 @@ import {
   evolveIntent,
   fortSlotView,
   goldIntent,
+  heldByEvents,
   lastStandIntent,
   lastStandVisible,
   secondsUntilAffordable,
@@ -70,34 +72,23 @@ import {
 } from './model';
 import { FortButton } from './FortButton';
 import { PowerDock } from './PowerButton';
-import { useFitLabel } from './fit';
+import { rimLabelAvail, useFitLabel } from './fit';
 import { fitTrayName, trayNames, trayNamesHidden, type MeasureText, type NameFit } from './nameFit';
 import { ReasonTip } from './Reason';
 import { StanceControl } from './Stance';
 import { usePortrait } from './usePortrait';
 
-let measureCanvas: CanvasRenderingContext2D | null | undefined;
-/** One 2D context for measuring card names (null where there is no canvas, as in the unit tests). */
 /**
  * The troops that would lose their name at this card width (`trayNamesHidden`): any at all, and no card shows a name,
  * so the tray never mixes named and nameless cards (item 55, job 6). Every troop's tray name fits a 39 px box
  * (`test/trayNames.test.ts`), so the list is empty on every tray from 800 x 360 and every notched iPhone up. Cached
- * per font, width, size and finished font load: a list measured before the text face had arrived (the fallback
- * face's widths) is never reused once a face loads (POLISH job 10: on CI's cold page the first measure hid every name
- * for good).
+ * per font, width, size and the measured width of a probe ({@link FACE_PROBE}): the face a canvas measures with shows
+ * in that width, so a list measured with a fallback face is never reused once the text face measures (R2's CI runs:
+ * the names stayed off for good, whatever the font loading API said).
  */
 const namesOffCache = new Map<string, string[]>();
-/** Finished font loads so far ({@link trayNameMisses}' cache key); counted from the first measure on. */
-let faceLoads = 0;
-let watchingFaces = false;
-function trayNameMisses(content: HudCtx['config']['content'], t: HudCtx['t'], measure: MeasureText, font: string, avail: number, base: number): string[] {
-  if (!watchingFaces && typeof document !== 'undefined') {
-    watchingFaces = true;
-    document.fonts?.addEventListener?.('loadingdone', () => {
-      faceLoads += 1;
-    });
-  }
-  const key = `${faceLoads}|${font}|${avail}|${base}|${Object.keys(content.units).length}`;
+function trayNameMisses(content: HudCtx['config']['content'], t: HudCtx['t'], measure: MeasureText, font: string, avail: number, base: number, probe: number): string[] {
+  const key = `${probe}|${font}|${avail}|${base}|${Object.keys(content.units).length}`;
   const hit = namesOffCache.get(key);
   if (hit !== undefined) return hit;
   const misses = trayNamesHidden(Object.values(content.units), t, measure, avail, base);
@@ -105,15 +96,19 @@ function trayNameMisses(content: HudCtx['config']['content'], t: HudCtx['t'], me
   return misses;
 }
 
+/** Two names from the misses' long end, whose width differs between the text face and any stand-in. */
+const FACE_PROBE = 'Wooden Blunderbuss';
+
+/**
+ * A fresh 2D context for one fit (null where there is no canvas, as in the unit tests): a context kept from before a
+ * face arrived could go on measuring with the stand-in it resolved then.
+ */
 function measureCtx(): CanvasRenderingContext2D | null {
-  if (measureCanvas === undefined) {
-    try {
-      measureCanvas = typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d');
-    } catch {
-      measureCanvas = null;
-    }
+  try {
+    return typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d');
+  } catch {
+    return null;
   }
-  return measureCanvas;
 }
 
 function cls(...parts: (string | false | null | undefined)[]): string {
@@ -153,10 +148,14 @@ function popCard(el: Element | null, peak: number = MOTION_TRANSFORM.lift): void
   });
 }
 
+/**
+ * The gold counter: the gold on one line, the income under it (a tap opens Economy research). The army counter is a
+ * badge on the stance (`Stance.tsx`; DESIGN A9.2 item 3, A16.1), so the gold row has room for four digits on every
+ * phone and, on a notched iPhone, starts clear of the sensor housing (hud.css, `--hud-notch`).
+ */
 function GoldCounter(p: { c: HudCtx; goldRef: (el: HTMLElement | null) => void; bump: boolean; floats: Float[] }) {
   const { c } = p;
   const { m, t } = c;
-  const full = m.me.pop >= m.me.popCap;
   return (
     <button
       ref={p.goldRef}
@@ -167,17 +166,12 @@ function GoldCounter(p: { c: HudCtx; goldRef: (el: HTMLElement | null) => void; 
       onClick={() => c.act(goldIntent(m))}
     >
       <span class="hud-gold-main">
-        <CoinIcon size={c.compact ? 16 : 20} />
+        <CoinIcon size={c.compact ? 16 : 22} />
         <span class="hud-gold-value" data-testid="hud-gold-value">
           {m.me.gold}
         </span>
-        <span class="hud-gold-rate">{t('hud.goldRate', { n: m.me.goldPerSec })}</span>
       </span>
-      {m.me.stanceVisible ? (
-        <span class={cls('hud-army-count', full && 'is-full', c.denied('army') && 'is-denied')} data-testid="hud-army" aria-label={t('hud.armyLabel')}>
-          {t('hud.army', { pop: m.me.pop, cap: m.me.popCap })}
-        </span>
-      ) : null}
+      <span class="hud-gold-rate">{t('hud.goldRate', { n: m.me.goldPerSec })}</span>
       {p.floats
         .filter((f) => f.slot === -1)
         .map((f) => (
@@ -238,8 +232,10 @@ interface Press {
   id: number;
   x: number;
   y: number;
+  /** The press event's own timestamp: tap or hold is read from the events (`heldByEvents`), never from the timer alone. */
+  t0: number;
   timer: ReturnType<typeof setTimeout> | null;
-  /** The long-press fired: the release opens nothing and trains nothing. */
+  /** The long-press timer ran (the tip opened). */
   held: boolean;
 }
 
@@ -273,6 +269,21 @@ function Card(p: { c: HudCtx; card: HudCard; floats: Float[]; onFloat: (f: Omit<
   // power narrows them), so the fit reruns whenever the card itself changes width, and once the text face
   // has loaded (the first measure may use the fallback face).
   const [fitSeq, setFitSeq] = useState(0);
+  // the text face this card asked for (once per face: `document.fonts.load`), and whether the card is still there
+  const askedFace = useRef<string | null>(null);
+  const mounted = useRef(true);
+  useEffect(() => {
+    // a late fit once the page's fonts have settled, and one more a second on, in case a face arrived unannounced
+    const again = (): void => {
+      if (mounted.current) setFitSeq((n) => n + 1);
+    };
+    void (typeof document !== 'undefined' ? document.fonts?.ready : undefined)?.then(again, () => undefined);
+    const late = setTimeout(again, 1000);
+    return () => {
+      mounted.current = false;
+      clearTimeout(late);
+    };
+  }, []);
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     const on = (): void => setFitSeq((n) => n + 1);
@@ -312,7 +323,23 @@ function Card(p: { c: HudCtx; card: HudCard; floats: Float[]; onFloat: (f: Omit<
     };
     // the name's own box: the card's inner width less its 2 px side padding (`.hud-card-name`)
     const avail = box.clientWidth - 4;
-    const misses = trayNameMisses(c.config.content, t, measure, `${cs.fontWeight} ${cs.fontFamily}`, avail, base);
+    const face = `${cs.fontWeight} ${base}px ${cs.fontFamily}`;
+    // the face this canvas measures with, as a width: it changes when the text face arrives, whatever the font
+    // loading API says (R2's CI runs: a check() that said "in" while the canvas still measured a stand-in)
+    const probe = Math.round(measure(FACE_PROBE, base) * 10) / 10;
+    const misses = trayNameMisses(c.config.content, t, measure, `${cs.fontWeight} ${cs.fontFamily}`, avail, base, probe);
+    // Ask for the text face once (a canvas measure never does) and fit again when the request settles; 'loadingdone',
+    // the fonts' ready, a late timer, a resize and the card's own size changes fit again too.
+    const fonts = el.ownerDocument?.fonts;
+    if (askedFace.current !== face && typeof fonts?.load === 'function') {
+      askedFace.current = face;
+      fonts.load(face).then(
+        () => {
+          if (mounted.current) setFitSeq((n) => n + 1);
+        },
+        () => undefined,
+      );
+    }
     const off = misses.length > 0;
     // which names switched the tray's names off, and at what box (read by hud.spec when names are hidden)
     el.dataset['nameMisses'] = off ? `${avail}px: ${misses.slice(0, 8).join(', ')}${misses.length > 8 ? ` and ${misses.length - 8} more` : ''}` : '';
@@ -403,7 +430,7 @@ function Card(p: { c: HudCtx; card: HudCard; floats: Float[]; onFloat: (f: Omit<
           if (c.readOnly || (e.pointerType === 'mouse' && e.button !== 0)) return;
           if (press.current?.timer) clearTimeout(press.current.timer);
           (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
-          const pr: Press = { id: e.pointerId, x: e.clientX, y: e.clientY, timer: null, held: false };
+          const pr: Press = { id: e.pointerId, x: e.clientX, y: e.clientY, t0: e.timeStamp, timer: null, held: false };
           pr.timer = setTimeout(() => {
             pr.timer = null;
             pr.held = true;
@@ -423,9 +450,21 @@ function Card(p: { c: HudCtx; card: HudCard; floats: Float[]; onFloat: (f: Omit<
         onPointerUp={(e) => {
           const pr = press.current;
           if (!pr || pr.id !== e.pointerId) return;
-          const held = pr.held;
+          // Tap or hold by the events' own times (REVIEW job 10): a quick release that a late frame held back until
+          // after the timer still trains, and takes the tip back; a long press whose timer has not run yet opens it.
+          const timerHeld = pr.held;
+          const held = heldByEvents(pr.t0, e.timeStamp, timerHeld);
           endPress();
-          if (!held) train(e.currentTarget as HTMLElement);
+          if (held) {
+            if (!timerHeld) {
+              setPinned(true);
+              latest.current.audio?.play('ui_toggle');
+              haptic('tick');
+            }
+            return;
+          }
+          if (timerHeld) setPinned(false);
+          train(e.currentTarget as HTMLElement);
         }}
         onPointerCancel={endPress}
         onClick={(e) => {
@@ -569,10 +608,11 @@ function EvolveButton(p: { c: HudCtx; nextAge: AgeId | undefined; rearming: bool
   const xp = p.rearming ? 0 : Math.max(0, Math.min(1, m.me.xpBp / 10000));
   const tagEl = useRef<HTMLSpanElement>(null);
   const btnEl = useRef<HTMLButtonElement>(null);
-  // Inside the button's width with the pill's padding, like the Council label beside it; below the 11 px floor the
-  // tag gives way to the next age's glyph alone (item 55, T-U8: never squeezed sideways).
+  // At most a pixel past the button each side, like the Council label beside it (`rimLabelAvail`); below the 11 px
+  // floor the tag gives way to the next age's glyph alone (item 55, T-U8: never squeezed sideways), and the Council
+  // label with it (hud.css: the pair shows or hides together).
   const [tagOff, setTagOff] = useState(false);
-  useFitLabel(tagEl, () => (btnEl.current ? btnEl.current.clientWidth - 8 : 0), [tag, c.compact], (fits) => setTagOff(!fits));
+  useFitLabel(tagEl, () => rimLabelAvail(btnEl.current, tagEl.current?.parentElement ?? null), [tag, c.compact], (fits) => setTagOff(!fits));
   return (
     <div class="hud-evolve-wrap">
       <button

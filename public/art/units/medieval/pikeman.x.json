@@ -2,8 +2,8 @@
  "frames": {
   "pikeman_attack_b_02": {
    "frame": {
-    "x": 298,
-    "y": 196,
+    "x": 384,
+    "y": 219,
     "w": 122,
     "h": 103
    },
@@ -26,8 +26,8 @@
   },
   "pikeman_attack_b_02_team": {
    "frame": {
-    "x": 424,
-    "y": 211,
+    "x": 406,
+    "y": 2,
     "w": 53,
     "h": 87
    },
@@ -50,8 +50,8 @@
   },
   "pikeman_attack_b_03": {
    "frame": {
-    "x": 534,
-    "y": 211,
+    "x": 139,
+    "y": 2,
     "w": 112,
     "h": 109
    },
@@ -74,8 +74,8 @@
   },
   "pikeman_attack_b_03_team": {
    "frame": {
-    "x": 302,
-    "y": 2,
+    "x": 273,
+    "y": 220,
     "w": 56,
     "h": 90
    },
@@ -98,8 +98,8 @@
   },
   "pikeman_attack_b_04": {
    "frame": {
-    "x": 273,
-    "y": 309,
+    "x": 255,
+    "y": 111,
     "w": 125,
     "h": 105
    },
@@ -122,8 +122,8 @@
   },
   "pikeman_attack_b_04_team": {
    "frame": {
-    "x": 671,
-    "y": 96,
+    "x": 136,
+    "y": 116,
     "w": 49,
     "h": 91
    },
@@ -146,8 +146,8 @@
   },
   "pikeman_attack_b_05": {
    "frame": {
-    "x": 139,
-    "y": 111,
+    "x": 2,
+    "y": 116,
     "w": 130,
     "h": 104
    },
@@ -170,8 +170,8 @@
   },
   "pikeman_attack_b_05_team": {
    "frame": {
-    "x": 708,
-    "y": 191,
+    "x": 463,
+    "y": 2,
     "w": 47,
     "h": 87
    },
@@ -194,7 +194,7 @@
   },
   "pikeman_attack_b_06": {
    "frame": {
-    "x": 2,
+    "x": 255,
     "y": 2,
     "w": 147,
     "h": 105
@@ -218,8 +218,8 @@
   },
   "pikeman_attack_b_06_team": {
    "frame": {
-    "x": 776,
-    "y": 96,
+    "x": 2,
+    "y": 527,
     "w": 50,
     "h": 74
    },
@@ -242,8 +242,8 @@
   },
   "pikeman_attack_b_07": {
    "frame": {
-    "x": 412,
-    "y": 2,
+    "x": 384,
+    "y": 111,
     "w": 119,
     "h": 104
    },
@@ -266,8 +266,8 @@
   },
   "pikeman_attack_b_07_team": {
    "frame": {
-    "x": 830,
-    "y": 96,
+    "x": 450,
+    "y": 326,
     "w": 43,
     "h": 85
    },
@@ -290,8 +290,8 @@
   },
   "pikeman_attack_b_08": {
    "frame": {
-    "x": 273,
-    "y": 98,
+    "x": 2,
+    "y": 429,
     "w": 135,
     "h": 94
    },
@@ -314,8 +314,8 @@
   },
   "pikeman_attack_b_08_team": {
    "frame": {
-    "x": 67,
-    "y": 332,
+    "x": 348,
+    "y": 518,
     "w": 49,
     "h": 82
    },
@@ -338,8 +338,8 @@
   },
   "pikeman_attack_c_01": {
    "frame": {
-    "x": 153,
-    "y": 2,
+    "x": 141,
+    "y": 428,
     "w": 145,
     "h": 92
    },
@@ -362,8 +362,8 @@
   },
   "pikeman_attack_c_01_team": {
    "frame": {
-    "x": 759,
-    "y": 184,
+    "x": 451,
+    "y": 415,
     "w": 46,
     "h": 81
    },
@@ -386,8 +386,8 @@
   },
   "pikeman_attack_c_02": {
    "frame": {
-    "x": 402,
-    "y": 303,
+    "x": 273,
+    "y": 326,
     "w": 128,
     "h": 98
    },
@@ -410,8 +410,8 @@
   },
   "pikeman_attack_c_02_team": {
    "frame": {
-    "x": 650,
-    "y": 195,
+    "x": 290,
+    "y": 518,
     "w": 54,
     "h": 84
    },
@@ -434,8 +434,8 @@
   },
   "pikeman_attack_c_03": {
    "frame": {
-    "x": 139,
-    "y": 309,
+    "x": 2,
+    "y": 224,
     "w": 130,
     "h": 102
    },
@@ -458,8 +458,8 @@
   },
   "pikeman_attack_c_03_team": {
    "frame": {
-    "x": 2,
-    "y": 332,
+    "x": 141,
+    "y": 524,
     "w": 61,
     "h": 78
    },
@@ -483,7 +483,7 @@
   "pikeman_attack_c_04": {
    "frame": {
     "x": 2,
-    "y": 111,
+    "y": 2,
     "w": 133,
     "h": 110
    },
@@ -506,8 +506,8 @@
   },
   "pikeman_attack_c_04_team": {
    "frame": {
-    "x": 362,
-    "y": 2,
+    "x": 333,
+    "y": 220,
     "w": 44,
     "h": 89
    },
@@ -530,8 +530,8 @@
   },
   "pikeman_attack_c_05": {
    "frame": {
-    "x": 2,
-    "y": 225,
+    "x": 136,
+    "y": 220,
     "w": 133,
     "h": 103
    },
@@ -554,8 +554,8 @@
   },
   "pikeman_attack_c_05_team": {
    "frame": {
-    "x": 809,
-    "y": 185,
+    "x": 189,
+    "y": 115,
     "w": 40,
     "h": 91
    },
@@ -578,8 +578,8 @@
   },
   "pikeman_attack_c_06": {
    "frame": {
-    "x": 139,
-    "y": 219,
+    "x": 290,
+    "y": 428,
     "w": 155,
     "h": 86
    },
@@ -602,8 +602,8 @@
   },
   "pikeman_attack_c_06_team": {
    "frame": {
-    "x": 807,
-    "y": 280,
+    "x": 206,
+    "y": 524,
     "w": 47,
     "h": 76
    },
@@ -626,8 +626,8 @@
   },
   "pikeman_attack_c_07": {
    "frame": {
-    "x": 424,
-    "y": 110,
+    "x": 136,
+    "y": 327,
     "w": 126,
     "h": 97
    },
@@ -650,8 +650,8 @@
   },
   "pikeman_attack_c_07_team": {
    "frame": {
-    "x": 853,
-    "y": 185,
+    "x": 405,
+    "y": 326,
     "w": 41,
     "h": 86
    },
@@ -674,8 +674,8 @@
   },
   "pikeman_attack_c_08": {
    "frame": {
-    "x": 535,
-    "y": 2,
+    "x": 2,
+    "y": 330,
     "w": 125,
     "h": 95
    },
@@ -698,8 +698,8 @@
   },
   "pikeman_attack_c_08_team": {
    "frame": {
-    "x": 757,
-    "y": 282,
+    "x": 401,
+    "y": 518,
     "w": 46,
     "h": 82
    },
@@ -710,198 +710,6 @@
     "y": 92,
     "w": 46,
     "h": 82
-   },
-   "sourceSize": {
-    "w": 294,
-    "h": 211
-   },
-   "anchor": {
-    "x": 0.45578,
-    "y": 0.86256
-   }
-  },
-  "pikeman_pike_set_00": {
-   "frame": {
-    "x": 534,
-    "y": 324,
-    "w": 113,
-    "h": 90
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 110,
-    "y": 104,
-    "w": 113,
-    "h": 90
-   },
-   "sourceSize": {
-    "w": 294,
-    "h": 211
-   },
-   "anchor": {
-    "x": 0.45578,
-    "y": 0.86256
-   }
-  },
-  "pikeman_pike_set_00_team": {
-   "frame": {
-    "x": 724,
-    "y": 96,
-    "w": 48,
-    "h": 84
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 107,
-    "y": 102,
-    "w": 48,
-    "h": 84
-   },
-   "sourceSize": {
-    "w": 294,
-    "h": 211
-   },
-   "anchor": {
-    "x": 0.45578,
-    "y": 0.86256
-   }
-  },
-  "pikeman_pike_set_01": {
-   "frame": {
-    "x": 554,
-    "y": 101,
-    "w": 113,
-    "h": 90
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 110,
-    "y": 104,
-    "w": 113,
-    "h": 90
-   },
-   "sourceSize": {
-    "w": 294,
-    "h": 211
-   },
-   "anchor": {
-    "x": 0.45578,
-    "y": 0.86256
-   }
-  },
-  "pikeman_pike_set_01_team": {
-   "frame": {
-    "x": 481,
-    "y": 211,
-    "w": 49,
-    "h": 84
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 106,
-    "y": 102,
-    "w": 49,
-    "h": 84
-   },
-   "sourceSize": {
-    "w": 294,
-    "h": 211
-   },
-   "anchor": {
-    "x": 0.45578,
-    "y": 0.86256
-   }
-  },
-  "pikeman_pike_set_02": {
-   "frame": {
-    "x": 781,
-    "y": 2,
-    "w": 112,
-    "h": 90
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 110,
-    "y": 104,
-    "w": 112,
-    "h": 90
-   },
-   "sourceSize": {
-    "w": 294,
-    "h": 211
-   },
-   "anchor": {
-    "x": 0.45578,
-    "y": 0.86256
-   }
-  },
-  "pikeman_pike_set_02_team": {
-   "frame": {
-    "x": 651,
-    "y": 283,
-    "w": 49,
-    "h": 84
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 106,
-    "y": 102,
-    "w": 49,
-    "h": 84
-   },
-   "sourceSize": {
-    "w": 294,
-    "h": 211
-   },
-   "anchor": {
-    "x": 0.45578,
-    "y": 0.86256
-   }
-  },
-  "pikeman_pike_set_03": {
-   "frame": {
-    "x": 664,
-    "y": 2,
-    "w": 113,
-    "h": 90
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 110,
-    "y": 104,
-    "w": 113,
-    "h": 90
-   },
-   "sourceSize": {
-    "w": 294,
-    "h": 211
-   },
-   "anchor": {
-    "x": 0.45578,
-    "y": 0.86256
-   }
-  },
-  "pikeman_pike_set_03_team": {
-   "frame": {
-    "x": 704,
-    "y": 283,
-    "w": 49,
-    "h": 84
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 106,
-    "y": 102,
-    "w": 49,
-    "h": 84
    },
    "sourceSize": {
     "w": 294,
@@ -965,18 +773,6 @@
    "pikeman_attack_c_08_team",
    "pikeman_attack_09_team",
    "pikeman_attack_10_team"
-  ],
-  "pike_set": [
-   "pikeman_pike_set_00",
-   "pikeman_pike_set_01",
-   "pikeman_pike_set_02",
-   "pikeman_pike_set_03"
-  ],
-  "pike_set_team": [
-   "pikeman_pike_set_00_team",
-   "pikeman_pike_set_01_team",
-   "pikeman_pike_set_02_team",
-   "pikeman_pike_set_03_team"
   ]
  },
  "meta": {
@@ -985,8 +781,8 @@
   "image": "pikeman.x.png",
   "format": "RGBA8888",
   "size": {
-   "w": 896,
-   "h": 416
+   "w": 512,
+   "h": 604
   },
   "scale": "1.5",
   "ageborn": {
@@ -1180,50 +976,15 @@
        ]
       ]
      }
-    },
-    "pike_set": {
-     "frames": 4,
-     "loop": true,
-     "sequence": [
-      0,
-      1,
-      2,
-      3
-     ],
-     "durationsMs": [
-      200,
-      180,
-      200,
-      180
-     ],
-     "durationMs": 760,
-     "anchorsLu": {
-      "pikeTip": [
-       [
-        68.2,
-        39.6
-       ],
-       [
-        67.9,
-        40.4
-       ],
-       [
-        67.6,
-        41.3
-       ],
-       [
-        67.9,
-        40.4
-       ]
-      ]
-     }
     }
    },
    "team": {
     "mode": "tint-underlay",
     "frameSuffix": "_team",
     "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
-   }
+   },
+   "poseSheet": "",
+   "drop": null
   }
  }
 }

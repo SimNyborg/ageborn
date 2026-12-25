@@ -3,7 +3,13 @@
  * only, never reorder. Cloth tints avoid the reserved team hues (#2F7DF6 blue, #F28A1E orange).
  */
 
-/** 8 skin tones, light to deep. */
+/**
+ * 8 skin tones, light to deep: the creator's own, the full warm range every player chose from. The troops' rule draws
+ * them (queue item 55, T-R4): the outline in each tone's own dark, the shadow band and the top rim in its own hue
+ * (`render.ts`), so the style matches the troops without touching anyone's choice. (Job 11 first took the head kit's
+ * eight complexions here; REVIEW's S1 rejected that: they compress the range toward ash, and the deepest became a
+ * medium brown. FACES adds deeper, warmer complexions to the troops' kit separately.)
+ */
 export const SKIN = ['#f7d7b5', '#efc39a', '#e0a97c', '#c98b5e', '#a86f47', '#8a5638', '#6b3f28', '#4e2c1c'] as const;
 
 /** 12 hair colours: 6 natural browns, black, blond, auburn, red, grey, white. */

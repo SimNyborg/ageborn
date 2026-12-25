@@ -29,6 +29,7 @@ from ageborn_art.geometry import Geo
 from ageborn_art.rig import Rig
 
 from world.common import _jitter, box, cyl, rock  # noqa: F401  (re-exported for the age modules)
+from world.scenes import kit, lint, skyline
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(HERE))))
@@ -138,12 +139,106 @@ class Stage:
         x, y = self.screen(p)
         self.lights.append({"layer": self.layer, "x": x, "y": y, "r": round(r, 1)})
 
+    def mark(self, name, role, lo, hi):
+        """(job 6) Tags a piece for the HUD fit's guard (backdropFit.test.ts): `role` "landmark" (a hero the player must
+        see whole) or "near" (a nearer piece composed beside a landmark of a farther strip). `lo`/`hi` are opposite
+        corners of its 3D box; layers.json keeps the screen box (strip lu, y down). The test fails when, after the fit
+        has scaled and panned the strips on a phone, a landmark slides behind a nearer strip's tagged piece."""
+        xs, ys = [], []
+        for cx in (lo[0], hi[0]):
+            for cy in (lo[1], hi[1]):
+                for cz in (lo[2], hi[2]):
+                    sx, sy = self.screen((cx, cy, cz))
+                    xs.append(sx)
+                    ys.append(sy)
+        if not hasattr(self, "marks"):
+            self.marks = []
+        self.marks.append({"id": name, "role": role, "box": [int(math.floor(min(xs))), int(math.floor(min(ys))), int(math.ceil(max(xs))),
+                                                              int(math.ceil(max(ys)))]})
+
     def render(self, path):
         self.rig.apply({})
         render._update()
         self.rig.set_pass(False)
         render.render_to(path)
         return path
+
+    def render_depth(self, path):
+        """(job 6) A second pass after `render`: every part's surface as its world position (an emission of x, y, z,
+        scene-linear float EXR), the outline hulls hidden. Returns float32 (h, w, 4): x, y (depth), z in lu and the
+        coverage, rows top down. A paint pass uses it to lay light and shade on the ground plan, so whatever stands on
+        a patch of cloud shadow is in it from its foot to its top. Everything it changes is put back."""
+        return self.render_pass(path, "Position")
+
+    def render_normals(self, path):
+        """(job 6) Like `render_depth`, the surface's shading normal (world space, smooth where the part is smooth):
+        a paint pass lights the forms from the scene's sun at the side (the toon shader lights from the camera)."""
+        out = self.render_pass(path, "Normal")
+        n = out[..., :3]
+        ln = np.sqrt((n * n).sum(-1, keepdims=True))
+        out[..., :3] = np.where(ln > 1e-6, n / np.maximum(ln, 1e-6), 0.0)
+        return out
+
+    def render_pass(self, path, output):
+        """A data pass: every part's surface as the Geometry node's `output` (Position or Normal), see render_depth."""
+        import bpy
+        off = 4096.0                                    # (positions kept positive)
+        sc = bpy.context.scene
+        mat = bpy.data.materials.new("wd_depth_pos")
+        mat.use_nodes = True
+        nodes, links = mat.node_tree.nodes, mat.node_tree.links
+        nodes.clear()
+        geo = nodes.new("ShaderNodeNewGeometry")
+        add = nodes.new("ShaderNodeVectorMath")
+        add.operation = "ADD"
+        add.inputs[1].default_value = (off, off, off)
+        links.new(geo.outputs[output], add.inputs[0])
+        em = nodes.new("ShaderNodeEmission")
+        em.inputs["Strength"].default_value = 1.0
+        links.new(add.outputs[0], em.inputs["Color"])
+        outn = nodes.new("ShaderNodeOutputMaterial")
+        outn.target = "CYCLES"
+        links.new(em.outputs[0], outn.inputs["Surface"])
+        meshes, hulls = {}, []
+        for part in self.rig.parts:
+            o, hull = part["obj"], part["hull"]
+            me = o.data
+            if me is not None and me.name not in meshes:
+                meshes[me.name] = (me, list(me.materials))
+                for i in range(len(me.materials)):
+                    me.materials[i] = mat
+                if not len(me.materials):
+                    me.materials.append(mat)
+            if hull is not None:
+                hulls.append((hull, hull.hide_render))
+                hull.hide_render = True
+        fmt = sc.render.image_settings
+        old = (fmt.file_format, fmt.color_mode, fmt.color_depth)
+        fmt.file_format, fmt.color_mode, fmt.color_depth = "OPEN_EXR", "RGBA", "32"
+        try:
+            render._update()
+            render.render_to(path)
+        finally:
+            fmt.file_format, fmt.color_mode, fmt.color_depth = old
+            for me, mats in meshes.values():
+                me.materials.clear()
+                for m in mats:
+                    me.materials.append(m)
+            for hull, hid in hulls:
+                hull.hide_render = hid
+            render._update()
+        img = bpy.data.images.load(path)
+        img.alpha_mode = "CHANNEL_PACKED"
+        img.colorspace_settings.name = "Non-Color"
+        w, h = img.size
+        px = np.empty(w * h * 4, np.float32)
+        img.pixels.foreach_get(px)
+        bpy.data.images.remove(img)
+        os.remove(path)
+        px = px.reshape(h, w, 4)[::-1].copy()
+        a = px[..., 3:4]
+        pos = np.where(a > 1e-4, px[..., :3] / np.maximum(a, 1e-4) - off, 0.0)
+        return np.concatenate([pos, a], -1).astype(np.float32)
 
 
 # -- shared shapes (the first five ages' classic strips use these unchanged) ----------------------
@@ -315,7 +410,7 @@ class Prop:
     one pose dict per frame. `box` is the canvas (w, up, down) in lu around the anchor (the rig's
     origin, ax/ay); `haze_y` is the screen y (lu, layer space) the prop sits at, for its haze."""
 
-    def __init__(self, name, layer, build, poses, box, haze_y, outline=None):
+    def __init__(self, name, layer, build, poses, box, haze_y, outline=None, ppl=None):
         self.name = name
         self.layer = layer
         self.build = build
@@ -323,6 +418,9 @@ class Prop:
         self.box = box
         self.haze_y = haze_y
         self.outline = (layer == "mid") if outline is None else outline
+        # (job 6) px per lu to render at, when not the layer's: a big turning sprite (a mill's sails) drawn a little
+        # softer to keep the props sheet in its budget; the runtime scales each frame by its own ppl
+        self.ppl = ppl
 
 
 class PaintedProp:
@@ -376,7 +474,10 @@ def render_props(props, P, out_dir, log=print, looks=None):
             continue
         w, up, down = pr.box
         f = FRAMES[pr.layer]
-        st = Stage(pr.layer, {"x0": -w / 2, "width": w, "yTop": -up, "height": up + down})
+        fr = {"x0": -w / 2, "width": w, "yTop": -up, "height": up + down}
+        if pr.ppl:
+            fr["ppl"] = pr.ppl
+        st = Stage(pr.layer, fr)
         rig = st.rig
         pr.build(rig)
         for i, pose in enumerate(pr.poses):
@@ -394,7 +495,7 @@ def render_props(props, P, out_dir, log=print, looks=None):
             crop = im.crop((x0, y0, x1, y1))
             ax = (st.feet[0] - x0) / max(1, x1 - x0)
             ay = (st.feet[1] - y0) / max(1, y1 - y0)
-            frames.append((f"{pr.name}_{i}", crop, round(ax, 4), round(ay, 4), f["ppl"]))
+            frames.append((f"{pr.name}_{i}", crop, round(ax, 4), round(ay, 4), pr.ppl or f["ppl"]))
             os.remove(path)
         log(f"  prop {pr.name}: {len(pr.poses)} frames")
     atlas, pos = sheet.pack([fr[1] for fr in frames])
@@ -499,12 +600,18 @@ def _still_path_point(sp):
 def with_still_props(arrays, atlas, frames, sprites, limit=6):
     """Copies of the layer strips with the props drawn in at the pose the lane holds under Reduce motion
     (a loop or bob on its first frame at its point, a path group in the middle of its longest visible
-    span; emitters left out), within the lane's High limit of moving sprites, so the thumbnail shows the
-    palm crowns, boats and herds the battle shows."""
+    span; emitters left out): every anchored sprite and the lane's High limit of travelling ones, so the thumbnail
+    shows the sails, palm crowns, boats and herds the battle shows."""
     if atlas is None or not frames:
         return arrays
     out = {k: v.copy() for k, v in arrays.items()}
-    moving = [s for s in sprites if s.get("kind") != "emit"][:limit]
+    moving, paths = [], 0      # job 6: every anchored sprite (sails, crowns, a bridge's leaf) and the first `limit` paths, as the lane draws
+    for s in sprites:
+        if s.get("kind") in ("loop", "bob"):
+            moving.append(s)
+        elif s.get("kind") == "path" and paths < limit:
+            moving.append(s)
+            paths += 1
     for sp in moving:
         layer = sp.get("layer")
         if layer not in out:
@@ -559,7 +666,7 @@ class Scene:
     Every scene writes layer format 2 (round 3 retired format 1, the first five ages' old classics)."""
 
     def __init__(self, age, sid, pal, far, mid, back=None, sky=None, props=None, hints=None,
-                 ground="earth", back_fade=26.0, look=None):
+                 ground="earth", back_fade=26.0, look=None, paint=None, quality=None):
         self.age = age
         self.sid = sid
         self.pal = pal
@@ -572,6 +679,11 @@ class Scene:
         self.ground = ground
         self.back_fade = back_fade
         self.look = look or {}
+        # (job 6) per layer, a 2D pass over the finished render: fn(arr, frame) -> RGBA (skypaint: clouds under the back
+        # strip, soft cloud shadows over the far fields)
+        self.paint = paint or {}
+        # (job 6) a strip's starting WebP quality where a scene's detail needs the total budget's room elsewhere
+        self.quality = quality or {}
 
     @property
     def key(self):
@@ -663,24 +775,38 @@ def render_scene(sc, out, install=True, log=print):
     P = sc.pal
     arrays, meta, sizes, lights = {}, {}, {}, []
     order = [("back", sc.back), ("far", sc.far), ("mid", sc.mid)]
+    lint.check_sources(log)
+    kit.begin_scene()
     for layer, fn in order:
         if fn is None:
             continue
         st = Stage(layer)
+        kit.begin_layer(layer)
         fn(st, P)
+        lint.check_layer(sc, layer, log)
         raw = st.render(os.path.join(work, f"{layer}_raw.png"))
         arr = sheet.load(raw)
         os.remove(raw)
         if layer == "mid":
             arr, _ = sheet.outline(arr, None, *MID_OUTLINE, seed_inset_px=2)
         arr = finish_layer(arr, P, layer, look=sc.look.get(layer))
+        if layer in sc.paint:
+            fnp = sc.paint[layer]
+            kw = {}
+            if getattr(fnp, "wants_depth", False):      # (job 6) light and shade laid on the ground plan
+                kw["depth"] = st.render_depth(os.path.join(work, f"{layer}_pos.exr"))
+            if getattr(fnp, "wants_normals", False):    # (job 6) the forms lit from the sun at the side
+                kw["normals"] = st.render_normals(os.path.join(work, f"{layer}_nrm.exr"))
+            arr = fnp(arr, st.f, **kw)
         if layer == "back":
             arr = fade_bottom(arr, layer, sc.back_fade)
         arrays[layer] = arr
         dst = os.path.join(work, f"{layer}.webp")
-        sizes[layer], q = save_webp_budget(arr, dst, BUDGET[layer], q=88)
+        sizes[layer], q = save_webp_budget(arr, dst, BUDGET[layer], q=sc.quality.get(layer, 88))
         log(f"[{tag}.{layer}] {sizes[layer] / 1024:.1f} KB (q{q}), {len(st.ambient)} ambient, {len(st.lights)} lights")
         meta[layer] = layer_meta(layer, f"{layer}.webp", compact_ambient(st.ambient))
+        if getattr(st, "marks", None):                   # (job 6) the HUD fit guard's tagged pieces
+            meta[layer]["marks"] = st.marks
         lights += st.lights
     doc = {"version": 2, "age": sc.age, "scene": sc.sid, "sky": sc.sky}
     for layer in ("back", "far", "mid"):
@@ -689,6 +815,10 @@ def render_scene(sc, out, install=True, log=print):
     atlas, frames, sprites = None, {}, []
     if sc.props:
         props, sprites = sc.props()
+    lint.check_anchors(sc, sprites, log)
+    lint.check_lanes(sc, arrays, sprites, log)
+    lint.check_falls(sc, log)
+    if sc.props:
         atlas, frames = render_props(props, P, work, log, looks=sc.look)
         if atlas is not None:
             p = os.path.join(work, "props.webp")
@@ -696,6 +826,9 @@ def render_scene(sc, out, install=True, log=print):
             sizes["props"], q = save_webp_budget(arr, p, BUDGET["props"], q=90)
             log(f"[{tag}.props] {sizes['props'] / 1024:.1f} KB (q{q}), {len(frames)} frames")
             doc["props"] = {"image": "props.webp", "frames": frames, "sprites": compact_sprites(sprites)}
+    # (job 6, owner item 56) each far and mid strip's skyline, art and props: the runtime fits them under the HUD by it
+    for layer, t in skyline.tops_for(doc, arrays).items():
+        doc[layer]["top"] = t
     if lights:
         doc["lights"] = compact_lights(lights)
     doc["hints"] = sc.hints

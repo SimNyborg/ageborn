@@ -77,7 +77,7 @@
       "name": "Woolly Rhino",
       "desc": "Armored heavy with a horn hook that hits 2 enemies at once. No charge bonus: steady damage every swing.",
       "sig": { "desc": "Thick wool: every hit it takes is 5 weaker. Big hits still hurt." },
-      "strong": "Small hitters: Hunting Wolves, Cave Pups, Bonkers and pebbles.",
+      "strong": "Small hitters: Hunting Wolves, Cave Pups, Bonkers, Pelt Ragers and pebbles.",
       "weak": "Big hits: the Boulder Hurler's smash, the Spear Hunter's triple damage and the Cave Bear's paw swat."
     },
     "atlatl_thrower": {
@@ -103,7 +103,7 @@
       "name": "Pelt Rager",
       "desc": "Frenzy: below half health it deals 30% more damage and attacks 20% faster. Blunt: deals less damage to armored targets.",
       "strong": "Long scrums: hurt, it rages.",
-      "weak": "Burst before it rages: the Atlatl Thrower, a Tuskback charge and the Cave Bear's roar."
+      "weak": "Burst before it rages, such as a Tuskback charge or the Cave Bear's roar, and the Woolly Rhino's armor and thick wool."
     },
     "beast_caller": {
       "name": "Beast Caller",
@@ -1151,7 +1151,16 @@
     "brass": { "name": "Brass Frame" },
     "steel": { "name": "Steel Frame" },
     "chrome": { "name": "Chrome Frame" },
-    "aeon": { "name": "Aeon Frame" }
+    "aeon": { "name": "Aeon Frame" },
+    "tusk": { "name": "Tusk Frame" },
+    "crest": { "name": "Crest Frame" },
+    "helm": { "name": "Helm Frame" },
+    "gorget": { "name": "Gorget Frame" },
+    "red_tab": { "name": "Red Tab Frame" },
+    "wings": { "name": "Wings Frame" },
+    "pennant": { "name": "Pennant Frame" },
+    "planet": { "name": "Planet Frame" },
+    "admiralty": { "name": "Admiralty Frame" }
   },
   "title": {
     "recruit": { "name": "Recruit", "unlock": "Start playing" },
@@ -1299,5 +1308,57 @@
     "testudo": { "name": "Tortoise", "rule": "Legionaries under arrows lock shields into a shell: much less damage from shots, at half pace and without attacking. Melee breaks it." },
     "firingLine": { "name": "Firing Line", "rule": "Two or more of one line card side by side: the front kneels and takes less from shots, and both hit 20% harder." },
     "square": { "name": "Square", "rule": "Line troops facing a charge or a leap close ranks: braced and 50% harder against the attacker, but they fire and move at half speed." }
+  },
+  "rank": {
+    "army": {
+      "stone": "Stone Age war band",
+      "bronze": "Hellas army",
+      "medieval": "Medieval army",
+      "gunpowder": "Musket army",
+      "industrial": "Great War army",
+      "modern": "Air force",
+      "future": "Sky navy",
+      "cosmic": "Star fleet"
+    },
+    "pioneer": { "name": "Pioneer", "line": "First in, carrying the shovel." },
+    "leader_five": { "name": "Leader of Five", "line": "Five warriors and one good idea." },
+    "leader_ten": { "name": "Leader of Ten", "line": "Counts the band on both hands. Exactly." },
+    "leader_fifty": { "name": "Leader of Fifty", "line": "Needs a friend to help with the counting." },
+    "leader_hundred": { "name": "Leader of a Hundred", "line": "Stopped counting. Started shouting." },
+    "ouragos": { "name": "Ouragos", "line": "Leads from the back of the file, on purpose." },
+    "enomotarch": { "name": "Enomotarch", "line": "Thirty Spartans swore an oath. You keep the list." },
+    "lochagos": { "name": "Lochagos", "line": "Captain of a lochos, and of its loudest voice." },
+    "taxiarch": { "name": "Taxiarch", "line": "Elected every year. Be nice to the voters." },
+    "strategos": { "name": "Strategos", "line": "The word 'strategy' is named after this job." },
+    "man_at_arms": { "name": "Man-at-Arms", "line": "Paid twice an archer's wage. Mentions it often." },
+    "knight_bachelor": { "name": "Knight Bachelor", "line": "A knight under someone else's banner. For now." },
+    "knight_banneret": { "name": "Knight Banneret", "line": "Promoted in the field: they cut the tails off your pennon." },
+    "castellan": { "name": "Castellan", "line": "Holds the castle keys. And the larder's." },
+    "constable": { "name": "Constable", "line": "Started in charge of the stables. Ended in charge of the army." },
+    "ensign": { "name": "Ensign", "line": "Named after the flag you carry. Do not drop it." },
+    "lieutenant": { "name": "Lieutenant", "line": "French for 'place-holder'. Hold the place well." },
+    "captain": { "name": "Captain", "line": "Head of a company, and of its marching songs." },
+    "colonel": { "name": "Colonel", "line": "From the Italian for 'little column'. The column is not little." },
+    "captain_general": { "name": "Captain General", "line": "Started as a captain and kept going." },
+    "second_lieutenant": { "name": "Second Lieutenant", "line": "Leads a platoon. Owns a whistle." },
+    "major": { "name": "Major", "line": "Second in command of a battalion, first to get a horse." },
+    "brigadier_general": { "name": "Brigadier General", "line": "Commands a brigade. The cap gets a red band." },
+    "lieutenant_general": { "name": "Lieutenant General", "line": "Outranks a major general. Ask a historian why." },
+    "field_marshal": { "name": "Field Marshal", "line": "Carries a baton. Has never conducted with it." },
+    "pilot_officer": { "name": "Pilot Officer", "line": "The first officer rank of the air. Scarf included." },
+    "flight_lieutenant": { "name": "Flight Lieutenant", "line": "Two stripes on the sleeve, one aeroplane in the hangar." },
+    "squadron_leader": { "name": "Squadron Leader", "line": "Knows each of twelve aeroplanes by its engine note." },
+    "wing_commander": { "name": "Wing Commander", "line": "Commands a wing. Has never once flapped." },
+    "air_chief_marshal": { "name": "Air Chief Marshal", "line": "Commands the air over every front. Mostly from a map room." },
+    "midshipman": { "name": "Midshipman", "line": "The ship flies now. You still sleep amidships." },
+    "lieutenant_commander": { "name": "Lieutenant Commander", "line": "Second in command of a sky carrier. First in line for tea." },
+    "commander": { "name": "Commander", "line": "Commands a ship that has never touched water." },
+    "post_captain": { "name": "Post-Captain", "line": "A real captain at last: the navy has posted you to a ship." },
+    "commodore": { "name": "Commodore", "line": "A squadron of sky ships, and a broad pennant to prove it." },
+    "rear_admiral": { "name": "Rear Admiral", "line": "Commands the rear of the fleet. In space, the rear is wherever you say." },
+    "vice_admiral": { "name": "Vice Admiral", "line": "'Vice' is Latin for 'in place of'. The admiral is busy." },
+    "admiral": { "name": "Admiral", "line": "Commands a fleet, its flagship and a few small moons." },
+    "admiral_of_the_fleet": { "name": "Admiral of the Fleet", "line": "The highest rank at sea. Space has more sea." },
+    "lord_high_admiral": { "name": "Lord High Admiral", "line": "Above every admiral. Britain keeps this one for its monarch, and now you." }
   }
 }

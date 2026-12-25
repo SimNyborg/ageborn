@@ -25,6 +25,8 @@ import { useUi } from '../context';
 import { cardTile, isOwned } from '../model/cards';
 import { findItem, sourceText } from '../model/cosmetics';
 import { SlotIcon } from './icons';
+import { isCosmeticReleased } from '@/content/release';
+import { rankProgress, ranksOn, serviceFrames } from '../model/ranks';
 
 export type GeneralTab = AvatarSlot | 'frame' | 'banner' | 'title' | 'portrait';
 
@@ -320,35 +322,67 @@ function PartGrid(p: {
 function FrameGrid(p: { look: ResolvedLook }) {
   const { save, content, t, services } = useUi();
   const s = save.value;
-  const frames = [{ id: 'none', codexLevel: 0, nameKey: '' }, ...content.cosmetics.frames];
+  const frames = [{ id: 'none', codexLevel: 0, nameKey: '' }, ...content.cosmetics.frames.flatMap((f) => (f.codexLevel !== undefined ? [{ ...f, codexLevel: f.codexLevel }] : []))];
+  // Queue item 9 (behind the ranks switch): the released service frames come first, as their own row.
+  const service = ranksOn(content) ? serviceFrames(content).filter(isCosmeticReleased) : [];
+  const rankIndex = service.length > 0 ? rankProgress(s, content).rank.index : 0;
+  // NEW until seen: the frames a promotion granted wear a pip for this visit, and leave the list at once.
+  const [fresh] = useState<ReadonlySet<string>>(() => new Set((s.cosmetics.fresh ?? []).filter((k) => service.some((f) => f.id === k) && s.cosmetics.owned.includes(k))));
+  useEffect(() => {
+    if (fresh.size > 0) services.markCosmeticsSeen([...fresh]);
+  }, []);
+  const tile = (id: string, name: string, locked: boolean, hint: string | null) => (
+    <Tile
+      key={id}
+      on={s.profile.frame === id}
+      locked={locked}
+      label={locked && hint ? `${name}. ${hint}` : name}
+      onClick={() => {
+        if (!locked && s.profile.frame !== id) services.setProfile({ frame: id });
+      }}
+      testid={`frame-${id}`}
+    >
+      <span class={`gen-frame gen-frame--${id}`} style={{ '--frame': FRAME_COLORS[id] ?? FRAME_COLORS.none }}>
+        <AvatarLookView look={p.look} size={54} crop="head" ring={id} frameColor={FRAME_COLORS[id] ?? FRAME_COLORS.none} />
+      </span>
+      {locked && hint ? (
+        <small class="gen-tile__hint" data-tag="" data-clip-check="">
+          {hint}
+        </small>
+      ) : null}
+      {fresh.has(id) && !locked ? (
+        <span class="gen-tile__new" data-tag="" data-testid={`new-frame-${id}`}>
+          {t('cosmetic.ui.new')}
+        </span>
+      ) : null}
+    </Tile>
+  );
+  const codex = frames.map((f) => {
+    const locked = f.codexLevel > s.codexLevel;
+    return tile(f.id, f.id === 'none' ? t('avatar.ui.frameNone') : t(frameNameKey(f.id)), locked, locked ? t('avatar.ui.frameLocked', { n: f.codexLevel }) : null);
+  });
+  if (service.length === 0) {
+    return (
+      <div class="gen-body">
+        <div class="gen-grid gen-grid--head" data-testid="gen-frames">
+          {codex}
+        </div>
+      </div>
+    );
+  }
   return (
     <div class="gen-body">
-      <div class="gen-grid gen-grid--head" data-testid="gen-frames">
-        {frames.map((f) => {
-          const locked = f.codexLevel > s.codexLevel;
-          const name = f.id === 'none' ? t('avatar.ui.frameNone') : t(frameNameKey(f.id));
-          return (
-            <Tile
-              key={f.id}
-              on={s.profile.frame === f.id}
-              locked={locked}
-              label={locked ? `${name}. ${t('avatar.ui.frameLocked', { n: f.codexLevel })}` : name}
-              onClick={() => {
-                if (!locked && s.profile.frame !== f.id) services.setProfile({ frame: f.id });
-              }}
-              testid={`frame-${f.id}`}
-            >
-              <span class={`gen-frame gen-frame--${f.id}`} style={{ '--frame': FRAME_COLORS[f.id] ?? FRAME_COLORS.none }}>
-                <AvatarLookView look={p.look} size={54} crop="head" ring={f.id} frameColor={FRAME_COLORS[f.id] ?? FRAME_COLORS.none} />
-              </span>
-              {locked ? (
-                <small class="gen-tile__hint" data-tag="" data-clip-check="">
-                  {t('avatar.ui.frameLocked', { n: f.codexLevel })}
-                </small>
-              ) : null}
-            </Tile>
-          );
+      <h3 class="gen-row">{t('avatar.ui.frameRowService')}</h3>
+      <div class="gen-grid gen-grid--head" data-testid="gen-frames-service">
+        {service.map((f) => {
+          const rank = content.ranks.list[(f.rank ?? 1) - 1]!;
+          const locked = !s.cosmetics.owned.includes(f.id) && rankIndex < rank.index;
+          return tile(f.id, t(f.nameKey), locked, locked ? t('ui.rank.locked', { n: rank.index, name: t(rank.nameKey) }) : null);
         })}
+      </div>
+      <h3 class="gen-row">{t('avatar.ui.frameRowCodex')}</h3>
+      <div class="gen-grid gen-grid--head" data-testid="gen-frames">
+        {codex}
       </div>
     </div>
   );

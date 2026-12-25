@@ -36,7 +36,7 @@ import { animate, ease, reducedMotion } from '../components/motion';
 import type { HudCtx } from './context';
 import { FORT_EDGE_LU_S, FORT_EDGE_PX, FORT_SNAP_PX, FORT_TAP_PX, type FortAim, type FortCommit } from './fortAim';
 import { CoinIcon } from './icons';
-import { LONG_PRESS_MS, POWER_DRAG_PX, fortIntent, fortPadReasonKey, fortSlotView, fortSnapPad, fortStateReason, type FortSlotView } from './model';
+import { LONG_PRESS_MS, POWER_DRAG_PX, fortIntent, fortPadReasonKey, fortSlotView, fortSnapPad, fortStateReason, heldByEvents, type FortSlotView } from './model';
 import { minimapDropX } from './PowerButton';
 import { ReasonTip } from './Reason';
 import { usePortrait } from './usePortrait';
@@ -128,7 +128,8 @@ function FortTip(p: { c: HudCtx; def: FortDef; cost: number }) {
   );
 }
 
-type Press = { id: number; x: number; y: number; wasAiming: boolean };
+/** A press on the button; `t0` is the press event's own timestamp (tap or hold by the events, `heldByEvents`). */
+type Press = { id: number; x: number; y: number; t0: number; wasAiming: boolean };
 type Mode = 'idle' | 'pressed' | 'drag' | 'tap';
 
 /**
@@ -494,7 +495,7 @@ function FortSlot(p: { c: HudCtx; v: FortSlotView; def: FortDef; powerAiming: bo
           (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
           held.current = false;
           clearPress();
-          press.current = { id: e.pointerId, x: e.clientX, y: e.clientY, wasAiming: mode.current === 'tap' };
+          press.current = { id: e.pointerId, x: e.clientX, y: e.clientY, t0: e.timeStamp, wasAiming: mode.current === 'tap' };
           if (mode.current === 'idle') mode.current = 'pressed';
           pressTimer.current = setTimeout(() => {
             pressTimer.current = null;
@@ -553,6 +554,18 @@ function FortSlot(p: { c: HudCtx; v: FortSlotView; def: FortDef; powerAiming: bo
             }
             end();
             return;
+          }
+          // Tap or hold by the events' own times (REVIEW job 10): a quick release that a late frame held back until after
+          // the timer is still a tap (the tip closes again); a long press whose timer has not run yet shows the tip.
+          const long = heldByEvents(pr.t0, e.timeStamp, held.current);
+          if (!long && held.current) {
+            held.current = false;
+            setTip(false);
+          } else if (long && !held.current && mode.current === 'pressed') {
+            held.current = true;
+            setTip(true);
+            live.current.c.audio?.play('ui_toggle');
+            haptic('tick');
           }
           if (held.current) {
             // A long-press showed the tip: the release neither aims nor places.

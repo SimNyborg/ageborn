@@ -1,0 +1,519 @@
+{
+ "frames": {
+  "destrier_knight_charge_00": {
+   "frame": {
+    "x": 1143,
+    "y": 2,
+    "w": 352,
+    "h": 300
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 276,
+    "y": 165,
+    "w": 352,
+    "h": 300
+   },
+   "sourceSize": {
+    "w": 736,
+    "h": 504
+   },
+   "anchor": {
+    "x": 0.51087,
+    "y": 0.90079
+   }
+  },
+  "destrier_knight_charge_00_team": {
+   "frame": {
+    "x": 2149,
+    "y": 300,
+    "w": 288,
+    "h": 244
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 298,
+    "y": 157,
+    "w": 288,
+    "h": 244
+   },
+   "sourceSize": {
+    "w": 736,
+    "h": 504
+   },
+   "anchor": {
+    "x": 0.51087,
+    "y": 0.90079
+   }
+  },
+  "destrier_knight_charge_01": {
+   "frame": {
+    "x": 1499,
+    "y": 2,
+    "w": 348,
+    "h": 303
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 281,
+    "y": 172,
+    "w": 348,
+    "h": 303
+   },
+   "sourceSize": {
+    "w": 736,
+    "h": 504
+   },
+   "anchor": {
+    "x": 0.51087,
+    "y": 0.90079
+   }
+  },
+  "destrier_knight_charge_01_team": {
+   "frame": {
+    "x": 2441,
+    "y": 296,
+    "w": 285,
+    "h": 242
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 300,
+    "y": 165,
+    "w": 285,
+    "h": 242
+   },
+   "sourceSize": {
+    "w": 736,
+    "h": 504
+   },
+   "anchor": {
+    "x": 0.51087,
+    "y": 0.90079
+   }
+  },
+  "destrier_knight_charge_02": {
+   "frame": {
+    "x": 2588,
+    "y": 2,
+    "w": 355,
+    "h": 290
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 279,
+    "y": 182,
+    "w": 355,
+    "h": 290
+   },
+   "sourceSize": {
+    "w": 736,
+    "h": 504
+   },
+   "anchor": {
+    "x": 0.51087,
+    "y": 0.90079
+   }
+  },
+  "destrier_knight_charge_02_team": {
+   "frame": {
+    "x": 2730,
+    "y": 296,
+    "w": 288,
+    "h": 238
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 303,
+    "y": 174,
+    "w": 288,
+    "h": 238
+   },
+   "sourceSize": {
+    "w": 736,
+    "h": 504
+   },
+   "anchor": {
+    "x": 0.51087,
+    "y": 0.90079
+   }
+  },
+  "destrier_knight_charge_03": {
+   "frame": {
+    "x": 2213,
+    "y": 2,
+    "w": 371,
+    "h": 279
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 269,
+    "y": 189,
+    "w": 371,
+    "h": 279
+   },
+   "sourceSize": {
+    "w": 736,
+    "h": 504
+   },
+   "anchor": {
+    "x": 0.51087,
+    "y": 0.90079
+   }
+  },
+  "destrier_knight_charge_03_team": {
+   "frame": {
+    "x": 1299,
+    "y": 309,
+    "w": 295,
+    "h": 236
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 303,
+    "y": 181,
+    "w": 295,
+    "h": 236
+   },
+   "sourceSize": {
+    "w": 736,
+    "h": 504
+   },
+   "anchor": {
+    "x": 0.51087,
+    "y": 0.90079
+   }
+  },
+  "destrier_knight_charge_04": {
+   "frame": {
+    "x": 759,
+    "y": 2,
+    "w": 380,
+    "h": 286
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 264,
+    "y": 189,
+    "w": 380,
+    "h": 286
+   },
+   "sourceSize": {
+    "w": 736,
+    "h": 504
+   },
+   "anchor": {
+    "x": 0.51087,
+    "y": 0.90079
+   }
+  },
+  "destrier_knight_charge_04_team": {
+   "frame": {
+    "x": 684,
+    "y": 309,
+    "w": 305,
+    "h": 237
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 303,
+    "y": 181,
+    "w": 305,
+    "h": 237
+   },
+   "sourceSize": {
+    "w": 736,
+    "h": 504
+   },
+   "anchor": {
+    "x": 0.51087,
+    "y": 0.90079
+   }
+  },
+  "destrier_knight_charge_05": {
+   "frame": {
+    "x": 376,
+    "y": 2,
+    "w": 379,
+    "h": 297
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 264,
+    "y": 180,
+    "w": 379,
+    "h": 297
+   },
+   "sourceSize": {
+    "w": 736,
+    "h": 504
+   },
+   "anchor": {
+    "x": 0.51087,
+    "y": 0.90079
+   }
+  },
+  "destrier_knight_charge_05_team": {
+   "frame": {
+    "x": 993,
+    "y": 306,
+    "w": 302,
+    "h": 239
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 303,
+    "y": 173,
+    "w": 302,
+    "h": 239
+   },
+   "sourceSize": {
+    "w": 736,
+    "h": 504
+   },
+   "anchor": {
+    "x": 0.51087,
+    "y": 0.90079
+   }
+  },
+  "destrier_knight_charge_06": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 370,
+    "h": 309
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 269,
+    "y": 169,
+    "w": 370,
+    "h": 309
+   },
+   "sourceSize": {
+    "w": 736,
+    "h": 504
+   },
+   "anchor": {
+    "x": 0.51087,
+    "y": 0.90079
+   }
+  },
+  "destrier_knight_charge_06_team": {
+   "frame": {
+    "x": 376,
+    "y": 303,
+    "w": 304,
+    "h": 241
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 299,
+    "y": 162,
+    "w": 304,
+    "h": 241
+   },
+   "sourceSize": {
+    "w": 736,
+    "h": 504
+   },
+   "anchor": {
+    "x": 0.51087,
+    "y": 0.90079
+   }
+  },
+  "destrier_knight_charge_07": {
+   "frame": {
+    "x": 1851,
+    "y": 2,
+    "w": 358,
+    "h": 294
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 274,
+    "y": 163,
+    "w": 358,
+    "h": 294
+   },
+   "sourceSize": {
+    "w": 736,
+    "h": 504
+   },
+   "anchor": {
+    "x": 0.51087,
+    "y": 0.90079
+   }
+  },
+  "destrier_knight_charge_07_team": {
+   "frame": {
+    "x": 1851,
+    "y": 300,
+    "w": 294,
+    "h": 242
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 297,
+    "y": 156,
+    "w": 294,
+    "h": 242
+   },
+   "sourceSize": {
+    "w": 736,
+    "h": 504
+   },
+   "anchor": {
+    "x": 0.51087,
+    "y": 0.90079
+   }
+  }
+ },
+ "animations": {
+  "charge": [
+   "destrier_knight_charge_00",
+   "destrier_knight_charge_01",
+   "destrier_knight_charge_02",
+   "destrier_knight_charge_03",
+   "destrier_knight_charge_04",
+   "destrier_knight_charge_05",
+   "destrier_knight_charge_06",
+   "destrier_knight_charge_07"
+  ],
+  "charge_team": [
+   "destrier_knight_charge_00_team",
+   "destrier_knight_charge_01_team",
+   "destrier_knight_charge_02_team",
+   "destrier_knight_charge_03_team",
+   "destrier_knight_charge_04_team",
+   "destrier_knight_charge_05_team",
+   "destrier_knight_charge_06_team",
+   "destrier_knight_charge_07_team"
+  ]
+ },
+ "meta": {
+  "app": "ageborn art/blender pipeline",
+  "version": "2",
+  "image": "destrier_knight.sig1.x.hd.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 3072,
+   "h": 548
+  },
+  "scale": "3",
+  "ageborn": {
+   "visualId": "unit.destrier_knight",
+   "name": "Destrier Knight",
+   "heightLu": 118,
+   "widthLu": 125.2,
+   "pxPerLu": 2.46,
+   "feetPx": [
+    376,
+    454
+   ],
+   "anchorsLu": {
+    "head": [
+     0,
+     112
+    ],
+    "hitCenter": [
+     0,
+     50
+    ]
+   },
+   "facing": "right",
+   "note": "anchorsLu are screen-plane lu from the feet (x right, y up)",
+   "gait": "rider",
+   "extrasOf": "destrier_knight",
+   "clips": {
+    "charge": {
+     "frames": 8,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "durationsMs": [
+      65,
+      65,
+      65,
+      65,
+      65,
+      65,
+      65,
+      65
+     ],
+     "durationMs": 520,
+     "gait": "rider",
+     "gaitSpeedLuPerS": 150.0,
+     "cycleMs": 520,
+     "anchorsLu": {
+      "lanceTip": [
+       [
+        98.3,
+        65.1
+       ],
+       [
+        98.5,
+        63.9
+       ],
+       [
+        100.5,
+        60.3
+       ],
+       [
+        102.8,
+        56.4
+       ],
+       [
+        104.3,
+        54.5
+       ],
+       [
+        104.1,
+        55.9
+       ],
+       [
+        102.4,
+        59.6
+       ],
+       [
+        99.9,
+        63.4
+       ]
+      ]
+     }
+    }
+   },
+   "team": {
+    "mode": "tint-underlay",
+    "frameSuffix": "_team",
+    "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
+   },
+   "poseSheet": "sig1",
+   "drop": 1
+  }
+ }
+}

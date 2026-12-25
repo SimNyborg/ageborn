@@ -8,6 +8,7 @@ import type { ComponentChildren } from 'preact';
 import { computed } from '@preact/signals';
 import { useEffect, useMemo } from 'preact/hooks';
 import { asContent } from '@/content';
+import { providerDropPortrait } from '@/ui/components/kit';
 import { clockView } from '@/ui/hud';
 import { bindHistory, LEAVE_AGAIN_KEY } from '@/ui/history';
 import { handleBack, ScreenHost, shellTabs, TAB_ROOTS, visibleEntries, type ScreenSlots, type ShellConfig, type UiEnv } from '@/ui/screens';
@@ -44,6 +45,8 @@ export function MetaHost(p: MetaHostProps) {
       router: p.meta.router,
       services: p.meta.services,
       portrait: ui.art.portrait.bind(ui.art),
+      // a long list's far tiles let go of their full sizes (the provider's portrait cache, POLISH job 11)
+      ...providerDropPortrait(ui.art),
       toasts: p.meta.toasts,
       // UI sounds (ui-plan 5.4): press, deny, tab, toggle, sheet.
       sound: (id: string, o?: { pitchBp?: number }) => ui.services.audio.play(UI_SOUND_FALLBACK[id] ?? id, o),

@@ -277,6 +277,8 @@ export const SaveDocSchema = v.pipe(
       trainedByCard: v.record(v.string(), count),
       fastestWinMs: v.nullable(num),
       futureReached: count,
+      // Queue item 9 (save v17)
+      countingWins: count,
     }),
     settings: SettingsSchema,
     tutorial: v.object({ step: count, hintsShown: v.record(v.string(), count) }),
