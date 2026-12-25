@@ -14,6 +14,8 @@ Commits (one item each):
 - `e8920a2c` art-7: a head per Fleet trooper (`kit_cosmic_wave.py`, `futcos_w4.py`, the eight trooper scripts)
 - `c2ebea23` art-2 V3: the 141 re-posed card stills, the Torch Runner's `still_pose`, regenerated preview sheets
 - the report commit (this file and the captures under `docs/reports/fix55-units/`)
+- `5e4d0744` merge of `origin/main-ipy06f` (`b02b03f6`)
+- `73cc03e9` the Herald and the Alchemist re-posed (owner decision in `docs/feedback/fix55-units.md`)
 
 No sim, AI, meta, core or content file changed, so goldens, `SIM_VERSION` and every sim hash are untouched. No unit
 sheet and no `unitSheets.gen.ts` is committed (MOTION-LIB owns them). No `package.json`, lockfile or i18n change.
@@ -45,7 +47,8 @@ Decisions and why:
   toward the enemy, as in battle, so the card and the unit on the lane read as the same figure.
 - Every person card is re-posed, including the two that passed the old lint (the Bronze Colossus and its skin),
   so the album has one consistent pose.
-- The Alchemist and the Herald keep their shipped stills (`KEEP_BATTLE_POSE`), as the brief asks.
+- The Alchemist and the Herald first kept their shipped stills while the owner decided. The owner keeps both
+  (feedback file), so they are re-posed like the rest; the temporary `KEEP_BATTLE_POSE` list is removed.
 - Whole units keep the battle pose: they have no face to turn, and a turned vehicle reads as a different model.
 
 Measurements (lint over all 203 stills):
@@ -53,14 +56,16 @@ Measurements (lint over all 203 stills):
 | | battle pose (shipped) | card pose (shipped now) |
 |---|---|---|
 | person stills | 143 | 143 |
-| lint fails | 141 (median face angle 80.8 degrees) | 0 of the 141 re-posed (median 44.5, max 50.3) |
+| lint fails | 141 (median face angle 80.8 degrees) | 0 (median 44.5, max 50.3) |
 | whole units skipped | 60 | 60 |
 
-The Alchemist and the Herald still fail the lint in their kept stills (that is the owner question below).
+The 141 lint failures include the Alchemist and the Herald; the 143 re-posed person stills include the two that
+passed at the battle pose (the Bronze Colossus and its skin). 143 re-posed: 120 units and 23 skins.
 
 Captures: `docs/reports/fix55-units/v3-card-stills.jpg` (V3: the Friar, the Tragic Chorus, the Boulder Hurler and
 the Rifleman, before and after), `all-card-stills.jpg` (all 141 re-posed stills, on the card background with the
-player blue), `game-card-friar-844x390.jpg` and `game-collection-1280x720.jpg` (the stills in the game).
+player blue), `herald-alchemist.jpg` (the two owner-decision cards, before and after), `game-card-friar-844x390.jpg` and
+`game-collection-1280x720.jpg` (the stills in the game).
 
 ### art-7 (S2): Fleet helmets alike
 
@@ -115,13 +120,14 @@ Not done:
 
 ### Checks
 
+All on the tree merged with `origin/main-ipy06f` (`b02b03f6`):
+
 - `npm run typecheck`, `npm run lint`: both pass
-- `npx vitest run` (whole suite): 10556 passed, 3 skipped
+- `npx vitest run` (whole suite): 10783 passed, 3 skipped
 - `npm run build`: passes
+- `git diff b02b03f6 HEAD -- src/sim src/ai src/meta src/core src/content`: empty
 - `pack_portrait_previews.py --check`: preview sheets match the installed art
 
 ### Waiting on the owner
 
-- **The Alchemist and the Herald.** Their card pictures still show them from the side, looking past you. Every
-  other character card now turns its face toward you. If they stay in the game, I re-pose them the same way (a few
-  minutes of work); if they go, nothing more is needed.
+Nothing. The Herald and the Alchemist question is answered (they stay) and done.
