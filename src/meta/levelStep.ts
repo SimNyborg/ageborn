@@ -102,3 +102,19 @@ export function updateMmrVsRating(mmr: number, rating: number, result: LadderRes
 export function levelStepArena(t: Content, arena: { botLevel: number; botTiers: readonly [number, number] }): Pick<LevelStepInput, 'botLevel' | 'tiers' | 'maxLevel'> {
   return { botLevel: arena.botLevel, tiers: arena.botTiers, maxLevel: t.economy.maxLevel };
 }
+
+/**
+ * The skill tier (DESIGN A15.9: counting wins, the Daily's default difficulty) on the level step's anchors, as item 58
+ * change 3 step 5 asks ("the skill tier reads the same anchors"): the tier whose anchor is nearest MMR − aim (ties to
+ * the lower tier), 0 to the last tier. With the switch off, `warChest.ts` and the UI keep A6.8's formula; the diffs are
+ * in `docs/requests/depth-b-level-step.md`.
+ */
+export function skillTierFromAnchors(table: Pick<LevelStepTable, 'anchors' | 'aim'>, mmr: number): number {
+  const target = Math.trunc(mmr) - table.aim;
+  let best = 0;
+  for (let t = 1; t < table.anchors.length; t += 1) {
+    if (Math.abs((table.anchors[t] as number) - target) < Math.abs((table.anchors[best] as number) - target)) best = t;
+  }
+  return best;
+}
+

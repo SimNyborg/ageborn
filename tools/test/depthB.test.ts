@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { DEPTH_B_LIVE } from '../../src/core';
+import { personalityFor } from '../../src/ai';
 import { content, LEVEL_STEP_LADDER } from '../../src/content';
 import { pickTierAndLevel } from '../../src/meta/levelStep';
 import type { JobResult } from '../lib/jobs';
@@ -49,10 +50,13 @@ describe('item 58 phase B tools', () => {
       expect(ROLE_BANDS[j.tag.slice(3)]).toBeDefined();
       const bot = j.seats.find((s) => s.kind === 'bot');
       const proxy = j.seats.find((s) => s.kind === 'proxy');
-      expect(bot && bot.kind === 'bot' ? bot.rules : null).toEqual(['depth-b']);
+      // a scripted General (Old Grogg, the first Stone level) plays its script, so it gets no rules (review S1-1)
+      const scripted = bot && bot.kind === 'bot' ? personalityFor(content, bot.generalId).scripted : false;
+      expect(bot && bot.kind === 'bot' ? (bot.rules ?? null) : 'none').toEqual(scripted ? null : ['depth-b']);
       expect(proxy).toBeDefined();
       expect(j.seats[j.subject as 0 | 1]?.kind).toBe('proxy');
     }
+    expect(jobs.some((j) => j.seats.some((x) => x.kind === 'bot' && personalityFor(content, x.generalId).scripted))).toBe(true);
     // one seed names one level's two seats
     const bySeed = new Map<number, number>();
     for (const j of jobs) bySeed.set(j.seed, (bySeed.get(j.seed) ?? 0) + 1);

@@ -26,6 +26,8 @@ export interface LevelStepTable {
 export const LEVEL_STEP_LADDER: Readonly<LevelStepTable> = {
   // `rating --mode full --ai-rules depth-b,floor-home,floor-counter --patch tools/patches/item58-change5.json`
   // (2026-12-25): the refit with tier V at 1,300; tiers VIII-X pool with VII's neighbours (phase C retunes them).
+  // Every seat had the whole floor; in the game Arena 1's tiers 0-II play `depth-b-a1` without the counter floor
+  // (today's counter depth), so their true strength there may sit a little below these anchors (not measured).
   anchors: [509, 577, 651, 998, 1070, 1300, 1317, 1350, 1366, 1366, 1366],
   // The same run's level edge: L3 177 [155, 199], L5 182 [161, 205], L8 147 [127, 167]; each arena level takes the
   // nearest measured level's, rounded to 10 (index 0 is unused).

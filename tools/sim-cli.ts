@@ -122,7 +122,7 @@ Commands:
                   play and the tier A/B, the AI experiment rules of src/ai/rules.ts beside the live AI
                   --parts trace,floor,stand,ab,step4a --ai-rules floor (the rules-on arm; default floor) --floor-ablation (each
                   floor rule alone in the floor guards) --trace N (per trace
-                  cell; 20 smoke, 100 full) --matches N (per guard cell; 40, 200) --ab N (per A/B cell; 40, 800)
+                  cell; 20 smoke, 100 full) --trace-tiers 0,1,2 (the trace's tiers) --matches N (per guard cell; 40, 200) --ab N (per A/B cell; 40, 800)
                   --level 7 --floor-level 1 --format short --seed 58301
   forts           fort gates (A16.14.9) with paired seeds: placebo, fort-AI and forced mirrors, fort AI value,
                   fort_spam, turret/home turtles and flag_ball + towers, camp_hold_mirror, runner_camp and the
@@ -221,7 +221,7 @@ export const COMMAND_FLAGS: Record<string, readonly string[]> = {
   strength: ['mode', 'matches', 'pairs', 'tiers', 'proxies', 'formats', 'general', 'level', 'seed', 'patch', 'signatures', 'lead', 'mint'],
   skill: ['mode', 'rows', 'matches', 'detect', 'robin', 'formats', 'level', 'floor-level', 'floor-level2', 'floor', 'ai-rules', 'levers', 'sk7-tiers', 'seed', 'patch', 'signatures'],
   arms: ['mode', 'rows', 'matches', 'detect', 'formats', 'level', 'floor-level', 'floor-level2', 'floor', 'levers', 'sk7-tiers', 'seed', 'a-name', 'b-name', 'a-rules', 'b-rules', 'a-patch', 'b-patch', 'wp-seeds', 'wp-regions'],
-  punish: ['mode', 'parts', 'ai-rules', 'floor-ablation', 'trace', 'matches', 'ab', 'level', 'floor-level', 'format', 'seed', 'patch', 'signatures'],
+  punish: ['mode', 'parts', 'ai-rules', 'floor-ablation', 'trace', 'trace-tiers', 'matches', 'ab', 'level', 'floor-level', 'format', 'seed', 'patch', 'signatures'],
   rating: ['mode', 'matches', 'pairs', 'levels', 'offsets', 'formats', 'tier', 'general', 'pair-tiers', 'pair-level', 'level-points', 'players', 'battles', 'strength', 'seed', 'ai-rules', 'lift-cost', 'patch'],
   forts: ['mode', 'rows', 'kinds', 'formats', 'matches', 'matches-full', 'card-matches', 'card-ages', 'tier', 'level', 'seed', 'raw', 'patch', 'signatures', 'mint', 'variant'],
   economy: ['days', 'seed', 'seeds', 'matches-per-day', 'formats', 'plan-days'],
@@ -583,6 +583,7 @@ export async function main(argv: readonly string[]): Promise<number> {
         rules: rules.length > 0 ? rules : d.rules,
         floorAblation: bool(a, 'floor-ablation', false),
         traceMatches: int(a, 'trace', d.traceMatches),
+        ...(list(a, 'trace-tiers').length > 0 ? { traceTiers: list(a, 'trace-tiers').map(Number) } : {}),
         guardMatches: int(a, 'matches', d.guardMatches),
         abMatches: int(a, 'ab', d.abMatches),
         level: int(a, 'level', d.level),

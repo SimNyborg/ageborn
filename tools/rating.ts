@@ -286,6 +286,12 @@ export interface ModelResult {
   meanGap: number;
   /** Share of battles against a found player rated above the player (same window). */
   aboveShare: number;
+  /** Share of battles where the level step moved the bot's level (same window; 0 without the step). */
+  liftShare: number;
+  /** Share of battles where it moved the level by two (same window). */
+  lift2Share: number;
+  /** Share of battles where it raised the bot's level (VS shows "Cards Lv +n" then; same window). */
+  liftUpShare: number;
 }
 
 const rand01 = (rng: Sfc32State): number => sfc32Next(rng) / 4294967296;
@@ -298,6 +304,9 @@ export function ratingModel(c: ModelCase): ModelResult {
   let counted = 0;
   let gapSum = 0;
   let above = 0;
+  let lifted = 0;
+  let lifted2 = 0;
+  let liftedUp = 0;
   const from = Math.min(100, Math.floor(c.battles / 2));
   for (let pl = 0; pl < c.players; pl += 1) {
     const rng = seedSfc32(`${c.seed}:${pl}`);
@@ -326,6 +335,9 @@ export function ratingModel(c: ModelCase): ModelResult {
         if (won) wins += 1;
         gapSum += shown - rating;
         if (shown > rating) above += 1;
+        if (lift !== 0) lifted += 1;
+        if (Math.abs(lift) === 2) lifted2 += 1;
+        if (lift > 0) liftedUp += 1;
       }
       rating = Math.max(r.floor, rating + Math.round((k * ((won ? 10000 : 0) - expectedBp)) / 10000));
       streak = won ? 0 : streak + 1;
@@ -334,7 +346,7 @@ export function ratingModel(c: ModelCase): ModelResult {
   }
   const meanFinal = finals.reduce((a, x) => a + x, 0) / finals.length;
   const sdFinal = Math.sqrt(finals.reduce((a, x) => a + (x - meanFinal) ** 2, 0) / Math.max(1, finals.length - 1));
-  return { meanFinal, sdFinal, winPct: counted ? (wins * 100) / counted : Number.NaN, meanGap: counted ? gapSum / counted : Number.NaN, aboveShare: counted ? above / counted : Number.NaN };
+  return { meanFinal, sdFinal, winPct: counted ? (wins * 100) / counted : Number.NaN, meanGap: counted ? gapSum / counted : Number.NaN, aboveShare: counted ? above / counted : Number.NaN, liftShare: counted ? lifted / counted : Number.NaN, lift2Share: counted ? lifted2 / counted : Number.NaN, liftUpShare: counted ? liftedUp / counted : Number.NaN };
 }
 
 /** The tier whose anchor is nearest `target` (ties: the lower tier). */

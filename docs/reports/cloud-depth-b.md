@@ -5,6 +5,25 @@ as the lead listed it in `docs/feedback/depth-board.md` (REVIEW-3), on the owner
 +3.5%, bot card level ±2 shown on VS). Every number below is from a run on this branch, at 800 matches a pair unless
 the row says otherwise, with its 95% interval.
 
+## Round 2 (2026-12-25)
+
+READY FOR REVIEW: COMMIT_ID the answers to REV-DEPTH-B round 1 (S1-1, S2-1, S2-2 and the nits); main-ipy06f merged in.
+
+| Item | What changed | Where |
+|---|---|---|
+| **S1-1** War Path intro row | `warPathJobs` gives the arm's AI rules only to a utility General (a scripted one plays its script, as `liveBot` does); `runArms` fails on a crashed match (`crashCheck`). Rerun: 0 of 6,400 crashed, every role 160 seeds; intro is live 37.5% [30.8, 44.2] → phase B 36.6% [29.7, 43.4], paired −0.9 [−5.0, +3.1] (it read 27.5% before). The other nine rows are unchanged. | `tools/arms.ts`, `tools/test/depthB.test.ts`; section W |
+| **S2-1** change 5's target | The summary, (c), "What is not done" and O1 now say that SK10's target names Short and Standard: Short and the pooled edge pass, Standard fails both cells. O1 is a neutral choice between keeping +3.5% and measuring +3%. `levelStepBp` stays 350. | summary, (c), O1 |
+| **S2-2** skill tier on the anchors | `skillTierFromAnchors(table, mmr)` in `src/meta/levelStep.ts` (nearest anchor to MMR − 70, ties down): MMR 1,370 gives tier V, the flat VIII-X anchors give VIII, MMR 900 gives III, monotone over 0-2,500, and on A6.8's even anchors it equals today's formula. Section 6 of the request has the switched diffs for `meta/warChest.ts` and `ui/screens/model/progress.ts` (the UI repeats the loop, since it may not import `meta`) and a test that keeps the two equal. I applied the diff locally: typecheck, lint, `supplyWarChest`, `a15` and `tests/integrity` (layers included) passed, and the UI loop equalled the meta function at every MMR from 0 to 2,500 in steps of 7; then I reverted it. | `src/meta/levelStep.ts`, its test, `docs/requests/depth-b-level-step.md` §6 |
+| Nit: R1, how often the bot steps | The model now counts it (`liftShare`, `lift2Share`, `liftUpShare`). Over the 12 criterion 3 cases, after the climb: with the lift cost of 30 the bot's level differs from the arena's in 54% of battles, by two levels in 8.6%, and is above it (VS shows "Cards Lv +n") in 42%; without the cost 77%, 30.7% and 59%. Win rates 59.5-61.7% against 60.0-60.4%. At card edge −1 the steps go down, at +1 and +2 up, at 0 about half each way; at edge +2 the bot steps up in 97-100% of battles either way. | `tools/rating.ts` |
+| Nit: Home-cast row on III-VI | `punish --trace-tiers` (default 0,1,2). Tiers III-VI at L4 with the floor: 87.5-97.1% of threatened-gate moments end in a cast (live 11.5-46.6%). | `tools/punish.ts`, `tools/sim-cli.ts`; (b) |
+| Nit: anchors and Arena 1 | Written on the table's comment and in (d): fitted with the whole floor on every seat, while Arena 1's tiers 0-II play `depth-b-a1`; not measured. | `src/content/levelStep.ts`, (d) |
+| Nit: Arena 2 bait guards | The reviewer's run is in (b)'s table (`bait_switch` −0.7 [−6.2, 4.8]; `bait_wave` − `plain_wave` −3.9 [−8.6, 0.7] against live's −4.6); the "not run" line is gone. | (b) |
+| Nit: R4 and O2 | O2 now says the phase-in reaches every labelled-AI mode (Skirmish, War Path, Daily), since `botProfileFor` fills the fields for all of them. | O2, R4 |
+
+`docs/decisions.md` gains three bullets: `depth-b-a1`, the skill tier on the anchors, and the War Path rows' rules.
+
+Checks before this push: typecheck, eslint on the changed files, and the touched suites with their neighbours, the goldens and `tests/integrity` (179 files, 2,528 tests).
+
 ## Round 1 (2026-12-25)
 
 READY FOR REVIEW: bdbcef62972667e0a2f65f00f23bc77d42f738f3 phase B steps (a)-(e) behind `DEPTH_B_LIVE` (off): step
@@ -13,8 +32,9 @@ its request, the SK8 paired script; main-ipy06f merged in (bd123bd5).
 
 **Summary.** Five of SK7's seven pairs from 0 to VII are now in 55-65% (four before); III v II and V v IV stay wide
 for reasons outside the counter depth (phase C). The floor phase-in passes every row on the live path (SK9b 65.8%,
-SK9, the Home-cast row, both bait guards), with Arena 1's tiers 0-II kept at today's counter depth. Change 5 passes
-SK10 in Short War (+1 level 71.9%, +2 84.6%) but not in Standard (77.6%, 86.7%). The anchors are refitted on the
+SK9, the Home-cast row, both bait guards), with Arena 1's tiers 0-II kept at today's counter depth. Change 5's SK10
+target names Short and Standard: Short passes (+1 level 71.9%, +2 84.6%) and so does the pooled edge (165 points,
+about 72% for one level), but Standard fails both cells (77.6%, 86.7%). The anchors are refitted on the
 shipped tiers and levels, and the ranks P0 criterion 3 passes 12 of 12 with the level step (59.5-61.7%). Checks
 before the push: typecheck, lint, the whole vitest suite (533 files, 10,810 tests) and the build on the branch before
 the last merge; after it, typecheck and the touched suites with their neighbours and the goldens (153 files, 2,306
@@ -107,11 +127,16 @@ defence and the counter floor), 200 matches a cell unless said otherwise.
 | Bait guard: `bait_wave` − `plain_wave` vs 0-II (L1) | live −0.4 [−6.0, 5.1] | **−2.8** [−8.0, 2.5] | no better than live | pass |
 | Bait guard: `bait_switch`, floor bots − live bots, 0-II (L1) | | **+2.7** [−3.1, 8.5] | ≤ +5 | pass (point) |
 | Bait guard: `bait_wave` − `plain_wave` vs tier VII | 0.0 | **0.0** (both scripts 0% in 200) | no better than today | empty, as phase A |
+| Home power cast at a threatened gate, tiers III-VI at L4, both scripts (n 100 matches a cell) | live 11.5-46.6% | **87.5-97.1%** (III: 92.6 / 93.1; IV: 92.0 / 92.2; V: 97.1 / 87.5; VI: 90.3 / 89.6) | ≥ 80% | pass (V's spam cell has only 16 moments) |
+| Bait guard, Arena 2 path (L2, `floor-counter`): `bait_wave` − `plain_wave` vs 0-II | live −4.6 [−10.0, 0.8] | **−3.9** [−8.6, 0.7] | no better than live | pass (reviewer's run, round 1) |
+| Bait guard, Arena 2 path: `bait_switch`, floor bots − live bots, 0-II | | **−0.7** [−6.2, 4.8] | ≤ +5 | pass (reviewer's run, round 1) |
 
 Arena 1's rows are exactly phase A's because tiers 0-II in Arena 1 are today's rows (`depth-b-a1`) and step 4a's turret
 change is tier VIII's. The punish run used the rules `depth-b,depth-b-a1,floor-home` (the Arena 1 path; on tier VII
-`depth-b-a1` and the counter floor do nothing). Not run: the bait guards on the Arena 2 path (`floor-counter` on tiers
-0-II at L2); phase A ran them with the whole floor.
+`depth-b-a1` and the counter floor do nothing). The Arena 2 path's bait guards (`punish --parts floor --ai-rules
+depth-b,floor-home,floor-counter --floor-level 2`, 200 a cell) are the reviewer's round 1 run. The design's Home-cast
+row names tiers 0-VI: 0-II are measured at L1 above, and III-VI at L4 in the row below (round 2, `punish --parts trace
+--trace-tiers 3,4,5,6 --floor-level 4`).
 
 ### (c) Change 5: +3.5% a level
 
@@ -133,9 +158,10 @@ floor (at tier V the floor's Home defence is on and the counter depth is today's
 | L8 +1, Standard | | 71.1% [67.9, 74.2] | pass |
 | The edge, every cell pooled | 213 [204, 223] points a level | **165** [156, 173] | reported |
 
-Short War, the format the design's target names, passes at L5 for +1 and +2. A level still weighs more in Standard
-War (a longer match lets the stronger cards add up): +1 is 77.6% and +2 86.7% there. If the owner wants Standard in
-the band too, the next step is +3% (`levelStepBp` 300); I did not change the owner's number. The War Path rows are
+The design's target (item 58 3.2, change 5) names Short and Standard. Short passes at L5 for +1 and +2, and the
+pooled edge (165 points, about 72% for one level) is inside 66-74%. Standard fails both cells: a longer match lets the
+stronger cards add up, so +1 is 77.6% and +2 86.7% there. The owner's choice is between keeping +3.5% with Standard
+over the band and +3% (`levelStepBp` 300, to be measured first). The owner's 350 stays until the owner answers. The War Path rows are
 below (section W).
 
 ### (d) Step 5: the measured anchors
@@ -157,8 +183,10 @@ content, so no hash changes; nothing reads it while the switch is off).
 The pairs pool Short and Standard, so they are wider than SK7's Short-only rows (II-III 88% here, 78% in SK7). Tiers
 VIII to X measure no stronger than VII (the isotonic refit pools them); that is phase C's step 4b. The choice reads
 the anchors as the design says: the tier (and level, step 6) nearest rating + edge − 70 (`meta/levelStep.ts`
-`pickTierAndLevel`). I did not find what "the skill tier reads the same anchors" refers to in code: no skill tier
-reads anchors today (question R2 below).
+`pickTierAndLevel`). The skill tier (A15.9) reads the same anchors with the switch on (round 2, S2-2). The anchors
+were fitted with the whole floor on every seat; in the game Arena 1's tiers 0-II play `depth-b-a1` (today's counter
+depth, no counter floor), so their strength there may sit a little below their anchors. Bot against bot the
+difference is probably small; it is not measured, and the table's comment says so.
 
 ### (e) Step 6: the level step (±2)
 
@@ -197,12 +225,13 @@ Built: War Path role rows in `tools/arms.ts` (`--wp-seeds`). No War Path band to
 in DESIGN, is not in the repo), so the rows reuse the board's War Path stand-in (`tools/signatures/rows.ts`: proxy
 `balanced` on the new-player plan, against each level's General at its Normal tier with the General's plan, both
 sides at the level's bot level). Modifiers and the boss's extra HP and turret are not played (the job format carries
-neither). Every War Path level with a sawtooth role, 20 seeds × 2 seats a level (160 seeds a role, 140 for intro); arm A live, arm B
+neither). A scripted General (Old Grogg, the first Stone level) plays its script without the arm's rules, as the
+game's `liveBot` does, and a crashed match fails the run (round 2, S1-1; 0 of 6,400 crashed). Every War Path level with a sawtooth role, 20 seeds × 2 seats a level (160 seeds a role); arm A live, arm B
 `depth-b,floor-home,floor-counter` with change 5's patch; paired per seed.
 
 | Role (A18.7.2 band) | Live | Phase B | B − A, paired [95%] |
 |---|---|---|---|
-| Intro (85-95%) | 37.5% [30.8, 44.2] | 27.5% [20.9, 34.1] | −1.1 [−5.7, +3.5] |
+| Intro (85-95%) | 37.5% [30.8, 44.2] | 36.6% [29.7, 43.4] | −0.9 [−5.0, +3.1] |
 | Practice (65-80%) | 50.8% [44.2, 57.3] | 45.3% [38.8, 51.8] | **−5.5** [−10.1, −0.9] |
 | Mix (65-80%) | 25.0% [19.2, 30.8] | 20.6% [15.0, 26.2] | **−4.4** [−8.7, −0.1] |
 | Feature (60-75%) | 40.3% [33.8, 46.8] | 38.9% [32.5, 45.4] | −1.4 [−4.8, +1.9] |
@@ -244,18 +273,20 @@ here so the row can be rerun.
   formula and the ±1 roll.
 - **SK7's III v II and V v IV** stay outside 55-65% (78% and 71%); they need tier II's and IV's other columns, phase
   C's step 4b. VI v V is 53.6%, VII v V only 57.5%.
-- **Standard War's level edge**: +1 level is 77.6% and +2 86.7% there (Short passes).
+- **Change 5 in Standard War**: the target names both formats, and Standard fails both cells (+1 level 77.6%, +2
+  86.7%); Short and the pooled edge pass. Owner's question O1.
 - **The War Path bands** are measured only as paired changes; the stand-in misses every band on live.
-- **Not run on the Arena 2 path**: the bait guards with the counter floor on tiers 0-II.
 - Change 6 and change 4 wait, as the brief says.
 
 ### Questions
 
 For the owner (plain words):
-- **O1.** With +3.5% a level, one level up wins about 72% of Short matches (the target was about 70%) but about 78%
-  of Standard matches. Keep +3.5% (my advice: yes, the target named Short), or go to +3% so Standard fits too?
-- **O2.** With the new rules the War Path's bots get a little harder (0 to 5.5 points a level). Is that fine, or
-  should the War Path keep today's bots?
+- **O1.** The goal was that one card level up wins about 70% of matches in both Short and Standard War. With +3.5%
+  a level it is about 72% in Short (in the goal) and about 78% in Standard (over it). Keep +3.5% and accept that
+  levels count a bit more in Standard, or try +3%, which I would measure first?
+- **O2.** With the new rules the computer opponents get a little harder outside the Ladder too: the War Path by 0 to
+  5.5 points of win rate a level, and Skirmish and the Daily in the same way, since all of them use the same bots.
+  Is that fine, or should these modes keep today's bots?
 
 For the reviewer:
 - **R1.** The level step's lift cost (30 points a level) is mine, not the design's (see (e)). Criterion 3 passes with
@@ -264,7 +295,8 @@ For the reviewer:
 - **R3.** `depth-b-a1`: Arena 1's tiers 0-II keep today's counter depth (SK9b failed at 59.8% otherwise). Fine as
   the Arena 1 exception, or should tier II stay at depth 0 everywhere (2v1 back to 54%)?
 - **R4.** `src/app/matchSetup.ts` (`botProfileFor`) fills the two profile fields: two lines in a file outside my core
-  area, inert while the switch is off.
+  area, inert while the switch is off. It fills them for every mode (Ladder, Skirmish, War Path, Daily), so with the
+  switch on the phase-in applies to all labelled-AI modes; O2 says so.
 
 ### Kort resumé til ejeren
 

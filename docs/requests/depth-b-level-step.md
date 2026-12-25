@@ -2,7 +2,8 @@
 
 **From:** DEPTH-B (item 58 phase B, change 3 step 6), 2026-12-25.
 **To:** P5 (branch fix55-opponents: `src/meta/matchmaking.ts`, `src/ui/screens/vs/VsScreen.tsx`); the owners of
-`src/meta/rewards.ts`, `src/ui/screens/settings/SettingsScreen.tsx` and `src/i18n/ui.en.json`.
+`src/meta/rewards.ts`, `src/meta/warChest.ts` (WP8, section 6), `src/ui/screens/model/progress.ts` (WP11, section 6),
+`src/ui/screens/settings/SettingsScreen.tsx` and `src/i18n/ui.en.json`.
 **Status:** ready to apply. Every change below is behind `DEPTH_B_LIVE` (`src/core/depthB.ts`, off), so applying it
 changes nothing until the switch goes on. The base functions and their tests are on branch `depth-b`:
 `src/meta/levelStep.ts`, `src/meta/test/levelStep.test.ts`, the table `src/content/levelStep.ts`
@@ -138,7 +139,64 @@ the flags out of the card.
 Both strings follow `docs/copy-guide.md` (plain, no hype; the About line is the design's wording, item 58 3.3 step 6).
 Danish comes with v1.1.
 
+## 6. The skill tier reads the same anchors (`src/meta/warChest.ts`, `src/ui/screens/model/progress.ts`)
+
+Item 58 change 3 step 5: "the skill tier (A15.9) reads the same anchors". The skill tier decides counting wins (a War
+Path or Conquest win counts when the General's tier is at least skill tier − 2) and the Daily's default difficulty.
+Today both functions use A6.8's formula, `round((MMR − 870) / 100)`; with the switch on, matchmaking reads the
+anchors, so the skill tier must too, or an MMR of 900 reads tier 0 here while matchmaking sees tier III (998).
+`skillTierFromAnchors(table, mmr)` in `src/meta/levelStep.ts` is the tier whose anchor is nearest MMR − 70 (ties to
+the lower tier); on A6.8's even anchors it equals today's formula (a test checks it).
+
+`src/meta/warChest.ts`:
+
+```diff
+-import { roundDiv } from '@/core';
++import { DEPTH_B_LIVE, roundDiv } from '@/core';
++import { LEVEL_STEP_LADDER } from '@/content';
++import { skillTierFromAnchors } from './levelStep';
+ ...
+ export function skillTier(mmr: number, t: Content): number {
++  if (DEPTH_B_LIVE) return skillTierFromAnchors(LEVEL_STEP_LADDER, mmr);
+   const m = t.arenas.ladder.mmr;
+   return Math.max(0, Math.min(10, roundDiv(Math.trunc(mmr) - m.tierOffset, m.tierDivisor)));
+ }
+```
+
+`src/ui/screens/model/progress.ts` (the UI may not import `meta`, so the loop is repeated; the test below keeps the
+two equal):
+
+```diff
++import { DEPTH_B_LIVE } from '@/core';
++import { LEVEL_STEP_LADDER } from '@/content';
+ ...
+ export function skillTier(save: SaveDoc, content: Content): number {
++  if (DEPTH_B_LIVE) {
++    // As `skillTierFromAnchors` in `src/meta/levelStep.ts` (item 58 phase B): the nearest anchor to MMR − aim.
++    const { anchors, aim } = LEVEL_STEP_LADDER;
++    const target = Math.trunc(save.mmr) - aim;
++    let best = 0;
++    for (let t = 1; t < anchors.length; t += 1) {
++      if (Math.abs((anchors[t] as number) - target) < Math.abs((anchors[best] as number) - target)) best = t;
++    }
++    return best;
++  }
+   const m = content.arenas.ladder.mmr;
+```
+
+A test in `src/ui/screens/test/a15.test.tsx` (tests may import `@/meta`):
+
+```ts
+it('reads the same skill tier as meta', () => {
+  for (let mmr = 0; mmr <= 2500; mmr += 7) {
+    expect(skillTier({ ...save, mmr }, content)).toBe(metaSkillTier(mmr, content));
+  }
+});
+```
+
+With the switch off it passes today (both use A6.8's formula), and with it on it keeps the two copies in step.
+
 ## How to check it once applied
 
 `npx vitest run src/meta/test/levelStep.test.ts tools/test/depthB.test.ts src/meta/test/matchmaking.test.ts
-src/meta/test/rewards.test.ts`, the goldens, and VS screenshots with the switch on in a local build.
+src/meta/test/rewards.test.ts src/meta/test/supplyWarChest.test.ts src/ui/screens/test/a15.test.tsx`, the goldens, and VS screenshots with the switch on in a local build.

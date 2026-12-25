@@ -5196,3 +5196,12 @@ Owner answers of 2026-12-25 and the lead's phase B list (`docs/feedback/depth-bo
   tools test keeps the model's choice equal to the meta one, so criterion 3 measures what ships.
 - **MMR moves against the shown rating** once the switch is on (`updateMmrVsRating`): the anchor less the player's
   card edge over the bot's actual level, so a stepped bot counts as the opponent it was picked as.
+- **Arena 1 keeps today's counter depth on tiers 0-II** (`depth-b-a1`, added by `depthBRules` when the profile's
+  arena is 1): the lead's decision 1 gives Arena 1 Home defence only, and with step 4a's deeper tier II there SK9b fell
+  to 59.8% (target 60-70%). From Arena 2 tiers 0-II read step 4a's rows. `depth-b-a1` without `depth-b` is refused.
+- **The skill tier reads the same anchors** (item 58 change 3 step 5, review S2-2): `skillTierFromAnchors` in
+  `meta/levelStep.ts`, the nearest anchor to MMR − 70 (ties to the lower tier). On A6.8's even anchors it equals
+  today's `round((MMR − 870) / 100)`. The switched call sites in `meta/warChest.ts` and the UI's `progress.ts` are in
+  the same request; the UI repeats the eight-line loop because it may not import `meta`, and a test keeps the two equal.
+- **War Path rows give AI rules to utility Generals only** (`tools/arms.ts`, review S1-1): a scripted General plays
+  its script whatever the rules say, as `liveBot` does, and `arms` fails a run with a crashed match.

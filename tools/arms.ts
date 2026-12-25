@@ -17,7 +17,8 @@ import type { MatchSummary } from './lib/metrics';
 import { PATCH_ENV, patchedGameContent } from './lib/patch';
 import { runJobs } from './lib/runner';
 import { mean, meanDiff, type Estimate } from './lib/stats';
-import { fmtNum, infoCheck, markdownTable, startReport, type Check, type Report } from './report';
+import { personalityFor } from '../src/ai';
+import { crashCheck, fmtNum, infoCheck, markdownTable, startReport, type Check, type Report } from './report';
 import { generalPlan, newPlayerPlan, warPathLevels } from './signatures/rows';
 import { baselinePlan, type Plan } from './lib/plans';
 import { h2h, skillCells, skillJobs, type SkillOptions } from './skill';
@@ -117,7 +118,9 @@ export function warPathJobs(content: CompiledContent, wp: { seeds: number; regio
     const role = (l as unknown as RoleLevel).role;
     if (role === undefined || ROLE_BANDS[role] === undefined) return;
     const plan: Plan = generalPlan(content, l.general) ?? baselinePlan(content);
-    const bot: SeatSpec = { kind: 'bot', generalId: l.general, tier: l.tier, ...(rules.length > 0 ? { rules: [...rules] } : {}) };
+    // A scripted General (Old Grogg) plays its script whatever the rules say, as the game's `liveBot` does.
+    const scripted = personalityFor(content, l.general).scripted;
+    const bot: SeatSpec = { kind: 'bot', generalId: l.general, tier: l.tier, ...(rules.length > 0 && !scripted ? { rules: [...rules] } : {}) };
     for (let k = 0; k < wp.seeds; k += 1) {
       const tag = `wp.${role}`;
       const s = seed + li * wp.seeds + k;
@@ -147,7 +150,7 @@ function withPatch<T>(file: string | null, f: () => T): T {
   }
 }
 
-async function playArm(o: ArmsOptions, arm: ArmSpec, offset: number, total: number): Promise<{ content: CompiledContent; byTag: Map<string, JobResult[]>; n: number }> {
+async function playArm(o: ArmsOptions, arm: ArmSpec, offset: number, total: number): Promise<{ content: CompiledContent; byTag: Map<string, JobResult[]>; n: number; results: readonly JobResult[] }> {
   const content = withPatch(arm.patch, () => patchedGameContent());
   const jobs = armJobs(content, o, arm.rules);
   // Workers inherit the environment when they start, so the arm's patch must be set while they run.
@@ -162,7 +165,7 @@ async function playArm(o: ArmsOptions, arm: ArmSpec, offset: number, total: numb
       list.push(r);
       byTag.set(r.tag, list);
     }
-    return { content, byTag, n: run.results.length };
+    return { content, byTag, n: run.results.length, results: run.results };
   } finally {
     if (before === undefined) delete process.env[PATCH_ENV];
     else process.env[PATCH_ENV] = before;
@@ -203,9 +206,11 @@ export async function runArms(o: ArmsOptions): Promise<Report<ArmsData>> {
       cells.push({ tag, a: h2h(ra).rate, b: h2h(rb).rate, delta: armDelta(ra, rb), band: ROLE_BANDS[role] as [number, number] });
     }
   }
-  const checks: Check[] = cells.map((c) =>
+  // A crashed job would silently drop a seed from its cell (review S1-1), so a crash fails the run.
+  const checks: Check[] = [crashCheck('arms.crashes', [...A.results, ...B.results])];
+  checks.push(...cells.map((c) =>
     infoCheck(`arms.${c.tag}`, `${c.tag}: ${o.arms[0].name} → ${o.arms[1].name} (paired, B − A)${c.band ? `, band ${c.band[0]}-${c.band[1]}%` : ''}`, `${pctOf(c.a)} → ${pctOf(c.b)}; ${signed(c.delta.value)} [${signed(c.delta.lo)}, ${signed(c.delta.hi)}] (${c.delta.n} seeds)`),
-  );
+  ));
   return rep.finish(checks, { arms: o.arms, hashes: [A.content.hash, B.content.hash], cells, matches: A.n + B.n });
 }
 

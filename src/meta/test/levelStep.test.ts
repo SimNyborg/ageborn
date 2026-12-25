@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { content, LEVEL_STEP_LADDER, type LevelStepTable } from '@/content';
 import { DEPTH_B_LIVE } from '@/core';
-import { cardEdgePoints, levelStepArena, opponentRating, pickTierAndLevel, updateMmrVsRating } from '../levelStep';
+import { cardEdgePoints, levelStepArena, opponentRating, pickTierAndLevel, skillTierFromAnchors, updateMmrVsRating } from '../levelStep';
 import { updateMmr, tierRating } from '../mmr';
 
 const pts = (n: number): number[] => Array.from({ length: 11 }, () => n);
@@ -98,5 +98,26 @@ describe('level step (item 58 change 3 step 6)', () => {
     for (let t = 1; t < 11; t += 1) expect(LEVEL_STEP_LADDER.anchors[t]).toBeGreaterThanOrEqual(LEVEL_STEP_LADDER.anchors[t - 1] as number);
     expect(LEVEL_STEP_LADDER.range).toBe(2);
     expect(LEVEL_STEP_LADDER.aim).toBe(70);
+  });
+
+  it('reads the skill tier from the same anchors (A15.9, change 3 step 5)', () => {
+    const L = LEVEL_STEP_LADDER;
+    // tier V's anchor is 1,300: MMR 1,370 aims at it
+    expect(skillTierFromAnchors(L, 1370)).toBe(5);
+    // the flat VIII-X anchors give the lowest of them
+    expect(skillTierFromAnchors(L, 3000)).toBe(8);
+    expect(skillTierFromAnchors(L, 0)).toBe(0);
+    // an MMR of 900 sits nearest tier III (998), not A6.8's tier 0
+    expect(skillTierFromAnchors(L, 900)).toBe(3);
+    let last = 0;
+    for (let mmr = 0; mmr <= 2500; mmr += 5) {
+      const t = skillTierFromAnchors(L, mmr);
+      expect(t).toBeGreaterThanOrEqual(last);
+      expect(t).toBeLessThanOrEqual(10);
+      last = t;
+    }
+    // on A6.8's even anchors it is A6.8's formula (round((MMR − 870) / 100), ties down)
+    const a68 = { anchors: Array.from({ length: 11 }, (_, t) => 800 + 100 * t), aim: 70 };
+    for (const mmr of [870, 919, 921, 1270, 1500, 1871]) expect(skillTierFromAnchors(a68, mmr)).toBe(Math.max(0, Math.min(10, Math.round((mmr - 870 - 0.001) / 100))));
   });
 });
