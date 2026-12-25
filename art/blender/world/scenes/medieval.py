@@ -292,18 +292,14 @@ def ch_sky(arr, f):
     for (x, base, w, h, seed, peaks) in ((-120, -248, 190, 46, 21, [(-0.2, 1.0, 0.36), (0.36, 0.7, 0.3)]),
                                          (860, -244, 150, 36, 22, [(0.05, 1.0, 0.45)]),
                                          (1240, -252, 170, 42, 23, [(-0.15, 1.0, 0.4), (0.4, 0.6, 0.28)])):
-        skies.cu(sky, x, base, w, h, peaks, seed, skies.TONES_FAR)
+        skies.far(sky, "tower", x, base, w, h, seed, skies.TONES_FAR)
     # the shower cloud behind the castle: a broad heavy body, its base low over the rear downs, the rain a faint veil
     # under its right end
     sky.veil(610, -232, -190, 150, 0x8E9AA8, alpha=0.22, slant=0.12, seed=31)
-    lobes = sp.heap(470, -232, 500, 160, peaks=[(-0.3, 0.86, 0.26), (0.08, 1.0, 0.3), (0.5, 0.62, 0.2)], seed=32, lean=0.07, r_top=0.12,
-                    r_bot=0.22, density=0.62)
-    sp.paint_heap(sky, lobes, -232, -392, (0xE4E7E9, 0xB2BBC5, 0x86919F, 0x6E7A89), height_k=0.75, v0=0.45)
-    sp.base_band(sky, 470, -232, 490, 26, 0x6C7886, 0x828E9C, seed=32)
+    skies.tcu(sky, "keep", 470, -232, 460, 220, 32, (0xE4E7E9, 0xB2BBC5, 0x86919F, 0x6E7A89), lean=0.09, band=0.1, height_k=0.75, v0=0.45)
     # the near tower high on the right (desktop), softer
-    skies.cu(sky, 1110, -372, 400, 190, [(-0.25, 1.0, 0.28), (0.2, 0.76, 0.24), (0.6, 0.48, 0.16)], 33, skies.TONES_NEAR, lean=0.08, r_top=0.12,
-             r_bot=0.21, height_k=0.7)
-    skies.cu(sky, -40, -330, 230, 66, [(-0.3, 1.0, 0.3), (0.25, 0.7, 0.26)], 34, skies.TONES_MID, lean=0.07)
+    skies.tcu(sky, "twin", 1110, -372, 340, 240, 33, skies.TONES_NEAR, height_k=0.7)
+    skies.tcu(sky, "spire", -40, -330, 170, 110, 34, skies.TONES_MID)
     # the shower cloud's shadow on the far downs behind the castle (the back strip's ridges, under the sky)
     arr = sp.ground_light(arr, f, shadows=[(470, -200, 520, 40)], top=-280, bottom=-150, shade=0x3A4844, ks=0.55, seed=33, columns=True)
     return sp.over_under(arr, sky.buf)
@@ -1914,11 +1910,10 @@ def ht_sky(arr, f):
     for (x, base, w, h, seed, peaks) in ((520, -236, 150, 34, 21, [(-0.1, 1.0, 0.4)]),
                                          (960, -228, 110, 24, 22, [(0.1, 1.0, 0.45)]),
                                          (1300, -232, 130, 30, 23, [(-0.2, 1.0, 0.38), (0.35, 0.66, 0.3)])):
-        skies.cu(sky, x, base, w, h, peaks, seed, skies.TONES_FAR)
+        skies.far(sky, "tower", x, base, w, h, seed, skies.TONES_FAR)
     # the big cumulus over the town and its hill (the church spire reads against its shaded foot)
-    skies.cu(sky, 160, -300, 420, 150, [(-0.3, 0.8, 0.26), (0.05, 1.0, 0.3), (0.42, 0.6, 0.22)], 31, skies.TONES_MID, lean=0.07, r_top=0.13,
-             r_bot=0.22, height_k=0.72)
-    skies.cu(sky, 1180, -392, 300, 110, [(-0.2, 1.0, 0.3), (0.3, 0.7, 0.24)], 33, skies.TONES_NEAR, lean=0.08)
+    skies.tcu(sky, "keep", 160, -300, 380, 210, 31, skies.TONES_MID, height_k=0.72)
+    skies.tcu(sky, "spire", 1180, -392, 230, 160, 33, skies.TONES_NEAR)
     return sp.over_under(arr, sky.buf)
 
 

@@ -3,6 +3,8 @@
 Each design reads in depth: one big near tower high in the sky (the desktop's), smaller clouds whose flat bases step
 down toward the horizon, then flat streaks just over it (on phone only the lowest band shows under the HUD, so it stays
 light: small far clouds and pale sky). The brightest lit flank sits behind the scene's landmark."""
+import random
+
 from world.scenes import skypaint as sp
 
 
@@ -28,6 +30,85 @@ def cu(sky, x, base, w, h, peaks, seed, tones, lean=0.06, r_top=0.15, r_bot=0.26
     lobes = sp.heap(x, base, w, h, peaks=peaks, seed=seed, lean=lean, r_top=r_top, r_bot=r_bot, density=0.63)
     sp.paint_heap(sky, lobes, base, base - h, tones, edge=0.05, **kw)
     sp.base_band(sky, x, base, w * 0.97, max(4.0, h * band), tones[3], tones[2], seed=seed)
+
+
+# (item 55 audit 2, review round 1, FIX 1: one grey-bellied heap with the same lobes recurred from Medieval to the
+# Future) the cloud families by age, as the runtime's CLOUD_SET (src/visuals/backdrops/sky.ts) has them: the fleece
+# heap (`cu`) stays Stone and Bronze's; towering cumulus for Medieval and Gunpowder (`tcu`), long flat banks for
+# Industrial and Modern (`scu`), lenses for the Future (`lens`); each family has three forms of its own.
+# A tower: narrow turrets over a slim body (peaks as `sp.heap` takes them, the body's share of the height)
+TOWERS = {
+    "keep": ([(-0.16, 1.0, 0.21), (0.3, 0.66, 0.18), (-0.6, 0.44, 0.16)], 0.3),    # one main turret, a lower one each side
+    "twin": ([(-0.28, 1.0, 0.19), (0.16, 0.9, 0.18), (0.62, 0.4, 0.14)], 0.28),     # two turrets of near one height
+    "spire": ([(0.02, 1.0, 0.17), (-0.44, 0.5, 0.18), (0.48, 0.34, 0.16)], 0.26),   # one tall column, low shoulders
+}
+
+
+def tcu(sky, form, x, base, w, h, seed, tones, lean=0.12, band=0.07, **kw):
+    """One towering cumulus of the Medieval and Gunpowder skies: `form` from TOWERS, small cauliflower lobes up the
+    turrets, leaning downwind, its flat shaded base inside the silhouette."""
+    peaks, body = TOWERS[form]
+    lobes = sp.heap(x, base, w, h, peaks=peaks, seed=seed, lean=lean, body=body, r_top=0.075, r_bot=0.14, density=0.5)
+    sp.paint_heap(sky, lobes, base, base - h, tones, edge=0.07, **kw)
+    sp.base_band(sky, x, base, w * 0.9, max(4.0, h * band), tones[3], tones[2], seed=seed)
+
+
+# A bank: big low swells over a body nearly its full height (peaks, body); "sheet" breaks into cells along one base
+BANKS = {
+    "roll": ([(-0.5, 1.0, 0.36), (0.02, 0.9, 0.42), (0.52, 0.96, 0.34)], 0.8),     # a long low roll, a run of swells
+    "shelf": ([(-0.56, 1.0, 0.3), (-0.1, 0.76, 0.42), (0.46, 0.5, 0.46)], 0.42),   # thick upwind, a long flat tail downwind
+    "sheet": ([(0.0, 1.0, 0.5)], 0.8),                                              # stratocumulus cells on one base
+}
+
+
+def scu(sky, form, x, base, w, h, seed, tones, band=0.16, **kw):
+    """One long flat bank of the Industrial and Modern skies (stratocumulus): `form` from BANKS, big lobes (a few rows
+    at most) so the top is a run of low swells and the base a broad shaded band; "sheet" is a row of cells of their own
+    widths and heights with gaps of sky between them."""
+    peaks, body = BANKS[form]
+    rnd = random.Random(seed)
+    # (a run of equal swells reads as a row of scallops) a few smaller swells of their own sizes along the top
+    peaks = list(peaks) + [(rnd.uniform(-0.85, 0.85), rnd.uniform(0.55, 0.95), rnd.uniform(0.1, 0.22)) for _ in range(rnd.randint(2, 4))]
+    if form == "sheet":
+        n = max(3, int(round(w / (h * 2.6))))
+        edges = sorted(rnd.uniform(0.0, 1.0) for _ in range(n - 1))
+        cuts = [0.0] + edges + [1.0]
+        cells = [(a, b) for a, b in zip(cuts, cuts[1:]) if b - a > 0.08]
+    else:
+        cells = [(0.0, 1.0)]
+    kw.setdefault("height_k", 0.55)
+    for i, (a, b) in enumerate(cells):
+        cw = (b - a) * w * (0.86 if len(cells) > 1 else 1.0)
+        ch = h * (rnd.uniform(0.7, 1.0) if len(cells) > 1 else 1.0)
+        cx = x - w / 2 + (a + b) / 2 * w
+        lobes = sp.heap(cx, base, cw, ch, peaks=peaks, seed=seed * 7 + i, lean=0.02, body=body, r_top=0.3, r_bot=0.38, density=0.7)
+        sp.paint_heap(sky, lobes, base, base - ch, tones, edge=0.04, corner=0.4, **kw)
+        sp.base_band(sky, cx, base, cw * 0.94, max(3.0, ch * band), tones[3], tones[2], seed=seed + i, amp=0.25)
+
+
+# A lens: (plates, step, shrink, lean, under) for `sp.paint_lens`
+LENSES = {
+    "single": (1, 0.0, 0.0, 0.0, 0.42),     # one smooth almond
+    "stack": (3, 0.6, 0.2, 0.03, 0.36),     # the pile of plates
+    "cap": (2, 0.74, 0.46, -0.08, 0.3),     # a long flat lens, a small one riding high on its upwind end
+}
+
+
+def lens(sky, form, x, y, w, h, seed, tones):
+    """One lenticular cloud of the Future skies: `form` from LENSES, (x, y) the lowest plate's axis."""
+    plates, step, shrink, lean, under = LENSES[form]
+    sp.paint_lens(sky, x, y, w, h, tones, plates=plates, seed=seed, step=step, shrink=shrink, lean=lean, under=under)
+
+
+def far(sky, family, x, base, w, h, seed, tones):
+    """A small far cloud of a family, its form picked by `seed`, sized from a fleece heap's footprint (w, h): a tower
+    narrower and taller, a bank longer and flatter, a lens longer and thin, its axis where the heap's middle was."""
+    if family == "tower":
+        tcu(sky, ("twin", "spire", "keep")[seed % 3], x, base, w * 0.8, h * 1.5, seed, tones)
+    elif family == "bank":
+        scu(sky, ("roll", "sheet", "shelf")[seed % 3], x, base, w * 1.4, h * 0.6, seed, tones)
+    else:
+        lens(sky, ("single", "stack", "single")[seed % 3], x, base - h * 0.45, w * 1.3, h * 0.42, seed, tones)
 
 
 def streaks(sky, base, items, tones=STREAK):
@@ -67,27 +148,17 @@ def polder(arr, f):
     for (x, base, w, h, seed, peaks, tones) in (
             (-140, -262, 200, 52, 12, [(-0.2, 1.0, 0.35), (0.35, 0.7, 0.3)], (0xF4F5F3, 0xE8ECEE, 0xD7DDE3, 0xCDD4DC)),
             (740, -256, 180, 44, 11, [(0.1, 1.0, 0.4)], (0xF4F5F3, 0xE8ECEE, 0xD7DDE3, 0xCDD4DC))):
-        lobes = sp.heap(x, base, w, h, peaks=peaks, seed=seed, lean=0.06, r_top=0.16, r_bot=0.27, density=0.64)
-        sp.paint_heap(sky, lobes, base, base - h, tones, edge=0.05)
-        sp.base_band(sky, x, base, w * 0.96, max(4.0, h * 0.1), tones[3], tones[2], seed=seed)
+        far(sky, "tower", x, base, w, h, seed, tones)
     # C (far off on the right): the heavier cloud with a dark belly, a shower falling from it to the horizon, balancing
     # the mill (the shower first, its top behind the cloud). Review: on the phone its belly sat behind the HUD's right
     # cluster and darkened it; its base is lower (a distant shower cloud), so the belly falls just under the bar there
     # (base -256: -243 on the phone after the fit) and the lit upper body is what the HUD covers
     sky.veil(1130, -264, -200, 180, 0x9AA6B2, alpha=0.2, slant=0.1, seed=13)
-    lobes = sp.heap(1110, -256, 380, 150, peaks=[(-0.28, 1.0, 0.26), (0.22, 0.78, 0.24), (0.62, 0.5, 0.16)], seed=13, lean=0.07, r_top=0.12,
-                    r_bot=0.22, density=0.62)
-    sp.paint_heap(sky, lobes, -256, -406, (0xEAEDEE, 0xD0D7DE, 0xA9B4C1, 0x909CAD), height_k=0.75, v0=0.4)
-    sp.base_band(sky, 1110, -256, 370, 20, 0x8C98A6, 0xA0ABB8, seed=13)
+    tcu(sky, "twin", 1110, -256, 340, 190, 13, (0xEAEDEE, 0xD0D7DE, 0xA9B4C1, 0x909CAD), band=0.12, height_k=0.75, v0=0.4)
     # A (near, high: the desktop's tower over the mill), softer than B
-    lobes = sp.heap(300, -356, 420, 212, peaks=[(-0.22, 1.0, 0.3), (0.32, 0.62, 0.22), (-0.66, 0.5, 0.18)], seed=14, lean=0.08, r_top=0.12,
-                    r_bot=0.21, density=0.62)
-    sp.paint_heap(sky, lobes, -356, -568, (0xE6EAEC, 0xD4DCE2, 0xB8C3CF, 0xA4B0BE))
-    sp.base_band(sky, 300, -356, 410, 18, 0xA2AEBD, 0xB4BFCB, seed=1)
+    tcu(sky, "keep", 300, -356, 380, 260, 14, (0xE6EAEC, 0xD4DCE2, 0xB8C3CF, 0xA4B0BE))
     # B (low and far, right behind the mill): the brightest lit flank in the frame, a light underside
-    lobes = sp.heap(330, -220, 270, 90, peaks=[(-0.25, 1.0, 0.32), (0.3, 0.66, 0.26)], seed=15, lean=0.04, r_top=0.17, r_bot=0.28, density=0.64)
-    sp.paint_heap(sky, lobes, -220, -310, (0xFFFFFC, 0xF1F3F4, 0xD9E0E6, 0xCFD7DF), edge=0.04)
-    sp.base_band(sky, 330, -220, 264, 7, 0xCDD5DE, 0xD9E0E6, seed=3)
+    tcu(sky, "spire", 330, -220, 220, 130, 15, (0xFFFFFC, 0xF1F3F4, 0xD9E0E6, 0xCFD7DF), band=0.05)
     return sp.over_under(arr, sky.buf)
 
 
@@ -110,23 +181,16 @@ def cove(arr, f):
             (150, -270, 120, 32, 22, [(0.0, 1.0, 0.45)]),
             (760, -266, 150, 38, 23, [(-0.15, 1.0, 0.4), (0.4, 0.6, 0.28)]),
             (950, -258, 96, 24, 24, [(0.1, 1.0, 0.5)])):
-        lobes = sp.heap(x, base, w, h, peaks=peaks, seed=seed, lean=0.06, r_top=0.17, r_bot=0.28, density=0.64)
-        sp.paint_heap(sky, lobes, base, base - h, tones_far, edge=0.05)
-        sp.base_band(sky, x, base, w * 0.96, max(4.0, h * 0.1), tones_far[3], tones_far[2], seed=seed)
+        far(sky, "tower", x, base, w, h, seed, tones_far)
     # a nearer row, higher (desktop): two cumulus left of the fort, the sky over the fort left open
     tones_mid = (0xFCFBF6, 0xEDEFEE, 0xCFD8DE, 0xBFCAD3)
     for (x, base, w, h, seed, peaks) in (
             (-60, -350, 300, 96, 31, [(-0.3, 1.0, 0.3), (0.2, 0.74, 0.26), (0.6, 0.46, 0.18)]),
             (240, -392, 190, 62, 32, [(0.05, 1.0, 0.4)])):
-        lobes = sp.heap(x, base, w, h, peaks=peaks, seed=seed, lean=0.07, r_top=0.14, r_bot=0.24, density=0.63)
-        sp.paint_heap(sky, lobes, base, base - h, tones_mid, edge=0.05)
-        sp.base_band(sky, x, base, w * 0.98, max(5.0, h * 0.12), tones_mid[3], tones_mid[2], seed=seed)
+        tcu(sky, ("keep", "spire")[seed % 2], x, base, w * 0.85, h * 1.5, seed, tones_mid, lean=0.08)
     # the island's own tower: its base on the volcano's summit (x about 1200, y -336), turrets rising and leaning downwind
     # (to the right), the shaded flank away from the sun, a grey base where it sits on the peak
-    lobes = sp.heap(1190, -334, 380, 236, peaks=[(-0.3, 0.8, 0.22), (0.02, 1.0, 0.26), (0.42, 0.66, 0.2)], seed=33, lean=0.09, r_top=0.11,
-                    r_bot=0.2, density=0.62)
-    sp.paint_heap(sky, lobes, -334, -570, (0xFFFEF8, 0xEDEFEE, 0xC4CFD8, 0xA9B6C2), height_k=0.7, v0=0.35)
-    sp.base_band(sky, 1190, -334, 370, 16, 0xA4B1BE, 0xB9C5CF, seed=33)
+    tcu(sky, "spire", 1190, -334, 340, 270, 33, (0xFFFEF8, 0xEDEFEE, 0xC4CFD8, 0xA9B6C2), height_k=0.7, v0=0.35)
     return sp.over_under(arr, sky.buf)
 
 
@@ -173,10 +237,9 @@ def coast(arr, f):
     streaks(sky, -204, ((-180, 260, 9, 1), (160, 180, 7, 2), (700, 240, 10, 3), (1040, 160, 8, 4), (1360, 220, 9, 5)))
     for (x, base, w, h, seed, peaks) in ((-90, -238, 160, 40, 31, [(-0.2, 1.0, 0.4), (0.4, 0.7, 0.3)]), (300, -232, 110, 28, 32, [(0.0, 1.0, 0.5)]),
                                          (780, -236, 140, 34, 33, [(0.1, 1.0, 0.45)]), (1320, -242, 150, 40, 34, [(-0.1, 1.0, 0.4)])):
-        cu(sky, x, base, w, h, peaks, seed, TONES_FAR)
-    cu(sky, 90, -304, 240, 72, [(-0.3, 1.0, 0.3), (0.25, 0.72, 0.26)], 35, TONES_MID, lean=0.07)
-    cu(sky, 1120, -350, 420, 196, [(-0.25, 1.0, 0.28), (0.18, 0.8, 0.24), (0.6, 0.5, 0.16)], 36, TONES_NEAR, lean=0.08, r_top=0.12, r_bot=0.21,
-       height_k=0.7)
+        far(sky, "tower", x, base, w, h, seed, TONES_FAR)
+    tcu(sky, "spire", 90, -304, 190, 120, 35, TONES_MID)
+    tcu(sky, "keep", 1120, -350, 380, 250, 36, TONES_NEAR, height_k=0.7)
     return sp.over_under(arr, sky.buf)
 
 
@@ -202,11 +265,8 @@ def spire(arr, f):
                                               (1270, -505, 260, 5, 64, 0.85, 3, 0.0), (150, -392, 200, 3, 65, 0.9, 2, 0.0),
                                               (1080, -380, 340, 7, 66, 0.8, 4, 0.3)):
         sky.wisp(x, y, w, h, SPIRE_STREAK, seed=seed, n=n, fray=fray, torn=torn)
-    cu(sky, 1060, -236, 260, 46, [(-0.15, 1.0, 0.4), (0.35, 0.7, 0.3)], 67, SPIRE_FAR, lean=0.05)
-    lobes = sp.heap(488, -186, 480, 176, peaks=[(-0.32, 0.8, 0.24), (0.06, 1.0, 0.3), (0.44, 0.66, 0.22)], seed=68, lean=0.06, r_top=0.12,
-                    r_bot=0.22, density=0.62)
-    sp.paint_heap(sky, lobes, -186, -362, SPIRE_HEAP, height_k=0.8, v0=0.3)
-    sp.base_band(sky, 488, -186, 470, 14, SPIRE_HEAP[3], SPIRE_HEAP[2], seed=68)
+    lens(sky, "single", 1060, -252, 330, 20, 67, SPIRE_FAR)
+    lens(sky, "stack", 488, -214, 580, 78, 68, SPIRE_HEAP)
     return sp.over_under(arr, sky.buf)
 
 
@@ -216,12 +276,12 @@ def skyway(arr, f):
     right-hand towers' gaps; streaks along the horizon."""
     sky = sp.Sky(f, sun=(-0.6, 0.6, 0.53))
     streaks(sky, -206, ((420, 240, 8, 71), (760, 200, 7, 72), (1180, 260, 9, 73), (1420, 180, 7, 74)))
-    cu(sky, 960, -244, 120, 30, [(0.0, 1.0, 0.5)], 75, TONES_FAR)
-    cu(sky, 1300, -250, 150, 36, [(-0.1, 1.0, 0.45)], 76, TONES_FAR)
+    far(sky, "lens", 960, -244, 120, 30, 75, TONES_FAR)
+    far(sky, "lens", 1300, -250, 150, 36, 76, TONES_FAR)
     # (round 3: it moved with the arcology; REVIEW: a pile of perfect spheres with one ball on top, a snowman's head) a broad
     # heap with several small turrets of their own heights along its top, no single crowning ball
-    cu(sky, 420, -226, 560, 236, [(-0.4, 0.8, 0.2), (-0.12, 1.0, 0.17), (0.16, 0.86, 0.18), (0.44, 0.62, 0.15), (0.7, 0.4, 0.12)], 77, TONES_NEAR,
-       lean=0.07, r_top=0.09, r_bot=0.2, height_k=0.7)
+    lens(sky, "stack", 420, -250, 640, 86, 77, TONES_NEAR)
+    lens(sky, "cap", -40, -392, 380, 30, 78, TONES_MID)
     return sp.over_under(arr, sky.buf)
 
 
@@ -230,5 +290,5 @@ def gardens(arr, f):
     lake's gap; the sun off the frame on the left."""
     sky = sp.Sky(f, sun=(-0.6, 0.6, 0.53))
     streaks(sky, -214, ((-140, 300, 9, 81), (420, 260, 8, 82), (820, 220, 7, 83), (1260, 300, 9, 84)), tones=warm(STREAK, 0.4))
-    cu(sky, 560, -232, 200, 40, [(-0.1, 1.0, 0.45), (0.35, 0.7, 0.3)], 85, warm(TONES_FAR, 0.3))
+    lens(sky, "cap", 560, -246, 300, 26, 85, warm(TONES_FAR, 0.3))
     return sp.over_under(arr, sky.buf)
