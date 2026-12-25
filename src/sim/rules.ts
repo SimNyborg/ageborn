@@ -264,7 +264,7 @@ export interface AttackRules {
   focus: FocusRules | null;
   /** Fuse (signatures drop 3, A18.17.18; the rule is `systems/fuse.ts`): the charge a landed swing sticks; null = none. */
   fuse: FuseRules | null;
-  /** The volley row (signatures drop 3, A18.17.18; M0 compile stub, read by SIM-B3): mlu between shells, 0 = none. */
+  /** The volley row (signatures drop 3, A18.17.18; read by `volleyRowX` in `sig3bRules.ts`): mlu between shells, 0 = none. */
   volleyStep: number;
 }
 
@@ -363,9 +363,9 @@ export interface UnitRules {
   sig2b: Sig2bRules | null;
   /*
    * Signatures drop 3 (A18.17.18) and the Samurai's First Cut: compiled from content. `dive` is read by its rule
-   * (`systems/dive.ts`, SIM-A3); the M0 stubs are used by no rule yet (SIM-B3: `hardlight`, `healTags`,
-   * `pulseStatuses`, `primed`; SIM-C3: `draw`). Every card without the fields compiles to null, 0, an empty list or
-   * false, so they are inert on it.
+   * (`systems/dive.ts`, SIM-A3); SIM-B3's K3b rules read `hardlight`, `healTags`, `pulseStatuses` and `primed`
+   * (`sig3bRules.ts`, `primed.ts`, `systems/hardlight.ts`); `draw` is used by no rule yet (SIM-C3). Every card without
+   * the fields compiles to null, 0, an empty list or false, so they are inert on it.
    */
   /** Dive (A18.17.18); null when the card has none. */
   dive: DiveRules | null;
@@ -1055,8 +1055,9 @@ function unitRules(def: UnitDef, idx: number, content: CompiledContent, battle: 
 
 // ---------------------------------------------------------------------------------------------
 // Signatures drop 3 (A18.17.18) and the Samurai's First Cut: compile stubs (M0). Each reads its content field into
-// runtime units. Fuse and Dive have their rules (SIM-A3: `systems/fuse.ts`, `systems/dive.ts`); the rest are used by
-// no rule yet (SIM-B3 and SIM-C3 build them). Content without the field compiles to null, 0, an empty list or false.
+// runtime units. Fuse and Dive have their rules (SIM-A3: `systems/fuse.ts`, `systems/dive.ts`), and SIM-B3's K3b rules
+// read theirs (hardlight, heal tags, the pulse statuses, primed, the volley row); SIM-C3 builds the rest. Content
+// without the field compiles to null, 0, an empty list or false.
 
 /** A whole, non-negative number from a content value (0 for anything else). */
 const nonNeg = (v: number | undefined): number => (v !== undefined && Number.isFinite(v) && v > 0 ? Math.trunc(v) : 0);
