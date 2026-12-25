@@ -26,8 +26,8 @@ export interface PortraitPreviewSheet {
 }
 
 export const PORTRAIT_PREVIEW_SHEET: PortraitPreviewSheet = {
-  base: "art/previews/portraits.a62cdd42ba.webp",
-  team: "art/previews/portraits_team.a62cdd42ba.webp",
+  base: "art/previews/portraits.0ab28f6ce3.webp",
+  team: "art/previews/portraits_team.0ab28f6ce3.webp",
   width: 832,
   height: 1144,
   cell: 48,
@@ -155,7 +155,7 @@ export const PORTRAIT_PREVIEW_SHEET: PortraitPreviewSheet = {
     "art/portraits/flare_spotter": [118, "43715e55d004"],
     "art/portraits/footman": [119, "f662078c5ad9"],
     "art/portraits/footman@tin_can": [120, "033e1e62c01a"],
-    "art/portraits/friar": [121, "2457f0701d03"],
+    "art/portraits/friar": [121, "ebed86a4a2a4"],
     "art/portraits/fusilier": [122, "44785ad59d0c"],
     "art/portraits/fusilier@toy_soldier": [123, "165b99da7965"],
     "art/portraits/ghillie_sniper": [124, "977a07859ad1"],
@@ -238,10 +238,10 @@ export const PORTRAIT_PREVIEW_SHEET: PortraitPreviewSheet = {
     "art/portraits/siege_belfry": [201, "90137c96ea2f"],
     "art/portraits/sky_fortress": [202, "fc040560d777"],
     "art/portraits/sky_fortress@origami_fortress": [203, "42cbecbefcf7"],
-    "art/portraits/smg_squad": [204, "e6e74b81d01a"],
+    "art/portraits/smg_squad": [204, "7e7240b61892"],
     "art/portraits/spark_scientist": [205, "14a123d4729e"],
     "art/portraits/spear_hunter": [206, "fc28d5ec7973"],
-    "art/portraits/squire_pair": [207, "fe963938a4ac"],
+    "art/portraits/squire_pair": [207, "f759b6daf572"],
     "art/portraits/standard_bearer": [208, "f39f177d9514"],
     "art/portraits/star_fighter": [209, "df88af09cb93"],
     "art/portraits/star_legionnaire": [210, "4d09d639a040"],
