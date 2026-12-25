@@ -100,6 +100,12 @@ export interface OddsModel {
   /** The one-time "Two new capsule tiers" notice is still open (`flags['notice.capsuleLadder']`). */
   notice: boolean;
   dailyBp: { tier: CapsuleTier; bp: number }[];
+  /**
+   * The retired Supply Capsule (A15.4) still matters to this save: allowance is left (the test of Home's capsule
+   * info, `supplyView`), or an unopened Supply Capsule waits in the tray. Otherwise the sheet leaves its odds and its
+   * name out (item 55, design-7).
+   */
+  supplyShown: boolean;
   stackBp: { rarity: Rarity; bp: number }[];
   tiers: TierContentsRow[];
   foils: { foil: Exclude<Foil, 'none'>; bp: number }[];
@@ -246,6 +252,7 @@ export function oddsModel(
     catchUp: capsules.legendaryCatchUp,
     exclusive,
     notice: flags['notice.capsuleLadder'] === true,
+    supplyShown: save.capsules.dailyBank > 0 || (save.capsules.pending ?? []).some((c) => c.kind === 'daily'),
     dailyBp: capsules.tierOrder.filter((tier) => capsules.dailyOddsBp[tier] > 0).map((tier) => ({ tier, bp: capsules.dailyOddsBp[tier] })),
     stackBp: rarities.order.map((rarity) => ({ rarity, bp: capsules.stackRollBp[rarity] })),
     // The tier as the player's arena rolls it (the all-ages table from Arena 3, A6.4); no arena: the base table.

@@ -5039,3 +5039,15 @@ PLAN-3 section 6.2, K3a; DESIGN A18.17.18. Choices where the design left one (th
   highest-tier figure). `tierNumeral` stays for code that wants the raw numeral. "Rookie" also names the Rookie AI
   disclosure (`app.disclosure.rookie`, "Rookie AI: makes extra mistakes while you learn"): both describe the
   same easiest opponents, so the one word for both is deliberate. VS (`VsScreen.tsx:302`) is P5's call site.
+- **design-7, the scripted third capsule's own kind.** `PendingCapsule.kind` gains `script` (contracts, both schema
+  picklists, `capsules.kinds.script`: climbs from Bronze, counts for pity, named "Starter Capsule" like every other
+  scripted capsule in the tray and the show). `openCapsule` grants it right after capsule 2 instead of a `daily`; the
+  roll is the same (the script branch of `grantCapsuleAt`, the same random stream), and it no longer takes and gives
+  back an allowance. `daily` stays for the legacy allowance. A save that already holds the old `daily` third
+  capsule keeps it: the tray and the show already call any scripted capsule "Starter Capsule" (`scriptIndex`), so no
+  save step is needed for it. The name key `capsuleKind.script.name` lives in `campaign.en.json`; the content strings
+  test accepts content keys from that file until the copy track folds them in.
+- **design-7, the Odds sheet's Supply section.** `OddsModel.supplyShown` is true while allowance is left (Home's
+  test, `supplyView`) or an unopened Supply Capsule waits in the tray; the brief named only the first, but a player
+  who holds a Supply Capsule must still see its odds (A15.3). Without either, the sheet drops the Supply odds and its
+  reveal note reads "Sundial Capsules show their tier when you open them." (`campaign.odds.revealNote`).

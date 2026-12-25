@@ -142,10 +142,9 @@ export function openCapsuleWith(s: SaveDoc, id: string, t: Content): { save: Sav
   // New cards fill an empty slot of their age in the active plan (never replacing one; FTUE audit #7).
   for (const st of stacks) if (st.isNew) save = fillEmptySlot(save, st.card, t);
   if (unlockSupply) {
-    // The first Supply Capsule, granted right after capsule 2 (A15.4). It never uses an allowance.
-    const bank = save.capsules.dailyBank;
-    save = grantCapsuleAt(save, 'daily', t, Math.max(cap.createdAt, lastKnownTime(save))).save;
-    save = { ...save, capsules: { ...save.capsules, dailyBank: bank } };
+    // The scripted third capsule, granted right after capsule 2 (A6.5). Its own kind since item 55 (design-7):
+    // it was the first Supply Capsule (`daily`, A15.4), a system retired on 2026-09-30. It uses no allowance.
+    save = grantCapsuleAt(save, 'script', t, Math.max(cap.createdAt, lastKnownTime(save))).save;
   }
   const strikes = strikeCounts(t, cap.startTier, cap.tier);
   return {

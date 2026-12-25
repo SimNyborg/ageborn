@@ -122,7 +122,7 @@ export interface CapsuleContents {
 /** An unopened Time Capsule, rolled at grant time (DESIGN A6.4, B8). */
 export interface PendingCapsule {
   id: string;
-  kind: 'win' | 'daily' | 'road' | 'meter' | 'age' | 'codex' | 'conquest' | 'ageUnlock' | 'warPath';
+  kind: 'win' | 'daily' | 'road' | 'meter' | 'age' | 'codex' | 'conquest' | 'ageUnlock' | 'warPath' | 'script';
   tier: CapsuleTier;
   /** The tier shown before the climb animation (DESIGN A10). */
   startTier: CapsuleTier;

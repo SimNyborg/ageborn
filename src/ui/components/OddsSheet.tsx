@@ -126,7 +126,7 @@ export function OddsSheet(p: { model: OddsModel; hideHonest?: boolean }) {
           </p>
           <p class="ui-odds__reveal" data-testid="odds-reveal-note">
             <EyeIcon size={20} />
-            {t('ui.capsules.revealNote')}
+            {m.supplyShown ? t('ui.capsules.revealNote') : t('campaign.odds.revealNote')}
           </p>
           <ul class="ui-odds__bag">
             {m.bag.map((r) => {
@@ -270,15 +270,19 @@ export function OddsSheet(p: { model: OddsModel; hideHonest?: boolean }) {
           <p class="ui-odds__note">{t('ui.odds.unownedWeight')}</p>
           <p class="ui-odds__note" data-testid="odds-spare-rule">{t('ui.odds.spareCopies')}</p>
 
-          <h3>{t('ui.odds.supplyTitle')}</h3>
-          <div class="ui-odds__chips">
-            {m.dailyBp.map((d) => (
-              <span key={d.tier} data-testid={`odds-supply-${d.tier}`} class="ui-odds__chip" style={{ '--c': TIER_COLOR[d.tier] }}>
-                <CapsuleIcon tier={d.tier} size={18} crests={m.tiers.find((x) => x.tier === d.tier)?.crests ?? 0} />
-                {t(capsuleTierShortKey(d.tier))} <b>{formatBp(d.bp, locale)}</b>
-              </span>
-            ))}
-          </div>
+          {m.supplyShown ? (
+            <>
+              <h3 data-testid="odds-supply-title">{t('ui.odds.supplyTitle')}</h3>
+              <div class="ui-odds__chips">
+                {m.dailyBp.map((d) => (
+                  <span key={d.tier} data-testid={`odds-supply-${d.tier}`} class="ui-odds__chip" style={{ '--c': TIER_COLOR[d.tier] }}>
+                    <CapsuleIcon tier={d.tier} size={18} crests={m.tiers.find((x) => x.tier === d.tier)?.crests ?? 0} />
+                    {t(capsuleTierShortKey(d.tier))} <b>{formatBp(d.bp, locale)}</b>
+                  </span>
+                ))}
+              </div>
+            </>
+          ) : null}
 
           <h3>{t('ui.odds.foilTitle')}</h3>
           <div class="ui-odds__chips">

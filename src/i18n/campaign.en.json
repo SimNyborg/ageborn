@@ -1,0 +1,10 @@
+{
+  "capsuleKind": {
+    "script": { "name": "Starter Capsule" }
+  },
+  "campaign": {
+    "odds": {
+      "revealNote": "Sundial Capsules show their tier when you open them."
+    }
+  }
+}
