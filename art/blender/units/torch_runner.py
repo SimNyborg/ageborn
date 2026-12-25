@@ -9,14 +9,16 @@ yellow-white flame (A11: flames small and pale), a bone whistle on a cord. Bare 
 "A viewer expects it to jab with the burning torch and to sprint with its arms pumping."
 
 Animation (ANIM_SPEC G1 sprint, appendix B: a jab, a sweep, a jump kick):
-  idle      jogs on the spot impatiently, the flame flickering, blink
+  idle      moves.idle_v3 (item 57 C4): two uneven breaths; on the second he bounces on his toes, flame flickering
   walk      walk v3 sprint (card 100 x 1.25 = 125 lu/s): a long low stride, an 18 degree lean,
             both arms pumping, the torch trailing behind with the flame streaming
   attack    TORCH JAB: crouches, draws the torch back by the hip (held extreme), lunges and jabs it
             forward (streak), embers flick off on the impact, recovers
   attack_b  BACKHAND SWEEP: the torch high over the far shoulder, swept flat across (flame arc)
   attack_c  JUMP KICK: a hop into a flying two-footed kick, the torch held high behind
-  hit       light;  die  D1 fling and spin, the torch tumbles away, X eyes
+  hit       moves.hit_v2 light (C3);  die  D1 v2 "stagger" (C1, C10): two stumbling steps back, the arms
+            windmilling, then flat on his back; the torch flies off in one arc and lands burning (C7)
+  ready     (C6) low and springy, the torch thrust at the foe's face, bouncing on his toes
 """
 import math
 
@@ -215,13 +217,14 @@ def stance():
 
 
 def _idle(f):
-    bounce = [0.0, 1.0, 0.0, -0.5, 0.0, 1.0, 0.0, -0.5][f]
+    # item 57 C4: he can't stand still: on the second breath he bounces on his toes and lifts one foot (keys 4-5),
+    # the flame flickering on every key
+    bounce = [0.0, 0.0, 0.3, 0.0, 1.0, -0.5][f]
 
     def extra(ctx):
-        return merge({"hips": {"z": 0.9 * bounce}, "thigh_r": {"r": 10 * max(0, bounce) * (f % 4 == 1)},
-                      "thigh_l": {"r": 10 * max(0, bounce) * (f % 4 == 1 and f > 3)},
-                      "hair": {"r": 6 * ctx["lag"]}}, _flicker(f))
-    return M.idle_v2(f, stance(), extra=extra, face_blink=F.expr("blink"), blink=6)
+        return merge({"hips": {"z": 0.9 * bounce}, "thigh_r": {"r": 12 * max(0.0, bounce)},
+                      "shin_r": {"r": -14 * max(0.0, bounce)}, "hair": {"r": 6 * ctx["c"] - 4 * bounce}}, _flicker(f))
+    return M.idle_v3(f, stance(), extra=extra, face_blink=F.expr("blink"), blink=2)
 
 
 def _walk(f, report=None):
@@ -364,32 +367,60 @@ def _attack_c():
 
 
 def _hit(k):
-    return merge(K.hit(k, stance(), extra=lambda a: {"torch": {"r": 20 * a}, "hair": {"r": 12 * a}}), _flicker(k))
+    return merge(K.hit_v2(k, stance(), extra=lambda a: {"torch": {"r": -10 * a}, "hair": {"r": 12 * a}}), _flicker(k))
 
 
-LOOSE = [None, (8, 0, 66, 60), (10, 0, 84, 170), (12, 0, 90, 290), (16, 0, 76, 410),
-         (20, 0, 50, 520), (23, 0, 24, 600), (25, 0, 8, 625), (26, 0, 9, 628), (26, 0, 8, 630)]
+# die D1 v2 "stagger" (C1, C10): the blow rocks him back, he stumbles two steps back windmilling his arms, the heels
+# catch and he falls flat on his back; the torch flies out of his hand on the second stumble, turns over once and
+# lands on its side in front of him, still burning (C7)
+DIE_NAME = "d1.stagger"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_DIST = round(M.vary(SLUG, "d1.dist", 0.9, 1.1), 3)
+DIE_CZ, DIE_LIE = 26.0, 12.0
+LOOSE = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=2, start=(0.0, 60.0), v0=(70.0, 90.0), floor_z=6.0, r0=60.0,
+                    spin_dps=520.0, g=2000.0)
 
 
 def _die(k):
-    def extra(kk, flail):
-        out = {}
+    def extra(kk, ctx):
+        out = _flicker(kk)
         if LOOSE[kk] is not None:
-            x, y, z, r = LOOSE[kk]
+            x, z, r = LOOSE[kk]
             out["torch"] = {"hide": True}
             out["loose"] = {"show": True, "x": x, "z": z, "r": r}
         return out
-    return K.die_d1(k, stance(), HEIGHT_LU, extra=extra)
+    return K.die_d1v2(k, "stagger", stance(), HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE, dist=DIE_DIST,
+                       side=-1.0)
+
+
+def _die_clip():
+    land = M.d1v2_land_x("stagger", DIE_CZ, HEIGHT_LU, DIE_DIST)
+    ov = {5: [M.ground_dust(land, size_lu=9.0, seed=47, puffs=5, spread=1.6)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+
+
+# ready (C6): low and springy, the torch thrust out at the foe's face, the free hand up; he bounces on his toes
+# faster than the others and the flame flickers
+def _ready(f):
+    def extra(ctx):
+        return merge(torch(-62 + 6 * ctx["lift"], 8, 30 + 8 * ctx["lift"]), off(-70, 40),
+                     {"hair": {"r": -6 * ctx["rock"]}}, _flicker(f + 3))
+    guard = merge(K.strip(stance(), "arm_r", "fore_r", "arm_l", "fore_l"),
+                  {"torso": {"r": -10}, "head": {"r": 6}, "thigh_r": {"r": 18}, "shin_r": {"r": -18},
+                   "thigh_l": {"r": -12}, "shin_l": {"r": -14}, "hips": {"z": -1.8}},
+                  F.expr("grit"), {"brow": {"z": -0.8}})
+    return M.ready_v1(f, guard, bob=2.0, rock=1.4, extra=extra)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(M.IDLE_FRAMES)], [M.IDLE_MS] * M.IDLE_FRAMES, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in range(10)], M.DIE_MS, extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

@@ -11,14 +11,16 @@ rule on a slim beast). Fur and skin stay below 40% saturation (A11 colour rule).
 "A viewer expects it to attack by biting (a lunge and a head shake) and to move by loping."
 
 Animation (ANIM_SPEC G4 bound, appendix B for beasts: bite, pounce, snap):
-  idle      ears flick, a sniff, the tail wags, blink
+  idle      moves.idle_quad_v3 (item 57 C4): panting with the tail wagging, then a sniff at the ground, ears up
+  ready     (C6) low on the forelegs, lips back, rocking and pawing
   walk      walk v3 (G4): a loping bound at ground speed (card 80 x 1.25 = 100 lu/s), flight
             phase, spine flex, planted paws, the tail streaming
   attack    LUNGE-BITE AND SHAKE: crouches with the hackles up, lunges low and long (streak),
             jaws clamp at the impact, then shakes its head side to side (rx) before backing off
   attack_b  REAR-UP SNAP: rises onto the hind legs, forepaws up, and snaps down from above
   attack_c  LOW HAMSTRING NIP: a play-bow crouch, then a quick sideways dart that nips low
-  hit       beast: ears back, a yelp, a hind hop;  die  D4 legs-up flop, X eyes, tongue out
+  hit       moves.hit_beast_v2 light (C3);  die  moves.die_heavy "side" (C2, heavy.m at its quick tempo): onto the
+            chest, then rolls onto its side, legs out toward the viewer, tongue out
 """
 import math
 
@@ -281,20 +283,15 @@ def _gait():
 
 # -- poses ---------------------------------------------------------------------------------
 def _idle(f):
-    c = math.cos(2 * math.pi * f / 8)
-    lag = math.cos(2 * math.pi * (f - 1) / 8)
-    sniff = [0.0, 0.0, 0.4, 1.0, 0.6, 0.0, 0.0, 0.0][f]
-    pose = {
-        "trunk": {"z": -0.8 * c, "r": 0.6 * c},
-        "body": squash(-0.03 * c),
-        "neck": {"r": 2.5 * lag - 10 * sniff}, "head": {"r": -2.5 * lag - 6 * sniff},
-        "ears": {"r": [0, 0, 0, 0, 0, 16, -8, 0][f]},
-        "tail": {"r": [0, 18, 26, 10, -12, -20, -8, 6][f], "rz": [0, 14, 20, 8, -10, -16, -6, 4][f]},
-        "jaw": {"r": -4 * sniff},
-    }
-    if f == 6:
-        pose = merge(pose, F.expr("blink"))
-    return pose
+    # item 57 C4 (moves.idle_quad_v3, idle.small): a panting first breath with the tail wagging, then on the second
+    # the nose goes down to the scent (key 3 to 4) and the ears prick up after it (key 5)
+    sniff = [0.0, 0.0, 0.0, 0.5, 1.0, 0.1][f]
+
+    def extra(ctx):
+        return {"neck": {"r": -10 * sniff}, "head": {"r": -6 * sniff}, "jaw": {"r": -5 + 4 * sniff},
+                "ears": {"r": [0, 0, 0, 0, -6, 16][f]},
+                "tail": {"r": [8, 22, -10, 4, 0, -14][f], "rz": [6, 16, -8, 3, 0, -10][f]}}
+    return M.idle_quad_v3(f, bob=0.8, shift=0.6, extra=extra, face_blink=F.expr("blink"), blink=2)
 
 
 def _walk(f, report=None):
@@ -449,21 +446,53 @@ def _hit(k):
                 "leg_br": {"r": -12 * max(a, 0)}, "leg_bl": {"r": -10 * max(a, 0)},
                 "leg_br2": {"r": 16 * max(a, 0)}, "leg_bl2": {"r": 14 * max(a, 0)},
                 "leg_fr": {"r": -8 * a}, "tail": {"r": -30 * a}}
-    return M.hit_beast(k, {}, recoil, face_hurt=F.expr("squeeze"))
+    return M.hit_beast_v2(k, "light", {}, recoil, face_hurt=F.expr("squeeze"))
 
 
-def _die(k):
-    kick = [0.0, 0.3, 0.7, 1.0, 0.6, 1.0, 0.4, 0.2, 0.1, 0.0][k]
-    pose = merge(M.die_d4(k, center_z=29.0, back_z=27.0, height=HEIGHT_LU), {
-        "neck": {"r": [14, 18, 12, 6, 2, 0, 0, 0, 0, 0][k]},
-        "head": {"r": [8, -6, -10, -14, -12, -10, -8, -8, -8, -8][k]},
-        "jaw": {"r": -18}, "ears": {"r": -20},
-        "leg_fr": {"r": 34 * kick - 10}, "leg_fr2": {"r": -34 * kick},
-        "leg_fl": {"r": -24 * kick + 10}, "leg_fl2": {"r": -24 * kick},
-        "leg_br": {"r": -30 * kick}, "leg_br2": {"r": 30 * kick},
-        "leg_bl": {"r": 22 * kick}, "leg_bl2": {"r": 22 * kick},
-        "tail": {"r": 30 * kick},
+# die: moves.die_heavy "side" (C2) on heavy.m at the quick end of its tempo (a light beast): the yelp, the front
+# legs give, it drops onto its chest, then rolls onto its side with the legs out toward the viewer and lies still,
+# the tongue out. The two wolves of the pair play it a beat apart (the runtime's squad offsets).
+DIE_NAME = "heavy.m"
+DIE_END = "side"
+DIE_LIE_Z = 9.8               # the body's pivot height once it lies on its side
+DIE_TEMPO = 0.85
+FOLD_KNEEL_F = (-6.0, 3.0)     # (dx, z) of each paw from its rest point while it kneels on its chest
+SPLAY_F = (7.0, 6.0)           # on its side: the paws stick out, limp
+SPLAY_H = (-6.0, 7.0)
+
+
+def _ease(t):
+    t = max(0.0, min(1.0, t))
+    return t * t * (3.0 - 2.0 * t)
+
+
+def _die_pose(k):
+    c = M.heavy_ctx(k, DIE_END)
+    bf, bh, head, gr = c["bf"], c["bh"], c["head"], c["ground"]
+    struck = 1.0 if k == 0 else 0.0
+    pose = merge(M.die_heavy(k, (0, 0, 29.0), lie_z=DIE_LIE_Z, height=HEIGHT_LU, end=DIE_END, scale=CFG["scale"]), {
+        "neck": {"r": 14 * struck - 8 * head - 4 * bf},
+        "head": {"r": 10 * struck - 6 * head + 3 * bf},
+        "jaw": {"r": -18 - 6 * struck + 8 * head},
+        "ears": {"r": -24 + 10 * head},
+        "tail": {"r": -30 * struck + 10 * bh - 20 * gr},
     })
+    targets = {}
+    sc = CFG["scale"]
+    for n in ("fr", "fl", "br", "bl"):
+        leg = LEGS[n]
+        rx, rz = leg.end.x * sc, leg.end.z * sc
+        if n[0] == "f":
+            t = _ease(bf)
+            dx = FOLD_KNEEL_F[0] + (SPLAY_F[0] - FOLD_KNEEL_F[0]) * gr
+            fz = FOLD_KNEEL_F[1] + (SPLAY_F[1] - FOLD_KNEEL_F[1]) * gr
+        else:
+            t = _ease((bh - 0.2) / 0.8)
+            dx, fz = SPLAY_H
+        if n in ("fl", "bl"):
+            dx *= 0.7
+        targets[n] = (leg, rx + dx * t, rz + (fz - rz) * t, 0.0)
+    pose = G.solve(RIG, pose, targets)
     if k == 0:
         pose = merge(pose, F.expr("squeeze"))
     elif k >= 3:
@@ -471,14 +500,31 @@ def _die(k):
     return pose
 
 
+def _die_clip():
+    ov = {4: [M.ground_dust(6.0, size_lu=9.0, seed=71, puffs=5, spread=1.6)]}
+    path = M.heavy_path(DIE_END)
+    return M.die_clip([_die_pose(k) for k in M.HEAVY_KEEP6], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=4.0,
+                      path=[path[k] for k in M.HEAVY_KEEP6], overlays=ov, stars_lu=HEIGHT_LU * 0.32,
+                      seq=M.HEAVY_SEQ6, tempo=DIE_TEMPO)
+
+
+# ready (C6, moves.ready_quad_v1): low on its forelegs with the hackles up, lips back, rocking and pawing
+def _ready(f):
+    def extra(ctx):
+        return {"ears": {"r": -20.0}, "jaw": {"r": -10.0 - 4.0 * ctx["lift"]}, "neck": {"r": -6.0},
+                "tail": {"r": 14.0 + 4.0 * ctx["rock"]}}
+    return M.ready_quad_v1(f, bob=1.2, rock=1.0, extra=extra)
+
+
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(M.IDLE_FRAMES)], [M.IDLE_MS] * M.IDLE_FRAMES, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, _gait(), "quad"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in range(10)], M.DIE_MS, extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

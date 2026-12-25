@@ -8,14 +8,15 @@ so the role reads at a glance. Bone earrings, fur leg wraps and a quiver of spar
 points on his back; two cream feathers hang from the spear binding.
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
-  idle    peers out under his hand, weight shift, blink
+  idle    moves.idle_v3 (C4): two uneven breaths, peers out under his hand on the second, blink
   walk    walk v3 jog (ANIM_SPEC G1): the spear sloped back on the shoulder, the far arm pumping
   attack_b  low level two-handed thrust from a crouch
   attack_c  feint jab, pull back, full lunge
   attack  LEAPING FISH-STAB: coils, raises the spear overhead point-down, hops in and stabs
           down and forward (streak smear, dust, impact lines); the spear quivers, then he
           pulls it out
-  hit     light;  die  D1 fling and spin, X eyes
+  hit     moves.hit_v2 light (item 57 C3);  die  moves.die_d1v2 "timber" (C1, C10): rigid, falls flat on his face
+  ready   (C6) the spear level at the foe's chest, bobbing in a low guard
   spear_set  (items 51/52, extras sheet) THE SPEAR SET OVER THE SHIELD: cocks the spear up, swings it down level as
           he lunges onto the near foot, then holds it level at shoulder height (the Phalanx's second rank)
 """
@@ -273,14 +274,18 @@ def stance():
 
 
 def _idle(f):
-    peer = [0.0, 0.6, 1.0, 1.0, 0.5, 0.0][f]
+    peer = IDLE_PEER[f]
 
     def extra(ctx):
         return merge(off_arm(-28 + 118 * peer, 4 + 150 * peer), {
             "arm_r": {"r": 2 * ctx["lag"]}, "spear": {"r": -3 * ctx["lag"]},
             "head": {"r": -4 * peer}, "brow": {"z": -0.6 * peer}, "pupils": {"x": 0.5 * peer}})
     base = {k: v for k, v in stance().items() if k not in ("arm_l", "fore_l")}
-    return M.idle_v2(f, base, frames=6, extra=extra, face_blink=F.expr("blink"), blink=5)
+    return M.idle_v3(f, base, extra=extra, face_blink=F.expr("blink"), blink=1)
+
+
+# item 57 C4: he shades his eyes and peers down the lane on the second breath (keys 3-5), the spear riding the breath
+IDLE_PEER = [0.0, 0.0, 0.0, 0.5, 1.0, 0.6]
 
 
 # -- walk v3: G1 jog at ground speed (card 70 x 1.25 = 87.5 lu/s), 8 x 70 ms ------------------------
@@ -362,8 +367,9 @@ def _attack_clip():
         7: [{"kind": "burst", "joint": "spear", "point": (tip[0] - 26.0, tip[1], tip[2]), "r0_lu": 3.0,
              "r1_lu": 6.0, "n": 2, "a0": 60.0, "arc": 60.0, "color": "#FFFFFF"}],
     }
-    return M.clip("attack", [_attack_pose(f) for f in range(11)], M.SMALL_MELEE_MS,
-                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov)
+    # item 57 C5: the thrust's own beat (moves.attack_ms("thrust")): a short wind-up into a long aim, a snap
+    return M.clip("attack", [_attack_pose(f) for f in range(11)], M.attack_ms("thrust"),
+                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov, extra=M.attack_timing("thrust", holdStep=3))
 
 
 # -- attack B: low level two-handed thrust from a crouch ------------------------------------------
@@ -417,8 +423,8 @@ def _attack_b():
             {"kind": "dust", "ground": (14.0, 0.0), "size_lu": 6.0, "puffs": 3, "seed": 23, "spread": 0.8}],
     }
     reuse = {0: ("attack", 0), 6: ("attack", 9), 7: ("attack", 10)}
-    return M.clip("attack_b", [_b_pose(i) for i in range(8)], M.SMALL_MELEE_MS, impact=4,
-                  sequence=B_SEQ, overlays=ov, reuse=reuse)
+    return M.clip("attack_b", [_b_pose(i) for i in range(8)], M.attack_ms("thrust"), impact=4,
+                  sequence=B_SEQ, overlays=ov, reuse=reuse, extra=M.attack_timing("thrust", holdStep=3))
 
 
 # -- attack C: feint jab, pull back, full lunge ---------------------------------------------------
@@ -460,23 +466,31 @@ def _attack_c():
 
 
 def _hit(k):
+    # C3 light: rocked back and down (the knees give with the sinking hips), the spear point dips, no stretch
     def recoil(a):
-        return {"head": {"r": 16 * a}, "torso": {"r": 12 * a},
-                "thigh_r": {"r": 22 * max(a, 0)}, "shin_r": {"r": -26 * max(a, 0)},
-                "arm_r": {"r": 12 * a}, "spear": {"r": 10 * a},
-                "arm_l": {"r": 30 * a}, "brow": {"z": 1.4 * max(a, 0)}, "feathers": {"r": 12 * a}}
-    return M.hit_light(k, stance(), recoil, face_hurt=F.expr("squeeze", "grit"))
+        return {"head": {"r": 17 * a}, "torso": {"r": 12 * a},
+                "thigh_r": {"r": 8 * max(a, 0)}, "shin_r": {"r": -14 * max(a, 0)},
+                "thigh_l": {"r": -5 * max(a, 0)}, "shin_l": {"r": -9 * max(a, 0)},
+                "arm_r": {"r": -8 * a}, "spear": {"r": -8 * a},
+                "arm_l": {"r": 22 * a}, "brow": {"z": 1.4 * max(a, 0)}, "feathers": {"r": 12 * a}}
+    return M.hit_v2(k, "light", stance(), recoil, face_hurt=F.expr("squeeze", "grit"))
+
+
+# die D1 v2 "timber" (C1, C10): struck, he goes rigid and falls stiff onto his face like a felled post, the spear
+# still in his fist, flat along the ground in front of him; the arms come forward only as he lands
+DIE_NAME = "d1.timber"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_DIST = round(M.vary(SLUG, "d1.dist", 0.9, 1.1), 3)
+DIE_CZ, DIE_LIE = 30.0, 20.0
 
 
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    pose = merge(stance(), M.die_d1(k, center_z=30.0, lie_z=10.0, height=HEIGHT_LU), {
-        "torso": {"r": 10 * flail}, "head": {"r": 14 * flail - 6},
-        "arm_r": {"r": 60 * flail + 20}, "spear": {"r": 40 * flail},
-        "arm_l": {"r": 110 * flail + 30}, "fore_l": {"r": 40 * flail},
-        "thigh_r": {"r": 40 * flail + 20}, "shin_r": {"r": -30 * flail},
-        "thigh_l": {"r": -20 * flail + 10}, "shin_l": {"r": -20 * flail},
-    })
+    flail = M.D1_V2["timber"]["flail"][k]
+    pose = merge(stance(), M.die_d1v2(k, DIE_CZ, DIE_LIE, HEIGHT_LU, variant="timber", dist=DIE_DIST),
+                 {j: v for j, v in M.biped_d1v2_limbs(k, "timber").items() if j not in ("arm_r", "fore_r")},
+                 {"feathers": {"r": 14 * flail}})
+    # the spear stays level in his fist as he goes over (its world angle kept), so it lies along the ground
+    pose["spear"] = dict(pose.get("spear", {}), r=pose.get("spear", {}).get("r", 0.0) - M.D1_V2["timber"]["poses"][k]["r"])
     if k == 0:
         pose = merge(pose, F.expr("squeeze", "yell"))
     elif k < 4:
@@ -484,6 +498,24 @@ def _die(k):
     else:
         pose = merge(pose, F.expr("x", "tongue"))
     return pose
+
+
+def _die_clip():
+    land = M.d1v2_land_x("timber", DIE_CZ, HEIGHT_LU, DIE_DIST)
+    ov = {5: [M.ground_dust(land, size_lu=10.0, seed=41, puffs=5, spread=1.8)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+
+
+# ready (C6): the spear lowered level at the foe's chest, both hands on the shaft, the weight on the front foot and
+# the knees bent; the point bobs against the body (it dips as he settles, lifts as he rises)
+def _ready(f):
+    def extra(ctx):
+        return merge(spear_arm(-58 + 3 * ctx["lift"], -6, 4 + 3 * ctx["lift"], -9), off_arm(-6 + 4 * ctx["lift"], 12),
+                     {"feathers": {"r": -4 * ctx["rock"]}})
+    guard = merge(stance(), {"torso": {"r": -9}, "head": {"r": 6}, "thigh_r": {"r": 16}, "shin_r": {"r": -16},
+                             "thigh_l": {"r": -10}, "shin_l": {"r": -10}, "hips": {"z": -1.6}},
+                  F.expr("grit"), {"brow": {"z": -0.7}})
+    return M.ready_v1(f, guard, extra=extra)
 
 
 # -- items 51/52 pose: spear_set (the Phalanx's second rank; the extras sheet, pipeline.POSE_CLIPS) ----------------
@@ -545,14 +577,14 @@ def _spear_set():
 
 def clips():
     cl = [
-        # 6 unique idle poses in the same 920 ms (atlas budget)
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in range(10)], M.DIE_MS, extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
         _spear_set(),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

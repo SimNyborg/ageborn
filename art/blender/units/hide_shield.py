@@ -11,7 +11,7 @@ hand. A team pelt tunic and skirt, team shin wraps, fur toe wraps.
 behind the shield."
 
 Animation (ANIM_SPEC G1, appendix B shield infantry: bash then chop, guard-and-cut, over-the-rim):
-  idle      peers over the shield rim, taps the axe on it, blink
+  idle      moves.idle_v3 (item 57 C4): two uneven breaths; peers over the rim, then taps the axe on it, blink
   walk      walk v3 bounce jog with a stomp (card 65 x 1.25 = 81.25 lu/s): the shield held forward
             on the far arm, the axe resting on his shoulder
   attack    SHOVE, THEN CHOP OVER THE RIM: the shield punches forward (body behind it), the axe
@@ -20,7 +20,9 @@ Animation (ANIM_SPEC G1, appendix B shield infantry: bash then chop, guard-and-c
   attack_b  GUARD-AND-CUT: crouches low behind the shield and swings the axe flat out from under
             its edge at knee height
   attack_c  SHIELD SLAM: lifts the shield high overhead with both arms and slams its edge down
-  hit       light, the shield dips;  die  D1 fling and spin, the shield rolls away, X eyes
+  hit       moves.hit_v2 light (C3), the shield dips;  die  D1 v2 "crumple" (C1, C10): the knees buckle, a held
+            kneel, a topple onto his front; the shield slips off, turns over and lands on its rim (C7)
+  ready     (C6) crouched behind the raised shield, the axe cocked over the rim, bobbing on bent knees
   shield_lock  (items 51/52, extras sheet) THE SHIELD PLANTED: a dip, the slam with a squash and dust, then a held
             brace behind the rim, eyes over it, the axe cocked over his shoulder (Cover and the Shield Wall)
 """
@@ -263,14 +265,16 @@ def stance():
 
 
 def _idle(f):
-    peek = [0.0, 0.3, 0.8, 1.0, 0.6, 0.2, 0.0, 0.0][f]
-    tap = [0.0, 0.0, 0.0, 0.0, 0.0, 1.0, -0.4, 0.0][f]
+    # item 57 C4: he peers over the rim through the first breath's top, then lifts the axe and taps it on the rim
+    # (keys 4-5, the second breath)
+    peek = [0.0, 0.5, 1.0, 0.3, 0.0, 0.0][f]
+    tap = [0.0, 0.0, 0.0, 0.0, 1.0, -0.4][f]
 
     def extra(ctx):
         return merge(axe(-62 + 10 * tap, -12 + 30 * tap, 48 + 30 * tap),
                      {"head": {"r": -4 * peek, "z": 0.8 * peek}, "pupils": {"x": 0.6 * peek},
                       "shield": {"r": 2 * ctx["lag"]}})
-    return M.idle_v2(f, K.strip(stance(), "arm_r", "fore_r", "axe"), extra=extra, face_blink=F.expr("blink"), blink=7)
+    return M.idle_v3(f, K.strip(stance(), "arm_r", "fore_r", "axe"), extra=extra, face_blink=F.expr("blink"), blink=3)
 
 
 def _walk(f, report=None):
@@ -409,21 +413,51 @@ def _attack_c():
 
 
 def _hit(k):
-    return K.hit(k, stance(), extra=lambda a: {"shield": {"r": -10 * a}, "axe": {"r": 14 * a}, "mane": {"r": 10 * a}})
+    return K.hit_v2(k, stance(), extra=lambda a: {"shield": {"r": -8 * a}, "axe": {"r": -8 * a}, "mane": {"r": 10 * a}})
+
+
+# die D1 v2 "crumple" (C1, C10): struck, his knees buckle, he kneels a beat and topples forward onto his front; the
+# shield slips off his arm as he tips, turns over once in the air and lands on its rim in front of him (C7)
+DIE_NAME = "d1.crumple"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_DIST = round(M.vary(SLUG, "d1.dist", 0.9, 1.1), 3)
+DIE_CZ, DIE_LIE = 27.0, 18.0
+LOOSE = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=3, start=(16.0, 24.0), v0=(-130.0, 90.0), floor_z=14.0,
+                    spin_dps=-300.0, g=1600.0, lie_at=90.0, lie_every=180.0)
 
 
 def _die(k):
-    loose = [None, None, (14, -4, 30, 40), (22, -4, 44, 120), (30, -4, 40, 210), (36, -4, 24, 300),
-             (40, -4, 12, 360), (42, -4, 12, 360), (42, -4, 12, 360), (42, -4, 12, 360)][k]
-
-    def extra(kk, flail):
-        out = {"axe": {"r": 40 * flail}}
-        if loose:
-            x, y, z, r = loose
+    def extra(kk, ctx):
+        out = {"mane": {"r": 12 * ctx["flail"]}}
+        if LOOSE[kk] is not None:
+            x, z, r = LOOSE[kk]
             out["shield"] = {"hide": True}
             out["shield_loose"] = {"show": True, "x": x, "z": z, "r": r}
         return out
-    return K.die_d1(k, stance(), HEIGHT_LU, extra=extra)
+    pose = K.die_d1v2(k, "crumple", stance(), HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE, dist=DIE_DIST,
+                      skip=("arm_r", "fore_r"))
+    # the axe stays in his fist with its world angle kept, so it never digs into the ground as he goes over
+    pose["axe"] = dict(pose.get("axe", {}), r=pose.get("axe", {}).get("r", 0.0) - M.D1_V2["crumple"]["poses"][k]["r"])
+    return pose
+
+
+def _die_clip():
+    land = M.d1v2_land_x("crumple", DIE_CZ, HEIGHT_LU, DIE_DIST)
+    ov = {5: [M.ground_dust(land, size_lu=10.0, seed=43, puffs=5, spread=1.6)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+
+
+# ready (C6): crouched behind the shield, its rim at his eyes, the axe cocked over his shoulder to chop over it; he
+# bobs on bent knees, the shield nudging forward as he settles, the axe twitching up as he rises
+def _ready(f):
+    def extra(ctx):
+        return merge(axe(-74 + 5 * ctx["lift"], 18 + 8 * ctx["lift"], 82 + 6 * ctx["lift"]),
+                     shield(-4 - 3 * ctx["down"], 32, 90), {"mane": {"r": -4 * ctx["rock"]}})
+    guard = merge(K.strip(stance(), "arm_r", "fore_r", "axe", "arm_l", "fore_l", "shield"),
+                  {"torso": {"r": -8}, "head": {"r": 6}, "thigh_r": {"r": 18}, "shin_r": {"r": -18},
+                   "thigh_l": {"r": -10}, "shin_l": {"r": -12}, "hips": {"z": -2.0}, "pupils": {"x": 0.6}},
+                  F.expr("grit"), {"brow": {"z": -0.9}})
+    return M.ready_v1(f, guard, extra=extra)
 
 
 # -- items 51/52 pose: shield_lock (Cover's tell and the Shield Wall's; the extras sheet, pipeline.POSE_CLIPS) ------
@@ -482,13 +516,14 @@ def _shield_lock():
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(M.IDLE_FRAMES)], [M.IDLE_MS] * M.IDLE_FRAMES, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in range(10)], M.DIE_MS, extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
         _shield_lock(),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

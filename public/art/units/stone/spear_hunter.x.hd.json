@@ -28,16 +28,16 @@
    "frame": {
     "x": 2,
     "y": 420,
-    "w": 173,
-    "h": 183
+    "w": 171,
+    "h": 184
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 202,
-    "y": 151,
-    "w": 173,
-    "h": 183
+    "x": 204,
+    "y": 150,
+    "w": 171,
+    "h": 184
    },
    "sourceSize": {
     "w": 566,
@@ -50,7 +50,7 @@
   },
   "spear_hunter_attack_b_02": {
    "frame": {
-    "x": 364,
+    "x": 362,
     "y": 420,
     "w": 238,
     "h": 178
@@ -74,9 +74,9 @@
   },
   "spear_hunter_attack_b_02_team": {
    "frame": {
-    "x": 606,
+    "x": 604,
     "y": 420,
-    "w": 168,
+    "w": 163,
     "h": 172
    },
    "rotated": false,
@@ -84,7 +84,7 @@
    "spriteSourceSize": {
     "x": 208,
     "y": 161,
-    "w": 168,
+    "w": 163,
     "h": 172
    },
    "sourceSize": {
@@ -125,15 +125,15 @@
     "x": 1048,
     "y": 2,
     "w": 174,
-    "h": 201
+    "h": 202
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 243,
-    "y": 138,
+    "y": 137,
     "w": 174,
-    "h": 201
+    "h": 202
    },
    "sourceSize": {
     "w": 566,
@@ -146,7 +146,7 @@
   },
   "spear_hunter_attack_b_04": {
    "frame": {
-    "x": 778,
+    "x": 771,
     "y": 420,
     "w": 274,
     "h": 167
@@ -170,7 +170,7 @@
   },
   "spear_hunter_attack_b_04_team": {
    "frame": {
-    "x": 1056,
+    "x": 1049,
     "y": 420,
     "w": 200,
     "h": 164
@@ -218,7 +218,7 @@
   },
   "spear_hunter_attack_b_05_team": {
    "frame": {
-    "x": 179,
+    "x": 177,
     "y": 420,
     "w": 181,
     "h": 182
@@ -538,21 +538,24 @@
      ],
      "durationsMs": [
       30,
-      45,
-      50,
-      110,
+      30,
       35,
-      20,
-      120,
-      60,
-      50,
+      140,
+      30,
+      25,
       70,
-      90
+      55,
+      65,
+      90,
+      110
      ],
      "durationMs": 680,
      "impactFrame": 4,
      "impactStep": 6,
      "impactAt": 0.4265,
+     "timing": "attack.thrust.small",
+     "tempo": 1.0,
+     "holdStep": 3,
      "anchorsLu": {
       "spearTip": [
        [
@@ -588,8 +591,7 @@
         34.5
        ]
       ]
-     },
-     "holdStep": 3
+     }
     },
     "attack_c": {
      "frames": 8,
@@ -665,9 +667,7 @@
     "mode": "tint-underlay",
     "frameSuffix": "_team",
     "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
-   },
-   "poseSheet": "",
-   "drop": null
+   }
   }
  }
 }

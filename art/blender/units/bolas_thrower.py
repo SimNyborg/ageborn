@@ -8,15 +8,15 @@ three-ball bolas: three leather-wrapped stones on cords knotted to a short grip.
 "A viewer expects it to whirl the bolas round and fling it so the cords wrap the legs, and to jog."
 
 Animation (ANIM_SPEC G1, appendix B throwers: distinct from the Pebbler's vertical sling ring):
-  idle      lets the bolas balls clack and swing, tests the cord, blink
+  idle      moves.idle_v3 (item 57 C4): two uneven breaths; tugs the cord so the balls clack and swing, blink
   walk      walk v3 bounce jog (card 65 x 1.25 = 81.25 lu/s): the bolas swinging in the near hand,
             the far arm pumping
-  attack    LASSO WHIRL, SIDE-ARM FLING: raises the bolas over his head and whirls it flat like a
+  attack    (item 57 C5: the sling beat, moves.attack_ms("sling"); A and B) LASSO WHIRL, SIDE-ARM FLING: raises the bolas over his head and whirls it flat like a
             lasso (a wide flat ring smear; the hold loops the whirl while the sim wind-up lasts), steps
             in and flings it side-arm at chest height (the bolas leaves the hand on the impact frame)
   attack_b  SPIN THROW: turns his whole body once with the bolas trailing at arm's length (a ring
             round him) and lets go low, coming out of the turn
-  hit       light;  die  D3 dizzy spin, tangled in his own cord, sits down hard
+  hit       moves.hit_v2 light (C3);  die  D3 v2 "wobble" (C9): wobbles away and back without the spin, sits hard
 """
 import math
 
@@ -189,11 +189,13 @@ def stance():
 
 
 def _idle(f):
-    sw = math.sin(2 * math.pi * f / 8)
+    # item 57 C4: the balls hang and sway with the breath; on the second breath he gives the cord a tug (key 4) and
+    # the balls clack and swing back (key 5)
+    sw = [0.0, -0.3, -0.5, 0.2, 1.0, -0.8][f]
 
     def extra(ctx):
-        return merge(bol(-40, -10 + 4 * sw, -95 + 14 * sw), {"braid": {"r": 6 * ctx["lag"]}})
-    return M.idle_v2(f, K.strip(stance(), "arm_r", "fore_r", "bolas"), extra=extra, face_blink=F.expr("blink"), blink=5)
+        return merge(bol(-40, -10 + 5 * sw, -95 + 16 * sw), {"braid": {"r": 6 * ctx["c"]}})
+    return M.idle_v3(f, K.strip(stance(), "arm_r", "fore_r", "bolas"), extra=extra, face_blink=F.expr("blink"), blink=2)
 
 
 class _BolArm:
@@ -257,9 +259,11 @@ def _attack_clip():
         5: [_ring(t0=0.0, t1=0.85, samples=12, lines=3)],
         6: [{"kind": "dust", "ground": (12.0, 0.0), "size_lu": 5.0, "puffs": 3, "seed": 71, "spread": 0.8}],
     }
-    return M.clip("attack", [_attack_pose(f) for f in range(11)], M.SMALL_MELEE_MS,
+    # item 57 C5: the whirl's own beat (moves.attack_ms("sling")): faster each turn, a snap release, a long
+    # follow-through as the cord flies
+    return M.clip("attack", [_attack_pose(f) for f in range(11)], M.attack_ms("sling"),
                   impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov,
-                  extra={"holdStep": 3, "holdLoop": [3, 4]})
+                  extra=M.attack_timing("sling", holdStep=3, holdLoop=[3, 4]))
 
 
 # attack B: spin throw. 0 = A read, 1 = A dip, 2 the turn starts (back to the target), 3 HOLD (half
@@ -296,26 +300,40 @@ def _attack_b():
         6: [{"kind": "dust", "ground": (8.0, 0.0), "size_lu": 5.0, "puffs": 3, "seed": 72, "spread": 1.0}],
     }
     reuse = {0: ("attack", 0), 1: ("attack", 1), 8: ("attack", 8), 9: ("attack", 9), 10: ("attack", 10)}
-    return M.clip("attack_b", [_b_pose(i) for i in range(11)], M.SMALL_MELEE_MS,
+    return M.clip("attack_b", [_b_pose(i) for i in range(11)], M.attack_ms("sling"),
                   impact=M.SMALL_MELEE_IMPACT, overlays=ov, reuse=reuse,
-                  extra={"holdStep": 3, "holdLoop": [3, 4]})
+                  extra=M.attack_timing("sling", holdStep=3, holdLoop=[3, 4]))
 
 
 def _hit(k):
-    return K.hit(k, stance(), extra=lambda a: {"bolas": {"r": 30 * a}, "braid": {"r": 12 * a}})
+    return K.hit_v2(k, stance(), extra=lambda a: {"bolas": {"r": 16 * a}, "braid": {"r": 12 * a}})
+
+
+# die D3 v2 "wobble" (C9): dizzy, he wobbles away and back (30-40 degrees a step, no full turn), the balls swinging
+# out on their cords, then sits down hard and slumps
+DIE_NAME = "d3.wobble"
+DIE_CZ = 26.0
 
 
 def _die(k):
-    return K.die_d3(k, stance(), HEIGHT_LU, extra=lambda kk, sit: {"bolas": {"r": 60 * sit + 20 * math.sin(kk)}})
+    return K.die_d3v2(k, "wobble", stance(), HEIGHT_LU, center_z=DIE_CZ,
+                      extra=lambda kk, ctx: {"bolas": {"r": 50 * ctx["sit"] + 18 * math.sin(kk * 1.7)},
+                                             "braid": {"r": 10 * math.sin(kk * 1.3)}})
+
+
+def _die_clip():
+    x = M.D3_V2["wobble"]["poses"][5]["x"] * max(0.7, min(1.4, HEIGHT_LU / 68.0))
+    ov = {5: [M.ground_dust(x, size_lu=9.0, seed=49, puffs=5, spread=1.4)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=x, overlays=ov)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(M.IDLE_FRAMES)], [M.IDLE_MS] * M.IDLE_FRAMES, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in range(10)], M.DIE_MS, extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

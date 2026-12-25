@@ -12,7 +12,9 @@ by a heavy trot."
 
 Animation (ANIM_SPEC G4 trot, appendix B tusks and horns; distinct from the Tuskback's gore toss,
 ram and rearing hook):
-  idle      heavy breathing, ears twitch, the head swings low and snorts dust
+  idle      moves.idle_quad_v3 (item 57 C4): two heavy breaths, the weight rocking; on the second the head swings
+            low and snorts dust
+  ready     (C6) head low, horn levelled, rocking onto the forehand, pawing the dirt
   walk      walk v3 trot at ground speed (card 50 x 1.25 = 62.5 lu/s), 8 frames in 800 ms, the coat
             fringe and the pennant following
   attack    LOW HORN SWEEP: plants the forelegs wide, drops the head to the ground on the far side
@@ -23,7 +25,8 @@ ram and rearing hook):
             shock lines), the horn jabbing forward on the landing
   attack_c  SHOULDER BARGE: swings its rump away, then slams its flank sideways into the foe
             (a body hip-check), the head turning in
-  hit       beast: head shake, a hind hop;  die  D4 heavy topple onto its back, X eyes
+  hit       moves.hit_beast_v2 heavy (C3)
+  die       moves.die_heavy "head" (C2, heavy.m): knees, then chest, horn in the dirt, the rump settles last
 """
 import math
 
@@ -358,21 +361,14 @@ def _gait():
 
 
 def _idle(f):
-    n = M.IDLE_FRAMES_HEAVY
-    c = math.cos(2 * math.pi * f / n)
-    lag = math.cos(2 * math.pi * (f - 1) / n)
-    snort = [0.0, 0.0, 0.5, 1.0, 0.4, 0.0][f]
-    pose = {
-        "trunk": {"z": -1.4 * c, "r": 0.6 * c},
-        "body": squash(-0.025 * c),
-        "neck": {"r": 2.5 * lag - 8 * snort}, "head": {"r": -3.0 * lag - 6 * snort},
-        "ears": {"r": [0, 12, -6, 0, 0, 0][f]},
-        "leg_fr": {"r": -1.0 * c}, "leg_br": {"r": 1.0 * c},
-        "tail": {"r": 8 * math.sin(2 * math.pi * f / n)},
-    }
-    if f == 5:
-        pose = merge(pose, F.expr("blink"))
-    return pose
+    # item 57 C4 (moves.idle_quad_v3, idle.large): two slow, heavy breaths with the weight rocking fore and aft; on
+    # the second the head swings low and snorts dust off the ground (keys 3 to 4), then comes back up; an ear twitch
+    snort = [0.0, 0.0, 0.0, 0.6, 1.0, 0.2][f]
+
+    def extra(ctx):
+        return {"neck": {"r": -8 * snort}, "head": {"r": -6 * snort},
+                "ears": {"r": [0, 12, -6, 0, 0, 0][f]}}
+    return M.idle_quad_v3(f, bob=1.4, extra=extra, face_blink=F.expr("blink"), blink=5)
 
 
 def _walk(f, report=None):
@@ -531,26 +527,62 @@ def _hit(k):
         return {"body": dict(squash(-0.06 * max(a, 0)), x=-4.0 * max(a, 0) + 1.0 * min(a, 0)),
                 "trunk": {"r": 5 * a},
                 "neck": {"r": 10 * a}, "head": {"r": 6 * a + 8 * shake, "rx": 14 * shake},
-                "jaw": {"r": -8 * max(a, 0)}, "ears": {"r": -26 * max(a, 0)},
+                "jaw": {"r": -8 * max(a, 0)}, "ears": {"r": -26 * max(a, 0)}, "tail": {"r": 14 * a},
                 "leg_br": {"r": -12 * max(a, 0)}, "leg_bl": {"r": -10 * max(a, 0)},
                 "leg_br2": {"r": 18 * max(a, 0)}, "leg_bl2": {"r": 16 * max(a, 0)},
                 "leg_fr": {"r": -8 * a}, "leg_fl": {"r": -6 * a}}
-    return M.hit_beast(k, {}, recoil, face_hurt=F.expr("squeeze"))
+    return M.hit_beast_v2(k, "heavy", {}, recoil, face_hurt=F.expr("squeeze"))
+
+
+# die: moves.die_heavy "head" (C2, heavy.m): the biggest Stone body goes down front first. The blow lands a
+# step late, the forelegs buckle and it drops onto its knees and chest with the horn ploughing the dirt, the hind
+# end stays up a beat and then settles, and it lies there on its chest, head down (never on its back: that is the
+# D4 topple it shared with every other beast). The pennant pole snaps loose and falls behind.
+DIE_NAME = "heavy.m"
+DIE_END = "head"
+DIE_LIE_Z = 29.5                # the barrel's pivot height once the chest rests on the ground (body space)
+FOLD_KNEEL_F = (-11.0, 7.0)     # as the Tuskback's: (dx, z) of each hoof from its rest point as the leg folds
+FOLD_LIE_F = (3.0, 4.0)
+FOLD_LIE_H = (-3.0, 4.0)
+RUMP_PITCH = -8.0
+RUMP_LIFT = 8.0
+HIND_FOLD = 0.6
+
+
+def _ease(t):
+    t = max(0.0, min(1.0, t))
+    return t * t * (3.0 - 2.0 * t)
 
 
 def _die_pose(k):
-    kick = [0.0, 0.3, 0.7, 1.0, 0.6, 1.0, 0.4, 0.2, 0.1, 0.0][k]
-    pose = merge(M.die_d4(k, center_z=48.0, back_z=36.0, height=HEIGHT_LU, heavy=True), {
-        "neck": {"r": [10, 16, 12, 6, 2, 0, 0, 0, 0, 0][k]},
-        "head": {"r": [8, -6, -10, -14, -12, -10, -8, -8, -8, -8][k]},
-        "jaw": {"r": -14},
-        "leg_fr": {"r": 30 * kick - 10}, "leg_fr2": {"r": -30 * kick},
-        "leg_fl": {"r": -20 * kick + 10}, "leg_fl2": {"r": -20 * kick},
-        "leg_br": {"r": -26 * kick}, "leg_br2": {"r": 26 * kick},
-        "leg_bl": {"r": 20 * kick}, "leg_bl2": {"r": 20 * kick},
-        "tail": {"r": 20 * kick}, "ears": {"r": -20},
-        "pole": {"hide": k >= 3, "r": 25 * min(1.0, k)},
+    c = M.heavy_ctx(k, DIE_END)
+    bf, bh, head, gr = c["bf"], c["bh"], c["head"], c["ground"]
+    struck = 1.0 if k == 0 else 0.0
+    pose = merge(M.die_heavy(k, CENTER, lie_z=DIE_LIE_Z, height=HEIGHT_LU, end=DIE_END, scale=BODY_SCALE), {
+        "neck": {"r": 10 * struck - 12 * head - 5 * bf},
+        "head": {"r": 8 * struck - 10 * head + 3 * bf},
+        "jaw": {"r": -12 - 6 * struck},
+        "tail": {"r": 18 * struck - 14 * gr},
+        "ears": {"r": -20 - 8 * struck + 14 * head},
+        "pole": {"r": [6, 8, 14, 22, 36, 42, 40, 40][k]},
     })
+    # unlike the Tuskback's sternal lie, the rump never comes all the way down: the hinds stay half folded under
+    # it and the barrel ends pitched nose-down onto its chest and horn (RUMP_PITCH degrees more than the table's)
+    pose["body"]["r"] = pose["body"].get("r", 0.0) + RUMP_PITCH * gr
+    pose["body"]["z"] = pose["body"].get("z", 0.0) + RUMP_LIFT * gr
+    targets = {}
+    for n in ("fr", "fl", "br", "bl"):
+        leg = LEGS[n]
+        rx, rz = leg.end.x * BODY_SCALE, leg.end.z * BODY_SCALE
+        if n[0] == "f":
+            t = _ease(bf)
+            dx = FOLD_KNEEL_F[0] + (FOLD_LIE_F[0] - FOLD_KNEEL_F[0]) * gr
+            fz = FOLD_KNEEL_F[1] + (FOLD_LIE_F[1] - FOLD_KNEEL_F[1]) * gr
+        else:
+            t = _ease((bh - 0.2) / 0.8) * HIND_FOLD
+            dx, fz = FOLD_LIE_H
+        targets[n] = (leg, rx + dx * t, rz + (fz - rz) * t, 0.0)
+    pose = G.solve(RIG, pose, targets)
     if k == 0:
         pose = merge(pose, F.expr("squeeze", mouth=None))
     elif k >= 3:
@@ -558,19 +590,34 @@ def _die_pose(k):
     return pose
 
 
+def _die_clip():
+    ov = {4: [M.ground_dust(30.0, size_lu=16.0, seed=61, puffs=6, spread=2.2),
+              M.ground_dust(-10.0, size_lu=10.0, seed=62, puffs=4, spread=1.4)]}
+    path = M.heavy_path(DIE_END)
+    return M.die_clip([_die_pose(k) for k in M.HEAVY_KEEP6], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=6.0,
+                      path=[path[k] for k in M.HEAVY_KEEP6], overlays=ov, stars_lu=HEIGHT_LU * 0.32,
+                      seq=M.HEAVY_SEQ6)
+
+
+# ready (C6, moves.ready_quad_v1): head low with the horn levelled, rocking onto the forehand and pawing the dirt
+def _ready(f):
+    def extra(ctx):
+        return {"ears": {"r": -16.0}, "jaw": {"r": -3.0 * ctx["lift"]}, "neck": {"r": -4.0},
+                "pole": {"r": 3.0 * ctx["rock"]}}
+    return M.ready_quad_v1(f, extra=extra)
+
+
 def clips():
-    keep = M.HEAVY_DIE_KEEP
     cl = [
-        M.clip("idle", [_idle(f) for f in range(M.IDLE_FRAMES_HEAVY)],
-               [M.IDLE_MS_HEAVY] * M.IDLE_FRAMES_HEAVY, loop=True,
-               overlays={3: [{"kind": "dust", "joint": "head", "point": (59.0, -3.0, 39.0), "size_lu": 3.6,
+        M.idle_clip([_idle(f) for f in range(6)], "large", SLUG,
+                    overlays={4: [{"kind": "dust", "joint": "head", "point": (59.0, -3.0, 39.0), "size_lu": 3.6,
                               "puffs": 3, "seed": 9, "color": STEAM, "spread": 0.6, "dir": 1.0}]}),
         M.walk_clip("walk", RIG, _walk, _gait(), "quad"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die_pose(keep[i]) for i in range(len(keep))], M.DIE_MS_HEAVY,
-               sequence=M.DIE_SEQ_HEAVY, extra=M.die_meta(HEIGHT_LU, heavy=True)),
+        M.hit_clip([_hit(k) for k in range(5)], "heavy", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "large", SLUG),
     ]
-    return M.check_variants(M.check_contract(cl, heavy=True))
+    return M.check_variants(M.check_contract_v2(cl, heavy=True))

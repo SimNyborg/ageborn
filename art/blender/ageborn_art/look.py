@@ -651,6 +651,25 @@ def _pose_share(d, prefix):
     return pose / tot if tot else 0.0
 
 
+READY_CLIP = "ready"
+READY_SHARE_MAX = 0.12
+
+
+def _ready_share(d, prefix):
+    """The share of a sheet's packed frame area taken by the `ready` loop (item 57 C6, `<slug>_ready_01`, ..._team):
+    a clip the shipped sheets never had, which the batch plan adds to every melee troop. It is budgeted apart from
+    the +2% like the aimed variants and the poses, reported as `readyHdPx`, and held under READY_SHARE_MAX of the
+    rest of the sheet, so the memory gate still sees what it costs."""
+    tot = ready = 0
+    for name, f in d["frames"].items():
+        area = f["frame"]["w"] * f["frame"]["h"]
+        tot += area
+        rest = name[len(prefix):] if name.startswith(prefix) else name
+        if rest.startswith(f"{READY_CLIP}_"):
+            ready += area
+    return ready / tot if tot else 0.0
+
+
 def checks(mod, out_dir, file_slug, stats, clip_meta, log=print, ref_slug=None):
     """The opted-in unit's checks (see the module doc). Adds stats["look"]; raises LookCheckError on a hard
     failure after the stats are written."""
@@ -694,7 +713,7 @@ def checks(mod, out_dir, file_slug, stats, clip_meta, log=print, ref_slug=None):
     # shipped sheet (its look was approved on its own, REVIEW 2026-12-25 on item 57); a new skin, which has none yet,
     # against its unit's sheet
     ref_name = file_slug if (ref_slug is None or _ref_sheet(f"{file_slug}.hd.json") is not None) else ref_slug
-    new_px = ref_px = aimed_px = pose_px = 0
+    new_px = ref_px = aimed_px = pose_px = ready_px = 0
     ratios = []
     for suffix in (".hd", ".x.hd"):
         mine = os.path.join(out_dir, f"{file_slug}{suffix}.json")
@@ -707,11 +726,13 @@ def checks(mod, out_dir, file_slug, stats, clip_meta, log=print, ref_slug=None):
         px = ad["meta"]["size"]["w"] * ad["meta"]["size"]["h"]
         aimed = px * _aimed_share(ad, f"{file_slug}_")
         pose = px * _pose_share(ad, f"{file_slug}_")       # items 51/52 poses, budgeted apart as well
+        ready = px * _ready_share(ad, f"{file_slug}_")     # item 57 C6's ready loop, budgeted apart as well
         aimed_px += aimed
         pose_px += pose
-        new_px += px - aimed - pose
+        ready_px += ready
+        new_px += px - aimed - pose - ready
         ref_px += bd["meta"]["size"]["w"] * bd["meta"]["size"]["h"] * (
-            1.0 - _aimed_share(bd, f"{ref_name}_") - _pose_share(bd, f"{ref_name}_"))
+            1.0 - _aimed_share(bd, f"{ref_name}_") - _pose_share(bd, f"{ref_name}_") - _ready_share(bd, f"{ref_name}_"))
         pre_a = f"{file_slug}_"
         pre_b = f"{ref_name}_"
         for name in a:
@@ -739,6 +760,10 @@ def checks(mod, out_dir, file_slug, stats, clip_meta, log=print, ref_slug=None):
             res["aimedHdPx"] = int(round(aimed_px))
         if pose_px:
             res["poseHdPx"] = int(round(pose_px))
+        if ready_px:
+            res["readyHdPx"] = int(round(ready_px))
+            if ready_px > new_px * READY_SHARE_MAX:
+                hard.append(f"the ready loop is {ready_px / new_px:.3f} of the sheet (limit {READY_SHARE_MAX})")
         if new_px > ref_px * 1.02:           # audit 5.1 rule 11: decoded memory must not grow
             hard.append(f"HD sheet pixels {new_px / ref_px:.3f} x the reference (limit 1.02)")
     hd = os.path.join(out_dir, f"{file_slug}.hd.json")

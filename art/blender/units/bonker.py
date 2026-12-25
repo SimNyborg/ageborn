@@ -19,6 +19,7 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
           back with the club cocked high behind his head (the held extreme reads as a black
           silhouette), hops in with the club whipping over the top (two smear frames), smashes it
           into the ground (dust, impact lines, yell), the club BOUNCES back up and settles
+  ready   (C6) squared up, the club held out at chest height tilted up, bobbing on bent knees
   hit     moves.hit_v2 light (C3, 250 ms): knocked back and down, the head snaps back, the hips sink and the
           knees give, the club dips instead of rising (it stretched him up 18 lu before), eyes squeezed
   die     moves.die_d1v2 "back" (C1, about 750 ms): struck and held leaning back, thrown up and back on an arc
@@ -830,6 +831,19 @@ def _die_clip():
     return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 
+# ready (C6): squared up behind the club, which he holds out in front at chest height and tilted up (so it meets the
+# foe's weapon, not its face), the off fist up; he bobs on bent knees and the club twitches with each bob
+def _ready(f):
+    def extra(ctx):
+        return merge(club_arm(-58 + 4 * ctx["lift"], -14 + 6 * ctx["lift"], 22 + 8 * ctx["lift"]), off_arm(-40, 10),
+                     {"club": {"rx": -14}, "hair": {"r": -4 * ctx["rock"]}})
+    guard = merge({k: v for k, v in STANCE.items() if k not in ("arm_r", "fore_r", "club", "arm_l", "fore_l")},
+                  {"torso": {"r": -8}, "head": {"r": 6}, "thigh_r": {"r": 16}, "shin_r": {"r": -16},
+                   "thigh_l": {"r": -10}, "shin_l": {"r": -10}, "hips": {"z": -1.6}},
+                  F.expr("grit"), {"brow": {"z": -0.9}})
+    return M.ready_v1(f, guard, extra=extra)
+
+
 def clips():
     cl = [
         # moves.idle_v3: 6 unique key poses (the shipped budget) in the idle.small table's 9 uneven steps
@@ -841,5 +855,6 @@ def clips():
         M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
         # 8 unique poses in the d1.back table's 10 steps (the struck pose plays two)
         _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
     ]
     return M.check_variants(M.check_contract_v2(cl))

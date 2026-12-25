@@ -15,7 +15,7 @@
  * Motion library v2 (owner item 57, ageborn_art/timing_tables.json): a clip that names a table in its sheet meta
  * (`timing: "<kind>.<name>"`, `tempo`) must follow it exactly: every step is round(ms * tempo) with the tempo inside the
  * table's range (attacks: tempo 1, the impact step and the hold step of the table); an idle plays the table's sequence
- * and loops; a death names its contact step, puts the dust poof on it, hides the unit at its end, keeps its largest
+ * and loops (so does a `ready` loop, C6); a death names its contact step, puts the dust poof on it, hides the unit at its end, keeps its largest
  * turn between two steps under the table's limit (no strobe), says when the body meets the ground (`groundAtMs`, the
  * contact step's start, which the runtime's landing beat reads) and, on a fall table (a flyer), fits the steps before
  * the fall to the runtime's beat in the air and those up to the contact to its drop (moves.flyer_fall_ms, by the sheet's
@@ -78,7 +78,7 @@ for (const age of readdirSync(UNITS, { withFileTypes: true }).filter((d) => d.is
     if (!/\.(hd|x|sig\d*)\./.test(file) && !file.endsWith('.hd.json')) coreBySlug.set(file.replace(/\.json$/, ''), clips);
   }
 }
-/** The clip kind a table kind may time: idle, hit, die, or any attack clip. */
+/** The clip kind a table kind may time: idle, hit, die, ready (C6's guard loop), or any attack clip. */
 const KIND_OF = (clip) => (/^attack/.test(clip) ? 'attack' : clip);
 /** Checks one clip against the table it names; returns the error strings. */
 function checkTable(where, name, c, heightLu) {
@@ -102,9 +102,9 @@ function checkTable(where, name, c, heightLu) {
   const total = want.reduce((a, b) => a + b, 0);
   if (c.durationMs !== total) errs.push(`${where} ${name}: durationMs ${c.durationMs} != ${total}`);
   const start = (step) => want.slice(0, step).reduce((a, b) => a + b, 0);
-  if (kind === 'idle') {
+  if (kind === 'idle' || kind === 'ready') {
     if (JSON.stringify(c.sequence) !== JSON.stringify(t.sequence)) errs.push(`${where} ${name}: sequence differs from ${tag}`);
-    if (c.loop !== true) errs.push(`${where} ${name}: an idle table clip must loop`);
+    if (c.loop !== true) errs.push(`${where} ${name}: an ${kind} table clip must loop`);
   }
   if (kind === 'attack') {
     if (c.impactStep !== t.impact) errs.push(`${where} ${name}: impactStep ${c.impactStep} != ${tag} impact ${t.impact}`);

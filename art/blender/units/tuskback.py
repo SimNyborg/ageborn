@@ -9,7 +9,9 @@ armored tag), and a tall team pennant on a pole (every Heavy carries a pennant, 
 curly tail, the mane and the pennant follow through.
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`, heavy timing):
-  idle    breathing, the ears flick, a snort of steam from the snout
+  idle    moves.idle_quad_v3 (item 57 C4, idle.large): two slow breaths, the weight rocking fore and aft; a head
+          toss and a snort of steam on the second, the ears flick after it
+  ready   (C6) head down, tusks levelled, rocking onto the forehand, pawing the dirt
   walk    walk v3 trot at ground speed (ANIM_SPEC G4): diagonal pairs, planted hooves, a short
           suspension, the mane and pennant following
   attack_b  head-down ram: a short burst and a straight butt
@@ -400,21 +402,14 @@ CENTER = (0, 0, 46.0)
 
 
 def _idle(f):
-    n = M.IDLE_FRAMES_HEAVY
-    c = math.cos(2 * math.pi * f / n)
-    lag = math.cos(2 * math.pi * (f - 1) / n)
-    pose = {
-        "trunk": {"z": -1.3 * c, "r": 0.6 * c},
-        "body": squash(-0.025 * c),
-        "neck": {"r": 2.5 * lag}, "head": {"r": -3.0 * lag},
-        "jaw": {"r": -3.0 * max(0.0, -lag)},
-        "ears": {"r": [0, 0, 0, 14, -6, 0][f]},
-        "leg_fr": {"r": -1.0 * c}, "leg_br": {"r": 1.0 * c},
-        "tail": {"r": 8 * math.sin(2 * math.pi * f / n)},
-    }
-    if f == 4:
-        pose = merge(pose, F.expr("blink"))
-    return pose
+    # item 57 C4 (moves.idle_quad_v3, idle.large): two slow breaths, the weight rocking from the hinds onto the
+    # forehand; on the second breath he tosses his head and snorts steam (key 4), the ears flick after it (key 5)
+    def extra(ctx):
+        toss = 1.0 if ctx["acc"] > 0 else 0.0
+        return {"jaw": {"r": -3.0 * max(0.0, -ctx["c"]) - 5.0 * toss},
+                "neck": {"r": 5.0 * toss}, "head": {"r": -4.0 * toss},
+                "ears": {"r": [0, 0, 0, 0, -6, 14][f]}}
+    return M.idle_quad_v3(f, bob=1.3, extra=extra, face_blink=F.expr("blink"), blink=2)
 
 
 # -- walk v3: G4 trot (diagonal pairs) at ground speed, card 55 x 1.25 = 68.75 lu/s -----------------
@@ -698,8 +693,8 @@ def _idle_breath():
     if getattr(RIG, "skin", None) == "woolly_tuskback":
         puff = {"kind": "dust", "joint": "head", "point": (59.0, -3.0, 37.0), "size_lu": 4.6, "puffs": 4, "seed": 9,
                 "color": FROST, "spread": 0.7, "dir": 1.0}
-        return {0: [dict(puff, size_lu=3.4, puffs=3, seed=4)], 3: [puff]}
-    return {3: [{"kind": "dust", "joint": "head", "point": (59.0, -3.0, 37.0), "size_lu": 3.6,
+        return {1: [dict(puff, size_lu=3.4, puffs=3, seed=4)], 4: [puff]}
+    return {4: [{"kind": "dust", "joint": "head", "point": (59.0, -3.0, 37.0), "size_lu": 3.6,
                  "puffs": 3, "seed": 9, "color": STEAM, "spread": 0.6, "dir": 1.0}]}
 
 
@@ -753,16 +748,23 @@ def _charge_clip():
     return c
 
 
+# ready (C6, moves.ready_quad_v1): head down with the tusks levelled at the foe, the weight rocking onto the
+# forehand, the near forehoof pawing the dirt on the rise, the ears pinned back
+def _ready(f):
+    def extra(ctx):
+        return {"ears": {"r": -18.0}, "jaw": {"r": -4.0 - 3.0 * ctx["lift"]}, "pole": {"r": 3.0 * ctx["rock"]}}
+    return M.ready_quad_v1(f, extra=extra)
+
+
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(M.IDLE_FRAMES_HEAVY)],
-               [M.IDLE_MS_HEAVY] * M.IDLE_FRAMES_HEAVY, loop=True,
-               overlays=_idle_breath()),
+        M.idle_clip([_idle(f) for f in range(6)], "large", SLUG, overlays=_idle_breath()),
         M.walk_clip("walk", RIG, _walk, _gait(), "quad"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
         _charge_clip(),
     ]
-    cl[-1:-1] = [M.hit_clip([_hit(k) for k in range(5)], "heavy", SLUG), _die_clip()]
+    cl[-1:-1] = [M.hit_clip([_hit(k) for k in range(5)], "heavy", SLUG), _die_clip(),
+                 M.ready_clip([_ready(f) for f in range(3)], "large", SLUG)]
     return M.check_variants(M.check_contract_v2(cl, heavy=True))

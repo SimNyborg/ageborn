@@ -7,7 +7,7 @@ skirt and a bone hand-print emblem, a bulging leather pebble pouch on the hip, a
 sling cord with a leather cup holding a fat grey rock. In idle he tosses a spare pebble.
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
-  idle    tosses a pebble up and catches it, weight shift, blink
+  idle    moves.idle_v3 (item 57 C4): two uneven breaths; on the second he tosses the pebble up and catches it
   walk    walk v3 bounce jog (ANIM_SPEC G1): the loaded sling low at the hip, the far arm pumping
   attack_b  low whirl at the hip, underhand flick (A and B loop the whirl while the sim wind-up
           lasts: holdLoop)
@@ -16,7 +16,8 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
           side-arm at hip height (the rock leaves the cup on the impact frame; the
           projectile spawns at the per-frame `muzzle`), the empty cup flaps up, then he
           reaches into the hip pouch and loads a new rock
-  hit     light;  die  D1 fling and spin (the pebble flies off), X eyes
+  hit     moves.hit_v2 light (C3);  die  D1 v2 "kneel" (C1, C10): drops onto his knees, sways, folds forward
+          until his head meets the ground
 """
 import math
 
@@ -357,14 +358,16 @@ def stance():
 
 
 def _idle(f):
-    toss = [0.0, 0.25, 0.75, 1.0, 0.8, 0.35, 0.0, 0.0][f]
+    # item 57 C4: on the second breath he tosses the pebble up (key 3 the flick, key 4 its top, his eyes on it) and
+    # catches it with a dip of the hand (key 5)
+    toss = [0.0, 0.0, 0.0, 0.45, 1.0, 0.0][f]
 
     def extra(ctx):
-        return {"arm_r": {"r": 3 * ctx["lag"]}, "sling": {"r": 8 * ctx["lag"]},
-                "fore_l": {"r": [-4, 6, 2, 0, 0, 0, -8, -2][f]},
-                "pebble": {"z": 13.0 * toss, "x": 1.0 * toss, "r": 130 * f},
+        return {"arm_r": {"r": 3 * ctx["c"]}, "sling": {"r": 8 * ctx["c"]},
+                "fore_l": {"r": [0, 0, 2, 8, 0, -8][f]},
+                "pebble": {"z": 13.0 * toss, "x": 1.0 * toss, "r": 160 * f},
                 "head": {"r": 5 * toss}, "pupils": {"z": 0.8 * toss}}
-    return M.idle_v2(f, stance(), extra=extra, face_blink=F.expr("blink"), blink=7)
+    return M.idle_v3(f, stance(), extra=extra, face_blink=F.expr("blink"), blink=1)
 
 
 # -- walk v3: G1 bounce jog at ground speed (card 65 x 1.25 = 81.25 lu/s), 8 x 70 ms --------------
@@ -527,45 +530,55 @@ def _attack_b():
 
 
 def _hit(k):
+    # item 57 C3 light: rocked back and down, the knees give, the sling swings back a little; no stretch
     def recoil(a):
-        return {"head": {"r": 16 * a}, "torso": {"r": 12 * a},
-                "thigh_r": {"r": 22 * max(a, 0)}, "shin_r": {"r": -26 * max(a, 0)},
-                "arm_r": {"r": 16 * a}, "sling": {"r": 30 * a},
-                "arm_l": {"r": 36 * a}, "fore_l": {"r": 20 * a},
+        return {"head": {"r": 17 * a}, "torso": {"r": 12 * a},
+                "thigh_r": {"r": 8 * max(a, 0)}, "shin_r": {"r": -14 * max(a, 0)},
+                "thigh_l": {"r": -5 * max(a, 0)}, "shin_l": {"r": -9 * max(a, 0)},
+                "arm_r": {"r": -6 * a}, "sling": {"r": 14 * a},
+                "arm_l": {"r": 24 * a}, "fore_l": {"r": 16 * a},
                 "brow": {"z": 1.4 * max(a, 0)}, "knot": {"r": 12 * a}, "tails": {"r": 10 * a}}
-    return M.hit_light(k, stance(), recoil, face_hurt=F.expr("squeeze", "grit"))
+    return M.hit_v2(k, "light", stance(), recoil, face_hurt=F.expr("squeeze", "grit"))
+
+
+# die D1 v2 "kneel" (C1, C10): struck, his knees buckle and he drops onto them, sways back a beat, then folds forward
+# over his knees until his head and hands meet the ground, and stays there; the pebble drops from his hand
+DIE_NAME = "d1.kneel"
+DIE_CZ = 27.0
+DIE_KNEEL = 6.0   # how far his hips drop onto his knees (the shin)
 
 
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    pose = merge(stance(), M.die_d1(k, center_z=27.0, lie_z=10.0, height=HEIGHT_LU), {
-        "torso": {"r": 10 * flail}, "head": {"r": 14 * flail - 6},
-        "arm_r": {"r": 80 * flail + 30}, "sling": {"r": 50 * flail},
-        "arm_l": {"r": 110 * flail + 30}, "fore_l": {"r": 40 * flail},
-        "thigh_r": {"r": 40 * flail + 20}, "shin_r": {"r": -30 * flail},
-        "thigh_l": {"r": -20 * flail + 10}, "shin_l": {"r": -20 * flail},
-        "pebble": {"z": [4, 12, 20, 22, 18, 10, 4, 0, 0, 0][k], "x": [0, 2, 4, 6, 8, 10, 11, 12, 12, 12][k],
-                   "r": 90 * k, "hide": k >= 7},
-    })
+    ctx = M.d1v2_ctx(k, "kneel")
+    pose = merge(stance(), M.die_d1v2(k, DIE_CZ, 10.0, HEIGHT_LU, variant="kneel", kneel_lu=DIE_KNEEL),
+                 M.biped_d1v2_limbs(k, "kneel"),
+                 {"sling": {"r": 30 * ctx["flail"] - 20 * ctx["knees"]}, "knot": {"r": 10 * ctx["flail"]},
+                  "tails": {"r": 12 * ctx["flail"]}, "pebble": {"hide": k >= 1}})
     if k == 0:
         pose = merge(pose, F.expr("squeeze", "yell"))
-    elif k < 4:
+    elif k < 5:
         pose = merge(pose, F.expr("o"), {"brow": {"z": 1.8}})
     else:
         pose = merge(pose, F.expr("x", "tongue"))
     return pose
 
 
+def _die_clip():
+    land = M.d1v2_land_x("kneel", DIE_CZ, HEIGHT_LU) + 12.0      # where his head meets the ground
+    ov = {5: [M.ground_dust(land, size_lu=8.0, seed=53, puffs=4, spread=1.2)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+
+
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(M.IDLE_FRAMES)], [M.IDLE_MS] * M.IDLE_FRAMES, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         attack := _attack_clip(),
         attack_b := _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in range(10)], M.DIE_MS, extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ]
-    cl = M.check_variants(M.check_contract(cl))
+    cl = M.check_variants(M.check_contract_v2(cl))
     # W1 (item 44): A and B thrown up at flyers about 45 and 70 degrees (the extras sheet); the hold and the
     # wind-up are A's and B's own frames, the release and its follow-through turn, the reload falls out of it
     return cl + (W1.authored_variants(attack, _attack_pose, AIM_W_A, 20.0)
