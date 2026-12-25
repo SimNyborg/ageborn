@@ -4940,3 +4940,35 @@ as questions for the lead):
   changed `drop2.ts` after 6159b8b), so those runs keep the structural checks (no K3b event, field, slot or
   `ctx.primedOn`) and leave byte identity to the goldens and the reviewers' bot-vs-bot comparison. The live digests are
   re-recorded on the merge base, without K3b, whenever a live number change lands.
+
+## Signatures drop 3 (AI-3): the bots' drop-3 rules behind the switch (2026-12-25)
+
+- **The switch.** Every drop-3 rule (`src/ai/sig3.ts`) checks `CardBook.sig3Active`, true only when a card carries a
+  drop-3 fact (`fuse`, `dive`, `cover.hardlight`, `emp.hardlightOffMs`, `heal.tags`, a `timeStop` mark, `primed`).
+  `deathBlast`, `timeStop` and `overrunSize` are annotations that never switch a card on, since live and drop-2 content
+  already burst, stop time and overrun. Live, drop-1 and drop-2 play is hash-identical to `main-ipy06f` 9c12174.
+- **Tier columns**: `sig3Answers` III+, `sig3Plans` V+, `sig3Timing` VII+. The diver estimate (×1.5 under its point)
+  applies at every tier, like drop 1's charging estimate.
+- **Taps.** The EMP window (V+) and the hold break (VII+) are one Charge tap from Hold that goes back to Hold at its
+  flag once over and the stance gap allows. A tap outranks every other action (it costs no gold and its window is a
+  second or two); if the plain stance read stops wanting Hold, the tap ends and the Charge stays.
+- **The split** (V+) is a gold split: half the gold as a wave, 3 s without trains, the rest within 10 s, once per
+  spending spree.
+- **Pulse marks** are inferred from the own Sky Hermit's glint going out (no mark field in the observation), counted
+  for the mark's time minus one decision interval.
+- **The sweeper read** (the Moon Whale) is limited to Legendary cones in ages with drop-3 facts, so the Lindworm keeps
+  drop 2's play.
+- **The planter and mark weights** act through a power's value only; the strike ranking is unchanged (a question for
+  the lead in `docs/signatures/reports/d3-ai.md`).
+- **AI off** must strip `units[].fuse`, `diving`, `coverOff` and `primed` from the observation and set
+  `sig3Active = false`; `sig = null` already clears the card facts.
+
+## Signatures drop 3 (AI-3): round 1 fixes (2026-12-25)
+
+- **Last Stand above a tap.** While a drop-3 Charge tap is offered or its return is due, Last Stand scores one above it
+  (REVIEW-D3S: Last Stand saves a base, a missed tap costs one window).
+- **A tap always returns.** A running tap goes back to Hold at its flag once over; the plain stance logic decides
+  again after its dwell (this replaced the rule that kept the Charge when the plain read no longer wanted Hold, so the
+  stance block in `brain.ts` keeps its old shape).
+- **The drop-3 bodies live in `src/ai/sig3.ts`** (`sig3Taps`, `commitTap`, `empBallSpot`, `livingFirstOrder`,
+  `sig3PowerWeight`); `brain.ts` has one call per hook.

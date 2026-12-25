@@ -20,6 +20,7 @@ import { BP, MILLI } from '@/core';
 import { counterBp, type CardBook, type UnitCard } from './book';
 import { threatValue } from './estimate';
 import type { RememberedCard } from './memory';
+import { sig3Cell, sig3SampleFlags } from './sig3';
 import type { SeenUnit } from './view';
 
 /** "within 500 lu of the bot's front". */
@@ -42,6 +43,9 @@ export interface CounterSample {
   card: CardId;
   weight: number;
   formed?: boolean;
+  /** Drop 3 (A18.17.18, `sig3.ts`): the card dives (anti-air answers it) or holds a hardlight wall (the EMP switch does). */
+  diver?: true;
+  hardlight?: true;
 }
 
 /** A fort counts as an enemy worth 2 × its price in the counter term (A16.14.7). */
@@ -77,7 +81,7 @@ export function counterTargets(foes: readonly SeenUnit[], myFront: number | null
  * f_counter over a weighted sample, bp; 5,000 for an empty sample. With `breakFormations` (tiers V+), a formation
  * breaker's cell against a sampled unit seen in a formation is ×1.25 ({@link FORMATION_BREAK_BP}, capped at 1).
  */
-export function counterScore(book: CardBook, card: CardId, sample: readonly CounterSample[], breakFormations = false): number {
+export function counterScore(book: CardBook, card: CardId, sample: readonly CounterSample[], breakFormations = false, sig3 = false): number {
   const breaker = breakFormations && book.units[card]?.formationBreaker === true;
   let num = 0;
   let den = 0;
@@ -85,6 +89,8 @@ export function counterScore(book: CardBook, card: CardId, sample: readonly Coun
     if (s.weight <= 0) continue;
     let cell = counterCell(book, card, s.card);
     if (breaker && s.formed === true) cell = Math.min(BP, Math.trunc((cell * FORMATION_BREAK_BP) / BP));
+    // Drop 3 (III+, A18.17.18): anti-air against a scouted diver, the EMP switch against a hardlight wall, ×1.25 each.
+    if (sig3 && (s.diver === true || s.hardlight === true)) cell = sig3Cell(book, card, s, cell);
     num += cell * s.weight;
     den += s.weight;
   }
@@ -98,7 +104,7 @@ export function counterScore(book: CardBook, card: CardId, sample: readonly Coun
  */
 export function sampleOfUnits(units: readonly SeenUnit[], mine: readonly SeenUnit[] = []): CounterSample[] {
   return units.map((u) => {
-    const s: CounterSample = { card: u.card, weight: Math.max(1, threatValue(u, mine)) };
+    const s: CounterSample = { card: u.card, weight: Math.max(1, threatValue(u, mine)), ...sig3SampleFlags(u.def) };
     if (u.formation !== null && u.formation !== 'testudo') s.formed = true;
     return s;
   });
@@ -110,7 +116,7 @@ export function sampleOfForts(forts: readonly { card: CardId; value: number }[])
 }
 
 export function sampleOfMemory(mem: readonly RememberedCard[], book: CardBook): CounterSample[] {
-  return mem.map((r) => ({ card: r.card, weight: Math.max(1, (book.units[r.card]?.value ?? 0) * r.count) }));
+  return mem.map((r) => ({ card: r.card, weight: Math.max(1, (book.units[r.card]?.value ?? 0) * r.count), ...sig3SampleFlags(book.units[r.card]) }));
 }
 
 /** The Commons of an age, equally weighted by value: what a foe typically fields right after evolving. */
@@ -126,11 +132,13 @@ export interface CounterContext {
   next: CounterSample[] | null;
   /** Formation breakers score ×1.25 against formed enemies (A18.17.11, tiers V+). */
   breakFormations?: boolean;
+  /** Drop 3's answers (III+ on drop-3 content, `sig3.ts`): anti-air against divers, the EMP switch against hardlight. */
+  sig3?: boolean;
 }
 
 /** f_counter(c) in bp for the context. */
 export function fCounter(ctx: CounterContext, card: CardId): number {
-  const cur = counterScore(ctx.book, card, ctx.now, ctx.breakFormations === true);
+  const cur = counterScore(ctx.book, card, ctx.now, ctx.breakFormations === true, ctx.sig3 === true);
   if (!ctx.next || ctx.next.length === 0) return cur;
   const nxt = counterScore(ctx.book, card, ctx.next);
   return Math.trunc((cur * (BP - PREDICT_BLEND_BP) + nxt * PREDICT_BLEND_BP) / BP);
