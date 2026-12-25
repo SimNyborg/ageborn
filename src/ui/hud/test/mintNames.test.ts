@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { mintContentFor, MINT_IDS } from '@/content/mint';
 import { i18n } from '@/i18n';
+import { fortBountyGold } from '../../components/fortInfo';
 import { fitTrayName, type MeasureText } from '../nameFit';
 import metrics from './fixtures/ageborn-text-700.metrics.json';
 
@@ -27,13 +28,27 @@ describe("the Mint's names", () => {
 });
 
 describe('the Mint card texts (copy guide keyword template)', () => {
-  const TEMPLATE = 'Mint: pays 25 gold every 10 s, ten times, then closes. Breaking it pays the enemy 75 gold.';
+  const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+  /** The template built from the content's numbers, so a balance change fails here until the words follow. */
+  const template = (id: string): string => {
+    const c = mintContentFor();
+    const f = c.forts[id]!;
+    const m = f.mint!;
+    const bounty = fortBountyGold(c, f);
+    return `Mint: pays ${m.goldPerPayout} gold every ${Math.round(m.everyMs / 1000)} s, ${WORDS[m.payouts]} times, then closes. Breaking it pays the enemy ${bounty} gold.`;
+  };
+
+  it('the copy guide carries the template for the numbers as they are', () => {
+    expect(template(MINT_IDS[0]!)).toBe('Mint: pays 25 gold every 10 s, ten times, then closes. Breaking it pays the enemy 75 gold.');
+  });
+
   it('each is one line of its own flavour, then the Mint template word for word', () => {
     const flavours = new Set<string>();
     for (const id of MINT_IDS) {
+      const want = template(id);
       const desc = i18n.t(`card.${id}.desc`);
-      expect(desc.endsWith(` ${TEMPLATE}`), id).toBe(true);
-      const flavour = desc.slice(0, -TEMPLATE.length - 1);
+      expect(desc.endsWith(` ${want}`), id).toBe(true);
+      const flavour = desc.slice(0, -want.length - 1);
       expect(flavour.split('. ').length, id).toBe(1);
       expect(flavour.endsWith('.'), id).toBe(true);
       flavours.add(flavour);

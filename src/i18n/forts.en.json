@@ -27,7 +27,7 @@
       "silenced": "Suppress silences it",
       "powerImmune": "Never hit by powers",
       "mintClose": "Closes after its last coin",
-      "mintBounty": "Breaking it pays the enemy 75 gold",
+      "mintBounty": "Breaking it pays the enemy {g} gold",
       "mintSiege": "Stops paying in Siege"
     },
     "stat": {

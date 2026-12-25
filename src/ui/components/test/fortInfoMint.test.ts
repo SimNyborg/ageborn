@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { content } from '@/content';
 import { mintContentFor } from '@/content/mint';
 import { i18n } from '@/i18n';
-import { fortNumbers, fortTraits, mintGhostLabel } from '../fortInfo';
+import { fortBountyGold, fortNumbers, fortTraitParams, fortTraits, mintGhostLabel } from '../fortInfo';
 
 const mint = mintContentFor().forts['gold_sluice']!;
 const t = (key: string, params?: Record<string, string | number>): string => i18n.t(key, params);
@@ -24,8 +24,12 @@ describe('the Mint in the fort tip', () => {
   });
 
   it('says the bounty one way: the copy template\'s words, in the trait and the card text', () => {
+    const c = mintContentFor();
+    expect(fortBountyGold(c, mint)).toBe(75);
     const rule = 'Breaking it pays the enemy 75 gold';
-    expect(t('fort.trait.mintBounty')).toBe(rule);
+    expect(t('fort.trait.mintBounty', fortTraitParams(c, mint))).toBe(rule);
+    // the 75 is read from content: a different cost or bounty rate changes the line
+    expect(t('fort.trait.mintBounty', fortTraitParams(c, { ...mint, cost: 200 }))).toBe('Breaking it pays the enemy 100 gold');
     expect(t(`card.${mint.id}.desc`).endsWith(`${rule}.`)).toBe(true);
     // the role and answer lines of Card detail leave the rule to the card text and the traits
     for (const k of ['ui.fort.role.mint', 'ui.fort.answer.mint']) expect(t(k), k).not.toMatch(/75|half its cost/);

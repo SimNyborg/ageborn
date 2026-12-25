@@ -63,5 +63,15 @@ export function mintGhostLabel(t: T, def: FortDef): string | null {
   return t('fort.stat.mintGhost', { g: m.goldPerPayout * m.payouts, time });
 }
 
+/** The gold a destroyed fort pays its killer: the fort bounty rate of its cost (before research). */
+export function fortBountyGold(content: Pick<CompiledContent, 'economy'>, def: FortDef): number {
+  return Math.trunc((def.cost * (content.economy.fort?.bountyGoldBp ?? 0)) / 10000);
+}
+
+/** The parameters of the trait lines (`fort.trait.mintBounty` reads `{g}`, the bounty from content). */
+export function fortTraitParams(content: Pick<CompiledContent, 'economy'>, def: FortDef): Record<string, number> {
+  return { g: fortBountyGold(content, def) };
+}
+
 /** A Mint's trait lines in place of the decay line (queue item 42): it closes, it is a target, Siege stops it. */
 const MINT_TRAITS: readonly string[] = ['fort.trait.mintClose', 'fort.trait.mintBounty', 'fort.trait.mintSiege'];

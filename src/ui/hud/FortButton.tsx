@@ -29,7 +29,7 @@ import { createPortal } from 'preact/compat';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { FORT_KIND_KEY, FORT_PORTRAITS, FortArt, FortKindBadge } from '../components/FortGlyphs';
-import { ageHasSuppress, fortNumbers, fortTraits, mintGhostLabel } from '../components/fortInfo';
+import { ageHasSuppress, fortNumbers, fortTraitParams, fortTraits, mintGhostLabel } from '../components/fortInfo';
 import { haptic } from '../components/haptics';
 import { usePortraitPx } from '../components/portraitPx';
 import { animate, ease, reducedMotion } from '../components/motion';
@@ -121,7 +121,7 @@ function FortTip(p: { c: HudCtx; def: FortDef; cost: number }) {
       </div>
       <ul class="hud-fort-tip-traits">
         {fortTraits(def, false, ageHasSuppress(c.config.content, def.age)).map((k) => (
-          <li key={k}>{t(k)}</li>
+          <li key={k}>{t(k, fortTraitParams(c.config.content, def))}</li>
         ))}
       </ul>
     </div>

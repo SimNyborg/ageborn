@@ -12,7 +12,7 @@ import { fortEconomyOf, towerRangeOnPad } from '@/core/fortPads';
 import { Pill } from '../../components/Chips';
 import { CLASS_NAME_KEY, ClassIcon } from '../../components/ClassIcon';
 import { FORT_KIND_KEY, FortKindBadge } from '../../components/FortGlyphs';
-import { ageHasSuppress, fortTraits } from '../../components/fortInfo';
+import { ageHasSuppress, fortTraitParams, fortTraits } from '../../components/fortInfo';
 import { formatInt, formatSeconds } from '../../components/format';
 import { BladeIcon, BurstIcon, ClockIcon, CoinIcon, HeartIcon, ProfileIcon, RangeIcon, TowerIcon } from '../../components/icons';
 import { KeyStats, More, type KeyStat } from '../../components/KeyStats';
@@ -228,7 +228,7 @@ export function FortFacts(p: {
         <div class="cd-tags" data-testid="fort-traits">
           {fortTraits(def, true, ageHasSuppress(content, def.age)).map((k) => (
             <Pill key={k} tone={k === 'fort.trait.heavyX2' || k === 'fort.trait.decay' || k === 'fort.trait.siege' ? 'red' : 'neutral'}>
-              {t(k)}
+              {t(k, fortTraitParams(content, def))}
             </Pill>
           ))}
         </div>
