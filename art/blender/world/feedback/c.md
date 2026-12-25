@@ -113,3 +113,6 @@ The ark is the frame's top value against the dark sky, it rests on keel blocks, 
 Nits (fold in, no re-review):
 - The bare frames are nearly all one diameter. Let them follow the hull's taper toward the stern.
 - The yard floor's mint lights run in one even row along the edge. Break them into groups at the berths and the pad.
+
+## modern.classic round 3: PASS
+The left tree is now a smaller tree of the right one's kind, and both crowns are flatter. The mole has a wet band at the waterline. The light moved off the needle onto a lantern on the crown, which now sits clear of the war bar. City Skyline passes. Your request docs/requests/world56-c-hud-clearance.md (the fit's HUD clearance) goes to the runtime's owner; nothing more is needed from you for this scene.
