@@ -6,6 +6,14 @@ Worktree `S/wt-sig-gates`, branch `f2-gates` (from `f2-lead` 7d3aff8: `main-ipy0
 
 ## Status (newest first)
 
+- 2026-12-25 ~05:10 UTC: merged f2-lead 6c6e8cf (X2 sig2-f7e00363; a mark draws a spotter's fire) as 52f7ee6 and
+  ran the Spotting row at 20 seeds an age: **0 Spotting shots** in Industrial (63.2% with and without the extra reach,
+  60.8% without the marker) and Medieval (59.1% throughout), the guns 70, 150 or 250 lu behind the marker alike: the
+  lane's Hold is side-wide, so the guns walk to the flag whatever their start (identical scores). In scratch probes (not
+  committed) the guns pinned where they spawn (speed 0) and the Flare Spotter's range at 300 or 400 still fired no shot;
+  at range 400 the marked-first targeting cost 11.7 points (guns at the flag) or 3.4 (pinned 250 back). The reading
+  sent to the lead: a gun seems to acquire targets only inside its own range, so a marked enemy beyond it is never
+  picked and the extra reach cannot fire.
 - 2026-12-25 ~04:45 UTC: items 1-5 and the lead's tool bug (`line.<card>` replaced the content's Firing Line and
   Square) in f76657f; tsc and eslint clean, tools tests 353 pass. The Spotting row still fires no shot on f2-lead's sim
   with the guns 70, 150 or 250 lu behind the marker (Industrial and Medieval, 5 seeds each): the guns take the front
