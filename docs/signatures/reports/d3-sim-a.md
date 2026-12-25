@@ -2,8 +2,9 @@
 
 **Status:** K3a built and tested, merge-ready on my side. Every golden unchanged, `SIM_VERSION` unchanged; live play
 (drop 0), drop 1, drop 2 and the frozen fixture play hash-identical to `origin/main-ipy06f` (f40ed382), proven in
-`signatures3a.war.test.ts`. Before the final push: typecheck and lint clean, the whole vitest suite green (475 files, 10,239 tests, 2 skipped as
-before) and `npm run build` green.
+`signatures3a.war.test.ts`. At 89fc06b9 (after merging `origin/main-ipy06f` ab0539ad): typecheck clean, `eslint src`
+clean, the whole vitest suite green (501 files, 10,442 tests, 3 skipped) and `npm run build` green. `npm run lint` shows
+49 errors, all in `docs/design-history/item55-audit-2/` from main-ipy06f (da207874), none in my paths.
 
 ## What was built
 
