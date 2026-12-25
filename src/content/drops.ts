@@ -23,13 +23,19 @@ import { LIVE_SIGNATURE_DROP, applyOverlays, overlaysUpTo, type SignatureOverlay
 import { drop1 } from './raw/signatures/drop1';
 import { drop2 } from './raw/signatures/drop2';
 import { applyMerge15, MERGE15_AGE_KEYS, MERGE15_INTO, MERGE15_LIVE } from './raw/merge15';
-import { formationNameKey, formationRuleKey, formationsIn, kwNameKey, kwRuleKey } from './raw/signatures/keys';
+import { drop3Modern } from './raw/signatures/drop3';
+import { formationNameKey, formationRuleKey, formationsIn, kwChipKeys } from './raw/signatures/keys';
 import type { RawContent } from './raw/types';
 import { skinList } from './skins';
 import type { Content, CounterFile, MetaTables } from './types';
 
-/** Every signature drop defined so far, in drop order: drop n applies on top of drops 1..n-1. */
-export const SIGNATURE_DROPS: readonly SignatureOverlay[] = [drop1, drop2];
+/**
+ * Every signature drop defined so far, in drop order: drop n applies on top of drops 1..n-1.
+ *
+ * Drop 3 (CONTENT-3, A18.17.18): its Modern half alone. `drop3Future` joins once item 15's `merge15` overlay exists
+ * (C3b, PLAN-3 7a); until then `contentFor({ signatures: 3 })` leaves the Future and Cosmic as live, unsigned.
+ */
+export const SIGNATURE_DROPS: readonly SignatureOverlay[] = [drop1, drop2, drop3Modern];
 
 /** The highest drop defined so far (`contentFor` accepts 0 to this). */
 export const LATEST_SIGNATURE_DROP: number = SIGNATURE_DROPS.length;
@@ -55,7 +61,9 @@ export function applySignatures(rawTables: RawContent, meta: MetaTables, drop: n
  * The counter matrices of drops above the live one, by drop: `generated/counters.sig<drop>.json`, written by
  * `npx tsx tools/counters.ts --signatures <drop>` (CONTENT C5). A drop without its own file uses the file of the
  * highest drop below it that has one, else the live one. Drop 2 has its own since X2 (F2, docs/signatures/PLAN-2.md
- * 8.1 item 1: generated on drop 1's F1e numbers and regenerated with every tuning commit).
+ * 8.1 item 1: generated on drop 1's F1e numbers and regenerated with every tuning commit). Drop 3 compiles with drop
+ * 2's file until X3 writes `generated/counters.sig3.json` (PLAN-3 section 4: fine for building and smoke runs, not for
+ * tuning).
  */
 const SIGNATURE_COUNTERS: Readonly<Record<number, unknown>> = { 1: countersSig1Json, 2: countersSig2Json };
 
@@ -124,7 +132,8 @@ export function buildTables(opts: ContentBuild): { raw: RawContent; meta: MetaTa
 /**
  * The content of a signature drop (DESIGN A18.17.13): `{ signatures: 0 }` is the game before drop 1,
  * `{ signatures: 1 }` drop 1 (Stone, Bronze and Medieval with the Legion), `{ signatures: 2 }` drops 1 and 2
- * (Gunpowder and Industrial, and three Legendaries' showpieces), and so on. `merge15: true` adds item 15's merge of
+ * (Gunpowder and Industrial, and three Legendaries' showpieces), `{ signatures: 3 }` drops 1 to 3 (Modern; the merged
+ * Future joins with C3b), and so on. `merge15: true` adds item 15's merge of
  * the Future and Cosmic ages on top (`{ signatures: 0, merge15: true }` is item 15's own measuring build). The live
  * build returns `content` itself; any other build is compiled once, on its first call, and frozen. Tools, tests and
  * dev pages use it (the tools' `--signatures` and `--merge15`, the app's `?dev=1&sig=1` and `&merge=1`); the game
@@ -191,7 +200,8 @@ export function signatureStringKeys(c: Pick<Content, 'economy' | 'units'>, drop:
   for (const u of Object.values(c.units)) {
     const s = u.signature;
     if (!s) continue;
-    keys.add(u.nameKey).add(u.descKey).add(s.strongKey).add(s.weakKey).add(kwNameKey(s.family)).add(kwRuleKey(s.family));
+    const chip = kwChipKeys(s);
+    keys.add(u.nameKey).add(u.descKey).add(s.strongKey).add(s.weakKey).add(chip.name).add(chip.rule);
   }
   for (const k of formationsIn(c)) keys.add(formationNameKey(k)).add(formationRuleKey(k));
   for (const k of dropFlavourKeys(drop)) keys.add(k);

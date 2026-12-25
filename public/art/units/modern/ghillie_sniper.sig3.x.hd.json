@@ -1,6 +1,6 @@
 {
  "frames": {
-  "ghillie_sniper_ghillie_sniper.sig.x_empty": {
+  "ghillie_sniper_ghillie_sniper.sig3.x.hd_empty": {
    "frame": {
     "x": 2,
     "y": 2,
@@ -16,8 +16,8 @@
     "h": 1
    },
    "sourceSize": {
-    "w": 376,
-    "h": 228
+    "w": 752,
+    "h": 456
    },
    "anchor": {
     "x": 0.52128,
@@ -38,22 +38,22 @@
  "meta": {
   "app": "ageborn art/blender pipeline",
   "version": "2",
-  "image": "ghillie_sniper.sig.x.png",
+  "image": "ghillie_sniper.sig3.x.hd.png",
   "format": "RGBA8888",
   "size": {
    "w": 128,
    "h": 8
   },
-  "scale": "1.5",
+  "scale": "3",
   "ageborn": {
    "visualId": "unit.ghillie_sniper",
    "name": "Ghillie Sniper",
    "heightLu": 66,
    "widthLu": 73.6,
-   "pxPerLu": 1.23,
+   "pxPerLu": 2.46,
    "feetPx": [
-    196.0,
-    199.0
+    392,
+    398
    ],
    "anchorsLu": {
     "head": [
@@ -105,8 +105,8 @@
     "frameSuffix": "_team",
     "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
    },
-   "poseSheet": "sig",
-   "drop": null
+   "poseSheet": "sig3",
+   "drop": 3
   }
  }
 }
