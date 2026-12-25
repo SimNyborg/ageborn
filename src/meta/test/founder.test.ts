@@ -7,6 +7,7 @@ import { FOUNDER_PREVIEW_CLOSES_AT, founderPreview, ranksPreview, type Content }
 import { createMeta } from '../index';
 import {
   addFounderWin,
+  closeFounderWelcome,
   FOUNDER_NOTICE_FLAG,
   founderEligible,
   founderProgress,
@@ -271,5 +272,19 @@ describe('found players never wear founder looks', () => {
         for (const id of ids) expect(looks.includes(`"${id}"`), `seed ${seed}`).toBe(false);
       }
     }
+  });
+});
+
+describe('the welcome card', () => {
+  it('is flagged at the grant and closes for good, leaving everything else', () => {
+    const f = founder();
+    expect(f.flags[FOUNDER_NOTICE_FLAG]).toBe(true);
+    const closed = closeFounderWelcome(f);
+    expect(closed.flags[FOUNDER_NOTICE_FLAG]).toBeUndefined();
+    const { flags: _a, ...restA } = closed;
+    const { flags: _b, ...restB } = f;
+    expect(restA).toEqual(restB);
+    expect(closeFounderWelcome(closed)).toBe(closed);
+    expect(MO.closeFounderWelcome(f)).toEqual(closed);
   });
 });
