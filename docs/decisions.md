@@ -4783,3 +4783,12 @@ PLAN-3 section 6.1 items 1-3; DESIGN B15.5 lists the contracts. Choices where th
   with the hidden summons and the levy) and a live flag; the merge owns `age` and every rescaled number, drop 3 owns
   signatures, formations, its kind fields and the two-row tag audit, and writes its number changes as deltas over the
   merged rows, guarded by a perturbation test; every per-age visual is keyed by item 15's `ArtAge` through a shim.
+
+## Signatures drop 3 (GATES-3): the integrity rules and the gate tools (2026-12-25)
+
+- **G3a, the variant rule read literally:** a family outside Flying repeats in an age only when each of its cards
+  carries a `variant` and the variants differ; a plain card beside a variant card fails. The count (at least 20 per
+  age) counts signatures, a family plus its variant. Flying keeps its exception with or without the field.
+- **G3a, the vanguard test reads the vanguard the sim sends** (`rulesFor(content).vanguard`) and refuses a raider or an
+  overrunner. The sim skips only raiders, so an overrunner at the head of an age's Common Infantry is caught as a
+  content error; widening the sim's skip is the lead's call if a roster ever needs it.
