@@ -53,6 +53,34 @@ leaving. It passed (74 s, mostly waiting for the season batch).
 Checks: typecheck, lint, `vitest src/app src/save src/meta src/content src/contracts src/ui` (184 files, 2917
 passed). Screenshots with the switch off (Home with Daily, Progress) are unchanged.
 
+## L3: screens
+
+All of it shows only when `services.board` exists (the switch on). With it off, every screen renders as before;
+`board.test.tsx` checks that Progress, Settings and the Leaderboard route show nothing of it.
+
+- **Leaderboard screen** (`src/ui/screens/board/`, route `leaderboard`, opened from Progress): Today and Season
+  tabs. Today's side panel shows the date, the rule, the AI General (labelled AI), the army you lead, the difficulty
+  and whether your next run counts; the list shows Around you (opens with your row in the middle) or the Top 100
+  with medals, your row pinned when it is not in view, the freshness line, and calm loading, empty, offline, error,
+  not-listed and under-13 states. Season shows the month, the rule, your place and ten day pips.
+- **Joining** (a sheet): the birth year first (unset until touched; 13+ counted conservatively, the answer stays on
+  the device), under 13 stops there, then the call sign from two word wheels and Roll, three plain lines on what is
+  shared, and a stamped Done.
+- **Home Daily plate**: "Counts for the leaderboard" switch with the line that says why (or why it is practice),
+  and "You lead X's army" instead of the deck switch, since a leaderboard Daily uses today's army.
+- **Starting a run** (`MatchStarter`): a counting Daily asks the server for its run before VS; slow answers show a
+  small "Starting your leaderboard run" note; a failure plays the run as practice with a toast. The War Plan check is
+  skipped for a leaderboard Daily (today's army is used).
+- **VS** "Leaderboard run" chip; **Result** line "Checking your run", then the place (opens the board) or "Not
+  listed"; **Pause** for a run that keeps running: "The battle keeps running", "Back to the battle", no frozen clock.
+- **Settings › Leaderboard**: call sign and Change, the board code (hidden until Show, Copy), Enter a board code,
+  What the leaderboard holds, Leave (one confirm), Privacy. About gets the "real players, AI opponents" line; For
+  parents swaps "No data leaves this device" for a board line while the board is on; Reset says it also leaves.
+- Dev gallery: `leaderboard-<state>`, `leaderboard-season`, `progress-board`, `home-daily-board(-done|-new)`,
+  `settings-board(-new)` with a fixture board (`src/ui/screens/fixtures/board.ts`).
+- Checked with screenshots at 844x390 and 1280x720 (join steps, all list states, Home plate, Settings, Progress).
+- Tests: `src/ui/screens/test/board.test.tsx` (19), router and screen lists updated for the new screen.
+
 ## Decisions
 
 - The builder lives in meta, not server/shared, so the game and the server cannot drift.
@@ -69,7 +97,7 @@ steps replace the placeholders (keep v21 last). Merging lb-client first would le
 
 ## Not done yet
 
-L3 screens and L4 words (in progress).
+L4 words (copy pass, glossary). The strings exist in `ui.en.json`; L4 reviews them against the copy guide.
 
 ## Notes
 

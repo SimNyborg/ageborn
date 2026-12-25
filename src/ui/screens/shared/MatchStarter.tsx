@@ -16,6 +16,7 @@ import type { MatchRequest } from '../../router';
 import { useUi } from '../context';
 import { blockers, planIssueText, requestFormat } from '../model/match';
 import { activePlan } from '../model/plan';
+import { boardCounts } from '../board/model';
 
 export interface MatchStarter {
   /** Starts `req`; false (and the dialog opens) when the War Plan cannot play it. */
@@ -32,11 +33,15 @@ export interface MatchStarter {
 }
 
 export function useMatchStarter(): MatchStarter {
-  const { save, content, t, router, services } = useUi();
+  const { save, content, t, router, services, toasts } = useUi();
   const [blocked, setBlocked] = useState<{ format: FormatId; issues: PlanIssue[] } | null>(null);
+  const [starting, setStarting] = useState(false);
+
+  // With the leaderboard on, a Daily leads Today's army (queue item 41): the player's War Plan is not checked
+  const boardDaily = (req: MatchRequest) => req.mode === 'daily' && !!services.board;
 
   function prepare(req: MatchRequest): OpponentSpec | null {
-    const format = requestFormat(req, content);
+    const format = boardDaily(req) ? null : requestFormat(req, content);
     if (format) {
       const issues = blockers(services.validatePlan(activePlan(save.value, content).plan, format));
       if (issues.length > 0) {
@@ -52,12 +57,38 @@ export function useMatchStarter(): MatchStarter {
   }
 
   function start(req: MatchRequest, o?: { resetToHome?: boolean }): boolean {
+    const board = services.board;
+    if (board && req.mode === 'daily' && !req.board && boardCounts.value) {
+      const difficulty = req.difficulty ?? 'veteran';
+      if (board.chance(difficulty).kind === 'counts') {
+        // A leaderboard run: the server deals it before VS (design 4.1); if it cannot, the run is practice
+        const slow = setTimeout(() => setStarting(true), 400);
+        void board.startRun(difficulty).then((r) => {
+          clearTimeout(slow);
+          setStarting(false);
+          if (!r.ok && r.reason !== 'practice' && r.reason !== 'noStartsLeft') toasts.show(t('ui.board.startFailed'), { ms: 4000 });
+          const next: MatchRequest = r.ok ? { ...req, board: r.ticket } : req;
+          const opponent = prepare(next);
+          if (!opponent) return;
+          if (o?.resetToHome) router.reset({ id: 'home' });
+          show(next, opponent);
+        });
+        return true;
+      }
+    }
     const opponent = prepare(req);
     if (!opponent) return false;
     if (o?.resetToHome) router.reset({ id: 'home' });
     show(req, opponent);
     return true;
   }
+
+  const startingNote = starting ? (
+    <div class="board-starting" role="status" data-testid="board-starting">
+      <span class="board-starting__spin" aria-hidden="true" />
+      {t('ui.board.starting')}
+    </div>
+  ) : null;
 
   const dialog = blocked ? (
     <Modal
@@ -91,5 +122,5 @@ export function useMatchStarter(): MatchStarter {
     </Modal>
   ) : null;
 
-  return { start, prepare, show, dialog };
+  return { start, prepare, show, dialog: blocked ? dialog : startingNote };
 }

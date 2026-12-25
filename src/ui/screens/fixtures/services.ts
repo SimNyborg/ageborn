@@ -3,6 +3,7 @@
  * simplest plausible way, so the screens can be clicked through without meta (WP7), save (WP8) or
  * the app (WP11). Not game logic: the real rules live in `src/meta`; this only makes previews move.
  */
+import type { BoardUi } from '../board/types';
 import type { Content } from '@/content/types';
 import { FLAG_REGIONS } from '@/content/raw/nationalFlags';
 import type { AgeId, PlanIssue, SaveDoc } from '@/contracts';
@@ -52,6 +53,8 @@ export function createPreviewServices(o: {
   opponent?: OpponentFixture;
   replays?: number;
   log?: PreviewLog;
+  /** The leaderboard switched on, with a fixture board (queue item 41). */
+  board?: BoardUi;
 }): UiServices {
   const { save, content, router } = o;
   const store = new InMemorySaveStore();
@@ -60,6 +63,7 @@ export function createPreviewServices(o: {
     save.value = fn(save.value);
   };
   return {
+    ...(o.board ? { board: o.board } : {}),
     previewOpponent(format) {
       log('previewOpponent', format);
       if (save.value.matchesPlayed < 2) return null;

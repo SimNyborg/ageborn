@@ -157,6 +157,11 @@ export interface RouteParams {
    * `region` preselects a region chip.
    */
   flagAtlas: { flag?: string; region?: FlagRegion };
+  /**
+   * The Daily leaderboard (queue item 41): a sub-screen of the Progress tab, shown only while the leaderboard is
+   * switched on. `tab` and `difficulty` open it on a board (the Result's place, the Daily panel).
+   */
+  leaderboard: { tab?: 'today' | 'season'; difficulty?: DailyDifficulty };
 }
 
 export type ScreenId = keyof RouteParams;
@@ -201,6 +206,8 @@ export const SCREENS: Readonly<Record<ScreenId, ScreenInfo>> = {
   warPath: { a9: 22, owner: 'WP9', overlay: false },
   /** PLAN 2d (owner request 2026-10-08): the Flag Atlas, loaded lazily (`ScreenHost`). */
   flagAtlas: { a9: 23, owner: 'WP9', overlay: false },
+  /** Queue item 41: the Daily leaderboard, below Progress. */
+  leaderboard: { a9: 24, owner: 'WP9', overlay: false },
 };
 
 /** Screen ids rendered by this package (WP9). */

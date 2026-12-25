@@ -982,3 +982,40 @@
     animation: none;
   }
 }
+
+/* Queue item 41: a leaderboard run's verdict in the header line. */
+.result__board {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: var(--ui-s2);
+  padding: 2px 10px;
+  border: 1px solid var(--ui-edge);
+  border-radius: var(--ui-r-pill);
+  background: var(--ui-well);
+  color: var(--ui-text-2);
+  font: 800 var(--ui-fs-caption) / var(--ui-lh-caption) var(--ui-font-text);
+  vertical-align: middle;
+  animation: ui-fade var(--ui-dur-medium) var(--ui-ease-out) both;
+}
+.result__board.is-listed {
+  min-height: 32px;
+  border-color: var(--ui-gold);
+  color: var(--ui-gold-hi);
+  cursor: pointer;
+  animation: ui-pop var(--ui-dur-medium) var(--ui-ease-back) both;
+}
+.result__board.is-listed:active {
+  transform: scale(var(--ui-press-scale));
+}
+.result__boardSpin {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--ui-text-2);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: ui-spin 0.8s linear infinite;
+}
+.ui-root[data-reduce-motion='true'] .result__boardSpin {
+  animation-duration: 2.4s;
+}
