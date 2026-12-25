@@ -1,0 +1,22 @@
+exploits: 1/6800 (0%) 1 s, eta 7200 s   exploits: 340/6800 (5%) 15 s, eta 290 s   exploits: 680/6800 (10%) 23 s, eta 211 s   exploits: 1020/6800 (15%) 30 s, eta 167 s   exploits: 1360/6800 (20%) 35 s, eta 141 s   exploits: 1700/6800 (25%) 41 s, eta 124 s   exploits: 2040/6800 (30%) 46 s, eta 107 s   exploits: 2380/6800 (35%) 52 s, eta 97 s   exploits: 2720/6800 (40%) 56 s, eta 84 s   exploits: 3060/6800 (45%) 62 s, eta 76 s   exploits: 3400/6800 (50%) 68 s, eta 68 s   exploits: 3740/6800 (55%) 73 s, eta 60 s   exploits: 4080/6800 (60%) 79 s, eta 53 s   exploits: 4420/6800 (65%) 85 s, eta 46 s   exploits: 4760/6800 (70%) 93 s, eta 40 s   exploits: 5100/6800 (75%) 99 s, eta 33 s   exploits: 5440/6800 (80%) 106 s, eta 26 s   exploits: 5780/6800 (85%) 113 s, eta 20 s   exploits: 6120/6800 (90%) 119 s, eta 13 s   exploits: 6460/6800 (95%) 125 s, eta 7 s   exploits: 6800/6800 (100%) 129 s, eta 0 s   
+  PASS Matches that crashed: 0 of 6800 (target 0)
+  PASS Mono Heavy spam vs tier VII (short): 0.0% [0.0, 1.0] (target wins ≤ 35%)
+  info Mono Heavy spam: reaches the final age (median): 2:25 (100% of matches) (target reported, not gated)
+  PASS Mono Heavy vs tier 7 (w1.stone): 1.0% [0.4, 2.5] (target wins ≤ 35%)
+  PASS Mono Anti-heavy vs mono Heavy (w1.stone): 92.5% [89.5, 94.7] (target wins ≥ 70%)
+  PASS Mono Heavy vs tier 7 (w1.bronze): 0.0% [0.0, 1.0] (target wins ≤ 35%)
+  PASS Mono Anti-heavy vs mono Heavy (w1.bronze): 98.0% [96.1, 99.0] (target wins ≥ 70%)
+  PASS Mono Heavy vs tier 7 (w1.medieval): 0.0% [0.0, 1.0] (target wins ≤ 35%)
+  PASS Mono Anti-heavy vs mono Heavy (w1.medieval): 100.0% [99.0, 100.0] (target wins ≥ 70%)
+  PASS Mono Heavy vs tier 7 (w1.gunpowder): 25.5% [21.5, 30.0] (target wins ≤ 35%)
+  FAIL Mono Anti-heavy vs mono Heavy (w1.gunpowder): 22.1% [18.3, 26.4] (target wins ≥ 70%)
+  PASS Mono Heavy vs tier 7 (w1.industrial): 0.8% [0.3, 2.2] (target wins ≤ 35%)
+  PASS Mono Anti-heavy vs mono Heavy (w1.industrial): 100.0% [99.0, 100.0] (target wins ≥ 70%)
+  PASS Mono Heavy vs tier 7 (w1.modern): 2.8% [1.5, 4.9] (target wins ≤ 35%)
+  PASS Mono Anti-heavy vs mono Heavy (w1.modern): 88.8% [85.3, 91.5] (target wins ≥ 70%)
+  PASS Mono Heavy vs tier 7 (w1.future): 1.3% [0.5, 2.9] (target wins ≤ 35%)
+  PASS Mono Anti-heavy vs mono Heavy (w1.future): 100.0% [99.0, 100.0] (target wins ≥ 70%)
+  PASS Mono Heavy vs tier 7 (w1.cosmic): 0.3% [0.0, 1.4] (target wins ≤ 35%)
+  PASS Mono Anti-heavy vs mono Heavy (w1.cosmic): 100.0% [99.0, 100.0] (target wins ≥ 70%)
+exploits: 17 pass, 1 fail, 0 skipped, 1 info
+report: reports/sig2-release/g7.lane/exploits.md
