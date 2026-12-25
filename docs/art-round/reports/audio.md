@@ -502,3 +502,14 @@ voice B for the announcer, with "Defeat" re-rendered sad rather than seductive.
   `install.py` run away.
 - The announcer has no place in the game yet: no countdown, result or reveal code plays a voice. It comes as its own
   step with the re-rendered "Defeat" (below).
+
+### The menu revision (the owner's pick, 2026-12-25)
+
+- The owner asked for take 1 with a softer flute and a clearer, singable hook. One batch: four 80-s takes of Music
+  v2.5, two from the revised prompt alone and two with take 1 wired in as the audio reference (2,400 credits), plus
+  voice B's Defeat, Victory and Legendary, three takes each (162 credits). December: 10,125 of 60,000.
+- The reference worked. "Ny A" (`mYHxhYfst0KphvoPjB7H`) is in D major like take 1, with a 0.955 pitch-profile match to
+  it and softer attacks (attack measure 1.99 against take 1's 2.69). The owner picked it on the page
+  (https://claude.ai/artifact/BtR9iaK54g95Pu5usqpXif).
+- `music.menu` is now Ny A, looped on a 28-bar window (6.66 s + 67.12 s, -21 LUFS, true peak -9.1 dBTP, the seam at
+  -212 dB). The four paid takes stay in the repo whole (`ELEVEN_MENU_TAKES`).
