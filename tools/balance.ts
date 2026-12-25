@@ -529,6 +529,18 @@ export interface CardResult {
   verdict: Check['verdict'];
   /** G1's reading (`liveRows`): the card's row on the live content's rules, and the drop's row minus it per seed. */
   live?: { delta: Estimate; diff: Estimate };
+  /**
+   * Spotting shots a match by the side that plays the card's plan (`projectileFired.spotted`), on content with Spotting
+   * (drop 2's `economy.spotting`), and on its live row when it has one (PLAN-2 8.1 item 9: under one a match, the Flare
+   * Spotter's range changes).
+   */
+  spotted?: { drop: number; live?: number };
+}
+
+/** Spotting shots a match by the side that plays the subject plan (0 when no match). */
+export function spottedPerMatch(rs: readonly JobResult[]): number {
+  if (rs.length === 0) return 0;
+  return rs.reduce((a, r) => a + (r.subject === null ? 0 : (r.summary.sides[r.subject].spottedShots ?? 0)), 0) / rs.length;
 }
 
 /**
@@ -766,6 +778,7 @@ export async function runBalance(o: BalanceOptions, content: CompiledContent = g
       verdict = c.verdict;
     }
     const wins = rs.reduce((a, r) => a + (r.summary.winner === null ? 0.5 : r.summary.winner === r.subject ? 1 : 0), 0);
+    const spotted = content.economy.spotting ? { drop: spottedPerMatch(rs), ...(liveRs && liveRs.length > 0 ? { live: spottedPerMatch(liveRs) } : {}) } : null;
     cards.push({
       card: t.card,
       age: t.age,
@@ -778,6 +791,7 @@ export async function runBalance(o: BalanceOptions, content: CompiledContent = g
       delta,
       verdict,
       ...(live ? { live } : {}),
+      ...(spotted ? { spotted } : {}),
     });
   }
   const control = cards.filter((c) => c.inBaseline).map((c) => c.card);
@@ -866,11 +880,13 @@ export function balanceSections(r: Report<BalanceData>): string[] {
   if (d.cards.length > 0) {
     // G1's live rows (signature drop runs with `liveRows`) add two columns; other runs keep the table as it was
     const withLive = d.cards.some((c) => c.live !== undefined);
+    // content with Spotting (drop 2) adds the Spotting shots a match; other runs keep the table as it was
+    const withSpotted = d.cards.some((c) => c.spotted !== undefined);
     out.push(
       '## Cards',
       '',
       markdownTable(
-        ['Card', 'Age', 'Kind', 'Rarity', 'Replaces', 'Matches', 'Win rate', 'Delta [95% CI]', ...(withLive ? ['Live row [95% CI]', 'Drop − live [95% CI]'] : []), 'Verdict'],
+        ['Card', 'Age', 'Kind', 'Rarity', 'Replaces', 'Matches', 'Win rate', 'Delta [95% CI]', ...(withLive ? ['Live row [95% CI]', 'Drop − live [95% CI]'] : []), ...(withSpotted ? ['Spotting shots a match'] : []), 'Verdict'],
         d.cards.map((c) => [
           c.card,
           c.age,
@@ -881,6 +897,7 @@ export function balanceSections(r: Report<BalanceData>): string[] {
           fmtPct(c.winRatePct),
           c.inBaseline ? '-' : fmtEstimate(c.delta, 1),
           ...(withLive ? [c.live ? fmtEstimate(c.live.delta, 1) : '-', c.live ? fmtEstimate(c.live.diff, 1) : c.inBaseline ? '-' : 'held to 0'] : []),
+          ...(withSpotted ? [c.spotted ? `${fmtNum(c.spotted.drop, 2)}${c.spotted.live !== undefined ? ` (live row ${fmtNum(c.spotted.live, 2)})` : ''}` : '-'] : []),
           c.inBaseline ? 'control' : c.verdict,
         ]),
       ),

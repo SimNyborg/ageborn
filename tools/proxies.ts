@@ -968,6 +968,11 @@ export function isProxyId(s: string): s is ProxyId {
 export interface TrainGroup {
   card: CardId;
   n: number;
+  /**
+   * A front trained before each group (PLAN-2 8.1 item 10): the Phalanx's Steam Drillers link behind Iron Mantlets, so
+   * its forced row trains `lead.n` of `lead.card` first, then the group. Absent: the group alone, as before.
+   */
+  lead?: { card: CardId; n: number };
 }
 
 /** Other trains between two groups of a forced row's card. */
@@ -1018,6 +1023,9 @@ export class ScriptedPlayer implements BotController {
   private groupSlot: number | null = null;
   private groupLeft = 0;
   private sinceGroup = 0;
+  /** The forced row's front (`TrainGroup.lead`): members still to train before the due group, and whether it stands. */
+  private leadLeft = 0;
+  private leadDone = false;
 
   constructor(
     readonly strategy: Strategy,
@@ -1119,6 +1127,8 @@ export class ScriptedPlayer implements BotController {
       this.savedSlot = null;
       this.groupSlot = null;
       this.groupLeft = 0;
+      this.leadLeft = 0;
+      this.leadDone = false;
       this.trayAge = me.ageIndex;
     }
     if (threat) this.savedSlot = null;
@@ -1225,9 +1235,13 @@ export class ScriptedPlayer implements BotController {
       const saved = this.savedSlot !== null && me.tray[this.savedSlot] ? this.savedSlot : null;
       // `group` (G6's forced rows): the rest of a group first, then a due group, each waiting for its gold.
       const grouped = this.groupLeft > 0 && this.groupSlot !== null && me.tray[this.groupSlot] === this.group?.card ? this.groupSlot : null;
-      const dueAt = this.group !== null && grouped === null && this.sinceGroup >= GROUP_EVERY ? me.tray.indexOf(this.group.card) : -1;
+      // a due group's front first (`TrainGroup.lead`), when the tray holds it
+      const lead = this.group?.lead;
+      const leadAt = lead !== undefined && grouped === null && this.sinceGroup >= GROUP_EVERY && !this.leadDone ? me.tray.indexOf(lead.card) : -1;
+      const leading = leadAt >= 0 ? leadAt : null;
+      const dueAt = this.group !== null && grouped === null && leading === null && this.sinceGroup >= GROUP_EVERY ? me.tray.indexOf(this.group.card) : -1;
       const due = dueAt >= 0 ? dueAt : null;
-      const slot = grouped ?? due ?? pair ?? saved ?? this.pickTrain(me.tray, gold, foes, threat);
+      const slot = grouped ?? leading ?? due ?? pair ?? saved ?? this.pickTrain(me.tray, gold, foes, threat);
       if (slot === null) break;
       const card = me.tray[slot] as CardId;
       const cost = this.content.units[card]?.cost ?? Number.POSITIVE_INFINITY;
@@ -1239,10 +1253,15 @@ export class ScriptedPlayer implements BotController {
       gold -= cost;
       queued += 1;
       if (slot === this.savedSlot) this.savedSlot = null;
-      if (this.group !== null && card === this.group.card) {
+      if (lead !== undefined && leading !== null && slot === leading) {
+        // the front of a due group: the group waits until it stands (the due count is left as it is)
+        this.leadLeft = this.leadLeft > 0 ? this.leadLeft - 1 : lead.n - 1;
+        if (this.leadLeft === 0) this.leadDone = true;
+      } else if (this.group !== null && card === this.group.card) {
         if (grouped === null) {
           this.groupSlot = slot;
           this.groupLeft = this.group.n - 1;
+          this.leadDone = false;
         } else this.groupLeft -= 1;
         this.sinceGroup = 0;
       } else this.sinceGroup += 1;

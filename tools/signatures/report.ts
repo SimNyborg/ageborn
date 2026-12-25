@@ -123,6 +123,15 @@ export const G1_PROBES: Readonly<Record<number, readonly { baseline: string; pro
     { baseline: 'longbowman', probe: 'yeoman_archer' },
     { baseline: 'destrier_knight', probe: 'greatsword_knight' },
   ],
+  // PLAN-2 8.1 item 3 (F2): the tool's three picks, and today's card of the same group where the group has no
+  // unchanged card. The Corsair keeps today's rules (its pull back to 20 lu), so it has no probe.
+  2: [
+    { baseline: 'fusilier', probe: 'blunderbuss' },
+    { baseline: 'riveter', probe: 'coal_miners' },
+    { baseline: 'carbineer', probe: 'bomb_bowler' },
+    { baseline: 'cuirassier', probe: 'dragoon', today: true },
+    { baseline: 'steam_golem', probe: 'steam_tractor', today: true },
+  ],
 };
 
 /**

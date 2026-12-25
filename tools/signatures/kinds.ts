@@ -29,7 +29,7 @@ import type { AgeId, CardId, CompiledContent, UnitDef } from '../../src/contract
 import { unitsOfAge } from '../lib/plans';
 import { fmtNum, infoCheck, markdownTable, startReport, type Check, type Report } from '../report';
 import { canSpot, isBackstep, isBraced, isBurn, isChaff, isFocus, isHealer, isLarge, isLeaper, isLine, isMarker, isMelee, isMomentum, isOverrun, isRaider, isSupport, isTunneler, signatureAges, summonOf } from './roles';
-import { FAST_SPEED, isLobOrArtillery, runLane, runScenario, SCENARIO_SEEDS, type LaneRun, type LaneSetup, type ScenarioKind, type ScenarioResult } from './scenarios';
+import { FAST_SPEED, isLobOrArtillery, KIND_TAKE_MAX_BP, kindTake, runLane, runScenario, SCENARIO_SEEDS, type LaneRun, type LaneSetup, type ScenarioKind, type ScenarioResult } from './scenarios';
 import { contentVariant } from './variants';
 
 /** A family row: one drop-2 card (the threat) against one answer, or a kind check. */
@@ -94,8 +94,26 @@ export function answersFor(content: CompiledContent, u: UnitDef): { kind: Scenar
 function counterRow(content: CompiledContent, u: UnitDef, a: { kind: ScenarioKind; family: string; what: string; answer: UnitDef }, seeds: number): KindRow {
   // the Square's scenario reads the other way round: the charger is the threat and the line its counter
   const sc = a.kind === 'square' ? runScenario(content, 'square', a.answer.id, u.id, seeds) : runScenario(content, a.kind, u.id, a.answer.id, seeds);
-  // a drop-2 scenario whose kind never fired judges nothing yet (the square scenario says so itself: pass null)
-  const on = sc.fired !== false;
+  // Focus against a summoner (PLAN-2 8.1 item 11): a summon that dies to one hit resets Focus, which is the counter
+  // working, so the row passes when Focus adds at most 2 points against the summons (the counter's score off minus on)
+  if (a.kind === 'focus' && a.what === 'a summoner') {
+    const take = kindTake(sc);
+    return {
+      family: a.family,
+      age: u.age,
+      threat: u.id,
+      answer: a.answer.id,
+      what: a.what,
+      scenario: sc,
+      pass: take === null ? null : take <= KIND_TAKE_MAX_BP,
+      shown: take === null ? sc.shown : `${sc.shown} with Focus, ${((sc.offValue ?? 0) / 100).toFixed(1)}% without (Focus adds ${(take / 100).toFixed(1)} points)`,
+      target: `Focus adds ≤ ${KIND_TAKE_MAX_BP / 100} points against the summons (on against off)`,
+      note: sc.note,
+    };
+  }
+  // a drop-2 scenario whose kind never fired judges nothing yet (the square scenario says so itself: pass null);
+  // Overrun's answers judge what Overrun takes from them, and no trample is their right outcome
+  const on = sc.fired !== false || a.kind === 'overrun';
   return {
     family: a.family,
     age: u.age,
@@ -115,15 +133,23 @@ const pctOf = (bp: number): string => `${(bp / 100).toFixed(1)}%`;
 const playAll = (content: CompiledContent, seeds: number, setup: (seed: number) => LaneSetup): LaneRun[] => Array.from({ length: seeds }, (_, k) => runLane(content, setup(1 + k)));
 
 /** Spotting with and without its marker (see the module doc). Null when the age lacks a marker, a shooter or a front. */
-export function spottingRow(content: CompiledContent, age: AgeId, seeds: number = SCENARIO_SEEDS): KindRow | null {
+/**
+ * How far behind the marker the Spotting row's guns stand (PLAN-2 8.1 item 9). A mark lands within the marker's
+ * reach (200 lu for the Flare Spotter) of it, so guns beside the marker always have the marked enemy in range and
+ * the extra reach never fires: the guns stand this far back (until 2026-12-25: 70 lu, 0 Spotting shots).
+ */
+export const SPOT_GUNS_BEHIND_LU = 150;
+
+export function spottingRow(content: CompiledContent, age: AgeId, seeds: number = SCENARIO_SEEDS, gunsBehind: number = SPOT_GUNS_BEHIND_LU): KindRow | null {
   const us = unitsOfAge(content, age);
   const marker = firstOf(us, (u) => isMarker(u) && isSupport(u)) ?? firstOf(us, isMarker);
   const shooter = firstOf(us, canSpot);
   const front = us.find((u) => u.group === 'infantry' && u.rarity === 'common' && isMelee(u));
   if (!marker || !shooter || !front || !content.economy.spotting) return null;
+  const markerP = 450;
   const setup = (seed: number): LaneSetup => ({
     groups: [
-      [{ card: shooter.id, count: 2, p: 350 }, { card: marker.id, count: 1, p: 420 }, { card: front.id, count: 2, p: 480 }],
+      [{ card: shooter.id, count: 2, p: markerP - gunsBehind }, { card: marker.id, count: 1, p: markerP }, { card: front.id, count: 2, p: 480 }],
       [{ card: shooter.id, count: 2, p: 350 }, { card: front.id, count: 2, p: 480 }],
     ],
     hold: [450, null],
@@ -147,7 +173,7 @@ export function spottingRow(content: CompiledContent, age: AgeId, seeds: number 
     pass,
     shown: `${shots(on)} Spotting shots; gain ${gain >= 0 ? '+' : ''}${fmtNum(gain, 1)} points`,
     target: 'Spotting shots with the marker, none without it',
-    note: `2 × ${shooter.id} and 1 × ${marker.id} holding at 450 behind 2 × ${front.id}, against the same shooters and front on Charge; scores ${pctOf(score(on))} with Spotting, ${pctOf(score(noReach))} without the extra reach (${shots(noReach)} shots), ${pctOf(score(noMarker))} without the marker (${shots(noMarker)} shots)${pass === null ? '; not judged: no Spotting shot fired (the sim rule is not merged yet, or the set-up never triggers it)' : ''}`,
+    note: `2 × ${shooter.id} ${gunsBehind} lu behind 1 × ${marker.id}, holding at 450 behind 2 × ${front.id}, against the same shooters and front on Charge; scores ${pctOf(score(on))} with Spotting, ${pctOf(score(noReach))} without the extra reach (${shots(noReach)} shots), ${pctOf(score(noMarker))} without the marker (${shots(noMarker)} shots)${pass === null ? '; not judged: no Spotting shot fired (the sim rule is not merged yet, or the set-up never triggers it)' : ''}`,
   };
 }
 

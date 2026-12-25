@@ -34,6 +34,7 @@ import { isLongRange } from '../proxies';
 import { crashCheck, fmtEstimate, fmtNum, infoCheck, markdownTable, rangeCheck, requireSamples, startReport, type Check, type Report } from '../report';
 import { hasCover, isArc, isCallIn, isLeaper, isLine, isMomentum, isShatter, isShooter, isShover, isSiegeRange, isSlow, isTestudo, signatureAges, summonOf } from './roles';
 import { isLobOrArtillery, runLane, SCENARIO_SEEDS, type LaneGroup, type LaneSetup } from './scenarios';
+import { signatureDrop } from '../lib/signatures';
 import { contentVariant } from './variants';
 
 export type FormationsMode = 'smoke' | 'full';
@@ -62,11 +63,21 @@ export interface FormationsOptions {
   breakerSeeds: number;
   /** Play a forced row (the card trained in threes) for every row the bots never exercise (A18.17.14, 2026-12-21). */
   forced: boolean;
+  /**
+   * Formations whose rows always get a forced row, which judges them (PLAN-2 8.1 item 10: the bots field one charger
+   * card per age, so a swap-out row cannot show a Wedge). Drop 2 on: the Wedge; drop 1 keeps its rows as they were.
+   */
+  forceKinds?: FormationKind[];
   onProgress?: (done: number, total: number) => void;
 }
 
 export function formationsDefaults(mode: FormationsMode): Omit<FormationsOptions, 'workers' | 'onProgress'> {
-  return { mode, pairsPerCard: mode === 'full' ? 1000 : 100, kinds: null, ages: null, tier: 5, level: 7, seed: 1, breakers: true, breakerSeeds: SCENARIO_SEEDS, forced: true };
+  return { mode, pairsPerCard: mode === 'full' ? 1000 : 100, kinds: null, ages: null, tier: 5, level: 7, seed: 1, breakers: true, breakerSeeds: SCENARIO_SEEDS, forced: true, forceKinds: forceKindsFor(signatureDrop()) };
+}
+
+/** The formations a drop's G6 always plays forced rows for (see `FormationsOptions.forceKinds`). */
+export function forceKindsFor(drop: number): FormationKind[] {
+  return drop >= 2 ? ['wedge'] : [];
 }
 
 /** A forced row's group: the card trained this many at a time. */
@@ -101,6 +112,30 @@ export interface MemberTest {
   /** The swap-out row's stand-in (null for card rows). */
   standIn: CardId | null;
   plans: [Plan, Plan];
+  /**
+   * The forced row's front and plans when they differ (PLAN-2 8.1 item 10): the Phalanx's members link behind the age's
+   * Cover troop, so its forced row trains {@link FORCED_FRONT} of it before each group, the subject's plan fielding it.
+   */
+  lead?: { card: CardId; n: number };
+  forcedPlans?: [Plan, Plan];
+}
+
+/** The front a Phalanx forced row trains before each group of its member (two Cover troops). */
+export const FORCED_FRONT = 2;
+
+/** The age's Cover troop (the Shield Wall's member) a Phalanx forms behind, or undefined. */
+function phalanxFront(content: CompiledContent, age: AgeId): UnitDef | undefined {
+  return unitsOfAge(content, age).find((x) => x.formation === 'cover' && x.rarity !== 'legendary' && x.released !== false);
+}
+
+/** `plan` with `front` in its age's loadout: in place of the first unit of the front's group (not `keep`). */
+function withFront(plan: Plan, age: AgeId, front: UnitDef, keep: CardId, content: CompiledContent): Plan {
+  const out = clonePlan(plan);
+  const l = out[age] as Loadout;
+  if (l.units.includes(front.id)) return out;
+  const i = l.units.findIndex((c) => c !== null && c !== keep && content.units[c]?.group === front.group);
+  if (i >= 0) l.units[i] = front.id;
+  return out;
 }
 
 /** The per-card rows of a formation's members in the given ages (members without a stand-in are left out). */
@@ -110,8 +145,12 @@ export function memberTests(content: CompiledContent, kind: FormationKind, ages:
   for (const age of ages) {
     const loadout = base[age] as Loadout;
     for (const u of unitsOfAge(content, age).filter((x) => x.rarity !== 'legendary' && memberOf(content, x, kind))) {
+      const front = kind === 'phalanx' ? phalanxFront(content, age) : undefined;
+      const lead = front ? { lead: { card: front.id, n: FORCED_FRONT } } : {};
       if (!loadout.units.includes(u.id)) {
-        out.push({ kind, card: u.id, age, row: 'card', standIn: null, plans: [cardTest(content, u.id).plan, base] });
+        const plans: [Plan, Plan] = [cardTest(content, u.id).plan, base];
+        const forcedPlans: [Plan, Plan] | null = front ? [withFront(plans[0], age, front, u.id, content), base] : null;
+        out.push({ kind, card: u.id, age, row: 'card', standIn: null, plans, ...lead, ...(forcedPlans ? { forcedPlans } : {}) });
         continue;
       }
       const standIn = unitsOfAge(content, age).find((x) => x.group === u.group && x.rarity !== 'legendary' && x.released !== false && !memberOf(content, x, kind) && !loadout.units.includes(x.id));
@@ -119,7 +158,7 @@ export function memberTests(content: CompiledContent, kind: FormationKind, ages:
       const swapped = clonePlan(base);
       const l = swapped[age] as Loadout;
       l.units = l.units.map((c) => (c === u.id ? standIn.id : c));
-      out.push({ kind, card: u.id, age, row: 'swap', standIn: standIn.id, plans: [base, swapped] });
+      out.push({ kind, card: u.id, age, row: 'swap', standIn: standIn.id, plans: [base, swapped], ...lead, ...(front ? { forcedPlans: [withFront(base, age, front, u.id, content), swapped] as [Plan, Plan] } : {}) });
     }
   }
   return out;
@@ -155,14 +194,15 @@ export function forcedJobs(o: FormationsOptions, tests: readonly MemberTest[]): 
   const jobs: MatchJob[] = [];
   const bot: MatchJob['seats'][number] = { kind: 'bot', generalId: BALANCED_GENERAL, tier: o.tier };
   for (const t of tests) {
-    const forced: MatchJob['seats'][number] = { kind: 'proxy', proxy: 'balanced', group: { card: t.card, n: FORCED_GROUP } };
+    const forced: MatchJob['seats'][number] = { kind: 'proxy', proxy: 'balanced', group: { card: t.card, n: FORCED_GROUP, ...(t.lead ? { lead: t.lead } : {}) } };
     const format = `w1.${t.age}`;
+    const plans = t.forcedPlans ?? t.plans;
     for (let k = 0; k < o.pairsPerCard; k += 1) {
       const seed = o.seed + k;
       for (const on of [true, false]) {
         const variant = on ? {} : { variant: offVariant(t.kind) };
-        jobs.push({ id: jobs.length, tag: forcedTagOf(t, on), seed, format, level: o.level, plans: [t.plans[0], t.plans[1]], seats: [forced, bot], subject: 0, ...variant });
-        jobs.push({ id: jobs.length, tag: forcedTagOf(t, on), seed, format, level: o.level, plans: [t.plans[1], t.plans[0]], seats: [bot, forced], subject: 1, ...variant });
+        jobs.push({ id: jobs.length, tag: forcedTagOf(t, on), seed, format, level: o.level, plans: [plans[0], plans[1]], seats: [forced, bot], subject: 0, ...variant });
+        jobs.push({ id: jobs.length, tag: forcedTagOf(t, on), seed, format, level: o.level, plans: [plans[1], plans[0]], seats: [bot, forced], subject: 1, ...variant });
       }
     }
   }
@@ -181,6 +221,13 @@ export function exercised(on: readonly JobResult[], off: readonly JobResult[]): 
     if (w !== undefined && w !== v) return true;
   }
   return false;
+}
+
+/** Formations of `kind` the row's subject formed, a match (0 without matches). */
+export function formedPer(rs: readonly JobResult[], kind: FormationKind): number {
+  const xs = rs.filter((r) => r.subject !== null);
+  if (xs.length === 0) return 0;
+  return xs.reduce((a, r) => a + (r.summary.sides[r.subject as 0 | 1].formed?.[kind] ?? 0), 0) / xs.length;
 }
 
 /** Per seed, the mean score of the row's subject over its matches of that seed. */
@@ -439,6 +486,8 @@ export interface MemberResult {
   exercised: boolean;
   /** The forced row (the card in threes), played when the bots' row was not exercised; it judges then. */
   forced: { matches: number; value: Estimate; exercised: boolean } | null;
+  /** Formations of its kind the row's subject formed a match, formation on (bots' row; forced row when played). */
+  formedPerMatch?: { bots: number; forced?: number };
 }
 
 export interface FormationsData {
@@ -476,7 +525,8 @@ export async function runFormations(o: FormationsOptions, content: CompiledConte
   file(run.results);
   const checks: Check[] = jobs.length > 0 ? [crashCheck('run.crashes', run.results)] : [];
   // Rows the bots never exercise get a forced row (the card in threes), which judges them.
-  const idle = tests.filter((t) => !exercised(byTag.get(tagOf(t, true)) ?? [], byTag.get(tagOf(t, false)) ?? []));
+  const force = new Set(o.forceKinds ?? []);
+  const idle = tests.filter((t) => force.has(t.kind) || !exercised(byTag.get(tagOf(t, true)) ?? [], byTag.get(tagOf(t, false)) ?? []));
   const fjobs = o.forced ? forcedJobs(o, idle) : [];
   if (fjobs.length > 0) {
     const frun = await runJobs(fjobs, { workers: o.workers, ...progress });
@@ -491,29 +541,44 @@ export async function runFormations(o: FormationsOptions, content: CompiledConte
     const used = exercised(on, off);
     const fon = byTag.get(forcedTagOf(t, true)) ?? [];
     const foff = byTag.get(forcedTagOf(t, false)) ?? [];
-    const forced = !used && fon.length + foff.length > 0 ? { matches: fon.length + foff.length, value: formationValue(fon, foff), exercised: exercised(fon, foff) } : null;
-    members.push({ kind: t.kind, card: t.card, age: t.age, row: t.row, standIn: t.standIn, matches: on.length + off.length, value, exercised: used, forced });
+    const forced = (force.has(t.kind) || !used) && fon.length + foff.length > 0 ? { matches: fon.length + foff.length, value: formationValue(fon, foff), exercised: exercised(fon, foff) } : null;
+    const formedPerMatch = { bots: formedPer(on, t.kind), ...(forced ? { forced: formedPer(fon, t.kind) } : {}) };
+    members.push({ kind: t.kind, card: t.card, age: t.age, row: t.row, standIn: t.standIn, matches: on.length + off.length, value, exercised: used, forced, formedPerMatch });
     const label = `${t.kind}: its value to ${t.card} (${t.age}, ${t.row === 'card' ? 'card row' : `swap-out row vs ${t.standIn}`})`;
+    // PLAN-2 8.1 item 10: a row whose subject never formed its formation reads nothing of it
+    const neverFormed = (n: number): string | undefined => (n === 0 ? `the ${t.kind} never formed in this row (formation on)` : undefined);
+    const notes = (...xs: (string | undefined)[]): { note: string } | Record<string, never> => {
+      const n = xs.filter((x): x is string => x !== undefined).join('; ');
+      return n ? { note: n } : {};
+    };
+    const front = t.lead ? ` behind ${t.lead.n} × ${t.lead.card}` : '';
     const band = { target: `+${G6_BAND.lo} to +${G6_BAND.hi} points` };
     if (forced) {
       checks.push(
         requireSamples(
-          rangeCheck(`formation.${t.kind}.${t.card}`, `${label}, forced row (the card in threes)`, forced.value.value, G6_BAND.lo, G6_BAND.hi, {
+          rangeCheck(`formation.${t.kind}.${t.card}`, `${label}, forced row (the card in threes${front})`, forced.value.value, G6_BAND.lo, G6_BAND.hi, {
             ...band,
             show: () => fmtEstimate(forced.value, 1, ' pts'),
-            ...(forced.exercised ? {} : { note: 'not exercised in threes either: on and off identical in every seed' }),
+            ...notes(forced.exercised ? undefined : 'not exercised in threes either: on and off identical in every seed', neverFormed(formedPerMatch.forced ?? 0)),
           }),
           forced.value.n,
         ),
       );
-      checks.push(infoCheck(`info.formation.${t.kind}.${t.card}.bots`, `${label}, the bots' row`, fmtEstimate(value, 1, ' pts'), 'not exercised: on and off identical in every seed'));
+      checks.push(
+        infoCheck(
+          `info.formation.${t.kind}.${t.card}.bots`,
+          `${label}, the bots' row`,
+          fmtEstimate(value, 1, ' pts'),
+          [used ? 'reported: this formation is judged by its forced row (PLAN-2 8.1 item 10)' : 'not exercised: on and off identical in every seed', neverFormed(formedPerMatch.bots)].filter((x) => x).join('; '),
+        ),
+      );
     } else {
       checks.push(
         requireSamples(
           rangeCheck(`formation.${t.kind}.${t.card}`, label, value.value, G6_BAND.lo, G6_BAND.hi, {
             ...band,
             show: () => fmtEstimate(value, 1, ' pts'),
-            ...(used ? {} : { note: 'not exercised: on and off identical in every seed' }),
+            ...notes(used ? undefined : 'not exercised: on and off identical in every seed', neverFormed(formedPerMatch.bots)),
           }),
           value.n,
         ),
