@@ -4792,6 +4792,35 @@ PLAN-3 section 6.1 items 1-3; DESIGN B15.5 lists the contracts. Choices where th
 - **G3a, the vanguard test reads the vanguard the sim sends** (`rulesFor(content).vanguard`) and refuses a raider or an
   overrunner. The sim skips only raiders, so an overrunner at the head of an age's Common Infantry is caught as a
   content error; widening the sim's skip is the lead's call if a roster ever needs it.
+- **The variant chip string is checked in the integrity test** (REVIEW-3's G3a nit): every card with a `variant`
+  needs `kw.<family>.<variant>.name`, except Flying's variants (the Sky Fortress's `carpet` keeps the Flying chip).
+- **Drop 3's tools live beside F2's, not in them:** `tools/signatures/drop3*.ts` while F2-GATES owns the shared tools;
+  `docs/requests/sig3-gates-hooks.md` lists the five places that should call them after F2. Every hook is a no-op on
+  content without drop 3's fields.
+- **Lesson 19 is strict in every drop-3 row:** a scenario, breaker or SK lever row whose kind fired 0 times fails,
+  report-only rows included. A charge row counts its charge swings (a prefilled run-up emits no `charged` event).
+- **Scenario set-ups found by the dry run:** threats come only from drop 3's ages; `heal_tags` plays the healer
+  beside one troop kind at a time (with both, the Hold line bunches them and the foe hits only the nearest);
+  `overrun` plays both sides on Charge with the overrunners meeting the screen first; `volley_row` holds the target
+  350 lu from the mortars, inside their range and outside their minimum.
+- **Mono proxies through a driver:** `MonoDriver` rewrites a train outside the group to the cheapest affordable group
+  card, waits while saving for one, and lets the train through when the tray has none (A16.5). The shared
+  `inMonoGroup` gets the groups after F2 (the request).
+- **The SK3 levers are drivers over the reference script** (`steady_ctrbank`), each one habit; `dive_hold` compares a
+  ball held at 800 that breaks its hold under a shadow with one that stays. The human pace decides every 24-50 ticks
+  (1.2-2.5 s) and drags a cast 10-20 ticks (0.5-1.0 s), on its own seed stream.
+- **G4 over the merged Future:** until item 15's overlay exists the merged age is the Future and Cosmic together; a
+  pair across them is a same-age pair. A Modern pair of two cards drop 3 leaves unchanged is reported, not failed.
+- **G6's breaker rows** play a held Cover wall (three walls, three straight shooters, side 1 at the flag) against
+  equal gold of straight shooters, value = links on minus `links.off.shieldWall` on the same seeds, then again with
+  one breaker added to the attackers. Pass: the value with the breaker is ≤ 0, or ≥ 5 points below.
+- **The shard table** puts the fixed families first (G7's drop rows, the duels and `sigrows` on 1; Modern's G1 on 2;
+  the Future's G1 split by load on 3 and 4; G5's drop rows, G6, G2 and the kinds on 5) and then the movable batches
+  (live rows, G5's live rules, SK rows), heaviest first, on the lightest of shards 2-5; the bench last on 5. The
+  per-format costs are rough and get tuned on the first cloud round.
+- **"The `primed` event from AI stats":** the bots read only the observation, never the event stream, and no AI stat
+  counts `primed` today, so stripping `units[].primed` is the whole switch; the test plays a bot on dressed and plain
+  observations and compares its commands.
 
 ## MEM follow-up: what CI's WebKit number is made of, and three screens the game kept alive (WP5 render, WP7 UI, WP6 audio, WP12 tests; 2026-12-25)
 

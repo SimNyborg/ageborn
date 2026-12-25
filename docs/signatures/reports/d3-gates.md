@@ -1,51 +1,151 @@
 # Signatures drop 3: GATES-3's report
 
-**Status:** G3a (the variant-aware integrity test and the vanguard test) pushed; the rest of the "now" work in progress.
-Branch `d3-gates` from `main-ipy06f` at 6159b8b (M0 merged: `AttackDef.fuse` is in `src/contracts/content.ts`).
+**Status:** the "now" half of PLAN-3 6.10 is built and pushed on `d3-gates`: G3a (merged), the drop-3 fixture, the
+kinds and their off variants, the event counts, "AI off", G2's scenarios, G5's proxies, the SK rows with the SK3
+lever drivers, G4, G1's reported rows, G6's breakers, WP, the smoke event table, the shard table and a CLI. What waits
+is listed below with what it waits for. Branch `d3-gates`, merged up to `main-ipy06f` 9c12174.
 
-Brief: PLAN-3 section 6.10, only the parts that run now behind the switch (PLAN-3 section 4).
+Brief: PLAN-3 section 6.10, only the parts that run now behind the switch (PLAN-3 section 4). Everything plays a
+drop-3-shaped fixture (`tools/test/drop3Fixture.ts`); none of it changes `src/`.
 
-## G3a: the integrity test counts a family plus its variant, and the vanguard test
+## What was built
 
-Files: `tests/integrity/signatures.test.ts` (rewritten), `tests/integrity/helpers/signatureRules.ts` (new).
+### G3a (merged as 27af94a, REVIEW-3 PASS)
 
-- **The family rule** (A18.17.1 as amended, A18.17.18 "Signature variants"): in one age a family outside Flying may
-  repeat only when **each** of its cards carries a `variant` and the variants differ. A plain card beside a variant
-  card fails ("plain repeat"), as do two cards with the same variant ("same variant"). Flying keeps its exception with
-  or without the field.
-- **The count:** an age needs at least 20 **signatures**, a signature being a family plus its variant (`heal:mend`), so
-  Modern's 20 cards over 19 families pass with the Sky Fortress's `carpet` and would fail without it.
-- **The vanguard test:** for every drop (0, 1, 2 and drop 3 as soon as CONTENT-3 adds it to `SIGNATURE_DROPS`), the
-  vanguard the sim really sends (`rulesFor(content).vanguard`) is neither a raider (`raider` ability) nor an overrunner
-  (`overrun` ability).
-- **Proved on hand-made rows first** (a rule that cannot fail proves nothing): the plain repeat, the half-variant
-  repeat, the equal variants, three cards with two variants, Flying's three cases, Modern's shape (20 over 19, and 19
-  without the variant) and the merged Future's shape (40 over 38). The vanguard rule on a drop-2 copy with the
-  Commando made a raider: the sim sends the Trench Raider (as A18.17.18 says); with an overrunner next in line the sim
-  does not skip it and the rule catches it.
-- The real drops run through the same functions, so drop 3's content is checked by the same code once it lands; the
-  test needs no edit for it.
+The integrity test counts a family plus its `variant`; a family repeats in an age only with distinct variants on all
+its cards (Flying keeps its exception); at least 20 signatures per age; the vanguard the sim sends is never a raider
+or an overrunner. Proved on hand-made rows first. Files: `tests/integrity/signatures.test.ts`,
+`tests/integrity/helpers/signatureRules.ts`.
+
+**Added after the review (the nit):** every card with a `variant` needs its chip string `kw.<family>.<variant>.name`;
+Flying's variants keep the Flying chip, so the Sky Fortress's `carpet` needs none. The check runs on every drop in
+`SIGNATURE_DROP_IDS`, so it reads drop 3's keys as soon as CONTENT-3 and UI-3 land them (coordination: CONTENT-3
+names the variants, UI-3 or CONTENT-3 adds the strings; the test says which key is missing).
+
+### The fixture, kinds, variants, events, "AI off" (`tools/test/drop3Fixture.ts`, `tools/signatures/drop3Kinds.ts`, `drop3Events.ts`, `drop3AiOff.ts`)
+
+- **The fixture** is drop 2 plus every drop-3 field M0 added (Fuse, both Dive shapes with the escort, hardlight Cover
+  and the EMP switch, heal tags, the pulse status, the volley row, the splash stagger, `primed`), with drop-3 families
+  and variants on every Modern, Future and Cosmic card (20 signatures per age; the Long Shot gets its Snag slow). Its
+  hash is drop 2's plus `~drop3fixture`.
+- **Kinds** are read from the data; `<kind>.off.<card>` and `<kind>.off` variants switch one kind off on one card or
+  all (cached; null for any id they do not own, so they can sit in front of F2's `contentVariant`).
+- **Event counts:** charges stuck, blasts and duds; dive locks, strikes and spoils per shape; EMP pulses and the walls
+  switched off and on; pulses and marks; splash staggers (a knockback on a unit hit that tick by a splash-stagger
+  card); charges per card; primed flips; cycles and cycles spent on decoys.
+- **"AI off":** `stripDrop3` drops `units[].fuse`, `diving`, `coverOff` and `primed`; `drop3OffBook` clears the `sig3*`
+  book facts AI-3 will add (none today). Tested: a bot fed dressed and plain observations gives the same commands over
+  1,500 ticks.
+- **Proof that nothing moved:** a live match and a drop-2 match (seed 3, Echo VII, baseline plans, 3,000 ticks) hash
+  identical to `main-ipy06f` (`LIVE_HASH` 3785497632, `DROP2_HASH` 3770537752), still identical after merging 9c12174.
+
+### G2's scenarios (`tools/signatures/drop3Lane.ts`, `drop3Scenarios.ts`)
+
+All fifteen: `fuse_window`, `fuse_dud`, `dive_ball`, `dive_spread`, `dive_aa`, `dive_bait`, `decoy_bait`,
+`hardlight_wall`, `heal_tags`, `death_blast` (melee squads, shooters, the Crystal Guard mirror and its chain),
+`overrun`, `volley_row`, `pulse_window`, `splash_stagger`, `charge` (both chargers: a slow, chaff, Brace). `runLane3`
+is a smaller copy of `runLane` with drop 3's tallies and a scripted stun on the planter. **A row whose kind fires 0
+times fails**, report-only rows included (lesson 19). 38 rows on the fixture in about 3 s.
+
+### G5's proxies (`tools/signatures/drop3Proxies.ts`)
+
+`overrun_rush`, `hardlight_ball`, `heal_ball`, `decoy_screen`, `mono_dive`, `mono_fuse`, `mono_air`, `mono_mech`,
+`air_base_share`, `form_then_charge`, each a copied strategy of `tools/proxies.ts` with drop 3's plan; the mono ones
+through a `MonoDriver` that keeps training to the group. Gates as DESIGN's G5 table: `overrun_rush` and
+`raider_rush` ≤ 25%; `hardlight_ball`, `decoy_screen` ≤ 45%; `heal_ball` in the turtle band (35-45%); the monos ≤ 35%;
+the air share within +5 points of live; `form_then_charge` reported; the earlier held balls within +5 of live and
+under 45%. Formats `short.industrial`, `full`, `w2.modern`. `playProxy3` plays a proxy against tier VII and returns
+the score, drop 3's counts and the air share of the base damage.
+
+### The SK rows (`tools/signatures/drop3Skill.ts`)
+
+SK1 (200) and the two-rule-script row (`steady_ctrbank` against `steady`, 800 paired) in `w2.modern` and `w1.future`,
+also on the reference; the five SK3 levers as drivers over the reference script (`dive_hold`: break the hold under the
+shadow; `emp_window`: charge while a foe wall is off; `fuse_snipe`: the Field power on the planter; `bait_cycle`: hold
+the wave and send one cheap troop per glint; `split_wave`: the banked wave in two halves 3 s apart), each with its SK13
+row (3 s decisions) and a human-latency row (1.2-2.5 s decisions, 0.5-1.0 s drag on a cast). Targets: a lever +3 to
++12; the pace rows within 10 points of the fast one. SK2 stays the board's round robin on `--signatures 3`.
+
+### G4, G1 reported, G6 breakers, WP, smoke events (`drop3Rows.ts`, `drop3Breakers.ts`)
+
+- **G4** as a hard gate (0.92) over Modern and the merged Future (the Future and Cosmic as one group until the merge),
+  fighters only, with item 51's watch list by card id; a Modern pair of two unchanged cards reports only.
+- **G1 reported:** the unchanged Commons that hit air in drop 3's ages.
+- **G6:** Dive (both shapes) and the EMP switch on a held Cover wall: the value with the breaker must be ≤ 0 or 5
+  points lower; a breaker that fires 0 times fails.
+- **WP:** the Modern and Future regions at Normal tier, every level within 10 points of the reference.
+- **The smoke table's event rows** per kind and per match, with the silent kinds listed (lesson 14).
+
+### The shard table (`drop3Shards.ts`) and the CLI (`tools/signatures/drop3.ts`)
+
+`drop3Batches` lists the release-size batches in `run.sh`'s names plus drop 3's own (`g2.scenarios3`,
+`g6.breakers3`, `g1r.<card>`, `sk3.<row>.<format>`, G5 in its three formats); `drop3ShardTable` spreads them over five
+shards with one `grep -E` expression each, `w1.future` split over shards 3 and 4 by load, the bench last on shard 5.
+`npx tsx tools/signatures/drop3.ts <scenarios|breakers|g4|proxies|skill|shards> --fixture` prints each table
+(`--signatures 3` once drop 3 exists).
 
 ## Decisions
 
-- **"Each carries a different variant" is read literally:** a plain Heal beside a Heal `mend` fails, though their keys
-  differ. A18.17.18 says "only when each carries a different `variant`".
-- **The overrunner exclusion is a content rule, not a sim rule:** `starterInfantry` in `src/sim/rules.ts` skips only
-  raiders. No live, drop-1 or drop-2 vanguard is an overrunner and drop 3's Overrun cards (the Bulldozer, a Heavy; the
-  Board Bandit, not first by table order) never are, so the test guards the content. If a later roster puts an
-  overrunner first, the sim's skip must widen (lead's call).
+Recorded in `docs/decisions.md` under "Signatures drop 3 (GATES-3)". The ones that shape results:
 
-## Measured
+- Drop 3's tools live in `tools/signatures/drop3*.ts` beside F2's; `docs/requests/sig3-gates-hooks.md` lists the five
+  shared places that should call them after F2 (jobs.ts "AI off", variants.ts, proxies.ts, scenarios.ts, sim-cli,
+  the skill board and the gates scripts).
+- Lesson 19 is strict everywhere, including report-only rows and the G6 breakers.
+- The scenario set-ups were corrected after a dry run (threats only from drop 3's ages; `heal_tags` one troop kind at a
+  time; `overrun` both on Charge; `volley_row` inside the mortar's range). These were tool bugs, not numbers.
+- "The `primed` event from AI stats": the bots read only observations and no AI stat counts `primed` today, so
+  stripping `units[].primed` is the whole switch (see the question below).
 
-- `tests/integrity`, `src/content/test/signatures.test.ts` and `src/sim/test/golden.test.ts`: 21 files, 185 passed
-  (1 skipped, as before). `npm run typecheck` and eslint on my files clean.
-- Vanguards today (`rulesFor`): live and every drop keep theirs (drop 1 and 2: Medieval `footman`, Modern `commando`,
-  Future `android_pair`).
+## Measured (on the fixture: drop 2's matrix, sim without K3a and K3b)
 
-## Not done yet
+These are tool checks, not numbers to tune (PLAN-3: smoke rows before X3 find broken things).
 
-The rest of 6.10's "now" list (the tools, proxies, scenarios, SK and WP rows, "AI off", the shard table) follows.
+- **Scenarios:** every scenario has a row. Rows that fire today: `overrun` (15 tramples a sub-row), `volley_row` (150
+  and 330 shells), `charge` (5-10 charge swings a row), `death_blast` (melee squads 1 blast kill, mirror 13 chain
+  kills), `heal_tags` (heals land; tags are ignored by the sim until SIM-B3, so both rows fail as they should),
+  `hardlight_wall` (345 glances against lasers; Shatter 45%), `decoy_bait` (the EMP, Time Stop and pulse cycles; the
+  EMP spends 5 of 5 on decoys). Rows that fire 0 times and fail: the Fuse, Dive, EMP switch, pulse status and splash
+  stagger rows, all waiting for K3a and K3b's rules.
+- **G4 on drop 2's matrix:** 483 fighting pairs (Modern 105, the merged Future 378); 12 at or above 0.92, led by the
+  Deckhand and Crystal Guard (0.996), the Arc Lobber and Star Mortar (0.996), the Commando and Bulldog Sergeant (0.991)
+  and the Walker and Crab Mech (0.982), as item 51 predicted. All 17 watch-list pairs are found. This is the starting
+  point before C3a's numbers and X3's matrix.
+- **G1 reported on the fixture:** the Rifleman, the SMG Squad and the Lens Ranger.
+- **G6 breakers:** the held wall's value is about 0 (0.6 points in Modern) with or without a breaker; the breakers
+  fire 0 times today, so the three rows fail.
+- **G5 smoke (2 matches a proxy, `w2.modern`):** every proxy plays a full match; the air share is 33-55% for
+  `mono_dive` and `mono_air`; the Tankette charged 17 times over the 20 matches. Too few matches to read a rate.
+- **Shard table on the fixture:** 104 batches, about 274,000 matches at release size (the fixture changes 15 Future
+  cards, drop 3 changes 25, so the real table is nearer section 9's 300,000-350,000). Shards 2-5 carry 97-98k load
+  units each; shard 1 (G7's fixed rows) 128k. The per-format costs are a first guess, to tune on the first cloud
+  round.
+- **Tests:** `tools/test/signatures3*.test.ts` (6 files, 48 tests) and `tests/integrity` pass; typecheck and eslint
+  on my paths clean. Before the last push: the whole suite (481 files, 10,248 passed, 2 skipped) and `npm run build` pass.
+
+## What waits, and for what
+
+| Waits | For |
+|---|---|
+| Smoke rows on real drop-3 content (scenarios, G5 at smoke size with `overrun_rush` first, G4 smoke on the first C3a matrix, the event table) | C3a merging into `main-ipy06f` (CONTENT-3) |
+| The Fuse, Dive, EMP switch, pulse and splash-stagger rows firing | K3a and K3b (SIM-A3, SIM-B3); until then they fail by lesson 19, as they should |
+| `--merge15` in every tool | item 15's `merge15` overlay (none exists yet); the merged Future is read as the Future plus Cosmic meanwhile |
+| The hooks (jobs.ts "AI off", variants, proxies registry, `runLane`'s event hook, sim-cli, the skill board, `run.sh`/`lists.ts`) | F2 closing (`docs/requests/sig3-gates-hooks.md`) |
+| The `sig3*` book facts in "AI off" | AI-3 naming them (`drop3OffBook` clears any `sig3*` field it finds) |
+| X3, T3 and the release runs (go files, the README's shard table on the measured commit) | the lead's batch lists after C3a/C3b and the orchestrator's go |
+| Power rows (`fuse_dud`'s power on the planter, `pulse_window`'s power inside and outside, `dive_aa`'s air-hitting power) | K3a and the lane kit's powers |
 
 ## Questions for the lead
 
-None yet.
+1. **The `primed` event in AI stats:** PLAN-3 6.10 says "and the `primed` event from AI stats". No AI stat reads the
+   event stream today, so I strip `units[].primed` from the observation only. If AI-3 adds a stat that counts the
+   event, it should read it through the same switch; please confirm this reading.
+2. **The overrunner vanguard skip:** the sim skips only raiders when it picks a vanguard; the test catches an
+   overrunner as a content error. Should the sim's skip widen to overrunners, or is the content rule enough?
+3. **`runLane`'s event hook:** after F2, may the two scenario runners share one loop (an `onEvents` hook on `runLane`),
+   or should `runLane3` stay separate until drop 3 ships?
+
+## Requests written
+
+- `docs/requests/sig3-gates-hooks.md` (to F2-GATES, then GATES-3): the five shared places that should call drop 3's
+  tools.
