@@ -4477,3 +4477,35 @@ Drop 2's first release-size table (8e45d24, against drop 1) passes G9, SIG and L
   The Spotting shots are counted in real games first; with under one per match, the Flare Spotter's flare reaches 400 lu.
 - **The Square: numbers first** (fire rate no longer halved, +100% against a charge, trigger 200 lu). A rule only if no
   numbers reach +2: a charge's multiplier does not apply to a Square member.
+
+## Signatures drop 2 (SIG-LEAD, F2 round 1): what the lead changed and why (2026-12-25)
+
+PLAN-2 8.4 holds the readings. The decisions:
+- **Run 1's drop-2 rows are not used for levers.** They were read on drop 1's matrix. On X2 the bots pick
+  counters that know drop 2's cards, and rows move by up to 20 points. Levers are read on X2 against fresh drop-1 rows
+  of the F1e tree.
+- **A mark draws a spotter's fire** (`spotClass`, drop-2 economy only). With the extra reach alone, Spotting fired
+  0.05 shots a match. With the rule it still adds about 0 in the lane, because the fights are compact. The rule stays,
+  as what a player expects a flare to do. Spotting's weak effect goes to the owner.
+- **The bots guard their gate against an unblocked raider** (`raidGuardWanted`, drop-2 content only through
+  `CardBook.sig2Active`). The raiders' G1 rows need more HP, and at that HP a raider-only rush won 78% because the
+  bots answered raids with turrets alone. The guard brings it to about 25%. Holding the raiders back stays the owner's
+  call: the approved order takes the early ages' raiders first.
+- **The Corsair keeps today's hook.** The drop's longer pull turned a named counter (the Cuirassier) into a loser of
+  that duel.
+- **The Square's numbers, not a rule.** The charge rule planned in 8.1 item 6 already exists (`damage.ts` takes a charge
+  hit on a Square member at ×1).
+- **A drop's tuning leaves the age's Infantry damage alone.** A levy takes those numbers (A16.14.3), so the Riveter
+  keeps 42.
+- **The Carbineer's probe is the Carbineer itself, played as today's card.** Its unchanged same-group cards are all
+  its named counters.
+
+## Signatures drop 2 (F2-CONTENT): four live card texts say their data's numbers again (2026-12-25)
+
+- **Live string fixes, no rule or number changes.** Four live card texts had kept numbers from before their tuning
+  (PLAN-2 section 7, 8.1 item 14): the Drummer Boy's drumroll is 25% faster attacks (it said 15%), the Bagpiper's Dread
+  reaches 140 and slows by 35% (130 and 20%), the Mesmerist's watch dazes every 12 s (15 s), and the Clockwork Tinker
+  winds up a soldier every 7 s (8 s). The content and its hash do not change; the game shows the true numbers.
+- `src/content/test/liveTexts.test.ts` reads each number from the live content, so a later tuning of these four that
+  leaves the text behind fails the test. A scan of every live text that states an aura, a timer or a summon found no
+  other stale number.
