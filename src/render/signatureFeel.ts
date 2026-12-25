@@ -155,7 +155,7 @@ export const SIGNATURE_DEFAULTS: SignatureTuning = {
   clinkSound: 'armour_clink',
   clinkSounds: {},
   drop2: { tumbleMs: 340, tumbleLu: 16, tumbleTiltDeg: 16, rampageGrowBp: 400, rampagePopBp: 1200, rampagePopMs: 320, tunnelTrailEveryMs: 170, spotFadeMs: 260 },
-  drop3: { hardlightPanel: true, primedPx: 11, diveTiltDeg: 26, diveDrawShare: 0.6, diveReturnMs: 420, sandCovers: ['sandbag_carrier'] },
+  drop3: { hardlightPanel: false, primedPx: 11, diveTiltDeg: 26, diveDrawShare: 0.6, diveReturnMs: 420, sandCovers: ['sandbag_carrier'] },
 };
 
 /** The default shield material by age, for a card the table does not name. */

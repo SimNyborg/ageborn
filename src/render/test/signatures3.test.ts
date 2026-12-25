@@ -23,7 +23,7 @@ import { Container, Sprite } from 'pixi.js';
 import { afterEach, describe, expect, it } from 'vitest';
 import { BattleView } from '../battleView';
 import { EventMapper, type UnitInfo } from '../eventMapper';
-import { defaultFeelConfig, signatureTuning } from '../feelConfig';
+import { cloneFeelConfig, defaultFeelConfig, signatureTuning } from '../feelConfig';
 import type { LabelFactory } from '../feel/numbers';
 import { glanceMatOf, PRIMED_ANCHORS, SignatureState, SIG_MAT_CODE, shieldMatOf, type SignatureOverlay } from '../signatureFeel';
 import type { ViewAction } from '../types';
@@ -393,11 +393,13 @@ const labels: LabelFactory = () => {
 
 const spawn = (id: number, side: 0 | 1, card: string, x: number): SimEvent => ({ tick: 1, e: 'unitSpawned', id, side, card, x: x * 1000, summoned: false, level: 1 });
 
-function setup(events: SimEvent[], o: { reduce?: boolean; clips?: string[] } = {}) {
+function setup(events: SimEvent[], o: { reduce?: boolean; clips?: string[]; panel?: boolean } = {}) {
   const config: MatchConfig = { ...fakeMatchConfig(), content: DROP3 };
+  const feel = cloneFeelConfig(defaultFeelConfig);
+  if (o.panel) feel.tuning.signatures = { ...(feel.tuning.signatures ?? {}), drop3: { ...signatureTuning(defaultFeelConfig).drop3, hardlightPanel: true } };
   const sim = new FakeSim({ events: [...events, { tick: 400, e: 'queueChanged', side: 0 } as SimEvent], config });
   const spy = new SpyArt(o.clips ?? []);
-  const view = new BattleView({ sim, art: spy, audio: new FakeAudio(), labelFactory: labels, settings: { graphics: 'high', ...(o.reduce ? { reduceMotion: true } : {}) } });
+  const view = new BattleView({ sim, art: spy, audio: new FakeAudio(), labelFactory: labels, feel, settings: { graphics: 'high', ...(o.reduce ? { reduceMotion: true } : {}) } });
   view.resize(1280, 720);
   return { sim, art: spy, view };
 }
@@ -474,10 +476,11 @@ describe('drop 3 in the battle view: the overlay', () => {
     s.view.destroy();
   });
 
-  it('a hardlight wall stands while up; the EMP switch flickers it out with its arc, it sputters, and boots up again', () => {
+  it('a hardlight Cover holds its guard while up; the EMP switch flickers it out with its arc, it sputters, and boots up again', () => {
     const s = setup([spawn(5, 1, 'barrier_trooper', 700), spawn(6, 0, 'emp_saboteur', 640), ev('hardlight', { id: 5, on: false, by: 6, untilTick: 70 }, 10), ev('hardlight', { id: 5, on: true }, 70)]);
     runTo(s, 8);
-    expect(s.art.effects('fx.hardlight_panel')).toHaveLength(1);
+    // the art draws the held wall (the view's own panel is off by default: `tuning.drop3.hardlightPanel`)
+    expect(s.art.effects('fx.hardlight_panel')).toEqual([]);
     const v = s.art.views.get('unit.barrier_trooper') as FakeUnit & { stand?: string | null };
     expect(v.stand).toBe('shield_lock');
     runTo(s, 20);
@@ -488,8 +491,17 @@ describe('drop 3 in the battle view: the overlay', () => {
     expect(v.stand).toBeNull();
     runTo(s, 80);
     expect(s.art.effects('fx.hardlight_on')).toHaveLength(1);
-    expect(s.art.effects('fx.hardlight_panel')).toHaveLength(2);
+    expect(s.art.effects('fx.hardlight_dead')).toHaveLength(1);
     expect(v.stand).toBe('shield_lock');
+    s.view.destroy();
+  });
+
+  it('with `hardlightPanel` on (for art without a held wall) the view draws the wall while up, and again after the boot-up', () => {
+    const s = setup([spawn(5, 1, 'barrier_trooper', 700), ev('hardlight', { id: 5, on: false, by: 6, untilTick: 50 }, 10), ev('hardlight', { id: 5, on: true }, 50)], { panel: true });
+    runTo(s, 8);
+    expect(s.art.effects('fx.hardlight_panel')).toHaveLength(1);
+    runTo(s, 60);
+    expect(s.art.effects('fx.hardlight_panel')).toHaveLength(2);
     s.view.destroy();
   });
 
@@ -556,7 +568,7 @@ describe('drop 3 in the battle view: the overlay', () => {
     }
   });
 
-  it('Reduce motion keeps every state tell (the charge, the mark, the wall, the glint)', () => {
+  it('Reduce motion keeps every state tell (the charge, the mark, the glint)', () => {
     const s = setup(
       [
         spawn(1, 0, 'sticky_bomber', 600),
@@ -570,7 +582,7 @@ describe('drop 3 in the battle view: the overlay', () => {
       { reduce: true },
     );
     runTo(s, 30);
-    for (const id of ['fx.fuse_charge', 'fx.dive_shadow', 'fx.hardlight_panel', 'fx.primed']) {
+    for (const id of ['fx.fuse_charge', 'fx.dive_shadow', 'fx.primed']) {
       const made = s.art.effects(id);
       expect(made.length, id).toBeGreaterThan(0);
       expect(made[0]?.['reduce'], id).toBe(1);
