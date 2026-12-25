@@ -17,7 +17,7 @@ import { GeneralPortrait } from '../../components/Avatar';
 import { Button } from '../../components/Button';
 import { AiBadge } from '../../components/Chips';
 import { Segmented } from '../../components/Controls';
-import { formatInt, tierNumeral } from '../../components/format';
+import { formatInt, tierWord } from '../../components/format';
 import { AmberIcon, CapsuleIcon, CardsIcon, CastleIcon, CrownIcon, FlagIcon, InfoIcon, LockIcon, ScrollIcon, StarIcon, SwordsIcon } from '../../components/icons';
 import { tierCrests } from '../../components/capsuleLook';
 import { Sheet } from '../../components/Modal';
@@ -129,7 +129,7 @@ export function LevelSheet(p: {
             </span>
             <span class="lv-head__general">{g ? t(g.nameKey) : level.general}</span>
             <span class="lv-head__tier" key={tier} data-testid="level-tier">
-              {t('warPath.ui.tierLine', { tier: tierNumeral(tier) })} · {t('warPath.ui.fairPlay')}
+              {t('warPath.ui.tierLine', { tier: tierWord(tier, t) })} · {t('warPath.ui.fairPlay')}
             </span>
           </span>
         </header>
