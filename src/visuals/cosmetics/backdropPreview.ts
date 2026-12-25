@@ -189,7 +189,7 @@ function cropX(src: HTMLCanvasElement, f: LayerFrame): Layer {
 function groundLayer(): Layer | null {
   const ground = canvasFor(frame(GROUND_FRAME));
   if (!ground) return null;
-  paintGround(ground.x, 'tar_pits', frame(GROUND_FRAME));
+  paintGround(ground.x, 'stone_trail', frame(GROUND_FRAME));
   return cropX(ground.c, frame(GROUND_FRAME));
 }
 

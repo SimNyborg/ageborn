@@ -33,7 +33,18 @@ GROUNDS = {
     "neon_harbor": dict(top=0x5A5E6A, path=0x646874, rut=0x4A4E58, grass=0x40434E, face=0x40434E, deep=0x2C2E36),
     "orbital_ring": dict(top=0xB8BCC6, path=0xC4C8D0, rut=0xA0A6B0, grass=0x9AA0AC, face=0x9AA0AC, deep=0x23262E),
     "chrono_rift": dict(top=0x6A5A86, path=0x7A6A94, rut=0x584A72, grass=0x5A4C78, face=0x4C4064, deep=0x2E2640),
+    # item 55 audit 2, art-1: the grounds the ages own that no arena ground suited (`src/visuals/ageGround.ts`)
+    "stone_trail": dict(top=0x8C7C5E, path=0x9C8C6C, rut=0x786A4E, grass=0x76884A, face=0x6E5E46, deep=0x4E4234),
+    "bronze_road": dict(top=0xC6B088, path=0xD2BE96, rut=0xAE9870, grass=0x9C9C62, face=0xA88C66, deep=0x7C664A),
+    "desert_apron": dict(top=0xB4AE9E, path=0xBEB8A8, rut=0xA29C8C, grass=0xC8B48C, face=0xC2AC84, deep=0x947E5C),
+    "future_promenade": dict(top=0xBCC0C2, path=0xC6CACC, rut=0xA8AEB2, grass=0x7A946A, face=0x76925E, deep=0x56724E),
 }
+
+# the lane's surface: a worn soil path (the default), the orbital deck, or paved slabs (art-1)
+LANE_STYLE = {"orbital_ring": "deck", "desert_apron": "slab", "future_promenade": "slab"}
+# the grounds the ages own (`src/visuals/ageGround.ts` GROUNDS); the arena ids stay for their verge strips
+AGE_GROUNDS = ["stone_trail", "bronze_road", "kingsmoat", "powder_bay", "iron_front", "neon_harbor", "desert_apron",
+               "future_promenade", "orbital_ring", "chrono_rift"]
 
 
 def dpt(sy, e=16.0):
@@ -52,8 +63,11 @@ def ground_scene(st, arena):
     g = Geo()
     box(g, ((xa + xb) / 2, (dpt(-27) + dpt(29)) / 2, -1), ((xb - xa) / 2, (dpt(-27) - dpt(29)) / 2, 1), p=8)
     st.part(g, None, glow=hx(G["top"]))
+    style = LANE_STYLE.get(arena, "soil")
     # worn centre and wheel ruts
-    if arena == "orbital_ring":
+    if style == "slab":
+        slab_lane(st, G, arena, xa, xb)
+    elif arena == "orbital_ring":
         # (job 6: on the paved deck the worn centre's pale blotches read as clouds and the ruts' rows of dark ovals as holes)
         # traffic scuffs along the lane instead: long faint streaks a shade under the plates
         g = Geo()
@@ -93,6 +107,8 @@ def ground_scene(st, arena):
     # marks there: plate joints, drains, hatch covers; its worn centre and ruts read as scuffs
     if arena == "orbital_ring":
         deck_marks(st, G, xa, xb)
+    elif style == "slab":
+        pass
     else:
         # (the coordinator's pebble pass, after REVIEW's shared nit: 110 stones of one size spread evenly read as a
         # sprinkle) stones lie as a worn path has them: in small clusters round a bigger stone, a size spread from grit
@@ -162,6 +178,8 @@ def ground_scene(st, arena):
         basalt_chips(st, rnd, xa, xb)
     elif arena == "orbital_ring":
         pass
+    elif style == "slab":
+        slab_edges(st, G, arena, xa, xb)
     else:
         gt = Geo()
         for sy, n in ((-27, 90), (29, 70)):
@@ -889,9 +907,263 @@ def decor_chrono_rift(st, G, rnd, xa, xb):
     soil_rocks(st, G, rnd, xa, xb, 30)
 
 
+# -- the grounds the ages own (item 55 audit 2, art-1) ----------------------------------------------------------------
+# Each age's half stands on a ground that fits its classic scene (`src/visuals/ageGround.ts`). Four of them had no arena
+# ground that suited: the Stone trail (the Tar Pits ground without its tar), the Bronze road under a Cyclopean wall, the
+# Modern airbase apron (Desert Airbase) and the Future's promenade (Spire City, a World's Fair lawn and pool). Each
+# draws from its own random streams, so the arena grounds come out byte for byte as before.
+
+def slab_lane(st, G, ground, xa, xb):
+    """A paved lane: slabs of their own lengths in two courses with crisp dark joints, a seam along each side; the
+    apron's oil stains and a painted taxiway edge line, or the promenade's two quiet mint inlays (the Future's signal
+    colour) and its finer pavers."""
+    q = random.Random(sum(map(ord, ground)) * 13 + 1)
+    future = ground == "future_promenade"
+    gj, ga, gb = Geo(), Geo(), Geo()
+    rows = ((-26.0, 1.0), (1.0, 28.0))
+    for ri, (s0, s1) in enumerate(rows):
+        x = xa - q.uniform(0, 80)
+        while x < xb:
+            w = q.uniform(34, 62) if future else q.uniform(70, 130)
+            (ga if q.random() < 0.6 else gb).blob((x + w / 2, (dpt(s0) + dpt(s1)) / 2, 0.15),
+                                                   (w / 2 - 0.6, (dpt(s0) - dpt(s1)) / 2 - 1.4, 0.1), p=24, cuts=1)
+            x += w
+            gj.capsule((x, dpt(s0), 0.22), (x, dpt(s1), 0.22), 0.5, 0.5, segs=5, rings=2)
+    box(gj, ((xa + xb) / 2, dpt(1.0), 0.2), ((xb - xa) / 2, 0.45, 0.06), p=6, cuts=1)
+    for sy in (-25.0, 27.5):
+        box(gj, ((xa + xb) / 2, dpt(sy), 0.2), ((xb - xa) / 2, 0.6, 0.06), p=6, cuts=1)
+    st.part(ga, None, glow=hx(G["top"]))
+    st.part(gb, None, glow=hx(dk(G["top"], 0.045)))
+    st.part(gj, None, glow=hx(dk(G["top"], 0.26)))
+    if future:
+        gm = Geo()
+        for sy in (-22.0, 24.0):                         # the inlays, a hair under the joints' height
+            box(gm, ((xa + xb) / 2, dpt(sy), 0.26), ((xb - xa) / 2, 0.8, 0.05), p=6, cuts=1)
+        st.part(gm, None, glow=hx(mixc(G["top"], 0x3AC8A0, 0.55)))
+    else:
+        gs, gl = Geo(), Geo()
+        x = xa + q.uniform(40, 160)
+        while x < xb:                                    # oil stains where aircraft stood, of their own sizes
+            rock(gs, (x, dpt(q.uniform(-14, 18)), 0.3), (q.uniform(10, 26), q.uniform(14, 40), 0.1), seed=int(x), jag=0.3, p=2.0, cuts=3)
+            x += q.uniform(180, 460)
+        x = xa
+        while x < xb:                                    # the taxiway edge line, worn through in places
+            L = q.uniform(60, 220)
+            box(gl, (x + L / 2, dpt(24.5), 0.3), (L / 2, 1.0, 0.05), p=6, cuts=1)
+            x += L + q.uniform(6, 30)
+        st.part(gs, None, glow=hx(dk(G["top"], 0.12)))
+        st.part(gl, None, glow=hx(mixc(G["top"], 0xE0B040, 0.6)))
+
+
+def slab_edges(st, G, ground, xa, xb):
+    """The paved lane's edges: drifted sand along the apron's sides; the promenade's clipped box shrubs at the back."""
+    q = random.Random(sum(map(ord, ground)) * 13 + 2)
+    if ground == "desert_apron":
+        g, g2 = Geo(), Geo()
+        for sy, n in ((-27.5, 26), (29.0, 22)):
+            x = xa + q.uniform(0, 60)
+            for _ in range(n):
+                w = q.uniform(24, 70)
+                rock(g, (x, dpt(sy), 0.6), (w, 5.5, 1.0), seed=int(x) + 3, jag=0.3, p=2.0, cuts=3)
+                rock(g2, (x + w * 0.4, dpt(sy + (2 if sy < 0 else -2)), 0.5), (w * 0.5, 3.0, 0.6), seed=int(x) + 9, jag=0.3, p=2.0, cuts=3)
+                x += w * 1.6 + q.uniform(20, 110)
+        st.part(g, lt(G["grass"], 0.06), outline=0.0, highlight=False)
+        st.part(g2, lt(G["grass"], 0.16), outline=0.0, highlight=False)
+    else:
+        g = Geo()
+        x = xa + q.uniform(10, 90)
+        while x < xb:
+            n = q.randint(2, 5)
+            for k in range(n):                           # a short run of clipped balls of their own sizes
+                r = q.uniform(3.2, 4.6)
+                g.blob((x + k * 8.4, dpt(-31), r * 0.8), (r, r, r * 0.85), p=2.0, cuts=3)
+            x += n * 8.4 + q.uniform(60, 260)
+        st.part(g, dk(G["grass"], 0.08), outline=0.4)
+
+
+def decor_stone_trail(st, G, rnd, xa, xb):
+    """The Stone trail's bank: the soil the Tar Pits ground had, without its tar (the tar went to the Tar Pits' verge):
+    knapped flint nodules lying in clusters, a mammoth's tusk half sunk in the bank, long bones, two smears of red
+    ochre where someone dug for paint."""
+    q = random.Random(6100)
+    zf = -4.75
+    go = Geo()
+    for i in range(3):                                   # the ochre smears
+        x = xa + (i + q.uniform(0.2, 0.8)) * (xb - xa) / 3
+        rock(go, (x, dpt(q.uniform(80, 200)), zf + 0.05), (q.uniform(30, 60), q.uniform(16, 30), 0.1), seed=i + 61, jag=0.32, p=2.0, cuts=3)
+    st.part(go, mixc(G["face"], 0xA0502E, 0.5), outline=0.0, highlight=False)
+    gf, gfl = Geo(), Geo()
+    x = xa + q.uniform(40, 160)
+    while x < xb:                                        # flint: dark knapped nodules with a pale cortex
+        sy = q.uniform(50, 220)
+        for k in range(q.randint(2, 5)):
+            s_ = q.uniform(2.2, 5.0) * (1 + (sy - 50) / 260)
+            px = x + q.uniform(-18, 18)
+            py = dpt(sy + q.uniform(-6, 6))
+            rock(gf, (px, py, zf + s_ * 0.35), (s_ * 1.2, s_, s_ * 0.7), seed=int(px) + k, jag=0.34, p=2.0, cuts=2)
+            if k == 0:
+                rock(gfl, (px - s_ * 0.3, py, zf + s_ * 0.8), (s_ * 0.5, s_ * 0.4, s_ * 0.2), seed=int(px) + 40, jag=0.2, p=2.0, cuts=2)
+        x += q.uniform(160, 380)
+    st.part(gf, 0x4A4E58, outline=0.4)
+    st.part(gfl, 0xD8D0C0, outline=0.0)
+    # the tusk: a heavy ivory curve lying along the bank, its root end sunk in the soil
+    gt = Geo()
+    tx, ty = xa + q.uniform(0.55, 0.7) * (xb - xa), dpt(q.uniform(120, 160))
+    prev = (tx, ty, zf - 1.0)
+    for k in range(1, 10):
+        th = math.radians(10 + 13 * k)
+        nxt = (tx + 8.5 * k, ty + 2.6 * k, zf - 1.0 + 16.0 * math.sin(math.pi * k / 11))
+        gt.capsule(prev, nxt, 5.0 - 0.45 * (k - 1), 5.0 - 0.45 * k)
+        prev = nxt
+    for k in range(5):                                   # long bones, half sunk
+        lx = xa + q.uniform(0.05, 0.95) * (xb - xa)
+        ly = dpt(q.uniform(60, 220))
+        a = q.uniform(-0.6, 0.6)
+        L = q.uniform(14, 24)
+        gt.capsule((lx, ly, zf + 0.6), (lx + math.cos(a) * L, ly + math.sin(a) * L * 0.5, zf + 0.9), 2.2, 1.8)
+    st.part(gt, 0xD8CCB2, outline=0.45)
+    soil_rocks(st, G, rnd, xa, xb, 50)
+
+
+def decor_bronze_road(st, G, rnd, xa, xb):
+    """The Bronze road's bank: a Cyclopean retaining wall under the lane, huge unhewn blocks fitted without mortar and
+    chinked with small stones (the walls of Mycenae and Troy), its foot in the dry field below; dry grass clumps and the
+    shards of a broken storage jar in the field."""
+    q = random.Random(6200)
+    zf = -4.75
+    g = Geo()                                            # the shadowed gaps behind the blocks
+    box(g, ((xa + xb) / 2, (dpt(36) + dpt(104)) / 2, -4.6), ((xb - xa) / 2, (dpt(36) - dpt(104)) / 2, 1.6), p=8)
+    st.part(g, dk(G["face"], 0.42), outline=0.0)
+    # (first look: two rows of rounded blocks of one size read as a row of pebbles) columns of their own widths, each one
+    # tall block or two split at its own height, so no joint runs on; the faces flat with soft arrises, a slight lean
+    ga, gb, gc = Geo(), Geo(), Geo()
+    x = xa - q.uniform(0, 40)
+    k = 0
+    while x < xb:
+        w = q.uniform(22, 74)
+        cuts_ = [36.0, 104.0] if q.random() < 0.3 else [36.0, q.uniform(52, 88), 104.0]
+        for j in range(len(cuts_) - 1):
+            h0, h1 = cuts_[j] + 0.8, cuts_[j + 1] - 0.8
+            ww = w * q.uniform(0.86, 1.0)
+            rock(ga if (k + j) % 3 else gb, (x + w / 2 + q.uniform(-2, 2), (dpt(h0) + dpt(h1)) / 2, -3.4),
+                 (ww / 2 + 1.6, (dpt(h0) - dpt(h1)) / 2 + 2.6, 1.5), seed=k * 7 + j, jag=0.17, p=2.8, cuts=3, rot=(0, q.uniform(-0.08, 0.08), 0))
+            if q.random() < 0.55:                        # a chinking stone in a gap
+                c = q.uniform(2.5, 4.5)
+                rock(gc, (x + w + q.uniform(-0.5, 0.5), dpt(q.uniform(h0 + 3, h1 - 3)), -2.2), (c, c * 1.4, 0.9), seed=k * 7 + j + 500, jag=0.2, p=2.4,
+                     cuts=2)
+        x += w + q.uniform(0.8, 2.2)
+        k += 1
+    st.part(ga, mixc(G["top"], 0x9C9A90, 0.35), outline=0.4)
+    st.part(gb, mixc(G["top"], 0x8A8478, 0.45), outline=0.4)
+    st.part(gc, mixc(G["top"], 0x7A7468, 0.4), outline=0.3)
+    gt = Geo()                                           # dry grass clumps in the field
+    for i in range(70):
+        x = q.uniform(xa, xb)
+        sy = q.uniform(112, 240)
+        y = dpt(sy)
+        h = (6 + q.uniform(0, 5)) * (1 + (sy - 110) / 200)
+        for k in range(4):
+            a = q.uniform(-0.6, 0.6)
+            gt.capsule((x + k * 1.8, y, zf), (x + k * 1.8 + math.sin(a) * h * 0.7, y, zf + h), 1.0, 0.3, segs=5, rings=2)
+    st.part(gt, G["grass"], outline=0.3, finish="hair")
+    gs = Geo()                                           # the jar's shards: curved terracotta pieces
+    for i in range(4):
+        x = xa + q.uniform(0.1, 0.9) * (xb - xa)
+        sy = q.uniform(130, 220)
+        for k in range(q.randint(3, 5)):
+            r = q.uniform(4, 8)
+            gs.lathe([(r, 0), (r * 0.94, 1.8)], (x + q.uniform(-14, 14), dpt(sy + q.uniform(-4, 4)), zf + 0.5),
+                     (x + q.uniform(-14, 14) + 0.1, dpt(sy) + 0.1, zf + 2.4), segs=5)
+    st.part(gs, 0xB4643C, outline=0.4)
+    soil_rocks(st, G, rnd, xa, xb, 30)
+
+
+def decor_desert_apron(st, G, rnd, xa, xb):
+    """The airbase apron's edge: the concrete's thick edge, then the desert: wind ripples in the sand, the double tread
+    of a vehicle that left the apron, a few dry tussocks and stones."""
+    q = random.Random(6300)
+    zf = -4.75
+    g = Geo()
+    box(g, ((xa + xb) / 2, dpt(33), -3.0), ((xb - xa) / 2, 4.0, 2.4), p=10, cuts=1)
+    st.part(g, dk(G["top"], 0.1), outline=0.3)
+    gr = Geo()
+    for i in range(90):                                  # wind ripples: thin pale arcs across the sand
+        x = q.uniform(xa, xb)
+        sy = q.uniform(48, 240)
+        L = q.uniform(20, 60)
+        gr.capsule((x, dpt(sy), zf + 0.1), (x + L, dpt(sy + q.uniform(-2, 2)), zf + 0.1), 0.6, 0.6, segs=5, rings=2)
+    st.part(gr, None, glow=hx(lt(G["face"], 0.12)))
+    gt = Geo()
+    x0 = xa + q.uniform(0.2, 0.4) * (xb - xa)
+    for side in (-5.0, 5.0):                             # the tread: a curve from the apron's edge out across the sand
+        prev = None
+        for k in range(26):
+            t = k / 25
+            px = x0 + t * 420
+            sy = 44 + 150 * t * t + side * (1 - 0.2 * t)
+            pt = (px, dpt(sy), zf + 0.12)
+            if prev:
+                gt.capsule(prev, pt, 1.6, 1.6, segs=5, rings=2)
+            prev = pt
+    st.part(gt, None, glow=hx(dk(G["face"], 0.1)))
+    gg = Geo()
+    for i in range(26):                                  # dry tussocks
+        x = q.uniform(xa, xb)
+        sy = q.uniform(60, 230)
+        y = dpt(sy)
+        h = (5 + q.uniform(0, 4)) * (1 + (sy - 60) / 220)
+        for k in range(5):
+            a = q.uniform(-0.8, 0.8)
+            gg.capsule((x + k * 1.4, y, zf), (x + k * 1.4 + math.sin(a) * h, y, zf + h * 0.8), 0.9, 0.25, segs=5, rings=2)
+    st.part(gg, 0x9C9060, outline=0.3, finish="hair")
+    soil_rocks(st, G, rnd, xa, xb, 26, 0xA08868)
+
+
+def decor_future_promenade(st, G, rnd, xa, xb):
+    """The promenade's terrace (the City's World's Fair, item 15 3.2): a white kerb, a mown lawn stepping down from the
+    lane with round white planters at uneven spacing, and a long reflecting pool with its coping below."""
+    q = random.Random(6400)
+    zf = -4.75
+    g = Geo()
+    box(g, ((xa + xb) / 2, dpt(32), -2.6), ((xb - xa) / 2, 3.0, 2.2), p=10, cuts=1)
+    st.part(g, lt(G["top"], 0.04), outline=0.3)
+    gm = Geo()
+    x = xa
+    k = 0
+    while x < xb:                                        # the mowing stripes
+        w = q.uniform(46, 64)
+        if k % 2:
+            box(gm, (x + w / 2, (dpt(38) + dpt(124)) / 2, zf + 0.05), (w / 2, (dpt(38) - dpt(124)) / 2, 0.05), p=8, cuts=1)
+        x += w
+        k += 1
+    st.part(gm, None, glow=hx(lt(G["face"], 0.07)))
+    gp, gs = Geo(), Geo()
+    x = xa + q.uniform(40, 140)
+    while x < xb:                                        # round planters with a clipped ball in each
+        sy = q.uniform(60, 104)
+        y = dpt(sy)
+        r = q.uniform(9.0, 12.0) * (1 + (sy - 60) / 200)
+        gp.lathe([(r * 0.6, 0), (r, r * 0.55), (r * 1.08, r * 0.7), (r * 0.9, r * 0.72)], (x, y, zf), (x, y, zf + r * 0.72), segs=18)
+        gs.blob((x, y, zf + r * 1.2), (r * 0.82, r * 0.82, r * 0.7), p=2.0, cuts=3)
+        x += q.uniform(150, 360)
+    st.part(gp, 0xE8EAEC, outline=0.4)
+    st.part(gs, dk(G["face"], 0.1), outline=0.4)
+    g = Geo()                                            # the pool's coping and its water
+    box(g, ((xa + xb) / 2, dpt(127), -4.2), ((xb - xa) / 2, 3.4, 1.2), p=10, cuts=1)
+    st.part(g, 0xE2E4E6, outline=0.3)
+    g = Geo()
+    box(g, ((xa + xb) / 2, (dpt(132) + dpt(260)) / 2, -5.4), ((xb - xa) / 2, (dpt(132) - dpt(260)) / 2, 2), p=8)
+    st.part(g, 0x8EB8BC, outline=0.0, finish="gloss")
+    gl = Geo()
+    for i in range(18):                                  # glints on the water
+        gl.blob((q.uniform(xa, xb), dpt(q.uniform(140, 240)), -3.3), (q.uniform(8, 22), 0.6, 0.1), p=2.0, cuts=2)
+    st.part(gl, None, glow=hx(0xD8ECEE))
+
+
 ARENA_DECOR = {"tar_pits": decor_tar_pits, "frostfang": decor_frostfang, "kingsmoat": decor_kingsmoat,
                "powder_bay": decor_powder_bay, "iron_front": decor_iron_front, "neon_harbor": decor_neon_harbor,
-               "orbital_ring": decor_orbital_ring, "chrono_rift": decor_chrono_rift}
+               "orbital_ring": decor_orbital_ring, "chrono_rift": decor_chrono_rift, "stone_trail": decor_stone_trail,
+               "bronze_road": decor_bronze_road, "desert_apron": decor_desert_apron, "future_promenade": decor_future_promenade}
 
 
 def finish_ground(arr):
@@ -918,6 +1190,261 @@ def render_ground(arena, out, install=True, log=print):
     log(f"[ground.{arena}] {size // 1024} KB")
     if install:
         dest = os.path.join(REPO, "public", "art", "ground")
+        os.makedirs(dest, exist_ok=True)
+        shutil.copyfile(dst, os.path.join(dest, f"{arena}.webp"))
+    return size
+
+
+
+# -- the arenas' verge strips (item 55 audit 2, art-1) ----------------------------------------------------------------
+# The age owns the ground and the arena owns the weather and a strip of props along the lane's back verge (DESIGN
+# A11, amended 2026-12-25): never in the walking lane. A strip is transparent, drawn over the ground of every half whose
+# ground kind takes it (`src/visuals/ageGround.ts` VERGE_ON): tar seeps belong to soil, beacons to a deck or the Moon.
+VERGE_FRAME = {"yTop": -84.0, "height": 64.0}
+VERGE_SY = (-38.0, -29.0)                                 # the verge band behind the lane (the lane's feet start at -16)
+
+
+def _verge_runs(q, xa, xb, gap=(140, 420)):
+    """Group centres along the verge at uneven spacing (a run of props, then a gap)."""
+    x = xa + q.uniform(20, 120)
+    while x < xb:
+        yield x
+        x += q.uniform(*gap)
+
+
+def verge_tar_pits(st, q, xa, xb):
+    """Tar seeps along the verge: flat glossy black pools with an oily edge, a slow bubble; blackened sedge round them;
+    the long bones and a tusk of what the tar caught."""
+    stain, edge, tar, sedge, bone, sheen = Geo(), Geo(), Geo(), Geo(), Geo(), Geo()
+    for x in _verge_runs(q, xa, xb, (150, 400)):
+        sy = q.uniform(-36, -31)
+        rx = q.uniform(10, 24)
+        y = dpt(sy)
+        # (in game at phone 1x: black ovals at the verge still read as holes) a raised oily rim the pool brims to, a
+        # warm brown-black tar, a long sky glint across it
+        rock(stain, (x, y, 0.1), (rx * 1.4, rx * 1.2, 0.1), seed=int(x), jag=0.26, p=2.0, cuts=3)
+        rock(edge, (x, y, 0.6), (rx * 1.12, rx * 0.96, 0.7), seed=int(x) + 5, jag=0.2, p=2.0, cuts=3)
+        rock(tar, (x, y, 1.0), (rx, rx * 0.84, 0.5), seed=int(x) + 5, jag=0.2, p=2.0, cuts=3)
+        sheen.blob((x - rx * 0.15, y + rx * 0.25, 1.6), (rx * 0.55, 1.2, 0.05), p=2.0, cuts=2)
+        if q.random() < 0.6:
+            br = q.uniform(1.8, 3.0)
+            tar.blob((x + q.uniform(-0.4, 0.4) * rx, y, 0.5), (br, br, br * 0.6), p=2.0, cuts=2)
+        for k in range(q.randint(2, 4)):                 # blackened sedge at the pool's back edge
+            sx = x + q.uniform(-rx, rx)
+            sh = q.uniform(6, 11)
+            for j in range(3):
+                a = q.uniform(-0.5, 0.5)
+                sedge.capsule((sx + j * 1.4, y + rx, 0), (sx + j * 1.4 + math.sin(a) * sh * 0.6, y + rx, sh), 0.8, 0.25, segs=5, rings=2)
+        if q.random() < 0.35:                            # a long bone half sunk at the pool's edge
+            a = q.uniform(-0.3, 0.3)
+            L = q.uniform(10, 16)
+            bone.capsule((x + rx * 0.6, y - 2, 0.6), (x + rx * 0.6 + math.cos(a) * L, y - 2 + math.sin(a) * 3, 1.6), 1.8, 1.5)
+    tx = xa + q.uniform(0.3, 0.45) * (xb - xa)            # the tusk rising out of one seep and curling over
+    ty = dpt(-33)
+    rock(stain, (tx, ty, 0.1), (36, 30, 0.1), seed=77, jag=0.24, p=2.0, cuts=3)
+    rock(tar, (tx, ty, 0.26), (28, 22, 0.1), seed=78, jag=0.2, p=2.0, cuts=3)
+    prev = (tx, ty, 0.2)
+    for k in range(1, 10):
+        th = math.radians(76 - 124 * (k - 0.5) / 9)
+        nxt = (prev[0] + math.cos(th) * 4.6, prev[1], prev[2] + math.sin(th) * 4.6)
+        bone.capsule(prev, nxt, 3.0 - 2.3 * (k - 1) / 9, 3.0 - 2.3 * k / 9)
+        prev = nxt
+    st.part(stain, 0x4A3E32, outline=0.0, highlight=False)
+    st.part(edge, 0x7A6A58, outline=0.3, highlight=False)
+    st.part(tar, 0x2A201A, outline=0.0, finish="gloss", highlight=False)
+    st.part(sheen, None, glow=hx(0xB8B4AC))
+    st.part(sedge, 0x4A4A30, outline=0.3, finish="hair")
+    st.part(bone, 0xD8CCB2, outline=0.45)
+
+
+def verge_frostfang(st, q, xa, xb):
+    """The pass's snow: wind-shaped drifts along the verge with a long lee tail, frost-rimed boulders with snow caps,
+    a few frozen stalks poking through."""
+    gs, gs2, gr, gc, gk = Geo(), Geo(), Geo(), Geo(), Geo()
+    for x in _verge_runs(q, xa, xb, (90, 260)):
+        sy = q.uniform(-37, -30)
+        w = q.uniform(18, 52)
+        rock(gs, (x, dpt(sy), 1.2), (w, 7, w * 0.12 + 2.5), seed=int(x), jag=0.22, p=2.0, cuts=3)
+        rock(gs2, (x + w * 0.7, dpt(sy + 1), 0.8), (w * 0.8, 5, w * 0.06 + 1.6), seed=int(x) + 3, jag=0.3, p=2.0, cuts=3)
+        if q.random() < 0.4:
+            r = q.uniform(5, 9)
+            rx = x - w * 0.6
+            rock(gr, (rx, dpt(sy + 2), r * 0.6), (r * 1.3, r, r * 0.9), seed=int(x) + 11, jag=0.25, p=2.2, cuts=3)
+            rock(gc, (rx - r * 0.1, dpt(sy + 2), r * 1.3), (r * 1.0, r * 0.8, r * 0.35), seed=int(x) + 13, jag=0.2, p=2.0, cuts=3)
+        for k in range(q.randint(0, 3)):
+            kx = x + q.uniform(-w, w)
+            kh = q.uniform(6, 12)
+            gk.capsule((kx, dpt(sy - 1), 0), (kx + q.uniform(-2, 2), dpt(sy - 1), kh), 0.6, 0.3, segs=5, rings=2)
+    st.part(gs, 0xF2F6FA, outline=0.3)
+    st.part(gs2, 0xDDE6EE, outline=0.0, highlight=False)
+    st.part(gr, 0x7C8898, outline=0.4)
+    st.part(gc, 0xF4F8FC, outline=0.25)
+    st.part(gk, 0x8A8670, outline=0.25, finish="hair")
+
+
+def verge_kingsmoat(st, q, xa, xb):
+    """The moat country's verge: clumps of bulrushes with their brown heads, flag iris leaves, an old palisade stake
+    leaning here and there."""
+    gl, gh, gs = Geo(), Geo(), Geo()
+    for x in _verge_runs(q, xa, xb, (90, 280)):
+        sy = q.uniform(-36, -30)
+        y = dpt(sy)
+        for k in range(q.randint(10, 20)):
+            bx = x + q.uniform(-20, 20)
+            h = q.uniform(14, 28)
+            a = q.uniform(-0.18, 0.18)
+            top = (bx + math.sin(a) * h, y, h)
+            gl.capsule((bx, y, 0), top, 0.9, 0.4, segs=5, rings=2)
+            if k % 3 == 0:                               # a bulrush head
+                gh.capsule((top[0] - math.sin(a) * 4.5, y, h - 4.5), (top[0] - math.sin(a) * 0.5, y, h - 0.5), 1.8, 1.6, segs=8, rings=3)
+        if q.random() < 0.3:
+            sx = x + q.uniform(20, 40)
+            lean = q.uniform(-4, 4)
+            gs.capsule((sx, dpt(sy - 2), -1), (sx + lean, dpt(sy - 2), q.uniform(12, 18)), 1.8, 1.5)
+    st.part(gl, 0x6E7E46, outline=0.3, finish="hair")
+    st.part(gh, 0x6A4A30, outline=0.3)
+    st.part(gs, 0x5E4E3C, outline=0.4)
+
+
+def verge_powder_bay(st, q, xa, xb):
+    """The bay's strand: marram grass in tussocks, bleached driftwood, a coil of old hawser, shells."""
+    gg, gd, gr, gsh = Geo(), Geo(), Geo(), Geo()
+    for x in _verge_runs(q, xa, xb, (80, 260)):
+        sy = q.uniform(-36, -30)
+        y = dpt(sy)
+        for k in range(q.randint(3, 6)):                 # a tussock
+            tx = x + q.uniform(-22, 22)
+            for j in range(8):
+                a = q.uniform(-0.7, 0.7)
+                h = q.uniform(11, 19)
+                gg.capsule((tx + j * 1.1, y, 0), (tx + j * 1.1 + math.sin(a) * h, y, h * math.cos(a * 0.5)), 0.9, 0.25, segs=5, rings=2)
+        r = q.random()
+        if r < 0.45:                                     # driftwood, bleached, a stub of a branch
+            L = q.uniform(18, 34)
+            a = q.uniform(-0.15, 0.15)
+            dx = x + 22
+            gd.capsule((dx, y - 2, 2.0), (dx + L, y - 2 + a * 10, 2.4), 2.4, 1.8)
+            gd.capsule((dx + L * 0.4, y - 2, 3.0), (dx + L * 0.5, y - 2, 8.0), 1.2, 0.8)
+        elif r < 0.42:                                   # a coil of hawser
+            cx = x + 26
+            for k in range(3):
+                rr = 5.6 - k * 1.5
+                gr.lathe([(rr, 0), (rr + 1.3, 0.6), (rr, 1.2)], (cx, y - 2, 0.2 + k * 1.1), (cx, y - 2, 1.4 + k * 1.1), segs=16)
+        for k in range(q.randint(0, 3)):
+            sx = x + q.uniform(-30, 30)
+            gsh.blob((sx, dpt(sy + q.uniform(-2, 3)), 0.5), (1.6, 1.3, 0.6), p=2.0, cuts=2)
+    st.part(gg, 0x9CA068, outline=0.3, finish="hair")
+    st.part(gd, 0xC8BCA8, outline=0.4)
+    st.part(gr, 0x8A7A5C, outline=0.35)
+    st.part(gsh, 0xF0E8DC, outline=0.25)
+
+
+def verge_iron_front(st, q, xa, xb):
+    """The front's verge: a low wall of sandbags in short runs, screw pickets with sagging wire between them."""
+    gb, gp, gw = Geo(), Geo(), Geo()
+    for x in _verge_runs(q, xa, xb, (160, 420)):
+        sy = q.uniform(-36, -32)
+        y = dpt(sy)
+        n = q.randint(3, 7)
+        for k in range(n):                               # sandbags, two courses, each its own lumpy shape
+            for c in range(2 if k < n - 1 else 1):
+                bx = x + k * 9.0 + (4.5 if c else 0.0) + q.uniform(-0.8, 0.8)
+                rock(gb, (bx, y, 2.6 + c * 4.6), (5.0, 4.0, 2.5), seed=int(bx) * 3 + c, jag=0.12, p=2.6, cuts=3)
+        px = x + n * 9 + q.uniform(20, 40)
+        prev = None
+        for k in range(q.randint(2, 4)):                 # pickets and wire
+            top = (px + q.uniform(-1.5, 1.5), dpt(sy - 2), q.uniform(12, 16))
+            gp.capsule((px, dpt(sy - 2), -1), top, 0.9, 0.8)
+            if prev:
+                for zz in (0.5, 0.85):
+                    for j in range(5):
+                        t0, t1 = j / 5, (j + 1) / 5
+                        p0 = (prev[0] + (top[0] - prev[0]) * t0, top[1], (prev[2] + (top[2] - prev[2]) * t0) * zz - 2.2 * math.sin(math.pi * t0))
+                        p1 = (prev[0] + (top[0] - prev[0]) * t1, top[1], (prev[2] + (top[2] - prev[2]) * t1) * zz - 2.2 * math.sin(math.pi * t1))
+                        gw.capsule(p0, p1, 0.35)
+            prev = top
+            px += q.uniform(22, 34)
+    st.part(gb, 0x9A8C68, outline=0.4)
+    st.part(gp, 0x4A4440, outline=0.3, finish="metal")
+    st.part(gw, 0x3A3632, outline=0.2, finish="metal")
+
+
+def verge_neon_harbor(st, q, xa, xb):
+    """The harbour's rain: puddles along the verge taking the grey sky, a drain grate, wet stones at their edges."""
+    gp, gl, gs, gg = Geo(), Geo(), Geo(), Geo()
+    for x in _verge_runs(q, xa, xb, (120, 360)):
+        sy = q.uniform(-36, -31)
+        w = q.uniform(16, 40)
+        y = dpt(sy)
+        rock(gp, (x, y, 0.2), (w, w * 0.8, 0.1), seed=int(x), jag=0.22, p=2.0, cuts=3)
+        gl.blob((x - w * 0.2, y + w * 0.2, 0.32), (w * 0.4, 0.8, 0.05), p=2.0, cuts=2)
+        for k in range(q.randint(1, 3)):
+            s_ = q.uniform(1.6, 3.4)
+            rock(gs, (x + q.uniform(-w, w), y + q.uniform(-w, w) * 0.6, s_ * 0.4), (s_ * 1.3, s_, s_ * 0.8), seed=int(x) + k, jag=0.2, p=2.4, cuts=2)
+        if q.random() < 0.2:
+            gx = x + w + 12
+            for k in range(5):
+                box(gg, (gx + k * 2.2 - 4.4, y, 0.3), (0.6, 6.0, 0.2), p=6, cuts=1)
+    st.part(gp, 0x5C6672, outline=0.0, finish="gloss", highlight=False)
+    st.part(gl, None, glow=hx(0xB8C4CE))
+    st.part(gs, 0x6A6E76, outline=0.35)
+    st.part(gg, 0x2E3036, outline=0.0)
+
+
+def verge_orbital_ring(st, q, xa, xb):
+    """The ring's verge: low marker beacons on short posts at uneven spacing, each with a mint lamp (a light with a
+    reason: the edge of the way), and conduit boxes between them."""
+    gp, gl, gb = Geo(), Geo(), Geo()
+    for x in _verge_runs(q, xa, xb, (110, 300)):
+        y = dpt(q.uniform(-36, -32))
+        gp.lathe([(3.6, 0), (3.0, 1.6), (1.6, 2.8), (1.4, 14.0), (2.6, 15.4), (2.6, 17.4)], (x, y, 0), (x, y, 17.4), segs=14)
+        gl.sphere((x, y, 19.2), 2.1, cuts=2)
+        if q.random() < 0.5:
+            bx = x + q.uniform(24, 60)
+            box(gb, (bx, y, 3.6), (8.0, 5.0, 3.6), p=8, cuts=1)
+    st.part(gp, 0x5A5F6B, outline=0.35, finish="metal")
+    st.part(gl, None, glow="#9CF0D4")
+    st.part(gb, 0x7C828E, outline=0.35)
+
+
+def verge_chrono_rift(st, q, xa, xb):
+    """The rift's verge: clusters of the Moon's violet crystal breaking through, the tallest leaning outward."""
+    from world.scenes.cosmic import B
+    gc, gl = Geo(), Geo()
+    for x in _verge_runs(q, xa, xb, (100, 300)):
+        y = dpt(q.uniform(-36, -31))
+        for k in range(q.randint(4, 8)):
+            h = q.uniform(7, 20) * (1.0 if k else 1.4)
+            a = q.uniform(-0.45, 0.45)
+            bx = x + q.uniform(-13, 13)
+            top = (bx + math.sin(a) * h, y, h * math.cos(a))
+            r = h * 0.22
+            gc.lathe([(r, 0), (r * 1.05, h * 0.75), (0.01, h)], (bx, y, 0), (top[0], y, top[2]), segs=6)
+            if k == 0:
+                gl.capsule((bx + math.sin(a) * h * 0.3, y - r, h * 0.3), (bx + math.sin(a) * h * 0.65, y - r, h * 0.62), r * 0.25, r * 0.15, segs=6,
+                           rings=2)
+    st.part(gc, 0x9A84D4, outline=0.4, finish="gloss")
+    st.part(gl, None, glow="#D8CCF4")
+
+
+VERGE = {"tar_pits": verge_tar_pits, "frostfang": verge_frostfang, "kingsmoat": verge_kingsmoat, "powder_bay": verge_powder_bay,
+         "iron_front": verge_iron_front, "neon_harbor": verge_neon_harbor, "orbital_ring": verge_orbital_ring,
+         "chrono_rift": verge_chrono_rift}
+
+
+def render_verge(arena, out, install=True, log=print):
+    """An arena's verge strip: transparent, the ground's camera and px per lu, screen y -84..-20 lu."""
+    st = Stage("ground", frame=VERGE_FRAME)
+    q = random.Random(sum(map(ord, arena)) * 17 + 5)
+    VERGE[arena](st, q, X0 - 140, X0 + WIDTH + 140)
+    raw = st.render(os.path.join(out, f"verge_{arena}_raw.png"))
+    arr = sheet.load(raw)
+    os.remove(raw)
+    dst = os.path.join(out, f"verge_{arena}.webp")
+    size = save_webp(arr, dst, alpha=True, q=84)
+    log(f"[verge.{arena}] {size // 1024} KB")
+    if install:
+        dest = os.path.join(REPO, "public", "art", "ground", "verge")
         os.makedirs(dest, exist_ok=True)
         shutil.copyfile(dst, os.path.join(dest, f"{arena}.webp"))
     return size

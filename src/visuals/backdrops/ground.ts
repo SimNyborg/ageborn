@@ -1,9 +1,10 @@
 /**
- * Backdrop layer 3 (mid-ground per age, with A17.12 for Bronze, Industrial and Cosmic) and the arena
- * ground and weather layer (DESIGN A11: "The arena controls the ground and weather layer"; A14.1
- * `ground.<arena>`).
+ * Backdrop layer 3 (mid-ground per age, with A17.12 for Bronze, Industrial and Cosmic), the code-painted stand-ins of
+ * the age grounds and the arena's weather (DESIGN A11, amended 2026-12-25: "the age owns the lane ground and the arena
+ * owns the weather"; which ground an age stands on is `../ageGround.ts`).
  */
 import type { AgeId } from '@/contracts/ids';
+import type { GroundId } from '../ageGround';
 import { BACKDROP_PALETTES, darken, lighten, mix, toCss } from '../palette';
 import { blob, circle, ellipse, join, poly, rect, rrect } from '../svg';
 import { mulberry32 } from '@/core/rng';
@@ -246,9 +247,12 @@ interface GroundPalette {
   accent: number;
 }
 
-const GROUNDS: Record<ArenaId, GroundPalette> = {
-  tar_pits: { top: 0x8a7a62, face: 0x6b5b48, deep: 0x4e4236, detail: 0x2c2724, accent: 0xe8dcc4 },
-  frostfang: { top: 0xe9eef2, face: 0xb8c4cf, deep: 0x8c98a6, detail: 0xcfe0ea, accent: 0xffffff },
+/** The stand-in palettes of the grounds (the pre-rendered grounds' own colours, `grounds.py` GROUNDS). */
+const GROUNDS: Record<GroundId, GroundPalette> = {
+  stone_trail: { top: 0x8c7c5e, face: 0x6e5e46, deep: 0x4e4234, detail: 0x4a4e58, accent: 0xe8dcc4 },
+  bronze_road: { top: 0xc6b088, face: 0xa88c66, deep: 0x7c664a, detail: 0x9c9a90, accent: 0xb4643c },
+  desert_apron: { top: 0xb4ae9e, face: 0xc2ac84, deep: 0x947e5c, detail: 0x8e887a, accent: 0xe0b040 },
+  future_promenade: { top: 0xbcc0c2, face: 0x76925e, deep: 0x56724e, detail: 0xe8eaec, accent: 0x8eb8bc },
   kingsmoat: { top: 0x7e9160, face: 0x6c6252, deep: 0x4f4a42, detail: 0x9aa7ae, accent: 0x8fa9b8 },
   powder_bay: { top: 0xd9c9a2, face: 0xb49e78, deep: 0x8c7a5c, detail: 0x7a6552, accent: 0xa5bcc2 },
   iron_front: { top: 0x7a7060, face: 0x5c5448, deep: 0x433d36, detail: 0x3a3632, accent: 0x9a9084 },
@@ -263,7 +267,8 @@ export function arenaId(arena: string): ArenaId {
   return (ARENAS as readonly string[]).includes(id) ? (id as ArenaId) : 'tar_pits';
 }
 
-export function paintGround(ctx: Ctx2D, arena: ArenaId, f: LayerFrame): AmbientSpec[] {
+/** Paints a ground's code stand-in (until its pre-rendered image loads, and in headless tests). */
+export function paintGround(ctx: Ctx2D, arena: GroundId, f: LayerFrame): AmbientSpec[] {
   const g = GROUNDS[arena];
   const seed = seedOf(`ground.${arena}`);
   const n = fbm(seed, 60, 3);
@@ -285,22 +290,20 @@ export function paintGround(ctx: Ctx2D, arena: ArenaId, f: LayerFrame): AmbientS
   ctx.fillStyle = toCss(darken(g.top, 0.12));
   ctx.fillRect(f.x0, 28, f.width, 4);
   const rnd = fbm(seed + 3, 9, 1);
-  ambient.push(...groundAmbient(arena));
   switch (arena) {
-    case 'tar_pits':
-      paintTarPits(ctx, f, g, seed);
+    case 'stone_trail':
+      paintSoil(ctx, f, g, seed);
       break;
-    case 'frostfang':
-      for (let i = 0; i < 14; i++) {
-        const x = f.x0 + i * 130 + 30 * rnd(i);
-        ctx.strokeStyle = toCss(g.detail);
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(x, 60);
-        ctx.lineTo(x + 20, 90);
-        ctx.lineTo(x + 8, 120);
-        ctx.stroke();
-      }
+    case 'bronze_road':
+      for (let i = 0; i < 46; i++) fillPath(ctx, rrect(f.x0 + i * 38 + 8 * rnd(i), 36 + 6 * rnd(i + 50), 34, 56, 8), toCss(i % 3 ? g.detail : darken(g.detail, 0.1), 0.9));
+      break;
+    case 'desert_apron':
+      for (let i = 0; i < 20; i++) fillPath(ctx, rect(f.x0 + i * 90, -24, 2, 50), toCss(darken(g.top, 0.25)));
+      fillPath(ctx, rect(f.x0, 22, f.width, 2), toCss(g.accent, 0.7));
+      break;
+    case 'future_promenade':
+      for (let i = 0; i < 40; i++) fillPath(ctx, rect(f.x0 + i * 46, -24, 1.5, 50), toCss(darken(g.top, 0.22)));
+      fillPath(ctx, rect(f.x0, 124, f.width, 130), toCss(g.accent, 0.9));
       break;
     case 'kingsmoat':
       for (let i = 0; i < 40; i++) fillPath(ctx, rrect(f.x0 + i * 44 + 10 * rnd(i), 36, 36, 12, 5), toCss(g.detail, 0.9));
@@ -389,11 +392,11 @@ function lumpy(cx: number, cy: number, rx: number, ry: number, rng: () => number
 }
 
 /**
- * Tar Pits front soil: glossy tar pools with a trodden rim, bubble rings and a wet highlight, plus
- * pebbles, bones and dry grass along the lane lip. Placement is seeded but irregular, and everything
- * scales up toward the camera (lower on screen) so the strip reads as depth, not a row of holes.
+ * The Stone trail's front soil (the stand-in): soil speckle, pebbles with a lit top, a few old bones and dry grass
+ * along the lane lip. Placement is seeded but irregular, and everything scales up toward the camera (lower on screen)
+ * so the strip reads as depth. Its tar went to the Tar Pits' verge strip (art-1).
  */
-function paintTarPits(ctx: Ctx2D, f: LayerFrame, g: GroundPalette, seed: number): void {
+function paintSoil(ctx: Ctx2D, f: LayerFrame, g: GroundPalette, seed: number): void {
   const rng = mulberry32(seed ^ 0x7a9);
   const r = (): number => rng.next();
   const lipShade = ctx.createLinearGradient(0, 30, 0, 64);
@@ -409,44 +412,10 @@ function paintTarPits(ctx: Ctx2D, f: LayerFrame, g: GroundPalette, seed: number)
     const dark = r() < 0.6;
     fillPath(ctx, lumpy(x, y, 2.4 * s * (0.6 + r()), 1.2 * s * (0.6 + r()), r, 6, 0.3), toCss(dark ? darken(g.face, 0.18) : lighten(g.face, 0.14), dark ? 0.55 : 0.45));
   }
-  // tar pools, spaced irregularly and shifted in depth
-  const pools: [number, number, number][] = [];
-  let x = f.x0 + 40 + 120 * r();
-  while (x < f.x0 + f.width - 40) {
-    const y = 64 + 110 * r();
-    const s = 0.75 + (y - 60) / 180;
-    const rx = (34 + 42 * r()) * s;
-    pools.push([x, y, rx]);
-    x += rx * 2 + 70 + 200 * r();
-  }
-  for (const [px, py, rx] of pools) {
-    const ry = rx * (0.2 + 0.04 * r());
-    fillPath(ctx, lumpy(px, py + ry * 0.25, rx * 1.18, ry * 1.5, r), toCss(darken(g.face, 0.22)));
-    fillPath(ctx, lumpy(px, py, rx * 1.06, ry * 1.25, r), toCss(lighten(g.top, 0.04), 0.55));
-    fillPath(ctx, lumpy(px, py, rx, ry, r, 10, 0.12), toCss(0x241c1a));
-    fillPath(ctx, lumpy(px + rx * 0.08, py + ry * 0.2, rx * 0.8, ry * 0.62, r, 8, 0.1), toCss(0x33282a));
-    // wet sheen: a long thin highlight up-left and a small glint
-    fillPath(ctx, ellipse(px - rx * 0.3, py - ry * 0.45, rx * 0.42, Math.max(1.4, ry * 0.14)), toCss(0xf4ead8, 0.32));
-    fillPath(ctx, ellipse(px + rx * 0.28, py - ry * 0.3, Math.max(2, rx * 0.07), Math.max(1, ry * 0.12)), toCss(0xffffff, 0.45));
-    // bubble rings
-    const bubbles = 1 + Math.floor(r() * 3);
-    ctx.lineWidth = 1.4;
-    for (let b = 0; b < bubbles; b++) {
-      const bx = px + (r() - 0.5) * rx * 1.1;
-      const by = py + (r() - 0.3) * ry * 0.8;
-      const br = 2 + 4 * r();
-      ctx.strokeStyle = toCss(0x6a5a58, 0.75);
-      ctx.beginPath();
-      ctx.ellipse(bx, by, br * 1.6, br * 0.55, 0, 0, Math.PI * 2);
-      ctx.stroke();
-      fillPath(ctx, ellipse(bx - br * 0.5, by - br * 0.2, br * 0.45, br * 0.18), toCss(0xffffff, 0.35));
-    }
-  }
-  // pebbles with a lit top, avoiding the pools
+  // pebbles with a lit top
   for (let i = 0; i < 70; i++) {
     const y = 38 + 190 * r() ** 1.3;
     const px = f.x0 + r() * f.width;
-    if (pools.some(([qx, qy, rx]) => Math.abs(px - qx) < rx * 1.3 && Math.abs(y - qy) < rx * 0.4)) continue;
     const s = (1.6 + 3.4 * r()) * (1 + (y - 30) / 110);
     fillPath(ctx, ellipse(px + s * 0.25, y + s * 0.45, s * 1.25, s * 0.45), toCss(darken(g.deep, 0.25), 0.5));
     fillPath(ctx, lumpy(px, y, s * 1.2, s * 0.8, r, 7, 0.18), toCss(r() < 0.5 ? g.top : mix(g.top, g.face, 0.5)));
@@ -494,4 +463,3 @@ function paintTarPits(ctx: Ctx2D, f: LayerFrame, g: GroundPalette, seed: number)
   ctx.lineCap = 'butt';
 }
 
-export const GROUND_TINTS = GROUNDS;
