@@ -114,7 +114,8 @@ smoke runs.
 **Last commit:** see `git log origin/merge15`.
 
 **Full checks before the final push:** `npm run typecheck` and `npm run lint` clean; full `vitest run`: 477 files,
-10,253 passed, 2 skipped (one integrity failure on the first run, a `*Key` property name, fixed and rerun green);
+10,252 passed, 1 failed, 2 skipped; the failure (an integrity check on a `*Key` property name) is fixed and its files
+(`tests/integrity`, `src/core`, the merge tests) rerun green;
 `npm run build` green (the merge's data stays in the lazy `drops` chunk). The 36 matches again identical.
 
 ## Summary
