@@ -204,4 +204,7 @@ gives the same three. UI-3 touches no file under `sim`, `ai`, `meta` or `content
 - `7d69330` phase 2: the first-seen captions.
 - `20d5aa6` phase 3: the Info preview's drop-3 beats.
 - `d5104e1` merge of `main-ipy06f` 9f9bc0c.
-- phase 4: framing fixes after the screenshots, the inertness proof, this report and the screenshots.
+- `376c3af` phase 4: framing fixes after the screenshots, the inertness proof, this report and the screenshots.
+
+One edit beside my own files: `src/tutorial/test/sigCaptions.test.ts` (drop 1's caption template test, next to
+`hints.ts`) learned the four drop-3 chip words and skips the glint, which has no chip word.
