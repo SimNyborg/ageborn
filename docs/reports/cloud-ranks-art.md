@@ -34,7 +34,7 @@ band and a seat on the bottom band where the badge sits, both made of the army's
 |---|---|---|---|---|
 | `tusk` | Stone | rawhide with sinew wraps, knucklebone corners | two ivory tusks on a rawhide knot | flat stone with moss |
 | `crest` | Hellas | bronze with a running key | horsehair crest in its holder | bronze boss |
-| `helm` | Medieval | oak with iron straps and nails | great helm on wine mantling | heater shield |
+| `helm` | Medieval | oak with iron straps and nails | great helm on azure mantling | azure heater shield |
 | `gorget` | Musket | dark wood with brass edging and braid | bicorne with lace, tassels and cockade | brass gorget on green rosettes |
 | `red_tab` | Great War | riveted steel plate with gussets | Brodie helmet | collar tab with brass buttons |
 | `wings` | Air force | olive canvas with rib tapes and grommets | wooden propeller | silver pilot wings |
@@ -48,7 +48,7 @@ Only the last three move, and only in the live picture, as the Codex frames do.
 
 The army gives the shape; the grade gives the number of marks; the marks always sit like the faces of a die
 (one in the middle, two and three on the diagonal, four as a square, five as a square with a centre). The
-mark shape stays the army's own: ochre dots on a pelt, bronze studs on a boss, gold lozenges on a shield,
+mark shape stays the army's own: ochre dabs on a stretched hide, bronze studs on a boss, gold lozenges on an azure shield,
 braid knots on a gorget, chevrons on a collar tab, sleeve stripes on a wing plate, light strips on a ceramic
 hex, stars on a ringed planet. The top badge is a gold medallion with the fouled anchor under five stars.
 
@@ -126,3 +126,20 @@ stable either way.
 ### Questions
 
 None blocking.
+
+## Phase 1, round 1: FIX from REVIEW-3
+
+1. **Stone badge read as a cookie.** Redrawn as a hide stretched to dry: neck point and four leg points with
+   lacing holes and thongs (full detail only), a dark hair-side rim around a pale scraped flesh side, and the
+   marks as finger dabs of red ochre (a round head dragged into a tail) in place of round chips. Checked at
+   16, 24 and 42 px next to the Bronze boss: no round silhouette left.
+2. **Medieval and Industrial badges were the same red pointed shape at 16 px.** The Medieval shield's field
+   is now azure (`#28508f`, a deep heraldic blue, far from the team blue `#2F7DF6` in value and saturation);
+   the Great War tab keeps its red. The Helm frame follows its badge: its seat shield and the helm's mantling
+   are azure too, so frame and badge stay one set. Checked the rows side by side at 16 px.
+
+The note on crests overlapping tall hats (decision 9) is left for the owner check, as the review says. The
+public API (`RankBadge`, `RankSeat`, `FrameSwap`, `badgeForRank`, `badgeSizeFor`, `RatingGlyph`, the frame
+ids and `FRAME_COLORS`) is unchanged.
+
+![badges after round 1](img/ranks-art-badges.png)

@@ -114,9 +114,9 @@ const helm: FrameArt = {
     // corner irons
     { d: corners('M2 23V6.6Q2 2 6.6 2H23V7.2H9.4Q7.2 7.2 7.2 9.4V23Z'), c: '#4f565e', m: 'metal', sh: 0.9, hl: 0.6, ln: 1.2 },
     { d: corners(ell(4.6, 18.4, 1.1) + ell(18.4, 4.6, 1.1)), c: '#b9c0c7', ln: 0.6 },
-    // the crest: a great helm in its mantling (wine lined with gold, as heraldry draws a crest), with the eye
+    // the crest: a great helm in its mantling (azure lined with gold, as heraldry draws a crest), with the eye
     // slits, the gilt cross that stiffens it, and breaths on one side
-    { d: pair(MANTLING), c: '#8e2a4a', m: 'cloth', sh: 1.6, hl: 1, ln: 1.7 },
+    { d: pair(MANTLING), c: '#28508f', m: 'cloth', sh: 1.6, hl: 1, ln: 1.7 },
     { d: pair('M47 8.6C42 7.8 37.4 9.6 35 13.2M46.4 14.4C44 16.6 41.8 17.8 39.6 18'), c: '#e8c35a', st: true, ln: 1, lo: true },
     ...big([
       { d: 'M50.4 1.8H69.6Q71.2 1.8 71.2 3.4V16.8Q71.2 21.4 66.8 22.4H53.2Q48.8 21.4 48.8 16.8V3.4Q48.8 1.8 50.4 1.8Z', c: '#b8c0c8', m: 'metal', sh: 2.4, hl: 1.4, ln: 1.8 },
@@ -124,9 +124,9 @@ const helm: FrameArt = {
       { d: 'M50.8 8.8H58.4V11.4H50.8ZM61.6 8.8H69.2V11.4H61.6Z', c: '#1f242a', ln: 0 },
       { d: ell(65, 15.6, 0.75) + ell(67.4, 15.6, 0.75) + ell(65, 17.8, 0.75) + ell(67.4, 17.8, 0.75), c: '#2a2f35', ln: 0, lo: true },
     ], 1.12, 1.8, 0.8),
-    // the seat: a heater shield in wine with a gold border, wider than the badge
+    // the seat: a heater shield in azure with a gold border, wider than the badge
     { d: 'M38.6 97.6H81.4V103.6C81.4 110.8 72.8 115.8 60 119.2C47.2 115.8 38.6 110.8 38.6 103.6Z', c: '#d4a437', m: 'gold', sh: 1.8, hl: 1, ln: 2 },
-    { d: 'M41.8 100.4H78.2V103.8C78.2 109.4 70.8 113.4 60 116.2C49.2 113.4 41.8 109.4 41.8 103.8Z', c: '#8e2a4a', m: 'cloth', sh: 1.8, hl: 0, ln: 1.2 },
+    { d: 'M41.8 100.4H78.2V103.8C78.2 109.4 70.8 113.4 60 116.2C49.2 113.4 41.8 109.4 41.8 103.8Z', c: '#28508f', m: 'cloth', sh: 1.8, hl: 0, ln: 1.2 },
   ],
 };
 

@@ -7,7 +7,7 @@
  * middle, two and three on the diagonal, four as a square, five as a square with a centre). A
  * pattern is read at a glance up to five without counting, and it survives the 16 px badge of the found
  * card, where stacked bars and chevrons merge into one stripe. The army keeps its own mark shape
- * (ochre dots, bronze studs, gold lozenges, braid knots, chevrons, sleeve stripes, light strips, stars),
+ * (ochre dabs, bronze studs, gold lozenges, braid knots, chevrons, sleeve stripes, light strips, stars),
  * so the pattern is shared and the look is not. The Medieval shield puts three in the heraldic "two and
  * one". The top rank (40) is the fouled anchor under an arc of five stars.
  */
@@ -104,25 +104,40 @@ interface BadgeArt {
 }
 
 const BADGES: Record<AgeId, BadgeArt> = {
-  // Stone Age war band: a stretched hide, with dots of red ochre pressed on by a fingertip.
+  // Stone army: a hide stretched to dry, its hair side dark, the flesh side pale, laced at the neck and the
+  // four legs; the marks are dabs of red ochre put on with a finger.
   stone: {
     body: [
       {
-        d: 'M24 6.4C27 6.4 29 5 31.4 3.8C32 6.4 33.6 8.2 36.4 8.4C36.6 11.6 38.8 13.4 42 13.8C40.2 17.2 40.2 21 41.2 24.6C42 28.2 41.6 31.8 39.6 34.8C37.8 37.8 37.4 40.6 38.4 43.6C35.4 43.4 32.6 44.2 30.6 45.8C28.6 44.4 26.4 43.6 24 43.6C21.6 43.6 19.4 44.4 17.4 45.8C15.4 44.2 12.6 43.4 9.6 43.6C10.6 40.6 10.2 37.8 8.4 34.8C6.4 31.8 6 28.2 6.8 24.6C7.8 21 7.8 17.2 6 13.8C9.2 13.4 11.4 11.6 11.6 8.4C14.4 8.2 16 6.4 16.6 3.8C19 5 21 6.4 24 6.4Z',
-        c: '#c9a06a',
-        sh: 3.4,
-        hl: 1.8,
-        ln: 2.8,
+        d: 'M24 3.2C26 6 28.6 7.6 31.8 8C35.6 8.4 39.4 7.4 43.6 5.6C42.4 9.6 41.6 12.8 40.8 16C39.8 20.4 40.2 24.6 40.8 28.6C41.4 32.8 42.6 37.6 44.2 42.4C39.8 41.6 35.8 42 32.4 43C29.6 43.8 26.8 45 24 46.6C21.2 45 18.4 43.8 15.6 43C12.2 42 8.2 41.6 3.8 42.4C5.4 37.6 6.6 32.8 7.2 28.6C7.8 24.6 8.2 20.4 7.2 16C6.4 12.8 5.6 9.6 4.4 5.6C8.6 7.4 12.4 8.4 16.2 8C19.4 7.6 22 6 24 3.2Z',
+        c: '#8a5a32',
+        m: 'cloth',
+        sh: 2.6,
+        hl: 1.4,
+        ln: 2.6,
       },
-      // the hair side, in short strokes along the edge
-      { d: 'M12.4 17.2l1.6-.8M35.4 16.6l-1.6-.8M10.6 30.4l1.8.2M37.4 30.2l-1.8.2M16.2 40.2l1.4-1.2M31.8 40.2l-1.4-1.2', c: '#8f6a3c', st: true, ln: 1.2, lo: true },
+      // the flesh side, scraped pale
+      {
+        d: 'M24 9.6C29 11.4 34.6 11 37 12.8C35.6 18 35.6 24 36.6 29.8C37.4 34 37.8 36.8 38.4 39C33.4 38.8 28.4 40.2 24 42.6C19.6 40.2 14.6 38.8 9.6 39C10.2 36.8 10.6 34 11.4 29.8C12.4 24 12.4 18 11 12.8C13.4 11 19 11.4 24 9.6Z',
+        c: '#e2c393',
+        m: 'cloth',
+        sh: 2,
+        hl: 0,
+        ln: 1.4,
+        lc: '#6e4626',
+      },
+      // the lacing holes at the neck and the four legs, with their thongs
+      { d: ell(24, 6.4, 1) + ell(40.4, 8.6, 1) + ell(7.6, 8.6, 1) + ell(40.8, 39.8, 1) + ell(7.2, 39.8, 1), c: '#3a2414', sh: 0, hl: 0, ln: 0, lo: true },
+      { d: 'M24 6.4V1.6M40.4 8.6L44.6 4.4M7.6 8.6L3.4 4.4M40.8 39.8L45.4 44M7.2 39.8L2.6 44', c: '#c9a06a', st: true, ln: 1.3, lo: true },
     ],
     marks: {
       cx: 24,
       cy: 25.4,
-      s: 8.8,
-      glyph: (x, y) => `M${x - 4.4} ${y + 0.2}C${x - 4.6} ${y - 3.2} ${x - 2} ${y - 4.9} ${x + 0.7} ${y - 4.6}C${x + 3.7} ${y - 4.4} ${x + 4.9} ${y - 2} ${x + 4.4} ${y + 1}C${x + 3.9} ${y + 3.9} ${x + 1.5} ${y + 4.9} ${x - 1} ${y + 4.6}C${x - 3.4} ${y + 4.4} ${x - 4.3} ${y + 2.9} ${x - 4.4} ${y + 0.2}Z`,
-      part: { c: '#a8452c', sh: 1.2, hl: 0, ln: 1.4 },
+      s: 6.6,
+      // a dab of ochre: a round head where the finger pressed, dragged into a tail
+      glyph: (x, y) =>
+        `M${x - 1.1} ${y - 2.6}C${x - 1} ${y - 4.6} ${x + 2.6} ${y - 4.8} ${x + 2.7} ${y - 2.4}C${x + 2.8} ${y - 0.8} ${x + 1.2} ${y + 1.6} ${x - 1.2} ${y + 4.2}C${x - 1.8} ${y + 4.8} ${x - 2.4} ${y + 4.2} ${x - 2} ${y + 3.4}C${x - 1.6} ${y + 1.6} ${x - 1.2} ${y - 0.8} ${x - 1.1} ${y - 2.6}Z`,
+      part: { c: '#b4532c', sh: 1, hl: 0, ln: 1.2 },
     },
   },
   // Hellas army: a round bronze boss (an aspis seen small) with a patina field and bright studs.
@@ -141,11 +156,11 @@ const BADGES: Record<AgeId, BadgeArt> = {
       over: { glyph: (x, y) => ell(x - 1.2, y - 1.3, 1.25), part: { c: '#fff1cf', ln: 0 } },
     },
   },
-  // Medieval army: a heater shield, wine with a gold border, charged with gold lozenges.
+  // Medieval army: a heater shield, azure with a gold border (the Great War tab keeps the red), charged with gold lozenges.
   medieval: {
     body: [
       { d: 'M6.4 6.2H41.6V21.6C41.6 32.8 34.4 40.4 24 45C13.6 40.4 6.4 32.8 6.4 21.6Z', c: '#d4a437', m: 'gold', sh: 2.6, hl: 1.6, ln: 2.8 },
-      { d: 'M10.4 10H37.6V21.6C37.6 30.4 32 36.8 24 40.6C16 36.8 10.4 30.4 10.4 21.6Z', c: '#8e2a4a', m: 'cloth', sh: 2.6, hl: 0, ln: 1.6 },
+      { d: 'M10.4 10H37.6V21.6C37.6 30.4 32 36.8 24 40.6C16 36.8 10.4 30.4 10.4 21.6Z', c: '#28508f', m: 'cloth', sh: 2.6, hl: 0, ln: 1.6 },
     ],
     marks: {
       cx: 24,
