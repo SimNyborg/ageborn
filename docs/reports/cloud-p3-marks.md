@@ -278,4 +278,4 @@ the ten infantry and ranged troops, `-b` the rest.
 - What remains: Medieval, Gunpowder and Industrial marks (one round each), the real level-up sound (AUDIO), phase
   2's tricks, and the owner's look.
 
-Last pushed commit: the Bronze round (see `git log origin/p3-marks`).
+Last pushed commit: ea46a0f6 (the Bronze round), plus this line.
