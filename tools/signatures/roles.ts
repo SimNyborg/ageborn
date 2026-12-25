@@ -10,6 +10,13 @@ import { agesOf, unitsOfAge } from '../lib/plans';
 /** Raider (A18.17.3): runs past enemy ranked troops and supports; only melee, forts and the base stop it. */
 export const isRaider = (u: UnitDef): boolean => u.abilities.some((a) => a.kind === 'raider');
 
+/**
+ * A raider card for the raider rush (G5): the `raider` ability, or a held-back raider, today's rules under the Raider
+ * chip (A18.17.12, the `holdback.<card>` variant), so the rush spams the same cards whichever option the drop ships.
+ * The same as `isRaider` on content without a held-back raider.
+ */
+export const isRaiderCard = (u: UnitDef): boolean => isRaider(u) || u.signature?.family === 'raider';
+
 /** Cover (A18.17.3): its shield covers itself and the troops just behind it from straight shots. */
 export const hasCover = (u: UnitDef): boolean => u.abilities.some((a) => a.kind === 'cover');
 

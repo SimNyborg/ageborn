@@ -57,9 +57,12 @@ function plus(id: CardId, ...extra: AbilityDef[]): AbilityDef[] {
   return [...cloneData(today(id).abilities), ...extra];
 }
 
-/** Momentum (A18.17.3): today's ×2 and knockback, a 120 lu run-up and a +50% charge pace. */
+/**
+ * Momentum (A18.17.3): today's ×2 and knockback and a 120 lu run-up; drop 2's chargers charge at +25% pace (F2 round 2:
+ * at drop 1's +50% the Cuirassier closed on braced Grenadiers so fast that they won 25% of the lane row against 83%).
+ */
 function momentum(knockback: number): AbilityDef {
-  return { kind: 'firstHitBonus', multBp: 20000, knockback, idleResetMs: 2000, runUpLu: 120, chargeSpeedBp: 5000 };
+  return { kind: 'firstHitBonus', multBp: 20000, knockback, idleResetMs: 2000, runUpLu: 120, chargeSpeedBp: 2500 };
 }
 
 /** A War Cry (A18.17.3): every `everyMs` up to 8 allies within `radius` get the timed boons; no shield. */
@@ -70,8 +73,8 @@ function warCry(everyMs: number, radius: number, statuses: StatusApply[]): Abili
 /** Shove (A18.17.17): drop 2's shove staggers only, as drop 1's (knockback 0). */
 const SHOVE = { every: 3, knockback: 0 } as const;
 
-/** What a steel shield stops (A18.17.3): bullets and pierce (bolts, harpoons); 2,050 bp, F2's G1 tuning (run 1's 2,500). */
-const STEEL_COVER: Extract<AbilityDef, { kind: 'cover' }> = { kind: 'cover', behindLu: 60, bp: 2050, stops: ['bullet', 'pierce'] };
+/** What a steel shield stops (A18.17.3): bullets and pierce (bolts, harpoons); 1,500 bp, F2's G1 tuning (run 1's 2,500). */
+const STEEL_COVER: Extract<AbilityDef, { kind: 'cover' }> = { kind: 'cover', behindLu: 60, bp: 1500, stops: ['bullet', 'pierce'] };
 
 /** Focus (A18.17.17; F2's G1 tuning): +20% per consecutive hit on one target, up to ×2, reset by 2 s without a hit. */
 const FOCUS = { stepBp: 2000, maxBp: 20000, resetMs: 2000 } as const;
@@ -119,9 +122,9 @@ const gunpowderPatches: Record<CardId, UnitPatch> = {
   },
   balloon_admiral: { signature: sig('balloon_admiral', 'flying', ['fusilier', 'voltigeurs']) },
   // Frenzy "Highland Fury" (replaces its Guard resist): below half health +30% damage and +20% attack speed, the
-  // Minotaur's numbers
+  // Minotaur's numbers; HP 330 (today's 360: F2's G1 tuning)
   highlander: {
-    abilities: [{ kind: 'frenzy', belowHpBp: 5000, damageBp: 3000, attackSpeedBp: 2000 }], descKey: text('highlander'),
+    hp: 330, abilities: [{ kind: 'frenzy', belowHpBp: 5000, damageBp: 3000, attackSpeedBp: 2000 }], descKey: text('highlander'),
     signature: sig('highlander', 'frenzy', ['coehorn_crew', 'cuirassier', 'mesmerist']),
   },
   // Raider; fourth to hold back (HOLD-BACK above); his cask stays; HP 340 (today's 262: F2's G1 tuning). Stopped by
@@ -129,9 +132,9 @@ const gunpowderPatches: Record<CardId, UnitPatch> = {
   // Highlander
   powder_monkey: raider('powder_monkey', ['corsair', 'highlander'], 340),
   // Backstep: within 30 lu of enemy melee, a 60 lu hop back over 0.3 s, every 5 s at most; each skirmisher alone.
-  // HP 50 a skirmisher (today's 73: F2's G1 tuning)
+  // HP 50 and damage 18 a skirmisher (today's 73 and 19: F2's G1 tuning)
   voltigeurs: {
-    hp: 50, abilities: [{ kind: 'backstep', triggerLu: 30, hopLu: 60, hopMs: 300, everyMs: 5000 }], descKey: text('voltigeurs'),
+    hp: 50, attackPatches: { 0: { damage: 18 } }, abilities: [{ kind: 'backstep', triggerLu: 30, hopLu: 60, hopMs: 300, everyMs: 5000 }], descKey: text('voltigeurs'),
     signature: sig('voltigeurs', 'backstep', ['blunderbuss', 'grenadier', 'hussar']),
   },
   blunderbuss: { signature: sig('blunderbuss', 'cone', ['fusilier', 'coehorn_crew', 'hussar']) },
@@ -149,12 +152,12 @@ const gunpowderPatches: Record<CardId, UnitPatch> = {
   rocket_cart: { signature: sig('rocket_cart', 'volley', ['hussar', 'cuirassier']) },
   hussar: { signature: sig('hussar', 'leap', ['fusilier', 'mesmerist', 'highlander']) },
   mesmerist: { signature: sig('mesmerist', 'daze', ['coehorn_crew', 'bronze_cannon']) },
-  // War Cry "Forward!" (replaces the always-on +15% damage aura): every 10 s up to 8 allies within 200 lu move 20%
-  // faster and hit 15% harder for 4 s (the Elk Chieftain's boons, at the Marshal's own radius and his call-in's
-  // period); the call-in and the cleave stay
+  // War Cry "Forward!" (replaces the always-on +15% damage aura): every 8 s (F2; run 1's 10 s) up to 8 allies within
+  // 200 lu move 20% faster and hit 15% harder for 4 s (the Elk Chieftain's boons, at the Marshal's own radius); the
+  // call-in and the cleave stay
   grand_marshal: {
     abilities: [
-      warCry(10000, 200, [{ kind: 'speedBuff', magnitudeBp: 2000, durationMs: 4000 }, { kind: 'damageBuff', magnitudeBp: 1500, durationMs: 4000 }]),
+      warCry(8000, 200, [{ kind: 'speedBuff', magnitudeBp: 2000, durationMs: 4000 }, { kind: 'damageBuff', magnitudeBp: 1500, durationMs: 4000 }]),
       ...cloneData(today('grand_marshal').abilities.filter((a) => a.kind !== 'aura')),
     ],
     descKey: text('grand_marshal'), signature: sig('grand_marshal', 'warCry', ['wall_gunner', 'grenadier', 'voltigeurs']),
