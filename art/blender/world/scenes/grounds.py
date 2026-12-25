@@ -94,14 +94,69 @@ def ground_scene(st, arena):
     if arena == "orbital_ring":
         deck_marks(st, G, xa, xb)
     else:
+        # (the coordinator's pebble pass, after REVIEW's shared nit: 110 stones of one size spread evenly read as a
+        # sprinkle) stones lie as a worn path has them: in small clusters round a bigger stone, a size spread from grit
+        # to fist, a few lone stones between, and few on the walking line down the middle of the lane, where feet and
+        # wheels have pushed them to the sides and into the ruts. Their own stream; the shared one is moved on by what
+        # the old field drew from it, so the tufts and the arena's decor below stay as they were.
+        pr = random.Random(sum(map(ord, arena)) * 7 + 3)
         g, g2 = Geo(), Geo()
-        for i in range(110):
-            x = rnd.uniform(xa, xb)
-            sy = rnd.uniform(-24, 26)
-            s = rnd.uniform(1.6, 4.2)
-            rock(g if i % 3 else g2, (x, dpt(sy), s * 0.4), (s * 1.3, s * 1.1, s * 0.8), seed=i, jag=0.2, p=2.4, cuts=2)
+        n_ = [0]
+
+        # (REVIEW's optional nit on the pebble pass: here and there a cluster sat on an edge tuft's base, stone and grass
+        # one blob at 1x) the tufts' bases, read ahead from a copy of the shared stream just as the tufts below will draw
+        # them; a stone that would sit on one moves along the lane clear of it
+        tufts = []
+        if arena != "chrono_rift":
+            ahead = random.Random()
+            ahead.setstate(rnd.getstate())
+            for _ in range(330):
+                ahead.uniform(0, 1)
+            for tsy, tn in ((-27, 90), (29, 70)):
+                for _ in range(tn):
+                    tx = ahead.uniform(xa, xb)
+                    ahead.uniform(-1.5, 1.5)
+                    for _k in range(3):
+                        ahead.uniform(-0.5, 0.5)
+                        ahead.uniform(0, 5)
+                    tufts.append((tx + 1.6, tsy))
+
+        def stone(x, sy, s, dark):
+            # (the near row's blades rise about 10 lu over their bases) a stone among a tuft's blades moves in toward the
+            # lane's middle, out of the row
+            for tx, tsy in tufts:
+                if abs(x - tx) < s * 1.3 + 5:
+                    j = 2.5 * ((abs(x) * 0.37) % 1.0)     # not all to one line
+                    if tsy > 0 and tsy - 12 < sy < tsy + 2:
+                        sy = tsy - 12.5 - j
+                    elif tsy < 0 and tsy - 2 < sy < tsy + 5:
+                        sy = tsy + 5.5 + j
+            rock(g2 if dark else g, (x, dpt(sy), s * 0.4), (s * 1.3, s * 1.1, s * 0.8), seed=n_[0], jag=0.2, p=2.4, cuts=2)
+            n_[0] += 1
+
+        def lane_sy():
+            while True:                                  # the walking line (|sy - 1| < 7) keeps one stone in four
+                sy = pr.uniform(-24, 26)
+                if abs(sy - 1) > 7 or pr.random() < 0.25:
+                    return sy
+
+        nc = int((xb - xa) / 95)
+        for c in range(nc):                              # the clusters
+            cx = xa + (c + pr.uniform(0.1, 0.9)) * (xb - xa) / nc
+            cy = lane_sy()
+            big = pr.uniform(3.4, 5.2)
+            stone(cx, cy, big, pr.random() < 0.3)
+            for k in range(pr.randint(2, 6)):
+                a = pr.uniform(0, 2 * math.pi)
+                rr = big * pr.uniform(1.2, 3.0)
+                stone(cx + math.cos(a) * rr * 1.5, min(26.0, max(-24.0, cy + math.sin(a) * rr * 0.45)),
+                      pr.uniform(1.0, 2.6), pr.random() < 0.35)
+        for i in range(nc):                              # the lone stones
+            stone(pr.uniform(xa, xb), lane_sy(), pr.uniform(1.6, 3.4), pr.random() < 0.33)
         st.part(g, lt(G["top"], 0.12), outline=0.4)
         st.part(g2, dk(G["top"], 0.15), outline=0.4)
+        for _ in range(330):                             # what the old field drew from the shared stream
+            rnd.uniform(0, 1)
     # the grass edge where the lane meets the verge (tufts on both edges; the Chrono Rift's basalt moon has basalt chips)
     if arena == "chrono_rift":
         basalt_chips(st, rnd, xa, xb)
