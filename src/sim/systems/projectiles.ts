@@ -14,6 +14,7 @@ import { centreDist } from '../geometry';
 import type { AttackRules, UnitRules } from '../rules';
 import { BASE_TARGET, NO_TARGET, type Ctx, type ProjectileRt } from '../state';
 import { alive, findUnit } from '../units';
+import { splashStagger } from '../sig3bRules';
 import { stepDelayed } from './delayedImpact';
 
 export interface FireOpts {
@@ -232,6 +233,9 @@ function collectProjectileImpact(ctx: Ctx, p: ProjectileRt): void {
         imp.strikeBp = p.strikeBp;
         imp.shove = true;
         imp.shoveKb = p.shove ? p.shoveKb : 0;
+      } else {
+        // The splash stagger (signatures drop 3, A18.17.18): a shove shot staggers the impact's primary only.
+        splashStagger(imp, p);
       }
       break;
     default: {
