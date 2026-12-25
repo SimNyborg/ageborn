@@ -3,9 +3,50 @@
 Branch `motion-lib`, cut from `origin/main-ipy06f`. Batch 0 (the library) is done and judged PASS (rounds 1 and 2).
 Batch 1 is under way, one age per push: Stone went out in push 1, Bronze in push 2, Medieval in push 3, Gunpowder in
 push 4, Industrial in push 5; push 6 answers REVIEW's round 1 and push 4 FIX items (see "FIX: batch 1 round 1 and
-push 4") and carries the Modern age (see "Batch 1: Modern"); push 7 carries the Future age (see "Batch 1: Future").
+push 4") and carries the Modern age (see "Batch 1: Modern"); push 7 carries the Future age (see "Batch 1: Future"); push 8, the last of batch 1, carries the Cosmic
+age (see "Batch 1: Cosmic") and the final full checks. Batch 1 is complete: the starters and every age's Commons are
+on the motion library. From here the branch waits for REVIEW; the feedback file is polled every 15 minutes.
 
-## Batch 1: Future (push 7 of 9)
+## Batch 1: Cosmic (push 8 of 8, batch 1 complete)
+
+Every Cosmic Common is on v2: idle, hit and death, the C5 beat where the attack's family fits, a `ready` loop for
+the melee troops (Graviton Halberdier, Star Legionnaire, Crystal Guard). Walks are unchanged (no C8 case in Cosmic).
+The Crystal Guard's `shield_lock` (signature drop) is untouched.
+
+| Troop | Death | Look gate |
+|---|---|---|
+| Graviton Halberdier | `d1.back`: lifted onto his back, the halberd swinging across him, the orb fizzling out | 0.997 |
+| Star Legionnaire | `d1.stagger`: two steps back as the disc collapses, the gladius powering down, flat onto his back | 0.996 (Starlight 0.995) |
+| Ion Ranger | `d1.kneel`: onto his knees with the rifle, a sway back, then folds forward over it | 1.001 |
+| Crystal Guard | `d1.timber`: locks rigid and goes over forward like a felled statue, the facets going dark | 0.993 |
+| Moonlings | `d3.wobble`: wobbles dizzily and sits down hard | 0.999 |
+| Nova Thrower | `d1.crumple`: folds down, the orb pops, glyph X eyes (`kit_future.death_face`) | 1.010 |
+| Swarmling | `heavy.m` at the quick end (tempo 0.8): tips over sideways and rolls on onto its back, the legs curling up | 1.002 |
+| Hover Tank | `vehicle`: the jets cut, it slams down; the pilot jets up, sputters and lands sitting on the deck | 0.993 |
+| Void Skimmer | `vehicle`: the pads cut out, he sits down hard on the skidding board, then keels over backward across it | 0.984 |
+| Asteroid Golem | `d3.slump`: sits down hard, the orbiting pebbles sinking, the arms flung up and out | 1.009 |
+
+Idles are `idle_v3` (small, large for the golem; the vehicles on the keys), hits `hit_v2` by mass (the golem heavy,
+the Crystal Guard armoured). No two Cosmic troops share a death (`cosmic_death_board.jpg`); the two vehicles share
+the table but not the story (the tank's pilot bails onto the deck, the skimmer's rider stays on his board).
+
+Fix the look gate asked for on the way: the Asteroid Golem's team fill was 17.3% on the contact step (its arms and
+the swelling pebble orbit hid the team chest plate). Bringing the arms in made it worse (17.2% on two steps), so the
+arms are now flung up and out as it sits and the orbit swells less: 18% or more on every frame, 1.009.
+
+Final checks (this push closes batch 1): look check on all ten troops and the Starlight skin, failures none;
+`anchors_only.py --check-only` 10 of 10; `gen_unit_manifest.mjs`; `unitSheetPixels.gen.ts` regenerated;
+`check_timing.mjs` ("timing unchanged against HEAD (168 units); impact steps agree with impactAt in 888 sheets ...
+860 clips follow the v2 timing tables"); `pack_portrait_previews.py --check` (match); `npm run typecheck`;
+`npm run lint`; the **full** `npx vitest run`: 461 files, 10,035 tests pass, 2 skipped, 0 fail; `npm run build`
+succeeds. Goldens, SIM_VERSION and the save format are untouched (no sim, AI, meta or save file changed in batch 1).
+Signature sheets restored from HEAD on every render; every attack keeps its `durationMs` and `impactAt`. Committed
+evidence is 7.9 MB of JPEG in all.
+
+Evidence: `cosmic_death_board.jpg`, `cosmic_battle_phone.jpg` (scenario `ml_b1_cosmic_phone`, HEAD above, batch 1
+below; the desktop run was looked at, not committed). No card stage: the dev card list has no Cosmic card.
+
+## Batch 1: Future (push 7 of 8)
 
 Every Future Common is on v2: idle, hit and death, the C5 beat where the attack's family fits, a `ready` loop for
 the melee troops. Walks are unchanged (no C8 case in Future). The library changes this age needed go out with it:
@@ -77,7 +118,7 @@ Answers to `docs/feedback/motion-lib.md`, "batch 1 round 1" and "push 4", item b
 Evidence: `fix_round1_death_board.jpg` (Destrier, Pikeman, Cuirassier with the Dragoon beside it, War Chariot,
 Tuskback beside the Woolly Rhino).
 
-## Batch 1: Modern (push 6 of 9)
+## Batch 1: Modern (push 6 of 8)
 
 Every Modern Common is on v2: idle, hit and death, the C5 beat where the attack's family fits, a `ready` loop for
 the melee troops. Walks are unchanged (no C8 case in Modern).
