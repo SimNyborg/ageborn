@@ -23,7 +23,8 @@ import { sigOffContent, stripSignatures } from '../lib/jobs';
 import { cardBook } from '../../src/ai/book';
 import { changedCards } from '../signatures/cards';
 import { G1_PROBES, gateOf, heldBallReading, liveReading, readReports, runGates } from '../signatures/report';
-import { earlyLevels, generalPlan, heavyShare, newPlayerPlan, plannedGenerals, raidShare, rowsDefaults, rowsJobs, runRows, warPathLevels } from '../signatures/rows';
+import { earlyLevels, generalPlan, heavyShare, liveBotLevel, newPlayerPlan, plannedGenerals, raidShare, rowsDefaults, rowsJobs, runRows, starterDeckPlan, warPathLevels, wpLevelsOf } from '../signatures/rows';
+import { starterLoadout } from '../../src/meta/warplan';
 
 const drop1 = contentFor({ signatures: 1 });
 const tmp = mkdtempSync(path.join(tmpdir(), 'ageborn-gates-'));
@@ -89,14 +90,16 @@ describe('the reported rows (the raid report, G8\'s Heavy share)', () => {
     expect(levels.every((l) => l.tier >= 0 && l.tier <= 10)).toBe(true);
   });
 
-  it('play the War Path\'s Bronze and Medieval levels 1-3 on the drop and on live, the same plans and seeds (review 9b)', () => {
+  it('play the War Path\'s Stone, Bronze and Medieval levels 1-5 on the drop and on live, the same plans and seeds, both decks (review 9b, PLAN 10.9)', () => {
     const o = { ...rowsDefaults('smoke'), shortSeeds: 0, levelSeeds: 0, mirrorMatches: 0, wpSeeds: 2, workers: 0 };
     const levels = earlyLevels(drop1, o);
-    expect(levels.map((l) => l.id)).toEqual(['wp.bronze.l01', 'wp.bronze.l02', 'wp.bronze.l03', 'wp.medieval.l01', 'wp.medieval.l02', 'wp.medieval.l03']);
-    // the levels are the same on the live content: only the cards' rules differ between the two rows
-    expect(earlyLevels(live, o)).toEqual(levels);
+    expect(levels.map((l) => l.id)).toEqual(['stone', 'bronze', 'medieval'].flatMap((r) => [1, 2, 3, 4, 5].map((n) => `wp.${r}.l0${n}`)));
+    expect(rowsDefaults('full').wpLevels).toBe(5);
+    // the levels' bot levels are the drop's own once CONTENT's patch lands; the regions and Generals are the live game's
+    expect(earlyLevels(live, o).map((l) => [l.id, l.general, l.format])).toEqual(levels.map((l) => [l.id, l.general, l.format]));
     const jobs = rowsJobs(drop1, o);
-    expect(jobs).toHaveLength(levels.length * 2 * 2 * 2);
+    // two decks, two contents, two seeds on both sides
+    expect(jobs).toHaveLength(levels.length * 2 * 2 * 2 * 2);
     const shape = (j: (typeof jobs)[number]) => ({ seed: j.seed, format: j.format, level: j.level, plans: j.plans, seats: j.seats, subject: j.subject });
     for (const l of levels) {
       const d = jobs.filter((j) => j.tag === `warpath.${l.id}`);
@@ -107,6 +110,32 @@ describe('the reported rows (the raid report, G8\'s Heavy share)', () => {
       expect(lv.every((j) => j.variant === 'live')).toBe(true);
     }
     expect(gateOf('sigrows', 'warpath.wp.bronze.l01', new Set(), 1, null)).toEqual({ gate: 'WP', info: true });
+    expect(gateOf('sigrows', 'warpath.starter.wp.bronze.l01', new Set(), 1, null)).toEqual({ gate: 'WP', info: true });
+    // the starter deck's rows: the deck a new player owns, the same seeds and seats as the stand-in's
+    const starter = jobs.filter((j) => j.tag === 'warpath.starter.wp.bronze.l03');
+    expect(starter).toHaveLength(4);
+    expect(starter[0]?.plans[0]).toEqual(starterDeckPlan(drop1));
+    expect((starterDeckPlan(drop1).bronze as Loadout).units).toEqual(starterLoadout(drop1 as never, 'bronze').units);
+  });
+
+  it('move one level\'s bot level alone (the wpbot variant, R2F\'s lever): the player keeps the live game\'s', () => {
+    const o = { ...rowsDefaults('smoke'), shortSeeds: 0, levelSeeds: 0, mirrorMatches: 0, wpSeeds: 1, workers: 0 };
+    const id = 'wp.bronze.l03';
+    const was = liveBotLevel(id, 0);
+    expect(was).toBeGreaterThan(1);
+    const v = contentVariant(drop1, `wpbot.${id}-1+wp.medieval.l01-1`);
+    expect(warPathLevels(v, ['bronze']).find((l) => l.id === id)?.botLevel).toBe(was - 1);
+    expect(warPathLevels(v, ['bronze']).find((l) => l.id === 'wp.bronze.l02')?.botLevel).toBe(liveBotLevel('wp.bronze.l02', 0));
+    expect(() => contentVariant(drop1, 'wpbot.wp.bronze.l99-1')).toThrow(/no War Path level/);
+    const jobs = rowsJobs(drop1, { ...o, wpIds: [id, 'wp.bronze.l02'], variant: `wpbot.${id}-1` });
+    expect(wpLevelsOf(drop1, { ...o, wpIds: [id] }).map((l) => l.id)).toEqual([id]);
+    const moved = jobs.filter((j) => j.tag === `warpath.${id}`);
+    // the bot side plays one level lower, the player at the live level; the drop's jobs play the variant
+    expect(moved.map((j) => j.levels)).toEqual([[was, was - 1], [was - 1, was]]);
+    expect(moved.every((j) => j.variant === `wpbot.${id}-1`)).toBe(true);
+    // the live rows and the other level keep both sides at one level
+    expect(jobs.filter((j) => j.tag === `live.warpath.${id}`).every((j) => j.levels === undefined && j.level === was)).toBe(true);
+    expect(jobs.filter((j) => j.tag === 'warpath.wp.bronze.l02').every((j) => j.levels === undefined)).toBe(true);
   });
 
   it('report each early level\'s win rate on the drop, on live and their paired difference', async () => {
@@ -114,8 +143,9 @@ describe('the reported rows (the raid report, G8\'s Heavy share)', () => {
     setSignatureDrop(1);
     try {
       const r = await runRows({ ...rowsDefaults('smoke'), shortSeeds: 0, levelSeeds: 0, mirrorMatches: 0, wpRegions: ['bronze'], wpLevels: 1, wpSeeds: 2, workers: 0 }, drop1);
-      expect(r.data.warPath.map((x) => x.id)).toEqual(['wp.bronze.l01']);
+      expect(r.data.warPath.map((x) => `${x.deck}:${x.id}`)).toEqual(['standin:wp.bronze.l01', 'starter:wp.bronze.l01']);
       const row = r.data.warPath[0];
+      expect(r.checks.find((x) => x.id === 'warpath.starter.wp.bronze.l01')?.value).toMatch(/^drop .*; live .*; drop − live /);
       expect(row?.matches).toBe(4);
       expect(row?.diff.n).toBe(2);
       const c = r.checks.find((x) => x.id === 'warpath.wp.bronze.l01');
