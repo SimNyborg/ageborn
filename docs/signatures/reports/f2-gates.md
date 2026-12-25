@@ -13,7 +13,8 @@ Worktree `S/wt-sig-gates`, branch `f2-gates` (from `f2-lead` 7d3aff8: `main-ipy0
   batch and the nine drop-1 references, which this round plays since drop 1's content moved, d20a3fe7; no Legion, no
   bench), in three shards of about 95-100 minutes, or five of about an hour (`shards_5`). The README has the shard
   table and the merge. To watch in the reading (the lead): `raider_rush` in `short.medieval` (25-27% locally, at the
-  25% ceiling) and the Highlander (today's card already 3 over drop 1 on drop 2's content).
+  25% ceiling) and the Highlander (today's card already 3 over drop 1 on drop 2's content). Measured commit 3eabfd9;
+  the tiny check of all 59 there exits 0 with no crash.
 - 2026-12-25 ~05:55 UTC: the Carbineer's self probe per the lead's ruling (next commit): the Carbineer is read on itself,
   today's card in its own slot (the `today.carbineer` twin) against the drop's baseline, judged against 0; the Bomb
   Bowler's row stays as information. `balance --today-self`, `run.sh` batch `g1p.carbineer` (`carbineer:industrial:self`

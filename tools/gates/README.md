@@ -200,7 +200,9 @@ With five machines (`shards_5` in the go file), each runs about an hour:
 The minutes come from drop 2 run 1's cloud report times, and drop 1 run 2's for the references. The lane is scaled to
 400 a row and the forced G6 rows by their row counts. Each layout covers the 59 batches exactly once, checked against
 `run.sh list` with the go file's environment. The shard commands are run 1's, with the shard's expression and no
-append (`run.sh` now names `g5.liverules.short.medieval` itself). Results go to `gates-f2r1-<N>`.
+append (`run.sh` now names `g5.liverules.short.medieval` itself). Results go to `gates-f2r1-<N>`. The tiny check of
+all 59 on the measured commit (here, 2 workers): every batch exits 0, no match crashes, all nine reference folders
+written, and the self probe's row reads as G1P's `today − drop`.
 
 **The merge** (on a checkout of the measured commit):
 
