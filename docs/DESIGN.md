@@ -2159,7 +2159,7 @@ Bronze, Industrial and Cosmic palettes are in A17.12 (on units the Cosmic cloth 
   - sky gradient
   - silhouettes (mountains → temples → castles → windmills and masts → chimneys and viaducts → city → megastructures → planets and nebulae)
   - mid-ground
-- The arena controls the ground and weather layer. Backdrops stay desaturated and low contrast.
+- The age owns the lane ground and the arena owns the weather (amended 2026-12-25, item 55 audit 2, art-1: a Future city or the Moon no longer stands on tar or grass). Each half of the lane takes its age's ground and the two fade across the seam; the arena adds its weather and a back-verge prop strip, never props in the walking lane. Backdrops stay desaturated and low contrast.
 
 **Bases.** Cave Hold, Ziggurat (Bronze), Keep, Star Fort, Foundry (Industrial), Bunker, Spire, Star Ark (Cosmic) (A17.12). Each has 4 turret mounts stacked vertically, crumble states at 75%, 50% and 25%, a visible Treasury level (from A18.5 the War Council workshop glyph with a progress ring) and a horn icon while Last Stand is armed. Base skins and decorations (A18.9.4) keep the mounts, size and crumble states.
 

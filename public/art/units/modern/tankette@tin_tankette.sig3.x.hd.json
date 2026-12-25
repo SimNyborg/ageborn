@@ -2,22 +2,22 @@
  "frames": {
   "tankette@tin_tankette_charge_00": {
    "frame": {
-    "x": 332,
+    "x": 654,
     "y": 2,
-    "w": 156,
-    "h": 155
+    "w": 311,
+    "h": 308
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 106,
-    "y": 106,
-    "w": 156,
-    "h": 155
+    "x": 213,
+    "y": 213,
+    "w": 311,
+    "h": 308
    },
    "sourceSize": {
-    "w": 359,
-    "h": 278
+    "w": 718,
+    "h": 556
    },
    "anchor": {
     "x": 0.52089,
@@ -26,22 +26,22 @@
   },
   "tankette@tin_tankette_charge_00_team": {
    "frame": {
-    "x": 2,
-    "y": 470,
-    "w": 113,
-    "h": 128
+    "x": 628,
+    "y": 626,
+    "w": 225,
+    "h": 255
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 125,
-    "y": 108,
-    "w": 113,
-    "h": 128
+    "x": 250,
+    "y": 216,
+    "w": 225,
+    "h": 255
    },
    "sourceSize": {
-    "w": 359,
-    "h": 278
+    "w": 718,
+    "h": 556
    },
    "anchor": {
     "x": 0.52089,
@@ -50,22 +50,22 @@
   },
   "tankette@tin_tankette_charge_01": {
    "frame": {
-    "x": 180,
-    "y": 320,
-    "w": 155,
-    "h": 145
+    "x": 2,
+    "y": 626,
+    "w": 309,
+    "h": 290
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 110,
-    "y": 116,
-    "w": 155,
-    "h": 145
+    "x": 220,
+    "y": 232,
+    "w": 309,
+    "h": 290
    },
    "sourceSize": {
-    "w": 359,
-    "h": 278
+    "w": 718,
+    "h": 556
    },
    "anchor": {
     "x": 0.52089,
@@ -74,22 +74,22 @@
   },
   "tankette@tin_tankette_charge_01_team": {
    "frame": {
-    "x": 246,
-    "y": 602,
-    "w": 118,
-    "h": 121
+    "x": 241,
+    "y": 1179,
+    "w": 236,
+    "h": 241
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 122,
-    "y": 119,
-    "w": 118,
-    "h": 121
+    "x": 244,
+    "y": 238,
+    "w": 236,
+    "h": 241
    },
    "sourceSize": {
-    "w": 359,
-    "h": 278
+    "w": 718,
+    "h": 556
    },
    "anchor": {
     "x": 0.52089,
@@ -100,20 +100,20 @@
    "frame": {
     "x": 2,
     "y": 2,
-    "w": 161,
-    "h": 155
+    "w": 322,
+    "h": 308
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 101,
-    "y": 106,
-    "w": 161,
-    "h": 155
+    "x": 202,
+    "y": 213,
+    "w": 322,
+    "h": 308
    },
    "sourceSize": {
-    "w": 359,
-    "h": 278
+    "w": 718,
+    "h": 556
    },
    "anchor": {
     "x": 0.52089,
@@ -122,22 +122,22 @@
   },
   "tankette@tin_tankette_charge_02_team": {
    "frame": {
-    "x": 119,
-    "y": 470,
-    "w": 113,
-    "h": 128
+    "x": 2,
+    "y": 920,
+    "w": 225,
+    "h": 255
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 125,
-    "y": 108,
-    "w": 113,
-    "h": 128
+    "x": 250,
+    "y": 216,
+    "w": 225,
+    "h": 255
    },
    "sourceSize": {
-    "w": 359,
-    "h": 278
+    "w": 718,
+    "h": 556
    },
    "anchor": {
     "x": 0.52089,
@@ -146,22 +146,22 @@
   },
   "tankette@tin_tankette_charge_03": {
    "frame": {
-    "x": 162,
-    "y": 161,
-    "w": 174,
-    "h": 146
+    "x": 669,
+    "y": 314,
+    "w": 347,
+    "h": 291
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 92,
-    "y": 115,
-    "w": 174,
-    "h": 146
+    "x": 185,
+    "y": 231,
+    "w": 347,
+    "h": 291
    },
    "sourceSize": {
-    "w": 359,
-    "h": 278
+    "w": 718,
+    "h": 556
    },
    "anchor": {
     "x": 0.52089,
@@ -170,22 +170,22 @@
   },
   "tankette@tin_tankette_charge_03_team": {
    "frame": {
-    "x": 2,
-    "y": 602,
-    "w": 118,
-    "h": 123
+    "x": 689,
+    "y": 920,
+    "w": 235,
+    "h": 245
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 122,
-    "y": 118,
-    "w": 118,
-    "h": 123
+    "x": 245,
+    "y": 237,
+    "w": 235,
+    "h": 245
    },
    "sourceSize": {
-    "w": 359,
-    "h": 278
+    "w": 718,
+    "h": 556
    },
    "anchor": {
     "x": 0.52089,
@@ -195,21 +195,21 @@
   "tankette@tin_tankette_charge_04": {
    "frame": {
     "x": 2,
-    "y": 161,
-    "w": 156,
-    "h": 155
+    "y": 314,
+    "w": 311,
+    "h": 308
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 106,
-    "y": 106,
-    "w": 156,
-    "h": 155
+    "x": 213,
+    "y": 213,
+    "w": 311,
+    "h": 308
    },
    "sourceSize": {
-    "w": 359,
-    "h": 278
+    "w": 718,
+    "h": 556
    },
    "anchor": {
     "x": 0.52089,
@@ -218,22 +218,22 @@
   },
   "tankette@tin_tankette_charge_04_team": {
    "frame": {
-    "x": 236,
-    "y": 470,
-    "w": 113,
-    "h": 128
+    "x": 460,
+    "y": 920,
+    "w": 225,
+    "h": 254
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 125,
-    "y": 108,
-    "w": 113,
-    "h": 128
+    "x": 250,
+    "y": 217,
+    "w": 225,
+    "h": 254
    },
    "sourceSize": {
-    "w": 359,
-    "h": 278
+    "w": 718,
+    "h": 556
    },
    "anchor": {
     "x": 0.52089,
@@ -242,22 +242,22 @@
   },
   "tankette@tin_tankette_charge_05": {
    "frame": {
-    "x": 339,
-    "y": 320,
-    "w": 155,
-    "h": 145
+    "x": 315,
+    "y": 626,
+    "w": 309,
+    "h": 290
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 110,
-    "y": 116,
-    "w": 155,
-    "h": 145
+    "x": 220,
+    "y": 232,
+    "w": 309,
+    "h": 290
    },
    "sourceSize": {
-    "w": 359,
-    "h": 278
+    "w": 718,
+    "h": 556
    },
    "anchor": {
     "x": 0.52089,
@@ -266,22 +266,22 @@
   },
   "tankette@tin_tankette_charge_05_team": {
    "frame": {
-    "x": 368,
-    "y": 602,
-    "w": 118,
-    "h": 121
+    "x": 481,
+    "y": 1179,
+    "w": 236,
+    "h": 240
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 122,
-    "y": 119,
-    "w": 118,
-    "h": 121
+    "x": 244,
+    "y": 239,
+    "w": 236,
+    "h": 240
    },
    "sourceSize": {
-    "w": 359,
-    "h": 278
+    "w": 718,
+    "h": 556
    },
    "anchor": {
     "x": 0.52089,
@@ -290,22 +290,22 @@
   },
   "tankette@tin_tankette_charge_06": {
    "frame": {
-    "x": 167,
+    "x": 328,
     "y": 2,
-    "w": 161,
-    "h": 155
+    "w": 322,
+    "h": 308
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 101,
-    "y": 106,
-    "w": 161,
-    "h": 155
+    "x": 202,
+    "y": 213,
+    "w": 322,
+    "h": 308
    },
    "sourceSize": {
-    "w": 359,
-    "h": 278
+    "w": 718,
+    "h": 556
    },
    "anchor": {
     "x": 0.52089,
@@ -314,22 +314,22 @@
   },
   "tankette@tin_tankette_charge_06_team": {
    "frame": {
-    "x": 353,
-    "y": 470,
-    "w": 113,
-    "h": 128
+    "x": 231,
+    "y": 920,
+    "w": 225,
+    "h": 255
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 125,
-    "y": 108,
-    "w": 113,
-    "h": 128
+    "x": 250,
+    "y": 216,
+    "w": 225,
+    "h": 255
    },
    "sourceSize": {
-    "w": 359,
-    "h": 278
+    "w": 718,
+    "h": 556
    },
    "anchor": {
     "x": 0.52089,
@@ -338,22 +338,22 @@
   },
   "tankette@tin_tankette_charge_07": {
    "frame": {
-    "x": 2,
-    "y": 320,
-    "w": 174,
-    "h": 146
+    "x": 317,
+    "y": 314,
+    "w": 348,
+    "h": 291
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 92,
-    "y": 115,
-    "w": 174,
-    "h": 146
+    "x": 184,
+    "y": 231,
+    "w": 348,
+    "h": 291
    },
    "sourceSize": {
-    "w": 359,
-    "h": 278
+    "w": 718,
+    "h": 556
    },
    "anchor": {
     "x": 0.52089,
@@ -362,22 +362,22 @@
   },
   "tankette@tin_tankette_charge_07_team": {
    "frame": {
-    "x": 124,
-    "y": 602,
-    "w": 118,
-    "h": 123
+    "x": 2,
+    "y": 1179,
+    "w": 235,
+    "h": 245
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 122,
-    "y": 118,
-    "w": 118,
-    "h": 123
+    "x": 245,
+    "y": 237,
+    "w": 235,
+    "h": 245
    },
    "sourceSize": {
-    "w": 359,
-    "h": 278
+    "w": 718,
+    "h": 556
    },
    "anchor": {
     "x": 0.52089,
@@ -410,22 +410,22 @@
  "meta": {
   "app": "ageborn art/blender pipeline",
   "version": "2",
-  "image": "tankette@tin_tankette.sig.x.png",
+  "image": "tankette@tin_tankette.sig3.x.hd.png",
   "format": "RGBA8888",
   "size": {
-   "w": 512,
-   "h": 728
+   "w": 1024,
+   "h": 1428
   },
-  "scale": "1.5",
+  "scale": "3",
   "ageborn": {
    "visualId": "unit.tankette@tin_tankette",
    "name": "Tankette",
    "heightLu": 96,
    "widthLu": 112.2,
-   "pxPerLu": 1.23,
+   "pxPerLu": 2.46,
    "feetPx": [
-    187.0,
-    245.0
+    374,
+    490
    ],
    "anchorsLu": {
     "head": [
@@ -514,8 +514,8 @@
     "frameSuffix": "_team",
     "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
    },
-   "poseSheet": "sig",
-   "drop": null
+   "poseSheet": "sig3",
+   "drop": 3
   }
  }
 }

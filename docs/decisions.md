@@ -4797,6 +4797,26 @@ PLAN-3 section 6.1 items 1-3; DESIGN B15.5 lists the contracts. Choices where th
   overrunner. The sim skips only raiders, so an overrunner at the head of an age's Common Infantry is caught as a
   content error; widening the sim's skip is the lead's call if a roster ever needs it.
 
+## Signatures drop 3 (CONTENT-3): the Modern overlay, C3a (2026-12-25)
+
+- **The Tankette's Momentum keeps `idleResetMs` 2,000**, not the design's 0: the schema's `pos` refuses 0 and the field
+  is unused by a charger that only charges after a clear run; every drop-1 and drop-2 charger carries 2,000.
+- **No Modern plan swap.** Every General's Modern plan keeps the cards drop 3 reshapes (Kettle's Commando and Tankette,
+  Moss's Sandbag Carrier, Boomsworth's Dive Bomber, Rook's Sticky Bomber); each is still a collectable card, so the
+  drop's `meta` stays empty. A test holds it.
+- **The Conscript follows the Trench Raider's 49 → 48** (17 → 16): a camp's levy is built from the age's Infantry
+  Common at compile time (A16.14.3), so the shovel's change reaches it; `plainLevy` strips the cleave and every other
+  field of both Modern levies stays as drop 2 plays it. The Rifle Levy keeps its slow.
+- **A Flying variant has no chip key of its own** (D3-LEAD ruling 14.1, CONTENT-3 3, replacing round 0's
+  `kw.flying.carpet.name`): Flying keeps its chip and rule, its variant only feeds the count. One helper,
+  `kwChipKeys(signature)` in `raw/signatures/keys.ts`, picks the keys: `kw.<family>.<variant>.name`/`.rule` for a
+  variant outside Flying, the family's keys otherwise. `signatureStringKeys` and the screens both call it.
+- **The shared rules lose their numbers** (`kw.warCry.rule`, `kw.daze.rule`): each card states its own timer, and the
+  drop-1 test that read a range from `kw.warCry.rule` now reads each crier's own line (drops 1 and 2), the one hunk of
+  `signatures.drop1.test.ts` drop 3 changes.
+- **The schema's variant rule matches G3a's integrity rule**: a family outside Flying repeats only when the first card
+  and every later card each carry a variant and the variants differ.
+
 ## MEM follow-up: what CI's WebKit number is made of, and three screens the game kept alive (WP5 render, WP7 UI, WP6 audio, WP12 tests; 2026-12-25)
 
 CI's WebKit (Playwright's WPE build, software GL) reports 2.8-4.2 GB of resident memory for the page's content process
@@ -4909,6 +4929,38 @@ PLAN-3 14.1 holds the full text. In short:
 - **The drop-3 field list is data.** `MERGE15_DROP3_FIELDS` with a guard test that no merge tuning writes one;
   C3b's patch-only test imports it.
 
+
+## Signatures drop 3 (SIM-B3, K3b): the EMP switch and the small kinds (2026-12-25)
+
+PLAN-3 section 6.3, DESIGN A18.17.18. Choices where the design left one (each easy to change; the report lists them
+as questions for the lead):
+- **The switch's events.** `hardlight { on: false, by, untilTick }` each time a pulse moves a trooper's end later (a
+  first switch or an extension); a pulse that would not move it (a second Saboteur in the same tick, a shorter switch
+  inside a longer one) is no switch and emits nothing. `hardlight { on: true }` in the formation pass (step 6) of the
+  first tick ≥ the end, never for a dead trooper.
+- **Off is "not a member"** in the formation pass, exactly as a stunned troop: no shield, no link, no role, no grace
+  (one helper, `shieldDown`, replaces `isStunned` in the pass's three checks).
+- **Order inside a pulse** is per enemy in the pulse's own enemy order: strip, switch, stun.
+- **Primed is timers only** (a stunned card whose cycle is ready stays primed); a card's cycle is the first of its
+  `dive`, `emp` and `timeStop`; a diver also waits for its side's lockout (`diveLockTick` read as the tick the lockout
+  ends, to confirm with SIM-A3). The event is emitted at the end of step 7, after every cycle has fired, so a cycle
+  that comes back and fires on the same tick (a foe still close) emits nothing. The observation reads the list the
+  last pass wrote (`ctx.primedOn`, presentation state, never hashed), so it says exactly what the last event said; a
+  card that dies leaves the list without an event.
+- **The volley row runs along the shooter's side's forward direction** (not shooter-to-aim), is kept on the lane, and
+  a shot at the base lands on the base (no offset).
+- **The splash stagger copies the shot's own knockback** (0 for the Assault Gun) through the built `shovePush`, so a
+  future splash shover with knockback would push its primary no further than the shooter's reach.
+- **A pulse with statuses stuns nobody** whatever its freeze values (the schema requires both 0: CONTENT-3).
+- **Heal tags match any one tag** of the list.
+- **The splash stagger is for splash shots only** (review round 1): `projectiles.ts` shares one case among `splash`,
+  `line` and `gateZone` shots, and A18.17.18 names a splash shot, so `splashStagger` checks the impact's area itself
+  (no second hook).
+- **The inert test pins live digests only** (review round 1): drop-1 and drop-2 content changes often (F2 round 2
+  changed `drop2.ts` after 6159b8b), so those runs keep the structural checks (no K3b event, field, slot or
+  `ctx.primedOn`) and leave byte identity to the goldens and the reviewers' bot-vs-bot comparison. The live digests are
+  re-recorded on the merge base, without K3b, whenever a live number change lands.
+
 ## Signatures drop 3 (AI-3): the bots' drop-3 rules behind the switch (2026-12-25)
 
 - **The switch.** Every drop-3 rule (`src/ai/sig3.ts`) checks `CardBook.sig3Active`, true only when a card carries a
@@ -4940,3 +4992,41 @@ PLAN-3 14.1 holds the full text. In short:
   stance block in `brain.ts` keeps its old shape).
 - **The drop-3 bodies live in `src/ai/sig3.ts`** (`sig3Taps`, `commitTap`, `empBallSpot`, `livingFirstOrder`,
   `sig3PowerWeight`); `brain.ts` has one call per hook.
+## Signatures drop 3 (SIM-A3): the delayed impact, Fuse and Dive (2026-12-25)
+
+PLAN-3 section 6.2, K3a; DESIGN A18.17.18. Choices where the design left one (the questions for the lead are in
+`docs/signatures/reports/d3-sim-a.md`):
+- **One record for both kinds** (`DelayedRt` in `sig3aRules.ts`): plain values only, a pid from the shared id counter,
+  kept in pid order in `SimStateRt.delayed` (absent until the first record), hashed under tag −85 only while one is
+  pending. The arrival is a step-10 event among the shots by pid (tie-break 1): `projectiles.ts` calls `stepDelayed`
+  with each arriving shot's pid, then once after the last, which also moves each charge with its carrier.
+- **The source check reads one tick, the arrival tick:** dead, stunned (a stagger is no stun), or under an enemy
+  harmful power whose telegraph runs on that tick (started on it or earlier, not yet landed) and whose effect can hit
+  the source (air for a diver). The zone is the cast's own: a strike's locked unit, a stampede's run (body overlap),
+  any other power's reach area within its zone (the whole area for a lane-reach power). The source's position is read
+  on the arrival tick (question 1 in the report).
+- **A charge sticks when the swing resolves on a primary that is alive and hittable before the now share lands**, so a
+  now share that kills still leaves its charge, which then blows at the last x with every target secondary.
+- **The blast is a derived attack** (`blastAttack`): the planting attack's damage type and type mods as a non-melee
+  point splash of the fuse's radius, `coverPass` set, no on-hit statuses, drag, pull, shove, focus or second fuse; cap
+  `areaMaxTargets` at the swing. An underground carrier is not hit and everything around it is secondary.
+- **A dive "fires nothing"** by dropping the diver's windups at the lock and holding every attack's next swing until
+  the landing tick; no `combat.ts` hook is needed. No `abilityUsed` event for a dive (its `dive` events tell it).
+- **Standing** is `moved === 0` after a movement step and not the spawn mode (`walk` with `moved` 0 only before a
+  troop's first movement step), alive, ground, no fort, not underground, not leaping, and not landed from a Pounce
+  leap or a Backstep hop in the last movement step (FIX round 1: `stepLeap` sets `moved` 0 on the landing tick).
+- **The escort line** is the side's front-most ground mover's p (forts, air, leaping and burrowed troops are no
+  movers) plus `escortLu`; with none out, the side's gate (p 0) plus `escortLu`. Past the line the escort flies back
+  at its speed; short of it, it flies as before but never past it. A stunned diver hangs where it is, in a dive too.
+- **The dive's impact** is a called strike (`sourceKind 'ability'`, `forts` true, no attack, so no shield stops it),
+  range = its search distance, damage `damage` × 100 × level with the damage buff fixed at the lock.
+
+- **Judged at the cast** (the lead's ruling PLAN-3 14.1.1, replacing the arrival-tick zone test): a delayed record
+  carries `caught`, set when an enemy cast that can hit its source starts (step 1) with the living source in its zone
+  while the record is pending, or when the record is made inside a cast already running with the source in its zone.
+  The trailing `stepDelayed` call marks the casts started that tick; an arriving record checks its own tick's casts
+  first. The arrival reads the mark, and death and stun as before. `caught` is hashed with the record.
+- **Displacement and standing** (ruling 14.1, REVIEW-D3S 2): a knockback, pull or drag (step 13) does not stop a troop
+  from standing at the next search if it stood still through the movement step after it; only displacements inside
+  the movement step (a Pounce or Blink landing, a Backstep hop) wait a further step. Asked the lead (question 8).
+
