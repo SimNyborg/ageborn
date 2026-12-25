@@ -1,10 +1,61 @@
 # Signatures drop 3: UI-3's report (chips, glyphs, captions, card detail, showcase)
 
-**Status:** phases 1-4 pushed (chips and glyphs, captions, the Info preview beats, screenshots and the inertness
-proof). Branch `d3-ui` from `main-ipy06f` at 6159b8b (M0), with `main-ipy06f` merged in twice (9f9bc0c, then ab0539ad with
-the lead's rulings round 1).
+**Status:** phases 1-4 pushed, and both FIX sections of feedback round 2 answered (the Repair glyph; the captions'
+four items and four nits, two of them as requests for `src/app`). Branch `d3-ui` from `main-ipy06f` at 6159b8b (M0),
+with `main-ipy06f` merged in three times (9f9bc0c; ab0539ad with the lead's rulings round 1; b4be0cc0).
 Brief: PLAN-3 6.8, the "now, behind the switch" part (section 4). No save change: the save is untouched, so no
 migration and no save-version bump.
+
+## Feedback round 2 (REVIEW-D3V): both FIX sections answered
+
+### Phase 1 round 2: the Repair glyph
+
+Repair no longer reads as a magnifying glass. The spanner's jaw is open (two prongs and a gap, never a ring), the
+spanner is tilted 45 degrees, and the gold nut sits beside the head in the lower right, not inside it. No gear (Repair
+must not read as a setting) and no spark (Fuse has one in the same corner). I drew five candidates and checked them at
+the phone's 18 px badge and the desktop's 22 px badge at scale 1 next to Frenzy, the close X, the Settings gear, Heal,
+Fuse and Squad; the chosen one is in `d3-ui/glyphs.png` (redrawn). No closed ring with a handle is left at 18 px.
+
+### Phase 2 round 1: the captions
+
+1. **A warning covers its subject.** Every drop-3 caption now carries a `subject` in `hints.ts`: the troops it names
+   (the diver; the charge's carrier and planter; the pulse's source; the glinting troop; the hardlight wall) and the
+   lane points it marks (the locked shadow or strip with its half width, the ring, the blast point). The bubble's side
+   is `docs/requests/d3-ui-bubble-avoid.md`, with the exact diff and a test: two read-only getters in `battleView.ts`
+   (a troop's drawn box; a craft is widened by its height, since its body size gave the Dive Bomber 41 px for an 80 px
+   drawing) and `placeFree` in `TutorialBubble.tsx` (six slots: the middle, the two edges, the same three under the top
+   bar; the first clear of the subject and the minimap wins; the slot is kept while it stays clear, so it does not hop).
+   Checked in a real Modern sandbox match on the drop-3 content (a scratch tree, never pushed) with the real
+   `placeFree`, the real CSS and a real Dive Bomber's telegraph: `d3-ui/bubble-dive-right-844.webp`,
+   `-midright-844.webp`, `-middle-844.webp` and `bubble-dive-1280.webp`. With the plane in the middle of a phone screen
+   no slot beside it is clear, so the bubble goes under the top bar and covers the minimap strip for the warning's few
+   seconds; covering the strip briefly costs less than covering the plane. Not checked: a full Quick Battle with the
+   bubble up (the sandbox draws no tutorial bubble), so the reviewer's live check still applies.
+2. **Captions over the HUD's moment banners.** `CaptionGate.moment`: while it is true no caption starts, an urgent one
+   included (it keeps waiting until its blast or landing, then is dropped), and a caption already up stays. Tested in
+   `sigCaptions3.test.ts`. The probe (`.hud-moment` on screen, next to the power hint's probe) is
+   `docs/requests/d3-ui-caption-moment.md`, with the exact diff. It fixes drop 1's calm path too (Momentum over
+   "Blocked at their gate"), which changes no text and no timing when no banner is up. Both requests apply alone or
+   together in either order, on `d3-ui` before and after the merge of b4be0cc0.
+3. **Four lines took three on a phone.** All six drop-3 lines are rewritten to fit two lines at 844x390 and three at
+   1280x720. The test no longer caps characters: `bubbleLines.ts` wraps each line with the real font's advance widths
+   and kerning (the 700 file's metrics fixture the tray test already uses) at the bubble's real width and font size.
+   It reproduces the reviewer's measurements (the old `dive`, `diveStrafe`, `coverHardlight` and `sunderPulse` take
+   three lines at 844, `diveStrafe` four at 1280; every drop-1 and drop-2 line takes two). New lines are checked
+   against a box 8 px narrower than the bubble's 398 px text box, so a font hinting difference cannot push them to a third line.
+4. **Shared captions must be true for drop-3 cards.** The drop-3 cards get lines of their own rather than rewording
+   drop 1 and drop 2 (their text must not change): `hint.sig.momentumRush` for a rush with no knockback (the Tankette:
+   "A slow or a stop ends the rush"), `hint.sig.overrunSmall` for an overrun of small troops only (the Board Bandit),
+   and `hint.sig.shoveShell` for a shove on a splash attack (the Assault Gun: "spoils its swing or aim"). The criteria
+   are rules, not card ids. A test runs over every card of the drop-3 content that can fire each caption and checks it
+   gets drop 3's line, and that live, drop 1 and drop 2 have no such card. On C3a in the scratch tree it passes; the
+   Board Bandit is C3b, so its line is tested on the fixture only.
+
+Nits: N1 the glint caption waits no longer than the card's cycle (else it is dropped and the next bait brings it back),
+and it is never carried behind another caption. N2 no "this ... wall" or "its ability"; one phrasing for downing the
+plane ("Shoot the plane down first") in both Dive lines; a no-break space in every "2 s" and "4 s", with a test. N3 the
+strafe counts as its own caption (`sig.diveStrafe`), so a player who met the bomb still reads the strafe. N4 the merge of
+b4be0cc0 was clean this time.
 
 ## Feedback round 1 (REVIEW-D3V, phase 1): FIX answered
 
@@ -217,13 +268,16 @@ gives the same three. UI-3 touches no file under `sim`, `ai`, `meta` or `content
 
 ## Requests
 
+- `docs/requests/d3-ui-bubble-avoid.md` to the orchestrator: the bubble keeps clear of a drop-3 warning's subject
+  (`src/app`, plus two read-only getters in VIEW's `battleView.ts`).
+- `docs/requests/d3-ui-caption-moment.md` to the orchestrator: a HUD moment banner holds a new caption back.
 - `docs/requests/sig3-ui-variant-keys.md` to CONTENT-3: `signatureStringKeys` should list the variant keys (a proposed
   diff for `keys.ts` and `drops.ts`), and the `kw.fuse`, `kw.dive` and four variant strings are CONTENT-3's.
 
 ## Waiting on others
 
 - **The Future** (the hardlight wall, the Heal variants, the bait on the Sky Hermit and the EMP Saboteur, the Summon
-  variants' chips on screen): C3b and item 15's `ArtAge`. The beats and captions are built and tested on the fixture.
+  variants' chips on screen): C3b (item 15's `ArtAge` is on `main-ipy06f` since b4be0cc0). The beats and captions are built and tested on the fixture.
 - **The strings** `kw.heal.repair`, `kw.heal.mend`, `kw.summon.decoys`, `kw.summon.brood` (name and rule): CONTENT-3,
   with C3b. Until then a variant chip would show its key; no live screen shows one.
 - **The effects** (the charge, the shadow, the strip, the wall's flicker, the glint): VIEW-3.
@@ -238,6 +292,9 @@ gives the same three. UI-3 touches no file under `sim`, `ai`, `meta` or `content
    ×3 against hulls the card is about. I kept the tank; say if the frame matters more.
 3. The War Path nodes: one Modern node for Fuse and Dive, one Future node for the Hermit's pulse, as PLAN-3 6.8 lists.
    Confirm I should write them as a patch file in `docs/requests/` (my reading of "a dev patch"), not on a branch.
+4. Drop 1's Stagger line says "Big troops shrug it off", but the sim's size and Brace resist only the push, never the
+   spoiled swing (`stagger` in the sim). Drop 1's text must not change here, so I only flag it: should a later drop
+   reword it?
 
 ## Commits
 
@@ -251,14 +308,20 @@ gives the same three. UI-3 touches no file under `sim`, `ai`, `meta` or `content
 - `eddf512b` merge of `main-ipy06f` ab0539ad (the lead's rulings round 1), and the rulings commit after it (the
   `kwChipKeys` note in `keyword.ts`, this report).
 
+- `1bc9237e` FIX round 2: the Repair glyph; the captions' subject, two-line copy, drop-3 lines, glint wait and strafe
+  count; the line-fit test.
+- the requests commit (`d3-ui-bubble-avoid.md`, `d3-ui-caption-moment.md`, four screenshots) and the merge of
+  `main-ipy06f` b4be0cc0.
+
 One edit beside my own files: `src/tutorial/test/sigCaptions.test.ts` (drop 1's caption template test, next to
-`hints.ts`) learned the four drop-3 chip words and skips the glint, which has no chip word.
+`hints.ts`) learned the four drop-3 chip words and skips the glint, which has no chip word; round 2 added the strafe's word.
 
 ## Summary
 
-Phases 1-4 are done and pushed, the lead's FIX on phase 1 is answered (`0cacd474`), and the rulings round 1 is merged
-and acted on (the last pushed commit is the one after `eddf512b`). Behind the switch: the variant chips and glyphs,
-the Collection filter's variant keys, the six drop-3 captions and the Info preview's drop-3 beats; live play, drop 1,
-drop 2 and every golden are unchanged (hash-proven), and the save is untouched. Remaining: phase 2's review; calling
-`kwChipKeys` once C3a ships it; the Future's checks on C3b and item 15's `ArtAge`; the War Path teaching nodes as a dev
-patch once C3a is on `main-ipy06f`.
+Phases 1-4 are done and pushed, and both FIX sections of round 2 are answered: Repair is an open spanner with the nut
+beside it; every drop-3 caption names its subject, fits two lines on a phone (measured with the real font), and the
+drop-3 cards that fire a drop-1 or drop-2 caption get a true line of their own. The two `src/app` changes (the bubble
+keeps clear of the subject; a HUD moment holds a caption back) are requests with exact diffs and tests for the
+orchestrator. Live play, drop 1, drop 2 and every golden are unchanged (hash-proven), and the save is untouched.
+Remaining: the review of phases 2-4; the live check of the bubble once the request is applied; `kwChipKeys` and the
+War Path teaching nodes once C3a is on `main-ipy06f`; the Future's checks on C3b.
