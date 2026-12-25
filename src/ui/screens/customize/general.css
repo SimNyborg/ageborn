@@ -569,3 +569,29 @@
     gap: 6px;
   }
 }
+
+/* Queue item 9 (behind the ranks switch): the frame tab's two rows, and a frame's NEW pip. */
+.gen-row {
+  margin: 2px 0 -2px 2px;
+  color: var(--ui-gold-hi);
+  font: 900 12px / 1 var(--ui-font-text);
+  letter-spacing: 0.01em;
+}
+.gen-row:not(:first-child) {
+  margin-top: 8px;
+}
+.gen-tile__new {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  z-index: 3;
+  padding: 0 7px;
+  border: 2px solid var(--ui-ink);
+  border-radius: 99px;
+  background: linear-gradient(180deg, #ff7a6a, #e5413a);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1.45;
+  transform: translateX(-50%);
+}

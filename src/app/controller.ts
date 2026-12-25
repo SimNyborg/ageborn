@@ -608,7 +608,7 @@ export class AppController {
     // A War Path match tells meta which level and difficulty it was (A18.7).
     const input: MatchResultInput = setup.warPath ? { ...ended, warPath: setup.warPath } : ended;
     // the adaptive hints' counts and the signature captions' (A18.17.9), both in `SaveDoc.tutorial.hintsShown`
-    const hints = { ...battle.director.hintsShown(), ...battle.captions.shown() };
+    const hints = { ...battle.director.hintsShown(), ...battle.captions.shown(), ...(battle.leadHints?.shown() ?? {}) };
     // a caption still waiting carries to the next match (F1; the counts stay per profile, so none is lost)
     this.captionCarry = battle.captions.waiting();
     let out: Awaited<ReturnType<typeof finishMatch>> = { save: null, rewards: [], onboarding: null };

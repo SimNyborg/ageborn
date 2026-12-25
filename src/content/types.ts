@@ -504,6 +504,13 @@ export interface OnlineNameTables {
   maxLength: number;
   /** The search pairs within this many trophies of the player, inside the player's arena. */
   trophySpread: number;
+  /**
+   * A found player's rank by arena (index 0 = Arena 1): the lowest, the usual and the highest rank (design item9-item1
+   * 6.6). Drawn only while the ranks switch is on.
+   */
+  rankBands: (readonly [number, number, number])[];
+  /** A found player's frame (6.6): its army's frame, an older service frame, a Codex frame, none (basis points). */
+  frameOddsBp: { army: number; older: number; codex: number; none: number };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -695,10 +702,57 @@ export interface BannerDef {
   nameKey: string;
 }
 
+/**
+ * A profile frame: one of the eight Codex frames (A5.8, `codexLevel`) or one of the nine service frames of the ranks
+ * (queue item 9, design item9-item1 6.3, `rank`). Exactly one of the two is set. A frame with `released: false` stays
+ * in the content (tests and dev pages see it) but no player meets it: it is never granted, offered in Customize or
+ * worn by a found player until its art ships (the release gate, `isCosmeticReleased`).
+ */
 export interface FrameDef {
   id: string;
-  codexLevel: number;
+  /** The Codex Level that grants it (a Codex frame). */
+  codexLevel?: number;
+  /** The rank (1-40) that grants it (a service frame). */
+  rank?: number;
   nameKey: string;
+  released?: boolean;
+}
+
+/**
+ * One service rank (queue item 9, design item9-item1 6.2): forty real ranks in eight armies, one army per age,
+ * five grades each. A rank is earned by lifetime counting wins (A15.5) and never lost. Ids are stable forever:
+ * later content may lower `wins` and rename a rank, never raise a threshold or remove a rank.
+ */
+export interface RankDef {
+  id: string;
+  /** 1-40, the rank's place in the ladder. */
+  index: number;
+  /** The army the rank belongs to: the age whose army it is. */
+  army: AgeId;
+  /** 1-5 inside its army: the badge's mark count. */
+  grade: 1 | 2 | 3 | 4 | 5;
+  /** Lifetime counting wins that reach it (rank 1: 0). */
+  wins: number;
+  /** Dust paid on promotion (20 × index; rank 1 pays nothing). */
+  dust: number;
+  /** The service frame the rank unlocks, if any. */
+  frame?: string;
+  nameKey: string;
+  lineKey: string;
+}
+
+/**
+ * The service ranks (queue item 9). `enabled` is the switch (design item9-item1, addendum A): off for players, so
+ * nothing a player sees changes. Counting wins are counted either way (`stats.countingWins`); with the switch off no
+ * promotion is staged, no Dust is paid, no frame is granted and no found player wears a rank. The 40 rows are outside
+ * `hashedSlice`, so the switch and the table never touch a replay or the content hash.
+ */
+export interface RankTables {
+  enabled: boolean;
+  /** The 40 ranks, by index (`raw/ranks.ts`). */
+  list: RankDef[];
+  /** The army names (`rank.army.<age>`), for the "Called up" line and the Rank card. */
+  armyKeys: Record<AgeId, string>;
 }
 
 export type TitleUnlock =
@@ -1055,6 +1109,8 @@ export interface Content extends CompiledContent {
   dailyModifiers: DailyModifierTables;
   cosmetics: Cosmetics;
   feats: FeatTables;
+  /** The service ranks (queue item 9; behind their switch). */
+  ranks: RankTables;
   /** The War Path campaign (A18.7). */
   warPath: WarPathTables;
   /** X0: units, turrets, powers and forts per age by rarity, slot and kind (`rosterShape.ts`). */
@@ -1080,6 +1136,7 @@ export type MetaTables = Pick<
   | 'dailyModifiers'
   | 'cosmetics'
   | 'feats'
+  | 'ranks'
   | 'warPath'
   | 'rosterShape'
   | 'cardArena'

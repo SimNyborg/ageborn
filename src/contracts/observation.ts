@@ -4,7 +4,7 @@
  * The session keeps a ring of observations and hands a bot a delayed one, so a controller cannot
  * reach undelayed state (DESIGN B6 loop, B10). Positions are `p`, relative to the observer (A2.1).
  */
-import type { StanceMode } from './commands';
+import type { LeadDir, StanceMode } from './commands';
 import type { FormationKind, FortKind, PowerSlot } from './content';
 import type { AgeId, CardId, Side } from './ids';
 import type { SideState, SimState, TestudoPhase } from './sim';
@@ -94,6 +94,21 @@ export interface ObservedEscalation {
   finalBellTick: number | null;
 }
 
+/** The own side's lead state (queue item 28 prototype). Times in ms. */
+export interface ObservedLead {
+  /** Time on the ring now and when full. */
+  ringMs: number;
+  ringMaxMs: number;
+  /** A new lead (not a switch) needs this much on the ring. */
+  startMinMs: number;
+  /** Time until Strike is reloaded (0 = ready). */
+  strikeInMs: number;
+  /** A led troop backs at this share of its pace (bp). */
+  backBp: number;
+  /** The led troop, or null when not leading. */
+  led: { id: number; dir: LeadDir; armed: boolean } | null;
+}
+
 export interface Observation {
   tick: number;
   side: Side;
@@ -131,6 +146,8 @@ export interface Observation {
     turretCards: (CardId | null)[];
     /** My Fort slot; null when the loadout has none (absent before SIM_VERSION 5.0.0). */
     fort?: ObservedFort | null;
+    /** Lead a troop (queue item 28 prototype); absent or null when the match does not allow it. */
+    lead?: ObservedLead | null;
   };
   /** Only what a human could see on screen (DESIGN A7.1). */
   foe: {
@@ -149,6 +166,8 @@ export interface Observation {
     scouted: CardId[];
     /** Their fort recharge ring (public, A16.14.7); null when their loadout has no Fort card. */
     fort?: ObservedFoeFort | null;
+    /** The troop the foe leads (its plume is on screen) and whether its Strike is armed (the glow); null = none. */
+    lead?: { id: number; armed: boolean } | null;
   };
   /** Visible telegraphs; `targetId` is a strike's locked unit (−1 otherwise). */
   telegraphs: { side: Side; slot: PowerSlot; power: CardId; p: number; zone: number; impactTick: number; targetId: number }[];

@@ -61,6 +61,21 @@
   --hud-medal: 44px;
   --hud-gap: 10px;
   --hud-edge-pad: 12px;
+  /*
+   * How far a notched iPhone's sensor housing reaches in from the side in landscape, where it also reaches down into
+   * the tray's top corners: the iPhone X to 12 (insets 44-50 a side, the housing about `inset - 14` deep and 210-226
+   * px long, so it ends 6-40 px below the tray's top edge). Safari reports the same inset on both sides whichever way
+   * the phone is held, so the gold counter keeps clear either way. The Dynamic Island (insets 59-62) ends above the
+   * tray, and other insets are not a housing: 0 there.
+   */
+  --hud-notch: max(
+    0px,
+    min(
+      calc(env(safe-area-inset-left, 0px) - 14px),
+      calc((env(safe-area-inset-left, 0px) - 39px) * 1000),
+      calc((56px - env(safe-area-inset-left, 0px)) * 1000)
+    )
+  );
 
   position: absolute;
   inset: 0;
@@ -398,9 +413,12 @@
   text-overflow: ellipsis;
 }
 
-/* The icon alone: the label keeps its box (so the fit can measure it again when the space grows) but is not drawn. */
+/* The icon alone: the label keeps its box (so the fit can measure it again when the space grows) but is not drawn. The
+   cluster's two round buttons follow one rule: when either label cannot fit even at the floor, both give way to their
+   icons, so a bare Council never stands beside a labelled Evolve (job 11). */
 .hud-cbtn-label.is-off,
-.hud-evolve-label.is-off {
+.hud-evolve-label.is-off,
+.hud-cluster:has(.hud-cbtn-label.is-off, .hud-evolve-label.is-off) :is(.hud-cbtn-label, .hud-evolve-label) {
   visibility: hidden;
 }
 
@@ -1136,9 +1154,10 @@
     margin-top: -5px;
   }
 
+  /* Tags on the rim: "Council" (37 px at 11 px) keeps 2 px of room on a 44 px button (`rimLabelAvail`). */
   .hud-cbtn-label,
   .hud-evolve-label {
-    padding: 0 3px;
+    padding: 0 2px;
   }
 
   .hud-cbtn-sale {
@@ -1151,16 +1170,21 @@
   height: var(--hud-round);
 }
 
-/* Gold counter: gold and income on one line, the army counter under it; a tap opens Economy research.
-   The face is drawn inside the 44 px hit box, so the cluster fits the tray (4.7). */
+/* Gold counter: the gold on one line, the income under it, aligned with the digits; a tap opens Economy research. The
+   army counter is a badge on the stance (A9.2 item 3, A16.1), so four digits fit on every phone. The face is drawn
+   inside the 44 px hit box, so the cluster fits the tray (4.7). */
 .hud-gold {
+  --coin: 22px;
+  --coin-gap: 5px;
+  --gold-px: 22px;
+  --rate-px: 13px;
   position: relative;
   isolation: isolate;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  gap: 1px;
+  gap: 2px;
   width: 100%;
   height: var(--hud-gold-h);
   padding: 0 8px;
@@ -1185,11 +1209,14 @@
 
 @container hud (max-height: 499px) {
   .hud-gold {
-    padding-bottom: 6px;
-  }
-
-  .hud-gold-main {
-    gap: 3px;
+    --coin: 16px;
+    --coin-gap: 3px;
+    --gold-px: 18px;
+    --rate-px: 12px;
+    gap: 1px;
+    /* A notched iPhone in landscape (`--hud-notch`): the housing reaches into the tray's top corner, so the gold
+       starts 2 px past it; the face still runs under it. */
+    padding: 0 8px 6px max(8px, calc(var(--hud-notch) - 12px));
   }
 
   .hud-gold::before {
@@ -1206,25 +1233,43 @@
 .hud-gold-main {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--coin-gap);
   transform-origin: 20% 50%;
+}
+
+.hud-gold-main > svg {
+  flex: none;
+  width: var(--coin);
+  height: var(--coin);
 }
 
 .hud-gold-value {
   color: var(--hud-gold);
   font-family: var(--ui-font-display, system-ui);
-  font-size: 18px;
+  font-size: var(--gold-px);
   font-weight: 900;
   line-height: 1;
   font-variant-numeric: tabular-nums;
   text-shadow: 0 1px 0 var(--hud-ink);
 }
 
+/* The income reads as the gold's subtitle: under the digits, not under the coin. */
 .hud-gold-rate {
+  padding-left: calc(var(--coin) + var(--coin-gap));
   color: var(--hud-dim);
-  font-size: 12px;
+  font-size: var(--rate-px);
   font-weight: 800;
   line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* The army counter, a badge on the stance (A9.2 item 3, A16.1): a small plate in the gold counter's material set into
+   the top of the stance's frame like a legend (on the frame's border and padding, a pixel clear of the buttons), so it
+   names the group it sits on and stays inside the tray (15 px above the frame on phones). It turns red at the cap. */
+.hud-stance-wrap {
+  position: relative;
+  flex: none;
 }
 
 /* A standing Mint's income (queue item 42): the rate turns gold and breathes while it pays */
@@ -1255,17 +1300,28 @@
 }
 
 .hud-army-count {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 3px);
+  z-index: 1;
+  translate: -50% 0;
+  padding: 0 7px;
+  border: 1px solid var(--hud-edge);
+  border-radius: 99px;
+  background: var(--hud-panel);
+  box-shadow: var(--ui-highlight), 0 1px 0 rgba(0, 0, 0, 0.45);
   color: var(--hud-dim);
   font-size: 12px;
   font-weight: 800;
-  line-height: 14px;
+  line-height: 15px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  border-radius: 4px;
+  pointer-events: none;
 }
 
 .hud-army-count.is-full {
   color: var(--hud-bad);
+  border-color: rgba(255, 122, 107, 0.5);
 }
 
 /* Coins landing pop the counter up (MR-79). */
@@ -1432,26 +1488,6 @@
   line-height: 18px;
   font-variant-numeric: tabular-nums;
   transition: color var(--ui-dur-micro) var(--ui-ease-out);
-}
-
-/* Narrow phones: the gold row ("308 +6/s") keeps inside the 92 px cluster, clear of the cards. */
-@container hud (max-height: 499px) and (max-width: 819px) {
-  .hud-gold {
-    padding: 0 5px 6px;
-  }
-
-  .hud-gold-main {
-    gap: 2px;
-  }
-
-  .hud-gold-main > svg {
-    width: 13px;
-    height: 13px;
-  }
-
-  .hud-gold-value {
-    font-size: 16px;
-  }
 }
 
 @container hud (max-height: 499px) and (max-width: 819px) {

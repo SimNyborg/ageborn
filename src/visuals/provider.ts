@@ -15,6 +15,8 @@ import { forgetWorldSheets, renderWorldPortrait } from './adapters/worldPortrait
 import { BASE_SKINS } from './cosmetics/baseSkins';
 import { spriteStripArt, stripInfoUrl, stripRequest, type StripSource } from './adapters/spriteStrip';
 import { forgetPortraitStills, portraitStillBase, warmStillPortrait } from './adapters/atlasPortrait';
+import { forgetPortraitCanvases } from './portraitCanvas';
+import { forgetPreviewSheets } from './adapters/portraitPreview';
 import { AtlasFortView } from './fortViews/atlasFortView';
 import { MintFortView } from './fortViews/mintFortView';
 import { renderMintPortrait } from './fortViews/mintPortrait';
@@ -148,7 +150,8 @@ function mergeWant(had: HoldWant | undefined, w: HoldWant): HoldWant {
 
 /**
  * A portrait request as the provider takes it: the contract's fields, `plate` (WP9, docs/requests/wp9-transparent-
- * portraits.md) and `skinStill` (the battle HUD's training card, queue item 46), both duck-typed.
+ * portraits.md), `skinStill` (the battle HUD's training card, queue item 46) and `preview` (a long list's tiles), all
+ * three duck-typed.
  */
 export interface PortraitAsk {
   card: CardId;
@@ -158,6 +161,11 @@ export interface PortraitAsk {
   side?: Side;
   plate?: boolean;
   skinStill?: boolean;
+  /**
+   * A long list's 48 px preview (POLISH's list tiles, `src/ui/components/portraitPx.ts`): drawn from the preview sheets
+   * where the card has a still (`adapters/portraitPreview.ts`), so a list's previews take two decodes, not two each.
+   */
+  preview?: boolean;
 }
 
 /** How long VS's warm-up keeps a match's opening sheets (the battle's own hold takes over long before). */
@@ -1352,6 +1360,8 @@ export class VisualsArtProvider implements ArtProvider {
     this.forts.releaseDecoded();
     this.procedural.baker.releaseCanvases();
     forgetPortraitStills();
+    forgetPreviewSheets();
+    forgetPortraitCanvases();
   }
 
   /**
@@ -1501,7 +1511,7 @@ export class VisualsArtProvider implements ArtProvider {
     const r = this.forcedPuppet(this.resolve(visualId, tint !== null ? undefined : o.skin));
     const def = r?.def ?? this.missing(visualId);
     const key = r?.key ?? visualId;
-    const req = { key, def, size: o.size, foil: o.foil ?? 'none', side: o.side ?? 0, plate: o.plate !== false, teamPreset: this.preset } as const;
+    const req = { key, def, size: o.size, foil: o.foil ?? 'none', side: o.side ?? 0, plate: o.plate !== false, teamPreset: this.preset, preview: o.preview === true } as const;
     const p = this.portraitAdapter(key, r?.def)
       .then(({ adapter, def: d }) => adapter.portrait({ ...req, def: d }))
       .catch(() => '');
@@ -1517,7 +1527,7 @@ export class VisualsArtProvider implements ArtProvider {
   private portraitKey(o: PortraitAsk): { visualId: VisualId; ask: PortraitAsk; key: string } {
     const visualId = this.visualIdForCard(o.card);
     const ask = o.skin && o.skinStill === true && !this.hasSkinStill(visualId, o.skin) ? { ...o, skin: undefined } : o;
-    const key = `${skinnedVisualId(visualId, ask.skin)}|${ask.foil ?? 'none'}|${ask.size}|${ask.side ?? 0}|${ask.plate === false ? 'bare' : 'plate'}|${this.preset}`;
+    const key = `${skinnedVisualId(visualId, ask.skin)}|${ask.foil ?? 'none'}|${ask.size}|${ask.side ?? 0}|${ask.plate === false ? 'bare' : 'plate'}|${this.preset}${ask.preview === true ? '|preview' : ''}`;
     return { visualId, ask, key };
   }
 

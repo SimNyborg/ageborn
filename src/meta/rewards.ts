@@ -25,7 +25,8 @@
  * same Retreat on the next boot (`src/app/abandon.ts`), so it pays nothing either.
  *
  * Ladder results also move the hidden MMR and the loss streak (loss protection). Every mode updates
- * the profile stats, quest progress and titles. A counting win fills the War Chest (A15.5), and every
+ * the profile stats, quest progress and titles. A counting win fills the War Chest (A15.5) and adds to the
+ * service rank's count (queue item 9; a promotion step only while the ranks switch is on), and every
  * 3rd finished match outside the tutorial turns an allowance banked before 2026-09-30 into a Supply
  * Capsule (A15.4). The returned steps are what the result screen stages one at a time: trophies,
  * Amber, capsule or Clay pip, stars, quest progress, arenas, titles.
@@ -51,6 +52,7 @@ import { planAverageLevelCenti, planHasLegendary } from './warplan';
 import { grantFeats } from './feats';
 import { supplyAfterMatch } from './supply';
 import { addWarChestWin, isCountingWin } from './warChest';
+import { addCountingWin } from './ranks';
 import type { LocalTime } from './time';
 
 /** The player's result: win, loss (retreat included) or draw. */
@@ -266,6 +268,10 @@ export function applyMatchResultAt(
     const w = addWarChestWin(save, t, now, o.age);
     save = w.save;
     steps.push(...w.steps);
+    // Queue item 9: the same win counts toward the service rank (a promotion is staged only with the switch on)
+    const rk = addCountingWin(save, t);
+    save = rk.save;
+    steps.push(...rk.steps);
   }
   if (!retreat) {
     const supply = supplyAfterMatch(save, t, r.mode, now);

@@ -42,6 +42,7 @@ import type { ClipDef } from '../types';
 import { puppetById } from '../library';
 import { renderPortrait } from '../portraits';
 import { portraitStillBase, renderStillPortrait } from './atlasPortrait';
+import { previewSheets, renderPreviewPortrait, renderPreviewWorldPortrait } from './portraitPreview';
 import { partSprite, PuffList, tintPartSprite } from './procedural/shared';
 import { aimedBulge, classicBulge } from '../effects/flight';
 import { leanPolicyOf, unitAimFor, type ClipAim, type LeanPolicy, type UnitAim } from '../unitAim';
@@ -1424,11 +1425,19 @@ export class AtlasAdapter implements VisualAdapter {
     const puppet = puppetById(r.key);
     const color = teamColor(r.side, r.teamPreset);
     if (isWorldSource(r.def.source)) {
-      const url = await renderWorldPortrait({ url: this.url(r.def.source), age: worldSourceAge(r.def.source), size: r.size, foil: r.foil, teamColor: color, plate: r.plate });
+      const wo = { age: worldSourceAge(r.def.source), size: r.size, foil: r.foil, teamColor: color, plate: r.plate };
+      // a long list's preview of a turret card: from the preview sheets' cells of its frames (no sheet decode)
+      const preview = r.preview === true ? await renderPreviewWorldPortrait(previewSheets((p) => this.url(p)), r.def.source, wo) : null;
+      if (preview) return preview;
+      const url = await renderWorldPortrait({ url: this.url(r.def.source), ...wo });
       if (url) return url;
     }
     if (still) {
-      const url = await renderStillPortrait({ url: this.url(still), age: unitSheetAge(r.def.source) ?? (/art\/forts\/([a-z]+)\//.exec(r.def.source)?.[1] as AgeId | undefined) ?? puppet?.age ?? null, size: r.size, foil: r.foil, teamColor: color, plate: r.plate });
+      const o = { url: this.url(still), age: unitSheetAge(r.def.source) ?? (/art\/forts\/([a-z]+)\//.exec(r.def.source)?.[1] as AgeId | undefined) ?? puppet?.age ?? null, size: r.size, foil: r.foil, teamColor: color, plate: r.plate };
+      // a long list's preview: from the preview sheets' cell (two decodes for every card), else from the stills
+      const preview = r.preview === true ? await renderPreviewPortrait(previewSheets((p) => this.url(p)), still, o) : null;
+      if (preview) return preview;
+      const url = await renderStillPortrait(o);
       if (url) return url;
     }
     if (!puppet) return '';
@@ -1666,6 +1675,8 @@ class AtlasUnitView implements UnitView {
   private turned = false;
   private retreatMs = 0;
   private calmMs = 0;
+  /** Led by its player (queue item 28): a backing led troop backpedals, it never turns for home. */
+  private led = false;
   private turnT = -1;
   /** A rider shot that started during a body attack (clock ms of its impact): it may still play `attack_alt` (review N2). */
   private pendingAlt: number | null = null;
@@ -2600,6 +2611,7 @@ class AtlasUnitView implements UnitView {
     this.root.position.set(p.x + this.offsetX, p.y);
     this.rootX = p.x;
     this.poseFacing = p.facing;
+    this.led = p.led === true;
     if (this.turnT < 0 && this.drawnFacing() !== this.facing) this.applyFacing(this.drawnFacing());
     this.root.alpha = p.alpha;
     if (p.roleGlyph !== this.glyphGroup) {
@@ -2767,7 +2779,7 @@ class AtlasUnitView implements UnitView {
   /** Review N4: a retreat longer than `RETREAT_TURN_MS` turns round; standing or advancing turns back. */
   private updateRetreat(dt: number): void {
     if (this.dead || this.gaitV === null) return;
-    const retreating = this.gaitV < -MOVING_SHARE * (this.naturalSpeed() ?? FALLBACK_NATURAL_LU_PER_S) && !this.action && !this.stunned;
+    const retreating = !this.led && this.gaitV < -MOVING_SHARE * (this.naturalSpeed() ?? FALLBACK_NATURAL_LU_PER_S) && !this.action && !this.stunned;
     if (retreating) {
       this.retreatMs += dt;
       this.calmMs = 0;

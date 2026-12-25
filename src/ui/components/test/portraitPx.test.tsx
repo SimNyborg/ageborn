@@ -8,8 +8,8 @@ import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { CardId } from '@/contracts';
-import { clearPortraitCache, defaultKit, UiKitContext, usePortrait, type PortraitRequest } from '../kit';
-import { portraitPx, PORTRAIT_PX_MAX, PORTRAIT_SETTLE_MS, watchPortraitBox } from '../portraitPx';
+import { clearPortraitCache, defaultKit, portraitCacheStats, providerDropPortrait, UiKitContext, UrlCache, usePortrait, type PortraitRequest } from '../kit';
+import { listSpeed, noteListScroll, portraitPx, PORTRAIT_FLING_PX_S, PORTRAIT_FRAME_BUDGET, PORTRAIT_PX_MAX, PORTRAIT_SETTLE_MS, watchPortraitBox } from '../portraitPx';
 import { installDom, type FakeElement } from '../../screens/test/dom';
 
 describe('portraitPx: the size to ask for', () => {
@@ -107,6 +107,145 @@ describe('watchPortraitBox: following the box', () => {
     expect(seen).toEqual([144]);
   });
 
+  /** A list tile's fake view: IntersectionObservers we fire by hand, frames we flush by hand, a clock we set. */
+  function listView(): {
+    ios: { cb: (e: { isIntersecting: boolean }[]) => void; o: { rootMargin?: string } }[];
+    flush: () => void;
+    tile: (seen: number[]) => { far: { cb: (e: { isIntersecting: boolean }[]) => void }; show: { cb: (e: { isIntersecting: boolean }[]) => void }; view: object };
+    clock: { now: number };
+  } {
+    const ios: { cb: (e: { isIntersecting: boolean }[]) => void; o: { rootMargin?: string } }[] = [];
+    class IO {
+      constructor(
+        public cb: (e: { isIntersecting: boolean }[]) => void,
+        public o: { rootMargin?: string },
+      ) {
+        ios.push(this);
+      }
+      observe(): void {}
+      unobserve(): void {}
+      disconnect(): void {}
+    }
+    const frames: (() => void)[] = [];
+    const clock = { now: 1000 };
+    return {
+      ios,
+      clock,
+      flush: () => frames.splice(0).forEach((cb) => cb()),
+      tile: (seen) => {
+        const box = fakeBox(47, 65);
+        const view = (box.el as unknown as { ownerDocument: { defaultView: Record<string, unknown> } }).ownerDocument.defaultView;
+        view['IntersectionObserver'] = IO;
+        view['getComputedStyle'] = () => ({ overflowX: 'visible', overflowY: 'visible' });
+        view['requestAnimationFrame'] = (cb: () => void) => frames.push(cb);
+        view['performance'] = { now: () => clock.now };
+        view['scrollY'] = 0;
+        watchPortraitBox(box.el, 72, 'cover', (px) => seen.push(px), true);
+        // the list's shared observers report entries by target
+        const io = (o: { cb: (e: { isIntersecting: boolean }[]) => void }): { cb: (e: { isIntersecting: boolean }[]) => void } => ({
+          cb: (e) => o.cb(e.map((x) => ({ ...x, target: box.el }))),
+        });
+        return { far: io(ios[ios.length - 2]!), show: io(ios[ios.length - 1]!), view };
+      },
+    };
+  }
+
+  it('with `near` (a long list), every tile asks for its preview as it mounts and its size when about to show', () => {
+    const l = listView();
+    const seen: number[] = [];
+    const t = l.tile(seen);
+    expect(l.ios[0]?.o.rootMargin).toBe('200%');
+    expect(l.ios[1]?.o.rootMargin).toBe('50%');
+    // each start waits for its turn in the next frame's budget
+    expect(seen).toEqual([]);
+    l.flush();
+    expect(seen).toEqual([48]);
+    t.far.cb([{ isIntersecting: true }]);
+    l.flush();
+    expect(seen).toEqual([48]);
+    t.show.cb([{ isIntersecting: true }]);
+    l.flush();
+    expect(seen).toEqual([48, 144]);
+  });
+
+  it('a long list starts at most two full sizes a frame, before any preview, and a tile scrolled past before its turn starts nothing', () => {
+    const l = listView();
+    const seen: number[][] = [[], [], [], [], []];
+    const tiles = seen.map((s) => l.tile(s));
+    expect(PORTRAIT_FRAME_BUDGET).toBe(2);
+    for (const t of tiles) t.show.cb([{ isIntersecting: true }]);
+    // the fourth tile is flung past before its turn
+    tiles[3]!.show.cb([{ isIntersecting: false }]);
+    const full = (): number[] => seen.map((s) => s.filter((px) => px === 144).length);
+    l.flush();
+    expect(full()).toEqual([1, 1, 0, 0, 0]);
+    l.flush();
+    expect(full()).toEqual([1, 1, 1, 0, 1]);
+    l.flush();
+    // then the previews: only the tile that never showed still wants one
+    expect(seen).toEqual([[144], [144], [144], [48], [144]]);
+  });
+
+  it('a tile that leaves the near zone before its turn waits in list order, and the frame’s previews go to the tiles still near', () => {
+    const l = listView();
+    const seen: number[][] = Array.from({ length: 10 }, () => []);
+    const tiles = seen.map((s) => l.tile(s));
+    // tiles 8 and 9 come near; 8 leaves again before its turn (a fling passed it)
+    tiles[8]!.far.cb([{ isIntersecting: true }]);
+    tiles[9]!.far.cb([{ isIntersecting: true }]);
+    tiles[8]!.far.cb([{ isIntersecting: false }]);
+    const got = (): number[] => seen.flatMap((s, i) => (s.length > 0 ? [i] : []));
+    l.flush();
+    // eight previews a frame: tile 9 from the near line, then tiles 0-6 in list order; tile 8 waits for its turn
+    expect(got()).toEqual([0, 1, 2, 3, 4, 5, 6, 9]);
+    l.flush();
+    expect(got()).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(seen.every((s) => s.length === 1 && s[0] === 48)).toBe(true);
+  });
+
+  it('starts no full size while the list is flung faster than 2000 px/s, and at once when it rests', () => {
+    const l = listView();
+    const seen: number[] = [];
+    const t = l.tile(seen);
+    noteListScroll(t.view, 0, 1000);
+    noteListScroll(t.view, 300, 1100);
+    l.clock.now = 1150;
+    expect(listSpeed(t.view, l.clock.now)).toBeGreaterThan(PORTRAIT_FLING_PX_S);
+    t.show.cb([{ isIntersecting: true }]);
+    l.flush();
+    expect(seen).toEqual([48]);
+    l.clock.now = 1300;
+    expect(listSpeed(t.view, l.clock.now)).toBe(0);
+    l.flush();
+    expect(seen).toEqual([48, 144]);
+  });
+
+  it('goes back to its preview two screens away, and asks for its size again once it is about to show', () => {
+    const l = listView();
+    const seen: number[] = [];
+    const t = l.tile(seen);
+    t.far.cb([{ isIntersecting: true }]);
+    t.show.cb([{ isIntersecting: true }]);
+    l.flush();
+    l.flush();
+    // about to show at once: the full size goes first, and no preview is asked for
+    expect(seen).toEqual([144]);
+    // scrolled half a screen away: still within two screens, it keeps its full size
+    t.show.cb([{ isIntersecting: false }]);
+    l.flush();
+    expect(seen).toEqual([144]);
+    // two screens away: back to the preview, at once
+    t.far.cb([{ isIntersecting: false }]);
+    expect(seen).toEqual([144, 48]);
+    // back near, then about to show: its full size on its turn
+    t.far.cb([{ isIntersecting: true }]);
+    l.flush();
+    expect(seen).toEqual([144, 48]);
+    t.show.cb([{ isIntersecting: true }]);
+    l.flush();
+    expect(seen).toEqual([144, 48, 144]);
+  });
+
   it('reports the fallback where there is no layout (the unit tests’ DOM)', () => {
     const seen: number[] = [];
     watchPortraitBox({ ownerDocument: {} } as unknown as HTMLElement, 88, 'cover', (px) => seen.push(px));
@@ -166,5 +305,97 @@ describe('usePortrait: nothing asked before the box is measured', () => {
       await Promise.resolve();
     });
     expect(container.querySelector('[data-testid="pic"]')?.getAttribute('src')).toBe('bonker@208');
+  });
+
+  it('with `release`, a smaller size replacing a larger one lets go of the larger, here and in the provider', async () => {
+    container = installDom().container;
+    const calls: number[] = [];
+    const dropped: number[] = [];
+    const portrait = (o: PortraitRequest): Promise<string> => {
+      calls.push(o.size);
+      return Promise.resolve(`bonker@${o.size}`);
+    };
+    const kit = { ...defaultKit, portrait, dropPortrait: (o: PortraitRequest) => void dropped.push(o.size) };
+    function Tile(p: { size: number }) {
+      const url = usePortrait('bonker' as CardId, { size: p.size, release: true });
+      return <img data-testid="pic" src={url ?? ''} />;
+    }
+    const show = async (size: number): Promise<string> => {
+      await act(async () => {
+        render(
+          <UiKitContext.Provider value={kit}>
+            <Tile size={size} />
+          </UiKitContext.Provider>,
+          container as unknown as HTMLElement,
+        );
+        await Promise.resolve();
+      });
+      await act(async () => {
+        await Promise.resolve();
+      });
+      return container.querySelector('[data-testid="pic"]')?.getAttribute('src') ?? '';
+    };
+    expect(await show(48)).toBe('bonker@48');
+    expect(await show(224)).toBe('bonker@224');
+    expect(dropped).toEqual([]);
+    expect(portraitCacheStats().full.entries).toBe(1);
+    // back on its preview (far from the view): the preview at once, the full size let go of
+    expect(await show(48)).toBe('bonker@48');
+    expect(dropped).toEqual([224]);
+    expect(portraitCacheStats().full.entries).toBe(0);
+    expect(calls).toEqual([48, 224]);
+    // about to show again: asked for again
+    expect(await show(224)).toBe('bonker@224');
+    expect(calls).toEqual([48, 224, 224]);
+  });
+
+  it('without `release`, a smaller size lets go of nothing', async () => {
+    container = installDom().container;
+    const dropped: number[] = [];
+    const portrait = (o: PortraitRequest): Promise<string> => Promise.resolve(`bonker@${o.size}`);
+    const kit = { ...defaultKit, portrait, dropPortrait: (o: PortraitRequest) => void dropped.push(o.size) };
+    for (const size of [48, 224, 48]) {
+      await act(async () => {
+        render(
+          <UiKitContext.Provider value={kit}>
+            <Pic size={size} />
+          </UiKitContext.Provider>,
+          container as unknown as HTMLElement,
+        );
+        await Promise.resolve();
+      });
+    }
+    expect(dropped).toEqual([]);
+  });
+});
+
+describe('UrlCache: the UI’s portraits within a byte bound', () => {
+  it('keeps the most recently used within its bound, a get counting as a use and a peek not', () => {
+    const c = new UrlCache(10);
+    c.set('a', 'aaaa');
+    c.set('b', 'bbbb');
+    expect(c.bytes).toBe(8);
+    c.get('a');
+    c.peek('b');
+    // 'b' is now the least recently used
+    c.set('c', 'cccc');
+    expect([c.peek('a'), c.peek('b'), c.peek('c')]).toEqual(['aaaa', undefined, 'cccc']);
+    expect(c.bytes).toBe(8);
+    c.set('a', 'aaaaaa');
+    expect(c.bytes).toBe(10);
+    c.delete('c');
+    expect([c.size, c.bytes]).toEqual([1, 6]);
+  });
+
+  it('finds the provider’s drop only where it has one', () => {
+    const drops: number[] = [];
+    const art = { dropPortrait(o: PortraitRequest): boolean {
+      drops.push(o.size);
+      return true;
+    } };
+    const wired = providerDropPortrait(art);
+    expect(Object.keys(providerDropPortrait({}))).toEqual([]);
+    wired.dropPortrait?.({ card: 'bonker' as CardId, foil: 'none', size: 224 });
+    expect(drops).toEqual([224]);
   });
 });
