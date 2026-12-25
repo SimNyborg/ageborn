@@ -1,0 +1,107 @@
+balance: 1/2000 (0%) 2 s, eta 3270 s   balance: 100/2000 (5%) 23 s, eta 438 s   balance: 200/2000 (10%) 38 s, eta 340 s   balance: 300/2000 (15%) 52 s, eta 297 s   balance: 400/2000 (20%) 66 s, eta 265 s   balance: 500/2000 (25%) 81 s, eta 243 s   balance: 600/2000 (30%) 96 s, eta 223 s   balance: 700/2000 (35%) 108 s, eta 201 s   balance: 800/2000 (40%) 122 s, eta 183 s   balance: 900/2000 (45%) 135 s, eta 164 s   balance: 1000/2000 (50%) 148 s, eta 148 s   balance: 1100/2000 (55%) 161 s, eta 132 s   balance: 1200/2000 (60%) 177 s, eta 118 s   balance: 1300/2000 (65%) 191 s, eta 103 s   balance: 1400/2000 (70%) 206 s, eta 88 s   balance: 1500/2000 (75%) 221 s, eta 74 s   balance: 1600/2000 (80%) 235 s, eta 59 s   balance: 1700/2000 (85%) 250 s, eta 44 s   balance: 1800/2000 (90%) 265 s, eta 29 s   balance: 1900/2000 (95%) 279 s, eta 15 s   balance: 2000/2000 (100%) 293 s, eta 0 s   
+  PASS Matches that crashed: 0 of 2000 (target 0)
+  FAIL Full War median length: 14:13 (target 15:00 ± 45 s (A18.12))
+  FAIL Full War matches between 12:00 and 17:00: 51.1% (target ≥ 80%)
+  PASS Full War Final Bell rate: 2.5% (target ≤ 5% (A18.12))
+  PASS Full War first clash (median): 0:13 (target 0:11-0:16 (A17.14))
+  info Full War contact between the turret covers: 68.6% (target reported, not gated) - share of seconds with a contact point (A17.14, reported)
+  PASS Full War stay in position 1 (median): 1:11 (target 1:00-1:15 (A18.3.1))
+  FAIL Full War stay in position 2 (median): 1:53 (target 1:30-1:45 (A18.3.1))
+  PASS Full War stay in position 2 is not under 75 s: 1:53 (target ≥ 1:15 (A18.3.1))
+  FAIL Full War stay in position 3 (median): 2:14 (target 1:35-1:50 (A18.3.1))
+  PASS Full War stay in position 3 is not under 75 s: 2:14 (target ≥ 1:15 (A18.3.1))
+  FAIL Full War stay in position 4 (median): 2:19 (target 1:40-1:55 (A18.3.1))
+  PASS Full War stay in position 4 is not under 75 s: 2:19 (target ≥ 1:15 (A18.3.1))
+  FAIL Full War stay in position 5 (median): 2:21 (target 1:45-2:00 (A18.3.1))
+  PASS Full War stay in position 5 is not under 75 s: 2:21 (target ≥ 1:15 (A18.3.1))
+  FAIL Full War stay in position 6 (median): 2:21 (target 1:50-2:05 (A18.3.1))
+  PASS Full War stay in position 6 is not under 75 s: 2:21 (target ≥ 1:15 (A18.3.1))
+  PASS Full War: the winner's lead at the 3rd evolve (median): 18.7 s (target ≤ 30 s (A18.12))
+  PASS Full War: research share of gold: 17.5% (target 15-25% (A18.12))
+  info Full War: research items per side (median): 9.0 (target reported, not gated) - reported
+  PASS Full War first-mover advantage (side 0 score): 49.8% [47.6, 52.0] (target 47-53%)
+  info Full War turret share of kills: 6.5% (target reported, not gated) - reported only (A16.5)
+  PASS Full War: power share of gold: 14.4% (target 8-16% (A2.9.12))
+  FAIL Full War: power share of enemy value killed: 17.0% (target 5-12% (A2.9.12))
+  PASS Full War: enemy army value touched by one cast (army ≥ 750, p50): 33.9% (target ≤ 40% (A2.9.12))
+  PASS Full War: largest single cast, card value killed (p99): 325 (max 550) (target ≤ 350 (A2.9.12))
+  PASS Full War: casts per side per age stay (median): 2.0 (mean 2.10) (target 1.5-3.5 (A2.9.12))
+  PASS Full War: age stays with a cast: 77.1% (target ≥ 70% (A2.9.12))
+  PASS Full War: age stays with a Field cast: 68.6% (target ≥ 50% (A2.9.12))
+  FAIL Full War: value per gold of damaging casts (median): 0.97 (target 1.2-2 (A2.9.12))
+  info Full War: casts per side per match (median): 13.0 (target reported, not gated) - reported (A2.9.12: Short 5-11, Standard 9-18, Full 13-26)
+  FAIL Base time to kill, stone (60 pop of L1 Commons): 100.5 s (target 40-60 s)
+  FAIL Base time to kill, bronze (60 pop of L1 Commons): 95.0 s (target 40-60 s)
+  FAIL Base time to kill, medieval (60 pop of L1 Commons): 102.8 s (target 40-60 s)
+  FAIL Base time to kill, gunpowder (60 pop of L1 Commons): 73.0 s (target 40-60 s)
+  FAIL Base time to kill, industrial (60 pop of L1 Commons): 100.0 s (target 40-60 s)
+  FAIL Base time to kill, modern (60 pop of L1 Commons): 78.8 s (target 40-60 s)
+  FAIL Base time to kill, future (60 pop of L1 Commons): 111.2 s (target 40-60 s)
+  FAIL Base time to kill, cosmic (60 pop of L1 Commons): 62.3 s (target 40-60 s)
+  PASS Power budget, rockslide (sweep): 150 HP: 94% / 27% (target 80-100% of bonker / 20-30% of tuskback)
+  PASS Power budget, stampede (charge): 150 HP: 94% / 27% (target 60-95% of bonker / 15-27% of tuskback)
+  PASS Power budget, meteor_shower (bombard): 140 HP: 88% / 25% (target 80-100% of bonker / 20-30% of tuskback)
+  PASS Power budget, sticky_tar (snare): 19.2 unit-s per 100 g; damage 38% (target ≥ 12 disabled unit-s per 100 g; damage 30-40% of bonker)
+  PASS Power budget, tangle_vines (pull): 12.8 unit-s per 100 g; damage 35% (target ≥ 12 disabled unit-s per 100 g; damage 30-40% of bonker)
+  PASS Power budget, pebble_hail (volley): - (target no static budget (gated through its ±3 row))
+  PASS Power budget, hunt_cry (rally): 0%; 8 units (target shields + heals ≤ 70% of bonker; stats within the A18.2 caps; ≤ 8 units)
+  PASS Power budget, hunters_spear (strike): 340: 61%; sabertooth takes 170 of 380 (target 55-65% of tuskback; never kills a full tuskback or sabertooth)
+  PASS Power budget, tidal_wave (sweep): 170 HP: 89% / 27% (target 80-100% of hoplite / 20-30% of war_chariot)
+  PASS Power budget, chariot_rush (charge): 160 HP: 84% / 25% (target 60-95% of hoplite / 15-27% of war_chariot)
+  PASS Power budget, zeus_bolts (bombard): 162 HP: 85% / 26% (target 80-100% of hoplite / 20-30% of war_chariot)
+  PASS Power budget, medusa_gaze (stun): 13.3 unit-s per 100 g; damage 0% (target ≥ 12 disabled unit-s per 100 g; damage 0-45% of hoplite)
+  PASS Power budget, charybdis (pull): 14.4 unit-s per 100 g; damage 38% (target ≥ 12 disabled unit-s per 100 g; damage 30-40% of hoplite)
+  PASS Power budget, aegis (ward): 63%; 8 units (target shields + heals ≤ 70% of hoplite; stats within the A18.2 caps; ≤ 8 units)
+  PASS Power budget, sandstorm (signal): - (target no static budget (gated through its ±3 row))
+  PASS Power budget, apollo_arrow (strike): 380: 60%; scorpion takes 190 of 330 (target 55-65% of war_chariot; never kills a full war_chariot or scorpion)
+  PASS Power budget, arrow_storm (bombard): 196 HP: 91% / 26% (target 80-100% of footman / 20-30% of destrier_knight)
+  PASS Power budget, knights_charge (charge): 180 HP: 83% / 24% (target 60-95% of footman / 15-27% of destrier_knight)
+  PASS Power budget, caltrops (snare): 22.4 unit-s per 100 g; damage 37% (target ≥ 12 disabled unit-s per 100 g; damage 30-40% of footman)
+  PASS Power budget, boiling_oil (sweep): 200 HP: 93% / 26% (target 80-100% of footman / 20-30% of destrier_knight)
+  PASS Power budget, great_bell (stun): 13.3 unit-s per 100 g; damage 0% (target ≥ 12 disabled unit-s per 100 g; damage 0-45% of footman)
+  PASS Power budget, royal_decree (rally): 0%; 8 units (target shields + heals ≤ 70% of footman; stats within the A18.2 caps; ≤ 8 units)
+  PASS Power budget, longbow_volley (volley): - (target no static budget (gated through its ±3 row))
+  PASS Power budget, undermine (suppress): - (target no static budget (gated through its ±3 row))
+  PASS Power budget, volley_fire (sweep): 240 HP: 82% / 24% (target 80-100% of corsair / 20-30% of cuirassier)
+  PASS Power budget, smoke_screen (cloud): - (target no static budget (gated through its ±3 row))
+  PASS Power budget, broadside (bombard): 270 HP: 93% / 26% (target 80-100% of corsair / 20-30% of cuirassier)
+  PASS Power budget, boarding_nets (pull): 12.8 unit-s per 100 g; damage 33% (target ≥ 12 disabled unit-s per 100 g; damage 30-40% of corsair)
+  PASS Power budget, cannon_salute (stun): 16.0 unit-s per 100 g; damage 45% (target ≥ 12 disabled unit-s per 100 g; damage 0-45% of corsair)
+  PASS Power budget, rocket_volley (volley): - (target no static budget (gated through its ±3 row))
+  PASS Power budget, horse_artillery (frontBarrage): 230 HP: 79% / 23% (target 60-95% of corsair / 15-27% of cuirassier)
+  PASS Power budget, sharpshooter (strike): 610: 60%; bronze_cannon takes 305 of 500 (target 55-65% of cuirassier; never kills a full cuirassier or bronze_cannon)
+  PASS Power budget, gun_line (sweep): 280 HP: 85% / 24% (target 80-100% of riveter / 20-30% of steam_golem)
+  PASS Power budget, iron_horse (charge): 260 HP: 79% / 22% (target 60-95% of riveter / 15-27% of steam_golem)
+  PASS Power budget, zeppelin_raid (bombard): 281 HP: 85% / 24% (target 80-100% of riveter / 20-30% of steam_golem)
+  PASS Power budget, barbed_wire (snare): 19.2 unit-s per 100 g; damage 36% (target ≥ 12 disabled unit-s per 100 g; damage 30-40% of riveter)
+  PASS Power budget, great_magnet (pull): 12.8 unit-s per 100 g; damage 34% (target ≥ 12 disabled unit-s per 100 g; damage 30-40% of riveter)
+  PASS Power budget, shrapnel_shells (volley): - (target no static budget (gated through its ±3 row))
+  PASS Power budget, railway_gun (strike): 710: 60%; sapper takes 355 of 560 (target 55-65% of steam_golem; never kills a full steam_golem or sapper)
+  PASS Power budget, field_hospital (mend): 68%; 8 units (target shields + heals ≤ 70% of riveter; stats within the A18.2 caps; ≤ 8 units)
+  PASS Power budget, strafing_run (sweep): 360 HP: 91% / 26% (target 80-100% of trench_raider / 20-30% of tankette)
+  PASS Power budget, paratroopers (drop): - (target no static budget (gated through its ±3 row))
+  PASS Power budget, carpet_bomber (bombard): 360 HP: 91% / 26% (target 80-100% of trench_raider / 20-30% of tankette)
+  PASS Power budget, aa_screen (flak): 720 of 740: 97% (target ≤ 100% of gyrocopter at the centre)
+  PASS Power budget, concussion_shells (stun): 20.0 unit-s per 100 g; damage 45% (target ≥ 12 disabled unit-s per 100 g; damage 0-45% of trench_raider)
+  PASS Power budget, creeping_barrage (volley): - (target no static budget (gated through its ±3 row))
+  PASS Power budget, tank_rush (charge): 340 HP: 86% / 25% (target 60-95% of trench_raider / 15-27% of tankette)
+  PASS Power budget, sniper_team (strike): 895: 65%; gyrocopter takes 447 of 740 (target 55-65% of tankette; never kills a full tankette or gyrocopter)
+  PASS Power budget, orbital_lance (sweep): 450 HP: 80% / 24% (target 80-100% of photon_knight / 20-30% of walker_mech)
+  PASS Power budget, drone_swarm (frontBarrage): 350 HP: 63% / 19% (target 60-95% of photon_knight / 15-27% of walker_mech)
+  PASS Power budget, point_defense (bombard): 540 HP: 96% / 29% (target 80-100% of photon_knight / 20-30% of walker_mech)
+  PASS Power budget, stasis_field (stun): 24.0 unit-s per 100 g; damage 0% (target ≥ 12 disabled unit-s per 100 g; damage 0-45% of photon_knight)
+  PASS Power budget, nano_mesh (snare): 24.0 unit-s per 100 g; damage 32% (target ≥ 12 disabled unit-s per 100 g; damage 30-40% of photon_knight)
+  PASS Power budget, nanite_surge (mend): 60%; 8 units (target shields + heals ≤ 70% of photon_knight; stats within the A18.2 caps; ≤ 8 units)
+  PASS Power budget, target_painter (signal): - (target no static budget (gated through its ±3 row))
+  PASS Power budget, emp_blackout (suppress): - (target no static budget (gated through its ±3 row))
+  PASS Power budget, starfall (bombard): 608 HP: 87% / 24% (target 80-100% of star_legionnaire / 20-30% of hover_tank)
+  PASS Power budget, comet_run (charge): 600 HP: 86% / 24% (target 60-95% of star_legionnaire / 15-27% of hover_tank)
+  PASS Power budget, singularity (pull): 12.0 unit-s per 100 g; damage 31% (target ≥ 12 disabled unit-s per 100 g; damage 30-40% of star_legionnaire)
+  PASS Power budget, solar_flare (sweep): 560 HP: 80% / 22% (target 80-100% of star_legionnaire / 20-30% of hover_tank)
+  PASS Power budget, pulsar_pulse (stun): 16.0 unit-s per 100 g; damage 24% (target ≥ 12 disabled unit-s per 100 g; damage 0-45% of star_legionnaire)
+  PASS Power budget, warp_strike (drop): - (target no static budget (gated through its ±3 row))
+  PASS Power budget, meteor_drizzle (volley): - (target no static budget (gated through its ±3 row))
+  PASS Power budget, ion_cannon (strike): 1500: 60%; warp_stalker takes 750 of 1600 (target 55-65% of hover_tank; never kills a full hover_tank or warp_stalker)
+  info Damage per gold per card: 46 cards, see table (target reported, not gated)
+balance: 82 pass, 17 fail, 0 skipped, 5 info
+report: reports/sig1-release/g7.mirror.full/balance.md
