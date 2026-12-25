@@ -356,8 +356,7 @@
         "aeon": "From an Aeon Capsule",
         "welcome": "For your first win"
       },
-      "revealNote": "Sundial and Supply Capsules show their tier when you open them.",
-      "revealNoteSundial": "Sundial Capsules show their tier when you open them."
+      "revealNote": "Sundial and Supply Capsules show their tier when you open them."
     },
     "format": {
       "span": "{from} to {to}",
