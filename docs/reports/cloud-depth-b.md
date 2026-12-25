@@ -7,7 +7,18 @@ the row says otherwise, with its 95% interval.
 
 ## Round 1 (2026-12-25)
 
-PENDING
+READY FOR REVIEW: bdbcef62972667e0a2f65f00f23bc77d42f738f3 phase B steps (a)-(e) behind `DEPTH_B_LIVE` (off): step
+4a's tiers, the floor phase-in on the live path, change 5, the measured anchors, the level step's base functions and
+its request, the SK8 paired script; main-ipy06f merged in (bd123bd5).
+
+**Summary.** Five of SK7's seven pairs from 0 to VII are now in 55-65% (four before); III v II and V v IV stay wide
+for reasons outside the counter depth (phase C). The floor phase-in passes every row on the live path (SK9b 65.8%,
+SK9, the Home-cast row, both bait guards), with Arena 1's tiers 0-II kept at today's counter depth. Change 5 passes
+SK10 in Short War (+1 level 71.9%, +2 84.6%) but not in Standard (77.6%, 86.7%). The anchors are refitted on the
+shipped tiers and levels, and the ranks P0 criterion 3 passes 12 of 12 with the level step (59.5-61.7%). Checks
+before the push: typecheck, lint, the whole vitest suite (533 files, 10,810 tests) and the build on the branch before
+the last merge; after it, typecheck and the touched suites with their neighbours and the goldens (153 files, 2,306
+tests).
 
 ### The switch
 
