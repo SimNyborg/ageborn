@@ -9,13 +9,33 @@
  * The controller only ever sees the `Observation` the session hands it (A7.1), and its RNG is seeded
  * from the match seed and its side, so the same match always plays the same way.
  */
-import type { CreateBot } from '@/contracts';
+import type { BotProfile, CompiledContent, CreateBot, Side } from '@/contracts';
+import { DEPTH_B_LIVE } from '@/core';
 import { UtilityController, type AiBotController } from './controller';
 import { personalityFor } from './personalities';
+import { depthBRules, utilityWithRules } from './rules';
 import { ScriptedController } from './scripted';
 
-/** Creates the bot controller for a profile. The concrete type is exposed as `AiBotController`. */
-export const createBot: CreateBot = (profile, side, seed, content): AiBotController => {
+/**
+ * Creates the bot controller for a profile. The concrete type is exposed as `AiBotController`.
+ *
+ * Item 58 phase B: with `DEPTH_B_LIVE` on, a utility bot plays step 4a's tiers and the phase-in floor for its profile
+ * (`depthBRules`); off (today), it is the A7.3 bot, unchanged.
+ */
+export const createBot: CreateBot = (profile, side, seed, content): AiBotController => liveBot(profile, side, seed, content, DEPTH_B_LIVE);
+
+/** `createBot` with the phase B switch as an argument, so tests can play the switched-on game while it is off. */
+export function liveBot(profile: BotProfile, side: Side, seed: number, content: CompiledContent, depthB: boolean): AiBotController {
   const persona = personalityFor(content, profile.generalId);
-  return persona.scripted ? new ScriptedController(profile, side, seed, content) : new UtilityController(profile, side, seed, content);
-};
+  if (persona.scripted) return new ScriptedController(profile, side, seed, content);
+  return depthB ? utilityWithRules(profile, side, seed, content, depthBRules(profile)) : new UtilityController(profile, side, seed, content);
+}
+
+/**
+ * `createBot` with experiment rules (item 58, `rules.ts`). The game never calls it: the headless tools find it as an
+ * optional export of `src/ai`. With an empty list it is the A7.3 bot, as `createBot` plays it with the switch off.
+ */
+export function createBotWithRules(profile: BotProfile, side: Side, seed: number, content: CompiledContent, rules: readonly string[]): AiBotController {
+  if (rules.length === 0) return liveBot(profile, side, seed, content, false);
+  return utilityWithRules(profile, side, seed, content, rules);
+}

@@ -5029,3 +5029,32 @@ PLAN-3 section 6.2, K3a; DESIGN A18.17.18. Choices where the design left one (th
 - **Displacement and standing** (ruling 14.1, REVIEW-D3S 2): a knockback, pull or drag (step 13) does not stop a troop
   from standing at the next search if it stood still through the movement step after it; only displacements inside
   the movement step (a Pounce or Blink landing, a Backstep hop) wait a further step. Asked the lead (question 8).
+
+## Item 58 phase B (DEPTH-B): one switch for step 4a, the floor phase-in, change 5 and the level step (2026-12-25)
+
+Owner answers of 2026-12-25 and the lead's phase B list (`docs/feedback/depth-board.md`); the numbers are in
+`docs/reports/cloud-depth-b.md`.
+- **One switch, `DEPTH_B_LIVE` in `src/core/depthB.ts`, off.** `ai` and `content` may import only `core`, so the switch
+  lives there. Off: `createBot` is today's controller, `economy.levelStepBp` is 500 and nothing reads the level-step
+  table, so every seeded match, golden and the content hash stay as they are. Switching on is one data change.
+- **Step 4a is the AI rule `depth-b`** (`ai/tiers.ts` `depthBTier`, `STEP_4A_COUNTER`): tier VIII's one base turret
+  and a counter depth per whole tier, where a span with `hiBp` draws its depth per decision from the kit's own rng
+  stream. No tier's depth falls below today's. `depth-b` and `ab-counter` cannot both be on (they set the same field).
+- **The floor phase-in reads two optional `BotProfile` fields** (the approved contract change): `arena` (1-based,
+  `ArenaDef.index`) and `matchesPlayed`. Home defence (`floor-home`) from the player's match 3 (`matchesPlayed` ≥ 2
+  before it), the counter floor (`floor-counter`) from Arena 2. An absent field means a player past both, so tools,
+  tests and Skirmish setups that do not fill it get the whole floor. `app/matchSetup.ts` fills both from the save; the
+  fields are in no hash and no replay (a replay rebuilds its bots from the setup).
+- **Change 5 is `levelStepBp: DEPTH_B_LIVE ? 350 : 500`** in `content/raw/economy.ts` (hashed content, so on with the
+  switch only). The tools measure it with `tools/patches/item58-change5.json`; a test keeps the two equal.
+- **The level step's table is content outside the compiled content** (`content/levelStep.ts` `LEVEL_STEP_LADDER`,
+  like `LEAD_TUNING`): the anchors, the level edge per arena level, ±2, the aim of 70 and a lift cost. The base
+  functions are `meta/levelStep.ts`; the call sites in `meta/matchmaking.ts` and `meta/rewards.ts`, the VS chip and
+  the About line are a request (`docs/requests/depth-b-level-step.md`), because P5 owns matchmaking and VS.
+- **A lift cost of 30 points a level** (not in the design): with equal-points ties going to the lower tier, the bare
+  nearest choice picks a weak tier two levels up over a matching tier at the arena's level (tier 0 + 2 levels lands
+  within a few points of tier III). Each level of step counts 30 points against a pick, so the bot plays at the
+  arena's level unless a step brings it clearly nearer. `tools/rating.ts` `tierAndLevel` takes the same cost and a
+  tools test keeps the model's choice equal to the meta one, so criterion 3 measures what ships.
+- **MMR moves against the shown rating** once the switch is on (`updateMmrVsRating`): the anchor less the player's
+  card edge over the bot's actual level, so a stepped bot counts as the opponent it was picked as.

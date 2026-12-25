@@ -18,7 +18,7 @@ import { Ledger } from './ledger';
 import { BotMemory } from './memory';
 import { personalityFor, weightsBp, type Personality } from './personalities';
 import { counterDepthSpan, tierWithSwitchesOff, type AiRuleId, type HomeTraceEntry, type RuleKit } from './rules';
-import { tierParams, type TierParams } from './tiers';
+import { step4aCounterSpan, tierParams, type TierParams } from './tiers';
 import { buildView, type View } from './view';
 
 /** Decision traces kept for the dev viewer. */
@@ -80,7 +80,10 @@ export class UtilityController implements AiBotController {
     this.kit = exp?.kit ?? null;
     // With rules the brain gets its own copy of the tier row (the `ab-*` switches change it); without, the plain row.
     this.tier = exp ? tierWithSwitchesOff(tierParams(profile.tier), exp.tierOff) : tierParams(profile.tier);
-    this.depthSpan = exp?.kit.rules.abCounter ? counterDepthSpan(profile.tier) : null;
+    // `ab-counter` (step 3's A/B) or `depth-b` (step 4a): a counter depth drawn per decision; a fixed one needs no draw.
+    // (`ab-counter` draws on every decision, as phase A measured it; `depth-b` only where the tier has two depths.)
+    const span = exp?.kit.rules.depthB ? step4aCounterSpan(profile.tier, exp.kit.rules.depthBArena1) : null;
+    this.depthSpan = exp?.kit.rules.abCounter ? counterDepthSpan(profile.tier) : span && span.hiBp > 0 ? span : null;
     this.personality = personalityFor(content, profile.generalId);
     this.snapshotDelayTicks = this.tier.snapshotDelayTicks;
     // `seedSide`: the tools' paired mirrors swap the two bots' streams (BotProfile, F1d); the game never sets it

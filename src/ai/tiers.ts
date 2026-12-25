@@ -344,6 +344,63 @@ export function step4aTier(base: TierParams): TierParams {
   return t;
 }
 
+/**
+ * A counter depth drawn per decision (item 58 step 4a): `hi` with chance `hiBp`, else `lo`. A fixed depth has
+ * `hiBp` 0 and `lo` = `hi`.
+ */
+export interface CounterSpan {
+  lo: number;
+  hi: number;
+  hiBp: number;
+}
+
+/**
+ * Item 58 change 3 step 4a (phase B, behind `DEPTH_B_LIVE`): the counter depth per whole tier, spread over the paired
+ * tiers. Today a tier takes the lower listed row's depth, so the even tiers add nothing (II = I = random pick, IV = III,
+ * VI = V); the A/B found counter depth to be the one lever that splits a pair. The odd pairs (III over II, V over IV)
+ * are wide from the tiers' other numbers (77% and 74% at 800 a pair), so tiers II and IV take the depth of the tier
+ * above them, which lifts the even pairs into the band and narrows the odd ones; tier VI draws between 5 and all, as
+ * VII over V spans only 57.5%. No tier's depth falls. Data; measured in `docs/reports/cloud-depth-b.md` (step 4a).
+ */
+export const STEP_4A_COUNTER: readonly CounterSpan[] = [
+  { lo: 0, hi: 0, hiBp: 0 },
+  { lo: 0, hi: 0, hiBp: 0 },
+  { lo: 0, hi: 1, hiBp: 5000 },
+  { lo: 1, hi: 1, hiBp: 0 },
+  { lo: 3, hi: 3, hiBp: 0 },
+  { lo: 3, hi: 3, hiBp: 0 },
+  { lo: 5, hi: COUNTER_DEPTH_ALL, hiBp: 5000 },
+  { lo: COUNTER_DEPTH_ALL, hi: COUNTER_DEPTH_ALL, hiBp: 0 },
+  { lo: COUNTER_DEPTH_ALL, hi: COUNTER_DEPTH_ALL, hiBp: 0 },
+  { lo: COUNTER_DEPTH_ALL, hi: COUNTER_DEPTH_ALL, hiBp: 0 },
+  { lo: COUNTER_DEPTH_ALL, hi: COUNTER_DEPTH_ALL, hiBp: 0 },
+];
+
+/**
+ * Arena 1's step 4a (the AI rule `depth-b-a1`): the tiers below this one keep today's counter depth, 0. Tier II at
+ * step 4a's depth took the new player from 61% to 43% against it (SK9b, `docs/reports/cloud-depth-b.md`); from Arena 2
+ * the counter floor gives those tiers counters anyway.
+ */
+export const STEP_4A_ARENA1_FROM_TIER = 3;
+
+/** Step 4a's counter depth span of a tier (whole tiers; a fractional tier takes its whole part); `arena1`: Arena 1's. */
+export function step4aCounterSpan(tier: number, arena1 = false): CounterSpan {
+  const t = clamp(Math.trunc(Number.isFinite(tier) ? tier : 0), 0, 10);
+  if (arena1 && t < STEP_4A_ARENA1_FROM_TIER) return { lo: 0, hi: 0, hiBp: 0 };
+  return STEP_4A_COUNTER[t] ?? { lo: 0, hi: 0, hiBp: 0 };
+}
+
+/**
+ * The whole of step 4a on a tier row (the AI rule `depth-b`, and the game once `DEPTH_B_LIVE` is on): tier VIII's one
+ * base turret ({@link step4aTier}) and the spread counter depth. A span that draws per decision starts at its `lo`; the
+ * controller draws each decision's depth.
+ */
+export function depthBTier(base: TierParams, arena1 = false): TierParams {
+  const t = step4aTier(base);
+  t.counterDepth = step4aCounterSpan(t.tier, arena1).lo;
+  return t;
+}
+
 /** Roman numeral label for a tier (0 stays "0"), for dev pages and logs. */
 export function tierLabel(tier: number): string {
   const t = Math.trunc(clamp(tier, 0, 10));

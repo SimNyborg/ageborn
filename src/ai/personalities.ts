@@ -327,6 +327,9 @@ export interface BotProfileOptions {
   stanceLocked?: boolean;
   /** Last Stand is automatic-only for this side (`training.manualLastStand`), so the bot never fires it. */
   autoLastStand?: boolean;
+  /** Item 58 phase B's floor phase-in (`BotProfile.arena`, `matchesPlayed`): the player's arena and matches played. */
+  arena?: number;
+  matchesPlayed?: number;
 }
 
 /**
@@ -348,5 +351,7 @@ export function botProfile(content: CompiledContent, o: BotProfileOptions): BotP
     mistakeBonusBp: Math.max(0, Math.trunc(o.mistakeBonusBp ?? 0)),
     weights: g ? { ...g.weights } : { ...BALANCED_WEIGHTS },
     openings,
+    ...(o.arena !== undefined ? { arena: Math.max(1, Math.trunc(o.arena)) } : {}),
+    ...(o.matchesPlayed !== undefined ? { matchesPlayed: Math.max(0, Math.trunc(o.matchesPlayed)) } : {}),
   };
 }
