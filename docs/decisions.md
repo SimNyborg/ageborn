@@ -4906,3 +4906,12 @@ PLAN-3 section 6.2, K3a; DESIGN A18.17.18. Choices where the design left one (th
   at its speed; short of it, it flies as before but never past it. A stunned diver hangs where it is, in a dive too.
 - **The dive's impact** is a called strike (`sourceKind 'ability'`, `forts` true, no attack, so no shield stops it),
   range = its search distance, damage `damage` × 100 × level with the damage buff fixed at the lock.
+
+- **Judged at the cast** (the lead's ruling PLAN-3 14.1.1, replacing the arrival-tick zone test): a delayed record
+  carries `caught`, set when an enemy cast that can hit its source starts (step 1) with the living source in its zone
+  while the record is pending, or when the record is made inside a cast already running with the source in its zone.
+  The trailing `stepDelayed` call marks the casts started that tick; an arriving record checks its own tick's casts
+  first. The arrival reads the mark, and death and stun as before. `caught` is hashed with the record.
+- **Displacement and standing** (ruling 14.1, REVIEW-D3S 2): a knockback, pull or drag (step 13) does not stop a troop
+  from standing at the next search if it stood still through the movement step after it; only displacements inside
+  the movement step (a Pounce or Blink landing, a Backstep hop) wait a further step. Asked the lead (question 8).

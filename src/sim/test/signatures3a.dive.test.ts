@@ -1,20 +1,19 @@
 /**
  * Dive (signatures drop 3, DESIGN A18.17.18; SIM-A3): a ready diver locks the point among standing enemy ground troops
  * with the biggest crowd within its half width, flies there during the telegraph and lands a delayed impact on the
- * locked x (a bomb's splash or a strafe's line), unless it is dead, stunned or under a running enemy air-hitting power
- * on the landing tick. On the Dive Bomber's (bomb, 170, half 50, cap 6, escort 60) and the merged Future Star Fighter's
+ * locked x (a bomb's splash or a strafe's line), unless it is dead or stunned on the landing tick, or an enemy
+ * air-hitting power caught it (judged at the cast: `signatures3a.cast.test.ts`). On the Dive Bomber's (bomb, 170, half 50, cap 6, escort 60) and the merged Future Star Fighter's
  * (strafe, 70, half 60, cap 4) starting rows typed into the fixture.
  */
 import { describe, expect, it } from 'vitest';
 import type { Sim, SimEvent, UnitDef } from '@/contracts';
-import { BP, PPM } from '@/core';
-import { devMove, devPlaceFort, devSetGold, devSetPower, devSpawn, simCtx, stepN } from '../debug';
+import { BP } from '@/core';
+import { devMove, devPlaceFort, devSpawn, simCtx, stepN } from '../debug';
 import { unitSpeed } from '../systems/movement';
-import { castPower } from '../systems/powers';
 import { unitRules } from '../units';
 import { arena, ofKind, sideConfig, stun } from './helpers';
 import { hold, rt } from './sigHelpers';
-import { sig3aFixture } from './signatures3aHelpers';
+import { castOnNextTick, sig3aFixture } from './signatures3aHelpers';
 
 const c = sig3aFixture();
 /** The bomb without its escort rule, so a lone diver flies out to the troops it is tested on. */
@@ -346,12 +345,12 @@ describe('Dive: spoiled', () => {
     const { sim, d, tele } = locked();
     stepN(sim, tele.impactTick - sim.state.tick - 11);
     const ctx = simCtx(sim);
-    devSetGold(sim, 1, 1000);
-    devSetPower(sim, 1, PPM, 'field');
     // the Hunter's Spear hits air: the strike locks the only side-0 unit, the diver
-    expect(castPower(ctx, 1, 'field', undefined)).toBeNull();
-    expect(ctx.s.casts[ctx.s.casts.length - 1]?.targetId).toBe(d);
-    const land = stepN(sim, 11);
+    castOnNextTick(sim, 1, 'field');
+    const cast = ctx.s.casts[ctx.s.casts.length - 1];
+    expect(cast?.targetId).toBe(d);
+    expect(cast?.startTick).toBe(sim.state.tick);
+    const land = stepN(sim, tele.impactTick - sim.state.tick);
     expect(dives(land).map((e) => e.phase)).toEqual(['spoiled']);
   });
 

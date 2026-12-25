@@ -22,6 +22,7 @@ import { centreDist, pOf } from '../geometry';
 import { levelBp, type DiveRules, type UnitRules } from '../rules';
 import { isUnder } from '../sig2bRules';
 import { addDelayed } from '../sig3aRules';
+import { catchOnMake } from './delayedImpact';
 import type { Ctx, UnitRt } from '../state';
 import { alive } from '../units';
 import { BP } from '@/core';
@@ -87,13 +88,14 @@ export function diveSearch(ctx: Ctx, u: UnitRt, r: UnitRules, dv: DiveRules): vo
   // It fires nothing during the telegraph: its windups are dropped and its next swings wait for the landing.
   cancelWindups(u);
   for (const st of u.attacks) if (st.nextAttackTick < landing) st.nextAttackTick = landing;
-  addDelayed(ctx, {
+  const rec = addDelayed(ctx, {
     kind: 'dive',
     shape: dv.shape,
     side: u.side,
     src: u.id,
     card: u.card,
     check: true,
+    caught: false,
     carrier: 0,
     on: false,
     x: best.x,
@@ -108,6 +110,8 @@ export function diveSearch(ctx: Ctx, u: UnitRt, r: UnitRules, dv: DiveRules): vo
     vsBp: 0,
     cls: -1,
   });
+  // A cast already running over the diver catches its dive (the lead's ruling 14.1.1).
+  catchOnMake(ctx, rec);
   emit(ctx, { e: 'dive', id: u.id, phase: 'telegraph', shape: dv.shape, x: best.x, halfLu: Math.trunc(dv.half / 1000), impactTick: landing });
 }
 

@@ -4,8 +4,8 @@
  * A record (`sig3aRules.ts`) is made by a landed Fuse swing (`fuse.ts`, step 13) or a dive's lock (`dive.ts`, step 7).
  * It arrives in B3 step 10 on its tick, among that tick's projectile arrivals by pid (tie-break 1): `projectiles.ts`
  * calls {@link stepDelayed} before each arrival with that shot's pid, and once more after the last. On arrival the
- * source is read once: a dead or stunned source, or one under a running enemy power telegraph that can hit it, spoils
- * it (a Fuse with `needsPlanter` fizzles as a `dud`; a dive is `spoiled`). Otherwise the arrival collects one impact,
+ * source is read once: a dead or stunned source, or one caught by an enemy power that can hit it (judged at the cast),
+ * spoils it (a Fuse with `needsPlanter` fizzles as a `dud`; a dive is `spoiled`). Otherwise the arrival collects one impact,
  * resolved with every other impact in step 13 ({@link resolveDelayed}, called from `impacts.ts`).
  *
  * Inert by construction: with no Fuse attack and no dive in the content no record is ever made, every function here
@@ -28,8 +28,9 @@ const AFTER_ALL = 2147483647;
 
 /**
  * B3 step 10: every pending record due this tick with a pid below `before` arrives, in pid order. The call with no
- * `before` (after the last projectile arrival) lets the rest arrive and then moves each carried charge with its
- * carrier (its x is the carrier's x at the end of step 10; once the carrier is gone the charge keeps its last x).
+ * `before` (after the last projectile arrival) lets the rest arrive, then marks each record caught by a cast started
+ * this tick (casts start in step 1, before anything moves) and moves each carried charge with its carrier (its x is the
+ * carrier's x at the end of step 10; once the carrier is gone the charge keeps its last x).
  */
 export function stepDelayed(ctx: Ctx, before: number = AFTER_ALL): void {
   const list = ctx.s.delayed;
@@ -41,7 +42,11 @@ export function stepDelayed(ctx: Ctx, before: number = AFTER_ALL): void {
     else list[w++] = d;
   }
   list.length = w;
-  if (before === AFTER_ALL) for (const d of list) follow(ctx, d);
+  if (before !== AFTER_ALL) return;
+  for (const d of list) {
+    catchStarted(ctx, d);
+    follow(ctx, d);
+  }
 }
 
 /** A carried charge follows its carrier while it lives. */
@@ -53,6 +58,8 @@ function follow(ctx: Ctx, d: DelayedRt): void {
 }
 
 function arrive(ctx: Ctx, d: DelayedRt): void {
+  // A cast started on the arrival tick itself (step 1) counts too.
+  catchStarted(ctx, d);
   if (d.kind === 'fuse') {
     follow(ctx, d);
     const dud = d.check && sourceBlocked(ctx, d);
@@ -71,13 +78,32 @@ function arrive(ctx: Ctx, d: DelayedRt): void {
 }
 
 /**
- * The source check on the arrival tick (A18.17.18): the planter or the diver is dead, stunned (a stagger is not a
- * stun), or under a running enemy power telegraph that can hit it.
+ * The source check on the arrival tick (A18.17.18): the planter or the diver is dead or stunned there (a stagger is not
+ * a stun), or the record was caught by an enemy power (judged at the cast, the lead's ruling 14.1.1).
  */
 function sourceBlocked(ctx: Ctx, d: DelayedRt): boolean {
   const u = findUnit(ctx, d.src);
   if (u === undefined || !alive(u) || isStunned(u)) return true;
-  return underEnemyTelegraph(ctx, u);
+  return d.caught;
+}
+
+/** Marks a pending record caught by a cast that started this tick with its living source in the zone. */
+function catchStarted(ctx: Ctx, d: DelayedRt): void {
+  if (d.caught || !d.check) return;
+  const u = findUnit(ctx, d.src);
+  if (u === undefined || !alive(u)) return;
+  for (const c of ctx.s.casts) if (c.startTick === ctx.tick && castCatches(ctx, c, u)) d.caught = true;
+}
+
+/**
+ * A new record (a stuck charge, a locked dive) is caught by a cast already running when it is made, if its source
+ * stands in that cast's zone then (the record's first tick, the lead's ruling 14.1.1).
+ */
+export function catchOnMake(ctx: Ctx, d: DelayedRt): void {
+  if (!d.check) return;
+  const u = findUnit(ctx, d.src);
+  if (u === undefined || !alive(u)) return;
+  for (const c of ctx.s.casts) if (castCatches(ctx, c, u)) d.caught = true;
 }
 
 /** What a harmful power's effect can hit (as `powers.ts` screens its candidates). */
@@ -98,18 +124,16 @@ function powerHits(pr: PowerRules, u: UnitRt): boolean {
 }
 
 /**
- * The unit stands under an enemy power whose telegraph is running now (cast this tick or earlier, not yet landed) and
- * whose effect can hit it: a strike's locked unit; a stampede's run (the body overlaps it); any other harmful power's
- * reach area, within its zone unless it covers the whole lane. The same telegraphs the observation shows (B6).
+ * An enemy cast catches the unit now: its telegraph runs (cast this tick or earlier, not yet landed), its effect can
+ * hit the unit (air for a diver), and the unit stands in its zone: a strike's locked unit; a stampede's run (the body
+ * overlaps it); any other harmful power's reach area, within its zone unless it covers the whole lane. The same
+ * telegraphs the observation shows (B6).
  */
-export function underEnemyTelegraph(ctx: Ctx, u: UnitRt): boolean {
-  for (const c of ctx.s.casts) {
-    if (c.side === u.side || ctx.tick < c.startTick || ctx.tick >= c.telegraphEnd) continue;
-    const pr = ctx.rules.powers[c.power];
-    if (pr === undefined || !pr.harmful || !powerHits(pr, u)) continue;
-    if (inTelegraph(ctx, c, pr, u)) return true;
-  }
-  return false;
+export function castCatches(ctx: Ctx, c: CastRt, u: UnitRt): boolean {
+  if (c.side === u.side || ctx.tick < c.startTick || ctx.tick >= c.telegraphEnd) return false;
+  const pr = ctx.rules.powers[c.power];
+  if (pr === undefined || !pr.harmful || !powerHits(pr, u)) return false;
+  return inTelegraph(ctx, c, pr, u);
 }
 
 function inTelegraph(ctx: Ctx, c: CastRt, pr: PowerRules, u: UnitRt): boolean {
@@ -178,7 +202,9 @@ export function sig3aImpact(ctx: Ctx, imp: Impact, hittable: (e: UnitRt) => bool
   const a = imp.atk;
   if (a !== null && a.fuse !== null && imp.sourceKind === 'unit') {
     const t = findUnit(ctx, imp.targetId);
-    if (t !== undefined && hittable(t)) stickFuse(ctx, imp, a, a.fuse, t);
+    const rec = t !== undefined && hittable(t) ? stickFuse(ctx, imp, a, a.fuse, t) : null;
+    // A cast already running over the planter catches its charge (the lead's ruling 14.1.1).
+    if (rec !== null) catchOnMake(ctx, rec);
   }
   return false;
 }

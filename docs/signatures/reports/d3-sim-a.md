@@ -14,20 +14,47 @@ before) and `npm run build` green.
 | 4e52b4f4 | Tests: Fuse (22), Dive (23), battles, the scripted war and the inert proof (6) |
 | f3cf1199 | Report, decisions, the m0-test request |
 | f9b94456 | FIX round 1: tag −85 written in `hashState.ts`; the leap landing does not stand; order tests; requests |
+| 54bb4a79 | FIX round 2: `signatures3a.pins.test.ts` (7 pins for the surviving mutations) |
+| (merge) | `origin/main-ipy06f` ab0539ad merged in (PLAN-3 14.1; `decisions.md` conflict: both sections kept) |
+| this push | The lead's rulings 14.1: "judged at the cast" (`caught` mark), knock/pull/drag pins, `rules.ts` comments |
 
 New files (all mine):
 - `src/sim/sig3aRules.ts`: `DelayedRt` (the record), `addDelayed` (pid from the shared id counter), `hashDelayed`
   (the records; `hashState.ts` writes tag −85 and calls it only while a record is pending), `blastAttack` (the Fuse blast's derived attack).
 - `src/sim/systems/delayedImpact.ts`: replaces M0's empty `stepDelayed`. Arrivals in step 10 by pid among the shots,
-  the carrier follow, the source check (`underEnemyTelegraph` exported), the step-13 hook `sig3aImpact` (sticks
+  the carrier follow, the source check (the `caught` mark; `castCatches` and `catchOnMake` exported), the step-13 hook `sig3aImpact` (sticks
   charges, resolves blasts and landings), the observation view `sig3aView`.
 - `src/sim/systems/fuse.ts`: `stickFuse` (the now share and the charge).
 - `src/sim/systems/dive.ts`: `diveSearch` (step 7: search, point, lock), `diveWant` (step 15: flight and escort),
   `isStanding` (exported for AI and tests), `DIVE_GRID` (5).
-- Tests: `src/sim/test/signatures3a.fuse.test.ts`, `signatures3a.dive.test.ts`, `signatures3a.war.test.ts`, and the
+- Tests: `src/sim/test/signatures3a.fuse.test.ts`, `signatures3a.dive.test.ts`, `signatures3a.war.test.ts`,
+  `signatures3a.pins.test.ts`, `signatures3a.cast.test.ts`, and the
   helper `signatures3aHelpers.ts` (test data: the Sticky Bomber and Dive Bomber rows in the fixture's Modern, the
   merged Future Star Fighter in Future; named like drop 2's `signatures2aHelpers.ts`).
-| this push | FIX round 2: `signatures3a.pins.test.ts` (7 pins for the surviving mutations) |
+
+## The lead's rulings round 1 (PLAN-3 14.1), acted on in this push
+
+- **1, judged at the cast:** built as ruled. A record carries `caught` (hashed). A new record checks the casts already
+  running when it is made (`catchOnMake`: a stuck charge in step 13, a locked dive in step 7); the trailing
+  `stepDelayed` call in step 10 marks every pending record whose living source stands in the zone of a cast started
+  that tick (casts start in step 1); an arriving record checks the casts started on its own tick first. The blast or
+  landing reads the mark; death and stun are read on that tick as before. `castCatches(ctx, cast, u)` is the zone test
+  (telegraph running, harmful, can hit the unit, in the zone). Tests in `signatures3a.cast.test.ts`: a cast started
+  one tick before the blast that lands after it duds; one started on the blast tick duds; walking into a running zone
+  does not dud, walking out after the start still does; a cast running at the stick counts only with the planter in
+  its zone then; the same for a dive (one tick before the landing; running at the lock). Six mutations of the rule
+  (the old arrival-tick test, no mark at the start, none at the make, none on the arrival tick, any running cast, the
+  Fuse's make) each fail the tests.
+- **2 to 5:** kept as built; nothing to change.
+- **6:** the lead changed `signatures3.m0.test.ts` on `d3-lead`; my request is answered.
+- **7:** the stale comments in `rules.ts` (the `fuse` field, the drop-3 block, the compile-stub banner) now name the
+  rules. Comments only.
+- **REVIEW-D3S 2, standing after a displacement:** the Pounce leap (and Blink, which is Pounce: the Warp Stalker's
+  `kind: 'pounce'`) and the Backstep hop land inside the movement step and count from the next search (f9b94456). A
+  knockback, a pull and a drag land in step 13, before that tick's movement step, which `moved` measures; by the
+  ruling's words ("a whole movement step without being displaced") such a troop counts at the next search if it then
+  stood through step 15. Pinned in `signatures3a.pins.test.ts` (one case each: knockback, pull, drag). **Question 8**
+  below if you want a knock on the tick before excluded as well.
 
 ## FIX round 2 (REVIEW-D3S, checked at f3cf119)
 
@@ -69,7 +96,7 @@ New files (all mine):
 ## Decisions
 
 Appended to `docs/decisions.md` under "Signatures drop 3 (SIM-A3)". In short: one record type for both kinds; the
-source check reads the arrival tick only; a charge sticks if its primary was alive and hittable before the now share;
+source check reads death and stun on the arrival tick and an enemy power judged at the cast (the lead's ruling 14.1.1); a charge sticks if its primary was alive and hittable before the now share;
 the blast is a derived non-melee splash with `coverPass`; a dive "fires nothing" by dropping windups and holding the
 next swings until the landing tick (no `combat.ts` hook); standing = `moved === 0` after a movement step; the escort
 line is the front-most ground mover plus `escortLu`, or the gate plus `escortLu`; the dive impact is a called strike.
@@ -162,6 +189,11 @@ Not touched: `rules.ts`, `units.ts`, `combat.ts`, contracts, content, `package.j
    Matriarch) before a scripted player can field it. Request: `docs/requests/sig3-sim-a-m0-test.md`.
 7. **Stale comments in `rules.ts`** (yours): lines 265, 364-367 and 1055 still say no rule reads `fuse` and `dive`.
 
+8. **(new) A knock on the tick before a search.** By the ruling's wording a troop knocked back, pulled or dragged in
+   step 13 of the tick before a dive search, then still through step 15, counts at the search (it spent a whole
+   movement step undisplaced). If "anything that moved never" should exclude it too, that needs one hashed field (the
+   tick of the troop's last knock, set in `applyKnock`), present only in content with a dive; say so and I build it.
+
 ## Questions for the reviewer
 
 - The power-telegraph zone test (`inTelegraph`) re-derives each power kind's zone; check it against `powers.ts`.
@@ -169,8 +201,8 @@ Not touched: `rules.ts`, `units.ts`, `combat.ts`, contracts, content, `package.j
 
 ## Notes for other tracks
 
-- **AI:** `isStanding(ctx, u)` (`systems/dive.ts`) is the exact standing rule; `underEnemyTelegraph(ctx, u)` the exact
-  telegraph test. A diver locks only on ticks `% 5 === 0`.
+- **AI:** `isStanding(ctx, u)` (`systems/dive.ts`) is the exact standing rule; `castCatches(ctx, cast, u)` the exact
+  zone test, true on the tick a cast starts if it catches a source (and a record's `caught` is the verdict). A diver locks only on ticks `% 5 === 0`.
 - **View:** `fuse.x` and `dive.x` are world milli-lu; `dive.halfLu` and `diving.halfLu` are lu; `diving.p` is in the
   observer's frame. The diver is over its point on the tick before `impactTick` (it moves in step 15, the landing is
   step 10).

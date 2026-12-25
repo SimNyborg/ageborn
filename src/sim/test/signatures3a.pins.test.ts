@@ -11,7 +11,7 @@ import { devMove, devSetGold, devSetPower, devSpawn, simCtx, stepN } from '../de
 import { levelBp } from '../rules';
 import { blastAttack } from '../sig3aRules';
 import { coverable } from '../signatures';
-import { underEnemyTelegraph } from '../systems/delayedImpact';
+import { castCatches } from '../systems/delayedImpact';
 import { fireProjectile } from '../systems/projectiles';
 import { castPower } from '../systems/powers';
 import { arena, ofKind, sideConfig, stun } from './helpers';
@@ -124,8 +124,8 @@ describe('Dive: pins', () => {
     expect(cast?.power).toBe('rockslide');
     expect(cast && cast.telegraphEnd > tele.impactTick).toBe(true);
     // a ground troop under the diver is under the telegraph; the diver is not
-    expect(underEnemyTelegraph(ctx, rt(sim, walker))).toBe(true);
-    expect(underEnemyTelegraph(ctx, rt(sim, d))).toBe(false);
+    expect(ctx.s.casts.some((k) => castCatches(ctx, k, rt(sim, walker)))).toBe(true);
+    expect(ctx.s.casts.some((k) => castCatches(ctx, k, rt(sim, d)))).toBe(false);
     const land = stepN(sim, tele.impactTick - sim.state.tick);
     expect(dives(land).map((e) => e.phase)).toEqual(['strike']);
   });
@@ -167,6 +167,50 @@ describe('Dive: pins', () => {
       expect(rt(sim, d).x).toBe(x);
     }
     expect(x).toBe(tele.x);
+  });
+});
+
+describe('Dive: standing after a knockback, a pull or a drag (the lead\'s ruling 14.1, REVIEW-D3S 2)', () => {
+  /**
+   * The ruling: a troop stands from the first search after a whole movement step in which it was not displaced. A
+   * knockback, a pull and a drag land in step 13, before that tick's movement step (15), which `moved` measures; a
+   * troop knocked in step 13 of the tick before a search that then stands through step 15 counts at the search. (The
+   * Pounce leap and the Backstep hop, which Blink uses too, land inside step 15 and count only a step later: see the
+   * Sabertooth case in `signatures3a.dive.test.ts`.)
+   */
+  const knocked = (k: { dp: number; drag: boolean }): { moved: number; phases: string[] } => {
+    const sim = lane();
+    const d = devSpawn(sim, 0, 'dive_bomber', { p: 900 }).id;
+    standAt(sim, 1, 'rifleman', 1000);
+    const t = standAt(sim, 1, 'rifleman', 1030);
+    // two ticks before the search: the knock lands in step 13 of the next tick
+    const at = sim.state.tick;
+    stepN(sim, (Math.trunc(at / 5) + 1) * 5 - at - 2);
+    devMove(sim, d, 900);
+    const x0 = rt(sim, t).x;
+    simCtx(sim).knocks.push({ id: t, dp: k.dp, drag: k.drag });
+    const knock = stepN(sim, 1);
+    expect(ofKind(knock, 'knockback').map((e) => e.id)).toEqual([t]);
+    expect(rt(sim, t).moved).toBe(0);
+    return { moved: rt(sim, t).x - x0, phases: dives(stepN(sim, 1)).map((e) => e.phase) };
+  };
+
+  it('counts a troop knocked back in step 13 of the tick before, which then stood through the movement step', () => {
+    const r = knocked({ dp: -20_000, drag: false });
+    expect(r.moved).toBe(20_000);
+    expect(r.phases).toEqual(['telegraph']);
+  });
+
+  it('counts a troop pulled the same way', () => {
+    const r = knocked({ dp: 15_000, drag: false });
+    expect(r.moved).toBe(-15_000);
+    expect(r.phases).toEqual(['telegraph']);
+  });
+
+  it('counts a troop dragged the same way', () => {
+    const r = knocked({ dp: 10_000, drag: true });
+    expect(r.moved).toBe(-10_000);
+    expect(r.phases).toEqual(['telegraph']);
   });
 });
 

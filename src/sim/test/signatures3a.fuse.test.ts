@@ -1,7 +1,8 @@
 /**
  * Fuse (signatures drop 3, DESIGN A18.17.18; SIM-A3): a landed swing deals its now share and sticks a charge to its
  * primary; the charge rides the carrier and blows `delayMs` later through the whole pipeline, or fizzles when its
- * planter is dead, stunned or under a running enemy power telegraph. On the Sticky Bomber's starting row (124 every
+ * planter is dead or stunned on the blast tick, or an enemy power caught it (judged at the cast:
+ * `signatures3a.cast.test.ts`). On the Sticky Bomber's starting row (124 every
  * 2.0 s, ×3 against armored and mech; Fuse 2.0 s, 30% now, 70% blast, radius 40) typed into the fixture.
  */
 import { describe, expect, it } from 'vitest';
@@ -13,7 +14,7 @@ import { hashState } from '../hashState';
 import { castPower } from '../systems/powers';
 import { arena, ofKind, sideConfig, stun } from './helpers';
 import { rt } from './sigHelpers';
-import { sig3aFixture } from './signatures3aHelpers';
+import { castOnNextTick, sig3aFixture } from './signatures3aHelpers';
 
 const c = sig3aFixture();
 /** The swing (124 at level 1, centi) and its shares. */
@@ -197,11 +198,10 @@ describe('Fuse: the planter check (a dud)', () => {
     // the Hunter's Spear telegraphs 1.5 s (30 ticks): cast 10 ticks before the blast, it lands 20 ticks after
     stepN(d.sim, stuck.blastTick - d.sim.state.tick - 11);
     const ctx = simCtx(d.sim);
-    devSetGold(d.sim, 1, 1000);
-    devSetPower(d.sim, 1, PPM, 'field');
-    expect(castPower(ctx, 1, 'field', undefined)).toBeNull();
+    castOnNextTick(d.sim, 1, 'field');
     const cast = ctx.s.casts[ctx.s.casts.length - 1];
     expect(cast?.targetId).toBe(d.bomber);
+    expect(cast?.startTick).toBe(stuck.blastTick - 10);
     expect(cast && cast.telegraphEnd > stuck.blastTick).toBe(true);
     const blast = toBlast(d.sim, stuck);
     expect(ofKind(blast, 'fuse').map((e) => e.phase)).toEqual(['dud']);

@@ -8,27 +8,28 @@
 import { BP } from '@/core';
 import { emit } from '../events';
 import type { AttackRules, FuseRules } from '../rules';
-import { addDelayed } from '../sig3aRules';
+import { addDelayed, type DelayedRt } from '../sig3aRules';
 import type { Ctx, Impact, UnitRt } from '../state';
 
 /**
  * Step 13: the swing `imp` resolves on its living, hittable primary `t`. Scales the swing to its now share (the rest of
- * the pipeline runs as usual after this) and makes the charge.
+ * the pipeline runs as usual after this) and makes the charge, which it returns.
  */
-export function stickFuse(ctx: Ctx, imp: Impact, a: AttackRules, f: FuseRules, t: UnitRt): void {
+export function stickFuse(ctx: Ctx, imp: Impact, a: AttackRules, f: FuseRules, t: UnitRt): DelayedRt | null {
   const r = ctx.rules.units[imp.sourceCard];
-  if (r === undefined) return;
+  if (r === undefined) return null;
   const ai = r.attacks.indexOf(a);
   const hit = imp.dmg;
   imp.dmg = Math.trunc((hit * f.nowBp) / BP);
   const blastTick = ctx.tick + f.delayTicks;
-  addDelayed(ctx, {
+  const rec = addDelayed(ctx, {
     kind: 'fuse',
     shape: 'fuse',
     side: imp.side,
     src: imp.sourceId,
     card: imp.sourceCard,
     check: f.needsPlanter,
+    caught: false,
     carrier: t.id,
     on: true,
     x: t.x,
@@ -44,4 +45,5 @@ export function stickFuse(ctx: Ctx, imp: Impact, a: AttackRules, f: FuseRules, t
     cls: imp.srcCls,
   });
   emit(ctx, { e: 'fuse', id: t.id, by: imp.sourceId, phase: 'stuck', x: t.x, blastTick });
+  return rec;
 }

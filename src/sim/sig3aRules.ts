@@ -29,12 +29,18 @@ export interface DelayedRt {
   shape: DelayedShape;
   /** The source's side (the planter's or the diver's). */
   side: Side;
-  /** The planter or the diver: read once on the arrival tick (dead, stunned, or under a running enemy power). */
+  /** The planter or the diver: read once on the arrival tick (dead, stunned, or caught by an enemy power). */
   src: number;
   /** The source's card (the hit's `sourceCard`, so kills and bounty go to it). */
   card: CardId;
   /** The source check applies (a Fuse's `needsPlanter`; always for a dive). */
   check: boolean;
+  /**
+   * Caught by an enemy power (the lead's ruling 14.1.1, "judged at the cast"): a cast that can hit the source started
+   * while the record was pending with the source in its zone, or was already running when the record was made with the
+   * source in its zone then. A caught record duds or is spoiled on its tick.
+   */
+  caught: boolean;
   /** Fuse: the carrier's id (the `fuse` events' `id`); 0 for a dive. */
   carrier: number;
   /** Fuse: the carrier still carries it (alive when last followed); false once it died. Always false for a dive. */
@@ -81,7 +87,7 @@ export function addDelayed(ctx: Ctx, rec: NewDelayed): DelayedRt {
 export function hashDelayed(h: Fnv1a, list: readonly DelayedRt[]): void {
   h.int(list.length);
   for (const d of list) {
-    h.int(d.pid).str(d.kind).str(d.shape).int(d.side).int(d.src).str(d.card).bool(d.check).int(d.carrier).bool(d.on);
+    h.int(d.pid).str(d.kind).str(d.shape).int(d.side).int(d.src).str(d.card).bool(d.check).bool(d.caught).int(d.carrier).bool(d.on);
     h.int(d.x).int(d.tick).int(d.dmg).int(d.buff).int(d.radius).int(d.cap).int(d.ri).int(d.ai).int(d.vsTags).int(d.vsBp).int(d.cls);
   }
 }

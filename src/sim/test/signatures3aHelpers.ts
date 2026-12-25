@@ -5,9 +5,10 @@
  * and escort); `star_fighter` joins Future at the merged Future numbers (the live Cosmic row × 33,200 / 44,800: HP 926,
  * lasers 36 → 30 to pay for the strafe). Test data only; the drop's real rows live in the content overlay.
  */
-import type { AbilityDef, AgeId, CompiledContent, Loadout, Sim, UnitDef } from '@/contracts';
+import type { AbilityDef, AgeId, CompiledContent, Loadout, PowerSlot, Side, Sim, SimEvent, UnitDef } from '@/contracts';
+import { PPM } from '@/core';
 import { raw as fixtureRaw } from '../../../tests/fixtures/content';
-import { simCtx } from '../debug';
+import { devSetGold, devSetPower, simCtx } from '../debug';
 import { compileForSim } from '../shim';
 import type { Ctx } from '../state';
 import { baselineLoadout } from './helpers';
@@ -141,4 +142,15 @@ export function sig3aLoadouts(c: CompiledContent, at: 'modern' | 'stone' = 'mode
 /** The sim's context (tests only). */
 export function ctxOf(sim: Sim): Ctx {
   return simCtx(sim);
+}
+
+/**
+ * Casts `side`'s power in `slot` as a command on the next tick (it starts in that tick's step 1, as in play), charged
+ * and paid for; returns that tick's events. `p` is the aim in the caster's frame.
+ */
+export function castOnNextTick(sim: Sim, side: Side, slot: PowerSlot, p?: number): readonly SimEvent[] {
+  devSetGold(sim, side, 1000);
+  devSetPower(sim, side, PPM, slot);
+  const tick = sim.state.tick + 1;
+  return sim.step([{ t: 'power', side, slot, ...(p === undefined ? {} : { p }), tick, seq: 1 }]);
 }
