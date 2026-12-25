@@ -4972,3 +4972,28 @@ as questions for the lead):
   stance block in `brain.ts` keeps its old shape).
 - **The drop-3 bodies live in `src/ai/sig3.ts`** (`sig3Taps`, `commitTap`, `empBallSpot`, `livingFirstOrder`,
   `sig3PowerWeight`); `brain.ts` has one call per hook.
+
+## Item 15: phase 2, the UI behind the switch (MERGE15; WP9 screens, WP3 content, WP8 meta, WP4 visuals; 2026-12-25)
+
+- **The War Path map draws one band per chapter.** `mapBands` splits a region with `chapters` into bands (the merged
+  Future: the City, then the Moon), each with its own landscape (`art` = the chapter id, so the Moon band reuses the
+  Cosmic theme and far layer) and its own name (`warPath.chapter.<id>`, with the region's short name above it).
+  `mapRegions` stays per region for Home and Progress. A chapter's first level has a banner (a swallowtail cloth in
+  the region's accent that unfurls when the chapter opens) instead of a region gate, since the road does not leave
+  the region; the region ceremony says "New chapter".
+- **The Album's crews are data.** `rosterShape.<age>.albumGroups` lists each crew's cards; the schema checks that the
+  groups hold exactly the age's collectable cards, each once. The merged Future has three: the City (the Future's
+  troops plus its turrets, powers and forts), the Fleet (the Cosmic's troops plus its turrets, powers and forts) and
+  the Moon. Turrets, powers and forts go with the crew whose age brought them, so the player finds a card where they
+  used to.
+- **Free looks keep the item key shapes.** Basalt Moon equips as `scene.basalt_moon`, the Star Ark as
+  `baseSkin.star_ark`, so the save, the battle and the provider need no new slot. They are not items (no counts, no
+  pools): `freeLookOf` finds them, meta and the screens treat them as owned by everyone, and the schema forbids a key
+  shared with an item. Customize lists them as plain tiles beside the classic scene and the standard base.
+- **Their art is an alias, not a copy.** `SCENE_ALIASES` (Basalt Moon is the Cosmic classic scene; the Cosmic's scene
+  items keep their folders) and `BASE_ALIASES` (`base.future@star_ark` is `base.cosmic`; the Cosmic's base skins
+  follow their items) point at the existing art, so nothing under `public/art` moves (the item 55 world package owns
+  it) and replacing the Cosmic art later replaces both.
+- **A chapter's scene dresses the AI's half.** On a level of a chapter with `scene`, `warPathOpponent` gives the
+  General's bot look with that scene for the region's age (the Moon levels show Basalt Moon); the City levels and the
+  live War Path keep the plain bot look the app adds.

@@ -41,6 +41,7 @@ import { COMMANDER_ID_PREFIX, FIRST_LADDER_GENERAL, GENERAL_SHARE_BP, META_FLAGS
 import { ageCards, arenaOf, inArenaPool, RARITY_INDEX } from './tables';
 import type { LocalTime } from './time';
 import { levelDef, levelTier, nextLevelId, warPathOf } from './warPath';
+import { botLook } from './cosmetics';
 
 export interface OpponentOptions {
   format?: FormatId;
@@ -485,6 +486,13 @@ function warPathOpponent(s: SaveDoc, t: Content, m: WarPathMatch): OpponentSpec 
   const plan = chapterPlan && g.warPlan ? { ...g.warPlan, ...chapterPlan } : g.warPlan;
   const opp = side(g.nameKey, fullPlan(t, plan, formatAges(t, format)), levelsFor(t, bot, legendary));
   if (level.boss) opp.sideMods = { baseHpBp: level.boss.baseHpBp, extraTurret: level.boss.extraTurret };
+  // Item 15's merged build: a chapter's own free scene on the AI's half (the Moon's levels show Basalt Moon); the rest of
+  // the look is the General's usual bot look (the app keeps a look the spec carries)
+  const scene = t.warPath.regions.find((r) => r.age === level.region)?.chapters?.find((c) => c.id === levelChapter(level.id))?.scene;
+  if (scene !== undefined) {
+    const look = botLook(t, g.id);
+    opp.look = { ...look, scenes: { ...(look.scenes ?? {}), [level.region]: `scene.${scene}` } };
+  }
   return spec({
     generalId: g.id,
     displayName: g.nameKey,

@@ -501,3 +501,25 @@ describe('the merged counter matrix (generated/counters.m15.sig2.json)', () => {
     expect(a !== undefined && b !== undefined && a + b).toBe(10000);
   });
 });
+
+describe('the Album\'s crew headings (3.2, 5.8)', () => {
+  it('splits the merged Future\'s 80 cards into the City, the Fleet and the Moon, each card once', () => {
+    const groups = m.rosterShape.future.albumGroups!;
+    expect(groups.map((g) => g.key)).toEqual(['ui.dex.crew.city', 'ui.dex.crew.fleet', 'ui.dex.crew.moon']);
+    expect(groups.map((g) => g.cards.length)).toEqual([20 + 6 + 8 + 6, 12 + 6 + 8 + 6, 8]);
+    expect(groups.flatMap((g) => g.cards).length).toBe(80);
+    for (const g of groups) expect(i18n.has(g.key), g.key).toBe(true);
+    // the ex-Cosmic Ray Gun fields with the Fleet; the Future's Laser Pointer with the City
+    expect(groups[1]!.cards).toContain('ion_turret');
+    expect(Object.values(live.rosterShape).some((r) => r.albumGroups)).toBe(false);
+  });
+
+  it('the schema holds every card in exactly one group', () => {
+    const bad = cloneData(m);
+    bad.rosterShape.future.albumGroups![2]!.cards.push('photon_knight');
+    expect(validateContent(bad).map((x) => x.path)).toContain('rosterShape.future.albumGroups');
+    const missing = cloneData(m);
+    missing.rosterShape.future.albumGroups![2]!.cards.pop();
+    expect(validateContent(missing).map((x) => x.path)).toContain('rosterShape.future.albumGroups');
+  });
+});

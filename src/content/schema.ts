@@ -1054,6 +1054,7 @@ export const ContentSchema = v.strictObject({
       powers: v.strictObject({ home: pos, field: pos }),
       forts: v.strictObject({ wall: pos, tower: pos, camp: pos, trap: pos, mint: v.optional(pos) }),
       kits: v.optional(pos),
+      albumGroups: v.optional(v.array(v.strictObject({ key: v.string(), cards: v.array(id) }))),
     }),
   ),
   cardArena: v.record(id, pos),
@@ -1516,6 +1517,20 @@ function checkAgeKeys(issues: Issues, c: Content): void {
   const kits = list.reduce((n, a) => n + (c.rosterShape[a]?.kits ?? 1), 0);
   issues.check(kits === AGE_ORDER.length, 'order.ages', `the ages hold every age kit of AGE_ORDER (${kits} of ${AGE_ORDER.length})`);
   issues.check(list[0] === AGE_ORDER[0], 'order.ages', 'the first age is the Stone Age');
+  // Album groups (item 15's crews): every collectable card of the age in exactly one group, and no other card.
+  for (const age of list) {
+    const groups = c.rosterShape[age]?.albumGroups;
+    if (!groups) continue;
+    const listed = groups.flatMap((g) => g.cards);
+    const own = [
+      ...Object.values(c.units).filter((u) => u.age === age && !u.hidden && !u.levy && !u.fort),
+      ...Object.values(c.turrets).filter((x) => x.age === age),
+      ...Object.values(c.powers).filter((x) => x.age === age),
+      ...Object.values(c.forts).filter((x) => x.age === age),
+    ].map((x) => x.id);
+    issues.check(new Set(listed).size === listed.length, `rosterShape.${age}.albumGroups`, 'a card is in one album group only');
+    issues.check([...listed].sort().join(',') === [...own].sort().join(','), `rosterShape.${age}.albumGroups`, 'the album groups hold exactly the age\'s cards');
+  }
   const want = [...list].sort().join(',');
   const records: [string, object][] = [
     ['ages', c.ages],
@@ -1972,6 +1987,16 @@ function checkCollections(issues: Issues, c: Content): void {
   const items = col.items;
   unique(issues, 'cosmetics.collections.items', items.map((x) => `${x.collection}.${x.id}`));
   const keys = new Set(items.map((x) => `${x.collection}.${x.id}`));
+  // item 15's free looks equip under the item keys' shapes (`scene.<id>`, `baseSkin.<id>`), so they never share one
+  const free = c.cosmetics.freeLooks;
+  for (const [slot, table] of [['scene', free?.scenes], ['baseSkin', free?.bases]] as const) {
+    for (const [age, looks] of Object.entries(table ?? {})) {
+      for (const l of looks ?? []) {
+        issues.check(!keys.has(`${slot}.${l.id}`), `cosmetics.freeLooks.${age}.${l.id}`, 'a free look shares no key with an item');
+        issues.check(c.order.ages.includes(age as AgeId), `cosmetics.freeLooks.${age}.${l.id}`, 'a free look belongs to an age of the content');
+      }
+    }
+  }
   const roadTrophies = new Set(c.trophyRoad.nodes.map((n) => n.trophies));
   for (const x of items) {
     const p = `cosmetics.collections.${x.collection}.${x.id}`;

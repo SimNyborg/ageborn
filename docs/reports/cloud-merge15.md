@@ -196,6 +196,31 @@ files under `docs/design-history/item55-audit-2/design` and `docs/reviews/d1r2-u
 not item 15's); full vitest 510 files, 10,557 passed, 3 skipped; `npm run build` green; the 36 matches are identical
 to `origin/main-ipy06f` at b4be0cc0 (main's drop-3 sim and AI changes included).
 
+## Push 8 (phase 2: the UI behind the switch)
+
+All of it in the `?dev=1&merge=1` preview, judged at 844x390 and 1280x720 next to the neighbouring ages
+(captures in `docs/reports/img/merge15/`).
+
+- **War Path map** (`warpath-moon-*.webp`, `warpath-chapter-open-1280.webp`): the merged Future draws two bands, the
+  City and the Moon, each with its own landscape (the Moon band uses the Cosmic theme, read from the existing scene ids
+  and region themes; no backdrop art touched). L11 has a chapter banner in the Future's accent instead of a region
+  gate; it unfurls when the chapter opens, with the ceremony "New chapter / The Moon". Dev variants `warPath-moon`
+  and `warPath-chapter`.
+- **Album crews** (`album-city-*.webp`, `album-fleet-844.webp`): `rosterShape.future.albumGroups` (data, schema
+  checked) gives the City (40 cards), the Fleet (32) and the Moon (8), each under a heading with its count.
+- **Customize** (`customize-star-ark-*.webp`, `customize-basalt-moon-*.webp`): the Future's Bases list the Star Ark
+  and Scenes list Basalt Moon as free tiles beside the standard ones; equipping works with undo and the stage shows
+  them. The Cosmic's three base skins and two scenes, now the Future's items, draw their Cosmic art too.
+- **Battle** (`battle-moon-foe-*.webp`, sandbox with `&foeScene=future:basalt_moon&foeBaseSkin=future:star_ark`): on
+  the Moon levels the AI's half shows Basalt Moon (`warPathOpponent` reads `WarPathChapter.scene`); the seam to the
+  player's City scene blends as other scene pairs do. `base.future@star_ark` is a manifest alias of `base.cosmic`.
+- **Free looks** are not items: `src/content/freeLooks.ts` finds them, meta (`ownsCosmetic`, `equipCosmetic`,
+  `sideLook`) and the screens treat them as owned by everyone, and the schema forbids a key shared with an item.
+- Decisions in `docs/decisions.md` ("Item 15: phase 2").
+
+Checks: typecheck and `npx eslint src tools tests` clean; full vitest and build as listed under Summary; the 36
+matches rerun against `origin/main-ipy06f`.
+
 ## Summary
 
 **Done.** Phase 1 of item 15 behind the switch: the content overlay (`contentFor({ merge15: true })`, the Cosmic rows
@@ -206,7 +231,7 @@ save step (planned as 19) with frozen v18 fixtures, not registered; the tools' `
 economy); the `?dev=1&merge=1` app preview and screens gallery; the English strings; the interface answer to drop 3
 with the drop-3 field list as data.
 
-**Last commit:** the head of `origin/merge15` (push 7).
+**Last commit:** the head of `origin/merge15` (push 8).
 
 **Behind the switch:** everything above. `MERGE15_LIVE = false`; live, drop-1 and drop-2 content hashes, goldens and
 `SIM_VERSION` are unchanged, and 36 matches are hash-identical to `origin/main-ipy06f`.
@@ -215,15 +240,14 @@ with the drop-3 field list as data.
 - Tuning in `MERGE15_TUNING` after drop 2's release run (the Mothership is the first candidate, see push 3; the Ray
   Gun's `w1.future` row decides whether its mark makes it an upgrade of the Laser Pointer), with the merged matrix
   rerun after each tuning pass (`npx tsx tools/counters.ts --merge15 --signatures 2 --check` says when it lags).
-- UI: the chapter banner at L11 and the Moon landscape on the map; the Album's crew headings; the "Your Cosmic deck"
-  card (strings and keys are in place; it needs `legacyCosmic` in `WarPlanSchema`, so it lands with the switch-on);
-  Customize › Scenes and Bases showing `freeLooks` (Basalt Moon, the Star Ark); the battle scene reading
-  `WarPathChapter.scene` for the AI side on Moon levels and the Star Ark base for `base.future@star_ark`. Each needs
-  art and screenshot passes.
+- UI: done behind the switch (push 8), except the "Your Cosmic deck" card (strings and keys are in place; it needs
+  `legacyCosmic` in `WarPlanSchema`, so it lands with the switch-on). The Moon art is the Cosmic art through aliases;
+  if P1 WORLD gives the Moon its own scene or base later, only the alias targets change.
 - At the switch-on: register the save step after v18 (and whatever is registered by then), drop `cosmic` from the save
-  schema's loadouts and from `AgeId` (`RetiredAgeId`, a contracts request), add `legacyCosmic` to `WarPlanSchema`,
-  keep an optional `cosmic` loadout in the replay schema, move the m15 strings to the plain keys and retire the Cosmic
-  keys (5.11).
+  schema's loadouts and from `AgeId` (`RetiredAgeId`, a contracts request), add `legacyCosmic` to `WarPlanSchema`
+  and show the "Your Cosmic deck" card, keep an optional `cosmic` loadout in the replay schema, keep the `cosmic` keys
+  of `REGION_THEMES`, `SCENE_ART` and the scene and base aliases under `RetiredAgeId` (they hold the Moon's art), move
+  the m15 strings to the plain keys and retire the Cosmic keys (5.11).
 - Danish strings (v1.1, as the rest).
 
 **Questions for the owner:** none open. The orchestrator kept the name Ride-Along and the flavour line "The future we

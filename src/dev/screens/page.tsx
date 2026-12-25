@@ -113,6 +113,12 @@ function firstLaunch(s: SaveDoc): SaveDoc {
   };
 }
 
+/** Two stars on every main-path level up to this one (map order). */
+function starsThrough(level: string): Record<string, number> {
+  const order = content.warPath.order;
+  return Object.fromEntries(order.slice(0, order.indexOf(level) + 1).map((id) => [id, 2]));
+}
+
 /** The level just beaten is shown as not yet celebrated, so Home plays MR-41 (and MR-42 for a boss). */
 function ceremony(level: string, before: number) {
   return (s: SaveDoc) => {
@@ -310,6 +316,20 @@ const VARIANTS: Variant[] = [
     route: () => [{ id: 'home' }, { id: 'warPath' }],
     save: (s) => ({ ...s, warPath: { ...s.warPath, stars: Object.fromEntries(content.warPath.order.slice(0, 20).map((id) => [id, 2])) } }),
     prime: ceremony('wp.bronze.l10', 0),
+  },
+  // Queue item 15 (with &merge=1): the merged Future's two chapters on the map, and the City's boss opening the Moon
+  {
+    id: 'warPath-moon',
+    label: 'War Path: the Moon chapter (with &merge=1)',
+    route: () => [{ id: 'home' }, { id: 'warPath' }],
+    save: (s) => ({ ...s, warPath: { ...s.warPath, stars: starsThrough('wp.cosmic.l02') } }),
+  },
+  {
+    id: 'warPath-chapter',
+    label: 'War Path: the City boss opens the Moon (with &merge=1)',
+    route: () => [{ id: 'home' }, { id: 'warPath' }],
+    save: (s) => ({ ...s, warPath: { ...s.warPath, stars: starsThrough('wp.future.l10') } }),
+    prime: ceremony('wp.future.l10', 0),
   },
   { id: 'capsules', label: 'Capsules tab', route: () => [{ id: 'capsules' }] },
   // As the app shows it, under the tab bar (item 43: the stage is far shorter there on a short phone).
