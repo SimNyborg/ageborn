@@ -67,7 +67,7 @@ LOOK_SHADE = {"shadow": 0.84, "core": 0.18, "core_width": 0.30, "gradient": 2.0,
 # with his own grey bushy moustache, proud half-lids and his nose in the air: the standard's old guard, a standard
 # build
 HEAD_TYPE = H.card("bronze", "elder", hair=None, beard=None, moustache=None, hair_col="grey", lid=0.36, lid_tilt=0.0,
-                   look=(0.25, 0.35), mouth="smirk", tone="brown")
+                   look=(0.25, 0.35), mouth="smirk", tone="umber")
 BUILD = "standard"
 SKIN, HAIR = H.head_colors(HEAD_TYPE, B.SKIN, B.HAIR)
 _FAR = lambda c: CL.scale(c, B.V3_FAR)        # noqa: E731 (sandal_legs_v3 darkens the far leg)

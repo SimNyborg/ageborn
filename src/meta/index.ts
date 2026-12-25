@@ -243,5 +243,20 @@ export {
 export { allStarterPowers, starterPower, starterPowers } from './tables';
 export { dayKeyOf, gameDay, nextResetAt, weekKeyOf } from './time';
 export { countsForSupply, supplyMatchesLeft, supplyRules, type SupplyRules } from './supply';
+export {
+  addCountingWin,
+  fillRankFrames,
+  isServiceFrame,
+  nextRank,
+  onlineRankFor,
+  opensArmy,
+  rankAt,
+  rankById,
+  rankOf,
+  rankProgress,
+  ranksOn,
+  serviceFrames,
+  type RankProgress,
+} from './ranks';
 export { isCountingWin, skillTier, warChestProgress, winsPerChest, type CountingFacts } from './warChest';
 export { formatAges, formatKind, rewardFormat, windowOf } from './formats';

@@ -84,8 +84,11 @@ export const LAYER_CONTENT_LU: Record<LayerKind, number> = { sky: 0, back: 400, 
  * the lane meets them instead of sliding under the lane, and only the heights above them come down.
  */
 export const LANE_EDGE_LU = 40;
-/** Clearance (lu) kept between the HUD band's bottom edge and the tallest point of a far or mid strip. */
-export const HUD_CLEAR_LU = 6;
+/**
+ * Clearance (lu) kept between the HUD's lowest drawn edge (the war bar's bottom: the minimap strip, its base medallions
+ * and their ink rings) and the tallest point of a far or mid strip (REVIEW, item 56: at least 8 lu at phone L, M and R).
+ */
+export const HUD_CLEAR_LU = 10;
 
 /**
  * The scale (`fit`, before `placeLayer`'s clamp) that brings a strip whose skyline stands `top` lu above the ground
@@ -1162,7 +1165,7 @@ export class ProceduralBackdropView implements BackdropView {
   private viewWidth: number = WORLD.worldWidthLu;
   /** World height (lu) the camera shows above the ground line. */
   private viewAbove = 1000;
-  /** World height (lu) the HUD's top band covers, from the view's top edge down (0: no HUD). */
+  /** World height (lu) the HUD covers, from the view's top edge down to the war bar's drawn bottom (0: no HUD). */
   private viewHud = 0;
   /** The sky drifters' band for the view (`skyBandScale`). */
   private skyBand = 1;
@@ -1304,7 +1307,8 @@ export class ProceduralBackdropView implements BackdropView {
 
   /**
    * The battle camera's visible world range (A17.7). The layers scroll at their parallax factors; the
-   * view calls this every frame (cheap when nothing moved).
+   * view calls this every frame (cheap when nothing moved). `hud` is the world height the HUD covers from the
+   * view's top edge down to the war bar's drawn bottom (`ScreenLayout.hudEdge`).
    */
   setView(left: number, width: number, above = 1000, hud = 0): void {
     if (this.viewLeft !== null && Math.abs(left - this.viewLeft) < 0.05 && Math.abs(width - this.viewWidth) < 0.05 && Math.abs(above - this.viewAbove) < 0.5

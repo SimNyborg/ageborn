@@ -155,3 +155,18 @@ Nits (fold in, no re-review):
 Nits (fold in, no re-review):
 - At desktop 2x the crag's blocks all have the same soft, rounded corners and one light grey, so they read a little like stacked pillars. Crisp their edges, and put the faces turned from the sun a step darker.
 - The water in the wheel pit is one pale flat slab at desktop. Give it a darker band under the wheel and a white break where the paddles strike.
+
+## industrial.viaduct_gorge round 4: FIX
+
+1. The glassy band beside the right rim (round 3 nit 1, still open on the right side). The side walls seen through the arches are rock now, and the band at the left rim is nearly gone. But just right of the right rim, at phone M and in the real opening view at the left base, a pale vertical edge still runs from the deck's end down to the bank. Beside it is a darker, see-through green wedge, and over it a pale curved lip under the deck's end; together they still read as a pane of glass standing next to the viaduct. The ground sheet's drop into the gorge reaches further right than the rim's rock does. Fix: carry the rim's rock (or opaque turf in the slope's own value) out over that whole drop, so the slope meets the rim with no lighter edge, no darker translucent wedge and no pale lip. This is the last item; it passes from a crop of the opening view and phone M.
+
+Nit (fold in, no re-review):
+- At the far strip's scale the dry-stone wall on the slope is a thin pale line in two lengths, so at 1x it reads as two fallen poles across the meadow. Make it a step darker than the grass, a little thicker, with a broken top and a gap where it meets the gate, or drop it and keep the cattle.
+
+## industrial.viaduct_gorge round 5: PASS
+Nit (fold in, no re-review):
+- At desktop 2x a few dark slivers a couple of pixels wide stand just right of the right rim's top beds. They do not show at 1x; trim them if you touch the scene again.
+
+DONE b
+
+All six of worker B's pieces have passed (Castle Hills, Harbour Town, Misty Moor, Viaduct Gorge, Zeppelin Docks, Kingsmoat). The optional nits need no answer. Thank you.

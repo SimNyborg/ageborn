@@ -172,27 +172,27 @@ Matriarch's two cave kids are small riders on a beast that owns the face kit's j
 |---|---|---|---|---|---|---|---|---|---|
 | Bonker | bruiser | boxer, square jaw | small (lid 0.40 tilt +1.0, pupils x1.3) | stern brow, grim | (its own) |  | (its own, ~fair) | heavy / light | - |
 | Pebbler | youth | button, small jaw | wide tall (lid 0.20, pupils x1.2, looks ahead and up) | thin brow, open | (its own) |  | (its own, ~fair) | half / light | - |
-| Spear Hunter | lean | long, long jaw | round almond (lid 0.24, pupils x0.85, looks ahead) | thin brow, grim | (its own) |  | (its own, ~brown) | half / dark | - |
+| Spear Hunter | lean | long, long jaw | round almond (lid 0.24, pupils x0.85, looks ahead) | thin brow, grim | (its own) |  | (its own, ~ebony) | half / dark | - |
 | Drum Shaman | elder | hook x1.1, pointed jaw | round (lid 0.36 tilt -1.1, pupils x0.75, looks down) | bushy brow, frown | white | crow, fold, bags | (its own, ~rosy) | heavy / light | - |
 | Hide Shield | bruiser | boxer, jut jaw | small (lid 0.20 tilt +1.0, pupils x1.3) | stern brow, grim | (its own) | scarbrow | (its own, ~warm) | half / mid | - |
 | Torch Runner | youth | snub, pointed jaw | wide tall (pupils x1.2, looks ahead) | thin brow, grin | (its own) | soot | (its own, ~rosy) | open / light | - |
-| Bolas Thrower | round | snub, jowl jaw | round (lid 0.12, smiling, pupils x0.9) | worried brow, smile | (its own) |  | (its own, ~tan) | open / dark | - |
+| Bolas Thrower | round | snub, jowl jaw | round (lid 0.12, smiling, pupils x0.9) | worried brow, smile | (its own) |  | (its own, ~umber) | open / dark | - |
 | Atlatl Thrower | lean | hook, long jaw | round almond (lid 0.42, pupils x0.85, looks ahead) | thin brow, grim | (its own) | crow | (its own, ~olive) | heavy / dark | - |
 | Boulder Hurler | bruiser | boxer x1.1, square jaw | small (lid 0.10 tilt +1.0, pupils x1.3) | stern brow, grin | (its own) |  | (its own, ~olive) | open / dark | - |
 | Herbalist | round | button, jowl jaw | round (lid 0.12, smiling, pupils x0.9, lash) | worried brow, smile | (its own) | crow, cheeks | (its own, ~warm) | open / mid | - |
 | Pelt Rager | round | bulb, jowl jaw | wide (pupils x0.6) | angry brow, grin | (its own) |  | (its own, ~porcelain) | open / light | - |
 | Beast Caller | lean | hook, pointed jaw | round almond (lid 0.44 tilt +0.5, pupils x0.85, looks back, lash) | arched brow, smirk | (its own) |  | (its own, ~fair) | heavy / light | - |
 | Rockfall Shaman | elder | bulb x1.1, jowl jaw | round (lid 0.36 tilt -0.6, smiling, pupils x0.75) | bushy brow, smile | white | crow | (its own, ~brown) | heavy / dark | - |
-| Elk Chieftain | bruiser | boxer, jut jaw | round (lid 0.30 tilt +0.3, looks up) | stern brow, smirk | braids beard |  | (its own, ~olive) | half / dark | - |
+| Elk Chieftain | bruiser | boxer, jut jaw | round (lid 0.30 tilt +0.3, looks up) | stern brow, smirk | braids beard |  | (its own, ~mahogany) | half / dark | - |
 | Mammoth Matriarch (kid_b) | youth | snub, small jaw | wide (smiling, pupils x1.2) | thin brow, smile | (its own) |  | (its own, ~fair) | open / light | - |
 | Mammoth Matriarch (kid_f) | youth | button, small jaw | wide tall (pupils x1.2, looks ahead) | thin brow, open | (its own) | freckles | deep | open / dark | - |
 
-**Lid by complexion (Stone)**: lid bands open < 0.15, half 0.15-0.35, heavy 0.36 and over, shut (happy arcs); light = porcelain, fair, rosy; mid = warm; dark = tan, olive, brown, deep.
+**Lid by complexion (Stone)**: lid bands open < 0.15, half 0.15-0.35, heavy 0.36 and over, shut (happy arcs); light = porcelain, fair, rosy; mid = warm; dark = tan, olive, brown, deep, umber, mahogany, ebony.
 
 | Lid band | Light | Mid | Dark | Light and dark |
 |---|---|---|---|---|
-| open (7) | Torch Runner (rosy), Pelt Rager (porcelain), Mammoth Matriarch (kid_b) (fair) | Herbalist (warm) | Bolas Thrower (tan), Boulder Hurler (olive), Mammoth Matriarch (kid_f) (deep) | yes |
-| half (4) | Pebbler (fair) | Hide Shield (warm) | Spear Hunter (brown), Elk Chieftain (olive) | yes |
+| open (7) | Torch Runner (rosy), Pelt Rager (porcelain), Mammoth Matriarch (kid_b) (fair) | Herbalist (warm) | Bolas Thrower (umber), Boulder Hurler (olive), Mammoth Matriarch (kid_f) (deep) | yes |
+| half (4) | Pebbler (fair) | Hide Shield (warm) | Spear Hunter (ebony), Elk Chieftain (mahogany) | yes |
 | heavy (5) | Bonker (fair), Drum Shaman (rosy), Beast Caller (fair) | - | Atlatl Thrower (olive), Rockfall Shaman (brown) | yes |
 
 Wide-open eyes (wide or round, no lid, not smiling): light 2 (Torch Runner, Pelt Rager), mid 0, dark 1 (Mammoth Matriarch (kid_f)).
@@ -231,15 +231,15 @@ The Legion re-renders last in Bronze (its art landed in main-ipy06f 98481c4). Th
 
 | Card | Type | Nose, jaw | Eyes | Brow, mouth | Facial hair, hair | Marks | Complexion | Lid / complexion | Build |
 |---|---|---|---|---|---|---|---|---|---|
-| Hoplite | bruiser | boxer, square jaw | small (lid 0.28 tilt +1.2, pupils x1.3, looks ahead) | angry brow, grim | (its own) |  | olive | half / dark | stocky |
+| Hoplite | bruiser | boxer, square jaw | small (lid 0.28 tilt +1.2, pupils x1.3, looks ahead) | angry brow, grim | (its own) |  | ebony | half / dark | stocky |
 | Javelineer | youth | button, small jaw | wide tall (pupils x1.2, looks ahead) | thin brow, open | (its own) |  | fair | open / light | lean |
 | Phalangite | lean | long x1.15, long jaw | round almond (lid 0.34, pupils x0.85, looks ahead) | stern brow, grim | goatee beard |  | tan | half / dark | standard |
-| Standard Bearer | elder | hook x1.1, pointed jaw | round (lid 0.36, pupils x0.75, looks ahead and up) | bushy brow, smirk | grey | crow, fold, bags | brown | heavy / dark | standard |
+| Standard Bearer | elder | hook x1.1, pointed jaw | round (lid 0.36, pupils x0.75, looks ahead and up) | bushy brow, smirk | grey | crow, fold, bags | umber | heavy / dark | standard |
 | Shield Bearer | round | bulb, jowl jaw | round (lid 0.25 tilt -0.6, pupils x0.9) | worried brow, grim | (its own) |  | fair | half / light | stocky |
 | Thracian Raider | lean | hook x1.1, long jaw | round almond (lid 0.46 tilt +0.5, pupils x0.85, looks back) | arched brow, smirk | droopy moustache |  | porcelain | heavy / light | lean |
 | Rhodian Slingers | youth | snub, small jaw | wide tall (pupils x1.2, looks ahead and up) | thin brow, open | (its own) | freckles | deep | open / dark | lean |
 | Discus Thrower | bruiser | long x0.95, square jaw | round (lid 0.32 tilt +0.2) | stern brow, smirk | (its own) |  | rosy | half / light | stocky |
-| Cretan Archer | lean | long x1.05, pointed jaw | round almond (lid 0.42, pupils x0.85, looks ahead) | thin brow, grim | goatee beard |  | brown | heavy / dark | lean |
+| Cretan Archer | lean | long x1.05, pointed jaw | round almond (lid 0.42, pupils x0.85, looks ahead) | thin brow, grim | goatee beard |  | mahogany | heavy / dark | lean |
 | Belly Bowman | round | bulb, jowl jaw | round (lid 0.12, smiling, pupils x0.9) | worried brow, smile | (its own) | cheeks | olive | open / dark | standard |
 | Aulos Piper | round | bulb, jowl jaw | round (lid 0.50 tilt -0.4, pupils x0.9) | worried brow, pursed | (its own) | cheeks | rosy | heavy / light | standard |
 | Amazon Rider | lean | long x0.9, pointed jaw | round almond (lid 0.30 tilt +1.0, pupils x0.85, looks ahead, lash) | angry brow, grim | (its own) |  | warm | half / mid | - |
@@ -247,13 +247,13 @@ The Legion re-renders last in Bronze (its art landed in main-ipy06f 98481c4). Th
 | War Chariot | lean | long x1.1, long jaw | round almond (lid 0.36, pupils x0.85) | thin brow, grim | (its own) |  | warm | heavy / mid | standard |
 | Scorpion | round | bulb, jowl jaw | round (lid 0.45, smiling, pupils x0.9) | worried brow, grim | (its own) | cheeks | tan | heavy / dark | standard |
 
-**Lid by complexion (Bronze)**: lid bands open < 0.15, half 0.15-0.35, heavy 0.36 and over, shut (happy arcs); light = porcelain, fair, rosy; mid = warm; dark = tan, olive, brown, deep.
+**Lid by complexion (Bronze)**: lid bands open < 0.15, half 0.15-0.35, heavy 0.36 and over, shut (happy arcs); light = porcelain, fair, rosy; mid = warm; dark = tan, olive, brown, deep, umber, mahogany, ebony.
 
 | Lid band | Light | Mid | Dark | Light and dark |
 |---|---|---|---|---|
 | open (3) | Javelineer (fair) | - | Rhodian Slingers (deep), Belly Bowman (olive) | yes |
-| half (6) | Shield Bearer (fair), Discus Thrower (rosy) | Amazon Rider (warm) | Hoplite (olive), Phalangite (tan), Legion (olive) | yes |
-| heavy (6) | Thracian Raider (porcelain), Aulos Piper (rosy) | War Chariot (warm) | Standard Bearer (brown), Cretan Archer (brown), Scorpion (tan) | yes |
+| half (6) | Shield Bearer (fair), Discus Thrower (rosy) | Amazon Rider (warm) | Hoplite (ebony), Phalangite (tan), Legion (olive) | yes |
+| heavy (6) | Thracian Raider (porcelain), Aulos Piper (rosy) | War Chariot (warm) | Standard Bearer (umber), Cretan Archer (mahogany), Scorpion (tan) | yes |
 
 Wide-open eyes (wide or round, no lid, not smiling): light 1 (Javelineer), mid 0, dark 1 (Rhodian Slingers).
 
@@ -289,13 +289,13 @@ human face shows (unchanged).
 |---|---|---|---|---|---|---|---|---|---|
 | Footman | bruiser | boxer, square jaw | small (lid 0.20 tilt +1.0, pupils x1.3) | stern brow, grim | bushy moustache, stubble beard, crop hair |  | tan | half / dark | stocky |
 | Longbowman | lean | long, long jaw | round almond (lid 0.42, pupils x0.8, looks ahead) | thin brow, grim | goatee beard, crop hair |  | porcelain | heavy / light | lean |
-| Friar | round | bulb x0.85, soft jaw | shut happy arcs | worried brow, smile | tonsure hair |  | tan | shut / dark | standard |
+| Friar | round | bulb x0.85, soft jaw | shut happy arcs | worried brow, smile | tonsure hair |  | umber | shut / dark | standard |
 | Pikeman | elder | hook x1.1, square jaw | round (lid 0.46 tilt -1.3, pupils x0.75, looks down) | bushy brow, frown | short beard, receding hair, grey | crow, fold, bags | fair | heavy / light | stocky |
 | Squire Pair | youth | button, small jaw | round (pupils x1.3, looks ahead) | worried brow, smile | mop hair, flax | freckles | brown | open / dark | lean |
 | Flailman | round | bulb, jowl jaw | round (lid 0.36 tilt +0.8, smiling, pupils x0.9) | angry brow, grin | bushy moustache, full beard, crop hair, black |  | olive | heavy / dark | stocky |
 | Brigand | lean | hook x1.15, soft jaw | round almond (lid 0.28 tilt +0.5, pupils x0.85, looks back) | arched brow, none | (its own) |  | olive | half / dark | lean |
 | Crossbowman | round | boxer x1.1, jowl jaw | round (lid 0.50, pupils x0.9) | stern brow, grim | stubble beard |  | brown | heavy / dark | stocky |
-| Greatsword Knight | bruiser | boxer, jut jaw | round (lid 0.30 tilt +0.4, looks ahead) | stern brow, smirk | handlebar moustache | crow | brown | half / dark | standard |
+| Greatsword Knight | bruiser | boxer, jut jaw | round (lid 0.30 tilt +0.4, looks ahead) | stern brow, smirk | handlebar moustache | crow | mahogany | half / dark | standard |
 | Yeoman Archer | lean | ball x1.12, long jaw | round (lid 0.36, pupils x0.9) | thin brow, grim | short beard, crop hair | crow | tan | heavy / dark | lean |
 | Warhammer Sergeant | bruiser | boxer x1.15, square jaw | small (lid 0.30 tilt +1.4, pupils x1.3, looks ahead and down) | stern brow, frown | walrus moustache, crop hair | scar | warm | half / mid | stocky |
 | Herald | youth | snub, pointed jaw | round tall (lid 0.36, pupils x1.2, looks up, lash) | arched brow, smirk | braid hair, black |  | rosy | heavy / light | lean |
@@ -306,14 +306,14 @@ human face shows (unchanged).
 | Siege Belfry (archer0) | youth | button, small jaw | wide tall (pupils x1.2) | thin brow, grim | mop hair |  | olive | open / dark | - |
 | Siege Belfry (archer1) | lean | long, long jaw | round almond (lid 0.30, pupils x0.85) | thin brow, grim | crop hair |  | fair | half / light | - |
 
-**Lid by complexion (Medieval)**: lid bands open < 0.15, half 0.15-0.35, heavy 0.36 and over, shut (happy arcs); light = porcelain, fair, rosy; mid = warm; dark = tan, olive, brown, deep.
+**Lid by complexion (Medieval)**: lid bands open < 0.15, half 0.15-0.35, heavy 0.36 and over, shut (happy arcs); light = porcelain, fair, rosy; mid = warm; dark = tan, olive, brown, deep, umber, mahogany, ebony.
 
 | Lid band | Light | Mid | Dark | Light and dark |
 |---|---|---|---|---|
 | open (5) | Mangonel Cart (rosy) | Kennel Master (warm) | Squire Pair (brown), Alchemist (deep), Siege Belfry (archer0) (olive) | yes |
-| half (6) | Battering Ram (rosy), Siege Belfry (archer1) (fair) | Warhammer Sergeant (warm) | Footman (tan), Brigand (olive), Greatsword Knight (brown) | yes |
+| half (6) | Battering Ram (rosy), Siege Belfry (archer1) (fair) | Warhammer Sergeant (warm) | Footman (tan), Brigand (olive), Greatsword Knight (mahogany) | yes |
 | heavy (6) | Longbowman (porcelain), Pikeman (fair), Herald (rosy) | - | Flailman (olive), Crossbowman (brown), Yeoman Archer (tan) | yes |
-| shut (1) | - | - | Friar (tan) | n/a (one face) |
+| shut (1) | - | - | Friar (umber) | n/a (one face) |
 
 Wide-open eyes (wide or round, no lid, not smiling): light 0, mid 1 (Kennel Master), dark 3 (Squire Pair, Alchemist, Siege Belfry (archer0)).
 
@@ -356,7 +356,7 @@ Riders (Cuirassier, Dragoon, Hussar, Grand Marshal): the tracked head is the hor
 | Fusilier | lean | long, long jaw | round almond (lid 0.30, pupils x0.85, looks ahead) | thin brow, grim | (its own) |  | olive | half / dark | standard |
 | Field Surgeon | round | bulb x0.9, soft jaw | round (lid 0.12, smiling, pupils x0.9) | worried brow, smile | (its own) | cheeks | brown | open / dark | standard |
 | Grenadier | bruiser | boxer, square jaw | small (lid 0.20 tilt +1.0, pupils x1.3) | angry brow, grim | (its own) |  | rosy | half / light | stocky |
-| Highlander | round | bulb, jut jaw | wide (pupils x0.9) | bushy brow, open | (its own) |  | olive | open / dark | stocky |
+| Highlander | round | bulb, jut jaw | wide (pupils x0.9) | bushy brow, open | (its own) |  | ebony | open / dark | stocky |
 | Powder Monkey | youth | button, small jaw | wide tall (pupils x1.2) | thin brow, grin | (its own) |  | brown | open / dark | lean |
 | Voltigeurs | lean | pointed, pointed jaw | round almond (lid 0.46 tilt +0.5, pupils x0.85, looks back) | arched brow, smirk | (its own) |  | olive | heavy / dark | lean |
 | Blunderbuss | round | bulb, jowl jaw | round (pupils x0.9) | angry brow, frown | (its own) | cheeks | deep | open / dark | stocky |
@@ -367,19 +367,19 @@ Riders (Cuirassier, Dragoon, Hussar, Grand Marshal): the tracked head is the hor
 | Mesmerist | lean | pointed, long jaw | round almond (lid 0.50, pupils x0.7) | arched brow, smirk | (its own) |  | porcelain | heavy / light | lean |
 | Cuirassier | bruiser | boxer, square jaw | small (lid 0.20 tilt +1.0, pupils x1.3) | stern brow, grim | stubble beard |  | tan | half / dark | - |
 | Dragoon | lean | long x1.1, long jaw | round almond (lid 0.08, pupils x0.85) | stern brow, grim | short beard |  | warm | open / mid | - |
-| Hussar | lean | pointed, long jaw | round almond (pupils x0.85, looks ahead and up) | arched brow, smirk | (its own) |  | tan | open / dark | - |
-| Grand Marshal | elder | hook x1.1, pointed jaw | round (lid 0.42, pupils x0.75, looks up) | bushy brow, smirk | white | crow, fold, bags | deep | heavy / dark | - |
+| Hussar | lean | pointed, long jaw | round almond (pupils x0.85, looks ahead and up) | arched brow, smirk | (its own) |  | umber | open / dark | - |
+| Grand Marshal | elder | hook x1.1, pointed jaw | round (lid 0.42, pupils x0.75, looks up) | bushy brow, smirk | white | crow, fold, bags | mahogany | heavy / dark | - |
 | Balloon Admiral | round | bulb, jowl jaw | round (lid 0.12, smiling, pupils x0.9) | worried brow, smile | (its own) | cheeks | warm | open / mid | - |
 | Bronze Cannon | bruiser | boxer, square jaw | small (lid 0.20 tilt +1.0, pupils x1.3) | stern brow, grim | stubble beard |  | brown | half / dark | - |
 | Rocket Cart | youth | button, small jaw | wide tall (pupils x1.2) | thin brow, open | (its own) | freckles | warm | open / mid | - |
 
-**Lid by complexion (Gunpowder)**: lid bands open < 0.15, half 0.15-0.35, heavy 0.36 and over, shut (happy arcs); light = porcelain, fair, rosy; mid = warm; dark = tan, olive, brown, deep.
+**Lid by complexion (Gunpowder)**: lid bands open < 0.15, half 0.15-0.35, heavy 0.36 and over, shut (happy arcs); light = porcelain, fair, rosy; mid = warm; dark = tan, olive, brown, deep, umber, mahogany, ebony.
 
 | Lid band | Light | Mid | Dark | Light and dark |
 |---|---|---|---|---|
-| open (10) | Coehorn Crew (rosy), Drummer Boy (porcelain) | Dragoon (warm), Balloon Admiral (warm), Rocket Cart (warm) | Field Surgeon (brown), Highlander (olive), Powder Monkey (brown), Blunderbuss (deep), Hussar (tan) | yes |
+| open (10) | Coehorn Crew (rosy), Drummer Boy (porcelain) | Dragoon (warm), Balloon Admiral (warm), Rocket Cart (warm) | Field Surgeon (brown), Highlander (ebony), Powder Monkey (brown), Blunderbuss (deep), Hussar (umber) | yes |
 | half (5) | Grenadier (rosy) | - | Corsair (tan), Fusilier (olive), Cuirassier (tan), Bronze Cannon (brown) | yes |
-| heavy (5) | Wall Gunner (porcelain), Bagpiper (fair), Mesmerist (porcelain) | - | Voltigeurs (olive), Grand Marshal (deep) | yes |
+| heavy (5) | Wall Gunner (porcelain), Bagpiper (fair), Mesmerist (porcelain) | - | Voltigeurs (olive), Grand Marshal (mahogany) | yes |
 
 Wide-open eyes (wide or round, no lid, not smiling): light 1 (Drummer Boy), mid 2 (Dragoon, Rocket Cart), dark 4 (Highlander, Powder Monkey, Blunderbuss, Hussar).
 
@@ -424,33 +424,33 @@ The Clockwork Soldier is a tin automaton (its face is a toy's): unchanged.
 |---|---|---|---|---|---|---|---|---|---|
 | Riveter | bruiser | boxer, square jaw | small (lid 0.20 tilt +1.0, pupils x1.3) | stern brow, grin | chops beard, ginger beard |  | rosy | half / light | stocky |
 | Carbineer | lean | long, long jaw | round almond (lid 0.30, pupils x0.85, looks ahead) | thin brow, grim | stubble beard |  | tan | half / dark | lean |
-| Harpoon Gunner | round | bulb, jowl jaw | round (lid 0.12, smiling, pupils x0.9) | worried brow, smile | (its own) | cheeks | olive | open / dark | stocky |
+| Harpoon Gunner | round | bulb, jowl jaw | round (lid 0.12, smiling, pupils x0.9) | worried brow, smile | (its own) | cheeks | mahogany | open / dark | stocky |
 | Flare Spotter | lean | long, long jaw | wide almond (pupils x0.85, looks ahead and up) | arched brow, grim | (its own) |  | fair | open / light | lean |
 | Sapper | youth | snub, small jaw | wide tall (pupils x1.2) | worried brow, open | (its own) |  | warm | open / mid | lean |
 | Coal Miners | youth | button, small jaw | wide tall (pupils x1.2) | thin brow, grin | (its own) |  | brown | open / dark | stocky |
 | Iron Mantlet | bruiser | boxer, square jaw | small (lid 0.20 tilt +1.0, pupils x1.3) | stern brow, grim | stubble beard |  | fair | half / light | stocky |
 | Dispatch Rider | lean | pointed, long jaw | round almond (lid 0.30, smiling, pupils x0.85) | thin brow, grin | (its own) |  | porcelain | half / light | lean |
-| Bomb Bowler | lean | long, long jaw | round almond (lid 0.36, pupils x0.85) | thin brow, smirk | (its own) |  | brown | heavy / dark | lean |
+| Bomb Bowler | lean | long, long jaw | round almond (lid 0.36, pupils x0.85) | thin brow, smirk | (its own) |  | umber | heavy / dark | lean |
 | Trench Mortar | bruiser | boxer, square jaw | small (lid 0.20 tilt +1.0, pupils x1.3) | stern brow, grim | stubble beard |  | warm | half / mid | - |
 | Steam Driller | bruiser | boxer, square jaw | small (lid 0.20 tilt +1.0, pupils x1.3) | stern brow, grim | (its own) |  | olive | half / dark | stocky |
 | Bandmaster | round | bulb, jowl jaw | round (lid 0.36, pupils x0.9, looks up) | arched brow, smirk | (its own) | cheeks | rosy | heavy / light | stocky |
 | Clockwork Tinker | elder | hook x1.1, jowl jaw | round (lid 0.20 tilt -0.5, pupils x0.75) | bushy brow, smile | silver | crow, fold, bags | fair | half / light | stocky |
 | Alpine Climber | lean | long, long jaw | round almond (lid 0.30, pupils x0.85) | thin brow, grim | (its own) | crow | warm | half / mid | lean |
-| Spark Scientist | elder | pointed x1.1, pointed jaw | wide (pupils x0.6) | bushy brow, grin | silver | crow, fold, bags | porcelain | open / light | lean |
+| Spark Scientist | elder | pointed x1.1, pointed jaw | wide (pupils x0.6) | bushy brow, grin | silver | crow, fold, bags | ebony | open / dark | lean |
 | Steam Tractor | round | bulb, jowl jaw | round (lid 0.12, smiling, pupils x0.9) | worried brow, smile | (its own) | cheeks | fair | open / light | - |
 | Armoured Car | bruiser | boxer, square jaw | small (lid 0.20 tilt +1.0, pupils x1.3) | stern brow, grim | walrus moustache |  | tan | half / dark | - |
 
-**Lid by complexion (Industrial)**: lid bands open < 0.15, half 0.15-0.35, heavy 0.36 and over, shut (happy arcs); light = porcelain, fair, rosy; mid = warm; dark = tan, olive, brown, deep.
+**Lid by complexion (Industrial)**: lid bands open < 0.15, half 0.15-0.35, heavy 0.36 and over, shut (happy arcs); light = porcelain, fair, rosy; mid = warm; dark = tan, olive, brown, deep, umber, mahogany, ebony.
 
 | Lid band | Light | Mid | Dark | Light and dark |
 |---|---|---|---|---|
-| open (6) | Flare Spotter (fair), Spark Scientist (porcelain), Steam Tractor (fair) | Sapper (warm) | Harpoon Gunner (olive), Coal Miners (brown) | yes |
+| open (6) | Flare Spotter (fair), Steam Tractor (fair) | Sapper (warm) | Harpoon Gunner (mahogany), Coal Miners (brown), Spark Scientist (ebony) | yes |
 | half (9) | Riveter (rosy), Iron Mantlet (fair), Dispatch Rider (porcelain), Clockwork Tinker (fair) | Trench Mortar (warm), Alpine Climber (warm) | Carbineer (tan), Steam Driller (olive), Armoured Car (tan) | yes |
-| heavy (2) | Bandmaster (rosy) | - | Bomb Bowler (brown) | yes |
+| heavy (2) | Bandmaster (rosy) | - | Bomb Bowler (umber) | yes |
 
-Wide-open eyes (wide or round, no lid, not smiling): light 2 (Flare Spotter, Spark Scientist), mid 1 (Sapper), dark 1 (Coal Miners).
+Wide-open eyes (wide or round, no lid, not smiling): light 1 (Flare Spotter), mid 1 (Sapper), dark 2 (Coal Miners, Spark Scientist).
 
-**Features by complexion (Industrial)**: every value held by 3 or more faces needs a light and a dark face and a dark share within 25 points of the age's (35%).
+**Features by complexion (Industrial)**: every value held by 3 or more faces needs a light and a dark face and a dark share within 25 points of the age's (41%).
 
 | Feature | Value | Faces | Light | Mid | Dark | Dark share | OK |
 |---|---|---|---|---|---|---|---|
@@ -467,14 +467,14 @@ Wide-open eyes (wide or round, no lid, not smiling): light 2 (Flare Spotter, Spa
 | brow | thin brow | 5 | 1 | 1 | 3 | 60% | yes |
 | brow | worried brow | 3 | 1 | 1 | 1 | 33% | yes |
 | mouth | grim | 7 | 2 | 2 | 3 | 43% | yes |
-| mouth | grin | 4 | 3 | 0 | 1 | 25% | yes |
+| mouth | grin | 4 | 2 | 0 | 2 | 50% | yes |
 | mouth | smile | 3 | 2 | 0 | 1 | 33% | yes |
-| facial | none | 12 | 6 | 2 | 4 | 33% | yes |
+| facial | none | 12 | 5 | 2 | 5 | 42% | yes |
 | facial | stubble | 3 | 1 | 1 | 1 | 33% | yes |
 | lid | half | 9 | 4 | 2 | 3 | 33% | yes |
-| lid | open | 6 | 3 | 1 | 2 | 33% | yes |
+| lid | open | 6 | 2 | 1 | 3 | 50% | yes |
 
-Complexions: light 8, mid 3, dark 6 (dark share 35%). Lid check: PASS. Feature check: PASS.
+Complexions: light 7, mid 3, dark 7 (dark share 41%). Lid check: PASS. Feature check: PASS.
 
 ### 3.6 Modern
 
@@ -486,9 +486,9 @@ The Sky Fortress's three crewmen take three types and their own tones (no palett
 | Rifleman | lean | long, long jaw | round almond (lid 0.30, pupils x0.85, looks ahead) | thin brow, grim | (its own) |  | fair | half / light | standard |
 | Bazooka Trooper | round | bulb, jowl jaw | round (lid 0.25 tilt +0.8, pupils x0.9) | angry brow, grim | bushy moustache | cheeks | warm | half / mid | stocky |
 | Radio Operator | youth | button, small jaw | wide tall (pupils x1.2) | thin brow, open | (its own) | freckles | rosy | open / light | standard |
-| Commando | lean | long, pointed jaw | round almond (lid 0.30, smiling, pupils x0.85) | thin brow, grin | (its own) |  | deep | half / dark | lean |
+| Commando | lean | long, pointed jaw | round almond (lid 0.30, smiling, pupils x0.85) | thin brow, grin | (its own) |  | mahogany | half / dark | lean |
 | Sandbag Carrier | bruiser | boxer, square jaw | small (lid 0.20 tilt +1.0, pupils x1.3) | stern brow, grim | (its own) |  | porcelain | half / light | stocky |
-| Smg Squad | youth | button, small jaw | wide tall (pupils x1.2) | thin brow, open | (its own) |  | olive | open / dark | lean |
+| Smg Squad | youth | button, small jaw | wide tall (pupils x1.2) | thin brow, open | (its own) |  | ebony | open / dark | lean |
 | Rifle Grenadier | elder | hook x1.1, pointed jaw | round (lid 0.40 tilt -0.4, pupils x0.75) | bushy brow, grim | droopy moustache, grey | crow, fold, bags | porcelain | heavy / light | standard |
 | Mortar Team | round | bulb, jowl jaw | round (lid 0.12, smiling, pupils x0.9) | worried brow, smile | (its own) | cheeks | rosy | open / light | standard |
 | Sticky Bomber | lean | pointed, long jaw | wide almond (pupils x0.65) | worried brow, grin | (its own) |  | fair | open / light | standard |
@@ -497,7 +497,7 @@ The Sky Fortress's three crewmen take three types and their own tones (no palett
 | Ghillie Sniper | lean | long, long jaw | round almond (lid 0.55, pupils x0.85, looks ahead) | thin brow, grim | stubble beard |  | warm | heavy / mid | lean |
 | Tankette | round | bulb, jowl jaw | round (lid 0.12, smiling, pupils x0.9) | worried brow, smile | (its own) | cheeks | olive | open / dark | - |
 | Gyrocopter | lean | long, long jaw | round almond (lid 0.30, pupils x0.85, looks ahead) | thin brow, grim | (its own) |  | fair | half / light | - |
-| Behemoth Tank | bruiser | boxer, square jaw | small (lid 0.20 tilt +1.0, pupils x1.3) | stern brow, grim | walrus moustache |  | brown | half / dark | - |
+| Behemoth Tank | bruiser | boxer, square jaw | small (lid 0.20 tilt +1.0, pupils x1.3) | stern brow, grim | walrus moustache |  | umber | half / dark | - |
 | Assault Gun | elder | hook x1.1, pointed jaw | round (lid 0.36 tilt -1.1, pupils x0.75) | bushy brow, frown | grey | crow, fold, bags | tan | heavy / dark | - |
 | Dive Bomber | youth | button, small jaw | wide tall (pupils x1.2) | thin brow, open | (its own) | freckles | porcelain | open / light | - |
 | Bulldozer | bruiser | boxer, square jaw | small (lid 0.20 tilt +1.0, pupils x1.3) | stern brow, grim | stubble beard |  | warm | half / mid | - |
@@ -505,12 +505,12 @@ The Sky Fortress's three crewmen take three types and their own tones (no palett
 | Sky Fortress (d_head) | youth | button, small jaw | wide tall (pupils x1.2) | thin brow, open | (its own) | freckles | brown | open / dark | - |
 | Sky Fortress (w_head) | round | bulb, jowl jaw | round (lid 0.12, smiling, pupils x0.9) | worried brow, smile | (its own) | cheeks | fair | open / light | - |
 
-**Lid by complexion (Modern)**: lid bands open < 0.15, half 0.15-0.35, heavy 0.36 and over, shut (happy arcs); light = porcelain, fair, rosy; mid = warm; dark = tan, olive, brown, deep.
+**Lid by complexion (Modern)**: lid bands open < 0.15, half 0.15-0.35, heavy 0.36 and over, shut (happy arcs); light = porcelain, fair, rosy; mid = warm; dark = tan, olive, brown, deep, umber, mahogany, ebony.
 
 | Lid band | Light | Mid | Dark | Light and dark |
 |---|---|---|---|---|
-| open (9) | Radio Operator (rosy), Mortar Team (rosy), Sticky Bomber (fair), Dive Bomber (porcelain), Sky Fortress (w_head) (fair) | - | Smg Squad (olive), Combat Medic (olive), Tankette (olive), Sky Fortress (d_head) (brown) | yes |
-| half (9) | Rifleman (fair), Sandbag Carrier (porcelain), Bulldog Sergeant (rosy), Gyrocopter (fair) | Bazooka Trooper (warm), Bulldozer (warm) | Trench Raider (tan), Commando (deep), Behemoth Tank (brown) | yes |
+| open (9) | Radio Operator (rosy), Mortar Team (rosy), Sticky Bomber (fair), Dive Bomber (porcelain), Sky Fortress (w_head) (fair) | - | Smg Squad (ebony), Combat Medic (olive), Tankette (olive), Sky Fortress (d_head) (brown) | yes |
+| half (9) | Rifleman (fair), Sandbag Carrier (porcelain), Bulldog Sergeant (rosy), Gyrocopter (fair) | Bazooka Trooper (warm), Bulldozer (warm) | Trench Raider (tan), Commando (mahogany), Behemoth Tank (umber) | yes |
 | heavy (4) | Rifle Grenadier (porcelain), Sky Fortress (p_head) (rosy) | Ghillie Sniper (warm) | Assault Gun (tan) | yes |
 
 Wide-open eyes (wide or round, no lid, not smiling): light 3 (Radio Operator, Sticky Bomber, Dive Bomber), mid 0, dark 2 (Smg Squad, Sky Fortress (d_head)).
@@ -1252,3 +1252,254 @@ beard carry. Its limits: every part comes with its troop's shape (a cream piece 
 Piper's cheek), the hair styles under a hat are the kit's few, and each look here is a render: a creator on this
 route needs per-part layers rendered from the kit and composited at runtime (with their tints), which the vector
 route has by construction.
+
+## 8. Deep warm complexions (2026-12-24)
+
+The orchestrator's ask (after REVIEW kept the avatar's own eight tones): the troops' head kit stopped at `deep`
+#7E6151 (saturation 0.36, value 0.49) under the 38% cap, so no troop could have very deep, warm skin; at 38% deep
+skin renders ashen. Three deeper, warmer complexions join `TONES` in `art/blender/ageborn_art/heads.py`, for the next
+troop re-render (no card uses them yet; nothing is re-rendered):
+
+| Tone | Hex | Saturation | Value |
+|---|---|---:|---:|
+| umber | #6B4736 | 0.50 | 0.42 |
+| mahogany | #57362A | 0.52 | 0.34 |
+| ebony | #45291E | 0.57 | 0.27 |
+
+They continue the ramp's value steps under `deep` and reach past the avatar creator's old deepest (#4E2C1C, value
+0.31). The kit follows them on the face: on a deep warm skin (`deep_warm`: over 0.38 saturation and under 0.45 value,
+which no complexion used today meets) a rosy cheek or a drinker's nose mixes toward a rose of the skin's own value at
+the skin's own saturation (`rosy`, public so a unit's own cheek colour can follow its complexion; the light rose
+lifted deep skin into a pale patch), and the mouth is a deeper red (`mouth_col`) so it still reads darker than the
+skin. Today's heads do not change.
+
+**The colour rule.** They cannot ship under today's A11 rule: look.py clamps them to 38%, and even clamped their dark
+outline, shadow and crease pixels push the rule to 10.9-16.3% on the Friar, the Pelt Rager and the Bulldog Sergeant
+(limit 10; the existing tones 3.3-8.6%). `docs/requests/wp4-colour-rule-dark-warm-skin.md` asks for one exemption in
+`sheet._rule_pct` and `look._clamp_sat`: dark warm browns (value under 0.50, hue 5-40 degrees, saturation up to 0.75:
+deep skin, leather, wood, hair) are outside the rule. No team colour falls in it (the team orange keeps saturation
+0.88). With it the deep warm tones measure 0.5-2.3% unclamped, and every existing tone drops to 0.3-1.2%.
+
+**Board.** `S/faces/boards/tones.png`: the full ramp of eleven complexions on the Friar, the Pelt Rager and the Bulldog
+Sergeant (card stills at 150 and 64 px), the three deep warm tones once as today's look pass renders them and once
+with the exemption, each with its colour rule both ways (`S/faces/tools/tone_ramp.py`, `tone_board.py`; the numbers in
+`S/faces/tones/final/*/ramp.json`).
+
+## 9. The colour rule's dark-warm exemption, made, and who could take the deep complexions (2026-12-24)
+
+The orchestrator approved `docs/requests/wp4-colour-rule-dark-warm-skin.md` as written, and FACES owns the change
+(the art-tool track that owned `look.py` and `sheet.py` has finished).
+
+**The change.** One test, `sheet.dark_warm` (HSV value under 0.50, hue 5-40 degrees, saturation at most 0.75), used by
+`sheet._rule_pct` (the rule on the rendered RGBA frames), `look2d.rule_pct` (the rule on the shipped, encoded sheets;
+it now calls `sheet._rule_pct` instead of keeping a copy) and `look._clamp_sat` (the 38% clamp of non-team colours).
+DESIGN A11's colour rule sentence gains the request's words. The TypeScript gallery check (`src/visuals/checks.ts`,
+for the code-drawn puppets and effects) keeps the old test, which is stricter, so nothing it passes can fail the new
+rule.
+
+**(a) No shipped troop's figure can rise.** `art/blender/tools/colour_rule_audit.py` measures every shipped unit and
+skin sheet (1x, HD and extras: 812 sheets, 22,698 frames) under the rule before and after, frame by frame: no frame's
+figure rose and no sheet crossed 10% (exit 0). The worst sheet was the Voltigeurs' extras at 9.29% and is now 7.85%;
+the mean worst figure fell from 1.24% to 0.74%, the most on the Hoplite's HD sheet (6.5 points). It cannot go the
+other way: the exemption only takes pixels out of the count.
+
+**(b) Team readability at battle scale.** `S/faces/boards/team_deep_844x390.png` is the phone's battle at 844 x 390,
+DPR 2 (1688 x 780 device px, 1.83 device px per lu, the HD sheets' line weights): one lane per deep complexion
+(umber, mahogany, ebony), the Friar, the Pelt Rager and the Bulldog Sergeant in the blue team facing right and in the
+orange team facing left, the team layer tinted as the game tints it. `team_deep_1x_crop.png` is the mahogany lane's
+clash at 1:1 device pixels and `team_deep_3x_zoom.png` the front pair at 3x. The deep skin reads as dark brown
+against the orange team's saturated cloth on every troop (the orange keeps saturation 0.88 at value 0.95, the skin
+0.50-0.57 at 0.27-0.42).
+
+**(c) For REVIEW: what a re-render of a shipped troop would now change.** `look._clamp_sat` leaves dark warm
+leathers, woods and hairs unclamped that it used to pull down to 38% saturation, so a future re-render of an existing
+troop may draw those browns warmer. Building every card with the clamp recorded (`S/faces/tools/clamp_audit.py`,
+`S/faces/tones/clamp_audit.json`) finds 13 such colours on 31 of the 203 cards and skins:
+
+| Colour | What it is | Saturation now kept (was 0.38) | Value | Cards |
+|---|---|---:|---:|---|
+| #7A4E36 | Industrial's red hair (`rigs_industrial.HAIR_RED`), the Alpine Climber's red beard | 0.56 | 0.48 | Harpoon Gunner, Bomb Bowler, Alpine Climber |
+| #5A3F2C | the Longbowman's brown hair | 0.51 | 0.35 | Longbowman, its Greenwood Archer skin |
+| #56412F | Stone's dark leather (belts, thongs), the Mammoth's rope | 0.45 | 0.34 | Bonker (and its Pumpkin Head skin), Drum Shaman, Mammoth Matriarch (and Frost), Spear Hunter, Hide Shield, Torch Runner, Bolas Thrower, Atlatl Thrower, Boulder Hurler, Herbalist, Pelt Rager, Rockfall Shaman, Elk Chieftain (and Aurora) |
+| #453426 | that leather's far-side shade | 0.45 | 0.27 | Bonker (and Pumpkin Head), Spear Hunter, Hide Shield, Boulder Hurler, Pelt Rager |
+| #2A2018 | the Hydra's and the Lindworm's pupils | 0.43 | 0.17 | Hydra, Lindworm, its Bone Wyrm skin |
+| #7A5E48, #7A5F48, #7A604A, #7E5E4C, #6A5040, #6A5240, #6E5842, #5A4636 | leathers, woods, the kit's auburn hair, the Yeoman's beard, stitching | 0.39-0.41 | 0.35-0.49 | Bonker (and Pumpkin Head), Spear Hunter, Torch Runner, Atlatl Thrower, Rockfall Shaman, Pelt Rager, Harpoon Gunner, Kennel Master, Yeoman Archer, Beast Caller, Training Dummy, Tuskback (and Woolly), Mammoth Matriarch, Trench Raider's Desert Raider skin |
+
+Only the first two rows are a visible step (0.51-0.56 against 0.38): the Industrial red hair and the Alpine Climber's
+beard draw a truer auburn, and the Longbowman's hair a richer brown (an earlier note of mine called these "a richer
+leather": they are hair). The rest move by 0.01-0.07.
+Nothing changes until one of these cards is re-rendered.
+
+**Proposal, not rendered: who takes the deep complexions.** Three cards in each human age move from the dark group
+(tan, olive, brown, deep) to the three new tones, plus one light-to-dark move in Industrial:
+
+| Age | Card | Type | Role | Now | Proposed |
+|---|---|---|---|---|---|
+| Stone | Spear Hunter | lean | anti-armour, rare | brown | ebony |
+| Stone | Elk Chieftain | bruiser | heavy, legendary (the chief) | olive | mahogany |
+| Stone | Bolas Thrower | round | ranged, common | tan | umber |
+| Bronze | Hoplite | bruiser | infantry, common | olive | ebony |
+| Bronze | Cretan Archer | lean | ranged, rare | brown | mahogany |
+| Bronze | Standard Bearer | elder | support, rare | brown | umber |
+| Medieval | Squire Pair | youth | infantry, common | brown | ebony |
+| Medieval | Greatsword Knight | bruiser | heavy, common | brown | mahogany |
+| Medieval | Friar | round | support, rare | tan | umber |
+| Gunpowder | Highlander | round | infantry, common | olive | ebony |
+| Gunpowder | Grand Marshal | elder | heavy, legendary (the commander) | deep | mahogany |
+| Gunpowder | Hussar | lean | skirmisher, epic | tan | umber |
+| Industrial | Spark Scientist | elder | support, epic | porcelain | ebony |
+| Industrial | Harpoon Gunner | round | anti-armour, rare | olive | mahogany |
+| Industrial | Bomb Bowler | lean | ranged, common | brown | umber |
+| Modern | Smg Squad | youth | ranged, common | olive | ebony |
+| Modern | Commando | lean | infantry, common | deep | mahogany |
+| Modern | Behemoth Tank (its commander) | bruiser | siege heavy, legendary | brown | umber |
+
+The reasoning:
+
+- *A natural range in every age.* Each age now runs from porcelain to ebony, one card in each new tone, so its darkest
+  faces are as deep as its lightest are fair. The light and dark shares hardly move: only Industrial's Spark
+  Scientist crosses from light to dark, and Industrial was the age with the fewest dark faces (6 of 17, now 7).
+- *No stereotypes.* Each new tone sits on every kind of head across the six ages (ebony: a lean, a bruiser, two
+  youths, a round and an elder; mahogany and umber likewise), on every role (infantry, ranged, anti-armour, heavy,
+  support, skirmisher, siege) and every rarity. Three are the age's leaders (the Elk Chieftain, the Grand Marshal,
+  the Behemoth's commander), and the knight, the hussar and the scientist are among them, so deep skin is not tied to
+  the rank and file, to brutes, to servants or to outlaws. For the same reason I left out the Powder Monkey (a child
+  powder carrier), the Coal Miners (labourers), and the Brigand and the Corsair (outlaws) as the deepest faces. In
+  Industrial every support and specialist face was light, so the Spark Scientist takes ebony.
+- *No identity reduced to its skin.* Each card keeps its head type, features, hair, prop and pose; only the skin
+  colour changes, and the kit's rosy marks and mouth follow it (section 8).
+- *The checks hold.* The feature-by-complexion check of REVIEW job 8 (every feature value on three or more faces has
+  a light and a dark face, its dark share within 25 points of the age's, clear of REVIEW's skew flag) passes in all
+  six ages with the proposal (simulated on the plan rows).
+- *Out of SIG-ART's way.* None of the eighteen is a unit SIG-ART edits (the Fusilier, Cuirassier, Wall Gunner,
+  Voltigeurs, Carbineer, Steam Golem, Iron Mantlet, Sapper, Mammoth Matriarch).
+- Future and Cosmic are left out: their faces are visors.
+
+**What it touches.** 18 cards and 2 skins (the Elk Chieftain's Aurora, the Hoplite's Marble), each a full sheet set
+(1x, HD, extras), its damage bundle and its card still. Stone's cards set their own skin colour (the Elk Chieftain also
+its fixed far-side skin), the others their head spec's tone; the Friar and the Bolas Thrower also take their cheek
+colour from the kit's `rosy` instead of the fixed light rose they carry now, which would read as a pale patch on a deep
+skin. **Cost**, from the
+roll-out's timings (4-6 minutes per unit's sheets at a moderate load, more with skins): about 1.5-2 hours of Blender
+for the sheets, 20 minutes for the stills, 30 minutes for the checks (look pass, parity, timing, manifest) and 15 for
+the export's tests: about 3 hours, longer if the machine is crowded. REVIEW judges the renders.
+
+## 10. The deep complexions, rendered (2026-12-24)
+
+The orchestrator approved section 9's cast as proposed; these are the renders, for REVIEW. Before is main-ipy06f
+7dd9f03 (the shipped sheets and stills); after is `faces`.
+
+**What changed.** The eighteen cards of section 9's table, and the Aurora Elk and Marble Hoplite skins with their units,
+take umber, mahogany or ebony. Only the complexion changes: head type, features, hair, build, props, poses and clips
+stay. The head kit follows a deep warm skin in two more places (on every other complexion the hexes are the same, so
+nothing else changes):
+- the open mouths (grit, yell, O, KO) take the resting mouth's deeper dark (`heads.mouth_col`); the face kit's
+  #4A2424 has ebony's own value, so an attack's open mouth would have shown only its teeth;
+- freckles keep the skin's own saturation (capped at 0.38 they would be grey specks).
+
+**Ebony's light structure (the orchestrator's note on the first Medieval board).** On the first renders the Squire
+Pair's ebony face went to one dark mass under the helmet, only the eye white showing. Ebony now keeps its depth but
+gets the planes dark skin shows in light (`look.DEEP_SKIN`, for ebony and its shaded copies only, `heads.ebony`):
+a warm key-side plane on the planes that face the light (cheeks, nose bridge, brow ridge: up to 1.7 x the value, 4
+degrees warmer, laid over the occlusion so a helmet's shadow keeps it), a shadow band 45% of the way back to the fill,
+40% of the darkening from the gradient, occlusion and cavity (a helmet's shadow no longer takes the face to black),
+and a cool mauve bounce on the shadow side's grazing edges. The terminator, the jaw and the shadow side stay ebony,
+so the complexion keeps its depth; the setting was chosen from three on the Squire Pair and the Hoplite
+(`S/faces/cx/var_squire.png`, `var_hoplite.png`). A
+closed mouth on ebony is a warm rose-brown line 0.10 lighter than the skin (`heads.lip_col`: the skin's own
+saturation, a little redder; never a pale or pink lip); open mouths keep their dark inside. Mahogany, umber and every
+other complexion render as before. The six ebony cards were rendered again with it.
+
+Four units draw part of the face themselves: the Spear Hunter's own mouth now takes `heads.lip_col` and his open mouths `heads.mouth_col`,
+the Friar's and the Bolas Thrower's cheeks are `heads.rosy(SKIN, 0.3)` (they were fixed light roses), and the Elk
+Chieftain's far arm and leg are 0.83 of his skin (as #A3826A was of #C49C80).
+
+**Hair stays as approved.** Four cards keep light or red hair on deep skin: the Squire Pair (flax), the Highlander (a
+ginger-brown beard), the Harpoon Gunner and the Bomb Bowler (Industrial's red). I rendered dark-hair alternates of
+the four (`S/faces/cx/alt_cmp_a.png`, `alt_cmp_b.png`): black hair merges into ebony and mahogany skin (the
+Highlander loses his beard, the Squire his mop), while the approved hair keeps each face's structure, so the approved
+hair stays. A side effect of section 9's clamp change shows on two of them: the Industrial red hair now renders at its
+own saturation (0.56, it was clamped to 0.38), a truer auburn; the Spear Hunter's, the Bolas Thrower's and the Elk
+Chieftain's dark leather (#56412F) move from 0.38 to 0.45.
+
+**The clip contract is untouched.** Every re-render changed only PNG and WebP files: the sheets' JSON (clips, frame
+names, durations, impact and hold steps, anchors, aim data, feet, scale, source sizes), the damage bundles and the
+stills' team layers are byte for byte the shipped ones, so drop 1's pose clips are as installed. The parity check
+(`S/faces/tools/faces_parity.py 7dd9f03`, every sheet of the eighteen cards and two skins) reports every per-frame
+anchor within 0.00 lu and the damage bundle's head and torso drift 0.00 lu.
+
+**Render checks, every sheet** (the look pass against the shipped sheets, `AGEBORN_LOOK_REF=7dd9f03`; the colour rule
+here on the rendered RGBA frames):
+
+| Sheet | HD px vs shipped | Colour rule worst % | Team fill min % | Drift lu | Silhouette mean | Skin parity | Result |
+|---|---|---|---|---|---|---|---|
+| spear_hunter | 1.0 | 1.12 | 18.5 | 0.08 | 1.0 | - | ok |
+| elk_chieftain | 1.0 | 0.36 | 18.1 | 0.33 | 1.0 | - | ok |
+| elk_chieftain@aurora_elk | 0.9925 | 0.36 | 18.2 | 0.33 | 0.989 | ok (IoU min 0.963) | ok |
+| bolas_thrower | 1.0 | 1.23 | 18.5 | 0.08 | 1.0 | - | ok |
+| hoplite | 1.0 | 3.2 | 31.1 | 0.12 | 1.0 | - | ok |
+| hoplite@marble_hoplite | 1.0 | 0.18 | 31.1 | 0.12 | 1.001 | ok (IoU min 0.999) | ok |
+| cretan_archer | 1.0 | 1.01 | 24.3 | 0.0 | 1.0 | - | ok |
+| standard_bearer | 1.0 | 0.98 | 20.1 | 0.25 | 1.0 | - | ok |
+| squire_pair | 1.0 | 1.04 | 24.7 | 0.0 | 1.0 | - | ok |
+| greatsword_knight | 1.0 | 2.88 | 18.2 | 0.2 | 1.0 | - | ok |
+| friar | 1.0 | 1.26 | 26.9 | 0.1 | 1.0 | - | ok |
+| highlander | 1.0 | 6.42 | 27.0 | 0.08 | 1.0 | - | ok |
+| grand_marshal | 1.0 | 2.07 | 19.2 | 0.23 | 1.0 | - | ok |
+| hussar | 1.0 | 2.11 | 19.3 | 0.1 | 1.0 | - | ok |
+| spark_scientist | 1.0 | 1.84 | 18.6 | 0.0 | 1.0 | - | ok |
+| harpoon_gunner | 1.0 | 1.64 | 20.0 | 0.05 | 1.0 | - | ok |
+| bomb_bowler | 1.0 | 2.6 | 30.4 | 0.05 | 1.0 | - | ok |
+| smg_squad | 1.0 | 3.29 | 32.1 | 0.05 | 1.0 | - | ok |
+| commando | 1.0 | 1.64 | 29.1 | 0.05 | 1.0 | - | ok |
+| behemoth_tank | 1.0 | 0.05 | 19.8 | - | 1.0 | - | ok |
+
+**The colour rule on the shipped sheets** (the encoded 1x, HD and extras; worst sheet per card;
+`S/faces/tools/cx_rule_cmp.py`): the shipped sheet under the rule it shipped under, the re-rendered sheet under today's rule, and the
+re-rendered sheet under the old rule. The worst re-rendered sheet is 4.53% (the Highlander's 1x extras) against the
+limit of 10%; without the dark-warm exemption the deep skins would measure up to 37%, so the exemption is what lets
+them ship.
+
+| Card | Shipped, old rule | Re-rendered, today's rule | Re-rendered, old rule |
+|---|---:|---:|---:|
+| Spear Hunter | 0.67 | 0.61 | 16.82 |
+| Elk Chieftain | 0.05 | 0.06 | 7.82 |
+| Elk Chieftain (Aurora Elk) | 0.07 | 0.06 | 12.92 |
+| Bolas Thrower | 0.79 | 0.35 | 33.09 |
+| Hoplite | 8.90 | 3.53 | 16.41 |
+| Hoplite (Marble Hoplite) | 0.18 | 0.18 | 0.18 |
+| Cretan Archer | 3.99 | 1.58 | 36.98 |
+| Standard Bearer | 1.74 | 0.78 | 16.00 |
+| Squire Pair | 0.31 | 0.12 | 4.43 |
+| Greatsword Knight | 4.07 | 2.29 | 14.86 |
+| Friar | 0.68 | 0.97 | 29.38 |
+| Highlander | 6.70 | 4.53 | 14.33 |
+| Grand Marshal | 2.79 | 1.97 | 4.62 |
+| Hussar | 1.90 | 1.74 | 4.70 |
+| Spark Scientist | 1.91 | 0.68 | 13.25 |
+| Harpoon Gunner | 2.52 | 1.09 | 19.80 |
+| Bomb Bowler | 1.65 | 1.63 | 30.09 |
+| SMG Squad | 0.49 | 0.20 | 11.90 |
+| Commando | 0.62 | 0.23 | 30.83 |
+| Behemoth Tank | 0.00 | 0.00 | 0.27 |
+
+**Budgets.** Every HD sheet keeps the shipped pixel count (1.0 x; the Aurora Elk 0.99 x its unit's sheet), so the
+sheet and texture budgets are unchanged (`unitSheetPixels.gen.ts` and the manifests regenerate identical). Bytes: the
+sheets of the 18 cards and 2 skins are 24,675 KB against 24,813 KB shipped (-0.6%), their card stills 506 KB against
+510 KB (-0.6%): deep skin packs a little smaller.
+
+**Boards** (before: main-ipy06f 7dd9f03; after: `faces`), one per age, each with the battle on the phone at 844 x 390
+at 1:1 device pixels (the same seed and spawns captured on both trees: the age's three cards on both sides with two
+neighbours), every card at game scale in blue and in orange, the faces up close (the HD sheet at 2x, and the phone's
+1x crop beside the helmet's or hat's shadow with the same crop at 3x), and the card stills at 160 px and at the battle
+tray's size: `S/faces/boards/cx_stone.png`, `cx_bronze.png`, `cx_medieval.png`, `cx_gunpowder.png`,
+`cx_industrial.png`, `cx_modern.png`. `S/faces/boards/cx_ebony_structure.png` sets the first ebony renders of the
+Squire Pair, the Hoplite, the Spear Hunter and the Highlander beside the renders with ebony's light structure.
+
+**Tests** on the final commit (an export of it, `S/faces/tools/testtree.sh`): the sheet pixels and the manifests
+regenerate unchanged; typecheck and lint pass; the integrity and visuals tests pass (68 files, 4,082 tests).
+
+**REVIEW round 1 (review 09389a0).** Seventeen cards and both skins pass. The Squire Pair's ebony face is a FIX: under
+the brim at 1x it read as a dark band whose only light features were the eye white and, on the attack, the pink
+mouth, the white-eyes-and-mouth caricature read, which must not ship. Its sheets, still and tone are back to the
+shipped brown (7dd9f03) while the follow-up (the Friar takes ebony, the Squire Pair umber) is made.

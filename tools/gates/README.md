@@ -77,8 +77,89 @@ about 7 hours on one dedicated machine, below.
 G1 plays the cards drop 2 changed (in every age, so the Legendary showpieces of Stone, Bronze and Medieval too), G6
 and the camps play drop 2's own ages, and the live baselines play `--signatures 1` while drop 1 is not live (set
 `LIVE_DROP=1` once it is). Drop 2 adds the `kinds` batch (G2's family scenarios, each kind on and off) and G5 on
-`short.medieval`, since Short War has no drop-2 age. Without a hand list in `G1_PROBES` the probes are the tool's
+`short.medieval`, since Short War has no drop-2 age, and its live-rules batch. Without a hand list in `G1_PROBES` the probes are the tool's
 picks (`npx tsx tools/sim-cli.ts probes --signatures 2`). The cover ball's ablation stays a drop-1 batch.
+
+### Drop 2 release run 1: five machines
+
+Drop 2's first release-size table, measured against drop 1 on `main-ipy06f` 8e45d24. The go file is
+`tools/gates/release-run-d2-1.json`, committed on top of the measured commit as in drop 1's runs. The run gives T2 a
+head start. The matrix is still drop 1's file until X2 (PLAN-2 section 4), so G2-G4 read drop 1's numbers. The Legion
+stays held back as in drop 1's runs: on drop 2 that only takes `mono_legion`, `legion_screen` and `legion_push` out of
+G5 and the three `live.g5` batches out of the list, which then holds 56 batches.
+
+Eight of drop 2's nine reference batches are drop 1 release run 2's own drop batches. Drop 2's `live.g7.mirror.*`,
+`live.g7.exploits.*` and `live.g7.lane` play drop 1's content with the same commands and seeds as drop 1's
+`g7.mirror.*`, `g7.exploits.*` and `g7.lane`: the mirrors' anchor is the Bonker in both, and drop 1's B12 "a" batches
+also play `line_ball`, which drop 2's table does not read. Nothing that plays a match changed between 8c9145f and
+8e45d24 (`src/sim`, `src/ai`, `src/content`, `src/core`, `src/contracts`, `src/meta` and the gate tools). The tiny
+check matched the eight with drop 1's own tiny run field for field (the three mirrors' 297 checks and their data; the 55 proxy rows of the B12, A18, power and lane batches
+and their 150 checks). So the machines skip them, and the merge
+copies them from `gates-rel2-1` to `-5`. `live.g7.forts.camp` plays drop 2's ages and runs again. The five machines run
+47 batches and the bench:
+
+| Shard | `grep -E` on `run.sh list` | Batches | Minutes at 4 workers |
+|---|---|---|---|
+| 1 | `^(g7\.exploits\.\|sigrows$)` | G7's B12, A18 and power rows (4), `sigrows` | about 53 |
+| 2 | `^(g1\.(stone\|bronze\|medieval\|gunpowder)\.\|g1p\.blunderbuss$\|g6\.gunpowder\.\|kinds$)` | G1's three showpieces and Gunpowder (7), the Gunpowder probe, G6 Gunpowder (3), the `kinds` scenarios | about 51 |
+| 3 | `^(g1\.industrial\.\|g1p\.(coal_miners\|bomb_bowler)$\|g6\.industrial\.)` | G1 Industrial (6), the Industrial probes (2), G6 Industrial (5) | about 56 |
+| 4 | `^(g5\.(short\|standard\|short\.medieval)$\|g5\.liverules\.\|g7\.lane$\|duels$)`, then `g5.liverules.short.medieval` | G5 in Short, Standard and `short.medieval`, its live rules (3, and `short.medieval`'s as the append), the lane rows, the duels | about 52 |
+| 5 | `^(g5\.full$\|g7\.mirror\.\|g7\.forts\.\|live\.g7\.forts\.)`, then `bench` | G5 in Full, the paired mirrors (3), the camps and their reference, the bench last and alone | about 55 |
+
+Shard 4 adds `g5.liverules.short.medieval` to its batches, as shard 5 adds the bench. On 8e45d24 the list names the
+live-rules batches for Short, Standard and Full only, so without it the cover ball's `short.medieval` row reads PENDING
+(the tiny table showed it). `run.sh` names it since, with drop 2's other G5 formats.
+
+The minutes are drop 1 release run 2's cloud times for the same tools and formats, scaled by the row counts (drop 2's
+G5 plays 10 rows a format, drop 1's 7). In the tiny check a Gunpowder or Industrial one-age match cost no more than a Stone,
+Bronze or Medieval one. The five expressions cover the 47 exactly once, checked against `run.sh list` with the environment below.
+
+```sh
+# on shard machine N, from the repository root, at the measured commit
+export GATES_DROP=2 GATES_EXCEPT=legion,testudo,mono_legion,legion_screen,legion_push
+RX='<shard N regular expression>'
+B="$(GATES_SIZE=release tools/gates/run.sh list | grep -E "$RX")"
+# shard 4: B="$B g5.liverules.short.medieval"; shard 5: B="$B bench"
+GATES_SIZE=tiny tools/gates/run.sh $B                                   # a plumbing check, into reports/sig2-tiny
+GATES_SIZE=release GATES_WORKERS=4 tools/gates/run.sh $B
+mkdir -p reports/sig2-release reports/sig2-release-live                 # git add fails on a missing folder
+git add -f reports/sig2-release reports/sig2-release-live
+```
+
+**The merge** (on a checkout of the measured commit):
+
+```sh
+M=reports/d2rel1
+REUSE='^live\.g7\.(mirror\.(short|standard|full)|exploits\.(short|standard)\.[ab]|lane)$'   # from drop 1's run 2
+rm -rf "$M" && mkdir -p "$M/d1"
+git fetch origin gates-d2-1 gates-d2-2 gates-d2-3 gates-d2-4 gates-d2-5 \
+  gates-rel2-1 gates-rel2-2 gates-rel2-3 gates-rel2-4 gates-rel2-5
+for n in 1 2 3 4 5; do git archive "origin/gates-d2-$n" reports | tar -x -C "$M"; done
+for n in 1 2 3 4 5; do git archive "origin/gates-rel2-$n" reports | tar -x -C "$M/d1"; done
+export GATES_DROP=2 GATES_SIZE=release GATES_EXCEPT=legion,testudo,mono_legion,legion_screen,legion_push
+folder() { case "$2" in live.*) echo "$1/reports/sig2-release-live/${2#live.}" ;; *) echo "$1/reports/sig2-release/$2" ;; esac; }
+# the five machines played every other batch (prints nothing when complete)
+{ tools/gates/run.sh list | grep -Ev "$REUSE"; echo g5.liverules.short.medieval; } |
+  while read -r b; do ls "$(folder "$M" "$b")"/*.json > /dev/null 2>&1 || echo "run missing $b"; done
+# drop 1 run 2's drop batches become drop 2's eight reference batches (drop 1's content)
+tools/gates/run.sh list | grep -E "$REUSE" | while read -r b; do
+  d="$(folder "$M" "$b")"; rm -rf "$d" && mkdir -p "$(dirname "$d")" && cp -r "$M/d1/reports/sig1-release/${b#live.}" "$d"
+done
+rm -rf "$M/d1"
+# G9: the bench measured on 8783233 (f1-gates' reports/d2-bench/bench), replacing shard 5's (see below)
+rm -rf "$M/reports/sig2-release/bench" && cp -r reports/d2-bench/bench "$M/reports/sig2-release/bench"
+# every batch has its report (prints nothing when complete)
+tools/gates/run.sh list | while read -r b; do ls "$(folder "$M" "$b")"/*.json > /dev/null 2>&1 || echo "missing $b"; done
+npx tsx tools/sim-cli.ts gates --signatures 2 --from "$M/reports/sig2-release" --out "$M/reports/sig2-release" --no-gate
+```
+
+The table is `reports/d2rel1/reports/sig2-release/gates.md`. Every report in its reference folder plays drop 1's
+content (`signatures` 1), and the eight copied ones keep 8c9145f's dates.
+
+**G9.** On 8e45d24 the isolated bench's worker built the live content for drop 2's reference battle, and the hash check
+stopped it (`bench worker (live) played content 7261ed9b, not 8222bb3c`). Shard 5's bench fails there and goes into
+its failure note. 52e95fe fixes the worker. Drop 2's bench is measured on 8783233 (sim code identical to 8e45d24),
+under `quiet.sh`, with 3 runs and 3 rounds, and kept at `reports/d2-bench/bench`. The merge copies it in.
 
 ## The release-size plan for drop 1
 
@@ -226,6 +307,86 @@ npx tsx tools/sim-cli.ts gates --signatures 1 --from "$M/reports/sig1-release" -
 
 The table is `reports/rel2/reports/sig1-release/gates.md`. Each row names its report and its date, so every drop row
 shows run 2's. G2-G4 read run 2's matrix; G9 is run 1's bench (8b1e041).
+
+### Release run 3: five machines
+
+Run 3 measures drop 1 after F1e (SIG-LEAD's f1-tune2 c4b82d6, merged into `main-ipy06f`):
+- Hunting Wolves deal 11 damage with a 1,050 ms bite.
+- The Brigand has 209 HP and a 1,050 ms swing.
+- The matrix is sig1-b0c59377.
+- A second combat pass (the de-phase) acts on drop content.
+
+The de-phase and the new matrix move the bots' counter picks for every card, so run 3 plays every drop batch again:
+all of G1 and the five probes, G5 and its live rules, G6, the G7 mirrors, B12 rows, lane and camps, the duels and
+`sigrows`. It also plays the bench, because the second pass adds a little per-tick work on drop content. The live
+game plays as before, so run 3 plays no `live.*` batch. The merge carries run 2's paired live mirrors and the line
+ball's live rows over, and run 1's other six live baselines (TINYLIVE).
+
+Shard 4 also plays the Full War length ablation: paired Full mirrors at 400 matches each, in the G7 mirror form
+(`--cards bonker`, no scenarios). It plays one row without a variant and one each with `links.off`, `cover.off`,
+`revert.tuskback`, `revert.destrier_knight`, `revert.bonker` and `revert.hoplite`. They go to `reports/sig1-abl`,
+outside the table's folders. The table reads no variant run, and the 400-match row without a variant would replace the
+2,000-match mirror's rows in it. The seven share their seeds, so each variant reads against the first row, seed by seed.
+
+| Shard | `grep -E` on `run.sh list` | Batches | Minutes at 4 workers |
+|---|---|---|---|
+| 1 | `^(g7\.exploits\.\|g7\.lane$\|duels$\|sigrows$)` | G7's B12, A18 and power rows (4), the lane rows, the duels, `sigrows` | about 54 |
+| 2 | `^g1\.(stone\|bronze)\.` | G1 Stone (9) and Bronze (7) | about 59 |
+| 3 | `^(g1\.medieval\.\|g1p\.\|g6\.medieval\.\|g7\.forts\.)` | G1 Medieval (6), the probes (5), G6 Medieval (4), the camps | about 55 |
+| 4 | `^(g6\.(stone\|bronze)\.\|g5\.liverules\.)`, then the ablation | G6 Stone and Bronze (7), G5's live rules (3), the seven ablation rows | about 54 |
+| 5 | `^(g5\.(short\|standard\|full)$\|g7\.mirror\.)`, then `bench` | G5 (3), the paired mirrors (3), the bench last and alone | about 54 |
+
+The minutes are run 2's cloud times. The five expressions cover the 55 drop batches exactly once. The shard commands
+are run 1's with the shard's expression. Shard 4 then plays the ablation before its `git add`, first at tiny size and
+then at release size:
+
+```sh
+abl() {  # abl <matches> <folder>
+  for v in none links.off cover.off revert.tuskback revert.destrier_knight revert.bonker revert.hoplite; do
+    a=(); [ "$v" != none ] && a=(--variant "$v")
+    npx tsx tools/sim-cli.ts balance --signatures 1 --mode full --cards bonker --formats full --mirror "$1" \
+      --no-scenarios "${a[@]}" --workers 4 --out "$2/full.$v" --no-gate
+  done
+}
+abl 4 reports/sig1-abl-tiny       # the plumbing check
+abl 400 reports/sig1-abl
+git add -f reports/sig1-abl
+```
+
+**The merge** (on a checkout of run 3's measured commit):
+
+```sh
+M=reports/rel3
+ABL='none links.off cover.off revert.tuskback revert.destrier_knight revert.bonker revert.hoplite'
+rm -rf "$M" && mkdir -p "$M/r1" "$M/r2"
+git fetch origin gates-rel3-1 gates-rel3-2 gates-rel3-3 gates-rel3-4 gates-rel3-5 \
+  gates-rel2-1 gates-rel2-2 gates-rel2-3 gates-rel2-4 gates-rel2-5 gates-rel-1 gates-rel-2 gates-rel-3 gates-rel-4 gates-rel-5
+for n in 1 2 3 4 5; do git archive "origin/gates-rel3-$n" reports | tar -x -C "$M"; done
+for n in 1 2 3 4 5; do git archive "origin/gates-rel2-$n" reports | tar -x -C "$M/r2"; done
+for n in 1 2 3 4 5; do git archive "origin/gates-rel-$n" reports | tar -x -C "$M/r1"; done
+export GATES_SIZE=release GATES_EXCEPT=legion,testudo,mono_legion,legion_screen,legion_push
+folder() { case "$2" in live.*) echo "$1/reports/sig1-release-live/${2#live.}" ;; *) echo "$1/reports/sig1-release/$2" ;; esac; }
+# run 3 played every drop batch, the bench and the ablation (prints nothing when complete)
+tools/gates/run.sh list | grep -v '^live\.' | while read -r b; do ls "$(folder "$M" "$b")"/*.json > /dev/null 2>&1 || echo "run 3 missing $b"; done
+for v in $ABL; do ls "$M/reports/sig1-abl/full.$v"/*.json > /dev/null 2>&1 || echo "run 3 missing ablation $v"; done
+# the live baselines: run 2's paired mirrors and line ball rows, run 1's other six, with their logs
+mkdir -p "$M/reports/sig1-release-live"
+for b in g7.mirror.short g7.mirror.standard g7.mirror.full g7.exploits.short.a.lineball g7.exploits.standard.a.lineball; do
+  cp -r "$M/r2/reports/sig1-release-live/$b" "$M/reports/sig1-release-live/" && cp "$M/r2/reports/sig1-release/logs/live.$b.log" "$M/reports/sig1-release/logs/"
+done
+for b in g7.exploits.short.a g7.exploits.short.b g7.exploits.standard.a g7.exploits.standard.b g7.lane g7.forts.camp; do
+  cp -r "$M/r1/reports/sig1-release-live/$b" "$M/reports/sig1-release-live/" && cp "$M/r1/reports/sig1-release/logs/live.$b.log" "$M/reports/sig1-release/logs/"
+done
+rm -rf "$M/r1" "$M/r2"
+# every batch has its report (prints nothing when complete)
+{ tools/gates/run.sh list; echo live.g7.exploits.short.a.lineball; echo live.g7.exploits.standard.a.lineball; } |
+  while read -r b; do ls "$(folder "$M" "$b")"/*.json > /dev/null 2>&1 || echo "missing $b"; done
+npx tsx tools/sim-cli.ts gates --signatures 1 --from "$M/reports/sig1-release" --out "$M/reports/sig1-release" --no-gate
+# the ablation's Full War medians, the row without a variant first
+for v in $ABL; do printf '%-24s ' "$v"; grep -m1 'Full War median length' "$M/reports/sig1-abl/full.$v/balance.md"; done
+```
+
+The table is `reports/rel3/reports/sig1-release/gates.md`; the ablation's reports are in `reports/rel3/reports/sig1-abl`.
 
 ### On this shared machine
 

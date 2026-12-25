@@ -23,7 +23,7 @@ import type {
   Sim,
   TimedCommand,
 } from '@/contracts';
-import { content as realContent } from '@/content';
+import { LEAD_TUNING, content as realContent } from '@/content';
 import { FakeSim, fakeMatchConfig } from '@/contracts/fakes/sim';
 import { RingBuffer, mulberry32, type CosmeticRng } from '@/core';
 import { ageOrder, canEvolve } from '@/render';
@@ -77,6 +77,8 @@ export function realMatchConfig(format: FormatId, seed: number): MatchConfig {
     content: realContent,
     // The opponent is always an AI and labeled so (A7.1).
     sides: [sideConfig(realContent, 'Sandbox', false, 3), sideConfig(realContent, 'AI Sandbox General', true, 3)],
+    // Lead a troop (queue item 28 prototype): `&lead=1` lets both sides lead here too
+    ...(typeof location !== 'undefined' && new URLSearchParams(location.search).get('lead') === '1' ? { lead: { ...LEAD_TUNING } } : {}),
   };
 }
 

@@ -61,6 +61,7 @@ import {
   type LinkRules,
 } from '../sigRules';
 import type { Ctx, UnitRt } from '../state';
+import { isLed } from '../leadRules';
 import { alive, unitRules } from '../units';
 
 interface Entry {
@@ -155,7 +156,8 @@ export function formationSystem(ctx: Ctx): void {
       }
       for (let k = lo; k <= hi; k += 1) {
         const u = list[k] as UnitRt;
-        if (u.fort || u.air || isLeaping(u)) continue;
+        // Lead a troop (queue item 28): a led troop is no formation member and bridges no link.
+        if (u.fort || u.air || isLeaping(u) || isLed(ctx, u)) continue;
         const sig = unitRules(ctx, u).sig;
         let e = POOL[used];
         if (e === undefined) {

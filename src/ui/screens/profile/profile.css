@@ -492,3 +492,148 @@
     background: rgba(63, 143, 196, 0.35);
   }
 }
+
+/* Queue item 9: the rank name under the title, and the Rank card (design item9-item1 6.11). */
+.prof-id__rank {
+  color: var(--ui-text);
+  font: 400 15px / 1.1 var(--ui-font-display);
+  letter-spacing: 0.01em;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 3px var(--ui-ink);
+}
+.prof-avatar .rank-av__badge {
+  transform: translate(-50%, 30%);
+}
+.prof-rank {
+  animation: ui-enter 300ms var(--ui-ease-out) both;
+}
+.prof-rank .ui-panel__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'head head'
+    'next next'
+    'frames all';
+  gap: var(--ui-s2) var(--ui-s3);
+  align-items: center;
+}
+.prof-rank__head {
+  grid-area: head;
+  display: flex;
+  align-items: center;
+  gap: var(--ui-s3);
+  min-width: 0;
+}
+.prof-rank__badge {
+  width: 64px;
+  height: 64px;
+}
+.prof-rank__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.prof-rank__name {
+  color: var(--ui-gold-hi);
+  font: 400 22px / 1.05 var(--ui-font-display);
+  paint-order: stroke fill;
+  -webkit-text-stroke: 4px var(--ui-ink);
+}
+.prof-rank__army {
+  color: var(--ui-text);
+  font: 700 var(--ui-fs-caption) / var(--ui-lh-caption) var(--ui-font-text);
+}
+.prof-rank__line {
+  color: var(--ui-text-2);
+  font: italic 500 var(--ui-fs-caption) / var(--ui-lh-caption) var(--ui-font-text);
+}
+.prof-rank__next {
+  grid-area: next;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--ui-s2);
+}
+.prof-rank__left {
+  color: var(--ui-text);
+  font: 700 var(--ui-fs-caption) / 1 var(--ui-font-text);
+  white-space: nowrap;
+}
+.prof-rank__frames {
+  grid-area: frames;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.prof-rank__frame {
+  line-height: 0;
+  border-radius: 12px;
+  transition:
+    transform 160ms var(--ui-ease-out),
+    filter 160ms var(--ui-ease-out);
+}
+.prof-rank__frame:not(.is-owned) {
+  filter: grayscale(1) brightness(0.55);
+  opacity: 0.75;
+}
+.prof-rank__frame.is-owned:hover {
+  transform: translateY(-2px);
+}
+.prof-rank__all {
+  grid-area: all;
+  align-self: end;
+}
+
+/* All ranks: one row per rank, the army named where it starts, yours marked. */
+.rank-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rank-list__row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--ui-s3);
+  padding: 4px var(--ui-s3) 4px var(--ui-s2);
+  border-radius: var(--ui-r-sm);
+  background: var(--ui-surface-2);
+}
+.rank-list__row:not(.is-reached) {
+  opacity: 0.62;
+}
+.rank-list__row:not(.is-reached) .rank-badge {
+  filter: grayscale(1) brightness(0.7);
+}
+.rank-list__row.is-mine {
+  outline: 2px solid var(--ui-gold);
+  background: var(--ui-surface-3, var(--ui-surface-2));
+}
+.rank-list__army:first-child {
+  margin-top: 0;
+}
+.rank-list__army {
+  margin: 10px 0 2px 4px;
+  color: var(--ui-gold-hi);
+  font: 900 12px / 1 var(--ui-font-text);
+  letter-spacing: 0.01em;
+}
+.rank-list__name {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ui-s2);
+  min-width: 0;
+}
+.rank-list__yours {
+  color: var(--ui-gold-hi);
+  font: 700 11px / 1 var(--ui-font-text);
+}
+.rank-list__wins {
+  color: var(--ui-text-2);
+  font: 600 var(--ui-fs-caption) / 1 var(--ui-font-text);
+}

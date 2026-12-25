@@ -475,6 +475,15 @@ def sc_far(st, P):
         box(gpc, (x, ry + 1, rz - 5.2), (6.4, 2.4, 0.9), p=5, cuts=1)
     for p_ in lights[:9]:
         st.light(p_, 3)
+    # 6. (item 15, the World's Fair city: the identity pass, skyline only) a saucer-topped tower standing over the low
+    # mid district beside the arch's right leg, a step hazier than the district's back row and lower than the arch's
+    # crown, so the arch keeps the frame (the in-game shots: placed behind the right district it stood past the edge of
+    # every framing, and the rocket gantry beyond it never showed, so it went)
+    hzw = 0.34
+    wf = {k: hz(v, hzw) for k, v in kit.WF_CITY.items()}
+    # (REVIEW, the identity set: three near-copies of one tower risk reading as a prop pasted round the age) a family,
+    # not copies: this one wider in the deck, lower on its stalk, an open lift cage up its side
+    kit.saucer_tower(pt, 716, 760, 24, 150, pal=wf, seed=31, st=st, deck=1.18, at=0.7, cage=1)
     pt.flush(st)
 
 
@@ -863,8 +872,11 @@ def sm_far(st, P):
         # (job 6: the far strip over its byte budget) no window slits on the cluster: at 0.9 px a lu they were noise
         # (round 3, REVIEW: the first of the three needles left of the arcology) the left district takes its place (its
         # draws kept, so the cluster's towers keep their collars)
-        zc, tip = ceramic_spire(pt if k else Parts(), x, y, 0.0, h, r_, (c1, c2), SM["char2"], SM["white2"], collars=cs, decks=dk, top=top,
-                                garden=SM["leaf"], seed=40 + k, windows=None, deck_c=SM["white"], taper=tp_)
+        # (item 15, the identity pass: the World's Fair city) the cluster's seventh tower a saucer-topped tower on its stalk
+        zc, tip = ceramic_spire(pt if k not in (0, 6) else Parts(), x, y, 0.0, h, r_, (c1, c2), SM["char2"], SM["white2"], collars=cs, decks=dk,
+                                top=top, garden=SM["leaf"], seed=40 + k, windows=None, deck_c=SM["white"], taper=tp_)
+        if k == 6:
+            kit.saucer_tower(pt, x, y, 0.0, 236, pal=dict(white=SM["white"], white_dk=SM["white2"], glass=SM["glass_sl"]), seed=46, st=st)
         tops[k] = (x, y, r_, h, zc)
         if top == "needle" and k:
             st.amb("blink", "bd.light", (tip[0], tip[1], tip[2] + 3), period=1200 + k * 90, tint=0xF6D8EC)
@@ -885,7 +897,7 @@ def sm_far(st, P):
             cyl(pt.g(SM["white"], outline=0.4), (x, y, zh + 22), (x, y, zh + 23.4), rl * 1.04, bevel=0.3, segs=20)
             cyl(pt.g(SM["white"], outline=0.4), (x, y, zh - 1.4), (x, y, zh), rl * 1.04, bevel=0.3, segs=20)
     gsk, gskg = pt.g(SM["white2"], outline=0.4), pt.g(SM["glass"], finish="gloss", outline=0.3)
-    for (k0, k1, f) in ((1, 2, 0.62), (3, 4, 0.48), (5, 6, 0.74)):           # skyways at three heights
+    for (k0, k1, f) in ((1, 2, 0.62), (3, 4, 0.48)):                       # skyways at two heights (the saucer tower stands free)
         x0, y0, r0, h0, _ = tops[k0]
         x1, y1, r1, h1, _ = tops[k1]
         zz = min(h0, h1) * f
@@ -1002,6 +1014,12 @@ def sm_mid(st, P):
         gc.capsule((1330, 50, 94), (1330 + sx_ * 9, 50, 97), 0.8)
         box(pt.g(SM_LAMP, glow=True), (1330 + sx_ * 10, 49, 95.6), (2.6, 1.8, 1.0), p=4, cuts=1)
         st.light((1330 + sx_ * 10, 47, 94), 5)
+    # (item 15, the identity pass: the World's Fair city) a low ticket hall under a boomerang roof on the terrace, clear of
+    # the arcology at every pan, short of the near trees (REVIEW's nit: at phone 1x only a thin white V on the deck) a
+    # roof slab with depth and the hall's warm light behind its glazing
+    dp = kit.boomerang_roof(pt, 884, 76, 44, 50, 20, 11, pal=dict(white=SM["white"], white_dk=SM["white2"], glass=SM["glass_sl"], char2=SM["char2"]),
+                            seed=48, thick=3.4, lit=True)
+    st.light((dp[0], dp[1] - 2, dp[2]), 4)
     pt.flush(st)
 
 
@@ -1138,6 +1156,12 @@ def tg_far(st, P):
     # (job 5: one great dome, the left half's landmark, and a small one beside it, in place of three alike in a row)
     for k, (x, y, r) in enumerate(((150, 556, 140), (414, 520, 52))):
         _biodome(pt, st, x, y, lz, r, seed=k)
+    # (item 15, the identity pass: the World's Fair city) a saucer-topped tower on the terraced hill's lakeside foot across
+    # the water, behind the greenhouses, where the lake opens to the horizon (the in-game shots: beyond the great dome it
+    # stood past the left edge of every framing); its height kept, so the strip's fit stays as it was
+    # (REVIEW, the identity set: a family, not copies) this one with a narrower saucer and a restaurant's ring half way up
+    kit.saucer_tower(pt, 704, 700, lz - 4, 168, pal=dict(white=TG["white"], white_dk=TG["white_dk"], glass=TG["glass_dk"]), seed=52, st=st,
+                     deck=0.88, ring2=0.5)
     # 3. the sky bridge (the signature): two slender white towers joined by a level aqueduct (job 6, the audit: the fall
     # poured from the middle of an arched bridge that no water reached; the review's first round: a white goalpost with a
     # curtain from its crossbar, the riser a hairline) the audit's first option, whole: the channel comes out of the
@@ -1420,6 +1444,10 @@ def tg_mid(st, P):
         tx_ = rcl.uniform(560, 638)
         gpv.capsule((tx_, 71.6, 73), (tx_ + rcl.uniform(-1, 1), 71.6, 73 - rcl.uniform(5, 11)), 0.6, 0.3)
     box(pt.g(TG["white_dk"], outline=0.4), (1180, ly - 18, 41), (8, 24, 1.2), p=6, cuts=1)
+    # (item 15, the identity pass: the World's Fair city) the boathouse at the jetty's foot under a boomerang roof, its
+    # slab with depth and its hall lit (REVIEW's nit on Skyway's hall: a thin white V at phone 1x)
+    kit.boomerang_roof(pt, 1104, 82, 40, 42, 18, 10, pal=dict(white=TG["white"], white_dk=TG["white_dk"], glass=TG["glass_dk"]), seed=54,
+                       flip=True, thick=3.0, lit=True)
     gbt = pt.g(TG["white"], finish="gloss", outline=0.4)
     gbt.blob((1210, ly - 6, 41), (22, 6, 3.2), p=2.4, taper=(0.8, 1.0))
     pt.g(TG["glass_dk"], finish="gloss", outline=0.3).blob((1206, ly - 6, 45), (8, 4, 2.6), p=2.4)

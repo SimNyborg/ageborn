@@ -21,9 +21,15 @@ export interface Art {
 
 const art = (w: number, h: number, shapes: Shape[]): Art => ({ w, h, shapes });
 
+/**
+ * The stage's outline weight: the troops' line at the size the stage shows the Generals (about 130 px for a 120-unit
+ * bust; `avatarLine`), for the props and the Generals alike (queue item 55, T-R4).
+ */
+export const STAGE_LINE = 0.65;
+
 /** The SVG markup of a piece (tones that use tints resolve against `look`). */
 export function svgOf(a: Art, look?: ResolvedLook): string {
-  return shapesSvg(a.shapes, `0 0 ${a.w} ${a.h}`, look);
+  return shapesSvg(a.shapes, `0 0 ${a.w} ${a.h}`, look, 'full', STAGE_LINE);
 }
 
 const pt = (cx: number, cy: number, rx: number, ry: number, deg: number): string => {
@@ -127,15 +133,15 @@ export function withExpression(look: ResolvedLook, id: ExpressionId): ResolvedLo
 
 /** Wide white cartoon eyes peeking out of cream, tar or a dark cannon mouth (the node blinks). */
 export const PEEK_EYES = art(120, 120, [
-  S(ell(48, 53, 6.6, 7.6) + ell(72, 53, 6.6, 7.6), 'white', { ln: 2, lc: '#3a2a22', sh: 1.4 }),
-  S(ell(49.4, 54.4, 2.8, 3.3) + ell(73.4, 54.4, 2.8, 3.3), '#1d1512', { ln: 0 }),
-  S(ell(48.2, 52.4, 1.1) + ell(72.2, 52.4, 1.1), 'white', { ln: 0 }),
+  S(ell(48.4, 53.4, 7, 7.8) + ell(71.6, 53.4, 7, 7.8), 'eye', { ln: 2, sh: 1.4 }),
+  S(ell(49.6, 54.6, 3.2, 3.6) + ell(72.8, 54.6, 3.2, 3.6), '#221c19', { ln: 0 }),
+  S(ell(48.2, 52.4, 1.2) + ell(71.4, 52.4, 1.2), 'white', { ln: 0 }),
 ]);
 
 /** One spiral eye (16 x 16; the dizzy eyes turn). */
 export const SPIRAL_EYE = art(16, 16, [
-  S(ell(8, 8, 7.2), 'white', { ln: 1.8, lc: '#3a2a22', sh: 1.2 }),
-  L(spiral(8, 8, 5.6, 2.25), '#2a1d18', 1.5),
+  S(ell(8, 8, 7.2), 'eye', { ln: 1.8, sh: 1.2 }),
+  L(spiral(8, 8, 5.6, 2.25), '#221c19', 1.5),
 ]);
 
 function spiral(cx: number, cy: number, r: number, turns: number): string {

@@ -1818,3 +1818,158 @@ ones with a tell.
 
 The byte proof is `S/world-d/diffs/j6_lanes.proof.txt`: kingsmoat, powder_bay, orbital_ring and chrono_rift come out
 SAME against the freeze's `grounds.py`.
+
+- **REVIEW's round 1 on the lane grounds** (17f8a51) passed neon_harbor and asked for one or two small fixes on each of
+  the other three. Round 2 (l7):
+  - tar_pits:
+    - the tar is the ground's darkest value, a near-black warm brown with a thin bright oily edge at the mud and a
+      tight highlight. It had read as grey puddles;
+    - the rib cage (a fishbone icon) is gone. The tusk and a great skull dome, half sunk at the largest seep, tell it.
+  - frostfang: pale fracture lines with a thin dark core in place of dark lines that read as twigs.
+  - iron_front: each shell hole has a broken bank of thrown clods, lit on its far rim, a sunk floor, a shaded near
+    inner wall and its water low in the hole. They had read as flat lenses, slots or drains.
+  - neon_harbor (REVIEW's nit): the tyres have a wider hole.
+- **REVIEW's round 2** (from 1:1 spot crops, a041234) passed frostfang and neon_harbor and asked for one fix on each of
+  the other two. Round 3 (l8):
+  - tar_pits: the skull went. At 1x the small white dome with its socket and thin tusk read as a tadpole. One heavy
+    tusk now rises steeply out of the largest seep's tar and curls over: its foot is still coated black where it leaves
+    the tar, with a glossy tar collar round it. The long bones stay.
+  - iron_front: the hole shows as a hole. It is opened deeper than the lane's foreshortening so the inside has room:
+    the far inner wall faces us and is lit, the floor is dark below it, the near inner wall is in shade under the near
+    rim and the water lies low in the floor. The thrown earth is a broken raised rim in the mud's own colour (ten wide
+    low banks, two missing, never side by side), lit only on the far rim, with a few loose clods outside it. The ring
+    of 16 grey clods, which read as a heap of stones and repeated the pebble shape, is gone. The shared random stream
+    keeps its count, so the duckboard and the wire stay as passed.
+  - The byte proof now also checks the two grounds that passed in round 2 against what is installed.
+  - A first take (l8) was not sent. At 1:1 its holes were one dark puddle, with the far wall a shade off the mud, and
+    short outlined banks read as a ring of flat stones. In l9 the hole is dark all over, with a lit far-wall band, and
+    the banks are long, overlapping and unoutlined.
+- **REVIEW's round 3** (l9) passed tar_pits and iron_front, so all four grounds this track changed have passed. Its
+  optional nit, taken in l10: on iron_front, a shared soil stone just behind a wire stake showed on the stake's top and
+  read as a mushroom. A stone that would show on a stake now moves clear of it. The random stream is unchanged, so
+  every other stone stays where it was.
+- **REVIEW-2's note on Monsoon River** (a row of identical rounded blocks along the Modern lane ground's lower edge) was
+  the old neon_harbor pillow ground, from before world-r6 reached main-ipy06f (5da01e9). A capture of Monsoon River on
+  today's tree (`real_m35`; boards `boards/gr2/mr_ground_desk.png` and `mr_ground_phones.png`) shows the passed quay
+  wall, and REVIEW confirmed it is resolved. Nothing was changed or re-rendered.
+- **The coordinator's call:** the pebble field shared by all eight grounds gets clusters, a size spread and lone
+  stones, in a commit of its own once worker B's kingsmoat is on main. REVIEW then judges one board of all eight.
+- **The pebble pass** (06699ae, on worker B's Kingsmoat lane taken from main in e961f36): the shared field now draws
+  about 21 clusters, each a bigger stone with two to six small ones round it, plus as many lone stones. One stone in
+  four stays on the walking line down the lane's middle. It uses its own random stream and moves the shared one on by
+  what the old field drew, so the tufts, the soil stones and every arena's decor are unchanged. orbital_ring
+  re-renders byte for byte, and outside the lane band the others differ only by webp noise. REVIEW passed all eight.
+  - Its optional nit, taken in 8674eba: a cluster sat on an edge tuft's base in places. The tufts' positions are read
+    ahead from a copy of the shared stream, and a stone among a tuft's blades moves in toward the lane's middle.
+  - chrono_rift's installed texture from job 3 already differed slightly from a render of today's code (max 81 of 765);
+    the new one carries both. REVIEW noted it as fine.
+  - Boards: `S/world-d/boards/gr2/peb2_board.png` (all eight, 1:1), `peb2_board_2x.png`, and the nit's spots in
+    `peb5_powder_bay_2x.png` and `peb5_iron_front_2x.png`.
+- **Misty Moor and POLISH job 12** (batch world-r8, on main with polish c6172af merged): with every phone far strip
+  fitted about 5.5% smaller, the abbey slid behind the near hawthorn at the left base (20% and 22%; the guard allows
+  12%). The hawthorn and its mark move 36 lu to windward, its build unchanged. Only the mid strip changes.
+
+### Item 15: the World's Fair kit pieces (7ced0a9, batch world-r5 91f5374, on main-ipy06f c564bad)
+
+- **The pieces:** `kit.saucer_tower`, `kit.monorail` (with an optional train), `kit.boomerang_roof` and
+  `kit.rocket_gantry`.
+- **Scale cues:** each has one, such as a door, a window row or a rail.
+- **Palettes:** `kit.WF_CITY` (charcoal, white, magenta, mint) and `kit.WF_MOON` (violet, star white, the shared
+  mint).
+- **Review sheet:** `S/world-d/boards/wf_city.png` and `wf_moon.png`.
+
+### Item 15: the identity pass (skyline and low pieces only, so the passed heroes keep the frame)
+
+- Spire City: a saucer-topped tower and a rocket on its gantry behind the right district, a step hazier than its back
+  row and under the arch's crown.
+- Skyway: the right cluster's seventh tower is a saucer-topped tower standing free, and a low ticket hall under a
+  boomerang roof sits on the terrace, clear of the arcology at every pan.
+- Gardens: a saucer-topped tower on the left shore beyond the great dome, and a boathouse under a boomerang roof at
+  the jetty's foot.
+- Basalt Moon: a second, smaller dome beside the greenhouse dome, joined to it by a pressurised walkway, with its hatch
+  toward the pad. The lander was already there.
+- **The in-game shots (m32)** showed that two of the pieces never reached a framing. Spire City's saucer tower stood
+  past the right edge of every pan, with the rocket gantry beyond it, and Gardens' saucer tower stood past the left
+  edge. In x38:
+  - Spire City's saucer tower stands over the low mid district beside the arch's right leg, a step hazier than the
+    district's back row and lower than the arch's crown. The gantry went: no place in the framings had room for it
+    without crowding the arch, the needle spire or the twisted tower.
+  - Gardens' saucer tower stands on the terraced hill's lakeside foot across the water, behind the greenhouses, where
+    the lake opens to the horizon. Its height is kept, so the strip's fit does not change.
+- **REVIEW** passed Skyway and Basalt Moon (from crops, a041234), each with an optional nit, both taken in x38:
+  - Skyway: at phone 1x the hall read as a thin white V on the deck. Its roof slab now has depth (3.4 lu, was 1.4) and
+    warm interior light shows behind the lower glazing. Gardens' boathouse uses the same piece and gets the same.
+  - Basalt Moon: two smooth hemispheres side by side, with the walkway hidden, read as a matched pair of bubbles. The
+    crew's module is now of another build, a short white drum with a band and three warm portholes under a low hull
+    cap. It sits a walkway's length clear of the greenhouse, so the ribbed tube shows between them.
+  - `kit.boomerang_roof` takes the two new arguments (`thick`, `lit`) opt-in. Its defaults keep every other call as it
+    was.
+- **REVIEW** passed Spire City and Gardens on x38 and confirmed the three nits. Its optional note on the set, taken in
+  x39: the saucer tower appeared in three scenes with nearly the same deck, stalk and light, three near-copies that
+  risk reading as one prop pasted round the age. They are now a family. `kit.saucer_tower` takes `deck` (the saucer's
+  width), `at` (its height up the stalk), `ring2` (a restaurant's glazed ring lower on the stalk) and `cage` (an open
+  lift cage up the stalk's side, its car part way up), all opt-in:
+  - Skyway keeps the first one (the defaults);
+  - Spire City's has a wider deck, the saucer lower on its stalk and the lift cage with its magenta car;
+  - Gardens' has a narrower saucer and the restaurant ring half way up. Its top height is kept, so the strip's fit
+    does not change.
+- **Lite battles** (m33, m34): the four scenes play with the new pieces in place, and nothing is missing.
+- **REVIEW passed the family** (x39, e4194d8), so the identity pass is done: Skyway and Basalt Moon in their first
+  round, Spire City and Gardens in their second, all nits taken.
+
+### Scores (job 6; REVIEW's scale: SS MAT SHD OUT READ MOT; before = job 5's after)
+
+| Scene | REVIEW | Before | After |
+|---|---|---|---|
+| Windmill Polder | pass (the polder's bar) | 3.48 | 3.62 |
+| Iron Valley | pass, round 2 | 3.50 | 3.58 |
+| Treasure Cove | pass, round 3 | 3.45 | 3.56 |
+| Star Fort Coast | pass, round 3 | 3.43 | 3.58 |
+| Spire City | pass, round 3 | 3.42 | 3.58 |
+| Skyway Metropolis | pass, round 3 (from crops) | 3.45 | 3.55 |
+| Terraformed Gardens | pass, round 3 (from crops) | 3.38 | 3.55 |
+| Basalt Moon | pass, round 3 (from crops) | 3.48 | 3.56 |
+
+The mean of WORLD-D's eight scenes goes from 3.45 to 3.57. What lifted them:
+- **READ:** one hero per frame, carried by the frame's strongest value pair.
+- **SS:** silhouettes with a reason, such as the arch on its pedestals, the tower's columns, the glasshouse's ridge and
+  furrow and the eroded mesas.
+- **AI tells:** no rows of clones, no ball crowns, no floating pieces, no decorative glow.
+
+What holds them under 3.7:
+- **MAT:** flat toon fills at the strips' byte budgets.
+- **MOT:** the shipped ambient set.
+
+### Evidence (job 6)
+
+All under `S/world-d/`:
+- **Round 3 crops:** `boards/r3_sc_*` (Spire City), `boards/r3e_sk_*` (Skyway), `boards/r3d_tg_*` (Gardens) and
+  `boards/r3d_bm_*` (Basalt Moon). The earlier `proof3_*` sets were pruned when the disk filled; the crops and the real
+  framing below hold what they showed.
+- **Real framing per render:** `real_m18` to `real_m34`; Lite battles in `lite_m19` to `lite_m34`.
+- **Item 15 identity pass:** `boards/id/`:
+  - before/after pairs at 1:1 and 2x: `sm_pair_*`, `bm_pair_*`, `m33_sc_pair_*`, `m33_tg_pair_*`, `m33_sm_hall_*`,
+    `m33_bm_pair_*`;
+  - the saucer family: `m34_family_three.png`, `m34_sc_family_*`, `m34_tg_family_*`;
+  - whole frames: `*_pair_desk1x.png` and `m33_*_phones.png`;
+  - Lite battles: `m33_lite.png` and `m34_lite.png`.
+- **Lane grounds:**
+  - capture-page shots: `real_g7` (round 2), `real_g5` (round 1) and `real_g0` (before);
+  - real battles: `gbattle_g5`;
+  - boards: `boards/gr/` and `boards/gr2/` (round 2 and 3 spot crops at 1:1, the stake nit, desktop and phone boards);
+  - textures at 1:1: `boards/g57/`;
+  - the byte proof: `diffs/j6_lanes.proof.txt`.
+
+### Commits (job 6, from round 2)
+
+965a487, 39bdd02, ac5d054, cabfcff, 2c1b8b3, 0882b29, d3fdda2, be25783, 17278d3, 31e6ae0, bcc7f89; then the lane
+grounds and item 15: 8c4780d, 7ced0a9, fd6f72e, a041234, 62c897c, c92d78c, f23ddb6, a812272, e4194d8 and this
+report's last update.
+
+Batches for the orchestrator:
+- world-r4 126662a (the four space scenes);
+- world-r5 91f5374 (the World's Fair kit);
+- world-r6 e61fc3b (the lane grounds);
+- world-r7 1f972c3 (the identity pass, on world-r6);
+- world-r8 (Misty Moor under POLISH job 12's fit);
+- world-r9 (the pebble pass).
