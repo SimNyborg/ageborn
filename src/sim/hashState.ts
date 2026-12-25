@@ -37,6 +37,8 @@ export function hashState(s: SimStateRt): number {
     if (ld !== undefined) h.int(-71).int(ld.id).int(ld.dir).int(ld.ring).int(ld.strikeReadyTick).bool(ld.armed);
     // Miracle (queue item 12 prototype): hashed once used.
     if (side.miracleAge !== undefined) h.int(-122).int(side.miracleAge);
+    // Signatures drop 3 (A18.17.18): the side's dive lockout, only in content with a dive.
+    if (side.diveLockTick !== undefined) h.int(-84).int(side.diveLockTick);
     h.int(side.queue.length);
     for (const q of side.queue) h.str(q.card).int(q.progress).int(q.total).bool(q.waiting).int(q.paid);
     for (const t of side.turrets) {
@@ -87,6 +89,14 @@ export function hashState(s: SimStateRt): number {
       h.int(-63).int(u.trampled.length);
       for (const v of u.trampled) h.int(v);
     }
+    // Signatures drop 3 (A18.17.18): the EMP switch's end, a diver's cooldown and locked point, on their troops only.
+    if (u.coverOffUntil !== undefined) h.int(-81).int(u.coverOffUntil);
+    if (u.diveReadyTick !== undefined) h.int(-82).int(u.diveReadyTick);
+    const da = u.diveAt;
+    if (da !== undefined) h.int(-83).int(da.x).int(da.tick);
+    // The Samurai's First Cut (item15-samurai-age.md 4.2): on Draw troops only.
+    const dr = u.draw;
+    if (dr !== undefined) h.int(-91).str(dr.phase).int(dr.tick);
     // X0 M3: a summoner's live summons (hashed only when it has sent any, so older states hash as before).
     if (u.summons.length > 0) {
       h.int(-7).int(u.summons.length);

@@ -48,6 +48,9 @@ fi
 N_BAL=(); N_MIR=(); N_EXP=(); N_FORM=(); N_ROWS=(); N_KINDS=()
 N_FORTS=(--card-matches 400); N_ABL=(--matches 100); N_BENCH=(--runs 3 --rounds 3)
 [ "$SIZE" = release ] && N_FORTS=()
+# drop 2 on (PLAN-2 8.1 item 7): the lane rows at 400 matches a row and age at release (the tool's 80 elsewhere)
+N_LANE=()
+[ "$SIZE" = release ] && [ "$DROP" -ge 2 ] && N_LANE=(--lane-matches 400)
 if [ "$SIZE" = tiny ]; then
   N_BAL=(--matches 8); N_MIR=(--mirror 4); N_EXP=(--matches 4 --lane-matches 4); N_FORM=(--pairs 4 --breaker-seeds 1)
   N_ROWS=(--short-seeds 1 --level-seeds 1 --mirror 4 --wp-seeds 1); N_KINDS=(--seeds 1); N_FORTS=(--card-matches 4)
@@ -66,7 +69,7 @@ REF_SIG=()
 # A list from the tree (tools/gates/lists.ts), comma-separated; empty on an error or an empty list.
 lists() { npx tsx tools/gates/lists.ts "$@" "$DROP" 2>/dev/null | tail -1; }
 
-# The items of a list (cards, proxies, formations; a probe is card:age[:today]) after GATES_EXCEPT and GATES_ONLY.
+# The items of a list (cards, proxies, formations; a probe is card:age[:today|:self]) after GATES_EXCEPT and GATES_ONLY.
 pick() {
   local out="" x
   IFS=',' read -ra xs <<< "$(lists "$@")"
@@ -148,12 +151,13 @@ batch() {
       run "$OUT" "$b" "G1 rows and their live rows, w1.$age" "${CLI[@]}" balance "${SIG[@]}" "${MODE[@]}" --cards "$cards" --card-format "w1.$age" --no-mirror --no-scenarios --live-rows "${N_BAL[@]}" ;;
     g1p.*)
       # G1's probes (A18.17.14's G1 note): an unchanged card in a changed baseline card's slot, drop row against live
-      # row; `today`: the drop changed the probe card too, so its drop row plays today's card (revert.<card>)
+      # row; `today`: the drop changed the probe card too, so its drop row plays today's card (revert.<card>); `self`:
+      # the baseline card itself, today's card in its own slot against the drop's baseline (no live row: a mirror)
       card="${b#g1p.}"; p="$(lists probes | tr ',' '\n' | grep "^$card:")"
       [ -z "$p" ] && { echo "batch $b: not a probe of drop $DROP; skipped"; return 0; }
-      age="$(echo "$p" | cut -d: -f2)"; variant=()
-      [ "$(echo "$p" | cut -d: -f3)" = today ] && variant=(--variant "revert.$card")
-      run "$OUT" "$b" "G1 probe $p, w1.$age" "${CLI[@]}" balance "${SIG[@]}" "${MODE[@]}" --cards "$card" --card-format "w1.$age" --no-mirror --no-scenarios --live-rows "${variant[@]}" "${N_BAL[@]}" ;;
+      age="$(echo "$p" | cut -d: -f2)"; how=(--live-rows)
+      case "$(echo "$p" | cut -d: -f3)" in today) how=(--live-rows --variant "revert.$card") ;; self) how=(--today-self) ;; esac
+      run "$OUT" "$b" "G1 probe $p, w1.$age" "${CLI[@]}" balance "${SIG[@]}" "${MODE[@]}" --cards "$card" --card-format "w1.$age" --no-mirror --no-scenarios "${how[@]}" "${N_BAL[@]}" ;;
     g5.liverules.*)
       # the G5 rows read against the same cards on the live rules (the ablation's live entry)
       f="${b#g5.liverules.}"; list="$(pick liveread liveRules)"
@@ -202,9 +206,9 @@ batch() {
     g7.lane | live.g7.lane)
       # G7 and G8: the per-age lane rows (mono Heavy)
       if [ "${b%%.*}" = live ]; then
-        run "$LIVE_OUT" g7.lane "G7 live baseline: per-age lane rows" "${CLI[@]}" exploits "${REF_SIG[@]}" "${MODE[@]}" --proxies mono_heavy --formats short --no-a18 --no-power-rows "${N_EXP[@]}"
+        run "$LIVE_OUT" g7.lane "G7 live baseline: per-age lane rows" "${CLI[@]}" exploits "${REF_SIG[@]}" "${MODE[@]}" --proxies mono_heavy --formats short --no-a18 --no-power-rows "${N_EXP[@]}" "${N_LANE[@]}"
       else
-        run "$OUT" "$b" "G7 and G8 per-age lane rows" "${CLI[@]}" exploits "${SIG[@]}" "${MODE[@]}" --proxies mono_heavy --formats short --no-a18 --no-power-rows "${N_EXP[@]}"
+        run "$OUT" "$b" "G7 and G8 per-age lane rows" "${CLI[@]}" exploits "${SIG[@]}" "${MODE[@]}" --proxies mono_heavy --formats short --no-a18 --no-power-rows "${N_EXP[@]}" "${N_LANE[@]}"
       fi ;;
     g7.forts.camp | live.g7.forts.camp)
       # the camps against their walls in the drop's one-age windows (a levy copies 35% of the age's Infantry Common)

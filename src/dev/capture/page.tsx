@@ -78,6 +78,8 @@ export interface CaptureUnit {
   sx: number;
   sy: number;
   mode: string;
+  /** Screen x of the drawn feet (CSS px): the sim x plus the view's staging, crowd spread and knockback offsets. */
+  dx?: number;
 }
 
 interface Opts extends CaptureOptions {
@@ -92,8 +94,8 @@ interface Opts extends CaptureOptions {
   maxAbove: number | null;
   /** Lu the camera may show past each world end (the art runs a little further than the battle camera shows). */
   edge: number;
-  /** The battle HUD's insets to frame under (`insets=top,bottom`), or none. */
-  insets: { top: number; bottom: number } | null;
+  /** The battle HUD's insets to frame under (`insets=top,bottom[,bar]`), or none. */
+  insets: { top: number; bottom: number; bar?: number } | null;
 }
 
 function pageOptions(search: string): Opts {
@@ -118,10 +120,14 @@ function pageOptions(search: string): Opts {
   };
 }
 
-/** `insets=top,bottom` (CSS px): the battle HUD's measured insets, so a capture frames the backdrop as under the HUD. */
-function hudInsets(v: string | null): { top: number; bottom: number } | null {
+/**
+ * `insets=top,bottom[,bar]` (CSS px): the battle HUD's measured insets, so a capture frames the backdrop as under the
+ * HUD; `bar` is the war bar's drawn bottom, which the backdrop's strips fit under (it defaults to `top`).
+ */
+function hudInsets(v: string | null): { top: number; bottom: number; bar?: number } | null {
   const n = (v ?? '').split(',').map(Number);
-  return n.length === 2 && n.every((x) => Number.isFinite(x) && x >= 0) ? { top: n[0]!, bottom: n[1]! } : null;
+  if ((n.length !== 2 && n.length !== 3) || !n.every((x) => Number.isFinite(x) && x >= 0)) return null;
+  return n.length === 3 ? { top: n[0]!, bottom: n[1]!, bar: n[2]! } : { top: n[0]!, bottom: n[1]! };
 }
 
 /** Stamps commands for the next tick, as the session does. */
@@ -378,6 +384,8 @@ export interface CaptureApi {
   camera(shot: Shot): void;
   state(): CaptureState;
   units(filter?: { side?: Side; cards?: CardId[]; ids?: number[] }): CaptureUnit[];
+  /** The view's per-unit staging read-out (drawn x, staging offset, crowd spread), for measuring presentation. */
+  staging(): ReturnType<BattleView['stagingDebug']>;
   drainEvents(): EventCall[];
   drainSounds(): SoundCall[];
   /** Holds unit sheets ahead of a spawn (a spawn holds its card too); resolves when loaded. */
@@ -570,13 +578,16 @@ export default function CapturePage() {
         state: () => stateOf(w),
         units: (filter = {}) => {
           const xf = w.lastXform;
+          // the drawn x (staging, the crowd spread, knockback) beside the sim's, for measuring presentation offsets
+          const drawn = new Map(w.view.stagingDebug().map((d) => [d.id, d.drawX] as const));
           return w.sim.state.units
             .filter((u) => (filter.side === undefined || u.side === filter.side) && (!filter.cards || filter.cards.includes(u.card)) && (!filter.ids || filter.ids.includes(u.id)))
             .map((u) => {
               const x = (u.prevX + (u.x - u.prevX) * w.clock.alpha) / 1000;
-              return { id: u.id, side: u.side, card: u.card, x, hpBp: u.maxHp > 0 ? Math.round((u.hp * 10_000) / u.maxHp) : 0, sx: xf.x + x * xf.scale, sy: xf.y, mode: u.mode };
+              return { id: u.id, side: u.side, card: u.card, x, hpBp: u.maxHp > 0 ? Math.round((u.hp * 10_000) / u.maxHp) : 0, sx: xf.x + x * xf.scale, sy: xf.y, mode: u.mode, ...(drawn.has(u.id) ? { dx: xf.x + (drawn.get(u.id) as number) * xf.scale } : {}) };
             });
         },
+        staging: () => w.view.stagingDebug(),
         drainEvents: () => w.events.drain(),
         drainSounds: () => w.audio.drain(),
         hold: (cards) => holdCards(w, cards),

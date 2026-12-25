@@ -7,7 +7,7 @@ so the checks and review tools run without Blender.
                  and HSV saturation are unchanged and the A11 colour rule cannot get worse
   maxrects       an opt-in MaxRects packer (tighter than the shelf packer) for opted-in units
   frames_of      unpack every frame of a shipped sheet (PNG8 or RGBA) back to full-size RGBA arrays
-  rule_pct       the A11 colour rule of one frame (sheet._rule_pct, here without the sheet import)
+  rule_pct       the A11 colour rule of one frame (sheet._rule_pct's one test, dark-warm exemption included)
   game_metrics   the audit's game-scale metrics: flat share, micro, edge density, highlight share
   parity         DESIGN A5.8 clarity parity of a skin sheet against its unit's sheet (IoU, team zones,
                  weapon anchors), used by skin_parity.py and by the pipeline after a skin render
@@ -347,21 +347,11 @@ def frames_of(sheet_json):
     return out, d
 
 
-def rule_pct(base, team):
-    """DESIGN A11 colour rule: non-team pixels in the team hue bands above 40% saturation, % of the silhouette."""
-    sil = base[..., 3] > 0.5
-    if team is not None:
-        sil |= team[..., 3] > 0.5
-    opaque = base[..., 3] > 0.5
-    rgb = base[..., :3]
-    mx, mn = rgb.max(-1), rgb.min(-1)
-    sat = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-6), 0)
-    d = np.maximum(mx - mn, 1e-6)
-    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
-    hue = np.where(mx == r, ((g - b) / d) % 6, np.where(mx == g, (b - r) / d + 2, (r - g) / d + 4)) * 60
-    band = (hue >= 350) | (hue <= 81) | ((hue >= 182) & (hue <= 254))
-    bad = opaque & band & (sat > 0.40)
-    return 100.0 * bad.sum() / max(1, sil.sum())
+def rule_pct(base, team, dark_warm_exempt=True):
+    """DESIGN A11 colour rule: non-team pixels in the team hue bands above 40% saturation, % of the silhouette, the
+    dark warm browns left out (the one test, sheet._rule_pct; `dark_warm_exempt=False`: the rule before it)."""
+    from . import sheet
+    return sheet._rule_pct(base, team, dark_warm_exempt)
 
 
 def team_share(base, team):

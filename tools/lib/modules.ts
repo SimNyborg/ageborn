@@ -22,6 +22,11 @@ export interface BotRequest {
   format: FormatId;
   /** The side whose random streams the bot draws (`BotProfile.seedSide`; its own when absent): the paired mirrors. */
   seedSide?: Side;
+  /**
+   * AI experiment switches (item 58 change 3: `src/ai` `createBotWithRules`, off in the game). Empty or absent: the
+   * live AI. A rule the AI does not know, or an AI without the entry, fails the run rather than playing the live AI.
+   */
+  rules?: readonly string[];
 }
 
 export interface BotFactory {
@@ -68,6 +73,7 @@ export function loadBots(): Promise<BotFactory> {
     const createBot = mod['createBot'] as CreateBot | undefined;
     if (typeof createBot !== 'function') return fallbackBots('src/ai has no createBot export');
     const builder = typeof mod['botProfile'] === 'function' ? (mod['botProfile'] as ProfileBuilder) : null;
+    const withRules = typeof mod['createBotWithRules'] === 'function' ? (mod['createBotWithRules'] as (...a: [...Parameters<CreateBot>, readonly string[]]) => BotController) : null;
     return {
       source: 'src/ai',
       reason: null,
@@ -76,6 +82,10 @@ export function loadBots(): Promise<BotFactory> {
           ? builder(content, { generalId: r.generalId, tier: r.tier })
           : { generalId: r.generalId, tier: r.tier, mistakeBonusBp: 0, weights: { ...BALANCED_WEIGHTS }, openings: [] };
         const profile: BotProfile = r.seedSide === undefined ? base : { ...base, seedSide: r.seedSide };
+        if (r.rules !== undefined && r.rules.length > 0) {
+          if (!withRules) throw new Error(`AI rules ${r.rules.join(', ')} asked for, but src/ai has no createBotWithRules`);
+          return withRules(profile, r.side, r.seed, content, r.rules);
+        }
         return createBot(profile, r.side, r.seed, content);
       },
     };

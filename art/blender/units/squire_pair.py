@@ -49,7 +49,7 @@ NO_RETIME = True
 # freckles) under the too-big pot helmet, eyes on the enemy: the green recruit, a lean build
 HEAD_TYPE = H.card("medieval", "youth", hair="mop", mouth="smile", eyes="round", eye_shape="oval", pupil_k=1.3,
                    look=(0.3, -0.1), brow="worried", brow_dz=0.6, hair_col="flax",
-                   tone="brown")
+                   tone="umber")
 BUILD = "lean"
 SKIN, HAIR = H.head_colors(HEAD_TYPE, "#EBC4A0", "#7B6150")
 STEEL = "#A7B0BB"

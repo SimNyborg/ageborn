@@ -832,6 +832,8 @@ export interface DioramaLive {
   teamPreset: TeamPreset;
   /** Your troops' equipped skins, by card. */
   skins: Readonly<Record<string, SkinId>>;
+  /** P3: your cards' levels, by card: your troops wear their level marks (absent: L1). */
+  levels?: Readonly<Record<string, number>>;
   /** The opponent's flags once a player is found (the AI flies a plain banner). */
   foeFlags?: { baseFlag: CosmeticKey | null; nationalFlag: CosmeticKey | null } | null;
   /** The opponent's troops before they show (the ranked search's prepared opponent): loaded, not drawn. */
@@ -846,7 +848,10 @@ export interface DioramaLive {
 export function liveIslandRequest(p: { arena: ArenaId; mine: readonly CardId[]; foe: readonly CardId[]; hidden: boolean; myFlags?: { baseFlag: string | null; nationalFlag: string | null } | undefined; live: DioramaLive }): HomeStageRequest | null {
   if (p.live.reduce) return null;
   const troops: HomeStageTroop[] = [];
-  p.mine.slice(0, 2).forEach((card, i) => troops.push({ side: 0, slot: i as 0 | 1, card, skin: p.live.skins[card] ?? null, ...LIVE_SPOTS[0][i]! }));
+  p.mine.slice(0, 2).forEach((card, i) => {
+    const level = p.live.levels?.[card];
+    troops.push({ side: 0, slot: i as 0 | 1, card, skin: p.live.skins[card] ?? null, ...(level !== undefined ? { level } : {}), ...LIVE_SPOTS[0][i]! });
+  });
   p.foe.slice(0, 2).forEach((card, i) => troops.push({ side: 1, slot: i as 0 | 1, card, skin: null, ...LIVE_SPOTS[1][i]! }));
   const flag = (k: string | null | undefined): CosmeticKey | null => (k ? (k as CosmeticKey) : null);
   const poles: HomeStagePole[] = [

@@ -33,3 +33,18 @@ describe('a duel', () => {
     expect(r.checks[0]?.verdict).toBe('pass');
   });
 });
+
+describe('a duel beside its reference content (PLAN-2 8.1 item 7)', () => {
+  it('plays each pair on the reference too and notes it', async () => {
+    const { content: liveC } = await import('../../src/content');
+    const { contentFor: cf } = await import('../../src/content/drops');
+    const d1 = cf({ signatures: 1 });
+    const r = runDuels(d1, [{ id: 'duel.pair.bonker.pebbler', label: 'bonker vs pebbler', a: 'bonker', b: 'pebbler', lo: 6500, hi: 10000 }], { name: 'live', content: liveC });
+    const row = r.data.rows[0];
+    expect(row?.ref?.name).toBe('live');
+    expect(row?.ref?.scoreBp).toBeGreaterThanOrEqual(0);
+    expect(r.checks.find((c) => c.id === 'duel.pair.bonker.pebbler')?.note).toMatch(/^live: \d+\.\d%/);
+    // without a reference the row stays as it was
+    expect(runDuels(d1, [{ id: 'x', label: 'x', a: 'bonker', b: 'pebbler', lo: 0, hi: 10000 }]).data.rows[0]?.ref).toBeUndefined();
+  });
+});

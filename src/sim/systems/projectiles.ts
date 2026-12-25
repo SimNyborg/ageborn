@@ -15,6 +15,7 @@ import type { ShotPath } from '../pathRules';
 import type { AttackRules, UnitRules } from '../rules';
 import { BASE_TARGET, NO_TARGET, type Ctx, type ProjectileRt } from '../state';
 import { alive, findUnit } from '../units';
+import { stepDelayed } from './delayedImpact';
 
 export interface FireOpts {
   side: Side;
@@ -173,6 +174,10 @@ export function projectileSystem(ctx: Ctx): void {
     if (!p.miss) collectProjectileImpact(ctx, p);
   }
   list.length = w;
+  // Signatures drop 3 (A18.17.18): the dispatch hook of the delayed impact (Fuse's charges, Dive's landings). An empty
+  // step until SIM-A3 builds it in `delayedImpact.ts`; SIM-A3 may move the call into the arrival loop above if its
+  // arrivals must interleave with the shots by pid (A18.17.18 tie-break 1).
+  stepDelayed(ctx);
 }
 
 function collectProjectileImpact(ctx: Ctx, p: ProjectileRt): void {

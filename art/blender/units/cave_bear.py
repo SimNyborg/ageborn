@@ -320,6 +320,15 @@ def build(rig):
     rig.part("tail", Geo().blob((-31.0, 0, 51.0), (4.0, 3.6, 3.6), p=2.2), FUR_DK, finish="hair")
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5 and 3.1): Clay dots on the team cape (it already wears claw stripes), the crescent strapped on the brow, a tassel from
+    the cape's front toggle."""
+    rig.mark_spot_at("token", "trunk", 8.0, 70.0, 13.0, 4, "dots", team=True)
+    rig.mark_spot_at("crest", "head", 44.0, 76.0, 16.0, 7, "crescent", turn=-10, surface=False)
+    rig.mark_spot_at("motion", "trunk", 14.0, 64.0, 22.0, 10, "tassel", team=True, surface=False)
 
 
 def _damage_spots(rig):

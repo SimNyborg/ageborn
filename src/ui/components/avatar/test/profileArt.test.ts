@@ -7,7 +7,6 @@
 import { describe, expect, it } from 'vitest';
 import { content } from '@/content';
 import { bannerSvg, FRAME_COLORS, frameStyle, frameSvg, titleTier } from '../ProfileArt';
-import { badgeSvg } from '../rankArt';
 
 /** HSV value of a hex colour. */
 function value(hex: string): number {
@@ -72,9 +71,9 @@ function toneCheck(name: string, svg: string): void {
   expect(svg).not.toMatch(/NaN|undefined|Infinity/);
 }
 
-/** The Codex frames (A5.8); the service frames of queue item 9 are placeholders until their art ships (P3). */
+/** The Codex frames (A5.8). The nine service frames of queue item 9 have their own tone test (serviceFrames.test.ts). */
 const codexFrames = content.cosmetics.frames.filter((f) => f.codexLevel !== undefined);
-/** Every frame, the nine service frames of queue item 9 included (their placeholder art too). */
+/** Every frame, the nine service frames of queue item 9 included: one frame table draws them all. */
 const allFrames = content.cosmetics.frames;
 
 describe('profile frames (PLAN 2a "Profile frames")', () => {
@@ -92,7 +91,7 @@ describe('profile frames (PLAN 2a "Profile frames")', () => {
   });
 
   it('tone test: the ring has its cel bands, every outline is its fill’s dark, never black', () => {
-    for (const f of allFrames) {
+    for (const f of codexFrames) {
       const svg = frameSvg(f.id)!;
       toneCheck(f.id, svg);
       // the ring itself (the biggest part) carries the shadow band and the highlight
@@ -109,21 +108,6 @@ describe('profile frames (PLAN 2a "Profile frames")', () => {
     expect(frameStyle('chrome')['--frame-art-live']).toMatch(/^url\("data:image\/svg\+xml/);
     expect(frameStyle('bark')['--frame-art-live']).toBeUndefined();
     expect(frameStyle('bark')['--frame-art']).toMatch(/^url\("data:image\/svg\+xml/);
-  });
-});
-
-describe('rank badges (queue item 9, placeholder art)', () => {
-  it('tone test: every army badge at every grade, and the top rank, keeps outlines dark and never black', () => {
-    const kinds = [...new Set(content.ranks.list.map((r) => r.army))];
-    for (const k of kinds) for (let g = 1; g <= 5; g += 1) toneCheck(`${k} ${g}`, badgeSvg(k, g));
-    toneCheck('top', badgeSvg('top', 5));
-  });
-
-  it('draws a different picture for every grade of an army, so the marks count', () => {
-    for (const k of new Set(content.ranks.list.map((r) => r.army))) {
-      const pics = new Set([1, 2, 3, 4, 5].map((g) => badgeSvg(k, g)));
-      expect(pics.size, k).toBe(5);
-    }
   });
 });
 

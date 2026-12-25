@@ -1378,6 +1378,108 @@ The Fort button and the power buttons follow the same rule (a tap aims or picks 
 `src/ui/hud/test/trayPress.test.tsx` drives a card through a late frame with fake timers and event timestamps: the
 old code opened the tip and trained nothing; the new code trains and closes the tip.
 
+## 16. Job 12: the backdrop's skylines clear the war bar, and the Cosmic sky's "kites"
+
+The orchestrator's job 12, from REVIEW's item 56 notes. Boards in `S/polish/boards12/` (S = the session scratchpad).
+
+### The war bar's clearance
+
+REVIEW, after worker C's request (`docs/requests/world56-c-hud-clearance.md`): City Skyline's needle ended 1.5-3 CSS px
+under the war bar at phone L and M, Desert Airbase's mesa about 5 px. Measured in the live battle on eded276
+(`S/polish/j12/measure.mjs`):
+
+| | top row | minimap strip (box) | base medallions | HUD top inset | backdrop's HUD height |
+|---|---|---|---|---|---|
+| phone 844 x 390 | 0-44 | 47-69 | 43-73 (+1.5 ring) | 69 | 77.0 lu |
+| desktop 1280 x 720 | 0-56 | 68-96 | 64-100 (+1.5 ring) | 96 | 105.0 lu |
+
+The HUD's top inset already reached the strip's box, so the backdrop was not measured to the top row. The bar draws past
+the box: its 1.5 px ink ring, and the medallions at its ends, which stand 4 px below the strip. A strip fitted 6 lu
+(5.4 px) under the box ended 0.6 px behind a medallion's ring.
+
+The fix (e467d23):
+- the HUD reports the bar's drawn bottom as `HudInsets.bar` (75 px on a phone, 102 on a desktop);
+- the layout carries it as `hudEdge`, the battle view tells the backdrop;
+- `HUD_CLEAR_LU` is 10.
+Unit framing keeps the top inset. Live after the fix: phone `topBarH` 69, ground 284, scale 0.8958, the same as before;
+the backdrop's HUD height 83.7 lu (77.0 before); desktop 111.6 lu (105.0).
+
+The tallest far or mid skyline's distance from the bar's drawn bottom, by the fit (`boards12/clearance-numbers.json`):
+
+| | before | after |
+|---|---|---|
+| phone, all 24 scenes (each fitted), L/M/R | -0.7 lu (-0.6 px) | +10.0 lu (+9.0 px) |
+| desktop, Glacier Valley and Skyway Metropolis | -0.6 lu | +9.9 lu |
+| desktop, the other 22 | +12 to +132 lu (fit alone) | unchanged |
+
+A phone's fitted strips shrink about 4% more (the Stone classic's k from 0.66 to 0.62), toward the lane's back edge as
+before. `backdropFit.test.ts` now fails a skyline within 8 lu of the bar (REVIEW's floor) at either phone size and any
+zoom.
+
+The board, for REVIEW: every scene, before (eded276) against after (e467d23). The live HUD is composited over the
+capture page at the battle's real framing: phone at the left base, mid lane and right base, desktop mid lane, no units.
+- `clearance-overview-1..4.png`: the four views, top of the screen;
+- `clearance-close-{p844L,p844M,p844R,deskM}-{1,2}.png`: the bar's region at device pixels. A dashed line marks 8 lu
+  under the bar's drawn bottom; each row gives the clearance before and after.
+
+`tools/art/scene/real.mjs` frames proofs with an older phone tray (`69,88`) and no desktop insets. The request
+`docs/requests/polish-proof-framing.md` asks to change it between rounds, so a round's before and after stay comparable.
+
+### The Cosmic sky's "kites"
+
+REVIEW-2 (verdicts on worker C) saw pale V shapes over Ringed Giant and Nebula Shipyard, as REVIEW had over Basalt Moon.
+They are `extraAmbient`'s star-manta flocks (a diamond with a trailing line). Main removed them for the whole Cosmic
+age in 89f6c92 (WORLD-D's R3 batch), and eded276 has no flocks over the three scenes. REVIEW-2 judged C's branch
+3727cce, which forks from the freeze before that commit. C's branch does not touch `lighting.ts`, so merging it keeps
+them out.
+- The board `kites-1.png` (frame 3) and `kites-2.png` (8 s later) compares the same tree with the flocks put back
+  (a scratch build) against eded276: the three scenes, phone L/M/R and desktop, the sky under the HUD.
+- `skyFlocks.test.ts` (2d9e0ea): no flocks over an age whose scenes are all in space, and flocks still over the ages
+  with air. With the flocks restored it fails.
+- The mist banks (alpha 0.10-0.12, near the horizon) still drift in the Cosmic age. They read as dust haze and REVIEW
+  has not raised them.
+
+### REVIEW's two Collection nits (item 3)
+
+- **Nit 1, a jump's previews first** (b877506): a tile about to show without a preview queues it ahead of the full
+  sizes, the tiles on screen first. Measured inside the quiet lock (`S/polish/tools/j12_jump.sh`), A = e467d23,
+  B = b877506:
+
+| | A | B |
+|---|---|---|
+| jump to the end in the first 0.3 s, 1280 x 720 2x, bare frames (3 rounds) | 24, 25, 25 | 8, 7, 8 |
+| the same, 844 x 390 3x | 4, 13, 13 | 5, 5, 5 |
+| fling 3000 px/s in the first 0.3 s, 1280 x 720, fps / bare frames | 46.3 / 0, 45.2 / 1, 40.4 / 5 | 40.3 / 0, 40.7 / 3, 41.6 / 2 |
+| slow phone, CPU x4, 844 x 390 3x: first portrait, fps down / back, bare frames | 1.78 s, 9.7 / 13.7, 0 | 1.23 s, 10.8 / 15.7, 0 |
+| 300 px/s round trip, 1280 x 720, fps down / back, strings after GC | 40.3 / 40.0, 75.2 MB | 39.3 / 39.6, 75.2 MB |
+
+- **Nit 2, the 120 ms cross-fade: the first form did not ship; a cheaper one does (5f03c2f, below).** In the first
+  form every sharpening tile faded: the preview stayed under the sharper picture until it had loaded and faded in, cut
+  at once on the way back, and held no full size longer (memory equal). On the slow phone it cut the scroll to 6.6-6.9
+  fps down and 3.2 back. Without it, the same runs gave 9.7-11.8 / 11.3-16.6 (A), and the jump change alone 11-16 /
+  14.4-18.5. That was two rounds each (`j12_slow.sh`); the patch is kept as `S/polish/j12/sharpen-fade.patch`.
+
+- **The cheaper cross-fade** (5f03c2f, on the orchestrator's go): only tiles on screen fade (those sharpening in the
+  list's margin cut), and at most 4 at once. REVIEW's slow-phone gate, two rounds, B = b877506, C = the fade
+  (`S/polish/tools/j12_fade.sh`):
+
+| | B | C |
+|---|---|---|
+| slow phone, CPU x4, fps down / back (round 1, round 2), bare frames | 11.4 / 14.3, 12.2 / 15.7, 0 | 11.4 / 12.1, 13.8 / 14.1, 0 |
+| 300 px/s round trip, CPU x1, 844 x 390 3x: fps down / back, strings after GC | 55.1 / 55.2, 74.0 MB | 54.3 / 54.6, 74.0 MB |
+| the same, 1280 x 720 2x | 37.6 / 38.9, 75.2 MB | 36.7 / 40.1, 75.2 MB |
+
+  A jump in the dev Collection (`j12/fade_check.mjs`) shows up to 4 tiles with a picture under at once, over about 25
+  frames, at 1280 x 720 and 844 x 390.
+
+### The Cosmic age's mist banks
+
+REVIEW's round 1 (review dcbb158): drifting mist in a vacuum is a logic tell. The code mist banks (`extraAmbient`, alpha
+0.10-0.12 near the horizon) no longer drift in the Cosmic age (a2a7974). That covers Basalt Moon, Ringed Giant, and
+Nebula Shipyard too: its code mist was a grey bank, not glowing gas, and the scene's back strip holds its nebula.
+`skyFlocks.test.ts` guards it (4 cases). Board: `boards12/mist.png`, the three scenes at phone M and L, before
+(b877506) | after (a2a7974) | the difference x8, which shows the banks' lens shapes along the horizon.
+
 ## Checks
 
 - `npm run typecheck`: passes (the tree of 5a9d69d).
@@ -1493,6 +1595,16 @@ old code opened the tip and trained nothing; the new code trains and closes the 
   the Collection's portraits (less held) and the avatar's drawing, neither on the battles it measures. The scroll proof
   and its numbers are in section 15 (item 1).
 
+- **Job 12** (through `heavy.sh`, on eded276 plus the job's commits): `tsc --noEmit` passes; eslint passes on the
+  changed scripts; `src/render`, `src/ui/hud`, `src/visuals`, `src/dev`: 5,327 passed; `skyFlocks.test.ts` 2/2. e2e
+  `hud`, `camera`, `showcase` (Chromium, against e467d23's production build): 34 passed in 2.8 min. Item 3: `src/ui`
+  991 passed (with the fade's test, since set aside); `portraitPx.test.tsx` 18/18 on b877506; tsc and eslint pass;
+  e2e `boot`, `ux`, `onboarding`, `flows`, `customize`, `ui-budget` against b877506's production build: 308 passed.
+  The cheaper fade (5f03c2f, with a2a7974): `sharpen.test` 6/6, `skyFlocks.test` 4/4; `src/ui` plus `src/visuals` 5,007
+  passed with two timeouts at load 20-31 (the Card Album test, `skinSheetGen`), both passing alone (141/141); e2e on
+  its build: `boot`, `flows`, `onboarding` passed in a first run that was stopped at its time limit at load 20+ (its one
+  failure, customize's every-scene-on-VS test, timed out at 480 s), then `customize`, `ui-budget`, `ux`: 294 passed.
+
 ## Commits
 
 - cc4b847 battle numbers in the display face, drawn once the face is in (SIG-VIEW's `numbers.ts`: the font line and a
@@ -1567,3 +1679,12 @@ old code opened the tip and trained nothing; the new code trains and closes the 
   docs; d37472d tap or hold from the events' timestamps (HUD's `model.ts`, `Tray.tsx`, `FortButton.tsx`,
   `PowerButton.tsx`, the tests); 1babb69 item 4's report; c087362 the per-frame budget for a list's portrait starts;
   92edd38 the scroll proof's report and the cache request; the commit carrying this version of the report: the checks.
+- (job 12, on `main-ipy06f` eded276) e467d23 the backdrop's far and mid strips fit 10 lu under the war bar's drawn
+  bottom (`layout.ts`, `camera.ts`, `battleView.ts`, HUD's `Hud.tsx` and `bridge.ts`, the capture page, `backdropView.ts`,
+  the fit and framing tests); d4b003b the decision and the proof-framing request; 2d9e0ea the sky-flocks guard and its
+  decision; the commit carrying this version of the report: section 16 and the checks.
+- (job 12, item 3) b877506 a jump's target gets its previews before any full size (`portraitPx.ts` and its test); the
+  commit carrying this version of the report: item 3's decision and numbers.
+- (job 12, round 1 follow-ups) a2a7974 no mist banks in the Cosmic age (`lighting.ts`, `skyFlocks.test.ts`); 5f03c2f
+  the cheaper sharpen cross-fade (`CardTile.tsx`, `theme.css`, `sharpen.test.tsx`); the commit carrying this version
+  of the report: the decisions and numbers.

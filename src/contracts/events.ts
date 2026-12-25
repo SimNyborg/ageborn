@@ -5,7 +5,7 @@
  * clips, feel and sound; `sim/stats.ts` reduces them to `MatchStats` (DESIGN B3 Match stats).
  * Views must never need anything beyond events and read-only state to animate (DESIGN B5: the sim owns timing).
  */
-import type { AbilityDef, FormationKind, PowerSlot, StatusKind } from './content';
+import type { AbilityDef, DiveShape, FormationKind, PowerSlot, StatusKind } from './content';
 import type { Command, LeadDir, StanceMode } from './commands';
 import type { AgeId, CardId, DmgType, EmoteId, Side, VisualId } from './ids';
 import type { TestudoPhase, TunnelPhase } from './sim';
@@ -26,9 +26,10 @@ type EventBody =
    * The view time-scales the attack clip so `impactAt` lands after `windupTicks` (DESIGN B5). Signatures
    * (A18.17.3): `charge` marks a Momentum charge hit (the heavy impact), `shove` a shove swing (the heavier
    * attack variant); both are absent otherwise. Drop 2 (A18.17.17): `focus` is a Focus attack's step count on this
-   * swing (1 on the first hit on a target), absent on attacks without focus.
+   * swing (1 on the first hit on a target), absent on attacks without focus. `draw` (the Samurai Age, item 15): the swing
+   * is a First Cut.
    */
-  | { e: 'attackStarted'; id: number; targetId: number; windupTicks: number; attackIndex: number; charge?: true; shove?: true; focus?: number; strike?: true }
+  | { e: 'attackStarted'; id: number; targetId: number; windupTicks: number; attackIndex: number; charge?: true; shove?: true; focus?: number; strike?: true; draw?: true }
   /** `spotted` (signatures drop 2, A18.17.17): a Spotting shot at a marked enemy beyond the shooter's own range. */
   | { e: 'projectileFired'; pid: number; from: number; targetId: number; toX: number; travelTicks: number; visualId: VisualId; spotted?: true }
   | {
@@ -46,6 +47,8 @@ type EventBody =
       dmgType: DmgType;
       /** A Burn tick (signatures drop 2, A18.17.17): the damage of a burning status, credited to its source. */
       burn?: true;
+      /** A First Cut landed (the Samurai Age, item 15); its spoil reports as Shove's `knockback { spoiled: true }`. */
+      draw?: true;
     }
   | { e: 'healed'; id: number; amount: number }
   | { e: 'statusApplied'; id: number; kind: StatusKind; ms: number; frozen: boolean }
@@ -160,6 +163,25 @@ type EventBody =
   | { e: 'tunnel'; id: number; phase: TunnelPhase }
   | { e: 'trampled'; id: number; by: number }
   | { e: 'rampage'; id: number; stacks: number }
+  /**
+   * Signatures drop 3 (DESIGN A18.17.18). `fuse`: a charge on carrier `id` planted by `by` was stuck (`stuck`), blew
+   * (`blast`) or fizzled (`dud`) at `x` (milli-lu); `blastTick` is its blast tick. `dive`: diver `id` locked a point
+   * (`telegraph`), landed (`strike`) or was spoiled (`spoiled`) at the locked `x` (milli-lu), with its shape, its half
+   * width in lu and its landing tick. `hardlight`: a hardlight Cover troop was switched off by the EMP troop `by` until
+   * `untilTick` (`on` false), or came on again (`on` true, no `by` or `untilTick`). `primed`: a primed card's cycle
+   * became ready (`on` true) or was spent (`on` false). Events are not hashed.
+   */
+  | { e: 'fuse'; id: number; by: number; phase: 'stuck' | 'blast' | 'dud'; x: number; blastTick: number }
+  | { e: 'dive'; id: number; phase: 'telegraph' | 'strike' | 'spoiled'; shape: DiveShape; x: number; halfLu: number; impactTick: number }
+  | { e: 'hardlight'; id: number; on: boolean; by?: number; untilTick?: number }
+  | { e: 'primed'; id: number; on: boolean }
+  /**
+   * The First Cut (the Samurai Age, `item15-samurai-age.md` 4.2): a melee hit by `by` (or a stun, `by` its source)
+   * spent troop `id`'s ready or pending cut; a spent troop began its sheathe; the sheathe ended and it is ready.
+   */
+  | { e: 'drawCaught'; id: number; by: number }
+  | { e: 'drawSheathe'; id: number }
+  | { e: 'drawReady'; id: number }
   /**
    * Lead a troop (queue item 28 prototype): a lead began (`prevId` the troop it switched from, 0 = none), ended, the
    * walk direction changed, Strike was armed, and a strike swing landed on `targetId` (after its `hit`).

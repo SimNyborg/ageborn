@@ -59,7 +59,9 @@ describe('tracked torsos and heads in the staging (item 38 B0)', () => {
     const SHORT: Reach = { ...BONKER_T, tipLu: 45 };
     const a = unit({ id: 1, side: 0, x: 980, target: 2, impactTick: 20, reach: SHORT, body: BONKER_BODY });
     const b = unit({ id: 2, side: 1, x: 1017, target: 1, impactTick: 20, reach: SHORT, body: BONKER_BODY });
-    const gap = drawnGap(stage([a, b]), a, b);
+    // (this pair's idle frame holds its club 60 lu out, past the 45 lu swing: item 57's guard room would stand it at the
+    // swing's shallow end; this case is about the heads, so without it)
+    const gap = drawnGap(stage([a, b], null, { guardInLu: 0 }), a, b);
     const head = 25.2 - c * 12.7 + HEAD_R;
     const torso = 32.5 - c * 12.7;
     // the room both bodies need, as far as both clubs still reach

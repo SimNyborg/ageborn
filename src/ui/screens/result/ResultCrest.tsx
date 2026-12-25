@@ -5,7 +5,8 @@
  */
 import { useEffect, useState } from 'preact/hooks';
 import { Avatar } from '../../components/Avatar';
-import { type BadgeRank, RankedAvatar } from '../../components/RankBadge';
+import { RankSeat } from '../../components/ranks/RankBadge';
+import { badgeForRank } from '../../components/ranks/rankBadgeArt';
 import type { AvatarSpec } from '@/contracts';
 
 function leaves(side: 1 | -1): string {
@@ -71,7 +72,7 @@ export function ResultCrest(p: { kind: 'win' | 'loss' | 'draw' }) {
  * While the victory moment plays (MR-129) your General is on its stage, so this spot waits (its space
  * kept, nothing shown) and pops in when the moment ends.
  */
-export function ResultHero(p: { spec: AvatarSpec; kind: 'win' | 'loss' | 'draw'; reduce: boolean; waiting?: boolean; rank?: { rank: BadgeRank; top: number; label: string } | null }) {
+export function ResultHero(p: { spec: AvatarSpec; kind: 'win' | 'loss' | 'draw'; reduce: boolean; waiting?: boolean; rank?: { index: number; label: string } | null }) {
   const mood = p.kind === 'win' ? 'cheer' : p.kind === 'loss' ? 'determined' : 'wry';
   const [on, setOn] = useState(p.reduce);
   useEffect(() => {
@@ -83,9 +84,9 @@ export function ResultHero(p: { spec: AvatarSpec; kind: 'win' | 'loss' | 'draw';
     return (
       <span class="result__hero is-waiting" aria-hidden="true">
         {p.rank ? (
-          <RankedAvatar size={132} rank={p.rank.rank} top={p.rank.top} label={p.rank.label}>
+          <RankSeat size={132} badge={badgeForRank(p.rank.index)} label={p.rank.label}>
             <Avatar spec={p.spec} size={132} crop="bust" detail="low" />
-          </RankedAvatar>
+          </RankSeat>
         ) : (
           <Avatar spec={p.spec} size={132} crop="bust" detail="low" />
         )}
@@ -96,9 +97,9 @@ export function ResultHero(p: { spec: AvatarSpec; kind: 'win' | 'loss' | 'draw';
     <span class="result__hero" data-testid="result-hero">
       {p.rank ? (
         // Queue item 9 (behind the ranks switch): the portrait wears the rank badge after the match.
-        <RankedAvatar size={132} rank={p.rank.rank} top={p.rank.top} label={p.rank.label} testid="result-hero-rank">
+        <RankSeat size={132} badge={badgeForRank(p.rank.index)} label={p.rank.label} testid="result-hero-rank">
           <Avatar spec={p.spec} size={132} crop="bust" mood={on ? mood : 'neutral'} pop={on ? 1 : 0} />
-        </RankedAvatar>
+        </RankSeat>
       ) : (
         <Avatar spec={p.spec} size={132} crop="bust" mood={on ? mood : 'neutral'} pop={on ? 1 : 0} />
       )}

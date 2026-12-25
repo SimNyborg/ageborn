@@ -103,3 +103,33 @@ describe('first clash and contact point (A17.14)', () => {
     expect(s.firstClashTick).toBeNull();
   });
 });
+
+describe('MatchTally: Spotting shots (signatures drop 2)', () => {
+  const spawn = (id: number, side: 0 | 1): SimEvent =>
+    ({ e: 'unitSpawned', tick: 1, id, side, card: 'pebbler', x: 0, summoned: false }) as unknown as SimEvent;
+  const shot = (from: number, spotted: boolean): SimEvent =>
+    ({ e: 'projectileFired', tick: 2, pid: from * 10, from, targetId: 99, toX: 500, travelTicks: 5, visualId: 'proj.rock', ...(spotted ? { spotted: true } : {}) }) as unknown as SimEvent;
+
+  it('counts each side its spotted shots and leaves the field out without one', () => {
+    const t = new MatchTally(fakeContent);
+    t.push([spawn(1, 0), spawn(2, 1), shot(1, true), shot(1, true), shot(2, false), shot(77, true)]);
+    const m = t.summary({ seed: 1, format: 'short', outcome: null, ticks: 10, hash: 1 });
+    // a shot from no known unit (a turret) is not counted
+    expect(m.sides[0].spottedShots).toBe(2);
+    expect(m.sides[1].spottedShots).toBeUndefined();
+  });
+});
+
+describe('MatchTally: formations formed (G6, PLAN-2 8.1 item 10)', () => {
+  it('counts each side its formed formations by kind and leaves the field out without one', () => {
+    const t = new MatchTally(fakeContent);
+    t.push([
+      { e: 'formed', tick: 3, side: 0, kind: 'wedge', ids: [1, 2] },
+      { e: 'formed', tick: 9, side: 0, kind: 'wedge', ids: [1, 2, 3] },
+      { e: 'unformed', tick: 12, side: 0, kind: 'wedge', ids: [1] },
+    ] as unknown as SimEvent[]);
+    const m = t.summary({ seed: 1, format: 'short', outcome: null, ticks: 20, hash: 1 });
+    expect(m.sides[0].formed).toEqual({ wedge: 2 });
+    expect(m.sides[1].formed).toBeUndefined();
+  });
+});

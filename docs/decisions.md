@@ -4077,6 +4077,30 @@ The orchestrator's job 10 and its addition (both blocking R2). Report: `docs/art
 - **800 x 360 now shows names too**: its 40 px box fits every name, so the all-or-none rule shows them; 667 x 375
   (21 px) shows none.
 
+## Queue item 55, FACES: three deep warm complexions in the head kit (Track FACES; WP4 visuals art; 2026-12-24)
+
+- **Why.** The troops' head kit stopped at `deep` #7E6151 under the 38% saturation cap, so no troop could have very
+  deep, warm skin: at 38% deep skin renders ashen.
+- **What.** `heads.py` gains umber #6B4736, mahogany #57362A and ebony #45291E (saturation 0.50-0.57, value
+  0.42-0.27, past the avatar creator's old deepest #4E2C1C), and on such a skin the kit's rosy marks follow the skin's
+  value (`rosy`) and the mouth is a deeper red (`mouth_col`). No card uses them yet; today's heads do not change.
+- **The rule they need.** Under today's A11 colour rule they cannot ship (clamped to 38%, and their dark pixels push
+  the rule over 10%). `docs/requests/wp4-colour-rule-dark-warm-skin.md` asks that dark warm browns (value under 0.5,
+  hue 5-40 degrees, saturation up to 0.75) be outside the rule; no team colour is.
+
+## Queue item 55, FACES: the colour rule's dark-warm exemption made (Track FACES; WP4 visuals art; 2026-12-24)
+
+- **The change.** As approved (docs/requests/wp4-colour-rule-dark-warm-skin.md): dark warm browns (HSV value under
+  0.50, hue 5-40 degrees, saturation at most 0.75) are outside the A11 colour rule. One test, `sheet.dark_warm`, used
+  by `sheet._rule_pct`, `look2d.rule_pct` (which now calls it instead of keeping a copy) and `look._clamp_sat`; DESIGN
+  A11's sentence says so.
+- **Proof.** Every shipped troop sheet (812, 22,698 frames): no frame's figure rose and none crossed 10%
+  (`art/blender/tools/colour_rule_audit.py`); a battle-scale board shows deep skin apart from the orange team.
+- **What a re-render now changes.** 31 shipped cards hold dark warm leathers, woods or hairs the 38% clamp used to
+  pull down; re-rendered, they would draw those browns warmer (visibly only on three Industrial cards and the
+  Longbowman). Listed for REVIEW in `docs/art-round/reports/faces.md` section 9, with the proposal of which troops take
+  the deep complexions.
+
 ## Signatures drop 1 (SIG-LEAD, F1d item 1): no side bias; the first-mover row is paired (2026-12-24)
 
 - **No sim change.** A symmetric setup played from both sides stays a mirror image, tick for tick, in five kits that
@@ -4143,6 +4167,32 @@ SIG-CONTENT's spec, approved by the coordinator. Report: `docs/signatures/report
   were 19-24 points harder on drop content than live. With the gate: Bronze L3 -8.5, Medieval L3 -2.6.
 - **Every other style applies at every tier.** Gating Kettle too cost Bronze L2 about 5 points, so his raiders and
   chargers stay.
+
+## Queue item 55, FACES: who wears the deep complexions (Track FACES; WP4 visuals art; 2026-12-24)
+
+- **The cast (approved by the orchestrator as proposed in `docs/art-round/reports/faces.md` section 9).** Three cards
+  in each human age from Stone to Modern move to umber, mahogany and ebony: Spear Hunter, Elk Chieftain, Bolas
+  Thrower; Hoplite, Cretan Archer, Standard Bearer; Squire Pair, Greatsword Knight, Friar; Highlander, Grand Marshal,
+  Hussar; Spark Scientist, Harpoon Gunner, Bomb Bowler; SMG Squad, Commando, the Behemoth Tank's commander (and the
+  Aurora Elk and Marble Hoplite skins with their units). Future and Cosmic keep their visors.
+- **Why these.** Every age then runs from porcelain to ebony with one card in each new tone, and its light and dark
+  shares hardly move. Each new tone lands on every head type, role and rarity and on three of the ages' leaders, so
+  deep skin is not tied to the rank and file, brutes, servants or outlaws; the Powder Monkey (a child powder
+  carrier), the Coal Miners, the Brigand and the Corsair were kept off the deepest tones for that reason. The
+  feature-by-complexion check passes in all six ages. None is a SIG-ART unit.
+- **Only the complexion changes; the kit follows it.** On a deep warm skin the open mouths (grit, yell, O, KO) take
+  the resting mouth's deeper dark, freckles keep the skin's own saturation, and a unit's own cheek or far-limb colour
+  is made from its skin (the Friar's and the Bolas Thrower's cheeks through `heads.rosy`, the Elk Chieftain's far arm
+  at 0.83 of it, the Spear Hunter's own mouth through `heads.lip_col`). Every other complexion renders as before.
+- **Ebony gets the light structure dark skin shows (the orchestrator's note on the first Medieval board).** At ebony's
+  value a face under a helmet went to one dark mass. `look.DEEP_SKIN` (ebony and its shaded copies only) adds a warm
+  key-side plane over the planes that face the light, a shadow band nearer the fill and a little cooler (warm key
+  against cool shade, never an ashy grey), less occlusion darkening and a cool bounce on the shadow side's grazing
+  edges; a closed mouth on ebony is a warm rose-brown line a little lighter than the skin (`heads.lip_col`, never a
+  pale or pink lip). Chosen between five settings on the Squire Pair and the Hoplite; mahogany and umber read well
+  without it and are unchanged.
+- **Hair stays as approved.** Dark-hair alternates of the four cards with light or red hair (Squire Pair, Highlander,
+  Harpoon Gunner, Bomb Bowler) merged into the deep skin and lost the beard's and the mop's shapes.
 
 ## Signatures drop 2, ART-2: the drop-2 pose clips (Track SIG-ART; 2026-12-23 and 24)
 
@@ -4451,6 +4501,297 @@ after queue item 58). Everything below is off for players (`content.ranks.enable
   96 px shrinks the badge too.
 - **Placeholder art is gated**: `RANK_ART_PLACEHOLDER` with the switch off and the nine service frames unreleased, or
   `ranks.test.tsx` fails.
+
+## The backdrop's skylines clear the war bar as drawn (Track POLISH, job 12; WP4 visuals, WP5 render and HUD; 2026-12-25)
+
+REVIEW's item 56 note, after cloud worker C's request (`docs/requests/world56-c-hud-clearance.md`, commit c32b00b): City
+Skyline's needle ended 1.5-3 CSS px under the war bar at phone L and M, Desert Airbase's mesa about 5 px.
+- **The cause is the bar's ink, not the HUD row.** The HUD's top inset already reached the minimap strip's box (69 px
+  on a phone, 96 px on a 1280 x 720 desktop). The war bar draws past that box: its 1.5 px ink ring, and the base
+  medallions at its ends, 30 px circles on a 22 px strip (36 on 28 on a desktop). Their bottom sits 5.5 px below the
+  strip. A strip fitted 6 lu under the box (5.4 px on a phone) ended 0.6 px behind a medallion's ring.
+- **The HUD now reports the bar's drawn bottom** (`HudInsets.bar`: the strip's and the medallions' boxes plus their
+  rings, rounded up: 75 px on a phone, 102 px on a desktop). The layout carries it as `hudEdge`, and the battle view
+  tells the backdrop that edge. Unit framing keeps `top`, so the camera, the ground line and the unit scale do not
+  move.
+- **`HUD_CLEAR_LU` is 10** (it was 6). Every fitted far or mid strip now ends 10 lu (9 CSS px on a phone) under the
+  bar's drawn bottom, at phone L, M and R and at every zoom. REVIEW's floor is 8 lu. On a desktop, only Glacier
+  Valley's and Skyway Metropolis's far strips are tall enough to fit; they move from -0.6 to +9.9 lu. A phone's fitted
+  strips shrink by about 4% (k 0.66 to 0.62 on the Stone classic), toward the lane's back edge as before.
+- **The capture page takes the bar** (`insets=top,bottom,bar`), so a proof can frame as the live game does.
+  `tools/art/scene/real.mjs` still frames phones with an older tray (`69,88`) and desktops with no insets. Changing it
+  mid-round would shift every proof's before against its after, so it is a request:
+  `docs/requests/polish-proof-framing.md`.
+- **The test holds REVIEW's floor**: `backdropFit.test.ts` fails a scene whose skyline comes within 8 lu of the bar on
+  either phone size at any zoom. The desktop check uses the live desktop insets.
+
+## The Cosmic sky's "kites" are gone from main; a test keeps them out (Track POLISH, job 12; WP4 visuals; 2026-12-25)
+
+REVIEW-2's verdicts on cloud worker C's scenes saw pale V shapes, "kites", fly over Ringed Giant and Nebula Shipyard
+at every pan, as REVIEW had over Basalt Moon. They are the code star-manta flocks of `extraAmbient`
+(`src/visuals/backdrops/lighting.ts`: a diamond body with a trailing line). Main already removed them for the whole
+Cosmic age in 89f6c92 (WORLD-D's R3 batch). REVIEW-2 judged worker C's branch 3727cce, which forks from the freeze
+9dc22c4, before that commit. C's branch does not touch `lighting.ts`, so merging it keeps them out.
+- No runtime change in job 12. The board compares the same tree with and without the flocks: three scenes, phone L/M/R
+  and desktop, at two moments.
+- **`skyFlocks.test.ts` guards it**: no flocks over an age whose scenes are all in space (`SPACE_SCENES`), and flocks
+  still over every age with air. With the flocks restored the first case fails.
+- The faint mist banks (alpha 0.10-0.12, in the mid layer near the horizon) still drift in the Cosmic age. They read as
+  dust haze and REVIEW has not raised them, so they stay.
+
+## A jump's previews first; the sharpen cross-fade waits (Track POLISH, job 12; WP5 UI components; 2026-12-25)
+
+REVIEW's two R3 Collection nits, after the lazy list shipped on the preview sheets.
+- **A tile about to show gets its preview before any full size starts** (nit 1, b877506). In the first 0.3 s a jump to
+  the end showed the view bare for 13-26 frames. The tiles about to show queued their full sizes, two a frame, before
+  any preview, and each full size decodes the card's stills. Now a tile about to show without a preview queues it ahead
+  of the full sizes. When more than a frame's worth waits, the tiles on screen go first (one layout read per tile).
+  Three rounds against e467d23, first 0.3 s:
+  - jump at 1280 x 720: 24-25 bare frames, now 7-8;
+  - jump at 844 x 390 on 3x: 13 (one round 4), now 5;
+  - flings, the 300 px/s round trip and its memory: unchanged;
+  - the slow phone (CPU x4): 10.8 / 15.7 fps down and back with no bare tile, against 9.7 / 13.7.
+- **The 120 ms cross-fade on sharpen does not ship** (nit 2). As built, the preview stayed under the sharper picture
+  until it had loaded and faded in, and it cut at once on the way back. It held no full size longer (the round trip's
+  memory was equal), but on the slow phone it cut the scroll to 6.6-6.9 fps down and 3.2 back, against 10-12 and 11-17
+  without it. That was two rounds each, with the jump change alone at 11-16 and 14-18.5. The likely cost: a second
+  image, a layer and three renders per sharpening tile, on a software compositor. The patch and its test are kept for a
+  real-device trial (POLISH scratch `j12/sharpen-fade.patch`). A cheaper form ships (5f03c2f, the entry below).
+
+## The sharpen cross-fade ships in a cheaper form; no mist over the Cosmic age (Track POLISH, job 12; WP4, WP5; 2026-12-25)
+
+Follow-ups to the two entries above, on the orchestrator's go and REVIEW's job 12 round 1 (review dcbb158).
+- **The cross-fade ships on screen and four at a time** (5f03c2f). A tile sharpening in its list's margin cuts, since
+  no one sees it, and at most `SHARPEN_MAX_AT_ONCE` (4) tiles fade at once; the rest cut. Otherwise it is the form
+  above: on the way up only, the picture under always goes on a timer, 120 ms. REVIEW's slow-phone gate (CPU x4, 844
+  x 390 on 3x, 300 px/s), two rounds against b877506:
+  - with the fade: 11.4 / 12.1 and 13.8 / 14.1 fps down and back;
+  - b877506: 11.4 / 14.3 and 12.2 / 15.7;
+  - no bare tile in either; the CPU x1 round trip's frame rate and memory are equal.
+  A jump shows up to 4 tiles fading at once over about 25 frames. The form where every tile faded stays out (6.6-6.9 /
+  3.2 fps).
+- **No mist banks in the Cosmic age** (a2a7974; REVIEW: drifting mist in a vacuum is a logic tell). Basalt Moon and
+  Ringed Giant stand on airless moons. Nebula Shipyard could keep a drift only as glowing nebula gas, and the code mist
+  is a grey, flat-bottomed bank, so it goes there too. The scene's own back strip already holds its nebula. A glowing
+  gas drift, if the shipyard wants one, belongs to the scene's own props (art/blender/world), where it can be lit and
+  tinted with the nebula. `skyFlocks.test.ts` now also fails mist over an age whose scenes are all in space, and checks
+  the ages with air keep theirs.
+
+## Queue item 55, FACES: REVIEW round 2 of the deep complexions (Track FACES; WP4 visuals art; 2026-12-25)
+
+- **The Friar takes ebony and the Squire Pair umber** (REVIEW 09389a0's preferred fix). The Squire Pair's ebony face
+  under the brim read at 1x as a dark band with only the eye white and the mouth light, the white-eyes-and-mouth
+  caricature read; the Friar's open, bald, round head shows ebony's warm planes fully, and Medieval keeps one card
+  per tone.
+- **A warm eye white on deep faces, by opt-in** (REVIEW's optional note): `heads.EYE_WARM` #D6CBBC, 14% darker and
+  warmer than the kit's white, on umber, mahogany and ebony for a card with `eye_warm=True`: the Friar, the Squire
+  Pair and the SMG Squad for now; the other fifteen deep cards only if REVIEW and the orchestrator want it.
+- **Pose sheets.** Faces merged main's 8bb7331 (drop-only poses in `<slug>.sig<N>.x`); re-rendered cards are filed
+  with `split_pose_sheets.py`, their JSON byte-identical to SIG-ART's split.
+
+## Signatures drop 2 (SIG-LEAD, F2 plan): run 1's reading and the fix round (2026-12-25)
+
+Drop 2's first release-size table (8e45d24, against drop 1) passes G9, SIG and LEG and fails the rest; the plan is
+`docs/signatures/PLAN-2.md` section 8. The decisions that change earlier text:
+- **X2 runs now, on drop 1's F1e numbers**, not after drop 1's switch-on (PLAN-2 section 4). Tuning cannot wait for
+  R4, and since F1e every lever is read on its own regenerated matrix, so the lead regenerates `counters.sig2.json`
+  with each tuning commit. If release run 3 moves a drop-1 number, the matrix is regenerated once more. Golden 19 still
+  waits for R4.
+- **`line_ball` is a held-ball ceiling** (DESIGN A18.17.17 corrected): ≤ 45% and within +5 points of
+  `formation_ball` in the same format. Reading the turtle band's floor as a pass mark made an exploit proxy fail for
+  being weak. The +5 is the held balls' noise allowance (PLAN.md 10.1, decision 4). On run 1 only `short.medieval`
+  stays over.
+- **The raiders are tuned, not held back.** The owner's hold-back order takes the early ages' raiders first, so holding
+  back the Powder Monkey and the Dispatch Rider alone is the owner's call. The levers are HP for the fight and
+  `vsBaseDamage` against the rush (`raider_rush` 44.3% in `short.medieval`); if no pair holds both rows, the facts go to
+  the owner.
+- **Probes where a group has no unchanged card** play the same-group card as today's card (`today: true`): the
+  Highlander for the Corsair, the Dragoon for the Cuirassier, the Steam Tractor for the Steam Golem.
+- **Overrun's answers and Focus against a summoner are judged on what the kind takes or adds** (≤ 2 points, on against
+  off). No tramples against braced and large troops, and Focus reset by one-hit summons, are the counters working;
+  what is left is the card's own strength, read in G1 and G2's matrix.
+- **Spotting never fires** because marks come from troops within 200 lu of the enemy, and the guns stand near them.
+  The Spotting shots are counted in real games first; with under one per match, the Flare Spotter's flare reaches 400 lu.
+- **The Square: numbers first** (fire rate no longer halved, +100% against a charge, trigger 200 lu). A rule only if no
+  numbers reach +2: a charge's multiplier does not apply to a Square member.
+
+## Signatures drop 2 (SIG-LEAD, F2 round 1): what the lead changed and why (2026-12-25)
+
+PLAN-2 8.4 holds the readings. The decisions:
+- **Run 1's drop-2 rows are not used for levers.** They were read on drop 1's matrix. On X2 the bots pick
+  counters that know drop 2's cards, and rows move by up to 20 points. Levers are read on X2 against fresh drop-1 rows
+  of the F1e tree.
+- **A mark draws a spotter's fire** (`spotClass`, drop-2 economy only). With the extra reach alone, Spotting fired
+  0.05 shots a match. With the rule it still adds about 0 in the lane, because the fights are compact. The rule stays,
+  as what a player expects a flare to do. Spotting's weak effect goes to the owner.
+- **The bots guard their gate against an unblocked raider** (`raidGuardWanted`, drop-2 content only through
+  `CardBook.sig2Active`). The raiders' G1 rows need more HP, and at that HP a raider-only rush won 78% because the
+  bots answered raids with turrets alone. The guard brings it to about 25%. Holding the raiders back stays the owner's
+  call: the approved order takes the early ages' raiders first.
+- **The Corsair keeps today's hook.** The drop's longer pull turned a named counter (the Cuirassier) into a loser of
+  that duel.
+- **The Square's numbers, not a rule.** The charge rule planned in 8.1 item 6 already exists (`damage.ts` takes a charge
+  hit on a Square member at ×1).
+- **A drop's tuning leaves the age's Infantry damage alone.** A levy takes those numbers (A16.14.3), so the Riveter
+  keeps 42.
+- **The Carbineer's probe is the Carbineer itself, played as today's card.** Its unchanged same-group cards are all
+  its named counters.
+
+## Signatures drop 2 (F2-CONTENT): four live card texts say their data's numbers again (2026-12-25)
+
+- **Live string fixes, no rule or number changes.** Four live card texts had kept numbers from before their tuning
+  (PLAN-2 section 7, 8.1 item 14): the Drummer Boy's drumroll is 25% faster attacks (it said 15%), the Bagpiper's Dread
+  reaches 140 and slows by 35% (130 and 20%), the Mesmerist's watch dazes every 12 s (15 s), and the Clockwork Tinker
+  winds up a soldier every 7 s (8 s). The content and its hash do not change; the game shows the true numbers.
+- `src/content/test/liveTexts.test.ts` reads each number from the live content, so a later tuning of these four that
+  leaves the text behind fails the test. A scan of every live text that states an aura, a timer or a summon found no
+  other stale number.
+
+## Signatures drop 3 (SIG-LEAD): the lead's design from three drafts, revised after three critics (2026-12-25)
+
+DESIGN A18.17.18 and `docs/signatures/PLAN-3.md` (planned; nothing built). Three drafters wrote the kinds, the Modern
+roster and the merged Future roster in parallel; three critics (balance and sim, players and copy, the plan) then read
+the integrated design against the sources and `src/`. These are the lead's calls, as they stand after the revision.
+- **Scope.** Modern (20) and the merged Future (40), after the owner's merge of Future and Cosmic (item 15). The
+  Samurai Age is separate, but the owner picked it, so item 15 6.4 applies: its contract list (B15.5 of
+  `item15-samurai-age.md`) joins drop 3's M0 (WP0 bumps once) and its own sim track builds the Draw inert beside drop 3.
+- **Fuse: the thrower rule is on, judged at the cast.** A charge fizzles if its planter is dead, stunned or inside the
+  zone of an enemy power whose telegraph is running on the blast tick (item 58 change 8's rule: a phone player's
+  1.0 s telegraph and drag fit). The delay is 2 s (1.5 s left about 0.5 s to notice and drag). The hit splits 30% now
+  and 70% at the blast; radius 40. The blast is no swing: never covered, and it skips the leap filter (a stuck charge
+  rides its carrier anywhere). A carrier dead before the blast, or killed by an earlier impact of the blast's step 13:
+  a point splash at its last x, every target at the secondary share. "Keep hulls apart" is gone: a single file gives no
+  spacing control. Levers `nowBp`, then `needsPlanter` off; the delay never below 2 s.
+- **Dive marks standing troops only.** The search counts troops that did not move in the last movement step
+  (fighting, holding, blocked, firing), because a marching group clears a 50 lu circle by itself in the telegraph and
+  engaged troops cannot be moved by any stance (A2, A18.4; `movement.ts` returns before the stance logic). So Dive is a
+  tax on standing density (held balls, blocked queues, the brawl), never a waste on a moving wave, and the only "move
+  out" left is a held ball breaking its hold with Charge. Telegraphs are 2 s for both shapes (no shortening lever). The
+  strafe cannot be walked off: its answers are a spread front, bait, anti-air and a stun. The point counts itself,
+  distances are centre to centre, searches run where `tick % 5 === 0`. The spoil is judged at the cast too.
+- **The diver flies to its point; the Dive Bomber escorts its front.** During the telegraph the diver flies to the
+  locked x, so plane, shadow and bomb meet (at 1x the shadow was up to 270 px from the plane). Outside a dive the bomber
+  stays within `escortLu` 60 of its own front (bombers never stop and used to park at the enemy gate). `onlyDives` is
+  dropped: it made base bombing unblockable; the drop keeps today's targets at 66 → 44 to pay. `air_base_share` joins
+  G5. The bomb deals 170, cap 6; the strafe starts at half-width 60, cap 4, and the Strafer's lasers 36 → 30.
+- **The EMP switch** keeps the kinds draft's names (`emp.hardlightOffMs`, the `hardlight` event); 3 s. It zeroes the
+  trooper's cover in step 7, so shots of the same tick pass; other stuns keep the built next-tick rule. The cards name
+  the EMP Saboteur, since the EMP Blackout power (turrets only, unchanged) does not switch walls.
+- **The slow-proof run-up is dropped.** It fixed a problem drop 3 created (the Long Shot's new slow in every Future
+  starter deck), added an exception inside the starter deck, broke `kw.momentum`, `kw.snag` and the Rifleman's line,
+  and took the Hush Monk's job. Slows end both chargers' runs, as the Rifleman's already do in Modern: screen the
+  charger behind infantry or kill the slowers first. Charges per match are read at smoke size; lever `runUpLu`.
+- **No `charger` role for the two ranged chargers.** The Wedge's second hit is melee only and `combat.ts` adds its
+  +10 lu to any charge, 0 included, so a ranged Wedge would add only the push lesson 5 removed. Both keep knockback 0.
+- **The splash stagger** (no new field): `collectProjectileImpact` drops a plain shove on a splash shot, so the Assault
+  Gun's HE shell would have done nothing; SIM-B3 copies the shove onto the impact's primary, as the Lead's struck
+  splash does. Inert before drop 3 (every existing shover is melee).
+- **The Star Mortar's volley lands in a fixed row** (`volleyStepLu`), not the built `scatter`: A18.17.1 allows no
+  randomness in a signature. Heal tags and the volley row are identity fields, not counted as decisions.
+- **Primed: five cards, one shared glint, a sim event.** Only cycles that wait for enemies (Dive Bomber, Strafer, EMP
+  Saboteur, Clock Titan, Sky Hermit; the Queue Jumper only if a read shows it matters): the call-ins and the Beacon
+  Keeper fire as soon as they can, so their lights showed nothing to bait. One signal-colour glint at least about 6 px
+  at 844 × 390 instead of nine different parts. The view reads a `primed { id, on }` event and the bots the same flag,
+  both from one helper, so they cannot disagree.
+- **Tags follow the art.** The Asteroid Golem becomes `bio` (Moon rock), the Stand-In loses `mech` (a hologram the
+  drone would "repair"). The Android Pair stays `bio`: a mech tag would take ×3 from every Anti-heavy (the type mod
+  reads `mech` before `light`), and it is the age's chaff and vanguard; it is not a mech by its line, and every mech's
+  line in both ages says "mech". New rule keys `kw.heal.repair.rule` and `kw.heal.mend.rule`.
+- **The Future's one idea** is stated: the City's machines and the Fleet's craft against the Moon's living things, the
+  line the EMP, Repair and Mend split along. Design labels come from each card's object or joke ("Ring Pull", "Disc
+  Bash", "Geode", "Heavy Sigh", "Deck Drones"); no label is a player string. The Deckhand's line is written to its rig
+  (a deflector-disc bash, sound `stagger_bash`), the Crystal Guard's to its slab (it cracks, then bursts). Captions lead
+  with the chip's word; the pulse gets an urgent caption; the fuse is a 1940s sputtering fuse, not an electronic beep.
+- **Duel-visible changes for the strongest twins** (G4 hard, no live-property exemption in the Future): the Walker
+  Mech hits 187 every 2.0 s instead of 140 every 1.5 s (heavier blows, against the Crab Mech's Hardened), the Barrier
+  Trooper takes a wall's shape (HP 650 → 780, damage 47 → 36, against the White Knight), the Board Bandit slows to 90
+  (against the Hover Biker), the Drone Carrier's untargetable riders deal 6 (the drones they replace dealt 8 and could
+  be shot down). The watch list carries item 51 2.2's strongest pairs; a smoke G4 runs on the first C3a and C3b
+  matrices.
+- **Kept from the drafts:** the Sky Fortress stays Flying with `variant: 'carpet'` (the Riders chip was process residue
+  for the family count; variants fix the count); the Rifleman keeps today's slow, text only; the Commando and the
+  Hover Biker deal double to bases (84 → 96, 100 → 132); starter payments as starting values (Assault Gun 84 → 79,
+  Trench Raider 49 → 48, Deckhand 67 → 60); no `shove` role for the Assault Gun, no `reach` role for the Lance Corporal;
+  the Board Bandit overruns small troops only; variants are a field, `SignatureDef.variant`; marks raise power damage;
+  the EMP Blackout power is unchanged; Modern's vanguard becomes the Trench Raider; `plainLevy` strips the Trench
+  Raider's cleave and levies inherit an `onHit` slow.
+- **AI:** the overrunner base-threat read from tier III (drop 2 left Overrun to the matrix, and duels cannot see base
+  damage); the VII+ dodge becomes "break the hold", one Charge tap of 3 s or more for held, unengaged troops only, when
+  its tier's lag leaves time; "a power inside a Crush" became "a power on enemies its own pulse marked". "AI off"
+  stripping moves to GATES-3, which owns `tools/lib/jobs.ts`.
+- **Gates added:** SK1, SK2 and the two-rule-script row in `w2.modern` and `w1.future` (if SK2 does not move, the
+  decision claims come back to the lead); human-latency rows for the timing levers; a WP row for the Modern and Future
+  regions; `decoy_bait`, `splash_stagger` and both chargers' `charge` rows; G1 reports for unchanged air-hitting
+  Commons; item 57's motion check in G10 and REVIEW.
+- **The plan:** M0 holds types, slots, hash tags (drop 3 −81 to −89, the Samurai −91 to −93, with a uniqueness test)
+  and no-op stubs only; SIM-A3 owns the delayed impact in its own module. ART-3 waits for MOTION-LIB's batch per shared
+  card. An interface with item 15 (I15) before C3a: `contentFor({ signatures, merge15 })`, the order drop 1, drop 2,
+  merge, drop 3, Future patches as deltas over item 15's exported merged rows, and a re-sync (C3c) after the merge
+  ships. `drop3.ts` has two parts so one age can ship alone if a kind fails late, with pre-designed fallbacks. F3 is
+  budgeted; tuning reads candidates at 1,000 matches and confirms at release size in cloud rounds.
+- **Declined from the critics:** retagging the Android Pair `mech` (the ×3 above); a per-card target cap on the
+  Crystal Guard's burst (the built Death Blast is uncapped in every age; a chain test, a mirror scenario and damage and
+  radius levers instead); dropping a plain stun's shield in step 7 (it would change drop 1's live-tested timing); a
+  `warPath` patch in the overlay contract (the two nodes land in the switch-on commit, tested with a dev patch).
+- **Effort about 43-57 agent-days** (was 29-36): TUNE-3 12-16 with 3-4 release-size runs, F3 4-6, the rest as drops 1
+  and 2 actually cost; about 18-22 can start now behind the switch. Expected: the merge's release early to mid
+  February 2027, drop 3 early to mid March.
+- **The owner gets two questions** (PLAN-3 section 13): start the inert half now (recommended), and accept about four
+  weeks (three to five) of look-alike Future cards between the merge's release and drop 3's, while other releases may
+  ship (recommended: yes).
+
+## Service ranks: the art swap (queue item 9, RANKS-CODE P3; WP7, WP8, WP9; 2026-12-25)
+
+RANKS-ART's final badges and service frames (`ranks-art` 770695d) replace RANKS-CODE's placeholders. The switch stays
+off.
+- **One API for rank art:** `src/ui/components/ranks/RankBadge.tsx` (`RankBadge`, `RankSeat`, `FrameSwap`) with
+  `badgeForRank(index)`; `components/RankBadge.tsx` and `avatar/rankArt.ts` are deleted, and with them the
+  placeholder gate of P2 (`RANK_ART_PLACEHOLDER`), since no rank art is a placeholder now.
+- **A screen that resizes its portrait in CSS resizes the seat too** (VS's phone queries, the Result's clamp), with the
+  badge at 28% of the portrait, 16 px at least. `RankSeat` keeps its px size; the screen's stylesheet overrides it.
+- **The call-up plays `FrameSwap`** on the Result: from the army before's service frame when the promotion put the
+  frame on, from the worn frame when the player taps Wear it.
+- **Each frame set keeps its own tone limit:** the Codex test 0.385, ranks-art's service frame test 0.42.
+- **The rank moments' sounds are called before they exist** (`rank_up`, `rank_top` for rank 40's Large moment,
+  `frame_on`; `RANK_SOUNDS` in `ui/screens/model/ranks.ts`): the audio service drops unknown ids, and `ranks.test.tsx`
+  keeps the switch off until all three are in the manifest and the recorded sheet.
+
+
+## Signatures drop 3 (LEAD, M0): the contract pass for drop 3 and the Samurai Age (2026-12-25)
+
+PLAN-3 section 6.1 items 1-3; DESIGN B15.5 lists the contracts. Choices where the design left one:
+- **One contract pass for both** (WP0 bumps once): drop 3's fields, slots, events and observation fields, and the
+  Samurai's list (`item15-samurai-age.md` B15.5). The pending ids are types in `contracts/ids.ts` beside `AgeId`
+  (`GeneralId` itself lives in `src/content/types.ts`; the pending id sits in contracts because only contracts are
+  shared by every layer that will key a table by it).
+- **`WINDOW_XP_8` is not a contract:** contracts are type-only, and it is a content value. It lands with the Samurai's
+  content work in `src/content/raw/economy.ts`, which reads it only after the Samurai's switch.
+- **Event fields follow the events' convention:** the Samurai doc writes `drawCaught { unit, by }`; every unit event
+  names its unit `id`, so the contract is `drawCaught { id, by }`, `drawSheathe { id }`, `drawReady { id }`.
+- **`Observation.units[].ready` is `true` or absent**, like drop 3's `coverOff` and `primed`; `diving.p` is in the
+  observer's frame and unit like the unit's own `p` (milli-lu).
+- **`SignatureFamily` `draw` needs a glyph** (the table is complete by type): the lead drew one in
+  `core/keywordGlyphs.ts` (a sheathed sword, its guard thumbed out so a line of blade shows; distinct from Frenzy's
+  crossed blades) and moved the glyph test's family count to 47. The Samurai's UI track owns it from here and may
+  redraw it.
+- **Hash tags:** drop 3 −81 `coverOffUntil`, −82 `diveReadyTick`, −83 `diveAt`, −84 `diveLockTick`, −85 reserved for
+  SIM-A3's pending delayed impacts, −86 to −89 free by request; the Samurai −91 `draw`, −92 and −93 free.
+- **I15, the interface with item 15** (`docs/requests/sig3-item15-interface.md`, proposed, not yet agreed): overlays in
+  the order drops 1-2, `merge15`, `drop3Modern`, `drop3Future`; `drop3Future` refuses unmerged content (an error, never
+  a silent skip) and `contentFor({ signatures: 3 })` compiles Modern alone until item 15's overlay exists; the cache and
+  counter files keyed by `(drop, merge15)`; item 15 exports `merge15`, `applyMerge15`, `mergedFutureRows` (units only,
+  with the hidden summons and the levy) and a live flag; the merge owns `age` and every rescaled number, drop 3 owns
+  signatures, formations, its kind fields and the two-row tag audit, and writes its number changes as deltas over the
+  merged rows, guarded by a perturbation test; every per-age visual is keyed by item 15's `ArtAge` through a shim.
+
+## Signatures drop 3 (GATES-3): the integrity rules and the gate tools (2026-12-25)
+
+- **G3a, the variant rule read literally:** a family outside Flying repeats in an age only when each of its cards
+  carries a `variant` and the variants differ; a plain card beside a variant card fails. The count (at least 20 per
+  age) counts signatures, a family plus its variant. Flying keeps its exception with or without the field.
+- **G3a, the vanguard test reads the vanguard the sim sends** (`rulesFor(content).vanguard`) and refuses a raider or an
+  overrunner. The sim skips only raiders, so an overrunner at the head of an age's Common Infantry is caught as a
+  content error; widening the sim's skip is the lead's call if a roster ever needs it.
 
 ## Item 12 prototype: Miracle skips the owner's loss XP (UPGRADES-12; behind `upgradePaths`; 2026-12-24)
 

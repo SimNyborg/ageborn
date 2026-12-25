@@ -416,6 +416,15 @@ def build(rig):
     rig.part("tail", g, SHAG, finish="hair")
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5 and 3.1): Stripes on the caparison's rear (the sun sits in its middle), a big crescent on the head dome, a tassel
+    hanging from the near tusk."""
+    rig.mark_spot_at("token", "trunk", -32.0, 98.0, 10.0, 4, "stripes", team=True)
+    rig.mark_spot_at("crest", "head", 53.0, 133.0, 26.0, 7, "crescent", turn=-10, surface=False)
+    rig.mark_spot_at("motion", "head", 71.0, 84.0, 26.0, 10, "tassel", fill=IVORY, surface=False)
 
 
 def _damage_spots(rig):
