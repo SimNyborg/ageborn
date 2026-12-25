@@ -220,7 +220,8 @@ describe('whole matches on the overlay', () => {
     return { r, sim };
   };
 
-  it('bots rank turrets and research rank III; their turretRank commands are almost never rejected', () => {
+  // Whole matches: allow a slow runner more than vitest's 5 s default (CI took 5.5 s).
+  it('bots rank turrets and research rank III; their turretRank commands are almost never rejected', { timeout: 60000 }, () => {
     let ranks = 0;
     let rank3 = 0;
     let rejectedRanks = 0;
@@ -236,7 +237,7 @@ describe('whole matches on the overlay', () => {
     expect(rejectedRanks * 5).toBeLessThanOrEqual(ranks);
   });
 
-  it('is deterministic, and live content never sends a turretRank', () => {
+  it('is deterministic, and live content never sends a turretRank', { timeout: 60000 }, () => {
     const a = run(4, [5, 8]);
     const b = run(4, [5, 8]);
     expect(a.r.commands).toEqual(b.r.commands);
