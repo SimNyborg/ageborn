@@ -32,6 +32,7 @@ import { capsuleArenaFor } from '../model/armyAge';
 import { cardTile } from '../model/cards';
 import { activeDexFilters, DEX_FILTER, dexOf, type DexFilter, type DexOwn } from '../model/dex';
 import { powerSourceText } from '../model/powerText';
+import { browserEnv, sectionTop, startJump } from './albumJump';
 import { filterByKeyword, keywordChips, type KeywordPick } from './keywordFilter';
 
 const RARITIES: readonly Rarity[] = ['common', 'rare', 'epic', 'legendary'];
@@ -123,59 +124,62 @@ export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined }
 
   // A jump measures first: the sections render lazily (`content-visibility`), and one never drawn counts as its
   // 420 px placeholder, so a jump right after opening landed sections early (taller sections above the target grew
-  // as they rendered in). `is-measuring` lays every section out for real while the jump picks its target, and stays
-  // for two frames so the browser records each one's real size (`contain-intrinsic-size: auto`) before they go back
-  // to lazy, which keeps the layout (and the scroll in flight) where it is. Once measured, the sizes stay known, so
-  // only the first jump measures, and again after a filter or a new card changes what the sections hold (review N2).
-  const measureRaf = useRef(0);
+  // as they rendered in). `is-measuring` lays every section out for real, and the jump (albumJump) waits a frame
+  // for it, reads the target from the laid-out section, scrolls the album's own scroller, and holds the pass until
+  // the scroll settles, so no layout change can cut a smooth scroll short (WebKit stopped 900 px early). Then the
+  // sections go lazy again (`contain-intrinsic-size: auto` keeps their real sizes) and one instant scroll corrects
+  // the landing if it is off. Once measured, the sizes stay known, so only the first jump measures, and again after
+  // a filter or a new card changes what the sections hold (review N2).
   const measuredFor = useRef<string | null>(null);
+  const cancelJump = useRef<(() => void) | null>(null);
   const shownKey = `${JSON.stringify(f)}|${kw}|${dex.owned}`;
   useEffect(
     () => () => {
-      if (measureRaf.current) cancelAnimationFrame(measureRaf.current);
+      cancelJump.current?.();
+      cancelJump.current = null;
     },
     [],
   );
-  function measureSections(box: HTMLElement): void {
-    if (measuredFor.current === shownKey) return;
-    measuredFor.current = shownKey;
-    box.classList.add('is-measuring');
-    void box.offsetHeight;
-    if (typeof requestAnimationFrame !== 'function') {
-      box.classList.remove('is-measuring');
-      return;
-    }
-    if (measureRaf.current) cancelAnimationFrame(measureRaf.current);
-    measureRaf.current = requestAnimationFrame(() => {
-      measureRaf.current = requestAnimationFrame(() => {
-        measureRaf.current = 0;
-        box.classList.remove('is-measuring');
-      });
-    });
-  }
 
   function jump(age: AgeId, instant = false) {
     const box = root.current;
     const sec = box?.querySelector?.(`[data-dex-age="${age}"]`) as HTMLElement | null;
-    if (!box || !sec || typeof sec.scrollIntoView !== 'function') return;
-    measureSections(box);
-    sec.scrollIntoView({ block: 'start', behavior: instant || reducedMotion(sec) ? 'auto' : 'smooth' });
+    const scroller = box?.closest?.('.ui-screen__body') as HTMLElement | null;
+    if (!box || !sec) return;
     setInView(age);
+    cancelJump.current?.();
+    cancelJump.current = null;
+    const smooth = !instant && !reducedMotion(sec);
+    if (!scroller || typeof scroller.scrollTo !== 'function' || typeof requestAnimationFrame !== 'function') {
+      if (typeof sec.scrollIntoView === 'function') sec.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'auto' });
+      return;
+    }
+    const measure = measuredFor.current !== shownKey;
+    if (measure) {
+      measuredFor.current = shownKey;
+      box.classList.add('is-measuring');
+    }
+    const stop = startJump({
+      scroller,
+      target: () => sectionTop(scroller, sec),
+      smooth,
+      wait: measure,
+      hasScrollEnd: 'onscrollend' in scroller,
+      env: browserEnv,
+      release: () => box.classList.remove('is-measuring'),
+      onEnd: () => {
+        if (cancelJump.current === stop) cancelJump.current = null;
+      },
+    });
+    cancelJump.current = stop;
   }
 
-  // Opened for an age (from Army): start at that age's section. The ages above it render lazily
-  // (`content-visibility`), so the jump repeats for a few frames while their real heights arrive.
+  // Opened for an age (from Army): start at that age's section, instantly (the jump measures the lazy sections
+  // above it and corrects once their real heights are in).
   useLayoutEffect(() => {
     const age = p.age;
-    if (!age || age === content.order.ages[0] || typeof requestAnimationFrame !== 'function') return;
-    let n = 0;
-    let raf = 0;
-    const go = () => {
-      jump(age, true);
-      if (++n < 4) raf = requestAnimationFrame(go);
-    };
-    go();
-    return () => cancelAnimationFrame(raf);
+    if (!age || age === content.order.ages[0]) return;
+    jump(age, true);
   }, []);
 
   const shownAges = dex.ages.filter((a) => a.entries.length > 0);
