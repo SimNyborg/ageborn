@@ -41,7 +41,7 @@ state/posted.json shows the item already went out.
 | 2026-12-22 12:34 | dv38-santas-budget | story-dv38 |
 | 2026-12-23 19:52 | dv39-cavemen-vs-future | story-dv39 |
 | 2026-12-24 12:34 | dv40-christmas-eve-twist |  |
-| 2026-12-25 19:52 | dv41-eight-giants-for-christmas |  |
+| 2026-12-25 21:56 (wake arrived 2 h late) | dv41-eight-giants-for-christmas |  |
 | 2026-12-26 12:34 | dv42-hoplites-vs-golem | story-dv42 |
 | 2026-12-27 19:52 | dv43-crab-or-androids |  |
 | 2026-12-28 12:34 | dv44-one-archer-eight-ages |  |
