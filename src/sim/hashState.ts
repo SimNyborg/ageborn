@@ -104,6 +104,8 @@ export function hashState(s: SimStateRt): number {
       h.int(f.pad).str(f.kind).int(f.doneTick).bool(f.done).int(f.decayFromTick).int(f.campNextTick).int(f.multBp);
       h.int(f.silencedUntilTick).int(f.lastEnemyHitTick).int(f.lastEnemyHitBy).bool(u.decayed).int(f.levyIds.length);
       for (const id of f.levyIds) h.int(id);
+      // Queue item 42: a Mint's purse (hashed only on Mints, so states without one hash as before).
+      if (f.mintLeft !== undefined) h.int(-42).int(f.mintLeft).int(f.mintNextTick ?? 0);
     }
   }
   h.int(s.traps.length);

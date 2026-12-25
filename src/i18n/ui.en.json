@@ -712,7 +712,7 @@
       "importFailed": "That code didn't work.",
       "reset": "Reset progress",
       "resetTitle": "Reset progress?",
-      "resetBody": "This deletes your cards, trophies and everything else on this device.",
+      "resetBody": "This deletes your cards, trophies and everything else on this device. Backup copies made during updates are kept.",
       "resetSure": "Are you sure?",
       "resetBody2": "This can't be undone. Back up first if you might want it back.",
       "resetYes": "Yes, start over",
@@ -1009,19 +1009,23 @@
         "wall": "Stops a wave inside your turret cover, so your turrets get time to shoot.",
         "tower": "A tower that stands still in front of your base and shoots ground and air.",
         "camp": "Sends a very weak levy every 10 s (1 at a time) that costs you nothing. Levies always march.",
-        "trap": "A visible patch that fires when an enemy walks on it. It cannot be hit and never blocks."
+        "trap": "A visible patch that fires when an enemy walks on it. It cannot be hit and never blocks.",
+        "mint": "A building that makes gold while it stands. It pays for itself after a minute."
       },
       "answer": {
         "wall": "Beat it with Heavies, siege or artillery (×2). Air flies over it and drops land behind it.",
         "tower": "Beat it with Heavies (×2) or artillery, which outranges it. Infantry that reach it win.",
         "camp": "Splash clears the levies. Heavies break the camp ×2.",
-        "trap": "Send a cheap unit first to spring it. Air never sets it off."
+        "trap": "Send a cheap unit first to spring it. Air never sets it off.",
+        "mint": "Beat it with Heavies, siege or artillery (×2). It stops paying in Siege."
       },
       "where": "Where it stands",
       "padsHome": "Home pads, in turret cover",
       "padsAny": "Home and Field pads",
       "mid": "Middle",
       "levyEvery": "A levy every",
+      "mintPayout": "Gold every {s} s",
+      "mintPurse": "Gold in all",
       "levyMax": "Levies at once",
       "levy": "{hp} HP, {dmg} damage. It takes no army space and pays the enemy no bounty.",
       "slow": "Slows by {pct}% for {s} s",

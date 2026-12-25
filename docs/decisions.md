@@ -4783,6 +4783,10 @@ PLAN-3 section 6.1 items 1-3; DESIGN B15.5 lists the contracts. Choices where th
   with the hidden summons and the levy) and a live flag; the merge owns `age` and every rescaled number, drop 3 owns
   signatures, formations, its kind fields and the two-row tag audit, and writes its number changes as deltas over the
   merged rows, guarded by a perturbation test; every per-age visual is keyed by item 15's `ArtAge` through a shim.
+- **I15 round 1** (REVIEW-3): the levy `star_recruit` is in `mergedFutureRows` but never written by drop 3; the
+  existing fields drop 3 changes are one table (ratio over the merged base, or set), drop 3's from C3b on, which the
+  patch-only test reads to exempt set rows and check ratios; display names in drop-3 lines are checked by a names test
+  against ids listed beside each line, and item 15 reports renames as it reports id changes.
 
 ## Signatures drop 3 (GATES-3): the integrity rules and the gate tools (2026-12-25)
 
@@ -4892,3 +4896,18 @@ in memory.spec's long wars, about ten times the 0.35-0.41 GB the game counts (`_
   spawn beat gives (no drop-1 or drop-2 beat passes one).
 - The shown times are compressed like the stage's ranges where the real one would stall the beat (the wall's 3 s off
   shows as 1.8 s); the fuse keeps its real 2 s, since the caption teaches it.
+
+## Signatures drop 3 (LEAD): rulings round 1 (2026-12-25)
+
+PLAN-3 14.1 holds the full text. In short:
+- "Judged at the cast" means membership at the cast's start (or at the record's first tick for a cast already
+  running); a source that enters a running zone later does not count.
+- The dead-carrier and underground rules stand as written (no promoted primary); the escort's line with no ground troop
+  out is the own gate plus `escortLu`; a stunned diver hangs, and the landing is always on the locked x.
+- The M0 test's last case no longer checks the dive slots; SIM-B3 and SIM-C3 drop their slot checks when they build.
+- Levies stay derived (the Conscript 17 → 16); Momentum's unused `idleResetMs` is 2,000 in A18.17.18 too.
+- Flying variants use the plain Flying chip and rule; one helper picks the chip keys for content and UI.
+- ART-3 re-files the Modern pose sheets; it merges with C3a in one step.
+- Dive's G6 cut is gated only where the formation reads at least +2 without it, and a run with no lock is invalid.
+- No troop counts as standing in the tick after any displacement.
+- Shared keyword rewordings show in the drop-1 and drop-2 previews by design; live (drop 0) shows none.

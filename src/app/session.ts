@@ -856,6 +856,9 @@ export class BattleSessionImpl implements BattleSession {
       sides: [cfg.sides[0], cfg.sides[1]],
       modifiers: [...(cfg.modifiers ?? [])],
       training: cfg.training ?? null,
+      // the optional match rules a replay needs to rebuild the same config (as buildReplay copies them)
+      ...(cfg.victory ? { victory: cfg.victory } : {}),
+      ...(cfg.lead ? { lead: { ...cfg.lead } } : {}),
       commands: this.loop.commands.map((c) => ({ ...c })),
       result: { ...outcome, baseHpBp: [outcome.baseHpBp[0], outcome.baseHpBp[1]] },
       finalHash: this.sim.hash(),

@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { LEVEL_MARKS_LIVE } from '../levelMarks/switch';
+import { sfxFiles, sounds } from '@/audio';
 import { MARK_ARRIVE_SOUND, MARK_ASSETS, markSoundId } from '../levelMarks/sounds';
 
 describe('the level marks release gate', () => {
@@ -13,10 +14,12 @@ describe('the level marks release gate', () => {
     expect(LEVEL_MARKS_LIVE ? open : [], 'level mark placeholders still stand while LEVEL_MARKS_LIVE is on').toEqual([]);
   });
 
-  it('plays the borrowed sound while the moment\'s own is a placeholder, and its own once it lands', () => {
-    expect(markSoundId(MARK_ARRIVE_SOUND)).toBe('foil_shine');
-    const done = MARK_ASSETS.map((m) => ({ ...m, placeholder: false }));
-    expect(markSoundId(MARK_ARRIVE_SOUND, done)).toBe(MARK_ARRIVE_SOUND);
+  it('plays the moment\'s own sound, a manifest sound with a shipped file; a placeholder would play its stand-in', () => {
+    expect(markSoundId(MARK_ARRIVE_SOUND)).toBe(MARK_ARRIVE_SOUND);
+    expect(sounds[MARK_ARRIVE_SOUND], MARK_ARRIVE_SOUND).toBeDefined();
+    expect(sfxFiles.entries[MARK_ARRIVE_SOUND], MARK_ARRIVE_SOUND).toBeDefined();
+    const borrowing = MARK_ASSETS.map((m) => (m.id === MARK_ARRIVE_SOUND ? { ...m, placeholder: true, borrowed: 'foil_shine' } : m));
+    expect(markSoundId(MARK_ARRIVE_SOUND, borrowing)).toBe('foil_shine');
   });
 
   it('gives every placeholder sound a stand-in and lists each asset once', () => {
