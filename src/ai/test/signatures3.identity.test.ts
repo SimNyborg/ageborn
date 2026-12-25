@@ -1,0 +1,67 @@
+/**
+ * The drop-3 switch in the AI (DESIGN A18.17.13, docs/signatures/PLAN-3.md 6.5): every drop-3 rule keys on content
+ * fields that live, drop-1 and drop-2 content do not carry (`AttackDef.fuse`, `dive`, `cover.hardlight`,
+ * `emp.hardlightOffMs`, `heal.tags`, a `timeStop` mark, `SignatureDef.primed`; `CardBook.sig3Active`) or on observation
+ * fields the sim emits only for them (`fuse`, `diving`, `coverOff`, `primed`). So these fixed bot-vs-bot matches end in
+ * the same state hash, with the same command stream, as they did on origin/main-ipy06f at 9c121745, before any drop-3
+ * rule existed: live matches in the drop-3 ages (Modern, the Future), drop-2 matches (Gunpowder, Industrial, Modern,
+ * a Standard War) and a drop-1 Short War. The live regression set itself is `signatures.live.test.ts`.
+ *
+ * Re-record only for an intended change to these contents (never for a drop-3 rule).
+ */
+import { describe, expect, it } from 'vitest';
+import { contentFor } from '@/content/drops';
+import { playFixed, type FixedCase, type FixedResult } from './sigRuns';
+
+interface Row {
+  drop: 0 | 1 | 2;
+  k: FixedCase;
+  at: FixedResult;
+}
+
+/** Recorded at 9c121745 (origin/main-ipy06f, 2026-12-25). */
+const ROWS: readonly Row[] = [
+  {
+    drop: 0,
+    k: { name: 'w1.modern kettle VII vs rook IX', format: 'w1.modern', seed: 305, generals: ['kettle', 'rook'], tiers: [7, 9], level: 7, plans: 'general' },
+    at: { ticks: 5480, winner: 0, commands: 97, commandHash: 504203855, finalHash: 1384209779 },
+  },
+  {
+    drop: 0,
+    k: { name: 'w1.future twins VIII vs boomsworth VI', format: 'w1.future', seed: 306, generals: ['twins', 'boomsworth'], tiers: [8, 6], level: 7, plans: 'general' },
+    at: { ticks: 5797, winner: 1, commands: 124, commandHash: 4187320986, finalHash: 1140641142 },
+  },
+  {
+    drop: 1,
+    k: { name: 'short boomsworth VI vs twins VII', format: 'short', seed: 304, generals: ['boomsworth', 'twins'], tiers: [6, 7], level: 7, plans: 'general' },
+    at: { ticks: 8932, winner: 0, commands: 217, commandHash: 262468635, finalHash: 1151405784 },
+  },
+  {
+    drop: 2,
+    k: { name: 'w1.gunpowder ledger V vs tempest VII', format: 'w1.gunpowder', seed: 301, generals: ['ledger', 'tempest'], tiers: [5, 7], level: 7, plans: 'general' },
+    at: { ticks: 7200, winner: 0, commands: 156, commandHash: 1493272511, finalHash: 1024972029 },
+  },
+  {
+    drop: 2,
+    k: { name: 'w1.industrial rook VII vs moss VIII', format: 'w1.industrial', seed: 302, generals: ['rook', 'moss'], tiers: [7, 8], level: 7, plans: 'general' },
+    at: { ticks: 6380, winner: 0, commands: 146, commandHash: 950023701, finalHash: 465141308 },
+  },
+  {
+    drop: 2,
+    k: { name: 'w1.modern kettle VII vs rook IX', format: 'w1.modern', seed: 305, generals: ['kettle', 'rook'], tiers: [7, 9], level: 7, plans: 'general' },
+    at: { ticks: 7200, winner: 0, commands: 144, commandHash: 219721203, finalHash: 462993416 },
+  },
+  {
+    drop: 2,
+    k: { name: 'standard echo IX vs warden VII', format: 'standard', seed: 303, generals: ['echo', 'warden'], tiers: [9, 7], level: 7, plans: 'general' },
+    at: { ticks: 13780, winner: 0, commands: 328, commandHash: 2161042124, finalHash: 1022530083 },
+  },
+];
+
+describe('signatures drop 3: the bots play live, drop-1 and drop-2 content exactly as before', () => {
+  for (const r of ROWS) {
+    it(`drop ${r.drop}, ${r.k.name}: same commands, same final hash`, () => {
+      expect(playFixed(contentFor({ signatures: r.drop }), r.k)).toEqual(r.at);
+    }, 180000);
+  }
+});

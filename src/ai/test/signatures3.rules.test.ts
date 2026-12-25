@@ -43,6 +43,7 @@ import { tierParams } from '../tiers';
 import { baselineLoadout } from './helpers';
 import { fake2, sig2Content } from './sig2Helpers';
 import { fake3, fake3Book, sig3Unit } from './sig3Helpers';
+import { playFixed, type FixedCase } from './sigRuns';
 import { liveBook, observation, sigBook, sigBrain, sigDecide, viewOf } from './sigHelpers';
 
 const ME = 1 as const;
@@ -440,4 +441,16 @@ describe('lesson 3: Cover, hardlight Cover and stagger troops count as ball fron
     expect(shieldWallValue(viewOf(future([sig3Unit(FOE, 'barrier_trooper', 800)]), book), 500 * MILLI, 1200 * MILLI)).toBeGreaterThan(0);
     expect(lineFrontValue(viewOf(modern([sig3Unit(FOE, 'rifleman', 800)]), book), 500 * MILLI, 1200 * MILLI)).toBe(0);
   });
+});
+
+describe('the rules in whole matches on the fake drop-3 content (the sim has only the M0 stubs yet)', () => {
+  const k = (format: string, seed: number): FixedCase => ({ name: format, format, seed, generals: ['kettle', 'rook'], tiers: [7, 9], level: 7, plans: 'general' });
+  for (const [format, seed] of [['w1.modern', 401], ['w1.future', 402]] as const) {
+    it(`${format}: the match ends and replays to the same hash`, () => {
+      const a = playFixed(fake3, k(format, seed));
+      expect(a.ticks).toBeGreaterThan(0);
+      expect(a.commands).toBeGreaterThan(20);
+      expect(playFixed(fake3, k(format, seed))).toEqual(a);
+    }, 180000);
+  }
 });
