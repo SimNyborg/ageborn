@@ -1,0 +1,167 @@
+{
+  "tool": "balance",
+  "title": "Ageborn balance matrix (DESIGN A2.14), signatures drop 2",
+  "createdAt": "2026-12-25T12:53:08.063Z",
+  "durationMs": 187164,
+  "params": {
+    "mode": "full",
+    "deck": 5,
+    "pairsPerCard": 1000,
+    "matchesPerCard": 2000,
+    "mirrorMatchesPerFormat": 0,
+    "cards": [
+      "grand_marshal"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "ciBound": 3,
+    "contentHash": "05253a87",
+    "cardFormat": "w1.gunpowder",
+    "liveRows": true,
+    "signatures": 2
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 4000",
+      "verdict": "pass"
+    },
+    {
+      "id": "card.grand_marshal",
+      "metric": "Win-rate delta, grand_marshal (gunpowder legendary unit)",
+      "target": "estimate within ±3 points and its 95% CI within ±6, of 0 or of its live row (paired seeds)",
+      "value": "-4.7 pts [-6.9, -2.5]; live -1.0 pts [-3.1, 1.2]; drop − live -3.8 pts [-6.7, -0.9]",
+      "verdict": "fail"
+    },
+    {
+      "id": "info.damagePerGold",
+      "metric": "Damage per gold per card",
+      "target": "reported, not gated",
+      "value": "7 cards, see table",
+      "verdict": "info"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "mirrors": [],
+    "cards": [
+      {
+        "card": "grand_marshal",
+        "age": "gunpowder",
+        "kind": "unit",
+        "rarity": "legendary",
+        "inBaseline": false,
+        "replaces": "field_surgeon",
+        "matches": 2000,
+        "winRatePct": 45.275,
+        "delta": {
+          "value": -4.725000000000001,
+          "lo": -6.93882699617042,
+          "hi": -2.511173003829583,
+          "n": 1000
+        },
+        "verdict": "fail",
+        "live": {
+          "delta": {
+            "value": -0.9500000000000008,
+            "lo": -3.1383189618021747,
+            "hi": 1.2383189618021728,
+            "n": 1000
+          },
+          "diff": {
+            "value": -3.775,
+            "lo": -6.651228217339027,
+            "hi": -0.8987717826609725,
+            "n": 1000
+          }
+        },
+        "spotted": {
+          "drop": 0,
+          "live": 0
+        }
+      }
+    ],
+    "baseKill": [],
+    "powerCoverage": [],
+    "powerBudgets": [],
+    "damagePerGold": [
+      {
+        "card": "swivel_gun",
+        "age": "gunpowder",
+        "damage": 4877085.92,
+        "gold": 455400,
+        "perGold": 10.709455248133509
+      },
+      {
+        "card": "grand_marshal",
+        "age": "gunpowder",
+        "damage": 8610804.5,
+        "gold": 1187200,
+        "perGold": 7.253036135444744
+      },
+      {
+        "card": "cuirassier",
+        "age": "gunpowder",
+        "damage": 16204259.81,
+        "gold": 2288550,
+        "perGold": 7.0805793231522145
+      },
+      {
+        "card": "fusilier",
+        "age": "gunpowder",
+        "damage": 10925860.42,
+        "gold": 1617525,
+        "perGold": 6.754677930789323
+      },
+      {
+        "card": "corsair",
+        "age": "gunpowder",
+        "damage": 23581291.38,
+        "gold": 3616550,
+        "perGold": 6.520383066734872
+      },
+      {
+        "card": "grenadier",
+        "age": "gunpowder",
+        "damage": 13781209.08,
+        "gold": 2224300,
+        "perGold": 6.1957510587600595
+      },
+      {
+        "card": "field_surgeon",
+        "age": "gunpowder",
+        "damage": 1338542.3,
+        "gold": 506000,
+        "perGold": 2.6453405138339923
+      }
+    ],
+    "powerUse": [
+      {
+        "power": "smoke_screen",
+        "casts": 5345,
+        "unitsHitPerCast": 0,
+        "killMean": 0,
+        "valuePerGold": 0,
+        "zeroKillPct": 100
+      },
+      {
+        "power": "volley_fire",
+        "casts": 8740,
+        "unitsHitPerCast": 2.4790617848970253,
+        "killMean": 104.06979405034325,
+        "valuePerGold": 1.0823258581236217,
+        "zeroKillPct": 22.74599542334096
+      }
+    ],
+    "matches": 4000,
+    "avgMatchMs": 185.46469204875055
+  }
+}
