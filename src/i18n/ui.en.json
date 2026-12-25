@@ -144,9 +144,6 @@
     "age": {
       "picker": "Age"
     },
-    "rotate": {
-      "text": "Rotate your device"
-    },
     "error": {
       "generic": "That didn't work. Try again.",
       "notEnoughAmber": "Not enough Amber",

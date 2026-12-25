@@ -36,7 +36,6 @@
 .ab-title,
 .ab-scrim,
 .ab-panel,
-.ab-rotate,
 .ab-replay-bar,
 .ab-replay-status {
   pointer-events: auto;
@@ -726,43 +725,7 @@
 
 /* Replay viewer styles live in src/app/screens/replay/replay.css. */
 
-.ab-rotate {
-  display: none;
-}
-
-@media (orientation: portrait) and (max-width: 700px) {
-  .ab-rotate {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--ui-bg, #17152b);
-    font-size: 22px;
-    font-weight: 900;
-    z-index: 100;
-    text-align: center;
-    padding: 24px;
-    flex-direction: column;
-    gap: 28px;
-    background: radial-gradient(ellipse at 50% 40%, var(--ui-surface-2, #252c39) 0%, var(--ui-bg, #17152b) 70%);
-  }
-  .ab-rotate-phone {
-    width: 64px;
-    height: 110px;
-    border: 5px solid var(--ui-gold-hi, #ffe58a);
-    border-radius: 14px;
-    box-shadow: 0 5px 0 var(--ui-ink, #1b1330), 0 0 30px #ffc53d44;
-    background: linear-gradient(180deg, #313a4b, #1a1f29);
-    animation: ab-turn 2.4s var(--ui-ease-back, ease-out) infinite;
-  }
-}
-
-@keyframes ab-turn {
-  0%, 20% { transform: rotate(0deg); }
-  55%, 85% { transform: rotate(-90deg); }
-  100% { transform: rotate(0deg); }
-}
+/* The "turn your screen" cover is the splash scene of index.html, kept after boot (item 60, main.tsx). */
 
 @keyframes ab-fade {
   from { opacity: 0; }
@@ -825,7 +788,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ab-logo, .ab-card, .ab-bubble, .ab-ring, .ab-panel, .ab-pause, .ab-pause-card, .ab-reward, .ab-rotate-phone, .ab-result-rays, .ab-result-panel, .ab-result-banner h2 {
+  .ab-logo, .ab-card, .ab-bubble, .ab-ring, .ab-panel, .ab-pause, .ab-pause-card, .ab-reward, .ab-result-rays, .ab-result-panel, .ab-result-banner h2 {
     animation: none;
   }
 }

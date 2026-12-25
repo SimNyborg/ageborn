@@ -265,10 +265,7 @@ export function AppRoot(p: { ui: AppUi }) {
                       {shows?.current.value ? null : <FirstUpgrade />}
                       <AgeDialog />
                       <TesterDialog />
-                      <div class="ab-rotate" data-testid="rotate">
-                        <div class="ab-rotate-phone" aria-hidden="true" />
-                        <span>{p.ui.t('app.rotate')}</span>
-                      </div>
+                      {/* the "turn your screen" cover is the loading screen's own scene, kept by main.tsx (item 60) */}
                     </div>
                   </CurrencyContext.Provider>
                 </FoundItemsContext.Provider>
