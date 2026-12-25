@@ -553,7 +553,7 @@ export function CardDetailScreen(p: { route: RouteOf<'cardDetail'> }) {
           {kw ? (
             <section class="cd-sig" data-testid="card-sig">
               <div class="cd-sig__chips">
-                {kw.family ? <KeywordChip family={kw.family} testid="card-kw" /> : null}
+                {kw.family ? <KeywordChip family={kw.family} variant={kw.variant} testid="card-kw" /> : null}
                 <FormationChip kinds={kw.formations} testid="card-forms" />
               </div>
               {sig ? (

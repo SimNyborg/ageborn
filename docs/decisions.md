@@ -4783,3 +4783,15 @@ PLAN-3 section 6.1 items 1-3; DESIGN B15.5 lists the contracts. Choices where th
   with the hidden summons and the levy) and a live flag; the merge owns `age` and every rescaled number, drop 3 owns
   signatures, formations, its kind fields and the two-row tag audit, and writes its number changes as deltas over the
   merged rows, guarded by a perturbation test; every per-age visual is keyed by item 15's `ArtAge` through a shim.
+
+## Signatures drop 3 (UI-3): chips, glyphs, captions (2026-12-25)
+
+- A signature variant's chip (`kw.<family>.<variant>.name`) has a glyph of its own (`KEYWORD_VARIANT_GLYPHS`, keyed
+  `<family>.<variant>`): the chip exists to tell two cards of one age apart. Flying's `carpet` keeps the Flying chip
+  and glyph (`PLAIN_CHIP_FAMILIES`).
+- `CardKeywords.variant` is absent on a plain chip (not null), so every drop-1 and drop-2 card's chips stay the same
+  object.
+- The Collection's keyword filter is keyed by a string (`heal.repair` for a variant chip, the family otherwise), so
+  the variants list apart from the plain Heal and Summon.
+- The Fuse and Dive glyphs are drawn from their troops (the Sticky Bomber's charge on a hull plate; a diving plane over
+  its shadow), replacing a generic bomb stick and a down arrow.

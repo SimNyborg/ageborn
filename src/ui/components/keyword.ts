@@ -8,14 +8,47 @@
  */
 import type { CardId, CompiledContent, FormationKind, FormationRole, SignatureFamily, UnitDef } from '@/contracts';
 
-/** A family's chip name (`kw.<family>.name`). */
-export function kwName(family: SignatureFamily): string {
-  return `kw.${family}.name`;
+/**
+ * A chip's name: the family's (`kw.<family>.name`), or its variant's (`kw.<family>.<variant>.name`, drop 3,
+ * A18.17.18) when the chip reads one ({@link chipVariant}).
+ */
+export function kwName(family: SignatureFamily, variant?: string | null): string {
+  return variant ? `kw.${family}.${variant}.name` : `kw.${family}.name`;
 }
 
-/** A family's one-line rule, shown when the chip is tapped (`kw.<family>.rule`). */
-export function kwRule(family: SignatureFamily): string {
-  return `kw.${family}.rule`;
+/** A chip's one-line rule, shown when the chip is tapped (`kw.<family>.rule`, or `kw.<family>.<variant>.rule`). */
+export function kwRule(family: SignatureFamily, variant?: string | null): string {
+  return variant ? `kw.${family}.${variant}.rule` : `kw.${family}.rule`;
+}
+
+/**
+ * The families whose variants keep the family's chip (A18.17.18): Flying's `carpet` still reads "Flying", which tells
+ * a player only attacks that hit air reach it; there the variant only feeds the integrity count.
+ */
+export const PLAIN_CHIP_FAMILIES: readonly SignatureFamily[] = ['flying'];
+
+/** The variant a signature's chip reads, or null (no variant, or a family that keeps its plain chip). */
+export function chipVariant(sig: { family: SignatureFamily; variant?: string } | undefined): string | null {
+  return sig?.variant && !PLAIN_CHIP_FAMILIES.includes(sig.family) ? sig.variant : null;
+}
+
+/**
+ * A chip's key in the Collection's filter: the family, or `<family>.<variant>` for a variant chip, so the album lists
+ * "Repair" and "Mend" apart from the drop-1 and drop-2 healers' "Heal".
+ */
+export type KeywordKey = string;
+
+/** The filter key of a signature's chip ({@link KeywordKey}), or null for a card without a signature. */
+export function keywordKey(sig: { family: SignatureFamily; variant?: string } | undefined): KeywordKey | null {
+  if (!sig) return null;
+  const v = chipVariant(sig);
+  return v ? `${sig.family}.${v}` : sig.family;
+}
+
+/** The family and variant of a filter key. */
+export function parseKeywordKey(k: KeywordKey): { family: SignatureFamily; variant: string | null } {
+  const dot = k.indexOf('.');
+  return dot < 0 ? { family: k as SignatureFamily, variant: null } : { family: k.slice(0, dot) as SignatureFamily, variant: k.slice(dot + 1) };
 }
 
 /** A formation's name (`formation.<kind>.name`). */
@@ -52,6 +85,8 @@ function linksOn(c: Pick<CompiledContent, 'economy'>): FormationKind[] {
 /** What the chips of one card show: its family, and the formations it joins in this content (front first). */
 export interface CardKeywords {
   family: SignatureFamily | null;
+  /** The variant its chip reads (drop 3: Repair, Mend, Decoys, Brood; {@link chipVariant}), absent for a plain chip. */
+  variant?: string;
   formations: FormationKind[];
 }
 
@@ -65,7 +100,9 @@ export function unitKeywords(c: Pick<CompiledContent, 'economy'>, def: Pick<Unit
   const family = def.signature?.family ?? null;
   const on = def.formation ? linksOn(c) : [];
   const formations = def.formation ? ROLE_FORMATIONS[def.formation].filter((k) => on.includes(k) && k !== family) : [];
-  return family === null && formations.length === 0 ? null : { family, formations };
+  if (family === null && formations.length === 0) return null;
+  const variant = chipVariant(def.signature);
+  return variant ? { family, variant, formations } : { family, formations };
 }
 
 /** {@link unitKeywords} by card id (turrets, powers, forts and unknown ids have none). */
@@ -74,7 +111,21 @@ export function cardKeywords(c: Pick<CompiledContent, 'economy' | 'units'>, id: 
   return u && !u.fort ? unitKeywords(c, u) : null;
 }
 
-/** The families the content's cards carry, in the content's card order (the Collection's keyword filter). */
+/**
+ * The chips the content's cards carry, by filter key ({@link KeywordKey}), in the content's card order (the
+ * Collection's keyword filter): a variant chip apart from its family's plain one.
+ */
+export function keywordsIn(c: Pick<CompiledContent, 'units'> & { order?: { units?: readonly CardId[] } }): KeywordKey[] {
+  const out: KeywordKey[] = [];
+  const ids = c.order?.units ?? Object.keys(c.units);
+  for (const id of ids) {
+    const k = keywordKey(c.units[id]?.signature);
+    if (k && !out.includes(k)) out.push(k);
+  }
+  return out;
+}
+
+/** The families the content's cards carry, in the content's card order. */
 export function familiesIn(c: Pick<CompiledContent, 'units'> & { order?: { units?: readonly CardId[] } }): SignatureFamily[] {
   const out: SignatureFamily[] = [];
   const ids = c.order?.units ?? Object.keys(c.units);
