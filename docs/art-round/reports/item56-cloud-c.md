@@ -316,3 +316,24 @@ Sizes 92.6 KB; lint clean; the two vitest files 51 passed; proofs redone.
    steep, one low), and the first has a lean-to with a log pile. The two cave mouths are different shapes (a wide
    low mouth, a tall narrow one), each with a ragged rock lip.
 Sizes 103.3 KB; lint clean; the two vitest files 51 passed; proofs redone.
+
+## cosmic.ringed_giant round 1 (REVIEW FIX)
+
+1. (S2) The giant under the HUD: the back strip is not pinned to the HUD (only far and mid are), so lowering works
+   here. The giant sits 120 lu lower (z 2) and the back strip gains the moonlet's farthest hazed ridge across its
+   foot (the strip's frame cut the ball's lower edge straight otherwise). On `board_hud` the ball's top now clears the
+   war bar at L, M and R.
+2. (S2) One hero: every outpost hull other than the rocket takes a dusted violet-grey (`RG_DUSTED`, `RG_DUSTED_DK`),
+   a step under the rocket's white: the vaults, the dome's ring and door, the sphere tanks, the fuel tanks, both dish
+   bowls, the vault's portal. The near dish's mast is lower (bowl top at z 140, not 232), so its bowl stands against
+   the far ground, clear of the giant's disc at L, M and R.
+3. (S2) Pills: the far habitats and the mid habitat are vaults half buried under regolith berms that slope into the
+   ground (`_rg_vault`: the curved roof and a strip of front show, a squared airlock with a lit door at one end, a
+   window row); no bands. The cargo pods by the antenna are pressure spheres on legs with equator girders and a
+   pipe header (`_rg_sphere_tanks`). The rack of capsules is two long fuel tanks on concrete saddles, piped into a
+   header that runs toward the pad, with a valve wheel. Both domes sit on a low ring of regolith bags with a door
+   facing the camera (`_rg_dome`), with no disc skirt and no rim lights.
+4. (S2) Floating gravel: the asteroid belt is removed; the wheel alone gives the sky its scale.
+Nits: the vault's portal is a squared frame (jambs and lintel) with two flat doors facing the camera, panel lines and
+its seam, and its berm slopes down at both ends; a `kit.boomerang_roof` canopy stands over the apron's crew door.
+Sizes 65.3 KB; lint clean; the two vitest files 51 passed; proofs redone.

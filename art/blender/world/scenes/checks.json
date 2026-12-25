@@ -92,14 +92,14 @@
    "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 13142,
-   "far.webp": 21726,
-   "layers.json": 2639,
-   "mid.webp": 29542,
+   "back.webp": 6884,
+   "far.webp": 21468,
+   "layers.json": 2643,
+   "mid.webp": 26558,
    "props.webp": 3576,
-   "thumb.webp": 5532
+   "thumb.webp": 4194
   },
-  "total": 76157
+  "total": 65323
  },
  "future.classic": {
   "rule": {

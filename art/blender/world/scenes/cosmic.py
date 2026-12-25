@@ -503,7 +503,7 @@ RG_SKY = {"top": "#1C1630", "bottom": "#3E3262", "horizon": "#4A3C70", "cloudTin
           "stars": 220, "nebula": False, "clouds": 0}
 RG_FAR_E = math.radians(8.0)
 RG_MID_E = math.radians(12.0)
-RG_PLANET = (430.0, 1500.0, 120.0, 168.0)     # the giant (back): x, depth, z, radius (rising behind the
+RG_PLANET = (430.0, 1500.0, 2.0, 168.0)     # the giant (back): x, depth, z, radius (rising behind the
                                              # moonlet, so a phone shows its banded middle under the HUD)
 RG_TILT = (14.0, -12.0, 0.0)                 # the giant's axis and its rings' plane (degrees, XYZ)
 RG_SUN = (-0.55, -0.42, 0.72)                # item 56: one light for the whole scene, high on the left and in front
@@ -559,6 +559,77 @@ def _rg_cluster(pt, G, x, y, n, size, seed):
                   math.cos(a) * lean + rnd.uniform(-0.08, 0.08), math.sin(a) * lean * 0.5, seed + k)
 
 
+RG_DUSTED = 0x9A94AE      # (round 1: six equal white accents) the outpost's hulls a dusted violet-grey, a step under the rocket
+RG_DUSTED_DK = 0x76708A
+
+
+def _rg_berm(pt, color, x, y, z, length, depth, h, seed):
+    """A regolith berm: a long low mound whose ends slope into the ground (three flattened masses, the middle highest)."""
+    g = pt.g(color, outline=0.4)
+    rock(g, (x, y, z - h * 0.25), (length * 0.42, depth, h), seed=seed, jag=0.08, p=2.2, cuts=3)
+    for side in (-1, 1):
+        rock(g, (x + side * length * 0.42, y + 2, z - h * 0.35), (length * 0.24, depth * 0.85, h * 0.62), seed=seed + 1 + side, jag=0.1, p=1.8, cuts=2)
+
+
+def _rg_vault(pt, st, G, x, y, length, r, windows=3, door_side=-1, seed=0):
+    """(round 1: plain white boxes, a banded capsule) a habitat vault half buried under a regolith berm: only its curved
+    roof and the front's strip show; a squared airlock at one end with its lit door, a row of lit windows along it."""
+    z = G.at(x, y, 64.0)
+    gh = pt.g(RG_DUSTED, outline=0.45)
+    gh.lathe([(0.01, 0), (r, 0.6), (r, length - 0.6), (0.01, length)], (x - length / 2, y, z - r * 0.45), (x + length / 2, y, z - r * 0.45), segs=24,
+             squash=(1.0, 0.85))
+    _rg_berm(pt, RG["dust_lt"], x, y + r * 0.7, z, length * 1.25, r * 1.1, r * 0.75, seed)
+    gw = pt.g(RG["window"], glow=True)
+    for k in range(windows):
+        wx = x - length * 0.3 + length * 0.6 * k / max(1, windows - 1)
+        box(gw, (wx, y - r * 0.82, z + r * 0.18), (2.0, 0.4, 1.4), p=8, cuts=1)
+        if k % 2 == 0:
+            st.light((wx, y - r * 0.9, z + r * 0.18), 3.5)
+    ax = x + door_side * (length / 2 + 4)
+    kit.faceted_box(pt, RG_DUSTED_DK, (ax, y - 2, z + 5.5), (6, 6, 5.5), outline=0.4)
+    box(pt.g(RG["window"], glow=True), (ax, y - 8.2, z + 4.4), (2.2, 0.4, 3.8), p=8, cuts=1)
+    st.light((ax, y - 9, z + 5), 4)
+
+
+def _rg_dome(pt, st, G, x, y, r, seed=0):
+    """(round 1: a dome on a flat disc read as a landed saucer) a glass dome seated on a low ring of stacked regolith
+    bags, a door through the ring facing the camera; no skirt, no rim lights."""
+    z = G.at(x, y, 64.0)
+    gr = pt.g(RG["dust_lt"], outline=0.4)
+    gr.lathe([(r * 1.12, 0), (r * 1.14, 3.0), (r * 1.06, 6.0), (r * 0.98, 6.4)], (x, y, z - 1.0), (x, y, z + 5.4), segs=28)
+    gk = pt.g(RG["stone_lt"], outline=0.0, highlight=False)
+    for k in range(2):
+        gk.lathe([(r * 1.135, 0), (r * 1.15, 0.4), (r * 1.135, 0.8)], (x, y, z + 1.4 + k * 2.4), (x, y, z + 2.2 + k * 2.4), segs=28)
+    pt.g(mixc(RG["glass"], RG["dust"], 0.35), finish="gloss", outline=0.45).lathe(
+        [(r * math.cos(math.pi / 2 * k / 10), r * 0.8 * math.sin(math.pi / 2 * k / 10)) for k in range(11)], (x, y, z + 5.4), (x, y, z + 5.4 + r * 0.8), segs=28)
+    gm = pt.g(RG_DUSTED_DK, outline=0.35)
+    for k in range(5):                                             # the glazing's ribs
+        a = math.pi * (0.15 + 0.175 * k)
+        pts = [(x + r * math.cos(a) * math.cos(t), y - r * math.sin(a) * math.cos(t), z + 5.4 + r * 0.8 * math.sin(t)) for t in (0.0, 0.5, 1.0, 1.4)]
+        for a_, b_ in zip(pts, pts[1:]):
+            gm.capsule(a_, b_, 0.6)
+    kit.faceted_box(pt, RG_DUSTED_DK, (x, y - r * 1.08, z + 5), (5.5, 4, 5), outline=0.4)
+    box(pt.g(RG["window"], glow=True), (x, y - r * 1.08 - 4.2, z + 4.2), (2.4, 0.4, 3.6), p=8, cuts=1)
+    st.light((x, y - r * 1.08 - 5, z + 4.5), 4)
+
+
+def _rg_sphere_tanks(pt, G, x, y, rs, seed=0):
+    """Pressure spheres on four legs, a ring girder round each equator, a pipe from each down to a common header."""
+    gmd = pt.g(RG["metal_dk"], outline=0.4)
+    gs = pt.g(RG_DUSTED, outline=0.45)
+    hx = []
+    for k, r in enumerate(rs):
+        cx = x + sum(rs[:k]) * 2.4 + k * 6
+        z = G.at(cx, y, 44.0)
+        for (dx, dy) in ((-0.7, -0.5), (0.7, -0.5), (-0.7, 0.5), (0.7, 0.5)):
+            gmd.capsule((cx + dx * r, y + dy * r, z - 1), (cx + dx * r * 0.7, y + dy * r * 0.6, z + r + 6), 0.9)
+        gs.sphere((cx, y, z + r + 6), r, cuts=4)
+        gmd.lathe([(r + 0.1, -0.6), (r + 0.9, -0.6), (r + 0.9, 0.6), (r + 0.1, 0.6)], (cx, y, z + r + 6), (cx, y, z + r + 6.1), segs=24)
+        gmd.capsule((cx, y - r * 0.3, z + 6), (cx, y - r * 0.3, z + 2.4), 0.8)
+        hx.append((cx, z))
+    gmd.capsule((hx[0][0] - 8, y - rs[0] * 0.3, hx[0][1] + 2.4), (hx[-1][0] + 4, y - rs[0] * 0.3, hx[-1][1] + 2.4), 1.0)
+
+
 def rg_back(st, P):
     """The ringed giant: one banded ball (its bands painted by `rg_back_paint`), its rings tilted across it, the station
     wheel in orbit off its right limb, an asteroid belt beyond in clumps."""
@@ -587,16 +658,10 @@ def rg_back(st, P):
     gsm.capsule((sx_, sy_, sz_), tuple(Vector((sx_, sy_, sz_)) + ax_ * 17), 1.6, 1.3)
     gsh.blob(tuple(Vector((sx_, sy_, sz_)) + ax_ * 19), (3.2, 3.2, 3.2), p=2.6)
     st.amb("blink", "bd.light", tuple(Vector((sx_, sy_, sz_)) + ax_ * 22), period=2100, tint=0xD8FFF0)
-    # the asteroid belt: clumps of mixed sizes along the rings' plane with gaps between them
-    rnd = random.Random(9)
-    ga = pt.g(mixc(RG["rock"], P["skyBottom"], 0.2), outline=0.0)
-    for c, (cx, n, spread) in enumerate(((-150, 9, 70), (130, 4, 40), (1120, 10, 80), (1380, 5, 46))):
-        for k in range(n):
-            x = cx + rnd.gauss(0, spread * 0.5)
-            z = 196 + 0.05 * (x - 430) + rnd.uniform(-12, 12)
-            s = rnd.choice((2.6, 3.4, 4.4, 6.0, 8.4)) if k else 9.6
-            rock(ga, (x, py + 300, z), (s, s, s * rnd.uniform(0.6, 0.85)), seed=200 + c * 20 + k, jag=0.3, p=2.0, cuts=2)
+    # (round 1: the belt's pebbles read as gravel floating over the moon; removed, the wheel alone gives the sky its scale)
     pt.flush(st)
+    # (round 1: the giant sinks lower; the moonlet's farthest ridge, hazed, crosses its foot so it sets behind land)
+    ridge(st, mixc(RG["dust_dk"], P["skyBottom"], 0.5), -300, 1500, 40, 56, 1300, 41, lumps=9, jag=0.1, peaks=False)
 
 
 def rg_back_paint(arr, f, depth, normals):
@@ -713,30 +778,14 @@ def rg_far(st, P):
     gw = pt.g(RG["window"], glow=True)
     # 2. the living quarters: two vaulted habitats half buried under regolith berms (shielding), an airlock with its lit
     # door, a pressurised walkway on legs to the dome
-    grg = pt.g(RG["dust_lt"], outline=0.4)
-    for (hx_, hl, hr) in ((262.0, 58.0, 22.0), (352.0, 44.0, 18.0)):
-        hz_ = G.at(hx_, 300, 64.0)
-        gh.lathe([(0.01, 0), (hr, 0.8), (hr, hl - 0.8), (0.01, hl)], (hx_ - hl / 2, 300, hz_), (hx_ + hl / 2, 300, hz_), segs=24, squash=(1.0, 0.8))
-        rock(grg, (hx_, 314, hz_), (hl * 0.62, 16, hr * 0.95), seed=int(hx_), jag=0.1, p=2.4)
-        for t_ in (0.25, 0.75):
-            gb.lathe([(hr + 0.2, -1.2), (hr + 0.8, -1.2), (hr + 0.8, 1.2), (hr + 0.2, 1.2)], (hx_ - hl / 2 + hl * t_, 300, hz_),
-                     (hx_ - hl / 2 + hl * t_ + 1, 300, hz_), segs=24, squash=(1.0, 0.8))
-    az_ = G.at(226, 296, 64.0)
-    box(gh, (226, 296, az_ + 8), (8, 7, 10), p=8, cuts=1)
-    box(pt.g(RG["window"], glow=True), (226, 288.6, az_ + 7), (3.0, 0.4, 5.4), p=8, cuts=1)
-    st.light((226, 287, az_ + 8), 5)
+    _rg_vault(pt, st, G, 262.0, 300.0, 58.0, 20.0, windows=4, door_side=-1, seed=71)
+    _rg_vault(pt, st, G, 350.0, 304.0, 40.0, 16.0, windows=2, door_side=1, seed=72)
     wz0, wz1 = G.at(374, 296, 64.0) + 10, G.at(430, 292, 64.0) + 10
     gm.capsule((374, 296, wz0), (430, 292, wz1), 3.6)
     for lx_ in (388, 412):
         gz_ = G.at(lx_, 295, 64.0)
         gmd.capsule((lx_, 295, gz_ - 1), (lx_, 295, wz0 + (wz1 - wz0) * (lx_ - 374) / 56), 1.0)
-    hz0 = G.at(262, 300, 64.0)
-    for k, wx_ in enumerate((244, 255, 263, 276, 284)):
-        gw.sphere((wx_, 278.6, hz0 + 10), 1.4, cuts=2)
-        if k % 2 == 0:
-            st.light((wx_, 277, hz0 + 10), 3)
-    dome(pt, 450, 290, G.at(450, 290, 64.0), 30)
-    st.light((450, 256, 74), 5)
+    _rg_dome(pt, st, G, 450.0, 290.0, 26.0)
     # 3. the Fleet's port: the saucer-topped control tower, a lander on its landing ring, the finned rocket on its gantry
     tip, ring_ = kit.saucer_tower(pt, 640.0, 300.0, G.at(640, 300, 64.0), 150.0, pal=kit.WF_MOON, seed=3, st=st)
     st.light(ring_, 5)
@@ -761,7 +810,7 @@ def rg_far(st, P):
         fz_ = G.at(fx_, 312, 64.0)
         for sx_ in (-0.6, 0.6):
             gmd.capsule((fx_ + sx_ * fr_, 312, fz_), (fx_ + sx_ * fr_ * 0.5, 312, fz_ + fr_ + 6), 0.9)
-        pt.g(RG["hull_dk"], outline=0.45).sphere((fx_, 312, fz_ + fr_ + 6), fr_, cuts=4)
+        pt.g(RG_DUSTED_DK, outline=0.45).sphere((fx_, 312, fz_ + fr_ + 6), fr_, cuts=4)
     gmd.capsule((1062, 308, G.at(1062, 308, 64.0) + 2), (1012, 304, G.at(1012, 304, 64.0) + 2), 1.1)
     # 4. the power and the link: one winged solar mast, a low ground array of tilted panels, a relay dish on a lattice mast
     gp, gpl2 = pt.g(RG["panel"], finish="gloss", outline=0.4), pt.g(RG["panel_lt"], outline=0.0)
@@ -784,7 +833,7 @@ def rg_far(st, P):
     for a, b in (((dx - 8, 302, dz0 - 1), (dx - 2, 302, dz0 + 70)), ((dx + 8, 302, dz0 - 1), (dx + 2, 302, dz0 + 70)),
                  ((dx - 7, 302, dz0 + 16), (dx + 6, 302, dz0 + 38)), ((dx + 7, 302, dz0 + 38), (dx - 5, 302, dz0 + 60))):
         gmd.capsule(a, b, 1.2)
-    pt.g(RG["hull"], finish="gloss", outline=0.4).lathe([(0.01, 0), (16, 3.0), (18, 6.4), (0.01, 3.4)], (dx, 300, dz0 + 70),
+    pt.g(RG_DUSTED, outline=0.4).lathe([(0.01, 0), (16, 3.0), (18, 6.4), (0.01, 3.4)], (dx, 300, dz0 + 70),
                                                        (dx - 10, 292, dz0 + 86), segs=20)
     st.amb("blink", "bd.light", (dx, 300, dz0 + 92), period=1700, tint=0xF6C6E4)
     pt.flush(st)
@@ -883,53 +932,64 @@ def rg_mid(st, P):
     vz = G.at(vx, vy - 30, 44.0) - 2.0
     gv, gv2 = pt.g(RG["hull_dk"], outline=0.5), pt.g(RG["hull"], outline=0.5)
     grg = pt.g(RG["dust"], outline=0.4)
-    rock(grg, (vx, vy + 10, vz - 4), (110, 46, 34), seed=88, jag=0.06, p=2.4)             # the berm over the vault
-    box(pt.g(RG["pad"], outline=0.0, highlight=False), (vx, vy - 52, vz + 0.4), (44, 10, 0.8), p=8, cuts=1)   # its apron
-    gv.lathe([(0.01, 0), (44, 0), (44, 3), (0.01, 3)], (vx, vy - 40, vz), (vx, vy - 43, vz), segs=32, squash=(1.0, 0.6))   # the portal's rim
-    gv2.lathe([(0.01, 0), (40, 0), (40, 1), (0.01, 1)], (vx, vy - 42.4, vz), (vx, vy - 43.6, vz), segs=32, squash=(1.0, 0.6))  # the doors
+    # (round 1: a white ribbed igloo in a flat oval mound) the berm slopes into the deck at both ends; the portal is a
+    # squared frame of dusted concrete with two flat doors facing the camera, a seam and panel lines, a lintel light
+    _rg_berm(pt, RG["dust"], vx, vy + 10, vz, 220, 46, 34, 88)
+    box(pt.g(RG["pad"], outline=0.0, highlight=False), (vx, vy - 54, vz + 0.4), (46, 12, 0.8), p=8, cuts=1)   # its apron
+    gfr = pt.g(RG_DUSTED_DK, outline=0.5)
+    for sx in (-1, 1):
+        box(gfr, (vx + sx * 37, vy - 42, vz + 13), (4.0, 4.0, 13), p=8, cuts=1)                                  # the jambs
+    box(gfr, (vx, vy - 42, vz + 28), (41, 4.0, 3.2), p=8, cuts=1)                                                # the lintel
+    gdr = pt.g(RG_DUSTED, outline=0.4)
     gk = pt.g(RG["metal_dk"], outline=0.0, highlight=False)
-    gk.slab([(vx - 0.5, vz), (vx + 0.5, vz), (vx + 0.5, vz + 23.6), (vx - 0.5, vz + 23.6)], vy - 44.0, 0.4)           # the doors' seam
-    for k, hh in enumerate((6.0, 12.5, 19.0)):
-        w_ = math.sqrt(max(0.0, 40 ** 2 - (hh / 0.6) ** 2)) * 0.96
-        gk.slab([(vx - w_, vz + hh - 0.3), (vx + w_, vz + hh - 0.3), (vx + w_, vz + hh + 0.3), (vx - w_, vz + hh + 0.3)], vy - 44.0, 0.3)
-    box(pt.g(RG["window"], glow=True), (vx + 22, vy - 44.2, vz + 4), (2.6, 0.3, 3.6), p=6, cuts=1)                  # the wicket door
+    for sx in (-1, 1):
+        box(gdr, (vx + sx * 16.5, vy - 43, vz + 12.4), (16.2, 1.0, 12.4), p=8, cuts=1)                           # the doors
+        for hh in (8.0, 16.5):
+            gk.slab([(vx + sx * 1.5, vz + hh - 0.25), (vx + sx * 31.5, vz + hh - 0.25), (vx + sx * 31.5, vz + hh + 0.25), (vx + sx * 1.5, vz + hh + 0.25)],
+                    vy - 44.2, 0.3)
+    gk.slab([(vx - 0.4, vz), (vx + 0.4, vz), (vx + 0.4, vz + 24.8), (vx - 0.4, vz + 24.8)], vy - 44.2, 0.4)          # the doors' seam
+    box(pt.g(RG["window"], glow=True), (vx + 22, vy - 44.4, vz + 4), (2.6, 0.3, 3.6), p=6, cuts=1)                  # the wicket door
     st.light((vx + 22, vy - 45, vz + 4), 4)
-    box(pt.g(RG["band"], outline=0.3), (vx, vy - 43.8, vz + 25.6), (14, 0.6, 1.2), p=6, cuts=1)
-    st.amb("blink", "bd.light", (vx, vy - 44, vz + 29), "mid", period=1300, tint=0xD8FFF0)
+    st.amb("blink", "bd.light", (vx, vy - 46.5, vz + 29), "mid", period=1300, tint=0xD8FFF0)
+    # a World's Fair canopy over the apron's crew door (the Future's city, out here)
+    kit.boomerang_roof(pt, vx + 70, vy - 52, G.at(vx + 70, vy - 52, 44.0), 34, 18, 22, pal=kit.WF_MOON, seed=7)
     # cargo pods and an antenna mast
-    gpo = pt.g(RG["pod"], outline=0.5)
-    for (x, dz_) in ((460, 0), (482, 0), (470, 20)):
-        z0 = G.at(x, 66, 44.0)
-        gpo.capsule((x - 8, 66, z0 + dz_ + 7.4), (x + 8, 66, z0 + dz_ + 7.4), 8)
+    _rg_sphere_tanks(pt, G, 446.0, 70.0, (9.0, 7.0))
     az0 = G.at(380, 66, 44.0)
     gt.capsule((380, 66, az0 - 1), (380, 66, 150), 1.6)
     pt.g(RG["hull"], finish="gloss", outline=0.4).lathe([(0.01, 0), (9, 1.6), (10, 3.6), (0.01, 1.8)], (381, 65, 132), (387, 60, 137), segs=16)
     st.amb("blink", "bd.light", (380, 66, 154), period=1200, tint=0xD8FFF0)
-    habitat(pt, st, 220, 84, G.at(220, 84, 44.0) - 1.0, 90, 17, windows=3)
-    dome(pt, 1380, 88, G.at(1380, 88, 44.0) - 1.0, 30)
-    st.light((1380, 58, 52), 4)
-    # a stack of cargo pods in a rack
-    grk = pt.g(RG["metal_dk"], outline=0.4)
-    for x in (1060, 1164):
-        grk.capsule((x, 74, G.at(x, 74, 44.0) - 1), (x, 74, 104), 1.4)
-    rz = G.at(1112, 74, 44.0)
-    grk.capsule((1060, 74, 72), (1164, 74, 72), 1.2)
-    grk.capsule((1060, 74, 104), (1164, 74, 104), 1.2)
-    for k, (x, z) in enumerate(((1082, rz + 8.4), (1112, rz + 8.4), (1142, rz + 8.4), (1096, 80), (1126, 80))):
-        (gpo if k % 2 else pt.g(RG["hull_dk"], outline=0.5)).capsule((x - 11, 72, z), (x + 11, 72, z), 8.4)
+    _rg_vault(pt, st, G, 220.0, 88.0, 90.0, 17.0, windows=4, door_side=1, seed=61)
+    _rg_dome(pt, st, G, 1380.0, 90.0, 28.0)
+    # (round 1: a rack of pill pods) two long fuel tanks on concrete saddles, end domes, a pipe from each into a header
+    # that runs off toward the pad, a valve wheel
+    gsd, gtk, gpp = pt.g(RG_DUSTED_DK, outline=0.45), pt.g(RG_DUSTED, outline=0.5), pt.g(RG["metal_dk"], outline=0.4)
+    for k, (tx, ty, L, r) in enumerate(((1100.0, 80.0, 70.0, 10.0), (1124.0, 64.0, 56.0, 8.0))):
+        tz = G.at(tx, ty, 44.0)
+        for sx in (-0.32, 0.32):
+            box(gsd, (tx + sx * L, ty, tz + r * 0.45), (4.0, r * 0.9, r * 0.45 + 1), p=8, cuts=1)
+        gtk.lathe([(0.01, 0), (r * 0.7, 1.2), (r, 4.0), (r, L - 4.0), (r * 0.7, L - 1.2), (0.01, L)], (tx - L / 2, ty, tz + r * 1.2), (tx + L / 2, ty, tz + r * 1.2),
+                  segs=20)
+        gpp.capsule((tx - L / 2 - 1, ty, tz + r * 1.2), (tx - L / 2 - 8, ty - 4, tz + 2.2), 1.0)
+    gpp.capsule((1050, 60, G.at(1050, 60, 44.0) + 2.2), (1170, 60, G.at(1170, 60, 44.0) + 2.2), 1.2)
+    gpp.capsule((1050, 60, G.at(1050, 60, 44.0) + 2.2), (760, 52, G.at(760, 52, 44.0) + 1.6), 1.0)
+    vz_ = G.at(1060, 57, 44.0)
+    gpp.lathe([(2.6, -0.4), (3.2, -0.4), (3.2, 0.4), (2.6, 0.4)], (1060, 57, vz_ + 6), (1060, 56.5, vz_ + 6), segs=14)
+    gpp.capsule((1060, 58, vz_ + 2.2), (1060, 58, vz_ + 6), 0.6)
     # the near piece: a big relay dish on a truss mast at the deck's front
     gtm = pt.g(RG["metal_dk"], outline=0.5)
     fz0 = G.at(566, 44, 44.0)
-    for (a, b) in (((556, 44, fz0 - 1), (566, 44, 196)), ((576, 44, fz0 - 1), (568, 44, 196)), ((556, 56, fz0 - 1), (566, 50, 196)),
-                   ((576, 56, fz0 - 1), (568, 50, 196))):
+    # (round 1: its bowl stood on the giant's face) a lower mast, the bowl dusted, against the far ground
+    for (a, b) in (((556, 44, fz0 - 1), (566, 44, 112)), ((576, 44, fz0 - 1), (568, 44, 112)), ((556, 56, fz0 - 1), (566, 50, 112)),
+                   ((576, 56, fz0 - 1), (568, 50, 112))):
         gtm.capsule(a, b, 1.6, 1.2)
-    for k in range(6):
-        z0 = 56 + k * 24
-        gtm.capsule((556 + k * 1.6, 44, z0), (576 - k * 1.4, 44, z0 + 22), 0.7)
-    dsh = pt.g(RG["hull"], finish="gloss", outline=0.5)
-    dsh.lathe([(0.01, 0), (16, 2.2), (30, 8.4), (34, 12.0), (32, 12.6), (0.01, 4.0)], (570, 40, 196), (580, 30, 214), segs=32)
-    pt.g(RG["metal"], outline=0.4).capsule((577, 33, 210), (586, 24, 232), 0.9)
-    st.amb("blink", "bd.light", (586, 24, 234), "mid", period=1600, tint=0xD8FFF0)
+    for k in range(3):
+        z0 = 56 + k * 18
+        gtm.capsule((556 + k * 2.4, 44, z0), (576 - k * 2.2, 44, z0 + 16), 0.7)
+    dsh = pt.g(RG_DUSTED, outline=0.5)
+    dsh.lathe([(0.01, 0), (12, 1.8), (22, 6.4), (25, 9.0), (23.5, 9.5), (0.01, 3.0)], (570, 40, 112), (578, 32, 126), segs=32)
+    pt.g(RG["metal"], outline=0.4).capsule((575, 35, 122), (582, 28, 140), 0.9)
+    st.amb("blink", "bd.light", (582, 28, 142), "mid", period=1600, tint=0xD8FFF0)
     pt.flush(st)
 
 
