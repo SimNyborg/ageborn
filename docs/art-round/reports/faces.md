@@ -291,7 +291,7 @@ human face shows (unchanged).
 | Longbowman | lean | long, long jaw | round almond (lid 0.42, pupils x0.8, looks ahead) | thin brow, grim | goatee beard, crop hair |  | porcelain | heavy / light | lean |
 | Friar | round | bulb x0.85, soft jaw | shut happy arcs | worried brow, smile | tonsure hair |  | umber | shut / dark | standard |
 | Pikeman | elder | hook x1.1, square jaw | round (lid 0.46 tilt -1.3, pupils x0.75, looks down) | bushy brow, frown | short beard, receding hair, grey | crow, fold, bags | fair | heavy / light | stocky |
-| Squire Pair | youth | button, small jaw | round (pupils x1.3, looks ahead) | worried brow, smile | mop hair, flax | freckles | ebony | open / dark | lean |
+| Squire Pair | youth | button, small jaw | round (pupils x1.3, looks ahead) | worried brow, smile | mop hair, flax | freckles | brown | open / dark | lean |
 | Flailman | round | bulb, jowl jaw | round (lid 0.36 tilt +0.8, smiling, pupils x0.9) | angry brow, grin | bushy moustache, full beard, crop hair, black |  | olive | heavy / dark | stocky |
 | Brigand | lean | hook x1.15, soft jaw | round almond (lid 0.28 tilt +0.5, pupils x0.85, looks back) | arched brow, none | (its own) |  | olive | half / dark | lean |
 | Crossbowman | round | boxer x1.1, jowl jaw | round (lid 0.50, pupils x0.9) | stern brow, grim | stubble beard |  | brown | heavy / dark | stocky |
@@ -310,7 +310,7 @@ human face shows (unchanged).
 
 | Lid band | Light | Mid | Dark | Light and dark |
 |---|---|---|---|---|
-| open (5) | Mangonel Cart (rosy) | Kennel Master (warm) | Squire Pair (ebony), Alchemist (deep), Siege Belfry (archer0) (olive) | yes |
+| open (5) | Mangonel Cart (rosy) | Kennel Master (warm) | Squire Pair (brown), Alchemist (deep), Siege Belfry (archer0) (olive) | yes |
 | half (6) | Battering Ram (rosy), Siege Belfry (archer1) (fair) | Warhammer Sergeant (warm) | Footman (tan), Brigand (olive), Greatsword Knight (mahogany) | yes |
 | heavy (6) | Longbowman (porcelain), Pikeman (fair), Herald (rosy) | - | Flailman (olive), Crossbowman (brown), Yeoman Archer (tan) | yes |
 | shut (1) | - | - | Friar (umber) | n/a (one face) |
@@ -1498,3 +1498,8 @@ Squire Pair, the Hoplite, the Spear Hunter and the Highlander beside the renders
 
 **Tests** on the final commit (an export of it, `S/faces/tools/testtree.sh`): the sheet pixels and the manifests
 regenerate unchanged; typecheck and lint pass; the integrity and visuals tests pass (68 files, 4,082 tests).
+
+**REVIEW round 1 (review 09389a0).** Seventeen cards and both skins pass. The Squire Pair's ebony face is a FIX: under
+the brim at 1x it read as a dark band whose only light features were the eye white and, on the attack, the pink
+mouth, the white-eyes-and-mouth caricature read, which must not ship. Its sheets, still and tone are back to the
+shipped brown (7dd9f03) while the follow-up (the Friar takes ebony, the Squire Pair umber) is made.
