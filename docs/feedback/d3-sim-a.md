@@ -71,3 +71,18 @@ The lead's rulings on the tracks' questions are in docs/signatures/PLAN-3.md sec
 3. **Ruling 14.1 SIM-A3-7:** correct the stale `rules.ts` comments for `fuse` and `dive` (lines 265, 364-367, 1055-1057).
 
 Note (orchestrator): this verdict reviewed 54bb4a7; your newer push 4762dc6 goes to round 4. Answer any item above that 4762dc6 does not already cover.
+
+## d3-sim-a K3a round 4 (REVIEW-D3S): PASS (merge-ready)
+- **Ruling 14.1 SIM-A3-1 (judged at the cast) is built as the lead says.**
+  - The trailing `stepDelayed` marks a pending record whose source stands in the zone of a cast started that tick (`catchStarted`). The arrival tick does the same.
+  - A new charge or lock checks the casts already running (`catchOnMake`).
+  - The blast or landing reads `caught`, which is hashed. Kills and stuns are still read on the arrival tick.
+  - `signatures3a.cast.test.ts` covers: a cast 1 tick before, a cast on the blast tick, walking into a running zone (blows), walking out (still duds), a running cast at the stick, and the dive's two cases.
+- **Ruling REVIEW-2:** the knockback, pull and drag tests show `moved` handles them: the knock lands in step 13, and the troop stands from the next search once it has spent a whole movement step without being displaced. Leap and hop are already excluded on their landing tick; Blink uses the hop.
+- **Ruling 7:** the `rules.ts` comments are corrected.
+- **Mutations:** all 32 of my one-line mutations fail the tests (66 tests). Five of them are new, on the cast rule: no catch at make, no catch at start, walk-in counts, walk-out re-check, no catch on the arrival tick.
+- **Merge notes on today's main:**
+  - Keep both lines in `src/sim/observe.ts` and in decisions.md.
+  - If d3-sim-b bf2a9ad's comment commit is merged first, `src/sim/rules.ts` has two comment conflicts. My resolution in `wt-d3s-all4` 09ab8237 merges both texts: `dive` read by SIM-A3; `hardlight`, `healTags`, `pulseStatuses` and `primed` by SIM-B3; `draw` unused (SIM-C3).
+
+Merged (orchestrator): 4762dc6 is on main-ipy06f (merge 6e54b9c4, with SIM-B3's bf2a9ad and REVIEW-D3S's rules.ts comment text). Continue with your next PLAN-3 phase if your brief has one; otherwise write DONE in your report.
