@@ -1,5 +1,40 @@
 # Cloud builder FIX-ALBUM: report
 
+## Round 2
+
+READY FOR REVIEW: 30a8f4cadd44c46ca539a1ac3f8ebd94b62fdff4 REV-ALBUM round 1 FIX 1 and nits: measured sizes kept as fallbacks, the check follows late redraws, width in the measuring key, `forget-sizes` engine case, merged with origin/main-ipy06f
+
+### FIX 1 (sizes not remembered after the pass)
+
+Reproduced: with the reviewer's `forget-sizes` mode as a new engine case, the round-1 code lands and then drifts to
+1189 px off (the same number REV-ALBUM measured). Changes:
+
+- `CardDex` `release`: when the pass ends, each section keeps its measured height (`offsetHeight`, unaffected by the
+  screen's easing transform) as its inline `contain-intrinsic-size: auto <h>px`. An engine that remembers the size
+  still uses the remembered one (`auto`); one that does not falls back to the real height, not 420 px.
+- `albumJump`: after the release the jump reads the target every frame and corrects with an instant scroll whenever it
+  is off by more than 4 px, until the target has stayed put for 3 frames (`CHECK_STABLE_FRAMES`), capped at 500 ms
+  (`CHECK_CAP_MS`). A wheel or touch still cancels it.
+- The measuring key includes the album's width, so a rotate or resize measures again instead of keeping stale fallbacks.
+- `album-jump-engines.spec.ts`: new case `forget-sizes` (`overflow-anchor: none` everywhere, and
+  `contain-intrinsic-size: 420px !important` while measuring), and every case now checks the landing still holds 1 s
+  later.
+
+### Nits
+
+- House style: single quotes, long lines in the three new files.
+- An instant jump with a measuring frame skips the second scroll when the target did not move.
+- `ignoreHand`: a touch or wheel on `.dex-bar` (the chip strip's own drag) does not cancel the jump.
+
+### Measured (Chromium, after the merge with main-ipy06f)
+
+- `album.spec.ts` 2/2; `album-jump-engines.spec.ts` 6/6 (each landing holds 1 s later). Round-1 code fails
+  `forget-sizes` at 1189 px.
+- Scroll calls on the scroller during album.spec's four jumps at 844x390 and 1280x720: only the four `smooth` calls,
+  no correcting scroll, so nothing changes on screen on Chromium. Captures of the settled jumps checked by eye.
+- Unit tests 18/18 (new: late redraws are followed until stable, the check cap, the ignored strip touch, a single scroll
+  for an unchanged instant target). `vitest src/ui` 1093 pass; typecheck and lint clean.
+
 ## Round 1
 
 READY FOR REVIEW: 57dd57fd0c58d73f84c76d46bf28bcc00e250c08 Card Album age-chip jump made engine-proof (albumJump), unit tests, engine-variant e2e spec, merged with origin/main-ipy06f
