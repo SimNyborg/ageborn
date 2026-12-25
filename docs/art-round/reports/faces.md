@@ -1536,3 +1536,40 @@ Pair, and the Greatsword Knight unchanged beside them) and `cx2_modern.png` (the
 Commando unchanged beside it): the phone battle at 1:1 from the same seed and spawns on both trees, every card at game
 scale in both teams, the faces at 2x and the phone's 1x crop beside the hood's or helmet's shadow (and at 3x), and the
 stills. `cx2_vs_shipped.png` sets the three against the shipped cards (main-ipy06f 7dd9f03).
+
+## 12. The warm eye white is the kit default on deep faces (2026-12-25)
+
+REVIEW asked that `heads.EYE_WARM` (#D6CBBC, a warm off-white about 15% darker than the kit's #FAF6EE) be the eye
+white of every umber, mahogany and ebony face and of no lighter one (cream looks dingy on a light face), so two deep
+faces side by side never show two different whites. `heads.eye_col(skin)` now gives EYE_WARM by tone
+(`heads.deep_warm`: HSV saturation over 0.38 and value under 0.45, the three deep complexions and their shaded
+copies) and EYE on every other complexion; the per-card `eye_warm` opt-in is gone. Light faces render as before; the
+Friar, the Squire Pair and the SMG Squad already have it.
+
+**Every card and skin with a deep face** (from the unit scripts: each head spec's tone, every unit's own skin colour,
+and every cosmetic skin's palette; no other unit or skin has a face in these tones, and no skin turns a light face
+deep):
+
+| Age | Card | Complexion | Rarity | Eye white on its installed sheets | Re-rendered by |
+|---|---|---|---|---|---|
+| Stone | Spear Hunter | ebony | Rare, starter | kit white | MOTION-LIB batch 1 (Stone already pushed: again) |
+| Stone | Bolas Thrower | umber | Common | kit white | MOTION-LIB batch 1 (Stone already pushed: again) |
+| Stone | Elk Chieftain, and its Aurora Elk skin | mahogany | Legendary | kit white | FACES |
+| Bronze | Hoplite (its Marble Hoplite skin is marble: no change) | ebony | Common, starter | kit white | MOTION-LIB batch 1 |
+| Bronze | Cretan Archer | mahogany | Rare | kit white | FACES |
+| Bronze | Standard Bearer | umber | Rare | kit white | FACES |
+| Medieval | Friar | ebony | Rare | warm (round 2) | none needed |
+| Medieval | Greatsword Knight | mahogany | Common | kit white | MOTION-LIB batch 1 |
+| Medieval | Squire Pair | umber | Common | warm (round 2) | none needed |
+| Gunpowder | Highlander | ebony | Common | kit white | MOTION-LIB batch 1 |
+| Gunpowder | Grand Marshal | mahogany | Legendary | kit white | FACES |
+| Gunpowder | Hussar | umber | Epic | kit white | FACES |
+| Industrial | Spark Scientist | ebony | Epic | kit white | FACES |
+| Industrial | Harpoon Gunner | mahogany | Rare, starter | kit white | MOTION-LIB batch 1 |
+| Industrial | Bomb Bowler | umber | Common | kit white | MOTION-LIB batch 1 |
+| Modern | SMG Squad | ebony | Common | warm (round 2) | none needed |
+| Modern | Commando | mahogany | Common | kit white | MOTION-LIB batch 1 |
+| Modern | Behemoth Tank (its commander) | umber | Legendary | kit white | FACES |
+
+Future and Cosmic faces are visors. MOTION-LIB batch 1 is every age's starters and Commons
+(`docs/reports/cloud-motion-lib.md` on `motion-lib`); FACES re-renders the seven cards and one skin outside it.
