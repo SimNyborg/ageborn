@@ -124,8 +124,11 @@ export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined }
   // 420 px placeholder, so a jump right after opening landed sections early (taller sections above the target grew
   // as they rendered in). `is-measuring` lays every section out for real while the jump picks its target, and stays
   // for two frames so the browser records each one's real size (`contain-intrinsic-size: auto`) before they go back
-  // to lazy, which keeps the layout (and the scroll in flight) where it is.
+  // to lazy, which keeps the layout (and the scroll in flight) where it is. Once measured, the sizes stay known, so
+  // only the first jump measures, and again after a filter or a new card changes what the sections hold (review N2).
   const measureRaf = useRef(0);
+  const measuredFor = useRef<string | null>(null);
+  const shownKey = `${JSON.stringify(f)}|${kw}|${dex.owned}`;
   useEffect(
     () => () => {
       if (measureRaf.current) cancelAnimationFrame(measureRaf.current);
@@ -133,6 +136,8 @@ export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined }
     [],
   );
   function measureSections(box: HTMLElement): void {
+    if (measuredFor.current === shownKey) return;
+    measuredFor.current = shownKey;
     box.classList.add('is-measuring');
     void box.offsetHeight;
     if (typeof requestAnimationFrame !== 'function') {

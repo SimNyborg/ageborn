@@ -40,6 +40,12 @@ for (const viewport of [
       await page.getByTestId(`dex-chip-${age}`).click();
       await expectAt(page, age);
     }
+    // a filter changes what the sections hold: the next jump measures again and still lands
+    await page.getByTestId('dex-own').getByText('Missing').click();
+    for (const age of ['cosmic', 'medieval']) {
+      await page.getByTestId(`dex-chip-${age}`).click();
+      await expectAt(page, age);
+    }
     // the measuring pass lets go: the sections are lazy again
     await expect(page.locator('.dex.is-measuring')).toHaveCount(0);
     expect(problems.errors).toEqual([]);
