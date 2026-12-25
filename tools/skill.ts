@@ -690,7 +690,7 @@ export async function runSkill(o: SkillOptions, content: CompiledContent = gameC
       if (!s) continue;
       const vGap = M === 'full' ? (inBand(s.gapMedianSec, { min: T.sk5.gapMedian[0], max: T.sk5.gapMedian[1] }) && s.gapP90Sec <= T.sk5.gapP90 ? 'pass' : 'fail') : 'info';
       row({ row: 'SK5', kind: 'gate', metric: `Tier VII mirror (${f}): gap between first evolves, median and p90`, value: `${fmtNum(s.gapMedianSec, 1)} s; p90 ${fmtNum(s.gapP90Sec, 1)} s (n ${s.matches})`, target: `median ${T.sk5.gapMedian[0]}-${T.sk5.gapMedian[1]} s, p90 ≤ ${T.sk5.gapP90} s`, verdict: vGap as Verdict });
-      row({ row: 'SK5', kind: 'gate', metric: `Tier VII mirror (${f}): the first evolver wins`, value: pct(s.firstWins), target: band({ min: T.sk5.firstWins[0], max: T.sk5.firstWins[1] }), verdict: judge(M, 'gate', s.firstWins.value, { min: T.sk5.firstWins[0], max: T.sk5.firstWins[1] }, { percent: true }) });
+      row({ row: 'SK5', kind: 'gate', metric: `Tier VII mirror (${f}): the first evolver wins (of the decided matches where one side evolved first; draws, same-tick evolves and matches without an evolve left out, n shown)`, value: pct(s.firstWins), target: band({ min: T.sk5.firstWins[0], max: T.sk5.firstWins[1] }), verdict: judge(M, 'gate', s.firstWins.value, { min: T.sk5.firstWins[0], max: T.sk5.firstWins[1] }, { percent: true }) });
       row({
         row: 'SK5',
         kind: 'report',
@@ -907,7 +907,7 @@ export function skillSections(r: Report<SkillData>): string[] {
     out.push('## Tier VII mirrors (timeline rows)', '');
     out.push(
       markdownTable(
-        ['Mirror', 'Matches', 'Median length', 'Bell', 'Evolve gap median / p90', 'First evolver wins', 'Lead changes', 'Winner trailed ≥ 20', 'Loser damage before Overdrive', 'Time left at first 25-point lead', 'Army-lead holder wins', 'Trade leader wins', 'First evolve (median)', 'Army leader at 3:00 wins'],
+        ['Mirror', 'Matches', 'Median length', 'Bell', 'Evolve gap median / p90', 'First evolver wins (ties left out)', 'Lead changes', 'Winner trailed ≥ 20', 'Loser damage before Overdrive', 'Time left at first 25-point lead', 'Army-lead holder wins', 'Trade leader wins', 'First evolve (median)', 'Army leader at 3:00 wins'],
         mk.map((k) => {
           const s = d.mirrors[k] as MirrorStats;
           return [k, s.matches, `${fmtNum(s.medianSec, 0)} s`, `${fmtNum(s.bellPct, 1)}%`, `${fmtNum(s.gapMedianSec, 1)} / ${fmtNum(s.gapP90Sec, 1)} s`, pct(s.firstWins), fmtNum(s.leadChangesMedian, 1), pct(s.trailed), `${fmtNum(s.earlyShareMedianPct, 1)}%`, `${fmtNum(s.timeLeftMedianSec, 0)} s`, pct(s.leadTimeWins), pct(s.tradeWins), `${fmtNum(s.firstEvolveMedianSec, 1)} s`, pct(s.leaderAt3Wins)];

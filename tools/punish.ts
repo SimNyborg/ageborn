@@ -107,7 +107,12 @@ export function punishCells(o: Omit<PunishOptions, 'workers' | 'onProgress'>): C
     const arms: [string, readonly string[]][] = [['live', []], ['rules', o.rules], ...(o.floorAblation ? ([['home', ['floor-home']], ['counter', ['floor-counter']], ['turrets', ['floor-turrets']]] as [string, string[]][]) : [])];
     for (const [arm, r] of arms) {
       if (arm === 'rules' && r.length === 0) continue;
-      if (arm === 'live' || arm === 'rules') for (const p of ['bait_wave', 'plain_wave'] as const) cells.push({ tag: `floor.${arm}.${p}.7`, a: proxy(p), b: bot(7, r), matches: o.guardMatches, level: o.level });
+      // Tier VII as the design names it; tiers 0-II in Arena 1 as well, since Home defence reaches tiers 0-VI only and
+      // both scripts lose (nearly) every match against tiers V and VII today.
+      if (arm === 'live' || arm === 'rules') {
+        for (const p of ['bait_wave', 'plain_wave'] as const) cells.push({ tag: `floor.${arm}.${p}.7`, a: proxy(p), b: bot(7, r), matches: o.guardMatches, level: o.level });
+        for (const t of [0, 1, 2]) for (const p of ['bait_wave', 'plain_wave'] as const) cells.push({ tag: `floor.${arm}.${p}.${t}`, a: proxy(p), b: bot(t, r), matches: o.guardMatches, level: o.floorLevel });
+      }
       for (const t of [0, 1, 2]) for (const p of ['bait_switch', 'cheap_spam'] as const) cells.push({ tag: `floor.${arm}.${p}.${t}`, a: proxy(p), b: bot(t, r), matches: o.guardMatches, level: o.floorLevel });
     }
   }
@@ -317,7 +322,13 @@ export async function runPunish(o: PunishOptions, content: CompiledContent = gam
     if (by.has(`floor.${arm}.bait_wave.7`)) {
       const bw = gap(arm, 'bait_wave', 'plain_wave', [7]);
       guards.push({ id: 'bait_wave', arm, gap: bw });
-      checks.push({ id: `floor.${arm}.bait_wave`, metric: `Guard (${arm}): bait_wave minus plain_wave vs tier VII, points`, target: 'no better than today (+0.8 / +2.4)', value: pts(bw), verdict: 'info' });
+      const wins = `bait ${rate(H[`floor.${arm}.bait_wave.7`])}, plain ${rate(H[`floor.${arm}.plain_wave.7`])}`;
+      checks.push({ id: `floor.${arm}.bait_wave`, metric: `Guard (${arm}): bait_wave minus plain_wave vs tier VII, points`, target: 'no better than today (+0.8 / +2.4); the floor does not reach tier VII', value: `${pts(bw)} (${wins})`, verdict: 'info' });
+    }
+    if (by.has(`floor.${arm}.bait_wave.0`)) {
+      const bw = gap(arm, 'bait_wave', 'plain_wave', [0, 1, 2]);
+      guards.push({ id: 'bait_wave.low', arm, gap: bw });
+      checks.push({ id: `floor.${arm}.bait_wave.low`, metric: `Guard (${arm}): bait_wave minus plain_wave vs tiers 0-II (L${o.floorLevel}), points`, target: 'the rules arm no better than the live arm', value: pts(bw), verdict: 'info' });
     }
     // The lead's decision 2: the guard is the switch against the floor bots minus the switch against live bots.
     if (arm !== 'live' && by.has('floor.live.bait_switch.0')) {
