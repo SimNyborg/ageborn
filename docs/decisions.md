@@ -4477,3 +4477,25 @@ Drop 2's first release-size table (8e45d24, against drop 1) passes G9, SIG and L
   The Spotting shots are counted in real games first; with under one per match, the Flare Spotter's flare reaches 400 lu.
 - **The Square: numbers first** (fire rate no longer halved, +100% against a charge, trigger 200 lu). A rule only if no
   numbers reach +2: a charge's multiplier does not apply to a Square member.
+
+## Signatures drop 2 (SIG-LEAD, F2 round 1): what the lead changed and why (2026-12-25)
+
+PLAN-2 8.4 holds the readings. The decisions:
+- **Run 1's drop-2 rows are not used for levers.** They were read on drop 1's matrix. On X2 the bots pick
+  counters that know drop 2's cards, and rows move by up to 20 points. Levers are read on X2 against fresh drop-1 rows
+  of the F1e tree.
+- **A mark draws a spotter's fire** (`spotClass`, drop-2 economy only). With the extra reach alone, Spotting fired
+  0.05 shots a match. With the rule it still adds about 0 in the lane, because the fights are compact. The rule stays,
+  as what a player expects a flare to do. Spotting's weak effect goes to the owner.
+- **The bots guard their gate against an unblocked raider** (`raidGuardWanted`, drop-2 content only through
+  `CardBook.sig2Active`). The raiders' G1 rows need more HP, and at that HP a raider-only rush won 78% because the
+  bots answered raids with turrets alone. The guard brings it to about 25%. Holding the raiders back stays the owner's
+  call: the approved order takes the early ages' raiders first.
+- **The Corsair keeps today's hook.** The drop's longer pull turned a named counter (the Cuirassier) into a loser of
+  that duel.
+- **The Square's numbers, not a rule.** The charge rule planned in 8.1 item 6 already exists (`damage.ts` takes a charge
+  hit on a Square member at ×1).
+- **A drop's tuning leaves the age's Infantry damage alone.** A levy takes those numbers (A16.14.3), so the Riveter
+  keeps 42.
+- **The Carbineer's probe is the Carbineer itself, played as today's card.** Its unchanged same-group cards are all
+  its named counters.
