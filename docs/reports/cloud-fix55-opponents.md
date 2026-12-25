@@ -3,6 +3,18 @@
 Brief: `docs/design-history/item55-audit-2.md` section 5.5 (design-2, then design-1, then design-4). Branch
 `fix55-opponents`, from `origin/main-ipy06f` at `baa4de7d`.
 
+## Round 4: PASS (merge-ready 073ec7efb9aa7bb98262e94bcaffd50c72864ac7)
+
+Nothing to fix. The reviewer's four nits are for item 58 and are added to "What item 58's phase B must keep" below:
+
+- Gate on at least 300 paired seeds, or on pooled samples: one 160-seed run swings 11-13 points on some Twins levels
+  and Arena 8 Full War read +6.2 on my seeds and -10.1 on the reviewer's (pooled, both fine).
+- Look first at the Twins' Gunpowder L8 and Cosmic L3 when change 10 reruns the War Path: a little harder on both
+  samples (-5 to -7), already under their role bands on live.
+- Drop `recruits.byArena[8]` once the anchors are refit on found players: a watchful Arena 8 player could notice that
+  a found player rarely fields Rares or Epics from Gunpowder on.
+- Move `recruits` onto `Content`, so the schema and the content hash cover it (`byArena` included).
+
 ## Push 4: review rounds 2 and 3
 
 READY FOR REVIEW: ec9bc4715dd95aa70da01d80a383cccdd667f5ed review rounds 2 and 3 (round 3 FIX 1 the Twins' Modern and Future, b86e2543; round 2 FIX 1 / round 3 FIX 2 Arena 8, b7d03778; round 2 FIX 2 / round 3 FIX 3 the fixture request, 84af7c1b), merged with `origin/main-ipy06f` at `028d4abd`; the report commit on top holds only this report
@@ -283,6 +295,8 @@ PASS at `16cc1be0`, no FIX. The three nits:
 - (Push 3) Change 10: the Twins' plan from push 3 becomes one of their plans (Ada's and Ivo's ages alternate), and the
   six trimmed plans in `docs/requests/item58-change10-general-plans.md` are the measured starting point for the rest.
   Leave Cosmic alone, or change item 15's Moon plans with it.
+- (Round 4) Gate on 300+ paired seeds or pooled runs; check the Twins' Gunpowder L8 and Cosmic L3 first; drop
+  `recruits.byArena[8]` after the refit; move `recruits` onto `Content` (schema and hash).
 
 ## Push 1: design-2
 
