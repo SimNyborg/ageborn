@@ -143,7 +143,7 @@ import {
 import type { HomeTraceEntry, RuleKit } from './rules';
 import type { TierParams } from './tiers';
 import { foeValueIn, type PowerSlotView, type View, type WeightsBp } from './view';
-import { chooseTurretRank, foeWaveGathering, RANK3_HORIZON_TICKS, RANK_BEFORE_WAVE_BONUS, turretRankScore } from './paths';
+import { calmRankScore, chooseTurretRank, foeWaveGathering, RANK3_HORIZON_TICKS, RANK_BEFORE_WAVE_BONUS, researchGapWith, turretRankScore } from './paths';
 
 /** A scored candidate action. */
 export interface Scored {
@@ -1020,7 +1020,9 @@ export class Brain {
     if (!v.ageUncertain && !P.neverRanksTurrets && !(t.turretRankTiming && waveOut)) {
       const rank = chooseTurretRank(book, v, t.turretRankMax, t.turretRebuild);
       const before = t.turretRankTiming && rank !== null && foeWaveGathering(v.foes, e.midLane) ? mulBp(RANK_BEFORE_WAVE_BONUS, fSpare(v.gold, rank.cost)) : 0;
-      if (rank) add(rank, turretRankScore(rank, v.gold, W.turret, P.turretRankBiasBp, this.popCapped(v)) + before);
+      // Gate 2 option (a) (A.7; only on an overlay that carries it): a rank in a calm moment, no enemy on the bot's half.
+      const calm = rank !== null ? calmRankScore(book.content, rank, v.gold, !v.foes.some((u) => u.p <= e.midLane)) : 0;
+      if (rank) add(rank, turretRankScore(rank, v.gold, W.turret, P.turretRankBiasBp, this.popCapped(v)) + before + calm);
     }
 
     // Economy income research (the Treasury before A18.5.4).
@@ -1295,7 +1297,8 @@ export class Brain {
     // A2.10.1: with no Final Bell (Last Base Standing) the war goes on through Siege, so research does too.
     if (v.research.current !== null || (v.phase === 'siege' && clock.finalBell !== null)) return false;
     if (clock.finalBell !== null && clock.finalBell - v.now < RESEARCH_HORIZON_TICKS) return false;
-    return v.now >= t.researchFromTicks && v.now - this.researchTick >= t.researchGapTicks;
+    // Gate 2 option (b) (A.7; only on an overlay that carries it): a shorter gap between research starts.
+    return v.now >= t.researchFromTicks && v.now - this.researchTick >= researchGapWith(this.cfg.book.content, t.researchGapTicks);
   }
 
   /**

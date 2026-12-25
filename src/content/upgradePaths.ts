@@ -12,14 +12,19 @@
  * plays on the other, and the overlay validates like any content.
  */
 import { hashCanonical } from '@/core/hash';
-import { councilThree, turretPaths } from './raw/upgradePaths';
+import { councilThree, turretPaths, UPGRADE_BOT_OPTIONS, type UpgradeBotOption } from './raw/upgradePaths';
 import type { Content } from './types';
 import { cloneData, deepFreeze } from './util';
+
+export type { UpgradeBotOption } from './raw/upgradePaths';
 
 /** The live game plays without upgrade paths until the switch-on commit (addendum A.2). */
 export const LIVE_UPGRADE_PATHS = false;
 
-const cache = new WeakMap<Content, Content>();
+/** The gate 2 bot options (addendum A.7), by name. */
+export const UPGRADE_BOT_OPTION_IDS = Object.keys(UPGRADE_BOT_OPTIONS) as UpgradeBotOption[];
+
+const cache = new WeakMap<Content, Map<string, Content>>();
 
 /** Is this content the `upgradePaths` overlay (it carries the turret path table)? */
 export function hasUpgradePaths(c: { turretPaths?: unknown }): boolean {
@@ -27,17 +32,25 @@ export function hasUpgradePaths(c: { turretPaths?: unknown }): boolean {
 }
 
 /**
- * `base` with War Council III and the turret paths (compiled once per base content, then frozen). Works on any
- * compiled content (the live content or a signature drop's); applying it twice returns the same object.
+ * `base` with War Council III and the turret paths (compiled once per base content and bot option, then frozen).
+ * Works on any compiled content (the live content or a signature drop's); applying it to an overlaid content returns
+ * that content. `bot` adds one of the gate 2 bot options (A.7) to the turret path table, which only the AI reads; the
+ * option is part of the hash, so a replay recorded with one never plays with another.
  */
-export function withUpgradePaths(base: Content): Content {
+export function withUpgradePaths(base: Content, bot: UpgradeBotOption | null = null): Content {
   if (hasUpgradePaths(base)) return base;
-  const hit = cache.get(base);
+  const key = bot ?? '';
+  let byBot = cache.get(base);
+  const hit = byBot?.get(key);
   if (hit) return hit;
   const research = cloneData(councilThree);
-  const paths = cloneData(turretPaths);
+  const paths = bot === null ? cloneData(turretPaths) : { ...cloneData(turretPaths), bot: cloneData(UPGRADE_BOT_OPTIONS[bot]) };
   const hash = hashCanonical({ base: base.hash, overlay: 'upgradePaths', research, turretPaths: paths });
   const c = deepFreeze({ ...base, hash, research, turretPaths: paths }) as Content;
-  cache.set(base, c);
+  if (!byBot) {
+    byBot = new Map();
+    cache.set(base, byBot);
+  }
+  byBot.set(key, c);
   return c;
 }

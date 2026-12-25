@@ -15,13 +15,15 @@ import { Brain, type DecisionTrace } from '../brain';
 import { Ledger } from '../ledger';
 import { BotMemory } from '../memory';
 import { FoeGoldEstimator } from '../estimate';
-import { chooseTurretRank, heavyShareBp, queueMaxWith, RANK3_HORIZON_TICKS, rankDefence, trainCostWith, turretRankScore } from '../paths';
+import { botOptionsOf, calmRankScore, chooseTurretRank, heavyShareBp, queueMaxWith, RANK3_HORIZON_TICKS, rankDefence, researchGapWith, trainCostWith, turretRankScore } from '../paths';
 import { BALANCED_WEIGHTS, personalityFor, weightsBp, type Weights } from '../personalities';
 import { tierParams, type TierParams } from '../tiers';
 import { buildView } from '../view';
 import { content, observation, sideConfig, unit } from './helpers';
 
 const PATHS = withUpgradePaths(content as Content) as CompiledContent;
+const CALM_PATHS = withUpgradePaths(content as Content, 'calm') as CompiledContent;
+const GAP_PATHS = withUpgradePaths(content as Content, 'gap') as CompiledContent;
 const liveBook = cardBook(content);
 const pathBook = cardBook(PATHS);
 const generals = content.generals as { list: Record<string, { weights: Weights }> };
@@ -243,3 +245,60 @@ describe('whole matches on the overlay', () => {
     expect(live.r.commands.some((c) => c.t === 'turretRank')).toBe(false);
   });
 });
+
+describe('the gate 2 bot options (addendum A.7, phase 4)', () => {
+  const calmBook = cardBook(CALM_PATHS);
+  // The bot is side 1 here (helpers): a side 0 troop at 400 lu stands on its half.
+  const foeNear = [unit(0, 'bonker', 400)];
+
+  it('the default overlay carries neither option; each option is its own content', () => {
+    expect(botOptionsOf(content)).toBeNull();
+    expect(botOptionsOf(PATHS)).toBeNull();
+    expect(botOptionsOf(CALM_PATHS)?.calmRankBp).toBeGreaterThan(0);
+    expect(botOptionsOf(GAP_PATHS)?.researchGapBp).toBeGreaterThan(0);
+    expect(new Set([PATHS.hash, CALM_PATHS.hash, GAP_PATHS.hash]).size).toBe(3);
+    expect(withUpgradePaths(content as Content, 'calm')).toBe(CALM_PATHS);
+  });
+
+  it('(a) a calm rank: scored only with the option, no enemy on the bot\'s half and gold to spare', () => {
+    const a = { kind: 'turretRank' as const, mount: 0, rank: 1, cost: 100 * MILLI };
+    expect(calmRankScore(PATHS, a, 900 * MILLI, true)).toBe(0);
+    expect(calmRankScore(CALM_PATHS, a, 900 * MILLI, false)).toBe(0);
+    expect(calmRankScore(CALM_PATHS, a, 900 * MILLI, true)).toBe(botOptionsOf(CALM_PATHS)?.calmRankBp);
+    expect(calmRankScore(CALM_PATHS, a, 100 * MILLI, true)).toBe(0);
+    // In a decision: the calm term lifts the rank's score, an enemy on the bot's half takes it away.
+    const plain = rankOf(decide(pathBook, brainFor(pathBook, { tierOverride: CALM }), quiet()))!.score;
+    const calm = rankOf(decide(calmBook, brainFor(calmBook, { tierOverride: CALM }), quiet()))!.score;
+    expect(calm).toBeGreaterThan(plain);
+    const pressed = (book: CardBook) => rankOf(decide(book, brainFor(book, { tierOverride: CALM }), quiet({ units: foeNear })))?.score ?? 0;
+    expect(pressed(calmBook)).toBe(pressed(pathBook));
+  });
+
+  it('(b) a shorter research gap: the tier\'s gap times the option\'s share, unchanged without it', () => {
+    const gap = tierParams(5).researchGapTicks;
+    expect(researchGapWith(content, gap)).toBe(gap);
+    expect(researchGapWith(PATHS, gap)).toBe(gap);
+    expect(researchGapWith(GAP_PATHS, gap)).toBe(Math.trunc((gap * (botOptionsOf(GAP_PATHS)?.researchGapBp ?? 0)) / 10000));
+    expect(researchGapWith(GAP_PATHS, gap)).toBeLessThan(gap);
+  });
+
+  it('whole matches: (a) ranks more turrets and (b) starts more research than the default overlay, deterministically', { timeout: 60000 }, () => {
+    const play = (c: CompiledContent, seed: number) => {
+      const sim = createSim({ seed, format: 'standard', content: c, sides: [sideConfig(c), sideConfig(c)] });
+      const seats = [0, 1].map((side) => ({ side: side as 0 | 1, controller: createBot(botProfile(c, { generalId: BALANCED_BRAIN_ID, tier: 5 }), side as 0 | 1, seed, c) }));
+      const r = runHeadless(sim, seats, { maxTicks: 20000 });
+      return { ranks: r.commands.filter((x) => x.t === 'turretRank').length, research: r.commands.filter((x) => x.t === 'research').length, commands: r.commands };
+    };
+    let ranks = [0, 0];
+    let research = [0, 0];
+    for (const seed of [11, 12, 13]) {
+      const base = play(PATHS, seed);
+      ranks = [ranks[0]! + base.ranks, ranks[1]! + play(CALM_PATHS, seed).ranks];
+      research = [research[0]! + base.research, research[1]! + play(GAP_PATHS, seed).research];
+    }
+    expect(ranks[1]).toBeGreaterThan(ranks[0]!);
+    expect(research[1]).toBeGreaterThan(research[0]!);
+    expect(play(CALM_PATHS, 11).commands).toEqual(play(CALM_PATHS, 11).commands);
+  });
+});
+

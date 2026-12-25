@@ -3,7 +3,7 @@
  *
  *   npx tsx tools/sim-cli.ts balance   [--mode smoke|full] [--matches N] [--mirror N] [--cards a,b] [--formats short,standard,full]
  *                                      [--tier 5] [--level 7] [--seed 1] [--workers N]
- *                                      [--no-mirror] [--no-scenarios] [--no-gate] [--patch file.json]
+ *                                      [--no-mirror] [--no-scenarios] [--no-gate] [--patch file.json] [--upgrades 1 [--upgrades-bot calm|gap]]
  *   npx tsx tools/sim-cli.ts exploits  [--mode smoke|full] [--matches N] [--proxies a,b] [--formats short,standard] [--tier 7] [--workers N] [--no-a18] [--no-power-rows] [--no-lane] [--lane-matches N] [--no-gate] [--patch file.json]
  *   npx tsx tools/sim-cli.ts strength  [--mode smoke|full] [--matches N] [--pairs N] [--tiers 2,4,6,8,10] [--proxies a,b]
  *                                      [--formats short,standard,full] [--general echo] [--level 7] [--workers N] [--no-gate]
@@ -53,7 +53,7 @@ import { runSkill, SKILL_ROWS, skillDefaults, skillSections, type SkillRow } fro
 import { bool, int, list, parseArgs, str, type Args } from './lib/args';
 import { HeadlessMatch } from './lib/driver';
 import { PATCH_ENV, patchedGameContent } from './lib/patch';
-import { parseUpgrades, setUpgrades, upgradesOn, upgradesParams, upgradesReportDir, upgradesTitle } from './lib/upgrades';
+import { parseUpgrades, parseUpgradesBot, setUpgrades, setUpgradesBot, upgradesOn, upgradesParams, upgradesReportDir, upgradesTitle } from './lib/upgrades';
 import { dropParams, dropReportDir, dropTitle, isDropRun, parseDrop, referenceContent, referenceDrop, setSignatureDrop, signatureDrop } from './lib/signatures';
 import { BALANCED_GENERAL, matchTickCap, seatLabel, type SeatSpec } from './lib/jobs';
 import { MatchTally } from './lib/metrics';
@@ -194,7 +194,7 @@ match: play signature drop n's content, DESIGN A18.17.13; workers inherit it thr
 reports name the drop and content hash and go to reports/sig<n>/ unless --out). Unknown flags are refused.`;
 
 /** Flags every command takes. */
-const COMMON_FLAGS = ['out', 'gate', 'workers', 'upgrades'];
+const COMMON_FLAGS = ['out', 'gate', 'workers', 'upgrades', 'upgrades-bot'];
 
 /** The flags of each command; anything else is a typo and must not silently start a default run. */
 export const COMMAND_FLAGS: Record<string, readonly string[]> = {
@@ -351,6 +351,10 @@ export async function main(argv: readonly string[]): Promise<number> {
   if (bool(a, 'lead', false)) setLead(true);
   // `--upgrades 1`: War Council III and the turret paths (queue item 12 prototype); workers inherit it too.
   if (a.flags['upgrades'] !== undefined) setUpgrades(parseUpgrades(String(a.flags['upgrades'])));
+  if (a.flags['upgrades-bot'] !== undefined) {
+    if (!upgradesOn()) throw new Error('--upgrades-bot needs --upgrades 1');
+    setUpgradesBot(parseUpgradesBot(String(a.flags['upgrades-bot'])));
+  }
   switch (command) {
     case 'lead': {
       const d = leadDefaults(mode(a));

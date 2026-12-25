@@ -9,8 +9,10 @@
  * - **The score** is the Modernise shape (spare gold, turret weight) plus a term while the army sits at the pop cap,
  *   when gold has nowhere better to go. Moss ranks eagerly; Kettle never ranks (personality fields).
  * - **Guildhall** shortens the queue: the view's `queueMax` reads the owned picks.
+ * - **The gate 2 options** (addendum A.7, phase 4; only when the overlay carries `turretPaths.bot`): (a) a rank in
+ *   calm moments, (b) a shorter research gap. Neither is on in the default overlay.
  */
-import type { CompiledContent, ResearchView, TurretPathRules } from '@/contracts';
+import type { CompiledContent, ResearchView, TurretPathBotOptions, TurretPathRules } from '@/contracts';
 import { BP, MILLI, msToTicks, queueMaxOwned, TICKS_PER_SECOND, unitCostCutBp } from '@/core';
 import type { BotAction } from './actions';
 import type { CardBook } from './book';
@@ -174,4 +176,27 @@ export function turretRankScore(a: RankAction, gold: number, turretWeightBp: num
 export function rankBusyTicks(content: CompiledContent): number {
   const p = turretPathsOf(content);
   return p ? msToTicks(p.refitMs) + 1 : 0;
+}
+
+/** The gate 2 bot options the content carries (addendum A.7), or null (the default overlay and the live game). */
+export function botOptionsOf(content: CompiledContent): TurretPathBotOptions | null {
+  return turretPathsOf(content)?.bot ?? null;
+}
+
+/** The tier's research gap under option (b), ticks: `gapTicks` itself without it. */
+export function researchGapWith(content: CompiledContent, gapTicks: number): number {
+  const bp = botOptionsOf(content)?.researchGapBp;
+  return bp === undefined ? gapTicks : Math.trunc((gapTicks * bp) / BP);
+}
+
+/**
+ * Option (a), a rank in a calm moment, bp: `calmRankBp` × f_spare (full at 300 gold over the price, so the rank takes
+ * gold the bot has to spare, not the last coin). 0 without the option or while an enemy is on the bot's half (`calm`
+ * false). It does not wait for the bot's saving goal: the bots nearly always save for one, and a rank that waited for
+ * gold beyond it was never bought (a probe of 4 Standard mirrors: 7 ranks with and without the option).
+ */
+export function calmRankScore(content: CompiledContent, a: RankAction, gold: number, calm: boolean): number {
+  const bp = botOptionsOf(content)?.calmRankBp;
+  if (bp === undefined || !calm) return 0;
+  return mulBp(bp, fSpare(gold, a.cost));
 }

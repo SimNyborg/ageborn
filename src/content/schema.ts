@@ -486,6 +486,7 @@ export const TurretPathsSchema = v.strictObject({
   sellRefundBp: bp,
   rankNameKeys: v.tuple([key, key]),
   rankDescKeys: v.tuple([key, key]),
+  bot: v.optional(v.strictObject({ calmRankBp: v.optional(pos), researchGapBp: v.optional(v.pipe(pos, v.maxValue(10000))) })),
 });
 const ResearchPickSchema = v.strictObject({
   id: v.pipe(v.string(), v.regex(/^[a-z]+(\.[a-zA-Z]+)?\.[a-z_]+$/, 'research ids look like "economy.granary" or "troops.infantry.mail"')),

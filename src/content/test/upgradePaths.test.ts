@@ -9,7 +9,7 @@ import { SIGNATURE_DROP_IDS, contentFor } from '../drops';
 import { content } from '../index';
 import { councilThree, turretPaths } from '../raw/upgradePaths';
 import { validateContent } from '../schema';
-import { LIVE_UPGRADE_PATHS, hasUpgradePaths, withUpgradePaths } from '../upgradePaths';
+import { LIVE_UPGRADE_PATHS, UPGRADE_BOT_OPTION_IDS, hasUpgradePaths, withUpgradePaths } from '../upgradePaths';
 
 describe('upgradePaths overlay', () => {
   it('is off in the live game; the live content stays without it and still validates', () => {
@@ -58,5 +58,23 @@ describe('upgradePaths overlay', () => {
       expect(o.units).toBe(d.units);
       expect(validateContent(o)).toEqual([]);
     }
+  });
+
+  it('the gate 2 bot options (A.7): each validates and has its own hash; the default overlay carries none', () => {
+    const c = withUpgradePaths(content);
+    expect(c.turretPaths?.bot).toBeUndefined();
+    expect(withUpgradePaths(content, null)).toBe(c);
+    const hashes = new Set([content.hash, c.hash]);
+    for (const id of UPGRADE_BOT_OPTION_IDS) {
+      const o = withUpgradePaths(content, id);
+      expect(o.turretPaths?.bot).toBeDefined();
+      expect(o.research).toEqual(c.research);
+      expect(validateContent(o)).toEqual([]);
+      expect(withUpgradePaths(content, id)).toBe(o);
+      hashes.add(o.hash);
+    }
+    expect(hashes.size).toBe(2 + UPGRADE_BOT_OPTION_IDS.length);
+    const bad = { ...c, turretPaths: { ...c.turretPaths!, bot: { researchGapBp: 20000 } } };
+    expect(validateContent(bad as never).map((i) => i.path).join(' ')).toContain('turretPaths');
   });
 });

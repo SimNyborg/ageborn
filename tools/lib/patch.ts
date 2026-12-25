@@ -15,7 +15,7 @@ import path from 'node:path';
 import type { CompiledContent } from '../../src/contracts';
 import { fnv1a32 } from '../../src/core';
 import { dropContent, signatureDrop } from './signatures';
-import { upgradesOn, withUpgrades } from './upgrades';
+import { upgradesBot, upgradesOn, withUpgrades } from './upgrades';
 
 export const PATCH_ENV = 'AGEBORN_PATCH';
 
@@ -48,10 +48,11 @@ export function patchedGameContent(): CompiledContent {
   const drop = signatureDrop();
   // Queue item 12 prototype: `--upgrades 1` plays War Council III and the turret paths on top of the drop.
   const paths = upgradesOn();
-  const base = withUpgrades(dropContent(drop), paths);
+  const bot = upgradesBot();
+  const base = withUpgrades(dropContent(drop), paths, bot);
   const file = process.env[PATCH_ENV];
   if (!file) return base;
-  const key = `${drop}|${paths ? 1 : 0}|${file}`;
+  const key = `${drop}|${paths ? 1 : 0}|${bot ?? ''}|${file}`;
   if (cached?.key === key) return cached.content;
   const patch = JSON.parse(readFileSync(file, 'utf8')) as Json;
   const content = applyPatch(base, patch, path.basename(file, path.extname(file)));

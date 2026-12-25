@@ -14,7 +14,7 @@
  *
  * Units: gold, ms, lu and bp, like the other raw tables.
  */
-import type { ResearchAiHint, ResearchClass, ResearchEffect, ResearchPickDef, ResearchRules, ResearchTrack, TurretPathRules } from '@/contracts/content';
+import type { ResearchAiHint, ResearchClass, ResearchEffect, ResearchPickDef, ResearchRules, ResearchTrack, TurretPathBotOptions, TurretPathRules } from '@/contracts/content';
 import { research as live } from './research';
 
 function pick(track: ResearchTrack, group: ResearchClass | null, rank: 1 | 2 | 3, side: 0 | 1, slug: string, aiHint: ResearchAiHint, effects: ResearchEffect[]): ResearchPickDef {
@@ -143,3 +143,18 @@ export const turretPaths: TurretPathRules = {
   rankNameKeys: ['paths.turret.reinforced.name', 'paths.turret.drilled.name'],
   rankDescKeys: ['paths.turret.reinforced.desc', 'paths.turret.drilled.desc'],
 };
+
+/**
+ * The gate 2 proposals for the owner (addendum A.7, phase 4): the bots' upgrade share is about 1 coin in 5, the owner
+ * asked for about 1 in 4, and no price moves it. Each is an AI option the overlay can carry (`withUpgradePaths(c,
+ * 'calm')`, `sim-cli --upgrades 1 --upgrades-bot calm`); the default overlay carries neither.
+ * - `calm`: (a) the bots also rank a turret in calm moments, when no enemy is on their half and the gold is spare.
+ * - `gap`: (b) the bots start research sooner after the last one (the tier's gap times this share).
+ */
+export const UPGRADE_BOT_OPTIONS = {
+  calm: { calmRankBp: 9000 },
+  gap: { researchGapBp: 5500 },
+} as const satisfies Record<string, TurretPathBotOptions>;
+
+export type UpgradeBotOption = keyof typeof UPGRADE_BOT_OPTIONS;
+

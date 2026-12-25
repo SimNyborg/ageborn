@@ -8,13 +8,17 @@
  *
  * An upgrade-paths run names itself in every report (title, `params.upgradePaths`, `params.contentHash`) and writes to
  * `<reports>/paths/` unless `--out` says otherwise, so its reports never pass for live ones.
+ *
+ * `--upgrades-bot calm|gap` (env `AGEBORN_UPGRADES_BOT`, only with `--upgrades 1`) adds one of the gate 2 bot options
+ * of addendum A.7 to the overlay; the title and params name it.
  */
 import path from 'node:path';
 import type { CompiledContent } from '../../src/contracts';
-import { withUpgradePaths } from '../../src/content/upgradePaths';
+import { UPGRADE_BOT_OPTION_IDS, withUpgradePaths, type UpgradeBotOption } from '../../src/content/upgradePaths';
 import type { Content } from '../../src/content/types';
 
 export const UPGRADES_ENV = 'AGEBORN_UPGRADES';
+export const UPGRADES_BOT_ENV = 'AGEBORN_UPGRADES_BOT';
 
 /** `--upgrades` text: 1 (on) or 0 (off). Throws otherwise. */
 export function parseUpgrades(text: string): boolean {
@@ -35,9 +39,28 @@ export function setUpgrades(on: boolean): void {
   else delete process.env[UPGRADES_ENV];
 }
 
-/** The content with the switch applied (`base` itself when off). */
-export function withUpgrades(base: CompiledContent, on: boolean = upgradesOn()): CompiledContent {
-  return on ? (withUpgradePaths(base as Content) as CompiledContent) : base;
+/** `--upgrades-bot` text: one of the gate 2 bot options (`calm`, `gap`), or `none`. Throws otherwise. */
+export function parseUpgradesBot(text: string): UpgradeBotOption | null {
+  if (text === 'none' || text === '') return null;
+  const id = UPGRADE_BOT_OPTION_IDS.find((x) => x === text);
+  if (id === undefined) throw new Error(`--upgrades-bot wants ${[...UPGRADE_BOT_OPTION_IDS, 'none'].join(', ')}, got "${text}"`);
+  return id;
+}
+
+/** The bot option the tools play (the env; null when unset or when the switch is off). */
+export function upgradesBot(env: NodeJS.ProcessEnv = process.env): UpgradeBotOption | null {
+  return upgradesOn(env) ? parseUpgradesBot(env[UPGRADES_BOT_ENV] ?? '') : null;
+}
+
+/** Sets the bot option for this process and its worker threads (null clears the env). */
+export function setUpgradesBot(bot: UpgradeBotOption | null): void {
+  if (bot !== null) process.env[UPGRADES_BOT_ENV] = bot;
+  else delete process.env[UPGRADES_BOT_ENV];
+}
+
+/** The content with the switch applied (`base` itself when off), with the env's bot option when on. */
+export function withUpgrades(base: CompiledContent, on: boolean = upgradesOn(), bot: UpgradeBotOption | null = on ? upgradesBot() : null): CompiledContent {
+  return on ? (withUpgradePaths(base as Content, bot) as CompiledContent) : base;
 }
 
 /** The reports folder of an upgrade-paths run: `<base>/paths` (`base` when off). */
@@ -47,12 +70,14 @@ export function upgradesReportDir(base: string, on: boolean = upgradesOn()): str
 
 /** What an upgrade-paths run's report adds to its params (nothing when off). */
 export function upgradesParams(content: CompiledContent, on: boolean = upgradesOn()): Record<string, unknown> {
-  return on ? { upgradePaths: true, contentHash: content.hash } : {};
+  const bot = on ? upgradesBot() : null;
+  return on ? { upgradePaths: true, ...(bot !== null ? { upgradesBot: bot } : {}), contentHash: content.hash } : {};
 }
 
 /** A report title with the switch (unchanged when off). */
 export function upgradesTitle(title: string, on: boolean = upgradesOn()): string {
-  return on ? `${title}, upgrade paths` : title;
+  const bot = on ? upgradesBot() : null;
+  return on ? `${title}, upgrade paths${bot !== null ? ` (bot option ${bot})` : ''}` : title;
 }
 
 /** One choice of two (a Council pair or the turret fork) and how often tier V took each side of it (A.7 gate 5). */

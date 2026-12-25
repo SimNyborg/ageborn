@@ -1196,6 +1196,22 @@ export interface TurretPathRules {
   sellRefundBp: number;
   rankNameKeys: [string, string];
   rankDescKeys: [string, string];
+  /**
+   * Bot options for the owner's gate 2 choice (addendum A.7, phase 4): read only by the AI, never by the sim. Absent
+   * in the prototype's default overlay, so the bots play as phase 2 built them.
+   */
+  bot?: TurretPathBotOptions;
+}
+
+/** The two gate 2 proposals (addendum A.7), each a number the AI reads; both off when absent. */
+export interface TurretPathBotOptions {
+  /**
+   * (a) Rank in calm moments: with no enemy on the bot's half, a turret rank scores this, × f_spare of the gold left
+   * after the bot's saving goal (A7.2), whatever the turret weight says.
+   */
+  calmRankBp?: number;
+  /** (b) The tier's gap between research starts (A18.5.8 `researchGapTicks`) is this share of the table's, bp. */
+  researchGapBp?: number;
 }
 
 /** How the AI reads a pick (A18.5.8 tiers II-IV pick by hint; higher tiers score counters). */

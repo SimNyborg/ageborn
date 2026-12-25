@@ -12,16 +12,17 @@ import { PATCH_ENV, patchedGameContent } from '../lib/patch';
 import { baselinePlan } from '../lib/plans';
 import { runJobs } from '../lib/runner';
 import { SIGNATURES_ENV } from '../lib/signatures';
-import { UPGRADES_ENV, minorSharePct, parseUpgrades, pickPairs, setUpgrades, upgradesOn, upgradesParams, upgradesReportDir, upgradesTitle } from '../lib/upgrades';
+import { UPGRADES_BOT_ENV, UPGRADES_ENV, minorSharePct, parseUpgrades, parseUpgradesBot, pickPairs, setUpgrades, setUpgradesBot, upgradesBot, upgradesOn, upgradesParams, upgradesReportDir, upgradesTitle } from '../lib/upgrades';
 import { COMMAND_FLAGS, main } from '../sim-cli';
 import { STRATEGIES, rankGoalOf } from '../proxies';
 import { TURTLES } from '../exploits';
 import type { CompiledContent } from '../../src/contracts';
 
-const saved = { up: process.env[UPGRADES_ENV], sig: process.env[SIGNATURES_ENV], patch: process.env[PATCH_ENV] };
+const saved = { up: process.env[UPGRADES_ENV], bot: process.env[UPGRADES_BOT_ENV], sig: process.env[SIGNATURES_ENV], patch: process.env[PATCH_ENV] };
 afterEach(() => {
   for (const [k, v] of [
     [UPGRADES_ENV, saved.up],
+    [UPGRADES_BOT_ENV, saved.bot],
     [SIGNATURES_ENV, saved.sig],
     [PATCH_ENV, saved.patch],
   ] as const) {
@@ -69,6 +70,26 @@ describe('the upgrades switch', () => {
     expect(patchedGameContent()).toBe(content);
     setUpgrades(true);
     expect(patchedGameContent()).toBe(withUpgradePaths(content));
+  });
+
+  it('--upgrades-bot: a gate 2 bot option (A.7) on top of the overlay, named in the report; ignored while off', () => {
+    delete process.env[SIGNATURES_ENV];
+    delete process.env[PATCH_ENV];
+    expect(parseUpgradesBot('calm')).toBe('calm');
+    expect(parseUpgradesBot('none')).toBeNull();
+    expect(() => parseUpgradesBot('fast')).toThrow(/--upgrades-bot wants calm, gap, none/);
+    setUpgrades(true);
+    setUpgradesBot('gap');
+    expect(upgradesBot()).toBe('gap');
+    const c = patchedGameContent();
+    expect(c).toBe(withUpgradePaths(content, 'gap'));
+    expect(upgradesParams(c)).toEqual({ upgradePaths: true, upgradesBot: 'gap', contentHash: c.hash });
+    expect(upgradesTitle('Ageborn balance')).toBe('Ageborn balance, upgrade paths (bot option gap)');
+    setUpgrades(false);
+    expect(upgradesBot()).toBeNull();
+    expect(patchedGameContent()).toBe(content);
+    setUpgradesBot(null);
+    expect(process.env[UPGRADES_BOT_ENV]).toBeUndefined();
   });
 
   it('names its reports and keeps them apart', () => {
