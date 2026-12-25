@@ -2,7 +2,7 @@
 
 ## Round 1
 
-READY FOR REVIEW: 57dd57fd Card Album age-chip jump made engine-proof (albumJump), unit tests, engine-variant e2e spec, merged with origin/main-ipy06f
+READY FOR REVIEW: 57dd57fd0c58d73f84c76d46bf28bcc00e250c08 Card Album age-chip jump made engine-proof (albumJump), unit tests, engine-variant e2e spec, merged with origin/main-ipy06f
 
 ### The bug
 
