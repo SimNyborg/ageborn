@@ -130,8 +130,10 @@ export function fortRows(o: Pick<FortsOptions, 'groups' | 'kinds' | 'tier'>): Ro
       for (const k of o.kinds) add({ tag: `turtle.${p}.${k}`, group: 'turtle', seats: [proxy(p, true), bot()], forts: [k, 'wall'], mirror: false, base: `turtle.${p}.none` });
     }
     if (o.kinds.includes('mint')) {
-      add({ tag: 'turtle.mint_turtle.none', group: 'turtle', seats: [proxy('mint_turtle', false), bot()], forts: ['none', 'none'], mirror: false, base: null });
-      add({ tag: 'turtle.mint_turtle.mint', group: 'turtle', seats: [{ kind: 'proxy', proxy: 'mint_turtle', mint: 'pad0' }, bot()], forts: ['mint', 'wall'], mirror: false, base: 'turtle.mint_turtle.none' });
+      for (const t of ['mint_turtle', 'mint_steady_turtle'] as const) {
+        add({ tag: `turtle.${t}.none`, group: 'turtle', seats: [proxy(t, false), bot()], forts: ['none', 'none'], mirror: false, base: null });
+        add({ tag: `turtle.${t}.mint`, group: 'turtle', seats: [{ kind: 'proxy', proxy: t, mint: 'pad0' }, bot()], forts: ['mint', 'wall'], mirror: false, base: `turtle.${t}.none` });
+      }
     }
     add({ tag: 'turtle.flag_ball.none', group: 'turtle', seats: [proxy('flag_ball', false), bot()], forts: ['none', 'none'], mirror: false, base: null });
     add({ tag: 'turtle.flag_ball.tower', group: 'turtle', seats: [proxy('flag_ball', true), bot()], forts: ['tower', 'wall'], mirror: false, base: 'turtle.flag_ball.none' });
@@ -454,10 +456,10 @@ export function fortChecks(data: FortsData): Check[] {
       if (a === 'turret_turtle') {
         checks.push(maxCheck(`${id}.bell`, `turret_turtle + ${b} at the Bell (${fmt})`, r.bell, 15, { target: '≤ 15% of matches', show: (v) => `${fmtNum(v)}% (paired Δ ${est(d.dBell)})` }));
         checks.push(maxCheck(`${id}.win`, `turret_turtle + ${b} wins vs turret_turtle (${fmt})`, d.dWin.value, 5, { target: '≤ +5 points (paired)', show: () => est(d.dWin) }));
-      } else if (a === 'mint_turtle') {
-        checks.push(maxCheck(`${id}.bell`, `mint_turtle Bell Δ (${fmt})`, d.dBell.value, 2, { target: '≤ +2 points (paired, vs mint_turtle without forts)', show: () => est(d.dBell) }));
-        checks.push(maxCheck(`${id}.bellHi`, `mint_turtle Bell Δ upper bound (${fmt})`, d.dBell.hi, 5, { target: '95% upper bound ≤ +5', show: (v) => pts(v) }));
-        checks.push(maxCheck(`${id}.win`, `mint_turtle wins vs tier VII (${fmt})`, r.win, 45, { target: '≤ 45%', show: (v) => `${fmtNum(v)}% (paired Δ ${est(d.dWin)})` }));
+      } else if (a === 'mint_turtle' || a === 'mint_steady_turtle') {
+        checks.push(maxCheck(`${id}.bell`, `${a} Bell Δ (${fmt})`, d.dBell.value, 2, { target: `≤ +2 points (paired, vs ${a} without forts)`, show: () => est(d.dBell) }));
+        checks.push(maxCheck(`${id}.bellHi`, `${a} Bell Δ upper bound (${fmt})`, d.dBell.hi, 5, { target: '95% upper bound ≤ +5', show: (v) => pts(v) }));
+        checks.push(maxCheck(`${id}.win`, `${a} wins vs tier VII (${fmt})`, r.win, 45, { target: '≤ 45%', show: (v) => `${fmtNum(v)}% (paired Δ ${est(d.dWin)})` }));
       } else if (a === 'home_turtle') {
         checks.push(maxCheck(`${id}.score`, `home_turtle + ${b} score (${fmt})`, r.score, 45, { target: '≤ 45% (turtle band ceiling)', show: (v) => `${fmtNum(v)}%` }));
         checks.push(maxCheck(`${id}.bell`, `home_turtle + ${b} at the Bell (${fmt})`, r.bell, 50, { target: '≤ 50%', show: (v) => `${fmtNum(v)}%` }));

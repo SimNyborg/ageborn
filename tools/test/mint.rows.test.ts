@@ -48,10 +48,11 @@ describe('the Mint proxy rows', () => {
     const live = tags(['wall']);
     expect(live.some((t) => t.includes('mint'))).toBe(false);
     const mint = tags(['mint']);
-    expect(mint).toEqual(expect.arrayContaining(['greed.mint_rush.none', 'greed.mint_rush.mint', 'greed.sanity.rush', 'greed.sanity.rush.none', 'greed.sanity.turret_turtle', 'turtle.mint_turtle.none', 'turtle.mint_turtle.mint']));
+    expect(mint).toEqual(expect.arrayContaining(['greed.mint_rush.none', 'greed.mint_rush.mint', 'greed.sanity.rush', 'greed.sanity.rush.none', 'greed.sanity.turret_turtle', 'turtle.mint_turtle.none', 'turtle.mint_turtle.mint', 'turtle.mint_steady_turtle.none', 'turtle.mint_steady_turtle.mint']));
     const rows = fortRows({ ...fortsDefaults('smoke'), groups: ['greed', 'turtle'], kinds: ['mint'] });
     expect(rows.find((r) => r.tag === 'greed.mint_rush.mint')?.seats[0]).toEqual({ kind: 'proxy', proxy: 'mint_rush', mint: 'rush' });
     expect(rows.find((r) => r.tag === 'turtle.mint_turtle.mint')?.seats[0]).toEqual({ kind: 'proxy', proxy: 'mint_turtle', mint: 'pad0' });
+    expect(rows.find((r) => r.tag === 'turtle.mint_steady_turtle.mint')?.seats[0]).toEqual({ kind: 'proxy', proxy: 'mint_steady_turtle', mint: 'pad0' });
   });
 });
 

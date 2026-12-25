@@ -116,6 +116,8 @@
  *     Mint from 0:20 whenever the slot is ready and no enemy ground unit is within 600 lu of its gate, saving for it
  *     first, on the most rearward safe Home pad.
  * 40. `mint_turtle`: `turret_turtle` plus Granary and Market, re-placing a Mint on pad 160 whenever the rules allow.
+ * 40b. `mint_steady_turtle`: item 58's steady opener with two turrets (`steady_two_turrets`) plus Granary and Market,
+ *     re-placing a Mint on pad 160: a turtle that wins some matches without the Mint, so its row can fail.
  *
  * Skill board scripts (item 58 change 0, `tools/skill.ts`; DEPTH-BOARD, 2026-12-25). The design's scratch policies
  * (the depth58 notes) are not in the repo; these are rebuilt from item58-strategic-depth.md 3.1 and section 4:
@@ -225,6 +227,7 @@ export type ProxyId =
   | 'lead_balanced_3s'
   | 'mint_rush'
   | 'mint_turtle'
+  | 'mint_steady_turtle'
   // Item 58's skill board (design item58-strategic-depth 3.1): the steady opener and its knob and lever variants
   | 'steady'
   | 'steady_wave'
@@ -1015,6 +1018,8 @@ export const STRATEGIES: Record<ProxyId, Strategy> = {
     reserve: 50,
     income: 2,
   },
+  // Queue item 42 (design 5.5): the STEADY family's nearest turtle (item 58) with the collector stack.
+  mint_steady_turtle: { ...STEADY, id: 'mint_steady_turtle', title: 'Steady, two turrets, Granary and Market, a Mint on pad 160', turrets: 2, income: 2 },
   lead_balanced: { ...BALANCED, id: 'lead_balanced', title: 'Balanced, leading sensibly (saves and strikes)', leadHabit: 'balanced' },
   lead_spam: { ...BALANCED, id: 'lead_spam', title: 'Balanced, leading whenever the ring allows (strongest troop forward, Strike on reload)', leadHabit: 'spam' },
   lead_kite: { ...BALANCED, id: 'lead_kite', title: 'Balanced, kiting its best shooter', leadHabit: 'kite' },
