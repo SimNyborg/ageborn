@@ -104,8 +104,10 @@
     --hud-card-ar: 0.738;
     --hud-card-gap: 5px;
     --hud-cluster-w: 100px;
-    --hud-cluster-gap: 2px;
-    --hud-gold-h: 44px;
+    /* the gold counter and the round buttons under it kept 2 px apart and their tap areas overlapped by 3-4 px
+       (item 59): 6 px apart, the counter 40 tall (its two lines take 37) */
+    --hud-cluster-gap: 6px;
+    --hud-gold-h: 40px;
     --hud-round: 48px;
     --hud-stance: 56px;
     --hud-btn: 36px;
