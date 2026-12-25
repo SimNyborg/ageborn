@@ -3,6 +3,24 @@
 Branch `fix55-campaign`, from `origin/main-ipy06f`. Brief: `docs/design-history/item55-audit-2.md` section 5.6.
 Newest section first.
 
+## Push 7: review nits from rounds 4 and 5
+
+READY FOR REVIEW: da7560e2f6b810453f2237b8c952edd125f5b9c4 the non-blocking nits of rounds 4 and 5 (comments, one
+string, one test name, decisions notes); no rule or number changed
+
+- Round 5 nit 1: the `retired` comments in `capsules.ts` and `types.ts` no longer say no reward shrinks; they say
+  `grants` can hold fewer copies and less Amber than the old tier, as Jade's Silver does.
+- Round 5 nit 2: the Supply odds comment says why it differs from the fixed rewards: Jade's 5% moved up to Gold and
+  Platinum's 0.35% to Aeon, which costs no balance because the Supply no longer accrues.
+- Round 5 nit 3: `campaign.odds.bagLegacy` is now "Your current bag was filled before the five tiers. Its Jade slots
+  open as Silver and its Platinum slots as Aeon; the counts above include them." (`p1n-odds-phone.jpg`, fits at
+  844x390).
+- Round 5 nit 4 and round 4 nit 1: two notes in `docs/decisions.md` (the War-Plan-only player's "blocked days 0-6"
+  0% to 14%, an info line; the switch-on note should name a backlog chest paid at boot).
+- Round 4 nit 2: the fold's UI test says "outlined".
+- Checks: typecheck 0, lint 0, `vitest src/content src/ui/components src/ui/screens/warPath` and the UI strings test:
+  1,201 passed. `origin/main-ipy06f` had nothing new to merge.
+
 ## Push 6: P1, five capsule tiers (Jade and Platinum retired)
 
 READY FOR REVIEW: 6b16f0ef6687432e8eaa20107aa7e20e4cd39f2f P1, fewer capsule kinds and tiers (owner yes; audit 2 T-D1), on top of push 5 (round 3
