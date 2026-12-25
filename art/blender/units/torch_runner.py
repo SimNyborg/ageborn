@@ -404,3 +404,12 @@ def clips():
         M.clip("die", [_die(k) for k in range(10)], M.DIE_MS, extra=M.die_meta(HEIGHT_LU)),
     ]
     return M.check_variants(M.check_contract(cl))
+
+
+# -- the card still (item 55 audit 2, art-2): render_portraits turns it to the camera, and the rig lint found the face
+# behind the torch there: the torch comes down from across its face to a low forward hold
+STILL_ARMS = {"arm_r": {"r": -35}, "fore_r": {"r": -35}}
+
+
+def still_pose(pose, head):
+    return merge(pose, STILL_ARMS)
