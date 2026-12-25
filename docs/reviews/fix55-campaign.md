@@ -260,3 +260,68 @@ part of this verdict.
    pays a backlog), so the capsule has a reason the player can see.
 2. The UI test name "a Conqueror level not beaten yet shows the track and its carried stars; the map shows them
    dull" (`src/ui/screens/warPath/test/conquestFold.test.tsx`) still says "dull" after nit 1; "outlined" would match.
+
+## fix55-campaign round 5: PASS (merge-ready 6b16f0ef6687432e8eaa20107aa7e20e4cd39f2f)
+
+Push 6: P1, five capsule tiers (Jade and Platinum retired), on top of push 5 (passed in round 4). The owner said yes
+to P1; the orchestrator's conditions were that the odds sheet stays honest (every kind and tier the player can open is
+listed with its odds) and that pity carries over.
+
+### How I checked
+
+- Trial merge of `6b16f0ef` onto `origin/main-ipy06f` (`e7ef80bb`, unchanged since round 4): a fast-forward.
+  `npm run typecheck` 0, `npm run lint` 0. Whole vitest suite: 547 files, 10,915 tests passed, 3 skipped.
+- Sim: `src/sim` identical to main; the 36 seeded bot-vs-bot matches (live, drops 1 and 2) give the round 4 baseline
+  hashes.
+- `drops --mode smoke`: 16 pass, 0 fail. The 17th check of the baseline was Platinum's sure-skin rarity, which has no
+  tier left. I also ran `drops --mode full` (10^6 openings): 16 pass; the stack-rarity roll is at p = 0.76 and the
+  Supply odds at p = 0.30, so moving `src/meta/test/drops.test.ts` from seed 100 to 200 is a chance miss of a
+  10^5-sample test, not a bias.
+- `economy` on the merge and on `e7ef80bb`: the report's table holds line for line (Legendary to max 102 → 105 days,
+  Rare 99 → 97, all Legendaries owned 22 → 21, daily copies 238 → 241, the same one pre-existing failure,
+  "Focused War Plan at L7").
+- The real app with an old save: arena 4, save v18, without `capsule.tiers5`, a Jade and a Platinum War Path Capsule
+  in the tray (rolled on the seven-tier tables) and a bag in progress of 10 slots, two of them Jade (code 3) and one
+  Platinum (code 5). Loaded, then opened the ex-Platinum capsule. Captures at 844x390 and 1280x720.
+
+### What holds
+
+- Pity carries over: the counters are not keyed by tier and the change does not touch them. Opening the ex-Platinum
+  capsule moved `pity` and `opened` as for any counted capsule, with no page error.
+- The tray: after boot the save holds `warPath:silver` and `warPath:gold`, `capsule.tiers5` and the ladder card flag;
+  the bag codes are untouched and the save stays v18 (`r5-tray-relabelled-844.jpg`). The ex-Platinum capsule opens as
+  a Gold Capsule with every card it was rolled with: two Legendaries, its sure skin and its 3,145 Amber
+  (`r5-open-ex-platinum-844.jpg`). The content checks that a retired tier's old contents meet the tier it opens as, so
+  the label never promises more than the capsule holds.
+- The odds sheet is honest (`r5-odds-legacy-bag-1280.jpg`): it lists the five tiers a player can open with their bag
+  counts, contents, guarantees and skin odds; the legacy bag's "left" column counts the Jade slots as Silver (3 left:
+  one Silver, two Jade) and the Platinum slot as Aeon (1 left), which is how they draw; the summit line names only
+  Aeon; the legacy note shows. The Supply section stays hidden without allowance, as design-7 set it.
+- The bag encoding is frozen (`capsules.bagCodes`), so a bag filled before P1 reads the same, and `freshBag` writes
+  only live tiers. `heldCapsule` also guards `openCapsuleWith`, so a save that is opened before its first tick cannot
+  reach the capsule show with a retired tier (where `tierIndex` would throw); boot and save import both tick.
+- Fixed rewards that named Jade or Platinum are mapped once where the meta tables are assembled
+  (`retiredTiers.ts`), so P5's `generals.ts` and the raw tables stay untouched, and `grantCapsuleAt` maps any tier
+  it is given, so a table patched elsewhere stays on the live ladder.
+- Paying Silver rather than Gold for the old Jade rewards is a sound call, backed by the economy run: Gold added about
+  14 sure Legendaries and put a Legendary's time to max outside its target.
+- Kinds: nine to seven a player can see, with the report's reason for keeping Codex, Age and Age Unlock (each is named
+  by its source, which is what T-D1 asks).
+- AI-tells pass and copy guide: the three new strings are specific to Ageborn and plain. See nit 3 for one sentence.
+
+### Nits (not blocking)
+
+1. Two comments say no reward shrinks, which is no longer true for Jade: `capsules.ts` (`retired`: "rolled as
+   `grants` (one tier up, so no reward shrinks)") and `types.ts` ("a live tier at least as high"). Jade's fixed
+   rewards now pay Silver, which on the all-ages table is 800 Amber and 17/15/5/2 copies against Jade's 1,570 and
+   32/23/12/4. The report says so; the comments should too.
+2. The Supply odds comment says "a retired tier's share goes to the tier its rewards become", but Jade's 5% went to
+   Gold (1.5% → 6.5%), not to Silver, which Jade's rewards become. The economy run used these numbers, so it is the
+   comment that should change (or say why Supply differs from the fixed rewards).
+3. `campaign.odds.bagLegacy`: "so it finishes with its old mix" and then "a Jade left in it opens as Silver" pull
+   against each other, and the counts above it already show the new tiers. "Today's five tiers" will also read oddly
+   in a month. Something like "Your current bag was filled before the five tiers. Its Jade slots open as Silver and
+   its Platinum slot as Aeon; the counts above include them."
+4. Not in the report's table: in `economy`, the War-Plan-only player's "blocked days 0-6" (days ending with a
+   copy-ready upgrade the Amber cannot pay) goes from 0% to 14%. It is an info line, not gated, and days 11-120 move
+   only 85% → 86%, but it belongs in the P1 decisions note.
