@@ -1253,6 +1253,17 @@
   display: inline-flex;
   flex: none;
 }
+/* In a screen header the button is no taller than the header (item 59: the 48 px button stood 2-4 px above the screen
+   on phones and its rounded top was cut flat); the face stays whole and the hit area keeps 48 px with a pseudo-element. */
+.ui-screen__head .ui-btn--icon {
+  --h: min(var(--ui-btn-icon-hit), var(--ui-header-h));
+  --vpad: max(0px, calc((min(var(--ui-btn-icon-hit), var(--ui-header-h)) - var(--ui-btn-icon-vis) - var(--lip)) / 2));
+}
+.ui-screen__head .ui-btn--icon::after {
+  content: '';
+  position: absolute;
+  inset: calc((var(--ui-btn-icon-hit) - min(var(--ui-btn-icon-hit), var(--ui-header-h))) / -2) 0;
+}
 .ui-iconbtn__badge {
   position: absolute;
   top: 0;
