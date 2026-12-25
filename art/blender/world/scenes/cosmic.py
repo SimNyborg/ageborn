@@ -1152,7 +1152,7 @@ def ns_nebula(arr, f):
     sx, sy = 1150.0, y0 + 236.0
     r = np.sqrt(((X - sx) / 1.8) ** 2 + (Ys - sy) ** 2)
     heat = np.clip(1 - r / 220.0, 0, 1) ** 1.4
-    edge, mid, core = (np.array(sp.rgb(c), np.float32) for c in (0x4A3E6C, 0x5C4E82, 0x7E6EA0))
+    edge, mid, core = (np.array(sp.rgb(c), np.float32) for c in (0x5E5084, 0x6E6096, 0x8E80B2))
     hh = heat[..., None]
     col = edge * (1 - np.clip(hh * 1.5, 0, 1)) + mid * np.clip(hh * 1.5, 0, 1)
     col = col * (1 - np.clip(hh - 0.5, 0, 1) * 1.4) + core * np.clip(hh - 0.5, 0, 1) * 1.4
@@ -1353,7 +1353,8 @@ def ns_far(st, P):
     gkb, gkc = pt.g(NS["deck_dk"], outline=0.35), pt.g(0x8A7A66, outline=0.3)
     gcr = pt.g(NS["frame_dk"], outline=0.4)
     rk = random.Random(77)
-    gkc2 = pt.g(0x6E604E, outline=0.3)
+    gkc = pt.g(0xA8987E, outline=0.3)
+    gkc2 = pt.g(0x96876E, outline=0.3)
     xx = sx + 10
     kb = 0
     while xx < bx - 40:
@@ -1365,7 +1366,8 @@ def ns_far(st, P):
                 box(gkb, (xx + dx_, ay, (fz + zk - 3) / 2), (wb, rk.uniform(7.5, 10.0), (zk - 3 - fz) / 2), p=8, cuts=1)
                 box(gkc if kb % 3 else gkc2, (xx + dx_, ay, zk - 1.5), (wb + 0.6, 9.6, 1.5), p=6, cuts=1)
             kb += 1
-        xx += 28 + rk.uniform(-7, 7)
+        # (round 2 nit: a comb of dark posts) the blocks thin out toward the bow
+        xx += (28 + rk.uniform(-7, 7)) * (1.0 if xx < mid_x else 1.7)
     for xx in (sx + 60, mid_x - 40, mid_x + 0.3 * L, mid_x + 0.62 * L):
         r_ = rad(xx)
         zk = az - r_
@@ -1652,7 +1654,7 @@ def ns_mid(st, P):
     # floodlight masts with lamp heads (lit at night)
     gfm, glamp = pt.g(NS["frame_dk"], outline=0.4), pt.g(NS["lamp"], glow=True)
     # (world wave D, T-R3: a tall mast with three lamps and a short one with two, in place of two of one build)
-    for x, top, lamps in ((150.0, 150.0, (-5, 0, 5)), (860.0, 118.0, (-3, 3))):
+    for x, top, lamps in ((150.0, 150.0, (-5, 0, 5)), (906.0, 118.0, (-3, 3))):
         gfm.capsule((x, 120, 40), (x, 120, top), 1.4, 1.0)
         box(gfm, (x, 120, top + 2), (3 + 3 * len(lamps), 3, 2.4), p=6, cuts=1)
         for sx in lamps:
@@ -1683,20 +1685,21 @@ def ns_mid(st, P):
     st.light((1220, 100, 210), 5)
     # (job 5) the near piece: a hull plate on its cradle at the deck's front with a crane hook over it (x 930: in the
     # phone's view at the capture's camera)
+    # (round 2 nit: it hung in front of the second ship at phone M; moved left)
     gcr2 = pt.g(NS["frame_dk"], outline=0.5)
-    box(gcr2, (930, 52, 44), (44, 14, 4), p=6, cuts=1)
+    box(gcr2, (836, 52, 44), (44, 14, 4), p=6, cuts=1)
     for sx in (-1, 1):
-        gcr2.capsule((930 + sx * 36, 52, 46), (930 + sx * 30, 52, 74), 2.2, 1.6)
-    box(pt.g(NS["hull"], outline=0.5), (930, 54, 112), (42, 3.0, 36), p=8, cuts=2, rot=(10, 0, 0))
+        gcr2.capsule((836 + sx * 36, 52, 46), (836 + sx * 30, 52, 74), 2.2, 1.6)
+    box(pt.g(NS["hull"], outline=0.5), (836, 54, 112), (42, 3.0, 36), p=8, cuts=2, rot=(10, 0, 0))
     gbd = pt.g(NS["band"], outline=0.3)
-    gbd.capsule((890, 49.4, 120), (970, 49.4, 120), 1.6)
-    for x in (906, 930, 954):
+    gbd.capsule((796, 49.4, 120), (876, 49.4, 120), 1.6)
+    for x in (812, 836, 860):
         box(pt.g(NS["hull_dk"], outline=0.0), (x, 50.2, 110), (0.6, 0.5, 30), p=4, cuts=1, rot=(10, 0, 0))
-    gcr2.capsule((930, 46, 160), (930, 46, 262), 0.6)
-    box(gcr2, (930, 46, 162), (5, 3, 3), p=5, cuts=1)
-    gcr2.capsule((924, 46, 158), (916, 46, 140), 0.6)
-    gcr2.capsule((936, 46, 158), (944, 46, 140), 0.6)
-    st.light((930, 40, 120), 5)
+    gcr2.capsule((836, 46, 160), (836, 46, 262), 0.6)
+    box(gcr2, (836, 46, 162), (5, 3, 3), p=5, cuts=1)
+    gcr2.capsule((830, 46, 158), (822, 46, 140), 0.6)
+    gcr2.capsule((842, 46, 158), (850, 46, 140), 0.6)
+    st.light((836, 40, 120), 5)
     # (round 1: pill pods in pairs, one robot arm at even steps, a goliath crane in front of the ark's belly) yard
     # stock with a job: plate stacks on dunnage, a gas bottle rack, a second plate stack; the welding rigs clustered
     # where the work is, each in its own pose

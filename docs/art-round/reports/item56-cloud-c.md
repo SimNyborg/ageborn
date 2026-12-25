@@ -380,3 +380,14 @@ Sizes 102.9 KB; the two vitest files 51 passed.
 Nits: the saucer tower's disc now stands well clear of the rings at L, M and R. The left truss's two arrays are
 thin flat panels tipped up toward the sun (no drums).
 Sizes 63.8 KB; the two vitest files 51 passed; proofs redone.
+
+## cosmic.nebula_shipyard round 2 (PASS, nits)
+
+- The nebula's colours are a step lighter, so its rim fades into the sky or a touch above it; the dark is only in
+  the lane down its middle.
+- The keel blocks thin out toward the bow (spacing 1.7 times forward of the seam) and their caps are a lighter
+  timber, so the row reads as blocks under a keel.
+- The slung hull plate in the mid strip moved 94 lu left (the short floodlight mast moved right to make room): at
+  phone M the second ship's nose and fins both show. At M the plate now stands in front of the control tower's
+  shaft; the saucer top stays clear.
+Sizes 79.6 KB; the two vitest files 51 passed; proofs redone.
