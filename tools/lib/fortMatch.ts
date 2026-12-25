@@ -10,6 +10,7 @@ import type { AgeId, BotController, CardId, CompiledContent, FormatId, FortKind,
 import { botProfile, createBot } from '../../src/ai';
 import { createSim } from '../../src/sim';
 import { createProxy, FortTurtleDriver, HoldDriver, MintDriver, STRATEGIES, type MintDriverOptions, type ProxyId } from '../proxies';
+import { contentVariant } from '../signatures/variants';
 import { HeadlessMatch } from './driver';
 import { baselinePlan, clonePlan, sideConfig, type Plan } from './plans';
 
@@ -41,6 +42,8 @@ export interface FortJob {
   forts: [FortChoice, FortChoice];
   /** The side that plays the tested row (null for mirrors). */
   subject: Side | null;
+  /** A content variant every side plays (`tools/signatures/variants.ts`; `forts --variant`, a diagnosis run). */
+  variant?: string;
 }
 
 export interface FortSideStats {
@@ -224,7 +227,7 @@ export function playFortJob(job: FortJob, content: CompiledContent): FortResult 
 /** `playFortJob` that reports a thrown match as an error result instead of failing the batch. */
 export function playFortJobSafe(job: FortJob, content: CompiledContent): FortResult {
   try {
-    return playFortJob(job, content);
+    return playFortJob(job, job.variant ? contentVariant(content, job.variant) : content);
   } catch (e) {
     return { id: job.id, tag: job.tag, seed: job.seed, subject: job.subject, winner: null, bell: false, ticks: 0, sides: [emptyStats(), emptyStats()], ms: 0, error: e instanceof Error ? (e.stack ?? e.message) : String(e) };
   }

@@ -362,7 +362,8 @@ export function VsScreen(p: { route: RouteOf<'vs'> }) {
             </span>
           ))}
         </div>
-        {o.disclosures.length > 0 ? (
+        {/* Item 55 design-2: disclosures name a labelled AI's rule, so a found player shows none. */}
+        {!online && o.disclosures.length > 0 ? (
           <ul class="vs__disclosures" data-testid="vs-disclosures">
             {o.disclosures.map((d) => (
               <li key={d}>{t(d)}</li>
