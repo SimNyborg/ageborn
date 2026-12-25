@@ -6,6 +6,37 @@ Worktree `S/wt-sig-gates`, branch `f2-gates` (from `f2-lead` 7d3aff8: `main-ipy0
 
 ## Status (newest first)
 
+- 2026-12-25 ~15:30 UTC: item 8's Sapper measurement fixes (docs/design-history/item8-burrowing.md 3.4 and 5), no
+  tuning number moved:
+  - the G2 tunnel scenario's guard stands at its gate (p 20, between the 40 lu surfacing point and the gate);
+  - the scenario plays the tunneler's own age (`w1.<age>`, the Industrial base, 16,960 HP, which the open run does not
+    kill);
+  - one Sapper against one guard is the gated row;
+  - the stack (three Sappers against one, two and three guards) is reported beside it;
+  - G3 reads a tunneler's answers from the same scenario.
+
+  On round 2's tree (5 seeds):
+  - Riveter, Coal Miners and Steam Golem keep 0% of a single Sapper's raid (round 1's scenario: 100%, 59%, 15% against
+    three Sappers and a guard held at p 80, with the base dead).
+  - The stack keeps 44/20/26% against one/two/three Riveters, 47/50/42% against Coal Miners, and 0% against Steam
+    Golems. The gate turrets alone keep 30%.
+  - G2 243 of 267 (both of the Sapper's named counters pass). G3 36 of 40: every same-age ground card answers a single
+    Sapper.
+- 2026-12-25 ~14:30 UTC: cloud round 2 is in (`gates-f2r2-1` to `-5`, measured 3665de6): merged into `reports/f2r2`,
+  the table built, the hold-back read beside the drop with three local diagnoses (`reports/f2r2/diag`: the hold-back
+  with drop 1's matrix rows for the two cards, and today's two cards spammed in drop 1's game); summary in
+  `docs/signatures/reports/gates.md`, the reading sent to the lead. Next: item 8's Sapper measurement fixes.
+- 2026-12-25 ~12:30 UTC: cloud round 2 prepared. f2-lead 6efc1d5c (round 2's numbers, sig2-08564c53, SIG-CONTENT's
+  texts) merged into f2-gates on main-ipy06f (f8d07459). New: the `holdback.<card>+<card>` variant and
+  `tools/gates/holdback.sh` (the raider hold-back beside the drop: the Powder Monkey's and the Dispatch Rider's G1 rows,
+  the raider rush in `short.medieval`), the rush fielding a held-back raider by its Raider chip (`isRaiderCard`). Go
+  file `tools/gates/f2-round-2.json` (measured 3665de6): 54 batches in five shards of about 41-47 minutes, shard 2 adds
+  the hold-back. The tiny check: all 57 exit 0. Main's changes do not move drop 1 or drop 2 play: identical field for
+  field against the same tiny run without main. Tests: both tsc projects clean; tools, golden and signature tests 520
+  pass with long timeouts.
+- 2026-12-25 ~10:00 UTC: cloud round 1 is in (`gates-f2r1-1` to `-5`, measured 3eabfd9): merged into `reports/f2r1`,
+  the table built; summary in `docs/signatures/reports/gates.md` ("Drop 2, F2 cloud round 1"), the reading sent to
+  the lead. The same day drop 1's release run 3 table (79afd5a, with the Full War length ablation).
 - 2026-12-25 ~07:40 UTC: cloud round 1. Merged f2-lead 72c7088 (round 1's numbers, sig2-1ae4952b) as 8fb298a, then
   db310fb (SIG-CONTENT's texts on top: strings and tests only, the same content hashes) as 26cd4d4, at the lead's
   request; the AI-off test now also pins the content's own `sig2Active` true (the raid guard reads it) and passes. Both

@@ -5,6 +5,21 @@ Worktree `S/wt-sig-gates`, branch `sig-gates` (from `main-ipy06f` c05a3fd). Brie
 
 ## Status (kept current; newest first)
 
+- 2026-12-25 ~14:30 UTC: **drop 2's F2 cloud round 2** (below): the five shards of 3665de6 (`gates-f2r2-1` to `-5`)
+  merged into `reports/f2r2`, 54 batches and the three hold-back batches, every drop report on `05253a87`. Headline: G1
+  11 of 16 (Voltigeurs, Highlander, Bronze Cannon land; Armoured Car +3.1 now just out), G1P 4 of 5, `raider_rush` in
+  `short.medieval` 24.5%, G6 members 1 of 8 (the Fusilier's Firing Line +3.5), `shield_ball` Standard +18.4. The
+  hold-back as measured (the drop's matrix) is worse: the rush 72.5%, the Dispatch Rider +14.0 over drop 1; with drop
+  1's matrix rows for the two cards (local diagnosis) the rush reads 13.5% and the rows -4.3 and -2.4. The table:
+  `reports/f2r2/reports/sig2-release/gates.md`.
+- 2026-12-25 ~10:00 UTC: **drop 2's F2 cloud round 1** (below): the five shards of 3eabfd9 (`gates-f2r1-1` to `-5`,
+  f2-lead db310fb with f2-gates) merged into `reports/f2r1`; the completeness check printed nothing (59 batches, no
+  bench); every drop report is on `f3b63269`, every reference report on drop 1's `d20a3fe7`. Headline: G1 9 of 16
+  (the Powder Monkey -7.1 against drop 1's -11.0, run 1 -39.2; the Steam Driller, Dragoon, Lindworm and Steam Tractor
+  land; the Iron Mantlet, Voltigeurs, Highlander, Dispatch Rider, Grand Marshal, Bronze Cannon and Powder Monkey
+  fail), G1P 3 of 5 (the Carbineer's self probe -0.7 passes), G5 47 of 52 (`raider_rush` in `short.medieval` 23.3%),
+  G6 members 0 of 8, G7 8 fails (`shield_ball` Standard +18.1 over drop 1), G8 passes. The table:
+  `reports/f2r1/reports/sig2-release/gates.md`.
 - 2026-12-25 ~09:20 UTC: **the release-size table, run 3** (below): the five shards of 4b84628 (`gates-rel3-1` to
   `-5`: every drop batch, the bench, the Full War length ablation) merged with the README's run-3 commands, run 2's
   paired live mirrors and line-ball rows and run 1's other six live baselines carried over; both completeness checks
@@ -247,6 +262,66 @@ the gate table in `S/sig-gates/dry/gates/gates.md`). Readings worth a look once 
   out, Pearson) finds exactly the 46 pairs at ≥ 0.95 that `item51-signatures.md` reports (and 69 at ≥ 0.92).
 - **War Hound:** hidden, no matrix row: its G2 rows are reported, not judged (CONTENT's question 2); the
   signatures-per-age check counts collectable cards only (Bronze 21 with the Legion, Medieval 20).
+
+## Drop 2, F2 cloud round 2 (2026-12-25, 3665de6, against drop 1, with the raider hold-back)
+
+Drop 2 content `05253a87` (f2-lead 6efc1d5c: chargers at +25% pace, Highlander HP 330, Voltigeurs damage 18, War Cry
+every 8 s, Iron Mantlet Cover 1,500), matrix `sig2-08564c53`, against drop 1 `d20a3fe7`; f2-gates on `main-ipy06f`
+(main's own changes move neither drop: the tiny A/B). Five cloud machines (`gates-f2r2-1` to `-5`), 54 batches: no
+`g7.exploits.short.*`, `sigrows` or bench, so their G7, G8, WP and RAID rows read pending or absent. The whole table:
+`reports/f2r2/reports/sig2-release/gates.md` (force-added).
+
+| Gate | Round 2 | Round 1 | The rows that fail, and what moved |
+|---|---|---|---|
+| G1 (2,000, against drop 1) | FAIL, 11 of 16 | 9 of 16 | Powder Monkey -5.3 (drop 1 -11.0; +5.7 [2.7, 8.8]); Dispatch Rider +4.2 (-1.4; +5.6 [2.4, 8.7]); Iron Mantlet +7.3 (+3.0; +4.3 [1.4, 7.2]; round 1 +7.1); Grand Marshal -4.7 (-1.0; -3.8 [-6.7, -0.9]); Armoured Car +8.4 (+5.2; +3.1 [0.3, 6.0]; round 1 +2.2, passed). Now passing: Voltigeurs -0.9 against drop 1 (round 1 +9.2), Highlander +0.9 (+5.5), Bronze Cannon +2.9 [0.3, 5.6] (+3.5). Still passing: Dragoon -0.0, Steam Tractor +0.9, Steam Driller, Sapper, Wall Gunner, Lindworm, Hydra, Matriarch |
+| G1P | FAIL, 4 of 5, one reported | 3 of 5 | today's Steam Tractor for the Steam Golem -4.8 [-7.7, -2.0] (round 1 -6.4). Pass: the Carbineer's self probe -0.3, the Blunderbuss -1.1, the Coal Miners +2.3 (round 1 +3.5), today's Dragoon +2.7. Reported: the Bomb Bowler +9.0 |
+| G2 | FAIL, 241 of 267 | 240 | the Square against its charger 25.6% and 26.5% (round 1 22.1, 20.7), its leaper 25.0% and 31.5%; the Firing Line against its lob 2.0% and 29.2%; the Sapper's two answers (matrix 50.0%, the raid kept); the Medieval Spotting marker +0.0. The Grenadier against the Cuirassier passes now |
+| G3, G4 | FAIL, 35 of 40; 4 pairs | same | as round 1 |
+| G5 | FAIL, 47 of 52 | 47 of 52 | `siege_turtle` 0% in all four formats; `line_ball` Short against its control (drop 1's row). `raider_rush` in `short.medieval` 24.5% [20.5, 28.9] (ceiling 25%); `cover_ball` against drop 1's rules -8.2 to +0.0 |
+| G6 | FAIL, members 1 of 8, breakers 14 of 24 | 0 of 8, 15 of 24 | pass: the Fusilier's Firing Line +3.5 [1.1, 5.9] (round 1 -1.1). Under +2: the Wedge forced in threes +0.8 and +0.1, the Drillers' Phalanx +0.4, the Square +0.6 and +1.1, the Carbineer's Firing Line -0.1, the Mantlet's Shield Wall -1.1. The Square's breakers read it further ahead (Spark Scientist value 39.2, Trench Mortar 16.3, Grenadier 12.7); the Harpoon Gunner's brace now cuts the Industrial Wedge only 4.8 |
+| G7 (part) | FAIL, 189 pass, 7 fail | 219 pass, 8 fail | `shield_ball` Standard 43.3% against drop 1's 24.9% (+18.4); the Industrial camp's Bell -13.0; Full War casts per stay 1.0; no research vs research in Standard 31.1%; the three A2.14 duels (drop 1's too). Not played: the Short B12 rows and `sigrows` (round 1's Mono Anti-heavy vs mono Heavy 22.1% unmeasured) |
+| G8 (part) | PASS, 22 of 22 | 22 of 22 | Cuirassier vs Corsair holds |
+
+**The raider hold-back beside the drop** (`reports/f2r2/reports/sig2-holdback`; the Powder Monkey and the Dispatch
+Rider on today's rules under their Raider chip, the rush spamming the same two cards):
+
+| Row | The drop (raids) | Hold-back on the drop's matrix (cloud) | Hold-back with drop 1's rows for the two cards (local) |
+|---|---|---|---|
+| Powder Monkey, G1 against drop 1 (-11.0) | -5.3 (+5.7) FAIL | -3.9 (+7.1) FAIL | -15.3 (-4.3 [-6.9, -1.7]) FAIL |
+| Dispatch Rider, G1 against drop 1 (-1.4) | +4.2 (+5.6) FAIL | +12.6 (+14.0) FAIL | -3.7 (-2.4 [-5.3, 0.6]) PASS |
+| `raider_rush`, `short.medieval` (≤ 25%) | 24.5% PASS | 72.5% [67.9, 76.6] FAIL | 13.5% [10.5, 17.2] PASS |
+
+The hold-back keeps drop 2's matrix, which was built with the raids. The bots read the two cards as raiders that only
+melee stops, and a raid guard keyed on the raid ability never fires. So the cloud column measures the stale matrix as
+much as the hold-back. The local column (`reports/f2r2/diag`, same sizes, 3 workers) gives the two cards drop 1's rows
+and columns of the matrix: today's rules as drop 1's bots read them. A real hold-back regenerates the matrix and lands
+somewhere near it, but drop 2's other cards make it differ. One more reading: spamming today's two cards in drop 1's
+own game (the chip patched on so the rush fields them) wins 34.3% [29.8, 39.0]. Drop 1's 16% rush played random
+cards in those ages.
+
+## Drop 2, F2 cloud round 1 (2026-12-25, 3eabfd9, against drop 1)
+
+Drop 2 content `f3b63269` (f2-lead db310fb: round 1's numbers, the raid guard, the Spotting rule), matrix
+`sig2-1ae4952b` (drop 2's own, so G2-G4 read drop 2 for the first time), against drop 1 `d20a3fe7` (F1e). Five cloud
+machines (`gates-f2r1-1` to `-5`, the `shards_5` layout, 4 workers), all nine reference batches played; no bench (it
+passed in run 1; G9 reads pending). The whole table: `reports/f2r1/reports/sig2-release/gates.md` (force-added).
+
+| Gate | Round 1 | Run 1 | The rows that fail, and what moved |
+|---|---|---|---|
+| G1 (2,000, against drop 1) | FAIL, 9 of 16 | 6 of 16 | Iron Mantlet +10.2 (drop 1 +3.0; +7.1); Voltigeurs +7.9 (-1.3; +9.2); Highlander +6.5 (+1.0; +5.5; the lead: today's card already reads about 3 over drop 1 on drop 2's content); Dispatch Rider +3.9 [1.7, 6.1] (-1.4; +5.3; run 1 -20.4); Grand Marshal -5.4 (-1.0; -4.5; run 1 passed); Bronze Cannon -12.0 (-15.5; +3.5 [0.8, 6.2]); Powder Monkey -7.1 (-11.0; +4.0 [0.9, 7.0]; run 1 -39.2). Now passing: Steam Driller -0.8 (run 1 +15.7), Dragoon -4.7 against drop 1's -3.5 (-1.3), Lindworm +2.0, Steam Tractor -2.9. Still passing: Armoured Car (+2.2 against drop 1), Sapper, Wall Gunner, Hydra, Mammoth Matriarch |
+| G1P (the lead's six) | FAIL, 3 of 5, one reported | 1 of 3 | Coal Miners for the Riveter +3.5 [0.7, 6.4] (run 1 +8.5); today's Steam Tractor for the Steam Golem -6.4 [-9.3, -3.5]. Pass: the Carbineer's self probe (today − drop -0.7 [-2.7, 1.3]), the Blunderbuss -0.0, today's Dragoon for the Cuirassier -0.5. Reported: the Bomb Bowler for the Carbineer +4.6 |
+| G2 (drop 2's matrix) | FAIL, 240 of 267 | 241 of 265 (stale matrix) | the Square still loses to its charger and leaper (Fusilier vs Cuirassier 22.1%, Carbineer vs Steam Golem 20.7%; run 1 8.7 and 7.0), the Firing Line to its lob (2.0%, 29.2%); the Riveter and the Coal Miners against the Sapper read 50.0% in the matrix (run 1 72-77%) and the tunnel scenario keeps the raid; the Medieval Spotting marker +0.0; Overrun takes nothing from the Matriarch's answers, the pairs keep the matrix's 29.5% and 41.5% |
+| G3 | FAIL, 35 of 40 | 36 of 40 | Powder Monkey, Hussar (none ≥ 55), Sapper (none ≥ 55), Land Dreadnought, Dispatch Rider |
+| G4 | FAIL, 4 pairs ≥ 0.92 | 6 | Coal Miners and Iron Mantlet 0.982, Coehorn Crew and Rocket Cart 0.980, Riveter and Iron Mantlet 0.950, Steam Golem and Steam Tractor 0.948 |
+| SIG | PASS | PASS | |
+| G5 | FAIL, 47 of 52 | 40 of 52 | `siege_turtle` 0% in all four formats; `line_ball` Short against its control (26.3% against `formation_ball`'s 20.5% + 5; Short War plays only drop 1's ages, so this is drop 1's row). Now passing: `raider_rush` in `short.medieval` 23.3% [19.4, 27.6] (run 1 44.3%; ceiling 25%), `line_ball` under its 45% ceiling everywhere. `cover_ball` against drop 1's rules -7.7 to +0.0 |
+| LEG | PASS, 9 of 9 | same | |
+| G6 member rows | FAIL, 0 of 8 | 1 of 8 | forced rows: the Wedge in threes +0.5 (Cuirassier) and +0.3 (Steam Golem), the Steam Drillers' Phalanx behind Iron Mantlets +0.8; the Square +0.5 (Fusilier) and +1.4 (Carbineer); the Firing Line -1.1 (Fusilier) and -1.7 (Carbineer; run 1 +3.0, passed); the Iron Mantlet's Shield Wall -1.4 |
+| G6 breakers | FAIL, 15 of 24 | 18 of 24 | the Square's breakers now read the Square ahead (the Grenadier's lob: value 10.6, cut -10.6; the Trench Mortar, the Bomb Bowler and the Harpoon Gunner in Industrial); the leapers against the Firing Line and the Phalanx, the Steam Golem against the Firing Line, the Steam Tractor's shove. Now passing: the Grenadier's brace against the Gunpowder Wedge |
+| G7 | FAIL, 219 pass, 8 fail | 218 pass, 7 fail | `shield_ball` Standard 43.0% against drop 1's 24.9% (+18.1; run 1 +12.7 against 33.8%; the lead's 100-match read was 25.0%); Mono Anti-heavy vs mono Heavy in Gunpowder 22.1% (drop 1 84.8%); the Industrial camp's Bell -14.0 (drop 1 -4.7); Full War casts per stay 1.0 (drop 1 2.0); no research vs research in Standard 30.9% (≤ 30%; drop 1 29.5%); the three A2.14 duels, as on drop 1 |
+| G8 | PASS, 22 of 22 | 20 of 22 | Cuirassier vs Corsair 70.6% (run 1 34.9%); mono Heavy in Gunpowder 25.5% (run 1 51.3%) |
+| G9 | pending (not run) | PASS | run 1: +7.2% per unit-tick |
+| WP, RAID (reported) | | | identical to drop 1 (the kit plays drop 1's ages) |
 
 ## Release-size gate table, run 3 (2026-12-25, 4b84628, after F1e)
 

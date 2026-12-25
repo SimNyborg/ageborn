@@ -83,6 +83,7 @@ the card's own.
 | Long range | "Long range: <lobs> ... from far behind the front, splashing a small area where the target stood. Cannot hit units closer than 90, or air. Half damage to bases." |
 | Raider | "Raider on a <mount>: ... Anything that blocks it wins." |
 | A stun on Legendaries | "... (Legendaries half as long)" |
+| Mint | "Mint: pays 25 gold every 10 s, ten times, then closes. Breaking it pays the enemy 75 gold." (after the card's one-line flavour, word for word) |
 | A signature hint in battle | "<Keyword>: <what it does>. <its answer>." ("Tortoise: arrows glance off; melee breaks it.") |
 
 ## Glossary (one term per concept)
@@ -101,6 +102,10 @@ Use these terms, and never invent a second name for an existing thing.
 | A war you set up yourself | Skirmish |
 | The Generals' board | Conquest |
 | The day's shared war | Daily Challenge |
+| The board of Daily results (real players who joined) | Leaderboard |
+| The Daily run that counts for it | leaderboard run (any other Daily run is practice) |
+| A player's public name there: two preset words and a number | call sign |
+| The code that moves a call sign to another device | board code |
 | An AI opponent | General (always labelled AI) |
 | The road of trophy rewards | Trophy Road |
 | The collection's level from upgrades | Codex Level |

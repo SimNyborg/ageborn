@@ -7,7 +7,7 @@
  * for idle time) and calls `unlock()` on the first user gesture. Render and capsule receive it as an
  * `AudioService` by injection (B2).
  */
-export { createWebAudioService, WebAudioService, type CreateAudioOptions, type ServiceStats, type WebAudioServiceOptions } from './service';
+export { createWebAudioService, WebAudioService, type CreateAudioOptions, type DecodedAudioStats, type ServiceStats, type WebAudioServiceOptions } from './service';
 export { BOOT_GROUPS, SOUND_GROUPS, SOUND_IDS, sounds, type SoundBus, type SoundDef, type SoundGroup, type SoundSource } from './sounds';
 export {
   AGE_CUES,

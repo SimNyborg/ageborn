@@ -27,6 +27,7 @@ export const FORT_KIND_KEY: Readonly<Record<FortKind, string>> = {
   tower: 'fort.kind.tower',
   camp: 'fort.kind.camp',
   trap: 'fort.kind.trap',
+  mint: 'fort.kind.mint',
 };
 
 /** A kind glyph, light on dark (24 × 24): distinct silhouettes so kinds never rely on colour. */
@@ -44,6 +45,16 @@ export function FortKindGlyph(p: IconProps & { kind: FortKind; color?: string })
         <>
           <path d="M7.4 21.2 8.2 9.6H6V3.4h2.6v2.2h2.2V3.4h2.4v2.2h2.2V3.4H18v6.2h-2.2l.8 11.6z" fill={c} {...S} stroke-width="1.5" />
           <path d="M11 12.6h2v3.6h-2z" fill={OUTLINE} />
+        </>
+      ) : p.kind === 'mint' ? (
+        <>
+          {/* A Mint (queue item 42): a stack of three coins with a fourth falling on it. */}
+          <ellipse cx="12" cy="18.6" rx="8" ry="2.6" fill={c} {...S} stroke-width="1.4" />
+          <path d="M4 18.6v-2.6c0 1.4 3.6 2.6 8 2.6s8-1.2 8-2.6v2.6" fill={c} {...S} stroke-width="1.4" />
+          <ellipse cx="12" cy="13.4" rx="8" ry="2.6" fill={c} {...S} stroke-width="1.4" />
+          <path d="M4 13.4v2.6c0 1.4 3.6 2.6 8 2.6s8-1.2 8-2.6v-2.6" fill={c} {...S} stroke-width="1.4" />
+          <ellipse cx="12" cy="6" rx="4.4" ry="3.4" fill={c} {...S} stroke-width="1.4" />
+          <path d="M12 4.2v3.6" {...S} stroke-width="1.3" fill="none" />
         </>
       ) : p.kind === 'camp' ? (
         <>

@@ -18,7 +18,7 @@ import * as model from '../model/ranks';
 import quickchat from '@/i18n/quickchat.en.json';
 import contentStrings from '@/i18n/content.en.json';
 import { sounds as SOUNDS } from '@/audio/sounds';
-import { SFX_FILES } from '@/audio/assets.gen';
+import { sfxFiles } from '@/audio';
 import { text } from './dom';
 import { flush, mount, saveFor, type Mounted } from './harness';
 
@@ -86,9 +86,10 @@ describe('the final rank art (RANKS-ART) matches the rank table', () => {
   });
 
   it('keeps the switch off until the rank moments have their sounds (rank_up, rank_top, frame_on)', () => {
-    // A sound is made when the manifest has it and the recorded sheet carries it. Until then the audio service drops
-    // the id, the moments play silent, and the live game must not show them (ai-tells rule 3, as for the art).
-    const missing = Object.values(model.RANK_SOUNDS).filter((id) => !SOUNDS[id] || !SFX_FILES[id]);
+    // A sound is made when the manifest has it and a shipped sheet carries it (the rendered sheets or the recorded ones,
+    // `sfxFiles` merges both; the rank moments are recorded, UI-SOUNDS). Until then the audio service drops the id, the
+    // moments play silent, and the live game must not show them (ai-tells rule 3, as for the art).
+    const missing = Object.values(model.RANK_SOUNDS).filter((id) => !SOUNDS[id] || !sfxFiles.entries[id]);
     if (missing.length > 0) expect(content.ranks.enabled, `sounds still to make: ${missing.join(', ')}`).toBe(false);
   });
 

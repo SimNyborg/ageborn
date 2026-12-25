@@ -203,7 +203,8 @@ describe('the drop-2 mechanics (A18.17.3, A18.17.17)', () => {
 
   it('builds the drop-1 families on drop-2 cards', () => {
     for (const id of ['cuirassier', 'steam_golem']) {
-      expect(unit(id).abilities, id).toEqual([{ kind: 'firstHitBonus', multBp: 20000, knockback: 30, idleResetMs: 2000, runUpLu: 120, chargeSpeedBp: 5000 }]);
+      // F2 round 2: drop 2's chargers charge at +25% pace (drop 1's keep +50%)
+      expect(unit(id).abilities, id).toEqual([{ kind: 'firstHitBonus', multBp: 20000, knockback: 30, idleResetMs: 2000, runUpLu: 120, chargeSpeedBp: 2500 }]);
       const was = before(id).abilities[0];
       expect(was?.kind === 'firstHitBonus' && [was.multBp, was.knockback], id).toEqual([20000, 30]);
     }
@@ -217,13 +218,13 @@ describe('the drop-2 mechanics (A18.17.3, A18.17.17)', () => {
     expect(unit('dispatch_rider').abilities).toEqual([{ kind: 'raider' }]);
     expect(kinds('grand_marshal')).toEqual(['periodicShieldAura', 'callStrike']);
     expect(ability('grand_marshal', 'periodicShieldAura')).toEqual({
-      kind: 'periodicShieldAura', everyMs: 10000, radius: 200, maxTargets: 8, shield: 0, durationMs: 4000,
+      kind: 'periodicShieldAura', everyMs: 8000, radius: 200, maxTargets: 8, shield: 0, durationMs: 4000,
       statuses: [{ kind: 'speedBuff', magnitudeBp: 2000, durationMs: 4000 }, { kind: 'damageBuff', magnitudeBp: 1500, durationMs: 4000 }],
     });
     expect(a0('grand_marshal')).toEqual(before('grand_marshal').attacks[0]);
     expect(a0('riveter')?.shatter).toBe(true);
     expect(unit('riveter').abilities).toEqual([]);
-    expect(unit('iron_mantlet').abilities).toEqual([{ kind: 'cover', behindLu: 60, bp: 2050, stops: ['bullet', 'pierce'] }]);
+    expect(unit('iron_mantlet').abilities).toEqual([{ kind: 'cover', behindLu: 60, bp: 1500, stops: ['bullet', 'pierce'] }]);
     // Shove staggers only; the Plough drops its cleave and hits harder for it (A18.17.17; F2's G1 tuning: 78, today's 65)
     expect(a0('steam_tractor')?.shove).toEqual({ every: 3, knockback: 0 });
     expect(a0('steam_tractor')?.cleave).toBeUndefined();
@@ -400,8 +401,10 @@ describe('the drop-2 strings (A18.17.9)', () => {
     expect(d('grand_marshal')).toContain(`move ${pct(pace?.magnitudeBp ?? 0)} faster and hit ${pct(hit?.magnitudeBp ?? 0)} harder for ${secs(pace?.durationMs ?? 0)}`);
     expect(d('grand_marshal')).toContain(`sweeps ${WORDS[a0('grand_marshal')?.cleave?.count ?? 0]}`);
     const strike = ability('grand_marshal', 'callStrike');
-    expect(d('grand_marshal')).toContain(`within ${strike.searchRange} just as often`);
-    expect(strike.everyMs).toBe(cry.everyMs);
+    // F2 round 2: the cry (8 s) and the call-in (10 s) keep their own periods, so the text names both
+    expect(d('grand_marshal')).toContain(`every ${secs(strike.everyMs)} he calls a cannonball onto the nearest enemy within ${strike.searchRange}`);
+    // Momentum's rule is shared with drop 1, whose chargers keep +50%: it names no pace
+    expect(s('kw.momentum.rule')).not.toMatch(/\d+%/);
     expect(unit('iron_mantlet').abilities[0]).toMatchObject({ stops: ['bullet', 'pierce'] });
     expect(d('iron_mantlet')).toContain('from bullets and harpoons');
     expect(a0('harpoon_gunner')?.dmgType).toBe('pierce');

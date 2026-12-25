@@ -234,6 +234,16 @@ export class SfxFileBank {
   sheets(): string[] {
     return Object.keys(this.files.sheets);
   }
+
+  /** The sheets decoded now, with their buffers (read only; the dev memory hook). */
+  decodedSheets(): { sheet: string; buffer: AudioBuffer }[] {
+    return [...this.decoded].map(([sheet, buffer]) => ({ sheet, buffer }));
+  }
+}
+
+/** The bytes an AudioBuffer holds: 32-bit float samples per channel. */
+export function decodedBytes(b: Pick<AudioBuffer, 'length' | 'numberOfChannels'>): number {
+  return b.length * b.numberOfChannels * 4;
 }
 
 /** The offset correction for a decoded sheet: detected sync time minus the manifest's. */
