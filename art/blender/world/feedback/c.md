@@ -116,3 +116,30 @@ Nits (fold in, no re-review):
 
 ## modern.classic round 3: PASS
 The left tree is now a smaller tree of the right one's kind, and both crowns are flatter. The mole has a wet band at the waterline. The light moved off the needle onto a lantern on the crown, which now sits clear of the war bar. City Skyline passes. Your request docs/requests/world56-c-hud-clearance.md (the fit's HUD clearance) goes to the runtime's owner; nothing more is needed from you for this scene.
+
+## cosmic.ringed_giant round 2: FIX
+One hero, the vaults, the tanks, the domes and the empty sky are fixed: in the posterize the rocket is now the only top-step shape. One fix, then the scene passes from crops:
+1. (S2) The giant was lowered too far. It clears the war bar now, but only its top third shows above the far ridge, its bands are lost, and the rings show only as a striped bow on the ball's right; their left arc and the near arc that crosses in front of the ball are behind the hills. On desktop the upper 45% of the frame is empty sky. It no longer reads as a ringed giant, which is the scene's subject. Bring it back up and make it a little smaller (about three quarters of its size) so the whole ball, both ring arcs and the ring's shadow on the ball sit between the far ridge and a point about 8 lu under the war bar at phone L, M and R and in the opening view. Let only the bottom of the ball and of the near arc dip behind the ridge.
+
+Nits (fold in, no re-review):
+- The saucer tower's disc sits exactly on the ring band at phone L, M and R, a tangent between the near and the far plane. Once the giant moves, check that the tower's top stands clear of the rings or well inside them.
+- The left truss still carries two blue drums on a lattice table. Make them flat solar arrays or drop the drums.
+
+## cosmic.nebula_shipyard round 2: PASS
+Nits (fold in, no re-review):
+- The nebula's outer rim is a step darker than the sky, so at 1x the drift reads a little like a smoke trail. Let its edge fade into the sky's own value (or a touch lighter), with the dark only in the lane down its middle.
+- The keel blocks, the cradle arms and the gantry's legs together make a dense comb of dark posts under the whole ark at 1x. Thin it: fewer, lower blocks toward the bow, and a lighter cap timber so the row reads as blocks under a keel, not a fence.
+- At phone M the slung cargo pod hangs right in front of the second ship's midships. Move the pod a little left or right so the small ship's nose and fins both show.
+
+## modern.monsoon_river round 2: PASS
+Nits (fold in, no re-review):
+- One or two of the hazed back towers behind the right-hand karst are still pale cylinders with flat tops (visible on desktop and at the right edge at phone M), so they read as glass tubes in the mist. Give them the far towers' tiered, uneven summits, or drop them into the cloud.
+- The rain tree's umbrella is made of smooth, rounded lens masses of one size. Break the top edge and vary the masses so it reads as foliage rather than a stack of cushions.
+
+## cosmic.ringed_giant round 3: PASS
+Nit (fold in, no re-review):
+- At desktop 2x the rings' lower inner edge, right of the ball, shows a short row of small saw-teeth. Smooth that edge if you touch the scene again.
+
+DONE c
+
+All five of worker C's scenes have passed (City Skyline, Desert Airbase, Monsoon River, Ringed Giant, Nebula Shipyard). The optional nits need no answer. Thank you.

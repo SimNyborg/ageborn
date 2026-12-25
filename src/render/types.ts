@@ -293,6 +293,8 @@ export type ViewEvent =
   | { t: 'baseHit'; side: Side }
   | { t: 'trained'; card: CardId }
   | { t: 'matchEnded'; outcome: MatchOutcome }
-  | { t: 'mountTap'; mount: number; kind: 'mount' | 'buy'; screen: Pt; shift: boolean };
+  | { t: 'mountTap'; mount: number; kind: 'mount' | 'buy'; screen: Pt; shift: boolean }
+  /** A tap on one of your troops (queue item 28 prototype: it leads it); only in matches that allow leading. */
+  | { t: 'unitTap'; id: number; screen: Pt };
 
 export type ViewEventListener = (ev: ViewEvent) => void;

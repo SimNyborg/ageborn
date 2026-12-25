@@ -379,6 +379,29 @@ variants go to the extras sheet (`pipeline.EXTRA_CLIPS` takes every `_up45`, `_u
 their aim keys like any shot clip, and `aimdata.annotate_clips` checks their timing against the base again when the
 meta is written. The Crossbowman is the worked example.
 
+**Level marks** (P3 phase 1, `docs/design-history/p3-levels-you-can-see.md` 2.5 and 4). A troop wears a new mark from
+its age at L4 (a token), L7 (a crest) and L10 (a piece in motion), drawn over the shipped sheets at per-frame spots
+the way damage marks are, so no sheet changes. In `build()`, next to the damage spots and only for the unit itself (a
+skin wears its unit's marks):
+
+```python
+rig.mark_spot_at("token", "torso", -2.5, 25.5, 7.0, 4, "stripes", team=True)             # painted on a surface
+rig.mark_spot("crest", "head", (-5.0, 0.0, 71.5), 15.0, 7, "crescent", layer="behind", turn=12)
+rig.mark_spot_at("crest", "head", 36.0, 68.5, 18.0, 7, "crescent", turn=-10, surface=False)  # strapped on a brow
+rig.mark_spot("motion", "head", (-12.0, 0.0, 74.0), 20.0, 10, "tassel", turn=-25)       # hangs, the runtime swings it
+```
+
+Arguments: spot id, joint, position, size (the piece's long side in lu), tier (4, 7, 10), kit piece
+(`levelmarks.KIT_PIECES`), `layer` ("behind" tucks a crest behind the head), `turn` (the piece's own turn at rest,
+degrees counter-clockwise on screen; a tassel's rest lean). Every unit authors all three tiers; the minimum sizes are
+the design's (token 5, crest 10, motion 12; an Elk tine cap 5). The probe measures each spot per unique frame like a
+damage spot; `anchors_only.py --units <list> --marks` merges the entries into `public/art/marks/<age>.json`, and a
+render writes them too. The pieces themselves are one small page per age, rendered from `marks/kit_<age>.py` in the
+troops' own look: `.venv-blender/bin/python art/blender/marks/render_kit.py --age stone` writes
+`public/art/marks/stone.kit.{hd.png,png,json}` (`--only <pieces> --out <dir>` previews a few pieces). Judge spots with
+`art/blender/marks/mark_preview.py <slugs> --px-per-lu 0.915` (phone at 1x) and `1.83` (DPR 2), then in the game
+(`?dev=1&marks=1`).
+
 ## Detail standard (art round, queue items 47, 46, 40, 44; wave W0 2026-11-01)
 
 The art round opens every model once and brings it to the detail standard of the art audit

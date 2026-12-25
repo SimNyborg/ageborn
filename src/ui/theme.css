@@ -2661,6 +2661,21 @@ button.ui-chip {
   height: 100%;
   object-fit: cover;
 }
+/* A list tile's sharper portrait cross-fades in over the picture it replaces (CardTile's useSharpen, SHARPEN_FADE_MS). */
+.ui-art__img.is-sharpen-wait {
+  opacity: 0;
+}
+.ui-art__img.is-sharpen {
+  animation: ui-art-sharpen 120ms var(--ui-ease-out) both;
+}
+@keyframes ui-art-sharpen {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
 .ui-art__fallback {
   position: absolute;
   inset: 0;

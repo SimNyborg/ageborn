@@ -60,11 +60,13 @@ import { ParticlePool, type ParticleHandle } from './feel/particlePool';
 import { clashRules, cloneFeelConfig, combatTuning, defaultFeelConfig, signatureTuning, type RenderFeelConfig } from './feelConfig';
 import { HealthBars, barWidthLu, newBar, stepBar, type BarDraw, type BarState } from './healthbars';
 import { HOLD_FLAG_FOOT_Y, HOLD_FLAG_TOP_Y, HoldFlagMarker } from './holdFlag';
+import { LeadMarks, type LeadDraw } from './leadMark';
+import { pickTroop, type PickBody } from './leadPick';
 import { ageOrder, canEvolve, xpThreshold } from './hudModel';
 import { heldVisuals, keptAges, nearEvolve, RECENT_FIELD_TICKS, type ArtHoldLike } from './matchArt';
 import { BattleInput, edgeSpeed } from './input';
 import { createLayers, type BattleLayers } from './layers';
-import { LANE_LU, MILLI_LU, WORLD_LEFT_LU, WORLD_RIGHT_LU, baseCenterX, facingOf, gateX, pToX, xToP } from './layout';
+import { LANE_LU, MILLI_LU, WORLD_LEFT_LU, WORLD_RIGHT_LU, baseCenterX, facingOf, gateX, pToX, xToP, type HudInsets } from './layout';
 import { MOUNT_TAP_LU, MOUNT_TAP_PX, MountMarkers, hitTestMount, mountTapKind, textLabelFactory } from './mounts';
 import { EDGE_STICK_LU, previewBand, previewFront, previewTargets, powerTakesAim, powerZoneWidth, reachRulesLu, resolveAim, type PreviewTargets, type PreviewUnit } from './powerPreview';
 import { ZoneOverlay, clampPowerP, ghostStyle, powerZoneLu, type GhostTarget } from './powerTargeting';
@@ -438,6 +440,12 @@ function auraRadius(view: UnitView): number {
   return Math.max(24, Math.round(h * 0.55));
 }
 
+/** P3: how far a view lifts its over-head stack to clear its level crest (duck-typed; 0 for views without marks). */
+function overheadLift(view: UnitView): number {
+  const v = (view as UnitView & { overheadLiftLu?: number }).overheadLiftLu;
+  return typeof v === 'number' && Number.isFinite(v) ? v : 0;
+}
+
 function levelTrim(level: number): UnitPose['levelTrim'] {
   if (level >= 10) return 'gold';
   if (level >= 7) return 'silver';
@@ -479,6 +487,8 @@ export class BattleView {
   private readonly trapViews: TrapViews;
   /** Your Hold flag on the lane (A18.4.2) and the p a flag drag previews (null when not dragging). */
   private readonly holdFlag = new HoldFlagMarker();
+  /** Lead a troop (queue item 28 prototype): the plume, the ring, the strike glow and burst; idle without a lead. */
+  private readonly leadMarks = new LeadMarks();
   private flagGhostP: number | null = null;
   private readonly screenFx: EffectView[] = [];
   private readonly listeners = new Set<ViewEventListener>();
@@ -670,6 +680,10 @@ export class BattleView {
     this.layers.ground.addChild(this.shadows);
     this.bases = this.openingBases();
     this.layers.bars.addChild(this.bars.root);
+    if (this.config.lead) {
+      this.layers.ground.addChild(this.leadMarks.under);
+      this.layers.bars.addChild(this.leadMarks.over);
+    }
     this.layers.telegraphs.addChild(this.zones.root, this.markers.root);
     this.layers.ground.addChild(this.zones.groundRoot);
     this.layers.structures.addChildAt(this.holdFlag.root, 0);
@@ -715,8 +729,11 @@ export class BattleView {
   private askDamage(age: AgeId | undefined): Promise<void> | null {
     if (!age || this.damageAsked.has(age)) return null;
     this.damageAsked.add(age);
-    const art = this.art as ArtProvider & { damageBundleReady?: (age: AgeId) => Promise<void> | null };
-    return typeof art.damageBundleReady === 'function' ? art.damageBundleReady(age) : null;
+    const art = this.art as ArtProvider & { damageBundleReady?: (age: AgeId) => Promise<void> | null; levelMarksReady?: (age: AgeId) => Promise<void> | null };
+    const dmg = typeof art.damageBundleReady === 'function' ? art.damageBundleReady(age) : null;
+    // P3: the age's level marks with it (null while the marks are off), so the opening's troops wear them from frame one
+    const marks = typeof art.levelMarksReady === 'function' ? art.levelMarksReady(age) : null;
+    return dmg && marks ? Promise.all([dmg, marks]).then(() => undefined) : (dmg ?? marks);
   }
 
   /**
@@ -1202,9 +1219,10 @@ export class BattleView {
 
   /**
    * The HUD chrome's insets in CSS px (docs/ui-plan.md 3.1 world framing): the camera fits the lane
-   * between the top band (with the minimap) and the tray, so unit feet and HP pips never sit under it.
+   * between the top band (with the minimap) and the tray, so unit feet and HP pips never sit under it;
+   * the backdrop's far and mid strips stay under the war bar's drawn bottom (`bar`).
    */
-  setHudInsets(insets: { top: number; bottom: number } | null): void {
+  setHudInsets(insets: HudInsets | null): void {
     const wasHome = !this.started && this.camera.following;
     this.camera.setInsets(insets);
     if (wasHome) this.camera.setHome(this.mySide);
@@ -1219,6 +1237,7 @@ export class BattleView {
       tap: (p, shift) => this.tap(p, shift),
       jump: (where) => this.cameraCommand({ t: where }),
       cameraEnabled: () => this.cameraActive(),
+      arrowsTaken: () => this.ledId(this.mySide) !== null,
       edgeScrollEnabled: () => this.settings.edgeScroll && !this.camera.isHeld('popover') && !this.camera.isHeld('powerDrag'),
     });
     return () => {
@@ -1235,11 +1254,74 @@ export class BattleView {
     const at = this.camera.screenToWorld(screen.x, screen.y);
     const radius = Math.max(MOUNT_TAP_LU, MOUNT_TAP_PX / this.camera.scale);
     const idx = hitTestMount(pts, at, radius);
-    if (idx === null) return false;
+    if (idx === null) return this.leadTap(screen);
     const kind = mountTapKind(idx, this.sim.state.sides[this.mySide].mountsOwned);
     if (!kind) return false;
     this.emit({ t: 'mountTap', mount: idx, kind, screen: { ...screen }, shift });
     return true;
+  }
+
+  /** The troop a side leads now (sim state), or null. */
+  private ledId(side: Side): number | null {
+    const id = this.sim.state.sides[side].lead?.id ?? 0;
+    return id > 0 ? id : null;
+  }
+
+  /**
+   * Lead a troop (queue item 28 prototype, 6.10): a tap on the lane picks one of your ground troops as drawn (its body
+   * grown by 12 px, else the nearest within 32 px in the unit band) and asks the HUD to lead it. Mounts keep priority.
+   */
+  private leadTap(screen: Pt): boolean {
+    if (!this.config.lead || this.spectator) return false;
+    const bodies: PickBody[] = [];
+    for (const e of this.units.values()) {
+      if (e.side !== this.mySide || e.dying || e.air || e.fort || !e.view.root.visible) continue;
+      const feet = this.camera.worldToScreen(e.drawX, e.y);
+      const head = this.camera.worldToScreen(e.drawX, e.y + e.view.anchors.head.y);
+      const half = (e.sizeLu * 0.5 * this.camera.scale) || 10;
+      bodies.push({ id: e.id, x: feet.x, y: feet.y, left: feet.x - half, right: feet.x + half, top: head.y, z: e.view.root.zIndex });
+    }
+    const id = pickTroop(screen, bodies, this.camera.worldToScreen(0, 0).y);
+    if (id === null) return false;
+    this.emit({ t: 'unitTap', id, screen: { ...screen } });
+    return true;
+  }
+
+  /** Draws the lead's marks for both sides (queue item 28 prototype, 6.11). */
+  private updateLeadMarks(realDt: number, scale: number): void {
+    if (!this.config.lead) return;
+    if (this.ended) {
+      this.leadMarks.hide();
+      return;
+    }
+    const draw = (side: Side): LeadDraw | null => {
+      const id = this.ledId(side);
+      const e = id === null ? undefined : this.units.get(id);
+      if (!e || e.dying) return null;
+      const an = e.view.anchors;
+      const f = facingOf(e.side);
+      const armed = this.sim.state.sides[side].lead?.armed === true;
+      return {
+        id: e.id,
+        x: e.drawX,
+        y: e.y,
+        barY: e.y + an.head.y - 12,
+        half: e.sizeLu * 0.62 + 6,
+        armed,
+        glow: { x: e.drawX + (an.hitCenter.x + Math.max(6, e.sizeLu * 0.35)) * f, y: e.y + an.hitCenter.y - 4 },
+        dir: f,
+      };
+    };
+    const preset = this.settings.teamPreset;
+    this.leadMarks.update(realDt, {
+      scale,
+      phone: this.camera.layout.height < 500,
+      reduce: this.settings.reduceMotion,
+      lite: this.preset === 'lite',
+      colors: [teamColor(preset, 0), teamColor(preset, 1)],
+      mySide: this.mySide,
+      led: [draw(0), draw(1)],
+    });
   }
 
   /**
@@ -1414,10 +1496,12 @@ export class BattleView {
   private previewUnits(): PreviewUnit[] {
     const out: PreviewUnit[] = [];
     const eco = this.config.content.economy;
+    const led = this.config.lead ? this.ledId(this.mySide) : null;
     for (const u of this.sim.state.units) {
       if (u.mode === 'dying' || u.hp <= 0) continue;
       const def = this.config.content.units[u.card];
       out.push({
+        ...(u.id === led ? { led: true } : {}),
         id: u.id,
         own: u.side === this.mySide,
         p: xToP(u.x / MILLI_LU, this.mySide),
@@ -1849,9 +1933,9 @@ export class BattleView {
     this.viewL = -t.x / t.scale;
     this.viewR = this.viewL + this.camera.layout.width / t.scale;
     // The backdrop's layers scroll at their parallax factors (A17.7); it is told the visible range and the world height the
-    // HUD's top band covers (its far and mid strips fit under it: owner item 56).
+    // HUD covers down to the war bar's drawn bottom (its far and mid strips fit under it: owner item 56).
     (this.backdrop as BackdropView & { setView?(left: number, width: number, above: number, hud: number): void }).setView?.(
-      this.viewL, this.viewR - this.viewL, t.y / t.scale, this.camera.layout.topBarH / t.scale);
+      this.viewL, this.viewR - this.viewL, t.y / t.scale, this.camera.layout.hudEdge / t.scale);
     this.backdrop.update(gameDt);
     // Thunderstorm skin: thunder follows each lightning strike, later and softer the farther it is
     // from the view (audit 2026-10-01: the lightning was silent). Presentation only.
@@ -1869,6 +1953,7 @@ export class BattleView {
     this.zones.update(gameDt, t.scale, realDt);
     this.updateMarkers(realDt, t.scale);
     this.updateHoldFlag(realDt);
+    this.updateLeadMarks(realDt, t.scale);
     this.numbers.update(this.paused ? 0 : realDt, t.scale);
     this.drawBars(t.scale);
     this.drawShadows();
@@ -1892,6 +1977,16 @@ export class BattleView {
   /** Tracks the events that feed the camera moments, the badges and the minimap flashes. */
   private watchEvent(ev: SimEvent): void {
     switch (ev.e) {
+      case 'struck': {
+        // the strike's cream burst over the contact (6.11); the heavy hit itself is the mapper's (`lead.strike.hit`)
+        const at = this.contactAt(ev.targetId, { from: ev.id });
+        const a = this.units.get(ev.id);
+        this.leadMarks.burst(at, a ? facingOf(a.side) : 1, { reduce: this.settings.reduceMotion, lite: this.preset === 'lite' });
+        return;
+      }
+      case 'leadEnded':
+        if (ev.reason === 'died') this.leadMarks.died(ev.side, ev.id);
+        return;
       case 'ascendStart':
         this.prefetchNextScenes({ side: ev.side, age: ev.age });
         this.syncHold(true);
@@ -1979,6 +2074,10 @@ export class BattleView {
   /** The follow target centre (A17.4): a priority moment, else the fronts' focus, framed. */
   private followTarget(): number | null {
     const V = this.camera.viewLu;
+    // Lead a troop (6.10): the camera follows your led troop, a quarter of the view ahead of it
+    const led = this.spectator ? null : this.ledId(this.mySide);
+    const le = led === null ? undefined : this.units.get(led);
+    if (le && !le.dying && !this.moment) return le.drawX + (facingOf(this.mySide) * V) / 4;
     if (this.spectator) return this.moment ? this.moment.x : spectatorFocus(cameraFronts(this.frontInputs()));
     const focus = this.moment ? this.moment.x : followFocus(cameraFronts(this.frontInputs()), this.mySide, V);
     return focus === null ? null : framingCenter(focus, this.mySide, V);
@@ -2865,7 +2964,7 @@ export class BattleView {
       teamColor: (side) => teamColor(this.settings.teamPreset, side),
       tick: () => this.sim.state.tick,
       alpha: () => this.frameAlpha,
-      barTop: (u) => u.y + u.view.anchors.head.y - 12,
+      barTop: (u) => u.y + u.view.anchors.head.y - 12 - overheadLift(u.view),
       barWidth: (u) => barWidthLu(u.sizeLu),
       emitOn: (effectId, unitId, part, opts, priority) => {
         const e = this.units.get(unitId);
@@ -3466,6 +3565,11 @@ export class BattleView {
     p.stunned = e.stunned;
     p.frozen = e.frozen;
     p.alpha = e.dying ? Math.min(1, e.dieLeftMs / 300) : 1;
+    if (this.config.lead) {
+      const led = this.ledId(e.side) === e.id;
+      if (led) p.led = true;
+      else if (p.led) delete p.led;
+    }
     e.view.setPose(p);
     // forts stand behind every unit row, so the troops at a wall read in front of it; a unit in melee contact
     // draws in front of idle units in (nearly) the same row (A1); a fallen body behind the living near its row, so
@@ -3523,7 +3627,7 @@ export class BattleView {
       if (e.dying || !e.bar.shown || !e.view.root.visible) continue;
       const recent = e.bar.holdMs > 0 || e.bar.ghostBp > e.bar.hpBp || e.shieldBp > 0;
       if (crowd && !recent && !front.has(e.id)) continue;
-      put(e.drawX, e.y + e.view.anchors.head.y - 12, barWidthLu(e.sizeLu), e.bar, teamColor(this.settings.teamPreset, e.side), 1);
+      put(e.drawX, e.y + e.view.anchors.head.y - 12 - overheadLift(e.view), barWidthLu(e.sizeLu), e.bar, teamColor(this.settings.teamPreset, e.side), 1);
     }
     // the first-contact warm-up: one bar a speck wide, nearly transparent, below the ground line, for one frame, so the
     // bars' Graphics sets up its GPU data before the first hit instead of on it

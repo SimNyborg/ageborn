@@ -18,3 +18,12 @@ The hook is in place and changes nothing on screen today (no shipped sheet has `
 ## motion-runtime step 5 round 1: FIX
 R3 PASS: hover amplitude and period go by size (a 40 lu drone 3 lu at 1 s; a 200 lu craft 1 lu at 2.75 s), with a period spread per unit.
 1. (S2) R4: the turns are now staggered per unit, but a turn still narrows to 0.15 of the body's width at its middle, and the 1.5-4 lu hop doesn't hide it: at 30 fps each unit shows one or two sliver frames, so the line still flips like playing cards, one after another. Keep the narrowest width at about 0.5 and flip the facing in one frame at the top of the hop (it reads as a jump round), or shorten the turn so the narrow part never lasts a whole frame at 30 fps. A three-quarter frame in the art can come with batch 1.
+
+## motion-runtime step 1 round 2: PASS
+Three flak guns shoot down a Dive Bomber, a Gyrocopter and a Sky Fortress: the Gyrocopter lands and within about 300 ms tips onto its side and lies there; the Sky Fortress crashes nose-first and lies across the road. The flyer runs repeat byte for byte (frame differences between runs are only the backdrop's ambient sparkle, haze and birds, which the capture page doesn't step); the units are identical.
+
+## motion-runtime step 2 round 2: FIX
+1. (S2) The drawn spread barely shows: five Bonkers resuming at one x behind a Hide Shield measure 72-75 px wide before and 75-77 px after (f95-f120). The cause is in battleView.spreadCrowd: the spread width is the torso (body.torsoFront + torsoBack), not the drawn body, so the ±0.35 share comes to only about ±10 lu. Use the drawn body width (the sheet's widthLu, or e.sizeLu) for the spread, keeping the torso width for the "who is crowded" test if you like; five Bonkers at one x should then spread over about 0.7 of a body (roughly 45 px at phone scale). Add a battle-view test that five free units at one x end up at least 0.6 body apart in drawn x, end to end. The ease, the hold while walking and the hysteresis are right.
+
+## motion-runtime step 5 round 2: PASS
+The turn narrows smoothly to half width and flips at the top of the hop; at 30 fps no frame shows a sliver, and the line turns on staggered beats.

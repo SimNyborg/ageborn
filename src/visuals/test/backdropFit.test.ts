@@ -14,18 +14,25 @@ import type { AgeId } from '@/contracts/ids';
 
 const LAYERS_JSON = import.meta.glob('/public/art/backdrops/**/layers.json', { import: 'default', eager: true }) as Record<string, unknown>;
 
-/** The battle HUD's insets (CSS px: the top band with the minimap strip, the tray) as the HUD measures them on phones. */
+/**
+ * The battle HUD's insets (CSS px: the top band with the minimap strip, the tray, and the war bar's drawn bottom with
+ * its base medallions and ink rings) as the HUD measures them on phones (POLISH job 12, eded276's HUD).
+ */
 const PHONES = [
-  { w: 844, h: 390, insets: { top: 69, bottom: 88 } },
-  { w: 812, h: 375, insets: { top: 69, bottom: 88 } },
+  { w: 844, h: 390, insets: { top: 69, bottom: 88, bar: 75 } },
+  { w: 812, h: 375, insets: { top: 69, bottom: 88, bar: 75 } },
 ];
+/** The same on a 1280 × 720 desktop. */
+const DESKTOP = { top: 96, bottom: 128, bar: 102 };
+/** The least clearance (lu) REVIEW accepts between a skyline and the war bar's drawn bottom (City Skyline round 1). */
+const MIN_CLEAR_LU = 8;
 const ZOOMS = [CAMERA.zoomMin, 1, CAMERA.zoomMax];
 
 /** The world heights (lu above the ground line) a camera shows above the ground and covers with the HUD's top band. */
-function view(w: number, h: number, insets: { top: number; bottom: number } | null, zoom: number): { above: number; hud: number } {
+function view(w: number, h: number, insets: { top: number; bottom: number; bar?: number } | null, zoom: number): { above: number; hud: number } {
   const L = screenLayout(w, h, insets);
   const s = L.scale * zoom;
-  return { above: L.groundY / s, hud: L.topBarH / s };
+  return { above: L.groundY / s, hud: L.hudEdge / s };
 }
 
 /** A strip's skyline after the runtime's fit (`ProceduralBackdropView.placement`): lu above the ground line. */
@@ -65,7 +72,7 @@ describe('the far and mid strips fit under the HUD (backdropView bandFit)', () =
     }
   });
 
-  it("no scene's skyline crosses the HUD band on a phone, at any zoom", () => {
+  it("no scene's skyline comes within 8 lu of the war bar on a phone, at any zoom (REVIEW, item 56)", () => {
     const bad: string[] = [];
     for (const [age, scenes] of Object.entries(SCENE_ART)) {
       for (const [scene, format] of Object.entries(scenes ?? {})) {
@@ -78,7 +85,7 @@ describe('the far and mid strips fit under the HUD (backdropView bandFit)', () =
             for (const z of ZOOMS) {
               const v = view(p.w, p.h, p.insets, z);
               const f = fittedTop(top, v.above, v.hud);
-              if (f.top > v.above - v.hud + 0.01) bad.push(`${age}.${scene} ${l} at ${p.w}x${p.h} zoom ${z}: skyline ${f.top.toFixed(1)} lu > HUD edge ${(v.above - v.hud).toFixed(1)} (k ${f.k.toFixed(2)})`);
+              if (f.top > v.above - v.hud - MIN_CLEAR_LU + 0.01) bad.push(`${age}.${scene} ${l} at ${p.w}x${p.h} zoom ${z}: skyline ${f.top.toFixed(1)} lu, war bar ${(v.above - v.hud).toFixed(1)} (k ${f.k.toFixed(2)})`);
             }
           }
         }
@@ -88,7 +95,7 @@ describe('the far and mid strips fit under the HUD (backdropView bandFit)', () =
   });
 
   it('keeps a desktop at full size wherever the skyline clears its HUD band', () => {
-    const v = view(1280, 720, null, 1);
+    const v = view(1280, 720, DESKTOP, 1);
     expect(fittedTop(250, v.above, v.hud).k).toBe(1);
     expect(fittedTop(330, v.above, v.hud).k).toBe(1);
   });
@@ -167,7 +174,7 @@ function guard(json: unknown, tops: Record<'far' | 'mid', number>, zooms: readon
       const s = L.scale * z;
       const width = L.viewLu / z;
       for (const left of pans(width)) {
-        const at = placements(tops, left, width, L.groundY / s, L.topBarH / s);
+        const at = placements(tops, left, width, L.groundY / s, L.hudEdge / s);
         for (const [fa, ne] of NEARER) {
           for (const a of marksOf(json, fa).filter((m) => m.role === 'landmark')) {
             for (const b of marksOf(json, ne).filter((m) => m.role === 'near')) {

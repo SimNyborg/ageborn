@@ -50,7 +50,7 @@ NO_RETIME = True
 # armet, a grey waxed handlebar moustache, crow's feet, a confident smirk): the big knight, a standard build
 HEAD_TYPE = H.card("medieval", "bruiser", jaw="jut", moustache="handlebar", beard=None, marks=("crow",),
                    mouth="smirk", eyes="round", eye_k=0.9, pupil_k=1.0, lid=0.3, lid_tilt=0.4, look=(0.3, 0.1),
-                   hair=None, hair_back="none", tone="brown")
+                   hair=None, hair_back="none", tone="mahogany")
 BUILD = "standard"   # stocky: team fill 17.5% on die_06 (limit 18) and 1.0199 x the HD pixels
 SKIN, MOUSTACHE = H.head_colors(HEAD_TYPE, "#EBC4A0", "#A9A39A")
 STEEL = "#A7B0BB"

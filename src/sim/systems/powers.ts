@@ -53,6 +53,7 @@ import { emit } from '../events';
 import { centreDist, pOf, pointDist, xOf } from '../geometry';
 import { levelBp, scaleCenti, type PowerRules, type StatusRules } from '../rules';
 import { cardLevel, loadoutOf, other, slotPower, type CastRt, type Ctx, type Impact, type UnitRt } from '../state';
+import { isLed } from '../leadRules';
 import { alive, findUnit, spawnUnit, unitRules } from '../units';
 import { markPlayed } from './training';
 
@@ -85,7 +86,7 @@ export function powerFront(ctx: Ctx, side: Side): number | null {
   const own: FrontCandidate[] = [];
   for (const u of ctx.s.units) {
     if (u.side !== side || !alive(u)) continue;
-    own.push({ id: u.id, p: pOf(u.x, side), air: u.air, summoned: u.summoned, leaping: u.leapEnd > 0, structure: u.fort !== undefined });
+    own.push({ id: u.id, p: pOf(u.x, side), air: u.air, summoned: u.summoned, leaping: u.leapEnd > 0, structure: u.fort !== undefined, ...(isLed(ctx, u) ? { led: true } : {}) });
   }
   return frontP(own, ctx.rules.econ.power.reach.frontRank);
 }
