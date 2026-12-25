@@ -12,7 +12,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Button, IconButton } from '../../components/Button';
 import { Segmented } from '../../components/Controls';
-import { AgeGlyph, CalendarIcon, InfoIcon, PlayIcon, RobotIcon, TrophyIcon } from '../../components/icons';
+import { AgeGlyph, CalendarIcon, CrownIcon, InfoIcon, PlayIcon, RobotIcon } from '../../components/icons';
 import { ScreenFrame } from '../../components/Layout';
 import { GeneralPortrait } from '../../components/Avatar';
 import { Sheet } from '../../components/Modal';
@@ -71,7 +71,7 @@ function Leaderboard(p: { board: BoardUi; route: RouteOf<'leaderboard'> }) {
   };
 
   const primary = !st.joined && st.ageOk !== false ? (
-    <Button kind="primary" size="l" icon={<TrophyIcon size={22} />} testid="board-join" onClick={() => setJoining(true)} pulse={!v || v.status !== 'loading'}>
+    <Button kind="primary" size="l" icon={<CrownIcon size={22} />} testid="board-join" onClick={() => setJoining(true)} pulse={!v || v.status !== 'loading'}>
       {t('ui.board.join')}
     </Button>
   ) : canPlay ? (
@@ -116,6 +116,8 @@ function Leaderboard(p: { board: BoardUi; route: RouteOf<'leaderboard'> }) {
                 <span class="lb-day__foe-text">
                   <span class="lb-ai"><RobotIcon size={14} />{t('ui.ai.general')}</span>
                   <span class="lb-day__foe-name">{lines.opponent}</span>
+                  {/* short screens: the army line joins the General block (the row below hides) */}
+                  <span class="lb-day__foe-army">{lines.army}</span>
                 </span>
               </div>
               <div class="lb-day__army" data-testid="board-army">
@@ -130,8 +132,8 @@ function Leaderboard(p: { board: BoardUi; route: RouteOf<'leaderboard'> }) {
                 testid="board-difficulty"
                 size="sm"
               />
-              <ChanceNote board={board} diff={diff} />
-              <MyDay board={board} diff={diff} date={day.date} />
+              {/* one status line: the day's result when there is one, else whether the next run counts or why not */}
+              {dayRun(board, diff, day.date) ? <MyDay board={board} diff={diff} date={day.date} /> : <ChanceNote board={board} diff={diff} />}
             </>
           ) : (
             <>
@@ -193,9 +195,14 @@ export function SignPlate(p: { sign: { a: string; b: string; n?: number }; size?
 }
 
 /** The player's own line for the day: placed, checking, not listed, or nothing yet. */
+/** The day's leaderboard run at this difficulty that has a result to show (sent, checking, listed or held). */
+function dayRun(board: BoardUi, diff: DailyDifficulty, date: string) {
+  return board.runs.value.find((r) => r.date === date && r.difficulty === diff && r.status !== 'started' && r.status !== 'practice') ?? null;
+}
+
 function MyDay(p: { board: BoardUi; diff: DailyDifficulty; date: string }) {
   const { t, locale } = useUi();
-  const run = p.board.runs.value.find((r) => r.date === p.date && r.difficulty === p.diff && r.status !== 'started' && r.status !== 'practice');
+  const run = dayRun(p.board, p.diff, p.date);
   if (!run) return null;
   const text =
     run.status === 'listed' && run.place
@@ -303,7 +310,7 @@ function BoardList(p: { v: BoardViewState | null; view: View; tab: Tab; onRetry:
   if (rows.length === 0 && !v.notListed) {
     return (
       <div class="lb-empty" data-testid="board-empty">
-        <span class="lb-empty__icon"><TrophyIcon size={40} /></span>
+        <span class="lb-empty__icon"><CrownIcon size={40} /></span>
         <p>{p.tab === 'today' ? t('ui.board.empty') : t('ui.board.emptySeason')}</p>
       </div>
     );
@@ -313,10 +320,10 @@ function BoardList(p: { v: BoardViewState | null; view: View; tab: Tab; onRetry:
   else if (!mine && v.notListed)
     pinned = (
       <li class="lb-row lb-row--ghostme lb-row--pinned" data-testid="board-notlisted">
-        <span class="lb-row__place ui-num">{ordinal(v.notListed.place, t, locale)}</span>
+        <span class="lb-row__place ui-num">{v.notListed.place === null ? t('ui.board.outsidePlace') : ordinal(v.notListed.place, t, locale)}</span>
         <span class="lb-row__who">
           <span class="lb-row__name">{t('ui.board.notListed')}</span>
-          <span class="lb-row__res">{t('ui.board.notListedWhy')}</span>
+          <span class="lb-row__res">{v.notListed.place === null ? t('ui.board.outsideTop') : t('ui.board.notListedWhy')}</span>
         </span>
         <span class="lb-row__pts ui-num">{formatInt(v.notListed.points, locale)}</span>
       </li>

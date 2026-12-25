@@ -4,7 +4,7 @@
  *
  * - Nothing is sent before a player joins, and the game makes no request to the board at boot: the first request
  *   happens when a player opens the Leaderboard (or, once joined, plays a Daily).
- * - The save holds the place (`SaveDoc.board`, save v21); the views' last copies and the device-only "would place"
+ * - The save holds the place (`SaveDoc.board`, save v18); the views' last copies and the device-only "would place"
  *   scores live under their own localStorage key, never in the save.
  * - Every failure is calm: the board shows its last copy with its age, a run that cannot start is practice, and an
  *   end that cannot be sent is retried until its deadline, then counts as practice. Nothing nags.
@@ -174,8 +174,8 @@ export class BoardService implements BoardUi {
     const b = this.o.save.peek()?.board;
     const board = key.kind === 'day' ? `${key.date}:${key.difficulty}` : key.month;
     const near = b ? await rowId(b.publicId, board) : undefined;
-    const local = key.kind === 'day' ? this.cache.local[`${key.date}:${key.difficulty}`] : undefined;
-    const q = near ? { near, ...(local !== undefined ? { score: local } : {}) } : local !== undefined ? { score: local } : {};
+    // the local points never go out (design 5.8: "worked out on this device"); toView places them against the Top 100
+    const q = near ? { near } : {};
     const r = key.kind === 'day' ? await this.o.client.day(key.date, key.difficulty, q) : await this.o.client.season(key.month, q);
     if (this.disposed) return;
     this.noteNet(r);
@@ -225,7 +225,7 @@ export class BoardService implements BoardUi {
       status,
       top: v.top.map(row),
       around: listed ? around : null,
-      notListed: !listed && local !== undefined && v.scorePlace !== null ? { points: local, place: v.scorePlace } : null,
+      notListed: !listed && local !== undefined ? { points: local, place: localPlace(v.top, local) } : null,
       fetchedAt: v.fetchedAt,
       error,
       ...(v.frozen !== undefined ? { frozen: v.frozen } : {}),
@@ -554,6 +554,9 @@ export class BoardService implements BoardUi {
   }
 
   async enterCode(input: string): Promise<BoardActionResult> {
+    // design 5.8: under-13 players are never listed, so moving a place here needs the same "13 or older" answer
+    // as joining (the screen asks the birth-year step first when there is none)
+    if (!this.o.save.peek()?.flags['board.age13']) return { ok: false, reason: 'age' };
     const secret = parseCode(input);
     if (!secret) return { ok: false, reason: 'badCode' };
     const r = await this.o.client.me(secret);
@@ -584,10 +587,7 @@ export class BoardService implements BoardUi {
       outbox: [],
       seasons: [],
     };
-    // a place that was joined is a player of 13 or older
-    const flags: Record<string, boolean> = { ...s.flags, 'board.age13': true };
-    delete flags['board.under13'];
-    this.o.commit({ ...s, flags, board });
+    this.o.commit({ ...s, board });
     this.invalidateViews();
     return { ok: true };
   }
@@ -656,4 +656,17 @@ export class BoardService implements BoardUi {
       /* a full storage only loses the offline copy */
     }
   }
+}
+
+/** The size of a board's Top 100, the only rows a player who is not listed has to place a run against. */
+const TOP_SIZE = 100;
+
+/**
+ * Where `points` would place among `top`, worked out on the device (design 5.8): ties share a place, so it is one
+ * more than the rows with more points. Null below a full Top 100's last row: the device cannot know the place.
+ */
+export function localPlace(top: readonly { pts: number }[], points: number): number | null {
+  const last = top[top.length - 1];
+  if (top.length >= TOP_SIZE && last && points < last.pts) return null;
+  return 1 + top.filter((r) => r.pts > points).length;
 }

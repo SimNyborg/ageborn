@@ -82,7 +82,14 @@ export const CALL_SIGN_SECOND: readonly string[] = [
 ];
 
 /** Numbers never assigned: codes used for hate or sexual content. The server picks only from the rest. */
-export const CALL_SIGN_BLOCKED_NUMBERS: readonly number[] = [14, 18, 28, 69, 88];
+export const CALL_SIGN_BLOCKED_NUMBERS: readonly number[] = [14, 18, 28, 69, 83, 88];
 
 /** The numbers a call sign can carry, lowest first. */
 export const CALL_SIGN_NUMBERS: readonly number[] = Array.from({ length: 90 }, (_, i) => i + 10).filter((n) => !CALL_SIGN_BLOCKED_NUMBERS.includes(n));
+
+/**
+ * The leaderboard's contact address for questions and deletion requests (design 5.8, owner step 5: a separate
+ * address made for the game, so the owner's own stays private). Null until the owner names it; a release that
+ * switches the leaderboard on is blocked while it is null (tests/integrity/boardContact.test.ts).
+ */
+export const BOARD_CONTACT: string | null = null;

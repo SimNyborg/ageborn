@@ -321,15 +321,19 @@ export function createUiServices(d: UiServicesDeps): UiServices {
       return OK;
     },
     resetSave(o) {
-      // "Also leave the leaderboard" (design 5.7): the server forgets the place first, best effort; the fresh save
-      // has no board either way
-      if (o?.leaveBoard && d.board) void d.board.leave();
-      const withReset = store as typeof store & { reset?: () => void };
-      withReset.reset?.();
-      const fresh = meta.newSave(content, clock, (d.newSeed?.() ?? clock.now()) >>> 0);
-      d.commit(fresh, { immediate: true });
-      router.reset({ id: 'home' });
-      flow.restart();
+      const wipe = (): ActionResult => {
+        const withReset = store as typeof store & { reset?: () => void };
+        withReset.reset?.();
+        const fresh = meta.newSave(content, clock, (d.newSeed?.() ?? clock.now()) >>> 0);
+        d.commit(fresh, { immediate: true });
+        router.reset({ id: 'home' });
+        flow.restart();
+        return OK;
+      };
+      // "Also leave the leaderboard" (design 5.7): the server forgets the place before the device does. Wiping
+      // first would lose the secret while the rows stay listed, so a failed leave keeps the save.
+      if (o?.leaveBoard && d.board?.state.peek().joined) return d.board.leave().then((r) => (r.ok ? wipe() : r));
+      return Promise.resolve(wipe());
     },
     exportEventLog() {
       d.download?.({ name: 'ageborn-eventlog.json', mime: 'application/json', text: d.services.eventLog.export() });

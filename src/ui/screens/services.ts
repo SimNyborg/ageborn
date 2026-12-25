@@ -174,8 +174,12 @@ export interface UiServices {
   downloadSave(): void;
   /** Validates and migrates (B8). On success the app replaces the save. */
   importCode(code: string): ActionResult;
-  /** Starts a fresh profile (after the UI's double confirmation); `leaveBoard` also leaves the leaderboard first. */
-  resetSave(o?: { leaveBoard?: boolean }): void;
+  /**
+   * Starts a fresh profile (after the UI's double confirmation). `leaveBoard` leaves the leaderboard first and
+   * wipes only once the server has answered: offline the save is kept (the board code would be lost with it) and
+   * the result says why. Without `leaveBoard` the wipe is immediate.
+   */
+  resetSave(o?: { leaveBoard?: boolean }): Promise<ActionResult>;
   /** A8 instrumentation: downloads the local event log. */
   exportEventLog(): void;
 }

@@ -46,7 +46,8 @@ export interface BoardViewState {
   /** Five above, yours, five below, when you are listed. */
   around: BoardRowView[] | null;
   /** Where your best run today would place when you are not listed (worked out from the public board). */
-  notListed: { points: number; place: number } | null;
+  /** A run that is not listed, placed against the Top 100 on the device; `place` is null below a full Top 100. */
+  notListed: { points: number; place: number | null } | null;
   /** When this copy was fetched (epoch ms), or null when there is none. */
   fetchedAt: number | null;
   /** Why the last fetch failed (`offline`, `full`, ...), with the copy above still shown. */

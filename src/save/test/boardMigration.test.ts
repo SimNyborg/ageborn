@@ -1,18 +1,17 @@
 /**
- * Save v21 (queue item 41, design 6.4): the optional Daily leaderboard `board`, absent until the player joins. The
- * step is forward-safe: it reads and writes only `board` and `v`, so it applies on top of whatever the reserved
- * versions 18-20 turn out to do when their branches merge.
+ * Save v18 (queue item 41, design 6.4): the optional Daily leaderboard `board`, absent until the player joins. The
+ * step is forward-safe: it reads and writes only `board` and `v`, so fields other versions add pass through.
  */
 import { describe, expect, it } from 'vitest';
 import type { BoardSave, SaveDoc } from '@/contracts';
 import { migrate, SAVE_VERSION, SAVE_VERSIONS } from '../migrations';
-import { v21 } from '../migrations/v21';
+import { v18 } from '../migrations/v18';
 import { validateSaveDoc } from '../schema';
 import { encodeSaveCode, importSaveCode } from '../exportImport';
 import { currentFixture, SAVE_FIXTURES } from './helpers';
 
 type Doc = SaveDoc & Record<string, unknown>;
-const up = (d: unknown): Doc => v21.up!(JSON.parse(JSON.stringify(d))) as Doc;
+const up = (d: unknown): Doc => v18.up!(JSON.parse(JSON.stringify(d))) as Doc;
 
 const BOARD: BoardSave = {
   secret: 'ABCDEFGHJKMNPQRSTUVWXYZ23',
@@ -37,24 +36,24 @@ const BOARD: BoardSave = {
   seasons: [{ key: '2027-02', place: 12, points: 2_400 }],
 };
 
-describe('save v21: the Daily leaderboard', () => {
+describe('save v18: the Daily leaderboard', () => {
   it('is the version this build writes', () => {
-    expect(SAVE_VERSION).toBe(21);
-    expect(SAVE_VERSIONS.map((s) => s.v).slice(-4)).toEqual([18, 19, 20, 21]);
+    expect(SAVE_VERSION).toBe(18);
+    expect(SAVE_VERSIONS.map((s) => s.v).slice(-2)).toEqual([17, 18]);
   });
 
   it('adds nothing to an older doc and changes no other field', () => {
-    const before = SAVE_FIXTURES[20] as Doc;
+    const before = SAVE_FIXTURES[17] as Doc;
     const after = up(before);
-    expect(after.v).toBe(21);
+    expect(after.v).toBe(18);
     expect('board' in after).toBe(false);
-    expect({ ...after, v: 20 }).toEqual(before);
+    expect({ ...after, v: 17 }).toEqual(before);
   });
 
-  it('applies on top of any lower version: from v1 and v17 through the whole chain, the result validates', () => {
-    for (const from of [1, 10, 17, 20]) {
+  it('applies on top of any lower version: from v1 to v17 through the whole chain, the result validates', () => {
+    for (const from of [1, 10, 16, 17]) {
       const m = migrate(SAVE_FIXTURES[from]);
-      expect(m).toMatchObject({ ok: true, to: 21 });
+      expect(m).toMatchObject({ ok: true, to: 18 });
       if (!m.ok) continue;
       const r = validateSaveDoc(m.doc);
       expect(r.ok ? 'ok' : r.issues).toBe('ok');
@@ -62,17 +61,17 @@ describe('save v21: the Daily leaderboard', () => {
   });
 
   it('ignores fields other versions may add (forward-safe)', () => {
-    const doc = { ...(SAVE_FIXTURES[20] as Doc), mint42Field: { x: 1 }, marks: [1, 2] };
+    const doc = { ...(SAVE_FIXTURES[17] as Doc), mint42Field: { x: 1 }, marks: [1, 2] };
     const after = up(doc);
     expect(after['mint42Field']).toEqual({ x: 1 });
     expect(after['marks']).toEqual([1, 2]);
   });
 
   it('is idempotent, keeps a board object and drops a board that is not one', () => {
-    const joined = up({ ...(SAVE_FIXTURES[20] as Doc), board: BOARD });
+    const joined = up({ ...(SAVE_FIXTURES[17] as Doc), board: BOARD });
     expect(joined.board).toEqual(BOARD);
     expect(up(joined)).toEqual(joined);
-    for (const bad of [null, 'code', 7, [BOARD]]) expect('board' in up({ ...(SAVE_FIXTURES[20] as Doc), board: bad })).toBe(false);
+    for (const bad of [null, 'code', 7, [BOARD]]) expect('board' in up({ ...(SAVE_FIXTURES[17] as Doc), board: bad })).toBe(false);
   });
 
   it('validates a joined save, and drops a broken board instead of refusing the save', () => {

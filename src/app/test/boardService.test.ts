@@ -13,7 +13,7 @@ import { createMeta } from '@/meta';
 import { BoardClient, type FetchLike } from '../board/client';
 import { boardUrl } from '../board/config';
 import { CODE_ALPHABET, CODE_LENGTH, formatCode, newSecret, parseCode, rowId } from '../board/identity';
-import { BOARD_CACHE_KEY, BoardService, RETRY_MS } from '../board/service';
+import { BOARD_CACHE_KEY, BoardService, localPlace, RETRY_MS } from '../board/service';
 
 const DATE = '2027-03-14';
 
@@ -249,7 +249,33 @@ describe('the board service', () => {
     expect(local).toBeGreaterThan(200);
     svc.load({ kind: 'day', date: DATE, difficulty: 'veteran' });
     await settle();
-    expect(svc.views.value[`day:${DATE}:veteran`]!.notListed).toEqual({ points: local, place: 12 });
+    // placed against the Top 100 on the device: the fake's only row has 300 points
+    expect(svc.views.value[`day:${DATE}:veteran`]!.notListed).toEqual({ points: local, place: 1 });
+  });
+
+  it('never sends the local points: the place is worked out on the device (design 5.8)', async () => {
+    const store = makeStore();
+    const { svc, server } = setup({ store });
+    svc.noteLocal(DATE, 'veteran', { winner: 0, reason: 'base', tick: 9000, baseHpBp: [8000, 0] } as never);
+    svc.load({ kind: 'day', date: DATE, difficulty: 'veteran' });
+    await settle();
+    expect(server.calls.map((c) => c.path).join(' ')).not.toContain('score=');
+    const j = await joined();
+    j.svc.noteLocal(DATE, 'veteran', { winner: 0, reason: 'base', tick: 9000, baseHpBp: [8000, 0] } as never);
+    j.svc.load({ kind: 'day', date: DATE, difficulty: 'veteran' });
+    await settle();
+    expect(j.server.calls.map((c) => c.path).join(' ')).not.toContain('score=');
+  });
+
+  it('places a run on the device: ties share a place, and below a full Top 100 it is outside', () => {
+    const rows = (pts: number[]) => pts.map((p) => ({ pts: p }));
+    expect(localPlace([], 50)).toBe(1);
+    expect(localPlace(rows([300, 200, 200, 100]), 200)).toBe(2);
+    expect(localPlace(rows([300, 200, 200, 100]), 150)).toBe(4);
+    expect(localPlace(rows([300, 200]), 10)).toBe(3);
+    const full = rows(Array.from({ length: 100 }, (_, i) => 1000 - i));
+    expect(localPlace(full, 901)).toBe(100);
+    expect(localPlace(full, 900)).toBeNull();
   });
 
   it('a run: start, end through the outbox, listed with its place', async () => {
@@ -362,8 +388,14 @@ describe('the board service', () => {
     expect(save.value!.board!.sign.a).toBe('ember');
     const code = svc.code()!;
 
-    // another device: the code brings the place back, and marks the player 13+
+    // another device: the code needs the "13 or older" answer first (design 5.8), then brings the place back
     const other = setup();
+    expect(await other.svc.enterCode(code)).toEqual({ ok: false, reason: 'age' });
+    other.svc.setAge(false);
+    expect(await other.svc.enterCode(code)).toEqual({ ok: false, reason: 'age' });
+    expect(other.server.calls).toHaveLength(0);
+    expect(other.save.value!.board).toBeUndefined();
+    other.svc.setAge(true);
     expect(await other.svc.enterCode('nope')).toEqual({ ok: false, reason: 'badCode' });
     expect(await other.svc.enterCode('X'.repeat(CODE_LENGTH))).toEqual({ ok: false, reason: 'badCode' });
     expect(await other.svc.enterCode(code.toLowerCase())).toEqual({ ok: true });

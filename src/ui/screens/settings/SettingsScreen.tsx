@@ -98,6 +98,7 @@ export function SettingsScreen(_p: { route: RouteOf<'settings'> }) {
   const [dialog, setDialog] = useState<Dialog>(null);
   const [code, setCode] = useState('');
   const [importText, setImportText] = useState('');
+  const [resetting, setResetting] = useState(false);
   const set = (patch: Partial<Settings>) => services.updateSettings(patch);
   const narrator = st.narrator !== false;
   const volumeSlider = (b: { bus: Bus; key: string }) => (
@@ -449,9 +450,15 @@ export function SettingsScreen(_p: { route: RouteOf<'settings'> }) {
               <Button
                 kind="destructive"
                 testid="reset-yes"
+                loading={resetting}
                 onClick={() => {
-                  setDialog(null);
-                  services.resetSave();
+                  // joined: the leaderboard forgets the place first, and the save is wiped only once it has
+                  setResetting(true);
+                  void services.resetSave({ leaveBoard: !!services.board?.state.peek().joined }).then((r) => {
+                    setResetting(false);
+                    if (r.ok) setDialog(null);
+                    else toasts.show(t(r.reason === 'offline' ? 'ui.board.leave.offline' : 'ui.board.joinError'), { tone: 'bad' });
+                  });
                 }}
               >
                 {t('ui.settings.resetYes')}

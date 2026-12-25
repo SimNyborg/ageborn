@@ -4,14 +4,15 @@
  * text field; the server adds the number), three short lines about what is sent, and Join as the one primary.
  * Under 13 the sheet says so and the board stays readable, with places worked out on the device only.
  *
- * Also used to change the call sign (`rename`), which skips the age step.
+ * Also used to change the call sign (`rename`), which skips the age step, and to ask only the age step before a
+ * board code is entered on this device (`ageThen`, design 5.8: an under-13 player is never listed).
  */
 import type { ComponentChildren } from 'preact';
 import { useMemo, useState } from 'preact/hooks';
 import { CALL_SIGN_FIRST_BY_AGE, CALL_SIGN_SECOND } from '@/content';
 import type { AgeId } from '@/contracts';
 import { Button, IconButton } from '../../components/Button';
-import { AgeGlyph, CheckIcon, RefreshIcon, TrophyIcon } from '../../components/icons';
+import { AgeGlyph, CheckIcon, CrownIcon, RefreshIcon } from '../../components/icons';
 import { Sheet } from '../../components/Modal';
 import { useUi } from '../context';
 import { signText } from './model';
@@ -26,7 +27,7 @@ const SURE_AGE = 14;
 
 type Step = 'age' | 'under13' | 'sign' | 'done';
 
-export function JoinSheet(p: { board: BoardUi; onClose: () => void; rename?: boolean }) {
+export function JoinSheet(p: { board: BoardUi; onClose: () => void; rename?: boolean; ageThen?: () => void }) {
   const { t, now } = useUi();
   const st = p.board.state.value;
   const thisYear = new Date(now()).getUTCFullYear();
@@ -56,10 +57,11 @@ export function JoinSheet(p: { board: BoardUi; onClose: () => void; rename?: boo
     if (year === null) return;
     const ok = thisYear - year >= SURE_AGE;
     p.board.setAge(ok);
-    setStep(ok ? 'sign' : 'under13');
+    if (ok && p.ageThen) p.ageThen();
+    else setStep(ok ? 'sign' : 'under13');
   }
 
-  const title = p.rename ? t('ui.board.callSignChange') : t('ui.board.join');
+  const title = p.rename ? t('ui.board.callSignChange') : p.ageThen ? t('ui.board.code.enter') : t('ui.board.join');
   let body: ComponentChildren;
   let primary: ComponentChildren;
   if (step === 'age') {
@@ -126,10 +128,11 @@ export function JoinSheet(p: { board: BoardUi; onClose: () => void; rename?: boo
               onStep={(d) => setA(FIRSTS[(ai + d + FIRSTS.length) % FIRSTS.length]!.word)}
             />
             <WordPicker testid="board-word-b" label={t('ui.board.word.second')} value={t(`callSign.second.${b}`)} onStep={(d) => setB(CALL_SIGN_SECOND[(bi + d + CALL_SIGN_SECOND.length) % CALL_SIGN_SECOND.length]!)} />
-            <span class="lb-callsign__n" title={t('ui.board.numberLater')} aria-label={t('ui.board.numberLater')}>
-              ##
-            </span>
           </div>
+          {/* the server adds a free number to the pair (a rename gets a new one): said in words, not a "##" stand-in */}
+          <p class="lb-callsign__note" data-testid="board-number-note">
+            {p.rename ? t('ui.board.numberRename') : t('ui.board.numberLater')}
+          </p>
         </div>
         {p.rename ? null : (
           <ul class="lb-join__lines">
@@ -146,7 +149,7 @@ export function JoinSheet(p: { board: BoardUi; onClose: () => void; rename?: boo
       </div>
     );
     primary = (
-      <Button kind="primary" size="l" icon={<TrophyIcon size={22} />} testid="board-join-go" loading={busy} onClick={() => void submit()}>
+      <Button kind="primary" size="l" icon={<CrownIcon size={22} />} testid="board-join-go" loading={busy} onClick={() => void submit()}>
         {p.rename ? t('ui.board.callSignSave') : t('ui.board.joinGo')}
       </Button>
     );

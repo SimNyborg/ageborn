@@ -261,7 +261,7 @@ export interface BoardOutboxEntry {
 }
 
 /**
- * The player's place on the Daily leaderboard (queue item 41, design 5.7 and 6.4; save v21). Absent until the player
+ * The player's place on the Daily leaderboard (queue item 41, design 5.7 and 6.4; save v18). Absent until the player
  * joins: nothing about a player who never joined is ever sent. `secret` is the board code (25 characters): the
  * server keeps only its hash, and anyone holding it holds the place, so it is never shown unless asked for.
  */
@@ -368,7 +368,7 @@ export interface SaveDoc {
    * itself never leaves the device and is not kept).
    */
   flags: Record<string, boolean>;
-  /** The Daily leaderboard (queue item 41; save v21): absent until the player joins. */
+  /** The Daily leaderboard (queue item 41; save v18): absent until the player joins. */
   board?: BoardSave;
 }
 

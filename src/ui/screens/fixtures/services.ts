@@ -452,9 +452,14 @@ export function createPreviewServices(o: {
       save.value = r.value;
       return ok;
     },
-    resetSave() {
-      save.value = newPlayerSave(content);
-      router.reset({ id: 'home' });
+    resetSave(opts) {
+      const wipe = () => {
+        save.value = newPlayerSave(content);
+        router.reset({ id: 'home' });
+        return ok;
+      };
+      if (opts?.leaveBoard && o.board?.state.peek().joined) return o.board.leave().then((r) => (r.ok ? wipe() : r));
+      return Promise.resolve(wipe());
     },
     exportEventLog() {
       log('exportEventLog');

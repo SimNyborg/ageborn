@@ -21,11 +21,11 @@ with i18n words in `src/i18n/board.en.json`. Three first words collided with uni
 (musket → powderhorn, jetpack → hologram, crater → nebula). A test checks every word against unit, General,
 commander and online names, and that each has a string. The server imports the same lists.
 
-**Save v21.** `SaveDoc.board?: BoardSave` holds the secret, public id, call sign, joined time, runs, an outbox of
+**Save v18** (was v21; review round 1 item 4, the orchestrator's option a). `SaveDoc.board?: BoardSave` holds the secret, public id, call sign, joined time, runs, an outbox of
 at most 3 ends not yet sent, and the last 12 seasons' places. Age answers are flags (`board.age13`,
-`board.under13`). The schema drops a broken `board` instead of failing the save. Migrations v18, v19 and v20 are
-reserved bump-only steps (lb-server, mint-42, p3-marks) so v21 chains after v20 today; see "Merge order" below.
-Tests: forward-safe chain from v1, v10, v17 and v20, a broken board dropped, export and import of a save code.
+`board.under13`). The schema drops a broken `board` instead of failing the save. The step is v17 → v18, the next
+free version on main-ipy06f (lb-server, mint-42 and p3-marks take none). Tests: the chain from v1, v10, v16 and v17,
+fields of other versions pass through, a broken board dropped, export and import of a save code.
 
 **The battle.** A leaderboard run plays live (no pause, catch-up after a hidden tab, more than 120 s away is a
 Retreat) but with the speed the player picks (`freeTempo`). Its pause button opens the pause menu over the running
@@ -100,15 +100,53 @@ All of it shows only when `services.board` exists (the switch on). With it off, 
 - `src/app/board/config.ts` now checks `new URL(url).protocol` instead of an `'https://'` literal, which the hard-rules
   test reads as an external URL.
 
-## Final checks (last push)
+## Review round 1 (REVIEW-4 FIX): what changed
+
+1. **Reset leaves first.** `resetSave({ leaveBoard })` now returns a promise: joined, it awaits `board.leave()` and
+   wipes only once the server answered; offline the save (and its board code) stays and Settings shows "No
+   connection. Leaving needs the leaderboard to answer." Reset's button shows its loading state meanwhile. Tests:
+   `metaUi.test.ts` (a real `BoardService` against a fake server: offline keeps the save and calls `/v1/leave`
+   once; online wipes after the second call) and `board.test.tsx` (the dialog, offline then online).
+2. **A board code needs the age answer.** `enterCode` returns `{ ok: false, reason: 'age' }` without
+   `board.age13` and no longer sets the flag itself. Settings hides "Enter a board code" under 13; with no answer
+   yet it opens the birth-year step first (`JoinSheet ageThen`), then the code dialog. Tests in both suites.
+3. **One start at a time.** `MatchStarter` keeps an in-flight ref: further `start()` calls are ignored until the
+   server answers, and Play shows its loading state (`aria-busy`). Test: three quick taps make one request; it fails
+   without the guard.
+4. **Save v18**, see L2. v19, v20 and v21 and their fixtures are gone; `SAVE_VERSION` (meta and save) is 18.
+5. **Side panel on short phones.** Under 480 px of height the General block shrinks (portrait 40 px, the army line
+   joins it as text), and the panel shows one status line: the day's result when there is one, else why the next
+   run is practice (the green "counts" line hides there, as Home has it). New e2e check in
+   `tests/e2e/ui-budget.spec.ts`: every side-panel state (10) at 844x390, 844x340 and 800x360 has no line below the
+   panel.
+6. **Places worked out on the device, for real.** Views never send `score=` any more. A run that is not listed is
+   placed against the fetched Top 100 on the device (`localPlace`: ties share a place); below a full Top 100 it
+   reads "100+ · Outside the Top 100, worked out on this device". The under-13 lines and "worked out on this device"
+   are now true as written.
+7. **Contact line.** The privacy text ends with "To ask about your data, or to have it deleted when you no longer
+   have your board code, write to {contact} and give your call sign." `{contact}` is `BOARD_CONTACT` in
+   `src/content/callSigns.ts`, null until the owner names the address. `tests/integrity/boardContact.test.ts` fails
+   as soon as `pages.yml` names a `VITE_BOARD_URL` while it is null or not an e-mail address (checked by adding the
+   name to a local copy for one run).
+8. **83 blocked** with 14, 18, 28, 69 and 88; the server's expectations moved to 84 numbers
+   (`pure.test.ts`, `boards.test.ts`), server tests 38/38.
+
+Nits: N1 the board's Join buttons and empty state use the crown, not the trophy (design 6.5: no trophy beside the
+board). N2 the "##" stand-in became a small line, "The number is added when you join" (a rename: "A new number is
+added when you save", since the server books a new number). N3 the gallery's board day names the Daily fixture's
+General (Captain Kettle) and leads another General's army; `boardDay` itself cannot be used there, because the ui
+layer may not import meta. N4 see item 5.
+
+## Final checks (last push, review round 1)
 
 - `npm run typecheck`, `npm run lint`: clean.
-- Full vitest: 454 files passed, 1 skipped; 9922 tests passed, 3 skipped (the live board test skips without
+- Full vitest: 455 files passed, 1 skipped; 9927 tests passed, 3 skipped (the live board test skips without
   `BOARD_URL`; it passed against a local `wrangler dev` in L2).
 - Server: `npm test` 38/38, `npm run typecheck` clean.
 - `npm run build`: passes; the bundle holds no localhost address.
-- Screenshots at 844x390 and 1280x720 of every screen state above, the join steps, Settings and the info and
-  privacy panels.
+- e2e: `ui-budget.spec.ts -g "item 41"` 30/30 in Chromium (`PW_CHROMIUM_PATH=/opt/pw-browsers/chromium`).
+- Screenshots at 844x390, 844x340, 800x360 and 1280x720 of every side-panel state, the call-sign step, the Home
+  Daily plate and Settings.
 
 ## Decisions
 
@@ -119,17 +157,16 @@ All of it shows only when `services.board` exists (the switch on). With it off, 
 - A run the server cannot be reached for at start is practice; an end that cannot be sent is retried until its
   deadline, then shows as practice. The game never blocks on the board.
 
-## Merge order (risk)
+## Merge order
 
-The v18-v20 steps here are placeholders. lb-client must merge after lb-server, mint-42 and p3-marks, and their real
-steps replace the placeholders (keep v21 last). Merging lb-client first would let saves skip the real v18-v20.
+Save v18 is this branch's. A branch that also writes v18 and merges first moves this step to the next number; the
+step reads and writes only `board` and `v`, so renumbering it is safe.
 
 ## Not done yet
 
 - Danish strings (v1.1, a native speaker per the copy guide).
-- The blocked call-sign numbers: the design leaves the list for the copy pass. 83 is also a white-supremacist code
-  and should join 14, 18, 28, 69 and 88; adding it changes lb-server's tests (85 numbers), so it is left to lb-server.
-- The v18-v20 placeholder migrations are replaced when lb-server, mint-42 and p3-marks merge (see Merge order).
+- **Owner step 5:** a separate e-mail address for the game, set as `BOARD_CONTACT` before the release switches the
+  board on (the integrity test blocks that release until then).
 
 ## Notes
 

@@ -4,6 +4,7 @@
  * Shown only while the leaderboard is switched on.
  */
 import { useState } from 'preact/hooks';
+import { BOARD_CONTACT } from '@/content';
 import { Button } from '../../components/Button';
 import { CopyIcon, CrownIcon, EyeIcon, InfoIcon, PencilIcon, TrashIcon, UploadIcon } from '../../components/icons';
 import { Panel } from '../../components/Layout';
@@ -15,7 +16,7 @@ import { SignPlate } from './LeaderboardScreen';
 import { signText } from './model';
 import type { BoardMyData, BoardUi } from './types';
 
-type Dialog = null | 'rename' | 'enter' | 'data' | 'leave' | 'privacy';
+type Dialog = null | 'rename' | 'age' | 'enter' | 'data' | 'leave' | 'privacy';
 
 export function BoardSettings(p: { board: BoardUi }) {
   const { t, toasts, locale, router } = useUi();
@@ -63,7 +64,8 @@ export function BoardSettings(p: { board: BoardUi }) {
     if (r.ok) {
       close();
       toasts.show(t('ui.board.code.moved'), { tone: 'good' });
-    } else setError(r.reason === 'badCode' ? t('ui.board.code.bad') : r.reason === 'offline' ? t('ui.board.joinOffline') : t('ui.board.joinError'));
+    } else if (r.reason === 'age') setDialog(board.state.peek().ageOk === false ? null : 'age');
+    else setError(r.reason === 'badCode' ? t('ui.board.code.bad') : r.reason === 'offline' ? t('ui.board.joinOffline') : t('ui.board.joinError'));
   }
 
   async function leave() {
@@ -118,9 +120,12 @@ export function BoardSettings(p: { board: BoardUi }) {
                 {t('ui.board.title')}
               </Button>
             )}
-            <Button kind="secondary" size="sm" icon={<UploadIcon size={18} />} testid="board-code-enter" onClick={() => setDialog('enter')}>
-              {t('ui.board.code.enter')}
-            </Button>
+            {/* design 5.8: under 13 there is no place to move here; with no answer yet the birth year comes first */}
+            {st.ageOk === false ? null : (
+              <Button kind="secondary" size="sm" icon={<UploadIcon size={18} />} testid="board-code-enter" onClick={() => setDialog(st.ageOk ? 'enter' : 'age')}>
+                {t('ui.board.code.enter')}
+              </Button>
+            )}
           </div>
         </>
       )}
@@ -131,6 +136,7 @@ export function BoardSettings(p: { board: BoardUi }) {
       </div>
 
       {dialog === 'rename' ? <JoinSheet board={board} rename onClose={close} /> : null}
+      {dialog === 'age' ? <JoinSheet board={board} onClose={close} ageThen={() => setDialog('enter')} /> : null}
       {dialog === 'enter' ? (
         <Modal
           title={t('ui.board.code.enter')}
@@ -207,7 +213,7 @@ export function BoardSettings(p: { board: BoardUi }) {
       {dialog === 'privacy' ? (
         <Modal title={t('ui.board.privacy')} size="lg" onClose={close} testid="board-privacy-modal">
           <div class="set-board__privacy" data-scroll="">
-            {t('ui.board.privacyText')
+            {t('ui.board.privacyText', BOARD_CONTACT ? { contact: BOARD_CONTACT } : {})
               .split('\n')
               .map((line, i) => (
                 <p key={i}>{line}</p>

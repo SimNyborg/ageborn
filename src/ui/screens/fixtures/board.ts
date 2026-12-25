@@ -81,10 +81,13 @@ export function fixtureBoard(content: Content, fixture: BoardFixture = 'joined')
   const joined = fixture === 'joined' || fixture === 'offline' || fixture === 'full' || fixture === 'checking' || fixture === 'held' || fixture === 'empty' || fixture === 'error' || fixture === 'loading';
   const draw = content.dailyModifiers;
   const generals = content.generals.order.filter((g) => !content.generals.list[g].scripted && !content.generals.list[g].mirror);
+  // the gallery's Daily opponent is the fixture General (`fixtureOpponent('general')`, Captain Kettle), so the board's
+  // day names the same foe and leads another General's army, as the real day never pairs a General with itself
+  const foe = generals.includes('kettle') ? 'kettle' : (generals[0] ?? '');
   const day: BoardDay = {
     date: FIXTURE_DATE,
-    opponent: generals[3] ?? generals[0] ?? '',
-    army: generals[1] ?? '',
+    opponent: foe,
+    army: generals.find((g) => g !== foe && g !== generals[1]) ?? generals.find((g) => g !== foe) ?? '',
     modifier: draw.order[2] ?? draw.order[0] ?? '',
   };
   const state = signal<BoardState>({
@@ -112,7 +115,7 @@ export function fixtureBoard(content: Content, fixture: BoardFixture = 'joined')
     else if (fixture === 'loading') views[id] = view({ status: 'loading', fetchedAt: null });
     else if (fixture === 'error') views[id] = view({ status: 'error', fetchedAt: null, error: 'serverError' });
     else if (fixture === 'offline') views[id] = view({ top, around: d === 'veteran' ? aroundWithMe(40 + i, 134, 398) : null, error: 'offline', fetchedAt: FIXTURE_NOW - 42 * 60_000 });
-    else if (fixture === 'notListed' || fixture === 'under13') views[id] = view({ top, notListed: d === 'veteran' ? { points: 241, place: 412 } : null });
+    else if (fixture === 'notListed' || fixture === 'under13') views[id] = view({ top, notListed: d === 'veteran' ? (fixture === 'under13' ? { points: 241, place: null } : { points: 412, place: 87 }) : null });
     else if (fixture === 'new') views[id] = view({ top });
     else views[id] = view({ top, around: d === 'veteran' ? aroundWithMe(40 + i, 134, 398) : null });
   }
@@ -157,7 +160,7 @@ export function fixtureBoard(content: Content, fixture: BoardFixture = 'joined')
       return { ok: true };
     },
     code: () => (state.peek().joined ? 'K7MPQ-4XRTD-9HWNB-3CZEF-UVG2A' : null),
-    enterCode: async () => ({ ok: false, reason: 'badCode' }),
+    enterCode: async () => (state.peek().ageOk ? { ok: false, reason: 'badCode' } : { ok: false, reason: 'age' }),
     myData: async () => ({
       ok: true,
       data: { sign: state.peek().joined?.sign ?? ME, joinedAt: FIXTURE_NOW - 20 * 86_400_000, lastRunAt: FIXTURE_NOW - 3_600_000, runs: runList.map((r) => ({ date: r.date, difficulty: r.difficulty, status: r.status, ...(r.points !== undefined ? { points: r.points } : {}) })), rows: 2 },

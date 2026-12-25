@@ -87,6 +87,11 @@
   gap: 2px;
   min-width: 0;
 }
+.lb-day__foe-army {
+  display: none;
+  color: var(--ui-text-2);
+  font: 700 var(--ui-fs-caption) / var(--ui-lh-caption) var(--ui-font-text);
+}
 .lb-day__army {
   display: flex;
   align-items: center;
@@ -481,9 +486,11 @@
   justify-content: center;
   gap: var(--ui-s2);
 }
-.lb-callsign__n {
-  color: var(--ui-text-3);
-  font: 900 var(--ui-fs-title) / 1 var(--ui-font-display);
+.lb-callsign__note {
+  margin: 0;
+  color: var(--ui-text-2);
+  font: 700 var(--ui-fs-caption) / var(--ui-lh-caption) var(--ui-font-text);
+  text-align: center;
 }
 .lb-word {
   display: inline-flex;
@@ -560,9 +567,41 @@
 
 /* ---- short screens ------------------------------------------------------------------------------ */
 @container ui-root (max-height: 480px) {
-  /* Home shows the same line under the difficulty; here the place matters more */
-  .lb-chance {
+  /* "This run counts" is Home's line too; a reason a run is practice stays (review N4) */
+  .lb-chance.is-counts {
     display: none;
+  }
+  /* the General block shrinks so the day's status line always fits (review item 5) */
+  .lb-day__foe {
+    padding: 2px var(--ui-s2);
+  }
+  .lb-day {
+    align-items: center;
+  }
+  .lb-day__date,
+  .lb-day__mod {
+    line-height: 18px;
+  }
+  .lb-day__foe .ui-general {
+    width: 40px !important;
+    height: 40px !important;
+  }
+  .lb-day__foe-name {
+    font-size: var(--ui-fs-label);
+    line-height: var(--ui-lh-label);
+  }
+  .lb-day__army {
+    display: none;
+  }
+  .lb-day__foe-army {
+    display: block;
+  }
+  .lb-side .ui-seg {
+    margin-top: 0;
+  }
+  .lb-mine,
+  .lb-chance {
+    padding: var(--ui-s1) var(--ui-s2);
   }
   .lb {
     grid-template-columns: minmax(200px, 0.7fr) minmax(0, 1.6fr);
@@ -570,7 +609,7 @@
     padding-top: var(--ui-s1);
   }
   .lb-side {
-    padding: var(--ui-s2);
+    padding: 6px var(--ui-s2);
     gap: var(--ui-s1);
   }
   .lb-row {

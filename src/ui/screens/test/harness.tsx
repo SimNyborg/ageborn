@@ -88,7 +88,7 @@ export function mount(
   const router = createRouter(routes[0]);
   for (const r of routes.slice(1)) router.go(r);
   const log: PreviewLog = { calls: [] };
-  const services: UiServices = { ...createPreviewServices({ save, content, router, log }), ...o.patch };
+  const services: UiServices = { ...createPreviewServices({ save, content, router, log, ...(o.patch?.board ? { board: o.patch.board } : {}) }), ...o.patch };
   const env = { save, content, t: o.t ?? EN, locale: 'en', now: o.now ?? (() => FIXTURE_NOW), router, services, portrait: o.portrait ?? null };
   const slots = { battle: (): ComponentChildren => <div data-testid="battle-slot" /> };
   act(() => {

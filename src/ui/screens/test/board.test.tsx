@@ -84,6 +84,8 @@ describe('the Leaderboard screen', () => {
     m = mount({ routes: [{ id: 'leaderboard' }], ...withBoard(fixtureBoard(content, 'notListed')) });
     const row = m.q('.lb-row--pinned')!;
     expect(text(row)).toContain('You (not listed)');
+    expect(text(row)).toContain('87th');
+    expect(text(row)).toContain('worked out on this device');
   });
 
   it('has a calm empty state, an offline state and an error state with Retry', () => {
@@ -101,6 +103,9 @@ describe('the Leaderboard screen', () => {
     m = mount({ routes: [{ id: 'leaderboard' }], ...withBoard(fixtureBoard(content, 'under13')) });
     expect(m.q('[data-testid="board-join"]')).toBeNull();
     expect(text(m.container)).toContain('worked out on this device only');
+    // below a full Top 100 the device cannot know the place
+    expect(text(m.q('.lb-row--pinned')!)).toContain('100+');
+    expect(text(m.q('.lb-row--pinned')!)).toContain('Outside the Top 100');
   });
 
   it('switches to the season with the days counted', () => {
@@ -165,6 +170,56 @@ describe('Settings › Leaderboard', () => {
     expect(m.q('[data-testid="board-code"]')).toBeNull();
   });
 
+  it('a reset leaves the leaderboard before it wipes, and keeps the save when it cannot', async () => {
+    const board = fixtureBoard(content, 'joined');
+    const leave = board.leave;
+    let offline = true;
+    let leaves = 0;
+    board.leave = () => {
+      leaves += 1;
+      return offline ? Promise.resolve({ ok: false, reason: 'offline' }) : leave();
+    };
+    const start = saveFor('mid');
+    m = mount({ save: start, routes: [{ id: 'settings' }], ...withBoard(board) });
+    const reset = async () => {
+      m!.click('[data-testid="reset"]');
+      m!.click('[data-testid="reset-next"]');
+      expect(m!.q('[data-testid="reset-board"]')).not.toBeNull();
+      m!.click('[data-testid="reset-yes"]');
+      await settle();
+    };
+    await reset();
+    // offline: nothing wiped, the place stays joined, and the toast says why
+    expect(leaves).toBe(1);
+    expect(m.save.value.matchesPlayed).toBe(start.matchesPlayed);
+    expect(board.state.value.joined).not.toBeNull();
+    expect(text(m.container)).toContain('No connection. Leaving needs the leaderboard to answer.');
+    expect(m.q('[data-testid="reset-2"]')).not.toBeNull();
+    m.click('[data-testid="reset-2"] [aria-label="Close"]');
+    offline = false;
+    await reset();
+    expect(leaves).toBe(2);
+    expect(board.state.value.joined).toBeNull();
+    expect(m.save.value.matchesPlayed).toBeLessThan(start.matchesPlayed);
+    expect(m.router.current.value.id).toBe('home');
+  });
+
+  it('asks the birth year before a board code, and offers no code under 13', async () => {
+    const board = fixtureBoard(content, 'new');
+    m = mount({ routes: [{ id: 'settings' }], ...withBoard(board) });
+    m.click('[data-testid="board-code-enter"]');
+    expect(m.q('[data-testid="board-enter-modal"]')).toBeNull();
+    expect(m.q('[data-testid="board-join-age"]')).not.toBeNull();
+    m.click('[data-testid="board-year-down"]');
+    m.click('[data-testid="board-age-next"]');
+    expect(board.state.value.ageOk).toBe(true);
+    expect(m.q('[data-testid="board-enter-modal"]')).not.toBeNull();
+    m.unmount();
+    m = mount({ routes: [{ id: 'settings' }], ...withBoard(fixtureBoard(content, 'under13')) });
+    expect(m.q('[data-testid="board-code-enter"]')).toBeNull();
+    expect(m.q('[data-testid="board-settings-open"]')).toBeNull();
+  });
+
   it('warns that a save code also moves the leaderboard place', () => {
     m = mount({ routes: [{ id: 'settings' }], ...withBoard(fixtureBoard(content, 'joined')) });
     m.click('[data-testid="export-code"]');
@@ -219,6 +274,30 @@ describe('around the battle', () => {
     expect(asked).toEqual([]);
     const top2 = m.router.current.value;
     expect(top2.id === 'vs' && top2.request.mode === 'daily' ? (top2.request.board ?? null) : 'x').toBeNull();
+  });
+
+  it('a double tap on Play asks the server once, and Play shows it is loading meanwhile', async () => {
+    const board = fixtureBoard(content, 'joined');
+    const startRun = board.startRun;
+    const asked: string[] = [];
+    let answer: () => void = () => undefined;
+    board.startRun = (d) => {
+      asked.push(d);
+      return new Promise((res) => (answer = () => void startRun(d).then(res)));
+    };
+    m = mount({ save: dailySave(), routes: [{ id: 'home' }], ...withBoard(board) });
+    m.click('[data-testid="play"]');
+    m.click('[data-testid="play"]');
+    flush();
+    expect(m.q('[data-testid="play"]')!.getAttribute('aria-busy')).toBe('true');
+    m.click('[data-testid="play"]');
+    await settle();
+    expect(asked).toEqual(['recruit']);
+    expect(m.router.current.value.id).toBe('home');
+    answer();
+    await settle();
+    expect(asked).toEqual(['recruit']);
+    expect(m.router.current.value.id).toBe('vs');
   });
 
   it('shows Checking, then the place, on the result of a leaderboard run', () => {

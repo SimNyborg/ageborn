@@ -187,7 +187,7 @@ const flag3 = v.tuple([v.boolean(), v.boolean(), v.boolean()]);
 // The document
 // ---------------------------------------------------------------------------------------------
 
-// Queue item 41 (save v21): the Daily leaderboard place. The secret is the board code's alphabet (31 characters).
+// Queue item 41 (save v18): the Daily leaderboard place. The secret is the board code's alphabet (31 characters).
 const BOARD_DIFFICULTY = v.picklist(['recruit', 'veteran', 'warlord']);
 const BOARD_DATE = v.pipe(v.string(), v.regex(/^\d{4}-\d{2}-\d{2}$/));
 const BoardSchema = v.object({
@@ -336,7 +336,7 @@ export const SaveDocSchema = v.pipe(
     tutorial: v.object({ step: count, hintsShown: v.record(v.string(), count) }),
     lastExportAt: v.nullable(time),
     flags: v.record(v.string(), v.boolean()),
-    // Queue item 41 (save v21): absent until the player joins the Daily leaderboard
+    // Queue item 41 (save v18): absent until the player joins the Daily leaderboard
     board: v.fallback(v.optional(BoardSchema), undefined),
   }),
   v.forward(

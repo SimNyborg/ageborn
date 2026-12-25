@@ -560,6 +560,7 @@ export function HomeScreen(_p: { route: RouteOf<'home'> }) {
             primary={!overlay && !covered && !cancel}
             testid="play"
             autofocus
+            loading={starter.pending}
             disabled={unavailable}
             reason={unavailable ? t('ui.online.battleBlocked', { reason: t(unavailableKey) }) : undefined}
             icon={cancel ? null : <SwordsIcon size={36} hero />}
