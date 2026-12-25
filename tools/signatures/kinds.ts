@@ -134,22 +134,24 @@ const playAll = (content: CompiledContent, seeds: number, setup: (seed: number) 
 
 /** Spotting with and without its marker (see the module doc). Null when the age lacks a marker, a shooter or a front. */
 /**
- * How far behind the marker the Spotting row's guns stand (PLAN-2 8.1 item 9). A mark lands within the marker's
- * reach (200 lu for the Flare Spotter) of it, so guns beside the marker always have the marked enemy in range and
- * the extra reach never fires: the guns stand this far back (until 2026-12-25: 70 lu, 0 Spotting shots).
+ * G2's Spotting row (PLAN-2 8.1 item 9, the lead's ruling of 2026-12-25): a mark draws a spotter's fire, so the row is
+ * judged on the marker's value: the score with the marker minus without it, at least this many points. Spotting shots
+ * beyond the guns' own range are reported, not gated: in a compact fight a marked enemy is almost never past a gun's
+ * range (0.10 spotted shots a match in real games), and pinning the guns further back made none fire either. The
+ * set-up is f76657f's: the marker starts at the flag, the guns 150 lu behind it; the side's Hold walks them up to it
+ * (the marker started at 420 before, where it added 0.0 points in both ages at 20 seeds).
  */
-export const SPOT_GUNS_BEHIND_LU = 150;
+export const SPOT_MARKER_MIN_POINTS = 2;
 
-export function spottingRow(content: CompiledContent, age: AgeId, seeds: number = SCENARIO_SEEDS, gunsBehind: number = SPOT_GUNS_BEHIND_LU): KindRow | null {
+export function spottingRow(content: CompiledContent, age: AgeId, seeds: number = SCENARIO_SEEDS): KindRow | null {
   const us = unitsOfAge(content, age);
   const marker = firstOf(us, (u) => isMarker(u) && isSupport(u)) ?? firstOf(us, isMarker);
   const shooter = firstOf(us, canSpot);
   const front = us.find((u) => u.group === 'infantry' && u.rarity === 'common' && isMelee(u));
   if (!marker || !shooter || !front || !content.economy.spotting) return null;
-  const markerP = 450;
   const setup = (seed: number): LaneSetup => ({
     groups: [
-      [{ card: shooter.id, count: 2, p: markerP - gunsBehind }, { card: marker.id, count: 1, p: markerP }, { card: front.id, count: 2, p: 480 }],
+      [{ card: shooter.id, count: 2, p: 300 }, { card: marker.id, count: 1, p: 450 }, { card: front.id, count: 2, p: 480 }],
       [{ card: shooter.id, count: 2, p: 350 }, { card: front.id, count: 2, p: 480 }],
     ],
     hold: [450, null],
@@ -161,8 +163,8 @@ export function spottingRow(content: CompiledContent, age: AgeId, seeds: number 
   const noMarker = playAll(contentVariant(content, `marks.off.${marker.id}`), seeds, setup);
   const shots = (rs: readonly LaneRun[]): number => rs.reduce((a, r) => a + r.spotted, 0);
   const score = (rs: readonly LaneRun[]): number => mean(rs.map((r) => r.scoreBp));
-  const gain = (score(on) - score(noReach)) / 100;
-  const pass = shots(on) > 0 ? shots(noMarker) === 0 && shots(noReach) === 0 : null;
+  const markerGain = (score(on) - score(noMarker)) / 100;
+  const sign = (x: number): string => `${x >= 0 ? '+' : ''}${fmtNum(x, 1)}`;
   return {
     family: 'spotting',
     age,
@@ -170,10 +172,10 @@ export function spottingRow(content: CompiledContent, age: AgeId, seeds: number 
     answer: marker.id,
     what: 'with and without its marker',
     scenario: null,
-    pass,
-    shown: `${shots(on)} Spotting shots; gain ${gain >= 0 ? '+' : ''}${fmtNum(gain, 1)} points`,
-    target: 'Spotting shots with the marker, none without it',
-    note: `2 × ${shooter.id} ${gunsBehind} lu behind 1 × ${marker.id}, holding at 450 behind 2 × ${front.id}, against the same shooters and front on Charge; scores ${pctOf(score(on))} with Spotting, ${pctOf(score(noReach))} without the extra reach (${shots(noReach)} shots), ${pctOf(score(noMarker))} without the marker (${shots(noMarker)} shots)${pass === null ? '; not judged: no Spotting shot fired (the sim rule is not merged yet, or the set-up never triggers it)' : ''}`,
+    pass: Number.isFinite(markerGain) ? markerGain >= SPOT_MARKER_MIN_POINTS : null,
+    shown: `the marker ${sign(markerGain)} points; ${shots(on)} Spotting shots (reported)`,
+    target: `the marker adds ≥ ${SPOT_MARKER_MIN_POINTS} points (the score with it minus without it)`,
+    note: `2 × ${shooter.id} (from p 300) and 1 × ${marker.id} (from p 450) holding at 450 behind 2 × ${front.id}, against the same shooters and front on Charge; scores ${pctOf(score(on))} with Spotting, ${pctOf(score(noMarker))} without the marker (${shots(noMarker)} shots), ${pctOf(score(noReach))} without Spotting (${shots(noReach)} shots; the extra reach ${sign((score(on) - score(noReach)) / 100)} points)`,
   };
 }
 

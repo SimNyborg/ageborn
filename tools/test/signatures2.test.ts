@@ -293,3 +293,16 @@ describe('the G2 line scenarios play equal gold (PLAN-2 8.1 item 12)', () => {
     expect(lineCounts(100, 100)).toEqual({ line: 3, other: 3, gold: [300, 300] });
   });
 });
+
+describe("the G2 Spotting row is judged on the marker's value (PLAN-2 8.1 item 9, 2026-12-25)", () => {
+  it('passes when the marker adds at least 2 points and only reports the Spotting shots', async () => {
+    const { SPOT_MARKER_MIN_POINTS } = await import('../signatures/kinds');
+    expect(SPOT_MARKER_MIN_POINTS).toBe(2);
+    const row = spottingRow(contentFor({ signatures: 2 }), 'industrial', 2);
+    expect(row?.target).toMatch(/the marker adds ≥ 2 points/);
+    expect(row?.pass).not.toBeNull();
+    expect(row?.shown).toMatch(/Spotting shots \(reported\)/);
+    const gain = Number(/the marker ([+-]\d+\.\d) points/.exec(row?.shown ?? '')?.[1]);
+    expect(row?.pass).toBe(gain >= 2);
+  });
+});
