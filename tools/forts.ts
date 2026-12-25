@@ -71,6 +71,11 @@ export interface FortsOptions {
   seed: number;
   workers: number;
   raw?: string;
+  /**
+   * A content variant every job plays (`tools/signatures/variants.ts`: `revert.<card>`, `links.off`, ...): a diagnosis
+   * of what a drop change does to a fort row (the gate table reads no variant run).
+   */
+  variant?: string;
   onProgress?: (done: number, total: number) => void;
 }
 
@@ -176,16 +181,17 @@ export function fortJobs(o: FortsOptions, content: CompiledContent): FortJob[] {
   const rows = fortRows(o);
   const plain = rows.filter((r) => r.group !== 'card');
   const cards = rows.filter((r) => r.group === 'card');
+  const v = o.variant ? { variant: o.variant } : {};
   const push = (r: RowDef, format: FormatId, n: number): void => {
     const tag = `${r.tag}@${format}`;
     if (r.mirror) {
-      for (let i = 0; i < n; i += 1) jobs.push({ id: jobs.length, tag, seed: o.seed + i, format, level: o.level, seats: r.seats, forts: r.forts, subject: null });
+      for (let i = 0; i < n; i += 1) jobs.push({ id: jobs.length, tag, seed: o.seed + i, format, level: o.level, seats: r.seats, forts: r.forts, subject: null, ...v });
       return;
     }
     for (let i = 0; i < Math.ceil(n / 2); i += 1) {
       const seed = o.seed + i;
-      jobs.push({ id: jobs.length, tag, seed, format, level: o.level, seats: r.seats, forts: r.forts, subject: 0 });
-      jobs.push({ id: jobs.length, tag, seed, format, level: o.level, seats: [r.seats[1], r.seats[0]], forts: [r.forts[1], r.forts[0]], subject: 1 });
+      jobs.push({ id: jobs.length, tag, seed, format, level: o.level, seats: r.seats, forts: r.forts, subject: 0, ...v });
+      jobs.push({ id: jobs.length, tag, seed, format, level: o.level, seats: [r.seats[1], r.seats[0]], forts: [r.forts[1], r.forts[0]], subject: 1, ...v });
     }
   };
   for (const f of o.formats) for (const r of plain) push(r, f, f === 'full' ? o.matchesFull : o.matches);
