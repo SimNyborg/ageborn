@@ -4183,4 +4183,13 @@ SIG-CONTENT's spec, approved by the coordinator. Report: `docs/signatures/report
 - **Only the complexion changes; the kit follows it.** On a deep warm skin the open mouths (grit, yell, O, KO) take
   the resting mouth's deeper dark, freckles keep the skin's own saturation, and a unit's own cheek or far-limb colour
   is made from its skin (the Friar's and the Bolas Thrower's cheeks through `heads.rosy`, the Elk Chieftain's far arm
-  at 0.83 of it, the Spear Hunter's own mouth through `heads.mouth_col`). Every other complexion renders as before.
+  at 0.83 of it, the Spear Hunter's own mouth through `heads.lip_col`). Every other complexion renders as before.
+- **Ebony gets the light structure dark skin shows (the orchestrator's note on the first Medieval board).** At ebony's
+  value a face under a helmet went to one dark mass. `look.DEEP_SKIN` (ebony and its shaded copies only) adds a warm
+  key-side plane over the planes that face the light, a shadow band nearer the fill and a little cooler (warm key
+  against cool shade, never an ashy grey), less occlusion darkening and a cool bounce on the shadow side's grazing
+  edges; a closed mouth on ebony is a warm rose-brown line a little lighter than the skin (`heads.lip_col`, never a
+  pale or pink lip). Chosen between five settings on the Squire Pair and the Hoplite; mahogany and umber read well
+  without it and are unchanged.
+- **Hair stays as approved.** Dark-hair alternates of the four cards with light or red hair (Squire Pair, Highlander,
+  Harpoon Gunner, Bomb Bowler) merged into the deep skin and lost the beard's and the mop's shapes.
