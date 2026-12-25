@@ -5,6 +5,7 @@ export * from './fortPads';
 export * from './forts';
 export * from './hash';
 export * from './ids';
+export * from './matchLoop';
 export * from './modifiers';
 export * from './powerReach';
 export * from './research';

@@ -8,9 +8,27 @@
     "noEmit": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "lib": ["ES2022", "DOM"],
-    "types": ["@cloudflare/workers-types"],
-    "paths": { "@/*": ["./../src/*"] }
+    "lib": [
+      "ES2022",
+      "DOM"
+    ],
+    "types": [
+      "@cloudflare/workers-types"
+    ],
+    "paths": {
+      "@/*": [
+        "./../src/*"
+      ],
+      "ageborn-prev-engine": [
+        "./board/prev.ts"
+      ]
+    }
   },
-  "include": ["src", "shared", "client"]
+  "include": [
+    "src",
+    "shared",
+    "client",
+    "board",
+    "probe"
+  ]
 }
