@@ -30,7 +30,8 @@ import { findItem } from '../model/cosmetics';
 import { collectionMilestones, historyRows, profileView } from '../model/profile';
 import { isTesterProfile } from '../model/tester';
 import { rankLabel, rankProgress, ranksOn } from '../model/ranks';
-import { RankedAvatar } from '../../components/RankBadge';
+import { RankSeat } from '../../components/ranks/RankBadge';
+import { badgeForRank } from '../../components/ranks/rankBadgeArt';
 import { RankCard } from './RankCard';
 
 const RESULT_KEYS = { win: 'ui.profile.win', loss: 'ui.profile.loss', draw: 'ui.profile.draw' } as const;
@@ -170,9 +171,9 @@ export function ProfileScreen(_p: { route: RouteOf<'profile'> }) {
                 data-testid="edit-look"
               >
                 <BannerArt id={s.profile.banner} backer class="prof-avatar__banner" />
-                <RankedAvatar size={104} rank={rank} top={content.ranks.list.length} label={rank ? rankLabel(t, content, rank) : ''}>
+                <RankSeat size={104} badge={rank ? badgeForRank(rank.index) : null} {...(rank ? { label: rankLabel(t, content, rank) } : {})}>
                   <Avatar spec={s.profile.avatar} size={104} crop="bust" ring={frame?.id ?? 'none'} frameColor={FRAME_COLORS[frame?.id ?? 'none'] ?? 'var(--ui-gold)'} />
-                </RankedAvatar>
+                </RankSeat>
                 <span class="prof-avatar__edit">
                   <PencilIcon size={18} />
                 </span>

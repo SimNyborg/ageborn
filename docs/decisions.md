@@ -4646,3 +4646,16 @@ PLAN-2 8.4 holds the readings. The decisions:
 - `src/content/test/liveTexts.test.ts` reads each number from the live content, so a later tuning of these four that
   leaves the text behind fails the test. A scan of every live text that states an aura, a timer or a summon found no
   other stale number.
+
+## Service ranks: the art swap (queue item 9, RANKS-CODE P3; WP7, WP8, WP9; 2026-12-25)
+
+RANKS-ART's final badges and service frames (`ranks-art` 770695d) replace RANKS-CODE's placeholders. The switch stays
+off.
+- **One API for rank art:** `src/ui/components/ranks/RankBadge.tsx` (`RankBadge`, `RankSeat`, `FrameSwap`) with
+  `badgeForRank(index)`; `components/RankBadge.tsx` and `avatar/rankArt.ts` are deleted, and with them the
+  placeholder gate of P2 (`RANK_ART_PLACEHOLDER`), since no rank art is a placeholder now.
+- **A screen that resizes its portrait in CSS resizes the seat too** (VS's phone queries, the Result's clamp), with the
+  badge at 28% of the portrait, 16 px at least. `RankSeat` keeps its px size; the screen's stylesheet overrides it.
+- **The call-up plays `FrameSwap`** on the Result: from the army before's service frame when the promotion put the
+  frame on, from the worn frame when the player taps Wear it.
+- **Each frame set keeps its own tone limit:** the Codex test 0.385, ranks-art's service frame test 0.42.
