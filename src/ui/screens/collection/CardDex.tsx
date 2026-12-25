@@ -15,7 +15,7 @@
 import { ageNameKey, rarityNameKey } from '@/content/keys';
 import type { AgeId, Rarity } from '@/contracts';
 import { UNIT_CLASSES, type CardClass } from '@/core/cardClass';
-import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Button } from '../../components/Button';
 import { CardTile } from '../../components/CardTile';
 import { CLASS_NAME_KEY, ClassIcon } from '../../components/ClassIcon';
@@ -120,9 +120,39 @@ export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined }
     strip.scrollTo({ left: Math.max(0, x - (strip.clientWidth - on.offsetWidth) / 2), behavior: reducedMotion(strip) ? 'auto' : 'smooth' });
   }, [inView]);
 
+  // A jump measures first: the sections render lazily (`content-visibility`), and one never drawn counts as its
+  // 420 px placeholder, so a jump right after opening landed sections early (taller sections above the target grew
+  // as they rendered in). `is-measuring` lays every section out for real while the jump picks its target, and stays
+  // for two frames so the browser records each one's real size (`contain-intrinsic-size: auto`) before they go back
+  // to lazy, which keeps the layout (and the scroll in flight) where it is.
+  const measureRaf = useRef(0);
+  useEffect(
+    () => () => {
+      if (measureRaf.current) cancelAnimationFrame(measureRaf.current);
+    },
+    [],
+  );
+  function measureSections(box: HTMLElement): void {
+    box.classList.add('is-measuring');
+    void box.offsetHeight;
+    if (typeof requestAnimationFrame !== 'function') {
+      box.classList.remove('is-measuring');
+      return;
+    }
+    if (measureRaf.current) cancelAnimationFrame(measureRaf.current);
+    measureRaf.current = requestAnimationFrame(() => {
+      measureRaf.current = requestAnimationFrame(() => {
+        measureRaf.current = 0;
+        box.classList.remove('is-measuring');
+      });
+    });
+  }
+
   function jump(age: AgeId, instant = false) {
-    const sec = root.current?.querySelector?.(`[data-dex-age="${age}"]`) as HTMLElement | null;
-    if (!sec || typeof sec.scrollIntoView !== 'function') return;
+    const box = root.current;
+    const sec = box?.querySelector?.(`[data-dex-age="${age}"]`) as HTMLElement | null;
+    if (!box || !sec || typeof sec.scrollIntoView !== 'function') return;
+    measureSections(box);
     sec.scrollIntoView({ block: 'start', behavior: instant || reducedMotion(sec) ? 'auto' : 'smooth' });
     setInView(age);
   }
