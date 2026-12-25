@@ -205,6 +205,8 @@ export function BattleStage(p: {
         audio,
         settings: o.settings,
         ...(o.feel ? { feel: o.feel } : {}),
+        // queue item 58 change 2: `&stakes=1` draws the stakes on the lane
+        stakes: new URLSearchParams(window.location.search).get('stakes') === '1',
         onPresetChange: () => {
           app.renderer.resize(app.screen.width, app.screen.height, view.resolution(window.devicePixelRatio));
         },

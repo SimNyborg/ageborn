@@ -136,7 +136,8 @@ export function spawnUnit(
   if (r.rampage) u.kills = 0;
   // Signatures drop 3 (A18.17.18, M0 slots): the EMP switch's end on hardlight Cover troops (only where some EMP
   // switches hardlight off; on from the start), a diver's cooldown (ready at spawn; `diveAt` waits for a lock), and the
-  // Samurai's First Cut (ready at spawn, item15-samurai-age.md 4.2). Inert until SIM-A3, SIM-B3 and SIM-C3 read them.
+  // Samurai's First Cut (ready at spawn, item15-samurai-age.md 4.2). K3b's switch reads the first (`systems/hardlight.ts`);
+  // the others are inert until SIM-A3 and SIM-C3 read them.
   if (r.hardlight?.cover === true && ctx.rules.sig3.hardlightOff) u.coverOffUntil = 0;
   if (r.dive) u.diveReadyTick = ctx.tick;
   if (r.draw) u.draw = { phase: 'ready', tick: ctx.tick };

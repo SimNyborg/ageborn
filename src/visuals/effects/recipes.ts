@@ -21,6 +21,7 @@ import { fortFxRecipes } from './fortRecipes';
 import { mvpFxRecipes } from './mvpRecipes';
 import { powerFxRecipes } from './powerRecipes';
 import { signatureFxRecipes, signatureVariantRecipes } from './signatureRecipes';
+import { stakesFxRecipes } from './stakesRecipes';
 
 export type Range = readonly [number, number];
 export type SizeKey = 'radius' | 'zone' | 'width' | 'height' | 'length' | 'scale';
@@ -939,6 +940,8 @@ export const FX_RECIPES: readonly FxRecipe[] = [
   ...damageFxRecipes({ flash, ring, smoke, sparks, dust, chunks, bloom, scorch }),
   // Queue items 51 and 52 (signatures, drop 1): the tells of the families and formations, the glyphs and state pips
   ...signatureFxRecipes({ flash, ring, smoke, sparks, dust, chunks, bloom, scorch }),
+  // Queue item 58, change 2 (show the stakes): Last Stand's reach, the falling gate, the Siege rope and its fronts
+  ...stakesFxRecipes(),
 ];
 
 export const FX_RECIPE_BY_ID: ReadonlyMap<string, FxRecipe> = new Map(FX_RECIPES.map((r) => [r.id, r]));

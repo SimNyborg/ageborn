@@ -19,6 +19,7 @@ import { healPicks, pulseStatuses } from '../sig3bRules';
 import { switchHardlight } from './hardlight';
 import { NO_TARGET, type Ctx, type UnitRt } from '../state';
 import { alive, findUnit, spawnUnit, unitRules } from '../units';
+import { diveSearch } from './dive';
 import { fireProjectile } from './projectiles';
 import { targetInRange } from './targeting';
 
@@ -36,6 +37,8 @@ export function abilitySystem(ctx: Ctx): void {
     if (r.timeStop) timeStop(ctx, u, r, r.timeStop);
     if (r.pounce) pounce(ctx, u, r, r.pounce);
     if (r.summon) summon(ctx, u, r.summon);
+    // Signatures drop 3 (A18.17.18): the dive's search and lock, with the called strikes.
+    if (r.dive) diveSearch(ctx, u, r, r.dive);
   }
   // Primed (signatures drop 3, A18.17.18): `primed` for each primed card whose cycle flipped this step.
   primedStep(ctx);
