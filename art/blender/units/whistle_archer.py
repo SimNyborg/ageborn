@@ -34,7 +34,7 @@ SLUG = "whistle_archer"
 GAIT_NAME = "biped"
 NAME = "Whistle Archer"
 HEIGHT_LU = 68
-CANVAS = (300, 252)
+CANVAS = (300, 266)
 FEET = (140, 226)
 ANCHORS = {"head": (2, 66), "hitCenter": (0, 32), "muzzle": (33, 34)}
 NO_RETIME = True
@@ -339,11 +339,11 @@ def _die(k):
         "arm_l": {"r": 110 * flail + 30}, "fore_l": {"r": 40 * flail},
         "thigh_r": {"r": 40 * flail + 20}, "shin_r": {"r": -30 * flail},
         "thigh_l": {"r": -20 * flail + 10}, "shin_l": {"r": -20 * flail},
-        "banner": {"r": -14 * flail + [0, 0, 0, 0, -20, -50, -64, -66, -66, -66][k]},
+        "banner": {"r": -14 * flail + [0, 30, 175, 40, -20, -50, -64, -66, -66, -66][k]},
     })
     if k >= 5:   # the pole slides out of its holder past his head as he lands
         pose["banner"] = dict(pose["banner"], z=[0, 0, 0, 0, 0, 7.0, 9.0, 9.5, 9.5, 9.5][k])
-    if k >= 3:   # the bow is flung away (it leaves the frame)
+    if k >= 2:   # the bow is flung away (it leaves the frame)
         pose = merge(pose, {"bow": {"hide": True}})
         pose.update({f"string{i}": {"hide": True} for i in range(len(DRAWS))})
     if k == 0:

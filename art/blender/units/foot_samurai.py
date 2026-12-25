@@ -34,7 +34,6 @@ from ageborn_art import kit_medieval as K
 from ageborn_art import kit_samurai as S
 from ageborn_art import moves as M
 from ageborn_art import rigs_medieval as B
-from ageborn_art import look
 from ageborn_art.anim import merge
 from ageborn_art.geometry import Geo
 from units import medieval_w2 as MW
@@ -43,7 +42,7 @@ SLUG = "foot_samurai"
 GAIT_NAME = "biped"
 NAME = "Foot Samurai"
 HEIGHT_LU = 68
-CANVAS = (370, 232)
+CANVAS = (370, 246)
 FEET = (190, 206)
 ANCHORS = {"head": (2, 66), "hitCenter": (0, 32)}
 NO_RETIME = True
