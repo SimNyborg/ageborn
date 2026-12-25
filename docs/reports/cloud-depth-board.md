@@ -25,6 +25,36 @@ Live-neutral throughout: no change to the goldens, `SIM_VERSION`, saves or `src/
 rule through `createBotWithRules`; `createBot` (the game's path) never sets one. A test plays the same match with the live
 bot, with `createBotWithRules` and no rules, and with only the trace rule: commands and final hash are identical.
 
+## Feedback round 1 (REVIEW-3): answers
+
+1. **The train filter's dangling `else` (fixed).** My `floor-home`/`floor-turrets` condition was a bare inner `if`, so
+   the `else if (guardTrain)` belonged to it instead of to `if (mayTrain)`. When the bot was not training ordinarily
+   (idle, banking, floating), the drop 2 gate guard no longer trained its melee troop against a burrowed tunneler. This
+   was a live change with drop 2 cards on; with live content (no tunnelers) it never fired, which is why the
+   signatures-off hashes held. Braces restore the structure. New test
+   (`src/ai/test/rules.decisions.test.ts`, "the train filter keeps the drop 2 gate guard"): a tier V bot on the fake drop
+   2 book, idle after a float, 120 gold, a burrowed Sapper 300 lu out, trains the Riveter, with no rules and with
+   `floor`. I checked that the test fails on the old code and passes on the fix.
+2. **Decision-level tests (added)**, same file, on crafted observations:
+   - `floor-home`: tier VI casts with 2 enemy troops within 450 lu (the live brain does not, under its ROI bar) and after
+     a base hit in the last 2 s; tier VII and a single near troop add nothing; trains leave the Home cost unspent while
+     the gate is threatened and the slot is 80% reloaded, not at 70% or with a quiet gate, and tier VII is untouched.
+   - `floor-counter`: the chance through a new pure helper `floorCounterChanceBp` (0 at 40%, 25% at 60%, 50% at 80% and
+     100%) and the pick through `floorCounterPlan` (largest group by value, the Anti-heavy answers Heavies; no plan
+     without troops or trains). `counterFloor` now calls the two helpers; its random draws are unchanged.
+   - `floor-turrets`: against 2 turrets at tier I and 1 at tier III, a pot that pays for one dear troop trains only the
+     cards it pays for twice; two paid for, one turret at tier I, or a troop already on the lane lift the rule.
+   - `last-stand`: the hold starts at 7 own troops in the band with the horn armed or charging (not at 6, not locked,
+     not at tier II, never without the rule); it holds while the troops walk back, ends after 15 s, waits out 15 s, and
+     ends when the stand has fired or the enemy base is at 15%.
+3. **The 800 lu flag (noted).** On the SK3 horn row (the board prints it), beside the lever tables and in the Last Stand
+   section: the flag sits 750 lu behind the band's edge, past mid-lane, so neither the lever nor the rule is a hold just
+   outside the band; the horn row does not count toward change 2's go/no-go until a closer verb exists.
+4. **`counterDepthSpan` (fixed)**: `Math.min(10, Math.max(0, Math.trunc(tier))) * 100`, no `Math.round`.
+
+Not rerun: none of the fixes changes a measured number (checked: `skill --mode full --rows SK9 --ai-rules floor` gives 33.0% and 34.0% again, as before). The guard fix touches only drop 2 content (the board plays live
+content), and the helper split keeps the counter floor's draws and choices.
+
 ## Phase 1: change 0, the skill board
 
 ### What was built
@@ -113,7 +143,7 @@ today's baseline, before any item 58 change.
 | --- | --- | --- | --- |
 | SK1 two-rule / bank / counter vs plain | 99.0% / 80.5% / 86.0% | ≥ 85 / 70 / 70% | **Pass.** Decisions matter with the same cards. |
 | SK2 best policy's mean; spread | `steady_ctrbank` 91.1% [87.7, 93.6]; 71.4 points | ≤ 85%; ≥ 50 | **Fail.** One line (counter-pick plus bank) beats everything. |
-| SK3 levers, Short / Standard (points) | age window −3.4 / +1.9; horn +1.6 / −2.9; siege +1.2 / +0.7; cheapest answer −1.8 / −4.1; fall back −2.4 / −9.8 | +3 to +12, interval excludes 0 | All would fail. No habit is worth points today; fall back costs 10 in Standard. |
+| SK3 levers, Short / Standard (points) | age window −3.4 / +1.9; horn +1.6 / −2.9 (see the note below); siege +1.2 / +0.7; cheapest answer −1.8 / −4.1; fall back −2.4 / −9.8 | +3 to +12, interval excludes 0 | All would fail. No habit is worth points today; fall back costs 10 in Standard. |
 | SK4 two-rule vs greedy | 95.0% | ≥ 70% | **Pass.** |
 | SK4b steady vs greedy | 70.0% | ≥ 40% (trigger) | Trigger passes: change 13 not needed for this. |
 | SK5 decisive pair: winner evolved first | 41.5% [34.9, 48.4] | ≥ 70% | **Fail.** The race does not follow the fights (change 1's target). |
@@ -133,6 +163,12 @@ today's baseline, before any item 58 change.
 | SK12 held balls vs VII | long range 36.5%; shield 35.0% | ≤ 45% | **Pass.** |
 | SK13 slow twin, points lost | −5.7 (the slow twin wins 55.7%) | ≤ 10 | **Pass**, but backwards: deciding every 3 s beats every 0.5 s. |
 | SK14 (partial) army-lead holder wins; trade leader wins | 81.4%; 59.3% | ≥ 75% | The army lead tells the story; the trade count does not. |
+
+**The horn lever's limit.** `ctrbank_horn_aware` (like the `last-stand` rule in phase 2) holds at the 800 lu flag, the
+farthest Hold flag the sim allows. With the enemy's Last Stand band reaching 450 lu out from its base, that pulls the
+army back past mid-lane, 750 lu behind the band's edge: the row measures a retreat, not a hold just outside the band.
+It does not count toward change 2's go/no-go until a closer verb exists (such as item 28's lead). The board prints the
+same note on the row.
 
 Readings for the reviewer:
 
@@ -252,7 +288,9 @@ Last Stand horn, summed over the matches.
 | VII | 624 vs 711 (−12%) | 611 vs 704 (−13%) | 49.0% / 49.0% |
 
 **Fails the −40% target.** The losses come mostly from troops already in the band when the horn goes, and the hold
-only starts with a crowd there; a hold at the farthest legal flag (800 lu) also cannot pull troops back fast enough.
+only starts with a crowd there. The rule's only verb is the farthest legal Hold flag (800 lu), which on the 2,000 lu
+lane retreats the army past mid-lane, 750 lu behind the band's edge (the same limit as the SK3 horn lever): it is a
+retreat, not a hold outside the band, and it cannot pull troops back fast enough.
 The rule costs nothing (win rate 49-50%), and does no harm. To reach −40% the bot would have to stop sending troops
 into the band at all while the horn is armed, which is what the design's "1-2 cheap troops pressing" means; that needs a
 per-unit order the sim does not have (the stance is army-wide). I recommend keeping the rule off until change 2's horn

@@ -215,6 +215,42 @@ export interface BrainConfig {
   kit?: RuleKit;
 }
 
+/** `floor-counter`'s chance in bp for the largest group's share s: (m − 1) × 50%, m = 1 + 2.5 × max(0, s − 0.4) capped at 2. */
+export function floorCounterChanceBp(shareBp: number): number {
+  return Math.trunc(Math.min(BP, Math.trunc((Math.max(0, shareBp - FLOOR_SHARE_FROM_BP) * FLOOR_SLOPE_X10) / 10)) / 2);
+}
+
+/**
+ * `floor-counter`'s plan: the largest enemy role group by visible troop value, its share, the chance to answer it, and the
+ * train among `trains` that counters it best (null without enemy troops or trains).
+ */
+export function floorCounterPlan(
+  book: CardBook,
+  foes: View['foes'],
+  trains: readonly BotAction[],
+): { group: RoleGroup; shareBp: number; chanceBp: number; action: BotAction } | null {
+  const troops = foes.filter((u) => !u.summoned && !u.levy && u.def !== undefined);
+  const total = troops.reduce((a, u) => a + u.value, 0);
+  if (total <= 0) return null;
+  const byGroup = new Map<RoleGroup, number>();
+  for (const u of troops) byGroup.set((u.def as UnitCard).group, (byGroup.get((u.def as UnitCard).group) ?? 0) + u.value);
+  let group: RoleGroup | null = null;
+  let top = 0;
+  for (const [g, val] of byGroup) if (val > top) [group, top] = [g, val];
+  if (group === null) return null;
+  const sample = sampleOfUnits(troops.filter((u) => (u.def as UnitCard).group === group));
+  let best: BotAction | null = null;
+  let bestScore = -1;
+  for (const a of trains) {
+    if (a.kind !== 'train') continue;
+    const sc = counterScore(book, a.card, sample);
+    if (sc > bestScore) [best, bestScore] = [a, sc];
+  }
+  if (best === null) return null;
+  const shareBp = Math.trunc((top * BP) / total);
+  return { group, shareBp, chanceBp: floorCounterChanceBp(shareBp), action: best };
+}
+
 /** Item 58 change 3 (`rules.ts`): the gate counts as threatened with 2+ enemy troops within 450 lu or a hit in the last 2 s. */
 const GATE_WATCH = 450 * MILLI;
 const GATE_WATCH_TROOPS = 2;
@@ -935,8 +971,11 @@ export class Brain {
     // Item 58 `floor-turrets`: no lone troop into the enemy turrets (a train goes only when two of the card are paid for).
     const lone =
       this.cfg.kit?.rules.floorTurrets === true && !urgent && !allIn && !siege && !foeOnMyHalf && v.mine.every((u) => u.summoned || u.levy) && v.queue.length === 0 && foeTurrets >= (t.tier <= LONE_LOW_TO_TIER ? LONE_TURRETS_LOW : LONE_TURRETS_HIGH);
-    if (mayTrain) for (const s of trains.scored) if (s.action.kind !== 'train' || ((!lone || v.gold >= 2 * s.action.cost) && v.gold - s.action.cost >= floorSave)) add(s.action, s.score);
-    else if (guardTrain) {
+    if (mayTrain) {
+      for (const s of trains.scored) {
+        if (s.action.kind !== 'train' || ((!lone || v.gold >= 2 * s.action.cost) && v.gold - s.action.cost >= floorSave)) add(s.action, s.score);
+      }
+    } else if (guardTrain) {
       // Drop 2 (V+): the gate guard against an enemy tunneler trains through a bank or a float, one melee troop only.
       for (const s of trains.scored) if (s.action.kind === 'train' && guardCard(book.units[s.action.card])) add(s.action, s.score);
     }
@@ -1861,27 +1900,9 @@ export class Brain {
    * max(0, s − 0.4), capped at 2) the train among `ts` that counters that group best.
    */
   private counterFloor(v: View, ts: readonly Scored[], rng: Sfc32State): BotAction | null {
-    if (ts.length === 0) return null;
-    const troops = v.foes.filter((u) => !u.summoned && !u.levy && u.def !== undefined);
-    const total = troops.reduce((a, u) => a + u.value, 0);
-    if (total <= 0) return null;
-    const byGroup = new Map<RoleGroup, number>();
-    for (const u of troops) byGroup.set((u.def as UnitCard).group, (byGroup.get((u.def as UnitCard).group) ?? 0) + u.value);
-    let group: RoleGroup | null = null;
-    let top = 0;
-    for (const [g, val] of byGroup) if (val > top) [group, top] = [g, val];
-    const shareBp = Math.trunc((top * BP) / total);
-    const extraBp = Math.min(BP, Math.trunc((Math.max(0, shareBp - FLOOR_SHARE_FROM_BP) * FLOOR_SLOPE_X10) / 10));
-    if (group === null || !chanceBp(rng, Math.trunc(extraBp / 2))) return null;
-    const sample = sampleOfUnits(troops.filter((u) => (u.def as UnitCard).group === group));
-    let best: BotAction | null = null;
-    let bestScore = -1;
-    for (const c of ts) {
-      if (c.action.kind !== 'train') continue;
-      const sc = counterScore(this.cfg.book, c.action.card, sample);
-      if (sc > bestScore) [best, bestScore] = [c.action, sc];
-    }
-    return best;
+    const plan = floorCounterPlan(this.cfg.book, v.foes, ts.map((c) => c.action));
+    if (plan === null || !chanceBp(rng, plan.chanceBp)) return null;
+    return plan.action;
   }
 
   /** `last-stand`: true while the bot should hold off the enemy's armed or charging horn. */

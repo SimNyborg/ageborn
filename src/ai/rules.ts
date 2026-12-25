@@ -107,7 +107,7 @@ export function counterDepthSpan(tier: number): { lo: number; hi: number; hiBp: 
     [7, COUNTER_DEPTH_ALL],
     [10, COUNTER_DEPTH_ALL],
   ];
-  const t = Math.round(Math.min(10, Math.max(0, tier)) * 100);
+  const t = Math.min(10, Math.max(0, Math.trunc(tier))) * 100;
   let lo = rows[0] as [number, number];
   for (const r of rows) if (r[0] * 100 <= t) lo = r;
   const hi = rows.find((r) => r[0] * 100 >= t) ?? lo;

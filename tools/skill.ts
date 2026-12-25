@@ -93,7 +93,8 @@ export const ROBIN: readonly ProxyId[] = [
 /** SK3's levers: the proxy that adds the habit to the reference, its change, and whether the design gates it. */
 export const LEVERS: readonly { id: string; proxy: ProxyId | null; change: string; built: boolean; note: string }[] = [
   { id: 'age_window', proxy: 'ctrbank_age_window', change: '1', built: false, note: "change 1's age-window lever (≥ +5 with change 1 on)" },
-  { id: 'horn_aware', proxy: 'ctrbank_horn_aware', change: '2', built: false, note: "change 2's go/no-go for the horn band (≥ +5)" },
+  { id: 'horn_aware', proxy: 'ctrbank_horn_aware', change: '2', built: false, note:
+      "change 2's go/no-go for the horn band (≥ +5), not counted yet: the proxy holds at the 800 lu flag, the farthest the sim allows, which on the 2,000 lu lane pulls the army past mid-lane, 750 lu behind the band's edge; the row counts once a closer verb exists (such as item 28's lead)" },
   { id: 'siege_aware', proxy: 'ctrbank_siege_aware', change: '2', built: false, note: 'reported; the Siege advice and the Charge glow ship only at ≥ +5' },
   { id: 'cheapest_answer', proxy: 'ctrbank_cheap_answer', change: '4', built: false, note: "change 4's lever (≥ +5)" },
   { id: 'fall_back', proxy: 'ctrbank_fall_back', change: '7', built: false, note: "change 7's gate on item 12 (≥ 50% against the reference with item 12's tree on)" },
