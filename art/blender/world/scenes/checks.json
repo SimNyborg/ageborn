@@ -224,18 +224,18 @@
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0,
-   "mid.webp": 0.0039,
-   "thumb.webp": 0.0275
+   "mid.webp": 0.0003,
+   "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 6260,
-   "far.webp": 35862,
-   "layers.json": 1955,
-   "mid.webp": 46604,
+   "back.webp": 12394,
+   "far.webp": 36288,
+   "layers.json": 2414,
+   "mid.webp": 47250,
    "props.webp": 4234,
-   "thumb.webp": 5912
+   "thumb.webp": 7652
   },
-  "total": 100827
+  "total": 110232
  },
  "industrial.zeppelin_docks": {
   "rule": {
@@ -245,65 +245,65 @@
    "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 4736,
-   "far.webp": 30302,
-   "layers.json": 1799,
-   "mid.webp": 42768,
-   "props.webp": 2640,
-   "thumb.webp": 5042
+   "back.webp": 14264,
+   "far.webp": 27808,
+   "layers.json": 1777,
+   "mid.webp": 38412,
+   "props.webp": 3488,
+   "thumb.webp": 6198
   },
-  "total": 87287
+  "total": 91947
  },
  "medieval.classic": {
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0001,
-   "mid.webp": 0.0003,
-   "thumb.webp": 0.0002
+   "mid.webp": 0.0035,
+   "thumb.webp": 0.0014
   },
   "sizes": {
-   "back.webp": 3004,
-   "far.webp": 33420,
-   "layers.json": 2743,
-   "mid.webp": 47682,
-   "props.webp": 12700,
-   "thumb.webp": 5236
+   "back.webp": 14320,
+   "far.webp": 29760,
+   "layers.json": 3060,
+   "mid.webp": 35246,
+   "props.webp": 13278,
+   "thumb.webp": 6550
   },
-  "total": 104785
+  "total": 102214
  },
  "medieval.harbour_town": {
   "rule": {
    "back.webp": 0.0,
-   "far.webp": 0.0001,
+   "far.webp": 0.0002,
    "mid.webp": 0.0001,
-   "thumb.webp": 0.0004
+   "thumb.webp": 0.0005
   },
   "sizes": {
-   "back.webp": 3408,
-   "far.webp": 23320,
-   "layers.json": 2260,
-   "mid.webp": 40786,
-   "props.webp": 13550,
-   "thumb.webp": 4530
+   "back.webp": 10358,
+   "far.webp": 27808,
+   "layers.json": 2980,
+   "mid.webp": 45416,
+   "props.webp": 13974,
+   "thumb.webp": 5930
   },
-  "total": 87854
+  "total": 106466
  },
  "medieval.misty_moor": {
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0,
-   "mid.webp": 0.0002,
+   "mid.webp": 0.0001,
    "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 3492,
-   "far.webp": 26958,
-   "layers.json": 1935,
-   "mid.webp": 35588,
+   "back.webp": 14138,
+   "far.webp": 23842,
+   "layers.json": 2109,
+   "mid.webp": 38444,
    "props.webp": 5230,
-   "thumb.webp": 4308
+   "thumb.webp": 4746
   },
-  "total": 77511
+  "total": 88509
  },
  "modern.classic": {
   "rule": {
