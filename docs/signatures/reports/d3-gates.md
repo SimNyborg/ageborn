@@ -8,6 +8,35 @@ is listed below with what it waits for. Branch `d3-gates`, merged up to `main-ip
 Brief: PLAN-3 section 6.10, only the parts that run now behind the switch (PLAN-3 section 4). Everything plays a
 drop-3-shaped fixture (`tools/test/drop3Fixture.ts`); none of it changes `src/`.
 
+## FIX round 1 (REVIEW-D3S, checked at 046a418): answered
+
+1. **The AI-off test now tests the book.** Bot A plays on `sigOffContent(fixture)` with `drop3OffBook`; bot B on
+   `sigOffContent` of the fixture with all seven kinds switched off and `primed` and `variant` removed. Both are fed the
+   stripped observation on one sim, in `w2.modern` so the match is in Modern from the start, for 4,000 ticks, and their
+   commands must be equal at every tick. `drop3OffBook` now clears, besides any `sig3*` field, the facts A18.17.18 and
+   6.5 name (`fuse`, `dive`, `hardlight`, `empSwitch`, `healTags`, `deathBlast`, `overrunSize`, `primed`) in the book
+   and its unit entries; tested on a stand-in unit. **For AI-3:** please name your book facts with those names or a
+   `sig3` prefix, or list yours in your report so the strip can follow.
+2. **The request exists** (`docs/requests/sig3-gates-hooks.md`, pushed in 1ad1f6f) and now carries the exact diffs for
+   `jobs.ts` (two lines and an import) and `variants.ts` (`isVariantId` needs the drop-3 check first, since its kinds
+   are camelCase and today's `[a-z]+` pattern misses `healTags.off`).
+3. **The tally credits only the cycle's own run.** An EMP stun or a pulse mark counts only inside the run of events
+   right after the cycle's `abilityUsed` (`hardlight`, `statusApplied`, `testudo`); the first other event ends it. A
+   splash stagger needs `fromX === toX`. Left: another knockback-0 knock (a drop-3 shover such as the Deckhand) on a
+   unit the shell hit in the same tick still counts; the module doc says so. Tested with a Daze-style stun and a
+   Spotting-style mark after the run, and a Momentum knock that moves the troop.
+4. **The pinned live and drop-2 hashes are removed.** No `src` file is touched (the diff against `main-ipy06f` shows
+   none under `src/`), and the goldens prove the sim.
+5. **The end-to-end count now reaches drop 3's ages:** a 60 s dev-spawned battle of ten drop-3 kind cards (Modern, the
+   Future and Cosmic) on both sides, the tally told every unit with `learn()`. It asserts the battle plays the built
+   rules (charge swings or glances, EMP pulses above 0) and that once any drop-3 kind fires, every one of them does
+   (fuse, both dive shapes, the EMP switch, the pulse marks, primed, splash stagger); today, without K3a and K3b on
+   `main-ipy06f`, all seven are 0.
+
+Nits: `tools/test/drop3Fixture.ts` and the `tools/test/signatures3*.test.ts` files are new files under F2-GATES's
+`tools/**` (not `tools/signatures/`); they touch nothing F2 owns. `learn()` is documented in the tally's module doc
+for scripted lanes (`runLane3` calls it for every dev-spawned unit).
+
 ## What was built
 
 ### G3a (merged as 27af94a, REVIEW-3 PASS)
@@ -35,9 +64,9 @@ names the variants, UI-3 or CONTENT-3 adds the strings; the test says which key 
   card); charges per card; primed flips; cycles and cycles spent on decoys.
 - **"AI off":** `stripDrop3` drops `units[].fuse`, `diving`, `coverOff` and `primed`; `drop3OffBook` clears the `sig3*`
   book facts AI-3 will add (none today). Tested: a bot fed dressed and plain observations gives the same commands over
-  1,500 ticks.
-- **Proof that nothing moved:** a live match and a drop-2 match (seed 3, Echo VII, baseline plans, 3,000 ticks) hash
-  identical to `main-ipy06f` (`LIVE_HASH` 3785497632, `DROP2_HASH` 3770537752), still identical after merging 9c12174.
+  4,000 ticks against a bot on the same content with every drop-3 kind off (FIX round 1).
+- **Nothing moved:** no file under `src/` differs from `main-ipy06f`. The pinned live and drop-2 match hashes were
+  removed in FIX round 1 (they would fail on anyone's later number change); the goldens prove the sim.
 
 ### G2's scenarios (`tools/signatures/drop3Lane.ts`, `drop3Scenarios.ts`)
 

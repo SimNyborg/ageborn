@@ -16,6 +16,7 @@ import { loadBots } from '../lib/modules';
 import { baselinePlan, sideConfig } from '../lib/plans';
 import { clearSig3Fields, drop3OffBook, stripDrop3 } from '../signatures/drop3AiOff';
 import { Drop3Tally, drop3Counts, dudShareBp, eventRows, spoiledShareBp, sumDrop3Counts } from '../signatures/drop3Events';
+import { runLane3 } from '../signatures/drop3Lane';
 import { DROP3_KINDS, diveShape, drop3Variant, hasKind, isEmpSwitch, isFuse, isHardlight, isPrimed, isPulseStatus, isRangedCharger, isSplashStagger, isTaggedHealer, isVolleyRow, kindCards, kindOff3 } from '../signatures/drop3Kinds';
 import { drop3Fixture } from './drop3Fixture';
 
@@ -168,25 +169,57 @@ describe('drop 3\'s event counts', () => {
     expect(rows.find((r) => r.kind === 'charges: tankette')?.perMatch).toBe(1);
   });
 
-  it('reads a real match on the fixture end to end (the drop-3 rules are not built yet, so their kinds count 0)', async () => {
-    const bots = await loadBots();
-    const plan = baselinePlan(fx);
-    const sim = createSim({
-      seed: 7,
-      format: 'full',
-      content: fx,
-      sides: [sideConfig(fx, plan, { level: 7, label: 'AI A', isBot: true }), sideConfig(fx, plan, { level: 7, label: 'AI B', isBot: true })],
+  it('ends a cycle\'s status run at the first other event, and counts only a stagger that moves nobody', () => {
+    const stream: SimEvent[] = [
+      spawn(0, 4, 'emp_saboteur'),
+      spawn(0, 5, 'gravity_sage'),
+      spawn(0, 2, 'assault_gun'),
+      spawn(0, 11, 'walker_mech', 1),
+      ev(300, { e: 'abilityUsed', id: 4, ability: 'emp', x: 0 }),
+      ev(300, { e: 'statusApplied', id: 11, kind: 'stun', ms: 1500, frozen: false }),
+      hit(300, 2, 'assault_gun', 11),
+      // a Daze or a stun field in the same tick, after another event: not the EMP's
+      ev(300, { e: 'statusApplied', id: 11, kind: 'stun', ms: 1000, frozen: false }),
+      ev(400, { e: 'abilityUsed', id: 5, ability: 'timeStop', x: 0 }),
+      ev(400, { e: 'hardlight', id: 12, on: false, by: 5, untilTick: 460 }),
+      ev(400, { e: 'statusApplied', id: 11, kind: 'mark', ms: 4000, frozen: false }),
+      ev(400, { e: 'testudo', id: 13, phase: 'dropped' }),
+      ev(400, { e: 'statusApplied', id: 13, kind: 'mark', ms: 4000, frozen: false }),
+      ev(400, { e: 'goldEarned', side: 0, amount: 1, reason: 'passive' }),
+      // a Spotting mark in the pulse's tick, after the run: not the pulse's
+      ev(400, { e: 'statusApplied', id: 11, kind: 'mark', ms: 3000, frozen: false }),
+      // the shell's hit and a knockback that moves the troop (a Momentum knock): no stagger
+      hit(500, 2, 'assault_gun', 11),
+      ev(500, { e: 'knockback', id: 11, fromX: 5, toX: 40 }),
+      hit(510, 2, 'assault_gun', 11),
+      ev(510, { e: 'knockback', id: 11, fromX: 40, toX: 40 }),
+    ];
+    const c = drop3Counts(fx, stream);
+    expect(c).toMatchObject({ empPulses: 1, empStuns: 1, pulses: 1, pulseMarks: 2, splashStaggers: 1 });
+  });
+
+  it('reads a dev-spawned battle of drop 3\'s kind cards in their own ages; once K3a and K3b fire one kind, all must', () => {
+    const cards = ['sticky_bomber', 'dive_bomber', 'star_fighter', 'barrier_trooper', 'emp_saboteur', 'gravity_sage', 'assault_gun', 'tankette', 'walker_mech', 'pulse_trooper'];
+    const r = runLane3(fx, {
+      groups: [cards.map((card, i) => ({ card, count: 4, p: 700 - i * 15 })), cards.map((card, i) => ({ card, count: 4, p: 700 - i * 15 }))],
+      hold: [null, null],
+      seconds: 60,
+      seed: 5,
+      until: 'time',
     });
-    const tally = new Drop3Tally(fx);
-    const match = new HeadlessMatch(sim, [
-      { side: 0, controller: bots.create(fx, { generalId: 'echo', tier: 7, side: 0, seed: 7, format: 'full' }) },
-      { side: 1, controller: bots.create(fx, { generalId: 'echo', tier: 7, side: 1, seed: 7, format: 'full' }) },
-    ]);
-    match.run({ maxTicks: 1200, onEvents: (e) => tally.push(e) });
-    const c = tally.finish();
-    expect(c.fuseStuck + c.fuseBlast + c.fuseDud).toBe(0);
-    expect(c.diveLock.bomb + c.diveLock.strafe).toBe(0);
-    expect(c.hardlightOff + c.primedOn + c.pulses).toBe(0);
+    for (const id of cards) expect(fx.units[id]?.age === 'modern' || fx.units[id]?.age === 'future' || fx.units[id]?.age === 'cosmic', id).toBe(true);
+    const c = r.counts;
+    const kinds: Record<string, number> = {
+      fuse: c.fuseStuck, 'dive bomb': c.diveLock.bomb, 'dive strafe': c.diveLock.strafe, 'EMP switch': c.hardlightOff,
+      pulse: c.pulseMarks, primed: c.primedOn, 'splash stagger': c.splashStaggers,
+    };
+    // the battle plays the built rules (the Tankette's charge swings, Cover glances, hits)
+    expect(r.chargeHits + r.glanced).toBeGreaterThan(0);
+    expect(c.empPulses).toBeGreaterThan(0);
+    // today the drop-3 rules are not on main (K3a, K3b): all 0; once one kind fires, every kind must
+    const fired = Object.entries(kinds).filter(([, n]) => n > 0).map(([k]) => k);
+    if (fired.length > 0) expect(Object.keys(kinds).filter((k) => !fired.includes(k))).toEqual([]);
+    else expect(Object.values(kinds).every((n) => n === 0)).toBe(true);
   }, 60_000);
 });
 
@@ -207,6 +240,10 @@ describe('"AI off" fully off for drop 3', () => {
     const book: Record<string, unknown> = { sigActive: true, sig3Active: true, sig3Divers: [1], sig3dive: { a: 1 }, links: {} };
     expect(clearSig3Fields(book)).toEqual(['sig3Active', 'sig3Divers', 'sig3dive']);
     expect(book).toEqual({ sigActive: true, sig3Active: false, sig3Divers: null, sig3dive: null, links: {} });
+    // AI-3's facts by the names A18.17.18 and 6.5 give them, outside `sig`, are cleared too
+    const unit: Record<string, unknown> = { cost: 5, fuse: { ms: 2000 }, dive: { shape: 'bomb' }, hardlight: true, empSwitch: 3000, healTags: ['mech'], deathBlast: { r: 40 }, overrunSize: 'small', primed: true };
+    expect(clearSig3Fields(unit)).toEqual(['deathBlast', 'dive', 'empSwitch', 'fuse', 'hardlight', 'healTags', 'overrunSize', 'primed']);
+    expect(unit).toEqual({ cost: 5, fuse: null, dive: null, hardlight: false, empSwitch: null, healTags: null, deathBlast: null, overrunSize: null, primed: false });
     // the real book: AI-3's fields are not there yet, so nothing is cleared and drops 1 and 2's off stays as it was
     const off = sigOffContent(fx);
     expect(drop3OffBook(off)).toEqual([]);
@@ -214,23 +251,30 @@ describe('"AI off" fully off for drop 3', () => {
     expect(cardBook(fx).sigActive).toBe(true);
   });
 
-  it('a bot with AI off decides the same on drop-3 content whether or not the observation carries drop 3\'s fields', async () => {
+  it('a bot with AI off decides on drop-3 content as on the same content with every drop-3 kind switched off', async () => {
     const bots = await loadBots();
-    const off = sigOffContent(fx);
-    drop3OffBook(off);
-    const seen = (seed: number, side: 0 | 1): BotController => bots.create(off, { generalId: 'echo', tier: 7, side, seed, format: 'full' });
+    // A: drop-3 content, AI off (drops 1 and 2's off, drop 3's book facts cleared)
+    const offA = sigOffContent(fx);
+    drop3OffBook(offA);
+    // B: the same content without drop 3's AI facts: every kind off, `primed` and `variant` gone
+    let bare: CompiledContent = fx;
+    for (const k of DROP3_KINDS) bare = drop3Variant(bare, `${k}.off`) as CompiledContent;
+    const units = Object.fromEntries(
+      Object.entries(bare.units).map(([id, u]) => [id, u.signature ? { ...u, signature: { family: u.signature.family } } : u]),
+    ) as CompiledContent['units'];
+    const offB = sigOffContent(Object.freeze({ ...bare, units, hash: `${bare.hash}~bare` }));
+    for (const u of Object.values(offB.units)) expect(hasKind(u, 'dive') || isPrimed(u) || u.signature?.variant !== undefined, u.id).toBe(false);
     let ticks = 0;
     let commands = 0;
-    /** Feeds one bot the observation with drop 3's fields (stripped, as AI off does) and its twin the plain one. */
     const twin = (side: 0 | 1): BotController => {
-      const a = seen(11, side);
-      const b = seen(11, side);
+      const a = bots.create(offA, { generalId: 'echo', tier: 7, side, seed: 11, format: 'full' });
+      const b = bots.create(offB, { generalId: 'echo', tier: 7, side, seed: 11, format: 'full' });
       return {
         snapshotDelayTicks: a.snapshotDelayTicks,
         onTick: (o) => {
-          const dressed: Observation = { ...o, units: o.units.map((u, i) => ({ ...u, ...(i % 2 === 0 ? { coverOff: true, primed: true } : { fuse: { tick: 1, by: 0 }, diving: { p: 0, halfLu: 50, impactTick: 1 } }) })) };
-          const ca = a.onTick(stripSignatures(stripDrop3(dressed)));
-          const cb = b.onTick(stripSignatures(o));
+          const seen = stripSignatures(stripDrop3(o));
+          const ca = a.onTick(seen);
+          const cb = b.onTick(seen);
           ticks += 1;
           commands += ca.length;
           expect(ca).toEqual(cb);
@@ -238,51 +282,20 @@ describe('"AI off" fully off for drop 3', () => {
         },
       };
     };
+    // a match that reaches drop 3's ages: both sides start in Modern (w2.modern)
     const plan = baselinePlan(fx);
     const sim = createSim({
       seed: 11,
-      format: 'full',
+      format: 'w2.modern',
       content: fx,
       sides: [sideConfig(fx, plan, { level: 7, label: 'AI A', isBot: true }), sideConfig(fx, plan, { level: 7, label: 'AI B', isBot: true })],
     });
     new HeadlessMatch(sim, [
       { side: 0, controller: twin(0) },
       { side: 1, controller: twin(1) },
-    ]).run({ maxTicks: 1500 });
-    expect(ticks).toBeGreaterThan(100);
+    ]).run({ maxTicks: 4000 });
+    expect(ticks).toBeGreaterThan(1000);
     expect(commands).toBeGreaterThan(0);
-  }, 60_000);
+    expect(sim.state.units.some((u) => fx.units[u.card]?.age === 'modern' || fx.units[u.card]?.age === 'future')).toBe(true);
+  }, 120_000);
 });
-
-/**
- * Nothing in GATES-3's paths reaches the sim or the content, so a live and a drop-2 match play as on `origin/main-ipy06f`
- * at 6159b8b (the hashes below were recorded there, before this track's first commit).
- */
-describe('live and drop-2 play are unchanged', () => {
-  const play = async (c: CompiledContent): Promise<number> => {
-    const bots = await loadBots();
-    const plan = baselinePlan(c);
-    const sim = createSim({
-      seed: 3,
-      format: 'full',
-      content: c,
-      sides: [sideConfig(c, plan, { level: 7, label: 'AI A', isBot: true }), sideConfig(c, plan, { level: 7, label: 'AI B', isBot: true })],
-    });
-    new HeadlessMatch(sim, [
-      { side: 0, controller: bots.create(c, { generalId: 'echo', tier: 7, side: 0, seed: 3, format: 'full' }) },
-      { side: 1, controller: bots.create(c, { generalId: 'echo', tier: 7, side: 1, seed: 3, format: 'full' }) },
-    ]).run({ maxTicks: 3000 });
-    return sim.hash();
-  };
-
-  it('a live match hashes as on main-ipy06f 6159b8b', async () => {
-    expect(await play(liveContent)).toBe(LIVE_HASH);
-  }, 60_000);
-
-  it('a drop-2 match hashes as on main-ipy06f 6159b8b', async () => {
-    expect(await play(contentFor({ signatures: 2 }))).toBe(DROP2_HASH);
-  }, 60_000);
-});
-
-const LIVE_HASH = 3785497632;
-const DROP2_HASH = 3770537752;

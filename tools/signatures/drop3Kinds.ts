@@ -14,7 +14,7 @@
  * - `splashStagger`: a `shove` on an attack with a splash projectile (the Assault Gun); off: the shove is dropped.
  *
  * Until F2 closes these variants are reached through {@link drop3Variant} (the drop-3 tools call it); the request
- * `docs/requests/sig3-gates-hooks.md` asks for one line in `variants.ts`'s `contentVariant` so every tool reads them.
+ * `docs/requests/sig3-gates-hooks.md` asks for the check in `variants.ts`'s `isVariantId` and `contentVariant` so every tool reads them.
  */
 import type { AbilityDef, AttackDef, CardId, CompiledContent, UnitDef } from '../../src/contracts';
 

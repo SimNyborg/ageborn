@@ -4,16 +4,19 @@
  * staggers and Momentum charges per match, per kind, read from the sim's event stream (DESIGN A18.17.18's events:
  * `fuse`, `dive`, `hardlight`, `primed`, and the built `charged`, `knockback`, `abilityUsed`, `statusApplied`).
  *
- * {@link Drop3Tally} reads one match's events in order (it learns each unit's card from `unitSpawned`), so it works on a
- * match the tools play and on a scripted lane alike. Where an event names no source, the tally ties it to its cause in
- * the same tick:
- * - a **splash stagger** is a `knockback` on a unit that a splash-stagger attack (`isSplashStagger`) hit in that tick;
- * - a **pulse mark** is a `statusApplied` `mark` in the tick of a pulse (`abilityUsed` `timeStop` by a pulse-status
- *   card); an **EMP stun** a `statusApplied` `stun` in the tick of an EMP pulse;
+ * {@link Drop3Tally} reads one match's events in order (it learns each unit's card from `unitSpawned`; a scripted lane
+ * that dev-spawns units outside a step must tell it with {@link Drop3Tally.learn}, or their casts and hits count as
+ * nobody's), so it works on a match the tools play and on a scripted lane alike. Where an event names no source, the
+ * tally ties it to its cause:
+ * - an **EMP stun** or a **pulse mark** is a `statusApplied` (`stun`, `mark`) in the run of events the sim emits right
+ *   after the cycle's `abilityUsed` (per enemy: `hardlight`, then `statusApplied`, then `testudo` on a shell drop); the
+ *   run ends at the first event outside those three, so a Daze, Concussion Shells, a stun field or a Spotting mark in
+ *   the same tick is not credited to the cycle;
+ * - a **splash stagger** is a `knockback` that moves nobody (`fromX === toX`: drop 3's splash shovers stagger with
+ *   knockback 0) on a unit a splash-stagger attack (`isSplashStagger`) hit in that tick. What is left: another
+ *   knockback-0 knock on the same unit in the same tick (a drop-3 shover's, such as the Deckhand's) is still counted;
  * - a cycle is **spent on decoys** (`decoy_bait`) when every unit it touched is a decoy card: an EMP's or a pulse's
- *   statuses in its tick, a dive's hits at its landing tick.
- * One caster per side in a tick keeps these exact; with several, a status is credited to every caster of that tick
- * (reported as such, never hidden).
+ *   statuses in its run, a dive's hits at its landing tick.
  */
 import type { CardId, CompiledContent, SimEvent } from '../../src/contracts';
 import { isPulseStatus, isRangedCharger, isSplashStagger } from './drop3Kinds';
@@ -92,8 +95,8 @@ export class Drop3Tally {
   private splashHit = new Set<number>();
   private tick = -1;
   private open: OpenCycle[] = [];
-  /** Kinds of the casts of the current tick. */
-  private casts: OpenCycle[] = [];
+  /** The cycle whose status run is open (right after its `abilityUsed`), or null. */
+  private run: OpenCycle | null = null;
 
   /**
    * @param decoys the cards whose bodies count as decoys for `cyclesOnDecoys` (the Projectionist's Stand-In; empty by
@@ -116,7 +119,7 @@ export class Drop3Tally {
     if (tick === this.tick) return;
     this.tick = tick;
     this.splashHit = new Set();
-    this.casts = [];
+    this.run = null;
     // Cycles whose touch tick has passed are closed.
     const still: OpenCycle[] = [];
     for (const c of this.open) {
@@ -141,6 +144,8 @@ export class Drop3Tally {
     const k = this.counts;
     for (const e of events) {
       this.newTick(e.tick);
+      // A cycle's status run: its `abilityUsed`, then only `hardlight`, `statusApplied` and `testudo` events.
+      if (e.e !== 'statusApplied' && e.e !== 'hardlight' && e.e !== 'testudo') this.run = null;
       switch (e.e) {
         case 'unitSpawned':
           this.cardOf.set(e.id, e.card);
@@ -182,23 +187,24 @@ export class Drop3Tally {
           }
           break;
         }
-        case 'statusApplied':
-          for (const c of this.casts) {
-            if ((c.kind === 'emp' || c.kind === 'timeStop') && e.kind === 'stun') {
-              if (c.kind === 'emp') k.empStuns += 1;
-              this.touch(c, e.id);
-            } else if (c.kind === 'pulse' && e.kind === 'mark') {
-              k.pulseMarks += 1;
-              this.touch(c, e.id);
-            }
+        case 'statusApplied': {
+          const c = this.run;
+          if (c === null) break;
+          if ((c.kind === 'emp' || c.kind === 'timeStop') && e.kind === 'stun') {
+            if (c.kind === 'emp') k.empStuns += 1;
+            this.touch(c, e.id);
+          } else if (c.kind === 'pulse' && e.kind === 'mark') {
+            k.pulseMarks += 1;
+            this.touch(c, e.id);
           }
           break;
+        }
         case 'hit':
           if (this.splashStaggerCards.has(e.sourceCard)) this.splashHit.add(e.targetId);
           for (const c of this.open) if (c.kind === 'dive' && c.by === e.sourceId && c.tick === e.tick) this.touch(c, e.targetId);
           break;
         case 'knockback':
-          if (this.splashHit.has(e.id)) k.splashStaggers += 1;
+          if (this.splashHit.has(e.id) && e.fromX === e.toX) k.splashStaggers += 1;
           break;
         default:
           break;
@@ -208,7 +214,7 @@ export class Drop3Tally {
 
   private castNow(kind: OpenCycle['kind']): void {
     const c: OpenCycle = { tick: this.tick, kind, by: null, touched: 0, decoys: 0 };
-    this.casts.push(c);
+    this.run = c;
     this.open.push(c);
   }
 

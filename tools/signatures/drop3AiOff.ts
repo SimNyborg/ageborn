@@ -7,10 +7,12 @@
  *   `primed` (DESIGN A18.17.18 "Contracts"). Bots read no event stream (`BotController.onTick` takes the observation
  *   only), so the `primed` event cannot reach a bot: the observation's flag is the bot's only view of it.
  * - {@link drop3OffBook}: the card book of the copy `sigOffContent` hands the bot loses drop 3's AI facts. AI-3 has not
- *   landed its book fields yet (`src/ai/sig3*.ts`); the rule here is by name, so it holds for whatever AI-3 adds: every
- *   book field whose name starts with `sig3` (a flag goes false, any other value null), and every unit entry's `sig3*`
- *   fields the same way. The test proves the rule on a stand-in book and that a bot's commands on drop-3 content with
- *   AI off equal its commands with drop 3's observation fields absent.
+ *   landed its book fields yet; the rule is by name, so it holds for the names AI-3 picks: every book field and every
+ *   unit entry's field whose name starts with `sig3`, or is one of the facts A18.17.18 and PLAN-3 6.5 name
+ *   ({@link DROP3_BOOK_FACTS}: `fuse`, `dive`, `hardlight`, `empSwitch`, `healTags`, `deathBlast`, `overrunSize`,
+ *   `primed`), goes false (a flag) or null. A unit's `sig` is nulled by drops 1 and 2's off already. The names are to
+ *   be agreed with AI-3 (their report lists the facts, 6.5). The test does not rest on the names: a bot on drop-3
+ *   content with AI off must decide as a bot on the same content with every drop-3 kind switched off.
  */
 import type { CompiledContent, Observation } from '../../src/contracts';
 import { cardBook } from '../../src/ai/book';
@@ -24,11 +26,16 @@ export function stripDrop3(o: Observation): Observation {
   return { ...o, units: o.units.map(({ fuse: _f, diving: _d, coverOff: _c, primed: _p, ...u }) => u) };
 }
 
-/** Clears every `sig3*` field of `rec` in place: a flag goes false, anything else null. Returns the names cleared. */
+/** Drop 3's AI facts by the names A18.17.18 and PLAN-3 6.5 give them (cleared beside any `sig3*` field). */
+export const DROP3_BOOK_FACTS = ['fuse', 'dive', 'hardlight', 'empSwitch', 'healTags', 'deathBlast', 'overrunSize', 'primed'] as const;
+const FACTS = new Set<string>(DROP3_BOOK_FACTS);
+
+/** Clears every `sig3*` field and drop-3 fact of `rec` in place: a flag goes false, anything else null. Returns the names cleared. */
 export function clearSig3Fields(rec: Record<string, unknown>): string[] {
   const out: string[] = [];
   for (const k of Object.keys(rec).sort()) {
-    if (!k.startsWith('sig3')) continue;
+    if (!k.startsWith('sig3') && !FACTS.has(k)) continue;
+    if (rec[k] === undefined || rec[k] === null || rec[k] === false) continue;
     rec[k] = typeof rec[k] === 'boolean' ? false : null;
     out.push(k);
   }

@@ -11,37 +11,46 @@ returns null for any id it does not own, `drop3OffBook` finds no `sig3*` field).
 
 ## 1. `tools/lib/jobs.ts`: "AI off" fully off (PLAN-3 6.10)
 
-```ts
-import { drop3OffBook, stripDrop3 } from '../signatures/drop3AiOff';
+The exact diff (two lines and an import):
 
-export function sigOffContent(content: CompiledContent): CompiledContent {
-  ...
-  for (const u of Object.values(book.units)) u.sig = null;
-  drop3OffBook(c);            // new: the drop-3 book facts AI-3 lists (sig3* fields), none today
-  offContents.set(content, c);
-  return c;
-}
-
-export function stripSignatures(o: Observation): Observation {
-  return stripDrop3({ ...o, units: o.units.map(({ charging: _c, formation: _f, testudo: _t, burrowed: _b, ...u }) => u) });   // new: fuse, diving, coverOff, primed
-}
+```diff
++import { drop3OffBook, stripDrop3 } from '../signatures/drop3AiOff';
+@@ export function sigOffContent(content: CompiledContent): CompiledContent {
+   for (const u of Object.values(book.units)) u.sig = null;
++  drop3OffBook(c);
+   offContents.set(content, c);
+@@ export function stripSignatures(o: Observation): Observation {
+-  return { ...o, units: o.units.map(({ charging: _c, formation: _f, testudo: _t, burrowed: _b, ...u }) => u) };
++  return stripDrop3({ ...o, units: o.units.map(({ charging: _c, formation: _f, testudo: _t, burrowed: _b, ...u }) => u) });
 ```
+
+`drop3OffBook` clears every `sig3*` field and the facts A18.17.18 and 6.5 name (`fuse`, `dive`, `hardlight`,
+`empSwitch`, `healTags`, `deathBlast`, `overrunSize`, `primed`) in the book and its unit entries; `stripDrop3` drops
+`units[].fuse`, `diving`, `coverOff` and `primed`.
 
 ## 2. `tools/signatures/variants.ts`: drop 3's `<kind>.off[.<card>]` variants
 
-```ts
-import { drop3Variant } from './drop3Kinds';
+`drop3Variant` (in `drop3Kinds.ts`) returns null for every id it does not own, and its kinds are camelCase
+(`healTags.off`, `volleyRow.off.star_mortar`), which today's `[a-z]+` pattern does not match, so the check goes first.
+The exact diff:
 
-export function isVariantId(id: string): boolean {
-  return /* today's test */ || /^(fuse|dive|hardlight|healTags|pulse|volleyRow|splashStagger)\.off(\.[a-z0-9_]+)?$/.test(id);
-}
-
-function build(base: CompiledContent, id: string): CompiledContent {
-  const d3 = drop3Variant(base, id);   // new, first: null for every id it does not own
-  if (d3) return d3;
-  ...
-}
+```diff
++import { DROP3_KINDS, drop3Variant } from './drop3Kinds';
+@@ export function isVariantId(id: string): boolean {
+   if (id === 'links.off' || id === 'testudo.off' || id === 'cover.off' || id === 'live') return true;
++  const d3 = /^([A-Za-z]+)\.off(?:\.[a-z0-9_]+)?$/.exec(id);
++  if (d3 && (DROP3_KINDS as readonly string[]).includes(d3[1] as string)) return true;
+   const k = /^([a-z]+)\.off(?:\.([a-z0-9_]+))?$/.exec(id);
+@@ export function contentVariant(base: CompiledContent, id: string): CompiledContent {
+   if (id === '') return base;
+   if (!isVariantId(id)) throw new Error(`unknown content variant "${id}"`);
++  const d3 = drop3Variant(base, id);
++  if (d3) return d3;
+   let byId = cache.get(base);
 ```
+
+(`drop3Variant` caches by base itself and sets the hash `<base>~<id>`, as `contentVariant` does; it throws on an unknown
+card, so a typo never plays the base content.)
 
 ## 3. `tools/proxies.ts`: register drop 3's G5 proxies
 
