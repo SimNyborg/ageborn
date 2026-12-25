@@ -39,12 +39,17 @@ export function stakesBannerSub(sub: string, view: Pick<HudViewBridge, 'stakes'>
 }
 
 /**
- * First-seen captions (design 3.3 change 2, "UI and teaching"; A8 limits): each shows once per player, 5 s, never
+ * First-seen captions (design 3.3 change 2, "UI and teaching"; A8 limits): each shows once per player, 5 s on screen, never
  * while another teaching text or a moment banner is on screen, and never over what it describes (the Last Stand one
  * stands outside the band, by its marker post; the Siege one under the verdict chip it explains).
  */
 export type StakesCaptionId = 'lastStand' | 'siege';
+/** Time on screen before a caption leaves (it runs only while the caption shows). */
 export const STAKES_CAPTION_MS = 5000;
+/** Time on screen before a caption counts as seen (a tap counts at once): one that left sooner shows again. */
+export const STAKES_CAPTION_COUNT_MS = 2000;
+/** The Siege caption waits this long after the call banner ends, so the chip is fully back (its entry is 320 ms). */
+export const STAKES_CHIP_SETTLE_MS = 400;
 /** How many times a caption shows in all (first-seen: once). */
 export const STAKES_CAPTION_MAX = 1;
 /** Where the counts live (like the power hint's `localStorage` flag; nothing in the save). */

@@ -403,6 +403,14 @@ class SiegeLine implements CustomFx {
   }
 }
 
+/**
+ * A rope front's chevron, on the troops' ground line (y 0 is their feet), a little behind it so its lower tip stays
+ * above the tray on a phone (measured at 844x390: feet at y 284, the tray's top at 296, scale 0.9; review FIX 3), and
+ * this far ahead of the front troop so the leading troop does not hide it.
+ */
+const FRONT_Y = -6;
+const FRONT_AHEAD = 30;
+
 class SiegeFront implements CustomFx {
   private readonly g = new Graphics();
   private t = 0;
@@ -415,18 +423,19 @@ class SiegeFront implements CustomFx {
     const d = (ctx.o['dir'] ?? 1) < 0 ? -1 : 1;
     const c = ctx.teamColor(ctx.o['side'] ?? 0);
     const g = this.g;
-    const y = STAKES_GROUND_BOTTOM + 3;
+    const y = FRONT_Y;
+    const x0 = FRONT_AHEAD * d;
     // a chevron pointing into the lane: the side's front stands here
     const shape = (): void => {
-      g.moveTo(-8 * d, y - 9).lineTo(5 * d, y).lineTo(-8 * d, y + 9);
+      g.moveTo(x0 - 8 * d, y - 9).lineTo(x0 + 5 * d, y).lineTo(x0 - 8 * d, y + 9);
     };
     shape();
     g.stroke({ width: 8.5, color: INK, alpha: 0.5, cap: 'round', join: 'round' });
     shape();
     g.stroke({ width: 4.4, color: mixWhite(c, 0.1), alpha: 1, cap: 'round', join: 'round' });
-    g.moveTo(-16 * d, y).lineTo(-8 * d, y).stroke({ width: 2, color: mixWhite(c, 0.3), alpha: 0.7, cap: 'round' });
-    g.pivot.set(0, y);
-    g.position.set(0, y);
+    g.moveTo(x0 - 16 * d, y).lineTo(x0 - 8 * d, y).stroke({ width: 2, color: mixWhite(c, 0.3), alpha: 0.7, cap: 'round' });
+    g.pivot.set(x0, y);
+    g.position.set(x0, y);
     ctx.layer.addChild(g);
     this.update(0);
   }

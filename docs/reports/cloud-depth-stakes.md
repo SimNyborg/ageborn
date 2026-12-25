@@ -171,6 +171,27 @@ Screenshots:
   fronts.
 - `docs/reports/img/depth-stakes/p3-overdrive-844.png`: the Overdrive banner with the falling gate's line.
 
+### Review round 1 (REVIEW-3 FIX)
+
+1. **The Siege caption no longer meets the Siege call banner.** It now waits until the call has shown and ended,
+   plus 400 ms for the verdict chip's entry, and needs the chip on screen. A component test
+   (`src/ui/hud/test/stakesCaptions.test.tsx`) renders the layer through the whole call and checks on every 100 ms
+   step that the banner and the caption are never in the DOM together. In the browser, the caption came after the
+   chip was back.
+2. **The Last Stand caption keeps clear of the edge badges** (`CAPTION_EDGE_CLEAR`, 78 px from each side, past the
+   44 px badges at 20 px and their ring). It needs its post outside those columns to start. It hides while the post
+   is out of view instead of sliding off, its 5 s run only while it is on screen, and it counts as seen after 2 s on
+   screen or a tap. One that leaves sooner (the horn fires, or the base heals) shows again later. The Siege caption
+   counts the same way. Tests cover the edge, the hiding, the paused time and the late count.
+3. **The rope fronts stand on the troops' ground line**, slightly behind it and 30 lu ahead of the front troop. Measured
+   at 844x390, the feet stand at y 284 and the tray starts at 296, so the old place by the lane's near edge sat under
+   the tray. The chevron now sits around y 278, above the tray, at both sizes.
+
+Screenshots: `docs/reports/img/depth-stakes/r1-fronts-844.png` (the fronts above the tray) and
+`docs/reports/img/depth-stakes/r1-caption-laststand-844.png` (the caption clear of the left edge column).
+
+The open SK14 question stays with the lead, as the review says.
+
 ## Decisions where the design left a choice
 
 - **The Siege call lasts 2.6 s, not 1.2 s.** Nine words cannot be read in 1.2 s; 2.6 s is the phase banner's length.
