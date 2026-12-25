@@ -10,7 +10,6 @@
  * Dev pages are internal tools and are exempt from the i18n rule.
  */
 import { content as liveContent, ranksPreview } from '@/content';
-import { contentFor } from '@/content/drops';
 import { i18n } from '@/i18n';
 import { createRouter, type Route, type Router, type TabId } from '@/ui/router';
 import {
@@ -56,7 +55,8 @@ const RANKS_PREVIEW = typeof window !== 'undefined' && new URLSearchParams(windo
  * (`contentFor({ signatures: 0, merge15: true })`). The live game never builds this content.
  */
 const MERGE15_PREVIEW = import.meta.env.DEV && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('merge') === '1';
-const base = MERGE15_PREVIEW ? contentFor({ signatures: 0, merge15: true }) : liveContent;
+// loaded only for the preview: `drops` pulls the drops' counter matrices and builds the merged rows
+const base = MERGE15_PREVIEW ? (await import('@/content/drops')).contentFor({ signatures: 0, merge15: true }) : liveContent;
 const content = RANKS_PREVIEW ? ranksPreview(base) : base;
 
 // Queue item 48: `?step=1` steps the collect moments (the Result's Amber and Dust) frame by frame for captures

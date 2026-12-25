@@ -484,7 +484,7 @@
     "army": {
       "cosmicDeck": {
         "title": "Your Cosmic deck",
-        "body": "The Cosmic joined the Future. These were your Cosmic picks: put them in this loadout?",
+        "body": "The Cosmic Age is part of the Future now. These were your Cosmic picks: put them in this loadout?",
         "use": "Use",
         "keep": "Keep mine"
       },

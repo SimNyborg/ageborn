@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import type { UnitDef } from '@/contracts/content';
 import { i18n } from '@/i18n';
-import { ageFlavourKeyFor, ageMechanicKeyFor, contentFor, merge15CounterDrop } from '../drops';
+import { ageFlavourKeyFor, ageMechanicKeyFor, buildTables, contentFor, merge15CounterDrop } from '../drops';
 import { baseMetaTables, content, metaTables } from '../index';
 import { raw } from '../raw';
 import {
@@ -33,7 +33,8 @@ import {
 } from '../raw/merge15';
 import { applySignatures } from '../drops';
 import { validateContent } from '../schema';
-import { parseCounterFile } from '../counters/matrix';
+import { counterInputHash, parseCounterFile } from '../counters/matrix';
+import { SIM_VERSION } from '@/sim/replay';
 import m15Sig2Json from '../generated/counters.m15.sig2.json';
 import { cloneData } from '../util';
 
@@ -479,6 +480,16 @@ describe('the merged counter matrix (generated/counters.m15.sig2.json)', () => {
     expect(m15Sig2.inputHash.startsWith('m15-sig2-')).toBe(true);
     expect(m2.counters.hover_tank?.walker_mech).toBe((m15Sig2.matrixBp.hover_tank?.walker_mech ?? NaN) / 10000);
     expect(m.counters.hover_tank?.walker_mech).toBe(live.counters.hover_tank?.walker_mech);
+  });
+
+  it('records the hash of the merged drop-2 duel inputs it was made from (stale only by a later content change)', () => {
+    // Informational, as drop 1's matrix (signatures.counters.test.ts): a mismatch means the merge's rows or
+    // MERGE15_TUNING changed since the last run. `npx tsx tools/counters.ts --merge15 --signatures 2 --check` reports it
+    // (on the tuning checklist); rerun without --check to regenerate.
+    const t = buildTables({ signatures: 2, merge15: true }).raw;
+    const now = `m15-sig2-${counterInputHash(t.ages.flatMap((x) => x.units), t.economy, t.battle, SIM_VERSION)}`;
+    if (m15Sig2.inputHash !== now) console.info(`counters.m15.sig2.json is stale (${m15Sig2.inputHash} vs ${now}): npx tsx tools/counters.ts --merge15 --signatures 2`);
+    expect(m15Sig2.inputHash.startsWith('m15-sig2-')).toBe(true);
   });
 
   it('measures every collectable merged unit, the ex-Cosmic ones as Future cards', () => {

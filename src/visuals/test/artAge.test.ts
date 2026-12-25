@@ -19,8 +19,8 @@ describe('artAgeOf (item 15)', () => {
     expect(artAgesFor(['future'], cards(content))).toEqual(['future']);
   });
 
-  it('merged: exactly the cards live content lists as Cosmic keep the Cosmic art', () => {
-    const wasCosmic = new Set(cards(content).filter((d) => d.age === 'cosmic').map((d) => d.id));
+  it('merged: exactly the cards live content lists as Cosmic (and the Ride-Along, the Lens Ranger\'s clone) keep the Cosmic art', () => {
+    const wasCosmic = new Set([...cards(content).filter((d) => d.age === 'cosmic').map((d) => d.id), 'ride_along']);
     for (const d of cards(merged)) {
       expect(d.age, d.id).not.toBe('cosmic');
       expect(artAgeOf(d), d.id).toBe(wasCosmic.has(d.id) ? 'cosmic' : d.age);
