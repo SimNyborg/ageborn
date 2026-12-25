@@ -10,32 +10,32 @@
  * 2. Scroll the album's own scroller (never the window or another ancestor) to that target.
  * 3. Wait until the scroll settles: `scrollend` where the engine has it, else the scroll stays still for a few
  *    frames, with a timer cap for a hidden tab.
- * 4. Let the measuring pass go, read the target again a frame later, and correct once with an instant scroll
- *    when it is off by more than a few px.
+ * 4. Let the measuring pass go, then follow the target for a few frames and correct with an instant scroll
+ *    whenever it is off by more than a few px, until it has stayed put (lazy sections may still draw in).
  *
  * A wheel or touch by the player cancels the pending correction, so the jump never fights a hand on the scroll.
  * DOM-free apart from the small `JumpScroller` shape, so the steps run in unit tests with a fake scroller.
  */
 
-/** Off by more than this (px) after the scroll settles: correct with one instant scroll. */
+/** Off by more than this (px) after the scroll settles: correct with an instant scroll. */
 export const LAND_TOLERANCE = 4;
 /** The scroll counts as settled once its position stays the same for this many frames (no `scrollend`). */
 export const QUIET_FRAMES = 6;
 /** Whatever happens, the jump settles after this long (rAF pauses in a hidden tab). */
 export const SETTLE_CAP_MS = 1600;
+/** After the release, the check ends once the target has stayed put for this many frames... */
+export const CHECK_STABLE_FRAMES = 3;
+/** ...or after this long. */
+export const CHECK_CAP_MS = 500;
 
 /** The parts of the scroll container the jump uses. */
 export interface JumpScroller {
   scrollTop: number;
   readonly scrollHeight: number;
   readonly clientHeight: number;
-  scrollTo(o: { top: number; behavior: "smooth" | "auto" }): void;
-  addEventListener(
-    type: string,
-    fn: () => void,
-    o?: { passive?: boolean },
-  ): void;
-  removeEventListener(type: string, fn: () => void): void;
+  scrollTo(o: { top: number; behavior: 'smooth' | 'auto' }): void;
+  addEventListener(type: string, fn: (e: Event) => void, o?: { passive?: boolean }): void;
+  removeEventListener(type: string, fn: (e: Event) => void): void;
 }
 
 /** Frame and timer hooks (the browser's in the app, a fake clock in tests). */
@@ -67,29 +67,22 @@ export interface JumpOptions {
   /** Runs once when the scroll has settled (or the jump ends early), before the final check: lets the measuring pass go. */
   readonly release?: () => void;
   readonly onEnd?: (r: JumpResult) => void;
+  /** A wheel or touch this returns true for does not cancel the jump (the chip strip's own sideways drag). */
+  readonly ignoreHand?: (e: Event) => boolean;
 }
 
 /** The largest `scrollTop` the scroller allows. */
-export function maxScroll(
-  s: Pick<JumpScroller, "scrollHeight" | "clientHeight">,
-): number {
+export function maxScroll(s: Pick<JumpScroller, 'scrollHeight' | 'clientHeight'>): number {
   return Math.max(0, s.scrollHeight - s.clientHeight);
 }
 
 /** `top` held inside what the scroller can reach. */
-export function clampTop(
-  s: Pick<JumpScroller, "scrollHeight" | "clientHeight">,
-  top: number,
-): number {
+export function clampTop(s: Pick<JumpScroller, 'scrollHeight' | 'clientHeight'>, top: number): number {
   return Math.round(Math.min(Math.max(0, top), maxScroll(s)));
 }
 
 /** Whether a settled position needs the one correcting scroll. */
-export function needsCorrection(
-  current: number,
-  target: number,
-  tolerance = LAND_TOLERANCE,
-): boolean {
+export function needsCorrection(current: number, target: number, tolerance = LAND_TOLERANCE): boolean {
   return Math.abs(current - target) > tolerance;
 }
 
@@ -102,6 +95,7 @@ export function startJump(o: JumpOptions): () => void {
   let cap = 0;
   let last = Number.NaN;
   let quiet = 0;
+  let corrected = false;
 
   const release = () => {
     if (released) return;
@@ -109,9 +103,9 @@ export function startJump(o: JumpOptions): () => void {
     o.release?.();
   };
   const unlisten = () => {
-    s.removeEventListener("scrollend", onSettled);
-    s.removeEventListener("wheel", onHand);
-    s.removeEventListener("touchstart", onHand);
+    s.removeEventListener('scrollend', onSettled);
+    s.removeEventListener('wheel', onHand);
+    s.removeEventListener('touchstart', onHand);
   };
   const stop = () => {
     if (frame) env.caf(frame);
@@ -127,21 +121,35 @@ export function startJump(o: JumpOptions): () => void {
     release();
     o.onEnd?.(r);
   };
-  const go = (behavior: "smooth" | "auto") =>
-    s.scrollTo({ top: clampTop(s, o.target()), behavior });
 
-  // the scroll has settled: let the measuring pass go, then check a frame later and correct once
+  // the scroll has settled: let the measuring pass go, then follow the target a few frames and correct whenever it
+  // is off, until it has stayed put for CHECK_STABLE_FRAMES (lazy sections near the landing may still draw in, and
+  // without scroll anchoring their growth moves the target; review FIX 1)
   function onSettled(): void {
     if (!live || released) return;
     stop();
     release();
-    frame = env.raf(() => {
-      frame = 0;
-      const want = clampTop(s, o.target());
-      const off = needsCorrection(s.scrollTop, want);
-      if (off) s.scrollTo({ top: want, behavior: "auto" });
-      end({ corrected: off, cancelled: false });
-    });
+    s.addEventListener('wheel', onHand, { passive: true });
+    s.addEventListener('touchstart', onHand, { passive: true });
+    cap = env.setTimeout(() => end({ corrected, cancelled: false }), CHECK_CAP_MS);
+    let prev = Number.NaN;
+    let stable = 0;
+    const check = () => {
+      frame = env.raf(() => {
+        frame = 0;
+        if (!live) return;
+        const want = clampTop(s, o.target());
+        if (needsCorrection(s.scrollTop, want)) {
+          s.scrollTo({ top: want, behavior: 'auto' });
+          corrected = true;
+        }
+        stable = Math.abs(want - prev) <= LAND_TOLERANCE ? stable + 1 : 0;
+        prev = want;
+        if (stable >= CHECK_STABLE_FRAMES) end({ corrected, cancelled: false });
+        else check();
+      });
+    };
+    check();
   }
   // the fallback for engines without `scrollend`, and for a scroll that never moved (no event at all)
   function watch(): void {
@@ -155,16 +163,19 @@ export function startJump(o: JumpOptions): () => void {
       else watch();
     });
   }
-  function onHand(): void {
-    end({ corrected: false, cancelled: true });
+  function onHand(e?: Event): void {
+    if (e && o.ignoreHand?.(e)) return;
+    end({ corrected, cancelled: true });
   }
 
-  const begin = () => {
+  // `already`: an instant jump has just gone there; skip the same scroll again
+  const begin = (already = Number.NaN) => {
     if (!live) return;
-    go(o.smooth ? "smooth" : "auto");
-    if (o.hasScrollEnd) s.addEventListener("scrollend", onSettled);
-    s.addEventListener("wheel", onHand, { passive: true });
-    s.addEventListener("touchstart", onHand, { passive: true });
+    const top = clampTop(s, o.target());
+    if (top !== already) s.scrollTo({ top, behavior: o.smooth ? 'smooth' : 'auto' });
+    if (o.hasScrollEnd) s.addEventListener('scrollend', onSettled);
+    s.addEventListener('wheel', onHand, { passive: true });
+    s.addEventListener('touchstart', onHand, { passive: true });
     cap = env.setTimeout(onSettled, SETTLE_CAP_MS);
     last = s.scrollTop;
     watch();
@@ -172,10 +183,11 @@ export function startJump(o: JumpOptions): () => void {
 
   if (o.wait) {
     // an instant jump goes now to the best target known, so the album never flashes its top on open
-    if (!o.smooth) go("auto");
+    const first = o.smooth ? Number.NaN : clampTop(s, o.target());
+    if (!o.smooth) s.scrollTo({ top: first, behavior: 'auto' });
     frame = env.raf(() => {
       frame = 0;
-      begin();
+      begin(first);
     });
   } else begin();
 
@@ -197,10 +209,7 @@ export function sectionTop(scroller: HTMLElement, sec: HTMLElement): number {
     y += parent.clientTop;
     el = parent;
   }
-  const box =
-    sec.getBoundingClientRect().top -
-    scroller.getBoundingClientRect().top -
-    scroller.clientTop;
+  const box = sec.getBoundingClientRect().top - scroller.getBoundingClientRect().top - scroller.clientTop;
   return scroller.scrollTop + box - margin;
 }
 

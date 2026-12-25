@@ -38,6 +38,14 @@ import { filterByKeyword, keywordChips, type KeywordPick } from './keywordFilter
 const RARITIES: readonly Rarity[] = ['common', 'rare', 'epic', 'legendary'];
 const CLASSES: readonly CardClass[] = [...UNIT_CLASSES, 'turret', 'power'];
 
+/** Each age section keeps its laid-out height as the fallback size for when it is lazy again: an engine that does
+ *  not remember the size measured during the pass then falls back to the real one, not 420 px (fix-album FIX 1). */
+function keepSizes(box: HTMLElement): void {
+  for (const sec of Array.from(box.querySelectorAll<HTMLElement>('[data-dex-age]'))) {
+    sec.style.setProperty('contain-intrinsic-size', `auto ${sec.offsetHeight}px`);
+  }
+}
+
 /** Where a missing card comes from, in full (the album has room for it). */
 function useSourceLine() {
   const { save, content, t } = useUi();
@@ -126,10 +134,12 @@ export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined }
   // 420 px placeholder, so a jump right after opening landed sections early (taller sections above the target grew
   // as they rendered in). `is-measuring` lays every section out for real, and the jump (albumJump) waits a frame
   // for it, reads the target from the laid-out section, scrolls the album's own scroller, and holds the pass until
-  // the scroll settles, so no layout change can cut a smooth scroll short (WebKit stopped 900 px early). Then the
-  // sections go lazy again (`contain-intrinsic-size: auto` keeps their real sizes) and one instant scroll corrects
-  // the landing if it is off. Once measured, the sizes stay known, so only the first jump measures, and again after
-  // a filter or a new card changes what the sections hold (review N2).
+  // the scroll settles, so no layout change can cut a smooth scroll short (WebKit stopped 900 px early). When the
+  // pass goes, each section keeps its measured height as its fallback size, so the sections go lazy at their real
+  // sizes even in an engine that does not remember them (`contain-intrinsic-size: auto`), and the jump follows the
+  // target for a few frames and corrects the landing whenever it is off. Once measured, the sizes stay known, so
+  // only the first jump measures, and again after a filter, a new card or a new width changes the sections
+  // (review N2, fix-album FIX 1).
   const measuredFor = useRef<string | null>(null);
   const cancelJump = useRef<(() => void) | null>(null);
   const shownKey = `${JSON.stringify(f)}|${kw}|${dex.owned}`;
@@ -154,9 +164,10 @@ export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined }
       if (typeof sec.scrollIntoView === 'function') sec.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'auto' });
       return;
     }
-    const measure = measuredFor.current !== shownKey;
+    const key = `${shownKey}|${box.clientWidth}`;
+    const measure = measuredFor.current !== key;
     if (measure) {
-      measuredFor.current = shownKey;
+      measuredFor.current = key;
       box.classList.add('is-measuring');
     }
     const stop = startJump({
@@ -166,7 +177,12 @@ export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined }
       wait: measure,
       hasScrollEnd: 'onscrollend' in scroller,
       env: browserEnv,
-      release: () => box.classList.remove('is-measuring'),
+      release: () => {
+        if (measure) keepSizes(box);
+        box.classList.remove('is-measuring');
+      },
+      // dragging the chip strip sideways is not a hand on the album's scroll
+      ignoreHand: (e) => e.target instanceof Element && e.target.closest('.dex-bar') !== null,
       onEnd: () => {
         if (cancelJump.current === stop) cancelJump.current = null;
       },

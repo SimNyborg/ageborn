@@ -8,159 +8,111 @@
  * - `instant`: the engine has no smooth scrolling and jumps at once
  * - `late-layout`: the measuring pass applies a few frames late, so the first read of the target is stale
  * - `no-scrollend`: the engine has no `scrollend` event (older WebKit), so the jump falls back to watching frames
+ * - `forget-sizes`: no scroll anchoring (as in WebKit), and the sizes measured during the pass are not remembered, so
+ *   sections near the landing draw in again after it (review FIX 1)
+ *
+ * Each landing must also still hold a second later.
  */
-import { expect, test, type Page } from "@playwright/test";
-import { pastOnboarding, requireFlow, watchPage } from "./helpers";
+import { expect, test, type Page } from '@playwright/test';
+import { pastOnboarding, requireFlow, watchPage } from './helpers';
 
-type Case =
-  | "interrupted"
-  | "no-smooth-start"
-  | "instant"
-  | "late-layout"
-  | "no-scrollend";
+type Case = 'interrupted' | 'no-smooth-start' | 'instant' | 'late-layout' | 'no-scrollend' | 'forget-sizes';
 
 /** Installs one engine difference into the page (runs before any app code). */
 function install(page: Page, c: Case): Promise<void> {
   return page.addInitScript((mode: string) => {
     const proto = Element.prototype;
-    const scrollTo = proto.scrollTo as (
-      this: Element,
-      o?: ScrollToOptions,
-    ) => void;
-    const intoView = proto.scrollIntoView as (
-      this: Element,
-      o?: boolean | ScrollIntoViewOptions,
-    ) => void;
-    const smooth = (o: unknown) =>
-      typeof o === "object" &&
-      o !== null &&
-      (o as ScrollToOptions).behavior === "smooth";
+    const scrollTo = proto.scrollTo as (this: Element, o?: ScrollToOptions) => void;
+    const intoView = proto.scrollIntoView as (this: Element, o?: boolean | ScrollIntoViewOptions) => void;
+    const smooth = (o: unknown) => typeof o === 'object' && o !== null && (o as ScrollToOptions).behavior === 'smooth';
     // only the album's vertical scroll: the chip strip's sideways scroll keeps the real behaviour
-    const vertical = (el: Element) =>
-      el.classList.contains("ui-screen__body") ||
-      el.hasAttribute("data-dex-age");
-    if (mode === "interrupted") {
+    const vertical = (el: Element) => el.classList.contains('ui-screen__body') || el.hasAttribute('data-dex-age');
+    if (mode === 'interrupted') {
       const cut = function (this: Element, real: () => void) {
         real();
-        const host = this.classList.contains("ui-screen__body")
-          ? this
-          : this.closest(".ui-screen__body");
+        const host = this.classList.contains('ui-screen__body') ? this : this.closest('.ui-screen__body');
         // a few frames in, the scroll is cut short where it is (what a layout change did to WebKit's)
-        window.setTimeout(
-          () =>
-            host &&
-            scrollTo.call(host, { top: host.scrollTop, behavior: "auto" }),
-          60,
-        );
+        window.setTimeout(() => host && scrollTo.call(host, { top: host.scrollTop, behavior: 'auto' }), 60);
       };
       proto.scrollTo = function (this: Element, o?: ScrollToOptions) {
-        if (smooth(o) && vertical(this))
-          cut.call(this, () => scrollTo.call(this, o));
+        if (smooth(o) && vertical(this)) cut.call(this, () => scrollTo.call(this, o));
         else scrollTo.call(this, o);
       } as typeof proto.scrollTo;
-      proto.scrollIntoView = function (
-        this: Element,
-        o?: boolean | ScrollIntoViewOptions,
-      ) {
-        if (smooth(o) && vertical(this))
-          cut.call(this, () => intoView.call(this, o));
+      proto.scrollIntoView = function (this: Element, o?: boolean | ScrollIntoViewOptions) {
+        if (smooth(o) && vertical(this)) cut.call(this, () => intoView.call(this, o));
         else intoView.call(this, o);
       };
     }
-    if (mode === "no-smooth-start") {
+    if (mode === 'no-smooth-start') {
       proto.scrollTo = function (this: Element, o?: ScrollToOptions) {
         if (!(smooth(o) && vertical(this))) scrollTo.call(this, o);
       } as typeof proto.scrollTo;
-      proto.scrollIntoView = function (
-        this: Element,
-        o?: boolean | ScrollIntoViewOptions,
-      ) {
+      proto.scrollIntoView = function (this: Element, o?: boolean | ScrollIntoViewOptions) {
         if (!(smooth(o) && vertical(this))) intoView.call(this, o);
       };
     }
-    if (mode === "instant") {
+    if (mode === 'instant') {
       proto.scrollTo = function (this: Element, o?: ScrollToOptions) {
-        scrollTo.call(this, smooth(o) ? { ...o, behavior: "auto" } : o);
+        scrollTo.call(this, smooth(o) ? { ...o, behavior: 'auto' } : o);
       } as typeof proto.scrollTo;
-      proto.scrollIntoView = function (
-        this: Element,
-        o?: boolean | ScrollIntoViewOptions,
-      ) {
-        intoView.call(
-          this,
-          smooth(o) ? { ...(o as ScrollIntoViewOptions), behavior: "auto" } : o,
-        );
+      proto.scrollIntoView = function (this: Element, o?: boolean | ScrollIntoViewOptions) {
+        intoView.call(this, smooth(o) ? { ...(o as ScrollIntoViewOptions), behavior: 'auto' } : o);
       };
     }
-    if (mode === "late-layout") {
+    if (mode === 'late-layout') {
       // the album's measuring class lands 50 ms after it is asked for, so the sections lay out late
       const add = DOMTokenList.prototype.add;
-      DOMTokenList.prototype.add = function (
-        this: DOMTokenList,
-        ...tokens: string[]
-      ) {
-        if (tokens.includes("is-measuring")) {
+      DOMTokenList.prototype.add = function (this: DOMTokenList, ...tokens: string[]) {
+        if (tokens.includes('is-measuring')) {
           window.setTimeout(() => add.apply(this, tokens), 50);
           return;
         }
         add.apply(this, tokens);
       };
     }
-    if (mode === "no-scrollend") {
-      for (const p of [
-        HTMLElement.prototype,
-        Element.prototype,
-        Document.prototype,
-        Window.prototype,
-      ] as object[]) {
+    if (mode === 'no-scrollend') {
+      for (const p of [HTMLElement.prototype, Element.prototype, Document.prototype, Window.prototype] as object[]) {
         delete (p as { onscrollend?: unknown }).onscrollend;
       }
+    }
+    if (mode === 'forget-sizes') {
+      document.addEventListener('DOMContentLoaded', () => {
+        const css = document.createElement('style');
+        css.textContent = '* { overflow-anchor: none !important } .dex.is-measuring .dex-age { contain-intrinsic-size: 420px !important }';
+        document.head.appendChild(css);
+      });
     }
   }, c);
 }
 
 function topOf(page: Page, age: string): Promise<number> {
   return page.evaluate((a) => {
-    const bar = document
-      .querySelector('[data-testid="dex-bar"]')!
-      .getBoundingClientRect().bottom;
+    const bar = document.querySelector('[data-testid="dex-bar"]')!.getBoundingClientRect().bottom;
     const sec = document.querySelector<HTMLElement>(`[data-dex-age="${a}"]`)!;
     return Math.round(sec.getBoundingClientRect().top - bar);
   }, age);
 }
 
-for (const c of [
-  "interrupted",
-  "no-smooth-start",
-  "instant",
-  "late-layout",
-  "no-scrollend",
-] as const) {
-  test(`the age-chip jump lands when the engine differs: ${c}`, async ({
-    page,
-  }) => {
-    requireFlow("boot");
+for (const c of ['interrupted', 'no-smooth-start', 'instant', 'late-layout', 'no-scrollend', 'forget-sizes'] as const) {
+  test(`the age-chip jump lands when the engine differs: ${c}`, async ({ page }) => {
+    requireFlow('boot');
     const problems = watchPage(page);
     await install(page, c);
     await page.setViewportSize({ width: 844, height: 390 });
     await pastOnboarding(page);
-    await expect(page.locator('[data-screen="home"]')).toBeVisible({
-      timeout: 20_000,
-    });
-    await page.getByTestId("tab-progress").click();
-    await page.getByTestId("progress-album").click();
-    await expect(page.getByTestId("dex")).toBeVisible();
-    for (const age of ["industrial", "bronze", "future"]) {
+    await expect(page.locator('[data-screen="home"]')).toBeVisible({ timeout: 20_000 });
+    await page.getByTestId('tab-progress').click();
+    await page.getByTestId('progress-album').click();
+    await expect(page.getByTestId('dex')).toBeVisible();
+    for (const age of ['industrial', 'bronze', 'future']) {
       await page.getByTestId(`dex-chip-${age}`).click();
-      await expect
-        .poll(async () => Math.abs(await topOf(page, age)), { timeout: 5_000 })
-        .toBeLessThanOrEqual(24);
-      await expect(page.locator(".dex-chip.is-on")).toHaveAttribute(
-        "data-dex-chip",
-        age,
-      );
+      await expect.poll(async () => Math.abs(await topOf(page, age)), { timeout: 5_000 }).toBeLessThanOrEqual(24);
+      await expect(page.locator('.dex-chip.is-on')).toHaveAttribute('data-dex-chip', age);
+      // and it holds: nothing drawing in late moves it away again
+      await page.waitForTimeout(1_000);
+      expect(Math.abs(await topOf(page, age))).toBeLessThanOrEqual(24);
     }
-    await expect(page.locator(".dex.is-measuring")).toHaveCount(0);
+    await expect(page.locator('.dex.is-measuring')).toHaveCount(0);
     expect(problems.errors).toEqual([]);
   });
 }
