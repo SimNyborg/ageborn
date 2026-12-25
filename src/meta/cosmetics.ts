@@ -28,7 +28,7 @@
  * Pure and deterministic (B2).
  */
 import type { AgeId, AvatarSlot, AvatarTint, BaseEmoteId, CapsuleTier, CosmeticLoadout, PendingCapsule, Rarity, Result, SaveDoc, SideLook } from '@/contracts';
-import { isCosmeticReleased, type Content, type CosmeticCollection, type CosmeticItemDef, type FlagRegion } from '@/content';
+import { chapterLevels, isCosmeticReleased, type Content, type CosmeticCollection, type CosmeticItemDef, type FlagRegion } from '@/content';
 import { cloneSfc32, pickWeighted, randInt, seedSfc32, type Sfc32State } from '@/core';
 import { setAvatarLook } from './avatar';
 
@@ -364,13 +364,13 @@ function earned(x: CosmeticItemDef, s: SaveDoc, t: Content): boolean {
     case 'flagsOwned':
       return ownedNationalFlags(s, t) >= src.count;
     case 'warPathBoss': {
-      const region = t.warPath.regions.find((r) => r.age === src.age);
-      const bossId = region?.levels.find((id) => t.warPath.levels[id]?.role === 'boss');
+      // Item 15: a chapter's boss (in live content, the region's).
+      const bossId = chapterLevels(t, src.age).levels.find((id) => t.warPath.levels[id]?.role === 'boss');
       return bossId !== undefined && (s.warPath?.crowns?.[bossId] ?? 0) >= NORMAL_CROWN;
     }
     case 'warPathStars': {
-      const region = t.warPath.regions.find((r) => r.age === src.age);
-      return region !== undefined && region.levels.length > 0 && region.levels.every((id) => (s.warPath?.stars?.[id] ?? 0) >= 3);
+      const levels = chapterLevels(t, src.age).levels;
+      return levels.length > 0 && levels.every((id) => (s.warPath?.stars?.[id] ?? 0) >= 3);
     }
     case 'title':
       return s.cosmetics.owned.includes(src.title);

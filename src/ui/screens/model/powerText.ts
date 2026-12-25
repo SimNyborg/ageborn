@@ -2,7 +2,7 @@
  * The words of a power card on the Army screens (A2.9.10, A5.7): slot, family, reach, counter line and
  * source, as whole `ui.*` keys (the strings check reads literal keys), plus the source line's values.
  */
-import type { PowerDef, PowerFamily, PowerSlot } from '@/contracts';
+import type { AgeId, PowerDef, PowerFamily, PowerSlot } from '@/contracts';
 import type { ReachLabel } from '../../components/powerInfo';
 
 export const POWER_SLOT_KEY: Readonly<Record<PowerSlot, string>> = {
@@ -87,11 +87,13 @@ type T = (key: string, params?: Record<string, string | number>) => string;
  * Where a power comes from (A2.9.8): "Starter power", "Trophy Road 200", or "War Path · Bronze 7, or
  * Trophy Road 750" (a War Path power's Trophy Road fallback).
  */
-export function powerSourceText(def: PowerDef, t: T): string {
+export function powerSourceText(def: PowerDef, t: T, chapter?: AgeId): string {
   if (def.source === 'starter') return t('ui.power.source.starter');
   if (def.source === 'road' && def.road !== undefined) return t('ui.power.source.road', { n: def.road });
   if (def.source === 'warPath' && def.warPathLevel !== undefined) {
-    const region = t(`warPath.regionShort.${def.age}`);
+    // Item 15: `chapter`, the War Path chapter that grants it (`cardChapter`; an ex-Cosmic power of the merged
+    // build names the Moon's levels). Without it, the power's age, as in live content.
+    const region = t(`warPath.regionShort.${chapter ?? def.age}`);
     return def.road !== undefined
       ? t('ui.power.source.warPathOr', {
           region,

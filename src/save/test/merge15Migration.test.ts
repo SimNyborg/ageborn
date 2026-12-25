@@ -1,0 +1,137 @@
+/**
+ * The planned save v19 (queue item 15, design 5.9): the Future and Cosmic merge. Not registered: the live chain ends
+ * at v17 and v18 is the leaderboard client's. Tested on a frozen fixture, a v17 save with a tuned Cosmic loadout in
+ * every preset, Cosmic equips, Cosmic War Path stars and an unopened Cosmic Age Capsule.
+ */
+import { describe, expect, it } from 'vitest';
+import { contentFor } from '@/content/drops';
+import { SAVE_VERSION } from '../migrations';
+import { validateSaveDoc } from '../schema';
+import { MERGE15_SAVE_VERSION, MERGED_FUTURE_TROOP_ORDER, v19 } from '../merge15/v19';
+import pre from '../merge15/fixtures/pre-merge.v17.json';
+import post from '../merge15/fixtures/post-merge.v19.json';
+
+type Rec = Record<string, unknown>;
+type Doc = Rec & {
+  v: number;
+  warPlans: { name: string; loadouts: Record<string, Rec>; legacyCosmic?: Rec }[];
+  cosmetics: { owned: string[]; equipped: Rec & { scenes: Rec; baseSkins: Rec } };
+  skins: { equipped: Rec };
+  capsules: { pending: Rec[] };
+  warPath: { stars: Record<string, number>; crowns: Record<string, number> };
+};
+
+const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
+const before = (): Doc => clone(pre) as unknown as Doc;
+const up = (d: unknown): Doc => v19.up!(clone(d)) as Doc;
+
+describe('save v19 (planned): the Future and Cosmic merge', () => {
+  it('is not in the live chain: v17 is live, v18 is reserved, the step is v19', () => {
+    expect(SAVE_VERSION).toBe(17);
+    expect(MERGE15_SAVE_VERSION).toBe(19);
+    expect(v19.v).toBe(19);
+    expect(before().v).toBe(17);
+    expect(validateSaveDoc(before()).ok).toBe(true);
+  });
+
+  it('the frozen troop order is the merged content’s', () => {
+    const c = contentFor({ signatures: 0, merge15: true });
+    expect([...MERGED_FUTURE_TROOP_ORDER]).toEqual(c.order.units.filter((id) => c.units[id]?.age === 'future' && c.units[id]?.hidden !== true));
+  });
+
+  it('fills each empty Future slot from the Cosmic loadout, troops by level then table order, and drops the Cosmic', () => {
+    const after = up(before());
+    expect(after.v).toBe(19);
+    const [a, b] = after.warPlans;
+    expect(Object.keys(a!.loadouts)).not.toContain('cosmic');
+    // Hover Tank L5, Lens Ranger L3, Mothership L2; Deckhand and Can Opener tie at L1 and the Deckhand comes first.
+    expect(a!.loadouts['future']).toEqual({
+      units: ['photon_knight', 'pulse_trooper', 'walker_mech', 'rail_gunner', 'hover_tank', 'ion_ranger', 'mothership'],
+      turrets: ['pulse_laser', 'ion_turret'],
+      powers: { home: 'orbital_lance', field: 'comet_run' },
+      fort: 'void_rampart',
+    });
+    // A full Future loadout stays exactly as the player built it.
+    expect(b!.loadouts['future']).toEqual(before().warPlans[1]!.loadouts['future']);
+    // Every other age is untouched.
+    for (const [i, p] of after.warPlans.entries()) for (const age of Object.keys(p.loadouts)) if (age !== 'future') expect(p.loadouts[age]).toEqual(before().warPlans[i]!.loadouts[age]);
+  });
+
+  it('keeps the Cosmic loadout once as a note when a Cosmic card was left out', () => {
+    const after = up(before());
+    const was = before().warPlans.map((p) => p.loadouts['cosmic']);
+    expect(after.warPlans[0]!.legacyCosmic).toEqual(was[0]);
+    expect(after.warPlans[1]!.legacyCosmic).toEqual(was[1]);
+    // Nothing left out: no note.
+    const all = before();
+    all.warPlans[0]!.loadouts['cosmic'] = { units: ['hover_tank', null, null, null, null, null, null], turrets: [null, null], powers: { home: null, field: null }, fort: null };
+    expect(up(all).warPlans[0]!.legacyCosmic).toBeUndefined();
+  });
+
+  it('moves the Cosmic scene to a Future in its classic scene, drops a Cosmic base skin where the Future wears one', () => {
+    const after = up(before());
+    const eq = after.cosmetics.equipped;
+    expect(eq.scenes).toEqual({ future: 'scene.ringed_giant' });
+    expect(eq.baseSkins).toEqual({ stone: 'baseSkin.frost_cave', future: 'baseSkin.midnight_neon' });
+    // Dropped equips stay owned.
+    expect(after.cosmetics.owned).toEqual(before().cosmetics.owned);
+    // A Future in its classic base takes the Cosmic's.
+    const classic = before();
+    delete classic.cosmetics.equipped.baseSkins['future'];
+    expect(up(classic).cosmetics.equipped.baseSkins).toEqual({ stone: 'baseSkin.frost_cave', future: 'baseSkin.nebula_ark' });
+  });
+
+  it('keeps the v14 rule: a Future wearing a troop-system base skin drops its cosmetic base skin', () => {
+    const d = before();
+    delete d.cosmetics.equipped.baseSkins['future'];
+    d.skins.equipped['base.future'] = 'crystal_spire';
+    const after = up(d);
+    expect(after.cosmetics.equipped.baseSkins).toEqual({ stone: 'baseSkin.frost_cave' });
+    expect(after.skins.equipped['base.future']).toBe('crystal_spire');
+    // A troop-system skin on the Cosmic base moves to a Future without one.
+    const t = before();
+    t.skins.equipped['base.cosmic'] = 'crystal_spire';
+    const moved = up(t);
+    expect(moved.skins.equipped['base.future']).toBe('crystal_spire');
+    expect('base.cosmic' in moved.skins.equipped).toBe(false);
+    expect(moved.cosmetics.equipped.baseSkins['future']).toBeUndefined();
+  });
+
+  it('an unopened Cosmic capsule becomes a Future one with its rolled contents; War Path progress stays', () => {
+    const was = before();
+    const after = up(was);
+    const cap = after.capsules.pending.find((c) => c['id'] === 'cap-0099')!;
+    expect(cap['age']).toBe('future');
+    expect(cap['contents']).toEqual(was.capsules.pending.find((c) => c['id'] === 'cap-0099')!['contents']);
+    expect(after.capsules.pending.filter((c) => c['id'] !== 'cap-0099')).toEqual(was.capsules.pending.filter((c) => c['id'] !== 'cap-0099'));
+    expect(after.warPath).toEqual(was.warPath);
+    expect(after.warPath.stars['wp.cosmic.l04']).toBe(3);
+  });
+
+  it('touches nothing else: cards, levels, currencies, the rest of the doc', () => {
+    const was = before();
+    const after = up(was);
+    const strip = (d: Doc): Rec => ({ ...d, v: 0, warPlans: null, cosmetics: null, capsules: null });
+    expect(strip(after)).toEqual(strip(was));
+  });
+
+  it('is idempotent, and a re-run never overwrites a note', () => {
+    const once = up(before());
+    expect(up(once)).toEqual(once);
+    const marked = clone(once);
+    marked.warPlans[0]!.legacyCosmic = { kept: true };
+    expect(up(marked).warPlans[0]!.legacyCosmic).toEqual({ kept: true });
+  });
+
+  it('the result still passes today’s schema everywhere but the Cosmic loadout it removed', () => {
+    const was = before();
+    const after = up(was);
+    const back = { ...after, v: 17, warPlans: after.warPlans.map((p, i) => ({ name: p.name, loadouts: { ...p.loadouts, cosmic: was.warPlans[i]!.loadouts['cosmic'] } })) };
+    const r = validateSaveDoc(back);
+    expect(r.ok ? 'ok' : r.issues).toBe('ok');
+  });
+
+  it('the frozen v19 fixture is the step’s result', () => {
+    expect(up(before())).toEqual(post);
+  });
+});

@@ -48,4 +48,29 @@ crew headings, the chapter banner and the "Your Cosmic deck" card; the dev pages
 (frozen fixtures, not registered; planned as v19, since v17 is live and v18 is reserved by the leaderboard client);
 smoke runs.
 
+## Push 2 (meta reads the chapters; the save step)
+
+**Done**
+
+- `src/content/warPathChapters.ts`: the one place that maps a level id to its chapter (`wp.<chapter>.lNN`) and a card
+  to the chapter that grants it (`cardChapter`). For live content the chapter is the region and the number the index,
+  so every helper returns what the old code computed (a test walks every live level and card).
+- Meta and the UI model use it: War Path fort and power grants, side-node grants and their parent level, the star
+  milestone (counted per chapter, so City stars never pay the Moon's fort), the bots' War Path power rule, the
+  cosmetic boss and star sources, the release gate's side-node check and the power source line. In the merged build
+  the Moon's L4/L6/L8 grant the Shuttle Pad, Void Mine and Bolt Buoy, and its side nodes open off `wp.cosmic.l05` and
+  `l08` (before, they would have opened off levels that do not exist).
+- The merged Age Unlock gives both Support Rares (`capsules.ageUnlock.rares`, checked by the schema) with the starter
+  Commons; live gives one, as before. The merged starter loadout is the design's (3.3), tested.
+- Save step v19 in `src/save/merge15/v19.ts`, **not registered** (the live chain ends at v17; v18 is reserved by the
+  leaderboard client, so I planned for **v19**). It fills each empty Future slot from the Cosmic loadout (troops by
+  level, ties in the frozen merged table order), drops `loadouts.cosmic`, keeps a `legacyCosmic` note when a Cosmic
+  card was left out, moves Cosmic scene and base-skin equips to a Future in its classic look (the v14 rule holds), and
+  turns pending Cosmic capsules into Future ones. Frozen fixtures `fixtures/pre-merge.v17.json` and
+  `post-merge.v19.json`; 11 tests (idempotent, nothing else touched, today's schema passes on everything but the removed
+  Cosmic loadout, which today's schema still requires; that is why it cannot be registered before the switch-on).
+
+**Proof:** the 36 matches rerun on this push: identical to `origin/main-ipy06f` again. Typecheck and lint clean;
+`vitest run src/save src/meta src/content`: 84 files, 1,573 passed, 1 skipped; `src/ui/screens` and `tools` green.
+
 **Last commit:** see `git log origin/merge15`.

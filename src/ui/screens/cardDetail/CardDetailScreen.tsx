@@ -17,6 +17,7 @@
  *   tick with green chips; a tap on the stage skips it). It re-arms only after 600 ms (UA-08).
  *   Army's "Upgrade" opens this screen already in the confirm state (`route.upgrade`).
  */
+import { cardChapter } from '@/content/warPathChapters';
 import './cardDetail.css';
 import { ageNameKey, foilNameKey, rarityNameKey, tagNameKey } from '@/content/keys';
 import type { CardId, Foil } from '@/contracts';
@@ -297,7 +298,7 @@ export function CardDetailScreen(p: { route: RouteOf<'cardDetail'> }) {
       </p>
     ) : (
       <p class="cd-owned" data-testid="power-source-bar">
-        <RoadIcon size={22} /> {def.source === 'road' && def.road !== undefined ? t('ui.card.powerFromRoad', { n: formatInt(def.road, locale) }) : powerSourceText(def, t)}
+        <RoadIcon size={22} /> {def.source === 'road' && def.road !== undefined ? t('ui.card.powerFromRoad', { n: formatInt(def.road, locale) }) : powerSourceText(def, t, cardChapter(content, def.id, def.age))}
       </p>
     );
   } else if (def.kind === 'fort') {

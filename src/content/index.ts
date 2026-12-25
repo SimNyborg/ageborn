@@ -41,6 +41,7 @@ export { isCosmeticReleased, isReleased, unreleasedIds } from './release';
 export { FLAG_REGIONS } from './raw/nationalFlags';
 export { ageCapsuleStacksFor, capsuleTierFor, usesAllAgesTable } from './capsuleTiers';
 export * from './keys';
+export { cardChapter, chapterLevelId, chapterLevels, chapterSideId, levelChapter, levelNumber, sideParentId } from './warPathChapters';
 export { LEAD_TUNING } from './lead';
 
 // The signature drops the live game does not play yet (`contentFor`, their overlays and counter matrices) are a

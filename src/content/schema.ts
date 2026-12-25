@@ -550,7 +550,7 @@ const CapsulesSchema = v.strictObject({
   ),
   ageCapsule: v.strictObject({ stacks: pos, copiesTier: TIER, guaranteed: v.array(RARITY) }),
   codexCapsuleTier: TIER,
-  ageUnlock: v.strictObject({ rareCopies: pos, commonCopies: pos }),
+  ageUnlock: v.strictObject({ rareCopies: pos, commonCopies: pos, rares: v.optional(v.record(AGE, v.array(id))) }),
   script: v.array(
     v.strictObject({ capsule: pos, tier: TIER, cards: v.array(id), randomUnownedEpic: v.boolean(), fullWalkout: v.boolean() }),
   ),
@@ -1773,6 +1773,17 @@ function checkMeta(issues: Issues, c: Content): void {
     const support = c.order.units.map((x) => c.units[x]).find((u) => u?.age === age && u.group === 'support' && u.rarity === 'rare');
     if (!support) continue;
     issues.check(scripted.has(support.id) || unlockAges.has(age), `capsules.script`, `"${support.id}" (the ${age} Support Rare) never arrives (A3)`);
+  }
+  // Item 15 (3.6): an age's listed unlock Rares are its own Support Rares, the first one included.
+  for (const [age, rares] of Object.entries(cap.ageUnlock.rares ?? {})) {
+    const p = `capsules.ageUnlock.rares.${age}`;
+    issues.check(c.order.ages.includes(age as AgeId) && unlockAges.has(age as AgeId), p, 'an age with an Age Unlock');
+    for (const x of rares ?? []) {
+      const u = c.units[x];
+      issues.check(u?.age === age && u.group === 'support' && u.rarity === 'rare', p, `"${x}" is a ${age} Support Rare`);
+    }
+    const first = c.order.units.map((x) => c.units[x]).find((u) => u?.age === age && u.group === 'support' && u.rarity === 'rare');
+    issues.check(first === undefined || (rares ?? []).includes(first.id), p, 'the list keeps the age\'s first Support Rare');
   }
   // Arenas (A6.3)
   const list = c.arenas.list;

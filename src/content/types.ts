@@ -230,7 +230,15 @@ export interface CapsuleTables {
   /** Codex Capsule: Silver tier, fixed (A6.4). */
   codexCapsuleTier: CapsuleTier;
   /** Age Unlock Capsule: the age's AA Rare plus 4 copies of each of its 3 common units (A6.3). */
-  ageUnlock: { rareCopies: number; commonCopies: number };
+  ageUnlock: {
+    rareCopies: number;
+    commonCopies: number;
+    /**
+     * Item 15 (merged build, 3.6): an age whose Age Unlock gives several Support Rares (the merged Future: the Repair
+     * Drone and the Beacon Keeper). Absent for an age: the age's first Support Rare, as in live content.
+     */
+    rares?: Partial<Record<AgeId, CardId[]>>;
+  };
   /** Onboarding script, capsules 1-5 (A6.5). */
   script: ScriptedCapsuleDef[];
   /** Wardrobe Crate: 1 skin, no duplicate until all crate skins of that rarity are owned (A6.4). */

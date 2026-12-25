@@ -4,6 +4,7 @@
  * the cap ("Hits up to 5", "Your 8 frontmost units") and the per-enemy line, ground and air, what it
  * counters, and where it comes from.
  */
+import { cardChapter } from '@/content/warPathChapters';
 import type { Content } from '@/content/types';
 import type { PowerDef } from '@/contracts';
 import { Pill } from '../../components/Chips';
@@ -152,7 +153,7 @@ export function PowerFacts(p: { def: PowerDef; content: Content; t: T; locale: s
         {t(POWER_COUNTERS_KEY[def.family])}
       </p>
       <p class="cd-power__source" data-testid="power-source">
-        {powerSourceText(def, t)}
+        {powerSourceText(def, t, cardChapter(p.content, def.id, def.age))}
       </p>
     </section>
   );

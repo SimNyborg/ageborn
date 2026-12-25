@@ -18,6 +18,7 @@ import type { FortDef, PowerDef, TurretDef, UnitDef } from '@/contracts/content'
 import type { AgeId, CardId, Rarity } from '@/contracts/ids';
 import type { Loadout } from '@/contracts/sim';
 import type { MetaTables } from './types';
+import { cardChapter, levelChapter } from './warPathChapters';
 
 interface Records {
   units: Readonly<Record<CardId, UnitDef>>;
@@ -92,15 +93,22 @@ export function gateMeta(meta: MetaTables, released: (id: CardId) => boolean, r:
       const level = wp.levels[id];
       const n = level?.side?.n;
       if (n === undefined) return true;
+      const chapter = levelChapter(id);
       const grants = [
-        ...Object.values(r.powers).filter((p) => p.age === region.age && p.warPathSide === n).map((p) => p.id),
-        ...Object.values(r.forts).filter((f) => f.age === region.age && f.warPathSide === n).map((f) => f.id),
+        ...Object.values(r.powers).filter((p) => cardChapter(meta, p.id, p.age) === chapter && p.warPathSide === n).map((p) => p.id),
+        ...Object.values(r.forts).filter((f) => cardChapter(meta, f.id, f.age) === chapter && f.warPathSide === n).map((f) => f.id),
       ];
       return grants.every(released);
     });
     for (const id of region.sides) if (!keep.includes(id)) delete wp.levels[id];
     if (keep.length > 0) region.sides = keep;
     else delete region.sides;
+    for (const c of region.chapters ?? []) {
+      if (!c.sides) continue;
+      const left = c.sides.filter((id) => keep.includes(id));
+      if (left.length > 0) c.sides = left;
+      else delete c.sides;
+    }
   }
   for (const level of Object.values(wp.levels)) {
     if (level.reward.card !== null && !released(level.reward.card)) level.reward.card = null;

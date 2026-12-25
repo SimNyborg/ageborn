@@ -259,7 +259,9 @@ export function mergeMeta(m: MetaTables, r: RawContent): MetaTables {
     delete names.commanders[MERGE15_FROM];
   }
 
-  return { ...m, rosterShape, generals, arenas, cosmetics, names, warPath: mergedWarPath(m.warPath, moonGrants(r)) };
+  const ageUnlock = { ...m.capsules.ageUnlock, rares: { ...m.capsules.ageUnlock.rares, future: [...(MERGE15_UNLOCK_RARES.future ?? [])] } };
+  const capsules = { ...m.capsules, ageUnlock };
+  return { ...m, rosterShape, generals, arenas, cosmetics, names, capsules, warPath: mergedWarPath(m.warPath, moonGrants(r)) };
 }
 
 /**
