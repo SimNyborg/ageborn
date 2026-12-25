@@ -101,6 +101,10 @@ Use these terms, and never invent a second name for an existing thing.
 | A war you set up yourself | Skirmish |
 | The Generals' board | Conquest |
 | The day's shared war | Daily Challenge |
+| The board of Daily results (real players who joined) | Leaderboard |
+| The Daily run that counts for it | leaderboard run (any other Daily run is practice) |
+| A player's public name there: two preset words and a number | call sign |
+| The code that moves a call sign to another device | board code |
 | An AI opponent | General (always labelled AI) |
 | The road of trophy rewards | Trophy Road |
 | The collection's level from upgrades | Codex Level |

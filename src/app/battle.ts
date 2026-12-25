@@ -137,6 +137,9 @@ export function createBattle(services: Services, setupIn: MatchSetup, o: BattleO
   const sim = services.sim.createSim(setup.config);
   // An online opponent (queue item 34): no pause, tempo by agreement; its person talks, not the AI's emotes.
   const live = isLiveMatch(setup.config);
+  // A Daily leaderboard run (item 41) plays live too, but against the labelled AI: its bot keeps its own emotes,
+  // exactly as the board server re-simulates it, and there is no person layer.
+  const boardRun = !!setup.board;
   const foe = opponentController(services, setup, content);
   const bots: SessionBot[] = [{ side: 1, controller: live ? withoutEmotes(foe) : foe }];
   if (o.autopilot) bots.push({ side: 0, controller: autopilotController(setup, content, services) });
@@ -177,7 +180,8 @@ export function createBattle(services: Services, setupIn: MatchSetup, o: BattleO
     speed: o.speed ?? o.save?.settings.defaultSpeed ?? 1,
     simVersion: services.sim.simVersion,
     foils,
-    live,
+    live: live || boardRun,
+    freeTempo: boardRun && !live,
   });
   const liveMatch = live ? new LiveMatch({ session, config: setup.config, muted: o.save?.settings.mutedEmotes === true }) : null;
   const trickle = new TrickleDetector(content, 0);

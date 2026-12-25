@@ -106,6 +106,8 @@ export const CASES: Case[] = [
   { name: 'customize-quotes', screen: 'customize', routes: () => [{ id: 'home' }, { id: 'customize', tab: 'quotes' }] },
   // PLAN 2d: the Flag Atlas (a lazy chunk: its frame shows at once)
   { name: 'flagAtlas', screen: 'flagAtlas', routes: () => [{ id: 'home' }, { id: 'flagAtlas' }] },
+  // queue item 41: with the switch off there is no board service, and the screen is an empty frame
+  { name: 'leaderboard', screen: 'leaderboard', routes: () => [{ id: 'progress' }, { id: 'leaderboard' }] },
 ];
 
 
@@ -116,7 +118,7 @@ afterEach(() => {
 });
 
 describe('every WP9 screen renders in every fixture state', () => {
-  it('covers all 17 WP9 screens', () => {
+  it('covers all 18 WP9 screens', () => {
     const covered = new Set(CASES.map((c) => c.screen));
     expect([...covered].sort()).toEqual(Object.keys(SCREEN_COMPONENTS).sort());
   });
