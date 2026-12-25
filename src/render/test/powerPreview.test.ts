@@ -45,6 +45,11 @@ describe('power preview (A2.9.4-A2.9.7 as the ghost shows them)', () => {
     expect(previewFront(units, rules)).toBe(600);
   });
 
+  it('skips the led troop (queue item 28): the front is the unled frontmost, as in the sim', () => {
+    const units = [mine(1200, { led: true }), mine(600), mine(400)];
+    expect(previewFront(units, rules)).toBe(600);
+  });
+
   it('numbers the first N enemies nearest your gate and covers only those in the zone (the screen)', () => {
     nextId = 1;
     const cap = def('rockslide').maxTargets ?? 0;

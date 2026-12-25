@@ -149,6 +149,39 @@ describe('Tunnel: the enemy trail (A18.17.17, item51 4.2)', () => {
 
 });
 
+describe('Raiders: the same gate guard (F2, PLAN-2 8.1 item 5; V+, drop-2 content only)', () => {
+  const at = (units: Observation['units'], o: { queue?: string[] } = {}) =>
+    observation({ side: ME, tick: 2400, ageIndex: 4, gold: 300 * MILLI, treasury: 3, mountsOwned: 2, tray: INDUSTRIAL_TRAY, turretCards: INDUSTRIAL_TURRETS, queue: o.queue ?? [], units });
+  const raider = (pLu: number) => sigUnit(FOE, 'brigand', pLu);
+
+  it('reads drop 2 from its economy: on for drop-2 content, off for drop 1 and live', () => {
+    expect(book.sig2Active).toBe(true);
+    expect(sigBook.sig2Active).toBe(false);
+    expect(liveBook.sig2Active).toBe(false);
+  });
+
+  it('trains one melee troop for the gate while an enemy raider nothing stops runs for it', () => {
+    const open = at([raider(600)]);
+    expect(delta(open, 5, 'riveter', { sig2Plans: false })).toBe(TUNNEL_GUARD_BONUS);
+    expect(delta(open, 5, 'carbineer', { sig2Plans: false })).toBe(0);
+    expect(decide(open, 5).sig2?.guard).toBe(true);
+    // An own melee troop between it and the gate stops it; a guard queued or at the gate: no guard.
+    expect(delta(at([raider(600), sigUnit(ME, 'riveter', 400)]), 5, 'riveter', { sig2Plans: false })).toBe(0);
+    expect(delta(at([raider(600)], { queue: ['riveter'] }), 5, 'riveter', { sig2Plans: false })).toBe(0);
+    // Own shooters do not stop it.
+    expect(delta(at([raider(600), sigUnit(ME, 'carbineer', 400)]), 5, 'riveter', { sig2Plans: false })).toBe(TUNNEL_GUARD_BONUS);
+    // Tier IV does not guard.
+    expect(score(decide(open, 4), 'riveter')).toBe(score(decide(open, 4, { sig2Plans: false }), 'riveter'));
+  });
+
+  it('leaves drop-1 play alone: the same raider on drop 1 trains nothing extra', () => {
+    const obs = at([raider(600)]);
+    const on = sigDecide(sigBrain({ tier: 5, book: sigBook }).brain, obs, { book: sigBook });
+    const off = sigDecide(sigBrain({ tier: 5, book: sigBook, tierOverride: { sig2Plans: false } }).brain, obs, { book: sigBook });
+    expect(score(on, 'riveter')).toBe(score(off, 'riveter'));
+  });
+});
+
 describe('Tunnel: the own tunneler against turtles and forts (V+)', () => {
   const tunnelObs = (stance: 'charge' | 'hold', foe: Partial<Observation['foe']>) =>
     observation({ side: ME, tick: 2400, ageIndex: 4, gold: 400 * MILLI, treasury: 3, stance, tray: INDUSTRIAL_TRAY, turretCards: INDUSTRIAL_TURRETS, foe, units: [sigUnit(FOE, 'carbineer', 1500)] });

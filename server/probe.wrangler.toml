@@ -1,0 +1,15 @@
+# The L0 CPU probe (probe/worker.ts): deployed by hand once, on the owner's account, then deleted. No data, no secret.
+name = "ageborn-board-probe"
+main = "probe/worker.ts"
+compatibility_date = "2026-09-01"
+tsconfig = "tsconfig.json"
+workers_dev = true
+preview_urls = false
+
+[[durable_objects.bindings]]
+name = "PROBE"
+class_name = "ProbeDO"
+
+[[migrations]]
+tag = "probe-v1"
+new_sqlite_classes = ["ProbeDO"]

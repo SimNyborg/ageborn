@@ -110,6 +110,27 @@
  *     research. GATES' G5 ablation found the cover ball's gain is not the drop's: with every drop change undone the
  *     same cards beat tier VII 83% in Short War (sig-gates 44be3d1); the B12 set did not cover it.
  *
+ * Skill board scripts (item 58 change 0, `tools/skill.ts`; DEPTH-BOARD, 2026-12-25). The design's scratch policies
+ * (the depth58 notes) are not in the repo; these are rebuilt from item58-strategic-depth.md 3.1 and section 4:
+ *
+ * 42. `steady`: the steady opener every skill script shares: the Balanced deck, 1 turret, the Granary from 0:20,
+ *     the first six Balanced research picks from 0:20 (saving for a due pick before training), troops from 0:06.
+ * 43. `steady_wave` (bank to 400, then send it all), `steady_counter` (counter-picks against what it sees) and
+ *     `steady_ctrbank` (both: the two-rule reference of SK1, SK3, SK4, SK8 and SK13). `greedy_open` is Balanced
+ *     under its own name (the greedy plan of SK4).
+ * 44. One knob per lever for SK2's round robin: `steady_no_research`, `steady_no_turret`, `steady_two_turrets`,
+ *     `steady_eco` (Granary and Market), `steady_late_evolve` (banks XP) and `steady_no_power`.
+ * 45. The SK3 levers on the reference: `ctrbank_age_window` (hold while behind in age, press in the 20 s after
+ *     reaching the new age first), `ctrbank_horn_aware` (hold at 800 while the enemy's Last Stand is armed or
+ *     charging), `ctrbank_siege_aware` (charge in the 30 s before Siege), `ctrbank_cheap_answer` (the cheapest unit
+ *     that answers the nearest foes) and `ctrbank_fall_back` (fall back when outvalued 1.3 to 1 near home).
+ * 46. `ctrbank_slow`: the reference deciding every 3 s instead of every 0.5 s (SK13, attention).
+ * 47. `new_player`: matches 3-20 of a new player (SK9b): the starter loadout in every age, 1 turret, no research,
+ *     affordable troops only, half of them the best answer to the largest enemy group and half at random, deciding
+ *     every 1.5-2.5 s.
+ * 48. `bait_switch`: `cheap_spam` until the visible enemy army answers the spam card (scores ≥ 0.6 against it), then the
+ *     unit that beats those answers (the floor guard of item 58 change 3: no more than 5 points above `cheap_spam`).
+ *
  * Fort driver hooks (A16.14.9, used by `tools/forts.ts`): `FortTurtleDriver` wraps any controller and
  * re-places its Fort card on every recharge (paid from its gold) on the most forward safe Home pad, else
  * the most rearward legal Home pad (the `wall_turtle` / `camp_turtle` / `tower_turtle` rows);
@@ -126,7 +147,9 @@
 import type { BotController, CardId, Command, CompiledContent, FormatId, Loadout, Observation, PowerDef, PowerSlot, ResearchPickDef, ResearchView, Side, StanceMode, UnitDef } from '../src/contracts';
 import { eligibleIds, frontP, powerReachRules, reachAreaMax, reachBand, suppressLegal, type PowerReachRules } from '../src/core/powerReach';
 import { nextIncomePick, researchCommand, researchCost, startablePicks } from '../src/core/research';
-import { pickWeighted, seedSfc32, type Sfc32State } from '../src/core/rng';
+import { pickWeighted, randInt, seedSfc32, type Sfc32State } from '../src/core/rng';
+import { starterLoadout } from '../src/tutorial/scripts';
+import { LeadHabit, type LeadHabitKind } from './leadHabits';
 import { agesOf, baselinePlan, clonePlan, turretsOfAge, unitsOfAge, type Plan } from './lib/plans';
 import { hasCover, isFocus, isHardened, isLine, isMomentum, isRaider, isSiegeEngine, isSiegeRange, isTestudo, isTunneler, summonOf, unitsWith } from './signatures/roles';
 
@@ -185,7 +208,34 @@ export type ProxyId =
   // Signature drop 2 (A18.17.17 G5)
   | 'tunnel_rush'
   | 'line_ball'
-  | 'focus_wall';
+  | 'focus_wall'
+  | 'lead_balanced'
+  | 'lead_spam'
+  | 'lead_kite'
+  | 'lead_charger'
+  | 'lead_saver'
+  | 'lead_balanced_1s'
+  | 'lead_balanced_3s'
+  // Item 58's skill board (design item58-strategic-depth 3.1): the steady opener and its knob and lever variants
+  | 'steady'
+  | 'steady_wave'
+  | 'steady_counter'
+  | 'steady_ctrbank'
+  | 'greedy_open'
+  | 'steady_no_research'
+  | 'steady_no_turret'
+  | 'steady_two_turrets'
+  | 'steady_eco'
+  | 'steady_late_evolve'
+  | 'steady_no_power'
+  | 'ctrbank_slow'
+  | 'ctrbank_age_window'
+  | 'ctrbank_horn_aware'
+  | 'ctrbank_siege_aware'
+  | 'ctrbank_cheap_answer'
+  | 'ctrbank_fall_back'
+  | 'new_player'
+  | 'bait_switch';
 
 /**
  * A2.9.12 power habits (they override `power`): `hoard` casts only the Home slot, auto-aimed, when the
@@ -207,8 +257,38 @@ export type MonoGroup = 'heavy' | 'antiAir' | 'ranged' | 'antiArmor' | 'longRang
 export interface Strategy {
   id: ProxyId;
   title: string;
-  /** How the next unit is chosen (`melee`: the priciest affordable Heavy or Infantry; `counter`: counter-pick). */
-  train: 'weighted' | 'cheapest' | 'heavyRanged' | 'random' | 'mono' | 'melee' | 'counter';
+  /**
+   * How the next unit is chosen (`melee`: the priciest affordable Heavy or Infantry; `counter`: counter-pick;
+   * `cheapAnswer`: the cheapest tray unit whose counter score clears {@link CHEAP_ANSWER_SCORE}, else the counter pick;
+   * `newPlayer`: the counter to the largest visible role group half the time, a random affordable unit otherwise).
+   */
+  train: 'weighted' | 'cheapest' | 'heavyRanged' | 'random' | 'mono' | 'melee' | 'counter' | 'cheapAnswer' | 'newPlayer' | 'baitSwitch';
+  /** No training before this match time (ms) unless the gate is threatened (the steady opener trains from 0:06). */
+  trainFromMs?: number;
+  /** No Economy income pick before this match time (ms; the steady opener's Granary comes at 0:20). */
+  incomeFromMs?: number;
+  /** Saves for a due research pick (the income pick or the list's next) before training, unless threatened. */
+  researchSaves?: boolean;
+  /**
+   * Decides every this many ticks instead of every 0.5 s (SK13's slow twin decides every 3 s); with
+   * `decisionJitterTicks`, each gap is drawn from [decisionTicks, decisionTicks + jitter] (SK9b's new player: 1.5-2.5 s).
+   */
+  decisionTicks?: number;
+  decisionJitterTicks?: number;
+  /**
+   * Item 58's lane levers (design 3.2-3.3, section 4 SK3), each one habit on top of the script:
+   * - `ageWindow` (change 1): while the foe is an age ahead, Hold inside the turret cover and keep the bank; for 20 s
+   *   after reaching an age the foe has not, Charge and spend the bank.
+   * - `hornAware` (change 2): while the enemy Last Stand is armed and its base is above 12%, Hold at the flag (outside
+   *   the 450 lu band) and keep the bank, until the stand fires.
+   * - `siegeAware` (change 2): from Siege − 30 s, Charge (stage past the middle) without spending the bank.
+   * - `fallBack` (change 7): Fall back when the visible enemy army is worth ≥ 1.3× its own with the enemy front in its
+   *   half, Charge otherwise.
+   */
+  ageWindow?: boolean;
+  hornAware?: boolean;
+  siegeAware?: boolean;
+  fallBack?: boolean;
   /** `mono`: the role group trained. */
   mono?: MonoGroup;
   /**
@@ -274,6 +354,12 @@ export interface Strategy {
   powerHabit?: PowerHabit;
   /** A2.9.12 wave proxies (with `bankTo`): `bait` lures the enemy's Home power before the banked wave goes. */
   wave?: 'plain' | 'bait';
+  /**
+   * Queue item 28's prototype (`tools/leadHabits.ts`): the lead habit it plays on top of its macro play when the match
+   * allows leading, and how often it looks (ticks; default 6, 300 ms).
+   */
+  leadHabit?: LeadHabitKind;
+  leadEveryTicks?: number;
   plan(content: CompiledContent): Plan;
 }
 
@@ -578,6 +664,49 @@ const BALANCED: Strategy = {
   plan: base,
 };
 
+/**
+ * Item 58's steady opener (design item58-strategic-depth 3.1, systems note 3.3): one turret at 0:00, the Granary and
+ * six research picks from 0:20, trains from 0:06, never banks. The six picks are the first six of the Balanced list
+ * (the scratch policies of the design pass are not in the repository; this is the design's text rebuilt).
+ */
+const STEADY: Strategy = {
+  ...BALANCED,
+  id: 'steady',
+  title: 'Steady opener (one turret at 0:00, Granary and six picks from 0:20, trains from 0:06)',
+  turrets: 1,
+  income: 1,
+  incomeFromMs: 20_000,
+  research: BALANCED_RESEARCH.slice(0, 6),
+  researchFromMs: 20_000,
+  researchSaves: true,
+  trainFromMs: 6_000,
+};
+
+/** "Bank about 400 gold, then send it all" (design 0, R1). */
+const SKILL_BANK = 400;
+
+/** The board's reference, the two-rule script: the steady opener that counter-picks and banks 400 (design 3.1). */
+const STEADY_CTRBANK: Strategy = {
+  ...STEADY,
+  id: 'steady_ctrbank',
+  title: 'Counter and bank (the two-rule script: steady opener, counter-pick, bank 400, then all in)',
+  train: 'counter',
+  bankTo: SKILL_BANK,
+  wave: 'plain',
+};
+
+/** SK9b's plan: the starter kit of every age (A3, `src/tutorial/scripts.ts`), the plan of matches 3-20. */
+function newPlayerPlan(content: CompiledContent): Plan {
+  const plan: Plan = {};
+  for (const age of agesOf(content)) plan[age] = starterLoadout(content, age);
+  return plan;
+}
+
+/** `cheapAnswer`: a counter score (0-1 of the counter matrix, value-weighted) that holds: the 5,500 bp reference. */
+export const CHEAP_ANSWER_SCORE = 0.55;
+/** `bait_switch`: the enemy army counts as answering the spam once it scores this against the spam card. */
+export const BAIT_SWITCH_SCORE = 0.6;
+
 /** The A16.5 mono family set-up (mono groups at m = 100%): no turrets, no research, powers when full. */
 const MONO: Omit<Strategy, 'id' | 'title'> = { ...BALANCED, train: 'mono', income: 0, research: [], turrets: 0, modernise: false, power: 'full' };
 
@@ -602,6 +731,7 @@ export const STRATEGIES: Record<ProxyId, Strategy> = {
     reserve: 50,
   },
   cheap_spam: { ...BALANCED, id: 'cheap_spam', title: 'Cheapest-unit spam', train: 'cheapest', income: 0, research: [], turrets: 1 },
+  bait_switch: { ...BALANCED, id: 'bait_switch', title: 'Cheapest-unit spam until answered, then what beats the answer', train: 'baitSwitch', income: 0, research: [], turrets: 1 },
   heavy_ranged: { ...BALANCED, id: 'heavy_ranged', title: 'Heavy plus mass Ranged at the pop cap', train: 'heavyRanged', stance: 'massThenCharge' },
   mass_splash: { ...BALANCED, id: 'mass_splash', title: 'Mass splash', weights: [2, 1, 3, 3, 3, 3, 3], plan: splashPlan },
   heal_stack: { ...BALANCED, id: 'heal_stack', title: 'Heal stacking', weights: [1, 1, 3, 1, 5, 5, 5], plan: healPlan },
@@ -863,7 +993,71 @@ export const STRATEGIES: Record<ProxyId, Strategy> = {
     research: FLAG_BALL_RESEARCH,
     plan: shieldBallPlan,
   },
+  // Queue item 28's prototype rows (item28-unit-control.md 6.17): the Balanced script plus a lead habit.
+  lead_balanced: { ...BALANCED, id: 'lead_balanced', title: 'Balanced, leading sensibly (saves and strikes)', leadHabit: 'balanced' },
+  lead_spam: { ...BALANCED, id: 'lead_spam', title: 'Balanced, leading whenever the ring allows (strongest troop forward, Strike on reload)', leadHabit: 'spam' },
+  lead_kite: { ...BALANCED, id: 'lead_kite', title: 'Balanced, kiting its best shooter', leadHabit: 'kite' },
+  lead_charger: { ...BALANCED, id: 'lead_charger', title: 'Balanced, re-charging a first-hit or Momentum troop', leadHabit: 'charger' },
+  lead_saver: { ...BALANCED, id: 'lead_saver', title: 'Balanced, saving every hurt troop', leadHabit: 'saver' },
+  lead_balanced_1s: { ...BALANCED, id: 'lead_balanced_1s', title: 'Balanced, leading sensibly, looking once a second', leadHabit: 'balanced', leadEveryTicks: 20 },
+  lead_balanced_3s: { ...BALANCED, id: 'lead_balanced_3s', title: 'Balanced, leading sensibly, looking every 3 s', leadHabit: 'balanced', leadEveryTicks: 60 },
+  // Item 58's skill board (design 3.1): the steady opener and its family. See STEADY below.
+  steady: STEADY,
+  steady_wave: { ...STEADY, id: 'steady_wave', title: 'Steady wave (the steady opener, bank 400, then all in)', bankTo: SKILL_BANK, wave: 'plain' },
+  steady_counter: { ...STEADY, id: 'steady_counter', title: 'Steady counter (the steady opener, counter-picks what it sees)', train: 'counter' },
+  steady_ctrbank: STEADY_CTRBANK,
+  greedy_open: { ...BALANCED, id: 'greedy_open', title: "Greedy opener (today's Balanced reference: turrets, Granary and research before troops)" },
+  steady_no_research: { ...STEADY, id: 'steady_no_research', title: 'Steady, no research (no Granary, no picks)', income: 0, research: [] },
+  steady_no_turret: { ...STEADY, id: 'steady_no_turret', title: 'Steady, no turret', turrets: 0 },
+  steady_two_turrets: { ...STEADY, id: 'steady_two_turrets', title: 'Steady, two turrets', turrets: 2 },
+  steady_eco: { ...STEADY, id: 'steady_eco', title: 'Steady, Granary and Market', income: 2 },
+  steady_late_evolve: { ...STEADY, id: 'steady_late_evolve', title: 'Steady, late evolve (banks XP to the cap)', evolve: 'bank' },
+  steady_no_power: { ...STEADY, id: 'steady_no_power', title: 'Steady, never casts', powerHabit: 'never' },
+  // SK13: the reference deciding every 3 s instead of every 0.5 s.
+  ctrbank_slow: { ...STEADY_CTRBANK, id: 'ctrbank_slow', title: 'Counter and bank, deciding every 3 s (SK13)', decisionTicks: 60 },
+  // SK3's built levers: the reference plus one habit each.
+  ctrbank_age_window: { ...STEADY_CTRBANK, id: 'ctrbank_age_window', title: 'Counter and bank + the age window (hold when behind in age, press when ahead)', ageWindow: true },
+  ctrbank_horn_aware: { ...STEADY_CTRBANK, id: 'ctrbank_horn_aware', title: 'Counter and bank + horn aware (hold outside an armed Last Stand)', hornAware: true },
+  ctrbank_siege_aware: { ...STEADY_CTRBANK, id: 'ctrbank_siege_aware', title: 'Counter and bank + Siege aware (stage past the middle at Siege − 30 s)', siegeAware: true },
+  ctrbank_cheap_answer: { ...STEADY_CTRBANK, id: 'ctrbank_cheap_answer', title: 'Counter and bank + the cheapest answer that holds', train: 'cheapAnswer' },
+  ctrbank_fall_back: { ...STEADY_CTRBANK, id: 'ctrbank_fall_back', title: 'Counter and bank + fall back to the turrets when out-valued ×1.3', fallBack: true },
+  // SK9b: a new player's matches 3-20 (starter plan at L1; the level is the job's).
+  new_player: {
+    ...BALANCED,
+    id: 'new_player',
+    title: 'New player (starter plan, the counter to the largest group half the time, else random; decides every 1.5-2.5 s)',
+    train: 'newPlayer',
+    income: 0,
+    research: [],
+    turrets: 1,
+    modernise: false,
+    decisionTicks: 30,
+    decisionJitterTicks: 20,
+    plan: newPlayerPlan,
+  },
 };
+
+/** The skill board's proxies (design 3.1), in the order the board lists them. */
+export const SKILL_PROXIES: readonly ProxyId[] = [
+  'steady',
+  'steady_wave',
+  'steady_counter',
+  'steady_ctrbank',
+  'greedy_open',
+  'steady_no_research',
+  'steady_no_turret',
+  'steady_two_turrets',
+  'steady_eco',
+  'steady_late_evolve',
+  'steady_no_power',
+  'ctrbank_slow',
+  'ctrbank_age_window',
+  'ctrbank_horn_aware',
+  'ctrbank_siege_aware',
+  'ctrbank_cheap_answer',
+  'ctrbank_fall_back',
+  'new_player',
+];
 
 /** Whether a unit belongs to a mono family group (anti-air: any unit that hits air). */
 export function inMonoGroup(u: UnitDef, g: MonoGroup): boolean {
@@ -954,6 +1148,17 @@ const STAMPEDE_FALLBACK_P = 200_000;
 /** `runner`: a runner is sent while the Field slot is this far reloaded and no own unit is past mid-lane. */
 const RUNNER_PPM = 750_000;
 
+/** `hornAware`: holds while the enemy base is above 12% (below it, it presses for the kill), at the 800 lu flag. */
+const HORN_LOW_BASE_BP = 1200;
+const HORN_HOLD_LU = 800;
+/** `ageWindow`: Hold inside the turret cover (the 320 line) while behind; press for 20 s when ahead. */
+const COVER_HOLD_LU = 320;
+const AGE_PRESS_TICKS = 400;
+/** `siegeAware`: stage from Siege − 30 s. */
+const SIEGE_STAGE_TICKS = 600;
+/** `fallBack`: out-valued ×1.3 (×10). */
+const FALLBACK_OUTVALUED_X10 = 13;
+
 export function isProxyId(s: string): s is ProxyId {
   return Object.hasOwn(STRATEGIES, s);
 }
@@ -968,6 +1173,11 @@ export function isProxyId(s: string): s is ProxyId {
 export interface TrainGroup {
   card: CardId;
   n: number;
+  /**
+   * A front trained before each group (PLAN-2 8.1 item 10): the Phalanx's Steam Drillers link behind Iron Mantlets, so
+   * its forced row trains `lead.n` of `lead.card` first, then the group. Absent: the group alone, as before.
+   */
+  lead?: { card: CardId; n: number };
 }
 
 /** Other trains between two groups of a forced row's card. */
@@ -1018,6 +1228,18 @@ export class ScriptedPlayer implements BotController {
   private groupSlot: number | null = null;
   private groupLeft = 0;
   private sinceGroup = 0;
+  /** The lead habit (queue item 28's prototype), or null. */
+  private readonly leadHabit: LeadHabit | null;
+  /** The forced row's front (`TrainGroup.lead`): members still to train before the due group, and whether it stands. */
+  private leadLeft = 0;
+  private leadDone = false;
+  /** `decisionTicks`: the observation tick of the next decision. */
+  private nextDecisionTick = 0;
+  /** `ageWindow`: the age last reached ahead of the foe, and the tick it was first seen ahead. */
+  private aheadAge = -1;
+  private aheadSince = -1_000_000;
+  /** `siegeAware`: the Siege tick of the format (null without one). */
+  private readonly siegeTick: number | null;
 
   constructor(
     readonly strategy: Strategy,
@@ -1033,9 +1255,19 @@ export class ScriptedPlayer implements BotController {
     this.mountWaitTicks = content.ticks.turretBuild + PROXY_DELAY_TICKS + TICKS_PER_DECISION;
     this.maxAgeIndex = (content.formats[format]?.ages.length ?? 1) - 1;
     this.reach = powerReachRules(content.economy);
+    this.leadHabit = strategy.leadHabit ? new LeadHabit(strategy.leadHabit, content, side, strategy.leadEveryTicks ?? 6, PROXY_DELAY_TICKS) : null;
+    const siegeMs = content.formats[format]?.siegeMs ?? null;
+    this.siegeTick = siegeMs === null ? null : Math.trunc(siegeMs / 50);
   }
 
   onTick(obs: Observation): Command[] {
+    const macro = this.macroTick(obs);
+    if (!this.leadHabit) return macro;
+    const lead = this.leadHabit.step(obs);
+    return lead.length === 0 ? macro : [...macro, ...lead];
+  }
+
+  private macroTick(obs: Observation): Command[] {
     // The enemy's Home casts (their telegraphs are public), for `bait`.
     for (const t of obs.telegraphs) {
       if (t.side === this.side || t.slot !== 'home') continue;
@@ -1047,7 +1279,10 @@ export class ScriptedPlayer implements BotController {
     // Decide every 0.5 s of game time, once per observation (while the delay ring fills, the same
     // oldest observation is handed over several times). A `stanceEveryTicks` script also re-checks its
     // stance between decisions (the stance dancer).
-    if (obs.tick % TICKS_PER_DECISION !== 0 || obs.tick === this.lastDecisionTick) {
+    // A `decisionTicks` script (the skill board's SK13 and SK9b) keeps its own clock instead.
+    const clock = this.strategy.decisionTicks;
+    const due = clock === undefined ? obs.tick % TICKS_PER_DECISION === 0 : obs.tick >= this.nextDecisionTick;
+    if (!due || obs.tick === this.lastDecisionTick) {
       const every = this.strategy.stanceEveryTicks;
       if (every === undefined || obs.tick % every !== 0 || obs.tick === this.lastStanceCheckTick || obs.tick === this.lastDecisionTick) return [];
       this.lastStanceCheckTick = obs.tick;
@@ -1056,6 +1291,10 @@ export class ScriptedPlayer implements BotController {
     }
     this.lastDecisionTick = obs.tick;
     this.lastStanceCheckTick = obs.tick;
+    if (clock !== undefined) {
+      const jitter = this.strategy.decisionJitterTicks ?? 0;
+      this.nextDecisionTick = obs.tick + clock + (jitter > 0 ? randInt(this.rng, jitter + 1) : 0);
+    }
     const st = this.strategy;
     const side = this.side;
     const econ = this.content.economy;
@@ -1119,10 +1358,12 @@ export class ScriptedPlayer implements BotController {
       this.savedSlot = null;
       this.groupSlot = null;
       this.groupLeft = 0;
+      this.leadLeft = 0;
+      this.leadDone = false;
       this.trayAge = me.ageIndex;
     }
     if (threat) this.savedSlot = null;
-    const wantIncome = me.treasury < st.income;
+    const wantIncome = me.treasury < st.income && obs.tick * 50 >= (st.incomeFromMs ?? 0);
     const income = wantIncome ? nextIncomePick(this.content, me.research) : null;
     const listed = !wantIncome || !st.incomeFirst ? this.nextListed(me.research, obs.tick) : null;
     // `savePick`: no research while saving for a picked unit (the gold is committed to it); nor while a forced
@@ -1130,12 +1371,14 @@ export class ScriptedPlayer implements BotController {
     const groupPending = this.group !== null && (this.groupLeft > 0 || this.sinceGroup >= GROUP_EVERY) && me.tray.includes(this.group.card);
     const committed = (st.savePick === true && this.savedSlot !== null) || groupPending;
     const pick = committed ? null : (income ?? listed);
+    // `researchSaves` (the steady opener): gold kept from training for a due pick it cannot afford yet.
+    let researchSaving = 0;
     if (pick) {
       const cost = researchCost(this.content, pick);
       if (gold >= cost + (income ? 0 : st.reserve) + keep) {
         out.push(researchCommand(side, pick));
         gold -= cost;
-      }
+      } else if (st.researchSaves === true && !threat) researchSaving = cost;
     }
     if (wantIncome && st.incomeFirst && me.research.current === null) {
       if (!threat) return out;
@@ -1181,13 +1424,19 @@ export class ScriptedPlayer implements BotController {
 
     // Training (A2.7): fill the shared queue while gold allows, but save for the next turret or mount
     // the strategy wants unless the base is threatened.
-    const saving = threat || boughtInfra ? 0 : this.infrastructureGoal(me);
+    const saving = threat || boughtInfra ? 0 : this.infrastructureGoal(me) + researchSaving;
+    // `trainFromMs` (the steady opener): no troop before 0:06 unless the gate is threatened.
+    if (st.trainFromMs !== undefined && obs.tick * 50 < st.trainFromMs && !threat) return out;
     let queued = me.queue.length;
     // `maxAlive`: a casual player keeps only a few soldiers on the lane.
     const alive = obs.units.filter((u) => u.side === side && u.hp > 0).length;
     const room = st.maxAlive === undefined ? econ.queueMax : st.maxAlive - alive - queued;
     // `bankTo`: save up a wave, then spend it all; a threat at the gate is answered at once.
     if (st.bankTo !== undefined) {
+      // Item 58's levers may keep the bank (horn armed, behind in age, staging for Siege) or release it (ahead in age).
+      const bank = this.lever(obs)?.bank ?? null;
+      if (bank === 'keep') this.spending = false;
+      else if (bank === 'release' && this.baitStart < 0 && gold >= this.cheapestInTray(me.tray)) this.spending = true;
       if (this.baitStart >= 0) {
         // Bait, then wave (A2.9.9): release the bank when the enemy's Home power fires or after 12 s.
         if (threat || this.foeHomeCastTick >= this.baitStart || obs.tick - this.baitStart >= BAIT_RELEASE_TICKS) {
@@ -1198,7 +1447,7 @@ export class ScriptedPlayer implements BotController {
           this.trainBait(out, me.tray, gold, queued);
           return out;
         }
-      } else if (!this.spending && gold >= st.bankTo + saving) {
+      } else if (!this.spending && bank !== 'keep' && gold >= st.bankTo + saving) {
         if (st.wave === 'bait' && this.foeHomeLoaded(obs)) {
           this.baitStart = obs.tick;
           this.baitSpent = 0;
@@ -1225,9 +1474,13 @@ export class ScriptedPlayer implements BotController {
       const saved = this.savedSlot !== null && me.tray[this.savedSlot] ? this.savedSlot : null;
       // `group` (G6's forced rows): the rest of a group first, then a due group, each waiting for its gold.
       const grouped = this.groupLeft > 0 && this.groupSlot !== null && me.tray[this.groupSlot] === this.group?.card ? this.groupSlot : null;
-      const dueAt = this.group !== null && grouped === null && this.sinceGroup >= GROUP_EVERY ? me.tray.indexOf(this.group.card) : -1;
+      // a due group's front first (`TrainGroup.lead`), when the tray holds it
+      const lead = this.group?.lead;
+      const leadAt = lead !== undefined && grouped === null && this.sinceGroup >= GROUP_EVERY && !this.leadDone ? me.tray.indexOf(lead.card) : -1;
+      const leading = leadAt >= 0 ? leadAt : null;
+      const dueAt = this.group !== null && grouped === null && leading === null && this.sinceGroup >= GROUP_EVERY ? me.tray.indexOf(this.group.card) : -1;
       const due = dueAt >= 0 ? dueAt : null;
-      const slot = grouped ?? due ?? pair ?? saved ?? this.pickTrain(me.tray, gold, foes, threat);
+      const slot = grouped ?? leading ?? due ?? pair ?? saved ?? this.pickTrain(me.tray, gold, foes, threat);
       if (slot === null) break;
       const card = me.tray[slot] as CardId;
       const cost = this.content.units[card]?.cost ?? Number.POSITIVE_INFINITY;
@@ -1239,10 +1492,15 @@ export class ScriptedPlayer implements BotController {
       gold -= cost;
       queued += 1;
       if (slot === this.savedSlot) this.savedSlot = null;
-      if (this.group !== null && card === this.group.card) {
+      if (lead !== undefined && leading !== null && slot === leading) {
+        // the front of a due group: the group waits until it stands (the due count is left as it is)
+        this.leadLeft = this.leadLeft > 0 ? this.leadLeft - 1 : lead.n - 1;
+        if (this.leadLeft === 0) this.leadDone = true;
+      } else if (this.group !== null && card === this.group.card) {
         if (grouped === null) {
           this.groupSlot = slot;
           this.groupLeft = this.group.n - 1;
+          this.leadDone = false;
         } else this.groupLeft -= 1;
         this.sinceGroup = 0;
       } else this.sinceGroup += 1;
@@ -1280,12 +1538,15 @@ export class ScriptedPlayer implements BotController {
   private stanceCommand(obs: Observation): Command | null {
     const st = this.strategy;
     // Always ask first: `massThenCharge` and `flagBall` keep their massing state in `wantedStance`.
-    const want = this.wantedStance(obs.me.pop, obs);
+    const base = this.wantedStance(obs.me.pop, obs);
+    // Item 58's levers override the script's stance (and may set their own Hold flag).
+    const lever = this.lever(obs);
+    const want = lever?.mode ?? base;
     const since = obs.tick - this.lastStanceTick;
     if (since < (st.stanceGapTicks ?? 60)) return null;
     // The observation lags: an order sent too recently to show yet is not sent again (the dancer).
     if (since <= PROXY_DELAY_TICKS + 1 && want === this.lastStanceMode) return null;
-    const flag = want === 'hold' ? st.holdP : undefined;
+    const flag = want === 'hold' ? (lever?.flag ?? st.holdP) : undefined;
     if (want === obs.me.stance && (flag === undefined || flag === obs.me.holdP)) return null;
     this.lastStanceTick = obs.tick;
     this.lastStanceMode = want;
@@ -1298,6 +1559,47 @@ export class ScriptedPlayer implements BotController {
     const front = mine.reduce((m, u) => Math.max(m, u.p), -1);
     // Observation positions are in the observer's frame, enemies included (A2.1).
     return front >= 0 && obs.units.some((u) => u.side !== this.side && u.hp > 0 && !u.air && u.p - front <= 120_000);
+  }
+
+  /**
+   * Item 58's lane levers (design section 4 SK3; one per strategy): a stance (with its Hold flag, lu) and what to do
+   * with the bank (`keep` it, `release` it, or leave it to the script), or null when the lever is idle.
+   */
+  private lever(obs: Observation): { mode: StanceMode; flag?: number; bank: 'keep' | 'release' | null } | null {
+    const st = this.strategy;
+    const me = obs.me;
+    const foe = obs.foe;
+    if (st.hornAware && (foe.lastStand === 'armed' || foe.lastStand === 'charging') && foe.baseHpBp > HORN_LOW_BASE_BP) {
+      // Hold at the flag (≤ 800 lu): far outside the 450 lu band in front of the enemy gate.
+      return { mode: 'hold', flag: HORN_HOLD_LU, bank: 'keep' };
+    }
+    if (st.ageWindow) {
+      if (me.ageIndex > foe.ageIndex && this.aheadAge !== me.ageIndex) {
+        this.aheadAge = me.ageIndex;
+        this.aheadSince = obs.tick;
+      }
+      if (me.ageIndex < foe.ageIndex) return { mode: 'hold', flag: COVER_HOLD_LU, bank: 'keep' };
+      if (me.ageIndex > foe.ageIndex && obs.tick - this.aheadSince < AGE_PRESS_TICKS) return { mode: 'charge', bank: 'release' };
+    }
+    if (st.siegeAware && this.siegeTick !== null && obs.tick >= this.siegeTick - SIEGE_STAGE_TICKS && obs.tick < this.siegeTick) {
+      return { mode: 'charge', bank: 'keep' };
+    }
+    if (st.fallBack) {
+      let mine = 0;
+      let theirs = 0;
+      let front = Number.POSITIVE_INFINITY;
+      for (const u of obs.units) {
+        if (u.hp <= 0 || u.summoned) continue;
+        const v = this.content.units[u.card]?.cost ?? 0;
+        if (u.side === this.side) mine += v;
+        else {
+          theirs += v;
+          if (!u.air && u.p < front) front = u.p;
+        }
+      }
+      if (theirs > 0 && theirs * 10 >= mine * FALLBACK_OUTVALUED_X10 && front <= MID_P) return { mode: 'fallback', bank: null };
+    }
+    return null;
   }
 
   /**
@@ -1597,6 +1899,48 @@ export class ScriptedPlayer implements BotController {
         }
         return best;
       }
+      case 'cheapAnswer': {
+        // The counter pick, but the cheapest unit whose score holds (≥ CHEAP_ANSWER_SCORE) wins over a dearer best.
+        if (foes.length === 0) {
+          const w = slots.map((i) => this.strategy.weights[i] ?? 0);
+          return slots[pickWeighted(this.rng, w)] as number;
+        }
+        const near = [...foes].sort((a, b) => a.p - b.p).slice(0, 8);
+        const pool = threat ? slots.filter((i) => unit(i).cost <= gold) : slots;
+        if (pool.length === 0) return null;
+        const scored = pool.map((i) => ({ i, sc: this.counterScore(unit(i).id, near), cost: unit(i).cost }));
+        const holds = scored.filter((x) => x.sc >= CHEAP_ANSWER_SCORE);
+        const pickFrom = holds.length > 0 ? holds : scored;
+        const better = (a: (typeof scored)[number], b: (typeof scored)[number]): boolean =>
+          holds.length > 0 ? a.cost < b.cost || (a.cost === b.cost && a.sc > b.sc) : a.sc > b.sc || (a.sc === b.sc && a.cost > b.cost);
+        return pickFrom.reduce((best, x) => (better(x, best) ? x : best)).i;
+      }
+      case 'newPlayer': {
+        // Half the time the counter to the largest visible role group (by card value), else a random affordable unit.
+        const ok = slots.filter((i) => unit(i).cost <= gold);
+        if (ok.length === 0) return null;
+        if (foes.length > 0 && randInt(this.rng, 2) === 0) {
+          const byGroup = new Map<string, number>();
+          for (const u of foes) {
+            const d = this.content.units[u.card];
+            if (d) byGroup.set(d.group, (byGroup.get(d.group) ?? 0) + d.cost);
+          }
+          let top: string | null = null;
+          for (const [g, v] of byGroup) if (top === null || v > (byGroup.get(top) ?? 0)) top = g;
+          const target = foes.filter((u) => this.content.units[u.card]?.group === top);
+          let best = ok[0] as number;
+          let bestScore = -1;
+          for (const i of ok) {
+            const sc = this.counterScore(unit(i).id, target);
+            if (sc > bestScore) {
+              best = i;
+              bestScore = sc;
+            }
+          }
+          return best;
+        }
+        return ok[randInt(this.rng, ok.length)] as number;
+      }
       case 'random': {
         // Uniform over the affordable units; nothing affordable waits for gold.
         const ok = slots.filter((i) => unit(i).cost <= gold);
@@ -1610,6 +1954,31 @@ export class ScriptedPlayer implements BotController {
         const infantry = hit.length === 0 && this.strategy.monoFallback === 'infantry' ? slots.filter((i) => unit(i).group === 'infantry' && unit(i).rarity === 'common') : [];
         const pool = hit.length > 0 ? hit : infantry.length > 0 ? infantry : slots;
         return pool[pickWeighted(this.rng, pool.map(() => 1))] as number;
+      }
+      case 'baitSwitch': {
+        // The cheapest unit until the visible enemy army answers it (scores ≥ BAIT_SWITCH_SCORE against it), then the
+        // unit that beats those answers best (item 58 change 3's floor guard).
+        let cheap = slots[0] as number;
+        for (const i of slots) if (unit(i).cost < unit(cheap).cost) cheap = i;
+        if (foes.length === 0) return cheap;
+        let num = 0;
+        let den = 0;
+        for (const u of foes) {
+          const w = this.content.units[u.card]?.cost ?? 0;
+          num += (this.content.counters[u.card]?.[unit(cheap).id] ?? 0.5) * w;
+          den += w;
+        }
+        if (den === 0 || num / den < BAIT_SWITCH_SCORE) return cheap;
+        let best = cheap;
+        let bestScore = -1;
+        for (const i of slots) {
+          const sc = this.counterScore(unit(i).id, foes);
+          if (sc > bestScore || (sc === bestScore && unit(i).cost < unit(best).cost)) {
+            best = i;
+            bestScore = sc;
+          }
+        }
+        return best;
       }
       case 'cheapest': {
         let best = slots[0] as number;

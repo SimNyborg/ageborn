@@ -102,9 +102,11 @@ const stone: Record<CardId, UnitPatch> = {
   mammoth_matriarch: { signature: sig('mammoth_matriarch', 'riders', ['spear_hunter', 'boulder_hurler']) },
   // Renamed: the Cave Bear's roar (a daze breaks a Pack) for the Elk Chieftain, which loses at equal gold. F1: the
   // Pebbler lost too and leaves; the one other winner, the Mammoth Matriarch, is a Legendary (no answer to a Common)
-  // Today's HP 100 and damage 12 again (F1d, 2026-12-24): at 97 and 11 its row read -16.9 against the live row's
-  // -11.0; at today's numbers -10.9 (1,000 matches), the Pack's bonus paid for by nothing
-  hunting_wolves: { formation: 'beast', descKey: text('hunting_wolves'), signature: sig('hunting_wolves', 'squad', ['woolly_rhino', 'cave_bear']) },
+  // Today's HP 100, damage 12 -> 11 and a 1,050 ms bite (F1e, 2026-12-24; each read on its own regenerated matrix,
+  // which the bots' counter book reads): +23.4 at today's numbers in release run 2, +4.2 at damage 11, -9.8 with the
+  // slower bite (live -11.0). HP stays 100: at 97 the Woolly Rhino kills a wolf in one hit fewer. Kettle's Bronze L2
+  // reads damage 11 too (SIG-CONTENT)
+  hunting_wolves: { attackPatches: { 0: { damage: 11, intervalMs: 1050 } }, formation: 'beast', descKey: text('hunting_wolves'), signature: sig('hunting_wolves', 'squad', ['woolly_rhino', 'cave_bear']) },
   // Cover: 60 lu, 2,500 bp; stops blunt, pierce and slash (replaces its resist)
   hide_shield: {
     abilities: [SHIELD_STOPS], formation: 'cover', descKey: text('hide_shield'),
@@ -126,7 +128,9 @@ const stone: Record<CardId, UnitPatch> = {
   // Shatter, with the class kit (triple to armored and mech, Brace)
   boulder_hurler: { attackPatches: { 0: { shatter: true } }, descKey: text('boulder_hurler'), signature: sig('boulder_hurler', 'shatter', ['bonker', 'hunting_wolves', 'sabertooth']) },
   herbalist: { signature: sig('herbalist', 'heal', ['sabertooth', 'atlatl_thrower', 'rockfall_shaman']) },
-  pelt_rager: { signature: sig('pelt_rager', 'frenzy', ['atlatl_thrower', 'tuskback', 'cave_bear']) },
+  // Renamed (F1e, 2026-12-24): the Woolly Rhino (81.8 in sig1-b0c59377; its armor and wool dull the blunt blows) for
+  // the Atlatl Thrower, which loses the duel (28.5) and, after the two-pass de-phase, its front scenario too (56.6)
+  pelt_rager: { signature: sig('pelt_rager', 'frenzy', ['woolly_rhino', 'tuskback', 'cave_bear']) },
   // Summon kept; its pups join a Pack (the Cave Pup's beast role)
   beast_caller: { descKey: text('beast_caller'), signature: sig('beast_caller', 'summon', ['pebbler', 'sabertooth', 'atlatl_thrower']) },
   cave_bear: { signature: sig('cave_bear', 'daze', ['spear_hunter', 'boulder_hurler', 'mammoth_matriarch']) },
@@ -241,8 +245,10 @@ const medieval: Record<CardId, UnitPatch> = {
     signature: sig('flailman', 'shatter', ['destrier_knight', 'greatsword_knight', 'kennel_master']),
   },
   // Raider with Plunder 3; third to hold back (HOLD-BACK above). Stopped by melee: the Squires for the Longbowman's
-  // slow. HP 213 -> 205 (F1d, 2026-12-24: +3.9 at 213 in release run 1, +0.7 at 205)
-  brigand: raider('brigand', ['footman', 'squire_pair'], 3, 205),
+  // slow. HP 213 -> 209 and a 1,050 ms swing (F1e, 2026-12-24, each on its own regenerated matrix: -9.3 at 205 in
+  // release run 2, +5.3 at 209, +9.9 at 211, -1.3 at 209 with the slower swing). HP 209 keeps the Destrier at five
+  // hits; at 208 it takes four
+  brigand: { ...raider('brigand', ['footman', 'squire_pair'], 3, 209), attackPatches: { 0: { intervalMs: 1050 } } },
   // Aimed Shot "Cranked Bolt": a 70% windup of its 2.5 s (a 1.75 s aim) and the sight line; ×1.25 against armored stays
   crossbowman: {
     attackPatches: { 0: { windupPct: 70, aim: true } }, descKey: text('crossbowman'),

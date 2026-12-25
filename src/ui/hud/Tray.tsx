@@ -2,9 +2,9 @@
  * The HUD bottom tray (DESIGN A9.2; docs/ui-plan.md 4.7, 6.5). Actions along the bottom, under the
  * thumbs, left to right:
  *
- * 1. **Left cluster** (100 px on phones): the gold counter with its income on one line and the army
- *    counter ("Army 44/60") under it; a tap opens the War Council on the Economy track (A18.5.4).
- *    Under them, side by side, the round War Council button (`Council.tsx`, A18.5.7) and the round
+ * 1. **Left cluster** (100 px on phones): the gold counter with its income under it; a tap opens the
+ *    War Council on the Economy track (A18.5.4). On a notched iPhone the gold starts clear of the
+ *    housing. Under it, side by side, the round War Council button (`Council.tsx`, A18.5.7) and the round
  *    **Evolve** button with its XP ring (moved from the top bar to the left thumb, UA-05). Evolve
  *    glows when ready and breathes only when it is the one pulse (U11); after your evolve it stays dark
  *    for 2 s even with full XP (UA-07).
@@ -21,7 +21,8 @@
  *      Hover (desktop) opens the same tip after 350 ms. Keys train on keydown (`Hud.tsx`).
  *    - A train pops the card (MR-65) with a short flash and floats "-50" from the gold; a denied press
  *      flashes red, shakes and says why above the card (MR-03, MR-67).
- * 3. **Stance** (`Stance.tsx`): one 56 px button with a flyout (A18.4 as changed by ui-plan 2.9 #5).
+ * 3. **Stance** (`Stance.tsx`): three direct buttons (owner request 2026-09-30), with the army counter
+ *    ("Army 44/60") as a badge over them (A9.2 item 3, A16.1).
  * 4. **The Fort button** (`FortButton.tsx`, A16.14.7): in the placement dock with the powers, because
  *    all three are dragged onto the lane; the stance stands between it and the unit cards, so the
  *    train-on-release row keeps one meaning. Only when the loadout has a Fort card.
@@ -62,6 +63,7 @@ import {
   evolveIntent,
   fortSlotView,
   goldIntent,
+  heldByEvents,
   lastStandIntent,
   lastStandVisible,
   secondsUntilAffordable,
@@ -69,8 +71,9 @@ import {
   type HudPulse,
 } from './model';
 import { FortButton } from './FortButton';
+import { LeadBar, LeadPad, LeadPip } from './Lead';
 import { PowerDock } from './PowerButton';
-import { useFitLabel } from './fit';
+import { rimLabelAvail, useFitLabel } from './fit';
 import { fitTrayName, trayNames, trayNamesHidden, type MeasureText, type NameFit } from './nameFit';
 import { ReasonTip } from './Reason';
 import { StanceControl } from './Stance';
@@ -146,10 +149,14 @@ function popCard(el: Element | null, peak: number = MOTION_TRANSFORM.lift): void
   });
 }
 
+/**
+ * The gold counter: the gold on one line, the income under it (a tap opens Economy research). The army counter is a
+ * badge on the stance (`Stance.tsx`; DESIGN A9.2 item 3, A16.1), so the gold row has room for four digits on every
+ * phone and, on a notched iPhone, starts clear of the sensor housing (hud.css, `--hud-notch`).
+ */
 function GoldCounter(p: { c: HudCtx; goldRef: (el: HTMLElement | null) => void; bump: boolean; floats: Float[] }) {
   const { c } = p;
   const { m, t } = c;
-  const full = m.me.pop >= m.me.popCap;
   return (
     <button
       ref={p.goldRef}
@@ -160,17 +167,12 @@ function GoldCounter(p: { c: HudCtx; goldRef: (el: HTMLElement | null) => void; 
       onClick={() => c.act(goldIntent(m))}
     >
       <span class="hud-gold-main">
-        <CoinIcon size={c.compact ? 16 : 20} />
+        <CoinIcon size={c.compact ? 16 : 22} />
         <span class="hud-gold-value" data-testid="hud-gold-value">
           {m.me.gold}
         </span>
-        <span class="hud-gold-rate">{t('hud.goldRate', { n: m.me.goldPerSec })}</span>
       </span>
-      {m.me.stanceVisible ? (
-        <span class={cls('hud-army-count', full && 'is-full', c.denied('army') && 'is-denied')} data-testid="hud-army" aria-label={t('hud.armyLabel')}>
-          {t('hud.army', { pop: m.me.pop, cap: m.me.popCap })}
-        </span>
-      ) : null}
+      <span class="hud-gold-rate">{t('hud.goldRate', { n: m.me.goldPerSec })}</span>
       {p.floats
         .filter((f) => f.slot === -1)
         .map((f) => (
@@ -231,8 +233,10 @@ interface Press {
   id: number;
   x: number;
   y: number;
+  /** The press event's own timestamp: tap or hold is read from the events (`heldByEvents`), never from the timer alone. */
+  t0: number;
   timer: ReturnType<typeof setTimeout> | null;
-  /** The long-press fired: the release opens nothing and trains nothing. */
+  /** The long-press timer ran (the tip opened). */
   held: boolean;
 }
 
@@ -427,7 +431,7 @@ function Card(p: { c: HudCtx; card: HudCard; floats: Float[]; onFloat: (f: Omit<
           if (c.readOnly || (e.pointerType === 'mouse' && e.button !== 0)) return;
           if (press.current?.timer) clearTimeout(press.current.timer);
           (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
-          const pr: Press = { id: e.pointerId, x: e.clientX, y: e.clientY, timer: null, held: false };
+          const pr: Press = { id: e.pointerId, x: e.clientX, y: e.clientY, t0: e.timeStamp, timer: null, held: false };
           pr.timer = setTimeout(() => {
             pr.timer = null;
             pr.held = true;
@@ -447,9 +451,21 @@ function Card(p: { c: HudCtx; card: HudCard; floats: Float[]; onFloat: (f: Omit<
         onPointerUp={(e) => {
           const pr = press.current;
           if (!pr || pr.id !== e.pointerId) return;
-          const held = pr.held;
+          // Tap or hold by the events' own times (REVIEW job 10): a quick release that a late frame held back until
+          // after the timer still trains, and takes the tip back; a long press whose timer has not run yet opens it.
+          const timerHeld = pr.held;
+          const held = heldByEvents(pr.t0, e.timeStamp, timerHeld);
           endPress();
-          if (!held) train(e.currentTarget as HTMLElement);
+          if (held) {
+            if (!timerHeld) {
+              setPinned(true);
+              latest.current.audio?.play('ui_toggle');
+              haptic('tick');
+            }
+            return;
+          }
+          if (timerHeld) setPinned(false);
+          train(e.currentTarget as HTMLElement);
         }}
         onPointerCancel={endPress}
         onClick={(e) => {
@@ -593,10 +609,11 @@ function EvolveButton(p: { c: HudCtx; nextAge: AgeId | undefined; rearming: bool
   const xp = p.rearming ? 0 : Math.max(0, Math.min(1, m.me.xpBp / 10000));
   const tagEl = useRef<HTMLSpanElement>(null);
   const btnEl = useRef<HTMLButtonElement>(null);
-  // Inside the button's width with the pill's padding, like the Council label beside it; below the 11 px floor the
-  // tag gives way to the next age's glyph alone (item 55, T-U8: never squeezed sideways).
+  // At most a pixel past the button each side, like the Council label beside it (`rimLabelAvail`); below the 11 px
+  // floor the tag gives way to the next age's glyph alone (item 55, T-U8: never squeezed sideways), and the Council
+  // label with it (hud.css: the pair shows or hides together).
   const [tagOff, setTagOff] = useState(false);
-  useFitLabel(tagEl, () => (btnEl.current ? btnEl.current.clientWidth - 8 : 0), [tag, c.compact], (fits) => setTagOff(!fits));
+  useFitLabel(tagEl, () => rimLabelAvail(btnEl.current, tagEl.current?.parentElement ?? null), [tag, c.compact], (fits) => setTagOff(!fits));
   return (
     <div class="hud-evolve-wrap">
       <button
@@ -725,11 +742,19 @@ export function Tray(p: {
   const hasFort = fortSlotView(c.m) !== null;
   const [fortAiming, setFortAiming] = useState(false);
   const [powerAiming, setPowerAiming] = useState(false);
+  const lead = c.m.me.lead;
+  const isLeading = lead?.led != null;
+  const fortCol = hasFort ? (
+    <div class="hud-fort-col">
+      <FortButton c={c} powerAiming={powerAiming} onAiming={setFortAiming} onSpend={(n) => addFloat({ text: `-${n}`, kind: 'spend', slot: -1 })} />
+    </div>
+  ) : null;
   return (
     <div class={`hud-tray${hasFort ? ' has-fort' : ''}`} data-testid="hud-tray" ref={p.trayRef}>
       <div class="hud-cluster">
         <GoldCounter c={c} goldRef={p.goldRef} bump={p.goldBump} floats={floats} />
-        <div class="hud-cluster-row">
+        <div class={cls('hud-cluster-row', lead && 'hud-lead-swap', isLeading && 'is-leading')}>
+          {isLeading ? <LeadPad c={c} /> : null}
           {p.council ? (
             <CouncilButton c={c} v={p.council.v} open={p.council.open} onToggle={p.council.toggle} burst={p.council.burst} stamp={p.council.stamp} btnRef={p.council.btnRef} />
           ) : (
@@ -749,12 +774,19 @@ export function Tray(p: {
           {hasPendingUnlock(c) ? <LockedSlot c={c} /> : null}
         </div>
       </div>
-      <StanceControl c={c} />
-      {hasFort ? (
-        <div class="hud-fort-col">
-          <FortButton c={c} powerAiming={powerAiming} onAiming={setFortAiming} onSpend={(n) => addFloat({ text: `-${n}`, kind: 'spend', slot: -1 })} />
+      {lead ? (
+        // Lead a troop (queue item 28 prototype, 6.10): Rejoin and Strike swap in over the stance and Fort, same width
+        <div class={cls('hud-lead-swap', 'hud-lead-group', isLeading && 'is-leading')}>
+          <StanceControl c={c} />
+          {fortCol}
+          {isLeading ? <LeadBar c={c} lead={lead} /> : <LeadPip c={c} lead={lead} />}
         </div>
-      ) : null}
+      ) : (
+        <Fragment>
+          <StanceControl c={c} />
+          {fortCol}
+        </Fragment>
+      )}
       <div class="hud-power-col">
         <LastStandButton c={c} />
         <PowerDock

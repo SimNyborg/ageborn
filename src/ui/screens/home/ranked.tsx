@@ -24,6 +24,10 @@ import { signal } from '@preact/signals';
 import type { ComponentChildren } from 'preact';
 import { useMemo } from 'preact/hooks';
 import { Avatar } from '../../components/Avatar';
+import { RankSeat } from '../../components/ranks/RankBadge';
+import { badgeForRank } from '../../components/ranks/rankBadgeArt';
+import { FRAME_COLORS } from '../../components/avatar/ProfileArt';
+import { onlineFrame, onlineRank, rankLabel, ranksOn } from '../model/ranks';
 import { CosmeticImage } from '../../components/cosmeticArt';
 import { formatInt } from '../../components/format';
 import { SignalIcon, TrophyIcon } from '../../components/icons';
@@ -198,6 +202,8 @@ export function RankedPlate(p: {
   }
   const who = onlineOf(p.opponent);
   const name = who?.name ?? p.opponent.displayName;
+  const whoRank = onlineRank(content, who);
+  const whoFrame = onlineFrame(content, who);
   const flag = p.opponent.side.look?.nationalFlag ?? null;
   return (
     <PlateFrame
@@ -208,7 +214,14 @@ export function RankedPlate(p: {
       portrait={
         <span class="hub-slam">
           <i class="hub-slam__burst" aria-hidden="true" />
-          {who ? <Avatar spec={who.avatar} size={44} label={name} /> : null}
+          {who && ranksOn(content) ? (
+            // Queue item 9 (behind the ranks switch): the found player wears their frame and rank badge.
+            <RankSeat size={44} badge={whoRank ? badgeForRank(whoRank.index) : null} {...(whoRank ? { label: rankLabel(t, content, whoRank) } : {})} testid="ranked-found-rank">
+              <Avatar spec={who.avatar} size={44} label={name} ring={whoFrame} frameColor={FRAME_COLORS[whoFrame] ?? FRAME_COLORS.none!} />
+            </RankSeat>
+          ) : who ? (
+            <Avatar spec={who.avatar} size={44} label={name} />
+          ) : null}
           <i class="hub-slam__flash" aria-hidden="true" />
           <span class="hub-slam__sparks" aria-hidden="true">
             {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (

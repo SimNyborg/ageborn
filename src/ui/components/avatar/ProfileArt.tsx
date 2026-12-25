@@ -16,67 +16,17 @@
 import type { TitleDef } from '@/content/types';
 import { useMemo } from 'preact/hooks';
 import { ramp } from './color';
+import { corners, cw, FRAME_RING, gear, hex, rot, sides, sparkle, type FrameArt } from './frameKit';
 import { ell, mapPath, star } from './path';
 import { shapesMarkup } from './render';
+import { SERVICE_FRAME_COLORS, SERVICE_FRAMES } from './serviceFrames';
 import type { Shape } from './types';
 
 // ---------------------------------------------------------------------------------------------
-// Shared geometry
+// Frames (the 120-unit avatar box; the ring is the outer 11 units; geometry in `frameKit.ts`)
 // ---------------------------------------------------------------------------------------------
 
-type Pt = (x: number, y: number) => [number, number];
-
-const r2 = (n: number): string => String(Math.round(n * 100) / 100);
-
-/** A closed circle drawn clockwise (a hole inside a counter-clockwise `ell`). */
-const cw = (cx: number, cy: number, r: number): string => `M${r2(cx - r)} ${r2(cy)}A${r2(r)} ${r2(r)} 0 1 1 ${r2(cx + r)} ${r2(cy)}A${r2(r)} ${r2(r)} 0 1 1 ${r2(cx - r)} ${r2(cy)}Z`;
-
-/** A path rotated by `deg` about (ox, oy). */
-const rot = (d: string, deg: number, ox: number, oy: number): string => {
-  const a = (deg * Math.PI) / 180;
-  const c = Math.cos(a);
-  const s = Math.sin(a);
-  return mapPath(d, (x, y) => [ox + (x - ox) * c - (y - oy) * s, oy + (x - ox) * s + (y - oy) * c]);
-};
-
-/** A four-point sparkle with concave sides. */
-const sparkle = (cx: number, cy: number, r: number): string =>
-  `M${r2(cx)} ${r2(cy - r)}Q${r2(cx)} ${r2(cy)} ${r2(cx + r * 0.7)} ${r2(cy)}Q${r2(cx)} ${r2(cy)} ${r2(cx)} ${r2(cy + r)}Q${r2(cx)} ${r2(cy)} ${r2(cx - r * 0.7)} ${r2(cy)}Q${r2(cx)} ${r2(cy)} ${r2(cx)} ${r2(cy - r)}Z`;
-
-/** A gear with `n` flat-topped teeth. */
-const gear = (cx: number, cy: number, ro: number, ri: number, n: number): string => {
-  const at = (r: number, deg: number) => `${r2(cx + Math.cos(((deg - 90) * Math.PI) / 180) * r)} ${r2(cy + Math.sin(((deg - 90) * Math.PI) / 180) * r)}`;
-  const p = 360 / n;
-  let d = '';
-  for (let i = 0; i < n; i += 1) {
-    const a = i * p;
-    d += `${i ? 'L' : 'M'}${at(ri, a - p * 0.3)}L${at(ro, a - p * 0.17)}L${at(ro, a + p * 0.17)}L${at(ri, a + p * 0.3)}A${r2(ri)} ${r2(ri)} 0 0 1 ${at(ri, a + p * 0.7)}`;
-  }
-  return `${d}Z`;
-};
-
-/** A regular hexagon (a bolt head). */
-const hex = (cx: number, cy: number, r: number): string => {
-  let d = '';
-  for (let i = 0; i < 6; i += 1) d += `${i ? 'L' : 'M'}${r2(cx + Math.cos(((i * 60 + 30) * Math.PI) / 180) * r)} ${r2(cy + Math.sin(((i * 60 + 30) * Math.PI) / 180) * r)}`;
-  return `${d}Z`;
-};
-
-// ---------------------------------------------------------------------------------------------
-// Frames (the 120-unit avatar box; the ring is the outer 11 units)
-// ---------------------------------------------------------------------------------------------
-
-const OUTER = 'M0 0H120V120H0Z';
-/** The opening, drawn the other way round, so the ring path has a hole. */
-const INNER = 'M20 11Q11 11 11 20V100Q11 109 20 109H100Q109 109 109 100V20Q109 11 100 11Z';
-export const FRAME_RING = OUTER + INNER;
-
-/** The four sides of a path drawn along the top (quarter turns about the centre). */
-const SIDE_TURNS: Pt[] = [(x, y) => [x, y], (x, y) => [120 - y, x], (x, y) => [120 - x, 120 - y], (x, y) => [y, 120 - x]];
-const sides = (d: string): string => SIDE_TURNS.map((f) => mapPath(d, f)).join('');
-/** The four corners of a path drawn in the top-left corner (mirror flips). */
-const CORNER_FLIPS: Pt[] = [(x, y) => [x, y], (x, y) => [120 - x, y], (x, y) => [x, 120 - y], (x, y) => [120 - x, 120 - y]];
-const corners = (d: string, which: readonly number[] = [0, 1, 2, 3]): string => which.map((i) => mapPath(d, CORNER_FLIPS[i]!, i === 1 || i === 2)).join('');
+export { FRAME_RING };
 
 /** Laurel relief leaves along the top side, growing toward the middle. */
 const LAUREL = (() => {
@@ -93,15 +43,8 @@ const LAUREL = (() => {
 const HOURGLASS_CAPS = 'M55.4 1.4H64.6V2.9H55.4ZM55.4 8.1H64.6V9.6H55.4Z';
 const HOURGLASS_GLASS = 'M56.6 2.9H63.4L60.7 5.5L63.4 8.1H56.6L59.3 5.5Z';
 
-interface FrameArt {
-  shapes: Shape[];
-  /** Raw markup clipped to the ring (reflection bands). */
-  bands?: string;
-  /** The live motion: a glint sweep (Chrome) or a shimmer (Aeon). */
-  fx?: 'glint' | 'shimmer';
-}
-
-const FRAMES: Record<string, FrameArt> = {
+/** The eight Codex frames (A5.8); the nine service frames of the ranks come from `serviceFrames.ts`. */
+const CODEX_FRAMES: Record<string, FrameArt> = {
   bark: {
     shapes: [
       { d: FRAME_RING, c: '#8e6440', sh: 3.2, hl: 2, ln: 2.6 },
@@ -176,7 +119,9 @@ const FRAMES: Record<string, FrameArt> = {
   },
 };
 
-/** The frame as a standalone SVG (`live`: with its glint or shimmer), or null for none and unknown ids. */
+const FRAMES: Record<string, FrameArt> = { ...CODEX_FRAMES, ...SERVICE_FRAMES };
+
+/** The frame as a standalone SVG (`live`: with its glint, shimmer, pulse or twinkle), or null for none and unknown ids. */
 export function frameSvg(id: string, live = false): string | null {
   const f = FRAMES[id];
   if (!f) return null;
@@ -190,6 +135,7 @@ export function frameSvg(id: string, live = false): string | null {
     defs += `<linearGradient id="§shim" x1="0" y1="0" x2="1" y2="1"><stop offset=".3" stop-color="#ffffff" stop-opacity="0"/><stop offset=".5" stop-color="#e9dcff" stop-opacity=".9"/><stop offset=".7" stop-color="#ffffff" stop-opacity="0"/></linearGradient>`;
     extra += `<g clip-path="url(#§ring)"><rect x="-120" y="-120" width="240" height="240" fill="url(#§shim)"><animateTransform attributeName="transform" type="translate" values="-60 -60;60 60;60 60" keyTimes="0;.45;1" dur="5s" repeatCount="indefinite"/></rect></g>`;
   }
+  if (live && f.live) extra += f.live;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs>${defs}</defs>${m.body}${extra}</svg>`.replace(/§/g, 'p');
 }
 
@@ -216,6 +162,7 @@ export const FRAME_COLORS: Record<string, string> = {
   steel: '#c7d0da',
   chrome: '#e9ecf0',
   aeon: '#e8b23a',
+  ...SERVICE_FRAME_COLORS,
 };
 
 /**

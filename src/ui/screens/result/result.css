@@ -930,3 +930,76 @@
   visibility: hidden;
   animation: none;
 }
+
+/* ---- Queue item 9: a promotion (behind the ranks switch) ---- */
+.result-rank__name {
+  color: var(--ui-gold-hi);
+  font: 400 18px / 1.05 var(--ui-font-display);
+  paint-order: stroke fill;
+  -webkit-text-stroke: 3px var(--ui-ink);
+}
+.result-rank__line {
+  color: var(--ui-text-2);
+  font: italic 500 12px / 1.25 var(--ui-font-text);
+}
+.result-rank__call {
+  color: var(--ui-text);
+  font-weight: 900;
+  font-size: 13px;
+}
+.result-rank__frame {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  animation: ui-enter 320ms var(--ui-ease-out) 420ms both;
+}
+.result-rank__frame-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.1;
+}
+.result-rank__frame-text small {
+  color: var(--ui-text-2);
+  font-size: 11px;
+  font-weight: 700;
+}
+.result-rank__frame-text b {
+  font-size: 13px;
+  font-weight: 900;
+}
+.result-rank__worn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ui-good, #7bd88f);
+  font-size: 12px;
+  font-weight: 900;
+}
+@media (prefers-reduced-motion: reduce) {
+  .result-rank__frame {
+    animation: none;
+  }
+}
+
+/* Queue item 9: the rank seat follows the hero portrait's fluid size (above), and its badge stays at 28% of the
+   portrait's width, 16 px at least (design 6.3). */
+.result__hero {
+  --result-hero: clamp(76px, 20vh, 132px);
+}
+@container ui-root (max-height: 480px) {
+  .result__hero {
+    --result-hero: 70px;
+  }
+}
+.result__hero .rk-seat {
+  width: var(--result-hero) !important;
+  height: var(--result-hero) !important;
+  --rk-badge: max(16px, calc(var(--result-hero) * 0.28)) !important;
+}
+.result__hero .rk-seat__badge,
+.result__hero .rk-seat__badge .rk-badge__svg {
+  width: var(--rk-badge) !important;
+  height: var(--rk-badge) !important;
+}

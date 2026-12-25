@@ -74,6 +74,8 @@ describe('generated/counters.sig1.json (A18.17.13)', () => {
       ['kennel_master', 'warhammer_sergeant'],
       ['kennel_master', 'lindworm'],
       ['ursa_paladin', 'lindworm'],
+      // F1e (2026-12-24): the Atlatl Thrower lost the Pelt Rager's front scenario after the two-pass de-phase
+      ['woolly_rhino', 'pelt_rager'],
     ];
     for (const [x, card] of renamed) {
       expect(drop1.units[card]?.signature?.counters, card).toContain(x);

@@ -3408,18 +3408,22 @@ def _wf(pal):
     return dict(WF_CITY, **(pal or {}))
 
 
-def saucer_tower(pt, x, y, z, h, pal=None, seed=0, st=None):
+def saucer_tower(pt, x, y, z, h, pal=None, seed=0, st=None, deck=1.0, at=0.76, ring2=None, cage=None):
     """A saucer-topped tower on a stalk: a low drum of a lobby with its door and glazed band at the foot, three thin
     buttress fins flaring out round the stalk's base, a tapering stalk with the lift shaft's glazed strip up its face, and
     at the top a saucer in tiers: a shallow cone under it, a glazed observation ring with its mullions, the deck over it
     with a coloured fascia, a smaller upper deck and a needle mast with its light. Returns (the needle's tip, the
-    observation ring's front point)."""
+    observation ring's front point).
+    A family, not copies (opt-in; the defaults draw the first one): `deck` scales the saucer's width, `at` is the
+    saucer's height up the stalk as a share of `h`, `ring2` (a share of `h`) adds a second, smaller glazed ring of a
+    restaurant lower on the stalk, and `cage` (-1 left, 1 right) runs an open lift cage up the stalk's side, its car
+    part way up."""
     W = _wf(pal)
     rnd = random.Random(seed)
     gw, gw2 = pt.g(W["white"], outline=0.45), pt.g(W["white_dk"], outline=0.4)
     gc, gg = pt.g(W["char"], outline=0.3), pt.g(W["glass"], finish="gloss", outline=0.35)
     rs0, rs1 = h * 0.048, h * 0.03
-    zs = z + h * 0.76
+    zs = z + h * at
     cyl(gw2, (x, y, z), (x, y, z + 9), rs0 * 2.4, rs0 * 2.3, bevel=0.5, segs=20)              # the lobby drum
     cyl(gg, (x, y, z + 4.5), (x, y, z + 7.4), rs0 * 2.42, bevel=0.2, segs=20)
     box(gc, (x - rs0 * 0.6, y - rs0 * 2.35, z + 3.2), (1.8, 0.5, 3.2), p=8, cuts=1)          # its door
@@ -3429,7 +3433,33 @@ def saucer_tower(pt, x, y, z, h, pal=None, seed=0, st=None):
                 origin=(x, y, 0))
     cyl(gw, (x, y, z + 2), (x, y, zs), rs0, rs1, bevel=0.4, segs=16)                         # the stalk
     gg.capsule((x, y - rs0 * 0.97, z + 10), (x, y - rs1 * 0.97, zs - 1), 0.9, 0.7)            # the lift's glazed strip
-    R = h * 0.17
+    if ring2 is not None:                                # a restaurant's ring lower on the stalk
+        z2 = z + h * ring2
+        r2 = h * 0.085
+        pt.g(W["white_dk"], outline=0.4).lathe([(rs0 * 0.9, 0.0), (r2 * 0.98, h * 0.03), (0.01, h * 0.03)], (x, y, z2 - h * 0.03), (x, y, z2),
+                                               segs=24)
+        cyl(gg, (x, y, z2), (x, y, z2 + h * 0.03), r2, bevel=0.3, segs=24)
+        cyl(gw, (x, y, z2 + h * 0.03), (x, y, z2 + h * 0.042), r2 * 1.05, r2 * 1.0, bevel=0.3, segs=24)
+        gm2 = pt.g(W["white"], outline=0.0)
+        for k in range(7):
+            a = math.radians(-90 + (k - 3) * 24)
+            box(gm2, (x + math.cos(a) * r2 * 1.005, y + math.sin(a) * r2 * 1.005, z2 + h * 0.015), (0.4, 0.3, h * 0.015), p=6, cuts=1,
+                rot=(0, 0, math.degrees(a) + 90))
+    if cage is not None:                                 # an open lift cage up the stalk's side, its car part way up
+        cx_ = x + cage * (rs0 + 2.6)
+        gk = pt.g(W["metal"], outline=0.25)
+        for dx_ in (-1.3, 1.3):
+            gk.capsule((cx_ + dx_, y - 1.2, z + 9), (cx_ + dx_ * 0.8 - cage * (rs0 - rs1), y - 1.2, zs - 2), 0.6)
+        nb = max(4, int((zs - z - 11) / 9))
+        for k in range(nb + 1):                          # the cage's rungs
+            t = k / nb
+            zz = z + 9 + (zs - 2 - z - 9) * t
+            ox = -cage * (rs0 - rs1) * t
+            gk.capsule((cx_ - 1.3 + ox, y - 1.2, zz), (cx_ + 1.3 + ox, y - 1.2, zz), 0.45)
+        tc = 0.42 + rnd.uniform(-0.06, 0.06)
+        zc = z + 9 + (zs - 2 - z - 9) * tc
+        box(pt.g(W["accent"], outline=0.3), (cx_ - cage * (rs0 - rs1) * tc, y - 1.6, zc), (2.2, 1.6, 3.0), p=6, cuts=1)  # the car
+    R = h * 0.17 * deck
     pt.g(W["white_dk"], outline=0.4).lathe([(rs1, 0.0), (R * 0.98, h * 0.045), (0.01, h * 0.045)], (x, y, zs - h * 0.045), (x, y, zs), segs=28)
     cyl(gg, (x, y, zs), (x, y, zs + h * 0.034), R, bevel=0.3, segs=28)                     # the observation ring
     gm = pt.g(W["white"], outline=0.0)
@@ -3494,11 +3524,13 @@ def monorail(pt, x0, x1, y, ground, track_z, pal=None, seed=0, spacing=(74, 118)
     return xs
 
 
-def boomerang_roof(pt, x, y, z, w, d, h, pal=None, seed=0, flip=False):
+def boomerang_roof(pt, x, y, z, w, d, h, pal=None, seed=0, flip=False, thick=1.4, lit=False):
     """A low pavilion under a boomerang roof (the World's Fair's diner and ticket hall): a glazed front between white
     mullions on a plinth, a door with its little canopy, and over it a thin roof slab bent in a shallow V whose two
     wings rise to their tips, the longer one higher, a coloured fascia along its edge, raked steel struts under the tips.
-    `flip` mirrors it. Returns the door's point."""
+    `flip` mirrors it. `thick` is the roof slab's depth; `lit` puts the warm light of the hall's interior behind the
+    lower part of the glazing, between the mullions, so the hall reads as a building at small sizes. Returns the door's
+    point."""
     W = _wf(pal)
     rnd = random.Random(seed)
     s = -1 if flip else 1
@@ -3506,6 +3538,8 @@ def boomerang_roof(pt, x, y, z, w, d, h, pal=None, seed=0, flip=False):
     gc, ga = pt.g(W["char2"], outline=0.3), pt.g(W["accent"], outline=0.0, highlight=False)
     box(pt.g(W["white_dk"], outline=0.4), (x, y, z + 0.9), (w / 2 + 1.0, d / 2 + 1.0, 0.9), p=12, cuts=1)   # the plinth
     box(gg, (x, y, z + 1.8 + h / 2), (w / 2, d / 2, h / 2), p=12, cuts=1)                       # the glazed hall
+    if lit:                                              # the interior's light seen through the glass's lower part
+        box(pt.g(W["window"], glow=True), (x, y - d / 2 - 0.12, z + 1.8 + h * 0.36), (w / 2 - 0.6, 0.1, h * 0.3), p=8, cuts=1)
     n = max(3, int(w / 8))
     for k in range(n + 1):
         box(gw, (x - w / 2 + k * w / n, y - d / 2 - 0.3, z + 1.8 + h / 2), (0.45, 0.35, h / 2), p=6, cuts=1)
@@ -3516,10 +3550,10 @@ def boomerang_roof(pt, x, y, z, w, d, h, pal=None, seed=0, flip=False):
     lw, rw = w * 0.62, w * 0.72                                                                # the wings, the longer one higher
     lt, rt = zr + w * 0.12 + rnd.uniform(0, 2), zr + w * 0.22 + rnd.uniform(0, 2)
     top = [(x - s * lw, lt), (x - s * w * 0.06, zr), (x + s * w * 0.06, zr), (x + s * rw, rt)]
-    bot = [(x + s * rw, rt - 1.4), (x + s * w * 0.06, zr - 1.4), (x - s * w * 0.06, zr - 1.4), (x - s * lw, lt - 1.4)]
+    bot = [(x + s * rw, rt - thick), (x + s * w * 0.06, zr - thick), (x - s * w * 0.06, zr - thick), (x - s * lw, lt - thick)]
     gw.slab(top + bot, y, d + 8)
     ga.slab([(px, pz + 0.55) for px, pz in top] + [(px, pz - 0.25) for px, pz in reversed(top)], y - d / 2 - 4.05, 0.3)   # the fascia
-    for tx_, tz_ in ((x - s * lw * 0.9, lt - 1.2), (x + s * rw * 0.9, rt - 1.2)):                 # the raked struts
+    for tx_, tz_ in ((x - s * lw * 0.9, lt - 1.2), (x + s * rw * 0.9, rt - 1.2)):                 # the raked struts (into the slab)
         gc.capsule((tx_, y - d / 2 - 1.5, tz_), (x + (tx_ - x) * 0.84, y - d / 2 - 1.5, z + 1.8), 0.7)
     return (dx, y - d / 2 - 0.5, z + 1.8 + 3.4)
 

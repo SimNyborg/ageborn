@@ -42,6 +42,7 @@ import type { ClipDef } from '../types';
 import { puppetById } from '../library';
 import { renderPortrait } from '../portraits';
 import { portraitStillBase, renderStillPortrait } from './atlasPortrait';
+import { previewSheets, renderPreviewPortrait, renderPreviewWorldPortrait } from './portraitPreview';
 import { partSprite, PuffList, tintPartSprite } from './procedural/shared';
 import { aimedBulge, classicBulge } from '../effects/flight';
 import { leanPolicyOf, unitAimFor, type ClipAim, type LeanPolicy, type UnitAim } from '../unitAim';
@@ -51,6 +52,12 @@ import { damageSlug } from '../damage/families';
 import type { BlowKind, DamageEmitter, DamageStepEvent } from '../damage/types';
 import { UnitDamage } from '../damage/unitDamage';
 import { trackerReach } from '../damage/trackers';
+import { isMarksSource, marksAgeOf } from '../levelMarks/store';
+import { levelMarksEnabled } from '../levelMarks/switch';
+import { markTierOf } from '../levelMarks/types';
+import { braceSquash, MARK_BRACE_MS, TRIM_SWEEP_MS, trimSweep, UnitLevelMarks } from '../levelMarks/unitMarks';
+import { LEVY_KEYS } from '../forts';
+import { MARK_ARRIVE_SOUND, markSoundId } from '../levelMarks/sounds';
 import { AtlasBaseView } from './world/atlasBaseView';
 import { AtlasTurretView } from './world/atlasTurretView';
 import { isWorldSource, WorldAtlas, worldSourceAge, type LoadGate } from './worldAtlas';
@@ -1272,7 +1279,8 @@ export class AtlasAdapter implements VisualAdapter {
   private unitSources(ages: readonly AgeId[]): string[] {
     const set = new Set(ages);
     // fort sheets (art/forts/...) load through the provider's fort atlas, not as unit sheets
-    return [...new Set(this.o.entries().filter((d) => d.kind === 'atlas' && !isWorldSource(d.source) && !isFortSource(d.source)).map((d) => d.source))].filter((s) => {
+    // (and the level marks' kits, art/marks/..., load through the marks' store)
+    return [...new Set(this.o.entries().filter((d) => d.kind === 'atlas' && !isWorldSource(d.source) && !isFortSource(d.source) && !isMarksSource(d.source)).map((d) => d.source))].filter((s) => {
       const a = unitSheetAge(s);
       return a === null || set.has(a);
     });
@@ -1379,6 +1387,7 @@ export class AtlasAdapter implements VisualAdapter {
       aim: unitAimFor(r.def.source),
       noseDownWreck: endsNoseDown(r.key),
       ...(this.o.poseSheets ? { wantPose: (pose: string, s: AtlasData) => this.wantPose(src, s, pose) } : {}),
+      ...(LEVY_KEYS.has(r.key) ? { marks: false } : {}),
     });
     if (set === this.sd) this.sdViews.get(src)?.add(view);
     return view;
@@ -1440,11 +1449,19 @@ export class AtlasAdapter implements VisualAdapter {
     const puppet = puppetById(r.key);
     const color = teamColor(r.side, r.teamPreset);
     if (isWorldSource(r.def.source)) {
-      const url = await renderWorldPortrait({ url: this.url(r.def.source), age: worldSourceAge(r.def.source), size: r.size, foil: r.foil, teamColor: color, plate: r.plate });
+      const wo = { age: worldSourceAge(r.def.source), size: r.size, foil: r.foil, teamColor: color, plate: r.plate };
+      // a long list's preview of a turret card: from the preview sheets' cells of its frames (no sheet decode)
+      const preview = r.preview === true ? await renderPreviewWorldPortrait(previewSheets((p) => this.url(p)), r.def.source, wo) : null;
+      if (preview) return preview;
+      const url = await renderWorldPortrait({ url: this.url(r.def.source), ...wo });
       if (url) return url;
     }
     if (still) {
-      const url = await renderStillPortrait({ url: this.url(still), age: unitSheetAge(r.def.source) ?? (/art\/forts\/([a-z]+)\//.exec(r.def.source)?.[1] as AgeId | undefined) ?? puppet?.age ?? null, size: r.size, foil: r.foil, teamColor: color, plate: r.plate });
+      const o = { url: this.url(still), age: unitSheetAge(r.def.source) ?? (/art\/forts\/([a-z]+)\//.exec(r.def.source)?.[1] as AgeId | undefined) ?? puppet?.age ?? null, size: r.size, foil: r.foil, teamColor: color, plate: r.plate };
+      // a long list's preview: from the preview sheets' cell (two decodes for every card), else from the stills
+      const preview = r.preview === true ? await renderPreviewPortrait(previewSheets((p) => this.url(p)), still, o) : null;
+      if (preview) return preview;
+      const url = await renderStillPortrait(o);
       if (url) return url;
     }
     if (!puppet) return '';
@@ -1625,6 +1642,8 @@ interface AtlasUnitOptions {
    * does (`AtlasAdapter.wantPose`); resolves once that has merged or failed. Null: no pose sheet holds it.
    */
   wantPose?: (pose: string, sheet: AtlasData) => Promise<void> | null;
+  /** P3: false for a view that never wears level marks (a levy, `LEVY_KEYS`). Default true. */
+  marks?: boolean;
 }
 
 /** Sheets this tall (lu) or taller put dust at the foot on each contact step (R8). */
@@ -1696,6 +1715,8 @@ class AtlasUnitView implements UnitView {
   private turned = false;
   private retreatMs = 0;
   private calmMs = 0;
+  /** Led by its player (queue item 28): a backing led troop backpedals, it never turns for home. */
+  private led = false;
   private turnT = -1;
   /** A rider shot that started during a body attack (clock ms of its impact): it may still play `attack_alt` (review N2). */
   private pendingAlt: number | null = null;
@@ -1852,6 +1873,10 @@ class AtlasUnitView implements UnitView {
   private readonly leanTm: LeanTiming = { t: 0, impactAtMs: 0 };
   /** Queue item 40: visible battle damage (stage, marks and strip on the body, tint, weary motion, emitters). */
   private readonly dmg: UnitDamage;
+  /** P3: the level marks of the troop's tier (null while the marks are off: `levelMarksEnabled`). */
+  private readonly lvl: UnitLevelMarks | null;
+  /** P3: the level-up moment's clock (ms since `levelMoment`, -1 at rest): the brace, then the trim's sweep. */
+  private momentT = -1;
   /** An energy body's mint pulse is on the flash sprite (item 40). */
   private flickering = false;
   /** The stage tint on the base frame (item 40). */
@@ -1913,6 +1938,18 @@ class AtlasUnitView implements UnitView {
     // item 40: the damage marks go right after the base frame (the ghost and the flash cover them); the battle view asks
     // for its ages' bundles (the provider's `damageBundleReady`), so a menu view never fetches one
     this.dmg = new UnitDamage({ body: this.body, after: this.baseSprite, baker: decor, slug: damageSlug(def.source), heightLu: def.heightLu, anchors: def.anchors, team, seed: o.seed ?? 1, air: hovers(this.gait) });
+    // P3: the level marks (behind the body, and right over the base frame under the damage marks), made on first use
+    this.lvl = o.marks !== false && levelMarksEnabled()
+      ? new UnitLevelMarks({
+          body: this.body,
+          after: this.baseSprite,
+          slug: damageSlug(def.source),
+          age: marksAgeOf(def.source),
+          seed: o.seed ?? 1,
+          onFront: (c) => this.dmg.setAfter(c),
+          onArrive: (x, y, bits) => this.shedBits(x, y, bits),
+        })
+      : null;
     const hk = sheet.heightLu && def.heightLu > 0 ? def.heightLu / sheet.heightLu : 1;
     this.k = sheet.luPerUnit * (Math.abs(hk - 1) > 0.02 ? hk : 1);
     this.hk = this.k / (sheet.luPerUnit || 1);
@@ -2081,6 +2118,55 @@ class AtlasUnitView implements UnitView {
     this.reduceMotion = m.reduce;
     this.lite = m.lite;
     this.dmg.setMotion(m);
+    this.lvl?.setMotion(m);
+  }
+
+  /**
+   * P3 (duck-typed for the battle view and the showcase): how far the over-head stack (the health bar, the stun stars)
+   * lifts so it clears the troop's crest (root lu; 0 without a crest above the head, and while the marks are off).
+   */
+  get overheadLiftLu(): number {
+    if (!this.lvl || this.lvl.shownTier < 7) return 0;
+    const top = this.lvl.topLu() * this.hk;
+    // the bar sits 12 lu over the head point and is about 4 lu tall: it clears the crest's top by 2 lu
+    return Math.max(0, Math.round((this.anchors.head.y + top - 6) * 10) / 10);
+  }
+
+  /**
+   * P3 (duck-typed, design 4.4 "the moment"): the next level rise is a moment. The troop braces (120 ms), then the new
+   * mark pops on with its bits and the level trim sweeps in; the tassel sways and settles. Call it before the pose's
+   * new level arrives. Reduce motion skips the brace and the sweep: the mark fades in. False without level marks.
+   */
+  levelMoment(): boolean {
+    if (!this.lvl?.hasMarks()) return false;
+    this.momentT = 0;
+    this.lvl.arm(this.reduceMotion ? 0 : MARK_BRACE_MS);
+    return true;
+  }
+
+  /**
+   * P3 (duck-typed): the sound of the moment `levelMoment` just started and when it plays (ms from now): on the pop,
+   * after the brace (at once under Reduce motion). A borrowed stand-in while the real sound is a placeholder
+   * (`levelMarks/sounds.ts`). Null at rest.
+   */
+  levelMomentSound(): { id: string; delayMs: number } | null {
+    if (this.momentT < 0 || !this.lvl) return null;
+    return { id: markSoundId(MARK_ARRIVE_SOUND), delayMs: this.reduceMotion ? 0 : MARK_BRACE_MS };
+  }
+
+  /** P3: the few bits a mark's material sheds as it pops on (clay flakes, ivory chips, hide), from its spot. */
+  private shedBits(x: number, y: number, bits: number | null): void {
+    if (this.reduceMotion || this.lite || !this.root.visible) return;
+    const at = this.overlay.toLocal({ x, y }, this.body);
+    const k = Math.max(0.6, Math.min(1.6, this.hk));
+    for (let i = 0; i < 5; i++) {
+      const s = partSprite(this.decor, 'fx.p.chunk', UI_ZONES);
+      if (bits !== null) s.tint = bits;
+      s.position.set(at.x, at.y);
+      const a = -Math.PI / 2 + (i - 2) * 0.55 + (this.rng.next() - 0.5) * 0.3;
+      const v = (34 + this.rng.next() * 26) * k;
+      this.puffs.add(s, { vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 260, life: 380 + this.rng.next() * 160, s0: 0.32 * k, s1: 0.22 * k, a0: 1, spin: (this.rng.next() - 0.5) * 10 });
+    }
   }
 
   /** Queue item 40 (duck-typed): the damage stage shown (0 unhurt, 1-3 at 75%, 50% and 25% HP). */
@@ -2706,6 +2792,7 @@ class AtlasUnitView implements UnitView {
     this.root.position.set(p.x + this.offsetX, p.y);
     this.rootX = p.x;
     this.poseFacing = p.facing;
+    this.led = p.led === true;
     if (this.turnT < 0 && this.drawnFacing() !== this.facing) this.applyFacing(this.drawnFacing());
     this.root.alpha = p.alpha;
     if (p.roleGlyph !== this.glyphGroup) {
@@ -2718,6 +2805,7 @@ class AtlasUnitView implements UnitView {
       this.glyph.alpha = 0.85;
       this.ground.addChild(this.glyph);
     }
+    this.lvl?.setTier(markTierOf(p.levelTrim));
     if (p.levelTrim !== this.trimName) {
       this.trimName = p.levelTrim;
       this.trim?.destroy({ children: true });
@@ -2884,7 +2972,7 @@ class AtlasUnitView implements UnitView {
   /** Review N4: a retreat longer than `RETREAT_TURN_MS` turns round; standing or advancing turns back. */
   private updateRetreat(dt: number): void {
     if (this.dead || this.gaitV === null) return;
-    const retreating = this.gaitV < -MOVING_SHARE * (this.naturalSpeed() ?? FALLBACK_NATURAL_LU_PER_S) && !this.action && !this.stunned;
+    const retreating = !this.led && this.gaitV < -MOVING_SHARE * (this.naturalSpeed() ?? FALLBACK_NATURAL_LU_PER_S) && !this.action && !this.stunned;
     if (retreating) {
       this.retreatMs += dt;
       this.calmMs = 0;
@@ -3060,6 +3148,8 @@ class AtlasUnitView implements UnitView {
     let cheerSy = 1;
     // item 40: weary motion at the last stage (presentation only: the idle's rate, dips, a judder, a pitch, a flicker)
     const weary = this.dmg.update(this.frozenPose ? 0 : animDt, this.isMoving());
+    // P3: the tassel's springs (trailing while the troop walks)
+    this.lvl?.update(this.frozenPose ? 0 : animDt, this.isMoving() ? (this.gaitV ?? 0) : 0);
     if (animDt > 0 && !this.frozenPose) {
       // (a stance locked from the guard holds its lock's start while an action covers it: it locks once that ends)
       const held = this.action !== null && this.base !== null && this.base.t === 0 && this.base.loopFrom > 0 && RELOCK_STANCES.has(this.base.anim);
@@ -3265,6 +3355,20 @@ class AtlasUnitView implements UnitView {
     sy *= 1 + air.stretch;
     sx *= 1 - 0.7 * air.stretch;
     if (this.landT >= LAND_SQUASH_MS) this.landT = -1;
+    // P3: the level-up moment's brace (crouch, then the release as the mark pops on) and the trim's sweep
+    if (this.momentT >= 0) {
+      this.momentT += dtMs;
+      if (!this.reduceMotion) {
+        const q = braceSquash(this.momentT);
+        sx *= 1 + 0.8 * q;
+        sy *= 1 - q;
+        if (this.trim) this.trim.scale.set(STYLE.levelTrimScale * trimSweep(this.momentT - MARK_BRACE_MS));
+      }
+      if (this.momentT > MARK_BRACE_MS + TRIM_SWEEP_MS) {
+        this.momentT = -1;
+        this.trim?.scale.set(STYLE.levelTrimScale);
+      }
+    }
     if (this.landT >= 0) {
       const q = landSquash(this.landT) * LAND_SQUASH_DEPTH[this.mass()] * (this.reduceMotion ? 0.5 : 1);
       sx *= 1 + 0.8 * q;
@@ -3525,7 +3629,7 @@ class AtlasUnitView implements UnitView {
     if (on && !this.stars) {
       this.stars = new Container();
       for (let i = 0; i < 3; i++) this.stars.addChild(partSprite(this.decor, 'fx.p.star', UI_ZONES));
-      this.stars.position.set(this.anchors.head.x * this.facing, this.anchors.head.y - 6);
+      this.stars.position.set(this.anchors.head.x * this.facing, this.anchors.head.y - 6 - this.overheadLiftLu);
       this.overlay.addChild(this.stars);
     }
     if (this.stars) this.stars.visible = on;
@@ -3598,8 +3702,14 @@ class AtlasUnitView implements UnitView {
     {
       const dAnim = ins && ins.length >= 2 ? this.insertAnim : tr.anim;
       const dStep = ins && ins.length >= 2 ? insStep : i;
-      this.dmg.setFrame(dAnim, this.sheet.clips[dAnim]?.sequence?.[dStep] ?? dStep);
+      const uf = this.sheet.clips[dAnim]?.sequence?.[dStep] ?? dStep;
+      this.dmg.setFrame(dAnim, uf);
       this.dmg.layout(this.sheet.luPerUnit);
+      // P3: the level marks follow it the same way
+      if (this.lvl) {
+        this.lvl.setFrame(dAnim, uf);
+        this.lvl.layout(this.sheet.luPerUnit);
+      }
     }
     this.updateLungeComp(tr, i, dtMs);
     const walking = tr === this.base && tr.name === 'walk' && (tr.anim === 'walk' || tr.anim === this.poseMove) && !this.dead;
@@ -3681,6 +3791,7 @@ class AtlasUnitView implements UnitView {
     if (this.destroyed) return;
     this.destroyed = true;
     this.dmg.destroy();
+    this.lvl?.destroy();
     AtlasUnitView.pictureFades.delete(this);
     this.root.destroy({ children: true });
     this.onDestroy?.();

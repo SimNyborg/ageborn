@@ -61,7 +61,7 @@ NOSE = "#2E2826"
 # beard, proud half-lids looking up, a smirk)
 CHIEF_TYPE = H.card("stone", "bruiser", jaw="jut", beard="braids", hair=None, moustache=None, eyes="round", eye_k=1.0,
                     pupil_k=1.0, lid=0.3, lid_tilt=0.3, look=(0.2, 0.3), mouth="smirk", marks=(), tone=None)
-SKIN = "#C49C80"
+SKIN = H.tone("mahogany")   # (Track FACES, the deep complexions, 2026-12-24; was #C49C80)
 BEARD = "#4A3A30"
 FEATHER = "#EDE6D6"
 FEATHER_TIP = "#5B4A3E"
@@ -77,7 +77,7 @@ HORN_TIP = (14.0, -12.0, 96.0)
 # W1 (the detail standard)
 NECK_DK = "#6A5848"       # the elk's darker neck and shoulders under the mane (16 levels under the coat)
 MANE_LT = "#86735F"       # lighter tips in the mane clumps (two tones)
-SKIN_FAR = "#A3826A"
+SKIN_FAR = CC.scale(SKIN, 0.83)   # the far arm and leg (0.83 of the skin, as #A3826A was of #C49C80)
 FUR_TOE = "#75685B"
 LEATHER_DK = "#56412F"
 
@@ -392,6 +392,7 @@ def build(rig):
     rig.rest_scale["root"] = MODEL_SCALE
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _star_pelt(rig):
@@ -494,6 +495,19 @@ def _star_pelt(rig):
             dots.sphere(p, 0.7, cuts=2)
         rig.part(leg, g, glow=STARWHITE, outline=0)
         rig.part(leg, dots, glow=STARWHITE, outline=0)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5 and 3.1): Stripes on the team blanket, the
+    ivory crescent hung from the front of the breast collar, below the jaw, horns up, standing clear of the chest
+    against the dark coat (behind the chief's back it hid behind his body and his pennant pole), a tassel hanging
+    from the palm. Design
+    2.5's rule: the elk's pale palmate antlers already are the crescent's form, so the crest keeps clear of them
+    (review round 1: caps on the tines vanished into them; round 2: a crescent on the brow sat under them)."""
+    k = MODEL_SCALE
+    rig.mark_spot_at("token", "trunk", 8.0 * k, 62.0 * k, 9.0, 4, "stripes", team=True)
+    rig.mark_spot("crest", "trunk", (30.0, -9.0, 51.0), 22.0, 7, "crescent", turn=0, surface=False)
+    rig.mark_spot("motion", "head", (50.0, -13.6, 94.0), 24.0, 10, "tassel")
 
 
 def _damage_spots(rig):

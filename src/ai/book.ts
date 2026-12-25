@@ -279,6 +279,12 @@ export interface CardBook {
    * signature facts. False on live content: every rule a drop brings checks this or a card's `sig`.
    */
   sigActive: boolean;
+  /**
+   * Signature drop 2's fields are in play (PLAN-2 rule 2): the content has drop 2's economy (`economy.spotting`,
+   * `economy.burn`, the Firing Line or the Square). False on live and drop-1 content, so the drop-2 rules that act
+   * on drop-1 facts (F2's raid guard) leave live and drop-1 play as they were.
+   */
+  sig2Active: boolean;
   /** The formation table (`economy.formation.links`, A18.17.5), or null (live content). */
   links: FormationLinkRules | null;
   /** Drop 2's Spotting (A18.17.17, `economy.spotting`): the reach beyond range at a marked enemy, milli-lu; null = none. */
@@ -692,6 +698,7 @@ export function cardBook(content: CompiledContent): CardBook {
     unitsByAge,
     counterBp,
     sigActive: sigActive || links !== null,
+    sig2Active: e.spotting !== undefined || e.burn !== undefined || links?.firingLine !== undefined || links?.square !== undefined,
     links,
     spotting: e.spotting ? { extra: e.spotting.extraLu * MILLI } : null,
     econ: {

@@ -29,6 +29,10 @@ import { cardTile } from '../model/cards';
 import { findItem } from '../model/cosmetics';
 import { collectionMilestones, historyRows, profileView } from '../model/profile';
 import { isTesterProfile } from '../model/tester';
+import { rankLabel, rankProgress, ranksOn } from '../model/ranks';
+import { RankSeat } from '../../components/ranks/RankBadge';
+import { badgeForRank } from '../../components/ranks/rankBadgeArt';
+import { RankCard } from './RankCard';
 
 const RESULT_KEYS = { win: 'ui.profile.win', loss: 'ui.profile.loss', draw: 'ui.profile.draw' } as const;
 
@@ -132,6 +136,8 @@ export function ProfileScreen(_p: { route: RouteOf<'profile'> }) {
   const frame = content.cosmetics.frames.find((f) => f.id === s.profile.frame);
   const maxTier = Math.max(1, ...v.byTier.map((r) => r.wins + r.losses));
   const milestones = collectionMilestones(s, content);
+  // Queue item 9: the service rank, only while the ranks switch is on
+  const rank = ranksOn(content) ? rankProgress(s, content).rank : null;
   const keyItems: KeyStat[] = [
     { id: 'best', icon: <TrophyIcon size={30} />, label: t('ui.profile.best'), value: formatInt(v.best, locale), testid: 'stat-best' },
     {
@@ -165,7 +171,9 @@ export function ProfileScreen(_p: { route: RouteOf<'profile'> }) {
                 data-testid="edit-look"
               >
                 <BannerArt id={s.profile.banner} backer class="prof-avatar__banner" />
-                <Avatar spec={s.profile.avatar} size={104} crop="bust" ring={frame?.id ?? 'none'} frameColor={FRAME_COLORS[frame?.id ?? 'none'] ?? 'var(--ui-gold)'} />
+                <RankSeat size={104} badge={rank ? badgeForRank(rank.index) : null} {...(rank ? { label: rankLabel(t, content, rank) } : {})}>
+                  <Avatar spec={s.profile.avatar} size={104} crop="bust" ring={frame?.id ?? 'none'} frameColor={FRAME_COLORS[frame?.id ?? 'none'] ?? 'var(--ui-gold)'} />
+                </RankSeat>
                 <span class="prof-avatar__edit">
                   <PencilIcon size={18} />
                 </span>
@@ -189,6 +197,11 @@ export function ProfileScreen(_p: { route: RouteOf<'profile'> }) {
                     testid="profile-title"
                   />
                 ) : null}
+                {rank ? (
+                  <span class="prof-id__rank" data-testid="profile-rank-name">
+                    {t(rank.nameKey)}
+                  </span>
+                ) : null}
                 <span class="prof-id__pills">
                   <Pill tone="gold" icon={<TrophyIcon size={16} />}>
                     {formatInt(v.trophies, locale)}
@@ -203,6 +216,7 @@ export function ProfileScreen(_p: { route: RouteOf<'profile'> }) {
               </div>
             </div>
           </Panel>
+          {rank ? <RankCard /> : null}
           {/* The three figures that say who you are, large; the rest behind "More" (item 55, T-U7). */}
           <KeyStats items={keyItems} label={t('ui.card.stats')} testid="profile-keystats" class="prof-keystats" />
           <More label={t('ui.profile.moreStats')} lessLabel={t('ui.common.less')} testid="profile-more" class="prof-more">

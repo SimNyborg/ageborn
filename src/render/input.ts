@@ -33,6 +33,8 @@ export interface InputHost {
   cameraEnabled?(): boolean;
   /** The "Edge scroll" setting and no popover open (A17.4). */
   edgeScrollEnabled?(): boolean;
+  /** True while ← and → walk a led troop (queue item 28 prototype): the HUD has them, the camera does not pan. */
+  arrowsTaken?(): boolean;
 }
 
 interface Down {
@@ -260,6 +262,11 @@ export class BattleInput {
     const cam = this.host.camera;
     const arrow = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
     if (arrow !== 0) {
+      if (down && this.host.arrowsTaken?.() === true) {
+        this.keysDown.clear();
+        cam.setKeys(0, false);
+        return;
+      }
       if (down && (e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target) || !this.canPan())) return;
       if (down) {
         e.preventDefault();

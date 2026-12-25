@@ -18,6 +18,8 @@ import type { PixiHost } from './pixiHost';
 import { buildServices, choiceFromUrl, type Services } from './services';
 import { settleAbandoned } from './abandon';
 import { signatureDropFromUrl } from './sigSwitch';
+import { levelMarksUi } from '@/ui/screens/cardDetail/levelMarks';
+import { levelMarksEnabled } from '@/visuals/levelMarks/switch';
 
 /** Baked at boot (A17.13): Stone, and Bronze, the second age of every format. */
 export const BOOT_AGES: readonly AgeId[] = ['stone', 'bronze'];
@@ -123,6 +125,9 @@ export async function boot(o: BootOptions): Promise<Booted> {
     save = await settleAbandoned(services, save);
   }
   steps.push('save');
+
+  // P3: the level marks' switch, for the UI's "Before paying" line (the views read it themselves)
+  levelMarksUi.value = levelMarksEnabled(o.search);
 
   // 2. Apply settings.
   applySettings(services, save?.settings);

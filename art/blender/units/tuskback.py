@@ -338,6 +338,7 @@ def build(rig):
         _woolly_coat(rig)
     else:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _woolly_coat(rig):
@@ -377,6 +378,14 @@ def _woolly_coat(rig):
     W1.ring(rig, "neck", (25.2, 0, 46.0), 14.0, height=4.0, team=True, tone=1.0, p1=(29.2, 0, 45.6), outline=0.7,
             bulge=0.9)
     W1.ring(rig, "neck", (26.6, 0, 45.9), 14.8, height=1.2, team=True, p1=(30.6, 0, 45.5), outline=0, bulge=0.3)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5 and 3.1): Stripes on the team blanket's front (the hide flank wears scars), the crescent strapped on the brow in front
+    of the mane, a tassel from the blanket's front edge."""
+    rig.mark_spot_at("token", "trunk", 10.0, 42.0, 11.0, 4, "stripes", team=True)
+    rig.mark_spot_at("crest", "head", 36.0, 68.5, 18.0, 7, "crescent", turn=-10, surface=False)
+    rig.mark_spot_at("motion", "trunk", 17.5, 39.5, 22.0, 10, "tassel", team=True, surface=False)
 
 
 def _damage_spots(rig):

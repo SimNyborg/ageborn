@@ -76,7 +76,7 @@ _FAR = lambda c: CL.scale(c, 0.8)        # noqa: E731 (kit_gunpowder.legs_v3 dar
 # the head (Track FACES, item 55 T-R2): the Gunpowder round type with a jutting chin, wide wild eyes and bushy ginger
 # brows under his own ginger beard, roaring: a stocky build
 HEAD_TYPE = H.card("gunpowder", "round", hair=None, beard=None, jaw="jut", eyes="wide", lid=0.0, smile_lid=0.0,
-                   brow="bushy", brow_w=1.3, mouth="open", marks=(), tone="olive")
+                   brow="bushy", brow_w=1.3, mouth="open", marks=(), tone="ebony")
 BUILD = "stocky"
 SKIN_PALETTE = H.tone_palette(HEAD_TYPE, B.SKIN, derived=(_FAR,))   # the complexion on every skin part
 MATERIAL_KINDS = {B.SKIN: "skin", _FAR(B.SKIN): "skin", BEARD: "fur", BEARD_LT: "fur", BONNET: "fur",

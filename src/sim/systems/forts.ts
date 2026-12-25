@@ -31,6 +31,7 @@ import { centreDist, edgeDist, isAheadOrLevel, pOf, xOf } from '../geometry';
 import { scaleCenti, type FortRules, type UnitRules } from '../rules';
 import { isUnder } from '../sig2bRules';
 import { NEVER, NO_TARGET, slotFort, type Ctx, type UnitRt } from '../state';
+import { isLed } from '../leadRules';
 import { alive, findUnit, spawnFort, spawnUnit, unitRules } from '../units';
 import { loadoutLevelBp } from './powers';
 import { fireProjectile } from './projectiles';
@@ -72,7 +73,7 @@ export function padContext(ctx: Ctx, side: Side, fr: FortRules, taken: readonly 
     const r = unitRules(ctx, u);
     const p = pOf(u.x, side);
     if (u.side === side) {
-      own.push({ id: u.id, p, air: u.air, summoned: u.summoned, leaping: u.leapEnd > 0, structure: u.fort !== undefined });
+      own.push({ id: u.id, p, air: u.air, summoned: u.summoned, leaping: u.leapEnd > 0, structure: u.fort !== undefined, ...(isLed(ctx, u) ? { led: true } : {}) });
     } else if (!u.fort) {
       // Enemy forts stand on their own pads, never within reach of ours; they never move. Current speed
       // (research, Charge with War Horns, speed buffs and slows) for a unit that moved last tick, card

@@ -61,7 +61,7 @@ LOOK_SHADE = {"shadow": 0.84, "core": 0.18, "core_width": 0.30, "gradient": 2.0,
 # the head (Track FACES, item 55 T-R2): the Bronze bruiser (a square jaw, a broken nose, small deep-set eyes under an
 # angry brow) with his own curly black beard: the age's starter citizen-soldier, a stocky build
 HEAD_TYPE = H.card("bronze", "bruiser", hair=None, beard=None, brow="angry", brow_w=1.3, lid=0.28, lid_tilt=1.2,
-                   look=(0.25, 0.0), tone="olive")
+                   look=(0.25, 0.0), tone="ebony")
 BUILD = "stocky"
 SKIN, HAIR = H.head_colors(HEAD_TYPE, B.SKIN, B.HAIR)
 _FAR = lambda c: CL.scale(c, B.V3_FAR)        # noqa: E731 (sandal_legs_v3 darkens the far leg)

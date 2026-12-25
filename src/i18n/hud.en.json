@@ -290,7 +290,12 @@
       "fortTaken": "Taken",
       "fortSiege": "Siege: forts crumble",
       "fortPadKind": "Camps only",
-      "fortEmpty": "No fort in this age's plan"
+      "fortEmpty": "No fort in this age's plan",
+      "leadRing": "Lead in {s} s",
+      "leadCant": "That one can't be led",
+      "leadNone": "No troop on the lane",
+      "strikeReload": "Strike in {s} s",
+      "strikeFirst": "Lead a troop first"
     },
     "inField": "In field",
     "fort": {
@@ -388,6 +393,17 @@
       "awaySub": "Counts as a Retreat",
       "pill": "LIVE",
       "catchUpWhy": "The match ran on while you were away"
+    },
+    "lead": {
+      "strike": "Strike",
+      "rejoin": "Rejoin",
+      "ring": "{s} s",
+      "backAria": "Walk back",
+      "forwardAria": "Walk forward",
+      "strikeAria": "Strike: a heavy blow",
+      "rejoinAria": "Stop leading",
+      "pip": "Lead: tap one of your troops",
+      "pipKeys": "Lead: click a troop, or press C"
     }
   }
 }

@@ -16,6 +16,7 @@
 import type { CardId } from '@/contracts';
 import { BP, MILLI, TICKS_PER_SECOND } from '@/core';
 import type { CardBook, TurretCard, UnitCard } from './book';
+import { raiderUnblocked } from './estimate';
 import type { SeenUnit, View } from './view';
 
 // ---------------------------------------------------------------------------------------------
@@ -77,6 +78,18 @@ export function gateGuarded(v: Pick<View, 'mine' | 'queue'>, book: CardBook): bo
 export function tunnelGuardWanted(v: Pick<View, 'foes' | 'mine' | 'queue'>, book: CardBook): boolean {
   const due = v.foes.some((u) => (u.burrowed === true ? surfaceEta(u) <= TUNNEL_GUARD_LEAD_TICKS : u.def?.sig?.tunnel != null && !u.air && u.p <= TUNNEL_GUARD_NEAR));
   return due && !gateGuarded(v, book);
+}
+
+/**
+ * The same gate guard against a raid (F2, PLAN-2 8.1 item 5; V+, drop-2 content only, `CardBook.sig2Active`): an
+ * enemy raider that no own melee troop or fort stops before the gate (`raiderUnblocked`), and no guard at the gate or
+ * queued. Drop 2's late raiders run past shooter armies, and the bots answered a raider-only rush with turrets alone
+ * (36% of `short.medieval` games against tier VII at today's HP, 16% on drop 1). One troop at a time, as for tunnels:
+ * a raid column stops at the first melee troop it meets.
+ */
+export function raidGuardWanted(v: Pick<View, 'foes' | 'mine' | 'myForts' | 'queue'>, book: CardBook): boolean {
+  if (!book.sig2Active || gateGuarded(v, book)) return false;
+  return v.foes.some((u) => raiderUnblocked(u, v));
 }
 
 /** A turret that hits the gate itself (the gate zone: the Steam Hammer) scores this much more against tunnelers. */

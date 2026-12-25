@@ -6,6 +6,8 @@
  * Bots see only the delayed `Observation` (A7.1) and issue ordinary `Command`s.
  */
 export { createBot } from './createBot';
+export { AI_RULES, createBotWithRules, counterDepthSpan, parseRules, tierWithSwitchesOff } from './rules';
+export type { AiRuleId, AiRules, HomeTraceEntry } from './rules';
 export type { AiBotController } from './controller';
 export { UtilityController, traceLine } from './controller';
 export { ScriptedController, GROGG_SCRIPT, parseScript, parseScriptFull } from './scripted';

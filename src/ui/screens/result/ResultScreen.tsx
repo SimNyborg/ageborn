@@ -63,7 +63,11 @@ import {
   type ResultStage,
 } from '../model/result';
 import { useMatchStarter } from '../shared/MatchStarter';
-import { generalLook, resolveLook } from '../../components/Avatar';
+import { Avatar, generalLook, resolveLook } from '../../components/Avatar';
+import { FrameSwap, RankBadge } from '../../components/ranks/RankBadge';
+import { badgeForRank } from '../../components/ranks/rankBadgeArt';
+import { FRAME_COLORS } from '../../components/avatar/ProfileArt';
+import { opensArmy, rankById, rankLabel, rankProgress, ranksOn } from '../model/ranks';
 import { hudTeamColors } from '../../hud/model';
 import { MomentSlot } from './victory/MomentSlot';
 import { lastMove, momentFlags, momentPreview, moveById, pickMove, type VictoryMoveDef } from './victory/moves';
@@ -83,7 +87,7 @@ const COLLECTED = new WeakSet<object>();
 /** When the wallet moment starts after the summary row: once its pills have risen in (`ui-enter`, 320 ms). */
 export const RESULT_COLLECT_DELAY_MS = 360;
 
-/** The Amber and the Dust a Result shows as earned: its Amber and Dust steps and each found feat's Dust. */
+/** The Amber and the Dust a Result shows as earned: its Amber and Dust steps, each found feat's and each promotion's Dust. */
 export function resultCurrency(rewards: readonly RewardStep[], content: Content): { amber: number; dust: number } {
   let amber = 0;
   let dust = 0;
@@ -91,6 +95,7 @@ export function resultCurrency(rewards: readonly RewardStep[], content: Content)
     if (r.kind === 'amber') amber += Math.max(0, r.amount);
     else if (r.kind === 'dust') dust += Math.max(0, r.amount);
     else if (r.kind === 'feat') dust += Math.max(0, content.feats.list[r.featId]?.dust ?? 0);
+    else if (r.kind === 'rank') dust += Math.max(0, r.dust);
   }
   return { amber, dust };
 }
@@ -462,6 +467,82 @@ function FeatStage(p: { featId: string }) {
   );
 }
 
+/**
+ * A promotion (queue item 9; design item9-item1 6.11): the new badge stamps in, then the rank's name and its line;
+ * the first rank of an army adds "Called up", and a rank with a frame shows it with Wear it (or Wearing it, when the
+ * promotion already put it on).
+ */
+function RankStage(p: { step: Extract<RewardStep, { kind: 'rank' }>; animate: boolean }) {
+  const { t, content, locale, save, services } = useUi();
+  const r = rankById(content, p.step.rank);
+  const s = save.value;
+  const frame = p.step.frame ? content.cosmetics.frames.find((f) => f.id === p.step.frame) : undefined;
+  const worn = frame !== undefined && s.profile.frame === frame.id;
+  // The call-up (design 6.10): the old frame drops away and the new one slams on. It plays when the promotion put the
+  // frame on (from the army before's service frame) and when the player taps Wear it (from what they wore).
+  const [wornAt, setWornAt] = useState<string | null>(() => (r && worn && p.animate ? previousServiceFrame(content, r.index) : null));
+  if (!r) return null;
+  const top = r.index === content.ranks.list.length;
+  return (
+    <RewardRow
+      testid={`reward-rank-${r.id}`}
+      icon={<RankBadge {...badgeForRank(r.index)} size={46} label={rankLabel(t, content, r)} {...(p.animate ? { stamp: top ? 'grand' : 'rank' } : {})} />}
+      label={t('ui.rank.promoted')}
+      value={
+        p.step.dust > 0 ? (
+          <span class="result-reward__dust" data-currency="dust">
+            <DustIcon size={22} /> {formatSigned(p.step.dust, locale)}
+          </span>
+        ) : undefined
+      }
+      tone="good"
+    >
+      <span class="result-rank__name">{t(r.nameKey)}</span>
+      {opensArmy(content, r) ? <span class="result-rank__call">{t('ui.rank.calledUp', { army: t(content.ranks.armyKeys[r.army]) })}</span> : <span class="result-rank__line">{t(r.lineKey)}</span>}
+      {frame ? (
+        <span class="result-rank__frame" data-testid="reward-rank-frame">
+          {wornAt !== null ? (
+            <FrameSwap from={wornAt} to={frame.id} size={40} testid="reward-rank-swap">
+              <Avatar spec={s.profile.avatar} size={40} crop="head" frameColor={FRAME_COLORS[frame.id] ?? FRAME_COLORS.none!} label={t(frame.nameKey)} />
+            </FrameSwap>
+          ) : (
+            <Avatar spec={s.profile.avatar} size={40} crop="head" ring={frame.id} frameColor={FRAME_COLORS[frame.id] ?? FRAME_COLORS.none!} label={t(frame.nameKey)} />
+          )}
+          <span class="result-rank__frame-text">
+            <small>{t('ui.rank.newFrame')}</small>
+            <b>{t(frame.nameKey)}</b>
+          </span>
+          {worn ? (
+            <span class="result-rank__worn" data-testid="reward-rank-worn">
+              <CheckIcon size={16} /> {t('ui.rank.worn')}
+            </span>
+          ) : (
+            <Button
+              kind="secondary"
+              size="s"
+              testid="reward-rank-wear"
+              onClick={(e: Event) => {
+                e.stopPropagation();
+                setWornAt(s.profile.frame);
+                services.setProfile({ frame: frame.id });
+              }}
+            >
+              {t('ui.rank.wear')}
+            </Button>
+          )}
+        </span>
+      ) : null}
+    </RewardRow>
+  );
+}
+
+/** The service frame of the last rank before `index` that has one ('none' for the first army). */
+function previousServiceFrame(content: Content, index: number): string {
+  let id = 'none';
+  for (const r of content.ranks.list) if (r.index < index && r.frame) id = r.frame;
+  return id;
+}
+
 function Stage(p: { stage: ResultStage; animate: boolean }) {
   const st = p.stage;
   switch (st.kind) {
@@ -472,6 +553,8 @@ function Stage(p: { stage: ResultStage; animate: boolean }) {
       return <ProgressStage progress={st.progress} />;
     case 'feat':
       return <FeatStage featId={st.featId} />;
+    case 'rank':
+      return <RankStage step={st.step} animate={p.animate} />;
   }
 }
 
@@ -900,13 +983,17 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
     replay: () => info.replayIndex !== null && services.watchReplay(info.replayIndex),
   };
 
+  // Queue item 9 (behind the ranks switch): the portrait's rank badge, after this match's count.
+  const heroRankDef = ranksOn(content) ? rankProgress(save.value, content).rank : null;
+  const heroRank = heroRankDef ? { index: heroRankDef.index, label: rankLabel(t, content, heroRankDef) } : null;
+
   // Leaving for the next step: draw nothing for the frame before the effect runs.
   if (after) return <section class="ui-screen result" data-screen="result" aria-hidden="true" />;
   return (
     <ResultLayout
       kind={kind}
       title={t(BANNER_KEYS[kind])}
-      hero={<ResultHero key={momentOn ? 'wait' : 'show'} spec={save.value.profile.avatar} kind={kind} reduce={reduce || MOMENT_PLAYED.has(info)} waiting={momentOn} />}
+      hero={<ResultHero key={momentOn ? 'wait' : 'show'} spec={save.value.profile.avatar} kind={kind} reduce={reduce || MOMENT_PLAYED.has(info)} waiting={momentOn} rank={heroRank} />}
       confetti={celebrated}
       revealed={!momentOn && MOMENT_PLAYED.has(info)}
       moment={

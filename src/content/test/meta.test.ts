@@ -497,7 +497,9 @@ describe('Cosmetics and skins (A5.8)', () => {
     for (const b of cosmetics.banners.slice(1)) {
       expect(arenas.list[b.arena - 1]?.gateRewards).toContainEqual({ kind: 'banner', banner: b.id });
     }
-    expect(cosmetics.frames.map((f) => f.codexLevel)).toEqual([5, 15, 25, 35, 45, 55, 65, 75]);
+    expect(cosmetics.frames.filter((f) => f.codexLevel !== undefined).map((f) => f.codexLevel)).toEqual([5, 15, 25, 35, 45, 55, 65, 75]);
+    // queue item 9: the nine service frames come after them, unreleased until their art ships
+    expect(cosmetics.frames.filter((f) => f.rank !== undefined).map((f) => [f.rank, f.released])).toEqual([2, 6, 11, 16, 21, 26, 31, 36, 40].map((r) => [r, false]));
     expect(cosmetics.titles.map((t) => t.id)).toEqual([
       'recruit', 'firestarter', 'evolver', 'mammoth_tamer', 'collector', 'siege_scholar', 'last_stander', 'speedrunner',
       'veteran', 'curator', 'wardens_bane', 'conqueror', 'ageborn', 'card_scout', 'archivist', 'master_smith', 'grand_curator',

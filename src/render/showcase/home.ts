@@ -54,6 +54,8 @@ export interface HomeStageTroop {
   slot: 0 | 1;
   card: CardId;
   skin?: SkinId | null;
+  /** P3: the card's level (yours; absent: L1): the troop wears its level marks (the island hides the ground trim). */
+  level?: number;
   x: number;
   y: number;
 }
@@ -237,6 +239,14 @@ function drawnBox(a: Actor): { front: number; back: number; top: number } | null
   return facingOf(a.side) > 0 ? { front: b.maxX, back: -b.minX, top } : { front: -b.minX, back: b.maxX, top };
 }
 
+/** P3: the level's trim (the level marks ride on its tiers: L4 bronze, L7 silver, L10 gold). */
+function levelTrim(level: number): UnitPose['levelTrim'] {
+  if (level >= 10) return 'gold';
+  if (level >= 7) return 'silver';
+  if (level >= 4) return 'bronze';
+  return 'none';
+}
+
 const troopKey = (t: HomeStageTroop): string => `${t.side}${t.slot}|${t.card}|${t.skin ?? ''}`;
 const poleKey = (p: HomeStagePole): string => `${p.side}|${p.x}|${p.y}|${p.height}|${p.baseFlag ?? ''}|${p.nationalFlag ?? ''}|${p.grey ? 1 : 0}`;
 
@@ -336,6 +346,13 @@ export class HomeStage implements HomeStageHandle, SharedAppUser {
       if (patch.poles || (patch.teamPreset !== undefined && patch.teamPreset !== prev.teamPreset) || patch.island) this.syncPoles();
       // a deck switch, the opponent found, the team colours, or the spots moved (review M N3, N4)
       if (patch.troops || (patch.teamPreset !== undefined && patch.teamPreset !== prev.teamPreset) || patch.island) void this.syncTroops();
+      // P3: a level-up while Home is open: the troop on the island takes its new marks
+      if (patch.troops) {
+        for (const a of this.actors.values()) {
+          const t = patch.troops.find((x) => x.side === a.side && x.slot === a.slot && x.card === a.card);
+          if (t) a.pose.levelTrim = levelTrim(t.level ?? 1);
+        }
+      }
       this.place();
     }
     // after the troops' own lease, so a sheet moving from the preload onto the island is never let go between
@@ -815,7 +832,7 @@ export class HomeStage implements HomeStageHandle, SharedAppUser {
       // the first troops come with the layer's own cross-fade; a later arrival pops in (the spawn below)
       fadeInMs: -1,
       vanishMs: -1,
-      pose: { x: at.x, y: homeY, facing: facingOf(t.side), hpBp: 10000, shieldBp: 0, stunned: false, frozen: false, alpha: 1, levelTrim: 'none', roleGlyph: def.group ?? 'infantry' },
+      pose: { x: at.x, y: homeY, facing: facingOf(t.side), hpBp: 10000, shieldBp: 0, stunned: false, frozen: false, alpha: 1, levelTrim: levelTrim(t.level ?? 1), roleGlyph: def.group ?? 'infantry' },
       variant: null,
     };
     this.scene.addChild(view.root);

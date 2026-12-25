@@ -23,14 +23,23 @@
  *   `backstep`, `tunnel`, `overrun`, `rampage` (the ability), `spotting` (`economy.spotting`, every card: no
  *   `.<card>` form) and `marks` (the `mark` statuses of every `onHit`: the Spotting marker, the Sunder flares). G2's
  *   drop-2 scenarios read a kind's value with it on and off on paired seeds.
- * - `line.<card>`: `<card>` gets the `line` formation role and the Firing Line and the Square are switched on with
- *   the A18.17.5 starting values (drop 2's rule, built in drop 1; the G2 Square scenario).
+ * - `today.<card>`: the content plus today's `<card>` as a twin card, `<card>_today` (the reference content's rules
+ *   under its own id, with the drop's counter rows of `<card>`): a baseline card's G1 probe plays the baseline deck
+ *   with the twin in the card's slot against the drop's baseline (PLAN-2 8.1 item 3, the Carbineer, 2026-12-25).
+ * - `line.<card>`: `<card>` gets the `line` formation role and the Firing Line and the Square are switched on: with
+ *   the content's own numbers where it has them (drop 2), else with the A18.17.5 starting values (drop 1, where they
+ *   are off; the G2 Square scenario).
  *
  * The variant's hash names it (`<hash>~<variant>`), so a variant run never passes for the content itself.
  */
 import type { AbilityDef, AttackDef, CardId, CompiledContent, FormationKind, FormationLinkRules, StatusKind, UnitDef } from '../../src/contracts';
 import { mergePatch } from '../lib/patch';
 import { dropOfContent, referenceContent, signatureDrop } from '../lib/signatures';
+
+/** The twin id of today's `card` in a `today.<card>` variant. */
+export function todayTwin(card: CardId): CardId {
+  return `${card}_today` as CardId;
+}
 
 /** The link formations a variant can switch off. */
 export const LINK_FORMATIONS: readonly Exclude<FormationKind, 'testudo'>[] = ['shieldWall', 'phalanx', 'wedge', 'pack', 'firingLine', 'square'];
@@ -93,7 +102,7 @@ export function isVariantId(id: string): boolean {
   if (k && (OFF_KINDS as readonly string[]).includes(k[1] as string)) return k[1] !== 'spotting' || k[2] === undefined;
   const m = /^links\.off\.(\w+)$/.exec(id);
   if (m) return (LINK_FORMATIONS as readonly string[]).includes(m[1] as string);
-  return /^(?:line|cover\.off|revert)\.[a-z0-9_]+$/.test(id);
+  return /^(?:line|cover\.off|revert|today)\.[a-z0-9_]+$/.test(id);
 }
 
 /**
@@ -139,6 +148,20 @@ function build(base: CompiledContent, id: string): CompiledContent {
     for (const a of was.abilities) if (a.kind === 'summon' && ref.units[a.card]) units[a.card] = ref.units[a.card] as (typeof units)[CardId];
     return { ...base, units };
   }
+  const today = /^today\.([a-z0-9_]+)$/.exec(id);
+  if (today) {
+    const ref = referenceOf(base);
+    const card = today[1] as CardId;
+    const was = ref.units[card];
+    if (!was || !base.units[card]) throw new Error(`variant ${id}: "${card}" is not a unit of both contents`);
+    const twin = todayTwin(card);
+    const units = { ...base.units, [twin]: { ...was, id: twin } };
+    // the bots read the twin as they read the drop's card (its counter rows), so only its rules differ
+    const counters: Record<CardId, Record<CardId, number>> = {};
+    for (const [a, row] of Object.entries(base.counters)) counters[a] = row[card] !== undefined ? { ...row, [twin]: row[card] as number } : row;
+    if (base.counters[card]) counters[twin] = { ...base.counters[card] };
+    return { ...base, units, counters };
+  }
   const kind = /^([a-z]+)\.off(?:\.([a-z0-9_]+))?$/.exec(id);
   if (kind && (OFF_KINDS as readonly string[]).includes(kind[1] as string)) {
     const k = kind[1] as OffKind;
@@ -171,7 +194,12 @@ function build(base: CompiledContent, id: string): CompiledContent {
     const card = line[1] as CardId;
     if (!base.units[card]) throw new Error(`variant ${id}: unknown unit "${card}"`);
     const linkLu = links?.linkLu ?? 48;
-    return mergePatch(base, { units: { [card]: { formation: 'line' } }, economy: { formation: { links: { linkLu, ...LINE_LINKS } } } });
+    // the content's own Firing Line and Square when it has them (drop 2, or a --patch of it); the starting values only
+    // where it has none (drop 1): until 2026-12-25 the starting values replaced the content's, so a tuned Square
+    // never reached the G2 scenarios (PLAN-2 8.1 item 6)
+    const firingLine = links?.firingLine ?? LINE_LINKS.firingLine;
+    const square = links?.square ?? LINE_LINKS.square;
+    return mergePatch(base, { units: { [card]: { formation: 'line' } }, economy: { formation: { links: { linkLu, firingLine, square } } } });
   }
   throw new Error(`unknown content variant "${id}"`);
 }

@@ -505,6 +505,16 @@
       "soundVolumeDb": -5,
       "soundGapMs": 120
     },
+    "lead.strike.hit": {
+      "hitstopLocalMs": { "victim": 70, "attacker": 45 },
+      "jitterPx": 2,
+      "trauma": 0.14,
+      "kickPx": 2.5,
+      "particles": [{ "effectId": "fx.charge_hit", "count": 1, "priority": 3 }],
+      "sound": "clash_crash",
+      "soundVolumeDb": -4,
+      "soundGapMs": 120
+    },
     "sig.shove.hit": { "particles": [{ "effectId": "fx.shove_dust", "count": 1, "priority": 2 }], "sound": "stagger_thud", "soundGapMs": 120 },
     "sig.glance.soft": { "particles": [{ "effectId": "fx.cover_glance", "count": 1, "priority": 2 }], "sound": "shield_glance", "soundVolumeDb": -1, "soundGapMs": 90 },
     "sig.glance.hard": { "particles": [{ "effectId": "fx.cover_glance", "count": 1, "priority": 2 }], "sound": "shield_glance", "soundGapMs": 90 },

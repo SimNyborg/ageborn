@@ -44,8 +44,9 @@ def install(slug, out):
         elif os.path.exists(d):
             os.remove(d)
     print(f"  installed {AGE}/{slug}", flush=True)
-    from ageborn_art import damage
+    from ageborn_art import damage, levelmarks
     damage.install_entry(slug, out, AGE)   # the render's damage spots and body trackers into the age bundle
+    levelmarks.install_entry(slug, out, AGE)   # P3: the level marks' spots into the age's marks bundle
 
 
 def main():
