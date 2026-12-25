@@ -43,8 +43,8 @@ SLUG = "foot_samurai"
 GAIT_NAME = "biped"
 NAME = "Foot Samurai"
 HEIGHT_LU = 68
-CANVAS = (300, 232)
-FEET = (112, 206)
+CANVAS = (370, 232)
+FEET = (190, 206)
 ANCHORS = {"head": (2, 66), "hitCenter": (0, 32)}
 NO_RETIME = True
 
@@ -403,7 +403,7 @@ def _die(k):
         "thigh_r": {"r": 8 * (1 - stiff) + 6 * flop}, "shin_r": {"r": -14 * flop},
         "thigh_l": {"r": -6 * (1 - stiff)}, "shin_l": {"r": -8 * flop},
         # the pole snaps on the slam: the banner folds down over the shoulder
-        "banner": {"r": [4, 8, 2, -6, -16, 34, 22, 26, 25, 25][k]},
+        "banner": {"r": [4, 8, 2, -6, -16, -30, -46, -40, -42, -42][k]},
         "saya": {"r": [0, 0, 0, -10, -30, -62, -70, -66, -68, -68][k]},
     }, SHEATHED)
     if k >= 5:   # the snapped top half slides off past his head
