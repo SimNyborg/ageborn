@@ -45,3 +45,15 @@ All three nits are done too: Forage is dropped, Comet Mine is now Ore Crane, and
 
 Nit:
 - N1. A9 says the overlays compose "the signature drop first, then item 12's overlay, then the Mint (`mintContentFor` takes the base the others built)". The code cannot do that: `mintContentFor({ signatures })` patches the raw tables (`applySignatures`, then `applyMint`, then compile), while item 12's `withUpgradePaths(content)` takes compiled content. The order that works with both branches as they are is drop, then Mint, then paths: `withUpgradePaths(mintContentFor({ signatures }))`. Fix the sentence to say that.
+
+## mint-42 phase 1 round 1: FIX
+Judged: origin/mint-42 694dc36, re-checked at the head 1622830. Switch off: 13 headless matches identical to the base acdc55b (hash, ticks, winner, reason) at both commits, across tiers 3-10, all three formats, two proxies and four fort plans; content hash unchanged (7261ed9b); goldens 01-18 pass; tsc and eslint clean. Switch on: the mint tests pass, and probes confirm Bounty Hunters on the killer pays 97.5 with no XP, a destroyed scaffold pays 75 and never pays out, a Mint that closes with enemies at it pays nobody, and a Mint standing through its owner's evolve pays all ten payouts. The rules match the owner's answers.
+1. **The eight card texts phrase one rule seven ways.** In `src/i18n/content.en.json`, `gold_sluice` to `ore_crane` say the Mint "closes / shuts / locks up / runs dry / seals / powers down / runs out of rock", and the bounty is said four ways. The copy guide's "Keyword templates" want one sentence shape per rule (ai-tells COPY-8). Fix:
+   - add a "Mint" row to the copy guide's keyword templates: "Mint: pays 25 gold every 10 s, ten times, then closes. Breaking it pays the enemy 75 gold.";
+   - make each Mint text its own one-line flavour followed by that template, word for word.
+Nits:
+- N1. The `mint()` builder in `src/content/raw/fortKit.ts` says its sounds are "tagged in the audio manifest", but no audio file changed. Tag `turret_build`, `coin_gain` and `base_hit` as Mint placeholders when phase 3 maps the sounds, or fix the comment. `base_hit` as a building's collapse is a stand-in to replace.
+- N2. Your report's first smoke look (spam 70%, the Mint against the wall at +15 in Stone and +40 in Medieval) is an early warning for phase 4's levers, not a phase 1 fault.
+
+## mint-42 phase 2 round 1: PASS
+Judged: db30039 with 1622830's estimate. `src/ai/mint.ts` follows A4 (tier III+; slot ready and gold ≥ 150 + float; no enemy ground troop in the bot's half and no wave worth 300+ within 900 lu of mid-lane; army ≥ 0.8 × the enemy's; pays back 10 s before the observed Siege tick; VII+ never while banking; the most rearward safe Home pad; a `mint` saving goal; push gate D at 1 × price; the raid cut from V; the `mintIntoWave` mistake last in the pick order). The estimate counts payouts from the public purse; on live content Ledger still brings her wall. Switch-off matches and goldens hold; the AI tests pass; tsc and eslint clean.
