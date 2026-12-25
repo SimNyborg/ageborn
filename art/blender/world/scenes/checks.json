@@ -298,12 +298,12 @@
   "sizes": {
    "back.webp": 14138,
    "far.webp": 23842,
-   "layers.json": 2109,
-   "mid.webp": 38444,
+   "layers.json": 2110,
+   "mid.webp": 38292,
    "props.webp": 5230,
    "thumb.webp": 4746
   },
-  "total": 88509
+  "total": 88358
  },
  "modern.classic": {
   "rule": {
