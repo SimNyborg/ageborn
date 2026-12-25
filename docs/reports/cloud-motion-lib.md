@@ -93,6 +93,16 @@ them (the variants and `vary` give each a different tempo and arc).
   exercised by a smoke run of the library, not rendered.
 - Batch 1 (Commons from Stone up, `ready` clips) waits for "GO batch 1".
 
+## Round 2 nit (2026-12-25)
+
+`tuskback.x.json` (and its HD and woolly twins) lost `"poseSheet": ""` and `"drop": null`. That is the pipeline's
+current output, not a loss: `pipeline.py` tags only pose sheets (`*.sigN.x.json`) with `poseSheet` and `drop`, and
+`split_pose_sheets.py` pops both keys from the plain extras sheet. The empty pair was residue from an older split. No
+reader needs it: `gen_unit_manifest.mjs` checks the keys only on pose sheets, the runtime takes pose sheets from the
+generated manifest (`manifest.units.ts`, `poseSheetsOf`), and Bonker's and Pebbler's extras sheets have been without
+the keys since batch 0 with the integrity tests green. 36 of 241 extras sheets still carry the empty pair; they lose it
+when they are next rendered.
+
 ## Open questions
 
 None at the moment.
