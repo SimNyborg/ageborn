@@ -342,7 +342,6 @@
     "powder_monkey": {
       "name": "Powder Monkey",
       "desc": "Raider: very fast, and his powder scoop deals double damage to the enemy base. When he falls, his little cask pops and hurts enemies close by.",
-      "sig": { "desc": "Runs past enemy shooters for the base, where his scoop deals double. When he falls, his little cask pops. Any melee troop stops him." },
       "strong": "All-shooter armies and turtles: he runs past them to the gate.",
       "weak": "Any melee troop in his way, such as the Corsair or the Highlander. Shoot him early: his cask pops where he falls."
     },
@@ -412,7 +411,7 @@
     "grand_marshal": {
       "name": "Grand Marshal",
       "desc": "Legendary commander. His sabre sweep hits 2 enemies, nearby allies deal 15% more damage, and every 10 s he calls a cannonball onto the nearest enemy within 400.",
-      "sig": { "desc": "Every 8 s he orders the advance: nearby allies move 20% faster and hit 15% harder for 4 s. His sabre sweeps two, and every 10 s he calls a cannonball onto the nearest enemy within 400." },
+      "sig": { "desc": "Every 7 s he orders the advance: nearby allies move 20% faster and hit 15% harder for 4 s. His sabre sweeps two, and every 10 s he calls a cannonball onto the nearest enemy within 400." },
       "strong": "Making a cavalry wave land at once.",
       "weak": "The Wall Gunner and the Grenadier (triple damage to him), and the Voltigeurs, which hop away from his sabre."
     },
@@ -439,7 +438,6 @@
     "dispatch_rider": {
       "name": "Dispatch Rider",
       "desc": "Raider on a motorbike: the fastest Common, and its hits deal double damage to the enemy base.",
-      "sig": { "desc": "Runs past enemy shooters for the base on its motorbike, where its hits deal double. Any melee troop stops it." },
       "strong": "All-shooter armies and turtles: it rides past them to the gate.",
       "weak": "Any melee troop in its way, such as the Riveter, the Coal Miners or the Tinker's soldiers."
     },
@@ -484,7 +482,7 @@
     "armoured_car": {
       "name": "Armored Car",
       "desc": "Armored mech vehicle: stops at range 150 and sprays its turret machine gun at ground and air.",
-      "sig": { "desc": "Riveted armor: every hit it takes is 12 weaker. It stops at range 150 and sprays its machine gun at ground and air." },
+      "sig": { "desc": "Riveted armor: every hit it takes is 11 weaker. It stops at range 150 and sprays its machine gun at ground and air." },
       "strong": "Coal Miners, Carbineers and other small fire.",
       "weak": "The Riveter (ignores armor), and the Harpoon Gunner and the Steam Driller (triple damage)."
     },
@@ -798,7 +796,7 @@
     "steam_golem": {
       "name": "Steam Golem",
       "desc": "Armored steam machine. Piston Punch: the first hit of each fight deals double damage and knocks the target back.",
-      "sig": { "desc": "After a clear run it charges: faster, and its piston punch deals double and knocks back. Slows and stops end the charge." },
+      "sig": { "desc": "After a clear run it charges: its piston punch deals double and knocks back. Slows and stops end the charge." },
       "strong": "Carbineer lines and other shooters caught in open lane.",
       "weak": "Coal Miners that eat the charge, and the Steam Driller and the Harpoon Gunner (braced, triple damage)."
     },
@@ -1379,7 +1377,7 @@
     }
   },
   "kw": {
-    "momentum": { "name": "Momentum", "rule": "After a clear run on Charge, it charges: it moves faster and its first hit deals double. A slow, a stop, a knockback or another stance ends the charge." },
+    "momentum": { "name": "Momentum", "rule": "After a clear run on Charge, it charges: its first hit deals double. A slow, a stop, a knockback or another stance ends the charge." },
     "cover": { "name": "Cover", "rule": "Its shield covers it and the troops just behind it: they take less from straight shots. Arcs, splash, melee and powers pass." },
     "hardened": { "name": "Hardened", "rule": "Every hit it takes is a little weaker, so small hits barely hurt. Big hits still do." },
     "shatter": { "name": "Shatter", "rule": "Its hits smash shields and ignore cover and armor." },

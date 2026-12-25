@@ -5084,6 +5084,11 @@ PLAN-3 section 6.2, K3a; DESIGN A18.17.18. Choices where the design left one (th
 - **Displacement and standing** (ruling 14.1, REVIEW-D3S 2): a knockback, pull or drag (step 13) does not stop a troop
   from standing at the next search if it stood still through the movement step after it; only displacements inside
   the movement step (a Pounce or Blink landing, a Backstep hop) wait a further step. Asked the lead (question 8).
+- **Drop 2 F2 round 3** (SIG-LEAD, 2026-12-25; PLAN-2 8.7):
+  - The Powder Monkey and the Dispatch Rider are held back (owner, option b). They keep today's card under the Raider chip.
+  - The Steam Golem's Momentum charges at today's pace: a `chargeSpeedBp` per card, 0 for the Golem, +25% for the Cuirassier.
+  - The Iron Mantlet's HP is 380, the Grand Marshal's War Cry fires every 7 s, and the Armoured Car's Hardened is 11.
+  - These are drop-2 numbers only. The live game, drop 1, the goldens and SIM_VERSION 10.0.0 do not move.
 
 ## Item 55, P6 CAMPAIGN AND CAPSULES (FIX55-CAMPAIGN; WP8 meta, WP10 save, WP11 UI; 2026-12-25)
 
