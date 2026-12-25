@@ -38,7 +38,8 @@ Branch `d3-sim-b` from `main-ipy06f` at 6159b8b (M0 merged: `src/contracts/conte
 | 172c7039, 23f34d6d | Report: full suite and build results |
 | 7f3bf659 | Review round 1: items 1 and 2 and the nits |
 | e0656c2f | Report: round 2 answered |
-| (this push) | Merge of `main-ipy06f` 06266742; the lead's rulings 14.1 (items 6 and 7) |
+| 81c90e42 | Merge of `main-ipy06f` 06266742; the lead's rulings 14.1 (items 6 and 7) |
+| (this push) | Report: full suite and build on the merged tree |
 
 ## How to use each kind (for CONTENT-3, VIEW-3, AI-3, GATES-3)
 
@@ -157,7 +158,8 @@ New files: `src/sim/sig3bRules.ts`, `src/sim/primed.ts`, `src/sim/systems/hardli
 
 - `npx tsc -p tsconfig.json --noEmit`, `npx tsc -p tsconfig.node.json --noEmit`, `npx eslint src/sim`: clean.
 - `npx vitest run src/sim src/ai src/content src/render`: 158 files, 2,857 tests green (goldens 01-18 included).
-- Whole suite `npx vitest run`: 475 files, 10,222 tests green (2 skipped; skips are not in K3b files). `npm run build`: green.
+- Whole suite `npx vitest run` on the merged tree (81c90e42): 502 files, 10,434 tests green (1 file and 3 tests
+  skipped, none in K3b files). `npm run build`: green.
 - Saves: no save change (`SAVE_VERSION` stays 17; no field of `SaveDoc` touched). `SIM_VERSION` stays 10.0.0.
 
 ## What waits, and for what
