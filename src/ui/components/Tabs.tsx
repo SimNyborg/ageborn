@@ -1,14 +1,19 @@
 /**
  * Tabs (WAI-ARIA tabs pattern with a roving tab index: arrows, Home and End move between tabs and
  * select them) and the age picker built on it (War Plan age tabs, collection filter).
+ *
+ * A strip wider than its box scrolls sideways (item 55 audit 2, ui-6): the selected tab always scrolls fully into
+ * view (on open and on every change), and an edge fade marks each side that has more tabs, so no label is cut
+ * without a sign that the strip goes on.
  */
 import { ageNameKey } from '@/content/keys';
 import type { AgeId } from '@/contracts';
 import type { ComponentChildren } from 'preact';
-import { useRef } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { AGE_COLOR, AgeGlyph } from './icons';
 import { rovingNextIndex } from './keys';
 import { useKit } from './kit';
+import { reducedMotion } from './motion';
 
 export interface TabItem<V extends string> {
   value: V;
@@ -43,6 +48,46 @@ export function Tabs<V extends string>(p: {
     from.current = prev.current < 0 ? null : prev.current < index ? 'left' : 'right';
     prev.current = index;
   }
+  const strip = useRef<HTMLDivElement>(null);
+  const [fade, setFade] = useState<{ start: boolean; end: boolean }>({ start: false, end: false });
+  const first = useRef(true);
+  // The selected tab scrolls into view inside the strip only (never the page); smoothly after the first time.
+  useLayoutEffect(() => {
+    const box = strip.current;
+    const tab = refs.current[index];
+    const instant = first.current;
+    first.current = false;
+    if (!box || !tab || box.scrollWidth <= box.clientWidth + 1) return;
+    const pad = 24;
+    const left = tab.offsetLeft - box.offsetLeft;
+    const right = left + tab.offsetWidth;
+    let to = box.scrollLeft;
+    if (left - pad < box.scrollLeft) to = left - pad;
+    else if (right + pad > box.scrollLeft + box.clientWidth) to = right + pad - box.clientWidth;
+    to = Math.max(0, Math.min(box.scrollWidth - box.clientWidth, to));
+    if (Math.abs(to - box.scrollLeft) < 1) return;
+    if (instant || reducedMotion(box) || typeof box.scrollTo !== 'function') box.scrollLeft = to;
+    else box.scrollTo({ left: to, behavior: 'smooth' });
+  }, [index]);
+  // The edge fades follow the scroll position and the strip's size.
+  useLayoutEffect(() => {
+    const box = strip.current;
+    if (!box) return;
+    const update = () => {
+      const max = box.scrollWidth - box.clientWidth;
+      const start = max > 1 && box.scrollLeft > 1;
+      const end = max > 1 && box.scrollLeft < max - 1;
+      setFade((f) => (f.start === start && f.end === end ? f : { start, end }));
+    };
+    update();
+    box.addEventListener('scroll', update, { passive: true });
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(update) : null;
+    ro?.observe(box);
+    return () => {
+      box.removeEventListener('scroll', update);
+      ro?.disconnect();
+    };
+  }, [p.items.length]);
   const change = (v: V) => {
     if (v !== p.value) kit.sound?.('ui_tab');
     p.onChange(v);
@@ -57,7 +102,15 @@ export function Tabs<V extends string>(p: {
     refs.current[target]?.focus();
   }
   return (
-    <div class={`ui-tabs ui-tabs--${p.variant ?? 'pill'}`} role="tablist" aria-label={p.label} data-testid={p.testid}>
+    <div
+      ref={strip}
+      class={`ui-tabs ui-tabs--${p.variant ?? 'pill'}`}
+      role="tablist"
+      aria-label={p.label}
+      data-testid={p.testid}
+      data-fade-start={fade.start ? '' : undefined}
+      data-fade-end={fade.end ? '' : undefined}
+    >
       {p.items.map((it, i) => {
         const on = it.value === p.value;
         return (

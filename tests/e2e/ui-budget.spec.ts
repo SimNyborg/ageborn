@@ -8,9 +8,10 @@
  *   (an allow-list with a reason per entry);
  * - primary count: more than one visible `[data-primary]`, or none where 2.4 names a primary;
  * - pulse count: more than one visible `[data-pulse]`, sampled every 250 ms;
- * - clipping: a `[data-clip-check]` whose content overflows it, or that is a whole pixel or more shorter
- *   than one line of its text (G1: WebKit squeezed the tab bar labels to 14 px of 16 where Chromium
- *   squeezed the icons);
+ * - clipping: a `[data-clip-check]` (or one of {@link CLIP_SELECTORS}) whose content overflows it, or that
+ *   is a whole pixel or more shorter than one line of its text (G1: WebKit squeezed the tab bar labels to
+ *   14 px of 16 where Chromium squeezed the icons); and a part that sticks out of the box that should hold it
+ *   ({@link CONTAINED}: a recap row cut by its panel, the selected tab scrolled out of its strip);
  * - page scroll: the UI root scrolls sideways;
  * - badges: more than 2 visible ready badges on Home.
  *
@@ -46,6 +47,9 @@ const PAGES: PageSpec[] = [
   { name: 'result-win', hash: 'screens/result-win/mid/{vp}', strict: true, primary: true },
   { name: 'result-loss', hash: 'screens/result-loss/mid/{vp}', strict: true, primary: true },
   { name: 'result-noCapsule', hash: 'screens/result-noCapsule/mid/{vp}', strict: true, primary: true },
+  // Item 55 audit 2, ui-6: a defeat with the longest tip, and a retreat; the recap may not cut a row or scroll.
+  { name: 'result-heavyGap', hash: 'screens/result-heavyGap/mid/{vp}', strict: true, primary: true },
+  { name: 'result-retreat', hash: 'screens/result-retreat/mid/{vp}', strict: true, primary: true },
   { name: 'card-pikeman', hash: 'screens/card-pikeman/mid/{vp}', strict: true, primary: true },
   { name: 'card-bonker', hash: 'screens/card-bonker/mid/{vp}', strict: true, primary: false },
   { name: 'pause-late', hash: 'screens/pause-late/mid/{vp}', strict: true, primary: true },
@@ -108,6 +112,7 @@ const PAGES: PageSpec[] = [
   { name: 'vs-player', hash: 'screens/vs-player/mid/{vp}', strict: true, primary: false },
   { name: 'result-player', hash: 'screens/result-player/mid/{vp}', strict: true, primary: true },
   { name: 'capsules', hash: 'screens/capsules/mid/{vp}', strict: true, primary: false },
+  { name: 'capsules-sundial', hash: 'screens/capsules-sundial/mid/{vp}', strict: true, primary: false },
   { name: 'progress', hash: 'screens/progress/mid/{vp}', strict: true, primary: false },
   { name: 'result-warPath', hash: 'screens/result-warPath/mid/{vp}', strict: true, primary: true },
   // Last Base Standing's Result: the reason line and the trophy row (A2.10.1; ranked since 2026-10-03).
@@ -163,6 +168,8 @@ const PAGES: PageSpec[] = [
   { name: 'collection', hash: 'screens/collection/mid/{vp}', strict: true, primary: false, timeout: 90_000 },
   { name: 'collection-new', hash: 'screens/collection/new/{vp}', strict: true, primary: false, timeout: 90_000 },
   { name: 'customize-backdrops', hash: 'screens/customize-backdrops/mid/{vp}', strict: true, primary: false },
+  // Item 55 audit 2, ui-6: the selected tab at the far end of the strip scrolls into view ("Quot" was cut).
+  { name: 'customize-quotes', hash: 'screens/customize-quotes/mid/{vp}', strict: true, primary: false },
   { name: 'customize', hash: 'screens/customize-troops/mid/{vp}', strict: false, primary: false },
   { name: 'settings', hash: 'screens/settings/mid/{vp}', strict: false, primary: false },
 ];
@@ -174,6 +181,23 @@ const PAGES: PageSpec[] = [
 const TARGET_ALLOW: { match: RegExp; reason: string }[] = [
   { match: /\bui-sr\b/, reason: 'visually hidden skip button for screen readers (0 x 0 on purpose)' },
   { match: /\bui-toast__text\b/, reason: 'the toast text is a secondary dismiss; the toast itself is 44 tall' },
+];
+
+/**
+ * Text that is checked for clipping without a `data-clip-check` of its own (item 55 audit 2, ui-6): the Result's
+ * recap rows and its tip, which a phone cut off at 844 x 390.
+ */
+const CLIP_SELECTORS = ['.result__stats li', '.result-tip__text'];
+
+/**
+ * Parts that must lie wholly inside the nearest box matching the second selector (item 55 audit 2, ui-6): a recap
+ * row inside its panel (no row cut mid-line, nothing scrolled away), the tip text inside the tip, and the selected
+ * tab inside its strip (a strip wider than the screen scrolls it into view; "Quot" was cut).
+ */
+const CONTAINED: [string, string][] = [
+  ['.result__stats li', '.result__recap'],
+  ['.result-tip__text', '.result-tip'],
+  ['[role=tab][aria-selected=true]', '[role=tablist]'],
 ];
 
 export interface Violation {
@@ -229,7 +253,7 @@ async function settle(page: Page): Promise<void> {
 /** Runs the DOM checks of 1.3 inside the UI root. */
 async function measure(page: Page, spec: PageSpec): Promise<Violation[]> {
   const out = await page.evaluate(
-    ({ home, allow }) => {
+    ({ home, allow, clipSel, contained }) => {
       const root = document.querySelector<HTMLElement>('[data-testid="ui-root"]')!;
       const v: { check: string; detail: string }[] = [];
       const rootRect = root.getBoundingClientRect();
@@ -281,7 +305,7 @@ async function measure(page: Page, spec: PageSpec): Promise<Violation[]> {
       if (primaries.length > 1) v.push({ check: 'primary', detail: `${primaries.length} primaries: ${primaries.map(path).join(' | ')}` });
       // Clipping: the content overflows, or the box is shorter than one line of its text (a flex parent
       // that squeezes it clips the text in one engine and not in another; G1)
-      for (const el of root.querySelectorAll<HTMLElement>('[data-clip-check]')) {
+      for (const el of root.querySelectorAll<HTMLElement>(['[data-clip-check]', ...clipSel].join(', '))) {
         if (!visible(el)) continue;
         const label = `"${(el.textContent ?? '').trim().slice(0, 24)}"`;
         if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) v.push({ check: 'clip', detail: `${label} ${el.scrollWidth}x${el.scrollHeight} in ${el.clientWidth}x${el.clientHeight} at ${path(el)}` });
@@ -294,6 +318,19 @@ async function measure(page: Page, spec: PageSpec): Promise<Violation[]> {
         const lh = parseFloat(cs.lineHeight);
         if (lh > 0 && el.clientHeight + 0.5 < Math.floor(lh)) v.push({ check: 'clip', detail: `${label} ${el.clientHeight} px tall, one line is ${lh} px, at ${path(el)}` });
       }
+      // Containment: the part lies wholly inside its box (half a pixel of slack for subpixel layout)
+      for (const [partSel, boxSel] of contained) {
+        for (const el of root.querySelectorAll<HTMLElement>(partSel)) {
+          if (!visible(el)) continue;
+          const box = el.parentElement?.closest(boxSel);
+          if (!box) continue;
+          const a = el.getBoundingClientRect();
+          const b = box.getBoundingClientRect();
+          if (a.left < b.left - 0.5 || a.right > b.right + 0.5 || a.top < b.top - 0.5 || a.bottom > b.bottom + 0.5) {
+            v.push({ check: 'clip', detail: `"${(el.textContent ?? '').trim().slice(0, 24)}" sticks out of ${boxSel} at ${path(el)}` });
+          }
+        }
+      }
       // Page scroll
       if (root.scrollWidth > root.clientWidth + 1) v.push({ check: 'scroll', detail: `root scrolls sideways: ${root.scrollWidth} > ${root.clientWidth}` });
       // Badges on Home
@@ -303,7 +340,7 @@ async function measure(page: Page, spec: PageSpec): Promise<Violation[]> {
       }
       return { v, primaries: primaries.length };
     },
-    { home: !!spec.home, allow: TARGET_ALLOW.map((a) => a.match.source) },
+    { home: !!spec.home, allow: TARGET_ALLOW.map((a) => a.match.source), clipSel: CLIP_SELECTORS, contained: CONTAINED },
   );
   const v = out.v as Violation[];
   if (spec.primary && out.primaries === 0) v.push({ check: 'primary', detail: 'no visible primary' });
