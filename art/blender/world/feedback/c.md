@@ -153,3 +153,8 @@ Nits (fold in, no re-review):
 
 ## cosmic.ringed_giant: the three nits (orchestrator)
 Merged dcaa20b into main-ipy06f. If they are cheap, take REVIEW-2's three nits as a round 5 (the same verdict flow): the saucer tower's white disc merging with the ring's lower-right end at phone M and R and in the opening view; stair-stepped limb and ring edges with dashed ringlet lines at desktop 2x (check the HD render's antialiasing and the ringlet line widths); and the thin dark sky band between the back ridge and the far hills right of the ball on desktop. Then DONE c again.
+
+## cosmic.ringed_giant round 5: PASS
+The tower stands clear of the ring at phone M, in the opening view and on desktop; the limb and the ring edges are soft and the ringlets continuous at desktop 2x; the horizon right of the ball reads as one line.
+Nit (fold in, no re-review):
+- At phone R the saucer tower's disc still just touches the ring's outer ringlet with its left rim (a tangent). Another 10 to 15 lu to the right, or a slightly smaller disc, clears it.
