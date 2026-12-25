@@ -9,7 +9,7 @@ plasma rifle: a charcoal receiver, a white shroud, three mint coil rings, a top 
 flared muzzle with a magenta ring.
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
-  idle    rifle at low ready, taps the side of his visor with the far hand, weight shift, a blink
+  idle    moves.idle_v3 (item 57 C4): two breaths at low ready; taps the side of his visor on the second
   walk    walk v3 bounce jog at ground speed (ANIM_SPEC G1, 81.25 lu/s): the rifle carried at port
           across the chest and bobbing a frame late, planted feet, the antenna and cable swinging
   attack  SHOULDER, CHARGE, SNAP AND CELL SWAP: snaps the rifle to his shoulder, the coils heat
@@ -21,8 +21,9 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
           muzzle up and pops the spent cell, then the A cell slap and settle
   attack_c  KNEELING SHOT: drops onto one knee, tucks the rifle in tight and squints down the barrel
           (the held extreme), fires low and level; the kick rocks him back on his heel
-  hit     light: the head snaps back, the antenna whips, eyes > <
-  die     D1 fling and spin, X eyes, the rifle flung wide
+  hit     moves.hit_v2 light (C3): knocked back and down, the antenna whips, eyes > <
+  die     D1 v2 "stagger" (C10): rocked back two steps, the power cell pops out and spins away (C7); down onto
+          his back with the rifle across him, X eyes
 """
 import math
 
@@ -31,6 +32,7 @@ from ageborn_art import face as FC
 from ageborn_art import kit_industrial as KI
 from ageborn_art import kit_future as KF
 from ageborn_art import kit_medieval as K
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_future as F
 from ageborn_art.anim import merge
@@ -314,12 +316,13 @@ STANCE = merge(hold(*LOW), {"torso": {"r": -2.0}})
 
 
 def _idle(f):
-    tap = [0.0, 0.45, 1.0, 1.0, 0.4, 0.0][f]
+    # item 57 C4 (moves.idle_v3): two breaths at low ready, the antenna and the muzzle riding the breath a beat late;
+    # on the second the far hand leaves the foregrip and taps the side of his visor (keys 3-4, a happy blink on 4)
+    tap = [0.0, 0.0, 0.0, 0.6, 1.0, 0.2][f]
 
     def extra(ctx):
-        return {"antenna": {"r": 0.0}}
-    pose = M.idle_v2(f, STANCE, frames=6, extra=extra, blink=4, face_blink=KF.glyph("g_blink"))
-    pose = merge(pose, {"gun": {"r": 1.4 * math.cos(2 * math.pi * f / 6)}})
+        return {"antenna": {"r": 4.0 * ctx["lag"]}, "gun": {"r": 1.4 * ctx["lag"]}}
+    pose = M.idle_v3(f, STANCE, extra=extra, blink=1, face_blink=KF.glyph("g_blink"))
     if tap > 0:
         # the far hand leaves the foregrip and taps the side of the visor
         a0, f0 = F.ik2(F.SH, (LOW[0] + FORE * K_ * math.cos(math.radians(LOW[2])),
@@ -327,7 +330,7 @@ def _idle(f):
         a1, f1 = F.ik2(F.SH, (7.0, 50.0))
         pose.update(F.arm("l", a0 + (a1 - a0) * tap, f0 + (f1 - f0) * tap))
         pose["head"] = dict(pose.get("head", {}), r=pose.get("head", {}).get("r", 0.0) - 5 * tap)
-        if f == 3:
+        if f == 4:
             pose = merge(pose, KF.glyph("g_happy"))
     return pose
 
@@ -535,26 +538,39 @@ def _attack_c():
 
 
 def _hit(k):
+    # item 57 C3 light: knocked back and down, the muzzle kicks up, the antenna whips
     def recoil(a):
         up = max(a, 0)
-        return merge(hold(LOW[0] - 2 * up, LOW[1] + 2 * up, LOW[2] + 18 * a),
-                     {"head": {"r": 16 * a}, "torso": {"r": 12 * a},
-                      "thigh_r": {"r": 22 * up}, "shin_r": {"r": -26 * up}})
-    return M.hit_light(k, {"torso": {"r": -2.0}}, recoil, face_hurt=KF.glyph("g_hurt"),
-                       face_back=KF.glyph("g_angry") if k == 2 else None)
+        return merge(hold(LOW[0] - 2 * up, LOW[1] + 2 * up, LOW[2] + 18 * a), {"antenna": {"r": -20 * a}})
+    return K2.hit_v2(k, {"torso": {"r": -2.0}}, extra=recoil, arms=False, face_hurt=KF.glyph("g_hurt"))
+
+
+# die D1 v2 "stagger" (C10): rocked back two steps, the rifle swinging up in his hands and the power cell popping out
+# of its hatch (it spins away and lands flat, C7); a twist on the teeter and down onto his back, the rifle across him
+DIE_NAME = "d1.stagger"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ, DIE_LIE = 28.0, 17.0
+CELL_FALL = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=1, start=(-2.0, 4.0), v0=(40.0, 120.0), floor_z=-HATCH[2] + 2.0,
+                        r0=0.0, spin_dps=600.0, g=1700.0, bounce=0.3, lie_at=0.0, lie_every=90.0)
+GUN_DEG = [6, 20, 10, -10, -40, -70, -92, -102]
 
 
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    landed = [0, 0, 0, 0, 0.8, 1, 1, 1, 1, 1][k]
-    pose = merge(hold(LOW[0] + 2, LOW[1] + 4 * flail - 3 * landed, LOW[2] + 40 * flail - 78 * landed), M.die_d1(k, center_z=28.0, lie_z=11.0,
-                                                                                  height=HEIGHT_LU), {
-        "torso": {"r": 10 * flail}, "head": {"r": 14 * flail - 6},
-        "thigh_r": {"r": 40 * flail + 20}, "shin_r": {"r": -30 * flail},
-        "thigh_l": {"r": -20 * flail + 10}, "shin_l": {"r": -20 * flail},
-    })
-    g = "g_hurt" if k == 0 else ("g_wide" if k < 4 else "eyes_x")
-    return merge(pose, KF.glyph(g))
+    def extra(kk, ctx):
+        out = hold(LOW[0] + 2, LOW[1] + 4 * ctx["flail"], LOW[2] + GUN_DEG[kk])
+        if CELL_FALL[kk] is not None:
+            x, z, r = CELL_FALL[kk]
+            out.update({"cell_loose": {"show": True, "x": x, "z": z, "r": r}})
+        return out
+    return K2.die_d1v2(k, "stagger", {"torso": {"r": -2.0}}, HEIGHT_LU, extra=extra, center_z=DIE_CZ,
+                       lie_z=DIE_LIE, skip=("arm_r", "fore_r", "hand_r", "arm_l", "fore_l", "hand_l"),
+                       face=KF.death_face)
+
+
+def _die_clip():
+    land = M.d1v2_land_x("stagger", DIE_CZ, HEIGHT_LU)
+    ov = {5: [M.ground_dust(land, size_lu=9.0, seed=124, puffs=5, spread=1.6)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 
 def clips():
@@ -571,13 +587,12 @@ def clips():
         for v in vs:
             AIMED.check_timing(base, v)
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         attack,
         attack_b,
         attack_c,
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ] + aimed_a + aimed_b + aimed_c
-    return M.check_variants(M.check_contract(cl, attack_ms=748, attack_impact_at=0.5))
+    return M.check_variants(M.check_contract_v2(cl, attack_ms=748, attack_impact_at=0.5))

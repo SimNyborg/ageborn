@@ -449,9 +449,10 @@ def cosmic_legs(rig, team_shin=True, boots=True, boot_line=None, sleeves=True):
         wear(rig, "foot_r", tf, [(*sc(tf, 5.0, 3.2, -RC.LEG_Y - 3.6), 1.1, 0.5)], fill=WEAR_ON_VIOLET)
 
 
-def melee_clip(name, fn, smear, fx, reuse=None, hold_step=3, band=0.55, soft=True):
+def melee_clip(name, fn, smear, fx, reuse=None, hold_step=3, band=0.55, soft=True, family=None):
     """kit_future_wave.melee_clip with two-tone arc smears (`smear_soft`; a streak stays one tone): a SMALL_MELEE_MS
-    attack (impact on step 6) from 10 unique poses played 0-9 then 0, the smear on frames 4-6, `fx` on the impact."""
+    attack (impact on step 6) from 10 unique poses played 0-9 then 0, the smear on frames 4-6, `fx` on the impact.
+    `family` (item 57 C5, club or thrust): that family's beat inside the same total and impact."""
     from ageborn_art import moves as M
 
     def sm(spec):
@@ -459,8 +460,10 @@ def melee_clip(name, fn, smear, fx, reuse=None, hold_step=3, band=0.55, soft=Tru
             return [spec]
         return smear_soft(spec, band=band) if soft else smear_two_tone(spec, band=band)
     ov = {4: sm(dict(smear, **{"from": 3})), 5: sm(dict(smear, **{"from": 4})), 6: sm(dict(smear, **{"from": 5})) + fx}
-    return M.clip(name, [fn(f) for f in range(10)], M.SMALL_MELEE_MS, impact=M.SMALL_MELEE_IMPACT, smear=4,
-                  overlays=ov, sequence=list(range(10)) + [0], reuse=reuse, extra={"holdStep": hold_step})
+    ms = M.attack_ms(family) if family else M.SMALL_MELEE_MS
+    extra = M.attack_timing(family, holdStep=hold_step) if family else {"holdStep": hold_step}
+    return M.clip(name, [fn(f) for f in range(10)], ms, impact=M.SMALL_MELEE_IMPACT, smear=4,
+                  overlays=ov, sequence=list(range(10)) + [0], reuse=reuse, extra=extra)
 
 
 def kinds_future(extra=None):

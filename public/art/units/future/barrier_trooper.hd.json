@@ -2,18 +2,18 @@
  "frames": {
   "barrier_trooper_idle_00": {
    "frame": {
-    "x": 567,
-    "y": 201,
-    "w": 134,
-    "h": 176
+    "x": 725,
+    "y": 388,
+    "w": 133,
+    "h": 175
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 204,
+    "x": 205,
     "y": 206,
-    "w": 134,
-    "h": 176
+    "w": 133,
+    "h": 175
    },
    "sourceSize": {
     "w": 514,
@@ -26,18 +26,18 @@
   },
   "barrier_trooper_idle_00_team": {
    "frame": {
-    "x": 1966,
-    "y": 382,
+    "x": 246,
+    "y": 1087,
     "w": 117,
-    "h": 161
+    "h": 160
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 209,
-    "y": 198,
+    "y": 199,
     "w": 117,
-    "h": 161
+    "h": 160
    },
    "sourceSize": {
     "w": 514,
@@ -50,18 +50,18 @@
   },
   "barrier_trooper_idle_01": {
    "frame": {
-    "x": 153,
+    "x": 137,
     "y": 201,
-    "w": 135,
-    "h": 177
+    "w": 131,
+    "h": 182
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 206,
-    "y": 204,
-    "w": 135,
-    "h": 177
+    "x": 205,
+    "y": 199,
+    "w": 131,
+    "h": 182
    },
    "sourceSize": {
     "w": 514,
@@ -74,18 +74,18 @@
   },
   "barrier_trooper_idle_01_team": {
    "frame": {
-    "x": 1371,
-    "y": 382,
-    "w": 114,
-    "h": 163
+    "x": 538,
+    "y": 748,
+    "w": 111,
+    "h": 166
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 211,
-    "y": 196,
-    "w": 114,
-    "h": 163
+    "x": 210,
+    "y": 191,
+    "w": 111,
+    "h": 166
    },
    "sourceSize": {
     "w": 514,
@@ -98,18 +98,18 @@
   },
   "barrier_trooper_idle_02": {
    "frame": {
-    "x": 1246,
+    "x": 428,
     "y": 2,
-    "w": 130,
-    "h": 184
+    "w": 131,
+    "h": 191
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 208,
-    "y": 199,
-    "w": 130,
-    "h": 184
+    "x": 207,
+    "y": 194,
+    "w": 131,
+    "h": 191
    },
    "sourceSize": {
     "w": 514,
@@ -122,18 +122,18 @@
   },
   "barrier_trooper_idle_02_team": {
    "frame": {
-    "x": 492,
-    "y": 382,
+    "x": 392,
+    "y": 570,
     "w": 110,
-    "h": 166
+    "h": 172
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 213,
-    "y": 192,
+    "x": 211,
+    "y": 186,
     "w": 110,
-    "h": 166
+    "h": 172
    },
    "sourceSize": {
     "w": 514,
@@ -146,18 +146,18 @@
   },
   "barrier_trooper_idle_03": {
    "frame": {
-    "x": 426,
+    "x": 702,
     "y": 2,
-    "w": 130,
-    "h": 191
+    "w": 133,
+    "h": 184
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 208,
-    "y": 195,
-    "w": 130,
-    "h": 191
+    "x": 207,
+    "y": 200,
+    "w": 133,
+    "h": 184
    },
    "sourceSize": {
     "w": 514,
@@ -170,18 +170,18 @@
   },
   "barrier_trooper_idle_03_team": {
    "frame": {
-    "x": 1464,
-    "y": 201,
-    "w": 109,
-    "h": 170
+    "x": 544,
+    "y": 919,
+    "w": 112,
+    "h": 164
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 214,
-    "y": 188,
-    "w": 109,
-    "h": 170
+    "x": 213,
+    "y": 193,
+    "w": 112,
+    "h": 164
    },
    "sourceSize": {
     "w": 514,
@@ -194,18 +194,18 @@
   },
   "barrier_trooper_idle_04": {
    "frame": {
-    "x": 560,
+    "x": 154,
     "y": 2,
-    "w": 133,
-    "h": 190
+    "w": 130,
+    "h": 193
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 207,
+    "x": 210,
     "y": 196,
-    "w": 133,
-    "h": 190
+    "w": 130,
+    "h": 193
    },
    "sourceSize": {
     "w": 514,
@@ -218,18 +218,18 @@
   },
   "barrier_trooper_idle_04_team": {
    "frame": {
-    "x": 1895,
-    "y": 201,
+    "x": 506,
+    "y": 570,
     "w": 110,
-    "h": 169
+    "h": 170
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 212,
-    "y": 189,
+    "x": 215,
+    "y": 188,
     "w": 110,
-    "h": 169
+    "h": 170
    },
    "sourceSize": {
     "w": 514,
@@ -242,18 +242,18 @@
   },
   "barrier_trooper_idle_05": {
    "frame": {
-    "x": 1533,
-    "y": 2,
-    "w": 132,
-    "h": 183
+    "x": 1005,
+    "y": 201,
+    "w": 136,
+    "h": 179
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 205,
-    "y": 201,
-    "w": 132,
-    "h": 183
+    "x": 207,
+    "y": 204,
+    "w": 136,
+    "h": 179
    },
    "sourceSize": {
     "w": 514,
@@ -266,18 +266,18 @@
   },
   "barrier_trooper_idle_05_team": {
    "frame": {
-    "x": 260,
-    "y": 382,
-    "w": 112,
-    "h": 166
+    "x": 776,
+    "y": 919,
+    "w": 114,
+    "h": 162
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 210,
-    "y": 193,
-    "w": 112,
-    "h": 166
+    "x": 212,
+    "y": 197,
+    "w": 114,
+    "h": 162
    },
    "sourceSize": {
     "w": 514,
@@ -290,8 +290,8 @@
   },
   "barrier_trooper_walk_00": {
    "frame": {
-    "x": 705,
-    "y": 201,
+    "x": 999,
+    "y": 388,
     "w": 138,
     "h": 174
    },
@@ -314,8 +314,8 @@
   },
   "barrier_trooper_walk_00_team": {
    "frame": {
-    "x": 2446,
-    "y": 382,
+    "x": 752,
+    "y": 1087,
     "w": 112,
     "h": 156
    },
@@ -338,8 +338,8 @@
   },
   "barrier_trooper_walk_01": {
    "frame": {
-    "x": 2327,
-    "y": 201,
+    "x": 2,
+    "y": 748,
     "w": 147,
     "h": 167
    },
@@ -362,8 +362,8 @@
   },
   "barrier_trooper_walk_01_team": {
    "frame": {
-    "x": 118,
-    "y": 553,
+    "x": 1120,
+    "y": 1087,
     "w": 110,
     "h": 155
    },
@@ -386,8 +386,8 @@
   },
   "barrier_trooper_walk_02": {
    "frame": {
-    "x": 2259,
-    "y": 2,
+    "x": 2,
+    "y": 388,
     "w": 149,
     "h": 178
    },
@@ -410,8 +410,8 @@
   },
   "barrier_trooper_walk_02_team": {
    "frame": {
-    "x": 841,
-    "y": 382,
+    "x": 1156,
+    "y": 748,
     "w": 110,
     "h": 165
    },
@@ -434,8 +434,8 @@
   },
   "barrier_trooper_walk_03": {
    "frame": {
-    "x": 1943,
-    "y": 2,
+    "x": 545,
+    "y": 201,
     "w": 143,
     "h": 180
    },
@@ -458,8 +458,8 @@
   },
   "barrier_trooper_walk_03_team": {
    "frame": {
-    "x": 1122,
-    "y": 201,
+    "x": 277,
+    "y": 570,
     "w": 111,
     "h": 173
    },
@@ -482,8 +482,8 @@
   },
   "barrier_trooper_walk_04": {
    "frame": {
-    "x": 847,
-    "y": 201,
+    "x": 2,
+    "y": 570,
     "w": 138,
     "h": 174
    },
@@ -506,8 +506,8 @@
   },
   "barrier_trooper_walk_04_team": {
    "frame": {
-    "x": 1489,
-    "y": 382,
+    "x": 660,
+    "y": 919,
     "w": 112,
     "h": 163
    },
@@ -530,8 +530,8 @@
   },
   "barrier_trooper_walk_05": {
    "frame": {
-    "x": 955,
-    "y": 382,
+    "x": 2,
+    "y": 919,
     "w": 151,
     "h": 164
    },
@@ -554,8 +554,8 @@
   },
   "barrier_trooper_walk_05_team": {
    "frame": {
-    "x": 2,
-    "y": 553,
+    "x": 1004,
+    "y": 1087,
     "w": 112,
     "h": 155
    },
@@ -578,8 +578,8 @@
   },
   "barrier_trooper_walk_06": {
    "frame": {
-    "x": 1737,
-    "y": 201,
+    "x": 620,
+    "y": 570,
     "w": 154,
     "h": 169
    },
@@ -602,8 +602,8 @@
   },
   "barrier_trooper_walk_06_team": {
    "frame": {
-    "x": 1110,
-    "y": 382,
+    "x": 427,
+    "y": 919,
     "w": 113,
     "h": 164
    },
@@ -626,8 +626,8 @@
   },
   "barrier_trooper_walk_07": {
    "frame": {
-    "x": 2,
-    "y": 201,
+    "x": 291,
+    "y": 388,
     "w": 147,
     "h": 177
    },
@@ -650,8 +650,8 @@
   },
   "barrier_trooper_walk_07_team": {
    "frame": {
-    "x": 2087,
-    "y": 382,
+    "x": 2,
+    "y": 1087,
     "w": 113,
     "h": 161
    },
@@ -674,7 +674,7 @@
   },
   "barrier_trooper_attack_00": {
    "frame": {
-    "x": 975,
+    "x": 839,
     "y": 2,
     "w": 132,
     "h": 184
@@ -698,8 +698,8 @@
   },
   "barrier_trooper_attack_00_team": {
    "frame": {
-    "x": 376,
-    "y": 382,
+    "x": 422,
+    "y": 748,
     "w": 112,
     "h": 166
    },
@@ -722,8 +722,8 @@
   },
   "barrier_trooper_attack_01": {
    "frame": {
-    "x": 2412,
-    "y": 2,
+    "x": 155,
+    "y": 388,
     "w": 132,
     "h": 178
    },
@@ -746,8 +746,8 @@
   },
   "barrier_trooper_attack_01_team": {
    "frame": {
-    "x": 2332,
-    "y": 382,
+    "x": 501,
+    "y": 1087,
     "w": 110,
     "h": 158
    },
@@ -770,8 +770,8 @@
   },
   "barrier_trooper_attack_02": {
    "frame": {
-    "x": 292,
-    "y": 201,
+    "x": 442,
+    "y": 388,
     "w": 130,
     "h": 177
    },
@@ -794,8 +794,8 @@
   },
   "barrier_trooper_attack_02_team": {
    "frame": {
-    "x": 519,
-    "y": 553,
+    "x": 138,
+    "y": 1252,
     "w": 106,
     "h": 153
    },
@@ -818,8 +818,8 @@
   },
   "barrier_trooper_attack_03": {
    "frame": {
-    "x": 989,
-    "y": 201,
+    "x": 144,
+    "y": 570,
     "w": 129,
     "h": 174
    },
@@ -842,8 +842,8 @@
   },
   "barrier_trooper_attack_03_team": {
    "frame": {
-    "x": 939,
-    "y": 553,
+    "x": 808,
+    "y": 1252,
     "w": 106,
     "h": 149
    },
@@ -866,7 +866,7 @@
   },
   "barrier_trooper_attack_04": {
    "frame": {
-    "x": 286,
+    "x": 288,
     "y": 2,
     "w": 136,
     "h": 192
@@ -890,8 +890,8 @@
   },
   "barrier_trooper_attack_04_team": {
    "frame": {
-    "x": 1723,
-    "y": 382,
+    "x": 894,
+    "y": 919,
     "w": 110,
     "h": 162
    },
@@ -938,8 +938,8 @@
   },
   "barrier_trooper_attack_05_team": {
    "frame": {
-    "x": 2,
-    "y": 382,
+    "x": 297,
+    "y": 748,
     "w": 121,
     "h": 167
    },
@@ -962,8 +962,8 @@
   },
   "barrier_trooper_attack_06": {
    "frame": {
-    "x": 2149,
-    "y": 201,
+    "x": 1050,
+    "y": 570,
     "w": 174,
     "h": 167
    },
@@ -986,8 +986,8 @@
   },
   "barrier_trooper_attack_06_team": {
    "frame": {
-    "x": 1322,
-    "y": 553,
+    "x": 1048,
+    "y": 1252,
     "w": 139,
     "h": 140
    },
@@ -1010,8 +1010,8 @@
   },
   "barrier_trooper_attack_07": {
    "frame": {
-    "x": 2090,
-    "y": 2,
+    "x": 836,
+    "y": 201,
     "w": 165,
     "h": 179
    },
@@ -1034,8 +1034,8 @@
   },
   "barrier_trooper_attack_07_team": {
    "frame": {
-    "x": 802,
-    "y": 553,
+    "x": 381,
+    "y": 1252,
     "w": 133,
     "h": 151
    },
@@ -1058,7 +1058,7 @@
   },
   "barrier_trooper_attack_08": {
    "frame": {
-    "x": 1380,
+    "x": 1110,
     "y": 2,
     "w": 149,
     "h": 183
@@ -1082,8 +1082,8 @@
   },
   "barrier_trooper_attack_08_team": {
    "frame": {
-    "x": 1837,
-    "y": 382,
+    "x": 1008,
+    "y": 919,
     "w": 125,
     "h": 161
    },
@@ -1106,7 +1106,7 @@
   },
   "barrier_trooper_attack_09": {
    "frame": {
-    "x": 1111,
+    "x": 975,
     "y": 2,
     "w": 131,
     "h": 184
@@ -1130,8 +1130,8 @@
   },
   "barrier_trooper_attack_09_team": {
    "frame": {
-    "x": 606,
-    "y": 382,
+    "x": 923,
+    "y": 748,
     "w": 114,
     "h": 165
    },
@@ -1154,18 +1154,18 @@
   },
   "barrier_trooper_hit_00": {
    "frame": {
-    "x": 1227,
-    "y": 382,
+    "x": 153,
+    "y": 748,
     "w": 140,
-    "h": 163
+    "h": 167
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 190,
-    "y": 221,
+    "x": 187,
+    "y": 217,
     "w": 140,
-    "h": 163
+    "h": 167
    },
    "sourceSize": {
     "w": 514,
@@ -1178,18 +1178,18 @@
   },
   "barrier_trooper_hit_00_team": {
    "frame": {
-    "x": 1049,
-    "y": 553,
-    "w": 127,
-    "h": 148
+    "x": 248,
+    "y": 1252,
+    "w": 129,
+    "h": 152
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 193,
-    "y": 214,
-    "w": 127,
-    "h": 148
+    "x": 188,
+    "y": 210,
+    "w": 129,
+    "h": 152
    },
    "sourceSize": {
     "w": 514,
@@ -1202,18 +1202,18 @@
   },
   "barrier_trooper_hit_01": {
    "frame": {
-    "x": 2009,
-    "y": 201,
-    "w": 136,
-    "h": 168
+    "x": 862,
+    "y": 388,
+    "w": 133,
+    "h": 175
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 187,
-    "y": 217,
-    "w": 136,
-    "h": 168
+    "x": 185,
+    "y": 210,
+    "w": 133,
+    "h": 175
    },
    "sourceSize": {
     "w": 514,
@@ -1226,18 +1226,18 @@
   },
   "barrier_trooper_hit_01_team": {
    "frame": {
-    "x": 392,
-    "y": 553,
-    "w": 123,
-    "h": 153
+    "x": 367,
+    "y": 1087,
+    "w": 130,
+    "h": 159
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 191,
-    "y": 210,
-    "w": 123,
-    "h": 153
+    "x": 180,
+    "y": 203,
+    "w": 130,
+    "h": 159
    },
    "sourceSize": {
     "w": 514,
@@ -1250,18 +1250,18 @@
   },
   "barrier_trooper_hit_02": {
    "frame": {
-    "x": 697,
-    "y": 2,
-    "w": 125,
-    "h": 187
+    "x": 272,
+    "y": 201,
+    "w": 129,
+    "h": 182
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 201,
-    "y": 196,
-    "w": 125,
-    "h": 187
+    "x": 198,
+    "y": 201,
+    "w": 129,
+    "h": 182
    },
    "sourceSize": {
     "w": 514,
@@ -1274,18 +1274,18 @@
   },
   "barrier_trooper_hit_02_team": {
    "frame": {
-    "x": 1349,
-    "y": 201,
-    "w": 111,
-    "h": 170
+    "x": 802,
+    "y": 748,
+    "w": 117,
+    "h": 165
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 204,
-    "y": 189,
-    "w": 111,
-    "h": 170
+    "x": 201,
+    "y": 194,
+    "w": 117,
+    "h": 165
    },
    "sourceSize": {
     "w": 514,
@@ -1298,18 +1298,18 @@
   },
   "barrier_trooper_hit_03": {
    "frame": {
-    "x": 1804,
-    "y": 2,
-    "w": 135,
-    "h": 182
+    "x": 405,
+    "y": 201,
+    "w": 136,
+    "h": 181
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 206,
-    "y": 202,
-    "w": 135,
-    "h": 182
+    "y": 203,
+    "w": 136,
+    "h": 181
    },
    "sourceSize": {
     "w": 514,
@@ -1322,18 +1322,18 @@
   },
   "barrier_trooper_hit_03_team": {
    "frame": {
-    "x": 1605,
-    "y": 382,
-    "w": 114,
-    "h": 162
+    "x": 1137,
+    "y": 919,
+    "w": 115,
+    "h": 161
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 212,
-    "y": 195,
-    "w": 114,
-    "h": 162
+    "y": 196,
+    "w": 115,
+    "h": 161
    },
    "sourceSize": {
     "w": 514,
@@ -1346,8 +1346,8 @@
   },
   "barrier_trooper_hit_04": {
    "frame": {
-    "x": 1669,
-    "y": 2,
+    "x": 2,
+    "y": 201,
     "w": 131,
     "h": 183
    },
@@ -1370,17 +1370,17 @@
   },
   "barrier_trooper_hit_04_team": {
    "frame": {
-    "x": 724,
-    "y": 382,
-    "w": 113,
+    "x": 1041,
+    "y": 748,
+    "w": 111,
     "h": 165
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 209,
+    "x": 210,
     "y": 192,
-    "w": 113,
+    "w": 111,
     "h": 165
    },
    "sourceSize": {
@@ -1394,18 +1394,18 @@
   },
   "barrier_trooper_die_00": {
    "frame": {
-    "x": 1577,
-    "y": 201,
-    "w": 156,
-    "h": 169
+    "x": 157,
+    "y": 919,
+    "w": 144,
+    "h": 164
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 216,
-    "y": 218,
-    "w": 156,
-    "h": 169
+    "x": 194,
+    "y": 216,
+    "w": 144,
+    "h": 164
    },
    "sourceSize": {
     "w": 514,
@@ -1418,18 +1418,18 @@
   },
   "barrier_trooper_die_00_team": {
    "frame": {
-    "x": 1180,
-    "y": 553,
-    "w": 138,
-    "h": 147
+    "x": 518,
+    "y": 1252,
+    "w": 129,
+    "h": 150
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 225,
-    "y": 211,
-    "w": 138,
-    "h": 147
+    "x": 199,
+    "y": 209,
+    "w": 129,
+    "h": 150
    },
    "sourceSize": {
     "w": 514,
@@ -1442,18 +1442,18 @@
   },
   "barrier_trooper_die_01": {
    "frame": {
-    "x": 154,
-    "y": 2,
-    "w": 128,
-    "h": 193
+    "x": 778,
+    "y": 570,
+    "w": 148,
+    "h": 169
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 237,
-    "y": 189,
-    "w": 128,
-    "h": 193
+    "x": 189,
+    "y": 215,
+    "w": 148,
+    "h": 169
    },
    "sourceSize": {
     "w": 514,
@@ -1466,18 +1466,18 @@
   },
   "barrier_trooper_die_01_team": {
    "frame": {
-    "x": 1237,
-    "y": 201,
-    "w": 108,
-    "h": 171
+    "x": 615,
+    "y": 1087,
+    "w": 133,
+    "h": 156
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 247,
-    "y": 181,
-    "w": 108,
-    "h": 171
+    "x": 192,
+    "y": 207,
+    "w": 133,
+    "h": 156
    },
    "sourceSize": {
     "w": 514,
@@ -1490,18 +1490,18 @@
   },
   "barrier_trooper_die_02": {
    "frame": {
-    "x": 826,
-    "y": 2,
+    "x": 653,
+    "y": 748,
     "w": 145,
-    "h": 184
+    "h": 165
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 218,
-    "y": 195,
+    "x": 183,
+    "y": 218,
     "w": 145,
-    "h": 184
+    "h": 165
    },
    "sourceSize": {
     "w": 514,
@@ -1514,18 +1514,18 @@
   },
   "barrier_trooper_die_02_team": {
    "frame": {
-    "x": 127,
-    "y": 382,
-    "w": 129,
-    "h": 166
+    "x": 2,
+    "y": 1252,
+    "w": 132,
+    "h": 153
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 224,
-    "y": 188,
-    "w": 129,
-    "h": 166
+    "x": 183,
+    "y": 211,
+    "w": 132,
+    "h": 153
    },
    "sourceSize": {
     "w": 514,
@@ -1538,18 +1538,18 @@
   },
   "barrier_trooper_die_03": {
    "frame": {
-    "x": 426,
-    "y": 201,
-    "w": 137,
-    "h": 176
+    "x": 651,
+    "y": 1252,
+    "w": 153,
+    "h": 149
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 177,
-    "y": 189,
-    "w": 137,
-    "h": 176
+    "y": 233,
+    "w": 153,
+    "h": 149
    },
    "sourceSize": {
     "w": 514,
@@ -1562,18 +1562,18 @@
   },
   "barrier_trooper_die_03_team": {
    "frame": {
-    "x": 2204,
-    "y": 382,
-    "w": 124,
-    "h": 159
+    "x": 2,
+    "y": 1409,
+    "w": 139,
+    "h": 139
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 173,
-    "y": 182,
-    "w": 124,
-    "h": 159
+    "x": 177,
+    "y": 226,
+    "w": 139,
+    "h": 139
    },
    "sourceSize": {
     "w": 514,
@@ -1586,18 +1586,18 @@
   },
   "barrier_trooper_die_04": {
    "frame": {
-    "x": 629,
-    "y": 553,
-    "w": 169,
-    "h": 152
+    "x": 311,
+    "y": 1409,
+    "w": 158,
+    "h": 130
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 107,
-    "y": 202,
-    "w": 169,
-    "h": 152
+    "x": 167,
+    "y": 252,
+    "w": 158,
+    "h": 130
    },
    "sourceSize": {
     "w": 514,
@@ -1610,18 +1610,18 @@
   },
   "barrier_trooper_die_04_team": {
    "frame": {
-    "x": 1784,
-    "y": 553,
-    "w": 155,
-    "h": 127
+    "x": 638,
+    "y": 1409,
+    "w": 142,
+    "h": 123
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 98,
-    "y": 208,
-    "w": 155,
-    "h": 127
+    "x": 169,
+    "y": 244,
+    "w": 142,
+    "h": 123
    },
    "sourceSize": {
     "w": 514,
@@ -1634,18 +1634,18 @@
   },
   "barrier_trooper_die_05": {
    "frame": {
-    "x": 232,
-    "y": 553,
-    "w": 156,
-    "h": 154
+    "x": 868,
+    "y": 1087,
+    "w": 132,
+    "h": 155
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 102,
-    "y": 231,
-    "w": 156,
-    "h": 154
+    "x": 183,
+    "y": 221,
+    "w": 132,
+    "h": 155
    },
    "sourceSize": {
     "w": 514,
@@ -1658,18 +1658,18 @@
   },
   "barrier_trooper_die_05_team": {
    "frame": {
-    "x": 1465,
-    "y": 553,
-    "w": 143,
-    "h": 133
+    "x": 918,
+    "y": 1252,
+    "w": 126,
+    "h": 148
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 93,
-    "y": 244,
-    "w": 143,
-    "h": 133
+    "x": 176,
+    "y": 213,
+    "w": 126,
+    "h": 148
    },
    "sourceSize": {
     "w": 514,
@@ -1682,18 +1682,18 @@
   },
   "barrier_trooper_die_06": {
    "frame": {
-    "x": 1943,
-    "y": 553,
-    "w": 189,
-    "h": 124
+    "x": 145,
+    "y": 1409,
+    "w": 162,
+    "h": 135
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 71,
-    "y": 238,
-    "w": 189,
-    "h": 124
+    "x": 162,
+    "y": 241,
+    "w": 162,
+    "h": 135
    },
    "sourceSize": {
     "w": 514,
@@ -1706,18 +1706,18 @@
   },
   "barrier_trooper_die_06_team": {
    "frame": {
-    "x": 2296,
-    "y": 553,
-    "w": 174,
-    "h": 107
+    "x": 784,
+    "y": 1409,
+    "w": 152,
+    "h": 121
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 61,
-    "y": 246,
-    "w": 174,
-    "h": 107
+    "x": 153,
+    "y": 234,
+    "w": 152,
+    "h": 121
    },
    "sourceSize": {
     "w": 514,
@@ -1730,18 +1730,18 @@
   },
   "barrier_trooper_die_07": {
    "frame": {
-    "x": 1612,
-    "y": 553,
-    "w": 168,
-    "h": 131
+    "x": 473,
+    "y": 1409,
+    "w": 161,
+    "h": 124
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 90,
-    "y": 248,
-    "w": 168,
-    "h": 131
+    "x": 161,
+    "y": 253,
+    "w": 161,
+    "h": 124
    },
    "sourceSize": {
     "w": 514,
@@ -1754,18 +1754,162 @@
   },
   "barrier_trooper_die_07_team": {
    "frame": {
-    "x": 2136,
-    "y": 553,
-    "w": 156,
-    "h": 116
+    "x": 940,
+    "y": 1409,
+    "w": 151,
+    "h": 104
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 79,
-    "y": 254,
-    "w": 156,
-    "h": 116
+    "x": 151,
+    "y": 266,
+    "w": 151,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 514,
+    "h": 430
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.84651
+   }
+  },
+  "barrier_trooper_ready_00": {
+   "frame": {
+    "x": 576,
+    "y": 388,
+    "w": 145,
+    "h": 175
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 210,
+    "y": 211,
+    "w": 145,
+    "h": 175
+   },
+   "sourceSize": {
+    "w": 514,
+    "h": 430
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.84651
+   }
+  },
+  "barrier_trooper_ready_00_team": {
+   "frame": {
+    "x": 119,
+    "y": 1087,
+    "w": 123,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 217,
+    "y": 203,
+    "w": 123,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 514,
+    "h": 430
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.84651
+   }
+  },
+  "barrier_trooper_ready_01": {
+   "frame": {
+    "x": 692,
+    "y": 201,
+    "w": 140,
+    "h": 180
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 208,
+    "y": 205,
+    "w": 140,
+    "h": 180
+   },
+   "sourceSize": {
+    "w": 514,
+    "h": 430
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.84651
+   }
+  },
+  "barrier_trooper_ready_01_team": {
+   "frame": {
+    "x": 305,
+    "y": 919,
+    "w": 118,
+    "h": 164
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 215,
+    "y": 197,
+    "w": 118,
+    "h": 164
+   },
+   "sourceSize": {
+    "w": 514,
+    "h": 430
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.84651
+   }
+  },
+  "barrier_trooper_ready_02": {
+   "frame": {
+    "x": 563,
+    "y": 2,
+    "w": 135,
+    "h": 184
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 208,
+    "y": 199,
+    "w": 135,
+    "h": 184
+   },
+   "sourceSize": {
+    "w": 514,
+    "h": 430
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.84651
+   }
+  },
+  "barrier_trooper_ready_02_team": {
+   "frame": {
+    "x": 930,
+    "y": 570,
+    "w": 116,
+    "h": 168
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 212,
+    "y": 191,
+    "w": 116,
+    "h": 168
    },
    "sourceSize": {
     "w": 514,
@@ -1782,17 +1926,23 @@
    "barrier_trooper_idle_00",
    "barrier_trooper_idle_01",
    "barrier_trooper_idle_02",
+   "barrier_trooper_idle_01",
+   "barrier_trooper_idle_00",
    "barrier_trooper_idle_03",
    "barrier_trooper_idle_04",
-   "barrier_trooper_idle_05"
+   "barrier_trooper_idle_05",
+   "barrier_trooper_idle_03"
   ],
   "idle_team": [
    "barrier_trooper_idle_00_team",
    "barrier_trooper_idle_01_team",
    "barrier_trooper_idle_02_team",
+   "barrier_trooper_idle_01_team",
+   "barrier_trooper_idle_00_team",
    "barrier_trooper_idle_03_team",
    "barrier_trooper_idle_04_team",
-   "barrier_trooper_idle_05_team"
+   "barrier_trooper_idle_05_team",
+   "barrier_trooper_idle_03_team"
   ],
   "walk": [
    "barrier_trooper_walk_00",
@@ -1862,7 +2012,7 @@
    "barrier_trooper_die_04",
    "barrier_trooper_die_05",
    "barrier_trooper_die_06",
-   "barrier_trooper_die_06",
+   "barrier_trooper_die_07",
    "barrier_trooper_die_07",
    "barrier_trooper_die_07"
   ],
@@ -1874,9 +2024,21 @@
    "barrier_trooper_die_04_team",
    "barrier_trooper_die_05_team",
    "barrier_trooper_die_06_team",
-   "barrier_trooper_die_06_team",
+   "barrier_trooper_die_07_team",
    "barrier_trooper_die_07_team",
    "barrier_trooper_die_07_team"
+  ],
+  "ready": [
+   "barrier_trooper_ready_00",
+   "barrier_trooper_ready_01",
+   "barrier_trooper_ready_02",
+   "barrier_trooper_ready_01"
+  ],
+  "ready_team": [
+   "barrier_trooper_ready_00_team",
+   "barrier_trooper_ready_01_team",
+   "barrier_trooper_ready_02_team",
+   "barrier_trooper_ready_01_team"
   ]
  },
  "meta": {
@@ -1885,8 +2047,8 @@
   "image": "barrier_trooper.hd.png",
   "format": "RGBA8888",
   "size": {
-   "w": 2560,
-   "h": 712
+   "w": 1280,
+   "h": 1552
   },
   "scale": "3",
   "ageborn": {
@@ -1920,44 +2082,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      153,
-      154,
-      153,
-      153,
-      154,
-      153
+      339,
+      237,
+      418,
+      294,
+      328,
+      237,
+      384,
+      215,
+      305
      ],
-     "durationMs": 920,
+     "durationMs": 2757,
+     "timing": "idle.small",
+     "tempo": 1.13,
      "anchorsLu": {
       "clubHead": [
        [
-        14.9,
-        -3.1
-       ],
-       [
         15.7,
-        -2.4
+        -2.5
        ],
        [
-        14.1,
+        13.4,
+        -2.8
+       ],
+       [
+        11.1,
+        -4.4
+       ],
+       [
+        13.4,
+        -3.7
+       ],
+       [
+        10.9,
+        -5.5
+       ],
+       [
+        14.7,
         -3.3
-       ],
-       [
-        11.8,
-        -4.6
-       ],
-       [
-        11.0,
-        -4.6
-       ],
-       [
-        12.6,
-        -4.0
        ]
       ]
      }
@@ -2065,22 +2235,24 @@
      ],
      "durationsMs": [
       30,
-      45,
-      50,
-      110,
+      30,
       35,
-      20,
-      120,
-      60,
-      50,
+      140,
+      30,
+      25,
       70,
-      90
+      55,
+      65,
+      90,
+      110
      ],
      "durationMs": 680,
      "impactFrame": 6,
      "impactStep": 6,
      "impactAt": 0.4265,
      "smearFrame": 4,
+     "timing": "attack.thrust.small",
+     "tempo": 1.0,
      "holdStep": 3,
      "anchorsLu": {
       "clubHead": [
@@ -2138,33 +2310,35 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      46,
+      76,
+      61,
+      61,
+      71
      ],
-     "durationMs": 310,
+     "durationMs": 315,
+     "timing": "hit.medium",
+     "tempo": 1.019,
      "anchorsLu": {
       "clubHead": [
        [
-        19.8,
-        1.5
+        18.9,
+        2.3
        ],
        [
-        19.9,
-        4.4
+        18.3,
+        5.8
        ],
        [
-        15.8,
+        16.2,
         0.3
        ],
        [
-        12.7,
-        -3.9
+        12.6,
+        -4.0
        ],
        [
-        13.7,
+        13.6,
         -3.0
        ]
       ]
@@ -2181,78 +2355,118 @@
       4,
       5,
       6,
-      6,
+      7,
       7,
       7
      ],
      "durationsMs": [
-      45,
-      60,
-      70,
-      60,
-      50,
-      60,
-      70,
-      90,
-      90,
-      100
+      58,
+      74,
+      95,
+      84,
+      47,
+      84,
+      74,
+      95,
+      116,
+      126
      ],
-     "durationMs": 695,
+     "durationMs": 853,
+     "timing": "die.d3.slump",
+     "tempo": 1.054,
+     "contactStep": 4,
+     "maxTurnDeg": 34.0,
+     "groundAtMs": 311,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 465,
+       "atMs": 311,
        "offsetLu": [
-        0,
-        25.2
+        -5.1,
+        9.8
        ],
        "scale": 0.6
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 545,
+       "atMs": 482,
        "offsetLu": [
-        0,
-        38.5
+        -5.1,
+        21.0
        ],
        "loops": 2,
        "scale": 0.775
       }
      ],
-     "hideUnitAtMs": 695,
+     "hideUnitAtMs": 853,
      "anchorsLu": {
       "clubHead": [
        [
-        12.9,
-        -5.2
+        15.6,
+        -1.4
        ],
        [
-        20.3,
-        -2.9
+        8.9,
+        4.8
        ],
        [
-        19.4,
-        -1.5
+        -1.2,
+        8.8
        ],
        [
-        17.6,
-        13.1
+        -6.2,
+        8.1
        ],
        [
-        2.2,
-        35.1
+        -8.7,
+        6.4
        ],
        [
-        -16.8,
-        41.1
+        -6.2,
+        10.5
        ],
        [
-        -16.0,
-        42.4
+        -3.6,
+        10.9
        ],
        [
-        -19.1,
-        41.9
+        -1.1,
+        16.8
+       ]
+      ]
+     }
+    },
+    "ready": {
+     "frames": 3,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      2,
+      1
+     ],
+     "durationsMs": [
+      172,
+      142,
+      193,
+      152
+     ],
+     "durationMs": 659,
+     "timing": "ready.small",
+     "tempo": 1.014,
+     "anchorsLu": {
+      "clubHead": [
+       [
+        23.6,
+        37.9
+       ],
+       [
+        22.7,
+        39.0
+       ],
+       [
+        22.3,
+        39.5
        ]
       ]
      }

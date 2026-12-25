@@ -76,15 +76,15 @@
    "frame": {
     "x": 635,
     "y": 2,
-    "w": 62,
+    "w": 63,
     "h": 93
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 100,
+    "x": 99,
     "y": 85,
-    "w": 62,
+    "w": 63,
     "h": 93
    },
    "sourceSize": {
@@ -266,8 +266,8 @@
   },
   "photon_knight_attack_b_06_team": {
    "frame": {
-    "x": 964,
-    "y": 87,
+    "x": 390,
+    "y": 2,
     "w": 57,
     "h": 69
    },
@@ -386,7 +386,7 @@
   },
   "photon_knight_attack_c_01": {
    "frame": {
-    "x": 701,
+    "x": 702,
     "y": 2,
     "w": 89,
     "h": 91
@@ -554,7 +554,7 @@
   },
   "photon_knight_attack_c_04_team": {
    "frame": {
-    "x": 794,
+    "x": 795,
     "y": 2,
     "w": 57,
     "h": 88
@@ -650,10 +650,10 @@
   },
   "photon_knight_attack_c_06_team": {
    "frame": {
-    "x": 390,
-    "y": 2,
+    "x": 964,
+    "y": 87,
     "w": 56,
-    "h": 69
+    "h": 70
    },
    "rotated": false,
    "trimmed": true,
@@ -661,7 +661,7 @@
     "x": 130,
     "y": 112,
     "w": 56,
-    "h": 69
+    "h": 70
    },
    "sourceSize": {
     "w": 257,
@@ -698,7 +698,7 @@
   },
   "photon_knight_attack_c_07_team": {
    "frame": {
-    "x": 855,
+    "x": 856,
     "y": 2,
     "w": 49,
     "h": 84
@@ -837,7 +837,7 @@
    "visualId": "unit.photon_knight",
    "name": "Photon Knight",
    "heightLu": 70,
-   "widthLu": 69.1,
+   "widthLu": 69.9,
    "pxPerLu": 1.23,
    "feetPx": [
     130.0,
@@ -875,23 +875,26 @@
       10
      ],
      "durationsMs": [
-      30,
-      45,
-      50,
-      110,
       35,
-      20,
-      120,
-      60,
-      50,
+      55,
       70,
-      90
+      105,
+      15,
+      10,
+      110,
+      70,
+      55,
+      60,
+      95
      ],
      "durationMs": 680,
      "impactFrame": 6,
      "impactStep": 6,
      "impactAt": 0.4265,
      "smearFrame": 4,
+     "timing": "attack.club.small",
+     "tempo": 1.0,
+     "holdStep": 3,
      "anchorsLu": {
       "bladeTip": [
        [
@@ -939,8 +942,7 @@
         48.9
        ]
       ]
-     },
-     "holdStep": 3
+     }
     },
     "attack_c": {
      "frames": 11,
@@ -960,21 +962,24 @@
      ],
      "durationsMs": [
       30,
-      45,
-      50,
-      110,
+      30,
       35,
-      20,
-      120,
-      60,
-      50,
+      140,
+      30,
+      25,
       70,
-      90
+      55,
+      65,
+      90,
+      110
      ],
      "durationMs": 680,
      "impactFrame": 6,
      "impactStep": 6,
      "impactAt": 0.4265,
+     "timing": "attack.thrust.small",
+     "tempo": 1.0,
+     "holdStep": 3,
      "anchorsLu": {
       "bladeTip": [
        [
@@ -1022,8 +1027,7 @@
         48.9
        ]
       ]
-     },
-     "holdStep": 3
+     }
     }
    },
    "team": {

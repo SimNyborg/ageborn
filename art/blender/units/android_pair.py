@@ -10,7 +10,7 @@ guards. It fights with a stun baton: a gunmetal grip, a white shaft with a team 
 "A viewer expects a robot policeman: a baton twirl and a crack, quick and precise, marching in step."
 
 Animation (ANIM_SPEC G1 march jog at card 85 x 1.25 = 106.25 lu/s, appendix B club/baton):
-  idle      baton held across the body, it taps the tip into the far palm, a blink, a happy glyph
+  idle      moves.idle_v3 (item 57 C4): two even breaths; the baton taps into the far palm on the second
   walk      walk v3 jog with a little hover-hop (high knees): the baton sloped back on the near shoulder
   attack    TWIRL AND CRACK: the baton twirls in front of the chest (a mint ring smear), then is cocked high
             behind the head (the held extreme) and cracks down diagonally onto the target (sparks)
@@ -18,13 +18,16 @@ Animation (ANIM_SPEC G1 march jog at card 85 x 1.25 = 106.25 lu/s, appendix B cl
             a flat sweep at knee height (a horizontal hit)
   attack_c  JAB: turned side-on with the baton pulled back level at the chest (the held extreme), a fencing
             lunge and a straight jab, the tip crackling
-  hit       light: the head snaps back, the antenna whips, eyes > <
-  die       D1 fling and spin, the baton flung away, X eyes
+  hit       moves.hit_v2 light (C3): knocked back and down, the antenna whips, eyes > <
+  die       D1 v2 "timber" (C10): switched off rigid, it goes over forward like a felled post; the baton drops
+            from the dead hand and clatters (C7), X eyes
+  ready     (C6) a fencer's guard, the baton raised at the head, its tip crackling
 """
 from ageborn_art import face as FC
 from ageborn_art import kit_future as KF
 from ageborn_art import kit_future_wave as W
 from ageborn_art import kit_industrial as KI
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_future as F
 from ageborn_art.anim import merge
@@ -124,13 +127,15 @@ STANCE = merge(arms_at((8.0, 26.0), 40.0, far=(11.0, 27.0)), {"torso": {"r": -2.
 
 
 def _idle(f):
-    tap = [0.0, 0.5, 1.0, 0.5, 0.0, 0.0][f]
+    # item 57 C4 (moves.idle_v3): two even, machine-regular breaths; on the second the baton tip taps into the far
+    # palm (keys 3-4) with a happy glyph on the tap, the antenna whipping a beat late
+    tap = [0.0, 0.0, 0.0, 0.5, 1.0, 0.3][f]
 
     def extra(ctx):
         return merge(arms_at((8.0, 26.0 + 1.5 * tap), 40.0 - 22.0 * tap, far=(11.0 - 1.0 * tap, 27.0 + 2.5 * tap)),
-                     {"antenna": {"r": 0.0}})
-    pose = M.idle_v2(f, {"torso": {"r": -2.0}}, frames=6, extra=extra, blink=4, face_blink=KF.glyph("g_blink"))
-    if f == 2:
+                     {"antenna": {"r": 3.0 * ctx["lag"] - 6.0 * tap}})
+    pose = M.idle_v3(f, {"torso": {"r": -2.0}}, extra=extra, blink=1, face_blink=KF.glyph("g_blink"))
+    if f == 4:
         pose = merge(pose, KF.glyph("g_happy"))
     return KI.ground_feet(RIG, pose, LEGS)
 
@@ -222,30 +227,71 @@ def _attack_a():
     ov = {1: [dict(twirl, **{"from": 0})], 2: [dict(twirl, **{"from": 1})],
           4: FW.smear_soft(dict(CRACK, **{"from": 3})), 5: FW.smear_soft(dict(CRACK, **{"from": 4})),
           6: FW.smear_soft(dict(CRACK, **{"from": 5})) + W.impact_fx("baton", TIP, 121, a0=-110.0, ground_x=20.0)}
-    return M.clip("attack", [_a_pose(f) for f in range(10)], M.SMALL_MELEE_MS, impact=M.SMALL_MELEE_IMPACT, smear=4,
-                  overlays=ov, sequence=list(range(10)) + [0], extra={"holdStep": 3})
+    # item 57 C5: the club beat (moves.attack_ms("club")) inside the same total and impact
+    return M.clip("attack", [_a_pose(f) for f in range(10)], M.attack_ms("club"), impact=M.SMALL_MELEE_IMPACT, smear=4,
+                  overlays=ov, sequence=list(range(10)) + [0], extra=M.attack_timing("club", holdStep=3))
 
 
 def _hit(k):
-    base = {"torso": {"r": -2.0}} if M.HIT_AMT[k] > 0 else STANCE
-    return W.hit_pose(k, base, lambda a: merge(arms_at((8.0 - 3 * a, 26.0 + 3 * a), 40.0 + 30 * a),
-                                               {"antenna": {"r": 0.0}}) if a > 0 else {})
+    # item 57 C3 light: knocked back and down, the baton thrown up, the antenna whips
+    def recoil(a):
+        return merge(arms_at((8.0 - 3 * a, 26.0 + 3 * a), 40.0 + 30 * a), {"antenna": {"r": -22 * a}})
+    return K2.hit_v2(k, {"torso": {"r": -2.0}}, extra=recoil, arms=False, face_hurt=KF.glyph("g_hurt"))
+
+
+# die D1 v2 "timber" (C10): a machine switching off. The blow locks it rigid, it teeters and goes over forward like a
+# felled post, flat on the visor; the baton drops from the dead hand and clatters (C7), the antenna droops
+DIE_NAME = "d1.timber"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ, DIE_LIE = 27.0, 17.0
+BATON_FALL = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=3, start=(8.0, 0.0), v0=(30.0, 40.0), floor_z=-HR[2] + 1.5,
+                         r0=-50.0, spin_dps=-200.0, g=1700.0, bounce=0.25, lie_at=-90.0, lie_every=180.0)
 
 
 def _die(k):
-    return W.die_d1(k, STANCE, HEIGHT_LU, prop="baton", prop_path=W.PROP_PATH)
+    def extra(kk, ctx):
+        # the body z: the toes stay on the ground as it tips over them, the visor clear of it once down
+        out = {"antenna": {"r": [-10, 0, 0, 4, 10, 30, 24, 28][kk]},
+               "body": {"z": [0.2, 0.1, 1.6, 4.0, 3.2, 2.4, 1.6, 1.4][kk]}}
+        if BATON_FALL[kk] is not None:
+            x, z, r = BATON_FALL[kk]
+            out.update({"baton": {"hide": True}, "baton_loose": {"show": True, "x": x, "z": z, "r": r}})
+        return out
+    return K2.die_d1v2(k, "timber", STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE, face=KF.death_face)
+
+
+def _die_clip():
+    land = M.d1v2_land_x("timber", DIE_CZ, HEIGHT_LU)
+    ov = {5: [M.ground_dust(land, size_lu=8.0, seed=126, puffs=4, spread=1.6)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+
+
+# ready (C6): squared up in a fencer's guard, the baton raised at the head with its tip crackling toward the foe,
+# the free hand out in front
+def _ready(f):
+    def extra(ctx):
+        return arms_at((9.0 + ctx["rock"], 33.0 + ctx["lift"]), 52.0 - 6 * ctx["lift"], far=(14.0, 26.0))
+    stance = merge({"torso": {"r": -8}, "head": {"r": 6}, "thigh_r": {"r": 18}, "shin_r": {"r": -18},
+                    "thigh_l": {"r": -12}, "shin_l": {"r": -8}, "hips": {"z": -2.0}}, KF.glyph("g_angry"))
+    pose = M.ready_v1(f, stance, bob=1.3, rock=1.3, extra=extra)
+    if f == 1:
+        pose["crackle"] = {"show": True}
+    return pose
 
 
 def clips():
     rr = {0: ("attack", 0), 9: ("attack", 9)}
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_a(),
-        FW.melee_clip("attack_b", _b_pose, CRACK, W.impact_fx("baton", TIP, 122, a0=-40.0, ground_x=22.0), rr),
-        FW.melee_clip("attack_c", _c_pose, JAB, W.impact_fx("baton", TIP, 123, a0=-70.0, ground_x=24.0), rr),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        # item 57 C5: the sweep on the club beat, the jab on the thrust beat (same total and impact)
+        FW.melee_clip("attack_b", _b_pose, CRACK, W.impact_fx("baton", TIP, 122, a0=-40.0, ground_x=22.0), rr,
+                      family="club"),
+        FW.melee_clip("attack_c", _c_pose, JAB, W.impact_fx("baton", TIP, 123, a0=-70.0, ground_x=24.0), rr,
+                      family="thrust"),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

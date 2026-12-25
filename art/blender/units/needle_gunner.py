@@ -9,20 +9,22 @@ underneath and a magenta muzzle ring. Needles are thin mint darts.
 "A viewer expects a minigunner: the barrels spin up with a whine, then a fast stitch of light shots."
 
 Animation (ANIM_SPEC G1 jog at card 75 x 1.25 = 93.75 lu/s, appendix B guns; the sim fires every 0.5 s):
-  idle      the gun at low ready, the barrels idle-turn, he flicks the drum with the far hand, a blink
+  idle      moves.idle_v3 (item 57 C4): two breaths at low ready; he flicks the drum on the second, the barrels turn
   walk      walk v3 jog with the gun carried at port across the chest
   attack    SPIN-UP BURST: shoulders the gun, the barrels spin up (a mint ring smear at the hub, the held
             extreme), one needle snaps out (a flash), the gun shudders
   attack_b  HIP STITCH: a low wide crouch with the gun braced at the hip, spinning (the held extreme), one
             needle from the hip, the muzzle jumps up
-  hit       light: the head snaps back, eyes > <
-  die       D1 fling and spin, the gun flung away, X eyes
+  hit       moves.hit_v2 light (C3): knocked back and down, the muzzle kicks up, eyes > <
+  die       D1 v2 "crumple" (C10): drops to his knees, the gun sliding from his hands and thudding down in front
+            (C7), and tips forward onto his front, X eyes
 """
 from ageborn_art import aimed as AIMED
 from ageborn_art import face as FC
 from ageborn_art import kit_future as KF
 from ageborn_art import kit_future_wave as W
 from ageborn_art import kit_industrial as KI
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_future as F
 from ageborn_art.anim import merge
@@ -145,14 +147,18 @@ STANCE = merge(hold(*LOW), {"torso": {"r": -2.0}})
 
 
 def _idle(f):
-    flick = [0.0, 0.0, 0.6, 1.0, 0.4, 0.0][f]
-    pose = M.idle_v2(f, STANCE, frames=6, blink=1, face_blink=KF.glyph("g_blink"))
-    pose = merge(pose, {"gun": {"r": -8.0 + 1.4 * (f % 3 - 1)}})
+    # item 57 C4 (moves.idle_v3): two breaths at low ready, the heavy gun riding them a beat late; on the second the
+    # far hand flicks the drum (keys 3-5) and the barrels turn over once (the spin ring on key 4)
+    flick = [0.0, 0.0, 0.0, 0.6, 1.0, 0.4][f]
+
+    def extra(ctx):
+        return {"gun": {"r": -8.0 + 1.4 * ctx["lag"]}}
+    pose = M.idle_v3(f, STANCE, extra=extra, blink=1, face_blink=KF.glyph("g_blink"))
     if flick > 0:
         a, fo = F.ik2(F.SH, (LOW[0] + 4.0, LOW[1] - 6.0 + 2.0 * flick))
         pose.update(F.arm("l", a, fo))
-    if f in (2, 3):
-        pose["spin"] = {"show": f == 3}
+    if f in (3, 4):
+        pose["spin"] = {"show": f == 4}
     return KI.ground_feet(RIG, pose, LEGS)
 
 
@@ -270,16 +276,39 @@ def _attack_b():
 
 
 def _hit(k):
-    base = {"torso": {"r": -2.0}}
-    return W.hit_pose(k, base, lambda a: hold(LOW[0] - 2 * max(a, 0), LOW[1] + 2 * max(a, 0), LOW[2] + 18 * a))
+    # item 57 C3 light: knocked back and down, the muzzle kicks up
+    def recoil(a):
+        return hold(LOW[0] - 2 * max(a, 0), LOW[1] + 2 * max(a, 0), LOW[2] + 18 * a)
+    return K2.hit_v2(k, {"torso": {"r": -2.0}}, extra=recoil, arms=False, face_hurt=KF.glyph("g_hurt"))
 
 
-GUN_PATH = [None, (6, 14, 60), (10, 26, 170), (14, 28, 300), (18, 16, 430), (22, 0, 560),
-            (24, -20, 700), (25, -24, 720), (25, -24, 720), (25, -24, 720)]
+# die D1 v2 "crumple" (C10): the knees go under the weight of the gun; he drops onto them, the gun sliding out of his
+# hands and thudding down in front (C7, it rolls once onto its side), and he tips forward onto his front over it
+DIE_NAME = "d1.crumple"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ, DIE_LIE = 27.0, 17.0
+GUN_FALL = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=2, start=(4.0, -6.0), v0=(40.0, 20.0), floor_z=-G0[2] + 7.3,
+                       r0=-8.0, spin_dps=-40.0, g=1700.0, bounce=0.2, lie_at=0.0, lie_every=180.0)
 
 
 def _die(k):
-    return W.die_d1(k, STANCE, HEIGHT_LU, prop="gun", prop_path=GUN_PATH)
+    def extra(kk, ctx):
+        out = {"body": {"z": [0.0, 0.0, 0.0, 0.0, 0.0, 0.6, 0.6, 1.6][kk]}}   # the helmet clear of the ground
+        if GUN_FALL[kk] is not None:
+            x, z, r = GUN_FALL[kk]
+            out.update({"gun": {"hide": True}, "gun_loose": {"show": True, "x": x, "z": z, "r": r}})
+        else:
+            out.update(hold(LOW[0], LOW[1] - 3 * ctx["knees"], LOW[2] - 10 * ctx["knees"]))
+        return out
+    skip = ("arm_r", "fore_r", "hand_r", "arm_l", "fore_l", "hand_l") if k < 2 else ()
+    return K2.die_d1v2(k, "crumple", STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE, skip=skip,
+                       face=KF.death_face)
+
+
+def _die_clip():
+    land = M.d1v2_land_x("crumple", DIE_CZ, HEIGHT_LU)
+    ov = {5: [M.ground_dust(land, size_lu=9.0, seed=128, puffs=5, spread=1.5)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 
 def clips():
@@ -290,12 +319,11 @@ def clips():
     for v in aimed:
         AIMED.check_timing(attack, v)
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         attack,
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ] + aimed
-    return M.check_variants(M.check_contract(cl, attack_ms=500, attack_impact_at=0.5))
+    return M.check_variants(M.check_contract_v2(cl, attack_ms=500, attack_impact_at=0.5))

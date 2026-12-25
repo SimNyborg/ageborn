@@ -11,7 +11,9 @@ with a pointed tip, a white guard with magenta emitters, a wrapped grip) is the 
 the unit, so the role reads at 56 px.
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
-  idle    guard stance, the blade hums (a flicker shell), weight shift, a blink
+  idle    moves.idle_v3 (item 57 C4): two breaths in guard, the blade swelling with each; he turns it over in his
+          wrist on the second as the hum flickers
+  ready   (C6) squared up behind the buckler, the blade levelled over its rim
   walk    walk v3 bounce jog at ground speed (ANIM_SPEC G1, 93.75 lu/s): the sword sloped back over
           the shoulder, the buckler swinging with the far arm, planted feet, the tabard swinging
   attack  SPIN-DASH CLEAVE: dips, coils with the chest to the camera and the blade trailing back
@@ -23,8 +25,8 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
   attack_c  LUNGE THRUST: crouched and turned away with the sword drawn back at the hip and the
           buckler up at his face (the held extreme), then a long straight lunge thrust, the blade
           level at the target (a streak and a burst at the tip)
-  hit     armoured: a dip behind the raised buckler, the helm clanks down, eyes > <
-  die     D2 plank topple onto the back (timber); the photon blade powers down to the hilt, X eyes
+  hit     armoured (C3 medium): a dip behind the raised buckler, the helm clanks down, eyes > <
+  die     D1 v2 "back" (C10): lifted off his feet onto his back; the photon blade powers down to the hilt, X eyes
 """
 import math
 
@@ -32,6 +34,7 @@ from ageborn_art import face as FC
 from ageborn_art import kit_industrial as KI
 from ageborn_art import kit_future as KF
 from ageborn_art import kit_medieval as K
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_future as F
 from ageborn_art.anim import merge
@@ -316,13 +319,15 @@ STANCE = merge(guard(-75, -20, 38), {"torso": {"r": -2}})
 
 
 def _idle(f):
+    # item 57 C4 (moves.idle_v3): two breaths in guard, the blade swelling and dimming with each; on the second he
+    # turns the blade over in his wrist (keys 3-4) and the hum flickers round it (key 4)
+    turn = [0.0, 0.0, 0.0, 0.5, 1.0, 0.2][f]
+
     def extra(ctx):
-        return {"arm_r": {"r": 2.5 * ctx["lag"]}, "hand_r": {"r": -3.5 * ctx["lag"]},
-                "arm_l": {"r": 2.0 * ctx["lag"]}, "blade": {"sz": 1.0 + 0.025 * ctx["c"]},
-                "crest_tail": {"r": 0.0}}
-    pose = M.idle_v2(f, STANCE, frames=6, bob=1.2, chest=0.035, extra=extra, blink=4,
-                     face_blink=KF.glyph("g_blink"))
-    if f in (1, 4):
+        return {"arm_r": {"r": 2.5 * ctx["lag"]}, "hand_r": {"r": -3.5 * ctx["lag"] - 14 * turn},
+                "arm_l": {"r": 2.0 * ctx["lag"]}, "blade": {"sz": 1.0 + 0.025 * ctx["c"]}}
+    pose = M.idle_v3(f, STANCE, bob=1.2, chest=0.035, extra=extra, blink=1, face_blink=KF.glyph("g_blink"))
+    if f in (2, 4):
         pose["hum"] = {"show": True}
     return pose
 
@@ -405,8 +410,9 @@ def _attack_clip():
         3: [{"kind": "dust", "ground": (-9.0, 0.0), "size_lu": 4.5, "puffs": 3, "seed": 2, "spread": 0.7,
              "color": "#DDE3E8"}],
     }
-    return M.clip("attack", [_attack_pose(f) for f in range(11)], M.SMALL_MELEE_MS,
-                  impact=M.SMALL_MELEE_IMPACT, overlays=ov)
+    # item 57 C5: the club beat (moves.attack_ms("club")) inside the same total and impact
+    return M.clip("attack", [_attack_pose(f) for f in range(11)], M.attack_ms("club"),
+                  impact=M.SMALL_MELEE_IMPACT, overlays=ov, extra=M.attack_timing("club", holdStep=3))
 
 
 # -- attack B: overhead chop (A's timing; impact on frame 6) -------------------------------------
@@ -461,8 +467,9 @@ def _attack_b():
              "color": "#DDE3E8", "dir": -1.0}],
     }
     reuse = {0: ("attack", 0), 9: ("attack", 9), 10: ("attack", 10)}
-    return M.clip("attack_b", [_b_pose(i) for i in range(11)], M.SMALL_MELEE_MS, impact=M.SMALL_MELEE_IMPACT,
-                  smear=4, overlays=ov, reuse=reuse)
+    # item 57 C5: the club beat (moves.attack_ms("club")) inside the same total and impact
+    return M.clip("attack_b", [_b_pose(i) for i in range(11)], M.attack_ms("club"), impact=M.SMALL_MELEE_IMPACT,
+                  smear=4, overlays=ov, reuse=reuse, extra=M.attack_timing("club", holdStep=3))
 
 
 # -- attack C: lunge thrust ---------------------------------------------------------------------
@@ -520,47 +527,64 @@ def _attack_c():
              "color": "#DDE3E8"}],
     }
     reuse = {0: ("attack", 0), 9: ("attack", 9), 10: ("attack", 10)}
-    return M.clip("attack_c", [_c_pose(i) for i in range(11)], M.SMALL_MELEE_MS, impact=M.SMALL_MELEE_IMPACT,
-                  overlays=ov, reuse=reuse)
+    # item 57 C5: the thrust beat (moves.attack_ms("thrust")) inside the same total and impact
+    return M.clip("attack_c", [_c_pose(i) for i in range(11)], M.attack_ms("thrust"), impact=M.SMALL_MELEE_IMPACT,
+                  overlays=ov, reuse=reuse, extra=M.attack_timing("thrust", holdStep=3))
 
 
 def _hit(k):
+    # item 57 C3 medium (armoured: a beat later and heavier than the light troops): he dips behind the raised
+    # buckler, the helm clanks down
     def recoil(a):
         up = max(a, 0)
-        return merge(guard(-75 + 20 * up, -20 + 20 * up, 38 + 20 * up, -40 + 50 * up, 5 + 50 * up),
-                     {"torso": {"r": 10 * a}, "head": {"r": 8 * a}})
-    base = {"torso": {"r": -2}}
-    return K.hit_armoured(k, base, recoil, face_hurt=KF.glyph("g_hurt"), face_back=KF.glyph("g_angry"),
-                          helm="head", clank=1.6)
+        return merge(guard(-75 + 20 * up, -20 + 20 * up, 38 + 20 * up, -40 + 50 * up, 5 + 50 * up), {"head": {"z": -1.2 * up}})
+    return K2.hit_v2(k, {"torso": {"r": -2}}, extra=recoil, mass="medium", arms=False, face_hurt=KF.glyph("g_hurt"))
+
+
+# die D1 v2 "back" (C10): the blow lifts him off his feet in one arc onto his back, the sword arm flung wide; the
+# photon blade gutters and powers down to the hilt as he falls (a last flicker of hum on the launch)
+DIE_NAME = "d1.back"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ, DIE_LIE = 28.0, 16.0
+BLADE_SZ = [1.0, 0.8, 0.55, 0.3, 0.12, 0.06, 0.04, 0.04]
 
 
 def _die(k):
-    flail = [0.4, 0.3, 0.9, 1.0, 0.3, 0.6, 0.1, 0.0, 0.0, 0.0][k]
-    stiff = min(1.0, k / 3.0)
-    pose = merge(STANCE, K.die_d2(k, toe_x=7.0, heel_x=-6.0, lie_lift=8.0, back=True), {
-        "torso": {"r": -4 * stiff}, "head": {"r": 10 * flail - 4},
-        "arm_r": {"r": 38 * stiff - 30 * flail}, "fore_r": {"r": 20 * flail - 10 * stiff}, "hand_r": {"r": -40 * stiff},
-        "arm_l": {"r": 30 * flail + 12 * stiff}, "fore_l": {"r": 30 * flail - 20 * stiff},
-        "thigh_r": {"r": 6 * flail + 24 * stiff}, "shin_r": {"r": -4 * flail - 20 * stiff},
-        "thigh_l": {"r": -6 * flail - 8 * stiff}, "shin_l": {"r": -4 * flail},
-        "blade": {"sz": [1.0, 0.95, 0.7, 0.45, 0.22, 0.08, 0.04, 0.04, 0.04, 0.04][k],
-                  "sx": [1.0, 1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.5, 0.5, 0.5][k]},
-    })
-    if k == 2:
+    def extra(kk, ctx):
+        out = {"blade": {"sz": BLADE_SZ[kk], "sx": 1.0 - 0.5 * (1.0 - BLADE_SZ[kk])}}
+        if kk == 1:
+            out["hum"] = {"show": True}
+        return out
+    return K2.die_d1v2(k, "back", STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE, face=KF.death_face)
+
+
+def _die_clip():
+    land = M.d1v2_land_x("back", DIE_CZ, HEIGHT_LU)
+    ov = {4: [M.ground_dust(land, size_lu=10.0, seed=125, puffs=5, spread=1.8)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+
+
+# ready (C6): squared up behind the buckler, the blade levelled at the foe over its rim, weight rocking forward
+def _ready(f):
+    def extra(ctx):
+        return guard(-60 + 3 * ctx["rock"], -10 + 3 * ctx["lift"], 8 - 4 * ctx["lift"], -20, 30)
+    stance = merge({"torso": {"r": -8}, "head": {"r": 6}, "thigh_r": {"r": 16}, "shin_r": {"r": -16},
+                    "thigh_l": {"r": -12}, "shin_l": {"r": -8}, "hips": {"z": -2.0}}, KF.glyph("g_angry"))
+    pose = M.ready_v1(f, stance, bob=1.4, rock=1.4, extra=extra)
+    if f == 1:
         pose["hum"] = {"show": True}
-    g = "g_hurt" if k == 0 else ("g_wide" if k < 4 else "eyes_x")
-    return merge(pose, KF.glyph(g))
+    return pose
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "medium", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

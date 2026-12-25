@@ -170,7 +170,7 @@
   },
   "walker_mech@kaiju_walker_attack_b_04_team": {
    "frame": {
-    "x": 461,
+    "x": 459,
     "y": 505,
     "w": 80,
     "h": 142
@@ -652,15 +652,15 @@
    "frame": {
     "x": 366,
     "y": 505,
-    "w": 91,
+    "w": 89,
     "h": 146
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 114,
+    "x": 116,
     "y": 88,
-    "w": 91,
+    "w": 89,
     "h": 146
    },
    "sourceSize": {
@@ -841,7 +841,7 @@
    "visualId": "unit.walker_mech@kaiju_walker",
    "name": "Walker Mech",
    "heightLu": 120,
-   "widthLu": 65.9,
+   "widthLu": 63.8,
    "pxPerLu": 1.23,
    "feetPx": [
     146.0,

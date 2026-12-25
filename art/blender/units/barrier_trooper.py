@@ -10,7 +10,7 @@ In the near hand a short plasma blade (a white guard, a mint blade).
 "A viewer expects a riot trooper: hunker behind the shield, shove with it, then stab over the rim."
 
 Animation (ANIM_SPEC G1 stomp jog at card 70 x 1.25 = 87.5 lu/s, appendix B shield infantry):
-  idle      behind the shield, the pane flickers, the blade lowered, a blink
+  idle      moves.idle_v3 (item 57 C4): two breaths behind the shield, the pane's rim pulsing on each exhale
   walk      walk v3 jog with the shield carried forward on the forearm, the blade low behind the hip
   attack    SHIELD PULSE BASH: pulls the shield back to the chest and hunkers (the held extreme), then rams
             it forward with a ring pulse at the pane (a thrust with the shield)
@@ -18,13 +18,16 @@ Animation (ANIM_SPEC G1 stomp jog at card 70 x 1.25 = 87.5 lu/s, appendix B shie
             downward stab over the top of the shield (an overhead hit)
   attack_c  GUARD AND CUT: crouched behind the shield with the blade cocked low behind the hip (the held
             extreme), then a rising slash out from under the shield (a rising hit)
-  hit       armoured: a dip behind the raised shield, the helmet clanks down, eyes > <
-  die       D2 plank topple onto the back, the shield pane flickers out, X eyes
+  hit       armoured (C3 medium): a dip behind the raised shield, the helmet clanks down, eyes > <
+  die       D3 v2 "slump" (C9): sits down hard behind the shield as it sags to the ground, the pane flickering
+            out to the bare bars, X eyes
+  ready     (C6) the shield squared up, the blade cocked high over its rim
 """
 from ageborn_art import kit_future as KF
 from ageborn_art import kit_future_wave as W
 from ageborn_art import kit_industrial as KI
 from ageborn_art import kit_medieval as K
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_future as F
 from ageborn_art.anim import merge
@@ -143,10 +146,12 @@ STANCE = merge(arms(*GUARD), {"torso": {"r": -3.0}})
 
 
 def _idle(f):
+    # item 57 C4 (moves.idle_v3): two breaths behind the shield, the pane riding the breath and the blade a beat
+    # late; the pane's rim pulses once on each exhale (keys 2 and 5)
     def extra(ctx):
         return arms((4.0, 22.0 + 0.6 * ctx["lag"]), -60.0 + 4 * ctx["lag"], (9.0, 27.0 + 0.6 * ctx["c"]))
-    pose = M.idle_v2(f, {"torso": {"r": -3.0}}, frames=6, extra=extra, blink=4, face_blink=KF.glyph("g_blink"))
-    if f in (1, 4):
+    pose = M.idle_v3(f, {"torso": {"r": -3.0}}, extra=extra, blink=1, face_blink=KF.glyph("g_blink"))
+    if f in (2, 5):
         pose["pulse"] = {"show": True}
     return KI.ground_feet(RIG, pose, LEGS)
 
@@ -231,25 +236,51 @@ def _bash_fx():
 
 
 def _hit(k):
+    # item 57 C3 medium (armoured): a dip behind the raised shield, the helmet clanks down
     def recoil(a):
         up = max(a, 0)
         return merge(arms((4.0, 22.0 + 2 * up), -60.0 + 20 * up, (9.0 - 2 * up, 27.0 + 6 * up)),
-                     {"torso": {"r": 10 * a}, "head": {"r": 8 * a}})
-    return K.hit_armoured(k, {"torso": {"r": -3.0}}, recoil, face_hurt=KF.glyph("g_hurt"),
-                          face_back=KF.glyph("g_angry"), helm="head", clank=1.6)
+                     {"head": {"z": -1.2 * up}})
+    return K2.hit_v2(k, {"torso": {"r": -3.0}}, extra=recoil, mass="medium", arms=False,
+                     face_hurt=KF.glyph("g_hurt"))
+
+
+# die D3 v2 "slump" (C9): no wobble, the legs simply go; he sits down hard behind his shield, which sags until its
+# lower bar rests on the ground in front of him, the pane flickering (a last pulse) and going out to the bare bars;
+# the blade arm drops to his side
+DIE_NAME = "d3.slump"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ, DIE_SEAT = 26.0, 22.0
 
 
 def _die(k):
-    def extra(k, flail, stiff):
-        p = {"shield": {"r": 20 * flail}}
-        if k >= 3:
-            p["pulse"] = {"show": k == 3}
-        return p
-    pose = W.die_d2(k, STANCE, extra=extra)
-    if k >= 5:
-        # the pane flickers out: shrink it to the emitter bars' gap
-        pose.setdefault("shield", {})["sx"] = 0.6
-    return pose
+    def extra(kk, ctx):
+        s = ctx["sit"]
+        out = arms((4.0 - 3 * s, 22.0 + 2 * s), -60.0 + 30 * s, (9.0 + 3 * s, 27.0 - 9 * s), 90.0 + 25 * s)
+        out["blade"] = {"sz": [1.0, 0.7, 0.4, 0.2, 0.1, 0.1, 0.1, 0.1][kk]}   # the plasma retracts into the hilt
+        out["body"] = {"z": [0.0, 1.0, 1.0, 0.0, 0.0, 0.0, 1.0, 4.4][kk]}     # the boots and the back on the ground
+        if kk == 3:
+            out["pulse"] = {"show": True}
+        if kk >= 4:
+            out["shield"] = {"sx": 0.6}     # the pane flickers out: shrunk to the emitter bars' gap
+        return out
+    return K2.die_d3v2(k, "slump", {"torso": {"r": -3.0}}, HEIGHT_LU, center_z=DIE_CZ, seat_z=DIE_SEAT, extra=extra,
+                       arms=False, face=KF.death_face)
+
+
+def _die_clip():
+    x = M.D3_V2["slump"]["poses"][4]["x"] * max(0.7, min(1.4, HEIGHT_LU / 68.0))
+    ov = {4: [M.ground_dust(x, size_lu=9.0, seed=127, puffs=5, spread=1.3)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=x, overlays=ov)
+
+
+# ready (C6): the shield up and squared to the foe, the blade cocked high over its rim, rocking forward
+def _ready(f):
+    def extra(ctx):
+        return arms((2.0 + ctx["rock"], 32.0 + ctx["lift"]), 40.0 - 8 * ctx["lift"], (11.0 + 0.5 * ctx["rock"], 28.0))
+    stance = merge({"torso": {"r": -7}, "head": {"r": 5}, "thigh_r": {"r": 16}, "shin_r": {"r": -16},
+                    "thigh_l": {"r": -12}, "shin_l": {"r": -8}, "hips": {"z": -2.0}}, KF.glyph("g_angry"))
+    return M.ready_v1(f, stance, bob=1.2, rock=1.2, extra=extra)
 
 
 # -- shield_lock (items 51/52, extras sheet): the pose of Cover and the Shield Wall --------------------------------
@@ -264,14 +295,17 @@ def _lock_pose(f):
 def clips():
     rr = {0: ("attack", 0), 9: ("attack", 9)}
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
-        FW.melee_clip("attack", _a_pose, BASH, _bash_fx()),
-        FW.melee_clip("attack_b", _b_pose, CUT, W.impact_fx("blade", TIP, 132, a0=-120.0, ground_x=22.0), rr),
-        FW.melee_clip("attack_c", _c_pose, CUT, W.impact_fx("blade", TIP, 133, a0=-20.0, ground_x=22.0), rr),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        # item 57 C5: the bash on the thrust beat, the stab and the cut on the club beat (same totals and impacts)
+        FW.melee_clip("attack", _a_pose, BASH, _bash_fx(), family="thrust"),
+        FW.melee_clip("attack_b", _b_pose, CUT, W.impact_fx("blade", TIP, 132, a0=-120.0, ground_x=22.0), rr,
+                      family="club"),
+        FW.melee_clip("attack_c", _c_pose, CUT, W.impact_fx("blade", TIP, 133, a0=-20.0, ground_x=22.0), rr,
+                      family="club"),
+        M.hit_clip([_hit(k) for k in range(5)], "medium", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
         M.clip("shield_lock", [_lock_pose(f) for f in range(4)], [220, 180, 220, 180], loop=True),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

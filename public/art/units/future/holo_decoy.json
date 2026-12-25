@@ -2,9 +2,9 @@
  "frames": {
   "holo_decoy_idle_00": {
    "frame": {
-    "x": 2468,
-    "y": 2,
-    "w": 93,
+    "x": 562,
+    "y": 298,
+    "w": 94,
     "h": 92
    },
    "rotated": false,
@@ -12,7 +12,7 @@
    "spriteSourceSize": {
     "x": 103,
     "y": 99,
-    "w": 93,
+    "w": 94,
     "h": 92
    },
    "sourceSize": {
@@ -26,8 +26,8 @@
   },
   "holo_decoy_idle_00_team": {
    "frame": {
-    "x": 1634,
-    "y": 101,
+    "x": 893,
+    "y": 183,
     "w": 63,
     "h": 85
    },
@@ -50,18 +50,18 @@
   },
   "holo_decoy_idle_01": {
    "frame": {
-    "x": 2187,
-    "y": 2,
-    "w": 93,
-    "h": 93
+    "x": 218,
+    "y": 319,
+    "w": 89,
+    "h": 96
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 104,
-    "y": 98,
-    "w": 93,
-    "h": 93
+    "x": 103,
+    "y": 95,
+    "w": 89,
+    "h": 96
    },
    "sourceSize": {
     "w": 257,
@@ -74,18 +74,18 @@
   },
   "holo_decoy_idle_01_team": {
    "frame": {
-    "x": 1701,
-    "y": 101,
-    "w": 59,
-    "h": 85
+    "x": 748,
+    "y": 2,
+    "w": 62,
+    "h": 88
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 107,
-    "y": 94,
-    "w": 59,
-    "h": 85
+    "x": 106,
+    "y": 91,
+    "w": 62,
+    "h": 88
    },
    "sourceSize": {
     "w": 257,
@@ -98,63 +98,15 @@
   },
   "holo_decoy_idle_02": {
    "frame": {
-    "x": 1277,
-    "y": 2,
-    "w": 88,
-    "h": 96
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 105,
-    "y": 94,
-    "w": 88,
-    "h": 96
-   },
-   "sourceSize": {
-    "w": 257,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.50584,
-    "y": 0.84651
-   }
-  },
-  "holo_decoy_idle_02_team": {
-   "frame": {
-    "x": 2433,
-    "y": 98,
-    "w": 60,
-    "h": 88
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 108,
-    "y": 90,
-    "w": 60,
-    "h": 88
-   },
-   "sourceSize": {
-    "w": 257,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.50584,
-    "y": 0.84651
-   }
-  },
-  "holo_decoy_idle_03": {
-   "frame": {
-    "x": 606,
-    "y": 2,
+    "x": 128,
+    "y": 330,
     "w": 86,
     "h": 99
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 105,
+    "x": 104,
     "y": 91,
     "w": 86,
     "h": 99
@@ -168,20 +120,68 @@
     "y": 0.84651
    }
   },
-  "holo_decoy_idle_03_team": {
+  "holo_decoy_idle_02_team": {
    "frame": {
-    "x": 2641,
-    "y": 96,
-    "w": 60,
-    "h": 90
+    "x": 654,
+    "y": 394,
+    "w": 61,
+    "h": 91
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 108,
-    "y": 88,
-    "w": 60,
-    "h": 90
+    "x": 106,
+    "y": 87,
+    "w": 61,
+    "h": 91
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 215
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.84651
+   }
+  },
+  "holo_decoy_idle_03": {
+   "frame": {
+    "x": 435,
+    "y": 2,
+    "w": 95,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 104,
+    "y": 96,
+    "w": 95,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 215
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.84651
+   }
+  },
+  "holo_decoy_idle_03_team": {
+   "frame": {
+    "x": 814,
+    "y": 2,
+    "w": 59,
+    "h": 87
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 107,
+    "y": 92,
+    "w": 59,
+    "h": 87
    },
    "sourceSize": {
     "w": 257,
@@ -194,18 +194,18 @@
   },
   "holo_decoy_idle_04": {
    "frame": {
-    "x": 990,
-    "y": 2,
-    "w": 88,
-    "h": 97
+    "x": 190,
+    "y": 217,
+    "w": 94,
+    "h": 98
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 104,
-    "y": 93,
-    "w": 88,
-    "h": 97
+    "x": 105,
+    "y": 92,
+    "w": 94,
+    "h": 98
    },
    "sourceSize": {
     "w": 257,
@@ -218,18 +218,18 @@
   },
   "holo_decoy_idle_04_team": {
    "frame": {
-    "x": 2820,
-    "y": 95,
-    "w": 62,
-    "h": 89
+    "x": 626,
+    "y": 198,
+    "w": 58,
+    "h": 90
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 106,
-    "y": 89,
-    "w": 62,
-    "h": 89
+    "x": 108,
+    "y": 88,
+    "w": 58,
+    "h": 90
    },
    "sourceSize": {
     "w": 257,
@@ -242,18 +242,18 @@
   },
   "holo_decoy_idle_05": {
    "frame": {
-    "x": 1547,
-    "y": 2,
-    "w": 91,
-    "h": 95
+    "x": 530,
+    "y": 101,
+    "w": 95,
+    "h": 93
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 103,
-    "y": 96,
-    "w": 91,
-    "h": 95
+    "x": 104,
+    "y": 98,
+    "w": 95,
+    "h": 93
    },
    "sourceSize": {
     "w": 257,
@@ -266,18 +266,18 @@
   },
   "holo_decoy_idle_05_team": {
    "frame": {
-    "x": 1931,
-    "y": 100,
-    "w": 64,
-    "h": 86
+    "x": 933,
+    "y": 2,
+    "w": 60,
+    "h": 85
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 105,
-    "y": 93,
-    "w": 64,
-    "h": 86
+    "x": 107,
+    "y": 94,
+    "w": 60,
+    "h": 85
    },
    "sourceSize": {
     "w": 257,
@@ -290,8 +290,8 @@
   },
   "holo_decoy_walk_00": {
    "frame": {
-    "x": 244,
-    "y": 2,
+    "x": 2,
+    "y": 225,
     "w": 56,
     "h": 105
    },
@@ -314,8 +314,8 @@
   },
   "holo_decoy_walk_00_team": {
    "frame": {
-    "x": 756,
-    "y": 104,
+    "x": 949,
+    "y": 360,
     "w": 50,
     "h": 82
    },
@@ -338,8 +338,8 @@
   },
   "holo_decoy_walk_01": {
    "frame": {
-    "x": 696,
-    "y": 2,
+    "x": 130,
+    "y": 217,
     "w": 56,
     "h": 99
    },
@@ -362,8 +362,8 @@
   },
   "holo_decoy_walk_01_team": {
    "frame": {
-    "x": 810,
-    "y": 104,
+    "x": 987,
+    "y": 269,
     "w": 47,
     "h": 82
    },
@@ -386,8 +386,8 @@
   },
   "holo_decoy_walk_02": {
    "frame": {
-    "x": 304,
-    "y": 2,
+    "x": 2,
+    "y": 334,
     "w": 55,
     "h": 104
    },
@@ -410,8 +410,8 @@
   },
   "holo_decoy_walk_02_team": {
    "frame": {
-    "x": 2886,
-    "y": 95,
+    "x": 787,
+    "y": 369,
     "w": 46,
     "h": 87
    },
@@ -458,8 +458,8 @@
   },
   "holo_decoy_walk_03_team": {
    "frame": {
-    "x": 2767,
-    "y": 96,
+    "x": 629,
+    "y": 99,
     "w": 49,
     "h": 90
    },
@@ -482,8 +482,8 @@
   },
   "holo_decoy_walk_04": {
    "frame": {
-    "x": 363,
-    "y": 2,
+    "x": 61,
+    "y": 334,
     "w": 63,
     "h": 103
    },
@@ -506,8 +506,8 @@
   },
   "holo_decoy_walk_04_team": {
    "frame": {
-    "x": 2936,
-    "y": 92,
+    "x": 837,
+    "y": 368,
     "w": 56,
     "h": 85
    },
@@ -530,8 +530,8 @@
   },
   "holo_decoy_walk_05": {
    "frame": {
-    "x": 1737,
-    "y": 2,
+    "x": 462,
+    "y": 101,
     "w": 64,
     "h": 95
    },
@@ -554,8 +554,8 @@
   },
   "holo_decoy_walk_05_team": {
    "frame": {
-    "x": 430,
-    "y": 107,
+    "x": 1150,
+    "y": 2,
     "w": 55,
     "h": 79
    },
@@ -578,8 +578,8 @@
   },
   "holo_decoy_walk_06": {
    "frame": {
-    "x": 430,
-    "y": 2,
+    "x": 62,
+    "y": 225,
     "w": 64,
     "h": 101
    },
@@ -602,7 +602,7 @@
   },
   "holo_decoy_walk_06_team": {
    "frame": {
-    "x": 2893,
+    "x": 877,
     "y": 2,
     "w": 52,
     "h": 86
@@ -626,7 +626,7 @@
   },
   "holo_decoy_walk_07": {
    "frame": {
-    "x": 181,
+    "x": 64,
     "y": 2,
     "w": 59,
     "h": 107
@@ -650,8 +650,8 @@
   },
   "holo_decoy_walk_07_team": {
    "frame": {
-    "x": 2949,
-    "y": 2,
+    "x": 897,
+    "y": 368,
     "w": 48,
     "h": 85
    },
@@ -674,8 +674,8 @@
   },
   "holo_decoy_attack_00": {
    "frame": {
-    "x": 1369,
-    "y": 2,
+    "x": 288,
+    "y": 203,
     "w": 86,
     "h": 96
    },
@@ -698,8 +698,8 @@
   },
   "holo_decoy_attack_00_team": {
    "frame": {
-    "x": 2255,
-    "y": 99,
+    "x": 784,
+    "y": 94,
     "w": 62,
     "h": 87
    },
@@ -722,8 +722,8 @@
   },
   "holo_decoy_attack_01": {
    "frame": {
-    "x": 2331,
-    "y": 98,
+    "x": 682,
+    "y": 95,
     "w": 98,
     "h": 88
    },
@@ -746,8 +746,8 @@
   },
   "holo_decoy_attack_01_team": {
    "frame": {
-    "x": 498,
-    "y": 105,
+    "x": 1021,
+    "y": 178,
     "w": 66,
     "h": 81
    },
@@ -770,8 +770,8 @@
   },
   "holo_decoy_attack_02": {
    "frame": {
-    "x": 1082,
-    "y": 2,
+    "x": 250,
+    "y": 103,
     "w": 98,
     "h": 96
    },
@@ -794,17 +794,17 @@
   },
   "holo_decoy_attack_02_team": {
    "frame": {
-    "x": 2705,
-    "y": 96,
-    "w": 58,
+    "x": 563,
+    "y": 198,
+    "w": 59,
     "h": 90
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 100,
+    "x": 99,
     "y": 90,
-    "w": 58,
+    "w": 59,
     "h": 90
    },
    "sourceSize": {
@@ -818,7 +818,7 @@
   },
   "holo_decoy_attack_03": {
    "frame": {
-    "x": 2775,
+    "x": 630,
     "y": 2,
     "w": 114,
     "h": 89
@@ -842,8 +842,8 @@
   },
   "holo_decoy_attack_03_team": {
    "frame": {
-    "x": 1252,
-    "y": 102,
+    "x": 960,
+    "y": 181,
     "w": 57,
     "h": 84
    },
@@ -866,8 +866,8 @@
   },
   "holo_decoy_attack_04": {
    "frame": {
-    "x": 64,
-    "y": 2,
+    "x": 2,
+    "y": 114,
     "w": 113,
     "h": 107
    },
@@ -890,8 +890,8 @@
   },
   "holo_decoy_attack_04_team": {
    "frame": {
-    "x": 936,
-    "y": 2,
+    "x": 196,
+    "y": 105,
     "w": 50,
     "h": 98
    },
@@ -914,7 +914,7 @@
   },
   "holo_decoy_attack_05": {
    "frame": {
-    "x": 498,
+    "x": 127,
     "y": 2,
     "w": 104,
     "h": 99
@@ -938,8 +938,8 @@
   },
   "holo_decoy_attack_05_team": {
    "frame": {
-    "x": 2284,
-    "y": 2,
+    "x": 515,
+    "y": 298,
     "w": 43,
     "h": 93
    },
@@ -962,8 +962,8 @@
   },
   "holo_decoy_attack_06": {
    "frame": {
-    "x": 2331,
-    "y": 2,
+    "x": 406,
+    "y": 398,
     "w": 133,
     "h": 92
    },
@@ -986,8 +986,8 @@
   },
   "holo_decoy_attack_06_team": {
    "frame": {
-    "x": 169,
-    "y": 113,
+    "x": 1038,
+    "y": 263,
     "w": 56,
     "h": 71
    },
@@ -1010,8 +1010,8 @@
   },
   "holo_decoy_attack_07": {
    "frame": {
-    "x": 1805,
-    "y": 100,
+    "x": 795,
+    "y": 278,
     "w": 122,
     "h": 86
    },
@@ -1034,8 +1034,8 @@
   },
   "holo_decoy_attack_07_team": {
    "frame": {
-    "x": 568,
-    "y": 105,
+    "x": 1209,
+    "y": 2,
     "w": 52,
     "h": 79
    },
@@ -1058,8 +1058,8 @@
   },
   "holo_decoy_attack_08": {
    "frame": {
-    "x": 1805,
-    "y": 2,
+    "x": 406,
+    "y": 300,
     "w": 105,
     "h": 94
    },
@@ -1082,8 +1082,8 @@
   },
   "holo_decoy_attack_08_team": {
    "frame": {
-    "x": 2125,
-    "y": 100,
+    "x": 850,
+    "y": 93,
     "w": 54,
     "h": 86
    },
@@ -1106,8 +1106,8 @@
   },
   "holo_decoy_attack_09": {
    "frame": {
-    "x": 1914,
-    "y": 2,
+    "x": 464,
+    "y": 200,
     "w": 95,
     "h": 94
    },
@@ -1130,17 +1130,17 @@
   },
   "holo_decoy_attack_09_team": {
    "frame": {
-    "x": 2064,
-    "y": 100,
-    "w": 57,
+    "x": 831,
+    "y": 185,
+    "w": 58,
     "h": 86
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 115,
+    "x": 114,
     "y": 93,
-    "w": 57,
+    "w": 58,
     "h": 86
    },
    "sourceSize": {
@@ -1154,8 +1154,8 @@
   },
   "holo_decoy_attack_10": {
    "frame": {
-    "x": 1642,
-    "y": 2,
+    "x": 311,
+    "y": 303,
     "w": 91,
     "h": 95
    },
@@ -1178,8 +1178,8 @@
   },
   "holo_decoy_attack_10_team": {
    "frame": {
-    "x": 2187,
-    "y": 99,
+    "x": 719,
+    "y": 385,
     "w": 64,
     "h": 87
    },
@@ -1202,18 +1202,18 @@
   },
   "holo_decoy_hit_00": {
    "frame": {
-    "x": 1547,
-    "y": 101,
-    "w": 83,
-    "h": 85
+    "x": 311,
+    "y": 402,
+    "w": 81,
+    "h": 88
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 95,
-    "y": 107,
-    "w": 83,
-    "h": 85
+    "x": 94,
+    "y": 104,
+    "w": 81,
+    "h": 88
    },
    "sourceSize": {
     "w": 257,
@@ -1226,18 +1226,18 @@
   },
   "holo_decoy_hit_00_team": {
    "frame": {
-    "x": 2996,
-    "y": 91,
-    "w": 72,
-    "h": 77
+    "x": 1072,
+    "y": 2,
+    "w": 74,
+    "h": 79
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 93,
-    "y": 104,
-    "w": 72,
-    "h": 77
+    "x": 90,
+    "y": 102,
+    "w": 74,
+    "h": 79
    },
    "sourceSize": {
     "w": 257,
@@ -1250,18 +1250,18 @@
   },
   "holo_decoy_hit_01": {
    "frame": {
-    "x": 2109,
-    "y": 2,
-    "w": 74,
-    "h": 94
+    "x": 119,
+    "y": 113,
+    "w": 73,
+    "h": 100
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 94,
-    "y": 99,
-    "w": 74,
-    "h": 94
+    "x": 90,
+    "y": 93,
+    "w": 73,
+    "h": 100
    },
    "sourceSize": {
     "w": 257,
@@ -1274,18 +1274,18 @@
   },
   "holo_decoy_hit_01_team": {
    "frame": {
-    "x": 3001,
+    "x": 997,
     "y": 2,
-    "w": 69,
-    "h": 81
+    "w": 71,
+    "h": 83
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 92,
-    "y": 101,
-    "w": 69,
-    "h": 81
+    "x": 86,
+    "y": 98,
+    "w": 71,
+    "h": 83
    },
    "sourceSize": {
     "w": 257,
@@ -1298,18 +1298,18 @@
   },
   "holo_decoy_hit_02": {
    "frame": {
-    "x": 852,
-    "y": 2,
-    "w": 80,
-    "h": 98
+    "x": 378,
+    "y": 201,
+    "w": 82,
+    "h": 95
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 101,
-    "y": 94,
-    "w": 80,
-    "h": 98
+    "x": 99,
+    "y": 97,
+    "w": 82,
+    "h": 95
    },
    "sourceSize": {
     "w": 257,
@@ -1322,18 +1322,18 @@
   },
   "holo_decoy_hit_02_team": {
    "frame": {
-    "x": 2641,
-    "y": 2,
-    "w": 68,
-    "h": 90
+    "x": 688,
+    "y": 187,
+    "w": 71,
+    "h": 87
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 98,
-    "y": 90,
-    "w": 68,
-    "h": 90
+    "x": 95,
+    "y": 93,
+    "w": 71,
+    "h": 87
    },
    "sourceSize": {
     "w": 257,
@@ -1346,18 +1346,18 @@
   },
   "holo_decoy_hit_03": {
    "frame": {
-    "x": 2013,
+    "x": 534,
     "y": 2,
     "w": 92,
-    "h": 94
+    "h": 93
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 104,
-    "y": 97,
+    "y": 98,
     "w": 92,
-    "h": 94
+    "h": 93
    },
    "sourceSize": {
     "w": 257,
@@ -1370,18 +1370,18 @@
   },
   "holo_decoy_hit_03_team": {
    "frame": {
-    "x": 1999,
-    "y": 100,
+    "x": 908,
+    "y": 92,
     "w": 61,
-    "h": 86
+    "h": 85
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 107,
-    "y": 93,
+    "y": 94,
     "w": 61,
-    "h": 86
+    "h": 85
    },
    "sourceSize": {
     "w": 257,
@@ -1394,17 +1394,17 @@
   },
   "holo_decoy_hit_04": {
    "frame": {
-    "x": 1184,
+    "x": 341,
     "y": 2,
-    "w": 89,
+    "w": 90,
     "h": 96
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 104,
+    "x": 103,
     "y": 95,
-    "w": 89,
+    "w": 90,
     "h": 96
    },
    "sourceSize": {
@@ -1418,17 +1418,17 @@
   },
   "holo_decoy_hit_04_team": {
    "frame": {
-    "x": 2497,
-    "y": 98,
-    "w": 62,
+    "x": 727,
+    "y": 278,
+    "w": 64,
     "h": 87
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 106,
+    "x": 104,
     "y": 92,
-    "w": 62,
+    "w": 64,
     "h": 87
    },
    "sourceSize": {
@@ -1442,18 +1442,18 @@
   },
   "holo_decoy_die_00": {
    "frame": {
-    "x": 1082,
-    "y": 102,
-    "w": 101,
-    "h": 84
+    "x": 973,
+    "y": 91,
+    "w": 83,
+    "h": 83
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 109,
-    "y": 106,
-    "w": 101,
-    "h": 84
+    "x": 75,
+    "y": 102,
+    "w": 83,
+    "h": 83
    },
    "sourceSize": {
     "w": 257,
@@ -1466,18 +1466,18 @@
   },
   "holo_decoy_die_00_team": {
    "frame": {
-    "x": 861,
-    "y": 104,
-    "w": 66,
-    "h": 77
+    "x": 1003,
+    "y": 355,
+    "w": 56,
+    "h": 72
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 115,
-    "y": 102,
-    "w": 66,
-    "h": 77
+    "x": 91,
+    "y": 103,
+    "w": 56,
+    "h": 72
    },
    "sourceSize": {
     "w": 257,
@@ -1490,18 +1490,18 @@
   },
   "holo_decoy_die_01": {
    "frame": {
-    "x": 756,
-    "y": 2,
-    "w": 92,
-    "h": 98
+    "x": 1060,
+    "y": 89,
+    "w": 94,
+    "h": 79
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 119,
-    "y": 90,
-    "w": 92,
-    "h": 98
+    "x": 62,
+    "y": 83,
+    "w": 94,
+    "h": 79
    },
    "sourceSize": {
     "w": 257,
@@ -1514,18 +1514,18 @@
   },
   "holo_decoy_die_01_team": {
    "frame": {
-    "x": 2713,
-    "y": 2,
-    "w": 58,
-    "h": 90
+    "x": 218,
+    "y": 419,
+    "w": 84,
+    "h": 71
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 126,
-    "y": 86,
-    "w": 58,
-    "h": 90
+    "x": 64,
+    "y": 79,
+    "w": 84,
+    "h": 71
    },
    "sourceSize": {
     "w": 257,
@@ -1538,18 +1538,18 @@
   },
   "holo_decoy_die_02": {
    "frame": {
-    "x": 1459,
-    "y": 2,
-    "w": 84,
-    "h": 96
+    "x": 1098,
+    "y": 241,
+    "w": 90,
+    "h": 61
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 109,
-    "y": 93,
-    "w": 84,
-    "h": 96
+    "x": 61,
+    "y": 85,
+    "w": 90,
+    "h": 61
    },
    "sourceSize": {
     "w": 257,
@@ -1562,18 +1562,18 @@
   },
   "holo_decoy_die_02_team": {
    "frame": {
-    "x": 2563,
-    "y": 98,
-    "w": 57,
-    "h": 87
+    "x": 1192,
+    "y": 217,
+    "w": 86,
+    "h": 49
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 115,
-    "y": 90,
-    "w": 57,
-    "h": 87
+    "x": 55,
+    "y": 86,
+    "w": 86,
+    "h": 49
    },
    "sourceSize": {
     "w": 257,
@@ -1586,18 +1586,18 @@
   },
   "holo_decoy_die_03": {
    "frame": {
-    "x": 2565,
-    "y": 2,
-    "w": 72,
-    "h": 92
+    "x": 1157,
+    "y": 364,
+    "w": 95,
+    "h": 52
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 87,
-    "y": 91,
-    "w": 72,
-    "h": 92
+    "x": 53,
+    "y": 116,
+    "w": 95,
+    "h": 52
    },
    "sourceSize": {
     "w": 257,
@@ -1610,18 +1610,18 @@
   },
   "holo_decoy_die_03_team": {
    "frame": {
-    "x": 1187,
-    "y": 102,
-    "w": 61,
-    "h": 84
+    "x": 2,
+    "y": 442,
+    "w": 88,
+    "h": 43
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 82,
-    "y": 87,
-    "w": 61,
-    "h": 84
+    "x": 48,
+    "y": 120,
+    "w": 88,
+    "h": 43
    },
    "sourceSize": {
     "w": 257,
@@ -1634,18 +1634,18 @@
   },
   "holo_decoy_die_04": {
    "frame": {
-    "x": 2,
-    "y": 114,
-    "w": 84,
-    "h": 72
+    "x": 1157,
+    "y": 306,
+    "w": 114,
+    "h": 54
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 51,
-    "y": 105,
-    "w": 84,
-    "h": 72
+    "x": 37,
+    "y": 134,
+    "w": 114,
+    "h": 54
    },
    "sourceSize": {
     "w": 257,
@@ -1658,18 +1658,18 @@
   },
   "holo_decoy_die_04_team": {
    "frame": {
-    "x": 229,
-    "y": 113,
-    "w": 80,
-    "h": 67
+    "x": 1100,
+    "y": 420,
+    "w": 105,
+    "h": 50
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 45,
-    "y": 101,
-    "w": 80,
-    "h": 67
+    "x": 32,
+    "y": 136,
+    "w": 105,
+    "h": 50
    },
    "sourceSize": {
     "w": 257,
@@ -1682,18 +1682,18 @@
   },
   "holo_decoy_die_05": {
    "frame": {
-    "x": 624,
-    "y": 105,
-    "w": 81,
-    "h": 77
+    "x": 1063,
+    "y": 338,
+    "w": 90,
+    "h": 55
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 48,
-    "y": 115,
-    "w": 81,
-    "h": 77
+    "x": 49,
+    "y": 130,
+    "w": 90,
+    "h": 55
    },
    "sourceSize": {
     "w": 257,
@@ -1706,18 +1706,18 @@
   },
   "holo_decoy_die_05_team": {
    "frame": {
-    "x": 90,
-    "y": 113,
-    "w": 75,
-    "h": 72
+    "x": 128,
+    "y": 433,
+    "w": 84,
+    "h": 50
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 43,
-    "y": 117,
-    "w": 75,
-    "h": 72
+    "x": 44,
+    "y": 136,
+    "w": 84,
+    "h": 50
    },
    "sourceSize": {
     "w": 257,
@@ -1730,18 +1730,18 @@
   },
   "holo_decoy_die_06": {
    "frame": {
-    "x": 313,
-    "y": 110,
-    "w": 99,
-    "h": 66
+    "x": 1158,
+    "y": 85,
+    "w": 100,
+    "h": 63
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 31,
-    "y": 115,
-    "w": 99,
-    "h": 66
+    "x": 42,
+    "y": 124,
+    "w": 100,
+    "h": 63
    },
    "sourceSize": {
     "w": 257,
@@ -1754,18 +1754,18 @@
   },
   "holo_decoy_die_06_team": {
    "frame": {
-    "x": 1399,
-    "y": 102,
-    "w": 92,
-    "h": 59
+    "x": 1003,
+    "y": 431,
+    "w": 93,
+    "h": 57
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 26,
-    "y": 115,
-    "w": 92,
-    "h": 59
+    "x": 37,
+    "y": 126,
+    "w": 93,
+    "h": 57
    },
    "sourceSize": {
     "w": 257,
@@ -1778,18 +1778,18 @@
   },
   "holo_decoy_die_07": {
    "frame": {
-    "x": 990,
-    "y": 103,
-    "w": 88,
-    "h": 69
+    "x": 1091,
+    "y": 172,
+    "w": 95,
+    "h": 65
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 41,
-    "y": 120,
-    "w": 88,
-    "h": 69
+    "x": 45,
+    "y": 122,
+    "w": 95,
+    "h": 65
    },
    "sourceSize": {
     "w": 257,
@@ -1802,18 +1802,162 @@
   },
   "holo_decoy_die_07_team": {
    "frame": {
-    "x": 1313,
-    "y": 102,
-    "w": 82,
-    "h": 63
+    "x": 1190,
+    "y": 152,
+    "w": 88,
+    "h": 61
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 36,
-    "y": 120,
-    "w": 82,
-    "h": 63
+    "x": 40,
+    "y": 122,
+    "w": 88,
+    "h": 61
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 215
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.84651
+   }
+  },
+  "holo_decoy_ready_00": {
+   "frame": {
+    "x": 543,
+    "y": 395,
+    "w": 107,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 106,
+    "y": 101,
+    "w": 107,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 215
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.84651
+   }
+  },
+  "holo_decoy_ready_00_team": {
+   "frame": {
+    "x": 921,
+    "y": 272,
+    "w": 62,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 112,
+    "y": 98,
+    "w": 62,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 215
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.84651
+   }
+  },
+  "holo_decoy_ready_01": {
+   "frame": {
+    "x": 352,
+    "y": 102,
+    "w": 106,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 105,
+    "y": 98,
+    "w": 106,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 215
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.84651
+   }
+  },
+  "holo_decoy_ready_01_team": {
+   "frame": {
+    "x": 763,
+    "y": 187,
+    "w": 64,
+    "h": 87
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 109,
+    "y": 94,
+    "w": 64,
+    "h": 87
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 215
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.84651
+   }
+  },
+  "holo_decoy_ready_02": {
+   "frame": {
+    "x": 235,
+    "y": 2,
+    "w": 102,
+    "h": 97
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 105,
+    "y": 95,
+    "w": 102,
+    "h": 97
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 215
+   },
+   "anchor": {
+    "x": 0.50584,
+    "y": 0.84651
+   }
+  },
+  "holo_decoy_ready_02_team": {
+   "frame": {
+    "x": 660,
+    "y": 292,
+    "w": 63,
+    "h": 89
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 108,
+    "y": 91,
+    "w": 63,
+    "h": 89
    },
    "sourceSize": {
     "w": 257,
@@ -1830,17 +1974,23 @@
    "holo_decoy_idle_00",
    "holo_decoy_idle_01",
    "holo_decoy_idle_02",
+   "holo_decoy_idle_01",
+   "holo_decoy_idle_00",
    "holo_decoy_idle_03",
    "holo_decoy_idle_04",
-   "holo_decoy_idle_05"
+   "holo_decoy_idle_05",
+   "holo_decoy_idle_03"
   ],
   "idle_team": [
    "holo_decoy_idle_00_team",
    "holo_decoy_idle_01_team",
    "holo_decoy_idle_02_team",
+   "holo_decoy_idle_01_team",
+   "holo_decoy_idle_00_team",
    "holo_decoy_idle_03_team",
    "holo_decoy_idle_04_team",
-   "holo_decoy_idle_05_team"
+   "holo_decoy_idle_05_team",
+   "holo_decoy_idle_03_team"
   ],
   "walk": [
    "holo_decoy_walk_00",
@@ -1904,6 +2054,7 @@
   ],
   "die": [
    "holo_decoy_die_00",
+   "holo_decoy_die_00",
    "holo_decoy_die_01",
    "holo_decoy_die_02",
    "holo_decoy_die_03",
@@ -1911,10 +2062,10 @@
    "holo_decoy_die_05",
    "holo_decoy_die_06",
    "holo_decoy_die_06",
-   "holo_decoy_die_07",
    "holo_decoy_die_07"
   ],
   "die_team": [
+   "holo_decoy_die_00_team",
    "holo_decoy_die_00_team",
    "holo_decoy_die_01_team",
    "holo_decoy_die_02_team",
@@ -1923,8 +2074,19 @@
    "holo_decoy_die_05_team",
    "holo_decoy_die_06_team",
    "holo_decoy_die_06_team",
-   "holo_decoy_die_07_team",
    "holo_decoy_die_07_team"
+  ],
+  "ready": [
+   "holo_decoy_ready_00",
+   "holo_decoy_ready_01",
+   "holo_decoy_ready_02",
+   "holo_decoy_ready_01"
+  ],
+  "ready_team": [
+   "holo_decoy_ready_00_team",
+   "holo_decoy_ready_01_team",
+   "holo_decoy_ready_02_team",
+   "holo_decoy_ready_01_team"
   ]
  },
  "meta": {
@@ -1933,15 +2095,15 @@
   "image": "holo_decoy.png",
   "format": "RGBA8888",
   "size": {
-   "w": 3072,
-   "h": 188
+   "w": 1280,
+   "h": 492
   },
   "scale": "1.5",
   "ageborn": {
    "visualId": "unit.holo_decoy",
    "name": "Holo Decoy",
    "heightLu": 70,
-   "widthLu": 69.1,
+   "widthLu": 69.9,
    "pxPerLu": 1.23,
    "feetPx": [
     130.0,
@@ -1968,44 +2130,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      153,
-      154,
-      153,
-      153,
-      154,
-      153
+      287,
+      201,
+      354,
+      249,
+      278,
+      201,
+      325,
+      182,
+      258
      ],
-     "durationMs": 920,
+     "durationMs": 2335,
+     "timing": "idle.small",
+     "tempo": 0.957,
      "anchorsLu": {
       "bladeTip": [
        [
-        48.1,
-        47.6
+        48.8,
+        47.2
        ],
        [
-        48.5,
-        47.6
+        46.2,
+        50.7
        ],
        [
-        47.5,
-        49.2
+        44.3,
+        53.3
        ],
        [
-        46.1,
-        50.9
+        51.4,
+        42.5
        ],
        [
-        45.8,
-        50.9
+        52.1,
+        38.1
        ],
        [
-        46.8,
-        49.2
+        50.6,
+        44.4
        ]
       ]
      }
@@ -2112,22 +2282,25 @@
       10
      ],
      "durationsMs": [
-      30,
-      45,
-      50,
-      110,
       35,
-      20,
-      120,
-      60,
-      50,
+      55,
       70,
-      90
+      105,
+      15,
+      10,
+      110,
+      70,
+      55,
+      60,
+      95
      ],
      "durationMs": 680,
      "impactFrame": 6,
      "impactStep": 6,
      "impactAt": 0.4265,
+     "timing": "attack.club.small",
+     "tempo": 1.0,
+     "holdStep": 3,
      "anchorsLu": {
       "bladeTip": [
        [
@@ -2175,8 +2348,7 @@
         48.9
        ]
       ]
-     },
-     "holdStep": 3
+     }
     },
     "hit": {
      "frames": 5,
@@ -2189,34 +2361,36 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      41,
+      68,
+      54,
+      54,
+      63
      ],
-     "durationMs": 310,
+     "durationMs": 280,
+     "timing": "hit.medium",
+     "tempo": 0.902,
      "anchorsLu": {
       "bladeTip": [
        [
-        34.5,
-        56.3
+        31.6,
+        58.7
        ],
        [
-        26.1,
-        63.2
+        21.9,
+        67.5
        ],
        [
-        37.1,
-        61.5
+        37.3,
+        59.4
        ],
        [
-        49.2,
-        46.1
+        49.5,
+        45.7
        ],
        [
-        46.5,
-        50.2
+        46.4,
+        50.3
        ]
       ]
      }
@@ -2226,6 +2400,7 @@
      "loop": false,
      "sequence": [
       0,
+      0,
       1,
       2,
       3,
@@ -2233,77 +2408,116 @@
       5,
       6,
       6,
-      7,
       7
      ],
      "durationsMs": [
+      54,
+      64,
+      59,
+      79,
+      59,
       45,
-      60,
-      70,
-      60,
-      50,
-      60,
-      70,
-      90,
-      90,
-      100
+      74,
+      84,
+      89,
+      109
      ],
-     "durationMs": 695,
+     "durationMs": 716,
+     "timing": "die.d1.back",
+     "tempo": 0.989,
+     "contactStep": 5,
+     "maxTurnDeg": 28.0,
+     "groundAtMs": 315,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 465,
+       "atMs": 315,
        "offsetLu": [
-        0,
-        25.2
+        -22.6,
+        9.8
        ],
-       "scale": 0.864
+       "scale": 0.874
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 545,
+       "atMs": 474,
        "offsetLu": [
-        0,
-        38.5
+        -22.6,
+        21.0
        ],
        "loops": 2,
-       "scale": 0.929
+       "scale": 0.935
       }
      ],
-     "hideUnitAtMs": 695,
+     "hideUnitAtMs": 716,
      "anchorsLu": {
       "bladeTip": [
        [
-        60.6,
-        31.6
+        -40.3,
+        60.4
        ],
        [
-        63.7,
-        37.4
+        -55.4,
+        23.8
        ],
        [
-        58.4,
-        33.9
+        -58.4,
+        16.6
        ],
        [
-        39.4,
-        54.5
+        -72.8,
+        5.4
        ],
        [
-        -12.1,
-        81.5
+        -97.5,
+        19.2
        ],
        [
-        -47.6,
-        79.7
+        -82.1,
+        7.7
        ],
        [
-        -53.1,
-        76.6
+        -87.9,
+        36.9
        ],
        [
-        -55.2,
-        73.1
+        -78.9,
+        46.3
+       ]
+      ]
+     }
+    },
+    "ready": {
+     "frames": 3,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      2,
+      1
+     ],
+     "durationsMs": [
+      194,
+      160,
+      217,
+      171
+     ],
+     "durationMs": 742,
+     "timing": "ready.small",
+     "tempo": 1.14,
+     "anchorsLu": {
+      "bladeTip": [
+       [
+        62.7,
+        17.8
+       ],
+       [
+        60.1,
+        18.5
+       ],
+       [
+        58.0,
+        18.6
        ]
       ]
      }

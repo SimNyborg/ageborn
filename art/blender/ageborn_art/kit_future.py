@@ -140,6 +140,12 @@ def glyph(name):
     return {"eyes": {"hide": True}, name: {"show": True}}
 
 
+def death_face(k, contact):
+    """Item 57: the glyph eyes of a v2 death (biped_v2 `face`): hurt when struck, wide while falling, X from the
+    contact on."""
+    return glyph("g_hurt" if k == 0 else ("g_wide" if k < contact else "eyes_x"))
+
+
 def hexmark(face, g, center_xz, s=1.0, w=1.2, dot=True, depth=0.4):
     """Hex emblem decal (a ring about 6.4 x s lu across and an optional centre dot)."""
     c = face.hit(*center_xz)
