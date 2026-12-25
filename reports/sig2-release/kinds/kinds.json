@@ -1,0 +1,646 @@
+{
+  "tool": "kinds",
+  "title": "Drop 2 family scenarios (DESIGN A18.17.17 G2), signatures drop 2",
+  "createdAt": "2026-12-25T20:42:59.454Z",
+  "durationMs": 2749,
+  "params": {
+    "ages": [
+      "stone",
+      "medieval",
+      "gunpowder",
+      "industrial"
+    ],
+    "seeds": 5,
+    "contentHash": "8fd22de2",
+    "signatures": 2
+  },
+  "checks": [
+    {
+      "id": "kind.overrun.mammoth_matriarch.spear_hunter",
+      "metric": "overrun: mammoth_matriarch vs spear_hunter (braced)",
+      "target": "Overrun takes ≤ 2 points from the answer (on against off)",
+      "value": "32.8% with Overrun, 32.8% without (Overrun takes 0.0 points)",
+      "verdict": "pass",
+      "note": "7 × spear_hunter holding at 450 vs 2 × mammoth_matriarch charging from p 250; 0 tramples over 5 runs; with Overrun off the counter scores 32.8%"
+    },
+    {
+      "id": "kind.overrun.mammoth_matriarch.tuskback",
+      "metric": "overrun: mammoth_matriarch vs tuskback (large)",
+      "target": "Overrun takes ≤ 2 points from the answer (on against off)",
+      "value": "20.9% with Overrun, 5.9% without (Overrun takes -15.1 points)",
+      "verdict": "pass",
+      "note": "7 × tuskback holding at 450 vs 3 × mammoth_matriarch charging from p 250; 0 tramples over 5 runs; with Overrun off the counter scores 5.9%"
+    },
+    {
+      "id": "kind.burn.lindworm.friar",
+      "metric": "burn: lindworm against heals (friar)",
+      "target": "Burn ticks land and the healing falls",
+      "value": "heals 180 with Burn, 425 without (HP per run)",
+      "verdict": "pass",
+      "note": "1 × lindworm charging 2 × destrier_knight with 1 × friar behind (holding at 450); 728 Burn ticks over 5 runs; Burn's value +6.0 points against the healed group, +0.0 against 2 × destrier_knight without a healer"
+    },
+    {
+      "id": "kind.spotting.yeoman_archer.warhammer_sergeant",
+      "metric": "spotting: yeoman_archer with and without its marker (warhammer_sergeant)",
+      "target": "the marker adds ≥ 2 points (the score with it minus without it)",
+      "value": "the marker +0.0 points; 0 Spotting shots (reported)",
+      "verdict": "fail",
+      "note": "2 × yeoman_archer (from p 300) and 1 × warhammer_sergeant (from p 450) holding at 450 behind 2 × footman, against the same shooters and front on Charge; scores 59.0% with Spotting, 59.0% without the marker (0 shots), 59.0% without Spotting (0 shots; the extra reach +0.0 points)"
+    },
+    {
+      "id": "info.kind.spotting.yeoman_archer.warhammer_sergeant.share",
+      "metric": "spotting: yeoman_archer, Spotting's own share (with Spotting minus spotting.off, warhammer_sergeant marking)",
+      "target": "reported, not gated",
+      "value": "+0.0 points (0 Spotting shots)",
+      "verdict": "info",
+      "note": "59.0% with Spotting, 59.0% without (no extra reach, no marked-first rule)"
+    },
+    {
+      "id": "kind.firingLine.fusilier.bronze_cannon",
+      "metric": "firingLine: fusilier vs bronze_cannon (artillery)",
+      "target": "counter scores ≥ 60.0%",
+      "value": "100.0%",
+      "verdict": "pass",
+      "note": "3 × bronze_cannon vs 8 × fusilier (line) holding at 450, both behind 2 × corsair (600 against 600 gold); 25 Firing Lines formed; with the Firing Line off the counter scores 100.0%"
+    },
+    {
+      "id": "kind.firingLine.fusilier.grenadier",
+      "metric": "firingLine: fusilier vs grenadier (a lob)",
+      "target": "counter scores ≥ 60.0%",
+      "value": "2.0%",
+      "verdict": "fail",
+      "note": "3 × grenadier vs 4 × fusilier (line) holding at 450, both behind 2 × corsair (300 against 300 gold); 15 Firing Lines formed; with the Firing Line off the counter scores 3.0%"
+    },
+    {
+      "id": "kind.square.fusilier.cuirassier",
+      "metric": "square: fusilier vs cuirassier (a charger)",
+      "target": "counter scores ≥ 60.0%",
+      "value": "25.6%",
+      "verdict": "fail",
+      "note": "4 × fusilier (line) holding vs 2 × cuirassier charging from p 250 (300 against 300 gold); 5 Squares formed; without the Square the line scores 17.5%"
+    },
+    {
+      "id": "kind.square.fusilier.hussar",
+      "metric": "square: fusilier vs hussar (a leaper)",
+      "target": "counter scores ≥ 60.0%",
+      "value": "25.0%",
+      "verdict": "fail",
+      "note": "8 × fusilier (line) holding vs 3 × hussar charging from p 250 (600 against 600 gold); 5 Squares formed; without the Square the line scores 23.4%"
+    },
+    {
+      "id": "kind.backstep.voltigeurs.powder_monkey",
+      "metric": "backstep: voltigeurs vs powder_monkey (fast melee)",
+      "target": "counter scores ≥ 60.0%",
+      "value": "90.0%",
+      "verdict": "pass",
+      "note": "15 × powder_monkey running in from p 300 at 10 × voltigeurs holding at 450; 150 hops over 5 runs; with Backstep off the counter scores 90.0%"
+    },
+    {
+      "id": "kind.backstep.voltigeurs.hussar",
+      "metric": "backstep: voltigeurs vs hussar (a leaper)",
+      "target": "counter scores ≥ 60.0%",
+      "value": "72.3%",
+      "verdict": "pass",
+      "note": "3 × hussar running in from p 300 at 8 × voltigeurs holding at 450; 204 hops over 5 runs; with Backstep off the counter scores 66.9%"
+    },
+    {
+      "id": "kind.firingLine.carbineer.trench_mortar",
+      "metric": "firingLine: carbineer vs trench_mortar (artillery)",
+      "target": "counter scores ≥ 60.0%",
+      "value": "100.0%",
+      "verdict": "pass",
+      "note": "3 × trench_mortar vs 3 × carbineer (line) holding at 450, both behind 2 × riveter (225 against 225 gold); 5 Firing Lines formed; with the Firing Line off the counter scores 100.0%"
+    },
+    {
+      "id": "kind.firingLine.carbineer.bomb_bowler",
+      "metric": "firingLine: carbineer vs bomb_bowler (a lob)",
+      "target": "counter scores ≥ 60.0%",
+      "value": "29.2%",
+      "verdict": "fail",
+      "note": "3 × bomb_bowler vs 3 × carbineer (line) holding at 450, both behind 2 × riveter (225 against 225 gold); 15 Firing Lines formed; with the Firing Line off the counter scores 29.2%"
+    },
+    {
+      "id": "kind.square.carbineer.steam_golem",
+      "metric": "square: carbineer vs steam_golem (a charger)",
+      "target": "counter scores ≥ 60.0%",
+      "value": "26.9%",
+      "verdict": "fail",
+      "note": "4 × carbineer (line) holding vs 2 × steam_golem charging from p 250 (300 against 300 gold); 5 Squares formed; without the Square the line scores 20.9%"
+    },
+    {
+      "id": "kind.square.carbineer.alpine_climber",
+      "metric": "square: carbineer vs alpine_climber (a leaper)",
+      "target": "counter scores ≥ 60.0%",
+      "value": "31.5%",
+      "verdict": "fail",
+      "note": "8 × carbineer (line) holding vs 3 × alpine_climber charging from p 250 (600 against 600 gold); 5 Squares formed; without the Square the line scores 30.0%"
+    },
+    {
+      "id": "kind.tunnel.sapper.riveter",
+      "metric": "tunnel: sapper vs riveter (a gate defender (Infantry))",
+      "target": "≤ 25% of the open run",
+      "value": "raid kept 0%",
+      "verdict": "pass",
+      "note": "1 × sapper on Charge from p 80 vs 1 × riveter standing at its gate (p 20), w1.industrial; raid 0 of 4800 base HP per run (the industrial base has 16960); 5 surfaced on the open lane over 5 runs; against the gate turrets alone (gatling_gun, mortar_pit) it keeps 30%; the stack (reported): 3 × sapper keep 44% against 1, 20% against 2, 26% against 3 × riveter (open: 14400 base HP per run)"
+    },
+    {
+      "id": "kind.tunnel.sapper.steam_golem",
+      "metric": "tunnel: sapper vs steam_golem (a gate defender (Heavy))",
+      "target": "≤ 25% of the open run",
+      "value": "raid kept 0%",
+      "verdict": "pass",
+      "note": "1 × sapper on Charge from p 80 vs 1 × steam_golem standing at its gate (p 20), w1.industrial; raid 0 of 4800 base HP per run (the industrial base has 16960); 5 surfaced on the open lane over 5 runs; against the gate turrets alone (gatling_gun, mortar_pit) it keeps 30%; the stack (reported): 3 × sapper keep 0% against 1, 0% against 2, 0% against 3 × steam_golem (open: 14400 base HP per run)"
+    },
+    {
+      "id": "kind.focus.steam_driller.coal_miners",
+      "metric": "focus: steam_driller vs coal_miners (chaff)",
+      "target": "counter scores ≥ 60.0%",
+      "value": "66.6%",
+      "verdict": "pass",
+      "note": "14 × coal_miners attacking 7 × steam_driller holding at 450; largest Focus step 6; with Focus off the counter scores 69.8%"
+    },
+    {
+      "id": "kind.focus.steam_driller.clockwork_tinker",
+      "metric": "focus: steam_driller vs clockwork_tinker (a summoner)",
+      "target": "Focus adds ≤ 2 points against the summons (on against off)",
+      "value": "32.8% with Focus, 32.8% without (Focus adds 0.0 points)",
+      "verdict": "pass",
+      "note": "10 × clockwork_tinker attacking 11 × steam_driller holding at 450; largest Focus step 1; with Focus off the counter scores 32.8%"
+    },
+    {
+      "id": "kind.spotting.trench_mortar.flare_spotter",
+      "metric": "spotting: trench_mortar with and without its marker (flare_spotter)",
+      "target": "the marker adds ≥ 2 points (the score with it minus without it)",
+      "value": "the marker +2.9 points; 0 Spotting shots (reported)",
+      "verdict": "pass",
+      "note": "2 × trench_mortar (from p 300) and 1 × flare_spotter (from p 450) holding at 450 behind 2 × riveter, against the same shooters and front on Charge; scores 63.2% with Spotting, 60.4% without the marker (0 shots), 63.2% without Spotting (0 shots; the extra reach +0.0 points)"
+    },
+    {
+      "id": "info.kind.spotting.trench_mortar.flare_spotter.share",
+      "metric": "spotting: trench_mortar, Spotting's own share (with Spotting minus spotting.off, flare_spotter marking)",
+      "target": "reported, not gated",
+      "value": "+0.0 points (0 Spotting shots)",
+      "verdict": "info",
+      "note": "63.2% with Spotting, 63.2% without (no extra reach, no marked-first rule)"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "rows": [
+      {
+        "family": "overrun",
+        "age": "stone",
+        "threat": "mammoth_matriarch",
+        "answer": "spear_hunter",
+        "what": "braced",
+        "scenario": {
+          "kind": "overrun",
+          "threat": "mammoth_matriarch",
+          "counter": "spear_hunter",
+          "pass": true,
+          "value": 3280.8,
+          "shown": "32.8% with Overrun, 32.8% without (Overrun takes 0.0 points)",
+          "target": "Overrun takes ≤ 2 points from the answer (on against off)",
+          "note": "7 × spear_hunter holding at 450 vs 2 × mammoth_matriarch charging from p 250; 0 tramples over 5 runs; with Overrun off the counter scores 32.8%",
+          "seeds": 5,
+          "offValue": 3280.8,
+          "fired": false
+        },
+        "pass": true,
+        "shown": "32.8% with Overrun, 32.8% without (Overrun takes 0.0 points)",
+        "target": "Overrun takes ≤ 2 points from the answer (on against off)",
+        "note": "7 × spear_hunter holding at 450 vs 2 × mammoth_matriarch charging from p 250; 0 tramples over 5 runs; with Overrun off the counter scores 32.8%"
+      },
+      {
+        "family": "overrun",
+        "age": "stone",
+        "threat": "mammoth_matriarch",
+        "answer": "tuskback",
+        "what": "large",
+        "scenario": {
+          "kind": "overrun",
+          "threat": "mammoth_matriarch",
+          "counter": "tuskback",
+          "pass": true,
+          "value": 2091.8,
+          "shown": "20.9% with Overrun, 5.9% without (Overrun takes -15.1 points)",
+          "target": "Overrun takes ≤ 2 points from the answer (on against off)",
+          "note": "7 × tuskback holding at 450 vs 3 × mammoth_matriarch charging from p 250; 0 tramples over 5 runs; with Overrun off the counter scores 5.9%",
+          "seeds": 5,
+          "offValue": 585.2,
+          "fired": false
+        },
+        "pass": true,
+        "shown": "20.9% with Overrun, 5.9% without (Overrun takes -15.1 points)",
+        "target": "Overrun takes ≤ 2 points from the answer (on against off)",
+        "note": "7 × tuskback holding at 450 vs 3 × mammoth_matriarch charging from p 250; 0 tramples over 5 runs; with Overrun off the counter scores 5.9%"
+      },
+      {
+        "family": "burn",
+        "age": "medieval",
+        "threat": "lindworm",
+        "answer": "friar",
+        "what": "against heals",
+        "scenario": null,
+        "pass": true,
+        "shown": "heals 180 with Burn, 425 without (HP per run)",
+        "target": "Burn ticks land and the healing falls",
+        "note": "1 × lindworm charging 2 × destrier_knight with 1 × friar behind (holding at 450); 728 Burn ticks over 5 runs; Burn's value +6.0 points against the healed group, +0.0 against 2 × destrier_knight without a healer"
+      },
+      {
+        "family": "spotting",
+        "age": "medieval",
+        "threat": "yeoman_archer",
+        "answer": "warhammer_sergeant",
+        "what": "with and without its marker",
+        "scenario": null,
+        "pass": false,
+        "shown": "the marker +0.0 points; 0 Spotting shots (reported)",
+        "target": "the marker adds ≥ 2 points (the score with it minus without it)",
+        "note": "2 × yeoman_archer (from p 300) and 1 × warhammer_sergeant (from p 450) holding at 450 behind 2 × footman, against the same shooters and front on Charge; scores 59.0% with Spotting, 59.0% without the marker (0 shots), 59.0% without Spotting (0 shots; the extra reach +0.0 points)",
+        "infos": [
+          {
+            "key": "share",
+            "metric": "spotting: yeoman_archer, Spotting's own share (with Spotting minus spotting.off, warhammer_sergeant marking)",
+            "value": "+0.0 points (0 Spotting shots)",
+            "note": "59.0% with Spotting, 59.0% without (no extra reach, no marked-first rule)"
+          }
+        ]
+      },
+      {
+        "family": "firingLine",
+        "age": "gunpowder",
+        "threat": "fusilier",
+        "answer": "bronze_cannon",
+        "what": "artillery",
+        "scenario": {
+          "kind": "line",
+          "threat": "fusilier",
+          "counter": "bronze_cannon",
+          "pass": true,
+          "value": 10000,
+          "shown": "100.0%",
+          "target": "counter scores ≥ 60.0%",
+          "note": "3 × bronze_cannon vs 8 × fusilier (line) holding at 450, both behind 2 × corsair (600 against 600 gold); 25 Firing Lines formed; with the Firing Line off the counter scores 100.0%",
+          "seeds": 5,
+          "fired": true
+        },
+        "pass": true,
+        "shown": "100.0%",
+        "target": "counter scores ≥ 60.0%",
+        "note": "3 × bronze_cannon vs 8 × fusilier (line) holding at 450, both behind 2 × corsair (600 against 600 gold); 25 Firing Lines formed; with the Firing Line off the counter scores 100.0%"
+      },
+      {
+        "family": "firingLine",
+        "age": "gunpowder",
+        "threat": "fusilier",
+        "answer": "grenadier",
+        "what": "a lob",
+        "scenario": {
+          "kind": "line",
+          "threat": "fusilier",
+          "counter": "grenadier",
+          "pass": false,
+          "value": 198.8,
+          "shown": "2.0%",
+          "target": "counter scores ≥ 60.0%",
+          "note": "3 × grenadier vs 4 × fusilier (line) holding at 450, both behind 2 × corsair (300 against 300 gold); 15 Firing Lines formed; with the Firing Line off the counter scores 3.0%",
+          "seeds": 5,
+          "fired": true
+        },
+        "pass": false,
+        "shown": "2.0%",
+        "target": "counter scores ≥ 60.0%",
+        "note": "3 × grenadier vs 4 × fusilier (line) holding at 450, both behind 2 × corsair (300 against 300 gold); 15 Firing Lines formed; with the Firing Line off the counter scores 3.0%"
+      },
+      {
+        "family": "square",
+        "age": "gunpowder",
+        "threat": "fusilier",
+        "answer": "cuirassier",
+        "what": "a charger",
+        "scenario": {
+          "kind": "square",
+          "threat": "cuirassier",
+          "counter": "fusilier",
+          "pass": false,
+          "value": 2564,
+          "shown": "25.6%",
+          "target": "counter scores ≥ 60.0%",
+          "note": "4 × fusilier (line) holding vs 2 × cuirassier charging from p 250 (300 against 300 gold); 5 Squares formed; without the Square the line scores 17.5%",
+          "seeds": 5
+        },
+        "pass": false,
+        "shown": "25.6%",
+        "target": "counter scores ≥ 60.0%",
+        "note": "4 × fusilier (line) holding vs 2 × cuirassier charging from p 250 (300 against 300 gold); 5 Squares formed; without the Square the line scores 17.5%"
+      },
+      {
+        "family": "square",
+        "age": "gunpowder",
+        "threat": "fusilier",
+        "answer": "hussar",
+        "what": "a leaper",
+        "scenario": {
+          "kind": "square",
+          "threat": "hussar",
+          "counter": "fusilier",
+          "pass": false,
+          "value": 2497,
+          "shown": "25.0%",
+          "target": "counter scores ≥ 60.0%",
+          "note": "8 × fusilier (line) holding vs 3 × hussar charging from p 250 (600 against 600 gold); 5 Squares formed; without the Square the line scores 23.4%",
+          "seeds": 5
+        },
+        "pass": false,
+        "shown": "25.0%",
+        "target": "counter scores ≥ 60.0%",
+        "note": "8 × fusilier (line) holding vs 3 × hussar charging from p 250 (600 against 600 gold); 5 Squares formed; without the Square the line scores 23.4%"
+      },
+      {
+        "family": "backstep",
+        "age": "gunpowder",
+        "threat": "voltigeurs",
+        "answer": "powder_monkey",
+        "what": "fast melee",
+        "scenario": {
+          "kind": "backstep",
+          "threat": "voltigeurs",
+          "counter": "powder_monkey",
+          "pass": true,
+          "value": 9000,
+          "shown": "90.0%",
+          "target": "counter scores ≥ 60.0%",
+          "note": "15 × powder_monkey running in from p 300 at 10 × voltigeurs holding at 450; 150 hops over 5 runs; with Backstep off the counter scores 90.0%",
+          "seeds": 5,
+          "fired": true
+        },
+        "pass": true,
+        "shown": "90.0%",
+        "target": "counter scores ≥ 60.0%",
+        "note": "15 × powder_monkey running in from p 300 at 10 × voltigeurs holding at 450; 150 hops over 5 runs; with Backstep off the counter scores 90.0%"
+      },
+      {
+        "family": "backstep",
+        "age": "gunpowder",
+        "threat": "voltigeurs",
+        "answer": "hussar",
+        "what": "a leaper",
+        "scenario": {
+          "kind": "backstep",
+          "threat": "voltigeurs",
+          "counter": "hussar",
+          "pass": true,
+          "value": 7235,
+          "shown": "72.3%",
+          "target": "counter scores ≥ 60.0%",
+          "note": "3 × hussar running in from p 300 at 8 × voltigeurs holding at 450; 204 hops over 5 runs; with Backstep off the counter scores 66.9%",
+          "seeds": 5,
+          "fired": true
+        },
+        "pass": true,
+        "shown": "72.3%",
+        "target": "counter scores ≥ 60.0%",
+        "note": "3 × hussar running in from p 300 at 8 × voltigeurs holding at 450; 204 hops over 5 runs; with Backstep off the counter scores 66.9%"
+      },
+      {
+        "family": "firingLine",
+        "age": "industrial",
+        "threat": "carbineer",
+        "answer": "trench_mortar",
+        "what": "artillery",
+        "scenario": {
+          "kind": "line",
+          "threat": "carbineer",
+          "counter": "trench_mortar",
+          "pass": true,
+          "value": 10000,
+          "shown": "100.0%",
+          "target": "counter scores ≥ 60.0%",
+          "note": "3 × trench_mortar vs 3 × carbineer (line) holding at 450, both behind 2 × riveter (225 against 225 gold); 5 Firing Lines formed; with the Firing Line off the counter scores 100.0%",
+          "seeds": 5,
+          "fired": true
+        },
+        "pass": true,
+        "shown": "100.0%",
+        "target": "counter scores ≥ 60.0%",
+        "note": "3 × trench_mortar vs 3 × carbineer (line) holding at 450, both behind 2 × riveter (225 against 225 gold); 5 Firing Lines formed; with the Firing Line off the counter scores 100.0%"
+      },
+      {
+        "family": "firingLine",
+        "age": "industrial",
+        "threat": "carbineer",
+        "answer": "bomb_bowler",
+        "what": "a lob",
+        "scenario": {
+          "kind": "line",
+          "threat": "carbineer",
+          "counter": "bomb_bowler",
+          "pass": false,
+          "value": 2919,
+          "shown": "29.2%",
+          "target": "counter scores ≥ 60.0%",
+          "note": "3 × bomb_bowler vs 3 × carbineer (line) holding at 450, both behind 2 × riveter (225 against 225 gold); 15 Firing Lines formed; with the Firing Line off the counter scores 29.2%",
+          "seeds": 5,
+          "fired": true
+        },
+        "pass": false,
+        "shown": "29.2%",
+        "target": "counter scores ≥ 60.0%",
+        "note": "3 × bomb_bowler vs 3 × carbineer (line) holding at 450, both behind 2 × riveter (225 against 225 gold); 15 Firing Lines formed; with the Firing Line off the counter scores 29.2%"
+      },
+      {
+        "family": "square",
+        "age": "industrial",
+        "threat": "carbineer",
+        "answer": "steam_golem",
+        "what": "a charger",
+        "scenario": {
+          "kind": "square",
+          "threat": "steam_golem",
+          "counter": "carbineer",
+          "pass": false,
+          "value": 2692.8,
+          "shown": "26.9%",
+          "target": "counter scores ≥ 60.0%",
+          "note": "4 × carbineer (line) holding vs 2 × steam_golem charging from p 250 (300 against 300 gold); 5 Squares formed; without the Square the line scores 20.9%",
+          "seeds": 5
+        },
+        "pass": false,
+        "shown": "26.9%",
+        "target": "counter scores ≥ 60.0%",
+        "note": "4 × carbineer (line) holding vs 2 × steam_golem charging from p 250 (300 against 300 gold); 5 Squares formed; without the Square the line scores 20.9%"
+      },
+      {
+        "family": "square",
+        "age": "industrial",
+        "threat": "carbineer",
+        "answer": "alpine_climber",
+        "what": "a leaper",
+        "scenario": {
+          "kind": "square",
+          "threat": "alpine_climber",
+          "counter": "carbineer",
+          "pass": false,
+          "value": 3154,
+          "shown": "31.5%",
+          "target": "counter scores ≥ 60.0%",
+          "note": "8 × carbineer (line) holding vs 3 × alpine_climber charging from p 250 (600 against 600 gold); 5 Squares formed; without the Square the line scores 30.0%",
+          "seeds": 5
+        },
+        "pass": false,
+        "shown": "31.5%",
+        "target": "counter scores ≥ 60.0%",
+        "note": "8 × carbineer (line) holding vs 3 × alpine_climber charging from p 250 (600 against 600 gold); 5 Squares formed; without the Square the line scores 30.0%"
+      },
+      {
+        "family": "tunnel",
+        "age": "industrial",
+        "threat": "sapper",
+        "answer": "riveter",
+        "what": "a gate defender (Infantry)",
+        "scenario": {
+          "kind": "tunnel",
+          "threat": "sapper",
+          "counter": "riveter",
+          "pass": true,
+          "value": 0,
+          "shown": "raid kept 0%",
+          "target": "≤ 25% of the open run",
+          "note": "1 × sapper on Charge from p 80 vs 1 × riveter standing at its gate (p 20), w1.industrial; raid 0 of 4800 base HP per run (the industrial base has 16960); 5 surfaced on the open lane over 5 runs; against the gate turrets alone (gatling_gun, mortar_pit) it keeps 30%; the stack (reported): 3 × sapper keep 44% against 1, 20% against 2, 26% against 3 × riveter (open: 14400 base HP per run)",
+          "seeds": 5,
+          "fired": true,
+          "stack": [
+            {
+              "tunnelers": 3,
+              "guards": 1,
+              "kept": 44.333333333333336
+            },
+            {
+              "tunnelers": 3,
+              "guards": 2,
+              "kept": 19.666666666666668
+            },
+            {
+              "tunnelers": 3,
+              "guards": 3,
+              "kept": 26.333333333333332
+            }
+          ]
+        },
+        "pass": true,
+        "shown": "raid kept 0%",
+        "target": "≤ 25% of the open run",
+        "note": "1 × sapper on Charge from p 80 vs 1 × riveter standing at its gate (p 20), w1.industrial; raid 0 of 4800 base HP per run (the industrial base has 16960); 5 surfaced on the open lane over 5 runs; against the gate turrets alone (gatling_gun, mortar_pit) it keeps 30%; the stack (reported): 3 × sapper keep 44% against 1, 20% against 2, 26% against 3 × riveter (open: 14400 base HP per run)"
+      },
+      {
+        "family": "tunnel",
+        "age": "industrial",
+        "threat": "sapper",
+        "answer": "steam_golem",
+        "what": "a gate defender (Heavy)",
+        "scenario": {
+          "kind": "tunnel",
+          "threat": "sapper",
+          "counter": "steam_golem",
+          "pass": true,
+          "value": 0,
+          "shown": "raid kept 0%",
+          "target": "≤ 25% of the open run",
+          "note": "1 × sapper on Charge from p 80 vs 1 × steam_golem standing at its gate (p 20), w1.industrial; raid 0 of 4800 base HP per run (the industrial base has 16960); 5 surfaced on the open lane over 5 runs; against the gate turrets alone (gatling_gun, mortar_pit) it keeps 30%; the stack (reported): 3 × sapper keep 0% against 1, 0% against 2, 0% against 3 × steam_golem (open: 14400 base HP per run)",
+          "seeds": 5,
+          "fired": true,
+          "stack": [
+            {
+              "tunnelers": 3,
+              "guards": 1,
+              "kept": 0
+            },
+            {
+              "tunnelers": 3,
+              "guards": 2,
+              "kept": 0
+            },
+            {
+              "tunnelers": 3,
+              "guards": 3,
+              "kept": 0
+            }
+          ]
+        },
+        "pass": true,
+        "shown": "raid kept 0%",
+        "target": "≤ 25% of the open run",
+        "note": "1 × sapper on Charge from p 80 vs 1 × steam_golem standing at its gate (p 20), w1.industrial; raid 0 of 4800 base HP per run (the industrial base has 16960); 5 surfaced on the open lane over 5 runs; against the gate turrets alone (gatling_gun, mortar_pit) it keeps 30%; the stack (reported): 3 × sapper keep 0% against 1, 0% against 2, 0% against 3 × steam_golem (open: 14400 base HP per run)"
+      },
+      {
+        "family": "focus",
+        "age": "industrial",
+        "threat": "steam_driller",
+        "answer": "coal_miners",
+        "what": "chaff",
+        "scenario": {
+          "kind": "focus",
+          "threat": "steam_driller",
+          "counter": "coal_miners",
+          "pass": true,
+          "value": 6661.2,
+          "shown": "66.6%",
+          "target": "counter scores ≥ 60.0%",
+          "note": "14 × coal_miners attacking 7 × steam_driller holding at 450; largest Focus step 6; with Focus off the counter scores 69.8%",
+          "seeds": 5,
+          "fired": true,
+          "offValue": 6983.4
+        },
+        "pass": true,
+        "shown": "66.6%",
+        "target": "counter scores ≥ 60.0%",
+        "note": "14 × coal_miners attacking 7 × steam_driller holding at 450; largest Focus step 6; with Focus off the counter scores 69.8%"
+      },
+      {
+        "family": "focus",
+        "age": "industrial",
+        "threat": "steam_driller",
+        "answer": "clockwork_tinker",
+        "what": "a summoner",
+        "scenario": {
+          "kind": "focus",
+          "threat": "steam_driller",
+          "counter": "clockwork_tinker",
+          "pass": false,
+          "value": 3277.6,
+          "shown": "32.8%",
+          "target": "counter scores ≥ 60.0%",
+          "note": "10 × clockwork_tinker attacking 11 × steam_driller holding at 450; largest Focus step 1; with Focus off the counter scores 32.8%",
+          "seeds": 5,
+          "fired": false,
+          "offValue": 3277.6
+        },
+        "pass": true,
+        "shown": "32.8% with Focus, 32.8% without (Focus adds 0.0 points)",
+        "target": "Focus adds ≤ 2 points against the summons (on against off)",
+        "note": "10 × clockwork_tinker attacking 11 × steam_driller holding at 450; largest Focus step 1; with Focus off the counter scores 32.8%"
+      },
+      {
+        "family": "spotting",
+        "age": "industrial",
+        "threat": "trench_mortar",
+        "answer": "flare_spotter",
+        "what": "with and without its marker",
+        "scenario": null,
+        "pass": true,
+        "shown": "the marker +2.9 points; 0 Spotting shots (reported)",
+        "target": "the marker adds ≥ 2 points (the score with it minus without it)",
+        "note": "2 × trench_mortar (from p 300) and 1 × flare_spotter (from p 450) holding at 450 behind 2 × riveter, against the same shooters and front on Charge; scores 63.2% with Spotting, 60.4% without the marker (0 shots), 63.2% without Spotting (0 shots; the extra reach +0.0 points)",
+        "infos": [
+          {
+            "key": "share",
+            "metric": "spotting: trench_mortar, Spotting's own share (with Spotting minus spotting.off, flare_spotter marking)",
+            "value": "+0.0 points (0 Spotting shots)",
+            "note": "63.2% with Spotting, 63.2% without (no extra reach, no marked-first rule)"
+          }
+        ]
+      }
+    ]
+  }
+}

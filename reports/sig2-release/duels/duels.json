@@ -1,0 +1,1004 @@
+{
+  "tool": "duels",
+  "title": "Equal-gold duels on the drop's sim (the matrix harness), signatures drop 2",
+  "createdAt": "2026-12-25T20:42:57.366Z",
+  "durationMs": 898,
+  "params": {
+    "pairs": 34,
+    "contentHash": "8fd22de2",
+    "signatures": 2
+  },
+  "checks": [
+    {
+      "id": "duel.heavyInfantry.stone.tuskback",
+      "metric": "tuskback vs bonker (stone; G8: ≥ 65)",
+      "target": "≥ 65%",
+      "value": "77.2% (5 v 15)",
+      "verdict": "pass",
+      "note": "drop 1: 77.2% (5 v 15)"
+    },
+    {
+      "id": "duel.antiHeavy.stone.tuskback",
+      "metric": "spear_hunter vs tuskback (stone; A2.14: 65-85)",
+      "target": "65-85%",
+      "value": "78.6% (6 v 4)",
+      "verdict": "pass",
+      "note": "drop 1: 78.6% (6 v 4)"
+    },
+    {
+      "id": "duel.heavyInfantry.stone.woolly_rhino",
+      "metric": "woolly_rhino vs bonker (stone; G8: ≥ 65)",
+      "target": "≥ 65%",
+      "value": "83.7% (5 v 15)",
+      "verdict": "pass",
+      "note": "drop 1: 83.7% (5 v 15)"
+    },
+    {
+      "id": "duel.antiHeavy.stone.woolly_rhino",
+      "metric": "spear_hunter vs woolly_rhino (stone; A2.14: 65-85)",
+      "target": "65-85%",
+      "value": "86.7% (6 v 4)",
+      "verdict": "fail",
+      "note": "drop 1: 86.7% (6 v 4), outside the band there too"
+    },
+    {
+      "id": "duel.infantryAnti.stone",
+      "metric": "bonker vs spear_hunter (stone; A2.14: ≥ 65)",
+      "target": "≥ 65%",
+      "value": "72.6% (14 v 7)",
+      "verdict": "pass",
+      "note": "drop 1: 72.6% (14 v 7)"
+    },
+    {
+      "id": "duel.legion.vs.javelineer",
+      "metric": "legion vs javelineer (item 45: ≥ 65)",
+      "target": "≥ 65%",
+      "value": "68.7% (3 v 8)",
+      "verdict": "pass",
+      "note": "drop 1: 68.7% (3 v 8)"
+    },
+    {
+      "id": "duel.legion.vs.rhodian_slingers",
+      "metric": "legion vs rhodian_slingers (item 45: ≥ 65)",
+      "target": "≥ 65%",
+      "value": "79.2% (3 v 8)",
+      "verdict": "pass",
+      "note": "drop 1: 79.2% (3 v 8)"
+    },
+    {
+      "id": "duel.legion.vs.discus_thrower",
+      "metric": "legion vs discus_thrower (item 45: ≥ 65)",
+      "target": "≥ 65%",
+      "value": "82.8% (3 v 8)",
+      "verdict": "pass",
+      "note": "drop 1: 82.8% (3 v 8)"
+    },
+    {
+      "id": "duel.legion.vs.cretan_archer",
+      "metric": "legion vs cretan_archer (item 45: ≥ 65)",
+      "target": "≥ 65%",
+      "value": "69.7% (3 v 8)",
+      "verdict": "pass",
+      "note": "drop 1: 69.7% (3 v 8)"
+    },
+    {
+      "id": "duel.legion.vs.belly_bowman",
+      "metric": "legion vs belly_bowman (item 45: ≥ 65)",
+      "target": "≥ 65%",
+      "value": "70.3% (3 v 6)",
+      "verdict": "pass",
+      "note": "drop 1: 70.3% (3 v 6)"
+    },
+    {
+      "id": "duel.legion.war_chariot",
+      "metric": "war_chariot vs legion (item 45: ≥ 65)",
+      "target": "≥ 65%",
+      "value": "79.5% (4 v 3)",
+      "verdict": "pass",
+      "note": "drop 1: 79.5% (4 v 3)"
+    },
+    {
+      "id": "duel.legion.war_elephant",
+      "metric": "war_elephant vs legion (item 45: ≥ 65)",
+      "target": "≥ 65%",
+      "value": "80.8% (4 v 3)",
+      "verdict": "pass",
+      "note": "drop 1: 80.8% (4 v 3)"
+    },
+    {
+      "id": "duel.legion.minotaur",
+      "metric": "minotaur vs legion (item 45: ≥ 65)",
+      "target": "≥ 65%",
+      "value": "77.9% (3 v 3)",
+      "verdict": "pass",
+      "note": "drop 1: 77.9% (3 v 3)"
+    },
+    {
+      "id": "duel.legion.hoplite",
+      "metric": "hoplite vs legion (item 45: 40-60)",
+      "target": "40-60%",
+      "value": "56.3% (12 v 3)",
+      "verdict": "pass",
+      "note": "drop 1: 56.3% (12 v 3)"
+    },
+    {
+      "id": "duel.heavyInfantry.bronze.war_chariot",
+      "metric": "war_chariot vs hoplite (bronze; G8: ≥ 65)",
+      "target": "≥ 65%",
+      "value": "79.2% (5 v 15)",
+      "verdict": "pass",
+      "note": "drop 1: 79.2% (5 v 15)"
+    },
+    {
+      "id": "duel.antiHeavy.bronze.war_chariot",
+      "metric": "phalangite vs war_chariot (bronze; A2.14: 65-85)",
+      "target": "65-85%",
+      "value": "80.2% (6 v 4)",
+      "verdict": "pass",
+      "note": "drop 1: 80.2% (6 v 4)"
+    },
+    {
+      "id": "duel.heavyInfantry.bronze.war_elephant",
+      "metric": "war_elephant vs hoplite (bronze; G8: ≥ 65)",
+      "target": "≥ 65%",
+      "value": "81.8% (5 v 15)",
+      "verdict": "pass",
+      "note": "drop 1: 81.8% (5 v 15)"
+    },
+    {
+      "id": "duel.antiHeavy.bronze.war_elephant",
+      "metric": "phalangite vs war_elephant (bronze; A2.14: 65-85)",
+      "target": "65-85%",
+      "value": "87.0% (6 v 4)",
+      "verdict": "fail",
+      "note": "drop 1: 87.0% (6 v 4), outside the band there too"
+    },
+    {
+      "id": "duel.infantryAnti.bronze",
+      "metric": "hoplite vs phalangite (bronze; A2.14: ≥ 65)",
+      "target": "≥ 65%",
+      "value": "68.7% (14 v 7)",
+      "verdict": "pass",
+      "note": "drop 1: 68.7% (14 v 7)"
+    },
+    {
+      "id": "duel.heavyInfantry.medieval.destrier_knight",
+      "metric": "destrier_knight vs footman (medieval; G8: ≥ 65)",
+      "target": "≥ 65%",
+      "value": "71.1% (5 v 15)",
+      "verdict": "pass",
+      "note": "drop 1: 71.1% (5 v 15)"
+    },
+    {
+      "id": "duel.antiHeavy.medieval.destrier_knight",
+      "metric": "pikeman vs destrier_knight (medieval; A2.14: 65-85)",
+      "target": "65-85%",
+      "value": "85.8% (6 v 4)",
+      "verdict": "fail",
+      "note": "drop 1: 85.8% (6 v 4), outside the band there too"
+    },
+    {
+      "id": "duel.heavyInfantry.medieval.greatsword_knight",
+      "metric": "greatsword_knight vs footman (medieval; G8: ≥ 65)",
+      "target": "≥ 65%",
+      "value": "76.3% (5 v 15)",
+      "verdict": "pass",
+      "note": "drop 1: 76.3% (5 v 15)"
+    },
+    {
+      "id": "duel.antiHeavy.medieval.greatsword_knight",
+      "metric": "pikeman vs greatsword_knight (medieval; A2.14: 65-85)",
+      "target": "65-85%",
+      "value": "83.0% (6 v 4)",
+      "verdict": "pass",
+      "note": "drop 1: 83.0% (6 v 4)"
+    },
+    {
+      "id": "duel.infantryAnti.medieval",
+      "metric": "footman vs pikeman (medieval; A2.14: ≥ 65)",
+      "target": "≥ 65%",
+      "value": "72.2% (14 v 7)",
+      "verdict": "pass",
+      "note": "drop 1: 72.2% (14 v 7)"
+    },
+    {
+      "id": "duel.heavyInfantry.gunpowder.cuirassier",
+      "metric": "cuirassier vs corsair (gunpowder; G8: ≥ 65)",
+      "target": "≥ 65%",
+      "value": "70.6% (5 v 15)",
+      "verdict": "pass",
+      "note": "drop 1: 69.2% (5 v 15)"
+    },
+    {
+      "id": "duel.antiHeavy.gunpowder.cuirassier",
+      "metric": "grenadier vs cuirassier (gunpowder; A2.14: 65-85)",
+      "target": "65-85%",
+      "value": "79.7% (6 v 4)",
+      "verdict": "pass",
+      "note": "drop 1: 88.0% (6 v 4), outside the band there too"
+    },
+    {
+      "id": "duel.heavyInfantry.gunpowder.dragoon",
+      "metric": "dragoon vs corsair (gunpowder; G8: ≥ 65)",
+      "target": "≥ 65%",
+      "value": "76.5% (5 v 15)",
+      "verdict": "pass",
+      "note": "drop 1: 74.9% (5 v 15)"
+    },
+    {
+      "id": "duel.antiHeavy.gunpowder.dragoon",
+      "metric": "grenadier vs dragoon (gunpowder; A2.14: 65-85)",
+      "target": "65-85%",
+      "value": "66.9% (6 v 4)",
+      "verdict": "pass",
+      "note": "drop 1: 66.9% (6 v 4)"
+    },
+    {
+      "id": "duel.infantryAnti.gunpowder",
+      "metric": "corsair vs grenadier (gunpowder; A2.14: ≥ 65)",
+      "target": "≥ 65%",
+      "value": "69.7% (14 v 7)",
+      "verdict": "pass",
+      "note": "drop 1: 69.7% (14 v 7)"
+    },
+    {
+      "id": "duel.heavyInfantry.industrial.steam_golem",
+      "metric": "steam_golem vs riveter (industrial; G8: ≥ 65)",
+      "target": "≥ 65%",
+      "value": "74.4% (5 v 15)",
+      "verdict": "pass",
+      "note": "drop 1: 72.2% (5 v 15)"
+    },
+    {
+      "id": "duel.antiHeavy.industrial.steam_golem",
+      "metric": "harpoon_gunner vs steam_golem (industrial; A2.14: 65-85)",
+      "target": "65-85%",
+      "value": "75.9% (6 v 4)",
+      "verdict": "pass",
+      "note": "drop 1: 83.8% (6 v 4)"
+    },
+    {
+      "id": "duel.heavyInfantry.industrial.steam_tractor",
+      "metric": "steam_tractor vs riveter (industrial; G8: ≥ 65)",
+      "target": "≥ 65%",
+      "value": "72.8% (5 v 15)",
+      "verdict": "pass",
+      "note": "drop 1: 73.3% (5 v 15)"
+    },
+    {
+      "id": "duel.antiHeavy.industrial.steam_tractor",
+      "metric": "harpoon_gunner vs steam_tractor (industrial; A2.14: 65-85)",
+      "target": "65-85%",
+      "value": "84.1% (6 v 4)",
+      "verdict": "pass",
+      "note": "drop 1: 78.6% (6 v 4)"
+    },
+    {
+      "id": "duel.infantryAnti.industrial",
+      "metric": "riveter vs harpoon_gunner (industrial; A2.14: ≥ 65)",
+      "target": "≥ 65%",
+      "value": "82.0% (14 v 7)",
+      "verdict": "pass",
+      "note": "drop 1: 82.0% (14 v 7)"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "rows": [
+      {
+        "id": "duel.heavyInfantry.stone.tuskback",
+        "label": "tuskback vs bonker (stone; G8: ≥ 65)",
+        "a": "tuskback",
+        "b": "bonker",
+        "lo": 6500,
+        "hi": 10000,
+        "scoreBp": 7723,
+        "counts": [
+          5,
+          15
+        ],
+        "ref": {
+          "name": "drop 1",
+          "scoreBp": 7723,
+          "counts": [
+            5,
+            15
+          ]
+        }
+      },
+      {
+        "id": "duel.antiHeavy.stone.tuskback",
+        "label": "spear_hunter vs tuskback (stone; A2.14: 65-85)",
+        "a": "spear_hunter",
+        "b": "tuskback",
+        "lo": 6500,
+        "hi": 8500,
+        "scoreBp": 7856,
+        "counts": [
+          6,
+          4
+        ],
+        "ref": {
+          "name": "drop 1",
+          "scoreBp": 7856,
+          "counts": [
+            6,
+            4
+          ]
+        }
+      },
+      {
+        "id": "duel.heavyInfantry.stone.woolly_rhino",
+        "label": "woolly_rhino vs bonker (stone; G8: ≥ 65)",
+        "a": "woolly_rhino",
+        "b": "bonker",
+        "lo": 6500,
+        "hi": 10000,
+        "scoreBp": 8373,
+        "counts": [
+          5,
+          15
+        ],
+        "ref": {
+          "name": "drop 1",
+          "scoreBp": 8373,
+          "counts": [
+            5,
+            15
+          ]
+        }
+      },
+      {
+        "id": "duel.antiHeavy.stone.woolly_rhino",
+        "label": "spear_hunter vs woolly_rhino (stone; A2.14: 65-85)",
+        "a": "spear_hunter",
+        "b": "woolly_rhino",
+        "lo": 6500,
+        "hi": 8500,
+        "scoreBp": 8666,
+        "counts": [
+          6,
+          4
+        ],
+        "ref": {
+          "name": "drop 1",
+          "scoreBp": 8666,
+          "counts": [
+            6,
+            4
+          ]
+        }
+      },
+      {
+        "id": "duel.infantryAnti.stone",
+        "label": "bonker vs spear_hunter (stone; A2.14: ≥ 65)",
+        "a": "bonker",
+        "b": "spear_hunter",
+        "lo": 6500,
+        "hi": 10000,
+        "scoreBp": 7260,
+        "counts": [
+          14,
+          7
+        ],
+        "ref": {
+          "name": "drop 1",
+          "scoreBp": 7260,
+          "counts": [
+            14,
+            7
+          ]
+        }
+      },
+      {
+        "id": "duel.legion.vs.javelineer",
+        "label": "legion vs javelineer (item 45: ≥ 65)",
+        "a": "legion",
+        "b": "javelineer",
+        "lo": 6500,
+        "hi": 10000,
+        "scoreBp": 6869,
+        "counts": [
+          3,
+          8
+        ],
+        "ref": {
+          "name": "drop 1",
+          "scoreBp": 6869,
+          "counts": [
+            3,
+            8
+          ]
+        }
+      },
+      {
+        "id": "duel.legion.vs.rhodian_slingers",
+        "label": "legion vs rhodian_slingers (item 45: ≥ 65)",
+        "a": "legion",
+        "b": "rhodian_slingers",
+        "lo": 6500,
+        "hi": 10000,
+        "scoreBp": 7917,
+        "counts": [
+          3,
+          8
+        ],
+        "ref": {
+          "name": "drop 1",
+          "scoreBp": 7917,
+          "counts": [
+            3,
+            8
+          ]
+        }
+      },
+      {
+        "id": "duel.legion.vs.discus_thrower",
+        "label": "legion vs discus_thrower (item 45: ≥ 65)",
+        "a": "legion",
+        "b": "discus_thrower",
+        "lo": 6500,
+        "hi": 10000,
+        "scoreBp": 8278,
+        "counts": [
+          3,
+          8
+        ],
+        "ref": {
+          "name": "drop 1",
+          "scoreBp": 8278,
+          "counts": [
+            3,
+            8
+          ]
+        }
+      },
+      {
+        "id": "duel.legion.vs.cretan_archer",
+        "label": "legion vs cretan_archer (item 45: ≥ 65)",
+        "a": "legion",
+        "b": "cretan_archer",
+        "lo": 6500,
+        "hi": 10000,
+        "scoreBp": 6965,
+        "counts": [
+          3,
+          8
+        ],
+        "ref": {
+          "name": "drop 1",
+          "scoreBp": 6965,
+          "counts": [
+            3,
+            8
+          ]
+        }
+      },
+      {
+        "id": "duel.legion.vs.belly_bowman",
+        "label": "legion vs belly_bowman (item 45: ≥ 65)",
+        "a": "legion",
+        "b": "belly_bowman",
+        "lo": 6500,
+        "hi": 10000,
+        "scoreBp": 7027,
+        "counts": [
+          3,
+          6
+        ],
+        "ref": {
+          "name": "drop 1",
+          "scoreBp": 7027,
+          "counts": [
+            3,
+            6
+          ]
+        }
+      },
+      {
+        "id": "duel.legion.war_chariot",
+        "label": "war_chariot vs legion (item 45: ≥ 65)",
+        "a": "war_chariot",
+        "b": "legion",
+        "lo": 6500,
+        "hi": 10000,
+        "scoreBp": 7947,
+        "counts": [
+          4,
+          3
+        ],
+        "ref": {
+          "name": "drop 1",
+          "scoreBp": 7947,
+          "counts": [
+            4,
+            3
+          ]
+        }
+      },
+      {
+        "id": "duel.legion.war_elephant",
+        "label": "war_elephant vs legion (item 45: ≥ 65)",
+        "a": "war_elephant",
+        "b": "legion",
+        "lo": 6500,
+        "hi": 10000,
+        "scoreBp": 8078,
+        "counts": [
+          4,
+          3
+        ],
+        "ref": {
+          "name": "drop 1",
+          "scoreBp": 8078,
+          "counts": [
+            4,
+            3
+          ]
+        }
+      },
+      {
+        "id": "duel.legion.minotaur",
+        "label": "minotaur vs legion (item 45: ≥ 65)",
+        "a": "minotaur",
+        "b": "legion",
+        "lo": 6500,
+        "hi": 10000,
+        "scoreBp": 7790,
+        "counts": [
+          3,
+          3
+        ],
+        "ref": {
+          "name": "drop 1",
+          "scoreBp": 7790,
+          "counts": [
+            3,
+            3
+          ]
+        }
+      },
+      {
+        "id": "duel.legion.hoplite",
+        "label": "hoplite vs legion (item 45: 40-60)",
+        "a": "hoplite",
+        "b": "legion",
+        "lo": 4000,
+        "hi": 6000,
+        "scoreBp": 5625,
+        "counts": [
+          12,
+          3
+        ],
+        "ref": {
+          "name": "drop 1",
+          "scoreBp": 5625,
+          "counts": [
+            12,
+            3
+          ]
+        }
+      },
+      {
+        "id": "duel.heavyInfantry.bronze.war_chariot",
+        "label": "war_chariot vs hoplite (bronze; G8: ≥ 65)",
+        "a": "war_chariot",
+        "b": "hoplite",
+        "lo": 6500,
+        "hi": 10000,
+        "scoreBp": 7915,
+        "counts": [
+          5,
+          15
+        ],
+        "ref": {
+          "name": "drop 1",
+          "scoreBp": 7915,
+          "counts": [
+            5,
+            15
+          ]
+        }
+      },
+      {
+        "id": "duel.antiHeavy.bronze.war_chariot",
+        "label": "phalangite vs war_chariot (bronze; A2.14: 65-85)",
+        "a": "phalangite",
+        "b": "war_chariot",
+        "lo": 6500,
+        "hi": 8500,
+        "scoreBp": 8019,
+        "counts": [
+          6,
+          4
+        ],
+        "ref": {
+          "name": "drop 1",
+          "scoreBp": 8019,
+          "counts": [
+            6,
+            4
+          ]
+        }
+      },
+      {
+        "id": "duel.heavyInfantry.bronze.war_elephant",
+        "label": "war_elephant vs hoplite (bronze; G8: ≥ 65)",
+        "a": "war_elephant",
+        "b": "hoplite",
+        "lo": 6500,
+        "hi": 10000,
+        "scoreBp": 8178,
+        "counts": [
+          5,
+          15
+        ],
+        "ref": {
+          "name": "drop 1",
+          "scoreBp": 8178,
+          "counts": [
+            5,
+            15
+          ]
+        }
+      },
+      {
+        "id": "duel.antiHeavy.bronze.war_elephant",
+        "label": "phalangite vs war_elephant (bronze; A2.14: 65-85)",
+        "a": "phalangite",
+        "b": "war_elephant",
+        "lo": 6500,
+        "hi": 8500,
+        "scoreBp": 8697,
+        "counts": [
+          6,
+          4
+        ],
+        "ref": {
+          "name": "drop 1",
+          "scoreBp": 8697,
+          "counts": [
+            6,
+            4
+          ]
+        }
+      },
+      {
+        "id": "duel.infantryAnti.bronze",
+        "label": "hoplite vs phalangite (bronze; A2.14: ≥ 65)",
+        "a": "hoplite",
+        "b": "phalangite",
+        "lo": 6500,
+        "hi": 10000,
+        "scoreBp": 6867,
+        "counts": [
+          14,
+          7
+        ],
+        "ref": {
+          "name": "drop 1",
+          "scoreBp": 6867,
+          "counts": [
+            14,
+            7
+          ]
+        }
+      },
+      {
+        "id": "duel.heavyInfantry.medieval.destrier_knight",
+        "label": "destrier_knight vs footman (medieval; G8: ≥ 65)",
+        "a": "destrier_knight",
+        "b": "footman",
+        "lo": 6500,
+        "hi": 10000,
+        "scoreBp": 7112,
+        "counts": [
+          5,
+          15
+        ],
+        "ref": {
+          "name": "drop 1",
+          "scoreBp": 7112,
+          "counts": [
+            5,
+            15
+          ]
+        }
+      },
+      {
+        "id": "duel.antiHeavy.medieval.destrier_knight",
+        "label": "pikeman vs destrier_knight (medieval; A2.14: 65-85)",
+        "a": "pikeman",
+        "b": "destrier_knight",
+        "lo": 6500,
+        "hi": 8500,
+        "scoreBp": 8583,
+        "counts": [
+          6,
+          4
+        ],
+        "ref": {
+          "name": "drop 1",
+          "scoreBp": 8583,
+          "counts": [
+            6,
+            4
+          ]
+        }
+      },
+      {
+        "id": "duel.heavyInfantry.medieval.greatsword_knight",
+        "label": "greatsword_knight vs footman (medieval; G8: ≥ 65)",
+        "a": "greatsword_knight",
+        "b": "footman",
+        "lo": 6500,
+        "hi": 10000,
+        "scoreBp": 7626,
+        "counts": [
+          5,
+          15
+        ],
+        "ref": {
+          "name": "drop 1",
+          "scoreBp": 7626,
+          "counts": [
+            5,
+            15
+          ]
+        }
+      },
+      {
+        "id": "duel.antiHeavy.medieval.greatsword_knight",
+        "label": "pikeman vs greatsword_knight (medieval; A2.14: 65-85)",
+        "a": "pikeman",
+        "b": "greatsword_knight",
+        "lo": 6500,
+        "hi": 8500,
+        "scoreBp": 8296,
+        "counts": [
+          6,
+          4
+        ],
+        "ref": {
+          "name": "drop 1",
+          "scoreBp": 8296,
+          "counts": [
+            6,
+            4
+          ]
+        }
+      },
+      {
+        "id": "duel.infantryAnti.medieval",
+        "label": "footman vs pikeman (medieval; A2.14: ≥ 65)",
+        "a": "footman",
+        "b": "pikeman",
+        "lo": 6500,
+        "hi": 10000,
+        "scoreBp": 7217,
+        "counts": [
+          14,
+          7
+        ],
+        "ref": {
+          "name": "drop 1",
+          "scoreBp": 7217,
+          "counts": [
+            14,
+            7
+          ]
+        }
+      },
+      {
+        "id": "duel.heavyInfantry.gunpowder.cuirassier",
+        "label": "cuirassier vs corsair (gunpowder; G8: ≥ 65)",
+        "a": "cuirassier",
+        "b": "corsair",
+        "lo": 6500,
+        "hi": 10000,
+        "scoreBp": 7060,
+        "counts": [
+          5,
+          15
+        ],
+        "ref": {
+          "name": "drop 1",
+          "scoreBp": 6918,
+          "counts": [
+            5,
+            15
+          ]
+        }
+      },
+      {
+        "id": "duel.antiHeavy.gunpowder.cuirassier",
+        "label": "grenadier vs cuirassier (gunpowder; A2.14: 65-85)",
+        "a": "grenadier",
+        "b": "cuirassier",
+        "lo": 6500,
+        "hi": 8500,
+        "scoreBp": 7967,
+        "counts": [
+          6,
+          4
+        ],
+        "ref": {
+          "name": "drop 1",
+          "scoreBp": 8800,
+          "counts": [
+            6,
+            4
+          ]
+        }
+      },
+      {
+        "id": "duel.heavyInfantry.gunpowder.dragoon",
+        "label": "dragoon vs corsair (gunpowder; G8: ≥ 65)",
+        "a": "dragoon",
+        "b": "corsair",
+        "lo": 6500,
+        "hi": 10000,
+        "scoreBp": 7655,
+        "counts": [
+          5,
+          15
+        ],
+        "ref": {
+          "name": "drop 1",
+          "scoreBp": 7492,
+          "counts": [
+            5,
+            15
+          ]
+        }
+      },
+      {
+        "id": "duel.antiHeavy.gunpowder.dragoon",
+        "label": "grenadier vs dragoon (gunpowder; A2.14: 65-85)",
+        "a": "grenadier",
+        "b": "dragoon",
+        "lo": 6500,
+        "hi": 8500,
+        "scoreBp": 6693,
+        "counts": [
+          6,
+          4
+        ],
+        "ref": {
+          "name": "drop 1",
+          "scoreBp": 6693,
+          "counts": [
+            6,
+            4
+          ]
+        }
+      },
+      {
+        "id": "duel.infantryAnti.gunpowder",
+        "label": "corsair vs grenadier (gunpowder; A2.14: ≥ 65)",
+        "a": "corsair",
+        "b": "grenadier",
+        "lo": 6500,
+        "hi": 10000,
+        "scoreBp": 6969,
+        "counts": [
+          14,
+          7
+        ],
+        "ref": {
+          "name": "drop 1",
+          "scoreBp": 6969,
+          "counts": [
+            14,
+            7
+          ]
+        }
+      },
+      {
+        "id": "duel.heavyInfantry.industrial.steam_golem",
+        "label": "steam_golem vs riveter (industrial; G8: ≥ 65)",
+        "a": "steam_golem",
+        "b": "riveter",
+        "lo": 6500,
+        "hi": 10000,
+        "scoreBp": 7442,
+        "counts": [
+          5,
+          15
+        ],
+        "ref": {
+          "name": "drop 1",
+          "scoreBp": 7219,
+          "counts": [
+            5,
+            15
+          ]
+        }
+      },
+      {
+        "id": "duel.antiHeavy.industrial.steam_golem",
+        "label": "harpoon_gunner vs steam_golem (industrial; A2.14: 65-85)",
+        "a": "harpoon_gunner",
+        "b": "steam_golem",
+        "lo": 6500,
+        "hi": 8500,
+        "scoreBp": 7590,
+        "counts": [
+          6,
+          4
+        ],
+        "ref": {
+          "name": "drop 1",
+          "scoreBp": 8378,
+          "counts": [
+            6,
+            4
+          ]
+        }
+      },
+      {
+        "id": "duel.heavyInfantry.industrial.steam_tractor",
+        "label": "steam_tractor vs riveter (industrial; G8: ≥ 65)",
+        "a": "steam_tractor",
+        "b": "riveter",
+        "lo": 6500,
+        "hi": 10000,
+        "scoreBp": 7277,
+        "counts": [
+          5,
+          15
+        ],
+        "ref": {
+          "name": "drop 1",
+          "scoreBp": 7332,
+          "counts": [
+            5,
+            15
+          ]
+        }
+      },
+      {
+        "id": "duel.antiHeavy.industrial.steam_tractor",
+        "label": "harpoon_gunner vs steam_tractor (industrial; A2.14: 65-85)",
+        "a": "harpoon_gunner",
+        "b": "steam_tractor",
+        "lo": 6500,
+        "hi": 8500,
+        "scoreBp": 8408,
+        "counts": [
+          6,
+          4
+        ],
+        "ref": {
+          "name": "drop 1",
+          "scoreBp": 7859,
+          "counts": [
+            6,
+            4
+          ]
+        }
+      },
+      {
+        "id": "duel.infantryAnti.industrial",
+        "label": "riveter vs harpoon_gunner (industrial; A2.14: ≥ 65)",
+        "a": "riveter",
+        "b": "harpoon_gunner",
+        "lo": 6500,
+        "hi": 10000,
+        "scoreBp": 8199,
+        "counts": [
+          14,
+          7
+        ],
+        "ref": {
+          "name": "drop 1",
+          "scoreBp": 8199,
+          "counts": [
+            14,
+            7
+          ]
+        }
+      }
+    ]
+  }
+}
