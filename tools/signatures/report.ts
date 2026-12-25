@@ -68,7 +68,7 @@ export interface ToolReport {
 /** The gates' order and names, for the summary table. */
 export const GATES: readonly { id: GateId; name: string; target: string }[] = [
   { id: 'G1', name: 'Per-card rows', target: 'win-rate delta of 0, or of the card\'s live row (paired): the estimate within ±6 at smoke (±3 at release) and its 95% CI within twice that; one-age window, tier V Balanced, L7; a new card against 0' },
-  { id: 'G1P', name: 'G1\'s probes', target: 'an unchanged card in a changed baseline card\'s slot: drop − live with its estimate within the bound and its 95% CI within twice the bound (A18.17.14\'s G1 note and judging rule)' },
+  { id: 'G1P', name: 'G1\'s probes', target: 'an unchanged card in a changed baseline card\'s slot: drop − live with its estimate within the bound and its 95% CI within twice the bound (A18.17.14\'s G1 note and judging rule); a self probe (today\'s card in its own slot): today − drop, the same rule against 0' },
   { id: 'G2', name: 'Named counter', target: '≥ 60 in the drop\'s matrix, or the scenario passes (raiders: the raider scenario only; breakers of Cover and the testudo: G6\'s cut)' },
   { id: 'G3', name: 'Two answers', target: 'two same-age answers ≥ 55, one costing no more' },
   { id: 'G4', name: 'Distinctness', target: 'no same-age fighting pair with profile r ≥ 0.92' },
@@ -113,9 +113,19 @@ export const LIVE_READ_PROXIES: Readonly<Record<string, LiveRead>> = {
  * a card that replaces it, the probe's drop row against its live row (`balance --live-rows`); each should read within
  * the bound of its live row, or every changed card in that slot reads the baseline's change, not its own. `today`:
  * the drop changed the probe card too, so its drop row plays today's card on the drop's content (`--variant
- * revert.<card>`). The lead names the cards in the note; they are listed here per drop.
+ * revert.<card>`). `self`: the baseline card is its own probe, today's card in its own slot against the drop's baseline
+ * (`balance --today-self`), judged against 0 (its live row would be a mirror). `info`: a row the lead reads as
+ * information only. The lead names the cards in the note; they are listed here per drop.
  */
-export const G1_PROBES: Readonly<Record<number, readonly { baseline: string; probe: string; today?: boolean }[]>> = {
+export interface G1Probe {
+  baseline: string;
+  probe: string;
+  today?: boolean;
+  self?: boolean;
+  info?: boolean;
+}
+
+export const G1_PROBES: Readonly<Record<number, readonly G1Probe[]>> = {
   1: [
     { baseline: 'bonker', probe: 'pelt_rager' },
     { baseline: 'hoplite', probe: 'shield_bearer', today: true },
@@ -124,11 +134,13 @@ export const G1_PROBES: Readonly<Record<number, readonly { baseline: string; pro
     { baseline: 'destrier_knight', probe: 'greatsword_knight' },
   ],
   // PLAN-2 8.1 item 3 (F2): the tool's three picks, and today's card of the same group where the group has no
-  // unchanged card. The Corsair keeps today's rules (its pull back to 20 lu), so it has no probe.
+  // unchanged card. The Corsair keeps today's rules (its pull back to 20 lu), so it has no probe. The Carbineer is
+  // read on itself (the lead's ruling of 2026-12-25); the Bomb Bowler, the tool's pick, stays as information.
   2: [
     { baseline: 'fusilier', probe: 'blunderbuss' },
     { baseline: 'riveter', probe: 'coal_miners' },
-    { baseline: 'carbineer', probe: 'bomb_bowler' },
+    { baseline: 'carbineer', probe: 'carbineer', self: true },
+    { baseline: 'carbineer', probe: 'bomb_bowler', info: true },
     { baseline: 'cuirassier', probe: 'dragoon', today: true },
     { baseline: 'steam_golem', probe: 'steam_tractor', today: true },
   ],
@@ -138,7 +150,7 @@ export const G1_PROBES: Readonly<Record<number, readonly { baseline: string; pro
  * The probes G1P reads for a drop: the lead's hand list when there is one, else the tool's picks (`baselineProbes`,
  * from drop 2 on; a changed baseline card without an unchanged card in its group has none and gets an info row).
  */
-export function g1Probes(drop: number, picks: readonly BaselineProbe[]): readonly { baseline: string; probe: string; today?: boolean }[] {
+export function g1Probes(drop: number, picks: readonly BaselineProbe[]): readonly G1Probe[] {
   const hand = G1_PROBES[drop];
   if (hand) return hand;
   return picks.flatMap((p) => (p.probe ? [{ baseline: p.baseline, probe: p.probe }] : []));
@@ -436,8 +448,10 @@ export function runGates(o: GatesOptions): Report<GatesData> {
       seen.add(key);
       const g = gateOf(r.tool, c.id, changedSet, o.drop, format);
       if (!g) continue;
-      // an unchanged card's row in a live-rows run is one of G1's probes (below), not a G7 row
+      // an unchanged card's row in a live-rows run is one of G1's probes (below), not a G7 row; so is a self probe's
+      // row (today's baseline card in its own slot), not the card's G1 row
       if (r.tool === 'balance' && r.params['liveRows'] === true && g.gate === 'G7' && c.id.startsWith('card.')) continue;
+      if (r.tool === 'balance' && r.params['todaySelf'] === true && c.id.startsWith('card.')) continue;
       if (g.gate === 'G1') g1Seen.add(c.id.replace(/^card\./, ''));
       // a G7 held ball is read against its live row (decision 4); another G7 row that fails on the live content too
       // predates the drop
@@ -465,28 +479,48 @@ export function runGates(o: GatesOptions): Report<GatesData> {
     add({ gate: 'G1P', row: `no probe for ${p.baseline} (${p.age})`, target: 'an unchanged card in its slot', value: '-', verdict: 'info', note: `${p.how}; the lead names one by hand (G1_PROBES)` });
   }
   for (const p of probeList) {
-    const name = `${p.today ? `today's ${p.probe} on the drop's content` : p.probe} for ${p.baseline}`;
+    const name = p.self
+      ? `today's ${p.probe} in its own slot against the drop's baseline`
+      : `${p.today ? `today's ${p.probe} on the drop's content` : p.probe} for ${p.baseline}`;
+    const pendingTarget = p.self
+      ? 'today − drop: estimate within the bound and its 95% CI within twice the bound (paired seeds)'
+      : 'drop − live: estimate within the bound and its 95% CI within twice the bound (paired seeds)';
     const bySize = new Map<number, GateRow>();
     for (const r of all) {
-      if (r.tool !== 'balance' || r.params['liveRows'] !== true || r.params['variant'] !== (p.today ? `revert.${p.probe}` : undefined)) continue;
+      if (r.tool !== 'balance') continue;
+      if (p.self ? r.params['todaySelf'] !== true : r.params['liveRows'] !== true || r.params['variant'] !== (p.today ? `revert.${p.probe}` : undefined)) continue;
       const bound = Number(r.params['ciBound']);
       const c = ((r.data as { cards?: ProbeCard[] } | null)?.cards ?? []).find((x) => x.card === p.probe);
-      if (!c?.live || bySize.has(bound)) continue;
-      const v = estimateWithinCheck(`probe.${p.probe}`, name, c.live.diff, bound);
+      // a self probe's row is today's card against the drop's (judged against 0); another probe's is its drop row
+      // against its live row
+      const diff = p.self ? c?.delta : c?.live?.diff;
+      if (!c || !diff || bySize.has(bound)) continue;
+      const v = estimateWithinCheck(`probe.${p.probe}`, name, diff, bound);
       const window = typeof r.params['cardFormat'] === 'string' ? ` [${r.params['cardFormat'] as string}]` : '';
       bySize.set(bound, {
         gate: 'G1P',
         row: `${name}${window}`,
-        target: `drop − live: estimate within ±${bound} and its 95% CI within ±${2 * bound} (paired seeds)`,
-        value: `drop ${fmtEstimate(c.delta, 1, ' pts')}; live ${fmtEstimate(c.live.delta, 1, ' pts')}; drop − live ${fmtEstimate(c.live.diff, 1, ' pts')}`,
-        verdict: v.verdict,
+        target: p.self
+          ? `today − drop: estimate within ±${bound} and its 95% CI within ±${2 * bound} (paired seeds)`
+          : `drop − live: estimate within ±${bound} and its 95% CI within ±${2 * bound} (paired seeds)`,
+        value: p.self
+          ? `today − drop ${fmtEstimate(c.delta, 1, ' pts')}`
+          : `drop ${fmtEstimate(c.delta, 1, ' pts')}; live ${c.live ? fmtEstimate(c.live.delta, 1, ' pts') : '-'}; drop − live ${fmtEstimate(diff, 1, ' pts')}`,
+        verdict: p.info && v.verdict !== 'skipped' ? 'info' : v.verdict,
         contentHash: typeof r.params['contentHash'] === 'string' ? (r.params['contentHash'] as string) : '-',
         date: r.createdAt,
         source: path.relative(o.reportsDir, r.file),
-        note: [`${bound <= 3 ? 'release' : 'smoke'} size, ${c.matches} matches a row`, v.note, c.replaces !== p.baseline ? `replaces ${c.replaces ?? 'nothing'}, not ${p.baseline}` : undefined].filter((x) => x).join('; '),
+        note: [
+          `${bound <= 3 ? 'release' : 'smoke'} size, ${c.matches} matches a row`,
+          v.note,
+          p.info ? `information only (the lead's ruling); ${p.baseline} is read ${probeList.some((x) => x.self && x.baseline === p.baseline) ? 'on itself' : 'elsewhere'}` : undefined,
+          c.replaces !== p.baseline ? `replaces ${c.replaces ?? 'nothing'}, not ${p.baseline}` : undefined,
+        ]
+          .filter((x) => x)
+          .join('; '),
       });
     }
-    if (bySize.size === 0) add({ gate: 'G1P', row: name, target: 'drop − live: estimate within the bound and its 95% CI within twice the bound (paired seeds)', value: '-', verdict: 'pending', note: 'not measured yet' });
+    if (bySize.size === 0) add({ gate: 'G1P', row: name, target: pendingTarget, value: '-', verdict: p.info ? 'info' : 'pending', note: p.info ? 'not measured yet; information only' : 'not measured yet' });
     else rows.push(...[...bySize.values()].sort((a, b) => a.target.localeCompare(b.target)));
   }
   // G1: every changed card has a row: a baseline card is the control (the Balanced mirror measures it, A2.14); the
@@ -494,7 +528,7 @@ export function runGates(o: GatesOptions): Report<GatesData> {
   for (const c of changed) {
     if (g1Seen.has(c.card)) continue;
     const control = base[c.age]?.units.includes(c.card) === true;
-    const probe = probeList.find((x) => x.baseline === c.card);
+    const probe = probeList.find((x) => x.baseline === c.card && x.info !== true);
     add({
       gate: 'G1',
       row: `Win-rate delta, ${c.card} (${c.age}, ${c.why})`,
@@ -503,7 +537,9 @@ export function runGates(o: GatesOptions): Report<GatesData> {
       verdict: control ? 'info' : 'pending',
       note: control
         ? probe
-          ? `a baseline card has no card row (A2.14): G1's probe ${probe.probe} reads it (G1P)`
+          ? probe.self
+            ? "a baseline card has no card row (A2.14): G1's self probe reads today's card in its slot (G1P)"
+            : `a baseline card has no card row (A2.14): G1's probe ${probe.probe} reads it (G1P)`
           : 'a baseline card has no card row (A2.14); the mirror (G7) and its G6 swap-out row measure it'
         : 'not measured yet',
     });

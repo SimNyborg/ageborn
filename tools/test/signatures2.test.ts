@@ -3,11 +3,12 @@
  * CONTENT-2's overlay lands, and the guarantee that drop 1's runs measure what they did.
  */
 import { describe, expect, it } from 'vitest';
-import type { CardId, Loadout, UnitDef } from '../../src/contracts';
+import type { CardId, FormatId, Loadout, UnitDef } from '../../src/contracts';
 import { content as liveContent, LIVE_SIGNATURE_DROP } from '../../src/content';
 import { contentFor } from '../../src/content/drops';
+import { balanceDefaults, balanceJobs, todaySelfTest } from '../balance';
 import { DROP_FORMATS, exploitDefaults, heldControlCheck, proxyChecks, withControls } from '../exploits';
-import { baselinePlan } from '../lib/plans';
+import { baselinePlan, cardTest } from '../lib/plans';
 import { dropOfContent, referenceContent, referenceDrop } from '../lib/signatures';
 import { proportion } from '../lib/stats';
 import { SIGNATURE_PROXIES, signatureProxies, STRATEGIES, inMonoGroup } from '../proxies';
@@ -273,15 +274,57 @@ describe('the unjudged G2 rows get rules (PLAN-2 8.1 item 11)', () => {
     expect(chaff?.target).toMatch(/counter scores ≥ 60/);
   });
 
-  it('lists five hand-picked probes for drop 2, two of them today\'s cards (PLAN-2 8.1 item 3)', () => {
+  it('lists the hand-picked probes for drop 2: two today\'s cards, the Carbineer on itself, the Bomb Bowler as information (PLAN-2 8.1 item 3)', () => {
     expect(g1Probes(2, [])).toEqual([
       { baseline: 'fusilier', probe: 'blunderbuss' },
       { baseline: 'riveter', probe: 'coal_miners' },
-      { baseline: 'carbineer', probe: 'bomb_bowler' },
+      { baseline: 'carbineer', probe: 'carbineer', self: true },
+      { baseline: 'carbineer', probe: 'bomb_bowler', info: true },
       { baseline: 'cuirassier', probe: 'dragoon', today: true },
       { baseline: 'steam_golem', probe: 'steam_tractor', today: true },
     ]);
     expect(G1_PROBES[1]).toHaveLength(5);
+  });
+});
+
+describe("G1's self probe: a baseline card as today's card in its own slot (the lead's ruling of 2026-12-25)", () => {
+  const real2 = contentFor({ signatures: 2 });
+  const ref = referenceContent(2);
+
+  it("adds today's card as a twin: the reference content's rules under its own id, the drop's counter rows", () => {
+    expect(isVariantId('today.carbineer')).toBe(true);
+    const v = contentVariant(real2, 'today.carbineer');
+    expect(v.units['carbineer_today']).toEqual({ ...ref.units['carbineer'], id: 'carbineer_today' });
+    // the drop's own card is untouched, so the opponent's baseline plays the drop's Carbineer
+    expect(v.units['carbineer']).toBe(real2.units['carbineer']);
+    expect(v.units['carbineer']).not.toEqual({ ...ref.units['carbineer'] });
+    expect(v.counters['carbineer_today']).toEqual(real2.counters['carbineer']);
+    const rows = Object.entries(real2.counters).filter(([, row]) => row['carbineer'] !== undefined);
+    expect(rows.length).toBeGreaterThan(0);
+    for (const [a, row] of rows) expect(v.counters[a]?.['carbineer_today']).toBe(row['carbineer']);
+    expect(() => contentVariant(real2, 'today.no_such_card')).toThrow(/not a unit/);
+  });
+
+  it("plays the baseline with the twin in the card's slot against the drop's baseline, every job on the twin's variant, no live row", () => {
+    const t = todaySelfTest(real2, cardTest(real2, 'carbineer'));
+    const base = baselinePlan(real2);
+    expect(t.inBaseline).toBe(false);
+    expect(t.replaces).toBe('carbineer');
+    expect(t.plan['industrial']?.units).toEqual(base['industrial']?.units.map((c) => (c === 'carbineer' ? 'carbineer_today' : c)));
+    expect(t.plan['industrial']?.units).not.toContain('carbineer');
+    const o = { ...balanceDefaults('smoke'), pairsPerCard: 2, mirror: false, cardFormat: 'w1.industrial' as FormatId, workers: 0, liveRows: true, todaySelf: true };
+    const jobs = balanceJobs(real2, o, [t]);
+    expect(jobs).toHaveLength(4);
+    expect(jobs.every((j) => j.tag === 'card.carbineer' && j.variant === 'today.carbineer')).toBe(true);
+    // the twin sits in the subject's plan only
+    for (const j of jobs) {
+      const subject = j.plans[j.subject as 0 | 1];
+      const other = j.plans[1 - (j.subject as number)];
+      expect(subject?.['industrial']?.units).toContain('carbineer_today');
+      expect(other?.['industrial']?.units).toContain('carbineer');
+    }
+    // a card outside the baseline is no self probe
+    expect(() => todaySelfTest(real2, cardTest(real2, 'bomb_bowler'))).toThrow(/not a baseline unit card/);
   });
 });
 

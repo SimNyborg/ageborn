@@ -77,6 +77,8 @@ Commands:
                   --live-rows (with --signatures: each card's row also on the live content's rules, G1's reading)
                   --variant <id> (with --signatures: every job but the live rows plays a content variant; G1's
                   probes: revert.<card> plays today's card on the drop's content)
+                  --today-self (with --signatures: each baseline card in --cards plays as today's card in its own
+                  slot against the drop's baseline, judged against 0: G1's self probe; no live row, no --variant)
                   --deck 5|6|7 (troop slots the baseline fills; 5 = A2.14, 7 = every slot, A18.9)
   exploits        scripted exploit proxies vs the tier VII Balanced bot (A2.14); with --signatures n also the
                   drops' proxies (A18.17.14 G5: raider_rush, cover_ball, formation_ball, mono_momentum,
@@ -165,7 +167,7 @@ const COMMON_FLAGS = ['out', 'gate', 'workers'];
 
 /** The flags of each command; anything else is a typo and must not silently start a default run. */
 export const COMMAND_FLAGS: Record<string, readonly string[]> = {
-  balance: ['mode', 'matches', 'mirror', 'cards', 'card-format', 'formats', 'tier', 'level', 'seed', 'bound', 'scenarios', 'patch', 'deck', 'signatures', 'live-rows', 'variant'],
+  balance: ['mode', 'matches', 'mirror', 'cards', 'card-format', 'formats', 'tier', 'level', 'seed', 'bound', 'scenarios', 'patch', 'deck', 'signatures', 'live-rows', 'variant', 'today-self'],
   exploits: ['mode', 'matches', 'proxies', 'formats', 'tier', 'level', 'seed', 'a18', 'power-rows', 'lane', 'lane-matches', 'patch', 'signatures', 'variant'],
   strength: ['mode', 'matches', 'pairs', 'tiers', 'proxies', 'formats', 'general', 'level', 'seed', 'patch', 'signatures'],
   rating: ['mode', 'matches', 'pairs', 'levels', 'offsets', 'formats', 'tier', 'general', 'pair-tiers', 'pair-level', 'level-points', 'players', 'battles', 'strength', 'seed'],
@@ -328,6 +330,8 @@ export async function main(argv: readonly string[]): Promise<number> {
         deck: Math.max(5, Math.min(7, int(a, 'deck', 5))),
         ...(liveRowsFlag(a) ? { liveRows: true } : {}),
         ...(variant ? { variant } : {}),
+        // G1's self probe: a baseline card as today's card in its own slot (PLAN-2 8.1 item 3)
+        ...(bool(a, 'today-self', false) ? { todaySelf: true } : {}),
         workers,
         onProgress: progressPrinter('balance'),
       }, patchedGameContent());

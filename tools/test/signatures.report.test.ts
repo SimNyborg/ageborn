@@ -328,6 +328,30 @@ describe('G1\'s probes and the camps in the gate table', () => {
     expect(rows.find((x) => x.gate === 'G1' && x.row.includes('bonker'))?.note).toContain('pelt_rager');
   }, 60_000);
 
+  it("reads drop 2's self probe against 0 and keeps the Bomb Bowler as information (the lead's ruling of 2026-12-25)", async () => {
+    const { referenceContent } = await import('../lib/signatures');
+    const real2 = contentFor({ signatures: 2 });
+    const dir = mkdtempSync(path.join(tmp, 'self-'));
+    const self = { card: 'carbineer', replaces: 'carbineer', matches: 400, delta: est(1.5, 4) };
+    const sig2 = { signatures: 2, contentHash: real2.hash, cardFormat: 'w1.industrial' };
+    balance(dir, 'g1p.carbineer/balance.json', { ...sig2, liveRows: undefined, todaySelf: true }, [self], [{ id: 'card.carbineer', metric: 'Win-rate delta, carbineer', target: 't', value: 'v', verdict: 'fail' }]);
+    const bowler = { card: 'bomb_bowler', replaces: 'carbineer', matches: 400, delta: est(3, 4), live: { delta: est(10, 4), diff: est(-7, 3) } };
+    balance(dir, 'g1p.bomb_bowler/balance.json', sig2, [bowler]);
+    const rows = runGates({ drop: 2, content: real2, live: referenceContent(2), reportsDir: dir, scenarios: false }).data.rows;
+    const probes = rows.filter((x) => x.gate === 'G1P');
+    expect(probes.find((x) => x.row.startsWith("today's carbineer in its own slot against the drop's baseline [w1.industrial]"))).toMatchObject({
+      verdict: 'pass',
+      target: expect.stringContaining('today − drop: estimate within ±6'),
+      value: expect.stringContaining('today − drop 1.5'),
+    });
+    // the Bomb Bowler's row fails its rule but is read as information only
+    expect(probes.find((x) => x.row.startsWith('bomb_bowler for carbineer'))).toMatchObject({ verdict: 'info', note: expect.stringContaining('information only') });
+    // the self probe's card row is no G1 row: the Carbineer's G1 row stays the control and points at the self probe
+    const g1 = rows.filter((x) => x.gate === 'G1' && x.row.includes('carbineer'));
+    expect(g1).toHaveLength(1);
+    expect(g1[0]).toMatchObject({ verdict: 'info', note: expect.stringContaining('self probe') });
+  }, 120_000);
+
   it('maps the fort rows (the camps) to G7', () => {
     expect(gateOf('forts', 'forts.card.camp.w1.stone.score', new Set(), 1, null)).toEqual({ gate: 'G7', info: false });
   });

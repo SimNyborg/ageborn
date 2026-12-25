@@ -6,6 +6,13 @@ Worktree `S/wt-sig-gates`, branch `f2-gates` (from `f2-lead` 7d3aff8: `main-ipy0
 
 ## Status (newest first)
 
+- 2026-12-25 ~05:55 UTC: the Carbineer's self probe per the lead's ruling (next commit): the Carbineer is read on itself,
+  today's card in its own slot (the `today.carbineer` twin) against the drop's baseline, judged against 0; the Bomb
+  Bowler's row stays as information. `balance --today-self`, `run.sh` batch `g1p.carbineer` (`carbineer:industrial:self`
+  in `lists.ts probes`). A tiny run through the kit: both probe batches exit 0, 0 crashes, the twin fights (its own
+  line in the damage table), the G1P rows read as ruled. tsc and eslint clean, tools tests 358 pass.
+- 2026-12-25 ~05:45 UTC: a8b7c94: the AI-off card book (`ai.off`) also sets `sig2Active` false, drops Spotting and
+  the observation's burrowed flag (PLAN-2 section 7's notes for the gates track); test on drop 2's content.
 - 2026-12-25 ~05:40 UTC: the Spotting row per the lead's rulings: b297ef4 gates the marker's value (with the marker
   minus without, ≥ +2 points; Industrial +2.4 pass, Medieval +0.0 fail at 20 seeds; Spotting shots reported), and the
   next commit adds Spotting's own share as an info row (with Spotting minus `spotting.off`: +0.0 in both ages). The
@@ -38,6 +45,8 @@ Worktree `S/wt-sig-gates`, branch `f2-gates` (from `f2-lead` 7d3aff8: `main-ipy0
 | 5a (item 7) | the lane rows at 400 matches a row and age at release from drop 2 on | `tools/gates/run.sh` (`N_LANE`) |
 | 5b (item 7) | every duel beside its reference content's (drop 1 for drop 2, the live content for drop 1), noted on the check and in the table | `tools/signatures/duels.ts`, `tools/sim-cli.ts` |
 | 5c (item 12) | the Firing Line and Square scenarios play equal gold (`lineCounts`: at least three line troops, the other side nearest the same gold); each note names both sides' gold | `tools/signatures/scenarios.ts` |
+| 1b (item 3, the lead's ruling) | the Carbineer's self probe: the baseline deck with today's Carbineer (`today.carbineer`: the reference content's rules under the twin id `carbineer_today`, the drop's counter rows) in its slot against the drop's baseline, `today − drop` judged against 0 with G1's rule; no live row (a mirror). The Bomb Bowler's row is information only. The Carbineer's G1 row stays the control | `tools/signatures/variants.ts`, `tools/balance.ts` (`todaySelf`, `todaySelfTest`), `tools/sim-cli.ts` (`--today-self`), `tools/signatures/report.ts`, `tools/gates/lists.ts`, `tools/gates/run.sh` |
 | bug (the lead) | `line.<card>` keeps the content's own `links.firingLine` and `links.square` (drop 2, or a `--patch` of it) and adds the starting values only where the content has none (drop 1): a patched Square now reaches the G2 Square scenario | `tools/signatures/variants.ts` |
 
-Each item has a test in `tools/test` (metrics, balance, signatures2, signatures.formations, signatures.duels).
+Each item has a test in `tools/test` (metrics, balance, signatures2, signatures.formations, signatures.duels,
+signatures.report, gates.lists).

@@ -31,6 +31,11 @@ describe('the gate run lists', () => {
     const probes = gateList(['probes', '1']);
     expect(probes).toContain('pelt_rager:stone');
     expect(probes).toContain('shield_bearer:bronze:today');
+    // drop 2: the Carbineer read on itself (run.sh plays it with --today-self), the Bomb Bowler still measured
+    const probes2 = gateList(['probes', '2']);
+    expect(probes2).toContain('carbineer:industrial:self');
+    expect(probes2).toContain('bomb_bowler:industrial');
+    expect(probes2).toContain('dragoon:gunpowder:today');
     expect(gateList(['liveread', 'live', '1'])).toEqual(['legion_screen']);
     expect(gateList(['liveread', 'liveRules', '1'])).toEqual(['cover_ball']);
     expect(gateList(['formed', 'bronze', '1'])).toContain('testudo');
