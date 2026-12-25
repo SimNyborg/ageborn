@@ -227,7 +227,7 @@
     },
     "odds": {
       "title": "Odds and pity",
-      "honest": "The result was decided when you earned this capsule. Tapping only reveals it.",
+      "honest": "Your taps swing the hammer. What is inside was decided when you earned it.",
       "bagTitle": "Sundial Capsule bag",
       "bagLine": "Exactly {list} in every {size} Sundial Capsules.",
       "perHundred": "{n} in {size}",
