@@ -70,7 +70,7 @@ export class UtilityController implements AiBotController {
   private readonly depthSpan: { lo: number; hi: number; hiBp: number } | null;
   /** The brain's config, kept so an evolve can swap the weights (item 55 design-4, Ada & Ivo). */
   private readonly brainCfg: BrainConfig;
-  /** The General's weights by age (Ada & Ivo); empty for every other General, whose weights never change. */
+  /** The General's weights by age (Ada & Ivo); empty for every other General and every Commander. */
   private readonly ageWeights: Partial<Record<AgeId, Weights>>;
   /** The age whose weights the brain plays (−1 before the first observation). */
   private weightsAge = -1;
@@ -97,7 +97,10 @@ export class UtilityController implements AiBotController {
     this.emotes = new EmotePolicy(botSeed(seed, streams, 'emote'));
     this.leadSeed = botSeed(seed, streams, 'lead');
     const openings = profile.openings.length > 0 ? profile.openings : this.personality.opening;
-    this.ageWeights = readGeneral(content, profile.generalId)?.ageWeights ?? {};
+    // A Commander (a found player, or a labelled one) copies the Twins' brain, not Ada and Ivo: no swap. Its profile
+    // is the only kind that carries a favourite card (`botProfile`).
+    const commander = openings.some((o) => o.startsWith('favorite:'));
+    this.ageWeights = commander ? {} : (readGeneral(content, profile.generalId)?.ageWeights ?? {});
     this.brainCfg = {
       book: this.book,
       tier: this.tier,
