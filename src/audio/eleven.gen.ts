@@ -29,7 +29,7 @@ export const ELEVEN_SFX_FILES: Readonly<Record<string, SfxFileEntry>> = {
 };
 
 export const ELEVEN_MUSIC_FILES: Readonly<Record<string, MusicFile>> = {
-  "music.menu": { src: "audio/eleven/music.menu.d29e6f84.ogg", bytes: 398592, seconds: 65.011542, loopStart: 21.570208, loopLength: 43.141333, alt: "audio/eleven/music.menu.ce4e356a.m4a" },
+  "music.menu": { src: "audio/eleven/music.menu.0ec4e248.ogg", bytes: 454206, seconds: 74.078979, loopStart: 6.659, loopLength: 67.119979, alt: "audio/eleven/music.menu.6764463e.m4a" },
 };
 
 export const ELEVEN_MUSIC_GAIN_DB: Readonly<Record<string, number>> = {

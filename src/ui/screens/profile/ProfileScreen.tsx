@@ -6,6 +6,7 @@
  */
 import './profile.css';
 import { formatNameKey, titleNameKey, titleUnlockKey } from '@/content/keys';
+import { CONQUEST_FOLD_LIVE, conquerorTrack } from '@/content/conquestFold';
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import { avatar as avatarTables } from '@/content/raw/avatar';
@@ -136,6 +137,8 @@ export function ProfileScreen(_p: { route: RouteOf<'profile'> }) {
   const frame = content.cosmetics.frames.find((f) => f.id === s.profile.frame);
   const maxTier = Math.max(1, ...v.byTier.map((r) => r.wins + r.losses));
   const milestones = collectionMilestones(s, content);
+  // design-8: with Conquest folded into the War Path, the stat counts the nine Conqueror levels.
+  const conqueror = CONQUEST_FOLD_LIVE ? conquerorTrack(s, content) : null;
   // Queue item 9: the service rank, only while the ranks switch is on
   const rank = ranksOn(content) ? rankProgress(s, content).rank : null;
   const keyItems: KeyStat[] = [
@@ -235,11 +238,20 @@ export function ProfileScreen(_p: { route: RouteOf<'profile'> }) {
                 label={t('ui.profile.legendaries')}
                 value={t('ui.common.progress', { n: v.legendaries, max: v.legendariesTotal })}
               />
-              <Stat
-                icon={<CastleIcon size={20} />}
-                label={t('ui.profile.conquestStars')}
-                value={t('ui.common.progress', { n: v.conquestStars, max: v.conquestMax })}
-              />
+              {conqueror ? (
+                <Stat
+                  testid="stat-conqueror"
+                  icon={<CastleIcon size={20} />}
+                  label={t('campaign.profile.conquerorStars')}
+                  value={t('ui.common.progress', { n: conqueror.stars, max: conqueror.max })}
+                />
+              ) : (
+                <Stat
+                  icon={<CastleIcon size={20} />}
+                  label={t('ui.profile.conquestStars')}
+                  value={t('ui.common.progress', { n: v.conquestStars, max: v.conquestMax })}
+                />
+              )}
               <Stat label={t('ui.profile.fastestWin')} value={v.fastestWinMs === null ? '-' : formatClock(v.fastestWinMs)} />
               <Stat label={t('ui.profile.futureReached')} value={formatInt(v.futureReached, locale)} />
             </div>

@@ -286,6 +286,18 @@ def _idle(f):
     return M.idle_v2(f, base, frames=6, chest=0.045, extra=extra, blink=5, face_blink=F.expr("blink"))
 
 
+# -- the card still (item 55 audit 2, art-2): render_portraits turns him to the camera; here he looks up from the
+# book, held open at his chest (his idle lifts it to his nose), with his eyes open: the happy shut arcs of his battle
+# face read as a closed face on a card
+PORTRAIT_HEAD = {"lid": 0.18, "smile_lid": 0.5}
+
+
+def still_pose(pose, head):
+    pose = merge({k: v for k, v in pose.items() if k not in ("arm_l", "fore_l")}, B.arm("l", -62, 52))
+    pose[head] = dict(pose.get(head, {}), r=pose.get(head, {}).get("r", 0.0) + 4.0)
+    return pose
+
+
 # -- walk v3: G2 brisk waddle at ground speed (card 65 x 1.25 = 81.25 lu/s), 8 x 70 ms ------------
 SPEED = 81.25
 LEGS = K.legs_ik()
