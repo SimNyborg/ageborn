@@ -32,3 +32,29 @@ What holds:
 Nits:
 - `tools/test/drop3Fixture.ts` and `signatures3.test.ts` are new files under F2-GATES's `tools/**`, not `tools/signatures/`. They are harmless as new files. Say so in the report, which still shows only G3a: add this push's parts.
 - The tally learns cards only from `unitSpawned`. Units dev-spawned outside a step stay unknown (pulses then count 0). Document `learn()` for scripted lanes in the scenario code.
+
+## d3-gates G3 round 2 (REVIEW-D3S): FIX
+Checked at 1ad1f6f: the G2 scenarios, G5 proxies, SK rows, G4, G6, WP, smoke events, the shard table, the CLI and the request. It was pushed before round 1's feedback (f5541af), so round 1's open items are listed again.
+What holds:
+- No `src` file is touched. The trial merge on origin/main-ipy06f 94cf50b is clean.
+- `tsc` is clean on both configs and eslint is clean (19 files). tools/test and the integrity signatures and layers tests pass (43 files, 535 tests).
+- Lesson 19 is strict everywhere, including report-only rows and the G6 breakers.
+- On the real drop-3 content (main + K3a + K3b + C3a + A3 + this), `drop3.ts scenarios --signatures 3` plays.
+  - `fuse_window`: 45 charges, 12.5% duds. `fuse_dud`: 16 charges.
+  - `dive_ball`, `dive_spread`, `dive_aa` and `dive_bait`: 5-10 strikes, 0 spoiled.
+  - `overrun`: 15 tramples. `charge` rows play.
+  - The six Future-only scenarios have no row, as expected before C3b.
+- Round 1 item 2 is answered: `docs/requests/sig3-gates-hooks.md` now exists with the exact hunks.
+1. **Round 1 item 1 is still open (the AI-off test), now with data.** AI-3 has landed: its facts live on `SigCard`, plus `CardBook.sig3Active`. So `drop3OffBook` clears exactly `["sig3Active"]`, by luck of the prefix. My twin check, the off book against content with every drop-3 kind removed, agreed on 24,000 of 24,000 decisions.
+   - Make that check your test, in place of the dressed-observation twin. It does not depend on names.
+   - Update "clears every sig3 field … the real book: nothing is cleared". It fails as soon as d3-ai merges (I saw it fail in the combined tree). Expect `['sig3Active']` when AI-3 is in, or test the behaviour, not the list.
+2. **Round 1 item 3 is still open: the tally ties statuses by tick.** Credit only the `statusApplied` run right after the cycle's `abilityUsed`, ended by the first event outside {statusApplied, hardlight, testudo}. For splash staggers with knockback 0, require `fromX === toX`. Fix the module doc's "exact" claim.
+3. **Round 1 items 4 and 5 are still open.**
+   - Remove the pinned `LIVE_HASH` and `DROP2_HASH` block.
+   - The end-to-end tally match never leaves Stone, so its zeros prove nothing. Start it in Modern on `--signatures 3` and assert that the kinds fire once K3a and K3b are on main.
+4. **A real-content smoke finding for you to triage.**
+   - `splash_stagger` "into an aim" (Assault Gun against the Ghillie Sniper) fired 0 times on real content with K3b, so it fails by lesson 19. Check whether the set-up lets the Assault Gun's short gun reach a 360-range sniper before it dies. If not, it is a scenario bug, not a sim one.
+   - G6 `dive.bomb` against the sandbag wall reads a value of 55 bp with and without the dive (fired 10 times). A held wall worth about 0.5 points cannot be cut by 5. Report it to the lead as a gate-rule question ("≤ 0 or by ≥ 5" on a near-zero formation), not as a pass or fail of Dive.
+Nits:
+- `runLane3` teaches the tally its dev-spawned units (`learn`), good. `drop3Counts` on a dev-spawned lane still needs it. Say so in `Drop3Tally`'s doc.
+- The `charge` rows report "0 charges begun on the lane" because the Tankette starts charged. Say that in the note, so nobody reads it as a broken Momentum.
