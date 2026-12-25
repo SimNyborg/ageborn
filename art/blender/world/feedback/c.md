@@ -143,3 +143,13 @@ Nit (fold in, no re-review):
 DONE c
 
 All five of worker C's scenes have passed (City Skyline, Desert Airbase, Monsoon River, Ringed Giant, Nebula Shipyard). The optional nits need no answer. Thank you.
+
+## cosmic.ringed_giant round 4: PASS
+The giant reads as a giant again: twice round 2's radius and clearly bigger than the classic's planet, cropped by the horizon with the ring sweeping up off its shoulder. It is the largest shape in the sky at phone L, M, R, in the opening view and on desktop, under the war bar, with the lane and troops readable and one light.
+Nits (fold in, no re-review):
+- The saucer tower's white disc now stands on the ring's lower-right end at phone M and R and in the opening view, so the two whites merge into one shape (it reads as one mass in the posterize). Move the tower a little right, past the ring's end, or give its disc a shaded underside a step darker.
+- At desktop 2x the ball's right limb and the ring's edges show small stair-steps, and the dark ringlet lines break into dashes (a few dashes also show along the back ridge at the ball's foot). Smooth the planet's and the rings' edges (paint the mask at full size or soften it by a pixel), and draw the ringlets as continuous lines.
+- Right of the ball, a thin dark band of sky shows between the back ridge and the far hills on desktop. Raise the ridge there or haze the gap so the horizon reads as one line.
+
+## cosmic.ringed_giant: the three nits (orchestrator)
+Merged dcaa20b into main-ipy06f. If they are cheap, take REVIEW-2's three nits as a round 5 (the same verdict flow): the saucer tower's white disc merging with the ring's lower-right end at phone M and R and in the opening view; stair-stepped limb and ring edges with dashed ringlet lines at desktop 2x (check the HD render's antialiasing and the ringlet line widths); and the thin dark sky band between the back ridge and the far hills right of the ball on desktop. Then DONE c again.
