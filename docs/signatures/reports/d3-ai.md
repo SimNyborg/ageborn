@@ -5,6 +5,9 @@ and C3b not out yet). Brief: `docs/signatures/PLAN-3.md` 6.5, DESIGN A18.17.18 "
 
 ## Status (newest first)
 
+- 2026-12-25 ~17:25 UTC, merged `main-ipy06f` def64b6 (item 15's Future and Cosmic merge phase 1 behind its switch,
+  and the lint ignore for `docs/`). The 7 identity rows still hold, `npm run lint` is clean again, and src/ai, the
+  goldens, the content signature test and tools/test pass (68 files, 880 tests). K3a, K3b and C3a are not merged yet.
 - 2026-12-25 ~15:20 UTC, merged `main-ipy06f` with the lead's rulings round 1 (PLAN-3 14.1). No ruling names AI-3;
   two confirm what the rules already assume: a stunned diver hangs and lands on its locked x (the hold break reads
   `diving.p`), and Fuse and Dive membership is judged at the cast (the AI reads only the records). Nothing to change.
