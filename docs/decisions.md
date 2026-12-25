@@ -5112,10 +5112,14 @@ PLAN-3 section 6.2, K3a; DESIGN A18.17.18. Choices where the design left one (th
   item 58's change 10, which brings several plans per General and its own gates
   (`docs/requests/item58-change10-general-plans.md`). Cosmic plans stay as they are while item 15's Moon plans copy them.
 - **design-4, Ada & Ivo.** Small swaps per age (builder turrets and healers in Ada's ages, runners and a shock card in
-  Ivo's), because the bigger plans made their levels up to 30 points harder. The weight swap at every evolve and the
-  foe portrait are a tested diff and a description in `docs/requests/fix55-opponents-personalities.md` (the AI files
-  were busy). Two AI-identity pins in `signatures.live.test.ts` and two in `signatures3.identity.test.ts` were
-  re-recorded for the new plan by their own rule (a live content change).
+  Ivo's), because the bigger plans made their levels up to 30 points harder. Two AI-identity pins
+  in `signatures.live.test.ts` and two in `signatures3.identity.test.ts` were re-recorded for the new plan by their
+  own rule (a live content change).
+- **design-4, the weight swap.** Ada & Ivo's per-age weights are content data (`GeneralDef.ageWeights`, optional, in
+  the schema), read in `readGeneral` and swapped by the controller when the observed age changes; the brain reads
+  `cfg.weights` at every decision, so nothing else moves. This needed `controller.ts`, `schema.ts` and `types.ts`
+  beyond the brief's file list: the swap has no other home. Mild sets on purpose: a strong contrast made the Twins'
+  Cosmic levels 18-24 points easier. The foe portrait is the HUD's (`docs/requests/fix55-opponents-twins-portrait.md`).
 
 ## Item 12 prototype: Miracle skips the owner's loss XP (UPGRADES-12; behind `upgradePaths`; 2026-12-24)
 
