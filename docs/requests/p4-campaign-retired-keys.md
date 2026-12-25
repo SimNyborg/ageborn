@@ -8,3 +8,7 @@ take them out of that set:
   panel (`src/ui/screens/warPath/ModesSheet.tsx`); Friend Duel shows only in the online dev mock, where it has no lock.
 
 New P6 strings for your review are in `src/i18n/campaign.en.json`.
+
+A note from P6's reviewer (round 1, nit 1), for your pass over `warPath.ui.tierLine` ("AI strength {tier}", your
+file): since ui-7 the slot can hold the word "Rookie", so "AI strength Rookie" reads a little clipped; "AI strength:
+{tier}" would scan better for both "AI strength: Rookie" and "AI strength: IV".
