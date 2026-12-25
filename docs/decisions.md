@@ -5030,3 +5030,11 @@ PLAN-3 section 6.2, K3a; DESIGN A18.17.18. Choices where the design left one (th
   from standing at the next search if it stood still through the movement step after it; only displacements inside
   the movement step (a Pounce or Blink landing, a Backstep hop) wait a further step. Asked the lead (question 8).
 
+
+## Signatures drop 3 (AI-3): the real-sim phase on Modern (2026-12-25)
+
+- **No hash pinned on drop 3.** `signatures3.real.test.ts` checks C3a's fact kinds, the records reaching the bots,
+  replay and that the AI with drop 3 off plays differently, not a hash: C3a's numbers are still tuned, and a pinned
+  row would break in CONTENT-3's commits in a file it cannot edit.
+- **The test's AI-off** (`sig3OffContent`, `stripSig3` in `sig3Helpers.ts`) clears only drop 3 (`sig3Active` and the
+  drop-3 card facts, the four observation fields) and keeps drops 1 and 2, so an A/B measures drop 3 alone.

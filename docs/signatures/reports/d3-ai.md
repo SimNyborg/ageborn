@@ -5,6 +5,10 @@ and C3b not out yet). Brief: `docs/signatures/PLAN-3.md` 6.5, DESIGN A18.17.18 "
 
 ## Status (newest first)
 
+- 2026-12-25 ~18:50 UTC, **the real-sim phase on Modern**: merged `main-ipy06f` with K3a, K3b and C3a (db0a46e1 and
+  the pose re-file). The rules run on the real sim and C3a's Modern content; see "On the real sim (C3a)" below. New:
+  `signatures3.real.test.ts` (3 tests) and `sig3OffContent` / `stripSig3` in `sig3Helpers.ts`. The Future's rules
+  wait for C3b.
 - 2026-12-25 ~17:25 UTC, merged `main-ipy06f` def64b6 (item 15's Future and Cosmic merge phase 1 behind its switch,
   and the lint ignore for `docs/`). The 7 identity rows still hold, `npm run lint` is clean again, and src/ai, the
   goldens, the content signature test and tools/test pass (68 files, 880 tests). K3a, K3b and C3a are not merged yet.
@@ -140,6 +144,35 @@ data (`PlanSwap`), nothing in the AI. No raid guard.
 - Two whole matches on the fake drop-3 content (`w1.modern`, `w1.future`, tiers VII and IX) end and replay to the same
   hash. The sim has only the M0 stubs, so these show only that nothing throws and the rules stay deterministic.
 
+### On the real sim (C3a, `contentFor({ signatures: 3 })`, `w1.modern`)
+
+- **The facts.** C3a's book carries exactly the drop-3 facts the fake helper patched in for the five Modern drop-3
+  cards (the Sticky Bomber's Fuse, the Dive Bomber's bomb dive and glint, the Bulldozer's medium Overrun, the Sandbag
+  Carrier's Cover, the Assault Gun's stagger); `signatures3.real.test.ts` checks the kinds the rules key on, not the
+  numbers, so CONTENT-3's tuning does not break it. C3a also gives Modern drop-1 and drop-2 signatures the fake lacked
+  (Bazooka Shatter, Behemoth Hardened, Commando Raider, Ghillie Aimed, Tankette Momentum); the rule tests do not
+  depend on them.
+- **The records reach the bots.** The observation carries `fuse`, `diving` and `primed` on the real sim (counted in a
+  scratch run: up to 1,560 unit-ticks with `fuse` and 640 with `diving` a match); `coverOff` waits for the Future's
+  hardlight cards.
+- **Determinism.** 16 General matches (Rook, Twins, Boomsworth, Warden, Ledger and Moss on their War Plans, tiers III
+  to IX, 2 seeds each) and 18 with a drop-3 card forced into the epic slot all replay to the same hash and commands.
+- **What moves.** A/B against the AI with drop 3 off (`sig3OffContent` plus `stripSig3`, the full strip list below),
+  16 matches (Rook and Twins with their planters against Boomsworth and Warden, tiers V, VII and IX, 4 seeds): with the
+  planting side off, the command stream changes in 11 of 16 (the planter trains with or after a front); with the side
+  that receives the charges off, it never changes (0 of 16), although that side sees a planter on its lane for about
+  300 ticks a match. The ×1.5 planter weight only reweighs a power's value, and its 5 casts a match did not flip. No
+  winner changed in the 16 pairs. So on Modern the drop-3 AI shows mostly as the planter's train timing; the
+  defender's reads are correct in the rule tests but rarely decisive here.
+- **Dives are rare in bot play** (as REVIEW-D3S found): even with the Dive Bomber forced into the plan, it was trained
+  in 1 of 9 matches (8 dives). Every dive hit a side on Charge, so the hold break (a VII+ tap from Hold) never had a
+  case; the split (V+, against a primed diver with a banked wave) did not trigger either. Neither is a fault: both need
+  a held ball under a bomb, which the Generals' Modern play seldom makes. G6's forced scenario (a held wall on Hold,
+  ruling REVIEW-D3S 1) is where they will show.
+- **`overrun_rush` on C3a's Modern** (the same proxy as below, against Echo, n = 20): Bulldozer with Infantry 20% and
+  the Bulldozer alone 15% at tier VII; the Bulldozer alone 0% at tier III; 15% at tier VII with the signature rules
+  off (GATES' current `sigOff`). Under the 25% bar, at smoke size.
+
 ### `overrun_rush` at smoke size (the done criterion; details and method in `docs/requests/sig3-ai-board-bandit.md`)
 
 On the fake drop-3 content, against Echo at tier VII, n = 10 each (a scratch script over GATES' `playJob`, the
@@ -164,11 +197,10 @@ acts only against observed formations, which `stripSignatures` already removes.
 
 ## Not done yet
 
-- **The real sim.** K3a, K3b and C3a are not in `main-ipy06f` yet (only the M0 stubs). Once they are merged, the
-  rules run on the real Modern content and the fake helpers' Modern patches are checked against C3a's numbers. The
-  Future's rules wait for C3b.
-- **`overrun_rush` on the real rows.** Read at smoke size on the fake content (above); to be read again on C3a's
-  Modern and C3b's Future rows. GATES owns `tools/proxies.ts`, which has no overrun group yet.
+- **The Future on the real sim** waits for C3b: the hardlight wall and the EMP tap, heal tags, the Sky Hermit's
+  marks, the Clock Titan's and the Strafer's glints, and the Board Bandit's `overrun_rush` read (100% on the fixture).
+- GATES owns `tools/proxies.ts`, which has no overrun group yet, and `tools/lib/jobs.ts`, whose `sigOff` does not yet
+  clear `sig3Active` or strip the drop-3 observation fields (GATES-3's `drop3OffBook` does, once merged).
 
 ## Questions for the lead
 
@@ -181,9 +213,11 @@ acts only against observed formations, which `stripSignatures` already removes.
 
 ## Summary
 
-Phases done: the rules on fake observations (all tiers), the switch and its identity proof, the `overrun_rush` smoke
-read. Last pushed commit: see the branch head. Behind the switch: every drop-3 rule (`sig3Active` false on all content today). Remaining: the
-real-sim runs after K3a, K3b and C3a (the Future after C3b), the full suite and build.
+Phases done: the rules on fake observations (all tiers); the switch and its identity proof; review round 1 fixed
+(round 2 PASS); the real-sim phase on Modern (K3a, K3b, C3a: facts, records, determinism, an A/B against the AI off,
+`overrun_rush` 20% / 15%). Last pushed commit: the branch head after this report. Behind the switch: every drop-3 rule
+(`sig3Active` is true only in `contentFor({ signatures: 3 })`; the live game, drops 1 and 2 are hash-identical).
+Remaining: the Future's rules on the real sim and the Board Bandit's read, after C3b.
 
 ## Appendix: the `overrun_rush` smoke script
 
