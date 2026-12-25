@@ -4878,6 +4878,37 @@ PLAN-3 14.1 holds the full text. In short:
 - No troop counts as standing in the tick after any displacement.
 - Shared keyword rewordings show in the drop-1 and drop-2 previews by design; live (drop 0) shows none.
 
+## Item 15: the Future and Cosmic merge, phase 1 behind its switch (MERGE15; WP3 content, WP2 sim compile, WP8 meta, WP10 save; 2026-12-25)
+
+- **The save step's number lives in one constant.** `MERGE15_SAVE_VERSION` (19 for now) in `src/save/merge15/step.ts`;
+  v18 (the leaderboard client) is live and the founder reward also plans a step, so the orchestrator assigns the real
+  number at registration. The frozen input is a v18 save (`pre-merge.v18.json`, with a joined board); the result
+  fixture's own `v` is ignored by its test, so renumbering is a one-line change.
+- **The Shuttle Pad's gunner is the Lens Ranger's clone, with its own id.** The variant's levy is cloned from the Fleet's
+  Ranged Common (`levyFrom.card`, a new optional field in `core/forts.ts`) instead of the age's Ranged Common (the
+  City's Long Shot): it fires the Lens Ranger's ion bolt and draws from its sheet (`LEVY_VISUALS`), so a melee
+  cadet never fires plasma from 260 lu. Its id is `ride_along` in the merged build ("Ride-Along": "Space Cadet" is the
+  Long Shot's skin too); live keeps `star_recruit`. Numbers stay the Slinger Camp's rule (35% HP and damage).
+- **The Bolt Buoy keeps the ion bolt.** A tower variant may borrow the look of another card's attack
+  (`towerMods.lookFrom`: projectile and shot sound only), so the merged tower fires `proj.ion` / `shot_ion` while its
+  numbers come from the age's Ranged Common, as every tower's do.
+- **No cut of the Moon plans** (orchestrator's decision on REVIEW-M15 round 1, item 5). Each General has a
+  Fleet-and-Moon Future loadout for the Moon chapter's levels (`MERGE15_MOON_PLANS`, nine plans that start as the
+  Generals' live Cosmic plans), fielded through a new optional `GeneralDef.chapterPlans` (chapter, then age), which the
+  schema checks with every War Plan rule and the War Path opponent reads by the level's chapter.
+- **Cosmic's art plan as data** (3.7): `Cosmetics.freeLooks` lists the free looks an age has beyond its own classic
+  (Basalt Moon and the Star Ark for the merged Future, drawn from the `cosmic` art family), and a War Path chapter may
+  name the free scene its levels show (`WarPathChapter.scene`: Basalt Moon on the Moon). Customize and the battle
+  scene read them at the switch-on.
+- **Moon wearables count the chapter.** A War Path boss or star source may name its chapter
+  (`{ kind: 'warPathBoss', age: 'future', chapter: 'cosmic' }`), so the Astro Helm and the Star Cloak read "Beat the
+  Moon boss on Normal" and "All 3 stars in the Moon chapter" in the merged build.
+- **The merged counter matrix exists for drop 2.** `generated/counters.m15.sig2.json` (12,880 pairs, 5 minutes), written
+  by the new `tools/counters.ts --merge15`; a merged build of a drop without one reads its drop's matrix and the
+  tools' reports say so (the AI reads the matrix, so those bots overrate the ex-Cosmic cards).
+- **The drop-3 field list is data.** `MERGE15_DROP3_FIELDS` with a guard test that no merge tuning writes one;
+  C3b's patch-only test imports it.
+
 ## Signatures drop 3 (AI-3): the bots' drop-3 rules behind the switch (2026-12-25)
 
 - **The switch.** Every drop-3 rule (`src/ai/sig3.ts`) checks `CardBook.sig3Active`, true only when a card carries a
