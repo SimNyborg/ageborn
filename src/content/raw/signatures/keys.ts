@@ -4,7 +4,7 @@
  * `src/i18n/content.en.json` (English now, Danish in v1.1); the screens show them only for cards whose content has a
  * `signature` (or a `formation` role), which the live content gets only at the switch-on (A18.17.13).
  */
-import type { FormationKind, FormationRole, SignatureFamily } from '@/contracts/content';
+import type { FormationKind, FormationRole, SignatureDef, SignatureFamily } from '@/contracts/content';
 import type { Content } from '../../types';
 
 /** A family's keyword chip name (`kw.<family>.name`). */
@@ -15,6 +15,18 @@ export function kwNameKey(family: SignatureFamily): string {
 /** A family's one-line rule, shown when the chip is tapped (`kw.<family>.rule`). */
 export function kwRuleKey(family: SignatureFamily): string {
   return `kw.${family}.rule`;
+}
+
+/**
+ * The chip a signature shows: its name key and its rule key (drop 3, A18.17.18 "Signature variants"). A variant outside
+ * Flying (Heal `repair`/`mend`, Summon `decoys`/`brood`) has its own chip, `kw.<family>.<variant>.name` and `.rule`;
+ * Flying keeps its old exception and its chip, its variant only feeds the signature count, so a Flying variant and a
+ * card without a variant read the family's keys. `signatureStringKeys` and the screens both call this.
+ */
+export function kwChipKeys(signature: Pick<SignatureDef, 'family' | 'variant'>): { name: string; rule: string } {
+  const { family, variant } = signature;
+  if (variant === undefined || family === 'flying') return { name: kwNameKey(family), rule: kwRuleKey(family) };
+  return { name: `kw.${family}.${variant}.name`, rule: `kw.${family}.${variant}.rule` };
 }
 
 /** A formation's name (`formation.<kind>.name`). */
