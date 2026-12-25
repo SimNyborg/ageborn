@@ -125,7 +125,22 @@ export type HudCameraCommand = { t: 'base' } | { t: 'front' } | { t: 'center'; x
 /** What blocks the auto camera from resuming (A17.4). */
 export type HudCameraHold = 'popover' | 'powerDrag' | 'minimap' | 'tutorial';
 
+/**
+ * Show the stakes (queue item 58 change 2; render `stakesView.ts` `StakesHudSnapshot`): the Siege call's state and
+ * the last Last Stand blast. Null while the stakes switch is off.
+ */
+export interface HudStakes {
+  siege: { inMs: number; meCrumbles: boolean; foeCrumbles: boolean; crack: boolean } | null;
+  foeLastStand: 'warn' | 'armed' | 'charging' | null;
+  /** That band's reach in world x (lu), gate to edge: the minimap mark. */
+  foeReach?: { from: number; to: number } | null;
+  /** `p`: own-side lu where the caption stands (in front of that side's gate). */
+  blast: { side: Side; p: number; seq: number; atMs: number } | null;
+}
+
 export interface HudViewBridge {
+  /** Show the stakes (queue item 58 change 2); absent or null with its switch off. */
+  stakes?(): HudStakes | null;
   /** Own-side progress p (lu) under a client point, clamped to the power band; null off the lane. */
   laneP(clientX: number, clientY: number): number | null;
   /**

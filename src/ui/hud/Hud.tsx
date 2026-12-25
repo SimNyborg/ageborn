@@ -35,6 +35,8 @@ import { councilView, researchIntent, type CouncilPick } from './council';
 import { FlagGrip } from './HoldFlag';
 import type { FortAim, FortCommit } from './fortAim';
 import { FortLane } from './FortLane';
+import { StakesLayer } from './Stakes';
+import { stakesBannerSub } from './stakes';
 import type { EmoteWheel, HudCtx, Translate } from './context';
 import { AwayNotice, CatchUpCue, TempoPrompt, type LiveOpen } from './Live';
 import type { LiveHud, LiveMenuActions } from './live';
@@ -587,7 +589,7 @@ export function Hud(props: HudProps) {
     const timed = m.phaseMarks.finalBellMs !== null;
     if (m.escalation && !timed && m.phase === 'siege') return;
     const b = phaseBanner(m.phase, !!m.escalation && timed);
-    if (b) showMoment({ kind: 'phase', title: t(b.title), sub: t(b.sub) });
+    if (b) showMoment({ kind: 'phase', title: t(b.title), sub: t(stakesBannerSub(b.sub, view)) });
   }, [m.phase, t, showMoment]);
 
   // MR-125: each escalation step of a war with no Final Bell gets a 1.2 s banner that says what it
@@ -785,6 +787,7 @@ export function Hud(props: HudProps) {
       ))}
       {done && councilOn ? <DoneCard c={ctx} done={done} onSkip={() => setDone(null)} /> : null}
       <FortLane c={ctx} />
+      <StakesLayer c={ctx} />
       <FlagGrip c={ctx} />
       {popover && !readOnly ? <MountPopover c={ctx} at={popover} onClose={closePopover} /> : null}
       <EdgeBadges c={ctx} />

@@ -9,6 +9,7 @@
  * - `?dev=1&game=1`: boots the game without the autopilot, with `window.__agebornDev`.
  * - `?dev=1&sig=1`: boots the game on signatures drop 1, with a save of its own (`sigSwitch.ts`); with a dev page
  *   hash (`?dev=1&sig=1#sandbox`) the dev page opens instead.
+ * - `?dev=1&stakes=1`: shows the stakes (queue item 58 change 2, `stakesSwitch.ts`) while its switch is off.
  * - `?quick=short|standard|full`: the Quick Battle dev route (C3 Checkpoint A).
  * - `?svc=fake`, `?sim=fake`, `?art=placeholder` ...: service overrides (services.ts, B5).
  */
@@ -25,6 +26,7 @@ import { createNarration } from './narration';
 import { createPixiHost, releaseGpuOnPageHide } from './pixiHost';
 import { documentVisibility, type SessionView } from './session';
 import { previewStorage, signatureDropFromUrl } from './sigSwitch';
+import { stakesOn } from './stakesSwitch';
 import { AppRoot } from './ui/AppRoot';
 import type { AppUi } from './ui/context';
 
@@ -126,6 +128,7 @@ async function start(root: HTMLElement): Promise<void> {
       arena,
       mountLabel: (cost) => services.i18n.t('app.newSlot', { cost }),
       autoStart: autoVerdict.start,
+      stakes: stakesOn(window.location.search),
       onPresetChange: (preset, afterMs) => {
         autoVerdict.note(preset, afterMs);
         pixi.setResolution(view.resolution(dpr));

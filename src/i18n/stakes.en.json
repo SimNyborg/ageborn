@@ -1,0 +1,16 @@
+{
+  "stakes": {
+    "banner": {
+      "overdriveSub": "Gold ×2 · Troops lost near your gate cost your walls",
+      "siegeCall": "Siege in 30 s",
+      "siegeCallSub": "The side fighting in its own half crumbles"
+    },
+    "siege": {
+      "me": "You're in your half",
+      "foe": "They're in their half",
+      "both": "Too close: both crumble",
+      "label": "Siege rope: {state}"
+    },
+    "lastStand": "Last Stand"
+  }
+}

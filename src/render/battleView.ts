@@ -88,6 +88,7 @@ import {
 import { FORT_ROW_LU, FORT_Z, fortCrumble, fortPoseOf, FortUnitView, scaffoldMsFor, TrapViews } from './fortViews';
 import { FORT_SOUNDS } from './fortFeel';
 import { SignatureOverlay, type SignatureHost, type SigUnit } from './signatureFeel';
+import { StakesOverlay, type StakesHudSnapshot } from './stakesView';
 
 export interface BattleViewOptions {
   /** The running sim (or anything with read-only state and config, such as a replay). */
@@ -126,6 +127,8 @@ export interface BattleViewOptions {
    * may slow the whole match for a beat (a Legendary's fall). Without it, or in a live match, nothing is slowed.
    */
   timeScaleHost?: boolean;
+  /** Queue item 58 change 2, show the stakes (behind its switch, off by default): the lane bands and the Siege call. */
+  stakes?: boolean;
 }
 
 type LoopClip = 'walk' | 'idle';
@@ -597,6 +600,7 @@ export class BattleView {
   private powerDrag: { clientX: number; clientY: number; p: number | null; valid: boolean; raw: boolean } | null = null;
   /** Items 51/52: the persistent signature tells (trails, sight lines, pips, formation bands and glyphs, poses). */
   private readonly sigOverlay: SignatureOverlay;
+  private readonly stakesLayer: StakesOverlay | null;
   /** The interpolation alpha of the frame being drawn (the sight line's progress reads it). */
   private frameAlpha = 0;
 
@@ -643,6 +647,7 @@ export class BattleView {
     });
     this.markers = new MountMarkers(o.labelFactory ?? textLabelFactory, o.mountLabel);
     this.sigOverlay = new SignatureOverlay(this.signatureHost(), this.mapper.sig, signatureTuning(this.feel));
+    this.stakesLayer = o.stakes ? new StakesOverlay({ art: o.art, ground: this.layers.ground, mySide: this.mySide, reduce: () => this.settings.reduceMotion, lite: () => this.preset === 'lite', team: () => this.settings.teamPreset }) : null;
 
     const st = this.sim.state;
     // A match starts (review 2, Safari memory): the art the menus left decoded that this match does not
@@ -1246,6 +1251,11 @@ export class BattleView {
    * Where the fighting is, from your side: your and their front ground unit as progress 0..1 from
    * your gate (null when a side has no units). Feeds the HUD's front-line strip.
    */
+  /** Show the stakes (queue item 58 change 2): what the HUD writes about them; null with the switch off. */
+  stakes(): StakesHudSnapshot | null {
+    return this.stakesLayer?.snapshot() ?? null;
+  }
+
   frontLine(): { mine: number | null; theirs: number | null } {
     const f = frontLines(this.frontInputs());
     const toP = (x: number | null): number | null => (x === null ? null : Math.max(0, Math.min(1, xToP(x, this.mySide) / LANE_LU)));
@@ -1873,6 +1883,7 @@ export class BattleView {
     this.drawBars(t.scale);
     this.drawShadows();
     this.sigOverlay.update(gameDt);
+    this.stakesLayer?.update(this.sim.state, this.config, realDt);
 
     const L = this.camera.layout;
     const s = this.director.shake.offset();
@@ -2240,6 +2251,7 @@ export class BattleView {
     this.projectilePool.clear();
     for (const fx of this.screenFx) fx.destroy();
     this.sigOverlay.destroy();
+    this.stakesLayer?.destroy();
     this.followers = [];
     this.particles.destroy();
     this.numbers.destroy();
