@@ -11,6 +11,12 @@ draft is the base (both judges ranked it first: 38 and 37 points, 75 in all, aga
 for the identity-first draft), with the grafts both judges listed, every fatal flaw and rejected idea removed, and the
 remaining contradictions resolved in section 11.
 
+Revised 2026-12-25 after the written cultural review from sources (owner decision the same day: Lady Angler is the
+boss, and with no reader of Japanese background to ask, a written review replaces the culture read):
+[item15-samurai-cultural-review.md](item15-samurai-cultural-review.md) lists every change, its sources and its severity.
+No number or mechanic changed; two display names and one skin did (Naginata Sweeper, May Doll, the Teppo Gunner
+without a macron in strings).
+
 Inputs: item 15 (sections 0, 3.2, 3.4, 4, 5, 6.5-6.8); DESIGN A2.7, A5.7, A11, A12, A17.15, A18.7, A18.8, A18.9,
 A18.17 (with A18.17.17); `docs/signatures/PLAN.md` and `PLAN-2.md` (the lead's rulings); `docs/design-history/
 a18-proposal.md` and `docs/decisions.md` (every "samurai" and "shogun" line); `docs/copy-guide.md`;
@@ -30,7 +36,7 @@ generals,names,skins,trophyRoad,dailyModifiers,types}.ts`, `src/content/raw/sign
    leaves it, the Daily and Conquest follow); the Long War and No clock hold all eight ages on today's clocks.
 2. **The one idea: ready beats strong.** Whatever is ready strikes first: a sheathed sword, a levelled pike, a horse
    at full gallop. The age is won by making the other side spend its first strike. It runs from the first cut to the
-   first volley, and its War Path ends at the harbour where the guns arrive. The cut is a stylised sword opener; the
+   first volley, and its War Path passes the forge towns where Japan's own smiths make guns and ends at a trade harbour. The cut is a stylised sword opener; the
    period's deciding weapons were the pike, the bow and the gun, and the film quick-draw duel is named and kept out (2,
    10.1).
 3. **One new family, the First Cut** (sim kind `draw`), on one card, the starter Foot Samurai. Ready, it cuts the
@@ -46,26 +52,30 @@ generals,names,skins,trophyRoad,dailyModifiers,types}.ts`, `src/content/raw/sign
 5. **The roster fills the shape every age has**, split like Medieval's: Commons 4 Infantry, 2 Ranged, 2 Heavy; Rares 2
    Anti-heavy, 3 Support, 1 Long range; 4 Epics; 2 Legendaries; 6 turrets (3 / 2 / 1), 8 powers (4 Home, 4 Field), 6
    forts (walls 2, tower 1, camp 1, traps 2).
-6. **Starters:** Foot Samurai, Whistle Archer, Stirrup Spear and the Teppō Gunner (the starter Anti-heavy, a matchlock
+6. **Starters:** Foot Samurai, Whistle Archer, Stirrup Spear and the Teppo Gunner (the starter Anti-heavy, a matchlock
    whose ball goes through armor into the troop behind); Arrow Slit and Stone Drop; Powder Pots (Home) and Tall Grass
    (Field, three ready samurai rise from the grass behind the enemy front); the Earthen Wall.
 7. **No air unit.** The war kite flies above its own ground crew on a line; it is ground artillery, and the Gunpowder
    balloon stays the game's first flyer (A2.5). The age's summoner, the provisions officer (Rice Steward), sends rice
-   porters forward, and they are the bait its own lesson asks for.
+   porters forward (men of the army's baggage train, never village conscripts), and they are the bait its own lesson
+   asks for.
 8. **The look:** black lacquer, cedar, plaster white and plum, gold only as small accents; the team colour on the armor
-   lacing and the back banner, with the A11 ground-ring shape (a circle for you, a diamond for the enemy) as the crest on
-   every banner, which is how these armies told friend from foe. No hand shields. The base is the **Tenshu**, a keep on a
+   lacing and the back banner, with the A11 ground-ring shape (an empty ring outline for you, one plain diamond outline
+   for the enemy) as the crest on every banner, which is how these armies told friend from foe. No hand shields. The base is the **Tenshu**, a keep on a
    curved stone plinth whose timber tiers break away and leave the plinth standing. Scenes: The Stone Haulers
    (classic), Cedar Pass and The Water Siege.
-9. **The General: Lady Angler** (owner question 1), a castle lady who gives ground to lure your Heavies onto her pikes
+9. **The General: Lady Angler** (owner decision 2026-12-25), a practical, dry castle keeper who gives ground to lure your Heavies onto her pikes
    and guns, rises from the grass behind your shooters and pushes right after you evolve. VS line: "After you."
    ("Lady Kaede", the name D4 approved, is the villain of Kurosawa's *Ran*.) She has a War Plan for all eight ages.
-10. **Sound:** the Ageborn theme "Dawn March" on bamboo flute over taiko, shaped by jo-ha-kyū (slow, building, sudden),
-    with the Noh flute's piercing high cry at phrase ends and the conch for the evolve; the drums are signals, not a
-    wall, and no rest is timed to a cut.
-11. **Respect is a checklist:** a cliché ledger and a respect sheet (6.10) that a reviewer ticks, a pilot gate on three
-    models and the base before the other 17 troops are made, and a culture read by a person before release (owner
-    question 2).
+10. **Sound:** the Ageborn theme "Dawn March" on a song-tuned bamboo flute (shinobue) over a big war drum and a small
+    tight drum, shaped by jo-ha-kyū (slow, building, sudden), with the Noh flute's piercing high cry rationed to the calm
+    and building sections and the conch for the evolve; the drums are signals, not a wall, no rest is timed to a cut, and
+    no cheer, shriek or voice says "Japan".
+11. **Respect is a checklist:** a cliché ledger and a respect sheet (6.10) that a reviewer ticks, a written cultural
+    review from named sources before any art (owner decision 2026-12-25;
+    [item15-samurai-cultural-review.md](item15-samurai-cultural-review.md)), a pilot gate on three models and the base
+    before the other 17 troops are made, and a second written pass on the pilot sheet and the finished set against the
+    review's art guards.
 12. **Effort:** about 51-69 agent-days (item 15's 48-65 plus about 1 for a new scene kit, 1-2 for the per-age tables
     that gain a Samurai row and 0.5 for strings), about half of it art. It is built behind its own switch after
     signatures drop 3's switch-on and ships with the eight-age Long War and with every signature from its first day.
@@ -104,8 +114,8 @@ mean of the neighbours), and each card pays for its keyword in stats (A16.17, A1
 | Infantry Common: HP / hit per 1.0 s | Footman 216 / 27 | **251 / 31** (Foot Samurai 240 / 27, paying for the First Cut) | Corsair 291 / 36 |
 | Ranged Common: HP / damage | Longbowman 128 / 24 per 1.4 s, range 230 | **149 / about 20 per s** (Whistle Archer 30 per 1.6 s, range 235) | Fusilier 173 / 47 per 2.0 s, range 240 |
 | Heavy Common: HP / hit per 1.5 s | Destrier Knight 756 / 54 (52 in drop 1, run-up 160) | **879 / 63** (Stirrup Spear 880 / 62, run-up 140) | Cuirassier 1,019 / 74 (run-up 120) |
-| Melee Anti-heavy Rare: HP / hit per 1.2 s | Pikeman 297 / 35, range 70 | **345 / 41** (Naginata Guard 340 / 38 and a slow) | (none: the Grenadier lobs, 253 / 55 per 1.8 s) |
-| Ranged Anti-heavy Rare | (none) | **Teppō Gunner 180 HP, 40 per 2.6 s, pierce 2, ×3 to armored, hits air** (the Wall Gunner scaled to P 1.57 would be 181 HP and 34.5 per 2.0 s, ground only: the Teppō pays about 11% of its damage per second for pierce and air) | Wall Gunner 210 HP, 40 per 2.0 s, ×3, Aimed Shot, ground only |
+| Melee Anti-heavy Rare: HP / hit per 1.2 s | Pikeman 297 / 35, range 70 | **345 / 41** (Naginata Sweeper 340 / 38 and a slow) | (none: the Grenadier lobs, 253 / 55 per 1.8 s) |
+| Ranged Anti-heavy Rare | (none) | **Teppo Gunner 180 HP, 40 per 2.6 s, pierce 2, ×3 to armored, hits air** (the Wall Gunner scaled to P 1.57 would be 181 HP and 34.5 per 2.0 s, ground only: the Teppo pays about 11% of its damage per second for pierce and air) | Wall Gunner 210 HP, 40 per 2.0 s, ×3, Aimed Shot, ground only |
 | Support Rare: HP / heal | Friar 175 / 40 HP/s | **204 / 47 HP/s** (Wound Doctor 205 / 47) | Field Surgeon 237 / 55 HP/s |
 | Long range Rare | Yeoman Archer 124 HP, 62 per 2.7 s, range 430 | **Far Shot 160 HP, 72 per 2.8 s, range 435** | Coehorn Crew 210 HP, 80 per 3.0 s, range 440 |
 | Siege-range Epic | Mangonel 450 HP, 82 r50 per 5.0 s, range 580 | **Province Breaker 480 HP, 96 r50 per 5.0 s, range 590** | Bronze Cannon 500 HP, 110 r50 per 5.0 s, range 600 |
@@ -157,16 +167,18 @@ exchange of arrows (ya-awase), in the older custom with a whistling arrow shot t
 weapons, the ones that decided fights, were the levelled pike (the long ashigaru pike reaches a swordsman before he
 reaches it), the bow and, from 1543, when matchlocks reached Tanegashima, the gun; the ambush lay in the tall grass.
 The sword was the samurai's sidearm, worn edge-up in the sash so it could be drawn and used in one motion; drawing and
-cutting as a school of its own (iai) came only at the very end of the period, as a civilian art. So the First Cut is a
+cutting as a school of its own (iai), traditionally founded by Hayashizaki Jinsuke, came only late in the 16th century. So the First Cut is a
 stylised sword opener grounded in that edge-up wear, not a claim that duels decided battles; the lesson around it is
 the period's own: reach and readiness. The quick-draw duel is a film trope, and 10.1 rule 1 names it and says what is
 ours. Medieval teaches shields and charges, Gunpowder lines and
 artillery. Every counter in the age has a reason in the idea: bait spends the first strike, reach keeps out of it,
 stuns and shots spoil it, and the age's own chargers need bait to land.
 
-**The arc of the age.** From the first cut to the first volley. The War Path region starts on a paddy road and ends at
-a harbour where a foreign carrack lies at anchor with guns on deck (6.12), and the road runs on to Gunpowder's star-fort
-coast.
+**The arc of the age.** From the first cut to the first volley. The War Path region starts on a paddy road, passes a
+forge town where Japan's own smiths make guns and reaches a trade harbour where foreign ships anchor (6.12), and the
+road runs on to Gunpowder's star-fort coast. The forge comes before the harbour on purpose: Japanese smiths copied the
+matchlock within about a year of 1543 and made it by the thousand within decades, so the age does not tell Europeans
+bringing the modern world to a Japan that stood still.
 
 **What follows from it.**
 
@@ -175,7 +187,8 @@ coast.
   still paddy water) against a few precise lines (the blade, the pike, the bowstring, the kite line). Ready and spent
   read from one cue: a ready samurai shows no blade; a spent one shows a bright steel line.
 - **Copy:** short and poised, a little dry, the joke in a concrete period detail. The keyword is "First Cut".
-- **Sound:** the cut is one bright steel ring inside the battle's noise. The music's rests are musical (8), never timed
+- **Sound:** the cut is one bright, short steel accent on contact inside the battle's noise (the draw itself is a wooden
+  click and a swish, never the film's long metallic "shing", 8). The music's rests are musical (8), never timed
   to a cut, so the audio never stages the film standoff (stillness, one cut, a delayed fall).
 - **Places:** places of waiting and of the moment it breaks: a castle above its paddies, a toll barrier on a mountain
   road, a siege that waits for the water to rise.
@@ -194,8 +207,10 @@ coast.
   hit. Cosmetic only.
 
 **What the age is not**: the tourist set, the mystic Orient and other games' samurai. The ledger in 6.10 names each
-refused item with its reason (no ninja, geisha, shrines, Fuji, blossoms on everything, kanji, real crests or famous
-helmets, oni, bushido talk, gongs, head-taking or ritual suicide).
+refused item with its reason (no ninja, geisha, shrines, Fuji, blossoms on everything, kanji, real crests, national
+emblems or famous helmets, sun discs, oni, bushido talk, banzai, gongs, head-taking or ritual suicide), and the age
+leaves out on purpose the Korean invasions of 1592-98, the wars on the temples, the Christian lords and missions, and
+Ryukyuan and Ainu culture.
 
 ---
 
@@ -218,8 +233,8 @@ Every number is a starting value; G1 sets the final ones.
 | 6 | **Pike Pair** (`pike_pair`) | C Infantry, squad ×2 | 50 (25 each), 1.5 s, 2 (1 each) | 140 each | 17 pierce per 1.2 s each, Blunt | **70** | 70, small | **Reach** | Two pikemen: their long pikes hit a swordsman before it reaches them; behind a Bamboo Bearer they form a Phalanx |
 | 7 | **Pot Lobber** (`pot_lobber`) | C Ranged | 75, 2.0 s, 3 | 150 | 34 blast, splash r35, per 2.2 s, an arc | 170, ground | 65, small | **Lob** | Throws clay powder pots (hōroku) over the front into clumps; arcs pass every shield |
 | 8 | **Gate Mallet** (`gate_mallet`) | C Heavy | 150, 4.0 s, 6 | 840 | 58 blunt per 1.6 s | 20 | 55, large | **Shatter** | An oak siege mallet: its blows strip shields and ignore Cover and armor cuts |
-| 9 | **Teppō Gunner** (`teppo_gunner`), **starter** | R Anti-heavy | 100, 2.5 s, 4 | 180 | 40 bullet per 2.6 s (windup 50%), **pierce 2 within 60 lu**, ranged Anti-heavy mods (armored and mech ×3, Legendary ×2, light ×0.5); Brace; armored first | 230, G+A | 65, medium | **Pierce** | A matchlock fired from the cheek: one heavy ball goes through armor into the troop behind |
-| 10 | **Naginata Guard** (`naginata_guard`) | R Anti-heavy | 100, 2.5 s, 4 | 340 | 38 slash per 1.2 s, melee Anti-heavy mods, slow 30% for 2 s on hit; Brace; armored first | 30 | 70, medium | **Snag** | A castle defender's sweep at the legs: the target slows and cannot charge |
+| 9 | **Teppo Gunner** (`teppo_gunner`), **starter** | R Anti-heavy | 100, 2.5 s, 4 | 180 | 40 bullet per 2.6 s (windup 50%), **pierce 2 within 60 lu**, ranged Anti-heavy mods (armored and mech ×3, Legendary ×2, light ×0.5); Brace; armored first | 230, G+A | 65, medium | **Pierce** | A matchlock fired from the cheek: one heavy ball goes through armor into the troop behind |
+| 10 | **Naginata Sweeper** (`naginata_sweeper`) | R Anti-heavy | 100, 2.5 s, 4 | 340 | 38 slash per 1.2 s, melee Anti-heavy mods, slow 30% for 2 s on hit; Brace; armored first | 30 | 70, medium | **Snag** | A castle defender's sweep at the legs: the target slows and cannot charge |
 | 11 | **Wound Doctor** (`wound_doctor`) | R Support | 110, 3.0 s, 4 | 205 | 13 pierce per 1.2 s (a half-bow) | 150, G+A | 65, small | **Heal** | Heals the two most hurt allies within 160 lu, 47 HP/s between them; stays behind the front |
 | 12 | **Conch Signaller** (`conch_signaller`) | R Support | 110, 3.0 s, 4 | 205 | 13 blunt per 1.2 s (the conch's blast) | 150, G+A | 65, small | **War Cry** | Every 11 s the conch sounds the advance: up to 8 allies within 190 lu +20% pace and +15% damage for 4 s |
 | 13 | **Rice Steward** (`rice_steward`) | R Support | 110, 3.0 s, 4 | 210 | 13 blunt per 1.2 s (a short rod) | 40, ground | 65, small | **Summon** | The provisions officer sends a Rice Porter forward every 8 s (first at 2 s, at most two): a porter with a straw rice bale on his back, a body that takes a first cut or an aimed shot |
@@ -227,13 +242,13 @@ Every number is a starting value; G1 sets the final ones.
 | 15 | **Province Breaker** (`province_breaker`) | E artillery | 200, 4.0 s, 8 | 480 | 96 blast, splash r50, per 5.0 s, an arc; 24 to bases | 590, min 150, ground | 45, large | **Siege range** | A breech-loading gun on a timber trestle, its crew swapping powder chambers, fired from very far back |
 | 16 | **Wall Miners** (`wall_miners`) | E siege | 200, 4.0 s, 8 | 440 | 10 per 2.0 s to troops, 185 to the base | 12 | 80, medium | **Tunnel** | Mountain miners: on Charge they dig in, travel under the lane and surface 40 lu before the enemy gate after a 1.5 s warning |
 | 17 | **War Kite** (`war_kite`) | E artillery | 200, 4.0 s, 8 | 420 | 40 blast, splash r40, per 2.0 s, an arc from the kite; Burn 15% per s for 3 s; 20 to bases | 210, min 60, ground | 50, large | **Burn** | Two men winch a great kite from a cart; the lookout in its frame lobs fire pots behind shields; burning troops heal half |
-| 18 | **Lineage Reciter** (`lineage_reciter`) | E skirmisher | 200, 4.0 s, 8 | 760 | 44 slash per 0.9 s, Focus (+30% a hit, up to ×2.5, reset 2 s); armored first | 18 | 75, medium | **Focus** | Goes for armored foes first, declares his name and lineage at the one he picks and keeps cutting that one |
-| 19 | **Castle Lord** (`castle_lord`) | L heavy | 350, 7.0 s, 14 | 1,700 | 95 pierce per 1.5 s, single target | 22 | 55, huge | **Overrun** | A lord on a big horse, a head taller than the Stirrup Spear's, his signal baton raised: small and medium troops without Brace do not stop him; each he passes takes half his blow and loses its swing |
-| 20 | **Banner Taker** (`banner_taker`) | L heavy | 350, 7.0 s, 14 | 1,550 | 78 slash per 1.8 s, cleave 2 (reach 35) | 24 | 45, huge | **Rampage** | A lord in heavy armor with a long-handled blade, a heavy's height under a tall pole: each kill hangs the fallen troop's banner on his pole: +10% damage and one more target, twice (2 → 4) |
+| 18 | **Lineage Reciter** (`lineage_reciter`) | E skirmisher | 200, 4.0 s, 8 | 760 | 44 slash per 0.9 s, Focus (+30% a hit, up to ×2.5, reset 2 s); armored first | 18 | 75, medium | **Focus** | An old-school warrior who still declares his name and lineage, as in the old war tales, at the armored foe he picks, and keeps cutting that one |
+| 19 | **Castle Lord** (`castle_lord`) | L heavy | 350, 7.0 s, 14 | 1,700 | 95 pierce per 1.5 s, single target | 22 | 55, huge | **Overrun** | A lord on a big native horse (the native breed's short legs, big head and heavy mane, scaled up; never the Destrier's build), a head taller than the Stirrup Spear's, his signal baton raised: small and medium troops without Brace do not stop him; each he passes takes half his blow and loses its swing |
+| 20 | **Banner Taker** (`banner_taker`) | L heavy | 350, 7.0 s, 14 | 1,550 | 78 slash per 1.8 s, cleave 2 (reach 35) | 24 | 45, huge | **Rampage** | A lord in heavy armor with a long-handled blade, a heavy's height under a tall pole: each foe he fells adds its back banner to his pole: +10% damage and one more target, twice (2 → 4) |
 
 **Tags.** Foot Samurai, Bamboo Bearer, Horo Rider, Pike Pair: `light bio melee ground`. Whistle Archer, Pot Lobber,
-Far Shot, Teppō Gunner: `light bio ranged ground`; Wound Doctor and Conch Signaller add `support`; Rice Steward
-`light bio support melee ground`. Naginata Guard, Wall Miners: `light bio melee ground`. Stirrup Spear, Gate Mallet, Lineage
+Far Shot, Teppo Gunner: `light bio ranged ground`; Wound Doctor and Conch Signaller add `support`; Rice Steward
+`light bio support melee ground`. Naginata Sweeper, Wall Miners: `light bio melee ground`. Stirrup Spear, Gate Mallet, Lineage
 Reciter: `armored bio melee ground`. Province Breaker `light mech ranged ground`; War Kite `light bio ranged ground` (a
 crew on a cart). The Legendaries `armored bio melee legendary ground`. The three supports have `followSupport` (behind
 60, solo 200). The Wall Miners are `siegeOnly`, as Tunnel requires.
@@ -242,8 +257,8 @@ crew on a cart). The Legendaries `armored bio melee legendary ground`. The three
 
 | Unit (id) | Of | Numbers |
 |---|---|---|
-| **Rice Porter** (`rice_porter`) | the Rice Steward's summon (X0 M3) | `light bio melee ground`, small; HP 120; 12 blunt per 1.0 s (a jab of his carrying pole), range 24, ground; speed 70; cost 0, no pop, no bounty, always marches; `aiValue` 18; a porter with a straw rice bale (tawara) on his back, knee-high and lying across it: the villages had to supply the army's porters, and a cut into the bale is the age's one visual joke on the cut |
-| **Levy Recruit** (`ashigaru_levy`) | the Barracks Row camp's levy | built by `core/forts.ts` from the Foot Samurai at the camp levy's 35% HP and damage (84 HP, 9 per 1.0 s), no abilities (`levyUnit` builds every levy with `abilities: []`, so it never cuts; `plainLevy` drops a signature as for every levy); its own look, a recruit in a conical hat with a plain short sword, the weapon its stats come from |
+| **Rice Porter** (`rice_porter`) | the Rice Steward's summon (X0 M3) | `light bio melee ground`, small; HP 120; 12 blunt per 1.0 s (a jab of his carrying pole), range 24, ground; speed 70; cost 0, no pop, no bounty, always marches; `aiValue` 18; a porter with a straw rice bale (tawara) on his back, knee-high and lying across it: a man of the army's baggage train (konida) in plain army kit with the team band, never a village conscript or a farmer, so the joke never lands on forced labour; a cut into the bale is the age's one visual joke on the cut |
+| **Levy Recruit** (`ashigaru_levy`) | the Barracks Row camp's levy | built by `core/forts.ts` from the Foot Samurai at the camp levy's 35% HP and damage (84 HP, 9 per 1.0 s), no abilities (`levyUnit` builds every levy with `abilities: []`, so it never cuts; `plainLevy` drops a signature as for every levy); its own look, a recruit in a war hat with a plain short sword, the weapon its stats come from |
 
 ### 3.2 Turrets (6)
 
@@ -265,14 +280,14 @@ and Heavy (879), A2.9.6.
 
 | Power (id) | Slot, family, rarity, source | Cost, reload | Effect | Neighbours | Grounding |
 |---|---|---|---|---|---|
-| **Powder Pots** (`powder_pots`) | Home, bombard, C, **starter** | 125, 40 s | 16 clay pots over 2.5 s across 450 lu (even, ±20 lu), 95 each, splash r35, ground only, cap 3; per unit about 228: 91% of the Infantry, 26% of the Heavy | Arrow Storm 40 × 55 r20, cap 3; Broadside 10 × 135 r45 | the hōroku of the sea captains of the Inland Sea (Kizugawaguchi, 1576) |
+| **Powder Pots** (`powder_pots`) | Home, bombard, C, **starter** | 125, 40 s | 16 clay pots over 2.5 s across 450 lu (even, ±20 lu), 95 each, splash r35, ground only, cap 3; per unit about 228: 91% of the Infantry, 26% of the Heavy | Arrow Storm 40 × 55 r20, cap 3; Broadside 10 × 135 r45 | the hōroku of the sea captains of the Inland Sea (Kizugawaguchi, 1576; the battle stays in a code comment, since it was fought to supply Ishiyama Hongan-ji, 6.10); a string calls them "clay powder pots" |
 | **Flooded Paddies** (`flooded_paddies`) | Home, snare, R, War Path L5 | 75, 30 s | a 300 lu zone floods for 8 s (16 pulses), ground only: 6 a pulse and snare 40% for 1.0 s; cap 6; 96 in all (38% of the Infantry) | Caltrops 5 a pulse, snare 35%; Boarding Nets (a pull) | castles flooded the deep paddies around them as wet moats |
-| **Pikes Down** (`pikes_down`) | Home, sweep, E, War Path L9 | 125, 40 s | a hidden line of pikes rises and beats down across a 250 lu zone over 1.0 s: 233 once, ground only, cap 2 (93% / 26%) | Boiling Oil 200, cap 2 | the pike's real technique: raised together and beaten down from above (tataki), so the name says the blow, not a wall |
-| **Big Drum** (`big_drum`) | Home, stun, E, War Path s1 | 75, 35 s | one boom over a 350 lu zone, ground only: 60 and a 2.0 s stun with the dizzy look; cap 5 | Great Bell (no damage, cap 5); Cannon Salute (130, cap 6) | the great war drum (ōdaiko) that gave the army its signals |
-| **Tall Grass** (`tall_grass`) | Field, drop, C, **starter** | 150, 60 s | three Foot Samurai at your Foot Samurai level rise from the grass 150 lu beyond the enemy's frontmost ground unit (p ≤ 1,850; p 1,000 without one), **ready**; summoned, no pop, no bounty (`paradrop`, the view plays a rise) | Paratroopers (Modern's starter: 150, 60 s, three Riflemen) | the lure and ambush the Shimazu made famous (tsuri-nobuse): a decoy falls back, the men in the grass rise behind |
-| **War Fan** (`war_fan`) | Field, rally, R, Trophy Road | 75, 30 s | your 8 frontmost troops +30% damage, +15% attack speed and +20% pace for 12 s (near the Royal Decree's measured shape: its old +30% and +20% for 8 s read −10 points next to Knights' Charge; the first lever is the duration) | Royal Decree +35% damage, +25% attack speed, +20% pace for 15 s | the commander's signal fan (gunbai) |
-| **First Arrows** (`first_arrows`) | Field, lane volley, R, War Path L3 | 50, 25 s | one pulse: 72 to the 8 hittable enemies nearest your gate anywhere on the lane, ground and air (29% of the Infantry, inside the lane cap of 30%) | Longbow Volley 64; Rocket Volley 80 | the arrow exchange that opened a battle (ya-awase) |
-| **Morning Fog** (`morning_fog`) | Field, cloud, E, War Path L7 | 100, 40 s | a 450 lu fog for 8 s: enemy ranged and turret attacks fired from or into it miss 50% (sim RNG, as Smoke Screen); no damage boon; cap 8 | Smoke Screen 350 lu, 6 s, +20% damage (Gunpowder's Common starter) | the river fog over the plain at Kawanakajima (1561) |
+| **Pikes Down** (`pikes_down`) | Home, sweep, E, War Path L9 | 125, 40 s | a hidden line of pikes rises and beats down across a 250 lu zone over 1.0 s: 233 once, ground only, cap 2 (93% / 26%) | Boiling Oil 200, cap 2 | the pike's real technique: raised together and beaten down from above (tataki), so the name says the blow, not a wall; the description comes from an early Edo foot soldiers' manual (Zōhyō monogatari), so a string says pikemen "beat down" and makes no claim about which period described it |
+| **Big Drum** (`big_drum`) | Home, stun, E, War Path s1 | 75, 35 s | one boom over a 350 lu zone, ground only: 60 and a 2.0 s stun with the dizzy look; cap 5 | Great Bell (no damage, cap 5); Cannon Salute (130, cap 6) | the army's war drum (jindaiko) that gave its signals |
+| **Tall Grass** (`tall_grass`) | Field, drop, C, **starter** | 150, 60 s | three Foot Samurai at your Foot Samurai level rise from the grass 150 lu beyond the enemy's frontmost ground unit (p ≤ 1,850; p 1,000 without one), **ready**; summoned, no pop, no bounty (`paradrop`, the view plays a rise) | Paratroopers (Modern's starter: 150, 60 s, three Riflemen) | the lure and field ambush the Shimazu are remembered for (tsuri-nobuse, "fishing" and "field ambush"): a decoy falls back and hidden troops close in; the Japanese term stays out of strings ("Tall Grass", "Lure and ambush") |
+| **War Fan** (`war_fan`) | Field, rally, R, Trophy Road | 75, 30 s | your 8 frontmost troops +30% damage, +15% attack speed and +20% pace for 12 s (near the Royal Decree's measured shape: its old +30% and +20% for 8 s read −10 points next to Knights' Charge; the first lever is the duration) | Royal Decree +35% damage, +25% attack speed, +20% pace for 15 s | the commander's rigid signal fan (gunbai); its icon is an iron-rimmed lacquered war paddle carrying the side's ring or diamond, with no sun disc and no tassel, so it never reads as a sumo referee's fan. Lady Angler's folding fan (gunsen) is a different object (7.1) |
+| **First Arrows** (`first_arrows`) | Field, lane volley, R, War Path L3 | 50, 25 s | one pulse: 72 to the 8 hittable enemies nearest your gate anywhere on the lane, ground and air (29% of the Infantry, inside the lane cap of 30%) | Longbow Volley 64; Rocket Volley 80 | the arrow exchange that opened a battle (ya-awase); its sound opens with one whistling arrow (8) |
+| **Morning Fog** (`morning_fog`) | Field, cloud, E, War Path L7 | 100, 40 s | a 450 lu fog for 8 s: enemy ranged and turret attacks fired from or into it miss 50% (sim RNG, as Smoke Screen); no damage boon; cap 8 | Smoke Screen 350 lu, 6 s, +20% damage (Gunpowder's Common starter) | the river fog of Kawanakajima (1561), as the later chronicles tell it (the Kōyō Gunkan; no contemporary record confirms the fog), so a string says "as the chronicles tell it" |
 
 ### 3.4 Forts (6)
 
@@ -286,7 +301,7 @@ below).
 | **Horse Fence** (`horse_fence`) | wall (cover), C, War Path s2 | `wall('shogun', 'horse_fence', { cost: FORT_COST.bunker, hpBp: 10000, cover: { behindLu: 60, rangedTakenBp: 2000 }, from: { side: 2, road: 4350 } })`: 175, HP of the Heavy Common, troops within 60 lu behind take 20% less from ranged attacks (the Hoplon Line's numbers) | the anti-horse palisade gunners fired through |
 | **Corner Tower** (`corner_tower`) | tower, E, War Path L8 | `tower('shogun', 'corner_tower', { warPath: 8, road: 2400 })`: the Whistle Archer's arrow × 1.5 (45 per 1.6 s, range 235, ground and air; no mark) | the sumi-yagura at a wall's corner |
 | **Barracks Row** (`barracks_row`) | camp, R, War Path L4 | `camp('shogun', 'barracks_row', 'ashigaru_levy', { warPath: 4, road: 2400 })`: a Levy Recruit every 10 s, first at 2 s, one alive | the nagaya, the long row-houses where a lord's ashigaru lived |
-| **Water Chestnuts** (`water_chestnuts`) | trap, R, War Path L6 | `trap('shogun', 'water_chestnuts', { warPath: 6, road: 2400 }, { charges: 6, damage: 30, statuses: [slow(3000, 2000)] })`: six small charges, 180 in all (75%), a chaff filter | makibishi, caltrops made from dried water chestnuts |
+| **Water Chestnuts** (`water_chestnuts`) | trap, R, War Path L6 | `trap('shogun', 'water_chestnuts', { warPath: 6, road: 2400 }, { charges: 6, damage: 30, statuses: [slow(3000, 2000)] })`: six small charges, 180 in all (75%), a chaff filter | makibishi ("scattered water caltrop"): the spiky dried seeds of the water caltrop (hishi, *Trapa*), not the edible Chinese water chestnut; album text "the spiky dried seeds of the water caltrop, scattered by the defenders"; the art shows seed pods on the ground only, with no figure in black and no thrower (makibishi are pop-culture ninja gear, 6.10) |
 | **Covered Pit** (`covered_pit`) | trap, R, the region's 20-star milestone | `trap('shogun', 'covered_pit', { stars: 20, road: 4350 }, { charges: 1, damage: 200, statuses: [slow(6000, 3000)] })`: one heavy charge, 200 (83%) and the trap maximum slow | the otoshi-ana, a pit under a mat of earth |
 
 Roster shape row: `shogun: after({ wall: 2, tower: 1, camp: 1, trap: 2 })`.
@@ -298,7 +313,7 @@ Roster shape row: `shogun: after({ wall: 2, tower: 1, camp: 1, trap: 2 })`.
 | Common Infantry | Footman*, Squire Pair, Flailman, Brigand | **Foot Samurai*, Bamboo Bearer, Horo Rider, Pike Pair** | Corsair*, Highlander, Powder Monkey |
 | Common Ranged | Longbowman*, Crossbowman | **Whistle Archer*, Pot Lobber** | Fusilier*, Voltigeurs, Blunderbuss |
 | Common Heavy | Destrier Knight*, Greatsword Knight | **Stirrup Spear*, Gate Mallet** | Cuirassier*, Dragoon |
-| Rare Anti-heavy | Pikeman*, Warhammer Sergeant | **Teppō Gunner*, Naginata Guard** | Grenadier*, Wall Gunner |
+| Rare Anti-heavy | Pikeman*, Warhammer Sergeant | **Teppo Gunner*, Naginata Sweeper** | Grenadier*, Wall Gunner |
 | Rare Support | Friar, Herald, Kennel Master | **Wound Doctor, Conch Signaller, Rice Steward** | Field Surgeon, Drummer Boy, Bagpiper |
 | Rare Long range | Yeoman Archer | **Far Shot** | Coehorn Crew |
 | Epic | Battering Ram, Mangonel, Siege Belfry, Alchemist | **Province Breaker, Wall Miners, War Kite, Lineage Reciter** | Bronze Cannon, Rocket Cart, Hussar, Mesmerist |
@@ -310,12 +325,12 @@ Roster shape row: `shogun: after({ wall: 2, tower: 1, camp: 1, trap: 2 })`.
 (* starter.) Rarity counts are `rosterShape`'s 8 / 6 / 4 / 2.
 
 - **Starter kit and loadout.** `starterLoadout` (the starter Commons in table order, then the age's first Anti-heavy):
-  Foot Samurai, Whistle Archer, Stirrup Spear, Teppō Gunner; Arrow Slit and Stone Drop; Powder Pots and Tall Grass; the
+  Foot Samurai, Whistle Archer, Stirrup Spear, Teppo Gunner; Arrow Slit and Stone Drop; Powder Pots and Tall Grass; the
   Earthen Wall once the Fort slot is open. The deck advisor's four (a Heavy, a Ranged, an Anti-heavy, an air-hitter) are
-  all starters: the Whistle Archer and the Teppō Gunner hit air.
+  all starters: the Whistle Archer and the Teppo Gunner hit air.
 - **Rules that read "the first card of the age":** the Vanguard and the Mail research's scale are the Foot Samurai; the
   Age Unlock's Support Rare is the Wound Doctor (the first Support Rare in table order). The age has no Hardened card.
-- **Air in the age:** none. Air-hitters: the Whistle Archer, the Teppō Gunner, the Wound Doctor, the Conch Signaller, the
+- **Air in the age:** none. Air-hitters: the Whistle Archer, the Teppo Gunner, the Wound Doctor, the Conch Signaller, the
   Arrow Slit, the Fence Volley and First Arrows. Gunpowder's balloon meets them in `w2.shogun`.
 - **Album:** Nos. 322-361 (the Legion is 321): troops 322-341, turrets 342-347, powers 348-355, forts 356-361.
 - **Save:** one migration (the next free version after the merge's) grants the starter kit at L1 and writes the
@@ -343,14 +358,14 @@ three, so one may fail on the measured matrix without a rename.
 |---|---|---|---|---|---|
 | Foot Samurai | **First Cut** (new, 4.2): ready 6,000 ms, sheathe 400 ms, ×2, draw 100 ms, clear 60 lu, spoils | the first swing of chargers, leapers and big single hitters walking in (it spoils the swing, not the fight: a Heavy still beats it at equal gold, G8); raiders (it blocks and cuts them) | **Pike Pair, Whistle Archer, Pot Lobber** | "First Cut: while its sword is sheathed, it strikes first when an enemy troop steps into reach, for double damage, and spoils that troop's swing. It sheathes again 6 s later, once no enemy is near. A melee hit that lands first spends the cut: longer reach beats it." | |
 | Whistle Archer | **Spotting**: mark 1,000 bp for 2,000 ms; `economy.spotting` (100 lu) unchanged | marking targets for the Far Shot, the War Kite and the Province Breaker; air | **Bamboo Bearer, Stirrup Spear, Far Shot** | "Its whistling arrows mark the target for 2 s: it takes 10% more damage, and your long-range troops reach it from 100 further. Hits ground and air." | |
-| Stirrup Spear | **Momentum**: run-up 140 lu (its own: the Destrier runs 160, the Cuirassier 120), +50% pace, ×2, knockback 30 | shooters in an open lane; a Wedge with a second Stirrup Spear | **Naginata Guard, Teppō Gunner, Pike Pair** | "After a clear run on Charge it charges: it moves faster, and its spear's first hit deals double damage and knocks the target back. A slow ends the charge, and a ready samurai spoils its swing." | charger |
+| Stirrup Spear | **Momentum**: run-up 140 lu (its own: the Destrier runs 160, the Cuirassier 120), +50% pace, ×2, knockback 30 | shooters in an open lane; a Wedge with a second Stirrup Spear | **Naginata Sweeper, Teppo Gunner, Pike Pair** | "After a clear run on Charge it charges: it moves faster, and its spear's first hit deals double damage and knocks the target back. A slow ends the charge, and a ready samurai spoils its swing." | charger |
 | Bamboo Bearer | **Cover**: 60 lu, 2,500 bp, stops `bullet` and `pierce` (bamboo) | matchlocks and straight arrows, the Fusilier's bullets one age up | **Pot Lobber, Gate Mallet, Far Shot** | "Carries a bundle of green bamboo and plants it under fire: it and the troops just behind take 25% less from bullets and arrows shot straight at them. Arcs, splash and melee pass." | cover |
 | Horo Rider | **Raider** | all-ranged armies, turtles | **Foot Samurai, Pike Pair, Bamboo Bearer** | "Raider on a horse: rides past shooters and supports for the base, where it deals double. Anything that blocks it wins." | |
 | Pike Pair | **Reach** (range 70); squad ×2 as kit | swordsmen (it hits first and spends the cut), lone melee walking in | **Pot Lobber, Gate Mallet, Stirrup Spear** | "Squad ×2: one card trains two pikemen with long pikes. They strike from 70 away, before a sword can reach them. Each is weak alone; splash and sweeps hit them all." | reach |
 | Pot Lobber | **Lob** | clumps, pike files, Bamboo Bearer walls (arcs pass) | **Stirrup Spear, Far Shot, Whistle Archer** | "Lobs clay powder pots over the front for splash. Arcs fall behind shields. Cannot hit air." | |
-| Gate Mallet | **Shatter** | Bamboo Bearer walls; the Hardened, Barrier and War Cry shields of other ages | **Teppō Gunner, Naginata Guard, Lineage Reciter** | "Its oak siege mallet smashes through: hits ignore cover and armor, and break shields." | |
-| Teppō Gunner | **Pierce**: count 2, length 60 | Stirrup Spears (and their Wedge: the ball goes on into the second rider), Gate Mallets, Destriers and Cuirassiers | **Bamboo Bearer, Foot Samurai, Whistle Archer** | "Fires one heavy matchlock ball that goes through its target into the enemy behind it. Deals triple damage to armored and mech targets and goes for them first, but half to light units. Brace: immune to knockback and charge bonuses. Hits ground and air." | |
-| Naginata Guard | **Snag**: slow 3,000 bp for 2,000 ms on hit | chargers (a slowed troop cannot charge), Heavies (×3), the Castle Lord (Brace stops him) | **Foot Samurai, Whistle Archer, Pot Lobber** | "Its sweeps cut at the legs: the target is 30% slower for 2 s and cannot charge. Deals triple damage to armored and mech targets and goes for them first. Brace: immune to knockback and charge bonuses." | |
+| Gate Mallet | **Shatter** | Bamboo Bearer walls; the Hardened, Barrier and War Cry shields of other ages | **Teppo Gunner, Naginata Sweeper, Lineage Reciter** | "Its oak siege mallet smashes through: hits ignore cover and armor, and break shields." | |
+| Teppo Gunner | **Pierce**: count 2, length 60 | Stirrup Spears (and their Wedge: the ball goes on into the second rider), Gate Mallets, Destriers and Cuirassiers | **Bamboo Bearer, Foot Samurai, Whistle Archer** | "Fires one heavy matchlock ball that goes through its target into the enemy behind it. Deals triple damage to armored and mech targets and goes for them first, but half to light units. Brace: immune to knockback and charge bonuses. Hits ground and air." | |
+| Naginata Sweeper | **Snag**: slow 3,000 bp for 2,000 ms on hit | chargers (a slowed troop cannot charge), Heavies (×3), the Castle Lord (Brace stops him) | **Foot Samurai, Whistle Archer, Pot Lobber** | "Its sweeps cut at the legs: the target is 30% slower for 2 s and cannot charge. Deals triple damage to armored and mech targets and goes for them first. Brace: immune to knockback and charge bonuses." | |
 | Wound Doctor | **Heal** (47 HP/s, the two most hurt, 160 lu) | long fights, a Stirrup Spear push | **War Kite, Far Shot, Stirrup Spear** | "Support. Heals the two most hurt allies nearby. Stays behind the front line." | |
 | Conch Signaller | **War Cry**: every 11 s, 8 allies, 190 lu, +20% pace and +15% damage for 4 s | getting chargers to their run-up and pikes to the front at once | **Far Shot, Province Breaker, War Kite** | "Support. Every 11 s the conch sounds the advance: up to eight allies nearby move 20% faster and hit 15% harder for 4 s. Stays behind the front line." | |
 | Rice Steward | **Summon**: a Rice Porter every 8 s (first at 2 s), at most two | single big hitters, first cuts and charges (bait) | **Pot Lobber, War Kite, Far Shot** | "Summoner: sends a Rice Porter forward every 8 s at no gold cost (up to two at a time). Rice Porters use no population, pay no bounty and always march." | |
@@ -358,9 +373,9 @@ three, so one may fail on the measured matrix without a rename.
 | Province Breaker | **Siege range** (range 590, min 150, 5.0 s, splash 50, a quarter to bases) | held lines and turtles | **Stirrup Spear, Lineage Reciter** | "Siege range: its breech-loading gun fires a heavy ball from very far back for big splash. Cannot hit troops closer than 150, or air. Quarter damage to bases." | |
 | Wall Miners | **Tunnel** (dig 1 s, surface 40 lu before the gate, telegraph 1.5 s, powers 50%) | turret-only defences, slow armies | **Foot Samurai, Pike Pair, Gate Mallet** | "On Charge they dig in, tunnel under the lane and come up 40 before the enemy gate after a warning, then dig into the base. Melee at the gate catches them as they surface." | |
 | War Kite | **Burn** (1,500 bp for 3,000 ms; heals ×0.5) | shield walls and phalanxes (the pot falls behind the shield), healed pushes | **Stirrup Spear, Far Shot, Lineage Reciter** | "Its crew flies a great kite, and the lookout aboard lobs fire pots over shields: splash, and every troop hit burns for 3 s and heals half as much. Kill the crew and the kite comes down. Cannot hit air." | |
-| Lineage Reciter | **Focus** (+3,000 bp a hit, up to 25,000, reset 2 s) | Heavies and Legendaries one at a time | **Pike Pair, Teppō Gunner, Naginata Guard** | "Goes for armored foes first and keeps cutting the same one: each hit on it deals 30% more, up to ×2.5. A new foe or a stun starts it over." | |
-| Castle Lord | **Overrun** (`maxSize` medium, 5,000 bp, every 2 s) | squads, files of Infantry and shooters | **Naginata Guard, Teppō Gunner, Gate Mallet** | "Rides through small and medium troops without Brace; each he passes takes half his blow and loses its swing. Braced and large troops, forts and the base stop him." | |
-| Banner Taker | **Rampage** (1,000 bp a kill, 2 stacks, +1 target each) | squads and chaff, a broken front | **Teppō Gunner, Naginata Guard, Lineage Reciter** | "His long blade hits two. Each kill hangs the fallen troop's banner on his pole: 10% more damage and one more foe in his sweep, twice." | |
+| Lineage Reciter | **Focus** (+3,000 bp a hit, up to 25,000, reset 2 s) | Heavies and Legendaries one at a time | **Pike Pair, Teppo Gunner, Naginata Sweeper** | "Goes for armored foes first and keeps cutting the same one: each hit on it deals 30% more, up to ×2.5. A new foe or a stun starts it over." | |
+| Castle Lord | **Overrun** (`maxSize` medium, 5,000 bp, every 2 s) | squads, files of Infantry and shooters | **Naginata Sweeper, Teppo Gunner, Gate Mallet** | "Rides through small and medium troops without Brace; each he passes takes half his blow and loses its swing. Braced and large troops, forts and the base stop him." | |
+| Banner Taker | **Rampage** (1,000 bp a kill, 2 stacks, +1 target each) | squads and chaff, a broken front | **Teppo Gunner, Naginata Sweeper, Lineage Reciter** | "His long blade hits two. Each foe he fells adds its back banner to his pole: 10% more damage and one more foe in his sweep, twice." | |
 
 Two rows follow the equal-gold rule rather than the theme. The Foot Samurai is no named counter of the Stirrup Spear:
 by the count in 4.2 three samurai (150 gold) lose to one Stirrup Spear (150 gold), which keeps about 85 of its 880 HP,
@@ -514,13 +529,13 @@ arcing attack with a minimum range and Burn (the War Kite); a trap of six charge
 The rule (A18.17.4) is unchanged; the age adds one material and two readings players feel at the evolve.
 
 - **Bamboo stops bullets and arrows**: the bundles (taketaba) real sieges set up on props against matchlock fire. A Bamboo
-  Bearer covers itself and its troops within 60 lu behind (a Shield Wall of two: 100 lu and 35%) from the Teppō
+  Bearer covers itself and its troops within 60 lu behind (a Shield Wall of two: 100 lu and 35%) from the Teppo
   Gunner, the Whistle Archer, the Arrow Slit and the Gun Loophole when they shoot straight from ahead. A pierce shot is
-  a covered shape (rule 4), so the Teppō's ball is cut too.
+  a covered shape (rule 4), so the Teppo's ball is cut too.
 - **What passes bamboo:** every arc (Pot Lobber, Far Shot, War Kite, Province Breaker, Bomb Sling, Powder Pots); the
   Fence Volley's follow-behind and the Long Gallery's line (group shapes); powers; the Gate Mallet's Shatter; melee.
 - **One age down, one age up.** Medieval's shields (hide, wood and steel faces: `blunt`, `pierce`, `slash`) do not stop
-  bullets, so the Teppō Gunner shoots through a Footman's wall: the evolve into this age is felt, not just counted.
+  bullets, so the Teppo Gunner shoots through a Footman's wall: the evolve into this age is felt, not just counted.
   Gunpowder's Fusilier bullets are cut by bamboo, and Gunpowder answers it the way history did: lobs (Grenadier),
   cannon (Bronze Cannon) and melee (Highlander).
 
@@ -534,7 +549,7 @@ The rule (A18.17.4) is unchanged; the age adds one material and two readings pla
 - None for the Foot Samurai: a swordsman stands alone, and a held line of ready samurai is strong enough by itself
   (`draw_hold`, 4.10).
 
-Combos without a rule: Bamboo Bearers in front of Teppō Gunners; Whistle Archers spotting for the Far Shot; the Conch
+Combos without a rule: Bamboo Bearers in front of Teppo Gunners; Whistle Archers spotting for the Far Shot; the Conch
 into a Stirrup Spear charge; a Pike Pair as the bait in front of a Stirrup Spear (the age's lesson in its own deck);
 Flooded Paddies under a Bomb Sling; Tall Grass behind a front held by pikes; Rice Porters walking ahead of a Lineage Reciter; the
 War Kite burning a healed push.
@@ -544,25 +559,25 @@ War Kite burning a healed push.
 | Threat | Beaten by (same age) | Why |
 |---|---|---|
 | First Cut (Foot Samurai) | Pike Pair; Whistle Archer, Pot Lobber; Rice Porters or any cheap troop sent first; Big Drum, Fence Volley, Stone Drop | a pike that hits first spends it; shooters never step in; the cut takes one body and the samurai stays drawn; stuns spend it |
-| Momentum (Stirrup Spear) | Naginata Guard; Teppō Gunner; Pike Pair; Flooded Paddies | Brace and a slow; ×3 and the ball into the second rider; a squad spends the charge's ×2 on one body; a snare empties the run-up. A ready Foot Samurai spoils the charge swing but loses the fight at equal gold: a tell, not a counter |
+| Momentum (Stirrup Spear) | Naginata Sweeper; Teppo Gunner; Pike Pair; Flooded Paddies | Brace and a slow; ×3 and the ball into the second rider; a squad spends the charge's ×2 on one body; a snare empties the run-up. A ready Foot Samurai spoils the charge swing but loses the fight at equal gold: a tell, not a counter |
 | Cover (Bamboo Bearer) | Pot Lobber, Far Shot, War Kite, Province Breaker; Gate Mallet; any melee | arcs; Shatter; bamboo stops shots only |
 | Raider (Horo Rider) | Foot Samurai, Pike Pair, Bamboo Bearer; Stone Drop; any fort; Flooded Paddies | melee and structures stop it; a slow holds it for a blocker |
-| Reach (Pike Pair) | Pot Lobber, War Kite; Gate Mallet, Stirrup Spear; Teppō Gunner (pierce through the file); Banner Taker; Castle Lord | splash and burn on two small bodies; Heavies beat Infantry; pierce and cleave; trample |
+| Reach (Pike Pair) | Pot Lobber, War Kite; Gate Mallet, Stirrup Spear; Teppo Gunner (pierce through the file); Banner Taker; Castle Lord | splash and burn on two small bodies; Heavies beat Infantry; pierce and cleave; trample |
 | Spotting (Whistle Archer) | Bamboo Bearer; Stirrup Spear in an open lane; Far Shot; Tall Grass | bamboo stops its arrows; it is a light shooter at the back |
 | Lob (Pot Lobber) | Stirrup Spear; Far Shot, Whistle Archer; Tall Grass | it stands in the open behind its front, out-ranged |
-| Shatter (Gate Mallet) | Teppō Gunner, Naginata Guard; Lineage Reciter | ×3 on armored; Focus on one big target |
-| Pierce (Teppō Gunner) | Bamboo Bearer; Foot Samurai; Whistle Archer; Big Drum | bamboo stops the ball; a cheap light troop that reaches it spoils its shot; it out-ranges it; a stun spoils the windup |
-| Snag (Naginata Guard) | Foot Samurai, Whistle Archer, Pot Lobber | an Anti-heavy deals ×0.75 to light troops |
+| Shatter (Gate Mallet) | Teppo Gunner, Naginata Sweeper; Lineage Reciter | ×3 on armored; Focus on one big target |
+| Pierce (Teppo Gunner) | Bamboo Bearer; Foot Samurai; Whistle Archer; Big Drum | bamboo stops the ball; a cheap light troop that reaches it spoils its shot; it out-ranges it; a stun spoils the windup |
+| Snag (Naginata Sweeper) | Foot Samurai, Whistle Archer, Pot Lobber | an Anti-heavy deals ×0.75 to light troops |
 | Heal, War Cry (Wound Doctor, Conch Signaller) | War Kite; Far Shot, Province Breaker; Stirrup Spear | Burn halves heals; arcs reach the back; a charge in an open lane |
 | Summon (Rice Steward) | Pot Lobber, War Kite, Far Shot; Banner Taker; Powder Pots | splash and fire on many small bodies; a Rampage fed by chaff |
 | Long range, Siege range (Far Shot, Province Breaker) | Stirrup Spear once the fronts meet; Lineage Reciter; Tall Grass; the Province Breaker out-ranges the Far Shot; First Arrows | they stand alone far back, blind inside their minimum range |
 | Tunnel (Wall Miners) | melee kept at the gate (Foot Samurai, Pike Pair, Gate Mallet); Stone Drop | they surface 40 lu from the gate after a 1.5 s warning |
 | Burn (War Kite) | Stirrup Spear; Far Shot; Lineage Reciter | the crew is a ground troop at the back |
-| Focus (Lineage Reciter) | Pike Pair (every new target starts it over); Teppō Gunner, Naginata Guard; Big Drum | chaff resets it; ×3 on armored; a stun resets it |
-| Overrun (Castle Lord) | Naginata Guard, Teppō Gunner (braced); Stirrup Spear, Gate Mallet (large); forts; a ready Foot Samurai spoils his swing | Brace and size stop him |
-| Rampage (Banner Taker) | Teppō Gunner, Naginata Guard (×2 on Legendary, braced); Lineage Reciter | early burst before the stacks; do not feed it squads |
+| Focus (Lineage Reciter) | Pike Pair (every new target starts it over); Teppo Gunner, Naginata Sweeper; Big Drum | chaff resets it; ×3 on armored; a stun resets it |
+| Overrun (Castle Lord) | Naginata Sweeper, Teppo Gunner (braced); Stirrup Spear, Gate Mallet (large); forts; a ready Foot Samurai spoils his swing | Brace and size stop him |
+| Rampage (Banner Taker) | Teppo Gunner, Naginata Sweeper (×2 on Legendary, braced); Lineage Reciter | early burst before the stacks; do not feed it squads |
 
-No dominant plan: mono First Cut loses to pikes and pots, mono Momentum to naginatas and Teppō Gunners (and its first
+No dominant plan: mono First Cut loses to pikes and pots, mono Momentum to naginatas and Teppo Gunners (and its first
 swings to ready samurai), mono Cover with
 shooters to arcs, mono raiders to any melee, mono Long range to a charge in an open lane and Tall Grass, mono summons
 to splash.
@@ -571,7 +586,7 @@ to splash.
 
 | Matchup | Samurai strong | Samurai weak | Why |
 |---|---|---|---|
-| vs Medieval (`w2.medieval`, the Medium War's evolve into the age) | the cut spoils the Destrier's lance, the Greatsword's big swing and the War Hounds' landing bite; the Teppō Gunner shoots through the Footman's wall (no bullet in its stops); the Bamboo Bearer stops the Longbowman's and Crossbowman's straight shots; the Naginata Guard's Snag empties a Destrier's run-up | the Pikeman (reach 70) and the Squires (bait) beat the cut; the Yeoman Archer and the Mangonel arc over bamboo; the Flailman's Shatter breaks it; the Kennel Master's hounds leap the pikes | readiness against charges; guns against old shields |
+| vs Medieval (`w2.medieval`, the Medium War's evolve into the age) | the cut spoils the Destrier's lance, the Greatsword's big swing and the War Hounds' landing bite; the Teppo Gunner shoots through the Footman's wall (no bullet in its stops); the Bamboo Bearer stops the Longbowman's and Crossbowman's straight shots; the Naginata Sweeper's Snag empties a Destrier's run-up | the Pikeman (reach 70) and the Squires (bait) beat the cut; the Yeoman Archer and the Mangonel arc over bamboo; the Flailman's Shatter breaks it; the Kennel Master's hounds leap the pikes | readiness against charges; guns against old shields |
 | vs Gunpowder (`w2.shogun`, the evolve out of the age) | the cut spoils the Cuirassier's charge, the Hussar's landing and the Corsair's hook swing; bamboo cuts the Fusilier line's bullets | the Voltigeurs' Backstep keeps them out of a sword's reach; the Firing Line out-shoots samurai on the approach; the Mesmerist's daze (a stun) spends the cut, and the Bagpiper's Dread slows the Foot Samurai so the Voltigeurs kite it and shoot it; the Grenadier's lob and the Bronze Cannon pass bamboo; the balloon flies over the age's few air-hitters | the road from castles to muskets: drilled guns beat the sword, and the higher P (×1.159) does the rest |
 
 ### 4.8 The AI (WP3)
@@ -647,10 +662,10 @@ within the bound, its 95% CI within twice the bound).
 | Gate | This age |
 |---|---|
 | G1 per-card rows | all 20 troops and 6 turrets in `w1.shogun` (tier V Balanced, L7), against 0 (they are new); `w2.medieval` and `w2.shogun` reported |
-| G2 named counters | the table in 4.1 on the age's own matrix, with these scenarios: **`draw_reach`** (Pike Pairs against Foot Samurai at equal gold, ≥ 60); **`cut_shoot`** (Whistle Archers against Foot Samurai, the `front` kind, ≥ 60); **`cut_charge`** (a reported tell scenario, not a counter row: Foot Samurai holding at the flag against a Stirrup Spear at full run-up, the `charge` kind; the charge swing is spoiled in ≥ 95% of runs, while the Heavy still wins the fight at equal gold); **`cut_bait`** (at equal gold, 200 a side: a Pike Pair 1.5 s ahead of a Stirrup Spear against four ready Foot Samurai, the charger's side ≥ 60; its control arm trains the same Pike Pair after the Stirrup Spear); **`cut_brace`** (Naginata Guards against a Stirrup Spear behind ready Foot Samurai: Brace ignores the ×2, so the Anti-heavy lane gate must hold; reported); the raider scenario for the Horo Rider; Tunnel against gate defenders; Spotting with and without its marker; Burn against heals; the Teppō Gunner's pierce against a Wedge |
+| G2 named counters | the table in 4.1 on the age's own matrix, with these scenarios: **`draw_reach`** (Pike Pairs against Foot Samurai at equal gold, ≥ 60); **`cut_shoot`** (Whistle Archers against Foot Samurai, the `front` kind, ≥ 60); **`cut_charge`** (a reported tell scenario, not a counter row: Foot Samurai holding at the flag against a Stirrup Spear at full run-up, the `charge` kind; the charge swing is spoiled in ≥ 95% of runs, while the Heavy still wins the fight at equal gold); **`cut_bait`** (at equal gold, 200 a side: a Pike Pair 1.5 s ahead of a Stirrup Spear against four ready Foot Samurai, the charger's side ≥ 60; its control arm trains the same Pike Pair after the Stirrup Spear); **`cut_brace`** (Naginata Sweepers against a Stirrup Spear behind ready Foot Samurai: Brace ignores the ×2, so the Anti-heavy lane gate must hold; reported); the raider scenario for the Horo Rider; Tunnel against gate defenders; Spotting with and without its marker; Burn against heals; the Teppo Gunner's pierce against a Wedge |
 | G3 two answers | every card, from 4.1 and 4.6 |
-| G4 distinctness | no same-age fighting pair ≥ 0.92; watch the Stirrup Spear and the Gate Mallet, the Teppō Gunner and the Naginata Guard, the Foot Samurai and the Bamboo Bearer, the Castle Lord and the Banner Taker (one hits once and walks through, one cleaves and snowballs: apart on purpose); across the evolve, the Stone Drop against the Pitch Cauldron in `w2.medieval` |
-| G5 exploit proxies | `mono_draw` ≤ 35% against tier VII; **`draw_hold`** (ready Foot Samurai behind Bamboo Bearers at the flag, Teppō Gunners behind) within `flag_ball` + 2 and in the turtle band; `raider_rush` ≤ 25% (Short from Medieval, and Medium); `tunnel_rush` ≤ 25%; `mono_momentum` ≤ 35%; `cover_ball` ≤ 45% with its Bell share ≤ the baseline + 2; `formation_ball` ≤ 50%; `siege_turtle` (the Province Breaker behind Bamboo Bearers) in the turtle band; a new **`spot_ball`** (Whistle Archers, Far Shots and Province Breakers held at the flag) in the turtle band and within +2 of the live `longrange_ball` row (G5's reading) |
+| G4 distinctness | no same-age fighting pair ≥ 0.92; watch the Stirrup Spear and the Gate Mallet, the Teppo Gunner and the Naginata Sweeper, the Foot Samurai and the Bamboo Bearer, the Castle Lord and the Banner Taker (one hits once and walks through, one cleaves and snowballs: apart on purpose); across the evolve, the Stone Drop against the Pitch Cauldron in `w2.medieval` |
+| G5 exploit proxies | `mono_draw` ≤ 35% against tier VII; **`draw_hold`** (ready Foot Samurai behind Bamboo Bearers at the flag, Teppo Gunners behind) within `flag_ball` + 2 and in the turtle band; `raider_rush` ≤ 25% (Short from Medieval, and Medium); `tunnel_rush` ≤ 25%; `mono_momentum` ≤ 35%; `cover_ball` ≤ 45% with its Bell share ≤ the baseline + 2; `formation_ball` ≤ 50%; `siege_turtle` (the Province Breaker behind Bamboo Bearers) in the turtle band; a new **`spot_ball`** (Whistle Archers, Far Shots and Province Breakers held at the flag) in the turtle band and within +2 of the live `longrange_ball` row (G5's reading) |
 | G6 formations | the Shield Wall, the Phalanx and the Wedge each +2 to +8 to their cards, with their breakers (arcs and Shatter for the wall, a cleave or pierce through the pike file, the First Cut for the Wedge's lead rider) |
 | G7 unchanged rows | Final Bell and medians, first-mover 47-53% (paired seeds), spam and mono rows, the held balls (`flag_ball`, `shield_ball`, `longrange_ball`) within +5 of their live rows in the Samurai windows, power rows (each option within ±3 of its slot's first starter, the slot within ±5) |
 | G8 Heavies | mono Heavy ≤ 35% against tier VII in `w1.shogun`; Heavy beats Infantry ≥ 65 with the First Cut in the matrix (its lever is the per-fight burst, `multBp`, then Foot Samurai HP or damage: 4.2); the Anti-heavy lane gate (mono Anti-heavy ≥ 70% against mono Heavy) |
@@ -678,7 +693,8 @@ within the bound, its 95% CI within twice the bound).
   boss's five keys (name, personality, signature, line and quote); the keyword, its rule and the caption (3);
   `format.full.desc` and `format.last.desc`; 3 scenes, 3 base skins and 3 troop skins with their descriptions (18); 9
   tray names (5.6); the card-neutral Tunnel hint; the AI Commander table (20 names). English now, Danish in v1.1 by a
-  native reader.
+  native reader. Every string follows the copy guide's romanisation rule (no macrons in player strings, 5.6) and passes
+  the age's word lint (5.2); no string names a real person (the level hints of 7.2 say "1587", never the host).
 
 ---
 
@@ -688,40 +704,40 @@ within the bound, its 95% CI within twice the bound).
 
 By the copy guide's method: the job, the object or material, the period's own word where it is the plainest name of
 the thing and readable in a tray, an idiom, and a little humour. Japanese words appear only where they are the thing's
-own name and the art shows what it is (Samurai, Teppō, Naginata, Horo), never as decoration and never invented; period
+own name and the art shows what it is (Samurai, Teppo, Naginata, Horo), never as decoration and never invented; period
 words that players never read live in ids and comments only.
 
 | Name | Method | Why it is this age's |
 |---|---|---|
 | Foot Samurai | job | most Sengoku samurai fought on foot; the starter is the age's namesake, as the Hoplite and the Footman are theirs |
-| Whistle Archer | job + object | the kaburaya, the whistling arrow that opened a fight; here it marks targets for the long bows |
+| Whistle Archer | job + object | the kaburaya, the whistling arrow that opened a fight in the older custom (best documented for the 12th and 13th centuries; such arrows were still made, and the Met holds a 17th-century one); here it marks targets for the long bows. In strings it is a signal and a marker only, with no spirits or blessings (the kaburaya is also a shrine charm) |
 | Stirrup Spear | object, the stance | the open, slipper-shaped Japanese stirrup (abumi) let a rider stand to shoot or thrust, and by the Sengoku period a lord's mounted guard (umamawari) fought with the spear; no "Guard" in the name, which reads in English as Britain's Horse Guards and in Danish as the Royal Life Guards |
 | Bamboo Bearer | job + material | bundles of green bamboo (taketaba), carried by one man and set up on a prop or on cart shields, stopped matchlock balls in sieges (nothing shows them rolled; a rolled bundle is the European sap roller of later sieges); the id keeps the period word, `taketaba_bearer`, which also sorts after `foot_samurai`, so the Vanguard stays the samurai |
 | Horo Rider | the period's word | the horo, the balloon-like cape of a lord's mounted messengers; a messenger rides past the lines |
 | Pike Pair | job, in Medieval's "Squire Pair" shape | the long ashigaru pike; two bodies to one card |
 | Pot Lobber | job + object | the hōroku, a clay pot of powder thrown by hand or rope |
 | Gate Mallet | object + job | the kakeya, the great mallet that broke gates |
-| Teppō Gunner | the period's word + job | "teppō", Japan's name for the matchlock from 1543 |
-| Naginata Guard | weapon + job | the castle defender's polearm, swung at the legs of men and horses |
+| Teppo Gunner | the period's word + job | "teppō", Japan's name for the matchlock from 1543; written "Teppo" in every string, since the shipped faces have no ō (5.6); it parallels the period's teppō ashigaru, though to a Japanese ear it reads a little like "gun gunner" |
+| Naginata Sweeper | weapon + deed, a little funny | the polearm swung at the legs of men and horses, a men's infantry weapon of the period as much as a castle defender's; Snag is the sweep. Not "Guard": in Ageborn "Guard" is a rule word (the copy guide's Guard template, seven "Guard infantry" descriptions, the Crystal Guard), and this card has no Guard. The copy pass web-checks the name |
 | Wound Doctor | job (translation) | the kinsō-i, surgeons of arrow and blade wounds |
-| Conch Signaller | job | the conch (horagai) signalled the advance |
+| Conch Signaller | job | the war conch (jinkai, the horagai in war) signalled advance and withdrawal; many blowers were hired mountain ascetics (yamabushi), for whom the conch is a religious instrument, so the card is drawn and heard as a soldier's battle signal only (6.3, 6.10, 8). The spelling waits on the game-wide spelling rule (review, open questions) |
 | Rice Steward | job (translation) | the provisions commissioner (hyōrō bugyō) ran an army's rice and its baggage train; not a village elder with bamboo-spear farmers, which is *Seven Samurai*'s picture |
-| Rice Porter (hidden) | job + object | the villages had to supply the army's porters; each carries a straw rice bale (tawara), so a cut sinks into straw |
+| Rice Porter (hidden) | job + object | a man of the army's baggage train (konida), in plain army kit; each carries a straw rice bale (tawara), so a cut sinks into straw. Never a village conscript, and never "bait" in a string |
 | Far Shot | deed (translation) | tōya, the period's long-distance shooting; the Whistle Archer uses the same tall asymmetric bow, so the name says what only this card does, and "Great Bow" was the stock fantasy weapon class |
-| Province Breaker | translation of a nickname | the breech-loading guns the Ōtomo bought from the Portuguese (1576) were called kunikuzushi, "province breaker"; we use our own English |
+| Province Breaker | translation of a nickname | the breech-loading guns the Ōtomo bought from the Portuguese (1576) were called kunikuzushi, "province breaker"; we use our own English (Genshin Impact uses "Kunikuzushi"); the Ōtomo, a Christian lord, stay in code comments, and the surviving piece shown by the approach to Yasukuni Shrine is never modelled or mentioned (6.10) |
 | Wall Miners | job | mining crews were hired to dig under castle walls |
 | War Kite | object | the man-lifting kites of later Edo stage tales set in the samurai's past, made into a war use (2) |
-| Lineage Reciter | job + a little humour | the nanori: a warrior of rank declared his own name and lineage before he fought one opponent; he declares it at the armored foe he picks and keeps cutting that one, and the joke is how long a lineage takes. It replaces "Name Caller", whose stated custom pointed the wrong way (the nanori names oneself) and which read as an insult to a player who does not know the custom |
+| Lineage Reciter | job + a little humour | the nanori: a warrior of rank declared his own name and lineage before he fought one opponent. It is a custom of the late Heian and Kamakura war tales that had largely faded by this age of massed pikes and guns, so he is the old-school warrior who still declares himself, as in the old tales, while the pikes and guns get on with it: the anachronism is the joke, not a claim about the period. He declares it at the armored foe he picks and keeps cutting that one, and the joke is also how long a lineage takes. It replaces "Name Caller", whose stated custom pointed the wrong way (the nanori names oneself) and which read as an insult to a player who does not know the custom |
 | Castle Lord | job (translation) | the jōshu, the lord of a castle |
-| Banner Taker | job, what the Rampage does | taking an enemy's banner was a deed worth reporting; each kill hangs one on his pole |
+| Banner Taker | job, what the Rampage does | the game's own device, not a claim about the period: merit was counted mainly in heads, first spears and wounds, and seizing a flag was at most a secondary deed (from a search summary of a paper the review could not open). Strings say "each foe he fells adds its back banner to his pole" and never call banner-taking a famous custom; the banners stand in for the heads the ledger keeps out, so they are drawn as flat cloth rectangles, never anything round at the pole's top (6.3) |
 | Arrow Slit, Gun Loophole, Long Gallery, Stone Drop | object | the castle's own loopholes, the tamon-yagura gallery, the stone-drop openings |
 | Bomb Sling | object + job | a rope sling that throws hōroku over the wall |
 | Fence Volley | place + job | massed matchlocks firing as one from behind a horse fence; no claim about who fired in which rank |
 | Powder Pots, Flooded Paddies, Big Drum, Tall Grass, War Fan, First Arrows, Morning Fog | object, place or deed | each the plain English of the period thing it shows |
 | Pikes Down | deed | the pike's real blow, raised together and beaten down (tataki); not "Pike Wall", the English of Total War: Shogun 2's "Yari Wall" and an echo of Stone's L8 "Spear Wall" |
 | Levy Recruit (hidden) | job | plain English; "Ashigaru Levy" had the "Yari / Bow / Matchlock Ashigaru" shape of other games' names |
-| Earthen Wall, Horse Fence, Corner Tower, Barracks Row, Water Chestnuts, Covered Pit | object | the castle's dobei, the umayoke-saku, the sumi-yagura, the nagaya, the makibishi, the otoshi-ana |
-| Lady Angler | idiom, the house style of Captain Kettle and Mama Moss | she fishes for your Heavies: the lure and ambush was called "fishing and lying down" (tsuri-nobuse) |
+| Earthen Wall, Horse Fence, Corner Tower, Barracks Row, Water Chestnuts, Covered Pit | object | the castle's dobei, the babōsaku (馬防柵; the reading Aichi Prefecture gives), the sumi-yagura, the nagaya, the makibishi, the otoshi-ana |
+| Lady Angler | idiom, the house style of Captain Kettle and Mama Moss | she fishes for your Heavies, after the lure and field ambush the Shimazu are remembered for (tsuri-nobuse, "fishing" and "field ambush"): a decoy falls back and hidden troops close in. Approved by the owner on 2026-12-25; no game or film found with the name; never translated into Japanese and never given an honorific |
 
 ### 5.2 What the names avoid, and what was checked
 
@@ -738,7 +754,7 @@ words that players never read live in ids and comments only.
   ledger (6.10). The bare word "Samurai" stands only inside "Foot Samurai" and the age's name, the one word a player
   expects to find there.
 - **Web checks** made by the drafts: "Lady Kaede" (the villain of *Ran*, 1985); the kite legend (Kakinoki Kinsuke in
-  the kabuki play, not Ishikawa Goemon); "Lady Angler", "Lady Lacquer", "Horo Rider" and "Teppō Gunner" (no game
+  the kabuki play, not Ishikawa Goemon); "Lady Angler", "Lady Lacquer", "Horo Rider" and "Teppo Gunner" (no game
   found); review web checks: the *Seven Samurai* elder and bamboo-spear drill, Shogun 2's "Yari Wall", the taketaba's
   carried use, the nanori. The names this revision brings (Bamboo Bearer, Stirrup Spear, Far Shot, Lineage Reciter,
   Rice Steward, Rice Porter, Levy Recruit, Pikes Down, The Stone Haulers, the three base skins, the level names of 7.2)
@@ -750,7 +766,15 @@ words that players never read live in ids and comments only.
   research); no "Fire Arrows" in any name (item 12's planned research shares Burn); "Rice Porter" and "Levy Recruit"
   for the two kinds of bodies that cost no gold, never "levy" for the porters; "spoil" only for what the cut does to the
   enemy's swing, "spend" for what a pike or a stun does to the cut; "pikemen", not "ashigaru", in card text; no "free"
-  (the Summoner template says "at no gold cost"); counts as words and measures as digits in card text; no em dashes.
+  (the Summoner template says "at no gold cost"); counts as words and measures as digits in card text; no em dashes;
+  "sword", never "katana"; "warriors", "pikemen" or "gunners", never "the Japanese" as a group.
+- **The age's word lint** (a request to WP1, added by the cultural review): an integrity test fails on any of these as
+  whole words, case-insensitive, in every string keyed to `shogun` or `angler`, in their ids and in generated player and
+  Commander names: ninja, shinobi, geisha, katana, bushido, seppuku, hara-kiri, kamikaze, banzai, oriental, orient,
+  jap, japs, coolie, nip, onna-bugeisha, onna-musha, "female samurai", the suffixes -san, -sama and -dono, and "ki" as a
+  word; "honour" or "honor" in any string keyed to `shogun`; and, in any string about Lady Angler, cunning,
+  treacherous, sly, serpent, spider and web. The ledger (6.10) stays the reviewer's checklist; the lint makes its words
+  enforceable. A second test checks that every character of every English string is in the face that draws it (5.6).
 - **Names close to existing ones, resolved:** play's "Rolling Logs" sat beside Stone's "Log Roller" turret (now Pikes
   Down); the camp fort is "Barracks Row" so that "Muster" (Bronze's Muster Tents, Gunpowder's Militia Muster) does not
   repeat next door; no Commander surname repeats one of another age ("Matchlighter" is Gunpowder's).
@@ -770,8 +794,11 @@ varies its rhythm.
   flavour line, and "Samurai" is a theme, a warrior class. The owner chose "the Samurai Age" on 2026-12-24 (queue item
   15), and it is the word a player looks for; the guide records the exception in its own sentence (DESIGN text below),
   so a later copy lint or reviewer does not "fix" it. 6.10 notes why it is acceptable.
-- `age.shogun.flavour` "Castles on stone plinths, swords worn edge-up and, from 1543, the first guns." (`THEMED_AGES`
-  gains `shogun`, since it has a flavour line.)
+- `age.shogun.flavour` "Japan's warring states: castles on stone plinths, swords worn edge-up and, from 1543,
+  matchlocks." (`THEMED_AGES` gains `shogun`, since it has a flavour line.) It leads with the period ("warring states" is
+  what Sengoku means), so the one age named for a class still names its time; and it says "matchlocks", not "the first
+  guns": 1543 is when the matchlock reached Tanegashima, while Chinese-style firearms were known in Japan earlier. The
+  album's age intro gives the years, about 1467-1600.
 - `age.shogun.mechanic` "Swords that cut first, long pikes, bamboo against bullets and miners under the walls."
 - `ui.army.ageShort.shogun` "Samurai"; `warPath.region.shogun` "Samurai Age", `warPath.regionShort.shogun` "Samurai".
   The evolve banner and the War Path region use the same name; the region needs no subtitle.
@@ -781,7 +808,12 @@ varies its rhythm.
 A given name common in the period and carried by no famous figure alone, and a job of the age's world, at most 21
 letters with the space (the table's rule):
 
-- given: Gonbei, Kihei, Jiro, Saburo, Yohei, Kichibei, Ume, Kame, Haru, Tome;
+- given: Kihei, Jiro, Saburo, Yohei, Kichibei, Ume, Kame, Haru, and two the copy pass picks from a sourced list (to
+  verify): a commoner man's -bei or -emon name in place of Gonbei (*nanashi no Gonbei* is the Japanese "John Doe", so
+  "AI · Gonbei Saltboiler" reads as "AI · Nobody Saltboiler"; avoid Kanbei and Hanbei too), and a woman's name from
+  Issendai's Azuchi-Momoyama list (1568-1600) in place of Tome, which the one source found (a weak, user-submitted entry) says became popular only in late Edo and early Meiji.
+  Ume, Kame and Haru stay only if they are on that list or the early-Edo one. Written without macrons, as every player
+  string (Jiro and Saburo, not Jirō and Saburō);
 - surnames: Saltboiler, Strawplaiter, Inkgrinder, Stonestacker, Cordtwister, Flagstitcher, Kilnstoker, Tilelayer,
   Ricepounder, Bowstringer.
 
@@ -791,11 +823,16 @@ the period (Naka, Fuku); no kite surname (one kite card is the motif, 6.10).
 
 ### 5.6 Tray names (`hud.trayName.<id>`, only where the full name cannot fit)
 
-Foot Samurai "Samurai", Whistle Archer "Archer", Stirrup Spear "Spear", Teppō Gunner "Teppō", Naginata Guard
+Foot Samurai "Samurai", Whistle Archer "Archer", Stirrup Spear "Spear", Teppo Gunner "Teppo", Naginata Sweeper
 "Naginata", Conch Signaller "Conch", Rice Steward "Steward", Lineage Reciter "Reciter", Province Breaker "Breaker". The
 rest fit on two lines (Bamboo Bearer, Horo Rider, Pike Pair, Pot Lobber, Gate Mallet, Wound Doctor, Far Shot, Wall
 Miners, War Kite, Castle Lord, Banner Taker). Each short name is the card's own word and unique in the age; `trayNames.test.ts`
-judges the pixels. The copy pass confirms the display font has ō; otherwise the strings use a plain "o".
+judges the pixels. **No macrons in player strings:** the review checked the shipped faces (`public/fonts/*.woff2`) and
+none has ō, Ō, ū or Ū (`tools/fonts/make_fonts.py` subsets to Basic Latin, Latin-1 and a short list), so "Teppō" would
+draw its ō from a fallback system font. Every string writes "Teppo Gunner", "Teppo", "Jiro" and "Saburo" (the id stays
+`teppo_gunner`); never ô, the Latin-1 stand-in, which is Kunrei style and reads as French. If the fonts ever gain
+U+014C, U+014D, U+016A and U+016B (a request to the owner of `tools/fonts`), the copy guide's rule may switch to macrons
+for all of them at once, never for one.
 
 ---
 
@@ -829,56 +866,90 @@ bright points.
 
 ### 6.2 The team colour zone
 
-- **The back banner (sashimono) and the armor lacing (odoshi).** Lamellar armor is laced with silk cords over the
-  whole plate, and an army told friend from foe by the banner on every soldier's back, so the team zone is the period's
-  own and covers the body as well as the flag. The banner carries the team colour as its whole field; the lacing is the
-  team colour a value step darker. Both are real lacing styles: dark blue lacing (kon-ito) for you, scarlet-orange
-  lacing (hi-odoshi) for the enemy, and yellow lacing (ki-ito) for the Blue/Yellow preset.
-- **The crest on every banner is the side's ground-ring shape**, in plaster white: a circle for you, a diamond for the
-  enemy. Both are real crest forms (the ring and the hishi), never a real clan's crest, never a rising sun or its rays,
-  never a manji or any religious sign. So the A11 redundant cue repeats on every back, in both colourblind presets, and
-  High contrast adds its stripe to the banner.
-- Per card: the ashigaru's conical hat carries a team-coloured band; horses the tassels and crupper; the Horo Rider's
+- **The back banner (sashimono) and the armor lacing (odoshi).** The armor is laced with silk cords (fully on the
+  samurai cards, in sparse paired cords on the ashigaru's plate cuirasses, 6.3), and an army told friend from foe by the
+  banner on every soldier's back, so the team zone is the period's own and covers the body as well as the flag. The
+  banner carries the team colour as its whole field; the lacing is the team colour a value step darker. Dark blue lacing
+  (kon-ito) for you and scarlet lacing (hi-odoshi) for the enemy are real styles; the Blue/Yellow preset's yellow lacing
+  is a preset colour, not a claim about a period style (the review found no source for one).
+- **The crest on every banner is the side's ground-ring shape**, in plaster white: an empty ring outline for you, one
+  plain diamond outline for the enemy. Both are basic crest forms (the ring and the hishi), and both stay bare, because
+  the most famous real crests are small variations on them: the ring has no bar, cross, dot or inner ring (the
+  Ashikaga's bars and the Shimazu cross sit in a ring), and the diamond is never quartered, nested, flowered, doubled or
+  tripled (the Takeda's diamonds; three diamonds are the Mitsubishi trademark). The two shapes are drawn once as fixed
+  vector assets in the kit (6.11), never redrawn per card. Never a filled disc, a sun or rays (6.10), never a manji or
+  any religious sign; every preset (Blue/Yellow, both colourblind presets, High contrast) is checked so that no
+  combination gives a red or filled disc on a white or gold field. So the A11 redundant cue repeats on every back, in
+  both colourblind presets, and High contrast adds its stripe to the banner.
+- Per card: the ashigaru's war hat carries a team-coloured band; horses the tassels and crupper; the Horo Rider's
   cape is all team colour; the War Kite's face carries the team field and crest; the Banner Taker's pole carries the
   side's shape in gilt at its top, and the paper strips of the Castle Lord's signal baton are team-coloured; the base
-  flies tall banners (nobori) and a curtain along its parapet. Nothing else on a unit sits in a team band above 40% saturation.
+  flies tall banners (nobori) along its parapet (no curtain: the review found no source for cloth hung along a keep's
+  parapet, and the age's one curtain camp is the Curtain Camp skin). Nothing else on a unit sits in a team band above 40%
+  saturation.
 
 ### 6.3 Silhouettes that read at 62 px
 
 Distinct from Medieval's knights (narrow and tall, kite shields, great helms, caparisoned horses) and Gunpowder's
 musketeers (tall hats, long coats, crossbelts) by four cues no other age has:
 
-- **No hand shields.** Samurai carried none and fought two-handed; every Medieval front-liner has one. Cover in this
-  age is a carried bundle of bamboo, an upright cylinder, not a shield face.
-- **A boxy body:** square shoulder plates standing out like boards and a flared skirt of laced plates.
-- **A broad head:** the helmet's wide neck guard and turned-back flaps, with a crest of our own shapes (two flat horns,
-  a fan, a leaf, each card its own); never Date's crescent, Honda's antlers, the Ii red or Gamo's catfish
-  tail. Ashigaru wear the flat conical hat (jingasa): a triangle head, unique in the game.
+- **No hand shields.** Samurai and ashigaru carried no hand shields in battle and fought two-handed (armies set up
+  large standing wooden shields, tate, which may dress a fort or a turret); every Medieval front-liner has one. Cover in
+  this age is a carried bundle of bamboo, an upright cylinder, not a shield face.
+- **A squared body, in two classes.** The armor is the period's own: the close-fitting dō-maru early in the age and the
+  "modern armor" (tōsei-gusoku) of solid plates later, never the box-shaped ō-yoroi of the earlier mounted archers, which
+  would read as 300 years early and give every card the same body. Samurai cards (Foot Samurai, Stirrup Spear, Horo
+  Rider, Far Shot, Naginata Sweeper, Lineage Reciter, Castle Lord, Banner Taker): a close-fitting cuirass, full lacing in
+  the team colour on the skirt and the shoulder guards, the shoulder guards squared but smaller and closer to the arm
+  than ō-yoroi boards, and a flared skirt of laced plates. Ashigaru cards (Pike Pair, Whistle Archer, Teppo Gunner, Pot
+  Lobber, Conch Signaller, the Levy Recruit and the castle's defenders): a plain black-lacquered plate cuirass with
+  sparse paired cords in the team colour, no shoulder boards, the war hat. Every body keeps a team cue and adds a class
+  read at 62 px.
+- **A broad head.** The Foot Samurai and the Stirrup Spear wear a medium neck guard flaring downward with small
+  turned-back flaps (the very wide flared guard is the earlier look); the lords (Castle Lord, Banner Taker, Lineage
+  Reciter) a closer neck guard under a tall invented helmet of our own (invented helmets, kawari kabuto, were themselves
+  a 16th-century fashion). Crests of our own shapes, each card its own: two flat horns; a plain open or half-open fan with
+  no disc or circle on it; a single leaf, never heart-shaped with radiating veins (the hollyhock), never in threes or in a
+  ring, never with flower spikes (the paulownia); better, an object from the age's own kit (a bamboo culm, a rice-bale
+  shape, a ladle). Never a crescent of any kind, Honda's antlers, the Ii red, Gamo's catfish tail or a rabbit. Ashigaru
+  wear the war hat (jingasa), drawn as armour: wide, low and shallow, black lacquer with plate or rivet lines, the team
+  band and the side's ring or diamond on the front, a chin cord: a flat triangle head, unique in the game. Never the
+  steep peaked straw hat of the Western "coolie hat" caricature, and only on soldiers: the Rice Porter, farmers and scene
+  figures wear headcloths or go bare-headed.
+- **Faces bare, one half mask.** Faces show on every card (the shared face kit carries character at 62 px), except that
+  the Banner Taker may wear a half mask (menpō) from below the eyes, with a moustache and a stern human face; never horns,
+  fangs, teeth or a red demon face, and no full face masks anywhere.
 - **The back banner:** a vertical rectangle on a short pole above every samurai and ashigaru.
 
 Card by card, the cues that must survive the contact sheet: the Foot Samurai's low crouch with the hilt forward and no
-blade (spent: a long bright blade line); the Whistle Archer's conical hat, bulb-headed arrows and a bow gripped below
+blade (spent: a long bright blade line); the Whistle Archer's war hat, bulb-headed arrows and a bow gripped below
 its centre; the Stirrup Spear's stocky native horse (the Medieval horse at 0.88 scale) and the rider standing in the
 stirrups with the spear high; the Bamboo Bearer's man-high bundle tied in three bands, carried upright on the shoulder
-or planted on its prop; the Horo Rider's huge round cape on a wicker frame; the Pike Pair's two conical hats under pikes
+or planted on its prop; the Horo Rider's huge round cape on a wicker frame; the Pike Pair's two war hats under pikes
 2.5 bodies long (the real pike was three to four times a man's height; the art shortens it to the lane's scale); the Pot
 Lobber's net of clay pots; the
-Gate Mallet's head the size of a torso; the Teppō Gunner's long thin barrel and a coil of glowing match on the arm; the
-Naginata Guard's curved glaive, held low; the Wound Doctor's headcloth and wooden medicine chest, no armor; the Conch
-Signaller's spiral conch in a cord net; the Rice Steward's coat, short rod and wooden measuring box at the belt; the
-Rice Porter's knee-high straw bale lying across his back (short, fat and horizontal, never the Bearer's tall upright
+Gate Mallet's head the size of a torso; the Teppo Gunner's long thin barrel and a coil of glowing match on the arm (the
+stock and the hold drawn from a museum matchlock record before art, not from memory); the
+Naginata Sweeper's curved glaive, held low; the Wound Doctor's headcloth and wooden medicine chest, no armor; the Conch
+Signaller as a soldier in ashigaru kit and war hat with the team back banner, the conch on a cord at the hip (never the
+mountain ascetic's small black cap, pom-pom sash, ringed staff, prayer beads or sutras); the Rice Steward's coat, short rod and wooden measuring box at the belt; the
+Rice Porter's headcloth, plain army kit with the team band and knee-high straw bale lying across his back (short, fat and horizontal, never the Bearer's tall upright
 bundle); the Far Shot's kneeling samurai with the
 bow raised high; the Province Breaker's long barrel on a timber trestle with no wheels; the Wall Miners' headbands and
 picks; the War Kite's cart, winch and a big rectangular kite on a curved line; the Lineage Reciter's sword pointed at
-his chosen foe, chin raised as he declares himself; the Castle Lord's big horse (the Destrier rig at full scale, a head
-taller than the Stirrup Spear's 0.88 native horse), his crest and his raised signal baton (saihai, a tassel of paper
-strips on a short staff), and no standard: the tall pole belongs to the Banner Taker alone; the Banner Taker's
-long-handled blade and the tall pole of captured banners above a heavy's body.
+his chosen foe, chin raised as he declares himself; the Castle Lord's big native horse (the native breed's short legs,
+large head, thick neck, heavy mane and forelock and round barrel, scaled up past the Stirrup Spear's 0.88 horse as a
+stylised exaggeration into the Legendary band: period horses stood about 109-143 cm at the withers, and no Japanese
+horse had a destrier's build, so never the Destrier's proportions), his crest, tall helmet, sleeveless surcoat (jinbaori)
+over the armor and raised signal baton (saihai, a tassel of paper strips on a short staff), and no standard: the tall pole belongs to
+the Banner Taker alone; the Banner Taker's long-handled blade and the tall pole of captured banners above a heavy's
+body, the banners flat cloth rectangles in clean rows, never sacks, bundles, helmets or anything round at the pole's
+top.
 
 Every spear-like silhouette is counted, and there are four, each with its own length and head (the pike 2.5 bodies and
 plain; the Stirrup Spear's spear held high; the naginata curved; the Banner Taker's long-handled blade half grip, half
 edge). The Levy Recruit carries a plain short sword, the Rice Porter a carrying pole and the Rice Steward a short rod,
-so no fifth spear joins them. The three bows keep their own hat and stance (the conical hat; the kneeling samurai; the
+so no fifth spear joins them. The three bows keep their own hat and stance (the war hat; the kneeling samurai; the
 doctor's half-bow). The pilot gate (6.11) checks them first. Scale bands as A11: Infantry about 68 lu, Heavies 100-120,
 Legendaries 170-220. Every other Legendary reaches that band through a mount, a beast, a machine or a squad, and no
 human on foot stands there: so the Banner Taker's body is drawn at the heavy band (about 110 lu, no giant), and his pole
@@ -910,7 +981,7 @@ reaches it on his horse.
   it so the string ends outside the wrist (a follow-through no Western archer has).
 - **Pike Pair:** pikes upright and swaying like reeds on the march; in the fight they rise together (300 ms) and are
   beaten down a beat apart (the second 120 ms later), the shafts flexing on impact (`pike_beat`).
-- **Teppō Gunner:** blows on the match during the windup (a small warm-white glow), cheek to the stock; the shot is a
+- **Teppo Gunner:** blows on the match during the windup (a small warm-white glow), cheek to the stock; the shot is a
   sharp crack, a recoil that rocks the gunner back and a big two-tone white cloud (`kit_gunpowder.smoke_cloud`) that
   drifts and thins; a ramrod beat on the reload.
 - **Stirrup Spear:** the native horse's short, quick stride; on the charge the rider rises in the stirrups, banner
@@ -936,8 +1007,8 @@ reaches it on his horse.
   Overrun ploughs a path, small troops thrown
   to both sides with landing dust (`fx.trample`).
 - **Banner Taker:** the long blade rests on his shoulder; each sweep is a wide figure-eight with a full body turn; each
-  Rampage stack hoists the fallen troop's banner up his pole in that troop's team colour (`banner_raise`), so the stack
-  is the tell and reads at 62 px.
+  Rampage stack raises the fallen troop's back banner up his pole as a flat cloth rectangle in that troop's team colour
+  (`banner_raise`), so the stack is the tell and reads at 62 px.
 - **Province Breaker:** the breech-loader's own rhythm: one gunner lifts out the spent mug-shaped chamber, the other
   drops in a loaded one and wedges it with two mallet knocks (the anticipation), the boom rocks the trestle back 6 lu,
   smoke.
@@ -962,11 +1033,15 @@ reaches it on his horse.
 ### 6.6 The base and its three skins
 
 - **The base: Tenshu** (`base.shogun`). A keep of three roof tiers on a dry-stone plinth with the curved batter of real
-  castle walls (steep at the top, flaring at the foot into the ground, with long-and-short corner stones): white
+  castle walls (steep at the top, flaring at the foot into the ground; rough natural-face stones of mixed sizes with
+  small packing stones, the corners of larger, roughly squared stones without a perfect alternation, since neat
+  long-and-short corners and cut faces are a later, Edo look): white
   plaster above, black-lacquered weatherboards below, grey tile, hip-and-gable roofs with small triangular gables built
   in the building's own frame (`kit.irimoya`), and two small roof fish in pale old gold on the top ridge. The four
   mounts stack as A11 asks: the plinth's corner turret and the three tiers' balconies. Team colour: two tall banners at
-  the plinth's edge and the curtain along its parapet.
+  the plinth's edge and a row of nobori along its parapet. The Tenshu shows the age's last quarter century (the first
+  tenshu is credited to Azuchi, 1576); Earth and Timber shows the hill castles of most of the age, so the base is no
+  claim about 1467.
   - **Crumble:** at 75% the plaster cracks to the timber frame and a run of tiles slides; at 50% a front gable breaks
     and a roof fish tilts, and the hole shows the wattle and timber inside the plaster (damage that could be built);
     at 25% the top tier leans and smoke leaks from the boards.
@@ -984,19 +1059,26 @@ reaches it on his horse.
   timber watch scaffold behind the curtains; curtains ripple. Collapse: the curtains tear and fall, the poles snap, the
   scaffold topples toward the lane and the drum rolls off.
 - **Fish on the Ridge** (Legendary, Wardrobe Crate; named for its awake roof fish, the one thing no other keep has): gilded roof tiles and fittings on black-lacquered walls, after the gilded
-  keeps of the 1570s and 1580s and a replica of none, with the white Legendary aura. Its two ridge shachi are awake:
+  keeps of the 1570s and 1580s and a replica of none, with the white Legendary aura. The gilt goes on the ridge fish, the
+  gable edges and plain round tile ends carrying our ring or diamond, never on crest tiles copied from the Osaka or
+  Azuchi finds (Osaka's carry the Toyotomi paulownia), and no radial 16-petal flower on any tile end or fitting (6.10). Its two ridge shachi are awake:
   they flick their tails and breathe a fine mist when the base is hit, after the belief that they guarded a keep from
   fire (cosmetic only).
 
 ### 6.7 Three troop skins (A5.8: never the silhouette, size, weapon type, team zones or stats)
 
 - **Scarecrow** (Rare, Foot Samurai): the paddy scarecrow dressed as a samurai: straw tufts for lacing, a painted sack
-  face, a wooden sword in the same stance; the banner keeps the team colour.
+  face, a wooden sword in the same stance; the banner keeps the team colour. A field scarecrow only: no shrine rope,
+  paper streamers or offerings on it (the scarecrow has a light religious link through the kami Kuebiko).
 - **Paper Horse** (Epic, Stirrup Spear): horse and rider in painted papier-mâché with visible seams (the folk toy craft,
   pasted, not folded, so it does not repeat Modern's Origami Fortress); the gait a little wobblier, the spear a painted
   pole.
-- **Festival Doll** (Legendary, Castle Lord): the lord as a lacquered warrior display doll: a calm painted face from the
-  shared face kit, muted brocade armor, a carved wooden horse, the white aura.
+- **May Doll** (Legendary, Castle Lord): the lord as a lacquered May doll (gogatsu ningyō, the warrior dolls displayed
+  for the boys' festival on 5 May): a calm painted face from the shared face kit, muted brocade armor, a carved wooden
+  horse, the white aura. A generic lord: no identifiable hero's helmet, crest or standard (May dolls traditionally show
+  famous heroes), our ring or diamond only, no chrysanthemum or paulownia on the brocade, and no court-doll elements (no
+  court robes, no tiered stand). The custom is of the Edo period, so the description makes no Sengoku claim. Renamed
+  from "Festival Doll", which in English points to Hinamatsuri, the Doll Festival of 3 March and its court dolls.
 
 ### 6.8 The scene kit: new pieces before any scene
 
@@ -1005,13 +1087,15 @@ Each fixes a scene-logic-audit cause before a Samurai scene can repeat it:
 - `kit.irimoya`: the hip-and-gable roof built in the building's own frame (ridge on the centre line, equal eaves, a
   symmetric upturn, the gable triangle sitting on the hip; dormer and front gables as its children). Cause 1.
 - `kit.tenshu`: stacked irimoya tiers, each smaller than the one below. Cause 1.
-- `kit.ishigaki`: the curved-batter plinth with long-and-short corners and a talus foot that widens into the ground.
-  Cause 4.
+- `kit.ishigaki`: the curved-batter plinth of rough natural-face stones (nozurazumi) with small packing stones, corners
+  of larger roughly squared stones, and a talus foot that widens into the ground; no neat cut-stone faces. Cause 4.
 - `kit.paddy`: terraces notched into one ground sheet, each bund into the next, every level water mirror lower than the
   one above and fed from a named source (a stream, a channel, a flume). Cause 3.
 - `kit.minka`: a farmhouse whose thick thatch lets its smoke out by the gable vent; these houses had no chimneys.
   Cause 2.
-- `kit.machiya`: a town row under one continuous roof, one yaw per street. Causes 7 and 9.
+- `kit.machiya`: a town row under one continuous roof, one yaw per street; the roofs are shingle boards held down by
+  rows of round stones on timber battens, as the period's screens of Kyoto show (tile is for the castle and the
+  wealthy), which also keeps the Edo tiled-street look out. Causes 7 and 9.
 - Tree presets: `black_pine` (every foliage pad on its own limb: the real pine's pads are exactly the free pads the
   audit warns about, so the limb rule is the preset), `sugi` (straight trunks, narrow tiered crowns, in groups of mixed
   heights) and `bamboo` (clumps of culms of mixed heights, never a row). Cause 6.
@@ -1025,63 +1109,88 @@ before release.
 
 | Scene | Rarity, source | The idea | Hero, planes, ambient life | Logic checks (the audit's causes) |
 |---|---|---|---|---|
-| **The Stone Haulers** | classic, owned by everyone (named for its signature life, so it does not echo Medieval's Castle Hills) | the castle grows out of the hill: every stone plinth is a terrace cut into the slope with one building on it, the keep on the highest, and the rice terraces below repeat the same stepped slope in earth and water | hero, your half: the keep on its top plinth, a value step lighter than the near plane and darker than the sky; the far half: a big farmhouse with its thatch and gable smoke, the paddies stepping down to the lane; back: a forested ridge and a second ridge in haze (no volcano cone); mid: terraces, raised paths, a cedar-lined road, black pines on the plinth corners; life: a crew hauling a plinth stone on a sledge while a man standing on the stone waves a fan to set the pace, a heron landing in a paddy, a farmer stooping and rising, cloud shadows on the terraces, banners on the corner turret; late summer, green rice | every roof from `kit.irimoya`; each plinth's batter meets the hill with a foot and the keep's base matches its plinth top; the paddies are fed by a stream that leaves the forest above through a wooden flume, and the lowest drains to the river at the lane's edge; the sledge's ropes run to the haulers' hands; houses in the farm cluster share a yaw; smoke from gable vents only; no blossoms |
-| **Cedar Pass** | Rare, Time Capsule pool | the toll barrier: a timber gatehouse across the mountain road, its palisade climbing both slopes to the cliffs, the one place an army must pass | hero, your half: the roofed gate, its guard house and watch platform; the far half: a waterfall whose stream runs out of the cedar forest above, the road's plank bridge below it; back: mountains with first snow (late autumn); mid: the stone-paved road, a porters' rest shed with a straw awning, a pack-horse train; life: mist banks through the cedars, falling water and its spray, smoke from the shed, a crow | the stream is seen above the lip, and the lip is part of a slope that runs on behind it; the pool drains under the bridge; both bridge ends land on the road; the palisade ends against rock; cedars in groups with gaps; the road lies on the ground sheet; no stone lanterns, shrines or text on posts |
-| **The Water Siege** | Epic, Wardrobe Crate | the besiegers' dike: a long embankment of straw bags of earth across the valley, the river turned through a cut into the basin, so the castle stands in a lake of their making (after the siege of 1582 that flooded a castle, unnamed here). **Plan view, drawn before any modelling:** the lane runs on the dry outer flat; the dike curves across the mid plane, its dry outer slope toward the lane and its crest a flat walkway; beyond the crest, in the far plane, lies the lake, with the castle on its plinth standing in it; the river comes down from the hills at the dike's right-hand end and pours through the cut there into the lake | hero, your half: the castle on its plinth standing in the lake beyond the dike's crest, with its reflection and boats about it; the far half: the cut at the dike's right-hand end, where the river from the hills pours in, and a sluice crew working its timbers; back: low hills under a rainy-season sky; mid: the dike's dry outer slope in courses of earth bags, gangs carrying bags up it, a line of watch huts along the crest (no curtain camp: that is the Curtain Camp skin's alone); near: the lane on the dry outer flat, trampled stubble of the paddies the dike cut off; life (the signature moment): the river pouring through the cut, boats rowing on the lake, the bag gangs climbing, rain veils over the hills | built from the plan view; the lane's ground is the dry outer flat, never water; one flat water plane, all of it beyond the crest; the plinth rises from it with a foam line; the drowned paddy bunds show just under the lake's surface; the dike has a foot on both sides and its outer slope is dry; the river is seen coming from the hills to the cut at the dike's end and never crosses the lake; boats only on the lake, beyond the crest; the watch huts stand on the crest's flat top |
+| **The Stone Haulers** | classic, owned by everyone (named for its signature life, so it does not echo Medieval's Castle Hills) | the castle grows out of the hill: every stone plinth is a terrace cut into the slope with one building on it, the keep on the highest, and the rice terraces below repeat the same stepped slope in earth and water | hero, your half: the keep on its top plinth, a value step lighter than the near plane and darker than the sky; the far half: a big farmhouse with its thatch and gable smoke, the paddies stepping down to the lane; back: a forested ridge and a second ridge in haze (no volcano cone); mid: terraces, raised paths, a road along a forest edge, black pines on the plinth corners; life: a crew hauling a plinth stone on a sledge while a man standing on the stone waves a fan to set the pace (the hauling is briefed from the early 17th-century castle-building screen, Chikujō-zu byōbu; the man with the fan is our invention unless that screen shows him), a heron landing in a paddy, a farmer stooping and rising, cloud shadows on the terraces, banners on the corner turret; late summer, green rice | every roof from `kit.irimoya`; each plinth's batter meets the hill with a foot and the keep's base matches its plinth top; the paddies are fed by a stream that leaves the forest above through a wooden flume, and the lowest drains to the river at the lane's edge; the sledge's ropes run to the haulers' hands; houses in the farm cluster share a yaw; smoke from gable vents only; no blossoms |
+| **Cedar Pass** | Rare, Time Capsule pool | the toll barrier: a timber gatehouse across the mountain road, its palisade climbing both slopes to the cliffs, the one place an army must pass | hero, your half: a rough timber palisade gate, its guard house and watch platform; the far half: a waterfall whose stream runs out of the cedar forest above, the road's plank bridge below it; back: mountains with first snow (late autumn); mid: a packed-earth road with log steps, a porters' rest shed with a straw awning, a pack-horse train; life: mist banks through the cedars, falling water and its spray, smoke from the shed, a crow | the stream is seen above the lip, and the lip is part of a slope that runs on behind it; the pool drains under the bridge; both bridge ends land on the road; the palisade ends against rock; cedars as natural forest groups with gaps, never an avenue; the road lies on the ground sheet; no stone lanterns, shrines or text on posts; the Edo Hakone picture is avoided on purpose: no stone paving (laid 1680), no planted cedar avenue (1618), no Edo checkpoint building (1619), no vermilion arched bridge |
+| **The Water Siege** | Epic, Wardrobe Crate | the besiegers' dike: a long embankment of straw bags of earth across the valley, the river turned through a cut into the basin, so the castle stands in a lake of their making (after the siege of 1582 that flooded a castle, unnamed here). **Plan view, drawn before any modelling:** the lane runs on the dry outer flat; the dike curves across the mid plane, its dry outer slope toward the lane and its crest a flat walkway; beyond the crest, in the far plane, lies the lake, with the castle on its plinth standing in it; the river comes down from the hills at the dike's right-hand end and pours through the cut there into the lake | hero, your half: the castle on its plinth standing in the lake beyond the dike's crest, with its reflection and working boats moving on the lake; the far half: the cut at the dike's right-hand end, where the river from the hills pours in, and a sluice crew working its timbers; back: low hills under a rainy-season sky; mid: the dike's dry outer slope in courses of earth bags, gangs carrying bags up it, a line of watch huts along the crest (no curtain camp: that is the Curtain Camp skin's alone); near: the lane on the dry outer flat, trampled stubble of the paddies the dike cut off; life (the signature moment): the river pouring through the cut, boats rowing on the lake, the bag gangs climbing, rain veils over the hills | built from the plan view; the lane's ground is the dry outer flat, never water; one flat water plane, all of it beyond the crest; the plinth rises from it with a foam line; the drowned paddy bunds show just under the lake's surface; the dike has a foot on both sides and its outer slope is dry; the river is seen coming from the hills to the cut at the dike's end and never crosses the lake; boats only on the lake, beyond the crest, and only working boats in pairs or groups, crews of two or more carrying bags or poles and moving, never a lone boat holding still near the castle and never a seated or kneeling lone figure or a figure in white on the water (the 1582 siege ended with the castle commander's seppuku in a boat on the lake, the image the ledger bans); the watch huts stand on the crest's flat top |
 
 ### 6.10 The respect sheet and the cliché ledger (a reviewer's checklist)
 
-Every track ticks it, and REVIEW reads it item by item before release.
+Every track ticks it, and REVIEW reads it item by item before release. Its sources are the written cultural review
+([item15-samurai-cultural-review.md](item15-samurai-cultural-review.md), owner decision 2026-12-25): a second written
+pass checks the pilot sheet (6.11) and the finished set against the review's art guards (Lady Angler, the Conch
+Signaller, the women variants, the war hat, the Rice Porter, the Water Siege's boats, the Banner Taker's pole, every
+disc and crest), and the reference boards are checked for copied real flags, crests and helmets before modelling. The
+age's word lint (5.2) enforces the ledger's words in strings.
 
 | Out | Why |
 |---|---|
-| Ninja, shinobi, smoke bombs, shuriken | the genre's first cliché; the period's spies were real, but they are what ten other games show |
-| Geisha, tea-house girls; women as "dragon ladies" or heroines styled after one game's class; the naginata as "the women's weapon" | Edo, not Sengoku, and stereotypes. One rule: women appear on several cards in the same kit as the men (a Teppō Gunner and a Pike Pair look variant, and the castle's defenders), the General in her armor; the Wound Doctor is unarmored whoever it is; no card is made the women's card |
+| Ninja, shinobi, smoke bombs, shuriken; a figure in black scattering caltrops | the genre's first cliché; the period's spies were real, but they are what ten other games show |
+| Geisha, tea-house girls; women as "dragon ladies" or heroines styled after one game's class; the naginata as "the women's weapon"; "onna-bugeisha", "onna-musha" or "female samurai" in any string | geisha are Edo (mid-18th century); the "dragon lady" (deceitful, domineering, mysterious, alluring) and one game's class are stereotypes; the naginata was a weapon of men and women alike in the period, and making it the women's weapon is the later, Edo stereotype; "onna-bugeisha" is largely a modern catch-all. One rule: women appear on several cards in the same kit as the men, first where the evidence is strongest, on castle defence (the Naginata Sweeper, the Stone Drop and Long Gallery crews, the Arrow Slit, the Teppo Gunner as a castle gunner), and as a Pike Pair look variant (stylisation); the General in the same armor kit; no gendered armor shapes; the Wound Doctor is unarmored whoever it is; no card is made the women's card. No string, album or store text says women commonly fought in the ranks or cites the Senbon Matsubaru skeleton figure (no primary study found) |
 | Cherry blossoms on everything, falling petals in scenes | the tourist set; scenes use pine, cedar, bamboo, rice and plum at most; a player who wants petals picks the Blossom Spring sky |
-| Shrines, torii, pagodas, Buddhas, temple bells, stone lanterns, prayer ropes, armed monks, priests | religious objects and people as battle or scene props; also keeps the Wound Doctor and the Rice Steward secular |
-| Mount Fuji, the postcard castles (Himeji, Matsumoto) and their nicknames | the postcard; no real castle is copied, and no skin is named after one |
-| Kanji, kana, pseudo-kanji, characters on banners, a faux-Asian "brush" display font on any screen | baked text and invented glyphs (ART-7) and a font cliché; banners carry the two geometric crests only |
-| Real clan crests, famous helmets (Date's crescent, Honda's antlers, the Ii red, Gamo's catfish tail), a real lord's standard (the thousand gourds, the golden fan), the Rising Sun or sun-ray motifs, the manji | real people's and families' emblems and political or religious symbols |
+| Shrines, torii, pagodas, Buddhas, temple bells, stone lanterns, prayer ropes, vermilion arched bridges, armed monks, mountain ascetics (yamabushi), priests, the ikkō-ikki leagues; a temple siege, a burning-temple level, Burn on a religious building | religious objects and people as battle or scene props, and living religious communities: the period's war on the temples and their leagues ended in massacres (Mount Hiei 1571, Nagashima 1574), and Ishiyama Hongan-ji stays out of every string (the Powder Pots' Kizugawaguchi grounding is a code comment only). Also keeps the Wound Doctor, the Rice Steward and the Conch Signaller secular |
+| Mount Fuji, the postcard castles (Himeji, Matsumoto) and their nicknames, the Hakone checkpoint and its cedar avenue | the postcard; no real castle is copied, and no skin is named after one; the Hakone picture is Edo (6.9) |
+| Kanji, kana, pseudo-kanji, characters on banners, a faux-Asian "brush" display font on any screen | baked text and invented glyphs (ART-7) and a font cliché; banners carry the two geometric crests only. Real Sengoku banners did carry characters and phrases: leaving them out is a taste and safety choice, not an accuracy claim, so no later pass "fixes" it |
+| **Every sun disc and ray:** no red or filled disc on a white or gold field anywhere (banners, fans, the War Fan icon, the kite's face, card art, the HUD, icons, effects); no radiating stripes, rays or sunburst behind any disc, sun, keep or character (this age's sky presets, the evolve banner, victory and loading art, capsule reveals, the War Path region tile, the L3 map node); the player's crest is always an empty ring outline, in every preset including High contrast | the Rising Sun was the Imperial Japanese Navy's flag and many in Korea, China and other formerly occupied countries tie it to imperial aggression; games have had to pull it after release (PUBG Mobile 2018, World of Warships 2013, Street Fighter II's mural in a 2021 re-release, a Persona 5 trailer); the plain red disc is the national flag, and a red sun on gold was the standard face of period war fans, so a "researched" fan or banner drifts straight to it. The contact sheet asks "any filled circle on a plain field?" before the pilot gate passes |
+| **The national and shogunal emblems, as crests and as ornament:** the 16-petal chrysanthemum, the 5-7 and 5-3 paulownia, the Tokugawa three-leaf hollyhock; no radial 16-petal flower on roof-end tiles, fittings, doll armor or scabbards, no paulownia leaf-and-flower-spike motif, no three leaves in a ring | the imperial emblem, the Government of Japan's emblem (and Hideyoshi's crest) and the best-known shogunal crest; they slip in as "generic Japanese gold" (Fish on the Ridge's gilt, 6.6; the May Doll's brocade, 6.7) |
+| Real clan crests and real groups' banners (re-enactors' flags included), famous helmets (Date's crescent, Honda's antlers, the Ii red, Gamo's catfish tail), a real lord's standard (Hideyoshi's gourd and the later thousand-gourds legend, Ieyasu's golden fan, any large gold gourd or fan raised on a pole), real shrine or temple names, interiors or layouts, the manji | real people's, families' and groups' emblems and religious symbols; the precedent is Assassin's Creed Shadows (a re-enactment group's flag used without permission in 2024; a real shrine's interior wrecked by players in 2025, which drew the Prime Minister's rebuke) |
+| **The Korean invasions (1592-98):** no level, scene, unit, ship, castle, map edge, name or line drawn from them; no turtle ships, no Japanese castles in Korea, no Ming troops, no overseas-campaign level, no ears or noses as trophies; no string names Hideyoshi, Katō Kiyomasa or Konishi Yukinaga | inside the age's dates, and remembered in Korea as a national trauma and an early chapter of the expansion that ended in the 1910 annexation (the Mimizuka mound, tens of thousands of captives, potters among them); the age's story ends at the unification, the forge town and the trade harbour, never "overseas" |
+| Christian lords, missionaries, churches and crosses as cards, scenes, map props or Generals | Hideyoshi's 1587 edict began the turn that led to the Edo persecutions; a persecuted faith is no decoration. The harbour has no church, the carrack's sails are plain and it carries no crew figures (no Nanban-screen caricatures, 6.12); the Ōtomo and "kunikuzushi" stay in code comments |
+| Ryukyuan and Ainu culture: the sanshin, Okinawan kobudō weapons (nunchaku, sai, tonfa, paired kama), karate poses, Ainu robe patterns, Ainu or Ryukyuan people as foes | Ryukyu was a separate kingdom until Satsuma's 1609 invasion and annexed in 1872-79; Japanese law has recognised the Ainu as an Indigenous people since 2019; mixing them into a mainland Sengoku age treats Japan as one undivided culture. If either is ever shown, it gets its own design and its own review |
+| Yasukuni Shrine and the surviving "province breaker" gun shown by its approach | a politically loaded place; never modelled, named or mentioned |
 | Oni, tengu, yōkai, Chinese-style dragons, koi ponds, "ki", mystic glows | the mystic Orient; the age's fantastical touches are the kite and the roof fish only, each grounded (2) |
-| Bushido speeches, "honour", seppuku, head-taking, death-before-dishonour themes, "-san" jokes, mock Japanese, accents | caricature and pastiche, in any string, clip or line; and, as everywhere, no blood |
-| Faces that squint for an ethnicity | faces come from the shared face kit: the same eye shapes and skin-tone range as every age's humans, topknots and tied hair as period hair |
+| Bushido speeches, "honour", seppuku (including a lone seated figure in a boat, 6.9), head-taking, death-before-dishonour themes, honorific suffixes (-san, -sama, -dono) and "-san" jokes, mock Japanese, accents | caricature and pastiche, in any string, clip or line; and, as everywhere, no blood. Bushido as one ancient code is largely a modern construct (Benesch, 2014). Head-taking was real and was how merit was proven: it is left out under the no-gore rule, not because it did not happen, so no reviewer "corrects" it either way |
+| "Banzai" in any cheer, crowd or stinger; martial-arts kiai shrieks or anime attack yells on any unit; "samurai battle cry" or "Japanese war cry" in any prompt | the mass banzai cheer is Meiji imperial ceremony (1889, 1915) and carries Second World War associations in English; the solo kiai shriek is film and anime shorthand that would fit ten other games (X-1); the age uses the shared die_bio and effort grunts, and a take with intelligible words is rejected (8) |
+| Faces that squint for an ethnicity, buck or protruding teeth, the round-glasses caricature, a yellow-shifted skin tint, shrunken body proportions; the war hat drawn as the "coolie hat" | the wartime propaganda caricature kit (museums hold the posters) and the 19th-century cartoon hat; faces come from the shared face kit: the same eye shapes, teeth, skin-tone range and body scale as every age's humans. Period hair varies: full-hair topknots and shaved pates mixed, moustaches and beards on adult samurai (the uniform shaved-pate cut and the beard ban are Edo) |
 | Kanabō brutes, a giant swordsman, a pole-vaulting spearman, a headband ronin with a sword longer than himself | other games' and films' samurai (TABS, the film ronin) and invented acrobatics |
-| The gong, the erhu, pentatonic koto runs, the breathy shakuhachi "zen" pad, the "oriental riff", synthesised voice calls | Chinese instruments, film shorthand for "the mysterious East" (AUD-1), and voices we cannot make well (AUD-6) |
-| Sumo in battle | a ritual sport, and caricature |
+| The tam-tam gong crash, the erhu, pentatonic koto runs, the breathy shakuhachi "zen" pad, the "oriental riff", a pentatonic hook in parallel fourths, pentatonic scale-run flourishes, the sho's cluster pad, the sanshin, synthesised voice calls | the erhu is Chinese and the sanshin Ryukyu's; the tam-tam crash, koto runs, the shakuhachi pad, the riff and its parallel fourths are film shorthand for "the mysterious East" (AUD-1); the shakuhachi was also a religious instrument of the Edo komusō; the sho is court and shrine music; voices we cannot make well (AUD-6) |
+| Sumo in battle; the War Fan's gunbai drawn as a sumo referee's fan | a ritual sport, and caricature |
+| Hokusai-style curling wave crests, wave-scale fill patterns, ukiyo-e print pastiche | Edo (the Great Wave is about 1830-32) and the postcard; water in this age (the Water Siege's lake, the river cut, the harbour) is the A11 cel water of the other ages, as effects are cutout cel shapes, not a borrowed brush (6.5) |
 | Three kite items (a kite power, a kite skin, a kite scene, a kite surname) | one kite card is the motif; more is a gimmick |
-| The film standoff beat (stillness, one cut, a delayed fall) in any clip, sound, cue or line; the quick-draw duel as the age's picture | the most common samurai trope (the *Sanjuro* and Zatoichi duel, Ghost of Tsushima's Standoff); the First Cut is ours through its sheathe cycle, the pike that beats it and bait as the lesson (10.1 rule 1) |
-| Bamboo-spear villagers led by their elder | *Seven Samurai*'s tableau; the summoner is a provisions officer with porters |
-| The tea ceremony as shorthand for Japan | a tourist-set item; capped at one touch, the L6 level (a dated real event, with its spot on the map) |
+| The film standoff beat (stillness, one cut, a delayed fall) in any clip, sound, cue or line; the quick-draw duel as the age's picture; the long metallic "shing" on the draw | the most common samurai trope (the *Sanjuro* and Zatoichi duel, Ghost of Tsushima's Standoff); the First Cut is ours through its sheathe cycle, the pike that beats it and bait as the lesson (10.1 rule 1) |
+| Bamboo-spear villagers led by their elder; forced village labour as a joke | *Seven Samurai*'s tableau; the summoner is a provisions officer and the porters are men of the army's baggage train (3.1) |
+| The tea ceremony as shorthand for Japan | a tourist-set item; capped at one touch, the L6 level (a dated real event, drawn as a pine grove with mats and screens and no shrine buildings, its host unnamed in strings) |
 | A massed taiko-ensemble wall; an *in*-scale "Japan" riff | kumi-daiko is a 1950s ensemble form and the stock trailer bed; the *in* scale is Edo koto music and *Sakura Sakura*; the drums stay period signals (8) |
 | A curtain camp anywhere but the Curtain Camp skin | one curtain camp in the age, so no scene repeats it |
 
 Kept on purpose: the age's name. "Samurai Age" breaks the copy guide's era-or-material pattern (a warrior class is a
-theme), and Europe's ages are named for time or technology, so the exception is recorded, not hidden: the owner chose
-it on 2026-12-24, and "samurai" is the word a player looks for. Every card name other than "Foot Samurai" keeps the
-job-and-object method.
+theme), and Europe's ages are named for time or technology, which casts Europe as history and Japan as a theme; so the
+exception is recorded, not hidden, and its flavour line names the period ("Japan's warring states", 5.4): the owner
+chose the name on 2026-12-24, and "samurai" is the word a player looks for. Every card name other than "Foot Samurai"
+keeps the job-and-object method, and no string says "the Japanese" for the age's soldiers.
+
+**Precedents** (why each rule exists; the review has the links). Total War: Shogun 2 was praised for its period art
+while still leaning on ninja and geisha. Ghost of Tsushima was embraced in Japan but criticised in the West as
+samurai-film myth and Kurosawa pastiche. Nioh drew criticism for its outsider hero. Assassin's Creed Shadows drew fire
+over a real group's flag and a real shrine. The lessons: fictional people and places, researched material culture, no
+film pastiche, no outsider-saviour frame, no real sacred sites or real groups' symbols, and care wherever the sources
+are thin.
 
 ### 6.11 The pilot gate and what the Blender library reuses
 
 **The pilot, before the other 17 troops are modelled:** the body kit, the three Common starters (Foot Samurai, Whistle
 Archer, Stirrup Spear) and a blockout of the Tenshu, on a contact sheet at 62 px and as black silhouettes beside the
 Footman, Longbowman, Destrier Knight, Corsair, Fusilier and Cuirassier, plus a phone capture (844 × 390) of a
-Medieval-to-Samurai evolve. **The owner's look check is a gate**: nothing else is modelled until it passes. It catches
-the cultural and the silhouette risk at three models instead of twenty and keeps the art inside its 12-15 agent-day
+Medieval-to-Samurai evolve. **The owner's look check is a gate**: nothing else is modelled until it passes, and a
+second written cultural pass checks the same sheet against the review's art guards (the armor classes, the war hat, the
+crests and every disc, the faces). It catches the cultural and the silhouette risk at three models instead of twenty and keeps the art inside its 12-15 agent-day
 line. Then the whole age's sheet, three real battles at 844 × 390 and 1280 × 720, and the evolve both ways.
 
 | From | Reused for |
 |---|---|
-| `kit_medieval` (`face2`, `hit_armoured`, `die_d2`) and the shared face kit | every biped's face and the armored hit |
-| the Medieval horse (the Destrier rig) with `kit_gunpowder.horse_leg` | the Stirrup Spear and the Horo Rider at 0.88 scale (the native horse), the Castle Lord at full scale, a head taller: one rig, three tacks |
-| `kit_gunpowder.smoke_cloud` | the Teppō Gunner's, Gun Loophole's, Fence Volley's and Province Breaker's smoke |
+| `kit_medieval` (`face2`, `hit_armoured`, `die_d2`) and the shared face kit, with moustache and beard options and mixed topknots and shaved pates for adult samurai | every biped's face and the armored hit |
+| the Medieval horse (the Destrier rig) with `kit_gunpowder.horse_leg`, re-proportioned as the native horse (short legs, large head, thick neck, heavy mane and forelock, round barrel) | the Stirrup Spear and the Horo Rider at 0.88 scale, the Castle Lord on the same native proportions scaled up a head taller as a stylised exaggeration (never the Destrier's build): one rig, re-proportioned, three tacks |
+| `kit_gunpowder.smoke_cloud` | the Teppo Gunner's, Gun Loophole's, Fence Volley's and Province Breaker's smoke |
 | the Mangonel's cart and the Bronze Cannon's crew | the War Kite's handcart; the Province Breaker's crew poses |
 | `kit_wa.pennant`, `team_band`; `kit_wb.hanging_banner` | the banners, the lacing rows, the nobori and the curtains |
 | `smear2.arc`, `streak` | the cut's crescent, the Lineage Reciter's growing arcs |
 | the Legion's squad timing tools | the Pike Pair's paired beat |
 | `moves.walk_v3`, `gait`, `die_d1`, `die_d3`, `check_variants` | every walk, death and variant |
 
-New: `ageborn_art/kit_samurai.py` (the helmet with neck guard, flaps and crest variants; the laced cuirass; shoulder
-plates and the laced skirt as team bands; shin and thigh guards; the conical hat; the banner on its pole; the sword and
+New: `ageborn_art/kit_samurai.py` (the helmet with a medium or close neck guard, flaps and crest variants of our own
+shapes; two cuirasses, the samurai's fully laced dō-maru or tōsei-gusoku and the ashigaru's plate with sparse paired
+cords; shoulder guards and the laced skirt as team bands; shin and thigh guards; the war hat, low, wide and lacquered;
+the Banner Taker's half mask; the sleeveless surcoat (jinbaori); the ring and diamond crests as fixed vector assets; the
+banner on its pole; the sword and
 scabbard with a sheathe channel; the pike, spear, naginata and long-handled blade; the tall bow and open quiver; the
 matchlock and its match; the horo frame; the conch; the medicine chest; the bamboo bundle and its prop; the rice bale and
 carrying pole; the signal baton), `rigs_shogun.py`, 20 unit
@@ -1091,31 +1200,47 @@ files, the Rice Porter and the levy, `world/base_shogun.py`, `base_skins_shogun.
 ### 6.12 The War Path region's map (DOM and SVG art, A18.9.5)
 
 The road leaves Medieval's moors over a stone bridge into terraced paddies (L1-L3: a farm village, a heron, drying
-racks), climbs a cedar forest to the toll barrier in the pass (L4), comes out on a river meadow where an open-air
-gathering sits on mats behind screens (L6), follows the river into fog (L7), crosses a plain where pikes stand behind a
-horse fence (L8), passes a night camp (L9) and reaches the keep on its plinth above its moat (L10). At the region's far
-edge the road reaches a harbour where a foreign carrack lies at anchor with guns on deck: the guns arrive by sea, and
-the road runs on to the Gunpowder region's star-fort coast. Side nodes: s1 at the castle's gate drum above the town, s2
-at the horse fence on the plain. Animated: herons lifting off, gable-vent smoke, fog drifting at L7, water in the river,
-the carrack's flag. Map logic, from the audit's War Path finding: no cloned clusters (every pine group, hut cluster and
-paddy drawn once, of different counts, sizes and spacings), the river flows downhill toward the harbour, the road crosses
-water only on bridges, no kites on the map.
+racks), climbs a cedar forest to the timber barrier in the pass (L4), comes out into a pine grove where an open-air
+gathering sits on mats behind screens, with no shrine buildings (L6), follows the river into fog (L7), crosses a plain
+where pikes stand behind a horse fence (L8), passes a night camp (L9) and reaches the keep on its plinth above its moat
+(L10). At the region's far edge the road passes an unnamed forge town (forge smoke, gun barrels on racks), where Japan's
+own smiths make matchlocks, and reaches a trade harbour where a foreign carrack lies at anchor: a ship only, with plain
+sails (no crosses), no crew figures and no church on the shore (6.10). The road runs on to the Gunpowder region's
+star-fort coast. Side nodes: s1 at the castle's gate drum above the town, s2 at the horse fence on the plain. Animated:
+herons lifting off, gable-vent smoke, fog drifting at L7, water in the river, the forge smoke, the carrack's plain
+pennant. Map logic, from the audit's War Path finding: no cloned clusters (every pine group, hut cluster and paddy drawn
+once, of different counts, sizes and spacings), the river flows downhill toward the harbour, the road crosses water only
+on bridges, no kites on the map, and no sunrise or rays behind any node (the L3 dawn included).
 
 ---
 
 ## 7. The General and the War Path region
 
-### 7.1 Lady Angler (the region's boss; owner question 1)
+### 7.1 Lady Angler (the region's boss; owner decision 2026-12-25)
 
-- **The rename.** A18.7.6 and the A18 proposal named the boss "Lady Kaede" with the line "Strike once. Strike true."
-  Lady Kaede is the central villain of Kurosawa's *Ran* (1985), so the name breaks the own-IP rule, and the line is the
-  genre's stock proverb. The rename is the owner's call, since D4 approved the old name: recommended **Lady Angler**;
-  the other choice is **Lady Lacquer** (after the age's lacquer look and her patience: lacquer goes on in thin coats,
-  each left to dry). The judges split on it; the winning draft's name is the recommendation. The old name leaves DESIGN
-  and is kept as no alias.
-- **Who she is.** An older castle lady in armor over plum cloth, calm and polite, a folded war fan with a small fishing
-  float tied to its cord. Women held and defended castles in the period, so she is a castle lord, not a schemer. Her
-  humour is courtesy. `GeneralId` `angler`, labelled "AI General".
+- **The name.** A18.7.6 and the A18 proposal named the boss "Lady Kaede" with the line "Strike once. Strike true."
+  Lady Kaede is the central villain of Kurosawa's *Ran* (1985), so the name broke the own-IP rule, and the line is the
+  genre's stock proverb. The owner approved **Lady Angler** on 2026-12-25 ("Bossen skal hedde Lady Angler"); the other
+  choice, Lady Lacquer, is dropped. The old name leaves DESIGN and is kept as no alias. The name is never translated into
+  Japanese and never takes an honorific suffix. `GeneralId` `angler`, labelled "AI General".
+- **Who she is.** An older castle keeper in the same armor kit as the men (6.3; no shaped breastplate) over plum cloth,
+  with a plum sleeveless surcoat (jinbaori, the commander's own outer layer of the period) carrying the side's crest on
+  its back. Weathered hands, practical and dry: a patient angler, not a courtier. Her humour comes from her fishing,
+  not from an inscrutable courtesy, and her tactics are the period's own (the tsuri-nobuse lure and field ambush), not a
+  woman's wiles. Her hair is long, worn straight or tied low at the back: no bun, no ornamental hairpins, no white face
+  (Edo looks and the geisha cliché). Her folding war fan (gunsen) has black-lacquered ribs and iron guards, a plum or
+  plain ground carrying the side's ring or diamond and never a disc (6.10), and a small fishing float tied to its cord;
+  it is not the rigid gunbai of the War Fan power (3.3). Women held and defended castles in the period, so she is a
+  castle lord, not a schemer: she is inspired by castle keepers such as the widow who held Tsurusaki Castle against the
+  Shimazu in 1586 with pits and guns, but she is no real person and never presented as one (not Myōrin, not Lady
+  Otsuya, not Ii Naotora, whose very identity is disputed), with no nun's hood and no Buddhist name. In strings she is
+  only a "castle lady" or the "General", never "onna-bugeisha", "onna-musha" or "female samurai".
+- **Guards against the "dragon lady".** She is the age's only Japanese character with a face and a voice, and her brief
+  stacks a lure, a false retreat and an ambush; drawn carelessly, those make the polite schemer the ledger bans.
+  **Art:** a frank three-quarter portrait; no fan held before the face, no sidelong glance or sly smile, no long nails, no
+  seductive pose, no mystic calm aura; the only joke is the float bobbing on her fan cord. **Copy:** no "cunning",
+  "treacherous", "sly", "serpent", "spider" or "web" in any string about her (5.2). **Sound:** her cue is stately and
+  dry, never sinister (8). The second written pass checks her portrait at the pilot gate.
 - **Lines** (A16.28: friendly, no taunt): personality "Lure and ambush"; signature "Gives ground to lure your Heavies onto
   her pikes and guns, rises from the grass behind your shooters, and pushes right after you evolve."; VS line
   **"After you."**; emote-wheel quote **"Ah, a nibble."**, from her own fishing (the float on her fan's cord bobs when
@@ -1123,7 +1248,7 @@ water only on bridges, no kites on the map.
 - **Profile:** a new `Personality` `ambush`; tiers V-VIII; weights aggr 40, turret 60, economy 50, greed 50, patience
   90, legendary 40, hold 85. No hidden bonus (D7).
 - **Her rules** (WP3, about 1 agent-day; all from public information):
-  1. She holds at her flag with Pike Pairs and ready Foot Samurai in front and Teppō Gunners behind.
+  1. She holds at her flag with Pike Pairs and ready Foot Samurai in front and Teppo Gunners behind.
   2. **The lure:** when the player's Heavy, charger or Legendary comes within 300 lu of her front, she sets Back for up
      to 4 s, so her front gives ground into her shooters' range, then Hold again.
   3. **The ambush:** she casts Tall Grass when the player's front passes mid-lane with two or more shooters behind it.
@@ -1167,12 +1292,12 @@ forever (`wp.shogun.l01`-`l10`, `s1`, `s2`).
 |---|---|---|---|---|---|
 | L1 | intro, −1 | Mama Moss (holds ready samurai at her flag; tier II never baits, so her Stirrup Spears are cut too) | `w1.shogun` | 40 Amber; **teaches the First Cut** (`warPath.teach.firstCut`) | **Hand on the Hilt** |
 | L2 | practice, 0 | Captain Kettle (Stirrup Spears and Horo Riders into your samurai) | `w2.medieval` | 40 Amber | **Planting Season** (farmer-soldiers went home to plant the rice) |
-| L3 | mix, 0 | Ada & Ivo | `w2.medieval` | 40 Amber; the Wound Doctor; First Arrows | **Whistles at Dawn** (battles opened with whistling arrows at first light) |
+| L3 | mix, 0 | Ada & Ivo | `w2.medieval` | 40 Amber; the Wound Doctor; First Arrows | **Whistles at Dawn** (in the older custom, a whistling arrow opened the fight) |
 | L4 | feature, 0 | Sgt. Boomsworth (the Province Breaker and the Bomb Sling) | `w2.medieval` | 40 Amber; the Barracks Row camp; "take the tower" once victory rules ship (A18.7.3), the default goal until then | **Take the Gate** |
-| L5 | **Lieutenant**, +1 | Baroness Ledger | `short.bronze` | 60 Amber; Flooded Paddies | **Paid in Rice** (stipends and taxes were counted in rice, by the koku) |
-| L6 | relief, −1, Power Hour | Pip Quickstep | `w1.shogun` | 40 Amber; the Water Chestnuts | **Tea for Everyone** (the great open tea gathering of 1587) |
-| L7 | ramp, 0, Sudden Siege | Captain Kettle | `w2.medieval` | 40 Amber; Morning Fog | **Fog on the River** (the river fog of 1561) |
-| L8 | counter puzzle, +1 (punishes Heavies) | Rook (pikes, naginatas and Teppō Gunners behind his Earthen Wall: bots bring the age's first wall by id, `botFortCard`, so the Horse Fence is no bot pick) | `w2.medieval` | 40 Amber (the puzzle is not Hard-marked); the Corner Tower | **Pikes Before Horses** |
+| L5 | **Lieutenant**, +1 | Baroness Ledger | `short.bronze` | 60 Amber; Flooded Paddies | **Paid in Rice** (by the end of the period, stipends and taxes were counted in rice, by the koku; earlier many eastern lords assessed land in cash) |
+| L6 | relief, −1, Power Hour | Pip Quickstep | `w1.shogun` | 40 Amber; the Water Chestnuts | **Tea for Everyone** (the great open tea gathering of 1587 in Kyoto; the hint names no host, and the copy pass reads the notice text of the Kitano gathering before it keeps "Everyone") |
+| L7 | ramp, 0, Sudden Siege | Captain Kettle | `w2.medieval` | 40 Amber; Morning Fog | **Fog on the River** (the river fog of the Kawanakajima story, 1561, as the chronicles tell it) |
+| L8 | counter puzzle, +1 (punishes Heavies) | Rook (pikes, naginatas and Teppo Gunners behind his Earthen Wall: bots bring the age's first wall by id, `botFortCard`, so the Horse Fence is no bot pick) | `w2.medieval` | 40 Amber (the puzzle is not Hard-marked); the Corner Tower | **Pikes Before Horses** |
 | L9 | **spike**, +1 | Madame Tempest | `w2.medieval` | 60 Amber; Pikes Down | **Badges, Not Banners** (on a night attack the back banner stayed behind, and men wore small shoulder and helmet badges to know each other) |
 | L10 | **boss**, +2 | **Lady Angler** (bot level 5) | `w4.stone` | 60 Amber; Silver Capsule; the War Kite | **Lady Angler's Moat** |
 | s1 | side (after L5) | Madame Tempest (rings the Big Drum) | `w2.medieval` | 40 Amber; the Big Drum | **The Gate Drum** (the castle drum that beat the opening and closing of the gates) |
@@ -1185,15 +1310,15 @@ The 20-star milestone grants the Covered Pit. A18.7.5 gains the row "Samurai L1:
 | General | Troops | Turrets | Power(s) |
 |---|---|---|---|
 | Pip (no Anti-heavy) | Whistle Archer, Foot Samurai, Stirrup Spear, Gate Mallet, Wound Doctor, Pike Pair, Pot Lobber | Arrow Slit, Stone Drop | Powder Pots |
-| Captain Kettle (raids and charges) | Pike Pair, Whistle Archer, Stirrup Spear, Teppō Gunner, Lineage Reciter, Horo Rider, Foot Samurai | Stone Drop, Arrow Slit | Tall Grass |
-| Mama Moss (walls and shooters) | Foot Samurai, Whistle Archer, Stirrup Spear, Teppō Gunner, Conch Signaller, Bamboo Bearer, Far Shot | Bomb Sling, Stone Drop | Powder Pots |
-| Baroness Ledger | Foot Samurai, Whistle Archer, Stirrup Spear, Teppō Gunner, Rice Steward, Province Breaker, Gate Mallet | Arrow Slit, Fence Volley | War Fan |
-| Sgt. Boomsworth (artillery) | Foot Samurai, Far Shot, Stirrup Spear, Teppō Gunner, Province Breaker, War Kite, Whistle Archer | Bomb Sling, Arrow Slit | Powder Pots |
-| Ada & Ivo | Foot Samurai, Whistle Archer, Stirrup Spear, Teppō Gunner, Wound Doctor, Naginata Guard, Pot Lobber | Arrow Slit, Fence Volley | Powder Pots |
-| Rook (Shatter and braced answers) | Foot Samurai, Whistle Archer, Gate Mallet, Teppō Gunner, Province Breaker, Pike Pair, Naginata Guard | Gun Loophole, Bomb Sling | Powder Pots |
-| Madame Tempest (two powers) | Foot Samurai, Whistle Archer, Stirrup Spear, Teppō Gunner, Wound Doctor, War Kite, Conch Signaller | Arrow Slit, Fence Volley | Big Drum and First Arrows |
-| The Warden (Legendaries, L9) | Foot Samurai, Whistle Archer, Stirrup Spear, Teppō Gunner, Castle Lord, Province Breaker, Lineage Reciter | Arrow Slit, Fence Volley | Tall Grass |
-| Lady Angler | Pike Pair, Foot Samurai, Whistle Archer, Teppō Gunner, Naginata Guard, Rice Steward, Bamboo Bearer | Arrow Slit, Long Gallery | Flooded Paddies and Tall Grass |
+| Captain Kettle (raids and charges) | Pike Pair, Whistle Archer, Stirrup Spear, Teppo Gunner, Lineage Reciter, Horo Rider, Foot Samurai | Stone Drop, Arrow Slit | Tall Grass |
+| Mama Moss (walls and shooters) | Foot Samurai, Whistle Archer, Stirrup Spear, Teppo Gunner, Conch Signaller, Bamboo Bearer, Far Shot | Bomb Sling, Stone Drop | Powder Pots |
+| Baroness Ledger | Foot Samurai, Whistle Archer, Stirrup Spear, Teppo Gunner, Rice Steward, Province Breaker, Gate Mallet | Arrow Slit, Fence Volley | War Fan |
+| Sgt. Boomsworth (artillery) | Foot Samurai, Far Shot, Stirrup Spear, Teppo Gunner, Province Breaker, War Kite, Whistle Archer | Bomb Sling, Arrow Slit | Powder Pots |
+| Ada & Ivo | Foot Samurai, Whistle Archer, Stirrup Spear, Teppo Gunner, Wound Doctor, Naginata Sweeper, Pot Lobber | Arrow Slit, Fence Volley | Powder Pots |
+| Rook (Shatter and braced answers) | Foot Samurai, Whistle Archer, Gate Mallet, Teppo Gunner, Province Breaker, Pike Pair, Naginata Sweeper | Gun Loophole, Bomb Sling | Powder Pots |
+| Madame Tempest (two powers) | Foot Samurai, Whistle Archer, Stirrup Spear, Teppo Gunner, Wound Doctor, War Kite, Conch Signaller | Arrow Slit, Fence Volley | Big Drum and First Arrows |
+| The Warden (Legendaries, L9) | Foot Samurai, Whistle Archer, Stirrup Spear, Teppo Gunner, Castle Lord, Province Breaker, Lineage Reciter | Arrow Slit, Fence Volley | Tall Grass |
+| Lady Angler | Pike Pair, Foot Samurai, Whistle Archer, Teppo Gunner, Naginata Sweeper, Rice Steward, Bamboo Bearer | Arrow Slit, Long Gallery | Flooded Paddies and Tall Grass |
 
 The Warden's `signatureCards` gains the Castle Lord; Boomsworth's gains the Province Breaker. Only The Warden brings a
 Legendary (A6.8). No General brings the Wall Miners (4.9: the region must not front-run Gunpowder L1's Underground
@@ -1220,45 +1345,97 @@ reach players who claimed those nodes before the age through the migration (3.5)
 
 ## 8. Music and sound brief (for the audio project, items 53 and 54)
 
-- **The idea in sound: jo-ha-kyū**, the slow-building-sudden form of the Noh theatre the warlords loved, which is the
-  age's "stillness, then the strike". The cue's calm layer is jo, the building layer ha, the clash sting kyū.
-- **The theme stays the Ageborn motif** (AUD-3): "Dawn March" on shinobue (the bright bamboo festival flute) over a
-  shime-daiko pulse, the motif kept in its own mode and coloured only by the *yo* scale of folk and festival music, the
-  one the shinobue actually plays (never the *in* scale of Edo koto music and *Sakura Sakura*), so it stays our tune and
-  no borrowed riff. The nōkan (the Noh flute) gives only its piercing high cry (hishigi) as the ornament at phrase ends: the age's
-  cry, not a new melody.
-- **Instruments, real timbres (AUD-1):** drums as period signals, not a wall: one big drum for weight (the jindaiko,
-  the army's signal drum) and the tight shime-daiko for the pulse;
-  shinobue; the nōkan's cry; biwa, the lute of the old war tales, for harmony, menus and the War Path map, its plectrum
-  snap doubling as the age's attack accent; wooden clappers (hyōshigi) for the count-in and the ready accents; the
-  conch (horagai) for the evolve and the War Cry stinger. Not used: koto runs, the breathy shakuhachi "zen" pad,
-  shamisen (Edo, and the samurai-trailer sound), the massed taiko-ensemble wall (kumi-daiko, a 1950s form and the
-  stock "Japan" trailer bed), gong, erhu, and any synthesised voice calls; no voiced words at all.
-- **Structure and intensity:** calm (shime pulse, biwa figures with composed rests, *ma*); building (the big drum
-  enters on the downbeats, the flute climbs); clash (the motif in octaves on flute over driving biwa, the hishigi cry,
-  the one big drum on the downbeats: the weight is in the flute and the biwa, not in more drums). **The held breath:**
-  before a phrase lands the band drops out for half a beat and the big drum lands alone, at most once in 8 bars so it
-  never turns into a gimmick; it is a musical rest, never timed to the lane's cuts, so the audio never stages the film
-  standoff. Overdrive tightens the shime pulse and lifts the flute an octave; Siege is the big drum's heartbeat.
-- **Cues:** `music.shogun` (three layers on the A12 clash rule); `evolve_fanfare_shogun` (a conch call answered by the
-  hishigi and a big-drum roll, then the motif on flute); the Lady Angler boss variant (the motif slowed, one big-drum
-  stroke a bar); the War Path region loop on biwa. The L6 relief level uses the region loop (one tea touch, 6.10).
+- **The idea in sound: jo-ha-kyū**, the slow-building-sudden form Zeami took from gagaku for the Noh theatre the
+  warlords loved (Hideyoshi performed it himself), which is the age's "stillness, then the strike". The cue is one
+  through-composed loop in three sections, jo, ha and kyū, then back to jo (Structure, below).
+- **The theme stays the Ageborn motif** (AUD-3): "Dawn March" on a song-tuned (uta) shinobue, the bright bamboo
+  transverse flute, so the motif sits in tune with the biwa and the evolve's key changes (festival shinobue have equally
+  spaced holes, fit neither Japanese nor Western scales and vary by region, so the flute imposes no scale). The motif
+  keeps its own notes, and the Japanese colour comes from phrasing, not from a scale preset: (1) long notes and phrase
+  ends land on two nuclear tones a perfect fourth apart (for example A and D, after Koizumi Fumio's nuclear-tone
+  theory), and the biwa's answering figures move inside those fourths with one passing tone; (2) the flute and the biwa
+  play the motif together in heterophony, each with its own ornaments, with no pads and no block chords; (3) no
+  pentatonic hook harmonised in parallel fourths, no up-and-down pentatonic runs as flourishes, no hirajōshi or *in*
+  scale preset (the *in* scale is Edo koto music and *Sakura Sakura*); (4) the Dawn March is never made pentatonic by
+  deleting its 4th and 7th (that gives the yonanuki scale of Meiji school songs and enka). The *yo* scale alone is no
+  safeguard: it is the same semitone-free pitch set as the Western "oriental riff". The nōkan (the Noh flute) gives only
+  its piercing high cry (hishigi), the age's cry, not a new melody: its throat tube bends its octaves, so it cannot carry
+  the motif in tune.
+- **Instruments, real timbres (AUD-1):** drums as period signals, not a wall: one war drum for weight (the jindaiko,
+  the army's signal drum) and the tight shime-daiko for the pulse, in spaced, Noh-like strokes with rests; the
+  shinobue; the nōkan's cry; a Satsuma-style biwa, the lute of the old war tales (a buzzing, sawari, short-necked lute
+  played with a very large plectrum that also strikes the wooden body), for harmony, menus and the War Path map, its
+  plectrum striking the body as the age's attack accent (when the Satsuma biwa became a warriors' instrument is
+  disputed, so no string claims a Sengoku origin); the dry crack of the Noh shoulder drum (ōtsuzumi) for the count-in and
+  the ready accents, with the kotsuzumi's softer stroke in jo, both struck alone, without the drummers' shouted calls
+  (kakegoe), which are voices; the conch (horagai) for the evolve and the War Cry stinger, heard only as a battle signal.
+  **Not used:** the wooden clappers (hyōshigi: their documented uses are the Edo kabuki stage and Edo fire watches, the
+  stage picture of "Japan"); koto runs; the breathy shakuhachi "zen" pad (also a religious instrument of the Edo
+  komusō); the shamisen (it arrived from Ryukyu only in the 1560s, its music and image are Edo, and it is the
+  samurai-trailer sound); the sanshin (Ryukyu's, 6.10); the sho and the gagaku court ensemble (imperial court and
+  ceremonial music, not the warlords' field, and the sho's cluster pad is "ancient Japan" shorthand); the massed
+  taiko-ensemble wall (kumi-daiko, a 1951 form and the stock "Japan" trailer bed); the tam-tam gong crash (film
+  shorthand, whatever metal war bells the armies struck); the erhu (Chinese); any synthesised voice calls. No voiced
+  words at all: no "banzai" in any cheer, no kiai shriek or anime attack yell on any unit (the age uses the shared
+  die_bio and effort grunts), and a take with intelligible words is rejected (6.10).
+- **Against the neighbours** (the cues play Medieval, Samurai, Gunpowder in the Medium and Long War): the shime plays
+  spaced strokes with rests, never continuous snare-like rudiments (Gunpowder's fife and snare); the biwa is heard with
+  its buzz and its body strikes, never as clean lute plucks (Medieval's lute); the jindaiko and the conch carry the
+  identity. The back-to-back listen with Medieval and Gunpowder (10.1 rule 2) is a gate on the first take, before the
+  other cues are generated.
+- **Structure** (one loop, after the audio project's ruling of 2026-12-15: the new cues keep the siege heartbeat and
+  drop the intensity and Overdrive layers): jo (shime strokes, biwa figures with composed rests, *ma*, the
+  kotsuzumi); ha (the jindaiko enters on the downbeats, the flute climbs; **the held breath**, once per loop: before a
+  phrase lands the band drops out for half a beat and the big drum lands alone, a musical rest never timed to the lane's
+  cuts, so the audio never stages the film standoff); kyū (the motif in octaves on flute over driving biwa, the one big
+  drum on the downbeats: the weight is in the flute and the biwa, not in more drums); then back to jo. The hishigi
+  sounds at most once in 8 bars and only in jo and ha, never in kyū, where it would sit in the effects' high band. The
+  siege heartbeat (one jindaiko, the same tempo and key) is the only separate stem. An Overdrive variant only if a
+  matched stem can be made, and then with no octave lift for the flute.
+- **Cues:** `music.shogun` (the loop above); `evolve_fanfare_shogun` (a conch call answered by the hishigi and a
+  big-drum roll written as accelerating single strokes on one drum, not a buzz roll, then the motif on flute); the Lady
+  Angler boss variant: the motif slowed in the same mode (no switch to the *in* scale or to minor for menace), one
+  jindaiko stroke a bar, and the biwa answering the flute with a small two-note bob, her fishing float, to match "Ah, a
+  nibble."; stately and dry-humoured, never sinister, with no breathy shakuhachi-like colour, no koto, no whispers and
+  no drones (7.1); the War Path region loop on biwa. The L6 relief level uses the region loop (one tea touch, 6.10).
 - **Sounds** (ZzFX first, three to five variants each for the frequent ones, recorded later through the manifest,
-  panned and faded as A13): `draw_cut` (the blade leaving the scabbard and a short steel ring, 4 variants, rate-limited
-  so many cuts in a frame stack softly), `sheathe_click`, `ready_glint` (a high quiet tick), `draw_caught`,
-  `whistle_arrow` (a rising whistle, rate-limited so a volley is one whistle and an incoming marker is heard),
+  panned and faded as A13): `draw_cut` (a soft wooden release click at the scabbard mouth and a fast air swish; the
+  bright, short metallic accent goes on the cut's contact, steel on lacquered plates, in the high band; the audio
+  project A/B tests it in a crowded fight, and if the contact ring does not read, a quieter, very short ring may sit on
+  the draw, never a long "shing"; 4 variants, rate-limited so many cuts in a frame stack softly), `sheathe_click` (the
+  blade seating in the scabbard mouth), `ready_glint` (a high quiet tick), `draw_caught`, `whistle_arrow` (a hollow-bulb
+  hooting whistle, breathy and woody, never a steel referee whistle or a firework; rate-limited so a volley is one
+  whistle and an incoming marker is heard; checked against a recording of a real whistling arrow before approval),
   `shot_teppo` (a dry crack and a hiss of smoke), `match_blow` (the windup tone), `bamboo_thock`, `horo_flutter`,
   `pike_beat` (wood on armor), `pot_burst` (a clay smash and a dull thump), `mallet_smash`, `naginata_sweep`,
-  `conch_call` (the War Cry stinger; at most once per 4 s a side, the enemy's 3 dB softer), `steward_clap` (wooden
-  clappers for the Rice Porters), `shot_far_shot` (a deep string thrum), `breech_knock` and `shot_breech`, `miner_pick`,
-  `kite_thrum` (a taut line and paper drumming), `reciter_stamp` (a stamp and a blade ring), `lord_trample`,
-  `banner_raise`; turrets `shot_arrow_slit`, `stone_drop_thud`, `shot_gun_loophole`, `shot_bomb_sling`,
-  `gallery_arrows`, `fence_volley` (one big crack rippling down the fence); powers `pw_powder_pots`, `pw_paddies`,
-  `pw_pikes_down`, `pw_big_drum` (one enormous stroke with a long room tail), `pw_tall_grass`, `pw_war_fan`,
-  `pw_first_arrows`, `pw_fog`; `evolve_fanfare_shogun`; the collapse's `base_debris_tile`. Sound is an S1 (F1's rule):
-  every id exists before the switch.
-- **Mix:** music under the effects (about −21 LUFS, item 53); the cut's ring and the whistle in a high band of their own
-  so they cut through a crowded fight; Lite and Reduce motion keep all of them.
+  `conch_call` (the War Cry stinger: one to three signal blasts, each a low hoarse note that steps up to a higher
+  overtone and wavers, in dry open air with a valley echo, never with chanting, bells, drones or a temple ambience; at
+  most once per 4 s a side, the enemy's 3 dB softer), `steward_knock` (a plain wood-on-wood knock of the steward's
+  measuring box for the Rice Porters, never a kabuki clapper call), `shot_far_shot` (a deep string thrum),
+  `breech_knock` and `shot_breech`, `miner_pick`, `kite_thrum` (a taut line and paper drumming), `reciter_stamp` (a
+  stamp and a blade ring), `lord_trample`, `banner_raise`; turrets `shot_arrow_slit`, `stone_drop_thud`,
+  `shot_gun_loophole`, `shot_bomb_sling`, `gallery_arrows`, `fence_volley` (one big crack rippling down the fence);
+  powers `pw_powder_pots`, `pw_paddies`, `pw_pikes_down`, `pw_big_drum` (one enormous stroke with the drum's own long
+  decay and an outdoor echo: a battlefield, not a hall), `pw_tall_grass`, `pw_war_fan`, `pw_first_arrows` (one whistling
+  arrow, then the volley), `pw_fog`; `evolve_fanfare_shogun`; the collapse's `base_debris_tile`. Sound is an S1 (F1's
+  rule): every id exists before the switch.
+- **Mix:** music under the effects (about −21 LUFS, item 53); the cut's contact ring and the whistle in a high band of
+  their own so they cut through a crowded fight, with a dynamic EQ dip on the music bus in that band, set by measurement
+  and checked on a spectrogram of a recorded battle (AUD-4); Lite and Reduce motion keep all of them.
+- **Prompt and curation sheet** (generators converge on the average, X-1, and culture labels invite the stock cue the
+  ledger bans): (1) name every instrument by a physical description, never a culture label; banned prompt words:
+  "Japanese style", samurai, oriental, Asian, zen, ancient, mystical, epic, cinematic, trailer, "taiko ensemble", koto,
+  shakuhachi, gong, erhu, pentatonic, "samurai battle cry", "Japanese war cry", and for the conch also shofar,
+  didgeridoo, Tibetan, temple and monk; a crowd is "a distant army of men shouting together, outdoors"; (2) one sound
+  per sound-effect generation (the conch, a drum stroke and a plectrum strike each on its own); (3) by ear at curation:
+  shinobue, not shakuhachi, piccolo or fife; biwa buzz, not guitar, oud or a pipa-style tremolo; horagai, not shofar or
+  brass; jindaiko, not an orchestral bass drum or timpani; the nōkan cry, not a whistle; no gong anywhere in a take,
+  tails included; no voice of any kind. Starting prompts: shinobue "bright high bamboo transverse flute, airy tone,
+  quick finger-tap grace notes"; jindaiko "one large barrel drum struck with heavy wooden sticks, deep boom with a woody
+  body knock, open air"; ōtsuzumi "shoulder hand drum, one very dry sharp high crack, close, no reverb"; conch "single
+  conch shell trumpet blown like a horn, a low hoarse brassy blast that steps up to a higher note and wavers, outdoors,
+  distant valley echo"; nōkan "noh flute, one shrill piercing overblown high cry with breath noise, short, then
+  silence".
 
 ---
 
@@ -1266,7 +1443,8 @@ reach players who claimed those nodes before the age through the migration (3.5)
 
 ### 9.1 Phasing (item 15 6.5)
 
-1. **Design, now (about 2 agent-days with the DESIGN write-in):** this pass; the owner's two answers (10.2); the lead
+1. **Design, now (about 2 agent-days with the DESIGN write-in):** this pass; the owner's two answers (10.2, given
+   2026-12-25) and the written cultural review that followed them; the lead
    writes the age into DESIGN ("DESIGN text to add" below); the art brief and the respect sheet go to the next art
    round's queue; the copy pass runs its web checks.
 2. **Contracts, with drop 3's contract pass (WP0 bumps once):** `PendingAgeId` (`'shogun'`) and `PendingGeneralId`
@@ -1275,8 +1453,8 @@ reach players who claimed those nodes before the age through the migration (3.5)
    The sim kind is built inert during drop 3, so no golden moves.
 3. **The art pilot, during drop 3, on the first free Blender slot:** the body kit, the three Common starters and the
    Tenshu blockout on the contact sheet of 6.11. **The owner's look check is a gate:** nothing else is modelled until it
-   passes.
-4. **Art on both Blender slots, beside drop 3, as item 56 frees them:** the other 17 troops (the Teppō Gunner and the
+   passes; the second written cultural pass checks the same sheet against the review's art guards.
+4. **Art on both Blender slots, beside drop 3, as item 56 frees them:** the other 17 troops (the Teppo Gunner and the
    War Kite's rig first), then the world (turrets, forts, the hidden units, the base, its collapse and three skins), then
    the scene kit and the scenes at item 56's bar, and the region map. The longest pole.
 5. **After drop 3's switch-on:** the content overlay (`contentFor({ shogun: true })`), the `shogun` rows of the per-age
@@ -1284,11 +1462,13 @@ reach players who claimed those nodes before the age through the migration (3.5)
    plans, meta and save (the windows, the region and its neighbour's shift, the Trophy Road, arenas, the migration with
    its Road catch-up), UI, effects and view, the golden on a fixture copy, the tools and gates; then tuning on the
    regenerated matrix.
-6. **Release:** REVIEW (the AI tells pass, the respect sheet item by item, the culture read of 10.2), the owner's video
+6. **Release:** REVIEW (the AI tells pass, the respect sheet item by item, the written cultural pass on the finished
+   set, 10.2), the owner's video
    check, and one switch-on commit: `AgeId` gains `shogun` and `GeneralId` gains `angler` (the pending ids fold in), the
    live `ageScale` row, `AGE_LIST` and the windows, the save's `AGE_IDS` and the save version, the eight-age Long War,
    the live hash and `SIM_VERSION` by the drop policy. The release note in one line: "The Samurai Age arrives between the Medieval and
-   Gunpowder ages. The Long War now runs through all eight ages."
+   Gunpowder ages. The Long War now runs through all eight ages." The notes add one honest line: the age's cultural
+   review was written from named sources, without a reader of Japanese background, and corrections are welcome.
 
 Wall clock: about four to five weeks after drop 3's switch-on, with the art running beside drop 3; a second pilot round
 after the owner's look check adds about a week.
@@ -1313,7 +1493,7 @@ after the owner's look check adds about a week.
 | Audio (WP6) | 2-3 |
 | Tools, gates and tests (WP12), with `draw_hold`, `spot_ball`, the First Cut scenarios and the bait check | 2-3 |
 | Tuning | 5-7 |
-| Review and release (the culture read is a person's hour, no agent-days) | 1.5-2 |
+| Review and release (with the second written cultural pass on the finished set; the pilot-sheet pass sits in the art line) | 1.5-2 |
 | **Total** | **about 51-69** |
 
 Against item 15's 48-65: about +1 for the scene kit pieces (no other age has these roofs, plinths, paddies or trees, so
@@ -1330,8 +1510,9 @@ below saves about 1-1.5.
 | Mirror cuts look random | A9a's hash decides, the same on every replay; a sim test |
 | Held lines of ready samurai, or spotted long range, stall wars | `draw_hold`, `spot_ball`, the held-ball rows within +5 of live; the AI's held-ball answers (arcs, powers, bait) |
 | The Horo Rider swings early Medium Wars; the Wall Miners bring tunnels two ages earlier | no damage cut on the cape; fourth in the hold-back order; the new-player report adds Medium Wars against tiers II-IV and counts tunnels beside raids; no General brings the Wall Miners; a card-neutral Tunnel hint |
-| A real culture in a funny cartoon | the respect sheet and cliché ledger (6.10); names by job and object (5.1); fictional crests only; women drawn as soldiers; the pilot gate with the owner; a culture read before release (owner question 2) |
-| Samurai beside knights and musketeers | no hand shields, the boxy body, the broad helmet, the back banner and the conical hat; silhouettes beside both neighbours at the pilot |
+| A real culture in a funny cartoon | the respect sheet and cliché ledger (6.10) with the age's word lint (5.2); names by job and object (5.1); fictional crests only, bare and fixed; women drawn as soldiers; the pilot gate with the owner; the written cultural review from named sources before any art and a second written pass on the pilot sheet and the finished set (owner decision 2026-12-25) |
+| A written review misses what a Japanese reader would catch, above all in images and music | the review states its limits and its unverified points; the art guards are checked on the art itself, not only on the text; the release note says how the review was made; if a person of Japanese background ever offers a read at no cost, take it |
+| Samurai beside knights and musketeers | no hand shields, the squared body in two armor classes, the broad helmet, the back banner and the low war hat; silhouettes beside both neighbours at the pilot |
 | Four long weapons and three bows read alike | length bands, heads, hats and stances (6.3); G4 on the duel profiles; the pilot sheet checks them first |
 | The colour rule against lacquer red, indigo and gold | black, cedar and hemp large; muted reds and indigo-greys; red and gold as accents; gilt in pale old gold under 40%; the gallery test |
 | Players try to shoot the kite | the crew carries the HP bar and the ground ring, the line draws from the winch, the kite falls when the crew dies, and the card says "kill the crew" |
@@ -1344,7 +1525,7 @@ below saves about 1-1.5.
 
 ### 9.4 Cut list, from the top
 
-1. The Epic and Legendary troop skins (Paper Horse, Festival Doll) and Fish on the Ridge go to the next cosmetics round
+1. The Epic and Legendary troop skins (Paper Horse, May Doll) and Fish on the Ridge go to the next cosmetics round
    (item 15 6.8 line 5); the Scarecrow ships.
 2. The Water Siege (the Epic scene) goes to the next round; The Stone Haulers and Cedar Pass ship.
 3. Lady Angler stays off the Ladder pool (her tiers) until she is tuned; all eight of her plans stay in content, since
@@ -1354,7 +1535,7 @@ below saves about 1-1.5.
 6. The tier VII "prefer Hold while chargers are scouted" AI rule.
 
 **Never cut:** the First Cut and every signature from the first day; its tells; the pilot gate; the respect sheet and
-the culture read; the eight-age Long War; the gates; the colour rule; the logic checks on every scene; nothing owned
+the written cultural passes; the eight-age Long War; the gates; the colour rule; the logic checks on every scene; nothing owned
 lost in the migration.
 
 ---
@@ -1367,7 +1548,7 @@ lost in the migration.
 |---|---|---|
 | 1. Specific, not average (X-1, GD-1, COPY-5) | **yes** | one idea of the age's own ("ready beats strong", from the first cut to the first volley); every card, turret, power, fort and level carries a period reason (3, 5.1); the genre average (ninja, blossoms, gongs, "honour", the giant swordsman) is refused by name (6.10). Watch, and named: the hook borrows the most common samurai trope, the quick-draw duel of film (the *Sanjuro* and Zatoichi standoff) and games (Ghost of Tsushima's Standoff: wait sheathed, kill whoever steps in), and "First Cut" is also a familiar card-game idea of striking first. What is Ageborn's own: the sheathe cycle as a visible state, the pike that beats it, bait as the lesson, and the mirror rule; the standoff beat (stillness, one cut, a delayed fall) is in the ledger, so no clip, sound, cue or line stages it, and section 2 says honestly that the sword was the period's sidearm |
 | 2. Seen in its set before it ships (X-3, ART-6) | **to do, gated** | the pilot sheet and the owner's look check (6.11), then the 20 troops at game scale beside Medieval's and Gunpowder's 40, the six turrets in a row, the three scenes beside Castle Hills and Star Fort Coast, three real battles at 844 × 390 and 1280 × 720, the cues played back to back with Medieval's and Gunpowder's |
-| 3. No residue (X-5, COPY-1, GD-11) | **yes, planned** | rows ship `released: false` until their art is in; the string lint and the placeholder test; "Lady Kaede" removed from DESIGN, not kept as an alias; the working names of the drafts (Swordsman, Ashigaru Pikes, Kite Flyer, Rearguard, Falconer, Ōzutsu Crew) and of the reviewed design (Shield Roller, Horse Guard, Great Bow, Name Caller, Village Headman, Farmer, Ashigaru Levy, Pike Wall, Castle Terraces, Mountain Fort, Commander's Hill, Golden Keep) never reach a string |
+| 3. No residue (X-5, COPY-1, GD-11) | **yes, planned** | rows ship `released: false` until their art is in; the string lint and the placeholder test; "Lady Kaede" removed from DESIGN, not kept as an alias; "Gonbei" (the Japanese "John Doe", which would read as placeholder residue on an opponent list) out of the Commander names; the working names of the drafts (Swordsman, Ashigaru Pikes, Kite Flyer, Rearguard, Falconer, Ōzutsu Crew) and of the reviewed design (Shield Roller, Horse Guard, Great Bow, Name Caller, Village Headman, Farmer, Ashigaru Levy, Pike Wall, Castle Terraces, Mountain Fort, Commander's Hill, Golden Keep, Naginata Guard, Festival Doll, Lady Lacquer) never reach a string |
 | 4. One measured look (ART-6, ART-10) | **yes** | the A11 style, outline, scale bands and a palette row checked against the colour rule (6.1); effects in cutout cel shapes, no borrowed brush style |
 | 5. Detail with a purpose (ART-1, ART-5) | **yes** | focal detail at the hilt, the crest, the match and the banner; quiet lacquer planes with one highlight; materials read in greyscale |
 | 6. Things must work (ART-2, ART-3, ART-7, ART-9) | **yes, written in** | the kite on its line above its crew (one wind for both sides), the bundle's ropes and its prop (carried, never rolled), the Water Siege's plan view, the bow gripped below its centre, the sword edge-up in the sash, the banner pole in its holder, the roofs in their frame, every paddy fed and level, smoke from gable vents, the plinth's foot; the kit pieces (6.8) and the scene checks (6.9) |
@@ -1376,7 +1557,7 @@ lost in the migration.
 | 9. Plain and specific copy (COPY-2, -3, -4, -7, -8) | **yes** | the keyword templates; no em dashes; counts as words, measures as digits; one term per concept ("First Cut", never "Draw"; "Tall Grass", never "Ambush") |
 | 10. Names and flavour by method (COPY-5, -6, -9, GD-9) | **yes, with the copy pass's web checks to finish** | every name has a method (5.1); the lifts avoided are listed (5.2), *Seven Samurai*'s elder, Shogun 2's "Yari Wall" and the neighbours' one-word swaps among them; no card flavour lines (there is no slot); the age's name is a recorded exception (5.4); the boss is renamed off a film; Danish by a native reader in v1.1 |
 | 11. Distinct or cut (GD-1 to GD-6, GD-10) | **yes, watched** | 20 families on 20 troops, one new; G4's watch list; the cross-age look-alikes the judges found are fixed (below) |
-| 12. Music with a theme, under the effects (AUD-1 to AUD-7) | **yes, briefed** | the Ageborn motif on a real flute in its own mode with *yo* colour (no *in*-scale riff), jo-ha-kyū sections, drums as period signals (no taiko-ensemble wall), the held breath rationed and never timed to a cut, music under the effects, variants for frequent sounds, no voiced words |
+| 12. Music with a theme, under the effects (AUD-1 to AUD-7) | **yes, briefed** | the Ageborn motif on a song-tuned flute in its own mode, its Japanese colour from nuclear-tone phrasing and heterophony (no pentatonic hook in fourths, no *in*-scale riff), jo-ha-kyū sections in one loop, drums as period signals in spaced strokes (no taiko-ensemble wall, no snare rudiments), the held breath once per loop and never timed to a cut, the hishigi kept out of the effects' band, music under the effects, variants for frequent sounds, no voiced words, no banzai or kiai, and a prompt sheet that bans culture labels |
 
 **GD-5's check: every troop's role in five words** (sorted, no two alike):
 
@@ -1387,15 +1568,15 @@ lost in the migration.
 | Castle Lord | rides through small troops | Province Breaker | heavy shot from very far |
 | Conch Signaller | signals advance: faster, harder | Rice Steward | sends porters to soak cuts |
 | Far Shot | high arcs from far back | Stirrup Spear | charges after a clear run |
-| Foot Samurai | cuts first, spoils the swing | Teppō Gunner | ball through armor and behind |
+| Foot Samurai | cuts first, spoils the swing | Teppo Gunner | ball through armor and behind |
 | Gate Mallet | smashes shields and armor cuts | Wall Miners | dig under, surface at gate |
 | Horo Rider | rides past shooters to base | War Kite | fire pots burn shield walls |
 | Lineage Reciter | keeps cutting one armored foe | Whistle Archer | marks targets for long bows |
-| Naginata Guard | slows legs, stops the charge | Wound Doctor | heals the two most hurt |
+| Naginata Sweeper | slows legs, stops the charge | Wound Doctor | heals the two most hurt |
 
 **Cross-age look-alikes** (GD-5 across neighbours that share two-age windows):
 
-- **Fixed in this pass:** the Teppō Gunner was Gunpowder's Wall Gunner one age early (Rare Anti-heavy, Aimed Shot, ×3,
+- **Fixed in this pass:** the Teppo Gunner was Gunpowder's Wall Gunner one age early (Rare Anti-heavy, Aimed Shot, ×3,
   the same numbers scaled): it pierces now, with no aim, and pays for pierce and air hits with 180 HP and a 2.6 s
   reload (about 11% under the Wall Gunner's damage per second scaled to P 1.57). The Stone Drop was the Pitch Cauldron
   scaled by P (14 → 16 per 0.5 s to four): it drops one heavy stone every 2.0 s on at most two leaders, with a 0.3 s
@@ -1415,16 +1596,16 @@ lost in the migration.
   opposite targets. The Wall Miners and Industrial's Sapper share Tunnel two ages apart and never meet in a two-age
   window.
 
-### 10.2 Questions for the owner (only real decisions)
+### 10.2 The owner's questions, answered on 2026-12-25
 
-1. **May the boss be renamed, and to what?** The plan you approved (D4) called her Lady Kaede, but that is the villain
-   of a famous samurai film (*Ran*, 1985), and the game must not borrow names. **Recommended: Lady Angler**, who
-   "fishes" for your heavy troops with a fake retreat and an ambush. The other choice: **Lady Lacquer**, after the
-   age's black lacquer and her patience.
-2. **Who reads the age for cultural respect before it ships?** Nothing may cost money, so no paid reader.
-   **Recommended:** a person with a Japanese background you know, who will spend about an hour on the names, a contact
-   sheet of the troops and scenes, and a minute of the music; we send a short page before release and fix what they
-   find. Without one, we ship on a written self-review against named sources and say so in the release note.
+1. **May the boss be renamed, and to what?** The plan approved in D4 called her Lady Kaede, the villain of *Ran*
+   (1985). **Answer: Lady Angler** ("Bossen skal hedde Lady Angler"); Lady Lacquer is dropped.
+2. **Who reads the age for cultural respect before it ships?** Nothing may cost money, so no paid reader, and the owner
+   knows no one of Japanese background. **Answer: a written review from named sources, before any art.** It is
+   [item15-samurai-cultural-review.md](item15-samurai-cultural-review.md); its musts and clear shoulds are applied in
+   this document. A second written pass checks the pilot sheet and the finished set against its art guards, the
+   release note says how the review was made, and a free read by a person of Japanese background is taken if one is
+   ever offered.
 
 Decided in this pass, inside the approved recommendation, and only reported: the keyword is "First Cut"; the war kite
 flies above its crew on a line, so Gunpowder's balloon stays the first air unit; the pikes are a pair (the squad rule);
@@ -1432,6 +1613,11 @@ the starter Anti-heavy pierces instead of aiming; the rice porters replace the f
 it falls. Changed after the adversarial review, also only reported: the renames of 5.1 (Bamboo Bearer, Stirrup Spear,
 Far Shot, Lineage Reciter, Rice Steward and Rice Porter, Levy Recruit, Pikes Down, the base skins, the classic scene
 and four level names), the age's name recorded as a copy-guide exception, and Lady Angler's plans for all eight ages.
+Changed after the written cultural review, also only reported: Naginata Guard becomes Naginata Sweeper (Guard is a
+rule word), Festival Doll becomes May Doll (the right festival), the Teppo Gunner and the Commander names drop their
+macrons in strings (the fonts have no ō), Gonbei and Tome leave the Commander names, `steward_clap` becomes
+`steward_knock`, and the ledger, the armor, the war hat, the crests, Lady Angler's brief and the music brief gain the
+review's guards; no number or mechanic changed.
 
 ---
 
@@ -1449,23 +1635,23 @@ other goes to the owner (the boss's name).
 | The counter by reach | the caught rule (identity), widened to a cut still in its windup so a pike's first hit always wins | nothing: a new rule that makes "pikes beat swords" literal |
 | State on screen | the pose is the state; the glyph only as a G10 lever (art) | play's "ready" icon on every sheathed samurai, against A18.17.1's one-icon budget |
 | Stuns and displacement | play's stun clause kept; knockback, pull and drag dropped (identity) | play's wider clause and art's five-phase machine (a stun returning a sheathe to drawn) |
-| The age's gun | the Teppō Gunner with Pierce (identity) | play's Aimed Shot (the Wall Gunner's twin) and art's Common Matchlock (the Crossbowman's) |
+| The age's gun | the Teppo Gunner with Pierce (identity) | play's Aimed Shot (the Wall Gunner's twin) and art's Common Matchlock (the Crossbowman's) |
 | The summoner | identity's summoner idea, recast after review as a provisions officer (Rice Steward) and his Rice Porters; identity's Village Headman with bamboo-spear Farmers was *Seven Samurai*'s picture | play's Falconer and its goshawks (invented war hawks, an air summon in an age with no flyer) |
 | The kite | tethered, above its crew on a catenary, at most 130 lu up, falling like a leaf (art) | play's kite "above and ahead" (two winds), identity's free-flying gunship |
 | Scenes | The Stone Haulers (play's and art's Castle Terraces, renamed off Medieval's Castle Hills), Cedar Pass (identity and art, without a tea hut), The Water Siege (art, replanned from a plan view, its curtain camp replaced by bag gangs and watch huts) | play's Ford of Banners (a second curtain camp) and Kite Dunes (a kite gimmick on later customs) |
 | Base | the Tenshu, art's collapse (the plinth survives) and evolve morph; identity's awake shachi on Fish on the Ridge | play's generic collapse kit |
 | Base skins | Earth and Timber, Curtain Camp, Fish on the Ridge (the drafts' Mountain Fort, Commander's Hill and Golden Keep, renamed off generic adjective-and-noun names) | play's Water Castle (a second lake castle beside The Water Siege); art's Heron Keep and Crow Castle (the nicknames of real castles) |
-| Troop skins | Scarecrow, Paper Horse (play), Festival Doll (art) | play's Ink-Wash Lord (another game's brush style against A11's cutout look) |
+| Troop skins | Scarecrow, Paper Horse (play), May Doll (art's Festival Doll, renamed after the cultural review) | play's Ink-Wash Lord (another game's brush style against A11's cutout look) |
 | The Legendary heavy | the Banner Taker: an armored lord at a heavy's height whose pole of captured banners carries him into the Legendary band, the banners as the Rampage tell (identity's device, our object) | play's Rearguard, "a giant with a sword longer than he is tall" (TABS's Samurai Giant) and a name at odds with its mechanic; identity's gourds (a real lord's standard) |
 | The Castle Lord's helmet | a crest of our own; his cues are the crest, the big horse and the signal baton, and the tall pole is the Banner Taker's alone | the catfish-tail kabuto (a famous lord's helmet) |
 | The Epic turret | Fence Volley, reworded as massed matchlocks | "Three Ranks" and any claim that the doubted three-rank rotation won Nagashino |
 | Respect | identity's cliché ledger merged with art's respect sheet; the ground-ring crest on every banner; real lacing styles as team colours | prose promises |
-| The General | Lady Angler's rules (play), "After you." (identity) and "Ah, a nibble." (this pass: identity's "Tea first?" was a fourth tea touch); Lady Lacquer as the owner's other choice | "decided and only reported" (identity); play's "Patience. Something always bites." (it explains the joke) |
+| The General | Lady Angler's rules (play), "After you." (identity) and "Ah, a nibble." (this pass: identity's "Tea first?" was a fourth tea touch); the owner chose Lady Angler on 2026-12-25 | "decided and only reported" (identity); play's "Patience. Something always bites." (it explains the joke) |
 | Music | jo-ha-kyū, the hishigi cry, the conch (identity); the ration rule (art); the Dawn March motif on shinobue (play) | identity's new nōkan theme (AUD-3); koto and shakuhachi (item 15); voice calls |
 | Art process | the pilot gate, the Blender reuse table, the motion notes (art) | modelling all 20 before anyone sees three |
 | Copy and map | identity's L1 and L6 names (no card flavour lines: cards have no slot); Kakinoki Kinsuke for the kite legend; art's harbour with a carrack | play's L3 tea bowl (one tea level is enough) and the "Paddy" surnames |
 | Gates | art's `cut_charge` (now a reported tell scenario), `cut_bait` (now at equal gold, with a control arm), `cut_brace`, `cut_shoot`, `draw_hold`; identity's `draw_reach`; play's `mono_draw`, `spot_ball` and the 15-point bait check | |
-| Resolved here, not in any draft | the Province Breaker (AoE IV's "Ozutsu"), the Long Gallery (the Rake Hook's slot), the Gun Loophole's pierce (the Carronade's twin), six-charge Water Chestnuts (the Wolf Pits' twin), Pikes Down (Stone's Log Roller), Barracks Row (Muster repeats next door; frees the curtain camp for a base skin), the Conch and the War Fan at +20% pace (the A18.2 speed cap), the camp levy at 35% (play said 40%; `economy.fort.levyHpBp` is 3,500), the Foot Samurai at 27 damage (G8's margin); after review: the Stone Drop's own shape (the Pitch Cauldron's twin), the Teppō Gunner's stat budget, the Stirrup Spear's and Castle Lord's counters at equal gold | |
+| Resolved here, not in any draft | the Province Breaker (AoE IV's "Ozutsu"), the Long Gallery (the Rake Hook's slot), the Gun Loophole's pierce (the Carronade's twin), six-charge Water Chestnuts (the Wolf Pits' twin), Pikes Down (Stone's Log Roller), Barracks Row (Muster repeats next door; frees the curtain camp for a base skin), the Conch and the War Fan at +20% pace (the A18.2 speed cap), the camp levy at 35% (play said 40%; `economy.fort.levyHpBp` is 3,500), the Foot Samurai at 27 damage (G8's margin); after review: the Stone Drop's own shape (the Pitch Cauldron's twin), the Teppo Gunner's stat budget, the Stirrup Spear's and Castle Lord's counters at equal gold | |
 
 ---
 
@@ -1501,7 +1687,7 @@ ages · up to 17½ min" and "8 ages · no clock"."
 
 | # | Age (id) | Theme | P | Status | Signature mechanic |
 |---|---|---|---|---|---|
-| 6 | **Samurai** (`shogun`), shown as "Samurai Age" | Japan's warring states (about 1467-1600): from the sword to the first volley guns | 1.57 | new, after signatures drop 3 (owner decision 2026-12-24; D4 yes) | The First Cut: ready swordsmen strike first |
+| 6 | **Samurai** (`shogun`), shown as "Samurai Age" | Japan's warring states (about 1467-1600): from the sword to the matchlock volley | 1.57 | new, after signatures drop 3 (owner decision 2026-12-24; D4 yes) | The First Cut: ready swordsmen strike first |
 
 "The Samurai Age takes the slot the Cosmic Age's merge into the Future frees (queue item 15); it sits at √(1.35 ×
 1.82) ≈ 1.57, so the old split of Medieval to Gunpowder in three (Shogun 1.49, Renaissance 1.65) no longer holds. If
@@ -1523,7 +1709,7 @@ the eight-age Long War and one save version that grants its starter kit."
 
 | Region | Boss | Style | New? |
 |---|---|---|---|
-| Samurai | Lady Angler (owner question; or Lady Lacquer) | Lure and ambush: gives ground to draw your Heavies onto pikes and guns, rises from the grass behind your shooters, pushes right after your evolve | new (personality `ambush`) |
+| Samurai | Lady Angler (owner decision 2026-12-25) | Lure and ambush: gives ground to draw your Heavies onto pikes and guns, rises from the grass behind your shooters, pushes right after your evolve | new (personality `ambush`) |
 
 **A18.7 region note (add after A18.7.1).** "The Samurai region (`wp.shogun.l01`-`l10`, `s1`, `s2`) is inserted between
 Medieval and Gunpowder: base tier III, bot level 4, relief Power Hour, ramp Sudden Siege, L3's Rare the Wound Doctor,
@@ -1538,14 +1724,19 @@ windows become `w2.shogun`, its Lieutenant `short.medieval` and its boss `w4.bro
 | Samurai | lacquer black #23201F, aged cedar #6E5644, undyed hemp #C9BFA8, plaster white #ECE7DB, iron grey #5C6066, faded indigo-grey #4A4E58, plum #4E3247, muted lacquer red #6E4A44, pale old gold #B5A67F (gilt) | gold leaf #C9A54A, vermilion #B5482F, persimmon lacquer #8F4A3E |
 
 Add: "Samurai team zone: the back banner (sashimono) in the team colour with the side's ground-ring shape as its white
-crest (a circle for you, a diamond for the enemy), and the armor lacing a value step darker. No hand shields. The Tenshu
-collapses tier by tier and leaves its curved stone plinth standing (`base_debris_tile` over `base_break_stone`)."
+crest (an empty ring outline for you, one plain diamond outline for the enemy; never filled, quartered, nested or with
+anything inside; drawn once as fixed vector assets), and the armor lacing a value step darker. Two armor classes: the
+samurai's close-fitting, fully laced cuirass (dō-maru, tōsei-gusoku; never the box-shaped ō-yoroi) and the ashigaru's
+plate cuirass with sparse paired cords under the low, wide, lacquered war hat (jingasa). No hand shields. No sun disc or
+rays and no national or shogunal emblem (chrysanthemum, paulownia, hollyhock), as crest or ornament, anywhere in the age
+(the ledger in `docs/design-history/item15-samurai-age.md` 6.10). The Tenshu collapses tier by tier and leaves its
+curved stone plinth standing (`base_debris_tile` over `base_break_stone`)."
 
 **A13, arrangements (add the row) and the evolve list (add `evolve_fanfare_shogun`).**
 
 | Arrangement | Instruments |
 |---|---|
-| Samurai | the Dawn March motif on shinobue in its own mode with *yo* colour (no *in*-scale riff), over the shime-daiko pulse and one big signal drum (jindaiko), biwa carrying the clash with the flute, the nōkan's high cry at phrase ends, conch stingers; layers by jo-ha-kyū; no massed taiko-ensemble wall; a held half-beat rest before the big drum at most once in 8 bars, never timed to a cut; no voices |
+| Samurai | the Dawn March motif on a song-tuned shinobue in its own mode, coloured by phrasing (phrase ends on two nuclear tones a fourth apart, flute and Satsuma-style biwa in heterophony; no pentatonic hook in parallel fourths, no *in*-scale riff), over the shime-daiko in spaced strokes and one war drum (jindaiko), the nōkan's high cry at most once in 8 bars and never in the clash section, the ōtsuzumi's dry crack for the count-in, conch stingers; one loop in jo-ha-kyū sections, with the siege heartbeat as the only separate stem; no massed taiko-ensemble wall, hyōshigi, shamisen, sho, gong or koto; a held half-beat rest before the big drum once per loop, never timed to a cut; no voices, no banzai, no kiai |
 
 **A18.17.2, families table (add the row).**
 
@@ -1571,14 +1762,14 @@ Raider, 3. Brigand, 4. Horo Rider (Samurai), 5. Powder Monkey, 6. Dispatch Rider
 |---|---|---|
 | Foot Samurai (C Infantry, starter; 240 HP, 27 per 1.0 s) | First Cut | Pike Pair, Whistle Archer, Pot Lobber |
 | Whistle Archer (C Ranged, starter) | Spotting: mark 1,000 bp for 2 s | Bamboo Bearer, Stirrup Spear, Far Shot |
-| Stirrup Spear (C Heavy, starter) | Momentum: run-up 140, +50% pace, ×2, knockback 30 | Naginata Guard, Teppō Gunner, Pike Pair (a ready Foot Samurai spoils the charge swing but loses the fight: a tell, not a counter) |
+| Stirrup Spear (C Heavy, starter) | Momentum: run-up 140, +50% pace, ×2, knockback 30 | Naginata Sweeper, Teppo Gunner, Pike Pair (a ready Foot Samurai spoils the charge swing but loses the fight: a tell, not a counter) |
 | Bamboo Bearer (C Infantry) | Cover (bamboo: `bullet`, `pierce`), 60 lu, 2,500 bp | Pot Lobber, Gate Mallet, Far Shot |
 | Horo Rider (C Infantry) | Raider | Foot Samurai, Pike Pair, Bamboo Bearer |
 | Pike Pair (C Infantry, squad ×2) | Reach: range 70 | Pot Lobber, Gate Mallet, Stirrup Spear |
 | Pot Lobber (C Ranged) | Lob | Stirrup Spear, Far Shot, Whistle Archer |
-| Gate Mallet (C Heavy) | Shatter | Teppō Gunner, Naginata Guard, Lineage Reciter |
-| Teppō Gunner (R Anti-heavy, starter; 180 HP, 40 per 2.6 s) | Pierce: 2 within 60 lu; Brace, ×3; hits air | Bamboo Bearer, Foot Samurai, Whistle Archer |
-| Naginata Guard (R Anti-heavy) | Snag: slow 3,000 bp for 2 s; Brace, ×3 | Foot Samurai, Whistle Archer, Pot Lobber |
+| Gate Mallet (C Heavy) | Shatter | Teppo Gunner, Naginata Sweeper, Lineage Reciter |
+| Teppo Gunner (R Anti-heavy, starter; 180 HP, 40 per 2.6 s) | Pierce: 2 within 60 lu; Brace, ×3; hits air | Bamboo Bearer, Foot Samurai, Whistle Archer |
+| Naginata Sweeper (R Anti-heavy) | Snag: slow 3,000 bp for 2 s; Brace, ×3 | Foot Samurai, Whistle Archer, Pot Lobber |
 | Wound Doctor (R Support) | Heal: 47 HP/s, two targets, 160 lu | War Kite, Far Shot, Stirrup Spear |
 | Conch Signaller (R Support) | War Cry: every 11 s, eight allies, 190 lu, +20% pace and +15% damage for 4 s | Far Shot, Province Breaker, War Kite |
 | Rice Steward (R Support) | Summon: a Rice Porter every 8 s, at most two | Pot Lobber, War Kite, Far Shot |
@@ -1586,9 +1777,9 @@ Raider, 3. Brigand, 4. Horo Rider (Samurai), 5. Powder Monkey, 6. Dispatch Rider
 | Province Breaker (Epic) | Siege range: 590, min 150, 5.0 s, splash 50 | Stirrup Spear, Lineage Reciter |
 | Wall Miners (Epic) | Tunnel (drop 2's numbers) | Foot Samurai, Pike Pair, Gate Mallet |
 | War Kite (Epic) | Burn: 1,500 bp for 3 s | Stirrup Spear, Far Shot, Lineage Reciter |
-| Lineage Reciter (Epic) | Focus: 3,000 / 25,000 / 2,000 | Pike Pair, Teppō Gunner, Naginata Guard |
-| Castle Lord (Legendary) | Overrun: medium, 5,000 bp, 2 s | Naginata Guard, Teppō Gunner, Gate Mallet |
-| Banner Taker (Legendary) | Rampage: 1,000 bp a kill, two stacks, +1 target | Teppō Gunner, Naginata Guard, Lineage Reciter |
+| Lineage Reciter (Epic) | Focus: 3,000 / 25,000 / 2,000 | Pike Pair, Teppo Gunner, Naginata Sweeper |
+| Castle Lord (Legendary) | Overrun: medium, 5,000 bp, 2 s | Naginata Sweeper, Teppo Gunner, Gate Mallet |
+| Banner Taker (Legendary) | Rampage: 1,000 bp a kill, two stacks, +1 target | Teppo Gunner, Naginata Sweeper, Lineage Reciter |
 
 **Memberships:** `cover` Bamboo Bearer; `reach` Pike Pair; `charger` Stirrup Spear (the Shield Wall, the Phalanx and the
 Wedge). **Coverage:** a new material row, green bamboo, stops `bullet` and `pierce` (the steel set). **Tells:** the
@@ -1616,7 +1807,7 @@ gains `ambush` with the AI work (no live General names it). In the switch-on com
 
 **A17.19 (new, at the end of A17): Samurai Age (P 1.57).**
 
-"Theme: Japan's warring states, about 1467-1600, from the sword to the first volley guns. Raw file:
+"Theme: Japan's warring states, about 1467-1600, from the sword to the matchlock volley. Raw file:
 `src/content/raw/shogun.ts`. Signatures: A18.17.18. Powers: A5.7; forts: A16.14.4.
 
 | Slug | Name | Rar | Role | Cost | HP | Damage / interval | Range | Speed | Size | Hits | Tags | Traits and abilities |
@@ -1629,8 +1820,8 @@ gains `ambush` with the AI work (no live General names it). In the switch-on com
 | pike_pair | Pike Pair | C | Infantry | 50 (25 each) | 140 each | 17 / 1.2 s each | 70 | 70 | S | G | light bio melee | Pierce, Blunt. Squad ×2 (1 pop each); Reach; reach formation |
 | pot_lobber | Pot Lobber | C | Ranged | 75 | 150 | 34 splash r35 / 2.2 s | 170 | 65 | S | G | light bio ranged | Blast, arc. Lob |
 | gate_mallet | Gate Mallet | C | Heavy | 150 | 840 | 58 / 1.6 s | 20 | 55 | L | G | armored bio melee | Blunt. Shatter |
-| teppo_gunner | Teppō Gunner | R | Anti-heavy | 100 | 180 | 40 / 2.6 s (windup 50%) | 230 | 65 | M | G+A | light bio ranged | Bullet; Pierce 2 within 60 lu; ranged Anti-heavy mods (armored and mech ×3, Legendary ×2, light ×0.5); priority armored; Brace; starter kit |
-| naginata_guard | Naginata Guard | R | Anti-heavy | 100 | 340 | 38 / 1.2 s | 30 | 70 | M | G | light bio melee | Slash; melee Anti-heavy mods; priority armored; Brace. Snag: hits slow 30% for 2 s |
+| teppo_gunner | Teppo Gunner | R | Anti-heavy | 100 | 180 | 40 / 2.6 s (windup 50%) | 230 | 65 | M | G+A | light bio ranged | Bullet; Pierce 2 within 60 lu; ranged Anti-heavy mods (armored and mech ×3, Legendary ×2, light ×0.5); priority armored; Brace; starter kit |
+| naginata_sweeper | Naginata Sweeper | R | Anti-heavy | 100 | 340 | 38 / 1.2 s | 30 | 70 | M | G | light bio melee | Slash; melee Anti-heavy mods; priority armored; Brace. Snag: hits slow 30% for 2 s |
 | wound_doctor | Wound Doctor | R | Support | 110 | 205 | 13 / 1.2 s | 150 | 65 | S | G+A | light bio support ranged | Heals 47 HP/s split between the 2 lowest-HP% allies within 160 lu; followSupport; Age Unlock Rare |
 | conch_signaller | Conch Signaller | R | Support | 110 | 205 | 13 / 1.2 s | 150 | 65 | S | G+A | light bio support ranged | War Cry every 11 s: up to 8 allies within 190 lu +20% move and +15% damage for 4 s; followSupport |
 | rice_steward | Rice Steward | R | Support | 110 | 210 | 13 / 1.2 s | 40 | 65 | S | G | light bio support melee | Blunt. Summon: a Rice Porter every 8 s (first at 2 s), at most two; followSupport |
@@ -1700,7 +1891,7 @@ Trap and Tower. … Trophy Road fallback: one fort set per region on the plain n
 
 **B8, save (add).** "**Samurai migration (queue item 15; the next free save version after the merge's).** Additive and
 idempotent, after the pre-version backup: grants the Samurai starter kit at L1 (Foot Samurai, Whistle Archer, Stirrup
-Spear, Teppō Gunner, Arrow Slit, Stone Drop, Powder Pots, Tall Grass) and, where the Fort slot is open, the Earthen
+Spear, Teppo Gunner, Arrow Slit, Stone Drop, Powder Pots, Tall Grass) and, where the Fort slot is open, the Earthen
 Wall; writes the Samurai starter loadout into every preset (save v2's pattern); and, in save v7's pattern, grants every
 new Road item on a node already in `trophies.roadClaimed` (the War Fan at 300, Flooded Paddies, Morning Fog and Pikes
 Down at 1,100, 1,150 and 1,200, First Arrows at 3,600, and the 2,400 fort set where the Fort slot is open), an item
@@ -1711,7 +1902,7 @@ no double grant and idempotence."
 **A14.1, visual and effect ids (add).** "Samurai (queue item 15): `unit.<slug>` for its 20 troops and `unit.rice_porter`,
 `unit.ashigaru_levy`; `turret.<slug>` for its 6 turrets; `power.<slug>` for its 8 powers; `base.shogun` (the Tenshu,
 with its collapse kit and `base_debris_tile`) and `backdrop.shogun`; skins `unit.foot_samurai@scarecrow`,
-`unit.stirrup_spear@paper_horse`, `unit.castle_lord@festival_doll`, `base.shogun@earth_and_timber`,
+`unit.stirrup_spear@paper_horse`, `unit.castle_lord@may_doll`, `base.shogun@earth_and_timber`,
 `base.shogun@curtain_camp`, `base.shogun@fish_on_the_ridge`; projectiles `proj.whistle_arrow`, `proj.clay_pot`,
 `proj.breech_ball`; effects `fx.first_cut`, `fx.spoiled_swing`, `fx.ready_glint`, `fx.draw_caught`, `fx.bamboo_glance`,
 `fx.horo_billow`, `fx.kite_line`, `fx.fire_pot`, `fx.pike_beat`, `fx.stone_drop`, `fx.fence_volley_smoke`,
@@ -1721,7 +1912,19 @@ with its collapse kit and `base_debris_tile`) and `backdrop.shogun`; skins `unit
 "Samurai Age", "Gunpowder Age", "Industrial Age", "Modern Age", "Future Age"; short forms drop "Age" ("Bronze"). An age's
 theme (Hellas, the muskets, the Great War) belongs in its flavour line (`age.<id>.flavour`), never in its name, with one
 recorded exception: the Samurai Age, named for its warrior class by the owner's decision of 2026-12-24 (queue item 15),
-because "samurai" is the word a player looks for. Do not "fix" it; do not add a second exception."
+because "samurai" is the word a player looks for; its flavour line names the period ("Japan's warring states"). Do not
+"fix" it; do not add a second exception."
+
+**Copy guide, romanisation (add a section after the glossary).** "Japanese words in Ageborn follow one rule.
+(1) Words English dictionaries carry are spelled as the dictionary spells them, with no macrons: samurai, naginata,
+shogun. (2) Any other Japanese word in a player string is written in modified Hepburn without macrons, because the
+shipped faces have no ō, Ō, ū or Ū: "Teppo Gunner", "Teppo", and Commander given names such as Jiro and Saburo. If
+the faces ever gain those glyphs, the rule switches for every string at once, never for one. (3) Docs and code comments
+use modified Hepburn with macrons (hōroku, nōkan, jo-ha-kyū). (4) Never wāpuro spellings (Teppou) and never circumflexes
+(Teppô). (5) No Japanese honorific suffixes (-san, -sama, -dono) in any string. (6) Say "sword", never "katana", and
+"warriors", "pikemen" or "gunners", never "the Japanese" as a group. An integrity test checks that every character of
+every English string is in the face that draws it, and the Samurai Age's word lint (item 15's Samurai design, 5.2) fails
+on the ledger's words."
 
 ---
 
@@ -1754,13 +1957,16 @@ because "samurai" is the word a player looks for. Do not "fix" it; do not add a 
   review: `src/contracts/{ids,commands,observation,content}.ts`, `src/ai/{controller,forts,personalities}.ts`,
   `src/meta/{trophies,powers,forts}.ts`, `src/save/{schema.ts,migrations/v7.ts}`, `src/sim/{damage.ts,systems/overrun.ts,
   systems/impacts.ts}`, `src/content/{compile.ts,arenas.ts,test/meta.test.ts}`, `src/i18n/{warpath,scenes,tutorial}.en.json`.
+- The written cultural review from sources (2026-12-25), with every URL behind the revision:
+  [item15-samurai-cultural-review.md](item15-samurai-cultural-review.md). It supersedes the "village-supplied porters"
+  framing above (3.1) and the gloss "fishing and lying down" (5.1).
 
 ---
 
 ## Kort resumé til ejeren
 
-**Hvad er det?** Samurai-alderen er Japan i de krigeriske år fra cirka 1467 til 1600, fra sværdet til de første
-geværer. Den ligger mellem Middelalderen og Krudtalderen. Den er 16 procent stærkere end Middelalderen, og
+**Hvad er det?** Samurai-alderen er Japan i de krigeriske år fra cirka 1467 til 1600, fra sværdet til
+luntebøssen. Den ligger mellem Middelalderen og Krudtalderen. Den er 16 procent stærkere end Middelalderen, og
 Krudtalderen er 16 procent stærkere end den. Den korte krig er som før. Den mellemlange krig går nu fra Stenalderen til
 Krudtalderen. Den lange krig har alle otte tidsaldre og varer lige så længe som i dag.
 
@@ -1780,23 +1986,22 @@ en snor over sit mandskab på jorden.
 rustningens snører og på det lille flag på ryggen, med en cirkel for dig og en rombe for fjenden. Sådan kunne hærene
 faktisk kende ven fra fjende. Basen er et slotstårn på en buet sokkel af sten. Når den falder, styrter trætårnet ned,
 og stensoklen bliver stående. Tre baggrunde: et slot over rismarker, et bjergpas med en vejbom og et slot i en sø, som belejrerne
-har lavet. Ingen ninjaer, geishaer, templer, skrifttegn eller kirsebærblomster overalt.
+har lavet. Ingen ninjaer, geishaer, templer, skrifttegn, solskiver eller kirsebærblomster overalt.
 
 **Lyden.** Bambusfløjte, lut og trommer, der giver signaler, med spillets egen melodi. Ingen stor trommeshow-lyd og
 ingen "japansk" standardmelodi. Musikken holder vejret et halvt slag, før den store tromme slår, men højst én gang på
 otte takter.
 
-**Bossen** er en ældre slotsfrue, der trækker sig lidt tilbage for at lokke dine tunge tropper ind mellem sine spyd og
-geværer. Hun er høflig og siger "After you." ("Du først."). Hun får en hærplan for alle otte tidsaldre.
+**Bossen** er Lady Angler, en ældre slotsfrue, der trækker sig lidt tilbage for at lokke dine tunge tropper ind mellem
+sine spyd og geværer. Hun er praktisk og tør og siger "After you." ("Du først."). Hun får en hærplan for alle otte
+tidsaldre.
 
 **Tid.** Cirka 51-69 agentdage, og omkring halvdelen er tegninger og animation. Den kommer efter signaturernes del 3.
 Først laver vi tre tropper og basen som en prøve, og du ser dem, før resten bliver tegnet.
 
-**Det skal du beslutte:**
+**Det har du besluttet (25. december):**
 
-1. Bossens navn. "Lady Kaede" er skurken i en kendt samuraifilm (*Ran*), så det navn kan vi ikke bruge. Anbefalet:
-   **Lady Angler** ("lystfiskeren"), som lokker dine tropper i en fælde. Den anden mulighed er **Lady Lacquer**
-   ("lakfruen").
-2. Hvem læser alderen igennem for respekt over for japansk kultur, før den udkommer? Det må ikke koste penge.
-   Anbefalet: en person med japansk baggrund, som du kender, og som vil bruge cirka en time på navne, tegninger og
-   musik. Ellers laver vi en skriftlig gennemgang ud fra kilder og skriver det i noten til udgivelsen.
+1. Bossen hedder **Lady Angler**. "Lady Kaede" er skurken i en kendt samuraifilm (*Ran*), så det navn bruger vi ikke.
+2. Ingen med japansk baggrund læser alderen, så vi har lavet en skriftlig gennemgang ud fra kilder, før der bliver
+   tegnet noget (`item15-samurai-cultural-review.md`). Rettelserne står nu i dette dokument. Tegningerne bliver tjekket
+   på samme måde, og noten til udgivelsen siger ærligt, hvordan gennemgangen blev lavet.
