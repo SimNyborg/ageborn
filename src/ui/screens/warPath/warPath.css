@@ -1194,8 +1194,9 @@
   border-radius: var(--ui-r-sm);
   background: var(--ui-good);
   color: var(--ui-ink);
+  /* sentence case, as the line beside it (item 55 ui-11) */
   font: 800 var(--ui-fs-tag) / var(--ui-lh-tag) var(--ui-font-text);
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
 }
 .wp-unlock__text {
   flex: 1;

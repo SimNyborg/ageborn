@@ -1364,9 +1364,10 @@ button.ui-chip {
   text-transform: uppercase;
   white-space: nowrap;
 }
+/* New is good news, never the destructive red (item 55 ui-11): the unlock kicker's green. */
 .ui-tag--new {
-  background: var(--ui-destructive);
-  color: #fff;
+  background: var(--ui-good);
+  color: var(--ui-ink);
 }
 .ui-tag--gold {
   background: var(--ui-primary);

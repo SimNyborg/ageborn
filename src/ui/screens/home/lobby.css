@@ -539,9 +539,11 @@
   background: radial-gradient(circle, rgba(255, 233, 160, 0.55), rgba(255, 233, 160, 0) 70%);
 }
 
-/* Battle as Cancel while searching: slate, same place and size, no pulse (1.5). */
+/* Battle as Cancel while searching: slate, same place and size, no pulse (1.5). Sentence case: only the hero
+   Battle shouts (item 55 ui-11). */
 .ui-btn.hub-battle.is-cancel .ui-btn__face {
-  letter-spacing: 0.04em;
+  letter-spacing: 0.01em;
+  text-transform: none;
 }
 /* While searching the tab bar dims and does not respond (leaving Home would cancel). */
 .ui-root:has(.hub.is-searching) .ui-tabbar {
