@@ -4800,3 +4800,16 @@ PLAN-3 section 6.1 items 1-3; DESIGN B15.5 lists the contracts. Choices where th
   only of an enemy diver, the pulse of either side's. The strafe has its own Dive line (`hint.sig.diveStrafe`): a strafe
   has no bomb and cannot be walked off. The glint's "bait" is one or two of the player's troops at 75 gold or less (or
   summoned) inside the spent cycle's reach.
+- The Info preview's drop-3 beats (A18.17.18) are scripted streams in `render/showcase/signature.ts`: Fuse (two charges
+  on the age's tank, the second a dud under a stun), Dive (a three-dummy clump; the bomb lands on all three at once,
+  the strafe hits them left to right), the hardlight wall (the Cover beat, then the age's EMP troop switches it off,
+  shots pass to the covered dummy, it comes back on), the Heal variants (two hurt allies, the healer passes the one its
+  tags skip) and the primed bait (for a primed card whose family has no beat: the Sky Hermit, the EMP Saboteur, the
+  Chrono Titan). A primed diver glints in its own dive beat and goes dark at the lock; it gets no separate bait scene.
+- A flyer gets a beat only for Dive or a drone's Heal variant (`AIR_BEAT_FAMILIES`), never a formation. A plain Heal
+  and the Summon variants get none.
+- A scripted event's due tick (`blastTick`, `impactTick`, `untilTick`) is written in ms from its beat; the stage's
+  batch turns it into its own tick, so the script stays clock-free. Extra training dummies now take the row (`y`) their
+  spawn beat gives (no drop-1 or drop-2 beat passes one).
+- The shown times are compressed like the stage's ranges where the real one would stall the beat (the wall's 3 s off
+  shows as 1.8 s); the fuse keeps its real 2 s, since the caption teaches it.

@@ -12,7 +12,8 @@ import { act } from 'preact/test-utils';
 import { afterEach, describe, expect, it } from 'vitest';
 import { filterByKeyword, keywordChips } from '../../screens/collection/keywordFilter';
 import { installDom, type FakeElement } from '../../screens/test/dom';
-import { cardKeywords, chipVariant, familiesIn, keywordKey, keywordsIn, kwName, kwRule, parseKeywordKey, unitKeywords } from '../keyword';
+import { signatureLabel } from '../../screens/cardDetail/CardShowcase';
+import { cardKeywords, chipVariant, familiesIn, keywordKey, keywordsIn, kwName, kwRule, parseKeywordKey, signatureParts, unitKeywords } from '../keyword';
 import { KeywordChip, KeywordInline } from '../KeywordChip';
 import { defaultKit, UiKitContext } from '../kit';
 import { DROP3_UI_SIGNATURES, drop3UiContent } from './drop3Fixture';
@@ -175,5 +176,21 @@ describe("the Collection's keyword filter with the variants", () => {
     const sig2 = contentFor({ signatures: 2 });
     const fams: SignatureFamily[] = familiesIn(sig2);
     expect(keywordsIn(sig2)).toEqual(fams);
+  });
+
+  it("names the Info preview's variant part in the showcase caption (drop 3), and no part before it", () => {
+    // the fixture carries only the signatures: a Heal variant and a primed card get their parts from the signature
+    expect(signatureParts(d3, 'repair_drone')).toEqual([{ family: 'heal', variant: 'repair' }]);
+    expect(signatureParts(d3, 'bio_weaver')).toEqual([{ family: 'heal', variant: 'mend' }]);
+    expect(signatureParts(d3, 'combat_medic')).toEqual([]);
+    expect(signatureParts(d3, 'sky_fortress')).toEqual([]);
+    expect(signatureParts(d3, 'emp_saboteur')).toEqual([{ family: 'emp' }]);
+    const keys: string[] = [];
+    const t = ((k: string) => (keys.push(k), k)) as unknown as Parameters<typeof signatureLabel>[0];
+    signatureLabel(t, { family: 'heal', variant: 'repair' });
+    signatureLabel(t, { family: 'cover' });
+    expect(keys).toEqual(['kw.heal.repair.name', 'kw.cover.name']);
+    for (const c of [content, contentFor({ signatures: 1 }), contentFor({ signatures: 2 })])
+      for (const u of Object.values(c.units)) for (const part of signatureParts(c, u.id)) expect('variant' in part, u.id).toBe(false);
   });
 });

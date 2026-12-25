@@ -14,10 +14,17 @@
  * | War Cry | the horn, tune or fanfare with its ring over two allies, who flash |
  * | Testudo | the Legion closes under shots, the shots glance off, and it opens when the dummy comes close |
  * | A formation role | two of the card (or the pair a Phalanx needs, three for a Pack) lock into their formation |
+ * | Fuse (drop 3) | a charge sticks to the age's tank, its fuse burns down and it blows; then a stunned thrower's charge fizzles |
+ * | Dive (drop 3) | a held clump under the shadow (or the dotted strip of a strafe), the plane dives to it, the bomb (the strafe) |
+ * | Hardlight Cover (drop 3) | the Cover beat, then the EMP ring: the wall flickers off, shots pass, and it comes back on |
+ * | A Heal variant (drop 3) | two hurt allies; the healer passes the one its tags skip and mends the one they fit |
+ * | Primed (drop 3) | the glint, a lone bait walks in and the cycle is spent on it; the wave behind it walks in safe |
  *
  * Every beat emits the same `SimEvent` shapes a battle does (`charged`, `glanced`, `formed`, `testudo`, ...), so the
  * stage runs them through the battle's event mapper and the signature overlay: VIEW's effects, sounds and poses, and
- * ART's clips with their fallbacks. With Reduce motion a beat shows the pose and the chip only (the stance, the charge
+ * ART's clips with their fallbacks. Drop 3's events (`fuse`, `dive`, `hardlight`, `primed`) reach the mapper the same way and
+ * show nothing until VIEW-3's cases land; a `…Tick` field of a scripted event is an offset in ms from its beat, which
+ * the stage turns into its own tick. With Reduce motion a beat shows the pose and the chip only (the stance, the charge
  * pip, the aim, the formation's band and glyph, the closed shell), with no runs, shots or knockbacks.
  *
  * Pure and deterministic over the compiled content (presentation only; nothing reaches the sim). Only content whose
@@ -25,7 +32,7 @@
  *
  * This module and `script.ts` import each other; neither uses the other's bindings at module evaluation.
  */
-import type { AbilityDef, CardId, CompiledContent, DmgType, FormationKind, FormationRole, SignatureFamily, StatusApply, UnitDef, VisualId } from '@/contracts';
+import type { AbilityDef, CardId, CompiledContent, DiveShape, DmgType, FormationKind, FormationRole, SignatureFamily, StatusApply, UnitDef, VisualId } from '@/contracts';
 import { attackBeats, attackShow, ENTER_LU, flightMs, foeBeats, memberIds, memberSpot, type AttackShow, type Beat, type MoveContext, type MoveScript, type SigEvent, type TroopPlan } from './script';
 
 // ---------------------------------------------------------------------------------------------
@@ -62,7 +69,19 @@ export const BEAT_FAMILIES: readonly SignatureFamily[] = [
   'rampage',
   'spotting',
   'firingLine',
+  // drop 3 (A18.17.18)
+  'fuse',
+  'dive',
 ];
+
+/**
+ * The families a flyer's beat can stage (drop 3): the dive, and a drone's Heal variant. Every other flyer has none
+ * (the UI's `signatureParts` reads the same list).
+ */
+export const AIR_BEAT_FAMILIES: readonly SignatureFamily[] = ['dive', 'heal'];
+
+/** The cycles a primed card's own beat spends on a bait (drop 3), when its family has no beat of its own. */
+export const PRIMED_ABILITIES: readonly AbilityDef['kind'][] = ['emp', 'timeStop', 'dive'];
 
 /** The link formations each role joins, first first (A18.17.5, the content's `FORMATIONS_OF_ROLE`). */
 const ROLE_FORMATIONS: Readonly<Record<FormationRole, readonly FormationKind[]>> = {
@@ -87,7 +106,7 @@ export interface SigShot {
 
 export type SigBeat =
   | { k: 'momentum'; knockback: number; chargeSpeedBp: number }
-  | { k: 'cover'; shot: SigShot | null; behindLu: number }
+  | { k: 'cover'; shot: SigShot | null; behindLu: number; hardlight: SigHardlight | null }
   | { k: 'hardened' }
   | { k: 'shatter'; target: CardId | null }
   | { k: 'shove'; every: number; knockback: number }
@@ -103,7 +122,18 @@ export type SigBeat =
   | { k: 'overrun'; foe: CardId | null }
   | { k: 'rampage'; foe: CardId | null; stacks: number }
   | { k: 'spotting'; gun: SigTroop | null }
-  | { k: 'firingLine' };
+  | { k: 'firingLine' }
+  // drop 3 (A18.17.18)
+  | { k: 'fuse'; delayMs: number; tank: SigTroop | null }
+  | { k: 'dive'; shape: DiveShape; halfLu: number; telegraphMs: number; dmgType: DmgType; primed: boolean }
+  | { k: 'healVariant'; variant: string; fits: CardId | null; other: CardId | null; pulseMs: number }
+  | { k: 'primed'; ability: 'emp' | 'timeStop' | 'dive'; status: StatusApply | null };
+
+/** A hardlight wall's EMP scene (drop 3): the age's EMP troop with the switch, and how long the wall stays off (shown). */
+export interface SigHardlight {
+  emp: CardId;
+  offMs: number;
+}
 
 /** Another troop a beat brings on (drop 2: the gun that fires on a Spotting mark, the charger a Square meets). */
 export interface SigTroop {
@@ -133,7 +163,7 @@ export interface SigShow {
   beat: SigBeat | null;
   formation: SigFormationShow | null;
   /** The caption's parts, in order: the family (when it has a beat), then the formation. */
-  parts: readonly ({ family: SignatureFamily } | { formation: FormationKind })[];
+  parts: readonly ({ family: SignatureFamily; variant?: string } | { formation: FormationKind })[];
   /** Cards the beat draws besides the hero and the dummy (the stage leases their sheets with the plan). */
   cards: CardId[];
   /** The world span the beat needs (lu), for the stage's framing while it plays. */
@@ -234,7 +264,7 @@ function familyBeat(content: CompiledContent, def: UnitDef, family: SignatureFam
     }
     case 'cover': {
       const c = abilityOf(def, 'cover');
-      return { k: 'cover', shot: straightShot(content, def.age, c?.stops ?? null), behindLu: c?.behindLu ?? 60 };
+      return { k: 'cover', shot: straightShot(content, def.age, c?.stops ?? null), behindLu: c?.behindLu ?? 60, hardlight: c?.hardlight ? hardlightShow(content, def) : null };
     }
     case 'hardened':
       return { k: 'hardened' };
@@ -295,9 +325,56 @@ function familyBeat(content: CompiledContent, def: UnitDef, family: SignatureFam
     }
     case 'firingLine':
       return a0 ? { k: 'firingLine' } : null;
+    case 'fuse': {
+      const f = a0?.fuse;
+      if (!a0 || !f) return null;
+      // the charge sticks best to the age's tank (an armored or mech ground troop), else to the dummy
+      const tank = ageTroops(content, def.age).find((u) => u.id !== def.id && !u.squad && !u.tags.includes('air') && u.tags.includes('armored') && u.tags.includes('mech') && u.size !== 'huge');
+      return { k: 'fuse', delayMs: Math.min(2500, Math.max(1500, f.delayMs)), tank: tank ? sigTroop(content, tank, false) : null };
+    }
+    case 'dive': {
+      const d = abilityOf(def, 'dive');
+      if (!d) return null;
+      return { k: 'dive', shape: d.shape, halfLu: Math.min(34, Math.max(22, d.halfLu)), telegraphMs: Math.min(2200, Math.max(1200, d.telegraphMs)), dmgType: d.dmgType, primed: def.signature?.primed === true };
+    }
     default:
       return null;
   }
+}
+
+/**
+ * A drop-3 beat a card gets beside its family's (A18.17.18): a Heal variant's tag scene, or a primed card's bait,
+ * when its family has no beat of its own. The UI's `signatureParts` applies the same two rules.
+ */
+function variantBeat(content: CompiledContent, def: UnitDef, family: SignatureFamily): SigBeat | null {
+  const sig = def.signature;
+  if (family === 'heal' && sig?.variant) {
+    const h = abilityOf(def, 'heal');
+    const tags = h?.tags ?? [];
+    const allies = ageTroops(content, def.age).filter((u) => u.id !== def.id && !u.squad && !u.tags.includes('air') && u.attacks[0] !== undefined);
+    const fits = tags.length > 0 ? allies.find((u) => u.tags.some((t) => tags.includes(t))) : allies[0];
+    const other = tags.length > 0 ? allies.find((u) => !u.tags.some((t) => tags.includes(t))) : undefined;
+    return { k: 'healVariant', variant: sig.variant, fits: fits?.id ?? null, other: other?.id ?? null, pulseMs: Math.min(900, Math.max(500, h?.pulseMs ?? 700)) };
+  }
+  if (sig?.primed) {
+    const a = def.abilities.find((x) => PRIMED_ABILITIES.includes(x.kind));
+    if (a?.kind === 'emp' || a?.kind === 'timeStop' || a?.kind === 'dive') {
+      const status = a.kind === 'timeStop' ? (a.statuses?.[0] ?? null) : null;
+      return { k: 'primed', ability: a.kind, status };
+    }
+  }
+  return null;
+}
+
+/**
+ * A hardlight wall's EMP scene: the age's EMP troop whose pulse switches hardlight off (drop 3), or null (the plain
+ * Cover beat). The wall's time off is shown shorter than the sim's (3 s), like the stage's ranges.
+ */
+function hardlightShow(content: CompiledContent, def: UnitDef): SigHardlight | null {
+  const emp = ageTroops(content, def.age).find((u) => u.id !== def.id && !u.squad && !u.tags.includes('air') && (abilityOf(u, 'emp')?.hardlightOffMs ?? 0) > 0);
+  if (!emp) return null;
+  const off = abilityOf(emp, 'emp')?.hardlightOffMs ?? 3000;
+  return { emp: emp.id, offMs: Math.min(2000, Math.max(1500, Math.round(off * 0.6))) };
 }
 
 /**
@@ -305,12 +382,14 @@ function familyBeat(content: CompiledContent, def: UnitDef, family: SignatureFam
  * role (every live card). `p` is the plan so far (its layout and members).
  */
 export function signatureShow(content: CompiledContent, def: UnitDef, p: Pick<TroopPlan, 'layout' | 'members' | 'sizeLu' | 'air'>): SigShow | null {
-  if (p.air) return null;
   const family = def.signature?.family ?? null;
-  const beat = family ? familyBeat(content, def, family) : null;
-  const formation = formationShow(content, def, p.members);
+  // a flyer stages only a dive or a drone's Heal variant (drop 3), and never a formation
+  if (p.air && !(family && AIR_BEAT_FAMILIES.includes(family))) return null;
+  const beat = family ? (BEAT_FAMILIES.includes(family) ? familyBeat(content, def, family) : variantBeat(content, def, family)) : null;
+  const formation = p.air ? null : formationShow(content, def, p.members);
   if (!beat && !formation) return null;
-  const parts: SigShow['parts'] = [...(beat && family ? [{ family }] : []), ...(formation ? [{ formation: formation.kind }] : [])];
+  const variant = beat?.k === 'healVariant' ? beat.variant : undefined;
+  const parts: SigShow['parts'] = [...(beat && family ? [variant ? { family, variant } : { family }] : []), ...(formation ? [{ formation: formation.kind }] : [])];
   const cards = new Set<CardId>();
   if (formation && formation.partners > 0) cards.add(formation.partner);
   if (beat?.k === 'shatter' && beat.target) cards.add(beat.target);
@@ -319,6 +398,9 @@ export function signatureShow(content: CompiledContent, def: UnitDef, p: Pick<Tr
   if ((beat?.k === 'overrun' || beat?.k === 'rampage') && beat.foe) cards.add(beat.foe);
   if (beat?.k === 'spotting' && beat.gun) cards.add(beat.gun.card);
   if (formation?.charger) cards.add(formation.charger.card);
+  if (beat?.k === 'fuse' && beat.tank) cards.add(beat.tank.card);
+  if (beat?.k === 'cover' && beat.hardlight?.emp) cards.add(beat.hardlight.emp);
+  if (beat?.k === 'healVariant') for (const c of [beat.fits, beat.other]) if (c) cards.add(c);
   cards.delete(def.id);
   const L = p.layout;
   // the span a beat needs beyond the usual framing, kept small so the troop stays big on a phone's stage: a run-up is
@@ -340,6 +422,10 @@ export function signatureShow(content: CompiledContent, def: UnitDef, p: Pick<Tr
   if (beat?.k === 'overrun') minX = L.heroX - OVERRUN_RUN_LU - p.sizeLu * 0.5;
   if (beat?.k === 'spotting' && beat.gun) minX = gunX(p) - beat.gun.sizeLu * 0.6;
   if (beat?.k === 'firingLine') minX = L.heroX - PARTNER_GAP_LU - p.sizeLu * 0.6;
+  // drop 3: a tank stands a little further right, a clump spreads about the dummy's spot, the bait's wave behind it
+  if (beat?.k === 'fuse' && beat.tank) maxX = L.dummyX + tankShift(beat.tank);
+  if (beat?.k === 'dive') maxX = L.dummyX + (beat.shape === 'strafe' ? beat.halfLu + STRAFE_PAST_LU : CLUMP_DX);
+  if (beat?.k === 'primed') maxX = L.dummyX + WAVE_DX[1];
   if (formation) minX = Math.min(minX, L.heroX - PARTNER_GAP_LU * Math.max(1, formation.partners) - p.sizeLu * 0.6);
   return { family: beat ? family : null, beat, formation, parts, cards: [...cards], extent: { minX: Math.round(minX), maxX: Math.round(maxX) } };
 }
@@ -407,7 +493,8 @@ function familyBeats(p: TroopPlan, b: SigBeat, beats: Beat[], t0: number, reduce
     case 'momentum':
       return momentum(p, b, beats, t0, reduce, wedge);
     case 'cover':
-      return reduce ? t0 + HOLD_MS : cover(p, b, beats, t0);
+      if (reduce) return b.hardlight ? hardlightHold(b.hardlight, beats, t0) : t0 + HOLD_MS;
+      return cover(p, b, beats, t0);
     case 'hardened':
       return reduce ? t0 + HOLD_MS : hardened(p, beats, t0);
     case 'shatter':
@@ -438,6 +525,14 @@ function familyBeats(p: TroopPlan, b: SigBeat, beats: Beat[], t0: number, reduce
       return spotting(p, b, beats, t0, reduce);
     case 'firingLine':
       return firingLine(p, beats, t0, reduce, keepLine);
+    case 'fuse':
+      return fuse(p, b, beats, t0, reduce);
+    case 'dive':
+      return dive(p, b, beats, t0, reduce);
+    case 'healVariant':
+      return healVariant(p, b, beats, t0, reduce);
+    case 'primed':
+      return primedBait(p, b, beats, t0, reduce);
   }
 }
 
@@ -539,7 +634,7 @@ function cover(p: TroopPlan, b: Extract<SigBeat, { k: 'cover' }>, beats: Beat[],
     beats.push({ at: at + travel, k: 'hit', target: HERO_ID, source: SHOOTER_ID, card: shot.card, dmgType: shot.dmgType, heavy: false, by: 'unit', glance: { by: HERO_ID, kind: 'cover', ...(i > 0 ? { covered: SIG_ALLY } : {}) } });
     last = at + travel;
   }
-  const end = last + 650;
+  const end = b.hardlight ? hardlightScene(p, shot, b.hardlight, beats, last + 450) : last + 650;
   beats.push({ at: end, k: 'vanish', id: SIG_ALLY });
   return dummyBack(p, beats, end) + 250;
 }
@@ -1141,6 +1236,268 @@ function square(p: TroopPlan, f: SigFormationShow, beats: Beat[], t0: number, re
   beats.push({ at: end + 200, k: 'vanish', id: SIG_FOE });
   const back = dummyBack(p, beats, end + 200);
   return Math.max(open(end + 650), back) + 250;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Drop 3 (A18.17.18): Fuse, Dive, the hardlight wall, the Heal variants and the primed glint
+
+/** A dive's clump: two more dummies stand this far either side of the dummy's spot (lu). */
+const CLUMP_DX = 14;
+/** A strafing plane flies on this far past the strip's end (lu). */
+const STRAFE_PAST_LU = 16;
+/** A strafe crosses its strip in this long, ms. */
+const STRAFE_RUN_MS = 420;
+/** A primed card's wave stands this far right of the bait (lu). */
+const WAVE_DX = [20, 38] as const;
+/** The hurt allies of a Heal variant stand this far right of the healer (lu): the passed one first. */
+const HEAL_SPOTS: readonly { dx: number; y: number }[] = [
+  { dx: 30, y: 10 },
+  { dx: 60, y: -8 },
+];
+
+/** How far right of the dummy's spot a tank stands, so its front is where the dummy's was (lu). */
+function tankShift(t: SigTroop): number {
+  return Math.max(0, Math.round((t.sizeLu - 24) * 0.5));
+}
+
+/** A `fuse` event (its `blastTick` an offset in ms from the beat, which the stage turns into its tick). */
+function fuseEv(id: number, x: number, phase: 'stuck' | 'blast' | 'dud', inMs: number): SigEvent {
+  return ev('fuse', { id, by: HERO_ID, phase, x: x * 1000, blastTick: inMs });
+}
+
+/**
+ * Fuse: the age's tank rolls up where the dummy stood; the bomber's swing sticks a charge to it, the fuse burns for
+ * its delay and the charge blows (a heavy blast). The second charge sticks too, but the thrower is stunned before it
+ * blows, and it fizzles (a dud): the answer the caption teaches. Reduce motion: the stuck charge, held, then the dud.
+ */
+function fuse(p: TroopPlan, b: Extract<SigBeat, { k: 'fuse' }>, beats: Beat[], t0: number, reduce: boolean): number {
+  const L = p.layout;
+  const a = p.attack;
+  if (reduce || !a) {
+    beats.push({ at: t0, k: 'events', evs: [fuseEv(DUMMY_ID, L.dummyX, 'stuck', HOLD_MS)] });
+    beats.push({ at: t0 + HOLD_MS, k: 'events', evs: [fuseEv(DUMMY_ID, L.dummyX, 'dud', 0)] });
+    return t0 + HOLD_MS + 300;
+  }
+  let t = t0;
+  let victim = DUMMY_ID;
+  let vx = L.dummyX;
+  const tank = b.tank;
+  if (tank) {
+    victim = SIG_FOE;
+    vx = L.dummyX + tankShift(tank);
+    const pace = Math.max(120, tank.pace);
+    beats.push({ at: t, k: 'vanish', id: DUMMY_ID });
+    beats.push({ at: t, k: 'spawn', id: SIG_FOE, card: tank.card, side: 1, x: vx + ENTER_LU, pop: false });
+    beats.push({ at: t + 60, k: 'walk', id: SIG_FOE, toX: vx, speed: pace });
+    t += 60 + flightMs(ENTER_LU, pace) + 250;
+  }
+  const reach = Math.abs(vx - L.heroX);
+  // the throw that blows: the charge sticks with the swing's hit (its batch), and blows after the delay
+  const r1 = attackBeats(a, HERO_ID, victim, p.card, reach, t);
+  for (const x of r1.beats) if (x.k === 'hit') x.then = [fuseEv(victim, vx, 'stuck', b.delayMs)];
+  beats.push(...r1.beats);
+  const blast = r1.impact + b.delayMs;
+  beats.push({ at: blast, k: 'events', evs: [fuseEv(victim, vx, 'blast', 0)] });
+  beats.push({ at: blast, k: 'hit', target: victim, source: HERO_ID, card: p.card, dmgType: 'blast', heavy: true, by: 'ability' });
+  // the second throw (wound up as the first blows) sticks too; the thrower is stunned before it blows, and it fizzles
+  const r2 = attackBeats(a, HERO_ID, victim, p.card, reach, Math.max(r1.end, blast + 300 - a.windupMs));
+  for (const x of r2.beats) if (x.k === 'hit') x.then = [fuseEv(victim, vx, 'stuck', b.delayMs)];
+  beats.push(...r2.beats);
+  const stun = r2.impact + Math.round(b.delayMs * 0.35);
+  const dud = r2.impact + b.delayMs;
+  beats.push({ at: stun, k: 'status', id: HERO_ID, status: 'stun', ms: dud - stun + 400, frozen: false });
+  beats.push({ at: dud, k: 'events', evs: [fuseEv(victim, vx, 'dud', 0)] });
+  const end = Math.max(r2.end, dud + 450);
+  if (!tank) return end + 300;
+  beats.push({ at: end, k: 'vanish', id: SIG_FOE });
+  return dummyBack(p, beats, end, L.dummyX, 90) + 250;
+}
+
+/**
+ * Dive: two more dummies join the dummy in a held clump; the shadow marks them (the strip for a strafe), the plane
+ * dives to the point over its telegraph and the bomb lands on all three (the strafe runs through the strip, left to
+ * right), then it climbs back to its place. A primed diver glints first and goes dark as it locks on (its cycle is
+ * spent). Reduce motion: the clump under the shadow, held, and the strike, where it stands.
+ */
+function dive(p: TroopPlan, b: Extract<SigBeat, { k: 'dive' }>, beats: Beat[], t0: number, reduce: boolean): number {
+  const L = p.layout;
+  const px = L.dummyX;
+  const spread = b.shape === 'strafe' ? Math.min(b.halfLu - 4, 22) : CLUMP_DX;
+  const extra = [
+    { id: SIG_FOE, x: px - spread, y: 10 },
+    { id: SIG_FOE + 1, x: px + spread, y: -9 },
+  ];
+  const glint = (on: boolean): SigEvent => ev('primed', { id: HERO_ID, on });
+  const mark = (phase: 'telegraph' | 'strike', inMs: number): SigEvent => ev('dive', { id: HERO_ID, phase, shape: b.shape, x: px * 1000, halfLu: b.halfLu, impactTick: inMs });
+  if (b.primed) beats.push({ at: t0, k: 'events', evs: [glint(true)] });
+  let t = t0;
+  if (reduce) {
+    for (const d of extra) beats.push({ at: t, k: 'spawn', id: d.id, card: DUMMY_CARD_ID, side: 1, x: d.x, y: d.y, pop: false });
+    t += 400;
+    beats.push({ at: t, k: 'events', evs: [mark('telegraph', HOLD_MS), ...(b.primed ? [glint(false)] : [])] });
+    t += HOLD_MS;
+    beats.push({ at: t, k: 'events', evs: [mark('strike', 0)] });
+    for (const d of extra) beats.push({ at: t + 500, k: 'vanish', id: d.id });
+    return t + 800;
+  }
+  extra.forEach((d, i) => {
+    beats.push({ at: t + i * 140, k: 'spawn', id: d.id, card: DUMMY_CARD_ID, side: 1, x: d.x + ENTER_LU, y: d.y, pop: false });
+    beats.push({ at: t + i * 140 + 60, k: 'walk', id: d.id, toX: d.x, speed: 110 });
+  });
+  t += 140 + 60 + flightMs(ENTER_LU + spread, 110) + 250;
+  if (b.primed) t += 250;
+  // the lock: the shadow (or strip) on the clump, and the plane's dive to the point over the telegraph
+  beats.push({ at: t, k: 'events', evs: [mark('telegraph', b.telegraphMs), ...(b.primed ? [glint(false)] : [])] });
+  const ids = [{ id: DUMMY_ID, x: px }, ...extra];
+  const impact = t + b.telegraphMs;
+  const strafe = b.shape === 'strafe';
+  const from = strafe ? px - b.halfLu : px;
+  beats.push({ at: t + 200, k: 'walk', id: HERO_ID, toX: from, speed: Math.max(40, Math.round(((from - L.heroX) * 1000) / Math.max(1, b.telegraphMs - 200))) });
+  beats.push({ at: impact, k: 'events', evs: [mark('strike', 0)] });
+  let after = impact;
+  if (strafe) {
+    // the strafe runs left to right through the strip and hits each in its path as it passes
+    const speed = Math.round((2 * b.halfLu * 1000) / STRAFE_RUN_MS);
+    beats.push({ at: impact, k: 'walk', id: HERO_ID, toX: px + b.halfLu + STRAFE_PAST_LU, speed });
+    for (const d of [...ids].sort((x, y) => x.x - y.x)) beats.push({ at: impact + flightMs(d.x - from, speed), k: 'hit', target: d.id, source: HERO_ID, card: p.card, dmgType: b.dmgType, heavy: false, by: 'ability' });
+    after = impact + flightMs(2 * b.halfLu + STRAFE_PAST_LU, speed);
+  } else {
+    for (const d of ids) beats.push({ at: impact, k: 'hit', target: d.id, source: HERO_ID, card: p.card, dmgType: b.dmgType, heavy: true, by: 'ability' });
+  }
+  // the plane climbs back to its place, and the clump breaks up
+  const back = after + 450;
+  const home = Math.abs((strafe ? px + b.halfLu + STRAFE_PAST_LU : px) - L.heroX);
+  const pace = Math.max(70, p.groundSpeed);
+  beats.push({ at: back, k: 'walk', id: HERO_ID, toX: L.heroX, speed: pace });
+  extra.forEach((d, i) => beats.push({ at: back + 150 + i * 90, k: 'vanish', id: d.id }));
+  return Math.max(back + flightMs(home, pace), back + 150 + extra.length * 90 + VANISH_GAP_MS) + 250;
+}
+
+/**
+ * The hardlight wall's EMP scene, after the Cover beat's glances: the age's EMP troop walks up and pulses (its ring);
+ * the wall flickers off, two shots pass it and hit the dummy it covered, and when its time is up it comes back on and
+ * the next shot glances again. Returns when the scene is over.
+ */
+function hardlightScene(p: TroopPlan, shot: SigShot, h: SigHardlight, beats: Beat[], t0: number): number {
+  const L = p.layout;
+  const ex = L.dummyX;
+  let t = t0;
+  beats.push({ at: t, k: 'spawn', id: SIG_FOE, card: h.emp, side: 1, x: ex + ENTER_LU, pop: false });
+  beats.push({ at: t + 60, k: 'walk', id: SIG_FOE, toX: ex, speed: 120 });
+  t += 60 + flightMs(ENTER_LU, 120) + 150;
+  beats.push({ at: t, k: 'events', evs: [ev('abilityUsed', { id: SIG_FOE, ability: 'emp' }), ev('hardlight', { id: HERO_ID, on: false, by: SIG_FOE, untilTick: h.offMs })] });
+  const travel = flightMs(ENTER_LU + Math.abs(L.heroX) + 40 + COVER_BEHIND_LU, shot.speed);
+  // the shots pass the dark wall and hit the dummy behind it (as many as land before it is back on)
+  const passes = [t + 120, t + 120 + 320].filter((at) => at + travel < t + h.offMs - 60);
+  for (const at of passes) {
+    beats.push({ at, k: 'shot', from: SHOOTER_ID, target: SIG_ALLY, index: 0, visualId: shot.visualId, travelMs: travel, arc: false });
+    beats.push({ at: at + travel, k: 'hit', target: SIG_ALLY, source: SHOOTER_ID, card: shot.card, dmgType: shot.dmgType, heavy: false, by: 'unit' });
+  }
+  const on = t + h.offMs;
+  beats.push({ at: on, k: 'events', evs: [ev('hardlight', { id: HERO_ID, on: true })] });
+  beats.push({ at: on + 150, k: 'vanish', id: SIG_FOE });
+  const fire = on + 120;
+  beats.push({ at: fire, k: 'shot', from: SHOOTER_ID, target: HERO_ID, index: 0, visualId: shot.visualId, travelMs: travel, arc: false });
+  beats.push({ at: fire + travel, k: 'hit', target: HERO_ID, source: SHOOTER_ID, card: shot.card, dmgType: shot.dmgType, heavy: false, by: 'unit', glance: { by: HERO_ID, kind: 'cover', covered: SIG_ALLY } });
+  return fire + travel + 500;
+}
+
+/** The hardlight wall in Reduce motion: off (the EMP's switch), held, and on again. */
+function hardlightHold(h: SigHardlight, beats: Beat[], t0: number): number {
+  beats.push({ at: t0, k: 'events', evs: [ev('hardlight', { id: HERO_ID, on: false, untilTick: h.offMs + HOLD_MS })] });
+  beats.push({ at: t0 + HOLD_MS, k: 'events', evs: [ev('hardlight', { id: HERO_ID, on: true })] });
+  return t0 + HOLD_MS + 300;
+}
+
+/**
+ * A Heal variant (the Repair Drone's `repair`, the Bio-Weaver's `mend`): the dummy steps off and two hurt allies
+ * stand ahead of the healer, one its tags skip and one they fit; it moves past the first and mends the second, pulse
+ * by pulse. Reduce motion: the allies in place and one pulse on the one it fits.
+ */
+function healVariant(p: TroopPlan, b: Extract<SigBeat, { k: 'healVariant' }>, beats: Beat[], t0: number, reduce: boolean): number {
+  const L = p.layout;
+  const cast = [b.other, b.fits].map((card, i) => (card ? { id: SIG_ALLY + i, card, x: L.heroX + HEAL_SPOTS[i]!.dx, y: HEAL_SPOTS[i]!.y } : null)).filter((x): x is { id: number; card: CardId; x: number; y: number } => x !== null);
+  const fits = b.fits ? SIG_ALLY + 1 : null;
+  beats.push({ at: t0, k: 'vanish', id: DUMMY_ID });
+  let t = t0 + VANISH_GAP_MS;
+  if (reduce) {
+    for (const c of cast) beats.push({ at: t, k: 'spawn', id: c.id, card: c.card, side: 0, x: c.x, y: c.y, pop: false });
+    if (fits !== null) beats.push({ at: t + 400, k: 'heal', id: fits });
+    t += 400 + HOLD_MS;
+    for (const c of cast) beats.push({ at: t, k: 'vanish', id: c.id });
+    return t + 300;
+  }
+  cast.forEach((c, i) => {
+    beats.push({ at: t + i * 120, k: 'spawn', id: c.id, card: c.card, side: 0, x: c.x + 50, y: c.y, pop: true });
+    beats.push({ at: t + i * 120 + 160, k: 'walk', id: c.id, toX: c.x, speed: 90 });
+  });
+  t += 120 + 160 + flightMs(50, 90) + 150;
+  // both are hurt: a shot of the unseen marksman each
+  if (p.foe.by === 'shot') {
+    for (const c of cast) {
+      const r = attackBeats(p.foe.attack, SHOOTER_ID, c.id, p.foe.card, ENTER_LU + 40, t, { skipStart: true });
+      beats.push(...r.beats);
+      t = Math.max(t, r.impact);
+    }
+  }
+  t += 300;
+  if (fits === null) return t + HOLD_MS;
+  // the healer moves past the one its tags skip and stops at the one they fit
+  const stop = L.heroX + HEAL_SPOTS[1]!.dx - Math.round(p.sizeLu * 0.6) - 4;
+  const pace = Math.max(60, p.groundSpeed);
+  beats.push({ at: t, k: 'walk', id: HERO_ID, toX: stop, speed: pace });
+  t += flightMs(stop - L.heroX, pace) + 150;
+  for (let i = 0; i < 3; i++) beats.push({ at: t + i * b.pulseMs, k: 'heal', id: fits });
+  t += 2 * b.pulseMs + 600;
+  beats.push({ at: t, k: 'walk', id: HERO_ID, toX: L.heroX, speed: pace });
+  cast.forEach((c, i) => beats.push({ at: t + 100 + i * 90, k: 'vanish', id: c.id }));
+  const home = t + flightMs(stop - L.heroX, pace);
+  return Math.max(dummyBack(p, beats, t + 100 + cast.length * 90 + VANISH_GAP_MS), home) + 250;
+}
+
+/**
+ * Primed (A18.17.18): the glint says the cycle is ready; a lone bait walks in and the cycle (the EMP's ring, the
+ * pulse) is spent on it, and the glint goes dark; the wave behind it walks in safe while the card is spent, and the
+ * card's own blow takes the bait. Reduce motion: the glint, held, then dark.
+ */
+function primedBait(p: TroopPlan, b: Extract<SigBeat, { k: 'primed' }>, beats: Beat[], t0: number, reduce: boolean): number {
+  const L = p.layout;
+  const glint = (on: boolean): SigEvent => ev('primed', { id: HERO_ID, on });
+  beats.push({ at: t0, k: 'events', evs: [glint(true)] });
+  if (reduce) {
+    beats.push({ at: t0 + HOLD_MS, k: 'events', evs: [glint(false)] });
+    return t0 + HOLD_MS + 300;
+  }
+  const bait = SIG_FOE;
+  beats.push({ at: t0, k: 'vanish', id: DUMMY_ID });
+  const go = t0 + VANISH_GAP_MS;
+  beats.push({ at: go, k: 'spawn', id: bait, card: DUMMY_CARD_ID, side: 1, x: L.dummyX + ENTER_LU, pop: false });
+  beats.push({ at: go + 60, k: 'walk', id: bait, toX: L.dummyX, speed: 100 });
+  const cycle = go + 60 + flightMs(ENTER_LU, 100) + 200;
+  const hit: SigEvent[] = b.status ? [ev('statusApplied', { id: bait, kind: b.status.kind, ms: Math.min(2400, b.status.durationMs), frozen: false })] : [];
+  beats.push({ at: cycle, k: 'ability', id: HERO_ID, ability: b.ability });
+  beats.push({ at: cycle, k: 'events', evs: [glint(false), ...hit] });
+  // the wave walks in behind the bait while the card is spent
+  const wave = cycle + 300;
+  const back = dummyBack(p, beats, wave, L.dummyX + WAVE_DX[0], 80);
+  beats.push({ at: wave + 90, k: 'spawn', id: SIG_FOE + 1, card: DUMMY_CARD_ID, side: 1, x: L.dummyX + WAVE_DX[1] + ENTER_LU, y: -9, pop: false });
+  beats.push({ at: wave + 150, k: 'walk', id: SIG_FOE + 1, toX: L.dummyX + WAVE_DX[1], speed: 80 });
+  let end = Math.max(back, wave + 150 + flightMs(ENTER_LU, 80));
+  const a = p.attack;
+  if (a) {
+    const r = attackBeats(a, HERO_ID, bait, p.card, dist(p), cycle + 450);
+    beats.push(...r.beats);
+    beats.push({ at: r.impact + 1, k: 'die', id: bait, killer: HERO_ID });
+    // (its KO plays out before the scene clears)
+    end = Math.max(end, r.end, r.impact + 1400);
+  } else {
+    beats.push({ at: end, k: 'vanish', id: bait });
+  }
+  // the scene clears: the wave's second leaves and the dummy steps up to its spot
+  beats.push({ at: end + 250, k: 'vanish', id: SIG_FOE + 1 });
+  if (a) beats.push({ at: end + 250, k: 'vanish', id: bait });
+  beats.push({ at: end + 250, k: 'walk', id: DUMMY_ID, toX: L.dummyX, speed: 62 });
+  return end + 250 + flightMs(WAVE_DX[0], 62) + 300;
 }
 
 /**

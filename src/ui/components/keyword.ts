@@ -156,10 +156,32 @@ export const BEAT_FAMILIES: readonly SignatureFamily[] = [
   'rampage',
   'spotting',
   'firingLine',
+  // drop 3 (A18.17.18)
+  'fuse',
+  'dive',
 ];
 
-/** One part of a card's signature move, as its caption names it: the family's beat, then the formation. */
-export type SignaturePart = { family: SignatureFamily } | { formation: FormationKind };
+/** The families a flyer's beat can stage (drop 3: the dive, a drone's Heal variant), as render's `AIR_BEAT_FAMILIES`. */
+export const AIR_BEAT_FAMILIES: readonly SignatureFamily[] = ['dive', 'heal'];
+
+/** The cycles a primed card's own beat spends on a bait (drop 3), as render's `PRIMED_ABILITIES`. */
+export const PRIMED_ABILITIES: readonly string[] = ['emp', 'timeStop', 'dive'];
+
+/**
+ * One part of a card's signature move, as its caption names it: the family's beat (with its variant when the beat
+ * stages one, drop 3), then the formation.
+ */
+export type SignaturePart = { family: SignatureFamily; variant?: string } | { formation: FormationKind };
+
+/**
+ * Whether a family gets a beat in the Info preview: a family with a beat of its own, a Heal variant (its tag scene),
+ * or a primed card's bait when its family has none (drop 3, A18.17.18; render's `signatureShow` applies the same rules).
+ */
+function hasBeat(u: Pick<UnitDef, 'signature' | 'abilities'>, family: SignatureFamily): boolean {
+  if (BEAT_FAMILIES.includes(family)) return true;
+  if (family === 'heal' && u.signature?.variant) return true;
+  return u.signature?.primed === true && u.abilities.some((a) => PRIMED_ABILITIES.includes(a.kind));
+}
 
 /**
  * The parts of a troop's signature move in the card detail's showcase, in order (render's `SigShow.parts`; a test
@@ -168,12 +190,15 @@ export type SignaturePart = { family: SignatureFamily } | { formation: Formation
  */
 export function signatureParts(c: Pick<CompiledContent, 'economy' | 'units'>, id: CardId): SignaturePart[] {
   const u = c.units[id];
-  if (!u || u.fort || u.tags.includes('air')) return [];
+  if (!u || u.fort) return [];
+  const air = u.tags.includes('air');
+  // a flyer stages only a dive or a drone's Heal variant (drop 3), and never a formation
+  if (air && !(u.signature && AIR_BEAT_FAMILIES.includes(u.signature.family))) return [];
   const k = unitKeywords(c, u);
   if (!k) return [];
   const out: SignaturePart[] = [];
-  if (k.family && BEAT_FAMILIES.includes(k.family)) out.push({ family: k.family });
-  const f = k.formations[0];
+  if (k.family && hasBeat(u, k.family)) out.push(k.family === 'heal' && k.variant ? { family: k.family, variant: k.variant } : { family: k.family });
+  const f = air ? undefined : k.formations[0];
   if (f) out.push({ formation: f });
   return out;
 }

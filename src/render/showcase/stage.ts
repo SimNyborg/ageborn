@@ -245,6 +245,21 @@ interface Pending {
 // ---------------------------------------------------------------------------------------------
 // The stage
 
+/**
+ * A scripted signature event's due ticks (drop 3: a charge's `blastTick`, a dive's `impactTick`, a hardlight wall's
+ * `untilTick`) are given in ms from the beat (`signature.ts`); in the batch they become ticks of the stage's clock.
+ */
+const DUE_TICK_FIELDS = ['blastTick', 'impactTick', 'untilTick'] as const;
+
+function dueTicks(body: SigEvent, tick: number): Partial<Record<(typeof DUE_TICK_FIELDS)[number], number>> {
+  const out: Partial<Record<(typeof DUE_TICK_FIELDS)[number], number>> = {};
+  for (const k of DUE_TICK_FIELDS) {
+    const v = body[k];
+    if (typeof v === 'number') out[k] = tick + Math.max(0, Math.round(v / 50));
+  }
+  return out;
+}
+
 export class ShowcaseStage implements ShowcaseHandle {
   readonly ready: Promise<boolean>;
   private resolveReady: (ok: boolean) => void = () => {};
@@ -1229,7 +1244,7 @@ export class ShowcaseStage implements ShowcaseHandle {
           const cur = this.actors.get(b.id);
           if (cur && !cur.dying && cur.vanishMs < 0) return;
           if (b.id === DUMMY) this.spawnDummy(b.x, true);
-          else this.spawnUnit(b.id, DUMMY_CARD, 1, b.x, 0, { pop: false, fade: false });
+          else this.spawnUnit(b.id, DUMMY_CARD, 1, b.x, b.y ?? 0, { pop: false, fade: false });
           return;
         }
         // a buff's own troops still standing stay where they are (the walk beat lines them up)
@@ -1515,7 +1530,7 @@ export class ShowcaseStage implements ShowcaseHandle {
     if (!m || bodies.length === 0) return [];
     const tick = Math.floor(this.clockMs / 50);
     m.tick = tick;
-    const evs = bodies.map((b) => ({ ...b, tick }) as unknown as SimEvent);
+    const evs = bodies.map((b) => ({ ...b, ...dueTicks(b, tick), tick }) as unknown as SimEvent);
     const acts = m.map(evs, this.lookup);
     for (const a of acts) this.exec(a, {});
     return acts;
