@@ -18,12 +18,14 @@ import { forgetPortraitStills, portraitStillBase, warmStillPortrait } from './ad
 import { forgetPortraitCanvases } from './portraitCanvas';
 import { forgetPreviewSheets } from './adapters/portraitPreview';
 import { AtlasFortView } from './fortViews/atlasFortView';
+import { MintFortView } from './fortViews/mintFortView';
+import { renderMintPortrait } from './fortViews/mintPortrait';
 import { damageBundles } from './damage/bundle';
 import { levelMarks } from './levelMarks/store';
 import { levelMarksEnabled } from './levelMarks/switch';
 import { bakeDamageKit } from './damage/unitDamage';
 import { damageFxVariants } from './effects/recipes';
-import { fortSource, type FortKindId } from './forts';
+import { fortSource, mintSource, type FortKindId } from './forts';
 import type { BakeStats } from './bake';
 import { PlaceholderAdapter } from './adapters/placeholder';
 import { ProceduralAdapter } from './adapters/procedural';
@@ -416,6 +418,12 @@ export class VisualsArtProvider implements ArtProvider {
    */
   createFort(o: { visualId: VisualId; side: Side; teamPreset: TeamPreset; kind: FortKindId }): FortView {
     const r = this.resolve(o.visualId);
+    // a Mint (queue item 42): its age's code-drawn building (`fortViews/mintFortView.ts`)
+    const mintAge = r?.def ? mintSource(r.def.source) : null;
+    if (o.kind === 'mint' || mintAge) {
+      const def = r?.def ?? { ...this.missing(o.visualId), heightLu: 70 };
+      return new MintFortView({ def, side: o.side, age: mintAge ?? 'stone', teamColor: teamColor(o.side, o.teamPreset), decor: this.procedural.baker, seed: this.nextSeed++ });
+    }
     const def: VisualDef = r?.def ?? { ...this.missing(o.visualId), heightLu: o.kind === 'trap' ? 24 : o.kind === 'tower' ? 100 : 90 };
     const src = def.kind === 'atlas' && fortSource(def.source) ? def.source : null;
     const age = src ? (fortSource(src)?.age ?? null) : null;
@@ -1512,6 +1520,14 @@ export class VisualsArtProvider implements ArtProvider {
         this.portraits.set(cacheKey, p);
         return p;
       }
+    }
+    // a Mint's card (queue item 42): the lane's building on its plate (`fortViews/mintPortrait.ts`)
+    const mint = this.resolve(visualId)?.def;
+    const mintAge = mint ? mintSource(mint.source) : null;
+    if (mintAge) {
+      const p = Promise.resolve(renderMintPortrait({ age: mintAge, size: o.size, foil: o.foil ?? 'none', teamColor: teamColor(o.side ?? 0, this.preset), plate: o.plate !== false }));
+      this.portraits.set(cacheKey, p);
+      return p;
     }
     const r = this.forcedPuppet(this.resolve(visualId, tint !== null ? undefined : o.skin));
     const def = r?.def ?? this.missing(visualId);

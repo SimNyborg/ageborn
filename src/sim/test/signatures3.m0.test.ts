@@ -188,18 +188,18 @@ describe('drop 3 M0: the stubs read the fields, the slots are set at spawn and h
     expect(rt(sim, devSpawn(sim, 0, 'tuskback').id).coverOffUntil).toBeUndefined();
   });
 
-  it('runs a whole war on the fields with the slots inert (no rule reads them yet)', () => {
+  it('runs a whole war on the fields with the slots of unbuilt kinds inert', () => {
     const r = runMatch(
       matchConfig({ seed: 3, format: 'short', content: c, sides: [sideConfig(c), sideConfig(c, { label: 'AI Test', isBot: true })] }),
       [scriptedPlayer(c, 0, 3, STRATEGIES.balanced!), scriptedPlayer(c, 1, 4, STRATEGIES.rush!)],
       { maxTicks: 3000 },
     );
     expect(r.ticks).toBeGreaterThan(1000);
-    // nothing changes a slot before SIM-A3, SIM-B3 and SIM-C3 build the rules
-    for (const side of simCtx(r.sim).s.sides) expect(side.diveLockTick).toBe(0);
+    // Nothing changes a slot before its kind is built. The dive is live since SIM-A3's K3a (its own tests cover
+    // `diveAt` and `diveLockTick`), so only the hardlight and draw slots are checked here; SIM-B3 and SIM-C3 drop
+    // theirs in the commit that builds the rule (the lead's ruling, PLAN-3 section 14).
     for (const u of simCtx(r.sim).s.units) {
       if (u.coverOffUntil !== undefined) expect(u.coverOffUntil).toBe(0);
-      if (u.diveAt !== undefined) throw new Error('a dive locked');
       if (u.draw !== undefined) expect(u.draw.phase).toBe('ready');
     }
   });

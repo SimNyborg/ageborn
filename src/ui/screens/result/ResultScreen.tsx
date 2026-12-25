@@ -6,6 +6,8 @@
  * primary bottom-right, in the same spot as Home's Play, chosen by {@link resultActions}: Continue,
  * Try again, Next battle, Open capsule or Home; the next battle is always at most one tap away.
  */
+import { ordinal } from '../board/model';
+import type { BoardUi } from '../board/types';
 import './result.css';
 import { ResultCrest, ResultHero } from './ResultCrest';
 import { ageNameKey, arenaNameKey, questNameKey, titleNameKey } from '@/content/keys';
@@ -20,6 +22,7 @@ import { ActionBar, type ActionBarProps } from '../../components/Layout';
 import { CardTile } from '../../components/CardTile';
 import { AiBadge } from '../../components/Chips';
 import { formatClock, formatInt, formatSigned, withoutAiPrefix } from '../../components/format';
+import { StakesCause, stakesCauseKind } from './StakesCause';
 import {
   AmberIcon,
   CapsuleIcon,
@@ -657,11 +660,14 @@ function SummaryChip(p: { r: RewardStep }) {
  * collapsed "Also earned" row nobody saw it). The Anti-heavy tip names a card and an age and offers
  * that age's Army tab, where the card can be added; the wave tip has no variables and no button.
  */
-function ResultTip(p: { tipKey: string; tipCard?: string; tipAge?: string }) {
+function ResultTip(p: { tipKey: string; tipCard?: string; tipAge?: string; tipAtMs?: number }) {
   const { t, content, router } = useUi();
   const cardKey = p.tipCard ? content.units[p.tipCard]?.nameKey : undefined;
   const age = p.tipAge as AgeId | undefined;
-  const tipVars = { card: cardKey ? t(cardKey) : '', age: age ? t(ageNameKey(age)) : '' };
+  const tipVars = { card: cardKey ? t(cardKey) : '', age: age ? t(ageNameKey(age)) : '', time: p.tipAtMs !== undefined ? formatClock(p.tipAtMs) : '' };
+  // queue item 58 change 2: the defeat's real cause takes the tip's place, with its own look
+  const cause = stakesCauseKind(p.tipKey);
+  if (cause) return <StakesCause kind={cause} text={t(p.tipKey, tipVars)} />;
   return (
     <div class="result-tip" data-testid="result-tip" onClick={(e) => e.stopPropagation()}>
       <span class="result-tip__icon" aria-hidden="true">
@@ -1044,6 +1050,7 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
               {lastReason}
             </span>
           ) : null}
+          {info.board && services.board ? <BoardResultLine board={services.board} attempt={info.board.attempt} /> : null}
         </>
       }
       recap={
@@ -1081,7 +1088,7 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
           onClick={skipOne}
           ref={rewardsRef}
         >
-          {info.tipKey ? <ResultTip tipKey={info.tipKey} tipCard={info.tipCard} tipAge={info.tipAge} /> : null}
+          {info.tipKey ? <ResultTip tipKey={info.tipKey} tipCard={info.tipCard} tipAge={info.tipAge} tipAtMs={info.tipAtMs} /> : null}
           <h2 class="result__h" id="result-rewards-title">
             {t('ui.result.rewards')}
           </h2>
@@ -1117,6 +1124,42 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
     >
       {starter.dialog}
     </ResultLayout>
+  );
+}
+
+/**
+ * A leaderboard run's verdict inside step 1 (queue item 41, design 6.2): "Checking your run" until the server has
+ * replayed it, then the place (which opens the board at your row) or "Not listed". No staged step of its own.
+ */
+function BoardResultLine(p: { board: BoardUi; attempt: string }) {
+  const { t, locale, router } = useUi();
+  const run = p.board.runs.value.find((r) => r.attempt === p.attempt);
+  if (!run) return null;
+  const diff = t(`ui.mode.daily.${run.difficulty}`);
+  if (run.status === 'listed' && run.place)
+    return (
+      <button type="button" class="result__board is-listed" data-testid="result-board" onClick={() => router.go({ id: 'leaderboard', difficulty: run.difficulty })}>
+        <CrownIcon size={16} />
+        {t('ui.board.placed', { place: ordinal(run.place, t, locale), difficulty: diff })}
+      </button>
+    );
+  if (run.status === 'held' || run.status === 'unchecked')
+    return (
+      <span class="result__board" data-testid="result-board">
+        {t('ui.board.held')}
+      </span>
+    );
+  if (run.status === 'practice')
+    return (
+      <span class="result__board" data-testid="result-board">
+        {t('ui.board.practiceResult')}
+      </span>
+    );
+  return (
+    <span class="result__board is-checking" data-testid="result-board" role="status">
+      <span class="result__boardSpin" aria-hidden="true" />
+      {t('ui.board.checking')}
+    </span>
   );
 }
 

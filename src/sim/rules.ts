@@ -262,9 +262,9 @@ export interface AttackRules {
   shove: { every: number; kb: number } | null;
   /** Focus (signatures drop 2, A18.17.17): the ramp on consecutive hits on one target; null = none. */
   focus: FocusRules | null;
-  /** Fuse (signatures drop 3, A18.17.18; M0 compile stub, read by SIM-A3): the charge a landed swing sticks; null = none. */
+  /** Fuse (signatures drop 3, A18.17.18; the rule is `systems/fuse.ts`): the charge a landed swing sticks; null = none. */
   fuse: FuseRules | null;
-  /** The volley row (signatures drop 3, A18.17.18; M0 compile stub, read by SIM-B3): mlu between shells, 0 = none. */
+  /** The volley row (signatures drop 3, A18.17.18; read by `volleyRowX` in `sig3bRules.ts`): mlu between shells, 0 = none. */
   volleyStep: number;
 }
 
@@ -362,9 +362,10 @@ export interface UnitRules {
   /** Signatures drop 2 (A18.17.17): Backstep, Tunnel and Overrun (`sig2bRules.ts`); null when the card uses none. */
   sig2b: Sig2bRules | null;
   /*
-   * Signatures drop 3 (A18.17.18) and the Samurai's First Cut: M0 compile stubs, read from content and used by no rule
-   * yet (SIM-A3: `dive`; SIM-B3: `hardlight`, `healTags`, `pulseStatuses`, `primed`; SIM-C3: `draw`). Every card
-   * without the fields compiles to null, 0, an empty list or false, so they are inert on it.
+   * Signatures drop 3 (A18.17.18) and the Samurai's First Cut: compiled from content. `dive` is read by its rule
+   * (`systems/dive.ts`, SIM-A3); SIM-B3's K3b rules read `hardlight`, `healTags`, `pulseStatuses` and `primed`
+   * (`sig3bRules.ts`, `primed.ts`, `systems/hardlight.ts`); `draw` is used by no rule yet (SIM-C3). Every card without
+   * the fields compiles to null, 0, an empty list or false, so they are inert on it.
    */
   /** Dive (A18.17.18); null when the card has none. */
   dive: DiveRules | null;
@@ -454,6 +455,8 @@ export interface FortRules {
   cover: { behind: number; bp: number } | null;
   /** Hardlight Barrier: regen bp of max HP per 20 ticks after `delayTicks` without damage. */
   regen: { bpPerStep: number; delayTicks: number } | null;
+  /** A Mint (queue item 42): gold per payout (milli), the payout interval, the purse, the kill XP rate. */
+  mint: { goldMilli: number; everyTicks: number; payouts: number; bountyXpBp: number } | null;
 }
 
 /** The fort rules of a match (DESIGN A16.14.2, spec 13) in runtime units; null for content without forts. */
@@ -1051,9 +1054,10 @@ function unitRules(def: UnitDef, idx: number, content: CompiledContent, battle: 
 }
 
 // ---------------------------------------------------------------------------------------------
-// Signatures drop 3 (A18.17.18) and the Samurai's First Cut: M0 compile stubs. Each reads its content field into
-// runtime units; no rule uses the result yet (SIM-A3, SIM-B3 and SIM-C3 do). Content without the field compiles to
-// null, 0, an empty list or false.
+// Signatures drop 3 (A18.17.18) and the Samurai's First Cut: compile stubs (M0). Each reads its content field into
+// runtime units. Fuse and Dive have their rules (SIM-A3: `systems/fuse.ts`, `systems/dive.ts`), and SIM-B3's K3b rules
+// read theirs (hardlight, heal tags, the pulse statuses, primed, the volley row); SIM-C3 builds the rest. Content
+// without the field compiles to null, 0, an empty list or false.
 
 /** A whole, non-negative number from a content value (0 for anything else). */
 const nonNeg = (v: number | undefined): number => (v !== undefined && Number.isFinite(v) && v > 0 ? Math.trunc(v) : 0);
@@ -1179,6 +1183,9 @@ function fortRules(def: FortDef, content: CompiledContent): FortRules {
       : null,
     cover: def.cover ? { behind: mlu(def.cover.behindLu), bp: def.cover.rangedTakenBp } : null,
     regen: def.regen ? { bpPerStep: def.regen.bpPerSec, delayTicks: msToTicks(def.regen.delayMs) } : null,
+    mint: def.mint
+      ? { goldMilli: def.mint.goldPerPayout * MILLI, everyTicks: msToTicks(def.mint.everyMs), payouts: def.mint.payouts, bountyXpBp: def.mint.bountyXpBp }
+      : null,
   };
 }
 
