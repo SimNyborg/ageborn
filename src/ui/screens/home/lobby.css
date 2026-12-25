@@ -552,6 +552,22 @@
   pointer-events: none;
   transition: opacity var(--ui-dur-medium) var(--ui-ease-standard);
 }
+/* Notched phones in landscape (item 55 P3, REVIEW-3's notch chip). The safe area takes 44-59 px a side
+   (iPhone X to 15 Pro, 812-852 px wide), and the bar's margins grow with it while the dock keeps its 336 px
+   (the 152 px mode button, the 8 px gap and the 176 px Battle), so at 844 x 390 with 47 px a side the tabs ran
+   58 px under the mode button and cut the "R" of Ranked. On Home the tabs take what the row leaves them,
+   never more than their usual width and never under 64 px: 70 px at 812 x 375, 75 px at 844 x 390, 72 px
+   with the Dynamic Island's 59 px at 852 x 393, the usual width wherever the row has room. Phones without a
+   notch keep their tabs, since the room left there is wider than the token. */
+@container ui-root (min-width: 800px) and (max-height: 480px) {
+  .ui-root:has(.hub-dock) .ui-tabbar {
+    --tab-w: clamp(
+      64px,
+      calc((100cqw - 2 * var(--ui-margin) - var(--ui-safe-l) - var(--ui-safe-r) - 336px - 8px) / var(--tab-count)),
+      var(--ui-tab-w)
+    );
+  }
+}
 
 /* ---------------------------------------------------------------------------------------------- */
 /* The Modes chooser                                                                               */

@@ -458,6 +458,46 @@ test.describe("item 43: Home's match plate stays under the top bar on short phon
 });
 
 /**
+ * Item 55 P3 (REVIEW-3's notch chip): on a notched iPhone in landscape the safe area widens the bottom row's margins,
+ * and the tab bar ran under the mode button (at 844 x 390 with 47 px a side the "R" of Ranked was cut). On Home the
+ * tabs now take what the row leaves them; each tab and its label stay whole and clear of the mode button. Chromium
+ * sets the insets, as in hud.spec.
+ */
+test.describe("item 55: Home's tabs stay clear of the mode button on notched phones", () => {
+  for (const [vp, inset] of [
+    ['812x375', 44],
+    ['844x390', 47],
+    ['852x393', 59],
+    ['932x430', 59],
+  ] as const) {
+    for (const variant of ['home-last', 'home-search', 'home-found'] as const) {
+      test(`${variant} ${vp} (safe area ${inset} px a side)`, async ({ page, browserName }) => {
+        test.skip(browserName !== 'chromium', 'the safe-area insets are set through Chromium');
+        const cdp = await page.context().newCDPSession(page);
+        try {
+          await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { left: inset, right: inset, top: 0, bottom: 21 } });
+        } catch {
+          test.skip(true, 'this Chromium cannot set safe-area insets');
+        }
+        await open(page, `screens/${variant}/mid/{vp}`, vp);
+        const r = await page.evaluate(() => {
+          const tabs = document.querySelector('.ui-tabbar')!.getBoundingClientRect();
+          const mode = document.querySelector('.hub-switch')!.getBoundingClientRect();
+          const cut = [...document.querySelectorAll<HTMLElement>('.ui-tabbar__label')]
+            .filter((l) => l.scrollWidth > l.clientWidth + 0.5)
+            .map((l) => l.textContent ?? '');
+          const tab = document.querySelector('.ui-tabbar__tab')!.getBoundingClientRect().width;
+          return { gap: Math.round(mode.left - tabs.right), cut, tab: Math.round(tab) };
+        });
+        expect(r.gap, `the tab bar ends ${r.gap} px before the mode button`).toBeGreaterThanOrEqual(8);
+        expect(r.cut, 'tab labels cut short').toEqual([]);
+        expect(r.tab, 'a tab stays a full touch target').toBeGreaterThanOrEqual(64);
+      });
+    }
+  }
+});
+
+/**
  * Queue item 41's review (item 5): the Leaderboard's side panel keeps every line in view on short phones. The held
  * state's "Not listed" line was cut at 844 x 390; every side-panel state must now fit inside the panel, unscrolled.
  */
