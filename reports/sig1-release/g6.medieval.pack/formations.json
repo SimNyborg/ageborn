@@ -1,0 +1,75 @@
+{
+  "tool": "formations",
+  "title": "Formations, links on and off (DESIGN A18.17.14 G6), signatures drop 1",
+  "createdAt": "2026-12-25T08:41:44.323Z",
+  "durationMs": 196218,
+  "params": {
+    "mode": "full",
+    "pairsPerCard": 1000,
+    "matchesPerCard": 4000,
+    "formations": [
+      "pack"
+    ],
+    "ages": [
+      "medieval"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "breakerSeeds": 5,
+    "forcedGroup": 3,
+    "contentHash": "d20a3fe7",
+    "signatures": 1
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 4000",
+      "verdict": "pass"
+    },
+    {
+      "id": "formation.pack.kennel_master",
+      "metric": "pack: its value to kennel_master (medieval, card row)",
+      "target": "+2 to +8 points",
+      "value": "1.0 pts [0.2, 1.9]",
+      "verdict": "fail"
+    },
+    {
+      "id": "info.formation.pack.mean",
+      "metric": "pack: mean value over its 1 cards",
+      "target": "reported, not gated",
+      "value": "1.0 points",
+      "verdict": "info"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "members": [
+      {
+        "kind": "pack",
+        "card": "kennel_master",
+        "age": "medieval",
+        "row": "card",
+        "standIn": null,
+        "matches": 4000,
+        "value": {
+          "value": 1.0250000000000001,
+          "lo": 0.15724180964534096,
+          "hi": 1.8927581903546593,
+          "n": 1000
+        },
+        "exercised": true,
+        "forced": null
+      }
+    ],
+    "breakers": [],
+    "matches": 4000
+  }
+}

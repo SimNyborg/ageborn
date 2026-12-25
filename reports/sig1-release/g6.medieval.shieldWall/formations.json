@@ -1,0 +1,144 @@
+{
+  "tool": "formations",
+  "title": "Formations, links on and off (DESIGN A18.17.14 G6), signatures drop 1",
+  "createdAt": "2026-12-25T08:32:14.585Z",
+  "durationMs": 176004,
+  "params": {
+    "mode": "full",
+    "pairsPerCard": 1000,
+    "matchesPerCard": 4000,
+    "formations": [
+      "shieldWall"
+    ],
+    "ages": [
+      "medieval"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "breakerSeeds": 5,
+    "forcedGroup": 3,
+    "contentHash": "d20a3fe7",
+    "signatures": 1
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 4000",
+      "verdict": "pass"
+    },
+    {
+      "id": "formation.shieldWall.footman",
+      "metric": "shieldWall: its value to footman (medieval, swap-out row vs squire_pair)",
+      "target": "+2 to +8 points",
+      "value": "1.9 pts [-0.1, 4.0]",
+      "verdict": "fail"
+    },
+    {
+      "id": "info.formation.shieldWall.mean",
+      "metric": "shieldWall: mean value over its 1 cards",
+      "target": "reported, not gated",
+      "value": "1.9 points",
+      "verdict": "info"
+    },
+    {
+      "id": "info.formation.shieldWall.medieval.neutral",
+      "metric": "shieldWall (medieval): its value against longbowman (neutral)",
+      "target": "reported, not gated",
+      "value": "2.9 points (on 79.7%, off 76.8%)",
+      "verdict": "info"
+    },
+    {
+      "id": "formation.shieldWall.medieval.breaker.yeoman_archer",
+      "metric": "shieldWall (medieval): yeoman_archer (arcs) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 2.9",
+      "value": "value 0.0, cut 2.9",
+      "verdict": "pass"
+    },
+    {
+      "id": "formation.shieldWall.medieval.breaker.flailman",
+      "metric": "shieldWall (medieval): flailman (Shatter) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 2.9",
+      "value": "value 0.0, cut 2.9",
+      "verdict": "pass"
+    },
+    {
+      "id": "formation.shieldWall.medieval.breaker.alchemist",
+      "metric": "shieldWall (medieval): alchemist (call-in) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 2.9",
+      "value": "value 0.0, cut 2.9",
+      "verdict": "pass"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "members": [
+      {
+        "kind": "shieldWall",
+        "card": "footman",
+        "age": "medieval",
+        "row": "swap",
+        "standIn": "squire_pair",
+        "matches": 4000,
+        "value": {
+          "value": 1.95,
+          "lo": -0.07836720913392603,
+          "hi": 3.9783672091339257,
+          "n": 1000
+        },
+        "exercised": true,
+        "forced": null
+      }
+    ],
+    "breakers": [
+      {
+        "kind": "shieldWall",
+        "age": "medieval",
+        "opponent": "longbowman",
+        "what": "neutral",
+        "onBp": 7969.2,
+        "offBp": 7679.6,
+        "value": 2.8959999999999946,
+        "cut": null
+      },
+      {
+        "kind": "shieldWall",
+        "age": "medieval",
+        "opponent": "yeoman_archer",
+        "what": "arcs",
+        "onBp": 116.4,
+        "offBp": 116.4,
+        "value": 0,
+        "cut": 2.8959999999999946
+      },
+      {
+        "kind": "shieldWall",
+        "age": "medieval",
+        "opponent": "flailman",
+        "what": "Shatter",
+        "onBp": 3583.8,
+        "offBp": 3583.8,
+        "value": 0,
+        "cut": 2.8959999999999946
+      },
+      {
+        "kind": "shieldWall",
+        "age": "medieval",
+        "opponent": "alchemist",
+        "what": "call-in",
+        "onBp": 7094,
+        "offBp": 7094,
+        "value": 0,
+        "cut": 2.8959999999999946
+      }
+    ],
+    "matches": 4000
+  }
+}

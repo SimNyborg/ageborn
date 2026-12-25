@@ -1,0 +1,110 @@
+{
+  "tool": "formations",
+  "title": "Formations, links on and off (DESIGN A18.17.14 G6), signatures drop 1",
+  "createdAt": "2026-12-25T08:35:11.910Z",
+  "durationMs": 193874,
+  "params": {
+    "mode": "full",
+    "pairsPerCard": 1000,
+    "matchesPerCard": 4000,
+    "formations": [
+      "phalanx"
+    ],
+    "ages": [
+      "medieval"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "breakerSeeds": 5,
+    "forcedGroup": 3,
+    "contentHash": "d20a3fe7",
+    "signatures": 1
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 4000",
+      "verdict": "pass"
+    },
+    {
+      "id": "formation.phalanx.pikeman",
+      "metric": "phalanx: its value to pikeman (medieval, swap-out row vs warhammer_sergeant)",
+      "target": "+2 to +8 points",
+      "value": "4.4 pts [2.5, 6.4]",
+      "verdict": "pass"
+    },
+    {
+      "id": "info.formation.phalanx.mean",
+      "metric": "phalanx: mean value over its 1 cards",
+      "target": "reported, not gated",
+      "value": "4.4 points",
+      "verdict": "info"
+    },
+    {
+      "id": "info.formation.phalanx.medieval.neutral",
+      "metric": "phalanx (medieval): its value against destrier_knight (neutral)",
+      "target": "reported, not gated",
+      "value": "0.0 points (on 75.0%, off 75.0%)",
+      "verdict": "info"
+    },
+    {
+      "id": "formation.phalanx.medieval.breaker.yeoman_archer",
+      "metric": "phalanx (medieval): yeoman_archer (arcs) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 0.0",
+      "value": "value 0.0, cut 0.0",
+      "verdict": "pass"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "members": [
+      {
+        "kind": "phalanx",
+        "card": "pikeman",
+        "age": "medieval",
+        "row": "swap",
+        "standIn": "warhammer_sergeant",
+        "matches": 4000,
+        "value": {
+          "value": 4.425,
+          "lo": 2.460583210052833,
+          "hi": 6.389416789947166,
+          "n": 1000
+        },
+        "exercised": true,
+        "forced": null
+      }
+    ],
+    "breakers": [
+      {
+        "kind": "phalanx",
+        "age": "medieval",
+        "opponent": "destrier_knight",
+        "what": "neutral",
+        "onBp": 7500,
+        "offBp": 7500,
+        "value": 0,
+        "cut": null
+      },
+      {
+        "kind": "phalanx",
+        "age": "medieval",
+        "opponent": "yeoman_archer",
+        "what": "arcs",
+        "onBp": 0,
+        "offBp": 0,
+        "value": 0,
+        "cut": 0
+      }
+    ],
+    "matches": 4000
+  }
+}

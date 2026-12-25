@@ -1,0 +1,2 @@
+card,age,kind,rarity,in_baseline,replaces,matches,win_rate_pct,delta_pts,ci_lo,ci_hi,verdict
+brigand,medieval,unit,common,false,footman,2000,47.60,-2.40,-4.57,-0.23,pass

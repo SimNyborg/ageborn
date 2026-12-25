@@ -1,0 +1,2 @@
+card,age,kind,rarity,in_baseline,replaces,matches,win_rate_pct,delta_pts,ci_lo,ci_hi,verdict
+kennel_master,medieval,unit,rare,false,friar,2000,56.00,6.00,3.94,8.06,fail

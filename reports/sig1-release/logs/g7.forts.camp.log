@@ -1,0 +1,11 @@
+forts: 1/6000 (0%) 2 s, eta 9856 s   forts: 300/6000 (5%) 22 s, eta 417 s   forts: 600/6000 (10%) 39 s, eta 351 s   forts: 900/6000 (15%) 55 s, eta 313 s   forts: 1200/6000 (20%) 72 s, eta 290 s   forts: 1500/6000 (25%) 90 s, eta 269 s   forts: 1800/6000 (30%) 107 s, eta 251 s   forts: 2100/6000 (35%) 125 s, eta 233 s   forts: 2400/6000 (40%) 142 s, eta 214 s   forts: 2700/6000 (45%) 160 s, eta 196 s   forts: 3000/6000 (50%) 178 s, eta 178 s   forts: 3300/6000 (55%) 195 s, eta 160 s   forts: 3600/6000 (60%) 213 s, eta 142 s   forts: 3900/6000 (65%) 231 s, eta 125 s   forts: 4200/6000 (70%) 251 s, eta 108 s   forts: 4500/6000 (75%) 270 s, eta 90 s   forts: 4800/6000 (80%) 289 s, eta 72 s   forts: 5100/6000 (85%) 308 s, eta 54 s   forts: 5400/6000 (90%) 327 s, eta 36 s   forts: 5700/6000 (95%) 347 s, eta 18 s   forts: 6000/6000 (100%) 368 s, eta 0 s   
+  PASS Matches that crashed: 0 of 6000 (target 0)
+  FAIL camp vs the wall (w1.stone): 4.7 pts [0.6, 8.8] (target within ±3 points)
+  PASS camp vs the wall Bell Δ (w1.stone): -3.5 pts [-7.7, 0.7] (target within ±5 points)
+  PASS camp vs the wall (w1.bronze): 2.3 pts [-1.6, 6.2] (target within ±3 points)
+  FAIL camp vs the wall Bell Δ (w1.bronze): -6.2 pts [-10.5, -1.9] (target within ±5 points)
+  PASS camp vs the wall (w1.medieval): -0.9 pts [-4.8, 3.1] (target within ±3 points)
+  PASS camp vs the wall Bell Δ (w1.medieval): -3.8 pts [-8.1, 0.5] (target within ±5 points)
+  info Matches played: 6000 (target reported, not gated)
+forts: 5 pass, 2 fail, 0 skipped, 1 info
+report: reports/sig1-release/g7.forts.camp/forts.md

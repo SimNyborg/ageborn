@@ -1,0 +1,171 @@
+{
+  "tool": "balance",
+  "title": "Ageborn balance matrix (DESIGN A2.14), signatures drop 1",
+  "createdAt": "2026-12-25T08:14:06.342Z",
+  "durationMs": 194204,
+  "params": {
+    "mode": "full",
+    "deck": 5,
+    "pairsPerCard": 1000,
+    "matchesPerCard": 2000,
+    "mirrorMatchesPerFormat": 0,
+    "cards": [
+      "mangonel_cart"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "ciBound": 3,
+    "contentHash": "d20a3fe7",
+    "cardFormat": "w1.medieval",
+    "liveRows": true,
+    "signatures": 1
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 4000",
+      "verdict": "pass"
+    },
+    {
+      "id": "card.mangonel_cart",
+      "metric": "Win-rate delta, mangonel_cart (medieval epic unit)",
+      "target": "estimate within ±3 points and its 95% CI within ±6, of 0 or of its live row (paired seeds)",
+      "value": "-0.1 pts [-2.1, 2.0]; live -0.0 pts [-2.0, 2.0]; drop − live -0.1 pts [-2.9, 2.8]",
+      "verdict": "pass",
+      "note": "passes against 0"
+    },
+    {
+      "id": "info.damagePerGold",
+      "metric": "Damage per gold per card",
+      "target": "reported, not gated",
+      "value": "8 cards, see table",
+      "verdict": "info"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "mirrors": [],
+    "cards": [
+      {
+        "card": "mangonel_cart",
+        "age": "medieval",
+        "kind": "unit",
+        "rarity": "epic",
+        "inBaseline": false,
+        "replaces": "friar",
+        "matches": 2000,
+        "winRatePct": 49.925,
+        "delta": {
+          "value": -0.07499999999999729,
+          "lo": -2.1051881018650995,
+          "hi": 1.9551881018651052,
+          "n": 1000
+        },
+        "verdict": "pass",
+        "live": {
+          "delta": {
+            "value": -0.024999999999997247,
+            "lo": -2.018157650723728,
+            "hi": 1.9681576507237337,
+            "n": 1000
+          },
+          "diff": {
+            "value": -0.05,
+            "lo": -2.8798120479415426,
+            "hi": 2.779812047941543,
+            "n": 1000
+          }
+        }
+      }
+    ],
+    "baseKill": [],
+    "powerCoverage": [],
+    "powerBudgets": [],
+    "damagePerGold": [
+      {
+        "card": "pikeman",
+        "age": "medieval",
+        "damage": 17639460.08,
+        "gold": 2635300,
+        "perGold": 6.693530178727279
+      },
+      {
+        "card": "crossbow_nest",
+        "age": "medieval",
+        "damage": 1810733.6,
+        "gold": 285300,
+        "perGold": 6.3467704171048025
+      },
+      {
+        "card": "footman",
+        "age": "medieval",
+        "damage": 25364036.73,
+        "gold": 5383700,
+        "perGold": 4.711264879172316
+      },
+      {
+        "card": "destrier_knight",
+        "age": "medieval",
+        "damage": 14421939.22,
+        "gold": 3183600,
+        "perGold": 4.530072628470914
+      },
+      {
+        "card": "pitch_cauldron",
+        "age": "medieval",
+        "damage": 431885.22,
+        "gold": 101675,
+        "perGold": 4.247703171871158
+      },
+      {
+        "card": "longbowman",
+        "age": "medieval",
+        "damage": 2444308.66,
+        "gold": 882225,
+        "perGold": 2.770618220975375
+      },
+      {
+        "card": "mangonel_cart",
+        "age": "medieval",
+        "damage": 105539.07,
+        "gold": 44600,
+        "perGold": 2.3663468609865475
+      },
+      {
+        "card": "friar",
+        "age": "medieval",
+        "damage": 59183.24,
+        "gold": 45540,
+        "perGold": 1.2995880544576197
+      }
+    ],
+    "powerUse": [
+      {
+        "power": "arrow_storm",
+        "casts": 7555,
+        "unitsHitPerCast": 1.8215751158173394,
+        "killMean": 60.55261416280609,
+        "valuePerGold": 0.6297471872931882,
+        "zeroKillPct": 42.15751158173395
+      },
+      {
+        "power": "knights_charge",
+        "casts": 15308,
+        "unitsHitPerCast": 3.1073948262346485,
+        "killMean": 68.96785994251371,
+        "valuePerGold": 0.8965821792526287,
+        "zeroKillPct": 29.625032662660047
+      }
+    ],
+    "matches": 4000,
+    "avgMatchMs": 192.37621037675032
+  }
+}

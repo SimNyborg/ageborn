@@ -1,0 +1,10 @@
+formations: 1/4000 (0%) 1 s, eta 5195 s   formations: 200/4000 (5%) 13 s, eta 250 s   formations: 400/4000 (10%) 22 s, eta 196 s   formations: 600/4000 (15%) 30 s, eta 171 s   formations: 800/4000 (20%) 38 s, eta 151 s   formations: 1000/4000 (25%) 46 s, eta 137 s   formations: 1200/4000 (30%) 55 s, eta 128 s   formations: 1400/4000 (35%) 63 s, eta 118 s   formations: 1600/4000 (40%) 73 s, eta 109 s   formations: 1800/4000 (45%) 81 s, eta 99 s   formations: 2000/4000 (50%) 90 s, eta 90 s   formations: 2200/4000 (55%) 99 s, eta 81 s   formations: 2400/4000 (60%) 108 s, eta 72 s   formations: 2600/4000 (65%) 116 s, eta 63 s   formations: 2800/4000 (70%) 124 s, eta 53 s   formations: 3000/4000 (75%) 133 s, eta 44 s   formations: 3200/4000 (80%) 141 s, eta 35 s   formations: 3400/4000 (85%) 150 s, eta 26 s   formations: 3600/4000 (90%) 158 s, eta 18 s   formations: 3800/4000 (95%) 166 s, eta 9 s   formations: 4000/4000 (100%) 175 s, eta 0 s   
+  PASS Matches that crashed: 0 of 4000 (target 0)
+  FAIL shieldWall: its value to footman (medieval, swap-out row vs squire_pair): 1.9 pts [-0.1, 4.0] (target +2 to +8 points)
+  info shieldWall: mean value over its 1 cards: 1.9 points (target reported, not gated)
+  info shieldWall (medieval): its value against longbowman (neutral): 2.9 points (on 79.7%, off 76.8%) (target reported, not gated)
+  PASS shieldWall (medieval): yeoman_archer (arcs) breaks it: value 0.0, cut 2.9 (target its value ≤ 0, or ≥ 5 points below the neutral 2.9)
+  PASS shieldWall (medieval): flailman (Shatter) breaks it: value 0.0, cut 2.9 (target its value ≤ 0, or ≥ 5 points below the neutral 2.9)
+  PASS shieldWall (medieval): alchemist (call-in) breaks it: value 0.0, cut 2.9 (target its value ≤ 0, or ≥ 5 points below the neutral 2.9)
+formations: 4 pass, 1 fail, 0 skipped, 2 info
+report: reports/sig1-release/g6.medieval.shieldWall/formations.md

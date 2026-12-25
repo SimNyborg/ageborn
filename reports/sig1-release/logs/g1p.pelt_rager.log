@@ -1,0 +1,6 @@
+balance: 1/4000 (0%) 2 s, eta 7034 s   balance: 200/4000 (5%) 15 s, eta 279 s   balance: 400/4000 (10%) 24 s, eta 218 s   balance: 600/4000 (15%) 33 s, eta 189 s   balance: 800/4000 (20%) 42 s, eta 167 s   balance: 1000/4000 (25%) 51 s, eta 152 s   balance: 1200/4000 (30%) 60 s, eta 141 s   balance: 1400/4000 (35%) 71 s, eta 131 s   balance: 1600/4000 (40%) 81 s, eta 121 s   balance: 1800/4000 (45%) 90 s, eta 110 s   balance: 2000/4000 (50%) 100 s, eta 100 s   balance: 2200/4000 (55%) 109 s, eta 89 s   balance: 2400/4000 (60%) 117 s, eta 78 s   balance: 2600/4000 (65%) 125 s, eta 67 s   balance: 2800/4000 (70%) 133 s, eta 57 s   balance: 3000/4000 (75%) 141 s, eta 47 s   balance: 3200/4000 (80%) 149 s, eta 37 s   balance: 3400/4000 (85%) 156 s, eta 28 s   balance: 3600/4000 (90%) 164 s, eta 18 s   balance: 3800/4000 (95%) 172 s, eta 9 s   balance: 4000/4000 (100%) 181 s, eta 0 s   
+  PASS Matches that crashed: 0 of 4000 (target 0)
+  FAIL Win-rate delta, pelt_rager (stone rare unit): 9.6 pts [7.5, 11.7]; live 1.9 pts [-0.2, 4.0]; drop − live 7.7 pts [4.8, 10.7] (target estimate within ±3 points and its 95% CI within ±6, of 0 or of its live row (paired seeds))
+  info Damage per gold per card: 8 cards, see table (target reported, not gated)
+balance: 1 pass, 1 fail, 0 skipped, 1 info
+report: reports/sig1-release/g1p.pelt_rager/balance.md
