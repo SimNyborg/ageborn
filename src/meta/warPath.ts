@@ -17,7 +17,7 @@
  * - Losses in a row are counted for the Result's "Try Easy" (A18.7.4); a win resets them.
  */
 import type { CardId, MatchStats, RewardStep, SaveDoc, WarPathDifficulty, WarPathMatch } from '@/contracts';
-import type { Content, Difficulty, StarGoal, WarPathLevel, WarPathRegion, WarPathUnlock } from '@/content';
+import { levelChapter, levelNumber, sideParentId, type Content, type Difficulty, type StarGoal, type WarPathLevel, type WarPathRegion, type WarPathUnlock } from '@/content';
 import { grantCapsuleAt } from './capsules/grant';
 import { grantStarForts, grantWarPathFort, grantWarPathSideFort } from './forts';
 import { grantWarPathPower } from './powers';
@@ -76,7 +76,7 @@ export function nextLevelId(s: SaveDoc, t: Content): string {
 export function levelOpen(s: SaveDoc, t: Content, id: string): boolean {
   const def = levelDef(t, id);
   if (!def) return false;
-  if (def.side) return isBeaten(s, id) || isBeaten(s, `wp.${def.region}.l${String(def.side.after).padStart(2, '0')}`);
+  if (def.side) return isBeaten(s, id) || isBeaten(s, sideParentId(t, def) ?? '');
   return isBeaten(s, id) || currentLevelId(s, t) === id;
 }
 
@@ -101,7 +101,7 @@ export function warPathSideNodes(s: SaveDoc, t: Content): WarPathSideNode[] {
       const level = t.warPath.levels[id];
       if (!level?.side) continue;
       const stars = p.stars[id] ?? 0;
-      const parentId = `wp.${level.region}.l${String(level.side.after).padStart(2, '0')}`;
+      const parentId = sideParentId(t, level) ?? '';
       out.push({ level, state: stars > 0 ? 'beaten' : levelOpen(s, t, id) ? 'open' : 'locked', stars, crown: p.crowns[id] ?? 0, parent: t.warPath.order.indexOf(parentId) });
     }
   }
@@ -218,6 +218,8 @@ export function applyWarPath(
 ): { save: SaveDoc; steps: RewardStep[] } {
   const level = levelDef(t, m.level);
   if (!level || !levelOpen(s, t, m.level)) return { save: s, steps: [] };
+  // Item 15: grants count in the chapter the level id names (in live content, the level's region).
+  const chapter = levelChapter(level.id);
   const p = warPathOf(s);
   const win = result === 'win';
   const steps: RewardStep[] = [];
@@ -254,19 +256,19 @@ export function applyWarPath(
     // A16.14.6: a region's L4, L6 and L8 grant its Camp, Trap and Tower (once the Fort slot is open; the
     // first clear of Bronze L4 opens it and grants the walls and the Stone set). X0: side node s2 grants
     // the region's fort variant.
-    const f = level.side ? grantWarPathSideFort(save, t, level.region, level.side.n) : grantWarPathFort(save, t, level.region, level.index);
+    const f = level.side ? grantWarPathSideFort(save, t, chapter, level.side.n) : grantWarPathFort(save, t, chapter, levelNumber(level.id));
     save = f.save;
     steps.push(...f.steps);
     // A2.9.8: the level's War Path power (60 Amber if owned); Stone L5 opens the Field slot (A2.9.1).
     // MVP 2026-10-01 (docs/requests/powers-warpath-grants.md), with the Field slot live in battle. X0: side
     // node s1 grants the region's new Home power.
-    const pw = grantWarPathPower(save, t, level.region, level.index, level.side?.n);
+    const pw = grantWarPathPower(save, t, chapter, levelNumber(level.id), level.side?.n);
     save = pw.save;
     steps.push(...pw.steps);
   }
   // X0: the region's star milestone (every new star counts; it pays once).
   if (got > had) {
-    const st = grantStarForts(save, t, level.region);
+    const st = grantStarForts(save, t, chapter);
     save = st.save;
     steps.push(...st.steps);
   }

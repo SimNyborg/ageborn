@@ -19,7 +19,8 @@
  */
 import type { MatchResultInput, MatchStats, OpponentSpec, SaveDoc, Side } from '@/contracts';
 import type { Services } from './services';
-import { pageSignatureDrop, previewStorage, type PreviewableStorage } from './sigSwitch';
+import { mintStorage, pageMint } from './mintSwitch';
+import { pagePreview, previewStorage, type PreviewableStorage } from './sigSwitch';
 
 const KEY = 'ageborn.openMatch.v1';
 
@@ -33,7 +34,7 @@ export interface OpenMatch {
 function store(): PreviewableStorage | null {
   try {
     // a signatures preview (`?dev=1&sig=1`) keeps its open match apart from the live game's (`sigSwitch.ts`)
-    return typeof localStorage === 'undefined' ? null : previewStorage(localStorage, pageSignatureDrop());
+    return typeof localStorage === 'undefined' ? null : previewStorage(mintStorage(localStorage, pageMint()), pagePreview());
   } catch {
     return null;
   }

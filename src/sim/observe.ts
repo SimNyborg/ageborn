@@ -11,6 +11,7 @@ import { MILLI, TICK_MS, effectiveReloadMs, padKind, slotIndex, towerRangeOnPad 
 import { TRAY_SLOTS } from './commands';
 import { escalationStep, ropeTargets } from './escalation';
 import { pOf, xOf } from './geometry';
+import { sig3bView } from './primed';
 import { ringMs } from './lead';
 import { ranksOpen, researchProgressBp } from './research';
 import { baseHpBp, loadoutOf, other, slotFort, slotPower, xpBp, type Ctx, type SideRt } from './state';
@@ -203,6 +204,8 @@ export function observe(ctx: Ctx, side: Side): Observation {
       air: u.air,
       summoned: u.summoned,
       ...(u.fort ? { fort: u.fort.kind, scaffold: !u.fort.done } : {}),
+      // A Mint's purse (queue item 42), public; absent on every other unit.
+      ...(u.fort?.mintLeft !== undefined ? { mintLeft: u.fort.mintLeft, mintInTicks: u.fort.done ? Math.max(0, (u.fort.mintNextTick ?? 0) - ctx.tick) : 0 } : {}),
       // Signatures (A18.17), public like HP; absent on units that use none, so older observations are unchanged.
       ...(u.runUp !== undefined && isCharging(ctx, u) ? { charging: true } : {}),
       ...(u.form > 0 && FORM_KINDS[u.form] ? { formation: FORM_KINDS[u.form] ?? undefined } : {}),
@@ -210,6 +213,8 @@ export function observe(ctx: Ctx, side: Side): Observation {
       ...(u.testudo !== undefined ? shellView(u) : {}),
       // Tunnel (A18.17.17): digging in, underground or surfacing, public like its trail on the lane.
       ...(u.tunnel !== undefined && u.tunnel.phase !== 'up' ? { burrowed: true } : {}),
+      // Signatures drop 3, track B (A18.17.18): a hardlight wall the EMP switched off, a primed cycle that is ready.
+      ...sig3bView(ctx, u),
     })),
     // Traps are always visible to both sides (A16.14.3).
     traps: s.traps.map(

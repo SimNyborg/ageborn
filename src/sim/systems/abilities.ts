@@ -14,6 +14,9 @@ import { emit } from '../events';
 import { centreDist, edgeDist, isAheadOrLevel } from '../geometry';
 import { TAG, levelBp, type StatusRules, type UnitRules } from '../rules';
 import { isBurrowed, isUnder } from '../sig2bRules';
+import { primedStep } from '../primed';
+import { healPicks, pulseStatuses } from '../sig3bRules';
+import { switchHardlight } from './hardlight';
 import { NO_TARGET, type Ctx, type UnitRt } from '../state';
 import { alive, findUnit, spawnUnit, unitRules } from '../units';
 import { fireProjectile } from './projectiles';
@@ -34,6 +37,8 @@ export function abilitySystem(ctx: Ctx): void {
     if (r.pounce) pounce(ctx, u, r, r.pounce);
     if (r.summon) summon(ctx, u, r.summon);
   }
+  // Primed (signatures drop 3, A18.17.18): `primed` for each primed card whose cycle flipped this step.
+  primedStep(ctx);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -55,6 +60,8 @@ function healPulse(ctx: Ctx): void {
       if (t === h || t.side !== h.side || !alive(t) || t.fort || t.hp >= t.maxHp) continue;
       const tr = ctx.rules.unitList[t.ci] as UnitRules;
       if (edgeDist(h.x, hr.half, t.x, tr.half) > hr.heal.radius) continue;
+      // Heal tags (signatures drop 3, A18.17.18): a healer with tags picks only allies that carry one of them.
+      if (!healPicks(hr, tr)) continue;
       picks.push(j);
     }
     if (picks.length === 0) continue;
@@ -200,6 +207,8 @@ function emp(ctx: Ctx, u: UnitRt, r: UnitRules, ab: NonNullable<UnitRules['emp']
     e.innateShield = 0;
     e.statuses = e.statuses.filter((s) => s.kind !== 'shield');
     e.lastDamageTick = ctx.tick;
+    // The EMP switch (signatures drop 3, A18.17.18): strip, then switch hardlight Cover off, then stun mechs.
+    if (r.hardlight) switchHardlight(ctx, u, e, r.hardlight.offTicks);
     if ((unitRules(ctx, e).tags & TAG.mech) !== 0) applyStatus(ctx, e, stun, u.id);
   }
 }
@@ -212,6 +221,8 @@ function timeStop(ctx: Ctx, u: UnitRt, r: UnitRules, ab: NonNullable<UnitRules['
   if (!ready(ctx, u, ab.slot) || !anyEnemyWithin(ctx, u, r, ab.radius)) return;
   u.timers[ab.slot] = ctx.tick + ab.every;
   emit(ctx, { e: 'abilityUsed', id: u.id, ability: 'timeStop', x: u.x });
+  // The pulse status (signatures drop 3, A18.17.18): a pulse with statuses marks every enemy in its radius, stuns nobody.
+  if (pulseStatuses(ctx, u, r, () => enemiesWithin(ctx, u, r, ab.radius, false))) return;
   for (const e of enemiesWithin(ctx, u, r, ab.radius, false)) {
     const legendary = unitRules(ctx, e).legendary;
     applyStatus(

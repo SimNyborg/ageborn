@@ -138,6 +138,9 @@ export default tseslint.config(
       'server/**',
       // The local Blender Python venv (art/blender/README.md); gitignored, never repo code.
       '.venv-blender/**',
+      // Reviews and audits may keep one-off measurement scripts next to their reports as
+      // evidence. They are not repo code: not typechecked, built or imported by anything.
+      'docs/**',
     ],
   },
   js.configs.recommended,

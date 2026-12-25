@@ -172,7 +172,7 @@ function GoldCounter(p: { c: HudCtx; goldRef: (el: HTMLElement | null) => void; 
           {m.me.gold}
         </span>
       </span>
-      <span class="hud-gold-rate">{t('hud.goldRate', { n: m.me.goldPerSec })}</span>
+      <span class={cls('hud-gold-rate', (m.me.mintGoldPerSec ?? 0) > 0 && 'is-mint')}>{t('hud.goldRate', { n: m.me.goldPerSec })}</span>
       {p.floats
         .filter((f) => f.slot === -1)
         .map((f) => (

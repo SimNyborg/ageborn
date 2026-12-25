@@ -124,6 +124,14 @@ export interface TierParams {
   /** VII-X place no fort while banking for a wave: the gold goes to the wave (A16.14.7). */
   fortNoBank: boolean;
   /**
+   * The Mint (queue item 42, `mint.ts`): `mint` (III+) adds it to the kinds a bot places (`fortKindsFor`; the live
+   * content has no Mint, so the kinds in play are unchanged). `mintRaid` (V+): a standing enemy Mint
+   * lowers the push threshold; `mintRaidParity` (VII+): only while the bot's army is at least D.
+   */
+  mint: boolean;
+  mintRaid: boolean;
+  mintRaidParity: boolean;
+  /**
    * Signatures (DESIGN A18.17.11 "Tiers", docs/signatures/ai-1.md task 5). They act only on drop-1 content (the
    * cards' signature facts and the sim's formation reports), so live play is unchanged at every tier.
    *
@@ -152,6 +160,24 @@ export interface TierParams {
    */
   sig2Answers: boolean;
   sig2Plans: boolean;
+  /**
+   * Signatures drop 3 (DESIGN A18.17.18 "The AI", docs/signatures/PLAN-3.md 6.5; `sig3.ts`). They act only on drop-3
+   * facts (`CardBook.sig3Active`, the cards' drop-3 fields and the sim's drop-3 reports), so live, drop-1 and drop-2
+   * play are unchanged.
+   *
+   * - `sig3Answers` (III+): the Sticky Bomber trains with or after a front; anti-air ×1.25 against a scouted diver and
+   *   the EMP Saboteur ×1.25 against an observed hardlight wall in counter scoring; a tagged healer only for an army
+   *   it can treat; an unblocked overrunner is a base threat for the turrets.
+   * - `sig3Plans` (V+): a planter ×1.5 in a power's value; no Hold to form up under an enemy diver without own
+   *   anti-air; Charge for at most 4 s into a switched-off wall; living troops ahead of mechs into a scouted EMP; a
+   *   banked wave split in two against a primed diver or Clock Titan or a Moon Whale; a power on enemies its own Sky
+   *   Hermit's pulse marked.
+   * - `sig3Timing` (VII+): break the hold under a locked bomb; no held ball behind its own hardlight near a scouted EMP
+   *   Saboteur; bait a primed Time Stop, EMP or pulse with the cheapest card before the wave.
+   */
+  sig3Answers: boolean;
+  sig3Plans: boolean;
+  sig3Timing: boolean;
 }
 
 interface Row {
@@ -200,6 +226,10 @@ const COUNTER_TIMING_FROM = 10;
 const FORT_FROM = 2;
 const FORT_ALL_FROM = 5;
 const FORT_NO_BANK_FROM = 7;
+/** Queue item 42: the Mint from III, raids on an enemy Mint from V, with parity from VII. */
+const MINT_FROM = 3;
+const MINT_RAID_FROM = 5;
+const MINT_RAID_PARITY_FROM = 7;
 /** A18.17.11 signature columns: Cover first from III; formations and the Legion answers from V; War Cry timing from VII. */
 const SIG_COVER_FROM = 3;
 const SIG_FORMATIONS_FROM = 5;
@@ -207,6 +237,10 @@ const SIG_WAR_CRY_FROM = 7;
 /** Drop-2 signature columns (PLAN-2 6.6): answers from III, plans from V (drop 1's Cover-first and formation tiers). */
 const SIG2_ANSWERS_FROM = 3;
 const SIG2_PLANS_FROM = 5;
+/** Drop-3 signature columns (PLAN-3 6.5, A18.17.18's tier table): answers from III, plans from V, timing from VII. */
+const SIG3_ANSWERS_FROM = 3;
+const SIG3_PLANS_FROM = 5;
+const SIG3_TIMING_FROM = 7;
 const FORT_BASIC: readonly FortKind[] = ['wall', 'trap'];
 const FORT_ALL: readonly FortKind[] = ['wall', 'tower', 'camp', 'trap'];
 /** "No bot reacts faster than 300 ms" (A7.3). */
@@ -283,13 +317,19 @@ export function tierParams(tier: number): TierParams {
     fallback: t >= HOLD_FROM * 100,
     punishThin: t >= PUNISH_THIN_FROM * 100,
     fortKinds: t >= FORT_ALL_FROM * 100 ? FORT_ALL : t >= FORT_FROM * 100 ? FORT_BASIC : [],
+    mint: t >= MINT_FROM * 100,
     fortNoBank: t >= FORT_NO_BANK_FROM * 100,
+    mintRaid: t >= MINT_RAID_FROM * 100,
+    mintRaidParity: t >= MINT_RAID_PARITY_FROM * 100,
     sigCoverFirst: t >= SIG_COVER_FROM * 100,
     sigFormations: t >= SIG_FORMATIONS_FROM * 100,
     sigLegion: t >= SIG_FORMATIONS_FROM * 100,
     sigWarCry: t >= SIG_WAR_CRY_FROM * 100,
     sig2Answers: t >= SIG2_ANSWERS_FROM * 100,
     sig2Plans: t >= SIG2_PLANS_FROM * 100,
+    sig3Answers: t >= SIG3_ANSWERS_FROM * 100,
+    sig3Plans: t >= SIG3_PLANS_FROM * 100,
+    sig3Timing: t >= SIG3_TIMING_FROM * 100,
   };
 }
 

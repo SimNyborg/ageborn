@@ -9,6 +9,7 @@
  * - `?dev=1&game=1`: boots the game without the autopilot, with `window.__agebornDev`.
  * - `?dev=1&sig=1`: boots the game on signatures drop 1, with a save of its own (`sigSwitch.ts`); with a dev page
  *   hash (`?dev=1&sig=1#sandbox`) the dev page opens instead.
+ * - `?dev=1&merge=1` (with or without `sig=<drop>`): the same for item 15's Future and Cosmic merge.
  * - `?quick=short|standard|full`: the Quick Battle dev route (C3 Checkpoint A).
  * - `?svc=fake`, `?sim=fake`, `?art=placeholder` ...: service overrides (services.ts, B5).
  */
@@ -24,7 +25,8 @@ import { silenceable } from './live/silence';
 import { createNarration } from './narration';
 import { createPixiHost, releaseGpuOnPageHide } from './pixiHost';
 import { documentVisibility, type SessionView } from './session';
-import { previewStorage, signatureDropFromUrl } from './sigSwitch';
+import { mintFromUrl, mintStorage } from './mintSwitch';
+import { isPreview, previewFromUrl, previewStorage, type PreviewLike } from './sigSwitch';
 import { AppRoot } from './ui/AppRoot';
 import type { AppUi } from './ui/context';
 
@@ -43,8 +45,9 @@ function safeStorage(): KeyValueStore | null {
   }
 }
 
-function previewKv(s: KeyValueStore | null, drop: number): KeyValueStore | null {
-  return s ? previewStorage(s, drop) : null;
+function previewKv(s: KeyValueStore | null, drop: PreviewLike): KeyValueStore | null {
+  // a Mint preview (`?dev=1&mint=1`, `mintSwitch.ts`) keeps its own records too, outside a signatures preview's
+  return s ? previewStorage(mintStorage(s, mintFromUrl(window.location.search)), drop) : null;
 }
 
 function idle(task: () => void): void {
@@ -110,7 +113,12 @@ async function start(root: HTMLElement): Promise<void> {
   const arenas = (services.content as { arenas?: { list?: { id: string }[] } | null }).arenas;
   const arena = arenas?.list?.[booted.save?.arenaIndex ?? 0]?.id ?? 'tar_pits';
 
+  // Queue item 42: content that carries a Mint (only behind LIVE_MINT or the dev preview) warms the Mint's sound
+  // sheet, so the first payout plays the recording; the live game loads no Mint sheet.
+  const hasMint = Object.values(services.content.forts).some((f) => f.mint !== undefined);
+
   const createView = (sim: Sim, mySide: 0 | 1 = 0, o: { spectator?: boolean } = {}): SessionView => {
+    if (hasMint) (services.audio as { warmSheets?: (sheets: readonly string[]) => void }).warmSheets?.(['mint']);
     // a live match's catch-up runs silent (queue item 34)
     const sound = silenceable(services.audio);
     const view = new BattleView({
@@ -179,7 +187,7 @@ async function start(root: HTMLElement): Promise<void> {
     scheduler: pixi.scheduler,
     pixi: pixi.app,
     // a signatures preview (`?dev=1&sig=1`) keeps its capsule show records apart (`sigSwitch.ts`)
-    storage: previewKv(safeStorage(), signatureDropFromUrl(search)),
+    storage: previewKv(safeStorage(), previewFromUrl(search)),
     portrait: (card, foil, size, plate, skin) => {
       // The provider takes the optional `plate` flag (docs/requests/wp4-portrait-plate-contract.md) and, for the HUD's
       // training card, `skinStill`: a skin's rendered still where it has one, else the card's own portrait (queue item 46).
@@ -308,7 +316,7 @@ if (!root) throw new Error('#app element missing');
 const devGame =
   bootFlags(window.location.search).autopilot ||
   new URLSearchParams(window.location.search).get('game') === '1' ||
-  (signatureDropFromUrl(window.location.search) > 0 && window.location.hash.replace(/^#/, '') === '');
+  ((isPreview(previewFromUrl(window.location.search)) || mintFromUrl(window.location.search)) && window.location.hash.replace(/^#/, '') === '');
 if (isDevMode() && !devGame) {
   void stylesReady().then(() => {
     render(<DevRouter />, root);
