@@ -157,6 +157,40 @@ describe('Dive: the point', () => {
     expect(dives(stepN(sim, 1)).map((e) => e.phase)).toEqual(['telegraph']);
   });
 
+  it('does not count a troop that landed from a leap in the last movement step, and counts it after', () => {
+    const sim = lane();
+    const d = diverAt(sim, 'dive_bomber', 900);
+    standAt(sim, 1, 'rifleman', 1000);
+    const cat = standAt(sim, 1, 'sabertooth', 1010);
+    toSearch(sim, d, 900);
+    // the Sabertooth's pounce (0.5 s = 10 ticks) ended in the movement step of the tick before this search
+    const u = rt(sim, cat);
+    const ticks = simCtx(sim).rules.units.sabertooth?.pounce?.leapTicks ?? 0;
+    expect(ticks).toBe(10);
+    u.leapFrom = u.x - 50_000;
+    u.leapTo = u.x;
+    u.leapStart = sim.state.tick - ticks;
+    u.leapEnd = 0;
+    expect(dives(stepN(sim, 1))).toHaveLength(0);
+    toSearch(sim, d, 900);
+    expect(dives(stepN(sim, 1)).map((e) => e.phase)).toEqual(['telegraph']);
+  });
+
+  it('picks the same point whatever order the troops were made in', () => {
+    const run = (order: readonly number[]): number[] => {
+      const sim = lane();
+      const d = diverAt(sim, 'dive_bomber', 900);
+      for (const x of order) standAt(sim, 1, 'rifleman', x);
+      toSearch(sim, d, 900);
+      return dives(stepN(sim, 1)).map((e) => e.x);
+    };
+    const xs = [1000, 1030, 1150, 1170, 1190, 1210];
+    const a = run(xs);
+    // 1170 and 1190 each have four within 50 lu: the one nearer the diver
+    expect(a).toEqual([1_170_000]);
+    expect(run([...xs].reverse())).toEqual(a);
+  });
+
   it('waits while its side’s lockout runs: a second diver locks 2.0 s after the first', () => {
     const sim = lane();
     const a = diverAt(sim, 'dive_bomber', 900);
@@ -387,6 +421,27 @@ describe('Dive: both sides alike', () => {
     const a = run(0);
     expect(a.some((s) => s.includes('strike'))).toBe(true);
     expect(run(1)).toEqual(a);
+  });
+
+  it('lands the same whatever order the divers and their targets were made in', () => {
+    const run = (flip: boolean): string[] => {
+      const sim = lane();
+      const make = (): number => diverAt(sim, 'dive_bomber', 800);
+      const troops = (): number[] => [1000, 1010, 1030].map((x) => standAt(sim, 1, 'rifleman', x));
+      let d = 0;
+      if (flip) {
+        troops();
+        d = make();
+      } else {
+        d = make();
+        troops();
+      }
+      const ev = stepN(sim, 120);
+      return ev.filter((e) => (e.e === 'dive' && e.id === d) || (e.e === 'hit' && e.sourceId === d)).map((e) => (e.e === 'dive' ? `${e.tick} ${e.phase} ${e.x}` : e.e === 'hit' ? `${e.tick} hit ${e.damage} ${e.x}` : ''));
+    };
+    const a = run(false);
+    expect(a.some((x) => x.includes('strike'))).toBe(true);
+    expect(run(true)).toEqual(a);
   });
 
   it('keeps twin divers on both sides a mirror image tick for tick', () => {

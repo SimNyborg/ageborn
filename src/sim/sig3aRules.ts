@@ -74,10 +74,12 @@ export function addDelayed(ctx: Ctx, rec: NewDelayed): DelayedRt {
   return d;
 }
 
-/** Hashes the pending delayed impacts (tag −85), only while one is pending, so older states hash as before. */
-export function hashDelayed(h: Fnv1a, list: readonly DelayedRt[] | undefined): void {
-  if (list === undefined || list.length === 0) return;
-  h.int(-85).int(list.length);
+/**
+ * Hashes the pending delayed impacts: the count, then every record. `hashState.ts` calls it only while one is pending,
+ * behind its tag −85 (written there, so the tag test sees it), so older states hash as before.
+ */
+export function hashDelayed(h: Fnv1a, list: readonly DelayedRt[]): void {
+  h.int(list.length);
   for (const d of list) {
     h.int(d.pid).str(d.kind).str(d.shape).int(d.side).int(d.src).str(d.card).bool(d.check).int(d.carrier).bool(d.on);
     h.int(d.x).int(d.tick).int(d.dmg).int(d.buff).int(d.radius).int(d.cap).int(d.ri).int(d.ai).int(d.vsTags).int(d.vsBp).int(d.cls);

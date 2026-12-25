@@ -12,11 +12,12 @@ before) and `npm run build` green.
 | c129a438 | The machinery, Fuse and Dive, with their hooks (first push) |
 | (merge) | `origin/main-ipy06f` f40ed382 merged in (no `src/sim` change there; drop-2 numbers moved) |
 | 4e52b4f4 | Tests: Fuse (22), Dive (23), battles, the scripted war and the inert proof (6) |
-| this push | Report, decisions |
+| f3cf1199 | Report, decisions, the m0-test request |
+| this push | FIX round 1: tag −85 written in `hashState.ts`; the leap landing does not stand; order tests; requests |
 
 New files (all mine):
 - `src/sim/sig3aRules.ts`: `DelayedRt` (the record), `addDelayed` (pid from the shared id counter), `hashDelayed`
-  (tag −85, only while a record is pending), `blastAttack` (the Fuse blast's derived attack).
+  (the records; `hashState.ts` writes tag −85 and calls it only while a record is pending), `blastAttack` (the Fuse blast's derived attack).
 - `src/sim/systems/delayedImpact.ts`: replaces M0's empty `stepDelayed`. Arrivals in step 10 by pid among the shots,
   the carrier follow, the source check (`underEnemyTelegraph` exported), the step-13 hook `sig3aImpact` (sticks
   charges, resolves blasts and landings), the observation view `sig3aView`.
@@ -26,6 +27,25 @@ New files (all mine):
 - Tests: `src/sim/test/signatures3a.fuse.test.ts`, `signatures3a.dive.test.ts`, `signatures3a.war.test.ts`, and the
   helper `signatures3aHelpers.ts` (test data: the Sticky Bomber and Dive Bomber rows in the fixture's Modern, the
   merged Future Star Fighter in Future; named like drop 2's `signatures2aHelpers.ts`).
+
+## FIX round 1 (REVIEW-D3S, checked at c129a43)
+
+1. **Tests:** they landed in 4e52b4f4 (after the reviewed commit): every Fuse and Dive case on 6.2's lists, each kind
+   from both sides (a mirrored duel), in both creation orders (new this push) and as twins on both sides tick for tick
+   (tie-break 7), plus the 80-troop battle counts. The reviewer's probe numbers are pinned: now 11,160, blast 26,040,
+   secondary 13,020, bomb 17,000 and 8,500, strafe 7,000, the 40-tick lockout, the escort at 60 lu, `diving` in both
+   frames. The order test of Fuse runs with the A9a de-phase off (it parts the orders on purpose, as in the mirror test).
+2. **Tag −85** is now written in `hashState.ts`: `if (s.delayed !== undefined && s.delayed.length > 0)
+   hashDelayed(h.int(-85), s.delayed);`; `hashDelayed` writes no tag and no empty check. `hashTags.test.ts` passes.
+3. **The report:** this file (how to use, hunks, measurements, questions).
+- **Nit, the leap landing:** fixed. `isStanding(ctx, u)` now refuses a troop whose Pounce leap or Backstep hop ended
+  in the last movement step (its start plus the card's leap or hop ticks is the last tick); it stands from the next
+  movement step on. Test: "does not count a troop that landed from a leap in the last movement step".
+- **Nit, a swing that kills:** yes, by design (question 2): `fuse { phase: 'stuck' }` can name a carrier that dies in
+  the same step 13. **VIEW-3:** draw the charge on the carrier only while it lives; after its death the charge is a
+  point at the event's x until `blast` or `dud` (the observation drops `units[].fuse` with the unit).
+- **Nit, `devClearLane`:** request `docs/requests/sig3-sim-a-devclearlane.md`.
+- **Merge note:** keep both observe.ts lines (`sig3aView` and SIM-B3's `sig3bView`).
 
 ## Decisions
 
@@ -88,7 +108,7 @@ resolves in step 13 through `impacts.ts`'s own `hittable` and `hitUnit`.
 | File | Hunk |
 |---|---|
 | `state.ts` | `SimStateRt.delayed?: DelayedRt[]`; `Impact.delayed?: DelayedRt`; one type import |
-| `hashState.ts` | `hashDelayed(h, s.delayed)` before the return (tag −85); one import |
+| `hashState.ts` | `if (s.delayed !== undefined && s.delayed.length > 0) hashDelayed(h.int(-85), s.delayed);` before the return; one import |
 | `observe.ts` | one spread `...sig3aView(ctx, u, side)` when a record exists or the unit has `diveAt`; one import |
 | `systems/projectiles.ts` | `stepDelayed(ctx, p.pid)` before each arrival (tie-break 1); M0's trailing call kept, comment updated |
 | `systems/impacts.ts` | after the base branch: `sig3aImpact(...)` when the impact is delayed or its attack has a fuse; one import |
@@ -130,7 +150,7 @@ Not touched: `rules.ts`, `units.ts`, `combat.ts`, contracts, content, `package.j
 
 ## Notes for other tracks
 
-- **AI:** `isStanding(u)` (`systems/dive.ts`) is the exact standing rule; `underEnemyTelegraph(ctx, u)` the exact
+- **AI:** `isStanding(ctx, u)` (`systems/dive.ts`) is the exact standing rule; `underEnemyTelegraph(ctx, u)` the exact
   telegraph test. A diver locks only on ticks `% 5 === 0`.
 - **View:** `fuse.x` and `dive.x` are world milli-lu; `dive.halfLu` and `diving.halfLu` are lu; `diving.p` is in the
   observer's frame. The diver is over its point on the tick before `impactTick` (it moves in step 15, the landing is

@@ -377,6 +377,33 @@ describe('Fuse: both sides alike', () => {
     expect(run(true)).toEqual(a);
   });
 
+  it('plays the same whatever order the planter and the carrier were made in', () => {
+    // The A9a de-phase (a fresh first swing waits 0 or 3 ticks by a hash of the unit's id) parts the two orders on
+    // purpose, so it is off here, as in `signatures.mirror.test.ts`.
+    const battle = (c as { battle?: object }).battle ?? {};
+    const untied = Object.freeze({ ...c, battle: { ...battle, dephaseTicks: 0 } }) as typeof c;
+    const run = (flip: boolean): string[] => {
+      const sim = arena({ content: untied, sides: [sideConfig(untied), sideConfig(untied, { isBot: true })] });
+      let bomber = 0;
+      let carrier = 0;
+      if (flip) {
+        carrier = devSpawn(sim, 1, 'tankette', { p: 1000 }).id;
+        bomber = devSpawn(sim, 0, 'sticky_bomber', { p: 980 }).id;
+      } else {
+        bomber = devSpawn(sim, 0, 'sticky_bomber', { p: 980 }).id;
+        carrier = devSpawn(sim, 1, 'tankette', { p: 1000 }).id;
+      }
+      stun(sim, carrier, 5000);
+      const ev = stepN(sim, 200);
+      return ev
+        .filter((e) => e.e === 'fuse' || (e.e === 'hit' && e.sourceId === bomber))
+        .map((e) => (e.e === 'fuse' ? `${e.tick} ${e.phase} ${e.x} ${e.id === carrier} ${e.by === bomber}` : e.e === 'hit' ? `${e.tick} hit ${e.damage}` : ''));
+    };
+    const a = run(false);
+    expect(a.filter((x) => x.includes('blast')).length).toBeGreaterThan(1);
+    expect(run(true)).toEqual(a);
+  });
+
   it('keeps twin duels on both sides a mirror image tick for tick', () => {
     const sim = arena({ content: c, sides: [sideConfig(c), sideConfig(c, { isBot: true })] });
     const ids: number[][] = [[], []];

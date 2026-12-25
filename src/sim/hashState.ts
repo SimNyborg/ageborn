@@ -134,6 +134,6 @@ export function hashState(s: SimStateRt): number {
     }
   }
   // Signatures drop 3 (A18.17.18): the pending delayed impacts, only while one is pending (tag −85).
-  hashDelayed(h, s.delayed);
+  if (s.delayed !== undefined && s.delayed.length > 0) hashDelayed(h.int(-85), s.delayed);
   return h.value;
 }

@@ -29,9 +29,24 @@ import { BP } from '@/core';
 /** Dive searches run on this tick grid (A18.17.18). */
 export const DIVE_GRID = 5;
 
-/** A standing enemy troop: the point and its crowd are drawn from these (see the file comment). */
-export function isStanding(u: UnitRt): boolean {
-  return alive(u) && !u.air && u.fort === undefined && !isUnder(u) && !isLeaping(u) && u.moved === 0 && u.mode !== 'walk';
+/**
+ * A standing enemy troop: the point and its crowd are drawn from these (see the file comment). A troop that landed from
+ * a leap or a hop in the last movement step moved in it (`stepLeap` sets `moved` 0 on its landing tick), so it does not
+ * stand until the next one.
+ */
+export function isStanding(ctx: Ctx, u: UnitRt): boolean {
+  if (!alive(u) || u.air || u.fort !== undefined || isUnder(u) || isLeaping(u) || u.moved !== 0 || u.mode === 'walk') return false;
+  return !landedLastStep(ctx, u);
+}
+
+/** The troop's last leap or hop (Pounce, Backstep) ended in the movement step of the tick before this one. */
+function landedLastStep(ctx: Ctx, u: UnitRt): boolean {
+  if (u.leapFrom === 0 && u.leapTo === 0) return false;
+  const r = ctx.rules.unitList[u.ci] as UnitRules;
+  const last = ctx.tick - 1;
+  if (r.pounce && last === u.leapStart + r.pounce.leapTicks) return true;
+  const hop = r.sig2b?.backstep;
+  return hop !== undefined && hop !== null && last === u.leapStart + hop.hopTicks;
 }
 
 /** B3 step 7: a ready diver looks for a point and locks it. */
@@ -42,7 +57,7 @@ export function diveSearch(ctx: Ctx, u: UnitRt, r: UnitRules, dv: DiveRules): vo
   if (side.diveLockTick === undefined || ctx.tick < side.diveLockTick) return;
   // The standing enemies in x order (units are kept in id order, so ties in x stay in id order).
   const stand: UnitRt[] = [];
-  for (const e of ctx.s.units) if (e.side !== u.side && isStanding(e)) stand.push(e);
+  for (const e of ctx.s.units) if (e.side !== u.side && isStanding(ctx, e)) stand.push(e);
   if (stand.length < dv.minTargets || stand.length === 0) return;
   stand.sort((a, b) => a.x - b.x || a.id - b.id);
   let best: UnitRt | null = null;

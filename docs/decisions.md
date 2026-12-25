@@ -4814,7 +4814,8 @@ PLAN-3 section 6.2, K3a; DESIGN A18.17.18. Choices where the design left one (th
 - **A dive "fires nothing"** by dropping the diver's windups at the lock and holding every attack's next swing until
   the landing tick; no `combat.ts` hook is needed. No `abilityUsed` event for a dive (its `dive` events tell it).
 - **Standing** is `moved === 0` after a movement step and not the spawn mode (`walk` with `moved` 0 only before a
-  troop's first movement step), alive, ground, no fort, not underground, not leaping.
+  troop's first movement step), alive, ground, no fort, not underground, not leaping, and not landed from a Pounce
+  leap or a Backstep hop in the last movement step (FIX round 1: `stepLeap` sets `moved` 0 on the landing tick).
 - **The escort line** is the side's front-most ground mover's p (forts, air, leaping and burrowed troops are no
   movers) plus `escortLu`; with none out, the side's gate (p 0) plus `escortLu`. Past the line the escort flies back
   at its speed; short of it, it flies as before but never past it. A stunned diver hangs where it is, in a dive too.
