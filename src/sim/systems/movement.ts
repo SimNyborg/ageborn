@@ -50,6 +50,8 @@ import { isBurrowed } from '../sig2bRules';
 import { chargePace, raidPassable, runUpStep } from '../signatures';
 import { FORM_SQUARE } from '../sigRules';
 import { BASE_TARGET, LANE, type AttackRt, type Ctx, type UnitRt } from '../state';
+import { backPace } from '../lead';
+import { isLed, ledDir } from '../leadRules';
 import { alive, findUnit, unitRules } from '../units';
 import { tryBackstep } from './backstep';
 import { overrunPassable, walksWhileFighting } from './overrun';
@@ -68,6 +70,8 @@ interface Mover {
   gap: number;
   /** Ranks: a ranked unit stepping up to its place between shots (it has a target in range). */
   firing: boolean;
+  /** Lead a troop (queue item 28): this is its side's led troop. */
+  led: boolean;
 }
 
 export function movementSystem(ctx: Ctx): void {
@@ -83,7 +87,7 @@ export function movementSystem(ctx: Ctx): void {
     const r = unitRules(ctx, u);
     if (u.fort) {
       // Completed forts block the enemy; scaffolds do not. Forts never move.
-      if (u.fort.done) forts[u.side].push({ u, r, p: pOf(u.x, u.side), want: 0, newP: pOf(u.x, u.side), engaged: false, gap: -1, firing: false });
+      if (u.fort.done) forts[u.side].push({ u, r, p: pOf(u.x, u.side), want: 0, newP: pOf(u.x, u.side), engaged: false, gap: -1, firing: false, led: false });
       continue;
     }
     // Signatures drop 2 (A18.17.17): a tunneler underground moves itself and leaves the file; a Backstep hop starts.
@@ -93,7 +97,7 @@ export function movementSystem(ctx: Ctx): void {
       stepLeap(ctx, u, r);
       continue;
     }
-    const m: Mover = { u, r, p: pOf(u.x, u.side), want: 0, newP: 0, engaged: false, gap: -1, firing: false };
+    const m: Mover = { u, r, p: pOf(u.x, u.side), want: 0, newP: 0, engaged: false, gap: -1, firing: false, led: isLed(ctx, u) };
     all.push(m);
     if (u.air) air.push(m);
     else {
@@ -161,7 +165,8 @@ function isRaider(r: UnitRules): boolean {
 function meleeFront(ctx: Ctx, ground: readonly Mover[], side: Side): number {
   if (!ctx.econ.formation || ctx.s.sides[side].stance === 'fallback') return -1;
   // A raider (A18.17.3) runs ahead of the line: it never anchors its side's ranks.
-  for (const m of ground) if (m.r.rank === RANK_FRONT && !isRaider(m.r)) return m.p;
+  // A led troop (queue item 28) is never the front either: leading it forward pulls no archer along.
+  for (const m of ground) if (m.r.rank === RANK_FRONT && !isRaider(m.r) && !m.led) return m.p;
   return -1;
 }
 
@@ -269,6 +274,23 @@ function computeWant(ctx: Ctx, m: Mover, allies: readonly Mover[], meleeP: numbe
     m.want = speed;
     return;
   }
+  // Lead a troop (queue item 28): the led troop's want comes from its direction alone. Backing (70%) it starts no
+  // attack and walks; standing or forward it fights whatever is in reach; forward it walks at full pace. It ignores
+  // the stance, the ranks and the follow rule.
+  if (m.led) {
+    const dir = ledDir(ctx, u);
+    if (dir === -1) {
+      m.want = -backPace(ctx, speed);
+      return;
+    }
+    const s0 = u.attacks[0];
+    if (s0 && (s0.impactTick !== 0 || targetInRange(ctx, u, r, 0))) {
+      m.engaged = true;
+      return;
+    }
+    m.want = dir === 1 ? speed : 0;
+    return;
+  }
   const side = ctx.s.sides[u.side];
   const hold = side.stance === 'hold';
   // Ranks (A2.7): a ranked unit's gap and place behind its side's melee front (in Hold, behind the flag too).
@@ -305,7 +327,7 @@ function computeWant(ctx: Ctx, m: Mover, allies: readonly Mover[], meleeP: numbe
   if (r.follow && want > 0) {
     let front = -1;
     for (const a of allies) {
-      if (a.r.follow) continue;
+      if (a.r.follow || a.led) continue;
       front = a.p;
       break;
     }
@@ -328,7 +350,7 @@ function resolveGround(ctx: Ctx, mine: Mover[], foes: readonly Mover[], foeGateO
   for (let i = 0; i < mine.length; i += 1) {
     const m = mine[i] as Mover;
     planGround(ctx, mine, i, foes, siegeCrowd, spacingBp, ranks, front >= 0 ? front : meleeP);
-    if (front < 0 && m.r.rank === RANK_FRONT && !isRaider(m.r)) front = m.newP;
+    if (front < 0 && m.r.rank === RANK_FRONT && !isRaider(m.r) && !m.led) front = m.newP;
   }
 }
 
@@ -366,9 +388,10 @@ function planGround(ctx: Ctx, mine: readonly Mover[], i: number, foes: readonly 
   const throughRanks = ranks && r.rank === RANK_FRONT;
   let rank = 0;
   let nearest: Mover | null = null;
-  for (let j = 0; j < i; j += 1) {
+  // Lead a troop (queue item 28): the led troop walks through its own troops and caps none of them.
+  for (let j = m.led ? i : 0; j < i; j += 1) {
     const a = mine[j] as Mover;
-    if (throughRanks && a.r.rank === RANK_RANKED) continue;
+    if (a.led || (throughRanks && a.r.rank === RANK_RANKED)) continue;
     const moving = a.newP !== a.p;
     if (moving || a.r.maxRange <= r.maxRange) {
       rank += 1;
@@ -384,7 +407,7 @@ function planGround(ctx: Ctx, mine: readonly Mover[], i: number, foes: readonly 
   }
   // Ranks (A2.7): a ranked unit never advances past its place behind the melee front (a cap only: it never
   // walks back for it).
-  if (m.gap >= 0) {
+  if (m.gap >= 0 && !m.led) {
     const room = front - m.gap - m.p;
     if (room < limit) limit = room;
   }

@@ -33,6 +33,7 @@ import { BP, LANE_MLU, MILLI, TICK_MS, assert, seedSfc32 } from '@/core';
 import { matchMods, type MatchMods } from './modifiers';
 import { emptySideFx, unlockPositions, type SideFx, type UnitFx } from './researchRules';
 import { rulesFor, type AreaKind, type AttackRules, type EconRules, type EscalationRt, type FormatRules, type SimRules, type StatusRules } from './rules';
+import { compileLead, type LeadRt, type LeadRules } from './leadRules';
 import { createSpatial, type SpatialIndex } from './spatial';
 
 /** No target (ids start at 1). */
@@ -70,6 +71,8 @@ export interface AttackRt extends AttackState {
   focusId?: number;
   focusStep?: number;
   focusTick?: number;
+  /** Lead a troop (queue item 28 prototype): the pending swing is a strike swing (attack 0 of a led troop; hashed when present). */
+  strikeSwing?: boolean;
 }
 
 export interface UnitRt extends UnitState {
@@ -217,6 +220,8 @@ export interface ProjectileRt extends ProjectileState {
   focusBp?: number;
   /** Rampage (A18.17.17): extra targets for the shot's area (set on rampaging shots only, hashed then). */
   extraTargets?: number;
+  /** Lead a troop (queue item 28): a strike shot's multiplier for its homing primary, bp (strike shots only, hashed then). */
+  strikeBp?: number;
 }
 
 export interface CastRt extends PowerCastState {
@@ -262,6 +267,8 @@ export interface SideRt extends SideState {
   markHp: number;
   /** Mount of the marked turret (−1 when none): it cannot be sold or modernised. */
   markMount: number;
+  /** Lead a troop (queue item 28 prototype): created by the side's first accepted `lead`, hashed from then on. */
+  lead?: LeadRt;
 }
 
 export interface SimStateRt extends SimState {
@@ -334,6 +341,11 @@ export interface Impact {
   focusBp?: number;
   /** Rampage (A18.17.17): targets added to the area's count (cleave, pierce, chain) or cap (splash, follow-behind, line). */
   extraTargets?: number;
+  /**
+   * Lead a troop (queue item 28): a strike's multiplier on the primary, bp. It applies to braced troops too; with a
+   * first-hit or charge bonus the larger that applies to the target is used, never both (`damage.ts`).
+   */
+  strikeBp?: number;
 }
 
 /** A queued displacement, applied after all damage in step 13 (A2.7 Knockback and pulls). */
@@ -401,6 +413,8 @@ export interface Ctx {
   forms: Map<number, number>;
   /** The Legion's shells at the last testudo pass (A18.17.6; `systems/testudo.ts`), for `formed` / `unformed`; never hashed. */
   shells?: Map<number, { side: Side; key: string }>;
+  /** Lead a troop (queue item 28 prototype): the compiled tuning, or null when the match does not allow leading. */
+  lead: LeadRules | null;
 }
 
 /** Creates the context and the tick-0 state for a match. */
@@ -459,6 +473,8 @@ export function createCtx(cfg: MatchConfig): Ctx {
       markMount: -1,
       // A16.14.2: the Fort slot is first ready at 0:20
       fortReadyTick: econ.fort ? econ.fort.firstReadyTicks : 0,
+      // Signatures drop 3 (A18.17.18, M0 slot): the side's dive lockout, only in content with a dive (hashed then).
+      diveLockTick: rules.sig3.dive ? 0 : undefined,
     };
     return s;
   }) as [SideRt, SideRt];
@@ -534,6 +550,7 @@ export function createCtx(cfg: MatchConfig): Ctx {
     contact: new Map<number, number>(),
     coverers: [[], []],
     forms: new Map<number, number>(),
+    lead: compileLead(cfg.lead),
   };
 }
 

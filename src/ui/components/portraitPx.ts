@@ -63,11 +63,12 @@ export const PORTRAIT_PREVIEW_PX = 48;
 
 /**
  * A list's portrait starts are spread over frames: each frame starts at most {@link PORTRAIT_FRAME_BUDGET} worth (a
- * full size costs 1, a preview {@link PORTRAIT_PREVIEW_COST}), full sizes first, and only for tiles still in their zone
- * when their turn comes, so a fling never stalls on drawing portraits. The tiles about to show get their full sizes
- * before any preview starts, then up to eight previews a frame follow. (An allowance of 12 previews beside the full
- * sizes finished the Collection's previews no sooner, about 2 s after its list mounts at desktop speed either way, and
- * drew the view later, with more long frames: every portrait decodes its card's stills on the main thread.)
+ * full size costs 1, a preview {@link PORTRAIT_PREVIEW_COST}), and only for tiles still in their zone when their turn
+ * comes, so a fling never stalls on drawing portraits. In each frame: the previews of tiles about to show that have
+ * none yet (a jump's target, those on screen first: REVIEW's R3 nit 1, where a jump in the first 0.3 s left the view
+ * bare for 13-26 frames behind the full sizes), then the full sizes, then the previews near the view, then the rest.
+ * (An allowance of 12 previews beside the full sizes finished the Collection's previews no sooner, about 2 s after its
+ * list mounts at desktop speed either way, and drew the view later, with more long frames.)
  */
 export const PORTRAIT_FRAME_BUDGET = 2;
 /** What a preview start costs against {@link PORTRAIT_FRAME_BUDGET}. */
@@ -83,8 +84,14 @@ export const PORTRAIT_FLING_PX_S = 100;
 type JobResult = 'done' | 'skip' | 'defer';
 interface Job {
   run: () => JobResult;
+  /** Whether the job's tile is on its scroller's screen now (the about-to-show previews' order); `boxes` caches the scrollers' boxes for one pass. */
+  onScreen?: (boxes: Map<HTMLElement | null, [number, number]>) => boolean;
 }
-/** Full sizes (the tiles about to show), previews near the view, and every other preview, in that order each frame. */
+/**
+ * The previews of tiles about to show (on screen first), full sizes (the tiles about to show), previews near the view,
+ * and every other preview, in that order each frame.
+ */
+const showPreviews: Job[] = [];
 const fullJobs: Job[] = [];
 const nearPreviews: Job[] = [];
 const previewJobs: Job[] = [];
@@ -98,7 +105,12 @@ function nextFrame(view: Window, cb: () => void): void {
 function pumpFrame(view: Window): void {
   framePump = false;
   let spent = 0;
-  // full sizes first; a flung list holds them all (the first one defers)
+  // a jump's target first: the previews of tiles about to show that have none, the ones on screen before the rest
+  if (showPreviews.length * PORTRAIT_PREVIEW_COST > PORTRAIT_FRAME_BUDGET) onScreenFirst(showPreviews);
+  while (showPreviews.length > 0 && spent < PORTRAIT_FRAME_BUDGET) {
+    if (showPreviews.shift()!.run() === 'done') spent += PORTRAIT_PREVIEW_COST;
+  }
+  // then full sizes; a flung list holds them all (the first one defers)
   while (fullJobs.length > 0 && spent < PORTRAIT_FRAME_BUDGET) {
     const r = fullJobs[0]!.run();
     if (r === 'defer') break;
@@ -111,7 +123,19 @@ function pumpFrame(view: Window): void {
       if (q.shift()!.run() === 'done') spent += PORTRAIT_PREVIEW_COST;
     }
   }
-  if (fullJobs.length + nearPreviews.length + previewJobs.length > 0) schedule(view);
+  if (showPreviews.length + fullJobs.length + nearPreviews.length + previewJobs.length > 0) schedule(view);
+}
+
+/**
+ * Moves the jobs whose tile is on its scroller's screen to the front, keeping each group's order (one layout read per
+ * tile, only when more than a frame's worth waits).
+ */
+function onScreenFirst(q: Job[]): void {
+  const on: Job[] = [];
+  const off: Job[] = [];
+  const boxes = new Map<HTMLElement | null, [number, number]>();
+  for (const j of q) (j.onScreen?.(boxes) ? on : off).push(j);
+  q.splice(0, q.length, ...on, ...off);
 }
 
 function schedule(view: Window): void {
@@ -199,6 +223,18 @@ function watchWithin(view: Window & typeof globalThis, root: HTMLElement | null,
   };
 }
 
+/** Whether `el` overlaps its scroller's box (the window's, without one) now; `boxes` caches the scrollers' boxes. */
+function onScreen(el: HTMLElement, root: HTMLElement | null, view: Window, boxes: Map<HTMLElement | null, [number, number]>): boolean {
+  let box = boxes.get(root);
+  if (!box) {
+    const r = root?.getBoundingClientRect();
+    box = r ? [r.top, r.bottom] : [0, view.innerHeight];
+    boxes.set(root, box);
+  }
+  const b = el.getBoundingClientRect();
+  return b.height > 0 && b.bottom > box[0] && b.top < box[1];
+}
+
 /** The nearest ancestor that scrolls (overflow auto, scroll or overlay on either axis), or null for the page itself. */
 export function scrollParent(el: HTMLElement): HTMLElement | null {
   const view = el.ownerDocument?.defaultView;
@@ -282,6 +318,8 @@ export function watchPortraitBox(el: HTMLElement, fallback: number, fit: Portrai
     // the same start from the near line, only while the tile is still near: a tile a fling has passed waits in list
     // order, and the frame's starts go to the tiles ahead
     const nearPreview: Job = { run: () => (isNear ? preview.run() : 'skip') };
+    // and from the show line, ahead of every full size (a jump lands on previews, then they sharpen)
+    const showPreview: Job = { run: () => (inShow ? preview.run() : 'skip'), onScreen: (boxes) => onScreen(el, root, win, boxes) };
     // about to show: the full size, measured from then on, if the tile is still about to show and the list is not
     // being flung when its turn comes
     const full: Job = {
@@ -318,6 +356,7 @@ export function watchPortraitBox(el: HTMLElement, fallback: number, fit: Portrai
     function onShow(hit: boolean): void {
       inShow = hit;
       if (!inShow || stop || fullQueued) return;
+      if (!previewed) queueJob(win, showPreviews, showPreview);
       fullQueued = true;
       queueJob(win, fullJobs, full);
     }

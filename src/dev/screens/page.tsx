@@ -22,13 +22,14 @@ import {
 } from '@/ui/screens/fixtures/matches';
 import { FIXTURE_NOW, FIXTURE_STATES, fixtureSave, type FixtureState } from '@/ui/screens/fixtures/saves';
 import { createPreviewServices } from '@/ui/screens/fixtures/services';
+import { fixtureBoard, BOARD_FIXTURES, type BoardFixture } from '@/ui/screens/fixtures/board';
 import { ScreenHost } from '@/ui/screens/ScreenHost';
 import { primeWarPathSeen } from '@/ui/screens/warPath/WarPathScreen';
 import { onlineMock, type OnlineMock } from '@/ui/screens/home/online';
 import { rankedPreview } from '@/ui/screens/home/ranked';
 import { momentPreview, VICTORY_MOVES, type VictoryMoveDef } from '@/ui/screens/result/victory/moves';
 import { shellTabs, TAB_ROOTS } from '@/ui/screens/warPath/shell';
-import type { SaveDoc, ShowcaseHandle, ShowcaseMount } from '@/contracts';
+import type { OpponentSpec, SaveDoc, ShowcaseHandle, ShowcaseMount } from '@/contracts';
 import { setFortSlotPreview } from '@/ui/screens/model/plan';
 import { CosmeticArtContext, CosmeticPicturesContext } from '@/ui/components/cosmeticArt';
 import { providerDropPortrait } from '@/ui/components/kit';
@@ -39,6 +40,8 @@ import { cosmeticImageUrl, onCosmeticPicturesChanged } from '@/visuals/cosmetics
 import { signal } from '@preact/signals';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { installCollectCapture } from '../collectStep';
+import { levelMarksUi } from '@/ui/screens/cardDetail/levelMarks';
+import { levelMarksEnabled } from '@/visuals/levelMarks/switch';
 
 export const title = 'Meta UI screens (WP9)';
 
@@ -65,6 +68,8 @@ interface Variant {
   tab?: TabId;
   /** Shows the Fort slot before battles play it (A16.14.7 preview, `setFortSlotPreview`). */
   forts?: boolean;
+  /** The leaderboard switched on with this fixture board (queue item 41). */
+  board?: BoardFixture;
 }
 
 /**
@@ -139,7 +144,7 @@ function online(id: string, label: string, o: Partial<OnlineMock>): Variant {
  * The ranked Ladder's simulated matchmaking (owner decision 2026-10-07), held in one phase for
  * screenshots: the radar search (the time frozen) or the found player (the beat never moves on to VS).
  */
-function ranked(id: string, label: string, preview: { phase: 'searching' | 'found'; elapsedMs?: number }): Variant {
+function ranked(id: string, label: string, preview: { phase: 'searching' | 'found'; elapsedMs?: number; opponent?: OpponentSpec }): Variant {
   return {
     id,
     label: `Home ranked: ${label}`,
@@ -152,7 +157,9 @@ function ranked(id: string, label: string, preview: { phase: 'searching' | 'foun
 
 const HOME_MODES: Variant[] = [
   ranked('home-search', 'searching for an opponent (0:04)', { phase: 'searching', elapsedMs: 4000 }),
-  ranked('home-found', 'opponent found', { phase: 'found' }),
+  // The found player is the online fixture (Kenji_77: Lochagos, the Crest frame), so with `&ranks=1` the card's badge and
+  // frame always show.
+  ranked('home-found', 'opponent found', { phase: 'found', opponent: fixtureOpponent(content, 'player') }),
   { id: 'home-a1', label: 'Home: Ladder at Arena 1 (every length open)', route: () => [{ id: 'home' }], save: homeAt(80) },
   { id: 'home-a2', label: 'Home: Ladder at Arena 2 (every length open)', route: () => [{ id: 'home' }], save: homeAt(220) },
   { id: 'home-last', label: 'Home: Last Base Standing picked (first time)', route: () => [{ id: 'home' }], save: homeAt(1020, { 'ui-ladderFormat.last': true }) },
@@ -192,6 +199,8 @@ const result = (r: ResultFixture): Variant => ({
 const promoted = (rankId: string, label: string): Variant => ({
   id: `result-rank-${rankId}`,
   label: `Result: promoted to ${label}`,
+  // the save has just reached the rank, so the portrait's badge is the new one
+  save: (s) => ({ ...s, stats: { ...s.stats, countingWins: content.ranks.list.find((x) => x.id === rankId)!.wins } }),
   route: () => {
     const info = fixtureResult(content, 'player');
     const r = content.ranks.list.find((x) => x.id === rankId)!;
@@ -229,8 +238,36 @@ const card = (id: string): Variant => ({
   route: () => [{ id: 'home' }, { id: 'collection' }, { id: 'cardDetail', card: id }],
 });
 
+/**
+ * P3 marks: a card at a given level with the copies and Amber for the next (`?dev=1&marks=1`: its first tap names the
+ * mark, the upgrade plays the moment).
+ */
+const cardAt = (id: string, level: number): Variant => ({
+  ...card(id),
+  id: `card-${id}-l${level}`,
+  label: `Card: ${id} at Lv ${level}`,
+  save: (s) => ({
+    ...s,
+    currencies: { ...s.currencies, amber: 99_999 },
+    collection: { ...s.collection, [id]: { level, copies: 200, isNew: false, foil: s.collection[id]?.foil ?? 'none' } },
+  }),
+});
+
 /** A Fort card's detail with the Fort slot open (A16.14.7). */
 const fortCard = (id: string): Variant => ({ ...card(id), forts: true, save: (s) => withForts(s) });
+
+/** Queue item 41: the leaderboard in every state (`#screens/leaderboard-joined/mid/844x390`). */
+const BOARD_VARIANTS: Variant[] = [
+  ...BOARD_FIXTURES.map((f): Variant => ({ id: `leaderboard-${f}`, label: `Leaderboard: ${f}`, board: f, route: () => [{ id: 'progress' }, { id: 'leaderboard' }] })),
+  { id: 'leaderboard-season', label: 'Leaderboard: season', board: 'joined', route: () => [{ id: 'progress' }, { id: 'leaderboard', tab: 'season' }] },
+  { id: 'progress-board', label: 'Progress tab: leaderboard joined', board: 'joined', route: () => [{ id: 'progress' }] },
+  { id: 'progress-board-new', label: 'Progress tab: leaderboard to join', board: 'new', route: () => [{ id: 'progress' }] },
+  { id: 'home-daily-board', label: 'Home: Daily with the leaderboard', board: 'joined', route: () => [{ id: 'home' }], save: homeAt(1020, { 'ui-homeMode.daily': true, 'ui-dailyDiff.recruit': true }) },
+  { id: 'home-daily-board-done', label: 'Home: Daily, leaderboard run done', board: 'joined', route: () => [{ id: 'home' }], save: homeAt(1020, { 'ui-homeMode.daily': true }) },
+  { id: 'home-daily-board-new', label: 'Home: Daily, leaderboard not joined', board: 'new', route: () => [{ id: 'home' }], save: homeAt(1020, { 'ui-homeMode.daily': true }) },
+  { id: 'settings-board', label: 'Settings: leaderboard joined', board: 'joined', route: () => [{ id: 'home' }, { id: 'settings' }] },
+  { id: 'settings-board-new', label: 'Settings: leaderboard not joined', board: 'new', route: () => [{ id: 'home' }, { id: 'settings' }] },
+];
 
 const VARIANTS: Variant[] = [
   { id: 'home', label: 'Home', route: () => [{ id: 'home' }] },
@@ -385,6 +422,10 @@ const VARIANTS: Variant[] = [
   { id: 'collection', label: 'Collection', route: () => [{ id: 'home' }, { id: 'collection' }] },
   { id: 'collection-skins', label: 'Collection: skins', route: () => [{ id: 'home' }, { id: 'collection', tab: 'skins' }] },
   card('bonker'),
+  cardAt('bonker', 3),
+  cardAt('bonker', 6),
+  cardAt('bonker', 9),
+  cardAt('sabertooth', 9),
   card('pikeman'),
   // Anti-heavy (owner feedback 2026-09-29): the counter pair, Strong vs Heavy / Weak vs Anti-heavy.
   card('spear_hunter'),
@@ -404,6 +445,7 @@ const VARIANTS: Variant[] = [
   { id: 'profile', label: 'Profile', route: () => [{ id: 'home' }, { id: 'profile' }] },
   { id: 'settings', label: 'Settings', route: () => [{ id: 'home' }, { id: 'settings' }] },
   { id: 'conquest', label: 'Conquest', route: () => [{ id: 'home' }, { id: 'conquest' }] },
+  ...BOARD_VARIANTS,
   ...(['general', 'troops', 'bases', 'backdrops', 'flags', 'decorations', 'emotes', 'quotes', 'look'] as const).map(
     (tab): Variant => ({ id: `customize-${tab}`, label: `Customize: ${tab}`, route: () => [{ id: 'home' }, { id: 'customize', tab }] }),
   ),
@@ -424,6 +466,8 @@ function applyRoutes(router: Router, routes: Route[], tab?: TabId) {
 }
 
 const art = createArtProvider({ quality: 'high' });
+// P3: the level marks' switch for the UI's "Before paying" line (the app sets it at boot)
+levelMarksUi.value = levelMarksEnabled();
 /**
  * Card detail's live showcase (owner request 2026-10-07), as the app injects it. Live stages are listed
  * in `window.__showcaseStages` so screenshots can pause one (`setVisible(false)`) and step it.
@@ -479,7 +523,7 @@ export default function ScreensPage() {
     v.prime?.(initial);
     const save = signal(initial);
     const router = createRouter({ id: 'home' });
-    const services = createPreviewServices({ save, content, router, opponent: v.opponent });
+    const services = createPreviewServices({ save, content, router, opponent: v.opponent, ...(v.board ? { board: fixtureBoard(content, v.board) } : {}) });
     applyRoutes(router, v.route(), v.tab);
     return {
       save,

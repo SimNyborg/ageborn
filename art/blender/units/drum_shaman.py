@@ -265,6 +265,18 @@ def build(rig):
     H.pin_head(rig, (-1.74, 57.76), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5 and 3.1): Stripes on the dyed mantle over his
+    shoulders (on the cloak his drumming arm covered them; the cloak already wears two painted spots), the
+    crescent tied to the cloak's strap between his shoulder blades and standing up behind his back (another spot, as
+    2.5 asks of a card that already wears the form: his white skull headdress and antlers are ivory already, and a
+    crescent among them was lost, review round 1), and a tassel hanging from its binding that nods with the drumming."""
+    rig.mark_spot_at("token", "torso", -6.0, 36.0, 7.5, 4, "stripes", team=True)
+    rig.mark_spot("crest", "torso", (-15.0, 0.0, 33.0), 17.0, 7, "crescent", layer="behind", turn=70)
+    rig.mark_spot("motion", "torso", (-16.0, 0.0, 31.0), 20.0, 10, "tassel", turn=-10)
 
 
 def _damage_spots(rig):

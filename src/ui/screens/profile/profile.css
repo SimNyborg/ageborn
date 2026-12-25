@@ -501,9 +501,6 @@
   paint-order: stroke fill;
   -webkit-text-stroke: 3px var(--ui-ink);
 }
-.prof-avatar .rank-av__badge {
-  transform: translate(-50%, 30%);
-}
 .prof-rank {
   animation: ui-enter 300ms var(--ui-ease-out) both;
 }
@@ -607,7 +604,7 @@
 .rank-list__row:not(.is-reached) {
   opacity: 0.62;
 }
-.rank-list__row:not(.is-reached) .rank-badge {
+.rank-list__row:not(.is-reached) .rk-badge {
   filter: grayscale(1) brightness(0.7);
 }
 .rank-list__row.is-mine {

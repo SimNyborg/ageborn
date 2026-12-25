@@ -1,0 +1,198 @@
+diff --git a/src/content/raw/fortKit.ts b/src/content/raw/fortKit.ts
+index 30ac705d..75cfd4d9 100644
+--- a/src/content/raw/fortKit.ts
++++ b/src/content/raw/fortKit.ts
+@@ -153,9 +153,9 @@ export function mint(age: AgeId, id: string): FortSpec {
+     pop: MINT.pop,
+     hpBp: MINT.hpBp,
+     mint: { goldPerPayout: MINT.goldPerPayout, everyMs: MINT.everyMs, payouts: MINT.payouts, bountyXpBp: MINT.bountyXpBp },
+-    // No Mint sounds of its own yet (addendum A7): the battle plays the fort template's sounds (`FORT_SOUNDS`: place,
+-    // build, complete, hit by material, collapse; the close is the quiet decay sound) and a payout plays `coin_gain`
+-    // (the coin rule). These ids name the same template sounds; dedicated Mint sounds replace them before release.
+-    sfx: { place: 'fort_place', complete: 'fort_complete', die: 'fort_collapse' },
++    // Its own sounds (addendum A7, UI-SOUNDS): the payout, the close and the fall are the Mint's (`mint_payout`,
++    // `mint_close`, `mint_collapse`, played by the battle view); placing, the scaffold, completion and the hits are every
++    // fort's (`FORT_SOUNDS`, by material).
++    sfx: { place: 'fort_place', complete: 'fort_complete', die: 'mint_collapse' },
+   };
+ }
+diff --git a/src/render/eventMapper.ts b/src/render/eventMapper.ts
+index e7270f60..9cf224fb 100644
+--- a/src/render/eventMapper.ts
++++ b/src/render/eventMapper.ts
+@@ -16,7 +16,7 @@ import { BASE_DEPTH_LU, LANE_LU, MILLI_LU, gateX } from './layout';
+ import { abilityOf, isWarCry, shieldMatOf, shotCodeOf, SignatureState, SIG_MAT_CODE, SIG_SHOT_CODE, warCryVariant } from './signatureFeel';
+ import { BACKDROP_WIPE_MS } from './seam';
+ import type { Anchor, ViewAction } from './types';
+-import { FORT_SOUNDS, fortBuildSound, fortHitSound, fortMaterial, WARP_CAMPS } from './fortFeel';
++import { FORT_SOUNDS, fortBuildSound, fortHitSound, fortMaterial, MINT_FORT_SOUNDS, WARP_CAMPS } from './fortFeel';
+ 
+ /** What the mapper needs to know about a live unit. */
+ export interface UnitInfo {
+@@ -541,8 +541,9 @@ export class EventMapper {
+ 
+   /**
+    * A Mint pays (queue item 42, addendum A5): for the player, a gold number over it, a coin flying to the gold
+-   * counter and the coin sound (the existing `death.coins` rule: the same sound means the same thing, gold in);
+-   * the enemy's payout shows only on its building (its view pops a coin), never a number or a sound.
++   * counter and the Mint's own payout sound (a press's chunk and the coin's clink, A7), on the coin sound's gap and
++   * climbing pitch (gold in sounds alike); the enemy's payout shows only on its building (its view pops a coin), never
++   * a number or a sound.
+    */
+   private mintPaid(side: Side, amountMilli: number, xMilli: number | undefined, out: ViewAction[]): void {
+     if (side !== this.mySide || xMilli === undefined) return;
+@@ -551,22 +552,25 @@ export class EventMapper {
+     const coins = r.particles?.[0];
+     if (coins) out.push({ a: 'fxFly', effectId: coins.effectId, from: at, to: 'gold', count: 1, priority: coins.priority });
+     out.push({ a: 'number', kind: 'gold', value: amountMilli / 1000, at: { k: 'world', x: xMilli / MILLI_LU, y: -108 }, important: true });
+-    if (r.sound) out.push({ a: 'sound', id: r.sound, gap: { key: 'coin', gapMs: this.feel.tuning.coinSoundGapMs }, climb: 'coin' });
++    out.push({ a: 'sound', id: MINT_FORT_SOUNDS.payout, gap: { key: 'coin', gapMs: this.feel.tuning.coinSoundGapMs }, climb: 'coin' });
+   }
+ 
+   /** A fort falls (A16.14.8): debris of its material, dust, trauma +0.2; a decayed one crumbles quietly. */
+   private fortFell(id: number, card: string, at: Anchor, out: ViewAction[]): void {
+     if (this.emptied.delete(id)) {
+-      // a Mint that paid its last coin: a soft settle, no debris and no shake (its view draws the shutter)
++      // a Mint that paid its last coin: a soft settle, no debris and no shake (its view draws the shutter), its shutter's
++      // latch and one last glint
+       out.push({ a: 'fx', effectId: 'fx.dust_poof', at: { k: 'unit', id, part: 'feet' }, count: 1, priority: 1, spreadLu: 14 });
+-      out.push({ a: 'sound', id: FORT_SOUNDS.decay });
++      out.push({ a: 'sound', id: MINT_FORT_SOUNDS.close });
+       return;
+     }
+     const quiet = this.decayed.delete(id);
+     const mat = fortMaterial(card);
+     out.push({ a: 'fx', effectId: `fx.fort_debris_${mat}`, at, count: 1, priority: 3, opts: { radius: 30 } });
+     out.push({ a: 'fx', effectId: 'fx.dust_poof', at: { k: 'unit', id, part: 'feet' }, count: quiet ? 1 : 2, priority: 2, spreadLu: 18 });
+-    out.push({ a: 'sound', id: quiet ? FORT_SOUNDS.decay : FORT_SOUNDS.collapse });
++    // a broken Mint falls with its coins spilling (A7); every other fort with the forts' collapse
++    const mintFell = this.content.forts[card]?.fortKind === 'mint';
++    out.push({ a: 'sound', id: quiet ? FORT_SOUNDS.decay : mintFell ? MINT_FORT_SOUNDS.collapse : FORT_SOUNDS.collapse });
+     if (!quiet) out.push({ a: 'trauma', amount: 0.2, gap: { key: 'fortFall', gapMs: 250 } });
+     out.push({ a: 'intensity', amount: this.feel.tuning.intensity.death });
+   }
+diff --git a/src/render/fortFeel.ts b/src/render/fortFeel.ts
+index 79ee5deb..d15566b7 100644
+--- a/src/render/fortFeel.ts
++++ b/src/render/fortFeel.ts
+@@ -75,6 +75,12 @@ export function fortMaterial(card: CardId): FortMaterial {
+   return FORT_MATERIAL[card] ?? MINT_MATERIAL[card] ?? 'wood';
+ }
+ 
++/**
++ * The Mint's own sounds (queue item 42 addendum A7; UI-SOUNDS, `src/audio/sounds.ts`, the recorded `mint` sheet): your
++ * payout, its close after the last payout and its fall. Placing, the scaffold, completion and the hits are every fort's.
++ */
++export const MINT_FORT_SOUNDS = { payout: 'mint_payout', close: 'mint_close', collapse: 'mint_collapse' } as const;
++
+ /** A13 fort sound ids. */
+ export const FORT_SOUNDS = {
+   place: 'fort_place',
+diff --git a/src/render/test/mint.test.ts b/src/render/test/mint.test.ts
+index 498f7e9b..85642979 100644
+--- a/src/render/test/mint.test.ts
++++ b/src/render/test/mint.test.ts
+@@ -13,7 +13,7 @@ import { devClearLane, devPlaceFort } from '@/sim/debug';
+ import { matchConfig, sideConfig } from '@/sim/test/helpers';
+ import { EventMapper, type UnitInfo } from '../eventMapper';
+ import { defaultFeelConfig } from '../feelConfig';
+-import { FORT_SOUNDS } from '../fortFeel';
++import { FORT_SOUNDS, MINT_FORT_SOUNDS } from '../fortFeel';
+ import { fortPoseOf } from '../fortViews';
+ import { buildHudModel } from '../hudModel';
+ import { mintGoldPerSec } from '../mintHud';
+@@ -32,14 +32,14 @@ function run(events: SimEvent[], m = new EventMapper({ content, feel: defaultFee
+ const sounds = (out: ViewAction[]): string[] => out.filter((a): a is Extract<ViewAction, { a: 'sound' }> => a.a === 'sound').map((a) => a.id);
+ 
+ describe('Mint payouts and the close (event mapper)', () => {
+-  it("the player's payout: +25 over the Mint, a coin to the gold counter, the coin sound", () => {
++  it("the player's payout: +25 over the Mint, a coin to the gold counter, the Mint's payout sound", () => {
+     const out = run([ev({ e: 'goldEarned', side: 0, amount: 25_000, reason: 'mint', x: 230_000 })]);
+     const num = out.find((a): a is Extract<ViewAction, { a: 'number' }> => a.a === 'number');
+     expect(num?.value).toBe(25);
+     expect(num?.kind).toBe('gold');
+     expect(num?.at).toMatchObject({ k: 'world', x: 230 });
+     expect(out.some((a) => a.a === 'fxFly' && a.to === 'gold' && a.count === 1)).toBe(true);
+-    expect(sounds(out)).toEqual(['coin_gain']);
++    expect(sounds(out)).toEqual([MINT_FORT_SOUNDS.payout]);
+   });
+ 
+   it("the enemy's payout shows no number and plays no sound", () => {
+@@ -52,15 +52,15 @@ describe('Mint payouts and the close (event mapper)', () => {
+     expect(out.some((a) => a.a === 'fortClip' && a.id === 20 && a.clip === 'close')).toBe(true);
+     expect(out.some((a) => a.a === 'fx' && a.effectId.startsWith('fx.fort_debris'))).toBe(false);
+     expect(out.some((a) => a.a === 'trauma')).toBe(false);
+-    expect(sounds(out)).toContain(FORT_SOUNDS.decay);
+-    expect(sounds(out)).not.toContain(FORT_SOUNDS.collapse);
++    expect(sounds(out)).toEqual([MINT_FORT_SOUNDS.close]);
+   });
+ 
+-  it('a Mint broken with coins left collapses like any fort', () => {
++  it('a Mint broken with coins left collapses like any fort, its coins spilling', () => {
+     const died = ev({ e: 'died', id: 21, side: 1, card: 'gold_sluice', killerId: 5, killerSide: 0, killerKind: 'unit', bountyGold: 75_000, bountyXp: 0 });
+     const out = run([died]);
+     expect(out.some((a) => a.a === 'fx' && a.effectId.startsWith('fx.fort_debris'))).toBe(true);
+-    expect(sounds(out)).toContain(FORT_SOUNDS.collapse);
++    expect(sounds(out)).toContain(MINT_FORT_SOUNDS.collapse);
++    expect(sounds(out)).not.toContain(FORT_SOUNDS.collapse);
+   });
+ });
+ 
+@@ -132,11 +132,11 @@ describe('the Mint sounds (no sounds of its own yet)', () => {
+     expect(fortHitSound('bank_vault')).toBe('fort_hit_metal');
+   });
+ 
+-  it('every sound the battle plays for a Mint is listed as a stand-in (release gate)', async () => {
++  it('every sound the battle plays for a Mint is listed for the release gate', async () => {
+     const { MINT_SOUNDS } = await import('@/visuals/forts');
+     const { fortBuildSound, fortHitSound } = await import('../fortFeel');
+     const listed = new Set(MINT_SOUNDS.map((m) => m.id));
+-    const played = new Set<string>([FORT_SOUNDS.place, FORT_SOUNDS.complete, FORT_SOUNDS.collapse, FORT_SOUNDS.decay, 'coin_gain']);
++    const played = new Set<string>([FORT_SOUNDS.place, FORT_SOUNDS.complete, MINT_FORT_SOUNDS.payout, MINT_FORT_SOUNDS.close, MINT_FORT_SOUNDS.collapse]);
+     for (const f of Object.values(content.forts)) {
+       if (f.fortKind !== 'mint') continue;
+       played.add(fortBuildSound(f.id));
+diff --git a/src/visuals/forts.ts b/src/visuals/forts.ts
+index 410e25b4..d7f49e8c 100644
+--- a/src/visuals/forts.ts
++++ b/src/visuals/forts.ts
+@@ -137,23 +137,24 @@ export const MINT_VISUALS: readonly { id: string; age: AgeId; placeholder: boole
+ ];
+ 
+ /**
+- * The Mint's stand-in sounds (queue item 42): it has no sounds of its own yet, so the battle borrows the fort
+- * template's (`src/render/fortFeel.ts` `FORT_SOUNDS` and `fortHitSound`) and the coin sound for a payout. Each entry
+- * names the moment it covers; `placeholder: true` blocks a release while it stands, like `MINT_VISUALS`
+- * (`src/visuals/test/mintRelease.test.ts`). Replace an id with a dedicated Mint sound and clear its tag.
++ * The Mint's sounds (queue item 42; UI-SOUNDS, 2026-12-25). Its payout, its close and its fall are its own
++ * (`mint_payout`, `mint_close`, `mint_collapse`: the recorded `mint` sheet, addendum A7); placing, the scaffold,
++ * completion and the hits by material are every fort's (`src/render/fortFeel.ts` `FORT_SOUNDS`, `fortHitSound`), the
++ * family's own sounds rather than stand-ins (a Mint is a fort, A16.14.8). Each entry names the moment it covers;
++ * `placeholder: true` would block a release while it stands, like `MINT_VISUALS` (`src/visuals/test/mintRelease.test.ts`).
+  */
+ export const MINT_SOUNDS: readonly { id: string; use: string; placeholder: boolean }[] = [
+-  { id: 'fort_place', use: 'placed on a pad', placeholder: true },
+-  { id: 'fort_build', use: 'scaffold (wood, stone, metal)', placeholder: true },
+-  { id: 'fort_build_energy', use: 'scaffold (energy)', placeholder: true },
+-  { id: 'fort_complete', use: 'scaffold done', placeholder: true },
+-  { id: 'coin_gain', use: 'a payout', placeholder: true },
+-  { id: 'fort_hit_wood', use: 'hit (wood)', placeholder: true },
+-  { id: 'fort_hit_stone', use: 'hit (stone)', placeholder: true },
+-  { id: 'fort_hit_metal', use: 'hit (metal)', placeholder: true },
+-  { id: 'fort_hit_energy', use: 'hit (energy)', placeholder: true },
+-  { id: 'fort_collapse', use: 'broken', placeholder: true },
+-  { id: 'fort_decay', use: 'closes after its last payout', placeholder: true },
++  { id: 'fort_place', use: 'placed on a pad (every fort)', placeholder: false },
++  { id: 'fort_build', use: 'scaffold (wood, stone, metal; every fort)', placeholder: false },
++  { id: 'fort_build_energy', use: 'scaffold (energy; every fort)', placeholder: false },
++  { id: 'fort_complete', use: 'scaffold done (every fort)', placeholder: false },
++  { id: 'mint_payout', use: 'a payout', placeholder: false },
++  { id: 'fort_hit_wood', use: 'hit (wood; every fort)', placeholder: false },
++  { id: 'fort_hit_stone', use: 'hit (stone; every fort)', placeholder: false },
++  { id: 'fort_hit_metal', use: 'hit (metal; every fort)', placeholder: false },
++  { id: 'fort_hit_energy', use: 'hit (energy; every fort)', placeholder: false },
++  { id: 'mint_collapse', use: 'broken', placeholder: false },
++  { id: 'mint_close', use: 'closes after its last payout', placeholder: false },
+ ];
+ 
+ /** The manifest source of a code-drawn Mint (`mint:<age>`), or null. */

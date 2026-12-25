@@ -251,6 +251,53 @@ class Rig:
         pos, normal = probe.surface_point(self, joint, x, z, on, team=team, fill=fill)
         return self.damage_spot(name, joint, pos, radius, mat, kind=kind, normal=normal, team=team, on=on)
 
+    # -- level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5 and 4.5; ageborn_art/levelmarks.py) -----
+    # Spots for the marks a troop wears at L4 (a token), L7 (a crest) and L10 (a piece in motion), written per frame
+    # beside the damage spots into the age's marks bundle (public/art/marks/<age>.json). Empties, like trackers: no
+    # rendered pixel changes.
+    @property
+    def mark_spots(self):
+        """name -> {"empty", "joint", "normal", "radius", "kind", "on", "tier", "piece", "size", "layer", "turn"}."""
+        return self.__dict__.setdefault("_mark_spots", {})
+
+    def mark_spot(self, name, joint, pos, size, tier, piece, layer="front", normal=(0, -1, 0), on=None, turn=0.0,
+                  surface=None):
+        """A level mark's spot on `joint` at `pos` (character space, rest pose, like `track`).
+
+        size: the piece's long side as drawn (lu). tier: 4 (token), 7 (crest) or 10 (in motion). piece: the kit
+        piece (`levelmarks.KIT_PIECES`). layer: "front" (over the body) or "behind" (under it: a crest tucked behind
+        the head, a tassel hanging behind the back). turn: the piece's own turn at rest (deg, counter-clockwise on
+        screen). surface: the piece lies on the joint's surface (a token painted on a wrap): its visibility follows
+        the surface's facing and the camera rays (default for a front token); otherwise a free piece's rays count a
+        miss as seen (a crest standing clear of the head), and a behind piece is seen unless its joint is hidden."""
+        from . import levelmarks
+        levelmarks.check_spot(name, tier, piece, layer, size)
+        if name in self.mark_spots:
+            raise ValueError(f"mark spot {name!r} defined twice")
+        e = bpy.data.objects.new(f"{self.name}.mark.{name}", None)
+        self.coll.objects.link(e)
+        e.parent = self.joints[joint]
+        e.location = Vector(pos) - self.rest[joint]
+        n = Vector(normal)
+        if n.length < 1e-6:
+            raise ValueError(f"mark spot {name!r}: zero normal")
+        on_surface = (tier == 4 and layer == "front") if surface is None else bool(surface)
+        kind = "emit" if layer == "behind" else ("mark" if on_surface else "strip")
+        joints = [joint] if on is None else ([on] if isinstance(on, str) else list(on))
+        self.mark_spots[name] = {"empty": e, "joint": joint, "normal": n.normalized(), "radius": max(2.5, size / 2.0),
+                                 "kind": kind, "on": joints, "tier": int(tier), "piece": piece, "size": float(size),
+                                 "layer": layer, "turn": float(turn)}
+        return e
+
+    def mark_spot_at(self, name, joint, x, z, size, tier, piece, layer="front", on=None, turn=0.0, fill=None,
+                     team=False, surface=None):
+        """A level mark's spot where the camera sees `joint`'s surface at side-view (x, z) of the rest pose (as
+        `damage_spot_at`): a token sits on the surface it is painted on, with that surface's normal."""
+        from . import probe
+        pos, normal = probe.surface_point(self, joint, x, z, on, team=team, fill=fill)
+        return self.mark_spot(name, joint, pos, size, tier, piece, layer=layer, normal=normal, on=on, turn=turn,
+                              surface=surface)
+
     def body_trackers(self, torso, head):
         """The torso box and head point the pipeline writes per frame (item 38 B0), for rigs whose
         joint names the probe does not guess (riders, beasts, machines). Each is a joint name (its own

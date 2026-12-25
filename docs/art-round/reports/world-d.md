@@ -1848,8 +1848,26 @@ SAME against the freeze's `grounds.py`.
   optional nit, taken in l10: on iron_front, a shared soil stone just behind a wire stake showed on the stake's top and
   read as a mushroom. A stone that would show on a stake now moves clear of it. The random stream is unchanged, so
   every other stone stays where it was.
-- **Next, the coordinator's call:** the pebble field shared by all eight grounds gets clusters, a size spread and lone
+- **REVIEW-2's note on Monsoon River** (a row of identical rounded blocks along the Modern lane ground's lower edge) was
+  the old neon_harbor pillow ground, from before world-r6 reached main-ipy06f (5da01e9). A capture of Monsoon River on
+  today's tree (`real_m35`; boards `boards/gr2/mr_ground_desk.png` and `mr_ground_phones.png`) shows the passed quay
+  wall, and REVIEW confirmed it is resolved. Nothing was changed or re-rendered.
+- **The coordinator's call:** the pebble field shared by all eight grounds gets clusters, a size spread and lone
   stones, in a commit of its own once worker B's kingsmoat is on main. REVIEW then judges one board of all eight.
+- **The pebble pass** (06699ae, on worker B's Kingsmoat lane taken from main in e961f36): the shared field now draws
+  about 21 clusters, each a bigger stone with two to six small ones round it, plus as many lone stones. One stone in
+  four stays on the walking line down the lane's middle. It uses its own random stream and moves the shared one on by
+  what the old field drew, so the tufts, the soil stones and every arena's decor are unchanged. orbital_ring
+  re-renders byte for byte, and outside the lane band the others differ only by webp noise. REVIEW passed all eight.
+  - Its optional nit, taken in 8674eba: a cluster sat on an edge tuft's base in places. The tufts' positions are read
+    ahead from a copy of the shared stream, and a stone among a tuft's blades moves in toward the lane's middle.
+  - chrono_rift's installed texture from job 3 already differed slightly from a render of today's code (max 81 of 765);
+    the new one carries both. REVIEW noted it as fine.
+  - Boards: `S/world-d/boards/gr2/peb2_board.png` (all eight, 1:1), `peb2_board_2x.png`, and the nit's spots in
+    `peb5_powder_bay_2x.png` and `peb5_iron_front_2x.png`.
+- **Misty Moor and POLISH job 12** (batch world-r8, on main with polish c6172af merged): with every phone far strip
+  fitted about 5.5% smaller, the abbey slid behind the near hawthorn at the left base (20% and 22%; the guard allows
+  12%). The hawthorn and its mark move 36 lu to windward, its build unchanged. Only the mid strip changes.
 
 ### Item 15: the World's Fair kit pieces (7ced0a9, batch world-r5 91f5374, on main-ipy06f c564bad)
 
@@ -1952,4 +1970,6 @@ Batches for the orchestrator:
 - world-r4 126662a (the four space scenes);
 - world-r5 91f5374 (the World's Fair kit);
 - world-r6 e61fc3b (the lane grounds);
-- world-r7 (the identity pass, on world-r6).
+- world-r7 1f972c3 (the identity pass, on world-r6);
+- world-r8 (Misty Moor under POLISH job 12's fit);
+- world-r9 (the pebble pass).

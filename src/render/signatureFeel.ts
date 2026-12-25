@@ -212,6 +212,8 @@ export interface SigSwing {
   impactTick: number;
   charge: boolean;
   shove: boolean;
+  /** Lead a troop (queue item 28 prototype): the strike swing (it plays the shove's heavy variant and hits hard). */
+  strike?: boolean;
   /** The shove's knockback (lu), for its furrows. */
   knockback: number;
 }
@@ -579,6 +581,13 @@ export class SignatureOverlay {
   /** Each legionary's role in its shell, this frame. */
   private readonly roles = new Map<number, ShellRole>();
   /**
+   * Each testudo group's row, by formation key, taken from its front member's row when the shell first stages and
+   * held while the formation stands. The staging's rows are sticky and the shell moves its members a half row either
+   * side of the group's row, so reading the front's row anew each frame fed the shell's own move back in: the targets
+   * cycled through five rows and a closed shell bobbed about 5 px (the motion review, polish-fix 5).
+   */
+  private readonly shellRows = new Map<number, number>();
+  /**
    * Each legionary's last role in a shell: the sim names a shell only while it closes or stands closed (SIM M3), so
    * by the break its formation is gone; the break plays the role it held.
    */
@@ -718,8 +727,10 @@ export class SignatureOverlay {
   stage(rows: Map<number, number>, duels: readonly { a: number; b: number }[], gameDt: number): void {
     if (this.state.formations.size === 0 && this.gathers.size === 0) {
       this.roles.clear();
+      this.shellRows.clear();
       return;
     }
+    for (const key of this.shellRows.keys()) if (!this.state.formations.has(key)) this.shellRows.delete(key);
     this.duelIds.clear();
     for (const d of duels) {
       this.duelIds.add(d.a);
@@ -735,10 +746,15 @@ export class SignatureOverlay {
       const members = f.ids.map((id) => this.host.unit(id)).filter((u): u is SigUnit => u !== undefined && !u.dying && rows.has(u.id));
       const front = members[0];
       if (!front) continue;
+      let groupRow = this.shellRows.get(f.key);
+      if (groupRow === undefined) {
+        groupRow = rows.get(front.id) ?? 0;
+        this.shellRows.set(f.key, groupRow);
+      }
       const places = shellLayout(
         members.map((m) => m.id),
         members.map((m) => m.x),
-        rows.get(front.id) ?? 0,
+        groupRow,
         facingOf(f.side),
       );
       for (const p of places) {

@@ -18,10 +18,14 @@ import { forgetPortraitStills, portraitStillBase, warmStillPortrait } from './ad
 import { forgetPortraitCanvases } from './portraitCanvas';
 import { forgetPreviewSheets } from './adapters/portraitPreview';
 import { AtlasFortView } from './fortViews/atlasFortView';
+import { MintFortView } from './fortViews/mintFortView';
+import { renderMintPortrait } from './fortViews/mintPortrait';
 import { damageBundles } from './damage/bundle';
+import { levelMarks } from './levelMarks/store';
+import { levelMarksEnabled } from './levelMarks/switch';
 import { bakeDamageKit } from './damage/unitDamage';
 import { damageFxVariants } from './effects/recipes';
-import { fortSource, type FortKindId } from './forts';
+import { fortSource, mintSource, type FortKindId } from './forts';
 import type { BakeStats } from './bake';
 import { PlaceholderAdapter } from './adapters/placeholder';
 import { ProceduralAdapter } from './adapters/procedural';
@@ -271,6 +275,12 @@ export class VisualsArtProvider implements ArtProvider {
     this.atlas.world.onHdChange = () => this.scheduleRecheck(this.clock());
     this.adapters = { placeholder: this.placeholder, procedural: this.procedural, atlas: this.atlas, spine: new SpineAdapter() };
     this.fortHd = this.quality !== 'lite' && wantsHdSheets(world, o.hdDpr ?? rawDpr);
+    // P3: the level marks' kit page at the unit sheets' density, its source from the manifest (`marks.<age>`)
+    levelMarks.hd = this.quality !== 'lite' && wantsHdSheets(world, o.hdDpr ?? rawDpr);
+    levelMarks.sourceOf = (age) => {
+      const d = this.manifest[`marks.${age}`];
+      return d && d.kind === 'atlas' ? d.source : null;
+    };
     const base = (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/';
     this.forts = new WorldAtlas((s) => (/^(https?:|data:|\/)/.test(s) ? s : `${base}${s}`));
     this.forts.gate = this.loadGate;
@@ -408,6 +418,12 @@ export class VisualsArtProvider implements ArtProvider {
    */
   createFort(o: { visualId: VisualId; side: Side; teamPreset: TeamPreset; kind: FortKindId }): FortView {
     const r = this.resolve(o.visualId);
+    // a Mint (queue item 42): its age's code-drawn building (`fortViews/mintFortView.ts`)
+    const mintAge = r?.def ? mintSource(r.def.source) : null;
+    if (o.kind === 'mint' || mintAge) {
+      const def = r?.def ?? { ...this.missing(o.visualId), heightLu: 70 };
+      return new MintFortView({ def, side: o.side, age: mintAge ?? 'stone', teamColor: teamColor(o.side, o.teamPreset), decor: this.procedural.baker, seed: this.nextSeed++ });
+    }
     const def: VisualDef = r?.def ?? { ...this.missing(o.visualId), heightLu: o.kind === 'trap' ? 24 : o.kind === 'tower' ? 100 : 90 };
     const src = def.kind === 'atlas' && fortSource(def.source) ? def.source : null;
     const age = src ? (fortSource(src)?.age ?? null) : null;
@@ -1136,6 +1152,16 @@ export class VisualsArtProvider implements ArtProvider {
   private damageFxSprites: string[] | null = null;
 
   /**
+   * P3 (duck-typed for VS and the battle view): an age's level marks (its marks bundle and kit page), loaded once per
+   * page; null while the marks are off (`levelMarksEnabled`) or once they are in, else a promise that settles once they
+   * have loaded or failed. A troop drawn before they arrive wears its marks from a later frame.
+   */
+  levelMarksReady(age: AgeId): Promise<void> | null {
+    if (!levelMarksEnabled() || levelMarks.loaded(age)) return null;
+    return this.loadGate.after(() => levelMarks.request(age));
+  }
+
+  /**
    * Holds the big GPU uploads of newly loaded unit sheets for `ms` (the battle view at your evolve, whose camera
    * push and new base show a long frame most; review S1). Duck-typed; small uploads go on, and a sheet a view
    * draws meanwhile is uploaded by Pixi on that frame anyway.
@@ -1196,6 +1222,9 @@ export class VisualsArtProvider implements ArtProvider {
     // after VS waited 1.0-1.5 s for it at CPU 4x)
     const bundle = this.damageBundleReady(o.age);
     if (bundle) waits.push(bundle);
+    // P3: the opening age's level marks (while the marks are on), so the first frame's troops wear them
+    const marks = this.levelMarksReady(o.age);
+    if (marks) waits.push(marks);
     if (o.units && o.units.length > 0) {
       // the battle's own hold takes the same sheets over when it starts; this one lets go a while later
       const hold = this.holdArt();
@@ -1491,6 +1520,14 @@ export class VisualsArtProvider implements ArtProvider {
         this.portraits.set(cacheKey, p);
         return p;
       }
+    }
+    // a Mint's card (queue item 42): the lane's building on its plate (`fortViews/mintPortrait.ts`)
+    const mint = this.resolve(visualId)?.def;
+    const mintAge = mint ? mintSource(mint.source) : null;
+    if (mintAge) {
+      const p = Promise.resolve(renderMintPortrait({ age: mintAge, size: o.size, foil: o.foil ?? 'none', teamColor: teamColor(o.side ?? 0, this.preset), plate: o.plate !== false }));
+      this.portraits.set(cacheKey, p);
+      return p;
     }
     const r = this.forcedPuppet(this.resolve(visualId, tint !== null ? undefined : o.skin));
     const def = r?.def ?? this.missing(visualId);

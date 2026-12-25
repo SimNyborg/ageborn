@@ -16,6 +16,9 @@ export type FortPad = 0 | 1 | 2 | 3 | 4;
 /** The three stances (DESIGN A18.4.2). */
 export type StanceMode = 'charge' | 'hold' | 'fallback';
 
+/** A led troop's walk direction (queue item 28): −1 back, 0 stand, 1 forward. */
+export type LeadDir = -1 | 0 | 1;
+
 export type Command =
   /** Train the card in tray slot 0-6; gold is paid on enqueue (DESIGN A2.7 Training, A18.9 seven troops). */
   | { t: 'train'; side: Side; slot: TraySlot }
@@ -62,6 +65,18 @@ export type Command =
   /** Fire Last Stand while armed (DESIGN A2.11). */
   | { t: 'lastStand'; side: Side }
   | { t: 'emote'; side: Side; emote: EmoteId }
+  /**
+   * Lead a troop (queue item 28 prototype, `docs/design-history/item28-unit-control.md` 6.3): lead own ground
+   * troop `id`, switching if another is led; the walk direction resets to 0. Only with `MatchConfig.lead`.
+   * Rejections, in order: `badCommand`, `leadLocked`, `leadNoUnit`, `leadNotOwn`, `leadCannot`, `leadSame`, `leadRing`.
+   */
+  | { t: 'lead'; side: Side; id: number }
+  /** Sticky walk direction of the led troop: −1 back, 0 stand, 1 forward. Rejections: `badCommand`, `notLeading`, `leadSameDir`. */
+  | { t: 'leadMove'; side: Side; dir: LeadDir }
+  /** Arm Strike on the led troop's next swing at a troop. Rejections: `notLeading`, `strikeReloading`, `strikeArmed`. */
+  | { t: 'leadStrike'; side: Side }
+  /** Rejoin: the led troop follows the stance again. Rejection: `notLeading`. */
+  | { t: 'leadEnd'; side: Side }
   /** Retreat counts as a loss (DESIGN A2.10). */
   | { t: 'retreat'; side: Side };
 

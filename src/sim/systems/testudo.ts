@@ -36,6 +36,7 @@ import { isUnder } from '../sig2bRules';
 import { COVER_MIN_RANGE, coverable } from '../signatures';
 import { DMG_BIT, type TestudoRules } from '../sigRules';
 import type { Ctx, Impact, UnitRt } from '../state';
+import { isLed } from '../leadRules';
 import { alive, unitRules } from '../units';
 import { targetInRange } from './targeting';
 
@@ -133,7 +134,8 @@ export function testudoSystem(ctx: Ctx): void {
   const legs: Leg[] = [];
   for (const u of ctx.s.units) {
     const ts = u.testudo;
-    if (ts === undefined || !alive(u)) continue;
+    // Lead a troop (queue item 28): a led legionary stays open (its shell dropped when the lead began) and links nobody.
+    if (ts === undefined || !alive(u) || isLed(ctx, u)) continue;
     const r = unitRules(ctx, u);
     const t = r.sig?.testudo;
     if (t) legs.push({ u, r, t, ts, p: pOf(u.x, u.side), stunned: isStunnedNow(u), aimed: false });

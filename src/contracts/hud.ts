@@ -147,6 +147,26 @@ export interface HudLaneFort {
   charges?: number;
 }
 
+/**
+ * My lead (queue item 28 prototype, the design's 6.10): the ring, the strike reload and the led troop. Present only in
+ * matches that allow leading (`MatchConfig.lead`).
+ */
+export interface HudLead {
+  /** The ring now and full, ms; a new lead needs `startMinMs` on it. */
+  ringMs: number;
+  ringMaxMs: number;
+  startMinMs: number;
+  /** Until Strike is ready again, ms (0 when ready), and its full reload. */
+  strikeInMs: number;
+  strikeReloadMs: number;
+  /** The led troop, or null when not leading. */
+  led: { id: number; dir: -1 | 0 | 1; armed: boolean } | null;
+  /** The foe's led troop, or null. */
+  foeLed: { id: number; armed: boolean } | null;
+  /** My frontmost living ground troop (C and ↑ lead it), or null with none on the lane. */
+  frontId: number | null;
+}
+
 export interface HudModel {
   clockMs: number;
   phase: SimState['phase'];
@@ -160,6 +180,8 @@ export interface HudModel {
   me: {
     gold: number;
     goldPerSec: number;
+    /** The part of `goldPerSec` a standing Mint pays (queue item 42; absent or 0 without one): the rate glows gold. */
+    mintGoldPerSec?: number;
     /**
      * Price of the next Economy income research (Granary, then Market), or null when none can start now.
      * Until the War Council sheet ships (A18.5.7), the gold counter's tap buys it.
@@ -195,6 +217,8 @@ export interface HudModel {
     /** False in the first 4 matches: Last Stand is automatic only (DESIGN A2.11, A8). */
     lastStandManual: boolean;
     cards: HudCard[];
+    /** Lead a troop (queue item 28 prototype); absent unless the match allows leading. */
+    lead?: HudLead;
   };
   /**
    * The opponent is always an AI in v1 and must be labeled so (DESIGN A7.1), except the Ladder's online

@@ -29,10 +29,7 @@ export const PLAUSIBLE = {
   regularShareBp: 8_000,
 } as const;
 
-/** Points (4.3). */
-export const WIN_POINTS = { recruit: 100, veteran: 200, warlord: 300 } as const;
-export const SPEED_POINTS = 100;
-export const LOSS_POINTS = 50;
+/** Points (4.3) are the game's rule: `meta/board.ts BOARD_POINTS` and `dayResult`. */
 
 /** Views (4.4). */
 export const TOP_N = 100;

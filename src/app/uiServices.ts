@@ -16,6 +16,7 @@ import type { ActionResult, MatchRequest, Router, UiServices, WarPlan } from '@/
 import { flagServices } from './cosmetics';
 import { opponentLook } from './matchSetup';
 import type { Services } from './services';
+import type { BoardService } from './board/service';
 
 /** What the app does for the flows the screens start. */
 export interface UiFlow {
@@ -51,6 +52,8 @@ export interface UiServicesDeps {
   newSeed?(): number;
   /** The names the Flag Atlas search reads (default: the app's i18n). */
   i18n?: Pick<I18n, 't' | 'has'>;
+  /** The Daily leaderboard (queue item 41), only while it is switched on. */
+  board?: BoardService | null;
 }
 
 /** True when the meta passed in has WP7's helpers (the real rules do). */
@@ -317,16 +320,24 @@ export function createUiServices(d: UiServicesDeps): UiServices {
       router.reset({ id: 'home' });
       return OK;
     },
-    resetSave() {
-      const withReset = store as typeof store & { reset?: () => void };
-      withReset.reset?.();
-      const fresh = meta.newSave(content, clock, (d.newSeed?.() ?? clock.now()) >>> 0);
-      d.commit(fresh, { immediate: true });
-      router.reset({ id: 'home' });
-      flow.restart();
+    resetSave(o) {
+      const wipe = (): ActionResult => {
+        const withReset = store as typeof store & { reset?: () => void };
+        withReset.reset?.();
+        const fresh = meta.newSave(content, clock, (d.newSeed?.() ?? clock.now()) >>> 0);
+        d.commit(fresh, { immediate: true });
+        router.reset({ id: 'home' });
+        flow.restart();
+        return OK;
+      };
+      // "Also leave the leaderboard" (design 5.7): the server forgets the place before the device does. Wiping
+      // first would lose the secret while the rows stay listed, so a failed leave keeps the save.
+      if (o?.leaveBoard && d.board?.state.peek().joined) return d.board.leave().then((r) => (r.ok ? wipe() : r));
+      return Promise.resolve(wipe());
     },
     exportEventLog() {
       d.download?.({ name: 'ageborn-eventlog.json', mime: 'application/json', text: d.services.eventLog.export() });
     },
+    ...(d.board ? { board: d.board } : {}),
   };
 }

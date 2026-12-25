@@ -32,6 +32,11 @@ export function hashState(s: SimStateRt): number {
     h.int(mask).int(r.cur).int(r.endTick).int(r.paid).int(side.markHp);
     h.int(side.baseHp).int(side.baseMaxHp).str(side.lastStand).bool(side.retreated).int(side.callStrikeReadyTick);
     h.int(side.emoteReadyTick).int(side.lastStandFireTick).int(side.played.length).int(side.fortReadyTick);
+    // Lead a troop (queue item 28 prototype): hashed only once the side has led, so older states hash as before.
+    const ld = side.lead;
+    if (ld !== undefined) h.int(-71).int(ld.id).int(ld.dir).int(ld.ring).int(ld.strikeReadyTick).bool(ld.armed);
+    // Signatures drop 3 (A18.17.18): the side's dive lockout, only in content with a dive.
+    if (side.diveLockTick !== undefined) h.int(-84).int(side.diveLockTick);
     h.int(side.queue.length);
     for (const q of side.queue) h.str(q.card).int(q.progress).int(q.total).bool(q.waiting).int(q.paid);
     for (const t of side.turrets) {
@@ -58,6 +63,7 @@ export function hashState(s: SimStateRt): number {
       if (a.swings !== undefined) h.int(-11).int(a.swings).bool(a.shoveSwing === true);
       // Drop 2 (A18.17.17): Focus, on focus attacks only.
       if (a.focusStep !== undefined) h.int(-31).int(a.focusId ?? 0).int(a.focusStep).int(a.focusTick ?? 0);
+      if (a.strikeSwing !== undefined) h.int(-72).bool(a.strikeSwing);
     }
     if (u.runUp !== undefined) h.int(-13).int(u.runUp).int(u.stall ?? 0);
     if (u.squareUntil !== undefined) h.int(-22).int(u.squareUntil);
@@ -79,6 +85,14 @@ export function hashState(s: SimStateRt): number {
       h.int(-63).int(u.trampled.length);
       for (const v of u.trampled) h.int(v);
     }
+    // Signatures drop 3 (A18.17.18): the EMP switch's end, a diver's cooldown and locked point, on their troops only.
+    if (u.coverOffUntil !== undefined) h.int(-81).int(u.coverOffUntil);
+    if (u.diveReadyTick !== undefined) h.int(-82).int(u.diveReadyTick);
+    const da = u.diveAt;
+    if (da !== undefined) h.int(-83).int(da.x).int(da.tick);
+    // The Samurai's First Cut (item15-samurai-age.md 4.2): on Draw troops only.
+    const dr = u.draw;
+    if (dr !== undefined) h.int(-91).str(dr.phase).int(dr.tick);
     // X0 M3: a summoner's live summons (hashed only when it has sent any, so older states hash as before).
     if (u.summons.length > 0) {
       h.int(-7).int(u.summons.length);
@@ -90,6 +104,8 @@ export function hashState(s: SimStateRt): number {
       h.int(f.pad).str(f.kind).int(f.doneTick).bool(f.done).int(f.decayFromTick).int(f.campNextTick).int(f.multBp);
       h.int(f.silencedUntilTick).int(f.lastEnemyHitTick).int(f.lastEnemyHitBy).bool(u.decayed).int(f.levyIds.length);
       for (const id of f.levyIds) h.int(id);
+      // Queue item 42: a Mint's purse (hashed only on Mints, so states without one hash as before).
+      if (f.mintLeft !== undefined) h.int(-42).int(f.mintLeft).int(f.mintNextTick ?? 0);
     }
   }
   h.int(s.traps.length);
@@ -101,6 +117,7 @@ export function hashState(s: SimStateRt): number {
     // Drop 2 (A18.17.17): a focus shot's multiplier, a rampaging shot's extra targets.
     if (p.focusBp !== undefined) h.int(-34).int(p.focusBp);
     if (p.extraTargets !== undefined) h.int(-35).int(p.extraTargets);
+    if (p.strikeBp !== undefined) h.int(-73).int(p.strikeBp);
   }
   h.int(s.casts.length);
   for (const c of s.casts) {

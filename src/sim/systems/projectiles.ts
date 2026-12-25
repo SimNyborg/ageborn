@@ -14,6 +14,7 @@ import { centreDist } from '../geometry';
 import type { AttackRules, UnitRules } from '../rules';
 import { BASE_TARGET, NO_TARGET, type Ctx, type ProjectileRt } from '../state';
 import { alive, findUnit } from '../units';
+import { stepDelayed } from './delayedImpact';
 
 export interface FireOpts {
   side: Side;
@@ -54,6 +55,8 @@ export interface FireOpts {
   extraTargets?: number;
   /** Spotting (A18.17.17): a shot at a marked enemy beyond the shooter's range (the event flag only). */
   spotted?: boolean;
+  /** Lead a troop (queue item 28): a strike shot's multiplier for the homing primary, bp. */
+  strikeBp?: number;
 }
 
 /** Travel time in ticks for a distance (mlu) at a speed (lu/s): ceil(d × 20 / (speed × 1,000)), min 1. */
@@ -121,6 +124,7 @@ export function fireProjectile(ctx: Ctx, o: FireOpts): ProjectileRt {
   // Signatures drop 2 (A18.17.17): set only on the shots that use them, hashed then.
   if (o.focusBp !== undefined) p.focusBp = o.focusBp;
   if (o.extraTargets !== undefined && o.extraTargets > 0) p.extraTargets = o.extraTargets;
+  if (o.strikeBp !== undefined && o.strikeBp > 0) p.strikeBp = o.strikeBp;
   ctx.s.nextId += 1;
   ctx.s.projectiles.push(p);
   emit(ctx, {
@@ -166,6 +170,10 @@ export function projectileSystem(ctx: Ctx): void {
     if (!p.miss) collectProjectileImpact(ctx, p);
   }
   list.length = w;
+  // Signatures drop 3 (A18.17.18): the dispatch hook of the delayed impact (Fuse's charges, Dive's landings). An empty
+  // step until SIM-A3 builds it in `delayedImpact.ts`; SIM-A3 may move the call into the arrival loop above if its
+  // arrivals must interleave with the shots by pid (A18.17.18 tie-break 1).
+  stepDelayed(ctx);
 }
 
 function collectProjectileImpact(ctx: Ctx, p: ProjectileRt): void {
@@ -218,6 +226,13 @@ function collectProjectileImpact(ctx: Ctx, p: ProjectileRt): void {
       // (the target's x at fire time, A2.7), so its primary is the enemy whose centre is nearest the
       // impact (A2.6), not necessarily the unit it was fired at.
       imp.targetId = NO_TARGET;
+      // Lead (queue item 28): a struck splash shot strikes its primary (the enemy nearest the impact): ×strikeBp, a
+      // stagger with no push of its own, one `struck`. The other splash targets get nothing extra (impacts.ts).
+      if (p.strikeBp !== undefined) {
+        imp.strikeBp = p.strikeBp;
+        imp.shove = true;
+        imp.shoveKb = p.shove ? p.shoveKb : 0;
+      }
       break;
     default: {
       // Homing: needs the target alive on the impact tick.
@@ -230,6 +245,7 @@ function collectProjectileImpact(ctx: Ctx, p: ProjectileRt): void {
       imp.shove = p.shove;
       imp.shoveKb = p.shoveKb;
       if (p.focusBp !== undefined) imp.focusBp = p.focusBp;
+      if (p.strikeBp !== undefined) imp.strikeBp = p.strikeBp;
     }
   }
   ctx.impacts.push(imp);

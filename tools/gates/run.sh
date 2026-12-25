@@ -69,7 +69,7 @@ REF_SIG=()
 # A list from the tree (tools/gates/lists.ts), comma-separated; empty on an error or an empty list.
 lists() { npx tsx tools/gates/lists.ts "$@" "$DROP" 2>/dev/null | tail -1; }
 
-# The items of a list (cards, proxies, formations; a probe is card:age[:today]) after GATES_EXCEPT and GATES_ONLY.
+# The items of a list (cards, proxies, formations; a probe is card:age[:today|:self]) after GATES_EXCEPT and GATES_ONLY.
 pick() {
   local out="" x
   IFS=',' read -ra xs <<< "$(lists "$@")"
@@ -151,12 +151,13 @@ batch() {
       run "$OUT" "$b" "G1 rows and their live rows, w1.$age" "${CLI[@]}" balance "${SIG[@]}" "${MODE[@]}" --cards "$cards" --card-format "w1.$age" --no-mirror --no-scenarios --live-rows "${N_BAL[@]}" ;;
     g1p.*)
       # G1's probes (A18.17.14's G1 note): an unchanged card in a changed baseline card's slot, drop row against live
-      # row; `today`: the drop changed the probe card too, so its drop row plays today's card (revert.<card>)
+      # row; `today`: the drop changed the probe card too, so its drop row plays today's card (revert.<card>); `self`:
+      # the baseline card itself, today's card in its own slot against the drop's baseline (no live row: a mirror)
       card="${b#g1p.}"; p="$(lists probes | tr ',' '\n' | grep "^$card:")"
       [ -z "$p" ] && { echo "batch $b: not a probe of drop $DROP; skipped"; return 0; }
-      age="$(echo "$p" | cut -d: -f2)"; variant=()
-      [ "$(echo "$p" | cut -d: -f3)" = today ] && variant=(--variant "revert.$card")
-      run "$OUT" "$b" "G1 probe $p, w1.$age" "${CLI[@]}" balance "${SIG[@]}" "${MODE[@]}" --cards "$card" --card-format "w1.$age" --no-mirror --no-scenarios --live-rows "${variant[@]}" "${N_BAL[@]}" ;;
+      age="$(echo "$p" | cut -d: -f2)"; how=(--live-rows)
+      case "$(echo "$p" | cut -d: -f3)" in today) how=(--live-rows --variant "revert.$card") ;; self) how=(--today-self) ;; esac
+      run "$OUT" "$b" "G1 probe $p, w1.$age" "${CLI[@]}" balance "${SIG[@]}" "${MODE[@]}" --cards "$card" --card-format "w1.$age" --no-mirror --no-scenarios "${how[@]}" "${N_BAL[@]}" ;;
     g5.liverules.*)
       # the G5 rows read against the same cards on the live rules (the ablation's live entry)
       f="${b#g5.liverules.}"; list="$(pick liveread liveRules)"

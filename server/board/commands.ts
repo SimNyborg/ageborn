@@ -23,8 +23,11 @@ const POINT: Check = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 
 
 type Fields = Record<string, { check: Check; optional?: boolean }>;
 
-/** Every command kind (the `Record` type makes a new kind in the contract a compile error here). */
-const FIELDS: Record<Command['t'], Fields> = {
+/**
+ * Every command kind (the `Record` type makes a new kind in the contract a compile error here). `null` marks a kind the
+ * board never accepts: a Daily runs without `MatchConfig.lead`, so the lead commands (item 28) are refused here.
+ */
+const FIELDS: Record<Command['t'], Fields | null> = {
   train: { slot: { check: INT(0, 6) } },
   cancelTrain: { slot: { check: INT(0, 6), optional: true } },
   buildTurret: { mount: { check: INT(0, 3) }, slot: { check: INT(0, 1) } },
@@ -59,6 +62,10 @@ const FIELDS: Record<Command['t'], Fields> = {
     },
   },
   retreat: {},
+  lead: null,
+  leadMove: null,
+  leadStrike: null,
+  leadEnd: null,
 };
 
 /** Rebuilds one command from whitelisted fields only, for side 0; null for anything malformed. */
@@ -67,6 +74,7 @@ export function sanitizeCommand(c: unknown): Command | null {
   const t = (c as { t?: unknown }).t;
   if (typeof t !== 'string' || !Object.hasOwn(FIELDS, t)) return null;
   const spec = FIELDS[t as Command['t']];
+  if (spec === null) return null;
   const out: Record<string, unknown> = { t, side: 0 };
   for (const [k, f] of Object.entries(spec)) {
     const v = (c as Record<string, unknown>)[k];

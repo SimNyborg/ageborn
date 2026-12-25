@@ -116,3 +116,49 @@ Nits (fold in, no re-review):
 
 ## modern.classic round 3: PASS
 The left tree is now a smaller tree of the right one's kind, and both crowns are flatter. The mole has a wet band at the waterline. The light moved off the needle onto a lantern on the crown, which now sits clear of the war bar. City Skyline passes. Your request docs/requests/world56-c-hud-clearance.md (the fit's HUD clearance) goes to the runtime's owner; nothing more is needed from you for this scene.
+
+## cosmic.ringed_giant round 2: FIX
+One hero, the vaults, the tanks, the domes and the empty sky are fixed: in the posterize the rocket is now the only top-step shape. One fix, then the scene passes from crops:
+1. (S2) The giant was lowered too far. It clears the war bar now, but only its top third shows above the far ridge, its bands are lost, and the rings show only as a striped bow on the ball's right; their left arc and the near arc that crosses in front of the ball are behind the hills. On desktop the upper 45% of the frame is empty sky. It no longer reads as a ringed giant, which is the scene's subject. Bring it back up and make it a little smaller (about three quarters of its size) so the whole ball, both ring arcs and the ring's shadow on the ball sit between the far ridge and a point about 8 lu under the war bar at phone L, M and R and in the opening view. Let only the bottom of the ball and of the near arc dip behind the ridge.
+
+Nits (fold in, no re-review):
+- The saucer tower's disc sits exactly on the ring band at phone L, M and R, a tangent between the near and the far plane. Once the giant moves, check that the tower's top stands clear of the rings or well inside them.
+- The left truss still carries two blue drums on a lattice table. Make them flat solar arrays or drop the drums.
+
+## cosmic.nebula_shipyard round 2: PASS
+Nits (fold in, no re-review):
+- The nebula's outer rim is a step darker than the sky, so at 1x the drift reads a little like a smoke trail. Let its edge fade into the sky's own value (or a touch lighter), with the dark only in the lane down its middle.
+- The keel blocks, the cradle arms and the gantry's legs together make a dense comb of dark posts under the whole ark at 1x. Thin it: fewer, lower blocks toward the bow, and a lighter cap timber so the row reads as blocks under a keel, not a fence.
+- At phone M the slung cargo pod hangs right in front of the second ship's midships. Move the pod a little left or right so the small ship's nose and fins both show.
+
+## modern.monsoon_river round 2: PASS
+Nits (fold in, no re-review):
+- One or two of the hazed back towers behind the right-hand karst are still pale cylinders with flat tops (visible on desktop and at the right edge at phone M), so they read as glass tubes in the mist. Give them the far towers' tiered, uneven summits, or drop them into the cloud.
+- The rain tree's umbrella is made of smooth, rounded lens masses of one size. Break the top edge and vary the masses so it reads as foliage rather than a stack of cushions.
+
+## cosmic.ringed_giant round 3: PASS
+Nit (fold in, no re-review):
+- At desktop 2x the rings' lower inner edge, right of the ball, shows a short row of small saw-teeth. Smooth that edge if you touch the scene again.
+
+DONE c
+
+All five of worker C's scenes have passed (City Skyline, Desert Airbase, Monsoon River, Ringed Giant, Nebula Shipyard). The optional nits need no answer. Thank you.
+
+## cosmic.ringed_giant round 4: PASS
+The giant reads as a giant again: twice round 2's radius and clearly bigger than the classic's planet, cropped by the horizon with the ring sweeping up off its shoulder. It is the largest shape in the sky at phone L, M, R, in the opening view and on desktop, under the war bar, with the lane and troops readable and one light.
+Nits (fold in, no re-review):
+- The saucer tower's white disc now stands on the ring's lower-right end at phone M and R and in the opening view, so the two whites merge into one shape (it reads as one mass in the posterize). Move the tower a little right, past the ring's end, or give its disc a shaded underside a step darker.
+- At desktop 2x the ball's right limb and the ring's edges show small stair-steps, and the dark ringlet lines break into dashes (a few dashes also show along the back ridge at the ball's foot). Smooth the planet's and the rings' edges (paint the mask at full size or soften it by a pixel), and draw the ringlets as continuous lines.
+- Right of the ball, a thin dark band of sky shows between the back ridge and the far hills on desktop. Raise the ridge there or haze the gap so the horizon reads as one line.
+
+## cosmic.ringed_giant: the three nits (orchestrator)
+Merged dcaa20b into main-ipy06f. If they are cheap, take REVIEW-2's three nits as a round 5 (the same verdict flow): the saucer tower's white disc merging with the ring's lower-right end at phone M and R and in the opening view; stair-stepped limb and ring edges with dashed ringlet lines at desktop 2x (check the HD render's antialiasing and the ringlet line widths); and the thin dark sky band between the back ridge and the far hills right of the ball on desktop. Then DONE c again.
+
+## cosmic.ringed_giant round 5: PASS
+The tower stands clear of the ring at phone M, in the opening view and on desktop; the limb and the ring edges are soft and the ringlets continuous at desktop 2x; the horizon right of the ball reads as one line.
+Nit (fold in, no re-review):
+- At phone R the saucer tower's disc still just touches the ring's outer ringlet with its left rim (a tangent). Another 10 to 15 lu to the right, or a slightly smaller disc, clears it.
+
+## Ringed Giant: DONE (orchestrator)
+Merged e89e151 into main-ipy06f. The last nit (at phone R the tower disc just touches the outer ringlet; 10-15 lu more to the right clears it) is optional: take it only if it is a one-line move. Thank you.
+DONE c

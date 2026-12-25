@@ -16,7 +16,7 @@ import { BASE_DEPTH_LU, LANE_LU, MILLI_LU, gateX } from './layout';
 import { abilityOf, isWarCry, shieldMatOf, shotCodeOf, SignatureState, SIG_MAT_CODE, SIG_SHOT_CODE, warCryVariant } from './signatureFeel';
 import { BACKDROP_WIPE_MS } from './seam';
 import type { Anchor, ViewAction } from './types';
-import { FORT_SOUNDS, fortBuildSound, fortHitSound, fortMaterial, WARP_CAMPS } from './fortFeel';
+import { FORT_SOUNDS, fortBuildSound, fortHitSound, fortMaterial, MINT_FORT_SOUNDS, WARP_CAMPS } from './fortFeel';
 
 /** What the mapper needs to know about a live unit. */
 export interface UnitInfo {
@@ -322,6 +322,8 @@ export class EventMapper {
   private readonly traps = new Map<number, { card: string; side: Side }>();
   /** Forts that crumbled away (decay): their removal is quiet (A16.14.8). */
   private readonly decayed = new Set<number>();
+  /** Mints that closed on their last payout (queue item 42): their removal is a quiet close. */
+  private readonly emptied = new Set<number>();
   /** The sim tick of the events being mapped (the view sets it before `map`); slow marks are timed by it. */
   tick = 0;
   /** Per unit, the tick its slow or snare mark runs out (a field re-applies every pulse: one mark at a time). */
@@ -537,13 +539,38 @@ export class EventMapper {
     }
   }
 
+  /**
+   * A Mint pays (queue item 42, addendum A5): for the player, a gold number over it, a coin flying to the gold
+   * counter and the Mint's own payout sound (a press's chunk and the coin's clink, A7), on the coin sound's gap and
+   * climbing pitch (gold in sounds alike); the enemy's payout shows only on its building (its view pops a coin), never
+   * a number or a sound.
+   */
+  private mintPaid(side: Side, amountMilli: number, xMilli: number | undefined, out: ViewAction[]): void {
+    if (side !== this.mySide || xMilli === undefined) return;
+    const at: Anchor = { k: 'world', x: xMilli / MILLI_LU, y: -70 };
+    const r = feelRule(this.feel, 'death.coins');
+    const coins = r.particles?.[0];
+    if (coins) out.push({ a: 'fxFly', effectId: coins.effectId, from: at, to: 'gold', count: 1, priority: coins.priority });
+    out.push({ a: 'number', kind: 'gold', value: amountMilli / 1000, at: { k: 'world', x: xMilli / MILLI_LU, y: -108 }, important: true });
+    out.push({ a: 'sound', id: MINT_FORT_SOUNDS.payout, gap: { key: 'coin', gapMs: this.feel.tuning.coinSoundGapMs }, climb: 'coin' });
+  }
+
   /** A fort falls (A16.14.8): debris of its material, dust, trauma +0.2; a decayed one crumbles quietly. */
   private fortFell(id: number, card: string, at: Anchor, out: ViewAction[]): void {
+    if (this.emptied.delete(id)) {
+      // a Mint that paid its last coin: a soft settle, no debris and no shake (its view draws the shutter), its shutter's
+      // latch and one last glint
+      out.push({ a: 'fx', effectId: 'fx.dust_poof', at: { k: 'unit', id, part: 'feet' }, count: 1, priority: 1, spreadLu: 14 });
+      out.push({ a: 'sound', id: MINT_FORT_SOUNDS.close });
+      return;
+    }
     const quiet = this.decayed.delete(id);
     const mat = fortMaterial(card);
     out.push({ a: 'fx', effectId: `fx.fort_debris_${mat}`, at, count: 1, priority: 3, opts: { radius: 30 } });
     out.push({ a: 'fx', effectId: 'fx.dust_poof', at: { k: 'unit', id, part: 'feet' }, count: quiet ? 1 : 2, priority: 2, spreadLu: 18 });
-    out.push({ a: 'sound', id: quiet ? FORT_SOUNDS.decay : FORT_SOUNDS.collapse });
+    // a broken Mint falls with its coins spilling (A7); every other fort with the forts' collapse
+    const mintFell = this.content.forts[card]?.fortKind === 'mint';
+    out.push({ a: 'sound', id: quiet ? FORT_SOUNDS.decay : mintFell ? MINT_FORT_SOUNDS.collapse : FORT_SOUNDS.collapse });
     if (!quiet) out.push({ a: 'trauma', amount: 0.2, gap: { key: 'fortFall', gapMs: 250 } });
     out.push({ a: 'intensity', amount: this.feel.tuning.intensity.death });
   }
@@ -1000,6 +1027,10 @@ export class EventMapper {
         return;
       }
       case 'goldEarned': {
+        if (ev.reason === 'mint') {
+          this.mintPaid(ev.side, ev.amount, ev.x, out);
+          return;
+        }
         if (ev.reason !== 'bounty' || ev.side !== this.mySide) return;
         const x = ev.x !== undefined ? ev.x / MILLI_LU : gateX(other(ev.side));
         out.push({ a: 'number', kind: 'gold', value: ev.amount / 1000, at: { k: 'world', x, y: -70 }, important: true });
@@ -1162,6 +1193,12 @@ export class EventMapper {
       case 'fortDecayed':
         this.decayed.add(ev.id);
         if (this.decayed.size > 256) this.decayed.clear();
+        return;
+      case 'fortEmptied':
+        // A Mint closes quietly (queue item 42): the shutter comes down, no debris, never a collapse.
+        this.emptied.add(ev.id);
+        if (this.emptied.size > 256) this.emptied.clear();
+        out.push({ a: 'fortClip', id: ev.id, clip: 'close' });
         return;
       case 'trapArmed':
         out.push({ a: 'trapClip', id: ev.id, clip: 'armed' });
@@ -1347,6 +1384,25 @@ export class EventMapper {
         if (u) this.rule('sig.rampage', { at: { k: 'unit', id: ev.id, part: 'feet' }, opts: { stacks: ev.stacks, heightLu: bodyHeightOf(C.units[u.card]), dir: dirOf(u.side) }, x: u.x, gapKey: String(ev.id) }, out);
         return;
       }
+      // Signatures drop 3 (A18.17.18, docs/signatures/PLAN-3.md 6.1 item 3): no-op cases until VIEW-3 gives them tells.
+      // Only drop-3 content emits these.
+      case 'fuse':
+      case 'dive':
+      case 'hardlight':
+      case 'primed':
+        return;
+      // The Samurai Age's First Cut (item15-samurai-age.md 4.2): no-op cases until its view track gives them tells.
+      case 'drawCaught':
+      case 'drawSheathe':
+      case 'drawReady':
+        return;
+      // Lead a troop (queue item 28 prototype): the battle view draws the plume, the ring and the strike itself.
+      case 'leadStarted':
+      case 'leadEnded':
+      case 'leadMoved':
+      case 'strikeArmed':
+      case 'struck':
+        return;
       default: {
         const never: never = ev;
         void never;
@@ -1391,8 +1447,16 @@ export class EventMapper {
 
   /** An attack starts (A18.17.3): a charge swing or a shove swing waits for its hit; an aimed shot shows its aim. */
   private sigAttack(ev: Extract<SimEvent, { e: 'attackStarted' }>, u: UnitInfo, atk: AttackDef | undefined, unit: (id: number) => UnitInfo | undefined, out: ViewAction[]): void {
-    if (ev.charge || ev.shove) {
-      this.sig.swing(ev.id, { targetId: ev.targetId, impactTick: ev.tick + ev.windupTicks, charge: ev.charge === true, shove: ev.shove === true, knockback: atk?.shove?.knockback ?? 0 });
+    if (ev.charge || ev.shove || ev.strike) {
+      // a lead's strike (queue item 28 prototype) plays as a shove swing: the heaviest attack variant, and a stagger
+      this.sig.swing(ev.id, {
+        targetId: ev.targetId,
+        impactTick: ev.tick + ev.windupTicks,
+        charge: ev.charge === true,
+        shove: ev.shove === true || ev.strike === true,
+        ...(ev.strike ? { strike: true } : {}),
+        knockback: ev.strike && !ev.shove ? 0 : (atk?.shove?.knockback ?? 0),
+      });
     }
     // drop 2, Focus (A18.17.17): from the second consecutive hit on one target the bite glows hotter step by step, and
     // the drill's whine climbs (a first hit, step 1, is a plain swing)
@@ -1432,6 +1496,10 @@ export class EventMapper {
     if (swing?.charge) {
       // the charge hit: a heavy impact with a short hit-stop on both, thrown dust and pebbles, a kick along the blow
       this.rule('sig.charge.hit', { at: h.at, victim: ev.targetId, attacker: ev.sourceId, ...(h.dir ? { dir: h.dir } : {}), opts: { dir: h.dirX, size: SIZE_CODE[bodySizeOf(h.aDef)] }, x: h.x, ...(h.contact ? { contact: h.contact } : {}) }, out);
+    }
+    if (swing?.strike && !swing.charge) {
+      // Lead a troop (6.11): the strike lands as a heavy blow, a short hold on both and a kick along it
+      this.rule('lead.strike.hit', { at: h.at, victim: ev.targetId, attacker: ev.sourceId, ...(h.dir ? { dir: h.dir } : {}), opts: { dir: h.dirX, size: SIZE_CODE[bodySizeOf(h.aDef)] }, x: h.x, ...(h.contact ? { contact: h.contact } : {}) }, out);
     }
     if (swing?.shove) {
       // the shove: dust at the target's feet along the push, its knockback drawn as a slide (the view); one that pushes

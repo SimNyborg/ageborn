@@ -85,3 +85,14 @@ Judged: 8a445ab with the report and A.7 at 37ceb82. The go/no-go was written bef
 2. **Gate 6's Full War time is not measured.** Fix: time a headless Full War with the overlay (median and p95 over a few seeds) against 850 ms.
 3. **Gate 3 fails in Full, and A.7's next listed lever is untried.** Full runs a median +34 s and the Bell goes 2.3% → 5.8%. Fix: run "rank III one age later" (the overlay's `unlockAt` for rank III one position later) on Standard and Full (800 each), report it, and keep or revert it by gate 3.
 After that, gate 2 is the owner's call under 4.3: name the proposal for the owner (an AI rule for ranking in calm moments, and/or shorter research gaps per tier), since price levers cannot move it (the bots rank only while defending, and the research count is set by plan).
+
+## upgrades-12 phase 1 round 2: PASS
+All three phase 1 round 1 items are answered at d384a10: the turret path hashes under −121, `miracleAge` under −122 and a projectile's `path` under −123 (no other branch uses them; the lead-proto clash is gone); Banners reads "War Drums and Rally reach 50% further."; Phalanx reads "Infantry gain Brace: immune to knockback and charge bonuses."; the event mapper comment names `src/render/councilMarks.ts`. Switch off: 13 headless matches identical to the base; 215 tests pass; eslint clean.
+Nit (fold into the next push): Phalanx is now called Brace, but the Overrun rule (drop 2, A18.17.17) does not treat it as Brace: `overrunPassable` (`src/sim/systems/overrun.ts:33`) checks only `er.brace` and a Square. Change that line to `if (er.brace || e.form === FORM_SQUARE || pathBraced(e)) return false;` (importing `pathBraced` from `../paths`) and add one test.
+Still open: phase 3 round 1 (the tray pip ladder at 844x390), phase 4 round 1 (gates 5 and 6 unmeasured, gate 3 in Full War, and the gold-share proposal for the owner).
+Orchestrator: before your last phase, merge origin/main-ipy06f into your branch (only docs/decisions.md conflicts now).
+
+## upgrades-12 phase 3 round 2: PASS
+The pips are a short row under the class icon (beside it on the tightest trays, at the card's foot on 667x375). Clean in a real Quick Battle at 844x390, 812x375, 800x360 and 1280x720; the new `tests/e2e/councilPips.spec.ts` passes 14/14 across seven sizes and two trays; round 1's nits are answered.
+Nits: N1 the pips hide while a card shows its gold wait (`paths.css:85`), which is when a player plans a buy: dim the row (opacity 0.35) instead, or drop it below the wait. N2 on phone trays the dark pill crosses the portrait's face: note it for the art pass. N3 still open: `overrunPassable` ignores `pathBraced` (`src/sim/systems/overrun.ts:33`).
+Still open: phase 4 round 1 (gates 5 and 6, gate 3 in Full War, the owner proposal).

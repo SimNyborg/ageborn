@@ -583,13 +583,15 @@ describe('atlas unit view: walk (R1, R2, R8)', () => {
     const s = sheet();
     const v = view('unit.balloon_admiral', s) as unknown as Gaited;
     const ys: number[] = [];
-    for (let k = 0; k < 160; k++) {
+    // item 57 R3: a 200 lu balloon bobs 1 lu either way over about 2.75 s (a drone 3 lu every second)
+    for (let k = 0; k < 320; k++) {
       v.update(10);
       ys.push(body(v).y);
     }
     const range = Math.max(...ys) - Math.min(...ys);
-    expect(range).toBeGreaterThan(HOVER_AMP_LU * 1.5);
-    expect(range).toBeLessThanOrEqual(HOVER_AMP_LU * 2 + 1);
+    expect(range).toBeGreaterThan(1.5);
+    expect(range).toBeLessThanOrEqual(2 * 1 + 0.5);
+    expect(range).toBeLessThan(HOVER_AMP_LU * 2);
     const g = view('unit.bonker', s);
     g.update(500);
     expect(body(g).y).toBe(0);
@@ -706,6 +708,16 @@ describe('atlas unit view: review fixes (B1, M1, M2, M4, N2, N4)', () => {
     expect((frameOf(s, shown(v)) - f0 + 8) % 8).toBe(1);
     v.setGait({ speedLuPerS: 0 });
     for (let k = 0; k < 40; k++) v.update(10);
+    expect(body(v).scale.x).toBeGreaterThan(0);
+  });
+
+  it('a led troop (queue item 28) backing up backpedals facing the enemy: no turn for home', () => {
+    const s = sheet();
+    const v = view('unit.bonker', s) as unknown as Gaited;
+    v.setPose({ ...pose(100), led: true });
+    v.setGait({ speedLuPerS: -60 });
+    v.play('walk', { loop: true });
+    for (let k = 0; k < 120; k++) v.update(10);
     expect(body(v).scale.x).toBeGreaterThan(0);
   });
 });

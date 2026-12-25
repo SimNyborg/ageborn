@@ -40,7 +40,9 @@ export { ranksPreview } from './ranks';
 export { isCosmeticReleased, isReleased, unreleasedIds } from './release';
 export { FLAG_REGIONS } from './raw/nationalFlags';
 export { ageCapsuleStacksFor, capsuleTierFor, usesAllAgesTable } from './capsuleTiers';
+export { BOARD_CONTACT, CALL_SIGN_BLOCKED_NUMBERS, CALL_SIGN_FIRST, CALL_SIGN_FIRST_BY_AGE, CALL_SIGN_NUMBERS, CALL_SIGN_SECOND } from './callSigns';
 export * from './keys';
+export { LEAD_TUNING } from './lead';
 
 // The signature drops the live game does not play yet (`contentFor`, their overlays and counter matrices) are a
 // separate entry, `@/content/drops`, which this module neither imports nor re-exports: the content chunk the game
