@@ -58,7 +58,7 @@ LOOK_HIGHLIGHT = MW.HIGHLIGHT_SOLDIER
 LOOK_SHADE = MW.SHADE_SOLDIER
 # the head (Track FACES, item 55 T-R2): the Modern youth (a button nose, wide eyes with big pupils), wide-eyed: the
 # submachine gun squad, a lean build
-HEAD_TYPE = H.card("modern", "youth", hair=None, marks=(), mouth="open", tone="olive")
+HEAD_TYPE = H.card("modern", "youth", hair=None, marks=(), mouth="open", tone="ebony", eye_warm=True)
 BUILD = "lean"
 SKIN_PALETTE = H.tone_palette(HEAD_TYPE, R.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = MW.kinds({R.SKIN: "skin", R.HAIR: "fur", R.KHAKI: "cloth", R.KHAKI_LT: "cloth", KM.NET: "cloth",

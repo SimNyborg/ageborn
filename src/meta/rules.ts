@@ -6,7 +6,7 @@
 import type { CapsuleTier, CardId } from '@/contracts';
 
 /** The `SaveDoc.v` that `newSave` writes (WP8 migrates from this version on). */
-export const SAVE_VERSION = 16;
+export const SAVE_VERSION = 17;
 
 /**
  * Share of ladder and Daily Challenge opponents that are named AI Generals; the rest are procedural
@@ -59,6 +59,11 @@ export const META_FLAGS = {
    * save migration sets it for saves past either. Same key as `save/migrations/v11.ts`.
    */
   fortSlot: 'fort.slot',
+  /**
+   * Queue item 9 (design item9-item1 6.7): the one-time wear of a service frame on load has run, so a profile that
+   * wore no frame got its highest service frame once; later loads never change the worn frame.
+   */
+  rankFrameEquipped: 'rank.frameEquipped',
 } as const;
 
 /** Best trophies that unlock the Fort slot (A16.14.6: 400, Arena 3). */

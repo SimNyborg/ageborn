@@ -708,6 +708,16 @@ describe('atlas unit view: review fixes (B1, M1, M2, M4, N2, N4)', () => {
     for (let k = 0; k < 40; k++) v.update(10);
     expect(body(v).scale.x).toBeGreaterThan(0);
   });
+
+  it('a led troop (queue item 28) backing up backpedals facing the enemy: no turn for home', () => {
+    const s = sheet();
+    const v = view('unit.bonker', s) as unknown as Gaited;
+    v.setPose({ ...pose(100), led: true });
+    v.setGait({ speedLuPerS: -60 });
+    v.play('walk', { loop: true });
+    for (let k = 0; k < 120; k++) v.update(10);
+    expect(body(v).scale.x).toBeGreaterThan(0);
+  });
 });
 
 describe('atlas unit view: identity and cartoon motion (R6, R7)', () => {

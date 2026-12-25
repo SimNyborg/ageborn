@@ -31,7 +31,9 @@ export type DenyTarget =
   | 'flag'
   | 'fort'
   /** The live tempo button (queue item 34): a proposal refused (cooldown, one already open). */
-  | 'tempo';
+  | 'tempo'
+  /** The lead controls (queue item 28 prototype). */
+  | 'lead';
 
 /**
  * Why a press was denied, as an i18n key and its params (ui-plan 4.7, MR-03, MR-67): the label pops
@@ -64,6 +66,19 @@ export const POWER_DRAG_PX = 12;
  * cancel keeps its right-click and Backspace).
  */
 export const LONG_PRESS_MS = 450;
+
+/**
+ * Whether a release ends a long press, read from the press's and the release's own event timestamps (REVIEW, job 10:
+ * a slow phone's late frame must never eat a tap). One long frame can hold back a quick release until after the hold
+ * timer has run; the events keep the times they happened at, so the tap still trains (and a hold whose timer has not
+ * run yet still opens the tip). Without usable timestamps (a synthetic event at 0, a clock that went back) the
+ * timer's word stands.
+ */
+export function heldByEvents(downAt: number, upAt: number, timerHeld: boolean): boolean {
+  if (!Number.isFinite(downAt) || !Number.isFinite(upAt) || downAt <= 0 || upAt < downAt) return timerHeld;
+  return upAt - downAt >= LONG_PRESS_MS;
+}
+
 /** The long-press ring (MR-07) starts this long after the press, so a quick tap never shows it. */
 export const PRESS_RING_DELAY_MS = 150;
 /** A card press that travels further than this (CSS px) is not a tap and never trains (ui-plan 4.7). */
@@ -277,8 +292,9 @@ export function hudPulse(s: { tutorial: boolean; evolve: boolean; power: boolean
  * The deny label for a command the sim rejected (the view's `denied` event carries the sim's
  * reason), or null when the HUD has nothing useful to add to the flash.
  */
-export function simDenyReason(reason: string, m: HudModel, slot?: number, power?: PowerSlot, fort = false): DenyReason | null {
+export function simDenyReason(reason: string, m: HudModel, slot?: number, power?: PowerSlot, fort = false, lead = false): DenyReason | null {
   if (fort) return fortReasonOf(reason, m);
+  if (lead) return leadReasonOf(reason, m);
   if (power) {
     const v = powerSlotView(m, power);
     switch (reason) {
@@ -313,6 +329,97 @@ export function simDenyReason(reason: string, m: HudModel, slot?: number, power?
       return { key: 'hud.deny.wait' };
     case 'ascending':
       return { key: 'hud.deny.evolving' };
+    default:
+      return null;
+  }
+}
+
+// ------------------------------------------------------------------------------------------------
+// Lead a troop (queue item 28 prototype; docs/design-history/item28-unit-control.md 6.10)
+// ------------------------------------------------------------------------------------------------
+
+/** Whole seconds (at least 1) until `ms` passes. */
+function secs(ms: number): number {
+  return Math.max(1, Math.ceil(ms / 1000));
+}
+
+/** True while the player leads a troop (the tray shows the lead controls). */
+export function leading(m: HudModel): boolean {
+  return m.me.lead?.led != null;
+}
+
+/**
+ * Leads troop `id` (a tap on it, or C on the frontmost): the led troop again rejoins, another switches (a switch never
+ * waits for the ring), a new lead needs the ring's start minimum. Null `id`: no troop to lead.
+ */
+export function leadIntent(m: HudModel, side: Side, id: number | null): HudIntent {
+  const l = m.me.lead;
+  if (!l || m.phase === 'ended') return NONE;
+  if (id === null) return deny('lead', { key: 'hud.deny.leadNone' });
+  if (l.led?.id === id) return cmd({ t: 'leadEnd', side }, 'lead');
+  if (!l.led && l.ringMs < l.startMinMs) return deny('lead', { key: 'hud.deny.leadRing', params: { s: secs(l.startMinMs - l.ringMs) } });
+  return cmd({ t: 'lead', side, id }, 'lead');
+}
+
+/** Holds (or releases, 0) a walk direction on the pad or the arrow keys; nothing while not leading. */
+export function leadMoveIntent(m: HudModel, side: Side, dir: -1 | 0 | 1): HudIntent {
+  const led = m.me.lead?.led;
+  if (!led || m.phase === 'ended') return NONE;
+  return cmd({ t: 'leadMove', side, dir }, 'lead');
+}
+
+/** Strike: arms the heavy blow on the next swing. Denied while reloading or when not leading. */
+export function strikeIntent(m: HudModel, side: Side): HudIntent {
+  const l = m.me.lead;
+  if (!l || m.phase === 'ended') return NONE;
+  if (!l.led) return deny('lead', { key: 'hud.deny.strikeFirst' });
+  if (l.led.armed) return NONE;
+  if (l.strikeInMs > 0) return deny('lead', { key: 'hud.deny.strikeReload', params: { s: secs(l.strikeInMs) } });
+  return cmd({ t: 'leadStrike', side }, 'lead');
+}
+
+/** Rejoin: the led troop goes back to the army. */
+export function rejoinIntent(m: HudModel, side: Side): HudIntent {
+  if (!leading(m) || m.phase === 'ended') return NONE;
+  return cmd({ t: 'leadEnd', side }, 'lead');
+}
+
+/**
+ * The lead's keys (6.10, 6.12): C leads the frontmost troop or rejoins; ↑ leads the frontmost troop, or strikes while
+ * leading; A strikes; ↓ rejoins. ← and → walk while leading (`Hud.tsx` holds them; the camera pans otherwise).
+ */
+export function leadKeyIntent(k: string, m: HudModel, side: Side, frontId: number | null): HudIntent {
+  if (!m.me.lead) return NONE;
+  const led = leading(m);
+  switch (k) {
+    case 'c':
+      return led ? rejoinIntent(m, side) : leadIntent(m, side, frontId);
+    case 'ArrowUp':
+      return led ? strikeIntent(m, side) : leadIntent(m, side, frontId);
+    case 'a':
+      return strikeIntent(m, side);
+    case 'ArrowDown':
+      return rejoinIntent(m, side);
+    default:
+      return NONE;
+  }
+}
+
+/** The sim's lead rejections as the reason label by the lead controls. */
+function leadReasonOf(reason: string, m: HudModel): DenyReason | null {
+  const l = m.me.lead;
+  switch (reason) {
+    case 'leadRing':
+      return { key: 'hud.deny.leadRing', params: { s: secs((l?.startMinMs ?? 0) - (l?.ringMs ?? 0)) } };
+    case 'leadCannot':
+    case 'leadNotOwn':
+      return { key: 'hud.deny.leadCant' };
+    case 'leadNoUnit':
+      return { key: 'hud.deny.leadNone' };
+    case 'strikeReloading':
+      return { key: 'hud.deny.strikeReload', params: { s: secs(l?.strikeInMs ?? 0) } };
+    case 'notLeading':
+      return { key: 'hud.deny.strikeFirst' };
     default:
       return null;
   }
@@ -563,6 +670,11 @@ export function denyTargetFor(t: Command['t']): DenyTarget | null {
       return 'emote';
     case 'fort':
       return 'fort';
+    case 'lead':
+    case 'leadMove':
+    case 'leadEnd':
+    case 'leadStrike':
+      return 'lead';
     case 'retreat':
       return null;
   }

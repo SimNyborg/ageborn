@@ -18,6 +18,8 @@ import { arenaNameKey } from '@/content/keys';
 import type { SaveDoc } from '@/contracts';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Avatar } from '../../components/Avatar';
+import { FRAME_COLORS } from '../../components/avatar/ProfileArt';
+import { ranksOn } from '../model/ranks';
 import { Button, IconButton } from '../../components/Button';
 import { AiBadge, CurrencyChip } from '../../components/Chips';
 import { formatInt } from '../../components/format';
@@ -44,7 +46,8 @@ export function HubProfile() {
   const s = save.value;
   return (
     <button type="button" class="wp-profile" data-testid="home-profile" onClick={() => router.go({ id: 'profile' })} aria-label={t('ui.home.openProfile')}>
-      <Avatar spec={s.profile.avatar} size={32} />
+      {/* Queue item 9 (behind the ranks switch): the frame only; a 32 px avatar wears no badge (design 6.1). */}
+      {ranksOn(content) ? <Avatar spec={s.profile.avatar} size={32} ring={s.profile.frame} frameColor={FRAME_COLORS[s.profile.frame] ?? FRAME_COLORS.none!} /> : <Avatar spec={s.profile.avatar} size={32} />}
       <span class="wp-profile__name" data-clip-check="">
         {s.profile.name}
       </span>

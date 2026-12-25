@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "types": ["node"] },
+  "include": ["shared", "board", "test/l0", "test/board"],
+  "exclude": ["board/do.ts", "board/worker.ts"]
+}

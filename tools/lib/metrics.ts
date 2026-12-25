@@ -8,7 +8,7 @@
  * The reducer is pure: the same events give the same summary, so worker threads can return compact
  * summaries instead of event logs. Units follow B3: damage in centi-HP, positions in milli-lu.
  */
-import type { AgeId, CardId, CompiledContent, FormatId, KillerKind, MatchOutcome, Side, SimEvent } from '../../src/contracts';
+import type { AgeId, CardId, CompiledContent, FormatId, FormationKind, KillerKind, MatchOutcome, Side, SimEvent } from '../../src/contracts';
 
 export type KillKind = KillerKind | 'other';
 
@@ -57,6 +57,8 @@ export interface SideStats {
   powers: Record<CardId, { casts: number; unitsHit: number }>;
   /** `commandRejected` events by reason. */
   rejected: Record<string, number>;
+  /** Queue item 28's prototype: leads started (switches included) and strikes landed; absent when the side never led. */
+  leads?: { starts: number; strikes: number };
   /** Economy level (Economy research picks done; the Treasury before A18.5.4). */
   treasury: number;
   /** War Council (A18.5): picks started, in order; gold spent net of cancel refunds (whole); picks done. */
@@ -72,6 +74,16 @@ export interface SideStats {
   maxUnitsAlive: number;
   /** A2.9.12 power metrics (absent in summaries from older tool builds). */
   power?: PowerStats;
+  /**
+   * Spotting shots this side's troops fired (`projectileFired.spotted`: a marked enemy beyond the shooter's own range,
+   * signatures drop 2, A18.17.17); absent until the first one, so content without Spotting summarises as before.
+   */
+  spottedShots?: number;
+  /**
+   * Formations this side formed, by kind (`formed` events; G6's note on a swap-out row whose formation never formed,
+   * PLAN-2 8.1 item 10); absent until the first, so content without formations summarises as before.
+   */
+  formed?: Partial<Record<FormationKind, number>>;
 }
 
 export interface MatchSummary {
@@ -186,6 +198,25 @@ export class MatchTally {
 
   private one(e: SimEvent): void {
     switch (e.e) {
+      case 'leadStarted':
+      case 'struck': {
+        const s = this.sides[e.side];
+        const l = (s.leads ??= { starts: 0, strikes: 0 });
+        if (e.e === 'leadStarted') l.starts += 1;
+        else l.strikes += 1;
+        break;
+      }
+      case 'formed': {
+        const f = (this.sides[e.side].formed ??= {});
+        f[e.kind] = (f[e.kind] ?? 0) + 1;
+        break;
+      }
+      case 'projectileFired': {
+        // a turret's shot has no unit side and is never a Spotting shot
+        const side = e.spotted === true ? this.unitSide.get(e.from) : undefined;
+        if (side !== undefined) this.sides[side].spottedShots = (this.sides[side].spottedShots ?? 0) + 1;
+        break;
+      }
       case 'unitSpawned': {
         this.unitSide.set(e.id, e.side);
         this.unitCard.set(e.id, e.card);

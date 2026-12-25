@@ -14,6 +14,7 @@ import { createFallbackBot } from './fallbackBot';
 import type { MatchSetup } from './matchSetup';
 import type { Services } from './services';
 import { HeavyGapDetector } from './heavyGap';
+import { LeadHints, pageLeadOn, withLead } from './leadSwitch';
 import { isLiveMatch, LiveMatch, withoutEmotes } from './live/match';
 import { TrickleDetector } from './trickle';
 import { BattleSessionImpl, type BattleSpeed, type FrameScheduler, type SessionBot, type SessionView, type VisibilitySource } from './session';
@@ -31,6 +32,8 @@ export interface BattleOptions {
   hints?: boolean;
   /** First-seen captions still waiting when the last match ended (F1): they carry into this one. */
   captionCarry?: readonly WaitingCaption[];
+  /** The "Lead a troop" prototype (queue item 28): default the page's `?dev=1&lead=1` switch. */
+  lead?: boolean;
 }
 
 export interface BattleHandle {
@@ -52,6 +55,8 @@ export interface BattleHandle {
    * content fires one. Their counts join the director's in `SaveDoc.tutorial.hintsShown`.
    */
   readonly captions: SignatureCaptions;
+  /** The lead prototype's hints (6.15); null when the match does not allow leading. Counts join `hintsShown`. */
+  readonly leadHints: LeadHints | null;
   /** The player tapped the bubble: a caption on screen goes. */
   dismissCaption(): void;
   /**
@@ -125,7 +130,9 @@ export function captionsQuiet(setup: Pick<MatchSetup, 'config'>): boolean {
   return setup.config.format === 'tutorial';
 }
 
-export function createBattle(services: Services, setup: MatchSetup, o: BattleOptions): BattleHandle {
+export function createBattle(services: Services, setupIn: MatchSetup, o: BattleOptions): BattleHandle {
+  // queue item 28 prototype: behind `?dev=1&lead=1`, every match but the first training match allows leading
+  const setup = withLead(setupIn, o.lead ?? pageLeadOn());
   const content = setup.config.content;
   const sim = services.sim.createSim(setup.config);
   // An online opponent (queue item 34): no pause, tempo by agreement; its person talks, not the AI's emotes.
@@ -150,9 +157,10 @@ export function createBattle(services: Services, setup: MatchSetup, o: BattleOpt
   let lastTeachTick = -SIG_CAPTION.quietTicks;
   let teachingProbe: (() => boolean) | null = null;
   // a caption gives way to the director's prompt, and leaves the bubble to it when it ends
+  const leadHints = setup.config.lead ? new LeadHints(0, o.save?.tutorial.hintsShown ?? {}) : null;
   const showCaption = (tick: number): void => {
     const c = captions.caption;
-    prompt.value = c ? { id: `hint.${c.id}`, textKey: c.textKey, target: null, hand: null, kind: 'hint', sinceTick: tick } : director.prompt;
+    prompt.value = c ? { id: `hint.${c.id}`, textKey: c.textKey, target: null, hand: null, kind: 'hint', sinceTick: tick } : (director.prompt ?? leadHints?.prompt() ?? null);
   };
   const foils: Record<string, 'none' | 'bronze' | 'silver' | 'holo'> = {};
   for (const [card, entry] of Object.entries(o.save?.collection ?? {})) foils[card] = entry.foil;
@@ -183,12 +191,17 @@ export function createBattle(services: Services, setup: MatchSetup, o: BattleOpt
     const cap = captions.update(
       { state: s.state, config: s.config, events, side: 0 },
       {
-        otherOnScreen: director.prompt !== null || hud,
+        otherOnScreen: director.prompt !== null || hud || (leadHints?.prompt() ?? null) !== null,
         calm: tick - lastTeachTick >= SIG_CAPTION.quietTicks && !director.dueWithin(tick, SIG_CAPTION.quietTicks),
       },
     );
     if (cap.show) log.record('hintShown', cap.show.id, { tick: s.state.tick, match: setup.matchNumber });
     if (cap.show || (cap.ended !== null && prompt.peek()?.id === `hint.${cap.ended}`)) showCaption(s.state.tick);
+    if (leadHints) {
+      const lh = leadHints.update(s.state, events, { otherOnScreen: director.prompt !== null || captions.caption !== null || (teachingProbe?.() ?? false) });
+      if (lh.show) log.record('hintShown', lh.show, { tick: s.state.tick, match: setup.matchNumber });
+      if (lh.changed) showCaption(s.state.tick);
+    }
     heavyGap.update(s.state);
     if (trickle.update(events, s.state)) {
       log.record('trickle', `match${setup.matchNumber}`, { tick: s.state.tick });
@@ -214,9 +227,14 @@ export function createBattle(services: Services, setup: MatchSetup, o: BattleOpt
     heavyGap,
     live: liveMatch,
     captions,
+    leadHints,
     dismissCaption() {
       const id = captions.dismiss();
       if (id !== null && prompt.peek()?.id === `hint.${id}`) prompt.value = director.prompt;
+      else if (leadHints?.prompt() && prompt.peek()?.id === leadHints.prompt()?.id) {
+        leadHints.dismiss();
+        prompt.value = director.prompt;
+      }
     },
     setTeachingProbe(probe) {
       teachingProbe = probe;

@@ -21,6 +21,7 @@ import type { AvatarSlot, AvatarSpec, CosmeticKey, OnlinePlayer, OpponentSpec, S
 import type { AvatarPartDef, Content, CosmeticSource, OnlineNameTables } from '@/content';
 import { chanceBp, pick, pickWeighted, randInt, seedSfc32, type Sfc32State } from '@/core';
 import { botLook, collectionItems } from './cosmetics';
+import { onlineRankFor, ranksOn } from './ranks';
 import { arenaOf } from './tables';
 
 /** The trophy window of the search: the player's trophies ± `trophySpread`, inside the player's arena. */
@@ -236,7 +237,10 @@ export function onlinePlayerFor(s: Pick<SaveDoc, 'trophies' | 'arenaIndex' | 'pr
     banner: onlineBanner(rng, t, w.arena),
     bars: chanceBp(rng, 8000) ? 3 : 2,
   };
-  return { player, nationalFlag: onlineFlag(rng, t, tag.region) };
+  const nationalFlag = onlineFlag(rng, t, tag.region);
+  // Queue item 9 (6.6): the rank and frame come last, after every draw above, so every player found before keeps
+  // their name, avatar, trophies, banner and flag; with the ranks switch off nothing is drawn.
+  return { player: ranksOn(t) ? { ...player, ...onlineRankFor(rng, t, w.arena) } : player, nationalFlag };
 }
 
 /**

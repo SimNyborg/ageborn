@@ -100,7 +100,12 @@ export type RewardStep =
   | { kind: 'card'; card: CardId; copies: number }
   | { kind: 'arena'; arenaIndex: number }
   | { kind: 'title'; title: string }
-  | { kind: 'feat'; featId: string };
+  | { kind: 'feat'; featId: string }
+  /**
+   * A promotion to a service rank (queue item 9): the rank id, the service frame it grants (null when it grants none
+   * or the frame is not released yet) and the Dust it paid. Staged only while the ranks switch is on.
+   */
+  | { kind: 'rank'; rank: string; frame: string | null; dust: number };
 
 /** A War Plan validation finding (DESIGN A3). */
 export interface PlanIssue {

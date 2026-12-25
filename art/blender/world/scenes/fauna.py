@@ -290,15 +290,30 @@ def truck(body="#7E8064", cab="#6E7258", tank="#8A8C74", size=1.0):
     return build
 
 
-def flying_car(body="#E2E4EA", trim="#3A3E48", light="#9CF0D4", size=1.0, tilt=0.0):
-    """A hover car facing right (Future): a teardrop body with a dark canopy band and a mint underglow."""
+def flying_car(body="#E2E4EA", trim="#3A3E48", light="#9CF0D4", size=1.0, tilt=0.0, glass="#5E6E80"):
+    """A flying car facing right (Future). (job 6, the review: a saucer with a mint underglow; its second look: still a
+    white disc with a dark dome) a car's side view: a long low wedge body (a sloping nose at the front, a squared tail with
+    a small fin), a glazed canopy set forward over the cabin in a blue-grey tint, a dark sill line, a ducted lift fan
+    under each end seen edge-on, a warm headlight at the nose and a red tail light; no glow under it. (`light` is kept for
+    the callers; unused.)"""
+    del light
+
     def build(rig):
         s = size
-        rig.part("all", Geo().blob((0, 0, 5 * s), (11 * s, 4.4 * s, 3.4 * s), p=2.4, taper=(1.0, 0.8), rot=(0, tilt, 0)), body, finish="gloss",
-                 outline=0.5)
-        rig.part("all", Geo().blob((2 * s, -0.6 * s, 7.6 * s), (5.6 * s, 3.6 * s, 1.8 * s), p=2.4), trim, finish="gloss", outline=0.3)
-        rig.part("all", Geo().blob((0, 0, 1.6 * s), (8 * s, 3.2 * s, 0.7 * s), p=2.0), glow=light, outline=0)
-        rig.part("all", Geo().sphere((10.6 * s, -1.6 * s, 4.6 * s), 0.9 * s), glow="#F6F2E2", outline=0)
+        side = [(-14.0, 2.6), (9.0, 2.6), (14.5, 3.8), (13.6, 5.2), (6.0, 6.6), (-9.0, 6.8), (-13.6, 6.4), (-14.4, 4.4)]
+        rig.part("all", Geo().slab([(px * s, pz * s) for px, pz in side], 0.0, 8.2 * s, rot=(0, tilt, 0)), body, finish="gloss", outline=0.5)
+        cab = [(-3.0, 6.4), (6.6, 6.4), (3.4, 9.0), (-2.0, 9.2)]          # the canopy, set forward
+        rig.part("all", Geo().slab([(px * s, pz * s) for px, pz in cab], -0.2 * s, 6.4 * s), glass, finish="gloss", outline=0.35)
+        rig.part("all", Geo().slab([(-12.6 * s, 6.6 * s), (-10.4 * s, 6.6 * s), (-11.6 * s, 9.2 * s), (-13.2 * s, 9.2 * s)], 0.0, 1.2 * s), body,
+                 outline=0.35)                                              # the tail fin
+        rig.part("all", Geo().slab([(-13.0 * s, 3.4 * s), (12.0 * s, 3.4 * s), (12.0 * s, 4.0 * s), (-13.0 * s, 4.0 * s)], -4.2 * s, 0.4 * s), trim,
+                 outline=0.0)                                               # the sill line
+        fans = Geo()
+        for fx in (-9.0, 8.4):
+            fans.blob((fx * s, 0.0, 1.9 * s), (3.4 * s, 3.4 * s, 0.8 * s), p=3.0)
+        rig.part("all", fans, "#2E3038", outline=0.3)
+        rig.part("all", Geo().blob((14.0 * s, -2.6 * s, 4.4 * s), (0.7 * s, 1.0 * s, 0.6 * s), p=2.2), glow="#FFF0D0", outline=0)
+        rig.part("all", Geo().blob((-14.2 * s, -2.6 * s, 5.0 * s), (0.5 * s, 0.9 * s, 0.6 * s), p=2.2), glow="#E8624A", outline=0)
     return build
 
 

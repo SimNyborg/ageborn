@@ -1,0 +1,489 @@
+/* Lead a troop (queue item 28 prototype; item28-unit-control.md 6.10-6.12). The swapped groups keep their boxes, so
+   nothing else in the tray moves: the old controls fade out under the lead controls (180 ms) and back. */
+
+.hud-lead-swap {
+  position: relative;
+}
+
+.hud-lead-group {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: inherit;
+}
+
+.hud-lead-swap > :not(.hud-lead-bar, .hud-lead-pad, .hud-lead-pip) {
+  transition:
+    opacity 180ms var(--ui-ease-out),
+    transform 180ms var(--ui-ease-out),
+    visibility 0s linear 0s;
+}
+
+.hud-lead-swap.is-leading > :not(.hud-lead-bar, .hud-lead-pad, .hud-lead-pip) {
+  opacity: 0;
+  transform: scale(0.9);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 120ms var(--ui-ease-out),
+    transform 180ms var(--ui-ease-out),
+    visibility 0s linear 180ms;
+}
+
+@keyframes hud-lead-in {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ------------------------------------------------------------------ the pad (where Council and Evolve were) */
+
+.hud-lead-pad {
+  --lead-pad-w: 62px;
+  --lead-pad-h: 60px;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: auto;
+  touch-action: none;
+  animation: hud-lead-in 180ms var(--ui-ease-back) both;
+}
+
+.hud-lead-pad-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--lead-pad-w);
+  height: var(--lead-pad-h);
+  color: #fff6dd;
+}
+
+.hud-lead-pad-face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #4b5670, #2b3243 70%, #232938);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.35),
+    0 0 0 1.5px var(--hud-ink),
+    0 3px 0 1px rgba(0, 0, 0, 0.45);
+  transition:
+    transform var(--ui-dur-release) var(--ui-ease-back),
+    background var(--ui-dur-micro) var(--ui-ease-out),
+    box-shadow var(--ui-dur-micro) var(--ui-ease-out);
+}
+
+/* held: pressed in, lit cream, the chevron leans the way it walks */
+.hud-lead-pad-btn.is-held .hud-lead-pad-face {
+  transform: translateY(2px) scale(0.95);
+  background: linear-gradient(180deg, #fff3d0, #f4d68f 60%, #d9ad55);
+  color: #3a2408;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -2px 0 rgba(120, 72, 10, 0.35),
+    0 0 0 1.5px var(--hud-ink),
+    0 0 14px 2px rgba(255, 232, 170, 0.55),
+    0 1px 0 1px rgba(0, 0, 0, 0.45);
+  transition-duration: var(--ui-dur-press);
+}
+
+.hud-lead-pad-btn.is-held svg {
+  transform: translateX(calc(var(--lean, 0) * 1px));
+}
+
+.hud-lead-pad-btn[data-testid='hud-lead-forward'] {
+  --lean: 2;
+}
+
+.hud-lead-pad-btn[data-testid='hud-lead-back'] {
+  --lean: -2;
+}
+
+.hud-lead-pad-btn svg {
+  transition: transform 80ms var(--ui-ease-out);
+}
+
+.hud-lead-pad-btn .hud-key {
+  top: -6px;
+  left: auto;
+  right: -4px;
+}
+
+/* ------------------------------------------------------------------ Rejoin and Strike (where stance and Fort were) */
+
+.hud-lead-bar {
+  --lead-rejoin-w: 54px;
+  --lead-strike: 104px;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  animation: hud-lead-in 180ms var(--ui-ease-back) both;
+}
+
+.hud-lead-ring {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: conic-gradient(var(--ring-on) calc(var(--f, 0) * 1turn), var(--ring-off) 0);
+  box-shadow: 0 0 0 1.5px var(--hud-ink);
+}
+
+.hud-lead-ring.tone-cream {
+  --ring-on: #fff0c8;
+  --ring-off: rgba(8, 10, 14, 0.85);
+}
+
+.hud-lead-ring.tone-amber {
+  --ring-on: #ffa63d;
+  --ring-off: rgba(8, 10, 14, 0.85);
+}
+
+.hud-lead-ring.tone-gold {
+  --ring-on: var(--hud-gold);
+  --ring-off: var(--hud-gold-deep);
+}
+
+.hud-lead-ring.tone-dim {
+  --ring-on: #c79a3e;
+  --ring-off: rgba(8, 10, 14, 0.85);
+}
+
+.hud-lead-rejoin {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: var(--lead-rejoin-w);
+  height: var(--hud-stance);
+  padding: 0;
+  border: 1px solid var(--hud-edge);
+  border-radius: 12px;
+  background: linear-gradient(180deg, #48526a, #2a3141);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 0 0 1px var(--hud-ink),
+    0 2px 0 1px rgba(0, 0, 0, 0.4);
+  pointer-events: auto;
+  touch-action: none;
+  transition: transform var(--ui-dur-release) var(--ui-ease-back);
+}
+
+.hud-lead-rejoin:active {
+  transform: scale(var(--ui-press-scale));
+  transition-duration: var(--ui-dur-press);
+}
+
+.hud-lead-rejoin-ring {
+  width: 34px;
+  height: 34px;
+  padding: 3px;
+}
+
+.hud-lead-rejoin-disc {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 30%, #5b6680, #262d3b 75%);
+  box-shadow: 0 0 0 1.5px var(--hud-ink);
+}
+
+.hud-lead-rejoin-label {
+  color: var(--hud-text);
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-lead-rejoin.is-low .hud-lead-rejoin-label {
+  color: #ffbf6b;
+}
+
+.hud-lead-rejoin .hud-key {
+  top: -6px;
+  left: -4px;
+}
+
+.hud-strike-slot {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 100%;
+}
+
+.hud-strike {
+  position: relative;
+  flex: none;
+  width: var(--lead-strike);
+  height: var(--lead-strike);
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  pointer-events: auto;
+  touch-action: none;
+  filter: none;
+}
+
+.hud .hud-strike {
+  filter: none;
+}
+
+.hud-strike-ring {
+  width: 100%;
+  height: 100%;
+  padding: 5px;
+  box-shadow:
+    0 0 0 1.5px var(--hud-ink),
+    0 3px 0 1px rgba(0, 0, 0, 0.45);
+  transition: box-shadow var(--ui-dur-medium) var(--ui-ease-out);
+}
+
+.hud-strike-face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 28%, #5c6478, #2a303d 72%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -4px 0 rgba(0, 0, 0, 0.3),
+    0 0 0 1.5px var(--hud-ink);
+  transition:
+    background var(--ui-dur-medium) var(--ui-ease-out),
+    transform var(--ui-dur-release) var(--ui-ease-back);
+}
+
+.hud-strike-face svg {
+  filter: grayscale(0.7) brightness(0.85);
+  opacity: 0.8;
+  transition:
+    filter var(--ui-dur-medium) var(--ui-ease-out),
+    opacity var(--ui-dur-medium) var(--ui-ease-out);
+}
+
+.hud-strike-label {
+  padding: 0 6px;
+  border-radius: 99px;
+  background: rgba(8, 10, 14, 0.7);
+  color: var(--hud-text);
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 15px;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ready: the gold "go" face (U10) */
+.hud-strike.is-ready .hud-strike-face,
+.hud-strike.is-armed .hud-strike-face {
+  background: radial-gradient(circle at 38% 26%, #fffbe2, #ffe27a 42%, #e9a51c 100%);
+}
+
+.hud-strike.is-ready .hud-strike-face svg,
+.hud-strike.is-armed .hud-strike-face svg {
+  filter: none;
+  opacity: 1;
+}
+
+.hud-strike.is-ready .hud-strike-label,
+.hud-strike.is-armed .hud-strike-label {
+  background: linear-gradient(180deg, #4a2c08, #2b1904);
+  color: #fff1c4;
+}
+
+.hud-strike.is-ready .hud-strike-ring {
+  box-shadow:
+    0 0 0 1.5px var(--hud-ink),
+    0 0 0 4px rgba(255, 212, 102, 0.3),
+    0 0 16px 3px rgba(242, 181, 44, 0.5),
+    0 3px 0 1px rgba(0, 0, 0, 0.45);
+}
+
+/* armed: a steady cream glow until the blow lands (no blinking, U15) */
+.hud-strike.is-armed .hud-strike-ring {
+  --ring-on: #fff6dc;
+  --ring-off: #fff6dc;
+  box-shadow:
+    0 0 0 1.5px var(--hud-ink),
+    0 0 0 5px rgba(255, 246, 220, 0.45),
+    0 0 26px 8px rgba(255, 240, 200, 0.7),
+    0 3px 0 1px rgba(0, 0, 0, 0.45);
+}
+
+.hud-strike:active .hud-strike-face {
+  transform: scale(var(--ui-press-scale));
+  transition-duration: var(--ui-dur-press);
+}
+
+.hud-strike .hud-key {
+  top: 2px;
+  left: auto;
+  right: 2px;
+}
+
+/* ------------------------------------------------------------------ the pip (not leading) */
+
+.hud-lead-pip {
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  z-index: 1;
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.hud-lead-pip-ring {
+  width: 24px;
+  height: 24px;
+  padding: 2px;
+}
+
+.hud-lead-pip-disc {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #2a3141;
+  box-shadow: 0 0 0 1px var(--hud-ink);
+  transition: background var(--ui-dur-medium) var(--ui-ease-out);
+}
+
+.hud-lead-pip:not(.is-ready) svg {
+  filter: grayscale(0.8) brightness(0.8);
+  opacity: 0.8;
+}
+
+.hud-lead-pip.is-ready .hud-lead-pip-disc {
+  background: radial-gradient(circle at 40% 30%, #5e6a86, #2a3141 80%);
+}
+
+.hud-lead-pip.is-ready .hud-lead-pip-ring {
+  box-shadow:
+    0 0 0 1.5px var(--hud-ink),
+    0 0 8px 1px rgba(255, 240, 200, 0.45);
+}
+
+/* ------------------------------------------------------------------ phones (tray 94) */
+
+@container hud (max-height: 499px) {
+  .hud-lead-pad {
+    --lead-pad-w: 48px;
+    --lead-pad-h: 48px;
+  }
+
+  .hud-lead-bar {
+    --lead-rejoin-w: 46px;
+    --lead-strike: 76px;
+  }
+
+  .hud-tray.has-fort .hud-lead-bar {
+    --lead-strike: 84px;
+  }
+
+  .hud-lead-rejoin {
+    border-radius: 11px;
+  }
+
+  .hud-lead-rejoin-ring {
+    width: 30px;
+    height: 30px;
+  }
+
+  .hud-strike-label {
+    font-size: 11px;
+    line-height: 14px;
+  }
+
+  .hud-lead-pip {
+    top: -11px;
+  }
+
+  .hud-lead-pip-ring {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+@container hud (max-height: 499px) and (max-width: 819px) {
+  .hud-lead-pad {
+    --lead-pad-w: 44px;
+  }
+
+  .hud-lead-bar {
+    --lead-rejoin-w: 44px;
+    --lead-strike: 72px;
+  }
+
+  .hud-tray.has-fort .hud-lead-bar {
+    --lead-strike: 72px;
+  }
+}
+
+/* Reduce motion: the swap cross-fades, nothing scales */
+.hud[data-reduce-motion='true'] :is(.hud-lead-pad, .hud-lead-bar) {
+  animation: hud-fade-in 150ms linear both;
+}
+
+.hud[data-reduce-motion='true'] .hud-lead-swap > :not(.hud-lead-bar, .hud-lead-pad, .hud-lead-pip) {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-lead-pad,
+  .hud-lead-bar {
+    animation: hud-fade-in 150ms linear both;
+  }
+
+  .hud-lead-swap > :not(.hud-lead-bar, .hud-lead-pad, .hud-lead-pip) {
+    transform: none !important;
+  }
+}
+
+@keyframes hud-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

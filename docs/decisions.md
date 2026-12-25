@@ -4077,6 +4077,30 @@ The orchestrator's job 10 and its addition (both blocking R2). Report: `docs/art
 - **800 x 360 now shows names too**: its 40 px box fits every name, so the all-or-none rule shows them; 667 x 375
   (21 px) shows none.
 
+## Queue item 55, FACES: three deep warm complexions in the head kit (Track FACES; WP4 visuals art; 2026-12-24)
+
+- **Why.** The troops' head kit stopped at `deep` #7E6151 under the 38% saturation cap, so no troop could have very
+  deep, warm skin: at 38% deep skin renders ashen.
+- **What.** `heads.py` gains umber #6B4736, mahogany #57362A and ebony #45291E (saturation 0.50-0.57, value
+  0.42-0.27, past the avatar creator's old deepest #4E2C1C), and on such a skin the kit's rosy marks follow the skin's
+  value (`rosy`) and the mouth is a deeper red (`mouth_col`). No card uses them yet; today's heads do not change.
+- **The rule they need.** Under today's A11 colour rule they cannot ship (clamped to 38%, and their dark pixels push
+  the rule over 10%). `docs/requests/wp4-colour-rule-dark-warm-skin.md` asks that dark warm browns (value under 0.5,
+  hue 5-40 degrees, saturation up to 0.75) be outside the rule; no team colour is.
+
+## Queue item 55, FACES: the colour rule's dark-warm exemption made (Track FACES; WP4 visuals art; 2026-12-24)
+
+- **The change.** As approved (docs/requests/wp4-colour-rule-dark-warm-skin.md): dark warm browns (HSV value under
+  0.50, hue 5-40 degrees, saturation at most 0.75) are outside the A11 colour rule. One test, `sheet.dark_warm`, used
+  by `sheet._rule_pct`, `look2d.rule_pct` (which now calls it instead of keeping a copy) and `look._clamp_sat`; DESIGN
+  A11's sentence says so.
+- **Proof.** Every shipped troop sheet (812, 22,698 frames): no frame's figure rose and none crossed 10%
+  (`art/blender/tools/colour_rule_audit.py`); a battle-scale board shows deep skin apart from the orange team.
+- **What a re-render now changes.** 31 shipped cards hold dark warm leathers, woods or hairs the 38% clamp used to
+  pull down; re-rendered, they would draw those browns warmer (visibly only on three Industrial cards and the
+  Longbowman). Listed for REVIEW in `docs/art-round/reports/faces.md` section 9, with the proposal of which troops take
+  the deep complexions.
+
 ## Signatures drop 1 (SIG-LEAD, F1d item 1): no side bias; the first-mover row is paired (2026-12-24)
 
 - **No sim change.** A symmetric setup played from both sides stays a mirror image, tick for tick, in five kits that
@@ -4143,6 +4167,32 @@ SIG-CONTENT's spec, approved by the coordinator. Report: `docs/signatures/report
   were 19-24 points harder on drop content than live. With the gate: Bronze L3 -8.5, Medieval L3 -2.6.
 - **Every other style applies at every tier.** Gating Kettle too cost Bronze L2 about 5 points, so his raiders and
   chargers stay.
+
+## Queue item 55, FACES: who wears the deep complexions (Track FACES; WP4 visuals art; 2026-12-24)
+
+- **The cast (approved by the orchestrator as proposed in `docs/art-round/reports/faces.md` section 9).** Three cards
+  in each human age from Stone to Modern move to umber, mahogany and ebony: Spear Hunter, Elk Chieftain, Bolas
+  Thrower; Hoplite, Cretan Archer, Standard Bearer; Squire Pair, Greatsword Knight, Friar; Highlander, Grand Marshal,
+  Hussar; Spark Scientist, Harpoon Gunner, Bomb Bowler; SMG Squad, Commando, the Behemoth Tank's commander (and the
+  Aurora Elk and Marble Hoplite skins with their units). Future and Cosmic keep their visors.
+- **Why these.** Every age then runs from porcelain to ebony with one card in each new tone, and its light and dark
+  shares hardly move. Each new tone lands on every head type, role and rarity and on three of the ages' leaders, so
+  deep skin is not tied to the rank and file, brutes, servants or outlaws; the Powder Monkey (a child powder
+  carrier), the Coal Miners, the Brigand and the Corsair were kept off the deepest tones for that reason. The
+  feature-by-complexion check passes in all six ages. None is a SIG-ART unit.
+- **Only the complexion changes; the kit follows it.** On a deep warm skin the open mouths (grit, yell, O, KO) take
+  the resting mouth's deeper dark, freckles keep the skin's own saturation, and a unit's own cheek or far-limb colour
+  is made from its skin (the Friar's and the Bolas Thrower's cheeks through `heads.rosy`, the Elk Chieftain's far arm
+  at 0.83 of it, the Spear Hunter's own mouth through `heads.lip_col`). Every other complexion renders as before.
+- **Ebony gets the light structure dark skin shows (the orchestrator's note on the first Medieval board).** At ebony's
+  value a face under a helmet went to one dark mass. `look.DEEP_SKIN` (ebony and its shaded copies only) adds a warm
+  key-side plane over the planes that face the light, a shadow band nearer the fill and a little cooler (warm key
+  against cool shade, never an ashy grey), less occlusion darkening and a cool bounce on the shadow side's grazing
+  edges; a closed mouth on ebony is a warm rose-brown line a little lighter than the skin (`heads.lip_col`, never a
+  pale or pink lip). Chosen between five settings on the Squire Pair and the Hoplite; mahogany and umber read well
+  without it and are unchanged.
+- **Hair stays as approved.** Dark-hair alternates of the four cards with light or red hair (Squire Pair, Highlander,
+  Harpoon Gunner, Bomb Bowler) merged into the deep skin and lost the beard's and the mop's shapes.
 
 ## Signatures drop 2, ART-2: the drop-2 pose clips (Track SIG-ART; 2026-12-23 and 24)
 
@@ -4227,6 +4277,96 @@ Report: `docs/signatures/reports/d2-art.md`, section "Drop-only pose sheets". Th
 - **What it saves.** On the 38 sheets with poses, live battles load 34% fewer extras-sheet pixels (HD 87.1 to 57.3 M),
   about 4.5 MB less HD PNG and 1.6 MB less 1x PNG. A drop battle loads about what it did before.
 
+## A long list's portraits, and the left cluster on notched iPhones (Track POLISH, job 11; 2026-12-24)
+
+The orchestrator's job 11 (follow-ups for the release after R2). Report: `docs/art-round/reports/polish.md`, section 15.
+- **A long list asks only for the portraits near its screen** (item 1, with REVIEW's R3 S2):
+  - a Collection tile asks for a 48 px preview as it mounts, the tiles within two screens of the view first;
+  - it asks for its measured size within half a screen of the view;
+  - two screens away again, it goes back to its preview.
+  At 844 x 390 on a 3x phone, opening the Collection holds about 3.8 MB of portraits, where it held 29.1 MB.
+- **A list's portrait starts are rationed per frame**:
+  - the full sizes about to show go first, 2 a frame, then up to 8 previews;
+  - a tile that has left its zone before its turn starts nothing, so a hard fling no longer stalls on drawing
+    (3000 px/s ran at 12.8 fps with every start at once);
+  - no full size starts while the list moves faster than 2000 px/s (its speed smoothed over the scroller's own scroll
+    events); where a fling comes to rest, the tiles start at once.
+  Two other ways were measured and dropped. Previews for far tiles only while the page was idle left bare tiles under
+  a hard fling for the first 20 s. An allowance of 12 previews a frame finished the previews no sooner and drew the
+  view later, with more long frames.
+- **Every portrait decodes its card's two 320 px stills on the main thread**: a preview costs nearly what a full size
+  costs, and that bounds how soon a list's previews are in. A trace of the Collection's first 2.5 s: 648 ms of the
+  main thread's 1,768 ms busy went to decoding. The fix is the visuals' (`docs/requests/polish-portrait-still-decode.md`).
+  SIG-ART's off-thread decode was tried and does not ship: at 4x CPU it made a scroll right after opening worse. SIG-ART
+  builds a 48 px preview sheet (`portrait({ ..., preview: true })`), and switching the list's tiles to it is POLISH's
+  follow-up.
+- **A slow phone (4x CPU) shows the Collection sooner but scrolls it worse right after opening** (REVIEW's case):
+  - job 11 shows the first portrait 2.4 s sooner than R2 (1.8 against 4.3 s);
+  - a 300 px/s scroll started at once runs at about 1.3 fps, with bare tiles for most of the way down;
+  - R2, which drew every portrait before showing the first, scrolls at 13 fps;
+  - the UI's bound changes nothing on the way down.
+  The preview sheet is the fix (a list's previews then cost two decodes in all).
+- **The Collection's lazy portraits are behind one switch** (`LIST_PORTRAITS_LAZY` in `portraitPx.ts`; REVIEW's R3 S1),
+  off from b7effa3 and on again from 11a9a6b, with SIG-ART's preview sheets: list tiles ask for `preview: true`, and no
+  full size starts while the list moves faster than 100 px/s, so a steady scroll shows previews and the tiles sharpen
+  where it slows. At 4x CPU, a 300 px/s scroll from the first portrait then runs at 12.6 fps with no bare tile, the
+  list appearing at 1.5 s against R2's 4-15 s.
+  - While the switch is off, every card tile asks for its full size as it mounts and the UI keeps every portrait, as
+    in R2, on every device.
+  - REVIEW's ship gate for turning it on: at 4x CPU and 844 x 390 on 3x, a 300 px/s scroll started as the list
+    appears shows no bare tile at about 10 fps or more; the list appears no later than R2's; the CPU x1 numbers hold.
+    The gate passed (`docs/art-round/reports/polish.md`, section 15).
+  The rest of job 11 ships.
+- **The UI's portraits within byte bounds** (REVIEW's R3 S2, on SIG-ART's provider bound, e48d388):
+  - the kit's caches are bounded by size: full sizes 8 MB, previews 4 MB apart, so a run of full sizes never pushes
+    them out, and the latest of each picture 4 MB;
+  - a tile that goes back to its preview lets go of its full size, in the kit and in the provider (`dropPortrait`,
+    duck-typed, through the screens' environment);
+  - while a size loads, a tile shows the same picture at another size, never a bare tile.
+  The game's Collection at 300 px/s, to the end and back: no tile without its art at 844 x 390 on 3x or at
+  1280 x 720 on 2x. The provider then holds 5.1 MB, where it held 24.0 MB with its own bound alone. The page's string
+  memory is 78.6 MB, where it was 97.3 MB. That memory is the data URLs (CDP's `backingStorageSize`); `usedSize`, the
+  heap read before, never counts them.
+- **One IntersectionObserver per scroller and margin, and a tile watched in one zone at a time**:
+  - until its preview, whether it is near;
+  - on its preview, whether it is about to show;
+  - on its full size, whether it is two screens away.
+  Keeping all 272 tiles in both zones cost the 300 px/s scroll 40 fps against 53. It now runs at 51-52.
+- **The gold counter clears a notched iPhone's housing** (item 2): in landscape the iPhone X to 12 (insets 44-50 a
+  side) has its housing about `inset - 14` px deep at mid-height and 210-226 px long, so it reaches 6-40 px down into
+  the tray's top corners and covered the gold counter's coin and the "A" of "Army". The gold now starts 2 px past it
+  (`--hud-notch` in hud.css). Safari reports the same inset on both sides whichever way the phone is held, so the rule
+  holds on both; the Dynamic Island (59-62) ends above the tray and gets none.
+- **The gold counter holds the gold and, under its digits, the income**: four digits and the top income ("1240",
+  "+15.5/s") ran past the pill at 812 and 844 before, and could not fit beside the housing at all.
+- **The army counter is a badge on the stance** (DESIGN A9.2 item 3 and A16.1 put it with the stance, "a badge on the
+  stance flag"): a small plate set into the top of the stance's frame like a legend, inside the tray. It arrives with
+  the stance (the same tutorial beat) and turns red at the cap.
+- **The Council and Evolve labels show or hide as a pair**: a rim label may reach a pixel past its button (2 px tags
+  on phones), so "Council" (37 px at the 11 px floor) fits the 44 px buttons at 812 x 375, 800 x 360 and 667 x 375,
+  where it gave way alone before; when either label cannot fit, both give way to their icons.
+- **The General's avatar takes the troops' rule** (item 3, REVIEW's T-R4: keep the vector avatar, restyle it to the
+  troops' rule, FACES' renders as the reference sheet):
+  - the troops' ramp for every part of the General and for the Result's props drawn with it: the outline in the
+    fill's own dark (x 0.46, value at most 0.42), the shadow band, the top rim in the fill's own hue; the fixed
+    near-black "ink" is the skin's own outline. The profile frames and banners keep the art sheet's rule;
+  - the outlines' weight follows the size shown (about 1.1 px at 26 px, 1.6 at 64, 2.5 at 150; the Result's stage
+    0.65 of the parts' widths), where a fixed line was 4.4 px at 150 px;
+  - the head kit's features: big eye whites with near-black pupils (the eye tint warms the pupil only, as the troops
+    show no iris), skin lids for the sleepy, sharp, almond and tired eyes, the happy closed arc, dark rounded brows,
+    bulbous noses, the kit's dark mouth, teeth and rose tongue. The eye pieces (glasses, patches, goggles) grow with
+    the eyes;
+  - the creator's own eight skin tones stay the avatar's fills (#F7D7B5 to #4E2C1C, the full warm range every player
+    chose from), drawn with the troops' rule: the line, the shadow band and the rim in each tone's own hue. Job 11
+    first took the head kit's eight complexions here; REVIEW's S1 (R3) rejected that as a representation regression
+    (the range compressed toward ash: the ranger's tan became pale pink, the deepest a medium brown), so no saved
+    choice changes. FACES adds deeper, warmer complexions to the troops' kit separately;
+  - three starter hats and three tops are now their troops' (FACES' mapping): Ranger Hat the Carbineer's grey
+    slouch hat, Olive Helmet the Trench Raider's Brodie, Red Headband the Javelineer's with its laurel; the vest
+    takes the Carbineer's neckerchief and bandolier, the padded jacket the Trench Raider's webbing and pocket, the
+    tunic the Javelineer's brooches. Names unchanged. No troop wears a horned helm or a crown: Horned Helm and Tin
+    Crown stay costume pieces in the new rule. The 96 earned wearables take the rule and keep their own drawings.
+
 ## The provider's portrait cache within a byte bound (Track SIG-ART, POLISH's request; WP4 visuals; 2026-12-24)
 
 POLISH's request `docs/requests/polish-portrait-cache-bound.md` (job 11; DESIGN B5's provider, G7's Safari memory):
@@ -4251,3 +4391,258 @@ phone draws about 23-27 MB of them.
   alone, which asks for every tile at the opening, 23,990,030 and 7,999,874. No tile was without its art on screen on
   the way back or anywhere in the list after it. The page's heap after a forced collection stayed about 44 MB in every
   run: the UI kit's own cache and the tiles still hold every URL until POLISH's UI side bounds them.
+
+## Signatures drop 1 (SIG-LEAD, F1e job 2): the de-phase runs in two passes on drop content (2026-12-24)
+
+- **Cause of the Full War first-mover row (46.5% in release run 2).** On paired Full War mirrors (300 seeds), side 0
+  scored 46.8% as shipped, 50.2% with the A9a de-phase off, and 49.3% with the ranks' jitter off too.
+- **Mechanism.** In the one-pass rule a fresh first swing adapts to its target's pending swing only if the target was
+  processed before it in the tick. For two fresh swings that meet, the result is symmetric. But when the target's
+  swing is not a fresh one, or the two units spawned on one tick, the unit processed second adapts and the first
+  cannot. Processing follows spawn order, and side 0 spawns first within a tick.
+- **Rule on drop content (`rules.sigActive`):**
+  - Pass 1: each fresh first swing takes its drawn wait.
+  - Pass 2 (`dephaseMoves`), once every unit has started: each one whose target's pending swing is on it keeps the
+    impacts apart, whenever that target started.
+  - When both swings are fresh, a coin of the pair (ids and tick) picks the one that keeps them apart.
+- **Scope.** The live path is unchanged and goldens 01-18 keep their hashes. Golden 18 had no case the two passes
+  change.
+- **Correction, same day: the cause was the coin, not the order.**
+  - The two passes alone left the paired Full War mirror at 46.0% (Standard 47.8%; 300 seeds each).
+  - A match's first clash comes at nearly the same tick between the same unit ids, so the de-phase coin (a hash of
+    the id and the tick) is nearly the same in every match. At tick 250, the first Bonkers' usual clash, side 0's unit
+    waited in every seed. Over ticks 200-319, ids 1 and 2 favour side 1 by 40 to 27.
+  - On drop content the coins now also hash the match seed (`dephaseSalt`). The first clash then goes either way
+    from seed to seed: a test checks 40 seeds.
+  - The two passes stay: they are order-free.
+  - Golden 18 is re-recorded (its fixture is drop content). 01-17 keep their hashes.
+
+## Signatures drop 1 (SIG-LEAD, F1e job 1): the Wolves and the Brigand on regenerated matrices (2026-12-24)
+
+- **The rule from here on: every card lever is read on its own regenerated matrix.** The bots' card book reads the
+  drop's counter matrix, and on a stale matrix F1d misread the Wolves by 34 points.
+- **Hunting Wolves:** HP 100, damage 12 → 11, bite 1,000 → 1,050 ms.
+  - Readings: +23.4 at today's numbers (release run 2); +4.2 at damage 11; -9.8 with the slower bite, against the
+    live row's -11.0.
+  - HP stays 100: at 97 the Woolly Rhino kills a wolf in one hit fewer, and the matrix row jumps.
+  - Damage 11 is also SIG-CONTENT's fix for Kettle's Bronze L2.
+- **Brigand:** HP 213 → 209, swing 1,000 → 1,050 ms.
+  - Readings on the final code: +5.3 at 209, +9.9 at 211; -1.3 with the slower swing.
+  - HP 209 keeps the Destrier at five hits; at 208 it takes four.
+  - A swing lever avoids the HP breakpoints the matrix reacts to.
+- **Matrix `sig1-b0c59377`** (with the two-pass, seeded de-phase):
+  - G2: 159 of 162. The new one is the Atlatl Thrower against the Pelt Rager, 56.6% in its front scenario at 40 seeds,
+    for SIG-CONTENT.
+  - G3: 48 of 61. G4: 30 pairs.
+- **A test follows the seeded coin.** The summons duel test no longer asks that a Beast Caller's pup still stand at the
+  end: that follows the coins.
+
+## MEM: CI's WebKit long-war crashes are not a regression; memory.spec logs WebKit's own processes (WP12 tests; 2026-12-24)
+
+The orchestrator's job: from fbd8bcc on, CI's WebKit lost its page ("Target crashed") in one of memory.spec's long DPR-2
+wars in 4 of 12 runs (each passed on retry), and never on 047fd58 or c42faf0, so it looked like a regression since
+047fd58 (drop 1's F1d tree, SIG-ART's drop-only pose sheets, the portrait cache, item 56's backdrops, the HUD's font
+fit).
+- **Nothing the game holds grew.** 047fd58..fbd8bcc changes no presentation code (ai, content, drop-only sim, gate
+  tools), and every war plays to the same ticks. CI's own WebKit lines are flat over all 15 runs with the 200 MB plan
+  (c42faf0 to 6d6b8b5): peaks 355-391 MB (G7), 347-402 (round 3), 396-435 (review 2), with the same kinds, uploaded
+  bytes (880-1,350 MB a war), GL objects and war lengths. After 047fd58, d2-art made 33 unit sheets smaller (HD -106 MB
+  and 1x -27 MB over the pixel table) and none larger, so the governor fits more HD copies into the same 200 MB (G7 at
+  its peak 12 HD + 1 1x against 9 HD + 4 1x); every backdrop scene still decodes to 7.8-8.3 MB (the polder's props atlas
+  +0.1 MB); the portrait cache holds 2-5 MB in a war (8 MB bound; before it, an unbounded map held as much).
+- **Measured here** (Chromium with Safari's agent, so the provider plans as on WebKit; production builds at DPR 2, 1280
+  x 720; peak / mean over the war, MB, by `__agebornDev.memory()`):
+
+  | war | 047fd58 | fbd8bcc | e3b7a78 |
+  |---|---|---|---|
+  | G7 mirror | 335 / 275 | 342 / 270 | 343 / 280 |
+  | round 3 (every card owned) | 364 / 300 | 340 / 283 | 347 / 289 |
+  | review 2 (Customize first) | 385 / 326 | 382 / 327 | 367 / 314 |
+
+  Planned unit sheets at most 199-220 MB in every run; texture bytes uploaded per war 1,118-1,442 MB, the head lowest.
+- **The crash rate has not changed.** CI's e2e logs from 2026-12-08 to 24 (112 runs, all on runner image 20261129.29.1)
+  lost 26 of 356 long WebKit wars, 7.3%: 22 of 307 (7.2%) with WebKit's unit sheets planned within 320 MB, 4 of 49
+  (8.2%) within 200 MB, although CI-FIX's cut took 70-90 MB off every war's decoded peak. 17 of 97 runs lost a war
+  before the cut (4 of them the same war twice, a failed run), 4 of 15 after it: 4 of 12 is within that (about 15% at
+  that rate), and the two clean runs before it were six wars (about 60% to lose none). Wars are lost at any tick
+  (1,400-14,400) and decoded total (228-478 MB). By war: round 3 15 of 123, review 2 8 of 118, G7 3 of 115.
+- **So no budget change.** A lower WebKit budget would cost iPhones HD copies and add copy changes, and the 320 to 200
+  MB cut showed no effect on CI's rate: the decoded images are a small part of the WPE web process (W0: 2.2 GB at a
+  battle's start, 4.4 GB at its end).
+- **What the hook does not count** (Chromium, the same wars). The renderer grows with the bytes uploaded (G7 +280-320 MB
+  over about 1.1 GB) and V8 and Blink's heaps hold garbage until a major collection (round 3: about 190 MB each before
+  one). Review 2 clicks through the menus, which unlocks audio; G7 and round 3 send no click to their war pages and hold
+  7-15 MB of ArrayBuffers in all. After a forced collection at review 2's end (a heap snapshot of e3b7a78) the page
+  still holds 115 MB of decoded audio (eleven AudioBuffers of 2-29 MB in the audio service's decoded sheets,
+  `services.audio.files.decoded`) and 6,534 detached DOM nodes, mostly Customize's SVG art: Pixi's event pool
+  (`renderer.events.rootBoundary.eventPool`) keeps its freed FederatedPointerEvents with their `nativeEvent`, so the
+  last DOM pointer events, from Home and Customize, keep their event paths, those screens' DOM and through Preact's
+  listeners their vnode trees, until the next pointer events reuse them (in the test, the whole war: it is
+  fast-forwarded without input). Its renderer stays at 1.15-1.18 GB against 0.55-0.59 for G7 and round 3; 047fd58's run
+  shows the same (133 MB of ArrayBuffers, 8,838 nodes, 19 documents after the collection). Neither is a cause of CI's
+  losses (G7 and round 3 hold no audio, and no pointer event reaches their pages); on an iPhone the decoded audio counts
+  against the tab as the images do, and the hook does not see it (a follow-up for the audio package).
+- **memory.spec logs WebKit's processes now.** Its probe looked for "WebKit" in the process name, and Playwright's
+  WebKit on Linux is the WPE build (`WPEWebProcess`, `WPENetworkProce(ss)`), so CI's WebKit [war] lines never carried
+  browser memory. The probe now lists this worker's own browser processes (the browser is the worker's child) with the
+  content process's anonymous resident memory (about what WebKit itself counts as a process's footprint), reads the
+  page's content process after every step, and a lost war's error and every [memory] note give its last and largest
+  size. CI's next runs show whether a lost page dies near one size (a memory limit) or at any size.
+
+## Service ranks behind their switch (queue item 9, RANKS-CODE; WP0, WP1, WP7, WP8, WP9; 2026-12-24)
+
+Design `docs/design-history/item9-item1-ranks-and-rating.md`, Addendum A (the lead's split: the ranks now, the rating
+after queue item 58). Everything below is off for players (`content.ranks.enabled = false`).
+- **Save v17** adds only `stats.countingWins` (from `stats.wins`), counted on the War Chest's counting win.
+- **The switch is `ranks.enabled`**, not the design's `ladder.rating.levelFair`, which belongs to the rating.
+- **The UI derives the rank itself** (`ui/screens/model/ranks.ts`), as layering forbids a meta import; a test keeps
+  it equal to `meta/ranks.ts`.
+- **The badge sizes with its avatar** (28% of the rendered width), so VS's phone CSS shrinking 150 px portraits to
+  96 px shrinks the badge too.
+- **Placeholder art is gated**: `RANK_ART_PLACEHOLDER` with the switch off and the nine service frames unreleased, or
+  `ranks.test.tsx` fails.
+
+## The backdrop's skylines clear the war bar as drawn (Track POLISH, job 12; WP4 visuals, WP5 render and HUD; 2026-12-25)
+
+REVIEW's item 56 note, after cloud worker C's request (`docs/requests/world56-c-hud-clearance.md`, commit c32b00b): City
+Skyline's needle ended 1.5-3 CSS px under the war bar at phone L and M, Desert Airbase's mesa about 5 px.
+- **The cause is the bar's ink, not the HUD row.** The HUD's top inset already reached the minimap strip's box (69 px
+  on a phone, 96 px on a 1280 x 720 desktop). The war bar draws past that box: its 1.5 px ink ring, and the base
+  medallions at its ends, 30 px circles on a 22 px strip (36 on 28 on a desktop). Their bottom sits 5.5 px below the
+  strip. A strip fitted 6 lu under the box (5.4 px on a phone) ended 0.6 px behind a medallion's ring.
+- **The HUD now reports the bar's drawn bottom** (`HudInsets.bar`: the strip's and the medallions' boxes plus their
+  rings, rounded up: 75 px on a phone, 102 px on a desktop). The layout carries it as `hudEdge`, and the battle view
+  tells the backdrop that edge. Unit framing keeps `top`, so the camera, the ground line and the unit scale do not
+  move.
+- **`HUD_CLEAR_LU` is 10** (it was 6). Every fitted far or mid strip now ends 10 lu (9 CSS px on a phone) under the
+  bar's drawn bottom, at phone L, M and R and at every zoom. REVIEW's floor is 8 lu. On a desktop, only Glacier
+  Valley's and Skyway Metropolis's far strips are tall enough to fit; they move from -0.6 to +9.9 lu. A phone's fitted
+  strips shrink by about 4% (k 0.66 to 0.62 on the Stone classic), toward the lane's back edge as before.
+- **The capture page takes the bar** (`insets=top,bottom,bar`), so a proof can frame as the live game does.
+  `tools/art/scene/real.mjs` still frames phones with an older tray (`69,88`) and desktops with no insets. Changing it
+  mid-round would shift every proof's before against its after, so it is a request:
+  `docs/requests/polish-proof-framing.md`.
+- **The test holds REVIEW's floor**: `backdropFit.test.ts` fails a scene whose skyline comes within 8 lu of the bar on
+  either phone size at any zoom. The desktop check uses the live desktop insets.
+
+## The Cosmic sky's "kites" are gone from main; a test keeps them out (Track POLISH, job 12; WP4 visuals; 2026-12-25)
+
+REVIEW-2's verdicts on cloud worker C's scenes saw pale V shapes, "kites", fly over Ringed Giant and Nebula Shipyard
+at every pan, as REVIEW had over Basalt Moon. They are the code star-manta flocks of `extraAmbient`
+(`src/visuals/backdrops/lighting.ts`: a diamond body with a trailing line). Main already removed them for the whole
+Cosmic age in 89f6c92 (WORLD-D's R3 batch). REVIEW-2 judged worker C's branch 3727cce, which forks from the freeze
+9dc22c4, before that commit. C's branch does not touch `lighting.ts`, so merging it keeps them out.
+- No runtime change in job 12. The board compares the same tree with and without the flocks: three scenes, phone L/M/R
+  and desktop, at two moments.
+- **`skyFlocks.test.ts` guards it**: no flocks over an age whose scenes are all in space (`SPACE_SCENES`), and flocks
+  still over every age with air. With the flocks restored the first case fails.
+- The faint mist banks (alpha 0.10-0.12, in the mid layer near the horizon) still drift in the Cosmic age. They read as
+  dust haze and REVIEW has not raised them, so they stay.
+
+## A jump's previews first; the sharpen cross-fade waits (Track POLISH, job 12; WP5 UI components; 2026-12-25)
+
+REVIEW's two R3 Collection nits, after the lazy list shipped on the preview sheets.
+- **A tile about to show gets its preview before any full size starts** (nit 1, b877506). In the first 0.3 s a jump to
+  the end showed the view bare for 13-26 frames. The tiles about to show queued their full sizes, two a frame, before
+  any preview, and each full size decodes the card's stills. Now a tile about to show without a preview queues it ahead
+  of the full sizes. When more than a frame's worth waits, the tiles on screen go first (one layout read per tile).
+  Three rounds against e467d23, first 0.3 s:
+  - jump at 1280 x 720: 24-25 bare frames, now 7-8;
+  - jump at 844 x 390 on 3x: 13 (one round 4), now 5;
+  - flings, the 300 px/s round trip and its memory: unchanged;
+  - the slow phone (CPU x4): 10.8 / 15.7 fps down and back with no bare tile, against 9.7 / 13.7.
+- **The 120 ms cross-fade on sharpen does not ship** (nit 2). As built, the preview stayed under the sharper picture
+  until it had loaded and faded in, and it cut at once on the way back. It held no full size longer (the round trip's
+  memory was equal), but on the slow phone it cut the scroll to 6.6-6.9 fps down and 3.2 back, against 10-12 and 11-17
+  without it. That was two rounds each, with the jump change alone at 11-16 and 14-18.5. The likely cost: a second
+  image, a layer and three renders per sharpening tile, on a software compositor. The patch and its test are kept for a
+  real-device trial (POLISH scratch `j12/sharpen-fade.patch`). A cheaper form ships (5f03c2f, the entry below).
+
+## The sharpen cross-fade ships in a cheaper form; no mist over the Cosmic age (Track POLISH, job 12; WP4, WP5; 2026-12-25)
+
+Follow-ups to the two entries above, on the orchestrator's go and REVIEW's job 12 round 1 (review dcbb158).
+- **The cross-fade ships on screen and four at a time** (5f03c2f). A tile sharpening in its list's margin cuts, since
+  no one sees it, and at most `SHARPEN_MAX_AT_ONCE` (4) tiles fade at once; the rest cut. Otherwise it is the form
+  above: on the way up only, the picture under always goes on a timer, 120 ms. REVIEW's slow-phone gate (CPU x4, 844
+  x 390 on 3x, 300 px/s), two rounds against b877506:
+  - with the fade: 11.4 / 12.1 and 13.8 / 14.1 fps down and back;
+  - b877506: 11.4 / 14.3 and 12.2 / 15.7;
+  - no bare tile in either; the CPU x1 round trip's frame rate and memory are equal.
+  A jump shows up to 4 tiles fading at once over about 25 frames. The form where every tile faded stays out (6.6-6.9 /
+  3.2 fps).
+- **No mist banks in the Cosmic age** (a2a7974; REVIEW: drifting mist in a vacuum is a logic tell). Basalt Moon and
+  Ringed Giant stand on airless moons. Nebula Shipyard could keep a drift only as glowing nebula gas, and the code mist
+  is a grey, flat-bottomed bank, so it goes there too. The scene's own back strip already holds its nebula. A glowing
+  gas drift, if the shipyard wants one, belongs to the scene's own props (art/blender/world), where it can be lit and
+  tinted with the nebula. `skyFlocks.test.ts` now also fails mist over an age whose scenes are all in space, and checks
+  the ages with air keep theirs.
+
+## Queue item 55, FACES: REVIEW round 2 of the deep complexions (Track FACES; WP4 visuals art; 2026-12-25)
+
+- **The Friar takes ebony and the Squire Pair umber** (REVIEW 09389a0's preferred fix). The Squire Pair's ebony face
+  under the brim read at 1x as a dark band with only the eye white and the mouth light, the white-eyes-and-mouth
+  caricature read; the Friar's open, bald, round head shows ebony's warm planes fully, and Medieval keeps one card
+  per tone.
+- **A warm eye white on deep faces, by opt-in** (REVIEW's optional note): `heads.EYE_WARM` #D6CBBC, 14% darker and
+  warmer than the kit's white, on umber, mahogany and ebony for a card with `eye_warm=True`: the Friar, the Squire
+  Pair and the SMG Squad for now; the other fifteen deep cards only if REVIEW and the orchestrator want it.
+- **Pose sheets.** Faces merged main's 8bb7331 (drop-only poses in `<slug>.sig<N>.x`); re-rendered cards are filed
+  with `split_pose_sheets.py`, their JSON byte-identical to SIG-ART's split.
+
+## Signatures drop 2 (SIG-LEAD, F2 plan): run 1's reading and the fix round (2026-12-25)
+
+Drop 2's first release-size table (8e45d24, against drop 1) passes G9, SIG and LEG and fails the rest; the plan is
+`docs/signatures/PLAN-2.md` section 8. The decisions that change earlier text:
+- **X2 runs now, on drop 1's F1e numbers**, not after drop 1's switch-on (PLAN-2 section 4). Tuning cannot wait for
+  R4, and since F1e every lever is read on its own regenerated matrix, so the lead regenerates `counters.sig2.json`
+  with each tuning commit. If release run 3 moves a drop-1 number, the matrix is regenerated once more. Golden 19 still
+  waits for R4.
+- **`line_ball` is a held-ball ceiling** (DESIGN A18.17.17 corrected): ≤ 45% and within +5 points of
+  `formation_ball` in the same format. Reading the turtle band's floor as a pass mark made an exploit proxy fail for
+  being weak. The +5 is the held balls' noise allowance (PLAN.md 10.1, decision 4). On run 1 only `short.medieval`
+  stays over.
+- **The raiders are tuned, not held back.** The owner's hold-back order takes the early ages' raiders first, so holding
+  back the Powder Monkey and the Dispatch Rider alone is the owner's call. The levers are HP for the fight and
+  `vsBaseDamage` against the rush (`raider_rush` 44.3% in `short.medieval`); if no pair holds both rows, the facts go to
+  the owner.
+- **Probes where a group has no unchanged card** play the same-group card as today's card (`today: true`): the
+  Highlander for the Corsair, the Dragoon for the Cuirassier, the Steam Tractor for the Steam Golem.
+- **Overrun's answers and Focus against a summoner are judged on what the kind takes or adds** (≤ 2 points, on against
+  off). No tramples against braced and large troops, and Focus reset by one-hit summons, are the counters working;
+  what is left is the card's own strength, read in G1 and G2's matrix.
+- **Spotting never fires** because marks come from troops within 200 lu of the enemy, and the guns stand near them.
+  The Spotting shots are counted in real games first; with under one per match, the Flare Spotter's flare reaches 400 lu.
+- **The Square: numbers first** (fire rate no longer halved, +100% against a charge, trigger 200 lu). A rule only if no
+  numbers reach +2: a charge's multiplier does not apply to a Square member.
+
+## Signatures drop 2 (SIG-LEAD, F2 round 1): what the lead changed and why (2026-12-25)
+
+PLAN-2 8.4 holds the readings. The decisions:
+- **Run 1's drop-2 rows are not used for levers.** They were read on drop 1's matrix. On X2 the bots pick
+  counters that know drop 2's cards, and rows move by up to 20 points. Levers are read on X2 against fresh drop-1 rows
+  of the F1e tree.
+- **A mark draws a spotter's fire** (`spotClass`, drop-2 economy only). With the extra reach alone, Spotting fired
+  0.05 shots a match. With the rule it still adds about 0 in the lane, because the fights are compact. The rule stays,
+  as what a player expects a flare to do. Spotting's weak effect goes to the owner.
+- **The bots guard their gate against an unblocked raider** (`raidGuardWanted`, drop-2 content only through
+  `CardBook.sig2Active`). The raiders' G1 rows need more HP, and at that HP a raider-only rush won 78% because the
+  bots answered raids with turrets alone. The guard brings it to about 25%. Holding the raiders back stays the owner's
+  call: the approved order takes the early ages' raiders first.
+- **The Corsair keeps today's hook.** The drop's longer pull turned a named counter (the Cuirassier) into a loser of
+  that duel.
+- **The Square's numbers, not a rule.** The charge rule planned in 8.1 item 6 already exists (`damage.ts` takes a charge
+  hit on a Square member at ×1).
+- **A drop's tuning leaves the age's Infantry damage alone.** A levy takes those numbers (A16.14.3), so the Riveter
+  keeps 42.
+- **The Carbineer's probe is the Carbineer itself, played as today's card.** Its unchanged same-group cards are all
+  its named counters.
+
+## Signatures drop 2 (F2-CONTENT): four live card texts say their data's numbers again (2026-12-25)
+
+- **Live string fixes, no rule or number changes.** Four live card texts had kept numbers from before their tuning
+  (PLAN-2 section 7, 8.1 item 14): the Drummer Boy's drumroll is 25% faster attacks (it said 15%), the Bagpiper's Dread
+  reaches 140 and slows by 35% (130 and 20%), the Mesmerist's watch dazes every 12 s (15 s), and the Clockwork Tinker
+  winds up a soldier every 7 s (8 s). The content and its hash do not change; the game shows the true numbers.
+- `src/content/test/liveTexts.test.ts` reads each number from the live content, so a later tuning of these four that
+  leaves the text behind fails the test. A scan of every live text that states an aura, a timer or a summon found no
+  other stale number.

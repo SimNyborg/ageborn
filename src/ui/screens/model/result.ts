@@ -63,7 +63,9 @@ export type ResultStage =
   /** Step 3: one progress bar. */
   | { kind: 'progress'; progress: ResultProgress }
   /** A found feat adds its own step (A15.10). */
-  | { kind: 'feat'; featId: string };
+  | { kind: 'feat'; featId: string }
+  /** A promotion (queue item 9, behind the ranks switch): its own step, with its Dust and any new frame. */
+  | { kind: 'rank'; step: Extract<RewardStep, { kind: 'rank' }> };
 
 export interface ResultPlan {
   stages: ResultStage[];
@@ -100,7 +102,8 @@ export function closestProgress(save: SaveDoc, content: Content): ResultProgress
 
 /**
  * Splits the rewards of a result into the staged steps and the summary row (A15.13): (1) the result
- * with trophies, (2) the main reward, (3) one progress bar, plus one step per found feat. The rest
+ * with trophies, (2) the main reward, (3) one progress bar, plus one step per promotion (before the bar) and per
+ * found feat. The rest
  * (Amber, Dust, Codex points, quest progress, titles) goes into the summary row.
  */
 export function resultPlan(rewards: readonly RewardStep[], save: SaveDoc, content: Content, o: { mode: MatchResultInput['mode']; level?: string | null }): ResultPlan {
@@ -122,6 +125,13 @@ export function resultPlan(rewards: readonly RewardStep[], save: SaveDoc, conten
   if (main) {
     stages.push({ kind: 'main', step: main });
     used.add(main);
+  }
+  // Queue item 9: a promotion is rarer than any progress bar, so it comes before it.
+  for (const r of list) {
+    if (r.kind === 'rank') {
+      stages.push({ kind: 'rank', step: r });
+      used.add(r);
+    }
   }
   if (o.mode !== 'tutorial') {
     // A15.5: a War Chest granted by this match is the progress step (its bar full), so the payoff

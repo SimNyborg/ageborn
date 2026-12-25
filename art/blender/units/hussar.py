@@ -82,7 +82,7 @@ COAT_KIND = "fur"
 # handlebar moustache, nose in the air: the proud light horseman, eyes wide open (REVIEW job 8: the age's
 # half-lidded slits repeated)
 HEAD_TYPE = H.card("gunpowder", "lean", hair=None, moustache=None, nose="pointed", lid=0.0, look=(0.3, 0.3),
-                   brow="arched", mouth="smirk", tone="tan")
+                   brow="arched", mouth="smirk", tone="umber")
 SKIN_PALETTE = H.tone_palette(HEAD_TYPE, B.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = {COAT: COAT_KIND, COAT_DK: COAT_KIND, COAT_LT: COAT_KIND, DAPPLE: COAT_KIND, POINTS: COAT_KIND,
                   MANE: "fur",

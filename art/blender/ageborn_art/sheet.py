@@ -175,7 +175,23 @@ def outline(base, team, width_px, factor=0.40, max_v=0.38, seed_inset_px=3, team
 
 
 # -- checks -----------------------------------------------------------------------------------
-def _rule_pct(base, team):
+# The colour rule's dark-warm exemption (DESIGN A11; docs/requests/wp4-colour-rule-dark-warm-skin.md, approved
+# 2026-12-24): a colour with HSV value under DARK_WARM_V, hue in DARK_WARM_HUE and saturation at most DARK_WARM_SAT is a
+# dark warm brown (deep skin, leather, wood, hair) that no team colour, lit or shaded, comes near (the team orange keeps
+# its 0.88 saturation in every band). It is outside the rule, here and in look._clamp_sat.
+DARK_WARM_V = 0.50
+DARK_WARM_HUE = (5.0, 40.0)
+DARK_WARM_SAT = 0.75
+
+
+def dark_warm(hue_deg, sat, val):
+    """Whether one colour (hue in degrees, HSV saturation and value in 0-1) is a dark warm brown."""
+    return val < DARK_WARM_V and DARK_WARM_HUE[0] <= hue_deg <= DARK_WARM_HUE[1] and sat <= DARK_WARM_SAT
+
+
+def _rule_pct(base, team, dark_warm_exempt=True):
+    """The A11 colour rule: % of the silhouette in non-team pixels of a team hue band above 40% saturation, dark warm
+    browns left out (`dark_warm_exempt=False`: the rule before the exemption, for comparisons)."""
     sil = base[..., 3] > 0.5
     if team is not None:
         sil |= team[..., 3] > 0.5
@@ -188,6 +204,8 @@ def _rule_pct(base, team):
     hue = np.where(mx == r, ((g - b) / d) % 6, np.where(mx == g, (b - r) / d + 2, (r - g) / d + 4)) * 60
     band = (hue >= 350) | (hue <= 81) | ((hue >= 182) & (hue <= 254))
     bad = opaque & band & (sat > 0.40)
+    if dark_warm_exempt:
+        bad &= ~((mx < DARK_WARM_V) & (hue >= DARK_WARM_HUE[0]) & (hue <= DARK_WARM_HUE[1]) & (sat <= DARK_WARM_SAT))
     return 100.0 * bad.sum() / max(1, sil.sum())
 
 

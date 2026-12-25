@@ -13,6 +13,7 @@ import { HeadlessMatch } from './driver';
 import { MatchTally, type MatchSummary } from './metrics';
 import { loadBots, type BotFactory } from './modules';
 import { patchedGameContent } from './patch';
+import { leadOn, leadPart } from './lead';
 import { sideConfig, type Plan } from './plans';
 import { contentVariant } from '../signatures/variants';
 
@@ -22,8 +23,8 @@ import { contentVariant } from '../signatures/variants';
  * card `n` at a time).
  */
 export type SeatSpec =
-  | { kind: 'bot'; generalId: string; tier: number; sigOff?: boolean; seedSide?: Side }
-  | { kind: 'proxy'; proxy: ProxyId; group?: TrainGroup };
+  | { kind: 'bot'; generalId: string; tier: number; sigOff?: boolean; seedSide?: Side; noLead?: boolean }
+  | { kind: 'proxy'; proxy: ProxyId; group?: TrainGroup; noLead?: boolean };
 
 export interface MatchJob {
   /** Position in the batch; results come back in this order. */
@@ -34,6 +35,11 @@ export interface MatchJob {
   format: FormatId;
   /** Card level for both sides (A2.14: L7). */
   level: number;
+  /**
+   * Per-side card levels, overriding `level` (item 1's level edge, `tools/rating.ts`: one side's cards some
+   * levels above the other's). Absent: both sides at `level`.
+   */
+  levels?: [number, number];
   plans: [Plan, Plan];
   seats: [SeatSpec, SeatSpec];
   /** Which side plays the tested plan or proxy (null for mirrors). */
@@ -46,6 +52,11 @@ export interface MatchJob {
    * Absent: the run's content.
    */
   variant?: string;
+  /**
+   * Queue item 28's prototype: the match allows leading (`MatchConfig.lead`) even without `--lead` (true), or never
+   * (false). Absent: as `--lead` says.
+   */
+  lead?: boolean;
 }
 
 export interface JobResult {
@@ -71,6 +82,20 @@ export function seatLabel(s: SeatSpec): string {
 const streams = (s: { seedSide?: Side }): { seedSide?: Side } => (s.seedSide === undefined ? {} : { seedSide: s.seedSide });
 
 function controller(bots: BotFactory, content: CompiledContent, job: MatchJob, side: Side): BotController {
+  const inner = seatController(bots, content, job, side);
+  if (job.seats[side].noLead !== true) return inner;
+  // A seat that never leads in a match that allows it (item 28's `value.lead` row): it does not see the lead block.
+  return { snapshotDelayTicks: inner.snapshotDelayTicks, onTick: (o) => inner.onTick(withoutLead(o)) };
+}
+
+/** An observation without the lead block (a controller that reads none never leads). */
+export function withoutLead(o: Observation): Observation {
+  if (!o.me.lead) return o;
+  const { lead: _l, ...me } = o.me;
+  return { ...o, me: me as Observation['me'] };
+}
+
+function seatController(bots: BotFactory, content: CompiledContent, job: MatchJob, side: Side): BotController {
   const s = job.seats[side];
   if (s.kind === 'proxy') return createProxy(s.proxy, content, side, job.seed, job.format, s.group ?? null);
   if (s.sigOff === true) {
@@ -85,24 +110,27 @@ const offContents = new WeakMap<CompiledContent, CompiledContent>();
 
 /**
  * The content an AI with its signature rules off reads: a copy of `content` (the AI caches its card book per content
- * object) whose book has no signature facts, no formation table and `sigActive` false, so every drop-1 rule of the
- * AI sleeps as on the live content (SIG-AI's "off"). The sim plays `content` itself.
+ * object) whose book has no signature facts, no formation table, no Spotting and `sigActive` and `sig2Active` false, so
+ * every drop-1 and drop-2 rule of the AI sleeps as on the live content (SIG-AI's "off"; PLAN-2 section 7 and 8: drop 2's
+ * Spotting read and the raid guard, which reads `sig2Active`). The sim plays `content` itself.
  */
 export function sigOffContent(content: CompiledContent): CompiledContent {
   const hit = offContents.get(content);
   if (hit) return hit;
   const c = Object.freeze({ ...content });
-  const book = cardBook(c) as unknown as { sigActive: boolean; links: unknown; units: Record<string, { sig: unknown }> };
+  const book = cardBook(c) as unknown as { sigActive: boolean; sig2Active: boolean; links: unknown; spotting: unknown; units: Record<string, { sig: unknown }> };
   book.sigActive = false;
+  book.sig2Active = false;
   book.links = null;
+  book.spotting = null;
   for (const u of Object.values(book.units)) u.sig = null;
   offContents.set(content, c);
   return c;
 }
 
-/** An observation without its signature fields (a unit's charge, formation and shell). */
+/** An observation without its signature fields (a unit's charge, formation, shell and, drop 2, burrow). */
 export function stripSignatures(o: Observation): Observation {
-  return { ...o, units: o.units.map(({ charging: _c, formation: _f, testudo: _t, ...u }) => u) };
+  return { ...o, units: o.units.map(({ charging: _c, formation: _f, testudo: _t, burrowed: _b, ...u }) => u) };
 }
 
 /**
@@ -124,10 +152,11 @@ export function playJob(job: MatchJob, bots: BotFactory, content: CompiledConten
     format: job.format,
     content,
     sides: [
-      sideConfig(content, job.plans[0], { level: job.level, label: seatLabel(job.seats[0]), isBot: job.seats[0].kind === 'bot' }),
-      sideConfig(content, job.plans[1], { level: job.level, label: seatLabel(job.seats[1]), isBot: job.seats[1].kind === 'bot' }),
+      sideConfig(content, job.plans[0], { level: job.levels?.[0] ?? job.level, label: seatLabel(job.seats[0]), isBot: job.seats[0].kind === 'bot' }),
+      sideConfig(content, job.plans[1], { level: job.levels?.[1] ?? job.level, label: seatLabel(job.seats[1]), isBot: job.seats[1].kind === 'bot' }),
     ],
     ...(job.training ? { training: job.training } : {}),
+    ...leadPart(job.lead ?? leadOn()),
   };
   const sim = createSim(cfg);
   const match = new HeadlessMatch(sim, [

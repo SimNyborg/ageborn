@@ -194,9 +194,13 @@ def spire(arr, f):
     the shade of the low sun, a deep lilac-grey lit pink only along its sunward rim: the white arch on it is the frame's
     strongest contrast."""
     sky = sp.Sky(f, sun=(-0.8, 0.5, 0.33))
-    for (x, y, w, h, seed, fray) in ((-120, -470, 420, 7, 61, 0.8), (380, -520, 300, 5, 62, 0.9), (860, -455, 520, 8, 63, 0.75),
-                                     (1260, -505, 340, 6, 64, 0.85), (150, -392, 260, 4, 65, 0.9), (1080, -380, 300, 5, 66, 0.9)):
-        sky.wisp(x, y, w, h, SPIRE_STREAK, seed=seed, n=4, fray=fray)
+    # (the review's second look: the streaks four identical thin lines with tapered ends) streaks of their own
+    # thicknesses and lengths: one long thick band of several lenses, one broken into pieces, thin wisps
+    for (x, y, w, h, seed, fray, n, torn) in ((-120, -470, 460, 12, 61, 0.7, 5, 0.0), (330, -522, 150, 4, 62, 0.9, 2, 0.0),
+                                              (480, -512, 110, 3, 69, 0.95, 2, 0.0), (860, -455, 560, 9, 63, 0.75, 4, 0.45),
+                                              (1270, -505, 260, 5, 64, 0.85, 3, 0.0), (150, -392, 200, 3, 65, 0.9, 2, 0.0),
+                                              (1080, -380, 340, 7, 66, 0.8, 4, 0.3)):
+        sky.wisp(x, y, w, h, SPIRE_STREAK, seed=seed, n=n, fray=fray, torn=torn)
     cu(sky, 1060, -236, 260, 46, [(-0.15, 1.0, 0.4), (0.35, 0.7, 0.3)], 67, SPIRE_FAR, lean=0.05)
     lobes = sp.heap(488, -186, 480, 176, peaks=[(-0.32, 0.8, 0.24), (0.06, 1.0, 0.3), (0.44, 0.66, 0.22)], seed=68, lean=0.06, r_top=0.12,
                     r_bot=0.22, density=0.62)
@@ -206,15 +210,17 @@ def spire(arr, f):
 
 
 def skyway(arr, f):
-    """Skyway Metropolis under a clear noon: one big cumulus standing behind the arcology on the left, its shaded body
+    """Skyway Metropolis under a clear noon: one big cumulus standing behind the arcology, its shaded body
     behind the terraces (the hero's lit stone against a cloud's shade), its lit tops above them; small far heaps over the
     right-hand towers' gaps; streaks along the horizon."""
     sky = sp.Sky(f, sun=(-0.6, 0.6, 0.53))
     streaks(sky, -206, ((420, 240, 8, 71), (760, 200, 7, 72), (1180, 260, 9, 73), (1420, 180, 7, 74)))
     cu(sky, 960, -244, 120, 30, [(0.0, 1.0, 0.5)], 75, TONES_FAR)
     cu(sky, 1300, -250, 150, 36, [(-0.1, 1.0, 0.45)], 76, TONES_FAR)
-    cu(sky, 150, -226, 520, 270, [(-0.3, 1.0, 0.3), (0.15, 0.85, 0.26), (0.55, 0.55, 0.2)], 77, TONES_NEAR, lean=0.07, r_top=0.12, r_bot=0.22,
-       height_k=0.7)
+    # (round 3: it moved with the arcology; REVIEW: a pile of perfect spheres with one ball on top, a snowman's head) a broad
+    # heap with several small turrets of their own heights along its top, no single crowning ball
+    cu(sky, 420, -226, 560, 236, [(-0.4, 0.8, 0.2), (-0.12, 1.0, 0.17), (0.16, 0.86, 0.18), (0.44, 0.62, 0.15), (0.7, 0.4, 0.12)], 77, TONES_NEAR,
+       lean=0.07, r_top=0.09, r_bot=0.2, height_k=0.7)
     return sp.over_under(arr, sky.buf)
 
 

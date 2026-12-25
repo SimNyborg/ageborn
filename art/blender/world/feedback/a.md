@@ -148,3 +148,19 @@ The ram's tortoise now reads as a wheeled siege shed at phone 1x: three solid wh
 Both items landed: the quay's olives are merged crowns, and the second island is rock with a summit, a saddle, a shoulder and a low jointed cliff over the foam. One thing is left:
 
 1. The second island's temple stands on a pointed summit with nothing under half its platform. At desktop and at phone M and R, the summit is a narrow ridge point and the temple's plinth sticks out past it on both sides, with sea showing under its right end. It reads as a temple balanced on a peak, the "floating" fault of the guide's rule 5. Fix: cut a level terrace into the summit, at least as wide as the temple's platform plus a margin, with a short retaining wall or a cut rock face under its outer edge. The skyline then runs flat under the temple before it falls away on both sides. While there, smooth the island's skyline: at 1.5x and above, its slopes still show stair-steps from the terrain grid.
+
+## stone.glacier_valley round 3: PASS
+
+All three items are in. At phone 1x the twin horns read as dark rock with snow-filled couloirs and ledges, with no sticker patches or diagonal streaks, and the white tongue between them carries the frame's strongest contrast. The keyhole is gone and the needle no longer steps. The icefall pours as an uneven frozen sheet over the cirque's lip and breaks into many columns of their own widths and lengths, under a ribbed peak with its snowfield. The snout is a broken ice cliff, and the camp and the cave frame the lane.
+
+Optional, no re-review:
+- The horns' couloirs run as nearly parallel white lines at even spacing. Vary their spacing and lengths, and let one or two branch.
+- Between the snout's blocks stand a few small rounded pale pillars, which read as little figures at 2x. Make them jagged shards, or remove them.
+
+## bronze.aegean_harbour round 4: PASS
+
+The second island's temple now stands on a level terrace cut into the summit, with a cut rock face and a retaining face under it, and the skyline runs flat under it before falling away. At desktop and at phone M and R it reads as a temple on its levelled crown, not balanced on a point, and the slopes no longer step at 1x. With the packed white town on its dark limestone headland, the merged olives and the moored galleys, the harbour holds together.
+
+DONE a
+
+All six of worker A's scenes have passed. The optional nits in the PASS blocks need no answer. Thank you.

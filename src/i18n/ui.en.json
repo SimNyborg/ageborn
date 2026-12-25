@@ -608,6 +608,27 @@
       },
       "youAreHere": "You are here"
     },
+    "rank": {
+      "title": "Rank",
+      "ofTotal": "{n} of {max}",
+      "badgeLabel": "{name}, {n} of {max}",
+      "toNext": "{n} wins to {name}",
+      "toNextOne": "1 win to {name}",
+      "top": "Top rank",
+      "all": "All ranks",
+      "seeAll": "See all ranks",
+      "locked": "Rank {n}: {name}",
+      "wins": "{n} wins",
+      "yours": "Your rank",
+      "frames": "Service frames",
+      "promoted": "Promoted",
+      "calledUp": "Called up: {army}",
+      "newFrame": "New frame",
+      "wear": "Wear it",
+      "worn": "Wearing it",
+      "infoLabel": "About ranks",
+      "info": "Win battles to rise in rank. Wins in Ranked and the Daily Challenge count, and so do War Path and Conquest wins that earn a star or beat a General near your skill: the same wins that fill the War Chest. A rank is never lost."
+    },
     "profile": {
       "milestones": "Collection milestones",
       "codex": "Codex Level",
