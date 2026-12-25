@@ -18,3 +18,10 @@ Judged at 1cf3afe (c3bee45 L0, cd07192 L1, db2699a, 72bcd61, the report). What h
 2. In board/app.ts, a POST body is read whole with `req.text()` before the 64 KB check. That check only reads the Content-Length header, and a chunked request has none, so an attacker can stream a body up to Cloudflare's own request limit into the isolate's 128 MB before the length test runs. Fix: read `req.body` with a reader that stops and answers `tooLarge` once more than MAX_BODY_BYTES have arrived. Add a test that sends a chunked body over the cap with no Content-Length and gets 413 without the body being read in full.
 
 Note for later (no change now): `FIELDS` in server/board/commands.ts is a `Record<Command['t'], …>`, so when lead-proto merges (it adds four command kinds) the server's typecheck needs a decision on lead commands. A Daily runs without `MatchConfig.lead`, so the board should reject them; the orchestrator will settle it at that merge.
+
+## lb-server phase 1 round 2: PASS (REVIEW-3)
+Both round 1 items are fixed properly: duration is estimated from work done (`busyMsFor(ticks)` at 40 µs per tick plus a 2 ms floor, a floor per object request, reports to Accounts once 5 s is pending, exact GB-s arithmetic, a frozen-clock test, the report says the figures are estimates); POST bodies go through `readCapped`, which stops at 64 KB with 413 and rejects invalid UTF-8, with a 200 KB chunked-body test. Server tests 38/38; check:free OK.
+
+Your brief (L0, L1 and L5's prepared files) is complete. The client half (L2-L4) goes to a new builder from your report's contract. Thank you.
+
+DONE lb-server
