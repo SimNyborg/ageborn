@@ -3,6 +3,68 @@
 Package 5.1 of `docs/design-history/item55-audit-2.md`: art-1 (S1), art-5 and art-6 (S2), art-3 (S2), art-9 (S3),
 art-11 (S3). Branch `fix55-world`, from `main-ipy06f` at b4be0cc0, with `main-ipy06f` merged in before the push.
 
+## Round 2 (answers to REV55-WORLD round 1)
+
+READY FOR REVIEW: fafe1840f149f5ea851353cee32276776ab14a44 round 2: FIX 1 (painted cloud families), FIX 2 (Nebula Shipyard's own sky) and four of the five nits, `main-ipy06f` merged
+
+### FIX 1, art-9: the painted skies take the age's cloud family (baf94575)
+
+The reviewer is right: the runtime sets never reach the frame, and the tell was in the painted skies. `skies.py` now
+has the same four families as the runtime's `CLOUD_SET`, each with three forms of its own:
+
+- **Towering cumulus** for Medieval and Gunpowder (`tcu`: keep, twin, spire): narrow turrets of small cauliflower
+  lobes over a slim body, leaning downwind.
+- **Long flat banks** for Industrial and Modern (`scu`: roll, shelf, sheet): big low swells of their own sizes over a
+  body nearly the bank's full height; "sheet" breaks into stratocumulus cells with sky between them.
+- **Lenticular clouds** for the Future (`lens`: single, stack, cap): smooth almond plates drawn by a new
+  `skypaint.paint_lens`, the pile of plates stacked and leaning, lit on the dome and the upwind end.
+- Stone and Bronze keep the fleece heap (`cu`), as the runtime's `heap` set does.
+
+Every cloud keeps its place, tones and role: Castle Hills' grey shower tower behind the castle, the Polder's bright
+low tower behind the mill, the dark-bellied bank behind the Zeppelin Docks mast, the warm bank behind the Deco tower,
+and a lens stack behind the Spire City arch. Small far clouds take a form by seed (`skies.far`). Thirteen scenes
+re-rendered: Medieval classic and Harbour Town, the three Gunpowder scenes, Viaduct Gorge and Zeppelin Docks, the
+three Modern scenes and the three Future scenes. Only their back strips and thumbnails changed. Misty Moor (an
+overcast of torn stratus) and Iron Valley (a smoke canopy) paint no heaps and were left as they are. The runtime sets
+stay.
+
+Capture: `docs/reports/fix55-world/r2-cloud-families-844x390.jpg` shows the four scenes the audit named plus one more
+per family (Harbour Town, Modern classic, Skyway), each tile labelled with its family.
+
+### FIX 2, art-5: Nebula Shipyard gets its own sky (f2794c3f)
+
+The shipyard's void is now a near-black, warm-neutral key (`#121012` to `#2E2622`, horizon `#3A2F26`), clearly apart
+from the Basalt Moon's violet and Ringed Giant's blue-grey. A sodium haze rises off the deck behind the gantry in
+three soft steps, at its strongest a dim amber under the A11 value line (colour rule 0.0% on the back strip). The
+violet drift is dropped: cooled to grey, it read as smoke over the yard. The runtime's violet and mint nebula glows
+are off for this scene (`nebula: false`); they were part of the shared key. The moonlet rim and the far strip's haze
+follow the warm sky. The painter is now `ns_air`.
+
+Capture: `docs/reports/fix55-world/r2-cosmic-skies-844x390.jpg` (Basalt Moon, Nebula Shipyard, Ringed Giant, top to
+bottom). The V5 set is updated too: `v5-late-skies-844x390.jpg`, `v5-spire-city-1280x720.jpg`,
+`v5-skyway-1280x720.jpg` and `v5-nebula-shipyard-1280x720.jpg`.
+
+### Nits
+
+- **Tar Pits pools (7856da32): done.** The seeps come in clusters (a pool, sometimes one or two smaller ones beside
+  it) with long gaps, and each has a brighter, wider glint and a small highlight.
+- **Contact sheet: regenerated, still a tool.** `ground-sheet.jpg` and `ground-pairs.jpg` are rebuilt on the final
+  tree (the Future tile shows the daylight Spire City). I kept `tools/art/groundSheet.mjs` as a hand-run tool and did
+  not add an e2e capture test: a screenshot spec in the e2e suite would add minutes to every run and needs a human to
+  judge its output anyway. The rule itself is covered by `ageGround.test.ts` (every age maps to a ground with files).
+- **backdropPreview stand-in (b8f76ade): done.** `groundLayer(age)` paints `AGE_GROUND[age]`.
+- **Walkout pose (8bae8757): done.** The plinth now stands under the spotlight (x 640) and is wider (rx 175), so the
+  hero rises on its left half and its signature move and victory pose end on its right half, on the stone.
+- **Full frames: done.** `walkout-844x390.jpg` and `walkout-1280x720.jpg` are now full frames of the pose.
+
+### Notes
+
+- `src/app/main.tsx` is no longer my last code commit: the round 2 fixes came after it. The line itself is unchanged.
+- Memory: not re-run. Round 2 changes no texture sizes and adds no texture (back strips and thumbnails were
+  re-rendered at the same sizes, every scene within its 110 KB budget); the round 1 numbers stand.
+- Checks on the merge: full vitest 532 files passed (1 skipped), 10,793 tests passed, 3 skipped, 0 failed;
+  `npm run typecheck` and `npm run lint` clean; `npm run build` green; `sizes.py` OK.
+
 ## Round 1 (first push)
 
 READY FOR REVIEW: 36e9670f593b4698a7ed20b5290b8f70db9fafb0 all six items (art-1, art-11, art-3, art-9, art-5, art-6) and the main.tsx line
