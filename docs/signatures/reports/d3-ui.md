@@ -2,7 +2,8 @@
 
 **Status:** phases 1-4 pushed, and both FIX sections of feedback round 2 answered (the Repair glyph; the captions'
 four items and four nits, two of them as requests for `src/app`). Branch `d3-ui` from `main-ipy06f` at 6159b8b (M0),
-with `main-ipy06f` merged in four times (9f9bc0c; ab0539ad with the lead's rulings round 1; b4be0cc0; f2ba3e4e with C3a).
+with `main-ipy06f` merged in five times (9f9bc0c; ab0539ad with the lead's rulings round 1; b4be0cc0; f2ba3e4e with C3a;
+b02b03f6).
 Brief: PLAN-3 6.8, the "now, behind the switch" part (section 4). No save change: the save is untouched, so no
 migration and no save-version bump.
 
@@ -332,6 +333,10 @@ gives the same three. UI-3 touches no file under `sim`, `ai`, `meta` or `content
   `main-ipy06f` b4be0cc0.
 - the merge of `main-ipy06f` f2ba3e4e (C3a) and the phases 3-4 nits: the Reduce Fuse still keeps the tank, "Card by
   card" hides an empty column, `chipVariant` calls `kwChipKeys`.
+- the merge of `main-ipy06f` b02b03f6 (clean; both requests still apply).
+
+Note for the orchestrator's 18:56 check-in: every item it lists is on `d3-ui` (the Repair glyph and the captions in
+`1bc9237e`, both requests in `0e0fa34b`); the review it quotes was made on 1b699f3, before those were pushed.
 
 One edit beside my own files: `src/tutorial/test/sigCaptions.test.ts` (drop 1's caption template test, next to
 `hints.ts`) learned the four drop-3 chip words and skips the glint, which has no chip word; round 2 added the strafe's word.
