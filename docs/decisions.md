@@ -4451,3 +4451,29 @@ after queue item 58). Everything below is off for players (`content.ranks.enable
   96 px shrinks the badge too.
 - **Placeholder art is gated**: `RANK_ART_PLACEHOLDER` with the switch off and the nine service frames unreleased, or
   `ranks.test.tsx` fails.
+
+## Signatures drop 2 (SIG-LEAD, F2 plan): run 1's reading and the fix round (2026-12-25)
+
+Drop 2's first release-size table (8e45d24, against drop 1) passes G9, SIG and LEG and fails the rest; the plan is
+`docs/signatures/PLAN-2.md` section 8. The decisions that change earlier text:
+- **X2 runs now, on drop 1's F1e numbers**, not after drop 1's switch-on (PLAN-2 section 4). Tuning cannot wait for
+  R4, and since F1e every lever is read on its own regenerated matrix, so the lead regenerates `counters.sig2.json`
+  with each tuning commit. If release run 3 moves a drop-1 number, the matrix is regenerated once more. Golden 19 still
+  waits for R4.
+- **`line_ball` is a held-ball ceiling** (DESIGN A18.17.17 corrected): ≤ 45% and within +5 points of
+  `formation_ball` in the same format. Reading the turtle band's floor as a pass mark made an exploit proxy fail for
+  being weak. The +5 is the held balls' noise allowance (PLAN.md 10.1, decision 4). On run 1 only `short.medieval`
+  stays over.
+- **The raiders are tuned, not held back.** The owner's hold-back order takes the early ages' raiders first, so holding
+  back the Powder Monkey and the Dispatch Rider alone is the owner's call. The levers are HP for the fight and
+  `vsBaseDamage` against the rush (`raider_rush` 44.3% in `short.medieval`); if no pair holds both rows, the facts go to
+  the owner.
+- **Probes where a group has no unchanged card** play the same-group card as today's card (`today: true`): the
+  Highlander for the Corsair, the Dragoon for the Cuirassier, the Steam Tractor for the Steam Golem.
+- **Overrun's answers and Focus against a summoner are judged on what the kind takes or adds** (≤ 2 points, on against
+  off). No tramples against braced and large troops, and Focus reset by one-hit summons, are the counters working;
+  what is left is the card's own strength, read in G1 and G2's matrix.
+- **Spotting never fires** because marks come from troops within 200 lu of the enemy, and the guns stand near them.
+  The Spotting shots are counted in real games first; with under one per match, the Flare Spotter's flare reaches 400 lu.
+- **The Square: numbers first** (fire rate no longer halved, +100% against a charge, trigger 200 lu). A rule only if no
+  numbers reach +2: a charge's multiplier does not apply to a Square member.
