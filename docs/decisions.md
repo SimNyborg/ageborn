@@ -4752,3 +4752,23 @@ off.
 - **The call-up plays `FrameSwap`** on the Result: from the army before's service frame when the promotion put the
   frame on, from the worn frame when the player taps Wear it.
 - **Each frame set keeps its own tone limit:** the Codex test 0.385, ranks-art's service frame test 0.42.
+
+## Signatures drop 3 (LEAD, M0): the contract pass for drop 3 and the Samurai Age (2026-12-25)
+
+PLAN-3 section 6.1 items 1-3; DESIGN B15.5 lists the contracts. Choices where the design left one:
+- **One contract pass for both** (WP0 bumps once): drop 3's fields, slots, events and observation fields, and the
+  Samurai's list (`item15-samurai-age.md` B15.5). The pending ids are types in `contracts/ids.ts` beside `AgeId`
+  (`GeneralId` itself lives in `src/content/types.ts`; the pending id sits in contracts because only contracts are
+  shared by every layer that will key a table by it).
+- **`WINDOW_XP_8` is not a contract:** contracts are type-only, and it is a content value. It lands with the Samurai's
+  content work in `src/content/raw/economy.ts`, which reads it only after the Samurai's switch.
+- **Event fields follow the events' convention:** the Samurai doc writes `drawCaught { unit, by }`; every unit event
+  names its unit `id`, so the contract is `drawCaught { id, by }`, `drawSheathe { id }`, `drawReady { id }`.
+- **`Observation.units[].ready` is `true` or absent**, like drop 3's `coverOff` and `primed`; `diving.p` is in the
+  observer's frame and unit like the unit's own `p` (milli-lu).
+- **`SignatureFamily` `draw` needs a glyph** (the table is complete by type): the lead drew one in
+  `core/keywordGlyphs.ts` (a sheathed sword, its guard thumbed out so a line of blade shows; distinct from Frenzy's
+  crossed blades) and moved the glyph test's family count to 47. The Samurai's UI track owns it from here and may
+  redraw it.
+- **Hash tags:** drop 3 −81 `coverOffUntil`, −82 `diveReadyTick`, −83 `diveAt`, −84 `diveLockTick`, −85 reserved for
+  SIM-A3's pending delayed impacts, −86 to −89 free by request; the Samurai −91 `draw`, −92 and −93 free.
