@@ -8,12 +8,15 @@
  * so a report never passes for the unpatched game.
  *
  * The base is the signature drop the tools play (`--signatures <n>`, `AGEBORN_SIGNATURES`, `signatures.ts`):
- * drop n's content, or the live content when no drop is set (then everything here is as before the drops).
+ * drop n's content, or the live content when no drop is set (then everything here is as before the drops); with
+ * `--mint` (`AGEBORN_MINT`, `mint.ts`) the Mint content on top of it.
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { CompiledContent } from '../../src/contracts';
 import { fnv1a32 } from '../../src/core';
+import { mintContentFor } from '../../src/content/mint';
+import { isMintRun } from './mint';
 import { dropContent, signatureDrop } from './signatures';
 import { upgradesBot, upgradesOn, withUpgrades } from './upgrades';
 
@@ -46,13 +49,15 @@ let cached: { key: string; content: CompiledContent } | null = null;
  */
 export function patchedGameContent(): CompiledContent {
   const drop = signatureDrop();
-  // Queue item 12 prototype: `--upgrades 1` plays War Council III and the turret paths on top of the drop.
+  // `--mint` (queue item 42): the Mint content on top of the drop; then `--upgrades 1` (queue item 12 prototype)
+  // plays War Council III and the turret paths on top of that.
+  const mint = isMintRun();
   const paths = upgradesOn();
   const bot = upgradesBot();
-  const base = withUpgrades(dropContent(drop), paths, bot);
+  const base = withUpgrades(mint ? mintContentFor({ signatures: drop }) : dropContent(drop), paths, bot);
   const file = process.env[PATCH_ENV];
   if (!file) return base;
-  const key = `${drop}|${paths ? 1 : 0}|${bot ?? ''}|${file}`;
+  const key = `${drop}|${mint ? 'mint' : ''}|${paths ? 1 : 0}|${bot ?? ''}|${file}`;
   if (cached?.key === key) return cached.content;
   const patch = JSON.parse(readFileSync(file, 'utf8')) as Json;
   const content = applyPatch(base, patch, path.basename(file, path.extname(file)));

@@ -22,6 +22,7 @@ import type { GpuHooks } from '@/visuals/gpuUpload';
 import { createPlatform } from '@/platform';
 import { EventLog, type KeyValueStore } from './eventLog';
 import { createFallbackBot } from './fallbackBot';
+import { mintStorage } from './mintSwitch';
 import { pathsStorage } from './pathsSwitch';
 import { previewStorage } from './sigSwitch';
 
@@ -228,6 +229,8 @@ export interface BuildServicesOptions {
    * the real content, meta and save; a fake content (`?sim=fake`) stays fake.
    */
   signatures?: number;
+  /** The Mint preview (`?dev=1&mint=1`, `mintSwitch.ts`; queue item 42): the real content, meta and save with the Mint. */
+  mint?: boolean;
   /** The upgrade paths preview (`?dev=1&paths=1`, `pathsSwitch.ts`, queue item 12 prototype); dev builds only. */
   paths?: boolean;
 }
@@ -250,8 +253,12 @@ export async function buildServices(o: BuildServicesOptions = {}): Promise<Servi
   // the drops' data (their overlay and counter matrix) stay out of the bundle.
   const drop = import.meta.env.DEV && want.content === 'real' ? (o.signatures ?? 0) : 0;
   const sigLoaders = import.meta.env.DEV && drop > 0 ? (await import('./sigPreview')).previewLoaders(drop, warn, LOADERS) : LOADERS;
+  // the Mint preview (queue item 42, `mintSwitch.ts`): dev only as well, over the drop's loaders
+  const mint = import.meta.env.DEV && want.content === 'real' && o.mint === true;
+  const mintL = mint ? (await import('./mintPreview')).mintLoaders(true, drop, warn, sigLoaders) : sigLoaders;
+  // the upgrade paths preview (queue item 12 prototype) on top of the Mint, as the tools compose them
   const paths = import.meta.env.DEV && want.content === 'real' && o.paths === true;
-  const loaders = paths ? (await import('./pathsPreview')).pathsLoaders(sigLoaders, drop) : sigLoaders;
+  const loaders = paths ? (await import('./pathsPreview')).pathsLoaders(mintL, drop) : mintL;
   const [content, sim, createBot, createArt, audio, saveStore, meta] = await Promise.all([
     load('content', loaders.content, want.content, built, warn),
     load('sim', loaders.sim, want.sim, built, warn),
@@ -279,6 +286,6 @@ export async function buildServices(o: BuildServicesOptions = {}): Promise<Servi
     clock,
     platform: createPlatform(o.platformName ?? 'none'),
     i18n: o.i18n ?? appI18n,
-    eventLog: new EventLog({ clock, store: o.storage ? pathsStorage(previewStorage(o.storage, drop), paths) : null }),
+    eventLog: new EventLog({ clock, store: o.storage ? pathsStorage(previewStorage(mintStorage(o.storage, mint), drop), paths) : null }),
   };
 }

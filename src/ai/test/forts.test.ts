@@ -90,7 +90,8 @@ describe('fort kinds by tier and General (A16.14.7)', () => {
   });
 
   it('a General adds its preferred kinds to a non-empty list and removes the ones it never uses', () => {
-    const kinds = (tier: number, g: string): FortKind[] => [...fortKindsFor(tierParams(tier), personalityFor(content, g))].sort();
+    // The Mint (queue item 42) joins from tier III; the live content has no Mint card, so it never comes into play here.
+    const kinds = (tier: number, g: string): FortKind[] => [...fortKindsFor(tierParams(tier), personalityFor(content, g))].filter((k) => k !== 'mint').sort();
     expect(kinds(3, 'kettle')).toEqual(['camp', 'trap', 'wall']);
     expect(kinds(3, 'boomsworth')).toEqual(['tower', 'trap', 'wall']);
     expect(kinds(1, 'kettle')).toEqual([]);

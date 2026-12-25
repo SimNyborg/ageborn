@@ -6,6 +6,7 @@
  * (`xpBp` is XP as bp of the current threshold, can exceed 10,000 up to the 1.5× cap; in the final age
  * of the format it is measured against the Overcharge amount), power charge is ppm, times are ms.
  */
+import { mintGoldPerSec } from './mintHud';
 import type {
   AgeId,
   CardId,
@@ -426,10 +427,12 @@ export function buildHudModel(src: HudSource, extras: HudExtras, side: Side = 0,
   const mods = hudMods(config);
   const obs = src.observe(side);
   const obsMe = obs.me;
+  const mintPerSec = mintGoldPerSec(state, content, side);
   // Economy research income is never doubled (A18.5.4, the Treasury before).
   const goldPerSec =
     (((eco.passiveGoldPerSec * mods.passiveGoldBp) / 10000) * (doubled ? eco.overdrive.baseGoldBp : 10000)) / 10000 +
-    incomeMilliPerSec(content, obsMe.research.owned) / 1000;
+    incomeMilliPerSec(content, obsMe.research.owned) / 1000 +
+    mintPerSec;
   const incomePick = nextIncomePick(content, obsMe.research);
   const siegeMs = fmt?.siegeMs ?? null;
   const foils = extras.foils ?? {};
@@ -472,6 +475,7 @@ export function buildHudModel(src: HudSource, extras: HudExtras, side: Side = 0,
     me: {
       gold: Math.floor(me.gold / 1000),
       goldPerSec: Math.round(goldPerSec * 10) / 10,
+      ...(mintPerSec > 0 ? { mintGoldPerSec: Math.round(mintPerSec * 10) / 10 } : {}),
       nextTreasuryCost: incomePick ? researchCost(content, incomePick) : null,
       ...(content.turretPaths ? { queueMax: queueMaxOwned(content, eco.queueMax, obsMe.research.owned) } : {}),
       nextIncome: incomePick ? { track: incomePick.track, rank: incomePick.rank, pick: incomePick.pick } : null,

@@ -110,6 +110,15 @@
  *     research. GATES' G5 ablation found the cover ball's gain is not the drop's: with every drop change undone the
  *     same cards beat tier VII 83% in Short War (sig-gates 44be3d1); the B12 set did not cover it.
  *
+ * Mint proxies (queue item 42, design 5.5; played only with `--mint`, through `MintDriver`):
+ *
+ * 39. `mint_rush`: the Balanced script with Granary and Market first (income first; the content has no Guildhall), a
+ *     Mint from 0:20 whenever the slot is ready and no enemy ground unit is within 600 lu of its gate, saving for it
+ *     first, on the most rearward safe Home pad.
+ * 40. `mint_turtle`: `turret_turtle` plus Granary and Market, re-placing a Mint on pad 160 whenever the rules allow.
+ * 40b. `mint_steady_turtle`: item 58's steady opener with two turrets (`steady_two_turrets`) plus Granary and Market,
+ *     re-placing a Mint on pad 160: a turtle that wins some matches without the Mint, so its row can fail.
+ *
  * Skill board scripts (item 58 change 0, `tools/skill.ts`; DEPTH-BOARD, 2026-12-25). The design's scratch policies
  * (the depth58 notes) are not in the repo; these are rebuilt from item58-strategic-depth.md 3.1 and section 4:
  *
@@ -216,6 +225,9 @@ export type ProxyId =
   | 'lead_saver'
   | 'lead_balanced_1s'
   | 'lead_balanced_3s'
+  | 'mint_rush'
+  | 'mint_turtle'
+  | 'mint_steady_turtle'
   // Queue item 12 prototype (addendum A.7; rows meant for `--upgrades 1`)
   | 'no_upgrades'
   | 'turret_rank_turtle'
@@ -1033,6 +1045,20 @@ export const STRATEGIES: Record<ProxyId, Strategy> = {
     plan: shieldBallPlan,
   },
   // Queue item 28's prototype rows (item28-unit-control.md 6.17): the Balanced script plus a lead habit.
+  // Queue item 42 (design 5.5): the collector stacks. The Mint itself comes from the seat's `MintDriver` (tools/forts.ts).
+  mint_rush: { ...BALANCED, id: 'mint_rush', title: 'Collector rush (Granary and Market first, a Mint up whenever it is quiet)', income: 2, incomeFirst: true, researchFromMs: 0 },
+  mint_turtle: {
+    ...BALANCED,
+    id: 'mint_turtle',
+    title: '4-turret turtle with Hold, Granary and Market, a Mint on pad 160',
+    weights: [2, 4, 1, 3, 1],
+    turrets: 4,
+    stance: 'hold',
+    reserve: 50,
+    income: 2,
+  },
+  // Queue item 42 (design 5.5): the STEADY family's nearest turtle (item 58) with the collector stack.
+  mint_steady_turtle: { ...STEADY, id: 'mint_steady_turtle', title: 'Steady, two turrets, Granary and Market, a Mint on pad 160', turrets: 2, income: 2 },
   lead_balanced: { ...BALANCED, id: 'lead_balanced', title: 'Balanced, leading sensibly (saves and strikes)', leadHabit: 'balanced' },
   lead_spam: { ...BALANCED, id: 'lead_spam', title: 'Balanced, leading whenever the ring allows (strongest troop forward, Strike on reload)', leadHabit: 'spam' },
   lead_kite: { ...BALANCED, id: 'lead_kite', title: 'Balanced, kiting its best shooter', leadHabit: 'kite' },
@@ -2100,6 +2126,60 @@ export class FortTurtleDriver implements BotController {
     this.waitUntil = obs.tick + 40;
     out.push({ t: 'fort', side: obs.side, pad: pad as 0 | 1 | 2 | 3 | 4 });
     return out;
+  }
+}
+
+/**
+ * The Mint proxies' hook (queue item 42, design 5.5): the wrapped controller plays as usual, and the driver places its
+ * Fort card (a Mint) from `fromTick`, whenever the slot is ready and no fort of its own stands (one at a time), never in
+ * Siege, and only while no enemy ground unit is within `clearLu` of its gate (null: no such check). `pad` picks the Home
+ * pad: a fixed index (`mint_turtle` takes pad 0, p 160), or `'rear'`, the most rearward safe Home pad (else the most
+ * rearward legal one). With `save`, while a Mint could go down but the gold is short, the wrapped controller's spending
+ * (troops, turrets, mounts, research) is held back, so the Mint is saved for first. Deterministic.
+ */
+export interface MintDriverOptions {
+  fromTick: number;
+  clearLu: number | null;
+  pad: 'rear' | number;
+  save: boolean;
+}
+
+const SPENDING: ReadonlySet<Command['t']> = new Set<Command['t']>(['train', 'buildTurret', 'replaceTurret', 'buyMount', 'research']);
+
+export class MintDriver implements BotController {
+  readonly snapshotDelayTicks: number;
+  private waitUntil = -1;
+  constructor(
+    private readonly inner: BotController,
+    private readonly o: MintDriverOptions,
+  ) {
+    this.snapshotDelayTicks = inner.snapshotDelayTicks;
+  }
+  onTick(obs: Observation): Command[] {
+    const out = this.inner.onTick(obs);
+    const f = obs.me.fort;
+    if (!f || obs.phase === 'siege' || obs.phase === 'ended' || obs.tick < this.o.fromTick) return out;
+    if (f.readyTicks > this.snapshotDelayTicks + 1 || f.alive > 0) return out;
+    const clear = this.o.clearLu;
+    if (clear !== null && obs.units.some((u) => u.side !== obs.side && !u.air && !u.fort && u.hp > 0 && u.p < clear * 1000)) return out;
+    const pad = this.padFor(f.pads);
+    if (pad < 0) return out;
+    if (obs.me.gold < f.cost * 1000) return this.o.save ? out.filter((c) => !SPENDING.has(c.t)) : out;
+    if (obs.tick < this.waitUntil) return out;
+    // A short pause after each try: the command and its effect arrive with the observation delay.
+    this.waitUntil = obs.tick + 40;
+    return [...out, { t: 'fort', side: obs.side, pad: pad as 0 | 1 | 2 | 3 | 4 }];
+  }
+  private padFor(pads: readonly { legal: boolean; safe: boolean; kind: string; p: number }[]): number {
+    if (typeof this.o.pad === 'number') return pads[this.o.pad]?.legal && pads[this.o.pad]?.kind === 'home' ? this.o.pad : -1;
+    let safe = -1;
+    let back = -1;
+    pads.forEach((p, i) => {
+      if (!p.legal || p.kind !== 'home') return;
+      if (p.safe && (safe < 0 || p.p < (pads[safe]?.p ?? 0))) safe = i;
+      if (back < 0 || p.p < (pads[back]?.p ?? 0)) back = i;
+    });
+    return safe >= 0 ? safe : back;
   }
 }
 

@@ -205,6 +205,8 @@ export function observe(ctx: Ctx, side: Side): Observation {
       air: u.air,
       summoned: u.summoned,
       ...(u.fort ? { fort: u.fort.kind, scaffold: !u.fort.done } : {}),
+      // A Mint's purse (queue item 42), public; absent on every other unit.
+      ...(u.fort?.mintLeft !== undefined ? { mintLeft: u.fort.mintLeft, mintInTicks: u.fort.done ? Math.max(0, (u.fort.mintNextTick ?? 0) - ctx.tick) : 0 } : {}),
       // Signatures (A18.17), public like HP; absent on units that use none, so older observations are unchanged.
       ...(u.runUp !== undefined && isCharging(ctx, u) ? { charging: true } : {}),
       ...(u.form > 0 && FORM_KINDS[u.form] ? { formation: FORM_KINDS[u.form] ?? undefined } : {}),

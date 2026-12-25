@@ -1,0 +1,106 @@
+# Units: 166 (training dummy left out), released: 166
+
+## 1. Gold cost by rarity (all ages)
+common     n= 69  cost: 50×28  75×20  150×16  0×5   trainMs: 1500×33  2000×20  4000×16
+rare       n= 48  cost: 110×22  100×16  75×8  50×2   trainMs: 3000×22  2500×16  2000×8  1500×2
+epic       n= 33  cost: 200×32  0×1   trainMs: 4000×33
+legendary  n= 16  cost: 350×16   trainMs: 7000×16
+
+## 1b. Gold cost by role group (all ages)
+infantry     n= 35  cost: 50×30  0×5  speed: 70×8  75×5  110×4  80×3  100×3
+ranged       n= 28  cost: 75×28  speed: 65×19  60×8  75×1
+heavy        n= 16  cost: 150×16  speed: 55×5  50×5  60×3  45×2  65×1
+antiArmor    n= 16  cost: 100×16  speed: 70×8  65×7  68×1
+support      n= 22  cost: 110×22  speed: 65×18  60×3  70×1
+epic         n= 33  cost: 200×32  0×1  speed: 60×8  45×8  85×4  55×3  80×3
+legendary    n= 16  cost: 350×16  speed: 40×6  35×4  50×2  45×2  55×2
+
+Distinct gold costs over 166 units: 0, 50, 75, 100, 110, 150, 200, 350
+Distinct train times: 1500, 2000, 2500, 3000, 4000, 7000
+
+## 2. Share of values that are multiples of 10 (and of 50), per age
+age        hp            damage        intervalMs    range         speed         
+stone      67%/24%       29%/5%        100%/100%     52%/19%       57%/19%       
+bronze     65%/15%       20%/0%        100%/100%     60%/25%       40%/0%        
+medieval   38%/24%       19%/0%        100%/100%     62%/14%       57%/10%       
+gunpowder  60%/30%       30%/0%        100%/100%     75%/20%       25%/5%        
+industrial 52%/19%       14%/5%        100%/100%     62%/19%       33%/5%        
+modern     60%/20%       25%/0%        100%/100%     70%/20%       40%/5%        
+future     86%/50%       43%/14%       100%/100%     67%/24%       41%/5%        
+cosmic     76%/48%       43%/5%        100%/100%     76%/19%       52%/10%       
+(a uniform random integer is a multiple of 10 about 10% of the time; designers tune to a grid, so a high share is normal for intervals and ranges, the tell is a share that does not change with the card)
+
+## 3. Distinct attack intervals and speeds
+intervalMs: 1000×41  1200×38  1500×18  2000×14  1400×8  1600×6  3500×5  1800×4  900×4  300×3  500×3  800×2  2600×2  3000×2  2500×2  2200×2  2700×2  600×2  1650×1  3400×1
+speed     : 65×48  60×22  70×17  45×12  55×10  40×7  50×7  80×6  75×6  100×5  85×5  90×4  35×4  110×4  95×3  72×2  67×2  68×1  82×1
+
+## 4. The seven slot cards per age: HP and damage as a multiple of the Stone card, against the age power P
+bronze     P=1.16  HP/(Stone HP × P): hoplite:1.00  bronze_colossus:0.86  scorpion:0.75  standard_bearer:1.00  phalangite:1.00  cretan_archer:0.93  war_chariot:0.97  javelineer:1.00
+medieval   P=1.35  HP/(Stone HP × P): footman:1.00  ursa_paladin:0.94  battering_ram:1.75  friar:1.00  pikeman:1.00  yeoman_archer:1.00  destrier_knight:1.00  longbowman:1.00
+gunpowder  P=1.82  HP/(Stone HP × P): corsair:1.00  balloon_admiral:0.39  bronze_cannon:0.72  field_surgeon:1.00  grenadier:0.63  coehorn_crew:1.25  cuirassier:1.00  fusilier:1.00
+industrial P=2.12  HP/(Stone HP × P): riveter:0.97  land_dreadnought:0.50  sapper:0.70  flare_spotter:1.00  harpoon_gunner:0.61  trench_mortar:1.36  steam_golem:1.00  carbineer:1.00
+modern     P=2.46  HP/(Stone HP × P): trench_raider:1.00  behemoth_tank:0.60  gyrocopter:0.79  bulldog_sergeant:0.96  radio_operator:1.00  bazooka_trooper:0.67  mortar_team:1.18  tankette:1.00  rifleman:1.00
+future     P=3.32  HP/(Stone HP × P): photon_knight:0.88  chrono_titan:0.80  emp_saboteur:0.55  rail_gunner:0.60  arc_lobber:1.18  walker_mech:1.00  pulse_trooper:1.00
+cosmic     P=4.48  HP/(Stone HP × P): star_legionnaire:0.98  mothership:0.28  warp_stalker:0.94  starwarden:1.00  graviton_halberdier:1.00  star_mortar:1.14  hover_tank:1.00  ion_ranger:1.00
+
+## 5. Abilities
+Units with no ability: 72 of 166 (43%)
+  stone      8/21: bonker, pebbler, hunting_wolves, torch_runner, bolas_thrower, woolly_rhino, atlatl_thrower, cave_pup
+  bronze     8/20: javelineer, scorpion, thracian_raider, rhodian_slingers, discus_thrower, war_elephant, cretan_archer, hydra
+  medieval   10/21: longbowman, squire_pair, flailman, brigand, crossbowman, greatsword_knight, yeoman_archer, mangonel_cart, lindworm, war_hound
+  gunpowder  7/20: fusilier, bronze_cannon, voltigeurs, blunderbuss, dragoon, coehorn_crew, rocket_cart
+  industrial 8/21: carbineer, coal_miners, dispatch_rider, bomb_bowler, steam_tractor, trench_mortar, armoured_car, clockwork_soldier
+  modern     11/20: trench_raider, rifleman, tankette, gyrocopter, behemoth_tank, commando, smg_squad, rifle_grenadier, assault_gun, mortar_team, ghillie_sniper
+  future     11/22: pulse_trooper, walker_mech, android_pair, hover_bike, needle_gunner, crab_mech, arc_lobber, jetpack_trooper, particle_cannon, holo_decoy, attack_drone
+  cosmic     9/21: ion_ranger, hover_tank, void_skimmer, moonlings, nova_thrower, asteroid_golem, star_mortar, star_fighter, swarmling
+Ability kinds: followSupport×29  brace×16  firstHitBonus×11  aura×11  resist×9  riders×6  heal×6  summon×6  onDeathExplode×6  pounce×5  frenzy×5  timeStop×5  callStrike×5  siegeOnly×4  periodicShieldAura×3  bomber×3  innateShield×1  emp×1
+
+## 6. Cross-age twins (same rarity, group, ability kinds and hit shape; HP, DPS and range within 15% after dividing by P; same cost)
+common|infantry|50||blunt|gnd|single|1
+    bonker, torch_runner, dispatch_rider, commando
+common|heavy|150|firstHitBonus|blunt|gnd|single|1
+    tuskback, steam_golem
+rare|antiArmor|100|brace|pierce|gnd|single|1
+    spear_hunter, phalangite, pikeman
+rare|support|110|aura+followSupport|blunt|air|single|1
+    drum_shaman, aulos_piper, tragic_chorus, drummer_boy, bandmaster
+epic|epic|200|pounce|slash|gnd|single|1
+    sabertooth, warp_stalker
+common|infantry|50||slash|gnd|single|1
+    thracian_raider, brigand, trench_raider, void_skimmer
+common|infantry|50|resist|blunt|gnd|single|1
+    hide_shield, sandbag_carrier, crystal_guard
+common|heavy|150||blunt|gnd|single|1
+    woolly_rhino, war_elephant, steam_tractor, crab_mech, asteroid_golem
+rare|ranged|75||pierce|gnd|splash|1
+    atlatl_thrower, cretan_archer
+rare|support|110|followSupport+heal|blunt|air|single|1
+    herbalist, friar
+rare|infantry|50|frenzy|blunt|gnd|single|1
+    pelt_rager, bulldog_sergeant
+common|infantry|0||slash|gnd|single|1
+    cave_pup, swarmling
+common|ranged|75||pierce|air|single|1
+    javelineer, longbowman, crossbowman
+common|heavy|150|firstHitBonus|slash|gnd|single|1
+    war_chariot, cuirassier
+common|infantry|50|resist|slash|gnd|single|1
+    shield_bearer, highlander
+common|infantry|50||pierce|gnd|single|1
+    squire_pair, coal_miners
+common|ranged|75||bullet|air|single|1
+    fusilier, carbineer, rifleman
+rare|support|110|followSupport+heal|bullet|air|single|1
+    field_surgeon, combat_medic
+rare|ranged|75||blast|gnd|splash|1
+    coehorn_crew, trench_mortar, mortar_team, arc_lobber, star_mortar
+common|heavy|150||blast|gnd|single|1
+    tankette, hover_tank
+common|ranged|75||laser|air|single|1
+    pulse_trooper, ion_ranger
+rare|antiArmor|100|brace|laser|gnd|single|1
+    plasma_lancer, graviton_halberdier
+epic|epic|200||laser|air|single|1
+    jetpack_trooper, star_fighter
+
+Units in a twin set: 63 of 166 (38%)

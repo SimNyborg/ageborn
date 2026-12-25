@@ -59,9 +59,27 @@ export const FORT_MATERIAL: Readonly<Record<string, FortMaterial>> = {
   stardust_snare: 'energy',
 };
 
+/** The Mints' materials (queue item 42, behind its switch): what each age's building is drawn from. */
+export const MINT_MATERIAL: Readonly<Record<CardId, FortMaterial>> = {
+  gold_sluice: 'wood',
+  coin_press: 'wood',
+  penny_forge: 'wood',
+  assay_house: 'stone',
+  stamp_mill: 'metal',
+  bank_vault: 'metal',
+  gold_printer: 'energy',
+  ore_crane: 'metal',
+};
+
 export function fortMaterial(card: CardId): FortMaterial {
-  return FORT_MATERIAL[card] ?? 'wood';
+  return FORT_MATERIAL[card] ?? MINT_MATERIAL[card] ?? 'wood';
 }
+
+/**
+ * The Mint's own sounds (queue item 42 addendum A7; UI-SOUNDS, `src/audio/sounds.ts`, the recorded `mint` sheet): your
+ * payout, its close after the last payout and its fall. Placing, the scaffold, completion and the hits are every fort's.
+ */
+export const MINT_FORT_SOUNDS = { payout: 'mint_payout', close: 'mint_close', collapse: 'mint_collapse' } as const;
 
 /** A13 fort sound ids. */
 export const FORT_SOUNDS = {

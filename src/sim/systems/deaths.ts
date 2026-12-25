@@ -151,13 +151,16 @@ function fortDeath(ctx: Ctx, u: UnitRt, r: UnitRules): void {
     const kfx = ctx.s.sides[killerSide].fx;
     gold = Math.trunc((cost * (f.bountyGoldBp + kfx.bountyAddBp)) / BP);
     if (kfx.forageBp > 0 && pOf(u.x, killerSide) <= ctx.econ.midLane) gold = Math.trunc((gold * (BP + kfx.forageBp)) / BP);
-    xp = Math.trunc((cost * f.bountyXpBp) / BP);
+    // A Mint pays its killer gold only (queue item 42: `mint.bountyXpBp` 0).
+    xp = Math.trunc((cost * (fr.mint ? fr.mint.bountyXpBp : f.bountyXpBp)) / BP);
     if (fr.ageIdx > ageIdxOf(ctx, killerSide) && !canEvolve(ctx, killerSide)) {
       gold = Math.trunc((gold * (BP + ctx.econ.underdogBp)) / BP);
       xp = Math.trunc((xp * (BP + ctx.econ.underdogBp)) / BP);
     }
   }
   if (u.decayed) emit(ctx, credited ? { e: 'fortDecayed', id: u.id, creditedTo: killerSide } : { e: 'fortDecayed', id: u.id });
+  // A Mint whose purse ran dry closes (queue item 42): no bounty either way.
+  else if (u.fort?.kind === 'mint' && u.fort.mintLeft === 0 && !credited) emit(ctx, { e: 'fortEmptied', id: u.id });
   emit(ctx, {
     e: 'died',
     id: u.id,

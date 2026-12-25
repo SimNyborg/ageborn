@@ -1,0 +1,1992 @@
+[
+ {
+  "a": "shot_blunderbuss",
+  "b": "shot_dragoon",
+  "spec_cos": 0.8599,
+  "env_cos": 0.983,
+  "shifted_cos": 0.9959,
+  "shift_semitones": 0.0,
+  "dur_a": 0.701,
+  "dur_b": 0.687
+ },
+ {
+  "a": "shot_blunderbuss",
+  "b": "shot_musket",
+  "spec_cos": 0.9622,
+  "env_cos": 0.9793,
+  "shifted_cos": 0.9984,
+  "shift_semitones": 0.0,
+  "dur_a": 0.701,
+  "dur_b": 0.723
+ },
+ {
+  "a": "shot_dragoon",
+  "b": "shot_musket",
+  "spec_cos": 0.9556,
+  "env_cos": 0.9802,
+  "shifted_cos": 0.9969,
+  "shift_semitones": 0.0,
+  "dur_a": 0.687,
+  "dur_b": 0.723
+ },
+ {
+  "a": "shot_at_gun",
+  "b": "shot_rifle",
+  "spec_cos": 0.7881,
+  "env_cos": 0.9911,
+  "shifted_cos": 0.9858,
+  "shift_semitones": 0.0,
+  "dur_a": 0.528,
+  "dur_b": 0.591
+ },
+ {
+  "a": "shot_assault_gun",
+  "b": "shot_rifle",
+  "spec_cos": 0.9166,
+  "env_cos": 0.9776,
+  "shifted_cos": 0.9941,
+  "shift_semitones": 0.0,
+  "dur_a": 0.551,
+  "dur_b": 0.591
+ },
+ {
+  "a": "explosion_m",
+  "b": "shot_cannon",
+  "spec_cos": 0.9979,
+  "env_cos": 0.9722,
+  "shifted_cos": 0.9983,
+  "shift_semitones": 0.0,
+  "dur_a": 1.18,
+  "dur_b": 1.359
+ },
+ {
+  "a": "shot_musket",
+  "b": "shot_wallgun",
+  "spec_cos": 0.9563,
+  "env_cos": 0.9752,
+  "shifted_cos": 0.9942,
+  "shift_semitones": 0.0,
+  "dur_a": 0.723,
+  "dur_b": 0.758
+ },
+ {
+  "a": "explosion_l",
+  "b": "explosion_m",
+  "spec_cos": 0.9957,
+  "env_cos": 0.9694,
+  "shifted_cos": 0.9981,
+  "shift_semitones": 0.0,
+  "dur_a": 1.699,
+  "dur_b": 1.18
+ },
+ {
+  "a": "shot_blunderbuss",
+  "b": "shot_wallgun",
+  "spec_cos": 0.9883,
+  "env_cos": 0.9743,
+  "shifted_cos": 0.9928,
+  "shift_semitones": 0.0,
+  "dur_a": 0.701,
+  "dur_b": 0.758
+ },
+ {
+  "a": "base_break_iron",
+  "b": "explosion_m",
+  "spec_cos": 0.9816,
+  "env_cos": 0.9747,
+  "shifted_cos": 0.9922,
+  "shift_semitones": 0.0,
+  "dur_a": 1.267,
+  "dur_b": 1.18
+ },
+ {
+  "a": "rhomphaia_cut",
+  "b": "swing_whoosh",
+  "spec_cos": 0.8286,
+  "env_cos": 0.9875,
+  "shifted_cos": 0.9771,
+  "shift_semitones": 0.0,
+  "dur_a": 0.224,
+  "dur_b": 0.166
+ },
+ {
+  "a": "base_break_iron",
+  "b": "shot_grapeshot",
+  "spec_cos": 0.9795,
+  "env_cos": 0.9685,
+  "shifted_cos": 0.9947,
+  "shift_semitones": 0.0,
+  "dur_a": 1.267,
+  "dur_b": 0.781
+ },
+ {
+  "a": "cap_clunk",
+  "b": "fort_hit_wood",
+  "spec_cos": 0.9791,
+  "env_cos": 0.9739,
+  "shifted_cos": 0.9883,
+  "shift_semitones": 0.0,
+  "dur_a": 0.2,
+  "dur_b": 0.22
+ },
+ {
+  "a": "shot_dragoon",
+  "b": "shot_wallgun",
+  "spec_cos": 0.8423,
+  "env_cos": 0.9705,
+  "shifted_cos": 0.9885,
+  "shift_semitones": 0.0,
+  "dur_a": 0.687,
+  "dur_b": 0.758
+ },
+ {
+  "a": "die_mech",
+  "b": "dmg_ignite",
+  "spec_cos": 0.8731,
+  "env_cos": 0.9717,
+  "shifted_cos": 0.9866,
+  "shift_semitones": 0.0,
+  "dur_a": 0.742,
+  "dur_b": 0.405
+ },
+ {
+  "a": "base_destroyed",
+  "b": "shot_grapeshot",
+  "spec_cos": 0.9829,
+  "env_cos": 0.962,
+  "shifted_cos": 0.9959,
+  "shift_semitones": 0.0,
+  "dur_a": 1.731,
+  "dur_b": 0.781
+ },
+ {
+  "a": "base_break_iron",
+  "b": "explosion_l",
+  "spec_cos": 0.9766,
+  "env_cos": 0.9655,
+  "shifted_cos": 0.9922,
+  "shift_semitones": 0.0,
+  "dur_a": 1.267,
+  "dur_b": 1.699
+ },
+ {
+  "a": "base_break_iron",
+  "b": "shot_cannon",
+  "spec_cos": 0.9832,
+  "env_cos": 0.9665,
+  "shifted_cos": 0.9895,
+  "shift_semitones": 0.0,
+  "dur_a": 1.267,
+  "dur_b": 1.359
+ },
+ {
+  "a": "explosion_l",
+  "b": "shot_cannon",
+  "spec_cos": 0.9936,
+  "env_cos": 0.9585,
+  "shifted_cos": 0.9967,
+  "shift_semitones": 0.0,
+  "dur_a": 1.699,
+  "dur_b": 1.359
+ },
+ {
+  "a": "shot_assault_gun",
+  "b": "shot_at_gun",
+  "spec_cos": 0.9067,
+  "env_cos": 0.9723,
+  "shifted_cos": 0.9823,
+  "shift_semitones": 0.0,
+  "dur_a": 0.551,
+  "dur_b": 0.528
+ },
+ {
+  "a": "crumble_pulse",
+  "b": "shot_blunderbuss",
+  "spec_cos": 0.9642,
+  "env_cos": 0.9664,
+  "shifted_cos": 0.988,
+  "shift_semitones": 0.0,
+  "dur_a": 0.651,
+  "dur_b": 0.701
+ },
+ {
+  "a": "shot_cannon",
+  "b": "shot_grapeshot",
+  "spec_cos": 0.9897,
+  "env_cos": 0.9639,
+  "shifted_cos": 0.9901,
+  "shift_semitones": 0.0,
+  "dur_a": 1.359,
+  "dur_b": 0.781
+ },
+ {
+  "a": "base_break_iron",
+  "b": "shot_at_gun",
+  "spec_cos": 0.9284,
+  "env_cos": 0.9777,
+  "shifted_cos": 0.976,
+  "shift_semitones": 0.0,
+  "dur_a": 1.267,
+  "dur_b": 0.528
+ },
+ {
+  "a": "overrun_trample",
+  "b": "shot_at_gun",
+  "spec_cos": 0.8452,
+  "env_cos": 0.9714,
+  "shifted_cos": 0.9807,
+  "shift_semitones": 0.0,
+  "dur_a": 0.323,
+  "dur_b": 0.528
+ },
+ {
+  "a": "explosion_s",
+  "b": "moment_boom",
+  "spec_cos": 0.9763,
+  "env_cos": 0.9643,
+  "shifted_cos": 0.9875,
+  "shift_semitones": 0.0,
+  "dur_a": 0.764,
+  "dur_b": 0.9
+ },
+ {
+  "a": "explosion_s",
+  "b": "train_gun",
+  "spec_cos": 0.99,
+  "env_cos": 0.9557,
+  "shifted_cos": 0.9959,
+  "shift_semitones": 0.0,
+  "dur_a": 0.764,
+  "dur_b": 0.873
+ },
+ {
+  "a": "car_mg",
+  "b": "shot_smg",
+  "spec_cos": 0.9889,
+  "env_cos": 0.9532,
+  "shifted_cos": 0.9981,
+  "shift_semitones": 0.0,
+  "dur_a": 0.57,
+  "dur_b": 0.4
+ },
+ {
+  "a": "explosion_m",
+  "b": "shot_grapeshot",
+  "spec_cos": 0.9918,
+  "env_cos": 0.9574,
+  "shifted_cos": 0.9939,
+  "shift_semitones": 0.0,
+  "dur_a": 1.18,
+  "dur_b": 0.781
+ },
+ {
+  "a": "crumble_pulse",
+  "b": "shot_musket",
+  "spec_cos": 0.8928,
+  "env_cos": 0.9622,
+  "shifted_cos": 0.9882,
+  "shift_semitones": 0.0,
+  "dur_a": 0.651,
+  "dur_b": 0.723
+ },
+ {
+  "a": "explosion_m",
+  "b": "leap_land",
+  "spec_cos": 0.9585,
+  "env_cos": 0.9703,
+  "shifted_cos": 0.98,
+  "shift_semitones": 0.0,
+  "dur_a": 1.18,
+  "dur_b": 0.25
+ },
+ {
+  "a": "leap_land",
+  "b": "shot_cannon",
+  "spec_cos": 0.958,
+  "env_cos": 0.9676,
+  "shifted_cos": 0.9826,
+  "shift_semitones": 0.0,
+  "dur_a": 0.25,
+  "dur_b": 1.359
+ },
+ {
+  "a": "explosion_s",
+  "b": "shot_carronade",
+  "spec_cos": 0.9894,
+  "env_cos": 0.9556,
+  "shifted_cos": 0.9938,
+  "shift_semitones": 0.0,
+  "dur_a": 0.764,
+  "dur_b": 0.961
+ },
+ {
+  "a": "shot_carronade",
+  "b": "train_gun",
+  "spec_cos": 0.9942,
+  "env_cos": 0.9527,
+  "shifted_cos": 0.9967,
+  "shift_semitones": 0.0,
+  "dur_a": 0.961,
+  "dur_b": 0.873
+ },
+ {
+  "a": "base_break_iron",
+  "b": "shot_rifle",
+  "spec_cos": 0.7047,
+  "env_cos": 0.9755,
+  "shifted_cos": 0.9738,
+  "shift_semitones": 0.0,
+  "dur_a": 1.267,
+  "dur_b": 0.591
+ },
+ {
+  "a": "shot_laser",
+  "b": "shot_twin_laser",
+  "spec_cos": 0.6488,
+  "env_cos": 0.969,
+  "shifted_cos": 0.9803,
+  "shift_semitones": -11.5,
+  "dur_a": 0.16,
+  "dur_b": 0.14
+ },
+ {
+  "a": "base_break_iron",
+  "b": "die_mech",
+  "spec_cos": 0.9409,
+  "env_cos": 0.9684,
+  "shifted_cos": 0.9808,
+  "shift_semitones": 0.0,
+  "dur_a": 1.267,
+  "dur_b": 0.742
+ },
+ {
+  "a": "base_break_iron",
+  "b": "base_destroyed",
+  "spec_cos": 0.9715,
+  "env_cos": 0.9571,
+  "shifted_cos": 0.9921,
+  "shift_semitones": 0.0,
+  "dur_a": 1.267,
+  "dur_b": 1.731
+ },
+ {
+  "a": "base_destroyed",
+  "b": "shot_cannon",
+  "spec_cos": 0.9874,
+  "env_cos": 0.9594,
+  "shifted_cos": 0.9894,
+  "shift_semitones": 0.0,
+  "dur_a": 1.731,
+  "dur_b": 1.359
+ },
+ {
+  "a": "shot_assault_gun",
+  "b": "shot_grapeshot",
+  "spec_cos": 0.836,
+  "env_cos": 0.9705,
+  "shifted_cos": 0.9782,
+  "shift_semitones": 0.0,
+  "dur_a": 0.551,
+  "dur_b": 0.781
+ },
+ {
+  "a": "shot_at_gun",
+  "b": "shot_grapeshot",
+  "spec_cos": 0.9293,
+  "env_cos": 0.9696,
+  "shifted_cos": 0.9785,
+  "shift_semitones": 0.0,
+  "dur_a": 0.528,
+  "dur_b": 0.781
+ },
+ {
+  "a": "shot_dragoon",
+  "b": "shot_rifle",
+  "spec_cos": 0.9459,
+  "env_cos": 0.9603,
+  "shifted_cos": 0.987,
+  "shift_semitones": 0.0,
+  "dur_a": 0.687,
+  "dur_b": 0.591
+ },
+ {
+  "a": "escalate_horn",
+  "b": "last_stand_armed",
+  "spec_cos": 0.9786,
+  "env_cos": 0.9628,
+  "shifted_cos": 0.9842,
+  "shift_semitones": 0.0,
+  "dur_a": 1.573,
+  "dur_b": 1.4
+ },
+ {
+  "a": "crumble_pulse",
+  "b": "shot_wallgun",
+  "spec_cos": 0.9641,
+  "env_cos": 0.9588,
+  "shifted_cos": 0.9879,
+  "shift_semitones": 0.0,
+  "dur_a": 0.651,
+  "dur_b": 0.758
+ },
+ {
+  "a": "shot_belly_bow",
+  "b": "shot_crossbow",
+  "spec_cos": 0.9627,
+  "env_cos": 0.9664,
+  "shifted_cos": 0.9791,
+  "shift_semitones": 0.0,
+  "dur_a": 0.306,
+  "dur_b": 0.256
+ },
+ {
+  "a": "die_mech",
+  "b": "shot_grapeshot",
+  "spec_cos": 0.9445,
+  "env_cos": 0.9597,
+  "shifted_cos": 0.9857,
+  "shift_semitones": 0.0,
+  "dur_a": 0.742,
+  "dur_b": 0.781
+ },
+ {
+  "a": "car_mg",
+  "b": "die_bio",
+  "spec_cos": 0.855,
+  "env_cos": 0.9622,
+  "shifted_cos": 0.9829,
+  "shift_semitones": 0.0,
+  "dur_a": 0.57,
+  "dur_b": 0.31
+ },
+ {
+  "a": "base_destroyed",
+  "b": "explosion_m",
+  "spec_cos": 0.9896,
+  "env_cos": 0.952,
+  "shifted_cos": 0.993,
+  "shift_semitones": 0.0,
+  "dur_a": 1.731,
+  "dur_b": 1.18
+ },
+ {
+  "a": "crumble_pulse",
+  "b": "shot_dragoon",
+  "spec_cos": 0.7501,
+  "env_cos": 0.9625,
+  "shifted_cos": 0.9824,
+  "shift_semitones": 0.0,
+  "dur_a": 0.651,
+  "dur_b": 0.687
+ },
+ {
+  "a": "node_drop",
+  "b": "shot_rifle",
+  "spec_cos": 0.8764,
+  "env_cos": 0.9733,
+  "shifted_cos": 0.9711,
+  "shift_semitones": 0.0,
+  "dur_a": 0.3,
+  "dur_b": 0.591
+ },
+ {
+  "a": "shot_grapeshot",
+  "b": "shot_rifle",
+  "spec_cos": 0.7527,
+  "env_cos": 0.9678,
+  "shifted_cos": 0.9764,
+  "shift_semitones": 0.0,
+  "dur_a": 0.781,
+  "dur_b": 0.591
+ },
+ {
+  "a": "kopis_hack",
+  "b": "torch_jab",
+  "spec_cos": 0.793,
+  "env_cos": 0.9593,
+  "shifted_cos": 0.9848,
+  "shift_semitones": 0.0,
+  "dur_a": 0.356,
+  "dur_b": 0.347
+ },
+ {
+  "a": "shot_cannon",
+  "b": "stomp_colossus",
+  "spec_cos": 0.9621,
+  "env_cos": 0.9676,
+  "shifted_cos": 0.9764,
+  "shift_semitones": 0.0,
+  "dur_a": 1.359,
+  "dur_b": 1.089
+ },
+ {
+  "a": "dmg_ignite",
+  "b": "kill_accent",
+  "spec_cos": 0.7159,
+  "env_cos": 0.9704,
+  "shifted_cos": 0.9731,
+  "shift_semitones": 0.0,
+  "dur_a": 0.405,
+  "dur_b": 0.37
+ },
+ {
+  "a": "die_mech",
+  "b": "shot_at_gun",
+  "spec_cos": 0.8767,
+  "env_cos": 0.9649,
+  "shifted_cos": 0.9783,
+  "shift_semitones": 0.0,
+  "dur_a": 0.742,
+  "dur_b": 0.528
+ },
+ {
+  "a": "explosion_l",
+  "b": "stomp_colossus",
+  "spec_cos": 0.972,
+  "env_cos": 0.9658,
+  "shifted_cos": 0.9765,
+  "shift_semitones": 0.0,
+  "dur_a": 1.699,
+  "dur_b": 1.089
+ },
+ {
+  "a": "fort_hit_stone",
+  "b": "fort_hit_wood",
+  "spec_cos": 0.8073,
+  "env_cos": 0.965,
+  "shifted_cos": 0.9769,
+  "shift_semitones": 0.0,
+  "dur_a": 0.319,
+  "dur_b": 0.22
+ },
+ {
+  "a": "base_break_iron",
+  "b": "leap_land",
+  "spec_cos": 0.9587,
+  "env_cos": 0.9697,
+  "shifted_cos": 0.9715,
+  "shift_semitones": 0.0,
+  "dur_a": 1.267,
+  "dur_b": 0.25
+ },
+ {
+  "a": "explosion_l",
+  "b": "shot_grapeshot",
+  "spec_cos": 0.9896,
+  "env_cos": 0.946,
+  "shifted_cos": 0.9943,
+  "shift_semitones": 0.0,
+  "dur_a": 1.699,
+  "dur_b": 0.781
+ },
+ {
+  "a": "shot_pistol",
+  "b": "stance_hold",
+  "spec_cos": 0.9201,
+  "env_cos": 0.9607,
+  "shifted_cos": 0.9791,
+  "shift_semitones": 0.0,
+  "dur_a": 0.35,
+  "dur_b": 0.37
+ },
+ {
+  "a": "leap_land",
+  "b": "shot_grapeshot",
+  "spec_cos": 0.9723,
+  "env_cos": 0.9696,
+  "shifted_cos": 0.9697,
+  "shift_semitones": 0.0,
+  "dur_a": 0.25,
+  "dur_b": 0.781
+ },
+ {
+  "a": "overrun_trample",
+  "b": "pw_ion",
+  "spec_cos": 0.8137,
+  "env_cos": 0.9549,
+  "shifted_cos": 0.9844,
+  "shift_semitones": 0.0,
+  "dur_a": 0.323,
+  "dur_b": 1.379
+ },
+ {
+  "a": "explosion_l",
+  "b": "leap_land",
+  "spec_cos": 0.9545,
+  "env_cos": 0.9634,
+  "shifted_cos": 0.9756,
+  "shift_semitones": 0.0,
+  "dur_a": 1.699,
+  "dur_b": 0.25
+ },
+ {
+  "a": "car_mg",
+  "b": "shot_pistol",
+  "spec_cos": 0.9648,
+  "env_cos": 0.9652,
+  "shifted_cos": 0.9735,
+  "shift_semitones": 0.0,
+  "dur_a": 0.57,
+  "dur_b": 0.35
+ },
+ {
+  "a": "moment_boom",
+  "b": "shot_carronade",
+  "spec_cos": 0.9888,
+  "env_cos": 0.9442,
+  "shifted_cos": 0.9942,
+  "shift_semitones": 0.0,
+  "dur_a": 0.9,
+  "dur_b": 0.961
+ },
+ {
+  "a": "kill_accent",
+  "b": "shot_at_gun",
+  "spec_cos": 0.8296,
+  "env_cos": 0.968,
+  "shifted_cos": 0.9701,
+  "shift_semitones": 0.0,
+  "dur_a": 0.37,
+  "dur_b": 0.528
+ },
+ {
+  "a": "die_mech",
+  "b": "shot_rifle",
+  "spec_cos": 0.7159,
+  "env_cos": 0.9615,
+  "shifted_cos": 0.9763,
+  "shift_semitones": 0.0,
+  "dur_a": 0.742,
+  "dur_b": 0.591
+ },
+ {
+  "a": "base_break_concrete",
+  "b": "kill_accent",
+  "spec_cos": 0.8693,
+  "env_cos": 0.9656,
+  "shifted_cos": 0.9721,
+  "shift_semitones": 0.0,
+  "dur_a": 1.278,
+  "dur_b": 0.37
+ },
+ {
+  "a": "shot_carbine",
+  "b": "shot_smg",
+  "spec_cos": 0.98,
+  "env_cos": 0.9409,
+  "shifted_cos": 0.9962,
+  "shift_semitones": 0.0,
+  "dur_a": 0.56,
+  "dur_b": 0.4
+ },
+ {
+  "a": "shot_blunderbuss",
+  "b": "shot_rifle",
+  "spec_cos": 0.7697,
+  "env_cos": 0.9544,
+  "shifted_cos": 0.9826,
+  "shift_semitones": 0.0,
+  "dur_a": 0.701,
+  "dur_b": 0.591
+ },
+ {
+  "a": "escalate_horn",
+  "b": "overdrive_horn",
+  "spec_cos": 0.9931,
+  "env_cos": 0.9443,
+  "shifted_cos": 0.9926,
+  "shift_semitones": 0.0,
+  "dur_a": 1.573,
+  "dur_b": 1.449
+ },
+ {
+  "a": "last_stand_fire",
+  "b": "moment_splat",
+  "spec_cos": 0.8371,
+  "env_cos": 0.955,
+  "shifted_cos": 0.9815,
+  "shift_semitones": 0.0,
+  "dur_a": 1.352,
+  "dur_b": 0.5
+ },
+ {
+  "a": "shot_assault_gun",
+  "b": "shot_dragoon",
+  "spec_cos": 0.8534,
+  "env_cos": 0.9535,
+  "shifted_cos": 0.9829,
+  "shift_semitones": 0.0,
+  "dur_a": 0.551,
+  "dur_b": 0.687
+ },
+ {
+  "a": "shot_musket",
+  "b": "shot_rifle",
+  "spec_cos": 0.8605,
+  "env_cos": 0.9544,
+  "shifted_cos": 0.9818,
+  "shift_semitones": 0.0,
+  "dur_a": 0.723,
+  "dur_b": 0.591
+ },
+ {
+  "a": "moment_bonk",
+  "b": "shot_sea_mortar",
+  "spec_cos": 0.8714,
+  "env_cos": 0.9652,
+  "shifted_cos": 0.9709,
+  "shift_semitones": 0.0,
+  "dur_a": 0.7,
+  "dur_b": 1.049
+ },
+ {
+  "a": "car_mg",
+  "b": "shot_assault_gun",
+  "spec_cos": 0.832,
+  "env_cos": 0.9596,
+  "shifted_cos": 0.9762,
+  "shift_semitones": 0.0,
+  "dur_a": 0.57,
+  "dur_b": 0.551
+ },
+ {
+  "a": "base_break_iron",
+  "b": "shot_blunderbuss",
+  "spec_cos": 0.9803,
+  "env_cos": 0.9422,
+  "shifted_cos": 0.9933,
+  "shift_semitones": 0.0,
+  "dur_a": 1.267,
+  "dur_b": 0.701
+ },
+ {
+  "a": "shot_at_gun",
+  "b": "shot_dragoon",
+  "spec_cos": 0.8031,
+  "env_cos": 0.9532,
+  "shifted_cos": 0.982,
+  "shift_semitones": 0.0,
+  "dur_a": 0.528,
+  "dur_b": 0.687
+ },
+ {
+  "a": "shot_sea_mortar",
+  "b": "train_gun",
+  "spec_cos": 0.9849,
+  "env_cos": 0.95,
+  "shifted_cos": 0.9846,
+  "shift_semitones": 0.0,
+  "dur_a": 1.049,
+  "dur_b": 0.873
+ },
+ {
+  "a": "last_stand_fire",
+  "b": "shot_at_gun",
+  "spec_cos": 0.7935,
+  "env_cos": 0.9602,
+  "shifted_cos": 0.9742,
+  "shift_semitones": 0.0,
+  "dur_a": 1.352,
+  "dur_b": 0.528
+ },
+ {
+  "a": "explosion_m",
+  "b": "stomp_colossus",
+  "spec_cos": 0.9673,
+  "env_cos": 0.9595,
+  "shifted_cos": 0.9748,
+  "shift_semitones": 0.0,
+  "dur_a": 1.18,
+  "dur_b": 1.089
+ },
+ {
+  "a": "last_stand_fire",
+  "b": "overrun_trample",
+  "spec_cos": 0.7129,
+  "env_cos": 0.9509,
+  "shifted_cos": 0.9832,
+  "shift_semitones": 0.0,
+  "dur_a": 1.352,
+  "dur_b": 0.323
+ },
+ {
+  "a": "hit_pierce",
+  "b": "train_gun",
+  "spec_cos": 0.8697,
+  "env_cos": 0.9613,
+  "shifted_cos": 0.9727,
+  "shift_semitones": 0.0,
+  "dur_a": 0.124,
+  "dur_b": 0.873
+ },
+ {
+  "a": "die_bio",
+  "b": "shot_carbine",
+  "spec_cos": 0.7761,
+  "env_cos": 0.9579,
+  "shifted_cos": 0.9759,
+  "shift_semitones": 0.0,
+  "dur_a": 0.31,
+  "dur_b": 0.56
+ },
+ {
+  "a": "shot_pistol",
+  "b": "shot_rifle",
+  "spec_cos": 0.9421,
+  "env_cos": 0.9507,
+  "shifted_cos": 0.983,
+  "shift_semitones": 0.0,
+  "dur_a": 0.35,
+  "dur_b": 0.591
+ },
+ {
+  "a": "emp_pulse",
+  "b": "last_stand_fire",
+  "spec_cos": 0.8513,
+  "env_cos": 0.9565,
+  "shifted_cos": 0.9764,
+  "shift_semitones": 0.0,
+  "dur_a": 0.7,
+  "dur_b": 1.352
+ },
+ {
+  "a": "die_bio",
+  "b": "shot_grapeshot",
+  "spec_cos": 0.8911,
+  "env_cos": 0.9616,
+  "shifted_cos": 0.9712,
+  "shift_semitones": 0.0,
+  "dur_a": 0.31,
+  "dur_b": 0.781
+ },
+ {
+  "a": "shot_assault_gun",
+  "b": "shot_musket",
+  "spec_cos": 0.8496,
+  "env_cos": 0.9527,
+  "shifted_cos": 0.9801,
+  "shift_semitones": 0.0,
+  "dur_a": 0.551,
+  "dur_b": 0.723
+ },
+ {
+  "a": "die_bio",
+  "b": "shot_at_gun",
+  "spec_cos": 0.8427,
+  "env_cos": 0.9551,
+  "shifted_cos": 0.9775,
+  "shift_semitones": 0.0,
+  "dur_a": 0.31,
+  "dur_b": 0.528
+ },
+ {
+  "a": "fort_hit_stone",
+  "b": "hit_blunt",
+  "spec_cos": 0.9632,
+  "env_cos": 0.9525,
+  "shifted_cos": 0.98,
+  "shift_semitones": 0.0,
+  "dur_a": 0.319,
+  "dur_b": 0.2
+ },
+ {
+  "a": "shot_assault_gun",
+  "b": "shot_pistol",
+  "spec_cos": 0.8921,
+  "env_cos": 0.9538,
+  "shifted_cos": 0.9787,
+  "shift_semitones": 0.0,
+  "dur_a": 0.551,
+  "dur_b": 0.35
+ },
+ {
+  "a": "shot_ghillie",
+  "b": "shot_rifle",
+  "spec_cos": 0.8717,
+  "env_cos": 0.941,
+  "shifted_cos": 0.9907,
+  "shift_semitones": 0.0,
+  "dur_a": 0.703,
+  "dur_b": 0.591
+ },
+ {
+  "a": "base_destroyed",
+  "b": "explosion_l",
+  "spec_cos": 0.9912,
+  "env_cos": 0.936,
+  "shifted_cos": 0.9956,
+  "shift_semitones": 0.0,
+  "dur_a": 1.731,
+  "dur_b": 1.699
+ },
+ {
+  "a": "shot_at_gun",
+  "b": "shot_musket",
+  "spec_cos": 0.8925,
+  "env_cos": 0.949,
+  "shifted_cos": 0.9821,
+  "shift_semitones": 0.0,
+  "dur_a": 0.528,
+  "dur_b": 0.723
+ },
+ {
+  "a": "base_break_iron",
+  "b": "shot_musket",
+  "spec_cos": 0.9211,
+  "env_cos": 0.9373,
+  "shifted_cos": 0.9937,
+  "shift_semitones": 0.0,
+  "dur_a": 1.267,
+  "dur_b": 0.723
+ },
+ {
+  "a": "explosion_s",
+  "b": "shot_sea_mortar",
+  "spec_cos": 0.9675,
+  "env_cos": 0.9501,
+  "shifted_cos": 0.9809,
+  "shift_semitones": 0.0,
+  "dur_a": 0.764,
+  "dur_b": 1.049
+ },
+ {
+  "a": "shot_at_gun",
+  "b": "shot_blunderbuss",
+  "spec_cos": 0.9361,
+  "env_cos": 0.9477,
+  "shifted_cos": 0.9832,
+  "shift_semitones": 0.0,
+  "dur_a": 0.528,
+  "dur_b": 0.701
+ },
+ {
+  "a": "dmg_ignite",
+  "b": "square_form",
+  "spec_cos": 0.6,
+  "env_cos": 0.9563,
+  "shifted_cos": 0.9745,
+  "shift_semitones": 0.0,
+  "dur_a": 0.405,
+  "dur_b": 0.468
+ },
+ {
+  "a": "last_stand_fire",
+  "b": "pw_ion",
+  "spec_cos": 0.9496,
+  "env_cos": 0.9407,
+  "shifted_cos": 0.9901,
+  "shift_semitones": 0.0,
+  "dur_a": 1.352,
+  "dur_b": 1.379
+ },
+ {
+  "a": "base_break_iron",
+  "b": "shot_assault_gun",
+  "spec_cos": 0.8135,
+  "env_cos": 0.9551,
+  "shifted_cos": 0.9745,
+  "shift_semitones": 0.0,
+  "dur_a": 1.267,
+  "dur_b": 0.551
+ },
+ {
+  "a": "base_destroyed",
+  "b": "die_mech",
+  "spec_cos": 0.9073,
+  "env_cos": 0.9483,
+  "shifted_cos": 0.981,
+  "shift_semitones": 0.0,
+  "dur_a": 1.731,
+  "dur_b": 0.742
+ },
+ {
+  "a": "hit_bullet",
+  "b": "shot_rifle",
+  "spec_cos": 0.9119,
+  "env_cos": 0.9553,
+  "shifted_cos": 0.9738,
+  "shift_semitones": 0.0,
+  "dur_a": 0.143,
+  "dur_b": 0.591
+ },
+ {
+  "a": "car_mg",
+  "b": "shot_musket",
+  "spec_cos": 0.9291,
+  "env_cos": 0.941,
+  "shifted_cos": 0.9879,
+  "shift_semitones": 0.0,
+  "dur_a": 0.57,
+  "dur_b": 0.723
+ },
+ {
+  "a": "car_mg",
+  "b": "shot_rifle",
+  "spec_cos": 0.945,
+  "env_cos": 0.9444,
+  "shifted_cos": 0.9844,
+  "shift_semitones": 0.0,
+  "dur_a": 0.57,
+  "dur_b": 0.591
+ },
+ {
+  "a": "base_destroyed",
+  "b": "shot_at_gun",
+  "spec_cos": 0.9179,
+  "env_cos": 0.9529,
+  "shifted_cos": 0.9754,
+  "shift_semitones": 0.0,
+  "dur_a": 1.731,
+  "dur_b": 0.528
+ },
+ {
+  "a": "shot_dragoon",
+  "b": "shot_grapeshot",
+  "spec_cos": 0.8557,
+  "env_cos": 0.9352,
+  "shifted_cos": 0.9926,
+  "shift_semitones": 0.0,
+  "dur_a": 0.687,
+  "dur_b": 0.781
+ },
+ {
+  "a": "explosion_m",
+  "b": "shot_blunderbuss",
+  "spec_cos": 0.9821,
+  "env_cos": 0.9395,
+  "shifted_cos": 0.9882,
+  "shift_semitones": 0.0,
+  "dur_a": 1.18,
+  "dur_b": 0.701
+ },
+ {
+  "a": "die_mech",
+  "b": "explosion_m",
+  "spec_cos": 0.932,
+  "env_cos": 0.9562,
+  "shifted_cos": 0.9714,
+  "shift_semitones": 0.0,
+  "dur_a": 0.742,
+  "dur_b": 1.18
+ },
+ {
+  "a": "explosion_m",
+  "b": "shot_musket",
+  "spec_cos": 0.9409,
+  "env_cos": 0.9385,
+  "shifted_cos": 0.9891,
+  "shift_semitones": 0.0,
+  "dur_a": 1.18,
+  "dur_b": 0.723
+ },
+ {
+  "a": "base_hit",
+  "b": "train_gun",
+  "spec_cos": 0.9795,
+  "env_cos": 0.9359,
+  "shifted_cos": 0.9915,
+  "shift_semitones": 0.0,
+  "dur_a": 0.526,
+  "dur_b": 0.873
+ },
+ {
+  "a": "overrun_trample",
+  "b": "shot_rifle",
+  "spec_cos": 0.8936,
+  "env_cos": 0.9535,
+  "shifted_cos": 0.9734,
+  "shift_semitones": 0.0,
+  "dur_a": 0.323,
+  "dur_b": 0.591
+ },
+ {
+  "a": "car_mg",
+  "b": "shot_carbine",
+  "spec_cos": 0.9746,
+  "env_cos": 0.9322,
+  "shifted_cos": 0.9945,
+  "shift_semitones": 0.0,
+  "dur_a": 0.57,
+  "dur_b": 0.56
+ },
+ {
+  "a": "shot_musket",
+  "b": "shot_pistol",
+  "spec_cos": 0.9666,
+  "env_cos": 0.9364,
+  "shifted_cos": 0.9901,
+  "shift_semitones": 0.0,
+  "dur_a": 0.723,
+  "dur_b": 0.35
+ },
+ {
+  "a": "explosion_m",
+  "b": "shot_dragoon",
+  "spec_cos": 0.8304,
+  "env_cos": 0.9417,
+  "shifted_cos": 0.9847,
+  "shift_semitones": 0.0,
+  "dur_a": 1.18,
+  "dur_b": 0.687
+ },
+ {
+  "a": "kill_accent",
+  "b": "last_stand_fire",
+  "spec_cos": 0.9101,
+  "env_cos": 0.9514,
+  "shifted_cos": 0.9743,
+  "shift_semitones": 0.0,
+  "dur_a": 0.37,
+  "dur_b": 1.352
+ },
+ {
+  "a": "shot_pistol",
+  "b": "train_gun",
+  "spec_cos": 0.8691,
+  "env_cos": 0.9478,
+  "shifted_cos": 0.9778,
+  "shift_semitones": 0.0,
+  "dur_a": 0.35,
+  "dur_b": 0.873
+ },
+ {
+  "a": "explosion_m",
+  "b": "pw_undermine",
+  "spec_cos": 0.9706,
+  "env_cos": 0.938,
+  "shifted_cos": 0.9871,
+  "shift_semitones": 0.0,
+  "dur_a": 1.18,
+  "dur_b": 1.676
+ },
+ {
+  "a": "base_break_iron",
+  "b": "shot_dragoon",
+  "spec_cos": 0.7954,
+  "env_cos": 0.9353,
+  "shifted_cos": 0.9895,
+  "shift_semitones": 0.0,
+  "dur_a": 1.267,
+  "dur_b": 0.687
+ },
+ {
+  "a": "explosion_s",
+  "b": "hit_pierce",
+  "spec_cos": 0.8921,
+  "env_cos": 0.9519,
+  "shifted_cos": 0.9727,
+  "shift_semitones": 0.0,
+  "dur_a": 0.764,
+  "dur_b": 0.124
+ },
+ {
+  "a": "shot_assault_gun",
+  "b": "shot_ghillie",
+  "spec_cos": 0.8776,
+  "env_cos": 0.9364,
+  "shifted_cos": 0.9878,
+  "shift_semitones": 0.0,
+  "dur_a": 0.551,
+  "dur_b": 0.703
+ },
+ {
+  "a": "base_break_iron",
+  "b": "shield_lock",
+  "spec_cos": 0.7323,
+  "env_cos": 0.9495,
+  "shifted_cos": 0.9743,
+  "shift_semitones": 0.0,
+  "dur_a": 1.267,
+  "dur_b": 0.443
+ },
+ {
+  "a": "shot_grapeshot",
+  "b": "shot_pistol",
+  "spec_cos": 0.8992,
+  "env_cos": 0.938,
+  "shifted_cos": 0.9855,
+  "shift_semitones": 0.0,
+  "dur_a": 0.781,
+  "dur_b": 0.35
+ },
+ {
+  "a": "shot_musket",
+  "b": "stance_hold",
+  "spec_cos": 0.8933,
+  "env_cos": 0.9474,
+  "shifted_cos": 0.9761,
+  "shift_semitones": 0.0,
+  "dur_a": 0.723,
+  "dur_b": 0.37
+ },
+ {
+  "a": "shot_rifle",
+  "b": "stance_hold",
+  "spec_cos": 0.924,
+  "env_cos": 0.9454,
+  "shifted_cos": 0.9781,
+  "shift_semitones": 0.0,
+  "dur_a": 0.591,
+  "dur_b": 0.37
+ },
+ {
+  "a": "shot_pistol",
+  "b": "shot_wallgun",
+  "spec_cos": 0.889,
+  "env_cos": 0.9398,
+  "shifted_cos": 0.9832,
+  "shift_semitones": 0.0,
+  "dur_a": 0.35,
+  "dur_b": 0.758
+ },
+ {
+  "a": "base_destroyed",
+  "b": "shot_rifle",
+  "spec_cos": 0.6933,
+  "env_cos": 0.9491,
+  "shifted_cos": 0.9734,
+  "shift_semitones": 0.0,
+  "dur_a": 1.731,
+  "dur_b": 0.591
+ },
+ {
+  "a": "die_mech",
+  "b": "explosion_l",
+  "spec_cos": 0.9287,
+  "env_cos": 0.9493,
+  "shifted_cos": 0.9727,
+  "shift_semitones": 0.0,
+  "dur_a": 0.742,
+  "dur_b": 1.699
+ },
+ {
+  "a": "pw_undermine",
+  "b": "shot_assault_gun",
+  "spec_cos": 0.8834,
+  "env_cos": 0.9391,
+  "shifted_cos": 0.9829,
+  "shift_semitones": 0.0,
+  "dur_a": 1.676,
+  "dur_b": 0.551
+ },
+ {
+  "a": "pw_undermine",
+  "b": "shot_cannon",
+  "spec_cos": 0.9593,
+  "env_cos": 0.9408,
+  "shifted_cos": 0.9809,
+  "shift_semitones": 0.0,
+  "dur_a": 1.676,
+  "dur_b": 1.359
+ },
+ {
+  "a": "shot_blunderbuss",
+  "b": "shot_pistol",
+  "spec_cos": 0.9167,
+  "env_cos": 0.9304,
+  "shifted_cos": 0.9913,
+  "shift_semitones": 0.0,
+  "dur_a": 0.701,
+  "dur_b": 0.35
+ },
+ {
+  "a": "moment_boom",
+  "b": "train_gun",
+  "spec_cos": 0.9841,
+  "env_cos": 0.9306,
+  "shifted_cos": 0.991,
+  "shift_semitones": 0.0,
+  "dur_a": 0.9,
+  "dur_b": 0.873
+ },
+ {
+  "a": "shot_dragoon",
+  "b": "shot_pistol",
+  "spec_cos": 0.9766,
+  "env_cos": 0.9305,
+  "shifted_cos": 0.9911,
+  "shift_semitones": 0.0,
+  "dur_a": 0.687,
+  "dur_b": 0.35
+ },
+ {
+  "a": "base_break_iron",
+  "b": "die_bio",
+  "spec_cos": 0.8819,
+  "env_cos": 0.9472,
+  "shifted_cos": 0.974,
+  "shift_semitones": 0.0,
+  "dur_a": 1.267,
+  "dur_b": 0.31
+ },
+ {
+  "a": "base_hit",
+  "b": "fort_hit_stone",
+  "spec_cos": 0.9497,
+  "env_cos": 0.9357,
+  "shifted_cos": 0.9855,
+  "shift_semitones": 0.0,
+  "dur_a": 0.526,
+  "dur_b": 0.319
+ },
+ {
+  "a": "fort_decay",
+  "b": "shot_blunderbuss",
+  "spec_cos": 0.9532,
+  "env_cos": 0.9307,
+  "shifted_cos": 0.9905,
+  "shift_semitones": 0.0,
+  "dur_a": 0.913,
+  "dur_b": 0.701
+ },
+ {
+  "a": "shot_cannon",
+  "b": "shot_ghillie",
+  "spec_cos": 0.9092,
+  "env_cos": 0.947,
+  "shifted_cos": 0.9742,
+  "shift_semitones": 0.0,
+  "dur_a": 1.359,
+  "dur_b": 0.703
+ },
+ {
+  "a": "car_mg",
+  "b": "pw_broadside",
+  "spec_cos": 0.7943,
+  "env_cos": 0.9433,
+  "shifted_cos": 0.9778,
+  "shift_semitones": 0.0,
+  "dur_a": 0.57,
+  "dur_b": 2.074
+ },
+ {
+  "a": "explosion_l",
+  "b": "pw_undermine",
+  "spec_cos": 0.9676,
+  "env_cos": 0.9327,
+  "shifted_cos": 0.9881,
+  "shift_semitones": 0.0,
+  "dur_a": 1.699,
+  "dur_b": 1.676
+ },
+ {
+  "a": "shot_at_gun",
+  "b": "shot_ghillie",
+  "spec_cos": 0.9178,
+  "env_cos": 0.9346,
+  "shifted_cos": 0.9862,
+  "shift_semitones": 0.0,
+  "dur_a": 0.528,
+  "dur_b": 0.703
+ },
+ {
+  "a": "shot_assault_gun",
+  "b": "shot_carbine",
+  "spec_cos": 0.8203,
+  "env_cos": 0.9496,
+  "shifted_cos": 0.971,
+  "shift_semitones": 0.0,
+  "dur_a": 0.551,
+  "dur_b": 0.56
+ },
+ {
+  "a": "body_fall_l",
+  "b": "shot_cannon",
+  "spec_cos": 0.9798,
+  "env_cos": 0.9356,
+  "shifted_cos": 0.9849,
+  "shift_semitones": 0.0,
+  "dur_a": 1.109,
+  "dur_b": 1.359
+ },
+ {
+  "a": "shot_blunderbuss",
+  "b": "stance_hold",
+  "spec_cos": 0.8219,
+  "env_cos": 0.9429,
+  "shifted_cos": 0.9776,
+  "shift_semitones": 0.0,
+  "dur_a": 0.701,
+  "dur_b": 0.37
+ },
+ {
+  "a": "explosion_l",
+  "b": "shield_lock",
+  "spec_cos": 0.8012,
+  "env_cos": 0.9435,
+  "shifted_cos": 0.9769,
+  "shift_semitones": 0.0,
+  "dur_a": 1.699,
+  "dur_b": 0.443
+ },
+ {
+  "a": "shot_belly_bow",
+  "b": "shot_springald",
+  "spec_cos": 0.8367,
+  "env_cos": 0.9455,
+  "shifted_cos": 0.9747,
+  "shift_semitones": 0.0,
+  "dur_a": 0.306,
+  "dur_b": 0.306
+ },
+ {
+  "a": "die_mech",
+  "b": "pw_ion",
+  "spec_cos": 0.8963,
+  "env_cos": 0.943,
+  "shifted_cos": 0.9771,
+  "shift_semitones": 0.0,
+  "dur_a": 0.742,
+  "dur_b": 1.379
+ },
+ {
+  "a": "hit_bullet",
+  "b": "shot_carbine",
+  "spec_cos": 0.9088,
+  "env_cos": 0.9496,
+  "shifted_cos": 0.9703,
+  "shift_semitones": 0.0,
+  "dur_a": 0.143,
+  "dur_b": 0.56
+ },
+ {
+  "a": "pw_undermine",
+  "b": "shot_at_gun",
+  "spec_cos": 0.9481,
+  "env_cos": 0.9377,
+  "shifted_cos": 0.9819,
+  "shift_semitones": 0.0,
+  "dur_a": 1.676,
+  "dur_b": 0.528
+ },
+ {
+  "a": "die_mech",
+  "b": "last_stand_fire",
+  "spec_cos": 0.8443,
+  "env_cos": 0.9454,
+  "shifted_cos": 0.9741,
+  "shift_semitones": 0.0,
+  "dur_a": 0.742,
+  "dur_b": 1.352
+ },
+ {
+  "a": "die_bio",
+  "b": "shot_musket",
+  "spec_cos": 0.9323,
+  "env_cos": 0.9399,
+  "shifted_cos": 0.9794,
+  "shift_semitones": 0.0,
+  "dur_a": 0.31,
+  "dur_b": 0.723
+ },
+ {
+  "a": "die_bio",
+  "b": "die_mech",
+  "spec_cos": 0.9038,
+  "env_cos": 0.9394,
+  "shifted_cos": 0.9796,
+  "shift_semitones": 0.0,
+  "dur_a": 0.31,
+  "dur_b": 0.742
+ },
+ {
+  "a": "dmg_ignite",
+  "b": "last_stand_fire",
+  "spec_cos": 0.6339,
+  "env_cos": 0.9405,
+  "shifted_cos": 0.9785,
+  "shift_semitones": 0.0,
+  "dur_a": 0.405,
+  "dur_b": 1.352
+ },
+ {
+  "a": "base_destroyed",
+  "b": "shot_assault_gun",
+  "spec_cos": 0.8108,
+  "env_cos": 0.9432,
+  "shifted_cos": 0.9757,
+  "shift_semitones": 0.0,
+  "dur_a": 1.731,
+  "dur_b": 0.551
+ },
+ {
+  "a": "die_bio",
+  "b": "shot_smg",
+  "spec_cos": 0.795,
+  "env_cos": 0.9409,
+  "shifted_cos": 0.9778,
+  "shift_semitones": 0.0,
+  "dur_a": 0.31,
+  "dur_b": 0.4
+ },
+ {
+  "a": "car_mg",
+  "b": "shot_at_gun",
+  "spec_cos": 0.7661,
+  "env_cos": 0.932,
+  "shifted_cos": 0.9866,
+  "shift_semitones": 0.0,
+  "dur_a": 0.57,
+  "dur_b": 0.528
+ },
+ {
+  "a": "fort_crumble",
+  "b": "hit_heavy",
+  "spec_cos": 0.9308,
+  "env_cos": 0.9363,
+  "shifted_cos": 0.9818,
+  "shift_semitones": 0.0,
+  "dur_a": 0.514,
+  "dur_b": 0.424
+ },
+ {
+  "a": "die_mech",
+  "b": "shot_assault_gun",
+  "spec_cos": 0.8157,
+  "env_cos": 0.9422,
+  "shifted_cos": 0.9757,
+  "shift_semitones": 0.0,
+  "dur_a": 0.742,
+  "dur_b": 0.551
+ },
+ {
+  "a": "moment_splat",
+  "b": "pw_ion",
+  "spec_cos": 0.8418,
+  "env_cos": 0.9434,
+  "shifted_cos": 0.9743,
+  "shift_semitones": 0.0,
+  "dur_a": 0.5,
+  "dur_b": 1.379
+ },
+ {
+  "a": "shot_assault_gun",
+  "b": "shot_blunderbuss",
+  "spec_cos": 0.8411,
+  "env_cos": 0.937,
+  "shifted_cos": 0.9804,
+  "shift_semitones": 0.0,
+  "dur_a": 0.551,
+  "dur_b": 0.701
+ },
+ {
+  "a": "stance_charge",
+  "b": "train_gun",
+  "spec_cos": 0.8934,
+  "env_cos": 0.9401,
+  "shifted_cos": 0.9772,
+  "shift_semitones": 0.0,
+  "dur_a": 0.806,
+  "dur_b": 0.873
+ },
+ {
+  "a": "dmg_ignite",
+  "b": "shot_at_gun",
+  "spec_cos": 0.8647,
+  "env_cos": 0.9329,
+  "shifted_cos": 0.9838,
+  "shift_semitones": 0.0,
+  "dur_a": 0.405,
+  "dur_b": 0.528
+ },
+ {
+  "a": "base_hit",
+  "b": "shot_sea_mortar",
+  "spec_cos": 0.9604,
+  "env_cos": 0.9462,
+  "shifted_cos": 0.9703,
+  "shift_semitones": 0.0,
+  "dur_a": 0.526,
+  "dur_b": 1.049
+ },
+ {
+  "a": "body_fall_l",
+  "b": "stomp_colossus",
+  "spec_cos": 0.9562,
+  "env_cos": 0.9456,
+  "shifted_cos": 0.9707,
+  "shift_semitones": 0.0,
+  "dur_a": 1.109,
+  "dur_b": 1.089
+ },
+ {
+  "a": "leap_land",
+  "b": "train_gun",
+  "spec_cos": 0.9441,
+  "env_cos": 0.9314,
+  "shifted_cos": 0.9847,
+  "shift_semitones": 0.0,
+  "dur_a": 0.25,
+  "dur_b": 0.873
+ },
+ {
+  "a": "explosion_l",
+  "b": "shot_dragoon",
+  "spec_cos": 0.8325,
+  "env_cos": 0.9313,
+  "shifted_cos": 0.9846,
+  "shift_semitones": 0.0,
+  "dur_a": 1.699,
+  "dur_b": 0.687
+ },
+ {
+  "a": "shot_carbine",
+  "b": "shot_rifle",
+  "spec_cos": 0.9691,
+  "env_cos": 0.935,
+  "shifted_cos": 0.9809,
+  "shift_semitones": 0.0,
+  "dur_a": 0.56,
+  "dur_b": 0.591
+ },
+ {
+  "a": "pw_undermine",
+  "b": "shot_rifle",
+  "spec_cos": 0.7628,
+  "env_cos": 0.9338,
+  "shifted_cos": 0.9814,
+  "shift_semitones": 0.0,
+  "dur_a": 1.676,
+  "dur_b": 0.591
+ },
+ {
+  "a": "raid_dash",
+  "b": "stagger_thud",
+  "spec_cos": 0.9128,
+  "env_cos": 0.9305,
+  "shifted_cos": 0.9847,
+  "shift_semitones": 0.0,
+  "dur_a": 0.425,
+  "dur_b": 0.222
+ },
+ {
+  "a": "base_destroyed",
+  "b": "stomp_colossus",
+  "spec_cos": 0.9741,
+  "env_cos": 0.9494,
+  "shifted_cos": 0.9657,
+  "shift_semitones": 0.0,
+  "dur_a": 1.731,
+  "dur_b": 1.089
+ },
+ {
+  "a": "legion_break",
+  "b": "shot_ion",
+  "spec_cos": 0.9062,
+  "env_cos": 0.9403,
+  "shifted_cos": 0.9746,
+  "shift_semitones": 0.0,
+  "dur_a": 0.453,
+  "dur_b": 0.36
+ },
+ {
+  "a": "explosion_m",
+  "b": "shield_lock",
+  "spec_cos": 0.7957,
+  "env_cos": 0.9388,
+  "shifted_cos": 0.9757,
+  "shift_semitones": 0.0,
+  "dur_a": 1.18,
+  "dur_b": 0.443
+ },
+ {
+  "a": "moment_splat",
+  "b": "pw_emp",
+  "spec_cos": 0.6602,
+  "env_cos": 0.9364,
+  "shifted_cos": 0.978,
+  "shift_semitones": 0.0,
+  "dur_a": 0.5,
+  "dur_b": 1.38
+ },
+ {
+  "a": "base_break_iron",
+  "b": "stance_hold",
+  "spec_cos": 0.7774,
+  "env_cos": 0.9432,
+  "shifted_cos": 0.971,
+  "shift_semitones": 0.0,
+  "dur_a": 1.267,
+  "dur_b": 0.37
+ },
+ {
+  "a": "explosion_s",
+  "b": "shot_pistol",
+  "spec_cos": 0.8979,
+  "env_cos": 0.9351,
+  "shifted_cos": 0.9786,
+  "shift_semitones": 0.0,
+  "dur_a": 0.764,
+  "dur_b": 0.35
+ },
+ {
+  "a": "pw_broadside",
+  "b": "shot_pistol",
+  "spec_cos": 0.876,
+  "env_cos": 0.9316,
+  "shifted_cos": 0.9821,
+  "shift_semitones": 0.0,
+  "dur_a": 2.074,
+  "dur_b": 0.35
+ },
+ {
+  "a": "shot_grapeshot",
+  "b": "train_gun",
+  "spec_cos": 0.9826,
+  "env_cos": 0.9315,
+  "shifted_cos": 0.9821,
+  "shift_semitones": 0.0,
+  "dur_a": 0.781,
+  "dur_b": 0.873
+ },
+ {
+  "a": "base_hit",
+  "b": "council_pick",
+  "spec_cos": 0.808,
+  "env_cos": 0.9371,
+  "shifted_cos": 0.9763,
+  "shift_semitones": 0.0,
+  "dur_a": 0.526,
+  "dur_b": 0.601
+ },
+ {
+  "a": "shot_cannon",
+  "b": "shot_dragoon",
+  "spec_cos": 0.8159,
+  "env_cos": 0.9347,
+  "shifted_cos": 0.9786,
+  "shift_semitones": 0.0,
+  "dur_a": 1.359,
+  "dur_b": 0.687
+ },
+ {
+  "a": "hit_bullet",
+  "b": "shot_flak",
+  "spec_cos": 0.8947,
+  "env_cos": 0.9408,
+  "shifted_cos": 0.9724,
+  "shift_semitones": 0.0,
+  "dur_a": 0.143,
+  "dur_b": 0.449
+ },
+ {
+  "a": "leap_land",
+  "b": "moment_bonk",
+  "spec_cos": 0.9473,
+  "env_cos": 0.9388,
+  "shifted_cos": 0.9736,
+  "shift_semitones": 0.0,
+  "dur_a": 0.25,
+  "dur_b": 0.7
+ },
+ {
+  "a": "kill_accent",
+  "b": "overrun_trample",
+  "spec_cos": 0.7477,
+  "env_cos": 0.936,
+  "shifted_cos": 0.9755,
+  "shift_semitones": 0.0,
+  "dur_a": 0.37,
+  "dur_b": 0.323
+ },
+ {
+  "a": "die_bio",
+  "b": "shot_dragoon",
+  "spec_cos": 0.8776,
+  "env_cos": 0.934,
+  "shifted_cos": 0.9774,
+  "shift_semitones": 0.0,
+  "dur_a": 0.31,
+  "dur_b": 0.687
+ },
+ {
+  "a": "glyph_light",
+  "b": "ui_confirm",
+  "spec_cos": 0.9702,
+  "env_cos": 0.9726,
+  "shifted_cos": 0.9386,
+  "shift_semitones": 0.0,
+  "dur_a": 0.54,
+  "dur_b": 1.02
+ },
+ {
+  "a": "fort_collapse",
+  "b": "shot_musket",
+  "spec_cos": 0.7883,
+  "env_cos": 0.9398,
+  "shifted_cos": 0.9713,
+  "shift_semitones": 0.0,
+  "dur_a": 1.257,
+  "dur_b": 0.723
+ },
+ {
+  "a": "rampage_roar",
+  "b": "shot_gatling",
+  "spec_cos": 0.8532,
+  "env_cos": 0.9339,
+  "shifted_cos": 0.977,
+  "shift_semitones": 0.0,
+  "dur_a": 0.942,
+  "dur_b": 0.4
+ },
+ {
+  "a": "fort_collapse",
+  "b": "shot_blunderbuss",
+  "spec_cos": 0.8918,
+  "env_cos": 0.9352,
+  "shifted_cos": 0.9756,
+  "shift_semitones": 0.0,
+  "dur_a": 1.257,
+  "dur_b": 0.701
+ },
+ {
+  "a": "moment_splat",
+  "b": "shot_springald",
+  "spec_cos": 0.5693,
+  "env_cos": 0.9313,
+  "shifted_cos": 0.9793,
+  "shift_semitones": 0.0,
+  "dur_a": 0.5,
+  "dur_b": 0.306
+ },
+ {
+  "a": "shot_dragoon",
+  "b": "stance_hold",
+  "spec_cos": 0.9216,
+  "env_cos": 0.9351,
+  "shifted_cos": 0.9755,
+  "shift_semitones": 0.0,
+  "dur_a": 0.687,
+  "dur_b": 0.37
+ },
+ {
+  "a": "shot_assault_gun",
+  "b": "stance_hold",
+  "spec_cos": 0.893,
+  "env_cos": 0.9307,
+  "shifted_cos": 0.9797,
+  "shift_semitones": 0.0,
+  "dur_a": 0.551,
+  "dur_b": 0.37
+ },
+ {
+  "a": "shot_grapeshot",
+  "b": "stance_hold",
+  "spec_cos": 0.8081,
+  "env_cos": 0.9382,
+  "shifted_cos": 0.9719,
+  "shift_semitones": 0.0,
+  "dur_a": 0.781,
+  "dur_b": 0.37
+ },
+ {
+  "a": "die_mech",
+  "b": "stance_hold",
+  "spec_cos": 0.8292,
+  "env_cos": 0.938,
+  "shifted_cos": 0.9711,
+  "shift_semitones": 0.0,
+  "dur_a": 0.742,
+  "dur_b": 0.37
+ },
+ {
+  "a": "base_hit",
+  "b": "base_settle_thud",
+  "spec_cos": 0.9868,
+  "env_cos": 0.9317,
+  "shifted_cos": 0.9772,
+  "shift_semitones": 0.0,
+  "dur_a": 0.526,
+  "dur_b": 0.948
+ },
+ {
+  "a": "explosion_s",
+  "b": "stomp_colossus",
+  "spec_cos": 0.9491,
+  "env_cos": 0.9335,
+  "shifted_cos": 0.9753,
+  "shift_semitones": 0.0,
+  "dur_a": 0.764,
+  "dur_b": 1.089
+ },
+ {
+  "a": "leap_land",
+  "b": "shot_pistol",
+  "spec_cos": 0.9182,
+  "env_cos": 0.9372,
+  "shifted_cos": 0.971,
+  "shift_semitones": 0.0,
+  "dur_a": 0.25,
+  "dur_b": 0.35
+ },
+ {
+  "a": "shield_lock",
+  "b": "shot_grapeshot",
+  "spec_cos": 0.7939,
+  "env_cos": 0.9307,
+  "shifted_cos": 0.9774,
+  "shift_semitones": 0.0,
+  "dur_a": 0.443,
+  "dur_b": 0.781
+ },
+ {
+  "a": "leap_land",
+  "b": "shot_sea_mortar",
+  "spec_cos": 0.9157,
+  "env_cos": 0.9339,
+  "shifted_cos": 0.9705,
+  "shift_semitones": 0.0,
+  "dur_a": 0.25,
+  "dur_b": 1.049
+ },
+ {
+  "a": "fort_collapse",
+  "b": "shot_at_gun",
+  "spec_cos": 0.8207,
+  "env_cos": 0.9327,
+  "shifted_cos": 0.9708,
+  "shift_semitones": 0.0,
+  "dur_a": 1.257,
+  "dur_b": 0.528
+ },
+ {
+  "a": "last_stand_fire",
+  "b": "pw_emp",
+  "spec_cos": 0.7753,
+  "env_cos": 0.9328,
+  "shifted_cos": 0.9702,
+  "shift_semitones": 0.0,
+  "dur_a": 1.352,
+  "dur_b": 1.38
+ },
+ {
+  "a": "cap_burst",
+  "b": "pw_emp",
+  "spec_cos": 0.7411,
+  "env_cos": 0.9311,
+  "shifted_cos": 0.9703,
+  "shift_semitones": 0.0,
+  "dur_a": 1.585,
+  "dur_b": 1.38
+ },
+ {
+  "a": "emote_pop",
+  "b": "ui_click",
+  "spec_cos": 0.9776,
+  "env_cos": 0.9425,
+  "shifted_cos": 0.9497,
+  "shift_semitones": 0.0,
+  "dur_a": 0.08,
+  "dur_b": 0.09
+ },
+ {
+  "a": "glyph_light",
+  "b": "heal_tick",
+  "spec_cos": 0.9765,
+  "env_cos": 0.9937,
+  "shifted_cos": 0.8464,
+  "shift_semitones": 0.0,
+  "dur_a": 0.54,
+  "dur_b": 0.35
+ }
+]

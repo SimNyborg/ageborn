@@ -188,6 +188,9 @@ export interface Observation {
     fort?: Exclude<FortKind, 'trap'>;
     /** A fort still under scaffold (it does not block, fire or spawn yet). */
     scaffold?: boolean;
+    /** A Mint (queue item 42), public like its purse on the lane: payouts left, and ticks to the next one (0 while a scaffold). */
+    mintLeft?: number;
+    mintInTicks?: number;
     /** Signatures (DESIGN A18.17), public like HP: a Momentum troop that charges now (its next hit is the charge). */
     charging?: boolean;
     /** The formation it belongs to now (A18.17.5); absent when none. */

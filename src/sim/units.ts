@@ -236,6 +236,8 @@ export function spawnFort(ctx: Ctx, side: Side, card: CardId, pad: number, x: nu
       silencedUntilTick: 0,
       lastEnemyHitTick: NEVER,
       lastEnemyHitBy: NO_TARGET,
+      // A Mint (queue item 42): its purse; the payout clock starts at completion.
+      ...(f.mint ? { mintNextTick: 0, mintLeft: f.mint.payouts } : {}),
     },
     runUp: undefined,
     stall: undefined,

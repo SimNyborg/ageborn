@@ -769,3 +769,80 @@ Only these two need the owner; every other choice in the drafts and the critics'
 ## 14. The lead's rulings
 
 (Written as the tracks report, as PLAN-2 section 7 did.)
+
+### 14.1 Round 1 (2026-12-25): SIM-A3, CONTENT-3 and REVIEW-D3S
+
+The questions in `docs/signatures/reports/d3-sim-a.md` ("Questions for the lead" 1-7), `d3-content.md` (1-4) and
+REVIEW-D3S's three points, relayed by the orchestrator. Each ruling names who acts.
+
+**SIM-A3:**
+1. **"Judged at the cast" (Fuse and Dive).** Item 58 change 8's reading: membership is judged when the cast starts,
+   not on the arrival tick. A cast counts against a pending charge or dive if it can hit the source (air for a diver),
+   its telegraph runs on some tick of the record's window (from the stick or the lock to the blast or the landing), and
+   the source stood in its zone on the tick the cast started; for a cast already running when the record was made,
+   on the record's first tick (the stick or the lock). A source that walks into a running cast's zone later does not
+   count; one that walks out after the cast started still duds or spoils. Build it as proposed: casts start in step 1,
+   so the trailing `stepDelayed` marks each record whose source is in the zone of a cast started that tick, a new
+   record checks the casts already running when it is made, and the blast or landing reads the mark. Kills and stuns
+   on the blast or landing tick are read on that tick, as before. A test: a cast started 1 tick before the blast that
+   lands 1 s after it makes a dud; a source that enters a running zone does not.
+2. **A now share that kills:** the charge sticks (the primary was alive when the swing resolved) and blows at the
+   carrier's last x with every target at the secondary share, as the dead-carrier rule says. Kept: no hidden "only on a
+   survivor" rule, and the 70% is not lost to overkill.
+3. **An underground carrier:** everything around it at the secondary share, no primary, the carrier untouched. Kept:
+   it mirrors the dead carrier; no neighbour is promoted.
+4. **The escort with no ground troop out:** the line is the own gate plus `escortLu`, as A18.17.18 says ("its own gate
+   when none is out" is the reference point, and `escortLu` is measured from it). Kept.
+5. **A stunned diver in its dive** hangs where it is; it is spoiled if it is still stunned on the landing tick; if the
+   stun ends earlier it catches up by the built rule (the remaining distance over the ticks left, rounded up). The
+   landing is always on the locked x, wherever the plane is. Kept.
+6. **`signatures3.m0.test.ts`** (the lead's file, request `docs/requests/sig3-sim-a-m0-test.md`): done by the lead on
+   `d3-lead`. The last case no longer checks `diveAt` or `diveLockTick`; it checks only the hardlight and draw slots.
+   SIM-B3 and SIM-C3 may each drop their own slot's check from that case in the commit that builds their rule, without
+   a further request.
+7. **Stale comments in `rules.ts`** ("no rule reads `fuse` or `dive`"): SIM-A3 corrects them on its own branch, in the
+   commit that makes them stale, so the lead's edit does not conflict with SIM-A3's hunks. The same holds for SIM-B3
+   and SIM-C3 with the hardlight and draw comments.
+
+**CONTENT-3:**
+1. **The Conscript's damage 17 → 16** (the levy follows the Trench Raider): kept. Levies are derived at compile time by
+   rule, and pinning one would be a special case in content. It is a changed row: GATES-3 gives the Conscript's camp a
+   G1 row beside the Trench Raider's; the levy's text names no number ("A very weak levy"), so no string changes.
+2. **The Tankette's `idleResetMs` 2,000:** right. Momentum does not read it (the Momentum rule in A18.17: "`idleResetMs` unused"), the
+   schema keeps it positive, and drops 1 and 2 write 2,000. The lead corrected the Tankette's and the Hover Tank's rows
+   in A18.17.18 from 0 to 2,000.
+3. **`kw.flying.carpet.name`:** remove the key. A18.17.18: Flying keeps its old exception and its chip, and there the
+   variant only feeds the count. So a Flying variant's chip reads `kw.flying.name` and its rule `kw.flying.rule`; only
+   variants outside Flying (Heal `repair`/`mend`, Summon `decoys`/`brood`) get `kw.<family>.<variant>.name` and
+   `.rule`. Put the choice in one helper in `raw/signatures/keys.ts` (for example `kwChipKeys(signature)`) that
+   `signatureStringKeys` and the UI both call, so UI-3 does not re-derive it.
+4. **The pose split** (`docs/requests/sig3-content-pose-drops.md`): ART-3 runs it, as the owner of the drop-only sheets
+   (6.9), on the first free Blender slot. It is a re-file without a render (minutes), so it goes ahead of ART-3's renders
+   and of the Samurai pilot's next job on that slot; where MOTION-LIB's batch for the Tankette or the Sandbag Carrier is
+   in flight, it re-files on top of that batch's merged sheets. The orchestrator merges ART-3's re-file commit and C3a in
+   one step, the re-file first, so `main-ipy06f` never carries C3a with a red `poseDrops.test.ts`. Until then C3a stays
+   on `d3-content`, and its branch reports the two known failures.
+
+**REVIEW-D3S:**
+1. **G6 on a near-zero formation** (`dive.bomb` against the Sandbag wall: 55 bp with and without the dive). The cut
+   ("to ≤ 0, or by ≥ 5") is meaningless on a formation that is not a readable layer in its scenario, so:
+   - Dive's G6 row is gated only on a scenario where the formation without the dive reads at least +2 points (G6's own
+     floor). Below that it is reported, not gated.
+   - GATES-3 forces the scenario that makes the wall a layer: a held ball of the wall's cards on Hold against
+     straight-shooting pressure, trained in threes (G6's forced row), and runs `dive.bomb` there.
+   - A run in which the diver never locks (no `dive { phase: 'telegraph' }` event) is invalid, not a pass or a fail:
+     the scenario is wrong. Identical numbers with and without the dive are the first sign of that; GATES-3 reports the
+     lock count beside each Dive row.
+   - If no forced scenario lifts the Sandbag wall to +2, the wall fails G6's +2 row itself: that is a CONTENT-3 lever
+     (cover numbers), and the Dive row waits for it.
+2. **Standing after a leap or hop:** no. A troop does not count as standing on the tick after it lands; it counts from
+   the first search where it has spent a whole movement step without being displaced ("anything that moved never").
+   SIM-A3's `isStanding` already does this for Pounce and Backstep. The same must hold for every other displacement in
+   the last movement step: a blink (Leap), a knockback, a pull or a drag. SIM-A3 adds one test per displacement kind
+   (or shows that `moved` already records it).
+3. **The keyword rewordings are not behind the switch:** accepted, by design. A18.17.18 rewords seven shared rules so
+   that they hold for every card that uses them, and a rule key is shared by every drop, so it cannot be per drop
+   without forking keys. Live play shows no keyword chip or rule (the live game plays drop 0, and the chips appear only
+   on cards with a signature), so live play and its text do not change. Drops 1 and 2 show the new wording from C3a's
+   merge; CONTENT-3's test reads each reworded rule against every card of drops 1 to 3 that uses it. GATES-3's copy
+   check runs on both drops' previews once C3a lands.

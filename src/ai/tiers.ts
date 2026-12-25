@@ -128,6 +128,14 @@ export interface TierParams {
   /** VII-X place no fort while banking for a wave: the gold goes to the wave (A16.14.7). */
   fortNoBank: boolean;
   /**
+   * The Mint (queue item 42, `mint.ts`): `mint` (III+) adds it to the kinds a bot places (`fortKindsFor`; the live
+   * content has no Mint, so the kinds in play are unchanged). `mintRaid` (V+): a standing enemy Mint
+   * lowers the push threshold; `mintRaidParity` (VII+): only while the bot's army is at least D.
+   */
+  mint: boolean;
+  mintRaid: boolean;
+  mintRaidParity: boolean;
+  /**
    * Signatures (DESIGN A18.17.11 "Tiers", docs/signatures/ai-1.md task 5). They act only on drop-1 content (the
    * cards' signature facts and the sim's formation reports), so live play is unchanged at every tier.
    *
@@ -204,6 +212,10 @@ const COUNTER_TIMING_FROM = 10;
 const FORT_FROM = 2;
 const FORT_ALL_FROM = 5;
 const FORT_NO_BANK_FROM = 7;
+/** Queue item 42: the Mint from III, raids on an enemy Mint from V, with parity from VII. */
+const MINT_FROM = 3;
+const MINT_RAID_FROM = 5;
+const MINT_RAID_PARITY_FROM = 7;
 /** A18.17.11 signature columns: Cover first from III; formations and the Legion answers from V; War Cry timing from VII. */
 const SIG_COVER_FROM = 3;
 const SIG_FORMATIONS_FROM = 5;
@@ -289,7 +301,10 @@ export function tierParams(tier: number): TierParams {
     fallback: t >= HOLD_FROM * 100,
     punishThin: t >= PUNISH_THIN_FROM * 100,
     fortKinds: t >= FORT_ALL_FROM * 100 ? FORT_ALL : t >= FORT_FROM * 100 ? FORT_BASIC : [],
+    mint: t >= MINT_FROM * 100,
     fortNoBank: t >= FORT_NO_BANK_FROM * 100,
+    mintRaid: t >= MINT_RAID_FROM * 100,
+    mintRaidParity: t >= MINT_RAID_PARITY_FROM * 100,
     sigCoverFirst: t >= SIG_COVER_FROM * 100,
     sigFormations: t >= SIG_FORMATIONS_FROM * 100,
     sigLegion: t >= SIG_FORMATIONS_FROM * 100,

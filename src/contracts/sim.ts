@@ -187,7 +187,7 @@ export interface ActiveStatus {
  */
 export interface FortState {
   pad: number;
-  kind: 'wall' | 'tower' | 'camp';
+  kind: 'wall' | 'tower' | 'camp' | 'mint';
   doneTick: number;
   done: boolean;
   decayFromTick: number;
@@ -200,6 +200,9 @@ export interface FortState {
   silencedUntilTick: number;
   lastEnemyHitTick: number;
   lastEnemyHitBy: number;
+  /** A Mint (queue item 42): its next payout tick (from completion) and the payouts left; absent on other kinds. */
+  mintNextTick?: number;
+  mintLeft?: number;
 }
 
 /** A trap (DESIGN A16.14.3): never targeted, never blocking, always visible. `p` is own-frame milli-lu. */

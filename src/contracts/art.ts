@@ -155,6 +155,10 @@ export interface FortPose {
   silenced: boolean;
   /** Ms until a tower's next shot (the renderer plays the 200 ms `windup` pose from it; the sim keeps 0% windup). */
   nextAttackInMs?: number;
+  /** A Mint (queue item 42): payouts left of `purseMax`, and ms until the next one (the crew's stroke lands on it). */
+  purseLeft?: number;
+  purseMax?: number;
+  nextPayoutInMs?: number;
 }
 
 /** A fort view (walls, towers, camps, traps): a static rig with `scaffold`, `build`, `idle`, `hit`, `crumble1-3`, `collapse`, ... clips. */
@@ -192,7 +196,7 @@ export interface ArtProvider {
    * A fort (`fort.<slug>`, A16.14.8). Optional until F3 draws the rigs: without it the battle view shows a
    * fort through `createUnit` (its twin's visual id falls back to a placeholder).
    */
-  createFort?(o: { visualId: VisualId; side: Side; teamPreset: TeamPreset; kind: 'wall' | 'tower' | 'camp' | 'trap' }): FortView;
+  createFort?(o: { visualId: VisualId; side: Side; teamPreset: TeamPreset; kind: 'wall' | 'tower' | 'camp' | 'trap' | 'mint' }): FortView;
   /**
    * A side's base. `skins` (save v14, PLAN 2c): the base skin per age as art skin ids (`frost_cave`,
    * `crystal_spire`), resolved as `base.<age>@<skin>`; each age shows its own and the view morphs

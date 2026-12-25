@@ -7,7 +7,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { FixedClock } from '@/contracts/fakes/clock';
 import type { SaveDoc } from '@/contracts';
 import { createRouter, type MatchRequest } from '@/ui/screens';
-import { signal } from '@preact/signals';
+import { signal, type Signal } from '@preact/signals';
+import { content } from '@/content';
+import { BoardClient } from '../board/client';
+import { BoardService } from '../board/service';
 import { AppController } from '../controller';
 import { createMetaUi, dailyDateKey, dailyDifficultyOf, pauseInfo, warmMatchArt } from '../metaUi';
 import type { MatchSetup } from '../matchSetup';
@@ -29,7 +32,7 @@ async function setup(patch: (s: SaveDoc) => SaveDoc = (s) => s) {
   return { services, meta, save, clock };
 }
 
-function servicesOnly(services: Services, meta: MetaRules, save: SaveDoc) {
+function servicesOnly(services: Services, meta: MetaRules, save: SaveDoc, board?: (sig: Signal<SaveDoc>) => BoardService) {
   const sig = signal(save);
   const writes: { doc: SaveDoc; immediate: boolean }[] = [];
   const flows: string[] = [];
@@ -50,6 +53,7 @@ function servicesOnly(services: Services, meta: MetaRules, save: SaveDoc) {
     save: sig,
     router,
     flow,
+    ...(board ? { board: board(sig) } : {}),
     commit: (doc, o) => {
       sig.value = doc;
       writes.push({ doc, immediate: o?.immediate === true });
@@ -169,6 +173,50 @@ describe('createUiServices over the real meta rules', () => {
     const s = servicesOnly(services, meta, save);
     s.ui.resetSave();
     expect(s.sig.value.tutorial.step).toBe(0);
+    expect(s.sig.value.matchesPlayed).toBe(0);
+    expect(s.flows).toContain('restart');
+  });
+
+  it('a joined reset leaves the leaderboard first, and offline keeps the save (design 5.7)', async () => {
+    const { services, meta, save } = await setup();
+    const calls: string[] = [];
+    let offline = true;
+    const joinedSave: SaveDoc = {
+      ...save,
+      flags: { ...save.flags, 'board.age13': true },
+      board: { secret: 'K'.repeat(25), publicId: 'p', sign: { a: 'oak', b: 'lantern', n: 7 }, joinedAt: 1, runs: [], outbox: [], seasons: [] },
+    };
+    const s = servicesOnly(services, meta, joinedSave, (sig) =>
+      new BoardService({
+        client: new BoardClient({
+          base: 'http://127.0.0.1:5063',
+          fetch: async (url) => {
+            calls.push(new URL(url).pathname);
+            if (offline) throw new TypeError('Failed to fetch');
+            return { status: 200, json: async () => ({ ok: true, deleted: true }) };
+          },
+        }),
+        content,
+        version: 'v.1',
+        save: sig as Signal<SaveDoc | null>,
+        commit: (next) => (sig.value = next),
+        dateKey: () => '2026-10-03',
+        now: () => 1_000_000,
+        storage: null,
+        random: (n) => new Uint8Array(n),
+        setTimer: () => undefined,
+        clearTimer: () => undefined,
+      }),
+    );
+    expect(await s.ui.resetSave({ leaveBoard: true })).toEqual({ ok: false, reason: 'offline' });
+    expect(calls).toEqual(['/v1/leave']);
+    expect(s.sig.value.board?.secret).toBe('K'.repeat(25));
+    expect(s.sig.value.matchesPlayed).toBe(3);
+    expect(s.flows).not.toContain('restart');
+    offline = false;
+    expect(await s.ui.resetSave({ leaveBoard: true })).toEqual({ ok: true });
+    expect(calls).toEqual(['/v1/leave', '/v1/leave']);
+    expect(s.sig.value.board).toBeUndefined();
     expect(s.sig.value.matchesPlayed).toBe(0);
     expect(s.flows).toContain('restart');
   });
