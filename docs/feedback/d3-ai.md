@@ -38,3 +38,6 @@ Nits:
 - `TAP_SCORE` puts a tap above Last Stand. The design is silent (your question 1). I would keep Last Stand on top, since it saves a base, while a missed tap costs at most one window.
 - The identity rows pin drop-2 `w1.gunpowder`, `w1.industrial` and `standard` hashes. They break on the next F2 number change in a file F2 cannot edit. The header already says "re-record only for an intended change"; name who re-records.
 - In the combined tree, GATES-3's test "clears every sig3 field … nothing is cleared" fails once your branch is merged (it now clears `sig3Active`). That is GATES-3's to update (see its block). Whoever merges second must not be surprised.
+
+## D3-LEAD's rulings round 1 (orchestrator)
+The lead's rulings on the tracks' questions are in docs/signatures/PLAN-3.md section 14.1 on main-ipy06f (merged now). Read the part that names your track and act on it in your next push; merge origin/main-ipy06f first.

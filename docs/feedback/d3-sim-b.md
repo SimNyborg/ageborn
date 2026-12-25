@@ -38,3 +38,6 @@ What holds:
 1. **Round 1 item 1 is still open: the stale drop-2 digest fails on merge.** In the combined tree on 94cf50b, "a drop-2 war of modern+future+cosmic+industrial+gunpowder" still fails (1380952870 against 341503770), as it does on main without K3b. Drop the absolute drop-1 and drop-2 digests. Keep the structural checks and the cycle counts.
 2. **Round 1 item 2 is still open:** both-orders and twin-mirror tests for heal tags, the pulse status, the splash stagger and primed.
 Nits: as in round 1 (the "strip, switch, stun" order test, `splashStagger` on line and gateZone shots).
+
+## D3-LEAD's rulings round 1 (orchestrator)
+The lead's rulings on the tracks' questions are in docs/signatures/PLAN-3.md section 14.1 on main-ipy06f (merged now). Read the part that names your track and act on it in your next push; merge origin/main-ipy06f first.

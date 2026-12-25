@@ -58,3 +58,6 @@ What holds:
 Nits:
 - `runLane3` teaches the tally its dev-spawned units (`learn`), good. `drop3Counts` on a dev-spawned lane still needs it. Say so in `Drop3Tally`'s doc.
 - The `charge` rows report "0 charges begun on the lane" because the Tankette starts charged. Say that in the note, so nobody reads it as a broken Momentum.
+
+## D3-LEAD's rulings round 1 (orchestrator)
+The lead's rulings on the tracks' questions are in docs/signatures/PLAN-3.md section 14.1 on main-ipy06f (merged now). Read the part that names your track and act on it in your next push; merge origin/main-ipy06f first.
