@@ -307,7 +307,7 @@ hold-back's rows are read beside the drop's own Powder Monkey, Dispatch Rider an
 ### Drop 2, F2 cloud round 3: five machines
 
 The third confirmation round (PLAN-2 8.7). It measures SIG-LEAD's round-3 candidate merged with `f2-gates` on
-`main-ipy06f`. The candidate (`f2-lead` 87e4ea3b, then SIG-CONTENT's texts) makes these changes:
+`main-ipy06f`. The candidate (`f2-lead` dd86bede: 87e4ea3b and SIG-CONTENT's texts) makes these changes:
 - the Powder Monkey and the Dispatch Rider are held back (the owner's option b): today's cards under the Raider chip;
 - the Steam Golem's Momentum charges at today's pace;
 - the Iron Mantlet has HP 380;
@@ -336,6 +336,12 @@ The batch list is round 2's, less what this content makes moot. It plays 52 batc
 The minutes are round 2's cloud times, with G5's batches longer by `tunnel_stack`. The five expressions cover the 52
 batches exactly once and match none of the six left out: `g7.exploits.short.*` and their references, `sigrows` and
 the bench. The shard commands are run 1's, with the shard's expression and no append. Results go to `gates-f2r3-<N>`.
+
+The measured commit is f2-lead dd86bede merged with `f2-gates` (a89f0b8): 87e4ea3b with SIG-CONTENT's texts, and item
+15's merged matrix, which only its merged builds read. The content hashes are those of 87e4ea3b. The tiny check, run on
+87e4ea3b merged with `main-ipy06f` (61e76bc, the same play): all 52 batches exit 0. `main-ipy06f`'s own changes since
+the lead's tree move neither drop: the 45 drop batches and the 7 reference batches came out field for field identical
+with the same tiny run on 87e4ea3b alone.
 
 **The merge** is round 2's with `f2r3` for `f2r2` and no hold-back folder: `M=reports/f2r3`, `git fetch origin
 "gates-f2r3-$n"`, the same completeness check (without its hold-back line) and `gates`. The table is
