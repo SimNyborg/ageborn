@@ -7186,6 +7186,7 @@ Global freezes set `freeze` for their duration, within the A12 cap.
   - Call `navigator.storage.persist()` on the first win.
   - Settings shows a gentle "Back up your progress" reminder when the last export is more than 5 days old.
   - Quota errors are caught and shown to the player.
+  - **Reset progress** clears both slots and the game's own keys but keeps every `ageborn.backup.*` key, and sets aside (never deletes) a slot written by a newer build, so a reset in an older build after a downgrade cannot destroy newer progress (2026-12-25, R3 follow-up).
 - **Capsule rolls** use a meta RNG stream stored in the save (`rng.capsule`, sfc32 state). The result is written before any animation.
 - **Local clocks** drive daily timers (reset 04:00), limited by the bank caps (Daily rewards 7, quest queue 21; A15.4). The Sundial (5 h, holds 34; A6.3) runs on epoch time.
 - **Settings defaults** (A15.6): `breakReminder` true, `quickReveal` false, `vibrate` false; `narrator` true and `volume.voice` 1 (queue item 39). The same defaults apply to every player; there is no separate minor-safe mode.
