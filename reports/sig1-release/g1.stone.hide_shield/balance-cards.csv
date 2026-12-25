@@ -1,0 +1,2 @@
+card,age,kind,rarity,in_baseline,replaces,matches,win_rate_pct,delta_pts,ci_lo,ci_hi,verdict
+hide_shield,stone,unit,common,false,bonker,2000,49.20,-0.80,-2.89,1.29,pass

@@ -1,0 +1,2 @@
+card,age,kind,rarity,in_baseline,replaces,matches,win_rate_pct,delta_pts,ci_lo,ci_hi,verdict
+minotaur,bronze,unit,epic,false,standard_bearer,2000,49.50,-0.50,-2.42,1.42,pass

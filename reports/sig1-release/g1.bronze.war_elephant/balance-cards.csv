@@ -1,0 +1,2 @@
+card,age,kind,rarity,in_baseline,replaces,matches,win_rate_pct,delta_pts,ci_lo,ci_hi,verdict
+war_elephant,bronze,unit,common,false,war_chariot,2000,48.95,-1.05,-3.11,1.01,pass

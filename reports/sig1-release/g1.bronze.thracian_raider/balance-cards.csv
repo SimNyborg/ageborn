@@ -1,0 +1,2 @@
+card,age,kind,rarity,in_baseline,replaces,matches,win_rate_pct,delta_pts,ci_lo,ci_hi,verdict
+thracian_raider,bronze,unit,common,false,hoplite,2000,46.70,-3.30,-5.50,-1.10,fail

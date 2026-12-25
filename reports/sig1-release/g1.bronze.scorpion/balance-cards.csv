@@ -1,0 +1,2 @@
+card,age,kind,rarity,in_baseline,replaces,matches,win_rate_pct,delta_pts,ci_lo,ci_hi,verdict
+scorpion,bronze,unit,epic,false,standard_bearer,2000,49.90,-0.10,-2.03,1.83,pass

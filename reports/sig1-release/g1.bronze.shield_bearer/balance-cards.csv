@@ -1,0 +1,2 @@
+card,age,kind,rarity,in_baseline,replaces,matches,win_rate_pct,delta_pts,ci_lo,ci_hi,verdict
+shield_bearer,bronze,unit,common,false,hoplite,2000,49.85,-0.15,-2.27,1.97,pass

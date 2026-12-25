@@ -1,0 +1,7182 @@
+{
+  "tool": "gates",
+  "title": "Signature gates, drop 1 (DESIGN A18.17.14), signatures drop 1",
+  "createdAt": "2026-12-25T08:47:29.590Z",
+  "durationMs": 3499,
+  "params": {
+    "signatures": 1,
+    "contentHash": "d20a3fe7",
+    "scenarios": true,
+    "reportsDir": "/home/user/ageborn/reports/sig1-release"
+  },
+  "checks": [
+    {
+      "id": "gate.G1",
+      "metric": "G1 Per-card rows",
+      "target": "win-rate delta of 0, or of the card's live row (paired): the estimate within ±6 at smoke (±3 at release) and its 95% CI within twice that; one-age window, tier V Balanced, L7; a new card against 0",
+      "value": "13 pass, 3 fail, 7 pending, 10 reported",
+      "verdict": "fail"
+    },
+    {
+      "id": "gate.G1P",
+      "metric": "G1P G1's probes",
+      "target": "an unchanged card in a changed baseline card's slot: drop − live with its estimate within the bound and its 95% CI within twice the bound (A18.17.14's G1 note and judging rule)",
+      "value": "0 pass, 0 fail, 5 pending, 0 reported",
+      "verdict": "skipped"
+    },
+    {
+      "id": "gate.G2",
+      "metric": "G2 Named counter",
+      "target": "≥ 60 in the drop's matrix, or the scenario passes (raiders: the raider scenario only; breakers of Cover and the testudo: G6's cut)",
+      "value": "160 of 162 pass, 1 not judged",
+      "verdict": "fail"
+    },
+    {
+      "id": "gate.G3",
+      "metric": "G3 Two answers",
+      "target": "two same-age answers ≥ 55, one costing no more",
+      "value": "48 of 61 pass",
+      "verdict": "fail"
+    },
+    {
+      "id": "gate.G4",
+      "metric": "G4 Distinctness",
+      "target": "no same-age fighting pair with profile r ≥ 0.92",
+      "value": "30 of 393 pairs at r ≥ 0.92",
+      "verdict": "fail"
+    },
+    {
+      "id": "gate.SIG",
+      "metric": "SIG Signatures per age",
+      "target": "one per card, distinct, ≥ 20 families per age",
+      "value": "3 pass, 0 fail, 0 pending, 0 reported",
+      "verdict": "pass"
+    },
+    {
+      "id": "gate.G5",
+      "metric": "G5 Exploit proxies",
+      "target": "A18.17.14 G5 ceilings vs tier VII, Short and Standard; `legion_screen` against its live row and `cover_ball` against the same cards on the live rules (+2 points)",
+      "value": "0 pass, 0 fail, 1 pending, 0 reported",
+      "verdict": "skipped"
+    },
+    {
+      "id": "gate.LEG",
+      "metric": "LEG The Legion's duels",
+      "target": "item 45 5.6: vs Ranged ≥ 65, Heavy vs it ≥ 65, Hoplite vs it 40-60",
+      "value": "0 pass, 0 fail, 0 pending, 0 reported",
+      "verdict": "info"
+    },
+    {
+      "id": "gate.G6",
+      "metric": "G6 Formations",
+      "target": "+2 to +8 points per card (a forced row in threes where the bots never link); a breaker takes the value to ≤ 0 or cuts ≥ 5",
+      "value": "0 pass, 0 fail, 1 pending, 0 reported",
+      "verdict": "skipped"
+    },
+    {
+      "id": "gate.G7",
+      "metric": "G7 Unchanged rows",
+      "target": "A18.12 and A2.14 rows on drop content",
+      "value": "16 pass, 0 fail, 0 pending, 2 reported",
+      "verdict": "pass"
+    },
+    {
+      "id": "gate.G8",
+      "metric": "G8 Item 13",
+      "target": "mono Heavy ≤ 35%; Heavy beats Infantry ≥ 65; Heavy share reported",
+      "value": "3 pass, 0 fail, 0 pending, 0 reported",
+      "verdict": "pass"
+    },
+    {
+      "id": "gate.G9",
+      "metric": "G9 Performance",
+      "target": "Full War bench per unit-tick within +15% (raw ratio reported; budget 850 ms); stress battle (SIG-VIEW)",
+      "value": "0 pass, 0 fail, 1 pending, 0 reported",
+      "verdict": "skipped"
+    },
+    {
+      "id": "gate.G10",
+      "metric": "G10 Readability",
+      "target": "captures of every tell (SIG-VIEW) and the owner's video check",
+      "value": "0 pass, 0 fail, 1 pending, 0 reported",
+      "verdict": "skipped"
+    },
+    {
+      "id": "gate.WP",
+      "metric": "WP War Path levels",
+      "target": "the new player's win rate on the Bronze and Medieval levels 1-3, drop against live, paired seeds (reported; review 9b, PLAN 10.2)",
+      "value": "0 pass, 0 fail, 1 pending, 0 reported",
+      "verdict": "skipped"
+    },
+    {
+      "id": "gate.RAID",
+      "metric": "RAID New-player raid report",
+      "target": "share of matches where raids dealt > 30% of the loser's base damage (reported)",
+      "value": "0 pass, 0 fail, 1 pending, 0 reported",
+      "verdict": "skipped"
+    },
+    {
+      "id": "gate.AI",
+      "metric": "AI AI rows (strength)",
+      "target": "the AI track's rows on drop content (reported)",
+      "value": "0 pass, 0 fail, 0 pending, 0 reported",
+      "verdict": "info"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "drop": 1,
+    "contentHash": "d20a3fe7",
+    "matrix": {
+      "file": "sig1-b0c59377",
+      "expected": "sig1-b0c59377",
+      "stale": false
+    },
+    "rows": [
+      {
+        "gate": "G1",
+        "row": "Win-rate delta, minotaur (bronze epic unit) [w1.bronze]",
+        "target": "estimate within ±3 points and its 95% CI within ±6, of 0 or of its live row (paired seeds)",
+        "value": "-0.5 pts [-2.4, 1.4]; live -0.1 pts [-2.2, 1.9]; drop − live -0.4 pts [-3.2, 2.4]",
+        "verdict": "pass",
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:44:45.392Z",
+        "source": "g1.bronze.minotaur/balance.json",
+        "note": "passes against 0"
+      },
+      {
+        "gate": "G1",
+        "row": "Win-rate delta, aulos_piper (bronze rare unit) [w1.bronze]",
+        "target": "estimate within ±3 points and its 95% CI within ±6, of 0 or of its live row (paired seeds)",
+        "value": "-0.1 pts [-0.7, 0.5]; live 0.3 pts [-0.3, 0.9]; drop − live -0.4 pts [-1.2, 0.4]",
+        "verdict": "pass",
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:41:58.938Z",
+        "source": "g1.bronze.aulos_piper/balance.json",
+        "note": "passes against 0"
+      },
+      {
+        "gate": "G1",
+        "row": "Win-rate delta, belly_bowman (bronze rare unit) [w1.bronze]",
+        "target": "estimate within ±3 points and its 95% CI within ±6, of 0 or of its live row (paired seeds)",
+        "value": "2.7 pts [0.6, 4.8]; live 1.5 pts [-0.5, 3.6]; drop − live 1.1 pts [-1.8, 4.1]",
+        "verdict": "pass",
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:39:11.592Z",
+        "source": "g1.bronze.belly_bowman/balance.json",
+        "note": "passes against 0"
+      },
+      {
+        "gate": "G1",
+        "row": "Win-rate delta, war_elephant (bronze common unit) [w1.bronze]",
+        "target": "estimate within ±3 points and its 95% CI within ±6, of 0 or of its live row (paired seeds)",
+        "value": "-1.1 pts [-3.1, 1.0]; live -1.6 pts [-3.6, 0.4]; drop − live 0.5 pts [-2.4, 3.5]",
+        "verdict": "pass",
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:36:11.107Z",
+        "source": "g1.bronze.war_elephant/balance.json",
+        "note": "passes against 0"
+      },
+      {
+        "gate": "G1",
+        "row": "Win-rate delta, thracian_raider (bronze common unit) [w1.bronze]",
+        "target": "estimate within ±3 points and its 95% CI within ±6, of 0 or of its live row (paired seeds)",
+        "value": "-3.3 pts [-5.5, -1.1]; live -10.3 pts [-12.4, -8.2]; drop − live 7.0 pts [3.9, 10.1]",
+        "verdict": "fail",
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:33:13.294Z",
+        "source": "g1.bronze.thracian_raider/balance.json"
+      },
+      {
+        "gate": "G1",
+        "row": "Win-rate delta, shield_bearer (bronze common unit) [w1.bronze]",
+        "target": "estimate within ±3 points and its 95% CI within ±6, of 0 or of its live row (paired seeds)",
+        "value": "-0.2 pts [-2.3, 2.0]; live -4.3 pts [-6.4, -2.2]; drop − live 4.2 pts [1.2, 7.1]",
+        "verdict": "pass",
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:30:16.322Z",
+        "source": "g1.bronze.shield_bearer/balance.json",
+        "note": "passes against 0"
+      },
+      {
+        "gate": "G1",
+        "row": "Win-rate delta, scorpion (bronze epic unit) [w1.bronze]",
+        "target": "estimate within ±3 points and its 95% CI within ±6, of 0 or of its live row (paired seeds)",
+        "value": "-0.1 pts [-2.0, 1.8]; live 0.9 pts [-1.1, 3.0]; drop − live -1.0 pts [-3.8, 1.7]",
+        "verdict": "pass",
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:27:15.053Z",
+        "source": "g1.bronze.scorpion/balance.json",
+        "note": "passes against 0"
+      },
+      {
+        "gate": "G1",
+        "row": "Win-rate delta, elk_chieftain (stone legendary unit) [w1.stone]",
+        "target": "estimate within ±3 points and its 95% CI within ±6, of 0 or of its live row (paired seeds)",
+        "value": "-2.5 pts [-4.6, -0.4]; live 9.5 pts [7.4, 11.6]; drop − live -12.0 pts [-15.0, -8.9]",
+        "verdict": "pass",
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:23:59.068Z",
+        "source": "g1.stone.elk_chieftain/balance.json",
+        "note": "passes against 0"
+      },
+      {
+        "gate": "G1",
+        "row": "Win-rate delta, beast_caller (stone epic unit) [w1.stone]",
+        "target": "estimate within ±3 points and its 95% CI within ±6, of 0 or of its live row (paired seeds)",
+        "value": "0.4 pts [-0.4, 1.3]; live 0.4 pts [-0.2, 1.1]; drop − live 0.0 pts [-1.0, 1.0]",
+        "verdict": "pass",
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:20:47.374Z",
+        "source": "g1.stone.beast_caller/balance.json",
+        "note": "passes against 0"
+      },
+      {
+        "gate": "G1",
+        "row": "Win-rate delta, boulder_hurler (stone rare unit) [w1.stone]",
+        "target": "estimate within ±3 points and its 95% CI within ±6, of 0 or of its live row (paired seeds)",
+        "value": "4.0 pts [2.0, 6.0]; live -0.1 pts [-2.1, 1.9]; drop − live 4.2 pts [1.3, 7.0]",
+        "verdict": "fail",
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:17:33.902Z",
+        "source": "g1.stone.boulder_hurler/balance.json"
+      },
+      {
+        "gate": "G1",
+        "row": "Win-rate delta, woolly_rhino (stone common unit) [w1.stone]",
+        "target": "estimate within ±3 points and its 95% CI within ±6, of 0 or of its live row (paired seeds)",
+        "value": "-1.9 pts [-4.0, 0.2]; live 1.6 pts [-0.5, 3.7]; drop − live -3.5 pts [-6.4, -0.7]",
+        "verdict": "pass",
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:14:22.016Z",
+        "source": "g1.stone.woolly_rhino/balance.json",
+        "note": "passes against 0"
+      },
+      {
+        "gate": "G1",
+        "row": "Win-rate delta, bolas_thrower (stone common unit) [w1.stone]",
+        "target": "estimate within ±3 points and its 95% CI within ±6, of 0 or of its live row (paired seeds)",
+        "value": "7.1 pts [5.0, 9.1]; live 6.1 pts [4.0, 8.2]; drop − live 1.0 pts [-1.9, 3.9]",
+        "verdict": "pass",
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:11:18.051Z",
+        "source": "g1.stone.bolas_thrower/balance.json",
+        "note": "passes against its live row"
+      },
+      {
+        "gate": "G1",
+        "row": "Win-rate delta, torch_runner (stone common unit) [w1.stone]",
+        "target": "estimate within ±3 points and its 95% CI within ±6, of 0 or of its live row (paired seeds)",
+        "value": "-3.9 pts [-6.1, -1.7]; live 14.5 pts [12.4, 16.7]; drop − live -18.4 pts [-21.5, -15.4]",
+        "verdict": "fail",
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:08:15.637Z",
+        "source": "g1.stone.torch_runner/balance.json"
+      },
+      {
+        "gate": "G1",
+        "row": "Win-rate delta, hide_shield (stone common unit) [w1.stone]",
+        "target": "estimate within ±3 points and its 95% CI within ±6, of 0 or of its live row (paired seeds)",
+        "value": "-0.8 pts [-2.9, 1.3]; live 6.9 pts [4.7, 9.0]; drop − live -7.6 pts [-10.5, -4.8]",
+        "verdict": "pass",
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:05:18.543Z",
+        "source": "g1.stone.hide_shield/balance.json",
+        "note": "passes against 0"
+      },
+      {
+        "gate": "G1",
+        "row": "Win-rate delta, hunting_wolves (stone common unit) [w1.stone]",
+        "target": "estimate within ±3 points and its 95% CI within ±6, of 0 or of its live row (paired seeds)",
+        "value": "-9.4 pts [-11.5, -7.3]; live -11.0 pts [-13.0, -8.9]; drop − live 1.6 pts [-1.3, 4.4]",
+        "verdict": "pass",
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:02:22.795Z",
+        "source": "g1.stone.hunting_wolves/balance.json",
+        "note": "passes against its live row"
+      },
+      {
+        "gate": "G1",
+        "row": "Win-rate delta, sabertooth (stone epic unit) [w1.stone]",
+        "target": "estimate within ±3 points and its 95% CI within ±6, of 0 or of its live row (paired seeds)",
+        "value": "-0.3 pts [-2.2, 1.6]; live -0.6 pts [-2.6, 1.4]; drop − live 0.4 pts [-2.3, 3.0]",
+        "verdict": "pass",
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T07:59:32.238Z",
+        "source": "g1.stone.sabertooth/balance.json",
+        "note": "passes against 0"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G1",
+        "row": "Win-rate delta, bonker (stone, rules)",
+        "target": "estimate within ±6 (smoke) and its 95% CI within ±12, w1 window",
+        "value": "control (in the baseline plan)",
+        "verdict": "info",
+        "note": "a baseline card has no card row (A2.14): G1's probe pelt_rager reads it (G1P)"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G1",
+        "row": "Win-rate delta, tuskback (stone, rules)",
+        "target": "estimate within ±6 (smoke) and its 95% CI within ±12, w1 window",
+        "value": "control (in the baseline plan)",
+        "verdict": "info",
+        "note": "a baseline card has no card row (A2.14); the mirror (G7) and its G6 swap-out row measure it"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G1",
+        "row": "Win-rate delta, spear_hunter (stone, rules)",
+        "target": "estimate within ±6 (smoke) and its 95% CI within ±12, w1 window",
+        "value": "control (in the baseline plan)",
+        "verdict": "info",
+        "note": "a baseline card has no card row (A2.14); the mirror (G7) and its G6 swap-out row measure it"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G1",
+        "row": "Win-rate delta, hoplite (bronze, rules)",
+        "target": "estimate within ±6 (smoke) and its 95% CI within ±12, w1 window",
+        "value": "control (in the baseline plan)",
+        "verdict": "info",
+        "note": "a baseline card has no card row (A2.14): G1's probe shield_bearer reads it (G1P)"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G1",
+        "row": "Win-rate delta, war_chariot (bronze, rules)",
+        "target": "estimate within ±6 (smoke) and its 95% CI within ±12, w1 window",
+        "value": "control (in the baseline plan)",
+        "verdict": "info",
+        "note": "a baseline card has no card row (A2.14); the mirror (G7) and its G6 swap-out row measure it"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G1",
+        "row": "Win-rate delta, phalangite (bronze, rules)",
+        "target": "estimate within ±6 (smoke) and its 95% CI within ±12, w1 window",
+        "value": "control (in the baseline plan)",
+        "verdict": "info",
+        "note": "a baseline card has no card row (A2.14); the mirror (G7) and its G6 swap-out row measure it"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G1",
+        "row": "Win-rate delta, legion (bronze, new)",
+        "target": "estimate within ±6 (smoke) and its 95% CI within ±12, w1 window",
+        "value": "-",
+        "verdict": "pending",
+        "note": "not measured yet"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G1",
+        "row": "Win-rate delta, footman (medieval, rules)",
+        "target": "estimate within ±6 (smoke) and its 95% CI within ±12, w1 window",
+        "value": "control (in the baseline plan)",
+        "verdict": "info",
+        "note": "a baseline card has no card row (A2.14): G1's probe squire_pair reads it (G1P)"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G1",
+        "row": "Win-rate delta, longbowman (medieval, rules)",
+        "target": "estimate within ±6 (smoke) and its 95% CI within ±12, w1 window",
+        "value": "control (in the baseline plan)",
+        "verdict": "info",
+        "note": "a baseline card has no card row (A2.14): G1's probe yeoman_archer reads it (G1P)"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G1",
+        "row": "Win-rate delta, destrier_knight (medieval, rules)",
+        "target": "estimate within ±6 (smoke) and its 95% CI within ±12, w1 window",
+        "value": "control (in the baseline plan)",
+        "verdict": "info",
+        "note": "a baseline card has no card row (A2.14): G1's probe greatsword_knight reads it (G1P)"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G1",
+        "row": "Win-rate delta, pikeman (medieval, rules)",
+        "target": "estimate within ±6 (smoke) and its 95% CI within ±12, w1 window",
+        "value": "control (in the baseline plan)",
+        "verdict": "info",
+        "note": "a baseline card has no card row (A2.14); the mirror (G7) and its G6 swap-out row measure it"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G1",
+        "row": "Win-rate delta, ursa_paladin (medieval, rules)",
+        "target": "estimate within ±6 (smoke) and its 95% CI within ±12, w1 window",
+        "value": "-",
+        "verdict": "pending",
+        "note": "not measured yet"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G1",
+        "row": "Win-rate delta, flailman (medieval, rules)",
+        "target": "estimate within ±6 (smoke) and its 95% CI within ±12, w1 window",
+        "value": "-",
+        "verdict": "pending",
+        "note": "not measured yet"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G1",
+        "row": "Win-rate delta, brigand (medieval, rules)",
+        "target": "estimate within ±6 (smoke) and its 95% CI within ±12, w1 window",
+        "value": "-",
+        "verdict": "pending",
+        "note": "not measured yet"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G1",
+        "row": "Win-rate delta, crossbowman (medieval, rules)",
+        "target": "estimate within ±6 (smoke) and its 95% CI within ±12, w1 window",
+        "value": "-",
+        "verdict": "pending",
+        "note": "not measured yet"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G1",
+        "row": "Win-rate delta, kennel_master (medieval, rules)",
+        "target": "estimate within ±6 (smoke) and its 95% CI within ±12, w1 window",
+        "value": "-",
+        "verdict": "pending",
+        "note": "not measured yet"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G1",
+        "row": "Win-rate delta, mangonel_cart (medieval, rules)",
+        "target": "estimate within ±6 (smoke) and its 95% CI within ±12, w1 window",
+        "value": "-",
+        "verdict": "pending",
+        "note": "not measured yet"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G1P",
+        "row": "pelt_rager for bonker",
+        "target": "drop − live: estimate within the bound and its 95% CI within twice the bound (paired seeds)",
+        "value": "-",
+        "verdict": "pending",
+        "note": "not measured yet"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G1P",
+        "row": "today's shield_bearer on the drop's content for hoplite",
+        "target": "drop − live: estimate within the bound and its 95% CI within twice the bound (paired seeds)",
+        "value": "-",
+        "verdict": "pending",
+        "note": "not measured yet"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G1P",
+        "row": "squire_pair for footman",
+        "target": "drop − live: estimate within the bound and its 95% CI within twice the bound (paired seeds)",
+        "value": "-",
+        "verdict": "pending",
+        "note": "not measured yet"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G1P",
+        "row": "yeoman_archer for longbowman",
+        "target": "drop − live: estimate within the bound and its 95% CI within twice the bound (paired seeds)",
+        "value": "-",
+        "verdict": "pending",
+        "note": "not measured yet"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G1P",
+        "row": "greatsword_knight for destrier_knight",
+        "target": "drop − live: estimate within the bound and its 95% CI within twice the bound (paired seeds)",
+        "value": "-",
+        "verdict": "pending",
+        "note": "not measured yet"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G2",
+        "row": "Named counters (all pairs)",
+        "target": "≥ 60.0% in the matrix, or the scenario passes",
+        "value": "160 of 162 pass, 1 not judged",
+        "verdict": "fail",
+        "summary": true
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G2",
+        "row": "spear_hunter vs mammoth_matriarch (riders)",
+        "target": "≥ 60.0%",
+        "value": "matrix 27.3%",
+        "verdict": "fail",
+        "note": "below 60 in the matrix; no scenario fits this family"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G2",
+        "row": "boulder_hurler vs mammoth_matriarch (riders)",
+        "target": "≥ 60.0%",
+        "value": "matrix 43.7%; scenario front: 38.8%",
+        "verdict": "fail",
+        "note": "scenario front: 38.8% (counter scores ≥ 60.0%); 7 × boulder_hurler vs 2 × mammoth_matriarch, both behind a front of 2 × bonker, both on Charge"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G2",
+        "row": "greatsword_knight vs war_hound (leap)",
+        "target": "≥ 60.0%",
+        "value": "matrix -",
+        "verdict": "skipped",
+        "note": "hidden card: no matrix row (its summoner is judged)"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G3",
+        "row": "Two answers (all cards)",
+        "target": "2 same-age answers ≥ 55.0%, one costing no more",
+        "value": "48 of 61 pass",
+        "verdict": "fail",
+        "summary": true
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G3",
+        "row": "bonker (stone, 50 g)",
+        "target": "2 answers, one ≤ its cost",
+        "value": "mammoth_matriarch 90.3% (350 g), woolly_rhino 83.7% (150 g), cave_bear 82.0% (200 g), tuskback 77.2% (150 g)",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G3",
+        "row": "mammoth_matriarch (stone, 350 g)",
+        "target": "2 answers, one ≤ its cost",
+        "value": "no answer ≥ 55",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G3",
+        "row": "torch_runner (stone, 50 g)",
+        "target": "2 answers, one ≤ its cost",
+        "value": "mammoth_matriarch 86.5% (350 g), cave_bear 82.7% (200 g), atlatl_thrower 74.6% (75 g), woolly_rhino 70.0% (150 g), pebbler 66.5% (75 g), tuskback 66.2% (150 g), rockfall_shaman 57.9% (200 g), bolas_thrower 57.8% (75 g), boulder_hurler 56.9% (100 g)",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G3",
+        "row": "pelt_rager (stone, 50 g)",
+        "target": "2 answers, one ≤ its cost",
+        "value": "mammoth_matriarch 89.6% (350 g), woolly_rhino 81.8% (150 g), cave_bear 79.9% (200 g), tuskback 72.5% (150 g)",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G3",
+        "row": "hoplite (bronze, 50 g)",
+        "target": "2 answers, one ≤ its cost",
+        "value": "bronze_colossus 88.8% (350 g), war_elephant 81.8% (150 g), war_chariot 79.2% (150 g), minotaur 73.6% (200 g), wooden_horse 69.9% (200 g)",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G3",
+        "row": "bronze_colossus (bronze, 350 g)",
+        "target": "2 answers, one ≤ its cost",
+        "value": "belly_bowman 89.6% (100 g)",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G3",
+        "row": "shield_bearer (bronze, 50 g)",
+        "target": "2 answers, one ≤ its cost",
+        "value": "bronze_colossus 88.6% (350 g), war_elephant 84.7% (150 g), war_chariot 80.8% (150 g), minotaur 77.0% (200 g), wooden_horse 71.6% (200 g), hydra 67.0% (350 g), amazon_rider 59.7% (200 g)",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G3",
+        "row": "thracian_raider (bronze, 50 g)",
+        "target": "2 answers, one ≤ its cost",
+        "value": "bronze_colossus 82.8% (350 g), cretan_archer 80.1% (75 g), javelineer 68.4% (75 g), war_chariot 67.3% (150 g), war_elephant 67.1% (150 g), wooden_horse 65.8% (200 g), scorpion 62.1% (200 g), minotaur 60.8% (200 g), belly_bowman 60.7% (100 g), rhodian_slingers 60.1% (75 g), discus_thrower 59.9% (75 g)",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G3",
+        "row": "wooden_horse (bronze, 200 g)",
+        "target": "2 answers, one ≤ its cost",
+        "value": "bronze_colossus 85.8% (350 g)",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G3",
+        "row": "footman (medieval, 50 g)",
+        "target": "2 answers, one ≤ its cost",
+        "value": "greatsword_knight 76.3% (150 g), ursa_paladin 76.0% (350 g), kennel_master 74.0% (110 g), lindworm 73.8% (350 g), destrier_knight 71.1% (150 g), siege_belfry 67.3% (200 g)",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G3",
+        "row": "flailman (medieval, 50 g)",
+        "target": "2 answers, one ≤ its cost",
+        "value": "greatsword_knight 76.3% (150 g), ursa_paladin 76.0% (350 g), kennel_master 74.0% (110 g), lindworm 73.8% (350 g), destrier_knight 71.1% (150 g), siege_belfry 71.0% (200 g)",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G3",
+        "row": "kennel_master (medieval, 110 g)",
+        "target": "2 answers, one ≤ its cost",
+        "value": "yeoman_archer 85.8% (75 g)",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G3",
+        "row": "siege_belfry (medieval, 200 g)",
+        "target": "2 answers, one ≤ its cost",
+        "value": "kennel_master 61.4% (110 g)",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G4",
+        "row": "Counter twins among fighting cards",
+        "target": "no pair r ≥ 0.92",
+        "value": "30 of 393 pairs at r ≥ 0.92",
+        "verdict": "fail",
+        "summary": true
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G4",
+        "row": "footman and flailman (medieval)",
+        "target": "r < 0.92",
+        "value": "r = 0.997",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G4",
+        "row": "tuskback and woolly_rhino (stone)",
+        "target": "r < 0.92",
+        "value": "r = 0.993",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G4",
+        "row": "war_chariot and war_elephant (bronze)",
+        "target": "r < 0.92",
+        "value": "r = 0.992",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G4",
+        "row": "bonker and pelt_rager (stone)",
+        "target": "r < 0.92",
+        "value": "r = 0.991",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G4",
+        "row": "longbowman and crossbowman (medieval)",
+        "target": "r < 0.92",
+        "value": "r = 0.989",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G4",
+        "row": "destrier_knight and greatsword_knight (medieval)",
+        "target": "r < 0.92",
+        "value": "r = 0.986",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G4",
+        "row": "rhodian_slingers and discus_thrower (bronze)",
+        "target": "r < 0.92",
+        "value": "r = 0.985",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G4",
+        "row": "tuskback and cave_bear (stone)",
+        "target": "r < 0.92",
+        "value": "r = 0.984",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G4",
+        "row": "war_elephant and minotaur (bronze)",
+        "target": "r < 0.92",
+        "value": "r = 0.983",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G4",
+        "row": "shield_bearer and legion (bronze)",
+        "target": "r < 0.92",
+        "value": "r = 0.976",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G4",
+        "row": "hoplite and shield_bearer (bronze)",
+        "target": "r < 0.92",
+        "value": "r = 0.975",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G4",
+        "row": "scorpion and discus_thrower (bronze)",
+        "target": "r < 0.92",
+        "value": "r = 0.974",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G4",
+        "row": "war_chariot and minotaur (bronze)",
+        "target": "r < 0.92",
+        "value": "r = 0.974",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G4",
+        "row": "bonker and hide_shield (stone)",
+        "target": "r < 0.92",
+        "value": "r = 0.970",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G4",
+        "row": "sabertooth and pelt_rager (stone)",
+        "target": "r < 0.92",
+        "value": "r = 0.968",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G4",
+        "row": "hide_shield and pelt_rager (stone)",
+        "target": "r < 0.92",
+        "value": "r = 0.967",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G4",
+        "row": "hoplite and legion (bronze)",
+        "target": "r < 0.92",
+        "value": "r = 0.966",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G4",
+        "row": "ursa_paladin and lindworm (medieval)",
+        "target": "r < 0.92",
+        "value": "r = 0.964",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G4",
+        "row": "woolly_rhino and cave_bear (stone)",
+        "target": "r < 0.92",
+        "value": "r = 0.961",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G4",
+        "row": "bonker and sabertooth (stone)",
+        "target": "r < 0.92",
+        "value": "r = 0.959",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G4",
+        "row": "pikeman and warhammer_sergeant (medieval)",
+        "target": "r < 0.92",
+        "value": "r = 0.955",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G4",
+        "row": "hunting_wolves and hide_shield (stone)",
+        "target": "r < 0.92",
+        "value": "r = 0.950",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G4",
+        "row": "sabertooth and hunting_wolves (stone)",
+        "target": "r < 0.92",
+        "value": "r = 0.946",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G4",
+        "row": "hoplite and amazon_rider (bronze)",
+        "target": "r < 0.92",
+        "value": "r = 0.945",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G4",
+        "row": "scorpion and rhodian_slingers (bronze)",
+        "target": "r < 0.92",
+        "value": "r = 0.939",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G4",
+        "row": "sabertooth and hide_shield (stone)",
+        "target": "r < 0.92",
+        "value": "r = 0.938",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G4",
+        "row": "shield_bearer and amazon_rider (bronze)",
+        "target": "r < 0.92",
+        "value": "r = 0.925",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G4",
+        "row": "ursa_paladin and greatsword_knight (medieval)",
+        "target": "r < 0.92",
+        "value": "r = 0.925",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G4",
+        "row": "destrier_knight and lindworm (medieval)",
+        "target": "r < 0.92",
+        "value": "r = 0.924",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G4",
+        "row": "bonker and hunting_wolves (stone)",
+        "target": "r < 0.92",
+        "value": "r = 0.921",
+        "verdict": "fail"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "SIG",
+        "row": "stone: signatures",
+        "target": "one per card, distinct, ≥ 20 families",
+        "value": "20 families",
+        "verdict": "pass"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "SIG",
+        "row": "bronze: signatures",
+        "target": "one per card, distinct, ≥ 20 families",
+        "value": "21 families",
+        "verdict": "pass"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "SIG",
+        "row": "medieval: signatures",
+        "target": "one per card, distinct, ≥ 20 families",
+        "value": "20 families",
+        "verdict": "pass"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G5",
+        "row": "Exploit proxies",
+        "target": "A18.17.14 G5 ceilings vs tier VII, Short and Standard; `legion_screen` against its live row and `cover_ball` against the same cards on the live rules (+2 points)",
+        "value": "-",
+        "verdict": "pending",
+        "note": "no drop report yet"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G6",
+        "row": "Formations",
+        "target": "+2 to +8 points per card (a forced row in threes where the bots never link); a breaker takes the value to ≤ 0 or cuts ≥ 5",
+        "value": "-",
+        "verdict": "pending",
+        "note": "no drop report yet"
+      },
+      {
+        "gate": "G7",
+        "row": "Matches that crashed [w1.bronze] (balance, g1.bronze.minotaur)",
+        "target": "0",
+        "value": "0 of 4000",
+        "verdict": "pass",
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:44:45.392Z",
+        "source": "g1.bronze.minotaur/balance.json"
+      },
+      {
+        "gate": "G7",
+        "row": "Damage per gold per card [w1.bronze]",
+        "target": "reported, not gated",
+        "value": "8 cards, see table",
+        "verdict": "info",
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:44:45.392Z",
+        "source": "g1.bronze.minotaur/balance.json"
+      },
+      {
+        "gate": "G7",
+        "row": "Matches that crashed [w1.bronze] (balance, g1.bronze.aulos_piper)",
+        "target": "0",
+        "value": "0 of 4000",
+        "verdict": "pass",
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:41:58.938Z",
+        "source": "g1.bronze.aulos_piper/balance.json"
+      },
+      {
+        "gate": "G7",
+        "row": "Matches that crashed [w1.bronze] (balance, g1.bronze.belly_bowman)",
+        "target": "0",
+        "value": "0 of 4000",
+        "verdict": "pass",
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:39:11.592Z",
+        "source": "g1.bronze.belly_bowman/balance.json"
+      },
+      {
+        "gate": "G7",
+        "row": "Matches that crashed [w1.bronze] (balance, g1.bronze.war_elephant)",
+        "target": "0",
+        "value": "0 of 4000",
+        "verdict": "pass",
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:36:11.107Z",
+        "source": "g1.bronze.war_elephant/balance.json"
+      },
+      {
+        "gate": "G7",
+        "row": "Matches that crashed [w1.bronze] (balance, g1.bronze.thracian_raider)",
+        "target": "0",
+        "value": "0 of 4000",
+        "verdict": "pass",
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:33:13.294Z",
+        "source": "g1.bronze.thracian_raider/balance.json"
+      },
+      {
+        "gate": "G7",
+        "row": "Matches that crashed [w1.bronze] (balance, g1.bronze.shield_bearer)",
+        "target": "0",
+        "value": "0 of 4000",
+        "verdict": "pass",
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:30:16.322Z",
+        "source": "g1.bronze.shield_bearer/balance.json"
+      },
+      {
+        "gate": "G7",
+        "row": "Matches that crashed [w1.bronze] (balance, g1.bronze.scorpion)",
+        "target": "0",
+        "value": "0 of 4000",
+        "verdict": "pass",
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:27:15.053Z",
+        "source": "g1.bronze.scorpion/balance.json"
+      },
+      {
+        "gate": "G7",
+        "row": "Matches that crashed [w1.stone] (balance, g1.stone.elk_chieftain)",
+        "target": "0",
+        "value": "0 of 4000",
+        "verdict": "pass",
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:23:59.068Z",
+        "source": "g1.stone.elk_chieftain/balance.json"
+      },
+      {
+        "gate": "G7",
+        "row": "Damage per gold per card [w1.stone]",
+        "target": "reported, not gated",
+        "value": "8 cards, see table",
+        "verdict": "info",
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:23:59.068Z",
+        "source": "g1.stone.elk_chieftain/balance.json"
+      },
+      {
+        "gate": "G7",
+        "row": "Matches that crashed [w1.stone] (balance, g1.stone.beast_caller)",
+        "target": "0",
+        "value": "0 of 4000",
+        "verdict": "pass",
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:20:47.374Z",
+        "source": "g1.stone.beast_caller/balance.json"
+      },
+      {
+        "gate": "G7",
+        "row": "Matches that crashed [w1.stone] (balance, g1.stone.boulder_hurler)",
+        "target": "0",
+        "value": "0 of 4000",
+        "verdict": "pass",
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:17:33.902Z",
+        "source": "g1.stone.boulder_hurler/balance.json"
+      },
+      {
+        "gate": "G7",
+        "row": "Matches that crashed [w1.stone] (balance, g1.stone.woolly_rhino)",
+        "target": "0",
+        "value": "0 of 4000",
+        "verdict": "pass",
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:14:22.016Z",
+        "source": "g1.stone.woolly_rhino/balance.json"
+      },
+      {
+        "gate": "G7",
+        "row": "Matches that crashed [w1.stone] (balance, g1.stone.bolas_thrower)",
+        "target": "0",
+        "value": "0 of 4000",
+        "verdict": "pass",
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:11:18.051Z",
+        "source": "g1.stone.bolas_thrower/balance.json"
+      },
+      {
+        "gate": "G7",
+        "row": "Matches that crashed [w1.stone] (balance, g1.stone.torch_runner)",
+        "target": "0",
+        "value": "0 of 4000",
+        "verdict": "pass",
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:08:15.637Z",
+        "source": "g1.stone.torch_runner/balance.json"
+      },
+      {
+        "gate": "G7",
+        "row": "Matches that crashed [w1.stone] (balance, g1.stone.hide_shield)",
+        "target": "0",
+        "value": "0 of 4000",
+        "verdict": "pass",
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:05:18.543Z",
+        "source": "g1.stone.hide_shield/balance.json"
+      },
+      {
+        "gate": "G7",
+        "row": "Matches that crashed [w1.stone] (balance, g1.stone.hunting_wolves)",
+        "target": "0",
+        "value": "0 of 4000",
+        "verdict": "pass",
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:02:22.795Z",
+        "source": "g1.stone.hunting_wolves/balance.json"
+      },
+      {
+        "gate": "G7",
+        "row": "Matches that crashed [w1.stone] (balance, g1.stone.sabertooth)",
+        "target": "0",
+        "value": "0 of 4000",
+        "verdict": "pass",
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T07:59:32.238Z",
+        "source": "g1.stone.sabertooth/balance.json"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G8",
+        "row": "stone: Heavy Commons vs bonker",
+        "target": "≥ 65.0% each",
+        "value": "tuskback 77.2%, woolly_rhino 83.7%",
+        "verdict": "pass"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G8",
+        "row": "bronze: Heavy Commons vs hoplite",
+        "target": "≥ 65.0% each",
+        "value": "war_chariot 79.2%, war_elephant 81.8%",
+        "verdict": "pass"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G8",
+        "row": "medieval: Heavy Commons vs footman",
+        "target": "≥ 65.0% each",
+        "value": "destrier_knight 71.1%, greatsword_knight 76.3%",
+        "verdict": "pass"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G9",
+        "row": "Performance",
+        "target": "Full War bench per unit-tick within +15% (raw ratio reported; budget 850 ms); stress battle (SIG-VIEW)",
+        "value": "-",
+        "verdict": "pending",
+        "note": "no drop report yet"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "G10",
+        "row": "Readability",
+        "target": "captures of every tell (SIG-VIEW) and the owner's video check",
+        "value": "-",
+        "verdict": "pending",
+        "note": "SIG-VIEW captures and the owner's video check"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "WP",
+        "row": "War Path levels",
+        "target": "the new player's win rate on the Bronze and Medieval levels 1-3, drop against live, paired seeds (reported; review 9b, PLAN 10.2)",
+        "value": "-",
+        "verdict": "pending",
+        "note": "no drop report yet"
+      },
+      {
+        "contentHash": "d20a3fe7",
+        "date": "2026-12-25T08:47:29.590Z",
+        "source": "static",
+        "gate": "RAID",
+        "row": "New-player raid report",
+        "target": "share of matches where raids dealt > 30% of the loser's base damage (reported)",
+        "value": "-",
+        "verdict": "pending",
+        "note": "no drop report yet"
+      }
+    ],
+    "g2": [
+      {
+        "card": "bonker",
+        "age": "stone",
+        "family": "shove",
+        "counter": "tuskback",
+        "matrixBp": 7723,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "bonker",
+        "age": "stone",
+        "family": "shove",
+        "counter": "woolly_rhino",
+        "matrixBp": 8373,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "bonker",
+        "age": "stone",
+        "family": "shove",
+        "counter": "cave_bear",
+        "matrixBp": 8196,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "pebbler",
+        "age": "stone",
+        "family": "ricochet",
+        "counter": "hide_shield",
+        "matrixBp": 7116,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "pebbler",
+        "age": "stone",
+        "family": "ricochet",
+        "counter": "atlatl_thrower",
+        "matrixBp": 9118,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "pebbler",
+        "age": "stone",
+        "family": "ricochet",
+        "counter": "sabertooth",
+        "matrixBp": 7050,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "tuskback",
+        "age": "stone",
+        "family": "momentum",
+        "counter": "spear_hunter",
+        "matrixBp": 7856,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "tuskback",
+        "age": "stone",
+        "family": "momentum",
+        "counter": "boulder_hurler",
+        "matrixBp": 7733,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "tuskback",
+        "age": "stone",
+        "family": "momentum",
+        "counter": "hunting_wolves",
+        "matrixBp": 2786,
+        "scenario": {
+          "kind": "charge",
+          "threat": "tuskback",
+          "counter": "hunting_wolves",
+          "pass": true,
+          "value": 8917.8,
+          "shown": "89.2%",
+          "target": "counter scores ≥ 60.0%",
+          "note": "15 × hunting_wolves holding at 450 vs 5 × tuskback charging in from p 250 at full run-up; 15 charge swings over 5 runs",
+          "seeds": 5
+        },
+        "verdict": "pass",
+        "note": "scenario charge: 89.2% (counter scores ≥ 60.0%); 15 × hunting_wolves holding at 450 vs 5 × tuskback charging in from p 250 at full run-up; 15 charge swings over 5 runs"
+      },
+      {
+        "card": "spear_hunter",
+        "age": "stone",
+        "family": "reach",
+        "counter": "bonker",
+        "matrixBp": 7260,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "spear_hunter",
+        "age": "stone",
+        "family": "reach",
+        "counter": "hunting_wolves",
+        "matrixBp": 6678,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "spear_hunter",
+        "age": "stone",
+        "family": "reach",
+        "counter": "pebbler",
+        "matrixBp": 6618,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "drum_shaman",
+        "age": "stone",
+        "family": "aura",
+        "counter": "sabertooth",
+        "matrixBp": 9284,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "drum_shaman",
+        "age": "stone",
+        "family": "aura",
+        "counter": "atlatl_thrower",
+        "matrixBp": 10000,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "drum_shaman",
+        "age": "stone",
+        "family": "aura",
+        "counter": "rockfall_shaman",
+        "matrixBp": 10000,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "sabertooth",
+        "age": "stone",
+        "family": "leap",
+        "counter": "cave_bear",
+        "matrixBp": 7766,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "sabertooth",
+        "age": "stone",
+        "family": "leap",
+        "counter": "woolly_rhino",
+        "matrixBp": 6843,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "sabertooth",
+        "age": "stone",
+        "family": "leap",
+        "counter": "tuskback",
+        "matrixBp": 6930,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "mammoth_matriarch",
+        "age": "stone",
+        "family": "riders",
+        "counter": "spear_hunter",
+        "matrixBp": 2730,
+        "scenario": null,
+        "verdict": "fail",
+        "note": "below 60 in the matrix; no scenario fits this family"
+      },
+      {
+        "card": "mammoth_matriarch",
+        "age": "stone",
+        "family": "riders",
+        "counter": "boulder_hurler",
+        "matrixBp": 4374,
+        "scenario": {
+          "kind": "front",
+          "threat": "mammoth_matriarch",
+          "counter": "boulder_hurler",
+          "pass": false,
+          "value": 3883.6,
+          "shown": "38.8%",
+          "target": "counter scores ≥ 60.0%",
+          "note": "7 × boulder_hurler vs 2 × mammoth_matriarch, both behind a front of 2 × bonker, both on Charge",
+          "seeds": 5
+        },
+        "verdict": "fail",
+        "note": "scenario front: 38.8% (counter scores ≥ 60.0%); 7 × boulder_hurler vs 2 × mammoth_matriarch, both behind a front of 2 × bonker, both on Charge"
+      },
+      {
+        "card": "hunting_wolves",
+        "age": "stone",
+        "family": "squad",
+        "counter": "woolly_rhino",
+        "matrixBp": 7254,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "hunting_wolves",
+        "age": "stone",
+        "family": "squad",
+        "counter": "cave_bear",
+        "matrixBp": 7725,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "hide_shield",
+        "age": "stone",
+        "family": "cover",
+        "counter": "atlatl_thrower",
+        "matrixBp": 3640,
+        "scenario": {
+          "kind": "cover",
+          "threat": "hide_shield",
+          "counter": "atlatl_thrower",
+          "pass": false,
+          "value": 5890.6,
+          "shown": "58.9%",
+          "target": "counter scores ≥ 60.0%",
+          "note": "5 × atlatl_thrower vs a wall of 3 × hide_shield with 3 × pebbler behind (375 gold), both behind 3 × bonker; 0 glances; a straight shooter (pebbler) of the same gold scores 26.4%",
+          "seeds": 5
+        },
+        "verdict": "pass",
+        "note": "breaker (G6's cut, cover.off.hide_shield): value 0.0 against it, 13.0 against pebbler (cut 13.0; passes at ≤ 0 or a cut ≥ 5); at equal gold (scenario cover): 58.9%",
+        "breaker": {
+          "off": "cover.off.hide_shield",
+          "neutral": {
+            "kind": "shieldWall",
+            "age": "stone",
+            "opponent": "pebbler",
+            "what": "neutral",
+            "onBp": 7363.8,
+            "offBp": 6062.6,
+            "value": 13.011999999999999,
+            "cut": null
+          },
+          "breaker": {
+            "kind": "shieldWall",
+            "age": "stone",
+            "opponent": "atlatl_thrower",
+            "what": "named counter",
+            "onBp": 4109.4,
+            "offBp": 4109.4,
+            "value": 0,
+            "cut": 13.011999999999999
+          },
+          "pass": true
+        }
+      },
+      {
+        "card": "hide_shield",
+        "age": "stone",
+        "family": "cover",
+        "counter": "rockfall_shaman",
+        "matrixBp": 2342,
+        "scenario": {
+          "kind": "cover",
+          "threat": "hide_shield",
+          "counter": "rockfall_shaman",
+          "pass": false,
+          "value": 2844,
+          "shown": "28.4%",
+          "target": "counter scores ≥ 60.0%",
+          "note": "2 × rockfall_shaman vs a wall of 3 × hide_shield with 3 × pebbler behind (375 gold), both behind 3 × bonker; 45 glances; a straight shooter (pebbler) of the same gold scores 26.4%",
+          "seeds": 5
+        },
+        "verdict": "pass",
+        "note": "breaker (G6's cut, cover.off.hide_shield): value 1.0 against it, 13.0 against pebbler (cut 12.0; passes at ≤ 0 or a cut ≥ 5); at equal gold (scenario cover): 28.4%",
+        "breaker": {
+          "off": "cover.off.hide_shield",
+          "neutral": {
+            "kind": "shieldWall",
+            "age": "stone",
+            "opponent": "pebbler",
+            "what": "neutral",
+            "onBp": 7363.8,
+            "offBp": 6062.6,
+            "value": 13.011999999999999,
+            "cut": null
+          },
+          "breaker": {
+            "kind": "shieldWall",
+            "age": "stone",
+            "opponent": "rockfall_shaman",
+            "what": "named counter",
+            "onBp": 7156,
+            "offBp": 7052,
+            "value": 1.04,
+            "cut": 11.971999999999998
+          },
+          "pass": true
+        }
+      },
+      {
+        "card": "hide_shield",
+        "age": "stone",
+        "family": "cover",
+        "counter": "boulder_hurler",
+        "matrixBp": 2749,
+        "scenario": {
+          "kind": "cover",
+          "threat": "hide_shield",
+          "counter": "boulder_hurler",
+          "pass": false,
+          "value": 2071.4,
+          "shown": "20.7%",
+          "target": "counter scores ≥ 60.0%",
+          "note": "4 × boulder_hurler vs a wall of 3 × hide_shield with 3 × pebbler behind (375 gold), both behind 3 × bonker; 0 glances; a straight shooter (pebbler) of the same gold scores 26.4%",
+          "seeds": 5
+        },
+        "verdict": "pass",
+        "note": "breaker (G6's cut, cover.off.hide_shield): value 0.0 against it, 13.0 against pebbler (cut 13.0; passes at ≤ 0 or a cut ≥ 5); at equal gold (scenario cover): 20.7%",
+        "breaker": {
+          "off": "cover.off.hide_shield",
+          "neutral": {
+            "kind": "shieldWall",
+            "age": "stone",
+            "opponent": "pebbler",
+            "what": "neutral",
+            "onBp": 7363.8,
+            "offBp": 6062.6,
+            "value": 13.011999999999999,
+            "cut": null
+          },
+          "breaker": {
+            "kind": "shieldWall",
+            "age": "stone",
+            "opponent": "boulder_hurler",
+            "what": "named counter",
+            "onBp": 7928.6,
+            "offBp": 7928.6,
+            "value": 0,
+            "cut": 13.011999999999999
+          },
+          "pass": true
+        }
+      },
+      {
+        "card": "hide_shield",
+        "age": "stone",
+        "family": "cover",
+        "counter": "tuskback",
+        "matrixBp": 8016,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "torch_runner",
+        "age": "stone",
+        "family": "raider",
+        "counter": "bonker",
+        "matrixBp": 4748,
+        "scenario": {
+          "kind": "raider",
+          "threat": "torch_runner",
+          "counter": "bonker",
+          "pass": true,
+          "value": 0,
+          "shown": "raid kept 0%",
+          "target": "≤ 25% of the open raid",
+          "note": "14 × torch_runner vs 14 × bonker holding its gate; raid 0 of 3600 base HP per run; counter scores 83.4%; 0 run-pasts",
+          "seeds": 5
+        },
+        "verdict": "pass",
+        "note": "raider scenario (the matrix does not judge raiders): raid kept 0% (≤ 25% of the open raid); 14 × torch_runner vs 14 × bonker holding its gate; raid 0 of 3600 base HP per run; counter scores 83.4%; 0 run-pasts"
+      },
+      {
+        "card": "torch_runner",
+        "age": "stone",
+        "family": "raider",
+        "counter": "hide_shield",
+        "matrixBp": 4518,
+        "scenario": {
+          "kind": "raider",
+          "threat": "torch_runner",
+          "counter": "hide_shield",
+          "pass": true,
+          "value": 0,
+          "shown": "raid kept 0%",
+          "target": "≤ 25% of the open raid",
+          "note": "14 × torch_runner vs 14 × hide_shield holding its gate; raid 0 of 3600 base HP per run; counter scores 86.6%; 0 run-pasts",
+          "seeds": 5
+        },
+        "verdict": "pass",
+        "note": "raider scenario (the matrix does not judge raiders): raid kept 0% (≤ 25% of the open raid); 14 × torch_runner vs 14 × hide_shield holding its gate; raid 0 of 3600 base HP per run; counter scores 86.6%; 0 run-pasts"
+      },
+      {
+        "card": "torch_runner",
+        "age": "stone",
+        "family": "raider",
+        "counter": "hunting_wolves",
+        "matrixBp": 4052,
+        "scenario": {
+          "kind": "raider",
+          "threat": "torch_runner",
+          "counter": "hunting_wolves",
+          "pass": true,
+          "value": 0,
+          "shown": "raid kept 0%",
+          "target": "≤ 25% of the open raid",
+          "note": "14 × torch_runner vs 14 × hunting_wolves holding its gate; raid 0 of 3600 base HP per run; counter scores 87.1%; 0 run-pasts",
+          "seeds": 5
+        },
+        "verdict": "pass",
+        "note": "raider scenario (the matrix does not judge raiders): raid kept 0% (≤ 25% of the open raid); 14 × torch_runner vs 14 × hunting_wolves holding its gate; raid 0 of 3600 base HP per run; counter scores 87.1%; 0 run-pasts"
+      },
+      {
+        "card": "bolas_thrower",
+        "age": "stone",
+        "family": "snag",
+        "counter": "hide_shield",
+        "matrixBp": 8959,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "bolas_thrower",
+        "age": "stone",
+        "family": "snag",
+        "counter": "atlatl_thrower",
+        "matrixBp": 9758,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "bolas_thrower",
+        "age": "stone",
+        "family": "snag",
+        "counter": "sabertooth",
+        "matrixBp": 8947,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "woolly_rhino",
+        "age": "stone",
+        "family": "hardened",
+        "counter": "boulder_hurler",
+        "matrixBp": 8773,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "woolly_rhino",
+        "age": "stone",
+        "family": "hardened",
+        "counter": "spear_hunter",
+        "matrixBp": 8666,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "woolly_rhino",
+        "age": "stone",
+        "family": "hardened",
+        "counter": "cave_bear",
+        "matrixBp": 7233,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "atlatl_thrower",
+        "age": "stone",
+        "family": "longRange",
+        "counter": "sabertooth",
+        "matrixBp": 7368,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "atlatl_thrower",
+        "age": "stone",
+        "family": "longRange",
+        "counter": "mammoth_matriarch",
+        "matrixBp": 9107,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "boulder_hurler",
+        "age": "stone",
+        "family": "shatter",
+        "counter": "bonker",
+        "matrixBp": 7321,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "boulder_hurler",
+        "age": "stone",
+        "family": "shatter",
+        "counter": "hunting_wolves",
+        "matrixBp": 7124,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "boulder_hurler",
+        "age": "stone",
+        "family": "shatter",
+        "counter": "sabertooth",
+        "matrixBp": 7456,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "herbalist",
+        "age": "stone",
+        "family": "heal",
+        "counter": "sabertooth",
+        "matrixBp": 9347,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "herbalist",
+        "age": "stone",
+        "family": "heal",
+        "counter": "atlatl_thrower",
+        "matrixBp": 10000,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "herbalist",
+        "age": "stone",
+        "family": "heal",
+        "counter": "rockfall_shaman",
+        "matrixBp": 8932,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "pelt_rager",
+        "age": "stone",
+        "family": "frenzy",
+        "counter": "woolly_rhino",
+        "matrixBp": 8176,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "pelt_rager",
+        "age": "stone",
+        "family": "frenzy",
+        "counter": "tuskback",
+        "matrixBp": 7249,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "pelt_rager",
+        "age": "stone",
+        "family": "frenzy",
+        "counter": "cave_bear",
+        "matrixBp": 7993,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "beast_caller",
+        "age": "stone",
+        "family": "summon",
+        "counter": "pebbler",
+        "matrixBp": 9700,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "beast_caller",
+        "age": "stone",
+        "family": "summon",
+        "counter": "sabertooth",
+        "matrixBp": 8909,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "beast_caller",
+        "age": "stone",
+        "family": "summon",
+        "counter": "atlatl_thrower",
+        "matrixBp": 10000,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "cave_bear",
+        "age": "stone",
+        "family": "daze",
+        "counter": "spear_hunter",
+        "matrixBp": 7670,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "cave_bear",
+        "age": "stone",
+        "family": "daze",
+        "counter": "boulder_hurler",
+        "matrixBp": 8214,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "cave_bear",
+        "age": "stone",
+        "family": "daze",
+        "counter": "mammoth_matriarch",
+        "matrixBp": 8109,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "rockfall_shaman",
+        "age": "stone",
+        "family": "callIn",
+        "counter": "sabertooth",
+        "matrixBp": 8245,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "rockfall_shaman",
+        "age": "stone",
+        "family": "callIn",
+        "counter": "atlatl_thrower",
+        "matrixBp": 7948,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "elk_chieftain",
+        "age": "stone",
+        "family": "warCry",
+        "counter": "spear_hunter",
+        "matrixBp": 8532,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "elk_chieftain",
+        "age": "stone",
+        "family": "warCry",
+        "counter": "boulder_hurler",
+        "matrixBp": 9155,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "hoplite",
+        "age": "bronze",
+        "family": "shove",
+        "counter": "war_chariot",
+        "matrixBp": 7915,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "hoplite",
+        "age": "bronze",
+        "family": "shove",
+        "counter": "war_elephant",
+        "matrixBp": 8178,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "hoplite",
+        "age": "bronze",
+        "family": "shove",
+        "counter": "minotaur",
+        "matrixBp": 7363,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "javelineer",
+        "age": "bronze",
+        "family": "pierce",
+        "counter": "shield_bearer",
+        "matrixBp": 7517,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "javelineer",
+        "age": "bronze",
+        "family": "pierce",
+        "counter": "cretan_archer",
+        "matrixBp": 9163,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "javelineer",
+        "age": "bronze",
+        "family": "pierce",
+        "counter": "amazon_rider",
+        "matrixBp": 6550,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "war_chariot",
+        "age": "bronze",
+        "family": "momentum",
+        "counter": "phalangite",
+        "matrixBp": 8019,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "war_chariot",
+        "age": "bronze",
+        "family": "momentum",
+        "counter": "belly_bowman",
+        "matrixBp": 8151,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "phalangite",
+        "age": "bronze",
+        "family": "reach",
+        "counter": "hoplite",
+        "matrixBp": 6867,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "phalangite",
+        "age": "bronze",
+        "family": "reach",
+        "counter": "shield_bearer",
+        "matrixBp": 6735,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "phalangite",
+        "age": "bronze",
+        "family": "reach",
+        "counter": "javelineer",
+        "matrixBp": 6619,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "standard_bearer",
+        "age": "bronze",
+        "family": "aura",
+        "counter": "amazon_rider",
+        "matrixBp": 9236,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "standard_bearer",
+        "age": "bronze",
+        "family": "aura",
+        "counter": "cretan_archer",
+        "matrixBp": 10000,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "standard_bearer",
+        "age": "bronze",
+        "family": "aura",
+        "counter": "scorpion",
+        "matrixBp": 10000,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "scorpion",
+        "age": "bronze",
+        "family": "siegeRange",
+        "counter": "amazon_rider",
+        "matrixBp": 8720,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "scorpion",
+        "age": "bronze",
+        "family": "siegeRange",
+        "counter": "cretan_archer",
+        "matrixBp": 8566,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "bronze_colossus",
+        "age": "bronze",
+        "family": "deathBlast",
+        "counter": "belly_bowman",
+        "matrixBp": 8961,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "shield_bearer",
+        "age": "bronze",
+        "family": "cover",
+        "counter": "cretan_archer",
+        "matrixBp": 3617,
+        "scenario": {
+          "kind": "cover",
+          "threat": "shield_bearer",
+          "counter": "cretan_archer",
+          "pass": false,
+          "value": 5394,
+          "shown": "53.9%",
+          "target": "counter scores ≥ 60.0%",
+          "note": "5 × cretan_archer vs a wall of 3 × shield_bearer with 3 × javelineer behind (375 gold), both behind 3 × hoplite; 0 glances; a straight shooter (javelineer) of the same gold scores 25.8%",
+          "seeds": 5
+        },
+        "verdict": "pass",
+        "note": "breaker (G6's cut, cover.off.shield_bearer): value 0.0 against it, 12.2 against javelineer (cut 12.2; passes at ≤ 0 or a cut ≥ 5); at equal gold (scenario cover): 53.9%",
+        "breaker": {
+          "off": "cover.off.shield_bearer",
+          "neutral": {
+            "kind": "shieldWall",
+            "age": "bronze",
+            "opponent": "javelineer",
+            "what": "neutral",
+            "onBp": 7420.8,
+            "offBp": 6199.6,
+            "value": 12.211999999999998,
+            "cut": null
+          },
+          "breaker": {
+            "kind": "shieldWall",
+            "age": "bronze",
+            "opponent": "cretan_archer",
+            "what": "named counter",
+            "onBp": 4606,
+            "offBp": 4606,
+            "value": 0,
+            "cut": 12.211999999999998
+          },
+          "pass": true
+        }
+      },
+      {
+        "card": "shield_bearer",
+        "age": "bronze",
+        "family": "cover",
+        "counter": "scorpion",
+        "matrixBp": 667,
+        "scenario": {
+          "kind": "cover",
+          "threat": "shield_bearer",
+          "counter": "scorpion",
+          "pass": false,
+          "value": 1360.4,
+          "shown": "13.6%",
+          "target": "counter scores ≥ 60.0%",
+          "note": "2 × scorpion vs a wall of 3 × shield_bearer with 3 × javelineer behind (375 gold), both behind 3 × hoplite; 0 glances; a straight shooter (javelineer) of the same gold scores 25.8%",
+          "seeds": 5
+        },
+        "verdict": "pass",
+        "note": "breaker (G6's cut, cover.off.shield_bearer): value 0.0 against it, 12.2 against javelineer (cut 12.2; passes at ≤ 0 or a cut ≥ 5); at equal gold (scenario cover): 13.6%",
+        "breaker": {
+          "off": "cover.off.shield_bearer",
+          "neutral": {
+            "kind": "shieldWall",
+            "age": "bronze",
+            "opponent": "javelineer",
+            "what": "neutral",
+            "onBp": 7420.8,
+            "offBp": 6199.6,
+            "value": 12.211999999999998,
+            "cut": null
+          },
+          "breaker": {
+            "kind": "shieldWall",
+            "age": "bronze",
+            "opponent": "scorpion",
+            "what": "named counter",
+            "onBp": 8639.6,
+            "offBp": 8639.6,
+            "value": 0,
+            "cut": 12.211999999999998
+          },
+          "pass": true
+        }
+      },
+      {
+        "card": "shield_bearer",
+        "age": "bronze",
+        "family": "cover",
+        "counter": "bronze_colossus",
+        "matrixBp": 8863,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "thracian_raider",
+        "age": "bronze",
+        "family": "raider",
+        "counter": "hoplite",
+        "matrixBp": 4837,
+        "scenario": {
+          "kind": "raider",
+          "threat": "thracian_raider",
+          "counter": "hoplite",
+          "pass": true,
+          "value": 0,
+          "shown": "raid kept 0%",
+          "target": "≤ 25% of the open raid",
+          "note": "14 × thracian_raider vs 14 × hoplite holding its gate; raid 0 of 3567 base HP per run; counter scores 85.0%; 0 run-pasts",
+          "seeds": 5
+        },
+        "verdict": "pass",
+        "note": "raider scenario (the matrix does not judge raiders): raid kept 0% (≤ 25% of the open raid); 14 × thracian_raider vs 14 × hoplite holding its gate; raid 0 of 3567 base HP per run; counter scores 85.0%; 0 run-pasts"
+      },
+      {
+        "card": "thracian_raider",
+        "age": "bronze",
+        "family": "raider",
+        "counter": "shield_bearer",
+        "matrixBp": 5111,
+        "scenario": {
+          "kind": "raider",
+          "threat": "thracian_raider",
+          "counter": "shield_bearer",
+          "pass": true,
+          "value": 0,
+          "shown": "raid kept 0%",
+          "target": "≤ 25% of the open raid",
+          "note": "14 × thracian_raider vs 14 × shield_bearer holding its gate; raid 0 of 3567 base HP per run; counter scores 87.9%; 0 run-pasts",
+          "seeds": 5
+        },
+        "verdict": "pass",
+        "note": "raider scenario (the matrix does not judge raiders): raid kept 0% (≤ 25% of the open raid); 14 × thracian_raider vs 14 × shield_bearer holding its gate; raid 0 of 3567 base HP per run; counter scores 87.9%; 0 run-pasts"
+      },
+      {
+        "card": "thracian_raider",
+        "age": "bronze",
+        "family": "raider",
+        "counter": "war_elephant",
+        "matrixBp": 6710,
+        "scenario": {
+          "kind": "raider",
+          "threat": "thracian_raider",
+          "counter": "war_elephant",
+          "pass": true,
+          "value": 0,
+          "shown": "raid kept 0%",
+          "target": "≤ 25% of the open raid",
+          "note": "15 × thracian_raider vs 5 × war_elephant holding its gate; raid 0 of 3567 base HP per run; counter scores 79.8%; 0 run-pasts",
+          "seeds": 5
+        },
+        "verdict": "pass",
+        "note": "raider scenario (the matrix does not judge raiders): raid kept 0% (≤ 25% of the open raid); 15 × thracian_raider vs 5 × war_elephant holding its gate; raid 0 of 3567 base HP per run; counter scores 79.8%; 0 run-pasts"
+      },
+      {
+        "card": "rhodian_slingers",
+        "age": "bronze",
+        "family": "squad",
+        "counter": "discus_thrower",
+        "matrixBp": 7018,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "rhodian_slingers",
+        "age": "bronze",
+        "family": "squad",
+        "counter": "cretan_archer",
+        "matrixBp": 9595,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "rhodian_slingers",
+        "age": "bronze",
+        "family": "squad",
+        "counter": "javelineer",
+        "matrixBp": 7671,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "discus_thrower",
+        "age": "bronze",
+        "family": "ricochet",
+        "counter": "shield_bearer",
+        "matrixBp": 8929,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "discus_thrower",
+        "age": "bronze",
+        "family": "ricochet",
+        "counter": "cretan_archer",
+        "matrixBp": 9393,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "discus_thrower",
+        "age": "bronze",
+        "family": "ricochet",
+        "counter": "amazon_rider",
+        "matrixBp": 8350,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "war_elephant",
+        "age": "bronze",
+        "family": "hardened",
+        "counter": "belly_bowman",
+        "matrixBp": 9166,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "war_elephant",
+        "age": "bronze",
+        "family": "hardened",
+        "counter": "phalangite",
+        "matrixBp": 8697,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "war_elephant",
+        "age": "bronze",
+        "family": "hardened",
+        "counter": "war_chariot",
+        "matrixBp": 6642,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "cretan_archer",
+        "age": "bronze",
+        "family": "longRange",
+        "counter": "amazon_rider",
+        "matrixBp": 8243,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "cretan_archer",
+        "age": "bronze",
+        "family": "longRange",
+        "counter": "scorpion",
+        "matrixBp": 1434,
+        "scenario": {
+          "kind": "artillery",
+          "threat": "cretan_archer",
+          "counter": "scorpion",
+          "pass": true,
+          "value": 9779,
+          "shown": "97.8%",
+          "target": "counter scores ≥ 60.0%",
+          "note": "3 × scorpion vs 8 × cretan_archer behind a screen of 2 × hoplite (both sides screened)",
+          "seeds": 5
+        },
+        "verdict": "pass",
+        "note": "scenario artillery: 97.8% (counter scores ≥ 60.0%); 3 × scorpion vs 8 × cretan_archer behind a screen of 2 × hoplite (both sides screened)"
+      },
+      {
+        "card": "belly_bowman",
+        "age": "bronze",
+        "family": "aimedShot",
+        "counter": "hoplite",
+        "matrixBp": 7102,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "belly_bowman",
+        "age": "bronze",
+        "family": "aimedShot",
+        "counter": "shield_bearer",
+        "matrixBp": 7542,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "belly_bowman",
+        "age": "bronze",
+        "family": "aimedShot",
+        "counter": "rhodian_slingers",
+        "matrixBp": 2372,
+        "scenario": {
+          "kind": "aim",
+          "threat": "belly_bowman",
+          "counter": "rhodian_slingers",
+          "pass": true,
+          "value": 7708,
+          "shown": "77.1%",
+          "target": "counter scores ≥ 60.0%",
+          "note": "8 × rhodian_slingers starting on 6 × belly_bowman; 0 aims spoiled over 5 runs",
+          "seeds": 5
+        },
+        "verdict": "pass",
+        "note": "scenario aim: 77.1% (counter scores ≥ 60.0%); 8 × rhodian_slingers starting on 6 × belly_bowman; 0 aims spoiled over 5 runs"
+      },
+      {
+        "card": "aulos_piper",
+        "age": "bronze",
+        "family": "warCry",
+        "counter": "amazon_rider",
+        "matrixBp": 9334,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "aulos_piper",
+        "age": "bronze",
+        "family": "warCry",
+        "counter": "cretan_archer",
+        "matrixBp": 10000,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "tragic_chorus",
+        "age": "bronze",
+        "family": "dread",
+        "counter": "amazon_rider",
+        "matrixBp": 9037,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "tragic_chorus",
+        "age": "bronze",
+        "family": "dread",
+        "counter": "cretan_archer",
+        "matrixBp": 10000,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "tragic_chorus",
+        "age": "bronze",
+        "family": "dread",
+        "counter": "scorpion",
+        "matrixBp": 10000,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "wooden_horse",
+        "age": "bronze",
+        "family": "siege",
+        "counter": "bronze_colossus",
+        "matrixBp": 8584,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "amazon_rider",
+        "age": "bronze",
+        "family": "leap",
+        "counter": "minotaur",
+        "matrixBp": 6514,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "amazon_rider",
+        "age": "bronze",
+        "family": "leap",
+        "counter": "war_elephant",
+        "matrixBp": 6880,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "amazon_rider",
+        "age": "bronze",
+        "family": "leap",
+        "counter": "war_chariot",
+        "matrixBp": 6983,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "minotaur",
+        "age": "bronze",
+        "family": "frenzy",
+        "counter": "belly_bowman",
+        "matrixBp": 9488,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "minotaur",
+        "age": "bronze",
+        "family": "frenzy",
+        "counter": "phalangite",
+        "matrixBp": 8659,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "hydra",
+        "age": "bronze",
+        "family": "cleave",
+        "counter": "belly_bowman",
+        "matrixBp": 9688,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "hydra",
+        "age": "bronze",
+        "family": "cleave",
+        "counter": "phalangite",
+        "matrixBp": 7521,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "legion",
+        "age": "bronze",
+        "family": "testudo",
+        "counter": "scorpion",
+        "matrixBp": 874,
+        "scenario": {
+          "kind": "testudo",
+          "threat": "legion",
+          "counter": "scorpion",
+          "pass": false,
+          "value": 2059.6,
+          "shown": "20.6%",
+          "target": "counter scores ≥ 60.0%",
+          "note": "3 × scorpion holding vs 3 × legion, both sides escorted by 2 × hoplite and 2 × javelineer; the shell closed 62 times over 5 runs",
+          "seeds": 5
+        },
+        "verdict": "pass",
+        "note": "breaker (G6's cut, testudo.off): value 0.0 against it, 6.6 against javelineer (cut 6.6; passes at ≤ 0 or a cut ≥ 5); at equal gold (scenario testudo): 20.6%",
+        "breaker": {
+          "off": "testudo.off",
+          "neutral": {
+            "kind": "testudo",
+            "age": "bronze",
+            "opponent": "javelineer",
+            "what": "neutral",
+            "onBp": 7842,
+            "offBp": 7185.2,
+            "value": 6.568000000000001,
+            "cut": null
+          },
+          "breaker": {
+            "kind": "testudo",
+            "age": "bronze",
+            "opponent": "scorpion",
+            "what": "named counter",
+            "onBp": 8445.2,
+            "offBp": 8445.2,
+            "value": 0,
+            "cut": 6.568000000000001
+          },
+          "pass": true
+        }
+      },
+      {
+        "card": "legion",
+        "age": "bronze",
+        "family": "testudo",
+        "counter": "war_elephant",
+        "matrixBp": 8078,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "legion",
+        "age": "bronze",
+        "family": "testudo",
+        "counter": "war_chariot",
+        "matrixBp": 7947,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "footman",
+        "age": "medieval",
+        "family": "cover",
+        "counter": "yeoman_archer",
+        "matrixBp": 3932,
+        "scenario": {
+          "kind": "cover",
+          "threat": "footman",
+          "counter": "yeoman_archer",
+          "pass": true,
+          "value": 9883.6,
+          "shown": "98.8%",
+          "target": "counter scores ≥ 60.0%",
+          "note": "5 × yeoman_archer vs a wall of 3 × footman with 3 × longbowman behind (375 gold), both behind 3 × squire_pair; 0 glances; a straight shooter (longbowman) of the same gold scores 20.3%",
+          "seeds": 5
+        },
+        "verdict": "pass",
+        "note": "breaker (G6's cut, cover.off.footman): value 0.0 against it, 9.9 against longbowman (cut 9.9; passes at ≤ 0 or a cut ≥ 5); at equal gold (scenario cover): 98.8%",
+        "breaker": {
+          "off": "cover.off.footman",
+          "neutral": {
+            "kind": "shieldWall",
+            "age": "medieval",
+            "opponent": "longbowman",
+            "what": "neutral",
+            "onBp": 7969.2,
+            "offBp": 6976.4,
+            "value": 9.928000000000003,
+            "cut": null
+          },
+          "breaker": {
+            "kind": "shieldWall",
+            "age": "medieval",
+            "opponent": "yeoman_archer",
+            "what": "named counter",
+            "onBp": 116.4,
+            "offBp": 116.4,
+            "value": 0,
+            "cut": 9.928000000000003
+          },
+          "pass": true
+        }
+      },
+      {
+        "card": "footman",
+        "age": "medieval",
+        "family": "cover",
+        "counter": "flailman",
+        "matrixBp": 5000,
+        "scenario": {
+          "kind": "cover",
+          "threat": "footman",
+          "counter": "flailman",
+          "pass": true,
+          "value": 6416.2,
+          "shown": "64.2%",
+          "target": "counter scores ≥ 60.0%",
+          "note": "8 × flailman vs a wall of 3 × footman with 3 × longbowman behind (375 gold), both behind 3 × squire_pair; 0 glances; a straight shooter (longbowman) of the same gold scores 20.3%",
+          "seeds": 5
+        },
+        "verdict": "pass",
+        "note": "breaker (G6's cut, cover.off.footman): value 0.0 against it, 9.9 against longbowman (cut 9.9; passes at ≤ 0 or a cut ≥ 5); at equal gold (scenario cover): 64.2%",
+        "breaker": {
+          "off": "cover.off.footman",
+          "neutral": {
+            "kind": "shieldWall",
+            "age": "medieval",
+            "opponent": "longbowman",
+            "what": "neutral",
+            "onBp": 7969.2,
+            "offBp": 6976.4,
+            "value": 9.928000000000003,
+            "cut": null
+          },
+          "breaker": {
+            "kind": "shieldWall",
+            "age": "medieval",
+            "opponent": "flailman",
+            "what": "named counter",
+            "onBp": 3583.8,
+            "offBp": 3583.8,
+            "value": 0,
+            "cut": 9.928000000000003
+          },
+          "pass": true
+        }
+      },
+      {
+        "card": "footman",
+        "age": "medieval",
+        "family": "cover",
+        "counter": "mangonel_cart",
+        "matrixBp": 1129,
+        "scenario": {
+          "kind": "cover",
+          "threat": "footman",
+          "counter": "mangonel_cart",
+          "pass": false,
+          "value": 3462,
+          "shown": "34.6%",
+          "target": "counter scores ≥ 60.0%",
+          "note": "2 × mangonel_cart vs a wall of 3 × footman with 3 × longbowman behind (375 gold), both behind 3 × squire_pair; 0 glances; a straight shooter (longbowman) of the same gold scores 20.3%",
+          "seeds": 5
+        },
+        "verdict": "pass",
+        "note": "breaker (G6's cut, cover.off.footman): value 0.0 against it, 9.9 against longbowman (cut 9.9; passes at ≤ 0 or a cut ≥ 5); at equal gold (scenario cover): 34.6%",
+        "breaker": {
+          "off": "cover.off.footman",
+          "neutral": {
+            "kind": "shieldWall",
+            "age": "medieval",
+            "opponent": "longbowman",
+            "what": "neutral",
+            "onBp": 7969.2,
+            "offBp": 6976.4,
+            "value": 9.928000000000003,
+            "cut": null
+          },
+          "breaker": {
+            "kind": "shieldWall",
+            "age": "medieval",
+            "opponent": "mangonel_cart",
+            "what": "named counter",
+            "onBp": 6538,
+            "offBp": 6538,
+            "value": 0,
+            "cut": 9.928000000000003
+          },
+          "pass": true
+        }
+      },
+      {
+        "card": "footman",
+        "age": "medieval",
+        "family": "cover",
+        "counter": "alchemist",
+        "matrixBp": 1919,
+        "scenario": {
+          "kind": "cover",
+          "threat": "footman",
+          "counter": "alchemist",
+          "pass": false,
+          "value": 2906,
+          "shown": "29.1%",
+          "target": "counter scores ≥ 60.0%",
+          "note": "2 × alchemist vs a wall of 3 × footman with 3 × longbowman behind (375 gold), both behind 3 × squire_pair; 0 glances; a straight shooter (longbowman) of the same gold scores 20.3%",
+          "seeds": 5
+        },
+        "verdict": "pass",
+        "note": "breaker (G6's cut, cover.off.footman): value 0.0 against it, 9.9 against longbowman (cut 9.9; passes at ≤ 0 or a cut ≥ 5); at equal gold (scenario cover): 29.1%",
+        "breaker": {
+          "off": "cover.off.footman",
+          "neutral": {
+            "kind": "shieldWall",
+            "age": "medieval",
+            "opponent": "longbowman",
+            "what": "neutral",
+            "onBp": 7969.2,
+            "offBp": 6976.4,
+            "value": 9.928000000000003,
+            "cut": null
+          },
+          "breaker": {
+            "kind": "shieldWall",
+            "age": "medieval",
+            "opponent": "alchemist",
+            "what": "named counter",
+            "onBp": 7094,
+            "offBp": 7094,
+            "value": 0,
+            "cut": 9.928000000000003
+          },
+          "pass": true
+        }
+      },
+      {
+        "card": "longbowman",
+        "age": "medieval",
+        "family": "snag",
+        "counter": "footman",
+        "matrixBp": 8343,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "longbowman",
+        "age": "medieval",
+        "family": "snag",
+        "counter": "yeoman_archer",
+        "matrixBp": 9444,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "longbowman",
+        "age": "medieval",
+        "family": "snag",
+        "counter": "kennel_master",
+        "matrixBp": 8421,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "destrier_knight",
+        "age": "medieval",
+        "family": "momentum",
+        "counter": "pikeman",
+        "matrixBp": 8583,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "destrier_knight",
+        "age": "medieval",
+        "family": "momentum",
+        "counter": "warhammer_sergeant",
+        "matrixBp": 8147,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "destrier_knight",
+        "age": "medieval",
+        "family": "momentum",
+        "counter": "squire_pair",
+        "matrixBp": 1765,
+        "scenario": {
+          "kind": "charge",
+          "threat": "destrier_knight",
+          "counter": "squire_pair",
+          "pass": true,
+          "value": 8347.6,
+          "shown": "83.5%",
+          "target": "counter scores ≥ 60.0%",
+          "note": "15 × squire_pair holding at 450 vs 5 × destrier_knight charging in from p 250 at full run-up; 15 charge swings over 5 runs",
+          "seeds": 5
+        },
+        "verdict": "pass",
+        "note": "scenario charge: 83.5% (counter scores ≥ 60.0%); 15 × squire_pair holding at 450 vs 5 × destrier_knight charging in from p 250 at full run-up; 15 charge swings over 5 runs"
+      },
+      {
+        "card": "pikeman",
+        "age": "medieval",
+        "family": "reach",
+        "counter": "footman",
+        "matrixBp": 7217,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "pikeman",
+        "age": "medieval",
+        "family": "reach",
+        "counter": "flailman",
+        "matrixBp": 7217,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "pikeman",
+        "age": "medieval",
+        "family": "reach",
+        "counter": "brigand",
+        "matrixBp": 6316,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "friar",
+        "age": "medieval",
+        "family": "heal",
+        "counter": "yeoman_archer",
+        "matrixBp": 10000,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "friar",
+        "age": "medieval",
+        "family": "heal",
+        "counter": "mangonel_cart",
+        "matrixBp": 10000,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "friar",
+        "age": "medieval",
+        "family": "heal",
+        "counter": "kennel_master",
+        "matrixBp": 9289,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "battering_ram",
+        "age": "medieval",
+        "family": "siege",
+        "counter": "pikeman",
+        "matrixBp": 9859,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "battering_ram",
+        "age": "medieval",
+        "family": "siege",
+        "counter": "warhammer_sergeant",
+        "matrixBp": 9773,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "battering_ram",
+        "age": "medieval",
+        "family": "siege",
+        "counter": "footman",
+        "matrixBp": 9118,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "ursa_paladin",
+        "age": "medieval",
+        "family": "daze",
+        "counter": "pikeman",
+        "matrixBp": 6763,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "ursa_paladin",
+        "age": "medieval",
+        "family": "daze",
+        "counter": "warhammer_sergeant",
+        "matrixBp": 6928,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "ursa_paladin",
+        "age": "medieval",
+        "family": "daze",
+        "counter": "kennel_master",
+        "matrixBp": 8705,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "squire_pair",
+        "age": "medieval",
+        "family": "squad",
+        "counter": "greatsword_knight",
+        "matrixBp": 8274,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "squire_pair",
+        "age": "medieval",
+        "family": "squad",
+        "counter": "ursa_paladin",
+        "matrixBp": 8205,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "squire_pair",
+        "age": "medieval",
+        "family": "squad",
+        "counter": "lindworm",
+        "matrixBp": 7253,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "flailman",
+        "age": "medieval",
+        "family": "shatter",
+        "counter": "destrier_knight",
+        "matrixBp": 7112,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "flailman",
+        "age": "medieval",
+        "family": "shatter",
+        "counter": "greatsword_knight",
+        "matrixBp": 7626,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "flailman",
+        "age": "medieval",
+        "family": "shatter",
+        "counter": "kennel_master",
+        "matrixBp": 7398,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "brigand",
+        "age": "medieval",
+        "family": "raider",
+        "counter": "footman",
+        "matrixBp": 5813,
+        "scenario": {
+          "kind": "raider",
+          "threat": "brigand",
+          "counter": "footman",
+          "pass": true,
+          "value": 0,
+          "shown": "raid kept 0%",
+          "target": "≤ 25% of the open raid",
+          "note": "14 × brigand vs 14 × footman holding its gate; raid 0 of 4368 base HP per run; counter scores 84.8%; 0 run-pasts",
+          "seeds": 5
+        },
+        "verdict": "pass",
+        "note": "raider scenario (the matrix does not judge raiders): raid kept 0% (≤ 25% of the open raid); 14 × brigand vs 14 × footman holding its gate; raid 0 of 4368 base HP per run; counter scores 84.8%; 0 run-pasts"
+      },
+      {
+        "card": "brigand",
+        "age": "medieval",
+        "family": "raider",
+        "counter": "squire_pair",
+        "matrixBp": 4122,
+        "scenario": {
+          "kind": "raider",
+          "threat": "brigand",
+          "counter": "squire_pair",
+          "pass": true,
+          "value": 0,
+          "shown": "raid kept 0%",
+          "target": "≤ 25% of the open raid",
+          "note": "14 × brigand vs 14 × squire_pair holding its gate; raid 0 of 4368 base HP per run; counter scores 88.6%; 0 run-pasts",
+          "seeds": 5
+        },
+        "verdict": "pass",
+        "note": "raider scenario (the matrix does not judge raiders): raid kept 0% (≤ 25% of the open raid); 14 × brigand vs 14 × squire_pair holding its gate; raid 0 of 4368 base HP per run; counter scores 88.6%; 0 run-pasts"
+      },
+      {
+        "card": "crossbowman",
+        "age": "medieval",
+        "family": "aimedShot",
+        "counter": "footman",
+        "matrixBp": 8364,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "crossbowman",
+        "age": "medieval",
+        "family": "aimedShot",
+        "counter": "squire_pair",
+        "matrixBp": 8196,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "crossbowman",
+        "age": "medieval",
+        "family": "aimedShot",
+        "counter": "kennel_master",
+        "matrixBp": 8813,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "greatsword_knight",
+        "age": "medieval",
+        "family": "cleave",
+        "counter": "pikeman",
+        "matrixBp": 8296,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "greatsword_knight",
+        "age": "medieval",
+        "family": "cleave",
+        "counter": "warhammer_sergeant",
+        "matrixBp": 7738,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "greatsword_knight",
+        "age": "medieval",
+        "family": "cleave",
+        "counter": "kennel_master",
+        "matrixBp": 7131,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "yeoman_archer",
+        "age": "medieval",
+        "family": "longRange",
+        "counter": "mangonel_cart",
+        "matrixBp": 1966,
+        "scenario": {
+          "kind": "artillery",
+          "threat": "yeoman_archer",
+          "counter": "mangonel_cart",
+          "pass": true,
+          "value": 10000,
+          "shown": "100.0%",
+          "target": "counter scores ≥ 60.0%",
+          "note": "3 × mangonel_cart vs 8 × yeoman_archer behind a screen of 2 × squire_pair (both sides screened)",
+          "seeds": 5
+        },
+        "verdict": "pass",
+        "note": "scenario artillery: 100.0% (counter scores ≥ 60.0%); 3 × mangonel_cart vs 8 × yeoman_archer behind a screen of 2 × squire_pair (both sides screened)"
+      },
+      {
+        "card": "yeoman_archer",
+        "age": "medieval",
+        "family": "longRange",
+        "counter": "destrier_knight",
+        "matrixBp": 8097,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "warhammer_sergeant",
+        "age": "medieval",
+        "family": "sunder",
+        "counter": "footman",
+        "matrixBp": 7047,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "warhammer_sergeant",
+        "age": "medieval",
+        "family": "sunder",
+        "counter": "flailman",
+        "matrixBp": 7047,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "warhammer_sergeant",
+        "age": "medieval",
+        "family": "sunder",
+        "counter": "kennel_master",
+        "matrixBp": 8226,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "herald",
+        "age": "medieval",
+        "family": "warCry",
+        "counter": "yeoman_archer",
+        "matrixBp": 10000,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "herald",
+        "age": "medieval",
+        "family": "warCry",
+        "counter": "mangonel_cart",
+        "matrixBp": 10000,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "herald",
+        "age": "medieval",
+        "family": "warCry",
+        "counter": "kennel_master",
+        "matrixBp": 9375,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "kennel_master",
+        "age": "medieval",
+        "family": "summon",
+        "counter": "yeoman_archer",
+        "matrixBp": 8585,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "mangonel_cart",
+        "age": "medieval",
+        "family": "siegeRange",
+        "counter": "yeoman_archer",
+        "matrixBp": 8034,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "mangonel_cart",
+        "age": "medieval",
+        "family": "siegeRange",
+        "counter": "kennel_master",
+        "matrixBp": 8265,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "siege_belfry",
+        "age": "medieval",
+        "family": "riders",
+        "counter": "kennel_master",
+        "matrixBp": 6138,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "alchemist",
+        "age": "medieval",
+        "family": "callIn",
+        "counter": "yeoman_archer",
+        "matrixBp": 7938,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "alchemist",
+        "age": "medieval",
+        "family": "callIn",
+        "counter": "kennel_master",
+        "matrixBp": 8582,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "lindworm",
+        "age": "medieval",
+        "family": "cone",
+        "counter": "warhammer_sergeant",
+        "matrixBp": 6719,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "lindworm",
+        "age": "medieval",
+        "family": "cone",
+        "counter": "kennel_master",
+        "matrixBp": 7057,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "lindworm",
+        "age": "medieval",
+        "family": "cone",
+        "counter": "ursa_paladin",
+        "matrixBp": 7745,
+        "scenario": null,
+        "verdict": "pass",
+        "note": ""
+      },
+      {
+        "card": "war_hound",
+        "age": "medieval",
+        "family": "leap",
+        "counter": "greatsword_knight",
+        "matrixBp": null,
+        "scenario": null,
+        "verdict": "skipped",
+        "note": "hidden card: no matrix row (its summoner is judged)"
+      }
+    ],
+    "g3": [
+      {
+        "card": "bonker",
+        "age": "stone",
+        "cost": 50,
+        "answers": [
+          {
+            "card": "mammoth_matriarch",
+            "scoreBp": 9028,
+            "cost": 350
+          },
+          {
+            "card": "woolly_rhino",
+            "scoreBp": 8373,
+            "cost": 150
+          },
+          {
+            "card": "cave_bear",
+            "scoreBp": 8196,
+            "cost": 200
+          },
+          {
+            "card": "tuskback",
+            "scoreBp": 7723,
+            "cost": 150
+          }
+        ],
+        "verdict": "fail"
+      },
+      {
+        "card": "pebbler",
+        "age": "stone",
+        "cost": 75,
+        "answers": [
+          {
+            "card": "atlatl_thrower",
+            "scoreBp": 9118,
+            "cost": 75
+          },
+          {
+            "card": "mammoth_matriarch",
+            "scoreBp": 8014,
+            "cost": 350
+          },
+          {
+            "card": "woolly_rhino",
+            "scoreBp": 7682,
+            "cost": 150
+          },
+          {
+            "card": "cave_bear",
+            "scoreBp": 7525,
+            "cost": 200
+          },
+          {
+            "card": "hide_shield",
+            "scoreBp": 7116,
+            "cost": 50
+          },
+          {
+            "card": "sabertooth",
+            "scoreBp": 7050,
+            "cost": 200
+          },
+          {
+            "card": "hunting_wolves",
+            "scoreBp": 7039,
+            "cost": 50
+          },
+          {
+            "card": "tuskback",
+            "scoreBp": 6995,
+            "cost": 150
+          },
+          {
+            "card": "pelt_rager",
+            "scoreBp": 6560,
+            "cost": 50
+          },
+          {
+            "card": "bonker",
+            "scoreBp": 5967,
+            "cost": 50
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "tuskback",
+        "age": "stone",
+        "cost": 150,
+        "answers": [
+          {
+            "card": "mammoth_matriarch",
+            "scoreBp": 8394,
+            "cost": 350
+          },
+          {
+            "card": "spear_hunter",
+            "scoreBp": 7856,
+            "cost": 100
+          },
+          {
+            "card": "boulder_hurler",
+            "scoreBp": 7733,
+            "cost": 100
+          },
+          {
+            "card": "cave_bear",
+            "scoreBp": 6714,
+            "cost": 200
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "spear_hunter",
+        "age": "stone",
+        "cost": 100,
+        "answers": [
+          {
+            "card": "mammoth_matriarch",
+            "scoreBp": 7270,
+            "cost": 350
+          },
+          {
+            "card": "bonker",
+            "scoreBp": 7260,
+            "cost": 50
+          },
+          {
+            "card": "pelt_rager",
+            "scoreBp": 7182,
+            "cost": 50
+          },
+          {
+            "card": "torch_runner",
+            "scoreBp": 7003,
+            "cost": 50
+          },
+          {
+            "card": "hide_shield",
+            "scoreBp": 6917,
+            "cost": 50
+          },
+          {
+            "card": "hunting_wolves",
+            "scoreBp": 6678,
+            "cost": 50
+          },
+          {
+            "card": "pebbler",
+            "scoreBp": 6618,
+            "cost": 75
+          },
+          {
+            "card": "sabertooth",
+            "scoreBp": 6473,
+            "cost": 200
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "drum_shaman",
+        "age": "stone",
+        "cost": 110,
+        "answers": [
+          {
+            "card": "pebbler",
+            "scoreBp": 10000,
+            "cost": 75
+          },
+          {
+            "card": "atlatl_thrower",
+            "scoreBp": 10000,
+            "cost": 75
+          },
+          {
+            "card": "rockfall_shaman",
+            "scoreBp": 10000,
+            "cost": 200
+          },
+          {
+            "card": "mammoth_matriarch",
+            "scoreBp": 9545,
+            "cost": 350
+          },
+          {
+            "card": "cave_bear",
+            "scoreBp": 9410,
+            "cost": 200
+          },
+          {
+            "card": "hide_shield",
+            "scoreBp": 9348,
+            "cost": 50
+          },
+          {
+            "card": "woolly_rhino",
+            "scoreBp": 9297,
+            "cost": 150
+          },
+          {
+            "card": "sabertooth",
+            "scoreBp": 9284,
+            "cost": 200
+          },
+          {
+            "card": "tuskback",
+            "scoreBp": 9148,
+            "cost": 150
+          },
+          {
+            "card": "pelt_rager",
+            "scoreBp": 9090,
+            "cost": 50
+          },
+          {
+            "card": "hunting_wolves",
+            "scoreBp": 9045,
+            "cost": 50
+          },
+          {
+            "card": "bonker",
+            "scoreBp": 9000,
+            "cost": 50
+          },
+          {
+            "card": "bolas_thrower",
+            "scoreBp": 8461,
+            "cost": 75
+          },
+          {
+            "card": "elk_chieftain",
+            "scoreBp": 8309,
+            "cost": 350
+          },
+          {
+            "card": "spear_hunter",
+            "scoreBp": 7487,
+            "cost": 100
+          },
+          {
+            "card": "boulder_hurler",
+            "scoreBp": 5649,
+            "cost": 100
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "sabertooth",
+        "age": "stone",
+        "cost": 200,
+        "answers": [
+          {
+            "card": "mammoth_matriarch",
+            "scoreBp": 8899,
+            "cost": 350
+          },
+          {
+            "card": "cave_bear",
+            "scoreBp": 7766,
+            "cost": 200
+          },
+          {
+            "card": "tuskback",
+            "scoreBp": 6930,
+            "cost": 150
+          },
+          {
+            "card": "woolly_rhino",
+            "scoreBp": 6843,
+            "cost": 150
+          },
+          {
+            "card": "torch_runner",
+            "scoreBp": 6250,
+            "cost": 50
+          },
+          {
+            "card": "pelt_rager",
+            "scoreBp": 5928,
+            "cost": 50
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "mammoth_matriarch",
+        "age": "stone",
+        "cost": 350,
+        "answers": [],
+        "verdict": "fail"
+      },
+      {
+        "card": "hunting_wolves",
+        "age": "stone",
+        "cost": 50,
+        "answers": [
+          {
+            "card": "mammoth_matriarch",
+            "scoreBp": 8980,
+            "cost": 350
+          },
+          {
+            "card": "cave_bear",
+            "scoreBp": 7725,
+            "cost": 200
+          },
+          {
+            "card": "woolly_rhino",
+            "scoreBp": 7254,
+            "cost": 150
+          },
+          {
+            "card": "tuskback",
+            "scoreBp": 7214,
+            "cost": 150
+          },
+          {
+            "card": "sabertooth",
+            "scoreBp": 7175,
+            "cost": 200
+          },
+          {
+            "card": "bonker",
+            "scoreBp": 6170,
+            "cost": 50
+          },
+          {
+            "card": "pelt_rager",
+            "scoreBp": 6060,
+            "cost": 50
+          },
+          {
+            "card": "torch_runner",
+            "scoreBp": 5948,
+            "cost": 50
+          },
+          {
+            "card": "hide_shield",
+            "scoreBp": 5523,
+            "cost": 50
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "hide_shield",
+        "age": "stone",
+        "cost": 50,
+        "answers": [
+          {
+            "card": "mammoth_matriarch",
+            "scoreBp": 9170,
+            "cost": 350
+          },
+          {
+            "card": "cave_bear",
+            "scoreBp": 8426,
+            "cost": 200
+          },
+          {
+            "card": "woolly_rhino",
+            "scoreBp": 8408,
+            "cost": 150
+          },
+          {
+            "card": "tuskback",
+            "scoreBp": 8016,
+            "cost": 150
+          },
+          {
+            "card": "pelt_rager",
+            "scoreBp": 5847,
+            "cost": 50
+          },
+          {
+            "card": "bonker",
+            "scoreBp": 5839,
+            "cost": 50
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "torch_runner",
+        "age": "stone",
+        "cost": 50,
+        "answers": [
+          {
+            "card": "mammoth_matriarch",
+            "scoreBp": 8647,
+            "cost": 350
+          },
+          {
+            "card": "cave_bear",
+            "scoreBp": 8270,
+            "cost": 200
+          },
+          {
+            "card": "atlatl_thrower",
+            "scoreBp": 7456,
+            "cost": 75
+          },
+          {
+            "card": "woolly_rhino",
+            "scoreBp": 6995,
+            "cost": 150
+          },
+          {
+            "card": "pebbler",
+            "scoreBp": 6647,
+            "cost": 75
+          },
+          {
+            "card": "tuskback",
+            "scoreBp": 6624,
+            "cost": 150
+          },
+          {
+            "card": "rockfall_shaman",
+            "scoreBp": 5786,
+            "cost": 200
+          },
+          {
+            "card": "bolas_thrower",
+            "scoreBp": 5778,
+            "cost": 75
+          },
+          {
+            "card": "boulder_hurler",
+            "scoreBp": 5690,
+            "cost": 100
+          }
+        ],
+        "verdict": "fail"
+      },
+      {
+        "card": "bolas_thrower",
+        "age": "stone",
+        "cost": 75,
+        "answers": [
+          {
+            "card": "atlatl_thrower",
+            "scoreBp": 9758,
+            "cost": 75
+          },
+          {
+            "card": "woolly_rhino",
+            "scoreBp": 9198,
+            "cost": 150
+          },
+          {
+            "card": "mammoth_matriarch",
+            "scoreBp": 9190,
+            "cost": 350
+          },
+          {
+            "card": "cave_bear",
+            "scoreBp": 9135,
+            "cost": 200
+          },
+          {
+            "card": "hide_shield",
+            "scoreBp": 8959,
+            "cost": 50
+          },
+          {
+            "card": "sabertooth",
+            "scoreBp": 8947,
+            "cost": 200
+          },
+          {
+            "card": "tuskback",
+            "scoreBp": 8794,
+            "cost": 150
+          },
+          {
+            "card": "hunting_wolves",
+            "scoreBp": 8683,
+            "cost": 50
+          },
+          {
+            "card": "rockfall_shaman",
+            "scoreBp": 8680,
+            "cost": 200
+          },
+          {
+            "card": "pelt_rager",
+            "scoreBp": 8672,
+            "cost": 50
+          },
+          {
+            "card": "pebbler",
+            "scoreBp": 8654,
+            "cost": 75
+          },
+          {
+            "card": "bonker",
+            "scoreBp": 8562,
+            "cost": 50
+          },
+          {
+            "card": "spear_hunter",
+            "scoreBp": 7878,
+            "cost": 100
+          },
+          {
+            "card": "boulder_hurler",
+            "scoreBp": 7761,
+            "cost": 100
+          },
+          {
+            "card": "elk_chieftain",
+            "scoreBp": 7372,
+            "cost": 350
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "woolly_rhino",
+        "age": "stone",
+        "cost": 150,
+        "answers": [
+          {
+            "card": "boulder_hurler",
+            "scoreBp": 8773,
+            "cost": 100
+          },
+          {
+            "card": "mammoth_matriarch",
+            "scoreBp": 8738,
+            "cost": 350
+          },
+          {
+            "card": "spear_hunter",
+            "scoreBp": 8666,
+            "cost": 100
+          },
+          {
+            "card": "cave_bear",
+            "scoreBp": 7233,
+            "cost": 200
+          },
+          {
+            "card": "tuskback",
+            "scoreBp": 6028,
+            "cost": 150
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "atlatl_thrower",
+        "age": "stone",
+        "cost": 75,
+        "answers": [
+          {
+            "card": "cave_bear",
+            "scoreBp": 10000,
+            "cost": 200
+          },
+          {
+            "card": "mammoth_matriarch",
+            "scoreBp": 9107,
+            "cost": 350
+          },
+          {
+            "card": "woolly_rhino",
+            "scoreBp": 8103,
+            "cost": 150
+          },
+          {
+            "card": "tuskback",
+            "scoreBp": 8093,
+            "cost": 150
+          },
+          {
+            "card": "elk_chieftain",
+            "scoreBp": 8078,
+            "cost": 350
+          },
+          {
+            "card": "spear_hunter",
+            "scoreBp": 7500,
+            "cost": 100
+          },
+          {
+            "card": "sabertooth",
+            "scoreBp": 7368,
+            "cost": 200
+          },
+          {
+            "card": "pelt_rager",
+            "scoreBp": 7152,
+            "cost": 50
+          },
+          {
+            "card": "bonker",
+            "scoreBp": 6840,
+            "cost": 50
+          },
+          {
+            "card": "hide_shield",
+            "scoreBp": 6360,
+            "cost": 50
+          },
+          {
+            "card": "hunting_wolves",
+            "scoreBp": 5845,
+            "cost": 50
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "boulder_hurler",
+        "age": "stone",
+        "cost": 100,
+        "answers": [
+          {
+            "card": "atlatl_thrower",
+            "scoreBp": 9375,
+            "cost": 75
+          },
+          {
+            "card": "herbalist",
+            "scoreBp": 8480,
+            "cost": 110
+          },
+          {
+            "card": "pelt_rager",
+            "scoreBp": 7674,
+            "cost": 50
+          },
+          {
+            "card": "pebbler",
+            "scoreBp": 7483,
+            "cost": 75
+          },
+          {
+            "card": "sabertooth",
+            "scoreBp": 7456,
+            "cost": 200
+          },
+          {
+            "card": "bonker",
+            "scoreBp": 7321,
+            "cost": 50
+          },
+          {
+            "card": "hide_shield",
+            "scoreBp": 7251,
+            "cost": 50
+          },
+          {
+            "card": "hunting_wolves",
+            "scoreBp": 7124,
+            "cost": 50
+          },
+          {
+            "card": "spear_hunter",
+            "scoreBp": 5909,
+            "cost": 100
+          },
+          {
+            "card": "mammoth_matriarch",
+            "scoreBp": 5626,
+            "cost": 350
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "herbalist",
+        "age": "stone",
+        "cost": 110,
+        "answers": [
+          {
+            "card": "pebbler",
+            "scoreBp": 10000,
+            "cost": 75
+          },
+          {
+            "card": "atlatl_thrower",
+            "scoreBp": 10000,
+            "cost": 75
+          },
+          {
+            "card": "cave_bear",
+            "scoreBp": 9575,
+            "cost": 200
+          },
+          {
+            "card": "mammoth_matriarch",
+            "scoreBp": 9552,
+            "cost": 350
+          },
+          {
+            "card": "sabertooth",
+            "scoreBp": 9347,
+            "cost": 200
+          },
+          {
+            "card": "woolly_rhino",
+            "scoreBp": 9252,
+            "cost": 150
+          },
+          {
+            "card": "tuskback",
+            "scoreBp": 9124,
+            "cost": 150
+          },
+          {
+            "card": "rockfall_shaman",
+            "scoreBp": 8932,
+            "cost": 200
+          },
+          {
+            "card": "pelt_rager",
+            "scoreBp": 8760,
+            "cost": 50
+          },
+          {
+            "card": "bonker",
+            "scoreBp": 8613,
+            "cost": 50
+          },
+          {
+            "card": "hide_shield",
+            "scoreBp": 8428,
+            "cost": 50
+          },
+          {
+            "card": "elk_chieftain",
+            "scoreBp": 8231,
+            "cost": 350
+          },
+          {
+            "card": "hunting_wolves",
+            "scoreBp": 6790,
+            "cost": 50
+          },
+          {
+            "card": "spear_hunter",
+            "scoreBp": 5937,
+            "cost": 100
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "pelt_rager",
+        "age": "stone",
+        "cost": 50,
+        "answers": [
+          {
+            "card": "mammoth_matriarch",
+            "scoreBp": 8957,
+            "cost": 350
+          },
+          {
+            "card": "woolly_rhino",
+            "scoreBp": 8176,
+            "cost": 150
+          },
+          {
+            "card": "cave_bear",
+            "scoreBp": 7993,
+            "cost": 200
+          },
+          {
+            "card": "tuskback",
+            "scoreBp": 7249,
+            "cost": 150
+          }
+        ],
+        "verdict": "fail"
+      },
+      {
+        "card": "beast_caller",
+        "age": "stone",
+        "cost": 200,
+        "answers": [
+          {
+            "card": "atlatl_thrower",
+            "scoreBp": 10000,
+            "cost": 75
+          },
+          {
+            "card": "herbalist",
+            "scoreBp": 10000,
+            "cost": 110
+          },
+          {
+            "card": "mammoth_matriarch",
+            "scoreBp": 9846,
+            "cost": 350
+          },
+          {
+            "card": "pebbler",
+            "scoreBp": 9700,
+            "cost": 75
+          },
+          {
+            "card": "boulder_hurler",
+            "scoreBp": 9600,
+            "cost": 100
+          },
+          {
+            "card": "spear_hunter",
+            "scoreBp": 9575,
+            "cost": 100
+          },
+          {
+            "card": "cave_bear",
+            "scoreBp": 9363,
+            "cost": 200
+          },
+          {
+            "card": "woolly_rhino",
+            "scoreBp": 9230,
+            "cost": 150
+          },
+          {
+            "card": "tuskback",
+            "scoreBp": 9167,
+            "cost": 150
+          },
+          {
+            "card": "sabertooth",
+            "scoreBp": 8909,
+            "cost": 200
+          },
+          {
+            "card": "drum_shaman",
+            "scoreBp": 8649,
+            "cost": 110
+          },
+          {
+            "card": "rockfall_shaman",
+            "scoreBp": 8267,
+            "cost": 200
+          },
+          {
+            "card": "pelt_rager",
+            "scoreBp": 8139,
+            "cost": 50
+          },
+          {
+            "card": "bonker",
+            "scoreBp": 7904,
+            "cost": 50
+          },
+          {
+            "card": "hide_shield",
+            "scoreBp": 7297,
+            "cost": 50
+          },
+          {
+            "card": "hunting_wolves",
+            "scoreBp": 6908,
+            "cost": 50
+          },
+          {
+            "card": "bolas_thrower",
+            "scoreBp": 6051,
+            "cost": 75
+          },
+          {
+            "card": "elk_chieftain",
+            "scoreBp": 6011,
+            "cost": 350
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "cave_bear",
+        "age": "stone",
+        "cost": 200,
+        "answers": [
+          {
+            "card": "boulder_hurler",
+            "scoreBp": 8214,
+            "cost": 100
+          },
+          {
+            "card": "mammoth_matriarch",
+            "scoreBp": 8109,
+            "cost": 350
+          },
+          {
+            "card": "spear_hunter",
+            "scoreBp": 7670,
+            "cost": 100
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "rockfall_shaman",
+        "age": "stone",
+        "cost": 200,
+        "answers": [
+          {
+            "card": "mammoth_matriarch",
+            "scoreBp": 9597,
+            "cost": 350
+          },
+          {
+            "card": "cave_bear",
+            "scoreBp": 9079,
+            "cost": 200
+          },
+          {
+            "card": "woolly_rhino",
+            "scoreBp": 8339,
+            "cost": 150
+          },
+          {
+            "card": "elk_chieftain",
+            "scoreBp": 8329,
+            "cost": 350
+          },
+          {
+            "card": "sabertooth",
+            "scoreBp": 8245,
+            "cost": 200
+          },
+          {
+            "card": "tuskback",
+            "scoreBp": 8203,
+            "cost": 150
+          },
+          {
+            "card": "atlatl_thrower",
+            "scoreBp": 7948,
+            "cost": 75
+          },
+          {
+            "card": "pelt_rager",
+            "scoreBp": 7794,
+            "cost": 50
+          },
+          {
+            "card": "hunting_wolves",
+            "scoreBp": 7766,
+            "cost": 50
+          },
+          {
+            "card": "hide_shield",
+            "scoreBp": 7658,
+            "cost": 50
+          },
+          {
+            "card": "bonker",
+            "scoreBp": 7279,
+            "cost": 50
+          },
+          {
+            "card": "spear_hunter",
+            "scoreBp": 6452,
+            "cost": 100
+          },
+          {
+            "card": "pebbler",
+            "scoreBp": 6348,
+            "cost": 75
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "elk_chieftain",
+        "age": "stone",
+        "cost": 350,
+        "answers": [
+          {
+            "card": "boulder_hurler",
+            "scoreBp": 9155,
+            "cost": 100
+          },
+          {
+            "card": "mammoth_matriarch",
+            "scoreBp": 8711,
+            "cost": 350
+          },
+          {
+            "card": "spear_hunter",
+            "scoreBp": 8532,
+            "cost": 100
+          },
+          {
+            "card": "cave_bear",
+            "scoreBp": 8080,
+            "cost": 200
+          },
+          {
+            "card": "pebbler",
+            "scoreBp": 7593,
+            "cost": 75
+          },
+          {
+            "card": "tuskback",
+            "scoreBp": 7548,
+            "cost": 150
+          },
+          {
+            "card": "woolly_rhino",
+            "scoreBp": 7249,
+            "cost": 150
+          },
+          {
+            "card": "torch_runner",
+            "scoreBp": 7071,
+            "cost": 50
+          },
+          {
+            "card": "sabertooth",
+            "scoreBp": 6789,
+            "cost": 200
+          },
+          {
+            "card": "bonker",
+            "scoreBp": 6741,
+            "cost": 50
+          },
+          {
+            "card": "hunting_wolves",
+            "scoreBp": 6517,
+            "cost": 50
+          },
+          {
+            "card": "pelt_rager",
+            "scoreBp": 6306,
+            "cost": 50
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "hoplite",
+        "age": "bronze",
+        "cost": 50,
+        "answers": [
+          {
+            "card": "bronze_colossus",
+            "scoreBp": 8885,
+            "cost": 350
+          },
+          {
+            "card": "war_elephant",
+            "scoreBp": 8178,
+            "cost": 150
+          },
+          {
+            "card": "war_chariot",
+            "scoreBp": 7915,
+            "cost": 150
+          },
+          {
+            "card": "minotaur",
+            "scoreBp": 7363,
+            "cost": 200
+          },
+          {
+            "card": "wooden_horse",
+            "scoreBp": 6988,
+            "cost": 200
+          }
+        ],
+        "verdict": "fail"
+      },
+      {
+        "card": "javelineer",
+        "age": "bronze",
+        "cost": 75,
+        "answers": [
+          {
+            "card": "cretan_archer",
+            "scoreBp": 9163,
+            "cost": 75
+          },
+          {
+            "card": "war_elephant",
+            "scoreBp": 7661,
+            "cost": 150
+          },
+          {
+            "card": "shield_bearer",
+            "scoreBp": 7517,
+            "cost": 50
+          },
+          {
+            "card": "war_chariot",
+            "scoreBp": 7483,
+            "cost": 150
+          },
+          {
+            "card": "bronze_colossus",
+            "scoreBp": 7470,
+            "cost": 350
+          },
+          {
+            "card": "wooden_horse",
+            "scoreBp": 7009,
+            "cost": 200
+          },
+          {
+            "card": "minotaur",
+            "scoreBp": 6988,
+            "cost": 200
+          },
+          {
+            "card": "legion",
+            "scoreBp": 6869,
+            "cost": 200
+          },
+          {
+            "card": "amazon_rider",
+            "scoreBp": 6550,
+            "cost": 200
+          },
+          {
+            "card": "hoplite",
+            "scoreBp": 6184,
+            "cost": 50
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "war_chariot",
+        "age": "bronze",
+        "cost": 150,
+        "answers": [
+          {
+            "card": "belly_bowman",
+            "scoreBp": 8151,
+            "cost": 100
+          },
+          {
+            "card": "phalangite",
+            "scoreBp": 8019,
+            "cost": 100
+          },
+          {
+            "card": "bronze_colossus",
+            "scoreBp": 7801,
+            "cost": 350
+          },
+          {
+            "card": "wooden_horse",
+            "scoreBp": 5769,
+            "cost": 200
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "phalangite",
+        "age": "bronze",
+        "cost": 100,
+        "answers": [
+          {
+            "card": "belly_bowman",
+            "scoreBp": 7171,
+            "cost": 100
+          },
+          {
+            "card": "hoplite",
+            "scoreBp": 6867,
+            "cost": 50
+          },
+          {
+            "card": "thracian_raider",
+            "scoreBp": 6803,
+            "cost": 50
+          },
+          {
+            "card": "shield_bearer",
+            "scoreBp": 6735,
+            "cost": 50
+          },
+          {
+            "card": "javelineer",
+            "scoreBp": 6619,
+            "cost": 75
+          },
+          {
+            "card": "legion",
+            "scoreBp": 6270,
+            "cost": 200
+          },
+          {
+            "card": "amazon_rider",
+            "scoreBp": 6262,
+            "cost": 200
+          },
+          {
+            "card": "wooden_horse",
+            "scoreBp": 5811,
+            "cost": 200
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "standard_bearer",
+        "age": "bronze",
+        "cost": 110,
+        "answers": [
+          {
+            "card": "javelineer",
+            "scoreBp": 10000,
+            "cost": 75
+          },
+          {
+            "card": "discus_thrower",
+            "scoreBp": 10000,
+            "cost": 75
+          },
+          {
+            "card": "cretan_archer",
+            "scoreBp": 10000,
+            "cost": 75
+          },
+          {
+            "card": "belly_bowman",
+            "scoreBp": 10000,
+            "cost": 100
+          },
+          {
+            "card": "scorpion",
+            "scoreBp": 10000,
+            "cost": 200
+          },
+          {
+            "card": "shield_bearer",
+            "scoreBp": 9417,
+            "cost": 50
+          },
+          {
+            "card": "bronze_colossus",
+            "scoreBp": 9396,
+            "cost": 350
+          },
+          {
+            "card": "war_elephant",
+            "scoreBp": 9316,
+            "cost": 150
+          },
+          {
+            "card": "amazon_rider",
+            "scoreBp": 9236,
+            "cost": 200
+          },
+          {
+            "card": "hoplite",
+            "scoreBp": 9089,
+            "cost": 50
+          },
+          {
+            "card": "war_chariot",
+            "scoreBp": 9080,
+            "cost": 150
+          },
+          {
+            "card": "minotaur",
+            "scoreBp": 8956,
+            "cost": 200
+          },
+          {
+            "card": "wooden_horse",
+            "scoreBp": 8770,
+            "cost": 200
+          },
+          {
+            "card": "rhodian_slingers",
+            "scoreBp": 8653,
+            "cost": 75
+          },
+          {
+            "card": "legion",
+            "scoreBp": 8563,
+            "cost": 200
+          },
+          {
+            "card": "hydra",
+            "scoreBp": 8461,
+            "cost": 350
+          },
+          {
+            "card": "phalangite",
+            "scoreBp": 7771,
+            "cost": 100
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "scorpion",
+        "age": "bronze",
+        "cost": 200,
+        "answers": [
+          {
+            "card": "war_elephant",
+            "scoreBp": 9427,
+            "cost": 150
+          },
+          {
+            "card": "bronze_colossus",
+            "scoreBp": 9372,
+            "cost": 350
+          },
+          {
+            "card": "shield_bearer",
+            "scoreBp": 9333,
+            "cost": 50
+          },
+          {
+            "card": "minotaur",
+            "scoreBp": 9272,
+            "cost": 200
+          },
+          {
+            "card": "war_chariot",
+            "scoreBp": 9238,
+            "cost": 150
+          },
+          {
+            "card": "wooden_horse",
+            "scoreBp": 9200,
+            "cost": 200
+          },
+          {
+            "card": "hoplite",
+            "scoreBp": 9162,
+            "cost": 50
+          },
+          {
+            "card": "hydra",
+            "scoreBp": 9132,
+            "cost": 350
+          },
+          {
+            "card": "legion",
+            "scoreBp": 9126,
+            "cost": 200
+          },
+          {
+            "card": "phalangite",
+            "scoreBp": 8745,
+            "cost": 100
+          },
+          {
+            "card": "amazon_rider",
+            "scoreBp": 8720,
+            "cost": 200
+          },
+          {
+            "card": "cretan_archer",
+            "scoreBp": 8566,
+            "cost": 75
+          },
+          {
+            "card": "belly_bowman",
+            "scoreBp": 8545,
+            "cost": 100
+          },
+          {
+            "card": "javelineer",
+            "scoreBp": 6954,
+            "cost": 75
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "bronze_colossus",
+        "age": "bronze",
+        "cost": 350,
+        "answers": [
+          {
+            "card": "belly_bowman",
+            "scoreBp": 8961,
+            "cost": 100
+          }
+        ],
+        "verdict": "fail"
+      },
+      {
+        "card": "shield_bearer",
+        "age": "bronze",
+        "cost": 50,
+        "answers": [
+          {
+            "card": "bronze_colossus",
+            "scoreBp": 8863,
+            "cost": 350
+          },
+          {
+            "card": "war_elephant",
+            "scoreBp": 8474,
+            "cost": 150
+          },
+          {
+            "card": "war_chariot",
+            "scoreBp": 8075,
+            "cost": 150
+          },
+          {
+            "card": "minotaur",
+            "scoreBp": 7696,
+            "cost": 200
+          },
+          {
+            "card": "wooden_horse",
+            "scoreBp": 7161,
+            "cost": 200
+          },
+          {
+            "card": "hydra",
+            "scoreBp": 6703,
+            "cost": 350
+          },
+          {
+            "card": "amazon_rider",
+            "scoreBp": 5973,
+            "cost": 200
+          }
+        ],
+        "verdict": "fail"
+      },
+      {
+        "card": "thracian_raider",
+        "age": "bronze",
+        "cost": 50,
+        "answers": [
+          {
+            "card": "bronze_colossus",
+            "scoreBp": 8285,
+            "cost": 350
+          },
+          {
+            "card": "cretan_archer",
+            "scoreBp": 8007,
+            "cost": 75
+          },
+          {
+            "card": "javelineer",
+            "scoreBp": 6838,
+            "cost": 75
+          },
+          {
+            "card": "war_chariot",
+            "scoreBp": 6731,
+            "cost": 150
+          },
+          {
+            "card": "war_elephant",
+            "scoreBp": 6710,
+            "cost": 150
+          },
+          {
+            "card": "wooden_horse",
+            "scoreBp": 6577,
+            "cost": 200
+          },
+          {
+            "card": "scorpion",
+            "scoreBp": 6214,
+            "cost": 200
+          },
+          {
+            "card": "minotaur",
+            "scoreBp": 6083,
+            "cost": 200
+          },
+          {
+            "card": "belly_bowman",
+            "scoreBp": 6071,
+            "cost": 100
+          },
+          {
+            "card": "rhodian_slingers",
+            "scoreBp": 6010,
+            "cost": 75
+          },
+          {
+            "card": "discus_thrower",
+            "scoreBp": 5985,
+            "cost": 75
+          }
+        ],
+        "verdict": "fail"
+      },
+      {
+        "card": "rhodian_slingers",
+        "age": "bronze",
+        "cost": 75,
+        "answers": [
+          {
+            "card": "cretan_archer",
+            "scoreBp": 9595,
+            "cost": 75
+          },
+          {
+            "card": "shield_bearer",
+            "scoreBp": 8704,
+            "cost": 50
+          },
+          {
+            "card": "bronze_colossus",
+            "scoreBp": 8441,
+            "cost": 350
+          },
+          {
+            "card": "war_elephant",
+            "scoreBp": 8366,
+            "cost": 150
+          },
+          {
+            "card": "hoplite",
+            "scoreBp": 8280,
+            "cost": 50
+          },
+          {
+            "card": "wooden_horse",
+            "scoreBp": 8199,
+            "cost": 200
+          },
+          {
+            "card": "war_chariot",
+            "scoreBp": 8004,
+            "cost": 150
+          },
+          {
+            "card": "legion",
+            "scoreBp": 7917,
+            "cost": 200
+          },
+          {
+            "card": "amazon_rider",
+            "scoreBp": 7903,
+            "cost": 200
+          },
+          {
+            "card": "javelineer",
+            "scoreBp": 7671,
+            "cost": 75
+          },
+          {
+            "card": "belly_bowman",
+            "scoreBp": 7628,
+            "cost": 100
+          },
+          {
+            "card": "minotaur",
+            "scoreBp": 7401,
+            "cost": 200
+          },
+          {
+            "card": "discus_thrower",
+            "scoreBp": 7018,
+            "cost": 75
+          },
+          {
+            "card": "phalangite",
+            "scoreBp": 6563,
+            "cost": 100
+          },
+          {
+            "card": "scorpion",
+            "scoreBp": 6030,
+            "cost": 200
+          },
+          {
+            "card": "hydra",
+            "scoreBp": 5910,
+            "cost": 350
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "discus_thrower",
+        "age": "bronze",
+        "cost": 75,
+        "answers": [
+          {
+            "card": "cretan_archer",
+            "scoreBp": 9393,
+            "cost": 75
+          },
+          {
+            "card": "war_chariot",
+            "scoreBp": 9085,
+            "cost": 150
+          },
+          {
+            "card": "shield_bearer",
+            "scoreBp": 8929,
+            "cost": 50
+          },
+          {
+            "card": "war_elephant",
+            "scoreBp": 8895,
+            "cost": 150
+          },
+          {
+            "card": "bronze_colossus",
+            "scoreBp": 8844,
+            "cost": 350
+          },
+          {
+            "card": "minotaur",
+            "scoreBp": 8551,
+            "cost": 200
+          },
+          {
+            "card": "belly_bowman",
+            "scoreBp": 8393,
+            "cost": 100
+          },
+          {
+            "card": "javelineer",
+            "scoreBp": 8373,
+            "cost": 75
+          },
+          {
+            "card": "amazon_rider",
+            "scoreBp": 8350,
+            "cost": 200
+          },
+          {
+            "card": "legion",
+            "scoreBp": 8278,
+            "cost": 200
+          },
+          {
+            "card": "hoplite",
+            "scoreBp": 8154,
+            "cost": 50
+          },
+          {
+            "card": "wooden_horse",
+            "scoreBp": 7637,
+            "cost": 200
+          },
+          {
+            "card": "phalangite",
+            "scoreBp": 7235,
+            "cost": 100
+          },
+          {
+            "card": "hydra",
+            "scoreBp": 6906,
+            "cost": 350
+          },
+          {
+            "card": "scorpion",
+            "scoreBp": 6060,
+            "cost": 200
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "war_elephant",
+        "age": "bronze",
+        "cost": 150,
+        "answers": [
+          {
+            "card": "belly_bowman",
+            "scoreBp": 9166,
+            "cost": 100
+          },
+          {
+            "card": "phalangite",
+            "scoreBp": 8697,
+            "cost": 100
+          },
+          {
+            "card": "bronze_colossus",
+            "scoreBp": 8293,
+            "cost": 350
+          },
+          {
+            "card": "war_chariot",
+            "scoreBp": 6642,
+            "cost": 150
+          },
+          {
+            "card": "wooden_horse",
+            "scoreBp": 5747,
+            "cost": 200
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "cretan_archer",
+        "age": "bronze",
+        "cost": 75,
+        "answers": [
+          {
+            "card": "minotaur",
+            "scoreBp": 10000,
+            "cost": 200
+          },
+          {
+            "card": "bronze_colossus",
+            "scoreBp": 8956,
+            "cost": 350
+          },
+          {
+            "card": "wooden_horse",
+            "scoreBp": 8733,
+            "cost": 200
+          },
+          {
+            "card": "war_chariot",
+            "scoreBp": 8715,
+            "cost": 150
+          },
+          {
+            "card": "hydra",
+            "scoreBp": 8558,
+            "cost": 350
+          },
+          {
+            "card": "war_elephant",
+            "scoreBp": 8388,
+            "cost": 150
+          },
+          {
+            "card": "amazon_rider",
+            "scoreBp": 8243,
+            "cost": 200
+          },
+          {
+            "card": "phalangite",
+            "scoreBp": 7500,
+            "cost": 100
+          },
+          {
+            "card": "legion",
+            "scoreBp": 6965,
+            "cost": 200
+          },
+          {
+            "card": "hoplite",
+            "scoreBp": 6883,
+            "cost": 50
+          },
+          {
+            "card": "shield_bearer",
+            "scoreBp": 6383,
+            "cost": 50
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "belly_bowman",
+        "age": "bronze",
+        "cost": 100,
+        "answers": [
+          {
+            "card": "cretan_archer",
+            "scoreBp": 9081,
+            "cost": 75
+          },
+          {
+            "card": "shield_bearer",
+            "scoreBp": 7542,
+            "cost": 50
+          },
+          {
+            "card": "hoplite",
+            "scoreBp": 7102,
+            "cost": 50
+          },
+          {
+            "card": "legion",
+            "scoreBp": 7027,
+            "cost": 200
+          },
+          {
+            "card": "wooden_horse",
+            "scoreBp": 5673,
+            "cost": 200
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "aulos_piper",
+        "age": "bronze",
+        "cost": 110,
+        "answers": [
+          {
+            "card": "javelineer",
+            "scoreBp": 10000,
+            "cost": 75
+          },
+          {
+            "card": "discus_thrower",
+            "scoreBp": 10000,
+            "cost": 75
+          },
+          {
+            "card": "cretan_archer",
+            "scoreBp": 10000,
+            "cost": 75
+          },
+          {
+            "card": "belly_bowman",
+            "scoreBp": 10000,
+            "cost": 100
+          },
+          {
+            "card": "scorpion",
+            "scoreBp": 10000,
+            "cost": 200
+          },
+          {
+            "card": "bronze_colossus",
+            "scoreBp": 9474,
+            "cost": 350
+          },
+          {
+            "card": "shield_bearer",
+            "scoreBp": 9467,
+            "cost": 50
+          },
+          {
+            "card": "war_elephant",
+            "scoreBp": 9400,
+            "cost": 150
+          },
+          {
+            "card": "amazon_rider",
+            "scoreBp": 9334,
+            "cost": 200
+          },
+          {
+            "card": "hoplite",
+            "scoreBp": 9179,
+            "cost": 50
+          },
+          {
+            "card": "war_chariot",
+            "scoreBp": 9178,
+            "cost": 150
+          },
+          {
+            "card": "minotaur",
+            "scoreBp": 9084,
+            "cost": 200
+          },
+          {
+            "card": "wooden_horse",
+            "scoreBp": 8881,
+            "cost": 200
+          },
+          {
+            "card": "legion",
+            "scoreBp": 8737,
+            "cost": 200
+          },
+          {
+            "card": "hydra",
+            "scoreBp": 8658,
+            "cost": 350
+          },
+          {
+            "card": "rhodian_slingers",
+            "scoreBp": 8653,
+            "cost": 75
+          },
+          {
+            "card": "phalangite",
+            "scoreBp": 8037,
+            "cost": 100
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "tragic_chorus",
+        "age": "bronze",
+        "cost": 110,
+        "answers": [
+          {
+            "card": "javelineer",
+            "scoreBp": 10000,
+            "cost": 75
+          },
+          {
+            "card": "discus_thrower",
+            "scoreBp": 10000,
+            "cost": 75
+          },
+          {
+            "card": "cretan_archer",
+            "scoreBp": 10000,
+            "cost": 75
+          },
+          {
+            "card": "belly_bowman",
+            "scoreBp": 10000,
+            "cost": 100
+          },
+          {
+            "card": "scorpion",
+            "scoreBp": 10000,
+            "cost": 200
+          },
+          {
+            "card": "bronze_colossus",
+            "scoreBp": 9395,
+            "cost": 350
+          },
+          {
+            "card": "shield_bearer",
+            "scoreBp": 9390,
+            "cost": 50
+          },
+          {
+            "card": "war_elephant",
+            "scoreBp": 9214,
+            "cost": 150
+          },
+          {
+            "card": "hoplite",
+            "scoreBp": 9136,
+            "cost": 50
+          },
+          {
+            "card": "amazon_rider",
+            "scoreBp": 9037,
+            "cost": 200
+          },
+          {
+            "card": "war_chariot",
+            "scoreBp": 9023,
+            "cost": 150
+          },
+          {
+            "card": "minotaur",
+            "scoreBp": 9023,
+            "cost": 200
+          },
+          {
+            "card": "wooden_horse",
+            "scoreBp": 8850,
+            "cost": 200
+          },
+          {
+            "card": "hydra",
+            "scoreBp": 8786,
+            "cost": 350
+          },
+          {
+            "card": "legion",
+            "scoreBp": 8698,
+            "cost": 200
+          },
+          {
+            "card": "rhodian_slingers",
+            "scoreBp": 8310,
+            "cost": 75
+          },
+          {
+            "card": "phalangite",
+            "scoreBp": 7630,
+            "cost": 100
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "wooden_horse",
+        "age": "bronze",
+        "cost": 200,
+        "answers": [
+          {
+            "card": "bronze_colossus",
+            "scoreBp": 8584,
+            "cost": 350
+          }
+        ],
+        "verdict": "fail"
+      },
+      {
+        "card": "amazon_rider",
+        "age": "bronze",
+        "cost": 200,
+        "answers": [
+          {
+            "card": "bronze_colossus",
+            "scoreBp": 8686,
+            "cost": 350
+          },
+          {
+            "card": "wooden_horse",
+            "scoreBp": 6993,
+            "cost": 200
+          },
+          {
+            "card": "war_chariot",
+            "scoreBp": 6983,
+            "cost": 150
+          },
+          {
+            "card": "war_elephant",
+            "scoreBp": 6880,
+            "cost": 150
+          },
+          {
+            "card": "minotaur",
+            "scoreBp": 6514,
+            "cost": 200
+          },
+          {
+            "card": "legion",
+            "scoreBp": 5964,
+            "cost": 200
+          },
+          {
+            "card": "hoplite",
+            "scoreBp": 5701,
+            "cost": 50
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "minotaur",
+        "age": "bronze",
+        "cost": 200,
+        "answers": [
+          {
+            "card": "belly_bowman",
+            "scoreBp": 9488,
+            "cost": 100
+          },
+          {
+            "card": "phalangite",
+            "scoreBp": 8659,
+            "cost": 100
+          },
+          {
+            "card": "bronze_colossus",
+            "scoreBp": 7830,
+            "cost": 350
+          },
+          {
+            "card": "wooden_horse",
+            "scoreBp": 6457,
+            "cost": 200
+          },
+          {
+            "card": "war_chariot",
+            "scoreBp": 6191,
+            "cost": 150
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "hydra",
+        "age": "bronze",
+        "cost": 350,
+        "answers": [
+          {
+            "card": "belly_bowman",
+            "scoreBp": 9688,
+            "cost": 100
+          },
+          {
+            "card": "bronze_colossus",
+            "scoreBp": 7670,
+            "cost": 350
+          },
+          {
+            "card": "phalangite",
+            "scoreBp": 7521,
+            "cost": 100
+          },
+          {
+            "card": "war_chariot",
+            "scoreBp": 6516,
+            "cost": 150
+          },
+          {
+            "card": "war_elephant",
+            "scoreBp": 6255,
+            "cost": 150
+          },
+          {
+            "card": "javelineer",
+            "scoreBp": 6240,
+            "cost": 75
+          },
+          {
+            "card": "minotaur",
+            "scoreBp": 6236,
+            "cost": 200
+          },
+          {
+            "card": "wooden_horse",
+            "scoreBp": 5860,
+            "cost": 200
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "legion",
+        "age": "bronze",
+        "cost": 200,
+        "answers": [
+          {
+            "card": "bronze_colossus",
+            "scoreBp": 9272,
+            "cost": 350
+          },
+          {
+            "card": "war_elephant",
+            "scoreBp": 8078,
+            "cost": 150
+          },
+          {
+            "card": "war_chariot",
+            "scoreBp": 7947,
+            "cost": 150
+          },
+          {
+            "card": "minotaur",
+            "scoreBp": 7790,
+            "cost": 200
+          },
+          {
+            "card": "hydra",
+            "scoreBp": 7556,
+            "cost": 350
+          },
+          {
+            "card": "wooden_horse",
+            "scoreBp": 7045,
+            "cost": 200
+          },
+          {
+            "card": "hoplite",
+            "scoreBp": 5625,
+            "cost": 50
+          },
+          {
+            "card": "shield_bearer",
+            "scoreBp": 5596,
+            "cost": 50
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "footman",
+        "age": "medieval",
+        "cost": 50,
+        "answers": [
+          {
+            "card": "greatsword_knight",
+            "scoreBp": 7626,
+            "cost": 150
+          },
+          {
+            "card": "ursa_paladin",
+            "scoreBp": 7604,
+            "cost": 350
+          },
+          {
+            "card": "kennel_master",
+            "scoreBp": 7398,
+            "cost": 110
+          },
+          {
+            "card": "lindworm",
+            "scoreBp": 7378,
+            "cost": 350
+          },
+          {
+            "card": "destrier_knight",
+            "scoreBp": 7112,
+            "cost": 150
+          },
+          {
+            "card": "siege_belfry",
+            "scoreBp": 6726,
+            "cost": 200
+          }
+        ],
+        "verdict": "fail"
+      },
+      {
+        "card": "longbowman",
+        "age": "medieval",
+        "cost": 75,
+        "answers": [
+          {
+            "card": "yeoman_archer",
+            "scoreBp": 9444,
+            "cost": 75
+          },
+          {
+            "card": "kennel_master",
+            "scoreBp": 8421,
+            "cost": 110
+          },
+          {
+            "card": "footman",
+            "scoreBp": 8343,
+            "cost": 50
+          },
+          {
+            "card": "mangonel_cart",
+            "scoreBp": 8155,
+            "cost": 200
+          },
+          {
+            "card": "siege_belfry",
+            "scoreBp": 8139,
+            "cost": 200
+          },
+          {
+            "card": "destrier_knight",
+            "scoreBp": 7976,
+            "cost": 150
+          },
+          {
+            "card": "ursa_paladin",
+            "scoreBp": 7700,
+            "cost": 350
+          },
+          {
+            "card": "greatsword_knight",
+            "scoreBp": 7668,
+            "cost": 150
+          },
+          {
+            "card": "flailman",
+            "scoreBp": 7462,
+            "cost": 50
+          },
+          {
+            "card": "squire_pair",
+            "scoreBp": 7037,
+            "cost": 50
+          },
+          {
+            "card": "pikeman",
+            "scoreBp": 6498,
+            "cost": 100
+          },
+          {
+            "card": "warhammer_sergeant",
+            "scoreBp": 6437,
+            "cost": 100
+          },
+          {
+            "card": "lindworm",
+            "scoreBp": 6205,
+            "cost": 350
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "destrier_knight",
+        "age": "medieval",
+        "cost": 150,
+        "answers": [
+          {
+            "card": "pikeman",
+            "scoreBp": 8583,
+            "cost": 100
+          },
+          {
+            "card": "warhammer_sergeant",
+            "scoreBp": 8147,
+            "cost": 100
+          },
+          {
+            "card": "kennel_master",
+            "scoreBp": 7732,
+            "cost": 110
+          },
+          {
+            "card": "ursa_paladin",
+            "scoreBp": 7204,
+            "cost": 350
+          },
+          {
+            "card": "siege_belfry",
+            "scoreBp": 6416,
+            "cost": 200
+          },
+          {
+            "card": "greatsword_knight",
+            "scoreBp": 5760,
+            "cost": 150
+          },
+          {
+            "card": "lindworm",
+            "scoreBp": 5666,
+            "cost": 350
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "pikeman",
+        "age": "medieval",
+        "cost": 100,
+        "answers": [
+          {
+            "card": "kennel_master",
+            "scoreBp": 7842,
+            "cost": 110
+          },
+          {
+            "card": "footman",
+            "scoreBp": 7217,
+            "cost": 50
+          },
+          {
+            "card": "flailman",
+            "scoreBp": 7217,
+            "cost": 50
+          },
+          {
+            "card": "brigand",
+            "scoreBp": 6316,
+            "cost": 50
+          },
+          {
+            "card": "siege_belfry",
+            "scoreBp": 5900,
+            "cost": 200
+          },
+          {
+            "card": "warhammer_sergeant",
+            "scoreBp": 5660,
+            "cost": 100
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "friar",
+        "age": "medieval",
+        "cost": 110,
+        "answers": [
+          {
+            "card": "longbowman",
+            "scoreBp": 10000,
+            "cost": 75
+          },
+          {
+            "card": "crossbowman",
+            "scoreBp": 10000,
+            "cost": 75
+          },
+          {
+            "card": "yeoman_archer",
+            "scoreBp": 10000,
+            "cost": 75
+          },
+          {
+            "card": "mangonel_cart",
+            "scoreBp": 10000,
+            "cost": 200
+          },
+          {
+            "card": "ursa_paladin",
+            "scoreBp": 9300,
+            "cost": 350
+          },
+          {
+            "card": "kennel_master",
+            "scoreBp": 9289,
+            "cost": 110
+          },
+          {
+            "card": "destrier_knight",
+            "scoreBp": 9242,
+            "cost": 150
+          },
+          {
+            "card": "footman",
+            "scoreBp": 9214,
+            "cost": 50
+          },
+          {
+            "card": "alchemist",
+            "scoreBp": 8937,
+            "cost": 200
+          },
+          {
+            "card": "siege_belfry",
+            "scoreBp": 8935,
+            "cost": 200
+          },
+          {
+            "card": "flailman",
+            "scoreBp": 8824,
+            "cost": 50
+          },
+          {
+            "card": "greatsword_knight",
+            "scoreBp": 8702,
+            "cost": 150
+          },
+          {
+            "card": "lindworm",
+            "scoreBp": 8440,
+            "cost": 350
+          },
+          {
+            "card": "warhammer_sergeant",
+            "scoreBp": 7498,
+            "cost": 100
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "battering_ram",
+        "age": "medieval",
+        "cost": 200,
+        "answers": [
+          {
+            "card": "friar",
+            "scoreBp": 10000,
+            "cost": 110
+          },
+          {
+            "card": "pikeman",
+            "scoreBp": 9859,
+            "cost": 100
+          },
+          {
+            "card": "warhammer_sergeant",
+            "scoreBp": 9773,
+            "cost": 100
+          },
+          {
+            "card": "ursa_paladin",
+            "scoreBp": 9709,
+            "cost": 350
+          },
+          {
+            "card": "lindworm",
+            "scoreBp": 9586,
+            "cost": 350
+          },
+          {
+            "card": "destrier_knight",
+            "scoreBp": 9570,
+            "cost": 150
+          },
+          {
+            "card": "greatsword_knight",
+            "scoreBp": 9539,
+            "cost": 150
+          },
+          {
+            "card": "siege_belfry",
+            "scoreBp": 9462,
+            "cost": 200
+          },
+          {
+            "card": "brigand",
+            "scoreBp": 9284,
+            "cost": 50
+          },
+          {
+            "card": "longbowman",
+            "scoreBp": 9277,
+            "cost": 75
+          },
+          {
+            "card": "crossbowman",
+            "scoreBp": 9228,
+            "cost": 75
+          },
+          {
+            "card": "kennel_master",
+            "scoreBp": 9156,
+            "cost": 110
+          },
+          {
+            "card": "footman",
+            "scoreBp": 9118,
+            "cost": 50
+          },
+          {
+            "card": "flailman",
+            "scoreBp": 9118,
+            "cost": 50
+          },
+          {
+            "card": "herald",
+            "scoreBp": 8825,
+            "cost": 110
+          },
+          {
+            "card": "squire_pair",
+            "scoreBp": 8750,
+            "cost": 50
+          },
+          {
+            "card": "alchemist",
+            "scoreBp": 8179,
+            "cost": 200
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "ursa_paladin",
+        "age": "medieval",
+        "cost": 350,
+        "answers": [
+          {
+            "card": "kennel_master",
+            "scoreBp": 8705,
+            "cost": 110
+          },
+          {
+            "card": "warhammer_sergeant",
+            "scoreBp": 6928,
+            "cost": 100
+          },
+          {
+            "card": "pikeman",
+            "scoreBp": 6763,
+            "cost": 100
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "squire_pair",
+        "age": "medieval",
+        "cost": 50,
+        "answers": [
+          {
+            "card": "greatsword_knight",
+            "scoreBp": 8274,
+            "cost": 150
+          },
+          {
+            "card": "destrier_knight",
+            "scoreBp": 8235,
+            "cost": 150
+          },
+          {
+            "card": "ursa_paladin",
+            "scoreBp": 8205,
+            "cost": 350
+          },
+          {
+            "card": "friar",
+            "scoreBp": 8000,
+            "cost": 110
+          },
+          {
+            "card": "siege_belfry",
+            "scoreBp": 7810,
+            "cost": 200
+          },
+          {
+            "card": "kennel_master",
+            "scoreBp": 7594,
+            "cost": 110
+          },
+          {
+            "card": "lindworm",
+            "scoreBp": 7253,
+            "cost": 350
+          },
+          {
+            "card": "footman",
+            "scoreBp": 6242,
+            "cost": 50
+          },
+          {
+            "card": "flailman",
+            "scoreBp": 6242,
+            "cost": 50
+          },
+          {
+            "card": "brigand",
+            "scoreBp": 5878,
+            "cost": 50
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "flailman",
+        "age": "medieval",
+        "cost": 50,
+        "answers": [
+          {
+            "card": "greatsword_knight",
+            "scoreBp": 7626,
+            "cost": 150
+          },
+          {
+            "card": "ursa_paladin",
+            "scoreBp": 7604,
+            "cost": 350
+          },
+          {
+            "card": "kennel_master",
+            "scoreBp": 7398,
+            "cost": 110
+          },
+          {
+            "card": "lindworm",
+            "scoreBp": 7378,
+            "cost": 350
+          },
+          {
+            "card": "destrier_knight",
+            "scoreBp": 7112,
+            "cost": 150
+          },
+          {
+            "card": "siege_belfry",
+            "scoreBp": 7095,
+            "cost": 200
+          }
+        ],
+        "verdict": "fail"
+      },
+      {
+        "card": "brigand",
+        "age": "medieval",
+        "cost": 50,
+        "answers": [
+          {
+            "card": "kennel_master",
+            "scoreBp": 8053,
+            "cost": 110
+          },
+          {
+            "card": "ursa_paladin",
+            "scoreBp": 7672,
+            "cost": 350
+          },
+          {
+            "card": "yeoman_archer",
+            "scoreBp": 7309,
+            "cost": 75
+          },
+          {
+            "card": "siege_belfry",
+            "scoreBp": 7177,
+            "cost": 200
+          },
+          {
+            "card": "greatsword_knight",
+            "scoreBp": 6918,
+            "cost": 150
+          },
+          {
+            "card": "longbowman",
+            "scoreBp": 6383,
+            "cost": 75
+          },
+          {
+            "card": "mangonel_cart",
+            "scoreBp": 6226,
+            "cost": 200
+          },
+          {
+            "card": "lindworm",
+            "scoreBp": 6027,
+            "cost": 350
+          },
+          {
+            "card": "destrier_knight",
+            "scoreBp": 5966,
+            "cost": 150
+          },
+          {
+            "card": "footman",
+            "scoreBp": 5813,
+            "cost": 50
+          },
+          {
+            "card": "flailman",
+            "scoreBp": 5813,
+            "cost": 50
+          },
+          {
+            "card": "crossbowman",
+            "scoreBp": 5770,
+            "cost": 75
+          },
+          {
+            "card": "alchemist",
+            "scoreBp": 5761,
+            "cost": 200
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "crossbowman",
+        "age": "medieval",
+        "cost": 75,
+        "answers": [
+          {
+            "card": "yeoman_archer",
+            "scoreBp": 9903,
+            "cost": 75
+          },
+          {
+            "card": "kennel_master",
+            "scoreBp": 8813,
+            "cost": 110
+          },
+          {
+            "card": "footman",
+            "scoreBp": 8364,
+            "cost": 50
+          },
+          {
+            "card": "squire_pair",
+            "scoreBp": 8196,
+            "cost": 50
+          },
+          {
+            "card": "mangonel_cart",
+            "scoreBp": 8174,
+            "cost": 200
+          },
+          {
+            "card": "siege_belfry",
+            "scoreBp": 8167,
+            "cost": 200
+          },
+          {
+            "card": "flailman",
+            "scoreBp": 8100,
+            "cost": 50
+          },
+          {
+            "card": "destrier_knight",
+            "scoreBp": 7644,
+            "cost": 150
+          },
+          {
+            "card": "greatsword_knight",
+            "scoreBp": 7610,
+            "cost": 150
+          },
+          {
+            "card": "warhammer_sergeant",
+            "scoreBp": 7507,
+            "cost": 100
+          },
+          {
+            "card": "ursa_paladin",
+            "scoreBp": 7458,
+            "cost": 350
+          },
+          {
+            "card": "pikeman",
+            "scoreBp": 6540,
+            "cost": 100
+          },
+          {
+            "card": "lindworm",
+            "scoreBp": 6015,
+            "cost": 350
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "greatsword_knight",
+        "age": "medieval",
+        "cost": 150,
+        "answers": [
+          {
+            "card": "pikeman",
+            "scoreBp": 8296,
+            "cost": 100
+          },
+          {
+            "card": "warhammer_sergeant",
+            "scoreBp": 7738,
+            "cost": 100
+          },
+          {
+            "card": "kennel_master",
+            "scoreBp": 7131,
+            "cost": 110
+          },
+          {
+            "card": "ursa_paladin",
+            "scoreBp": 6961,
+            "cost": 350
+          },
+          {
+            "card": "siege_belfry",
+            "scoreBp": 5914,
+            "cost": 200
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "yeoman_archer",
+        "age": "medieval",
+        "cost": 75,
+        "answers": [
+          {
+            "card": "ursa_paladin",
+            "scoreBp": 10000,
+            "cost": 350
+          },
+          {
+            "card": "lindworm",
+            "scoreBp": 10000,
+            "cost": 350
+          },
+          {
+            "card": "battering_ram",
+            "scoreBp": 8162,
+            "cost": 200
+          },
+          {
+            "card": "siege_belfry",
+            "scoreBp": 8162,
+            "cost": 200
+          },
+          {
+            "card": "destrier_knight",
+            "scoreBp": 8097,
+            "cost": 150
+          },
+          {
+            "card": "warhammer_sergeant",
+            "scoreBp": 8059,
+            "cost": 100
+          },
+          {
+            "card": "pikeman",
+            "scoreBp": 7898,
+            "cost": 100
+          },
+          {
+            "card": "greatsword_knight",
+            "scoreBp": 6797,
+            "cost": 150
+          },
+          {
+            "card": "squire_pair",
+            "scoreBp": 6136,
+            "cost": 50
+          },
+          {
+            "card": "footman",
+            "scoreBp": 6068,
+            "cost": 50
+          },
+          {
+            "card": "flailman",
+            "scoreBp": 6068,
+            "cost": 50
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "warhammer_sergeant",
+        "age": "medieval",
+        "cost": 100,
+        "answers": [
+          {
+            "card": "kennel_master",
+            "scoreBp": 8226,
+            "cost": 110
+          },
+          {
+            "card": "footman",
+            "scoreBp": 7047,
+            "cost": 50
+          },
+          {
+            "card": "flailman",
+            "scoreBp": 7047,
+            "cost": 50
+          },
+          {
+            "card": "brigand",
+            "scoreBp": 6400,
+            "cost": 50
+          },
+          {
+            "card": "squire_pair",
+            "scoreBp": 5946,
+            "cost": 50
+          },
+          {
+            "card": "siege_belfry",
+            "scoreBp": 5794,
+            "cost": 200
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "herald",
+        "age": "medieval",
+        "cost": 110,
+        "answers": [
+          {
+            "card": "longbowman",
+            "scoreBp": 10000,
+            "cost": 75
+          },
+          {
+            "card": "crossbowman",
+            "scoreBp": 10000,
+            "cost": 75
+          },
+          {
+            "card": "yeoman_archer",
+            "scoreBp": 10000,
+            "cost": 75
+          },
+          {
+            "card": "mangonel_cart",
+            "scoreBp": 10000,
+            "cost": 200
+          },
+          {
+            "card": "alchemist",
+            "scoreBp": 10000,
+            "cost": 200
+          },
+          {
+            "card": "footman",
+            "scoreBp": 9402,
+            "cost": 50
+          },
+          {
+            "card": "kennel_master",
+            "scoreBp": 9375,
+            "cost": 110
+          },
+          {
+            "card": "ursa_paladin",
+            "scoreBp": 9270,
+            "cost": 350
+          },
+          {
+            "card": "flailman",
+            "scoreBp": 9267,
+            "cost": 50
+          },
+          {
+            "card": "greatsword_knight",
+            "scoreBp": 9154,
+            "cost": 150
+          },
+          {
+            "card": "destrier_knight",
+            "scoreBp": 9116,
+            "cost": 150
+          },
+          {
+            "card": "siege_belfry",
+            "scoreBp": 9029,
+            "cost": 200
+          },
+          {
+            "card": "squire_pair",
+            "scoreBp": 8787,
+            "cost": 50
+          },
+          {
+            "card": "lindworm",
+            "scoreBp": 8448,
+            "cost": 350
+          },
+          {
+            "card": "warhammer_sergeant",
+            "scoreBp": 8053,
+            "cost": 100
+          },
+          {
+            "card": "pikeman",
+            "scoreBp": 7541,
+            "cost": 100
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "kennel_master",
+        "age": "medieval",
+        "cost": 110,
+        "answers": [
+          {
+            "card": "yeoman_archer",
+            "scoreBp": 8585,
+            "cost": 75
+          }
+        ],
+        "verdict": "fail"
+      },
+      {
+        "card": "mangonel_cart",
+        "age": "medieval",
+        "cost": 200,
+        "answers": [
+          {
+            "card": "ursa_paladin",
+            "scoreBp": 10000,
+            "cost": 350
+          },
+          {
+            "card": "siege_belfry",
+            "scoreBp": 9088,
+            "cost": 200
+          },
+          {
+            "card": "greatsword_knight",
+            "scoreBp": 8988,
+            "cost": 150
+          },
+          {
+            "card": "destrier_knight",
+            "scoreBp": 8983,
+            "cost": 150
+          },
+          {
+            "card": "footman",
+            "scoreBp": 8871,
+            "cost": 50
+          },
+          {
+            "card": "flailman",
+            "scoreBp": 8871,
+            "cost": 50
+          },
+          {
+            "card": "battering_ram",
+            "scoreBp": 8866,
+            "cost": 200
+          },
+          {
+            "card": "lindworm",
+            "scoreBp": 8831,
+            "cost": 350
+          },
+          {
+            "card": "warhammer_sergeant",
+            "scoreBp": 8535,
+            "cost": 100
+          },
+          {
+            "card": "pikeman",
+            "scoreBp": 8274,
+            "cost": 100
+          },
+          {
+            "card": "kennel_master",
+            "scoreBp": 8265,
+            "cost": 110
+          },
+          {
+            "card": "yeoman_archer",
+            "scoreBp": 8034,
+            "cost": 75
+          },
+          {
+            "card": "squire_pair",
+            "scoreBp": 6854,
+            "cost": 50
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "siege_belfry",
+        "age": "medieval",
+        "cost": 200,
+        "answers": [
+          {
+            "card": "kennel_master",
+            "scoreBp": 6138,
+            "cost": 110
+          }
+        ],
+        "verdict": "fail"
+      },
+      {
+        "card": "alchemist",
+        "age": "medieval",
+        "cost": 200,
+        "answers": [
+          {
+            "card": "siege_belfry",
+            "scoreBp": 9114,
+            "cost": 200
+          },
+          {
+            "card": "ursa_paladin",
+            "scoreBp": 8995,
+            "cost": 350
+          },
+          {
+            "card": "greatsword_knight",
+            "scoreBp": 8588,
+            "cost": 150
+          },
+          {
+            "card": "kennel_master",
+            "scoreBp": 8582,
+            "cost": 110
+          },
+          {
+            "card": "lindworm",
+            "scoreBp": 8572,
+            "cost": 350
+          },
+          {
+            "card": "destrier_knight",
+            "scoreBp": 8345,
+            "cost": 150
+          },
+          {
+            "card": "footman",
+            "scoreBp": 8081,
+            "cost": 50
+          },
+          {
+            "card": "flailman",
+            "scoreBp": 8081,
+            "cost": 50
+          },
+          {
+            "card": "yeoman_archer",
+            "scoreBp": 7938,
+            "cost": 75
+          },
+          {
+            "card": "mangonel_cart",
+            "scoreBp": 7888,
+            "cost": 200
+          },
+          {
+            "card": "squire_pair",
+            "scoreBp": 7733,
+            "cost": 50
+          },
+          {
+            "card": "warhammer_sergeant",
+            "scoreBp": 7353,
+            "cost": 100
+          },
+          {
+            "card": "pikeman",
+            "scoreBp": 6332,
+            "cost": 100
+          }
+        ],
+        "verdict": "pass"
+      },
+      {
+        "card": "lindworm",
+        "age": "medieval",
+        "cost": 350,
+        "answers": [
+          {
+            "card": "ursa_paladin",
+            "scoreBp": 7745,
+            "cost": 350
+          },
+          {
+            "card": "kennel_master",
+            "scoreBp": 7057,
+            "cost": 110
+          },
+          {
+            "card": "warhammer_sergeant",
+            "scoreBp": 6719,
+            "cost": 100
+          },
+          {
+            "card": "pikeman",
+            "scoreBp": 5767,
+            "cost": 100
+          }
+        ],
+        "verdict": "pass"
+      }
+    ],
+    "g4": [
+      {
+        "age": "medieval",
+        "a": "footman",
+        "b": "flailman",
+        "r": 0.9965089179150577
+      },
+      {
+        "age": "stone",
+        "a": "tuskback",
+        "b": "woolly_rhino",
+        "r": 0.9930748133771536
+      },
+      {
+        "age": "bronze",
+        "a": "war_chariot",
+        "b": "war_elephant",
+        "r": 0.9922231677084206
+      },
+      {
+        "age": "stone",
+        "a": "bonker",
+        "b": "pelt_rager",
+        "r": 0.991108633262448
+      },
+      {
+        "age": "medieval",
+        "a": "longbowman",
+        "b": "crossbowman",
+        "r": 0.9893646534527916
+      },
+      {
+        "age": "medieval",
+        "a": "destrier_knight",
+        "b": "greatsword_knight",
+        "r": 0.986410247535461
+      },
+      {
+        "age": "bronze",
+        "a": "rhodian_slingers",
+        "b": "discus_thrower",
+        "r": 0.9850867091163683
+      },
+      {
+        "age": "stone",
+        "a": "tuskback",
+        "b": "cave_bear",
+        "r": 0.9836470092055452
+      },
+      {
+        "age": "bronze",
+        "a": "war_elephant",
+        "b": "minotaur",
+        "r": 0.982632992365638
+      },
+      {
+        "age": "bronze",
+        "a": "shield_bearer",
+        "b": "legion",
+        "r": 0.9757140090919905
+      },
+      {
+        "age": "bronze",
+        "a": "hoplite",
+        "b": "shield_bearer",
+        "r": 0.9752494934519179
+      },
+      {
+        "age": "bronze",
+        "a": "scorpion",
+        "b": "discus_thrower",
+        "r": 0.9740607238951331
+      },
+      {
+        "age": "bronze",
+        "a": "war_chariot",
+        "b": "minotaur",
+        "r": 0.9738722697242793
+      },
+      {
+        "age": "stone",
+        "a": "bonker",
+        "b": "hide_shield",
+        "r": 0.9700730575027979
+      },
+      {
+        "age": "stone",
+        "a": "sabertooth",
+        "b": "pelt_rager",
+        "r": 0.967993776814593
+      },
+      {
+        "age": "stone",
+        "a": "hide_shield",
+        "b": "pelt_rager",
+        "r": 0.9668216797973342
+      },
+      {
+        "age": "bronze",
+        "a": "hoplite",
+        "b": "legion",
+        "r": 0.9663467500898225
+      },
+      {
+        "age": "medieval",
+        "a": "ursa_paladin",
+        "b": "lindworm",
+        "r": 0.9635755719613814
+      },
+      {
+        "age": "stone",
+        "a": "woolly_rhino",
+        "b": "cave_bear",
+        "r": 0.9610958830378091
+      },
+      {
+        "age": "stone",
+        "a": "bonker",
+        "b": "sabertooth",
+        "r": 0.9591701850080796
+      },
+      {
+        "age": "medieval",
+        "a": "pikeman",
+        "b": "warhammer_sergeant",
+        "r": 0.9554991944443181
+      },
+      {
+        "age": "stone",
+        "a": "hunting_wolves",
+        "b": "hide_shield",
+        "r": 0.949997946692885
+      },
+      {
+        "age": "stone",
+        "a": "sabertooth",
+        "b": "hunting_wolves",
+        "r": 0.9457543970965504
+      },
+      {
+        "age": "bronze",
+        "a": "hoplite",
+        "b": "amazon_rider",
+        "r": 0.9451745699179662
+      },
+      {
+        "age": "bronze",
+        "a": "scorpion",
+        "b": "rhodian_slingers",
+        "r": 0.9390974286819034
+      },
+      {
+        "age": "stone",
+        "a": "sabertooth",
+        "b": "hide_shield",
+        "r": 0.9384567956731422
+      },
+      {
+        "age": "bronze",
+        "a": "shield_bearer",
+        "b": "amazon_rider",
+        "r": 0.9248282245120124
+      },
+      {
+        "age": "medieval",
+        "a": "ursa_paladin",
+        "b": "greatsword_knight",
+        "r": 0.9246186640204637
+      },
+      {
+        "age": "medieval",
+        "a": "destrier_knight",
+        "b": "lindworm",
+        "r": 0.9238702856902743
+      },
+      {
+        "age": "stone",
+        "a": "bonker",
+        "b": "hunting_wolves",
+        "r": 0.9205515867619025
+      }
+    ],
+    "families": [
+      {
+        "age": "stone",
+        "families": 20,
+        "missing": [],
+        "shared": [],
+        "verdict": "pass"
+      },
+      {
+        "age": "bronze",
+        "families": 21,
+        "missing": [],
+        "shared": [],
+        "verdict": "pass"
+      },
+      {
+        "age": "medieval",
+        "families": 20,
+        "missing": [],
+        "shared": [],
+        "verdict": "pass"
+      }
+    ],
+    "changed": [
+      {
+        "card": "bonker",
+        "age": "stone",
+        "why": "rules"
+      },
+      {
+        "card": "tuskback",
+        "age": "stone",
+        "why": "rules"
+      },
+      {
+        "card": "spear_hunter",
+        "age": "stone",
+        "why": "rules"
+      },
+      {
+        "card": "sabertooth",
+        "age": "stone",
+        "why": "rules"
+      },
+      {
+        "card": "hunting_wolves",
+        "age": "stone",
+        "why": "rules"
+      },
+      {
+        "card": "hide_shield",
+        "age": "stone",
+        "why": "rules"
+      },
+      {
+        "card": "torch_runner",
+        "age": "stone",
+        "why": "rules"
+      },
+      {
+        "card": "bolas_thrower",
+        "age": "stone",
+        "why": "rules"
+      },
+      {
+        "card": "woolly_rhino",
+        "age": "stone",
+        "why": "rules"
+      },
+      {
+        "card": "boulder_hurler",
+        "age": "stone",
+        "why": "rules"
+      },
+      {
+        "card": "beast_caller",
+        "age": "stone",
+        "why": "summon"
+      },
+      {
+        "card": "elk_chieftain",
+        "age": "stone",
+        "why": "rules"
+      },
+      {
+        "card": "hoplite",
+        "age": "bronze",
+        "why": "rules"
+      },
+      {
+        "card": "war_chariot",
+        "age": "bronze",
+        "why": "rules"
+      },
+      {
+        "card": "phalangite",
+        "age": "bronze",
+        "why": "rules"
+      },
+      {
+        "card": "scorpion",
+        "age": "bronze",
+        "why": "rules"
+      },
+      {
+        "card": "shield_bearer",
+        "age": "bronze",
+        "why": "rules"
+      },
+      {
+        "card": "thracian_raider",
+        "age": "bronze",
+        "why": "rules"
+      },
+      {
+        "card": "war_elephant",
+        "age": "bronze",
+        "why": "rules"
+      },
+      {
+        "card": "belly_bowman",
+        "age": "bronze",
+        "why": "rules"
+      },
+      {
+        "card": "aulos_piper",
+        "age": "bronze",
+        "why": "rules"
+      },
+      {
+        "card": "minotaur",
+        "age": "bronze",
+        "why": "rules"
+      },
+      {
+        "card": "legion",
+        "age": "bronze",
+        "why": "new"
+      },
+      {
+        "card": "footman",
+        "age": "medieval",
+        "why": "rules"
+      },
+      {
+        "card": "longbowman",
+        "age": "medieval",
+        "why": "rules"
+      },
+      {
+        "card": "destrier_knight",
+        "age": "medieval",
+        "why": "rules"
+      },
+      {
+        "card": "pikeman",
+        "age": "medieval",
+        "why": "rules"
+      },
+      {
+        "card": "ursa_paladin",
+        "age": "medieval",
+        "why": "rules"
+      },
+      {
+        "card": "flailman",
+        "age": "medieval",
+        "why": "rules"
+      },
+      {
+        "card": "brigand",
+        "age": "medieval",
+        "why": "rules"
+      },
+      {
+        "card": "crossbowman",
+        "age": "medieval",
+        "why": "rules"
+      },
+      {
+        "card": "kennel_master",
+        "age": "medieval",
+        "why": "rules"
+      },
+      {
+        "card": "mangonel_cart",
+        "age": "medieval",
+        "why": "rules"
+      }
+    ],
+    "probes": [],
+    "heavyVsInfantry": [
+      {
+        "age": "stone",
+        "heavy": "tuskback",
+        "infantry": "bonker",
+        "scoreBp": 7723
+      },
+      {
+        "age": "bronze",
+        "heavy": "war_chariot",
+        "infantry": "hoplite",
+        "scoreBp": 7915
+      },
+      {
+        "age": "medieval",
+        "heavy": "destrier_knight",
+        "infantry": "footman",
+        "scoreBp": 7112
+      }
+    ],
+    "reports": [
+      {
+        "file": "g1.bronze.minotaur/balance.json",
+        "tool": "balance",
+        "createdAt": "2026-12-25T08:44:45.392Z",
+        "contentHash": "d20a3fe7"
+      },
+      {
+        "file": "g1.bronze.aulos_piper/balance.json",
+        "tool": "balance",
+        "createdAt": "2026-12-25T08:41:58.938Z",
+        "contentHash": "d20a3fe7"
+      },
+      {
+        "file": "g1.bronze.belly_bowman/balance.json",
+        "tool": "balance",
+        "createdAt": "2026-12-25T08:39:11.592Z",
+        "contentHash": "d20a3fe7"
+      },
+      {
+        "file": "g1.bronze.war_elephant/balance.json",
+        "tool": "balance",
+        "createdAt": "2026-12-25T08:36:11.107Z",
+        "contentHash": "d20a3fe7"
+      },
+      {
+        "file": "g1.bronze.thracian_raider/balance.json",
+        "tool": "balance",
+        "createdAt": "2026-12-25T08:33:13.294Z",
+        "contentHash": "d20a3fe7"
+      },
+      {
+        "file": "g1.bronze.shield_bearer/balance.json",
+        "tool": "balance",
+        "createdAt": "2026-12-25T08:30:16.322Z",
+        "contentHash": "d20a3fe7"
+      },
+      {
+        "file": "g1.bronze.scorpion/balance.json",
+        "tool": "balance",
+        "createdAt": "2026-12-25T08:27:15.053Z",
+        "contentHash": "d20a3fe7"
+      },
+      {
+        "file": "g1.stone.elk_chieftain/balance.json",
+        "tool": "balance",
+        "createdAt": "2026-12-25T08:23:59.068Z",
+        "contentHash": "d20a3fe7"
+      },
+      {
+        "file": "g1.stone.beast_caller/balance.json",
+        "tool": "balance",
+        "createdAt": "2026-12-25T08:20:47.374Z",
+        "contentHash": "d20a3fe7"
+      },
+      {
+        "file": "g1.stone.boulder_hurler/balance.json",
+        "tool": "balance",
+        "createdAt": "2026-12-25T08:17:33.902Z",
+        "contentHash": "d20a3fe7"
+      },
+      {
+        "file": "g1.stone.woolly_rhino/balance.json",
+        "tool": "balance",
+        "createdAt": "2026-12-25T08:14:22.016Z",
+        "contentHash": "d20a3fe7"
+      },
+      {
+        "file": "g1.stone.bolas_thrower/balance.json",
+        "tool": "balance",
+        "createdAt": "2026-12-25T08:11:18.051Z",
+        "contentHash": "d20a3fe7"
+      },
+      {
+        "file": "g1.stone.torch_runner/balance.json",
+        "tool": "balance",
+        "createdAt": "2026-12-25T08:08:15.637Z",
+        "contentHash": "d20a3fe7"
+      },
+      {
+        "file": "g1.stone.hide_shield/balance.json",
+        "tool": "balance",
+        "createdAt": "2026-12-25T08:05:18.543Z",
+        "contentHash": "d20a3fe7"
+      },
+      {
+        "file": "g1.stone.hunting_wolves/balance.json",
+        "tool": "balance",
+        "createdAt": "2026-12-25T08:02:22.795Z",
+        "contentHash": "d20a3fe7"
+      },
+      {
+        "file": "g1.stone.sabertooth/balance.json",
+        "tool": "balance",
+        "createdAt": "2026-12-25T07:59:32.238Z",
+        "contentHash": "d20a3fe7"
+      }
+    ]
+  }
+}

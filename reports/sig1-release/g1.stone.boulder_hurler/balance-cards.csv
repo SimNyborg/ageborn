@@ -1,0 +1,2 @@
+card,age,kind,rarity,in_baseline,replaces,matches,win_rate_pct,delta_pts,ci_lo,ci_hi,verdict
+boulder_hurler,stone,unit,rare,false,spear_hunter,2000,54.02,4.03,2.01,6.04,fail

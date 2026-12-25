@@ -1,0 +1,171 @@
+{
+  "tool": "balance",
+  "title": "Ageborn balance matrix (DESIGN A2.14), signatures drop 1",
+  "createdAt": "2026-12-25T07:59:32.238Z",
+  "durationMs": 169190,
+  "params": {
+    "mode": "full",
+    "deck": 5,
+    "pairsPerCard": 1000,
+    "matchesPerCard": 2000,
+    "mirrorMatchesPerFormat": 0,
+    "cards": [
+      "sabertooth"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "ciBound": 3,
+    "contentHash": "d20a3fe7",
+    "cardFormat": "w1.stone",
+    "liveRows": true,
+    "signatures": 1
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 4000",
+      "verdict": "pass"
+    },
+    {
+      "id": "card.sabertooth",
+      "metric": "Win-rate delta, sabertooth (stone epic unit)",
+      "target": "estimate within ±3 points and its 95% CI within ±6, of 0 or of its live row (paired seeds)",
+      "value": "-0.3 pts [-2.2, 1.6]; live -0.6 pts [-2.6, 1.4]; drop − live 0.4 pts [-2.3, 3.0]",
+      "verdict": "pass",
+      "note": "passes against 0"
+    },
+    {
+      "id": "info.damagePerGold",
+      "metric": "Damage per gold per card",
+      "target": "reported, not gated",
+      "value": "8 cards, see table",
+      "verdict": "info"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "mirrors": [],
+    "cards": [
+      {
+        "card": "sabertooth",
+        "age": "stone",
+        "kind": "unit",
+        "rarity": "epic",
+        "inBaseline": false,
+        "replaces": "drum_shaman",
+        "matches": 2000,
+        "winRatePct": 49.725,
+        "delta": {
+          "value": -0.27499999999999747,
+          "lo": -2.1691643567407892,
+          "hi": 1.6191643567407945,
+          "n": 1000
+        },
+        "verdict": "pass",
+        "live": {
+          "delta": {
+            "value": -0.6249999999999978,
+            "lo": -2.636985048285933,
+            "hi": 1.3869850482859376,
+            "n": 1000
+          },
+          "diff": {
+            "value": 0.35000000000000003,
+            "lo": -2.345765892311957,
+            "hi": 3.045765892311957,
+            "n": 1000
+          }
+        }
+      }
+    ],
+    "baseKill": [],
+    "powerCoverage": [],
+    "powerBudgets": [],
+    "damagePerGold": [
+      {
+        "card": "spear_hunter",
+        "age": "stone",
+        "damage": 12168416.66,
+        "gold": 2518000,
+        "perGold": 4.832572144559174
+      },
+      {
+        "card": "rock_tosser",
+        "age": "stone",
+        "damage": 1320511.5,
+        "gold": 291900,
+        "perGold": 4.523848920863309
+      },
+      {
+        "card": "tuskback",
+        "age": "stone",
+        "damage": 10093546.74,
+        "gold": 2965500,
+        "perGold": 3.4036576428932728
+      },
+      {
+        "card": "sabertooth",
+        "age": "stone",
+        "damage": 284768.76,
+        "gold": 85600,
+        "perGold": 3.32673785046729
+      },
+      {
+        "card": "bonker",
+        "age": "stone",
+        "damage": 10968396.3,
+        "gold": 4035150,
+        "perGold": 2.718212780194045
+      },
+      {
+        "card": "pebbler",
+        "age": "stone",
+        "damage": 3894188.91,
+        "gold": 1676400,
+        "perGold": 2.32294733357194
+      },
+      {
+        "card": "angry_beehive",
+        "age": "stone",
+        "damage": 192933.8,
+        "gold": 83300,
+        "perGold": 2.3161320528211284
+      },
+      {
+        "card": "drum_shaman",
+        "age": "stone",
+        "damage": 60977.8,
+        "gold": 76340,
+        "perGold": 0.7987660466334818
+      }
+    ],
+    "powerUse": [
+      {
+        "power": "rockslide",
+        "casts": 7471,
+        "unitsHitPerCast": 2.1465667246687192,
+        "killMean": 84.34413063846874,
+        "valuePerGold": 0.8771789586401104,
+        "zeroKillPct": 28.01499129969214
+      },
+      {
+        "power": "stampede",
+        "casts": 17186,
+        "unitsHitPerCast": 3.034504829512394,
+        "killMean": 96.729605492843,
+        "valuePerGold": 1.2574848714069262,
+        "zeroKillPct": 16.228325381124172
+      }
+    ],
+    "matches": 4000,
+    "avgMatchMs": 167.56541046374977
+  }
+}

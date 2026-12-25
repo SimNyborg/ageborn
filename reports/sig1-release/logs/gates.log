@@ -1,0 +1,18 @@
+  FAIL G1 Per-card rows: 13 pass, 3 fail, 7 pending, 10 reported (target win-rate delta of 0, or of the card's live row (paired): the estimate within ±6 at smoke (±3 at release) and its 95% CI within twice that; one-age window, tier V Balanced, L7; a new card against 0)
+  SKIP G1P G1's probes: 0 pass, 0 fail, 5 pending, 0 reported (target an unchanged card in a changed baseline card's slot: drop − live with its estimate within the bound and its 95% CI within twice the bound (A18.17.14's G1 note and judging rule))
+  FAIL G2 Named counter: 160 of 162 pass, 1 not judged (target ≥ 60 in the drop's matrix, or the scenario passes (raiders: the raider scenario only; breakers of Cover and the testudo: G6's cut))
+  FAIL G3 Two answers: 48 of 61 pass (target two same-age answers ≥ 55, one costing no more)
+  FAIL G4 Distinctness: 30 of 393 pairs at r ≥ 0.92 (target no same-age fighting pair with profile r ≥ 0.92)
+  PASS SIG Signatures per age: 3 pass, 0 fail, 0 pending, 0 reported (target one per card, distinct, ≥ 20 families per age)
+  SKIP G5 Exploit proxies: 0 pass, 0 fail, 1 pending, 0 reported (target A18.17.14 G5 ceilings vs tier VII, Short and Standard; `legion_screen` against its live row and `cover_ball` against the same cards on the live rules (+2 points))
+  info LEG The Legion's duels: 0 pass, 0 fail, 0 pending, 0 reported (target item 45 5.6: vs Ranged ≥ 65, Heavy vs it ≥ 65, Hoplite vs it 40-60)
+  SKIP G6 Formations: 0 pass, 0 fail, 1 pending, 0 reported (target +2 to +8 points per card (a forced row in threes where the bots never link); a breaker takes the value to ≤ 0 or cuts ≥ 5)
+  PASS G7 Unchanged rows: 16 pass, 0 fail, 0 pending, 2 reported (target A18.12 and A2.14 rows on drop content)
+  PASS G8 Item 13: 3 pass, 0 fail, 0 pending, 0 reported (target mono Heavy ≤ 35%; Heavy beats Infantry ≥ 65; Heavy share reported)
+  SKIP G9 Performance: 0 pass, 0 fail, 1 pending, 0 reported (target Full War bench per unit-tick within +15% (raw ratio reported; budget 850 ms); stress battle (SIG-VIEW))
+  SKIP G10 Readability: 0 pass, 0 fail, 1 pending, 0 reported (target captures of every tell (SIG-VIEW) and the owner's video check)
+  SKIP WP War Path levels: 0 pass, 0 fail, 1 pending, 0 reported (target the new player's win rate on the Bronze and Medieval levels 1-3, drop against live, paired seeds (reported; review 9b, PLAN 10.2))
+  SKIP RAID New-player raid report: 0 pass, 0 fail, 1 pending, 0 reported (target share of matches where raids dealt > 30% of the loser's base damage (reported))
+  info AI AI rows (strength): 0 pass, 0 fail, 0 pending, 0 reported (target the AI track's rows on drop content (reported))
+gates: 3 pass, 4 fail, 7 skipped, 2 info
+report: reports/sig1-release/gates.md

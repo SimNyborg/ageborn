@@ -1,0 +1,2 @@
+card,age,kind,rarity,in_baseline,replaces,matches,win_rate_pct,delta_pts,ci_lo,ci_hi,verdict
+elk_chieftain,stone,unit,legendary,false,drum_shaman,2000,47.52,-2.47,-4.59,-0.36,pass

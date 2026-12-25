@@ -1,0 +1,2 @@
+card,age,kind,rarity,in_baseline,replaces,matches,win_rate_pct,delta_pts,ci_lo,ci_hi,verdict
+beast_caller,stone,unit,epic,false,drum_shaman,2000,50.45,0.45,-0.36,1.26,pass
