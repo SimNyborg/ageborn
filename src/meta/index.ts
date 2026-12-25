@@ -259,5 +259,22 @@ export {
   serviceFrames,
   type RankProgress,
 } from './ranks';
+export {
+  addFounderWin,
+  FOUNDER_NOTICE_FLAG,
+  founderEligible,
+  founderOn,
+  founderProgress,
+  grantFounder,
+  isFounder,
+  pickableSkins,
+  pickFounderSkin,
+  restoreFounder,
+  settleFounder,
+  tickFounder,
+  type FounderMemory,
+  type FounderProgress,
+  type PickFounderSkinFailure,
+} from './founder';
 export { isCountingWin, skillTier, warChestProgress, winsPerChest, type CountingFacts } from './warChest';
 export { formatAges, formatKind, rewardFormat, windowOf } from './formats';

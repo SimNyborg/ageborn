@@ -23,6 +23,7 @@ import { allStarterPowers, isStarterCard, tables } from './tables';
 import { dayKeyOf, gameDay, type LocalTime } from './time';
 import { defaultLoadout } from './cosmetics';
 import { unlockTitles } from './titles';
+import { grantFounder } from './founder';
 import { starterPlan } from './warplan';
 
 /** Default settings of a new profile (A9 #15). */
@@ -123,5 +124,6 @@ export function newSaveAt(c: CompiledContent, lt: LocalTime, seed: number): Save
     flags: {},
   };
   const withQuests: SaveDoc = { ...base, quests: initialQuests(base, t, day) };
-  return unlockTitles(withQuests, t).save;
+  // Queue item 35: a save started in the open founder window is a Founder from its first moment
+  return grantFounder(unlockTitles(withQuests, t).save, t, now);
 }
