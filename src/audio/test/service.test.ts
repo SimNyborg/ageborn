@@ -2,7 +2,8 @@ import type { AudioService } from '@/contracts';
 import { describe, expect, it } from 'vitest';
 import { SFX_SAMPLE_RATE } from '../bank';
 import { BATTLE_SFX_TRIM_DB, MIX_TRIM } from '../mixer';
-import { AMBIENCE_CURVE, AMBIENCE_STOP_S, AMBIENCE_TAU_S, AMBIENCE_TRIM_DB, AMBIENT_EVENT_MAX_S, AMBIENT_EVENT_MIN_S, createWebAudioService, ERA_EVENTS, eraOfCue, nextAmbientEvent, stackLimit, WebAudioService, type WebAudioServiceOptions } from '../service';
+import { ELEVEN_ANNOUNCER } from '../eleven.gen';
+import { AMBIENCE_CURVE, AMBIENCE_STOP_S, AMBIENCE_TAU_S, AMBIENCE_TRIM_DB, AMBIENT_EVENT_MAX_S, AMBIENT_EVENT_MIN_S, ANNOUNCER_DUCK_DB, ANNOUNCER_LINES, createWebAudioService, ERA_EVENTS, eraOfCue, nextAmbientEvent, stackLimit, WebAudioService, type WebAudioServiceOptions } from '../service';
 import { balancePan, BURST_MAX, BURST_SOFT, BURST_STEP_DB, BURST_WINDOW_MS, STACK_JITTER_S, STACK_SPREAD } from '../voices';
 import { music as seqMusic } from '../music';
 import { BOOT_GROUPS, SOUND_IDS, sounds, type SoundDef } from '../sounds';
@@ -308,6 +309,39 @@ describe('WebAudioService', () => {
     expect(eraOfCue('music.menu')).toBeNull();
     expect(eraOfCue('music.cosmic')).toBe('era_future');
     expect(nextAmbientEvent('era_machine', 'amb_machine_shell', () => 0)).not.toBe('amb_machine_shell');
+    svc.dispose();
+  });
+
+  it("says the announcer's lines on the voice bus once loaded, warmed before unlock, the music ducked under them (P7)", async () => {
+    const fetched: string[] = [];
+    const { svc, ctx } = make({ fetchFile: (src) => (fetched.push(src), Promise.resolve(new ArrayBuffer(8))) });
+    // a battle warms the lines before the first gesture: nothing loads until unlock
+    svc.warmAnnouncer();
+    expect(fetched).toHaveLength(0);
+    await svc.unlock();
+    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((r) => setTimeout(r, 0));
+    // the Ogg file of every line, once each
+    expect(fetched.sort()).toEqual(ANNOUNCER_LINES.map((l) => ELEVEN_ANNOUNCER[l]!.src).sort());
+    const before = ctx.of(FakeBufferSource).length;
+    expect(svc.announce('defeat')).toBe(true);
+    const src = ctx.of(FakeBufferSource).at(-1)!;
+    expect(ctx.of(FakeBufferSource)).toHaveLength(before + 1);
+    expect(src.outputs[0] as unknown).toBe(svc.mixer!.input('voice') as unknown);
+    // unknown lines and a locked context say nothing
+    expect(svc.announce('hooray')).toBe(false);
+    // every line is English for now: a caller announces only while the game speaks it
+    for (const l of ANNOUNCER_LINES) expect(ELEVEN_ANNOUNCER[l]!.lang).toBe('en');
+    expect(ANNOUNCER_DUCK_DB).toBeLessThan(0);
+    svc.dispose();
+  });
+
+  it('loads an announcer line on its first call and says it from then on', async () => {
+    const { svc } = await unlocked({ fetchFile: () => Promise.resolve(new ArrayBuffer(8)) });
+    expect(svc.announce('victory')).toBe(false);
+    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(svc.announce('victory')).toBe(true);
     svc.dispose();
   });
 

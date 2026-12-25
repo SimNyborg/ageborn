@@ -607,3 +607,36 @@ from the recipes as before.
 
 Checks: tsc passes (both configs); eslint passes on `src/audio`, the soundboard page and `designIds.ts`; vitest passes
 on `src/audio`, `tests/integrity/ids.test.ts`, `battleView`, `eventMapper` and `feel` (18 files, 356 tests).
+
+### The announcer, voice B (E1)
+
+- **The lines** are in voice B, the owner's pick: `three`, `two`, `one` and `fight` (the words of the countdown take
+  the owner heard, cut on the 700 ms grid), `victory`, `legendary`, and the new `defeat`.
+- **The new Defeat** is take `CM33enVknnHM3WbyYTku`: a short sigh, then a voiced "Defeat" falling from 256 to 174 Hz,
+  with the gap after the sigh cut to 150 ms. The old take was nearly whispered (6-10% voiced frames, 70-90% of its
+  energy above 2 kHz), which is what read as seductive. The owner has not answered on it yet; it stays on the page.
+- **Mastering:** -16 LUFS as the narrator's lines, under -1.5 dBTP; mono Opus 64 kbps with an AAC copy, about 70 KB in
+  all. `install.py --announcer` writes `ELEVEN_ANNOUNCER` in `eleven.gen.ts`, each line with its text and language
+  (`en`).
+- **The service:**
+  - `warmAnnouncer()` loads the lines: before unlock it remembers to.
+  - `announce(line)` says a line on the voice bus with the music ducked 6 dB, as under the narrator. It returns false
+    and loads the line when it is not decoded yet.
+  - Both are duck-typed.
+- **The hooks** (the countdown in `src/app/controller.ts`, the stinger beat in `src/render/eventMapper.ts`, the
+  Legendary walkout in `src/capsule/`) are other packages' files: `docs/requests/p7-announcer-hooks.md` says where
+  and how. They announce only while the game speaks English.
+- **Checks:** tsc passes; eslint passes on `src/audio`; vitest passes on `src/audio` (14 files, 222 tests, two new
+  announcer tests).
+
+### Step 5: the voice lines to re-render (after P4 COPY)
+
+`origin/fix55-copy` (`d4632d31`) changes none of the 40 narrator lines' strings yet, so nothing needs re-rendering
+for it today. When P4's rewrites land:
+
+| Line | What happens |
+|---|---|
+| `tutorial.m1.evolve` ("Evolve!") | Unvoiced; the subtitle stays (AA-9: the flattest line, 3.9 semitones) |
+| `tutorial.hint.heaviesStopInfantry` ("Heavies! Send {card}.", 16 renders) | Unvoiced. If P4 and the tutorial owner make it one voiced "Heavies!" with the card's name on screen, that one line is rendered |
+| `tutorial.upgrade.gain` ("+5% HP and damage") | Re-rendered once P4 rewrites it without the stat (never read a stat aloud) |
+| The narrator's A/B | Six lines rendered in voice B, the owner's announcer pick (5.7 said voice A; E1 came after it): `narrator.firstEvolve`, `narrator.firstVictory`, `narrator.firstLegendary`, `tutorial.m1.sendBonker`, `tutorial.m1.killsEarnGold`, `tutorial.m1.arrowStorm`. About 300-400 credits at 2 takes, on a page beside Kokoro's |

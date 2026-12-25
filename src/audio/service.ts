@@ -37,7 +37,8 @@
  */
 import type { AudioService, Bus, MusicCueId, MusicLayer, SoundId } from '@/contracts';
 import { SoundBank, type RenderStats } from './bank';
-import { assetUrl, decodedBytes, sfxFiles as defaultSfxFiles, SfxFileBank, sourceOrder, type Clip, type SfxFiles, type SheetState } from './files';
+import { ELEVEN_ANNOUNCER } from './eleven.gen';
+import { assetUrl, canPlayOpus, decodedBytes, sfxFiles as defaultSfxFiles, SfxFileBank, sourceOrder, type Clip, type SfxFiles, type SheetState } from './files';
 import { holdParam, Mixer } from './mixer';
 import { continuesBattle, fileMusic, music as seqMusic, type MusicDef } from './music';
 import { MUSIC_LAYERS, MusicEngine } from './musicEngine';
@@ -173,6 +174,12 @@ export function nextAmbientEvent(era: EraGroup, last: SoundId | null, random: ()
   return pool[Math.min(pool.length - 1, Math.floor(random() * pool.length))]!;
 }
 
+/** The announcer's lines (P7: the owner's voice B): the countdown's words, the result and the Legendary reveal. */
+export const ANNOUNCER_LINES = ['three', 'two', 'one', 'fight', 'victory', 'defeat', 'legendary'] as const;
+export type AnnouncerLine = (typeof ANNOUNCER_LINES)[number];
+/** How far the music ducks under an announcer line (dB), as under the narrator. */
+export const ANNOUNCER_DUCK_DB = -6;
+
 /** Smoothing time constant of the ambience level (s): the 250 ms updates glide, a battle's end fades. */
 export const AMBIENCE_TAU_S = 0.6;
 /** The loop stops after this long at level 0 (s), by then about 40 dB down. */
@@ -299,6 +306,10 @@ export class WebAudioService implements AudioService {
   /** Audio time the next far one-shot is due (0: not scheduled yet), and the one played last (P7). */
   private nextAmbientEventAt = 0;
   private lastAmbientEvent: SoundId | null = null;
+  /** The announcer's lines: loads in flight and decoded buffers (P7), and whether a battle asked to warm them. */
+  private readonly announcerLoads = new Map<string, Promise<AudioBuffer>>();
+  private readonly announcerBuffers = new Map<string, AudioBuffer>();
+  private announcerWarm = false;
   private readonly volumes: Record<Bus, number> = { master: 1, music: 1, sfx: 1, ui: 1, voice: 1 };
   private readonly warned = new Set<string>();
   /** Music requests made before the context exists. */
@@ -512,6 +523,7 @@ export class WebAudioService implements AudioService {
     }
     // the sheets a screen or a battle asked to warm before unlock come after the boot sheets
     this.loadSheets([...BOOT_SHEETS, ...this.extraSheets(), ...this.warmed]);
+    if (this.announcerWarm) this.warmAnnouncer();
     const cue = this.engine.cue;
     if (cue) this.loadSheets(SHEETS_FOR_CUE[cue] ?? []);
     const doc = typeof document !== 'undefined' ? document : null;
@@ -927,6 +939,66 @@ export class WebAudioService implements AudioService {
    * The narrator's way out (queue item 39, `narrator.ts`, loaded lazily): the context and the voice bus once
    * the first gesture has created them, else null. The narrator starts a line only while the context runs.
    */
+  /**
+   * Loads the announcer's lines (P7) so the first one plays on time: before unlock it remembers to, after it loads
+   * them now (about 8 s of mono voice, 1.5 MB decoded, kept). Duck-typed: not part of the contract. A battle with a
+   * countdown, the result and the capsule show call it before they announce.
+   */
+  warmAnnouncer(): void {
+    this.announcerWarm = true;
+    if (!this.ctx) return;
+    for (const line of ANNOUNCER_LINES) void this.loadAnnouncerLine(line).catch(() => undefined);
+  }
+
+  /**
+   * Says one of the announcer's lines (the owner's voice B: `three`, `two`, `one`, `fight`, `victory`, `defeat`,
+   * `legendary`) on the voice bus, the music ducked under it as under the narrator. Returns false, and starts loading
+   * the line, when it is not decoded yet, when audio is locked or for an unknown line; the caller simply goes on.
+   * The lines are English (`ELEVEN_ANNOUNCER[line].lang`): callers announce only while the game speaks that language.
+   * Duck-typed: not part of the contract.
+   */
+  announce(line: string): boolean {
+    const ctx = this.ctx;
+    const mixer = this.mixer;
+    if (!Object.hasOwn(ELEVEN_ANNOUNCER, line) || !ctx || !mixer || !isRunning(ctx)) return false;
+    const buffer = this.announcerBuffers.get(line);
+    if (!buffer) {
+      void this.loadAnnouncerLine(line).catch(() => undefined);
+      return false;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    src.connect(mixer.input('voice'));
+    src.start(ctx.currentTime);
+    mixer.duckMusic(ANNOUNCER_DUCK_DB, Math.round(buffer.duration * 1000) + 200);
+    return true;
+  }
+
+  /** One announcer line's buffer: the Ogg Opus file, or its AAC copy (first where Opus cannot play, else the retry). */
+  private loadAnnouncerLine(line: string): Promise<AudioBuffer> {
+    const ctx = this.ctx;
+    const f = Object.hasOwn(ELEVEN_ANNOUNCER, line) ? ELEVEN_ANNOUNCER[line] : undefined;
+    if (!ctx || !f) return Promise.reject(new Error('no announcer line'));
+    let p = this.announcerLoads.get(line);
+    if (!p) {
+      const fetchFile = this.o.fetchFile ?? defaultFetch;
+      const [first, second] = canPlayOpus() ? [f.src, f.alt] : [f.alt, f.src];
+      const load = fetchFile(first)
+        .then((d) => ctx.decodeAudioData(d))
+        .catch(() => fetchFile(second).then((d) => ctx.decodeAudioData(d)));
+      p = load;
+      this.announcerLoads.set(line, load);
+      load.then(
+        (b) => this.announcerBuffers.set(line, b),
+        () => {
+          // a failed load may succeed later: do not cache the failure
+          if (this.announcerLoads.get(line) === load) this.announcerLoads.delete(line);
+        },
+      );
+    }
+    return p;
+  }
+
   voiceOut(): { ctx: AudioContext; input: AudioNode } | null {
     return this.ctx && this.mixer ? { ctx: this.ctx, input: this.mixer.input('voice') } : null;
   }
