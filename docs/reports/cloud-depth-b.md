@@ -7,7 +7,7 @@ the row says otherwise, with its 95% interval.
 
 ## Round 2 (2026-12-25)
 
-READY FOR REVIEW: COMMIT_ID the answers to REV-DEPTH-B round 1 (S1-1, S2-1, S2-2 and the nits); main-ipy06f merged in.
+READY FOR REVIEW: fdb001f45f3dae9f8575221b3eddf01fa2a8ccb3 the answers to REV-DEPTH-B round 1 (S1-1, S2-1, S2-2 and the nits); main-ipy06f merged in.
 
 | Item | What changed | Where |
 |---|---|---|
@@ -22,7 +22,7 @@ READY FOR REVIEW: COMMIT_ID the answers to REV-DEPTH-B round 1 (S1-1, S2-1, S2-2
 
 `docs/decisions.md` gains three bullets: `depth-b-a1`, the skill tier on the anchors, and the War Path rows' rules.
 
-Checks before this push: typecheck, eslint on the changed files, and the touched suites with their neighbours, the goldens and `tests/integrity` (179 files, 2,528 tests).
+Checks before this push: typecheck, eslint on the changed files, and the touched suites with their neighbours, the goldens and `tests/integrity` (179 files, 2,528 tests), and again after the merge (181 files, 2,550 tests).
 
 ## Round 1 (2026-12-25)
 
