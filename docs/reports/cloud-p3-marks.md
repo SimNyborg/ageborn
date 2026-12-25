@@ -172,4 +172,4 @@ Still open:
 - Behind the switch: everything visible (`LEVEL_MARKS_LIVE = false`; `?dev=1&marks=1` turns it on).
 - What remains: the art review's open items above, the age sting, and the owner's look.
 
-Last pushed commit: the round-1 commit on `p3-marks` (see `git log`; 40c318bc before it).
+Last pushed commit: 0c96d726 (round 1), plus this line.
