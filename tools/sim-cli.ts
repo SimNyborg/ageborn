@@ -54,7 +54,7 @@ import { bool, int, list, parseArgs, str, type Args } from './lib/args';
 import { HeadlessMatch } from './lib/driver';
 import { isMintRun, mintReportDir, mintTitle, setMint } from './lib/mint';
 import { PATCH_ENV, patchedGameContent } from './lib/patch';
-import { dropParams, dropReportDir, dropTitle, isDropRun, parseDrop, referenceContent, referenceDrop, setSignatureDrop, signatureDrop } from './lib/signatures';
+import { dropParams, dropReportDir, dropTitle, isDropRun, merge15Run, parseDrop, referenceContent, referenceDrop, setMerge15, setSignatureDrop, signatureDrop } from './lib/signatures';
 import { BALANCED_GENERAL, matchTickCap, seatLabel, type SeatSpec } from './lib/jobs';
 import { MatchTally } from './lib/metrics';
 import { leadOn, leadPart, setLead } from './lib/lead';
@@ -199,7 +199,7 @@ the Mint content, queue item 42, on top of the drop; workers inherit it through 
 measures the mint kind; the reports name the Mint and go to <dir>/mint/ unless --out). Unknown flags are refused.`;
 
 /** Flags every command takes. */
-const COMMON_FLAGS = ['out', 'gate', 'workers'];
+const COMMON_FLAGS = ['out', 'gate', 'workers', 'merge15'];
 
 /** The flags of each command; anything else is a typo and must not silently start a default run. */
 export const COMMAND_FLAGS: Record<string, readonly string[]> = {
@@ -231,7 +231,8 @@ export const COMMAND_FLAGS: Record<string, readonly string[]> = {
 /** `--formats short,full`: validated format ids, or the default. */
 function formatList(v: string[], fallback: FormatId[]): FormatId[] {
   if (v.length === 0) return fallback;
-  for (const f of v) if (!Object.hasOwn(content.formats, f)) throw new Error(`unknown format "${f}" (${Object.keys(content.formats).join(', ')})`);
+  const formats = patchedGameContent().formats;
+  for (const f of v) if (!Object.hasOwn(formats, f)) throw new Error(`unknown format "${f}" (${Object.keys(formats).join(', ')})`);
   return v as FormatId[];
 }
 
@@ -353,6 +354,9 @@ export async function main(argv: readonly string[]): Promise<number> {
   if (patch !== '') process.env[PATCH_ENV] = path.resolve(patch);
   // `--signatures <n>`: signature drop n's content (DESIGN A18.17.13); workers inherit it through the environment.
   if (a.flags['signatures'] !== undefined) setSignatureDrop(parseDrop(String(a.flags['signatures'])));
+  // `--merge15`: item 15's merge of the Future and Cosmic ages on top of the drop (`contentFor({ merge15: true })`);
+  // workers inherit it through the environment.
+  if (bool(a, 'merge15', false)) setMerge15(true);
   // `--mint`: the Mint content (queue item 42, behind LIVE_MINT); workers inherit it through the environment.
   if (bool(a, 'mint', false)) setMint(true);
   // `--lead` (queue item 28's prototype): every match allows leading; workers inherit it through the environment.
@@ -553,7 +557,8 @@ export async function main(argv: readonly string[]): Promise<number> {
       const d = economyDefaults();
       const fm = str(a, 'formats', '');
       const formats = fm === 'mixed' ? MIXED_FORMATS : fm === '' ? d.formats : (fm.split(',').map((x) => x.trim()).filter((x) => x !== '') as FormatId[]);
-      const report = await runEconomy({ ...d, days: int(a, 'days', d.days), seed: int(a, 'seed', d.seed), seeds: int(a, 'seeds', d.seeds), matchesPerDay: int(a, 'matches-per-day', d.matchesPerDay), formats, planDays: int(a, 'plan-days', d.planDays) });
+      // `--merge15` (item 15): the Age Capsule spread over seven ages (5.10) on the merged content
+      const report = await runEconomy({ ...d, days: int(a, 'days', d.days), seed: int(a, 'seed', d.seed), seeds: int(a, 'seeds', d.seeds), matchesPerDay: int(a, 'matches-per-day', d.matchesPerDay), formats, planDays: int(a, 'plan-days', d.planDays) }, ...(merge15Run() ? [patchedGameContent()] : []));
       return finish(report, economySections(report), a);
     }
     case 'drops': {
