@@ -16,11 +16,13 @@ import { compileContent } from './compile';
 import { parseCounterFile } from './counters/matrix';
 import countersSig1Json from './generated/counters.sig1.json';
 import countersSig2Json from './generated/counters.sig2.json';
+import countersM15Sig2Json from './generated/counters.m15.sig2.json';
 import { baseMetaTables, content, counterFile } from './index';
 import { raw } from './raw';
 import { LIVE_SIGNATURE_DROP, applyOverlays, overlaysUpTo, type SignatureOverlay } from './raw/signatures';
 import { drop1 } from './raw/signatures/drop1';
 import { drop2 } from './raw/signatures/drop2';
+import { applyMerge15, MERGE15_AGE_KEYS, MERGE15_INTO, MERGE15_LIVE } from './raw/merge15';
 import { formationNameKey, formationRuleKey, formationsIn, kwNameKey, kwRuleKey } from './raw/signatures/keys';
 import type { RawContent } from './raw/types';
 import { skinList } from './skins';
@@ -57,8 +59,31 @@ export function applySignatures(rawTables: RawContent, meta: MetaTables, drop: n
  */
 const SIGNATURE_COUNTERS: Readonly<Record<number, unknown>> = { 1: countersSig1Json, 2: countersSig2Json };
 
-/** The counter file a drop's content compiles with (see {@link SIGNATURE_COUNTERS}). */
-export function counterFileFor(drop: number): CounterFile {
+/**
+ * The counter matrices of item 15's merged builds, by drop: `generated/counters.m15.sig<drop>.json`, written by
+ * `npx tsx tools/counters.ts --merge15 --signatures <drop>`. A merged build without one compiles with the matrix of its
+ * drop, which is wrong for the merge: the AI reads the matrix (`src/ai/book.ts` builds its counter scores from
+ * `content.counters`, tiers V and up score counters with them, and the tier II-IV hints derive from it), and those
+ * rows were measured at the ex-Cosmic cards' Cosmic stats (P 4.48), so its bots overrate the ex-Cosmic cards.
+ * {@link merge15CounterDrop} says which matrix a merged build has; the tools' reports name it.
+ */
+const MERGE15_COUNTERS: Readonly<Record<number, unknown>> = { 2: countersM15Sig2Json };
+
+/**
+ * The drop whose merged matrix a merged build of `drop` compiles with (the nearest at or below it), or null when
+ * there is none and the build uses its drop's unmerged matrix (see {@link MERGE15_COUNTERS}).
+ */
+export function merge15CounterDrop(drop: number): number | null {
+  for (let d = drop; d >= 0; d--) if (MERGE15_COUNTERS[d] !== undefined) return d;
+  return null;
+}
+
+/** The counter file a drop's content compiles with (see {@link SIGNATURE_COUNTERS}; merged builds {@link MERGE15_COUNTERS}). */
+export function counterFileFor(drop: number, merged = false): CounterFile {
+  if (merged && !MERGE15_LIVE) {
+    const d = merge15CounterDrop(drop);
+    if (d !== null) return parseCounterFile(MERGE15_COUNTERS[d]);
+  }
   for (let d = drop; d > LIVE_SIGNATURE_DROP; d--) {
     const json = SIGNATURE_COUNTERS[d];
     if (json !== undefined) return parseCounterFile(json);
@@ -66,23 +91,54 @@ export function counterFileFor(drop: number): CounterFile {
   return counterFile;
 }
 
-const byDrop = new Map<number, Content>([[LIVE_SIGNATURE_DROP, content]]);
+/** The cache key of a build: the drop and whether item 15's merge is applied (`docs/requests/sig3-item15-interface-answer.md` 1). */
+const cacheKey = (drop: number, merged: boolean): string => `${drop}${merged ? '+m15' : ''}`;
+
+const byDrop = new Map<string, Content>([[cacheKey(LIVE_SIGNATURE_DROP, MERGE15_LIVE), content]]);
+
+/** Options of a content build: the signature drop and item 15's merge (`contentFor`). */
+export interface ContentBuild {
+  /** The signature drop, 0 to {@link LATEST_SIGNATURE_DROP}. */
+  signatures: number;
+  /**
+   * Item 15's merge of the Future and Cosmic ages (`raw/merge15`): true applies it after drops 1 and 2, false or absent
+   * leaves the content as live has it (eight ages until the merge's switch-on, `MERGE15_LIVE`).
+   */
+  merge15?: boolean;
+}
+
+/** Is the merge applied in this build? (Always once it is live: the live tables are merged then.) */
+export function isMerged(opts: ContentBuild): boolean {
+  return MERGE15_LIVE || opts.merge15 === true;
+}
+
+/**
+ * The raw and meta tables of a build: signature drops 1..`signatures` on the tables without drops, then item 15's
+ * merge when asked (and while it is not live yet). Patched copies; the inputs are never mutated.
+ */
+export function buildTables(opts: ContentBuild): { raw: RawContent; meta: MetaTables } {
+  const tables = applySignatures(raw, baseMetaTables, opts.signatures);
+  return opts.merge15 === true && !MERGE15_LIVE ? applyMerge15(tables.raw, tables.meta) : tables;
+}
 
 /**
  * The content of a signature drop (DESIGN A18.17.13): `{ signatures: 0 }` is the game before drop 1,
  * `{ signatures: 1 }` drop 1 (Stone, Bronze and Medieval with the Legion), `{ signatures: 2 }` drops 1 and 2
- * (Gunpowder and Industrial, and three Legendaries' showpieces), and so on. The live drop
- * (`LIVE_SIGNATURE_DROP`) returns `content` itself; any other drop is compiled once, on its first call, and frozen.
- * Tools, tests and dev pages use it (the tools' `--signatures`, the app's `?dev=1&sig=1`); the game itself plays
- * `content`. Throws on a drop that is not defined.
+ * (Gunpowder and Industrial, and three Legendaries' showpieces), and so on. `merge15: true` adds item 15's merge of
+ * the Future and Cosmic ages on top (`{ signatures: 0, merge15: true }` is item 15's own measuring build). The live
+ * build returns `content` itself; any other build is compiled once, on its first call, and frozen. Tools, tests and
+ * dev pages use it (the tools' `--signatures` and `--merge15`, the app's `?dev=1&sig=1` and `&merge=1`); the game
+ * itself plays `content`. Throws on a drop that is not defined.
  */
-export function contentFor(opts: { signatures: number }): Content {
+export function contentFor(opts: ContentBuild): Content {
   const drop = opts.signatures;
-  const hit = byDrop.get(drop);
+  const merged = isMerged(opts);
+  const key = cacheKey(drop, merged);
+  const hit = byDrop.get(key);
   if (hit) return hit;
-  const tables = applySignatures(raw, baseMetaTables, drop);
-  const c = compileContent({ raw: tables.raw, meta: tables.meta, skins: skinList, counters: counterFileFor(drop) });
-  byDrop.set(drop, c);
+  const tables = buildTables(opts);
+  const c = compileContent({ raw: tables.raw, meta: tables.meta, skins: skinList, counters: counterFileFor(drop, merged) });
+  byDrop.set(key, c);
   return c;
 }
 
@@ -90,10 +146,17 @@ export function contentFor(opts: { signatures: number }): Content {
  * The flavour line key of an age in a signature drop: the drop's lore line where it has one (the Bronze line with
  * the first legions, A18.17.6), else `ageFlavourKey`.
  */
-export function ageFlavourKeyFor(id: AgeId, signatures: number): string {
+export function ageFlavourKeyFor(id: AgeId, signatures: number, merge15 = false): string {
   let key = ageFlavourKey(id);
   for (const o of dropOverlays(signatures)) key = o.ageFlavourKeys?.[id] ?? key;
+  // Item 15: the merged Future's line (3.1), until the switch-on moves it to the plain key
+  if (merge15 && id === MERGE15_INTO) key = MERGE15_AGE_KEYS.flavour;
   return key;
+}
+
+/** The mechanic line key of an age (item 15: the merged Future names both halves, 5.11). */
+export function ageMechanicKeyFor(id: AgeId, merge15 = false): string {
+  return merge15 && id === MERGE15_INTO ? MERGE15_AGE_KEYS.mechanic : `age.${id}.mechanic`;
 }
 
 /**

@@ -10,6 +10,7 @@
  * Dev pages are internal tools and are exempt from the i18n rule.
  */
 import { content as liveContent, ranksPreview } from '@/content';
+import { contentFor } from '@/content/drops';
 import { i18n } from '@/i18n';
 import { createRouter, type Route, type Router, type TabId } from '@/ui/router';
 import {
@@ -50,7 +51,13 @@ export const title = 'Meta UI screens (WP9)';
  * (`ranksPreview`), the way they ship once their art passes. The live game never builds this content.
  */
 const RANKS_PREVIEW = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('ranks') === '1';
-const content = RANKS_PREVIEW ? ranksPreview(liveContent) : liveContent;
+/**
+ * Queue item 15: `&merge=1` (dev builds only) previews every screen on the Future and Cosmic merge
+ * (`contentFor({ signatures: 0, merge15: true })`). The live game never builds this content.
+ */
+const MERGE15_PREVIEW = import.meta.env.DEV && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('merge') === '1';
+const base = MERGE15_PREVIEW ? contentFor({ signatures: 0, merge15: true }) : liveContent;
+const content = RANKS_PREVIEW ? ranksPreview(base) : base;
 
 // Queue item 48: `?step=1` steps the collect moments (the Result's Amber and Dust) frame by frame for captures
 installCollectCapture();
@@ -387,6 +394,7 @@ const VARIANTS: Variant[] = [
   { id: 'warPlan', label: 'War Plan', route: () => [{ id: 'home' }, { id: 'warPlan' }] },
   { id: 'army', label: 'Army tab', tab: 'army', route: () => [{ id: 'warPlan' }] },
   { id: 'army-bronze', label: 'Army tab: Bronze', tab: 'army', route: () => [{ id: 'warPlan', age: 'bronze' }] },
+  { id: 'army-future', label: 'Army tab: Future (with &merge=1: the merged age)', tab: 'army', route: () => [{ id: 'warPlan', age: 'future' }] },
   {
     id: 'army-warn',
     label: 'Army tab: advice and a gap',

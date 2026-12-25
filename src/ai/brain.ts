@@ -128,6 +128,25 @@ import {
   tunnelTurretValue,
 } from './signatures2';
 import {
+  baitableCycle,
+  commitTap,
+  diverOverhead,
+  diveThreatExtra,
+  empBallSpot,
+  fuseTrainBonus,
+  healTagsBonus,
+  livingFirstOrder,
+  livingFirstWanted,
+  overrunThreat,
+  Sig3Track,
+  sig3On,
+  sig3PowerWeight,
+  sig3Taps,
+  splitWanted,
+  TAP_LAST_STAND_SCORE,
+  type Sig3Read,
+} from './sig3';
+import {
   BANKING_RANGE,
   fPressure,
   fPush,
@@ -203,6 +222,11 @@ export interface DecisionTrace {
    * enemy tunneler, an enemy Square seen, a marker wanted, Burn against healers); absent when none did.
    */
   sig2?: { guard?: true; square?: true; marker?: true; burn?: true };
+  /**
+   * Drop 3 (`sig3.ts`): the drop-3 reads of this decision that moved a score or a command (a split wave's phase, a
+   * Charge tap from Hold for the EMP window or a locked bomb, a primed cycle baited); absent when none did.
+   */
+  sig3?: Sig3Read;
 }
 
 export interface BrainConfig {
@@ -610,7 +634,7 @@ export class Brain {
    * Bait, then wave (A2.9.9): when the bait started, the observation tick it was decided on (an enemy
    * telegraph seen after it is the cast the bait drew) and the gold (milli) spent on it; null when not baiting.
    */
-  private bait: { start: number; seenAt: number; spent: number } | null = null;
+  private bait: { start: number; seenAt: number; spent: number; cycle?: true } | null = null;
   private baitCooldownUntil = 0;
   /** The age a camp was last placed in (A16.14.7: once per age stay), or null. */
   private campAge: number | null = null;
@@ -646,6 +670,9 @@ export class Brain {
   private lineOpen: { card: CardId; until: number } | null = null;
   /** Drop 2: what this decision's train rules read (for the trace), or null. */
   private sig2Read: NonNullable<DecisionTrace['sig2']> | null = null;
+  /** Drop 3 (`sig3.ts`): the pulse marks, the Charge tap and the split wave, and this decision's reads (for the trace). */
+  private readonly sig3 = new Sig3Track();
+  private sig3Read: Sig3Read = {};
   private readonly opening: OpeningPlan;
   private openingIndex = 0;
   /** Item 58 `trace` rule: the threatened-gate decisions (empty without the rule). */
@@ -680,15 +707,23 @@ export class Brain {
     // Signatures (A18.17.11, V+): the Legion cards scouted (their shields steer the turret choice).
     this.shields = legionShields(v, mem, book, t);
     this.sig2Read = null;
+    // Drop 3 (`sig3.ts`): every drop-3 rule sleeps unless the content carries drop-3 facts (live, drops 1 and 2: never).
+    const s3 = sig3On(book);
+    this.sig3Read = {};
+    if (s3 && t.sig3Plans) this.sig3.observe(v, t.decisionTicks);
 
     // Situation (A7.2). The pressure reads threats (A18.17.11, `estimate.ts`): a charging troop counts double. An
     // unblocked raider in the bot's half is a base threat wherever it stands, for the base's own defence (turrets and
     // mounts). On live content both are the plain value sum.
-    const pressureValue = gateThreat(v, PRESSURE_RADIUS);
+    // Drop 3 (A18.17.18 "Estimates"): a diver in its telegraph counts ×1.5 when own troops stand under its point.
+    const pressureValue = gateThreat(v, PRESSURE_RADIUS) + (s3 ? diveThreatExtra(v, PRESSURE_RADIUS) : 0);
     const pressure = fPressure(pressureValue);
     const urgent = pressure >= URGENT_PRESSURE_BP;
     // Drop 2 (III+, `signatures2.ts`): an enemy tunneler on its way is a base threat for the same defence.
-    const turretPressure = fPressure(pressureValue + raidThreat(v, PRESSURE_RADIUS, e.midLane) + (t.sig2Answers ? tunnelThreat(v) : 0));
+    // Drop 3 (III+, `sig3.ts`): an unblocked overrunner is a base threat for the same defence, as a raider is.
+    const turretPressure = fPressure(
+      pressureValue + raidThreat(v, PRESSURE_RADIUS, e.midLane) + (t.sig2Answers ? tunnelThreat(v) : 0) + (s3 && t.sig3Answers ? overrunThreat(v, PRESSURE_RADIUS, e.midLane) : 0),
+    );
     const foeTurrets = obs.foe.turrets.filter((x) => x !== null).length;
     const foeGold = Math.trunc(mem.estimator.gold / MILLI);
     // A17.13: enemy units in their gate zone count only after the opening (30 s). Freshly spawned units
@@ -822,9 +857,13 @@ export class Brain {
     // The bait also goes into a full ring whose card is not scouted yet (in a new age the enemy's power
     // is unknown until its first cast; waiting for the scout left the bait unused in 11 of 12 matches).
     const foeHomeLoaded = foeHomeReady || (foeHome !== null && foeHome.card === null && foeHome.ppm >= PPM);
+    // Drop 3 (VII+, `sig3.ts`): a primed Time Stop, EMP or pulse is baited with the cheapest card the same way, and
+    // released once its glint goes out (the cycle is spent).
+    const cycleBaitOn = s3 && t.sig3Timing && !lrHeld;
     if (this.bait) {
       const b = this.bait;
-      if (mem.foeCastTick.home > b.seenAt || v.now - b.start >= BAIT_RELEASE_TICKS || urgent || foeOnMyHalf || siege) {
+      const drawn = b.cycle ? !baitableCycle(v) : mem.foeCastTick.home > b.seenAt;
+      if (drawn || v.now - b.start >= BAIT_RELEASE_TICKS || urgent || foeOnMyHalf || siege) {
         this.bait = null;
         this.baitCooldownUntil = v.now + BAIT_COOLDOWN_TICKS;
         wave = true;
@@ -832,6 +871,8 @@ export class Brain {
       }
     } else if (baitOn && v.now >= this.baitCooldownUntil && foeHomeLoaded && (pushOk || wave) && v.gold >= BAIT_BANK && !foeOnMyHalf && !urgent && !siege && !allIn) {
       this.bait = { start: v.now, seenAt: obs.tick, spent: 0 };
+    } else if (cycleBaitOn && v.now >= this.baitCooldownUntil && baitableCycle(v) && (pushOk || wave) && v.gold >= BAIT_BANK && !foeOnMyHalf && !urgent && !siege && !allIn) {
+      this.bait = { start: v.now, seenAt: obs.tick, spent: 0, cycle: true };
     }
     // The bank comes first (A2.9.9: a 40 s Home reload is shorter than banking a wave, so the bait only
     // works with the gold already saved): while the enemy's Home area power is ready, a wave the gate
@@ -842,6 +883,13 @@ export class Brain {
       baitHold = true;
     }
     const baiting = this.bait !== null;
+    if (this.bait?.cycle) this.sig3Read.cycleBait = true;
+    // Drop 3 (V+, `sig3.ts`): a banked wave against a primed diver or Clock Titan, or a Moon Whale, goes in two halves at
+    // least 3 s apart: the first half, a wait, then the rest, each spent as a wave.
+    const split = s3 && t.sig3Plans && !baiting && !allIn && !urgent && !siege ? this.sig3.splitGate(v.now, v.gold, wave && splitWanted(v, book), this.spending || wave) : null;
+    if (split?.force) wave = true;
+    const splitPhase = s3 ? this.sig3.splitPhase : null;
+    if (splitPhase) this.sig3Read.split = splitPhase;
 
     // Saving goals (A7.2: "Bank 350 for a Legendary" or "bank for Treasury"): trains that would dip
     // below the goal wait, and the goal's own action gets a bonus once affordable, so the bot visibly
@@ -951,7 +999,8 @@ export class Brain {
     // A7.2 (c): while banking for the camp turret, the trains wait even under pressure (a unit trained
     // alone spawns into the campers and dies; `urgent` would otherwise spend the goal away).
     const campBank = campTurret !== null && v.gold < campTurret.cost;
-    const mayTrain = !banking && !baiting && !baitHold && !campBank && v.now >= this.idleUntil && (this.spending || urgent || allIn);
+    const mayTrain = (!banking || split?.force === true) && split?.train !== false && !baiting && !baitHold && !campBank && v.now >= this.idleUntil && (this.spending || urgent || allIn);
+    if (split?.force && v.gold < cheapest) this.sig3.endSplit();
     const guardTrain = !baiting && t.sig2Plans && book.sigActive && (tunnelGuardWanted(v, book) || raidGuardWanted(v, book));
 
     const cand: Scored[] = [];
@@ -1076,7 +1125,9 @@ export class Brain {
     if (!lsHold && this.lsHoldSince === null && this.cfg.kit?.rules.lastStand === true && !t.hold && !P.holdAnyTier && v.stance === 'hold' && v.stanceReady) add({ kind: 'stance', stance: 'charge' }, SCORE.stance);
     const stanceTier = (t.hold || P.holdAnyTier) && !this.opening.noStance && !lsHold;
     const weak = v.myArmy > 0 && v.myArmy * BP < mulBp(HOLD_RATIO_BP, W.hold) * v.foeArmy && (v.turretsBuilt >= HOLD_MIN_TURRETS || (mono >= HOLD_MONO_BP && v.foeArmy >= HOLD_MONO_ARMY));
-    if (stanceTier && v.stanceReady && (siege || v.now - this.stanceTick >= STANCE_DWELL)) {
+    // Drop 3 (`sig3.ts` `sig3Taps`): the Charge taps from Hold, before the stance dwell, only while `stanceReady`.
+    const taps = s3 && stanceTier ? sig3Taps(v, this.sig3, t, siege || allIn, add, this.sig3Read) : null;
+    if (stanceTier && v.stanceReady && (siege || v.now - this.stanceTick >= STANCE_DWELL) && taps?.busy !== true) {
       // Not from Overdrive on: the late game pushes (the gate drops to 1.0 × D, A7.2), and falling back
       // then only dragged mirrors to the Final Bell (tier VIII mirror, Standard: 75% → 86%).
       const falling =
@@ -1093,7 +1144,9 @@ export class Brain {
       } else this.formUpSince = null;
       if (want !== v.stance && !formUp) {
         const spot = want === 'hold' && t.movesFlag ? this.flagSpot(v, weak || facingBall || ballCharging || ageBehind, ropeSoon(obs, v.now)) : null;
-        add(spot !== null && spot * MILLI !== v.holdP && !this.flagReverses(v, spot) ? { kind: 'stance', stance: want, holdP: spot } : { kind: 'stance', stance: want }, SCORE.stance);
+        // Drop 3 (VII+, `empBallSpot`): no Hold whose ball stands behind own hardlight in an EMP's reach (null: none).
+        const lim = spot !== null && s3 && t.sig3Timing ? empBallSpot(v, spot, e, FLAG_NEAR, this.sig3Read) : spot;
+        if (spot === null || lim !== null) add(lim !== null && lim * MILLI !== v.holdP && !this.flagReverses(v, lim) ? { kind: 'stance', stance: want, holdP: lim } : { kind: 'stance', stance: want }, SCORE.stance);
       } else if (want !== 'charge' && v.now - this.stanceTick >= OVERCOMMIT_AFTER_TICKS && !facingBall && !lrHeld && !shieldHeld && !lineHeld) {
         // Not into a held ball it reads (F1-AI): since a mistaken stance keeps the stance dwell, an over-commit into a
         // held ball is a charge of 8 s or more into it, which made the shield and flag balls win 10 points more in
@@ -1102,9 +1155,13 @@ export class Brain {
       }
     }
     // Hold flag moves while Holding (no stance cooldown, at most once per 1 s).
-    if (stanceTier && t.movesFlag && v.stance === 'hold' && v.flagReady && !siege) {
+    if (stanceTier && t.movesFlag && v.stance === 'hold' && v.flagReady && !siege && taps?.busy !== true) {
       const spot = this.flagSpot(v, weak || facingBall || ballCharging || ageBehind, ropeSoon(obs, v.now));
-      if (Math.abs(spot * MILLI - v.holdP) >= FLAG_MIN_MOVE && !this.flagReverses(v, spot)) add({ kind: 'flag', holdP: spot }, SCORE.flag);
+      // Drop 3 (VII+, `empBallSpot`): the flag backs off from an EMP; where it cannot, the bot charges instead.
+      const lim = s3 && t.sig3Timing ? empBallSpot(v, spot, e, FLAG_NEAR, this.sig3Read) : spot;
+      if (lim === null) {
+        if (v.stanceReady) add({ kind: 'stance', stance: 'charge' }, SCORE.stance);
+      } else if (Math.abs(lim * MILLI - v.holdP) >= FLAG_MIN_MOVE && !this.flagReverses(v, lim)) add({ kind: 'flag', holdP: lim }, SCORE.flag);
     }
 
     // Forts (A16.14.7, forts.ts): inside the gold ledger, safe pads only, never in front of Heavies.
@@ -1120,7 +1177,7 @@ export class Brain {
     const lsMargin = 2 * mem.worstBaseLoss(t.snapshotDelayTicks + 2) + LAST_STAND_MARGIN_BP + (hot ? gateFallRiskBp(v, book) : 0);
     if (v.lastStandArmed && !this.opening.autoLastStand && v.baseHpBp - lsMargin > e.lastStandAutoBp) {
       const near = v.foes.filter((u) => u.p <= e.lastStandRadius).length;
-      if (near >= LAST_STAND_FOES) add({ kind: 'lastStand' }, SCORE.lastStand);
+      if (near >= LAST_STAND_FOES) add({ kind: 'lastStand' }, taps?.busy === true ? TAP_LAST_STAND_SCORE : SCORE.lastStand);
     }
 
     // While baiting the bank stays banked: only the bait, stance, casts, Evolve and Last Stand (A2.9.9).
@@ -1156,6 +1213,7 @@ export class Brain {
       ball: lrSet ? 'set' : lrHeld ? 'held' : shieldBall ? 'shield' : lineBall ? 'line' : null,
     };
     if (this.sig2Read) trace.sig2 = this.sig2Read;
+    if (Object.keys(this.sig3Read).length > 0) trace.sig3 = this.sig3Read;
 
     // Opening build (A7.2): planned, so no mistakes; urgent defence or a Last Stand ends it early.
     if (this.inOpening) {
@@ -1194,7 +1252,10 @@ export class Brain {
       // later): a mistaken stance starts the stance dwell as a chosen one does, and a mistaken train opens or closes a
       // pair as a chosen one does.
       if (m.action?.kind === 'stance') this.stanceTick = v.now;
-      if (m.action?.kind === 'train') this.notePair(m.action.card, v.now, wave);
+      if (m.action?.kind === 'train') {
+        this.notePair(m.action.card, v.now, wave);
+        this.sig3.noteSpend(m.action.cost);
+      }
       trace.mistake = m.kind;
       trace.action = m.action;
       this.noteTrain(m.action);
@@ -1220,6 +1281,9 @@ export class Brain {
       }
     }
     if (action.kind === 'stance') this.stanceTick = v.now;
+    // Drop 3: a chosen tap starts and a chosen return ends it (`commitTap`); a train in a split's first half counts.
+    if (s3) commitTap(this.sig3, taps?.offer ?? null, action, v);
+    if (action.kind === 'train') this.sig3.noteSpend(action.cost);
     const flagTo = action.kind === 'flag' || action.kind === 'stance' ? action.holdP : undefined;
     if (flagTo !== undefined && flagTo * MILLI !== v.holdP) this.flagMove = { tick: v.now, dir: Math.sign(flagTo * MILLI - v.holdP) };
     if (this.bait && action.kind === 'train') this.bait.spent += action.cost;
@@ -1610,7 +1674,8 @@ export class Brain {
   private sigTrainRules(v: View, wave: boolean): { style: (c: UnitCard) => number; bonus: (c: UnitCard) => number; order: (scored: Scored[]) => void } {
     const { book, tier: t, persona: P } = this.cfg;
     const none = { style: () => 0, bonus: () => 0, order: () => undefined };
-    if (!book.sigActive) return none;
+    const s3 = sig3On(book);
+    if (!book.sigActive && !s3) return none;
     const scouted = P.sigStyle.answers ? scoutedFamilies(v, book) : { armour: false, chargers: false };
     // F1-AI (review 9's "Kettle spams raiders and loses"): the raider style and the raid bonus only while the raid is
     // open, and not while one of the bot's last two trains was a raider (about one raider in three trains).
@@ -1620,6 +1685,10 @@ export class Brain {
     const coverFirst = t.sigCoverFirst && (wave || coverBurst(v)) && !coverOut(v, book, book.econ.midLane);
     const answersCover = t.counterDepth > 0 ? coverAnswers(v, book, this.recentTrains) : null;
     const sig2 = this.sig2TrainBonus(v);
+    // Drop 3 (A18.17.18): III+ a planter trains with or after a front, a tagged healer only with troops it treats; V+
+    // living troops go ahead of mechs into a scouted EMP (in a banked wave or a burst, like Cover first).
+    const s3Answers = s3 && t.sig3Answers;
+    const livingFirst = s3 && t.sig3Plans && (wave || coverBurst(v)) && livingFirstWanted(v, book);
     return {
       // F1d item 4: Mama Moss's walls and shooters from tier III (the Cover-first column), every other style at every tier.
       style: (c) => sigStyleBonus(book, P, c, scouted, raidOk, t.sigCoverFirst),
@@ -1627,8 +1696,10 @@ export class Brain {
         (raiding && c.sig?.raider ? RAID_OPEN_BONUS : 0) +
         (pair && c.sig?.role && pair.includes(c.sig.role) ? PAIR_BONUS : 0) +
         (answersCover?.(c) ?? 0) +
-        sig2(c),
+        sig2(c) +
+        (s3Answers ? fuseTrainBonus(c, v, book) + healTagsBonus(c, v, book) : 0),
       order: (scored) => {
+        if (livingFirst) livingFirstOrder(scored, book, this.sig3Read);
         if (!coverFirst) return;
         let shooter = -1;
         let cover: Scored | null = null;
@@ -1714,6 +1785,11 @@ export class Brain {
   private holdToFormUp(v: View, mem: BotMemory): boolean {
     const { book, tier: t } = this.cfg;
     if (!book.sigActive) return false;
+    // Drop 3 (V+, A18.17.18): no Hold to form up under an enemy diver while no own unit hits air.
+    if (t.sig3Plans && sig3On(book) && diverOverhead(v)) {
+      this.sig3Read.noFormUp = true;
+      return false;
+    }
     const gathered = atFlag(v);
     if (gathered.length === 0) return false;
     if (t.sigFormations) {
@@ -1764,7 +1840,8 @@ export class Brain {
       if (pool) next = sampleOfAge(pool);
     }
     // A18.17.11 "Answering" (V+): formation breakers score ×1.25 against enemies seen in a formation.
-    return { book, now, next, breakFormations: t.sigFormations };
+    // Drop 3 (III+, A18.17.18): anti-air ×1.25 against a scouted diver, the EMP switch ×1.25 against a hardlight wall.
+    return { book, now, next, breakFormations: t.sigFormations, sig3: sig3On(book) && t.sig3Answers };
   }
 
   /**
@@ -1870,7 +1947,7 @@ export class Brain {
     const e: HomeTraceEntry = { tick: v.now, tier: this.cfg.tier.tier, near: watch.near, hit: watch.hit, gold: Math.trunc(v.gold / MILLI), cost: 0, value: 0, roiBp: 0, barBp: 0, cause: 'noPower', did: null };
     if (sv) {
       const t = this.cfg.tier;
-      const opt = powerOption(v, 'home', sv.info, this.powerCtx(null));
+      const opt = powerOption(v, 'home', sv.info, this.powerCtx(null, v));
       let bar = this.powerBar();
       if (this.goal && v.gold - sv.cost < this.goal.amount && !hurt) bar += GOAL_BAR_BP;
       if (t.counterTiming && v.foeArmy < FOE_BANKING_ARMY && mem.estimator.gold >= FOE_BANKING_ARMY * MILLI) bar += COUNTER_TIMING_BP;
@@ -1938,10 +2015,13 @@ export class Brain {
     return true;
   }
 
-  private powerCtx(rng: Sfc32State | null): PowerContext {
+  private powerCtx(rng: Sfc32State | null, v: View): PowerContext {
     const { book, tier: t } = this.cfg;
     const e = book.econ;
+    // Drop 3 (V+, `sig3PowerWeight`): a planter with a pending charge and an enemy the own pulse marked ×1.5.
+    const sig3Bp = sig3On(book) && t.sig3Plans ? sig3PowerWeight(v, this.sig3) : null;
     return {
+      ...(sig3Bp ? { sig3Bp } : {}),
       reach: e.powerReach,
       turretCover: e.turretCover,
       legendaryPowerDamageBp: e.legendaryPowerDamageBp,
@@ -1961,7 +2041,7 @@ export class Brain {
 
   private powerChoice(v: View, mem: BotMemory, rng: Sfc32State, hurt: boolean): { cast: BotAction | null; onFew: BotAction | null } {
     const { tier: t, persona: P } = this.cfg;
-    const ctx = this.powerCtx(rng);
+    const ctx = this.powerCtx(rng, v);
     // Counter-timing (X): the enemy is banking (its army on the lane is under 300 while the gold estimate
     // says it holds 300+), so the Home power waits for the wave that gold becomes (A7.1 estimate).
     const foeBanking = t.counterTiming && v.foeArmy < FOE_BANKING_ARMY && mem.estimator.gold >= FOE_BANKING_ARMY * MILLI;
