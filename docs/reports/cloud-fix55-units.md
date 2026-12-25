@@ -5,7 +5,7 @@ Builder: FIX55-UNITS (cloud), branch `fix55-units` from `origin/main-ipy06f` (`b
 
 ## Round 2
 
-READY FOR REVIEW: COMMIT_ID_PLACEHOLDER REV55-UNITS round 1 FIX 1 and 2 (Fleet stills match the lane, HANDOVER), nit 3 (card-window lint, Sapper and Boulder Hurler), this report
+READY FOR REVIEW: 86988cd920cf1380d7a33ef5bc052a6b752a7de9 REV55-UNITS round 1 FIX 1 and 2 (Fleet stills match the lane, HANDOVER), nit 3 (card-window lint, Sapper and Boulder Hurler), this report
 
 Answers to REV55-UNITS round 1 (`docs/reviews/fix55-units.md`), in its order.
 
