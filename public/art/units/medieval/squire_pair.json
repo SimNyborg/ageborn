@@ -2,8 +2,8 @@
  "frames": {
   "squire_pair_idle_00": {
    "frame": {
-    "x": 359,
-    "y": 102,
+    "x": 668,
+    "y": 101,
     "w": 75,
     "h": 95
    },
@@ -26,8 +26,8 @@
   },
   "squire_pair_idle_00_team": {
    "frame": {
-    "x": 885,
-    "y": 54,
+    "x": 1640,
+    "y": 106,
     "w": 43,
     "h": 47
    },
@@ -50,18 +50,18 @@
   },
   "squire_pair_idle_01": {
    "frame": {
-    "x": 394,
-    "y": 2,
-    "w": 66,
-    "h": 95
+    "x": 224,
+    "y": 104,
+    "w": 73,
+    "h": 98
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 88,
-    "y": 82,
-    "w": 66,
-    "h": 95
+    "y": 78,
+    "w": 73,
+    "h": 98
    },
    "sourceSize": {
     "w": 239,
@@ -74,18 +74,18 @@
   },
   "squire_pair_idle_01_team": {
    "frame": {
-    "x": 758,
-    "y": 259,
-    "w": 42,
-    "h": 48
+    "x": 1730,
+    "y": 53,
+    "w": 41,
+    "h": 47
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 87,
-    "y": 113,
-    "w": 42,
-    "h": 48
+    "y": 112,
+    "w": 41,
+    "h": 47
    },
    "sourceSize": {
     "w": 239,
@@ -98,18 +98,18 @@
   },
   "squire_pair_idle_02": {
    "frame": {
-    "x": 238,
-    "y": 207,
-    "w": 61,
-    "h": 97
+    "x": 2,
+    "y": 109,
+    "w": 72,
+    "h": 101
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 89,
-    "y": 80,
-    "w": 61,
-    "h": 97
+    "x": 88,
+    "y": 75,
+    "w": 72,
+    "h": 101
    },
    "sourceSize": {
     "w": 239,
@@ -122,17 +122,17 @@
   },
   "squire_pair_idle_02_team": {
    "frame": {
-    "x": 794,
-    "y": 311,
-    "w": 42,
+    "x": 1595,
+    "y": 106,
+    "w": 41,
     "h": 48
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 87,
-    "y": 112,
-    "w": 42,
+    "y": 110,
+    "w": 41,
     "h": 48
    },
    "sourceSize": {
@@ -146,18 +146,18 @@
   },
   "squire_pair_idle_03": {
    "frame": {
-    "x": 85,
-    "y": 2,
-    "w": 64,
-    "h": 100
+    "x": 380,
+    "y": 103,
+    "w": 62,
+    "h": 97
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 90,
-    "y": 76,
-    "w": 64,
-    "h": 100
+    "x": 89,
+    "y": 80,
+    "w": 62,
+    "h": 97
    },
    "sourceSize": {
     "w": 239,
@@ -170,18 +170,18 @@
   },
   "squire_pair_idle_03_team": {
    "frame": {
-    "x": 804,
-    "y": 259,
+    "x": 1693,
+    "y": 2,
     "w": 42,
-    "h": 48
+    "h": 47
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 87,
-    "y": 110,
+    "y": 113,
     "w": 42,
-    "h": 48
+    "h": 47
    },
    "sourceSize": {
     "w": 239,
@@ -194,17 +194,17 @@
   },
   "squire_pair_idle_04": {
    "frame": {
-    "x": 83,
-    "y": 220,
-    "w": 73,
+    "x": 78,
+    "y": 109,
+    "w": 63,
     "h": 101
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 89,
+    "x": 90,
     "y": 76,
-    "w": 73,
+    "w": 63,
     "h": 101
    },
    "sourceSize": {
@@ -218,15 +218,15 @@
   },
   "squire_pair_idle_04_team": {
    "frame": {
-    "x": 883,
-    "y": 2,
+    "x": 1638,
+    "y": 54,
     "w": 41,
     "h": 48
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 87,
+    "x": 88,
     "y": 111,
     "w": 41,
     "h": 48
@@ -242,18 +242,18 @@
   },
   "squire_pair_idle_05": {
    "frame": {
-    "x": 2,
-    "y": 220,
-    "w": 77,
-    "h": 101
+    "x": 446,
+    "y": 103,
+    "w": 80,
+    "h": 96
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 89,
-    "y": 75,
-    "w": 77,
-    "h": 101
+    "y": 82,
+    "w": 80,
+    "h": 96
    },
    "sourceSize": {
     "w": 239,
@@ -266,114 +266,18 @@
   },
   "squire_pair_idle_05_team": {
    "frame": {
-    "x": 807,
-    "y": 171,
-    "w": 41,
-    "h": 48
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 87,
-    "y": 110,
-    "w": 41,
-    "h": 48
-   },
-   "sourceSize": {
-    "w": 239,
-    "h": 195
-   },
-   "anchor": {
-    "x": 0.4477,
-    "y": 0.86667
-   }
-  },
-  "squire_pair_idle_06": {
-   "frame": {
-    "x": 146,
-    "y": 106,
-    "w": 80,
-    "h": 99
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 87,
-    "y": 78,
-    "w": 80,
-    "h": 99
-   },
-   "sourceSize": {
-    "w": 239,
-    "h": 195
-   },
-   "anchor": {
-    "x": 0.4477,
-    "y": 0.86667
-   }
-  },
-  "squire_pair_idle_06_team": {
-   "frame": {
-    "x": 850,
-    "y": 223,
-    "w": 42,
-    "h": 47
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 86,
-    "y": 113,
-    "w": 42,
-    "h": 47
-   },
-   "sourceSize": {
-    "w": 239,
-    "h": 195
-   },
-   "anchor": {
-    "x": 0.4477,
-    "y": 0.86667
-   }
-  },
-  "squire_pair_idle_07": {
-   "frame": {
-    "x": 310,
-    "y": 2,
-    "w": 80,
-    "h": 96
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 87,
-    "y": 81,
-    "w": 80,
-    "h": 96
-   },
-   "sourceSize": {
-    "w": 239,
-    "h": 195
-   },
-   "anchor": {
-    "x": 0.4477,
-    "y": 0.86667
-   }
-  },
-  "squire_pair_idle_07_team": {
-   "frame": {
-    "x": 928,
-    "y": 2,
+    "x": 1502,
+    "y": 109,
     "w": 43,
-    "h": 47
+    "h": 48
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 86,
+    "x": 87,
     "y": 114,
     "w": 43,
-    "h": 47
+    "h": 48
    },
    "sourceSize": {
     "w": 239,
@@ -386,8 +290,8 @@
   },
   "squire_pair_walk_00": {
    "frame": {
-    "x": 546,
-    "y": 2,
+    "x": 981,
+    "y": 97,
     "w": 56,
     "h": 91
    },
@@ -410,8 +314,8 @@
   },
   "squire_pair_walk_00_team": {
    "frame": {
-    "x": 840,
-    "y": 108,
+    "x": 1644,
+    "y": 2,
     "w": 45,
     "h": 47
    },
@@ -434,8 +338,8 @@
   },
   "squire_pair_walk_01": {
    "frame": {
-    "x": 582,
-    "y": 97,
+    "x": 1094,
+    "y": 2,
     "w": 57,
     "h": 89
    },
@@ -458,8 +362,8 @@
   },
   "squire_pair_walk_01_team": {
    "frame": {
-    "x": 944,
-    "y": 155,
+    "x": 1441,
+    "y": 109,
     "w": 48,
     "h": 45
    },
@@ -482,8 +386,8 @@
   },
   "squire_pair_walk_02": {
    "frame": {
-    "x": 303,
-    "y": 204,
+    "x": 609,
+    "y": 102,
     "w": 55,
     "h": 96
    },
@@ -506,8 +410,8 @@
   },
   "squire_pair_walk_02_team": {
    "frame": {
-    "x": 704,
-    "y": 366,
+    "x": 1451,
+    "y": 2,
     "w": 44,
     "h": 49
    },
@@ -530,8 +434,8 @@
   },
   "squire_pair_walk_03": {
    "frame": {
-    "x": 302,
-    "y": 103,
+    "x": 406,
+    "y": 2,
     "w": 53,
     "h": 97
    },
@@ -554,8 +458,8 @@
   },
   "squire_pair_walk_03_team": {
    "frame": {
-    "x": 796,
-    "y": 363,
+    "x": 1546,
+    "y": 54,
     "w": 42,
     "h": 48
    },
@@ -578,8 +482,8 @@
   },
   "squire_pair_walk_04": {
    "frame": {
-    "x": 543,
-    "y": 195,
+    "x": 1041,
+    "y": 96,
     "w": 59,
     "h": 89
    },
@@ -602,8 +506,8 @@
   },
   "squire_pair_walk_04_team": {
    "frame": {
-    "x": 898,
-    "y": 156,
+    "x": 1737,
+    "y": 154,
     "w": 42,
     "h": 46
    },
@@ -626,8 +530,8 @@
   },
   "squire_pair_walk_05": {
    "frame": {
-    "x": 606,
-    "y": 190,
+    "x": 1238,
+    "y": 2,
     "w": 57,
     "h": 85
    },
@@ -650,8 +554,8 @@
   },
   "squire_pair_walk_05_team": {
    "frame": {
-    "x": 888,
-    "y": 372,
+    "x": 1897,
+    "y": 147,
     "w": 40,
     "h": 43
    },
@@ -674,8 +578,8 @@
   },
   "squire_pair_walk_06": {
    "frame": {
-    "x": 520,
-    "y": 100,
+    "x": 945,
+    "y": 2,
     "w": 58,
     "h": 91
    },
@@ -698,8 +602,8 @@
   },
   "squire_pair_walk_06_team": {
    "frame": {
-    "x": 944,
-    "y": 204,
+    "x": 1866,
+    "y": 51,
     "w": 41,
     "h": 45
    },
@@ -722,8 +626,8 @@
   },
   "squire_pair_walk_07": {
    "frame": {
-    "x": 319,
-    "y": 304,
+    "x": 747,
+    "y": 101,
     "w": 55,
     "h": 95
    },
@@ -746,8 +650,8 @@
   },
   "squire_pair_walk_07_team": {
    "frame": {
-    "x": 931,
-    "y": 105,
+    "x": 1780,
+    "y": 102,
     "w": 42,
     "h": 46
    },
@@ -770,8 +674,8 @@
   },
   "squire_pair_attack_00": {
    "frame": {
-    "x": 240,
-    "y": 308,
+    "x": 530,
+    "y": 102,
     "w": 75,
     "h": 96
    },
@@ -794,8 +698,8 @@
   },
   "squire_pair_attack_00_team": {
    "frame": {
-    "x": 840,
-    "y": 311,
+    "x": 1549,
+    "y": 106,
     "w": 42,
     "h": 48
    },
@@ -818,8 +722,8 @@
   },
   "squire_pair_attack_01": {
    "frame": {
-    "x": 451,
-    "y": 199,
+    "x": 889,
+    "y": 100,
     "w": 88,
     "h": 91
    },
@@ -842,8 +746,8 @@
   },
   "squire_pair_attack_01_team": {
    "frame": {
-    "x": 886,
-    "y": 274,
+    "x": 1689,
+    "y": 155,
     "w": 44,
     "h": 46
    },
@@ -866,8 +770,8 @@
   },
   "squire_pair_attack_02": {
    "frame": {
-    "x": 362,
-    "y": 201,
+    "x": 774,
+    "y": 2,
     "w": 85,
     "h": 94
    },
@@ -890,8 +794,8 @@
   },
   "squire_pair_attack_02_team": {
    "frame": {
-    "x": 896,
-    "y": 210,
+    "x": 1733,
+    "y": 104,
     "w": 43,
     "h": 46
    },
@@ -914,8 +818,8 @@
   },
   "squire_pair_attack_03": {
    "frame": {
-    "x": 160,
-    "y": 209,
+    "x": 164,
+    "y": 2,
     "w": 74,
     "h": 98
    },
@@ -938,8 +842,8 @@
   },
   "squire_pair_attack_03_team": {
    "frame": {
-    "x": 750,
-    "y": 151,
+    "x": 1346,
+    "y": 158,
     "w": 40,
     "h": 52
    },
@@ -963,7 +867,7 @@
   "squire_pair_attack_04": {
    "frame": {
     "x": 2,
-    "y": 113,
+    "y": 2,
     "w": 79,
     "h": 103
    },
@@ -986,8 +890,8 @@
   },
   "squire_pair_attack_04_team": {
    "frame": {
-    "x": 704,
-    "y": 312,
+    "x": 1406,
+    "y": 2,
     "w": 41,
     "h": 50
    },
@@ -1010,8 +914,8 @@
   },
   "squire_pair_attack_05": {
    "frame": {
-    "x": 2,
-    "y": 325,
+    "x": 242,
+    "y": 2,
     "w": 82,
     "h": 97
    },
@@ -1034,8 +938,8 @@
   },
   "squire_pair_attack_05_team": {
    "frame": {
-    "x": 852,
-    "y": 159,
+    "x": 1643,
+    "y": 157,
     "w": 42,
     "h": 47
    },
@@ -1058,7 +962,7 @@
   },
   "squire_pair_attack_06": {
    "frame": {
-    "x": 680,
+    "x": 1299,
     "y": 2,
     "w": 103,
     "h": 80
@@ -1082,18 +986,18 @@
   },
   "squire_pair_attack_06_team": {
    "frame": {
-    "x": 932,
-    "y": 372,
-    "w": 45,
-    "h": 42
+    "x": 1984,
+    "y": 99,
+    "w": 46,
+    "h": 41
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 99,
+    "x": 98,
     "y": 123,
-    "w": 45,
-    "h": 42
+    "w": 46,
+    "h": 41
    },
    "sourceSize": {
     "w": 239,
@@ -1106,8 +1010,8 @@
   },
   "squire_pair_attack_07": {
    "frame": {
-    "x": 438,
-    "y": 101,
+    "x": 863,
+    "y": 2,
     "w": 78,
     "h": 94
    },
@@ -1130,8 +1034,8 @@
   },
   "squire_pair_attack_07_team": {
    "frame": {
-    "x": 932,
-    "y": 53,
+    "x": 1822,
+    "y": 52,
     "w": 40,
     "h": 46
    },
@@ -1154,8 +1058,8 @@
   },
   "squire_pair_attack_08": {
    "frame": {
-    "x": 460,
-    "y": 294,
+    "x": 1007,
+    "y": 2,
     "w": 83,
     "h": 90
    },
@@ -1178,7 +1082,7 @@
   },
   "squire_pair_attack_08_team": {
    "frame": {
-    "x": 977,
+    "x": 1826,
     "y": 102,
     "w": 42,
     "h": 45
@@ -1202,7 +1106,7 @@
   },
   "squire_pair_attack_09": {
    "frame": {
-    "x": 153,
+    "x": 85,
     "y": 2,
     "w": 75,
     "h": 99
@@ -1226,17 +1130,17 @@
   },
   "squire_pair_attack_09_team": {
    "frame": {
-    "x": 749,
-    "y": 312,
-    "w": 41,
+    "x": 1499,
+    "y": 2,
+    "w": 42,
     "h": 49
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 92,
+    "x": 91,
     "y": 114,
-    "w": 41,
+    "w": 42,
     "h": 49
    },
    "sourceSize": {
@@ -1250,8 +1154,8 @@
   },
   "squire_pair_attack_10": {
    "frame": {
-    "x": 88,
-    "y": 325,
+    "x": 301,
+    "y": 103,
     "w": 75,
     "h": 97
    },
@@ -1274,8 +1178,8 @@
   },
   "squire_pair_attack_10_team": {
    "frame": {
-    "x": 842,
-    "y": 363,
+    "x": 1592,
+    "y": 54,
     "w": 42,
     "h": 48
    },
@@ -1298,18 +1202,18 @@
   },
   "squire_pair_hit_00": {
    "frame": {
-    "x": 606,
-    "y": 2,
-    "w": 70,
-    "h": 87
+    "x": 1261,
+    "y": 91,
+    "w": 81,
+    "h": 84
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 72,
-    "y": 90,
-    "w": 70,
-    "h": 87
+    "x": 64,
+    "y": 96,
+    "w": 81,
+    "h": 84
    },
    "sourceSize": {
     "w": 239,
@@ -1322,18 +1226,18 @@
   },
   "squire_pair_hit_00_team": {
    "frame": {
-    "x": 977,
-    "y": 53,
-    "w": 44,
-    "h": 45
+    "x": 1872,
+    "y": 100,
+    "w": 46,
+    "h": 43
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 82,
-    "y": 118,
-    "w": 44,
-    "h": 45
+    "x": 79,
+    "y": 121,
+    "w": 46,
+    "h": 43
    },
    "sourceSize": {
     "w": 239,
@@ -1346,18 +1250,18 @@
   },
   "squire_pair_hit_01": {
    "frame": {
-    "x": 85,
-    "y": 106,
-    "w": 57,
-    "h": 100
+    "x": 1104,
+    "y": 95,
+    "w": 76,
+    "h": 88
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 72,
-    "y": 77,
-    "w": 57,
-    "h": 100
+    "x": 64,
+    "y": 92,
+    "w": 76,
+    "h": 88
    },
    "sourceSize": {
     "w": 239,
@@ -1370,18 +1274,18 @@
   },
   "squire_pair_hit_01_team": {
    "frame": {
-    "x": 752,
-    "y": 365,
-    "w": 40,
-    "h": 49
+    "x": 1775,
+    "y": 52,
+    "w": 43,
+    "h": 46
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 82,
-    "y": 110,
-    "w": 40,
-    "h": 49
+    "x": 79,
+    "y": 118,
+    "w": 43,
+    "h": 46
    },
    "sourceSize": {
     "w": 239,
@@ -1394,18 +1298,18 @@
   },
   "squire_pair_hit_02": {
    "frame": {
-    "x": 230,
-    "y": 105,
-    "w": 68,
-    "h": 98
+    "x": 615,
+    "y": 2,
+    "w": 76,
+    "h": 95
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 80,
-    "y": 79,
-    "w": 68,
-    "h": 98
+    "x": 79,
+    "y": 83,
+    "w": 76,
+    "h": 95
    },
    "sourceSize": {
     "w": 239,
@@ -1418,17 +1322,17 @@
   },
   "squire_pair_hit_02_team": {
    "frame": {
-    "x": 794,
-    "y": 119,
-    "w": 42,
+    "x": 1502,
+    "y": 161,
+    "w": 43,
     "h": 48
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 84,
-    "y": 112,
-    "w": 42,
+    "y": 114,
+    "w": 43,
     "h": 48
    },
    "sourceSize": {
@@ -1442,18 +1346,18 @@
   },
   "squire_pair_hit_03": {
    "frame": {
-    "x": 464,
+    "x": 695,
     "y": 2,
-    "w": 78,
-    "h": 94
+    "w": 75,
+    "h": 95
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 89,
-    "y": 83,
-    "w": 78,
-    "h": 94
+    "x": 90,
+    "y": 82,
+    "w": 75,
+    "h": 95
    },
    "sourceSize": {
     "w": 239,
@@ -1466,9 +1370,9 @@
   },
   "squire_pair_hit_03_team": {
    "frame": {
-    "x": 975,
-    "y": 2,
-    "w": 43,
+    "x": 1687,
+    "y": 104,
+    "w": 42,
     "h": 47
    },
    "rotated": false,
@@ -1476,7 +1380,7 @@
    "spriteSourceSize": {
     "x": 86,
     "y": 114,
-    "w": 43,
+    "w": 42,
     "h": 47
    },
    "sourceSize": {
@@ -1490,7 +1394,7 @@
   },
   "squire_pair_hit_04": {
    "frame": {
-    "x": 232,
+    "x": 328,
     "y": 2,
     "w": 74,
     "h": 97
@@ -1514,8 +1418,8 @@
   },
   "squire_pair_hit_04_team": {
    "frame": {
-    "x": 839,
-    "y": 56,
+    "x": 1598,
+    "y": 2,
     "w": 42,
     "h": 48
    },
@@ -1538,18 +1442,18 @@
   },
   "squire_pair_die_00": {
    "frame": {
-    "x": 547,
-    "y": 288,
-    "w": 57,
-    "h": 87
+    "x": 1184,
+    "y": 93,
+    "w": 73,
+    "h": 85
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 77,
-    "y": 82,
-    "w": 57,
-    "h": 87
+    "x": 68,
+    "y": 92,
+    "w": 73,
+    "h": 85
    },
    "sourceSize": {
     "w": 239,
@@ -1562,18 +1466,18 @@
   },
   "squire_pair_die_00_team": {
    "frame": {
-    "x": 833,
-    "y": 2,
-    "w": 46,
-    "h": 50
+    "x": 1846,
+    "y": 151,
+    "w": 47,
+    "h": 44
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 84,
-    "y": 109,
-    "w": 46,
-    "h": 50
+    "y": 119,
+    "w": 47,
+    "h": 44
    },
    "sourceSize": {
     "w": 239,
@@ -1586,18 +1490,18 @@
   },
   "squire_pair_die_01": {
    "frame": {
-    "x": 643,
-    "y": 93,
-    "w": 102,
-    "h": 83
+    "x": 544,
+    "y": 2,
+    "w": 67,
+    "h": 96
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 43,
-    "y": 70,
-    "w": 102,
-    "h": 83
+    "x": 89,
+    "y": 81,
+    "w": 67,
+    "h": 96
    },
    "sourceSize": {
     "w": 239,
@@ -1610,18 +1514,18 @@
   },
   "squire_pair_die_01_team": {
    "frame": {
-    "x": 943,
-    "y": 253,
-    "w": 64,
-    "h": 41
+    "x": 1545,
+    "y": 2,
+    "w": 49,
+    "h": 48
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 64,
-    "y": 107,
-    "w": 64,
-    "h": 41
+    "x": 89,
+    "y": 113,
+    "w": 49,
+    "h": 48
    },
    "sourceSize": {
     "w": 239,
@@ -1634,18 +1538,18 @@
   },
   "squire_pair_die_02": {
    "frame": {
-    "x": 2,
+    "x": 1155,
     "y": 2,
     "w": 79,
-    "h": 107
+    "h": 87
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 67,
-    "y": 59,
+    "x": 82,
+    "y": 83,
     "w": 79,
-    "h": 107
+    "h": 87
    },
    "sourceSize": {
     "w": 239,
@@ -1658,18 +1562,18 @@
   },
   "squire_pair_die_02_team": {
    "frame": {
-    "x": 749,
-    "y": 86,
-    "w": 39,
-    "h": 61
+    "x": 1783,
+    "y": 152,
+    "w": 59,
+    "h": 45
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 79,
-    "y": 95,
-    "w": 39,
-    "h": 61
+    "x": 90,
+    "y": 114,
+    "w": 59,
+    "h": 45
    },
    "sourceSize": {
     "w": 239,
@@ -1682,18 +1586,18 @@
   },
   "squire_pair_die_03": {
    "frame": {
-    "x": 167,
-    "y": 311,
-    "w": 69,
-    "h": 97
+    "x": 1346,
+    "y": 86,
+    "w": 91,
+    "h": 68
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 63,
-    "y": 64,
-    "w": 69,
-    "h": 97
+    "x": 81,
+    "y": 90,
+    "w": 91,
+    "h": 68
    },
    "sourceSize": {
     "w": 239,
@@ -1706,18 +1610,18 @@
   },
   "squire_pair_die_03_team": {
    "frame": {
-    "x": 703,
-    "y": 253,
-    "w": 51,
-    "h": 55
+    "x": 1859,
+    "y": 2,
+    "w": 62,
+    "h": 45
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 69,
-    "y": 93,
-    "w": 51,
-    "h": 55
+    "x": 95,
+    "y": 114,
+    "w": 62,
+    "h": 45
    },
    "sourceSize": {
     "w": 239,
@@ -1730,18 +1634,18 @@
   },
   "squire_pair_die_04": {
    "frame": {
-    "x": 378,
-    "y": 299,
-    "w": 78,
-    "h": 93
+    "x": 1441,
+    "y": 56,
+    "w": 101,
+    "h": 49
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 49,
-    "y": 82,
-    "w": 78,
-    "h": 93
+    "x": 84,
+    "y": 115,
+    "w": 101,
+    "h": 49
    },
    "sourceSize": {
     "w": 239,
@@ -1754,18 +1658,18 @@
   },
   "squire_pair_die_04_team": {
    "frame": {
-    "x": 787,
+    "x": 1925,
     "y": 2,
-    "w": 42,
-    "h": 58
+    "w": 59,
+    "h": 44
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 74,
-    "y": 123,
-    "w": 42,
-    "h": 58
+    "x": 101,
+    "y": 124,
+    "w": 59,
+    "h": 44
    },
    "sourceSize": {
     "w": 239,
@@ -1778,17 +1682,17 @@
   },
   "squire_pair_die_05": {
    "frame": {
-    "x": 888,
-    "y": 324,
-    "w": 120,
+    "x": 1911,
+    "y": 51,
+    "w": 124,
     "h": 44
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 16,
-    "y": 125,
-    "w": 120,
+    "x": 80,
+    "y": 135,
+    "w": 124,
     "h": 44
    },
    "sourceSize": {
@@ -1802,18 +1706,18 @@
   },
   "squire_pair_die_05_team": {
    "frame": {
-    "x": 547,
-    "y": 379,
-    "w": 55,
-    "h": 43
+    "x": 1941,
+    "y": 145,
+    "w": 69,
+    "h": 41
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 60,
-    "y": 130,
-    "w": 55,
-    "h": 43
+    "x": 99,
+    "y": 133,
+    "w": 69,
+    "h": 41
    },
    "sourceSize": {
     "w": 239,
@@ -1826,18 +1730,18 @@
   },
   "squire_pair_die_06": {
    "frame": {
-    "x": 608,
-    "y": 354,
-    "w": 92,
-    "h": 63
+    "x": 1390,
+    "y": 158,
+    "w": 108,
+    "h": 51
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 35,
-    "y": 114,
-    "w": 92,
-    "h": 63
+    "x": 92,
+    "y": 126,
+    "w": 108,
+    "h": 51
    },
    "sourceSize": {
     "w": 239,
@@ -1850,18 +1754,18 @@
   },
   "squire_pair_die_06_team": {
    "frame": {
-    "x": 792,
-    "y": 64,
-    "w": 43,
-    "h": 51
+    "x": 1988,
+    "y": 2,
+    "w": 55,
+    "h": 44
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 70,
+    "x": 108,
     "y": 127,
-    "w": 43,
-    "h": 51
+    "w": 55,
+    "h": 44
    },
    "sourceSize": {
     "w": 239,
@@ -1874,18 +1778,18 @@
   },
   "squire_pair_die_07": {
    "frame": {
-    "x": 608,
-    "y": 279,
-    "w": 91,
-    "h": 71
+    "x": 1739,
+    "y": 2,
+    "w": 116,
+    "h": 46
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 38,
-    "y": 108,
-    "w": 91,
-    "h": 71
+    "x": 90,
+    "y": 133,
+    "w": 116,
+    "h": 46
    },
    "sourceSize": {
     "w": 239,
@@ -1898,18 +1802,18 @@
   },
   "squire_pair_die_07_team": {
    "frame": {
-    "x": 758,
-    "y": 207,
-    "w": 45,
-    "h": 48
+    "x": 1922,
+    "y": 99,
+    "w": 58,
+    "h": 42
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 69,
-    "y": 128,
-    "w": 45,
-    "h": 48
+    "x": 109,
+    "y": 132,
+    "w": 58,
+    "h": 42
    },
    "sourceSize": {
     "w": 239,
@@ -1920,20 +1824,20 @@
     "y": 0.86667
    }
   },
-  "squire_pair_die_08": {
+  "squire_pair_ready_00": {
    "frame": {
-    "x": 667,
-    "y": 180,
+    "x": 806,
+    "y": 100,
     "w": 79,
-    "h": 69
+    "h": 94
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 44,
-    "y": 110,
+    "x": 91,
+    "y": 86,
     "w": 79,
-    "h": 69
+    "h": 94
    },
    "sourceSize": {
     "w": 239,
@@ -1944,20 +1848,116 @@
     "y": 0.86667
    }
   },
-  "squire_pair_die_08_team": {
+  "squire_pair_ready_00_team": {
    "frame": {
-    "x": 889,
+    "x": 1595,
+    "y": 158,
+    "w": 44,
+    "h": 47
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 87,
+    "y": 117,
+    "w": 44,
+    "h": 47
+   },
+   "sourceSize": {
+    "w": 239,
+    "h": 195
+   },
+   "anchor": {
+    "x": 0.4477,
+    "y": 0.86667
+   }
+  },
+  "squire_pair_ready_01": {
+   "frame": {
+    "x": 463,
+    "y": 2,
+    "w": 77,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 90,
+    "y": 82,
+    "w": 77,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 239,
+    "h": 195
+   },
+   "anchor": {
+    "x": 0.4477,
+    "y": 0.86667
+   }
+  },
+  "squire_pair_ready_01_team": {
+   "frame": {
+    "x": 1683,
+    "y": 53,
+    "w": 43,
+    "h": 47
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 87,
+    "y": 115,
+    "w": 43,
+    "h": 47
+   },
+   "sourceSize": {
+    "w": 239,
+    "h": 195
+   },
+   "anchor": {
+    "x": 0.4477,
+    "y": 0.86667
+   }
+  },
+  "squire_pair_ready_02": {
+   "frame": {
+    "x": 145,
     "y": 105,
-    "w": 38,
-    "h": 47
+    "w": 75,
+    "h": 99
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 72,
-    "y": 129,
-    "w": 38,
-    "h": 47
+    "x": 90,
+    "y": 78,
+    "w": 75,
+    "h": 99
+   },
+   "sourceSize": {
+    "w": 239,
+    "h": 195
+   },
+   "anchor": {
+    "x": 0.4477,
+    "y": 0.86667
+   }
+  },
+  "squire_pair_ready_02_team": {
+   "frame": {
+    "x": 1549,
+    "y": 158,
+    "w": 42,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 87,
+    "y": 112,
+    "w": 42,
+    "h": 48
    },
    "sourceSize": {
     "w": 239,
@@ -1974,21 +1974,23 @@
    "squire_pair_idle_00",
    "squire_pair_idle_01",
    "squire_pair_idle_02",
+   "squire_pair_idle_01",
+   "squire_pair_idle_00",
    "squire_pair_idle_03",
    "squire_pair_idle_04",
    "squire_pair_idle_05",
-   "squire_pair_idle_06",
-   "squire_pair_idle_07"
+   "squire_pair_idle_03"
   ],
   "idle_team": [
    "squire_pair_idle_00_team",
    "squire_pair_idle_01_team",
    "squire_pair_idle_02_team",
+   "squire_pair_idle_01_team",
+   "squire_pair_idle_00_team",
    "squire_pair_idle_03_team",
    "squire_pair_idle_04_team",
    "squire_pair_idle_05_team",
-   "squire_pair_idle_06_team",
-   "squire_pair_idle_07_team"
+   "squire_pair_idle_03_team"
   ],
   "walk": [
    "squire_pair_walk_00",
@@ -2060,7 +2062,7 @@
    "squire_pair_die_06",
    "squire_pair_die_07",
    "squire_pair_die_07",
-   "squire_pair_die_08"
+   "squire_pair_die_07"
   ],
   "die_team": [
    "squire_pair_die_00_team",
@@ -2072,7 +2074,19 @@
    "squire_pair_die_06_team",
    "squire_pair_die_07_team",
    "squire_pair_die_07_team",
-   "squire_pair_die_08_team"
+   "squire_pair_die_07_team"
+  ],
+  "ready": [
+   "squire_pair_ready_00",
+   "squire_pair_ready_01",
+   "squire_pair_ready_02",
+   "squire_pair_ready_01"
+  ],
+  "ready_team": [
+   "squire_pair_ready_00_team",
+   "squire_pair_ready_01_team",
+   "squire_pair_ready_02_team",
+   "squire_pair_ready_01_team"
   ]
  },
  "meta": {
@@ -2081,15 +2095,15 @@
   "image": "squire_pair.png",
   "format": "RGBA8888",
   "size": {
-   "w": 1024,
-   "h": 424
+   "w": 2048,
+   "h": 212
   },
   "scale": "1.5",
   "ageborn": {
    "visualId": "unit.squire_pair",
    "name": "Squires",
    "heightLu": 64,
-   "widthLu": 54.9,
+   "widthLu": 55.3,
    "pxPerLu": 1.23,
    "feetPx": [
     107.0,
@@ -2110,62 +2124,58 @@
    "gait": "biped",
    "clips": {
     "idle": {
-     "frames": 8,
+     "frames": 6,
      "loop": true,
      "sequence": [
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
       5,
-      6,
-      7
+      3
      ],
      "durationsMs": [
-      115,
-      115,
-      115,
-      115,
-      115,
-      115,
-      115,
-      115
+      339,
+      238,
+      418,
+      294,
+      328,
+      238,
+      385,
+      215,
+      305
      ],
-     "durationMs": 920,
+     "durationMs": 2760,
+     "timing": "idle.small",
+     "tempo": 1.131,
      "anchorsLu": {
       "swordTip": [
        [
-        40.7,
-        43.2
+        40.8,
+        43.0
        ],
        [
-        34.1,
+        39.6,
+        46.8
+       ],
+       [
+        38.9,
+        47.8
+       ],
+       [
+        31.9,
+        55.5
+       ],
+       [
+        33.7,
         52.8
        ],
        [
-        30.9,
-        56.3
-       ],
-       [
-        34.2,
-        55.4
-       ],
-       [
-        40.1,
-        45.7
-       ],
-       [
-        43.5,
-        35.8
-       ],
-       [
-        44.5,
-        30.0
-       ],
-       [
-        44.4,
-        34.3
+        46.0,
+        27.4
        ]
       ]
      }
@@ -2273,22 +2283,25 @@
      ],
      "durationsMs": [
       30,
-      45,
-      50,
-      110,
+      30,
       35,
-      20,
-      120,
-      60,
-      50,
+      140,
+      30,
+      25,
       70,
-      90
+      55,
+      65,
+      90,
+      110
      ],
      "durationMs": 680,
      "impactFrame": 6,
      "impactStep": 6,
      "impactAt": 0.4265,
      "smearFrame": 4,
+     "timing": "attack.thrust.small",
+     "tempo": 1.0,
+     "holdStep": 3,
      "anchorsLu": {
       "swordTip": [
        [
@@ -2336,8 +2349,7 @@
         43.6
        ]
       ]
-     },
-     "holdStep": 3
+     }
     },
     "hit": {
      "frames": 5,
@@ -2350,40 +2362,42 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      33,
+      52,
+      47,
+      47,
+      57
      ],
-     "durationMs": 310,
+     "durationMs": 236,
+     "timing": "hit.light",
+     "tempo": 0.943,
      "anchorsLu": {
       "swordTip": [
        [
-        23.7,
-        55.2
+        26.5,
+        45.7
        ],
        [
-        12.5,
-        70.9
+        22.5,
+        50.8
        ],
        [
-        29.5,
-        57.3
+        34.6,
+        47.7
        ],
        [
-        44.1,
-        36.7
+        43.0,
+        40.9
        ],
        [
-        39.7,
-        45.6
+        39.9,
+        44.8
        ]
       ]
      }
     },
     "die": {
-     "frames": 9,
+     "frames": 8,
      "loop": false,
      "sequence": [
       0,
@@ -2395,80 +2409,116 @@
       6,
       7,
       7,
-      8
+      7
      ],
      "durationsMs": [
-      45,
-      60,
-      70,
-      60,
-      50,
-      60,
-      70,
-      90,
-      90,
-      100
+      52,
+      66,
+      75,
+      66,
+      56,
+      47,
+      42,
+      80,
+      94,
+      108
      ],
-     "durationMs": 695,
+     "durationMs": 686,
+     "timing": "die.d1.trip",
+     "tempo": 0.94,
+     "contactStep": 5,
+     "maxTurnDeg": 24.0,
+     "groundAtMs": 315,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 465,
+       "atMs": 315,
        "offsetLu": [
-        0,
-        23.0
+        17.9,
+        9.0
        ],
-       "scale": 0.686
+       "scale": 0.691
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 545,
+       "atMs": 444,
        "offsetLu": [
-        0,
-        35.2
+        17.9,
+        19.2
        ],
        "loops": 2,
-       "scale": 0.828
+       "scale": 0.831
       }
      ],
-     "hideUnitAtMs": 695,
+     "hideUnitAtMs": 686,
      "anchorsLu": {
       "swordTip": [
        [
-        2.9,
-        66.6
+        22.4,
+        57.4
        ],
        [
-        -46.6,
-        17.1
+        35.9,
+        59.8
        ],
        [
-        27.4,
-        13.4
+        39.4,
+        61.8
        ],
        [
-        -5.1,
-        80.9
+        48.7,
+        60.4
        ],
        [
-        -43.5,
-        41.8
+        55.6,
+        40.2
        ],
        [
-        -69.6,
-        15.2
+        74.1,
+        16.8
        ],
        [
-        -54.8,
-        40.1
+        64.3,
+        28.2
        ],
        [
-        -51.7,
-        45.3
+        71.7,
+        21.1
+       ]
+      ]
+     }
+    },
+    "ready": {
+     "frames": 3,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      2,
+      1
+     ],
+     "durationsMs": [
+      167,
+      137,
+      186,
+      147
+     ],
+     "durationMs": 637,
+     "timing": "ready.small",
+     "tempo": 0.98,
+     "anchorsLu": {
+      "swordTip": [
+       [
+        46.8,
+        23.9
        ],
        [
-        -45.4,
-        43.8
+        44.4,
+        25.8
+       ],
+       [
+        42.5,
+        27.3
        ]
       ]
      }

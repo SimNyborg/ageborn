@@ -10,7 +10,8 @@ hangs, whirls and whips). The far fist swings free; he swaggers.
 
 Animation (ANIM_SPEC G1 swagger, appendix B for a flail: overhead whirl smash, flat sweep, rising
 underhand swing):
-  idle      lets the ball swing like a pendulum, rolls his shoulders, a smug grin, blink
+  idle      moves.idle_v3 (item 57 C4): rolls his shoulders and sets the ball swinging, a smug grin
+  ready     (C6) the haft held high, the ball circling overhead
   walk      walk v3 bounce jog at ground speed (card 70 x 1.25 = 87.5 lu/s) with a hip swagger: the
             haft over his shoulder, the ball bouncing behind his back one frame late
   attack    OVERHEAD WHIRL SMASH: raises the haft high and whirls the ball round behind his head
@@ -20,14 +21,15 @@ underhand swing):
             sweeps it round in front at belly height (a flat crescent), two foes in its path
   attack_c  RISING UNDERHAND: crouches with the ball hanging low behind his heel, then whips it up
             from the ground in a rising arc to head height in front
-  hit       light: the head snaps back, the cap slips, the ball jumps
-  die       D1 fling and spin: the flail flies away, X eyes and tongue
+  hit       moves.hit_v2 light (C3): the cap slips, the ball jumps
+  die       D1 v2 "stagger" (C1): reels back with the arms windmilling, the flail flies (C7), down on his back
 """
 import math
 
 from ageborn_art import face as F
 from ageborn_art import heads as H
 from ageborn_art import kit_medieval as K
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_medieval as B
 from ageborn_art.anim import merge
@@ -199,15 +201,16 @@ STANCE = merge(flail(-60, -10, 40, -90), B.arm("l", -80, -60), {"torso": {"r": 1
 
 
 def _idle(f):
-    # the ball swings like a pendulum, the shoulders roll, a smug grin
-    sw = math.sin(2 * math.pi * f / 8)
-    lag = math.sin(2 * math.pi * (f - 1) / 8)
+    # item 57 C4 (moves.idle_v3): the ball hangs and sways a little through the first breath; on the second he rolls
+    # his shoulders and sets it swinging like a pendulum (keys 4-5), a smug grin
+    sw = [0.0, 0.25, 0.1, 0.4, 1.0, -0.8][f]
+    lag = [0.0, 0.1, 0.25, 0.1, 0.4, 1.0][f]
 
     def extra(ctx):
         return merge(flail(-60 + 4 * sw, -10 + 6 * sw, 40 + 8 * sw, -90 + 26 * lag),
-                     {"torso": {"rz": 4 * sw}, "arm_l": {"r": 4 * ctx["lag"]}, "head": {"r": 2 * sw}})
+                     {"torso": {"rz": 4 * sw}, "arm_l": {"r": 4 * ctx["c"]}, "head": {"r": 2 * sw}})
     base = {k: v for k, v in STANCE.items() if k not in ("arm_r", "fore_r", "hand_r", "chain")}
-    return M.idle_v2(f, base, extra=extra, face_blink=F.expr("blink"), blink=5)
+    return M.idle_v3(f, base, extra=extra, face_blink=F.expr("blink"), blink=1)
 
 
 # -- walk v3: G1 bounce jog at ground speed (card 70 x 1.25 = 87.5 lu/s), 8 x 77 ms, swagger --------
@@ -269,8 +272,10 @@ def _attack_clip():
              "a0": -160.0, "arc": 140.0},
             {"kind": "dust", "ground": (26.0, 0.0), "size_lu": 7.0, "puffs": 4, "seed": 51, "spread": 1.0}],
     }
-    return M.clip("attack", [_attack_pose(f) for f in range(11)], M.SMALL_MELEE_MS,
-                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov)
+    # item 57 C5: the club beat (moves.attack_ms("club")) inside the same total and impact
+    return M.clip("attack", [_attack_pose(f) for f in range(11)], M.attack_ms("club"),
+                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov,
+                  extra=M.attack_timing("club", holdStep=3))
 
 
 # -- attack B: flat sweep at belly height ---------------------------------------------------------
@@ -323,8 +328,10 @@ def _attack_b():
             {"kind": "dust", "ground": (18.0, 0.0), "size_lu": 5.5, "puffs": 3, "seed": 52, "spread": 0.8}],
     }
     reuse = {0: ("attack", 0), 1: ("attack", 1), 9: ("attack", 9), 10: ("attack", 10)}
-    return M.clip("attack_b", [_b_pose(i) for i in range(11)], M.SMALL_MELEE_MS,
-                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov, reuse=reuse)
+    # item 57 C5: the club beat (moves.attack_ms("club")) inside the same total and impact
+    return M.clip("attack_b", [_b_pose(i) for i in range(11)], M.attack_ms("club"),
+                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov, reuse=reuse,
+                  extra=M.attack_timing("club", holdStep=3))
 
 
 # -- attack C: rising underhand swing ---------------------------------------------------------------
@@ -377,57 +384,63 @@ def _attack_c():
         7: [dict(SWEEP, t0=0.3, t1=1.0, lines=2, **{"from": 6})],
     }
     reuse = {0: ("attack", 0), 9: ("attack", 9), 10: ("attack", 10)}
-    return M.clip("attack_c", [_c_pose(i) for i in range(11)], M.SMALL_MELEE_MS,
-                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov, reuse=reuse)
+    # item 57 C5: the club beat (moves.attack_ms("club")) inside the same total and impact
+    return M.clip("attack_c", [_c_pose(i) for i in range(11)], M.attack_ms("club"),
+                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov, reuse=reuse,
+                  extra=M.attack_timing("club", holdStep=3))
 
 
 def _hit(k):
+    # item 57 C3 light: knocked back and down, the cap slips, the ball jumps on its chain
     def recoil(a):
-        return {"head": {"r": 14 * a}, "torso": {"r": 10 * a},
-                "thigh_r": {"r": 18 * max(a, 0)}, "shin_r": {"r": -22 * max(a, 0)},
-                "arm_r": {"r": 16 * a}, "chain": {"r": 30 * a},
-                "arm_l": {"r": 24 * a}, "fore_l": {"r": 18 * a},
-                "cap": {"r": -6 * a, "z": -1.6 * max(a, 0)}, "brow": {"z": 1.4 * max(a, 0)}}
-    return M.hit_light(k, STANCE, recoil, face_hurt=F.expr("squeeze", "o"),
-                       face_back=F.expr("grit") if k == 2 else None)
+        return {"arm_r": {"r": 16 * a}, "chain": {"r": 30 * a}, "cap": {"r": -6 * a, "z": -1.6 * max(a, 0)}}
+    return K2.hit_v2(k, STANCE, extra=recoil)
 
 
-# D1: the flail flies off on the first spin and lands in front
-FLAIL = {1: (14.0, 18.0, 80.0), 2: (26.0, 26.0, 200.0), 3: (36.0, 18.0, 300.0), 4: (42.0, -2.0, 360.0),
-         5: (44.0, -22.0, 380.0), 6: (45.0, -25.0, 390.0), 7: (45.0, -25.0, 390.0), 9: (45.0, -25.0, 390.0)}
+# die D1 v2 "stagger" (C1, C10): he reels back two steps with the arms windmilling, the flail flying out of his hand
+# in one arc (C7) to land ahead of him, and goes down onto his back
+DIE_NAME = "d1.stagger"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ, DIE_LIE = 28.0, 14.0
+FLAIL = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=1, start=(12.0, 20.0), v0=(70.0, 130.0), floor_z=-24.5, r0=60.0,
+                    spin_dps=420.0, g=1800.0, lie_at=0.0, lie_every=180.0)
 
 
 def _die(k):
-    flail_ = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    pose = merge(STANCE, M.die_d1(k, center_z=28.0, lie_z=12.0, height=HEIGHT_LU), {
-        "torso": {"r": 10 * flail_}, "head": {"r": 14 * flail_ - 6},
-        "arm_r": {"r": 80 * flail_ + 20}, "fore_r": {"r": 30 * flail_},
-        "arm_l": {"r": 100 * flail_ + 30}, "fore_l": {"r": 40 * flail_},
-        "thigh_r": {"r": 40 * flail_ + 20}, "shin_r": {"r": -30 * flail_},
-        "thigh_l": {"r": -20 * flail_ + 10}, "shin_l": {"r": -20 * flail_},
-    })
-    if k in FLAIL:
-        x, z, r = FLAIL[k]
-        pose["haft"] = {"hide": True}
-        pose["flail_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "yell"))
-    elif k < 4:
-        pose = merge(pose, F.expr("yell"), {"brow": {"z": 2.0}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        if FLAIL[kk] is None:
+            return {}
+        x, z, r = FLAIL[kk]
+        return {"haft": {"hide": True}, "flail_loose": {"show": True, "x": x, "z": z, "r": r}}
+    return K2.die_d1v2(k, "stagger", STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE)
+
+
+def _die_clip():
+    land = M.d1v2_land_x("stagger", DIE_CZ, HEIGHT_LU)
+    ov = {5: [M.ground_dust(land, size_lu=9.0, seed=83, puffs=5, spread=1.5)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+
+
+# ready (C6): squared up with the haft held high, the ball circling slowly overhead, bobbing on his toes
+def _ready(f):
+    def extra(ctx):
+        return flail(20 - 4 * ctx["lift"], 70, 120 - 5 * ctx["lift"], -60 + 40 * ctx["rock"])
+    guard = merge({j: v for j, v in STANCE.items() if j not in ("arm_r", "fore_r", "hand_r", "chain")},
+                  {"torso": {"r": -6}, "head": {"r": 5}, "thigh_r": {"r": 12}, "shin_r": {"r": -12},
+                   "thigh_l": {"r": -10}, "shin_l": {"r": -8}, "hips": {"z": -1.6}},
+                  F.expr("grit"), {"brow": {"z": -0.9}})
+    return M.ready_v1(f, guard, extra=extra)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(M.IDLE_FRAMES)], [M.IDLE_MS] * M.IDLE_FRAMES, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 7, 9)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 7, 7, 8], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

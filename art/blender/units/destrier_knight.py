@@ -8,7 +8,7 @@ parchment bear paw, and a wine lance with a steel vamplate and a team swallowtai
 Gold is an accent only. Tail, plume, pennant and forelock follow through.
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`, `kit_medieval.py`):
-  idle    the horse tosses its head and swishes its tail, the knight sits tall, blink
+  idle    item 57 C4 (idle.large): slow breaths and a weight rock; the tail swishes, then the horse tosses its head
   walk    walk v3 trot at ground speed (ANIM_SPEC G5): diagonal pairs with planted hooves, knees
           and hocks folding, a 4 lu mount bob, the knight posting a frame late, the lance tip,
           plume, pennant and tail trailing
@@ -21,9 +21,9 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`, `kit_medieval.p
           then bursts forward with the forelegs thrown out (a streak smear and speed lines),
           the lance level at the target on the impact (it flexes, impact lines, dust at the
           hooves), the horse skids and the lance comes back up
-  hit     the horse shakes its head, eyes squeezed, the knight rocks behind the shield
-  die     D5 unhorsed: the horse rears, the knight is thrown off the back spinning and lands
-          flat behind it, the horse buckles at the knees and flops down, X eye and tongue
+  hit     C3 heavy beast: the horse shakes its head, eyes squeezed, the knight rocks behind the shield
+  die     heavy.m unhorsed (C2, C10): the horse rears, the knight is thrown off the back in one arc (no spin)
+          and lands flat behind it, the horse buckles at the knees and flops down, X eye and tongue
   charge  (items 51/52, extras sheet) THE CHARGE AT THE GALLOP: a transverse gallop with a gathered
           suspension at ground speed, the knight leaning in with the lance couched level
 """
@@ -423,23 +423,23 @@ HOOF_B = (-19.0, 0.0, 0.0)
 
 
 def _idle(f):
-    n = M.IDLE_FRAMES_HEAVY
-    c = math.cos(2 * math.pi * f / n)
-    lag = math.cos(2 * math.pi * (f - 1) / n)
-    toss = [0.0, 0.0, 0.6, 1.0, 0.3, 0.0][f]
+    # item 57 C4 (the idle_v3 keys on the idle.large table): the horse breathes slowly and rocks its weight from the
+    # hinds onto the forehand; on the first breath it swishes its tail (keys 1-2), on the second it tosses its head
+    # (key 4) and drops it again (key 5); the knight sits tall a beat behind the breath, the lance riding with him
+    c, sh, _ = M.IDLE_V3_KEYS[f]
+    toss = [0.0, 0.0, 0.1, 0.2, 1.0, 0.3][f]
     pose = merge(STANCE, {
-        "horse": {"z": 1.0 * c},
-        "body": squash(0.02 * c),
-        "neck": {"r": -3.0 * lag + 10 * toss}, "hhead": {"r": 2.5 * lag - 8 * toss},
-        "rider": {"z": 0.8 * lag},
-        "ktorso": {"r": 1.2 * lag}, "khead": {"r": -1.0 * lag},
-        "tail": {"r": [0, 8, 14, 4, -8, -4][f]},
-        "leg_fr": {"r": 1.0 * c + [0, 0, 6, 10, 2, 0][f]}, "leg_fr2": {"r": [0, 0, -18, -30, -6, 0][f]},
-        "leg_br": {"r": -1.0 * c},
+        "horse": {"z": -1.0 * c, "x": 0.6 * sh, "r": 0.8 * sh},
+        "body": squash(-0.02 * c),
+        "neck": {"r": 3.0 * c + 10 * toss}, "hhead": {"r": -2.5 * c - 8 * toss},
+        "rider": {"z": -0.8 * c},
+        "ktorso": {"r": -1.2 * c}, "khead": {"r": 1.0 * c},
+        "tail": {"r": [0, 12, 16, -4, 4, 0][f]},
+        "leg_fr": {"r": -1.0 * c - 1.0 * sh}, "leg_br": {"r": 1.0 * c - 1.0 * sh},
     })
-    if f == 5:
+    if f == 2:
         pose = merge(pose, F.expr("blink", mouth=None))
-    return _finish(pose, IDLE_LANCE + 1.5 * lag)
+    return _finish(pose, IDLE_LANCE - 1.5 * c)
 
 
 # -- walk v3: G5 trot at ground speed (card 60 x 1.25 = 75 lu/s), 8 x 92.5 ms ------------------
@@ -715,51 +715,58 @@ def _attack_c():
 
 
 def _hit(k):
+    # item 57 C3 heavy beast: the blow lands a step late; the horse shakes its head, the knight rocks behind the shield
     def recoil(a, shake):
-        return {"body": dict(squash(-0.06 * max(a, 0)), x=-4.0 * max(a, 0) + 1.0 * min(a, 0)),
+        return {"body": {"x": -4.0 * max(a, 0) + 1.0 * min(a, 0)},
                 "horse": {"r": 4 * a},
                 "neck": {"r": 12 * a}, "hhead": {"r": -6 * a + 8 * shake, "rx": 10 * shake},
                 "ktorso": {"r": 10 * a}, "khead": {"r": 6 * a},
                 "karm_r": {"r": 14 * max(a, 0)}, "tail": {"r": 10 * a},
                 "leg_br": {"r": -8 * max(a, 0)}, "leg_bl": {"r": -6 * max(a, 0)}}
-    pose = M.hit_beast(k, STANCE, recoil, face_hurt=F.expr("squeeze", mouth=None))
-    return _finish(pose, IDLE_LANCE + 10 * M.HIT_AMT[k])
+    pose = M.hit_beast_v2(k, "heavy", STANCE, recoil, face_hurt=F.expr("squeeze", mouth=None))
+    return _finish(pose, IDLE_LANCE + 10 * M.HIT_V2["heavy"]["amt"][k])
 
 
-# die D5 unhorsed: 8 unique poses in the 12 heavy steps (moves.DIE_SEQ_HEAVY)
-#        struck rear  thrown  air  buckle flop settle shrink
-D_HR = [4, 26, 22, 4, -6, -2, 0, 0]                  # horse pitch about the hind hooves
-D_Z = [0, 0, 0, 0, -12, -22, -21, -21]
-D_X = [-3, -4, -4, -2, 0, 0, 0, 0]
-D_Q = [-0.08, 0.06, 0.03, 0.0, -0.1, -0.06, -0.03, -0.05]
-D_S = [1, 1, 1, 1, 1, 1, 1, 0.94]
-D_LF = [(6, -10), (44, -90), (40, -80), (6, -6), (-40, 110), (-62, 128), (-64, 130), (-64, 130)]
-D_LB = [(-4, 0), (-6, 0), (-4, 0), (0, 0), (20, -30), (58, -118), (60, -122), (60, -122)]
-D_NECK = [10, 18, 14, 0, -18, -30, -32, -32]
-D_HH = [-6, -8, -6, 0, 8, 14, 16, 16]
-# the knight: thrown back off the saddle, a spin in the air, flat on his back behind the horse
-D_RX = [0, -4, -22, -40, -48, -50, -50, -50]
-D_RZ = [0, 3, 22, 10, -26, -20, -20, -20]
-D_RR = [4, 25, 110, 250, 450, 450, 450, 450]
-D_LANCE = [(None), (None), (10, 30, 30), (26, 12, 10), (34, 0, 0), (34, 0, 0), (34, 0, 0), (34, 0, 0)]
+# die (item 57 C2, heavy.m) unhorsed: 8 unique poses in the 12 heavy steps. The horse rears at the blow and the knight
+# is thrown back off the saddle in one arc, without a spin (C10), turning over onto his back as he falls; the horse's
+# forelegs buckle and it flops down onto its chest and side as the knight lands flat behind it (the contact step);
+# the lance leaves his hand as he is thrown and falls flat ahead (C7)
+#        struck rear  thrown buckle FLOP bounce settle lie
+DIE_NAME = "heavy.m"
+D_HR = [4, 24, 20, -4, -2, -3, 0, 0]                    # horse pitch about the hind hooves
+D_Z = [0, 0, 0, -9, -15.5, -13, -15, -14.5]
+D_X = [-3, -4, -4, 0, 0, 0, 0, 0]
+D_Q = [-0.08, 0.06, 0.03, -0.04, -0.12, 0.04, -0.03, -0.02]
+D_LF = [(6, -10), (44, -90), (40, -80), (-30, 90), (-62, 128), (-60, 124), (-64, 130), (-64, 130)]
+D_LB = [(-4, 0), (-6, 0), (-4, 0), (-20, 50), (-50, 120), (-48, 116), (-50, 120), (-50, 120)]
+D_NECK = [10, 18, 14, -14, -36, -42, -50, -50]
+D_HH = [-6, -8, -6, 6, 14, 12, 16, 16]
+D_TAIL = [0, 20, 16, -4, -20, -16, -20, -20]
+# the knight: thrown back off the saddle, turning over onto his back in the air (no spin), flat behind the horse
+D_RX = [0, -4, -20, -36, -42, -43, -43, -43]
+D_RZ = [0, 3, 22, 12, -6, -2, -4, -4]
+D_RR = [4, 25, 55, 80, 96, 88, 92, 90]
+LANCE_FALL = M.prop_fall(DIE_NAME, M.tempo_for(SLUG, "die", DIE_NAME), detach=2, start=(10.0, 30.0), v0=(45.0, 40.0),
+                         floor_z=6.0, r0=30.0, spin_dps=-80.0, g=1600.0, lie_at=0.0, lie_every=180.0,
+                         seq=M.HEAVY_SEQ)
 
 
 def _die(k):
-    pose = merge(STANCE, M.body_about(HOOF_B, x=D_X[k], z=D_Z[k], r=D_HR[k], q=D_Q[k], s=D_S[k]), {
+    pose = merge(STANCE, M.body_about(HOOF_B, x=D_X[k], z=D_Z[k], r=D_HR[k], q=D_Q[k]), {
         "leg_fr": {"r": D_LF[k][0]}, "leg_fr2": {"r": D_LF[k][1]},
         "leg_fl": {"r": D_LF[k][0] - 6}, "leg_fl2": {"r": D_LF[k][1] - 8},
         "leg_br": {"r": D_LB[k][0]}, "leg_br2": {"r": D_LB[k][1]},
         "leg_bl": {"r": D_LB[k][0] - 4}, "leg_bl2": {"r": D_LB[k][1] + 6},
         "neck": {"r": D_NECK[k]}, "hhead": {"r": D_HH[k]},
-        "tail": {"r": [0, 20, 16, 6, -10, -20, -20, -20][k]},
+        "tail": {"r": D_TAIL[k]},
         "rider": {"x": D_RX[k], "z": D_RZ[k], "r": D_RR[k] - D_HR[k]},
-        "karm_l": {"r": [20, 60, 120, 80, 40, 40, 40, 40][k]},
-        "karm_r": {"r": [10, 40, 90, 60, 30, 30, 30, 30][k]},
+        "karm_l": {"r": [20, 60, 120, 90, 40, 50, 40, 40][k]},
+        "karm_r": {"r": [10, 40, 90, 70, 30, 36, 30, 30][k]},
         "ktorso": {"r": [6, 10, 0, 0, 0, 0, 0, 0][k]},
     })
     pose = _finish(pose, [IDLE_LANCE + 8, IDLE_LANCE + 20, 0, 0, 0, 0, 0, 0][k])
-    if D_LANCE[k] is not None:
-        x, z, r = D_LANCE[k]
+    if LANCE_FALL[k] is not None:
+        x, z, r = LANCE_FALL[k]
         pose["lance"] = dict(pose.get("lance", {}), hide=True)
         pose["lance_loose"] = {"show": True, "x": x, "z": z, "r": r}
     if k == 0:
@@ -771,17 +778,22 @@ def _die(k):
     return pose
 
 
+def _die_clip():
+    ov = {4: [M.ground_dust(10.0, size_lu=16.0, seed=87, puffs=6, spread=2.2),
+              M.ground_dust(-43.0, size_lu=10.0, seed=88, puffs=4, spread=1.4)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=0.0,
+                      path=[dict(r=r, rx=0.0) for r in D_HR], overlays=ov, stars_lu=HEIGHT_LU * 0.25)
+
+
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(M.IDLE_FRAMES_HEAVY)],
-               [M.IDLE_MS_HEAVY] * M.IDLE_FRAMES_HEAVY, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "large", SLUG),
         M.walk_clip("walk", RIG, _walk, _gait(), "rider"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in range(8)], M.DIE_MS_HEAVY, sequence=M.DIE_SEQ_HEAVY,
-               extra=M.die_meta(HEIGHT_LU, heavy=True)),
+        M.hit_clip([_hit(k) for k in range(5)], "heavy", SLUG),
+        _die_clip(),
         M.walk_clip("charge", RIG, _charge, _charge_gait(), "rider"),
     ]
-    return M.check_variants(M.check_contract(cl, heavy=True))
+    return M.check_variants(M.check_contract_v2(cl, heavy=True))

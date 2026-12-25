@@ -26,10 +26,10 @@
   },
   "flailman_attack_b_02_team": {
    "frame": {
-    "x": 880,
+    "x": 862,
     "y": 527,
     "w": 91,
-    "h": 128
+    "h": 127
    },
    "rotated": false,
    "trimmed": true,
@@ -37,7 +37,7 @@
     "x": 304,
     "y": 393,
     "w": 91,
-    "h": 128
+    "h": 127
    },
    "sourceSize": {
     "w": 684,
@@ -122,10 +122,10 @@
   },
   "flailman_attack_b_04_team": {
    "frame": {
-    "x": 94,
-    "y": 561,
+    "x": 774,
+    "y": 563,
     "w": 84,
-    "h": 138
+    "h": 140
    },
    "rotated": false,
    "trimmed": true,
@@ -133,7 +133,7 @@
     "x": 310,
     "y": 387,
     "w": 84,
-    "h": 138
+    "h": 140
    },
    "sourceSize": {
     "w": 684,
@@ -218,8 +218,8 @@
   },
   "flailman_attack_b_06_team": {
    "frame": {
-    "x": 1081,
-    "y": 541,
+    "x": 1067,
+    "y": 537,
     "w": 116,
     "h": 118
    },
@@ -266,8 +266,8 @@
   },
   "flailman_attack_b_07_team": {
    "frame": {
-    "x": 679,
-    "y": 563,
+    "x": 2,
+    "y": 561,
     "w": 102,
     "h": 139
    },
@@ -410,18 +410,18 @@
   },
   "flailman_attack_c_02_team": {
    "frame": {
-    "x": 975,
-    "y": 541,
-    "w": 102,
-    "h": 122
+    "x": 1069,
+    "y": 412,
+    "w": 103,
+    "h": 121
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 302,
+    "x": 301,
     "y": 409,
-    "w": 102,
-    "h": 122
+    "w": 103,
+    "h": 121
    },
    "sourceSize": {
     "w": 684,
@@ -458,10 +458,10 @@
   },
   "flailman_attack_c_03_team": {
    "frame": {
-    "x": 1069,
-    "y": 412,
+    "x": 957,
+    "y": 527,
     "w": 106,
-    "h": 125
+    "h": 126
    },
    "rotated": false,
    "trimmed": true,
@@ -469,7 +469,7 @@
     "x": 300,
     "y": 412,
     "w": 106,
-    "h": 125
+    "h": 126
    },
    "sourceSize": {
     "w": 684,
@@ -506,10 +506,10 @@
   },
   "flailman_attack_c_04_team": {
    "frame": {
-    "x": 785,
+    "x": 679,
     "y": 563,
     "w": 91,
-    "h": 139
+    "h": 140
    },
    "rotated": false,
    "trimmed": true,
@@ -517,7 +517,7 @@
     "x": 312,
     "y": 394,
     "w": 91,
-    "h": 139
+    "h": 140
    },
    "sourceSize": {
     "w": 684,
@@ -602,10 +602,10 @@
   },
   "flailman_attack_c_06_team": {
    "frame": {
-    "x": 1179,
+    "x": 1176,
     "y": 412,
     "w": 95,
-    "h": 121
+    "h": 120
    },
    "rotated": false,
    "trimmed": true,
@@ -613,7 +613,7 @@
     "x": 318,
     "y": 400,
     "w": 95,
-    "h": 121
+    "h": 120
    },
    "sourceSize": {
     "w": 684,
@@ -650,7 +650,7 @@
   },
   "flailman_attack_c_07_team": {
    "frame": {
-    "x": 2,
+    "x": 108,
     "y": 561,
     "w": 88,
     "h": 139
@@ -789,7 +789,7 @@
    "visualId": "unit.flailman",
    "name": "Flailman",
    "heightLu": 68,
-   "widthLu": 49.2,
+   "widthLu": 52.4,
    "pxPerLu": 2.46,
    "feetPx": [
     348,
@@ -827,23 +827,26 @@
       10
      ],
      "durationsMs": [
-      30,
-      45,
-      50,
-      110,
       35,
-      20,
-      120,
-      60,
-      50,
+      55,
       70,
-      90
+      105,
+      15,
+      10,
+      110,
+      70,
+      55,
+      60,
+      95
      ],
      "durationMs": 680,
      "impactFrame": 6,
      "impactStep": 6,
      "impactAt": 0.4265,
      "smearFrame": 4,
+     "timing": "attack.club.small",
+     "tempo": 1.0,
+     "holdStep": 3,
      "anchorsLu": {
       "ball": [
        [
@@ -891,8 +894,7 @@
         22.5
        ]
       ]
-     },
-     "holdStep": 3
+     }
     },
     "attack_c": {
      "frames": 11,
@@ -911,23 +913,26 @@
       10
      ],
      "durationsMs": [
-      30,
-      45,
-      50,
-      110,
       35,
-      20,
-      120,
-      60,
-      50,
+      55,
       70,
-      90
+      105,
+      15,
+      10,
+      110,
+      70,
+      55,
+      60,
+      95
      ],
      "durationMs": 680,
      "impactFrame": 6,
      "impactStep": 6,
      "impactAt": 0.4265,
      "smearFrame": 4,
+     "timing": "attack.club.small",
+     "tempo": 1.0,
+     "holdStep": 3,
      "anchorsLu": {
       "ball": [
        [
@@ -975,8 +980,7 @@
         22.5
        ]
       ]
-     },
-     "holdStep": 3
+     }
     }
    },
    "team": {

@@ -9,7 +9,8 @@ glance, and an oversized arming sword (gold crossguard and pommel, a dark fuller
 is held up in the far hand.
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`, `kit_medieval.py`):
-  idle    peeks over the shield rim, taps the flat of the sword on the rim, weight shift, blink
+  idle    moves.idle_v3 (item 57 C4): peeks over the shield rim, then taps the flat of the sword on it
+  ready   (C6) set behind the shield, the sword cocked over the rim
   walk    walk v3 bounce jog at ground speed (ANIM_SPEC G1): the sword sloped back on his
           shoulder, the shield swinging with its forearm, planted feet, the plume and hem late
   attack_b  OVERHEAD CHOP OVER THE RIM: rises on his toes with the sword straight up over his
@@ -20,8 +21,8 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`, `kit_medieval.p
           pulled straight back at chest height (the held extreme), then whips a flat sweep
           around in front of the shield (a flat crescent smear), the blade past the target,
           and snaps back behind the shield
-  hit     armoured: dips behind the shield, the kettle hat clanks down over his eyes
-  die     D2 topple: rocks back, stiffens, falls flat on his face like a plank, the hat pops
+  hit     moves.hit_v2 medium (C3): dips behind the shield, the kettle hat clanks down over his eyes
+  die     D1 v2 "timber" (C1): stiffens and falls flat on his face like a plank, the hat pops
           off and rolls away, X eyes and tongue
   shield_lock  (items 51/52, extras sheet) the shield raised and braced forward, his eyes over the
           rim and the sword cocked back over his shoulder: the pose of Cover and of the Shield Wall
@@ -32,6 +33,7 @@ from ageborn_art import face as F
 from ageborn_art import gait as G
 from ageborn_art import heads as H
 from ageborn_art import kit_medieval as K
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_medieval as B
 from ageborn_art import look
@@ -331,17 +333,17 @@ STANCE = merge(shield(-58, -22, 96), sword(-30, 55, 72), {"torso": {"r": -3}})
 
 
 def _idle(f):
-    # breathing; he ducks a touch behind the shield and peeks (2-3), taps the sword on the
-    # rim (4), blinks on 5
-    peek = [0.0, 0.3, 1.0, 0.8, 0.1, 0.0][f]
-    tap = [0.0, 0.0, 0.0, 0.3, 1.0, 0.2][f]
+    # item 57 C4 (moves.idle_v3): on the first breath he ducks a touch behind the shield and peeks over the rim
+    # (keys 1-2); on the second he lifts the sword (key 4) and taps its flat on the rim (key 5)
+    peek = [0.0, 0.4, 1.0, 0.1, 0.0, 0.0][f]
+    tap = [0.0, 0.0, 0.0, 0.2, -0.4, 1.0][f]
 
     def extra(ctx):
         return {"head": {"r": -5 * peek, "z": -1.2 * peek}, "torso": {"r": 3 * peek},
                 "arm_r": {"r": 4 * peek}, "hand_r": {"r": 2 * peek},
-                "arm_l": {"r": 3 * ctx["lag"] - 10 * tap}, "hand_l": {"r": -4 * ctx["lag"] - 22 * tap},
+                "arm_l": {"r": 3 * ctx["c"] - 10 * tap}, "hand_l": {"r": -4 * ctx["c"] - 22 * tap},
                 "brow": {"z": 0.6 * peek}}
-    return M.idle_v2(f, STANCE, frames=6, extra=extra, face_blink=F.expr("blink"), blink=5)
+    return M.idle_v3(f, STANCE, extra=extra, face_blink=F.expr("blink"), blink=3)
 
 
 # -- walk v3: G1 bounce jog at ground speed (card 70 x 1.25 = 87.5 lu/s), 8 x 77 ms --------------
@@ -418,8 +420,10 @@ def _attack_clip():
              "n": 5, "a0": -70.0, "arc": 140.0},
             {"kind": "dust", "ground": (14.0, 0.0), "size_lu": 5.5, "puffs": 3, "seed": 11, "spread": 0.8}],
     }
-    return M.clip("attack", [_attack_pose(f) for f in range(11)], M.SMALL_MELEE_MS,
-                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov)
+    # item 57 C5: the club beat (moves.attack_ms("club")) inside the same total and impact
+    return M.clip("attack", [_attack_pose(f) for f in range(11)], M.attack_ms("club"),
+                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov,
+                  extra=M.attack_timing("club", holdStep=3))
 
 
 
@@ -480,8 +484,10 @@ def _attack_b():
             {"kind": "dust", "ground": (16.0, 0.0), "size_lu": 6.0, "puffs": 3, "seed": 13, "spread": 0.8}],
     }
     reuse = {0: ("attack", 0), 1: ("attack", 1), 9: ("attack", 9), 10: ("attack", 10)}
-    return M.clip("attack_b", [_b_pose(i) for i in range(11)], M.SMALL_MELEE_MS,
-                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov, reuse=reuse)
+    # item 57 C5: the club beat (moves.attack_ms("club")) inside the same total and impact
+    return M.clip("attack_b", [_b_pose(i) for i in range(11)], M.attack_ms("club"),
+                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov, reuse=reuse,
+                  extra=M.attack_timing("club", holdStep=3))
 
 
 # -- attack C: shield bash, then a stab from behind it ------------------------------------------
@@ -585,55 +591,66 @@ def _lock_pose(f):
 
 
 def _hit(k):
+    # item 57 C3 medium (armoured): he dips behind the shield, the hips sink, the kettle hat clanks down
     def recoil(a):
-        return {"head": {"r": 10 * a}, "torso": {"r": 8 * a},
-                "arm_r": {"r": 14 * max(a, 0)}, "hand_r": {"r": -6 * a},   # shield up
-                "arm_l": {"r": 18 * a}, "hand_l": {"r": 12 * a},
-                "thigh_r": {"r": 8 * max(a, 0)}, "thigh_l": {"r": -6 * max(a, 0)},
-                "brow": {"z": 1.2 * max(a, 0)}}
-    return K.hit_armoured(k, STANCE, recoil, face_hurt=F.expr("squeeze", "grit"),
-                          face_back=F.expr("grit"))
+        return {"arm_r": {"r": 14 * max(a, 0)}, "hand_r": {"r": -6 * a},   # shield up
+                "arm_l": {"r": 18 * a}, "hand_l": {"r": 12 * a}}
+    pose = K2.hit_v2(k, STANCE, extra=recoil, mass="medium")
+    return merge(pose, {"helm": {"z": [-1.0, -2.4, -0.8, 0.3, 0.0][k], "r": [3, -4, 2, -1, 0][k]}})
 
 
-# D2: the hat pops off on the slam (step 5) and rolls away (x, z offsets from its rest pivot)
-HAT = {5: (58.0, -46.0, -95.0), 6: (66.0, -34.0, -170.0), 7: (74.0, -50.0, -265.0),
-       8: (79.0, -51.0, -330.0), 9: (81.0, -51.0, -355.0)}
+# die D1 v2 "timber" (C1, C10): the blow stiffens him, he teeters and goes over forward like a felled post, the
+# shield arm thrown out as he lands face first; the kettle hat flies off on the slam and rolls away ahead (C7)
+DIE_NAME = "d1.timber"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ, DIE_LIE = 28.0, 20.0
+HAT = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=4, start=(30.0, -20.0), v0=(110.0, 70.0), floor_z=-49.0, r0=-60.0,
+                  spin_dps=-420.0, g=1700.0, lie_at=0.0, lie_every=180.0)
 
 
 def _die(k):
-    stiff = [0.3, 0.6, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0][k]
-    flop = [0, 0, 0, 0, 0, 0.6, 1.0, 0.8, 0.8, 0.8][k]
-    pose = merge(STANCE, K.die_d2(k, toe_x=7.0, lie_lift=7.0), {
-        "head": {"r": [14, 8, 0, 0, -2, -8, 4, 0, 0, 0][k]},
-        "torso": {"r": 4 * (1 - stiff)},
-        "arm_l": {"r": 30 * (1 - stiff) + 20 * flop}, "hand_l": {"r": 15 * flop},
-        "arm_r": {"r": 10 * (1 - stiff) - 10 * flop},
-        "thigh_r": {"r": 6 * (1 - stiff)}, "thigh_l": {"r": -4 * (1 - stiff)},
-        "shin_r": {"r": -20 * flop}, "shin_l": {"r": -10 * flop},
-    })
-    if k in HAT:
-        x, z, r = HAT[k]
-        pose["helm"] = {"hide": True}
-        pose["helm_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    if k <= 1:
-        pose = merge(pose, F.expr("squeeze", "o"), {"brow": {"z": 1.8}})
-    elif k <= 4:
-        pose = merge(pose, F.expr("o"), {"brow": {"z": 2.4}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    p = min(1.0, max(0.0, -M.D1_V2["timber"]["poses"][k]["r"] / 90.0))
+
+    def extra(kk, ctx):
+        # the sword arm swings up over his head as he goes over, so the blade lands flat on the ground ahead
+        out = sword(-30 + 115 * p, 55 - 50 * p, 72 + 14 * p)
+        if HAT[kk] is not None:
+            x, z, r = HAT[kk]
+            out.update({"helm": {"hide": True}, "helm_loose": {"show": True, "x": x, "z": z, "r": r}})
+        return out
+    return K2.die_d1v2(k, "timber", STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE,
+                       skip=("arm_l", "fore_l", "hand_l", "arm_r", "fore_r"))   # the sword and shield arms are his own
+
+
+def _die_clip():
+    land = M.d1v2_land_x("timber", DIE_CZ, HEIGHT_LU)
+    ov = {5: [M.ground_dust(land, size_lu=7.0, seed=80, puffs=4, spread=1.5)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+
+
+# ready (C6): set behind the kite shield with the sword cocked over its rim, bobbing on bent knees
+def _ready(f):
+    def extra(ctx):
+        return merge(shield(-30 + 2 * ctx["rock"], -6, 90), sword(40 - 4 * ctx["lift"], 90 - 4 * ctx["lift"],
+                                                                   120 - 5 * ctx["lift"]))
+    guard = merge({j: v for j, v in STANCE.items() if j not in ("arm_r", "fore_r", "hand_r", "arm_l", "fore_l",
+                                                                "hand_l")},
+                  {"torso": {"r": -10}, "head": {"r": 8}, "thigh_r": {"r": 14}, "shin_r": {"r": -14},
+                   "thigh_l": {"r": -10}, "shin_l": {"r": -8}, "hips": {"z": -1.8}, "pupils": {"x": 0.5}},
+                  F.expr("grit"), {"brow": {"z": -0.9}})
+    return M.ready_v1(f, guard, extra=extra)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 7, 9)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 7, 7, 8], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "medium", SLUG),
+        _die_clip(),
         M.clip("shield_lock", [_lock_pose(f) for f in range(4)], [220, 180, 220, 180], loop=True),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

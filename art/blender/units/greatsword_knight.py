@@ -10,7 +10,9 @@ pommel, held in both hands on its own joint.
 "A viewer expects him to swing a huge two-handed sword in big sweeping arcs, and to clank along."
 
 Animation (ANIM_SPEC G3 heavy armoured march, appendix B for a two-handed sword):
-  idle      leans on the sword point down, shifts his weight, the plume sways, blink
+  idle      moves.idle_v3 (item 57 C4): leans on the sword point down; shifts his weight onto the hilt on the second
+            breath, the plume swaying behind
+  ready     (C6) the greatsword raised into a high guard over the near shoulder
   walk      walk v3 heavy march at ground speed (card 55 x 1.25 = 68.75 lu/s, 10 frames in 1000 ms):
             hard contact, a deep DOWN, the sword sloped back over his shoulder, the plume late
   attack    HIGH GUARD, DIAGONAL SWEEP: lifts the blade into a high guard over his near shoulder with
@@ -20,8 +22,8 @@ Animation (ANIM_SPEC G3 heavy armoured march, appendix B for a two-handed sword)
             back (the held extreme), then a long lunging thrust (a streak)
   attack_c  FLAT SWEEP: turns away with the blade drawn back level at waist height, then sweeps it
             round flat in front (two foes knocked aside)
-  hit       armoured: a dip, the visor clanks shut
-  die       D2 heavy plank topple, the armet pops off, X eyes and tongue
+  hit       moves.hit_v2 heavy (C3): he barely gives, the visor clanks shut
+  die       D1 v2 "kneel" (C1): onto his knees with the sword planted, then over onto his face; the armet rolls off
 """
 import math
 
@@ -30,6 +32,7 @@ from ageborn_art import gait as G
 from ageborn_art import heads as H
 from ageborn_art import kit_medieval as K
 from ageborn_art import look
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_medieval as B
 from ageborn_art.anim import merge
@@ -236,13 +239,15 @@ STANCE = merge(wield(12.0, 32.0, -50.0), {"torso": {"r": 1}})   # leaning on the
 
 
 def _idle(f):
-    c = math.cos(2 * math.pi * f / 6)
-    lag = math.cos(2 * math.pi * (f - 1) / 6)
+    # item 57 C4 (moves.idle_v3, idle.medium): two slow breaths in the plate, leaning on the sword point down; on the
+    # second he shifts his weight onto the hilt (key 4) and settles back (key 5), the plume swaying a beat behind
+    lean = [0.0, 0.0, 0.0, 0.3, 1.0, 0.3][f]
 
     def extra(ctx):
-        return merge(wield(12.0 + 0.4 * lag, 32.0 + 0.8 * lag, -50.0 + 2 * lag),
-                     {"plume": {"r": 3 * lag}, "head": {"r": 1.5 * c}})
-    return M.idle_v2(f, {"torso": {"r": 1}}, frames=6, bob=1.6, extra=extra, face_blink=F.expr("blink"), blink=4)
+        return merge(wield(12.0 + 0.4 * ctx["c"] + 1.5 * lean, 32.0 + 0.8 * ctx["c"] - 1.2 * lean, -50.0 + 2 * ctx["c"]),
+                     {"plume": {"r": 3 * ctx["sh"] - 4 * lean}, "head": {"r": 1.5 * ctx["c"] - 2 * lean},
+                      "torso": {"r": -2 * lean}})
+    return M.idle_v3(f, {"torso": {"r": 1}}, bob=1.6, extra=extra, face_blink=F.expr("blink"), blink=1)
 
 
 # -- walk v3: G3 heavy march at ground speed (card 55 x 1.25 = 68.75 lu/s), 10 x 100 ms ---------------
@@ -410,51 +415,68 @@ def _attack_c():
 
 
 def _hit(k):
+    # item 57 C3 heavy (plate): the blow lands a step late, he barely gives, the visor clanks shut
     def recoil(a):
-        return {"head": {"r": 8 * a}, "torso": {"r": 6 * a},
-                "sword": {"r": 8 * a}, "brow": {"z": 1.0 * max(a, 0)}}
-    return K.hit_armoured(k, STANCE, recoil, face_hurt=F.expr("squeeze", "grit"), face_back=F.expr("grit"))
+        return {"sword": {"r": 8 * a}, "helm": {"z": -1.2 * max(a, 0)}}
+    return K2.hit_v2(k, STANCE, extra=recoil, mass="heavy", arms=False)
 
 
-HELM = {5: (60.0, -48.0, -95.0), 6: (68.0, -36.0, -170.0), 7: (76.0, -50.0, -265.0),
-        8: (80.0, -51.0, -330.0), 9: (82.0, -51.0, -355.0)}
-DIE_KEEP = [0, 1, 3, 4, 5, 7, 8, 9]
+# die D1 v2 "kneel" (C1, C10): his knees give and he drops onto them, the greatsword planted point down in front of
+# him, holding him up for a beat; then his grip goes, the sword tips over flat ahead and he folds forward until his
+# helmet meets the ground; the armet comes loose on that and rolls off (C7)
+DIE_NAME = "d1.kneel"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ, DIE_LIE = 33.0, 17.5
+LEAN_Z = 18.0                  # how far the hands rise up the grip as he leans on the sword
+HELM = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=5, start=(26.0, -30.0), v0=(70.0, 50.0), floor_z=-43.0, r0=-90.0,
+                   spin_dps=-300.0, g=1700.0, lie_at=0.0, lie_every=180.0)
 
 
 def _die(k):
-    stiff = [0.3, 0.6, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0][k]
-    flop = [0, 0, 0, 0, 0, 0.6, 1.0, 0.8, 0.8, 0.8][k]
-    pose = merge(STANCE, K.die_d2(k, toe_x=8.0, lie_lift=8.0), {
-        "head": {"r": [14, 8, 0, 0, -2, -8, 4, 0, 0, 0][k]},
-        "torso": {"r": 4 * (1 - stiff)},
-        "sword": {"r": 140 * stiff, "x": 6 * flop},
-        "thigh_r": {"r": 6 * (1 - stiff)}, "thigh_l": {"r": -4 * (1 - stiff)},
-        "shin_r": {"r": -20 * flop}, "shin_l": {"r": -10 * flop},
-    })
-    if k in HELM:
-        x, z, r = HELM[k]
-        pose["helm"] = {"hide": True}
-        pose["plume"] = {"hide": True}
-        pose["helm_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    if k <= 1:
-        pose = merge(pose, F.expr("squeeze", "o"), {"brow": {"z": 1.8}})
-    elif k <= 4:
-        pose = merge(pose, F.expr("o"), {"brow": {"z": 2.4}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    pz = M.D1_V2["kneel"]["poses"][k]
+
+    def extra(kk, ctx):
+        kn = ctx["knees"]
+        # the hands stay on the grip: on his knees he leans on the greatsword, its point planted in front of him and
+        # the hands up at his chest, then it is laid over flat as he folds
+        rt = pz["r"] - 14.0 * kn                                   # the torso's pitch on screen
+        fold = min(1.0, max(0.0, -pz["r"] / 50.0))
+        world = (-50.0 - 16 * kn) * (1 - fold) + 6.0 * fold        # the blade on screen: flat under him once down
+        out = wield(12.0 - 4 * kn - 18 * fold, 32.0 + LEAN_Z * kn - (4 + LEAN_Z) * fold, world - rt)
+        if HELM[kk] is not None:
+            x, z, r = HELM[kk]
+            out.update({"helm": {"hide": True}, "plume": {"hide": True},
+                        "helm_loose": {"show": True, "x": x, "z": z, "r": r}})
+        return out
+    return K2.die_d1v2(k, "kneel", {"torso": {"r": 1}}, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE,
+                       kneel_lu=7.0, skip=("arm_r", "fore_r", "arm_l", "fore_l"))
+
+
+def _die_clip():
+    land = M.d1v2_land_x("kneel", DIE_CZ, HEIGHT_LU) + 10.0
+    ov = {5: [M.ground_dust(land, size_lu=7.0, seed=86, puffs=4, spread=1.1)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+
+
+# ready (C6): the greatsword raised into a high guard over the near shoulder, the point back, rocking on his feet
+def _ready(f):
+    def extra(ctx):
+        return wield(4.0 + 1.5 * ctx["rock"], 46.0 - 1.5 * ctx["lift"], 128.0 - 4 * ctx["lift"])
+    guard = merge({"torso": {"r": -6}, "head": {"r": 5}, "thigh_r": {"r": 12}, "shin_r": {"r": -12},
+                   "thigh_l": {"r": -10}, "shin_l": {"r": -8}, "hips": {"z": -1.6}},
+                  F.expr("grit"), {"brow": {"z": -0.9}})
+    return M.ready_v1(f, guard, bob=1.4, rock=1.0, extra=extra)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(M.IDLE_FRAMES_HEAVY)], [M.IDLE_MS_HEAVY] * M.IDLE_FRAMES_HEAVY,
-               loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "medium", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "heavy"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(DIE_KEEP[i]) for i in range(8)], M.DIE_MS_HEAVY, sequence=M.DIE_SEQ_HEAVY,
-               extra=M.die_meta(HEIGHT_LU, heavy=True)),
+        M.hit_clip([_hit(k) for k in range(5)], "heavy", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "medium", SLUG),
     ]
-    return M.check_variants(M.check_contract(cl, heavy=True))
+    return M.check_variants(M.check_contract_v2(cl, heavy=True))

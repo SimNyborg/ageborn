@@ -10,7 +10,7 @@ toward the viewer, a stirrup at the front, a windlass box with two crank handles
 "A viewer expects him to crank, shoulder and loose a heavy crossbow (a big kick), and to march."
 
 Animation (ANIM_SPEC G1 march, appendix B for a crossbow: aimed shoulder shot, kneeling shot):
-  idle      the crossbow braced on the hip, he checks the bolt, shifts his weight, blink
+  idle      moves.idle_v3 (item 57 C4): the crossbow braced on the hip; he checks the bolt on the second breath
   walk      walk v3 bounce jog at ground speed (card 65 x 1.25 = 81.25 lu/s), a stiff march: the
             crossbow sloped on his shoulder, the pavise bumping on his back one frame late
   attack    AIMED SHOULDER SHOT: raises and shoulders the crossbow, squints down it (the held
@@ -18,8 +18,9 @@ Animation (ANIM_SPEC G1 march, appendix B for a crossbow: aimed shoulder shot, k
             snaps, a twang ring, the stock kicks him back a step), then lowers it to the hip and
             cranks the windlass (the handles turn) and drops in a new bolt
   attack_b  KNEELING SHOT: drops to one knee, braces the crossbow and looses on a flat aim, rises
-  hit       light: the head snaps back, the pavise jolts
-  die       D1 fling and spin: the skullcap pops off, X eyes and tongue
+  hit       moves.hit_v2 light (C3): the pavise jolts
+  die       D3 v2 "wobble" (C9): wobbles away and back, sits down hard with the crossbow in his lap; the cap
+            rolls off (C7)
 """
 import math
 
@@ -27,6 +28,7 @@ from ageborn_art import aimed as AIMED
 from ageborn_art import face as F
 from ageborn_art import heads as H
 from ageborn_art import kit_medieval as K
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_medieval as B
 from ageborn_art.anim import merge
@@ -246,12 +248,14 @@ HIP = (5.0, 24.0, 22.0)      # braced on the hip, nose up a little
 
 
 def _idle(f):
-    chk = [0.0, 0.3, 1.0, 0.8, 0.2, 0.0][f]
+    # item 57 C4 (moves.idle_v3): the crossbow braced on the hip rides the breath; on the second breath he tips it
+    # and looks down to check the bolt (key 4, held into key 5)
+    chk = [0.0, 0.0, 0.1, 0.3, 1.0, 0.7][f]
 
     def extra(ctx):
-        return merge(hold(HIP[0] + 0.4 * ctx["lag"], HIP[1] + 0.6 * ctx["lag"], HIP[2] + 2 * ctx["lag"] - 6 * chk),
-                     {"head": {"r": -6 * chk}, "pupils": {"z": -0.6 * chk}, "pavise": {"r": 1.5 * ctx["lag"]}})
-    return M.idle_v2(f, {"torso": {"r": -1}}, frames=6, extra=extra, face_blink=F.expr("blink"), blink=5)
+        return merge(hold(HIP[0] + 0.4 * ctx["c"], HIP[1] + 0.6 * ctx["c"], HIP[2] + 2 * ctx["c"] - 6 * chk),
+                     {"head": {"r": -6 * chk}, "pupils": {"z": -0.6 * chk}, "pavise": {"r": 1.5 * ctx["sh"]}})
+    return M.idle_v3(f, {"torso": {"r": -1}}, extra=extra, face_blink=F.expr("blink"), blink=2)
 
 
 # -- walk v3: G1 march-jog at ground speed (card 65 x 1.25 = 81.25 lu/s), 8 x 82 ms ----------------
@@ -372,38 +376,36 @@ STANCE = hold(*HIP)
 
 
 def _hit(k):
+    # item 57 C3 light: knocked back and down, the crossbow jolts, the pavise knocks on his back
     def recoil(a):
-        return {"head": {"r": 16 * a}, "torso": {"r": 12 * a},
-                "thigh_r": {"r": 22 * max(a, 0)}, "shin_r": {"r": -26 * max(a, 0)},
-                "bow": {"r": 10 * a}, "pavise": {"r": 6 * a},
-                "cap": {"r": -6 * a, "z": -1.4 * max(a, 0)}, "brow": {"z": 1.6 * max(a, 0)}}
-    return M.hit_light(k, STANCE, recoil, face_hurt=F.expr("squeeze", "grit"),
-                       face_back=F.expr("grit") if k == 2 else None)
+        return {"bow": {"r": 10 * a}, "pavise": {"r": 6 * a}, "cap": {"r": -6 * a, "z": -1.4 * max(a, 0)}}
+    return K2.hit_v2(k, STANCE, extra=recoil, arms=False)
 
 
-CAP = {1: (-6.0, 10.0, 40.0), 2: (-12.0, 18.0, 120.0), 3: (-20.0, 14.0, 220.0), 4: (-28.0, -2.0, 300.0),
-       5: (-32.0, -42.0, 340.0), 6: (-34.0, -54.0, 355.0), 7: (-35.0, -56.0, 360.0), 9: (-35.0, -56.0, 360.0)}
+# die D3 v2 "wobble" (C9): dazed, he wobbles away and back with the crossbow sagging in his hands, then sits down
+# hard with it across his lap; the skullcap tips off on the sit and rolls behind him (C7)
+DIE_NAME = "d3.wobble"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ = 26.0
+CAP = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=4, start=(-2.0, -12.0), v0=(-70.0, 60.0), floor_z=-46.0, r0=10.0,
+                  spin_dps=-260.0, g=1600.0, lie_at=0.0, lie_every=360.0)
 
 
 def _die(k):
-    fl = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    pose = merge(STANCE, M.die_d1(k, center_z=28.0, lie_z=12.0, height=HEIGHT_LU), {
-        "torso": {"r": 10 * fl}, "head": {"r": 14 * fl - 6},
-        "bow": {"r": 40 * fl}, "arm_l": {"r": 40 * fl}, "arm_r": {"r": 30 * fl},
-        "thigh_r": {"r": 40 * fl + 20}, "shin_r": {"r": -30 * fl},
-        "thigh_l": {"r": -20 * fl + 10}, "shin_l": {"r": -20 * fl},
-    })
-    if k in CAP:
-        x, z, r = CAP[k]
-        pose["cap"] = {"hide": True}
-        pose["cap_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "yell"))
-    elif k < 4:
-        pose = merge(pose, F.expr("yell"), {"brow": {"z": 2.0}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        s = ctx["sit"]
+        out = hold(HIP[0] + 4 * s, HIP[1] - 4 * s, HIP[2] - 52 * s + 6 * (1 - s) * (kk % 2))
+        if CAP[kk] is not None:
+            x, z, r = CAP[kk]
+            out.update({"cap": {"hide": True}, "cap_loose": {"show": True, "x": x, "z": z, "r": r}})
+        return out
+    return K2.die_d3v2(k, "wobble", {"torso": {"r": -1}}, HEIGHT_LU, center_z=DIE_CZ, extra=extra, arms=False)
+
+
+def _die_clip():
+    x = M.D3_V2["wobble"]["poses"][5]["x"] * max(0.7, min(1.4, HEIGHT_LU / 68.0))
+    ov = {5: [M.ground_dust(x, size_lu=9.0, seed=85, puffs=5, spread=1.4)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=x, overlays=ov)
 
 
 def clips():
@@ -413,13 +415,12 @@ def clips():
     aimed_b = AIMED.variants(RIG, attack_b, lambda f, t: _attack_pose(f, kneel=KN[f], flat=4.0, turn=t), AIM_W,
                              aims=("up45", "up70"))
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         attack,
         attack_b,
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 7, 9)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 7, 7, 8], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
         # items 51/52 pose: aim (cranked and held: the shouldered aim of attack A's hold loop, its two frames
         # reused, so it costs no pixels; the extras sheet, pipeline POSE_CLIPS)
         M.clip("aim", [_attack_pose(3), _attack_pose(4)], [160, 160], loop=True,
@@ -429,4 +430,4 @@ def clips():
         AIMED.check_timing(attack, v)
     for v in aimed_b:
         AIMED.check_timing(attack_b, v)
-    return M.check_variants(M.check_contract(cl, attack_ms=800, attack_impact_at=0.5))
+    return M.check_variants(M.check_contract_v2(cl, attack_ms=800, attack_impact_at=0.5))

@@ -7,7 +7,8 @@ reach) with a big steel leaf head, a gold collar, a cream tassel and a team penn
 parchment bear paw that streams in the wind. He stands braced, feet wide.
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`, `kit_medieval.py`):
-  idle    braced; shifts his weight and regrips the shaft, blink
+  idle    moves.idle_v3 (item 57 C4): braced breathing; regrips the shaft on the second breath
+  ready   (C6) sunk lower into the brace, the pike levelled at the foe's chest
   walk    walk v3 bounce jog at ground speed (ANIM_SPEC G1): the pike sloped back over his
           shoulder, the free arm pumping, planted feet, the pennon and plume late
   attack_b  OVERHEAD DOWNWARD PUSH: both hands high over his head, the pike angled down (the
@@ -18,10 +19,10 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`, `kit_medieval.p
           pulled back to the hip (the held extreme: a coiled spring behind a level pike),
           then an explosive two-handed drive straight forward (streak smear with ghost
           heads), the lunge fully extended on the impact, and the pike quivers after
-  hit     armoured and braced (Brace: immune to knockback): barely moves, the morion
-          clanks down, eyes squeezed
-  die     D2 timber: lurches forward, then falls stiff onto his back like a felled tree,
-          the pike going over with him, the morion rolling off
+  hit     moves.hit_v2 heavy (C3; Brace: immune to knockback): barely moves, the morion clanks down, eyes
+          squeezed
+  die     D1 v2 "back" (C1): thrown back off his feet in one arc, the pike swinging up in his hands; flat on
+          his back with the pike across him, the morion rolling off
 """
 import math
 
@@ -29,6 +30,7 @@ from ageborn_art import face as F
 from ageborn_art import heads as H
 from ageborn_art import kit_medieval as K
 from ageborn_art import look
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_medieval as B
 from ageborn_art.anim import merge, squash
@@ -291,14 +293,15 @@ STANCE = merge(pike(*STANCE_PIKE), BRACE, {"torso": {"r": -3}})
 
 
 def _idle(f):
-    # braced breathing; he shifts his weight and regrips (the pike dips and lifts on 3-4)
-    grip = [0.0, 0.0, 0.4, 1.0, 0.5, 0.0][f]
+    # item 57 C4 (moves.idle_v3): braced breathing; on the second breath he regrips, the pike dipping (key 4) and
+    # lifting back level (key 5)
+    grip = [0.0, 0.0, 0.1, 0.3, 1.0, 0.2][f]
 
     def extra(ctx):
         return {"torso": {"r": 1.0 * grip}, "hand_r": {"r": 0.0}}
     w = STANCE_PIKE[2] - 5 * grip
     base = merge(pike(STANCE_PIKE[0] - 4 * grip, STANCE_PIKE[1] + 6 * grip, w), BRACE, {"torso": {"r": -3}})
-    pose = M.idle_v2(f, base, frames=6, extra=extra, face_blink=F.expr("blink"), blink=1)
+    pose = M.idle_v3(f, base, extra=extra, face_blink=F.expr("blink"), blink=1)
     return _pennon(pose, w)
 
 
@@ -374,8 +377,10 @@ def _attack_clip():
             {"kind": "dust", "ground": (-14.0, 0.0), "size_lu": 5.0, "puffs": 3, "seed": 22, "spread": 0.7,
              "dir": -1.0}],
     }
-    return M.clip("attack", [_attack_pose(f) for f in range(11)], M.SMALL_MELEE_MS,
-                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov)
+    # item 57 C5: the thrust beat (moves.attack_ms("thrust")) inside the same total and impact
+    return M.clip("attack", [_attack_pose(f) for f in range(11)], M.attack_ms("thrust"),
+                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov,
+                  extra=M.attack_timing("thrust", holdStep=3))
 
 
 
@@ -431,8 +436,10 @@ def _attack_b():
             {"kind": "dust", "ground": (60.0, 0.0), "size_lu": 7.0, "puffs": 4, "seed": 23, "spread": 1.0}],
     }
     reuse = {0: ("attack", 0), 1: ("attack", 1), 9: ("attack", 9), 10: ("attack", 10)}
-    return M.clip("attack_b", [_b_pose(i) for i in range(11)], M.SMALL_MELEE_MS,
-                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov, reuse=reuse)
+    # item 57 C5: the thrust beat (moves.attack_ms("thrust")) inside the same total and impact
+    return M.clip("attack_b", [_b_pose(i) for i in range(11)], M.attack_ms("thrust"),
+                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov, reuse=reuse,
+                  extra=M.attack_timing("thrust", holdStep=3))
 
 
 # -- attack C: double jab, rising -------------------------------------------------------------
@@ -494,43 +501,57 @@ def _attack_c():
 
 
 def _hit(k):
-    a = M.HIT_AMT[k]
+    # item 57 C3 heavy (armoured and braced; Brace: immune to knockback): he barely gives, the pike jolts up, the
+    # morion clanks down
+    h = M.HIT_V2["heavy"]
+    a = h["amt"][k]
     w = STANCE_PIKE[2] + 8 * a
-
-    def recoil(a):
-        return {"head": {"r": 8 * a}, "torso": {"r": 5 * a}, "brow": {"z": 1.2 * max(a, 0)}}
     base = merge(pike(STANCE_PIKE[0] + 6 * a, STANCE_PIKE[1] + 8 * a, w), BRACE, {"torso": {"r": -3}})
-    return _pennon(K.hit_armoured(k, base, recoil, face_hurt=F.expr("squeeze", "grit"),
-                                  face_back=F.expr("grit"), push=1.2, clank=2.2), w)
+    pose = K2.hit_v2(k, base, mass="heavy", arms=False)
+    return _pennon(merge(pose, {"helm": {"z": [-0.8, -2.2, -0.6, 0.3, 0.0][k], "r": [2, -4, 2, -1, 0][k]}}), w)
 
 
-# D2 timber: the morion pops off on the slam and rolls away behind him
-HAT = {5: (-58.0, -46.0, 95.0), 6: (-66.0, -34.0, 170.0), 7: (-74.0, -50.0, 265.0),
-       8: (-78.0, -51.0, 330.0), 9: (-80.0, -51.0, 355.0)}
-DIE_W = [60, 62, 58, 30, -20, -85, -92, -90, -90, -90]   # pike angle in the torso
+# die D1 v2 "back" (C1, C10): the blow throws him back off his feet in one arc, the pike swinging up in his hands,
+# and he lands flat on his back with the pike across him; the morion flies off on the landing and rolls behind (C7)
+DIE_NAME = "d1.back"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_DIST = round(M.vary(SLUG, "d1.dist", 0.8, 0.95), 3)
+DIE_CZ, DIE_LIE = 28.0, 12.0
+DIE_W = [58, 46, 22, -30, -84, -80, -88, -88]       # the pike's angle in the torso (it lies flat once he is down)
+HAT = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=4, start=(-30.0, -28.0), v0=(-90.0, 80.0), floor_z=-46.0, r0=80.0,
+                  spin_dps=380.0, g=1700.0, lie_at=0.0, lie_every=180.0)
 
 
 def _die(k):
-    stiff = [0.3, 0.6, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0][k]
-    flop = [0, 0, 0, 0, 0, 0.6, 1.0, 0.8, 0.8, 0.8][k]
     w = DIE_W[k]
-    pose = merge(pike(-70 + 20 * flop, -30 + 30 * flop, w), K.die_d2(k, heel_x=-5.0, lie_lift=7.0, back=True), {
-        "head": {"r": [-10, -6, 0, 0, 4, 10, -4, 0, 0, 0][k]},
-        "torso": {"r": -4 * (1 - stiff)},
-        "thigh_r": {"r": 8 * (1 - stiff) + 25 * flop}, "shin_r": {"r": -20 * flop},
-        "thigh_l": {"r": -4 * (1 - stiff) + 10 * flop}, "shin_l": {"r": -10 * flop},
-    })
-    if k in HAT:
-        x, z, r = HAT[k]
-        pose["helm"] = {"hide": True}
-        pose["helm_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    if k <= 1:
-        pose = merge(pose, F.expr("squeeze", "o"), {"brow": {"z": 1.8}})
-    elif k <= 4:
-        pose = merge(pose, F.expr("o"), {"brow": {"z": 2.4}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
+    t = min(1.0, k / 4.0)
+
+    def extra(kk, ctx):
+        out = pike(-80 + 30 * t + 20 * ctx["flail"], -40 + 30 * t, w)
+        if HAT[kk] is not None:
+            x, z, r = HAT[kk]
+            out.update({"helm": {"hide": True}, "helm_loose": {"show": True, "x": x, "z": z, "r": r}})
+        return out
+    pose = K2.die_d1v2(k, "back", BRACE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE, dist=DIE_DIST,
+                       skip=("arm_r", "fore_r", "arm_l", "fore_l"))
     return _pennon(pose, w)
+
+
+def _die_clip():
+    land = M.d1v2_land_x("back", DIE_CZ, HEIGHT_LU, DIE_DIST)
+    ov = {4: [M.ground_dust(land, size_lu=9.0, seed=81, puffs=5, spread=1.6)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+
+
+# ready (C6): sunk lower into the brace, the pike levelled at the foe's chest, the point dipping and lifting
+def _ready(f):
+    def extra(ctx):
+        w = STANCE_PIKE[2] - 40 - 3 * ctx["lift"]
+        return _pennon(merge(pike(STANCE_PIKE[0] + 6 + 2 * ctx["rock"], STANCE_PIKE[1] + 8, w),
+                             {"torso": {"r": -9}, "head": {"r": 6}, "pupils": {"x": 0.5}}), w)
+    guard = merge(BRACE, {"thigh_r": {"r": 8}, "shin_r": {"r": -8}, "hips": {"z": -1.2}},
+                  F.expr("grit"), {"brow": {"z": -0.9}})
+    return M.ready_v1(f, guard, extra=extra)
 
 
 # -- items 51/52 pose: pike_set (the pike lowered, its butt grounded, braced against cavalry) ---------------------
@@ -556,14 +577,14 @@ def _set_pose(f):
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 7, 9)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 7, 7, 8], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "heavy", SLUG),
+        _die_clip(),
         M.clip("pike_set", [_set_pose(f) for f in range(4)], [200, 180, 200, 180], loop=True),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

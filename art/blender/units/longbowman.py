@@ -9,7 +9,7 @@ stitched panels, the skirt in pleats and a yew bow with a pale sapwood back; dam
 the hood, collar, jerkin and skirt; aimed volleys at flyers (attack_up70, attack_b_up45/up70).
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`, `kit_medieval.py`):
-  idle    lifts the spare arrow and squints down the shaft (checks it is straight), blink
+  idle    moves.idle_v3 (item 57 C4): on the second breath he lifts the spare arrow and squints down the shaft
   walk    walk v3 bounce jog at ground speed (ANIM_SPEC G1): the bow carried low in the bow
           hand, the draw hand pumping with the spare arrow, planted feet, the hood tail late
   attack_b  KNEEL AND LOOSE: drops to one knee and draws to the cheek on a flat aim (the held
@@ -18,14 +18,15 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`, `kit_medieval.p
           draw aimed up at the sky (the long held extreme), the string snaps (a twang ring),
           the bow arm kicks and the string vibrates for two frames, then he pulls the next
           arrow from the quiver. The arrow leaves `muzzle` on the release frame.
-  hit     light: head snaps back, front foot up, eyes squeezed, overshoot forward
-  die     D1 fling and spin: spins back, lands on his back, X eyes and tongue
+  hit     moves.hit_v2 light (C3): knocked back and down, eyes squeezed, no stretch
+  die     D3 v2 "slump" (C9): sinks onto his seat with the bow across his lap, keels over onto his back
 """
 import math
 
 from ageborn_art import face as F
 from ageborn_art import heads as H
 from ageborn_art import kit_medieval as K
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_medieval as B
 from ageborn_art import aimed
@@ -374,20 +375,17 @@ def spare(show=True, r=0.0):
 
 
 def _idle(f):
-    # breathing; on 2-4 he lifts the spare arrow up to his eye and squints down the shaft
-    peek = [0.0, 0.3, 1.0, 1.0, 0.4, 0.0][f]
+    # item 57 C4 (moves.idle_v3): on the second breath he lifts the spare arrow to his eye and squints down the
+    # shaft (key 4, held through the top), then lowers it (key 5)
+    peek = [0.0, 0.0, 0.1, 0.4, 1.0, 0.3][f]
 
     def extra(ctx):
         return merge(B.arm("l", -78 + 88 * peek, -62 + 150 * peek), {
-            "arm_r": {"r": 2 * ctx["lag"]}, "hand_r": {"r": -3 * ctx["lag"]},
+            "arm_r": {"r": 2 * ctx["c"]}, "hand_r": {"r": -3 * ctx["c"]},
             "head": {"r": -4 * peek}, "arrow_hand": {"r": 70 * peek},
             "brow": {"z": -0.6 * peek}})
     base = {k: v for k, v in STANCE.items() if k not in ("arm_l", "fore_l")}
-    pose = M.idle_v2(f, merge(base, spare()), frames=6, extra=extra, blink=5,
-                     face_blink=F.expr("blink"))
-    if f in (2, 3):
-        pose = merge(pose, {"lids": {"show": True}}) if False else pose
-    return pose
+    return M.idle_v3(f, merge(base, spare()), extra=extra, blink=2, face_blink=F.expr("blink"))
 
 
 # -- walk v3: G1 bounce jog at ground speed (card 65 x 1.25 = 81.25 lu/s), 8 x 77 ms -------------
@@ -513,32 +511,29 @@ def _attack_b():
 
 
 def _hit(k):
+    # item 57 C3 light: rocked back and down, the bow jolts, the hood's tail flicks
     def recoil(a):
-        return {"head": {"r": 16 * a}, "torso": {"r": 12 * a},
-                "thigh_r": {"r": 22 * max(a, 0)}, "shin_r": {"r": -26 * max(a, 0)},
-                "arm_r": {"r": 16 * a}, "hand_r": {"r": 12 * a},
-                "arm_l": {"r": 30 * a}, "fore_l": {"r": 20 * a},
-                "brow": {"z": 1.6 * max(a, 0)}, "tail": {"r": 10 * a}}
-    return M.hit_light(k, merge(STANCE, spare()), recoil, face_hurt=F.expr("squeeze", "grit"),
-                       face_back=F.expr("grit") if k == 2 else None)
+        return {"arm_r": {"r": 16 * a}, "hand_r": {"r": 12 * a}, "arm_l": {"r": 30 * a}, "fore_l": {"r": 20 * a},
+                "tail": {"r": 10 * a}}
+    return K2.hit_v2(k, merge(STANCE, spare()), extra=recoil)
+
+
+# die D3 v2 "slump" (C9): his knees go and he sinks onto his seat with the bow across his lap, sways back and keels
+# over onto his back; the spare arrow drops from his fingers as he sits
+DIE_NAME = "d3.slump"
+DIE_CZ = 26.0
 
 
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    pose = merge(STANCE, M.die_d1(k, center_z=28.0, lie_z=11.0, height=HEIGHT_LU), {
-        "torso": {"r": 10 * flail}, "head": {"r": 14 * flail - 6},
-        "arm_r": {"r": 60 * flail + 20}, "hand_r": {"r": 30 * flail},
-        "arm_l": {"r": 110 * flail + 30}, "fore_l": {"r": 40 * flail},
-        "thigh_r": {"r": 40 * flail + 20}, "shin_r": {"r": -30 * flail},
-        "thigh_l": {"r": -20 * flail + 10}, "shin_l": {"r": -20 * flail},
-    })
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "yell"))
-    elif k < 4:
-        pose = merge(pose, F.expr("yell"), {"brow": {"z": 2.0}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        return merge(spare(show=kk < 2), {"tail": {"r": 12 * ctx["sit"] + 70 * ctx["pose"].get("lie", 0.0)}})
+    return K2.die_d3v2(k, "slump", STANCE, HEIGHT_LU, center_z=DIE_CZ, seat_z=23.0, extra=extra)
+
+
+def _die_clip():
+    x = M.D3_V2["slump"]["poses"][4]["x"] * max(0.7, min(1.4, HEIGHT_LU / 68.0))
+    ov = {4: [M.ground_dust(x, size_lu=8.0, seed=82, puffs=4, spread=1.3)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=x, overlays=ov)
 
 
 # aimed volleys at flyers (queue item 44, ageborn_art/aimed.py): the bow arm, the bow and the nocked arrow turn up
@@ -563,16 +558,15 @@ def clips():
     aimed_a = _aimed(attack, lambda f, t: _attack_pose(f, aim=AIM + t), ("up70",))
     aimed_b = _aimed(attack_b, _b_pose, ("up45", "up70"))
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         attack,
         attack_b,
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ] + aimed_a + aimed_b
     for v in aimed_a:
         aimed.check_timing(attack, v)
     for v in aimed_b:
         aimed.check_timing(attack_b, v)
-    return M.check_variants(M.check_contract(cl, attack_ms=799, attack_impact_at=0.5419))
+    return M.check_variants(M.check_contract_v2(cl, attack_ms=799, attack_impact_at=0.5419))

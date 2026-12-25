@@ -12,7 +12,8 @@ No moustache, no tabard and no kite shield: he reads smaller and greener than th
 "A viewer expects him to lunge and jab like a fencing pupil, and to jog along eagerly."
 
 Animation (ANIM_SPEC G1, appendix B for a sword: lunge thrust, overhead chop, rising slash):
-  idle      bounces on his toes, twirls the practice sword, the pot helmet wobbles, blink
+  idle      moves.idle_v3 (item 57 C4): up on his toes, then twirls the practice sword; the pot helmet wobbles
+  ready     (C6) the sword out front at the foe's chest, bouncing on his toes
   walk      walk v3 bounce jog at ground speed (card 80 x 1.25 = 100 lu/s) with an extra hop on
             the UP frames: the sword sloped back on his shoulder, the buckler arm pumping
   attack    FENCING LUNGE-JAB: settles back on the rear leg with the sword drawn back at the hip
@@ -22,14 +23,16 @@ Animation (ANIM_SPEC G1, appendix B for a sword: lunge thrust, overhead chop, ri
             chops down in front (an arc smear)
   attack_c  RISING SLASH: crouches low with the sword trailing behind his knee, then whips a
             rising diagonal cut up to the front, ending on his toes
-  hit       light: the head snaps back, the helmet clanks down over his eyes
-  die       D1 fling and spin: the pot helmet flies off, X eyes and tongue
+  hit       moves.hit_v2 light (C3): the helmet clanks down over his eyes
+  die       D1 v2 "trip" (C10): stumbles on forward, trips and dives flat onto his front; the helmet flies on
+            ahead (C7)
 """
 import math
 
 from ageborn_art import face as F
 from ageborn_art import heads as H
 from ageborn_art import kit_medieval as K
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_medieval as B
 from ageborn_art.anim import merge
@@ -207,17 +210,19 @@ STANCE = merge(sword(-40, 8, 34), buckler(-72, -28), {"torso": {"r": -2}})
 
 
 def _idle(f):
-    # eager: bounces on his toes (the hips twice per loop), twirls the sword tip, the helmet wobbles
-    bounce = [0.0, 0.8, 0.2, 1.0, 0.0, 0.8, 0.2, 0.6][f]
-    tw = math.sin(2 * math.pi * f / 8)
+    # item 57 C4 (moves.idle_v3): eager. On the first breath he rises onto his toes and drops back (key 1); on the
+    # second he twirls the sword tip in a quick circle (keys 3-5), the pot helmet wobbling a beat behind
+    bounce = [0.0, 1.0, 0.2, 0.0, 0.0, 0.0][f]
+    tw = [0.0, 0.0, 0.0, 1.0, 0.0, -1.0][f]
+    tw2 = [0.0, 0.0, 0.0, 0.0, 1.0, 0.0][f]
 
     def extra(ctx):
-        return merge(sword(-40 + 6 * tw, 8 + 10 * tw, 34 + 24 * tw), {
+        return merge(sword(-40 + 6 * tw, 8 + 10 * tw - 8 * tw2, 34 + 24 * tw + 20 * tw2), {
             "hips": {"z": 1.2 * bounce}, "foot_r": {"r": -8 * bounce}, "foot_l": {"r": -8 * bounce},
-            "helm": {"r": 4 * math.sin(2 * math.pi * (f - 1) / 8)},
-            "arm_l": {"r": 3 * ctx["lag"]}, "head": {"r": -2 * bounce}})
+            "helm": {"r": 4 * ctx["sh"] + 3 * bounce},
+            "arm_l": {"r": 3 * ctx["c"]}, "head": {"r": -2 * bounce}})
     base = {k: v for k, v in STANCE.items() if k not in ("arm_r", "fore_r", "hand_r")}
-    return M.idle_v2(f, base, extra=extra, face_blink=F.expr("blink"), blink=5)
+    return M.idle_v3(f, base, extra=extra, face_blink=F.expr("blink"), blink=2)
 
 
 # -- walk v3: G1 bounce jog at ground speed (card 80 x 1.25 = 100 lu/s), 8 x 72 ms, an eager hop --
@@ -288,8 +293,10 @@ def _attack_clip():
              "n": 5, "a0": -60.0, "arc": 120.0},
             {"kind": "dust", "ground": (24.0, 0.0), "size_lu": 5.0, "puffs": 3, "seed": 42, "spread": 0.8}],
     }
-    return M.clip("attack", [_attack_pose(f) for f in range(11)], M.SMALL_MELEE_MS,
-                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov)
+    # item 57 C5: the thrust beat (moves.attack_ms("thrust")) inside the same total and impact
+    return M.clip("attack", [_attack_pose(f) for f in range(11)], M.attack_ms("thrust"),
+                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov,
+                  extra=M.attack_timing("thrust", holdStep=3))
 
 
 # -- attack B: overhead chop ------------------------------------------------------------------------
@@ -347,8 +354,10 @@ def _attack_b():
             {"kind": "dust", "ground": (16.0, 0.0), "size_lu": 5.0, "puffs": 3, "seed": 43, "spread": 0.8}],
     }
     reuse = {0: ("attack", 0), 1: ("attack", 1), 9: ("attack", 9), 10: ("attack", 10)}
-    return M.clip("attack_b", [_b_pose(i) for i in range(11)], M.SMALL_MELEE_MS,
-                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov, reuse=reuse)
+    # item 57 C5: the club beat (moves.attack_ms("club")) inside the same total and impact
+    return M.clip("attack_b", [_b_pose(i) for i in range(11)], M.attack_ms("club"),
+                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov, reuse=reuse,
+                  extra=M.attack_timing("club", holdStep=3))
 
 
 # -- attack C: rising slash ---------------------------------------------------------------------------
@@ -408,59 +417,65 @@ def _attack_c():
         7: MW.smear_two_tone(dict(RISE, t0=0.3, t1=1.0, lines=2, **{"from": 6}), band=0.5),
     }
     reuse = {0: ("attack", 0), 9: ("attack", 9), 10: ("attack", 10)}
-    return M.clip("attack_c", [_c_pose(i) for i in range(11)], M.SMALL_MELEE_MS,
-                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov, reuse=reuse)
+    # item 57 C5: the club beat (moves.attack_ms("club")) inside the same total and impact
+    return M.clip("attack_c", [_c_pose(i) for i in range(11)], M.attack_ms("club"),
+                  impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov, reuse=reuse,
+                  extra=M.attack_timing("club", holdStep=3))
 
 
 def _hit(k):
+    # item 57 C3 light: knocked back and down, the pot helmet clanks down over his eyes
     def recoil(a):
-        return {"head": {"r": 14 * a}, "torso": {"r": 10 * a},
-                "thigh_r": {"r": 20 * max(a, 0)}, "shin_r": {"r": -24 * max(a, 0)},
-                "arm_r": {"r": 18 * a}, "hand_r": {"r": 14 * a},
-                "arm_l": {"r": 24 * a}, "fore_l": {"r": 16 * a},
-                "helm": {"r": -8 * a, "z": -2.4 * max(a, 0)},
-                "brow": {"z": 1.4 * max(a, 0)}}
-    return M.hit_light(k, STANCE, recoil, face_hurt=F.expr("squeeze", "o"),
-                       face_back=F.expr("grit") if k == 2 else None)
+        return {"hand_r": {"r": 14 * a}, "helm": {"r": -8 * a, "z": -2.4 * max(a, 0)}}
+    return K2.hit_v2(k, STANCE, extra=recoil)
 
 
-# D1: the pot helmet pops off on the first spin and tumbles away (x, z offsets from its pivot, spin)
-HAT = {1: (-6.0, 10.0, 40.0), 2: (-12.0, 18.0, 120.0), 3: (-20.0, 14.0, 220.0), 4: (-28.0, -2.0, 300.0),
-       5: (-32.0, -40.0, 340.0), 6: (-34.0, -52.0, 355.0), 7: (-35.0, -54.0, 360.0),
-       8: (-35.0, -54.0, 360.0), 9: (-35.0, -54.0, 360.0)}
+# die D1 v2 "trip" (C10, the eighth Medieval biped): caught mid-stride, he stumbles on forward, his toe catches and
+# he dives flat onto his front with both arms out ahead, sliding on a little; the pot helmet flies off ahead of him
+# as he dives and rolls to a stop (C7)
+DIE_NAME = "d1.trip"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_DIST = round(M.vary(SLUG, "d1.dist", 0.9, 1.1), 3)
+DIE_CZ, DIE_LIE = 28.0, 15.0
+HELM_FALL = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=2, start=(8.0, 0.0), v0=(230.0, 50.0), floor_z=-43.0, r0=-30.0,
+                        spin_dps=-500.0, g=2600.0, lie_at=90.0, lie_every=180.0)
 
 
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    pose = merge(STANCE, M.die_d1(k, center_z=28.0, lie_z=11.0, height=HEIGHT_LU), {
-        "torso": {"r": 10 * flail}, "head": {"r": 14 * flail - 6},
-        "arm_r": {"r": 70 * flail + 20}, "hand_r": {"r": 40 * flail},
-        "arm_l": {"r": 100 * flail + 30}, "fore_l": {"r": 40 * flail},
-        "thigh_r": {"r": 40 * flail + 20}, "shin_r": {"r": -30 * flail},
-        "thigh_l": {"r": -20 * flail + 10}, "shin_l": {"r": -20 * flail},
-    })
-    if k in HAT:
-        x, z, r = HAT[k]
-        pose["helm"] = {"hide": True}
-        pose["helm_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "yell"))
-    elif k < 4:
-        pose = merge(pose, F.expr("yell"), {"brow": {"z": 2.0}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        if HELM_FALL[kk] is None:
+            return {}
+        x, z, r = HELM_FALL[kk]
+        return {"helm": {"hide": True}, "helm_loose": {"show": True, "x": x, "z": z, "r": r}}
+    return K2.die_d1v2(k, "trip", STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE, dist=DIE_DIST)
+
+
+def _die_clip():
+    land = M.d1v2_land_x("trip", DIE_CZ, HEIGHT_LU, DIE_DIST)
+    ov = {5: [M.ground_dust(land, size_lu=9.0, seed=89, puffs=5, spread=1.8)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+
+
+# ready (C6): too keen to stand still, the practice sword out front at the foe's chest, bouncing on his toes
+def _ready(f):
+    def extra(ctx):
+        return sword(-62 + 3 * ctx["rock"], 18 + 4 * ctx["lift"], 12 - 4 * ctx["lift"])
+    guard = merge({k: v for k, v in STANCE.items() if k not in ("arm_r", "fore_r", "hand_r")},
+                  {"torso": {"r": -6}, "head": {"r": 4}, "thigh_r": {"r": 14}, "shin_r": {"r": -12},
+                   "thigh_l": {"r": -10}, "shin_l": {"r": -8}, "hips": {"z": -1.2}},
+                  F.expr("grit"), {"brow": {"z": -0.6}})
+    return M.ready_v1(f, guard, bob=2.4, rock=1.2, extra=extra)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(M.IDLE_FRAMES)], [M.IDLE_MS] * M.IDLE_FRAMES, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 7, 9)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 7, 7, 8], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))
