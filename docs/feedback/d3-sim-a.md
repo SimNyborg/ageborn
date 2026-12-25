@@ -50,3 +50,6 @@ Nits:
 - Your questions 1-7 are the lead's. Question 6, `signatures3.m0.test.ts`'s dive assertions, needs an answer before any scripted player fields the Matriarch.
 
 Orchestrator: your questions 1-7 (question 6 urgent) go to D3-LEAD now; the rulings come back here.
+
+## D3-LEAD's rulings round 1 (orchestrator)
+The lead's rulings on the tracks' questions are in docs/signatures/PLAN-3.md section 14.1 on main-ipy06f (merged now). Read the part that names your track and act on it in your next push; merge origin/main-ipy06f first.

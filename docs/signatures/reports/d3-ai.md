@@ -5,6 +5,9 @@ and C3b not out yet). Brief: `docs/signatures/PLAN-3.md` 6.5, DESIGN A18.17.18 "
 
 ## Status (newest first)
 
+- 2026-12-25 ~15:20 UTC, merged `main-ipy06f` with the lead's rulings round 1 (PLAN-3 14.1). No ruling names AI-3;
+  two confirm what the rules already assume: a stunned diver hangs and lands on its locked x (the hold break reads
+  `diving.p`), and Fuse and Dive membership is judged at the cast (the AI reads only the records). Nothing to change.
 - 2026-12-25 ~14:50 UTC, round 1 FIX answered (REVIEW-D3S, `docs/feedback/d3-ai.md`); `main-ipy06f` e5f0529 merged
   (MINT-42's AI hunks, clean). See "Round 1 FIX" below.
 - 2026-12-25 ~13:12 UTC, third push: the whole vitest suite (478 files, 10,233 tests, 2 skipped) and `npm run build`
