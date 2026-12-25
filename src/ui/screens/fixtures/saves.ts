@@ -145,7 +145,7 @@ export function newPlayerSave(content: Content): SaveDoc {
   const powersOwned = content.order.powers.filter((id) => content.powers[id]!.source === 'starter');
   return fakeSaveDoc({
     createdAt: FIXTURE_NOW - 12 * 60 * 1000,
-    profile: { name: 'Chief-4821', avatar: { seed: 4821, parts: {} }, banner: 'tar_pit', frame: 'none', title: 'recruit' },
+    profile: { name: 'Chief Flintfoot', avatar: { seed: 4821, parts: {} }, banner: 'tar_pit', frame: 'none', title: 'recruit' },
     currencies: { amber: 180, dust: 0 },
     trophies: { current: 0, best: 0, roadClaimed: [] },
     arenaIndex: 0,
