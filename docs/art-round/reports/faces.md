@@ -1573,3 +1573,16 @@ deep):
 
 Future and Cosmic faces are visors. MOTION-LIB batch 1 is every age's starters and Commons
 (`docs/reports/cloud-motion-lib.md` on `motion-lib`); FACES re-renders the seven cards and one skin outside it.
+
+**FACES' re-renders (2026-12-25).** The seven deep cards outside MOTION-LIB batch 1 and the Aurora Elk skin are
+rendered with the warm eye white: the Elk Chieftain (and Aurora Elk), the Cretan Archer, the Standard Bearer, the
+Grand Marshal, the Hussar, the Spark Scientist and the Behemoth Tank. Every sheet passes the look pass against
+main-ipy06f 3ff732a (HD pixels 1.0 x, the Aurora Elk 0.99 x its unit's sheet; colour rule on the RGBA frames at most
+2.1%; team fill at least 18.1%); the clip-contract parity against 3ff732a is OK on all eight (only PNGs and WebPs
+changed); the portrait previews are re-packed (`pack_portrait_previews.py --check` passes). Tests on the commit's
+export: the sheet pixels and manifests regenerate unchanged; typecheck and lint pass; integrity and visuals (76
+files, 4,146 tests) pass. Boards (before: main-ipy06f 3ff732a; after: faces-eyes), each card at game scale in both
+teams, the faces at 2x and the phone's 1x crop (and at 3x), the stills: `S/faces/boards/cx3_stone.png`,
+`cx3_bronze.png`, `cx3_gunpowder.png`, `cx3_industrial.png`, `cx3_modern.png`; and `cx3_side_by_side.png`, deep faces of
+the three tones together (the Friar, the Spark Scientist and the SMG Squad in ebony, the Squire Pair and the Hussar in
+umber, the Cretan Archer in mahogany), one eye white.
