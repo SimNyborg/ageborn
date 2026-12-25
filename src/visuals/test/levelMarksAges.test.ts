@@ -24,8 +24,8 @@ interface AgeRow {
   pieces: string[];
   /** The pieces each tier may use (its main form and its second forms). */
   tiers: Record<4 | 7 | 10, string[]>;
-  /** Cards that wear a second form (a card that already wears the tier's main form), slug -> [tier, piece]. */
-  second: Record<string, [4 | 7 | 10, string]>;
+  /** Cards that wear a second form (a card that already wears the tier's main form): [slug, tier, piece]. */
+  second: [string, 4 | 7 | 10, string][];
   /** The smallest crest and moving piece (lu) that read at 1x. */
   crestMin: number;
   motionMin: number;
@@ -37,7 +37,7 @@ const AGES: AgeRow[] = [
     pieces: ['palm', 'palm_bronze', 'ribbons', 'sprig', 'wreath', 'wreath_long'],
     tiers: { 4: ['wreath', 'wreath_long', 'sprig'], 7: ['palm', 'palm_bronze'], 10: ['ribbons'] },
     // the Aulos Piper already wears a laurel wreath; the Scorpion's palm is cast in bronze
-    second: { aulos_piper: [4, 'sprig'], scorpion: [7, 'palm_bronze'] },
+    second: [['aulos_piper', 4, 'sprig'], ['scorpion', 7, 'palm_bronze']],
     crestMin: 14,
     motionMin: 16,
   },
@@ -45,8 +45,26 @@ const AGES: AgeRow[] = [
     age: 'medieval',
     pieces: ['crest', 'favour', 'favour_long', 'mantling'],
     tiers: { 4: ['favour', 'favour_long'], 7: ['crest'], 10: ['mantling'] },
-    second: {},
+    second: [],
     crestMin: 16,
+    motionMin: 18,
+  },
+  {
+    age: 'gunpowder',
+    pieces: ['aiguillette', 'anchor', 'belt_plate', 'gorget', 'hackle', 'sash'],
+    tiers: { 4: ['gorget', 'belt_plate'], 7: ['hackle', 'anchor'], 10: ['sash', 'aiguillette'] },
+    // the Wall Gunner already wears a gorget; the Voltigeurs', the Grenadier's and the Mesmerist's hats already carry a
+    // feather; the Corsair, the Voltigeurs and the Grand Marshal already wear a sash
+    second: [
+      ['wall_gunner', 4, 'belt_plate'],
+      ['voltigeurs', 7, 'anchor'],
+      ['grenadier', 7, 'anchor'],
+      ['mesmerist', 7, 'anchor'],
+      ['corsair', 10, 'aiguillette'],
+      ['voltigeurs', 10, 'aiguillette'],
+      ['grand_marshal', 10, 'aiguillette'],
+    ],
+    crestMin: 14,
     motionMin: 18,
   },
 ];
@@ -111,7 +129,7 @@ for (const row of AGES) {
       for (const [slug, e] of Object.entries(bundle?.units ?? {})) {
         for (const tier of [4, 7, 10] as const) expect(row.tiers[tier], `${slug} L${tier}`).toContain(e.spots.find((s) => s.tier === tier)?.piece);
       }
-      for (const [slug, [tier, piece]] of Object.entries(row.second)) expect(bundle?.units[slug]?.spots.find((s) => s.tier === tier)?.piece, slug).toBe(piece);
+      for (const [slug, tier, piece] of row.second) expect(bundle?.units[slug]?.spots.find((s) => s.tier === tier)?.piece, slug).toBe(piece);
     });
 
     it(`keeps each crest one piece of at least ${row.crestMin} lu and each moving piece at least ${row.motionMin} lu, so they read at 1x`, () => {

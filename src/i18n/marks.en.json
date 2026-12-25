@@ -14,6 +14,11 @@
       "lv4": "a favour tied to the arm",
       "lv7": "a tournament crest on the helm",
       "lv10": "heraldic mantling from the helm"
+    },
+    "gunpowder": {
+      "lv4": "a gilt gorget at the throat",
+      "lv7": "a white hackle on the hat",
+      "lv10": "an officer's sash with gold tassels"
     }
   }
 }

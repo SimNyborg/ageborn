@@ -322,6 +322,81 @@ names nothing" case moved to Gunpowder.
 All 20 troops at L1, L4, L7 and L10, both teams, idle, for each of the three colour presets, at 1x (`-1x-`) and at
 DPR 2 (`-dpr2-`) density; `-a` is the ten infantry and ranged troops, `-b` the rest.
 
+## Gunpowder round
+
+origin/main-ipy06f had not moved since the Medieval round (6159b8bb is already merged). No tricks, no sim, content or
+gate change; everything stays behind `LEVEL_MARKS_LIVE = false` (`?dev=1&marks=1` shows it).
+
+### The kit (`art/blender/marks/kit_gunpowder.py`, `public/art/marks/gunpowder.kit*`)
+
+The age honours its fighters the way a line regiment honours its officers, as design 2.5's table names them:
+
+- L4, a gilt gorget: the little gilt crescent an officer wore at the collar, a darker raised rim, the age's cream
+  anchor engraved on it and a black ribbon rosette at each horn. Second form: the gilt oval plate where the crossbelts
+  meet (`belt_plate`), for the Wall Gunner, who already wears a brass gorget.
+- L7, a white hackle: a bunch of short white feathers from a black silk cockade with a gold button, leaning back, each
+  feather a separate vane curling over at its tip. It is white, short and splayed, so it does not read as the tall
+  team plumes and pompoms the age's hats carry. Second form: the age's cream anchor on the same black cockade
+  (`anchor`), for a hat that already carries a feather (the Voltigeurs, the Grenadier, the Mesmerist).
+- L10, an officer's sash: crimson silk knotted at the hip, two ends hanging, each finished in a tassel head and a gold
+  fringe, in three spring segments. Second form: a crimson aiguillette from the shoulder with two gilt points
+  (`aiguillette`), for the three troops that already wear a sash (the Corsair, the Voltigeurs, the Grand Marshal).
+
+Review of my own first pass at game scale, fixed before this push: the first hackle was a round fan that read as a
+shell or a cauliflower (now separate curling feathers); the sash knotted at the front of the waist hung between the
+legs and read as a second sporran on the Highlander (now knotted at the back of the hip, so its tassels swing behind
+the thigh); the Grand Marshal's hackle floated above the charger's head and the Balloon Admiral's was hidden by the
+envelope.
+
+### One departure from the table: the gorget sits at the collar's near side, not at the throat
+
+A visibility search of every Gunpowder body found the throat hidden in almost every idle and walk frame: these
+chibi heads sit on the chest, and the muskets, swords, bombs, drum and blunderbuss are held across it. So the gorget
+hangs at the collar on the near side, where the collar shows over the near shoulder (seen in 100% of frames on every
+humanoid and rider). Only the Voltigeurs and the Coehorn's gunner show the throat, so theirs sits there. The Balloon
+Admiral's sits behind his telescope arm (71%, the best on that body). At game scale the two places are a few pixels
+apart, and the piece is still the age's gorget. If the reviewer wants the throat or a different token, say so.
+
+### The spots (`_mark_spots` in all 20 Gunpowder unit scripts)
+
+Each spot has a docstring with its reason. The hackle goes on the side of the hat (on the feather bonnets of the
+Highlander and the Bagpiper, where Highland regiments wore it) and leans back. A rider whose hat already carries a
+plume (the Hussar, the Grand Marshal) gives the hackle to his horse's headstall, as the Medieval knights gave their
+crest to the chanfron. The Balloon Admiral's is pinned to the gondola's back corner beside him, the machines'
+(the Bronze Cannon, the Rocket Cart, the Coehorn) to their gunners' caps. The sash is knotted at the back of the hip,
+except where something covers it there (the Coehorn's mate, so his is at the near hip; the riders, whose sash hangs
+from the waist over the saddle; the Balloon, whose sash hangs over the gondola's side).
+
+| Mark | Seen in >= 70% of idle + walk frames |
+|---|---|
+| Tokens | 18 at 100%, the Rocket Cart's gunner 86%, the Balloon Admiral 71% |
+| Crests | 20 of 20 at 100% |
+| Sashes and aiguillettes | 18 at 100%, the Drummer Boy 93%, the Powder Monkey 86% |
+
+The bundle `public/art/marks/gunpowder.json` is 95 KB; the kit page is 256 x 208 px HD.
+
+At 1x the white hackle on the Grand Marshal's white charger reads as a bump with a black cockade, weaker than on the
+dark horses; the L4 gorget, like every age's token, is meant to read close up and at DPR 2, not at 1x.
+
+### Runtime and copy
+
+`MARKS_AGES` and `MARKED_AGES` include `gunpowder`; `marks.en.json` names the three marks ("a gilt gorget at the
+throat", "a white hackle on the hat", "an officer's sash with gold tassels"); `sounds.ts` lists `marks.gunpowder` as a
+finished visual asset; `levelmarks.KIT_PIECES` knows the six new pieces. No runtime code changed.
+
+### Tests
+
+`levelMarksAges.test.ts` gains the Gunpowder row: the six pieces, the tiers' forms, the seven second forms (now a
+list, so one card can wear two), crest at least 14 lu, moving piece at least 18 lu, token at least 7.5 lu, the
+visibility floor for every crest, token and moving piece, and the age's levies (`militiaman` on the Corsair's
+sheet, `picket_rider` on the Cuirassier's) unmarked while the Commons whose sheets they share are marked.
+`levelMarks.test.ts`'s "an age without its kit names nothing" case moved to Industrial.
+
+### Contact sheets (`docs/reports/img/p3-marks/gunpowder-sheet-*.webp`)
+
+All 20 troops at L1, L4, L7 and L10, both teams, idle, for each of the three colour presets, at 1x (`-1x-`) and at
+DPR 2 (`-dpr2-`) density; `-a` is the ten infantry and support troops, `-b` the rest.
+
 ## Not done
 
 - The real level-up sound (AUDIO's next batch; a tagged stand-in plays meanwhile).
@@ -340,11 +415,11 @@ DPR 2 (`-dpr2-`) density; `-a` is the ten infantry and ranged troops, `-b` the r
 
 - Phases done: phase 1 (the pipeline, the Stone kit on all 20 troops, the runtime, the over-head lift, the moment's
   look beats, the Before paying line, Home's island, the contact sheet, the measurements, rounds 1 to 3: PASS), and
-  the Bronze and Medieval rounds of the marks GO (each age's kit, its marks on all 20 of its troops, the tests, the
-  contact sheets).
+  the Bronze, Medieval and Gunpowder rounds of the marks GO (each age's kit, its marks on all 20 of its troops, the
+  tests, the contact sheets).
 - Last pushed commit: see below.
 - Behind the switch: everything visible (`LEVEL_MARKS_LIVE = false`; `?dev=1&marks=1` turns it on).
-- What remains: Gunpowder and Industrial marks (one round each), the real level-up sound (AUDIO), phase
+- What remains: the Industrial marks (one round), the real level-up sound (AUDIO), phase
   2's tricks, and the owner's look.
 
-Last pushed commit: 564dd2a9 (the Medieval round), plus this line.
+Last pushed commit: see the push of the Gunpowder round (the commit that adds this line).
