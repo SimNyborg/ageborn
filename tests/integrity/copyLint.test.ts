@@ -13,6 +13,8 @@
  * - at most one card name with a "Star" and one with a "Void" stem per age;
  * - no two cards of different ages share a description (T-C2; the last pair, Friar and Field Surgeon, was fixed in
  *   item 55 audit 2, so any shared description fails);
+ * - a string shown for Ranked and the Ladder alike never names the Ladder alone (audit 2, ui-4: the War Chest and
+ *   Clay meter rules, the abandoned-battle toast);
  * - no two cards of different ages are near-copies: a word overlap (Jaccard over the sets of words) of 0.9 or more
  *   (audit 2, ui-9). Today's pairs sit in an allowlist that may only shrink: a pair that is fixed must leave it, and
  *   a new pair fails.
@@ -132,6 +134,22 @@ describe('copy lint (item 55 Q1)', () => {
     const peak = (k: string): boolean => PEAKS.some((p) => (p.endsWith('.') ? k.startsWith(p) : k === p || k.startsWith(`${p}.`)));
     const loud = entries.filter(([k, s]) => s.includes('!') && !peak(k));
     expect(loud.map(([k, s]) => `${k}: ${s}`)).toEqual([]);
+  });
+});
+
+/**
+ * Strings a Ranked player reads as well as a Ladder player (both doors climb one trophy count, the copy guide's
+ * glossary): they say "Ranked" too, or name neither door ("Trophy battles").
+ */
+const SHOWN_FOR_RANKED = ['ui.home.warChestHint', 'ui.capsules.clayNote', 'ui.info.clayRule', 'app.abandoned'];
+
+describe('Ranked and Ladder (audit 2, ui-4)', () => {
+  it('never names the Ladder alone in a string Ranked shows too', () => {
+    const off = SHOWN_FOR_RANKED.filter((k) => {
+      const s = EN.get(k);
+      return s === undefined || (/\bLadder\b/.test(s) && !/\bRanked\b/.test(s));
+    });
+    expect(off).toEqual([]);
   });
 });
 
