@@ -766,5 +766,8 @@ spacing. `tools/rating.ts` stays as it is: it is the measure that fix is judged 
 - The Result stages a promotion as its own step before the progress bar (it is rarer than any bar), with the Dust, a
   "Called up" line on the first rank of an army and, for a frame rank, the frame with **Wear it** (or "Wearing it").
 - The badge is sized as 28% of the avatar's rendered width (16 px at least), so it follows an avatar a screen's CSS
-  resizes. All rank art is a tagged placeholder (`avatar/rankArt.ts`, `data-placeholder="rank-art"`) until P3, and a
-  test fails if the switch goes on or a service frame is released before the art is final.
+  resizes. Until P3 all rank art was a tagged placeholder (`avatar/rankArt.ts`, `data-placeholder="rank-art"`).
+- P3 (2026-12-25): RANKS-ART's final art replaced the placeholder. The screens draw `ranks/RankBadge.tsx`
+  (`RankBadge`, `RankSeat`, `FrameSwap`, `badgeForRank`) and one frame table in `ProfileArt.tsx` (Codex plus
+  `serviceFrames.ts`); no placeholder flag is left. The call-up on the Result plays the frame swap of 6.10. The switch
+  stays off until the owner turns it on.

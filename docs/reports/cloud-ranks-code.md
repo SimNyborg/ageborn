@@ -264,8 +264,8 @@ for `ranksPreview(content)`.
 **Art.** `src/ui/components/avatar/rankArt.ts` holds stand-ins only: the nine frames as the Codex frames' ring in the
 army's material colour with a plain crest and seat, and the badges as the army's shape with 1-5 countable marks (the
 top rank an anchor with five stars). `RANK_ART_PLACEHOLDER` is true, every badge carries `data-placeholder="rank-art"`,
-and a test fails if the switch goes on or a service frame is released while it is true. RANKS-ART replaces this file in
-P3; the ids are design 6.8's.
+and a test fails if the switch goes on or a service frame is released while it is true. RANKS-ART replaced this file in
+P3 (below); the ids are design 6.8's.
 
 **Copy.** Every new string checked against `docs/copy-guide.md`: sentence case, buttons are verbs ("See all ranks",
 "Wear it"), no em dash, no exclamation mark (a promotion is not on the copy lint's list of peaks, so "Promoted" has
@@ -288,11 +288,44 @@ quick chat), and in `profileArt.test.ts` the tone test now covers the nine servi
 **Checks before the P2 push:** `npm run typecheck` and `npm run lint` clean, the whole vitest suite green (443 files,
 9,801 tests, 2 skipped; the sim goldens and SIM_VERSION untouched), `npm run build` clean.
 
+## P3: the art swap (pushed after RANKS-ART's 770695d)
+
+The orchestrator's GO of 2026-12-25. `origin/main-ipy06f` merged in (P0-P2 were already on it), then `ranks-art`
+770695d. One conflict, `avatar/ProfileArt.tsx`: ranks-art's side kept, so one frame table holds the Codex frames and
+`avatar/serviceFrames.ts`.
+
+- **Deleted:** `src/ui/components/RankBadge.tsx` (`RankBadge`, `RankedAvatar`), `src/ui/components/avatar/rankArt.ts`
+  and its `rank.css`. `RANK_ART_PLACEHOLDER` and `data-placeholder="rank-art"` are gone with them: all rank art is now
+  final (badges, nine frames), so no placeholder flag is left anywhere.
+- **The screens use ranks-art's API:** `RankBadge` with `badgeForRank(index)` on the Rank card, the All ranks list and
+  the Result step; `RankSeat` on Profile (104), the Result's portrait, VS (150) and Home's found card (44). The Result
+  step's stamp is `rank`, or `grand` for rank 40 (Large). The call-up now plays `FrameSwap` (design 6.10): when the
+  promotion put the frame on, from the army before's service frame; when the player taps **Wear it**, from what they
+  wore.
+- **Fluid portraits:** `RankSeat` takes a size in px, but VS's phone queries shrink the portrait to 96, 68 or 56 px and
+  the Result's portrait is `clamp(76px, 20vh, 132px)` (70 px on a phone). `vs.css` and `result.css` size the seat and
+  its badge to match (28% of the portrait, 16 px at least), so the badge stays on the portrait. Seen at 844x390: VS
+  seat 96 px with a 27 px badge, Result 70 px with 20 px, Home's found card 44 px with 16 px.
+- **Tests:** `ranks.test.tsx`'s placeholder gate is replaced by "the final art matches the rank table" (one drawn
+  frame per service frame in content; `badgeForRank` gives every rank's army, grade and top) and "no placeholder tag
+  on screen"; the Result test checks that Wear it plays the swap. In `profileArt.test.ts` the Codex tone test goes back
+  to the Codex frames (its limit is 0.385); the service frames keep ranks-art's own tone test (`serviceFrames.test.ts`,
+  limit 0.42, which Planet's comet outline #18695a needs), and the "every frame is drawn" test still covers all
+  seventeen. My placeholder badge tests went with the placeholder; ranks-art's `rankBadge.test.tsx` covers the badges.
+- **The switch stays off** (`content.ranks.enabled = false`, the nine service frames unreleased).
+
+**Screenshots** with `&ranks=1` at 844x390 and 1280x720: Profile, All ranks, Result with the Man-at-Arms call-up
+(before and after Wear it), VS against the found player, Home's found card, Customize › Frame. Fixed after looking:
+the Result's badge sat beside the shrunken portrait and VS's beside the 96 px one (both fixed by the fluid seat
+above).
+
+**Checks before the P3 push:** `npm run typecheck` and `npm run lint` clean, the whole vitest suite green (459 files,
+9,973 tests, 2 skipped; the sim goldens and SIM_VERSION untouched), `npm run build` clean. Save version: v17, unchanged.
+
 ## What remains
 
-- **P3 (RANKS-ART, branch `ranks-art`):** the final nine frames and the badges in place of `avatar/rankArt.ts`, then
-  `RANK_ART_PLACEHOLDER = false`; design 6.9's copy pass on the rank names and lines.
-- **Turning the ranks on** is one data change once the art is final: `content.ranks.enabled = true` and `released`
-  removed from the nine service frames (the placeholder test then allows it). Players who reach a rank before that get
-  its frame on their next load; their count has run since save v17.
+- **Turning the ranks on** is one data change: `content.ranks.enabled = true` and `released` removed from the nine
+  service frames. Players who reach a rank before that get its frame on their next load; their count has run since
+  save v17. That is the owner's and the lead's call.
+- **Design 6.9's copy pass** on the forty rank names and lines (still the design's drafts).
 - **The rating** waits for queue item 58 (Addendum A.2); `tools/rating.ts` is the measure.

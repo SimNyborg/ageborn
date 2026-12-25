@@ -982,3 +982,24 @@
     animation: none;
   }
 }
+
+/* Queue item 9: the rank seat follows the hero portrait's fluid size (above), and its badge stays at 28% of the
+   portrait's width, 16 px at least (design 6.3). */
+.result__hero {
+  --result-hero: clamp(76px, 20vh, 132px);
+}
+@container ui-root (max-height: 480px) {
+  .result__hero {
+    --result-hero: 70px;
+  }
+}
+.result__hero .rk-seat {
+  width: var(--result-hero) !important;
+  height: var(--result-hero) !important;
+  --rk-badge: max(16px, calc(var(--result-hero) * 0.28)) !important;
+}
+.result__hero .rk-seat__badge,
+.result__hero .rk-seat__badge .rk-badge__svg {
+  width: var(--rk-badge) !important;
+  height: var(--rk-badge) !important;
+}

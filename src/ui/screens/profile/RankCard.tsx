@@ -10,7 +10,8 @@ import { InfoIcon } from '../../components/icons';
 import { Panel } from '../../components/Layout';
 import { ProgressBar } from '../../components/Meters';
 import { Modal } from '../../components/Modal';
-import { RankBadge } from '../../components/RankBadge';
+import { RankBadge } from '../../components/ranks/RankBadge';
+import { badgeForRank } from '../../components/ranks/rankBadgeArt';
 import { FRAME_COLORS } from '../../components/avatar/ProfileArt';
 import { formatInt } from '../../components/format';
 import { useUi } from '../context';
@@ -22,7 +23,6 @@ export function RankCard() {
   const v = rankCardView(s, content);
   const [info, setInfo] = useState(false);
   const [all, setAll] = useState(false);
-  const top = v.max;
   const army = t(content.ranks.armyKeys[v.rank.army]);
   return (
     <Panel
@@ -33,7 +33,7 @@ export function RankCard() {
       actions={<IconButton kind="tertiary" icon={<InfoIcon size={22} />} label={t('ui.rank.infoLabel')} testid="rank-info" onClick={() => setInfo(true)} />}
     >
       <div class="prof-rank__head">
-        <RankBadge rank={v.rank} top={top} size={64} label={rankLabel(t, content, v.rank)} class="prof-rank__badge" testid="rank-badge" />
+        <RankBadge {...badgeForRank(v.rank.index)} size={64} label={rankLabel(t, content, v.rank)} class="prof-rank__badge" testid="rank-badge" />
         <div class="prof-rank__text">
           <b class="prof-rank__name" data-testid="rank-name">
             {t(v.rank.nameKey)}
@@ -76,7 +76,7 @@ export function RankCard() {
               const reached = r.index <= v.rank.index;
               const row = (
                 <li key={r.id} class={`rank-list__row${mine ? ' is-mine' : ''}${reached ? ' is-reached' : ''}`} data-testid={`rank-row-${r.id}`}>
-                  <RankBadge rank={r} top={top} size={32} label={rankLabel(t, content, r)} />
+                  <RankBadge {...badgeForRank(r.index)} size={32} label={rankLabel(t, content, r)} />
                   <span class="rank-list__name">
                     <b>{t(r.nameKey)}</b>
                     {mine ? <small class="rank-list__yours">{t('ui.rank.yours')}</small> : null}

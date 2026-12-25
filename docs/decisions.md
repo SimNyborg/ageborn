@@ -4646,3 +4646,109 @@ PLAN-2 8.4 holds the readings. The decisions:
 - `src/content/test/liveTexts.test.ts` reads each number from the live content, so a later tuning of these four that
   leaves the text behind fails the test. A scan of every live text that states an aura, a timer or a summon found no
   other stale number.
+
+## Signatures drop 3 (SIG-LEAD): the lead's design from three drafts, revised after three critics (2026-12-25)
+
+DESIGN A18.17.18 and `docs/signatures/PLAN-3.md` (planned; nothing built). Three drafters wrote the kinds, the Modern
+roster and the merged Future roster in parallel; three critics (balance and sim, players and copy, the plan) then read
+the integrated design against the sources and `src/`. These are the lead's calls, as they stand after the revision.
+- **Scope.** Modern (20) and the merged Future (40), after the owner's merge of Future and Cosmic (item 15). The
+  Samurai Age is separate, but the owner picked it, so item 15 6.4 applies: its contract list (B15.5 of
+  `item15-samurai-age.md`) joins drop 3's M0 (WP0 bumps once) and its own sim track builds the Draw inert beside drop 3.
+- **Fuse: the thrower rule is on, judged at the cast.** A charge fizzles if its planter is dead, stunned or inside the
+  zone of an enemy power whose telegraph is running on the blast tick (item 58 change 8's rule: a phone player's
+  1.0 s telegraph and drag fit). The delay is 2 s (1.5 s left about 0.5 s to notice and drag). The hit splits 30% now
+  and 70% at the blast; radius 40. The blast is no swing: never covered, and it skips the leap filter (a stuck charge
+  rides its carrier anywhere). A carrier dead before the blast, or killed by an earlier impact of the blast's step 13:
+  a point splash at its last x, every target at the secondary share. "Keep hulls apart" is gone: a single file gives no
+  spacing control. Levers `nowBp`, then `needsPlanter` off; the delay never below 2 s.
+- **Dive marks standing troops only.** The search counts troops that did not move in the last movement step
+  (fighting, holding, blocked, firing), because a marching group clears a 50 lu circle by itself in the telegraph and
+  engaged troops cannot be moved by any stance (A2, A18.4; `movement.ts` returns before the stance logic). So Dive is a
+  tax on standing density (held balls, blocked queues, the brawl), never a waste on a moving wave, and the only "move
+  out" left is a held ball breaking its hold with Charge. Telegraphs are 2 s for both shapes (no shortening lever). The
+  strafe cannot be walked off: its answers are a spread front, bait, anti-air and a stun. The point counts itself,
+  distances are centre to centre, searches run where `tick % 5 === 0`. The spoil is judged at the cast too.
+- **The diver flies to its point; the Dive Bomber escorts its front.** During the telegraph the diver flies to the
+  locked x, so plane, shadow and bomb meet (at 1x the shadow was up to 270 px from the plane). Outside a dive the bomber
+  stays within `escortLu` 60 of its own front (bombers never stop and used to park at the enemy gate). `onlyDives` is
+  dropped: it made base bombing unblockable; the drop keeps today's targets at 66 → 44 to pay. `air_base_share` joins
+  G5. The bomb deals 170, cap 6; the strafe starts at half-width 60, cap 4, and the Strafer's lasers 36 → 30.
+- **The EMP switch** keeps the kinds draft's names (`emp.hardlightOffMs`, the `hardlight` event); 3 s. It zeroes the
+  trooper's cover in step 7, so shots of the same tick pass; other stuns keep the built next-tick rule. The cards name
+  the EMP Saboteur, since the EMP Blackout power (turrets only, unchanged) does not switch walls.
+- **The slow-proof run-up is dropped.** It fixed a problem drop 3 created (the Long Shot's new slow in every Future
+  starter deck), added an exception inside the starter deck, broke `kw.momentum`, `kw.snag` and the Rifleman's line,
+  and took the Hush Monk's job. Slows end both chargers' runs, as the Rifleman's already do in Modern: screen the
+  charger behind infantry or kill the slowers first. Charges per match are read at smoke size; lever `runUpLu`.
+- **No `charger` role for the two ranged chargers.** The Wedge's second hit is melee only and `combat.ts` adds its
+  +10 lu to any charge, 0 included, so a ranged Wedge would add only the push lesson 5 removed. Both keep knockback 0.
+- **The splash stagger** (no new field): `collectProjectileImpact` drops a plain shove on a splash shot, so the Assault
+  Gun's HE shell would have done nothing; SIM-B3 copies the shove onto the impact's primary, as the Lead's struck
+  splash does. Inert before drop 3 (every existing shover is melee).
+- **The Star Mortar's volley lands in a fixed row** (`volleyStepLu`), not the built `scatter`: A18.17.1 allows no
+  randomness in a signature. Heal tags and the volley row are identity fields, not counted as decisions.
+- **Primed: five cards, one shared glint, a sim event.** Only cycles that wait for enemies (Dive Bomber, Strafer, EMP
+  Saboteur, Clock Titan, Sky Hermit; the Queue Jumper only if a read shows it matters): the call-ins and the Beacon
+  Keeper fire as soon as they can, so their lights showed nothing to bait. One signal-colour glint at least about 6 px
+  at 844 × 390 instead of nine different parts. The view reads a `primed { id, on }` event and the bots the same flag,
+  both from one helper, so they cannot disagree.
+- **Tags follow the art.** The Asteroid Golem becomes `bio` (Moon rock), the Stand-In loses `mech` (a hologram the
+  drone would "repair"). The Android Pair stays `bio`: a mech tag would take ×3 from every Anti-heavy (the type mod
+  reads `mech` before `light`), and it is the age's chaff and vanguard; it is not a mech by its line, and every mech's
+  line in both ages says "mech". New rule keys `kw.heal.repair.rule` and `kw.heal.mend.rule`.
+- **The Future's one idea** is stated: the City's machines and the Fleet's craft against the Moon's living things, the
+  line the EMP, Repair and Mend split along. Design labels come from each card's object or joke ("Ring Pull", "Disc
+  Bash", "Geode", "Heavy Sigh", "Deck Drones"); no label is a player string. The Deckhand's line is written to its rig
+  (a deflector-disc bash, sound `stagger_bash`), the Crystal Guard's to its slab (it cracks, then bursts). Captions lead
+  with the chip's word; the pulse gets an urgent caption; the fuse is a 1940s sputtering fuse, not an electronic beep.
+- **Duel-visible changes for the strongest twins** (G4 hard, no live-property exemption in the Future): the Walker
+  Mech hits 187 every 2.0 s instead of 140 every 1.5 s (heavier blows, against the Crab Mech's Hardened), the Barrier
+  Trooper takes a wall's shape (HP 650 → 780, damage 47 → 36, against the White Knight), the Board Bandit slows to 90
+  (against the Hover Biker), the Drone Carrier's untargetable riders deal 6 (the drones they replace dealt 8 and could
+  be shot down). The watch list carries item 51 2.2's strongest pairs; a smoke G4 runs on the first C3a and C3b
+  matrices.
+- **Kept from the drafts:** the Sky Fortress stays Flying with `variant: 'carpet'` (the Riders chip was process residue
+  for the family count; variants fix the count); the Rifleman keeps today's slow, text only; the Commando and the
+  Hover Biker deal double to bases (84 → 96, 100 → 132); starter payments as starting values (Assault Gun 84 → 79,
+  Trench Raider 49 → 48, Deckhand 67 → 60); no `shove` role for the Assault Gun, no `reach` role for the Lance Corporal;
+  the Board Bandit overruns small troops only; variants are a field, `SignatureDef.variant`; marks raise power damage;
+  the EMP Blackout power is unchanged; Modern's vanguard becomes the Trench Raider; `plainLevy` strips the Trench
+  Raider's cleave and levies inherit an `onHit` slow.
+- **AI:** the overrunner base-threat read from tier III (drop 2 left Overrun to the matrix, and duels cannot see base
+  damage); the VII+ dodge becomes "break the hold", one Charge tap of 3 s or more for held, unengaged troops only, when
+  its tier's lag leaves time; "a power inside a Crush" became "a power on enemies its own pulse marked". "AI off"
+  stripping moves to GATES-3, which owns `tools/lib/jobs.ts`.
+- **Gates added:** SK1, SK2 and the two-rule-script row in `w2.modern` and `w1.future` (if SK2 does not move, the
+  decision claims come back to the lead); human-latency rows for the timing levers; a WP row for the Modern and Future
+  regions; `decoy_bait`, `splash_stagger` and both chargers' `charge` rows; G1 reports for unchanged air-hitting
+  Commons; item 57's motion check in G10 and REVIEW.
+- **The plan:** M0 holds types, slots, hash tags (drop 3 −81 to −89, the Samurai −91 to −93, with a uniqueness test)
+  and no-op stubs only; SIM-A3 owns the delayed impact in its own module. ART-3 waits for MOTION-LIB's batch per shared
+  card. An interface with item 15 (I15) before C3a: `contentFor({ signatures, merge15 })`, the order drop 1, drop 2,
+  merge, drop 3, Future patches as deltas over item 15's exported merged rows, and a re-sync (C3c) after the merge
+  ships. `drop3.ts` has two parts so one age can ship alone if a kind fails late, with pre-designed fallbacks. F3 is
+  budgeted; tuning reads candidates at 1,000 matches and confirms at release size in cloud rounds.
+- **Declined from the critics:** retagging the Android Pair `mech` (the ×3 above); a per-card target cap on the
+  Crystal Guard's burst (the built Death Blast is uncapped in every age; a chain test, a mirror scenario and damage and
+  radius levers instead); dropping a plain stun's shield in step 7 (it would change drop 1's live-tested timing); a
+  `warPath` patch in the overlay contract (the two nodes land in the switch-on commit, tested with a dev patch).
+- **Effort about 43-57 agent-days** (was 29-36): TUNE-3 12-16 with 3-4 release-size runs, F3 4-6, the rest as drops 1
+  and 2 actually cost; about 18-22 can start now behind the switch. Expected: the merge's release early to mid
+  February 2027, drop 3 early to mid March.
+- **The owner gets two questions** (PLAN-3 section 13): start the inert half now (recommended), and accept about four
+  weeks (three to five) of look-alike Future cards between the merge's release and drop 3's, while other releases may
+  ship (recommended: yes).
+
+## Service ranks: the art swap (queue item 9, RANKS-CODE P3; WP7, WP8, WP9; 2026-12-25)
+
+RANKS-ART's final badges and service frames (`ranks-art` 770695d) replace RANKS-CODE's placeholders. The switch stays
+off.
+- **One API for rank art:** `src/ui/components/ranks/RankBadge.tsx` (`RankBadge`, `RankSeat`, `FrameSwap`) with
+  `badgeForRank(index)`; `components/RankBadge.tsx` and `avatar/rankArt.ts` are deleted, and with them the
+  placeholder gate of P2 (`RANK_ART_PLACEHOLDER`), since no rank art is a placeholder now.
+- **A screen that resizes its portrait in CSS resizes the seat too** (VS's phone queries, the Result's clamp), with the
+  badge at 28% of the portrait, 16 px at least. `RankSeat` keeps its px size; the screen's stylesheet overrides it.
+- **The call-up plays `FrameSwap`** on the Result: from the army before's service frame when the promotion put the
+  frame on, from the worn frame when the player taps Wear it.
+- **Each frame set keeps its own tone limit:** the Codex test 0.385, ranks-art's service frame test 0.42.
