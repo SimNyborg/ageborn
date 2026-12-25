@@ -405,3 +405,14 @@ Sizes 103.3 KB; the two vitest files 51 passed; proofs redone.
 All five scenes passed review (`DONE c`): City Skyline, Desert Airbase, Monsoon River, Ringed Giant, Nebula Shipyard.
 Open optional nits, not done: Desert Airbase's fluting joints and notch shelf; the saw-teeth on the Ringed Giant's
 rings' lower inner edge at desktop 2x; the request to raise `HUD_CLEAR_LU` stays with the runtime's owner.
+
+## cosmic.ringed_giant round 3 (orchestrator: the giant again, after the R3 look review)
+
+- The giant is a giant again: radius 136 (round 2: 64; the classic's planet: 100), centre z 38, so it rises behind
+  the moonlet's far ridge and the horizon crops it to a great cap, its top about 8 lu under the war bar at phone L,
+  M and R. The rings roll 24 degrees and open 20 degrees toward the camera, so their far arc sweeps up off the
+  ball's right shoulder in one wide bright band (the near arc and the left tip set behind the land).
+- The back strip's hazed ridge is back to 60 lu, so the back frame's straight cut under the ball never shows.
+- Boards next to R2's version and today's: `docs/art-round/reports/item56-c-rg/board_844x390.webp`,
+  `board_1280x720.webp`.
+Sizes 65.4 KB; the two vitest files 51 passed; proofs redone.

@@ -961,9 +961,9 @@ RG_SKY = {"top": "#1C1630", "bottom": "#3E3262", "horizon": "#4A3C70", "cloudTin
           "stars": 220, "nebula": False, "clouds": 0}
 RG_FAR_E = math.radians(8.0)
 RG_MID_E = math.radians(12.0)
-RG_PLANET = (430.0, 1500.0, 108.0, 64.0)     # the giant (back): x, depth, z, radius (rising behind the
+RG_PLANET = (430.0, 1500.0, 38.0, 136.0)     # the giant (back): x, depth, z, radius (rising behind the
                                              # moonlet, so a phone shows its banded middle under the HUD)
-RG_TILT = (14.0, -12.0, 0.0)                 # the giant's axis and its rings' plane (degrees, XYZ)
+RG_TILT = (20.0, -24.0, 0.0)                 # the giant's axis and its rings' plane (degrees, XYZ)
 RG_SUN = (-0.55, -0.42, 0.72)                # item 56: one light for the whole scene, high on the left and in front
 RG_PAD = (690.0, 64.0, 44.0)                 # the landing pad's deck (mid): flush with the regolith
 RG_DOCK = (690.0, 60.0, 45.0)                # where the shuttle stands on the pad (mid)
@@ -1119,7 +1119,7 @@ def rg_back(st, P):
     # (round 1: the belt's pebbles read as gravel floating over the moon; removed, the wheel alone gives the sky its scale)
     pt.flush(st)
     # (round 1: the giant sinks lower; the moonlet's farthest ridge, hazed, crosses its foot so it sets behind land)
-    ridge(st, mixc(RG["dust_dk"], P["skyBottom"], 0.5), -300, 1500, 40, 40, 1300, 41, lumps=9, jag=0.1, peaks=False)
+    ridge(st, mixc(RG["dust_dk"], P["skyBottom"], 0.5), -300, 1500, 40, 60, 1300, 41, lumps=9, jag=0.1, peaks=False)
 
 
 def rg_back_paint(arr, f, depth, normals):
