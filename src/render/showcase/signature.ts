@@ -423,7 +423,7 @@ export function signatureShow(content: CompiledContent, def: UnitDef, p: Pick<Tr
   if (beat?.k === 'spotting' && beat.gun) minX = gunX(p) - beat.gun.sizeLu * 0.6;
   if (beat?.k === 'firingLine') minX = L.heroX - PARTNER_GAP_LU - p.sizeLu * 0.6;
   // drop 3: a tank stands a little further right, a clump spreads about the dummy's spot, the bait's wave behind it
-  if (beat?.k === 'fuse' && beat.tank) maxX = L.dummyX + tankShift(beat.tank);
+  if (beat?.k === 'fuse' && beat.tank) maxX = L.dummyX + tankSpan(beat.tank);
   if (beat?.k === 'dive') maxX = L.dummyX + (beat.shape === 'strafe' ? beat.halfLu + STRAFE_PAST_LU : CLUMP_DX);
   if (beat?.k === 'primed') maxX = L.dummyX + WAVE_DX[1];
   if (formation) minX = Math.min(minX, L.heroX - PARTNER_GAP_LU * Math.max(1, formation.partners) - p.sizeLu * 0.6);
@@ -1241,8 +1241,8 @@ function square(p: TroopPlan, f: SigFormationShow, beats: Beat[], t0: number, re
 // ---------------------------------------------------------------------------------------------
 // Drop 3 (A18.17.18): Fuse, Dive, the hardlight wall, the Heal variants and the primed glint
 
-/** A dive's clump: two more dummies stand this far either side of the dummy's spot (lu). */
-const CLUMP_DX = 14;
+/** A dive's clump: two more dummies stand this far either side of the dummy's spot (lu), each readable on its own. */
+const CLUMP_DX = 24;
 /** A strafing plane flies on this far past the strip's end (lu). */
 const STRAFE_PAST_LU = 16;
 /** A strafe crosses its strip in this long, ms. */
@@ -1255,9 +1255,23 @@ const HEAL_SPOTS: readonly { dx: number; y: number }[] = [
   { dx: 60, y: -8 },
 ];
 
-/** How far right of the dummy's spot a tank stands, so its front is where the dummy's was (lu). */
+/**
+ * A tank's drawn half length by its body (a hull reaches about 1.2 times its collision half past its centre), and
+ * the dummy's own drawn front (lu).
+ */
+const TANK_DRAWN_K = 1.2;
+const DUMMY_FRONT_LU = 14;
+/** The tank's row: a step back in depth, so the bomber draws over its hull. */
+const TANK_ROW = -8;
+
+/** How far right of the dummy's spot a tank stands, so its drawn front is where the dummy's was (lu). */
 function tankShift(t: SigTroop): number {
-  return Math.max(0, Math.round((t.sizeLu - 24) * 0.5));
+  return Math.max(0, Math.round(t.sizeLu * TANK_DRAWN_K) - DUMMY_FRONT_LU);
+}
+
+/** The span a tank needs right of the dummy's spot, less the stage's own margin for the dummy's back (lu). */
+function tankSpan(t: SigTroop): number {
+  return tankShift(t) + Math.round(t.sizeLu * TANK_DRAWN_K) - 14;
 }
 
 /** A `fuse` event (its `blastTick` an offset in ms from the beat, which the stage turns into its tick). */
@@ -1287,7 +1301,7 @@ function fuse(p: TroopPlan, b: Extract<SigBeat, { k: 'fuse' }>, beats: Beat[], t
     vx = L.dummyX + tankShift(tank);
     const pace = Math.max(120, tank.pace);
     beats.push({ at: t, k: 'vanish', id: DUMMY_ID });
-    beats.push({ at: t, k: 'spawn', id: SIG_FOE, card: tank.card, side: 1, x: vx + ENTER_LU, pop: false });
+    beats.push({ at: t, k: 'spawn', id: SIG_FOE, card: tank.card, side: 1, x: vx + ENTER_LU, y: TANK_ROW, pop: false });
     beats.push({ at: t + 60, k: 'walk', id: SIG_FOE, toX: vx, speed: pace });
     t += 60 + flightMs(ENTER_LU, pace) + 250;
   }
@@ -1322,10 +1336,10 @@ function fuse(p: TroopPlan, b: Extract<SigBeat, { k: 'fuse' }>, beats: Beat[], t
 function dive(p: TroopPlan, b: Extract<SigBeat, { k: 'dive' }>, beats: Beat[], t0: number, reduce: boolean): number {
   const L = p.layout;
   const px = L.dummyX;
-  const spread = b.shape === 'strafe' ? Math.min(b.halfLu - 4, 22) : CLUMP_DX;
+  const spread = Math.min(b.halfLu - 6, CLUMP_DX);
   const extra = [
-    { id: SIG_FOE, x: px - spread, y: 10 },
-    { id: SIG_FOE + 1, x: px + spread, y: -9 },
+    { id: SIG_FOE, x: px - spread, y: 7 },
+    { id: SIG_FOE + 1, x: px + spread, y: -7 },
   ];
   const glint = (on: boolean): SigEvent => ev('primed', { id: HERO_ID, on });
   const mark = (phase: 'telegraph' | 'strike', inMs: number): SigEvent => ev('dive', { id: HERO_ID, phase, shape: b.shape, x: px * 1000, halfLu: b.halfLu, impactTick: inMs });

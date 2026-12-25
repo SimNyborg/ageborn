@@ -1,7 +1,9 @@
 # Signatures drop 3: UI-3's report (chips, glyphs, captions, card detail, showcase)
 
-**Status:** phases 1 (chips, glyphs, the Collection filter) and 2 (the captions) pushed; phases 3-4 under way. Branch `d3-ui` from
-`main-ipy06f` at 6159b8b (M0 merged). Brief: PLAN-3 6.8, the "now, behind the switch" part (section 4).
+**Status:** phases 1-4 pushed (chips and glyphs, captions, the Info preview beats, screenshots and the inertness
+proof). Branch `d3-ui` from `main-ipy06f` at 6159b8b (M0), with `main-ipy06f` 9f9bc0c merged in (G3a, F2 round 2).
+Brief: PLAN-3 6.8, the "now, behind the switch" part (section 4). No save change: the save is untouched, so no
+migration and no save-version bump.
 
 ## Phase 1: the variant chips, the Fuse and Dive glyphs, the Collection filter
 
@@ -89,6 +91,70 @@ K3b and C3a land (`src/tutorial/test/sigCaptions3.test.ts`):
 - Every number in these lines is checked against the drop-3 data by a test that runs once `contentFor({ signatures: 3
   })` exists (skipped until C3a: it reads `delayMs`, `telegraphMs` and the pulse's mark).
 
+## Phase 3: the Info preview's drop-3 beats
+
+`src/render/showcase/signature.ts` (with the UI's mirror in `src/ui/components/keyword.ts` and the caption in
+`CardShowcase.tsx`). Scripted streams, as drops 1 and 2: each beat emits the battle's event shapes (`fuse`, `dive`,
+`hardlight`, `primed`, plus hits, statuses and abilities), so VIEW-3's mapper cases and effects show in the showcase the
+day they land, with no change here.
+
+| Beat | Who | What plays |
+|---|---|---|
+| Fuse | Sticky Bomber | the age's tank (the Tankette) rolls up a row back; the swing sticks a charge (`fuse stuck`, in the hit's batch), it blows 2 s later (`fuse blast` and a heavy blast hit); the second charge sticks as the first blows, the thrower is stunned and it fizzles (`fuse dud`) |
+| Dive (bomb) | Dive Bomber | two more dummies join the dummy in a clump; the glint; the lock (`dive telegraph`, the glint goes dark), the plane flies to the point over the telegraph and the bomb lands on all three (`dive strike`) |
+| Dive (strafe) | the Strafer (fixture: the Star Fighter) | the same clump spread along the strip; the strafe runs left to right and hits each as it passes |
+| Hardlight Cover | the Barrier Trooper (Future) | the Cover beat's three glances, then the age's EMP troop walks up and pulses (`abilityUsed emp`, `hardlight on:false`); two shots pass the dark wall and hit the dummy behind it; the wall comes back on (`hardlight on:true`) and the next shot glances again. A Cover troop without the switch keeps drop 1's beat |
+| Heal `repair` / `mend` | Repair Drone, the mender (fixture: Bio-Weaver) | two hurt allies ahead of the healer, the one its tags skip first; it moves past that one and heals the one they fit, three pulses |
+| Primed bait | a primed card whose family has no beat (the Sky Hermit, the EMP Saboteur, the Chrono Titan) | the glint; a lone bait dummy walks in and the cycle (the ring, the pulse) is spent on it, the glint goes dark (the pulse marks it); the wave walks in behind it while the card is spent |
+
+- **Flyers:** a flyer gets a beat only for Dive or a drone's Heal variant (`AIR_BEAT_FAMILIES`), never a formation; every
+  other flyer, the Sky Fortress's `carpet` and the Gyrocopter included, keeps none (as drops 1 and 2). A plain Heal and
+  the Summon variants get no beat.
+- **Due ticks:** a scripted event's `blastTick`, `impactTick` and `untilTick` are written in ms from the beat; the stage
+  turns them into its own ticks in the batch (a test checks the charge's blast tick is 40 ticks after it stuck, and the
+  blast comes on it). Extra training dummies now take the row their spawn beat gives (no earlier beat passes one).
+- **Reduce motion:** the pose and the chip only: the stuck charge and the dud, the clump under the shadow and the
+  strike where they stand, the wall off and on, the healer's one pulse, the glint on and off. No runs, swings or shots.
+- **Lengths:** 3.6-7.7 s (the Fuse longest: it keeps the real 2 s fuse twice, since the caption teaches it). The wall's
+  3 s off shows as 1.8 s, like the stage's compressed ranges.
+- **The caption** names the variant (`kw.heal.repair.name`) with its glyph; the hardlight wall's caption stays Cover's.
+- **Tests:** `src/render/showcase/test/signature3.test.ts` (14) on `drop3Show.ts` (the UI fixture plus the fields of
+  A18.17.18 the beats read): each beat's events and timing, Reduce motion, the window and framing, the parts equal to the
+  UI's on every card, the stage playing each beat to its end (and in Reduce motion) leaving no extra actor, the due
+  ticks, and no live, drop-1 or drop-2 card getting a drop-3 beat, event or variant part.
+- **What is not visible yet:** the charge, its fuse and blast, the shadow and the dive pose, the wall's flicker, the
+  glint: VIEW-3's mapper cases and effects. Until they land the beats show the actors, the moves, the hit flashes, the
+  stun and the EMP ring, and the caption.
+
+## Phase 4: screenshots, the real sim, the inertness proof
+
+**Screenshots** on a local, uncommitted tree: `d3-ui` with `d3-content` (C3a), `d3-sim-a` (K3a) and `d3-sim-b` (K3b)
+merged, and the dev screens page patched to compile `contentFor({ signatures: 3 })` with `?sig=3` (that page plays live
+content otherwise). In `docs/signatures/reports/d3-ui/`:
+- `fuse-844.png` (six moments: the tank in, the stick, the blast, the second stick, the stun, the dummy back),
+  `fuse-1280.png`;
+- `dive-844.png` (the clump forms, the plane flies to it, the bomb hits all three, the clump breaks), `dive-1280.png`,
+  `dive-reduce-844.png` (Reduce motion);
+- `chips-filter.png` (the album's keyword filter with Fuse and Dive at 2x); `sky-fortress-844.png` (Flying chip, no
+  beat).
+
+What I changed after looking: the tank first stood on the bomber (placed by its collision size; its hull is drawn much
+longer), so it now stands by its drawn length, a row back, with the stage framing its whole hull; the clump's three
+dummies read as one blob at 14 lu, so they stand 24 lu apart on two rows. Lite was not shot separately: no beat branches
+on it. The Future's beats (the hardlight wall, the Heal variants, the bait) were checked only in tests: their cards
+have no drop-3 data until C3b.
+
+**Modern on the real sim** (same local tree, C3a data): in a 60-troop Modern battle the sim emitted 22 charges stuck,
+11 blasts, 11 duds, 6 dives (telegraph and strike) and 6 glints, and `SignatureCaptions` showed the Dive caption at
+tick 80 and the Fuse caption at tick 180, each once. C3a's numbers (the 2 s fuse, the 2 s telegraph) match the caption
+text, and the number test that waited for drop 3 passes there. The showcase's parts equal the UI's on every Modern card,
+and the Sticky Bomber and the Dive Bomber play their beats on the real rows. All my test files pass on that tree (336
+tests, none skipped).
+
+**Inertness:** `src/tutorial/test/ui3Inert.test.ts` plays a live, a drop-1 and a drop-2 match (seed 7, balanced
+against rush, each to its end in the last age) and pins their final hashes, recorded on `main-ipy06f` 9f9bc0c; `d3-ui`
+gives the same three. UI-3 touches no file under `sim`, `ai`, `meta` or `content`; SIM_VERSION is unchanged.
+
 ## Decisions (phase 1)
 
 - **A variant chip has its own glyph**, not the family's: the chip exists to tell two cards of one age apart, and two
@@ -97,14 +163,45 @@ K3b and C3a land (`src/tutorial/test/sigCaptions3.test.ts`):
 - **The filter key is a string** (`heal.repair`), not a pair, so the album's state, test ids (`dex-kw-heal.repair`) and
   sort stay as simple as before.
 
+## Decisions (phase 3)
+
+- One scripted stream per kind, with the age's own cards where the content has them (its tank, its EMP troop, its tagged
+  allies) and the training dummy otherwise.
+- A primed diver glints inside its dive beat and goes dark at the lock; the separate bait scene is for primed cards
+  whose family has no beat of its own.
+- The UI's `signatureParts` applies the same three rules as render (a family with a beat, a Heal variant, a primed card
+  with a cycle), and a test checks both agree on every card of every content.
+
 ## Requests
 
 - `docs/requests/sig3-ui-variant-keys.md` to CONTENT-3: `signatureStringKeys` should list the variant keys (a proposed
   diff for `keys.ts` and `drops.ts`), and the `kw.fuse`, `kw.dive` and four variant strings are CONTENT-3's.
 
-## Not done yet (this push)
+## Waiting on others
 
-- Phase 3: the Info preview beats on scripted streams. Phase 4: screenshots at
-  844 x 390 and 1280 x 720 on a drop-3 preview.
-- Waiting on others: Modern on the real sim (K3a, K3b, C3a); the Future's checks (C3b, item 15's `ArtAge`); the War
-  Path teaching nodes (a dev patch for the switch-on commit).
+- **The Future** (the hardlight wall, the Heal variants, the bait on the Sky Hermit and the EMP Saboteur, the Summon
+  variants' chips on screen): C3b and item 15's `ArtAge`. The beats and captions are built and tested on the fixture.
+- **The strings** `kw.heal.repair`, `kw.heal.mend`, `kw.summon.decoys`, `kw.summon.brood` (name and rule): CONTENT-3,
+  with C3b. Until then a variant chip would show its key; no live screen shows one.
+- **The effects** (the charge, the shadow, the strip, the wall's flicker, the glint): VIEW-3.
+- **The War Path teaching nodes:** not started. They stay a dev patch until the switch-on commit, and the Fuse and Dive
+  node needs C3a merged (the Hermit's needs C3b); I will write the patch once C3a is on `main-ipy06f`.
+
+## Questions for the lead
+
+1. CONTENT-3's question 3 (`kw.flying.carpet.name`): the UI does not read it. Flying's variant keeps the plain Flying
+   chip (`PLAIN_CHIP_FAMILIES`), so the key is harmless but unused; drop it or keep it for the integrity count, as you
+   prefer.
+2. The Fuse beat stages the charge on the Tankette (the age's first armored mech troop), which widens the showcase's
+   stage while it plays (the hull is long). The alternative is the training dummy, which keeps the frame but hides the
+   ×3 against hulls the card is about. I kept the tank; say if the frame matters more.
+3. The War Path nodes: one Modern node for Fuse and Dive, one Future node for the Hermit's pulse, as PLAN-3 6.8 lists.
+   Confirm I should write them as a patch file in `docs/requests/` (my reading of "a dev patch"), not on a branch.
+
+## Commits
+
+- `9ea0c33` phase 1: variant chips, the Fuse and Dive glyphs, the Collection filter.
+- `7d69330` phase 2: the first-seen captions.
+- `20d5aa6` phase 3: the Info preview's drop-3 beats.
+- `d5104e1` merge of `main-ipy06f` 9f9bc0c.
+- phase 4: framing fixes after the screenshots, the inertness proof, this report and the screenshots.
