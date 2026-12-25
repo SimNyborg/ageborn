@@ -77,6 +77,8 @@ import './hud.css';
 export const WIDE_HUD_PX = 900;
 /** Screens shorter than this are phones (A17.7): the 44 px top band and the 94 px tray. */
 export const PHONE_HUD_PX = 500;
+/** The ink ring (1.5 px box-shadow, hud.css) the minimap strip and its base medallions draw outside their boxes. */
+const BAR_RING_PX = 1.5;
 /** How long the gold counter bumps after coins fly in. */
 const GOLD_BUMP_MS = 320;
 
@@ -463,7 +465,11 @@ export function Hud(props: HudProps) {
         const mm = el.querySelector<HTMLElement>('.hud-mm-strip');
         const topBottom = Math.max(topEl.current ? topEl.current.getBoundingClientRect().bottom : o.top, mm ? mm.getBoundingClientRect().bottom : o.top) - o.top;
         const trayTop = trayEl.current ? trayEl.current.getBoundingClientRect().top - o.top : o.height;
-        if (topBottom > 0 && trayTop > topBottom) view.setHudInsets({ top: Math.round(topBottom), bottom: Math.round(o.height - trayTop) });
+        // The war bar's drawn bottom: the strip's and its base medallions' boxes plus their ink rings (the medallions
+        // stand 4-6 px below the strip). The backdrop's skylines keep their clearance from it (owner item 56).
+        let bar = topBottom;
+        if (mm) for (const b of [mm, ...el.querySelectorAll<HTMLElement>('.hud-mm-base')]) bar = Math.max(bar, b.getBoundingClientRect().bottom - o.top + BAR_RING_PX);
+        if (topBottom > 0 && trayTop > topBottom) view.setHudInsets({ top: Math.round(topBottom), bottom: Math.round(o.height - trayTop), bar: Math.ceil(bar) });
       }
     };
     measure();
