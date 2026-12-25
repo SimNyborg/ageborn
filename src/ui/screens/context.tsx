@@ -9,7 +9,7 @@ import type { SaveDoc } from '@/contracts';
 import type { ReadonlySignal } from '@preact/signals';
 import { createContext } from 'preact';
 import { useContext } from 'preact/hooks';
-import type { PortraitFn, Translate } from '../components/kit';
+import type { DropPortraitFn, PortraitFn, Translate } from '../components/kit';
 import type { ToastStore } from '../components/Toasts';
 import type { Router } from '../router';
 import type { UiServices } from './services';
@@ -25,6 +25,8 @@ export interface UiEnv {
   router: Router;
   services: UiServices;
   portrait: PortraitFn | null;
+  /** Optional: lets the art provider go of a portrait size a long list no longer shows (its `dropPortrait`). */
+  dropPortrait?: DropPortraitFn;
   toasts: ToastStore;
   /** Optional UI sound hook (ui-plan 5.4): the app passes the audio service's `play`. */
   sound?: (id: string, o?: { pitchBp?: number }) => void;

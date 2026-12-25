@@ -15,6 +15,7 @@ import type {
   HudCard,
   HudFort,
   HudLaneFort,
+  HudLead,
   HudModel,
   HudPowerSlot,
   HudResearch,
@@ -159,6 +160,31 @@ function laneFortsOf(state: Readonly<SimState>, config: Readonly<MatchConfig>, s
     });
   }
   return out;
+}
+
+/** My lead for the HUD (queue item 28 prototype): straight from the observation. */
+function hudLead(state: Readonly<SimState>, side: Side, o: NonNullable<Observation['me']['lead']>, foe: { id: number; armed: boolean } | null, strikeReloadMs: number): HudLead {
+  // the frontmost own ground troop (the sim has the last word on who can be led: a levy is refused)
+  let frontId: number | null = null;
+  let best = -1;
+  for (const u of state.units) {
+    if (u.side !== side || u.hp <= 0 || u.mode === 'dying' || u.air || u.fort || u.summoned) continue;
+    const p = side === 0 ? u.x : LANE_MLU - u.x;
+    if (p > best) {
+      best = p;
+      frontId = u.id;
+    }
+  }
+  return {
+    ringMs: o.ringMs,
+    ringMaxMs: o.ringMaxMs,
+    startMinMs: o.startMinMs,
+    strikeInMs: o.strikeInMs,
+    strikeReloadMs,
+    led: o.led ? { id: o.led.id, dir: o.led.dir, armed: o.led.armed } : null,
+    foeLed: foe ? { id: foe.id, armed: foe.armed } : null,
+    frontId,
+  };
 }
 
 /** HUD refresh rate (B6). */
@@ -468,6 +494,7 @@ export function buildHudModel(src: HudSource, extras: HudExtras, side: Side = 0,
       lastStand: me.lastStand,
       lastStandManual: config.training?.manualLastStand?.[side] ?? true,
       cards,
+      ...(obsMe.lead && config.lead ? { lead: hudLead(state, side, obsMe.lead, obs.foe.lead ?? null, config.lead.strikeReloadMs) } : {}),
     },
     foe: {
       label: config.sides[foeSide].label,

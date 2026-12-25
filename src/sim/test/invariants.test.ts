@@ -2,7 +2,10 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import type { Command, Observation, Side, Sim } from '@/contracts';
 import { LANE_MLU, randInt, seedSfc32 } from '@/core';
+import { LEAD_TUNING } from '@/content/lead';
 import { simCtx } from '../debug';
+import { isLed } from '../leadRules';
+import { unitRules } from '../units';
 import { xpCapOf } from '../state';
 import { STRATEGIES, fixture, matchConfig, runMatch, scriptedPlayer, sideConfig } from './helpers';
 
@@ -145,6 +148,72 @@ describe('fast-check invariants (B13)', () => {
         },
       ),
       { numRuns: 20, seed: 20260927 },
+    );
+    expect(true).toBe(true);
+  }, 60000);
+});
+
+describe('fast-check lead invariants (queue item 28, 6.16)', () => {
+  /** Random lead commands at any unit id (own, foe, air, forts, gone) and any direction, as fast as every tick. */
+  function leadChaos(side: Side, seed: number): (obs: Observation) => Command[] {
+    const rng = seedSfc32(`leadchaos:${seed}:${side}`);
+    return (obs) => {
+      if (randInt(rng, 3) !== 0) return [];
+      const ids = obs.units.map((u) => u.id);
+      const pick = ids.length > 0 && randInt(rng, 6) !== 0 ? (ids[randInt(rng, ids.length)] as number) : randInt(rng, 400) - 5;
+      switch (randInt(rng, 4)) {
+        case 0:
+          return [{ t: 'lead', side, id: pick }];
+        case 1:
+          return [{ t: 'leadMove', side, dir: (randInt(rng, 3) - 1) as -1 | 0 | 1 }];
+        case 2:
+          return [{ t: 'leadStrike', side }];
+        default:
+          return [{ t: 'leadEnd', side }];
+      }
+    };
+  }
+
+  function checkLead(sim: Sim): void {
+    const ctx = simCtx(sim);
+    const rules = ctx.lead;
+    if (!rules) fail('no lead rules');
+    for (const side of [0, 1] as const) {
+      const l = ctx.s.sides[side].lead;
+      let led = 0;
+      for (const u of ctx.s.units) if (isLed(ctx, u) && u.side === side) led += 1;
+      if (led > 1) fail(`${led} led troops side ${side}`);
+      if (!l) continue;
+      if (l.ring < 0 || l.ring > rules.ringMax) fail(`ring ${l.ring} side ${side}`);
+      if (l.id === 0) continue;
+      const u = ctx.s.units.find((x) => x.id === l.id);
+      if (!u) fail(`led ${l.id} gone at ${ctx.s.tick}`);
+      if (u.side !== side) fail(`led ${u.id} not own`);
+      if (u.air || u.fort) fail(`led ${u.card} air ${u.air} fort ${!!u.fort}`);
+      if (unitRules(ctx, u).levy) fail(`led levy ${u.card}`);
+    }
+  }
+
+  it('at most one led troop per side, the ring within [0, max], never a led flier, fort or levy', () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 1, max: 1_000_000 }), fc.constantFrom(...Object.keys(STRATEGIES)), fc.constantFrom(...Object.keys(STRATEGIES)), (seed, s0, s1) => {
+        const cfg = matchConfig({
+          seed,
+          format: 'short',
+          sides: [sideConfig(fixture, { plan: { epic: true, legendary: true }, level: 7 }), sideConfig(fixture, { isBot: true })],
+          training: { script: Array.from({ length: 10 }, (_, i) => ({ tick: 1 + i * 300, side: (i % 2) as Side, grantGold: 3000 })) },
+          lead: { ...LEAD_TUNING },
+        });
+        runMatch(
+          cfg,
+          [
+            both(both(scriptedPlayer(fixture, 0, seed, STRATEGIES[s0]!), chaos(0, seed)), leadChaos(0, seed)),
+            both(both(scriptedPlayer(fixture, 1, seed + 7, STRATEGIES[s1]!), chaos(1, seed)), leadChaos(1, seed)),
+          ],
+          { maxTicks: 3000, onTick: (sim) => checkLead(sim) },
+        );
+      }),
+      { numRuns: 15, seed: 20261224 },
     );
     expect(true).toBe(true);
   }, 60000);

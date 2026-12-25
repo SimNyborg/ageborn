@@ -34,6 +34,7 @@ import { matchMods, type MatchMods } from './modifiers';
 import { emptySideFx, unlockPositions, type SideFx, type UnitFx } from './researchRules';
 import type { ShotPath } from './pathRules';
 import { rulesFor, type AreaKind, type AttackRules, type EconRules, type EscalationRt, type FormatRules, type SimRules, type StatusRules } from './rules';
+import { compileLead, type LeadRt, type LeadRules } from './leadRules';
 import { createSpatial, type SpatialIndex } from './spatial';
 
 /** No target (ids start at 1). */
@@ -71,6 +72,8 @@ export interface AttackRt extends AttackState {
   focusId?: number;
   focusStep?: number;
   focusTick?: number;
+  /** Lead a troop (queue item 28 prototype): the pending swing is a strike swing (attack 0 of a led troop; hashed when present). */
+  strikeSwing?: boolean;
 }
 
 export interface UnitRt extends UnitState {
@@ -220,6 +223,8 @@ export interface ProjectileRt extends ProjectileState {
   focusBp?: number;
   /** Rampage (A18.17.17): extra targets for the shot's area (set on rampaging shots only, hashed then). */
   extraTargets?: number;
+  /** Lead a troop (queue item 28): a strike shot's multiplier for its homing primary, bp (strike shots only, hashed then). */
+  strikeBp?: number;
 }
 
 export interface CastRt extends PowerCastState {
@@ -265,6 +270,8 @@ export interface SideRt extends SideState {
   markHp: number;
   /** Mount of the marked turret (−1 when none): it cannot be sold or modernised. */
   markMount: number;
+  /** Lead a troop (queue item 28 prototype): created by the side's first accepted `lead`, hashed from then on. */
+  lead?: LeadRt;
 }
 
 export interface SimStateRt extends SimState {
@@ -337,6 +344,11 @@ export interface Impact {
   focusBp?: number;
   /** Rampage (A18.17.17): targets added to the area's count (cleave, pierce, chain) or cap (splash, follow-behind, line). */
   extraTargets?: number;
+  /**
+   * Lead a troop (queue item 28): a strike's multiplier on the primary, bp. It applies to braced troops too; with a
+   * first-hit or charge bonus the larger that applies to the target is used, never both (`damage.ts`).
+   */
+  strikeBp?: number;
   /** Turret paths and War Council III (queue item 12 prototype, `paths.ts`); absent unless in use. */
   path?: ShotPath;
 }
@@ -406,6 +418,8 @@ export interface Ctx {
   forms: Map<number, number>;
   /** The Legion's shells at the last testudo pass (A18.17.6; `systems/testudo.ts`), for `formed` / `unformed`; never hashed. */
   shells?: Map<number, { side: Side; key: string }>;
+  /** Lead a troop (queue item 28 prototype): the compiled tuning, or null when the match does not allow leading. */
+  lead: LeadRules | null;
 }
 
 /** Creates the context and the tick-0 state for a match. */
@@ -539,6 +553,7 @@ export function createCtx(cfg: MatchConfig): Ctx {
     contact: new Map<number, number>(),
     coverers: [[], []],
     forms: new Map<number, number>(),
+    lead: compileLead(cfg.lead),
   };
 }
 

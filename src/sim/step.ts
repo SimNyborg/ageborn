@@ -16,6 +16,7 @@ import { economySystem } from './systems/economy';
 import { formationSystem } from './systems/formations';
 import { fortDecaySystem, fortSpawnSystem, trapSystem } from './systems/forts';
 import { impactSystem } from './systems/impacts';
+import { leadSystem } from './lead';
 import { lastStandSystem } from './systems/laststand';
 import { movementSystem } from './systems/movement';
 import { overrunSystem } from './systems/overrun';
@@ -63,6 +64,7 @@ export function stepTick(ctx: Ctx, cmds: readonly TimedCommand[]): SimEvent[] {
   impactSystem(ctx); //                          knockback and pulls; then fort
   fortDecaySystem(ctx); //                       decay (A16.14.2)
   deathSystem(ctx); //                       14. deaths, bounties, on-death effects, compaction
+  leadSystem(ctx); //                            then the lead's ring and a dead leader (queue item 28; off by default)
   testudoSystem(ctx); //                     15. the testudo's phases (A18.17.6), then movement
   movementSystem(ctx);
   winSystem(ctx); //                         16. win check

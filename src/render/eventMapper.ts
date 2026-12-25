@@ -1347,6 +1347,12 @@ export class EventMapper {
         if (u) this.rule('sig.rampage', { at: { k: 'unit', id: ev.id, part: 'feet' }, opts: { stacks: ev.stacks, heightLu: bodyHeightOf(C.units[u.card]), dir: dirOf(u.side) }, x: u.x, gapKey: String(ev.id) }, out);
         return;
       }
+      // Lead a troop (queue item 28 prototype): the battle view draws the plume, the ring and the strike itself.
+      case 'leadStarted':
+      case 'leadEnded':
+      case 'leadMoved':
+      case 'strikeArmed':
+      case 'struck':
       case 'turretRanked':
       case 'revived':
         // Queue item 12 prototype: drawn by the Council marks (`src/render/councilMarks.ts`, phase 3) from state, no event cue yet.
@@ -1395,8 +1401,16 @@ export class EventMapper {
 
   /** An attack starts (A18.17.3): a charge swing or a shove swing waits for its hit; an aimed shot shows its aim. */
   private sigAttack(ev: Extract<SimEvent, { e: 'attackStarted' }>, u: UnitInfo, atk: AttackDef | undefined, unit: (id: number) => UnitInfo | undefined, out: ViewAction[]): void {
-    if (ev.charge || ev.shove) {
-      this.sig.swing(ev.id, { targetId: ev.targetId, impactTick: ev.tick + ev.windupTicks, charge: ev.charge === true, shove: ev.shove === true, knockback: atk?.shove?.knockback ?? 0 });
+    if (ev.charge || ev.shove || ev.strike) {
+      // a lead's strike (queue item 28 prototype) plays as a shove swing: the heaviest attack variant, and a stagger
+      this.sig.swing(ev.id, {
+        targetId: ev.targetId,
+        impactTick: ev.tick + ev.windupTicks,
+        charge: ev.charge === true,
+        shove: ev.shove === true || ev.strike === true,
+        ...(ev.strike ? { strike: true } : {}),
+        knockback: ev.strike && !ev.shove ? 0 : (atk?.shove?.knockback ?? 0),
+      });
     }
     // drop 2, Focus (A18.17.17): from the second consecutive hit on one target the bite glows hotter step by step, and
     // the drill's whine climbs (a first hit, step 1, is a plain swing)
@@ -1436,6 +1450,10 @@ export class EventMapper {
     if (swing?.charge) {
       // the charge hit: a heavy impact with a short hit-stop on both, thrown dust and pebbles, a kick along the blow
       this.rule('sig.charge.hit', { at: h.at, victim: ev.targetId, attacker: ev.sourceId, ...(h.dir ? { dir: h.dir } : {}), opts: { dir: h.dirX, size: SIZE_CODE[bodySizeOf(h.aDef)] }, x: h.x, ...(h.contact ? { contact: h.contact } : {}) }, out);
+    }
+    if (swing?.strike && !swing.charge) {
+      // Lead a troop (6.11): the strike lands as a heavy blow, a short hold on both and a kick along it
+      this.rule('lead.strike.hit', { at: h.at, victim: ev.targetId, attacker: ev.sourceId, ...(h.dir ? { dir: h.dir } : {}), opts: { dir: h.dirX, size: SIZE_CODE[bodySizeOf(h.aDef)] }, x: h.x, ...(h.contact ? { contact: h.contact } : {}) }, out);
     }
     if (swing?.shove) {
       // the shove: dust at the target's feet along the push, its knockback drawn as a slide (the view); one that pushes

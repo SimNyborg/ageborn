@@ -57,6 +57,11 @@ Brief: `docs/art-round/polish-1.md`; shared rules: `docs/art-round/COMMON.md`. T
   8208: ui-budget, memory.spec) and `dist10b` (the final tree: hud.spec); scratch `S/polish/j10/`, shots
   `S/polish/shots10/`, boards `S/polish/boards10/`. `main-ipy06f` c42faf0 merged before the last runs (da7ca65).
   **Job 10 done 12:12 UTC**; servers stopped by PID.
+- **Job 11** (2026-12-24, from 12:15 UTC; `orch-check` a4d632b merged, 060d4f0): four follow-ups for the release after
+  R2, section 15. The before tree `S/polish/before11` and its build `S/polish/dist11-before` (on 8208), the worktree on
+  8206; scratch `S/polish/j11/`, boards `S/polish/boards11/`. Light probes only while R2 was being verified; the
+  e2e runs and the scroll proof once the machine was quiet (load 1-2). The production builds `S/polish/dist11d` (the
+  tree, on 8207) and `dist11-before` (on 8208). **Job 11 done 14:30 UTC**; servers stopped by PID.
 
 ## 1. Fonts (T-U1)
 
@@ -1011,6 +1016,368 @@ its weapon goes by the weapon (Sling, Belly Bow, Longbow, Crossbow, Harpoon, Lan
 "Sergeant" now stands for a Medieval and a Modern card, as "Grenadier" does for a Gunpowder and a Modern one (job 9):
 a deck is one age, so they never share a tray. Seen in the set (2): the trays below.
 
+## 15. Job 11: a long list's portraits, the left cluster on notched iPhones, T-R4, the tray's tap
+
+The orchestrator's job 11: four follow-ups for the release after R2, in order.
+
+### Item 1: the Collection asks only for the portraits near its screen (3340669)
+
+A 3x iPhone held about 30 MB of portraits in the Collection, because every tile asked for its full measured size as
+soon as it mounted. Now a tile in a scrolled list (`usePortraitPx(..., near)`, used by `CardArt`) watches its
+scroller (the nearest scrolling ancestor, `.ui-screen__body` here) with two IntersectionObservers: within two screens
+(a 200 % margin) it asks for a 48 px preview, within half a screen (50 %) for its measured size. The tiles further away
+got their previews one or two at a time while the page was idle (`requestIdleCallback`, or a 60 ms timer in Safari);
+REVIEW's R3 check replaced that: every tile now asks for its preview as it mounts (below). A tile shows the same
+picture at another size while a size loads, so a preview is replaced in place.
+
+Settled memory at 844 x 390 on 3x (`S/polish/j11/settle.mjs`, the encodes counted at the canvas): before (a4d632b)
+272 portraits at full size, 29,137 KB; after, 2 s after opening 16 at full size (2,100 KB) and 57 previews, at 20 s
+16 at full size and 265 previews (1,662 KB): about 3.8 MB in all, 87 % less.
+
+**The scroll proof** (c087362; production builds, `S/polish/j11/coll.mjs` through `quiet.sh` at load 0.6-1.5, a fresh
+page per run, scrolling from 2 s after opening, the hardest moment for lazy portraits; logs
+`S/polish/logs/j11-scroll{,-b,-c}.log`). The first run showed a cost: a 3000 px/s fling drew a portrait for every tile
+it passed and fell to 12.8 fps. A long list's starts now share a per-frame budget (`PORTRAIT_FRAME_BUDGET`: at most 2
+a frame, a preview a quarter), and a tile flung past before its turn starts nothing. With it, on the Collection's 272
+cards ("glyph" frames: a tile on screen without its portrait yet, its frame, cost, name and class glyph showing):
+
+| 844 x 390, 3x | before (a4d632b) | after |
+|---|---|---|
+| on opening | 272 portraits, 29,137 KB | 96-100, about 2.6 MB |
+| 300 px/s | 59.3 fps, no glyph frame | 59.4 fps, no glyph frame |
+| 600 px/s | 58.1 fps, none | 58.6 fps, none |
+| 1500 px/s | 55.8 fps, none | 54.4 fps, none (previews in 4 of 172 frames) |
+| 3000 px/s (a hard fling) | 53.2 fps, none | 36.8 fps, glyphs in 18 of 60 frames (at most 17 tiles), previews in 53 |
+| a jump to the end | none | glyphs for 18 of 120 frames (about 0.3 s), all drawn within 2 s |
+| settled 20 s, then 300 px/s | (as opening) | 3.75 MB, every tile drawn; 59 fps, none |
+
+At 1280 x 720 on 2x: 1500 px/s 51.7 fps (before 55.7), no glyph frame; a jump to the end shows glyph tiles for 33
+of 120 frames (about 0.55 s), none after 2 s. So scrolling at reading and flick speeds never shows a tile without
+its art; a hard fling or a jump in the first seconds after opening shows previews and, for a moment, glyph tiles,
+and none once the idle previews have run (about 20 s). One more cost, for the visuals' owner: a scroll through the
+whole list draws every tile's full size, and the provider's portrait cache keeps each (about 22.9 MB after a scroll
+to the end), so the saving holds for the screens a player has not scrolled to. A bound on that cache is requested
+(`docs/requests/polish-portrait-cache-bound.md`).
+
+### REVIEW's R3 check of item 1 (S2), and the UI side of the cache bound
+
+REVIEW's early R3 verdict asked three things of item 1:
+- every tile's 48 px preview within about a second of opening, so a hard fling meets previews and never bare tiles;
+- no full size started while the list moves faster than about 2000 px/s;
+- with SIG-ART's byte-bounded provider cache (e48d388, merged as 9128ec4), the UI side bounded too.
+
+The scroll proof above started its scrolls 0.6 s after its wait, so "from 2 s" there means 2.6 s after the first
+portrait showed. Below, every time says what it counts from.
+
+**What changed** (all in `src/ui/components/portraitPx.ts` and `kit.ts` unless named):
+- **Every tile asks for its preview as it mounts** (8a50c0e). The tiles within two screens of the view jump the line,
+  and a near-line start is skipped once its tile has left the zone (4a6b7b0): a fling's passed tiles wait in list
+  order. The idle-time previews are gone.
+- **No full size while flung** (8a50c0e). A full size waits while the scroller moves faster than 2000 px/s. The speed
+  is smoothed over the scroller's own scroll events and reads 0 after 120 ms without one, so the tiles where a fling
+  comes to rest start at once.
+- **The frame ration** (4a6b7b0): the full sizes about to show go first, 2 a frame, then up to 8 previews. Two other
+  ways were measured and dropped:
+  - a separate allowance of 12 previews beside the full sizes (8a50c0e) finished the previews no sooner (2.01 against
+    2.05 s from the list's mount). It drew the view later (533 against 338 ms), with more frames over 100 ms in the
+    first 3 s (10 against 4);
+  - at most 6 previews in flight ran the opening at 53 fps, but the previews took 2.3 s and early flings outran them.
+- **The UI's caches within byte bounds** (8fa0b90): full sizes 8 MB, previews 4 MB apart, so a run of full sizes
+  never pushes the previews out, and the latest of each picture 4 MB.
+- **A far tile goes back to its preview** (8fa0b90, 244aab5). Two screens away, a tile on its full size goes back to
+  its 48 px preview. `usePortrait`'s `release` lets go of the replaced size in the kit, and in the provider through
+  `dropPortrait`. That is duck-typed and passed through the screens' environment (`context.tsx`, `ScreenHost.tsx`),
+  `MetaHost.tsx` and the dev screens page. The tile asks for its full size again once it is about to show.
+- **One observer per scroller, one zone per tile** (e834bf4). Every tile kept watching both zones and cost the
+  300 px/s scroll 40 fps against 53. Now each scroller and margin has one IntersectionObserver, and a tile is watched
+  only for what it waits for:
+  - until its preview, whether it is near;
+  - on its preview, whether it is about to show;
+  - on its full size, whether it is two screens away.
+- **Never bare while a size loads** (e834bf4). The meanwhile picture is the latest shown, else the preview, else what
+  the tile shows now. The latest-of-each-picture cache could have let a preview go: one back pass showed a tile
+  without its art for a frame.
+
+**Why not "within a second" from the UI side.** A Chromium trace of the Collection's first 2.5 s at 844 x 390 on 3x
+(`S/polish/j11/trace.mjs`): the main thread was busy for 1,768 ms, and 648 ms of it went to "Decode Image" (736
+slices). Every portrait, preview or full size, decoded its card's two 320 px stills on the main thread. So a preview
+costs nearly what a full size costs, and the previews were in about 2.0 s after the list mounted at desktop speed,
+however they were paced. The fix is the visuals' (`docs/requests/polish-portrait-still-decode.md`). SIG-ART's first
+answer, decoding the stills off the main thread, was tried below and does not ship: at 4x CPU it made REVIEW's case
+worse. SIG-ART builds the request's second option instead: a 48 px preview sheet, `portrait({ ..., preview: true })`,
+2 decodes in place of about 320. Switching the list's tiles to it is POLISH's follow-up.
+
+**The UI side's bound, before SIG-ART's decode** (e834bf4 against 9128ec4, the provider's bound alone). The game's
+Collection, 300 px/s to the end and back to the top (SIG-ART's script with the memory read after a forced collection,
+`S/polish/j11/scroll2.mjs`; `quiet.sh`; log `S/polish/logs/j11-scroll2-k.log`). "Blank" counts the frames with a tile
+on screen without its art. "Strings" is CDP's `backingStorageSize`. A portrait's data URL is an external string:
+holding 510,448 bytes of data URLs leaves `usedSize` flat and raises `backingStorageSize` by exactly that much. So the
+heap of about 44 MB read before (`usedSize`) never saw the portraits.
+
+| | e834bf4 (the UI's bound) | 9128ec4 (the provider's bound alone) |
+|---|---|---|
+| 844 x 390, 3x: blank frames, down / back | 0 / 0 | 0 / 0 |
+| fps, down / back | 51.0 / 52.4 | 51.8 / 55.3 |
+| the provider's portraits after the round trip | 5.06 MB (476 dropped) | 23.99 MB (195 evicted) |
+| strings after the round trip (opening: 73.9 MB) | 78.62 MB | 97.34 MB |
+| 1280 x 720, 2x: blank frames, down / back | 0 / 0 | 0 / 0 |
+| fps, down / back | 30.7 / 31.6 | 31.8 / 37.4 |
+| the provider's portraits after the round trip | 7.56 MB (408 dropped) | 23.97 MB (3 evicted) |
+| strings after the round trip (opening: 75.0 MB) | 80.88 MB | 94.55 MB |
+
+The way back draws again the full sizes the bound let go of, which costs some frames at 1280 x 720.
+
+**What ships: d36710d, without the decode, at CPU x1** (`quiet.sh`; logs `S/polish/logs/j11-final-r3-d6fd.log`
+for the opening, `j11-ship-x1.log` for the flings, `j11-scroll2-k.log` for the round trip above). The opening, from
+the Collection list's mount (`open2.mjs`, 844 x 390 on 3x, medians of 3 runs, load 0.3): first portrait 163 ms, every
+tile in view 214 ms, all 272 drawn 1,437 ms (171 at 1 s), 46 fps over the first 3 s, 10 frames over 50 ms. Flings and
+jumps (`coll.mjs`, the dev Collection; "glyph" frames show a tile without its art):
+
+| starting after the first portrait | 844 x 390, 3x | 1280 x 720, 2x |
+|---|---|---|
+| 0.3 s, 3000 px/s | no glyph frame, 27.2 fps | 9 frames with at most 4 tiles, 16.7 fps |
+| 0.3 s, a jump to the end | the view bare for 13 of 120 frames, all drawn within 2 s | 25 of 120 frames, all drawn within 2 s |
+| 1.6 s, 3000 px/s and a jump | none; 50.8 fps | none; 51.4 fps |
+| 2.6 s, 3000 px/s and a jump | none; 51.4 fps | none; 51.2 fps |
+| 2.6 s, 300 / 600 / 1500 px/s | none; 59.1 / 56.4 / 49.0 fps | 1500 px/s: none, 51.9 fps |
+
+The round trip at 300 px/s is the table above (e834bf4, the same code): no blank frame either way at either size.
+
+**A slow phone: REVIEW's case at 4x CPU** (the game's Collection at 844 x 390 on 3x under CDP's 4x CPU slowdown, 300
+px/s down from the moment the first portrait shows, then back; `scroll2.mjs` with `CPU_RATE=4 WAIT_MS=0`; log
+`S/polish/logs/j11-slow4b.log`, one run each, d36710d's first run in `j11-slow4.log`):
+
+| | R2 (a4d632b) | job 11 without the UI's bound (9128ec4) | d36710d (ships) |
+|---|---|---|---|
+| first portrait after the album tap | 4,289 ms (all 272 drawn by then) | 1,905 ms (16 drawn) | 1,845 ms (17 drawn) |
+| down: frame rate | 12.7 fps | 1.3 fps | 1.2 fps (first run 1.5) |
+| down: frames with a bare tile | 0 | 39 of 40, up to 24 tiles | 39 of 41, up to 24 tiles (first run 45 of 48) |
+| bare tiles left in the list at the end | 0 | 111 | 39 |
+| back: frame rate, bare frames | 12.9 fps, 0 | 8.3 fps, 0 | 7.0 fps, 0 |
+| strings after the round trip | 95.8 MB | 97.0 MB | 79.6 MB |
+
+So the UI's bound does not make a slow phone worse: the way down is the same as job 11 without it. The way back is
+1.3 fps slower, because it draws again the full sizes it let go of, and it holds 17 MB less. Job 11 as a whole does
+make this case worse than R2:
+- R2 drew every portrait before it showed the first, a 4.3 s wait, and then scrolled at about 13 fps with every tile
+  drawn;
+- job 11 shows the Collection 2.4 s sooner, but a scroll started at once meets about 1.3 fps and bare tiles for most
+  of the way down, while the previews are still being drawn.
+
+The preview sheet removes nearly all of that drawing, so the follow-up that switches the tiles to it is the fix.
+Without it, the list could start no far previews while it scrolls. That was not tried here.
+
+**Behind one switch, off** (b7effa3). REVIEW's R3 verdict: the lazy path is an S1 on slow phones until the preview
+sheet ships, and everything else in job 11 ships. `LIST_PORTRAITS_LAZY` in `portraitPx.ts` now holds the whole lazy
+path: CardArt's near-the-view asks, its release of far full sizes, and the UI caches' byte bounds. It is off, so every
+card tile asks for its full size as it mounts and the UI keeps every portrait, as in R2. The off state was checked
+against R2 on the game's Collection, 844 x 390 on 3x, 300 px/s down from the first portrait and back (one run each,
+`S/polish/logs/j11-off.log`):
+
+| | x4: b7effa3 | x4: R2 (a4d632b) | x1: b7effa3 | x1: R2 |
+|---|---|---|---|---|
+| first portrait after the album tap (all 272 drawn by then) | 13.3 s | 14.9 s | 1.70 s | 1.43 s |
+| down: fps, bare frames | 22.7, 0 | 15.8, 0 | 55.2, 0 | 55.0, 0 |
+| back: fps, bare frames | 17.3, 0 | 17.7, 0 | 55.6, 0 | 55.5, 0 |
+| strings after the round trip | 95.8 MB | 95.8 MB | 95.6 MB | 95.6 MB |
+
+The x4 opening took 13-15 s in this run, where R2's took 4.3 s in the slow-phone run above; in this run the two builds
+match each other.
+
+**The ship gate for the lazy path** (REVIEW), with the tiles on the preview sheet and the switch on:
+- at 4x CPU and 844 x 390 on 3x, a 300 px/s scroll started as the list appears shows no bare tile (previews count) at
+  about 10 fps or more;
+- the list appears no later than R2's (4.3 s);
+- the CPU x1 numbers hold.
+The evidence is one `quiet.sh` run of `S/polish/tools/slow4b_r3.sh` (three builds) and `S/polish/tools/ship_x1.sh`.
+
+**On again, on the preview sheets** (6890a10 merges SIG-ART's `portrait-sheet` b1eb2d1; 11a9a6b):
+- a list tile's 48 px preview asks for `preview: true`, so the provider draws it from two WebP sheets, two decodes
+  for the whole list;
+- `LIST_PORTRAITS_LAZY` is on;
+- `PORTRAIT_FLING_PX_S` is 100 px/s, so the full sizes wait through a steady reading scroll and the tiles sharpen
+  where it slows. With 2000 px/s, SIG-ART measured the 4x case at 3.2 fps with 45 of 100 frames bare.
+
+REVIEW's ship gate, one `quiet.sh` run, 22:48-23:00 UTC at load 3-5 (`S/polish/tools/gate_r3.sh`, log
+`S/polish/logs/j11-gate.log`). The slow phone first: the game's Collection at 844 x 390 on 3x, CPU x4, 300 px/s down
+from the first portrait and back:
+
+| | 11a9a6b (lazy, the sheets) | b7effa3 (switch off) | R2 (a4d632b) |
+|---|---|---|---|
+| first portrait after the album tap | 1.50 s (12 drawn) | 17.6 s (all drawn) | 15.3 s (all drawn) |
+| down: fps, frames with a bare tile | 12.6, 0 | 16.9, 0 | 20.6, 0 |
+| bare tiles left at the end | 0 | 0 | 0 |
+| back: fps, bare frames | 13.9, 0 | 16.3, 0 | 21.0, 0 |
+| strings after the round trip | 74.8 MB | 95.8 MB | 95.8 MB |
+
+R2's opening took 4.3 s in the earlier slow-phone run and 15.3 s here, so the gate's "no later than R2" holds either
+way.
+
+At CPU x1, the opening from the list's mount (`open2.mjs`, medians of 3): first portrait 248 ms, every tile in view
+318 ms, all 272 drawn 1,030 ms (256 at 1 s), 53 fps over the first 3 s, 4 frames over 50 ms. With the switch off: 889
+ms, 2,755 ms, 3,175 ms, 7.7 fps and 19 frames.
+
+Flings and jumps (`coll.mjs`, the dev Collection; "glyph" frames show a tile without its art):
+
+| starting after the first portrait | 844 x 390, 3x | 1280 x 720, 2x |
+|---|---|---|
+| 0.3 s, 3000 px/s | no glyph frame, 35.5 fps | 5 frames with at most 6 tiles, 38.1 fps |
+| 0.3 s, a jump to the end | the view bare for 13 of 120 frames, all drawn within 2 s | 26 of 120 frames, all drawn within 2 s |
+| 1.6 s, 3000 px/s and a jump | none; 48.9 fps | none; 50.6 fps |
+| 2.6 s, 3000 px/s and a jump | none; 50.5 fps | none; 52.9 fps |
+| 2.6 s, 300 / 600 / 1500 px/s | none; 59.4 / 58.1 / 54.6 fps | 1500 px/s: none, 53.6 fps |
+
+The game's Collection at 300 px/s down and back, at CPU x1:
+
+| | 844 x 390, 3x: 11a9a6b | 844 x 390, 3x: switch off | 1280 x 720, 2x: 11a9a6b | 1280 x 720, 2x: switch off |
+|---|---|---|---|---|
+| blank frames, down / back | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| fps, down / back | 54.9 / 55.3 | 54.8 / 55.4 | 38.4 / 40.2 | 40.2 / 39.9 |
+| strings after the round trip | 74.0 MB | 95.8 MB | 75.2 MB | 93.1 MB |
+
+Holding the full sizes at 100 px/s means a steady reading scroll shows previews for the rows coming in: in the 300
+px/s scroll, 891 of 937 frames had a preview in view. The tiles sharpen once the scroll slows or stops. On a loaded
+machine after a 300 px/s scroll, the 6 previews left in view at 844 x 390 sharpened within 0.9 s, and 22 at 1280 x
+720 within 2.2 s.
+
+How a scroll in progress reads (REVIEW's condition; `S/polish/shots12/`):
+- `preview-vs-full-844x390.png` is the worst case: the 48 px previews at 3x, enlarged 4.7 times. They are soft but
+  read as their cards, with the same shapes, colours and framing (the cauldron, the trebuchet, the arrows), and the
+  cost, level and class marks stay sharp, as the tile draws them.
+- At 1280 x 720 on 2x (`scroll-moving-1280x720.png`) a preview is enlarged 3.6 times. The incoming rows there were
+  mostly unowned silhouettes, which read the same at any size.
+- When a preview sharpens, the detail steps in (arrowheads, a rim) without a change of colour or place. REVIEW's 120 ms
+  cross-fade would soften that step; it is left for a later pass, with the jump target's previews asked for first.
+
+**SIG-ART's decode, tried and not shipping** (`portrait-decode` d6fd8c7, merged in scratch onto 020ce88; `quiet.sh`
+at load 0.3-1.8; `S/polish/tools/final_r3.sh`, log `S/polish/logs/j11-final-r3-d6fd.log`). At CPU x1 it brought every
+preview in about a second after the first portrait. At 4x CPU, SIG-ART measured REVIEW's case going from 22 frames with
+bare tiles to 98, up to 24 tiles, with 32 tiles still bare at the end of the list: each still needed three async steps.
+
+The opening, from the Collection list's mount (`S/polish/j11/open2.mjs`, 844 x 390 on 3x, CPU x1, medians of 3 runs;
+the earlier builds from the runs above, at a busier load):
+
+| | before job 11 (a4d632b) | job 11's report (c087362) | R3, what ships (e834bf4) | with the decode |
+|---|---|---|---|---|
+| first portrait | 846 ms | 233 ms | 163 ms | 149 ms |
+| every tile in view drawn | 2,988 ms | 609 ms | 214 ms | 208 ms |
+| all 272 drawn | 3,314 ms | not within 3 s (74 at 2 s) | 1,437 ms | 1,193 ms |
+| drawn at 1 s | 71 | 44 | 171 | 221 |
+| frame rate over the first 3 s | 7.3 fps (longest frame 846 ms) | 51 fps | 46 fps | 56.7 fps |
+| frames over 50 ms | 20 | 6 | 10 | 1 |
+
+Flings and jumps with the decode (`coll.mjs`, the dev Collection):
+
+| starting after the first portrait | 844 x 390, 3x | 1280 x 720, 2x |
+|---|---|---|
+| 0.3 s, 3000 px/s | no glyph frame, 49.7 fps | 3 frames with at most 3 tiles, 45 fps |
+| 0.3 s, a jump to the end | the view bare for 15 of 120 frames, all drawn within 2 s | 25 of 120 frames, all drawn within 2 s |
+| 1.6 s, 3000 px/s and a jump | none; 54.4 fps | none; 54.1 fps |
+| 2.6 s, 3000 px/s and a jump | none; 54.1 fps | none; 55.3 fps |
+| 2.6 s, 300 / 600 / 1500 px/s | none; 59.5 / 59.1 / 55.8 fps | 1500 px/s: none, 56.4 fps |
+
+The game's Collection, 300 px/s to the end and back, with the decode (`scroll2.mjs`):
+
+| | 844 x 390, 3x: with the decode | 844 x 390, 3x: the provider's bound alone | 1280 x 720, 2x: with the decode | 1280 x 720, 2x: the provider's bound alone |
+|---|---|---|---|---|
+| blank frames, down / back | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| fps, down / back | 55.3 / 55.5 | 54.6 / 55.6 | 47.1 / 49.0 | 47.9 / 49.9 |
+| the provider's portraits after the round trip | 5.10 MB (476 dropped) | 23.99 MB (195 evicted) | 7.60 MB (408 dropped) | 23.97 MB (3 evicted) |
+| strings after the round trip (opening: 73.7 / 74.8 MB) | 78.49 MB | 97.16 MB | 80.76 MB | 94.37 MB |
+
+With the decode at CPU x1, every tile's preview was in about 1.2 s after the list mounted. Flings from 1.6 s and every
+reading speed met art in every frame. A hard fling in the first half second met previews at 844 x 390, and 3 bare tiles
+for 3 frames at 1280 x 720. The round trip held 18.7 MB (844) and 13.6 MB (1280) less than the provider's bound alone,
+at the same frame rate.
+
+### Item 2: the left cluster on notched iPhones, and one rule for the round labels (260b9bd)
+
+**The housing.** In landscape the iPhone X to 12 (insets 44-50 a side) has its housing at mid-height, about
+`inset - 14` px deep and 210-226 px long, so it reaches 6-40 px down into the tray's top corners: at 812 x 375 it covered
+the gold counter's coin (x 19-32) and the "A" of "Army" (job 10's finding). Moving the text clear needed about 13-19 px
+that the gold row did not have: it held the coin, the gold, the income and, under them, the army counter, and four
+digits with the top income ("1240 +15.5/s", Overdrive with both income picks) already ran past the pill at 812 and 844
+without any notch. Taking the room from the cards would have pushed their name box under the 39 px every name is
+fitted to.
+
+**The change** (Tray.tsx, Stance.tsx, hud.css):
+- The gold counter holds the gold and, under its digits, the income (18 px and 12 px on phones; 22 px and 13 px on
+  desktops, where the pill had room to spare). Four digits fit inside the pill's padding on every phone (3-21 px to
+  spare); on the 12 mini, whose housing is the deepest (insets 50), they reach 3 px into the pill's right padding.
+- On a notched iPhone the gold starts 2 px past the housing (`--hud-notch`: `inset - 14` for insets 40-55, else 0;
+  the pill's face still runs under the housing). Safari reports the same inset on both sides whichever way the phone
+  is held, so the rule holds either way; the Dynamic Island (59-62) ends above the tray. At the right end, the outer
+  power ring's top-right arc meets the rounded housing only at its edge (`S/polish/j11/notch0/*-R.png`).
+- The army counter ("Army 44/60") is a badge set into the top of the stance's frame, like a legend: DESIGN A9.2 lists
+  it with the stance (item 3), and A16.1 names this very move ("the Army counter becomes a badge on the stance flag").
+  It arrives with the stance (the same tutorial beat), sits inside the tray, and turns red at the cap.
+
+**The round labels.** At 812 x 375, 800 x 360 and 667 x 375 the round buttons are 44 px and "Council" (37 px at the
+11 px floor) needed a pixel more than its button gave, so it gave way to its icon while Evolve kept its label. One rule
+now: a rim label may reach a pixel past its button (`rimLabelAvail`, with 2 px tags on phones, which keeps 2 px between
+two such labels on buttons 4 px apart), and the pair shows or hides together (`:has` in hud.css), never one bare beside
+one labelled. Both now show at every size; with a label made too wide on purpose both give way
+(`S/polish/j11/notch5/`).
+
+**Boards** (`S/polish/boards11/`; the widest state: four digits, the top income, a full army):
+- `cluster-wide.png`: the left cluster before and after at 1280 x 720, 800 x 360, 812 x 375 (insets 44) and
+  844 x 390 (insets 47), the housing drawn in red.
+- `stance-wide.png`: the stance and the army badge, the same sizes.
+
+### Item 3: the General's avatar to the troops' rule (REVIEW's T-R4; e3cb40d, b351f2c, 573e324)
+
+REVIEW's recommendation was to keep the vector route (it reads at chip size, composes at runtime and acts in
+expressions) and close the style gap inside it, with FACES' three renders (`S/faces/tr4/`) as the reference sheet.
+Its five points, as done:
+1. **The troops' line.** The General and everything drawn with it (the Result's props) take `troopRamp`: the outline
+   in the fill's own dark (x 0.46, value at most 0.42), never the fixed near-black "ink", which is now the skin's own
+   outline. Its weight follows the size shown (`avatarLine`): about 1.1 px at 26 px, 1.6 at 64 and 2.5 at 150, where
+   the fixed 3.5-unit line was 4.4 px at 150 px; the Result's stage draws at 0.65. The profile frames and banners
+   keep the art sheet's rule (their tone test caps the line's value at 0.385).
+2. **The troops' shading.** The shadow band and the top rim in the fill's own hue, lit from the upper left, on the
+   face, the hat and the top (the parts' own bands and slivers, now through the troops' ramp).
+3. **The head kit's features** (`heads.py`): big eye whites (7 x 7.8 units, about twice the old eye) with
+   near-black pupils, the eye tint only warming the pupil as the troops show no iris; skin lids over the sleepy,
+   sharp, almond and tired eyes (a polygon along the white's own top arc, so the lid's outline follows the eye);
+   the happy closed arc; dark rounded brows (the hair a step darker, each a bar with its own outline); bulbous noses
+   with the rim and band; the kit's dark mouth, its teeth and a rose tongue. The eye pieces (glasses, monocles, the
+   patch, goggles, shades) grow with the eyes; the Result's peeking and dizzy eyes take the kit's white and pupil.
+4. **The skin tones** stay the creator's own eight (#F7D7B5 to #4E2C1C), drawn with the troops' rule: the line, the
+   shadow band and the rim in each tone's own hue. Job 11 first took the head kit's eight complexions, lit as the
+   renders show them; REVIEW's early R3 check called that an S1: the kit's range is compressed toward ash, so every
+   player's chosen tone changed (the ranger's tan to pale pink, the deepest to a medium brown). The creator's tones are
+   back, and FACES adds deeper, warmer complexions to the troops' kit separately. Board
+   `S/polish/boards11/tr4-tones.png`: all eight tones at 150, 64 and 26 px, before (a4d632b) and after.
+5. **Hats and tops from the troops' kits**, as FACES mapped its samples: Ranger Hat is the Carbineer's grey felt
+   slouch hat (the very wide brim dipping at the front, the pinched crown, the leather band, the stitched binding);
+   Olive Helmet the Trench Raider's Brodie (the "soup bowl" brim with its rivets, the band, khaki netting, worn paint,
+   the chin strap); Red Headband the Javelineer's, with its verdigris laurel sprig and trailing ties. The Leather Vest
+   takes the Carbineer's cream neckerchief and leather bandolier with brass cartridge tips, the Padded Jacket the
+   Trench Raider's khaki webbing and breast pocket, the Tunic the Javelineer's verdigris brooches. The names stay
+   true, so none changes. No troop wears a horned helm or a crown, so Horned Helm and Tin Crown stay costume pieces
+   in the new rule (a question for the lead). The 96 earned wearables take the rule and keep their own drawings;
+   matching each to a troop is the next step if wanted.
+
+A dev page, `?dev=1#avatarstyle`, shows FACES' three looks at 150, 96, 64, 32 and 26 px, every skin, every part and
+wearable, the emotes and the moods. Boards (`S/polish/boards11/`):
+- `tr4-samples.png`: FACES' three looks, before and after at 150, 64, 32 and 26 px, beside the renders;
+- `tr4-parts.png`: the skins, eyes, brows, noses, mouths, starter hats and tops and the emotes, before over after;
+- `tr4-result.png`: the Result's mallet moment, before and after.
+
+### Item 4: tap or hold from the events' own timestamps (REVIEW's HUD nit; d37472d)
+
+A tray card trains on a release within 450 ms and opens its tip at 450 ms, from a timer started at the press. Under
+load one long frame can hold back a quick release until after the timer has run, and the tap then opened the tip
+instead of training (hud.spec's tap test flaked this way). `heldByEvents` (model.ts) now decides from the press's and
+the release's own `timeStamp`s, which keep the times the events happened at:
+- a release within 450 ms of its press is a tap: it trains, and a tip the late timer opened closes again;
+- a release at 450 ms or later is a hold: it opens the tip even when the timer has not run yet, and never spends;
+- without usable timestamps (a synthetic event at 0, a clock that went back) the timer decides, as before.
+
+The Fort button and the power buttons follow the same rule (a tap aims or picks up, a hold shows the tip).
+`src/ui/hud/test/trayPress.test.tsx` drives a card through a late frame with fake timers and event timestamps: the
+old code opened the tip and trained nothing; the new code trains and closes the tip.
+
 ## Checks
 
 - `npm run typecheck`: passes (the tree of 5a9d69d).
@@ -1114,6 +1481,17 @@ a deck is one age, so they never share a tray. Seen in the set (2): the trays be
   fails it the same way at the same load: round 3 alone, the two builds in turn at a load of 22-25, c42faf0 failed twice
   and passed once (at 18), job 10's build failed three times and passed once (peak 449 MB), so it is the machine, not
   this job. The portraits' data URLs and the DOM's images are not in the hook's count ("What it costs" above).
+- **Job 11** (through `heavy.sh`; the scroll proof through `quiet.sh`; the machine quiet, load 1-2, from 13:40 UTC).
+  `npm run typecheck` and `npm run lint` (the whole tree) pass. The whole unit suite: 430 files, **9,686 passed** and 2
+  skipped (new: `trayPress.test.tsx`, the late-frame tap; `heldByEvents` in `model.test.ts`; the frame budget and the
+  near tile in `portraitPx.test.tsx`; the rim labels' room in `fit.test.ts`). **hud.spec** (Chromium, one worker, the
+  dev server): 24 passed after item 2 and **24 passed** after items 3 and 4 (with the new checks: both round labels at
+  every budget size, the pair rule at every size, the coin past the housing on the notched 812 and 844, the army badge
+  on the stance inside the tray). **power.spec, forts.spec, customize.spec** (the dev server): **20 passed**.
+  **boot, ux, onboarding** (the production build `dist11d`): **9 passed**. **ui-budget** (the whole spec, Chromium, 2
+  workers, a 120 s test timeout, `dist11d`, 14:13-14:24 UTC): **280 passed**. memory.spec was not run: the job changes
+  the Collection's portraits (less held) and the avatar's drawing, neither on the battles it measures. The scroll proof
+  and its numbers are in section 15 (item 1).
 
 ## Commits
 
@@ -1179,3 +1557,13 @@ a deck is one age, so they never share a tray. Seen in the set (2): the trays be
   sides (HUD's `hud.css`); bd07b38 the 39 px floor in the tests and hud.spec reading the tray's own fit; 0b3a4a0 the
   decisions and the report; da7ca65 the merge of `main-ipy06f` c42faf0; the commit carrying this version of the report:
   the checks.
+- (job 11, on `orch-check` a4d632b merged, 060d4f0) 3340669 a long list asks only for the portraits near its screen
+  (`portraitPx.ts`, `CardTile`, the test); 260b9bd the gold counter clear of a notched iPhone's housing, the army counter
+  a badge on the stance, the round labels as a pair (HUD's `Tray.tsx`, `Stance.tsx`, `Council.tsx`, `fit.ts`,
+  `hud.css`; hud.spec, fit.test); c43851c ui-plan 4.7, the decisions entry, this section's first part; e3cb40d the
+  General's avatar to the troops' rule and head kit (the renderer, the features, the complexions, the line weight, the
+  style page); b351f2c the starter hats and tops of the Carbineer, the Trench Raider and the Javelineer; 573e324 the
+  eye pieces and the Result's stage (the victory art and scenes: the line, the peeking and dizzy eyes); 92318a0 T-R4's
+  docs; d37472d tap or hold from the events' timestamps (HUD's `model.ts`, `Tray.tsx`, `FortButton.tsx`,
+  `PowerButton.tsx`, the tests); 1babb69 item 4's report; c087362 the per-frame budget for a list's portrait starts;
+  92edd38 the scroll proof's report and the cache request; the commit carrying this version of the report: the checks.

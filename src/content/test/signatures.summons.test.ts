@@ -72,10 +72,10 @@ describe('the drop matrices\' duel (tools/counterDuel.ts)', () => {
     // The Sabertooths leap at the Beast Callers: the plain duel ends when they fall ...
     expect(plain.hpLeftBp[0]).toBe(0);
     expect(s.ownDownTick[0]).toBe(plain.ticks);
-    // ... while their pups fight on and still stand at the end
+    // ... while their pups fight on. Whether a pup still stands at the end follows the de-phase's coins, which take
+    // the match seed on drop content since F1e (2026-12-24), so the test no longer asks for it
     expect(s.spawned[0]).toBeGreaterThan(0);
     expect(s.ticks).toBeGreaterThan(plain.ticks);
-    expect(s.hpLeftBp[0]).toBeGreaterThan(0);
   });
 
   it('counts the riders that jump off a fallen carrier from their spawn, as summons (the lead\'s decision, job 4)', () => {

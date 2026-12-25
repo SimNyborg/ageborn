@@ -1,9 +1,11 @@
 /**
  * The avatar renderer (AUDIT §6.4): stacks the parts of a look in the fixed layer order and writes one
- * SVG string. Every filled part gets the art sheet's cel shading from its own outline: a hard shadow
- * band on the lower edge, a highlight sliver near the top and a colour-matched outline (fill × 0.40),
- * never black. Ids carry a `§` placeholder that the component swaps for a unique prefix, so the string
- * is cached per look and still safe to show many times on one page.
+ * SVG string. Every filled part gets the rendered troops' cel rule from its own outline (queue item 55,
+ * T-R4; `color.ts` `troopRamp`): a hard shadow band on the lower edge, a top rim in the fill's own hue lit
+ * from the upper left, and an outline in the fill's own dark (× 0.46, value at most 0.42), never black,
+ * whose weight follows the size it is shown at (`avatarLine`). Ids carry a `§` placeholder that the
+ * component swaps for a unique prefix, so the string is cached per look and still safe to show many times
+ * on one page. The profile frames and banners (`shapesMarkup`) keep the art sheet's own rule.
  */
 import type { AvatarSlot, BaseEmoteId } from '@/contracts';
 import { mix, ramp, shade, troopRamp, type Material, type Ramp } from './color';
@@ -34,6 +36,8 @@ export interface RenderOptions {
    * props and effects in their motion groups, no background plate, the emote's own view of the box.
    */
   emote?: BaseEmoteId;
+  /** The outlines' weight for the size shown (`avatarLine`); default 1, or 1.15 at low detail. */
+  line?: number;
 }
 
 /** Slot order inside one layer. */
@@ -51,7 +55,21 @@ const MOODS: Record<Exclude<AvatarMood, 'neutral'>, { eyes: string; mouth: strin
 
 export const VIEWBOX: Record<AvatarCrop, string> = { bust: '0 0 120 120', head: '13 5 94 94', face: '27 30 66 66', chest: '25 56 70 70' };
 
-const DEFAULT_MAT: Partial<Record<Tone, Material>> = { skin: 'skin', hair: 'hair', cloth: 'cloth', clothDark: 'cloth', clothLight: 'cloth' };
+const VIEW_W: Record<AvatarCrop | 'emote', number> = { bust: 120, head: 94, face: 66, chest: 70, emote: 104 };
+
+/**
+ * The outlines' weight at a size (queue item 55, T-R4): the troops' line stays near 1 px at chip size and grows
+ * slowly with the picture (about 1.1 px at 26 px, 1.6 at 64, 2.5 at 150), where a fixed 3.5-unit line read
+ * near-black and heavy (4.4 px at 150 px). A factor on the parts' own widths, in steps of 0.05 (one cache entry
+ * per step).
+ */
+export function avatarLine(sizePx: number, crop: AvatarCrop | 'emote'): number {
+  const perUnit = sizePx / VIEW_W[crop];
+  const k = (0.85 + sizePx * 0.011) / (3.5 * perUnit);
+  return Math.round(Math.min(1.3, Math.max(0.5, k)) * 20) / 20;
+}
+
+const DEFAULT_MAT: Partial<Record<Tone, Material>> = { skin: 'skin', hair: 'hair', brow: 'hair', cloth: 'cloth', clothDark: 'cloth', clothLight: 'cloth', pupil: 'gloss' };
 
 interface Ctx {
   look: ResolvedLook;
@@ -61,7 +79,14 @@ interface Ctx {
   faceClip: string | null;
   /** Id prefix after `§` (several markups in one SVG never share an id). */
   p?: string;
+  /** The troops' rule (the General and what is drawn with it); else the art sheet's (frames, banners). */
+  troop: boolean;
+  /** The outlines' weight factor. */
+  line: number;
 }
+
+/** The head kit's fixed colours (`art/blender/ageborn_art/heads.py`). */
+const KIT = { eye: '#faf6ee', pupil: '#221c19', mouth: '#4a2424', tooth: '#f4eedc' } as const;
 
 function toneHex(t: Tone, look: ResolvedLook): string {
   switch (t) {
@@ -71,10 +96,16 @@ function toneHex(t: Tone, look: ResolvedLook): string {
       return shade(TINTS.skin[look.tints.skin] ?? TINTS.skin[0], 0.62, -8, 1.25);
     case 'hair':
       return TINTS.hair[look.tints.hair] ?? TINTS.hair[0];
+    case 'brow':
+      return shade(TINTS.hair[look.tints.hair] ?? TINTS.hair[0], 0.72, 0, 1.05);
     case 'eyes':
       return TINTS.eyes[look.tints.eyes] ?? TINTS.eyes[0];
     case 'eyesDark':
       return mix(TINTS.eyes[look.tints.eyes] ?? TINTS.eyes[0], '#1a1210', 0.62);
+    case 'eye':
+      return KIT.eye;
+    case 'pupil':
+      return mix(TINTS.eyes[look.tints.eyes] ?? TINTS.eyes[0], KIT.pupil, 0.8);
     case 'cloth':
       return TINTS.cloth[look.tints.cloth] ?? TINTS.cloth[0];
     case 'clothDark':
@@ -82,9 +113,12 @@ function toneHex(t: Tone, look: ResolvedLook): string {
     case 'clothLight':
       return mix(TINTS.cloth[look.tints.cloth] ?? TINTS.cloth[0], '#ffffff', 0.35);
     case 'mouth':
-      return '#7a2a26';
+      return KIT.mouth;
+    case 'tooth':
+      return KIT.tooth;
     case 'ink':
-      return '#3a2620';
+      // the skin's own outline: lips, lids and the eyes' corners are drawn in the face's dark, never a fixed near-black
+      return troopRamp(TINTS.skin[look.tints.skin] ?? TINTS.skin[0], 'skin').line;
     case 'white':
       return '#fbf8f2';
     default:
@@ -93,7 +127,7 @@ function toneHex(t: Tone, look: ResolvedLook): string {
 }
 
 function rampOf(s: Shape, ctx: Ctx): Ramp {
-  return (s.rule === 'troop' ? troopRamp : ramp)(toneHex(s.c, ctx.look), s.m ?? DEFAULT_MAT[s.c] ?? 'matte');
+  return (ctx.troop || s.rule === 'troop' ? troopRamp : ramp)(toneHex(s.c, ctx.look), s.m ?? DEFAULT_MAT[s.c] ?? 'matte');
 }
 
 function lineColour(s: Shape, r: Ramp, ctx: Ctx): string {
@@ -128,10 +162,10 @@ function shapeSvg(s: Shape, ctx: Ctx): string {
   }
   const fill = s.grad ? gradFill(s, ctx) : r.fill;
   const ln = s.ln ?? 3.5;
-  const stroke = ln > 0 ? ` stroke="${lineColour(s, r, ctx)}" stroke-width="${ctx.low ? ln * 1.15 : ln}" stroke-linejoin="round"` : '';
+  const stroke = ln > 0 ? ` stroke="${lineColour(s, r, ctx)}" stroke-width="${Math.round(ln * ctx.line * 100) / 100}" stroke-linejoin="round"` : '';
   let out = '';
   if (s.cast && ctx.faceClip) {
-    const skin = ramp(toneHex('skin', ctx.look), 'skin');
+    const skin = (ctx.troop ? troopRamp : ramp)(toneHex('skin', ctx.look), 'skin');
     out += `<path d="${movePath(s.d, 0, s.cast)}" fill="${skin.shadow}" opacity=".75" clip-path="url(#${ctx.faceClip})"/>`;
   }
   const sh = s.sh ?? 0;
@@ -181,8 +215,8 @@ const PLAIN_LOOK: ResolvedLook = { parts: {}, tints: { skin: 0, hair: 0, eyes: 0
  * against `look`, so a hand takes the General's skin tone; ids carry the `§` placeholder like
  * {@link avatarSvg}.
  */
-export function shapesSvg(shapes: readonly Shape[], viewBox: string, look: ResolvedLook = PLAIN_LOOK, detail: 'low' | 'full' = 'full'): string {
-  const ctx: Ctx = { look, low: detail === 'low', defs: [], n: 0, faceClip: null };
+export function shapesSvg(shapes: readonly Shape[], viewBox: string, look: ResolvedLook = PLAIN_LOOK, detail: 'low' | 'full' = 'full', line = 1): string {
+  const ctx: Ctx = { look, low: detail === 'low', defs: [], n: 0, faceClip: null, troop: true, line };
   const body = shapes.map((s) => shapeSvg(s, ctx)).join('');
   return `<svg class="av-svg" viewBox="${viewBox}" width="100%" height="100%" aria-hidden="true" focusable="false"><defs>${ctx.defs.join('')}</defs>${body}</svg>`;
 }
@@ -193,14 +227,14 @@ export function shapesSvg(shapes: readonly Shape[], viewBox: string, look: Resol
  * with different prefixes can share one SVG; swap `§` for a unique string before use.
  */
 export function shapesMarkup(shapes: readonly Shape[], prefix = '', look: ResolvedLook = PLAIN_LOOK, detail: 'low' | 'full' = 'full'): { defs: string; body: string } {
-  const ctx: Ctx = { look, low: detail === 'low', defs: [], n: 0, faceClip: null, p: prefix };
+  const ctx: Ctx = { look, low: detail === 'low', defs: [], n: 0, faceClip: null, p: prefix, troop: false, line: detail === 'low' ? 1.15 : 1 };
   const body = shapes.map((s) => shapeSvg(s, ctx)).join('');
   return { defs: ctx.defs.join(''), body };
 }
 
 /** Writes the SVG for a look. Unknown part ids are skipped (a wearable whose art is still loading). */
 export function avatarSvg(look: ResolvedLook, library: PartLibrary, o: RenderOptions): string {
-  const ctx: Ctx = { look, low: o.detail === 'low', defs: [], n: 0, faceClip: null };
+  const ctx: Ctx = { look, low: o.detail === 'low', defs: [], n: 0, faceClip: null, troop: true, line: o.line ?? (o.detail === 'low' ? 1.15 : 1) };
   const lib = o.emote ? { ...library, ...EMOTE_PARTS } : library;
   const ids = partsFor(look, o.mood, o.emote);
   const art: Partial<Record<AvatarSlot, PartArt>> = {};
@@ -210,7 +244,7 @@ export function avatarSvg(look: ResolvedLook, library: PartLibrary, o: RenderOpt
     if (a) art[slot] = a;
   }
   const hat = art.headwear;
-  const skin = ramp(toneHex('skin', look), 'skin');
+  const skin = troopRamp(toneHex('skin', look), 'skin');
   const faceShape = art.face?.layers.face?.[0];
   if (faceShape) {
     ctx.faceClip = '§face';
@@ -223,7 +257,7 @@ export function avatarSvg(look: ResolvedLook, library: PartLibrary, o: RenderOpt
   for (const layer of LAYERS) {
     let chunk = '';
     if (layer === 'neck') {
-      chunk += `<path d="M50 70V89C53 93.5 67 93.5 70 89V70Z" fill="${skin.shadow}" stroke="${skin.line}" stroke-width="3" stroke-linejoin="round"/>`;
+      chunk += `<path d="M50 70V89C53 93.5 67 93.5 70 89V70Z" fill="${skin.shadow}" stroke="${skin.line}" stroke-width="${Math.round(3 * ctx.line * 100) / 100}" stroke-linejoin="round"/>`;
       chunk += `<path d="M51.5 84C55 87 65 87 68.5 84" fill="none" stroke="${skin.fill}" stroke-width="2.4" stroke-linecap="round" opacity=".55"/>`;
     }
     for (const slot of SLOT_ORDER) {

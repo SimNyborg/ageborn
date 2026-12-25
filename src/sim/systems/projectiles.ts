@@ -57,6 +57,8 @@ export interface FireOpts {
   path?: ShotPath;
   /** Spotting (A18.17.17): a shot at a marked enemy beyond the shooter's range (the event flag only). */
   spotted?: boolean;
+  /** Lead a troop (queue item 28): a strike shot's multiplier for the homing primary, bp. */
+  strikeBp?: number;
 }
 
 /** Travel time in ticks for a distance (mlu) at a speed (lu/s): ceil(d × 20 / (speed × 1,000)), min 1. */
@@ -124,6 +126,7 @@ export function fireProjectile(ctx: Ctx, o: FireOpts): ProjectileRt {
   // Signatures drop 2 (A18.17.17): set only on the shots that use them, hashed then.
   if (o.focusBp !== undefined) p.focusBp = o.focusBp;
   if (o.extraTargets !== undefined && o.extraTargets > 0) p.extraTargets = o.extraTargets;
+  if (o.strikeBp !== undefined && o.strikeBp > 0) p.strikeBp = o.strikeBp;
   if (o.path !== undefined) p.path = o.path;
   ctx.s.nextId += 1;
   ctx.s.projectiles.push(p);
@@ -223,6 +226,13 @@ function collectProjectileImpact(ctx: Ctx, p: ProjectileRt): void {
       // (the target's x at fire time, A2.7), so its primary is the enemy whose centre is nearest the
       // impact (A2.6), not necessarily the unit it was fired at.
       imp.targetId = NO_TARGET;
+      // Lead (queue item 28): a struck splash shot strikes its primary (the enemy nearest the impact): ×strikeBp, a
+      // stagger with no push of its own, one `struck`. The other splash targets get nothing extra (impacts.ts).
+      if (p.strikeBp !== undefined) {
+        imp.strikeBp = p.strikeBp;
+        imp.shove = true;
+        imp.shoveKb = p.shove ? p.shoveKb : 0;
+      }
       break;
     default: {
       // Homing: needs the target alive on the impact tick.
@@ -235,6 +245,7 @@ function collectProjectileImpact(ctx: Ctx, p: ProjectileRt): void {
       imp.shove = p.shove;
       imp.shoveKb = p.shoveKb;
       if (p.focusBp !== undefined) imp.focusBp = p.focusBp;
+      if (p.strikeBp !== undefined) imp.strikeBp = p.strikeBp;
     }
   }
   ctx.impacts.push(imp);

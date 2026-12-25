@@ -212,6 +212,8 @@ export interface SigSwing {
   impactTick: number;
   charge: boolean;
   shove: boolean;
+  /** Lead a troop (queue item 28 prototype): the strike swing (it plays the shove's heavy variant and hits hard). */
+  strike?: boolean;
   /** The shove's knockback (lu), for its furrows. */
   knockback: number;
 }

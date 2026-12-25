@@ -74,7 +74,7 @@ const lookOf = (c: Ctx, who: Who): ResolvedLook => (who === 'me' ? c.m.me : c.m.
 /** A General's bust with an expression, as SVG (figure only, no plate). */
 function portrait(c: Ctx, who: Who, x: A.ExpressionId): string {
   const lib = { ...c.m.lib, ...A.MOMENT_FACES };
-  return uniq(avatarSvg(A.withExpression(lookOf(c, who), x), lib, { crop: 'bust', detail: 'full', motion: false, part: 'figure' }));
+  return uniq(avatarSvg(A.withExpression(lookOf(c, who), x), lib, { crop: 'bust', detail: 'full', motion: false, part: 'figure', line: A.STAGE_LINE }));
 }
 
 /** Rotates (x, y) around (ox, oy) by `deg` (CSS sense: clockwise on screen). */
@@ -263,9 +263,10 @@ function dizzyStars(c: Ctx, who: Who, t0: number, t1: number): void {
 /** Spinning spiral eyes over a dizzy face, from `t0` to `t1`. */
 function spiralEyes(c: Ctx, who: Who, t0: number, t1: number): void {
   const { b } = c;
-  for (const [k, x] of [['L', 48], ['R', 72]] as const) {
+  // over the head kit's eyes (T-R4: 7 x 7.8 units at 48.4 and 71.6, 53.4)
+  for (const [k, x] of [['L', 48.4], ['R', 71.6]] as const) {
     const id = `${who}.sp${k}`;
-    b.add({ id, parent: `${who}.body`, art: art(A.SPIRAL_EYE), x: x - 9, y: 54 - 9, w: 18, h: 18, z: 24, base: { o: 0 } });
+    b.add({ id, parent: `${who}.body`, art: art(A.SPIRAL_EYE), x: x - 10, y: 53.4 - 10, w: 20, h: 20, z: 24, base: { o: 0 } });
     b.set(id, t0, { o: 1 }).to(id, t1, { r: k === 'L' ? 900 : -900 }, 'linear', t0);
   }
 }

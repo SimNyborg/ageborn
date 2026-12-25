@@ -127,6 +127,7 @@ import type { BotController, CardId, Command, CompiledContent, FormatId, Loadout
 import { eligibleIds, frontP, powerReachRules, reachAreaMax, reachBand, suppressLegal, type PowerReachRules } from '../src/core/powerReach';
 import { nextIncomePick, researchCommand, researchCost, startablePicks } from '../src/core/research';
 import { pickWeighted, seedSfc32, type Sfc32State } from '../src/core/rng';
+import { LeadHabit, type LeadHabitKind } from './leadHabits';
 import { agesOf, baselinePlan, clonePlan, turretsOfAge, unitsOfAge, type Plan } from './lib/plans';
 import { hasCover, isFocus, isHardened, isLine, isMomentum, isRaider, isSiegeEngine, isSiegeRange, isTestudo, isTunneler, summonOf, unitsWith } from './signatures/roles';
 
@@ -186,6 +187,13 @@ export type ProxyId =
   | 'tunnel_rush'
   | 'line_ball'
   | 'focus_wall'
+  | 'lead_balanced'
+  | 'lead_spam'
+  | 'lead_kite'
+  | 'lead_charger'
+  | 'lead_saver'
+  | 'lead_balanced_1s'
+  | 'lead_balanced_3s'
   // Queue item 12 prototype (addendum A.7; rows meant for `--upgrades 1`)
   | 'no_upgrades'
   | 'turret_rank_turtle'
@@ -286,6 +294,12 @@ export interface Strategy {
   powerHabit?: PowerHabit;
   /** A2.9.12 wave proxies (with `bankTo`): `bait` lures the enemy's Home power before the banked wave goes. */
   wave?: 'plain' | 'bait';
+  /**
+   * Queue item 28's prototype (`tools/leadHabits.ts`): the lead habit it plays on top of its macro play when the match
+   * allows leading, and how often it looks (ticks; default 6, 300 ms).
+   */
+  leadHabit?: LeadHabitKind;
+  leadEveryTicks?: number;
   plan(content: CompiledContent): Plan;
 }
 
@@ -902,6 +916,14 @@ export const STRATEGIES: Record<ProxyId, Strategy> = {
     research: FLAG_BALL_RESEARCH,
     plan: shieldBallPlan,
   },
+  // Queue item 28's prototype rows (item28-unit-control.md 6.17): the Balanced script plus a lead habit.
+  lead_balanced: { ...BALANCED, id: 'lead_balanced', title: 'Balanced, leading sensibly (saves and strikes)', leadHabit: 'balanced' },
+  lead_spam: { ...BALANCED, id: 'lead_spam', title: 'Balanced, leading whenever the ring allows (strongest troop forward, Strike on reload)', leadHabit: 'spam' },
+  lead_kite: { ...BALANCED, id: 'lead_kite', title: 'Balanced, kiting its best shooter', leadHabit: 'kite' },
+  lead_charger: { ...BALANCED, id: 'lead_charger', title: 'Balanced, re-charging a first-hit or Momentum troop', leadHabit: 'charger' },
+  lead_saver: { ...BALANCED, id: 'lead_saver', title: 'Balanced, saving every hurt troop', leadHabit: 'saver' },
+  lead_balanced_1s: { ...BALANCED, id: 'lead_balanced_1s', title: 'Balanced, leading sensibly, looking once a second', leadHabit: 'balanced', leadEveryTicks: 20 },
+  lead_balanced_3s: { ...BALANCED, id: 'lead_balanced_3s', title: 'Balanced, leading sensibly, looking every 3 s', leadHabit: 'balanced', leadEveryTicks: 60 },
 };
 
 /** Whether a unit belongs to a mono family group (anti-air: any unit that hits air). */
@@ -1071,6 +1093,8 @@ export class ScriptedPlayer implements BotController {
   private groupSlot: number | null = null;
   private groupLeft = 0;
   private sinceGroup = 0;
+  /** The lead habit (queue item 28's prototype), or null. */
+  private readonly leadHabit: LeadHabit | null;
 
   constructor(
     readonly strategy: Strategy,
@@ -1086,6 +1110,7 @@ export class ScriptedPlayer implements BotController {
     this.mountWaitTicks = content.ticks.turretBuild + PROXY_DELAY_TICKS + TICKS_PER_DECISION;
     this.maxAgeIndex = (content.formats[format]?.ages.length ?? 1) - 1;
     this.reach = powerReachRules(content.economy);
+    this.leadHabit = strategy.leadHabit ? new LeadHabit(strategy.leadHabit, content, side, strategy.leadEveryTicks ?? 6, PROXY_DELAY_TICKS) : null;
     this.rankGoal = rankGoalOf(strategy, content);
   }
 
@@ -1093,6 +1118,13 @@ export class ScriptedPlayer implements BotController {
   private readonly rankGoal: number;
 
   onTick(obs: Observation): Command[] {
+    const macro = this.macroTick(obs);
+    if (!this.leadHabit) return macro;
+    const lead = this.leadHabit.step(obs);
+    return lead.length === 0 ? macro : [...macro, ...lead];
+  }
+
+  private macroTick(obs: Observation): Command[] {
     // The enemy's Home casts (their telegraphs are public), for `bait`.
     for (const t of obs.telegraphs) {
       if (t.side === this.side || t.slot !== 'home') continue;

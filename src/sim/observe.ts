@@ -6,11 +6,12 @@
  * the Scouted list, and its own gold, queue and tray. Never the opponent's gold, queue or War Plan.
  * Units: positions `p` in milli-lu from the observer's gate; gold in milli-gold (B3 units).
  */
-import type { ObservedEscalation, ObservedFort, ObservedFortPad, ObservedTrap, Observation, PowerSlot, ResearchView, Side } from '@/contracts';
-import { MILLI, effectiveReloadMs, padKind, slotIndex, towerRangeOnPad } from '@/core';
+import type { ObservedEscalation, ObservedLead, ObservedFort, ObservedFortPad, ObservedTrap, Observation, PowerSlot, ResearchView, Side } from '@/contracts';
+import { MILLI, TICK_MS, effectiveReloadMs, padKind, slotIndex, towerRangeOnPad } from '@/core';
 import { TRAY_SLOTS } from './commands';
 import { escalationStep, ropeTargets } from './escalation';
 import { pOf, xOf } from './geometry';
+import { ringMs } from './lead';
 import { observedTurret } from './paths';
 import { ranksOpen, researchProgressBp } from './research';
 import { baseHpBp, loadoutOf, other, slotFort, slotPower, xpBp, type Ctx, type SideRt } from './state';
@@ -19,6 +20,29 @@ import { FORM_KINDS } from './sigRules';
 import { fortCounts, fortPadReason, fortPadSafe, padContext, safeInputs } from './systems/forts';
 import { powerCost, powerRateBp } from './systems/powers';
 import { shellView } from './systems/testudo';
+
+/** My lead state (queue item 28 prototype): the ring, Strike's reload and the led troop. */
+function myLead(ctx: Ctx, side: Side): ObservedLead | null {
+  const r = ctx.lead;
+  if (r === null) return null;
+  const l = ctx.s.sides[side].lead;
+  const ring = l ? l.ring : r.ringMax;
+  const left = l ? l.strikeReadyTick - ctx.s.tick : 0;
+  return {
+    ringMs: ringMs(ring),
+    ringMaxMs: ringMs(r.ringMax),
+    startMinMs: ringMs(r.startMin),
+    strikeInMs: left > 0 ? left * TICK_MS : 0,
+    backBp: r.backBp,
+    led: l && l.id !== 0 ? { id: l.id, dir: l.dir, armed: l.armed } : null,
+  };
+}
+
+/** The foe's led troop, as its plume and glow show it (queue item 28 prototype). */
+function foeLead(ctx: Ctx, side: Side): { id: number; armed: boolean } | null {
+  const l = ctx.s.sides[side].lead;
+  return l && l.id !== 0 ? { id: l.id, armed: l.armed } : null;
+}
 
 /** My power slot (A2.9.3): the effective cost and reload the sim applies. */
 function myPower(ctx: Ctx, side: Side, slot: PowerSlot): Observation['me']['powers']['home'] {
@@ -148,6 +172,8 @@ export function observe(ctx: Ctx, side: Side): Observation {
       tray: trayOf(lo?.units, tray),
       turretCards: lo ? [...lo.turrets] : [null, null],
       fort: myFort(ctx, side),
+      // Lead a troop (queue item 28 prototype): only in matches that allow it, so other observations are unchanged.
+      ...(ctx.lead !== null ? { lead: myLead(ctx, side) } : {}),
     },
     foe: {
       ageIndex: foe.ageIndex,
@@ -162,6 +188,7 @@ export function observe(ctx: Ctx, side: Side): Observation {
       lastStand: foe.lastStand,
       scouted: [...foe.played],
       fort: foeFort(ctx, foeSide),
+      ...(ctx.lead !== null ? { lead: foeLead(ctx, foeSide) } : {}),
     },
     telegraphs: s.casts
       .filter((c) => s.tick < c.telegraphEnd)

@@ -710,3 +710,61 @@ the migration; no population claims; the P0 step.
 5. **Should the eight frames from the Codex Level stay?** **Recommended: yes**, as a second set for collectors, with
    the nine new frames coming from ranks. Other choice: all frames come from ranks, and the Codex Level pays Dust
    instead.
+
+---
+
+## Addendum A (2026-12-24): the ranks are built alone; the rating waits
+
+P0 (7.1) ran on 2026-12-24 (`tools/sim-cli.ts rating`, report in `docs/reports/cloud-ranks-code.md`). The level edge
+and the rank pacing passed; the tier spacing and the rating model did not, after every fallback of 7.1 (adjacent AI
+tiers come in pairs of equal strength, so no anchor set gives 60 ± 3% wins at every card edge). Following 7.1 ("still
+failing: the lead reports to the owner before P1"), the lead split the item: **the ranks (item 9) are built now, with
+the rating kept hidden as today; the rating and its matchmaking wait for queue item 58**, which fixes the tier
+spacing. `tools/rating.ts` stays as it is: it is the measure that fix is judged with.
+
+### A.1 What is built (P1 and P2 for the ranks)
+
+| Part | Where | Notes |
+|---|---|---|
+| The count | `ProfileStats.countingWins` (save v17), `meta/ranks.ts` `addCountingWin`, hooked into `applyMatchResultAt` after the War Chest | Counted from v17 on whatever the switch; the v17 step starts it at `stats.wins` |
+| The 40 ranks | `content/raw/ranks.ts`, compiled as `content.ranks.list` with `armyKeys` | Outside `hashedSlice`; schema checks 40 rising rows and the frame links |
+| The switch | `content.ranks.enabled` (false) | Replaces `ladder.rating.levelFair` for the ranks: that name belongs to the rating, which waits. `ranksPreview(content)` turns it on, with the service frames released, for dev pages and tests |
+| Service frames | `content.cosmetics.frames`, 9 rows with `rank` and `released: false` | `FrameDef.codexLevel` is now optional: a frame has either `codexLevel` or `rank` |
+| Promotion | `RewardStep { kind: 'rank'; rank; frame; dust }` | Staged only with the switch on; `frame` is null while the frame is unreleased |
+| Load fill | `fillRankFrames` from `tickTimersAt`; flag `rank.frameEquipped` | Only with the switch on and only released frames |
+| Found players | `OnlinePlayer.rank?` and `frame?`, drawn last from `online:<seed>` (`onlineRankFor`); `names.online.rankBands` and `frameOddsBp` | Only with the switch on, so today's players and replays are byte-for-byte unchanged; the replay schema accepts the two optional fields |
+| Tools | `tools/economy.ts` rank pacing rows and, new, the rank on reaching each arena against its band | |
+| Screens (P2) | Profile's Rank card, frames and badges on avatars, the Result's Promoted step, Customize's Service row | Behind the switch; dev pages show them on `ranksPreview` |
+
+### A.2 What waits for queue item 58
+
+- `SaveDoc.rating` (`RatingState`) in place of `mmr`, `settings.showRatings`, the `rating.converted` fill and the
+  readers of `mmr`: none of these is in save v17, which only adds `stats.countingWins`. The rating gets the next free
+  save version when item 58 lands.
+- `meta/rating.ts`, the tier choice with `arenaEdge`, `LadderRules.rating`, `RewardStep { kind: 'rating' }`,
+  `OnlinePlayer.rating`, the switch `ladder.rating.levelFair`.
+- Every rating surface of 6.11 (Home, the found card's rating chip, VS, the Result's rating row, Profile's Rating card,
+  Settings' "Show ratings", the About line) and the `ui.rating.*` strings.
+- The tests of 6.12 for the rating (`rating.test.ts`, `ratingModel.test.ts`, the matchmaking rows).
+
+### A.3 Small decisions made while building
+
+- The armies are a fixed list in `content/ranks.ts`, not `AGE_ORDER`, because new or merged ages add no ranks (6.2).
+- A found player's rank: 60% within one of its band's usual rank, 25% between the lowest and the usual, 15% between
+  the usual and the highest. Its frame: its army's frame (the highest service frame at or below its rank), an older
+  service frame, a Codex frame of Codex Level 10 × arena − 5 or lower, or none, at 6.6's odds; released frames only.
+- A promoted frame goes on by itself over no frame or a service frame; a worn Codex frame is kept (6.1).
+- A service frame granted by promotion or by the fill joins `cosmetics.fresh` (its NEW pip), keyed by its plain id like
+  the banners and titles in `cosmetics.owned`; `fresh.ts` ignores keys that are not collection items, so nothing else
+  sees them.
+- The screens may not import meta (B2), so `ui/screens/model/ranks.ts` derives the rank from the content the same way;
+  `ui/screens/test/ranks.test.tsx` checks the two agree for every count.
+- Where the badge and frame show, with the switch on: Profile (the 104 px avatar with its badge, the rank's name under
+  the title, the Rank card), VS on a ranked match (both cards: badge and frame), the Result's portrait (badge), the
+  found card on Home (badge and frame) and Home's 32 px avatar (frame only, 6.1). On the Rank card and in Customize a
+  released service frame of a reached rank reads as earned, since the load fill grants it.
+- The Result stages a promotion as its own step before the progress bar (it is rarer than any bar), with the Dust, a
+  "Called up" line on the first rank of an army and, for a frame rank, the frame with **Wear it** (or "Wearing it").
+- The badge is sized as 28% of the avatar's rendered width (16 px at least), so it follows an avatar a screen's CSS
+  resizes. All rank art is a tagged placeholder (`avatar/rankArt.ts`, `data-placeholder="rank-art"`) until P3, and a
+  test fails if the switch goes on or a service frame is released before the art is final.

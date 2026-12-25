@@ -2,6 +2,7 @@ import type { Command, HudCard, HudModel } from '@/contracts';
 import { fakeMatchConfig } from '@/contracts/fakes/sim';
 import { describe, expect, it } from 'vitest';
 import {
+  LONG_PRESS_MS,
   buildIntent,
   buyMountIntent,
   cancelIntent,
@@ -11,6 +12,7 @@ import {
   flagIntent,
   formatClock,
   goldIntent,
+  heldByEvents,
   hudTeamColors,
   keyIntent,
   lastStandIntent,
@@ -359,5 +361,24 @@ describe('clock and warnings', () => {
     expect(hudTeamColors('default', 0)).toEqual({ me: '#2F7DF6', foe: '#F28A1E' });
     expect(hudTeamColors('blueYellow', 0)).toEqual({ me: '#2F7DF6', foe: '#F2C21E' });
     expect(hudTeamColors('highContrast', 1)).toEqual({ me: '#FF6A00', foe: '#1F5FD6' });
+  });
+});
+
+describe('tap or hold by the events (REVIEW job 10: a late frame never eats a tap)', () => {
+  it('a release within the long press is a tap, even when the hold timer already ran in a late frame', () => {
+    expect(heldByEvents(1000, 1000 + LONG_PRESS_MS - 1, true)).toBe(false);
+    expect(heldByEvents(1000, 1120, false)).toBe(false);
+  });
+
+  it('a release at or after the long press is a hold, even when the timer has not run yet', () => {
+    expect(heldByEvents(1000, 1000 + LONG_PRESS_MS, false)).toBe(true);
+    expect(heldByEvents(1000, 1700, true)).toBe(true);
+  });
+
+  it('without usable timestamps the timer decides', () => {
+    expect(heldByEvents(0, 0, true)).toBe(true);
+    expect(heldByEvents(0, 0, false)).toBe(false);
+    expect(heldByEvents(2000, 1500, true)).toBe(true);
+    expect(heldByEvents(Number.NaN, 1500, false)).toBe(false);
   });
 });

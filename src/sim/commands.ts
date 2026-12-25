@@ -29,6 +29,7 @@ import {
   type SideRt,
   type TurretRt,
 } from './state';
+import { applyLeadCommand } from './lead';
 import { cancelResearch, startResearch } from './research';
 import { holdMinFor, queueMaxFor, rankTurret, trainPrice } from './paths';
 import { addPower } from './systems/economy';
@@ -86,6 +87,9 @@ export function applyCommand(ctx: Ctx, c: Command): string | null {
   const side: Side = c.side;
   const s = ctx.s.sides[side];
   const e = ctx.econ;
+  // Lead a troop (queue item 28 prototype): `leadLocked` and the lead reasons in `lead.ts`.
+  const lead = applyLeadCommand(ctx, c);
+  if (lead !== undefined) return lead;
   switch (c.t) {
     case 'train': {
       if (!isSlot(c.slot, TRAY_SLOTS)) return 'badCommand';
