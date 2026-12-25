@@ -3,6 +3,95 @@
 Branch `fix55-campaign`, from `origin/main-ipy06f`. Brief: `docs/design-history/item55-audit-2.md` section 5.6.
 Newest section first.
 
+## Push 3: design-8, Conquest folds into the War Path (switch on)
+
+READY FOR REVIEW: f690a22e563e88b720d07ea1f48dc0728c528e50 design-8 (Conquest folds into the War Path behind `CONQUEST_FOLD_LIVE`, on; save step
+prepared, not registered), plus the merge of origin/main-ipy06f
+
+No review of push 2 yet when this went up; no FIX items open.
+
+### The switch
+
+`CONQUEST_FOLD_LIVE` in `src/content/conquestFold.ts`, one constant, **on** as the orchestrator asked. Off restores
+the board exactly as before (its tests run with it off: `src/meta/test/conquest.test.ts`, and the board's UI cases
+in `screens`, `interactions`, `a15` and `realMeta` switch it off for their case only).
+
+### What the player sees with it on
+
+- No Conquest card in Mode select, the Modes panel or Home's nav. The Conquest route (an old link or saved route)
+  lands on the War Path. A Conquest result pays nothing (the board never opens).
+- **The nine Conqueror levels:** each Conquest General's node on the War Path, the region boss they are, or for
+  Baroness Ledger (no boss) her first Lieutenant node, Bronze L5. Their sheet gets a row "Conqueror · 6/27 stars ·
+  next chest at 9" (castle icon, like Profile's stat), or "All 27 stars · every chest claimed".
+- **Carried stars:** a General's Conquest stars show on that node (map: the same stars in a duller gold while the
+  node is unbeaten; sheet: "From Conquest · 3 stars carried over. The first-clear reward still waits."). They are no
+  clear: the node stays locked or current and its first-clear rewards still pay. Decision: the brief said "each
+  Conquest star moves to that General's War Path boss node"; writing them into `warPath.stars` would mark the node
+  beaten, skip levels nobody played and cost a Conquest veteran the boss's capsule, Epic and Amber (the Cosmic boss's
+  Aeon among them). So they live apart (`warPath.carried`) and count only where Conquest's stars counted: the
+  milestones and the title.
+- **The milestones** (9, 18, 27: Jade, Jade, Aeon and the title Conqueror) pay from the Conqueror track: the stars on
+  the nine levels, own or carried, whichever is more per level. They pay as War Path Capsules of the milestone's tier
+  when a new own star lands on a Conqueror level; `conquest.milestonesClaimed` stays the record, so a chest Conquest
+  paid never pays twice. Region star totals and star forts count own stars only (they pay for War Path play).
+- Profile's "Conquest stars" becomes "Conqueror stars" (6/27); the result screen's progress bar follows the track.
+- **Arena 3's gate:** "Conquest opens" becomes "Bigger capsules: more cards and Amber" (new gate reward kind
+  `biggerCapsules`, which pays nothing itself: it names the all-ages capsule tables that start at Arena 3, already
+  real). Decision: the gate needed a reason to exist that belongs to the game; that change is the real one at that
+  gate.
+
+### The save step (prepared, not registered)
+
+- `src/save/conquestFold/step.ts`, version in one constant: `CONQUEST_FOLD_SAVE_VERSION = 19`. That is the same
+  planned number as merge15's step; the orchestrator renumbers at the merge. `src/save/migrations/index.ts` is
+  untouched.
+- It writes `warPath.carried` from `conquest.stars` through a frozen General-to-level table and leaves `conquest`
+  and `warPath.stars` as they are; idempotent; a save without Conquest stars gets `{}`.
+- Until it is registered, `carriedStars` reads the same numbers from `conquest.stars`, so the switch works on
+  today's v18 saves and registering the step changes nothing a player sees (tested).
+- `warPath.carried` is optional in the contract and the schema (`src/contracts/save.ts`, `src/save/schema.ts`).
+- Tests (`src/save/test/conquestFoldMigration.test.ts`, 8): the frozen table equals `conquerorLevels(content)` with
+  and without merge15; the frozen v18 fixture (`conquestFold/fixtures/pre-fold.v18.json`) through the live chain plus
+  the step equals `post-fold.json` and validates; no clear; idempotent; odd Conquest data; and every frozen fixture
+  v1-v18 through the chain plus the step validates.
+
+### Files
+
+- New: `src/content/conquestFold.ts`, `src/save/conquestFold/{step.ts, fixtures/*}`, tests
+  `src/meta/test/conquestFold.test.ts` (9), `src/ui/screens/warPath/test/conquestFold.test.tsx` (7),
+  `src/save/test/conquestFoldMigration.test.ts` (8).
+- meta: `conquest.ts` (`folded` argument, `applyConquerorMilestones`), `warPath.ts` (calls it on a new star),
+  `titles.ts` (the title counts the track), `trophies.ts` (the gate kind).
+- content: `arenas.ts` (Gate 3), `types.ts`/`schema.ts` (`biggerCapsules`).
+- UI: `ModeSelectScreen.tsx`, `ModesSheet.tsx`, `home/parts.tsx`, `ConquestScreen.tsx` (redirect),
+  `warPath/{LevelSheet.tsx, WarPathMap.tsx, warPath.css}`, `model/{warPath.ts, result.ts}`, `ResultScreen.tsx`,
+  `ProfileScreen.tsx`, `TrophyRoadScreen.tsx`.
+- Strings: six new keys in `src/i18n/campaign.en.json`. Keys that go quiet while folded (they stay for the switch-off
+  path) and the `title.conqueror.unlock` wording are listed for P4 in `docs/requests/p4-campaign-retired-keys.md`.
+- e2e: `tests/e2e/modes.spec.ts` skips the board test while folded and checks Mode select has no Conquest card.
+
+### Checks
+
+- `npm run typecheck` 0, `npm run lint` 0.
+- vitest `src` + `tests/integrity`: 494 files passed, 1 skipped; 10,296 tests passed, 3 skipped.
+- Playwright `tests/e2e/modes.spec.ts` + `ui-budget.spec.ts` (chromium): 314 passed, 1 skipped (the board test).
+- No sim change: `src/sim` untouched, `SIM_VERSION` unchanged; goldens pass in the run above.
+
+### Captures (looked at)
+
+- `docs/reports/fix55-campaign/design8-boss-sheet-desktop.jpg`, `design8-boss-sheet-phone.jpg`: Stone boss with Pip's
+  3 Conquest stars carried, Conqueror row, carried note, first-clear reward still offered.
+- `design8-map-carried-phone.jpg`: the boss node with its carried stars, unbeaten.
+- `design8-modeselect-phone.jpg` (no Conquest card), `design8-gate3-phone.jpg` (Gate 3), `design8-profile-desktop.jpg`
+  (Conqueror stars 6/27).
+- Seen, not mine: on the War Path the current boss node's "BOSS" tag renders as a tall gold bar over the portrait in
+  these captures, with or without the fold (same picture on the same save with Conquest empty). Worth a look by the
+  War Path visuals owner; I left it alone.
+
+### Next
+
+P1 (fewer capsule kinds and tiers), as its own READY FOR REVIEW push.
+
 ## Push 2: design-7, design-5's tag, ui-12
 
 READY FOR REVIEW: 651f35f75cc89d947a09e0907db95235e3ecbbaf design-7 (scripted capsule kind, Odds sheet Supply section), design-5's level tag, ui-12
