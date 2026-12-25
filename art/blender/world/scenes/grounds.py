@@ -94,14 +94,69 @@ def ground_scene(st, arena):
     if arena == "orbital_ring":
         deck_marks(st, G, xa, xb)
     else:
+        # (the coordinator's pebble pass, after REVIEW's shared nit: 110 stones of one size spread evenly read as a
+        # sprinkle) stones lie as a worn path has them: in small clusters round a bigger stone, a size spread from grit
+        # to fist, a few lone stones between, and few on the walking line down the middle of the lane, where feet and
+        # wheels have pushed them to the sides and into the ruts. Their own stream; the shared one is moved on by what
+        # the old field drew from it, so the tufts and the arena's decor below stay as they were.
+        pr = random.Random(sum(map(ord, arena)) * 7 + 3)
         g, g2 = Geo(), Geo()
-        for i in range(110):
-            x = rnd.uniform(xa, xb)
-            sy = rnd.uniform(-24, 26)
-            s = rnd.uniform(1.6, 4.2)
-            rock(g if i % 3 else g2, (x, dpt(sy), s * 0.4), (s * 1.3, s * 1.1, s * 0.8), seed=i, jag=0.2, p=2.4, cuts=2)
+        n_ = [0]
+
+        # (REVIEW's optional nit on the pebble pass: here and there a cluster sat on an edge tuft's base, stone and grass
+        # one blob at 1x) the tufts' bases, read ahead from a copy of the shared stream just as the tufts below will draw
+        # them; a stone that would sit on one moves along the lane clear of it
+        tufts = []
+        if arena != "chrono_rift":
+            ahead = random.Random()
+            ahead.setstate(rnd.getstate())
+            for _ in range(330):
+                ahead.uniform(0, 1)
+            for tsy, tn in ((-27, 90), (29, 70)):
+                for _ in range(tn):
+                    tx = ahead.uniform(xa, xb)
+                    ahead.uniform(-1.5, 1.5)
+                    for _k in range(3):
+                        ahead.uniform(-0.5, 0.5)
+                        ahead.uniform(0, 5)
+                    tufts.append((tx + 1.6, tsy))
+
+        def stone(x, sy, s, dark):
+            # (the near row's blades rise about 10 lu over their bases) a stone among a tuft's blades moves in toward the
+            # lane's middle, out of the row
+            for tx, tsy in tufts:
+                if abs(x - tx) < s * 1.3 + 5:
+                    j = 2.5 * ((abs(x) * 0.37) % 1.0)     # not all to one line
+                    if tsy > 0 and tsy - 12 < sy < tsy + 2:
+                        sy = tsy - 12.5 - j
+                    elif tsy < 0 and tsy - 2 < sy < tsy + 5:
+                        sy = tsy + 5.5 + j
+            rock(g2 if dark else g, (x, dpt(sy), s * 0.4), (s * 1.3, s * 1.1, s * 0.8), seed=n_[0], jag=0.2, p=2.4, cuts=2)
+            n_[0] += 1
+
+        def lane_sy():
+            while True:                                  # the walking line (|sy - 1| < 7) keeps one stone in four
+                sy = pr.uniform(-24, 26)
+                if abs(sy - 1) > 7 or pr.random() < 0.25:
+                    return sy
+
+        nc = int((xb - xa) / 95)
+        for c in range(nc):                              # the clusters
+            cx = xa + (c + pr.uniform(0.1, 0.9)) * (xb - xa) / nc
+            cy = lane_sy()
+            big = pr.uniform(3.4, 5.2)
+            stone(cx, cy, big, pr.random() < 0.3)
+            for k in range(pr.randint(2, 6)):
+                a = pr.uniform(0, 2 * math.pi)
+                rr = big * pr.uniform(1.2, 3.0)
+                stone(cx + math.cos(a) * rr * 1.5, min(26.0, max(-24.0, cy + math.sin(a) * rr * 0.45)),
+                      pr.uniform(1.0, 2.6), pr.random() < 0.35)
+        for i in range(nc):                              # the lone stones
+            stone(pr.uniform(xa, xb), lane_sy(), pr.uniform(1.6, 3.4), pr.random() < 0.33)
         st.part(g, lt(G["top"], 0.12), outline=0.4)
         st.part(g2, dk(G["top"], 0.15), outline=0.4)
+        for _ in range(330):                             # what the old field drew from the shared stream
+            rnd.uniform(0, 1)
     # the grass edge where the lane meets the verge (tufts on both edges; the Chrono Rift's basalt moon has basalt chips)
     if arena == "chrono_rift":
         basalt_chips(st, rnd, xa, xb)
@@ -262,18 +317,176 @@ def decor_frostfang(st, G, rnd, xa, xb):
 
 
 def decor_kingsmoat(st, G, rnd, xa, xb):
+    """The castle's moat (item 56, in place of 40 identical blue pills and a bare bank): the earthen counterscarp going
+    down from the lane, a few old palisade stakes in it at uneven spacing (some leaning, one broken); at the water a
+    revetment of rubble stone laid in rough courses, every stone its own size, its wet foot darker with a weed line;
+    a culvert arch in it with a dark stain under its mouth, and one stretch where the top courses have fallen into the
+    moat; reeds at the wall's foot in clumps, a few lily pads, the water's glints. Its own random stream."""
+    q = random.Random(5600)
+    q2 = random.Random(5601)     # (item 56 review round 1 nits: the additions draw from their own stream)
+    # the earthen bank: turf patches and the stakes of an old palisade
+    # (item 56 review round 1 nit: the patches were smooth flat ovals) each patch a clump of tufts of their own sizes,
+    # so its edge is broken
+    gtf, gtf2 = Geo(), Geo()
+    x = xa + q.uniform(0, 60)
+    while x < xb:
+        w = q.uniform(50, 140)
+        sy = q.uniform(36, 60)
+        hy = q.uniform(14, 34)
+        for j in range(q2.randint(4, 7)):
+            t = q2.uniform(0.0, 1.0)
+            r = w * q2.uniform(0.12, 0.26)
+            (gtf if j % 3 else gtf2).blob((x + w * t, dpt(sy + q2.uniform(-0.3, 0.3) * hy * 0.25), -4.2), (r, hy * q2.uniform(0.35, 0.75), 0.4),
+                                          p=q2.uniform(1.6, 2.4), cuts=2)
+        x += w + q.uniform(60, 260)
+    st.part(gtf, mixc(G["grass"], G["face"], 0.45), outline=0.0, highlight=False)
+    st.part(gtf2, mixc(G["grass"], G["face"], 0.6), outline=0.0, highlight=False)
+    gs, gsb = Geo(), Geo()
+    x = xa + q.uniform(20, 90)
+    k = 0
+    while x < xb - 20:
+        n = q.choice((1, 2, 2, 3))
+        for j in range(n):
+            sx = x + j * q.uniform(16, 26)
+            lean = q.uniform(-2.0, 2.0) if q.random() < 0.7 else q.uniform(-6, 6)
+            top = q.uniform(2.0, 6.5) if (k + j) % 5 else q.uniform(-6, -2)      # one in five broken off low
+            (gs if (k + j) % 3 else gsb).capsule((sx, dpt(52 + j * 1.5), -30), (sx + lean, dpt(52 + j * 1.5), top), 3.0, 2.4)
+        k += 1
+        x += q.uniform(150, 420)
+    st.part(gs, 0x5E5040, outline=0.5)
+    st.part(gsb, 0x4E4236, outline=0.5)
+    # (item 56 review round 1 nit: the bank was empty between the stubs) a stake of the old palisade fallen along the
+    # bank, its broken end splintered and its butt still muddy; and a path worn down the bank to where the wall fell,
+    # where people climb down to the water
+    fallen_x = xa + 1420.0
+    glg, gle = Geo(), Geo()
+    lx0, ly0, lx1, ly1 = xa + 470.0, 42.0, xa + 548.0, 56.0
+    glg.capsule((lx0, dpt(ly0), -3.0), (lx1, dpt(ly1), -3.0), 4.4, 3.8, segs=10)
+    gle.blob((lx0 - 3.4, dpt(ly0), -3.0), (1.4, 15.0, 4.0), p=2.0, cuts=2)
+    for k in range(3):
+        a = 0.9 + k * 0.7
+        glg.capsule((lx1, dpt(ly1), -3.0), (lx1 + 6 + k * 2, dpt(ly1 + math.cos(a) * 4), -3.0 + math.sin(a) * 2.0), 1.4, 0.4, segs=5)
+    st.part(glg, 0x5A4C3C, outline=0.45)
+    st.part(gle, 0x8A7A62, outline=0.3, highlight=False)
+    gpa = Geo()
+    for k in range(40):
+        t = k / 39
+        sy = 30.0 + t * 60.0
+        px = fallen_x - 110.0 + t * 150.0 + 10.0 * math.sin(t * 5.0) + q2.uniform(-2.5, 2.5)
+        gpa.blob((px, dpt(sy), -4.05), (q2.uniform(8, 12) * (1.0 - 0.3 * t), q2.uniform(22, 30), 0.3), p=1.8, cuts=2)
+    st.part(gpa, mixc(G["path"], G["face"], 0.35), outline=0.0, highlight=False)
+    # the revetment: mortar behind, rubble courses of their own heights, every stone its own length
+    wall_top, water = 92.0, 150.0
+    culvert = xa + 760.0
+    fallen = (xa + 1420.0, xa + 1560.0)
     g = Geo()
-    for i in range(40):
-        box(g, (xa + i * 44 + rnd.uniform(-4, 4), dpt(48), -4), (18, 16, 3), p=4)
-    st.part(g, 0x9AA7AE, outline=0.5)
+    box(g, ((xa + xb) / 2, (dpt(wall_top) + dpt(water)) / 2, -4.6), ((xb - xa) / 2, (dpt(wall_top) - dpt(water)) / 2, 1.6), p=8)
+    st.part(g, 0x4A4238, outline=0.0)
+    courses = ((92.0, 104.0, (16, 34), 0x8E8676, 0x847C6E), (105.0, 119.0, (20, 46), 0x867E70, 0x7A7366),
+               (120.0, 133.0, (14, 30), 0x7C7466, 0x726B5E), (134.0, 149.0, (22, 44), 0x645E52, 0x5C564C))
+    # (item 56 review round 1 nit: every stone had the same pale crescent) a few stones darker, a few green with moss and
+    # dull, now and then a long through-stone across two lengths, and a patched repair of smaller paler stones
+    patch = (xa + 1090.0, xa + 1170.0)
+    gdk, gms, grp = Geo(), Geo(), Geo()
+    for ci, (y0, y1, (w0, w1), c_a, c_b) in enumerate(courses):
+        ga, gb = Geo(), Geo()
+        x = xa - q.uniform(0, w1)
+        j = 0
+        while x < xb:
+            w = q.uniform(w0, w1)
+            roll = q2.random()
+            if ci in (1, 2) and roll < 0.05:
+                w = q2.uniform(64, 84)
+            cx = x + w / 2
+            if 0 < ci < 3 and patch[0] < cx < patch[1]:
+                for ry in ((y0, (y0 + y1) / 2 - 0.5), ((y0 + y1) / 2 + 0.5, y1)):   # the repair: two thin courses of
+                    px = x + q2.uniform(-6, 0)                                      # smaller stones, paler and newer
+                    while px < x + w - 4:
+                        sw = q2.uniform(10, 19)
+                        grp.blob((px + sw / 2, (dpt(ry[0]) + dpt(ry[1])) / 2, -3.4), (sw / 2 - 0.8, (dpt(ry[0]) - dpt(ry[1])) / 2 - 0.6, 1.0),
+                                 p=q2.uniform(9.0, 14.0), cuts=1)
+                        px += sw + q2.uniform(1.0, 2.0)
+                x += w + 1.6
+                j += 1
+                continue
+            if ci < 2 and fallen[0] < cx < fallen[1]:
+                x += w + 1.6
+                continue
+            if abs(cx - culvert) < 30 and ci > 0:
+                x += w + 1.6
+                continue
+            hy0 = y0 + q.uniform(0, 1.6)
+            hy1 = y1 - q.uniform(0, 1.6)
+            tgt = (ga if (j * 5 + ci) % 3 else gb)
+            if 0.05 <= roll < 0.12:
+                tgt = gdk
+            elif 0.12 <= roll < 0.19 or (ci == 3 and roll < 0.3):
+                tgt = gms
+            tgt.blob((cx, (dpt(hy0) + dpt(hy1)) / 2, -3.4 + q.uniform(-0.15, 0.15)),
+                     (w / 2 - 0.9, (dpt(hy0) - dpt(hy1)) / 2 - 0.7, 1.0), p=q.uniform(9.0, 16.0), cuts=1)
+            x += w + q.uniform(1.2, 2.4)
+            j += 1
+        st.part(ga, c_a, outline=0.35)
+        st.part(gb, c_b, outline=0.35)
+    st.part(gdk, 0x6E685C, outline=0.35)
+    st.part(gms, 0x767C5C, outline=0.35)
+    st.part(grp, 0x9C9482, outline=0.3)
+    # the fallen stretch: the bank's earth showing where the top courses went, their stones in the water below
+    g = Geo()
+    box(g, ((fallen[0] + fallen[1]) / 2, (dpt(92) + dpt(119)) / 2, -4.0), ((fallen[1] - fallen[0]) / 2 - 6, (dpt(92) - dpt(119)) / 2, 0.4), p=3)
+    st.part(g, dk(G["face"], 0.1), outline=0.0)
+    g = Geo()
+    for k in range(7):
+        x = q.uniform(fallen[0] - 10, fallen[1] + 10)
+        sy = q.uniform(152, 170)
+        s = q.uniform(6, 13)
+        rock(g, (x, dpt(sy), -4.0), (s * 1.3, s * 1.0, s * 0.6), seed=5600 + k, jag=0.15, p=3.4, cuts=2)
+    st.part(g, 0x7A7366, outline=0.4)
+    # the culvert: an arch of voussoirs in the wall, its dark mouth, a stain down the stones and into the water
+    g, gv, gd = Geo(), Geo(), Geo()
+    gd.blob((culvert, dpt(130), -3.2), (19, (dpt(108) - dpt(150)) / 2, 1.2), p=3.0, cuts=2)
+    for k in range(7):
+        a = math.pi * (k + 0.5) / 7
+        gv.blob((culvert + math.cos(a) * 25, dpt(134 - math.sin(a) * 28), -3.0), (6.4, 17, 1.0), p=8, cuts=1)
+    st.part(gd, 0x2A2826, outline=0.0)
+    st.part(gv, 0xA49C8A, outline=0.35)
+    g.blob((culvert, dpt(158), -2.2), (12, 22, 0.3), p=2.0, cuts=2)
+    st.part(g, 0x5E6A60, outline=0.0, highlight=False)
+    # the weed line along the water
+    g = Geo()
+    box(g, ((xa + xb) / 2, dpt(148.6), -2.1), ((xb - xa) / 2, 3.2, 0.3), p=6)
+    st.part(g, 0x4C5640, outline=0.0)
+    # the moat's water and its glints
     g = Geo()
     box(g, ((xa + xb) / 2, (dpt(150) + dpt(260)) / 2, -5.4), ((xb - xa) / 2, (dpt(150) - dpt(260)) / 2, 2), p=8)
-    st.part(g, 0x7F9AA8, outline=0.0, finish="gloss")
+    st.part(g, 0x7A949C, outline=0.0, finish="gloss")
     g = Geo()
-    for i in range(18):
-        g.blob((xa + i * 100 + rnd.uniform(0, 40), dpt(rnd.uniform(165, 240)), -3.2), (20, 3, 0.3), p=2.0)
-    st.part(g, 0xDCE8EE, outline=0.0, highlight=False)
-    soil_rocks(st, G, rnd, xa, xb, 20)
+    for i in range(14):
+        g.blob((xa + i * 130 + q.uniform(0, 70), dpt(q.uniform(175, 245)), -3.2), (q.uniform(10, 26), 2.6, 0.3), p=2.0)
+    st.part(g, 0xD8E4E8, outline=0.0, highlight=False)
+    # reeds in clumps at the wall's foot, lily pads in a few loose groups
+    gr, gr2 = Geo(), Geo()
+    x = xa + q.uniform(30, 120)
+    while x < xb:
+        if abs(x - culvert) < 50:
+            x += 60
+        for j in range(q.randint(5, 11)):
+            rx = x + q.uniform(-14, 14)
+            ry = dpt(q.uniform(151, 160))
+            a = q.uniform(-0.35, 0.35)
+            hh = q.uniform(14, 30)
+            (gr if j % 3 else gr2).capsule((rx, ry, -3), (rx + math.sin(a) * hh * 0.5, ry, hh), 1.0, 0.35, segs=5, rings=2)
+        x += q.uniform(180, 520)
+    st.part(gr, 0x6E7A4A, outline=0.3, finish="hair")
+    st.part(gr2, 0x8A8656, outline=0.3, finish="hair")
+    gl = Geo()
+    for c in range(4):
+        cx, csy = q.uniform(xa + 100, xb - 100), q.uniform(180, 235)
+        for j in range(q.randint(2, 5)):
+            r = q.uniform(5, 9)
+            gl.blob((cx + q.uniform(-26, 26), dpt(csy + q.uniform(-6, 6)), -3.0), (r, r * 2.2, 0.3), p=2.0, cuts=2)
+    st.part(gl, 0x5E7448, outline=0.3, highlight=False)
+    soil_rocks(st, G, rnd, xa, xb, 12)
 
 
 def decor_powder_bay(st, G, rnd, xa, xb):

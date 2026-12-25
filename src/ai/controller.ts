@@ -13,6 +13,7 @@ import { describeAction, toCommand, type BotAction } from './actions';
 import { cardBook, type CardBook } from './book';
 import { Brain, type DecisionTrace } from './brain';
 import { EmotePolicy } from './emotes';
+import { LeadDriver } from './lead';
 import { Ledger } from './ledger';
 import { BotMemory } from './memory';
 import { personalityFor, weightsBp, type Personality } from './personalities';
@@ -60,6 +61,9 @@ export class UtilityController implements AiBotController {
   private readonly brain: Brain;
   private readonly emotes: EmotePolicy;
   private nextDecision = 0;
+  /** Lead a troop (queue item 28 prototype): created on the first observation that allows leading. */
+  private lead: LeadDriver | null = null;
+  private readonly leadSeed: Sfc32State;
   /** Item 58 experiment rules (`rules.ts`, `createBotWithRules`); null in the game. */
   private readonly kit: RuleKit | null;
   /** `ab-counter`: the counter depth's two rows and the upper row's chance, drawn per decision. */
@@ -85,6 +89,7 @@ export class UtilityController implements AiBotController {
     this.memory = new BotMemory(this.book);
     this.ledger = new Ledger(this.book);
     this.emotes = new EmotePolicy(botSeed(seed, streams, 'emote'));
+    this.leadSeed = botSeed(seed, streams, 'lead');
     const openings = profile.openings.length > 0 ? profile.openings : this.personality.opening;
     this.brain = new Brain(
       {
@@ -122,8 +127,10 @@ export class UtilityController implements AiBotController {
 
     const now = obs.tick + this.snapshotDelayTicks;
     const out: BotAction[] = [];
-    if (now >= this.nextDecision) {
-      this.nextDecision = now + this.tier.decisionTicks;
+    const decision = now >= this.nextDecision;
+    if (decision) {
+      // While a lead runs the macro decisions come a quarter slower: the attention a person pays (6.8).
+      this.nextDecision = now + (this.lead?.leading ? Math.trunc((this.tier.decisionTicks * 5) / 4) : this.tier.decisionTicks);
       if (this.canAct(now)) {
         const view = buildView(obs, now, this.book, this.ledger);
         if (this.depthSpan && this.kit) this.tier.counterDepth = chanceBp(this.kit.rng, this.depthSpan.hiBp) ? this.depthSpan.hi : this.depthSpan.lo;
@@ -138,7 +145,13 @@ export class UtilityController implements AiBotController {
     const canEmote = this.canAct(now, out.length) && now >= this.ledger.lastEmoteTick + this.book.econ.emoteCooldownTicks + 1;
     const emote = this.emotes.next(obs, now, canEmote);
     if (emote) out.push({ kind: 'emote', emote });
-    return out.map((a) => this.issue(a, obs, now));
+    const cmds = out.map((a) => this.issue(a, obs, now));
+    // Lead a troop (queue item 28 prototype): only in matches that allow it, on its own budget and RNG stream.
+    if (obs.me.lead) {
+      this.lead ??= new LeadDriver(this.book, this.side, this.profile.tier, this.leadSeed, this.snapshotDelayTicks);
+      cmds.push(...this.lead.step(obs, now, decision));
+    }
+    return cmds;
   }
 
   /** The action cap (A7.3 "Max actions / 10 s") leaves room for `extra` + 1 more commands. */

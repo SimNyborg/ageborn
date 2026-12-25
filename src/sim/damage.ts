@@ -122,6 +122,8 @@ export function cancelWindups(u: UnitRt): void {
     a.firstHit = false;
     // Signatures (A18.17.3): a spoiled charge or shove swing is lost (the fields exist only where used).
     if (a.chargeSwing) a.chargeSwing = false;
+    // Lead (queue item 28): a cancelled strike swing loses its strike.
+    if (a.strikeSwing) a.strikeSwing = false;
     if (a.wedgeSwing) a.wedgeSwing = false;
     if (a.shoveSwing) a.shoveSwing = false;
     // Focus (A18.17.17): a stun or a stagger breaks the run of hits.
@@ -187,7 +189,11 @@ export function unitDamage(ctx: Ctx, imp: Impact, target: UnitRt, primary: boole
   if (target.fort) return { ...fortDamage(ctx, imp, primary), glance: null };
   let v = imp.dmg;
   // 1. first-hit bonus belongs to the base hit of the primary; Brace ignores it (A2.7), and so does a Square (A18.17.5).
-  if (primary && imp.bonusBp !== BP && !tr.brace && target.form !== FORM_SQUARE) v = Math.trunc((v * imp.bonusBp) / BP);
+  // Lead (queue item 28): a strike applies to braced troops too; with a first-hit or charge bonus the larger that applies
+  // to this target is used, never both.
+  const fh = primary && imp.bonusBp !== BP && !tr.brace && target.form !== FORM_SQUARE ? imp.bonusBp : BP;
+  const mult = primary && imp.strikeBp !== undefined && imp.strikeBp > fh ? imp.strikeBp : fh;
+  if (mult !== BP) v = Math.trunc((v * mult) / BP);
   // Focus (A18.17.17) rides the same step, outside the cap, and Brace does not cancel it.
   if (primary && imp.focusBp !== undefined) v = Math.trunc((v * imp.focusBp) / BP);
   // 2. type mod

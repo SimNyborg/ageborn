@@ -102,7 +102,7 @@ LOOK_HIGHLIGHT = MW.HIGHLIGHT_MACHINE
 LOOK_SHADE = dict(MW.SHADE_MACHINE, core=0.30, core_width=0.26, gradient=3.0, cavity=0.85)
 # the head (Track FACES, item 55 T-R2): the Modern bruiser (a square jaw, a broken nose, small deep-set eyes) with a
 # walrus moustache: the tank's commander
-HEAD_TYPE = H.card("modern", "bruiser", hair=None, beard=None, moustache="walrus", tone="brown")
+HEAD_TYPE = H.card("modern", "bruiser", hair=None, beard=None, moustache="walrus", tone="umber")
 SKIN_PALETTE = H.tone_palette(HEAD_TYPE, R.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = MW.kinds({R.OLIVE: "iron", R.OLIVE_LT: "iron", CAMO: "iron", MW.CHIP: "iron", R.GUNMETAL: "iron",
                            R.STEEL: "iron", R.RUBBER: "polymer", R.SIGNAL: "polymer", KM.STRIPE_DK: "polymer",

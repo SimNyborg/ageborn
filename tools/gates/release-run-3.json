@@ -1,6 +1,6 @@
 {
-  "run": "Signatures drop 1, release-size gate run 3, after F1e (f1-tune2 c4b82d6; DESIGN A18.17.14, PLAN 10.5, tools/gates/README.md 'Release run 3: five machines')",
-  "commit": "<the measured commit: c4b82d6 merged into main-ipy06f>",
+  "run": "Signatures drop 1, release-size gate run 3, after F1e (f1-tune2 a1997ea with c4b82d6, f1-wp 05ea3ed; DESIGN A18.17.14, PLAN 10.5, tools/gates/README.md 'Release run 3: five machines')",
+  "commit": "4b846288431d3dc137137d6517c50fa330fb0bdf",
   "note": "Read this file with `git show FETCH_HEAD:tools/gates/release-run-3.json`: the measured commit is this file's parent, so the file is not in its checkout. Follow run 1's shard commands in the README exactly, with the env below exported for the list, the tiny check and the run, and your shard's expression below as RX. Run 3 plays every drop batch (no live.* batch: the merge carries the live baselines over from runs 1 and 2), the bench and the Full War length ablation.",
   "env": { "GATES_EXCEPT": "legion,testudo,mono_legion,legion_screen,legion_push" },
   "workers": 4,

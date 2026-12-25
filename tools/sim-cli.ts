@@ -27,6 +27,7 @@
  *   npx tsx tools/sim-cli.ts sigrows   --signatures n [--mode smoke|full] [--tiers 2,3,4] [--regions stone,bronze]
  *   npx tsx tools/sim-cli.ts bench     --signatures n [--runs 3] [--rounds 3] [--in-process]
  *   npx tsx tools/sim-cli.ts duels     --signatures n [--pairs a:b,c:d]
+ *   npx tsx tools/sim-cli.ts lead      [--mode smoke|full] [--matches N] [--formats short,standard] [--rows value,spam,...]
  *   npx tsx tools/sim-cli.ts ablation  --signatures n [--proxy cover_ball] [--format short] [--matches 100]
  *
  * Every command writes `reports/<tool>.json` and `.md` (`--out <dir>` to change) and exits non-zero when
@@ -36,7 +37,7 @@ import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { AgeId, FormatId, Side } from '../src/contracts';
-import { content } from '../src/content';
+import { content, LIVE_SIGNATURE_DROP } from '../src/content';
 import { buildReplay, createSim } from '../src/sim';
 import { balanceDefaults, balanceSections, runBalance, writeCardsCsv, type BalanceMode } from './balance';
 import { csvSections, runCsv } from './csv';
@@ -52,9 +53,11 @@ import { FLOOR_MODES, runSkill, SKILL_ROWS, skillDefaults, skillSections, type F
 import { bool, int, list, parseArgs, str, type Args } from './lib/args';
 import { HeadlessMatch } from './lib/driver';
 import { PATCH_ENV, patchedGameContent } from './lib/patch';
-import { dropParams, dropReportDir, dropTitle, isDropRun, parseDrop, referenceContent, setSignatureDrop, signatureDrop } from './lib/signatures';
+import { dropParams, dropReportDir, dropTitle, isDropRun, parseDrop, referenceContent, referenceDrop, setSignatureDrop, signatureDrop } from './lib/signatures';
 import { BALANCED_GENERAL, matchTickCap, seatLabel, type SeatSpec } from './lib/jobs';
 import { MatchTally } from './lib/metrics';
+import { leadOn, leadPart, setLead } from './lib/lead';
+import { leadDefaults, leadSections, runLead, type LeadRow } from './lead';
 import { loadBots } from './lib/modules';
 import { baselinePlan, sideConfig } from './lib/plans';
 import { defaultWorkers, progressPrinter } from './lib/runner';
@@ -82,6 +85,8 @@ Commands:
                   --live-rows (with --signatures: each card's row also on the live content's rules, G1's reading)
                   --variant <id> (with --signatures: every job but the live rows plays a content variant; G1's
                   probes: revert.<card> plays today's card on the drop's content)
+                  --today-self (with --signatures: each baseline card in --cards plays as today's card in its own
+                  slot against the drop's baseline, judged against 0: G1's self probe; no live row, no --variant)
                   --deck 5|6|7 (troop slots the baseline fills; 5 = A2.14, 7 = every slot, A18.9)
   exploits        scripted exploit proxies vs the tier VII Balanced bot (A2.14); with --signatures n also the
                   drops' proxies (A18.17.14 G5: raider_rush, cover_ball, formation_ball, mono_momentum,
@@ -170,13 +175,21 @@ Commands:
                   baseline card, and the balance command that measures it
                   --signatures n (required) --cards-for <age> (print only the age's G1 cards, comma-separated:
                   the drop's changed cards outside the baseline and the age's probes)
+  lead            queue item 28's prototype go/no-go (item28-unit-control.md 6.17): lead.value (the Balanced script with
+                  and without its lead habit vs tier VII, paired seeds), the lead_spam, lead_kite, lead_charger and
+                  lead_saver rows (with the saver's Final Bell share and medians), value.lead (tier VII leading vs not),
+                  the tier VII mirror's first-mover with leading on, the class triangle duels with the loser led, and B3
+                  (a headless Full War with both sides leading)
+                  --mode smoke|full --matches N (per row and format) --formats short,standard --tier 7 --level 7 --seed 1
+                  --rows value,spam,kite,charger,saver,attention,valuelead,mirror,duels,bench
   ablation        G5's ablation: a proxy against tier VII on paired seeds, on the drop's content, the live content's
                   rules, each drop-changed card of either plan reverted, the links off and the AI's drop-1 rules off;
                   each entry's share of the drop's gain
                   --signatures n (required) --proxy cover_ball --format short --matches N (per entry, 100)
 
 Common flags: --out <dir> (default reports/), --no-gate (exit 0 even when a target fails),
---workers N (default: cores - 1), --patch file.json (balance, exploits: a JSON content override deep-merged
+--workers N (default: cores - 1), --lead (balance, exploits, strength, lbs, match: every match allows leading for
+both sides and the bots lead, queue item 28's prototype; the reports say so), --patch file.json (balance, exploits: a JSON content override deep-merged
 over the compiled content, for data-only experiments), --signatures n (balance, exploits, strength, forts, lbs,
 match: play signature drop n's content, DESIGN A18.17.13; workers inherit it through AGEBORN_SIGNATURES; the
 reports name the drop and content hash and go to reports/sig<n>/ unless --out). Unknown flags are refused.`;
@@ -186,9 +199,9 @@ const COMMON_FLAGS = ['out', 'gate', 'workers'];
 
 /** The flags of each command; anything else is a typo and must not silently start a default run. */
 export const COMMAND_FLAGS: Record<string, readonly string[]> = {
-  balance: ['mode', 'matches', 'mirror', 'cards', 'card-format', 'formats', 'tier', 'level', 'seed', 'bound', 'scenarios', 'patch', 'deck', 'signatures', 'live-rows', 'variant'],
-  exploits: ['mode', 'matches', 'proxies', 'formats', 'tier', 'level', 'seed', 'a18', 'power-rows', 'lane', 'lane-matches', 'patch', 'signatures', 'variant'],
-  strength: ['mode', 'matches', 'pairs', 'tiers', 'proxies', 'formats', 'general', 'level', 'seed', 'patch', 'signatures'],
+  balance: ['mode', 'matches', 'mirror', 'cards', 'card-format', 'formats', 'tier', 'level', 'seed', 'bound', 'scenarios', 'patch', 'deck', 'signatures', 'live-rows', 'variant', 'lead', 'today-self'],
+  exploits: ['mode', 'matches', 'proxies', 'formats', 'tier', 'level', 'seed', 'a18', 'power-rows', 'lane', 'lane-matches', 'patch', 'signatures', 'variant', 'lead'],
+  strength: ['mode', 'matches', 'pairs', 'tiers', 'proxies', 'formats', 'general', 'level', 'seed', 'patch', 'signatures', 'lead'],
   skill: ['mode', 'rows', 'matches', 'detect', 'robin', 'formats', 'level', 'floor-level', 'floor-level2', 'floor', 'ai-rules', 'levers', 'seed', 'patch', 'signatures'],
   punish: ['mode', 'parts', 'ai-rules', 'floor-ablation', 'trace', 'matches', 'ab', 'level', 'floor-level', 'format', 'seed', 'patch', 'signatures'],
   rating: ['mode', 'matches', 'pairs', 'levels', 'offsets', 'formats', 'tier', 'general', 'pair-tiers', 'pair-level', 'level-points', 'players', 'battles', 'strength', 'seed'],
@@ -197,8 +210,8 @@ export const COMMAND_FLAGS: Record<string, readonly string[]> = {
   drops: ['mode', 'openings', 'streams', 'seed'],
   'replay-verify': [],
   csv: ['dir', 'raw', 'dry-run'],
-  lbs: ['mode', 'mirror', 'matches', 'proxies', 'format', 'tier', 'level', 'seed', 'patch', 'signatures'],
-  match: ['format', 'seed', 'level', 'p0', 'p1', 'replay', 'signatures'],
+  lbs: ['mode', 'mirror', 'matches', 'proxies', 'format', 'tier', 'level', 'seed', 'patch', 'signatures', 'lead'],
+  match: ['format', 'seed', 'level', 'p0', 'p1', 'replay', 'signatures', 'lead'],
   gates: ['signatures', 'scenarios', 'seeds', 'from', 'patch'],
   formations: ['signatures', 'mode', 'pairs', 'formations', 'ages', 'tier', 'level', 'seed', 'breakers', 'breaker-seeds', 'forced', 'patch'],
   sigrows: ['signatures', 'mode', 'tiers', 'regions', 'short-seeds', 'level-seeds', 'mirror', 'formats', 'wp-regions', 'wp-levels', 'wp-seeds', 'level', 'seed', 'patch'],
@@ -207,6 +220,7 @@ export const COMMAND_FLAGS: Record<string, readonly string[]> = {
   ablation: ['signatures', 'proxy', 'format', 'matches', 'tier', 'level', 'seed'],
   kinds: ['signatures', 'ages', 'seeds', 'patch'],
   probes: ['signatures', 'cards-for', 'patch'],
+  lead: ['mode', 'matches', 'formats', 'tier', 'level', 'seed', 'rows'],
 };
 
 /** `--formats short,full`: validated format ids, or the default. */
@@ -261,7 +275,9 @@ function outDir(a: Args): string {
  * (DESIGN A18.17.14: every report names its drop); a live run's report is written as it always was.
  */
 function finish(report: Report, sections: string[], a: Args): number {
-  const named: Report = isDropRun() ? { ...report, title: dropTitle(report.title), params: { ...report.params, ...dropParams(patchedGameContent()) } } : report;
+  const dropped: Report = isDropRun() ? { ...report, title: dropTitle(report.title), params: { ...report.params, ...dropParams(patchedGameContent()) } } : report;
+  // `--lead` (queue item 28's prototype): the report says every match allowed leading
+  const named: Report = leadOn() && dropped.params['lead'] === undefined ? { ...dropped, title: `${dropped.title} (leading on)`, params: { ...dropped.params, lead: true } } : dropped;
   const files = writeReport(named, sections, outDir(a));
   printChecks(named);
   console.log(`report: ${files.md}`);
@@ -292,6 +308,7 @@ async function matchCommand(a: Args): Promise<number> {
       sideConfig(game, planOf(seats[0]), { level, label: seatLabel(seats[0]), isBot: seats[0].kind === 'bot' }),
       sideConfig(game, planOf(seats[1]), { level, label: seatLabel(seats[1]), isBot: seats[1].kind === 'bot' }),
     ],
+    ...leadPart(),
   });
   const ctl = (side: Side) => {
     const s = seats[side];
@@ -335,7 +352,25 @@ export async function main(argv: readonly string[]): Promise<number> {
   if (patch !== '') process.env[PATCH_ENV] = path.resolve(patch);
   // `--signatures <n>`: signature drop n's content (DESIGN A18.17.13); workers inherit it through the environment.
   if (a.flags['signatures'] !== undefined) setSignatureDrop(parseDrop(String(a.flags['signatures'])));
+  // `--lead` (queue item 28's prototype): every match allows leading; workers inherit it through the environment.
+  if (bool(a, 'lead', false)) setLead(true);
   switch (command) {
+    case 'lead': {
+      const d = leadDefaults(mode(a));
+      const rows = list(a, 'rows');
+      const report = await runLead({
+        ...d,
+        matches: int(a, 'matches', d.matches),
+        formats: formatList(list(a, 'formats'), d.formats),
+        tier: int(a, 'tier', d.tier),
+        level: int(a, 'level', d.level),
+        seed: int(a, 'seed', d.seed),
+        ...(rows.length > 0 ? { rows: rows as LeadRow[] } : {}),
+        workers,
+        onProgress: progressPrinter('lead'),
+      });
+      return finish(report, leadSections(report), a);
+    }
     case 'balance': {
       const d = balanceDefaults(mode(a));
       const cards = list(a, 'cards');
@@ -357,6 +392,8 @@ export async function main(argv: readonly string[]): Promise<number> {
         deck: Math.max(5, Math.min(7, int(a, 'deck', 5))),
         ...(liveRowsFlag(a) ? { liveRows: true } : {}),
         ...(variant ? { variant } : {}),
+        // G1's self probe: a baseline card as today's card in its own slot (PLAN-2 8.1 item 3)
+        ...(bool(a, 'today-self', false) ? { todaySelf: true } : {}),
         workers,
         onProgress: progressPrinter('balance'),
       }, patchedGameContent());
@@ -639,7 +676,9 @@ export async function main(argv: readonly string[]): Promise<number> {
         if (!x || !y || !game.units[x] || !game.units[y]) throw new Error(`--pairs: "${p}" is not a:b of two unit cards`);
         return { id: `duel.pair.${x}.${y}`, label: `${x} vs ${y}`, a: x, b: y, lo: 0, hi: 10000 };
       });
-      const report = runDuels(game, pairs.length > 0 ? pairs : defaultDuels(game));
+      // each duel beside its reference content's (drop n − 1, the live content for drop 1; PLAN-2 8.1 item 7)
+      const refDrop = referenceDrop(signatureDrop());
+      const report = runDuels(game, pairs.length > 0 ? pairs : defaultDuels(game), { name: refDrop <= LIVE_SIGNATURE_DROP ? 'live' : `drop ${refDrop}`, content: referenceContent(signatureDrop()) });
       return finish(report, duelsSections(report), a);
     }
     case 'kinds': {

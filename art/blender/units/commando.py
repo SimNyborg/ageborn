@@ -64,7 +64,7 @@ LOOK_HIGHLIGHT = MW.HIGHLIGHT_SOLDIER
 LOOK_SHADE = MW.SHADE_SOLDIER
 # the head (Track FACES, item 55 T-R2): the Modern lean type with a sharp chin and grinning crescent eyes under his
 # own camo streaks: the commando, a lean build
-HEAD_TYPE = H.card("modern", "lean", hair=None, jaw="pointed", smile_lid=0.3, mouth="grin", tone="deep")
+HEAD_TYPE = H.card("modern", "lean", hair=None, jaw="pointed", smile_lid=0.3, mouth="grin", tone="mahogany")
 BUILD = "lean"
 SKIN_PALETTE = H.tone_palette(HEAD_TYPE, R.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = MW.kinds({R.SKIN: "skin", R.HAIR: "fur", R.KHAKI: "cloth", R.KHAKI_LT: "cloth", KM.FELT: "cloth",

@@ -4077,6 +4077,30 @@ The orchestrator's job 10 and its addition (both blocking R2). Report: `docs/art
 - **800 x 360 now shows names too**: its 40 px box fits every name, so the all-or-none rule shows them; 667 x 375
   (21 px) shows none.
 
+## Queue item 55, FACES: three deep warm complexions in the head kit (Track FACES; WP4 visuals art; 2026-12-24)
+
+- **Why.** The troops' head kit stopped at `deep` #7E6151 under the 38% saturation cap, so no troop could have very
+  deep, warm skin: at 38% deep skin renders ashen.
+- **What.** `heads.py` gains umber #6B4736, mahogany #57362A and ebony #45291E (saturation 0.50-0.57, value
+  0.42-0.27, past the avatar creator's old deepest #4E2C1C), and on such a skin the kit's rosy marks follow the skin's
+  value (`rosy`) and the mouth is a deeper red (`mouth_col`). No card uses them yet; today's heads do not change.
+- **The rule they need.** Under today's A11 colour rule they cannot ship (clamped to 38%, and their dark pixels push
+  the rule over 10%). `docs/requests/wp4-colour-rule-dark-warm-skin.md` asks that dark warm browns (value under 0.5,
+  hue 5-40 degrees, saturation up to 0.75) be outside the rule; no team colour is.
+
+## Queue item 55, FACES: the colour rule's dark-warm exemption made (Track FACES; WP4 visuals art; 2026-12-24)
+
+- **The change.** As approved (docs/requests/wp4-colour-rule-dark-warm-skin.md): dark warm browns (HSV value under
+  0.50, hue 5-40 degrees, saturation at most 0.75) are outside the A11 colour rule. One test, `sheet.dark_warm`, used
+  by `sheet._rule_pct`, `look2d.rule_pct` (which now calls it instead of keeping a copy) and `look._clamp_sat`; DESIGN
+  A11's sentence says so.
+- **Proof.** Every shipped troop sheet (812, 22,698 frames): no frame's figure rose and none crossed 10%
+  (`art/blender/tools/colour_rule_audit.py`); a battle-scale board shows deep skin apart from the orange team.
+- **What a re-render now changes.** 31 shipped cards hold dark warm leathers, woods or hairs the 38% clamp used to
+  pull down; re-rendered, they would draw those browns warmer (visibly only on three Industrial cards and the
+  Longbowman). Listed for REVIEW in `docs/art-round/reports/faces.md` section 9, with the proposal of which troops take
+  the deep complexions.
+
 ## Signatures drop 1 (SIG-LEAD, F1d item 1): no side bias; the first-mover row is paired (2026-12-24)
 
 - **No sim change.** A symmetric setup played from both sides stays a mirror image, tick for tick, in five kits that
@@ -4143,6 +4167,32 @@ SIG-CONTENT's spec, approved by the coordinator. Report: `docs/signatures/report
   were 19-24 points harder on drop content than live. With the gate: Bronze L3 -8.5, Medieval L3 -2.6.
 - **Every other style applies at every tier.** Gating Kettle too cost Bronze L2 about 5 points, so his raiders and
   chargers stay.
+
+## Queue item 55, FACES: who wears the deep complexions (Track FACES; WP4 visuals art; 2026-12-24)
+
+- **The cast (approved by the orchestrator as proposed in `docs/art-round/reports/faces.md` section 9).** Three cards
+  in each human age from Stone to Modern move to umber, mahogany and ebony: Spear Hunter, Elk Chieftain, Bolas
+  Thrower; Hoplite, Cretan Archer, Standard Bearer; Squire Pair, Greatsword Knight, Friar; Highlander, Grand Marshal,
+  Hussar; Spark Scientist, Harpoon Gunner, Bomb Bowler; SMG Squad, Commando, the Behemoth Tank's commander (and the
+  Aurora Elk and Marble Hoplite skins with their units). Future and Cosmic keep their visors.
+- **Why these.** Every age then runs from porcelain to ebony with one card in each new tone, and its light and dark
+  shares hardly move. Each new tone lands on every head type, role and rarity and on three of the ages' leaders, so
+  deep skin is not tied to the rank and file, brutes, servants or outlaws; the Powder Monkey (a child powder
+  carrier), the Coal Miners, the Brigand and the Corsair were kept off the deepest tones for that reason. The
+  feature-by-complexion check passes in all six ages. None is a SIG-ART unit.
+- **Only the complexion changes; the kit follows it.** On a deep warm skin the open mouths (grit, yell, O, KO) take
+  the resting mouth's deeper dark, freckles keep the skin's own saturation, and a unit's own cheek or far-limb colour
+  is made from its skin (the Friar's and the Bolas Thrower's cheeks through `heads.rosy`, the Elk Chieftain's far arm
+  at 0.83 of it, the Spear Hunter's own mouth through `heads.lip_col`). Every other complexion renders as before.
+- **Ebony gets the light structure dark skin shows (the orchestrator's note on the first Medieval board).** At ebony's
+  value a face under a helmet went to one dark mass. `look.DEEP_SKIN` (ebony and its shaded copies only) adds a warm
+  key-side plane over the planes that face the light, a shadow band nearer the fill and a little cooler (warm key
+  against cool shade, never an ashy grey), less occlusion darkening and a cool bounce on the shadow side's grazing
+  edges; a closed mouth on ebony is a warm rose-brown line a little lighter than the skin (`heads.lip_col`, never a
+  pale or pink lip). Chosen between five settings on the Squire Pair and the Hoplite; mahogany and umber read well
+  without it and are unchanged.
+- **Hair stays as approved.** Dark-hair alternates of the four cards with light or red hair (Squire Pair, Highlander,
+  Harpoon Gunner, Bomb Bowler) merged into the deep skin and lost the beard's and the mop's shapes.
 
 ## Signatures drop 2, ART-2: the drop-2 pose clips (Track SIG-ART; 2026-12-23 and 24)
 
@@ -4451,3 +4501,148 @@ after queue item 58). Everything below is off for players (`content.ranks.enable
   96 px shrinks the badge too.
 - **Placeholder art is gated**: `RANK_ART_PLACEHOLDER` with the switch off and the nine service frames unreleased, or
   `ranks.test.tsx` fails.
+
+## The backdrop's skylines clear the war bar as drawn (Track POLISH, job 12; WP4 visuals, WP5 render and HUD; 2026-12-25)
+
+REVIEW's item 56 note, after cloud worker C's request (`docs/requests/world56-c-hud-clearance.md`, commit c32b00b): City
+Skyline's needle ended 1.5-3 CSS px under the war bar at phone L and M, Desert Airbase's mesa about 5 px.
+- **The cause is the bar's ink, not the HUD row.** The HUD's top inset already reached the minimap strip's box (69 px
+  on a phone, 96 px on a 1280 x 720 desktop). The war bar draws past that box: its 1.5 px ink ring, and the base
+  medallions at its ends, 30 px circles on a 22 px strip (36 on 28 on a desktop). Their bottom sits 5.5 px below the
+  strip. A strip fitted 6 lu under the box (5.4 px on a phone) ended 0.6 px behind a medallion's ring.
+- **The HUD now reports the bar's drawn bottom** (`HudInsets.bar`: the strip's and the medallions' boxes plus their
+  rings, rounded up: 75 px on a phone, 102 px on a desktop). The layout carries it as `hudEdge`, and the battle view
+  tells the backdrop that edge. Unit framing keeps `top`, so the camera, the ground line and the unit scale do not
+  move.
+- **`HUD_CLEAR_LU` is 10** (it was 6). Every fitted far or mid strip now ends 10 lu (9 CSS px on a phone) under the
+  bar's drawn bottom, at phone L, M and R and at every zoom. REVIEW's floor is 8 lu. On a desktop, only Glacier
+  Valley's and Skyway Metropolis's far strips are tall enough to fit; they move from -0.6 to +9.9 lu. A phone's fitted
+  strips shrink by about 4% (k 0.66 to 0.62 on the Stone classic), toward the lane's back edge as before.
+- **The capture page takes the bar** (`insets=top,bottom,bar`), so a proof can frame as the live game does.
+  `tools/art/scene/real.mjs` still frames phones with an older tray (`69,88`) and desktops with no insets. Changing it
+  mid-round would shift every proof's before against its after, so it is a request:
+  `docs/requests/polish-proof-framing.md`.
+- **The test holds REVIEW's floor**: `backdropFit.test.ts` fails a scene whose skyline comes within 8 lu of the bar on
+  either phone size at any zoom. The desktop check uses the live desktop insets.
+
+## The Cosmic sky's "kites" are gone from main; a test keeps them out (Track POLISH, job 12; WP4 visuals; 2026-12-25)
+
+REVIEW-2's verdicts on cloud worker C's scenes saw pale V shapes, "kites", fly over Ringed Giant and Nebula Shipyard
+at every pan, as REVIEW had over Basalt Moon. They are the code star-manta flocks of `extraAmbient`
+(`src/visuals/backdrops/lighting.ts`: a diamond body with a trailing line). Main already removed them for the whole
+Cosmic age in 89f6c92 (WORLD-D's R3 batch). REVIEW-2 judged worker C's branch 3727cce, which forks from the freeze
+9dc22c4, before that commit. C's branch does not touch `lighting.ts`, so merging it keeps them out.
+- No runtime change in job 12. The board compares the same tree with and without the flocks: three scenes, phone L/M/R
+  and desktop, at two moments.
+- **`skyFlocks.test.ts` guards it**: no flocks over an age whose scenes are all in space (`SPACE_SCENES`), and flocks
+  still over every age with air. With the flocks restored the first case fails.
+- The faint mist banks (alpha 0.10-0.12, in the mid layer near the horizon) still drift in the Cosmic age. They read as
+  dust haze and REVIEW has not raised them, so they stay.
+
+## A jump's previews first; the sharpen cross-fade waits (Track POLISH, job 12; WP5 UI components; 2026-12-25)
+
+REVIEW's two R3 Collection nits, after the lazy list shipped on the preview sheets.
+- **A tile about to show gets its preview before any full size starts** (nit 1, b877506). In the first 0.3 s a jump to
+  the end showed the view bare for 13-26 frames. The tiles about to show queued their full sizes, two a frame, before
+  any preview, and each full size decodes the card's stills. Now a tile about to show without a preview queues it ahead
+  of the full sizes. When more than a frame's worth waits, the tiles on screen go first (one layout read per tile).
+  Three rounds against e467d23, first 0.3 s:
+  - jump at 1280 x 720: 24-25 bare frames, now 7-8;
+  - jump at 844 x 390 on 3x: 13 (one round 4), now 5;
+  - flings, the 300 px/s round trip and its memory: unchanged;
+  - the slow phone (CPU x4): 10.8 / 15.7 fps down and back with no bare tile, against 9.7 / 13.7.
+- **The 120 ms cross-fade on sharpen does not ship** (nit 2). As built, the preview stayed under the sharper picture
+  until it had loaded and faded in, and it cut at once on the way back. It held no full size longer (the round trip's
+  memory was equal), but on the slow phone it cut the scroll to 6.6-6.9 fps down and 3.2 back, against 10-12 and 11-17
+  without it. That was two rounds each, with the jump change alone at 11-16 and 14-18.5. The likely cost: a second
+  image, a layer and three renders per sharpening tile, on a software compositor. The patch and its test are kept for a
+  real-device trial (POLISH scratch `j12/sharpen-fade.patch`). A cheaper form ships (5f03c2f, the entry below).
+
+## The sharpen cross-fade ships in a cheaper form; no mist over the Cosmic age (Track POLISH, job 12; WP4, WP5; 2026-12-25)
+
+Follow-ups to the two entries above, on the orchestrator's go and REVIEW's job 12 round 1 (review dcbb158).
+- **The cross-fade ships on screen and four at a time** (5f03c2f). A tile sharpening in its list's margin cuts, since
+  no one sees it, and at most `SHARPEN_MAX_AT_ONCE` (4) tiles fade at once; the rest cut. Otherwise it is the form
+  above: on the way up only, the picture under always goes on a timer, 120 ms. REVIEW's slow-phone gate (CPU x4, 844
+  x 390 on 3x, 300 px/s), two rounds against b877506:
+  - with the fade: 11.4 / 12.1 and 13.8 / 14.1 fps down and back;
+  - b877506: 11.4 / 14.3 and 12.2 / 15.7;
+  - no bare tile in either; the CPU x1 round trip's frame rate and memory are equal.
+  A jump shows up to 4 tiles fading at once over about 25 frames. The form where every tile faded stays out (6.6-6.9 /
+  3.2 fps).
+- **No mist banks in the Cosmic age** (a2a7974; REVIEW: drifting mist in a vacuum is a logic tell). Basalt Moon and
+  Ringed Giant stand on airless moons. Nebula Shipyard could keep a drift only as glowing nebula gas, and the code mist
+  is a grey, flat-bottomed bank, so it goes there too. The scene's own back strip already holds its nebula. A glowing
+  gas drift, if the shipyard wants one, belongs to the scene's own props (art/blender/world), where it can be lit and
+  tinted with the nebula. `skyFlocks.test.ts` now also fails mist over an age whose scenes are all in space, and checks
+  the ages with air keep theirs.
+
+## Queue item 55, FACES: REVIEW round 2 of the deep complexions (Track FACES; WP4 visuals art; 2026-12-25)
+
+- **The Friar takes ebony and the Squire Pair umber** (REVIEW 09389a0's preferred fix). The Squire Pair's ebony face
+  under the brim read at 1x as a dark band with only the eye white and the mouth light, the white-eyes-and-mouth
+  caricature read; the Friar's open, bald, round head shows ebony's warm planes fully, and Medieval keeps one card
+  per tone.
+- **A warm eye white on deep faces, by opt-in** (REVIEW's optional note): `heads.EYE_WARM` #D6CBBC, 14% darker and
+  warmer than the kit's white, on umber, mahogany and ebony for a card with `eye_warm=True`: the Friar, the Squire
+  Pair and the SMG Squad for now; the other fifteen deep cards only if REVIEW and the orchestrator want it.
+- **Pose sheets.** Faces merged main's 8bb7331 (drop-only poses in `<slug>.sig<N>.x`); re-rendered cards are filed
+  with `split_pose_sheets.py`, their JSON byte-identical to SIG-ART's split.
+
+## Signatures drop 2 (SIG-LEAD, F2 plan): run 1's reading and the fix round (2026-12-25)
+
+Drop 2's first release-size table (8e45d24, against drop 1) passes G9, SIG and LEG and fails the rest; the plan is
+`docs/signatures/PLAN-2.md` section 8. The decisions that change earlier text:
+- **X2 runs now, on drop 1's F1e numbers**, not after drop 1's switch-on (PLAN-2 section 4). Tuning cannot wait for
+  R4, and since F1e every lever is read on its own regenerated matrix, so the lead regenerates `counters.sig2.json`
+  with each tuning commit. If release run 3 moves a drop-1 number, the matrix is regenerated once more. Golden 19 still
+  waits for R4.
+- **`line_ball` is a held-ball ceiling** (DESIGN A18.17.17 corrected): ≤ 45% and within +5 points of
+  `formation_ball` in the same format. Reading the turtle band's floor as a pass mark made an exploit proxy fail for
+  being weak. The +5 is the held balls' noise allowance (PLAN.md 10.1, decision 4). On run 1 only `short.medieval`
+  stays over.
+- **The raiders are tuned, not held back.** The owner's hold-back order takes the early ages' raiders first, so holding
+  back the Powder Monkey and the Dispatch Rider alone is the owner's call. The levers are HP for the fight and
+  `vsBaseDamage` against the rush (`raider_rush` 44.3% in `short.medieval`); if no pair holds both rows, the facts go to
+  the owner.
+- **Probes where a group has no unchanged card** play the same-group card as today's card (`today: true`): the
+  Highlander for the Corsair, the Dragoon for the Cuirassier, the Steam Tractor for the Steam Golem.
+- **Overrun's answers and Focus against a summoner are judged on what the kind takes or adds** (≤ 2 points, on against
+  off). No tramples against braced and large troops, and Focus reset by one-hit summons, are the counters working;
+  what is left is the card's own strength, read in G1 and G2's matrix.
+- **Spotting never fires** because marks come from troops within 200 lu of the enemy, and the guns stand near them.
+  The Spotting shots are counted in real games first; with under one per match, the Flare Spotter's flare reaches 400 lu.
+- **The Square: numbers first** (fire rate no longer halved, +100% against a charge, trigger 200 lu). A rule only if no
+  numbers reach +2: a charge's multiplier does not apply to a Square member.
+
+## Signatures drop 2 (SIG-LEAD, F2 round 1): what the lead changed and why (2026-12-25)
+
+PLAN-2 8.4 holds the readings. The decisions:
+- **Run 1's drop-2 rows are not used for levers.** They were read on drop 1's matrix. On X2 the bots pick
+  counters that know drop 2's cards, and rows move by up to 20 points. Levers are read on X2 against fresh drop-1 rows
+  of the F1e tree.
+- **A mark draws a spotter's fire** (`spotClass`, drop-2 economy only). With the extra reach alone, Spotting fired
+  0.05 shots a match. With the rule it still adds about 0 in the lane, because the fights are compact. The rule stays,
+  as what a player expects a flare to do. Spotting's weak effect goes to the owner.
+- **The bots guard their gate against an unblocked raider** (`raidGuardWanted`, drop-2 content only through
+  `CardBook.sig2Active`). The raiders' G1 rows need more HP, and at that HP a raider-only rush won 78% because the
+  bots answered raids with turrets alone. The guard brings it to about 25%. Holding the raiders back stays the owner's
+  call: the approved order takes the early ages' raiders first.
+- **The Corsair keeps today's hook.** The drop's longer pull turned a named counter (the Cuirassier) into a loser of
+  that duel.
+- **The Square's numbers, not a rule.** The charge rule planned in 8.1 item 6 already exists (`damage.ts` takes a charge
+  hit on a Square member at ×1).
+- **A drop's tuning leaves the age's Infantry damage alone.** A levy takes those numbers (A16.14.3), so the Riveter
+  keeps 42.
+- **The Carbineer's probe is the Carbineer itself, played as today's card.** Its unchanged same-group cards are all
+  its named counters.
+
+## Signatures drop 2 (F2-CONTENT): four live card texts say their data's numbers again (2026-12-25)
+
+- **Live string fixes, no rule or number changes.** Four live card texts had kept numbers from before their tuning
+  (PLAN-2 section 7, 8.1 item 14): the Drummer Boy's drumroll is 25% faster attacks (it said 15%), the Bagpiper's Dread
+  reaches 140 and slows by 35% (130 and 20%), the Mesmerist's watch dazes every 12 s (15 s), and the Clockwork Tinker
+  winds up a soldier every 7 s (8 s). The content and its hash do not change; the game shows the true numbers.
+- `src/content/test/liveTexts.test.ts` reads each number from the live content, so a later tuning of these four that
+  leaves the text behind fails the test. A scan of every live text that states an aura, a timer or a summon found no
+  other stale number.

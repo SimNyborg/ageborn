@@ -25,7 +25,7 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import type { AgeId, CardId, CompiledContent, FormatId, Side } from '../src/contracts';
+import type { AgeId, CardId, CompiledContent, FormatId, Loadout, Side } from '../src/contracts';
 import { content as gameContent } from '../src/content';
 import { BALANCED_GENERAL, playedResults, type JobResult, type MatchJob } from './lib/jobs';
 import { totalKills, type MatchSummary } from './lib/metrics';
@@ -33,7 +33,7 @@ import { agesOf, allCardTests, baselinePlan, cardTest, clonePlan, unitsOfAge, ty
 import { powerRows, powerSummary, type PowerRow, type PowerSummary } from './lib/powerMetrics';
 import { runJobs, type RunOutcome } from './lib/runner';
 import { referenceContent, signatureDrop } from './lib/signatures';
-import { contentVariant } from './signatures/variants';
+import { contentVariant, todayTwin } from './signatures/variants';
 import { baseTimeToKill, powerBudget, powerCoverage, type PowerBudget } from './lib/scenarios';
 import { meanDiff, median, pairedDelta, proportion, quantile, shareWithin, type Estimate } from './lib/stats';
 import {
@@ -103,6 +103,12 @@ export interface BalanceOptions {
    * on the drop's content (A18.17.14's G1 note: today's Shield Bearer for the Hoplite), its live row the live game.
    */
   variant?: string;
+  /**
+   * G1's self probe (PLAN-2 8.1 item 3, the Carbineer, 2026-12-25): each baseline card in `cards` is played as today's
+   * card in its own slot (the `today.<card>` twin) against the drop's baseline, judged against 0; no live row (it would
+   * be a mirror). Not with `variant`.
+   */
+  todaySelf?: boolean;
   onProgress?: (done: number, total: number) => void;
 }
 
@@ -205,6 +211,18 @@ export function selectTests(content: CompiledContent, cards: CardId[] | null, de
   return cards ? cards.map((c) => cardTest(content, c, deck)) : allCardTests(content, deck);
 }
 
+/** A self probe's test: the baseline with today's `t.card` (its twin) in the card's own slot (see `todaySelf`). */
+export function todaySelfTest(content: CompiledContent, t: CardTest, deck = 5): CardTest {
+  if (!t.inBaseline || t.kind !== 'unit') throw new Error(`--today-self: ${t.card} is not a baseline unit card`);
+  const plan = clonePlan(baselinePlan(content, deck));
+  const l = plan[t.age] as Loadout;
+  l.units = l.units.map((c) => (c === t.card ? todayTwin(t.card) : c));
+  return { ...t, inBaseline: false, replaces: t.card, plan };
+}
+
+/** Whether a test is a self probe (today's card in its own slot). */
+const isSelfProbe = (t: Pick<CardTest, 'card' | 'replaces'>): boolean => t.replaces === t.card;
+
 /** Builds every match job of a balance run, in a stable order. */
 export function balanceJobs(content: CompiledContent, o: BalanceOptions, tests: readonly CardTest[]): MatchJob[] {
   const jobs: MatchJob[] = [];
@@ -227,6 +245,8 @@ export function balanceJobs(content: CompiledContent, o: BalanceOptions, tests: 
   for (const t of tests) {
     if (t.inBaseline) continue;
     const format = o.cardFormat ?? cardFormat(content, t.age);
+    // a self probe plays the twin's variant in every job of its row (and no live row)
+    const tv = isSelfProbe(t) ? { variant: `today.${t.card}` } : v;
     const sit = situationOf(content, t.card, o.deck ?? 5);
     if (sit) {
       // The test plan and the baseline plan each meet the same opponent on the same seeds, on both sides.
@@ -238,17 +258,18 @@ export function balanceJobs(content: CompiledContent, o: BalanceOptions, tests: 
           [`card.${t.card}`, t.plan],
           [`ctrl.${t.card}`, base],
         ] as const) {
-          jobs.push({ id: jobs.length, tag, seed, format, level: o.level, plans: [plan, opp], seats: [botSeat(o.tier), oppSeat], subject: 0, ...v });
-          jobs.push({ id: jobs.length, tag, seed, format, level: o.level, plans: [opp, plan], seats: [oppSeat, botSeat(o.tier)], subject: 1, ...v });
+          jobs.push({ id: jobs.length, tag, seed, format, level: o.level, plans: [plan, opp], seats: [botSeat(o.tier), oppSeat], subject: 0, ...tv });
+          jobs.push({ id: jobs.length, tag, seed, format, level: o.level, plans: [opp, plan], seats: [oppSeat, botSeat(o.tier)], subject: 1, ...tv });
         }
       }
       continue;
     }
     for (let k = 0; k < o.pairsPerCard; k += 1) {
       const seed = o.seed + k;
-      jobs.push({ id: jobs.length, tag: `card.${t.card}`, seed, format, level: o.level, plans: [t.plan, base], seats, subject: 0, ...v });
-      jobs.push({ id: jobs.length, tag: `card.${t.card}`, seed, format, level: o.level, plans: [base, t.plan], seats, subject: 1, ...v });
+      jobs.push({ id: jobs.length, tag: `card.${t.card}`, seed, format, level: o.level, plans: [t.plan, base], seats, subject: 0, ...tv });
+      jobs.push({ id: jobs.length, tag: `card.${t.card}`, seed, format, level: o.level, plans: [base, t.plan], seats, subject: 1, ...tv });
     }
+    if (isSelfProbe(t)) continue;
     // G1's reading: the same row on the reference content's rules (same window, seeds and plans; the live content
     // for drop 1, drop 1's for drop 2: `referenceContent`)
     if (o.liveRows === true && referenceContent(signatureDrop()).units[t.card] !== undefined) {
@@ -529,6 +550,18 @@ export interface CardResult {
   verdict: Check['verdict'];
   /** G1's reading (`liveRows`): the card's row on the live content's rules, and the drop's row minus it per seed. */
   live?: { delta: Estimate; diff: Estimate };
+  /**
+   * Spotting shots a match by the side that plays the card's plan (`projectileFired.spotted`), on content with Spotting
+   * (drop 2's `economy.spotting`), and on its live row when it has one (PLAN-2 8.1 item 9: under one a match, the Flare
+   * Spotter's range changes).
+   */
+  spotted?: { drop: number; live?: number };
+}
+
+/** Spotting shots a match by the side that plays the subject plan (0 when no match). */
+export function spottedPerMatch(rs: readonly JobResult[]): number {
+  if (rs.length === 0) return 0;
+  return rs.reduce((a, r) => a + (r.subject === null ? 0 : (r.summary.sides[r.subject].spottedShots ?? 0)), 0) / rs.length;
 }
 
 /**
@@ -705,7 +738,9 @@ export function scenarioChecks(content: CompiledContent): { checks: Check[]; bas
 
 /** Plays a balance run and returns the report (no files written). */
 export async function runBalance(o: BalanceOptions, content: CompiledContent = gameContent): Promise<Report<BalanceData>> {
-  const tests = selectTests(content, o.cards, o.deck ?? 5);
+  if (o.todaySelf === true && o.variant) throw new Error('balance: --today-self does not take a --variant');
+  const picked = selectTests(content, o.cards, o.deck ?? 5);
+  const tests = o.todaySelf === true ? picked.map((t) => (t.inBaseline ? todaySelfTest(content, t, o.deck ?? 5) : t)) : picked;
   const params = {
     mode: o.mode,
     deck: o.deck ?? 5,
@@ -720,6 +755,7 @@ export async function runBalance(o: BalanceOptions, content: CompiledContent = g
     ciBound: o.bound,
     contentHash: content.hash,
     ...(o.variant ? { variant: o.variant } : {}),
+    ...(o.todaySelf === true ? { todaySelf: true } : {}),
   };
   const rep = startReport<BalanceData>('balance', 'Ageborn balance matrix (DESIGN A2.14)', params);
   const jobs = balanceJobs(content, o, tests);
@@ -766,6 +802,7 @@ export async function runBalance(o: BalanceOptions, content: CompiledContent = g
       verdict = c.verdict;
     }
     const wins = rs.reduce((a, r) => a + (r.summary.winner === null ? 0.5 : r.summary.winner === r.subject ? 1 : 0), 0);
+    const spotted = content.economy.spotting ? { drop: spottedPerMatch(rs), ...(liveRs && liveRs.length > 0 ? { live: spottedPerMatch(liveRs) } : {}) } : null;
     cards.push({
       card: t.card,
       age: t.age,
@@ -778,6 +815,7 @@ export async function runBalance(o: BalanceOptions, content: CompiledContent = g
       delta,
       verdict,
       ...(live ? { live } : {}),
+      ...(spotted ? { spotted } : {}),
     });
   }
   const control = cards.filter((c) => c.inBaseline).map((c) => c.card);
@@ -798,7 +836,9 @@ export async function runBalance(o: BalanceOptions, content: CompiledContent = g
 
   // Situational control rows are not the game's baseline: they stay out of the damage and power tables.
   const all = played.filter((r) => !r.tag.startsWith('ctrl.') && !r.tag.startsWith('live.')).map((r) => r.summary);
-  const dpg = damagePerGold(variantContent, all);
+  // a self probe's twin (`today.<card>`) is a card of its own in the damage table
+  const twins = tests.filter(isSelfProbe).map((t) => contentVariant(content, `today.${t.card}`).units);
+  const dpg = damagePerGold(twins.length > 0 ? { ...variantContent, units: Object.assign({}, variantContent.units, ...twins) as CompiledContent['units'] } : variantContent, all);
   const pu = powerUse(all);
   if (dpg.length > 0) checks.push(infoCheck('info.damagePerGold', 'Damage per gold per card', `${dpg.length} cards, see table`));
   const avgMatchMs = played.length ? played.reduce((a, r) => a + r.ms, 0) / played.length : 0;
@@ -866,11 +906,13 @@ export function balanceSections(r: Report<BalanceData>): string[] {
   if (d.cards.length > 0) {
     // G1's live rows (signature drop runs with `liveRows`) add two columns; other runs keep the table as it was
     const withLive = d.cards.some((c) => c.live !== undefined);
+    // content with Spotting (drop 2) adds the Spotting shots a match; other runs keep the table as it was
+    const withSpotted = d.cards.some((c) => c.spotted !== undefined);
     out.push(
       '## Cards',
       '',
       markdownTable(
-        ['Card', 'Age', 'Kind', 'Rarity', 'Replaces', 'Matches', 'Win rate', 'Delta [95% CI]', ...(withLive ? ['Live row [95% CI]', 'Drop − live [95% CI]'] : []), 'Verdict'],
+        ['Card', 'Age', 'Kind', 'Rarity', 'Replaces', 'Matches', 'Win rate', 'Delta [95% CI]', ...(withLive ? ['Live row [95% CI]', 'Drop − live [95% CI]'] : []), ...(withSpotted ? ['Spotting shots a match'] : []), 'Verdict'],
         d.cards.map((c) => [
           c.card,
           c.age,
@@ -881,6 +923,7 @@ export function balanceSections(r: Report<BalanceData>): string[] {
           fmtPct(c.winRatePct),
           c.inBaseline ? '-' : fmtEstimate(c.delta, 1),
           ...(withLive ? [c.live ? fmtEstimate(c.live.delta, 1) : '-', c.live ? fmtEstimate(c.live.diff, 1) : c.inBaseline ? '-' : 'held to 0'] : []),
+          ...(withSpotted ? [c.spotted ? `${fmtNum(c.spotted.drop, 2)}${c.spotted.live !== undefined ? ` (live row ${fmtNum(c.spotted.live, 2)})` : ''}` : '-'] : []),
           c.inBaseline ? 'control' : c.verdict,
         ]),
       ),

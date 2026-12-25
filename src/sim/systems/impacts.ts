@@ -198,6 +198,8 @@ function hitUnit(ctx: Ctx, imp: Impact, t: UnitRt, primary: boolean, withOnHit =
   }
   const { dmg, modBp, glance } = unitDamage(ctx, imp, t, primary);
   dealDamage(ctx, imp, t, dmg, modBp);
+  // Lead (queue item 28): the strike landed (the view's impact beat).
+  if (primary && imp.strikeBp !== undefined && !t.fort) emit(ctx, { e: 'struck', side: imp.side, id: imp.sourceId, targetId: t.id, x: t.x });
   // A shield stopped part of the shot (A18.17.4): the glance for the view.
   if (glance) emit(ctx, { e: 'glanced', id: t.id, by: glance.id, sourceId: imp.sourceId, kind: glanceKind(glance), x: t.x });
   // A power's statuses land after its damage (fields, A2.9.7), on survivors only; a trap's likewise (A16.14.3).
@@ -247,6 +249,8 @@ function wedgeHit(ctx: Ctx, imp: Impact, t: UnitRt): void {
   }
   if (!best) return;
   const second: Impact = { ...imp, dmg: Math.trunc((imp.dmg * imp.wedgeBp) / BP), targetId: best.id, x: best.x, bonusKb: 0, shove: false, shoveKb: 0, wedgeBp: 0 };
+  // Lead (queue item 28): a strike is for its primary only.
+  if (second.strikeBp !== undefined) delete second.strikeBp;
   hitUnit(ctx, second, best, true);
 }
 
@@ -319,6 +323,7 @@ function applyKnock(ctx: Ctx, k: Knock): void {
     a.impactTick = 0;
     a.firstHit = false;
     if (a.chargeSwing) a.chargeSwing = false;
+    if (a.strikeSwing) a.strikeSwing = false;
     if (a.wedgeSwing) a.wedgeSwing = false;
     if (a.shoveSwing) a.shoveSwing = false;
   }

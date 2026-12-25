@@ -9,6 +9,7 @@
  * Every rule here acts only on units whose card carries the field (A18.17.13), so content that predates
  * signatures never reaches it.
  */
+import { isLed } from './leadRules';
 import type { GlanceKind, Side } from '@/contracts';
 import { BP, MILLI } from '@/core';
 import { emit } from './events';
@@ -108,7 +109,10 @@ export function slowNowBp(u: UnitRt): number {
 export function runUpStep(ctx: Ctx, u: UnitRt, r: UnitRules, moved: number, stunned: boolean): void {
   const m = r.sig?.momentum;
   if (!m || u.runUp === undefined) return;
-  if (stunned || slowNowBp(u) > 0 || (ctx.s.sides[u.side].stance !== 'charge' && !r.levy)) {
+  // Lead (queue item 28): a led troop ignores the stance (its own forward moves build the run-up) and backing empties
+  // it at once.
+  const led = isLed(ctx, u);
+  if (stunned || slowNowBp(u) > 0 || (ctx.s.sides[u.side].stance !== 'charge' && !r.levy && !led) || (led && moved < 0)) {
     emptyRunUp(ctx, u);
     return;
   }

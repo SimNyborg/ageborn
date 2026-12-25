@@ -51,3 +51,10 @@ Judged on 0a79c89: vitest 170/170 in 11 files (sim lead 29, invariants with the 
 The reading is sound and honest: bots and lead habits read only side-relative `p`, seeds and streams are swapped in the mirror, `lead.value` is read head to head, and the verdict is "no-go at today's tuning" with the owner's hands still open. The charger exploit (backing off re-arms the first hit) and the gunpowder duel (the fourth man past the three-wide front) are found and explained, and the cheap fixes named without being applied, as the design asks before P1.
 Note for the next measurement (no action now): the Standard mirror's first-mover share with leading on read 56.0% and 51.8% (pooled 53.9%, [50.5, 57.4]) against 48.6% with leading off. Before P1, run the tier VII mirror with leading at 2,000 matches per format (on and off, same seeds).
 Orchestrator: after phase 3's last item, the prototype waits for the owner's hands-on feel check before P1.
+
+## lead-proto phase 3 round 3: PASS (REVIEW-3)
+The bar and foe hints now wait 700 ms after `leadStarted` (`LEAD_HINT_AFTER_TAKE_TICKS`, the same once-per-player count), so the plume's drop and the ring's ripple play first; the 844×390 captures show no bubble at 350 ms and the bubble above the plume at 1,050 ms. Only src/app/leadSwitch.ts and its test change; 5/5 pass; eslint clean. To watch at the owner check, not a fix: the bubble's place is unchanged, so with a tall led troop or a closer zoom the plume can still sit under the bubble once it appears.
+
+The prototype (phases 1-4) is complete. It now waits for the owner's hands-on feel check before P1; the orchestrator merges it behind its dev switch so the owner can try it. Thank you.
+
+DONE lead-proto

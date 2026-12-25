@@ -21,7 +21,9 @@ export type HudViewEvent =
   /** Your unit came out of the base door (the tray card that trained it can pop). */
   | { t: 'trained'; card: string }
   | { t: 'matchEnded'; outcome: MatchOutcome }
-  | { t: 'mountTap'; mount: number; kind: 'mount' | 'buy'; screen: Pt; shift: boolean };
+  | { t: 'mountTap'; mount: number; kind: 'mount' | 'buy'; screen: Pt; shift: boolean }
+  /** A tap on one of your troops (queue item 28 prototype: it leads it); only in matches that allow leading. */
+  | { t: 'unitTap'; id: number; screen: Pt };
 
 /** One unit dot (A17.5): size 0 = Infantry, Ranged, Anti-armor, Support; 1 = Heavy, Epic; 2 = Legendary. */
 export interface HudMinimapUnit {
@@ -155,10 +157,12 @@ export interface HudViewBridge {
   setHudAnchors(a: { gold?: Pt | null; xp?: Pt | null }): void;
   /**
    * The HUD chrome's insets in CSS px (ui-plan 3.1 world framing): `top` is the bottom of the top band
-   * and minimap, `bottom` the height from the tray's top edge to the screen bottom. The camera keeps
-   * the ground line 12 px above the tray and the tallest unit's HP pips under the top inset.
+   * and minimap, `bottom` the height from the tray's top edge to the screen bottom, `bar` the war bar's
+   * drawn bottom (the minimap strip, its base medallions and their ink rings). The camera keeps the
+   * ground line 12 px above the tray and the tallest unit's HP pips under the top inset; the backdrop's
+   * far and mid strips stay under `bar` (owner item 56).
    */
-  setHudInsets?(insets: { top: number; bottom: number }): void;
+  setHudInsets?(insets: { top: number; bottom: number; bar?: number }): void;
   /** The minimap strip and edge badges (A17.5); optional so plain test bridges need not implement it. */
   minimap?(): HudMinimap | null;
   /** Camera commands: the base and front buttons, minimap taps and drags, badge taps (A17.4). */

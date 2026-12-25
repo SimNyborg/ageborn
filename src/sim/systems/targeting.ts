@@ -30,7 +30,7 @@ import { raidPassable } from '../signatures';
 import { MAX_HALF, unitsBetween } from '../spatial';
 import { BASE_TARGET, LANE, NO_TARGET, other, type Ctx, type UnitRt } from '../state';
 import { alive, findUnit, unitRules } from '../units';
-import { isSpotted, spotExtra, spotReach } from './spotting';
+import { isSpotted, spotClass, spotExtra, spotReach } from './spotting';
 
 /** An attack's range for this unit: the card range plus research (Long Draw, ranged attacks only; A18.5.2). */
 export function rangeOf(ctx: Ctx, u: UnitRt, a: AttackRules): number {
@@ -103,7 +103,8 @@ function bestUnitCandidate(
     const d = edgeDist(u.x, r.half, e.x, er.half);
     if ((d > maxDist && (spot === 0 || d > maxDist + spot || !isSpotted(ctx, e))) || d < a.minRange) continue;
     if (onlyBlocking && (e.air || !isAheadOrLevel(u.side, u.x, e.x) || (isFort && !e.fort?.done))) continue;
-    const cls = priorityClass(prio, er);
+    // Spotting (F2): a mark draws a spotter's fire, ahead of unmarked enemies of the same class.
+    const cls = spotClass(ctx, r, a, e, priorityClass(prio, er));
     if (!best || cls < best.cls || (cls === best.cls && (d < best.dist || (d === best.dist && e.id < best.id)))) {
       best = { id: e.id, cls, dist: d, fort: isFort };
     }
@@ -173,7 +174,7 @@ function currentTarget(ctx: Ctx, u: UnitRt, r: UnitRules, a: AttackRules, target
   const d = edgeDist(u.x, r.half, e.x, er.half);
   const contact = e.fort !== undefined && contactFort(ctx, u, ai) === e.id;
   if (!contact && (d > rangeOf(ctx, u, a) + spotExtra(ctx, r, a, e) + leash || d < a.minRange)) return null;
-  return { id: e.id, cls: priorityClass(a.priority, er), dist: d, fort: e.fort !== undefined };
+  return { id: e.id, cls: spotClass(ctx, r, a, e, priorityClass(a.priority, er)), dist: d, fort: e.fort !== undefined };
 }
 
 /**

@@ -65,6 +65,12 @@ export const GROUND_ABOVE_TRAY_PX = 12;
 export interface HudInsets {
   top: number;
   bottom: number;
+  /**
+   * The war bar's drawn bottom edge (CSS px from the top): the minimap strip, the base medallions at its ends and
+   * their ink rings, which reach a few px below the strip's box. The backdrop's far and mid strips fit under it (owner
+   * item 56); unit framing keeps `top`. Defaults to `top`.
+   */
+  bar?: number;
 }
 
 export type DeviceClass = 'phone' | 'tablet' | 'desktop';
@@ -80,6 +86,11 @@ export interface ScreenLayout {
   height: number;
   device: DeviceClass;
   topBarH: number;
+  /**
+   * Screen y of the HUD's lowest drawn edge at the top (the war bar's bottom, `HudInsets.bar`): the backdrop's far and
+   * mid strips keep their skyline under it. `topBarH` when the HUD has not measured itself.
+   */
+  hudEdge: number;
   bandY: number;
   bandH: number;
   trayY: number;
@@ -122,6 +133,7 @@ export function screenLayout(width: number, height: number, insets?: HudInsets |
     height: h,
     device,
     topBarH,
+    hudEdge: topBarH,
     bandY,
     bandH,
     trayY,
@@ -144,7 +156,8 @@ function framed(L: ScreenLayout, insets: HudInsets): ScreenLayout {
   const groundY = Math.max(top + 1, Math.min(floor, wanted));
   const scale = Math.max(0.01, Math.min(L.scale, (groundY - top) / TALLEST_LU));
   const bandH = trayY - top;
-  return { ...L, topBarH: top, bandY: top, bandH, trayY, trayH: L.height - trayY, groundY, scale, viewLu: L.width / scale };
+  const hudEdge = Math.max(top, Math.min(L.height, insets.bar ?? top));
+  return { ...L, topBarH: top, hudEdge, bandY: top, bandH, trayY, trayH: L.height - trayY, groundY, scale, viewLu: L.width / scale };
 }
 
 /** World x of a base's centre: 70 lu behind its gate. */
