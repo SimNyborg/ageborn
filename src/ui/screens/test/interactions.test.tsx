@@ -374,12 +374,12 @@ describe('Home: the Battle hub (owner decision 2026-09-30, ui-plan 2.3)', () => 
     expect(text(m.q('[data-testid="home-modes"]')!)).not.toContain('vs AI');
     m.click('[data-testid="home-modes"]');
     expect(m.q('[data-testid="modes-sheet"]')).not.toBeNull();
-    // Ranked is a card (the default, selected) under "vs players"; Friend Duel is a locked card that says so.
+    // Ranked is a card (the default, selected) under "vs players"; no locked Friend Duel card (item 55, ui-12).
     expect(m.q('[data-testid="mode-ladder"]')!.getAttribute('aria-pressed')).toBe('true');
     expect(text(m.q('[data-testid="mode-ladder"]')!)).toContain('Ranked');
     expect(m.q('[data-testid="mode-ladder"]')!.closest('.md-list')!.getAttribute('aria-label')).toBe('vs players');
     expect(m.q('[data-testid="mode-quick"]')!.closest('.md-list')!.getAttribute('aria-label')).toBe('vs AI');
-    expect(m.q('[data-testid="mode-friend"]')!.getAttribute('aria-disabled')).toBe('true');
+    expect(m.q('[data-testid="mode-friend"]')).toBeNull();
     m.click('[data-testid="mode-quick"]');
     flush(() => vi.advanceTimersByTime(400));
     expect(calls('prepareMatch')).toHaveLength(0);
@@ -409,32 +409,31 @@ describe('Home: the Battle hub (owner decision 2026-09-30, ui-plan 2.3)', () => 
     expect(text(m.q('[data-testid="caption-last"]')!)).toBe('No clock: the war ends when a base falls, by about 25½ min.');
   });
 
-  it('Home has one mode button; Friend Duel lives in the panel it opens, coming with online play (queue item 50)', () => {
+  it('Home has one mode button; the panel it opens leads with vs players (queue item 50)', () => {
     m = mount({ state: 'mid' });
     // One button chooses the mode: no separate Friend Duel chip beside it (owner request 2026-11-01).
     expect(m.q('[data-testid="home-friend-soon"]')).toBeNull();
     expect(m.qa('.wp-playRow .ui-btn').map((b) => b.getAttribute('data-testid'))).toEqual(['home-modes', 'play']);
     expect(text(m.q('[data-testid="home-modes"]')!)).toContain('Ranked');
     m.click('[data-testid="home-modes"]');
-    // vs players leads the panel, with Friend Duel's locked card in it; nothing was selected or started.
+    // vs players leads the panel; nothing was selected or started.
     const groups = m.qa('[data-testid="modes-sheet"] .md-group').map(text);
     expect(groups[0]).toBe('vs players');
-    expect(text(m.q('[data-testid="mode-friend"]')!)).toContain('Coming with online play');
     expect(m.save.value.flags['ui-homeMode.friend']).toBeUndefined();
     expect(calls('prepareMatch')).toHaveLength(0);
   });
 
-  it('the Friend Duel card is visible but locked until online play works, and explains itself', () => {
+  it('no locked Friend Duel card until online play works (item 55, ui-12); no helper lines under mode names', () => {
     m = mount({ state: 'mid' });
     m.click('[data-testid="home-modes"]');
-    expect(text(m.q('[data-testid="mode-friend"]')!)).toContain('Coming with online play');
+    expect(m.q('[data-testid="mode-friend"]')).toBeNull();
+    expect(text(m.q('[data-testid="modes-sheet"]')!)).not.toContain('Coming with online play');
+    expect(text(m.q('[data-testid="modes-sheet"]')!)).not.toContain('Friend Duel');
     // Owner request 2026-10-07: no helper line and no description under each mode name.
     expect(m.q('.md-hint')).toBeNull();
     expect(text(m.q('[data-testid="mode-ladder"]')!)).not.toContain('Climb the arenas');
-    m.click('[data-testid="mode-friend"]');
-    expect(text(m.q('[data-testid="mode-friend-more"]')!)).toContain('room');
-    expect(m.save.value.flags['ui-homeMode.friend']).toBeUndefined();
-    expect(m.q('[data-testid="modes-sheet"]')).not.toBeNull();
+    // Nothing in the panel is locked as a promise: every card can be tapped.
+    expect(m.qa('[data-testid="modes-sheet"] [aria-disabled="true"]')).toHaveLength(0);
   });
 
   it('tabs: locked tabs say when they open, open ones switch, at most 2 ready badges (2.2, 2.6)', () => {

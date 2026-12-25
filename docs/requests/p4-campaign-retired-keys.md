@@ -1,0 +1,10 @@
+# Request to P4 (copy): keys P6 retired
+
+From FIX55-CAMPAIGN (item 55, audit 2, P6), 2026-12-25. `src/i18n/ui.en.json` is P4's file, so P6 left these keys in
+place and let `src/ui/screens/test/strings.test.ts` skip them (`retired`). Please delete them in your next pass and
+take them out of that set:
+
+- `ui.modesPanel.friendSoon` ("Coming with online play"): ui-12 removed the locked Friend Duel card from the Modes
+  panel (`src/ui/screens/warPath/ModesSheet.tsx`); Friend Duel shows only in the online dev mock, where it has no lock.
+
+New P6 strings for your review are in `src/i18n/campaign.en.json`.
