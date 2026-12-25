@@ -8,7 +8,7 @@
  * (the session stamps `sim.tick + 1`).
  */
 import type { BotController, BotProfile, Command, CompiledContent, EmoteId, Observation, Side } from '@/contracts';
-import { BP, seedSfc32, type Sfc32State } from '@/core';
+import { BP, chanceBp, seedSfc32, type Sfc32State } from '@/core';
 import { describeAction, toCommand, type BotAction } from './actions';
 import { cardBook, type CardBook } from './book';
 import { Brain, type DecisionTrace } from './brain';
@@ -16,6 +16,7 @@ import { EmotePolicy } from './emotes';
 import { Ledger } from './ledger';
 import { BotMemory } from './memory';
 import { personalityFor, weightsBp, type Personality } from './personalities';
+import { counterDepthSpan, tierWithSwitchesOff, type AiRuleId, type HomeTraceEntry, type RuleKit } from './rules';
 import { tierParams, type TierParams } from './tiers';
 import { buildView, type View } from './view';
 
@@ -59,15 +60,23 @@ export class UtilityController implements AiBotController {
   private readonly brain: Brain;
   private readonly emotes: EmotePolicy;
   private nextDecision = 0;
+  /** Item 58 experiment rules (`rules.ts`, `createBotWithRules`); null in the game. */
+  private readonly kit: RuleKit | null;
+  /** `ab-counter`: the counter depth's two rows and the upper row's chance, drawn per decision. */
+  private readonly depthSpan: { lo: number; hi: number; hiBp: number } | null;
 
   constructor(
     readonly profile: BotProfile,
     readonly side: Side,
     seed: number,
     content: CompiledContent,
+    exp?: { kit: RuleKit; tierOff: readonly AiRuleId[] },
   ) {
     this.book = cardBook(content);
-    this.tier = tierParams(profile.tier);
+    this.kit = exp?.kit ?? null;
+    // With rules the brain gets its own copy of the tier row (the `ab-*` switches change it); without, the plain row.
+    this.tier = exp ? tierWithSwitchesOff(tierParams(profile.tier), exp.tierOff) : tierParams(profile.tier);
+    this.depthSpan = exp?.kit.rules.abCounter ? counterDepthSpan(profile.tier) : null;
     this.personality = personalityFor(content, profile.generalId);
     this.snapshotDelayTicks = this.tier.snapshotDelayTicks;
     // `seedSide`: the tools' paired mirrors swap the two bots' streams (BotProfile, F1d); the game never sets it
@@ -85,9 +94,15 @@ export class UtilityController implements AiBotController {
         weights: weightsBp(profile.weights),
         mistakeBonusBp: Math.max(0, Math.trunc(profile.mistakeBonusBp)),
         openings,
+        ...(this.kit ? { kit: this.kit } : {}),
       },
       this.rng,
     );
+  }
+
+  /** `trace` rule: the threatened-gate decisions so far (empty without the rule). */
+  get homeTrace(): readonly HomeTraceEntry[] {
+    return this.brain.homeTrace;
   }
 
   get foeGoldEstimate(): number {
@@ -111,9 +126,13 @@ export class UtilityController implements AiBotController {
       this.nextDecision = now + this.tier.decisionTicks;
       if (this.canAct(now)) {
         const view = buildView(obs, now, this.book, this.ledger);
+        if (this.depthSpan && this.kit) this.tier.counterDepth = chanceBp(this.kit.rng, this.depthSpan.hiBp) ? this.depthSpan.hi : this.depthSpan.lo;
         const trace = this.brain.decide(view, this.memory, this.rng);
         this.keep(trace);
+        if (this.kit?.rules.trace) this.brain.closeHomeTrace(trace);
         if (trace.action) out.push(trace.action);
+      } else if (this.kit?.rules.trace) {
+        this.brain.traceCapped(buildView(obs, now, this.book, this.ledger), this.memory);
       }
     }
     const canEmote = this.canAct(now, out.length) && now >= this.ledger.lastEmoteTick + this.book.econ.emoteCooldownTicks + 1;

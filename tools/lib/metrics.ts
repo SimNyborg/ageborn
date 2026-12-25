@@ -98,6 +98,73 @@ export interface MatchSummary {
    * side 1's base HP (bp), then side 0's and side 1's army value (card value of trained units alive, whole gold).
    */
   timeline?: number[];
+  /**
+   * Item 58 change 3's trace (bot seats with the `trace` AI rule): per side, the threatened-gate decisions by the first
+   * reason the Home power did not go out (`src/ai/rules.ts` HomeTraceEntry), and sums for the gold and ROI causes.
+   */
+  homeTrace?: [HomeTraceSummary | null, HomeTraceSummary | null];
+}
+
+/** A match's Home-power trace for one bot (see `MatchSummary.homeTrace`). */
+export interface HomeTraceSummary {
+  causes: Record<string, number>;
+  /** `gold` entries: the gold held and the power's cost summed (whole gold). */
+  goldHeld: number;
+  goldCost: number;
+  /** `roiBar` entries: the cast's ROI and the bar summed (bp). */
+  roiSum: number;
+  barSum: number;
+  /**
+   * Eligible moments: runs of decisions in which the Home power was loaded, affordable and had a target (no other cause
+   * between them, at most 5 s apart), and how many of those runs ended in a cast.
+   */
+  episodes: number;
+  episodesCast: number;
+}
+
+/** The causes under which the Home power was loaded, affordable and had a target (`src/ai/rules.ts`). */
+export const HOME_ELIGIBLE: ReadonlySet<string> = new Set(['roiBar', 'discipline', 'outscored', 'mistake', 'opening', 'cast']);
+const EPISODE_GAP_TICKS = 100;
+
+/** Folds a bot's `homeTrace` entries (any controller that exposes them) into a summary; null without a trace. */
+export function summarizeHomeTrace(ctrl: unknown): HomeTraceSummary | null {
+  const entries = (ctrl as { homeTrace?: readonly { tick: number; cause: string; gold: number; cost: number; roiBp: number; barBp: number }[] }).homeTrace;
+  // Every utility bot exposes the list; it stays empty without the rule (or with no threatened moment), and then the
+  // summary carries nothing.
+  if (!Array.isArray(entries) || entries.length === 0) return null;
+  const out: HomeTraceSummary = { causes: {}, goldHeld: 0, goldCost: 0, roiSum: 0, barSum: 0, episodes: 0, episodesCast: 0 };
+  let open = false;
+  let cast = false;
+  let last = -1_000_000;
+  const close = (): void => {
+    if (open) {
+      out.episodes += 1;
+      if (cast) out.episodesCast += 1;
+    }
+    open = false;
+    cast = false;
+  };
+  for (const e of entries) {
+    if (HOME_ELIGIBLE.has(e.cause)) {
+      if (open && e.tick - last > EPISODE_GAP_TICKS) close();
+      open = true;
+      if (e.cause === 'cast') {
+        cast = true;
+        close();
+      }
+    } else close();
+    last = e.tick;
+    out.causes[e.cause] = (out.causes[e.cause] ?? 0) + 1;
+    if (e.cause === 'gold') {
+      out.goldHeld += e.gold;
+      out.goldCost += e.cost;
+    } else if (e.cause === 'roiBar') {
+      out.roiSum += e.roiBp;
+      out.barSum += e.barBp;
+    }
+  }
+  close();
+  return out;
 }
 
 /** A ground unit as the contact sampler needs it (a subset of the sim's `UnitState`). */

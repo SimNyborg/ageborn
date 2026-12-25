@@ -128,6 +128,8 @@
  * 47. `new_player`: matches 3-20 of a new player (SK9b): the starter loadout in every age, 1 turret, no research,
  *     affordable troops only, half of them the best answer to the largest enemy group and half at random, deciding
  *     every 1.5-2.5 s.
+ * 48. `bait_switch`: `cheap_spam` until the visible enemy army answers the spam card (scores ≥ 0.6 against it), then the
+ *     unit that beats those answers (the floor guard of item 58 change 3: no more than 5 points above `cheap_spam`).
  *
  * Fort driver hooks (A16.14.9, used by `tools/forts.ts`): `FortTurtleDriver` wraps any controller and
  * re-places its Fort card on every recharge (paid from its gold) on the most forward safe Home pad, else
@@ -224,7 +226,8 @@ export type ProxyId =
   | 'ctrbank_siege_aware'
   | 'ctrbank_cheap_answer'
   | 'ctrbank_fall_back'
-  | 'new_player';
+  | 'new_player'
+  | 'bait_switch';
 
 /**
  * A2.9.12 power habits (they override `power`): `hoard` casts only the Home slot, auto-aimed, when the
@@ -251,7 +254,7 @@ export interface Strategy {
    * `cheapAnswer`: the cheapest tray unit whose counter score clears {@link CHEAP_ANSWER_SCORE}, else the counter pick;
    * `newPlayer`: the counter to the largest visible role group half the time, a random affordable unit otherwise).
    */
-  train: 'weighted' | 'cheapest' | 'heavyRanged' | 'random' | 'mono' | 'melee' | 'counter' | 'cheapAnswer' | 'newPlayer';
+  train: 'weighted' | 'cheapest' | 'heavyRanged' | 'random' | 'mono' | 'melee' | 'counter' | 'cheapAnswer' | 'newPlayer' | 'baitSwitch';
   /** No training before this match time (ms) unless the gate is threatened (the steady opener trains from 0:06). */
   trainFromMs?: number;
   /** No Economy income pick before this match time (ms; the steady opener's Granary comes at 0:20). */
@@ -687,6 +690,8 @@ function newPlayerPlan(content: CompiledContent): Plan {
 
 /** `cheapAnswer`: a counter score (0-1 of the counter matrix, value-weighted) that holds: the 5,500 bp reference. */
 export const CHEAP_ANSWER_SCORE = 0.55;
+/** `bait_switch`: the enemy army counts as answering the spam once it scores this against the spam card. */
+export const BAIT_SWITCH_SCORE = 0.6;
 
 /** The A16.5 mono family set-up (mono groups at m = 100%): no turrets, no research, powers when full. */
 const MONO: Omit<Strategy, 'id' | 'title'> = { ...BALANCED, train: 'mono', income: 0, research: [], turrets: 0, modernise: false, power: 'full' };
@@ -712,6 +717,7 @@ export const STRATEGIES: Record<ProxyId, Strategy> = {
     reserve: 50,
   },
   cheap_spam: { ...BALANCED, id: 'cheap_spam', title: 'Cheapest-unit spam', train: 'cheapest', income: 0, research: [], turrets: 1 },
+  bait_switch: { ...BALANCED, id: 'bait_switch', title: 'Cheapest-unit spam until answered, then what beats the answer', train: 'baitSwitch', income: 0, research: [], turrets: 1 },
   heavy_ranged: { ...BALANCED, id: 'heavy_ranged', title: 'Heavy plus mass Ranged at the pop cap', train: 'heavyRanged', stance: 'massThenCharge' },
   mass_splash: { ...BALANCED, id: 'mass_splash', title: 'Mass splash', weights: [2, 1, 3, 3, 3, 3, 3], plan: splashPlan },
   heal_stack: { ...BALANCED, id: 'heal_stack', title: 'Heal stacking', weights: [1, 1, 3, 1, 5, 5, 5], plan: healPlan },
@@ -1897,6 +1903,31 @@ export class ScriptedPlayer implements BotController {
         const infantry = hit.length === 0 && this.strategy.monoFallback === 'infantry' ? slots.filter((i) => unit(i).group === 'infantry' && unit(i).rarity === 'common') : [];
         const pool = hit.length > 0 ? hit : infantry.length > 0 ? infantry : slots;
         return pool[pickWeighted(this.rng, pool.map(() => 1))] as number;
+      }
+      case 'baitSwitch': {
+        // The cheapest unit until the visible enemy army answers it (scores ≥ BAIT_SWITCH_SCORE against it), then the
+        // unit that beats those answers best (item 58 change 3's floor guard).
+        let cheap = slots[0] as number;
+        for (const i of slots) if (unit(i).cost < unit(cheap).cost) cheap = i;
+        if (foes.length === 0) return cheap;
+        let num = 0;
+        let den = 0;
+        for (const u of foes) {
+          const w = this.content.units[u.card]?.cost ?? 0;
+          num += (this.content.counters[u.card]?.[unit(cheap).id] ?? 0.5) * w;
+          den += w;
+        }
+        if (den === 0 || num / den < BAIT_SWITCH_SCORE) return cheap;
+        let best = cheap;
+        let bestScore = -1;
+        for (const i of slots) {
+          const sc = this.counterScore(unit(i).id, foes);
+          if (sc > bestScore || (sc === bestScore && unit(i).cost < unit(best).cost)) {
+            best = i;
+            bestScore = sc;
+          }
+        }
+        return best;
       }
       case 'cheapest': {
         let best = slots[0] as number;

@@ -3,9 +3,13 @@
 Branch `depth-board`, from `origin/main-ipy06f` at `eded276a`. Design: `docs/design-history/item58-strategic-depth.md`
 (3.1 the skill board, section 4 the rows and targets, change 3 "Opponents that punish", change 1 the XP split).
 
-Status: phase 1 (the skill board) built and smoke-run; the full board is running. Phases 2 and 3 follow.
+Status: phase 1 (the skill board) built and smoke-run; its full board is running. Phase 2's rules and tool are built and
+pushed with first small numbers; the full-size measurements are queued. Phase 3 follows.
 
-Live-neutral throughout: no change to `src/`, the goldens, `SIM_VERSION` or saves in phase 1. Everything is in `tools/`.
+Live-neutral throughout: no change to the goldens, `SIM_VERSION` or saves. Phase 1 touched only `tools/`. Phase 2 adds
+`src/ai/rules.ts` and small blocks in `src/ai/brain.ts` and `src/ai/controller.ts` that run only when a tool asks for a
+rule through `createBotWithRules`; `createBot` (the game's path) never sets one. A test plays the same match with the live
+bot, with `createBotWithRules` and no rules, and with only the trace rule: commands and final hash are identical.
 
 ## Phase 1: change 0, the skill board
 
@@ -88,6 +92,56 @@ intervals are ±15 points: read it as a first look, not a verdict.
 
 Running in the background (`--mode full`: 200 per guard row, 800 per detection row, 40 per round-robin pair, Short and
 Standard). Results follow in the next push.
+
+## Phase 2: change 3 steps 1-3, opponents that punish (interim)
+
+### What was built
+
+- **`src/ai/rules.ts`**: `createBotWithRules(profile, side, seed, content, rules)`, exported from `src/ai` beside
+  `createBot`. Rules: `trace`, `floor` (= `floor-home`, `floor-counter`, `floor-turrets`), `last-stand`, `ab-counter`,
+  `ab-no-forts`, `ab-no-punish`, `ab-no-craft`, `ab-no-turret2`, and for phase 3 `age-window`. Unknown names throw.
+  A rule's random draws come from their own stream (`bot:<seed>:<side>:rules`), so a rule never reshuffles the brain's
+  other draws. The `ab-*` rules work on a private copy of the tier row.
+- **`src/ai/brain.ts`**: one marked block per rule, each guarded by `cfg.kit` (absent in the game).
+- **`tools/punish.ts`**, `npx tsx tools/sim-cli.ts punish --mode smoke|full --parts trace,floor,stand,ab --ai-rules floor`:
+  the trace cells, the floor guards, Last Stand play and the tier A/B, the live AI beside the rule in the same run.
+- **`bait_switch`** proxy (the floor guard's script; it did not exist): cheapest-unit spam until the bot's army answers
+  it, then the unit that beats the answer.
+- The trace travels in `MatchSummary.homeTrace` (per bot seat: decisions by cause, and eligible "moments"), so it runs
+  on the worker pool.
+
+### Step 1: the trace found the cause (small run)
+
+`punish --parts trace --trace 10` (10 matches per cell, Arena 1 at L1, Short War). Share of the threatened-gate
+decisions (2+ enemy troops within 450 lu of the bot's gate, or a hit in the last 2 s) by the first reason the Home power
+did not go out:
+
+| Cell (live AI) | Action cap | Reloading | **Too little gold** | ROI bar | Mistake | Cast |
+| --- | --- | --- | --- | --- | --- | --- |
+| tier 0 vs new player | 19.6% | 36.1% | **37.2%** | 0.4% | 3.6% | 2.1% |
+| tier 0 vs cheap spam | 21.8% | 35.3% | **34.3%** | 0.8% | 2.7% | 2.4% |
+| tier I vs new player | 9.2% | 28.6% | **58.2%** | 0.8% | 0.9% | 1.1% |
+| tier I vs cheap spam | 7.5% | 31.0% | **57.6%** | 0.6% | 1.3% | 0.9% |
+| tier II vs new player | 2.1% | 44.5% | **48.5%** | 1.4% | 0.9% | 1.5% |
+| tier II vs cheap spam | 3.4% | 29.9% | **61.0%** | 1.3% | 0.6% | 1.3% |
+
+The cause is **gold**: at a camped gate the bot holds about 45-60 gold against a Home cost of 125, because it spends every
+coin on troops. The ROI bar almost never decides it. So, as the design prescribes for this cause, `floor-home` keeps the
+Home cost back from the trains while the gate is threatened and the slot is 75% or more reloaded (tiers 0-VI), and casts
+a loaded, affordable Home power on auto-aim. With it, "too little gold" falls to 5-13%, and the eligible moments (runs of
+decisions with the power loaded, affordable and a target) that end in a cast rise from 50-62% to 78-100% (n = 20-44
+moments per cell, small). Full-size numbers follow.
+
+### Decisions in phase 2
+
+| Choice the design left open | What I chose | Why |
+| --- | --- | --- |
+| "Eligible moments" for the ≥ 80% cast row | A run of consecutive decisions with the Home power loaded, affordable and a target, at most 5 s apart; success if it ends in a cast | The tier's own mistakes (45% at tier 0) replace single decisions; the next decision casts. Per decision is also reported. |
+| The gold fix's window | From 75% reloaded (the existing `homeReserve` threshold) while the gate is threatened | Trains wait at most until the power is ready; the same threshold the V+ gold ledger uses. |
+| "Lone unit" | No own troop on the lane or queued; then a train needs gold for two of the card | Two queued at once walk together. |
+| Last Stand: "keeps 1-2 cheap troops pressing" | Not built | The stance is army-wide; holding at the farthest flag (800 lu, the sim's limit) pulls every troop out of the 450 lu band. |
+| Last Stand: "can take the base under 10% before the stand lands" | Charge when the enemy base is at 15% or less | The stand fires by itself at 10%; at 15% the press forces it. |
+| `maxTurrets` interpolation | Not built | It is 4 from tier I to X, so it cannot move an integer tier (the design says the same). |
 
 ## Commands run (phase 1)
 

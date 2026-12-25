@@ -54,6 +54,8 @@ export interface SkillOptions {
   floorLevel: number;
   /** AI rule switches every bot seat plays with (`src/ai` experiments, item 58 change 3; none: the live AI). */
   botRules: string[];
+  /** SK3's levers to run (null: every built one). */
+  levers?: string[] | null;
   seed: number;
   workers: number;
   onProgress?: (done: number, total: number) => void;
@@ -188,7 +190,7 @@ export function skillCells(o: SkillOptions): CellSpec[] {
   }
   if (want.has('SK3')) {
     for (const lv of LEVERS) {
-      if (!lv.proxy) continue;
+      if (!lv.proxy || (o.levers && !o.levers.includes(lv.id))) continue;
       for (const f of o.formats) add({ tag: `sk3.${lv.id}.${f}`, a: proxy(lv.proxy), b: proxy('steady_ctrbank'), matches: d, format: f, level: L });
     }
   }
@@ -316,6 +318,9 @@ export interface MirrorStats {
   /** SK14 (partial): the side with the longer army lead wins; the side with more enemy card value killed wins. */
   leadTimeWins: Estimate;
   tradeWins: Estimate;
+  /** Change 1's guards: the first evolve's median (both sides; 60-75 s) and the army leader at 3:00 wins (≤ 80%). */
+  firstEvolveMedianSec: number;
+  leaderAt3Wins: Estimate;
   bellPct: number;
   medianSec: number;
 }
@@ -366,10 +371,14 @@ export function mirrorStats(rs: readonly JobResult[], content: CompiledContent):
   let leadN = 0;
   let tradeWin = 0;
   let tradeN = 0;
+  const firsts: number[] = [];
+  let at3Win = 0;
+  let at3N = 0;
   for (const r of rs) {
     const m = r.summary;
     const e0 = firstEvolve(m, 0);
     const e1 = firstEvolve(m, 1);
+    for (const e of [e0, e1]) if (Number.isFinite(e)) firsts.push(e / 20);
     if (Number.isFinite(e0) && Number.isFinite(e1)) gaps.push(Math.abs(e0 - e1) / 20);
     if (m.winner !== null && e0 !== e1) {
       firstN += 1;
@@ -407,6 +416,11 @@ export function mirrorStats(rs: readonly JobResult[], content: CompiledContent):
       leadN += 1;
       if ((leadSec[0] > leadSec[1] ? 0 : 1) === w) leadWin += 1;
     }
+    const i3 = 180 * 4;
+    if (i3 + 3 < tl.length && tl[i3 + 2] !== tl[i3 + 3]) {
+      at3N += 1;
+      if (((tl[i3 + 2] as number) > (tl[i3 + 3] as number) ? 0 : 1) === w) at3Win += 1;
+    }
     const kv: [number, number] = [m.sides[0].power?.killValue ?? 0, m.sides[1].power?.killValue ?? 0];
     if (kv[0] !== kv[1]) {
       tradeN += 1;
@@ -424,6 +438,8 @@ export function mirrorStats(rs: readonly JobResult[], content: CompiledContent):
     timeLeftMedianSec: median(left),
     leadTimeWins: proportion(leadWin, leadN),
     tradeWins: proportion(tradeWin, tradeN),
+    firstEvolveMedianSec: median(firsts),
+    leaderAt3Wins: proportion(at3Win, at3N),
     bellPct: rs.length ? (rs.filter((r) => r.summary.finalBell).length * 100) / rs.length : Number.NaN,
     medianSec: median(rs.map((r) => r.summary.ticks / 20)),
   };
@@ -579,6 +595,7 @@ export async function runSkill(o: SkillOptions, content: CompiledContent = gameC
   const levers: SkillData['levers'] = [];
   if (want.has('SK3')) {
     for (const lv of LEVERS) {
+      if (o.levers && !o.levers.includes(lv.id)) continue;
       if (!lv.proxy) {
         row({ row: 'SK3', kind: 'stub', metric: `Lever ${lv.id} (change ${lv.change}) with against without`, value: '-', target: `+${T.sk3.min} to +${T.sk3.max} points`, verdict: 'skipped', note: lv.note });
         continue;
@@ -639,6 +656,13 @@ export async function runSkill(o: SkillOptions, content: CompiledContent = gameC
       const vGap = M === 'full' ? (inBand(s.gapMedianSec, { min: T.sk5.gapMedian[0], max: T.sk5.gapMedian[1] }) && s.gapP90Sec <= T.sk5.gapP90 ? 'pass' : 'fail') : 'info';
       row({ row: 'SK5', kind: 'gate', metric: `Tier VII mirror (${f}): gap between first evolves, median and p90`, value: `${fmtNum(s.gapMedianSec, 1)} s; p90 ${fmtNum(s.gapP90Sec, 1)} s (n ${s.matches})`, target: `median ${T.sk5.gapMedian[0]}-${T.sk5.gapMedian[1]} s, p90 ≤ ${T.sk5.gapP90} s`, verdict: vGap as Verdict });
       row({ row: 'SK5', kind: 'gate', metric: `Tier VII mirror (${f}): the first evolver wins`, value: pct(s.firstWins), target: band({ min: T.sk5.firstWins[0], max: T.sk5.firstWins[1] }), verdict: judge(M, 'gate', s.firstWins.value, { min: T.sk5.firstWins[0], max: T.sk5.firstWins[1] }, { percent: true }) });
+      row({
+        row: 'SK5',
+        kind: 'report',
+        metric: `Change 1's guards, tier VII mirror (${f}): first evolve (median); the army leader at 3:00 wins; the winner trailed ≥ 20; Final Bell; median length`,
+        value: `${fmtNum(s.firstEvolveMedianSec, 1)} s; ${pct(s.leaderAt3Wins)}; ${pct(s.trailed)}; ${fmtNum(s.bellPct, 1)}%; ${fmtNum(s.medianSec, 0)} s`,
+        target: '60-75 s; ≤ 80%; ≥ 10%; reported; reported',
+      });
     }
   }
   const short = mirrors['mirror7.short'];
@@ -821,10 +845,10 @@ export function skillSections(r: Report<SkillData>): string[] {
     out.push('## Tier VII mirrors (timeline rows)', '');
     out.push(
       markdownTable(
-        ['Mirror', 'Matches', 'Median length', 'Bell', 'Evolve gap median / p90', 'First evolver wins', 'Lead changes', 'Winner trailed ≥ 20', 'Loser damage before Overdrive', 'Time left at first 25-point lead', 'Army-lead holder wins', 'Trade leader wins'],
+        ['Mirror', 'Matches', 'Median length', 'Bell', 'Evolve gap median / p90', 'First evolver wins', 'Lead changes', 'Winner trailed ≥ 20', 'Loser damage before Overdrive', 'Time left at first 25-point lead', 'Army-lead holder wins', 'Trade leader wins', 'First evolve (median)', 'Army leader at 3:00 wins'],
         mk.map((k) => {
           const s = d.mirrors[k] as MirrorStats;
-          return [k, s.matches, `${fmtNum(s.medianSec, 0)} s`, `${fmtNum(s.bellPct, 1)}%`, `${fmtNum(s.gapMedianSec, 1)} / ${fmtNum(s.gapP90Sec, 1)} s`, pct(s.firstWins), fmtNum(s.leadChangesMedian, 1), pct(s.trailed), `${fmtNum(s.earlyShareMedianPct, 1)}%`, `${fmtNum(s.timeLeftMedianSec, 0)} s`, pct(s.leadTimeWins), pct(s.tradeWins)];
+          return [k, s.matches, `${fmtNum(s.medianSec, 0)} s`, `${fmtNum(s.bellPct, 1)}%`, `${fmtNum(s.gapMedianSec, 1)} / ${fmtNum(s.gapP90Sec, 1)} s`, pct(s.firstWins), fmtNum(s.leadChangesMedian, 1), pct(s.trailed), `${fmtNum(s.earlyShareMedianPct, 1)}%`, `${fmtNum(s.timeLeftMedianSec, 0)} s`, pct(s.leadTimeWins), pct(s.tradeWins), `${fmtNum(s.firstEvolveMedianSec, 1)} s`, pct(s.leaderAt3Wins)];
         }),
       ),
       '',

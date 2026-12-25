@@ -10,7 +10,7 @@ import { LANE_MLU } from '../../src/core';
 import { createSim } from '../../src/sim';
 import { createProxy, type ProxyId, type TrainGroup } from '../proxies';
 import { HeadlessMatch } from './driver';
-import { MatchTally, type MatchSummary } from './metrics';
+import { MatchTally, summarizeHomeTrace, type HomeTraceSummary, type MatchSummary } from './metrics';
 import { loadBots, type BotFactory } from './modules';
 import { patchedGameContent } from './patch';
 import { sideConfig, type Plan } from './plans';
@@ -140,9 +140,10 @@ export function playJob(job: MatchJob, bots: BotFactory, content: CompiledConten
     ...(job.training ? { training: job.training } : {}),
   };
   const sim = createSim(cfg);
+  const ctrls = [controller(bots, content, job, 0), controller(bots, content, job, 1)] as const;
   const match = new HeadlessMatch(sim, [
-    { side: 0, controller: controller(bots, content, job, 0) },
-    { side: 1, controller: controller(bots, content, job, 1) },
+    { side: 0, controller: ctrls[0] },
+    { side: 1, controller: ctrls[1] },
   ]);
   const tally = new MatchTally(content);
   const cover = content.economy.turretRangeCap * 1000;
@@ -160,6 +161,9 @@ export function playJob(job: MatchJob, bots: BotFactory, content: CompiledConten
     },
   });
   const summary = tally.summary({ seed: job.seed, format: job.format, outcome, ticks: sim.state.tick, hash: sim.hash() });
+  // Item 58 change 3: a bot with the `trace` rule hands back its threatened-gate decisions.
+  const traces = [summarizeHomeTrace(ctrls[0]), summarizeHomeTrace(ctrls[1])] as [HomeTraceSummary | null, HomeTraceSummary | null];
+  if (traces[0] || traces[1]) summary.homeTrace = traces;
   return { id: job.id, tag: job.tag, subject: job.subject, summary, ms: performance.now() - started };
 }
 
