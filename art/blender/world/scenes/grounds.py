@@ -1217,16 +1217,22 @@ def verge_tar_pits(st, q, xa, xb):
     """Tar seeps along the verge: flat glossy black pools with an oily edge, a slow bubble; blackened sedge round them;
     the long bones and a tusk of what the tar caught."""
     stain, edge, tar, sedge, bone, sheen = Geo(), Geo(), Geo(), Geo(), Geo(), Geo()
-    for x in _verge_runs(q, xa, xb, (150, 400)):
-        sy = q.uniform(-36, -31)
-        rx = q.uniform(10, 24)
+    # (review round 1 nit: matte ovals at a nearly even spacing read as holes in the grass) seeps in clusters with long
+    # gaps between them: a pool, sometimes a smaller one or two beside it, each with a bright wet glint
+    seeps = []
+    for x in _verge_runs(q, xa, xb, (110, 560)):
+        seeps.append((x, q.uniform(-36, -31), q.uniform(9, 24)))
+        for _ in range(q.choice((0, 0, 1, 2))):
+            seeps.append((x + q.choice((-1, 1)) * q.uniform(26, 48), q.uniform(-36, -30), q.uniform(5, 11)))
+    for (x, sy, rx) in seeps:
         y = dpt(sy)
         # (in game at phone 1x: black ovals at the verge still read as holes) a raised oily rim the pool brims to, a
         # warm brown-black tar, a long sky glint across it
         rock(stain, (x, y, 0.1), (rx * 1.4, rx * 1.2, 0.1), seed=int(x), jag=0.26, p=2.0, cuts=3)
         rock(edge, (x, y, 0.6), (rx * 1.12, rx * 0.96, 0.7), seed=int(x) + 5, jag=0.2, p=2.0, cuts=3)
         rock(tar, (x, y, 1.0), (rx, rx * 0.84, 0.5), seed=int(x) + 5, jag=0.2, p=2.0, cuts=3)
-        sheen.blob((x - rx * 0.15, y + rx * 0.25, 1.6), (rx * 0.55, 1.2, 0.05), p=2.0, cuts=2)
+        sheen.blob((x - rx * 0.12, y + rx * 0.25, 1.6), (rx * 0.62, 1.9, 0.05), p=2.0, cuts=2)
+        sheen.blob((x + rx * 0.42, y + rx * 0.1, 1.6), (1.6, 1.3, 0.05), p=2.0, cuts=2)
         if q.random() < 0.6:
             br = q.uniform(1.8, 3.0)
             tar.blob((x + q.uniform(-0.4, 0.4) * rx, y, 0.5), (br, br, br * 0.6), p=2.0, cuts=2)
@@ -1253,7 +1259,7 @@ def verge_tar_pits(st, q, xa, xb):
     st.part(stain, 0x4A3E32, outline=0.0, highlight=False)
     st.part(edge, 0x7A6A58, outline=0.3, highlight=False)
     st.part(tar, 0x2A201A, outline=0.0, finish="gloss", highlight=False)
-    st.part(sheen, None, glow=hx(0xB8B4AC))
+    st.part(sheen, None, glow=hx(0xE4E0D6))
     st.part(sedge, 0x4A4A30, outline=0.3, finish="hair")
     st.part(bone, 0xD8CCB2, outline=0.45)
 
