@@ -66,7 +66,7 @@ import { ageOrder, canEvolve, xpThreshold } from './hudModel';
 import { heldVisuals, keptAges, nearEvolve, RECENT_FIELD_TICKS, type ArtHoldLike } from './matchArt';
 import { BattleInput, edgeSpeed } from './input';
 import { createLayers, type BattleLayers } from './layers';
-import { LANE_LU, MILLI_LU, WORLD_LEFT_LU, WORLD_RIGHT_LU, baseCenterX, facingOf, gateX, pToX, xToP } from './layout';
+import { LANE_LU, MILLI_LU, WORLD_LEFT_LU, WORLD_RIGHT_LU, baseCenterX, facingOf, gateX, pToX, xToP, type HudInsets } from './layout';
 import { MOUNT_TAP_LU, MOUNT_TAP_PX, MountMarkers, hitTestMount, mountTapKind, textLabelFactory } from './mounts';
 import { EDGE_STICK_LU, previewBand, previewFront, previewTargets, powerTakesAim, powerZoneWidth, reachRulesLu, resolveAim, type PreviewTargets, type PreviewUnit } from './powerPreview';
 import { ZoneOverlay, clampPowerP, ghostStyle, powerZoneLu, type GhostTarget } from './powerTargeting';
@@ -1210,9 +1210,10 @@ export class BattleView {
 
   /**
    * The HUD chrome's insets in CSS px (docs/ui-plan.md 3.1 world framing): the camera fits the lane
-   * between the top band (with the minimap) and the tray, so unit feet and HP pips never sit under it.
+   * between the top band (with the minimap) and the tray, so unit feet and HP pips never sit under it;
+   * the backdrop's far and mid strips stay under the war bar's drawn bottom (`bar`).
    */
-  setHudInsets(insets: { top: number; bottom: number } | null): void {
+  setHudInsets(insets: HudInsets | null): void {
     const wasHome = !this.started && this.camera.following;
     this.camera.setInsets(insets);
     if (wasHome) this.camera.setHome(this.mySide);
@@ -1923,9 +1924,9 @@ export class BattleView {
     this.viewL = -t.x / t.scale;
     this.viewR = this.viewL + this.camera.layout.width / t.scale;
     // The backdrop's layers scroll at their parallax factors (A17.7); it is told the visible range and the world height the
-    // HUD's top band covers (its far and mid strips fit under it: owner item 56).
+    // HUD covers down to the war bar's drawn bottom (its far and mid strips fit under it: owner item 56).
     (this.backdrop as BackdropView & { setView?(left: number, width: number, above: number, hud: number): void }).setView?.(
-      this.viewL, this.viewR - this.viewL, t.y / t.scale, this.camera.layout.topBarH / t.scale);
+      this.viewL, this.viewR - this.viewL, t.y / t.scale, this.camera.layout.hudEdge / t.scale);
     this.backdrop.update(gameDt);
     // Thunderstorm skin: thunder follows each lightning strike, later and softer the farther it is
     // from the view (audit 2026-10-01: the lightning was silent). Presentation only.
