@@ -17,7 +17,8 @@ import { breakerScenario, memberOf, runBreakers } from '../signatures/formations
 import { answersFor, burnRow, kindAges, runKinds, spottingRow } from '../signatures/kinds';
 import { G1_PROBES, g1Probes, gateOf } from '../signatures/report';
 import { canSpot, isBackstep, isBurn, isFocus, isLine, isMarker, isOverrun, isRampage, isTunneler } from '../signatures/roles';
-import { DROP2_SCENARIOS, drop2Kind, runScenario, scenarioKind } from '../signatures/scenarios';
+import { DROP2_SCENARIOS, drop2Kind, GATE_GUARD, RAID_KEPT_MAX, runScenario, scenarioKind, TUNNEL_STACK, tunnelOpen } from '../signatures/scenarios';
+import { g3Rows } from '../signatures/static';
 import { contentVariant, isVariantId, kindOff } from '../signatures/variants';
 import { drop2Fixture } from './drop2Fixture';
 
@@ -79,10 +80,11 @@ describe("drop 2's roles and kind-off variants", () => {
 });
 
 describe("drop 2's proxies (A18.17.17 G5)", () => {
-  it('adds three proxies to drop 2 and keeps drop 1 as it was', () => {
+  it('adds four proxies to drop 2 and keeps drop 1 as it was', () => {
     expect(SIGNATURE_PROXIES[1]).toHaveLength(9);
     expect(signatureProxies(1)).toEqual(SIGNATURE_PROXIES[1]);
-    expect(signatureProxies(2)).toEqual([...(SIGNATURE_PROXIES[1] ?? []), 'tunnel_rush', 'line_ball', 'focus_wall']);
+    // item 8 section 5 (2026-12-25): the tunnel stack joins the drop-2 proxies
+    expect(signatureProxies(2)).toEqual([...(SIGNATURE_PROXIES[1] ?? []), 'tunnel_rush', 'line_ball', 'focus_wall', 'tunnel_stack']);
   });
 
   it('builds each plan from the content fields and falls back to the baseline without them', () => {
@@ -395,5 +397,62 @@ describe("the raider hold-back measured beside the drop (F2 cloud round 2, the l
     }
     // a card that is no raider in either option stays out
     expect(inMonoGroup(v.units['fusilier'] as UnitDef, 'raider')).toBe(false);
+  });
+});
+
+describe("item 8's Sapper measurement (docs/design-history/item8-burrowing.md 3.4 and 5, the lead's 2026-12-25 brief)", () => {
+  const real2 = contentFor({ signatures: 2 });
+  const sapper = real2.units['sapper'] as UnitDef;
+
+  it('holds the guard at its gate, between the surfacing point and the gate, in front of the tunneler\'s own base', () => {
+    const tunnel = sapper.abilities.find((a) => a.kind === 'tunnel');
+    expect(tunnel?.kind === 'tunnel' ? tunnel.surfaceLu : 0).toBeGreaterThan(GATE_GUARD);
+    expect(GATE_GUARD).toBeLessThanOrEqual(30);
+    const r = runScenario(real2, 'tunnel', 'sapper', 'riveter', 2);
+    expect(r.note).toContain(`1 × riveter standing at its gate (p ${GATE_GUARD}), w1.industrial`);
+    // the open run hits the Industrial base and does not kill it: "kept" reads a live base
+    const base = real2.ages['industrial']?.baseHp ?? 0;
+    expect(base).toBeGreaterThan(real2.ages['stone']?.baseHp ?? 0);
+    const perRun = tunnelOpen(real2, sapper, 2) / 100 / 2;
+    expect(perRun).toBeGreaterThan(0);
+    expect(perRun).toBeLessThan(base);
+    // a guard at the gate stops a single Sapper (the design's check 2)
+    expect(r.pass).toBe(true);
+    expect(r.value).toBeLessThanOrEqual(RAID_KEPT_MAX);
+  }, 60_000);
+
+  it('reports the stack beside the single tunneler: three at once against one, two and three guards', () => {
+    const r = runScenario(real2, 'tunnel', 'sapper', 'coal_miners', 2);
+    expect(r.stack?.map((x) => [x.tunnelers, x.guards])).toEqual(Array.from({ length: TUNNEL_STACK }, (_, i) => [TUNNEL_STACK, i + 1]));
+    for (const x of r.stack ?? []) expect(Number.isFinite(x.kept)).toBe(true);
+    expect(r.note).toMatch(/the stack \(reported\): 3 × sapper keep \d+% against 1, \d+% against 2, \d+% against 3 × coal_miners/);
+    // the gated number stays the single tunneler's
+    expect(r.shown).toBe(`raid kept ${r.value.toFixed(0)}%`);
+    expect(r.pass).toBe(r.value <= RAID_KEPT_MAX);
+  }, 60_000);
+
+  it("reads a tunneler's G3 answers from the tunnel scenario, not the matrix's 50.0 rows", () => {
+    expect(real2.counters['riveter']?.['sapper']).toBe(0.5);
+    const row = g3Rows(real2, ['industrial'], { seeds: 1 }).find((r) => r.card === 'sapper');
+    expect(row?.basis).toBe('tunnel');
+    expect(row?.answers.map((a) => a.card)).toEqual(expect.arrayContaining(['riveter', 'coal_miners']));
+    for (const a of row?.answers ?? []) expect(a.kept).toBeLessThanOrEqual(RAID_KEPT_MAX);
+    expect(row?.answers.some((a) => a.cost <= sapper.cost)).toBe(true);
+    expect(row?.verdict).toBe('pass');
+    // other cards keep the matrix's reading; without scenarios the tunneler's row is not judged
+    expect(g3Rows(real2, ['industrial'], { seeds: 1 }).find((r) => r.card === 'riveter')?.basis).toBeUndefined();
+    expect(g3Rows(real2, ['industrial'], { scenarios: false }).find((r) => r.card === 'sapper')?.verdict).toBe('skipped');
+  }, 120_000);
+});
+
+describe('revert.<card>+<card> (several drop changes undone at once, a diagnosis)', () => {
+  it('reverts each named card as its own revert does, and nothing else', () => {
+    const real2 = contentFor({ signatures: 2 });
+    const both = contentVariant(real2, 'revert.riveter+steam_golem');
+    expect(isVariantId('revert.riveter+steam_golem')).toBe(true);
+    expect(both.units['riveter']).toEqual(contentVariant(real2, 'revert.riveter').units['riveter']);
+    expect(both.units['steam_golem']).toEqual(contentVariant(real2, 'revert.steam_golem').units['steam_golem']);
+    expect(both.units['carbineer']).toBe(real2.units['carbineer']);
+    expect(() => contentVariant(real2, 'revert.riveter+no_such_card')).toThrow(/not a unit of both contents/);
   });
 });

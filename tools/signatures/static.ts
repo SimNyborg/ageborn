@@ -23,7 +23,7 @@ import type { AgeId, CardId, CompiledContent, UnitDef } from '../../src/contract
 import { unitsOfAge } from '../lib/plans';
 import { breakerCut, type BreakerCut } from './formations';
 import { familyOf, hasCover, isAir, isCoverBreaker, isRaider, isSupport, isTestudo, isTunneler, signatureAges, summonOf } from './roles';
-import { runScenario, scenarioKind, type ScenarioResult } from './scenarios';
+import { GATE_GUARD, RAID_KEPT_MAX, runScenario, SCENARIO_SEEDS, scenarioKind, tunnelKept, tunnelOpen, type ScenarioResult } from './scenarios';
 
 /** G2: a named counter scores at least this against its card (bp). */
 export const G2_MIN_BP = 6000;
@@ -140,17 +140,58 @@ export interface G3Row {
   card: CardId;
   age: AgeId;
   cost: number;
-  /** Same-age answers scoring ≥ 55 against the card, best first. */
-  answers: { card: CardId; scoreBp: number; cost: number }[];
+  /**
+   * Same-age answers, best first: scoring ≥ 55 against the card in the matrix, or (a tunneler, `basis: 'tunnel'`)
+   * keeping at most 25% of its raid in the tunnel scenario (`kept`, percent; `scoreBp` is the share stopped).
+   */
+  answers: { card: CardId; scoreBp: number; cost: number; kept?: number }[];
+  /** What the answers come from: the matrix, or (a tunneler) the tunnel scenario, which it fights nothing on the way to. */
+  basis?: 'matrix' | 'tunnel';
   verdict: Verdict;
+  note?: string;
 }
 
-/** G3 for every collectable card of the drop's ages. */
-export function g3Rows(content: CompiledContent, ages: readonly AgeId[] = signatureAges(content)): G3Row[] {
+/** Whether a unit can stand at its gate as a tunneler's guard (G3's candidates): a visible ground troop. */
+const canGuard = (u: UnitDef): boolean => u.hidden !== true && !isAir(u);
+
+/**
+ * G3 for every collectable card of the drop's ages. A tunneler's answers come from the tunnel scenario (item 8 3.4:
+ * the matrix's duels cannot judge a troop that fights nothing on the way, its rows read 50.0), as G2 reads a raider's
+ * and a tunneler's named counters: each same-age ground troop stands at the gate against one tunneler and answers it
+ * when the raid kept is at most 25%. `scenarios: false` skips those rows (not judged).
+ */
+export function g3Rows(content: CompiledContent, ages: readonly AgeId[] = signatureAges(content), o: { scenarios?: boolean; seeds?: number } = {}): G3Row[] {
   const rows: G3Row[] = [];
   for (const age of ages) {
     const cards = unitsOfAge(content, age);
     for (const u of cards) {
+      if (isTunneler(u)) {
+        if (o.scenarios === false) {
+          rows.push({ card: u.id, age, cost: u.cost, answers: [], basis: 'tunnel', verdict: 'skipped', note: 'tunneler: its answers come from the tunnel scenario (not played: --no-scenarios)' });
+          continue;
+        }
+        const seeds = o.seeds ?? SCENARIO_SEEDS;
+        const open = tunnelOpen(content, u, seeds);
+        const tried = cards
+          .filter((y) => y.id !== u.id && canGuard(y) && !isTunneler(y))
+          .map((y) => ({ card: y.id, cost: y.cost, kept: tunnelKept(content, u, y.id, seeds, open) }));
+        const answers = tried
+          .filter((a) => Number.isFinite(a.kept) && a.kept <= RAID_KEPT_MAX)
+          .sort((a, b) => a.kept - b.kept || a.cost - b.cost)
+          .map((a) => ({ card: a.card, scoreBp: Math.round((100 - a.kept) * 100), cost: a.cost, kept: a.kept }));
+        const ok = answers.length >= G3_ANSWERS && answers.some((a) => a.cost <= u.cost);
+        const rest = tried.filter((a) => !answers.some((x) => x.card === a.card)).map((a) => `${a.card} ${Number.isFinite(a.kept) ? `${a.kept.toFixed(0)}%` : '-'}`);
+        rows.push({
+          card: u.id,
+          age,
+          cost: u.cost,
+          answers,
+          basis: 'tunnel',
+          verdict: open > 0 ? (ok ? 'pass' : 'fail') : 'skipped',
+          note: `tunnel scenario: one ${u.id} against one guard at the gate (p ${GATE_GUARD}), ${seeds} seeds; not answers (raid kept): ${rest.join(', ') || 'none'}`,
+        });
+        continue;
+      }
       const answers = cards
         .filter((y) => y.id !== u.id)
         .map((y) => ({ card: y.id, scoreBp: matrixBp(content, y.id, u.id) ?? 0, cost: y.cost }))
