@@ -756,6 +756,12 @@
 .wp-star.is-on {
   color: #ffd23a;
 }
+/* design-8: stars carried from Conquest on a node not beaten yet are drawn as gold outlines on the empty star
+   (round 3 nit 1), so they read as carried, not cleared, next to a beaten node's filled stars. */
+.wp-node__stars.is-carried .wp-star.is-on path {
+  stroke: #ffd23a;
+  stroke-width: 1.9;
+}
 .wp-star.is-stamp {
   animation: wp-stamp 220ms var(--ui-ease-back) both;
 }

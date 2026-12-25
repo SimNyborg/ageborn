@@ -69,7 +69,7 @@
     "next": "Continue",
     "tapToSkip": "Tap to skip",
     "saveUnreadable": "Save could not be read. Import a backup?",
-    "abandoned": "Your last Ladder battle was left, so it counts as a Retreat.",
+    "abandoned": "You left your last battle, so it counts as a Retreat.",
     "agePick": {
       "title": "Pick an age",
       "lead": "Every card in this Age Capsule comes from the age you pick.",
@@ -149,7 +149,7 @@
       "testudo": "Tortoise: arrows glance off the shell. Melee breaks it.",
       "hardened": "Hardened: small hits barely hurt it. Big hits and Shatter still do.",
       "shove": "Stagger: every third blow staggers the target and spoils its swing. Big troops shrug it off.",
-      "tunnel": "Tunnel: a Sapper is coming up at your gate. Meet it there with melee or a gate turret.",
+      "tunnel": "Tunnel: an enemy is coming up at your gate. Train a melee troop now to block it.",
       "focus": "Focus: every hit in a row on one target hits harder. Swarms, stuns and staggers reset it.",
       "burn": "Burn: the flames keep hurting for a few seconds and halve healing. Bring down the burner fast.",
       "overrun": "Overrun: it tramples through small and medium troops. Braced and bigger troops stop it.",

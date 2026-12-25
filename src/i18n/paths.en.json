@@ -1,0 +1,142 @@
+{
+  "research": {
+    "troops": {
+      "infantry": {
+        "veterans": {
+          "name": "Veterans",
+          "desc": "Infantry deal +8% damage for each kill, up to three kills."
+        },
+        "phalanx": {
+          "name": "Phalanx",
+          "desc": "Infantry gain Brace: immune to knockback and charge bonuses."
+        }
+      },
+      "ranged": {
+        "fire_arrows": {
+          "name": "Fire Arrows",
+          "desc": "Ranged hits set the target burning for 3 s."
+        },
+        "pierce": {
+          "name": "Pierce",
+          "desc": "Ranged shots also hit the enemy just behind the target for 50%."
+        },
+        "marksmen": {
+          "name": "Marksmen",
+          "desc": "Ranged units deal +25% damage to armored enemies."
+        },
+        "quick_nock": {
+          "name": "Quick Nock",
+          "desc": "Ranged units attack 18% faster."
+        }
+      },
+      "heavy": {
+        "juggernaut": {
+          "name": "Juggernaut",
+          "desc": "Heavies cannot be knocked back or pulled."
+        },
+        "breaker": {
+          "name": "Breaker",
+          "desc": "Heavies deal +25% damage to bases and forts."
+        }
+      },
+      "antiArmor": {
+        "tank_killers": {
+          "name": "Tank Killers",
+          "desc": "Anti-heavies deal +20% damage to machines."
+        },
+        "harriers": {
+          "name": "Harriers",
+          "desc": "Anti-heavies attack 15% faster."
+        }
+      },
+      "support": {
+        "miracle": {
+          "name": "Miracle",
+          "desc": "Once an age, the first ally to fall near a Support stands up again at 30% HP."
+        },
+        "banners": {
+          "name": "Banners",
+          "desc": "War Drums and Rally reach 50% further."
+        }
+      }
+    },
+    "defences": {
+      "thick_walls": {
+        "name": "Thick Walls",
+        "desc": "Your base gets +6% max HP."
+      },
+      "sally_port": {
+        "name": "Sally Port",
+        "desc": "Troops march out 60 further forward. The Hold flag starts at 380."
+      },
+      "keep_walls": {
+        "name": "Keep Walls",
+        "desc": "Your base gets +10% max HP."
+      },
+      "bastion": {
+        "name": "Bastion",
+        "desc": "While your base is at half HP or less, troops you train deal +10% damage."
+      }
+    },
+    "economy": {
+      "guildhall": {
+        "name": "Guildhall",
+        "desc": "+2.5 gold per second, but your queue holds one troop fewer."
+      },
+      "levy": {
+        "name": "Levy",
+        "desc": "Common troops cost 12% less, but you earn 1 gold per second less."
+      }
+    },
+    "command": {
+      "standing_orders": {
+        "name": "Standing Orders",
+        "desc": "Stuns, snares, slows and marks from your powers last 20% longer."
+      },
+      "master_gunners": {
+        "name": "Master Gunners",
+        "desc": "Your powers deal, heal and shield 12% more."
+      },
+      "quartermasters": {
+        "name": "Quartermasters",
+        "desc": "Your powers cost 20% less."
+      },
+      "last_stand_drill": {
+        "name": "Last Stand Drill",
+        "desc": "Last Stand is ready at 35% base HP and hits 20% harder."
+      }
+    }
+  },
+  "paths": {
+    "turret": {
+      "reinforced": {
+        "name": "Reinforced",
+        "desc": "This turret deals +20% damage."
+      },
+      "drilled": {
+        "name": "Drilled Crew",
+        "desc": "This turret fires 20% faster."
+      },
+      "heavy_shot": {
+        "name": "Heavy Shot",
+        "desc": "×1.5 damage to armored enemies and machines."
+      },
+      "tar_shot": {
+        "name": "Tar Shot",
+        "desc": "Each hit slows the enemy by 25% for 1.5 s."
+      }
+    },
+    "hud": {
+      "tapAgain": "Tap again ({n})",
+      "chooseOne": "Rank III: choose one",
+      "unranked": "Not ranked yet",
+      "rankLabel": "Turret rank {n} of 3",
+      "opensIn": "Opens in the {age}",
+      "notThisWar": "Not in this war",
+      "notYet": "Not open yet",
+      "refitting": "Refitting",
+      "maxed": "Fully ranked",
+      "cardRank": "{cls} rank {n} of 3"
+    }
+  }
+}

@@ -3,7 +3,7 @@
  *
  *   npx tsx tools/sim-cli.ts balance   [--mode smoke|full] [--matches N] [--mirror N] [--cards a,b] [--formats short,standard,full]
  *                                      [--tier 5] [--level 7] [--seed 1] [--workers N]
- *                                      [--no-mirror] [--no-scenarios] [--no-gate] [--patch file.json]
+ *                                      [--no-mirror] [--no-scenarios] [--no-gate] [--patch file.json] [--upgrades 1 [--upgrades-bot calm|gap]]
  *   npx tsx tools/sim-cli.ts exploits  [--mode smoke|full] [--matches N] [--proxies a,b] [--formats short,standard] [--tier 7] [--workers N] [--no-a18] [--no-power-rows] [--no-lane] [--lane-matches N] [--no-gate] [--patch file.json]
  *   npx tsx tools/sim-cli.ts strength  [--mode smoke|full] [--matches N] [--pairs N] [--tiers 2,4,6,8,10] [--proxies a,b]
  *                                      [--formats short,standard,full] [--general echo] [--level 7] [--workers N] [--no-gate]
@@ -54,6 +54,7 @@ import { bool, int, list, parseArgs, str, type Args } from './lib/args';
 import { HeadlessMatch } from './lib/driver';
 import { isMintRun, mintReportDir, mintTitle, setMint } from './lib/mint';
 import { PATCH_ENV, patchedGameContent } from './lib/patch';
+import { parseUpgrades, parseUpgradesBot, setUpgrades, setUpgradesBot, upgradesOn, upgradesParams, upgradesReportDir, upgradesTitle } from './lib/upgrades';
 import { dropParams, dropReportDir, dropTitle, isDropRun, merge15Run, parseDrop, referenceContent, referenceDrop, setMerge15, setSignatureDrop, signatureDrop } from './lib/signatures';
 import { BALANCED_GENERAL, matchTickCap, seatLabel, type SeatSpec } from './lib/jobs';
 import { MatchTally } from './lib/metrics';
@@ -121,6 +122,7 @@ Commands:
                   --mode smoke|full --rows ${FORT_ROW_GROUPS.join(',')} --kinds ${FORT_KINDS.join(',')}[,mint with --mint]
                   --formats short,standard --matches N --matches-full N --card-matches N --tier 7 --level 7 --seed 5001 --raw f.json
                   --card-ages stone,bronze (the card rows' one-age windows; default every age)
+                  --variant <id> (with --signatures: every job plays a content variant, a diagnosis; e.g. revert.<card>, links.off)
   strength        AI tiers vs human-like scripted strategies, and adjacent tiers head to head
                   --mode smoke|full --matches N (per cell) --pairs N (per tier pair, 0 = none)
                   --tiers 2,4,6,8,10 --proxies a,b --formats short,standard,full --general echo --level 7 --seed 1
@@ -201,7 +203,7 @@ the Mint content, queue item 42, on top of the drop; workers inherit it through 
 measures the mint kind; the reports name the Mint and go to <dir>/mint/ unless --out). Unknown flags are refused.`;
 
 /** Flags every command takes. */
-const COMMON_FLAGS = ['out', 'gate', 'workers', 'merge15'];
+const COMMON_FLAGS = ['out', 'gate', 'workers', 'merge15', 'upgrades', 'upgrades-bot'];
 
 /** The flags of each command; anything else is a typo and must not silently start a default run. */
 export const COMMAND_FLAGS: Record<string, readonly string[]> = {
@@ -211,7 +213,7 @@ export const COMMAND_FLAGS: Record<string, readonly string[]> = {
   skill: ['mode', 'rows', 'matches', 'detect', 'robin', 'formats', 'level', 'floor-level', 'floor-level2', 'floor', 'ai-rules', 'levers', 'seed', 'patch', 'signatures'],
   punish: ['mode', 'parts', 'ai-rules', 'floor-ablation', 'trace', 'matches', 'ab', 'level', 'floor-level', 'format', 'seed', 'patch', 'signatures'],
   rating: ['mode', 'matches', 'pairs', 'levels', 'offsets', 'formats', 'tier', 'general', 'pair-tiers', 'pair-level', 'level-points', 'players', 'battles', 'strength', 'seed'],
-  forts: ['mode', 'rows', 'kinds', 'formats', 'matches', 'matches-full', 'card-matches', 'card-ages', 'tier', 'level', 'seed', 'raw', 'patch', 'signatures', 'mint'],
+  forts: ['mode', 'rows', 'kinds', 'formats', 'matches', 'matches-full', 'card-matches', 'card-ages', 'tier', 'level', 'seed', 'raw', 'patch', 'signatures', 'mint', 'variant'],
   economy: ['days', 'seed', 'seeds', 'matches-per-day', 'formats', 'plan-days'],
   drops: ['mode', 'openings', 'streams', 'seed'],
   'replay-verify': [],
@@ -275,7 +277,7 @@ function variantFlag(a: Args): string | undefined {
 
 /** The reports folder: `--out`, else `reports/` (a signature drop run: `reports/sig<n>/`). */
 function outDir(a: Args): string {
-  return str(a, 'out', mintReportDir(dropReportDir(REPORTS_DIR, signatureDrop())));
+  return str(a, 'out', upgradesReportDir(mintReportDir(dropReportDir(REPORTS_DIR, signatureDrop()))));
 }
 
 /**
@@ -287,7 +289,9 @@ function finish(report: Report, sections: string[], a: Args): number {
   // `--lead` (queue item 28's prototype): the report says every match allowed leading
   const led: Report = leadOn() && dropped.params['lead'] === undefined ? { ...dropped, title: `${dropped.title} (leading on)`, params: { ...dropped.params, lead: true } } : dropped;
   // `--mint` (queue item 42): the report names the Mint content and its hash.
-  const named: Report = isMintRun() ? { ...led, title: mintTitle(led.title), params: { ...led.params, mint: true, contentHash: patchedGameContent().hash } } : led;
+  const minted: Report = isMintRun() ? { ...led, title: mintTitle(led.title), params: { ...led.params, mint: true, contentHash: patchedGameContent().hash } } : led;
+  // Queue item 12 prototype: an upgrade-paths run names itself too, after the Mint (paths sit on top of it).
+  const named: Report = upgradesOn() ? { ...minted, title: upgradesTitle(minted.title), params: { ...minted.params, ...upgradesParams(patchedGameContent()) } } : minted;
   const files = writeReport(named, sections, outDir(a));
   printChecks(named);
   console.log(`report: ${files.md}`);
@@ -369,6 +373,14 @@ export async function main(argv: readonly string[]): Promise<number> {
   if (bool(a, 'mint', false)) setMint(true);
   // `--lead` (queue item 28's prototype): every match allows leading; workers inherit it through the environment.
   if (bool(a, 'lead', false)) setLead(true);
+  // `--upgrades 1`: War Council III and the turret paths (queue item 12 prototype); workers inherit it too.
+  if (a.flags['upgrades'] !== undefined) setUpgrades(parseUpgrades(String(a.flags['upgrades'])));
+  // the overlay's age tables describe today's ten ages, not item 15's merged ones
+  if (upgradesOn() && merge15Run()) throw new Error('--upgrades 1 does not run with --merge15');
+  if (a.flags['upgrades-bot'] !== undefined) {
+    if (!upgradesOn()) throw new Error('--upgrades-bot needs --upgrades 1');
+    setUpgradesBot(parseUpgradesBot(String(a.flags['upgrades-bot'])));
+  }
   switch (command) {
     case 'lead': {
       const d = leadDefaults(mode(a));
@@ -545,6 +557,8 @@ export async function main(argv: readonly string[]): Promise<number> {
       const allowed = fortKindsFor(isMintRun());
       for (const k of kinds) if (!(allowed as readonly string[]).includes(k)) throw new Error(`unknown fort kind "${k}" (${allowed.join(', ')}${isMintRun() ? '' : '; mint needs --mint'})`);
       const raw = str(a, 'raw', '');
+      // a diagnosis run: every job plays a content variant (with --signatures)
+      const fortVariant = variantFlag(a);
       const report = await runForts({
         ...d,
         groups: rows.length > 0 ? (rows as FortRowGroup[]) : d.groups,
@@ -559,6 +573,7 @@ export async function main(argv: readonly string[]): Promise<number> {
         seed: int(a, 'seed', d.seed),
         workers,
         ...(raw !== '' ? { raw: path.resolve(raw) } : {}),
+        ...(fortVariant ? { variant: fortVariant } : {}),
         onProgress: progressPrinter('forts'),
       }, patchedGameContent());
       return finish(report, fortsSections(report), a);

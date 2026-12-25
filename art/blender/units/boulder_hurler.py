@@ -293,3 +293,8 @@ def clips():
         M.clip("die", [_die(k) for k in range(10)], M.DIE_MS, extra=M.die_meta(HEIGHT_LU)),
     ]
     return M.check_variants(M.check_contract(cl))
+
+
+# -- the card still (item 55 audit 2, art-2): turned 7 degrees further than the other cards, since at 25 its far eye
+# sat at the edge of the card tile's 3:4 window (the rig lint's card window)
+PORTRAIT_YAW_DEG = 32.0

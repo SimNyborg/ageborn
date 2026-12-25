@@ -87,6 +87,10 @@
  *
  * 39. `tunnel_rush`: the mono pattern with tunnelers (only tunnelers while the tray has one, else random), Charge,
  *     so every tunneler digs in at its spawn and surfaces at the enemy gate (the Sapper).
+ * 42. `tunnel_stack` (item 8 section 5): the Balanced script with the age's tunneler in its plan, trained three at a
+ *     time: after {@link GROUP_EVERY} other trains it banks until it can pay for all three, then trains them at once,
+ *     so they surface together (one guard cannot block three, and their death blasts hit a packed gate). A threat at
+ *     the gate is answered first. Gate: ≤ 25% like `tunnel_rush`, its Final Bell share ≤ the Balanced script's + 2.
  * 40. `line_ball`: the held line ball: the age's `line` card (Fusilier, Carbineer) weighted up and trained in pairs,
  *     held at the flag (800) like `flag_ball`, with its research; the Square forms when a charger comes. Gate: the
  *     turtle band and at most `formation_ball` (its control).
@@ -220,6 +224,7 @@ export type ProxyId =
   | 'shield_ball'
   // Signature drop 2 (A18.17.17 G5)
   | 'tunnel_rush'
+  | 'tunnel_stack'
   | 'line_ball'
   | 'focus_wall'
   | 'lead_balanced'
@@ -232,6 +237,10 @@ export type ProxyId =
   | 'mint_rush'
   | 'mint_turtle'
   | 'mint_steady_turtle'
+  // Queue item 12 prototype (addendum A.7; rows meant for `--upgrades 1`)
+  | 'no_upgrades'
+  | 'turret_rank_turtle'
+  | 'keep_turtle'
   // Item 58's skill board (design item58-strategic-depth 3.1): the steady opener and its knob and lever variants
   | 'steady'
   | 'steady_wave'
@@ -310,6 +319,11 @@ export interface Strategy {
   /** `mono`: the role group trained. */
   mono?: MonoGroup;
   /**
+   * `tunnel_stack`: the tray's card of this role group is trained `n` at a time, all at once once the bank holds them
+   * (a {@link TrainGroup} with `together`, set per age from the tray); none in an age without one.
+   */
+  stack?: { mono: MonoGroup; n: number };
+  /**
    * `mono` with no group card in the tray: `random` (A16.5, the default) trains any tray unit; `infantry` trains the
    * tray's Infantry Commons (`mono_legion`: "other ages their Infantry Common", item 45 5.6).
    */
@@ -342,6 +356,14 @@ export interface Strategy {
   researchFromMs?: number;
   /** Mounts to fill with turrets. */
   turrets: number;
+  /**
+   * Queue item 12 prototype (content with turret paths only, addendum A.7): the rank every built turret is taken to
+   * as gold allows (rank III takes `rankBranch`, default Heavy Shot). On top of it the old Defences picks map to
+   * ranks there, as they left the Council (A.4): `defences.arsenal` asks rank I, `defences.quick_loaders` rank II.
+   * Off the switch it does nothing.
+   */
+  turretRanks?: number;
+  rankBranch?: 0 | 1;
   modernise: boolean;
   /**
    * `hold` at `holdP` (default the 320 line), `fallback` (A18.4.2), `massThenCharge` holds until the pop
@@ -786,6 +808,33 @@ export const STRATEGIES: Record<ProxyId, Strategy> = {
     lastStandFoes: 4,
   },
   no_research: { ...BALANCED, id: 'no_research', title: 'Balanced without research', income: 0, research: [] },
+  // Queue item 12 prototype (addendum A.7): rows for `--upgrades 1`; off the switch they play as their names allow.
+  no_upgrades: { ...BALANCED, id: 'no_upgrades', title: 'Balanced without research or turret ranks', income: 0, research: [], turretRanks: 0 },
+  turret_rank_turtle: {
+    ...BALANCED,
+    id: 'turret_rank_turtle',
+    title: 'Turret rank turtle (Hold at 320, 4 turrets ranked to III, Watchtowers, Thick Walls, Keep Walls)',
+    weights: [2, 4, 1, 3, 1],
+    turrets: 4,
+    turretRanks: 3,
+    stance: 'hold',
+    holdP: 320,
+    reserve: 50,
+    research: ['defences.watchtowers', 'defences.thick_walls', 'defences.keep_walls', 'troops.ranged.long_draw', 'economy.market'],
+    researchFromMs: 0,
+  },
+  keep_turtle: {
+    ...BALANCED,
+    id: 'keep_turtle',
+    title: 'Keep turtle (Fall back, 3 turrets, Thick Walls, Keep Walls, Bastion, Last Stand Drill)',
+    weights: [2, 4, 1, 3, 1],
+    turrets: 3,
+    turretRanks: 1,
+    stance: 'fallback',
+    reserve: 50,
+    research: ['defences.thick_walls', 'defences.keep_walls', 'defences.bastion', 'command.last_stand_drill', 'troops.ranged.long_draw', 'economy.market'],
+    researchFromMs: 0,
+  },
   drill_rush: {
     ...BALANCED,
     id: 'drill_rush',
@@ -971,6 +1020,7 @@ export const STRATEGIES: Record<ProxyId, Strategy> = {
   },
   // Signature drop 2 (A18.17.17 G5, PLAN-2 6.7); `--signatures 2`. Roles from content fields.
   tunnel_rush: { ...MONO, id: 'tunnel_rush', title: 'Tunnel rush (only tunnelers, Charge)', mono: 'tunnel', plan: tunnelPlan },
+  tunnel_stack: { ...BALANCED, id: 'tunnel_stack', title: 'Tunnel stack (Balanced, three tunnelers at once, Charge)', stack: { mono: 'tunnel', n: 3 }, plan: tunnelPlan },
   line_ball: {
     ...BALANCED,
     id: 'line_ball',
@@ -1151,6 +1201,20 @@ export const EXPLOIT_PROXIES: readonly ProxyId[] = [
 ];
 
 /** Every other proxy the tools know (run with `--proxies`). */
+/**
+ * Queue item 12 prototype (addendum A.7): the rank a script takes every turret to on content with turret paths, its
+ * own `turretRanks` or what its old Defences picks map to (Arsenal rank I, Quick Loaders rank II); 0 off the switch.
+ */
+export function rankGoalOf(st: Strategy, content: CompiledContent): number {
+  if (!content.turretPaths) return 0;
+  let goal = st.turretRanks ?? 0;
+  if (st.turretRanks === undefined) {
+    if (st.research.includes('defences.arsenal')) goal = Math.max(goal, 1);
+    if (st.research.includes('defences.quick_loaders')) goal = Math.max(goal, 2);
+  }
+  return goal;
+}
+
 export const EXTRA_PROXIES: readonly ProxyId[] = ['mono_ranged', 'mono_antiair', 'mono_antiheavy', 'few_then_evolve', 'rush', 'save_counter', 'no_research', 'no_power', 'plain_wave', 'bait_wave', 'gate_sniper', 'idle', 'rope_runner'];
 
 /**
@@ -1159,7 +1223,7 @@ export const EXTRA_PROXIES: readonly ProxyId[] = ['mono_ranged', 'mono_antiair',
  */
 export const SIGNATURE_PROXIES: Readonly<Record<number, readonly ProxyId[]>> = {
   1: ['raider_rush', 'cover_ball', 'formation_ball', 'mono_momentum', 'mono_hardened', 'siege_turtle', 'mono_legion', 'legion_screen', 'legion_push'],
-  2: ['tunnel_rush', 'line_ball', 'focus_wall'],
+  2: ['tunnel_rush', 'line_ball', 'focus_wall', 'tunnel_stack'],
 };
 
 /** The signature proxies of drops 1..`drop`, in drop order. */
@@ -1220,6 +1284,8 @@ export interface TrainGroup {
    * its forced row trains `lead.n` of `lead.card` first, then the group. Absent: the group alone, as before.
    */
   lead?: { card: CardId; n: number };
+  /** The group is trained at once: it is due only when the gold pays for all `n` (it banks until then; `stack`). */
+  together?: boolean;
 }
 
 /** Other trains between two groups of a forced row's card. */
@@ -1274,6 +1340,8 @@ export class ScriptedPlayer implements BotController {
   private groupSlot: number | null = null;
   private groupLeft = 0;
   private sinceGroup = 0;
+  /** `stack`: this age's group (the tray's card of the strategy's role group), or null. */
+  private stackGroup: TrainGroup | null = null;
   /** The lead habit (queue item 28's prototype), or null. */
   private readonly leadHabit: LeadHabit | null;
   /** The forced row's front (`TrainGroup.lead`): members still to train before the due group, and whether it stands. */
@@ -1302,9 +1370,13 @@ export class ScriptedPlayer implements BotController {
     this.maxAgeIndex = (content.formats[format]?.ages.length ?? 1) - 1;
     this.reach = powerReachRules(content.economy);
     this.leadHabit = strategy.leadHabit ? new LeadHabit(strategy.leadHabit, content, side, strategy.leadEveryTicks ?? 6, PROXY_DELAY_TICKS) : null;
+    this.rankGoal = rankGoalOf(strategy, content);
     const siegeMs = content.formats[format]?.siegeMs ?? null;
     this.siegeTick = siegeMs === null ? null : Math.trunc(siegeMs / 50);
   }
+
+  /** Queue item 12 prototype: the turret rank this script takes its turrets to (0 off the switch). */
+  private readonly rankGoal: number;
 
   onTick(obs: Observation): Command[] {
     const macro = this.macroTick(obs);
@@ -1407,6 +1479,10 @@ export class ScriptedPlayer implements BotController {
       this.leadLeft = 0;
       this.leadDone = false;
       this.trayAge = me.ageIndex;
+      // `stack`: this age's tray card of the role group, trained together
+      const stack = st.stack;
+      const stackCard = stack ? me.tray.find((id): id is CardId => id !== null && this.content.units[id] !== undefined && inMonoGroup(this.content.units[id] as UnitDef, stack.mono)) : undefined;
+      this.stackGroup = stack && stackCard ? { card: stackCard, n: stack.n, together: true } : null;
     }
     if (threat) this.savedSlot = null;
     const wantIncome = me.treasury < st.income && obs.tick * 50 >= (st.incomeFromMs ?? 0);
@@ -1414,7 +1490,8 @@ export class ScriptedPlayer implements BotController {
     const listed = !wantIncome || !st.incomeFirst ? this.nextListed(me.research, obs.tick) : null;
     // `savePick`: no research while saving for a picked unit (the gold is committed to it); nor while a forced
     // row's group is due or under way.
-    const groupPending = this.group !== null && (this.groupLeft > 0 || this.sinceGroup >= GROUP_EVERY) && me.tray.includes(this.group.card);
+    const grp = this.group ?? this.stackGroup;
+    const groupPending = grp !== null && (this.groupLeft > 0 || this.sinceGroup >= GROUP_EVERY) && me.tray.includes(grp.card);
     const committed = (st.savePick === true && this.savedSlot !== null) || groupPending;
     const pick = committed ? null : (income ?? listed);
     // `researchSaves` (the steady opener): gold kept from training for a due pick it cannot afford yet.
@@ -1450,6 +1527,15 @@ export class ScriptedPlayer implements BotController {
         const price = cost - credit;
         if (gold >= price + keep) {
           out.push({ t: 'replaceTurret', side, mount: m as 0 | 1 | 2 | 3, slot });
+          gold -= price;
+          this.mountBusyUntil[m] = obs.tick + this.mountWaitTicks;
+        }
+      } else if (t !== null && this.rankGoal > 0) {
+        // queue item 12 prototype: the next rank while the window has it open and gold allows (after the reserve)
+        const rank = (t.rank ?? 0) + 1;
+        const price = this.content.turretPaths?.cost[rank - 1] ?? 0;
+        if (rank <= this.rankGoal && rank <= me.research.ranksOpen && price > 0 && gold >= price + st.reserve + keep) {
+          out.push({ t: 'turretRank', side, mount: m as 0 | 1 | 2 | 3, ...(rank === 3 ? { branch: st.rankBranch ?? 0 } : {}) });
           gold -= price;
           this.mountBusyUntil[m] = obs.tick + this.mountWaitTicks;
         }
@@ -1523,18 +1609,21 @@ export class ScriptedPlayer implements BotController {
       const pair = st.pairs === true && this.pairSlot !== null && me.tray[this.pairSlot] ? this.pairSlot : null;
       const saved = this.savedSlot !== null && me.tray[this.savedSlot] ? this.savedSlot : null;
       // `group` (G6's forced rows): the rest of a group first, then a due group, each waiting for its gold.
-      const grouped = this.groupLeft > 0 && this.groupSlot !== null && me.tray[this.groupSlot] === this.group?.card ? this.groupSlot : null;
+      const grouped = this.groupLeft > 0 && this.groupSlot !== null && me.tray[this.groupSlot] === grp?.card ? this.groupSlot : null;
       // a due group's front first (`TrainGroup.lead`), when the tray holds it
-      const lead = this.group?.lead;
+      const lead = grp?.lead;
       const leadAt = lead !== undefined && grouped === null && this.sinceGroup >= GROUP_EVERY && !this.leadDone ? me.tray.indexOf(lead.card) : -1;
       const leading = leadAt >= 0 ? leadAt : null;
-      const dueAt = this.group !== null && grouped === null && leading === null && this.sinceGroup >= GROUP_EVERY ? me.tray.indexOf(this.group.card) : -1;
+      // a group trained at once (`together`) waits for the threat to be answered first
+      const dueAt = grp !== null && grouped === null && leading === null && this.sinceGroup >= GROUP_EVERY && !(grp.together === true && threat) ? me.tray.indexOf(grp.card) : -1;
       const due = dueAt >= 0 ? dueAt : null;
       const slot = grouped ?? leading ?? due ?? pair ?? saved ?? this.pickTrain(me.tray, gold, foes, threat);
       if (slot === null) break;
       const card = me.tray[slot] as CardId;
       const cost = this.content.units[card]?.cost ?? Number.POSITIVE_INFINITY;
-      if (gold < cost + (threat ? 0 : st.reserve + keep) + saving) {
+      // `together`: the due group's first member waits until the gold pays for the whole group
+      const need = slot === due && grp?.together === true ? grp.n * cost : cost;
+      if (gold < need + (threat ? 0 : st.reserve + keep) + saving) {
         if (st.savePick === true && !threat) this.savedSlot = slot;
         break;
       }
@@ -1554,10 +1643,10 @@ export class ScriptedPlayer implements BotController {
         // the front of a due group: the group waits until it stands (the due count is left as it is)
         this.leadLeft = this.leadLeft > 0 ? this.leadLeft - 1 : lead.n - 1;
         if (this.leadLeft === 0) this.leadDone = true;
-      } else if (this.group !== null && card === this.group.card) {
+      } else if (grp !== null && card === grp.card) {
         if (grouped === null) {
           this.groupSlot = slot;
-          this.groupLeft = this.group.n - 1;
+          this.groupLeft = grp.n - 1;
           this.leadDone = false;
         } else this.groupLeft -= 1;
         this.sinceGroup = 0;

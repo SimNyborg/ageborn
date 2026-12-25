@@ -46,6 +46,7 @@ const FROM_KEY: Readonly<Record<PendingCapsule['kind'], string>> = {
   conquest: 'ui.capsules.from.conquest',
   ageUnlock: 'ui.capsules.from.ageUnlock',
   warPath: 'ui.capsules.from.warPath',
+  script: 'ui.capsules.starterSource',
 };
 const CRATE_FROM_KEY: Readonly<Record<PendingCrate['source'], string>> = {
   codex: 'ui.capsules.crateFrom.codex',

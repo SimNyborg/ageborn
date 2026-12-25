@@ -433,7 +433,9 @@ function ProgressStage(p: { progress: ResultProgress }) {
         ? g.done
           ? t('ui.result.progress.warChestDone')
           : t('ui.result.progress.warChest', { n: formatInt(g.value, locale), max: formatInt(g.max, locale) })
-        : t('ui.result.progress.conquest', { n: formatInt(g.value, locale), max: formatInt(g.max, locale) });
+        : g.kind === 'conqueror'
+          ? t('campaign.result.conqueror', { n: formatInt(g.value, locale), max: formatInt(g.max, locale) })
+          : t('ui.result.progress.conquest', { n: formatInt(g.value, locale), max: formatInt(g.max, locale) });
   const icon = g.kind === 'road' ? <RoadIcon size={32} /> : g.kind === 'warChest' ? <CrateIcon size={34} /> : <StarIcon size={32} />;
   if (g.kind === 'warPath') {
     const wl = t('warPath.ui.progressStars', { region: t(`warPath.region.${g.region ?? 'stone'}`), n: formatInt(g.value, locale), max: formatInt(g.max, locale) });

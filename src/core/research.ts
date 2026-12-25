@@ -70,13 +70,43 @@ export function pickIncomeMilliPerSec(p: ResearchPickDef): number {
   return sum;
 }
 
-/** Summed Economy income of the owned picks, milli-gold per second (for gold-per-second displays). */
+/**
+ * Summed Economy income of the owned picks, milli-gold per second (for gold-per-second displays), net of an upkeep
+ * (Levy, War Council III, queue item 12 prototype).
+ */
 export function incomeMilliPerSec(content: CompiledContent, owned: readonly string[]): number {
   let sum = 0;
   for (const id of owned) {
     const p = researchPick(content, id);
     if (!p) continue;
-    for (const e of p.effects) if (e.kind === 'income') sum += e.milliGoldPerSec;
+    for (const e of p.effects) if (e.kind === 'income' || e.kind === 'upkeep') sum += e.milliGoldPerSec;
   }
   return sum;
 }
+
+// War Council III (queue item 12 prototype, behind `upgradePaths`): what the HUD and the bots show and plan with.
+
+/** Levy: the bp a side's owned picks take off a card's train price (0 on live content and for non-Commons). */
+export function unitCostCutBp(content: CompiledContent, owned: readonly string[], card: string): number {
+  const rarity = content.units[card]?.rarity;
+  if (!rarity || owned.length === 0) return 0;
+  let bp = 0;
+  for (const id of owned) {
+    const p = researchPick(content, id);
+    if (!p) continue;
+    for (const e of p.effects) if (e.kind === 'unitCost' && e.rarity === rarity) bp += e.bp;
+  }
+  return bp;
+}
+
+/** Guildhall: the training queue's length for a side owning `owned` (`base` on live content), never below 1. */
+export function queueMaxOwned(content: CompiledContent, base: number, owned: readonly string[]): number {
+  let n = base;
+  for (const id of owned) {
+    const p = researchPick(content, id);
+    if (!p) continue;
+    for (const e of p.effects) if (e.kind === 'queue') n += e.delta;
+  }
+  return n < 1 ? 1 : n;
+}
+
