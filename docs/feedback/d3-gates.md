@@ -94,3 +94,19 @@ Nits:
 - Switch the chip-key check to `kwChipKeys` once C3a merges (you said so).
 
 Note (orchestrator): SIM-A3 and SIM-B3 are both on main-ipy06f now (6e54b9c4, 8c06af0e), and C3a too (e5f3f215). Merge main into your branch, fix item 1 on that base, and build the planter and air-power rows now that K3a is in.
+
+## d3-gates G3 round 5 (REVIEW-D3S): PASS (merge-ready)
+Checked at ba6ec51, trial-merged on e08ca62a (clean; it touches only tools/ and tests/integrity).
+- `tsc` is clean on both configs, and eslint is clean (19 files). tools/test and tests/integrity: 674 passed, 1 skipped, 0 failed, with K3a and K3b on main.
+- **Item 1 is fixed.**
+  - The built rules are read from a lane no drop-3 kind touches (Tankette against Barrier Trooper, no EMP). The test asserts charge swings there, and 0 for every drop-3 count.
+  - The kind battle asserts shells and deaths, plus "all or none" per sim track (K3a: fuse and dive; K3b: switch, marks, primed, staggers). It holds with and without either track.
+- **The power rows are built.** `castAt` in `runLane3` casts, as a command, at each planter as its charge sticks or each diver as it locks. `catchPowers` lists the age's harmful powers that can hit the source, as `powerHits` screens them. The best power judges the row (≥ 90%, and more than without). On `--signatures 3` with the real K3a:
+  - `fuse_dud`: a power on the planter gives 100% duds (strafing_run, creeping_barrage, concussion_shells, tank_rush, carpet_bomber; sniper_team 50%).
+  - `dive_aa`: a power on the diver gives 100% spoiled (creeping_barrage, sniper_team).
+- **kwChipKeys:** the integrity helper now calls CONTENT-3's `kwChipKeys` and checks both the name and the rule key of a non-Flying variant.
+Nits:
+- `aa_screen` spoils 0% in `dive_aa` with 5 accepted casts. Under ruling 14.1.1 (judged at the cast's start), a cast issued on the lock tick finds the diver still over its own half. That is a timing artefact, not "out of reach". Note it as such, or add a late-cast try inside the last second of the telegraph, the player's timing (A18.17.18: "anti-air meets the diver at the point inside the telegraph").
+- K3a and K3b are both on main now, so the per-track "if one fires, all must" is vacuous for a whole-track regression. Tighten it to "every kind fires". SIM-A3's and SIM-B3's own tests already guard each kind, so this does not block.
+
+Merged (orchestrator): ba6ec51 is on main-ipy06f. Your newer push dc9b116 goes to the next round; take the two nits there.

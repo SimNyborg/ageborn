@@ -80,10 +80,11 @@ describe("drop 2's roles and kind-off variants", () => {
 });
 
 describe("drop 2's proxies (A18.17.17 G5)", () => {
-  it('adds three proxies to drop 2 and keeps drop 1 as it was', () => {
+  it('adds four proxies to drop 2 and keeps drop 1 as it was', () => {
     expect(SIGNATURE_PROXIES[1]).toHaveLength(9);
     expect(signatureProxies(1)).toEqual(SIGNATURE_PROXIES[1]);
-    expect(signatureProxies(2)).toEqual([...(SIGNATURE_PROXIES[1] ?? []), 'tunnel_rush', 'line_ball', 'focus_wall']);
+    // item 8 section 5 (2026-12-25): the tunnel stack joins the drop-2 proxies
+    expect(signatureProxies(2)).toEqual([...(SIGNATURE_PROXIES[1] ?? []), 'tunnel_rush', 'line_ball', 'focus_wall', 'tunnel_stack']);
   });
 
   it('builds each plan from the content fields and falls back to the baseline without them', () => {
@@ -442,4 +443,16 @@ describe("item 8's Sapper measurement (docs/design-history/item8-burrowing.md 3.
     expect(g3Rows(real2, ['industrial'], { seeds: 1 }).find((r) => r.card === 'riveter')?.basis).toBeUndefined();
     expect(g3Rows(real2, ['industrial'], { scenarios: false }).find((r) => r.card === 'sapper')?.verdict).toBe('skipped');
   }, 120_000);
+});
+
+describe('revert.<card>+<card> (several drop changes undone at once, a diagnosis)', () => {
+  it('reverts each named card as its own revert does, and nothing else', () => {
+    const real2 = contentFor({ signatures: 2 });
+    const both = contentVariant(real2, 'revert.riveter+steam_golem');
+    expect(isVariantId('revert.riveter+steam_golem')).toBe(true);
+    expect(both.units['riveter']).toEqual(contentVariant(real2, 'revert.riveter').units['riveter']);
+    expect(both.units['steam_golem']).toEqual(contentVariant(real2, 'revert.steam_golem').units['steam_golem']);
+    expect(both.units['carbineer']).toBe(real2.units['carbineer']);
+    expect(() => contentVariant(real2, 'revert.riveter+no_such_card')).toThrow(/not a unit of both contents/);
+  });
 });

@@ -11,6 +11,7 @@
  *   overrunner, because either would run past the front it is meant to open.
  */
 import type { AbilityDef, CardId, SignatureFamily, UnitDef } from '../../../src/contracts';
+import { kwChipKeys } from '../../../src/content';
 
 /** A18.17.1: the one family that may appear more than once in an age without distinct variants. */
 export const REPEATABLE: ReadonlySet<SignatureFamily> = new Set<SignatureFamily>(['flying']);
@@ -69,4 +70,23 @@ export function vanguardBreach(def: Pick<UnitDef, 'abilities'>): 'raider' | 'ove
   if (kinds.has('raider')) return 'raider';
   if (kinds.has('overrun')) return 'overrunner';
   return null;
+}
+
+/**
+ * The chip strings of a variant (A18.17.18: `kw.<family>.<variant>.name` and `.rule`), as CONTENT-3's `kwChipKeys`
+ * gives them to the screens, or null: a plain card, or a variant that reads its family's chip (Flying: the Sky
+ * Fortress's `carpet` only feeds the count), so the family's own check covers it.
+ */
+export function variantChipKeys(r: Pick<SigRow, 'family' | 'variant'>): readonly string[] | null {
+  if (r.variant === undefined) return null;
+  const chip = kwChipKeys(r);
+  const plain = kwChipKeys({ family: r.family });
+  return chip.name === plain.name && chip.rule === plain.rule ? null : [chip.name, chip.rule];
+}
+
+/** The variant rows whose chip strings are missing from `table` (a flat string table), as `<id>: <key>`, sorted. */
+export function missingVariantKeys(rows: readonly SigRow[], table: Readonly<Record<string, string>>): string[] {
+  return rows
+    .flatMap((r) => (variantChipKeys(r) ?? []).filter((key) => !Object.hasOwn(table, key)).map((key) => `${r.id}: ${key}`))
+    .sort();
 }
