@@ -391,3 +391,11 @@ Sizes 63.8 KB; the two vitest files 51 passed; proofs redone.
   phone M the second ship's nose and fins both show. At M the plate now stands in front of the control tower's
   shaft; the saucer top stays clear.
 Sizes 79.6 KB; the two vitest files 51 passed; proofs redone.
+
+## modern.monsoon_river round 2 (PASS, nits)
+
+- The three hazed back towers behind the right-hand karst (x 1080, 1160, 1250) are dropped into the rain bank that
+  stands there; the back strip keeps its left group and the one at the right edge, which have the tiered form.
+- The rain tree's umbrella mixes masses of four sizes, more jagged and of their own heights, and nine small torn tufts
+  break its top edge.
+Sizes 103.3 KB; the two vitest files 51 passed; proofs redone.

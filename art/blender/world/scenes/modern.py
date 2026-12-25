@@ -1547,8 +1547,9 @@ def mr_back(st, P):
     pt = Parts()
     specs = (dict(x=-150, y=1440, rx=40, ry=30, top=250, seed=91, dome=18, dome_r=22), dict(x=-80, y=1450, rx=28, ry=22, top=196, seed=92, dome=12, dome_r=14),
              dict(x=40, y=1430, rx=48, ry=34, top=292, seed=93, dome=22, dome_r=26), dict(x=118, y=1440, rx=30, ry=24, top=214, seed=94, dome=14, dome_r=16),
-             dict(x=1080, y=1440, rx=36, ry=28, top=236, seed=95, dome=16, dome_r=20), dict(x=1160, y=1430, rx=50, ry=36, top=300, seed=96, dome=22, dome_r=28),
-             dict(x=1250, y=1450, rx=28, ry=22, top=200, seed=97, dome=12, dome_r=14), dict(x=1420, y=1440, rx=42, ry=30, top=254, seed=98, dome=16, dome_r=22))
+             dict(x=1420, y=1440, rx=42, ry=30, top=254, seed=98, dome=16, dome_r=22))
+    # (round 2 nit: the hazed towers behind the right-hand karst still read as glass tubes; they are dropped into the
+    # rain bank, which stands there)
     specs = [dict(sp, rx=sp["rx"] * 1.3, ry=sp["ry"] * 1.3, top=sp["top"] * 0.8) for sp in specs]   # (round 1: tall pale tubes)
     field = _DaField(lambda x, y: -60.0, _mr_forms(specs, -40.0))
     groups = (pt.g(hz(MR["jungle"], 0.5), outline=0.0), pt.g(hz(MR["rock"], 0.46), outline=0.0), pt.g(hz(MR["jungle_dk"], 0.5), outline=0.0),
@@ -1967,13 +1968,19 @@ def mr_mid(st, P):
         u = -1.0 + 2.0 * k / 16 + rr_.uniform(-0.05, 0.05)
         cx_ = 1178 + u * 88
         cz_ = 128 + 14 * (1 - u * u) + rr_.uniform(-4, 4) + (6 if k % 3 == 1 else 0)
-        rx_ = rr_.uniform(17, 26) * (1.0 - 0.3 * abs(u))
+        rx_ = rr_.choice((12.0, 16.0, 21.0, 27.0)) * rr_.uniform(0.85, 1.1) * (1.0 - 0.3 * abs(u))
         rock(gl if (cz_ > 134 and cx_ < 1200) or k % 4 == 0 else gl2, (cx_, 96 + rr_.uniform(-6, 6), cz_), (rx_, rx_ * 0.7, rx_ * rr_.uniform(0.5, 0.66)),
              seed=1300 + k, jag=0.42, p=1.6, cuts=3)
     for k in range(7):                                              # a second, higher layer, so the crown has body
-        u = -0.75 + 1.5 * k / 6 + rr_.uniform(-0.05, 0.05)
-        rx_ = rr_.uniform(16, 22)
-        rock(gl if k % 2 else gl2, (1178 + u * 80, 100, 146 + 8 * (1 - u * u) + rr_.uniform(-3, 3)), (rx_, rx_ * 0.7, rx_ * 0.55), seed=1340 + k, jag=0.45, p=1.6, cuts=3)
+        u = -0.75 + 1.5 * k / 6 + rr_.uniform(-0.08, 0.08)
+        rx_ = rr_.choice((10.0, 14.0, 19.0)) * rr_.uniform(0.85, 1.15)
+        rock(gl if k % 2 else gl2, (1178 + u * 80, 100, 146 + 8 * (1 - u * u) + rr_.uniform(-6, 6)), (rx_, rx_ * 0.7, rx_ * rr_.uniform(0.5, 0.8)), seed=1340 + k,
+             jag=0.55, p=1.5, cuts=3)
+    for k in range(9):                                              # (round 2 nit) small torn tufts break the top edge
+        u = -0.9 + 1.8 * k / 8 + rr_.uniform(-0.05, 0.05)
+        rx_ = rr_.uniform(5, 9)
+        rock(gl if k % 3 else gl2, (1178 + u * 86, 98, 150 + 10 * (1 - u * u) + rr_.uniform(0, 9)), (rx_, rx_ * 0.7, rx_ * 0.7), seed=1360 + k, jag=0.6, p=1.5,
+             cuts=2)
     pt.flush(st)
 
 
