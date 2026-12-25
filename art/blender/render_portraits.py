@@ -372,9 +372,6 @@ HEAD_LIFT_DEG = 3.0       # and lifted this much over level: a head bowed in the
 # show and are not linted.
 LINT_DEG = 55.0
 LINT_MID = 0.60
-# Cards whose stills wait on an owner decision keep their battle pose, so a batch re-render leaves them as they are
-# (whether the Herald and the Alchemist stay in the game, item 55 audit 2 section 5.2; open in PROGRESS.md).
-KEEP_BATTLE_POSE = {"alchemist", "herald"}
 
 
 def _build_posed(mod, yaw):
@@ -400,8 +397,8 @@ def _build_posed(mod, yaw):
 
 def pose_card(slug, battle=False):
     """(module, rig, pose, "still" | "battle") of the card's still, posed: a person or a rider turned to the camera
-    (PORTRAIT_YAW_DEG, the head turned and lifted, the module's PORTRAIT_HEAD and still_pose); a whole unit, a card in
-    KEEP_BATTLE_POSE, or any card with `battle`, in the battle sheets' pose (the stills as they were made before)."""
+    (PORTRAIT_YAW_DEG, the head turned and lifted, the module's PORTRAIT_HEAD and still_pose); a whole unit, or any card
+    with `battle`, in the battle sheets' pose (the stills as they were made before)."""
     from ageborn_art import config as C
     from ageborn_art import render, skins
     mod = skins.load(slug)
@@ -409,7 +406,7 @@ def pose_card(slug, battle=False):
     unit = sys.modules[f"units.{base}"]
     yaw = getattr(mod, "YAW_DEG", C.CHARACTER_YAW_V3)
     rig, pose = _build_posed(mod, yaw)
-    if battle or base in KEEP_BATTLE_POSE or frame_card(rig, slug)[1] == "whole":
+    if battle or frame_card(rig, slug)[1] == "whole":
         return mod, rig, pose, "battle"
     over = getattr(unit, "PORTRAIT_HEAD", None)
     keep = getattr(unit, "HEAD_TYPE", None)

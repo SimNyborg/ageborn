@@ -856,8 +856,7 @@ card's head and frame without rendering. The sheets, clips and damage bundles ar
 `PORTRAIT_YAW_DEG` (25 degrees) further toward the camera than its battle yaw, the head turns 12 degrees more and lifts
 3 degrees over level, and a unit module may add `PORTRAIT_HEAD` (overrides of its `HEAD_TYPE` for the still: the
 Friar's shut happy eyes open), its own `PORTRAIT_YAW_DEG`, and `still_pose(pose, head)` (the prop moved near or away
-from the face). A whole unit (a machine, a crew at its gun, a beast) keeps its battle pose. `KEEP_BATTLE_POSE` lists
-the cards that wait on an owner decision (the Alchemist and the Herald) and keep their battle pose. Damage and level-mark
+from the face). A whole unit (a machine, a crew at its gun, a beast) keeps its battle pose. Damage and level-mark
 spots are skipped in a still (empties placed by side-view rays cast for the battle yaw).
 
 **The rig lint.** `--lint <jsonl>` builds and poses each card without rendering and fails a still when its head's

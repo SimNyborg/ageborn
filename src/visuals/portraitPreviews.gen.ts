@@ -26,8 +26,8 @@ export interface PortraitPreviewSheet {
 }
 
 export const PORTRAIT_PREVIEW_SHEET: PortraitPreviewSheet = {
-  base: "art/previews/portraits.88dc32bc0c.webp",
-  team: "art/previews/portraits_team.88dc32bc0c.webp",
+  base: "art/previews/portraits.b05ced7a2c.webp",
+  team: "art/previews/portraits_team.b05ced7a2c.webp",
   width: 832,
   height: 1144,
   cell: 48,
@@ -82,7 +82,7 @@ export const PORTRAIT_PREVIEW_SHEET: PortraitPreviewSheet = {
     "art/forts/stone/spike_pit.portrait": [45, "203d426e1d18"],
     "art/forts/stone/thorn_hedge.portrait": [46, "9b4a16c69aba"],
     "art/forts/stone/war_camp.portrait": [47, "38b2fb2f0db8"],
-    "art/portraits/alchemist": [48, "e91a559d9734"],
+    "art/portraits/alchemist": [48, "2fced1c0b134"],
     "art/portraits/alpine_climber": [49, "228e0f2fe802"],
     "art/portraits/amazon_rider": [50, "a8ef651e2458"],
     "art/portraits/android_pair": [51, "5946185d2bc8"],
@@ -168,7 +168,7 @@ export const PORTRAIT_PREVIEW_SHEET: PortraitPreviewSheet = {
     "art/portraits/gyrocopter": [131, "c7306afadda7"],
     "art/portraits/gyrocopter@shark_mouth": [132, "93d2b69c297c"],
     "art/portraits/harpoon_gunner": [133, "da6ab831d197"],
-    "art/portraits/herald": [134, "1f33d863db54"],
+    "art/portraits/herald": [134, "859138a2dbf0"],
     "art/portraits/herbalist": [135, "789b0392d21f"],
     "art/portraits/hide_shield": [136, "e5078bfc73a3"],
     "art/portraits/highlander": [137, "3f936cece540"],
