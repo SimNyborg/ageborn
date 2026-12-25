@@ -1600,6 +1600,10 @@ Nebula Shipyard too: its code mist was a grey bank, not glowing gas, and the sce
   `hud`, `camera`, `showcase` (Chromium, against e467d23's production build): 34 passed in 2.8 min. Item 3: `src/ui`
   991 passed (with the fade's test, since set aside); `portraitPx.test.tsx` 18/18 on b877506; tsc and eslint pass;
   e2e `boot`, `ux`, `onboarding`, `flows`, `customize`, `ui-budget` against b877506's production build: 308 passed.
+  The cheaper fade (5f03c2f, with a2a7974): `sharpen.test` 6/6, `skyFlocks.test` 4/4; `src/ui` plus `src/visuals` 5,007
+  passed with two timeouts at load 20-31 (the Card Album test, `skinSheetGen`), both passing alone (141/141); e2e on
+  its build: `boot`, `flows`, `onboarding` passed in a first run that was stopped at its time limit at load 20+ (its one
+  failure, customize's every-scene-on-VS test, timed out at 480 s), then `customize`, `ui-budget`, `ux`: 294 passed.
 
 ## Commits
 
