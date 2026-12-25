@@ -532,6 +532,51 @@ levelMarks, levelMarksAges and levelMarksRelease: 81 of 81 (with the eight new t
 ink line changed every kit). Battle at 844x390 DPR 2 with Medieval troops at L1/L4/L7/L10: the mantling hangs back
 from the helm as cloth, the favours keep their rim, and favour_long reads on the Ram and the Lindworm.
 
+## Modern round
+
+The orchestrator asked for "the next ages" after the FIX round, so Modern follows on today's silhouettes, as drop 2's
+ages did. One risk: the design (5, item 5) puts Modern's marks with drop 3's art wave. If drop 3 changes these bodies,
+the spots move with them (the kit stays).
+
+### The kit (`art/blender/marks/kit_modern.py`, `public/art/marks/modern.kit*`)
+- L4 `patch`: a unit patch, an arched shield of blue-black twill with a merrowed khaki edge, and Pebble, the game's
+  own mascot, as a pale round pebble with two dark eyes. Dark field and light edge, so it keeps 40 levels of edge
+  contrast on khaki, olive and both team tones. On machines and planes the same patch, larger, as painted nose art.
+- L7 `scrim`: helmet scrim with sprigs, a low dark net cap with crossing cords and four leafy sprigs fanning up and
+  back. The second form, `foliage`, is five leafy branches lashed upright with a cord and a brass clip: the field
+  camouflage of the machines and planes, and the crest of the Ghillie Sniper, who already wears foliage on his hood.
+  The leaf green is lighter and yellower than the troops' olive drab, so the sprigs never sink into a helmet.
+- L10 `cape`: a shelter-half cape in leaf green with sand, bark-brown and dark-green blotches (three-lobed, never a
+  star), two folds, a darker hem and a brass toggle at the collar. Three segments of 6, 7 and 7 lu, seamless as the
+  mantling (no joint shows), each blotch wholly inside its segment.
+
+### The spots (`_mark_spots` in all 20 Modern unit scripts)
+- Infantry: the patch on the near upper sleeve (the Bazooka Trooper's lower, clear of the launcher), the scrim on the
+  crown of the helmet, the cape from the nape, streaming back (the Sandbag Carrier and the Bazooka Trooper root it a
+  little higher, above the bag and the launcher). The Mortar Team's loader wears them; his mate wears none.
+- Machines: the patch on the hull or cab side as nose art, the foliage on the engine deck or the back of the turret
+  or casemate, the cape on the commander or driver in the hatch.
+- Planes: the patch on the pod, fuselage or nose; the foliage on the tail boom (Gyrocopter), behind the cockpit (Dive
+  Bomber) and on the dorsal turret (Sky Fortress); the cape on the pilot's shoulders under his own scarf, or on the
+  dorsal gunner.
+- Every token, crest and cape is seen in at least 70% of idle and walk frames (the lowest: the Sandbag Carrier's cape,
+  0.71). The Lv 4 rule holds on all 120 token readings (contrast at least 42, token area at most 0.50 of its crest),
+  after the six machines' crests went up to 20.5-21 lu and the Sky Fortress patch down to 12.5 lu.
+
+### Runtime and copy
+`MARKS_AGES` and `MARKED_AGES` include Modern; the manifest has `marks.modern`; `marks.en.json` names the three
+pieces ("a unit patch", "helmet scrim with sprigs", "a camouflage cape").
+
+### Tests
+`levelMarksAges.test.ts` has a Modern row (pieces, tiers, the eight foliage crests, crest at least 14 lu, moving
+piece at least 18 lu, chain at least 20 lu). Marks tests 92 of 92; full vitest 10,767 passed, 3 skipped; typecheck,
+eslint and the build are clean. Battle at 844x390 DPR 2 (Riflemen against Tankettes, Bazooka Troopers against
+Gyrocopters, L1/L4/L7/L10): the sprigs, the foliage and the patches read; the capes read as cloth behind the troops.
+
+### Contact sheets (`docs/reports/img/p3-marks/modern-sheet-*.webp`)
+All 20 troops at L1, L4, L7 and L10, both teams, idle, three colour presets, 1x and DPR 2; `-a` and `-b` are the
+first and second ten by name.
+
 ## Not done
 
 - The real level-up sound (AUDIO's next batch; a tagged stand-in plays meanwhile).
@@ -555,7 +600,8 @@ from the helm as cloth, the favours keep their rim, and favour_long reads on the
   the Lv 4 rule measured and met on all five ages, goggles and hackle).
 - Last pushed commit: see below.
 - Behind the switch: everything visible (`LEVEL_MARKS_LIVE = false`; `?dev=1&marks=1` turns it on).
-- What remains: the real level-up sound (AUDIO), phase 2's tricks, the owner's look, and the next ages (Modern
-  onward), one per round.
+- Also the Modern round (its kit on all 20 troops, the tests, the contact sheets), on today's silhouettes.
+- What remains: the real level-up sound (AUDIO), phase 2's tricks, the owner's look, Future and Cosmic (one per
+  round), and a check of Modern's spots if drop 3 changes those bodies.
 
 Last pushed commit: 3b94f034 (the FIX round for review 4), plus this line.

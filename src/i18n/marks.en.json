@@ -24,6 +24,11 @@
       "lv4": "a long-service medal",
       "lv7": "brass-rimmed goggles on the cap",
       "lv10": "an ace's silk scarf"
+    },
+    "modern": {
+      "lv4": "a unit patch",
+      "lv7": "helmet scrim with sprigs",
+      "lv10": "a camouflage cape"
     }
   }
 }

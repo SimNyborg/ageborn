@@ -96,6 +96,26 @@ const AGES: AgeRow[] = [
     motionMin: 18,
     chainMin: 16,
   },
+  {
+    age: 'modern',
+    pieces: ['cape', 'foliage', 'patch', 'scrim'],
+    tiers: { 4: ['patch'], 7: ['scrim', 'foliage'], 10: ['cape'] },
+    // a machine or a plane takes the lashed foliage as its crest, and so does the Ghillie Sniper, who already wears
+    // foliage on his hood
+    second: [
+      ['ghillie_sniper', 7, 'foliage'],
+      ['tankette', 7, 'foliage'],
+      ['assault_gun', 7, 'foliage'],
+      ['behemoth_tank', 7, 'foliage'],
+      ['bulldozer', 7, 'foliage'],
+      ['gyrocopter', 7, 'foliage'],
+      ['dive_bomber', 7, 'foliage'],
+      ['sky_fortress', 7, 'foliage'],
+    ],
+    crestMin: 14,
+    motionMin: 18,
+    chainMin: 20,
+  },
 ];
 
 // read at test time (never bundled into the game)
