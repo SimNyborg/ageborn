@@ -1,0 +1,338 @@
+/*
+ * The founder reward's screens (queue item 35, design item35 6.4): the Founders' Wall, the welcome card on Home, the
+ * Profile card, the hand step on the Result and the skin pick sheet. Motion budgets (ui-plan 5.3): the press is
+ * Medium (about 1.6 s), the welcome card at most 2.5 s. Reduce motion keeps every stencil and count and swaps the
+ * movement for fades (ui-plan 5.6).
+ */
+
+/* ---- The wall ---------------------------------------------------------------------------------- */
+.fw {
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 2px 0 rgb(0 0 0 / 0.3));
+}
+.fw--card {
+  width: 200px;
+  height: auto;
+}
+.fw--welcome {
+  width: min(300px, 100%);
+  height: auto;
+}
+.fw--mark {
+  width: 96px;
+  height: auto;
+}
+.fw--mini {
+  width: 66px;
+  height: auto;
+}
+/* in a reward row's 46 px icon slot */
+.result-reward__icon .fw--mini {
+  width: 46px;
+}
+.fw .fw-stencil,
+.fw .fw-press,
+.fw .fw-puff circle {
+  transform-box: view-box;
+}
+
+/* The press: the hand rises from below (0-25%), lifts a touch (anticipation), presses with a squash (45%), holds,
+   lifts away (70-100%); the stencil blooms at the impact; eight ochre specks fly out. */
+.fw-press {
+  opacity: 0;
+  animation: fw-press 1500ms var(--ui-ease-standard) both;
+}
+@keyframes fw-press {
+  0% {
+    opacity: 0;
+    transform: translateY(46px) scale(1.12);
+  }
+  22% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.12);
+  }
+  32% {
+    transform: translateY(-6px) scale(1.14);
+  }
+  44% {
+    transform: translateY(0) scale(1.06, 0.94);
+  }
+  58% {
+    opacity: 1;
+    transform: translateY(0) scale(1, 0.97);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(40px) scale(1.1);
+  }
+}
+.fw-stencil--press {
+  animation: fw-bloom 900ms var(--ui-ease-out) 620ms both;
+}
+@keyframes fw-bloom {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+.fw-puff circle {
+  opacity: 0;
+  transform-origin: inherit;
+  animation: fw-puff 620ms var(--ui-ease-out) 640ms both;
+  --a: calc(var(--k) * 45deg + 20deg);
+}
+@keyframes fw-puff {
+  0% {
+    opacity: 0.9;
+    transform: rotate(var(--a)) translateX(4px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateX(19px) scale(0.3);
+  }
+}
+
+/* ---- The welcome card (Home, once) ------------------------------------------------------------- */
+.fd-welcome {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: rgb(10 12 18 / 0.62);
+  animation: ui-fade var(--ui-dur-medium) var(--ui-ease-out) both;
+}
+.fd-card {
+  position: relative;
+  width: min(440px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 18px 22px 18px;
+  border: 3px solid #5e4526;
+  border-radius: 14px;
+  background:
+    radial-gradient(120% 80% at 30% 0%, rgb(255 248 228 / 0.55) 0 30%, transparent 70%),
+    linear-gradient(180deg, #e9dbb8 0 62%, #d6c294 100%);
+  box-shadow:
+    inset 0 -5px 0 rgb(94 69 38 / 0.28),
+    inset 0 2px 0 rgb(255 250 236 / 0.8),
+    0 10px 0 rgb(0 0 0 / 0.28),
+    0 18px 40px rgb(0 0 0 / 0.45);
+  color: #3a2412;
+  text-align: center;
+  animation: fd-rise 520ms var(--ui-ease-back) 60ms both;
+}
+@keyframes fd-rise {
+  from {
+    opacity: 0;
+    transform: translateY(36px) scale(0.94);
+  }
+}
+.fd-card__close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}
+.fd-card__title {
+  margin: 2px 0 4px;
+  font: 900 24px/1.1 var(--ui-font-display, sans-serif);
+  letter-spacing: 0.01em;
+  color: #4a1f10;
+  animation: ui-rise var(--ui-dur-small) var(--ui-ease-enter) 1300ms both;
+}
+.fd-card__body {
+  margin: 0 auto 6px;
+  max-width: 36ch;
+  font-size: 14px;
+  line-height: 1.38;
+  font-weight: 700;
+  animation: ui-rise var(--ui-dur-small) var(--ui-ease-enter) 1380ms both;
+}
+.fd-card__wall {
+  display: grid;
+  justify-items: center;
+  margin: 4px 0 6px;
+}
+.fd-card__small {
+  margin: 0 auto 12px;
+  max-width: 40ch;
+  font-size: 12.5px;
+  line-height: 1.38;
+  color: #5b4127;
+  animation: ui-rise var(--ui-dur-small) var(--ui-ease-enter) 1460ms both;
+}
+.fd-card__act {
+  display: flex;
+  justify-content: center;
+  animation: ui-rise var(--ui-dur-small) var(--ui-ease-enter) 1540ms both;
+}
+.fd-card__act > * {
+  min-width: 180px;
+}
+/* Short landscape screens (a phone on its side): the thanks on the left, the wall and Play on the right, so the card
+   fits 390 px of height without scrolling. */
+@media (max-height: 480px) and (min-width: 600px) {
+  .fd-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    align-items: center;
+    gap: 0 18px;
+    width: min(660px, 100%);
+    padding: 16px 20px;
+  }
+  .fd-card__body {
+    margin-bottom: 0;
+  }
+  .fd-card__foot {
+    padding-top: 6px;
+    border-left: 2px dashed rgb(94 69 38 / 0.28);
+    padding-left: 16px;
+  }
+  .fd-card__small {
+    margin-bottom: 10px;
+  }
+}
+
+/* ---- The Profile card --------------------------------------------------------------------------- */
+.fd-prof {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 14px;
+  align-items: center;
+}
+.fd-prof__wall {
+  grid-row: span 3;
+}
+.fd-prof__since {
+  font-weight: 900;
+  font-size: 15px;
+}
+.fd-prof__next {
+  font-size: 13px;
+  opacity: 0.85;
+}
+.fd-prof__act {
+  justify-self: start;
+}
+
+/* ---- The Result step ---------------------------------------------------------------------------- */
+.fd-step {
+  display: grid;
+  /* left, under the row's title, like every other reward row */
+  justify-items: start;
+  gap: 8px;
+}
+.fd-step__label {
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 13px;
+  color: #f0c89c;
+}
+.fd-step__gift {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  animation: ui-pop var(--ui-dur-small) var(--ui-ease-back) 1400ms both;
+}
+.fd-step__banner {
+  transform-origin: 50% 0;
+  animation: fd-unfurl 620ms var(--ui-ease-back) 1400ms both;
+}
+@keyframes fd-unfurl {
+  from {
+    opacity: 0;
+    transform: scaleY(0.2);
+  }
+}
+
+/* ---- The skin pick sheet ----------------------------------------------------------------------- */
+.fd-pick {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 10px;
+}
+.fd-pick__tile {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-height: 132px;
+  padding: 8px 6px;
+  border: 2px solid var(--ui-line, #3a4152);
+  border-radius: 12px;
+  background: var(--ui-surface-2, #262d3d);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    transform var(--ui-dur-press) var(--ui-ease-standard),
+    border-color var(--ui-dur-micro) var(--ui-ease-standard);
+}
+.fd-pick__tile:hover {
+  border-color: #cf6a3c;
+}
+.fd-pick__tile:active {
+  transform: scale(0.96);
+}
+.fd-pick__tile[aria-pressed='true'] {
+  border-color: #e8a060;
+  box-shadow: 0 0 0 2px rgb(232 160 96 / 0.45);
+}
+.fd-pick__img {
+  width: 84px;
+  height: 84px;
+  object-fit: contain;
+}
+.fd-pick__name {
+  font-weight: 800;
+  font-size: 12.5px;
+  line-height: 1.2;
+  text-align: center;
+}
+.fd-pick__troop {
+  font-size: 11px;
+  opacity: 0.75;
+}
+.fd-pick__foot {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+.fd-info {
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+/* ---- Reduce motion: the stencils and the card stay, the movement goes ------------------------- */
+.ui-root[data-reduce-motion='true'] :is(.fw-press, .fw-puff) {
+  display: none;
+}
+.ui-root[data-reduce-motion='true'] .fw-stencil--press {
+  animation: ui-fade 450ms ease-out 150ms both;
+}
+.ui-root[data-reduce-motion='true'] :is(.fd-card, .fd-card__title, .fd-card__body, .fd-card__small, .fd-card__act, .fd-step__gift, .fd-step__banner) {
+  animation: ui-fade 150ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.fw-press, .fw-puff) {
+    display: none;
+  }
+  .fw-stencil--press {
+    animation: ui-fade 450ms ease-out 150ms both;
+  }
+  :is(.fd-card, .fd-card__title, .fd-card__body, .fd-card__small, .fd-card__act, .fd-step__gift, .fd-step__banner) {
+    animation: ui-fade 150ms ease-out both;
+  }
+}

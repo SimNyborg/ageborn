@@ -9,7 +9,7 @@
  *
  * Dev pages are internal tools and are exempt from the i18n rule.
  */
-import { content as liveContent, ranksPreview } from '@/content';
+import { content as liveContent, founderPreview, ranksPreview } from '@/content';
 import { contentFor } from '@/content/drops';
 import { i18n } from '@/i18n';
 import { createRouter, type Route, type Router, type TabId } from '@/ui/router';
@@ -57,7 +57,13 @@ const RANKS_PREVIEW = typeof window !== 'undefined' && new URLSearchParams(windo
  */
 const MERGE15_PREVIEW = import.meta.env.DEV && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('merge') === '1';
 const base = MERGE15_PREVIEW ? contentFor({ signatures: 0, merge15: true }) : liveContent;
-const content = RANKS_PREVIEW ? ranksPreview(base) : base;
+/**
+ * Queue item 35: `&founder=1` previews every screen with the founder switch on (`founderPreview`: the open window and
+ * a preview close date); the `founder-*` variants make the fixture save a Founder. The live game never builds this.
+ */
+const FOUNDER_PREVIEW = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('founder') === '1';
+const withRanks = RANKS_PREVIEW ? ranksPreview(base) : base;
+const content = FOUNDER_PREVIEW ? founderPreview(withRanks) : withRanks;
 
 // Queue item 48: `?step=1` steps the collect moments (the Result's Amber and Dust) frame by frame for captures
 installCollectCapture();
@@ -276,6 +282,58 @@ const BOARD_VARIANTS: Variant[] = [
   { id: 'settings-board-new', label: 'Settings: leaderboard not joined', board: 'new', route: () => [{ id: 'home' }, { id: 'settings' }] },
 ];
 
+/**
+ * Queue item 35: the fixture save as a Founder with `hands` filled (their looks owned and, with `wear`, worn), `wins`
+ * counting wins on the wall and the skin choice as given. Open with `&founder=1`.
+ */
+function founderSave(hands: number, o: { wins?: number; skin?: 'pending' | 'dust' | null | string; wear?: boolean; welcome?: boolean } = {}) {
+  return (s: SaveDoc): SaveDoc => {
+    const f = content.founder;
+    const looks = [hands >= 1 ? f.banner.id : null, hands >= 1 ? f.title.id : null, hands >= 2 ? f.frame.id : null].filter((x): x is string => x !== null);
+    const amberPaid = f.hands.slice(0, hands).reduce((a, h) => a + h.amber, 0);
+    const skin = o.skin !== undefined ? o.skin : hands >= 3 ? 'pending' : null;
+    const owned = typeof skin === 'string' && skin !== 'pending' && skin !== 'dust' ? [...s.skins.owned, skin] : s.skins.owned;
+    return {
+      ...s,
+      founder: { since: Date.UTC(2027, 1, 12), grantedAt: Date.UTC(2027, 1, 12), wins: o.wins ?? (f.hands[hands - 1]?.wins ?? 0), hands, skin, amberPaid },
+      cosmetics: { ...s.cosmetics, owned: [...s.cosmetics.owned.filter((x) => !looks.includes(x)), ...looks] },
+      skins: { ...s.skins, owned },
+      profile: o.wear ? { ...s.profile, banner: hands >= 1 ? f.banner.id : s.profile.banner, title: hands >= 1 ? f.title.id : s.profile.title, frame: hands >= 2 ? f.frame.id : s.profile.frame } : s.profile,
+      flags: o.welcome ? { ...s.flags, 'notice.founder': true } : s.flags,
+    };
+  };
+}
+
+/** Queue item 35: a counting win that fills hand `hand` of the Founders' Wall. */
+const founderResult = (hand: 1 | 2 | 3): Variant => {
+  const f = content.founder;
+  const h = f.hands[hand - 1]!;
+  return {
+    id: `founder-result-${hand}`,
+    label: `Founder: Result, hand ${hand}`,
+    save: founderSave(hand),
+    route: () => {
+      const info = fixtureResult(content, 'player');
+      const step = { kind: 'founder' as const, hand, banner: h.banner ? f.banner.id : null, title: h.title ? f.title.id : null, frame: h.frame ? f.frame.id : null, skinPick: h.skinPick === true, amber: h.amber, dust: 0 };
+      return [{ id: 'home' }, { id: 'result', info: { ...info, rewards: [...info.rewards, step] } }];
+    },
+  };
+};
+
+const FOUNDER_VARIANTS: Variant[] = [
+  { id: 'founder-welcome', label: 'Founder: welcome on Home', route: () => [{ id: 'home' }], save: founderSave(0, { welcome: true }) },
+  { id: 'founder-profile-0', label: 'Founder: Profile, no hands', route: () => [{ id: 'home' }, { id: 'profile' }], save: founderSave(0) },
+  { id: 'founder-profile-2', label: 'Founder: Profile, two hands, worn', route: () => [{ id: 'home' }, { id: 'profile' }], save: founderSave(2, { wins: 5, wear: true }) },
+  { id: 'founder-profile-3', label: 'Founder: Profile, skin to pick', route: () => [{ id: 'home' }, { id: 'profile' }], save: founderSave(3, { wear: true }) },
+  { id: 'founder-profile-done', label: 'Founder: Profile, wall full', route: () => [{ id: 'home' }, { id: 'profile' }], save: founderSave(3, { wear: true, skin: 'dust' }) },
+  founderResult(1),
+  founderResult(2),
+  founderResult(3),
+  { id: 'founder-customize', label: 'Founder: Customize, Special rows', route: () => [{ id: 'home' }, { id: 'customize', tab: 'general' }], save: founderSave(2, { wear: true }) },
+  { id: 'founder-settings', label: 'Founder: Settings, About line', route: () => [{ id: 'home' }, { id: 'settings' }], save: founderSave(2) },
+  { id: 'founder-home', label: 'Founder: Home, looks worn', route: () => [{ id: 'home' }], save: founderSave(2, { wear: true }) },
+];
+
 const VARIANTS: Variant[] = [
   { id: 'home', label: 'Home', route: () => [{ id: 'home' }] },
   { id: 'home-first', label: 'Home: first launch', route: () => [{ id: 'home' }], save: firstLaunch },
@@ -454,6 +512,7 @@ const VARIANTS: Variant[] = [
   { id: 'settings', label: 'Settings', route: () => [{ id: 'home' }, { id: 'settings' }] },
   { id: 'conquest', label: 'Conquest', route: () => [{ id: 'home' }, { id: 'conquest' }] },
   ...BOARD_VARIANTS,
+  ...FOUNDER_VARIANTS,
   ...(['general', 'troops', 'bases', 'backdrops', 'flags', 'decorations', 'emotes', 'quotes', 'look'] as const).map(
     (tab): Variant => ({ id: `customize-${tab}`, label: `Customize: ${tab}`, route: () => [{ id: 'home' }, { id: 'customize', tab }] }),
   ),

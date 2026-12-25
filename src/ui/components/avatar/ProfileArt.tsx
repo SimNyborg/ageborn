@@ -20,6 +20,7 @@ import { corners, cw, FRAME_RING, gear, hex, rot, sides, sparkle, type FrameArt 
 import { ell, mapPath, star } from './path';
 import { shapesMarkup } from './render';
 import { SERVICE_FRAME_COLORS, SERVICE_FRAMES } from './serviceFrames';
+import { CAVE_WALL_CLOTH, CAVE_WALL_EMBLEM, CAVE_WALL_TRIM, FOUNDER_FRAME_COLORS, FOUNDER_FRAMES, stencil } from './founderArt';
 import type { Shape } from './types';
 
 // ---------------------------------------------------------------------------------------------
@@ -119,7 +120,8 @@ const CODEX_FRAMES: Record<string, FrameArt> = {
   },
 };
 
-const FRAMES: Record<string, FrameArt> = { ...CODEX_FRAMES, ...SERVICE_FRAMES };
+// Queue item 35: the founder frame (`founderArt.ts`), shown only to Founders
+const FRAMES: Record<string, FrameArt> = { ...CODEX_FRAMES, ...SERVICE_FRAMES, ...FOUNDER_FRAMES };
 
 /** The frame as a standalone SVG (`live`: with its glint, shimmer, pulse or twinkle), or null for none and unknown ids. */
 export function frameSvg(id: string, live = false): string | null {
@@ -163,6 +165,7 @@ export const FRAME_COLORS: Record<string, string> = {
   chrome: '#e9ecf0',
   aeon: '#e8b23a',
   ...SERVICE_FRAME_COLORS,
+  ...FOUNDER_FRAME_COLORS,
 };
 
 /**
@@ -279,6 +282,8 @@ const BANNERS: Record<string, BannerLook> = {
       { d: 'M23.6 12L18.8 19.4L23.8 22.2L18 31', c: '#fff0fa', st: true, ln: 0.8 },
     ],
   },
+  // Queue item 35: the founder banner (`founderArt.ts`), shown only to Founders
+  cave_wall: { cloth: CAVE_WALL_CLOTH, trim: CAVE_WALL_TRIM, emblem: CAVE_WALL_EMBLEM },
 };
 
 const CLOTH = 'M5 5.4H35V45.6L20 38.6L5 45.6Z';
@@ -374,7 +379,8 @@ export function BannerArt(p: { id: string; width?: number; class?: string; testi
 // ---------------------------------------------------------------------------------------------
 
 /** How a title's ribbon looks, by how it is earned (PLAN 2a "Titles"). */
-export type RibbonTier = 'parchment' | 'bronze' | 'silver' | 'gold' | 'seal' | 'leaf';
+/** `ochre` is the Founder title's own (queue item 35): limestone with an ochre hand stencil over the left end. */
+export type RibbonTier = 'parchment' | 'bronze' | 'silver' | 'gold' | 'seal' | 'leaf' | 'ochre';
 
 /**
  * A title's ribbon style from its unlock: the basics stay parchment; milestones get bronze, silver or
@@ -416,6 +422,12 @@ export function titleTier(t: Pick<TitleDef, 'unlock'> | undefined): RibbonTier {
   }
 }
 
+/** The Founder ribbon's stencil: a sprayed ochre halo with the bare-stone hand inside (`founderArt.ts`). */
+const RIBBON_HAND = `<svg viewBox="0 0 24 24" width="24" height="24">${(() => {
+  const m = shapesMarkup(stencil(12, 14.6, 7.4, -8, '#e7d6b0'), 'rh');
+  return `<defs>${m.defs}</defs>${m.body}`;
+})()}</svg>`;
+
 /** The title as a ribbon with folded ends; `tier` dresses it by how it was earned ({@link titleTier}). */
 export function TitleRibbon(p: { text: string; tier?: RibbonTier; class?: string; testid?: string }) {
   const tier = p.tier ?? 'parchment';
@@ -423,6 +435,7 @@ export function TitleRibbon(p: { text: string; tier?: RibbonTier; class?: string
     <span class={`av-ribbon av-ribbon--${tier} ${p.class ?? ''}`} data-testid={p.testid} data-tier={tier}>
       <span class="av-ribbon__end av-ribbon__end--l" aria-hidden="true" />
       {tier === 'seal' ? <span class="av-ribbon__seal" aria-hidden="true" /> : null}
+      {tier === 'ochre' ? <span class="av-ribbon__hand" aria-hidden="true" dangerouslySetInnerHTML={{ __html: RIBBON_HAND }} /> : null}
       <span class="av-ribbon__text">{p.text}</span>
       <span class="av-ribbon__end av-ribbon__end--r" aria-hidden="true" />
     </span>

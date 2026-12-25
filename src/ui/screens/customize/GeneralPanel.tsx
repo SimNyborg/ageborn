@@ -17,6 +17,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { accessoryCrop, AvatarLookView, loadWearableArt, randomStarterLook, resolveLook, type AvatarCrop, type ResolvedLook } from '../../components/Avatar';
 import { BannerArt, FRAME_COLORS, TitleRibbon, titleTier } from '../../components/avatar/ProfileArt';
+import { founderSpecial, isFounderTitle } from '../model/founder';
 import { TINTS } from '../../components/avatar/palette';
 import { IconButton } from '../../components/Button';
 import { CardArt } from '../../components/CardTile';
@@ -149,7 +150,7 @@ export function GeneralPanel(p: { initialTab?: GeneralTab }) {
           </div>
           <div class="gen-stage__id">
             <b class="gen-stage__name">{s.profile.name}</b>
-            {s.profile.title ? <TitleRibbon text={t(titleNameKey(s.profile.title))} tier={titleTier(content.cosmetics.titles.find((x) => x.id === s.profile.title))} /> : null}
+            {s.profile.title ? <TitleRibbon text={t(titleNameKey(s.profile.title))} tier={isFounderTitle(content, s.profile.title) ? 'ochre' : titleTier(content.cosmetics.titles.find((x) => x.id === s.profile.title))} /> : null}
           </div>
         </div>
         {tryPart && tryItem ? (
@@ -326,8 +327,10 @@ function FrameGrid(p: { look: ResolvedLook }) {
   // Queue item 9 (behind the ranks switch): the released service frames come first, as their own row.
   const service = ranksOn(content) ? serviceFrames(content).filter(isCosmeticReleased) : [];
   const rankIndex = service.length > 0 ? rankProgress(s, content).rank.index : 0;
-  // NEW until seen: the frames a promotion granted wear a pip for this visit, and leave the list at once.
-  const [fresh] = useState<ReadonlySet<string>>(() => new Set((s.cosmetics.fresh ?? []).filter((k) => service.some((f) => f.id === k) && s.cosmetics.owned.includes(k))));
+  // Queue item 35: the founder frame, its own Special row, only when this save owns it
+  const special = founderSpecial(s, content).frame;
+  // NEW until seen: the frames a promotion (or a Founders' Wall hand) granted wear a pip for this visit, and leave the list at once.
+  const [fresh] = useState<ReadonlySet<string>>(() => new Set((s.cosmetics.fresh ?? []).filter((k) => (service.some((f) => f.id === k) || k === special) && s.cosmetics.owned.includes(k))));
   useEffect(() => {
     if (fresh.size > 0) services.markCosmeticsSeen([...fresh]);
   }, []);
@@ -361,7 +364,7 @@ function FrameGrid(p: { look: ResolvedLook }) {
     const locked = f.codexLevel > s.codexLevel;
     return tile(f.id, f.id === 'none' ? t('avatar.ui.frameNone') : t(frameNameKey(f.id)), locked, locked ? t('avatar.ui.frameLocked', { n: f.codexLevel }) : null);
   });
-  if (service.length === 0) {
+  if (service.length === 0 && !special) {
     return (
       <div class="gen-body">
         <div class="gen-grid gen-grid--head" data-testid="gen-frames">
@@ -372,14 +375,26 @@ function FrameGrid(p: { look: ResolvedLook }) {
   }
   return (
     <div class="gen-body">
-      <h3 class="gen-row">{t('avatar.ui.frameRowService')}</h3>
-      <div class="gen-grid gen-grid--head" data-testid="gen-frames-service">
-        {service.map((f) => {
-          const rank = content.ranks.list[(f.rank ?? 1) - 1]!;
-          const locked = !s.cosmetics.owned.includes(f.id) && rankIndex < rank.index;
-          return tile(f.id, t(f.nameKey), locked, locked ? t('ui.rank.locked', { n: rank.index, name: t(rank.nameKey) }) : null);
-        })}
-      </div>
+      {special ? (
+        <>
+          <h3 class="gen-row">{t('founder.customize.row')}</h3>
+          <div class="gen-grid gen-grid--head" data-testid="gen-frames-special">
+            {tile(special, t(frameNameKey(special)), false, null)}
+          </div>
+        </>
+      ) : null}
+      {service.length > 0 ? (
+        <>
+          <h3 class="gen-row">{t('avatar.ui.frameRowService')}</h3>
+          <div class="gen-grid gen-grid--head" data-testid="gen-frames-service">
+            {service.map((f) => {
+              const rank = content.ranks.list[(f.rank ?? 1) - 1]!;
+              const locked = !s.cosmetics.owned.includes(f.id) && rankIndex < rank.index;
+              return tile(f.id, t(f.nameKey), locked, locked ? t('ui.rank.locked', { n: rank.index, name: t(rank.nameKey) }) : null);
+            })}
+          </div>
+        </>
+      ) : null}
       <h3 class="gen-row">{t('avatar.ui.frameRowCodex')}</h3>
       <div class="gen-grid gen-grid--head" data-testid="gen-frames">
         {codex}
@@ -393,8 +408,34 @@ function BannerGrid() {
   const s = save.value;
   const c = content.cosmetics;
   const owns = (id: string) => id === c.defaults.banner || s.cosmetics.owned.includes(id);
+  // Queue item 35: the founder banner, its own Special row, only when this save owns it
+  const special = founderSpecial(s, content).banner;
+  const [fresh] = useState(() => special !== null && (s.cosmetics.fresh ?? []).includes(special));
+  useEffect(() => {
+    if (fresh && special) services.markCosmeticsSeen([special]);
+  }, []);
+  const specialRow = special ? (
+    <>
+      <h3 class="gen-row">{t('founder.customize.row')}</h3>
+      <div class="gen-grid gen-grid--banner" data-testid="gen-banners-special">
+        <Tile on={s.profile.banner === special} locked={false} label={t(bannerNameKey(special))} onClick={() => s.profile.banner !== special && services.setProfile({ banner: special })} testid={`banner-${special}`}>
+          <BannerArt id={special} width={40} />
+          <small class="gen-tile__hint" data-tag="" data-clip-check="">
+            {t(bannerNameKey(special))}
+          </small>
+          {fresh ? (
+            <span class="gen-tile__new" data-tag="" data-testid={`new-banner-${special}`}>
+              {t('cosmetic.ui.new')}
+            </span>
+          ) : null}
+        </Tile>
+      </div>
+    </>
+  ) : null;
   return (
     <div class="gen-body">
+      {specialRow}
+      {special ? <h3 class="gen-row">{t('founder.customize.arenaRow')}</h3> : null}
       <div class="gen-grid gen-grid--banner" data-testid="gen-banners">
         {c.banners.map((b) => {
           const locked = !owns(b.id);
@@ -427,9 +468,29 @@ function TitleGrid() {
   const s = save.value;
   const c = content.cosmetics;
   const owns = (id: string) => id === c.defaults.title || s.cosmetics.owned.includes(id);
+  // Queue item 35: the Founder title, first, only when this save owns it
+  const special = founderSpecial(s, content).title;
+  useEffect(() => {
+    if (special && (s.cosmetics.fresh ?? []).includes(special)) services.markCosmeticsSeen([special]);
+  }, []);
   return (
     <div class="gen-body">
       <div class="gen-titles" data-testid="gen-titles">
+        {special ? (
+          <button
+            type="button"
+            class={`gen-title${s.profile.title === special ? ' is-on' : ''}`}
+            aria-pressed={s.profile.title === special}
+            aria-label={t(titleNameKey(special))}
+            data-testid={`title-${special}`}
+            onClick={() => {
+              if (s.profile.title !== special) services.setProfile({ title: special });
+            }}
+          >
+            <TitleRibbon text={t(titleNameKey(special))} tier="ochre" />
+            {s.profile.title === special ? <CheckIcon size={16} /> : null}
+          </button>
+        ) : null}
         {c.titles.map((x) => {
           const locked = !owns(x.id);
           const on = s.profile.title === x.id;
