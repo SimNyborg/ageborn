@@ -1,5 +1,7 @@
 # Cloud builder FIX-ALBUM: report
 
+DONE. REV-ALBUM passed round 2 (merge-ready 30a8f4cadd44c46ca539a1ac3f8ebd94b62fdff4); no "DONE fix-album" line came within 3 hours of the last push, so polling stopped. Its two round-2 nits (a wheel over the bar is ignored like a touch; fallback sizes stay until the next re-measure) are non-blocking and left as they are, so the passed commit stays the one to merge. CI's WebKit run on main-ipy06f is the final check.
+
 ## Round 2
 
 READY FOR REVIEW: 30a8f4cadd44c46ca539a1ac3f8ebd94b62fdff4 REV-ALBUM round 1 FIX 1 and nits: measured sizes kept as fallbacks, the check follows late redraws, width in the measuring key, `forget-sizes` engine case, merged with origin/main-ipy06f
