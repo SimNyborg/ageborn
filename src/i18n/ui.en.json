@@ -712,7 +712,7 @@
       "importFailed": "That code didn't work.",
       "reset": "Reset progress",
       "resetTitle": "Reset progress?",
-      "resetBody": "This deletes your cards, trophies and everything else on this device.",
+      "resetBody": "This deletes your cards, trophies and everything else on this device. Copies the game set aside during updates are kept.",
       "resetSure": "Are you sure?",
       "resetBody2": "This can't be undone. Back up first if you might want it back.",
       "resetYes": "Yes, start over",

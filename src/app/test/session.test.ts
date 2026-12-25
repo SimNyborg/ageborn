@@ -3,9 +3,10 @@ import type { BotController, Command, Observation, OpponentSpec, SimEvent } from
 import { content } from '@/content';
 import { fakeContent } from '@/contracts/fakes/content';
 import { createFakeSim, fakeMatchConfig } from '@/contracts/fakes/sim';
-import { buildReplay, createSim, replayMatch, SIM_VERSION } from '@/sim';
+import { buildReplay, createSim, replayMatch, SIM_VERSION, verifyReplay } from '@/sim';
 import { InMemorySaveStore } from '@/contracts/fakes/saveStore';
 import { createFallbackBot } from '../fallbackBot';
+import { withLead } from '../leadSwitch';
 import { generalOpponent, quickBattle } from '../matchSetup';
 import { BattleSessionImpl, HUD_INTERVAL_MS, type BattleSessionOptions } from '../session';
 import { FakeVisibility, ManualScheduler, RecordingView, profile } from './helpers';
@@ -390,6 +391,42 @@ describe('BattleSession with the real sim', () => {
     expect(again.hash()).toBe(r.finalHash);
     // A replay is small (B3: about 5-20 KB).
     expect(JSON.stringify(r).length).toBeLessThan(40_000);
+  });
+
+  it('keeps the lead config in the saved replay, so a lead-on match replays and verifies (item 28)', () => {
+    const setup = withLead(quickBattle(null, content, { generalId: 'kettle', displayName: 'AI Kettle', format: 'short', seed: 11 }), true);
+    expect(setup.config.lead).toBeDefined();
+    const sim = createSim(setup.config);
+    const inner = createFallbackBot(profile(5), 0, 12, content);
+    // the player's side: the fallback bot plus a lead of its newest troop now and then, and a step forward
+    const leader: BotController = {
+      snapshotDelayTicks: inner.snapshotDelayTicks,
+      onTick(obs: Observation): Command[] {
+        const out = inner.onTick(obs);
+        const mine = obs.units.filter((u) => u.side === obs.side && !u.summoned && !u.fort);
+        const pick = mine.at(-1);
+        if (pick && obs.tick % 60 === 0) out.push({ t: 'lead', side: obs.side, id: pick.id });
+        else if (obs.tick % 60 === 5) out.push({ t: 'leadMove', side: obs.side, dir: 1 });
+        return out;
+      },
+    };
+    const bots = [
+      { side: 1 as const, controller: createFallbackBot(profile(3), 1, 11, content) },
+      { side: 0 as const, controller: leader },
+    ];
+    const s = new BattleSessionImpl({ sim, mode: setup.mode, opponent: setup.opponent, simVersion: SIM_VERSION, bots });
+    let started = 0;
+    s.onTick((events) => {
+      for (const e of events) if (e.e === 'leadStarted') started += 1;
+    });
+    s.start();
+    s.fastForward(20 * 60 * 10);
+    expect(s.status.value).toBe('ended');
+    expect(started).toBeGreaterThan(0);
+    const r = s.result!.replay;
+    expect(r.lead).toEqual(setup.config.lead);
+    expect(r).toEqual(buildReplay(sim));
+    expect(verifyReplay(r, content)).toMatchObject({ ok: true });
   });
 
   it('pushes replays into the store ring of 20', () => {
