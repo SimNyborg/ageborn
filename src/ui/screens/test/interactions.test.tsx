@@ -1385,7 +1385,8 @@ describe('Trophy Road, Conquest, Profile, Settings', () => {
     expect(m.save.value.settings.volume.music).toBeCloseTo(0.4, 5);
     m.click('[data-testid="set-hitstop"]');
     expect(m.save.value.settings.hitstop).toBe(false);
-    expect(m.q('[data-testid="set-language"] [aria-checked="false"]')!.hasAttribute('disabled')).toBe(true);
+    // English only until Danish ships: no language row that promises a choice it cannot give (item 55 ui-12)
+    expect(m.q('[data-testid="set-language"]')).toBeNull();
   });
 
   it('switches the narrator and sets its Voice volume; the credits name its voice model (queue item 39)', () => {

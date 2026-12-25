@@ -698,10 +698,6 @@
       "defaultSpeed": "Default speed",
       "vibrate": "Vibration",
       "muteEmotes": "Mute opponents in every match",
-      "language": "Language",
-      "langEn": "English",
-      "langDa": "Dansk",
-      "langSoon": "Danish arrives in the next update.",
       "save": "Save",
       "saveLocal": "Saved in this browser. Back it up to keep it safe.",
       "backupReminder": "Back up your progress?",
@@ -900,8 +896,6 @@
       },
       "lockedField": "War Path Stone 5 or 150 trophies",
       "lockedFieldShort": "Opens at Stone 5",
-      "fieldSoon": "Field powers join battles in a coming update",
-      "fieldSoonShort": "Coming soon",
       "wrongSlot": {
         "home": "Home powers go in the Home slot",
         "field": "Field powers go in the Field slot"

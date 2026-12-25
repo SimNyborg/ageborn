@@ -861,7 +861,6 @@ const CosmeticSourceSchema = v.variant('kind', [
   v.strictObject({ kind: v.literal('feat'), feat: id }),
   v.strictObject({ kind: v.literal('arena'), arena: pos }),
   v.strictObject({ kind: v.literal('codexLevel'), level: pos }),
-  v.strictObject({ kind: v.literal('warPath') }),
   v.strictObject({ kind: v.literal('warPathBoss'), age: AGE, chapter: v.optional(AGE) }),
   v.strictObject({ kind: v.literal('warPathStars'), age: AGE, chapter: v.optional(AGE) }),
   v.strictObject({ kind: v.literal('title'), title: id }),

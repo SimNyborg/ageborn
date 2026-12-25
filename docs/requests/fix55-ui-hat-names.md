@@ -19,3 +19,17 @@ Suggested strings (replace the two `name` values; nothing else changes):
 ```
 
 Capture: `docs/reports/fix55-ui/art10-hats.png`.
+
+## Note: stub strings FIX55-UI already deleted (ui-12)
+
+Section 5.4 had P4 delete five stub strings once P3 removed the code that reads them. FIX55-UI removed that code
+(the disabled Dansk option with the whole one-choice Language row, the field power's "coming soon" branch and the
+bare `warPath` cosmetic source), and `src/ui/screens/test/strings.test.ts` fails on unused keys, so the same commit
+deleted them to keep the suite green:
+
+- `ui.power.fieldSoon`, `ui.power.fieldSoonShort`;
+- `ui.settings.language`, `ui.settings.langEn`, `ui.settings.langDa`, `ui.settings.langSoon` (the Language row
+  returns with the Danish build, v1.1);
+- `cosmetic.ui.source.warPath`.
+
+Nothing is left for P4 here, apart from `ui.modesPanel.friendSoon`, which stays with P6's Friend Duel card.
