@@ -133,3 +133,72 @@ Reviewed `bdbcef62972667e0a2f65f00f23bc77d42f738f3`.
 - No Playwright review: no UI ships in this round (the VS chip and the About line are a request).
 - I did not re-run the full rating refit (7,600 matches) or the SK7 pairs 0-I, II-III, VI-VIII and VII v V.
   Determinism and the seven exact matches above make a mismatch unlikely.
+
+## depth-b round 2: PASS (merge-ready fdb001f45f3dae9f8575221b3eddf01fa2a8ccb3)
+
+Reviewed `fdb001f4` (READY FOR REVIEW line of round 2; the tip `bda370d7` only edits the report). This round answers
+round 1's S1-1, S2-1, S2-2 and the nits, and merges `main-ipy06f`.
+
+### How I checked
+
+- Trial merge of `fdb001f4` onto the current `origin/main-ipy06f` `e698c8bf` (main moved after the builder's merge).
+  Two conflicts, both append-only one-liners: `docs/decisions.md` (the builder's phase B bullets and main's new
+  section) and `src/content/index.ts` (`LEVEL_STEP_LADDER` and main's new `freeLooks` export). I kept both sides in
+  each; every check below ran on that merge.
+- `tsc --noEmit`: pass. `eslint src tools tests`: clean.
+- `vitest run src/ai src/meta src/contracts src/content src/core src/app src/sim tests/integrity tools/test`: 291
+  files passed, 1 skipped; 3,838 tests passed, 3 skipped (goldens and the layer test included).
+- Switch off: the same 36 seeded bot-vs-bot matches as round 1 (drops 0, 1 and 2 × Short, Standard, Full × 4, tiers
+  0-X, levels 1-10) hash the same on the merge as on main `e698c8bf`.
+- Re-ran, same seeds: the whole War Path section (`arms --mode full --wp-seeds 20 --b-rules
+  depth-b,floor-home,floor-counter --b-patch tools/patches/item58-change5.json`, 6,400 matches); the Home-cast trace
+  on tiers III and V at L4 (`punish --mode full --parts trace --trace-tiers 3,5 --floor-level 4`); criterion 3 and the
+  new lift shares through `ratingModel` on the stored anchors (12 cases, lift cost 30 and 0). A probe of
+  `skillTierFromAnchors` against A6.8's `roundDiv` formula over MMR 0-2,500.
+
+### What holds
+
+- **S1-1 fixed.** `warPathJobs` gives no rules to a scripted General (`personalityFor(...).scripted`, the same test
+  `createBot` uses), and `runArms` now starts its checks with `crashCheck`. My rerun: 0 of 6,400 crashed, and all ten
+  rows match the report to the decimal, intro included (37.5% [30.8, 44.2] → 36.6% [29.7, 43.4], −0.9 [−5.0, +3.1],
+  160 seeds). The tools test now asserts that the job list holds a scripted General and that it carries no rules.
+- **S2-1 fixed.** The summary, (c), "What is not done" and O1 say the target names Short and Standard, that Short
+  and the pooled edge pass and that Standard fails both cells. O1 is now a neutral choice. `levelStepBp` stays 350.
+- **S2-2 fixed.** `skillTierFromAnchors` is in `src/meta/levelStep.ts` with a test (V at 1,370, VIII on the flat top,
+  monotone over 0-2,500); my probe agrees and finds it monotone up to 5,000. Section 6 of the request has both switched
+  diffs and a test that keeps the UI copy equal to meta's. Nothing reads it while the switch is off.
+- **Nits:** the lift shares reproduce (lift cost 30: the level moves in 54.1% of battles, by two in 8.7%, up in
+  42.0%; without the cost 77.3%, 30.7%, 58.9%; win rates 59.5-61.7% against 60.0-60.4%). The Home-cast row on III-VI
+  reproduces exactly for III (92.6 / 93.1%) and V (97.1 / 87.5%), and live's 11.5% and 46.6% ends. The anchors'
+  comment, the Arena 2 bait-guard rows and O2's "every labelled-AI mode" are in.
+- Every step (a)-(e) is either built or has a stated reason (the call sites are P5's, as the brief says). The contract
+  change is still the two optional `BotProfile` fields, documented.
+
+### Notes for the merge
+
+- The two conflicts above must be resolved when `depth-b` lands on `main-ipy06f`: keep both sides in each file. Nothing
+  else conflicts.
+
+### Nits (no fix needed before merge)
+
+1. **"On A6.8's even anchors it equals today's formula" is not quite true.** A6.8's `roundDiv` rounds a half step up,
+   while `skillTierFromAnchors` takes the lower tier on a tie. On A6.8's anchors they differ at exactly the half steps,
+   MMR 920, 1,020, …, 1,820 (10 values in 0-2,500). The test hides this with `Math.round(x − 0.001)` instead of
+   comparing with `roundDiv`. No effect with the switch off, and with it on the anchors are uneven. Fix: say "except at
+   exact half steps, where it takes the lower tier" in the doc comment, the request and the test, or compare with
+   `roundDiv` and skip the ties.
+2. **Tell the owner what the switched skill tier changes.** On the stored anchors it reads higher at low MMR and stops at
+   VIII: MMR 800 gives II (today 0), 1,000 gives III (today 1), 1,200 gives IV (today 3), and from 1,500 up it is VIII
+   (today 6 up to 10). So counting wins ask for a higher General tier at low MMR, and the Daily's default difficulty is
+   never IX or X until phase C separates the top anchors. This is what step 5 asks for, but one line in the report (or
+   O2) would let the owner see it.
+3. **Lift direction at card edge −1.** The report says that at edge −1 the steps go down. At L3 and L5 that holds (1 of
+   16-17% up), but at L8 with the cost 13 of the 23% of steps go up. Write "mostly down".
+4. R2 in the round 1 question list still reads "I found nothing in code that this names". It is answered in (d) and
+   by S2-2; a pointer there would help a later reader.
+
+### Not checked
+
+- No Playwright review: no UI ships (the VS chip, the About line and the UI skill tier are requests).
+- I did not re-run the full rating refit, SK7, SK9/SK9b or SK10 this round (round 1 reproduced them on the same code,
+  which round 2 does not change), nor the Home-cast trace on IV and VI.
