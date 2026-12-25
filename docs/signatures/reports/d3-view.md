@@ -44,3 +44,12 @@ Final checks before the last push: both tsc configs, eslint, the whole vitest su
 
 1. The hardlight wall is the art's held screen; the view's own wall is off. ART-3: an "off" look for the screen (dark, unlit) would make the switch read better than the dropped guard alone.
 2. I added no new effect ids beyond the list, but `fx.fuse_hand`, `fx.hardlight_panel` and `fx.hardlight_dead` are the view's own (not in A18.17.18's list). Fine?
+
+## Round 1 rulings (PLAN-3 14.1)
+
+No ruling names VIEW-3. Merged origin/main-ipy06f at ab0539ad. Two rulings touch what the view draws, and both already hold:
+
+- SIM-A3 2 and 3 (a share that kills, an underground carrier): the blast plays on the ground at the carrier's last x when the carrier is gone, and at its feet otherwise (test: "a blast on a carrier that is gone plays on the ground where it was").
+- SIM-A3 5 (a stunned diver): the strike plays at the event's x, which is the locked x, wherever the plane is drawn.
+
+The release-switch hash test was re-recorded on a clean ab0539ad. That base's motion work (item 57 step-and-stop, the closed testudo) moved the drawn poses on live and drop 2; the sim and effects digests did not change, and VIEW-3's changes still give the clean base's digests exactly. Whole suite after the merge: 498 files, 10,493 tests passed, 3 skipped.

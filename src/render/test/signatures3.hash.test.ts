@@ -3,7 +3,7 @@
  * live play and drop 2 exactly as they were. A live match and a drop-2 match run on the real sim through the battle
  * view (fake art and audio, fixed frames); the sim's state hashes and a digest of everything the view asked of the art
  * and the audio (each effect made with its options, each unit made, each sound, the drawn poses) are pinned to the
- * values recorded on origin/main-ipy06f at 6159b8bb, before VIEW-3's changes. Any drift in what a player would see or
+ * values recorded on a clean origin/main-ipy06f, without VIEW-3's changes. Any drift in what a player would see or
  * hear on live or drop-2 content fails this test.
  *
  * Re-record only for an intended change to live or drop-2 presentation (another track's), never for drop 3:
@@ -22,10 +22,14 @@ import type { LabelFactory } from '../feel/numbers';
 import { ageOrder, canEvolve } from '../hudModel';
 import { FixedStepClock } from '../loop';
 
-/** Recorded on 6159b8bb (origin/main-ipy06f at the branch point), before VIEW-3's changes. */
+/**
+ * Recorded on a clean checkout of origin/main-ipy06f without VIEW-3's changes. First on 6159b8bb (the branch point);
+ * re-recorded on ab0539ad, whose motion changes (item 57 step-and-stop, the closed testudo) moved the drawn poses
+ * only: the sim and effects digests are unchanged.
+ */
 const RECORDED: Record<string, { ticks: number; sim: number; view: number; effects: number }> = {
-  live: { ticks: 6236, sim: 238959517, view: 1583870368, effects: 523907941 },
-  drop2: { ticks: 5877, sim: 2044053330, view: 1126491717, effects: 1684735177 },
+  live: { ticks: 6236, sim: 238959517, view: 1938366090, effects: 523907941 },
+  drop2: { ticks: 5877, sim: 2044053330, view: 1147495244, effects: 1684735177 },
 };
 
 /** The whole match (a Short War ends well inside this). */
