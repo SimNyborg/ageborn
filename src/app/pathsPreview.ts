@@ -13,10 +13,10 @@ import { createMeta } from '@/meta';
 import { browserStorage, createBrowserSaveStore, SAVE_KEYS } from '@/save';
 import { pathsStorage, seedPathsSave } from './pathsSwitch';
 import type { Loaders } from './services';
-import { previewStorage } from './sigSwitch';
+import { previewStorage, type PreviewLike } from './sigSwitch';
 
 /** `base` with the content, meta and save of the paths preview (on top of a signature drop's when `drop` > 0). */
-export function pathsLoaders(base: Loaders, drop: number): Loaders {
+export function pathsLoaders(base: Loaders, drop: PreviewLike): Loaders {
   // One overlay for the content and the meta, so both see the same object.
   let made: Promise<CompiledContent> | null = null;
   const real = base.content.real;

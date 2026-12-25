@@ -31,6 +31,7 @@ import { focusLand, focusStart } from './focus';
 import { rampageTargets } from './rampage';
 import { spottedShot } from './spotting';
 import { shellShut } from './testudo';
+import { volleyRowX } from '../sig3bRules';
 
 export function combatSystem(ctx: Ctx): void {
   // A16.14.2: the fort contact set is re-picked every tick before any attack starts.
@@ -389,7 +390,8 @@ function resolveWindup(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackR
       attackIndex: ai,
       targetId: st.targetId,
       fromX: u.x,
-      toX: toX + jitter,
+      // The volley row (signatures drop 3, A18.17.18): shell v lands v × step behind the aim point, no RNG.
+      toX: toX + jitter + volleyRowX(u.side, a, v, st.targetId, toX),
       dmg,
       vsBase,
       dmgBuffBp: buff,

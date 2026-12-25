@@ -36,6 +36,7 @@ import type { ShotPath } from './pathRules';
 import { rulesFor, type AreaKind, type AttackRules, type EconRules, type EscalationRt, type FormatRules, type SimRules, type StatusRules } from './rules';
 import { compileLead, type LeadRt, type LeadRules } from './leadRules';
 import { createSpatial, type SpatialIndex } from './spatial';
+import type { DelayedRt } from './sig3aRules';
 
 /** No target (ids start at 1). */
 export const NO_TARGET = 0;
@@ -280,6 +281,11 @@ export interface SimStateRt extends SimState {
   projectiles: ProjectileRt[];
   casts: CastRt[];
   traps: TrapState[];
+  /**
+   * Signatures drop 3 (A18.17.18, SIM-A3): the pending delayed impacts (Fuse's charges, Dive's landings) in pid order.
+   * Absent until the first one is made (only on content with a fuse or a dive), hashed only while one is pending.
+   */
+  delayed?: DelayedRt[];
 }
 
 /** One impact collected during a tick and applied in step 13 (A2.7 Impact resolution). */
@@ -351,6 +357,8 @@ export interface Impact {
   strikeBp?: number;
   /** Turret paths and War Council III (queue item 12 prototype, `paths.ts`); absent unless in use. */
   path?: ShotPath;
+  /** Signatures drop 3 (A18.17.18, SIM-A3): a delayed impact's arrival (a Fuse blast, a dive landing); `delayedImpact.ts` resolves it. */
+  delayed?: DelayedRt;
 }
 
 /** A queued displacement, applied after all damage in step 13 (A2.7 Knockback and pulls). */
@@ -418,6 +426,8 @@ export interface Ctx {
   forms: Map<number, number>;
   /** The Legion's shells at the last testudo pass (A18.17.6; `systems/testudo.ts`), for `formed` / `unformed`; never hashed. */
   shells?: Map<number, { side: Side; key: string }>;
+  /** Primed (signatures drop 3, A18.17.18; `primed.ts`): the primed cards whose cycle the last step-7 pass found ready; never hashed. */
+  primedOn?: Set<number> | undefined;
   /** Lead a troop (queue item 28 prototype): the compiled tuning, or null when the match does not allow leading. */
   lead: LeadRules | null;
 }

@@ -87,6 +87,10 @@
  *
  * 39. `tunnel_rush`: the mono pattern with tunnelers (only tunnelers while the tray has one, else random), Charge,
  *     so every tunneler digs in at its spawn and surfaces at the enemy gate (the Sapper).
+ * 42. `tunnel_stack` (item 8 section 5): the Balanced script with the age's tunneler in its plan, trained three at a
+ *     time: after {@link GROUP_EVERY} other trains it banks until it can pay for all three, then trains them at once,
+ *     so they surface together (one guard cannot block three, and their death blasts hit a packed gate). A threat at
+ *     the gate is answered first. Gate: ≤ 25% like `tunnel_rush`, its Final Bell share ≤ the Balanced script's + 2.
  * 40. `line_ball`: the held line ball: the age's `line` card (Fusilier, Carbineer) weighted up and trained in pairs,
  *     held at the flag (800) like `flag_ball`, with its research; the Square forms when a charger comes. Gate: the
  *     turtle band and at most `formation_ball` (its control).
@@ -138,7 +142,11 @@
  *     affordable troops only, half of them the best answer to the largest enemy group and half at random, deciding
  *     every 1.5-2.5 s.
  * 48. `bait_switch`: `cheap_spam` until the visible enemy army answers the spam card (scores ≥ 0.6 against it), then the
- *     unit that beats those answers (the floor guard of item 58 change 3: no more than 5 points above `cheap_spam`).
+ *     unit that beats those answers (item 58 change 3's floor guard: the switch against floor bots no more than 5
+ *     points above the switch against live bots, the lead's decision 2).
+ * 49. `ctrbank_hyst` and `ctrbank_hyst_slow` (every 0.5 s and every 3 s): the reference made frequency-neutral for
+ *     SK13 (the lead's decision 5): the counter pick changes only when the largest visible enemy group changes, and a
+ *     released bank spends exactly 400.
  *
  * Fort driver hooks (A16.14.9, used by `tools/forts.ts`): `FortTurtleDriver` wraps any controller and
  * re-places its Fort card on every recharge (paid from its gold) on the most forward safe Home pad, else
@@ -216,6 +224,7 @@ export type ProxyId =
   | 'shield_ball'
   // Signature drop 2 (A18.17.17 G5)
   | 'tunnel_rush'
+  | 'tunnel_stack'
   | 'line_ball'
   | 'focus_wall'
   | 'lead_balanced'
@@ -245,6 +254,8 @@ export type ProxyId =
   | 'steady_late_evolve'
   | 'steady_no_power'
   | 'ctrbank_slow'
+  | 'ctrbank_hyst'
+  | 'ctrbank_hyst_slow'
   | 'ctrbank_age_window'
   | 'ctrbank_horn_aware'
   | 'ctrbank_siege_aware'
@@ -298,8 +309,8 @@ export interface Strategy {
    * - `hornAware` (change 2): while the enemy Last Stand is armed and its base is above 12%, Hold at the flag (outside
    *   the 450 lu band) and keep the bank, until the stand fires.
    * - `siegeAware` (change 2): from Siege − 30 s, Charge (stage past the middle) without spending the bank.
-   * - `fallBack` (change 7): Fall back when the visible enemy army is worth ≥ 1.3× its own with the enemy front in its
-   *   half, Charge otherwise.
+   * - `fallBack` (change 7): Fall back when the visible enemy army is worth ≥ 1.3× its own (its built turrets' value
+   *   counted on its side) with the enemy front in its half, Charge otherwise.
    */
   ageWindow?: boolean;
   hornAware?: boolean;
@@ -307,6 +318,11 @@ export interface Strategy {
   fallBack?: boolean;
   /** `mono`: the role group trained. */
   mono?: MonoGroup;
+  /**
+   * `tunnel_stack`: the tray's card of this role group is trained `n` at a time, all at once once the bank holds them
+   * (a {@link TrainGroup} with `together`, set per age from the tray); none in an age without one.
+   */
+  stack?: { mono: MonoGroup; n: number };
   /**
    * `mono` with no group card in the tray: `random` (A16.5, the default) trains any tray unit; `infantry` trains the
    * tray's Infantry Commons (`mono_legion`: "other ages their Infantry Common", item 45 5.6).
@@ -321,6 +337,12 @@ export interface Strategy {
    * proxies built around a dear card use it (the Legion, the chargers, the siege range Epic).
    */
   savePick?: boolean;
+  /**
+   * Frequency-neutral counter-and-bank (SK13, the lead's decision 5): the counter pick changes only when the largest
+   * visible enemy group changes (a pick with no enemy in sight stays until trained), and a released bank spends exactly
+   * `bankTo`, so the wave is the same size however often the script looks; gold above it starts the next bank.
+   */
+  hysteresis?: boolean;
   /** Power: `value` casts on a clump, `full` casts on auto-aim as soon as the ring is full. */
   /** Tray-slot weights for `weighted` training (slots 5 and 6, A18.9's sixth and seventh, default to 0). */
   weights: [number, number, number, number, number] | [number, number, number, number, number, number, number];
@@ -998,6 +1020,7 @@ export const STRATEGIES: Record<ProxyId, Strategy> = {
   },
   // Signature drop 2 (A18.17.17 G5, PLAN-2 6.7); `--signatures 2`. Roles from content fields.
   tunnel_rush: { ...MONO, id: 'tunnel_rush', title: 'Tunnel rush (only tunnelers, Charge)', mono: 'tunnel', plan: tunnelPlan },
+  tunnel_stack: { ...BALANCED, id: 'tunnel_stack', title: 'Tunnel stack (Balanced, three tunnelers at once, Charge)', stack: { mono: 'tunnel', n: 3 }, plan: tunnelPlan },
   line_ball: {
     ...BALANCED,
     id: 'line_ball',
@@ -1079,7 +1102,9 @@ export const STRATEGIES: Record<ProxyId, Strategy> = {
   steady_late_evolve: { ...STEADY, id: 'steady_late_evolve', title: 'Steady, late evolve (banks XP to the cap)', evolve: 'bank' },
   steady_no_power: { ...STEADY, id: 'steady_no_power', title: 'Steady, never casts', powerHabit: 'never' },
   // SK13: the reference deciding every 3 s instead of every 0.5 s.
-  ctrbank_slow: { ...STEADY_CTRBANK, id: 'ctrbank_slow', title: 'Counter and bank, deciding every 3 s (SK13)', decisionTicks: 60 },
+  ctrbank_slow: { ...STEADY_CTRBANK, id: 'ctrbank_slow', title: 'Counter and bank, deciding every 3 s (the first SK13)', decisionTicks: 60 },
+  ctrbank_hyst: { ...STEADY_CTRBANK, id: 'ctrbank_hyst', title: 'Counter and bank, frequency-neutral (SK13 reference)', hysteresis: true },
+  ctrbank_hyst_slow: { ...STEADY_CTRBANK, id: 'ctrbank_hyst_slow', title: 'Counter and bank, frequency-neutral, deciding every 3 s (SK13)', hysteresis: true, decisionTicks: 60 },
   // SK3's built levers: the reference plus one habit each.
   ctrbank_age_window: { ...STEADY_CTRBANK, id: 'ctrbank_age_window', title: 'Counter and bank + the age window (hold when behind in age, press when ahead)', ageWindow: true },
   ctrbank_horn_aware: { ...STEADY_CTRBANK, id: 'ctrbank_horn_aware', title: 'Counter and bank + horn aware (hold outside an armed Last Stand)', hornAware: true },
@@ -1116,6 +1141,8 @@ export const SKILL_PROXIES: readonly ProxyId[] = [
   'steady_late_evolve',
   'steady_no_power',
   'ctrbank_slow',
+  'ctrbank_hyst',
+  'ctrbank_hyst_slow',
   'ctrbank_age_window',
   'ctrbank_horn_aware',
   'ctrbank_siege_aware',
@@ -1196,7 +1223,7 @@ export const EXTRA_PROXIES: readonly ProxyId[] = ['mono_ranged', 'mono_antiair',
  */
 export const SIGNATURE_PROXIES: Readonly<Record<number, readonly ProxyId[]>> = {
   1: ['raider_rush', 'cover_ball', 'formation_ball', 'mono_momentum', 'mono_hardened', 'siege_turtle', 'mono_legion', 'legion_screen', 'legion_push'],
-  2: ['tunnel_rush', 'line_ball', 'focus_wall'],
+  2: ['tunnel_rush', 'line_ball', 'focus_wall', 'tunnel_stack'],
 };
 
 /** The signature proxies of drops 1..`drop`, in drop order. */
@@ -1257,6 +1284,8 @@ export interface TrainGroup {
    * its forced row trains `lead.n` of `lead.card` first, then the group. Absent: the group alone, as before.
    */
   lead?: { card: CardId; n: number };
+  /** The group is trained at once: it is due only when the gold pays for all `n` (it banks until then; `stack`). */
+  together?: boolean;
 }
 
 /** Other trains between two groups of a forced row's card. */
@@ -1301,12 +1330,18 @@ export class ScriptedPlayer implements BotController {
   private pairSlot: number | null = null;
   /** `savePick`: the tray slot saved for (null when none). */
   private savedSlot: number | null = null;
+  /** `hysteresis`: the current pick and the enemy group it answers ('none': no enemy in sight). */
+  private hyst: { key: string; slot: number } | null = null;
+  /** `hysteresis`: what is left of a released bank's spend (null: not spending a bank). */
+  private bankBudget: number | null = null;
   /** The age whose tray `pairSlot` and `savedSlot` point into. */
   private trayAge = -1;
   /** `group`: the tray slot of the group in progress, how many of it are still to train, and the other trains since. */
   private groupSlot: number | null = null;
   private groupLeft = 0;
   private sinceGroup = 0;
+  /** `stack`: this age's group (the tray's card of the strategy's role group), or null. */
+  private stackGroup: TrainGroup | null = null;
   /** The lead habit (queue item 28's prototype), or null. */
   private readonly leadHabit: LeadHabit | null;
   /** The forced row's front (`TrainGroup.lead`): members still to train before the due group, and whether it stands. */
@@ -1444,6 +1479,10 @@ export class ScriptedPlayer implements BotController {
       this.leadLeft = 0;
       this.leadDone = false;
       this.trayAge = me.ageIndex;
+      // `stack`: this age's tray card of the role group, trained together
+      const stack = st.stack;
+      const stackCard = stack ? me.tray.find((id): id is CardId => id !== null && this.content.units[id] !== undefined && inMonoGroup(this.content.units[id] as UnitDef, stack.mono)) : undefined;
+      this.stackGroup = stack && stackCard ? { card: stackCard, n: stack.n, together: true } : null;
     }
     if (threat) this.savedSlot = null;
     const wantIncome = me.treasury < st.income && obs.tick * 50 >= (st.incomeFromMs ?? 0);
@@ -1451,7 +1490,8 @@ export class ScriptedPlayer implements BotController {
     const listed = !wantIncome || !st.incomeFirst ? this.nextListed(me.research, obs.tick) : null;
     // `savePick`: no research while saving for a picked unit (the gold is committed to it); nor while a forced
     // row's group is due or under way.
-    const groupPending = this.group !== null && (this.groupLeft > 0 || this.sinceGroup >= GROUP_EVERY) && me.tray.includes(this.group.card);
+    const grp = this.group ?? this.stackGroup;
+    const groupPending = grp !== null && (this.groupLeft > 0 || this.sinceGroup >= GROUP_EVERY) && me.tray.includes(grp.card);
     const committed = (st.savePick === true && this.savedSlot !== null) || groupPending;
     const pick = committed ? null : (income ?? listed);
     // `researchSaves` (the steady opener): gold kept from training for a due pick it cannot afford yet.
@@ -1548,7 +1588,11 @@ export class ScriptedPlayer implements BotController {
           return out;
         }
         this.spending = true;
-      } else if (gold < this.cheapestInTray(me.tray)) this.spending = false;
+        if (st.hysteresis) this.bankBudget = st.bankTo;
+      } else if (gold < this.cheapestInTray(me.tray)) {
+        this.spending = false;
+        this.bankBudget = null;
+      }
       if (!this.spending && !threat) return out;
     }
     // `runner`: one fast unit ahead of the army while the Field power comes back (A2.9.12 runner_reach).
@@ -1565,33 +1609,44 @@ export class ScriptedPlayer implements BotController {
       const pair = st.pairs === true && this.pairSlot !== null && me.tray[this.pairSlot] ? this.pairSlot : null;
       const saved = this.savedSlot !== null && me.tray[this.savedSlot] ? this.savedSlot : null;
       // `group` (G6's forced rows): the rest of a group first, then a due group, each waiting for its gold.
-      const grouped = this.groupLeft > 0 && this.groupSlot !== null && me.tray[this.groupSlot] === this.group?.card ? this.groupSlot : null;
+      const grouped = this.groupLeft > 0 && this.groupSlot !== null && me.tray[this.groupSlot] === grp?.card ? this.groupSlot : null;
       // a due group's front first (`TrainGroup.lead`), when the tray holds it
-      const lead = this.group?.lead;
+      const lead = grp?.lead;
       const leadAt = lead !== undefined && grouped === null && this.sinceGroup >= GROUP_EVERY && !this.leadDone ? me.tray.indexOf(lead.card) : -1;
       const leading = leadAt >= 0 ? leadAt : null;
-      const dueAt = this.group !== null && grouped === null && leading === null && this.sinceGroup >= GROUP_EVERY ? me.tray.indexOf(this.group.card) : -1;
+      // a group trained at once (`together`) waits for the threat to be answered first
+      const dueAt = grp !== null && grouped === null && leading === null && this.sinceGroup >= GROUP_EVERY && !(grp.together === true && threat) ? me.tray.indexOf(grp.card) : -1;
       const due = dueAt >= 0 ? dueAt : null;
       const slot = grouped ?? leading ?? due ?? pair ?? saved ?? this.pickTrain(me.tray, gold, foes, threat);
       if (slot === null) break;
       const card = me.tray[slot] as CardId;
       const cost = this.content.units[card]?.cost ?? Number.POSITIVE_INFINITY;
-      if (gold < cost + (threat ? 0 : st.reserve + keep) + saving) {
+      // `together`: the due group's first member waits until the gold pays for the whole group
+      const need = slot === due && grp?.together === true ? grp.n * cost : cost;
+      if (gold < need + (threat ? 0 : st.reserve + keep) + saving) {
         if (st.savePick === true && !threat) this.savedSlot = slot;
+        break;
+      }
+      // `hysteresis`: a released bank spends exactly `bankTo`; what it cannot pay for waits for the next bank.
+      if (this.bankBudget !== null && !threat && cost > this.bankBudget) {
+        this.spending = false;
+        this.bankBudget = null;
         break;
       }
       out.push({ t: 'train', side, slot: slot as 0 | 1 | 2 | 3 | 4 | 5 });
       gold -= cost;
       queued += 1;
+      if (this.bankBudget !== null && !threat) this.bankBudget -= cost;
+      if (st.hysteresis && this.hyst?.key === 'none' && this.hyst.slot === slot) this.hyst = null;
       if (slot === this.savedSlot) this.savedSlot = null;
       if (lead !== undefined && leading !== null && slot === leading) {
         // the front of a due group: the group waits until it stands (the due count is left as it is)
         this.leadLeft = this.leadLeft > 0 ? this.leadLeft - 1 : lead.n - 1;
         if (this.leadLeft === 0) this.leadDone = true;
-      } else if (this.group !== null && card === this.group.card) {
+      } else if (grp !== null && card === grp.card) {
         if (grouped === null) {
           this.groupSlot = slot;
-          this.groupLeft = this.group.n - 1;
+          this.groupLeft = grp.n - 1;
           this.leadDone = false;
         } else this.groupLeft -= 1;
         this.sinceGroup = 0;
@@ -1689,6 +1744,8 @@ export class ScriptedPlayer implements BotController {
           if (!u.air && u.p < front) front = u.p;
         }
       }
+      // Its own turrets fight on its side of a fight near home (the lead's decision 6, item58-board-decisions.md).
+      for (const t of me.turrets) if (t !== null) mine += this.content.turrets[t.card]?.cost ?? 0;
       if (theirs > 0 && theirs * 10 >= mine * FALLBACK_OUTVALUED_X10 && front <= MID_P) return { mode: 'fallback', bank: null };
     }
     return null;
@@ -1954,6 +2011,41 @@ export class ScriptedPlayer implements BotController {
     return den > 0 ? num / den : 0.5;
   }
 
+  /** `counter`'s pick: the best counter to the enemies nearest the gate; with none in sight, a Balanced mix. */
+  private counterPick(tray: readonly (CardId | null)[], slots: readonly number[], gold: number, foes: Observation['units'], threat: boolean): number | null {
+    const unit = (i: number): UnitDef => this.content.units[tray[i] as CardId] as UnitDef;
+    if (foes.length === 0) {
+      const w = slots.map((i) => this.strategy.weights[i] ?? 0);
+      return slots[pickWeighted(this.rng, w)] as number;
+    }
+    const near = [...foes].sort((a, b) => a.p - b.p).slice(0, 8);
+    const pool = threat ? slots.filter((i) => unit(i).cost <= gold) : slots;
+    if (pool.length === 0) return null;
+    let best = pool[0] as number;
+    let bestScore = -1;
+    for (const i of pool) {
+      const sc = this.counterScore(unit(i).id, near);
+      if (sc > bestScore || (sc === bestScore && unit(i).cost > unit(best).cost)) {
+        best = i;
+        bestScore = sc;
+      }
+    }
+    return best;
+  }
+
+  /** The largest visible enemy role group by card value ('none' with no enemy in sight; ties to the first seen). */
+  private largestGroup(foes: Observation['units']): string {
+    const byGroup = new Map<string, number>();
+    for (const u of foes) {
+      const d = this.content.units[u.card];
+      if (d) byGroup.set(d.group, (byGroup.get(d.group) ?? 0) + d.cost);
+    }
+    let key = 'none';
+    let top = 0;
+    for (const [g, v] of byGroup) if (v > top) [key, top] = [g, v];
+    return key;
+  }
+
   private pickTrain(tray: readonly (CardId | null)[], gold: number, foes: Observation['units'] = [], threat = false): number | null {
     const slots = tray.map((c, i) => (c !== null && this.content.units[c] ? i : -1)).filter((i) => i >= 0);
     if (slots.length === 0) return null;
@@ -1973,23 +2065,12 @@ export class ScriptedPlayer implements BotController {
       case 'counter': {
         // Counter-pick against the enemies nearest the gate; with none in sight, a Balanced mix. The best
         // counter is saved for unless the gate is threatened (then the best affordable one).
-        if (foes.length === 0) {
-          const w = slots.map((i) => this.strategy.weights[i] ?? 0);
-          return slots[pickWeighted(this.rng, w)] as number;
-        }
-        const near = [...foes].sort((a, b) => a.p - b.p).slice(0, 8);
-        const pool = threat ? slots.filter((i) => unit(i).cost <= gold) : slots;
-        if (pool.length === 0) return null;
-        let best = pool[0] as number;
-        let bestScore = -1;
-        for (const i of pool) {
-          const sc = this.counterScore(unit(i).id, near);
-          if (sc > bestScore || (sc === bestScore && unit(i).cost > unit(best).cost)) {
-            best = i;
-            bestScore = sc;
-          }
-        }
-        return best;
+        // `hysteresis` (SK13): keep the pick while the largest visible enemy group stays the same.
+        const key = this.strategy.hysteresis && !threat ? this.largestGroup(foes) : null;
+        if (key !== null && this.hyst?.key === key && tray[this.hyst.slot]) return this.hyst.slot;
+        const pick = this.counterPick(tray, slots, gold, foes, threat);
+        if (key !== null && pick !== null) this.hyst = { key, slot: pick };
+        return pick;
       }
       case 'cheapAnswer': {
         // The counter pick, but the cheapest unit whose score holds (≥ CHEAP_ANSWER_SCORE) wins over a dearer best.

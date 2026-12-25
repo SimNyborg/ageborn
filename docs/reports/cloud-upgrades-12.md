@@ -1,12 +1,12 @@
 # Cloud builder UPGRADES-12: report
 
 **Kort på dansk (til ejeren):**
-Grenen er nu flettet med main, som også har Mint med. Live-spillet er uændret, og Mint plus stierne består tårnmålet.
-Nyt: en pardregel i bottenes forskningsvalg retter alle seks skæve valgpar. Hver side vælges nu mindst 32 % af gangene (27 % med (b)).
-Reglen gælder kun med stierne slået til og kun for tier V og op, så de lette bots og live-spillet er som før.
-Forslag (b) giver stadig 1 mønt ud af 4, men bryder nu tre af spillets egne mål, og krigene bliver længere.
+Din beslutning er fulgt: stierne beholdes uden forslag (a) og (b), så bottene forsker som i dag.
+Grenen er flettet med den nyeste main igen, og live-spillet er stadig helt uændret.
+Pardreglen fra sidste runde bliver, så hver side i et valgpar vælges mindst 32 % af gangene.
+Andelen af guld til opgraderinger er derfor cirka 1 mønt ud af 5. Din egen test af spillet afgør, om det er nok.
 Full War er stadig for lang (40 sekunder over i dag, flere Final Bells) og skal have sit eget tempotrin, før stierne slås til.
-Du skal vælge (a), (b) eller ingen. Jeg anbefaler nu ingen: behold stierne uden forslag, og sig, hvad "1 ud af 4" betød.
+Grenen er klar til review. Du skal ikke gøre noget nu.
 
 Queue item 12, in-battle upgrade paths (owner yes on 2026-12-24). The design is
 `docs/design-history/item12-upgrade-paths.md` Option C with its addendum of 2026-12-24 (sections A.1-A.9; A.9 lists the files and merge hygiene), which
@@ -24,6 +24,37 @@ switch, off in the live game. **Save version: none** (no save change in any phas
 | 4. Measurements and tuning | done (measured; rank III one age later kept after the review) | `8a445ab2`; review round in the commit after `0af2e97b` |
 | 4, second session | done: gate 5 levers measured (none moves a pair), both gate 2 options built and measured, the full gate table | `a8356616` (options); report in the commit after it |
 | 4, third session | done: merged with main (Mint), `mint_steady_turtle` at n = 1,000, gate 5's pair rule built and measured (gate 5 passes) | merge `af0dc1ff`; the pair rule in the commit after it |
+| 4, fourth session | done: the owner's gate 2 decision (no option) recorded, merged with main again (item 15's merge preview), ready for review | the merge after `92c05c9a` |
+
+## Phase 4, fourth session (2026-12-25): the owner's decision and the second merge
+
+**The owner's decision on gate 2.** The orchestrator's note drops the option that makes the bots research about
+twice as often to reach 1 coin in 4, because it slows every battle against the AI, and keeps the overlay without it.
+That description is this report's option (b), the shorter research gap (`researchGapBp`); the note calls it "(a)".
+Either way the result is the same: the overlay ships with neither option. Option (a), ranking in calm moments
+(`calmRankBp`), was already the weaker of the two (19.4% share, Standard 9 buys) and is not used either. The
+`turretPaths.bot` field and `--upgrades-bot` stay as measurement knobs for the tools only: `withUpgradePaths(content)`
+with no `bot` argument is what the preview and every gate run play (overlay hash `ede96c0d`, unchanged). The share
+stays at about 1 coin in 5 (19.6-19.8%), and the owner's feel check decides at switch-on whether that is enough.
+
+**The second merge.** `origin/main-ipy06f` moved to `6e08463a` (item 15's Future and Cosmic merge preview, item 55's
+opponent and copy fixes, drop 3's content, item 58's stakes). Eight files conflicted; each keeps both sides:
+
+- `src/app/services.ts`, `boot.ts`, `main.tsx`, `abandon.ts`: main's `Preview` (`{ drop, merge15 }`) replaces the drop
+  number; the paths wrap it as before (`pathsStorage(previewStorage(mintStorage(s, mint), preview), paths)`, and
+  `pathsLoaders(mintLoaders(...), preview)`; `pathsLoaders` now takes a `PreviewLike`). The dev hash check ORs
+  `isPreview(...)`, the Mint and the paths. Like the Mint, the paths preview stays off with `?merge=1`: the overlay's
+  age tables (rank III's `unlockAt`, the Council windows) describe today's ten ages, not the merged ones.
+- `tools/lib/patch.ts`: `withUpgrades(mint ? mintContentFor({ signatures: drop }) : dropContent(drop, merged), paths, bot)`,
+  with the merge, the Mint, the paths and the bot option in the cache key; the Mint and the paths are both off under
+  `--merge15`. `tools/sim-cli.ts` keeps both flag lists and now refuses `--upgrades 1` with `--merge15` instead of
+  silently running without the paths.
+- `src/sim/state.ts`: a projectile keeps both optional fields (`path` from item 12, `delayed` from drop 3).
+- `docs/decisions.md`: main's entries first, then ours.
+
+**Checks.** Typecheck clean; eslint clean on `src/` and `tools/`. Switch off, the four live matches give the same
+content hash (`7261ed9b`) and the same four match hashes on the branch and on `6e08463a` (4238350387, 3134093,
+2681785552, 2249185697). The whole vitest suite passes (532 files, 10,814 tests, 3 skipped; one file skipped), and `npm run build` succeeds.
 
 ## Phase 4, third session (2026-12-25): the Mint merge and gate 5's pair rule
 
@@ -106,14 +137,14 @@ table missed it.
 
 ### What is left before switch-on
 
-- **Gate 2** is still the owner's call: (b) reaches the share but now fails three live rows (research count, the
+- **Gate 2** (decided in the fourth session: no option) was the owner's call: (b) reaches the share but now fails three live rows (research count, the
   stays, "a few soldiers, then evolve") and lengthens wars. Without (b) the share stays at about 1 coin in 5.
 - **Gate 3 in Full War** fails with or without the rule: +40 s and a Bell of 4.9% against 14:30 and 2.2%. The rule
   added about 14 s to Full, probably because the bots now take the holding sides (Juggernaut, Phalanx, Last Stand
   Drill) more often than the pushing ones (Breaker, Veterans); that cause is not measured. The next step is a pace change for Full War, designed and measured on its own; it is not in A.7's
   lever list.
 
-**Recommendation (third session):** keep the overlay with the pair rule and without a gate 2 option, as REVIEW-4
+**Recommendation (third session; the owner followed it in the fourth):** keep the overlay with the pair rule and without a gate 2 option, as REVIEW-4
 suggests, and ask the owner what "about 1 in 4" meant (all gold, or the gold a player chooses to spend). If the share
 must reach 1 in 4, (b) first needs a version that leaves the Normal and Hard bots' research pace alone; that is not
 built or measured.
@@ -442,6 +473,14 @@ re-run of the baseline reproduced phase 4's mirror numbers exactly (the sim and 
   (`researchGapTicks`, A18.5.8). (a) touches only the turret side and is the closer fit to "1 coin in 4". Written in
   A.7.
 
+### owner decision on gate 2 ("1 in 4"), answered in the merge after `92c05c9a`
+
+- *Drop the option, keep the overlay without it:* done; no option is in the overlay, and no code changed for it (see
+  "Phase 4, fourth session" for the (a)/(b) label).
+- *Finish the merge of main with REVIEW-4's resolutions:* the first merge (`af0dc1ff`) used them; main has moved
+  since, so it is merged again with the same order (drop, then Mint, then paths) and item 15's preview added beneath.
+- *Ready for review:* yes. The feedback file is not edited from here; this line is the mark.
+
 ### phase 4 round 2 (PASS, owner decisions open), answered in the merge `af0dc1ff` and the commit after it
 
 - *Two live rows for the table:* added to both gate tables: research items per side (A18.12, Standard 5-8) and the
@@ -653,8 +692,7 @@ side 1's plate pips filled right to left (now left to right), "1.5 s." broke bef
 
 ## Not done yet
 
-- Phase 4 open, for the owner: gate 2 needs a choice between (a), (b) and neither (third session: (b) reaches the
-  share but fails three live rows and lengthens wars; recommended: neither, and ask what "1 in 4" meant). Gate 3
+- Phase 4: gate 2 is decided (no option; the share stays at about 1 coin in 5 until the owner's feel check). Gate 3
   fails in Full War (+40 s, Bell 4.9% against 2.2%) and needs a pace step of its own. Gate 5 passes with the pair rule.
   With both bots thinking, a Full War's p95 is over 850 ms (the sim alone is about 200 ms): profile the bots' rank
   reads before switch-on.

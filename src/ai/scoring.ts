@@ -128,12 +128,19 @@ export interface PowerContext {
    * of a zone at half pace); 10,000 or absent = off. The sim reports the shell only for drop-1 cards.
    */
   shellBp?: number;
+  /**
+   * Drop 3 (A18.17.18, V+; `sig3.ts`): a target's extra weight in a power's value, bp (a planter with a pending charge,
+   * an enemy the own Sky Hermit's pulse marked); absent = ×1 for every target.
+   */
+  sig3Bp?: (u: SeenUnit) => number;
 }
 
-/** A target's weight in a power's value (A18.17.11): a shell ×`shellBp` (tiers V+), every other unit ×1. */
+/** A target's weight in a power's value (A18.17.11): a shell ×`shellBp` (tiers V+), every other unit ×1; drop 3's weight on top. */
 function shellWeight(v: number, u: SeenUnit, c: PowerContext): number {
   const bp = c.shellBp ?? BP;
-  return bp !== BP && (u.testudo === 'closing' || u.testudo === 'closed') ? mulBp(v, bp) : v;
+  const out = bp !== BP && (u.testudo === 'closing' || u.testudo === 'closed') ? mulBp(v, bp) : v;
+  const extra = c.sig3Bp ? c.sig3Bp(u) : BP;
+  return extra !== BP ? mulBp(out, extra) : out;
 }
 
 /** A strike target within its range plus this of an own unit is fighting and stands still. */
