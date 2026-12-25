@@ -227,7 +227,7 @@ export class Camera {
   /** The HUD chrome's insets: the lane band becomes the space between them (see `screenLayout`). */
   setInsets(insets: HudInsets | null): void {
     const a = this.insets;
-    if (a === insets || (a && insets && a.top === insets.top && a.bottom === insets.bottom)) return;
+    if (a === insets || (a && insets && a.top === insets.top && a.bottom === insets.bottom && a.bar === insets.bar)) return;
     this.insets = insets;
     const x = this.centerX;
     this.resize(this.layout.width, this.layout.height);

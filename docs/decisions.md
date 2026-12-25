@@ -4451,3 +4451,40 @@ after queue item 58). Everything below is off for players (`content.ranks.enable
   96 px shrinks the badge too.
 - **Placeholder art is gated**: `RANK_ART_PLACEHOLDER` with the switch off and the nine service frames unreleased, or
   `ranks.test.tsx` fails.
+
+## The backdrop's skylines clear the war bar as drawn (Track POLISH, job 12; WP4 visuals, WP5 render and HUD; 2026-12-25)
+
+REVIEW's item 56 note, after cloud worker C's request (`docs/requests/world56-c-hud-clearance.md`, commit c32b00b): City
+Skyline's needle ended 1.5-3 CSS px under the war bar at phone L and M, Desert Airbase's mesa about 5 px.
+- **The cause is the bar's ink, not the HUD row.** The HUD's top inset already reached the minimap strip's box (69 px
+  on a phone, 96 px on a 1280 x 720 desktop). The war bar draws past that box: its 1.5 px ink ring, and the base
+  medallions at its ends, 30 px circles on a 22 px strip (36 on 28 on a desktop). Their bottom sits 5.5 px below the
+  strip. A strip fitted 6 lu under the box (5.4 px on a phone) ended 0.6 px behind a medallion's ring.
+- **The HUD now reports the bar's drawn bottom** (`HudInsets.bar`: the strip's and the medallions' boxes plus their
+  rings, rounded up: 75 px on a phone, 102 px on a desktop). The layout carries it as `hudEdge`, and the battle view
+  tells the backdrop that edge. Unit framing keeps `top`, so the camera, the ground line and the unit scale do not
+  move.
+- **`HUD_CLEAR_LU` is 10** (it was 6). Every fitted far or mid strip now ends 10 lu (9 CSS px on a phone) under the
+  bar's drawn bottom, at phone L, M and R and at every zoom. REVIEW's floor is 8 lu. On a desktop, only Glacier
+  Valley's and Skyway Metropolis's far strips are tall enough to fit; they move from -0.6 to +9.9 lu. A phone's fitted
+  strips shrink by about 4% (k 0.66 to 0.62 on the Stone classic), toward the lane's back edge as before.
+- **The capture page takes the bar** (`insets=top,bottom,bar`), so a proof can frame as the live game does.
+  `tools/art/scene/real.mjs` still frames phones with an older tray (`69,88`) and desktops with no insets. Changing it
+  mid-round would shift every proof's before against its after, so it is a request:
+  `docs/requests/polish-proof-framing.md`.
+- **The test holds REVIEW's floor**: `backdropFit.test.ts` fails a scene whose skyline comes within 8 lu of the bar on
+  either phone size at any zoom. The desktop check uses the live desktop insets.
+
+## The Cosmic sky's "kites" are gone from main; a test keeps them out (Track POLISH, job 12; WP4 visuals; 2026-12-25)
+
+REVIEW-2's verdicts on cloud worker C's scenes saw pale V shapes, "kites", fly over Ringed Giant and Nebula Shipyard
+at every pan, as REVIEW had over Basalt Moon. They are the code star-manta flocks of `extraAmbient`
+(`src/visuals/backdrops/lighting.ts`: a diamond body with a trailing line). Main already removed them for the whole
+Cosmic age in 89f6c92 (WORLD-D's R3 batch). REVIEW-2 judged worker C's branch 3727cce, which forks from the freeze
+9dc22c4, before that commit. C's branch does not touch `lighting.ts`, so merging it keeps them out.
+- No runtime change in job 12. The board compares the same tree with and without the flocks: three scenes, phone L/M/R
+  and desktop, at two moments.
+- **`skyFlocks.test.ts` guards it**: no flocks over an age whose scenes are all in space (`SPACE_SCENES`), and flocks
+  still over every age with air. With the flocks restored the first case fails.
+- The faint mist banks (alpha 0.10-0.12, in the mid layer near the horizon) still drift in the Cosmic age. They read as
+  dust haze and REVIEW has not raised them, so they stay.
