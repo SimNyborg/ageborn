@@ -4,7 +4,7 @@ import { FixedClock } from '@/contracts/fakes/clock';
 import { LocalSaveStore, type LocalSaveStoreOptions, type Timers } from '../store.localStorage';
 import { MemoryStorage } from '../storage';
 import v1Json from './fixtures/v1.json';
-import v17Json from './fixtures/v17.json';
+import v21Json from './fixtures/v21.json';
 import capsuleLadderPreJson from './fixtures/capsule-ladder-pre.json';
 
 /** A fresh deep copy of the frozen v1 fixture (five ages; migrate it before validating). */
@@ -12,9 +12,9 @@ export function v1Fixture(): SaveDoc {
   return JSON.parse(JSON.stringify(v1Json)) as SaveDoc;
 }
 
-/** A fresh deep copy of the frozen fixture of the version this build writes (v17: the ranks' `stats.countingWins`). */
+/** A fresh deep copy of the frozen fixture of the version this build writes (v21: the Daily leaderboard's optional `board`, absent here). */
 export function currentFixture(): SaveDoc {
-  return JSON.parse(JSON.stringify(v17Json)) as SaveDoc;
+  return JSON.parse(JSON.stringify(v21Json)) as SaveDoc;
 }
 
 /**

@@ -9,6 +9,8 @@ import type { Bus } from './audio';
 import type { Locale } from './i18n';
 import type { AgeId, CapsuleTier, CardId, CosmeticKey, Foil, Rarity, Result, SkinId, SkinRarity, TeamPreset } from './ids';
 import type { Loadout, ReplayDoc } from './sim';
+import type { Command } from './commands';
+import type { MatchOutcome } from './events';
 
 /** The slots of the avatar creator's look (owner request 2026-10-07, "Make your General"). */
 export type AvatarSlot = 'face' | 'eyes' | 'brows' | 'nose' | 'mouth' | 'hair' | 'facialHair' | 'headwear' | 'top' | 'accessory' | 'background';
@@ -225,6 +227,57 @@ export interface WarPathProgress {
 }
 
 /** The whole persisted profile (DESIGN B8, A6). No real-money fields, ever (CLAUDE.md, A6.2). */
+/** A Daily difficulty (A9.1): Recruit (tier II), Veteran (V) or Warlord (VIII). */
+export type BoardDifficulty = 'recruit' | 'veteran' | 'warlord';
+
+/**
+ * What became of a leaderboard run (queue item 41, design 6.4). `started`: dealt, not ended yet; `sent`: its end is
+ * on the way (the outbox); `listed`, `unchecked`: on the board (`unchecked` before a sliced check); `checking`: the
+ * server is still checking it; `held`: it could not be checked; `practice`: it did not count.
+ */
+export type BoardRunStatus = 'started' | 'sent' | 'checking' | 'listed' | 'unchecked' | 'held' | 'practice';
+
+/** One leaderboard run on this device (this season and the last). */
+export interface BoardRunRecord {
+  date: string;
+  difficulty: BoardDifficulty;
+  attempt: string;
+  status: BoardRunStatus;
+  points?: number;
+  place?: number;
+}
+
+/** A finished run whose end has not reached the server yet; retried while its deadline lasts (design 5.10). */
+export interface BoardOutboxEntry {
+  attempt: string;
+  token: string;
+  date: string;
+  difficulty: BoardDifficulty;
+  /** The server's last moment for this end (epoch ms). */
+  deadline: number;
+  /** The player's own commands, each with the tick it was applied at. */
+  commands: [number, Command][];
+  claim: { hash: number; outcome: MatchOutcome };
+}
+
+/**
+ * The player's place on the Daily leaderboard (queue item 41, design 5.7 and 6.4; save v21). Absent until the player
+ * joins: nothing about a player who never joined is ever sent. `secret` is the board code (25 characters): the
+ * server keeps only its hash, and anyone holding it holds the place, so it is never shown unless asked for.
+ */
+export interface BoardSave {
+  secret: string;
+  publicId: string;
+  /** The call sign: two word ids and the number the server gave. */
+  sign: { a: string; b: string; n: number };
+  joinedAt: number;
+  runs: BoardRunRecord[];
+  /** At most 3. */
+  outbox: BoardOutboxEntry[];
+  /** Past seasons' places, the last 12. */
+  seasons: { key: string; place: number | null; points: number }[];
+}
+
 export interface SaveDoc {
   v: number;
   createdAt: number;
@@ -311,8 +364,12 @@ export interface SaveDoc {
    * Aeons are granted) and `notice.capsuleLadder` (the one-time Capsules tab card; cleared when closed).
    * `notice.sundial` (save v10, A6.3): the one-time "The Sundial" Capsules tab card; cleared when closed.
    * `fort.slot` (save v11, A16.14.6): the Fort slot is unlocked (War Path Bronze L4 first clear or 400 trophies).
+   * `board.age13` / `board.under13` (queue item 41): the age answer at Join allows listing, or does not (the answer
+   * itself never leaves the device and is not kept).
    */
   flags: Record<string, boolean>;
+  /** The Daily leaderboard (queue item 41; save v21): absent until the player joins. */
+  board?: BoardSave;
 }
 
 /**

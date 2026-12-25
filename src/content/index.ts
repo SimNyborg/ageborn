@@ -40,6 +40,7 @@ export { ranksPreview } from './ranks';
 export { isCosmeticReleased, isReleased, unreleasedIds } from './release';
 export { FLAG_REGIONS } from './raw/nationalFlags';
 export { ageCapsuleStacksFor, capsuleTierFor, usesAllAgesTable } from './capsuleTiers';
+export { CALL_SIGN_BLOCKED_NUMBERS, CALL_SIGN_FIRST, CALL_SIGN_FIRST_BY_AGE, CALL_SIGN_NUMBERS, CALL_SIGN_SECOND } from './callSigns';
 export * from './keys';
 
 // The signature drops the live game does not play yet (`contentFor`, their overlays and counter matrices) are a
