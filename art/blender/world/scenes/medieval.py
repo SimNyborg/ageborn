@@ -1775,9 +1775,12 @@ def mm_mid(st, P):
     # leaning standing stone beyond it
     gcl, gc2 = pt.g(mixc(MM["moss_dk"], MM["moss"], 0.45), outline=0.0, highlight=False), pt.g(mixc(MM["moss_dk"], MM["dark"], 0.3), outline=0.0,
                                                                                                highlight=False)
-    _mm_hawthorn(gtr, gcl, gc2, -72, 44, G.at(-72, 44, 38.0) - 2.0, 170, seed=141, side=1, open_=True,
+    # (POLISH job 12's war-bar clearance: with every phone far strip fitted about 5.5% smaller, the abbey slid 20-22%
+    # behind the hawthorn's lee crown at the left base) the tree and its mark 36 lu further to windward, its build as
+    # item 56's review passed it
+    _mm_hawthorn(gtr, gcl, gc2, -108, 44, G.at(-108, 44, 38.0) - 2.0, 170, seed=141, side=1, open_=True,
                  gtw=pt.g(mixc(MM["bark"], MM["dark"], 0.3), outline=0.0, highlight=False))
-    st.mark("hawthorn", "near", (-96, 30, 40), (96, 60, 190))
+    st.mark("hawthorn", "near", (-132, 30, 40), (60, 60, 190))
     _sarsen(pt.g(MM["stone"], outline=0.5), 128, 40, G.at(128, 40, 38.0) - 1.0, 28, 16, 84, seed=141, lean=7, yaw=-8)
     pt.g(MM["lichen"], outline=0.0).blob((134, 31.4, 98), (7.0, 0.8, 4.2), p=2.0, rot=(0, 20, 0))
     # the shepherd's bothy (x 1080): rubble walls in courses with quoins, a thatched gable roof (the ridge along its length,

@@ -92,8 +92,8 @@ interface Opts extends CaptureOptions {
   maxAbove: number | null;
   /** Lu the camera may show past each world end (the art runs a little further than the battle camera shows). */
   edge: number;
-  /** The battle HUD's insets to frame under (`insets=top,bottom`), or none. */
-  insets: { top: number; bottom: number } | null;
+  /** The battle HUD's insets to frame under (`insets=top,bottom[,bar]`), or none. */
+  insets: { top: number; bottom: number; bar?: number } | null;
 }
 
 function pageOptions(search: string): Opts {
@@ -118,10 +118,14 @@ function pageOptions(search: string): Opts {
   };
 }
 
-/** `insets=top,bottom` (CSS px): the battle HUD's measured insets, so a capture frames the backdrop as under the HUD. */
-function hudInsets(v: string | null): { top: number; bottom: number } | null {
+/**
+ * `insets=top,bottom[,bar]` (CSS px): the battle HUD's measured insets, so a capture frames the backdrop as under the
+ * HUD; `bar` is the war bar's drawn bottom, which the backdrop's strips fit under (it defaults to `top`).
+ */
+function hudInsets(v: string | null): { top: number; bottom: number; bar?: number } | null {
   const n = (v ?? '').split(',').map(Number);
-  return n.length === 2 && n.every((x) => Number.isFinite(x) && x >= 0) ? { top: n[0]!, bottom: n[1]! } : null;
+  if ((n.length !== 2 && n.length !== 3) || !n.every((x) => Number.isFinite(x) && x >= 0)) return null;
+  return n.length === 3 ? { top: n[0]!, bottom: n[1]!, bar: n[2]! } : { top: n[0]!, bottom: n[1]! };
 }
 
 /** Stamps commands for the next tick, as the session does. */

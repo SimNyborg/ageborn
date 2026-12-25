@@ -41,7 +41,7 @@ NO_RETIME = True
 
 # the head (Track FACES, item 55 T-R2): the Stone round face: jowls, a snub nose, smiling crescent eyes
 HEAD_TYPE = H.card("stone", "round", nose="snub", hair=None, beard=None, marks=(), mouth="smile", tone=None)
-SKIN = "#C9A385"
+SKIN = H.tone("umber")    # (Track FACES, the deep complexions, 2026-12-24; was #C9A385)
 HAIR = "#2F2723"
 FUR = "#857664"
 BOOT = "#7A6656"
@@ -51,7 +51,7 @@ BALL_HI = "#A88E74"
 BONE = "#EDE3C8"
 # W1 (the detail standard)
 HAIR_LT = "#54463E"       # lighter strands in the braid and the hair (31 levels over it)
-CHEEK = "#B98F72"         # a ruddy cheek and ear (19 levels under the skin)
+CHEEK = H.rosy(SKIN, 0.3)  # a ruddy cheek and ear: the kit's rose for this skin (was #B98F72, 19 levels under #C9A385)
 STONE = "#8E8A80"         # the stones peeking out of the bolas' leather wraps, the necklace
 STONE_HI = "#B4AFA6"
 LEATHER_DK = "#56412F"

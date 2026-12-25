@@ -40,6 +40,28 @@ describe('world framing under the HUD (3.1)', () => {
     expect(framed.groundY).toBeCloseTo(plain.groundY, 6);
   });
 
+  it("reports the war bar's drawn bottom as the HUD's edge for the backdrop, and frames units by the top inset alone", () => {
+    // without the HUD's measure the edge is the top bar; with insets but no bar, the top inset
+    expect(screenLayout(844, 390).hudEdge).toBe(screenLayout(844, 390).topBarH);
+    expect(screenLayout(844, 390, PHONE).hudEdge).toBe(PHONE.top);
+    // the bar's base medallions reach below the strip: the edge follows them, the units' framing does not
+    const withBar = screenLayout(844, 390, { ...PHONE, bar: PHONE.top + 6 });
+    expect(withBar.hudEdge).toBe(PHONE.top + 6);
+    expect(withBar.topBarH).toBe(PHONE.top);
+    expect(withBar.scale).toBeCloseTo(screenLayout(844, 390, PHONE).scale, 9);
+    expect(withBar.groundY).toBeCloseTo(screenLayout(844, 390, PHONE).groundY, 9);
+    // a bar above the top inset never lifts the edge over it
+    expect(screenLayout(844, 390, { ...PHONE, bar: 10 }).hudEdge).toBe(PHONE.top);
+  });
+
+  it('the camera takes the bar with the insets', () => {
+    const cam = new Camera();
+    cam.resize(844, 390);
+    cam.setInsets(PHONE);
+    cam.setInsets({ ...PHONE, bar: PHONE.top + 5 });
+    expect(cam.layout.hudEdge).toBe(PHONE.top + 5);
+  });
+
   it('the camera takes the insets and keeps its centre in bounds', () => {
     const cam = new Camera();
     cam.resize(844, 340);

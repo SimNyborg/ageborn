@@ -70,7 +70,7 @@ LOOK_RIM = dict(IW.RIM_SOLDIER, lift=0.42)   # a softer rim (its edge light coun
 # the head (Track FACES, item 55 T-R2): the Industrial elder with a pointed nose, wide manic eyes with tiny pupils and
 # bushy white brows under his own wild white hair, grinning: the scientist, a lean build
 HEAD_TYPE = H.card("industrial", "elder", hair=None, beard=None, moustache=None, nose="pointed", eyes="wide", lid=0.0,
-                   pupil_k=0.6, brow="bushy", brow_w=1.4, mouth="grin", tone="porcelain")
+                   pupil_k=0.6, brow="bushy", brow_w=1.4, mouth="grin", tone="ebony")
 BUILD = "lean"
 SKIN_PALETTE = H.tone_palette(HEAD_TYPE, I.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = IW.kinds({I.SKIN: "skin", WHITE: "fur", I.CREAM: "cloth", KI.CREAM: "cloth", GREY: "cloth",
