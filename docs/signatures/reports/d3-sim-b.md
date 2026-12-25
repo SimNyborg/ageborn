@@ -5,6 +5,11 @@ Branch `d3-sim-b` from `main-ipy06f` at 6159b8b (M0 merged: `src/contracts/conte
 
 ## Status (newest first)
 
+**DONE d3-sim-b.** K3b is complete behind the switch. Review round 4 PASS; bf2a9ad is on `main-ipy06f` (8c06af0e).
+Still to review and merge: the K3a follow-ups in f46f8a21 (tests and docs only, no rule changed).
+
+- 2026-12-25 ~19:05 UTC: Review round 4 PASS. Merged `main-ipy06f` (8c06af0e) into this branch (1d7a5ce5), no
+  conflict; `src/sim`, `src/ai`, `src/content`: 130 files, 2,124 tests green; typecheck and `eslint src/sim` clean.
 - 2026-12-25 ~18:30 UTC: **Merged K3a** (`main-ipy06f` baa4de7d, SIM-A3's Fuse and Dive). Only conflict:
   `docs/decisions.md` (SIM-A3's section kept). Both tracks' hooks stand in `abilities.ts` (A's `diveSearch` before my
   `primedStep`), `observe.ts` (my `sig3bView`, then A's `sig3aView`, as on main), `state.ts` and `rules.ts`.
@@ -57,7 +62,9 @@ Branch `d3-sim-b` from `main-ipy06f` at 6159b8b (M0 merged: `src/contracts/conte
 | fd8be91c | Merge `main-ipy06f` (b4be0cc0), after review round 3 PASS |
 | 39c5954e | Report: round 3 PASS, full suite and build on the new merge |
 | 8156c312 | Merge `main-ipy06f` (baa4de7d) with K3a |
-| (this push) | K3a follow-ups: real dives in the primed tests and the 80-unit battle |
+| f46f8a21 | K3a follow-ups: real dives in the primed tests and the 80-unit battle |
+| 1d7a5ce5 | Merge `main-ipy06f` (8c06af0e), after round 4 PASS |
+| (this push) | Report: DONE |
 
 ## How to use each kind (for CONTENT-3, VIEW-3, AI-3, GATES-3)
 
