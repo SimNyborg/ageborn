@@ -165,7 +165,10 @@ power source line names the level as the map shows it ("War Path · Future 13" f
 and Star Cloak read "Beat the Moon boss on Normal" and "All 3 stars in the Moon chapter"; the Bolt Buoy wording is
 fixed above; the build decisions are in `docs/decisions.md`.
 
-Live is unchanged: the 36 matches are identical to origin (rerun after this push), the live, drop-1 and drop-2
+Then merged `origin/main-ipy06f` again (06266742; only docs and `tools/signatures` changed). Checks before the push:
+typecheck and lint clean; the full vitest suite, 502 files, 10,454 passed, 3 skipped, none failed; `npm run build`
+green. Live is unchanged: the 36 matches are identical to `origin/main-ipy06f` at 06266742 (the reference rerun on
+that commit), the live, drop-1 and drop-2
 counter files are up to date, and no golden or `SIM_VERSION` changed.
 
 ## Summary
