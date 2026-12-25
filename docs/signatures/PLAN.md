@@ -860,9 +860,11 @@ Release run 3 measured 4b84628 (F1e merged). The table is `reports/rel3/reports/
 3. The starter shovers (Bonker, Hoplite) stay a little stronger than today's.
 4. Two War Path levels got harder for a new player: Ledger's Medieval level 2 by about 12 points, and Moss's Bronze
    level 3 by about 8. Kettle's level is fixed.
-   - The lead's reading: both levels' bots now field formations and answers they did not have, so a player who has not
-     yet learned the new chips loses more there.
-   - The lever, if the owner wants it: ease those two levels' bot tier by one step.
-5. Braced spears no longer break a charging wedge as well as they did. A fix is ready for the first pass after the
-   switch-on.
+   - The lead's reading, from SIG-CONTENT's traces (`docs/signatures/reports/f1-wp.md`): Ledger's level comes mostly
+     from the Kennel Master's hounds (+6.5), the card in item 2, so its fix in the first pass should ease that level
+     too. Easing the bot's tier failed both ways there.
+   - Moss's level was −24 before SIG-AI's gate on Moss's own style. What is left (−8) was accepted in F1e; its cause is
+     not traced.
+5. Braced spears no longer break a charging wedge as well as they did. A fix (the wedge's second hit stops at a braced
+   front) is planned for the first pass after the switch-on.
 6. Held balls of shooters behind a line of footmen win a little more often in Short War than today.
