@@ -5,6 +5,9 @@ Brief: `docs/signatures/PLAN-2.md` section 8.3, "F2-CONTENT" (with 8.1 items 4, 
 
 ## Status (newest first)
 
+- 2026-12-25: **job 2, round 2's numbers** (`f2-lead` 5b68f969, matrix `sig2-08564c53`, merged): section "Job 2,
+  round 2". One shared string needed a decision (the War Cry's range), taken as below and flagged to the lead.
+
 - 2026-12-25: **job 2, round 1's numbers** (the lead's `f2-lead` 72c7088, matrix `sig2-1ae4952b`, merged): the texts
   and the pinned tests follow the data. Section "Job 2".
 
@@ -64,10 +67,31 @@ Every number below read from the data on 72c7088 (`drop2.ts`):
   string integrity tests, golden, the card detail, keyword chip, tray and caption tests, GATES' drop-2 and static
   tests): 1,031 passed, 1 skipped.
 
+## Job 2, round 2 (`f2-lead` 5b68f969)
+
+| Key | Before | After | Data |
+|---|---|---|---|
+| `card.grand_marshal.sig.desc` | Every 10 s he orders the advance ... and he calls a cannonball onto the nearest enemy within 400 just as often. | Every 8 s he orders the advance ... and every 10 s he calls a cannonball onto the nearest enemy within 400. | War Cry 8,000 ms; the call-in keeps today's 10,000 ms, so "just as often" became false |
+| `kw.warCry.rule` (shared by drops 1 and 2) | Every 9-12 s it calls out ... | Every 8-12 s it calls out ... | drop 1's criers 9, 10 and 12 s; drop 2 adds the Marshal at 8 s |
+
+- **The War Cry's range is a shared string.** "9-12 s" is wrong for drop 2's Marshal; "8-12 s" is true for every
+  crier of both drops (drop 1's three lie inside it), so it names no number that is wrong for one drop. The drop-1 test
+  now builds the range from the criers of both drops that show the rule. Flagged to the lead: the other choice is a
+  per-drop keyword text, which needs a key mechanism the overlay does not have.
+- **Momentum's +25% pace** (drop 2's Cuirassier and Steam Golem): no text names the pace (the cards say "faster",
+  `kw.momentum.rule` "it moves faster"), so nothing changes; a new test pins that the shared rule names no percentage.
+- No text change: the Voltigeurs' damage 18, the Highlander's HP 330, the Iron Mantlet's Cover 1,500 bp (no text names
+  them).
+- **Pins:** the two chargers' `chargeSpeedBp` 2,500, the Marshal's War Cry 8,000 ms, the Iron Mantlet's 1,500 bp; the
+  Marshal's call-in period read from its own `callStrike`.
+- **Checks:** both `tsc` projects 0, `eslint` 0 (the drop-1 and drop-2 tests), vitest 36 files, 1,031 passed, 1 skipped.
+
 ## Commits
 
 | Commit | What |
 |---|---|
 | a41cd51 | Job 1: the four live texts, the test, the decisions entry, this report |
 | db28c7a | Merge `f2-lead` 72c7088 (round 1's numbers, matrix `sig2-1ae4952b`) |
-| (next) | Job 2: round 1's texts and pinned tests |
+| 5aa304b | Job 2: round 1's texts and pinned tests |
+| (merge) | `f2-lead` 5b68f969 (round 2, matrix `sig2-08564c53`) |
+| (next) | Job 2: round 2's texts and pinned tests |

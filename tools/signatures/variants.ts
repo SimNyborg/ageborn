@@ -15,6 +15,10 @@
  * - `cover.off`: every card without its Cover, as above (a diagnosis of what Cover adds to a proxy, G5).
  * - `revert.<card>`: `<card>` (and its summon) back to the reference content's rules: one drop change undone (G5's
  *   ablation).
+ * - `holdback.<card>[+<card>...]`: the drop's raider hold-back (A18.17.12, `HELD_BACK` in `drop1.ts` and `drop2.ts`):
+ *   each named raider keeps the reference content's rules (no `raider` ability, today's HP and text) under the drop's
+ *   Raider chip (its `signature`), as the content builds a held-back raider. The counter matrix stays the drop's (a
+ *   release with the hold-back regenerates it). F2's cloud round 2 measures drop 2's two late raiders this way.
  * - `live`: the reference content's tables under the drop's name (G5's ablation, G1's live rows: every drop change
  *   undone at once). The reference is the content just below the base's drop (`referenceContent`): the live content
  *   for drop 1, drop 1's content for drop 2 (PLAN-2 6.7; the live content once drop 1 is switched on).
@@ -102,6 +106,7 @@ export function isVariantId(id: string): boolean {
   if (k && (OFF_KINDS as readonly string[]).includes(k[1] as string)) return k[1] !== 'spotting' || k[2] === undefined;
   const m = /^links\.off\.(\w+)$/.exec(id);
   if (m) return (LINK_FORMATIONS as readonly string[]).includes(m[1] as string);
+  if (/^holdback\.[a-z0-9_]+(?:\+[a-z0-9_]+)*$/.test(id)) return true;
   return /^(?:line|cover\.off|revert|today)\.[a-z0-9_]+$/.test(id);
 }
 
@@ -146,6 +151,19 @@ function build(base: CompiledContent, id: string): CompiledContent {
     const units = { ...base.units, [card]: was };
     // a summoner's changed summon goes back with it
     for (const a of was.abilities) if (a.kind === 'summon' && ref.units[a.card]) units[a.card] = ref.units[a.card] as (typeof units)[CardId];
+    return { ...base, units };
+  }
+  const held = /^holdback\.([a-z0-9_+]+)$/.exec(id);
+  if (held) {
+    const ref = referenceOf(base);
+    const units = { ...base.units };
+    for (const card of (held[1] as string).split('+') as CardId[]) {
+      const was = ref.units[card];
+      const now = base.units[card];
+      if (!was || !now) throw new Error(`variant ${id}: "${card}" is not a unit of both contents`);
+      if (now.signature?.family !== 'raider') throw new Error(`variant ${id}: "${card}" is not one of the drop's raiders`);
+      units[card] = { ...was, signature: now.signature };
+    }
     return { ...base, units };
   }
   const today = /^today\.([a-z0-9_]+)$/.exec(id);

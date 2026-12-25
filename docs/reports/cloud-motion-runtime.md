@@ -185,7 +185,7 @@ that they are in contact and once that the fight is over). One existing case in 
 clubs, about the head room) runs without the guard room now, because its idle frame holds the club 60 lu out over a
 45 lu swing, which the room would otherwise act on.
 
-## Step 5: R3 and R4 (R2 and R5 not done)
+## Step 5: R3 and R4 (R2 and R5: see "R2 and R5" below)
 
 **R3, the hover bob by size.** Every flyer used to bob 2.5 lu with a 1.2-1.6 s period, so a mothership bobbed like a
 drone. Now `hoverMotion(heightLu, spread)` sets both: a 40 lu drone 3 lu every second, a 200 lu craft 1 lu every
@@ -284,9 +284,44 @@ duel holds its slot; the nudge never swaps neighbours in clusters of 2 to 20.
 **Dev page.** The capture page's `units()` now also reports `dx`, the drawn x on screen, and `staging()` returns the
 view's staging read-out (which gained `stageX`, `spread` and `sizeLu`), so presentation offsets can be measured.
 
+## R2 and R5 (finished in round 2, after DONE; not reviewed)
+
+REVIEW closed the job ("DONE motion-runtime", step 2 round 3 PASS, R2 and R5 accepted as deferred) while these two
+were under way, so they were pushed afterwards and have not been reviewed. The orchestrator merged 9f0c09f, which
+does not include them. They need their own review before a merge.
+
+**R2, step-and-stop** (`atlas.ts` frame lock, `atlasMotion.ts` `stepStopSpeed`, `stepStopLagLu`, `walkContactSteps`).
+A walk cycle can stretch to 3x its authored length, so it follows the ground down to a third of its natural speed.
+Below that a slowed walk skated: the feet moved faster than the body. Now a legged walker slower than that takes
+one step at the slowest cycle, with the body moving frame by frame at the feet's pace, and stands on the next contact
+frame (both feet down; the sheet's walk contacts, else the cycle's two halves) while the sim walks on. The next
+step starts once it has fallen `(clamp - speed) x cycle / 2` behind, which brings the body onto its sim x just as
+that step ends. On average it keeps the sim's pace, never runs ahead and is never more than half a stride behind.
+At the clamp the stand shrinks to nothing, so the change from a plain walk is seamless. A unit that slows into it
+mid-stride finishes the step under way first, and a unit that speeds up again hands its lag to the frame lock's
+catch-up instead of jumping. Where it shows: card speeds are about 0.8x the sheets' natural speeds, so a plain
+march never gets there. It shows when a walker brakes into a queue or into its stand-off (the walk follows the
+drawn speed, which eases to zero). Tests (`motionRuntime.test.ts`, the first two fail on the old view): at half
+the slowest pace it stands between steps, keeps the sim's pace on average and lags at most half a stride; the body
+moves forward only, by a whole frame of the feet (6 lu here, not the 3 lu a slowed walk would give); at or above
+the slowest pace it never stands. I have no clear live image of this: the braking lasts a few frames, and stills
+do not show feet keeping pace. The test is the evidence.
+
+**R5, eased row change with a step** (`battleView.ts`). The depth-row slide was a constant 90 lu/s with a hard stop.
+It is now a critically damped spring (half-life 70 ms) capped at the same 90 lu/s, so a row change starts from rest
+and settles into its row (`r5-row-ease-curve.jpg`: three units of a live Stone melee settling into their rows,
+before dashed, after solid). A standing ground unit that crosses to another row also takes a little step, a lift
+over the move: 1.6 lu for a small body, 1 for a medium one and 0.5 for a beast. There is no lift for a walker (it
+already steps), a flyer, a falling body, a unit in melee contact (it shuffles rows mid-swing) or a drift under 2 lu.
+The lift is drawn only; the depth sort and the row stay on the unit's own y. The testudo row bug that made me revert
+R5 in round 1 does not trip this version: render's tests pass. Live, a 36-unit melee showed the same number of row
+reversals before and after (17 at most per unit in 25 s), so the spring adds no wobble. Those reversals are the
+staging's own and are still there to fix (question 3). Tests: `rowSlide.test.ts` (eases in and out within the old
+top speed, no overshoot, about as quick; the lift, most at mid-move, smaller for heavy bodies; no lift where none
+belongs).
+
 ## Not done yet
 
-- R2 (step-and-stop) and R5 (eased row slide with a step), see step 5.
 - C6's `ready` clips (batch 1 renders them; the hook is ready); the pikes (REVIEW: fix at the source in batch 1).
 - The Sky Fortress splash held until the wreck lands (REVIEW's step 4 note 2).
 - The pile of attackers on one foe (outside the drawn spread; contact solver).
@@ -298,10 +333,9 @@ view's staging read-out (which gained `stageX`, `spread` and `sizeLu`), so prese
 2. C6: pikes and spears still pass through the other body in a duel, because the staging may draw a unit at most
    22 lu back (12 forward) of its sim x, far short of a pike's stand-off. Raise the clamps for long weapons (and
    accept drawn bodies further from the sim x), wait for the `ready` clips with lowered guards, or leave it?
-3. R5 found a bug that is already there: a closed testudo's row targets cycle through five rows on every sim tick
-   (`signatureFeel.ts` `shellLayout` and the staging's sticky rows). Should a follow-up fix that first and then
-   redo R5's eased slide?
-4. R2: is the step-and-stop worth its own job now that R1 gives queued units different phases?
+3. The staging's row targets reverse often in a melee (up to 17 times in 25 s per unit), and a closed testudo's cycle
+   on every tick (`signatureFeel.ts` `shellLayout` and the sticky rows). R5 eases each change but does not remove
+   them. Should a follow-up make the rows stickier?
 
 ## Final checks
 
@@ -313,11 +347,12 @@ with a slightly different period each (R3). Evidence images total about 1.7 MB.
 
 ## Summary
 
+REVIEW: every step passed, DONE motion-runtime (9f0c09f merged into main-ipy06f).
+After DONE, not reviewed: round 2 also finishes R2 (step-and-stop below the slowest walk cycle) and R5 (eased row change with a small step).
 Round 2: the drawn spread is sized from the drawn body and follows the staging's own order, so the two spreads add up (three Bonkers at one x: 47 to 70 px apart at phone scale).
 Round 1: the three FIX sections are answered (Gyrocopter tip by list, drawn crowd spread, half-width turn).
 Steps done: C11 (dead flyers fall and crash), R1 (per-unit loop phase, including a walk after idle or an attack),
 R6 (the cheer by body type, on each unit's own beat), C6's ready-loop hook (plus the guard room, which no shipped
-sheet needs today), R3 (hover by size) and R4 (the turn as a hop, staggered). Not done: R2 (step-and-stop) and R5
-(eased row slide, reverted because of a testudo row bug that is already there), the `ready` clips (batch 1) and the
-pike clamps (question 2). The last pushed commit is named in the push log of branch `motion-runtime`.
+sheet needs today), R3 (hover by size) and R4 (the turn as a hop, staggered). Not done: the `ready` clips (batch 1), the pike clamps
+(question 2) and the Sky Fortress splash hold. The last pushed commit is named in the push log of branch `motion-runtime`.
 

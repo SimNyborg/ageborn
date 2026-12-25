@@ -94,6 +94,10 @@ import {
   cheerPose,
   type CheerKind,
   loopStepAt,
+  stepStopLagLu,
+  stepStopSpeed,
+  STEP_STOP_EXIT_SHARE,
+  walkContactSteps,
   mergeExtras,
   pickAttackVariant,
   plantsFeet,
@@ -1800,6 +1804,11 @@ class AtlasUnitView implements UnitView {
   private lockStep = -1;
   private lockShift = 0;
   private lockLag = 0;
+  /** Item 57 R2: below the slowest cycle the walk steps and stops (`ssOn`); `ssStepping` while a step plays. */
+  private ssOn = false;
+  private ssStepping = false;
+  /** The step the current step-and-stop step started on (it stops on the next contact frame after it). */
+  private ssFrom = -1;
   private lastRootX = 0;
   private lastWalkStep = -1;
   private footfalls = 0;
@@ -3153,7 +3162,9 @@ class AtlasUnitView implements UnitView {
     if (animDt > 0 && !this.frozenPose) {
       // (a stance locked from the guard holds its lock's start while an action covers it: it locks once that ends)
       const held = this.action !== null && this.base !== null && this.base.t === 0 && this.base.loopFrom > 0 && RELOCK_STANCES.has(this.base.anim);
-      if (this.base && !held) this.base.t += animDt * (this.base.name === 'walk' ? this.walkDir : this.base.name === 'idle' ? weary.idleRate : 1);
+      // item 57 R2: a step-and-stop stands on its contact frame between steps (the walk's clock waits)
+      const standing = this.ssOn && !this.ssStepping && this.base?.name === 'walk';
+      if (this.base && !held && !standing) this.base.t += animDt * (this.base.name === 'walk' ? this.walkDir : this.base.name === 'idle' ? weary.idleRate : 1);
       if (this.action) {
         this.action.t += animDt;
         // attack_alt plays only while the unit stands (R3)
@@ -3725,19 +3736,50 @@ class AtlasUnitView implements UnitView {
       // that slows into its stand-off or out of one never skates (review A, S1; the battle view retimes the walk to the
       // drawn speed through `setGait`)
       const drawnRoot = this.rootX + this.offsetX;
+      // item 57 R2: slower than the slowest cycle can follow, the walk steps and stops instead of skating
+      const clamp = tr.anim === 'walk' ? stepStopSpeed(this.naturalSpeed('walk')) : 0;
+      const speed = Math.abs(this.gaitV ?? 0);
+      const ssWas = this.ssOn;
+      this.ssOn = clamp > 0 && speed > 1e-3 && speed < (this.ssOn ? clamp * STEP_STOP_EXIT_SHARE : clamp);
+      if (!ssWas && this.ssOn) {
+        // slowing into it mid-stride: the step under way finishes on the next contact frame, then the unit stands
+        this.ssStepping = true;
+        this.ssFrom = -1;
+      } else if (ssWas && !this.ssOn) {
+        // back to a plain walk: the body's lag melts away instead of jumping onto the sim x
+        this.lockLag += this.lockX - drawnRoot;
+        this.lockX = drawnRoot;
+        this.ssStepping = false;
+      }
+      const worldDir = this.poseFacing * (this.gaitV !== null && this.gaitV < 0 ? -1 : 1);
+      const ssLagMax = Math.max(FRAME_LOCK_MAX_LU, stepStopLagLu(clamp, 0, tr.durationMs) + 4);
       if (this.lockStep < 0) {
         // the walk starts from where the body is drawn; the carried offset melts away while walking
         this.lockLag = this.lockShift;
         this.lockX = drawnRoot;
         this.lockStep = i;
+        this.ssStepping = false;
       } else if (i !== this.lockStep) {
-        const { sinceMs } = loopStepAt(tr.steps, tr.durationMs, tr.t, this.walkDir);
-        this.lockX = drawnRoot + frameLockOffset(this.poseFacing * (this.gaitV ?? 0), sinceMs);
+        if (this.ssOn) {
+          // a step at the slowest cycle: the body moves with the feet, frame by frame, never past where it is drawn
+          const k = tr.durationMs / Math.max(1e-6, tr.steps.reduce((a, b) => a + b, 0));
+          const frameMs = (tr.steps[this.lockStep] ?? 0) * k;
+          const next = this.lockX + (worldDir * clamp * frameMs) / 1000;
+          this.lockX = (drawnRoot - next) * worldDir < 0 ? drawnRoot : next;
+          if (this.ssStepping && i !== this.ssFrom && walkContactSteps(tr.steps.length, this.sheet.clips['walk']?.contacts).includes(i)) this.ssStepping = false;
+        } else {
+          const { sinceMs } = loopStepAt(tr.steps, tr.durationMs, tr.t, this.walkDir);
+          this.lockX = drawnRoot + frameLockOffset(this.poseFacing * (this.gaitV ?? 0), sinceMs);
+        }
         this.lockStep = i;
+      }
+      if (this.ssOn && !this.ssStepping && (drawnRoot - this.lockX) * worldDir >= stepStopLagLu(clamp, speed, tr.durationMs)) {
+        this.ssStepping = true;
+        this.ssFrom = i;
       }
       this.lockLag = Math.abs(this.lockLag) < 0.05 ? 0 : easeExp(this.lockLag, 0, dtMs, FRAME_LOCK_CATCH_UP_TAU_MS);
       let off = this.lockX - drawnRoot;
-      if (Math.abs(off) > FRAME_LOCK_MAX_LU) {
+      if (Math.abs(off) > (this.ssOn ? ssLagMax : FRAME_LOCK_MAX_LU)) {
         this.lockX = drawnRoot;
         off = 0;
       }
