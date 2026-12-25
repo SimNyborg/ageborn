@@ -4943,7 +4943,7 @@ as questions for the lead):
 - **Order inside a pulse** is per enemy in the pulse's own enemy order: strip, switch, stun.
 - **Primed is timers only** (a stunned card whose cycle is ready stays primed); a card's cycle is the first of its
   `dive`, `emp` and `timeStop`; a diver also waits for its side's lockout (`diveLockTick` read as the tick the lockout
-  ends, to confirm with SIM-A3). The event is emitted at the end of step 7, after every cycle has fired, so a cycle
+  ends, confirmed on K3a's merge: `dive.ts` sets it to the lock tick plus the lockout). The event is emitted at the end of step 7, after every cycle has fired, so a cycle
   that comes back and fires on the same tick (a foe still close) emits nothing. The observation reads the list the
   last pass wrote (`ctx.primedOn`, presentation state, never hashed), so it says exactly what the last event said; a
   card that dies leaves the list without an event.

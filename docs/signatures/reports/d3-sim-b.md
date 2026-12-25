@@ -5,6 +5,16 @@ Branch `d3-sim-b` from `main-ipy06f` at 6159b8b (M0 merged: `src/contracts/conte
 
 ## Status (newest first)
 
+- 2026-12-25 ~18:30 UTC: **Merged K3a** (`main-ipy06f` baa4de7d, SIM-A3's Fuse and Dive). Only conflict:
+  `docs/decisions.md` (SIM-A3's section kept). Both tracks' hooks stand in `abilities.ts` (A's `diveSearch` before my
+  `primedStep`), `observe.ts` (my `sig3bView`, then A's `sig3aView`, as on main), `state.ts` and `rules.ts`.
+  `primedReady` matches the real dive: `diveReadyTick` is the cooldown end, `diveLockTick` the lockout end (lock tick
+  plus lockout), and the search locks in step 7 before `primedStep`, so a lock turns primed off on its own tick.
+  K3a follow-ups done: the dive primed test uses a real dive (bomber locks, its side's lockout holds the strafer; off
+  both on the lock tick, the strafer back at +40, the bomber at +120) and a new test keeps a diver with too small a
+  crowd primed; the every-tick agreement battle no longer touches a timer and checks real dives happen; the 80-unit
+  battle gains a primed Dive Bomber per side every 12 s (22 dives). Mutations: dropping the lockout or the cooldown
+  check in `primedReady` fails the tests.
 - 2026-12-25 ~17:35 UTC: **Review round 3 PASS**; e0656c2 is merged on `main-ipy06f` (c371bf58). Merged
   `main-ipy06f` (b4be0cc0) into this branch as asked (only conflict: `docs/decisions.md`, main's new sections kept).
   The ruling-7 comment nit was already done in 81c90e42 and is in this push. Against main the branch now differs only
@@ -45,7 +55,9 @@ Branch `d3-sim-b` from `main-ipy06f` at 6159b8b (M0 merged: `src/contracts/conte
 | 81c90e42 | Merge of `main-ipy06f` 06266742; the lead's rulings 14.1 (items 6 and 7) |
 | bf2a9ad6 | Report: full suite and build on the merged tree |
 | fd8be91c | Merge `main-ipy06f` (b4be0cc0), after review round 3 PASS |
-| (this push) | Report: round 3 PASS, full suite and build on the new merge |
+| 39c5954e | Report: round 3 PASS, full suite and build on the new merge |
+| 8156c312 | Merge `main-ipy06f` (baa4de7d) with K3a |
+| (this push) | K3a follow-ups: real dives in the primed tests and the 80-unit battle |
 
 ## How to use each kind (for CONTENT-3, VIEW-3, AI-3, GATES-3)
 
@@ -125,7 +137,7 @@ New files: `src/sim/sig3bRules.ts`, `src/sim/primed.ts`, `src/sim/systems/hardli
 `src/sim/test/signatures3bHelpers.ts`, `src/sim/test/signatures3b.{hardlight,small,primed,inert}.test.ts`.
 `rules.ts`, `units.ts` and `hashState.ts` are untouched: M0's stubs, slots and tags are enough.
 
-## Tests (64)
+## Tests (65)
 
 - **Hardlight (12):** a mech trooper is switched before it is stunned (strip, switch, stun; review round 1); a shot in the switch tick passes (no glance, the full laser) while the built EMP leaves it
   glancing; the off event's fields, its place after the pulse, the slot, the coverers and the observation; on again on
@@ -140,11 +152,12 @@ New files: `src/sim/sig3bRules.ts`, `src/sim/primed.ts`, `src/sim/systems/hardli
   foe hit per shell, against the heap; side 1 mirrored; no RNG drawn; compiles only with volley ≥ 2); the splash
   stagger (primary only, spoiled, Focus reset, no push; every third shell; none without a shove; no splash shover in
   any content).
-- **Primed (9):** the EMP Saboteur, the Clock Titan and the Sky Hermit (on at spawn, off on the fire tick, on after 8,
-  15 and 14 s, the observation agreeing each tick); the Dive Bomber and the Strafer with their cooldown and the side
-  lockout set by hand (the dive search is SIM-A3's); a same-tick refire emits nothing; a stunned card stays primed; a
+- **Primed (10):** the EMP Saboteur, the Clock Titan and the Sky Hermit (on at spawn, off on the fire tick, on after 8,
+  15 and 14 s, the observation agreeing each tick); the Dive Bomber and the Strafer on a real dive (SIM-A3's search: off
+  both on the lock tick, the strafer back when the side lockout ends, the bomber when its cooldown ends); a diver
+  with too small a crowd stays primed; a same-tick refire emits nothing; a stunned card stays primed; a
   dying card leaves silently; unprimed cards emit nothing; event and observation agree on every tick of a 2,400-tick
-  two-sided battle with deaths.
+  two-sided battle with deaths and real dives (no timer set by hand).
 - **Inert (21):** twelve scripted wars (live, drop-1 and drop-2 content; Modern, Future, Cosmic and a five-age mix,
   which run the live EMP Saboteur, Clock Titan, healers and Gravity Sage) and six full scripted matches: no
   `hardlight` or `primed` event, no `coverOff` or `primed` field, no `coverOffUntil` slot and no `ctx.primedOn` in any
@@ -156,25 +169,20 @@ New files: `src/sim/sig3bRules.ts`, `src/sim/primed.ts`, `src/sim/systems/hardli
   times from each scene's first shell, as the built de-phase (`combat.ts`) may move a first swing a few ticks when
   another unit starts one on the same tick.
 - **Battle (1):** 80 units over 4,800 ticks, both sides spawning a 12-card roster every 60 ticks (troopers, Saboteur,
-  mech and bio healers, Sky Hermit, Clock Titan, a volley-row Grenadier, a staggering cannon). Counts: hardlight off 3,
-  on 1, primed on 22, off 22, pulse marks 20, splash staggers 10, mech heals 612, bio heals 92, star shells 81,
-  glances 113. Each must be above 0, and the whole table is pinned so a later change shows up.
+  mech and bio healers, Sky Hermit, Clock Titan, a volley-row Grenadier, a staggering cannon), plus a primed Dive
+  Bomber per side every 12 s (8 in all). Counts: dives 22, diver primed on 15, off 14, hardlight off 7, on 6, primed
+  on 37, off 35, pulse marks 35, splash staggers 11, mech heals 882, bio heals 313, star shells 63, glances 98. Each must be above 0, and the whole table is pinned so a later change shows up.
 
 ## Checks
 
 - `npx tsc -p tsconfig.json --noEmit`, `npx tsc -p tsconfig.node.json --noEmit`, `npx eslint src/sim`: clean.
 - `npx vitest run src/sim src/ai src/content src/render`: 158 files, 2,857 tests green (goldens 01-18 included).
-- Whole suite `npx vitest run` on the merged tree (fd8be91c): 509 files, 10,556 tests green (1 file and 3 tests
+- Whole suite `npx vitest run` on the K3a merge with the follow-ups: 521 files, 10,713 tests green (1 file and 3 tests
   skipped, none in K3b files). `npm run build`: green. Typecheck and `eslint src/sim`: clean.
 - Saves: no save change (`SAVE_VERSION` stays 17; no field of `SaveDoc` touched). `SIM_VERSION` stays 10.0.0.
 
 ## What waits, and for what
 
-- **K3a's merge** (SIM-A3's Fuse and Dive on `main-ipy06f`): merge it into this branch, keep both tracks' hunks in
-  `abilities.ts`, `observe.ts`, `projectiles.ts`, `state.ts`; check `primedReady` against the real dive search (how
-  SIM-A3 keeps `diveReadyTick` and `diveLockTick`) and replace the by-hand dive timers in `signatures3b.primed.test.ts`
-  with real dives; add the dive cards to the every-tick agreement battle.
-- **Dive in the 80-unit battle** once K3a is in: add the dive cards and their counts.
 - **Drop-3 content** (CONTENT-3's `drop3Modern`, then C3b): the rules read it with no change; the schema's two
   refusals (`scatter` beside `volleyStepLu`, non-zero freezes beside `statuses`) are CONTENT-3's.
 - **M20** (golden `signatures-3`, the lead, after drop 2's switch-on) plays these kinds.
@@ -209,8 +217,8 @@ Round 2 checked 23f34d6, before round 1's answer. Items 1 and 2 and both nits ar
    sees it lit; fine?
 4. **The volley row's direction** is the shooter's side's forward direction, not the line from shooter to aim point
    (they differ only for a target behind the shooter, which a min-range mortar never shoots).
-5. **`diveLockTick`** is read as the tick the side's lockout ends (as `callStrikeReadyTick`); SIM-A3 sets it. To check
-   on K3a's merge.
+5. **`diveLockTick`** is read as the tick the side's lockout ends (as `callStrikeReadyTick`). Confirmed on K3a's
+   merge: `dive.ts` sets it to the lock tick plus the lockout.
 
 ## Notes for the other tracks
 
