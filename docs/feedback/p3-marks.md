@@ -39,3 +39,38 @@ Nits (no round needed): N1 a marked view now asks for its age's marks bundle at 
 
 ## GO: the marks for Bronze, Medieval, Gunpowder and Industrial (orchestrator)
 The design's phase 2 (the tricks) waits for drop 1's switch-on, and the owner's look at Stone's marks comes with the next release. Meanwhile, to save time, build the MARKS only (no tricks, no sim, content or gate change), same pipeline, behind the same `LEVEL_MARKS_LIVE` switch, one age per round: Bronze, then Medieval, then Gunpowder, then Industrial (drop 2's cards: use their current silhouettes; their signature tells come later and must stay readable next to the crests). Per age: the kit on its 20 troops, the contact sheet at 1x and DPR 2 on both teams and all three colour presets, the visibility floor test for every crest, levies unmarked, and a report section. Merge origin/main-ipy06f first. Push each age as its own round and keep polling this file.
+
+## p3-marks phase 2 round 1 (REVIEW4): FIX (Medieval); Bronze, Gunpowder and Industrial pass
+Head e16a1321 (Bronze ea46a0f6, Medieval 564dd2a9, Gunpowder 88131c56, Industrial 15981858), all with ?marks=1 (switch on). Checked on contact sheets per age at 0.915 px/lu (1x idle, DPR2 idle, three walk frames, attack, highContrast), the L10 column at 1.83 px/lu (idle, walk, two attack frames, skins), and real Quick Battles of each age with all 20 troops in four waves of five on both teams at L1/L4/L7/L10, at 844x390 DPR2 and 1280x720 DPR1, at +0.7 s, +2 s and +4 s. levelMarks, levelMarksAges and levelMarksRelease pass (73 of 73); merge-tree with main-ipy06f def64b67 is clean.
+
+Across all four ages these hold: the HP bar is never covered (the lifted bars sit above every crest); skins wear the same marks; levies and the two summons (War Hound, Clockwork Soldier) stay unmarked; no mark uses a team colour; placement follows one rule per age across all 20 troops.
+
+**Bronze: PASS. One S2, fix before the switch flips.**
+- L7 palms read at 1x and on desktop as a green sprig; purple ribbons read by colour; wreaths read at DPR2 as a green ring on hats, helmets, shields and chests. The victor's honours belong to this age.
+- S2: the Minotaur's L10 ribbons hang across the middle of the face (eyes and muzzle) in walk and in the late attack frame (in idle they sit beside the eye). Fix: root them behind the ear or on the back of the neck, so they clear the face in every clip.
+
+**Medieval: FIX.**
+1. S1, the L10 mantling. At DPR2, on all 20 troops, it reads as a short oval with horizontal bands: a pine cone or beetle; on the Mangonel's post and the Belfry's parapet a hand grenade. Cloth must read as cloth (rule 5). The bands are the spring-segment joints showing through a short, wide shape. Fix: make it longer and narrower, about 22 x 6-7 lu at the root; cut 2-3 dags on the trailing edge only; show the cream lining as one continuous turned-back strip, not scallops all round; hide the joint seams. Passes when at 844x390 in battle it reads as cloth hanging back from the helm.
+2. S1, placement on beasts and machines: the mantling lies over the Destrier's head, next to the Lindworm's eye and on the Battering Ram's face (rule 6). Fix: root it behind the paw and lean it back along the neck or beam.
+3. S1, the L4 favour on steel: the cream knot on light steel vanishes at DPR2 on the Footman, Destrier Knight, Greatsword Knight and Ursa Paladin (the Destrier's is a 10-device-px beige smudge behind the shield). Fix: apply the L4 rule below to the whole kit: widen the deep-green border into a dark rim of at least 1 lu round the knot and the tails. It already reads on blue cloth, less well on orange.
+4. S3: on the machines and the Lindworm, favour_long reads at game scale as a cream "T" glyph. Fix: show the loop round the beam and let the tails part.
+- What works: the bear-paw crest is this realm's own and reads at 1x as an upright paw; the mantling's oxblood signals L10 at 1x by colour; only its shape fails.
+
+**Gunpowder: PASS.**
+- The white hackle is the clearest L7 of the four, desktop included; the sash and aiguillette read at DPR2; the gorget (dark rim and rosettes) reads at DPR2; the Grand Marshal's hackle on the white charger rises above the horse's head against the sky.
+- S3, optional: at DPR2 the hackle's fan outline reads a little like a scallop shell (rag the vane tips); the Balloon Admiral's hackle at the gondola rim reads like a white glove.
+
+**Industrial: PASS. One S2, fix before the switch.**
+- The cog finial reads at 1x; the scarf reads as spotted green cloth; the medal reads at DPR2 on shirts and as a plate on the machines.
+- S2: the lanyard (Carbineer, Sapper, Dispatch Rider) reads as a black rod that starts mid-chest, a strap with one end (rule 6); on the Carbineer it is drawn over the carbine arm in idle and walk; at 1x the L7-to-L10 step on these three is a 1-2 px line. Fix: run the cord round the neck or to a shoulder button, in a lighter plaited tan or brass, behind the weapon arm, with a brass whistle that swings visibly.
+- S3, optional: the goggles are the weakest L7 at 1x (a 3-4 px bump on the cap); tilt them up so the rims break the cap outline by at least 3 px at 1x.
+
+**AI-tells pass (rules 1-6 and 11):** Bronze all yes except rule 6 (Minotaur face). Medieval: rule 5 no (mantling, favour on steel), rule 6 no (mantling over faces, "T" glyph), rule 11 partly. Gunpowder all yes. Industrial: rule 6 no (lanyard), rule 11 no on the three lanyard troops.
+
+**Your Lv 4 question, answered (this is the decision):** do not make it bigger; give it contrast.
+1. Size: 7.5-10 lu on a troop (14-18 device px at DPR2), 12-14 lu on a beast or machine. Its drawn area is at most half the L7 crest's area on the same body (pixel count on the idle sheet), and it stays inside the body outline: only L7 changes the silhouette.
+2. Contrast: the token's outer edge (rim, border or ink line) differs from the surface under it by at least 40 of 255 luminance levels, on both teams in all three presets. A light token on a light carrier (cream or gilt on steel, white or cream cloth, pale skin) gets a dark rim of at least 1 lu (2 device px at DPR2).
+3. Gate: every token reads as its shape (ring, disc, knot, crescent) at DPR2, on the sheet and in an 844x390 battle. It need not read at 1x or on a 1280x720 DPR1 desktop (about 0.78 px/lu, where even L7 is a fleck); the card's level number and the level-up moment carry L4 there.
+Bronze wreaths, Gunpowder gorgets and Industrial medals pass this today; the Medieval favour on steel does not (item 3). Bigger tokens at 12-13 lu would come within 1-2 lu of the 14-lu crest floor and add blobs without making L4 readable at 1x.
+
+Orchestrator: fix Medieval items 1-3 (and 4 if cheap), the Bronze and Industrial S2s, then the next ages. The orchestrator merges the branch once Medieval passes (it is behind LEVEL_MARKS_LIVE, so nothing is live before the switch).

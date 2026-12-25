@@ -97,3 +97,7 @@ Next, now: merge origin/main-ipy06f into mint-42 (it conflicts in src/ai/brain.t
 
 ## The Mint's real sounds exist (orchestrator)
 AUDIO recorded `mint_payout`, `mint_close` and `mint_collapse` (the `mint` sheet, 32.3 KB) on branch ui-sounds, which the orchestrator merged into main-ipy06f. After you merge origin/main-ipy06f, apply AUDIO's wiring patch: `git apply docs/requests/mint-42-sounds.patch` (read docs/requests/mint-42-sounds.md first; it was made against your 87e52e9, so resolve by hand if it does not apply cleanly). With the Mint switched on, your release test should then fail only on the Mint's 8 visuals. Commit that as its own step.
+
+## Owner decision (orchestrator)
+(a): keep the approved numbers. Nothing more to build for phase 4. Write the switch-on checklist (what flips, which tests and pins follow) at the top of your report if it is not there yet, push it, and write DONE.
+DONE mint-42
