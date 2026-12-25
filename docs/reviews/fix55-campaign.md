@@ -204,3 +204,59 @@ Scope: push 3 (design-8, Conquest folds into the War Path, `CONQUEST_FOLD_LIVE` 
    merge order, not a change.
 5. Once the step has run, `warPath.carried` is frozen. If the switch is ever turned off and on again, Conquest stars
    won during the off period are not carried. Fine while the fold is one-way; say so in the switch-on note.
+
+## fix55-campaign round 4: PASS (merge-ready 028d4abdf8dbb8fea0d576a8f719adf5f2987453)
+
+Push 5: the round 3 FIX (Conqueror chests already reached) and nits 1, 3 and 5, plus the merge of
+`origin/main-ipy06f` (`e7ef80bb`). P1 (fewer capsule kinds and tiers) is still to come as its own push and is not
+part of this verdict.
+
+### How I checked
+
+- Trial merge of `028d4abd` onto `origin/main-ipy06f` (`e7ef80bb`) in a scratch worktree: a fast-forward (main is an
+  ancestor). The builder's own change since round 3 is `c717a621` and `6218336d`: 9 files, 101 lines added, 20
+  removed.
+- `npm run typecheck` 0, `npm run lint` 0. Whole vitest suite: 547 files, 10,950 tests passed, 3 skipped (goldens,
+  `tests/integrity`, the save step's frozen v18 fixtures and the fold suites included).
+- Sim: `src/sim` is identical to main and `SIM_VERSION` is still 10.0.0. Main's own sim changes since round 3 moved
+  the hashes, so I took a fresh baseline on `e7ef80bb`: 36 seeded bot-vs-bot matches (seeds 1-12, Short, Standard and
+  Full, live and drops 1 and 2) give the same hashes on the merge. `drops --mode smoke` gives a report identical to
+  main's.
+- Switch off (`CONQUEST_FOLD_LIVE = false`, then restored): `vitest src/meta src/save src/content src/ui/screens
+  src/app` fails only the 13 cases in the two fold suites, all of which expect the switch on (the 11 from round 3
+  plus the two new tick and result cases). The new "nothing with the switch off" case passes.
+- The real app, not the dev page: the round 3 save (every Stone, Bronze and Medieval level at 3 stars, no Conquest,
+  track 12, nothing claimed, save v18) written to `localStorage` through `LocalSaveStore`, then loaded. Captures at
+  844x390 and 1280x720.
+
+### What holds
+
+- Round 3 FIX 1 is fixed. On load the slot written by the boot holds `milestonesClaimed: [9]` and one pending
+  `warPath:jade` capsule; two more reloads leave both unchanged, so the chest pays once. The tray shows "Jade
+  Capsule · From the War Path" (`r4-tray-jade-844.jpg`). Mama Moss's sheet then reads "Conqueror · 12/27 stars · next
+  chest at 18" (`r4-boss-sheet-12of27-1280.jpg`), which is now true. The save stays v18: the step is still prepared
+  and unregistered.
+- `settleConquerorMilestones` keeps `conquest.milestonesClaimed` as the one record, so a chest Conquest paid never
+  pays again, and it is a no-op with the switch off. It runs in `tickTimersAt` and after every War Path result, so
+  every save reaches it. `grantCapsuleAt` has no tray cap, so a chest is never marked claimed without the capsule.
+- `track.next` is now the first chest not paid, so the sheet cannot skip an unpaid chest even for the moment between
+  reaching it and the next tick.
+- The new tests cover exactly the round 3 case: next 9 before and 18 after, one payment from the tick and none from a
+  second tick, one from a War Path result outside the track, none for a Conquest-paid chest, none with the switch off.
+- The tester profiles marking their reached chests as claimed is the right call: a real player at that point has had
+  them, and the tester tests would otherwise get chests they do not expect.
+- Nit 1: carried stars on a node not beaten yet are now gold outlines on the empty star, and filled stars stay for
+  beaten nodes only. At 844x390 the Bronze boss's two carried stars read as different from the filled stars on
+  levels 4 to 6 next to it (`r4-carried-outline-844.jpg`). The node states are only beaten, current and locked, so no
+  earned star can lose its fill.
+- Nit 3: `conquestFoldStep.up` now builds a new object. Nit 5 is in `docs/decisions.md`. Nits 2 and 4 have sound
+  reasons in the report (the fitting icons are taken; `ResultScreen.tsx` is untouched in this push).
+- AI-tells pass and copy guide: no new strings in this push.
+
+### Nits (not blocking)
+
+1. A veteran whose chest is paid at boot just finds a Jade Capsule in the tray, "From the War Path", with nothing
+   saying it is the Conqueror 9-star chest. Worth a line in the switch-on note (or a one-time toast when the fold
+   pays a backlog), so the capsule has a reason the player can see.
+2. The UI test name "a Conqueror level not beaten yet shows the track and its carried stars; the map shows them
+   dull" (`src/ui/screens/warPath/test/conquestFold.test.tsx`) still says "dull" after nit 1; "outlined" would match.
