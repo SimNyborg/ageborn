@@ -1,12 +1,139 @@
 # d3-sim-a: SIM-A3 report (K3a: the delayed impact, Fuse, Dive)
 
-**Status:** in progress. The machinery, Fuse and Dive are built behind the switch; their tests are being written. Goldens unchanged, SIM_VERSION unchanged.
+**Status:** K3a built and tested, merge-ready on my side. Every golden unchanged, `SIM_VERSION` unchanged; live play
+(drop 0), drop 1, drop 2 and the frozen fixture play hash-identical to `origin/main-ipy06f` (f40ed382), proven in
+`signatures3a.war.test.ts`. Before the final push: typecheck and lint clean, the whole vitest suite green (475 files, 10,239 tests, 2 skipped as
+before) and `npm run build` green.
 
-## Built so far
+## What was built
 
-- `src/sim/sig3aRules.ts`: the delayed impact's record (`DelayedRt`), `addDelayed` (pid from the shared id counter), `hashDelayed` (tag −85, only while one is pending), `blastAttack` (the Fuse blast's derived attack: no swing, past every shield).
-- `src/sim/systems/delayedImpact.ts`: `stepDelayed` (step 10, arrivals by pid among the shots), the source check (dead, stunned, under a running enemy power telegraph that can hit it), `sig3aImpact` (the hook in `resolveImpact`), `sig3aView` (observation).
-- `src/sim/systems/fuse.ts`: `stickFuse`.
-- `src/sim/systems/dive.ts`: `diveSearch` (step 7), `diveWant` (step 15 flight and escort).
+| Commit | What |
+|---|---|
+| c129a438 | The machinery, Fuse and Dive, with their hooks (first push) |
+| (merge) | `origin/main-ipy06f` f40ed382 merged in (no `src/sim` change there; drop-2 numbers moved) |
+| 4e52b4f4 | Tests: Fuse (22), Dive (23), battles, the scripted war and the inert proof (6) |
+| this push | Report, decisions |
 
-The full report (decisions, measurements, how to use, shared-file hunks, questions) follows with the next push.
+New files (all mine):
+- `src/sim/sig3aRules.ts`: `DelayedRt` (the record), `addDelayed` (pid from the shared id counter), `hashDelayed`
+  (tag −85, only while a record is pending), `blastAttack` (the Fuse blast's derived attack).
+- `src/sim/systems/delayedImpact.ts`: replaces M0's empty `stepDelayed`. Arrivals in step 10 by pid among the shots,
+  the carrier follow, the source check (`underEnemyTelegraph` exported), the step-13 hook `sig3aImpact` (sticks
+  charges, resolves blasts and landings), the observation view `sig3aView`.
+- `src/sim/systems/fuse.ts`: `stickFuse` (the now share and the charge).
+- `src/sim/systems/dive.ts`: `diveSearch` (step 7: search, point, lock), `diveWant` (step 15: flight and escort),
+  `isStanding` (exported for AI and tests), `DIVE_GRID` (5).
+- Tests: `src/sim/test/signatures3a.fuse.test.ts`, `signatures3a.dive.test.ts`, `signatures3a.war.test.ts`, and the
+  helper `signatures3aHelpers.ts` (test data: the Sticky Bomber and Dive Bomber rows in the fixture's Modern, the
+  merged Future Star Fighter in Future; named like drop 2's `signatures2aHelpers.ts`).
+
+## Decisions
+
+Appended to `docs/decisions.md` under "Signatures drop 3 (SIM-A3)". In short: one record type for both kinds; the
+source check reads the arrival tick only; a charge sticks if its primary was alive and hittable before the now share;
+the blast is a derived non-melee splash with `coverPass`; a dive "fires nothing" by dropping windups and holding the
+next swings until the landing tick (no `combat.ts` hook); standing = `moved === 0` after a movement step; the escort
+line is the front-most ground mover plus `escortLu`, or the gate plus `escortLu`; the dive impact is a called strike.
+
+## Measurements
+
+Event counts (`signatures3a.war.test.ts`, deterministic, the same on a second run):
+
+| Run | Ticks | fuse stuck / blast / dud | bomb lock / strike / spoiled | strafe lock / strike / spoiled |
+|---|---|---|---|---|
+| 80 troops, mixed (riflemen, bazookas, gyrocopters, Star Fighters on both sides) | 2,530 | 28 / 12 / 16 | 4 / 0 / 4 | 8 / 8 / 0 |
+| 80 troops, melee-heavy | 2,741 | 29 / 15 / 14 | 14 / 11 / 3 | 21 / 16 / 5 |
+| Scripted war (Standard, seed 5, the rows in Stone at a Stone price) | 2,710 | 39 / 30 / 9 | 7 / 6 / 1 | 2 / 2 / 0 |
+
+Every kind fires; every record made ends (blast, dud, strike or spoiled) or is still pending at the end (checked).
+
+**Findings for T3/F3 (balance, not bugs):**
+1. **The Dive Bomber dies in its dive against anti-air.** In the mixed battle all 4 bomb dives were spoiled, every
+   time by the diver's death during the 2.0 s telegraph (a variant without gyrocopters: 6 of 6). The point is often
+   200 lu or more inside the enemy army, so the 800 HP bomber flies into their rifles. In the melee-heavy battle 11 of
+   14 land. The design wants anti-air to answer the dive; today it answers it every time. Worth a lever row.
+2. **Many Fuse charges dud.** 16 of 28 and 14 of 29 in the battles (the 580 HP planter dies within 2.0 s in a melee
+   brawl); 9 of 39 in the scripted war. Expected from the design (kill the thrower), but the share is high.
+
+Inert proof: four wars (drop 0, 1, 2 on `contentFor`, and the frozen fixture; Standard, 7,877 to 11,727 ticks) give
+the same hash every 1,000 ticks and at the end as on f40ed382 (measured there in a worktree with the same function
+before any SIM-A3 change). Goldens 01-18 pass unchanged. On the fixture no delayed record is ever made and
+`rules.sig3.dive` is false.
+
+Cost: the inert path adds one `stepDelayed` call per projectile arrival (returns at its first line) and one field test
+per impact and observed unit. A drop-2 Standard war (11,727 ticks, median of 5): 1.19 s and 1.38 s on this branch,
+1.53 s and 1.34 s on base, so within noise.
+
+## How to use (per kind)
+
+**Fuse** (content: `AttackDef.fuse { delayMs, nowBp, blastBp, radius, needsPlanter }` on a unit's attack; compiled by
+M0 to `AttackRules.fuse`). Nothing else to wire. A landed swing on a troop or fort deals `nowBp` of the hit and emits
+`fuse { phase: 'stuck', id: carrier, by: planter, x, blastTick }`; on `blastTick` it emits `blast` (and the `hit`
+events of the splash, `sourceCard` the planter, `sourceKind 'unit'`) or `dud` (nothing else). Observation: the
+carrier's `units[].fuse = { tick, by }` (its earliest pending blast). Against the base the whole hit lands, no event.
+
+**Dive** (content: an `AbilityDef { kind: 'dive', everyMs, searchLu, minTargets, telegraphMs, shape, halfLu, damage,
+dmgType, maxTargets, sideLockoutMs, escortLu? }` in a unit's abilities, normally an air unit; M0 sets
+`rules.sig3.dive`, `diveReadyTick` at spawn and the side's `diveLockTick`). Events: `dive { phase: 'telegraph' }` at
+the lock, then `strike` (with the `hit` events, `sourceKind 'ability'`) or `spoiled` on `impactTick`; `x` is the
+locked world x, `halfLu` in lu. Observation: the diver's `units[].diving = { p (observer frame, mlu), halfLu,
+impactTick }`. `escortLu` only on a bomber that should ride its front; leave it out on a gunship.
+
+**The delayed impact** (for any later kind): build a `NewDelayed` and call `addDelayed(ctx, rec)`; give it a `kind`
+and extend `arrive` and `resolveDelayed` in `delayedImpact.ts`. It arrives in step 10 among the shots by pid and
+resolves in step 13 through `impacts.ts`'s own `hittable` and `hitUnit`.
+
+## Shared-file hunks (one hook per kind)
+
+| File | Hunk |
+|---|---|
+| `state.ts` | `SimStateRt.delayed?: DelayedRt[]`; `Impact.delayed?: DelayedRt`; one type import |
+| `hashState.ts` | `hashDelayed(h, s.delayed)` before the return (tag −85); one import |
+| `observe.ts` | one spread `...sig3aView(ctx, u, side)` when a record exists or the unit has `diveAt`; one import |
+| `systems/projectiles.ts` | `stepDelayed(ctx, p.pid)` before each arrival (tie-break 1); M0's trailing call kept, comment updated |
+| `systems/impacts.ts` | after the base branch: `sig3aImpact(...)` when the impact is delayed or its attack has a fuse; one import |
+| `systems/abilities.ts` | `if (r.dive) diveSearch(ctx, u, r, r.dive);` after the summon; one import |
+| `systems/movement.ts` | the air move line: `diveWant(...)` for units with `r.dive`; one import |
+
+Not touched: `rules.ts`, `units.ts`, `combat.ts`, contracts, content, `package.json`.
+
+## Not done (outside K3a or my paths)
+
+- The content overlay rows, the AI's use of Fuse and Dive, the view and audio of the events: other tracks.
+- Golden `signatures-3`: the lead records it after the switch-on (A18.17.18).
+- The lead's `signatures3.m0.test.ts` last case asserts that no dive ever locks in its whole war. It still passes
+  (its scripted players never field the Mammoth Matriarch it gives a dive), so I left it alone, but it will fail the
+  day they do. See question 6.
+
+## Questions for the lead
+
+1. **"Judged at the cast" for the source check.** I read it as: a power counts if its telegraph runs on the arrival
+   tick (cast that tick or earlier, landed later) and the source stands in that cast's zone **on the arrival tick**.
+   Item 58's change 8 judges membership at the cast's start. If you want that reading, the trailing `stepDelayed`
+   call can mark each pending record caught by a cast started that tick (casts start in step 1, before any move), and
+   the check then reads the mark; a cast started before the record existed would still need the arrival-tick test.
+2. **A now share that kills.** The charge still sticks (the primary was alive when the swing resolved) and blows at
+   the last x, everything secondary. The alternative is to stick only on a survivor.
+3. **An underground carrier:** I hit everything around it at the secondary share (no primary). Say if the nearest
+   neighbour should be the primary instead.
+4. **The escort with no ground troop out:** the line is the gate plus `escortLu` (60 lu out), not the gate itself.
+5. **A stunned diver in its dive** hangs where it is (and is spoiled if still stunned at the landing). If the stun ends
+   before the landing it catches up (the rest of the way over the ticks left).
+6. **`signatures3.m0.test.ts`:** please drop its `diveAt` and `diveLockTick` assertions (or move the dive off the
+   Matriarch) before a scripted player can field it. Request: `docs/requests/sig3-sim-a-m0-test.md`.
+7. **Stale comments in `rules.ts`** (yours): lines 265, 364-367 and 1055 still say no rule reads `fuse` and `dive`.
+
+## Questions for the reviewer
+
+- The power-telegraph zone test (`inTelegraph`) re-derives each power kind's zone; check it against `powers.ts`.
+- The blast's cap is `areaMaxTargets` and its primary counts toward it (as every splash).
+
+## Notes for other tracks
+
+- **AI:** `isStanding(u)` (`systems/dive.ts`) is the exact standing rule; `underEnemyTelegraph(ctx, u)` the exact
+  telegraph test. A diver locks only on ticks `% 5 === 0`.
+- **View:** `fuse.x` and `dive.x` are world milli-lu; `dive.halfLu` and `diving.halfLu` are lu; `diving.p` is in the
+  observer's frame. The diver is over its point on the tick before `impactTick` (it moves in step 15, the landing is
+  step 10).
+- **SIM-B3, SIM-C3:** hash tag −85 is taken. The step-13 hook sits right after the base branch of `resolveImpact`;
+  the step-10 call now runs inside the arrival loop of `projectileSystem`.

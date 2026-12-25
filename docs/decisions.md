@@ -4792,3 +4792,31 @@ PLAN-3 section 6.1 items 1-3; DESIGN B15.5 lists the contracts. Choices where th
 - **G3a, the vanguard test reads the vanguard the sim sends** (`rulesFor(content).vanguard`) and refuses a raider or an
   overrunner. The sim skips only raiders, so an overrunner at the head of an age's Common Infantry is caught as a
   content error; widening the sim's skip is the lead's call if a roster ever needs it.
+
+## Signatures drop 3 (SIM-A3): the delayed impact, Fuse and Dive (2026-12-25)
+
+PLAN-3 section 6.2, K3a; DESIGN A18.17.18. Choices where the design left one (the questions for the lead are in
+`docs/signatures/reports/d3-sim-a.md`):
+- **One record for both kinds** (`DelayedRt` in `sig3aRules.ts`): plain values only, a pid from the shared id counter,
+  kept in pid order in `SimStateRt.delayed` (absent until the first record), hashed under tag −85 only while one is
+  pending. The arrival is a step-10 event among the shots by pid (tie-break 1): `projectiles.ts` calls `stepDelayed`
+  with each arriving shot's pid, then once after the last, which also moves each charge with its carrier.
+- **The source check reads one tick, the arrival tick:** dead, stunned (a stagger is no stun), or under an enemy
+  harmful power whose telegraph runs on that tick (started on it or earlier, not yet landed) and whose effect can hit
+  the source (air for a diver). The zone is the cast's own: a strike's locked unit, a stampede's run (body overlap),
+  any other power's reach area within its zone (the whole area for a lane-reach power). The source's position is read
+  on the arrival tick (question 1 in the report).
+- **A charge sticks when the swing resolves on a primary that is alive and hittable before the now share lands**, so a
+  now share that kills still leaves its charge, which then blows at the last x with every target secondary.
+- **The blast is a derived attack** (`blastAttack`): the planting attack's damage type and type mods as a non-melee
+  point splash of the fuse's radius, `coverPass` set, no on-hit statuses, drag, pull, shove, focus or second fuse; cap
+  `areaMaxTargets` at the swing. An underground carrier is not hit and everything around it is secondary.
+- **A dive "fires nothing"** by dropping the diver's windups at the lock and holding every attack's next swing until
+  the landing tick; no `combat.ts` hook is needed. No `abilityUsed` event for a dive (its `dive` events tell it).
+- **Standing** is `moved === 0` after a movement step and not the spawn mode (`walk` with `moved` 0 only before a
+  troop's first movement step), alive, ground, no fort, not underground, not leaping.
+- **The escort line** is the side's front-most ground mover's p (forts, air, leaping and burrowed troops are no
+  movers) plus `escortLu`; with none out, the side's gate (p 0) plus `escortLu`. Past the line the escort flies back
+  at its speed; short of it, it flies as before but never past it. A stunned diver hangs where it is, in a dive too.
+- **The dive's impact** is a called strike (`sourceKind 'ability'`, `forts` true, no attack, so no shield stops it),
+  range = its search distance, damage `damage` × 100 × level with the damage buff fixed at the lock.
