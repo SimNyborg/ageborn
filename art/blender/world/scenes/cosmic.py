@@ -503,7 +503,7 @@ RG_SKY = {"top": "#1C1630", "bottom": "#3E3262", "horizon": "#4A3C70", "cloudTin
           "stars": 220, "nebula": False, "clouds": 0}
 RG_FAR_E = math.radians(8.0)
 RG_MID_E = math.radians(12.0)
-RG_PLANET = (430.0, 1500.0, 2.0, 168.0)     # the giant (back): x, depth, z, radius (rising behind the
+RG_PLANET = (430.0, 1500.0, 108.0, 64.0)     # the giant (back): x, depth, z, radius (rising behind the
                                              # moonlet, so a phone shows its banded middle under the HUD)
 RG_TILT = (14.0, -12.0, 0.0)                 # the giant's axis and its rings' plane (degrees, XYZ)
 RG_SUN = (-0.55, -0.42, 0.72)                # item 56: one light for the whole scene, high on the left and in front
@@ -661,7 +661,7 @@ def rg_back(st, P):
     # (round 1: the belt's pebbles read as gravel floating over the moon; removed, the wheel alone gives the sky its scale)
     pt.flush(st)
     # (round 1: the giant sinks lower; the moonlet's farthest ridge, hazed, crosses its foot so it sets behind land)
-    ridge(st, mixc(RG["dust_dk"], P["skyBottom"], 0.5), -300, 1500, 40, 56, 1300, 41, lumps=9, jag=0.1, peaks=False)
+    ridge(st, mixc(RG["dust_dk"], P["skyBottom"], 0.5), -300, 1500, 40, 40, 1300, 41, lumps=9, jag=0.1, peaks=False)
 
 
 def rg_back_paint(arr, f, depth, normals):
@@ -909,10 +909,11 @@ def rg_mid(st, P):
         gt.capsule((x, 70, z0), (x + 40, 70, 96), 1.0)
     gt.capsule((-200, 70, 96), (-200, 70, G.at(-200, 70, 44.0) - 1), 1.6)
     gp, gpl = pt.g(RG["panel"], finish="gloss", outline=0.5), pt.g(RG["panel_lt"], outline=0.0)
-    for x, w, z, tilt in ((-170, 30, 110, -24), (-20, 40, 112, -30)):
-        box(gp, (x, 74, z), (w, 1.0, 15), p=10, cuts=1, rot=(tilt, 0, 0))
+    # (round 2 nit: they read as blue drums on a table) thin flat arrays, tipped up to the sun, their cell lines
+    for x, w, z, tilt in ((-170, 30, 106, -62), (-20, 40, 108, -68)):
+        box(gp, (x, 74, z), (w, 0.5, 13), p=4, cuts=1, rot=(tilt, 0, 0))
         for k in range(int(w // 10)):
-            box(gpl, (x - w + 14 + k * 17, 72.2, z), (0.6, 1.0, 15), p=4, cuts=1, rot=(tilt, 0, 0))
+            box(gpl, (x - w + 14 + k * 17, 73.0, z), (0.5, 0.7, 13), p=4, cuts=1, rot=(tilt, 0, 0))
     # the landing pad (flush with the regolith: a deck of plates, its marking ring, edge lights) where the yard shuttle
     # stands (a prop), and behind it the hangar vault half buried in a berm, its doors shut
     px, py, pz = RG_PAD

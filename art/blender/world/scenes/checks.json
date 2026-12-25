@@ -88,18 +88,18 @@
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0001,
-   "mid.webp": 0.0001,
-   "thumb.webp": 0.0
+   "mid.webp": 0.0,
+   "thumb.webp": 0.0001
   },
   "sizes": {
-   "back.webp": 6884,
+   "back.webp": 6730,
    "far.webp": 21468,
    "layers.json": 2643,
-   "mid.webp": 26558,
+   "mid.webp": 26770,
    "props.webp": 3576,
-   "thumb.webp": 4194
+   "thumb.webp": 4132
   },
-  "total": 65323
+  "total": 65319
  },
  "future.classic": {
   "rule": {

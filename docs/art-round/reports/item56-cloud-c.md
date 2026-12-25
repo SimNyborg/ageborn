@@ -368,3 +368,15 @@ Sizes 82.0 KB; lint clean; the two vitest files 51 passed; proofs redone.
   isolate the shelf in the far form's height field in the time I gave it, and the joint pass needs a change to the
   shared face painting; both stay open nits for a later pass.
 Sizes 102.9 KB; the two vitest files 51 passed.
+
+## cosmic.ringed_giant round 2 (REVIEW FIX)
+
+1. (S2) The giant is back up and smaller: radius 64 (from 168), centre z 108, so the whole ball, both ring arcs, the
+   near arc crossing in front and the rings' shadow on the ball show between the far ridge and the war bar at L, M
+   and R (`board_hud`); only the ball's foot dips behind the back strip's hazed ridge (now lower, 40 lu). It is
+   smaller than the three quarters asked for: the back strip's frame (`BACK_FRAME`, screen y -600 to -180) cuts
+   anything below screen y -180, and the bar's clearance caps the top near -305, so the window for the whole ball
+   is about 125 lu; a bigger giant needs a taller back frame (a runtime change outside my paths).
+Nits: the saucer tower's disc now stands well clear of the rings at L, M and R. The left truss's two arrays are
+thin flat panels tipped up toward the sun (no drums).
+Sizes 63.8 KB; the two vitest files 51 passed; proofs redone.
