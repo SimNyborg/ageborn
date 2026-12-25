@@ -1392,6 +1392,26 @@ export class VisualsArtProvider implements ArtProvider {
   }
 
   /**
+   * A Legendary walkout's stage (item 55 audit 2, art-11; the capsule's `walkout.ts`, duck-typed like
+   * `dioramaLease`): the age's scene files and the ground under it, so the hero walks out onto its own age's
+   * scene. Unlike the diorama's lease it holds no base or turret sheet. Resolves true once the files are in
+   * (false when this provider draws no pre-rendered scenes, so the walkout keeps its painted strip). The files stay
+   * in the shared caches like the Customize stills' until the next match lets go of them (`beginMatch`).
+   */
+  sceneLease(o: { age: AgeId; scene?: CosmeticKey | null }): { ready: Promise<boolean>; release(): void } {
+    if (this.force !== null && this.force !== 'procedural' && this.force !== 'atlas') return { ready: Promise.resolve(false), release: () => {} };
+    const scene = drawnScene(o.age, sceneIdOf(o.scene));
+    const ground = groundOf(o.age, scene);
+    this.procedural.backdrops.prefetch([o.age], [ground], [{ age: o.age, scene }]);
+    const waits = [this.sceneFiles(o.age, scene), sceneImage(this.assetUrl(groundImageUrl(ground)))];
+    return {
+      // one more turn, so the backdrop textures (awaiting the same files) hold them before the walkout builds
+      ready: Promise.allSettled(waits).then(() => new Promise<boolean>((r) => setTimeout(() => r(true), 0))),
+      release: () => {},
+    };
+  }
+
+  /**
    * What the Customize diorama draws (PLAN 2c; render's `showcase/diorama.ts`, duck-typed like
    * `showcaseLease`): the age's base (its skin model when it wears one) and two turrets, and the half's
    * scene files (its `layers.json`, strips and props atlas) with the ground, so the live stage starts on

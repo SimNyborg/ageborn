@@ -3,16 +3,18 @@
  * NEW cards of the first onboarding capsule get as well (A8 "Spear Hunter NEW (short walkout)").
  * Turret cards are staged with `createTurret` (they drop in and fire); units with `createUnit`.
  *
- * Legendary reveal order: the screen dims to a spotlight and rings spin; a Legendary rarity flare;
+ * Legendary reveal order: the screen dims to a spotlight over a stone plinth; a Legendary rarity flare;
  * a gold-rimmed silhouette grows from 20% to full size; a bass drop as the unit bursts into colour
- * and performs its signature move across a lane backdrop; its victory pose; last the age glyph and
- * name banner with "LEGENDARY", confetti, and "NEW!" or the copies bar. Beats come from the plan.
+ * and performs its signature move across its own age's scene (item 55 audit 2, art-11: the provider's
+ * `sceneLease` loads the scene during the beats before the drop; a painted strip in the age's colours
+ * stands in when it is not there in time); its victory pose; last the age glyph and name banner with
+ * "LEGENDARY", confetti, and "NEW!" or the copies bar. Beats come from the plan.
  *
  * The light is the spotlight's and the flare's (queue item 55, T-R5): no rays behind the hero, no glow
  * sphere and no lightning; the unit, its rarity colour on the floor and the shockwave carry the moment.
  */
 import { BlurFilter, ColorMatrixFilter, Container, FillGradient, Graphics, Sprite, type Text } from 'pixi.js';
-import type { AgeId, ArtProvider, I18n, RoleGroup, TeamPreset, UnitView } from '@/contracts';
+import type { AgeId, ArtProvider, BackdropView, I18n, RoleGroup, TeamPreset, UnitView } from '@/contracts';
 import type { CosmeticRng } from '@/core';
 import { clamp01, easeInCubic, easeInOutCubic, easeOutBack, easeOutCubic, easeOutElastic, hump, lerp, span } from './ease';
 import { CLASS_KEY, classBadge } from './classBadge';
@@ -38,6 +40,23 @@ export interface WalkoutDeps {
 
 const FLOOR_Y = 520;
 const UNIT_H = 300;
+
+/**
+ * The provider's duck-typed scene lease (visuals' `sceneLease`, art-11): the walkout's age scene and its ground
+ * load during the beats before the drop. Absent on a provider without pre-rendered scenes.
+ */
+type SceneLeasingArt = ArtProvider & { sceneLease?(o: { age: AgeId }): { ready: Promise<boolean>; release(): void } };
+
+/** A backdrop view that takes the camera's range and the motion settings (the battle's, duck-typed). */
+type StageView = BackdropView & { setView?(left: number, width: number, above: number): void; setMotion?(o: { reduce: boolean; lite: boolean }): void };
+
+/**
+ * How the walkout frames its age scene: px per lu (the whole scene height from sky to the lane, as the Customize
+ * diorama shows it, and no finer than the strips are drawn), centred on the lane's middle, the lane's ground line
+ * on the walkout floor.
+ */
+const STAGE_PX_PER_LU = 1.18;
+const STAGE_CENTRE_LU = 600;
 
 function flatFilter(color: number): ColorMatrixFilter {
   const f = new ColorMatrixFilter();
@@ -115,33 +134,82 @@ export function ageGlyph(age: AgeId | null, size = 60, medallion?: { rim: number
   return root;
 }
 
-/** Spinning dashed rings on the floor, in perspective. */
-class FloorRings {
+/** The plinth's stone: a weathered grey with warm light from above. */
+const STONE = { top: 0xa89f8f, worn: 0x9a917f, side: 0x6e665a, edge: 0x4b453c, light: 0xd9d0bd, crack: 0x5b544a, ink: 0x2a2620 } as const;
+
+/**
+ * The stone plinth the hero rises on (art-11, in place of the spinning floor rings): a low round drum seen from
+ * above, its worn top inlaid with a ring of the rarity colour that breathes while the hero stands on it.
+ */
+class Plinth {
   readonly root = new Container();
-  private readonly spin = new Container();
-  private readonly g = new Graphics();
-  constructor(color: number) {
-    this.root.scale.y = 0.3;
-    this.spin.addChild(this.g);
-    this.root.addChild(this.spin);
-    const g = this.g;
-    for (const [r, dashes, w] of [
-      [150, 24, 4],
-      [200, 36, 3],
-      [250, 12, 6],
-    ] as const) {
-      for (let i = 0; i < dashes; i++) {
-        const a0 = (i / dashes) * Math.PI * 2;
-        const a1 = a0 + (Math.PI / dashes) * 1.1;
-        g.moveTo(Math.cos(a0) * r, Math.sin(a0) * r);
-        g.arc(0, 0, r, a0, a1);
-        g.stroke({ width: w, color, alpha: 0.85 });
-      }
+  private readonly body = new Container();
+  private readonly inlay = new Graphics();
+  private t = 0;
+  constructor(color: number, rx: number) {
+    const ry = rx * 0.24;
+    const h = rx * 0.15;
+    const g = new Graphics();
+    // the drum's front face: down its left side, along the front of its foot, up its right side
+    const front: number[] = [-rx, 0, -rx, h];
+    for (let i = 1; i < 24; i++) {
+      const a = Math.PI - (i / 24) * Math.PI;
+      front.push(Math.cos(a) * rx, h + Math.sin(a) * ry);
     }
-    this.g.blendMode = 'add';
+    front.push(rx, h, rx, 0);
+    // contact shadow on the floor
+    g.ellipse(0, h + 3, rx * 1.1, ry * 1.12).fill({ color: 0x000000, alpha: 0.38 });
+    // the drum, lit in the middle and falling off to its sides
+    g.poly(front).fill(
+      new FillGradient({
+        type: 'linear',
+        start: { x: 0, y: 0.5 },
+        end: { x: 1, y: 0.5 },
+        colorStops: [
+          { offset: 0, color: STONE.edge },
+          { offset: 0.38, color: STONE.side },
+          { offset: 0.55, color: shade(STONE.side, 0.12) },
+          { offset: 1, color: STONE.edge },
+        ],
+      }),
+    );
+    // the joints between the drum's blocks, foreshortened toward its sides
+    for (const a of [-0.78, -0.36, 0.06, 0.5, 0.86]) {
+      const x = Math.sin(a * Math.PI * 0.5) * rx;
+      const y = Math.cos(a * Math.PI * 0.5) * ry;
+      g.moveTo(x, y).lineTo(x, y + h).stroke({ width: 2, color: STONE.crack, alpha: 0.8 });
+    }
+    // the top face, its worn middle and the lit rim
+    g.ellipse(0, 0, rx, ry).fill(STONE.top);
+    g.ellipse(0, ry * 0.08, rx * 0.74, ry * 0.7).fill(STONE.worn);
+    g.ellipse(0, 0, rx, ry).stroke({ width: 3, color: STONE.light, alpha: 0.55 });
+    // a few chips out of the front edge
+    for (const [a, w] of [
+      [0.55, 0.1],
+      [1.85, 0.07],
+      [2.45, 0.08],
+    ] as const) {
+      const p0 = [Math.cos(a) * rx, Math.sin(a) * ry];
+      const p1 = [Math.cos(a + w) * rx, Math.sin(a + w) * ry];
+      const m = [Math.cos(a + w / 2) * rx * 0.97, Math.sin(a + w / 2) * ry * 0.8 + h * 0.35];
+      g.poly([p0[0]!, p0[1]!, m[0]!, m[1]!, p1[0]!, p1[1]!]).fill(STONE.crack);
+    }
+    // the outline of the whole stone (cel look)
+    g.moveTo(front[0]!, front[1]!);
+    for (let i = 2; i < front.length; i += 2) g.lineTo(front[i]!, front[i + 1]!);
+    g.stroke({ width: 2.5, color: STONE.ink, alpha: 0.85 });
+    g.ellipse(0, 0, rx, ry).stroke({ width: 2, color: STONE.ink, alpha: 0.5 });
+    // the inlay sits on its own ellipse, flattened like the top
+    this.inlay.ellipse(0, ry * 0.04, rx * 0.86, ry * 0.82).stroke({ width: 5, color });
+    this.inlay.ellipse(0, ry * 0.04, rx * 0.86, ry * 0.82).stroke({ width: 1.5, color: shade(color, 0.5) });
+    this.body.addChild(g, this.inlay);
+    this.root.addChild(this.body);
   }
-  update(dtMs: number, speed: number): void {
-    this.spin.rotation += (dtMs / 1000) * speed;
+  /** `bounce`: 0..1 of the drop's thump (the stone squashes as the hero lands). */
+  update(dtMs: number, bounce = 0): void {
+    this.t += dtMs;
+    this.inlay.alpha = 0.7 + 0.3 * Math.sin(this.t / 320);
+    this.body.scale.set(1 + 0.04 * bounce, 1 - 0.1 * bounce);
   }
 }
 
@@ -232,7 +300,7 @@ class UnitPair {
   }
 }
 
-/** A lane strip in the unit's age colours, behind the signature move. */
+/** A lane strip in the unit's age colours, behind the signature move when its age scene is not in (or the card has no age). */
 function laneBackdrop(age: AgeId | null): Container {
   const c = age ? AGE_COLORS[age] : { sky: 0x3a4252, ground: 0x262c38, accent: 0x8f98aa, light: 0xdde2ea };
   const root = new Container();
@@ -277,8 +345,12 @@ export class Walkout {
   private readonly dim = new Graphics();
   private readonly cone: Sprite;
   private readonly floorGlow: Sprite;
-  private readonly rings: FloorRings;
+  private readonly plinth: Plinth;
   private readonly lane: Container;
+  /** The age scene the hero walks out onto (art-11), once its files are in; null shows the painted strip. */
+  private stage: { root: Container; view: StageView } | null = null;
+  private readonly sceneLease: { ready: Promise<boolean>; release(): void } | null;
+  private destroyed = false;
   private readonly flare = new Container();
   private slammed = false;
   private readonly unitHolder = new Container();
@@ -318,11 +390,21 @@ export class Walkout {
     this.floorGlow = glowSprite(glowTexture(), this.color, 600, 0);
     this.floorGlow.position.set(640, FLOOR_Y);
     this.floorGlow.scale.y *= 0.28;
-    this.rings = new FloorRings(this.color);
-    this.rings.root.position.set(640, FLOOR_Y);
-    this.rings.root.alpha = 0;
+    // The plinth stands where the hero rises (the Legendary walks off it across the lane)
+    this.plinth = new Plinth(this.color, this.mini ? 110 : 150);
+    this.plinth.root.position.set(this.mini ? 640 : 560, this.mini ? 470 : FLOOR_Y);
+    this.plinth.root.alpha = 0;
     this.lane = laneBackdrop(info.age);
     this.lane.alpha = 0;
+    // The Legendary's own age scene loads during the beats before the drop (the mini-walkout keeps the spotlight)
+    const age = info.age;
+    this.sceneLease = !this.mini && age ? ((d.art as SceneLeasingArt).sceneLease?.({ age }) ?? null) : null;
+    void this.sceneLease?.ready.then(
+      (ok) => {
+        if (ok && age && !this.destroyed && !this.dropped) this.buildStage(age);
+      },
+      () => {},
+    );
 
     // The flare: a white-hot core in a glow of the rarity colour (no rays, no star).
     const flareGlow = glowSprite(glowTexture(), this.color, 640, 0.85);
@@ -365,13 +447,65 @@ export class Walkout {
     this.buildStampOrBar(card);
     this.stampOrBar.alpha = 0;
 
-    this.root.addChild(this.dim, this.lane, this.cone, this.floorGlow, this.rings.root, this.flare, this.shock, this.unitHolder, this.bannerTop, this.bannerName, this.stampOrBar);
+    this.root.addChild(this.dim, this.lane, this.cone, this.floorGlow, this.plinth.root, this.flare, this.shock, this.unitHolder, this.bannerTop, this.bannerName, this.stampOrBar);
     if (this.mini) {
       this.unit.setSilhouette(0);
       this.unit.setRim(0, 1);
     } else {
       this.unit.setSilhouette(1);
     }
+  }
+
+  /**
+   * The age scene behind the signature move (art-11): the provider's backdrop with both halves in the card's age,
+   * framed on the lane's middle with the ground line on the floor, under a shade that keeps the spotlight's mood and
+   * the banners readable. Built hidden once the scene is in; shown at the drop in place of the painted strip.
+   */
+  private buildStage(age: AgeId): void {
+    let view: StageView;
+    try {
+      view = this.d.art.createBackdrop({ left: age, right: age, arena: 'none' }) as StageView;
+    } catch {
+      return;
+    }
+    const k = STAGE_PX_PER_LU;
+    view.setSeam(STAGE_CENTRE_LU * 4);
+    view.setView?.(STAGE_CENTRE_LU - 640 / k, 1280 / k, FLOOR_Y / k);
+    view.setMotion?.({ reduce: this.d.reduceMotion, lite: false });
+    view.root.position.set(640 - STAGE_CENTRE_LU * k, FLOOR_Y);
+    view.root.scale.set(k);
+    const shadeG = new Graphics();
+    shadeG.rect(-600, -600, 2480, 1920).fill({ color: 0x05040a, alpha: 0.22 });
+    shadeG.rect(-600, -600, 2480, 260).fill({ color: 0x05040a, alpha: 0.92 });
+    shadeG.rect(-600, -340, 2480, 680).fill(
+      new FillGradient({
+        type: 'linear',
+        start: { x: 0, y: 0 },
+        end: { x: 0, y: 1 },
+        colorStops: [
+          { offset: 0, color: 'rgba(5,4,10,0.92)' },
+          { offset: 0.6, color: 'rgba(5,4,10,0.5)' },
+          { offset: 1, color: 'rgba(5,4,10,0)' },
+        ],
+      }),
+    );
+    shadeG.rect(-600, 760, 2480, 560).fill({ color: 0x05040a, alpha: 0.8 });
+    shadeG.rect(-600, FLOOR_Y + 40, 2480, 760 - FLOOR_Y - 40).fill(
+      new FillGradient({
+        type: 'linear',
+        start: { x: 0, y: 0 },
+        end: { x: 0, y: 1 },
+        colorStops: [
+          { offset: 0, color: 'rgba(5,4,10,0)' },
+          { offset: 1, color: 'rgba(5,4,10,0.8)' },
+        ],
+      }),
+    );
+    const root = new Container();
+    root.addChild(view.root, shadeG);
+    root.alpha = 0;
+    this.root.addChildAt(root, this.root.getChildIndex(this.lane));
+    this.stage = { root, view };
   }
 
   private buildStampOrBar(card: RevealCard): void {
@@ -404,9 +538,11 @@ export class Walkout {
 
   /** Advances to step time `t` (ms). */
   update(t: number, dtMs: number): void {
-    this.rings.update(dtMs, this.mini ? 1.4 : 0.9 + (this.dropped ? 0.6 : 0));
+    const thump = this.beats && this.dropped && !this.d.reduceMotion ? Math.max(0, 1 - (t - this.beats.drop) / 260) : 0;
+    this.plinth.update(dtMs, thump * Math.abs(Math.cos((t - (this.beats?.drop ?? 0)) / 45)));
+    this.stage?.view.update(dtMs);
     // The floor light follows the unit across the lane.
-    this.rings.root.x = this.floorGlow.x = this.unitHolder.x;
+    this.floorGlow.x = this.unitHolder.x;
     this.unit.update(dtMs);
     if (this.mini) this.updateMini(t);
     else if (this.beats) this.updateLegendary(this.beats, t, dtMs);
@@ -420,7 +556,8 @@ export class Walkout {
     this.dim.alpha = 0.9 * easeOutCubic(dim) * (1 - outro);
     this.cone.alpha = (0.55 + 0.1 * Math.sin(t / 120)) * easeOutCubic(dim) * (1 - outro);
     this.floorGlow.alpha = 0.7 * dim * (1 - outro);
-    this.rings.root.alpha = dim * (1 - outro);
+    this.plinth.root.alpha = easeOutCubic(dim) * (1 - outro);
+    this.plinth.root.scale.set(lerp(0.85, 1, easeOutBack(dim, 1.4)));
 
     // Flare.
     const f = span(t, b.flare[0], b.flare[1]);
@@ -446,7 +583,10 @@ export class Walkout {
     }
     const col = span(t, b.drop, b.drop + 260);
     this.unit.setSilhouette(1 - col);
-    this.lane.alpha = easeOutCubic(span(t, b.drop, b.drop + 400)) * (1 - outro);
+    // the age scene when it is in, else the painted strip (the drop's flash covers the switch)
+    const laneIn = easeOutCubic(span(t, b.drop, b.drop + 400)) * (1 - outro);
+    this.lane.alpha = this.stage ? 0 : laneIn;
+    if (this.stage) this.stage.root.alpha = laneIn;
     const sw = span(t, b.drop, b.drop + 700);
     this.shock.clear();
     if (sw > 0 && sw < 1) {
@@ -509,7 +649,8 @@ export class Walkout {
     this.dim.alpha = 0.82 * inn * (1 - out);
     this.cone.alpha = 0.45 * inn * (1 - out);
     this.floorGlow.alpha = 0.8 * inn * (1 - out);
-    this.rings.root.alpha = 0.7 * inn * (1 - out);
+    this.plinth.root.alpha = inn * (1 - out);
+    this.plinth.root.scale.set(lerp(0.85, 1, easeOutBack(inn, 1.4)));
     const pop = span(t, B.pop[0], B.pop[1]);
     if (pop > 0 && !this.moved.spawn) {
       this.moved.spawn = true;
@@ -611,7 +752,15 @@ export class Walkout {
   }
 
   destroy(): void {
+    this.destroyed = true;
     this.unit.destroy();
+    // the backdrop view first: it lets go of its own layers (the shared scene textures stay cached)
+    if (this.stage) {
+      this.stage.root.removeChild(this.stage.view.root);
+      this.stage.view.destroy();
+      this.stage = null;
+    }
+    this.sceneLease?.release();
     this.root.destroy({ children: true });
   }
 }
