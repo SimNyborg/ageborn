@@ -62,10 +62,12 @@ the brief names change, and every card name is read from the content.
   CONTENT-3's `signatures.drop3.test.ts` timer test, which reads "N s" with a plain space on drop 1's criers; its
   check now reads past the no-break space (a one-block edit in that file). The hash pins in `merge15.test.ts` and
   `signatures.drop3.test.ts` pass: the War Path patch does not move the content hash.
-- The re-run of the touched tests after that edit is queued behind a quiet window (below).
+- The re-run after that edit (23:46-23:49 UTC): `eslint` 0 on the drop-3 test; vitest on the drop-3, drop-1, War Path
+  and merge15 tests: 4 files, 95 passed.
 
 ## Commits
 
 | Commit | What |
 |---|---|
-| (this) | The R2F strings, the War Path level patch and Stone L2's tip, the tests, this report |
+| f315c395 | The R2F strings, the War Path level patch and Stone L2's tip, the tests, the decisions entry, this report |
+| (next) | The checks' re-run in this report |
