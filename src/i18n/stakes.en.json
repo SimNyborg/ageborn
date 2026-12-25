@@ -1,20 +1,24 @@
 {
   "stakes": {
     "banner": {
-      "overdriveSub": "Gold ×2 · Troops lost near your gate cost your walls",
+      "overdriveSub": "Gold ×2 · Troops lost at your gate hurt your base",
       "siegeCall": "Siege in 30 s",
-      "siegeCallSub": "The side fighting in its own half crumbles"
+      "siegeCallSub": "The side in its own half crumbles"
     },
     "siege": {
-      "me": "You're in your half",
-      "foe": "They're in their half",
+      "me": "Your half: you'd crumble",
+      "foe": "Their half: they'd crumble",
       "both": "Too close: both crumble",
-      "label": "Siege rope: {state}"
+      "label": "If Siege began now: {state}"
     },
     "lastStand": "Last Stand",
     "result": {
       "rope": "Siege began with the fight in your half.",
       "lastStand": "Their Last Stand broke your army at {time}."
+    },
+    "caption": {
+      "lastStand": "Their Last Stand is armed. Troops inside the band will be blasted.",
+      "siege": "When Siege starts, the side in its own half loses base health every second."
     }
   }
 }

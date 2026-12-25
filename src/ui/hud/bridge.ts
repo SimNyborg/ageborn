@@ -133,7 +133,7 @@ export interface HudStakes {
   siege: { inMs: number; meCrumbles: boolean; foeCrumbles: boolean; crack: boolean } | null;
   foeLastStand: 'warn' | 'armed' | 'charging' | null;
   /** That band's reach in world x (lu), gate to edge: the minimap mark. */
-  foeReach?: { from: number; to: number } | null;
+  foeReach?: { from: number; to: number; edgeP: number } | null;
   /** `p`: own-side lu where the caption stands (in front of that side's gate). */
   blast: { side: Side; p: number; seq: number; atMs: number } | null;
 }

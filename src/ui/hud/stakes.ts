@@ -37,3 +37,66 @@ export function stakesHudView(s: HudStakes | null): StakesHudView {
 export function stakesBannerSub(sub: string, view: Pick<HudViewBridge, 'stakes'> | undefined): string {
   return sub === 'hud.banner.overdriveSub' && view?.stakes?.() ? 'stakes.banner.overdriveSub' : sub;
 }
+
+/**
+ * First-seen captions (design 3.3 change 2, "UI and teaching"; A8 limits): each shows once per player, 5 s, never
+ * while another teaching text or a moment banner is on screen, and never over what it describes (the Last Stand one
+ * stands outside the band, by its marker post; the Siege one under the verdict chip it explains).
+ */
+export type StakesCaptionId = 'lastStand' | 'siege';
+export const STAKES_CAPTION_MS = 5000;
+/** How many times a caption shows in all (first-seen: once). */
+export const STAKES_CAPTION_MAX = 1;
+/** Where the counts live (like the power hint's `localStorage` flag; nothing in the save). */
+export const STAKES_CAPTION_STORE = 'ageborn.stakes.captions';
+
+export type CaptionCounts = Partial<Record<StakesCaptionId, number>>;
+
+/** The caption the stakes ask for now, or null: their Last Stand armed first, then the Siege window's verdict. */
+export function captionWanted(s: HudStakes | null, counts: CaptionCounts): StakesCaptionId | null {
+  if (!s) return null;
+  const fresh = (id: StakesCaptionId): boolean => (counts[id] ?? 0) < STAKES_CAPTION_MAX;
+  if (s.foeLastStand === 'armed' && s.foeReach && fresh('lastStand')) return 'lastStand';
+  if (s.siege && s.siege.inMs > 0 && fresh('siege')) return 'siege';
+  return null;
+}
+
+interface KeyStore {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+}
+
+function store(): KeyStore | null {
+  try {
+    return (globalThis as { localStorage?: KeyStore }).localStorage ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export function readCaptionCounts(s: KeyStore | null = store()): CaptionCounts {
+  try {
+    const raw = s?.getItem(STAKES_CAPTION_STORE);
+    const v = raw ? (JSON.parse(raw) as unknown) : null;
+    if (!v || typeof v !== 'object') return {};
+    const out: CaptionCounts = {};
+    for (const id of ['lastStand', 'siege'] as const) {
+      const n = (v as Record<string, unknown>)[id];
+      if (typeof n === 'number' && Number.isFinite(n) && n > 0) out[id] = Math.floor(n);
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+/** Counts one show (storage blocked: the caption may show again next match). */
+export function noteCaption(id: StakesCaptionId, s: KeyStore | null = store()): CaptionCounts {
+  const next = { ...readCaptionCounts(s), [id]: (readCaptionCounts(s)[id] ?? 0) + 1 };
+  try {
+    s?.setItem(STAKES_CAPTION_STORE, JSON.stringify(next));
+  } catch {
+    // ignore
+  }
+  return next;
+}

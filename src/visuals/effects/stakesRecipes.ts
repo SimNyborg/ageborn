@@ -10,7 +10,7 @@
  * - `fx.siege_front`: a side's rope front, a small chevron in its team colour at the ground's front edge.
  *
  * Options (numbers): `side` (team tint), `dir` (+1 / −1: from the gate into the lane), `length` (lu), `armed`,
- * `deadBand`, `reduce` (1: no motion, the decal is drawn finished), `lite` (1: the same, fewer strokes). Ground
+ * `deadBand`, `reduce` and `lite` (1: no motion, the decal is drawn finished; lite also draws fewer strokes). Ground
  * decals under the troops, drawn as hatch and cracks, never glow (ai-tells ART-8); team hue only on the side's own
  * band and front, the rest in bone and ink (A11 colour rule). They stay until the battle view takes them away
  * (it fades their root); `durationMs` only bounds them (default an hour).
@@ -147,7 +147,7 @@ class LastStandBand implements CustomFx {
     this.dir = (ctx.o['dir'] ?? 1) < 0 ? -1 : 1;
     this.armed = ctx.o['armed'] ?? 0;
     this.color = ctx.teamColor(ctx.o['side'] ?? 1);
-    this.still = (ctx.o['reduce'] ?? 0) > 0;
+    this.still = (ctx.o['reduce'] ?? 0) > 0 || (ctx.o['lite'] ?? 0) > 0;
     this.lite = (ctx.o['lite'] ?? 0) > 0;
     ctx.layer.addChild(this.g);
     this.draw();
@@ -279,7 +279,7 @@ class GateFallBand implements CustomFx {
     this.life = lifeOf(ctx.o);
     this.len = Math.max(40, ctx.o['length'] ?? 300);
     this.dir = (ctx.o['dir'] ?? 1) < 0 ? -1 : 1;
-    this.still = (ctx.o['reduce'] ?? 0) > 0;
+    this.still = (ctx.o['reduce'] ?? 0) > 0 || (ctx.o['lite'] ?? 0) > 0;
     this.cracks = makeCracks(ctx.rng, this.len, (ctx.o['lite'] ?? 0) > 0 ? 6 : 11);
     ctx.layer.addChild(this.g);
     this.draw();
@@ -352,7 +352,7 @@ class SiegeLine implements CustomFx {
 
   constructor(ctx: CustomFxContext) {
     this.life = lifeOf(ctx.o);
-    this.still = (ctx.o['reduce'] ?? 0) > 0;
+    this.still = (ctx.o['reduce'] ?? 0) > 0 || (ctx.o['lite'] ?? 0) > 0;
     this.band = Math.max(0, ctx.o['deadBand'] ?? 40);
     ctx.layer.addChild(this.g);
     this.draw();
@@ -411,7 +411,7 @@ class SiegeFront implements CustomFx {
 
   constructor(ctx: CustomFxContext) {
     this.life = lifeOf(ctx.o);
-    this.still = (ctx.o['reduce'] ?? 0) > 0;
+    this.still = (ctx.o['reduce'] ?? 0) > 0 || (ctx.o['lite'] ?? 0) > 0;
     const d = (ctx.o['dir'] ?? 1) < 0 ? -1 : 1;
     const c = ctx.teamColor(ctx.o['side'] ?? 0);
     const g = this.g;

@@ -37,8 +37,9 @@ export interface StakesHudSnapshot {
   siege: { inMs: number; meCrumbles: boolean; foeCrumbles: boolean; crack: boolean } | null;
   /** The enemy's Last Stand band is up: its stage (the HUD's first-seen caption keys on `armed`). */
   foeLastStand: 'warn' | 'armed' | 'charging' | null;
-  /** That band's reach in world x (lu): from their gate to its edge, for the minimap mark. */
-  foeReach: { from: number; to: number } | null;
+  /** That band's reach in world x (lu): from their gate to its edge, for the minimap mark; `edgeP` is its edge as your
+   * own-side p (lu), where its marker post stands (the HUD's first-seen caption points at it). */
+  foeReach: { from: number; to: number; edgeP: number } | null;
   /** The last Last Stand that fired: its side, where its caption stands (own-side p, lu), a sequence number and when. */
   blast: { side: Side; p: number; seq: number; atMs: number } | null;
 }
@@ -127,12 +128,17 @@ export class StakesOverlay {
     this.snap = {
       siege: s.siege ? this.siegeSnap(s.siege) : null,
       foeLastStand: foeBand ? (foeBand.stage as 'warn' | 'armed' | 'charging') : null,
-      foeReach: foeBand ? { from: gateX(foe), to: gateX(foe) + facingOf(foe) * foeBand.lengthLu } : null,
+      foeReach: foeBand ? this.reach(foe, foeBand.lengthLu) : null,
       blast: this.blast,
     };
   }
 
   private blast: StakesHudSnapshot['blast'] = null;
+
+  private reach(side: Side, length: number): NonNullable<StakesHudSnapshot['foeReach']> {
+    const to = gateX(side) + facingOf(side) * length;
+    return { from: gateX(side), to, edgeP: this.o.mySide === 0 ? to : LANE_LU - to };
+  }
 
   private noteBlasts(state: Readonly<SimState>): void {
     for (const side of [0, 1] as const) {

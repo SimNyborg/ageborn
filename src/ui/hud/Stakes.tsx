@@ -3,8 +3,8 @@
  * battle view draws the bands on the lane; this layer writes what they mean, and only while the stakes switch is on
  * (`HudViewBridge.stakes` returns null otherwise, and nothing here renders):
  *
- * - **The Siege call:** 30 s before a timed war's Siege rope, a banner in the moment slot ("Siege in 30 s · The side
- *   fighting in its own half crumbles"); it waits while another moment is on screen, so two never overlap. The
+ * - **The Siege call:** 30 s before a timed war's Siege rope, a banner in the moment slot ("Siege in 30 s · The side in
+ *   its own half crumbles"); it waits while another moment is on screen, so two never overlap. The
  *   clock's Siege mark pulses three times (no loop).
  * - **The rope's verdict:** a small chip under the top bar until Siege starts: who would crumble if it began now.
  *   Words and an icon, never colour alone. In Siege the HUD's own Crumbling chip takes over.
@@ -12,6 +12,9 @@
  *   bar cracks (a fact, not advice).
  * - **Their Last Stand's reach on the minimap:** a hatched mark from their gate to the band's edge, so the band reads
  *   even when the camera is elsewhere or troops hide it on the lane.
+ * - **First-seen captions** (once per player, 5 s, tap to close): their Last Stand armed, beside the band's marker
+ *   post on the lane side (never over the band); the Siege window, under the verdict chip it explains. Each waits
+ *   while a moment banner, a tutorial bubble or the power hint is on screen.
  * - **"Last Stand" at a blast:** a 1.5 s caption over the blast, so a wipe has a visible cause.
  *
  * Nothing here is a control (A16.1's HUD ceiling): no new button, and nothing stays outside its window.
@@ -19,7 +22,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { HudCtx } from './context';
 import { HornIcon } from './icons';
-import { STAKES_BLAST_MS, STAKES_CALL_MS, stakesHudView, type SiegeVerdict } from './stakes';
+import { captionWanted, noteCaption, readCaptionCounts, STAKES_BLAST_MS, STAKES_CALL_MS, STAKES_CAPTION_MS, stakesHudView, type CaptionCounts, type SiegeVerdict, type StakesCaptionId } from './stakes';
 import './stakes.css';
 
 interface Box {
@@ -60,6 +63,9 @@ function Crack() {
     </svg>
   );
 }
+
+/** The Last Stand caption's arrow points at the marker post's top, this high above the ground (lu; the art's post). */
+const CAPTION_POST_LU = 104;
 
 export function StakesLayer(p: { c: HudCtx }) {
   const { c } = p;
@@ -160,6 +166,63 @@ export function StakesLayer(p: { c: HudCtx }) {
     return () => cancelAnimationFrame(raf);
   }, [blast]);
 
+  // First-seen captions: one at a time, only when nothing else teaches or announces.
+  const counts = useRef<CaptionCounts | null>(null);
+  if (counts.current === null) counts.current = readCaptionCounts();
+  const [cap, setCap] = useState<{ id: StakesCaptionId; seq: number } | null>(null);
+  const capSeq = useRef(0);
+  const capEl = useRef<HTMLDivElement>(null);
+  const want = captionWanted(snap, counts.current);
+  const edgeP = snap?.foeReach?.edgeP ?? null;
+  useEffect(() => {
+    if (cap || !want || c.readOnly) return;
+    const el = host.current;
+    const hud = el?.closest<HTMLElement>('.hud');
+    if (!el || !hud) return;
+    const busy = hud.querySelector('.hud-moment') || hud.querySelector('[data-testid="hud-power-hint"]') || el.ownerDocument.querySelector('[data-testid="tutorial-bubble"]');
+    if (busy) return;
+    if (want === 'lastStand') {
+      // only while its marker post is on screen, so the caption can point at it
+      const pt = edgeP !== null ? c.view?.laneScreen?.(edgeP) : null;
+      if (!pt || pt.x < 60 || pt.x > hud.clientWidth - 60) return;
+    }
+    if (want === 'siege' && (chipTop === null || callOn)) return;
+    counts.current = noteCaption(want);
+    setCap({ id: want, seq: ++capSeq.current });
+  });
+  useEffect(() => {
+    if (!cap) return;
+    const id = setTimeout(() => setCap((cur) => (cur?.seq === cap.seq ? null : cur)), STAKES_CAPTION_MS);
+    return () => clearTimeout(id);
+  }, [cap]);
+  // the Last Stand caption goes once the horn is no longer armed (it fired, or the base healed above it)
+  const capGone = cap?.id === 'lastStand' && snap?.foeLastStand !== 'armed';
+  useEffect(() => {
+    if (capGone) setCap(null);
+  }, [capGone]);
+  // the Last Stand caption follows the marker post: above the troops' heads, on the lane side of the post
+  useEffect(() => {
+    if (cap?.id !== 'lastStand' || typeof requestAnimationFrame !== 'function') return;
+    let raf = 0;
+    const step = (): void => {
+      raf = requestAnimationFrame(step);
+      const el = capEl.current;
+      const p = snap?.foeReach?.edgeP ?? edgeP;
+      const pt = p !== null ? c.view?.laneScreen?.(p) : null;
+      const toward = p !== null ? c.view?.laneScreen?.(p - 50) : null;
+      if (!el || !pt) return;
+      const left = toward ? toward.x < pt.x : true;
+      const w = el.offsetWidth;
+      const h = el.offsetHeight;
+      const x = left ? pt.x + 18 - w : pt.x - 18;
+      el.style.left = `${Math.max(6, x)}px`;
+      el.style.top = `${Math.max(6, pt.y - CAPTION_POST_LU * pt.scale - h - 12)}px`;
+      el.style.setProperty('--arrow', `${Math.min(w - 14, Math.max(14, pt.x - Math.max(6, x)))}px`);
+    };
+    step();
+    return () => cancelAnimationFrame(raf);
+  }, [cap?.seq]);
+
   if (!snap) return null;
   const pct = Math.max(0, Math.min(100, c.m.me.baseHpBp / 100));
   return (
@@ -191,6 +254,20 @@ export function StakesLayer(p: { c: HudCtx }) {
           style={{ left: `${crackBox.left + (crackBox.width * pct) / 100 - Math.min(crackBox.height * 2, 40)}px`, top: `${crackBox.top}px`, width: `${Math.min(crackBox.height * 2, 40)}px`, height: `${crackBox.height}px` }}
         >
           <Crack />
+        </div>
+      ) : null}
+      {cap ? (
+        <div
+          ref={capEl}
+          key={cap.seq}
+          class={`hud-stakes-cap is-${cap.id}`}
+          data-testid="hud-stakes-caption"
+          data-caption={cap.id}
+          role="status"
+          style={cap.id === 'siege' && chipTop !== null ? { top: `${chipTop + 40}px` } : undefined}
+          onClick={() => setCap(null)}
+        >
+          {t(`stakes.caption.${cap.id}`)}
         </div>
       ) : null}
       {blast ? (

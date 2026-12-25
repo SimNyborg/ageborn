@@ -54,10 +54,12 @@
 }
 
 .hud-stakes-chip.is-foe {
-  background: linear-gradient(180deg, #243b30, #1a2b23);
+  /* blue-teal, not green: it stays apart from `is-me`'s red under every colour-vision preset (and the knot's place
+     and the words carry the meaning too) */
+  background: linear-gradient(180deg, #1f3a4c, #172a38);
   box-shadow:
     0 0 0 1.5px var(--hud-ink),
-    inset 0 0 0 1px rgba(140, 230, 170, 0.3),
+    inset 0 0 0 1px rgba(130, 200, 255, 0.32),
     var(--hud-shadow);
 }
 
@@ -92,7 +94,7 @@
 }
 
 .hud-stakes-chip.is-foe .hud-stakes-knot {
-  fill: #9ee8b6;
+  fill: #8fd0ff;
 }
 
 @keyframes hud-stakes-chip-in {
@@ -336,4 +338,72 @@
 .hud:has(.hud-moment) .hud-stakes-chip {
   animation: none;
   visibility: hidden;
+}
+
+/*
+ * First-seen captions: the tutorial bubble's look at caption size (parchment, ink outline and drop, `app.css`
+ * `.ab-bubble`), with an arrow at what they explain. A tap closes one. They pop in and stay still (no bob).
+ */
+.hud-stakes-cap {
+  position: absolute;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(300px, 46cqw);
+  padding: 7px 13px;
+  border: 2.5px solid var(--hud-ink, #1b1330);
+  border-radius: 14px;
+  background: #fffaf0;
+  color: var(--hud-ink, #1b1330);
+  font-size: clamp(13px, 2.6cqh, 16px);
+  font-weight: 900;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+  box-shadow:
+    0 4px 0 var(--hud-ink, #1b1330),
+    0 8px 18px #0007;
+  pointer-events: auto;
+  cursor: pointer;
+  animation: hud-stakes-cap-in 260ms var(--ui-ease-back, ease-out) both;
+}
+
+.hud-stakes-cap::after {
+  content: '';
+  position: absolute;
+  border: 9px solid transparent;
+}
+
+/* beside the marker post: the arrow points down at its top */
+.hud-stakes-cap.is-lastStand::after {
+  top: 100%;
+  left: var(--arrow, 50%);
+  translate: -50% 0;
+  border-top-color: #fffaf0;
+  filter: drop-shadow(0 3px 0 var(--hud-ink, #1b1330));
+}
+
+/* under the verdict chip: the arrow points up at it */
+.hud-stakes-cap.is-siege {
+  left: 50%;
+  translate: -50% 0;
+  transform-origin: top center;
+}
+
+.hud-stakes-cap.is-siege::after {
+  bottom: 100%;
+  left: 50%;
+  translate: -50% 0;
+  border-bottom-color: #fffaf0;
+  filter: drop-shadow(0 -2px 0 var(--hud-ink, #1b1330));
+}
+
+@keyframes hud-stakes-cap-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85) translateY(6px);
+  }
+}
+
+.hud[data-reduce-motion='true'] .hud-stakes-cap {
+  animation: none;
 }

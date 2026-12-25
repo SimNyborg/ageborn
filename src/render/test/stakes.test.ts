@@ -167,7 +167,7 @@ describe('StakesOverlay (render/stakesView.ts)', () => {
     const warn = ground.children[0]!;
     expect(warn.x).toBe(gateX(1));
     expect(overlay.snapshot().foeLastStand).toBe('warn');
-    expect(overlay.snapshot().foeReach).toEqual({ from: gateX(1), to: gateX(1) - content.economy.lastStand.radius });
+    expect(overlay.snapshot().foeReach).toEqual({ from: gateX(1), to: gateX(1) - content.economy.lastStand.radius, edgeP: gateX(1) - content.economy.lastStand.radius });
     for (let i = 0; i < 30; i++) overlay.update(st, sim.config, 16);
     expect(warn.alpha).toBe(1);
     st.sides[1].lastStand = 'armed';

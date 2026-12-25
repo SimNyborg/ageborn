@@ -16,16 +16,18 @@ bridge method returns null), and the Overdrive banner keeps today's line.
 
 ## Summary for the owner (Danish)
 
-Fase 1 og 2 er færdige. Når du slår funktionen til, viser kampen de regler, der afgør den. Fjendens Last Stand vises som et
+Alle tre faser er færdige. Når du slår funktionen til, viser kampen de regler, der afgør den. Fjendens Last Stand vises som et
 skraveret felt foran deres port med en pæl og et horn ved kanten, der viser, hvor langt sprængningen når. Feltet står
 også på minikortet, så du kan se det, selv når kameraet er et andet sted. Når fjendens base nærmer sig grænsen, er
 feltet stiplet, og når Last Stand er klar, er det fyldt. Fra Overdrive viser revner foran hver port, hvor tabte tropper
-koster mure. 30 sekunder før Siege kommer et banner, og en lille mærkat viser, hvem rebet ville tage lige nu. De sidste
+skader basen. 30 sekunder før Siege kommer et banner, og en lille mærkat viser, hvem rebet ville tage lige nu. De sidste
 10 sekunder revner kanten af din livsbjælke, hvis det er dig. Når en Last Stand springer, står der "Last Stand" over
 sprængningen. Efter et nederlag skriver resultatskærmen den egentlige årsag, når det var Siege-rebet ("Siege began with
 the fight in your half") eller fjendens Last Stand ("Their Last Stand broke your army at 3:17"). Reglen for rebet rammer
 kun omkring halvdelen af de nederlag, hvor rebet gav det sidste slag; det har jeg beskrevet som et spørgsmål til
-reviewer. Du skal ikke gøre noget nu.
+reviewer. Første gang en spiller ser fjendens Last Stand klar, eller ser Siege nærme sig, forklarer en kort tekst det
+én gang, uden at dække det, den forklarer. Du skal ikke gøre noget nu. Vil du prøve det, så åbn spillet med
+`?dev=1&stakes=1` efter adressen.
 
 ## What was built, per phase
 
@@ -47,7 +49,7 @@ Rules (`src/render/stakes.ts`, pure, over the sim's public state and the content
 Lane decals (`src/visuals/effects/stakesRecipes.ts`): four new art-provider effects, `fx.band_last_stand`,
 `fx.band_gate_fall`, `fx.siege_line` and `fx.siege_front`. They are drawn with Pixi graphics in the A11 look (ink
 under a lighter stroke, hatch and cracks, no glow), enter the visual manifest through `FX_RECIPES`, and follow
-Reduce motion (drawn finished, no sweep) and the lite preset (fewer strokes). Team hue appears only on a side's own
+Reduce motion and the lite preset (drawn finished, no sweep; lite also draws fewer strokes). Team hue appears only on a side's own
 band and front; everything else is bone and ink.
 
 Placement (`src/render/stakesView.ts`, `StakesOverlay`): keeps one decal per band, under the troops' shadows; a
@@ -56,20 +58,20 @@ Siege has run 10 s. A team-colour preset change redraws the decals. It also keep
 
 HUD (`src/ui/hud/Stakes.tsx`, `stakes.ts`, `stakes.css`, mounted with one line in `Hud.tsx`):
 
-- The Siege call banner in the moment slot ("Siege in 30 s / The side fighting in its own half crumbles"), once per
+- The Siege call banner in the moment slot ("Siege in 30 s / The side in its own half crumbles"), once per
   match, waiting while another moment banner is up; the far-off Siege bell at -12 dB as its sting; the clock's Siege
   mark pulses three times.
-- The rope's verdict chip under the top bar until Siege starts ("You're in your half", "They're in their half",
-  "Too close: both crumble"), with a rope icon whose knot leans to the side that holds. Words and shape, never colour
+- The rope's verdict chip under the top bar until Siege starts ("Your half: you'd crumble", "Their half: they'd
+  crumble", "Too close: both crumble"), with a rope icon whose knot leans to the side that holds. Words and shape, never colour
   alone. It steps aside while any moment banner is up.
 - The crack on your HP bar's edge in the last 10 s, when the rope would take only you.
 - "Last Stand" with a horn over a blast for 1.5 s.
 - Their Last Stand's reach on the minimap: a hatched strip from their gate to the band's edge (dashed while only a
   warning), so the band reads when troops hide it or the camera is elsewhere.
-- With the switch on, the Overdrive banner's line names the falling gate: "Gold ×2 · Troops lost near your gate cost
-  your walls" (the design asks for the gate to be named where Overdrive starts).
+- With the switch on, the Overdrive banner's line names the falling gate: "Gold ×2 · Troops lost at your gate hurt
+  your base" (the design asks for the gate to be named where Overdrive starts).
 
-Strings: `src/i18n/stakes.en.json` (draft wording; phase 3 runs the copy pass).
+Strings: `src/i18n/stakes.en.json` (final wording in phase 3).
 
 Tests: `src/render/test/stakes.test.ts` (rules, sim parity over two real matches, the overlay's decals, fades,
 blast detection and clean-up), `src/ui/hud/test/stakes.test.ts`, `src/app/test/stakesSwitch.test.ts`.
@@ -120,6 +122,55 @@ took at least 40% of the HP the loser had left when the rope started. It names 3
 them. I built the design's rule, with both thresholds as named constants, and recommend settling the SK14 oracle
 before tuning (see questions).
 
+### Phase 3: copy, first-time captions and the visual pass
+
+**Copy** (`src/i18n/stakes.en.json`, checked against `docs/copy-guide.md`; the copy lint test passes):
+
+| Where | Text |
+|---|---|
+| Overdrive banner, second line | Gold ×2 · Troops lost at your gate hurt your base |
+| Siege call | Siege in 30 s / The side in its own half crumbles |
+| Verdict chip | Your half: you'd crumble · Their half: they'd crumble · Too close: both crumble |
+| Chip, screen reader | If Siege began now: {state} |
+| Caption, their Last Stand armed | Their Last Stand is armed. Troops inside the band will be blasted. |
+| Caption, the Siege window | When Siege starts, the side in its own half loses base health every second. |
+| Result, rope | Siege began with the fight in your half. |
+| Result, Last Stand | Their Last Stand broke your army at {time}. |
+
+Changes from the design's draft wording, with reasons: "walls" became "base" in both places, because "wall" is a fort
+in the glossary and the falling gate and the rope take base HP, not forts. The Siege call's second line now matches
+the existing Siege banner word for word ("The side in its own half crumbles"), so the warning and the event say the
+same thing. The chip's first draft ("You're in your half") stated a position but not what it means; it now says the
+consequence. The Siege caption no longer repeats "Siege in 30 s", because the banner just said it; it explains
+"crumbles" in plain words instead, which is what the banner cannot fit. The Overdrive line says "at your gate" rather
+than "near": the rule is a fixed 300 lu, which the cracked band shows.
+
+**First-time captions** (`src/ui/hud/Stakes.tsx`, rules in `stakes.ts`, tests in `src/ui/hud/test/stakes.test.ts`):
+each shows once per player for 5 s, a tap closes it. Placement keeps them off what they describe: the Last Stand
+caption stands above the troops beside the band's marker post, on the lane side, with its arrow at the post's top, and
+follows the post as the camera moves; it shows only while the post is on screen and goes at once if the horn fires or
+the base heals out of range. The Siege caption hangs under the verdict chip with its arrow pointing up at it, and waits
+for the Siege call banner to finish. Neither starts while a moment banner, a tutorial bubble or the power hint is on
+screen (the A8 rule of one teaching text at a time). The counts live in `localStorage` under
+`ageborn.stakes.captions`, like the power hint's flag, so there is no save change; blocked storage means a caption may
+show again next match. They use the tutorial bubble's parchment-and-ink look at caption size, pop in with the back
+ease, and do not bob, so they do not compete with the lane; Reduce motion shows them without the pop.
+
+**Visual pass.** The verdict chip's "they crumble" tone was green against the "you crumble" red, a pair that
+red-green colour blindness merges. It is now blue-teal, distinct from the red under the default, blue/yellow and
+high-contrast presets, and the words and the knot's place carry the meaning too. The lite preset now also draws the
+decals still, as the design asks ("Lite keeps the decals without animation"). Checked at both sizes: the two captions,
+the Overdrive banner's new line at its full length, the falling gate, both colour-vision presets with an armed band,
+and the chip beside moment banners.
+
+Screenshots:
+
+- `docs/reports/img/depth-stakes/p3-caption-laststand-844.png`: the Last Stand caption beside the post, the band
+  uncovered.
+- `docs/reports/img/depth-stakes/p3-caption-siege-1280.png`: the Siege caption under the chip, with the rope and the
+  fronts.
+- `docs/reports/img/depth-stakes/p3-overdrive-844.png`: the Overdrive banner with the falling gate's line.
+
 ## Decisions where the design left a choice
 
 - **The Siege call lasts 2.6 s, not 1.2 s.** Nine words cannot be read in 1.2 s; 2.6 s is the phase banner's length.
@@ -138,6 +189,8 @@ before tuning (see questions).
   not the HUD clock (which counts down).
 - **The design's order applies only with the switch on**: the wave tip then comes before the Anti-heavy tip, as the
   design lists them ("only then the trickle tip ... otherwise today's tips").
+- **First-time captions are stored in `localStorage`, not the save**, to keep the save unchanged as the brief asks.
+  If the owner wants them to follow a player across devices, they can move to `SaveDoc.tutorial.hintsShown` later.
 - **The flag works in production builds** with `?dev=1`, like the autopilot flag, so the owner can test on a phone.
 
 ## Shared files touched
@@ -148,11 +201,15 @@ on, the time in the line), `src/ui/router.ts` (`tipAtMs`) and `src/ui/screens/re
 in place of the tip). Phase 1: `src/render/battleView.ts` (an option, the overlay's field, its creation,
 update, destroy and the `stakes()` accessor), `src/render/index.ts` (exports), `src/visuals/effects/recipes.ts` (one
 spread), `src/ui/hud/bridge.ts` (an optional `stakes?()`), `src/ui/hud/Hud.tsx` (the mount and the banner line),
-`src/app/main.tsx` and `src/dev/sandbox/viewBattle.tsx` (the switch).
+`src/app/main.tsx` and `src/dev/sandbox/viewBattle.tsx` (the switch). Phase 3 touches no further shared file: the
+captions live in the stakes layer's own component.
 
 ## Not done yet
 
-- Phase 3: the copy pass, the first-time captions and a last visual pass.
+- Danish strings (v1.1, like the rest of the game).
+- "Get past the middle before Siege" and the Charge glow: gated by the design on the `siege_aware` board row.
+- A Siege call sting of its own (an audio request); it reuses the Siege bell at -12 dB.
+- The SK3 and SK14 measurements on the board (the proxies are change 3's and the board's work).
 
 ## Questions for the owner or reviewer
 
