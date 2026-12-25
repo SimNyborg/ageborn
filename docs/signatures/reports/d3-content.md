@@ -1,0 +1,66 @@
+# Report: CONTENT-3, drop 3 content (`d3-content`)
+
+**Status:** C3a (Modern, behind the switch) built, merged with G3a (origin/main-ipy06f f40ed382) and pushed. C3b (the
+Future) not started: it waits for I15 and item 15's merged rows. One request blocks a green full suite (below).
+
+## C3a: what is built
+
+- `src/content/raw/signatures/drop3.ts`: `drop3Modern`, a `SignatureOverlay` with `drop: 3` patching all 20 Modern cards
+  (19 families, Flying twice: the Gyrocopter plain, the Sky Fortress `variant: 'carpet'`; Fuse and Dive new; the Dive
+  Bomber `primed`). Patches name only the changed fields (A18.17.18's "changed" rows); the six "kept" cards get their
+  signature, Strong/Weak keys and named counters only. The Sandbag Carrier joins `cover`. The raider hold-back order
+  (6 Commando, 7 Hover Biker) is a comment beside an empty `HELD_BACK` set, as in drops 1 and 2.
+- `src/content/drops.ts`: `SIGNATURE_DROPS = [drop1, drop2, drop3Modern]`, so `contentFor({ signatures: 3 })` compiles
+  Modern alone; the Future and Cosmic stay live and unsigned. Drop 3 uses drop 2's matrix until X3 (no sig3 file yet).
+  `kwVariantNameKey`/`kwVariantRuleKey`; `signatureStringKeys` adds a variant's chip key (and its rule key outside Flying).
+- `src/content/schema.ts`: accepts every drop-3 field (`fuse`, `volleyStepLu`, `dive`, `cover.hardlight`,
+  `emp.hardlightOffMs`, `heal.tags`, `timeStop.statuses` with zero freezes, `variant`, `primed`) and refuses: a volley
+  row beside a scatter or without a volley of two; a time stop with statuses that also freezes, or one with neither; an
+  escort without the bomber ability; a dive that cannot start or fire, or that is not on an air unit; a fuse on a shot or
+  shorter than a tick; a primed card without a dive, EMP or time stop; hardlight cover that lets lasers pass; repeated
+  heal tags; a family repeated without a distinct variant on each card (G3a's rule).
+- `src/content/compile.ts` `plainLevy`: strips cleave, fuse and the volley row as well; the levies keep an onHit slow.
+- `src/i18n/content.en.json`: the 14 new Modern lines (A18.17.18's text; the Gyrocopter and Sky Fortress gain only the
+  mech suffix), Strong/Weak for all 20, `kw.fuse`, `kw.dive`, `kw.flying.carpet.name` ("Flying"), and the rewordings of
+  Momentum, Daze, Volley, Overrun, War Cry, Sunder and Riders.
+- Tests: `src/content/test/signatures.drop3.test.ts` (23: roster, patch scope, levies, plans, mechanics, numbers read
+  from data, counters named, chips, the mech suffix against the `mech` tag on every Modern card, the reworded rules
+  against every card of drops 1-3 that uses them, the live/drop-1/drop-2 content hashes and two live and two drop-2
+  matches hash-identical to f40ed382) and `signatures.drop3.schema.test.ts` (7: acceptances and refusals).
+
+## Measurements
+
+- Pins on origin/main-ipy06f f40ed382 (scripted full-format matches, balanced vs rush, 12,000 ticks max): content
+  live `7261ed9b`, drop 1 `d20a3fe7`, drop 2 `05253a87` (F2 round 2; was `f3b63269` at 6159b8bb). Matches: live seed 11
+  12,000 ticks `1588339755`, seed 12 8,193 `613357037`; drop 2 seed 11 12,000 `416596347`, seed 12 10,211 `3384959889`.
+  All unchanged by C3a.
+- Checks on 209c5c14 plus this report: typecheck and lint clean; content, i18n, golden, m0 and tools tests green (1,386);
+  the whole suite 10,230 passed, 2 failed (both `tests/integrity/poseDrops.test.ts`, see below), 2 skipped.
+
+## Decisions
+
+In `docs/decisions.md` under "Signatures drop 3 (CONTENT-3)": the Tankette's `idleResetMs` 2,000, no plan swap, the
+Conscript's 17 → 16, the carpet chip key, the number-free shared rules and the drop-1 test hunk, the schema's variant
+rule.
+
+## Outside my paths
+
+- `src/content/test/signatures.drop1.test.ts`: one hunk. It read a range from `kw.warCry.rule`; the rule now has no
+  number, so the test reads each crier's own line (drops 1 and 2) for its timer.
+- **Request** `docs/requests/sig3-content-pose-drops.md`: the pose table and eight Modern pose sheets must move to drop 3
+  (`.sig.x` → `.sig3.x`). The split tool needs Blender's `bpy`; not in this container and not my paths. Until it lands,
+  `tests/integrity/poseDrops.test.ts` fails on any branch that carries C3a.
+
+## Not done
+
+- C3b (the Future, its variants Repair, Mend, Decoys and Brood with their strings): waits for I15 and item 15.
+- `counters.sig3.json` and `tools/counters.ts` changes: X3's.
+- `npm run build` passes on this push.
+
+## Questions for the lead
+
+1. The Conscript's damage follows the Trench Raider (17 → 16) because the levy is derived at compile time. Keep it, or
+   pin the levy's damage?
+2. The Tankette's Momentum `idleResetMs` is 2,000, not 0 (the schema refuses 0). Fine?
+3. `kw.flying.carpet.name` reads "Flying", with no rule key. Is a chip key for Flying's variant what the UI wants?
+4. Who runs the pose split for drop 3 (the request above), and should C3a merge with it in one step?
