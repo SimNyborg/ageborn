@@ -1,8 +1,8 @@
 /**
  * P3: the level marks' sounds and their release gate (CLAUDE.md "no AI tells": placeholders are tagged and blocked from
- * a release). The level-up moment's sound is AUDIO's to make (orchestrator, round 2); until it lands the moment plays
- * a borrowed sound, tagged here, and `test/levelMarksRelease.test.ts` fails the moment `LEVEL_MARKS_LIVE` turns on
- * while any mark sound or visual is still a placeholder.
+ * a release). The level-up moment's sound is AUDIO's (orchestrator, round 2; made in UI-SOUNDS): while a sound is a
+ * placeholder the moment plays its borrowed stand-in, tagged here, and `test/levelMarksRelease.test.ts` fails the
+ * moment `LEVEL_MARKS_LIVE` turns on while any mark sound or visual is still a placeholder.
  */
 
 export interface MarkAsset {
@@ -20,12 +20,13 @@ export interface MarkAsset {
 export const MARK_ARRIVE_SOUND = 'mark_arrive';
 
 export const MARK_ASSETS: readonly MarkAsset[] = [
+  // AUDIO's sound landed (UI-SOUNDS, 2026-12-25: `src/audio/sounds.ts`, the recorded `rewards` sheet); it stood in as
+  // the borrowed `foil_shine` until then
   {
     id: MARK_ARRIVE_SOUND,
     kind: 'sound',
     use: 'a level mark pops on in the level-up moment (L4, L7, L10), on the pop after the 120 ms brace',
-    placeholder: true,
-    borrowed: 'foil_shine',
+    placeholder: false,
   },
   { id: 'marks.stone', kind: 'visual', use: 'the Stone kit (clay token, ivory crescent, hide tassel) and its spots', placeholder: false },
 ];
