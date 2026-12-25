@@ -1383,3 +1383,118 @@ skin. **Cost**, from the
 roll-out's timings (4-6 minutes per unit's sheets at a moderate load, more with skins): about 1.5-2 hours of Blender
 for the sheets, 20 minutes for the stills, 30 minutes for the checks (look pass, parity, timing, manifest) and 15 for
 the export's tests: about 3 hours, longer if the machine is crowded. REVIEW judges the renders.
+
+## 10. The deep complexions, rendered (2026-12-24)
+
+The orchestrator approved section 9's cast as proposed; these are the renders, for REVIEW. Before is main-ipy06f
+7dd9f03 (the shipped sheets and stills); after is `faces`.
+
+**What changed.** The eighteen cards of section 9's table, and the Aurora Elk and Marble Hoplite skins with their units,
+take umber, mahogany or ebony. Only the complexion changes: head type, features, hair, build, props, poses and clips
+stay. The head kit follows a deep warm skin in two more places (on every other complexion the hexes are the same, so
+nothing else changes):
+- the open mouths (grit, yell, O, KO) take the resting mouth's deeper dark (`heads.mouth_col`); the face kit's
+  #4A2424 has ebony's own value, so an attack's open mouth would have shown only its teeth;
+- freckles keep the skin's own saturation (capped at 0.38 they would be grey specks).
+
+**Ebony's light structure (the orchestrator's note on the first Medieval board).** On the first renders the Squire
+Pair's ebony face went to one dark mass under the helmet, only the eye white showing. Ebony now keeps its depth but
+gets the planes dark skin shows in light (`look.DEEP_SKIN`, for ebony and its shaded copies only, `heads.ebony`):
+a warm key-side plane on the planes that face the light (cheeks, nose bridge, brow ridge: up to 1.7 x the value, 4
+degrees warmer, laid over the occlusion so a helmet's shadow keeps it), a shadow band 45% of the way back to the fill,
+40% of the darkening from the gradient, occlusion and cavity (a helmet's shadow no longer takes the face to black),
+and a cool mauve bounce on the shadow side's grazing edges. The terminator, the jaw and the shadow side stay ebony,
+so the complexion keeps its depth; the setting was chosen from three on the Squire Pair and the Hoplite
+(`S/faces/cx/var_squire.png`, `var_hoplite.png`). A
+closed mouth on ebony is a warm rose-brown line 0.10 lighter than the skin (`heads.lip_col`: the skin's own
+saturation, a little redder; never a pale or pink lip); open mouths keep their dark inside. Mahogany, umber and every
+other complexion render as before. The six ebony cards were rendered again with it.
+
+Four units draw part of the face themselves: the Spear Hunter's own mouth now takes `heads.lip_col` and his open mouths `heads.mouth_col`,
+the Friar's and the Bolas Thrower's cheeks are `heads.rosy(SKIN, 0.3)` (they were fixed light roses), and the Elk
+Chieftain's far arm and leg are 0.83 of his skin (as #A3826A was of #C49C80).
+
+**Hair stays as approved.** Four cards keep light or red hair on deep skin: the Squire Pair (flax), the Highlander (a
+ginger-brown beard), the Harpoon Gunner and the Bomb Bowler (Industrial's red). I rendered dark-hair alternates of
+the four (`S/faces/cx/alt_cmp_a.png`, `alt_cmp_b.png`): black hair merges into ebony and mahogany skin (the
+Highlander loses his beard, the Squire his mop), while the approved hair keeps each face's structure, so the approved
+hair stays. A side effect of section 9's clamp change shows on two of them: the Industrial red hair now renders at its
+own saturation (0.56, it was clamped to 0.38), a truer auburn; the Spear Hunter's, the Bolas Thrower's and the Elk
+Chieftain's dark leather (#56412F) move from 0.38 to 0.45.
+
+**The clip contract is untouched.** Every re-render changed only PNG and WebP files: the sheets' JSON (clips, frame
+names, durations, impact and hold steps, anchors, aim data, feet, scale, source sizes), the damage bundles and the
+stills' team layers are byte for byte the shipped ones, so drop 1's pose clips are as installed. The parity check
+(`S/faces/tools/faces_parity.py 7dd9f03`, every sheet of the eighteen cards and two skins) reports every per-frame
+anchor within 0.00 lu and the damage bundle's head and torso drift 0.00 lu.
+
+**Render checks, every sheet** (the look pass against the shipped sheets, `AGEBORN_LOOK_REF=7dd9f03`; the colour rule
+here on the rendered RGBA frames):
+
+| Sheet | HD px vs shipped | Colour rule worst % | Team fill min % | Drift lu | Silhouette mean | Skin parity | Result |
+|---|---|---|---|---|---|---|---|
+| spear_hunter | 1.0 | 1.12 | 18.5 | 0.08 | 1.0 | - | ok |
+| elk_chieftain | 1.0 | 0.36 | 18.1 | 0.33 | 1.0 | - | ok |
+| elk_chieftain@aurora_elk | 0.9925 | 0.36 | 18.2 | 0.33 | 0.989 | ok (IoU min 0.963) | ok |
+| bolas_thrower | 1.0 | 1.23 | 18.5 | 0.08 | 1.0 | - | ok |
+| hoplite | 1.0 | 3.2 | 31.1 | 0.12 | 1.0 | - | ok |
+| hoplite@marble_hoplite | 1.0 | 0.18 | 31.1 | 0.12 | 1.001 | ok (IoU min 0.999) | ok |
+| cretan_archer | 1.0 | 1.01 | 24.3 | 0.0 | 1.0 | - | ok |
+| standard_bearer | 1.0 | 0.98 | 20.1 | 0.25 | 1.0 | - | ok |
+| squire_pair | 1.0 | 1.04 | 24.7 | 0.0 | 1.0 | - | ok |
+| greatsword_knight | 1.0 | 2.88 | 18.2 | 0.2 | 1.0 | - | ok |
+| friar | 1.0 | 1.26 | 26.9 | 0.1 | 1.0 | - | ok |
+| highlander | 1.0 | 6.42 | 27.0 | 0.08 | 1.0 | - | ok |
+| grand_marshal | 1.0 | 2.07 | 19.2 | 0.23 | 1.0 | - | ok |
+| hussar | 1.0 | 2.11 | 19.3 | 0.1 | 1.0 | - | ok |
+| spark_scientist | 1.0 | 1.84 | 18.6 | 0.0 | 1.0 | - | ok |
+| harpoon_gunner | 1.0 | 1.64 | 20.0 | 0.05 | 1.0 | - | ok |
+| bomb_bowler | 1.0 | 2.6 | 30.4 | 0.05 | 1.0 | - | ok |
+| smg_squad | 1.0 | 3.29 | 32.1 | 0.05 | 1.0 | - | ok |
+| commando | 1.0 | 1.64 | 29.1 | 0.05 | 1.0 | - | ok |
+| behemoth_tank | 1.0 | 0.05 | 19.8 | - | 1.0 | - | ok |
+
+**The colour rule on the shipped sheets** (the encoded 1x, HD and extras; worst sheet per card;
+`S/faces/tools/cx_rule_cmp.py`): the shipped sheet under the rule it shipped under, the re-rendered sheet under today's rule, and the
+re-rendered sheet under the old rule. The worst re-rendered sheet is 4.53% (the Highlander's 1x extras) against the
+limit of 10%; without the dark-warm exemption the deep skins would measure up to 37%, so the exemption is what lets
+them ship.
+
+| Card | Shipped, old rule | Re-rendered, today's rule | Re-rendered, old rule |
+|---|---:|---:|---:|
+| Spear Hunter | 0.67 | 0.61 | 16.82 |
+| Elk Chieftain | 0.05 | 0.06 | 7.82 |
+| Elk Chieftain (Aurora Elk) | 0.07 | 0.06 | 12.92 |
+| Bolas Thrower | 0.79 | 0.35 | 33.09 |
+| Hoplite | 8.90 | 3.53 | 16.41 |
+| Hoplite (Marble Hoplite) | 0.18 | 0.18 | 0.18 |
+| Cretan Archer | 3.99 | 1.58 | 36.98 |
+| Standard Bearer | 1.74 | 0.78 | 16.00 |
+| Squire Pair | 0.31 | 0.12 | 4.43 |
+| Greatsword Knight | 4.07 | 2.29 | 14.86 |
+| Friar | 0.68 | 0.97 | 29.38 |
+| Highlander | 6.70 | 4.53 | 14.33 |
+| Grand Marshal | 2.79 | 1.97 | 4.62 |
+| Hussar | 1.90 | 1.74 | 4.70 |
+| Spark Scientist | 1.91 | 0.68 | 13.25 |
+| Harpoon Gunner | 2.52 | 1.09 | 19.80 |
+| Bomb Bowler | 1.65 | 1.63 | 30.09 |
+| SMG Squad | 0.49 | 0.20 | 11.90 |
+| Commando | 0.62 | 0.23 | 30.83 |
+| Behemoth Tank | 0.00 | 0.00 | 0.27 |
+
+**Budgets.** Every HD sheet keeps the shipped pixel count (1.0 x; the Aurora Elk 0.99 x its unit's sheet), so the
+sheet and texture budgets are unchanged (`unitSheetPixels.gen.ts` and the manifests regenerate identical). Bytes: the
+sheets of the 18 cards and 2 skins are 24,675 KB against 24,813 KB shipped (-0.6%), their card stills 506 KB against
+510 KB (-0.6%): deep skin packs a little smaller.
+
+**Boards** (before: main-ipy06f 7dd9f03; after: `faces`), one per age, each with the battle on the phone at 844 x 390
+at 1:1 device pixels (the same seed and spawns captured on both trees: the age's three cards on both sides with two
+neighbours), every card at game scale in blue and in orange, the faces up close (the HD sheet at 2x, and the phone's
+1x crop beside the helmet's or hat's shadow with the same crop at 3x), and the card stills at 160 px and at the battle
+tray's size: `S/faces/boards/cx_stone.png`, `cx_bronze.png`, `cx_medieval.png`, `cx_gunpowder.png`,
+`cx_industrial.png`, `cx_modern.png`. `S/faces/boards/cx_ebony_structure.png` sets the first ebony renders of the
+Squire Pair, the Hoplite, the Spear Hunter and the Highlander beside the renders with ebony's light structure.
+
+**Tests** on the final commit (an export of it, `S/faces/tools/testtree.sh`): the sheet pixels and the manifests
+regenerate unchanged; typecheck and lint pass; the integrity and visuals tests pass (68 files, 4,082 tests).
