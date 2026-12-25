@@ -1350,7 +1350,7 @@ MR_SKY = {"top": "#9AAAAA", "bottom": "#D8DCD4", "horizon": "#E2E4DE", "cloudTin
           "clouds": 0.0, "smog": 0.2}
 MR_FAR_E = math.radians(8.0)
 MR_MID_E = math.radians(12.0)
-MR_FALL = (420.0, 622.0, 180.0, 122.0)     # the great waterfall (far): x, depth, lip z, drop (item 56: from a cave at the
+MR_FALL = (420.0, 622.0, 146.0, 88.0)      # the great waterfall (far): x, depth, lip z, drop (item 56: from a cave at the
 MR_FALL2 = (1170.0, 640.0, 176.0, 110.0)   # back of the cleft between the two karst towers); the second fall (far)
 MR_RIVER_Y = 116.0                         # the river along the mid strip (its centre, depth)
 MR_BOAT_Y = -64.0                          # the patrol boat's waterline (mid, screen lu)
@@ -1419,7 +1419,14 @@ class _MrField(_DaField):
         if hit is None:
             z, zone = self.eval(x, y)
             if zone == 1:
-                hit = (z, 5)
+                tone = 0
+                for fm in self.forms:
+                    if getattr(fm, "tone", 0):
+                        r = fm.at(x, y)
+                        if r is not None and abs(r[0] - z) < 1e-6:
+                            tone = fm.tone
+                            break
+                hit = (z, (5, 7, 8)[tone])
             else:
                 b, t = self.crowns.at(x, y)
                 if zone == 0:
@@ -1448,20 +1455,88 @@ def _mr_ground(x, y):
 # the karst: the two towers either side of the great fall's cleft (their tops level with the bridge's posts), the cleft's
 # back wall the fall pours from, a terraced spur for the temple, the second fall's tower and others standing alone
 MR_KARST = (
-    dict(x=364, y=584, rx=40, ry=30, top=200, seed=81, dome=10, dome_r=20, plan=((-38, -26), (-6, -30), (34, -24), (40, 6), (30, 30), (-10, 32), (-42, 14))),
-    dict(x=480, y=588, rx=44, ry=32, top=200, seed=82, dome=12, dome_r=22, plan=((-42, -22), (-4, -30), (36, -26), (46, 4), (28, 32), (-14, 34), (-44, 10))),
-    dict(x=422, y=646, rx=70, ry=40, top=172, seed=83, dome=8, dome_r=30, plan=((-70, -32), (-20, -38), (24, -38), (72, -30), (80, 10), (30, 40), (-40, 40), (-80, 6))),
+    dict(x=364, y=584, rx=40, ry=30, top=200, seed=81, dome=10, dome_r=20, tone=1, plan=((-38, -26), (-6, -30), (34, -24), (40, 6), (30, 30), (-10, 32), (-42, 14))),
+    dict(x=480, y=588, rx=44, ry=32, top=196, seed=82, dome=12, dome_r=22, tone=1, plan=((-42, -22), (-4, -30), (36, -26), (46, 4), (28, 32), (-14, 34), (-44, 10))),
+    dict(x=422, y=646, rx=70, ry=40, top=136, seed=83, dome=8, dome_r=30, tone=1, notches=(), plan=((-70, -32), (-20, -38), (24, -38), (72, -30), (80, 10), (30, 40), (-40, 40), (-80, 6))),
     dict(x=1170, y=672, rx=70, ry=44, top=170, seed=85, dome=18, dome_r=30, plan=((-66, -42), (-16, -48), (30, -46), (70, -30), (74, 14), (20, 44), (-48, 40), (-78, 2))),
-    dict(x=40, y=660, rx=46, ry=34, top=236, seed=86, dome=16, dome_r=24),
+    dict(x=40, y=700, rx=40, ry=30, top=214, seed=86, dome=16, dome_r=24, tone=2),
     dict(x=-150, y=690, rx=36, ry=28, top=190, seed=87, dome=12, dome_r=18),
-    dict(x=930, y=676, rx=34, ry=26, top=150, seed=88, dome=10, dome_r=16),
+    dict(x=930, y=676, rx=28, ry=24, top=132, seed=88, dome=10, dome_r=16),
     dict(x=1400, y=670, rx=44, ry=32, top=210, seed=89, dome=14, dome_r=22),
 )
 
 
+class _MrKarst:
+    """(REVIEW round 1, item 1: the towers read as drums) a tower of karst limestone: stacked tiers, each a wall that
+    bulges out and rounds over at its top into a ledge (vegetation grows on the ledges: zone 0), the next tier rising
+    from further in, so the side swells and pinches; V notches cut down through all of them; a rounded, uneven summit
+    set off-centre (the tower narrows and leans toward it). zone: 0 ledge or summit, 1 wall, 2 its little scree.
+    `tone` picks the rock's value (0 the common rock, 1 the hero's dark, 2 a pale one pushed back)."""
+
+    def __init__(self, x, y, base, rx, ry, top, seed, plan=None, dome=10.0, dome_r=20.0, tone=0, notches=None):
+        rnd = random.Random(seed * 31 + 7)
+        self.x, self.y, self.base, self.top, self.seed, self.tone = x, y, base, top, seed, tone
+        self.plan = plan or _angular_plan(rx, ry, seed)
+        self.dome, self.dome_r = dome, dome_r
+        span = min(rx, ry)
+        n = rnd.choice((2, 3, 3, 4))
+        cuts = sorted(rnd.uniform(0.25, 0.85) for _ in range(n - 1))
+        hs = [0.0] + [c * top for c in cuts] + [top]
+        self.tiers, c, ox, oy = [], 0.0, 0.0, 0.0
+        lean = rnd.choice((-1.0, 1.0))
+        for i in range(n):
+            r = max(4.0, rnd.uniform(0.08, 0.2) * span)             # how far the tier's top rounds inward
+            ledge = max(4.0, rnd.uniform(0.04, 0.18) * span) if i < n - 1 else 0.0
+            self.tiers.append((hs[i], hs[i + 1], c, r, ox, oy))
+            c += r + ledge
+            ox += lean * rnd.uniform(0.0, 0.14) * span                 # each tier set off the last: the tower leans
+            oy += rnd.uniform(-0.06, 0.06) * span
+        self.inner = c                                             # the summit starts this far in
+        self.off = (rnd.uniform(-0.25, 0.25) * rx, rnd.uniform(-0.15, 0.15) * ry)   # the summit's lean
+        self.notches = notches if notches is not None else [(x + rnd.uniform(-0.7, 0.7) * rx, rnd.uniform(3, 7), rnd.uniform(5, 12))
+                                                            for _ in range(rnd.choice((1, 2, 2, 3)))]
+        self.reach = max(max(abs(p[0]) for p in self.plan), max(abs(p[1]) for p in self.plan)) + 18
+
+    def at(self, x, y):
+        if abs(x - self.x) > self.reach or abs(y - self.y) > self.reach:
+            return None
+        d = _poly_sd(x - self.x, y - self.y, self.plan)
+        for (gx, w, dep) in self.notches:
+            d += dep * max(0.0, 1.0 - abs(x - gx) / w)
+        D = -d
+        if D < 0.0:                                                # a narrow scree at the foot
+            t = -D / 8.0
+            if t >= 1.0:
+                return None
+            return self.base + 10.0 * (1.0 - t) ** 2, 2
+        b = self.base
+        best, zone, last_in = b, 0, False
+        for i, (h0, h1, c0, r, ox, oy) in enumerate(self.tiers):
+            Di = D if i == 0 else -_poly_sd(x - self.x - ox, y - self.y - oy, self.plan) - sum(
+                dep * max(0.0, 1.0 - abs(x - gx) / w) for (gx, w, dep) in self.notches)
+            if Di < c0:
+                continue
+            if Di < c0 + r:
+                zz = b + h0 + (h1 - h0) * ((Di - c0) / r) ** 0.22
+                if zz > best:
+                    best, zone = zz, 1                             # the wall, rounding over at its top
+                last_in = False
+            else:
+                if b + h1 > best:
+                    best, zone = b + h1, 0                         # this tier's ledge
+                last_in = i == len(self.tiers) - 1
+        if not last_in:
+            return best, zone
+        # the summit: a rounded crown leaning off-centre, with a little noise
+        ox, oy = self.tiers[-1][4], self.tiers[-1][5]
+        ds = -_poly_sd(x - self.x - ox - self.off[0] * 0.5, y - self.y - oy - self.off[1], [(px * 0.8, py * 0.8) for px, py in self.plan])
+        lift = self.dome * math.sqrt(max(0.0, min(1.0, ds / self.dome_r))) + 1.6 * _da_noise(x * 2.0 + y, self.seed)
+        return b + self.top + max(0.0, lift), 0
+
+
 def _mr_forms(specs, base):
-    return [_DaForm(s["x"], s["y"], base, s["rx"], s["ry"], s["top"], s["seed"], cliff=0.9, batter=4.0, talus=10.0,
-                    plan=[(px, py) for px, py in s["plan"]] if "plan" in s else None, dome=s.get("dome", 0.0), dome_r=s.get("dome_r", 30.0))
+    return [_MrKarst(s["x"], s["y"], base, s["rx"], s["ry"], s["top"], s["seed"], plan=[(px, py) for px, py in s["plan"]] if "plan" in s else None,
+                     dome=s.get("dome", 10.0), dome_r=s.get("dome_r", 20.0), tone=s.get("tone", 0), notches=s.get("notches"))
             for s in specs]
 
 
@@ -1475,6 +1550,7 @@ def mr_back(st, P):
              dict(x=40, y=1430, rx=48, ry=34, top=292, seed=93, dome=22, dome_r=26), dict(x=118, y=1440, rx=30, ry=24, top=214, seed=94, dome=14, dome_r=16),
              dict(x=1080, y=1440, rx=36, ry=28, top=236, seed=95, dome=16, dome_r=20), dict(x=1160, y=1430, rx=50, ry=36, top=300, seed=96, dome=22, dome_r=28),
              dict(x=1250, y=1450, rx=28, ry=22, top=200, seed=97, dome=12, dome_r=14), dict(x=1420, y=1440, rx=42, ry=30, top=254, seed=98, dome=16, dome_r=22))
+    specs = [dict(sp, rx=sp["rx"] * 1.3, ry=sp["ry"] * 1.3, top=sp["top"] * 0.8) for sp in specs]   # (round 1: tall pale tubes)
     field = _DaField(lambda x, y: -60.0, _mr_forms(specs, -40.0))
     groups = (pt.g(hz(MR["jungle"], 0.5), outline=0.0), pt.g(hz(MR["rock"], 0.46), outline=0.0), pt.g(hz(MR["jungle_dk"], 0.5), outline=0.0),
               pt.g(hz(MR["jungle_dk"], 0.55), outline=0.0))
@@ -1510,7 +1586,8 @@ def mr_far(st, P):
     field = _MrField(_mr_ground, _mr_forms(MR_KARST, 30.0), crowns)
     groups = (pt.g(MR["jungle"], outline=0.0, highlight=False), pt.g(MR["jungle_dk"], outline=0.0, highlight=False),
               pt.g(MR["jungle_lt"], outline=0.0, highlight=False), pt.g(mixc(MR["moss"], MR["jungle"], 0.4), outline=0.0, highlight=False),
-              pt.g(mixc(MR["jungle_dk"], MR["dark"], 0.35), outline=0.0, highlight=False), pt.g(MR["rock"], outline=0.0), pt.g(MR["mud"], outline=0.0))
+              pt.g(mixc(MR["jungle_dk"], MR["dark"], 0.35), outline=0.0, highlight=False), pt.g(MR["rock"], outline=0.0), pt.g(MR["mud"], outline=0.0),
+              pt.g(mixc(MR["rock_dk"], MR["dark"], 0.3), outline=0.0), pt.g(mixc(MR["rock"], MR["mist"], 0.4), outline=0.0))
     kit.terrain_split(groups, -340, 1580, 440, 780, field.z, field.zone, step_x=3.0, step_y=3.0, skirt=40.0)
     G = kit.Ground(*groups)
     for fall in (MR_FALL, MR_FALL2):
@@ -1518,11 +1595,25 @@ def mr_far(st, P):
         k_ = drop / 168
         _falls(pt, st, fall, rnd)
         # a karst spring: the river comes out of a cave in the limestone face and pours over its sill
+        # (round 1: two shower heads; each mouth its own shape, a ragged rock lip over it)
         gcv = pt.g(MR["dark"], outline=0.0, highlight=False)
-        cw, ch_ = 13 * k_ + 4, 16 * k_ + 4
-        gcv.slab([(fx - cw, fz - 1), (fx + cw, fz - 1), (fx + cw, fz + ch_ * 0.5)]
-                 + [(fx + cw * math.cos(math.pi * j / 8), fz + ch_ * 0.5 + ch_ * 0.5 * math.sin(math.pi * j / 8)) for j in range(1, 8)]
-                 + [(fx - cw, fz + ch_ * 0.5)], fy - 18.6, 1.2)
+        big = fall is MR_FALL
+        cw, ch_ = (17 * k_ + 4, 12 * k_ + 4) if big else (9 * k_ + 3, 20 * k_ + 4)
+        rc = random.Random(int(fx))
+        mouth = [(fx - cw, fz - 1), (fx + cw * 0.8, fz - 1)]
+        for j in range(11):
+            a = math.pi * j / 10
+            rr = 1.0 + rc.uniform(-0.18, 0.12)
+            mouth.append((fx + cw * math.cos(a) * rr * (0.9 if j < 5 else 1.0), fz + ch_ * 0.35 + ch_ * 0.65 * math.sin(a) * rr))
+        gcv.slab(mouth, fy - 18.6, 1.2)
+        glip = pt.g(mixc(MR["rock_dk"], MR["dark"], 0.2), outline=0.3)
+        outer, inner = [], []
+        for j in range(13):                                         # a ragged lip: a band of rock round the mouth's top
+            a = math.pi * j / 12
+            ro = 1.0 + rc.uniform(0.18, 0.42)
+            outer.append((fx + cw * math.cos(a) * ro, fz + ch_ * 0.35 + ch_ * 0.65 * math.sin(a) * ro + (rc.uniform(0, 3) if j % 3 == 1 else 0)))
+            inner.append((fx + cw * math.cos(a) * 0.98, fz + ch_ * 0.35 + ch_ * 0.65 * math.sin(a) * 0.98))
+        glip.slab(outer + inner[::-1], fy - 19.4, 1.0)
         pt.g(MR["water"], finish="gloss", outline=0.3).blob((fx, fy - 20.4, fz + 1.4), (cw * 0.86, 3.2, 2.0), p=2.6, cuts=2)
         kit.note_fall((fx, fy, fz), (fx, fy, fz + ch_))
         # vines hanging from the cave's brow (uneven lengths)
@@ -1544,7 +1635,14 @@ def mr_far(st, P):
     # 2. the rope bridge (the signature) across the cleft in front of the great fall, from tower top to tower top: a plank
     # deck sagging between two pairs of posts on small plank platforms, rope rails and hangers
     fx, fy, fz, drop = MR_FALL
-    x0, x1, by_ = fx - 40, fx + 40, fy - 44
+    # (round 1: the towers are tiered now; the bridge's ends sit on the two summits, found by walking in from the cleft)
+    by_ = fy - 44
+    def summit_edge(xs):                      # the first point, walking out from the cleft, near that tower's summit
+        zs = [(xx, G.at(xx, by_, 0.0)) for xx in xs]
+        zmax = max(z for _, z in zs)
+        return next(xx for xx, z in zs if z >= zmax - 6.0)
+    x0 = summit_edge([fx - 14 - 2 * i for i in range(50)]) + 4
+    x1 = summit_edge([fx + 14 + 2 * i for i in range(50)]) - 4
     za, zb_ = G.at(x0 - 6, by_, 230.0), G.at(x1 + 6, by_, 230.0)
     zdeck = min(za, zb_) + 6
     sag = 8
@@ -1566,22 +1664,45 @@ def mr_far(st, P):
     for k in range(0, 13, 2):
         grp.capsule((deck[k][0], deck[k][1] - 6.4, deck[k][2]), (deck[k][0], deck[k][1] - 6.4, deck[k][2] + 11), 0.4)
     st.mark("rope bridge", "landmark", (x0 - 10, by_ - 8, zdeck - 30), (x1 + 10, by_ + 8, zdeck + 16))
-    # 3. the temple ruin on the karst spur right of the falls: stepped stone terraces with a shrine, vines, a fire
+    # 3. the temple ruin on the ridge right of the falls (round 1: a stack of rounded slabs read as a cake): a shrine of
+    # crisp stone terraces, each with its own step back and a stair up its front, a sanctuary tower with a corbelled top
+    # (courses stepping inward to a finial), its door; fallen blocks at its foot, roots over the terraces, a fire
     tx, ty = 652.0, 604.0
     tz = min(G.at(tx + dx, ty + dy, 90.0) for dx in (-50, 0, 50) for dy in (-30, 30)) - 2.0
-    gt, gt2 = pt.g(MR["temple"], outline=0.5), pt.g(MR["temple_dk"], outline=0.4)
-    for k in range(4):
-        box(gt if k % 2 else gt2, (tx, ty, tz + 8 + k * 13), (60 - k * 12, 36 - k * 6, 7.5), p=8, cuts=1)
-    box(gt, (tx, ty, tz + 66), (14, 12, 11), p=8, cuts=1)
-    pt.g(MR["dark"], outline=0.0, highlight=False).slab([(tx - 4, tz + 56), (tx + 4, tz + 56), (tx + 4, tz + 68), (tx - 4, tz + 68)], ty - 12.6, 0.6)
+    stn, stn_dk, stn_lt = MR["temple"], MR["temple_dk"], mixc(MR["temple"], 0xE8E8DC, 0.25)
+    zz = tz
+    for k, (hw, hd, hh) in enumerate(((54, 32, 9), (42, 26, 8), (32, 21, 7))):
+        kit.faceted_box(pt, stn if k % 2 == 0 else stn_dk, (tx + k * 1.5, ty, zz + hh / 2), (hw, hd, hh / 2), outline=0.35)
+        kit.faceted_box(pt, stn_lt, (tx + k * 1.5, ty - hd + 0.6, zz + hh - 0.5), (hw + 0.4, 0.8, 0.5), outline=0.0, highlight=False)
+        zz += hh
+    for k in range(5):                                              # the stair up the front
+        kit.faceted_box(pt, stn_dk, (tx - 6, ty - 32 + k * 2.4, tz + 1.2 + k * 4.8), (5, 1.6, 2.4), outline=0.25)
+    kit.faceted_box(pt, stn, (tx + 3, ty, zz + 9), (12, 11, 9), outline=0.35)          # the sanctuary
+    pt.g(MR["dark"], outline=0.0, highlight=False).slab([(tx - 1, zz), (tx + 7, zz), (tx + 7, zz + 10), (tx + 3, zz + 13), (tx - 1, zz + 10)], ty - 11.6, 0.6)
+    cz = zz + 18
+    for k in range(5):                                              # the corbelled top: courses stepping inward
+        w_ = 12.5 - k * 2.2
+        kit.faceted_box(pt, stn_dk if k % 2 else stn, (tx + 3, ty, cz + 1.6), (w_, w_ - 1.0, 1.6), outline=0.3)
+        cz += 3.2
+    pt.g(stn_dk, outline=0.3).lathe([(0.01, 0), (2.0, 0), (1.2, 3.0), (0.01, 6.0)], (tx + 3, ty, cz), (tx + 3, ty, cz + 6), segs=8)   # the finial
+    rf = random.Random(661)
+    for k in range(5):                                              # fallen blocks at its foot
+        bx_, by2 = tx + rf.uniform(-70, 70), ty - rf.uniform(30, 44)
+        kit.faceted_box(pt, stn_dk if k % 2 else stn, (bx_, by2, G.at(bx_, by2, tz) + 1.6), (rf.uniform(3, 5), rf.uniform(2.5, 4), rf.uniform(1.8, 2.8)),
+                        yaw=rf.uniform(-30, 30), outline=0.3)
+    groot = pt.g(MR["trunk"], outline=0.25)
+    for k in range(4):                                              # roots over the terraces
+        rx_ = tx + rf.uniform(-40, 30)
+        groot.capsule((rx_, ty - 30, tz + 24), (rx_ + rf.uniform(-6, 6), ty - 33, tz + 6), 0.9, 0.5)
+        groot.capsule((rx_ + rf.uniform(-6, 6), ty - 33, tz + 6), (rx_ + rf.uniform(-10, 10), ty - 36, tz - 1), 0.5, 0.3)
     gtv = pt.g(MR["jungle_dk"], outline=0.0)                  # creepers hanging over the terraces' fronts
-    for k in range(9):
-        lvl = k % 4
-        vx = tx + rnd.uniform(-1, 1) * (52 - lvl * 12)
-        vz = tz + 15 + lvl * 13
-        gtv.capsule((vx, ty - 37 + lvl * 6, vz), (vx + rnd.uniform(-1, 1), ty - 37 + lvl * 6, vz - rnd.uniform(6, 14)), 0.9, 0.5)
-    st.light((tx, ty - 14, tz + 62), 5)
-    st.amb("emit", "bd.puff", (tx, ty - 6, tz + 84), rate=0.3, speed=6, scale=0.7, tint=0xE6E8E2, alpha=0.3, life=3400, drift=4)
+    for k in range(7):
+        lvl = k % 3
+        vx = tx + rf.uniform(-1, 1) * (50 - lvl * 11)
+        vz = tz + 9 + lvl * 8
+        gtv.capsule((vx, ty - 33 + lvl * 6, vz), (vx + rf.uniform(-1, 1), ty - 33 + lvl * 6, vz - rf.uniform(5, 11)), 0.9, 0.5)
+    st.light((tx + 3, ty - 13, zz + 6), 5)
+    st.amb("emit", "bd.puff", (tx - 30, ty - 30, tz + 30), rate=0.3, speed=6, scale=0.7, tint=0xE6E8E2, alpha=0.3, life=3400, drift=4)
     # 4. palms in groups along the bank and the river at the jungle's foot
     gtr = pt.g(MR["trunk"], outline=0.0)
     gp, gp2 = pt.g(MR["palm"], outline=0.3), pt.g(MR["palm_dk"], outline=0.3)
@@ -1653,7 +1774,7 @@ def mr_sky(arr, f):
     return sp.over_under(arr, sky.buf)
 
 
-def _stilt_hut(pt, st, x, y, z, w, h, seed=0, kind="hut"):
+def _stilt_hut(pt, st, x, y, z, w, h, seed=0, kind="hut", pitch=1.5, along=False, leanto=False):
     """A stilt house over the water's edge: bamboo walls on a platform raised on poles, a steep thatched
     roof, a ladder down, a lantern by the door. Returns the lantern point. Job 5: `kind` "long" is the longhouse (its
     roof's ridge along the bank, low eaves), "granary" a rice store on posts with rat guards under a steep cap."""
@@ -1665,8 +1786,9 @@ def _stilt_hut(pt, st, x, y, z, w, h, seed=0, kind="hut"):
     box(gw, (x, y, z + 1.2), (w / 2 + 3, 12, 1.2), p=6, cuts=1)
     box(gb, (x, y, z + 2.4 + h / 2), (w / 2, 10, h / 2), p=6, cuts=1)
     if kind == "long":
-        kit.gable_roof(gt, x, y, z + 2.4 + h, w + 10, 26, h * 0.9, oh=6.0)
-        pt.g(MR["thatch_dk"], outline=0.3).capsule((x - w / 2 - 8, y, z + 2.4 + h * 1.9), (x + w / 2 + 8, y, z + 2.4 + h * 1.9), 1.4)
+        # (round 1: its roof read as one flat slab) a steep thatched hip with deep eaves, a ridge roll along its top
+        kit.hip_roof(gt, x, y, z + 2.4 + h, w + 8, 30, h * 1.6, oh=5.0)
+        pt.g(MR["thatch_dk"], outline=0.3).capsule((x - (w + 8 - 30) / 2, y, z + 2.4 + h * 2.6), (x + (w + 8 - 30) / 2, y, z + 2.4 + h * 2.6), 1.4)
         for k in range(3):
             gd.slab([(x - w * 0.3 + k * w * 0.3 - 3, z + 2.4 + h * 0.3), (x - w * 0.3 + k * w * 0.3 + 3, z + 2.4 + h * 0.3),
                      (x - w * 0.3 + k * w * 0.3 + 3, z + 2.4 + h * 0.75), (x - w * 0.3 + k * w * 0.3 - 3, z + 2.4 + h * 0.75)], y - 10.6, 0.6)
@@ -1679,10 +1801,22 @@ def _stilt_hut(pt, st, x, y, z, w, h, seed=0, kind="hut"):
             cyl(pt.g(MR["wood"], outline=0.3), (x + sx, y - 8, z - 8), (x + sx, y - 8, z - 6.6), 3.4, bevel=0.3, segs=12)
         kit.gable_roof(gt, x, y, z + 2.4 + h, w + 8, 26, h * 2.1, oh=6.0, along_x=False)
         return None
-    kit.gable_roof(gt, x, y, z + 2.4 + h, w + 6, 28, h * 1.5, oh=5.0, along_x=False)
     gt2 = pt.g(MR["thatch_dk"], outline=0.3)
-    gt2.capsule((x - w / 2 - 7, y - 15, z + 2.4 + 0.5), (x, y - 15, z + 2.4 + h * 1.5), 1.2)
-    gt2.capsule((x + w / 2 + 7, y - 15, z + 2.4 + 0.5), (x, y - 15, z + 2.4 + h * 1.5), 1.2)
+    if along:                                   # (round 1: its ridge along the bank, the eaves to the front)
+        kit.hip_roof(gt, x, y, z + 2.4 + h, w + 8, 26, h * pitch, oh=4.0)
+        gt2.capsule((x - (w + 8 - 26) / 2, y, z + 2.4 + h * (1 + pitch) - 0.6), (x + (w + 8 - 26) / 2, y, z + 2.4 + h * (1 + pitch) - 0.6), 1.2)
+    else:
+        kit.gable_roof(gt, x, y, z + 2.4 + h, w + 6, 28, h * pitch, oh=5.0, along_x=False)
+        gt2.capsule((x - w / 2 - 7, y - 15, z + 2.4 + 0.5), (x, y - 15, z + 2.4 + h * pitch), 1.2)
+        gt2.capsule((x + w / 2 + 7, y - 15, z + 2.4 + 0.5), (x, y - 15, z + 2.4 + h * pitch), 1.2)
+    if leanto:                                  # a lean-to on posts at its side, a mono-pitch of thatch over a log pile
+        lx0 = x - w / 2 - 2
+        for py_ in (-8, 8):
+            gw.capsule((lx0 - 16, y + py_, z - 22), (lx0 - 16, y + py_, z + h * 0.55), 1.0)
+        box(gw, (lx0 - 8, y, z + 1.0), (9, 10, 1.0), p=6, cuts=1)
+        gt2.slab([(lx0 - 20, z + h * 0.5), (lx0 + 1, z + h * 0.95), (lx0 + 1, z + h * 0.95 + 1.4), (lx0 - 20, z + h * 0.5 + 1.4)], y, 22)
+        for k in range(3):
+            gw.capsule((lx0 - 14, y - 4 + k * 3, z + 3.5 + (k % 2) * 2.4), (lx0 - 3, y - 4 + k * 3, z + 3.5 + (k % 2) * 2.4), 1.1)
     gd.slab([(x - 3, z + 2.4), (x + 3, z + 2.4), (x + 3, z + 2.4 + h * 0.7), (x - 3, z + 2.4 + h * 0.7)], y - 10.6, 0.6)
     for k in range(6):
         gw.capsule((x + w * 0.3 + rnd.uniform(-1, 1), y - 12 - k * 0.6, z - k * 4), (x + w * 0.3 + 6, y - 12 - k * 0.6, z - k * 4), 0.4)
@@ -1720,9 +1854,11 @@ def mr_mid(st, P):
     # plank walkway on stilts, a longhouse, a lookout tower with a lamp, a little dock and canoes
     gw = pt.g(MR["wood"], outline=0.4)
     # (job 5: the longhouse in the middle, a rice store on the right, three huts of three sizes)
-    huts = ((470, 38, 20, 62, -4), (548, 30, 17, 58, 6), (660, 78, 16, 66, -8), (762, 34, 19, 60, 2), (822, 22, 13, 57, 8))
+    # (round 1: four A-frames of one build at even steps; now each its own roof, height and spacing, a lean-to by one)
+    huts = ((476, 38, 20, 64, -6), (554, 30, 14, 57, 8), (660, 78, 16, 66, -8), (771, 34, 21, 61, 0), (832, 22, 13, 55, 9))
+    opts = ({"leanto": True, "pitch": 1.3}, {"along": True, "pitch": 1.6}, {}, {"pitch": 1.9}, {})
     for k, (x, w, h, z, dy) in enumerate(huts):
-        _stilt_hut(pt, st, x, ry - 6 + dy, z, w, h, seed=k, kind=("long" if k == 2 else "granary" if k == 4 else "hut"))
+        _stilt_hut(pt, st, x, ry - 6 + dy, z, w, h, seed=k, kind=("long" if k == 2 else "granary" if k == 4 else "hut"), **opts[k])
     for (a, b) in zip(huts, huts[1:]):
         xa, xb = a[0] + a[1] / 2 + 2, b[0] - b[1] / 2 - 2
         za, zb = a[3] - 1.0, b[3] - 1.0
@@ -1792,22 +1928,53 @@ def mr_mid(st, P):
     gdk = pt.g(MR["moss"], outline=0.4)
     for k, (bx2, by2, br) in enumerate(((84, 38, 10), (101, 44, 7), (128, 36, 12), (146, 42, 6))):   # (uneven, not a row of balls)
         kit.round_bush(gdk, bx2, by2, br, seed=880 + k, z=G.at(bx2, by2, 40) - 1.5, flat=0.6)
+    # (round 1: pairs of pill leaves at intervals read as a bead row) clumps of ferns of their own sizes, each frond a
+    # narrowing arc of blade, at uneven spacing in groups, with low broad-leaved plants between them
     gl, gl2 = pt.g(MR["jungle_lt"], outline=0.5), pt.g(MR["jungle"], outline=0.5)
-    for i in range(30):
-        x = rnd.uniform(-250, 1450)
-        if 440 < x < 880 or i % 3 == 2:     # (job 5: a third fewer: the strip's bytes went to the bamboo)
+    rf = random.Random(919)
+    clumps = []
+    for (cx0, n_) in ((-230, 3), (20, 2), (280, 3), (380, 1), (960, 2), (1090, 3), (1320, 2), (1440, 1)):
+        for k in range(n_):
+            clumps.append(cx0 + rf.uniform(-30, 30))
+    for i, cx in enumerate(clumps):
+        cy = rf.uniform(46, 62)
+        cz = G.at(cx, cy, 42.0) - 0.6
+        if i % 4 == 3:                                 # a low broad-leaved plant
+            kit.round_bush(gl2 if i % 2 else gl, cx, cy, rf.uniform(5, 8), seed=940 + i, z=cz, flat=0.55)
             continue
-        for j in range(5):
-            a = -1.0 + j * 0.5 + rnd.uniform(-0.1, 0.1)
-            L = rnd.uniform(14, 24)
-            (gl if (i + j) % 2 else gl2).blob((x + math.sin(a) * L * 0.6, rnd.uniform(46, 64), 40 + math.cos(a) * L * 0.5 + 6), (L * 0.5, 3, 3.2), p=2.2,
-                                               rot=(0, -math.degrees(a) * 0.8, 0), cuts=2)
+        size = rf.uniform(0.6, 1.3)
+        for j in range(rf.randint(4, 7)):
+            a = rf.uniform(-1.3, 1.3)
+            L = rf.uniform(12, 22) * size
+            px, pz = cx, cz
+            for t in range(3):
+                bend = a * (1.0 + 0.45 * t)
+                nx, nz = px + math.sin(bend) * L / 3, pz + math.cos(bend) * L / 3 * (1.0 - 0.4 * t)
+                wdt = (2.6 - 0.7 * t) * size
+                (gl if (i + j) % 2 else gl2).blob(((px + nx) / 2, cy - j * 0.4, (pz + nz) / 2), (L / 6 + 1.0, 0.8, wdt), p=2.0,
+                                                   rot=(0, -math.degrees(bend), 0), cuts=1)
+                px, pz = nx, nz
     # (job 5: one rain tree with a wide flat crown in place of two round ones)
-    gtr.capsule((1172, 84, G.at(1172, 84, 40) - 1.0), (1180, 100, 104), 4.6, 3.4)
-    gtr.capsule((1180, 100, 96), (1136, 100, 122), 2.6, 1.6)
-    gtr.capsule((1180, 100, 98), (1226, 100, 124), 2.6, 1.6)
-    for k, (cx_, cz_, rx_, rz_) in enumerate(((1124, 128, 40, 14), (1180, 138, 52, 16), (1236, 128, 40, 14), (1150, 148, 30, 11), (1210, 147, 28, 10))):
-        (gl2 if k % 2 else gl).blob((cx_, 100 - k % 2 * 3, cz_), (rx_, rx_ * 0.6, rz_), p=2.2, cuts=3)
+    # (round 1: flat discs stacked on a fork) the rain tree: a short trunk forking into five limbs that spread wide and
+    # low, a broad umbrella of broken, jagged leaf masses over them, sky and limbs showing in the gaps
+    rr_ = random.Random(1180)
+    gtr.capsule((1172, 84, G.at(1172, 84, 40) - 1.0), (1178, 92, 92), 4.8, 3.8)
+    for k, (dx_, dz_) in enumerate(((-72, 26), (-38, 36), (4, 40), (40, 34), (74, 24))):
+        mid = (1178 + dx_ * 0.45, 94 + rr_.uniform(-4, 4), 92 + dz_ * 0.75)     # each limb bends outward at an elbow
+        tip = (1178 + dx_, 96 + rr_.uniform(-6, 6), 92 + dz_)
+        gtr.capsule((1178, 92, 92), mid, 2.8, 2.0)
+        gtr.capsule(mid, tip, 2.0, 1.0)
+    for k in range(17):                                             # the umbrella: one broad, low dome of leaf masses
+        u = -1.0 + 2.0 * k / 16 + rr_.uniform(-0.05, 0.05)
+        cx_ = 1178 + u * 88
+        cz_ = 128 + 14 * (1 - u * u) + rr_.uniform(-4, 4) + (6 if k % 3 == 1 else 0)
+        rx_ = rr_.uniform(17, 26) * (1.0 - 0.3 * abs(u))
+        rock(gl if (cz_ > 134 and cx_ < 1200) or k % 4 == 0 else gl2, (cx_, 96 + rr_.uniform(-6, 6), cz_), (rx_, rx_ * 0.7, rx_ * rr_.uniform(0.5, 0.66)),
+             seed=1300 + k, jag=0.42, p=1.6, cuts=3)
+    for k in range(7):                                              # a second, higher layer, so the crown has body
+        u = -0.75 + 1.5 * k / 6 + rr_.uniform(-0.05, 0.05)
+        rx_ = rr_.uniform(16, 22)
+        rock(gl if k % 2 else gl2, (1178 + u * 80, 100, 146 + 8 * (1 - u * u) + rr_.uniform(-3, 3)), (rx_, rx_ * 0.7, rx_ * 0.55), seed=1340 + k, jag=0.45, p=1.6, cuts=3)
     pt.flush(st)
 
 

@@ -293,3 +293,26 @@ floor's even mint light row and seams are unchanged; the mid strip is unchanged 
    show in the gaps. The park trees in the far strip use the same helper and changed the same way.
 3. (nit) The mole: a dark wet band above the waterline and staggered vertical joints in its two courses.
 Sizes 92.6 KB; lint clean; the two vitest files 51 passed; proofs redone.
+
+## modern.monsoon_river round 1 (REVIEW FIX)
+
+1. (S2) The drums: the karst towers are a new form, `_MrKarst`, in place of the shared butte form. Each is two to four
+   tiers of its own heights; each tier's wall rounds over at its top into a ledge (the ledges carry the canopy), the
+   next tier rises further in and set off to one side, so the side swells and pinches and the whole tower leans; one
+   to three V notches cut down its face; the summit is a rounded, uneven crown set off-centre. The back strip's
+   towers are the same form, hazed, broader and lower, so they no longer read as pale tubes. The cleft's back wall is
+   lower (top 136) and the great fall's lip with it, so the rope bridge, now anchored on the two summits, has sky
+   and the lit heap behind its deck.
+2. (S2) The hero's value: the twin towers and the cleft wall take a darker rock (`tone` 1), the darkest mass in the
+   far strip, against the lit heap; the lone left tower is pale (`tone` 2), smaller and set back into the haze.
+   Checked on `board_value`.
+3. (S2) Plates and lids: the temple is a ruined shrine of three crisp terraces (each with a lit lip), a stair up its
+   front, a sanctuary with a dark door and a corbelled top of five inward-stepping courses to a finial, fallen
+   blocks at its foot, roots and creepers over the terraces. The rain tree is a short trunk forking into five limbs
+   bent at elbows, under one broad low umbrella of 24 jagged leaf masses in two layers. The longhouse has a steep
+   thatched hip with deep eaves and a ridge roll.
+4. (S2) Repeats: the ferns are clumps of fronds of their own sizes (each frond a narrowing, bending blade) at uneven
+   spacing, with low broad-leaved plants among them. The huts differ in height, spacing and roof (one hipped, one
+   steep, one low), and the first has a lean-to with a log pile. The two cave mouths are different shapes (a wide
+   low mouth, a tall narrow one), each with a ragged rock lip.
+Sizes 103.3 KB; lint clean; the two vitest files 51 passed; proofs redone.
