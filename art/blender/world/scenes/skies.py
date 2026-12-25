@@ -182,18 +182,19 @@ def coast(arr, f):
 
 # -- the Future (job 6, the review's first round: a band of identical round puffs behind every Future skyline read as a
 # bead row in the sky; bare sun discs at the top edge) --------------------------------------------------------------
-SPIRE_STREAK = (0xF4E6EE, 0xE6D6E2, 0xD2C0D4)
-SPIRE_FAR = (0xF2E6EE, 0xE4D6E2, 0xD0C2D6, 0xC4B6CC)
-SPIRE_DUSK = (0xD8BED2, 0x9A8CB2, 0x81749C, 0x73678E)   # (lit rim, body, shade, under) of the dusky cloud behind the arch
+SPIRE_STREAK = (0xFFFFFF, 0xF2F4F6, 0xDCE2EA)
+SPIRE_FAR = (0xFFFFFF, 0xF4F4F2, 0xDCDEE4, 0xE6D8C6)
+SPIRE_HEAP = (0xFAFAFA, 0xC2CAD6, 0x98A2B4, 0xBCB0A2)   # (lit tops, body, shade, warm under) of the heap behind the arch
 
 
 def spire(arr, f):
-    """Spire City at a lilac dusk, the low sun off the left edge: long high streaks lit pink-white on their sunward
-    ends, thinning to the right; one low distant bank over the river mouth, flat-based. (job 6, the review: the white
-    arch stood on pale lilac, a thin line with nothing behind it) a dusky cloud stands low behind the arch, its body in
-    the shade of the low sun, a deep lilac-grey lit pink only along its sunward rim: the white arch on it is the frame's
-    strongest contrast."""
-    sky = sp.Sky(f, sun=(-0.8, 0.5, 0.33))
+    """Spire City on a World's Fair day (item 55 audit 2, art-6: it stood at a lilac dusk, off the Future palette): a clear
+    blue sky, the sun high off the left edge; long high streaks of white cirrus thinning to the right, one low distant
+    bank over the river mouth, flat-based. A broad cumulus stands low behind the arch (job 6, the review: the white
+    arch on a pale sky was a thin line with nothing behind it): its body in its own shade, cool blue-grey and warm on
+    its underside from the city's light below, its lit tops white above the arch, so the white arch on the shaded body
+    is the frame's strongest contrast."""
+    sky = sp.Sky(f, sun=(-0.6, 0.6, 0.55))
     # (the review's second look: the streaks four identical thin lines with tapered ends) streaks of their own
     # thicknesses and lengths: one long thick band of several lenses, one broken into pieces, thin wisps
     for (x, y, w, h, seed, fray, n, torn) in ((-120, -470, 460, 12, 61, 0.7, 5, 0.0), (330, -522, 150, 4, 62, 0.9, 2, 0.0),
@@ -204,8 +205,8 @@ def spire(arr, f):
     cu(sky, 1060, -236, 260, 46, [(-0.15, 1.0, 0.4), (0.35, 0.7, 0.3)], 67, SPIRE_FAR, lean=0.05)
     lobes = sp.heap(488, -186, 480, 176, peaks=[(-0.32, 0.8, 0.24), (0.06, 1.0, 0.3), (0.44, 0.66, 0.22)], seed=68, lean=0.06, r_top=0.12,
                     r_bot=0.22, density=0.62)
-    sp.paint_heap(sky, lobes, -186, -362, SPIRE_DUSK, height_k=0.7, v0=0.35)
-    sp.base_band(sky, 488, -186, 470, 14, SPIRE_DUSK[3], SPIRE_DUSK[2], seed=68)
+    sp.paint_heap(sky, lobes, -186, -362, SPIRE_HEAP, height_k=0.8, v0=0.3)
+    sp.base_band(sky, 488, -186, 470, 14, SPIRE_HEAP[3], SPIRE_HEAP[2], seed=68)
     return sp.over_under(arr, sky.buf)
 
 

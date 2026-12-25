@@ -257,7 +257,7 @@ const GROUNDS: Record<GroundId, GroundPalette> = {
   powder_bay: { top: 0xd9c9a2, face: 0xb49e78, deep: 0x8c7a5c, detail: 0x7a6552, accent: 0xa5bcc2 },
   iron_front: { top: 0x7a7060, face: 0x5c5448, deep: 0x433d36, detail: 0x3a3632, accent: 0x9a9084 },
   neon_harbor: { top: 0x5a5e6a, face: 0x40434e, deep: 0x2c2e36, detail: 0x3af0b4, accent: 0xf03aa8 },
-  orbital_ring: { top: 0xc8ccd4, face: 0x9aa0ac, deep: 0x23262e, detail: 0xe8ecf2, accent: 0x3af0b4 },
+  orbital_ring: { top: 0xc4bcb0, face: 0x9c9486, deep: 0x26232a, detail: 0xf0e8dc, accent: 0xffb860 },
   chrono_rift: { top: 0x6a5a86, face: 0x4c4064, deep: 0x2e2640, detail: 0xc9b8f0, accent: 0xf03aa8 },
 };
 

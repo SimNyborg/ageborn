@@ -31,7 +31,8 @@ GROUNDS = {
     "powder_bay": dict(top=0xD4C49E, path=0xDCCDA8, rut=0xBCAA84, grass=0x9AA070, face=0xB49E78, deep=0x8C7A5C),
     "iron_front": dict(top=0x7A7060, path=0x857A68, rut=0x655C4E, grass=0x6E6E4E, face=0x5C5448, deep=0x433D36),
     "neon_harbor": dict(top=0x5A5E6A, path=0x646874, rut=0x4A4E58, grass=0x40434E, face=0x40434E, deep=0x2C2E36),
-    "orbital_ring": dict(top=0xB8BCC6, path=0xC4C8D0, rut=0xA0A6B0, grass=0x9AA0AC, face=0x9AA0AC, deep=0x23262E),
+    # (item 55 audit 2, art-5: Nebula Shipyard, the deck's one scene, is a hangar under sodium light) warm greys
+    "orbital_ring": dict(top=0xBCB4A8, path=0xC8BFB2, rut=0xA49C90, grass=0xA09888, face=0x9C9486, deep=0x26232A),
     "chrono_rift": dict(top=0x6A5A86, path=0x7A6A94, rut=0x584A72, grass=0x5A4C78, face=0x4C4064, deep=0x2E2640),
     # item 55 audit 2, art-1: the grounds the ages own that no arena ground suited (`src/visuals/ageGround.ts`)
     "stone_trail": dict(top=0x8C7C5E, path=0x9C8C6C, rut=0x786A4E, grass=0x76884A, face=0x6E5E46, deep=0x4E4234),
@@ -822,7 +823,7 @@ def decor_orbital_ring(st, G, rnd, xa, xb):
     while x < xb:
         g.sphere((x, dpt(78.6), -0.2), 1.1, cuts=1)
         x += q.uniform(180, 420)
-    st.part(g, None, glow="#9CF0D4")
+    st.part(g, None, glow="#FFC27E")
     g = Geo()
     box(g, ((xa + xb) / 2, (dpt(80) + dpt(260)) / 2, -5.4), ((xb - xa) / 2, (dpt(80) - dpt(260)) / 2, 2), p=8)
     st.part(g, 0x23262E, outline=0.0)

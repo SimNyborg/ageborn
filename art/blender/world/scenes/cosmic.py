@@ -506,6 +506,52 @@ def obs_dome(pt, st, x, y, z, r, base_h=9.0):
     st.light((x, y - r, z + base_h + r * 0.3), 6)
 
 
+BM_LANDER = (812.0, 236.0, 57.0)                      # (art-5) the lander at the column tower's right foot (far)
+BM_DOMES = ((582.0, 238.0, 15.0), (628.0, 232.0, 10.0))  # the outpost's two domes at its left foot (far): x, y, radius
+BM_WALK = (226.0, 61.0)                               # the walkway's depth and axis z (far)
+
+
+def _bm_outpost(pt, st):
+    """(art-5) The outpost under the column tower: two glass domes of their own sizes banked in regolith to their
+    sills, each with an airlock hood, and a pressurised walkway from the smaller one along the tower's foot to the
+    lander: a white ribbed tube on low trestles, its windows warm (the fiction's light)."""
+    gh, gk = pt.g(K["hull"], outline=0.5), pt.g(K["hull_dk"], outline=0.4)
+    gg = pt.g(K["glass"], finish="gloss", outline=0.5)
+    gb, gm = pt.g(B["dust_lt"], outline=0.3), pt.g(K["metal_dk"], outline=0.4)
+    z0 = 50.0
+    for k, (x, y, r) in enumerate(BM_DOMES):
+        gb.lathe([(0.01, 0), (r * 1.9, 0), (r * 1.45, r * 0.32), (r * 1.08, r * 0.5), (0.01, r * 0.5)], (x, y, z0), (x, y, z0 + r * 0.5), segs=28,
+                 squash=(1.0, 0.6))                                      # the regolith berm up to its sill
+        zb = z0 + r * 0.42
+        cyl(gh, (x, y, zb), (x, y, zb + r * 0.28), r * 1.04, bevel=0.6, segs=28)
+        gg.lathe([(r * math.cos(math.pi / 2 * j / 10), r * 0.8 * math.sin(math.pi / 2 * j / 10)) for j in range(11)], (x, y, zb + r * 0.28),
+                 (x, y, zb + r * 0.28 + r * 0.8), segs=28)
+        for j in range(5):                                               # the dome's ribs, the front half
+            a = math.radians(-90 + (j - 2) * 32)
+            gh.capsule((x + math.cos(a) * r * 1.0, y + math.sin(a) * r * 0.9, zb + r * 0.3),
+                       (x + math.cos(a) * r * 0.2, y + math.sin(a) * r * 0.2, zb + r * 1.06), 0.35)
+        side = -1 if k == 0 else 1                                       # the airlock hood
+        box(gk, (x + side * r * 0.9, y - r * 0.5, zb + 3.0), (r * 0.28, r * 0.34, 3.4), p=8, cuts=1)
+        box(pt.g(BM_WINDOW, glow=True), (x + side * r * 0.9, y - r * 0.85, zb + 2.6), (1.0, 0.2, 1.8), p=6, cuts=1)
+        st.light((x + side * r * 0.9, y - r * 0.9, zb + 2.6), 3)
+    # the walkway from the smaller dome to the lander's pad
+    wy, wz = BM_WALK
+    x0, x1 = BM_DOMES[1][0] + BM_DOMES[1][2] * 0.9, BM_LANDER[0] - 22.0
+    gh.capsule((x0, wy, wz), (x1, wy, wz), 3.6)
+    n = int((x1 - x0) / 11)
+    for j in range(n + 1):
+        xx = x0 + (x1 - x0) * j / n
+        gk.lathe([(3.7, 0), (4.1, 0), (4.1, 1.2), (3.7, 1.2)], (xx - 0.6, wy, wz), (xx + 0.6, wy, wz), segs=14)   # its ribs
+        if j % 2 and j < n:
+            xm = xx + (x1 - x0) / n * 0.5
+            box(pt.g(BM_WINDOW, glow=True), (xm, wy - 3.5, wz + 0.8), (1.6, 0.2, 0.9), p=6, cuts=1)
+    for xx in (x0 + 18, (x0 + x1) / 2, x1 - 16):                         # the trestles
+        for sx in (-1.6, 1.6):
+            gm.capsule((xx + sx, wy - 1.4, z0), (xx + sx * 0.4, wy - 1.4, wz - 3.2), 0.6)
+    box(gk, (x1 + 2.0, wy, wz + 0.4), (2.6, 4.4, 4.4), p=8, cuts=1)      # the lander's docking collar
+    st.light(((x0 + x1) / 2, wy - 5, wz + 1), 4)
+
+
 def back(st, P):
     """The giant planet low on the left beside a tall distant butte; flat-topped tablelands with
     stepped tiers along the horizon (no two alike)."""
@@ -605,7 +651,10 @@ def far(st, P):
     # 4. the geysers (vapour plumes) and one dome with its landing ring
     vent(pt, st, 452, 258, 60, 13, seed=71, rate=1.3, speed=32, scale=1.15)
     vent(pt, st, 1084, 262, 64, 10, seed=72, rate=0.9, speed=26, scale=0.95)
-    lander(pt, st, 972, 238, 58)                           # (job 6, the review: a domed saucer hung over the base)
+    # (item 55 audit 2, art-5; item 15 section 3.2: the Spire City's outpost under the basalt pipes) the lander moved from
+    # the plain to the tower's right foot, a pressurised walkway from it to two banked domes at its left foot
+    lander(pt, st, BM_LANDER[0], BM_LANDER[1], BM_LANDER[2])
+    _bm_outpost(pt, st)
     # (round 3, REVIEW's nit: white pills lying on the slope read as marshmallows) square cargo crates, a smaller one
     # stacked on each, a dark stencil band
     for x, z, w in ((1034, 60, 12), (918, 58, 9)):
@@ -946,9 +995,13 @@ def props():
 # Palette (PLAN 2b): void #1E1830, planet ochre-violet #A88A9A (low saturation), star white; station
 # hulls as the classic's (white-lilac, violet bands, mint lights). Violets and ochre-violets sit outside
 # the team-hue bands; mint lights are small accents.
-RG_PAL = dict(skyTop=0x1C1830, skyBottom=0x403462, light=0xE8E4FF, far=0x4A3E6E, mid=0x36305A, near=0x262040)
+# (item 55 audit 2, art-5: the three Cosmic scenes shared one violet sky key) the giant's own sky: a blue-grey void, the
+# giant's bands amber and cream (it lights the scene's sky the way a gas giant's sunlit bands would), the moonlet's
+# ground keeps the age's violet greys
+RG_PAL = dict(skyTop=0x141C2A, skyBottom=0x34405A, light=0xF2ECE0, far=0x3E4A60, mid=0x323C52, near=0x222A3A)
 RG = dict(
-    planet=0xA88A9A, band1=0x8E7088, band2=0xC0A8AC, band3=0x7A6078, band4=0xB49488, ring=0xD4C8DC, ring2=0xA898B4, ring3=0x8C7EA0,
+    # (art-5) warm tans and cream, every band under the colour rule's saturation (A11: the hue sits in the red team's band)
+    planet=0xC4A282, band1=0x9C7E64, band2=0xEADCC4, band3=0x6A5646, band4=0xD6AC80, ring=0xDCD4C6, ring2=0xAAA6A2, ring3=0x8C8C92,
     regolith=0x5C5B63, regolith_dk=0x4A4951, regolith_lt=0x706F77, crater=0x42414A, hull=0xE6E4F0, hull_dk=0xB8B4CC, band=0x7460B0,
     metal=0x9A98AC, metal_dk=0x5E5C70, panel=0x4A4A7A, panel_lt=0x6A6AA0, glass=0xD6D0EE, mint=0x3FE0B0, window=0xBFF3E0, pod=0xC8B8A4,
     rock=0x67656D,
@@ -957,7 +1010,7 @@ RG = dict(
     dust=0x4E4862, dust_dk=0x3E384F, dust_lt=0x605A74, stone=0x3A3644, stone_lt=0x544F60, shard=0x8C74C8, shard_lt=0xC4B4EE, shard_dk=0x5E4C96,
     pad=0x5A566A, pad_lt=0x7A768C,
 )
-RG_SKY = {"top": "#1C1630", "bottom": "#3E3262", "horizon": "#4A3C70", "cloudTint": "#5A4C80", "celestial": "none",
+RG_SKY = {"top": "#141C2A", "bottom": "#34405A", "horizon": "#405070", "cloudTint": "#4E5C78", "celestial": "none",
           "stars": 220, "nebula": False, "clouds": 0}
 RG_FAR_E = math.radians(8.0)
 RG_MID_E = math.radians(12.0)
@@ -1169,7 +1222,7 @@ def rg_back_paint(arr, f, depth, normals):
     hr = np.sqrt((hit ** 2).sum(-1)) / R
     shadow_r = (tt > 0) & (((hr > 1.3) & (hr < 1.6)) | ((hr > 1.65) & (hr < 1.78)) | ((hr > 1.82) & (hr < 1.94)))
     lam = np.where(shadow_r, lam * 0.45, lam)
-    lit, dark = np.array(sp.rgb(0xF4EEFA), np.float32), np.array(sp.rgb(0x2A2240), np.float32)
+    lit, dark = np.array(sp.rgb(0xFFF4E2), np.float32), np.array(sp.rgb(0x1E2636), np.float32)
     shade = lam[..., None]
     ballc = col * (0.32 + 0.78 * shade) + (lit - col) * np.clip(shade - 0.85, 0, 1) * 0.6
     ballc = ballc * (1 - (1 - shade) * 0.35) + dark * (1 - shade) * 0.35
@@ -1523,11 +1576,13 @@ def rg_props():
 # the pad and the gantry lamps glow under night skies.
 # Palette (PLAN 2b): void #1E1830, nebula violet #8E44C8, mint #3FE0B0 (both outside the team-hue bands); the
 # hull a step darker than the classic's white-lilac, so the units' bases stay the brighter objects.
-NS_PAL = dict(skyTop=0x1E1830, skyBottom=0x48366E, light=0xE8E4FF, far=0x4A3E6E, mid=0x36305A, near=0x262040)
+# (item 55 audit 2, art-5) the yard a hangar under warm sodium light: its floodlights, lamps and windows sodium amber
+# in place of the mint, a sodium light pass over the far and mid strips; the void and the nebula stay the age's own
+NS_PAL = dict(skyTop=0x1E1830, skyBottom=0x48366E, light=0xFFD8A0, far=0x4A3E6E, mid=0x36305A, near=0x262040)
 NS = dict(
     hull=0xACA6C4, hull_dk=0x8A84A4, band=0x7460B0, frame=0x6A6A74, frame_dk=0x4C4C56, deck=0x58565F, deck_dk=0x45434C, rib=0x7C7896,
-    nebula=0x8E44C8, nebula_dk=0x5E3A8E, mint=0x3FE0B0, mint_lt=0x9CF0D4, window=0xBFF3E0, pod=0xC8B8A4, pod_dk=0xA8988A, metal=0x9A98AC,
-    rock=0x4C4A54, glass=0xD6D0EE, lamp=0xF2F0FF,
+    nebula=0x8E44C8, nebula_dk=0x5E3A8E, sodium=0xFFB050, sodium_lt=0xFFD088, window=0xFFDCA8, pod=0xC8B8A4, pod_dk=0xA8988A, metal=0x9A98AC,
+    rock=0x4C4A54, glass=0xD6D0EE, lamp=0xFFD290,
     # (job 5, T-R3/T-R5: the nebula a dusty violet-grey and a cool grey-teal, lit like a cloud, in place of the stock
     # bright violet glow; the deck and frames near-neutral greys under the purple troops)
     dust_v=0x7A6E94, dust_t=0x667E84,
@@ -1543,6 +1598,29 @@ NS_HOOP_YAW = 9.0                              # the bare frames turn this much 
                                                # ten equal hoops read as a coil spring)
 NS_CRANE = (480.0, 600.0, 282.0)               # the swinging crane arm's pivot (far)
 NS_POD_Y = -250.0                              # the drifting cargo pods' height (far, screen lu)
+
+
+def ns_sodium(arr, f, normals):
+    """(art-5) The yard under its sodium floodlights: light from the gantries above and in front, warm amber on the lit
+    faces, the shade a deep violet (the void's)."""
+    import numpy as np
+    from world.scenes import skypaint
+    out = skypaint.sun_shade(arr, normals, sun=(-0.2, -0.45, 0.87), lit=0xFFB868, shade=0x1E1830, kl=0.2, ks=0.26, t_shade=0.15)
+    # the sodium cast: a colour, not only a brightness (the shade pass keeps hue), strongest on the faces turned up to the
+    # floodlights, a spill of it everywhere the yard's forms are
+    n = normals[..., :3]
+    cover = np.clip(normals[..., 3] * 4.0, 0.0, 1.0)
+    L = np.array((-0.2, -0.45, 0.87), np.float32)
+    L /= np.linalg.norm(L)
+    up = np.clip((n * L[None, None, :]).sum(-1), 0.0, 1.0)
+    k = (0.16 + 0.3 * up) * cover
+    na = np.array(skypaint.rgb(0xFFC27E), np.float32)
+    na = na / na.max()
+    out[..., :3] = np.clip(out[..., :3] * (1.0 - k[..., None] * (1.0 - na[None, None, :])), 0.0, 1.0)
+    return out
+
+
+ns_sodium.wants_normals = True
 
 
 def ns_back(st, P):
@@ -1716,14 +1794,14 @@ def ns_far(st, P):
     pt = Parts()
     hz = lambda c, t: mixc(c, P["skyBottom"], t)  # noqa: E731
     # 1. the moonlet's rim beyond the yard, low and dark; the yard's floor plate the dock stands on, with
-    # panel seams and a row of mint lights
+    # panel seams and a row of sodium lights
     ridge(st, hz(0x5A5276, 0.26), -300, 1500, -20, 110, 660, 21, lumps=9, jag=0.08, peaks=False)
     x0, x1, dy, fz, gz = NS_DOCK
     gfl, gfl2 = pt.g(hz(NS["deck"], 0.1), outline=0.3), pt.g(hz(NS["deck_dk"], 0.1), outline=0.2)
     box(gfl, (600, 540, fz - 14), (1100, 120, 14), p=8, cuts=2)
     for k in range(17):
         box(gfl2, (-300 + k * 112, 452, fz + 0.4), (1.2, 30, 0.5), p=6, cuts=1)
-    gle = pt.g(NS["mint"], glow=True)
+    gle = pt.g(NS["sodium"], glow=True)
     # (round 1: one even row of lights) the lights in groups, at the dock's ends, its middle, the berth and the tower
     for (cx_, n_) in ((140, 4), (468, 3), (800, 4), (1008, 3), (1244, 3), (900, 2)):
         for k in range(n_):
@@ -1756,13 +1834,13 @@ def ns_far(st, P):
     for a, b in zip(cols, cols[1:]):
         gf2.capsule((a, dy - 30, gz - 4), (b, dy - 30, fz + 32), 0.8)
         gf2.capsule((a, dy - 30, fz + 32), (b, dy - 30, gz - 4), 0.8)
-    gl = pt.g(NS["mint"], glow=True)
+    gl = pt.g(NS["sodium"], glow=True)
     for k in range(12):
         x = x0 + (x1 - x0) * k / 11
         gl.sphere((x, dy - 35, gz - 4), 1.6, cuts=2)
     # two of the four docking lights blink (review 3b: the scene's ambient was the costliest of the Epics)
     for k in (0, 2):
-        st.amb("blink", "bd.light", (x0 + (x1 - x0) * (k + 0.5) / 4, dy - 35, gz - 4), "far", period=1300 + k * 230, tint=0x9CF0D4)
+        st.amb("blink", "bd.light", (x0 + (x1 - x0) * (k + 0.5) / 4, dy - 35, gz - 4), "far", period=1300 + k * 230, tint=0xFFC878)
     # 3. the half-built ark (the signature). The bow is plated: a lilac-grey hull with plate seams and two
     # violet bands, rows of lit windows, a dorsal spine with the bridge tower, cradle struts under it. The
     # stern is bare: hoops on the keel (turned a little toward the camera, so they read as a cage) with
@@ -1816,7 +1894,7 @@ def ns_far(st, P):
     box(ghd, (tx_ + 2, ay, tz_ + 18), (11, 7, 4.5), p=8, cuts=1)
     gw.blob((tx_ + 2, ay - 7.2, tz_ + 18.5), (8.5, 0.6, 1.4), p=4, cuts=1)
     pt.g(NS["frame_dk"], outline=0.2).capsule((tx_ - 6, ay, tz_ + 22), (tx_ - 6, ay, tz_ + 44), 0.6)
-    st.amb("blink", "bd.light", (tx_ - 6, ay - 1, tz_ + 45), "far", period=1100, tint=0x9CF0D4)
+    st.amb("blink", "bd.light", (tx_ - 6, ay - 1, tz_ + 45), "far", period=1100, tint=0xFFC878)
     st.light((tx_ + 2, ay - 9, tz_ + 18), 3)
     # item 56 ("the ark floats"): the hull sits on keel blocks along its whole length (a concrete foot, a timber cap,
     # their heights following the keel), and four cradles hug it: a saddle under the keel with two arms rising to the
@@ -1939,7 +2017,7 @@ def ns_far(st, P):
         gd.blob((x, y, z), (L / 2, r * 1.2, r), p=3.2, taper=(1.0, 0.6))
         gd.blob((x - L * 0.25, y - 2, z + r * 0.9), (L * 0.12, r * 0.8, r * 0.5), p=3.0)
         gd2.blob((x + L * 0.1, y - r * 1.1, z), (L * 0.3, 0.6, r * 0.25), p=3.0)
-        pt.g(NS["mint_lt"], glow=True).blob((x - L / 2 - 2, y, z), (3, r * 0.6, r * 0.5), p=2.0)
+        pt.g(NS["sodium_lt"], glow=True).blob((x - L / 2 - 2, y, z), (3, r * 0.6, r * 0.5), p=2.0)
     pt.flush(st)
 
 
@@ -2038,7 +2116,7 @@ def _welding_rig(pt, st, x, y, z, flip=1, sparks=True):
     gm.capsule((x + flip * 10, y, z + 30), (x + flip * 28, y, z + 22), 2.0, 1.4)
     gm2.sphere((x + flip * 10, y, z + 30), 3.0)
     tip = (x + flip * 31, y, z + 20)
-    pt.g(NS["mint_lt"], glow=True).sphere(tip, 1.2)
+    pt.g(NS["sodium_lt"], glow=True).sphere(tip, 1.2)
     if sparks:
         st.amb("emit", "fx.p.spark", tip, rate=3.0, speed=22, scale=0.55, tint=0xFFF2C8, alpha=0.95, life=450)
     st.light(tip, 3)
@@ -2054,7 +2132,7 @@ def _ns_rig(pt, st, x, y, z, flip=1, reach=1.0, lift=0.6, sparks=True):
     tip = (el[0] + flip * 20 * reach, y, el[2] - 10 + 8 * (lift - 0.6))
     gm.capsule(el, tip, 2.0, 1.4)
     gm2.sphere(el, 3.0)
-    pt.g(NS["mint_lt"], glow=True).sphere(tip, 1.2)
+    pt.g(NS["sodium_lt"], glow=True).sphere(tip, 1.2)
     if sparks:
         st.amb("emit", "fx.p.spark", tip, rate=3.0, speed=22, scale=0.55, tint=0xFFF2C8, alpha=0.95, life=450)
     st.light(tip, 3)
@@ -2185,7 +2263,7 @@ def ns_mid(st, P):
     gpad = pt.g(NS["deck_dk"], outline=0.4)
     px_ = 762.0
     cyl(gpad, (px_, 96, 40), (px_, 96, 43), 46, bevel=0.5, segs=32, squash=(1.0, 0.4))
-    glw = pt.g(NS["mint"], glow=True)
+    glw = pt.g(NS["sodium"], glow=True)
     for k in range(10):
         a = math.pi * (1.0 + k / 9)
         glw.sphere((px_ + math.cos(a) * 44, 96 + math.sin(a) * 18, 44), 1.4, cuts=2)
@@ -2194,7 +2272,7 @@ def ns_mid(st, P):
     for x in (px_ - 64, px_ + 64):
         pt.g(NS["metal"], outline=0.4).capsule((x, 110, 40), (x, 110, 120), 1.0)
         if x < px_:
-            st.amb("blink", "bd.light", (x, 110, 122), "mid", period=1500, tint=0x9CF0D4)
+            st.amb("blink", "bd.light", (x, 110, 122), "mid", period=1500, tint=0xFFC878)
     pt.flush(st)
 
 
@@ -2274,5 +2352,5 @@ SCENES = {
     "nebula_shipyard": Scene("cosmic", "nebula_shipyard", NS_PAL, ns_far, ns_mid, back=ns_back, sky=NS_SKY, props=ns_props,
                              hints={"celestial": "own", "weather": "space", "skyGrade": 0.35}, ground="deck", back_fade=10.0,
                              look={"back": (0.1, 0.04, 0.1), "far": (0.16, 0.06, 0.14), "mid": (0.1, 0.0, 0.06)},
-                             paint={"back": ns_nebula}),
+                             paint={"back": ns_nebula, "far": ns_sodium, "mid": ns_sodium}),
 }
