@@ -24,7 +24,7 @@ const A13: Record<string, string[]> = {
     'swing_whoosh', 'shot_sling', 'shot_bow', 'shot_crossbow', 'shot_catapult', 'shot_musket', 'shot_lob', 'shot_cannon',
     'shot_grapeshot', 'shot_rifle', 'shot_mg', 'shot_flak', 'shot_rocket', 'shot_rail', 'shot_laser', 'shot_arc',
     'shot_plasma', 'bee_buzz', 'log_roll', 'cauldron_pour', 'toad_tongue', 'goose_honk', 'bomb_whistle', 'radio_call',
-    'emp_pulse', 'time_stop', 'gravity_hum',
+    'emp_pulse', 'time_stop', 'gravity_hum', 'swing_servo', 'swing_energy',
   ],
   hits: [
     'hit_blunt', 'hit_slash', 'hit_pierce', 'hit_bullet', 'hit_laser', 'hit_heavy', 'hit_effective', 'explosion_s',
@@ -180,7 +180,7 @@ describe('sound manifest (A13)', () => {
     // + the 6 of visible battle damage (queue item 40, 2026-11-01) + the 8 of Amber and Dust's collect moment (queue item 48)
     // + the 20 of signatures drop 1 (F1-AUDIO, 2026-12-23) + the 20 of signatures drop 2 (AUDIO-2, 2026-12-24)
     // + the 4 reward moments and the Mint's 3 (UI-SOUNDS, 2026-12-25)
-    expect(A13_IDS).toHaveLength(466);
+    expect(A13_IDS).toHaveLength(468);
     expect([...SOUND_IDS].sort()).toEqual([...A13_IDS].sort());
   });
 

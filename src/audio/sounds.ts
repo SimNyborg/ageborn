@@ -389,6 +389,10 @@ const BASE_SOUNDS = {
   // Attacks -------------------------------------------------------------------------------------------
   // A7 (queue item 38): the swing sits 5 dB under its old level and the hits 3-4 dB over theirs, as in the recorded sheet.
   swing_whoosh: fx('battle', variants(5, (v) => ({ vol: 0.38, freq: 700 * (1 + 0.1 * v), attack: 0.035, sustain: 0.02, release: 0.09, shape: 'noise', slide: -2, lowpass: 3600 * (1 + 0.1 * v) })), { gainDb: -5 }),
+  // A machine's and an energy blade's swing (item 55 audit 2 P7, audio-5): the whoosh's role and level, recorded in
+  // `tools/audio/sources/p7` (a servo whine and a pneumatic hiss; a plasma hum with a Doppler sweep).
+  swing_servo: fx('battle', variants(3, (v) => ({ vol: 0.32, freq: 520 * (1 + 0.08 * v), attack: 0.03, sustain: 0.04, release: 0.08, shape: 'saw', slide: 3, lowpass: 3200 })), { gainDb: -5 }),
+  swing_energy: fx('battle', variants(3, (v) => ({ vol: 0.3, freq: 320 * (1 + 0.06 * v), attack: 0.03, sustain: 0.05, release: 0.09, shape: 'sin', slide: 5, lowpass: 5000 })), { gainDb: -5 }),
   shot_sling: fx('stone', variants(4, (v) => ({ vol: 0.32, freq: 1100 * (1 + 0.08 * v), attack: 0.015, release: 0.07, shape: 'noise', slide: 4, lowpass: 5600 }))),
   shot_bow: mix('medieval', mixVariants(4, (v) => [
     at(0, { vol: 0.45, freq: 200 * (1 + 0.06 * v), attack: 0.001, release: 0.16, shape: 'tri', curve: 2, slide: -0.2 }),
@@ -2501,6 +2505,8 @@ export const LAZY_BOOT_SOUNDS: readonly SoundId[] = [
   // Bronze wave
   'kopis_hack', 'rhomphaia_cut', 'trunk_lash', 'sagaris_sweep', 'labrys_chop', 'hydra_bite', 'horse_ram', 'shot_discus',
   'shot_belly_bow', 'aulos_note', 'chorus_wail', 'net_cast', 'shot_polybolos', 'pw_sandstorm', 'pw_whirlpool',
+  // The late ages' swings (item 55 audit 2 P7): battle sheet, but only Future and Cosmic troops use them
+  'swing_servo', 'swing_energy',
 ];
 
 function withLazy(all: Record<SoundId, SoundDef>, ids: readonly SoundId[]): Record<SoundId, SoundDef> {

@@ -53,7 +53,8 @@ press "Render every id and cue offline" (decodes and measures every file) and cl
 | `music/theme.py` | "Dawn March" as note data (the same 16 bars as `src/audio/scores/dawnMarch.ts`) |
 | `music/arrangements.py` | The arrangements: menu, capsule, Stone, Medieval, Gunpowder, Modern, Future, the stingers and the layer stems |
 | `music/render_music.py` | Renders each instrument to its own stem, balances, mixes, adds reverb, masters and cuts seamless loops |
-| `sfx/kit.py` | Effect building blocks: transients, pitched thumps, bells, plucks, whooshes, debris, crackle, GM layers |
+| `sfx/kit.py` | Effect building blocks: transients, pitched thumps, bells, plucks, whooshes, debris, crackle, GM layers, and `take()`: a recorded body from `sources/` |
+| `sources/p7/` | Curated ElevenLabs takes the recipes layer (item 55 audit 2, P7): the flintlock, wall gun and blunderbuss reports, the rifle crack and bolt, the pistol, the MG, SMG, Gatling and armoured-car bursts, three blast bodies (small, mid, large), the lance, ion and starfall impacts, the laser strike and scorch tick, the bullet smack, the servo and energy swings, the wooden token and the brass latch. Mono 48 kHz 16-bit FLAC, cut by `eleven/curate_sources.py` from `eleven/p7_sources.json` (the takes themselves stay in scratch) |
 | `sfx/sounds.py` | Every sound id of DESIGN A13/A14 as a layered design, with its loudness target and variant count |
 | `sfx/sounds_combat.py` | The combat sound pass (queue item 38, A7): kill accent, material layers, body falls, huge bodies' deaths, the clash, the leap landing and the battle ambience loop |
 | `sfx/sounds_currency.py` | Amber and Dust's collect moment (queue item 48): pickup, tick, chime and spend for each currency, in the small `currency` sheet |

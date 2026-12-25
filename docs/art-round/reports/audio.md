@@ -513,3 +513,56 @@ voice B for the announcer, with "Defeat" re-rendered sad rather than seductive.
   (https://claude.ai/artifact/BtR9iaK54g95Pu5usqpXif).
 - `music.menu` is now Ny A, looped on a 28-bar window (6.66 s + 67.12 s, -21 LUFS, true peak -9.1 dBTP, the seam at
   -212 dB). The four paid takes stay in the repo whole (`ELEVEN_MENU_TAKES`).
+
+### Step 3a: the weapon, impact, hit, swing and UI families
+
+The takes are curated into recipe sources, `tools/audio/sources/p7/`: 70 takes, 2 MB, mono 16-bit FLAC, cut by
+`eleven/curate_sources.py` from `eleven/p7_sources.json`. Takes that were near-silent or missed the brief were
+dropped: one blunderbuss, two bullet hits, one pistol. `kit.take()` loads them, so `build.py` re-renders the sheets
+from the recipes as before.
+
+- **Toolchain.** fluidsynth and fluid-soundfont-gm came from apt, with a venv in scratch. A local render of three
+  shipped ids matched the shipped files at a waveform correlation of 0.98-0.99.
+- **The recipes:**
+  - `_powder()` and `shot_musket` use a recorded flintlock report: the wall gun its heavy take, the blunderbuss its
+    own.
+  - `explosion()` uses one of three sized blast bodies, and the cannons, the train gun, the big guns, five powers and
+    both capsule bursts swap their GM blast for a blast body.
+  - `pw_lance`, `pw_ion` and the starfall's shards have their own impacts.
+  - The rifle, carbine, ghillie and pistol use a recorded crack, and the rifle family a recorded bolt or lever clack.
+  - `shot_mg`, `shot_smg`, `shot_gatling` and `car_mg` play recorded 3-5 round bursts. The train gun is a turret
+    cannon with splash, so it takes the mid blast body instead of a burst.
+  - `hit_laser`: the sizzle is 5 dB up, plus a recorded strike per variant and a scorch tick. `hit_bullet` gets a
+    recorded smack.
+  - `ui_confirm` is a wooden token and a brass latch: 280 ms, 3 variants, where it was 1.02 s and 2 variants.
+    `ui_pop` is the soft token.
+  - `ui_click` and `coin_gain` stay the test-batch takes the owner picked. The coin from the `mint_payout` clink is
+    superseded by that pick.
+  - New ids `swing_servo` and `swing_energy` go in the battle sheet, lazily rendered as ZzFX until it decodes. The
+    seven content rows are remapped through `docs/requests/p7-swing-families.md`.
+- **No recipe reaches the GM gunshot any more** (`gm_sources.py`: 48 ids in R3, none now).
+- **Rebuilt sheets:** battle, capsule, cosmic, future, gunpowder, industrial, match, medieval, modern, stone and ui.
+  - To keep the battle sheet under its 330 KB budget (336,819 of 337,920 bytes), `explosion_s/m`, `hit_bullet`,
+    `hit_laser` and the swings got `max_s` caps.
+  - Total effects: 3,836 KB, where it was 3,803 KB.
+- **The analysis on the rebuilt sheets** (`tools/audio/audit/analyse.py`, centroid and the 2-6 kHz share):
+
+  | Id | Centroid before (Hz) | Centroid after (Hz) | 2-6 kHz before | 2-6 kHz after |
+  |---|---:|---:|---:|---:|
+  | `hit_laser` | 703 | 2,597 | 2.3% | 9.8% |
+  | `hit_bullet` | 1,237 | 1,488 | 16.6% | 18.9% |
+  | `shot_musket` | 442 | 751 | | |
+  | `shot_blunderbuss` | 447 | 1,162 | | |
+  | `pw_starfall` | 300 | 4,324 | | |
+
+  - Near-duplicate pairs fell from 508 to 364. `explosion_m`/`explosion_l` and `base_destroyed`/`explosion_l` are no
+    longer pairs.
+  - The flintlocks are less alike (musket and blunderbuss: spectral cosine 0.995 to 0.949) but still within the
+    audit's pair threshold, as two black-powder reports will be. Check E4 (one gun or many) decides by ear.
+  - The cannon and the mid explosion now share a blast body (0.98). A muzzle-loading cannon family (a rolling tail,
+    the carriage creak) is the next batch's.
+- **Checks:**
+  - tsc passes (both configs); eslint passes on `src/audio` and `designIds.ts`.
+  - vitest on `src/audio` passes: 14 files, 218 tests. The boot pre-render budget test passed again once the two
+    swings render lazily (31 lazy ids). The A13 count is 468.
+  - `tests/integrity/ids.test.ts`, `eventMapper` and `feel` pass.
