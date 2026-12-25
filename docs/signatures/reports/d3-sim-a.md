@@ -13,7 +13,7 @@ before) and `npm run build` green.
 | (merge) | `origin/main-ipy06f` f40ed382 merged in (no `src/sim` change there; drop-2 numbers moved) |
 | 4e52b4f4 | Tests: Fuse (22), Dive (23), battles, the scripted war and the inert proof (6) |
 | f3cf1199 | Report, decisions, the m0-test request |
-| this push | FIX round 1: tag −85 written in `hashState.ts`; the leap landing does not stand; order tests; requests |
+| f9b94456 | FIX round 1: tag −85 written in `hashState.ts`; the leap landing does not stand; order tests; requests |
 
 New files (all mine):
 - `src/sim/sig3aRules.ts`: `DelayedRt` (the record), `addDelayed` (pid from the shared id counter), `hashDelayed`
@@ -27,6 +27,25 @@ New files (all mine):
 - Tests: `src/sim/test/signatures3a.fuse.test.ts`, `signatures3a.dive.test.ts`, `signatures3a.war.test.ts`, and the
   helper `signatures3aHelpers.ts` (test data: the Sticky Bomber and Dive Bomber rows in the fixture's Modern, the
   merged Future Star Fighter in Future; named like drop 2's `signatures2aHelpers.ts`).
+| this push | FIX round 2: `signatures3a.pins.test.ts` (7 pins for the surviving mutations) |
+
+## FIX round 2 (REVIEW-D3S, checked at f3cf119)
+
+1. **Tag −85:** fixed in f9b94456 (pushed after f3cf119): `hashState.ts` writes the tag; `hashTags.test.ts` sees it.
+2. **The seven surviving mutations** each have a pin in `src/sim/test/signatures3a.pins.test.ts`; I ran each
+   mutation on this branch and each fails the file (then restored the source):
+   - pid order (arrivals moved after the shots): a called strike fired before the swing hits the carrier before the
+     blast, one fired after hits it after; a blast that kills its carrier leaves nothing for the later strike.
+   - `moved === 0` dropped: a wave in Fall back (mode `retreat`) is never dived.
+   - `powerHits` true for every sweep: a Rockslide (ground only) telegraph over the diver, which a ground troop under
+     it is inside, does not spoil the dive.
+   - level and buff at the lock: a level-7 diver with a +30% buff that ends 10 ticks into the telegraph hits for
+     170 × level 7 × 1.3.
+   - the flight rounding down: every tick of the flight is asserted (199,500 mlu over 40 ticks moves 4,988 first).
+   - the blast's `coverPass` removed: `coverable` of the blast under a roof with a long range is false, and true
+     without the flag.
+- **Round-1 nits:** both done in f9b94456 (the leap or hop landing tick does not stand, with a test; the request for
+  `devClearLane`).
 
 ## FIX round 1 (REVIEW-D3S, checked at c129a43)
 
