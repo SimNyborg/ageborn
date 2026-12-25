@@ -141,7 +141,7 @@ describe('copy lint (item 55 Q1)', () => {
  * Strings a Ranked player reads as well as a Ladder player (both doors climb one trophy count, the copy guide's
  * glossary): they say "Ranked" too, or name neither door ("Trophy battles").
  */
-const SHOWN_FOR_RANKED = ['ui.home.warChestHint', 'ui.capsules.clayNote', 'ui.info.clayRule', 'app.abandoned'];
+const SHOWN_FOR_RANKED = ['ui.home.warChestHint', 'ui.capsules.clayNote', 'ui.info.clayRule', 'app.abandoned', 'ui.info.rookie'];
 
 describe('Ranked and Ladder (audit 2, ui-4)', () => {
   it('never names the Ladder alone in a string Ranked shows too', () => {

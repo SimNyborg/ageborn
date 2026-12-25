@@ -758,7 +758,7 @@
       "daily": "Daily Challenge rewards",
       "dailyRule": "+1 each day. A Daily Challenge win uses one and pays an Age Capsule.",
       "clayRule": "Trophy battles that bring no capsule fill it. {n} pips make a Clay Capsule.",
-      "rookie": "Your first opponents make extra mistakes while you learn. After that, ladder opponents adapt to your recent results. In Quick Battle and Skirmish you pick the difficulty."
+      "rookie": "Your first opponents make extra mistakes while you learn. After that, your Ranked and Ladder opponents adapt to your recent results. In Quick Battle and Skirmish you pick the difficulty."
     },
     "parents": {
       "noMoney": "Nothing in Ageborn can be bought, and it shows no ads.",
