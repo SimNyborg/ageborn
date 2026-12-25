@@ -15,7 +15,7 @@
  */
 import './vs.css';
 import { modifierDescKey, modifierNameKey } from '@/content/keys';
-import type { AgeId } from '@/contracts';
+import type { AgeId, CardId, OpponentSpec } from '@/contracts';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Avatar, GeneralPortrait } from '../../components/Avatar';
 import { RankSeat } from '../../components/ranks/RankBadge';
@@ -98,6 +98,17 @@ function lastBaseRow(steps: readonly { atMs: number; crumbleBpPerSec: number }[]
 function ropeRow(steps: readonly { atMs: number }[], t: (k: string, p?: Record<string, string | number>) => string): string {
   const ms = steps[0]?.atMs ?? 0;
   return t('ui.vs.ropeRow', { from: `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}` });
+}
+
+/**
+ * The true mean card level of an opponent's plan over the war's ages (item 55 design-1): the levels it plays,
+ * the same way the player's own card counts its cards (troops and turrets). A found player's cards spread around
+ * its level, so the mean is rarely whole; with no cards, the spec's level.
+ */
+export function opponentPlanLevel(o: OpponentSpec, ages: readonly AgeId[]): number {
+  const cards = ages.flatMap((a) => [...(o.side.loadouts[a]?.units ?? []), ...(o.side.loadouts[a]?.turrets ?? [])]).filter((c): c is CardId => c !== null);
+  if (cards.length === 0) return o.level;
+  return cards.reduce((n, c) => n + (o.side.levels[c] ?? o.level), 0) / cards.length;
 }
 
 /** Mode chips; the Tutorial format already reads "Training", so it has none. */
@@ -287,7 +298,8 @@ export function VsScreen(p: { route: RouteOf<'vs'> }) {
               </span>
             </span>
             <span class="vs__level" data-testid="vs-foe-level">
-              {t('ui.vs.planLevel', { n: formatInt(o.level, locale) })}
+              {/* Item 55 design-1: the true mean of the levels it plays, one decimal like yours. */}
+              {t('ui.vs.planLevel', { n: formatDec(opponentPlanLevel(o, formatAges(content, o.format)), 1, locale) })}
             </span>
             {foeLook ? <LookFlags baseFlag={foeLook.baseFlag} nationalFlag={foeLook.nationalFlag} team={hex(teams.foe)} testid="vs-flags-foe" still={s.settings.reduceMotion} large /> : null}
           </div>
