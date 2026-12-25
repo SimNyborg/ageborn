@@ -171,6 +171,31 @@ green. Live is unchanged: the 36 matches are identical to `origin/main-ipy06f` a
 that commit), the live, drop-1 and drop-2
 counter files are up to date, and no golden or `SIM_VERSION` changed.
 
+## Push 7 (round 2's nits, then main merged on its own)
+
+The orchestrator decided the two owner questions (Ride-Along stays; the flavour line stays). The five nits are one
+commit (05317773), and main-ipy06f (b4be0cc0) is merged in a separate commit after it, as the reviewer asked:
+
+1. **The Ride-Along's art family.** `LEVY_VISUALS` lists `ride_along` under `cosmic` (its art family; content age
+   Future), so `artAgeOf` says `cosmic` and `LEVY_PUPPETS` finds the Lens Ranger's puppet instead of the City's
+   Infantry. The levy test now checks the art age of every levy and its Common, and that each levy's Common has its
+   own puppet in that family; the art-age test lists the Ride-Along with the ex-Cosmic cards.
+2. **The save test survives the next save step.** It runs the frozen v18 fixture through the live chain (`migrate`) to
+   the live version first, then the step, and asserts only `MERGE15_SAVE_VERSION > SAVE_VERSION`. The frozen result is
+   compared whole while v18 is live, and on the parts the step writes once later steps exist.
+3. **Stale notice for the merged matrix**, as drop 1's: `merge15.test.ts` recomputes the merged drop-2 input hash and
+   logs a notice when `counters.m15.sig2.json` lags. `npx tsx tools/counters.ts --merge15 --signatures 2 --check` is on
+   the tuning list below.
+4. **Copy:** "The Cosmic Age is part of the Future now. These were your Cosmic picks: put them in this loadout?" and
+   "Sends a Ride-Along, a weak gunner who hitched a lift, every 12 s (one at a time)."
+5. **The screens gallery is lazy again:** `drops` is imported dynamically, only under `&merge=1`. Checked in the
+   browser: without `&merge=1` no `drops` request is made; with it, the Army tab shows the merged Future.
+
+Checks: typecheck clean; eslint clean on `src`, `tools` and `tests` (the repo-wide `npm run lint` reports 48 errors in
+files under `docs/design-history/item55-audit-2/design` and `docs/reviews/d1r2-ui`, which came from main, da207874;
+not item 15's); full vitest 510 files, 10,557 passed, 3 skipped; `npm run build` green; the 36 matches are identical
+to `origin/main-ipy06f` at b4be0cc0 (main's drop-3 sim and AI changes included).
+
 ## Summary
 
 **Done.** Phase 1 of item 15 behind the switch: the content overlay (`contentFor({ merge15: true })`, the Cosmic rows
@@ -181,7 +206,7 @@ save step (planned as 19) with frozen v18 fixtures, not registered; the tools' `
 economy); the `?dev=1&merge=1` app preview and screens gallery; the English strings; the interface answer to drop 3
 with the drop-3 field list as data.
 
-**Last commit:** the head of `origin/merge15` (push 6).
+**Last commit:** the head of `origin/merge15` (push 7).
 
 **Behind the switch:** everything above. `MERGE15_LIVE = false`; live, drop-1 and drop-2 content hashes, goldens and
 `SIM_VERSION` are unchanged, and 36 matches are hash-identical to `origin/main-ipy06f`.
@@ -189,7 +214,7 @@ with the drop-3 field list as data.
 **What remains (later phases or the switch-on):**
 - Tuning in `MERGE15_TUNING` after drop 2's release run (the Mothership is the first candidate, see push 3; the Ray
   Gun's `w1.future` row decides whether its mark makes it an upgrade of the Laser Pointer), with the merged matrix
-  rerun after each tuning pass.
+  rerun after each tuning pass (`npx tsx tools/counters.ts --merge15 --signatures 2 --check` says when it lags).
 - UI: the chapter banner at L11 and the Moon landscape on the map; the Album's crew headings; the "Your Cosmic deck"
   card (strings and keys are in place; it needs `legacyCosmic` in `WarPlanSchema`, so it lands with the switch-on);
   Customize › Scenes and Bases showing `freeLooks` (Basalt Moon, the Star Ark); the battle scene reading
@@ -201,8 +226,5 @@ with the drop-3 field list as data.
   keys (5.11).
 - Danish strings (v1.1, as the rest).
 
-**Questions for the owner:**
-1. The Shuttle Pad's levy needs a new name (the Long Shot's skin is also "Space Cadet"). I chose **Ride-Along**, a weak
-   gunner who hitched a lift on the shuttle. OK, or another name?
-2. The merged Future's flavour line is the design's draft: "The future we were promised: dome cities, jetpacks and a
-   base on the Moon." Keep it?
+**Questions for the owner:** none open. The orchestrator kept the name Ride-Along and the flavour line "The future we
+were promised: dome cities, jetpacks and a base on the Moon."; the owner can still change either.
