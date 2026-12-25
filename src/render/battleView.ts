@@ -440,6 +440,12 @@ function auraRadius(view: UnitView): number {
   return Math.max(24, Math.round(h * 0.55));
 }
 
+/** P3: how far a view lifts its over-head stack to clear its level crest (duck-typed; 0 for views without marks). */
+function overheadLift(view: UnitView): number {
+  const v = (view as UnitView & { overheadLiftLu?: number }).overheadLiftLu;
+  return typeof v === 'number' && Number.isFinite(v) ? v : 0;
+}
+
 function levelTrim(level: number): UnitPose['levelTrim'] {
   if (level >= 10) return 'gold';
   if (level >= 7) return 'silver';
@@ -723,8 +729,11 @@ export class BattleView {
   private askDamage(age: AgeId | undefined): Promise<void> | null {
     if (!age || this.damageAsked.has(age)) return null;
     this.damageAsked.add(age);
-    const art = this.art as ArtProvider & { damageBundleReady?: (age: AgeId) => Promise<void> | null };
-    return typeof art.damageBundleReady === 'function' ? art.damageBundleReady(age) : null;
+    const art = this.art as ArtProvider & { damageBundleReady?: (age: AgeId) => Promise<void> | null; levelMarksReady?: (age: AgeId) => Promise<void> | null };
+    const dmg = typeof art.damageBundleReady === 'function' ? art.damageBundleReady(age) : null;
+    // P3: the age's level marks with it (null while the marks are off), so the opening's troops wear them from frame one
+    const marks = typeof art.levelMarksReady === 'function' ? art.levelMarksReady(age) : null;
+    return dmg && marks ? Promise.all([dmg, marks]).then(() => undefined) : (dmg ?? marks);
   }
 
   /**
@@ -2955,7 +2964,7 @@ export class BattleView {
       teamColor: (side) => teamColor(this.settings.teamPreset, side),
       tick: () => this.sim.state.tick,
       alpha: () => this.frameAlpha,
-      barTop: (u) => u.y + u.view.anchors.head.y - 12,
+      barTop: (u) => u.y + u.view.anchors.head.y - 12 - overheadLift(u.view),
       barWidth: (u) => barWidthLu(u.sizeLu),
       emitOn: (effectId, unitId, part, opts, priority) => {
         const e = this.units.get(unitId);
@@ -3618,7 +3627,7 @@ export class BattleView {
       if (e.dying || !e.bar.shown || !e.view.root.visible) continue;
       const recent = e.bar.holdMs > 0 || e.bar.ghostBp > e.bar.hpBp || e.shieldBp > 0;
       if (crowd && !recent && !front.has(e.id)) continue;
-      put(e.drawX, e.y + e.view.anchors.head.y - 12, barWidthLu(e.sizeLu), e.bar, teamColor(this.settings.teamPreset, e.side), 1);
+      put(e.drawX, e.y + e.view.anchors.head.y - 12 - overheadLift(e.view), barWidthLu(e.sizeLu), e.bar, teamColor(this.settings.teamPreset, e.side), 1);
     }
     // the first-contact warm-up: one bar a speck wide, nearly transparent, below the ground line, for one frame, so the
     // bars' Graphics sets up its GPU data before the first hit instead of on it

@@ -101,8 +101,9 @@ def install(slug, out):
     for f in rendered:
         shutil.copyfile(os.path.join(out, f), os.path.join(dst, f))
     print(f"  installed {age}/{slug}", flush=True)
-    from ageborn_art import damage
+    from ageborn_art import damage, levelmarks
     damage.install_entry(slug, out, age)   # the render's damage spots and body trackers into the age bundle
+    levelmarks.install_entry(slug, out, age)   # P3: the level marks' spots into the age's marks bundle
 
 
 def main():

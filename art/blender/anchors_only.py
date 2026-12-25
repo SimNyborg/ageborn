@@ -10,7 +10,7 @@ the packed frame's trim. A unit whose script no longer reproduces its sheet is l
 bundles (the runtime falls back to its team-layer estimate for it) until its script is fixed.
 
 Usage (from the repository root; no Blender slot needed, nothing is rendered):
-  .venv-blender/bin/python art/blender/anchors_only.py --units all --bundles [--aim] [--report <json>]
+  .venv-blender/bin/python art/blender/anchors_only.py --units all --bundles [--marks] [--aim] [--report <json>]
   .venv-blender/bin/python art/blender/anchors_only.py --units bonker,hoplite --check-only
 
 Rerunnable and idempotent: the same scripts and sheets give the same bytes.
@@ -196,6 +196,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--units", default="all", help="all, or a comma-separated list of slugs")
     ap.add_argument("--bundles", action="store_true", help="write public/art/damage/<age>.json")
+    ap.add_argument("--marks", action="store_true", help="write public/art/marks/<age>.json (P3 level marks)")
     ap.add_argument("--aim", action="store_true", help="write aimDeg / release / omni into the shipped sheet JSONs")
     ap.add_argument("--aim-dry", help="write the aim keys every shot clip would get to this JSON (sheets untouched)")
     ap.add_argument("--check-only", action="store_true", help="only the self-check (write nothing)")
@@ -203,7 +204,7 @@ def main():
     ap.add_argument("--keep-failing", action="store_true",
                     help="write bundle entries also for units that fail the self-check")
     args = ap.parse_args()
-    from ageborn_art import damage
+    from ageborn_art import damage, levelmarks
 
     ages = shipped_units()
     slugs = sorted(ages) if args.units == "all" else args.units.split(",")
@@ -211,7 +212,7 @@ def main():
     if unknown:
         sys.exit(f"no installed sheet for {unknown}")
     tmp = tempfile.mkdtemp(prefix="anchors_only_")
-    report, entries, failing, dry = {}, {}, [], {}
+    report, entries, failing, dry, marks = {}, {}, [], {}, {}
     t_all = time.time()
     try:
         for slug in slugs:
@@ -225,6 +226,10 @@ def main():
             report[slug] = r
             if r["ok"] or args.keep_failing:
                 entries.setdefault(age, {})[slug] = damage.entry(mod, rig, clips)
+            if r["ok"] or args.keep_failing:
+                m = levelmarks.entry(mod, rig, clips)
+                if m is not None:
+                    marks.setdefault(age, {})[slug] = m
             if not r["ok"]:
                 failing.append(slug)
             if (args.aim or args.aim_dry) and r["ok"]:
@@ -252,6 +257,11 @@ def main():
             else:
                 p = damage.merge_entries(age, ents)
             print(f"wrote {os.path.relpath(p, REPO)} ({len(ents)} units)")
+    if args.marks and not args.check_only:
+        # merged unit by unit: an entry stays until its unit's script authors marks again (a full run included)
+        for age, ents in sorted(marks.items()):
+            p = levelmarks.merge_entries(age, ents)
+            print(f"wrote {os.path.relpath(p, REPO)} ({len(ents)} units with level marks)")
     if args.aim_dry:
         with open(args.aim_dry, "w") as fh:
             json.dump(dry, fh, indent=1)

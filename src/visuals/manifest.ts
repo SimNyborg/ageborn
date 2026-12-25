@@ -21,6 +21,7 @@ import { SKIN_PUPPETS } from './skins';
 import { CLIP_TIMING, WORLD } from './style';
 import { WORLD_OVERRIDES } from './manifest.world';
 import { UNIT_OVERRIDES } from './manifest.units';
+import { MARKS_OVERRIDES } from './manifest.marks';
 import type { PuppetDef } from './types';
 
 export type VisualManifest = Readonly<Record<string, VisualDef>>;
@@ -122,7 +123,7 @@ export function buildProceduralManifest(): Record<string, VisualDef> {
 
 export function buildManifest(): Record<string, VisualDef> {
   // A16.14.8: fort sheets, and levies drawn from their Infantry Common's sheet
-  return { ...PROCEDURAL_MANIFEST, ...WORLD_OVERRIDES, ...UNIT_OVERRIDES, ...buildLevyOverrides(UNIT_OVERRIDES), ...buildFortOverrides(), ...OVERRIDES };
+  return { ...PROCEDURAL_MANIFEST, ...WORLD_OVERRIDES, ...UNIT_OVERRIDES, ...buildLevyOverrides(UNIT_OVERRIDES), ...buildFortOverrides(), ...MARKS_OVERRIDES, ...OVERRIDES };
 }
 
 /** Procedural entries only (see `buildProceduralManifest`). */
