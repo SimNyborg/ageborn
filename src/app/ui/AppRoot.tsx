@@ -14,6 +14,7 @@ import { cosmeticImageUrl, onCosmeticPicturesChanged } from '@/visuals/cosmetics
 import { CapsuleHost } from '../capsules/CapsuleHost';
 import { CapsuleShows } from '../capsules/capsuleFlow';
 import { createMetaUi, warmMatchArt, type MetaUi } from '../metaUi';
+import { boardUrlFromBuild } from '../board/config';
 import { attachActivity } from '../stopping';
 import { takeAbandonNotice } from '../abandon';
 import { ReplayScreen } from '../screens/replay/ReplayScreen';
@@ -176,6 +177,9 @@ export function AppRoot(p: { ui: AppUi }) {
           ...(p.ui.artReady ? { artReady: p.ui.artReady } : {}),
           // VS warms the battle's opening art: base skin models and scenes (review 1)
           warm: (setup) => warmMatchArt(p.ui.art, setup) ?? undefined,
+          // the Daily leaderboard (queue item 41): off unless the build names its server (board/config.ts)
+          boardUrl: boardUrlFromBuild(p.ui.services.platform),
+          boardStorage: p.ui.storage ?? null,
           ...(shows
             ? {
                 openCapsules: (ids: string[]) => void shows.open(ids),

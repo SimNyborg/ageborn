@@ -20,6 +20,7 @@
 import { computed, signal, type ReadonlySignal } from '@preact/signals';
 import type { AgeId, CardId, FormatId, MatchResultInput, OpponentSpec, RewardStep, SkirmishOptions, WarPathDifficulty } from '@/contracts';
 import type { FlagRegion } from '@/content/types';
+import type { BoardRunTicket } from './screens/board/types';
 
 /**
  * How a match is started (A9 Mode select, A9.1 Daily, A6.10 Conquest, A8 onboarding). The onboarding
@@ -35,7 +36,8 @@ export type MatchRequest =
   | { mode: 'conquest'; general: string }
   /** `quick`: started as Quick Battle (it plays as a Skirmish; the VS chip names it, bug hunt 2026-10-01). */
   | { mode: 'skirmish'; options: SkirmishOptions; speed: 1 | 1.5 | 2; quick?: boolean }
-  | { mode: 'daily'; difficulty?: DailyDifficulty }
+  /** `board`: a Daily leaderboard run's ticket from the board server (queue item 41); without it the Daily is practice. */
+  | { mode: 'daily'; difficulty?: DailyDifficulty; board?: BoardRunTicket }
   | { mode: 'tutorial'; match: 1 | 2 }
   /** A War Path level (A18.7) on the chosen difficulty. */
   | { mode: 'warPath'; level: string; difficulty: WarPathDifficulty };
@@ -55,6 +57,8 @@ export interface PauseInfo {
   canRetreat: boolean;
   /** When Retreat opens in this format (0: at once), or null when the format has no Retreat (Tutorial). */
   retreatAfterMs: number | null;
+  /** A leaderboard run (queue item 41): the battle keeps running under the menu. */
+  running?: boolean;
 }
 
 /** What the Result screen shows (A9 #7). `rewards` come from `meta.applyMatchResult`. */
@@ -72,6 +76,8 @@ export interface ResultInfo {
   card?: ResultCard | null;
   /** Daily Challenge: what the "Copy result" line needs (A9.1, A15.7). */
   daily?: { dateKey: string; modifier: string; difficulty: DailyDifficulty } | null;
+  /** A Daily leaderboard run (queue item 41): its attempt, whose verdict the Result shows in its first step. */
+  board?: { attempt: string } | null;
   /** One result or loss tip (A15.12, A16.6) as an i18n key, shown in the summary row. */
   tipKey?: string | null;
   /** The card and age the tip names ("Add {card} to {age}: it beats Heavies.", A9.2), as ids. */
