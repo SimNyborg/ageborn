@@ -5,7 +5,9 @@ and C3b not out yet). Brief: `docs/signatures/PLAN-3.md` 6.5, DESIGN A18.17.18 "
 
 ## Status (newest first)
 
-- 2026-12-25 ~13:10 UTC, first push: every rule of the tier table is built behind the switch and unit-tested on a fake
+- 2026-12-25 ~13:45 UTC, second push: the `overrun_rush` smoke read (Modern 20%, the Board Bandit fixture 100%; a
+  request to the lead and CONTENT-3, `docs/requests/sig3-ai-board-bandit.md`).
+- 2026-12-25 ~13:05 UTC, first push (ce192f8): every rule of the tier table is built behind the switch and unit-tested on a fake
   drop-3 content (`src/ai/test/sig3Helpers.ts`) with synthetic observations. Live, drop-1 and drop-2 play is
   hash-identical to `main-ipy06f` 9c12174 (`signatures3.identity.test.ts`, plus the unchanged
   `signatures.live.test.ts` and every earlier AI test). Not yet done: the real-sim runs (they wait for K3a, K3b and
@@ -97,6 +99,17 @@ data (`PlanSwap`), nothing in the AI. No raid guard.
 - Two whole matches on the fake drop-3 content (`w1.modern`, `w1.future`, tiers VII and IX) end and replay to the same
   hash. The sim has only the M0 stubs, so these show only that nothing throws and the rules stay deterministic.
 
+### `overrun_rush` at smoke size (the done criterion; details and method in `docs/requests/sig3-ai-board-bandit.md`)
+
+On the fake drop-3 content, against Echo at tier VII, n = 10 each (a scratch script over GATES' `playJob`, the
+`tunnel_rush` mono strategy with a tray of only the rushing cards): Modern's Bulldozer with Infantry 20%, the Bulldozer
+alone 20% (both under the 25% bar, at smoke size). A Future fixture with the Board Bandit at item 15's merge factor:
+**100%** (6 of 6 against tier X, 10 of 10 with the AI's signature rules off); the same Bandit without Overrun 60%; a
+White Knight rush 0%. So the Bandit's row rushes on this fixture with or without the AI's rules, and Overrun takes
+it from 60% to 100%. A stopper train bonus, tried in a scratch copy up to +30,000, did not move it (the bot still trained
+mostly White Knights), so I did not keep it. The request asks the lead to read it again on C3b's
+real row and to use A18.17.18's content levers first.
+
 ## What "AI off" must strip (for GATES-3, `tools/lib/jobs.ts`)
 
 Observation fields (`stripSignatures`): `units[].fuse`, `units[].diving`, `units[].coverOff`, `units[].primed`.
@@ -113,9 +126,8 @@ acts only against observed formations, which `stripSignatures` already removes.
 - **The real sim.** K3a, K3b and C3a are not in `main-ipy06f` yet (only the M0 stubs). Once they are merged, the
   rules run on the real Modern content and the fake helpers' Modern patches are checked against C3a's numbers. The
   Future's rules wait for C3b.
-- **`overrun_rush` at smoke size** on Modern (the Bulldozer) and on a Future fixture (the Board Bandit). GATES owns
-  `tools/proxies.ts`, which has no overrun group yet; I will run the read from a scratch script on the fake content
-  (the sim plays drop 2's Overrun already) and report the numbers here, then again on C3a.
+- **`overrun_rush` on the real rows.** Read at smoke size on the fake content (above); to be read again on C3a's
+  Modern and C3b's Future rows. GATES owns `tools/proxies.ts`, which has no overrun group yet.
 - The full vitest suite and `npm run build` run before the final push.
 
 ## Questions for the lead
@@ -125,9 +137,95 @@ acts only against observed formations, which `stripSignatures` already removes.
 2. **Strike targeting.** Should a planter with a pending charge also rise in the strike target ranking (A2.9.9's best
    k), not only in the power's value? It is the counter the drop asks for ("stop the thrower within 2 s").
 3. **The split's halves.** Half the gold, 3 s apart, is my reading. Do you want the halves sized by army value instead?
+4. **The Board Bandit** (`docs/requests/sig3-ai-board-bandit.md`): its fixture row rushes at 100% with or without the
+   AI's rules. Content levers first, as A18.17.18 lists them? And do you want the stopper bonus as an AI rule anyway?
 
 ## Summary
 
-Phases done: the rules on fake observations (all tiers), the switch and its identity proof. Last pushed commit: see
-the branch head. Behind the switch: every drop-3 rule (`sig3Active` false on all content today). Remaining: the
-`overrun_rush` smoke read, the real-sim runs after K3a, K3b and C3a (the Future after C3b), the full suite and build.
+Phases done: the rules on fake observations (all tiers), the switch and its identity proof, the `overrun_rush` smoke
+read. Last pushed commit: see the branch head. Behind the switch: every drop-3 rule (`sig3Active` false on all content today). Remaining: the
+real-sim runs after K3a, K3b and C3a (the Future after C3b), the full suite and build.
+
+## Appendix: the `overrun_rush` smoke script
+
+Save it as `docs/signatures/reports/overrun-smoke.ts` (the imports are relative to that folder) and run it from the
+repository root with `npx tsx docs/signatures/reports/overrun-smoke.ts <n> <tier>` (`ONLY=<label part>` picks rows, `SIGOFF=1` turns the
+bot's signature rules off). Kept here because `tools/` is GATES' path.
+
+```ts
+// overrun_rush at smoke size (A18.17.18 G5 proxy, AI-3's done criterion) on the fake drop-3 content.
+// Proxy: the mono pattern on Charge (tunnel_rush's strategy; no tunneler in these ages, so it trains its tray at
+// random) with a tray of only the overrunner (+ infantry on Modern), vs Echo at tier VII on the baseline plan.
+import type { AgeId, CardId, CompiledContent, Loadout } from '../../../src/contracts';
+import { fake3 } from '../../../src/ai/test/sig3Helpers';
+import { playJob, type MatchJob } from '../../../tools/lib/jobs';
+import { loadBots } from '../../../tools/lib/modules';
+import { baselinePlan, clonePlan, type Plan } from '../../../tools/lib/plans';
+
+function rushPlan(c: CompiledContent, tray: Partial<Record<AgeId, CardId[]>>): Plan {
+  const plan = clonePlan(baselinePlan(c));
+  for (const [age, l] of Object.entries(plan) as [AgeId, Loadout][]) {
+    const want = tray[age];
+    const units: (CardId | null)[] = want ? [...want] : l.units.filter((id) => id && c.units[id]?.group === 'infantry' && c.units[id]?.rarity === 'common' && !c.units[id]?.abilities.some((a) => a.kind === 'raider' || a.kind === 'tunnel'));
+    while (units.length < l.units.length) units.push(null);
+    l.units = units as Loadout['units'];
+  }
+  return plan;
+}
+
+const futureFixture: CompiledContent = (() => {
+  const c = structuredClone(fake3) as CompiledContent;
+  const u = c.units.void_skimmer;
+  if (!u) throw new Error('no board bandit');
+  // Item 15's merge brings Cosmic cards into the Future at x 33,200 / 44,800 (DESIGN A18.17.18 roster); the drop-3 row
+  // drops its vsBaseDamage.
+  const m = (x: number) => Math.trunc((x * 33200) / 44800);
+  c.units.void_skimmer = { ...u, age: 'future', hp: m(u.hp), attacks: u.attacks.map(({ vsBaseDamage: _v, ...a }) => ({ ...a, damage: m(a.damage) })) };
+  return c;
+})();
+
+const futureNoOverrun: CompiledContent = (() => {
+  const c = structuredClone(futureFixture) as CompiledContent;
+  const u = c.units.void_skimmer;
+  if (!u) throw new Error('no board bandit');
+  c.units.void_skimmer = { ...u, abilities: u.abilities.filter((a) => a.kind !== 'overrun') };
+  return c;
+})();
+
+async function main(): Promise<void> {
+  const bots = await loadBots();
+  const n = Number(process.argv[2] ?? 20);
+  const tier = Number(process.argv[3] ?? 7);
+  const rows: [string, string, Partial<Record<AgeId, CardId[]>>][] = [
+    ['modern bulldozer+infantry', 'w1.modern', { modern: ['bulldozer', 'trench_raider', 'sandbag_carrier'] }],
+    ['modern bulldozer only', 'w1.modern', { modern: ['bulldozer'] }],
+    ['future board bandit', 'w1.future', { future: ['void_skimmer'] }],
+    ['future control: White Knight rush', 'w1.future', { future: ['photon_knight'] }],
+    ['future control: Board Bandit without Overrun', 'w1.future', { future: ['void_skimmer'] }],
+  ];
+  const age: Record<string, AgeId> = { 'w1.modern': 'modern', 'w1.future': 'future' } as never;
+  for (const [label, format, tray] of rows.filter((r) => !process.env.ONLY || r[0].includes(process.env.ONLY))) {
+    // The Board Bandit is a Cosmic card on today's content (before item 15's merge): the Future fixture moves it there.
+    const c = label.includes('without Overrun') ? futureNoOverrun : format === 'w1.future' ? futureFixture : fake3;
+    const plan = rushPlan(c, tray);
+    const base = baselinePlan(c);
+    let wins = 0;
+    let done = 0;
+    for (let i = 0; i < n; i += 1) {
+      const subject = (i % 2) as 0 | 1;
+      const plans: [Plan, Plan] = subject === 0 ? [plan, base] : [base, plan];
+      const proxy = { kind: 'proxy' as const, proxy: 'tunnel_rush' as const };
+      const bot = { kind: 'bot' as const, generalId: 'echo', tier, ...(process.env.SIGOFF ? { sigOff: true } : {}) };
+      const job: MatchJob = { id: i, tag: label, seed: 9000 + i, format, level: 7, plans, seats: subject === 0 ? [proxy, bot] : [bot, proxy], subject };
+      const r = playJob(job, bots, c);
+      const w = r.summary.winner;
+      if (r.error) console.log('ERR', r.error);
+      if (i === 0) console.log('  proxy trained', JSON.stringify(r.summary.sides[subject].trained), 'bot trained', JSON.stringify(r.summary.sides[1 - subject]?.trained), 'bot turrets', JSON.stringify(r.summary.sides[1 - subject]?.spent), 'reason', r.summary.reason, 'ticks', r.summary.ticks);
+      if (w === subject) wins += 1;
+      done += 1;
+    }
+    console.log(`${label} (${format}, ${age[format]}, vs Echo ${tier}): proxy wins ${wins}/${done} = ${Math.round((wins * 1000) / done) / 10}%`);
+  }
+}
+void main();
+```
