@@ -255,7 +255,18 @@ describe('drop-3 beats: each kind', () => {
         if (x.k === 'spawn') expect(x.pop, id).toBe(false);
       }
       const evs = events(b).map((e) => e.e);
-      if (id === 'sticky_bomber') expect(evs).toEqual(['fuse', 'fuse']);
+      if (id === 'sticky_bomber') {
+        expect(evs).toEqual(['fuse', 'fuse']);
+        // the still keeps the tank (REVIEW-D3V N1): it stands where it would roll to, the charges are on it, and the
+        // dud stays on screen a while before anything moves on
+        const tank = b.find((x) => x.k === 'spawn' && x.id === SIG_FOE);
+        expect(tank, id).toBeDefined();
+        const fz = events(b) as unknown as { e: string; id: number; phase: string }[];
+        expect(fz.map((e) => e.id)).toEqual([SIG_FOE, SIG_FOE]);
+        const dudAt = b.find((x) => x.k === 'events' && x.evs.some((e) => (e as { phase?: string }).phase === 'dud'))!.at;
+        const gone = b.find((x) => x.k === 'vanish' && x.id === SIG_FOE)!.at;
+        expect(gone - dudAt, id).toBeGreaterThanOrEqual(1000);
+      }
       if (id === 'dive_bomber') expect(evs).toEqual(['primed', 'dive', 'primed', 'dive']);
       if (id === 'barrier_trooper') expect(evs).toEqual(['hardlight', 'hardlight']);
       if (id === 'emp_saboteur') expect(evs).toEqual(['primed', 'primed']);

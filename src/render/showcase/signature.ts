@@ -448,6 +448,8 @@ const RAID_PAST_LU = 18;
 const HOLD_MS = 1700;
 /** A vanished actor is gone this long after its fade starts (the stage's 260 ms, and a frame). */
 const VANISH_GAP_MS = 300;
+/** Reduce motion: how long a fizzled charge stays on screen before the beat moves on (the dud's own fade is short). */
+const REDUCE_DUD_HOLD_MS = 1100;
 
 const ev = (e: string, body: Record<string, unknown>): SigEvent => ({ e, ...body });
 
@@ -1282,15 +1284,30 @@ function fuseEv(id: number, x: number, phase: 'stuck' | 'blast' | 'dud', inMs: n
 /**
  * Fuse: the age's tank rolls up where the dummy stood; the bomber's swing sticks a charge to it, the fuse burns for
  * its delay and the charge blows (a heavy blast). The second charge sticks too, but the thrower is stunned before it
- * blows, and it fizzles (a dud): the answer the caption teaches. Reduce motion: the stuck charge, held, then the dud.
+ * blows, and it fizzles (a dud): the answer the caption teaches. Reduce motion: the tank stands in place (no roll), the
+ * stuck charge, held, then the dud, held.
  */
 function fuse(p: TroopPlan, b: Extract<SigBeat, { k: 'fuse' }>, beats: Beat[], t0: number, reduce: boolean): number {
   const L = p.layout;
   const a = p.attack;
   if (reduce || !a) {
-    beats.push({ at: t0, k: 'events', evs: [fuseEv(DUMMY_ID, L.dummyX, 'stuck', HOLD_MS)] });
-    beats.push({ at: t0 + HOLD_MS, k: 'events', evs: [fuseEv(DUMMY_ID, L.dummyX, 'dud', 0)] });
-    return t0 + HOLD_MS + 300;
+    // a still needs no motion, so the tank stands where it would roll to: the beat still says "on hulls" (REVIEW-D3V
+    // N1). The charge sticks, is held for the fuse, fizzles, and the dud is held long enough to be seen.
+    const still = b.tank;
+    const vid = still ? SIG_FOE : DUMMY_ID;
+    const vx = still ? L.dummyX + tankShift(still) : L.dummyX;
+    if (still) {
+      beats.push({ at: t0, k: 'vanish', id: DUMMY_ID });
+      beats.push({ at: t0, k: 'spawn', id: SIG_FOE, card: still.card, side: 1, x: vx, y: TANK_ROW, pop: false });
+    }
+    const stick = t0 + (still ? VANISH_GAP_MS : 0);
+    beats.push({ at: stick, k: 'events', evs: [fuseEv(vid, vx, 'stuck', HOLD_MS)] });
+    beats.push({ at: stick + HOLD_MS, k: 'events', evs: [fuseEv(vid, vx, 'dud', 0)] });
+    const end = stick + HOLD_MS + REDUCE_DUD_HOLD_MS;
+    if (!still) return end;
+    beats.push({ at: end, k: 'vanish', id: SIG_FOE });
+    beats.push({ at: end + VANISH_GAP_MS, k: 'spawn', id: DUMMY_ID, card: DUMMY_CARD_ID, side: 1, x: L.dummyX, pop: false });
+    return end + VANISH_GAP_MS + 300;
   }
   let t = t0;
   let victim = DUMMY_ID;

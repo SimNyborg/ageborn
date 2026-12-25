@@ -491,6 +491,16 @@ export function CardDetailScreen(p: { route: RouteOf<'cardDetail'> }) {
   const classes = def.kind === 'unit' ? detailCounterClasses(content, def, t) : { strong: tile.strong ?? [], weak: tile.weak ?? [] };
   const strongNote = myCls && classes.strong.length ? classes.strong.map((c) => counterNoteKey(myCls, c)).find(Boolean) : null;
   const weakNote = myCls && classes.weak.length ? classes.weak.map((c) => counterNoteKey(c, myCls)).find(Boolean) : null;
+  // "Card by card": each column only with a card in it, so no heading stands over an empty row (REVIEW-D3V N2)
+  const counterCols = (def.kind === 'unit' ? ([['strong', def.strongVs], ['weak', def.weakVs]] as const) : [])
+    .map(([key, ids]) => ({
+      key,
+      tiles: ids.flatMap((c) => {
+        const ct = cardTile(s, content, c, t);
+        return ct ? [{ c, ct }] : [];
+      }),
+    }))
+    .filter((col) => col.tiles.length > 0);
 
   return (
     <ScreenFrame
@@ -632,16 +642,15 @@ export function CardDetailScreen(p: { route: RouteOf<'cardDetail'> }) {
             </div>
           ) : null}
 
-          {def.kind === 'unit' && (def.strongVs.length > 0 || def.weakVs.length > 0) ? (
+          {counterCols.length > 0 ? (
             <div class="cd-cards">
               <h3 class="cd-label">{t('ui.card.counterCards')}</h3>
               <div class="cd-counters-cards">
-                <div class="cd-counter" data-testid="strong-vs">
-                  <span class="cd-label cd-label--good">{t('ui.card.strongVs')}</span>
-                  <div class="cd-counter__cards">
-                    {def.strongVs.map((c) => {
-                      const ct = cardTile(s, content, c, t);
-                      return ct ? (
+                {counterCols.map((col) => (
+                  <div key={col.key} class="cd-counter" data-testid={col.key === 'strong' ? 'strong-vs' : 'weak-vs'}>
+                    <span class={`cd-label cd-label--${col.key === 'strong' ? 'good' : 'bad'}`}>{t(col.key === 'strong' ? 'ui.card.strongVs' : 'ui.card.weakVs')}</span>
+                    <div class="cd-counter__cards">
+                      {col.tiles.map(({ c, ct }) => (
                         <CardTile
                           key={c}
                           card={counterTile(ct)}
@@ -650,28 +659,10 @@ export function CardDetailScreen(p: { route: RouteOf<'cardDetail'> }) {
                           onClick={() => router.replace({ id: 'cardDetail', card: c })}
                           label={ct.name}
                         />
-                      ) : null;
-                    })}
+                      ))}
+                    </div>
                   </div>
-                </div>
-                <div class="cd-counter" data-testid="weak-vs">
-                  <span class="cd-label cd-label--bad">{t('ui.card.weakVs')}</span>
-                  <div class="cd-counter__cards">
-                    {def.weakVs.map((c) => {
-                      const ct = cardTile(s, content, c, t);
-                      return ct ? (
-                        <CardTile
-                          key={c}
-                          card={counterTile(ct)}
-                          size="xs"
-                          hideLevel
-                          onClick={() => router.replace({ id: 'cardDetail', card: c })}
-                          label={ct.name}
-                        />
-                      ) : null;
-                    })}
-                  </div>
-                </div>
+                ))}
               </div>
             </div>
           ) : null}

@@ -2,9 +2,27 @@
 
 **Status:** phases 1-4 pushed, and both FIX sections of feedback round 2 answered (the Repair glyph; the captions'
 four items and four nits, two of them as requests for `src/app`). Branch `d3-ui` from `main-ipy06f` at 6159b8b (M0),
-with `main-ipy06f` merged in three times (9f9bc0c; ab0539ad with the lead's rulings round 1; b4be0cc0).
+with `main-ipy06f` merged in four times (9f9bc0c; ab0539ad with the lead's rulings round 1; b4be0cc0; f2ba3e4e with C3a).
 Brief: PLAN-3 6.8, the "now, behind the switch" part (section 4). No save change: the save is untouched, so no
 migration and no save-version bump.
+
+## Phases 3 and 4 round 1 (REVIEW-D3V): answered
+
+Items 1 and 2 (Repair, the captions) were reviewed on 1b699f3, before my push of 027f07d6, which answers both (see
+round 2 below; the bubble request is now on the branch). The two nits:
+
+- **N1, the Reduce-motion Fuse still.** The tank now stands where it would roll to (no roll: a still needs no motion), the
+  charge sticks on it, is held for the fuse, fizzles, and the dud is held 1.1 s before the beat moves on, so the still
+  says "on hulls" and the fizzle can be seen. `d3-ui/fuse-reduce-still-844.webp`, `fuse-reduce-dud-844.webp`; the
+  Reduce test checks the tank, the charges on it and the hold.
+- **N2, the empty "Strong vs".** "Card by card" shows a column only with a card in it (58 live troops have an empty
+  Strong vs list, the Dive Bomber among them), and the whole block only when either has one.
+  `d3-ui/card-by-card-dive-1280.webp`, `-844.webp`; a test opens every live troop and finds no heading over an empty
+  row (it fails without the fix).
+
+Also now that C3a is on `main-ipy06f` (merged at f2ba3e4e): `chipVariant` calls the content's `kwChipKeys`, and the
+`PLAIN_CHIP_FAMILIES` list is gone (the lead's ruling, PLAN-3 14.1). The drop-3 caption tests that skipped without C3a
+now run here and pass.
 
 ## Feedback round 2 (REVIEW-D3V): both FIX sections answered
 
@@ -281,8 +299,8 @@ gives the same three. UI-3 touches no file under `sim`, `ai`, `meta` or `content
 - **The strings** `kw.heal.repair`, `kw.heal.mend`, `kw.summon.decoys`, `kw.summon.brood` (name and rule): CONTENT-3,
   with C3b. Until then a variant chip would show its key; no live screen shows one.
 - **The effects** (the charge, the shadow, the strip, the wall's flicker, the glint): VIEW-3.
-- **The War Path teaching nodes:** not started. They stay a dev patch until the switch-on commit, and the Fuse and Dive
-  node needs C3a merged (the Hermit's needs C3b); I will write the patch once C3a is on `main-ipy06f`.
+- **The War Path teaching nodes:** not started. They stay a dev patch until the switch-on commit. C3a is on
+  `main-ipy06f` now, so the Fuse and Dive node can be written (the Hermit's needs C3b); question 3 asks the form.
 
 ## Questions for the lead
 
@@ -312,6 +330,8 @@ gives the same three. UI-3 touches no file under `sim`, `ai`, `meta` or `content
   count; the line-fit test.
 - the requests commit (`d3-ui-bubble-avoid.md`, `d3-ui-caption-moment.md`, four screenshots) and the merge of
   `main-ipy06f` b4be0cc0.
+- the merge of `main-ipy06f` f2ba3e4e (C3a) and the phases 3-4 nits: the Reduce Fuse still keeps the tank, "Card by
+  card" hides an empty column, `chipVariant` calls `kwChipKeys`.
 
 One edit beside my own files: `src/tutorial/test/sigCaptions.test.ts` (drop 1's caption template test, next to
 `hints.ts`) learned the four drop-3 chip words and skips the glint, which has no chip word; round 2 added the strafe's word.
@@ -323,5 +343,6 @@ beside it; every drop-3 caption names its subject, fits two lines on a phone (me
 drop-3 cards that fire a drop-1 or drop-2 caption get a true line of their own. The two `src/app` changes (the bubble
 keeps clear of the subject; a HUD moment holds a caption back) are requests with exact diffs and tests for the
 orchestrator. Live play, drop 1, drop 2 and every golden are unchanged (hash-proven), and the save is untouched.
-Remaining: the review of phases 2-4; the live check of the bubble once the request is applied; `kwChipKeys` and the
-War Path teaching nodes once C3a is on `main-ipy06f`; the Future's checks on C3b.
+The phases 3-4 nits are done too (the Reduce Fuse still keeps its tank; no empty "Strong vs"), and the chips now take
+their variant from `kwChipKeys`. Remaining: the review of this push; the live check of the bubble once the request is
+applied; the War Path teaching nodes (C3a is in, so they can start); the Future's checks on C3b.

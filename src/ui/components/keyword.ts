@@ -4,9 +4,12 @@
  * until the switch-on, A18.17.13) has no chip and no screen changes.
  *
  * The string keys and the role table mirror `src/content/raw/signatures/keys.ts` (the content test proves they
- * agree): the UI imports nothing from the drops' overlay modules, so they never reach the boot bundle.
+ * agree): the UI imports nothing from the drops' overlay modules, so they never reach the boot bundle. The one
+ * content helper it calls is `kwChipKeys` (which variant a chip reads), from the same pure keys module.
  */
 import type { CardId, CompiledContent, FormationKind, FormationRole, SignatureFamily, UnitDef } from '@/contracts';
+// type-only imports inside, and already in the content barrel: no drop data reaches the boot bundle through it
+import { kwChipKeys } from '@/content/raw/signatures/keys';
 
 /**
  * A chip's name: the family's (`kw.<family>.name`), or its variant's (`kw.<family>.<variant>.name`, drop 3,
@@ -22,16 +25,13 @@ export function kwRule(family: SignatureFamily, variant?: string | null): string
 }
 
 /**
- * The families whose variants keep the family's chip (A18.17.18): Flying's `carpet` still reads "Flying", which tells
- * a player only attacks that hit air reach it; there the variant only feeds the integrity count.
- * The lead's ruling (PLAN-3 14.1, CONTENT-3 point 3) moves this choice into one content helper (`kwChipKeys` in
- * `raw/signatures/keys.ts`); once C3a ships it, `chipVariant` calls it and this list goes.
+ * The variant a signature's chip reads, or null (no variant, or a family that keeps its plain chip). The choice is the
+ * content's (`kwChipKeys`, the lead's ruling PLAN-3 14.1): Flying's `carpet` still reads "Flying", which tells a player
+ * only attacks that hit air reach it; there the variant only feeds the integrity count.
  */
-export const PLAIN_CHIP_FAMILIES: readonly SignatureFamily[] = ['flying'];
-
-/** The variant a signature's chip reads, or null (no variant, or a family that keeps its plain chip). */
 export function chipVariant(sig: { family: SignatureFamily; variant?: string } | undefined): string | null {
-  return sig?.variant && !PLAIN_CHIP_FAMILIES.includes(sig.family) ? sig.variant : null;
+  if (!sig?.variant) return null;
+  return kwChipKeys(sig).name === kwName(sig.family) ? null : sig.variant;
 }
 
 /**
