@@ -8,6 +8,8 @@ import { contentFor } from '@/content/drops';
 import { makeImpact, unitDamage } from '../damage';
 import { devSpawn, simCtx, stepN } from '../debug';
 import { rulesFor, type AttackRules } from '../rules';
+import { splashStagger } from '../sig3bRules';
+import type { Impact, ProjectileRt } from '../state';
 import { isSpotted } from '../systems/spotting';
 import { arena, fixture, fixtureSig1, sideConfig } from './helpers';
 import { rt } from './sigHelpers';
@@ -303,6 +305,15 @@ describe('the splash stagger (A18.17.18)', () => {
     const r = staggerRun(c, 2);
     expect(r.knocks).toEqual([]);
     expect(r.kept).toEqual(['near', 'far', 'near', 'far']);
+  });
+
+  it('a shove on a line or gate-zone shot is left alone (A18.17.18 names a splash shot)', () => {
+    const shot = { shove: true, shoveKb: 7000 } as ProjectileRt;
+    for (const area of ['line', 'gateZone', 'splash'] as const) {
+      const imp = { area, shove: false, shoveKb: 0 } as unknown as Impact;
+      splashStagger(imp, shot);
+      expect([area, imp.shove, imp.shoveKb]).toEqual(area === 'splash' ? [area, true, 7000] : [area, false, 0]);
+    }
   });
 
   it('no live, drop-1 or drop-2 attack is a splash shover, so the rule is inert before drop 3', () => {

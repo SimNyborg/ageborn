@@ -5,6 +5,10 @@ Branch `d3-sim-b` from `main-ipy06f` at 6159b8b (M0 merged: `src/contracts/conte
 
 ## Status (newest first)
 
+- 2026-12-25 ~14:00 UTC: **Review round 1 answered** (see "Answers to review round 1"). The drop-1 and drop-2 digests
+  are gone from the inert test (structural checks kept and widened); mirror, order and twin tests for heal tags, the
+  pulse status, the splash stagger and primed; a mech-wall order test; the splash stagger guarded to splash shots.
+  64 tests. Checked on a trial merge with today's `main-ipy06f`: all K3b tests green there too.
 - 2026-12-25 ~13:10 UTC: **Event counts in a scripted 80-unit battle** (lesson 22): `signatures3b.battle.test.ts`
   on a fixture that turns every K3b kind on (no dive yet; that waits for K3a). Every kind fires; the counts are
   pinned in the test and listed under Tests. 56 tests now.
@@ -22,7 +26,8 @@ Branch `d3-sim-b` from `main-ipy06f` at 6159b8b (M0 merged: `src/contracts/conte
 |---|---|
 | 702e6f0b | The six rules, their hooks, 55 tests, this report, the decisions entry |
 | 65780637 | The 80-unit battle with pinned event counts (56 tests) |
-| (this push) | Report: full suite and build results |
+| 172c7039, 23f34d6d | Report: full suite and build results |
+| (this push) | Review round 1: items 1 and 2 and the nits |
 
 ## How to use each kind (for CONTENT-3, VIEW-3, AI-3, GATES-3)
 
@@ -102,16 +107,16 @@ New files: `src/sim/sig3bRules.ts`, `src/sim/primed.ts`, `src/sim/systems/hardli
 `src/sim/test/signatures3bHelpers.ts`, `src/sim/test/signatures3b.{hardlight,small,primed,inert}.test.ts`.
 `rules.ts`, `units.ts` and `hashState.ts` are untouched: M0's stubs, slots and tags are enough.
 
-## Tests (56)
+## Tests (64)
 
-- **Hardlight (11):** a shot in the switch tick passes (no glance, the full laser) while the built EMP leaves it
+- **Hardlight (12):** a mech trooper is switched before it is stunned (strip, switch, stun; review round 1); a shot in the switch tick passes (no glance, the full laser) while the built EMP leaves it
   glancing; the off event's fields, its place after the pulse, the slot, the coverers and the observation; on again on
   the first tick ≥ the end (59 off ticks after the switch tick, one on event, a shot on the end tick glances); every
   trooper in the radius and only those; two Saboteurs in one tick (one event, the lower id) and a shorter switch inside
   a longer one (never shortens; extends once its end is later); the wall re-forms without it (no grace for it,
   `unformed` with its id only); the partner's grace and the rejoin; another stun keeps the built rule; still blocks a
   raider and hits it while off; a fort in the radius is untouched; both sides and both spawn orders give one result.
-- **Small kinds (16):** heal tags (no tags heal all; `mech` passes bio, `bio` passes mech; the lone pick gets the pool;
+- **Small kinds (17):** a shove on a line or gate-zone shot is left alone; heal tags (no tags heal all; `mech` passes bio, `bio` passes mech; the lone pick gets the pool;
   Burn halves it); the pulse (marks ground, air and a Legendary at full, no stun, the cooldown; the built Time Stop
   still freezes; both freezes 0 compile to no stun; Spotting; the power hit); the volley row (0, +40, +80 lu and one
   foe hit per shell, against the heap; side 1 mirrored; no RNG drawn; compiles only with volley ≥ 2); the splash
@@ -122,9 +127,16 @@ New files: `src/sim/sig3bRules.ts`, `src/sim/primed.ts`, `src/sim/systems/hardli
   lockout set by hand (the dive search is SIM-A3's); a same-tick refire emits nothing; a stunned card stays primed; a
   dying card leaves silently; unprimed cards emit nothing; event and observation agree on every tick of a 2,400-tick
   two-sided battle with deaths.
-- **Inert (19):** twelve scripted wars (live, drop-1 and drop-2 content; Modern, Future, Cosmic and a five-age mix,
-  which run the live EMP Saboteur, Clock Titan, healers and Gravity Sage) and six full scripted matches hash exactly as
-  on 6159b8b; no `hardlight` or `primed` event and no `coverOff` or `primed` field in any of them.
+- **Inert (21):** twelve scripted wars (live, drop-1 and drop-2 content; Modern, Future, Cosmic and a five-age mix,
+  which run the live EMP Saboteur, Clock Titan, healers and Gravity Sage) and six full scripted matches: no
+  `hardlight` or `primed` event, no `coverOff` or `primed` field, no `coverOffUntil` slot and no `ctx.primedOn` in any
+  of them, and the wars reach the EMP, Time Stop and heal cycles on all three contents. The live runs also hash exactly
+  as on 6159b8b (re-record on the merge base if a live number change lands; drop-1 and drop-2 carry no digest).
+- **Mirror (4):** heal tags, the pulse status, the splash stagger and primed, each with its subject on side 0, on
+  side 1, in both spawn orders and as a twin on both sides at once: the same picks and heals, marks (no stun),
+  staggers (primary only, every second shell) and flips (with the observation agreeing each tick). The splash twin
+  times from each scene's first shell, as the built de-phase (`combat.ts`) may move a first swing a few ticks when
+  another unit starts one on the same tick.
 - **Battle (1):** 80 units over 4,800 ticks, both sides spawning a 12-card roster every 60 ticks (troopers, Saboteur,
   mech and bio healers, Sky Hermit, Clock Titan, a volley-row Grenadier, a staggering cannon). Counts: hardlight off 3,
   on 1, primed on 22, off 22, pulse marks 20, splash staggers 10, mech heals 612, bio heals 92, star shells 81,
@@ -148,6 +160,21 @@ New files: `src/sim/sig3bRules.ts`, `src/sim/primed.ts`, `src/sim/systems/hardli
   refusals (`scatter` beside `volleyStepLu`, non-zero freezes beside `statuses`) are CONTENT-3's.
 - **M20** (golden `signatures-3`, the lead, after drop 2's switch-on) plays these kinds.
 
+## Answers to review round 1
+
+1. **The stale pin:** fixed. The drop-1 and drop-2 digests are gone; those runs keep the structural checks, now also
+   no `coverOffUntil` slot and `ctx.primedOn` undefined, and the "wars reach the cycles" check runs on all three
+   contents. Live digests stay, with a note in the test to re-record them on the merge base if a live number changes.
+   On a trial merge with `main-ipy06f` at e5f0529b all 64 K3b tests pass (the only conflict is `docs/decisions.md`).
+2. **Mirror and order:** `signatures3b.mirror.test.ts` adds them for heal tags, the pulse status, the splash stagger
+   and primed (side 0, side 1, both spawn orders, and a twin on both sides at once). A one-line mutation that
+   staggers side 0 only fails it.
+- **Nit, strip, switch, stun:** a new test makes the wall a mech and asserts `abilityUsed`, then `hardlight`, then
+  its `statusApplied stun`. Moving `switchHardlight` after the mech stun now fails it.
+- **Nit, `line` and `gateZone`:** `splashStagger` now checks `imp.area === 'splash'` itself (same hook), with a test.
+- **Nit, the status pulse's freeze:** noted below for readers of the rules.
+- **Nit, the merge note:** on the d3-sim-a merge I keep both `observe.ts` lines, A's then mine.
+
 ## Questions for the lead
 
 1. **Extension events.** A pulse that moves a trooper's end later emits a second `hardlight { on: false }` with the
@@ -170,5 +197,7 @@ New files: `src/sim/sig3bRules.ts`, `src/sim/primed.ts`, `src/sim/systems/hardli
 - **VIEW-3:** the volley row's shells come as three `projectileFired` with their own `toX`; the splash stagger's spoil
   is the built `knockback { spoiled: true }` on the primary; the pulse's mark is the built `statusApplied { kind:
   'mark' }` (no stun events).
+- **Anyone reading the rules:** a status pulse's compiled `timeStop.freeze` still reads 1 tick (M0's `msToTicks(0)`
+  is 1); the sim never reads it on that path (the pulse returns before the stun), so it means nothing there.
 - **GATES-3 / AI-3:** `coverOff` and `primed` are public observation fields; heal tags change who a healer picks, so a
   healer's value depends on its army's tags (the book fact `healTags`).

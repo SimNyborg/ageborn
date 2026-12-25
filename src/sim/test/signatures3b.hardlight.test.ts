@@ -19,6 +19,12 @@ const SWITCH = sig3bFixture({ units: { footman: trooper, emp_saboteur: saboteur(
 /** The control: the same, but the EMP has no switch (the built pulse). */
 const PLAIN = sig3bFixture({ units: { footman: trooper, emp_saboteur: still, pulse_trooper: still, rifleman: still }, links: LINKS3 });
 
+/** The same, with the troopers mech, so the pulse also stuns them (the order strip, switch, stun shows). */
+const SWITCH_MECH = sig3bFixture({
+  units: { footman: all(trooper, (u) => ({ ...u, tags: [...u.tags.filter((t) => t !== 'bio'), 'mech'] })), emp_saboteur: saboteur(), pulse_trooper: still, rifleman: still },
+  links: LINKS3,
+});
+
 const OFF = 60; // 3,000 ms
 
 interface Scene {
@@ -90,6 +96,19 @@ describe('the EMP switch: the pulse switches hardlight off (A18.17.18)', () => {
     const seen = (side: 0 | 1) => sim.observe(side).units.find((u) => u.id === w);
     expect(seen(0)?.coverOff).toBe(true);
     expect(seen(1)?.coverOff).toBe(true);
+  });
+
+  it('a mech trooper is switched before it is stunned (strip, switch, stun)', () => {
+    const { sim, walls } = scene(SWITCH_MECH);
+    const w = walls[0] as number;
+    saboteurAt(sim, w);
+    const ev = stepN(sim, 1);
+    const used = ev.findIndex((e) => e.e === 'abilityUsed' && e.ability === 'emp');
+    const sw = ev.findIndex((e) => e.e === 'hardlight' && e.id === w);
+    const stunned = ev.findIndex((e) => e.e === 'statusApplied' && e.id === w && e.kind === 'stun');
+    expect(used).toBeGreaterThanOrEqual(0);
+    expect(sw).toBeGreaterThan(used);
+    expect(stunned).toBeGreaterThan(sw);
   });
 
   it('is on again on the first tick ≥ its end, with no reboot delay', () => {

@@ -64,10 +64,12 @@ export function volleyRowX(side: 0 | 1, a: AttackRules, v: number, targetId: num
 /**
  * A shove shot fired by a splash attack (the Assault Gun's every third shell): its shove and knockback ride onto the
  * splash impact, so `impacts.ts` staggers the impact's primary only (spoils its windup, resets Focus; no push with
- * knockback 0). A shot without a shove is untouched: no live, drop-1 or drop-2 attack fires a splash shove.
+ * knockback 0). A shot without a shove is untouched: no live, drop-1 or drop-2 attack fires a splash shove. The
+ * hook sits in the case `projectiles.ts` shares with `line` and `gateZone` shots; A18.17.18 names a splash shot, so
+ * those are left alone here.
  */
 export function splashStagger(imp: Impact, p: ProjectileRt): void {
-  if (!p.shove) return;
+  if (!p.shove || imp.area !== 'splash') return;
   imp.shove = true;
   imp.shoveKb = p.shoveKb;
 }
