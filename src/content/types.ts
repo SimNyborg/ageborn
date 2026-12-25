@@ -177,7 +177,8 @@ export interface CapsuleTables {
   /**
    * Retired tiers (item 55 P1), outside `tierOrder`: a capsule of one still in the tray opens as `holds`
    * (a live tier its cards already meet), and a fixed reward or bag slot of one is rolled as `grants` (a live
-   * tier at least as high that makes the old tier's guarantees).
+   * tier at least as high as `holds` that makes the old tier's guarantees; it may hold fewer copies and less
+   * Amber than the old tier, as Jade's Silver does).
    */
   retired: Partial<Record<CapsuleTier, { holds: CapsuleTier; grants: CapsuleTier }>>;
   /** The tier table of Arenas 1-2 and the onboarding script (A6.4); see `allAges` for Arena 3 and up. */

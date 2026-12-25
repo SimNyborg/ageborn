@@ -7,7 +7,7 @@
   "campaign": {
     "odds": {
       "revealNote": "Sundial Capsules show their tier when you open them.",
-      "bagLegacy": "Your current bag was filled before today's five tiers, so it finishes with its old mix. A Jade left in it opens as Silver, a Platinum as Aeon.",
+      "bagLegacy": "Your current bag was filled before the five tiers. Its Jade slots open as Silver and its Platinum slots as Aeon; the counts above include them.",
       "summitRule": "Aeon gets a summit strike after the four strikes. It appears only when the capsule really is Aeon."
     },
     "level": {

@@ -5149,6 +5149,9 @@ PLAN-3 section 6.2, K3a; DESIGN A18.17.18. Choices where the design left one (th
 - **design-8, the fold is one-way (round 3 nit 5).** Once the prepared step has run, `warPath.carried` is frozen: if
   the switch were turned off and on again, Conquest stars won while it was off would not be carried. Turning it on
   is meant to be final.
+- **design-8, a note for the switch-on (round 4 nit 1).** A veteran whose 9 or 18-star chest is paid at boot just
+  finds a Silver War Path Capsule in the tray, with nothing naming it as a Conqueror chest. The switch-on note
+  should say so; a one-time toast for a backlog the fold pays would need new copy and is left to the orchestrator.
 
 - **P1, five capsule tiers (owner yes, 2026-12-25; audit 2 T-D1).** The ladder is Clay, Bronze, Silver, Gold and Aeon.
   Jade and Platinum are retired: their tables stay in `capsules.tiers` (so a capsule rolled before keeps its
@@ -5168,6 +5171,10 @@ PLAN-3 section 6.2, K3a; DESIGN A18.17.18. Choices where the design left one (th
   -0.5% Legendary; Dust -3.8%; skins -1.2%; guaranteed Legendaries 10 (was 11), which pity and the 1% stack roll
   make up. 15.9 copies and 330.0 Amber per bag capsule (was 16.1 and 330.3). The economy sim's results are in the
   report.
+- **P1, one info line that moved (round 5 nit 4).** In the economy sim the War-Plan-only player's "blocked days
+  0-6" (days ending with a copy-ready upgrade the Amber cannot pay) goes from 0% to 14%; days 11-120 move only from
+  85% to 86%, and the line is reported, not gated. Silver's extra copies arrive a little before the Amber to spend
+  them in the first week; no number was changed for it.
 - **P1, no save step.** The bag's save codes are frozen as `capsules.bagCodes` (the seven-tier order), so a bag in
   progress reads the same; a Jade slot draws as Silver and a Platinum slot as Aeon (`bagSlotTier`), and the RNG use is
   unchanged. `retireTiers` (`src/meta/capsules/retire.ts`) runs once on the first tick (flag `capsule.tiers5`, set on

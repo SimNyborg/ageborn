@@ -15,7 +15,9 @@ export const capsules: CapsuleTables = {
   bagCodes: ['clay', 'bronze', 'silver', 'jade', 'gold', 'platinum', 'aeon'],
   // Item 55 P1: a retired tier's capsule still waiting in the tray opens as `holds` (the best live tier its
   // cards already meet, so it keeps every card); a fixed reward or a bag slot of a retired tier is rolled as
-  // `grants` (one tier up, so no reward shrinks). The tables of both stay for those capsules.
+  // `grants`: a live tier at least as high as `holds` that makes the old tier's guarantees. It can hold fewer
+  // copies and less Amber than the old tier (Jade's Silver does), which the economy sim chose (see `jade`).
+  // The tables of both stay for those capsules.
   retired: {
     // Jade's fixed rewards (the road, Gates 3-6, the 9 and 18 Conqueror chests) pay Silver, which makes Jade's
     // guarantees since P1: paying Gold added about 14 sure Legendaries over the road and cut a Legendary's time
@@ -127,8 +129,10 @@ export const capsules: CapsuleTables = {
   // `win`, the Win Capsule until 2026-09-30; the bag size is the sum of these counts). Item 55 P1: was 40
   // Silver, 13 Jade, 4 Gold and 2 Platinum.
   bag: { clay: 60, bronze: 80, silver: 52, jade: 0, gold: 7, platinum: 0, aeon: 1 },
-  // A6.4 Supply Capsule: Bronze 78%, Silver 15%, Gold 6.5%, Aeon 0.5%. Item 55 P1: a retired tier's share
-  // goes to the tier its rewards become (was Jade 5%, Gold 1.5%, Platinum 0.35%, Aeon 0.15%).
+  // A6.4 Supply Capsule: Bronze 78%, Silver 15%, Gold 6.5%, Aeon 0.5%. Item 55 P1: Jade's 5% moved up to Gold
+  // and Platinum's 0.35% to Aeon (was Jade 5%, Gold 1.5%, Platinum 0.35%, Aeon 0.15%), so a Supply Capsule never
+  // pays less than before. Unlike the fixed rewards (which pay Silver for Jade) this costs no balance: the Supply
+  // no longer accrues (A15.4), so only an old allowance can still open one.
   dailyOddsBp: { clay: 0, bronze: 7800, silver: 1500, jade: 0, gold: 650, platinum: 0, aeon: 50 },
   // A10: the 4 main strikes climb up to Gold; Aeon adds 1 summit strike (Platinum and Aeon added 1 and 2
   // until item 55 P1)

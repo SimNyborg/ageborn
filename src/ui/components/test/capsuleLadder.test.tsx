@@ -166,7 +166,7 @@ describe('the odds sheet for the longer ladder', () => {
     expect(m.legacyBag).toBe(true);
     const el = show(<OddsSheet model={m} />);
     expect(text(el.querySelector('[data-testid="odds-bag-left"]')!)).toBe('5 of 100 left in your current bag');
-    expect(text(el.querySelector('[data-testid="odds-bag-legacy"]')!)).toContain('finishes with its old mix');
+    expect(text(el.querySelector('[data-testid="odds-bag-legacy"]')!)).toContain('filled before the five tiers');
   });
 
   it('says so while a 200 bag from before the five tiers still holds a Jade or Platinum slot (item 55 P1)', () => {
@@ -177,7 +177,7 @@ describe('the odds sheet for the longer ladder', () => {
     expect(m.bag.map((r) => [r.tier, r.leftInBag])).toEqual([['clay', 1], ['bronze', 0], ['silver', 2], ['gold', 0], ['aeon', 1]]);
     const el = show(<OddsSheet model={m} />);
     expect(text(el.querySelector('[data-testid="odds-bag-legacy"]')!)).toBe(
-      "Your current bag was filled before today's five tiers, so it finishes with its old mix. A Jade left in it opens as Silver, a Platinum as Aeon.",
+      "Your current bag was filled before the five tiers. Its Jade slots open as Silver and its Platinum slots as Aeon; the counts above include them.",
     );
   });
 
