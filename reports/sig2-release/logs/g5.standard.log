@@ -1,0 +1,26 @@
+exploits: 1/4000 (0%) 1 s, eta 4719 s   exploits: 200/4000 (5%) 13 s, eta 250 s   exploits: 400/4000 (10%) 22 s, eta 196 s   exploits: 600/4000 (15%) 52 s, eta 296 s   exploits: 800/4000 (20%) 77 s, eta 310 s   exploits: 1000/4000 (25%) 102 s, eta 307 s   exploits: 1200/4000 (30%) 128 s, eta 298 s   exploits: 1400/4000 (35%) 139 s, eta 257 s   exploits: 1600/4000 (40%) 149 s, eta 224 s   exploits: 1800/4000 (45%) 158 s, eta 193 s   exploits: 2000/4000 (50%) 166 s, eta 166 s   exploits: 2200/4000 (55%) 198 s, eta 162 s   exploits: 2400/4000 (60%) 229 s, eta 153 s   exploits: 2600/4000 (65%) 243 s, eta 131 s   exploits: 2800/4000 (70%) 256 s, eta 110 s   exploits: 3000/4000 (75%) 285 s, eta 95 s   exploits: 3200/4000 (80%) 311 s, eta 78 s   exploits: 3400/4000 (85%) 337 s, eta 59 s   exploits: 3600/4000 (90%) 361 s, eta 40 s   exploits: 3800/4000 (95%) 379 s, eta 20 s   exploits: 4000/4000 (100%) 397 s, eta 0 s   
+  PASS Matches that crashed: 0 of 4000 (target 0)
+  PASS Raider rush (only raiders, Charge) vs tier VII (standard): 7.0% [4.9, 9.9] (target wins ≤ 25%)
+  info Raider rush (only raiders, Charge): reaches the final age (median): 6:07 (13% of matches) (target reported, not gated)
+  FAIL Cover ball (Cover, mass shooters, Hold at the flag) vs tier VII (standard): 45.5% [40.7, 50.4] (target wins ≤ 45%)
+  info Cover ball (Cover, mass shooters, Hold at the flag): reaches the final age (median): 8:13 (99% of matches) (target reported, not gated)
+  PASS Formation ball (hold to form walls and phalanxes, then Charge) vs tier VII (standard): 4.8% [3.1, 7.3] (target wins ≤ 50%)
+  info Formation ball (hold to form walls and phalanxes, then Charge): reaches the final age (median): 8:33 (100% of matches) (target reported, not gated)
+  PASS Mono Momentum (chargers only) vs tier VII (standard): 0.3% [0.0, 1.4] (target wins ≤ 35%)
+  info Mono Momentum (chargers only): reaches the final age (median): 7:35 (41% of matches) (target reported, not gated)
+  PASS Mono Hardened vs tier VII (standard): 0.0% [0.0, 1.0] (target wins ≤ 35%)
+  info Mono Hardened: reaches the final age (median): 8:33 (9% of matches) (target reported, not gated)
+  FAIL Siege turtle (siege range, Cover, Hold at home) vs tier VII (standard): 0.0% [0.0, 1.0] (target wins 35-45%)
+  PASS Siege turtle (siege range, Cover, Hold at home) vs tier VII (standard): matches at the Final Bell: 0% (target ≤ 50%)
+  info Siege turtle (siege range, Cover, Hold at home): reaches the final age (median): 9:54 (100% of matches) (target reported, not gated)
+  PASS Tunnel rush (only tunnelers, Charge) vs tier VII (standard): 9.5% [7.0, 12.8] (target wins ≤ 25%)
+  info Tunnel rush (only tunnelers, Charge): reaches the final age (median): 6:04 (35% of matches) (target reported, not gated)
+  PASS Line ball (Hold at 800: line infantry in pairs, the Square against charges) vs tier VII (standard): 3.3% [1.9, 5.5] (target wins ≤ 45%)
+  PASS Line ball (Hold at 800: line infantry in pairs, the Square against charges) vs tier VII (standard): matches at the Final Bell: 0% (target ≤ 50%)
+  info Line ball (Hold at 800: line infantry in pairs, the Square against charges): reaches the final age (median): 8:10 (98% of matches) (target reported, not gated)
+  PASS Focus wall (Focus troops behind Cover, hold to form up, then Charge) vs tier VII (standard): 10.5% [7.9, 13.9] (target wins ≤ 50%)
+  info Focus wall (Focus troops behind Cover, hold to form up, then Charge): reaches the final age (median): 8:21 (99% of matches) (target reported, not gated)
+  PASS Line ball (Hold at 800: line infantry in pairs, the Square against charges) vs Formation ball (hold to form walls and phalanxes, then Charge) (standard): 3.3% [1.9, 5.5] (target ≤ 4.8% + 5 points (formation_ball, PLAN-2 8.1 item 8))
+  PASS Cover ball (Cover, mass shooters, Hold at the flag): matches at the Final Bell vs the Balanced script (standard): 2% (target ≤ 0% + 2 points (A18.17.14 G5))
+exploits: 12 pass, 2 fail, 0 skipped, 9 info
+report: reports/sig2-release/g5.standard/exploits.md
