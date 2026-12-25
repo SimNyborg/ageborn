@@ -9,7 +9,7 @@
  * target, 0% windup, range clamped per pad by the sim), levies 0.4 × I's HP and damage with no abilities.
  * The ratios are content data (`economy.fort`).
  */
-import type { AttackDef, CardId, FortDef, FortEconomyRules, FortKind, FortSource, Rarity, SoundId, StatusApply, TargetPriority, UnitDef, VisualId } from '@/contracts';
+import type { AttackDef, CardId, FortDef, FortEconomyRules, FortKind, FortSource, MintDef, Rarity, SoundId, StatusApply, TargetPriority, UnitDef, VisualId } from '@/contracts';
 import { BP } from './fixed';
 
 /** One raw fort card (`src/content/raw/<age>.ts` `forts`): what the tables state; HP and a tower's attack are derived. */
@@ -63,6 +63,8 @@ export interface FortSpec {
   };
   cover?: { behindLu: number; rangedTakenBp: number };
   regen?: { bpPerSec: number; delayMs: number };
+  /** A Mint's payout (queue item 42; its HP comes from `hpBp`, a medium body on Home pads). */
+  mint?: MintDef;
   visualId: VisualId;
   sfx: { place: SoundId; complete: SoundId; die: SoundId };
   nameKey: string;
@@ -196,9 +198,10 @@ export function compileForts(specs: readonly FortSpec[], units: readonly UnitDef
     const inf = commonOf(units, s.age, 'infantry');
     if (!heavy || !ranged || !inf) throw new Error(`fort ${s.id}: age ${s.age} lacks an Infantry, Ranged or Heavy Common`);
     const kind = s.fortKind;
-    const hpBp = s.hpBp ?? (kind === 'wall' ? f.wallHpBp : kind === 'tower' ? f.towerHpBp : kind === 'camp' ? f.campHpBp : 0);
+    // A Mint (queue item 42) states its HP as `hpBp` (0.5 × H, the tower's) and has a tower's medium body.
+    const hpBp = s.hpBp ?? (kind === 'wall' ? f.wallHpBp : kind === 'tower' || kind === 'mint' ? f.towerHpBp : kind === 'camp' ? f.campHpBp : 0);
     const hp = kind === 'trap' ? 0 : Math.max(1, scale(heavy.hp, hpBp));
-    const size: FortDef['size'] = kind === 'tower' ? 'medium' : kind === 'trap' ? null : 'large';
+    const size: FortDef['size'] = kind === 'tower' || kind === 'mint' ? 'medium' : kind === 'trap' ? null : 'large';
     const r0 = ranged.attacks[0];
     const def: FortDef = {
       id: s.id,
@@ -229,6 +232,7 @@ export function compileForts(specs: readonly FortSpec[], units: readonly UnitDef
     if (s.trap) def.trap = { ...s.trap, statuses: s.trap.statuses.map((x) => ({ ...x })) };
     if (s.cover) def.cover = { ...s.cover };
     if (s.regen) def.regen = { ...s.regen };
+    if (s.mint) def.mint = { ...s.mint };
     // Per-age class hints (A16.14.1 kind rows): walls hold Infantry and Ranged, towers shoot Ranged, traps
     // punish plain Infantry; the age's Heavies, Legendaries, siege and artillery break every fort.
     // Hints name only cards players can meet (the release gate, `UnitDef.released`).

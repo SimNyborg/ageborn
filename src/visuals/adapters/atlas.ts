@@ -447,9 +447,19 @@ export function atlasVisualDef(json: AtlasJson, url: string): VisualDef {
   };
 }
 
+/**
+ * The Pixi Assets request for a sheet file. Pixi's spritesheet parser puts every frame into the global texture
+ * cache under `cachePrefix + frame name`; a unit's 1x and `.hd` sheets (and its extras) share frame names, so with
+ * no prefix the second sheet of a unit logged "[Cache] already has key" for every frame. Each file gets its own
+ * prefix (its URL); nothing looks frames up in that cache (a set draws from its sheet's own `textures`).
+ */
+export function sheetLoadRequest(url: string): { src: string; data: { cachePrefix: string } } {
+  return { src: url, data: { cachePrefix: `${url}#` } };
+}
+
 /** Loads a sheet with Pixi Assets (the texture resolution follows `meta.scale`). */
 async function loadWithAssets(url: string): Promise<AtlasData> {
-  const sheet = (await Assets.load(url)) as Spritesheet;
+  const sheet = (await Assets.load(sheetLoadRequest(url))) as Spritesheet;
   const data = sheet.data as unknown as AtlasJson;
   const m = data.meta.ageborn;
   const scale = Number(data.meta.scale ?? 1) || 1;

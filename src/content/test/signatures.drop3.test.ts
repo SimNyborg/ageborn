@@ -9,8 +9,8 @@ import type { AbilityDef, UnitDef } from '@/contracts/content';
 import { flattenStrings } from '@/i18n';
 import strings from '@/i18n/content.en.json';
 import { compileContent } from '../compile';
-import { applySignatures, contentFor, counterFileFor, kwVariantNameKey, kwVariantRuleKey, signatureStringKeys } from '../drops';
-import { baseMetaTables, content } from '../index';
+import { applySignatures, contentFor, counterFileFor, signatureStringKeys } from '../drops';
+import { baseMetaTables, content, kwChipKeys } from '../index';
 import { raw } from '../raw';
 import { applyOverlays } from '../raw/signatures';
 import { drop1 } from '../raw/signatures/drop1';
@@ -199,11 +199,15 @@ describe('the drop-3 strings (A18.17.9, A18.17.18)', () => {
     const k2 = new Set(signatureStringKeys(d2, 2));
     const added = keys.filter((k) => !k2.has(k));
     for (const k of ['kw.fuse.name', 'kw.fuse.rule', 'kw.dive.name', 'kw.dive.rule']) expect(added, k).toContain(k);
-    // The Sky Fortress's variant is Flying's: its chip key exists and still reads Flying, with no rule of its own
-    expect(keys).toContain(kwVariantNameKey('flying', 'carpet'));
-    expect(s(kwVariantNameKey('flying', 'carpet'))).toBe(s('kw.flying.name'));
-    expect(keys).not.toContain(kwVariantRuleKey('flying', 'carpet'));
-    expect(kwVariantRuleKey('heal', 'repair')).toBe('kw.heal.repair.rule');
+    // The Sky Fortress's variant is Flying's: it shows the Flying chip and rule, and no key of its own exists
+    const sig = unit('sky_fortress').signature;
+    expect(sig && kwChipKeys(sig)).toEqual({ name: 'kw.flying.name', rule: 'kw.flying.rule' });
+    expect(keys.filter((k) => k.includes('carpet'))).toEqual([]);
+    expect(Object.keys(table).filter((k) => k.startsWith('kw.') && k.includes('carpet'))).toEqual([]);
+    // Variants outside Flying (C3b) get their own chip; a card without a variant reads its family's
+    expect(kwChipKeys({ family: 'heal', variant: 'repair' })).toEqual({ name: 'kw.heal.repair.name', rule: 'kw.heal.repair.rule' });
+    expect(kwChipKeys({ family: 'summon', variant: 'brood' }).name).toBe('kw.summon.brood.name');
+    expect(kwChipKeys({ family: 'heal' })).toEqual({ name: 'kw.heal.name', rule: 'kw.heal.rule' });
   });
 
   it('points exactly the changed cards at a new text, and keeps every name', () => {

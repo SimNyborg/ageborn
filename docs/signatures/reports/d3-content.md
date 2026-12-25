@@ -80,3 +80,14 @@ rule.
   orchestrator runs it with C3a's merge, and carries the note for MOTION-LIB.
 - The drop-1 test hunk stays for the orchestrator to accept with the merge (noted; next time it goes as a request).
 - Questions 1-3 are D3-LEAD's; question 4 is answered (the orchestrator runs the recipe).
+
+## Round 2 (D3-LEAD rulings, PLAN-3 14.1)
+
+- Merged origin/main-ipy06f (the rulings). Ruling 3: `kw.flying.carpet.name` is gone, and `kwChipKeys(signature)` in
+  `src/content/raw/signatures/keys.ts` (exported from `@/content`) picks a chip's name and rule key: the family's for a
+  card without a variant or with a Flying variant, `kw.<family>.<variant>.*` otherwise. `signatureStringKeys` calls it;
+  `kwVariantNameKey`/`kwVariantRuleKey` are removed. **For UI-3:** read a chip's keys from `kwChipKeys`.
+- Rulings 1 and 2 keep the Conscript's 17 → 16 and the Tankette's 2,000; ruling 4: ART-3 runs the pose split and the
+  orchestrator merges it before C3a. The two `poseDrops.test.ts` failures remain on this branch until then.
+- `npm run lint` now reports `no-explicit-any` in seven files under `docs/design-history/item55-audit-2/` and
+  `docs/reviews/d1r2-ui/` that came in with the merge; not mine, and lint on `src` and `tests` is clean.

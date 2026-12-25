@@ -9,7 +9,7 @@
  * Units: table units everywhere (gold, Amber, Dust, trophies, ms, lu), percentages and odds in bp
  * (10,000 = 100%). Types only; no runtime values.
  */
-import type { CompiledContent, FortKind } from '@/contracts/content';
+import type { BaseFortKind, CompiledContent } from '@/contracts/content';
 import type { Loadout } from '@/contracts/sim';
 import type {
   AgeId,
@@ -1147,7 +1147,8 @@ export interface AgeRosterShape {
   units: Record<Rarity, number>;
   turrets: { common: number; rare: number; epic: number };
   powers: { home: number; field: number };
-  forts: Record<FortKind, number>;
+  /** Forts per live kind; `mint` only in the Mint content (one per age, queue item 42). */
+  forts: Record<BaseFortKind, number> & { mint?: number };
 }
 
 export type RosterShape = Record<AgeId, AgeRosterShape>;

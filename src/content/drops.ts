@@ -9,7 +9,6 @@
  * app's signatures preview (`src/app/sigPreview.ts`). The live game plays `content` from `@/content`, built from
  * `LIVE_OVERLAYS` (`raw/signatures/index.ts`).
  */
-import type { SignatureFamily } from '@/contracts/content';
 import type { AgeId, CardId } from '@/contracts/ids';
 import { ALBUM, ALBUM_NO } from './album';
 import { ageFlavourKey } from './ages';
@@ -23,7 +22,7 @@ import { LIVE_SIGNATURE_DROP, applyOverlays, overlaysUpTo, type SignatureOverlay
 import { drop1 } from './raw/signatures/drop1';
 import { drop2 } from './raw/signatures/drop2';
 import { drop3Modern } from './raw/signatures/drop3';
-import { formationNameKey, formationRuleKey, formationsIn, kwNameKey, kwRuleKey } from './raw/signatures/keys';
+import { formationNameKey, formationRuleKey, formationsIn, kwChipKeys } from './raw/signatures/keys';
 import type { RawContent } from './raw/types';
 import { skinList } from './skins';
 import type { Content, CounterFile, MetaTables } from './types';
@@ -128,16 +127,6 @@ export function dropFlavourKeys(drop: number): string[] {
   return keys;
 }
 
-/** A signature variant's chip name (`kw.<family>.<variant>.name`, drop 3, A18.17.18). */
-export function kwVariantNameKey(family: SignatureFamily, variant: string): string {
-  return `kw.${family}.${variant}.name`;
-}
-
-/** A signature variant's one-line rule (`kw.<family>.<variant>.rule`, drop 3, A18.17.18). */
-export function kwVariantRuleKey(family: SignatureFamily, variant: string): string {
-  return `kw.${family}.${variant}.rule`;
-}
-
 /**
  * Every string key a signature drop's content references beyond the live content's own kinds of key: each signature
  * card's name, card text, "Strong:" and "Weak:" lines, the keyword of every family in use, the formations switched
@@ -148,13 +137,8 @@ export function signatureStringKeys(c: Pick<Content, 'economy' | 'units'>, drop:
   for (const u of Object.values(c.units)) {
     const s = u.signature;
     if (!s) continue;
-    keys.add(u.nameKey).add(u.descKey).add(s.strongKey).add(s.weakKey).add(kwNameKey(s.family)).add(kwRuleKey(s.family));
-    // Drop 3 (A18.17.18): a variant's own chip and rule. Flying's variants keep the Flying chip and rule: their chip key
-    // exists (the chip reads it for every variant) and says "Flying"; the field otherwise only feeds the count
-    if (s.variant !== undefined) {
-      keys.add(kwVariantNameKey(s.family, s.variant));
-      if (s.family !== 'flying') keys.add(kwVariantRuleKey(s.family, s.variant));
-    }
+    const chip = kwChipKeys(s);
+    keys.add(u.nameKey).add(u.descKey).add(s.strongKey).add(s.weakKey).add(chip.name).add(chip.rule);
   }
   for (const k of formationsIn(c)) keys.add(formationNameKey(k)).add(formationRuleKey(k));
   for (const k of dropFlavourKeys(drop)) keys.add(k);
