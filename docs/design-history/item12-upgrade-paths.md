@@ -821,7 +821,7 @@ The prototype is built to merge into `main-ipy06f` next to MINT-42 (item 42) and
 | `src/content/schema.ts` | `turretPaths: v.optional(...)`, one `checkTurretPaths` function, one line in `checkResearch` for the 125 rank I price |
 | `src/save/replaySchema.ts` | the `turretRank` command variant (replays only; no save field) |
 | `src/sim/commands.ts`, `rules.ts`, `state.ts`, `units.ts`, `hashState.ts`, `observe.ts`, `damage.ts`, `research.ts`, `researchRules.ts` | one guarded call or field each into `paths.ts` |
-| `src/sim/systems/{ascend,combat,deaths,impacts,laststand,powers,projectiles,training,turrets}.ts` | one guarded call each |
+| `src/sim/systems/{ascend,combat,deaths,impacts,laststand,overrun,powers,projectiles,training,turrets}.ts` | one guarded call each (`overrun.ts`: Phalanx's Brace stops an Overrun, phase 1 round 2) |
 | `src/render/eventMapper.ts`, `src/ui/hud/model.ts` | a case for each new event and rejection |
 | `src/core/research.ts` | `incomeMilliPerSec` also counts Levy's upkeep |
 | `src/ai/brain.ts`, `actions.ts`, `ledger.ts`, `view.ts`, `tiers.ts`, `personalities.ts`, `openings.ts`, `scripted.ts`, `estimate.ts`, `signatures.ts` | one candidate block, one action kind, one ledger case, the tray price and `queueMax`, one tier column pair, two personality fields, one rank term in `turretDefence`, the `RankTally` and Levy lines in the estimate |

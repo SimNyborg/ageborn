@@ -67,6 +67,15 @@ switch, off in the live game.
   from state.
 - N2: noted, no action.
 
+### phase 1 round 2 (PASS), nit folded into the commit after `1bf70dcd`
+
+- Phalanx's Brace now stops an Overrun like a card's Brace: `overrunPassable` (`src/sim/systems/overrun.ts`) also
+  returns false for `pathBraced(e)`. New test in `src/sim/test/signatures2b.overrun.test.ts` (a bonker passes before
+  Phalanx and stops it after). Off the switch nothing changes (no unit has a path effect); all 56 sim test files pass,
+  goldens included. A.9's table lists `overrun.ts`.
+- `origin/main-ipy06f` is merged into the branch in the same push (the conflict in `docs/decisions.md` kept both
+  sides).
+
 ### phase 3 round 1 (FIX), answered in the commit after `d384a107`
 
 1. *Tray pips clipped two-line names:* the pips are now a short row under the class icon, filling left to right as
