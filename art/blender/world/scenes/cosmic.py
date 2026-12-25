@@ -1577,8 +1577,10 @@ def rg_props():
 # Palette (PLAN 2b): void #1E1830, nebula violet #8E44C8, mint #3FE0B0 (both outside the team-hue bands); the
 # hull a step darker than the classic's white-lilac, so the units' bases stay the brighter objects.
 # (item 55 audit 2, art-5) the yard a hangar under warm sodium light: its floodlights, lamps and windows sodium amber
-# in place of the mint, a sodium light pass over the far and mid strips; the void and the nebula stay the age's own
-NS_PAL = dict(skyTop=0x1E1830, skyBottom=0x48366E, light=0xFFD8A0, far=0x4A3E6E, mid=0x36305A, near=0x262040)
+# in place of the mint, a sodium light pass over the far and mid strips. (review round 1, FIX 2: the void was the
+# Basalt Moon's violet key) its own sky: a near-black, warm-neutral void, a sodium haze rising off the deck behind the
+# gantry, the nebula cooled to a grey dust drift
+NS_PAL = dict(skyTop=0x121012, skyBottom=0x2E2622, light=0xFFD8A0, far=0x4A3E6E, mid=0x36305A, near=0x262040)
 NS = dict(
     hull=0xACA6C4, hull_dk=0x8A84A4, band=0x7460B0, frame=0x6A6A74, frame_dk=0x4C4C56, deck=0x58565F, deck_dk=0x45434C, rib=0x7C7896,
     nebula=0x8E44C8, nebula_dk=0x5E3A8E, sodium=0xFFB050, sodium_lt=0xFFD088, window=0xFFDCA8, pod=0xC8B8A4, pod_dk=0xA8988A, metal=0x9A98AC,
@@ -1587,8 +1589,8 @@ NS = dict(
     # bright violet glow; the deck and frames near-neutral greys under the purple troops)
     dust_v=0x7A6E94, dust_t=0x667E84,
 )
-NS_SKY = {"top": "#1E1830", "bottom": "#48366E", "horizon": "#56427C", "cloudTint": "#5E4C86", "celestial": "none",
-          "stars": 200, "nebula": True, "clouds": 0}
+NS_SKY = {"top": "#121012", "bottom": "#2E2622", "horizon": "#3A2F26", "cloudTint": "#3C3530", "celestial": "none",
+          "stars": 200, "nebula": False, "clouds": 0}
 NS_FAR_E = math.radians(8.0)
 NS_MID_E = math.radians(12.0)
 NS_DOCK = (150.0, 790.0, 600.0, 30.0, 270.0)   # the drydock: x0, x1, depth, foot z, top girder z (far)
@@ -1624,8 +1626,7 @@ ns_sodium.wants_normals = True
 
 
 def ns_back(st, P):
-    """The stars beyond the yard (a few brighter ones); the nebula itself is painted by `ns_nebula` (item 56: soft
-    pancakes of one shape in rows read as clouds cut from felt)."""
+    """The stars beyond the yard (a few brighter ones); the air over them is painted by `ns_air`."""
     pt = Parts()
     rnd = random.Random(19)
     gs = pt.g(0xF2F0FF, glow=True)
@@ -1658,73 +1659,30 @@ def _ns_fbm(shape, cell, octaves, seed):
     return out / tot
 
 
-def ns_nebula(arr, f):
-    """(REVIEW round 1: a band of hard blotches across the whole sky read as storm smoke) one nebula deep in the upper
-    sky: a diagonal drift over the yard's right half, rising to the left, well under half the width; a step or less
-    from the sky's own value, so its cel steps read as depth and not as blotches; three long filaments combed along it
-    and past its ends, one dark dust lane down its length, the stars showing through its thin parts, one young star
-    in its heart."""
+def ns_air(arr, f):
+    """(item 55 audit 2, art-5; review round 1, FIX 2) the yard's own sky over the back strip's stars: no nebula (the
+    violet drift was the Basalt Moon's sky key, and cooled to grey it read as smoke), one young star high on the right,
+    and the sodium haze rising off the deck: the floodlights' glow caught in the yard's dust, over the dock and fading
+    up into the warm-black void behind the gantry, in three soft steps (lit air, not a glow ring), at its strongest a
+    dim amber under the A11 value line."""
     import numpy as np
     from world.scenes import skypaint as sp
-    from PIL import Image
-    H, Wd = arr.shape[:2]
-    k_ = 3                                          # (painted at a third of the size and scaled up: soft, and cheap in bytes)
-    h, w = H // k_ + 1, Wd // k_ + 1
-    ppl = f["ppl"] / k_
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    H, W = arr.shape[:2]
+    ppl = f["ppl"]
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     X = xx / ppl + f["x0"]
     Ys = yy / ppl + f["yTop"]                       # screen lu, negative up
-    y0 = f["yTop"]
-    # the drift's axis: from (860, top + 186) down to the right, (1480, top + 296), right of the dock's top girder; u
-    # along it (0..1), v across it (lu)
-    ax0, ax1 = np.array([860.0, y0 + 186.0], np.float32), np.array([1480.0, y0 + 296.0], np.float32)
-    dv = ax1 - ax0
-    Lx = float(np.hypot(*dv))
-    tx, ty = dv / Lx
-    u = ((X - ax0[0]) * tx + (Ys - ax0[1]) * ty) / Lx
-    v = -(X - ax0[0]) * ty + (Ys - ax0[1]) * tx
-    n1 = _ns_fbm((h, w), 110 * ppl, 3, 41)
-    n2 = _ns_fbm((h, w), 50 * ppl, 2, 42)
-    v_ = v + (n1 - 0.5) * 34.0 + 10.0 * np.sin(u * 7.0)
-    width = 30.0 + 14.0 * np.sin(u * 3.1 + 0.6)
-    ends = np.clip(u / 0.25, 0, 1) * np.clip((1.0 - u) / 0.3, 0, 1)
-    body = np.exp(-(v_ / width) ** 2) * ends ** 1.4 * (0.6 + 0.5 * n2)
-    # three long filaments, thin, wavering along the drift and running past its ends
-    fil = np.zeros_like(X)
-    for k, (off, amp, ph) in enumerate(((-18.0, 6.0, 0.0), (6.0, 8.0, 1.7), (24.0, 5.0, 3.1))):
-        c = off + amp * np.sin(u * 9.0 + ph) + (n2 - 0.5) * 6.0
-        fil = np.maximum(fil, np.exp(-((v - c) / 2.4) ** 2) * np.clip(1 - np.abs(u - 0.5) / (0.72 + 0.06 * k), 0, 1))
-    # the dark lane down its length
-    lane = np.exp(-((v_ + 4.0 + 6.0 * np.sin(u * 5.0)) / 5.0) ** 2) * np.clip(1 - np.abs(u - 0.55) / 0.38, 0, 1)
-    dens = np.clip(body + fil * 0.45 - lane * 0.7, 0, 1)
-    # its light: one young star in its heart, the drift a step over the sky, a little warmer near the star
-    sx, sy = 1150.0, y0 + 236.0
-    r = np.sqrt(((X - sx) / 1.8) ** 2 + (Ys - sy) ** 2)
-    heat = np.clip(1 - r / 220.0, 0, 1) ** 1.4
-    edge, mid, core = (np.array(sp.rgb(c), np.float32) for c in (0x5E5084, 0x6E6096, 0x8E80B2))
-    hh = heat[..., None]
-    col = edge * (1 - np.clip(hh * 1.5, 0, 1)) + mid * np.clip(hh * 1.5, 0, 1)
-    col = col * (1 - np.clip(hh - 0.5, 0, 1) * 1.4) + core * np.clip(hh - 0.5, 0, 1) * 1.4
-    a = np.clip(dens * (0.7 + 0.3 * heat), 0, 0.9)
-
-    def up(c):
-        return np.asarray(Image.fromarray(c.astype(np.float32), "F").resize((Wd, H), Image.BICUBIC), np.float32)
-    # (four cel steps of alpha, as the painted clouds: cheap in bytes; the colours so near the sky's that the steps
-    # read as the drift's depth)
-    a = np.round(np.clip(up(a) - 0.05, 0, 1) * 4.0) / 4.0
-    col = np.stack([up(col[..., c]) for c in range(3)], -1)
-    h, w = H, Wd
-    ppl = f["ppl"]
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    X = xx / ppl + f["x0"]
-    Ys = yy / ppl + f["yTop"]
     out = arr.copy()
-    base_a = out[..., 3:4]
-    # the stars stay on top where the drift is thin (its alpha in the lowest step)
-    thin = (a < 0.3)[..., None]
-    keep = np.where(thin, base_a, base_a * 0.35)
-    out[..., :3] = out[..., :3] * keep + col * a[..., None] * (1 - keep)
-    out[..., 3:4] = np.clip(keep + a[..., None] * (1 - keep), 0, 1)
+    hx = np.exp(-((X - 470.0) / 560.0) ** 4)
+    hy = np.clip((Ys + 360.0) / 250.0, 0.0, 1.0) ** 1.6
+    g = hx * hy * (0.85 + 0.3 * (_ns_fbm((H, W), 160 * ppl, 2, 43) - 0.5))
+    g = sum(sp._smooth(t - 0.06, t + 0.06, g) for t in (0.18, 0.45, 0.72)) / 3.0
+    ha = (0.36 * g)[..., None]
+    oa = ha + out[..., 3:4] * (1 - ha)
+    out[..., :3] = (out[..., :3] * out[..., 3:4] * (1 - ha) + np.array(sp.rgb(0xC27C40), np.float32) * ha) / np.maximum(oa, 1e-6)
+    out[..., 3:4] = oa
+    # the young star: a point with a short cross of light
+    sx, sy = 1150.0, f["yTop"] + 236.0
     d = np.sqrt((X - sx) ** 2 + (Ys - sy) ** 2)
     st_ = np.clip(1.5 - d / 1.8, 0, 1) + np.clip(1 - np.abs(Ys - sy) / 0.7, 0, 1) * np.clip(1 - np.abs(X - sx) / 14, 0, 1) * 0.45 \
         + np.clip(1 - np.abs(X - sx) / 0.7, 0, 1) * np.clip(1 - np.abs(Ys - sy) / 10, 0, 1) * 0.45
@@ -1795,7 +1753,7 @@ def ns_far(st, P):
     hz = lambda c, t: mixc(c, P["skyBottom"], t)  # noqa: E731
     # 1. the moonlet's rim beyond the yard, low and dark; the yard's floor plate the dock stands on, with
     # panel seams and a row of sodium lights
-    ridge(st, hz(0x5A5276, 0.26), -300, 1500, -20, 110, 660, 21, lumps=9, jag=0.08, peaks=False)
+    ridge(st, hz(0x4E4642, 0.26), -300, 1500, -20, 110, 660, 21, lumps=9, jag=0.08, peaks=False)
     x0, x1, dy, fz, gz = NS_DOCK
     gfl, gfl2 = pt.g(hz(NS["deck"], 0.1), outline=0.3), pt.g(hz(NS["deck_dk"], 0.1), outline=0.2)
     box(gfl, (600, 540, fz - 14), (1100, 120, 14), p=8, cuts=2)
@@ -2352,5 +2310,5 @@ SCENES = {
     "nebula_shipyard": Scene("cosmic", "nebula_shipyard", NS_PAL, ns_far, ns_mid, back=ns_back, sky=NS_SKY, props=ns_props,
                              hints={"celestial": "own", "weather": "space", "skyGrade": 0.35}, ground="deck", back_fade=10.0,
                              look={"back": (0.1, 0.04, 0.1), "far": (0.16, 0.06, 0.14), "mid": (0.1, 0.0, 0.06)},
-                             paint={"back": ns_nebula, "far": ns_sodium, "mid": ns_sodium}),
+                             paint={"back": ns_air, "far": ns_sodium, "mid": ns_sodium}),
 }
