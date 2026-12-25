@@ -133,10 +133,13 @@ def about(center, r=0.0, rx=0.0, rz=0.0, sx=1.0, sy=1.0, sz=1.0, s=1.0):
     return {"x": d.x, "y": d.y, "z": d.z}
 
 
-def body_about(center, x=0.0, z=0.0, r=0.0, rx=0.0, rz=0.0, q=0.0, s=1.0, extra_y=0.0):
+def body_about(center, x=0.0, z=0.0, r=0.0, rx=0.0, rz=0.0, q=0.0, s=1.0, extra_y=0.0, q_axis="z"):
     """Body channels: a squash `q` (volume preserving), rotation and translation, all about
-    `center` (x, y, z) above the feet."""
+    `center` (x, y, z) above the feet. `q_axis="x"` squashes along the body's own x (a body lying on
+    its back or front, so the landing squash is vertical on screen)."""
     sq = squash(q) if q else {"sx": 1.0, "sy": 1.0, "sz": 1.0}
+    if q and q_axis == "x":
+        sq = {"sx": 1.0 + q, "sy": 1.0 - q * 0.9, "sz": 1.0 - q * 0.9}
     off = about(center, r=r, rx=rx, rz=rz, sx=sq["sx"], sy=sq["sy"], sz=sq["sz"], s=s)
     ch = dict(sq)
     ch.update(x=off["x"] + x, y=off["y"] + extra_y, z=off["z"] + z, r=r)
@@ -385,3 +388,519 @@ def walk_clip(name, rig, poses_fn, g, gait_name, extra=None):
     c = clip(name, [poses_fn(f) for f in range(g.frames)], g.durations(), loop=True, extra=ex)
     c.gait = g
     return c
+
+
+# =============================================================================================
+# Motion library v2 (owner item 57; docs/art-round/motion-audit.md, batch 0)
+#
+# Everything above stays as it was, so a unit that has not been re-rendered keeps its sheet.
+# A unit opts into v2 per clip. The timing lives in `timing_tables.json` (shared with
+# check_timing.mjs); a clip that uses a table writes `timing` and `tempo` in its sheet meta, and
+# the check holds every such clip to its table. The sim never reads idle, hit or die lengths
+# (the runtime plays them and lies a dead body for DEATH_LIE_MS after the clip), so those may
+# change; an attack keeps its durationMs and impactAt exactly and only moves the beats inside.
+#
+#   C1  die_d1v2      light death, variants "back" (knocked onto the back) and "crumple" (the
+#                     knees buckle, a topple forward): a quarter turn, never more than about 32
+#                     degrees a step, on an arc of about 0.4 x the height, a hard contact, a bounce
+#   C9  die_d3v2      the support's death without the strobe: "wobble" (30-40 degrees of yaw a
+#                     step, back and forth, then the sit) and "slump" (a sit, then a keel over)
+#   C2  die_heavy     beasts and mounts: the blow lands a step late, the front knees buckle, a held
+#                     kneel, the hinds give, the body drops onto the ground (squash; `ground_dust`),
+#                     a slow settle; end poses "belly", "side" and "head"; tables heavy.m/l/xl
+#   C3  hit_v2        three hit tables and recoil amounts by mass; the recoil sinks and rocks back,
+#                     it never stretches the body up; hit_beast_v2 for quadrupeds
+#   C4  idle_v3       two breaths per loop with uneven steps (a held top, a slower exhale), the
+#                     weight on the back foot for one breath and the front foot for the next, one
+#                     secondary action (`acc`) on the second breath; tables idle.small/medium/large
+#   C5  attack_ms     weapon timing families (club, thrust, throw, sling, bow) at the small and heavy
+#                     lengths; the impact step and the totals stay where the sim needs them
+#   C7  prop_fall     a helmet, hat or weapon leaving the body falls in one ballistic arc from where
+#                     it really is and lands; never hangs over the head
+#   C11 die_d8v2      a flyer's death that ends in a crash; `fallFrom` / `contact` steps in the meta
+#                     tell the runtime when to drop the craft from its altitude
+#   C12 die_vehicle   vehicle timing scaled by mass
+#   C10 vary()        per-troop variation (tempo, arc height, distance) from the slug, so two troops
+#                     on the same path do not die alike side by side
+# =============================================================================================
+import json as _json
+import os as _os
+import zlib as _zlib
+
+with open(_os.path.join(_os.path.dirname(__file__), "timing_tables.json"), encoding="utf-8") as _fh:
+    TABLES = _json.load(_fh)
+
+
+def table(kind, name):
+    return TABLES[kind][name]
+
+
+def vary(slug, key, lo, hi):
+    """A deterministic value in [lo, hi] for this troop and key (crc32 of the slug), so troops that share a
+    path still differ in tempo, height and distance (C10), and a re-render gives the same numbers."""
+    u = (_zlib.crc32(f"{slug}:{key}".encode("utf-8")) % 1001) / 1000.0
+    return lo + (hi - lo) * u
+
+
+def tempo_for(slug, kind, name):
+    lo, hi = table(kind, name).get("tempo", [1.0, 1.0])
+    return round(vary(slug, f"{kind}.{name}", lo, hi), 3)
+
+
+def timed(kind, name, tempo=1.0):
+    """The table's step durations at `tempo` (round half up, as check_timing.mjs does)."""
+    t = table(kind, name)
+    lo, hi = t.get("tempo", [1.0, 1.0])
+    assert lo - 1e-9 <= tempo <= hi + 1e-9, (kind, name, tempo, lo, hi)
+    return [int(math.floor(ms * tempo + 0.5)) for ms in t["ms"]]
+
+
+def timing_meta(kind, name, tempo=1.0, **more):
+    m = {"timing": f"{kind}.{name}", "tempo": tempo}
+    m.update(more)
+    return m
+
+
+def max_turn(path, seq=None, keys=("r", "rx", "rz")):
+    """The largest change of any body angle between two consecutive steps (the strobe measure)."""
+    steps = [path[i] for i in (seq or range(len(path)))]
+    worst = 0.0
+    for a, b in zip(steps, steps[1:]):
+        for k in keys:
+            worst = max(worst, abs(b.get(k, 0.0) - a.get(k, 0.0)))
+    return round(worst, 1)
+
+
+def _clamp(v, lo, hi):
+    return max(lo, min(hi, v))
+
+
+def mass_of(height_lu, heavy=False):
+    """The hit table for a body: light up to 80 lu, heavy over 140 lu or anything with the heavy timing."""
+    if heavy or height_lu > 140:
+        return "heavy"
+    return "light" if height_lu <= 80 else "medium"
+
+
+def size_of(height_lu, heavy=False):
+    """The idle table for a body: small up to 90 lu, large over 150 lu (or a heavy beast over 100)."""
+    if height_lu > 150 or (heavy and height_lu > 100):
+        return "large"
+    return "small" if height_lu <= 90 else "medium"
+
+
+# -- C3: hits by mass ------------------------------------------------------------------------------
+HIT_V2 = {   # per step: recoil amount (a < 0 = the overshoot forward), squash (never a stretch)
+    "light": dict(amt=[0.9, 1.0, 0.35, -0.18, 0.03], q=[-0.12, -0.05, -0.01, -0.02, 0.0], back=5.5, sink=2.4,
+                  gain=1.15, shake=[0.6, 1.0, -0.8, 0.4, 0.0]),
+    "medium": dict(amt=[0.75, 1.0, 0.45, -0.22, 0.04], q=[-0.10, -0.04, -0.01, -0.02, 0.0], back=4.5, sink=2.0,
+                   gain=1.0, shake=[0.0, 1.0, -0.8, 0.45, 0.0]),
+    "heavy": dict(amt=[0.25, 0.75, 1.0, 0.42, 0.08], q=[-0.07, -0.05, -0.03, -0.01, 0.0], back=2.6, sink=1.6,
+                  gain=0.65, shake=[0.0, 0.45, 1.0, -0.4, 0.1]),
+}
+
+
+def hit_v2(k, mass, stance, recoil, face_hurt=None, face_back=None, hips="hips"):
+    """C3 biped hit, step k of 5: the body is knocked back and its hips sink (the head snaps back, the
+    knees give), with a squash on the contact step and no stretch on any step, so the silhouette never
+    rises; `recoil(a)` is the unit's pose at full recoil scaled by a (already scaled by mass)."""
+    h = HIT_V2[mass]
+    a = h["amt"][k]
+    body = dict(squash(h["q"][k]), x=-h["back"] * max(a, 0.0) + 1.2 * min(a, 0.0))
+    out = merge(stance, {"body": body, hips: {"z": -h["sink"] * max(a, 0.0)}}, recoil(a * h["gain"]))
+    if k <= (2 if mass == "heavy" else 1) and face_hurt:
+        out = merge(out, face_hurt)
+    elif face_back:
+        out = merge(out, face_back)
+    return out
+
+
+def hit_beast_v2(k, mass, stance, recoil, face_hurt=None):
+    """C3 beast hit: `recoil(a, shake)` as `hit_beast`, on the mass's amounts (a heavy beast takes the blow
+    a step late and settles slowly)."""
+    h = HIT_V2[mass]
+    a = h["amt"][k] * h["gain"]
+    out = merge(stance, {"body": squash(h["q"][k])}, recoil(a, h["shake"][k]))
+    if k <= (2 if mass == "heavy" else 1) and face_hurt:
+        out = merge(out, face_hurt)
+    return out
+
+
+def hit_clip(poses, mass, slug, name="hit"):
+    tempo = tempo_for(slug, "hit", mass)
+    return clip(name, poses, timed("hit", mass, tempo), extra=timing_meta("hit", mass, tempo))
+
+
+# -- C1: light deaths -------------------------------------------------------------------------------
+# Unique poses (x back in lu at 68 lu, z = air as a share of the height, r side-plane angle, q squash,
+# lie = how far the pivot has come down to lying height, s scale). The struck pose plays two steps.
+D1_V2 = {
+    "back": dict(seq=[0, 0, 1, 2, 3, 4, 5, 6, 6, 7], poses=[
+        dict(x=-2.5, z=0.0, r=16.0, q=-0.14),                    # 0 struck: snapped back, squashed, leaning
+        dict(x=-8.0, z=0.22, r=44.0, q=0.10),                    # 1 launched (stretch)
+        dict(x=-14.0, z=0.40, r=68.0, q=0.03),                   # 2 the top of the arc
+        dict(x=-19.0, z=0.19, r=88.0, q=0.02, lie=0.55),         # 3 coming down
+        dict(x=-22.0, z=0.0, r=98.0, q=-0.24, lie=1.0),          # 4 CONTACT: a hard squash
+        dict(x=-24.0, z=0.07, r=93.0, q=0.07, lie=1.0),          # 5 one bounce
+        dict(x=-25.0, z=0.0, r=90.0, q=-0.07, lie=1.0),          # 6 settle
+        dict(x=-25.0, z=0.0, r=90.0, q=-0.03, lie=1.0, s=0.98),  # 7 lie
+    ], flail=[0.5, 1.0, 0.9, 0.6, 0.15, 0.4, 0.1, 0.0], knees=[0.0] * 8),
+    "crumple": dict(seq=[0, 0, 1, 2, 3, 4, 5, 6, 7, 7], poses=[
+        dict(x=-2.0, z=0.0, r=12.0, q=-0.12),                    # 0 struck: the head snaps back
+        dict(x=-1.0, z=-0.06, r=2.0, q=-0.06),                   # 1 the knees buckle
+        dict(x=1.0, z=-0.12, r=-8.0, q=-0.04),                   # 2 on the knees (held)
+        dict(x=5.0, z=-0.12, r=-40.0, q=0.0, lie=0.3),           # 3 tipping forward
+        dict(x=10.0, z=-0.06, r=-72.0, q=0.02, lie=0.7),         # 4 falling
+        dict(x=13.0, z=0.0, r=-94.0, q=-0.22, lie=1.0),          # 5 CONTACT on the front
+        dict(x=14.0, z=0.05, r=-87.0, q=0.06, lie=1.0),          # 6 bounce
+        dict(x=14.0, z=0.0, r=-90.0, q=-0.04, lie=1.0),          # 7 lie
+    ], flail=[0.4, 0.15, 0.1, 0.5, 0.8, 0.2, 0.3, 0.0], knees=[0.0, 0.6, 1.0, 0.7, 0.3, 0.1, 0.0, 0.0]),
+}
+
+
+def die_d1v2(k, center_z, lie_z, height, variant="back", lift=0.4, dist=1.0):
+    """C1 light death, unique pose k of 8 (play it with D1_V2[variant]["seq"]): body channels about the
+    belly (`center_z` above the feet); the landed body lies with its centre `lie_z` up. `lift` is the
+    arc's height as a share of the troop's height (0.32-0.46), `dist` scales how far it travels."""
+    b = D1_V2[variant]["poses"][k]
+    sc = _clamp(height / 68.0, 0.7, 1.4)
+    air = b["z"] * height * (lift / 0.4)
+    land = -(center_z - lie_z) * b.get("lie", 0.0)
+    return body_about((0, 0, center_z), x=b["x"] * sc * dist, z=air + land, r=b["r"], q=b["q"], s=b.get("s", 1.0),
+                      q_axis="x" if abs(b["r"]) > 60 else "z")
+
+
+def d1v2_ctx(k, variant="back"):
+    p = D1_V2[variant]
+    return {"flail": p["flail"][k], "knees": p["knees"][k], "pose": p["poses"][k]}
+
+
+# -- C9: the support's death without the strobe ---------------------------------------------------
+D3_V2 = {
+    "wobble": dict(seq=[0, 0, 1, 2, 3, 4, 5, 6, 7, 7], poses=[
+        dict(x=-2.0, z=0.0, r=8.0, rz=0.0, q=-0.12, sit=0.0),     # 0 struck
+        dict(x=-3.5, z=0.03, r=-6.0, rz=32.0, q=0.05, sit=0.0),   # 1 wobble away
+        dict(x=-4.5, z=0.03, r=7.0, rz=-4.0, q=0.03, sit=0.1),    # 2 wobble back past the front
+        dict(x=-5.0, z=0.01, r=-5.0, rz=24.0, q=0.0, sit=0.35),   # 3 a smaller wobble, the knees go
+        dict(x=-5.5, z=0.0, r=3.0, rz=6.0, q=-0.04, sit=0.8),     # 4 dropping
+        dict(x=-6.0, z=0.0, r=0.0, rz=0.0, q=-0.20, sit=1.0),     # 5 CONTACT: the hard sit
+        dict(x=-6.0, z=0.0, r=-3.0, rz=0.0, q=0.06, sit=1.0),     # 6 bounce
+        dict(x=-6.0, z=0.0, r=2.0, rz=0.0, q=-0.05, sit=1.0),     # 7 slumped
+    ]),
+    "slump": dict(seq=[0, 1, 2, 3, 4, 5, 6, 7, 7, 7], poses=[
+        dict(x=-2.0, z=0.0, r=8.0, rz=0.0, q=-0.12, sit=0.0),     # 0 struck
+        dict(x=-3.0, z=0.0, r=2.0, rz=-8.0, q=-0.04, sit=0.5),    # 1 the knees go
+        dict(x=-4.0, z=0.0, r=-2.0, rz=-12.0, q=0.0, sit=0.85),   # 2 sinking
+        dict(x=-4.5, z=0.0, r=0.0, rz=-10.0, q=-0.06, sit=1.0),   # 3 dropping onto the seat
+        dict(x=-5.0, z=0.0, r=0.0, rz=-6.0, q=-0.20, sit=1.0),    # 4 CONTACT: the sit
+        dict(x=-5.0, z=0.0, r=6.0, rz=-4.0, q=0.05, sit=1.0),     # 5 bounce, swaying back
+        dict(x=-5.5, z=0.0, r=30.0, rz=-2.0, q=0.0, sit=1.0, lie=0.4),    # 6 keeling over
+        dict(x=-6.0, z=0.0, r=64.0, rz=0.0, q=-0.06, sit=1.0, lie=1.0),   # 7 on the back
+    ]),
+}
+
+
+def die_d3v2(k, center_z, height, variant="wobble", seat_z=None):
+    """C9 support death, unique pose k of 8 (play it with D3_V2[variant]["seq"]). The keel-over of
+    "slump" pivots about the seat (`seat_z`, default a third of `center_z`)."""
+    b = D3_V2[variant]["poses"][k]
+    sc = _clamp(height / 68.0, 0.7, 1.4)
+    if b.get("lie"):
+        sz = seat_z if seat_z is not None else center_z / 3.0
+        return body_about((0, 0, sz), x=b["x"] * sc, z=b["z"] * height - 2.0 * b["lie"], r=b["r"], rz=b["rz"],
+                          q=b["q"], s=b.get("s", 1.0))
+    return body_about((0, 0, center_z), x=b["x"] * sc, z=b["z"] * height, r=b["r"], rz=b["rz"], q=b["q"],
+                      s=b.get("s", 1.0))
+
+
+def d3v2_ctx(k, variant="wobble"):
+    b = D3_V2[variant]["poses"][k]
+    return {"sit": b["sit"], "pose": b}
+
+
+# -- C2: heavy deaths --------------------------------------------------------------------------------
+# 8 unique poses in 12 steps; bf / bh = how far the front / hind legs have folded, roll = how far it has
+# rolled toward its end pose, head = how far the head has dropped onto the ground, ground = 1 once the
+# trunk rests on the ground (the pivot at `lie_z`), z = a share of the height above that.
+HEAVY_SEQ = [0, 0, 1, 2, 2, 3, 4, 5, 6, 6, 7, 7]
+HEAVY_SEQ7 = [0, 0, 1, 2, 2, 3, 4, 5, 6, 6, 6, 6]   # 7 unique poses (pose 6 is the last): a big body's sheet budget
+HEAVY_V2 = [
+    dict(x=-2.0, z=0.0, r=3.0, q=-0.06, bf=0.0, bh=0.0, roll=0.0, head=0.0, ground=0.0),   # 0 struck (held)
+    dict(x=-1.0, z=-0.05, r=-7.0, q=-0.03, bf=0.55, bh=0.1, roll=0.0, head=0.0, ground=0.0),  # 1 front knees go
+    dict(x=0.5, z=-0.11, r=-12.0, q=-0.02, bf=1.0, bh=0.25, roll=0.0, head=0.1, ground=0.0),  # 2 kneeling (held)
+    dict(x=1.5, z=-0.05, r=-5.0, q=0.0, bf=1.0, bh=0.75, roll=0.45, head=0.2, ground=0.6),    # 3 the hinds give
+    dict(x=2.0, z=0.0, r=-2.0, q=-0.10, bf=1.0, bh=1.0, roll=0.9, head=0.4, ground=1.0),      # 4 CONTACT
+    dict(x=2.0, z=0.01, r=-1.0, q=0.03, bf=1.0, bh=1.0, roll=1.0, head=0.55, ground=1.0),     # 5 rebound
+    dict(x=2.0, z=0.0, r=-1.5, q=-0.04, bf=1.0, bh=1.0, roll=1.0, head=1.0, ground=1.0),      # 6 the head drops
+    dict(x=2.0, z=0.0, r=-1.0, q=-0.02, bf=1.0, bh=1.0, roll=1.0, head=1.0, ground=1.0),      # 7 lies
+]
+HEAVY_END = {   # the end pose: rx at roll 1 (negative = the legs toward the viewer) and a pitch offset
+    "belly": dict(rx=-10.0, r=0.0),     # collapsed on the belly, legs folded under, chin on the ground
+    "side": dict(rx=-42.0, r=1.0),      # tipped onto the side, the legs out toward the viewer (never edge-on)
+    "head": dict(rx=-6.0, r=-5.0),      # down on the knees and the chest, the rump last (huge bodies)
+}
+
+
+def die_heavy(k, center, lie_z, height, end="belly", dist=1.0, scale=1.0):
+    """C2 heavy death, unique pose k of 8 (play it with HEAVY_SEQ): body channels about `center` (x, y, z
+    above the feet); on the ground the pivot sits `lie_z` above it. `scale` is the body joint's rest scale (the
+    drop is measured in the body's own space). Returns the body channels; the unit poses its legs, neck and head
+    from heavy_ctx(k, end)."""
+    b = HEAVY_V2[k]
+    e = HEAVY_END[end]
+    cz = center[2]
+    sc = _clamp(height / 104.0, 0.7, 1.8)
+    land = -(cz - lie_z) * scale * b["ground"]
+    return body_about(center, x=b["x"] * sc * dist, z=b["z"] * height * (1.0 - b["ground"]) + land
+                      + (0.02 * height if k == 5 else 0.0), r=b["r"] + e["r"] * b["roll"],
+                      rx=e["rx"] * b["roll"], q=b["q"])
+
+
+def heavy_ctx(k, end="belly"):
+    b = HEAVY_V2[k]
+    return {"bf": b["bf"], "bh": b["bh"], "roll": b["roll"], "head": b["head"], "ground": b["ground"], "end": end,
+            "contact": k == 4}
+
+
+def heavy_path(end="belly"):
+    e = HEAVY_END[end]
+    return [dict(r=b["r"] + e["r"] * b["roll"], rx=e["rx"] * b["roll"]) for b in HEAVY_V2]
+
+
+def ground_dust(x_lu=0.0, size_lu=10.0, seed=1, puffs=5, spread=1.4):
+    """The ground impact in the art (C2): a dust burst along the ground under the landing body."""
+    return {"kind": "dust", "ground": (x_lu, 0.0), "size_lu": size_lu, "puffs": puffs, "seed": seed, "spread": spread}
+
+
+# -- C11 / C12: flyers and vehicles -----------------------------------------------------------------
+D8_SEQ = [0, 1, 2, 3, 4, 4, 5, 6, 7, 7, 7, 7]
+D8_V2 = [   # r = nose angle (+ up), q squash; the runtime drops the craft between fallFrom and contact
+    dict(x=-2.0, z=0.0, r=8.0, q=-0.08),     # 0 the blast jolts the nose up
+    dict(x=-3.0, z=0.0, r=-6.0, q=0.03),     # 1 a sputter
+    dict(x=-2.0, z=0.0, r=-24.0, q=0.02),    # 2 the nose goes over: the fall begins
+    dict(x=0.0, z=0.0, r=-44.0, q=0.04),     # 3 diving
+    dict(x=2.0, z=0.0, r=-60.0, q=0.06),     # 4 diving fast (held two steps)
+    dict(x=4.0, z=0.0, r=-30.0, q=-0.24),    # 5 CRASH: the nose digs in, the hull slams down
+    dict(x=5.0, z=3.0, r=-14.0, q=0.06),     # 6 bounce
+    dict(x=5.0, z=0.0, r=-8.0, q=-0.06),     # 7 the wreck lies (smoke)
+]
+VEHICLE_SEQ = [0, 1, 2, 2, 3, 4, 5, 6, 6, 7, 7, 7]
+VEHICLE_V2 = [   # z = a share of the height
+    dict(x=-2.0, z=0.0, r=4.0, q=-0.10),     # 0 the blast jolt
+    dict(x=-3.0, z=0.10, r=9.0, q=0.06),     # 1 the hull hops, nose up
+    dict(x=-3.5, z=0.13, r=11.0, q=0.04),    # 2 it hangs (held)
+    dict(x=-3.0, z=0.05, r=5.0, q=0.02),     # 3 drops back
+    dict(x=-2.5, z=0.0, r=-3.0, q=-0.18),    # 4 CONTACT: a hard squash on the springs
+    dict(x=-2.5, z=0.01, r=3.0, q=0.04),     # 5 rocks back
+    dict(x=-2.5, z=0.0, r=-2.0, q=-0.05),    # 6 settles with a list
+    dict(x=-2.5, z=0.0, r=-1.5, q=-0.03),    # 7 the wreck burns
+]
+
+
+def die_d8v2(k, center_z, height):
+    """C11 flyer death, unique pose k of 8 (play it with D8_SEQ on the fall.d8 table)."""
+    b = D8_V2[k]
+    sc = _clamp(height / 68.0, 0.7, 2.0)
+    return body_about((0, 0, center_z), x=b["x"] * sc, z=b["z"] * sc, r=b["r"], q=b["q"])
+
+
+def die_vehicle(k, center_z, height):
+    """C12 vehicle death, unique pose k of 8 (play it with VEHICLE_SEQ on the vehicle table)."""
+    b = VEHICLE_V2[k]
+    sc = _clamp(height / 68.0, 0.7, 2.0)
+    return body_about((0, 0, center_z), x=b["x"] * sc, z=b["z"] * height, r=b["r"], q=b["q"])
+
+
+# -- the death clip and its hand-off ---------------------------------------------------------------
+DIE_SEQS = {"d1.back": D1_V2["back"]["seq"], "d1.crumple": D1_V2["crumple"]["seq"],
+            "d3.wobble": D3_V2["wobble"]["seq"], "d3.slump": D3_V2["slump"]["seq"],
+            "heavy.m": HEAVY_SEQ, "heavy.l": HEAVY_SEQ, "heavy.xl": HEAVY_SEQ,
+            "vehicle": VEHICLE_SEQ, "fall.d8": D8_SEQ}
+DIE_PATHS = {"d1.back": D1_V2["back"]["poses"], "d1.crumple": D1_V2["crumple"]["poses"],
+             "d3.wobble": D3_V2["wobble"]["poses"], "d3.slump": D3_V2["slump"]["poses"],
+             "vehicle": VEHICLE_V2, "fall.d8": D8_V2}
+
+
+def die_meta_v2(height_lu, name, tempo, land_x_lu=0.0, path=None, stars_lu=None, seq=None):
+    """The death hand-off for a v2 death: the dust poof on the contact step (where the body meets the ground,
+    `land_x_lu` along it), the KO stars two steps later over the lying body, the body hidden at the end.
+    Also writes the table, the tempo, the contact step and the largest turn between two steps."""
+    ms = timed("die", name, tempo)
+    t = table("die", name)
+    c = t["contact"]
+    at = sum(ms[:c])
+    seq = seq or DIE_SEQS[name]
+    turn = max_turn(path if path is not None else DIE_PATHS[name], seq)
+    assert turn <= t["maxTurnDeg"], (name, turn, t["maxTurnDeg"])
+    h = height_lu
+    m = timing_meta("die", name, tempo, contactStep=c, maxTurnDeg=turn)
+    if "fallFrom" in t:
+        m["fallFromStep"] = t["fallFrom"]
+        m["fallFromMs"] = sum(ms[:t["fallFrom"]])
+        m["groundAtMs"] = at
+    m.update({
+        "fx": [
+            {"id": "fx.dust_poof", "atMs": at, "offsetLu": [round(land_x_lu, 1), round(h * 0.14, 1)]},
+            {"id": "fx.ko_stars", "atMs": sum(ms[:c + 2]) + 40,
+             "offsetLu": [round(land_x_lu, 1), round(stars_lu if stars_lu is not None else h * 0.3, 1)],
+             "loops": 2, "scalePow": 0.5},
+        ],
+        "hideUnitAtMs": sum(ms),
+    })
+    return m
+
+
+def die_clip(poses, name, slug, height_lu, land_x_lu=0.0, path=None, overlays=None, stars_lu=None, seq=None):
+    """The `die` Clip on a v2 table: `poses` are the unique poses, played in the table's sequence (or `seq`, e.g.
+    HEAVY_SEQ7 for 7 poses)."""
+    tempo = tempo_for(slug, "die", name)
+    seq = list(seq or DIE_SEQS[name])
+    assert len(seq) == len(table("die", name)["ms"]) and len(poses) == max(seq) + 1, (name, len(poses), seq)
+    return clip("die", poses, timed("die", name, tempo), sequence=seq, overlays=overlays,
+                extra=die_meta_v2(height_lu, name, tempo, land_x_lu=land_x_lu, path=path, stars_lu=stars_lu,
+                                  seq=seq))
+
+
+def step_times(name, tempo, seq=None):
+    """Start time (ms) of each unique pose's first step, for props timed against the death (prop_fall)."""
+    ms = timed("die", name, tempo)
+    seq = seq or DIE_SEQS[name]
+    out = {}
+    t = 0
+    for i, f in enumerate(seq):
+        out.setdefault(f, (t, ms[i]))
+        t += ms[i]
+    return out
+
+
+# -- C7: props that leave the body --------------------------------------------------------------------
+def on_body(point, center_z, body):
+    """Where a point of the standing body (x, z, lu above the feet) is drawn under side-plane body channels
+    `body` (the dict body_about made: rotation r about the pivot plus its offsets)."""
+    b = body.get("body", body)
+    r = math.radians(b.get("r", 0.0))
+    s = b.get("s", 1.0)
+    # rig.apply: location + R @ S @ p with Euler (rx, -r, rz); in the side plane x' = cos r x - sin r z
+    x, z = point
+    sz = b.get("sz", 1.0) * s
+    sx = b.get("sx", 1.0) * s
+    xr = math.cos(r) * x * sx - math.sin(r) * z * sz
+    zr = math.sin(r) * x * sx + math.cos(r) * z * sz
+    return (xr + b.get("x", 0.0), zr + b.get("z", 0.0))
+
+
+def prop_fall(name, tempo, detach, start, v0, floor_z, r0=0.0, spin_dps=420.0, g=1400.0, bounce=0.22,
+              lie_every=180.0, lie_at=90.0, seq=None):
+    """C7: a prop (helmet, hat, weapon) that leaves the body on unique pose `detach` and falls in one ballistic arc
+    to the ground. `start` is where it is drawn on that pose (x, z of the loose copy's joint, lu) and `v0` its
+    velocity then (lu/s: the body's own motion plus the fling); gravity `g` brings it down to `floor_z` (its joint's
+    height when it lies on the ground), where it hops once (`bounce`) and turns over onto its side (the nearest
+    `lie_at + n * lie_every` degrees) as it rolls to a stop. Returns per unique pose (x, z, r) for a hidden
+    root-level copy of the prop, None on the poses before it leaves. The arc only rises while it still moves
+    away from the body: by the second step after the release it is on its way down (the rule of C7)."""
+    times = step_times(name, tempo, seq)
+    n = len(times)
+    t0, _ = times[detach]
+    x0, z0 = start
+    vx, vz = v0
+    disc = vz * vz + 2 * g * (z0 - floor_z)
+    tl = (vz + math.sqrt(max(0.0, disc))) / g          # when it lands
+    out = []
+    for k in range(n):
+        if k < detach:
+            out.append(None)
+            continue
+        tk, dk = times[k]
+        t = (tk - t0) / 1000.0 if k == detach else (tk + dk * 0.5 - t0) / 1000.0
+        if t <= tl:
+            x = x0 + vx * t
+            z = z0 + vz * t - 0.5 * g * t * t
+            rot = r0 + spin_dps * t
+        else:
+            after = t - tl
+            rl = r0 + spin_dps * tl
+            target = lie_at + lie_every * round((rl - lie_at) / lie_every)
+            x = x0 + vx * tl + vx * 0.3 * min(after, 0.2)
+            vb = abs(vz - g * tl) * bounce
+            z = floor_z + max(0.0, vb * after - 0.5 * g * after * after)
+            rot = rl + (target - rl) * min(1.0, after / 0.15)
+        out.append((round(x, 2), round(z, 2), round(rot, 1)))
+    return out
+
+
+# -- C4: idles by size --------------------------------------------------------------------------------
+# 6 unique key poses (the shipped budget); the table's sequence plays them in 9 uneven steps:
+#   0 exhaled, centred | 1 halfway, weight on the back foot | 2 inhaled top, back foot (held) | 1 | 0 |
+#   3 halfway, weight on the front foot | 4 top, front foot, the secondary action raised | 5 its release
+#   (the tap, a quick exhale) | 3
+IDLE_V3_KEYS = [  # (breath c: 1 exhaled low, -1 inhaled high; weight sh: -1 back foot, 1 front foot; acc)
+    (1.0, 0.0, 0.0), (0.0, -0.75, 0.0), (-1.0, -1.0, 0.0), (0.05, 0.75, 0.0), (-1.0, 1.0, 1.0), (0.6, 0.85, -1.0),
+]
+
+
+def idle_v3(f, stance, bob=1.4, chest=0.03, shift=1.2, lean=1.6, extra=None, face_blink=None, blink=5):
+    """C4 idle key pose f of 6: the chest rises and falls, the hips bob, the torso leans onto the front or the
+    back foot, the head follows the breath a little behind, and `extra(ctx)` adds the unit's secondary action
+    (ctx: c, sh, acc = 1 raised / -1 released / 0, f). Play with idle_clip (6 poses, 9 steps)."""
+    c, sh, acc = IDLE_V3_KEYS[f]
+    pose = {
+        "hips": {"z": -bob * 0.5 * c, "x": shift * 0.3 * sh},
+        "body": squash(-chest * c),
+        "torso": {"r": 1.2 * c - lean * sh, "rx": 1.2 * sh},
+        "head": {"r": -1.6 * c + 0.8 * lean * sh, "z": -0.25 * c},
+    }
+    out = merge(stance, pose, extra(dict(c=c, sh=sh, acc=acc, f=f, lag=c)) if extra else {})
+    if face_blink and f == blink:
+        out = merge(out, face_blink)
+    return out
+
+
+def idle_clip(poses, size, slug, name="idle", overlays=None):
+    t = table("idle", size)
+    tempo = tempo_for(slug, "idle", size)
+    assert len(poses) == max(t["sequence"]) + 1, (len(poses), t["sequence"])
+    return clip(name, poses, timed("idle", size, tempo), loop=True, sequence=list(t["sequence"]),
+                overlays=overlays, extra=timing_meta("idle", size, tempo))
+
+
+# -- C5: weapon timing families -----------------------------------------------------------------------
+def attack_ms(family, length="small"):
+    """The step durations of a weapon family (club, thrust, throw, sling, bow) at the small (680 ms, impact
+    at 290 ms) or heavy (1230 ms, impact at 570 ms) length: the same steps, total and impact step as
+    SMALL_MELEE_MS / HEAVY_MELEE_MS, so a clip keeps its durationMs and impactAt."""
+    t = table("attack", f"{family}.{length}")
+    base = SMALL_MELEE_MS if length == "small" else HEAVY_MELEE_MS
+    imp = SMALL_MELEE_IMPACT if length == "small" else HEAVY_MELEE_IMPACT
+    ms = list(t["ms"])
+    assert len(ms) == len(base) and sum(ms) == sum(base), (family, length, sum(ms), sum(base))
+    assert sum(ms[:imp]) == sum(base[:imp]) and t["impact"] == imp, (family, length)
+    return ms
+
+
+def attack_timing(family, length="small", **more):
+    return timing_meta("attack", f"{family}.{length}", 1.0, **more)
+
+
+def check_contract_v2(clips, heavy=False, attack_ms=None, attack_impact_at=None):
+    """check_contract for a unit on the v2 tables: idle, hit and die follow their tables (checked here and
+    by check_timing.mjs), the attack keeps its frozen length and impact."""
+    by = {c.name: c for c in clips}
+    for k in ("idle", "hit", "die"):
+        c = by.get(k)
+        if c is None:
+            continue
+        tag = c.extra.get("timing")
+        if tag:
+            kind, name = tag.split(".", 1)
+            assert c.durations == timed(kind, name, c.extra["tempo"]), (k, tag)
+        else:
+            want = {"idle": 900 if heavy else 920, "hit": 310, "die": 990 if heavy else 695}[k]
+            assert c.total_ms() == want, (k, c.total_ms(), want)
+    a = by.get("attack")
+    if a is not None:
+        m = a.meta()
+        tot = attack_ms or (1230 if heavy else 680)
+        imp = attack_impact_at if attack_impact_at is not None else (0.4634 if heavy else 0.4265)
+        assert m["durationMs"] == tot, ("attack total", m["durationMs"], tot)
+        assert abs(m["impactAt"] - imp) < 1e-9, ("impactAt", m["impactAt"], imp)
+    return clips

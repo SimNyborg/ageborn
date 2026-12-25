@@ -1,0 +1,54 @@
+{
+  "note": "Motion library v2 timing tables (owner item 57, docs/art-round/motion-audit.md batch 0). Read by ageborn_art/moves.py and art/blender/check_timing.mjs. A clip that uses a table writes `timing: <kind>.<name>` and `tempo` in its sheet meta; its durationsMs must be round(ms[i] * tempo) for every step, with tempo inside the table's range (1 for attacks: the sim owns their length and impact). Steps index durationsMs and sequence.",
+  "hit": {
+    "light": {"ms": [35, 55, 50, 50, 60], "tempo": [0.9, 1.1], "why": "small bodies snap: the recoil is near full on the contact step, a quick return"},
+    "medium": {"ms": [45, 75, 60, 60, 70], "tempo": [0.9, 1.1], "why": "the shipped five beats (310 ms)"},
+    "heavy": {"ms": [55, 100, 110, 110, 125], "tempo": [0.9, 1.15], "why": "mass absorbs the blow: a small contact jolt, the reaction peaks a step late, a slow settle"}
+  },
+  "die": {
+    "d1.back": {"ms": [55, 65, 60, 80, 60, 45, 75, 85, 90, 110], "tempo": [0.9, 1.12], "contact": 5, "maxTurnDeg": 32,
+      "why": "C1: struck and held two steps leaning back, launched on an arc of about 0.4 x the height, a quarter turn onto the back, a hard contact with squash, one bounce, a settle"},
+    "d1.crumple": {"ms": [55, 70, 80, 95, 70, 55, 45, 80, 95, 110], "tempo": [0.9, 1.12], "contact": 6, "maxTurnDeg": 36,
+      "why": "C1/C10 variant: struck, the knees buckle, a held kneel, a topple forward onto the front, contact, bounce, lie"},
+    "d3.wobble": {"ms": [55, 60, 85, 90, 85, 75, 45, 80, 100, 120], "tempo": [0.9, 1.12], "contact": 6, "maxTurnDeg": 40,
+      "why": "C9: a dizzy wobble of 30-40 degrees a step back and forth (no full turn), then the hard sit"},
+    "d3.slump": {"ms": [55, 70, 90, 80, 45, 80, 70, 90, 110, 120], "tempo": [0.9, 1.12], "contact": 4, "maxTurnDeg": 34,
+      "why": "C9/C10 variant: the knees go, a hard sit, then a slow keel over onto the back"},
+    "heavy.m": {"ms": [60, 70, 90, 100, 80, 80, 55, 85, 100, 110, 120, 140], "tempo": [0.8, 1.15], "contact": 6, "maxTurnDeg": 30,
+      "why": "C2, a boar or wolf: the blow lands a step late, the front knees buckle, a held kneel, the hinds give, the body drops onto the ground (squash, dust), a slow settle"},
+    "heavy.l": {"ms": [70, 90, 110, 140, 110, 110, 70, 100, 120, 130, 140, 160], "tempo": [0.9, 1.15], "contact": 6, "maxTurnDeg": 30,
+      "why": "C2, an elephant, rhino, bear or horse: the same beats, the fall about 1.5 x the boar's"},
+    "heavy.xl": {"ms": [80, 110, 140, 200, 170, 160, 90, 120, 140, 160, 170, 200], "tempo": [0.9, 1.1], "contact": 6, "maxTurnDeg": 24,
+      "why": "C2, a mammoth or a colossus: the fall about 2.5 x a wolf's"},
+    "vehicle": {"ms": [50, 70, 90, 80, 60, 50, 90, 110, 120, 130, 140, 150], "tempo": [0.85, 1.4], "contact": 5, "maxTurnDeg": 30,
+      "why": "C12: a blast jolt, the hull hops and hangs, drops back hard (contact), rocks, burns; scaled by mass"},
+    "fall.d8": {"ms": [60, 80, 110, 120, 100, 80, 50, 90, 110, 130, 150, 170], "tempo": [0.9, 1.5], "contact": 6, "fallFrom": 2, "maxTurnDeg": 30,
+      "why": "C11: a jolt, a sputter, the nose over as the craft starts to fall (slow start), faster steps as it drops, a crash on the ground on the contact step, a bounce, a wreck that lies and smokes; the runtime moves the craft from its altitude to the ground between the fallFrom step and the contact step"}
+  },
+  "idle": {
+    "small": {"ms": [300, 210, 370, 260, 290, 210, 340, 190, 270], "tempo": [0.9, 1.15], "sequence": [0, 1, 2, 1, 0, 3, 4, 5, 3],
+      "why": "C4, up to 90 lu: two breaths of about 1.2 s per loop (inhale shorter than exhale, a held top), the weight on the back foot for one breath and the front foot for the next, one secondary action on the second breath"},
+    "medium": {"ms": [400, 280, 500, 350, 390, 280, 460, 260, 360], "tempo": [0.9, 1.15], "sequence": [0, 1, 2, 1, 0, 3, 4, 5, 3],
+      "why": "C4, 90-150 lu: the same beats, breaths of about 1.6 s"},
+    "large": {"ms": [560, 380, 690, 480, 540, 380, 630, 360, 500], "tempo": [0.9, 1.15], "sequence": [0, 1, 2, 1, 0, 3, 4, 5, 3],
+      "why": "C4, over 150 lu or a heavy beast: breaths of about 2.3 s"}
+  },
+  "attack": {
+    "club.small": {"ms": [35, 55, 70, 105, 15, 10, 110, 70, 55, 60, 95], "impact": 6, "hold": 3,
+      "why": "C5 overhead club: a long wind-up, a fast drop through two short smear steps, a heavy follow-through"},
+    "thrust.small": {"ms": [30, 30, 35, 140, 30, 25, 70, 55, 65, 90, 110], "impact": 6, "hold": 3,
+      "why": "C5 spear or pike thrust: a short wind-up into a long aim, a snap, a quick recover, a slow settle"},
+    "throw.small": {"ms": [25, 40, 55, 125, 30, 15, 60, 85, 90, 75, 80], "impact": 6, "hold": 3,
+      "why": "C5 javelin or discus throw: a long cock, a whip, a long follow-through"},
+    "sling.small": {"ms": [25, 35, 60, 90, 45, 35, 55, 95, 90, 70, 80], "impact": 6, "hold": 3,
+      "why": "C5 sling: the whirl speeds up over shortening steps, a snap release, the empty cord flapping long"},
+    "bow.small": {"ms": [40, 60, 75, 85, 20, 10, 50, 60, 80, 90, 110], "impact": 6, "hold": 3,
+      "why": "C5 bow: a slow draw, a held aim, a release with no follow-through"},
+    "club.heavy": {"ms": [80, 100, 120, 200, 40, 30, 170, 100, 110, 90, 90, 100], "impact": 6, "hold": 3,
+      "why": "C5 heavy club or hammer: the small club's beat at the heavy length"},
+    "thrust.heavy": {"ms": [60, 70, 80, 260, 60, 40, 110, 80, 90, 110, 130, 140], "impact": 6, "hold": 3,
+      "why": "C5 heavy pike or lance thrust"},
+    "throw.heavy": {"ms": [60, 80, 110, 220, 70, 30, 100, 130, 130, 100, 100, 100], "impact": 6, "hold": 3,
+      "why": "C5 heavy throw (a boulder): a long cock, a whip, a long follow-through"}
+  }
+}

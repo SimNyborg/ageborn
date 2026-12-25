@@ -12,6 +12,14 @@
  * `holdStep` / `holdLoop` are not steps before the impact (review B2, 2026-10-02: `impactFrame` is a
  * unique-frame index, so it is only a step when `sequence` plays the frames in order).
  *
+ * Motion library v2 (owner item 57, ageborn_art/timing_tables.json): a clip that names a table in its sheet meta
+ * (`timing: "<kind>.<name>"`, `tempo`) must follow it exactly: every step is round(ms * tempo) with the tempo inside the
+ * table's range (attacks: tempo 1, the impact step and the hold step of the table); an idle plays the table's sequence
+ * and loops; a death names its contact step, puts the dust poof on it, hides the unit at its end, keeps its largest
+ * turn between two steps under the table's limit (no strobe) and, for a flyer, says when the fall starts and lands.
+ * Only such a clip may change its idle, hit or die length against the ref; an attack's durationMs and impactAt never
+ * change.
+ *
  *   node art/blender/check_timing.mjs            # against HEAD
  *   node art/blender/check_timing.mjs <ref>      # against another commit or branch
  */
@@ -35,6 +43,57 @@ function parse(text) {
   return out;
 }
 
+const TABLES = JSON.parse(readFileSync(path.join(ROOT, 'art/blender/ageborn_art/timing_tables.json'), 'utf8'));
+const UNITS = path.join(ROOT, 'public/art/units');
+const ROUND = (ms, tempo) => Math.floor(ms * tempo + 0.5);
+/** Every sheet's clips by file (`<age>/<file>`), and the core sheets' clips by slug (the gen file's key). */
+const sheetClips = new Map();
+const coreBySlug = new Map();
+for (const age of readdirSync(UNITS, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name)) {
+  for (const file of readdirSync(path.join(UNITS, age)).filter((f) => f.endsWith('.json'))) {
+    const clips = JSON.parse(readFileSync(path.join(UNITS, age, file), 'utf8')).meta?.ageborn?.clips ?? {};
+    sheetClips.set(`${age}/${file}`, clips);
+    if (!/\.(hd|x|sig\d*)\./.test(file) && !file.endsWith('.hd.json')) coreBySlug.set(file.replace(/\.json$/, ''), clips);
+  }
+}
+/** The clip kind a table kind may time: idle, hit, die, or any attack clip. */
+const KIND_OF = (clip) => (/^attack/.test(clip) ? 'attack' : clip);
+/** Checks one clip against the table it names; returns the error strings. */
+function checkTable(where, name, c) {
+  const errs = [];
+  const tag = String(c.timing);
+  const dot = tag.indexOf('.');
+  const kind = tag.slice(0, dot);
+  const t = TABLES[kind]?.[tag.slice(dot + 1)];
+  if (!t) return [`${where} ${name}: timing ${tag} names no table`];
+  if (kind !== KIND_OF(name)) errs.push(`${where} ${name}: timing ${tag} is a ${kind} table`);
+  const [lo, hi] = t.tempo ?? [1, 1];
+  const tempo = c.tempo;
+  if (!(Number.isFinite(tempo) && tempo >= lo - 1e-9 && tempo <= hi + 1e-9)) errs.push(`${where} ${name}: tempo ${tempo} outside ${lo}-${hi}`);
+  const want = t.ms.map((ms) => ROUND(ms, tempo));
+  if (JSON.stringify(c.durationsMs) !== JSON.stringify(want)) errs.push(`${where} ${name}: durationsMs ${JSON.stringify(c.durationsMs)} != ${tag} at ${tempo} ${JSON.stringify(want)}`);
+  const total = want.reduce((a, b) => a + b, 0);
+  if (c.durationMs !== total) errs.push(`${where} ${name}: durationMs ${c.durationMs} != ${total}`);
+  const start = (step) => want.slice(0, step).reduce((a, b) => a + b, 0);
+  if (kind === 'idle') {
+    if (JSON.stringify(c.sequence) !== JSON.stringify(t.sequence)) errs.push(`${where} ${name}: sequence differs from ${tag}`);
+    if (c.loop !== true) errs.push(`${where} ${name}: an idle table clip must loop`);
+  }
+  if (kind === 'attack') {
+    if (c.impactStep !== t.impact) errs.push(`${where} ${name}: impactStep ${c.impactStep} != ${tag} impact ${t.impact}`);
+    if (c.holdStep !== undefined && c.holdStep !== t.hold) errs.push(`${where} ${name}: holdStep ${c.holdStep} != ${tag} hold ${t.hold}`);
+  }
+  if (kind === 'die') {
+    if (c.contactStep !== t.contact) errs.push(`${where} ${name}: contactStep ${c.contactStep} != ${tag} contact ${t.contact}`);
+    if (!(Number.isFinite(c.maxTurnDeg) && c.maxTurnDeg <= t.maxTurnDeg)) errs.push(`${where} ${name}: maxTurnDeg ${c.maxTurnDeg} over ${t.maxTurnDeg} (strobe)`);
+    const poof = (c.fx ?? []).find((f) => f.id === 'fx.dust_poof');
+    if (!poof || poof.atMs !== start(t.contact)) errs.push(`${where} ${name}: the dust poof must start on the contact step (${start(t.contact)} ms), not ${poof?.atMs}`);
+    if (c.hideUnitAtMs !== undefined && c.hideUnitAtMs !== total) errs.push(`${where} ${name}: hideUnitAtMs ${c.hideUnitAtMs} != ${total}`);
+    if (t.fallFrom !== undefined && (c.fallFromStep !== t.fallFrom || c.fallFromMs !== start(t.fallFrom) || c.groundAtMs !== start(t.contact))) errs.push(`${where} ${name}: fallFromStep/fallFromMs/groundAtMs must be ${t.fallFrom}/${start(t.fallFrom)}/${start(t.contact)}`);
+  }
+  return errs;
+}
+
 const now = parse(readFileSync(path.join(ROOT, FILE), 'utf8'));
 const before = parse(execFileSync('git', ['show', `${ref}:${FILE}`], { cwd: ROOT, encoding: 'utf8' }));
 const errors = [];
@@ -53,7 +112,11 @@ for (const [slug, old] of before) {
       errors.push(`${slug}.${clip}: clip missing`);
       continue;
     }
-    if (n.durationMs !== c.durationMs) errors.push(`${slug}.${clip}: durationMs ${c.durationMs} -> ${n.durationMs}`);
+    // v2 (item 57): an idle, hit or die clip that follows a timing table may change its length (checkTable holds it
+    // to the table); the sim never reads those lengths. An attack never changes.
+    const tagged = coreBySlug.get(slug)?.[clip]?.timing;
+    const free = tagged !== undefined && ['idle', 'hit', 'die'].includes(clip) && String(tagged).startsWith(`${clip}.`);
+    if (n.durationMs !== c.durationMs && !free) errors.push(`${slug}.${clip}: durationMs ${c.durationMs} -> ${n.durationMs}`);
     if (c.impactAt !== undefined && n.impactAt !== c.impactAt) errors.push(`${slug}.${clip}: impactAt ${c.impactAt} -> ${n.impactAt}`);
   }
 }
@@ -69,8 +132,16 @@ for (const [slug, cur] of now) {
     if (c.impactAt !== a.impactAt) errors.push(`${slug}.${v}: impactAt ${c.impactAt} differs from attack ${a.impactAt}`);
   }
 }
+// v2 timing tables: every clip that names one follows it (core, extras and pose sheets, every skin)
+let tabled = 0;
+for (const [where, clips] of sheetClips) {
+  for (const [name, c] of Object.entries(clips)) {
+    if (c.timing === undefined) continue;
+    tabled++;
+    errors.push(...checkTable(where, name, c));
+  }
+}
 // Sheet meta: the impact step must start exactly at impactAt (the moment the runtime warps onto the sim hit)
-const UNITS = path.join(ROOT, 'public/art/units');
 let sheets = 0;
 for (const age of readdirSync(UNITS, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name)) {
   for (const file of readdirSync(path.join(UNITS, age)).filter((f) => f.endsWith('.json'))) {
@@ -154,4 +225,4 @@ if (errors.length) {
   console.error(`timing changed against ${ref}:\n  ${errors.join('\n  ')}`);
   process.exit(1);
 }
-console.log(`timing unchanged against ${ref} (${before.size} units); impact steps agree with impactAt in ${sheets} sheets; aim data well formed on ${aimClips} clips (${aimed} aimed variants keep their base timing)`);
+console.log(`timing unchanged against ${ref} (${before.size} units); impact steps agree with impactAt in ${sheets} sheets; aim data well formed on ${aimClips} clips (${aimed} aimed variants keep their base timing); ${tabled} clips follow the v2 timing tables`);

@@ -265,6 +265,44 @@ pulse their thrust cones / tractor ring on a 2-frame beat; the bob stays in code
 loop in the same 1020 ms and 2D accents. `node art/blender/check_timing.mjs [ref]` fails if any
 clip duration or attack `impactAt` in `src/visuals/unitSheets.gen.ts` differs from the git ref.
 
+## Motion library v2 (owner item 57, the motion audit's batch 0)
+
+`docs/art-round/motion-audit.md` found that most unnatural motion came from a few shared tables in `moves.py`: a death
+that spun 1.25 turns in four steps (a strobe), beasts that flopped onto their backs in 140 ms, one hit and one idle
+clock for every body, one attack beat for every weapon. The v2 library sits beside the old one (nothing above
+changed, so a sheet changes only when its unit is re-rendered on v2). The numbers live in
+`ageborn_art/timing_tables.json`, which `check_timing.mjs` reads too.
+
+| Cause | Call | What it does |
+|---|---|---|
+| C1 | `die_d1v2(k, center_z, lie_z, height, variant, lift, dist)`, `d1v2_ctx` | light death, `"back"` (struck and held two steps, an arc of `lift` x the height, a quarter turn onto the back, a hard squash, one bounce) or `"crumple"` (the knees buckle, a held kneel, a topple onto the front); at most about 32 degrees a step; the landing squash is vertical on screen (`body_about(q_axis="x")` for a lying body) |
+| C9 | `die_d3v2(k, center_z, height, variant)`, `d3v2_ctx` | the support's death: `"wobble"` (30-40 degrees of yaw a step, back and forth, then the sit) or `"slump"` (a sit, then a keel over); `ctx["sit"]` drives the unit's sitting legs |
+| C2 | `die_heavy(k, center, lie_z, height, end)`, `heavy_ctx`, `heavy_path`, `ground_dust` | beasts and mounts on `heavy.m` (boar, wolf), `heavy.l` (elephant, rhino, bear, horse) or `heavy.xl` (mammoth, colossus): the blow lands a step late, the front knees buckle (`bf`), a held kneel, the hinds give (`bh`), the trunk drops onto the ground (`lie_z`) with a squash and dust in the art, the head comes down last (`head`); end poses `"belly"`, `"side"` (rolled 42 degrees, never edge-on) and `"head"` |
+| C3 | `hit_v2(k, mass, ...)`, `hit_beast_v2`, `hit_clip`, `mass_of` | `hit.light` (250 ms, a snap), `hit.medium` (the old 310 ms), `hit.heavy` (about 500 ms, the reaction a step late); the recoil sinks the hips and rocks back with a squash and never a stretch |
+| C4 | `idle_v3(f, stance, ...)`, `idle_clip(poses, size, slug)`, `size_of` | 6 key poses in 9 uneven steps: two breaths per loop (a shorter inhale, a held top, a slower exhale), the weight on the back foot for one breath and the front foot for the next, the unit's secondary action on `ctx["acc"]` (1 raised, -1 released); `idle.small` about 2.5 s, `idle.medium` 3.3 s, `idle.large` 4.6 s |
+| C5 | `attack_ms(family, length)`, `attack_timing` | `club`, `thrust`, `throw`, `sling`, `bow` at the small (680 ms, impact at 290) and `club`, `thrust`, `throw` at the heavy length (1230 ms, impact at 570): the same steps, total, impact step and hold step, so `durationMs` and `impactAt` never move; only the beat inside does |
+| C7 | `prop_fall(name, tempo, detach, start, v0, floor_z, ...)`, `on_body` | a helmet, hat or weapon that leaves the body flies in one ballistic arc from where it is, lands, hops once and turns onto its side; it never hangs over the head. A strapped helmet simply stays on |
+| C11 | `die_d8v2`, the `fall.d8` table | a flyer's death that ends in a crash; the meta's `fallFromMs` and `groundAtMs` tell the runtime when to drop the craft from its altitude (`docs/requests/motion-runtime-d8-fall.md`) |
+| C12 | `die_vehicle`, the `vehicle` table | a vehicle hops, hangs and drops back hard on a heavy timing scaled by mass |
+| C10 | `vary(slug, key, lo, hi)`, `tempo_for` | per troop and deterministic: each table's tempo, the D1 arc's height and length; with the variants and end poses, two troops of an age do not die alike side by side |
+| | `die_clip(poses, name, slug, height, ...)`, `die_meta_v2` | the death clip on its table's sequence (8 unique poses, the shipped budget), the dust poof on the contact step, the KO stars two steps later, `contactStep` and `maxTurnDeg` in the meta |
+| | `check_contract_v2` | `check_contract` for a unit on the tables |
+
+A clip on a table writes `timing` (`"die.d1.back"`) and `tempo` in its meta. `check_timing.mjs` then holds it to the
+table: every step is `round(ms x tempo)` with the tempo in the table's range (1 for attacks), an idle plays the table's
+sequence, an attack's impact and hold steps are the table's, a death's dust poof starts on its contact step and its
+`maxTurnDeg` stays under the table's limit. Only such a clip may change its idle, hit or die length against the ref
+(the sim never reads them; the runtime lies a body for `DEATH_LIE_MS` after its clip ends); an attack never may.
+Worked examples: `units/bonker.py` (D1 back, light hit, idle), `units/tuskback.py` (heavy death on the belly, heavy
+hit), `units/pebbler.py` (the sling beat). Tuskback's new hit and death render only with `AGEBORN_TUSKBACK_V2=1`:
+its Woolly Tuskback skin must keep the unit's clips, and the look gate measures a skin against its unit's sheet, which
+the shipped woolly sheet already exceeds by 5.7%, so no woolly render passes until that budget is settled.
+
+A heavy body is longer in the leg than it is deep in the barrel, so folded legs cannot fit under it: place the hooves
+with `gait.solve` (the forearms fold in front of the chest, the hinds behind the rump) and keep every part above about
+-3 lu on every death frame. A part far below the ground is cut off by the canvas (the render warns "silhouette touches
+the canvas edge").
+
 ## Data the pipeline writes besides pixels (art round W0)
 
 Each model is opened once per art round, so every render writes what the game needs about its frames in the
