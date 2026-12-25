@@ -5,6 +5,9 @@ Branch `d3-sim-b` from `main-ipy06f` at 6159b8b (M0 merged: `src/contracts/conte
 
 ## Status (newest first)
 
+- 2026-12-25 ~15:30 UTC: **Review round 2** checked 23f34d6, pushed before round 1's answer; both items and the nits
+  were fixed in 7f3bf659. Re-checked on a trial merge with `main-ipy06f` at 06266742: `src/sim`, `src/ai` and
+  `src/content` green (119 files, 1,931 tests), the only conflict `docs/decisions.md`. K3a is not on `main-ipy06f` yet.
 - 2026-12-25 ~14:00 UTC: **Review round 1 answered** (see "Answers to review round 1"). The drop-1 and drop-2 digests
   are gone from the inert test (structural checks kept and widened); mirror, order and twin tests for heal tags, the
   pulse status, the splash stagger and primed; a mech-wall order test; the splash stagger guarded to splash shots.
@@ -27,7 +30,8 @@ Branch `d3-sim-b` from `main-ipy06f` at 6159b8b (M0 merged: `src/contracts/conte
 | 702e6f0b | The six rules, their hooks, 55 tests, this report, the decisions entry |
 | 65780637 | The 80-unit battle with pinned event counts (56 tests) |
 | 172c7039, 23f34d6d | Report: full suite and build results |
-| (this push) | Review round 1: items 1 and 2 and the nits |
+| 7f3bf659 | Review round 1: items 1 and 2 and the nits |
+| (this push) | Report: round 2 answered |
 
 ## How to use each kind (for CONTENT-3, VIEW-3, AI-3, GATES-3)
 
@@ -174,6 +178,10 @@ New files: `src/sim/sig3bRules.ts`, `src/sim/primed.ts`, `src/sim/systems/hardli
 - **Nit, `line` and `gateZone`:** `splashStagger` now checks `imp.area === 'splash'` itself (same hook), with a test.
 - **Nit, the status pulse's freeze:** noted below for readers of the rules.
 - **Nit, the merge note:** on the d3-sim-a merge I keep both `observe.ts` lines, A's then mine.
+
+## Answers to review round 2
+
+Round 2 checked 23f34d6, before round 1's answer. Items 1 and 2 and both nits are in 7f3bf659 (see round 1 above).
 
 ## Questions for the lead
 
