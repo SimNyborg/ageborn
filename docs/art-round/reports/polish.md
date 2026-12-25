@@ -1577,7 +1577,8 @@ them out.
 - **Job 12** (through `heavy.sh`, on eded276 plus the job's commits): `tsc --noEmit` passes; eslint passes on the
   changed scripts; `src/render`, `src/ui/hud`, `src/visuals`, `src/dev`: 5,327 passed; `skyFlocks.test.ts` 2/2. e2e
   `hud`, `camera`, `showcase` (Chromium, against e467d23's production build): 34 passed in 2.8 min. Item 3: `src/ui`
-  991 passed (with the fade's test, since set aside); `portraitPx.test.tsx` 18/18 on b877506; tsc and eslint pass.
+  991 passed (with the fade's test, since set aside); `portraitPx.test.tsx` 18/18 on b877506; tsc and eslint pass;
+  e2e `boot`, `ux`, `onboarding`, `flows`, `customize`, `ui-budget` against b877506's production build: 308 passed.
 
 ## Commits
 
