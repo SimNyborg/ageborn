@@ -21,7 +21,8 @@ Branch `d3-sim-b` from `main-ipy06f` at 6159b8b (M0 merged: `src/contracts/conte
 | Commit | What |
 |---|---|
 | 702e6f0b | The six rules, their hooks, 55 tests, this report, the decisions entry |
-| (this push) | The 80-unit battle with pinned event counts (56 tests) |
+| 65780637 | The 80-unit battle with pinned event counts (56 tests) |
+| (this push) | Report: full suite and build results |
 
 ## How to use each kind (for CONTENT-3, VIEW-3, AI-3, GATES-3)
 
@@ -133,6 +134,7 @@ New files: `src/sim/sig3bRules.ts`, `src/sim/primed.ts`, `src/sim/systems/hardli
 
 - `npx tsc -p tsconfig.json --noEmit`, `npx tsc -p tsconfig.node.json --noEmit`, `npx eslint src/sim`: clean.
 - `npx vitest run src/sim src/ai src/content src/render`: 158 files, 2,857 tests green (goldens 01-18 included).
+- Whole suite `npx vitest run`: 475 files, 10,222 tests green (2 skipped, as on the base). `npm run build`: green.
 - Saves: no save change (`SAVE_VERSION` stays 17; no field of `SaveDoc` touched). `SIM_VERSION` stays 10.0.0.
 
 ## What waits, and for what
