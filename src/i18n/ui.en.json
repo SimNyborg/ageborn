@@ -482,6 +482,12 @@
       "blockedFix": "Open War Plan"
     },
     "army": {
+      "cosmicDeck": {
+        "title": "Your Cosmic deck",
+        "body": "The Cosmic joined the Future. These were your Cosmic picks: put them in this loadout?",
+        "use": "Use",
+        "keep": "Keep mine"
+      },
       "title": "Army",
       "undo": "Undo",
       "undoNone": "Nothing to undo",
@@ -978,6 +984,11 @@
     },
     "dex": {
       "title": "Card Album",
+      "crew": {
+        "city": "The City",
+        "fleet": "The Fleet",
+        "moon": "The Moon"
+      },
       "found": "{n}/{max} found",
       "percent": "{pct}%",
       "complete": "Complete",

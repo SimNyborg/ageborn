@@ -100,6 +100,8 @@ export const LEVY_VISUALS: readonly { id: string; age: AgeId; infantry: string }
   // Future wave: the Mech Bay's levy, drawn from the Future heavy Common (CONTENT_PLAN 5.7)
   { id: 'mini_mech', age: 'future', infantry: 'walker_mech' },
   { id: 'star_recruit', age: 'cosmic', infantry: 'star_legionnaire' },
+  // Queue item 15's merged Future (behind its switch): the Shuttle Pad's gunner, the Lens Ranger's clone (design 3.7)
+  { id: 'ride_along', age: 'future', infantry: 'ion_ranger' },
 ];
 
 /**

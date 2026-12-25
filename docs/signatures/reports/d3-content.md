@@ -91,3 +91,13 @@ rule.
   orchestrator merges it before C3a. The two `poseDrops.test.ts` failures remain on this branch until then.
 - `npm run lint` now reports `no-explicit-any` in seven files under `docs/design-history/item55-audit-2/` and
   `docs/reviews/d1r2-ui/` that came in with the merge; not mine, and lint on `src` and `tests` is clean.
+
+## Round 3 (merge with main-ipy06f b4be0cc0)
+
+- REVIEW-D3S round 2's FIX (ruling 14.1 CONTENT-3 3) is the round-2 push 2dd95d84. GATES-3's integrity test reads
+  `carpet` only as a variant for the count, not as a chip key, so it needs no change.
+- Merged origin/main-ipy06f b4be0cc0 (merge15 phase 1, K3b, AI-3). One conflict in `src/content/drops.ts` (imports
+  and the `contentFor` doc), both sides kept. `contentFor({ signatures: 3, merge15: true })` compiles and validates
+  (hash `1ca14df7`, Modern signed). The live, drop-1 and drop-2 hash pins still hold.
+- Checks: typecheck and lint clean; full suite 10,598 passed, 2 failed (the known `poseDrops.test.ts` pair, ruling 4),
+  3 skipped; `npm run build` passes.

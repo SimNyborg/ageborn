@@ -9,6 +9,7 @@ import { flattenStrings, i18n } from '@/i18n';
 import strings from '@/i18n/content.en.json';
 import { SIGNATURE_DROP_IDS, contentFor, signatureStringKeys } from '../drops';
 import { mintContentFor } from '../mint';
+import { MERGE15_AGE_KEYS } from '../raw/merge15';
 import { ranks } from '../raw/ranks';
 import {
   THEMED_AGES,
@@ -86,6 +87,10 @@ function referencedKeys(): string[] {
   keys.push(...Object.values(content.ranks.armyKeys));
   // A18.17.9: the signature drops behind the release switch (their cards, keywords, formations and lore lines)
   for (const drop of SIGNATURE_DROP_IDS) keys.push(...signatureStringKeys(contentFor({ signatures: drop }), drop));
+  // Queue item 15: the Future and Cosmic merge behind its switch (the variants' and the levy's texts, the age lines)
+  const merged = contentFor({ signatures: 0, merge15: true });
+  for (const d of [...Object.values(merged.units), ...Object.values(merged.turrets), ...Object.values(merged.forts)]) keys.push(d.nameKey, d.descKey);
+  keys.push(...Object.values(MERGE15_AGE_KEYS));
   // Queue item 42: the Mints behind the LIVE_MINT switch
   for (const f of Object.values(mintContentFor().forts)) keys.push(f.nameKey, f.descKey);
   return [...new Set(keys)].sort();

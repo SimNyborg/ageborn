@@ -187,21 +187,30 @@ const AGE_LIST: readonly AgeId[] = (Object.values(ageScale) as RawAgeScale[]).so
  * windows of 1, 2 and 4 ages use their own clocks. The tutorial alone skips ages and keeps its
  * five-age run and retimed thresholds (onboarding match 1 is unchanged).
  */
-export const formats: Record<FormatId, FormatDef> = {
-  tutorial: {
-    id: 'tutorial',
-    kind: 'tutorial',
-    ages: ['stone', 'medieval', 'gunpowder', 'modern', 'future'],
-    overdriveMs: null,
-    siegeMs: null,
-    finalBellMs: null,
-    retreatAfterMs: null,
-    // A8 beat times kept under the A18.3.2 XP sources (retimed 2026-09-29; A17 values 680 / 690 / 520 / 700)
-    xpToNextOverride: [610, 580, 390, 900],
-  },
-  ...windowFormats(AGE_LIST),
-  ...untimedFormats(AGE_LIST),
-};
+export const formats: Record<FormatId, FormatDef> = formatsFor(AGE_LIST);
+
+/**
+ * Every format over an age list (the live one is {@link formats}): the tutorial's scripted run, every window of every
+ * length in {@link WINDOW_CLOCKS} and the Last Base Standing windows. Item 15's merged content (`raw/merge15`) builds
+ * its formats from its own seven-age list with it, so a window that reached the Cosmic Age is simply not generated.
+ */
+export function formatsFor(ageList: readonly AgeId[]): Record<FormatId, FormatDef> {
+  return {
+    tutorial: {
+      id: 'tutorial',
+      kind: 'tutorial',
+      ages: ['stone', 'medieval', 'gunpowder', 'modern', 'future'],
+      overdriveMs: null,
+      siegeMs: null,
+      finalBellMs: null,
+      retreatAfterMs: null,
+      // A8 beat times kept under the A18.3.2 XP sources (retimed 2026-09-29; A17 values 680 / 690 / 520 / 700)
+      xpToNextOverride: [610, 580, 390, 900],
+    },
+    ...windowFormats(ageList),
+    ...untimedFormats(ageList),
+  };
+}
 
 /**
  * DESIGN A2.6 role-default damage mods, in order. Multipliers in bp (10,000 = ×1.0).

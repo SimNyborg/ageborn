@@ -5,7 +5,7 @@ import { FixedClock } from '@/contracts/fakes/clock';
 import { MemoryStorage } from '@/save/storage';
 import { MemoryKeyValueStore } from '../eventLog';
 import { DEFAULT_CHOICE, FAKE_CHOICE, buildServices } from '../services';
-import { previewPrefix, previewStorage, seedPreviewSave, signatureDropFromUrl } from '../sigSwitch';
+import { isPreview, merge15FromUrl, previewFromUrl, previewPrefix, previewStorage, seedPreviewSave, signatureDropFromUrl } from '../sigSwitch';
 
 describe('the signatures dev switch (?dev=1&sig=1)', () => {
   it('reads the drop only with dev=1', () => {
@@ -73,4 +73,44 @@ describe('the signatures dev switch (?dev=1&sig=1)', () => {
     expect(store.getItem('ageborn.eventlog')).toBeNull();
     expect(store.getItem(`${previewPrefix(1)}ageborn.eventlog`)).not.toBeNull();
   }, 60_000);
+});
+
+describe('item 15’s merge preview (?dev=1&merge=1)', () => {
+  it('reads the flag only with dev=1, alone or with a drop; never in a production build', () => {
+    expect(merge15FromUrl('?dev=1&merge=1')).toBe(true);
+    expect(merge15FromUrl('?merge=1')).toBe(false);
+    expect(merge15FromUrl('?dev=1&merge=0')).toBe(false);
+    expect(merge15FromUrl('?dev=1&merge=1', false)).toBe(false);
+    expect(previewFromUrl('?dev=1&sig=2&merge=1')).toEqual({ drop: 2, merge15: true });
+    expect(previewFromUrl('?dev=1')).toEqual({ drop: 0, merge15: false });
+    expect(isPreview({ drop: 0, merge15: true })).toBe(true);
+    expect(isPreview({ drop: 0, merge15: false })).toBe(false);
+  });
+
+  it('keeps every preview’s save apart from the live game and from each other', () => {
+    const prefixes = [previewPrefix(1), previewPrefix(2), previewPrefix({ drop: 0, merge15: true }), previewPrefix({ drop: 2, merge15: true })];
+    expect(new Set(prefixes).size).toBe(4);
+    expect(previewPrefix({ drop: 2, merge15: false })).toBe(previewPrefix(2));
+    const base = new MemoryStorage();
+    base.setItem('ageborn.save.A', 'live');
+    const m = previewStorage(base, { drop: 0, merge15: true });
+    expect(m).not.toBe(base);
+    expect(seedPreviewSave(base, { drop: 0, merge15: true }, ['ageborn.save.A'])).toBe(true);
+    m.setItem('ageborn.save.A', 'merged');
+    expect(base.getItem('ageborn.save.A')).toBe('live');
+    expect(base.getItem('ageborn.m15/ageborn.save.A')).toBe('merged');
+  });
+
+  it('builds the merged content and meta bound to it, on its own and on a drop', async () => {
+    const clock = new FixedClock();
+    const choice = { ...DEFAULT_CHOICE, save: 'memory' as const, audio: 'fake' as const, art: 'fake' as const };
+    const m = await buildServices({ choice, clock, merge15: true });
+    expect(m.content).toBe(contentFor({ signatures: 0, merge15: true }));
+    expect(m.content.ages.cosmic).toBeUndefined();
+    expect((m.meta as { content?: unknown }).content).toBe(m.content);
+    const m2 = await buildServices({ choice, clock, signatures: 2, merge15: true });
+    expect(m2.content).toBe(contentFor({ signatures: 2, merge15: true }));
+    const live = await buildServices({ choice, clock, merge15: false });
+    expect(live.content).toBe(content);
+  });
 });
