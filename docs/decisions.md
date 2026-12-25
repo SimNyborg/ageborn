@@ -4474,3 +4474,17 @@ Skyline's needle ended 1.5-3 CSS px under the war bar at phone L and M, Desert A
   `docs/requests/polish-proof-framing.md`.
 - **The test holds REVIEW's floor**: `backdropFit.test.ts` fails a scene whose skyline comes within 8 lu of the bar on
   either phone size at any zoom. The desktop check uses the live desktop insets.
+
+## The Cosmic sky's "kites" are gone from main; a test keeps them out (Track POLISH, job 12; WP4 visuals; 2026-12-25)
+
+REVIEW-2's verdicts on cloud worker C's scenes saw pale V shapes, "kites", fly over Ringed Giant and Nebula Shipyard
+at every pan, as REVIEW had over Basalt Moon. They are the code star-manta flocks of `extraAmbient`
+(`src/visuals/backdrops/lighting.ts`: a diamond body with a trailing line). Main already removed them for the whole
+Cosmic age in 89f6c92 (WORLD-D's R3 batch). REVIEW-2 judged worker C's branch 3727cce, which forks from the freeze
+9dc22c4, before that commit. C's branch does not touch `lighting.ts`, so merging it keeps them out.
+- No runtime change in job 12. The board compares the same tree with and without the flocks: three scenes, phone L/M/R
+  and desktop, at two moments.
+- **`skyFlocks.test.ts` guards it**: no flocks over an age whose scenes are all in space (`SPACE_SCENES`), and flocks
+  still over every age with air. With the flocks restored the first case fails.
+- The faint mist banks (alpha 0.10-0.12, in the mid layer near the horizon) still drift in the Cosmic age. They read as
+  dust haze and REVIEW has not raised them, so they stay.
