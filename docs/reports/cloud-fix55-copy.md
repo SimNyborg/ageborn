@@ -21,6 +21,8 @@ No voiced line was changed: none of the changed keys is in `src/audio/voice.gen.
 
 ### V7: renames for the owner's veto
 
+(Updated in push 2: three names replaced after the web check, and the fourteen age quote names. The table is the current list.)
+
 Every name changed in this push, old -> new. The owner can veto any line; the old name then comes back as a one-line change.
 
 | Area | Old | New |
@@ -29,9 +31,9 @@ Every name changed in this push, old -> new. The owner can veto any line; the ol
 | Arena | Neon Harbor | Glass Docks |
 | Arena | Orbital Ring | Ring Road |
 | Arena | Chrono Rift | Closing Time |
-| Banner | Frostfang / Neon / Starfield / Rift | Mammoth Tusk / Dock Light / Planet Ring / Last Orders |
+| Banner | Frostfang / Neon / Starfield / Rift | Mammoth Tusk / Dock Light / Lap Marker / Last Orders |
 | Power | Black Hole | Vacuum |
-| Power | Solar Flare | Sunburn |
+| Power | Solar Flare | Sunny Spell |
 | Power | Nanite Surge | House Call |
 | Power | EMP Blackout | Power Cut |
 | Power | Drone Swarm | Air Mail |
@@ -58,7 +60,7 @@ Every name changed in this push, old -> new. The owner can veto any line; the ol
 | Base skin | Nebula Ark | Ribbon Rocket |
 | Base skin | Asteroid Citadel | Hover Rock |
 | Base skin | Solar Sail Ark | Sunflower Rocket |
-| Flag | Ember / Dawn / Lightning / Wyvern / Phoenix | Campfire / Sun over Hills / Thundercloud / Green Dragon / Kiln Bird |
+| Flag | Ember / Dawn / Lightning / Wyvern / Phoenix | Campfire / Sun over Hills / Thundercloud / Spadetail / Kiln Bird |
 | Backdrop | Starry Night | Clear Night |
 | Avatar bg | Neon Skyline / Nebula / Aurora | Dusk Towers / Star Nursery / Polar Night |
 | Avatar bg | Storm / Starfield / Time Vortex | Cloudburst / Planet Rise / Hourglass Spiral |
@@ -84,7 +86,7 @@ Name checks (web search, one query each): Glass Docks, Closing Time, Mammoth Pas
 - Whole vitest suite after the merge: 521 files passed, 1 skipped; 10,715 tests passed, 3 skipped.
 - `npm run build`: passes.
 - Captures (dev screen gallery), all fitting on one line with no clipping:
-  - `docs/reports/fix55-copy/vs-epithet-844.jpg`, `vs-epithet-1280.jpg`: "Never leaves her garden" and the rope line on the match-2 VS.
+  - `docs/reports/fix55-copy/vs-epithet-1280.jpg`: "Never leaves her garden" and the rope line on the match-2 VS. (The 844 capture was retaken in push 2: `vs-general-844.jpg`.)
   - `docs/reports/fix55-copy/conquest-epithet.jpg`: the epithet on the Conquest detail.
   - `docs/reports/fix55-copy/quotes-844.jpg`: the quote collection, names under the bubbles.
   - `docs/reports/fix55-copy/warpath-longest-name-844.jpg`: the longest level name, "Boomsworth Works Overtime" (25 characters against 22 before), placed in the level card at 844 px. It fits on one line.
