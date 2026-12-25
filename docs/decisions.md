@@ -4506,5 +4506,23 @@ REVIEW's two R3 Collection nits, after the lazy list shipped on the preview shee
   memory was equal), but on the slow phone it cut the scroll to 6.6-6.9 fps down and 3.2 back, against 10-12 and 11-17
   without it. That was two rounds each, with the jump change alone at 11-16 and 14-18.5. The likely cost: a second
   image, a layer and three renders per sharpening tile, on a software compositor. The patch and its test are kept for a
-  real-device trial (POLISH scratch `j12/sharpen-fade.patch`). A cheaper form, such as fading only while the list
-  rests, needs the same slow-phone check before it ships.
+  real-device trial (POLISH scratch `j12/sharpen-fade.patch`). A cheaper form ships (5f03c2f, the entry below).
+
+## The sharpen cross-fade ships in a cheaper form; no mist over the Cosmic age (Track POLISH, job 12; WP4, WP5; 2026-12-25)
+
+Follow-ups to the two entries above, on the orchestrator's go and REVIEW's job 12 round 1 (review dcbb158).
+- **The cross-fade ships on screen and four at a time** (5f03c2f). A tile sharpening in its list's margin cuts, since
+  no one sees it, and at most `SHARPEN_MAX_AT_ONCE` (4) tiles fade at once; the rest cut. Otherwise it is the form
+  above: on the way up only, the picture under always goes on a timer, 120 ms. REVIEW's slow-phone gate (CPU x4, 844
+  x 390 on 3x, 300 px/s), two rounds against b877506:
+  - with the fade: 11.4 / 12.1 and 13.8 / 14.1 fps down and back;
+  - b877506: 11.4 / 14.3 and 12.2 / 15.7;
+  - no bare tile in either; the CPU x1 round trip's frame rate and memory are equal.
+  A jump shows up to 4 tiles fading at once over about 25 frames. The form where every tile faded stays out (6.6-6.9 /
+  3.2 fps).
+- **No mist banks in the Cosmic age** (a2a7974; REVIEW: drifting mist in a vacuum is a logic tell). Basalt Moon and
+  Ringed Giant stand on airless moons. Nebula Shipyard could keep a drift only as glowing nebula gas, and the code mist
+  is a grey, flat-bottomed bank, so it goes there too. The scene's own back strip already holds its nebula. A glowing
+  gas drift, if the shipyard wants one, belongs to the scene's own props (art/blender/world), where it can be lit and
+  tinted with the nebula. `skyFlocks.test.ts` now also fails mist over an age whose scenes are all in space, and checks
+  the ages with air keep theirs.
