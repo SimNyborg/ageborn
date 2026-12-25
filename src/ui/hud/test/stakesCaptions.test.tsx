@@ -14,8 +14,8 @@ import { installDom, type FakeElement } from '../../screens/test/dom';
 import type { HudStakes, HudViewBridge } from '../bridge';
 import type { HudCtx } from '../context';
 import { sampleHudModel } from '../samples';
-import { CAPTION_EDGE_CLEAR, StakesLayer } from '../Stakes';
-import { STAKES_CALL_MS, STAKES_CAPTION_COUNT_MS, STAKES_CAPTION_MS, STAKES_CAPTION_STORE, STAKES_CHIP_SETTLE_MS } from '../stakes';
+import { CAPTION_BADGE_GAP, CAPTION_EDGE_CLEAR, captionEdges, StakesLayer } from '../Stakes';
+import { callSeconds, STAKES_CALL_MS, STAKES_CAPTION_COUNT_MS, STAKES_CAPTION_MS, STAKES_CAPTION_STORE, STAKES_CHIP_SETTLE_MS } from '../stakes';
 
 const WIDTH = 844;
 
@@ -93,6 +93,8 @@ describe('the Siege caption', () => {
     // re-render once the host is mounted (the call's effect reads it), as the HUD does every tick
     mount(ctx(snap, () => 400));
     expect(q('hud-stakes-call')).not.toBeNull();
+    // the live count: the call can wait for another banner, so it says the seconds that are left (round 2 N2)
+    expect(q('hud-stakes-call')?.textContent).toContain('Siege in 25 s');
     for (let t = 100; t < STAKES_CALL_MS + STAKES_CHIP_SETTLE_MS; t += 100) {
       await wait(100);
       mount(ctx(snap, () => 400));
@@ -137,6 +139,29 @@ describe('the Last Stand caption', () => {
     expect(parseFloat(String(cap?.style['left']))).toBeGreaterThanOrEqual(CAPTION_EDGE_CLEAR);
   });
 
+  it('keeps clear of the edge badges on a notched phone (47 px safe-area inset, review round 2)', async () => {
+    // the badges' own CSS: max(20px, inset + 12px) from each side, 44 px wide
+    const inset = 47;
+    const at = Math.max(20, inset + 12);
+    const probe = (el: FakeElement | null, left: number): void => {
+      if (el) el.getBoundingClientRect = () => ({ x: left, y: 0, top: 0, left, right: left + 44, bottom: 1, width: 44, height: 1 });
+    };
+    let x = CAPTION_EDGE_CLEAR + 30; // clear of the fixed column, inside the notched badge's
+    mount(ctx(snap, () => x));
+    probe(container.querySelector('.hud-stakes-edge.is-left'), at);
+    probe(container.querySelector('.hud-stakes-edge.is-right'), WIDTH - at - 44);
+    await wait(100);
+    mount(ctx(snap, () => x));
+    expect(q('hud-stakes-caption')).toBeNull();
+    const lo = at + 44 + CAPTION_BADGE_GAP;
+    x = lo + 20;
+    mount(ctx(snap, () => x));
+    await wait(50);
+    const cap = q('hud-stakes-caption');
+    expect(cap?.getAttribute('data-caption')).toBe('lastStand');
+    expect(parseFloat(String(cap?.style['left']))).toBeGreaterThanOrEqual(lo);
+  });
+
   it('hides while the post is out of view, runs its time only on screen, and counts only after 2 s there', async () => {
     let x = 400;
     mount(ctx(snap, () => x));
@@ -174,5 +199,44 @@ describe('the Last Stand caption', () => {
     await wait(50);
     expect(q('hud-stakes-caption')).toBeNull();
     expect(counted()['lastStand']).toBeUndefined();
+  });
+});
+
+describe('the caption edges and the call count', () => {
+  it('take the badge columns from their real boxes, safe-area inset included, never less than the fixed clearance', () => {
+    expect(captionEdges(844, null, null)).toEqual({ lo: CAPTION_EDGE_CLEAR, hi: 844 - CAPTION_EDGE_CLEAR });
+    const box = (left: number) => ({ left, top: 0, width: 44, height: 1 });
+    // no inset: the badges sit at 20 px, inside the fixed clearance
+    expect(captionEdges(844, box(20), box(780))).toEqual({ lo: CAPTION_EDGE_CLEAR, hi: 844 - CAPTION_EDGE_CLEAR });
+    // a 47 px inset on both sides: badges at 59 px
+    expect(captionEdges(844, box(59), box(844 - 59 - 44))).toEqual({ lo: 59 + 44 + CAPTION_BADGE_GAP, hi: 844 - 59 - 44 - CAPTION_BADGE_GAP });
+  });
+
+  it('counts the Siege call live, in whole seconds rounded up', () => {
+    const at = (inMs: number): HudStakes => ({ siege: { inMs, meCrumbles: true, foeCrumbles: false, crack: false }, foeLastStand: null, foeReach: null, blast: null });
+    expect(callSeconds(at(30_000))).toBe(30);
+    expect(callSeconds(at(29_001))).toBe(30);
+    expect(callSeconds(at(21_500))).toBe(22);
+    expect(callSeconds(at(200))).toBe(1);
+    expect(callSeconds(null)).toBe(1);
+  });
+
+  it("mirrors the edge badges' placement in its probes", async () => {
+    // Node's fs without Node's types in the app's tsconfig (as trayNames.test.ts does); vitest empties CSS imports
+    const fs = (await import(/* @vite-ignore */ ['node', 'fs'].join(':'))) as { readFileSync(path: URL, enc: string): string };
+    const read = (f: string): string => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+    const rule = (css: string, sel: string, prop: string): string => {
+      const at = css.indexOf(`${sel} {`);
+      expect(at).toBeGreaterThanOrEqual(0);
+      const body = css.slice(at, css.indexOf('}', at));
+      const m = new RegExp(`\\b${prop}:\\s*([^;]+);`).exec(body);
+      expect(m, `${sel} ${prop}`).not.toBeNull();
+      return m?.[1]?.trim() ?? '';
+    };
+    const hud = read('hud.css');
+    const stakes = read('stakes.css');
+    expect(rule(stakes, '.hud-stakes-edge.is-left', 'left')).toBe(rule(hud, '.hud-badge-left', 'left'));
+    expect(rule(stakes, '.hud-stakes-edge.is-right', 'right')).toBe(rule(hud, '.hud-badge-right', 'right'));
+    expect(rule(stakes, '.hud-stakes-edge', 'width')).toBe(rule(hud, '.hud-badge', 'width'));
   });
 });

@@ -405,11 +405,12 @@ class SiegeLine implements CustomFx {
 
 /**
  * A rope front's chevron, on the troops' ground line (y 0 is their feet), a little behind it so its lower tip stays
- * above the tray on a phone (measured at 844x390: feet at y 284, the tray's top at 296, scale 0.9; review FIX 3), and
- * this far ahead of the front troop so the leading troop does not hide it.
+ * above the tray on a phone (measured at 844x390: feet at y 284, the tray's top at 296, scale 0.9; review FIX 3), its
+ * point this far ahead of the front troop's centre: at the leading foot, drawn over the troops by the view (round 2
+ * N1), so it reads as that troop's marker and not as a mark inside the enemy.
  */
 const FRONT_Y = -6;
-const FRONT_AHEAD = 30;
+const FRONT_AHEAD = 24;
 
 class SiegeFront implements CustomFx {
   private readonly g = new Graphics();

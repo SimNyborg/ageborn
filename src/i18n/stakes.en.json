@@ -2,7 +2,7 @@
   "stakes": {
     "banner": {
       "overdriveSub": "Gold ×2 · Troops lost at your gate hurt your base",
-      "siegeCall": "Siege in 30 s",
+      "siegeCall": "Siege in {s} s",
       "siegeCallSub": "The side in its own half crumbles"
     },
     "siege": {

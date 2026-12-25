@@ -407,3 +407,24 @@
 .hud[data-reduce-motion='true'] .hud-stakes-cap {
   animation: none;
 }
+
+/*
+ * Probes for the edge badges' columns: the same width and side offsets as `.hud-badge` with `.hud-badge-left/right`
+ * (hud.css, safe-area inset included), never seen. The Last Stand caption measures them to keep clear of the badges.
+ */
+.hud-stakes-edge {
+  position: absolute;
+  top: 0;
+  width: 44px;
+  height: 1px;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.hud-stakes-edge.is-left {
+  left: max(20px, calc(env(safe-area-inset-left) + 12px));
+}
+
+.hud-stakes-edge.is-right {
+  right: max(20px, calc(env(safe-area-inset-right) + 12px));
+}

@@ -129,7 +129,7 @@ before tuning (see questions).
 | Where | Text |
 |---|---|
 | Overdrive banner, second line | Gold ×2 · Troops lost at your gate hurt your base |
-| Siege call | Siege in 30 s / The side in its own half crumbles |
+| Siege call | Siege in {s} s (the seconds left) / The side in its own half crumbles |
 | Verdict chip | Your half: you'd crumble · Their half: they'd crumble · Too close: both crumble |
 | Chip, screen reader | If Siege began now: {state} |
 | Caption, their Last Stand armed | Their Last Stand is armed. Troops inside the band will be blasted. |
@@ -191,6 +191,24 @@ Screenshots: `docs/reports/img/depth-stakes/r1-fronts-844.png` (the fronts above
 `docs/reports/img/depth-stakes/r1-caption-laststand-844.png` (the caption clear of the left edge column).
 
 The open SK14 question stays with the lead, as the review says.
+
+### Review round 2 (REVIEW-3 FIX, one item, two nits)
+
+1. **The Last Stand caption keeps clear of the edge badges on a notched phone.** The stakes layer now holds two
+   invisible probes with the badges' own CSS (`max(20px, calc(env(safe-area-inset-left) + 12px))`, 44 px wide), and the
+   caption's free band starts 14 px past the probe's real box (`captionEdges` in `Stakes.tsx`; the fixed 78 px stays as
+   the floor). Tests: the band with no inset and with a 47 px inset, the component with the probes at a 47 px inset
+   (the post inside the notched badge's column gets no caption; once clear, the caption starts at 117 px), and a check
+   that the probes' CSS stays the same as the badges' rules in `hud.css`. In the browser, with the badges moved to
+   59 px as a 47 px inset puts them, the caption starts at 117 px.
+2. **N1: the fronts are drawn over the troops** (the health-bar layer), their point at the leading troop's front foot,
+   so the leading troop no longer hides its own chevron. At contact the two chevrons meet as a small diamond over the
+   feet. Still above the tray on the phone.
+3. **N2: the Siege call shows the live count**: "Siege in {s} s" with the seconds left, so a call that waited for
+   another banner says 25 s rather than 30 s (`callSeconds` in `stakes.ts`, tested).
+
+Screenshots: `docs/reports/img/depth-stakes/r2-caption-notch-844.png` (badges at a 47 px inset, the caption clear of
+them) and `docs/reports/img/depth-stakes/r2-fronts-844.png` (the fronts over the troops at contact).
 
 ## Decisions where the design left a choice
 

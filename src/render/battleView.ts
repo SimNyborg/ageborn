@@ -647,7 +647,7 @@ export class BattleView {
     });
     this.markers = new MountMarkers(o.labelFactory ?? textLabelFactory, o.mountLabel);
     this.sigOverlay = new SignatureOverlay(this.signatureHost(), this.mapper.sig, signatureTuning(this.feel));
-    this.stakesLayer = o.stakes ? new StakesOverlay({ art: o.art, ground: this.layers.ground, mySide: this.mySide, reduce: () => this.settings.reduceMotion, lite: () => this.preset === 'lite', team: () => this.settings.teamPreset }) : null;
+    this.stakesLayer = o.stakes ? new StakesOverlay({ art: o.art, ground: this.layers.ground, over: this.layers.bars, mySide: this.mySide, reduce: () => this.settings.reduceMotion, lite: () => this.preset === 'lite', team: () => this.settings.teamPreset }) : null;
 
     const st = this.sim.state;
     // A match starts (review 2, Safari memory): the art the menus left decoded that this match does not

@@ -23,10 +23,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { HudCtx } from './context';
 import { HornIcon } from './icons';
-import { captionWanted, noteCaption, readCaptionCounts, STAKES_BLAST_MS, STAKES_CALL_MS, STAKES_CAPTION_COUNT_MS, STAKES_CAPTION_MS, STAKES_CHIP_SETTLE_MS, stakesHudView, type CaptionCounts, type SiegeVerdict, type StakesCaptionId } from './stakes';
+import { callSeconds, captionWanted, noteCaption, readCaptionCounts, STAKES_BLAST_MS, STAKES_CALL_MS, STAKES_CAPTION_COUNT_MS, STAKES_CAPTION_MS, STAKES_CHIP_SETTLE_MS, stakesHudView, type CaptionCounts, type SiegeVerdict, type StakesCaptionId } from './stakes';
 import './stakes.css';
 
-interface Box {
+export interface Box {
   left: number;
   top: number;
   width: number;
@@ -68,30 +68,56 @@ function Crack() {
 /** The Last Stand caption's arrow points at the marker post's top, this high above the ground (lu; the art's post). */
 const CAPTION_POST_LU = 104;
 /**
- * The screen's edge columns the caption keeps clear of (px from each side): the off-screen badges stand there
- * (Minimap.tsx: 44 px at 20 px from the edge, plus their chevron and ring), review FIX 2.
+ * The screen's edge columns the caption keeps clear of (px from each side) at the least: the off-screen badges stand
+ * there (Minimap.tsx: 44 px at 20 px from the edge, plus their chevron and ring), review FIX 2.
  */
 export const CAPTION_EDGE_CLEAR = 78;
+/** Room kept between an edge badge's box and the caption (the badge's ring and chevron reach past its box). */
+export const CAPTION_BADGE_GAP = 14;
+
+export interface CaptionEdges {
+  /** The caption's box stays within [lo, hi] (px from the HUD's left). */
+  lo: number;
+  hi: number;
+}
+
+/**
+ * The caption's free band between the edge-badge columns. `left` and `right` are the badge columns' real boxes (the
+ * probes that carry the badges' own CSS, safe-area inset included: review round 2 FIX 1); without them the fixed
+ * clearance applies.
+ */
+export function captionEdges(width: number, left: Box | null, right: Box | null): CaptionEdges {
+  const lo = Math.max(CAPTION_EDGE_CLEAR, left ? left.left + left.width + CAPTION_BADGE_GAP : 0);
+  const hi = Math.min(width - CAPTION_EDGE_CLEAR, right ? right.left - CAPTION_BADGE_GAP : width);
+  return { lo, hi };
+}
+
+/** The badge columns' boxes, from the probes in the stakes layer. */
+function edgesOf(hud: HTMLElement): CaptionEdges {
+  const width = hud.clientWidth || 0;
+  return captionEdges(width, boxIn(hud.querySelector('.hud-stakes-edge.is-left'), hud), boxIn(hud.querySelector('.hud-stakes-edge.is-right'), hud));
+}
 
 /** The marker post stands where the caption can point at it: on screen, outside the edge-badge columns. */
-function postInView(c: HudCtx, edgeP: number | null, width: number): boolean {
+function postInView(c: HudCtx, edgeP: number | null, e: CaptionEdges): boolean {
   const pt = edgeP !== null ? c.view?.laneScreen?.(edgeP) : null;
-  return !!pt && pt.x >= CAPTION_EDGE_CLEAR + 16 && pt.x <= width - CAPTION_EDGE_CLEAR - 16;
+  return !!pt && pt.x >= e.lo + 16 && pt.x <= e.hi - 16;
 }
 
 /** Places the Last Stand caption beside the marker post; false (hide it) while the post is out of view. */
 function placeLastStand(el: HTMLElement, c: HudCtx, edgeP: number | null): boolean {
   const hud = el.closest<HTMLElement>('.hud');
-  const width = hud?.clientWidth ?? 0;
-  if (edgeP === null || !postInView(c, edgeP, width)) return false;
+  if (!hud) return false;
+  const e = edgesOf(hud);
+  if (edgeP === null || !postInView(c, edgeP, e)) return false;
   const pt = c.view?.laneScreen?.(edgeP);
   if (!pt) return false;
   const toward = c.view?.laneScreen?.(edgeP - 50);
   const left = toward ? toward.x < pt.x : true;
   const w = el.offsetWidth || 0;
   const h = el.offsetHeight || 0;
-  const lo = CAPTION_EDGE_CLEAR;
-  const hi = Math.max(lo, width - CAPTION_EDGE_CLEAR - w);
+  const lo = e.lo;
+  const hi = Math.max(lo, e.hi - w);
   const x = Math.max(lo, Math.min(hi, left ? pt.x + 18 - w : pt.x - 18));
   el.style.left = `${Math.round(x)}px`;
   el.style.top = `${Math.round(Math.max(6, pt.y - CAPTION_POST_LU * pt.scale - h - 12))}px`;
@@ -227,7 +253,7 @@ export function StakesLayer(p: { c: HudCtx }) {
     const busy = hud.querySelector('.hud-moment') || hud.querySelector('[data-testid="hud-power-hint"]') || el.ownerDocument.querySelector('[data-testid="tutorial-bubble"]');
     if (busy) return;
     // only while its marker post is clear of the screen's edge-badge columns, so the caption can point at it
-    if (want === 'lastStand' && !postInView(c, edgeP, hud.clientWidth)) return;
+    if (want === 'lastStand' && !postInView(c, edgeP, edgesOf(hud))) return;
     if (want === 'siege' && !(callDone && chipShown)) return;
     capCounted.current = false;
     setCap({ id: want, seq: ++capSeq.current });
@@ -272,9 +298,12 @@ export function StakesLayer(p: { c: HudCtx }) {
   const pct = Math.max(0, Math.min(100, c.m.me.baseHpBp / 100));
   return (
     <div ref={host} class="hud-stakes" data-testid="hud-stakes">
+      {/* invisible probes with the edge badges' own placement (safe-area inset included): the caption keeps clear */}
+      <i class="hud-stakes-edge is-left" aria-hidden="true" />
+      <i class="hud-stakes-edge is-right" aria-hidden="true" />
       {callOn ? (
         <div class="hud-moment hud-moment-phase hud-stakes-call ui-rm-own" data-testid="hud-stakes-call" role="status">
-          <div class="hud-moment-title">{t('stakes.banner.siegeCall')}</div>
+          <div class="hud-moment-title">{t('stakes.banner.siegeCall', { s: callSeconds(snap) })}</div>
           <div class="hud-moment-sub">{t('stakes.banner.siegeCallSub')}</div>
         </div>
       ) : null}

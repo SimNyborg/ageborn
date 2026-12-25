@@ -47,6 +47,11 @@ export interface StakesHudSnapshot {
 export interface StakesOverlayOptions {
   art: ArtProvider;
   ground: Container;
+  /**
+   * Where the rope fronts go: a layer over the troops, so the leading troop's feet never hide its side's chevron
+   * (review round 2 N1). Without it they go on the ground with the rest.
+   */
+  over?: Container;
   mySide: Side;
   reduce: () => boolean;
   lite: () => boolean;
@@ -95,8 +100,10 @@ export class StakesOverlay {
       let d = this.decals.get(key);
       if (!d) {
         const view = w.make();
-        // under the troops' shadows and every other ground decal
-        this.o.ground.addChildAt(view.root, 0);
+        // a front over the troops (when there is such a layer); every band under the troops' shadows and every other
+        // ground decal
+        if (key.startsWith('front') && this.o.over) this.o.over.addChildAt(view.root, 0);
+        else this.o.ground.addChildAt(view.root, 0);
         d = { key, view, a: this.o.reduce() ? w.base : 0, to: w.base, base: w.base };
         view.root.alpha = d.a;
         this.decals.set(key, d);

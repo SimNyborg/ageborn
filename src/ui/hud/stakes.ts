@@ -105,3 +105,9 @@ export function noteCaption(id: StakesCaptionId, s: KeyStore | null = store()): 
   }
   return next;
 }
+
+/** The Siege call's live count (whole seconds, rounded up; 30 when the call shows on time, less if it waited). */
+export function callSeconds(s: HudStakes | null): number {
+  const ms = s?.siege?.inMs ?? 0;
+  return Math.max(1, Math.ceil(ms / 1000));
+}
