@@ -1891,7 +1891,8 @@ export class Brain {
     const horn = foe.lastStand === 'armed' || foe.lastStand === 'charging';
     const inBand = v.mine.filter((u) => !u.summoned && !u.levy && u.p >= LANE_MLU - e.lastStandRadius).length;
     // Starting needs the troops in the band; once holding (they walk back out of it), the hold lasts while the horn does.
-    const start = this.lsHoldSince !== null || (inBand > LS_BAND_TROOPS && v.now >= this.lsNextHold);
+    const band = this.cfg.kit?.rules.lastStandWide === true ? LAST_STAND_FOES - 1 : LS_BAND_TROOPS;
+    const start = this.lsHoldSince !== null || (inBand > band && v.now >= this.lsNextHold);
     const want = horn && start && foe.baseHpBp > LS_FINISH_BP;
     if (!want) {
       if (this.lsHoldSince !== null) this.lsNextHold = v.now + LS_HOLD_TICKS;

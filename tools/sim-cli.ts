@@ -102,7 +102,8 @@ Commands:
                   (SK3's levers to run) --seed 58001
   punish          item 58 change 3 (opponents that punish): the Arena 1 Home-power trace, the floor's guards, Last Stand
                   play and the tier A/B, the AI experiment rules of src/ai/rules.ts beside the live AI
-                  --parts trace,floor,stand,ab --ai-rules floor (the rules-on arm; default floor) --trace N (per trace
+                  --parts trace,floor,stand,ab --ai-rules floor (the rules-on arm; default floor) --floor-ablation (each
+                  floor rule alone in the floor guards) --trace N (per trace
                   cell; 20 smoke, 100 full) --matches N (per guard cell; 40, 200) --ab N (per A/B cell; 40, 800)
                   --level 7 --floor-level 1 --format short --seed 58301
   forts           fort gates (A16.14.9) with paired seeds: placebo, fort-AI and forced mirrors, fort AI value,
@@ -187,7 +188,7 @@ export const COMMAND_FLAGS: Record<string, readonly string[]> = {
   exploits: ['mode', 'matches', 'proxies', 'formats', 'tier', 'level', 'seed', 'a18', 'power-rows', 'lane', 'lane-matches', 'patch', 'signatures', 'variant'],
   strength: ['mode', 'matches', 'pairs', 'tiers', 'proxies', 'formats', 'general', 'level', 'seed', 'patch', 'signatures'],
   skill: ['mode', 'rows', 'matches', 'detect', 'robin', 'formats', 'level', 'floor-level', 'ai-rules', 'levers', 'seed', 'patch', 'signatures'],
-  punish: ['mode', 'parts', 'ai-rules', 'trace', 'matches', 'ab', 'level', 'floor-level', 'format', 'seed', 'patch', 'signatures'],
+  punish: ['mode', 'parts', 'ai-rules', 'floor-ablation', 'trace', 'matches', 'ab', 'level', 'floor-level', 'format', 'seed', 'patch', 'signatures'],
   rating: ['mode', 'matches', 'pairs', 'levels', 'offsets', 'formats', 'tier', 'general', 'pair-tiers', 'pair-level', 'level-points', 'players', 'battles', 'strength', 'seed'],
   forts: ['mode', 'rows', 'kinds', 'formats', 'matches', 'matches-full', 'card-matches', 'card-ages', 'tier', 'level', 'seed', 'raw', 'patch', 'signatures'],
   economy: ['days', 'seed', 'seeds', 'matches-per-day', 'formats', 'plan-days'],
@@ -461,6 +462,7 @@ export async function main(argv: readonly string[]): Promise<number> {
         ...d,
         parts: parts.length > 0 ? (parts as PunishPart[]) : d.parts,
         rules: rules.length > 0 ? rules : d.rules,
+        floorAblation: bool(a, 'floor-ablation', false),
         traceMatches: int(a, 'trace', d.traceMatches),
         guardMatches: int(a, 'matches', d.guardMatches),
         abMatches: int(a, 'ab', d.abMatches),

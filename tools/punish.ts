@@ -43,6 +43,8 @@ export interface PunishOptions {
   abMatches: number;
   /** Rules for the "with" seats of `trace`, `floor` and the rules-on side of the guards (default: the floor). */
   rules: readonly string[];
+  /** `floor` part: also run each floor rule alone (arms `home`, `counter`, `turrets`). */
+  floorAblation?: boolean;
   floorLevel: number;
   level: number;
   format: FormatId;
@@ -98,14 +100,16 @@ export function punishCells(o: Omit<PunishOptions, 'workers' | 'onProgress'>): C
     }
   }
   if (want.has('floor')) {
-    for (const [arm, r] of [['live', []], ['rules', o.rules]] as const) {
+    const arms: [string, readonly string[]][] = [['live', []], ['rules', o.rules], ...(o.floorAblation ? ([['home', ['floor-home']], ['counter', ['floor-counter']], ['turrets', ['floor-turrets']]] as [string, string[]][]) : [])];
+    for (const [arm, r] of arms) {
       if (arm === 'rules' && r.length === 0) continue;
-      for (const p of ['bait_wave', 'plain_wave'] as const) cells.push({ tag: `floor.${arm}.${p}.7`, a: proxy(p), b: bot(7, r), matches: o.guardMatches, level: o.level });
+      if (arm === 'live' || arm === 'rules') for (const p of ['bait_wave', 'plain_wave'] as const) cells.push({ tag: `floor.${arm}.${p}.7`, a: proxy(p), b: bot(7, r), matches: o.guardMatches, level: o.level });
       for (const t of [0, 1, 2]) for (const p of ['bait_switch', 'cheap_spam'] as const) cells.push({ tag: `floor.${arm}.${p}.${t}`, a: proxy(p), b: bot(t, r), matches: o.guardMatches, level: o.floorLevel });
     }
   }
   if (want.has('stand')) {
     for (const t of [3, 5, 7]) cells.push({ tag: `stand.${t}`, a: bot(t, ['last-stand']), b: bot(t), matches: o.guardMatches, level: o.level });
+    for (const t of [3, 5, 7]) cells.push({ tag: `stand4.${t}`, a: bot(t, ['last-stand-4']), b: bot(t), matches: o.guardMatches, level: o.level });
   }
   if (want.has('ab')) {
     for (const t of [2, 4, 6]) cells.push({ tag: `ab.interp.${t}`, a: bot(t, ['ab-counter']), b: bot(t), matches: o.abMatches, level: o.level });
@@ -250,7 +254,7 @@ export interface PunishData {
   trace: TraceRow[];
   h2h: Record<string, H2H>;
   guards: { id: string; arm: string; gap: Estimate }[];
-  stand: { tier: number; rate: H2H; losses: { withRule: number; without: number } }[];
+  stand: { tier: number; variant: string; rate: H2H; losses: { withRule: number; without: number } }[];
   matches: number;
 }
 
@@ -299,22 +303,27 @@ export async function runPunish(o: PunishOptions, content: CompiledContent = gam
       tiers.flatMap((t) => by.get(`floor.${arm}.${a}.${t}`) ?? []),
       tiers.flatMap((t) => by.get(`floor.${arm}.${b}.${t}`) ?? []),
     );
-  for (const arm of ['live', 'rules']) {
-    if (!by.has(`floor.${arm}.bait_wave.7`)) continue;
-    const bw = gap(arm, 'bait_wave', 'plain_wave', [7]);
+  for (const arm of ['live', 'rules', 'home', 'counter', 'turrets']) {
+    if (!by.has(`floor.${arm}.bait_switch.0`)) continue;
+    if (by.has(`floor.${arm}.bait_wave.7`)) {
+      const bw = gap(arm, 'bait_wave', 'plain_wave', [7]);
+      guards.push({ id: 'bait_wave', arm, gap: bw });
+      checks.push({ id: `floor.${arm}.bait_wave`, metric: `Guard (${arm}): bait_wave minus plain_wave vs tier VII, points`, target: 'no better than today (+0.8 / +2.4)', value: pts(bw), verdict: 'info' });
+    }
     const bs = gap(arm, 'bait_switch', 'cheap_spam', [0, 1, 2]);
-    guards.push({ id: 'bait_wave', arm, gap: bw }, { id: 'bait_switch', arm, gap: bs });
-    checks.push({ id: `floor.${arm}.bait_wave`, metric: `Guard (${arm}): bait_wave minus plain_wave vs tier VII, points`, target: 'no better than today (+0.8 / +2.4)', value: pts(bw), verdict: 'info' });
+    guards.push({ id: 'bait_switch', arm, gap: bs });
     checks.push({ id: `floor.${arm}.bait_switch`, metric: `Guard (${arm}): bait_switch minus cheap_spam vs tiers 0-II (L${o.floorLevel}), points`, target: '≤ +5', value: pts(bs), verdict: 'info' });
   }
   const stand: PunishData['stand'] = [];
-  for (const t of [3, 5, 7]) {
-    const rs = by.get(`stand.${t}`);
-    if (!rs) continue;
-    const losses = standLosses(rs);
-    stand.push({ tier: t, rate: h2h(rs), losses });
-    const cut = losses.without > 0 ? ((losses.withRule - losses.without) * 100) / losses.without : Number.NaN;
-    checks.push({ id: `stand.${t}`, metric: `Last Stand play, tier ${t}: the rule vs the same tier without it; troops lost to the enemy horn`, target: 'troops lost −40%; win rate reported', value: `${rate(H[`stand.${t}`])}; lost ${losses.withRule} vs ${losses.without} (${fmtNum(cut, 0)}%)`, verdict: 'info' });
+  for (const [key, what] of [['stand', 'more than 6 troops in the band'], ['stand4', '4 or more troops in the band (variant)']] as const) {
+    for (const t of [3, 5, 7]) {
+      const rs = by.get(`${key}.${t}`);
+      if (!rs) continue;
+      const losses = standLosses(rs);
+      stand.push({ tier: t, variant: key, rate: h2h(rs), losses });
+      const cut = losses.without > 0 ? ((losses.withRule - losses.without) * 100) / losses.without : Number.NaN;
+      checks.push({ id: `${key}.${t}`, metric: `Last Stand play (${what}), tier ${t}: the rule vs the same tier without it; troops lost to the enemy horn`, target: 'troops lost −40%; win rate reported', value: `${rate(H[`${key}.${t}`])}; lost ${losses.withRule} vs ${losses.without} (${fmtNum(cut, 0)}%)`, verdict: 'info' });
+    }
   }
   for (const t of [2, 4, 6]) if (H[`ab.interp.${t}`]) checks.push({ id: `ab.interp.${t}`, metric: `A/B: tier ${t} with the interpolated counter depth vs itself live`, target: 'reported (a lever if > 50% with the interval above 50)', value: rate(H[`ab.interp.${t}`]), verdict: 'info' });
   const pairs = Object.keys(H).filter((t) => t.startsWith('ab.pair.'));

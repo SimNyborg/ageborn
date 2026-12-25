@@ -19,6 +19,8 @@
  * - `last-stand` (tier III+): while the enemy's Last Stand is armed or charging and more than 6 own troops stand within
  *   its radius of the enemy gate, the bot holds at the farthest flag (800 lu) for at most 15 s, and charges again once
  *   the stand has fired or the enemy base is at 15% or less.
+ * - `last-stand-4`: `last-stand` started at 4 or more own troops in the band (the count at which the bots fire their own
+ *   horn), an A/B variant of the design's "more than 6".
  * - `age-window` (item 58 change 1's AI term, tier V+): for 20 s after reaching a new age before the enemy, the push gate
  *   asks 0.75 of its usual army; while the enemy is ahead in age, the bot holds inside its turret cover until its own
  *   Ascension. Neither applies in Overdrive or Siege, where the gate is already at parity.
@@ -37,7 +39,7 @@ import { createBot } from './createBot';
 import { personalityFor } from './personalities';
 import { COUNTER_DEPTH_ALL, tierParams, type TierParams } from './tiers';
 
-export const AI_RULES = ['trace', 'floor', 'floor-home', 'floor-counter', 'floor-turrets', 'last-stand', 'age-window', 'ab-counter', 'ab-no-forts', 'ab-no-punish', 'ab-no-craft', 'ab-no-turret2'] as const;
+export const AI_RULES = ['trace', 'floor', 'floor-home', 'floor-counter', 'floor-turrets', 'last-stand', 'last-stand-4', 'age-window', 'ab-counter', 'ab-no-forts', 'ab-no-punish', 'ab-no-craft', 'ab-no-turret2'] as const;
 export type AiRuleId = (typeof AI_RULES)[number];
 
 /** The parsed switches the brain and controller read. */
@@ -47,6 +49,8 @@ export interface AiRules {
   floorCounter: boolean;
   floorTurrets: boolean;
   lastStand: boolean;
+  /** `last-stand-4`: the same play, started at 4 or more own troops in the band instead of more than 6. */
+  lastStandWide: boolean;
   ageWindow: boolean;
   abCounter: boolean;
 }
@@ -66,7 +70,8 @@ export function parseRules(list: readonly string[]): { rules: AiRules; tierOff: 
       floorHome: has('floor') || has('floor-home'),
       floorCounter: has('floor') || has('floor-counter'),
       floorTurrets: has('floor') || has('floor-turrets'),
-      lastStand: has('last-stand'),
+      lastStand: has('last-stand') || has('last-stand-4'),
+      lastStandWide: has('last-stand-4'),
       ageWindow: has('age-window'),
       abCounter: has('ab-counter'),
     },
