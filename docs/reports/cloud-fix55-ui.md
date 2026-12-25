@@ -1,0 +1,157 @@
+# Cloud builder FIX55-UI: item 55 P3 UI, icons, clipping and the last stubs
+
+Branch `fix55-ui`, from `origin/main-ipy06f`. Brief: `docs/design-history/item55-audit-2.md` section 5.3 (ui-1 S1, ui-2,
+ui-6, art-8, art-4, art-10's art, ui-12's Settings and dead code, ui-11).
+
+## Round 1
+
+READY FOR REVIEW: 2eb2e36f4decfc4c60abcaf46cf57999a9d27fcd all eight P3 items (ui-1, ui-2, ui-6, art-8, art-4, art-10, ui-12, ui-11), merged with origin/main-ipy06f; this report sits one commit above it
+
+Status: all eight items built, one commit each, with captures under `docs/reports/fix55-ui/`. No sim change: no
+golden, `SIM_VERSION`, save version or content data changed (one type union and its schema line lost a variant no item
+uses). No `package.json` or lockfile change. `origin/main-ipy06f` (with depth-stakes and depth-board) is merged in.
+
+| Item | Commit | What the player sees now |
+|---|---|---|
+| ui-1 Dust | `0bb15bf7` | a pale moonstone heap of fine grit with rarity flecks; one fleck catches the light on each counter tick |
+| ui-2 favicon | `d94fc4bc` | the emblem's shield and hourglass on slate, plus a 180 px home-screen icon |
+| ui-6 clipping | `3c7a6930` | no cut text in the Result recap on a phone; the selected tab scrolls into view, strips fade at a cut edge |
+| art-8 power cards | `49a857b2` | nine cards show the moment the power lands, drawn from the age's props |
+| art-4 Home island | `32b3d9ce` | Powder Bay's ship floats in a lagoon on the island; a lighthouse behind; two new cloud shapes |
+| art-10 hats | `cec72109` | the Hoplite's crested bronze helmet and a General's crown with the Ageborn emblem |
+| ui-12 stubs | `358e01e8` | no disabled "Dansk" choice in Settings; dead "coming soon" code and strings gone |
+| ui-11 caps | `590fd242` | "Unlocked" and "Cancel" in sentence case; the New tag is green, not the destructive red |
+
+### ui-1: Dust (`src/ui/components/{icons.tsx, collect.ts, collect.css, currency.css}`)
+
+- **Icon.** A rounded heap of fine grit (computed path: a soft peak with a grainy edge of small bumps), moonstone
+  colours `#eef2f7` / `#b4bfcd` / `#7d8a9d`, a cel shade band on the right, a foot band and a rim light. Flecks in
+  the rarity colours: gold, blue (rare), amethyst (epic) and green (`TIER_COLOR.jade`). No star, no halo, no violet.
+- **Three LODs.** At 18 px and under: the heap and two big flecks (gold and blue), so it reads as a grey heap with
+  sparks and never as a blob. 19-30 px: four flecks. Larger: four flecks and a stipple of grains.
+- **Motion.** On the counter, one fleck (the gold one) catches the light: an opacity glint every 4.2 s on shining
+  counters, and once on each landing tick of the collect flight (`pulse()` lights `.ui-cur__glint`). Reduce motion
+  stills it.
+- **Collect flight.** The motes (`collect.ts`) are grit clumps now: three grains and one fleck, tinted silver, gold,
+  blue, amethyst or green in a fixed cycle that is mostly silver. The shed glints are chip shards for both currencies.
+- **Amber stays apart.** At 24 px Dust is cool and pale next to Amber's warm orange; captures below.
+- Captures: `v4-dust-topbar.png` (Dust next to Amber in the top bar, 844 and 1280), `v4-dust-sizes.png` (every size
+  and LOD on dark and light plates).
+
+### ui-2: favicon (`public/favicon.svg`, `public/apple-touch-icon.png`)
+
+- The Wordmark emblem's shield and hourglass on slate `#0f1218`, without the swords (they turn to noise under 32 px).
+- 180 px `apple-touch-icon.png`, rendered from `docs/reports/fix55-ui/apple-touch-icon.svg`.
+- The `<link rel="apple-touch-icon">` line belongs to WP0's `index.html`: request `docs/requests/fix55-ui-apple-touch-icon.md`.
+- Capture: `ui2-favicon-sizes.png` (16, 32, 48, 64 px).
+
+### ui-6: clipping (`Tabs.tsx`, `theme.css`, `result.css`, `tests/e2e/ui-budget.spec.ts`)
+
+- **Result recap.** `.result__recapBody` loses `overflow:auto`; at a max height of 420 px the recap shows four rows
+  (turret kills and evolves hide). At 340 px with a level badge, the rows tighten (line-height 17 px) so nothing sticks
+  out.
+- **Tabs.** The selected tab scrolls into view inside its strip only (instant the first time, smooth after, instant
+  under reduce motion). While the strip can scroll, a 40 px mask fades the cut edge.
+- **Budget spec.** New strict pages: result-heavyGap, result-retreat (a defeat recap), customize-quotes and
+  capsules-sundial. Clip checks on `.result__stats li` and `.result-tip__text`, plus containment checks (each recap row
+  inside `.result__recap`, the tip text inside `.result-tip`, the selected tab inside its tablist). The checks fail on
+  the old CSS (the Evolves row, the Quotes tab) and pass now.
+- **Decision.** The clip checks live in the spec as selectors, so `ResultScreen.tsx` needs no `data-clip-check`
+  attributes and was not touched (see "ResultScreen" below).
+- Captures: `ui6-result-defeat-844.png`, `ui6-customize-quotes-844.png`.
+
+### art-8: power cards (`src/visuals/parts/powerVignettes.ts`)
+
+Each card shows the moment the power lands, from the age's own props, and the generic symbols are gone (no reticle, no
+plus signs, no music notes):
+
+- Rockslide: a crag edge with slabs mid-tumble and dust. Stampede: two aurochs (0.7 and 1.0 scale), clods and dust.
+- Aegis: three locked hoplite shields, spears, a glancing arrow and a spark.
+- Great Bell: the belfry, the bell mid-swing and its sound arcs. Royal Decree: the herald's trumpet with its crowned
+  banner unrolling and call arcs.
+- Smoke Screen: a smoke wall with a musket barrel poking through. Sharpshooter: a barrel, a smoke puff, the muzzle
+  flash and a shako knocked off.
+- Field Hospital: a tent, a stretcher, a bandage roll and a satchel. Great Magnet: a lift magnet yanking a rifle and a
+  helmet through the air.
+- The unused `vig.bell` and `vig.scroll` parts are removed.
+- Capture: `v6-power-cards.png` (the 96 px sheet, the Army deck row with Aegis among the Bronze powers, and the battle
+  tray with Rockslide and Stampede).
+
+### art-4: Home island (`Diorama.tsx`, `ArenaScene.tsx`, `warPath/skyArt.tsx`)
+
+- **Powder Bay.** The ship stood behind the island's rim, so only its masts showed, like masts on a plank. It now
+  floats in a lagoon cut into the back rim (the channel opens to the sky), hull at the waterline with the near water
+  lapping it, rocking on the old `hd-ship` motion, with three powder kegs on the beach.
+- **Backdrop.** The far ship would now be a duplicate, so it is a lighthouse on a headland with a lit lantern. It moved
+  to the left, because the battle panel covers the right third of Home at every size.
+- **Clouds.** Two new shapes: a long low bank and a lopsided tower. Home's five clouds are now five different shapes.
+- Not done: "the blank boards behind the right base" (`landmarks.tsx`) was a maybe in the brief; I left it.
+- Capture: `art4-powder-bay.png` (1280 and 844).
+
+### art-10: hats (`src/ui/components/avatar/starter.ts`)
+
+- `hat_horned_helm` is the Hoplite's helmet: polished bronze, cheek guards over the ears, a verdigris rim cut in two
+  brow arches with a short nose guard, a red horsehair crest whose tail trails back behind the head (sways).
+- `hat_tin_crown` is the General's crown: a blackened iron circlet edged in gold, two gold spikes each side and the
+  Ageborn emblem (the hourglass on its bronze shield) over the brow.
+- Ids stay (`look.ts` LEGACY_MAP equals `save/migrations/v12.ts`). The names are P4's: request
+  `docs/requests/fix55-ui-hat-names.md` suggests "Hoplite Helm" and "General's Crown".
+- Capture: `art10-hats.png` (bust 180, head 64, head 28).
+
+### ui-12: Settings and dead code
+
+- Settings: the Language row is gone, not just the disabled "Dansk". With English the only choice, a one-option control
+  says nothing; the row comes back with the Danish build (v1.1).
+- `fieldSlotLockKeys` loses the "coming soon" branch: battles play the Field slot (`FIELD_SLOT_IN_BATTLE` is on since
+  the MVP pass), so an earned slot is open.
+- The bare `{ kind: 'warPath' }` cosmetic source goes: no item uses it, and merge15's switch-off path only maps
+  `warPathBoss` and `warPathStars`. Checked before removing.
+- **Beyond the listed files (one line each, needed by the removal):** the source-icon `case` in
+  `customize/CollectionPanels.tsx` and the schema variant in `content/schema.ts`. Two tests changed with the behaviour
+  they tested (`interactions.test.tsx`: no language row; `army.test.ts`: no "coming soon" case).
+- **Strings deleted early.** `strings.test.ts` fails on unused keys, so the same commit deleted the seven strings only
+  this code read (`ui.power.fieldSoon(Short)`, `ui.settings.language/langEn/langDa/langSoon`,
+  `cosmetic.ui.source.warPath`). Section 5.4 had planned these for P4; the note is in the request file above.
+
+### ui-11: sentence case (`theme.css`, `lobby.css`, `warPath.css`)
+
+- The green "Unlocked" kicker beside an unlock line (`.wp-unlock__new`) and the searching Battle button's "Cancel"
+  (`.hub-battle.is-cancel`) are no longer forced to capitals. Only the hero Battle shouts.
+- `.ui-tag--new` moves from the destructive red to the unlock kicker's green with ink text.
+- Conquest's labels belong to P6 and were left.
+- Capture: `ui11-sentence-case-844.png`.
+
+### ResultScreen
+
+- depth-stakes is merged on `main-ipy06f` (87f9c6d5) and in this branch. ranks-code has two newer commits (`ea586334`)
+  that touch `ResultScreen.tsx` and are not merged yet.
+- ui-6 needed no change in the file (the clip checks are selectors in the spec), so there is no diff to hand over and
+  no `docs/requests/fix55-ui-result.md`. After the merge, the result pages in the budget spec were re-run (below).
+
+### Checks
+
+- `npm run typecheck`: clean. `npm run lint`: clean.
+- vitest on touched tests and neighbours: `src/ui/components` 194, `src/visuals` 4107, home and War Path 12, avatar and
+  migration 188, victory 31, screens/content/i18n/integrity 1722 (1 skipped): all pass.
+- Full vitest after the merge: 521 files passed, 1 skipped; 10,712 tests passed, 3 skipped. `npm run build`: passes.
+- UI budget (`tests/e2e/ui-budget.spec.ts`, 844x390, 1280x720, 844x340 and 800x360) after the merge: 326 of 326 passed.
+
+### Observations for other owners
+
+- Customize General's sub-strip `.gen-tabs` (`GeneralPanel.tsx`, `general.css`) cuts "Mout" at 844 px. Not mine.
+- Other "new" markers still sit on red: `.ui-card__new` (`cardTile.css`) and `.cos-tile__new` (`customize.css`). The
+  brief named only `.ui-tag--new`; the same reasoning applies to them.
+- I edited `currency.css` as the icon's own stylesheet (the glint keyframes); the brief did not list it.
+
+### Questions for the owner (plain words)
+
+1. **Dust's new look** (`v4-dust-topbar.png`): Dust is now a small pale grey heap of fine grit with coloured sparkles,
+   instead of the violet star. Is that the look you want? The audit recommended yes.
+2. **The power cards** (`v6-power-cards.png`): each card now shows the moment the power hits (falling rocks, charging
+   aurochs, shields). Do they read well at the size you see them in battle?
+
+### Questions for the reviewer
+
+1. ui-12 went one line beyond the listed files in two places and deleted seven strings early (see above). Fine, or
+   should those go back to P4 as a request?
+2. The Language row is removed entirely rather than left with one choice. Agree?
