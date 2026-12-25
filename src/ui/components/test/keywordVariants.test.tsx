@@ -140,7 +140,7 @@ describe('the variant chip on screen', () => {
     );
     const els = all(root);
     const chip = els.find((e) => e.getAttribute?.('data-testid') === 'v')!;
-    expect(chip.getAttribute('data-kw') ?? chip.getAttribute('data-chip') ?? JSON.stringify(chip.attributes)).toContain('heal.repair');
+    expect(chip.getAttribute('data-kw')).toBe('heal.repair');
     const inline = els.filter((e) => e.getAttribute?.('data-kw')).map((e) => e.getAttribute('data-kw'));
     expect(inline).toContain('heal.mend');
     expect(inline).toContain('flying');

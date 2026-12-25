@@ -4868,8 +4868,12 @@ in memory.spec's long wars, about ten times the 0.35-0.41 GB the game counts (`_
   object.
 - The Collection's keyword filter is keyed by a string (`heal.repair` for a variant chip, the family otherwise), so
   the variants list apart from the plain Heal and Summon.
-- The Fuse and Dive glyphs are drawn from their troops (the Sticky Bomber's charge on a hull plate; a diving plane over
-  its shadow), replacing a generic bomb stick and a down arrow.
+- The Fuse and Dive glyphs are drawn from their troops (the Sticky Bomber's charge on a hull plate; the Dive Bomber
+  head-on in its dive over its shadow), replacing a generic bomb stick and a down arrow. After review (REVIEW-D3V round
+  1): Dive is head-on with gull wings in one V, because a plane from above reads as an X beside Frenzy and the close
+  button; Repair is a spanner on a hex bolt, never a gear (the gear is Settings and the Industrial Age); Mend is a vine
+  growing inside the heart, never a closed curl (it read as "97"); Decoys' Stand-In is a hollow gold outline in a beam;
+  Brood is one big cracking egg and one small one.
 - Drop 3's urgent captions (Fuse, Dive, the Sunder pulse) wait until the moment they warn of is over (the blast, the
   landing, the mark's end) instead of the Sapper's fixed 1.5 s; Fuse warns only of a charge on the player's troop, Dive
   only of an enemy diver, the pulse of either side's. The strafe has its own Dive line (`hint.sig.diveStrafe`): a strafe

@@ -5,6 +5,31 @@ proof). Branch `d3-ui` from `main-ipy06f` at 6159b8b (M0), with `main-ipy06f` 9f
 Brief: PLAN-3 6.8, the "now, behind the switch" part (section 4). No save change: the save is untouched, so no
 migration and no save-version bump.
 
+## Feedback round 1 (REVIEW-D3V, phase 1): FIX answered
+
+The board `docs/signatures/reports/d3-ui/glyphs.png` now shows each glyph beside the one it was confused with (Dive,
+Frenzy and the close X; Repair beside Heal; Decoys beside Summon and Squad), at the phone's 18 px, the desktop's 22 px,
+in a chip, enlarged and in greyscale.
+
+1. **Dive** no longer reads as an X: it is the plane head-on as it dives at you, gull wings in one wide V (no line
+   crosses another), the tail fin, the gold spinner on its nose, two speed streaks trailing up, and the wide gold shadow
+   below. At 18 px it reads as a winged shape over a gold oval; Frenzy stays crossed blades and the close X two bars. I
+   tried the side view pitched 65° first: the plane came out as a thin diagonal stick and its wing as a blob at chip
+   size.
+2. **Repair** has no gear: an open-end spanner (cream) grips a gold hex bolt head, the handle running to the lower left.
+   A first draft with a ring on the bolt read as a magnifier at 18 px, so the bolt is plain with one highlight. It is
+   apart from Fuse's flat hull plate and from Heal's heart.
+3. **Mend** keeps the heart, with no closed curl: a gold vine grows inside it from the tip toward the right lobe, one leaf
+   on the way and one at its end. A sprout out of the notch read as an apple, and a vine on the outline as a crack.
+4. **N1** Fuse's line is now `line(..., 34, 18)` (as Momentum's streaks) and the spark is larger (4.2).
+5. **N2** Decoys: the Stand-In is a hollow gold outline standing in the gold beam that fans up from its disc; the soldier
+   behind it stays solid, so it reads as one soldier and one projection, not a squad.
+6. **N3** Brood: the two side eggs are gone (they read as ears); one big egg with a wide, jagged gold crack and one
+   small egg behind it.
+7. **N4** the chip test asserts `data-kw` is exactly `heal.repair`.
+8. **N5** done before this round: `main-ipy06f` 9f9bc0c is merged into `d3-ui` (commit `d5104e1`), keeping both sides
+   of `docs/decisions.md`.
+
 ## Phase 1: the variant chips, the Fuse and Dive glyphs, the Collection filter
 
 **The variant chips** (`src/ui/components/keyword.ts`, `KeywordChip.tsx`):
@@ -26,11 +51,11 @@ neighbours (Siege, Lob, Call-in, Flying, EMP, Heal, Summon, Squad; the AI-tells 
 | Glyph | Before | After |
 |---|---|---|
 | Fuse | a dynamite stick with a fuse (any game's bomb icon) | the Sticky Bomber's charge: a sticky gold lump slapped on a riveted hull plate, drips at its foot, its fuse curling up to a sputtering spark (1940s, no beeper) |
-| Dive | a winged arrow pointing down (any app's "download") | a plane seen from above, nose down in its dive with a gold spinner, over the gold shadow it marks on the ground (the strike lands on the mark) |
-| Heal `repair` (new) | | a gold spanner on a gear (the Repair Drone treats machines only) |
-| Heal `mend` (new) | | the Heal heart held in a curling gold tendril with a leaf (the Tendril Nurse; living troops only) |
-| Summon `decoys` (new) | | a solid soldier, and in front of it a hologram Stand-In with scan lines on its gold projector disc |
-| Summon `brood` (new) | | a clutch of three eggs, the front one cracking with gold light inside (the Swarm Matron's Swarmlings) |
+| Dive | a winged arrow pointing down (any app's "download") | the Dive Bomber head-on as it dives at you: gull wings in one wide V, its fin, the gold spinner, speed streaks trailing up, over the wide gold shadow it marks (the strike lands on the mark) |
+| Heal `repair` (new) | | an open-end spanner gripping a gold hex bolt head (the Repair Drone treats machines only) |
+| Heal `mend` (new) | | the Heal heart with a gold vine growing inside it from the tip, two leaves (the Tendril Nurse; living troops only) |
+| Summon `decoys` (new) | | a solid soldier, and in front of it a hologram Stand-In: a hollow gold outline in the beam fanning up from its projector disc |
+| Summon `brood` (new) | | a big egg cracking open, gold light in its wide jagged crack, one small egg behind it (the Swarm Matron's Swarmlings) |
 
 Drafts that failed at chip size: a side-view dive bomber (the fuselage and gull wing vanish into a line at 18 px), a gear
 outlined part by part (each tooth's outline showed as a dashed ring; now the teeth and rim are outlined first and filled
@@ -204,6 +229,7 @@ gives the same three. UI-3 touches no file under `sim`, `ai`, `meta` or `content
 - `7d69330` phase 2: the first-seen captions.
 - `20d5aa6` phase 3: the Info preview's drop-3 beats.
 - `d5104e1` merge of `main-ipy06f` 9f9bc0c.
+- the FIX round's commit: the redrawn Dive, Repair, Mend, Decoys and Brood glyphs, the thicker Fuse line, the chip test.
 - `376c3af` phase 4: framing fixes after the screenshots, the inertness proof, this report and the screenshots.
 
 One edit beside my own files: `src/tutorial/test/sigCaptions.test.ts` (drop 1's caption template test, next to

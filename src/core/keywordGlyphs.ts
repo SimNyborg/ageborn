@@ -173,8 +173,8 @@ export const KEYWORD_GLYPHS: Readonly<Record<SignatureFamily, readonly KeywordGl
     { d: `${circle(44, 174, 7)}${circle(196, 174, 7)}`, fill: 'ink' },
     { d: 'M5.6 16.6c0-2.6 2.8-4.4 6.4-4.4s6.4 1.8 6.4 4.4c0 1-.4 1.8-1.2 2.4l.4 1.6c.2.9-1 1.1-1.3.3l-.6-1.2c-1.1.4-2.4.6-3.7.6-1 0-2-.1-2.9-.4l-.5 1.4c-.3.8-1.5.6-1.3-.3l.4-1.7c-1.4-.6-2.2-1.6-2.2-2.7z', fill: 'accent', stroke: 13 },
     { d: 'M8.4 15c.9-.7 2-1.1 3.2-1.2', fill: 'none', stroke: 9, strokeFill: 'glyph' },
-    ...line('M12.4 12.2c-.4-3.2 1.1-5.6 3.8-6.2 1.2-.2 2.2 0 3 .5', 30, 12),
-    { d: spark(198, 54, 34), fill: 'accent', stroke: 10 },
+    ...line('M12.4 12.2c-.4-3.2 1.1-5.6 3.8-6.2 1.2-.2 2.2 0 3 .5', 34, 18),
+    { d: spark(196, 52, 42), fill: 'accent', stroke: 11 },
   ],
   // The First Cut (the Samurai Age): a sheathed sword, its guard thumbed a finger's width out of the scabbard, so a
   // line of bright blade shows at the mouth (ready, about to draw; never the crossed blades of Frenzy).
@@ -187,13 +187,16 @@ export const KEYWORD_GLYPHS: Readonly<Record<SignatureFamily, readonly KeywordGl
     { d: 'M18.4 10.6l1.2 2.8M19.6 10.6l-1.2 2.8M20.8 10.6l1.2 2.8M22 10.6l-1.2 2.8', fill: 'none', stroke: 7, transform: 'rotate(-45 12 12)' },
     { d: spark(116, 84, 26), fill: 'accent', stroke: 9 },
   ],
-  // A plane nose-down in its dive (a gold spinner on its nose) over the gold shadow it marks on the ground: the strike
-  // lands on the mark, not on a target it follows.
+  // The Dive Bomber head-on as it dives at you: gull wings in one wide V, its tail fin, the gold spinner on its nose,
+  // speed streaks trailing up behind it, over the wide gold shadow it marks on the ground (the strike lands on the
+  // mark). No line crosses another, so it never reads as Frenzy's crossed blades or the close X.
   dive: [
-    { d: 'M8.6 9.2 11.6 1.8h2l.6 7.4zM8.6 10.8l3 7.4h2l.6-7.4zM2.6 9.4 1.6 5.8h1.8l2.2 3.6zM2.6 10.6l-1 3.6h1.8l2.2-3.6z', fill: 'glyph', stroke: 12, transform: 'translate(-.4 -.6) rotate(38 11 10)' },
-    { d: 'M3 8.4h12c2.4 0 4.6.8 5.8 1.6-1.2.8-3.4 1.6-5.8 1.6H3a1.6 1.6 0 0 1 0-3.2z', fill: 'glyph', stroke: 13, transform: 'translate(-.4 -.6) rotate(38 11 10)' },
-    { d: circle(200, 100, 13), fill: 'accent', stroke: 10, transform: 'translate(-.4 -.6) rotate(38 11 10)' },
-    { d: 'M13.4 21.4c0-1 2.2-1.8 4.8-1.8s4.8.8 4.8 1.8-2.2 1.8-4.8 1.8-4.8-.8-4.8-1.8z', fill: 'accent', stroke: 11 },
+    ...line('M5.4 1.8v3.4M18.6 1.8v3.4', 26, 12, 'accent'),
+    { d: 'M11 4.4h2l.6 5.6h-3.2z', fill: 'glyph', stroke: 12 },
+    { d: 'M1.2 6.8 12 11.6l10.8-4.8 1 3.4L12 16.6.2 10.2z', fill: 'glyph', stroke: 13 },
+    { d: circle(120, 124, 38), fill: 'glyph', stroke: 13 },
+    { d: circle(120, 124, 17), fill: 'accent', stroke: 9 },
+    { d: 'M6 21c0-1.2 2.7-2.2 6-2.2s6 1 6 2.2-2.7 2.2-6 2.2-6-1-6-2.2z', fill: 'accent', stroke: 11 },
   ],
   // An arc leaping over a mark.
   leap: [
@@ -364,42 +367,44 @@ export const KEYWORD_GLYPHS: Readonly<Record<SignatureFamily, readonly KeywordGl
  * cards of one age that share a family show different chips. Flying's `carpet` keeps the Flying chip (the field only
  * feeds the count there), so it has no glyph of its own.
  */
+/** The Repair glyph's tilt: its upright spanner and bolt turned so the handle runs to the lower left. */
+const REPAIR_TILT = 'translate(-.6 .2) rotate(45 12 12)';
+
 export const KEYWORD_VARIANT_GLYPHS: Readonly<Record<string, readonly KeywordGlyphPart[]>> = {
-  // The Repair Drone: a spanner on a gear (it treats only machines). The gear's teeth and rim are outlined first, then
-  // filled over, so it reads as one outlined shape.
+  // The Repair Drone's work: an open-end spanner gripping a gold hex bolt head (it treats only machines). No gear: the
+  // gear is the game's Settings symbol and the Industrial Age's glyph.
   'heal.repair': [
-    { d: 'M12.4 3h3.2v14h-3.2zM7 8.4h14v3.2H7z', fill: 'glyph', stroke: 24 },
-    { d: 'M12.4 3h3.2v14h-3.2zM7 8.4h14v3.2H7z', fill: 'glyph', stroke: 24, transform: 'rotate(45 14 10)' },
-    { d: circle(140, 100, 50), fill: 'glyph', stroke: 24 },
-    { d: 'M12.4 3h3.2v14h-3.2zM7 8.4h14v3.2H7z', fill: 'glyph' },
-    { d: 'M12.4 3h3.2v14h-3.2zM7 8.4h14v3.2H7z', fill: 'glyph', transform: 'rotate(45 14 10)' },
-    { d: circle(140, 100, 50), fill: 'glyph' },
-    { d: circle(140, 100, 22), fill: 'ink' },
-    ...line('M2.8 21.2 7.4 16.6', 40, 18, 'accent'),
-    { d: 'M6.4 14.4a3.6 3.6 0 0 1 4.6-4.6l-2 2 .4 1.8 1.8.4 2-2a3.6 3.6 0 0 1-4.6 4.6z', fill: 'accent', stroke: 12, transform: 'translate(-1.2 2.6)' },
+    {
+      d: 'M4.4 5.4H7v6.8c0 1.4 2.2 2.6 5 2.6s5-1.2 5-2.6V5.4h2.6v7c0 2.6-2 4.4-5 5.2v5a1.6 1.6 0 0 1-1.6 1.6h-2a1.6 1.6 0 0 1-1.6-1.6v-5c-3-.8-5-2.6-5-5.2z',
+      fill: 'glyph',
+      stroke: 14,
+      transform: REPAIR_TILT,
+    },
+    { d: 'M12 2.4l4.85 2.8v5.6L12 13.6l-4.85-2.8V5.2z', fill: 'accent', stroke: 14, transform: REPAIR_TILT },
+    { d: 'M9.2 6.2 12 4.6l2.8 1.6', fill: 'none', stroke: 9, strokeFill: 'glyph', transform: REPAIR_TILT },
   ],
-  // The Tendril Nurse: a heart held in a curling tendril with a leaf (it mends the living, never mechs).
+  // The Tendril Nurse: the Heal heart with a gold vine growing inside it from the tip, a leaf on the way and one
+  // at its end (it mends the living, never mechs). An open vine, no closed curl, so it never reads as a number.
   'heal.mend': [
     { d: 'M12 21C6.2 16.8 2.6 13.4 2.6 9 2.6 6 4.8 3.8 7.6 3.8c1.8 0 3.4 1 4.4 2.4 1-1.4 2.6-2.4 4.4-2.4 2.8 0 5 2.2 5 5.2 0 4.4-3.6 7.8-9.4 12z', fill: 'glyph', stroke: 14 },
-    ...line('M4.4 18.6c3.6.4 6.6-1.4 7.6-4.6.8-2.4-.4-4.6-2.6-4.6-1.8 0-2.6 1.8-1.6 3 .8 1 2.4.6 2.6-.6', 30, 12, 'accent'),
-    { d: 'M14 11.2c.4-2.6 2.6-4.2 5.4-4-.4 2.8-2.6 4.4-5.4 4z', fill: 'accent', stroke: 11 },
+    ...line('M12 17.6c2.8-2 5-4.4 5.8-7.2', 34, 16, 'accent'),
+    { d: 'M17.8 10.6c-1.9-1.5-2.4-3.8-1.3-6 1.9 1.5 2.4 3.8 1.3 6z', fill: 'accent', stroke: 11 },
+    { d: 'M14.8 15.4c-2.2-.3-3.6-1.9-3.6-4.1 2.2.3 3.6 1.9 3.6 4.1z', fill: 'accent', stroke: 11 },
   ],
-  // The Projectionist: a hologram Stand-In (scan lines) on its gold projector disc, a solid soldier behind it.
+  // The Projectionist: a hologram Stand-In, a hollow gold outline in the beam fanning up from its projector disc, a
+  // solid soldier behind it (one soldier and one projection, never a squad of two).
   'summon.decoys': [
     { d: circle(68, 60, 24), fill: 'glyph', stroke: 12 },
     { d: 'M2.4 15.4c0-3.8 1.8-6.4 4.4-6.4s4.4 2.6 4.4 6.4z', fill: 'glyph', stroke: 12 },
-    { d: 'M9.6 19.6c0-1.4 2.4-2.4 5.6-2.4s5.6 1 5.6 2.4-2.4 2.4-5.6 2.4-5.6-1-5.6-2.4z', fill: 'accent', stroke: 12 },
-    { d: circle(152, 64, 28), fill: 'glyph', stroke: 12 },
-    { d: 'M10.6 18.4c0-4.4 2-7.2 4.6-7.2s4.6 2.8 4.6 7.2c-1.4.4-3 .6-4.6.6s-3.2-.2-4.6-.6z', fill: 'glyph', stroke: 12 },
-    { d: 'M11.8 13.4h6.8M11 15.6h8.4M10.8 17.8h8.8M12.8 5.8h4.8', fill: 'none', stroke: 7 },
+    ...line('M11.6 19 9.8 5.6M18.8 19l1.8-13.4', 22, 9, 'accent'),
+    ...line(`${circle(152, 66, 22)}M11.6 17.4c0-3.8 1.6-6.2 3.6-6.2s3.6 2.4 3.6 6.2z`, 30, 13, 'accent'),
+    { d: 'M9.6 19.8c0-1.4 2.4-2.4 5.6-2.4s5.6 1 5.6 2.4-2.4 2.4-5.6 2.4-5.6-1-5.6-2.4z', fill: 'accent', stroke: 12 },
   ],
-  // The Swarm Matron's brood: three eggs in a clutch, the front one cracking with gold light inside.
+  // The Swarm Matron's brood: a big egg cracking open, gold light in its wide jagged crack, one small egg behind it.
   'summon.brood': [
-    { d: 'M4.4 15.6c-1.4-3.6.2-7.6 2.8-8.4s5 2 5.2 5.8z', fill: 'glyph', stroke: 12 },
-    { d: 'M19.6 15.6c1.4-3.6-.2-7.6-2.8-8.4s-5 2-5.2 5.8z', fill: 'glyph', stroke: 12 },
-    { d: 'M12 22c-3.6 0-5.8-2.4-5.8-6.2S8.6 6.6 12 6.6s5.8 5.4 5.8 9.2S15.6 22 12 22z', fill: 'glyph', stroke: 13 },
-    { d: 'M7.2 13.4l2.2 1.4 1.6-2 1.8 2 1.6-2 1.6 1.8 1.6-1', fill: 'none', stroke: 12 },
-    { d: 'M7.6 14.4l1.8 1.2 1.6-2 1.8 2 1.6-2 1.6 1.8 1.4-.8c.4 1.2.4 2 .2 2.8-2.2.8-7.6.8-10.2-.4-.2-.8-.2-1.6 0-2.6z', fill: 'accent' },
+    { d: 'M17.6 20.6c-2 0-3.2-1.4-3.2-3.6s1.4-5 3.2-5 3.2 2.8 3.2 5-1.2 3.6-3.2 3.6z', fill: 'glyph', stroke: 12 },
+    { d: 'M10.4 22.4c-4 0-6.4-2.6-6.4-6.6S6.8 4.6 10.4 4.6s6.4 7.2 6.4 11.2-2.4 6.6-6.4 6.6z', fill: 'glyph', stroke: 13 },
+    { d: 'M4.4 12.6l2 1.8 1.8-2.8 2.2 2.8 2-3 2.2 2.6 1.6-1.4.4 2.8-1.8 1.6-2.2-2.4-2 2.8-2.2-2.6-2 2.6-2.2-1.8z', fill: 'accent', stroke: 11 },
   ],
 };
 
