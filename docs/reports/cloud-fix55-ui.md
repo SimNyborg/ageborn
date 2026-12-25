@@ -3,6 +3,56 @@
 Branch `fix55-ui`, from `origin/main-ipy06f`. Brief: `docs/design-history/item55-audit-2.md` section 5.3 (ui-1 S1, ui-2,
 ui-6, art-8, art-4, art-10's art, ui-12's Settings and dead code, ui-11).
 
+## Round 2
+
+READY FOR REVIEW: 430742121220d9d727a356db5b3d56c37d0e1cf5 the orchestrator's notch chip (Home's tabs fit beside the mode button on notched phones), on top of origin/main-ipy06f merged in at 354f08af; this report sits one commit above it
+
+Answers `docs/feedback/fix55-ui.md`, "One more item for P3 (orchestrator)". The reviewer's file
+(`docs/reviews/fix55-ui.md` on `rev55-ui`) did not exist when this round started, so round 1 has no verdict yet.
+
+### The notch chip (`src/ui/screens/home/lobby.css`, `tests/e2e/ui-budget.spec.ts`), commit `43074212`
+
+Cause: the shell bar's side margins are `16 px + the safe area`, and Home's dock (the 152 px mode button, an 8 px gap
+and the 176 px Battle) keeps its width. At 844 x 390 with 47 px a side the row has 718 px for 440 px of tabs and the
+336 px dock, so the tab bar ran 58 px under the mode button and Customize covered the "R" of Ranked. Container queries
+cannot read `env()`, so no breakpoint could see the notch.
+
+Fix: on Home, at 800 px wide and up and 480 px tall and under (every notched iPhone in landscape is 812 px wide or more),
+the tab width is `clamp(64px, (100cqw - margins - safe areas - dock - 8px) / tab count, the usual token)`. Measured:
+
+| Viewport, safe area a side | Tab width | Gap to the mode button |
+|---|---|---|
+| 812 x 375, 44 px | 69.6 px | 8 px |
+| 844 x 390, 47 px | 74.8 px | 8 px |
+| 852 x 393, 59 px | 71.6 px | 8 px |
+| 932 x 430, 59 px | 87.6 px (just under the token) | 8 px |
+| 844 x 390, none | 88 px (unchanged) | 36 px |
+| 812 x 375, none | 80 px (unchanged) | 44 px |
+| 667 x 375 and 1280 x 720 | unchanged (outside the rule) | 27 px and 184 px |
+
+Every label ("Customize" is the longest) stays whole at 69.6 px, and every tab stays wider than 44 px. The tabs on other
+screens are untouched (the rule needs `.hub-dock`). New guard in the UI budget spec: Home's last-picked, searching and
+found plates at 812, 844, 852 and 932 px with each phone's insets (Chromium sets them, as in `hud.spec`): the tab bar
+ends 8 px or more before the mode button, no tab label is cut, and a tab is 64 px or wider. It fails without the fix
+("the tab bar ends -58 px before the mode button") and passes with it.
+
+Captures: `docs/reports/fix55-ui/notch-844-before.png` and `notch-844-after.png` (844 x 390, 47 px a side).
+
+The `336px` in the rule mirrors the dock's widths at that size (lobby.css's `--minw: 152px` and the XL button token's
+176 px). If the dock grows, the new guard fails, so the overlap cannot come back unnoticed.
+
+### Checks (round 2)
+
+All on the merged tree (`origin/main-ipy06f` at the merge, no newer commits before the push):
+
+- `npm run typecheck` and `npm run lint`: clean.
+- Full vitest: 546 files passed, 1 skipped; 10,950 tests passed, 3 skipped.
+- `npm run build`: passes.
+- UI budget e2e (`ui-budget.spec.ts`, Chromium, dev server): 338 of 338 passed, the 12 new notch tests included.
+- Captures at 844 x 390 with the notch (before and after); 1280 x 720 is outside the rule and measured unchanged
+  (120 px tabs, 184 px to the mode button).
+- No sim, golden, `SIM_VERSION`, content, `package.json` or lockfile change.
+
 ## Round 1
 
 READY FOR REVIEW: 2eb2e36f4decfc4c60abcaf46cf57999a9d27fcd all eight P3 items (ui-1, ui-2, ui-6, art-8, art-4, art-10, ui-12, ui-11), merged with origin/main-ipy06f; this report sits one commit above it
