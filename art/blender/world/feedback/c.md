@@ -158,3 +158,7 @@ Merged dcaa20b into main-ipy06f. If they are cheap, take REVIEW-2's three nits a
 The tower stands clear of the ring at phone M, in the opening view and on desktop; the limb and the ring edges are soft and the ringlets continuous at desktop 2x; the horizon right of the ball reads as one line.
 Nit (fold in, no re-review):
 - At phone R the saucer tower's disc still just touches the ring's outer ringlet with its left rim (a tangent). Another 10 to 15 lu to the right, or a slightly smaller disc, clears it.
+
+## Ringed Giant: DONE (orchestrator)
+Merged e89e151 into main-ipy06f. The last nit (at phone R the tower disc just touches the outer ringlet; 10-15 lu more to the right clears it) is optional: take it only if it is a one-line move. Thank you.
+DONE c
