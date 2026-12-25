@@ -278,6 +278,25 @@ export interface BoardSave {
   seasons: { key: string; place: number | null; points: number }[];
 }
 
+/**
+ * A Founder's state (queue item 35, design item35 7.2; save version prepared as v19, registered by the orchestrator).
+ * Absent on a save that is not a Founder. Never removed once present: a reset restores it from the device keepsake.
+ */
+export interface FounderSave {
+  /** The save's `createdAt` when it became a Founder (or the keepsake's, after a reset). */
+  since: number;
+  /** When it became a Founder (epoch ms). */
+  grantedAt: number;
+  /** Counting wins since then. */
+  wins: number;
+  /** Hands of the Founders' Wall filled, 0-3. */
+  hands: number;
+  /** The hand-3 choice: null before that hand, `'pending'` until picked, a skin id, or `'dust'` when none was left. */
+  skin: SkinId | 'pending' | 'dust' | null;
+  /** Amber the wall has paid (never paid twice, a reset included). */
+  amberPaid: number;
+}
+
 export interface SaveDoc {
   v: number;
   createdAt: number;
@@ -370,6 +389,8 @@ export interface SaveDoc {
   flags: Record<string, boolean>;
   /** The Daily leaderboard (queue item 41; save v18): absent until the player joins. */
   board?: BoardSave;
+  /** The founder reward (queue item 35): absent unless the save is a Founder. */
+  founder?: FounderSave;
 }
 
 /**

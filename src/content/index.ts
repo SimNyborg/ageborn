@@ -21,6 +21,7 @@ import { generals } from './generals';
 import { names } from './names';
 import { quests } from './quests';
 import { ranks } from './ranks';
+import { founder } from './founder';
 import { rarities } from './rarities';
 import { rosterShape } from './rosterShape';
 import { raw } from './raw';
@@ -37,6 +38,7 @@ export { formatKind, ladderWinFor, rewardFormat } from './ladder';
 export { commanderName, playerName } from './names';
 export { roadAmber } from './trophyRoad';
 export { ranksPreview } from './ranks';
+export { founderPreview, FOUNDER_PREVIEW_CLOSES_AT } from './founder';
 export { isCosmeticReleased, isReleased, unreleasedIds } from './release';
 export { FLAG_REGIONS } from './raw/nationalFlags';
 export { ageCapsuleStacksFor, capsuleTierFor, usesAllAgesTable } from './capsuleTiers';
@@ -72,6 +74,7 @@ export const baseMetaTables: MetaTables = {
   cosmetics,
   feats,
   ranks,
+  founder,
   warPath,
   rosterShape,
   cardArena,

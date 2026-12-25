@@ -755,6 +755,46 @@ export interface RankTables {
   armyKeys: Record<AgeId, string>;
 }
 
+/**
+ * The founder reward (queue item 35, design `docs/design-history/item35-founder-reward.md`). `phase` is the switch:
+ * `'off'` (nothing granted or shown; founder data already in a save is kept untouched), `'open'` (the launch build:
+ * every save started on or before `closesAt` becomes a Founder), `'closed'` (the closing build: Founders keep it,
+ * nobody new becomes one). Outside `hashedSlice`: no sim effect, no replay or content hash change.
+ *
+ * The banner, frame and title are not rows of `cosmetics`: they belong to no arena, Codex Level or rank and must never
+ * reach a found player's look, the arena gates or Customize's locked tiles. Their ids share `cosmetics.owned` with
+ * the other banners, frames and titles.
+ */
+export interface FounderTables {
+  phase: 'off' | 'open' | 'closed';
+  /** The close date (epoch ms): a save started at or before it becomes a Founder. Null until the owner sets it. */
+  closesAt: number | null;
+  banner: { id: string; nameKey: string };
+  frame: { id: string; nameKey: string };
+  title: { id: string; nameKey: string };
+  /** The three hands of the Founders' Wall, in order: counting wins since the grant, the Amber and the looks. */
+  hands: FounderHand[];
+  /** The skin pick's pool: released Wardrobe skins of this rarity. */
+  skinRarity: SkinRarity;
+  /** Paid in place of the skin when the save owns every skin of the pool (the craft price of one, A6.6). */
+  allOwnedDust: number;
+  /**
+   * True while the banner and frame art is a placeholder (ai-tells rule 3): a test fails any build with the switch on
+   * and this set.
+   */
+  placeholderArt: boolean;
+}
+
+export interface FounderHand {
+  /** Counting wins since the save became a Founder. Strictly rising. */
+  wins: number;
+  amber: number;
+  banner?: boolean;
+  title?: boolean;
+  frame?: boolean;
+  skinPick?: boolean;
+}
+
 export type TitleUnlock =
   | { kind: 'start' }
   | { kind: 'firstWin' }
@@ -1111,6 +1151,8 @@ export interface Content extends CompiledContent {
   feats: FeatTables;
   /** The service ranks (queue item 9; behind their switch). */
   ranks: RankTables;
+  /** The founder reward (queue item 35; behind its switch). */
+  founder: FounderTables;
   /** The War Path campaign (A18.7). */
   warPath: WarPathTables;
   /** X0: units, turrets, powers and forts per age by rarity, slot and kind (`rosterShape.ts`). */
@@ -1137,6 +1179,7 @@ export type MetaTables = Pick<
   | 'cosmetics'
   | 'feats'
   | 'ranks'
+  | 'founder'
   | 'warPath'
   | 'rosterShape'
   | 'cardArena'
