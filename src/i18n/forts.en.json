@@ -27,7 +27,7 @@
       "silenced": "Suppress silences it",
       "powerImmune": "Never hit by powers",
       "mintClose": "Closes after its last coin",
-      "mintBounty": "Breaking it pays the enemy half its cost",
+      "mintBounty": "Breaking it pays the enemy 75 gold",
       "mintSiege": "Stops paying in Siege"
     },
     "stat": {
@@ -39,7 +39,8 @@
       "range": "Range",
       "reach": "Reach",
       "mintPays": "{g} gold every {s} s",
-      "mintPayouts": "{n} payouts"
+      "mintPayouts": "{n} payouts",
+      "mintGhost": "Pays {g} over {time}"
     },
     "source": {
       "warPath": "War Path {region} {level}",

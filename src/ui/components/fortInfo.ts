@@ -51,5 +51,17 @@ function mintNumbers(t: T, m: NonNullable<FortDef['mint']>): string[] {
   return [t('fort.stat.mintPays', { g: m.goldPerPayout, s: Math.round(m.everyMs / 1000) }), t('fort.stat.mintPayouts', { n: m.payouts })];
 }
 
+/**
+ * A Mint's drag-ghost label (queue item 42, addendum A5): what it pays in all and over how long, e.g.
+ * "Pays 250 over 1:40". Null for any other fort.
+ */
+export function mintGhostLabel(t: T, def: FortDef): string | null {
+  const m = def.mint;
+  if (!m) return null;
+  const s = Math.round((m.everyMs * m.payouts) / 1000);
+  const time = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  return t('fort.stat.mintGhost', { g: m.goldPerPayout * m.payouts, time });
+}
+
 /** A Mint's trait lines in place of the decay line (queue item 42): it closes, it is a target, Siege stops it. */
 const MINT_TRAITS: readonly string[] = ['fort.trait.mintClose', 'fort.trait.mintBounty', 'fort.trait.mintSiege'];

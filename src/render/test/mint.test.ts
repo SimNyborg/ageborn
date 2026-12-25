@@ -131,4 +131,17 @@ describe('the Mint sounds (no sounds of its own yet)', () => {
     }
     expect(fortHitSound('bank_vault')).toBe('fort_hit_metal');
   });
+
+  it('every sound the battle plays for a Mint is listed as a stand-in (release gate)', async () => {
+    const { MINT_SOUNDS } = await import('@/visuals/forts');
+    const { fortBuildSound, fortHitSound } = await import('../fortFeel');
+    const listed = new Set(MINT_SOUNDS.map((m) => m.id));
+    const played = new Set<string>([FORT_SOUNDS.place, FORT_SOUNDS.complete, FORT_SOUNDS.collapse, FORT_SOUNDS.decay, 'coin_gain']);
+    for (const f of Object.values(content.forts)) {
+      if (f.fortKind !== 'mint') continue;
+      played.add(fortBuildSound(f.id));
+      played.add(fortHitSound(f.id));
+    }
+    for (const id of played) expect(listed.has(id), id).toBe(true);
+  });
 });

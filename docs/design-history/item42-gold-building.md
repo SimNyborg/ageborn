@@ -520,8 +520,8 @@ A choice the design left open: **the first payout comes 10 s after completion** 
 ### A5. The UI on a phone (phase 3)
 
 - **War Plan:** the Fort slot takes a Mint like any fort; the card shows the kind glyph (a coin stack), "Pays 25 every 10 s, 10 times" and "Heavies break it ×2".
-- **Battle, placing:** the Fort button shows the Mint's face and price; the drag is the fort drag (Home pads light, amber "Builds under fire"); the ghost carries a short label "250 over 1:40".
-- **Payout:** the building squashes once (1.04), a coin pops with "+25" over it and flies to the gold counter (the existing `fxFly` to `gold`), with the existing `coin_gain` sound at its climbing pitch (placeholder through the audio manifest, tagged). Off screen: the counter bumps with the "+25" chip.
+- **Battle, placing:** the Fort button shows the Mint's face and price; the drag is the fort drag (Home pads light, amber "Builds under fire"); the snapped card in hand adds "Pays 250 over 1:40" beside its name and price (built in the phase 3 FIX round, `mintGhostLabel` in `src/ui/components/fortInfo.ts`).
+- **Payout:** the building squashes once (1.04), a coin pops with "+25" over it and flies to the gold counter (the existing `fxFly` to `gold`), with the existing `coin_gain` sound at its climbing pitch (a stand-in, tagged with every other borrowed Mint sound in `MINT_SOUNDS`, `src/visuals/forts.ts`; `src/visuals/test/mintRelease.test.ts` fails once `LIVE_MINT` is on while any Mint visual or sound is still a placeholder). Off screen: the counter bumps with the "+25" chip.
 - **Income:** while a completed Mint with payouts left stands (not in Siege), the counter's rate adds 2.5 ("+6/s" reads "+8.5/s").
 - **Purse:** ten small gold pips under the HP bar, emptying one per payout, plus a coin heap on the building in four stages; the enemy's shows too, so a full enemy Mint reads as a target.
 - **The enemy's payouts:** a muted orange coin glint with no number and no sound. **Closes:** shutters close with one last glint, quietly. **Falls:** fort debris plus a coin spill.

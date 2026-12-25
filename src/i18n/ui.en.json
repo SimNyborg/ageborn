@@ -986,14 +986,14 @@
         "tower": "A tower that stands still in front of your base and shoots ground and air.",
         "camp": "Sends a very weak levy every 10 s (1 at a time) that costs you nothing. Levies always march.",
         "trap": "A visible patch that fires when an enemy walks on it. It cannot be hit and never blocks.",
-        "mint": "Makes gold while it stands: 25 every 10 s, ten times, then it closes. It pays for itself after a minute."
+        "mint": "A building that makes gold while it stands. It pays for itself after a minute."
       },
       "answer": {
         "wall": "Beat it with Heavies, siege or artillery (×2). Air flies over it and drops land behind it.",
         "tower": "Beat it with Heavies (×2) or artillery, which outranges it. Infantry that reach it win.",
         "camp": "Splash clears the levies. Heavies break the camp ×2.",
         "trap": "Send a cheap unit first to spring it. Air never sets it off.",
-        "mint": "Break it with Heavies, siege or artillery (×2) for 75 gold. It stops paying in Siege."
+        "mint": "Beat it with Heavies, siege or artillery (×2). It stops paying in Siege."
       },
       "where": "Where it stands",
       "padsHome": "Home pads, in turret cover",

@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { content } from '@/content';
 import { mintContentFor } from '@/content/mint';
 import { i18n } from '@/i18n';
-import { fortNumbers, fortTraits } from '../fortInfo';
+import { fortNumbers, fortTraits, mintGhostLabel } from '../fortInfo';
 
 const mint = mintContentFor().forts['gold_sluice']!;
 const t = (key: string, params?: Record<string, string | number>): string => i18n.t(key, params);
@@ -21,6 +21,20 @@ describe('the Mint in the fort tip', () => {
     expect(traits).not.toContain('fort.trait.decay');
     expect(traits).toEqual(expect.arrayContaining(['fort.trait.heavyX2', 'fort.trait.mintClose', 'fort.trait.mintBounty', 'fort.trait.mintSiege']));
     for (const k of traits) expect(t(k), k).not.toBe(k);
+  });
+
+  it('says the bounty one way: the copy template\'s words, in the trait and the card text', () => {
+    const rule = 'Breaking it pays the enemy 75 gold';
+    expect(t('fort.trait.mintBounty')).toBe(rule);
+    expect(t(`card.${mint.id}.desc`).endsWith(`${rule}.`)).toBe(true);
+    // the role and answer lines of Card detail leave the rule to the card text and the traits
+    for (const k of ['ui.fort.role.mint', 'ui.fort.answer.mint']) expect(t(k), k).not.toMatch(/75|half its cost/);
+  });
+
+  it('labels the drag ghost with what it pays in all and over how long', () => {
+    expect(mintGhostLabel(t, mint)).toBe('Pays 250 over 1:40');
+    expect(mintGhostLabel(t, { ...mint, mint: { ...mint.mint!, payouts: 8, everyMs: 7500 } })).toBe('Pays 200 over 1:00');
+    expect(mintGhostLabel(t, content.forts['palisade']!)).toBeNull();
   });
 
   it('leaves the other forts as they were', () => {

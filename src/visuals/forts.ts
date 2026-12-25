@@ -136,6 +136,26 @@ export const MINT_VISUALS: readonly { id: string; age: AgeId; placeholder: boole
   { id: 'ore_crane', age: 'cosmic', placeholder: true },
 ];
 
+/**
+ * The Mint's stand-in sounds (queue item 42): it has no sounds of its own yet, so the battle borrows the fort
+ * template's (`src/render/fortFeel.ts` `FORT_SOUNDS` and `fortHitSound`) and the coin sound for a payout. Each entry
+ * names the moment it covers; `placeholder: true` blocks a release while it stands, like `MINT_VISUALS`
+ * (`src/visuals/test/mintRelease.test.ts`). Replace an id with a dedicated Mint sound and clear its tag.
+ */
+export const MINT_SOUNDS: readonly { id: string; use: string; placeholder: boolean }[] = [
+  { id: 'fort_place', use: 'placed on a pad', placeholder: true },
+  { id: 'fort_build', use: 'scaffold (wood, stone, metal)', placeholder: true },
+  { id: 'fort_build_energy', use: 'scaffold (energy)', placeholder: true },
+  { id: 'fort_complete', use: 'scaffold done', placeholder: true },
+  { id: 'coin_gain', use: 'a payout', placeholder: true },
+  { id: 'fort_hit_wood', use: 'hit (wood)', placeholder: true },
+  { id: 'fort_hit_stone', use: 'hit (stone)', placeholder: true },
+  { id: 'fort_hit_metal', use: 'hit (metal)', placeholder: true },
+  { id: 'fort_hit_energy', use: 'hit (energy)', placeholder: true },
+  { id: 'fort_collapse', use: 'broken', placeholder: true },
+  { id: 'fort_decay', use: 'closes after its last payout', placeholder: true },
+];
+
 /** The manifest source of a code-drawn Mint (`mint:<age>`), or null. */
 export function mintSource(source: string): AgeId | null {
   if (!source.startsWith('mint:')) return null;
