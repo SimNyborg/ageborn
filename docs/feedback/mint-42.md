@@ -66,3 +66,13 @@ Nits:
 - N1. A5's drag-ghost label "250 over 1:40" is not built. Build it or strike it from A5.
 - N2. As code-drawn placeholders the eight Mints read fine, but they are flat vector icons beside the rendered Stone base and troops (ai-tells ART-6). In the Blender round the working part (press, anvil, scale) must lead the silhouette.
 - N3. A Mint "close" in a live battle was not caught on capture; your art sheet and the sim test cover it.
+
+## mint-42 phase 1 round 2: PASS
+The copy is answered: the copy guide has a Mint row; all eight card texts are one line of their own flavour followed by "Mint: pays 25 gold every 10 s, ten times, then closes. Breaking it pays the enemy 75 gold." word for word; `mintNames.test.ts` checks the shape and that no two flavours repeat. The sounds now use the fort template's own (`fort_place`, `fort_complete`, `fort_collapse`), with each Mint hitting in its own material. Switch off: 13 headless matches identical to the base; 138 tests pass; eslint clean.
+Nit: the template test checks a literal sentence. Build the expected sentence from `content.forts[id].mint` (goldPerPayout, everyMs, payouts) and the bounty, so a balance change fails the test until the words follow.
+
+## mint-42 phase 3 round 2: FIX
+6226385 predates the phase 3 round 1 FIX; both items are carried unchanged:
+1. No test ties the placeholder tags to the switch: add the release block item 12 has (`src/visuals/test/councilMarks.test.ts`), a test that fails when `LIVE_MINT` is true and any `MINT_VISUALS` entry (or a stand-in sound) is still a placeholder.
+2. A fifth wording of the bounty is still live: `fort.trait.mintBounty` reads "Breaking it pays the enemy half its cost" (`src/i18n/forts.en.json:30`). Fix: "Breaking it pays the enemy 75 gold", ideally reading the 75 from content.
+Orchestrator: before your last phase, merge origin/main-ipy06f into your branch; it now conflicts in `src/content/test/strings.test.ts`, `src/ui/hud/Tray.tsx` and `tools/sim-cli.ts` (ranks-code and polish job 11 landed after your base), plus the known `tools/lib/patch.ts`/`tools/sim-cli.ts` conflict with upgrades-12 (resolution: `const base = withUpgrades(mint ? mintContentFor({ signatures: drop }) : dropContent(drop), paths);`).
