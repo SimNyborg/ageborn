@@ -345,6 +345,12 @@ export const drop1: SignatureOverlay = {
       { general: 'kettle', age: 'bronze', out: 'amazon_rider', in: 'legion' },
       { general: 'rook', age: 'bronze', out: 'discus_thrower', in: 'legion' },
     ],
+    // A18.17.9's teaching node (R2F, PLAN.md 10.9, UI S2-5): Stone L2's tip turns Momentum into a plan, "Hold at the
+    // flag, then Charge", since the run-up builds only on Charge (F1-SIM). The War Path line's bot levels join here
+    // (SIG-LEAD, after GATES' reads)
+    warPathLevels: {
+      'wp.stone.l02': { teaches: 'runUp' },
+    },
   },
   // The Card Album: the Legion is No. 321 (shown under Bronze)
   album: ['legion'],

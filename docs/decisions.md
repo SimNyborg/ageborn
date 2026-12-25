@@ -5223,3 +5223,16 @@ numbers stay as designed and the gap is reported as an AI question (rank in calm
   - The War Path teaching node (A18.17.9) is built: a drop-1 tip on Stone L2, not cut.
   - Pip keeps no Anti-heavy (A8, the onboarding General). PLAY S3-5 is closed by design.
   - No unit, economy or battle number moves in R2F, so run 3's G1 table and the drop-1 matrix stand.
+
+## Signatures drop 1 (R2F-CONTENT): words that teach what the rules do, and the War Path's teaching node (2026-12-25)
+
+- **The captions say what the sim does.** The Stagger caption: "Heavies outlast it" (every target is staggered; drop 1
+  pushes nobody). The Cover caption and the Shield Bearer's and Footman's texts: the hit is softer, not stopped (Cover
+  is a 25% cut). The Raider caption names no side's base, since it fires for either side's raider.
+- **A Strong line names only what the card beats:** the Discus Thrower's names the Rhodian Slingers and the supports,
+  not the Hoplite (18.5); the card detail's "Weak vs Infantry" row comes back with it.
+- **A number never breaks from its unit** in drop 1's own card texts: a no-break space before "s" (the form
+  `paths.en.json` uses). Live texts that drop 1 shows unchanged keep theirs until a `t()` rule or their owner's pass.
+- **A drop can patch War Path levels** (`MetaPatch.warPathLevels`: a level's tip and its bot level). Drop 1 uses it for
+  A18.17.9's teaching node: Stone L2 teaches "Hold at the flag, then Charge. The run-up builds only on Charge." The
+  War Path line's bot levels go in the same field (SIG-LEAD, after GATES' reads).
