@@ -6,8 +6,11 @@ Worktree `S/wt-sig-gates`, branch `f2-gates` (from `f2-lead` 7d3aff8: `main-ipy0
 
 ## Status (newest first)
 
-- 2026-12-25 ~04:40 UTC: items 1-5 built (one commit, below), tests running; the lead's tool bug (the `line.<card>`
-  variant replaced the content's Firing Line and Square) fixed in the same commit.
+- 2026-12-25 ~04:45 UTC: items 1-5 and the lead's tool bug (`line.<card>` replaced the content's Firing Line and
+  Square) in f76657f; tsc and eslint clean, tools tests 353 pass. The Spotting row still fires no shot on f2-lead's sim
+  with the guns 70, 150 or 250 lu behind the marker (Industrial and Medieval, 5 seeds each): the guns take the front
+  enemy in range first, as the lead found; it waits for the lead's sim change (a mark draws a spotter's fire).
+  Item 6 (the confirmation rounds' go files) waits for the lead's batch list.
 
 ## What was built
 
