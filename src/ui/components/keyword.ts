@@ -24,6 +24,8 @@ export function kwRule(family: SignatureFamily, variant?: string | null): string
 /**
  * The families whose variants keep the family's chip (A18.17.18): Flying's `carpet` still reads "Flying", which tells
  * a player only attacks that hit air reach it; there the variant only feeds the integrity count.
+ * The lead's ruling (PLAN-3 14.1, CONTENT-3 point 3) moves this choice into one content helper (`kwChipKeys` in
+ * `raw/signatures/keys.ts`); once C3a ships it, `chipVariant` calls it and this list goes.
  */
 export const PLAIN_CHIP_FAMILIES: readonly SignatureFamily[] = ['flying'];
 

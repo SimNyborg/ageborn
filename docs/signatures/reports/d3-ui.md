@@ -1,7 +1,8 @@
 # Signatures drop 3: UI-3's report (chips, glyphs, captions, card detail, showcase)
 
 **Status:** phases 1-4 pushed (chips and glyphs, captions, the Info preview beats, screenshots and the inertness
-proof). Branch `d3-ui` from `main-ipy06f` at 6159b8b (M0), with `main-ipy06f` 9f9bc0c merged in (G3a, F2 round 2).
+proof). Branch `d3-ui` from `main-ipy06f` at 6159b8b (M0), with `main-ipy06f` merged in twice (9f9bc0c, then ab0539ad with
+the lead's rulings round 1).
 Brief: PLAN-3 6.8, the "now, behind the switch" part (section 4). No save change: the save is untouched, so no
 migration and no save-version bump.
 
@@ -29,6 +30,23 @@ in a chip, enlarged and in greyscale.
 7. **N4** the chip test asserts `data-kw` is exactly `heal.repair`.
 8. **N5** done before this round: `main-ipy06f` 9f9bc0c is merged into `d3-ui` (commit `d5104e1`), keeping both sides
    of `docs/decisions.md`.
+
+## The lead's rulings round 1 (PLAN-3 14.1): acted on
+
+`main-ipy06f` ab0539ad is merged in (commit `eddf512b`; `docs/decisions.md` conflicted again, both sides kept). The
+ruling that names UI-3 is CONTENT-3's point 3: a Flying variant's chip reads `kw.flying.name` and `kw.flying.rule`, and
+only Heal's and Summon's variants get `kw.<family>.<variant>.*`. The UI already does exactly that (`chipVariant` returns
+null for Flying, tested in `keywordVariants.test.tsx`), and no UI file reads or writes `kw.flying.carpet.*`. The ruling
+also moves the choice into one helper, `kwChipKeys` in `raw/signatures/keys.ts`, so the UI does not re-derive it. That
+file is CONTENT-3's and the helper is not on `main-ipy06f` or `d3-content` yet, so for now `PLAIN_CHIP_FAMILIES` stays,
+with a comment in `keyword.ts` that names the ruling; once C3a ships the helper, `chipVariant` calls it and the list
+goes (one small commit, no visible change). My question 1 is answered by this ruling. The other rulings (SIM-A3's
+casts, REVIEW-D3S's G6 and standing) touch no UI-3 file.
+
+Checks after the merge: typecheck clean, `eslint src` clean, the whole vitest suite (500 files passed, 1 skipped;
+10,411 tests passed, 4 skipped, including the inertness proof with unchanged hashes) and `npm run build` pass.
+`npm run lint` reports 48 errors, all in `docs/design-history/item55-audit-2/design/` and `docs/reviews/d1r2-ui/`,
+files that came from `main-ipy06f` unchanged; none is UI-3's.
 
 ## Phase 1: the variant chips, the Fuse and Dive glyphs, the Collection filter
 
@@ -214,9 +232,7 @@ gives the same three. UI-3 touches no file under `sim`, `ai`, `meta` or `content
 
 ## Questions for the lead
 
-1. CONTENT-3's question 3 (`kw.flying.carpet.name`): the UI does not read it. Flying's variant keeps the plain Flying
-   chip (`PLAIN_CHIP_FAMILIES`), so the key is harmless but unused; drop it or keep it for the integrity count, as you
-   prefer.
+1. Answered in PLAN-3 14.1 (CONTENT-3 point 3): the key goes, and the choice moves into `kwChipKeys`. See above.
 2. The Fuse beat stages the charge on the Tankette (the age's first armored mech troop), which widens the showcase's
    stage while it plays (the hull is long). The alternative is the training dummy, which keeps the frame but hides the
    ×3 against hulls the card is about. I kept the tank; say if the frame matters more.
@@ -229,8 +245,20 @@ gives the same three. UI-3 touches no file under `sim`, `ai`, `meta` or `content
 - `7d69330` phase 2: the first-seen captions.
 - `20d5aa6` phase 3: the Info preview's drop-3 beats.
 - `d5104e1` merge of `main-ipy06f` 9f9bc0c.
-- the FIX round's commit: the redrawn Dive, Repair, Mend, Decoys and Brood glyphs, the thicker Fuse line, the chip test.
 - `376c3af` phase 4: framing fixes after the screenshots, the inertness proof, this report and the screenshots.
+- `0cacd474` the FIX round: the redrawn Dive, Repair, Mend, Decoys and Brood glyphs, the thicker Fuse line, the chip
+  test.
+- `eddf512b` merge of `main-ipy06f` ab0539ad (the lead's rulings round 1), and the rulings commit after it (the
+  `kwChipKeys` note in `keyword.ts`, this report).
 
 One edit beside my own files: `src/tutorial/test/sigCaptions.test.ts` (drop 1's caption template test, next to
 `hints.ts`) learned the four drop-3 chip words and skips the glint, which has no chip word.
+
+## Summary
+
+Phases 1-4 are done and pushed, the lead's FIX on phase 1 is answered (`0cacd474`), and the rulings round 1 is merged
+and acted on (the last pushed commit is the one after `eddf512b`). Behind the switch: the variant chips and glyphs,
+the Collection filter's variant keys, the six drop-3 captions and the Info preview's drop-3 beats; live play, drop 1,
+drop 2 and every golden are unchanged (hash-proven), and the save is untouched. Remaining: phase 2's review; calling
+`kwChipKeys` once C3a ships it; the Future's checks on C3b and item 15's `ArtAge`; the War Path teaching nodes as a dev
+patch once C3a is on `main-ipy06f`.
