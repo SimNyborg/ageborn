@@ -273,6 +273,19 @@
 .deck-switch--plate .deck-switch__icon {
   width: 24px;
 }
+/* Names too long for the plate together (measured, Decks.tsx): the decks not in use show their number, the lit one
+   its whole name (item 59). */
+.deck-switch--plate.is-numbers .deck-switch__opt:not(.is-on) {
+  flex: none;
+  min-width: 40px;
+}
+.deck-switch--plate.is-numbers .deck-switch__opt:not(.is-on) .deck-switch__name {
+  display: none;
+}
+.deck-switch--plate.is-numbers .deck-switch__opt:not(.is-on)::after {
+  content: attr(data-num);
+  font: 800 var(--ui-fs-label) / 1 var(--ui-font-text);
+}
 /* The one-time hint (U8): a note that never takes a tap. It is drawn in place of the line it would cover, which fades
    while it shows (item 55, T-U6: under the switch it covered Army's In battle title and counts, and over the plate's
    foot Home's length line). */
