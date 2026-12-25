@@ -33,7 +33,7 @@ import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { AgeId, FormatId, Side } from '../src/contracts';
-import { content } from '../src/content';
+import { content, LIVE_SIGNATURE_DROP } from '../src/content';
 import { buildReplay, createSim } from '../src/sim';
 import { balanceDefaults, balanceSections, runBalance, writeCardsCsv, type BalanceMode } from './balance';
 import { csvSections, runCsv } from './csv';
@@ -47,7 +47,7 @@ import { ratingDefaults, ratingSections, runRating } from './rating';
 import { bool, int, list, parseArgs, str, type Args } from './lib/args';
 import { HeadlessMatch } from './lib/driver';
 import { PATCH_ENV, patchedGameContent } from './lib/patch';
-import { dropParams, dropReportDir, dropTitle, isDropRun, parseDrop, referenceContent, setSignatureDrop, signatureDrop } from './lib/signatures';
+import { dropParams, dropReportDir, dropTitle, isDropRun, parseDrop, referenceContent, referenceDrop, setSignatureDrop, signatureDrop } from './lib/signatures';
 import { BALANCED_GENERAL, matchTickCap, seatLabel, type SeatSpec } from './lib/jobs';
 import { MatchTally } from './lib/metrics';
 import { loadBots } from './lib/modules';
@@ -564,7 +564,9 @@ export async function main(argv: readonly string[]): Promise<number> {
         if (!x || !y || !game.units[x] || !game.units[y]) throw new Error(`--pairs: "${p}" is not a:b of two unit cards`);
         return { id: `duel.pair.${x}.${y}`, label: `${x} vs ${y}`, a: x, b: y, lo: 0, hi: 10000 };
       });
-      const report = runDuels(game, pairs.length > 0 ? pairs : defaultDuels(game));
+      // each duel beside its reference content's (drop n − 1, the live content for drop 1; PLAN-2 8.1 item 7)
+      const refDrop = referenceDrop(signatureDrop());
+      const report = runDuels(game, pairs.length > 0 ? pairs : defaultDuels(game), { name: refDrop <= LIVE_SIGNATURE_DROP ? 'live' : `drop ${refDrop}`, content: referenceContent(signatureDrop()) });
       return finish(report, duelsSections(report), a);
     }
     case 'kinds': {

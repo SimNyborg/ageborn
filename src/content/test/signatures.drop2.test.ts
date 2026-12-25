@@ -417,11 +417,11 @@ describe('drop 2 moves neither the live content nor drop 1 (A18.17.13, PLAN-2 ru
     expect(applySignatures(raw, baseMetaTables, 1).raw.ages.map((a) => a.units)).toEqual(t.raw.ages.map((a) => a.units));
   });
 
-  it('compiles drop 2 as drop 1 plus drop 2, validated, with drop 1\'s matrix until its own (X2)', () => {
+  it('compiles drop 2 as drop 1 plus drop 2, validated, with its own matrix (X2, PLAN-2 8.1 item 1)', () => {
     expect(validateContent(c)).toEqual([]);
     expect(c.hash).not.toBe(d1.hash);
-    expect(counterFileFor(2)).toEqual(counterFileFor(1));
-    expect(counterFileFor(2).inputHash).toBe(counterFileFor(1).inputHash);
+    expect(counterFileFor(2).inputHash).toMatch(/^sig2-/);
+    expect(counterFileFor(2).inputHash).not.toBe(counterFileFor(1).inputHash);
   });
 
   it('never mutates the raw tables or drop 1\'s overlay', () => {

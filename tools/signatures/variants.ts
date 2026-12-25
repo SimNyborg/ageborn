@@ -23,8 +23,9 @@
  *   `backstep`, `tunnel`, `overrun`, `rampage` (the ability), `spotting` (`economy.spotting`, every card: no
  *   `.<card>` form) and `marks` (the `mark` statuses of every `onHit`: the Spotting marker, the Sunder flares). G2's
  *   drop-2 scenarios read a kind's value with it on and off on paired seeds.
- * - `line.<card>`: `<card>` gets the `line` formation role and the Firing Line and the Square are switched on with
- *   the A18.17.5 starting values (drop 2's rule, built in drop 1; the G2 Square scenario).
+ * - `line.<card>`: `<card>` gets the `line` formation role and the Firing Line and the Square are switched on: with
+ *   the content's own numbers where it has them (drop 2), else with the A18.17.5 starting values (drop 1, where they
+ *   are off; the G2 Square scenario).
  *
  * The variant's hash names it (`<hash>~<variant>`), so a variant run never passes for the content itself.
  */
@@ -171,7 +172,12 @@ function build(base: CompiledContent, id: string): CompiledContent {
     const card = line[1] as CardId;
     if (!base.units[card]) throw new Error(`variant ${id}: unknown unit "${card}"`);
     const linkLu = links?.linkLu ?? 48;
-    return mergePatch(base, { units: { [card]: { formation: 'line' } }, economy: { formation: { links: { linkLu, ...LINE_LINKS } } } });
+    // the content's own Firing Line and Square when it has them (drop 2, or a --patch of it); the starting values only
+    // where it has none (drop 1): until 2026-12-25 the starting values replaced the content's, so a tuned Square
+    // never reached the G2 scenarios (PLAN-2 8.1 item 6)
+    const firingLine = links?.firingLine ?? LINE_LINKS.firingLine;
+    const square = links?.square ?? LINE_LINKS.square;
+    return mergePatch(base, { units: { [card]: { formation: 'line' } }, economy: { formation: { links: { linkLu, firingLine, square } } } });
   }
   throw new Error(`unknown content variant "${id}"`);
 }
