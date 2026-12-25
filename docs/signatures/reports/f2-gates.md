@@ -6,6 +6,15 @@ Worktree `S/wt-sig-gates`, branch `f2-gates` (from `f2-lead` 7d3aff8: `main-ipy0
 
 ## Status (newest first)
 
+- 2026-12-25 ~20:45 UTC: cloud round 3 prepared.
+  - The candidate: f2-lead dd86bede, round 3's numbers (the two late raiders held back, the Steam Golem at today's
+    pace, three numbers; drop 2 content 8fd22de2, sig2-902857be).
+  - Merged into f2-gates with main-ipy06f b02b03f6. The measured commit is a89f0b8.
+  - The hold-back tests now read the content as built, and the `holdback` variant takes the drop's `weakVs`.
+  - Go file `tools/gates/f2-round-3.json`: round 2's list, less the two raiders' G1 rows and the hold-back column. That
+    leaves 52 batches in five shards of about 39-47 minutes.
+  - The tiny check: all 52 exit 0, and main's changes move neither drop (A/B identical).
+  - Correction: round 2's Gunpowder lane row was measured, at 75.0%, and passes. The summary had called it unmeasured.
 - 2026-12-25 ~15:40 UTC: the lead's three follow-ups.
   - `tunnel_stack` is a drop-2 G5 proxy, gated ≤ 25% (5346936). The Balanced script trains the age's tunneler three
     at a time, banking for all three.

@@ -750,3 +750,35 @@ So round 3 takes the Steam Golem at +0% charge pace: a run-up-gated ×2 charge h
 lands its probe. It leaves the camp row 1.5 points over ±5, and the rest of that gap is the Riveter's Shatter, which
 no number may touch (the levy). That remainder goes to the owner. SIG-CONTENT words the Momentum keyword so it does
 not promise every charger a faster run.
+
+### 8.7 Round 3 (2026-12-25)
+
+**The owner's answer** (`docs/owner-queue.md`, main-ipy06f 6e08463a): option (b). Drop 2's two late raiders, the Powder
+Monkey and the Dispatch Rider, are held back. Each keeps today's card under its Raider chip, and its raid waits for a
+later round. Drop 1's balance list is fixed in the first round after drop 1's switch-on.
+
+**Round 3's numbers** (`drop2.ts`; content `8fd22de2`, X2 regenerated as `sig2-902857be`):
+
+| Card | Round 2 | Round 3 | Why |
+|---|---|---|---|
+| Powder Monkey, Dispatch Rider | raid, HP 340 and 385 | held back (`HELD_BACK`) | the owner's answer |
+| Steam Golem | Momentum at +25% pace | Momentum at today's pace | the camp row and its probe (8.6) |
+| Iron Mantlet | HP 420 (today's) | HP 380 | its row read +4.3 |
+| Grand Marshal | War Cry every 8 s | every 7 s | its row read −3.8 |
+| Armoured Car | Hardened 12 | Hardened 11 | its row read +3.1 |
+
+- The levers are sized from round 2's gaps and are not read locally: cloud round 3 measures them, all at once on the
+  hold-back's matrix.
+- Item 15's merged matrix `counters.m15.sig2.json` moves with drop 2's content, so it is regenerated in the same
+  commit.
+- The drop-2 hash pins in `merge15.test.ts` and `signatures.drop3.test.ts` move from `05253a87` to `8fd22de2`. Those
+  files are re-pinned by the orchestrator at the merge.
+- **SIG-CONTENT's texts** (f2-content):
+  - delete the two held-back raiders' `card.<id>.sig.desc` strings;
+  - word the Momentum keyword so that it no longer promises a faster run;
+  - the Grand Marshal's 7 s, and `kw.warCry.rule` if a range in it no longer holds;
+  - the Armoured Car's 11;
+  - the drop-2 test's pins: the changed-card list without the two raiders, and the Golem's charge pace.
+- **Cloud round 3** (GATES' go file `tools/gates/f2-round-3.json`) reads the same table as round 2.
+  - If every changed card lands, the matrix is final. SIG-CONTENT then renames the named counters on it (job 3, with the two held-back raiders' counters), and GATES runs drop 2's release run 2 (F2e).
+  - The Industrial camp row's 1.5-point remainder (the Riveter's Shatter) goes on the owner list as reported, unless round 3 closes it.
