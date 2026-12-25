@@ -88,3 +88,43 @@ As is: moderate. It covers an interrupted smooth scroll, a stale target, the wro
 `scrollend`, which are the likely causes of the 911 px miss, and it holds with no scroll anchoring. It fails if WebKit
 does not keep the remembered sizes from the measuring pass, and that cannot be ruled out from here. With FIX 1 the
 landing no longer depends on that, and I would rate it high. CI's WebKit run stays the final check.
+
+## fix-album round 2: PASS (merge-ready 30a8f4cadd44c46ca539a1ac3f8ebd94b62fdff4)
+
+Reviewed `30a8f4ca` (9d0d85e6 plus a merge of main-ipy06f), trial-merged onto origin/main-ipy06f `b02b03f6`: clean.
+
+### How I checked
+
+- `npm run typecheck`, `npm run lint`: clean. `vitest src/ui`: 74 files, 1093 tests pass (albumJump 18/18).
+- Chromium: `album.spec.ts` 2/2, `album-jump-engines.spec.ts` 6/6 (including the new `forget-sizes` case, each landing
+  re-checked 1 s later).
+- My scratch spec (album.spec's full sequence of six jumps plus the Missing filter, landing and holding 1 s later, at
+  844x390 and 1280x720): `no-anchor`, `forget`, `anchor-interrupt` and `reduce` all pass at both sizes (round 1 failed
+  `forget` at +1189 / +1577 px). One harder mode added this round, `no-measure` (`.is-measuring` has no effect at all,
+  no scroll anchoring, so every lazy section near the landing redraws after the scroll): 14/14 jumps land and hold,
+  so the follow-until-stable check alone can now chase late redraws.
+- Code read: `keepSizes` writes `contain-intrinsic-size: auto <offsetHeight>px` only after a real measuring pass, so
+  an engine that remembers sizes keeps using them (nothing changes on Chromium; album.spec still sees only the smooth
+  scroll) and one that forgets falls back to the real height; the check after the release re-reads the target each
+  frame, corrects whenever it is off by more than 4 px, and ends after 3 stable frames or 500 ms; the width is part of
+  the measuring key; the double instant scroll is gone; house style now matches.
+
+### What holds
+
+Everything from round 1, plus FIX 1 in both layers (real fallback sizes, and a check that follows late redraws), now
+guarded by an engine case.
+
+### Nits (not blocking)
+
+- `ignoreHand` also ignores a `wheel` over `.dex-bar`. The bar sits inside the scroller, so a mouse wheel over the bar
+  during a jump scrolls the album without cancelling it, and the settle check then snaps back to the target (within
+  the 500 ms window). Ignoring only `touchstart` on the bar (the strip's sideways drag) would avoid that.
+- The inline fallback sizes stay from the last measuring pass until the next jump re-measures after a filter change.
+  Only matters in an engine that forgets sizes, and the follow-up check covers it.
+
+### Confidence that WebKit lands
+
+High. The jump no longer depends on smooth scrolling finishing, on `scrollend`, on the timing of the measuring pass,
+on scroll anchoring, or on WebKit keeping the remembered sizes. Every one of those was made to fail on Chromium and
+the jump still landed and held. What I could not test is real WebKit itself. CI's WebKit run after the merge is the
+final check.
