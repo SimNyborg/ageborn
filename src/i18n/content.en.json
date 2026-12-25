@@ -77,7 +77,7 @@
       "name": "Woolly Rhino",
       "desc": "Armored heavy with a horn hook that hits 2 enemies at once. No charge bonus: steady damage every swing.",
       "sig": { "desc": "Thick wool: every hit it takes is 5 weaker. Big hits still hurt." },
-      "strong": "Small hitters: Hunting Wolves, Cave Pups, Bonkers and pebbles.",
+      "strong": "Small hitters: Hunting Wolves, Cave Pups, Bonkers, Pelt Ragers and pebbles.",
       "weak": "Big hits: the Boulder Hurler's smash, the Spear Hunter's triple damage and the Cave Bear's paw swat."
     },
     "atlatl_thrower": {
@@ -103,7 +103,7 @@
       "name": "Pelt Rager",
       "desc": "Frenzy: below half health it deals 30% more damage and attacks 20% faster. Blunt: deals less damage to armored targets.",
       "strong": "Long scrums: hurt, it rages.",
-      "weak": "Burst before it rages: the Atlatl Thrower, a Tuskback charge and the Cave Bear's roar."
+      "weak": "Burst before it rages, such as a Tuskback charge or the Cave Bear's roar, and the Woolly Rhino's armor and thick wool."
     },
     "beast_caller": {
       "name": "Beast Caller",
