@@ -150,7 +150,7 @@ These are tool checks, not numbers to tune (PLAN-3: smoke rows before X3 find br
   units each; shard 1 (G7's fixed rows) 128k. The per-format costs are a first guess, to tune on the first cloud
   round.
 - **Tests:** `tools/test/signatures3*.test.ts` (6 files, 48 tests) and `tests/integrity` pass; typecheck and eslint
-  on my paths clean. Before the last push: the whole suite (481 files, 10,248 passed, 2 skipped) and `npm run build` pass.
+  on my paths clean. Before the last push: the whole suite (488 files, 10,332 passed, 3 skipped, after merging main-ipy06f e5f0529) and `npm run build` pass.
 
 ## What waits, and for what
 
