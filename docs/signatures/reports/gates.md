@@ -5,6 +5,15 @@ Worktree `S/wt-sig-gates`, branch `sig-gates` (from `main-ipy06f` c05a3fd). Brie
 
 ## Status (kept current; newest first)
 
+- 2026-12-25 ~09:20 UTC: **the release-size table, run 3** (below): the five shards of 4b84628 (`gates-rel3-1` to
+  `-5`: every drop batch, the bench, the Full War length ablation) merged with the README's run-3 commands, run 2's
+  paired live mirrors and line-ball rows and run 1's other six live baselines carried over; both completeness checks
+  printed nothing, every drop report is on drop 1's `d20a3fe7`, and every G1 live row came out identical to run 2's
+  (the live game has not moved). Headline: G1 17 of 22 (Hunting Wolves and the Brigand now pass; the Kennel Master
+  +6.0, the Boulder Hurler +4.0, the Torch Runner -3.9, the Crossbowman -3.6 and the Thracian Raider -3.3 cross ±3),
+  G1P 3 of 5, the Wedge's breakers stop cutting in Stone and Bronze, G7 down to 6 (Full War 14:13, one minute longer;
+  first-mover 49.8% passes), G9 +5.9%. The ablation: only today's Bonker moves Full War's length (+1:28 to 14:42). The
+  table: `reports/rel3/reports/sig1-release/gates.md`.
 - 2026-12-24 ~23:55 UTC: **drop 2's release-size table, run 1** (below): the five shards of 8e45d24 (`gates-d2-1` to
   `-5`) merged with the README's commands, drop 1 run 2's eight reference batches copied in, and G9 measured here on
   8783233 (the worker fix; same sim code). Both completeness checks printed nothing beyond the expected bench; every
@@ -238,6 +247,52 @@ the gate table in `S/sig-gates/dry/gates/gates.md`). Readings worth a look once 
   out, Pearson) finds exactly the 46 pairs at ≥ 0.95 that `item51-signatures.md` reports (and 69 at ≥ 0.92).
 - **War Hound:** hidden, no matrix row: its G2 rows are reported, not judged (CONTENT's question 2); the
   signatures-per-age check counts collectable cards only (Bronze 21 with the Legion, Medieval 20).
+
+## Release-size gate table, run 3 (2026-12-25, 4b84628, after F1e)
+
+Drop content `d20a3fe7` (F1e: Hunting Wolves 11 damage on a 1,050 ms bite, the Brigand 209 HP on a 1,050 ms swing,
+the de-phase), matrix `sig1-b0c59377`, five cloud machines (`gates-rel3-1` to `-5`, 4 workers; every batch has its
+report): every drop batch and the bench; run 2's paired live mirrors and line-ball rows and run 1's other six live
+baselines carried over (the tiny check on 4b84628 matched its 11 live batches field for field with the earlier tiny
+runs, and every G1 live row here is identical to run 2's). The whole table with every row:
+`reports/rel3/reports/sig1-release/gates.md` (force-added); the batch reports stay on the shard branches.
+
+| Gate | Run 3 | Run 2 | The rows that fail, and what moved |
+|---|---|---|---|
+| G1 (2,000, the lead's rule) | FAIL, 17 of 22 (the Legion pending) | 20 of 22 | Kennel Master +6.0 [3.9, 8.1] (live -2.1; drop − live +8.1; run 2 +1.7); Boulder Hurler +4.0 [2.0, 6.0] (live -0.1; +4.2; run 2 +2.3); Torch Runner -3.9 [-6.1, -1.7] (live +14.5; -18.4; run 2 +1.5); Crossbowman -3.6 [-5.8, -1.5] (live -0.4; -3.2; run 2 -2.0); Thracian Raider -3.3 [-5.5, -1.1] (live -10.3; +7.0; run 2 -1.7). Now passing: Hunting Wolves -9.4 against its live row -11.0 (+1.6; run 2 +34.3), the Brigand -2.4 (run 2 -9.3). The F1e cards land; the five that cross moved 1.5-5.4 points with the de-phase and the new matrix |
+| G1P (probes) | FAIL, 3 of 5 | 2 of 5 | Pelt Rager for the Bonker +7.7 (drop 9.6, live 1.9; run 2 +6.6); today's Shield Bearer for the Hoplite +4.4 (drop 0.1, live -4.3; run 2 +1.6). Now passing: the Squire Pair -2.4 (run 2 -3.5), the Yeoman Archer +0.6 (+4.1); the Greatsword Knight -0.5 |
+| G2 | FAIL, 160 of 162 | same | Spear Hunter vs Mammoth Matriarch 27.3%; Boulder Hurler vs Mammoth Matriarch 43.7% (scenario 38.8%) |
+| G3 | FAIL, 48 of 61 | 48 of 61 | the same thirteen (the Commons and Legendaries answered only by dearer cards, the Matriarch with none ≥ 55) |
+| G4 | FAIL, 30 of 393 pairs ≥ 0.92 | 29 | as run 2, one pair more |
+| SIG | PASS | PASS | |
+| G5 | FAIL, 20 of 24 | 20 of 24 | `siege_turtle` 0% in all three formats (band 35-45%); `cover_ball`'s Final Bell in Standard 3% (slack +2). `cover_ball` against the live rules: Short 22.0% (37.5%), Standard 44.0% (47.8%), Full 46.0% (52.8%); `raider_rush` ≤ 2.0%, `formation_ball` 20.5 / 1.0 / 6.3%, the monos ≤ 1.8% |
+| LEG | PASS, 9 of 9 | same | Hoplite vs Legion 56.3% |
+| G6 member rows | FAIL, 2 of 13 | 2 of 13 | pass: the Pikeman's Phalanx +4.4, Hunting Wolves' Pack +4.5. Under +2 as in run 2: Shield Wall (Hide Shield +0.8, Shield Bearer -1.4, Footman +1.9), Phalanx (Spear Hunter +0.7, Phalangite -0.4), Wedge (Tuskback +0.4, War Chariot +0.2, Destrier -0.1), Pack (Kennel Master +1.0; forced Sabertooth 0.0, Beast Caller +0.3) |
+| G6 breakers | FAIL, 13 of 22 | 16 of 22 | **new: the Wedge's breakers stop cutting** in Stone (Spear Hunter's brace: cut -1.4, run 2 +9.2; the Bolas Thrower's slow: 4.0, run 2 14.9) and Bronze (the Phalangite's brace: -0.9, run 2 +9.3), the Wedge's value unchanged (5.3-5.7). Still failing: the leaper and the shove against the Phalanx (Stone, Bronze), the Pikeman's brace and the Longbowman's slow against the Medieval Wedge |
+| G7 | FAIL, 224 pass, 6 fail | 221 pass, 8 fail | `line_ball` Short 26.3% against 17.8% live (+8.5, slack +5; run 2 +5.7). Drop only (live passes): Full War median 14:13 (15:00 ± 45 s; live 14:23; run 2 13:13); Short War casts per age stay 1.0 (1.5-3.5; live 2.0); the three A2.14 duels at 85.8-87.0% (65-85), as in runs 1 and 2. Now passing: Full War first-mover 49.8% [47.6, 52.0] (run 2 46.5%), Full War casts per stay 2.0 |
+| G8 | PASS | PASS | mono Heavy ≤ 3.8% per age; Heavy share 30.4% (Short), 30.5% (Standard) |
+| G9 | PASS | PASS (run 1's bench) | +5.9% per unit-tick (0.89 against 0.84 µs); 641 ms, 684 ms with the Legion; raw +23.4% |
+| G10 | pending | pending | SIG-VIEW's captures and the owner's video |
+| WP (reported) | | | Kettle's Bronze l02 fixed: 66.5% against 64.0% live (+2.5; run 2 -11.9). Ledger's Medieval l02 -12.5 (run 2 -11.1); Moss's Bronze l03 -7.8, Medieval l03 -2.1; the l01s within 3 points |
+| RAID (reported) | | | raids > 30% of the loser's base damage: 1.1% (tier II), 0.8% (III), 1.1% (IV); War Path 3.0% (Stone), 3.0% (Bronze) |
+
+**The Full War length ablation** (shard 4: paired Full mirrors, 400 matches each on the same seeds, the G7 mirror form,
+`reports/rel3/reports/sig1-abl`):
+
+| Variant | Median | Against the row without a variant |
+|---|---|---|
+| none | 13:14 | |
+| `links.off` | 12:55 | -0:19 |
+| `cover.off` | 13:19 | +0:05 |
+| `revert.tuskback` | 12:47 | -0:27 |
+| `revert.destrier_knight` | 13:19 | +0:05 |
+| `revert.bonker` | 14:42 | **+1:28** |
+| `revert.hoplite` | 12:52 | -0:22 |
+
+Only today's Bonker moves the length beyond the spread: with it the median is 14:42, inside 15:00 ± 45 s. The links
+and Cover do not shorten Full War. The spread is wide because the lengths are bimodal (about half the matches fall
+between 12:00 and 17:00): the 400-match row without a variant reads 13:14 against the 2,000-match mirror's 14:13 on
+the same tree, so a shift under half a minute at 400 matches is noise.
 
 ## Drop 2's release-size table, run 1 (2026-12-24, 8e45d24, against drop 1)
 

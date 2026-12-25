@@ -380,7 +380,8 @@ The de-phase and the new matrix move the bots' counter picks for every card, so 
 all of G1 and the five probes, G5 and its live rules, G6, the G7 mirrors, B12 rows, lane and camps, the duels and
 `sigrows`. It also plays the bench, because the second pass adds a little per-tick work on drop content. The live
 game plays as before, so run 3 plays no `live.*` batch. The merge carries run 2's paired live mirrors and the line
-ball's live rows over, and run 1's other six live baselines (TINYLIVE).
+ball's live rows over, and run 1's other six live baselines (the tiny check on 4b84628 matched its 11 live batches
+field for field with the earlier tiny runs).
 
 Shard 4 also plays the Full War length ablation: paired Full mirrors at 400 matches each, in the G7 mirror form
 (`--cards bonker`, no scenarios). It plays one row without a variant and one each with `links.off`, `cover.off`,
