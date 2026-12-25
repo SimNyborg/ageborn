@@ -36,7 +36,7 @@ describe('the age ground', () => {
     for (const g of Object.values(SCENE_GROUND)) expect(isGround(g)).toBe(true);
   });
 
-  it('shows an arena verge strip only on the grounds that take it, and no weather on the Moon', () => {
+  it('shows an arena verge strip only on the grounds that take it, and no weather in space', () => {
     for (const a of ARENAS) expect(VERGE_ON[a], a).toBeDefined();
     // tar seeps belong to soil, never a paved quay or the Moon's dust
     expect(vergeShows('tar_pits', 'stone_trail')).toBe(true);
@@ -45,8 +45,12 @@ describe('the age ground', () => {
     // beacons stand on a deck or the Moon, not in a meadow
     expect(vergeShows('orbital_ring', 'chrono_rift')).toBe(true);
     expect(vergeShows('orbital_ring', 'kingsmoat')).toBe(false);
+    expect(vergeShows('orbital_ring', 'orbital_ring')).toBe(true);
+    // a station's deck in open space: no snow drifts, no rain, no tar
+    for (const a of ARENAS) if (a !== 'orbital_ring') expect(vergeShows(a, 'orbital_ring'), a).toBe(false);
     expect(vergeShows('nowhere', 'kingsmoat')).toBe(false);
-    for (const g of GROUNDS) expect(weatherFalls(g)).toBe(GROUND_KIND[g] !== 'moon');
+    for (const g of GROUNDS) expect(weatherFalls(g)).toBe(GROUND_KIND[g] !== 'moon' && GROUND_KIND[g] !== 'deck');
+    expect(weatherFalls('orbital_ring')).toBe(false);
   });
 });
 

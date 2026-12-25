@@ -28,8 +28,11 @@ export const GROUNDS = [
 ] as const;
 export type GroundId = (typeof GROUNDS)[number];
 
-/** What a ground is underfoot: which arena verge strips sit on it, and whether the arena's weather falls on it. */
-export type GroundKind = 'soil' | 'paved' | 'moon';
+/**
+ * What a ground is underfoot: which arena verge strips sit on it, and whether the arena's weather falls on it. `deck`
+ * is a station's floor in open space: no weather, and only the space arenas' strip.
+ */
+export type GroundKind = 'soil' | 'paved' | 'moon' | 'deck';
 
 export const GROUND_KIND: Readonly<Record<GroundId, GroundKind>> = {
   stone_trail: 'soil',
@@ -40,7 +43,7 @@ export const GROUND_KIND: Readonly<Record<GroundId, GroundKind>> = {
   neon_harbor: 'paved',
   desert_apron: 'paved',
   future_promenade: 'paved',
-  orbital_ring: 'paved',
+  orbital_ring: 'deck',
   chrono_rift: 'moon',
 };
 
@@ -91,7 +94,7 @@ export const VERGE_ON: Readonly<Record<string, readonly GroundKind[]>> = {
   powder_bay: ['soil'],
   iron_front: ['soil', 'paved'],
   neon_harbor: ['soil', 'paved'],
-  orbital_ring: ['paved', 'moon'],
+  orbital_ring: ['paved', 'moon', 'deck'],
   chrono_rift: ['paved', 'moon'],
 };
 
@@ -100,9 +103,9 @@ export function vergeShows(arena: string, ground: GroundId): boolean {
   return VERGE_ON[arena]?.includes(GROUND_KIND[ground]) ?? false;
 }
 
-/** True when the arena's weather (snow, rain, ash) falls on this ground: everywhere but the Moon's airless dust. */
+/** True when the arena's weather (snow, rain, ash) falls on this ground: everywhere but airless space (the Moon, a deck). */
 export function weatherFalls(ground: GroundId): boolean {
-  return GROUND_KIND[ground] !== 'moon';
+  return GROUND_KIND[ground] !== 'moon' && GROUND_KIND[ground] !== 'deck';
 }
 
 /** The verge strip's frame (lu, y down from the ground line): `grounds.py` VERGE_FRAME, at the ground's px per lu. */
