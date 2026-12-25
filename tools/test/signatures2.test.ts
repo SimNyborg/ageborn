@@ -444,3 +444,15 @@ describe("item 8's Sapper measurement (docs/design-history/item8-burrowing.md 3.
     expect(g3Rows(real2, ['industrial'], { scenarios: false }).find((r) => r.card === 'sapper')?.verdict).toBe('skipped');
   }, 120_000);
 });
+
+describe('revert.<card>+<card> (several drop changes undone at once, a diagnosis)', () => {
+  it('reverts each named card as its own revert does, and nothing else', () => {
+    const real2 = contentFor({ signatures: 2 });
+    const both = contentVariant(real2, 'revert.riveter+steam_golem');
+    expect(isVariantId('revert.riveter+steam_golem')).toBe(true);
+    expect(both.units['riveter']).toEqual(contentVariant(real2, 'revert.riveter').units['riveter']);
+    expect(both.units['steam_golem']).toEqual(contentVariant(real2, 'revert.steam_golem').units['steam_golem']);
+    expect(both.units['carbineer']).toBe(real2.units['carbineer']);
+    expect(() => contentVariant(real2, 'revert.riveter+no_such_card')).toThrow(/not a unit of both contents/);
+  });
+});
