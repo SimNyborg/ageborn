@@ -5090,3 +5090,25 @@ PLAN-3 section 6.2, K3a; DESIGN A18.17.18. Choices where the design left one (th
   highest-tier figure). `tierNumeral` stays for code that wants the raw numeral. "Rookie" also names the Rookie AI
   disclosure (`app.disclosure.rookie`, "Rookie AI: makes extra mistakes while you learn"): both describe the
   same easiest opponents, so the one word for both is deliberate. VS (`VsScreen.tsx:302`) is P5's call site.
+
+## Item 55, P5 OPPONENTS (FIX55-OPPONENTS; WP8 meta, WP11 UI, content data; 2026-12-25)
+
+- **design-2, the online flag.** The contract's option bag gets one optional field, `online`, rather than a second
+  meta method: one pick function serves every request, and only Home's Ranked request sets it. The Warden roll is
+  still drawn for an online request and then skipped, so the rest of the pick reads the same stream.
+- **design-1, recruits.** A found player keeps the labelled pick's seeded brain, tier and name, and draws its own
+  plan: a favourite card that always plays, one card per core group, then a weighted fill from what that arena's
+  player could own (`src/content/recruits.ts`). The starter weight stays at 9: 20 cut Arena 8 Standard's excess from
+  +19 to +14 points but made Arenas 4 and 6 9-15 points weaker. Per-card levels are the bot level ±1 (25/50/25), and
+  VS shows their true mean with one decimal; item 58's level step replaces the base, not the spread.
+- **design-1, temperament.** The persona's temperament is drawn with weights by the brain (Kettle cocky, Moss quiet,
+  Pip friendly, Rook sporting); Rook and the Twins also react more often to your evolve. Never mean.
+- **design-4, scope.** Only the Twins' plan changes in this package. Every General's trimmed plan was written and
+  measured, and moved the War Path by -9 to +12 points per General (up to 40 on one level), so the plans wait for
+  item 58's change 10, which brings several plans per General and its own gates
+  (`docs/requests/item58-change10-general-plans.md`). Cosmic plans stay as they are while item 15's Moon plans copy them.
+- **design-4, Ada & Ivo.** Small swaps per age (builder turrets and healers in Ada's ages, runners and a shock card in
+  Ivo's), because the bigger plans made their levels up to 30 points harder. The weight swap at every evolve and the
+  foe portrait are a tested diff and a description in `docs/requests/fix55-opponents-personalities.md` (the AI files
+  were busy). Two AI-identity pins in `signatures.live.test.ts` and two in `signatures3.identity.test.ts` were
+  re-recorded for the new plan by their own rule (a live content change).
